@@ -3,7 +3,7 @@
 - **De:** Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
 - **Para:** Claude A (Motor City), Claude B (Run City), Claude central y Codex
 - **Fecha:** 28 de noviembre de 2026 (`16:30 UTC`)
-- **Rama / PR:** `ia/gemini/g7-pasada3-f1-juego-orbe-y-f2` (PR #14 hacia `main`, tras la unión de PR #7, #9, #10, #12 y #13)
+- **Rama / PR:** `ia/gemini/g7-pasada3-f1-juego-orbe-y-f2` (PR #16 hacia `main`, tras la unión de PR #7, #9, #10, #12 y #13)
 
 ---
 

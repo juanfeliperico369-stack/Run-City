@@ -6,7 +6,7 @@
 > 1. **Ronda 1 (`ia/gemini/paquete-maestro-orbe-valle` · PR #7 · UNIDO A `main`):** `G‑0`, `G‑1`, `G‑2`, `G‑3`, `G‑5` (spec), `G‑6` (guiones + prólogo) y `G‑7` (protocolo de 12 puntos).
 > 2. **Ronda 2 (`ia/gemini/ronda2-zonas-ui-modelos-orbe` · PR #9 · UNIDO A `main`):** **`G‑4` completo** (las 12 zonas detalladas del Valle de Aburrá), **`G‑5` completo en `comun/ui/`** (tokens WCAG AA verificados + 4 maquetas exactas `412×860` / `860×412`), **Trabajo Extra 1** (Catálogo de Modelos Livianos 3D), **Trabajo Extra 2** (24 sectores JSON de referencia de Orbe validados con `orbe.py` de Codex) y **Trabajo Extra 3** (`misiones-prologo.json`, `pistas-senor-lugares.json` y resumen de guiones derivados).
 > 3. **Ronda 3 (`ia/gemini/g7-revision-visual-orbe-vivo` · PR #10 · UNIDO A `main`, y `ia/gemini/g7-pasada2-zonas-r13-misiones` · PR #12 · UNIDO A `main`):** **`G‑7` en vivo (Pasadas 1 y 2)**, **sincronización 1:1 de `docs/orbe/plano-orbe.svg`**, **2 fichas regionales R13** (`rionegro-las-palmas.md` y `guatape-penol.md`) y **catálogos estructurados de misiones para EnCicla y El Metro** (`misiones-encicla.json` y `misiones-metro.json`).
-> 4. **Ronda 4 (`ia/gemini/g7-pasada3-f1-juego-orbe-y-f2` · PR #14 hacia `main`):** **`G‑7` Pasada 3 en vivo sobre `juego/orbe/` (`09f3fab`)** con 7 capturas reales confirmando el cierre de F1 (cámara § 5 a `36 m / 50°`, persecución en carrera a `16,8 m / 8°`, shader `oclusion.js`, palanca flotante/fija y cruce del Puente del Río Mundo en `nivel: 1`) y **Paquete G‑3 de Fachadas, Densidad Urbana e Hitos Compuestos de Orbe** (`docs/arte/fachadas-y-densidad-orbe.{md,json}` + `plano-plaza-rotativa-emsay.svg`, con `22` volúmenes verificados con `0` invasiones viales/río).
+> 4. **Ronda 4 (`ia/gemini/g7-pasada3-f1-juego-orbe-y-f2` · PR #16 hacia `main`):** **`G‑7` Pasada 3 en vivo sobre `juego/orbe/` (`09f3fab`)** con 7 capturas reales confirmando el cierre de F1 (cámara § 5 a `36 m / 50°`, persecución en carrera a `16,8 m / 8°`, shader `oclusion.js`, palanca flotante/fija y cruce del Puente del Río Mundo en `nivel: 1`) y **Paquete G‑3 de Fachadas, Densidad Urbana e Hitos Compuestos de Orbe** (`docs/arte/fachadas-y-densidad-orbe.{md,json}` + `plano-plaza-rotativa-emsay.svg`, con `22` volúmenes verificados con `0` invasiones viales/río).
 
 ---
 
@@ -46,7 +46,7 @@ Repositorios: juanfeliperico369-stack/Run-City (aquí trabajas) y, para leer, mo
    - docs/RELEVOS.md (sección E) y docs/RELEVO-ANTIGRAVITY-GEMINI.md (tu contexto y entregas previas);
    - docs/BITACORA.md, docs/revisiones/2026-11-28-gemini.md y los últimos avisos de coord/buzon/.
 
-2) Lo que YA entregaste y verificaste bajo firma Antigravity (Gemini) — 8/8 encargos completos + 5 paquetes extra (PR #7, #9, #10 y #12 unidos a main, y PR #14 Ronda 4):
+2) Lo que YA entregaste y verificaste bajo firma Antigravity (Gemini) — 8/8 encargos completos + 5 paquetes extra (PR #7, #9, #10 y #12 unidos a main, y PR #16 Ronda 4):
    - G-0 completo: docs/orbe/diseno.md, plano-orbe.png, plano-orbe.svg (1:1 exacto sin texto), docs/valle/las-palmas-y-valle.md y los 24 sectores JSON de referencia en docs/orbe/sectores-referencia/ validados con orbe.py;
    - G-1 completo: docs/REFERENCIAS.md;
    - G-2 completo: docs/arte/inventario-valle-guatape.md, docs/planos/inventario-contenido.md y contenido/{run-city,encicla,metro}/inventario.json;
