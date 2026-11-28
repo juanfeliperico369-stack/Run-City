@@ -17,6 +17,8 @@ Requiere Node 22 y Python 3.10+ (validador existente). Poner los sectores comple
 ```sh
 node mundo/tuberia/editar-orbe.mjs pruebas/fixtures/sectores operaciones.json salida-nueva
 node pruebas/editor-sectores.mjs
+node pruebas/editor-cli.mjs
+node pruebas/todo.mjs
 python3 -m unittest discover -s pruebas -p 'test_sectores.py' -v
 ```
 
@@ -30,6 +32,8 @@ Un segmento largo almacenado en un sector remoto puede atravesar el campo visibl
 
 ## Pruebas y aceptación
 
-12 comprobaciones del núcleo ejecutadas en un entorno JavaScript aislado: edición inmutable; mover a sector vecino; cruce explícito; rechaza hueco; rechaza degeneración; rechaza ancho inválido; tramo transfronterizo; huella cruza frontera; rechaza superposición; rechaza ID de archivo inseguro; rechaza nodo inexistente; orden determinista. Pendiente ejecutar la CLI completa, Python, CI y medir el mapa aprobado G-0. No se midieron FPS ni memoria. La herramienta no subsana los límites geométricos del validador inicial; no afirmar que X-0 esté terminado. No se tocó motor/, juego/ ni ediciones/.
+12 comprobaciones del núcleo: edición inmutable; mover a sector vecino; cruce explícito; rechaza hueco; rechaza degeneración; rechaza ancho inválido; tramo transfronterizo; huella cruza frontera; rechaza superposición; rechaza ID de archivo inseguro; rechaza nodo inexistente; orden determinista.
+
+La prueba `editor-cli.mjs` ejecuta el validador Python real desde otro directorio con espacios: verifica la salida e índice, rechaza sobrescribir la entrada o una salida existente y rechaza operaciones inválidas o colisiones sin dejar archivos parciales. `pruebas/todo.mjs` ejecuta ambas pruebas y las 15 verificaciones Python; es el comando de CI. Falta convertir y medir el mapa aprobado G-0. No se midieron FPS ni memoria de juego. La herramienta no subsana los límites geométricos documentados del validador; no afirmar que X-0 esté terminado. No se tocó motor/, juego/ ni ediciones/.
 
 Entrega técnica para el equipo de integración.

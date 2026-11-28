@@ -9,6 +9,8 @@ const pasos = [
   [process.execPath, ['pruebas/comentarios-tragados.mjs']],
   [process.env.PYTHON || 'python3', ['-B', '-m', 'unittest', 'discover', '-s', 'pruebas', '-p', 'test_sectores.py', '-v']],
   [process.env.PYTHON || 'python3', ['-B', 'mundo/tuberia/orbe.py', 'pruebas/fixtures/sectores/ejemplo.json']],
+  [process.execPath, ['pruebas/editor-sectores.mjs']],
+  [process.execPath, ['pruebas/editor-cli.mjs']],
 ];
 for (const [comando, args] of pasos) {
   const resultado = spawnSync(comando, args, { cwd, stdio: 'inherit' });
