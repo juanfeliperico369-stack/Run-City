@@ -16,7 +16,7 @@ try{
   try{
     await page.goto('http://127.0.0.1:'+server.address().port);
     await page.waitForFunction(()=>window.RUN_CITY_MOTOR?.estado().listo,undefined,{timeout:30000});
-    const ini=await estado();assert.equal(ini.x,1350);assert.equal(ini.z,1110);assert.ok(ini.drawCalls>1);assert.ok(ini.carga.lotes>0);
+    const ini=await estado();assert.equal(ini.x,1350);assert.equal(ini.z,1110);assert.ok(ini.drawCalls>1);assert.ok(ini.carga.lotes>0);assert.ok(ini.cajasCam>0);assert.ok(ini.camZoom>.5);
     await page.keyboard.down('KeyW');
     await page.waitForFunction(x=>window.RUN_CITY_MOTOR.estado().x>x+3,ini.x,{timeout:20000});
     await page.keyboard.up('KeyW');
@@ -60,7 +60,21 @@ try{
     await page.waitForFunction(z=>Math.abs(window.RUN_CITY_MOTOR.estado().camZoom-z)>.03,zoomAntes,{timeout:5000});
     await page.locator('#pausa').tap();
     const fin=await estado();assert.equal(fin.pausa,true);assert.ok(fin.x>ini.x+4);assert.equal(fin.carga.errores.length,0);assert.equal(fin.carga.omisiones.length,0);assert.ok(Object.values(fin.carga.carga.formatos).includes('RCS1'));
-    for(const sel of ['#avanzar','#izquierda','#derecha','#freno','#modo','#pausa']){const b=await page.locator(sel).boundingBox();assert.ok(b.width>=48&&b.height>=48&&b.x>=0&&b.y>=0&&b.x+b.width<=412&&b.y+b.height<=860,sel);}
+    for(const sel of ['#joystick','#freno','#modo','#pausa']){const b=await page.locator(sel).boundingBox();assert.ok(b.width>=48&&b.height>=48&&b.x>=0&&b.y>=0&&b.x+b.width<=412&&b.y+b.height<=860,sel);}
+    assert.equal(await page.locator('#velo').isVisible(),true);
+    await page.locator('#ajustes').tap();await page.locator('#tipoControl').tap();
+    for(const sel of ['#avanzar','#izquierda','#derecha'])assert.ok(await page.locator(sel).isVisible());
+    const arriba=await page.locator('#avanzar').boundingBox(),izq=await page.locator('#izquierda').boundingBox(),der=await page.locator('#derecha').boundingBox();
+    assert.ok(arriba.y<izq.y&&arriba.y<der.y);assert.ok(izq.x<arriba.x&&arriba.x<der.x);
+    await page.locator('#tipoControl').tap();await page.locator('#ajustes').tap();
+    await page.screenshot({path:resolve(raiz,'captura-hud-vertical.png')});
+    await page.setViewportSize({width:860,height:412});
+    await page.waitForFunction(()=>innerWidth===860);
+    const rotado=await estado();assert.equal(rotado.x,fin.x);assert.equal(rotado.z,fin.z);assert.equal(rotado.vehiculo,fin.vehiculo);
+    for(const sel of ['#joystick','#freno','#modo','#pausa']){const b=await page.locator(sel).boundingBox();assert.ok(b.width>=48&&b.height>=48&&b.x>=0&&b.y>=0&&b.x+b.width<=860&&b.y+b.height<=412,sel);}
+    await page.screenshot({path:resolve(raiz,'captura-hud-horizontal.png')});
+    await page.setViewportSize({width:412,height:860});
+    console.log('OK: palanca táctil, alternativa de flechas, velo de pausa y rotación sin reinicio');
     // Carrera en el mapa real: recargar para comenzar en el Km 0, sin mutar posiciones.
     await page.reload();
     await page.waitForFunction(()=>window.RUN_CITY_MOTOR?.estado().listo,undefined,{timeout:30000});
@@ -80,6 +94,7 @@ try{
     // Garaje real: selección por UI, no mutación del juego. Verificar 18 modos.
     await page.locator('#pausa').tap();
     const modos=['bike','foot','correr','quad','inline','skate','long','scooter','uni','trike','ebike','escooter','euc','moped','moto','auto','camion','jetpack'];
+    await page.locator('#vehiculos').tap();assert.ok(await page.locator('#cerrarGaraje').isVisible());await page.locator('#cerrarGaraje').tap();assert.equal(await page.locator('#garaje').isVisible(),false);
     for(const id of modos){
       await page.locator('#vehiculos').tap();
       await page.locator('#garaje button[data-vehiculo="'+id+'"]').click();

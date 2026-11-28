@@ -56,7 +56,7 @@ Controles: W / flecha arriba para avanzar, A/D para girar, S/espacio para
 frenar, V para cambiar bicicleta/a pie/correr, P para pausa. R entra/sale
 de carrera cuando estás sobre una ciclovía. A/D ajustan el carril;
 1–9 eligen desvío anunciado. En móvil
-hay botones de control. No es la APK ni la isla terminada: faltan arte,
+hay palanca virtual y alternativa de flechas en Opciones. No es la APK ni la isla terminada: faltan arte,
 tráfico real, historia, arte final y mecánicas avanzadas de carrera. Río, costa,
 puente y edificios genéricos incorporados.
 Garaje: 17 vehículos originales y correr a pie. J activa el impulso del jetpack.
