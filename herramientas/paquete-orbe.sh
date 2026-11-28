@@ -8,6 +8,17 @@ cp -r "$motor/motor-v6/src" "$salida/motor-v6/src"
 cp "$motor/motor-v6/orbe.html" "$salida/motor-v6/orbe.html"
 cp "$motor/js/vendor/three-0.170.0.module.min.js" "$salida/js/vendor/"
 python3 mundo/tuberia/empaquetar.py mundo/orbe "$salida/motor-v6/datos/orbe" --exigir-relieve
+python3 - "$salida/motor-v6/datos/orbe" <<'PY'
+import json, sys
+from pathlib import Path
+p = Path(sys.argv[1])
+idx = json.loads((p / 'indice.json').read_text())
+red = []
+for c in idx['sectores']:
+    s = json.loads((p / c['url']).read_text())
+    red.append({'nodos': s['nodos'], 'tramos': [t for t in s['tramos'] if t['red'] == 'ciclovia']})
+(p / 'red-ciclo.json').write_text(json.dumps(red, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+PY
 cat > "$salida/index.html" <<'EOF'
 <!doctype html><html lang="es-CO"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Run City</title><meta http-equiv="refresh" content="0; url=motor-v6/orbe.html"><a href="motor-v6/orbe.html">Entrar a Orbe</a></html>
 EOF
@@ -34,8 +45,8 @@ y abre http://localhost:8080/
 No requiere descargar recursos externos al iniciar. No abrir index.html
 con file://: el navegador requiere HTTP para módulos y Workers.
 Controles: W / flecha arriba para avanzar, A/D para girar, S/espacio para
-frenar, V para cambiar bicicleta/a pie/correr, P para pausa. En móvil
+frenar, V para cambiar bicicleta/a pie/correr, P para pausa. R entra/sale\nde carrera cuando estás sobre una ciclovía. A/D ajustan el carril;\n1–9 eligen desvío anunciado. En móvil
 hay botones de control. No es la APK ni la isla terminada: faltan arte,
-puentes físicos, tráfico, historia, 14 vehículos restantes y modo carrera.
+puentes físicos, tráfico, historia, 14 vehículos restantes y mecánicas avanzadas de carrera.
 EOF
 printf 'motorcity=%s\nRun-City=%s\n' "$(git -C "$motor" rev-parse HEAD)" "$(git rev-parse HEAD)" > "$salida/VERSION.txt"

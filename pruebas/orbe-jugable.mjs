@@ -36,7 +36,22 @@ try{
     await page.locator('#pausa').tap();
     const fin=await estado();assert.equal(fin.pausa,true);assert.ok(fin.x>ini.x+4);assert.equal(fin.carga.errores.length,0);assert.equal(fin.carga.omisiones.length,0);assert.ok(Object.values(fin.carga.carga.formatos).includes('RCS1'));
     for(const sel of ['#avanzar','#izquierda','#derecha','#freno','#modo','#pausa']){const b=await page.locator(sel).boundingBox();assert.ok(b.width>=48&&b.height>=48&&b.x>=0&&b.y>=0&&b.x+b.width<=412&&b.y+b.height<=860,sel);}
+    // Carrera en el mapa real: recargar para comenzar en el Km 0, sin mutar posiciones.
+    await page.reload();
+    await page.waitForFunction(()=>window.RUN_CITY_MOTOR?.estado().listo,undefined,{timeout:30000});
+    const antesCarrera=await estado();
+    await page.locator('#carrera').tap();
+    await page.waitForFunction(()=>window.RUN_CITY_MOTOR.estado().carrera?.fase==='carrera',undefined,{timeout:10000});
+    await page.waitForFunction(()=>window.RUN_CITY_MOTOR.estado().carrera?.distancia>4,undefined,{timeout:20000});
+    await page.locator('#pausa').tap();
+    const carrera=await estado();assert.ok(carrera.carrera.distancia>4);assert.ok(Math.hypot(carrera.x-antesCarrera.x,carrera.z-antesCarrera.z)>3);
+    await page.locator('#pausa').tap();
+    await page.locator('#carrera').tap();
+    await page.waitForFunction(()=>window.RUN_CITY_MOTOR.estado().carrera===null,undefined,{timeout:10000});
+    const libre=await estado();assert.ok(libre.distanciaUltima>4);assert.ok(Math.hypot(libre.x-carrera.x,libre.z-carrera.z)<4);
+    await page.locator('#pausa').tap();
     assert.deepEqual(errores,[]);assert.deepEqual(externos,[]);
+    console.log('OK: carrera sobre Orbe, transición, distancia y salida continua',JSON.stringify({antes:antesCarrera.x,carrera:carrera.carrera,fin:{x:libre.x,z:libre.z,distancia:libre.distanciaUltima}}));
     await page.screenshot({path:resolve(raiz,'captura-orbe.png')});
     console.log('OK: Orbe G-0 jugable, teclado, toque real, pausa, RCS1 y cero solicitudes externas',JSON.stringify({ini,fin}));
   }catch(e){console.error('Diagnóstico Orbe',errores,externos,await page.locator('#aviso').textContent().catch(()=>null),await estado().catch(()=>null));throw e;}
