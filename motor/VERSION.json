@@ -1,0 +1,17 @@
+{
+ "motor": "Motor City 6 (motor-v6)",
+ "commit": "b2295c7",
+ "traido": "2026-11-28T01:02:52.767Z",
+ "three": "0.170.0",
+ "archivos": {
+  "src/camara.js": "7366adfc56675d0db4bdbec5870ec42d0c7705fd98ced06ff3804234d8e95ac7",
+  "src/escala.js": "388ab81a0e45c82aedb56cdffaeb68abc94514e53ebf2283da0fd7babbfd0a0e",
+  "src/main.js": "a20adcc9f948d53144f411932643c4956d2919b6558858215b9b425fd7a488c3",
+  "src/mundo.js": "d3ce8dfce0734fcd1a763520601c9cf17cf32bef1b52a6b909e3d07dde1c91e0",
+  "src/personaje.js": "c2aeea247a7d68e13a1863f0a1298345e7a92fbed65033456bb569e93b269216",
+  "src/skatepark.js": "36bd3a3ae2f0719a814ca04dbf0222185c054c1aeaca32c989ff268054748340",
+  "src/terreno.js": "5510aa961e22c5b3e8b9ca4c0af5ee2daf58b933b9894ce0fdc9877940badb37",
+  "src/texturas.js": "b306877c0548e4ecb46ec0bedcaed57eece73f7a4c4d513ab3dc22207bc71097",
+  "vendor/three.module.min.js": "08fd7545d13d2c7fb65ab691530a802dafefd638596501854f267d0fb13c39e7"
+ }
+}
