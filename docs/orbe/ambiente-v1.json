@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "fuente": "G-0 docs/orbe/diseno.md §1–2; trazado técnico inferido, tabla métrica prioritaria",
+  "mar": {
+    "nivel_m": 0,
+    "franja_sur_m": 80,
+    "celdas": [
+      "F1",
+      "F4"
+    ]
+  },
+  "rio": {
+    "ancho_m": 36,
+    "banco_m": 22,
+    "profundidad_m": 3,
+    "puntos": [
+      [
+        1100,
+        1750,
+        58
+      ],
+      [
+        1080,
+        1550,
+        35
+      ],
+      [
+        1050,
+        1350,
+        18
+      ],
+      [
+        1090,
+        1150,
+        11
+      ],
+      [
+        1110,
+        940,
+        7
+      ],
+      [
+        1190,
+        780,
+        5
+      ],
+      [
+        1350,
+        750,
+        4
+      ],
+      [
+        1460,
+        720,
+        3
+      ],
+      [
+        1480,
+        500,
+        2
+      ],
+      [
+        1500,
+        220,
+        0.5
+      ],
+      [
+        1500,
+        0,
+        0
+      ]
+    ]
+  },
+  "puente": {
+    "tramo": "v23",
+    "ciclo": "c23",
+    "ancho_m": 10,
+    "baranda_m": 1.1,
+    "fuente": "G-0 §2; infraestructura sobre c23/v23, sin cambiar grafo"
+  }
+}

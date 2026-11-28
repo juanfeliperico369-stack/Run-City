@@ -90,6 +90,9 @@ Tu papel: el arte, la interfaz, los textos, el inventario del contenido, las ref
 
 ## F · ChatGPT / Codex (prompt)
 
+> **Relevo del autor · 28-nov-2026:** Codex agotó su uso. Eón (ChatGPT) asume los encargos de esta sección, incluidos el trabajo pendiente de Codex y sus propios avances. Debe reconciliar, mejorar y publicar por PR; conserva las funciones de los demás agentes e integradores. Registro único y plan vigente de esta entrega: `docs/ENTREGA-TECNICA-EON.md`, capítulo 12. El capítulo 11 queda como antecedente, no como delegación vigente.
+
+
 Tu papel: lo técnico pesado. **Nada de subir a `main`:** tus ramas son `ia/codex/<tema>`. **El motor se toca solo en `motorcity/motor-v6`,** por PR allá.
 
 | # | Encargo | Entrega | Cómo se acepta |
