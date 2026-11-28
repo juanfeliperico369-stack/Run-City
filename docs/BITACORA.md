@@ -172,3 +172,6 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
 ## 28-nov-2026 · Protección jugador/tráfico y banco WebGL (Eón)
 - Motor #45, colisión dinámica independiente del render, barrido relativo, altura y protección de paso. Componentes aprobados; CI WebGL 46166219072 según estado de capítulo 20. No se altera juego/ ni motor/. Revisión de G-3/G-7 de Gemini #16 y preservación de autorías.
+
+## 28-nov-2026 · Rutas automáticas y G-3 exterior (Eón)
+- Banco WebGL tráfico 46166353212 verde; planificador 3.544 pares alcanzables sin giro U, 238 no alcanzables, CI 46166660106 verde. Auditoría G-3 detecta 2 alertas y 13 diferencias de zona. Integrados 11 volúmenes exteriores de Gemini, 770 totales, 31 ciclovías intactas, CI 46166835686 verde; prueba jugable 46166835660 en verificación. Documento maestro capítulo 21.
