@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "unidad": "m",
+  "id": "orbe_B3",
+  "barrio": "Pequeña Lagos",
+  "zona_id": "zona_05",
+  "origen": [
+    500,
+    500
+  ],
+  "tamano_m": 500,
+  "nodos": [
+    {
+      "id": "n_lagos_can",
+      "posicion": [
+        750,
+        750
+      ],
+      "altura_m": 6.0,
+      "cruce": "semaforo",
+      "barrio": "Pequeña Lagos"
+    }
+  ],
+  "tramos": [
+    {
+      "id": "v_lagos_puentes",
+      "red": "vial",
+      "desde": "n_lagos_can",
+      "hasta": "n_puente_s",
+      "ancho_m": 9.0,
+      "pendiente": 0.023129,
+      "nivel": 0,
+      "puntos": [
+        [
+          750,
+          750
+        ],
+        [
+          1350,
+          670
+        ]
+      ]
+    },
+    {
+      "id": "v_lagos_malo",
+      "red": "vial",
+      "desde": "n_lagos_can",
+      "hasta": "n_malecon_o",
+      "ancho_m": 9.0,
+      "pendiente": -0.006604,
+      "nivel": 0,
+      "puntos": [
+        [
+          750,
+          750
+        ],
+        [
+          750,
+          220
+        ]
+      ]
+    },
+    {
+      "id": "c_lagos_puentes",
+      "red": "ciclovia",
+      "desde": "n_lagos_can",
+      "hasta": "n_puente_s",
+      "ancho_m": 2.2,
+      "pendiente": 0.023129,
+      "nivel": 0,
+      "puntos": [
+        [
+          750,
+          750
+        ],
+        [
+          1350,
+          670
+        ]
+      ],
+      "nota": "Puente angosto de canales en Pequeña Lagos (2,2 m)"
+    }
+  ],
+  "objetos": [
+    {
+      "id": "hito_lagos_plaza",
+      "hito": "Terrazas de Parkour (Pequeña Lagos)",
+      "altura_edif_m": 14,
+      "huella": [
+        [
+          610,
+          610
+        ],
+        [
+          690,
+          610
+        ],
+        [
+          690,
+          690
+        ],
+        [
+          610,
+          690
+        ]
+      ]
+    }
+  ]
+}

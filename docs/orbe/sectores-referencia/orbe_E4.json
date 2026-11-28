@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "unidad": "m",
+  "id": "orbe_E4",
+  "barrio": "Paseo Faro Este",
+  "zona_id": "zona_12",
+  "origen": [
+    2000,
+    0
+  ],
+  "tamano_m": 500,
+  "nodos": [
+    {
+      "id": "n_faro_e",
+      "posicion": [
+        2350,
+        260
+      ],
+      "altura_m": 4.0,
+      "cruce": "prioridad",
+      "barrio": "Paseo Faro Este"
+    }
+  ],
+  "tramos": [
+    {
+      "id": "v_faro_male",
+      "red": "vial",
+      "desde": "n_faro_e",
+      "hasta": "n_malecon_e",
+      "ancho_m": 9.0,
+      "pendiente": -0.00299,
+      "nivel": 0,
+      "puntos": [
+        [
+          2350,
+          260
+        ],
+        [
+          1850,
+          220
+        ]
+      ]
+    },
+    {
+      "id": "c_faro_male",
+      "red": "ciclovia",
+      "desde": "n_faro_e",
+      "hasta": "n_malecon_e",
+      "ancho_m": 4.5,
+      "pendiente": -0.00299,
+      "nivel": 0,
+      "puntos": [
+        [
+          2350,
+          260
+        ],
+        [
+          1850,
+          220
+        ]
+      ]
+    }
+  ],
+  "objetos": []
+}

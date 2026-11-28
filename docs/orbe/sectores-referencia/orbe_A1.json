@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "unidad": "m",
+  "id": "orbe_A1",
+  "barrio": "Bosque de Lagos",
+  "zona_id": "zona_15",
+  "origen": [
+    0,
+    1500
+  ],
+  "tamano_m": 500,
+  "nodos": [
+    {
+      "id": "n_lagos_n",
+      "posicion": [
+        280,
+        1720
+      ],
+      "altura_m": 42.0,
+      "cruce": "prioridad",
+      "barrio": "Bosque de Lagos"
+    }
+  ],
+  "tramos": [
+    {
+      "id": "v_lagosn_loma",
+      "red": "vial",
+      "desde": "n_lagos_n",
+      "hasta": "n_loma_alta",
+      "ancho_m": 8.0,
+      "pendiente": 0.055319,
+      "nivel": 0,
+      "puntos": [
+        [
+          280,
+          1720
+        ],
+        [
+          750,
+          1720
+        ]
+      ]
+    },
+    {
+      "id": "c_lagosn_loma",
+      "red": "ciclovia",
+      "desde": "n_lagos_n",
+      "hasta": "n_loma_alta",
+      "ancho_m": 3.0,
+      "pendiente": 0.055319,
+      "nivel": 0,
+      "puntos": [
+        [
+          280,
+          1720
+        ],
+        [
+          750,
+          1720
+        ]
+      ],
+      "nota": "Ascenso al Bosque Nublado"
+    }
+  ],
+  "objetos": []
+}

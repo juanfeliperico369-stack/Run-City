@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "unidad": "m",
+  "id": "orbe_B1",
+  "barrio": "Loma Alta · Bosque Nublado",
+  "zona_id": "zona_09",
+  "origen": [
+    500,
+    1500
+  ],
+  "tamano_m": 500,
+  "nodos": [
+    {
+      "id": "n_loma_alta",
+      "posicion": [
+        750,
+        1720
+      ],
+      "altura_m": 68.0,
+      "cruce": "cebra",
+      "barrio": "Loma Alta · Bosque Nublado"
+    }
+  ],
+  "tramos": [
+    {
+      "id": "v_loma_mirador",
+      "red": "vial",
+      "desde": "n_loma_alta",
+      "hasta": "n_mirador",
+      "ancho_m": 8.0,
+      "pendiente": 0.049938,
+      "nivel": 0,
+      "puntos": [
+        [
+          750,
+          1720
+        ],
+        [
+          1350,
+          1750
+        ]
+      ]
+    },
+    {
+      "id": "v_loma_bruj",
+      "red": "vial",
+      "desde": "n_loma_alta",
+      "hasta": "n_brujula",
+      "ancho_m": 8.0,
+      "pendiente": -0.106383,
+      "nivel": 0,
+      "puntos": [
+        [
+          750,
+          1720
+        ],
+        [
+          750,
+          1250
+        ]
+      ]
+    },
+    {
+      "id": "c_loma_mirador",
+      "red": "ciclovia",
+      "desde": "n_loma_alta",
+      "hasta": "n_mirador",
+      "ancho_m": 3.0,
+      "pendiente": 0.049938,
+      "nivel": 0,
+      "puntos": [
+        [
+          750,
+          1720
+        ],
+        [
+          1350,
+          1750
+        ]
+      ],
+      "nota": "Tramo de loma Alto Andino"
+    }
+  ],
+  "objetos": [
+    {
+      "id": "hito_bosque_escuela",
+      "hito": "Escuela de Frenos Maestra Freno",
+      "altura_edif_m": 8,
+      "huella": [
+        [
+          620,
+          1790
+        ],
+        [
+          700,
+          1790
+        ],
+        [
+          700,
+          1860
+        ],
+        [
+          620,
+          1860
+        ]
+      ]
+    }
+  ]
+}

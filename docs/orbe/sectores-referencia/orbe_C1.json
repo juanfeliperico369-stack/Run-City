@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "unidad": "m",
+  "id": "orbe_C1",
+  "barrio": "Mirador del Río · Alto Andino",
+  "zona_id": "zona_10",
+  "origen": [
+    1000,
+    1500
+  ],
+  "tamano_m": 500,
+  "nodos": [
+    {
+      "id": "n_mirador",
+      "posicion": [
+        1350,
+        1750
+      ],
+      "altura_m": 98.0,
+      "cruce": "prioridad",
+      "barrio": "Mirador del Río · Alto Andino"
+    }
+  ],
+  "tramos": [
+    {
+      "id": "v_mirador_colina",
+      "red": "vial",
+      "desde": "n_mirador",
+      "hasta": "n_colina_v",
+      "ancho_m": 8.0,
+      "pendiente": 0.05,
+      "nivel": 0,
+      "puntos": [
+        [
+          1350,
+          1750
+        ],
+        [
+          1750,
+          1750
+        ]
+      ]
+    },
+    {
+      "id": "v_mirador_km0",
+      "red": "vial",
+      "desde": "n_mirador",
+      "hasta": "n_km0",
+      "ancho_m": 9.0,
+      "pendiente": -0.129688,
+      "nivel": 0,
+      "puntos": [
+        [
+          1350,
+          1750
+        ],
+        [
+          1350,
+          1110
+        ]
+      ]
+    },
+    {
+      "id": "c_mirador_colina",
+      "red": "ciclovia",
+      "desde": "n_mirador",
+      "hasta": "n_colina_v",
+      "ancho_m": 2.5,
+      "pendiente": 0.05,
+      "nivel": 0,
+      "puntos": [
+        [
+          1350,
+          1750
+        ],
+        [
+          1750,
+          1750
+        ]
+      ],
+      "nota": "Cumbre fría Nevado"
+    },
+    {
+      "id": "c_mirador_km0",
+      "red": "ciclovia",
+      "desde": "n_mirador",
+      "hasta": "n_km0",
+      "ancho_m": 3.5,
+      "pendiente": -0.129688,
+      "nivel": 0,
+      "puntos": [
+        [
+          1350,
+          1750
+        ],
+        [
+          1350,
+          1110
+        ]
+      ]
+    }
+  ],
+  "objetos": [
+    {
+      "id": "hito_andino_mirador",
+      "hito": "Caseta de Cometas y Finca Cafetera",
+      "altura_edif_m": 10,
+      "huella": [
+        [
+          1220,
+          1820
+        ],
+        [
+          1300,
+          1820
+        ],
+        [
+          1300,
+          1890
+        ],
+        [
+          1220,
+          1890
+        ]
+      ]
+    }
+  ]
+}

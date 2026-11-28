@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "unidad": "m",
+  "id": "orbe_F3",
+  "barrio": "Aeropuerto de Orbe · Terminal y Pista",
+  "zona_id": "zona_13",
+  "origen": [
+    2500,
+    500
+  ],
+  "tamano_m": 500,
+  "nodos": [
+    {
+      "id": "n_terminal_e",
+      "posicion": [
+        2620,
+        880
+      ],
+      "altura_m": 12.0,
+      "cruce": "semaforo",
+      "barrio": "Aeropuerto de Orbe"
+    }
+  ],
+  "tramos": [
+    {
+      "id": "v_terme_dist",
+      "red": "vial",
+      "desde": "n_terminal_e",
+      "hasta": "n_dist_pista",
+      "ancho_m": 10.0,
+      "pendiente": -0.00255,
+      "nivel": 0,
+      "puntos": [
+        [
+          2620,
+          880
+        ],
+        [
+          2250,
+          750
+        ]
+      ]
+    },
+    {
+      "id": "c_terme_dist",
+      "red": "ciclovia",
+      "desde": "n_terminal_e",
+      "hasta": "n_dist_pista",
+      "ancho_m": 4.5,
+      "pendiente": -0.00255,
+      "nivel": 0,
+      "puntos": [
+        [
+          2620,
+          880
+        ],
+        [
+          2250,
+          750
+        ]
+      ]
+    }
+  ],
+  "objetos": [
+    {
+      "id": "hito_aeropuerto_terminal",
+      "hito": "Terminal del Aeropuerto de Orbe",
+      "altura_edif_m": 16,
+      "huella": [
+        [
+          2660,
+          760
+        ],
+        [
+          2720,
+          760
+        ],
+        [
+          2720,
+          910
+        ],
+        [
+          2660,
+          910
+        ]
+      ]
+    },
+    {
+      "id": "hito_aeropuerto_pista",
+      "hito": "Pista de Despegue (Aeropuerto de Orbe)",
+      "altura_edif_m": 1,
+      "huella": [
+        [
+          2760,
+          560
+        ],
+        [
+          2820,
+          560
+        ],
+        [
+          2820,
+          980
+        ],
+        [
+          2760,
+          980
+        ]
+      ]
+    }
+  ]
+}

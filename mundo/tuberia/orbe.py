@@ -1,0 +1,262 @@
+#!/usr/bin/env python3
+"""Valida sectores JSON de Orbe o del valle; no modifica los archivos de entrada."""
+import argparse
+import json
+import math
+from pathlib import Path
+
+LIMITE_BYTES = 200_000
+EPS = 1e-8
+MAX_MAGNITUD = 1_000_000_000
+
+
+def finito(v):
+    try:
+        return not isinstance(v, bool) and isinstance(v, (int, float)) and math.isfinite(v) and abs(v) <= MAX_MAGNITUD
+    except OverflowError:
+        return False
+
+
+def punto(valor):
+    if not isinstance(valor, list) or len(valor) != 2 or any(not finito(x) for x in valor):
+        raise ValueError('se esperaba un punto [x, z] finito')
+    return valor
+
+
+def distancia_punto_segmento(p, a, b):
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    if dx == dy == 0:
+        return math.dist(p, a)
+    t = max(0, min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy)))
+    return math.dist(p, (a[0] + t * dx, a[1] + t * dy))
+
+
+def orientacion(a, b, c):
+    return (b[0]-a[0])*(c[1]-a[1]) - (b[1]-a[1])*(c[0]-a[0])
+
+
+def cortan(a, b, c, d):
+    o1, o2, o3, o4 = orientacion(a,b,c), orientacion(a,b,d), orientacion(c,d,a), orientacion(c,d,b)
+    if ((o1 > EPS and o2 < -EPS) or (o1 < -EPS and o2 > EPS)) and ((o3 > EPS and o4 < -EPS) or (o3 < -EPS and o4 > EPS)):
+        return True
+    return any(abs(o) <= EPS and distancia_punto_segmento(p, x, y) <= EPS for o, p, x, y in ((o1,c,a,b),(o2,d,a,b),(o3,a,c,d),(o4,b,c,d)))
+
+
+def dentro(p, pol):
+    resultado = False
+    for a, b in zip(pol, pol[1:] + pol[:1]):
+        if distancia_punto_segmento(p, a, b) <= EPS:
+            return True
+        if (a[1] > p[1]) != (b[1] > p[1]) and p[0] < (b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0]:
+            resultado = not resultado
+    return resultado
+
+
+def segmento_poligono(a, b, pol, radio):
+    if dentro(a, pol) or dentro(b, pol):
+        return True
+    for c, d in zip(pol, pol[1:] + pol[:1]):
+        if cortan(a,b,c,d) or min(distancia_punto_segmento(c,a,b), distancia_punto_segmento(d,a,b), distancia_punto_segmento(a,c,d), distancia_punto_segmento(b,c,d)) <= radio + EPS:
+            return True
+    return False
+
+
+def numero(v, nombre, positivo=False):
+    if not finito(v) or (positivo and v <= 0):
+        raise ValueError(f'{nombre} debe ser un número finito' + (' positivo' if positivo else ''))
+    return v
+
+
+def identificador(obj):
+    v = obj['id']
+    if not isinstance(v, str) or not v.strip():
+        raise ValueError('id debe ser texto no vacío')
+    return v
+
+
+def objeto_json(pares):
+    resultado = {}
+    for clave, valor in pares:
+        if clave in resultado:
+            raise ValueError(f'campo JSON duplicado: {clave}')
+        resultado[clave] = valor
+    return resultado
+
+
+def poligono_simple(pol):
+    lados = list(zip(pol, pol[1:] + pol[:1]))
+    for i, (a, b) in enumerate(lados):
+        if math.dist(a, b) <= EPS:
+            return False
+        for j in range(i + 1, len(lados)):
+            c, d = lados[j]
+            if j == i + 1 or (i == 0 and j == len(lados) - 1):
+                # Dos lados adyacentes no pueden devolverse sobre sí mismos.
+                compartido = b if j == i + 1 else a
+                otro1 = a if j == i + 1 else b
+                otro2 = d if j == i + 1 else c
+                if abs(orientacion(otro1, compartido, otro2)) <= EPS and (distancia_punto_segmento(otro1, compartido, otro2) <= EPS or distancia_punto_segmento(otro2, otro1, compartido) <= EPS):
+                    return False
+            elif cortan(a, b, c, d):
+                return False
+    return True
+
+
+def validar(rutas):
+    errores, nodos, tramos, objetos, sectores = [], {}, [], [], set()
+    for ruta in rutas:
+        try:
+            datos = ruta.read_bytes()
+            if len(datos) > LIMITE_BYTES:
+                raise ValueError(f'excede {LIMITE_BYTES} bytes')
+            s = json.loads(datos, object_pairs_hook=objeto_json, parse_constant=lambda x: (_ for _ in ()).throw(ValueError(f'número inválido: {x}')))
+            if type(s['version']) is not int or s['version'] != 1 or s['unidad'] != 'm':
+                raise ValueError('se requiere versión 1 y unidad m')
+            sid = identificador(s)
+            if sid in sectores:
+                raise ValueError(f'sector duplicado {sid}')
+            nodos_locales, tramos_locales, objetos_locales = {}, [], []
+            tam = numero(s['tamano_m'], 'tamano_m')
+            if not 250 <= tam <= 500:
+                raise ValueError('tamano_m debe estar entre 250 y 500')
+            origen = punto(s['origen'])
+            if any(not isinstance(s[k], list) for k in ('nodos', 'tramos', 'objetos')):
+                raise ValueError('nodos, tramos y objetos deben ser listas')
+            for n in s['nodos']:
+                nid = identificador(n)
+                if nid in nodos or nid in nodos_locales:
+                    raise ValueError(f'nodo duplicado {nid}')
+                pos = punto(n['posicion'])
+                numero(n['altura_m'], 'altura_m')
+                if not (origen[0] <= pos[0] < origen[0] + tam and origen[1] <= pos[1] < origen[1] + tam):
+                    raise ValueError(f'nodo {nid} fuera de su sector')
+                if n['cruce'] not in ('ninguno', 'semaforo', 'cebra', 'prioridad'):
+                    raise ValueError(f'cruce inválido en {nid}')
+                nodos_locales[nid] = n
+            for t in s['tramos']:
+                identificador(t)
+                if any(not isinstance(t[k], str) or not t[k].strip() for k in ('desde', 'hasta')):
+                    raise ValueError('desde y hasta deben ser identificadores de nodo')
+                if t['red'] not in ('vial', 'ciclovia'):
+                    raise ValueError('red debe ser vial o ciclovia')
+                numero(t['ancho_m'], 'ancho_m', True)
+                numero(t['pendiente'], 'pendiente')
+                if not isinstance(t['nivel'], int) or isinstance(t['nivel'], bool):
+                    raise ValueError('nivel debe ser entero')
+                if not isinstance(t['puntos'], list) or len(t['puntos']) < 2:
+                    raise ValueError('un tramo requiere al menos dos puntos')
+                for p in t['puntos']:
+                    punto(p)
+                if any(math.dist(a,b) <= EPS for a,b in zip(t['puntos'],t['puntos'][1:])):
+                    raise ValueError('tramo con segmento de longitud cero')
+                lados = list(zip(t['puntos'], t['puntos'][1:]))
+                for i, (a, b) in enumerate(lados):
+                    for j in range(i + 1, len(lados)):
+                        c, d = lados[j]
+                        if j == i + 1:
+                            if abs(orientacion(a, b, d)) <= EPS and (distancia_punto_segmento(a, c, d) <= EPS or distancia_punto_segmento(d, a, b) <= EPS):
+                                raise ValueError(f'{t["id"]}: tramo se devuelve sobre sí mismo')
+                        elif cortan(a, b, c, d):
+                            raise ValueError(f'{t["id"]}: tramo autointersectado; partir en nodos')
+                tramos_locales.append(t)
+            for o in s['objetos']:
+                identificador(o)
+                pol = o['huella']
+                if not isinstance(pol, list) or len(pol) < 3:
+                    raise ValueError('huella requiere al menos tres vértices')
+                for p in pol:
+                    punto(p)
+                if abs(sum(a[0]*b[1]-b[0]*a[1] for a,b in zip(pol,pol[1:]+pol[:1]))) <= EPS:
+                    raise ValueError('huella sin área')
+                if not poligono_simple(pol):
+                    raise ValueError('huella autointersectada o con lados degenerados')
+                objetos_locales.append(o)
+            sectores.add(sid)
+            nodos.update(nodos_locales)
+            tramos.extend(tramos_locales)
+            objetos.extend(objetos_locales)
+        except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError) as e:
+            errores.append(f'{ruta}: {e}')
+    for nombre, elementos in (('tramo', tramos), ('objeto', objetos)):
+        ids = set()
+        for e in elementos:
+            if e['id'] in ids:
+                errores.append(f'{nombre} duplicado: {e["id"]}')
+            ids.add(e['id'])
+    por_red = {'vial': [], 'ciclovia': []}
+    for t in tramos:
+        try:
+            a, b = nodos[t['desde']], nodos[t['hasta']]
+            if t['desde'] == t['hasta'] or math.dist(t['puntos'][0], a['posicion']) > EPS or math.dist(t['puntos'][-1], b['posicion']) > EPS:
+                errores.append(f'{t["id"]}: extremos no coinciden con sus nodos')
+            longitud = sum(math.dist(x, y) for x, y in zip(t['puntos'], t['puntos'][1:]))
+            if abs((b['altura_m'] - a['altura_m']) / longitud - t['pendiente']) > 0.001:
+                errores.append(f'{t["id"]}: pendiente no coincide con alturas y longitud')
+            por_red[t['red']].append(t)
+        except (KeyError, TypeError):
+            errores.append(f'{t["id"]}: nodo de extremo inexistente')
+    for red, ts in por_red.items():
+        if not ts:
+            errores.append(f'red {red} vacía')
+            continue
+        vecinos = {}
+        for t in ts:
+            vecinos.setdefault(t['desde'], set()).add(t['hasta'])
+            vecinos.setdefault(t['hasta'], set()).add(t['desde'])
+        visitados, pendientes = set(), [next(iter(vecinos))]
+        while pendientes:
+            n = pendientes.pop()
+            if n not in visitados:
+                visitados.add(n)
+                pendientes.extend(vecinos.get(n, ()))
+        if len(visitados) != len(vecinos):
+            errores.append(f'red {red} discontinua: {len(vecinos)-len(visitados)} nodos aislados del componente principal')
+    # Cruces a nivel entre tramos no paralelos deben compartir un nodo extremo.
+    for i, t in enumerate(tramos):
+        for u in tramos[i+1:]:
+            if t['nivel'] != u['nivel']:
+                continue
+            for a, b in zip(t['puntos'], t['puntos'][1:]):
+                for c, d in zip(u['puntos'], u['puntos'][1:]):
+                    if not cortan(a, b, c, d):
+                        continue
+                    paralelo = abs(orientacion([0, 0], [b[0]-a[0], b[1]-a[1]], [d[0]-c[0], d[1]-c[1]])) <= EPS
+                    if paralelo:
+                        # Las dos redes distintas pueden compartir la misma calzada. En
+                        # la misma red una superposición genera rutas ambiguas.
+                        eje = 0 if abs(b[0]-a[0]) >= abs(b[1]-a[1]) else 1
+                        solape = min(max(a[eje],b[eje]),max(c[eje],d[eje])) - max(min(a[eje],b[eje]),min(c[eje],d[eje]))
+                        if solape > EPS:
+                            if t['red'] == u['red']:
+                                errores.append(f'{t["id"]} y {u["id"]}: tramos de la misma red superpuestos')
+                            continue
+                    if cortan(a, b, c, d):
+                        comunes = {t.get('desde'), t.get('hasta')} & {u.get('desde'), u.get('hasta')}
+                        comunes.discard(None)
+                        validos = [n for n in comunes if n in nodos and distancia_punto_segmento(nodos[n]['posicion'], a, b) <= EPS and distancia_punto_segmento(nodos[n]['posicion'], c, d) <= EPS]
+                        if not validos:
+                            errores.append(f'{t["id"]} y {u["id"]}: cruce sin nodo compartido')
+                        elif t['red'] != u['red'] and all(nodos[n]['cruce'] == 'ninguno' for n in validos):
+                            errores.append(f'{t["id"]} y {u["id"]}: cruce sin señalización')
+    for t in tramos:
+        for o in objetos:
+            if any(segmento_poligono(a,b,o['huella'],t['ancho_m']/2) for a,b in zip(t['puntos'],t['puntos'][1:])):
+                errores.append(f'{o["id"]} invade {t["id"]}')
+    return errores
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('sectores', nargs='+', type=Path, help='archivos JSON de todos los sectores del mapa')
+    args = parser.parse_args()
+    errores = validar(args.sectores)
+    if errores:
+        for error in errores:
+            print('ERROR:', error)
+        return 1
+    print(f'Validación correcta: {len(args.sectores)} sectores')
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

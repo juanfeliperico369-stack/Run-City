@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "unidad": "m",
+  "id": "orbe_F4",
+  "barrio": "Mar del Caribe",
+  "zona_id": "mar",
+  "origen": [
+    2500,
+    0
+  ],
+  "tamano_m": 500,
+  "nodos": [],
+  "tramos": [],
+  "objetos": []
+}

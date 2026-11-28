@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "unidad": "m",
+  "id": "orbe_E1",
+  "barrio": "Sabana Dorada Norte",
+  "zona_id": "zona_06",
+  "origen": [
+    2000,
+    1500
+  ],
+  "tamano_m": 500,
+  "nodos": [
+    {
+      "id": "n_sabana_n",
+      "posicion": [
+        2250,
+        1650
+      ],
+      "altura_m": 54.0,
+      "cruce": "cebra",
+      "barrio": "Sabana Dorada Norte"
+    }
+  ],
+  "tramos": [
+    {
+      "id": "v_sabana_termn",
+      "red": "vial",
+      "desde": "n_sabana_n",
+      "hasta": "n_term_n",
+      "ancho_m": 9.0,
+      "pendiente": -0.07341,
+      "nivel": 0,
+      "puntos": [
+        [
+          2250,
+          1650
+        ],
+        [
+          2620,
+          1250
+        ]
+      ]
+    },
+    {
+      "id": "v_sabana_parque",
+      "red": "vial",
+      "desde": "n_sabana_n",
+      "hasta": "n_parque_h",
+      "ancho_m": 8.5,
+      "pendiente": -0.065,
+      "nivel": 0,
+      "puntos": [
+        [
+          2250,
+          1650
+        ],
+        [
+          2250,
+          1250
+        ]
+      ]
+    },
+    {
+      "id": "c_sabana_termn",
+      "red": "ciclovia",
+      "desde": "n_sabana_n",
+      "hasta": "n_term_n",
+      "ancho_m": 4.0,
+      "pendiente": -0.07341,
+      "nivel": 0,
+      "puntos": [
+        [
+          2250,
+          1650
+        ],
+        [
+          2620,
+          1250
+        ]
+      ]
+    }
+  ],
+  "objetos": []
+}

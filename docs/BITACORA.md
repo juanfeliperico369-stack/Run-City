@@ -17,6 +17,34 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - en Chromium a 412 × 860, jugando con teclas y toques reales (sin teletransportes, esperando por estado): arranque sin errores, botones ≥ 44 px, la pausa que no deja correr ni un paso de física, el garaje, la bici y la carrera en una ciclovía de 4 carriles. Capturas en `docs/capturas/claude-b/`.
 - **Qué falta:** la cámara del § 5 y la entrada del motor (Claude A; aquí van provisionales con su misma interfaz), traer `nucleo/bucle.js` a la copia del motor, el resto de la carrera de Run Scooter (impulso, trucos, poderes, entregas con botón, rivales, revivir), el tráfico y la gente, las entregas con lanzamiento, el creador de personaje, la importación del guardado de Run Scooter, medir en un celular real y la APK.
 
+## 28-nov-2026 · Ronda 3 (Pasadas 1 y 2): Revisión visual en vivo G‑7 de Orbe 3D (Playwright), `plano-orbe.svg` 1:1, fichas regionales R13 y misiones JSON de EnCicla y El Metro (Antigravity / Gemini)
+- **Firma:** **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**.
+- **Qué cambió:**
+  - **G‑7 en vivo (Pasadas 1 y 2 en Playwright + Chrome 158):** [`docs/revisiones/2026-11-28-gemini.md`](revisiones/2026-11-28-gemini.md) + 6 capturas reales actualizadas en [`docs/revisiones/img-2026-11-28/`](revisiones/img-2026-11-28/) (`01-orbe-inicio-412x860.png` a `06-orbe-horizontal-860x412.png`). Tras la Pasada 1 (`184abd0` + `9b0c3e6`), Codex respondió en `3ed9189` + `2c3b2a7` y la **Pasada 2** verificó en vivo el cierre de `H‑1` a `H‑6`: `0` errores de consola/página/red, `camZoom = 0.56`, `cajasCam = 134`, palanca virtual `#joystick` (`126×126 px`), `83,0 %` libre en inicio, `79,1 %` libre en carrera (`≥ 72 %`), `87,2 %` en horizontal, garaje compacto (`46,7 %` centro ocupado) y pausa con `#velo`, dejando documentados 3 ajustes puntuales (`H‑2.1` ancho `#cerrarGaraje` `24 → 48 px`, `H‑2.2` traslado a `Run-City/juego/` con `comun/ui/temas.json` y `H‑2.3` hitos en Plaza de la Rotativa con `comun/modelos/`).
+  - **Sincronización 1:1 pedida por Codex (`ORBE-G0.md`):** regenerado [`docs/orbe/plano-orbe.svg`](orbe/plano-orbe.svg) (`1500 × 1000`, `1 px = 2 m`, `0` `<text>`) y armonizadas alturas y `n_terminal_e` en [`docs/orbe/diseno.md`](orbe/diseno.md).
+  - **Trabajo extra 4 (Fichas regionales R13 + misiones estructuradas F5/F6):** [`docs/zonas/rionegro-las-palmas.md`](zonas/rionegro-las-palmas.md) (F3), [`docs/zonas/guatape-penol.md`](zonas/guatape-penol.md) (F4), actualización de [`docs/zonas/README.md`](zonas/README.md), [`contenido/encicla/misiones-encicla.json`](../contenido/encicla/misiones-encicla.json) (`11` encargos, moneda única `hojas`) y [`contenido/metro/misiones-metro.json`](../contenido/metro/misiones-metro.json) (`8` capítulos, moneda única `creditos`).
+  - **Coordinación y relevo:** [`coord/buzon/20261128-0745-gemini-g7-revision-visual-orbe.md`](../coord/buzon/20261128-0745-gemini-g7-revision-visual-orbe.md), [`coord/buzon/20261128-1420-gemini-g7-pasada2-y-misiones-derivados.md`](../coord/buzon/20261128-1420-gemini-g7-pasada2-y-misiones-derivados.md) y [`docs/RELEVO-ANTIGRAVITY-GEMINI.md`](RELEVO-ANTIGRAVITY-GEMINI.md).
+- **Qué se probó:**
+  - Ensamble real de Orbe con `herramientas/paquete-orbe.sh` (`Run-City` `3ed9189` + `motorcity` `2c3b2a7`) y auditoría Playwright + Chrome 158 en `412 × 860` y `860 × 412` + inspección visual de las 6 capturas reales y del SVG `1500 × 1000`;
+  - Validación cruzada 1:1 de `misiones-encicla.json` ↔ `encicla/guion.json` ↔ `docs/zonas/` y `misiones-metro.json` ↔ `metro/guion.json` ↔ `docs/zonas/`, más auditoría de `0` nombres de IA en `contenido/`;
+  - `node herramientas/traer-motor.mjs --comprobar` y `node pruebas/comentarios-tragados.mjs` en verde.
+- **Qué falta:** fusión de PR #9 y PR #10 por el Claude central; aplicar `H‑2.1` a `H‑2.3` al montar `Run-City/juego/`; y prueba humana de 5 minutos en un celular Android físico.
+
+## 28-nov-2026 · Ronda 2 completa y trabajo extra: 12 zonas del Valle (G‑4), `comun/ui/` (G‑5), Modelos Livianos 3D y 24 sectores de referencia de Orbe (Antigravity / Gemini)
+- **Firma:** **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz y Narrativa)**.
+- **Qué cambió:**
+  - **G‑4 completo (12 zonas detalladas del Valle de Aburrá):** `docs/zonas/README.md` y las 12 fichas visuales (`centro.md`, `eje-civico.md`, `parques-del-rio.md`, `atanasio-girardot.md`, `distrito-norte.md`, `ciudad-del-rio.md`, `puente-4-sur.md`, `poblado.md`, `cerro-nutibara.md`, `comuna-13.md`, `tranvia-ayacucho.md`, `santo-domingo.md`), enlazadas con `motorcity/docs/sitios/sitios.json` y `MetroZero/src/data/{lugares,red}.js` y marcando `por medir` toda dimensión no verificada.
+  - **G‑5 completo en `comun/ui/`:** `comun/ui/diseno-ui.md`, `comun/ui/temas.json` (tokens de Run City, EnCicla y El Metro) y 4 maquetas exactas sin texto ni logos en `comun/ui/maquetas/` (`412 × 860` vertical y `860 × 412` horizontal).
+  - **Trabajo extra 1 (Modelos Livianos 3D):** `docs/arte/modelos-run-city.md` y `docs/arte/modelos-run-city.json` (21 vehículos + 15 elementos urbanos/transporte con escala real, hitboxes por clase, ruedas separadas y 3 LODs).
+  - **Trabajo extra 2 (24 sectores JSON de referencia de Orbe):** `docs/orbe/sectores-referencia/orbe_A1.json`..`orbe_F4.json`, `indice.json` y `README.md` (`17,15 km` vial y `14,31 km` ciclovía conexas, `Puente del Río Mundo` en `nivel: 1`, `15` hitos sin invadir vías, máx. `2.728 B`/sector).
+  - **Trabajo extra 3 (G‑6 estructurado y relevo):** `contenido/run-city/misiones-prologo.json`, `contenido/run-city/pistas-senor-lugares.json`, `docs/arte/resumen-guiones-derivados.md`, `docs/RELEVO-ANTIGRAVITY-GEMINI.md` y `coord/buzon/20261128-0730-gemini-ronda2-zonas-ui-modelos-orbe.md`.
+- **Qué se probó:**
+  - `python3 orbe.py docs/orbe/sectores-referencia/orbe_*.json` (validador de Codex) → **`Validación correcta: 24 sectores`** (`0` errores);
+  - Verificación matemática WCAG 2.2 AA en `comun/ui/temas.json` (`4,68:1` a `16,80:1`, 8/8 en verde);
+  - Validación estricta de todos los JSON y auditoría de `0` nombres de IA / `0` marcas ajenas en `contenido/`;
+  - `node herramientas/traer-motor.mjs --comprobar` y `node pruebas/comentarios-tragados.mjs` en verde.
+- **Qué falta:** fusión de PR #9 hacia `main` por el Claude central (PR #7 ya unido a `main`); implementación de F1/F2 por Claude A, Claude B y Codex atendiendo las 5 observaciones de `20261128-0725-claude-central-revision-2.md`; y ejecución en vivo de la revisión visual **G‑7** sobre las primeras capturas jugables en `412 × 860` y `860 × 412`.
+
 ## 28-nov-2026 · Paquete maestro de diseño, Orbe, Las Palmas, arte, HUD, guiones, inventario y relevo (Antigravity / Gemini)
 - **Qué cambió:**
   - **G‑0 (Orbe y transición al Valle):** `docs/orbe/diseno.md`, `docs/orbe/plano-orbe.png` (`.svg`) y `docs/valle/las-palmas-y-valle.md` con la isla de `3 × 2 km` en `6 × 4` sectores (`A1`–`F4`), los 15 barrios enlazados con `RunRunZero/src/data.js`, hitos con huellas, grafo continuo de ciclovías coral (`#E76F51`) con 18 nodos troncales, 7 pistas del Señor Lugares y la bajada de `4,5 km` por Las Palmas desde Rionegro hasta el Valle, más Olaya Herrera y Guatapé.
@@ -26,6 +54,22 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - **G‑6 (Guiones y misiones) y Relevo:** `contenido/run-city/guion.json` (`54 líneas`), `contenido/encicla/guion.json`, `contenido/metro/guion.json`, `docs/orbe/resumen-prologo.md` (10 misiones de 3 a 5 min) y `docs/RELEVO-ANTIGRAVITY-GEMINI.md`.
 - **Qué se probó:** validación estricta de todos los archivos JSON (`guion.json`, `inventario.json`, `paletas-run-city.json`), verificación de cero texto/logos en las 5 imágenes conceptuales, `node herramientas/traer-motor.mjs --comprobar` y `node pruebas/comentarios-tragados.mjs` en verde.
 - **Qué falta:** revisión y unión del PR por el Claude central, conversión de los nodos/sectores de Orbe a datos por Claude B / Codex (`X‑0`) y primera escena 3D jugable en Orbe (`F1`).
+
+## 28-nov-2026 · Editor: CLI real y validación integrada
+- Se actualiza el PR #4 con la validación reforzada de su rama base y pruebas de CLI: salida correcta, directorios con espacios, rechazo de sobrescritura y errores geométricos sin resultados parciales.
+- `node pruebas/todo.mjs` pasa: 15 pruebas Python, 12 comprobaciones del editor, 3 grupos de integración CLI, huellas del motor y comentarios. Se ejecuta también en CI.
+- Orbe real, juego y APK siguen pendientes; este avance prepara las herramientas de datos.
+
+## 28-nov-2026 · Validación de sectores en CI
+- El validador rechaza claves repetidas, geometrías autointersectadas, solapes de la misma red y contactos sin nodo compartido; un sector inválido no contamina los restantes.
+- `node pruebas/todo.mjs` ejecuta las 15 pruebas de geometría, el fixture, la copia exportada del motor y los comentarios. La CI ejecuta este mismo comando.
+- El editor e índice están en el PR #4, apilado sobre esta rama; sus 12 pruebas y su CLI con Python se comprobaron en una copia aislada.
+- Sigue pendiente el diseño G-0 de Orbe. Estas pruebas de datos no sustituyen la escena jugable, su validación visual ni la APK.
+
+## 28-nov-2026 · Sectores: contrato y validación inicial
+- Se propone un formato JSON común para Orbe y el valle y un validador de redes, pendientes, cruces y huellas. El ejemplo es sintético, no es un mapa de Orbe.
+- Se ejecutaron ocho pruebas automatizadas y el comprobador de comentarios.
+- Falta el diseño G-0 de Orbe, su conversión a sectores, la edición gráfica y la validación de la ciudad completa. El formato aún no empaqueta relieve ni binarios.
 
 ## 28-nov-2026 · Los planes: los guías, Rionegro y Guatapé (Claude) · esperan la luz verde
 - **Agregado a los planes:**
@@ -55,3 +99,54 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - `CLAUDE.md`, `AGENTS.md` y `GEMINI.md`, `README.md` y `AVISO-LEGAL.md`.
 - **Preparado pero NO subido (espera la luz verde):** `herramientas/traer-motor.mjs` (trae Motor City 6 con huellas; probado), la copia del motor, la CI y la revisión de comentarios. Respaldo en la sesión: `run-city-f0-construccion.tgz`.
 - **Qué falta:** la luz verde del autor. Después, F0 (la base) y F1 (§ 10 del plan).
+
+## 28-nov-2026 · X-0, complemento de edición e índice
+- Editor de nodos, ancho y señalización con validación antes y después; catálogo conservador de dependencias entre sectores.
+- 12 pruebas de lógica ejecutadas en JavaScript aislado. CLI, validador Python integrado, CI, datos G-0 y rendimiento en dispositivo pendientes.
+- Rama complementaria apilada sobre el contrato inicial, sin editar main ni motor/.
+
+## 28-nov-2026 · X-0 / X-3, pruebas de integración
+- Se añaden cinco escenarios CLI y se conectan las pruebas de sectores a CI. Ejecución de los nuevos escenarios pendiente del runner.
+- Motor City PR #42: dependencias directas, caché protegida y telemetría; nueve comprobaciones simuladas correctas.
+- Pendientes mapa G-0, revisión de física, navegador real y exportación por el integrador.
+
+## 28-nov-2026 · Documento maestro de entrega técnica
+- Documento firmado por Eón: docs/ENTREGA-TECNICA-EON.md, con inventario de archivos, commits, pruebas, alcance y pendientes.
+- Se conserva la consolidación concurrente 5375f73 y el comando único; no se altera el código del editor en esta actualización.
+- Motor City PR #42: banco Playwright de Worker real (f2b4136); resultados según CI enlazada.
+
+## 28-nov-2026 · X-2, empaquetado reversible RCS1
+- Se agrega empaquetador binario gzip con límite de 200 KB, CRC, respaldo JSON y contrato opcional de relieve. Nueve pruebas Python nuevas en el comando único; pendientes de CI al redactar.
+- Relevo explícito a Codex en el documento maestro, con reconciliación de PR #42/#43 y próximos criterios de integración.
+
+- Evidencia CI 46118566867: nueve pruebas de empaquetado aprobadas; fixture 583 B JSON y 295 B RCS1 (49,4 % de reducción). Pendiente mapa y lector de navegador.
+
+## 28-nov-2026 · Relevo técnico de ChatGPT/Codex
+- El autor encarga a Eón asumir ambos trabajos. Motor City #42 apilado sobre #43; reconciliación 5350c6c, lector RCS1, grafo de carrera y pruebas ampliadas hasta b307e54.
+- CI 46118783192: recorrido sintético 258,35 m a 30 km/h y demora máxima 83,4 ms; banco RCS1 con CPU 4× aprobado. Últimas ampliaciones pendientes de CI al redactar. No es una escena ni prueba Android.
+- Documento único y plan de trabajo: capítulo 12 de ENTREGA-TECNICA-EON.md. Se actualiza el relevo F; no se toca main ni motor/.
+
+## 28-nov-2026 · Validación de terreno entre sectores
+- X-2: se agrega verificación de costuras de relieve a distinta resolución, esquinas, cuadrícula y modo estricto --exigir-relieve. No se inventa DEM. Pruebas incorporadas a la CI existente; verificar ejecución.
+
+## 28-nov-2026 · Sexta entrega: escena incremental
+- Motor City #42: adaptador 3D y banco WebGL por teclado hasta 39ff455. CI 46119363524 aprobada para componentes Three.js, recorrido y RCS1. Banco WebGL pendiente de confirmación al redactar. Run City CI 46119406256, 12 pruebas de empaquetado aprobadas.
+- Documento maestro capítulo 13, con fuentes y siguiente ciclo; sin mapa G-0 ni modificación de main.
+
+- CI corregida 46119486472: éxito confirmado en WebGL y movimiento por teclado entre s0 y s1, frenado en x=263,923 m, 3 lotes residentes y 0 lotes/geometrías registradas al cerrar. La primera prueba falló por confundir mallas residentes y visibles; corregido en 39ff455. No acredita rendimiento móvil.
+
+## 28-nov-2026 · Primera conversión de Orbe G-0
+- Se incorpora diseño métrico del PR #7 a 24 sectores reales de diseño, con red, DEM ficticio derivado, huellas y pistas. Se explicitan decisiones y conflictos SVG/texto en mundo/tuberia/ORBE-G0.md. CI pendiente; no se considera ciudad terminada.
+
+## 28-nov-2026 · Entrega jugable de Orbe y salida de borradores
+- PR #4 y #42 listos para revisión contra main por indicación central. Bucle oficial integrado en demo, CI 46119771804 verde. Diseño G-0 del PR #7 convertido a 24 sectores; CI 46119947038 verde después de corregir cruces. Motor c16b5f5 y Run City 46bec7e crean paquete ejecutable, nueva CI 46120062322 pendiente al redactar. Documento maestro capítulo 14.
+
+- Resultado final: Orbe · entrega jugable web 46120062322 verde, artefacto 15252864775 (512.691 B), teclado/táctil/pausa/RCS1 y cero solicitudes externas verificados. Descarga: https://github.com/juanfeliperico369-stack/Run-City/actions/runs/46120062322/artifacts/15252864775.
+
+## 28-nov-2026 · Octava entrega: carrera, vehículos, guardado y cámara
+- Carrera real de Orbe, transición, ramales y señales de ensayo; ZIP 15253431375, CI 46120349618 verde. Motor d46097d y Run City 867145f incorporan garaje de 17 vehículos + correr, jetpack, guardado, audio y cámara manual. CI ampliada 46120530442 en verificación; no publicar como aprobado antes del resultado. Documento maestro capítulo 15.
+
+- CI ampliada 46120530442 aprobada: selección real de 18 modos, jetpack, sonido, zoom, persistencia y carrera. Artefacto 15253801500 (527.163 B): https://github.com/juanfeliperico369-stack/Run-City/actions/runs/46120530442/artifacts/15253801500. Se incorpora main d4510eb conservando la entrada de Gemini y la segunda revisión de Claude central.
+
+## 28-nov-2026 · Novena entrega: Orbe y respuesta G-7
+- Hidrografía y 310 edificios, puente nivel 1 probado 82,57 m sin choque. CI 46121248274 verde, ZIP 15254032357. Cámara panorámica, cajas de colisión, palanca, garaje y HUD mejorados sobre revisión Gemini #10. CI de interfaz 46153496216 pendiente al registrar. Documento maestro capítulo 16, Eón.

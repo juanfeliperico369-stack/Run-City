@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "unidad": "m",
+  "id": "orbe_C3",
+  "barrio": "Ribera Central · Puente del Río Mundo",
+  "zona_id": "zona_11",
+  "origen": [
+    1000,
+    500
+  ],
+  "tamano_m": 500,
+  "nodos": [
+    {
+      "id": "n_puente_n",
+      "posicion": [
+        1350,
+        830
+      ],
+      "altura_m": 22.0,
+      "cruce": "semaforo",
+      "barrio": "Puente del Río Mundo (Estribo Norte)"
+    },
+    {
+      "id": "n_puente_s",
+      "posicion": [
+        1350,
+        670
+      ],
+      "altura_m": 20.0,
+      "cruce": "semaforo",
+      "barrio": "Puente del Río Mundo (Estribo Sur)"
+    }
+  ],
+  "tramos": [
+    {
+      "id": "v_puentes_alam",
+      "red": "vial",
+      "desde": "n_puente_s",
+      "hasta": "n_alameda_n",
+      "ancho_m": 10.0,
+      "pendiente": -0.026966,
+      "nivel": 0,
+      "puntos": [
+        [
+          1350,
+          670
+        ],
+        [
+          1750,
+          750
+        ]
+      ]
+    },
+    {
+      "id": "v_puente_rio",
+      "red": "vial",
+      "desde": "n_puente_n",
+      "hasta": "n_puente_s",
+      "ancho_m": 10.0,
+      "pendiente": -0.0125,
+      "nivel": 1,
+      "puntos": [
+        [
+          1350,
+          830
+        ],
+        [
+          1350,
+          670
+        ]
+      ],
+      "nota": "Puente del Río Mundo (calzada vehicular elevada)"
+    },
+    {
+      "id": "v_puentes_malc",
+      "red": "vial",
+      "desde": "n_puente_s",
+      "hasta": "n_malecon_c",
+      "ancho_m": 10.0,
+      "pendiente": -0.04,
+      "nivel": 0,
+      "puntos": [
+        [
+          1350,
+          670
+        ],
+        [
+          1350,
+          220
+        ]
+      ]
+    },
+    {
+      "id": "c_puente_rio",
+      "red": "ciclovia",
+      "desde": "n_puente_n",
+      "hasta": "n_puente_s",
+      "ancho_m": 4.5,
+      "pendiente": -0.0125,
+      "nivel": 1,
+      "puntos": [
+        [
+          1350,
+          830
+        ],
+        [
+          1350,
+          670
+        ]
+      ],
+      "nota": "Ciclovía elevada del Puente del Río Mundo"
+    },
+    {
+      "id": "c_puentes_malc",
+      "red": "ciclovia",
+      "desde": "n_puente_s",
+      "hasta": "n_malecon_c",
+      "ancho_m": 4.5,
+      "pendiente": -0.04,
+      "nivel": 0,
+      "puntos": [
+        [
+          1350,
+          670
+        ],
+        [
+          1350,
+          220
+        ]
+      ]
+    },
+    {
+      "id": "c_puentes_alam",
+      "red": "ciclovia",
+      "desde": "n_puente_s",
+      "hasta": "n_alameda_n",
+      "ancho_m": 4.5,
+      "pendiente": -0.026966,
+      "nivel": 0,
+      "puntos": [
+        [
+          1350,
+          670
+        ],
+        [
+          1750,
+          750
+        ]
+      ],
+      "nota": "Entrada a Avenida Neón"
+    }
+  ],
+  "objetos": []
+}

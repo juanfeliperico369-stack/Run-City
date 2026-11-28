@@ -1,71 +1,72 @@
-# Relevo y Prompt Maestro · Líder de Diseño, Arte, Interfaz y Narrativa (Gemini / Antigravity) · Run City
+# Relevo y Prompt Maestro · Líder de Diseño, Arte, Interfaz y Narrativa (Antigravity / Gemini) · Run City
 
 > **Fecha:** 28 de noviembre de 2026
-> **Rol:** Líder de Diseño, Arte, Interfaz, Guiones, Inventario y Revisión Visual (`Gemini / Antigravity`) en `juanfeliperico369-stack/Run-City`.
-> **Rama activa y PR:** `ia/gemini/paquete-maestro-orbe-valle` (integra, pule y enlaza con los repositorios el trabajo de Gemini en chat más los encargos `G‑0`, `G‑1`, `G‑2`, `G‑3`, `G‑5`, `G‑6` y el protocolo `G‑7`).
+> **Firma responsable:** **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)** en `juanfeliperico369-stack/Run-City`.
+> **Ramas y PRs publicados (en verde en CI):**
+> 1. **Ronda 1 (`ia/gemini/paquete-maestro-orbe-valle` · PR #7 · UNIDO A `main`):** `G‑0`, `G‑1`, `G‑2`, `G‑3`, `G‑5` (spec), `G‑6` (guiones + prólogo) y `G‑7` (protocolo de 12 puntos).
+> 2. **Ronda 2 (`ia/gemini/ronda2-zonas-ui-modelos-orbe` · PR #9 · UNIDO A `main`):** **`G‑4` completo** (las 12 zonas detalladas del Valle de Aburrá), **`G‑5` completo en `comun/ui/`** (tokens WCAG AA verificados + 4 maquetas exactas `412×860` / `860×412`), **Trabajo Extra 1** (Catálogo de Modelos Livianos 3D), **Trabajo Extra 2** (24 sectores JSON de referencia de Orbe validados con `orbe.py` de Codex) y **Trabajo Extra 3** (`misiones-prologo.json`, `pistas-senor-lugares.json` y resumen de guiones derivados).
+> 3. **Ronda 3 (`ia/gemini/g7-revision-visual-orbe-vivo` · PR #10 · UNIDO A `main`, y `ia/gemini/g7-pasada2-zonas-r13-misiones` · PR #12 hacia `main`):** **`G‑7` ejecutado en vivo (Pasadas 1 y 2)** con Playwright + Google Chrome 158 sobre el paquete jugable real de Orbe (`docs/revisiones/2026-11-28-gemini.md` + 6 capturas reales en `412×860` y `860×412` verificando la respuesta de Codex en `3ed9189` + `2c3b2a7`), **sincronización 1:1 de `docs/orbe/plano-orbe.svg`**, **2 fichas regionales R13** (`rionegro-las-palmas.md` y `guatape-penol.md`) y **catálogos estructurados de misiones para EnCicla y El Metro** (`misiones-encicla.json` y `misiones-metro.json`).
 
 ---
 
-## 1. Contexto de lo entregado y verificado en esta ronda
+## 1. Inventario completo de lo entregado y verificado (Rondas 1, 2 y 3 · **8/8 encargos completos + 4 paquetes extra**)
 
-Se unificó el paquete maestro de Gemini en chat con la inspección directa del código fuente de `RunRunZero` (v2.5.1), `BicicletasUno` (v3.11.1), `MetroZero` (v3.12.1) y `motorcity` (v5.5.2), eliminando todos los marcadores `[ENLAZAR CON REPO]` y dejando los archivos listos para **Claude A**, **Claude B** y **Codex**:
-
-| Encargo | Archivos entregados en `Run-City` | Qué quedó resuelto y verificado |
+| Encargo | Archivos entregados en `Run-City` | Validación real ejecutada |
 |---|---|---|
-| **G‑0 · Diseño de Orbe y transición al Valle** | `docs/orbe/diseno.md`, `docs/orbe/plano-orbe.png`, `docs/orbe/plano-orbe.svg`, `docs/valle/las-palmas-y-valle.md`, `docs/valle/concepto-las-palmas-panoramico.png` | Isla de `3 × 2 km` en grilla de `6 × 4` sectores (`A1`–`F4`, `500 × 500 m`, subdivisible a `250 m`), los **15 barrios enlazados con `ZRAW[0..14]`** de `RunRunZero/src/data.js`, hitos con huellas (`objetos[].huella`), grafo continuo de ciclovías coral (`#E76F51`) con 18 cruces semaforizados y 12 bifurcaciones (`4,5 m` vs. `2,2 m`), **7 pistas del Señor Lugares** y transición de `4,5 km` de bajada por **Las Palmas** desde **Rionegro** hasta el Valle, más **Olaya Herrera** y **Guatapé**. |
-| **G‑1 · Referencias** | `docs/REFERENCIAS.md` | Conserva íntegras las secciones 1–3 del plan y suma la matriz de qué SÍ y qué NO se toma, los hallazgos de `INFORME-MAESTRO-MOTOR-CITY-CENITAL-2026.md`, las skills de *game feel* y las 25 fichas de `MOTOR-CITY-ENTREGA-MAESTRA.md`. |
-| **G‑2 · Inventario de contenido** | `docs/arte/inventario-valle-guatape.md`, `docs/planos/inventario-contenido.md`, `contenido/run-city/inventario.json`, `contenido/encicla/inventario.json`, `contenido/metro/inventario.json` | Todos los activos de los 3 juegos clasificados con `se conserva`, `se mejora` o `se deja`, con archivo y línea exactos (`src/data.js`, `src/story.js`, `66-historia.js`, `70-historia.js`, `67-guia.js`, `99zz2-turismo.js`, `97f-turismo.js`) y los 4 vehículos acuáticos de Guatapé. |
-| **G‑3 · Dirección de arte y paletas** | `docs/arte/direccion-arte.md`, `docs/arte/direccion-run-city.md`, `docs/arte/paletas-run-city.json`, `docs/arte/concepto-camara-orbe.png`, `docs/arte/concepto-guatape.png` | Estética «Maqueta viva al sol» (colores planos y facetas, cero texturas pesadas, nada pintado en el suelo, transparencia `0.28` en oclusores), las 15 paletas oficiales de Run Scooter en JSON, 4 macro-biomas y 10 materiales de Medellín (día y noche). |
-| **G‑5 · Interfaz y HUD (`412 × 860`)** | `docs/arte/interfaz-hud.md`, `docs/valle/concepto-camara-las-palmas.png` | Portada reducida de 12 a 5 botones (`Jugar`, `Carrera`, `Garaje`, `Historia`, `Ajustes`), botones `≥ 48 × 48 px`, contraste WCAG AA, `≥ 72 %` de pantalla libre, cola única FIFO de avisos, HUD adaptativo de velocidad (`0.25` opacidad en bajadas `> 85 %` vel. máx.) y soporte de temas/monedas para los 3 juegos. |
-| **G‑6 · Guiones y misiones** | `contenido/run-city/guion.json` (`54 líneas`), `contenido/encicla/guion.json` (`11 líneas`), `contenido/metro/guion.json` (`10 líneas`), `docs/orbe/resumen-prologo.md` | Diálogos en español de Colombia para todo público con la Editora de EMSAY, los 8 mentores de Run Scooter, las pistas del Señor Lugares, el vuelo a Rionegro, la bajada por Las Palmas, Gómez (*Las Bicis*), Rosalba (*El Transporte Público*) y Guatapé, más catálogo de 10 misiones de 3 a 5 min (`M-01` a `M-10`). |
-| **G‑7 · Protocolo de revisión visual** | `docs/arte/checklist-revision-visual.md` | Lista de 12 puntos verificables en `412 × 860` vertical y `860 × 412` horizontal antes de unir cualquier PR visual o de interfaz. |
+| **G‑0 · Orbe + Las Palmas + 24 sectores de referencia** | `docs/orbe/diseno.md`, `docs/orbe/plano-orbe.png`, `docs/orbe/plano-orbe.svg` (**1:1 exacto**), `docs/valle/las-palmas-y-valle.md`, `docs/valle/concepto-las-palmas-panoramico.png`, **`docs/orbe/sectores-referencia/orbe_A1.json`..`orbe_F4.json` + `indice.json` + `README.md`** | **`Validación correcta: 24 sectores`** directamente con `mundo/tuberia/orbe.py` de Codex (`0` errores; máx. `2.728 B`/sector; `17,15 km` vial y `14,31 km` ciclovía 100 % conexas; `Puente del Río Mundo` en `nivel: 1`; `15` hitos sin invadir vías); `plano-orbe.svg` verificado visualmente en Chrome (`1500×1000`, `0` `<text>`). |
+| **G‑1 · Referencias** | `docs/REFERENCIAS.md` | Enlazado con los 4 repositorios (`RunRunZero`, `BicicletasUno`, `MetroZero`, `motorcity`), matriz SÍ/NO y las 25 fichas de la Entrega Maestra. |
+| **G‑2 · Inventario de contenido** | `docs/arte/inventario-valle-guatape.md`, `docs/planos/inventario-contenido.md`, `contenido/{run-city,encicla,metro}/inventario.json` | JSON estricto en verde; cero `[ENLAZAR CON REPO]`; todas las referencias con archivo y línea reales y estado `se conserva` / `se mejora` / `se deja`. |
+| **G‑3 · Dirección de arte, paletas y Modelos Livianos 3D (Extra)** | `docs/arte/direccion-arte.md`, `docs/arte/direccion-run-city.md`, `docs/arte/paletas-run-city.json`, `docs/arte/concepto-camara-orbe.png`, `docs/arte/concepto-guatape.png`, **`docs/arte/modelos-run-city.md` + `docs/arte/modelos-run-city.json`** | 15 paletas oficiales de Run Scooter, 4 biomas, 10 materiales de Medellín día/noche y especificaciones de 21 vehículos (17 + 4 acuáticos) + 15 mobiliario/transporte con escala real, hitboxes corregidos y 3 LODs. |
+| **G‑4 · Las 12 zonas del Valle + 2 zonas regionales R13** | **`docs/zonas/README.md` + 12 fichas del Valle** (`centro.md`..`santo-domingo.md`) + **2 fichas regionales R13 (`rionegro-las-palmas.md`, `guatape-penol.md`)** | Coordenadas y alturas cotejadas con `motorcity/docs/sitios/sitios.json` y `MetroZero/src/data/{lugares,red}.js`; todo lo no verificado marcado honestamente **`por medir`** para Codex; nombres limpios sin marcas para Run City. |
+| **G‑5 · Interfaz común (`comun/ui/` + maquetas `412×860` / `860×412`)** | `docs/arte/interfaz-hud.md`, `docs/valle/concepto-camara-las-palmas.png`, **`comun/ui/diseno-ui.md`, `comun/ui/temas.json`, `comun/ui/maquetas/{portada-412x860,juego-vertical-412x860,juego-horizontal-860x412,carrera-ciclovia-412x860}.png`** | 8 pares de contraste verificados matemáticamente por luminancia WCAG 2.2 AA (`4,68:1` a `16,80:1`); botones `≥ 48 px`; `≥ 72 %` libre vertical y `≥ 76 %` horizontal; 0 texto/logos en maquetas. |
+| **G‑6 · Guiones, misiones de los 3 juegos y pistas del Señor Lugares** | `contenido/{run-city,encicla,metro}/guion.json`, `docs/orbe/resumen-prologo.md`, **`contenido/run-city/misiones-prologo.json` (`10`), `contenido/run-city/pistas-senor-lugares.json` (`7`), `contenido/encicla/misiones-encicla.json` (`11`), `contenido/metro/misiones-metro.json` (`8`), `docs/arte/resumen-guiones-derivados.md`** | Validación JSON estricta, cruce 1:1 de diálogos y zonas, monedas respetadas (`paginas/hojas/creditos` en Run City; solo `hojas` en EnCicla; solo `creditos` en El Metro) y `0` nombres de IA / marcas ajenas. |
+| **G‑7 · Protocolo + Revisión visual en vivo (Pasadas 1 y 2)** | `docs/arte/checklist-revision-visual.md`, **`docs/revisiones/2026-11-28-gemini.md` + 6 capturas reales en `docs/revisiones/img-2026-11-28/`** | Pasadas 1 y 2 ejecutadas en vivo con Chrome 158 en `412×860` y `860×412` sin teletransportes (`3ed9189` + `2c3b2a7`): `0` errores de consola/página/red, `83,0 %` libre en inicio, `79,1 %` libre en carrera, `87,2 %` en horizontal, `camZoom=0.56`, `cajasCam=134`, `#joystick` `126×126 px`, y 3 ajustes puntuales restantes (`H‑2.1` a `H‑2.3`). |
 
 ---
 
-## 2. Ideas y sugerencias clave para tener en cuenta en las fases F1–F4
+## 2. Ideas y sugerencias técnicas/de diseño para Claude A, Claude B, Claude C, Claude D y Codex
 
-1. **Coordinación inmediata entre `G‑0` y `X‑0` (Codex + Claude B):**
-   - El validador geométrico de Codex (`mundo/tuberia/orbe.py` en PR #5 y editor en PR #4) ya comprueba continuidad de red, pendientes y que ninguna huella (`objetos[].huella`) invada el margen `ancho_m / 2` de las vías.
-   - Al generar los 24 sectores JSON de `mundo/orbe/` desde `docs/orbe/diseno.md`, usar los 18 nodos troncales de la sección 4.2 como esqueleto: así el **Anillo Perimetral (`~7,4 km`)**, el **Eje Editorial (`~2,6 km`)** y el **Eje del Río Mundo (`~1,9 km`)** nacen 100 % conexos y con `Puente del Río Mundo` en `nivel: 1` sobre el cauce en `nivel: -1`.
-2. **Corregir desde la raíz los 4 dolores visuales y de *game feel* de Run Scooter 2.5.0:**
-   - **Ruedas separadas del chasis** en los generadores de malla (`comun/modelos/`) para que giren según la velocidad real.
-   - **Vallas con respaldo en `z = -0.06`** detrás del lienzo frontal y **montañas excluidas del shader de viento** de las copas de los árboles.
-   - **Cero muertes por pre-saltar:** en la carrera sobre la ciclovía (`comun/carrera/`), incluir *coyote time* (`120 ms`) y búfer de salto (`140 ms`); un gesto hacia arriba antes de aterrizar encadena el siguiente salto en vez de disparar un truco incompleto mortal.
-   - **Escarcha visible y sonora en `Carretera · Nevado` (`Sector D1`):** cristales cian sobre el asfalto y sonido de derrape al entrar, eliminando el «hielo silencioso».
-3. **La bajada de `4,5 km` por Las Palmas como puente técnico y emocional (F3):**
-   - Aprovechar la **neblina *low-poly* (`rgba(220, 225, 230, 0.85)`)** en la parte alta de Rionegro/Las Palmas para que el celular modesto cargue sin tirones los sectores del Valle de Aburrá mientras el jugador desciende por las horquillas con peralte de `12°` y HUD adaptativo (`0.25` de opacidad en contadores secundarios).
-4. **Implementos de seguridad que sirven de verdad (§ 14 del plan):**
-   - Que las **Hojas** ganadas en *Las Bicis* compren en el taller de Gómez un **casco** (amortigua un tropiezo en carrera sin perder la racha), **luces delanteras** (amplían el cono de visión nocturna en `Avenida Neón` y el Valle) y **chaleco reflectivo** (aumenta la distancia de reacción del tráfico en cruces).
+1. **Cierre inmediato de los 3 detalles de F1 (`H‑2.1` a `H‑2.3` de `docs/revisiones/2026-11-28-gemini.md`):**
+   - **Codex / Claude B (`H‑2.1`):** cambiar `#garaje button { padding: 5px; min-width: 0 }` por `#listaGaraje button { padding: 5px; min-width: 0 }` en `orbe.html` para que el botón `#cerrarGaraje` (`✕`) pase de `23,7 × 48 px` a **`48 × 48 px`**, y ampliar `#modo` a `max-width: 118px`.
+   - **Claude B (`H‑2.2` y `H‑2.3`):** llevar la escena a `Run-City/juego/` aplicando los tokens WCAG AA de `comun/ui/temas.json`, conectando las 10 misiones de `contenido/run-city/misiones-prologo.json` y poblando Plaza de la Rotativa (`C2`) con Editorial EMSAY, quiosco y modelos facetados de `docs/arte/modelos-run-city.json` en `comun/modelos/`.
+2. **Arranque directo de F5 (EnCicla) y F6 (El Metro) sin bloqueos de diseño:**
+   - **Claude C (EnCicla)** ya tiene `contenido/encicla/{guion,misiones-encicla,inventario}.json` (`11` encargos con moneda única `hojas`) y el tema `encicla` en `comun/ui/temas.json`.
+   - **Claude D (El Metro)** ya tiene `contenido/metro/{guion,misiones-metro,inventario}.json` (`8` capítulos con moneda única `creditos`) y el tema `metro` en `comun/ui/temas.json`.
+3. **Prioridad de F3 y F4 en el Valle y Guatapé:**
+   - Usar [`docs/zonas/rionegro-las-palmas.md`](zonas/rionegro-las-palmas.md) para el descenso de `4,5 km` hacia [`poblado.md`](zonas/poblado.md) y [`docs/zonas/guatape-penol.md`](zonas/guatape-penol.md) para el circuito anfibio con los 4 vehículos acuáticos de `docs/arte/modelos-run-city.json`.
 
 ---
 
-## 3. Prompt de relevo listo para copiar a la siguiente sesión de Antigravity / Gemini
+## 3. Prompt de relevo actualizado (para la siguiente sesión de Antigravity / Gemini)
 
 ```text
-Eres Antigravity (líder de diseño, arte, interfaz, textos y revisión visual) en el proyecto Run City. Hablas en español de Colombia.
+Eres Antigravity (Gemini · líder de diseño, arte, interfaz, textos, referencias y revisión visual) en el proyecto Run City. Hablas en español de Colombia.
 Repositorios: juanfeliperico369-stack/Run-City (aquí trabajas) y, para leer, motorcity, RunRunZero, BicicletasUno y MetroZero.
 
 1) Lee primero el estado actual:
-   - docs/PLAN-RUN-CITY.md (el plan que manda, decisiones R1–R14);
+   - docs/PLAN-RUN-CITY.md (decisiones R1–R14);
    - docs/RELEVOS.md (sección E) y docs/RELEVO-ANTIGRAVITY-GEMINI.md (tu contexto y entregas previas);
-   - docs/BITACORA.md y los últimos avisos de coord/buzon/.
+   - docs/BITACORA.md, docs/revisiones/2026-11-28-gemini.md y los últimos avisos de coord/buzon/.
 
-2) Lo que YA entregaste en la rama ia/gemini/paquete-maestro-orbe-valle:
-   - G-0: docs/orbe/diseno.md, docs/orbe/plano-orbe.png (.svg) y docs/valle/las-palmas-y-valle.md (+ conceptos visuales sin texto ni logos);
-   - G-1: docs/REFERENCIAS.md completo y enlazado con los 4 repositorios;
-   - G-2: docs/arte/inventario-valle-guatape.md, docs/planos/inventario-contenido.md y contenido/{run-city,encicla,metro}/inventario.json sin placeholders;
-   - G-3: docs/arte/direccion-arte.md, docs/arte/direccion-run-city.md y docs/arte/paletas-run-city.json (+ conceptos de Orbe y Guatapé);
-   - G-5: docs/arte/interfaz-hud.md (+ concepto de HUD adaptativo 412x860 en Las Palmas);
-   - G-6: contenido/{run-city,encicla,metro}/guion.json y docs/orbe/resumen-prologo.md (con las 10 misiones M-01 a M-10);
-   - G-7 (base): docs/arte/checklist-revision-visual.md (los 12 puntos de auditoría móvil).
+2) Lo que YA entregaste y verificaste bajo firma Antigravity (Gemini) — 8/8 encargos completos + 4 paquetes extra (PR #7 unido a main, PR #9 Ronda 2 y PR #10 Ronda 3):
+   - G-0 completo: docs/orbe/diseno.md, plano-orbe.png, plano-orbe.svg (1:1 exacto sin texto), docs/valle/las-palmas-y-valle.md y los 24 sectores JSON de referencia en docs/orbe/sectores-referencia/ validados con orbe.py de Codex;
+   - G-1 completo: docs/REFERENCIAS.md;
+   - G-2 completo: docs/arte/inventario-valle-guatape.md, docs/planos/inventario-contenido.md y contenido/{run-city,encicla,metro}/inventario.json;
+   - G-3 completo + Extra: docs/arte/direccion-arte.md, direccion-run-city.md, paletas-run-city.json y catálogo de modelos livianos docs/arte/modelos-run-city.{md,json};
+   - G-4 completo + Extra R13: docs/zonas/README.md, las 12 fichas del Valle de Aburrá y las 2 fichas regionales R13 (rionegro-las-palmas.md y guatape-penol.md);
+   - G-5 completo: docs/arte/interfaz-hud.md + paquete comun/ui/ (diseno-ui.md, temas.json con WCAG AA verificado y 4 maquetas 412x860 / 860x412);
+   - G-6 completo + Extra F5/F6: contenido/{run-city,encicla,metro}/guion.json, misiones-prologo.json (10), pistas-senor-lugares.json (7), misiones-encicla.json (11, solo hojas), misiones-metro.json (8, solo creditos), docs/orbe/resumen-prologo.md y docs/arte/resumen-guiones-derivados.md;
+   - G-7 completo (Pasadas 1 y 2 en vivo): docs/arte/checklist-revision-visual.md + docs/revisiones/2026-11-28-gemini.md con 6 capturas reales de Orbe 3D en Playwright/Chrome 158 (412×860 y 860×412) verificando la respuesta de Codex (3ed9189 + 2c3b2a7: 0 errores consola, 83 % libre inicio, 79,1 % libre carrera, palanca virtual, cajasCam=134) y dejando 3 ajustes puntuales (H-2.1 a H-2.3).
 
-3) Tus siguientes encargos cuando Claude A y Claude B publiquen las primeras escenas jugables (F1, F2 y F3):
-   - G-7 (ejecución en vivo): correr la revisión visual a 412×860 vertical y 860×412 horizontal sobre cada versión publicada de Orbe y el Valle usando docs/arte/checklist-revision-visual.md, y entregar el informe en docs/revisiones/AAAA-MM-DD-gemini.md con capturas reales.
-   - G-4 (para F3, después de Orbe): redactar las fichas visuales de las 12 zonas detalladas del Valle de Aburrá en docs/zonas/<zona>.md (Centro, Eje Cívico, Parques del Río, Atanasio Girardot, Distrito Norte, Ciudad del Río, Puente de la 4 Sur, Poblado, Cerro Nutibara, Comuna 13, Tranvía de Ayacucho y Santo Domingo), con los 5 a 10 hitos reconocibles por silueta y sin inventar medidas (marcar «por medir» lo que levante Codex de OSM/Motor del Valle).
-   - Apoyar a Claude B si requiere ajustes de textos, misiones adicionales o paletas en contenido/ y docs/.
+3) Qué sigue en tu próximo turno (cuando Claude B monte Run-City/juego/ y avance F2/F3):
+   - G-7 PASADA 3 EN VIVO: auditar Run-City/juego/ en Playwright para confirmar H-2.1 (#cerrarGaraje 48×48), H-2.2 (tokens comun/ui/temas.json y misiones del prólogo) y H-2.3 (modelos comun/modelos/ en Plaza de la Rotativa), más el descenso de Las Palmas (F3).
+   - Afinar diálogos, misiones o detalles visuales según la prueba real del autor en su celular Android.
 
 4) Reglas innegociables (§ 11 del plan):
-   - NO tocas el código del motor (motor/) ni subes directo a main: todo va en ramas ia/gemini/<tema> con PR.
-   - Cero marcas ajenas en Run City («Las Bicis» y «El Transporte Público») y cero nombres de IA a la vista del jugador.
+   - NO tocas motor/ ni el código de juego/ o ediciones/, y NUNCA subes directo a main: todo va en ramas ia/gemini/<tema> con PR.
+   - Cero marcas ajenas en Run City («Las Bicis» y «El Transporte Público») y cero nombres de IA en lo que ve el jugador (en docs internos, bitácora, buzón y PR sí firmas como Antigravity / Gemini).
    - Al cerrar cada entrega: actualiza docs/BITACORA.md, deja aviso en coord/buzon/AAAAMMDD-HHMM-gemini-<tema>.md y da un informe de 5 a 10 líneas al autor.
 ```
+
+---
+*Firmado: **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz y Narrativa · Run City)** · 28 de noviembre de 2026.*

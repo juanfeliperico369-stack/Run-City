@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "unidad": "m",
+  "id": "orbe_C2",
+  "barrio": "Plaza de la Rotativa · Centro de Orbe",
+  "zona_id": "zona_01",
+  "origen": [
+    1000,
+    1000
+  ],
+  "tamano_m": 500,
+  "nodos": [
+    {
+      "id": "n_km0",
+      "posicion": [
+        1350,
+        1110
+      ],
+      "altura_m": 15.0,
+      "cruce": "semaforo",
+      "barrio": "Plaza de la Rotativa · Centro de Orbe"
+    }
+  ],
+  "tramos": [
+    {
+      "id": "v_km0_tinta",
+      "red": "vial",
+      "desde": "n_km0",
+      "hasta": "n_tinta_sak",
+      "ancho_m": 10.0,
+      "pendiente": 0.007079,
+      "nivel": 0,
+      "puntos": [
+        [
+          1350,
+          1110
+        ],
+        [
+          1750,
+          1250
+        ]
+      ]
+    },
+    {
+      "id": "v_km0_puenten",
+      "red": "vial",
+      "desde": "n_km0",
+      "hasta": "n_puente_n",
+      "ancho_m": 10.0,
+      "pendiente": 0.025,
+      "nivel": 0,
+      "puntos": [
+        [
+          1350,
+          1110
+        ],
+        [
+          1350,
+          830
+        ]
+      ]
+    },
+    {
+      "id": "c_km0_tinta",
+      "red": "ciclovia",
+      "desde": "n_km0",
+      "hasta": "n_tinta_sak",
+      "ancho_m": 4.5,
+      "pendiente": 0.007079,
+      "nivel": 0,
+      "puntos": [
+        [
+          1350,
+          1110
+        ],
+        [
+          1750,
+          1250
+        ]
+      ],
+      "nota": "Eje Editorial hacia Barrio Sakura"
+    },
+    {
+      "id": "c_km0_puenten",
+      "red": "ciclovia",
+      "desde": "n_km0",
+      "hasta": "n_puente_n",
+      "ancho_m": 4.5,
+      "pendiente": 0.025,
+      "nivel": 0,
+      "puntos": [
+        [
+          1350,
+          1110
+        ],
+        [
+          1350,
+          830
+        ]
+      ]
+    }
+  ],
+  "objetos": [
+    {
+      "id": "hito_sede_emsay",
+      "hito": "Sede Central de EMSAY y Rotativa",
+      "altura_edif_m": 28,
+      "huella": [
+        [
+          1390,
+          1200
+        ],
+        [
+          1480,
+          1200
+        ],
+        [
+          1480,
+          1275
+        ],
+        [
+          1390,
+          1275
+        ]
+      ]
+    },
+    {
+      "id": "hito_km_cero_monumento",
+      "hito": "Monumento Bicicleta Don Gustavo (Km 0)",
+      "altura_edif_m": 4,
+      "huella": [
+        [
+          1280,
+          1040
+        ],
+        [
+          1310,
+          1040
+        ],
+        [
+          1310,
+          1070
+        ],
+        [
+          1280,
+          1070
+        ]
+      ]
+    }
+  ]
+}

@@ -9,7 +9,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - name: "motor/ es la copia exacta de Motor City (no se edita aquí)"
-        run: node herramientas/traer-motor.mjs --comprobar
-      - name: "Ningún comentario de línea se traga código"
-        run: node pruebas/comentarios-tragados.mjs
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: "Copia del motor, comentarios y geometría de sectores"
+        run: node pruebas/todo.mjs
