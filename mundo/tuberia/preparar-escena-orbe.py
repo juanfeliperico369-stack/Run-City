@@ -6,6 +6,7 @@ import json, math, random, sys
 from pathlib import Path
 from orbe import segmento_poligono
 from empaquetar import validar_costuras
+from carriles_orbe import separar
 
 def clamp(v, a=0, b=1):
     return max(a,min(b,v))
@@ -154,6 +155,8 @@ def preparar(entrada,salida,cfg):
             w,l=rng.randint(*anchos),rng.randint(*fondos);h=round(rng.uniform(*alturas),2)
             if colocar(f'generico_{s["id"]}_{hechos:02}',x,z,w,l,h,'tejido procedural G-0 v2; no edificio real'):
                 hechos+=1;cantidad+=1
+    separados,compartidos=separar(ss)
+    print(f'CARRILES: {len(separados)} laterales; {len(compartidos)} compartidos por restricción: {compartidos}')
     salida.mkdir()
     for s in ss:
         (salida/(s['id']+'.json')).write_text(json.dumps(s,ensure_ascii=False,separators=(',',':')),encoding='utf-8')

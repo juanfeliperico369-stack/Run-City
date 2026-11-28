@@ -5,7 +5,8 @@ from pathlib import Path
 RAIZ=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(RAIZ/'mundo/tuberia'))
 from empaquetar import exportar, LIMITE
-from orbe import validar, segmento_poligono
+from orbe import validar, segmento_poligono, distancia_punto_segmento
+from carriles_orbe import lateral
 spec=importlib.util.spec_from_file_location('escena',RAIZ/'mundo/tuberia/preparar-escena-orbe.py')
 escena=importlib.util.module_from_spec(spec);spec.loader.exec_module(escena)
 
@@ -22,15 +23,27 @@ class Tejido(unittest.TestCase):
                              {f.name:f.read_bytes() for f in b.glob('*.json')})
             idx=json.loads((a/'indice.json').read_text())
             self.assertEqual(idx,json.loads((fuente/'indice.json').read_text()))
-            objetos=[]
+            objetos=[]; separados=[]
             for item in idx['sectores']:
                 s=json.loads((a/item['url']).read_text());orig=json.loads((fuente/item['url']).read_text())
-                for k in ('nodos','tramos','hitos','zona','origen','tamano_m'):
+                for k in ('nodos','hitos','zona','origen','tamano_m'):
                     self.assertEqual(s.get(k),orig.get(k),k)
+                self.assertEqual([t['id'] for t in s['tramos']],[t['id'] for t in orig['tramos']])
+                for t,u in zip(s['tramos'],orig['tramos']):
+                    for k in ('id','red','desde','hasta','nivel','ancho_m'):
+                        self.assertEqual(t[k],u[k])
+                    if 'circulacion' not in t:self.assertEqual(t,u);continue
+                    self.assertEqual(t['puntos'][0],u['puntos'][0])
+                    self.assertEqual(t['puntos'][-1],u['puntos'][-1])
+                    self.assertTrue(all(distancia_punto_segmento(q,*u['puntos'])<=2.75000001 for q in t['puntos']))
+                    self.assertEqual(t['circulacion']['ancho_calzada_restante_m'],5.5)
+                    separados.append(t['id'])
                 if s['zona']=='mar':self.assertEqual(s['objetos'],orig['objetos'])
                 for o in s['objetos']:
                     objetos.append(o)
                     self.assertTrue(all(s['origen'][i]<=q[i]<=s['origen'][i]+s['tamano_m'] for q in o['huella'] for i in (0,1)))
+            self.assertGreaterEqual(len(separados),15)
+            print('CARRILES VERIFICADOS:',len(separados),separados)
             ids={o['id']:o for o in objetos}
             self.assertEqual(len(ids),len(objetos))
             self.assertEqual(ids['emsay']['huella'],[[1310,1150],[1395,1150],[1395,1225],[1310,1225]])
