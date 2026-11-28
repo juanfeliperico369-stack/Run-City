@@ -1034,7 +1034,7 @@ Nuevo módulo puro motor-v6/src/fisica/red-ciclo.js: construye nodos y tramos bi
 - Recorrido sintético HTTP local: distancia 258,3516667 m, 30 km/h, 1.862 cuadros del banco, sectores visibles s0 y s1, 3 episodios pendientes, demora máxima 83,4 ms, caché máxima 3, solicitudes simultáneas 2, errores [].
 - Se aprueba el umbral de 2 s en ese banco sintético, no en una escena ni en Orbe.
 - Worker real con RCS1/JSON/fallback, CRC, truncado, límite y CPU 4× aprobado. El recorrido continuo y el banco CPU 4× son pruebas separadas: no atribuir los 83,4 ms al banco con CPU ralentizada.
-- La CI de las ampliaciones posteriores al commit inicial sigue en ejecución al preparar esta edición. Consultar [última CI específica](https://github.com/juanfeliperico369-stack/motorcity/actions/runs/46118910003) y el PR #42. No afirmar que pasaron las nuevas pruebas hasta confirmarlo.
+- [CI 46118881560](https://github.com/juanfeliperico369-stack/motorcity/actions/runs/46118881560) del commit 4003fe4: éxito confirmado de componentes (incluye grafo, extremos exactos y datos parciales), recorrido 258,464 m, demora máxima 83,4 ms y banco RCS1/fallback CPU 4×. Éxito confirmado de la CI del último código b307e54, incluido el banco ampliado de errores HTTP/JSON y deduplicación. [CI 46118910003](https://github.com/juanfeliperico369-stack/motorcity/actions/runs/46118910003).
 - Run City RCS1 Python: 9/9 y 583 B → 295 B en fixture ([CI 46118566867](https://github.com/juanfeliperico369-stack/Run-City/actions/runs/46118566867)).
 - FPS reales, 150 MB, arranque 5 s, Android 7, modo avión y APK siguen sin medición. No interpretar cuadros del banco como FPS de una escena.
 
