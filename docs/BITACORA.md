@@ -216,3 +216,6 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
 ## 28-nov-2026 · Novena entrega: Orbe y respuesta G-7
 - Hidrografía y 310 edificios, puente nivel 1 probado 82,57 m sin choque. CI 46121248274 verde, ZIP 15254032357. Cámara panorámica, cajas de colisión, palanca, garaje y HUD mejorados sobre revisión Gemini #10. CI de interfaz 46153496216 pendiente al registrar. Documento maestro capítulo 16, Eón.
+
+## 28-nov-2026 · Relevo G-6/G-7 (Eón)
+- Alineación de cinco misiones y guiones al prólogo real de PR #17, auditoría de giro y UI a CPU 4×. Diseño original de Antigravity conservado; nuevos cambios bajo firma documental Eón.
