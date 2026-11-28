@@ -23,7 +23,10 @@ const errores = [];
 try {
   const ctx = await nav.newContext({ viewport: { width: 412, height: 860 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
   const p = await ctx.newPage();
-  p.on('pageerror', e => errores.push(String(e))); p.on('console', m => { if (m.type() === 'error') errores.push(m.text()); });
+  /* los errores de la página, y de cada recurso que falla, con su dirección (la consola no la dice) */
+  p.on('pageerror', e => errores.push(String(e))); p.on('console', m => { if (m.type() === 'error' && !/^Failed to load resource/.test(m.text())) errores.push(m.text()); });
+  p.on('response', r => { if (r.status() >= 400) errores.push(r.status() + ' ' + new URL(r.url()).pathname); });
+  p.on('requestfailed', r => errores.push('falló ' + new URL(r.url()).pathname + ' (' + (r.failure() || {}).errorText + ')'));
   const estado = () => p.evaluate(() => window.RUN_CITY.estado());
   const esperar = (fn, arg, ms = 60000) => p.waitForFunction(fn, arg, { timeout: ms });
   const foto = async n => { if (capturas) await p.screenshot({ path: path.join(capturas, n + '.png') }); };
