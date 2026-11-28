@@ -139,7 +139,7 @@ def preparar(entrada,salida,cfg):
             # de la franja útil, dejando libre la cruz y el paso a EMSAY.
             for ident,x,z,w,l,h in [
                 ('quiosco_rotativa',1330,1126,5,5,3.5),
-                ('plaza_poniente',1315,1135,12,10,8),
+                ('plaza_poniente',1310,1130,10,8,8),
                 ('plaza_oriente',1376,1090,12,10,8),
             ]:
                 if not colocar(ident,x,z,w,l,h,'G-0 plaza; implantación técnica provisional',margen=3):
