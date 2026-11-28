@@ -2,6 +2,12 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 28-nov-2026 · Validación de sectores en CI
+- El validador rechaza claves repetidas, geometrías autointersectadas, solapes de la misma red y contactos sin nodo compartido; un sector inválido no contamina los restantes.
+- `node pruebas/todo.mjs` ejecuta las 15 pruebas de geometría, el fixture, la copia exportada del motor y los comentarios. La CI ejecuta este mismo comando.
+- El editor e índice están en el PR #4, apilado sobre esta rama; sus 12 pruebas y su CLI con Python se comprobaron en una copia aislada.
+- Sigue pendiente el diseño G-0 de Orbe. Estas pruebas de datos no sustituyen la escena jugable, su validación visual ni la APK.
+
 ## 28-nov-2026 · Sectores: contrato y validación inicial
 - Se propone un formato JSON común para Orbe y el valle y un validador de redes, pendientes, cruces y huellas. El ejemplo es sintético, no es un mapa de Orbe.
 - Se ejecutaron ocho pruebas automatizadas y el comprobador de comentarios.
