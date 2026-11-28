@@ -65,3 +65,5 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 ## 28-nov-2026 · X-2, empaquetado reversible RCS1
 - Se agrega empaquetador binario gzip con límite de 200 KB, CRC, respaldo JSON y contrato opcional de relieve. Nueve pruebas Python nuevas en el comando único; pendientes de CI al redactar.
 - Relevo explícito a Codex en el documento maestro, con reconciliación de PR #42/#43 y próximos criterios de integración.
+
+- Evidencia CI 46118566867: nueve pruebas de empaquetado aprobadas; fixture 583 B JSON y 295 B RCS1 (49,4 % de reducción). Pendiente mapa y lector de navegador.

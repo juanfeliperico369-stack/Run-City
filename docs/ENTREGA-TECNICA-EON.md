@@ -662,7 +662,7 @@ Se declara únicamente lo comprobado por código, commits y resultados enlazados
 
 Se implementa RCS1 como propuesta, con JSON canónico comprimido gzip, cabecera de 16 bytes, longitud acotada y CRC32. Mantiene la salida JSON original para el cargador vigente. No se modifica el motor durante esta entrega por la evolución paralela del [PR #43](https://github.com/juanfeliperico369-stack/motorcity/pull/43). Se preservan campos de relieve, edificios, hitos y barrios; no se generan datos de Orbe. Se incluye rejilla opcional de relieve con fuente explícita y se deja pendiente la continuidad entre bordes.
 
-Archivos de esta revisión: `mundo/tuberia/empaquetar.py`, `mundo/tuberia/RCS1.md`, `pruebas/test_empaquetar.py`, `pruebas/todo.mjs`. Nueve casos Python escritos y conectados al comando único. Resultado pendiente de CI al escribir este commit. No se afirma reducción de tamaño real, rendimiento en dispositivo ni X-2 completo.
+Archivos de esta revisión: `mundo/tuberia/empaquetar.py`, `mundo/tuberia/RCS1.md`, `pruebas/test_empaquetar.py`, `pruebas/todo.mjs`. Nueve casos Python escritos y conectados al comando único: **9/9 aprobados**, junto a las 15 pruebas geométricas y los demás escenarios existentes, en [GitHub Actions 46118566867](https://github.com/juanfeliperico369-stack/Run-City/actions/runs/46118566867). El log confirma 9 pruebas en 0,006 s y un sector sintético de 583 B JSON canónico frente a 295 B RCS1 (288 B menos; reducción del 49,4 %). Esta es una medición de un único fixture, no una garantía de compresión de la isla, rendimiento en dispositivo ni X-2 completo.
 
 ### Especificación íntegra de RCS1
 
