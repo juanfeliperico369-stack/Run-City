@@ -38,6 +38,7 @@ const DATOS = path.join(SALIDA, 'datos', 'orbe');
 fs.copyFileSync(path.join(RAIZ, 'docs/orbe/ambiente-v1.json'), path.join(DATOS, 'ambiente.json'));
 fs.copyFileSync(path.join(RAIZ, 'docs/arte/paletas-run-city.json'), path.join(DATOS, 'paletas.json'));
 const indice = JSON.parse(fs.readFileSync(path.join(DATOS, 'indice.json'), 'utf8'));
+console.log(correr(PY, ['-B','mundo/tuberia/mobiliario_orbe.py',DATOS,'docs/arte/fachadas-y-densidad-orbe.json',path.join(DATOS,'mobiliario.json')]).trim());
 const redCiclo = indice.sectores.map(c => { const s = JSON.parse(fs.readFileSync(path.join(DATOS, c.url), 'utf8')); return { nodos: s.nodos, tramos: s.tramos }; });
 fs.writeFileSync(path.join(DATOS, 'red-ciclo.json'), JSON.stringify(redCiclo));
 const pesados = indice.sectores.filter(c => fs.statSync(path.join(DATOS, c.url)).size > 200 * 1024).map(c => c.id);
