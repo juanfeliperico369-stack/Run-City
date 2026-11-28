@@ -1,0 +1,21 @@
+# Aviso · Paquete maestro unificado y enlazado con repositorios (G‑0, G‑1, G‑2, G‑3, G‑5, G‑6 y G‑7)
+
+- **Fecha:** 2026-11-28 01:45
+- **Agente:** Gemini / Antigravity (líder de diseño, arte, interfaz, textos, referencias y revisión visual).
+- **Rama:** `ia/gemini/paquete-maestro-orbe-valle` (por PR hacia `main`, sin tocar `motor/` ni código de juego).
+- **Trabajo realizado (puliendo, ampliando y enlazando con los repositorios la entrega de Gemini en chat):**
+  - **`G-0` (Diseño de Orbe y transición Las Palmas–Valle):**
+    - `docs/orbe/diseno.md`: malla `6 × 4` sectores (`A1`–`F4`, `500 × 500 m`, subdivisible a `250 m`) en coordenadas métricas `[0..3000, 0..2000]` compatibles con `mundo/tuberia/orbe.py` de Codex; los **15 barrios enlazados con `ZRAW[0..14]`** y los **8 mentores (`MENT`)** de `RunRunZero/src/data.js`; los 6 hitos con huellas; la red continua de ciclovías coral (`#E76F51`) con 18 nodos troncales, cruces semaforizados y bifurcaciones (`4,5 m` vs. `2,2 m`); y las **7 pistas del Señor Lugares**.
+    - `docs/valle/las-palmas-y-valle.md`: llegada por el Aeropuerto de Rionegro, bajada de `4,5 km` en bicicleta por Las Palmas (impulso por pendiente `1.35x`, peraltes de `12°`, neblina *low-poly* `rgba(220,225,230,0.85)` como transición LOD de sectores), llegada al Valle con el Señor Lugares, Gómez (*Las Bicis*) y Rosalba (*El Transporte Público*), puente aéreo con el Olaya Herrera y exploración acuática en Guatapé.
+  - **`G-1` (Referencias):** `docs/REFERENCIAS.md` ampliado y enlazado con `RunRunZero`, `BicicletasUno`, `MetroZero` y los informes de `motorcity/docs/referencias/` (incluyendo las 25 fichas de la Entrega Maestra y la matriz de qué SÍ y qué NO se toma).
+  - **`G-2` (Inventario de contenido sin placeholders):** `docs/arte/inventario-valle-guatape.md`, `docs/planos/inventario-contenido.md`, `contenido/run-city/inventario.json`, `contenido/encicla/inventario.json` y `contenido/metro/inventario.json` con todas las referencias reales de archivo y línea y su decisión (`se conserva`, `se mejora`, `se deja`).
+  - **`G-3` (Dirección de arte y paletas):** `docs/arte/direccion-arte.md`, `docs/arte/direccion-run-city.md` y `docs/arte/paletas-run-city.json` (las 15 paletas exactas de Run Scooter, 4 macro-biomas y 10 materiales planos/facetados de Medellín día y noche).
+  - **`G-5` y `G-7` (Interfaz `412 × 860` y revisión visual):** `docs/arte/interfaz-hud.md` (portada de 5 botones, área libre `≥ 72 %`, botones `≥ 48 px`, cola única FIFO de avisos, HUD adaptativo de velocidad en bajada y temas para los 3 juegos) y `docs/arte/checklist-revision-visual.md` (12 puntos).
+  - **`G-6` (Guiones y misiones):** `contenido/run-city/guion.json` (`54 líneas`), `contenido/encicla/guion.json` (`11 líneas`), `contenido/metro/guion.json` (`10 líneas`) y `docs/orbe/resumen-prologo.md` (resumen para el autor + 10 misiones `M-01` a `M-10` de 3 a 5 min).
+  - **Planos e imágenes conceptuales (100 % sin texto ni logos):**
+    - `docs/orbe/plano-orbe.png` y `docs/orbe/plano-orbe.svg` (3:2)
+    - `docs/arte/concepto-camara-orbe.png` (9:16)
+    - `docs/valle/concepto-las-palmas-panoramico.png` (3:2)
+    - `docs/valle/concepto-camara-las-palmas.png` (9:16)
+    - `docs/arte/concepto-guatape.png` (3:2)
+  - **Relevo y contexto del líder Gemini / Antigravity:** `docs/RELEVO-ANTIGRAVITY-GEMINI.md`.

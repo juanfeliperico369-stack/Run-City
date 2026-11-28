@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "juego": "El Metro (y organización «El Transporte Público» dentro de Run City)",
+  "origen": "MetroZero v3.12.1",
+  "guia_principal": "Rosalba",
+  "moneda_unica_en_derivado": "creditos",
+  "sistema_bonificaciones_creditos": [
+    { "id": "bono_puntualidad", "nombre": "Puntualidad de relojito", "condicion": "Llegar a la estación dentro de la ventana de horario del tramo", "multiplicador": 1.25, "fuente": "docs/PLAN-RUN-CITY.md:335 y MetroZero/src/js/48-operacion.js", "estado": "se mejora" },
+    { "id": "bono_frenado", "nombre": "Tinto sin regar (Frenado preciso)", "condicion": "Detener el tren, tranvía o articulado a menos de 1,5 m de la marca del andén con desaceleración suave", "multiplicador": 1.3, "fuente": "MetroZero/src/js/30-conduce.js y 70-historia.js:12, 55", "estado": "se conserva" },
+    { "id": "bono_cultura", "nombre": "Cultura y Convivencia", "condicion": "Respetar semáforos y cebras en tranvía/bus, esperar apertura completa de puertas y no exceder velocidad en curvas", "multiplicador": 1.2, "fuente": "MetroZero/src/js/67-guia.js:9", "estado": "se conserva" },
+    { "id": "bono_asistencia", "nombre": "Guía del pasajero", "condicion": "Orientar correctamente a los viajeros en estaciones de transferencia (San Antonio, Acevedo, San Javier, Hospital)", "multiplicador": 1.2, "fuente": "MetroZero/src/js/37-trama.js:86-88", "estado": "se conserva" }
+  ],
+  "capitulos_historia_rosalba": [
+    { "id": "cap_01", "titulo": "Niquía, 4:30 a. m.", "personajes": ["Rosalba"], "modo": "conduce", "tramo": "Línea A: Niquía → Madera", "fuente": "MetroZero/src/js/70-historia.js:7-13", "estado": "se conserva" },
+    { "id": "cap_02", "titulo": "El Puesto de Control", "personajes": ["Rosalba", "Don Efraín"], "modo": "despacho", "tramo": "Cambiavías y agujas de la red", "fuente": "MetroZero/src/js/70-historia.js:14-18", "estado": "se conserva" },
+    { "id": "cap_03", "titulo": "Santo Domingo mira al cielo", "personajes": ["Rosalba", "Doña Marleny"], "modo": "cableviaje", "tramo": "Línea K: Acevedo → Santo Domingo Savio", "fuente": "MetroZero/src/js/70-historia.js:19-23", "estado": "se conserva" },
+    { "id": "cap_04", "titulo": "Los que alimentan la red", "personajes": ["Rosalba", "Wílmar"], "modo": "alim", "tramo": "Coordinación de alimentadores de ladera", "fuente": "MetroZero/src/js/70-historia.js:24-28", "estado": "se conserva" },
+    { "id": "cap_05", "titulo": "Wílmar presta el timón", "personajes": ["Wílmar", "Rosalba"], "modo": "bus", "tramo": "Alimentador C6-001: Santa Rita → Acevedo", "fuente": "MetroZero/src/js/70-historia.js:29-33", "estado": "se mejora", "nota": "Sobre las pendientes 3D reales del sector norte" },
+    { "id": "cap_06", "titulo": "Belén – Aranjuez", "personajes": ["Rosalba", "Agente de tránsito"], "modo": "metroplus", "tramo": "Prioridad semafórica en corredor exclusivo", "fuente": "MetroZero/src/js/70-historia.js:34-38", "estado": "se conserva" },
+    { "id": "cap_07", "titulo": "El articulado", "personajes": ["Rosalba", "Agente de tránsito"], "modo": "bus", "tramo": "Línea 1 de buses articulados: Hospital → Parque Aranjuez", "fuente": "MetroZero/src/js/70-historia.js:39-42", "estado": "se mejora", "nota": "Física articulada de 18 m en 3D" },
+    { "id": "cap_08", "titulo": "Ayacucho sobre llantas", "personajes": ["Rosalba"], "modo": "conduce", "tramo": "Tranvía T: San Antonio → Pabellón del Agua → Oriente", "fuente": "MetroZero/src/js/70-historia.js:43-46", "estado": "se mejora", "nota": "Sube la loma real de Ayacucho con cruces peatonales" },
+    { "id": "cap_09", "titulo": "La hora pico", "personajes": ["Don Efraín", "Rosalba"], "modo": "despacho", "tramo": "Operación a las 5:30 p. m. en San Antonio", "fuente": "MetroZero/src/js/70-historia.js:47-50", "estado": "se conserva" },
+    { "id": "cap_10", "titulo": "La última vuelta", "personajes": ["Rosalba"], "modo": "conduce", "tramo": "Línea A completa: Niquía → La Estrella (21 estaciones)", "fuente": "MetroZero/src/js/70-historia.js:51-55", "estado": "se conserva" },
+    { "id": "cap_11", "titulo": "Ruedas que conectan el valle", "personajes": ["Rosalba", "Santi"], "modo": "intermodal", "tramo": "Transbordo Línea B (Floresta / San Antonio) con ciclorruta", "fuente": "MetroZero/src/js/70-historia.js:56-60", "estado": "se mejora", "nota": "Conecta directamente con la carrera en ciclorruta real (§ 6)" },
+    { "id": "cap_12", "titulo": "Epílogo · La red es de todos", "personajes": ["Rosalba"], "modo": "libre", "tramo": "Todo el Valle de Aburrá abierto", "fuente": "MetroZero/src/js/70-historia.js:61-65", "estado": "se conserva" }
+  ],
+  "guia_educativa_y_cultura": [
+    { "id": "guia_pago", "titulo": "Pago integrado y Créditos", "resumen": "Una sola tarjeta/cuenta conecta trenes, tranvía, cables y buses articulados sin pagar de nuevo en transbordos internos.", "fuente": "MetroZero/src/js/67-guia.js:6", "estado": "se conserva" },
+    { "id": "guia_viajar", "titulo": "Paso a paso en el andén", "resumen": "Identificar dirección final de la línea, esperar detrás de la línea amarilla, dejar salir antes de entrar y sujetarse en marcha.", "fuente": "MetroZero/src/js/67-guia.js:7", "estado": "se conserva" },
+    { "id": "guia_cultura", "titulo": "Decálogo de convivencia", "resumen": "Ceder silla azul prioritaria, no comer ni beber en el sistema, usar audífonos, llevar morral adelante en hora pico y caminar por la izquierda en escaleras eléctricas.", "fuente": "MetroZero/src/js/67-guia.js:9", "estado": "se conserva" }
+  ],
+  "descartado": [
+    { "id": "drop_em_01", "elemento": "Ciudad Libre 2D con ventana por partes y 17 botones simultáneos en pantalla", "fuente": "MetroZero/src/js/36-libre.js, 97e-ventana-por-partes.js", "estado": "se deja", "nota": "Reemplazado por el mundo 3D por sectores y el HUD limpio de 412x860" },
+    { "id": "drop_em_02", "elemento": "Clones arcade abstractos desconectados del territorio", "fuente": "docs/planos/metro.md:17", "estado": "se deja", "nota": "Señalados en la auditoría" }
+  ]
+}
