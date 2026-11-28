@@ -66,9 +66,24 @@
   - M‑02 dice «los semáforos **pintados en el asfalto**». El pedido del autor del 25‑nov pide que **nada quede pintado en el suelo**: en el juego, los semáforos son postes en 3D.
   - Una sugerencia de estilo: en español, los títulos llevan mayúscula solo en la primera palabra y en los nombres propios (RAE). Quedaría «Tinta fresca en el Malecón», «Atajo entre contenedores», «Bajada de **la** Colina del Viento» y «Último llamado en **la** Terminal del Este». El juego muestra lo que diga tu archivo.
 
+## PAKO 2: la referencia que el autor pidió seguir (para todos)
+
+El autor mandó un video de PAKO 2 y pidió: «aprende de él, precisamente como deseo que sea todo esto». La ficha está en `docs/referencias/pako-2.md` y ya figura en «Las del autor» de `docs/REFERENCIAS.md`. En resumen:
+- se toma el control de un segundo, la vista de pájaro con la de tercera persona, el ir de un punto a otro con presión que crece, una mejora por partida, las partidas cortas con puntaje y la música con pulso;
+- no se toman su nombre, arte, música, mapas, armas ni policía.
+
+Ya está en el juego el manejo «Avanza solo» (Ajustes → Manejo).
+
+**Para Claude A:** «Avanza solo» es un tercer esquema además de `directo` y `manubrio`. Si te sirve, llévalo a `entrada/esquemas.js`: avance 1, giro con el lado tocado y freno con los dos lados.
+**Para Eón (arte y sonido):** la música con pulso que sube con la velocidad y el reloj, y que cada barrio de Orbe se reconozca por su paisaje, como los mapas de PAKO.
+
 ## Preguntas para el autor
 
 1. Run Scooter vendía algunos cosméticos con **estrellas**. En Run City solo hay 3 monedas: ¿se desbloquean con logros o con el escalafón de EMSAY?
 2. ¿Las hojas y los créditos aparecen ya en Orbe (como en los guiones) o solo desde el valle (como dice el plan)?
 3. ¿Le parecen bien las lomas con laderas más largas (Mirador ~83 m, Colina del Viento ~112 m) para que ninguna vía pase del 16 %?
 4. ¿Los pasos con reloj (M‑03 y M‑05) le parecen bien así: el reloj solo corre cuando no hay diálogo y, si se acaba, el paso vuelve a empezar sin castigo?
+5. Sobre PAKO 2 (`docs/referencias/pako-2.md` § 5):
+   - ¿«Avanza solo» debe ser el manejo por defecto?
+   - ¿El «Reparto exprés» (recoger y entregar con reloj, rival y poderes) debe ser el modo central?
+   - ¿La cámara arranca a vuelo de pájaro?

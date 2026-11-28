@@ -14,6 +14,8 @@ En el celular: misma red y `http://<ip-del-computador>:8080/juego/`, o el enlace
 | Acción | Celular | Teclado |
 |---|---|---|
 | Moverse (relativo a la cámara) | palanca abajo a la izquierda (fija o flotante) | W A S D o flechas |
+| **Manejo «Avanza solo»** (Ajustes → Manejo, como los arcades de persecución; ver `docs/referencias/pako-2.md`) | se avanza solo; tocar la mitad izquierda o derecha gira; las dos a la vez frenan (en la carrera, cambia de carril) | A / D o ← / → giran; S, ↓ o B frenan |
+| Manejo «Manubrio» (el esquema del motor) | la palanca de lado gira y hacia arriba acelera; hacia abajo frena | igual, con W A S D |
 | Correr a pie | empujar la palanca a fondo o « » » | Mayúscula |
 | Saltar (en el jetpack, 4 impulsos en el aire) | ⤒ | Espacio |
 | Frenar / agacharse en la carrera | ■ | B |

@@ -3,11 +3,16 @@
    - la cámara a gusto: arrastrar con un dedo (fuera de la palanca) la gira; dos dedos la acercan (pellizco) y la giran;
      en computador, arrastrar con el ratón y la rueda;
    - la recomendación al girar el celular la muestra el HUD.
-   leer() devuelve { mx, my, correr, freno, saltar } (saltar es un pulso: se lee una vez por paso). */
+   - tres manejos (Ajustes): «libre» (la palanca apunta adonde vas, como en EnCicla), «manubrio» (de lado gira y hacia
+     arriba acelera, el esquema del motor) y «avanza» (se avanza solo y se gira tocando la mitad izquierda o derecha de la
+     pantalla; las dos a la vez frenan: el manejo de un arcade de persecución). En «avanza» no hay palanca ni giro de cámara
+     con el dedo: la cámara sigue sola.
+   leer() devuelve { mx, my, correr, freno, saltar, manejo, giro } (saltar es un pulso: se lee una vez por paso). */
 export class Entrada {
   constructor({ lienzo, zonaPalanca, palanca, perilla, botones = {}, ajustes = {}, alCamara = () => {} }) {
     Object.assign(this, { lienzo, zonaPalanca, palanca, perilla, botones, alCamara });
-    this.ajustes = { palanca: 'flotante', tamano: 116, opacidad: 0.82, zurdo: false, ...ajustes };
+    this.ajustes = { palanca: 'flotante', tamano: 116, opacidad: 0.82, zurdo: false, manejo: 'libre', ...ajustes };
+    this.lados = new Map();   /* «avanza»: cada dedo sobre la pantalla y su lado (−1 izquierda, 1 derecha) */
     this.mx = 0; this.my = 0; this.teclas = new Set(); this._salto = false; this.correrFijo = false; this.freno = false;
     this.toques = new Map(); this.idPalanca = null; this.centro = null;
     this._enlazar();
@@ -20,6 +25,8 @@ export class Entrada {
     this.perilla.style.width = this.perilla.style.height = Math.round(t * 0.45) + 'px';
     this.palanca.style.opacity = this.ajustes.opacidad;
     document.body.classList.toggle('zurdo', !!this.ajustes.zurdo);
+    document.body.classList.toggle('manejo-avanza', this.ajustes.manejo === 'avanza');
+    if (this.ajustes.manejo === 'avanza') { this.mx = this.my = 0; this.idPalanca = null; }
     this._reposar();
   }
   _reposar() {
@@ -41,7 +48,11 @@ export class Entrada {
     for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) zp.addEventListener(ev, e => fin(e.pointerId));
     /* la cámara: un dedo gira, dos dedos acercan y giran */
     const lz = this.lienzo;
-    lz.addEventListener('pointerdown', e => { lz.setPointerCapture?.(e.pointerId); this.toques.set(e.pointerId, { x: e.clientX, y: e.clientY }); });
+    lz.addEventListener('pointerdown', e => {
+      lz.setPointerCapture?.(e.pointerId);
+      if (this.ajustes.manejo === 'avanza') { this.lados.set(e.pointerId, e.clientX < innerWidth / 2 ? -1 : 1); return; }
+      this.toques.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    });
     lz.addEventListener('pointermove', e => {
       const t = this.toques.get(e.pointerId); if (!t) return;
       if (this.toques.size === 1) { this.alCamara({ giro: -(e.clientX - t.x) * 0.006, inclinar: (e.clientY - t.y) * 0.003 }); }
@@ -54,7 +65,7 @@ export class Entrada {
       }
       t.x = e.clientX; t.y = e.clientY;
     });
-    for (const ev of ['pointerup', 'pointercancel']) lz.addEventListener(ev, e => this.toques.delete(e.pointerId));
+    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) lz.addEventListener(ev, e => { this.toques.delete(e.pointerId); this.lados.delete(e.pointerId); });
     lz.addEventListener('wheel', e => { e.preventDefault(); this.alCamara({ zoom: -Math.sign(e.deltaY) * 0.06 }); }, { passive: false });
     /* botones */
     const B = this.botones;
@@ -73,7 +84,7 @@ export class Entrada {
       this.alTecla?.(e.code);
     });
     addEventListener('keyup', e => this.teclas.delete(e.code));
-    addEventListener('blur', () => { this.teclas.clear(); this.mx = this.my = 0; this.freno = false; });
+    addEventListener('blur', () => { this.teclas.clear(); this.lados.clear(); this.mx = this.my = 0; this.freno = false; });
   }
   _mover(e) {
     const r = this.ajustes.tamano / 2, dx = e.clientX - this.centro[0], dy = e.clientY - this.centro[1], l = Math.hypot(dx, dy), k = l > r ? r / l : 1;
@@ -85,7 +96,14 @@ export class Entrada {
     let mx = this.mx, my = this.my;
     const kx = (T.has('KeyD') || T.has('ArrowRight') ? 1 : 0) - (T.has('KeyA') || T.has('ArrowLeft') ? 1 : 0), ky = (T.has('KeyW') || T.has('ArrowUp') ? 1 : 0) - (T.has('KeyS') || T.has('ArrowDown') ? 1 : 0);
     if (kx || ky) { const l = Math.hypot(kx, ky); mx = kx / l; my = ky / l; }
-    const out = { mx, my, correr: this.correrFijo || T.has('ShiftLeft') || T.has('ShiftRight'), freno: this.freno || T.has('KeyB'), saltar: this._salto };
+    const manejo = this.ajustes.manejo || 'libre';
+    const out = { mx, my, correr: this.correrFijo || T.has('ShiftLeft') || T.has('ShiftRight'), freno: this.freno || T.has('KeyB'), saltar: this._salto, manejo, giro: 0 };
+    if (manejo === 'avanza') {
+      /* los dedos y las flechas de lado giran; los dos lados a la vez (o abajo) frenan. En la carrera, el giro cambia de carril */
+      const izq = [...this.lados.values()].includes(-1) || T.has('KeyA') || T.has('ArrowLeft'), der = [...this.lados.values()].includes(1) || T.has('KeyD') || T.has('ArrowRight');
+      out.giro = (der ? 1 : 0) - (izq ? 1 : 0); out.freno = out.freno || (izq && der) || T.has('KeyS') || T.has('ArrowDown');
+      out.mx = out.giro; out.my = 0;
+    }
     this._salto = false;
     return out;
   }
