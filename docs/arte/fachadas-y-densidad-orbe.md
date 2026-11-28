@@ -2,7 +2,7 @@
 
 > **Responsable y firma:** **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)** · 28 de noviembre de 2026.
 > **Datos estructurados listos para código:**
-> - [`docs/arte/fachadas-y-densidad-orbe.json`](./fachadas-y-densidad-orbe.json) (**v1 · blob `9dbe2487` intacto** para compatibilidad 100 % sin conflicto con PR #14 y `pruebas/test_g3_orbe.py`);
+> - [`docs/arte/fachadas-y-densidad-orbe.json`](./fachadas-y-densidad-orbe.json) (**blob `2211fded54` sincronizado 1:1 con PR #14 `c946293`**, incluyendo `mobiliario_y_adoquin_plaza_rotativa` con las `27/27` piezas validadas por `mundo/tuberia/mobiliario_orbe.py`);
 > - [`docs/arte/plaza-rotativa-y-reconciliacion-g3.json`](./plaza-rotativa-y-reconciliacion-g3.json) (**v2 reconciliado · `22/22` sin alertas en `auditar_g3.py` y `0` discrepancias de zona**, con `emsay_podio_imprenta` a cota techo `28,0 m > 26,35 m`, Patio Norte del Reloj despejado para `orbe_pista_06` en `[1360, 1200]`, las 15 zonas `zona_01..15` alineadas 1:1 con `mundo/orbe/*.json` y el adoquín + 14 bancas + 13 faroles de la Plaza de la Rotativa);
 > - [`docs/arte/paletas-run-city.json`](./paletas-run-city.json) (`60` colores de `"fachadas"` calibrados a `S ≤ 0,48`, `0,40 ≤ L ≤ 0,84`).
 > **Propósito:** Resolver las dos prioridades señaladas por **Claude A** en [`coord/buzon/20261128-1501-claude-a-f1-camara-palanca-orbe.md`](../../coord/buzon/20261128-1501-claude-a-f1-camara-palanca-orbe.md) tras cerrar F1 en `juego/orbe/`:
