@@ -51,7 +51,7 @@ No requiere descargar recursos externos al iniciar. No abrir index.html
 con file://: el navegador requiere HTTP para módulos y Workers.
 Controles: W / flecha arriba para avanzar, A/D para girar, S/espacio para
 frenar, V para cambiar bicicleta/a pie/correr, P para pausa. R entra/sale\nde carrera cuando estás sobre una ciclovía. A/D ajustan el carril;\n1–9 eligen desvío anunciado. En móvil
-hay botones de control. No es la APK ni la isla terminada: faltan arte,
+hay palanca virtual (avance, giro y freno) y alternativa de flechas en Opciones. No es la APK ni la isla terminada: faltan arte,
 tráfico real, historia, arte final y mecánicas avanzadas de carrera. Río, costa, puente y edificios genéricos incorporados.\nGaraje: 17 vehículos originales y correr a pie. J activa el impulso del jetpack.\nOpciones: guardar, sonido y zoom; arrastra sobre el mundo para girar cámara.
 EOF
 printf 'motorcity=%s\nRun-City=%s\n' "$(git -C "$motor" rev-parse HEAD)" "$(git rev-parse HEAD)" > "$salida/VERSION.txt"
