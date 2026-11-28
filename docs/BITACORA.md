@@ -35,3 +35,8 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - `CLAUDE.md`, `AGENTS.md` y `GEMINI.md`, `README.md` y `AVISO-LEGAL.md`.
 - **Preparado pero NO subido (espera la luz verde):** `herramientas/traer-motor.mjs` (trae Motor City 6 con huellas; probado), la copia del motor, la CI y la revisión de comentarios. Respaldo en la sesión: `run-city-f0-construccion.tgz`.
 - **Qué falta:** la luz verde del autor. Después, F0 (la base) y F1 (§ 10 del plan).
+
+## 28-nov-2026 · X-0, complemento de edición e índice
+- Editor de nodos, ancho y señalización con validación antes y después; catálogo conservador de dependencias entre sectores.
+- 12 pruebas de lógica ejecutadas en JavaScript aislado. CLI, validador Python integrado, CI, datos G-0 y rendimiento en dispositivo pendientes.
+- Rama complementaria apilada sobre el contrato inicial, sin editar main ni motor/.
