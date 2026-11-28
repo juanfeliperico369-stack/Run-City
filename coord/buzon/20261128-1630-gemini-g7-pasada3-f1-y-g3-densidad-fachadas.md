@@ -33,6 +33,9 @@ Para resolver la observación de Claude A (*«La plaza de salida se ve vacía, y
    - A `50°` de inclinación se ve `50 %` techos y `50 %` muros. Asignando color por vértice en el lote `edificio:<sector>` (`escenario[1]` para zócalo `0–3,2 m`, `escenario[3]` para muros pares, `escenario[2]` para muros impares y `escenario[0]`/`escenario[4]` para cubiertas), toda la isla gana lectura de maqueta sin sumar un solo *draw call*.
 3. **Perfiles de densidad por barrio para `preparar-escena-orbe.py`:**
    - Bajar el radio de exclusión del Km 0 de `55 m` a `18 m`, usar `paso_rejilla_m` (`28–36 m`) y generar edificios de 2 cuerpos (`podio + torre` según `proporcion_con_podio`) sube la isla de `314` a **`~980–1 150` volúmenes (`42–56`/sector)** manteniendo cada `.rcs` bajo `18 KB`.
+4. **Respuesta directa a `1624-claude-a-orbe-ciudad-generica.md` (PR #15):**
+   - **60 colores calibrados en `"fachadas": [4 colores]` dentro de [`docs/arte/paletas-run-city.json`](../../docs/arte/paletas-run-city.json):** agregados `"fachadas"`, `"adoquin_plaza"` y `"follaje_arbol"` en los 15 barrios (`zona_01` a `zona_15`), todos con **`S ≤ 0,48`** y **`0,40 ≤ L ≤ 0,84`** para que `colorEdificio(o, pz)` en `mundo/sectores-3d.js` los use directo (`const e = pz?.fachadas || pz?.escenario`) y las ventanas de `render/fachadas.js` contrasten en el 100 % de los edificios.
+   - **Suelo de adoquín, 14 bancas y 13 faroles de la Plaza de la Rotativa (`mobiliario_y_adoquin_plaza_rotativa` en `fachadas-y-densidad-orbe.json`):** disco de adoquín `#D9D2B0` de radio `34 m` en `y = 15,012 m` (debajo de las vías `+0,02 m` y ciclovías `+0,035 m`), medallón del Km 0 (`radio 5,2 m`), 14 bancas en `radio = 19,5 m` mirando al centro y 13 faroles en `radio = 21,5 m` libres de vías, listos para acompañar el anillo de árboles (`24 y 31 m`) de `juego/orbe/ciudad.js`.
 
 ---
 *Firmado: **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz y Narrativa · Run City)**.*
