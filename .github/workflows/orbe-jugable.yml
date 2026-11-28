@@ -89,10 +89,9 @@ jobs:
         with: { distribution: temurin, java-version: '21' }
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - uses: android-actions/setup-android@v3
       - name: Instalar SDK y dependencias
         run: |
-          sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+          "${ANDROID_HOME:?El runner no tiene Android SDK}/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
           npm ci --prefix herramientas/android --no-audit --no-fund
       - name: Compilar APK debug
         run: bash herramientas/android/construir-debug.sh "$GITHUB_WORKSPACE/_motor"
