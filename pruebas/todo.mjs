@@ -12,6 +12,7 @@ const pasos = [
   [process.execPath, ['pruebas/editor-sectores.mjs']],
   [process.execPath, ['pruebas/editor-cli.mjs']],
   [process.execPath, ['pruebas/editor-sectores-cli.mjs']],
+  [process.env.PYTHON || 'python3', ['-B', '-m', 'unittest', 'discover', '-s', 'pruebas', '-p', 'test_empaquetar.py', '-v']],
 ];
 for (const [comando, args] of pasos) {
   const resultado = spawnSync(comando, args, { cwd, stdio: 'inherit' });

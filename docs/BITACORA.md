@@ -61,3 +61,7 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 - Documento firmado por Eón: docs/ENTREGA-TECNICA-EON.md, con inventario de archivos, commits, pruebas, alcance y pendientes.
 - Se conserva la consolidación concurrente 5375f73 y el comando único; no se altera el código del editor en esta actualización.
 - Motor City PR #42: banco Playwright de Worker real (f2b4136); resultados según CI enlazada.
+
+## 28-nov-2026 · X-2, empaquetado reversible RCS1
+- Se agrega empaquetador binario gzip con límite de 200 KB, CRC, respaldo JSON y contrato opcional de relieve. Nueve pruebas Python nuevas en el comando único; pendientes de CI al redactar.
+- Relevo explícito a Codex en el documento maestro, con reconciliación de PR #42/#43 y próximos criterios de integración.

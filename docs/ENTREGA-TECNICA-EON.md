@@ -656,3 +656,345 @@ try{
 Se declara únicamente lo comprobado por código, commits y resultados enlazados. No se afirma firma criptográfica, producto terminado ni integración a main. Los pendientes se transfieren al equipo sin alterar decisiones del autor.
 
 **Firmado documentalmente: Eón — asistencia técnica de ChatGPT, 28-nov-2026.**
+
+
+## 10. Cuarta entrega: X-2 — empaquetado binario reversible
+
+Se implementa RCS1 como propuesta, con JSON canónico comprimido gzip, cabecera de 16 bytes, longitud acotada y CRC32. Mantiene la salida JSON original para el cargador vigente. No se modifica el motor durante esta entrega por la evolución paralela del [PR #43](https://github.com/juanfeliperico369-stack/motorcity/pull/43). Se preservan campos de relieve, edificios, hitos y barrios; no se generan datos de Orbe. Se incluye rejilla opcional de relieve con fuente explícita y se deja pendiente la continuidad entre bordes.
+
+Archivos de esta revisión: `mundo/tuberia/empaquetar.py`, `mundo/tuberia/RCS1.md`, `pruebas/test_empaquetar.py`, `pruebas/todo.mjs`. Nueve casos Python escritos y conectados al comando único. Resultado pendiente de CI al escribir este commit. No se afirma reducción de tamaño real, rendimiento en dispositivo ni X-2 completo.
+
+### Especificación íntegra de RCS1
+
+# X-2 · RCS1: paquete binario reversible (propuesta)
+
+Fuente de verdad: JSON v1 editado y validado. RCS1 es un contenedor comprimido, no una malla GPU ni un nuevo contrato geométrico. Se conserva todo campo JSON, incluidos barrios, hitos, alturas y metadatos. Ningún dato geográfico se inventa.
+
+| Offset | Bytes | Tipo | Valor |
+|---|---:|---|---|
+| 0 | 4 | ASCII | RCS1 |
+| 4 | 4 | uint32 LE | Longitud UTF-8 JSON canónico |
+| 8 | 4 | uint32 LE | Longitud gzip |
+| 12 | 4 | uint32 LE | CRC32 del JSON sin comprimir |
+| 16 | variable | gzip RFC 1952 | JSON canónico, sin fecha ni nombre |
+
+Cada archivo comprimido y su JSON descomprimido <=200.000 bytes; se rechaza el exceso, truncado, CRC incorrecto y streams adicionales. La compresión no garantiza reducción para todos los datos; medir con sectores reales. CRC es integridad accidental, no autenticación criptográfica. La salida JSON sigue siendo la ruta url que acepta el motor actual; url_binaria es opcional y todavía no se consume. La publicación debe incluir ambos formatos hasta que el cargador binario y el respaldo Android estén probados. El empaquetador conserva las dependencias del índice generado por el editor; valida existencia, unicidad y centro, no recalcula geometría del índice. Exportación a un directorio nuevo, no ejecutar procesos concurrentes contra el mismo destino.
+
+Relieve opcional: relieve={nx,nz,alturas_m,fuente}. Rejilla regular de 2 a 129 muestras por eje, fila z y columna x, incluido borde, con paso tamano_m/(nx-1) y tamano_m/(nz-1), origen del sector. Alturas en metros y fuente explícita. No hay datos reales; no se valida continuidad de alturas entre celdas ni se crea malla; Codex debe agregar comprobación de costuras y nodata antes de usar DEM.
+
+## Uso
+Primero generar el índice con el editor y validar todo el mapa. Luego:
+```sh
+python3 mundo/tuberia/empaquetar.py sectores-editados sectores-publicados
+python3 -B -m unittest discover -s pruebas -p 'test_empaquetar.py' -v
+```
+El comando único pruebas/todo.mjs ejecuta también estas pruebas. El lector Python está destinado a verificar el paquete durante construcción. Para el navegador integrar un decodificador en motorcity/motor-v6, con lectura acotada y fallback JSON si falta DecompressionStream o la plataforma no admite el binario. No editar motor/ de Run City. No afirmar compatibilidad Android 7 sin pruebas. No usar gzip servido con Content-Encoding automático para el archivo RCS1 completo.
+
+Fuente normativa del contenedor gzip: RFC 1952 (https://www.rfc-editor.org/rfc/rfc1952). Propuesta técnica de Eón; las decisiones sobre formato final, cuantización, particionado, DEM y compatibilidad deben revisarse con Codex y el integrador.
+
+
+### Código del empaquetador
+
+````python
+#!/usr/bin/env python3
+"""X-2: empaqueta sectores JSON v1 en RCS1, con respaldo JSON sin pérdidas."""
+import argparse
+import json
+import math
+import re
+import shutil
+import struct
+import tempfile
+import zlib
+from pathlib import Path
+
+from orbe import validar, objeto_json, finito
+
+LIMITE = 200_000
+CABECERA = struct.Struct('<4sIII')
+MAGIA = b'RCS1'
+ID = re.compile(r'[A-Za-z0-9_-]{1,100}\Z')
+
+
+def leer_json(raw):
+    def constante(v):
+        raise ValueError(f'constante no permitida: {v}')
+    return json.loads(raw.decode('utf-8'), object_pairs_hook=objeto_json,
+                      parse_constant=constante)
+
+
+def json_canonico(s):
+    return json.dumps(s, ensure_ascii=False, allow_nan=False, sort_keys=True,
+                      separators=(',', ':')).encode('utf-8')
+
+
+def extensiones(s):
+    """Contrato opcional de relieve. No crea ni interpola alturas."""
+    if 'relieve' not in s:
+        return
+    rel = s['relieve']
+    if not isinstance(rel, dict):
+        raise ValueError('relieve debe ser objeto')
+    nx, nz = rel.get('nx'), rel.get('nz')
+    if type(nx) is not int or type(nz) is not int or not (2 <= nx <= 129 and 2 <= nz <= 129):
+        raise ValueError('dimensiones de relieve inválidas')
+    h = rel.get('alturas_m')
+    if not isinstance(h, list) or len(h) != nx * nz or not all(finito(v) for v in h):
+        raise ValueError('muestras de relieve inválidas')
+    if not isinstance(rel.get('fuente'), str) or not rel['fuente'].strip():
+        raise ValueError('relieve sin fuente')
+
+
+def empaquetar(s):
+    extensiones(s)
+    raw = json_canonico(s)
+    if not 1 <= len(raw) <= LIMITE:
+        raise ValueError('JSON canónico supera el límite de 200 KB')
+    # zlib/gzip RFC 1952: nivel fijo, sin fecha ni nombre de archivo.
+    c = zlib.compressobj(9, zlib.DEFLATED, 31)
+    payload = c.compress(raw) + c.flush()
+    blob = CABECERA.pack(MAGIA, len(raw), len(payload), zlib.crc32(raw)) + payload
+    if len(blob) > LIMITE:
+        raise ValueError('RCS1 supera el límite de 200 KB; subdividir el sector')
+    return blob
+
+
+def desempaquetar(blob):
+    if not CABECERA.size < len(blob) <= LIMITE:
+        raise ValueError('tamaño RCS1 inválido')
+    magic, n, m, crc = CABECERA.unpack_from(blob)
+    if magic != MAGIA or not 1 <= n <= LIMITE or m != len(blob) - CABECERA.size:
+        raise ValueError('cabecera RCS1 inválida')
+    try:
+        d = zlib.decompressobj(31)
+        raw = d.decompress(blob[CABECERA.size:], n + 1)
+        if len(raw) != n or not d.eof or d.unused_data or d.unconsumed_tail:
+            raise ValueError('longitud o flujo gzip inválido')
+    except zlib.error as e:
+        raise ValueError('gzip inválido') from e
+    if zlib.crc32(raw) != crc:
+        raise ValueError('CRC inválido')
+    s = leer_json(raw)
+    if not isinstance(s, dict):
+        raise ValueError('sector debe ser objeto')
+    extensiones(s)
+    return s
+
+
+def validar_indice(indice, sectores):
+    if not isinstance(indice, dict) or indice.get('version') != 1 or not isinstance(indice.get('sectores'), list):
+        raise ValueError('índice v1 inválido')
+    vistos = set()
+    for item in indice['sectores']:
+        sid = item.get('id')
+        if sid not in sectores or sid in vistos:
+            raise ValueError('ID ausente o repetido en índice')
+        vistos.add(sid)
+        s = sectores[sid]
+        tam = s['tamano_m']
+        if indice.get('tamano_m') != tam or item.get('x') != s['origen'][0] + tam / 2 or item.get('z') != s['origen'][1] + tam / 2:
+            raise ValueError(f'centro o tamaño de índice inválido: {sid}')
+        deps = item.get('dependencias')
+        if not isinstance(deps, list) or any(not isinstance(d, str) or d not in sectores or d == sid for d in deps) or len(deps) != len(set(deps)):
+            raise ValueError(f'dependencias inválidas: {sid}')
+    if vistos != set(sectores):
+        raise ValueError('índice incompleto')
+
+
+def exportar(entrada, salida):
+    entrada, salida = Path(entrada), Path(salida)
+    if salida.exists():
+        raise ValueError('la salida ya existe')
+    rutas = sorted(p for p in entrada.glob('*.json') if p.name != 'indice.json')
+    if not rutas:
+        raise ValueError('no hay sectores JSON')
+    errores = validar(rutas)
+    if errores:
+        raise ValueError('geometría rechazada: ' + '; '.join(errores))
+    sectores = {}
+    for ruta in rutas:
+        s = leer_json(ruta.read_bytes())
+        sid = s['id']
+        if not ID.fullmatch(sid) or sid == 'indice':
+            raise ValueError(f'ID no apto para archivo: {sid}')
+        sectores[sid] = s
+    indice = leer_json((entrada / 'indice.json').read_bytes())
+    validar_indice(indice, sectores)
+    if not salida.parent.is_dir():
+        raise ValueError('el directorio padre de salida no existe')
+    tmp = Path(tempfile.mkdtemp(prefix='.rcs1-', dir=salida.parent))
+    try:
+        nuevo = {**indice, 'formato_binario': 'RCS1', 'sectores': []}
+        for item in indice['sectores']:
+            sid = item['id']
+            s = sectores[sid]
+            raw = json_canonico(s)
+            blob = empaquetar(s)
+            if desempaquetar(blob) != s:
+                raise ValueError(f'roundtrip fallido: {sid}')
+            (tmp / (sid + '.json')).write_bytes(raw)
+            (tmp / (sid + '.rcs')).write_bytes(blob)
+            # url conserva la ruta JSON que usa el motor actual.
+            nuevo['sectores'].append({**item, 'url': sid + '.json',
+                                      'url_binaria': sid + '.rcs',
+                                      'bytes_json': len(raw), 'bytes_binarios': len(blob)})
+        (tmp / 'indice.json').write_bytes(json_canonico(nuevo) + b'\n')
+        if salida.exists():
+            raise ValueError('la salida apareció durante la exportación')
+        tmp.rename(salida)
+        return nuevo
+    finally:
+        if tmp.exists():
+            shutil.rmtree(tmp)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('entrada', type=Path)
+    p.add_argument('salida', type=Path)
+    args = p.parse_args()
+    try:
+        indice = exportar(args.entrada, args.salida)
+        for s in indice['sectores']:
+            print(f"{s['id']}: JSON={s['bytes_json']} B, RCS1={s['bytes_binarios']} B")
+        print(f"OK: {len(indice['sectores'])} sectores verificados")
+        return 0
+    except (OSError, ValueError, KeyError, TypeError, RecursionError) as e:
+        print('ERROR:', e)
+        return 1
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
+````
+
+### Pruebas automatizadas
+
+````python
+import copy
+import json
+import struct
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'mundo' / 'tuberia'))
+from empaquetar import (empaquetar, desempaquetar, exportar, json_canonico,
+                         CABECERA, MAGIA, LIMITE)
+
+FIXTURE = ROOT / 'pruebas' / 'fixtures' / 'sectores' / 'ejemplo.json'
+
+
+class RCS1(unittest.TestCase):
+    def setUp(self):
+        self.s = json.loads(FIXTURE.read_text(encoding='utf-8'))
+
+    def test_roundtrip_y_determinismo(self):
+        self.s['barrio'] = 'Edición Neón'
+        self.s['objetos'][0]['altura_m'] = 5.125
+        self.s['hitos'] = [{'id': 'emsay', 'posicion': [10, 20]}]
+        blob = empaquetar(self.s)
+        self.assertEqual(desempaquetar(blob), self.s)
+        self.assertEqual(blob, empaquetar(copy.deepcopy(self.s)))
+        self.assertLessEqual(len(blob), LIMITE)
+
+    def test_relieve(self):
+        self.s['relieve'] = {'nx': 2, 'nz': 2, 'alturas_m': [1, 2, 3, 4],
+                             'fuente': 'fixture sintético'}
+        self.assertEqual(desempaquetar(empaquetar(self.s)), self.s)
+        self.s['relieve']['alturas_m'].pop()
+        with self.assertRaises(ValueError):
+            empaquetar(self.s)
+
+    def test_relieve_sin_fuente(self):
+        self.s['relieve'] = {'nx': 2, 'nz': 2, 'alturas_m': [1, 2, 3, 4]}
+        with self.assertRaises(ValueError):
+            empaquetar(self.s)
+
+    def test_truncado_y_magic(self):
+        b = empaquetar(self.s)
+        for corrupto in (b[:-1], b'XXXX' + b[4:], b + b'x'):
+            with self.subTest(corrupto=len(corrupto)):
+                with self.assertRaises(ValueError):
+                    desempaquetar(corrupto)
+
+    def test_crc(self):
+        b = bytearray(empaquetar(self.s))
+        b[12] ^= 1
+        with self.assertRaises(ValueError):
+            desempaquetar(b)
+
+    def test_longitud_falsa_y_expansion_acotada(self):
+        b = empaquetar(self.s)
+        _, n, m, crc = CABECERA.unpack_from(b)
+        for falso in (n - 1, LIMITE + 1):
+            with self.assertRaises(ValueError):
+                desempaquetar(CABECERA.pack(MAGIA, falso, m, crc) + b[16:])
+
+    def test_json_grande(self):
+        self.s['relleno'] = 'x' * LIMITE
+        with self.assertRaises(ValueError):
+            empaquetar(self.s)
+
+    def test_exportacion_integrada(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            entrada = d / 'fuente'
+            entrada.mkdir()
+            (entrada / 'ejemplo.json').write_bytes(FIXTURE.read_bytes())
+            idx = {'version': 1, 'tamano_m': 250,
+                   'sectores': [{'id': 'ejemplo', 'url': 'ejemplo.json',
+                                 'x': 125, 'z': 125, 'dependencias': []}]}
+            (entrada / 'indice.json').write_text(json.dumps(idx), encoding='utf-8')
+            salida = d / 'resultado'
+            indice = exportar(entrada, salida)
+            item = indice['sectores'][0]
+            raw = (salida / item['url']).read_bytes()
+            blob = (salida / item['url_binaria']).read_bytes()
+            self.assertEqual(raw, json_canonico(self.s))
+            self.assertEqual(desempaquetar(blob), self.s)
+            self.assertEqual(item['bytes_json'], len(raw))
+            self.assertEqual(item['bytes_binarios'], len(blob))
+            print(f'FIXTURE: JSON={len(raw)} bytes, RCS1={len(blob)} bytes')
+            self.assertEqual((entrada / 'ejemplo.json').read_bytes(), FIXTURE.read_bytes())
+            with self.assertRaises(ValueError):
+                exportar(entrada, salida)
+            idx['sectores'][0]['dependencias'] = ['ausente']
+            (entrada / 'indice.json').write_text(json.dumps(idx), encoding='utf-8')
+            with self.assertRaises(ValueError):
+                exportar(entrada, d / 'invalido')
+            self.assertFalse((d / 'invalido').exists())
+
+    def test_exportacion_rechaza_geometria(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            fuente = d / 'fuente'
+            fuente.mkdir()
+            self.s['tramos'][0]['ancho_m'] = 50
+            (fuente / 'ejemplo.json').write_bytes(json_canonico(self.s))
+            with self.assertRaisesRegex(ValueError, 'geometría rechazada'):
+                exportar(fuente, d / 'salida')
+            self.assertFalse((d / 'salida').exists())
+
+
+if __name__ == '__main__':
+    unittest.main()
+````
+
+## 11. Relevo directo a Codex — encargo del autor
+
+Codex: toma este documento como índice único y los commits enlazados como fuente de verdad. El autor solicita que **pulas, mejores y agregues el trabajo de Eón** a la versión de desarrollo, no que lo copies ciegamente ni sustituyas el trabajo de otros agentes. Continúa sobre el plan R1–R14 y la sección F de RELEVOS. Antes de programar, revisa PR #4/#5 de Run City y PR #42/#43 de Motor City, compara sus diffs, ramas y CI y coordina con Claude A. No unir a main sin su aprobación; no forzar push ni borrar autoría.
+
+Orden de trabajo:
+1. Reconciliar PR #42 y #43: tomar cancelación por token, validación de esquema, descarga acotada, timeout y recorrido de prueba de #43; conservar la capacidad de reportar faltantes requeridos y avisar al expulsar sectores de #42, los perfiles explícitos a pie y sus pruebas. Unificar baseURL/baseUrl en una API compatible. Evaluar reintentos con backoff, caída fatal, limpieza y límites reales de bytes y recursos. Evitar duplicar workflows y pruebas.
+2. Auditar X-0: conservar validador de #5 y editor de #4; probar límites, conectividad, cruces a distinto nivel, geometría paralela, dependencias conservadoras y escalabilidad. Recibir G-0 y convertir el mapa aprobado de Orbe; no usar fixture como mapa final.
+3. Pulir X-2: revisar RCS1, implementar lector acotado en Worker del motor y fallback JSON sin librerías nuevas de juego; verificar CRC, tamaño, UTF-8, errores y compatibilidad. Medir compresión, CPU y memoria; preferir JSON si el binario no beneficia. Agregar DEM real de fuente trazable, nodata, costuras compartidas, alturas de objetos y partición de sectores; mantener <=200.000 B. Validar los sectores y la dependencia del índice, no inventar geometría.
+4. Mejorar X-3/X-4/X-5: integrar carga y física en la escena de Orbe a paso fijo 60 Hz, medir 0 visibles pendientes a los 2 s a 30 km/h en recorrido real, FPS y memoria, y comprobar cámara, colisiones, vuelo, manejo individual y transporte guiado. Usar Playwright con entradas reales, esperar por estado, no teletransportar. Distinguir tests de módulo sintético de métricas del juego.
+5. X-1: cuando la fase F3 lo permita, preparar red del Valle con fuentes abiertas y confianza, cotejar 20 puntos contra OSM. X-6: PWA y APK cuando exista una escena estable, probar instalación y modo avión, sin llaves en repositorio.
+6. Actualizar este mismo documento con cada decisión, diff, autoría, commit, evidencia CI, medición, riesgo y lo pendiente. Publicar por PR y dejar aviso en coord/buzon/. El integrador exporta motor/ mediante traer-motor.mjs; nadie modifica la copia a mano. Conservar el código y las pruebas que aporten valor y eliminar duplicaciones solo mediante revisión.
+
+Criterio de cierre: integración demostrada con un recorrido de Orbe jugable, sin regresión de contratos, sin falsa afirmación de rendimiento Android, y PR con CI verde y evidencia reproducible.
+
+**Firmado documentalmente: Eón — asistencia técnica de ChatGPT, 28-nov-2026.** Esta firma atribuye el informe, no certifica criptográficamente los commits.
