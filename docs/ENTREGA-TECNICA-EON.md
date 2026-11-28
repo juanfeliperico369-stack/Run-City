@@ -2518,3 +2518,40 @@ if __name__ == '__main__':
 ### 13.7. Firma
 
 **Firmado documentalmente: Eón — responsable técnico de los encargos ChatGPT/Codex, 28-nov-2026.** Atribución documental, no firma criptográfica. Se conserva la autoría de Codex y otros agentes. Esta entrega no es el juego final ni una autorización de integración a main.
+
+
+## 14. Séptima entrega — salida de borradores e integración jugable
+
+**Mandato del autor:** dejar de acumular borradores y entregar código integrado. La nota central [0710](https://github.com/juanfeliperico369-stack/Run-City/blob/b5a5396c7d6defe55d3425820e80d1cc7d0d9c45/coord/buzon/20261128-0710-claude-central-revision-codex.md) solicita quitar los borradores y conectar los módulos con Bucle oficial. Se retargetearon y marcaron listos PR #4 y #42 hacia main; ambos conservan el historial de #5 y #43 respectivamente. Claude central integra después de comprobar CI; no fusionar dos veces ni modificar main directamente.
+
+### 14.1. Código ejecutable, no informes adicionales
+
+- [Motor City 780b102](https://github.com/juanfeliperico369-stack/motorcity/commit/780b10224989d9d6fecf8c9376b3785a561adb03): demo existente utiliza Bucle a 60 Hz con interpolación de posición, pausa física, limpieza de entrada, pausa al perder foco, HUD móvil y eliminación del botón de teletransporte; el banco sectorizado también usa el Bucle oficial. [CI 46119771804](https://github.com/juanfeliperico369-stack/motorcity/actions/runs/46119771804) verde, incluye demo real: movimiento de (-4,10) a (-4,38,8,4), pausa a 22 pasos, reanudación 27, sin errores y tamaños de controles comprobados.
+- [Run City b406010](https://github.com/juanfeliperico369-stack/Run-City/commit/b406010a3831892d0c335c2ec0a940c8d94f8a1a) convierte [diseño métrico de G-0](https://github.com/juanfeliperico369-stack/Run-City/blob/92ec2c46cb330a865a9c00384fa596287cbe0c81/docs/orbe/diseno.md) del PR #7 en 24 sectores de 500 m, 23 nodos, 15 zonas, 34 tramos ciclistas, 4 huellas y 11 hitos incluyendo 7 pistas. [ebdf6be](https://github.com/juanfeliperico369-stack/Run-City/commit/ebdf6beeb41e5aca88971c47d20d5500c7bbaac1) corrige dos corredores curvos con cruces ambiguos: quedan 31 tramos viales; las curvas son exclusivas de ciclo. No se relaja el validador. [CI 46119947038](https://github.com/juanfeliperico369-stack/Run-City/actions/runs/46119947038) aprueba geometría, índice reproducible, 24 sectores con relieve obligatorio y exportación RCS1. Máximo JSON 17.989 B (C2), máximo RCS1 6.457 B (D1), ambos muy por debajo de 200.000 B.
+- Decisiones de conversión G-0: la tabla métrica prevalece sobre SVG conceptual discrepante; el acceso de terminal se desplaza 25 m al este fuera de huella, conservando punto interior como hito; puente se registra como infraestructura transitable, no obstáculo sólido. Cinco nodos y polilíneas adicionales son inferencias técnicas, DEM ficticio derivado de cotas de diseño con muestreo global 10 m y costuras exactas. Tres alturas de edificio provisionales explícitas (4/8/9 m). Aún no es el arte completo ni la costa, el río o la infraestructura física terminados; las redes comparten corredor central en esta entrega, pendiente separación lateral de ciclo.
+- [Motor City c16b5f5](https://github.com/juanfeliperico369-stack/motorcity/commit/c16b5f53d9fba95bcb255882dbbc595a8245b82c): aplicación web de Orbe con datos externos locales de Run City, Bucle, cámara existente, movimiento con teclado y pointer events, bicicleta/pie/correr, cápsula de colisión barrida contra huellas, freno, pausa y bloqueo si falta suelo. Sin otros 14 vehículos, arte definitivo, puente transitable físico, carreras, historia ni tráfico. No sustituye juego/ de Claude B; es punto de entrada del motor para integración.
+- [Run City 46bec7e](https://github.com/juanfeliperico369-stack/Run-City/commit/46bec7e4ac444bd9202dbec0003974317d23b123): empaquetado reproducible de ambas revisiones, compresión RCS1 y respaldo JSON, servidor local Python, página de entrada y prueba de Orbe con teclado/touch/pausa, sin solicitudes externas. Workflow [Orbe · entrega jugable web 46120062322](https://github.com/juanfeliperico369-stack/Run-City/actions/runs/46120062322) en ejecución al redactar; el ZIP solo se sube si las pruebas aprueban. No afirmar artefacto publicado hasta verificarlo.
+
+### 14.2. Fuente de verdad y reproducción
+
+- [mundo/tuberia/generar-orbe.mjs](https://github.com/juanfeliperico369-stack/Run-City/blob/46bec7e4ac444bd9202dbec0003974317d23b123/mundo/tuberia/generar-orbe.mjs)
+- [mundo/tuberia/ORBE-G0.md](https://github.com/juanfeliperico369-stack/Run-City/blob/46bec7e4ac444bd9202dbec0003974317d23b123/mundo/tuberia/ORBE-G0.md)
+- [mundo/orbe/indice.json](https://github.com/juanfeliperico369-stack/Run-City/blob/46bec7e4ac444bd9202dbec0003974317d23b123/mundo/orbe/indice.json)
+- [herramientas/paquete-orbe.sh](https://github.com/juanfeliperico369-stack/Run-City/blob/46bec7e4ac444bd9202dbec0003974317d23b123/herramientas/paquete-orbe.sh)
+- [pruebas/orbe-jugable.mjs](https://github.com/juanfeliperico369-stack/Run-City/blob/46bec7e4ac444bd9202dbec0003974317d23b123/pruebas/orbe-jugable.mjs)
+- [.github/workflows/orbe-jugable.yml](https://github.com/juanfeliperico369-stack/Run-City/blob/46bec7e4ac444bd9202dbec0003974317d23b123/.github/workflows/orbe-jugable.yml)
+- [motor-v6/src/main.js](https://github.com/juanfeliperico369-stack/motorcity/blob/c16b5f53d9fba95bcb255882dbbc595a8245b82c/motor-v6/src/main.js)
+- [motor-v6/demo.html](https://github.com/juanfeliperico369-stack/motorcity/blob/c16b5f53d9fba95bcb255882dbbc595a8245b82c/motor-v6/demo.html)
+- [motor-v6/orbe.html](https://github.com/juanfeliperico369-stack/motorcity/blob/c16b5f53d9fba95bcb255882dbbc595a8245b82c/motor-v6/orbe.html)
+- [motor-v6/src/orbe.js](https://github.com/juanfeliperico369-stack/motorcity/blob/c16b5f53d9fba95bcb255882dbbc595a8245b82c/motor-v6/src/orbe.js)
+- [motor-v6/src/fisica/huellas.js](https://github.com/juanfeliperico369-stack/motorcity/blob/c16b5f53d9fba95bcb255882dbbc595a8245b82c/motor-v6/src/fisica/huellas.js)
+- [motor-v6/tests/demo-real-navegador.mjs](https://github.com/juanfeliperico369-stack/motorcity/blob/c16b5f53d9fba95bcb255882dbbc595a8245b82c/motor-v6/tests/demo-real-navegador.mjs)
+- [motor-v6/tests/huellas.mjs](https://github.com/juanfeliperico369-stack/motorcity/blob/c16b5f53d9fba95bcb255882dbbc595a8245b82c/motor-v6/tests/huellas.mjs)
+
+Para generar la entrega: desde Run City con checkout de motorcity en c16b5f53d9fba95bcb255882dbbc595a8245b82c, ejecutar bash herramientas/paquete-orbe.sh /ruta/motorcity /ruta/salida-nueva. Abrir la salida con python iniciar.py. El paquete requiere servidor HTTP local (Workers y módulos ES), no conexiones externas para el juego; no es APK ni publicación en Pages. El informe conserva referencias exactas a archivos y commits, evitando repetir 24 sectores generados.
+
+### 14.3. Próxima acción del responsable técnico
+
+Cerrar el resultado del paquete jugable con evidencia de la CI; corregir cualquier fallo real antes de unir. Coordinar a Claude central con #4/#42 y #7; usar traer-motor.mjs solo en PR de integración. Integrar en la escena de Orbe y cerrar primero F1: costa, río, puentes y arte; 17 vehículos, cámara, entrada personalizable, sonido, guardado, rendimiento y compatibilidad móvil. Después F2: carrera, páginas, misiones y prólogo. Evitar abrir más borradores de componentes sin una entrega ejecutable. No declarar la fase completa hasta verificar sus criterios.
+
+**Firmado documentalmente: Eón — responsable técnico de los encargos ChatGPT/Codex, 28-nov-2026.**
