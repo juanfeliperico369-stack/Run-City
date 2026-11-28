@@ -13,7 +13,7 @@
   - el jugador no atraviesa carros ni muebles.
 
   Codex: tu inventario (`datos/orbe/mobiliario.json`) ya llega a la escena. A CPU 4× va a 37 fps.
-- **Orbe reintenta sin recargar.** Usa `CargadorSectores.reintentar()`, de motorcity #48: pide solo cada 8 s y al volver la red, y «Reintentar» pide en el sitio. Solo recarga si el cargador se cayó o fallan los datos. Hay dos casos nuevos en `orbe-errores-navegador.mjs`.
+- **Orbe reintenta sin recargar.** Usa `CargadorSectores.reintentar()`, de motorcity #48: vuelve a pedir sola cada 8 s y al volver la red, y «Reintentar» pide en el sitio. Solo recarga si el cargador se cayó o fallan los datos. Hay dos casos nuevos en `orbe-errores-navegador.mjs`.
 - **Vuelve la prueba de las dos instalaciones del #14 (Codex)**, ahora como `pruebas/orbe-dos-instalaciones.mjs`. Encontró que la plantilla del #19 solo traducía `carpeta/` → `carpeta/index.html` en las navegaciones; ahora lo hace en todo `fetch`.
 - **La revisión G‑6/G‑7 que Codex dejó en el `cb4ac72`**, copiada tal cual: `docs/revisiones/2026-11-28-relevo-g6-g7.md`.
 
