@@ -5,11 +5,13 @@ import {servir} from '../../juego/herramientas/servidor.mjs';
 const {chromium}=createRequire(import.meta.url)('playwright');
 const dir=path.resolve(process.argv[2]||'capturas-g7');fs.mkdirSync(dir,{recursive:true});
 const srv=await servir(0),nav=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader'],...(process.env.MC_CHROMIUM?{executablePath:process.env.MC_CHROMIUM}:{})});
-const informe={base:'Claude B PR #17',cpu:4,estados:[],errores:[],externas:[],fallos:[]};
+const compacto=process.argv.includes('--compacto');
+const informe={base:'Claude B PR #17',variante:compacto?'G5 compacta de referencia':'escena existente',cpu:4,estados:[],errores:[],http:[],externas:[],fallos:[]};
 try{
  const ctx=await nav.newContext({viewport:{width:412,height:860},isMobile:true,hasTouch:true,deviceScaleFactor:1}),p=await ctx.newPage(),cdp=await ctx.newCDPSession(p);
  await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
  p.on('pageerror',e=>informe.errores.push(String(e)));p.on('console',m=>{if(m.type()==='error')informe.errores.push(m.text());});
+ p.on('response',r=>{if(r.status()>=400)informe.http.push({status:r.status(),url:r.url()});});
  p.on('request',r=>{if(!r.url().startsWith(srv.url)&&!r.url().startsWith('data:')&&!r.url().startsWith('blob:'))informe.externas.push(r.url());});
  const esperar=(fn,arg,timeout=90000)=>p.waitForFunction(fn,arg,{timeout});
  const estado=()=>p.evaluate(()=>window.RUN_CITY.estado());
@@ -31,6 +33,7 @@ try{
   informe.estados.push({nombre,...data});await p.screenshot({path:path.join(dir,nombre+'.png')});
  }
  const t0=Date.now();await p.goto(srv.url+'/juego/');await esperar(()=>window.RUN_CITY?.listo,undefined,120000);informe.arranque_ms=Date.now()-t0;
+ if(compacto)await p.addStyleTag({content:fs.readFileSync(new URL('../../comun/ui/referencia-hud-compacto.css',import.meta.url),'utf8')});
  await medir('01-portada-vertical');await p.locator('#p-jugar').tap();await esperar(()=>!window.RUN_CITY.estado().portada&&!window.RUN_CITY.estado().pausa);
  await medir('02-prologo-vertical');const antes=await estado();
  await p.setViewportSize({width:860,height:412});await esperar(()=>innerWidth===860&&innerHeight===412);

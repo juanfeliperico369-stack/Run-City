@@ -23,9 +23,15 @@ jobs:
         run: |
           export MC_CHROMIUM="$(command -v chromium || command -v google-chrome || command -v google-chrome-stable)"
           NODE_PATH="$RUNNER_TEMP/pw/node_modules" node docs/revisiones/eon-g7-f2.mjs capturas-g7
+      - name: Probar variante de referencia G-5 (no producción)
+        run: |
+          export MC_CHROMIUM="$(command -v chromium || command -v google-chrome || command -v google-chrome-stable)"
+          NODE_PATH="$RUNNER_TEMP/pw/node_modules" node docs/revisiones/eon-g7-f2.mjs capturas-g5-compacto --compacto
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: revision-g7-eon-f2
-          path: capturas-g7/
+          path: |
+            capturas-g7/
+            capturas-g5-compacto/
           retention-days: 14
