@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "unidad": "m",
+  "id": "orbe_D2",
+  "barrio": "Barrio Tinta · Barrio Sakura",
+  "zona_id": "zona_02",
+  "origen": [
+    1500,
+    1000
+  ],
+  "tamano_m": 500,
+  "nodos": [
+    {
+      "id": "n_tinta_sak",
+      "posicion": [
+        1750,
+        1250
+      ],
+      "altura_m": 18.0,
+      "cruce": "semaforo",
+      "barrio": "Barrio Tinta · Barrio Sakura"
+    }
+  ],
+  "tramos": [
+    {
+      "id": "v_tinta_parque",
+      "red": "vial",
+      "desde": "n_tinta_sak",
+      "hasta": "n_parque_h",
+      "ancho_m": 9.0,
+      "pendiente": 0.02,
+      "nivel": 0,
+      "puntos": [
+        [
+          1750,
+          1250
+        ],
+        [
+          2250,
+          1250
+        ]
+      ]
+    },
+    {
+      "id": "v_tinta_alam",
+      "red": "vial",
+      "desde": "n_tinta_sak",
+      "hasta": "n_alameda_n",
+      "ancho_m": 10.0,
+      "pendiente": -0.018,
+      "nivel": 0,
+      "puntos": [
+        [
+          1750,
+          1250
+        ],
+        [
+          1750,
+          750
+        ]
+      ]
+    },
+    {
+      "id": "c_tinta_parque",
+      "red": "ciclovia",
+      "desde": "n_tinta_sak",
+      "hasta": "n_parque_h",
+      "ancho_m": 4.0,
+      "pendiente": 0.02,
+      "nivel": 0,
+      "puntos": [
+        [
+          1750,
+          1250
+        ],
+        [
+          2250,
+          1250
+        ]
+      ],
+      "nota": "Curvas en S del Parque de las Hojas"
+    },
+    {
+      "id": "c_tinta_alam",
+      "red": "ciclovia",
+      "desde": "n_tinta_sak",
+      "hasta": "n_alameda_n",
+      "ancho_m": 4.0,
+      "pendiente": -0.018,
+      "nivel": 0,
+      "puntos": [
+        [
+          1750,
+          1250
+        ],
+        [
+          1750,
+          750
+        ]
+      ]
+    }
+  ],
+  "objetos": [
+    {
+      "id": "hito_sakura_skatepark",
+      "hito": "Parque de Barandas de Ollie (Barrio Sakura)",
+      "altura_edif_m": 3,
+      "huella": [
+        [
+          1820,
+          1320
+        ],
+        [
+          1920,
+          1320
+        ],
+        [
+          1920,
+          1400
+        ],
+        [
+          1820,
+          1400
+        ]
+      ]
+    }
+  ]
+}

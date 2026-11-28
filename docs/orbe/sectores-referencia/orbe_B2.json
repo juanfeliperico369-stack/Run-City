@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "unidad": "m",
+  "id": "orbe_B2",
+  "barrio": "Barrio Brújula · La Medina",
+  "zona_id": "zona_04",
+  "origen": [
+    500,
+    1000
+  ],
+  "tamano_m": 500,
+  "nodos": [
+    {
+      "id": "n_brujula",
+      "posicion": [
+        750,
+        1250
+      ],
+      "altura_m": 18.0,
+      "cruce": "cebra",
+      "barrio": "Barrio Brújula · La Medina"
+    }
+  ],
+  "tramos": [
+    {
+      "id": "v_bruj_km0",
+      "red": "vial",
+      "desde": "n_brujula",
+      "hasta": "n_km0",
+      "ancho_m": 10.0,
+      "pendiente": -0.004869,
+      "nivel": 0,
+      "puntos": [
+        [
+          750,
+          1250
+        ],
+        [
+          1350,
+          1110
+        ]
+      ]
+    },
+    {
+      "id": "v_bruj_lagos",
+      "red": "vial",
+      "desde": "n_brujula",
+      "hasta": "n_lagos_can",
+      "ancho_m": 8.5,
+      "pendiente": -0.024,
+      "nivel": 0,
+      "puntos": [
+        [
+          750,
+          1250
+        ],
+        [
+          750,
+          750
+        ]
+      ]
+    },
+    {
+      "id": "c_bruj_km0",
+      "red": "ciclovia",
+      "desde": "n_brujula",
+      "hasta": "n_km0",
+      "ancho_m": 4.5,
+      "pendiente": -0.004869,
+      "nivel": 0,
+      "puntos": [
+        [
+          750,
+          1250
+        ],
+        [
+          1350,
+          1110
+        ]
+      ],
+      "nota": "Acceso occidental al Kilómetro Cero"
+    },
+    {
+      "id": "c_bruj_lagos",
+      "red": "ciclovia",
+      "desde": "n_brujula",
+      "hasta": "n_lagos_can",
+      "ancho_m": 3.0,
+      "pendiente": -0.024,
+      "nivel": 0,
+      "puntos": [
+        [
+          750,
+          1250
+        ],
+        [
+          750,
+          750
+        ]
+      ]
+    }
+  ],
+  "objetos": [
+    {
+      "id": "hito_medina_mercado",
+      "hito": "Mercado de las Pulgas (La Medina)",
+      "altura_edif_m": 12,
+      "huella": [
+        [
+          600,
+          1310
+        ],
+        [
+          690,
+          1310
+        ],
+        [
+          690,
+          1390
+        ],
+        [
+          600,
+          1390
+        ]
+      ]
+    }
+  ]
+}

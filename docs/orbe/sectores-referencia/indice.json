@@ -1,0 +1,277 @@
+{
+  "version": 1,
+  "mundo": "orbe",
+  "autor": "Antigravity (Gemini · Líder de Diseño y Arte)",
+  "tamano_total_m": [
+    3000,
+    2000
+  ],
+  "tamano_sector_m": 500,
+  "total_sectores": 24,
+  "sectores": [
+    {
+      "id": "orbe_A1",
+      "url": "orbe_A1.json",
+      "x": 250.0,
+      "z": 1750.0,
+      "barrio": "Bosque de Lagos",
+      "zona_id": "zona_15",
+      "nodos": 1,
+      "tramos": 2,
+      "objetos": 0
+    },
+    {
+      "id": "orbe_A2",
+      "url": "orbe_A2.json",
+      "x": 250.0,
+      "z": 1250.0,
+      "barrio": "Astillero Seco",
+      "zona_id": "zona_12",
+      "nodos": 1,
+      "tramos": 4,
+      "objetos": 0
+    },
+    {
+      "id": "orbe_A3",
+      "url": "orbe_A3.json",
+      "x": 250.0,
+      "z": 750.0,
+      "barrio": "Puerto Viejo · Puerto Nórdico",
+      "zona_id": "zona_03",
+      "nodos": 2,
+      "tramos": 4,
+      "objetos": 1
+    },
+    {
+      "id": "orbe_A4",
+      "url": "orbe_A4.json",
+      "x": 250.0,
+      "z": 250.0,
+      "barrio": "Muelles y Ruta Costa",
+      "zona_id": "zona_12",
+      "nodos": 1,
+      "tramos": 3,
+      "objetos": 1
+    },
+    {
+      "id": "orbe_B1",
+      "url": "orbe_B1.json",
+      "x": 750.0,
+      "z": 1750.0,
+      "barrio": "Loma Alta · Bosque Nublado",
+      "zona_id": "zona_09",
+      "nodos": 1,
+      "tramos": 3,
+      "objetos": 1
+    },
+    {
+      "id": "orbe_B2",
+      "url": "orbe_B2.json",
+      "x": 750.0,
+      "z": 1250.0,
+      "barrio": "Barrio Brújula · La Medina",
+      "zona_id": "zona_04",
+      "nodos": 1,
+      "tramos": 4,
+      "objetos": 1
+    },
+    {
+      "id": "orbe_B3",
+      "url": "orbe_B3.json",
+      "x": 750.0,
+      "z": 750.0,
+      "barrio": "Pequeña Lagos",
+      "zona_id": "zona_05",
+      "nodos": 1,
+      "tramos": 3,
+      "objetos": 1
+    },
+    {
+      "id": "orbe_B4",
+      "url": "orbe_B4.json",
+      "x": 750.0,
+      "z": 250.0,
+      "barrio": "Malecón Oeste",
+      "zona_id": "zona_08",
+      "nodos": 1,
+      "tramos": 2,
+      "objetos": 0
+    },
+    {
+      "id": "orbe_C1",
+      "url": "orbe_C1.json",
+      "x": 1250.0,
+      "z": 1750.0,
+      "barrio": "Mirador del Río · Alto Andino",
+      "zona_id": "zona_10",
+      "nodos": 1,
+      "tramos": 4,
+      "objetos": 1
+    },
+    {
+      "id": "orbe_C2",
+      "url": "orbe_C2.json",
+      "x": 1250.0,
+      "z": 1250.0,
+      "barrio": "Plaza de la Rotativa · Centro de Orbe",
+      "zona_id": "zona_01",
+      "nodos": 1,
+      "tramos": 4,
+      "objetos": 2
+    },
+    {
+      "id": "orbe_C3",
+      "url": "orbe_C3.json",
+      "x": 1250.0,
+      "z": 750.0,
+      "barrio": "Ribera Central · Puente del Río Mundo",
+      "zona_id": "zona_11",
+      "nodos": 2,
+      "tramos": 6,
+      "objetos": 0
+    },
+    {
+      "id": "orbe_C4",
+      "url": "orbe_C4.json",
+      "x": 1250.0,
+      "z": 250.0,
+      "barrio": "Desembocadura Río Mundo",
+      "zona_id": "zona_08",
+      "nodos": 1,
+      "tramos": 2,
+      "objetos": 0
+    },
+    {
+      "id": "orbe_D1",
+      "url": "orbe_D1.json",
+      "x": 1750.0,
+      "z": 1750.0,
+      "barrio": "Colina del Viento · Nevado",
+      "zona_id": "zona_14",
+      "nodos": 1,
+      "tramos": 3,
+      "objetos": 1
+    },
+    {
+      "id": "orbe_D2",
+      "url": "orbe_D2.json",
+      "x": 1750.0,
+      "z": 1250.0,
+      "barrio": "Barrio Tinta · Barrio Sakura",
+      "zona_id": "zona_02",
+      "nodos": 1,
+      "tramos": 4,
+      "objetos": 1
+    },
+    {
+      "id": "orbe_D3",
+      "url": "orbe_D3.json",
+      "x": 1750.0,
+      "z": 750.0,
+      "barrio": "Alameda del Correo · Avenida Neón",
+      "zona_id": "zona_07",
+      "nodos": 1,
+      "tramos": 3,
+      "objetos": 1
+    },
+    {
+      "id": "orbe_D4",
+      "url": "orbe_D4.json",
+      "x": 1750.0,
+      "z": 250.0,
+      "barrio": "Malecón Este · Playa",
+      "zona_id": "zona_08",
+      "nodos": 1,
+      "tramos": 2,
+      "objetos": 1
+    },
+    {
+      "id": "orbe_E1",
+      "url": "orbe_E1.json",
+      "x": 2250.0,
+      "z": 1750.0,
+      "barrio": "Sabana Dorada Norte",
+      "zona_id": "zona_06",
+      "nodos": 1,
+      "tramos": 3,
+      "objetos": 0
+    },
+    {
+      "id": "orbe_E2",
+      "url": "orbe_E2.json",
+      "x": 2250.0,
+      "z": 1250.0,
+      "barrio": "Parque de las Hojas · Sabana Dorada",
+      "zona_id": "zona_06",
+      "nodos": 1,
+      "tramos": 3,
+      "objetos": 1
+    },
+    {
+      "id": "orbe_E3",
+      "url": "orbe_E3.json",
+      "x": 2250.0,
+      "z": 750.0,
+      "barrio": "Distrito Pista",
+      "zona_id": "zona_13",
+      "nodos": 1,
+      "tramos": 2,
+      "objetos": 0
+    },
+    {
+      "id": "orbe_E4",
+      "url": "orbe_E4.json",
+      "x": 2250.0,
+      "z": 250.0,
+      "barrio": "Paseo Faro Este",
+      "zona_id": "zona_12",
+      "nodos": 1,
+      "tramos": 2,
+      "objetos": 0
+    },
+    {
+      "id": "orbe_F1",
+      "url": "orbe_F1.json",
+      "x": 2750.0,
+      "z": 1750.0,
+      "barrio": "Acantilado Norte",
+      "zona_id": "mar",
+      "nodos": 0,
+      "tramos": 0,
+      "objetos": 0
+    },
+    {
+      "id": "orbe_F2",
+      "url": "orbe_F2.json",
+      "x": 2750.0,
+      "z": 1250.0,
+      "barrio": "Terminal del Este · Aeropuerto Norte",
+      "zona_id": "zona_13",
+      "nodos": 1,
+      "tramos": 2,
+      "objetos": 0
+    },
+    {
+      "id": "orbe_F3",
+      "url": "orbe_F3.json",
+      "x": 2750.0,
+      "z": 750.0,
+      "barrio": "Aeropuerto de Orbe · Terminal y Pista",
+      "zona_id": "zona_13",
+      "nodos": 1,
+      "tramos": 2,
+      "objetos": 2
+    },
+    {
+      "id": "orbe_F4",
+      "url": "orbe_F4.json",
+      "x": 2750.0,
+      "z": 250.0,
+      "barrio": "Mar del Caribe",
+      "zona_id": "mar",
+      "nodos": 0,
+      "tramos": 0,
+      "objetos": 0
+    }
+  ]
+}

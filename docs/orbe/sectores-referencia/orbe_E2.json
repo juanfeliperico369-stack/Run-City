@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "unidad": "m",
+  "id": "orbe_E2",
+  "barrio": "Parque de las Hojas · Sabana Dorada",
+  "zona_id": "zona_06",
+  "origen": [
+    2000,
+    1000
+  ],
+  "tamano_m": 500,
+  "nodos": [
+    {
+      "id": "n_parque_h",
+      "posicion": [
+        2250,
+        1250
+      ],
+      "altura_m": 28.0,
+      "cruce": "semaforo",
+      "barrio": "Parque de las Hojas · Sabana Dorada"
+    }
+  ],
+  "tramos": [
+    {
+      "id": "v_parque_termn",
+      "red": "vial",
+      "desde": "n_parque_h",
+      "hasta": "n_term_n",
+      "ancho_m": 9.0,
+      "pendiente": -0.037838,
+      "nivel": 0,
+      "puntos": [
+        [
+          2250,
+          1250
+        ],
+        [
+          2620,
+          1250
+        ]
+      ]
+    },
+    {
+      "id": "v_parque_dist",
+      "red": "vial",
+      "desde": "n_parque_h",
+      "hasta": "n_dist_pista",
+      "ancho_m": 9.0,
+      "pendiente": -0.034,
+      "nivel": 0,
+      "puntos": [
+        [
+          2250,
+          1250
+        ],
+        [
+          2250,
+          750
+        ]
+      ]
+    },
+    {
+      "id": "c_parque_termn",
+      "red": "ciclovia",
+      "desde": "n_parque_h",
+      "hasta": "n_term_n",
+      "ancho_m": 4.5,
+      "pendiente": -0.037838,
+      "nivel": 0,
+      "puntos": [
+        [
+          2250,
+          1250
+        ],
+        [
+          2620,
+          1250
+        ]
+      ]
+    }
+  ],
+  "objetos": [
+    {
+      "id": "hito_sabana_pista",
+      "hito": "Pista del Entrenador Tito",
+      "altura_edif_m": 4,
+      "huella": [
+        [
+          2320,
+          1320
+        ],
+        [
+          2440,
+          1320
+        ],
+        [
+          2440,
+          1410
+        ],
+        [
+          2320,
+          1410
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "unidad": "m",
+  "id": "orbe_E3",
+  "barrio": "Distrito Pista",
+  "zona_id": "zona_13",
+  "origen": [
+    2000,
+    500
+  ],
+  "tamano_m": 500,
+  "nodos": [
+    {
+      "id": "n_dist_pista",
+      "posicion": [
+        2250,
+        750
+      ],
+      "altura_m": 11.0,
+      "cruce": "semaforo",
+      "barrio": "Distrito Pista"
+    }
+  ],
+  "tramos": [
+    {
+      "id": "v_dist_faro",
+      "red": "vial",
+      "desde": "n_dist_pista",
+      "hasta": "n_faro_e",
+      "ancho_m": 9.0,
+      "pendiente": -0.013997,
+      "nivel": 0,
+      "puntos": [
+        [
+          2250,
+          750
+        ],
+        [
+          2350,
+          260
+        ]
+      ]
+    },
+    {
+      "id": "c_dist_faro",
+      "red": "ciclovia",
+      "desde": "n_dist_pista",
+      "hasta": "n_faro_e",
+      "ancho_m": 4.0,
+      "pendiente": -0.013997,
+      "nivel": 0,
+      "puntos": [
+        [
+          2250,
+          750
+        ],
+        [
+          2350,
+          260
+        ]
+      ]
+    }
+  ],
+  "objetos": []
+}

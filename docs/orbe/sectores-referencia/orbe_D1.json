@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "unidad": "m",
+  "id": "orbe_D1",
+  "barrio": "Colina del Viento · Nevado",
+  "zona_id": "zona_14",
+  "origen": [
+    1500,
+    1500
+  ],
+  "tamano_m": 500,
+  "nodos": [
+    {
+      "id": "n_colina_v",
+      "posicion": [
+        1750,
+        1750
+      ],
+      "altura_m": 118.0,
+      "cruce": "prioridad",
+      "barrio": "Colina del Viento · Nevado"
+    }
+  ],
+  "tramos": [
+    {
+      "id": "v_colina_sabana",
+      "red": "vial",
+      "desde": "n_colina_v",
+      "hasta": "n_sabana_n",
+      "ancho_m": 8.0,
+      "pendiente": -0.125514,
+      "nivel": 0,
+      "puntos": [
+        [
+          1750,
+          1750
+        ],
+        [
+          2250,
+          1650
+        ]
+      ]
+    },
+    {
+      "id": "v_colina_tinta",
+      "red": "vial",
+      "desde": "n_colina_v",
+      "hasta": "n_tinta_sak",
+      "ancho_m": 8.0,
+      "pendiente": -0.2,
+      "nivel": 0,
+      "puntos": [
+        [
+          1750,
+          1750
+        ],
+        [
+          1750,
+          1250
+        ]
+      ]
+    },
+    {
+      "id": "c_colina_sabana",
+      "red": "ciclovia",
+      "desde": "n_colina_v",
+      "hasta": "n_sabana_n",
+      "ancho_m": 3.5,
+      "pendiente": -0.125514,
+      "nivel": 0,
+      "puntos": [
+        [
+          1750,
+          1750
+        ],
+        [
+          2250,
+          1650
+        ]
+      ],
+      "nota": "Bajada rápida de entrenamiento para Las Palmas"
+    }
+  ],
+  "objetos": [
+    {
+      "id": "hito_colina_molino",
+      "hito": "Molino Mayor (Colina del Viento)",
+      "altura_edif_m": 26,
+      "huella": [
+        [
+          1810,
+          1810
+        ],
+        [
+          1870,
+          1810
+        ],
+        [
+          1870,
+          1870
+        ],
+        [
+          1810,
+          1870
+        ]
+      ]
+    }
+  ]
+}

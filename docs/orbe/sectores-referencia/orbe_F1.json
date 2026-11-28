@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "unidad": "m",
+  "id": "orbe_F1",
+  "barrio": "Acantilado Norte",
+  "zona_id": "mar",
+  "origen": [
+    2500,
+    1500
+  ],
+  "tamano_m": 500,
+  "nodos": [],
+  "tramos": [],
+  "objetos": []
+}

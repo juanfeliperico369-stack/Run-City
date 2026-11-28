@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "unidad": "m",
+  "id": "orbe_B4",
+  "barrio": "Malecón Oeste",
+  "zona_id": "zona_08",
+  "origen": [
+    500,
+    0
+  ],
+  "tamano_m": 500,
+  "nodos": [
+    {
+      "id": "n_malecon_o",
+      "posicion": [
+        750,
+        220
+      ],
+      "altura_m": 2.5,
+      "cruce": "prioridad",
+      "barrio": "Malecón Oeste"
+    }
+  ],
+  "tramos": [
+    {
+      "id": "v_malo_costa",
+      "red": "vial",
+      "desde": "n_malecon_o",
+      "hasta": "n_costa_so",
+      "ancho_m": 9.0,
+      "pendiente": 0.00318,
+      "nivel": 0,
+      "puntos": [
+        [
+          750,
+          220
+        ],
+        [
+          280,
+          260
+        ]
+      ]
+    },
+    {
+      "id": "c_malo_costa",
+      "red": "ciclovia",
+      "desde": "n_malecon_o",
+      "hasta": "n_costa_so",
+      "ancho_m": 4.0,
+      "pendiente": 0.00318,
+      "nivel": 0,
+      "puntos": [
+        [
+          750,
+          220
+        ],
+        [
+          280,
+          260
+        ]
+      ]
+    }
+  ],
+  "objetos": []
+}

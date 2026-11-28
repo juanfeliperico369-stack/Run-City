@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "unidad": "m",
+  "id": "orbe_F2",
+  "barrio": "Terminal del Este · Aeropuerto Norte",
+  "zona_id": "zona_13",
+  "origen": [
+    2500,
+    1000
+  ],
+  "tamano_m": 500,
+  "nodos": [
+    {
+      "id": "n_term_n",
+      "posicion": [
+        2620,
+        1250
+      ],
+      "altura_m": 14.0,
+      "cruce": "prioridad",
+      "barrio": "Terminal del Este"
+    }
+  ],
+  "tramos": [
+    {
+      "id": "v_termn_terme",
+      "red": "vial",
+      "desde": "n_term_n",
+      "hasta": "n_terminal_e",
+      "ancho_m": 10.0,
+      "pendiente": -0.005405,
+      "nivel": 0,
+      "puntos": [
+        [
+          2620,
+          1250
+        ],
+        [
+          2620,
+          880
+        ]
+      ]
+    },
+    {
+      "id": "c_termn_terme",
+      "red": "ciclovia",
+      "desde": "n_term_n",
+      "hasta": "n_terminal_e",
+      "ancho_m": 4.5,
+      "pendiente": -0.005405,
+      "nivel": 0,
+      "puntos": [
+        [
+          2620,
+          1250
+        ],
+        [
+          2620,
+          880
+        ]
+      ],
+      "nota": "Llegada al Aeropuerto de Orbe"
+    }
+  ],
+  "objetos": []
+}
