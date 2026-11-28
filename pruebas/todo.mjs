@@ -14,6 +14,7 @@ const pasos = [
   [process.execPath, ['pruebas/editor-sectores-cli.mjs']],
   [process.env.PYTHON || 'python3', ['-B', '-m', 'unittest', 'discover', '-s', 'pruebas', '-p', 'test_empaquetar.py', '-v']],
   [process.execPath, ['pruebas/orbe-g0.mjs']],
+  [process.env.PYTHON || 'python3', ['-B', '-m', 'unittest', 'discover', '-s', 'pruebas', '-p', 'test_tejido_orbe.py', '-v']],
   [process.execPath, ['pruebas/sintaxis-juego.mjs']],
   [process.execPath, ['pruebas/vehiculos-partida.mjs']],
 ];

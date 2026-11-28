@@ -158,3 +158,6 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
 ## 28-nov-2026 · Novena entrega: Orbe y respuesta G-7
 - Hidrografía y 310 edificios, puente nivel 1 probado 82,57 m sin choque. CI 46121248274 verde, ZIP 15254032357. Cámara panorámica, cajas de colisión, palanca, garaje y HUD mejorados sobre revisión Gemini #10. CI de interfaz 46153496216 pendiente al registrar. Documento maestro capítulo 16, Eón.
+
+## 28-nov-2026 · X-0 densidad y sede de EMSAY (Eón)
+- Retoma desde main integrado 09f3fab según buzón Claude A 1501. Tejido v2 por barrio, sede escalonada y plaza con quiosco; alturas G-0 actualizadas, grafo y fuente intactos. Validación reproducible, presupuesto RCS1 y prueba de mundo en CI. No se toca motor/ ni juego/. Pendiente verificar CI y registrar cifras.

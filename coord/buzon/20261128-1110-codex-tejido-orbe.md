@@ -1,0 +1,3 @@
+# X-0: densidad de Orbe
+
+Responsable: Eón, encargos ChatGPT/Codex. Se retoma desde main 09f3fab tras integración de #4/#42 y refactor de Claude A. Tejido urbano v2 por zona y sede EMSAY escalonada con torre a 38 m sobre su base, plaza con quiosco. No se modifica juego/, motor/, nodos, vías ni sectores fuente. CI pendiente. Geometría provisional; colores por barrio vigentes, falta mobiliario/modelos de Gemini y rotativa animada (Claude B).
