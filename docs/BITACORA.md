@@ -15,7 +15,7 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - Verificación matemática WCAG 2.2 AA en `comun/ui/temas.json` (`4,68:1` a `16,80:1`, 8/8 en verde);
   - Validación estricta de todos los JSON y auditoría de `0` nombres de IA / `0` marcas ajenas en `contenido/`;
   - `node herramientas/traer-motor.mjs --comprobar` y `node pruebas/comentarios-tragados.mjs` en verde.
-- **Qué falta:** fusión de PR #7 y PR #8 por el Claude central; implementación de F1/F2 por Claude A, Claude B y Codex; y ejecución en vivo de la revisión visual **G‑7** sobre las primeras capturas jugables en `412 × 860` y `860 × 412`.
+- **Qué falta:** fusión de PR #9 hacia `main` por el Claude central (PR #7 ya unido a `main`); implementación de F1/F2 por Claude A, Claude B y Codex atendiendo las 5 observaciones de `20261128-0725-claude-central-revision-2.md`; y ejecución en vivo de la revisión visual **G‑7** sobre las primeras capturas jugables en `412 × 860` y `860 × 412`.
 
 ## 28-nov-2026 · Paquete maestro de diseño, Orbe, Las Palmas, arte, HUD, guiones, inventario y relevo (Antigravity / Gemini)
 - **Qué cambió:**

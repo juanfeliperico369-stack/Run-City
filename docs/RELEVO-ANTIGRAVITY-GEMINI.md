@@ -2,9 +2,9 @@
 
 > **Fecha:** 28 de noviembre de 2026
 > **Firma responsable:** **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)** en `juanfeliperico369-stack/Run-City`.
-> **Ramas y PRs publicados (en verde en CI, apilados sin conflictos):**
-> 1. **Ronda 1 (`ia/gemini/paquete-maestro-orbe-valle` · PR #7):** `G‑0`, `G‑1`, `G‑2`, `G‑3`, `G‑5` (spec), `G‑6` (guiones + prólogo) y `G‑7` (protocolo de 12 puntos).
-> 2. **Ronda 2 (`ia/gemini/ronda2-zonas-ui-modelos-orbe` · PR #8, apilado sobre PR #7):** **`G‑4` completo** (las 12 zonas detalladas del Valle de Aburrá), **`G‑5` completo en `comun/ui/`** (tokens WCAG AA verificados + 4 maquetas exactas `412×860` / `860×412`), **Trabajo Extra 1** (Catálogo de Modelos Livianos 3D), **Trabajo Extra 2** (24 sectores JSON de referencia de Orbe validados con `orbe.py` de Codex) y **Trabajo Extra 3** (`misiones-prologo.json`, `pistas-senor-lugares.json` y resumen de guiones derivados).
+> **Ramas y PRs publicados (en verde en CI):**
+> 1. **Ronda 1 (`ia/gemini/paquete-maestro-orbe-valle` · PR #7 · UNIDO A `main`):** `G‑0`, `G‑1`, `G‑2`, `G‑3`, `G‑5` (spec), `G‑6` (guiones + prólogo) y `G‑7` (protocolo de 12 puntos).
+> 2. **Ronda 2 (`ia/gemini/ronda2-zonas-ui-modelos-orbe` · PR #9 hacia `main`):** **`G‑4` completo** (las 12 zonas detalladas del Valle de Aburrá), **`G‑5` completo en `comun/ui/`** (tokens WCAG AA verificados + 4 maquetas exactas `412×860` / `860×412`), **Trabajo Extra 1** (Catálogo de Modelos Livianos 3D), **Trabajo Extra 2** (24 sectores JSON de referencia de Orbe validados con `orbe.py` de Codex) y **Trabajo Extra 3** (`misiones-prologo.json`, `pistas-senor-lugares.json` y resumen de guiones derivados).
 
 ---
 
@@ -47,7 +47,7 @@ Repositorios: juanfeliperico369-stack/Run-City (aquí trabajas) y, para leer, mo
    - docs/RELEVOS.md (sección E) y docs/RELEVO-ANTIGRAVITY-GEMINI.md (tu contexto y entregas previas);
    - docs/BITACORA.md y los últimos avisos de coord/buzon/.
 
-2) Lo que YA entregaste bajo firma Antigravity (Gemini) en PR #7 y PR #8 (ambos en verde):
+2) Lo que YA entregaste bajo firma Antigravity (Gemini) en PR #7 (unido a main) y PR #9 (ambos en verde):
    - G-0 completo: docs/orbe/diseno.md, plano-orbe.png/.svg, docs/valle/las-palmas-y-valle.md y los 24 sectores JSON de referencia de Orbe en docs/orbe/sectores-referencia/ validados en verde con orbe.py de Codex;
    - G-1 completo: docs/REFERENCIAS.md;
    - G-2 completo: docs/arte/inventario-valle-guatape.md, docs/planos/inventario-contenido.md y contenido/{run-city,encicla,metro}/inventario.json;
