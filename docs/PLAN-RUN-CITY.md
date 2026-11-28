@@ -19,6 +19,9 @@
 **Orbe primero** (28‑nov):
 > «En vez de hacer la prueba en el Centro, mejor hagámoslo en la isla Orbe: creemos ese mundo ficticio que será el punto de partida como prueba, y seguirá para que la historia avance. Inicias allí en Orbe y ves cómo todo evoluciona al valle con la noticia de que EMSAY abrirá sede en el Valle de Aburrá y necesita los nuevos carteros allí, y ahí es donde el personaje viaja al valle y es nuevo allí y tiene que aprender de la ciudad y las áreas metropolitanas del valle. De esa forma se cierra y abre la historia de forma verosímil y cinematográfica, y de paso en Orbe probamos en realidad lo que vamos a hacer con todo esto, para que luego ahora sí podamos escalar a esas zonas del valle y terminar de craquear y hacer jugable todo el valle. Así vamos por las fases, conseguimos buen feedback y aprendemos para hacer después bien los nuevos juegos de EnCicla y el Metro, y el final, que será con Turno Cero.»
 
+**Los guías, Rionegro y Guatapé** (28‑nov):
+> «En Orbe te guía la editora de EMSAY y obviamente los personajes de Run Scooter. El Señor Lugares aparece en el valle, sí, pero también hagamos que venga de Orbe y sea allí una referencia, como en los videojuegos *roguelike* o RPG cuando desde el inicio hacen referencia a quienes serán sus mentores o el jefe final que se desbloquearán después. […] Para darle más verosimilitud adapta también Rionegro: el personaje llega al aeropuerto de Rionegro, y ya se baja en su bicicleta o vehículo por Las Palmas. Tampoco dejemos perder Guatapé, que ya está en Turno Cero, colócalo aquí también. Que Rionegro sea para ir de vuelta a Orbe, o también directamente desde el aeropuerto de Medellín, y que Guatapé sea un lugar simplemente para ir a explorar, usar vehículos acuáticos, etc., donde luego ocultaremos *easter eggs* que servirán para darle más vida al videojuego y dar paso a una posible secuela. En cuestión de Turno Cero, sabemos que contiene a Manhattan como el lugar central de su historia, mientras que el valle y sus alrededores son secundarios, y así seguirá siendo, pero esto ya es tema para cuando terminemos todo esto.»
+
 ## 2. Las decisiones (confirmadas por el autor)
 
 | # | Decisión |
@@ -34,6 +37,9 @@
 | R9 | **Las referencias mandan en cómo se ve y se siente** (§ 9). Se buscan más en los repositorios mientras se avanza. |
 | R10 | **Nada se siente lento.** Caminar, correr y cada vehículo se mueven con la fluidez arcade de EnCicla, que es la vara: arranque rápido, giro ágil y sensación de velocidad con escala real. Además, **la ciudad bien craqueada** (vías, ciclorrutas y edificios sin cruces imposibles, con sus medidas), **el mapa optimizado** y **la cámara del § 5**. |
 | R11 | **Orbe primero.** El juego empieza en **Orbe**, la isla ficticia de EMSAY. Es el punto de partida de la historia y **el campo de prueba de todo**: el motor, la cámara, la sensación, la carrera, las misiones y las monedas. Cuando funcione y tenga buena respuesta, la historia viaja al valle («EMSAY abre sede en el Valle de Aburrá y necesita nuevos carteros»). Después se escala a las zonas del valle, luego a todo el valle, después a EnCicla y El Metro, y al final a Turno Cero. |
+| R12 | **Los guías.** En Orbe guía **la editora de EMSAY**, con los personajes de Run Scooter. **El Señor Lugares viene de Orbe:** allá es una referencia que se anuncia desde el inicio, como el mentor o el jefe final de un RPG o un *roguelike*. Aparece de verdad en el valle, donde guía. |
+| R13 | **Rionegro, Las Palmas y Guatapé.** Se llega al valle por **el aeropuerto de Rionegro** y se baja **en bici o en otro vehículo por Las Palmas**. Para volver a Orbe se sale desde Rionegro o desde **el aeropuerto de Medellín** (el Olaya Herrera). **Guatapé** es para explorar: **vehículos acuáticos**, y más adelante ***easter eggs*** que dan vida al juego y abren la puerta a una secuela. |
+| R14 | **Turno Cero (para el final).** Su lugar central es **Manhattan**; el valle y sus alrededores son secundarios, y así se queda. Se detalla cuando se llegue a F6. |
 
 **Lo propone Claude** (si el autor no dice otra cosa): **EnCicla y El Metro se construyen en este mismo repositorio** (`ediciones/encicla` y `ediciones/metro`), cada uno con su propia APK. Así comparten el mundo y los sistemas sin más copias.
 
@@ -91,6 +97,17 @@ Run-City/
 
 ### 4.1 El Valle de Aburrá (después de Orbe)
 
+**Y sus alrededores** (R13):
+- **Rionegro y el aeropuerto:** la llegada y la salida a Orbe, con lo justo alrededor (el aeropuerto, la vía y algo de Rionegro), al estilo de lo genérico.
+- **Las Palmas:** la bajada desde el oriente hasta el valle. Es la primera prueba de manejo en el valle, con la ciudad iluminada abajo.
+- **El aeropuerto Olaya Herrera,** en Medellín: otra salida a Orbe.
+- **Guatapé:** una zona para explorar, con la represa, la piedra y el pueblo, y vehículos acuáticos.
+  - Aprovecha los datos que ya tiene Turno Cero (`motorcity`, Guatapé).
+  - La carretera hasta allá usa el tema «Carretera · Bosque de lagos» de Run Scooter.
+  - Los *easter eggs* para la secuela se esconden después.
+
+**Dentro del valle:**
+
 - **El Valle de Aburrá completo, de Barbosa a Caldas, libre desde el principio.** La historia te va llevando de norte a sur, sin muros.
 - **Las 12 zonas detalladas** (Centro, Eje Cívico, Parques del Río, Atanasio Girardot, Distrito Norte, Ciudad del Río, Puente de la 4 Sur, Poblado, Cerro Nutibara, Comuna 13, Tranvía de Ayacucho y Santo Domingo):
   - son **referenciales**: los hitos que te hacen decir «estoy pasando por aquí» (para la memoria y la conciencia que busca el autor);
@@ -135,11 +152,12 @@ Run-City/
 0. **Prólogo en Orbe** (el campo de prueba, jugable de punta a punta):
    - creas tu personaje: eres **cartero de EMSAY en Orbe**;
    - la rotativa amaneció en blanco y «las palabras se fueron a rodar»: repartes, recoges **páginas** y corres por las ciclovías de la isla;
-   - te guía alguien de EMSAY en Orbe (la editora, o el personaje que el autor elija);
+   - te guía **la editora de EMSAY**, con los personajes de Run Scooter;
+   - **el Señor Lugares se anuncia desde el inicio**, como un mentor o un jefe final: una leyenda entre los carteros, cartas firmadas «S. L.», una silueta en el puerto, una puerta de EMSAY con su nombre. No se le ve del todo hasta el valle;
    - **la noticia:** «EMSAY abrirá sede en el Valle de Aburrá y necesita nuevos carteros allí»;
-   - **te escogen y viajas.** Es una escena cinematográfica: el puerto o el avión. Por proponer: llegar volando y bajar por Las Palmas viendo el valle de noche.
+   - **te escogen y viajas.** Es una escena cinematográfica: el vuelo de Orbe al aeropuerto de Rionegro, la llegada y **la bajada por Las Palmas en tu bici o en otro vehículo**, viendo el valle iluminado.
 1. **Acto 1, el recién llegado:**
-   - en el valle eres nuevo: el **Señor Lugares**, que conoce toda la ciudad, te recibe;
+   - en el valle eres nuevo: al fin aparece **el Señor Lugares**, el que conoce toda la ciudad (el de las cartas de Orbe), y te recibe;
    - te registras en **Las Bicis** para tu primera bici y conoces **El Transporte Público**;
    - el turismo te invita a conocer la ciudad y las áreas metropolitanas;
    - aparecen las **hojas** y los **créditos**.
@@ -151,6 +169,9 @@ Run-City/
 3. **Acto 3:**
    - subes en el escalafón de EMSAY por niveles y metas, y recorres el valle de Barbosa a Caldas;
    - al final, diseños exclusivos y la «Gran Vuelta al Valle».
+4. **Siempre se puede:**
+   - **volver a Orbe** en avión, desde Rionegro o desde el Olaya Herrera;
+   - **ir a Guatapé** a explorar con los vehículos acuáticos. Ahí, más adelante, irán los *easter eggs* de la secuela.
 
 **EnCicla (derivado):**
 - **la historia:** llegas a la ciudad, te registras y conoces la ciudad en bici, hasta que Gómez te da trabajo en el sistema;
@@ -205,11 +226,11 @@ El contenido se pasa a JSON. El código no se copia: se rehace limpio sobre Moto
 | **F0 · La base** | este plan, los relevos, la estructura, `traer-motor.mjs`, la CI y los planos |
 | **F1 · Orbe I: el motor nuevo en la isla** | Motor City 6: el bucle fijo, la cámara del § 5, la entrada personalizable, la física con la sensación del § 12, el sonido y el guardado. **La isla de Orbe diseñada**, con sus barrios al estilo Run Scooter. Caminar, correr y los 17 vehículos. Web y APK. |
 | **F2 · Orbe II: la carrera y el prólogo** | la carrera en las ciclovías de Orbe (§ 6), las entregas y las páginas, el creador de personaje y **el prólogo completo**, hasta la noticia y el viaje cinematográfico. **Muestra al autor y retroalimentación.** |
-| **F3 · El valle I: la llegada** | lo aprendido en Orbe, llevado al valle. El craqueo (§ 13) de las primeras zonas, por donde llega el personaje (por proponer: el Centro y la bajada por Las Palmas). El Señor Lugares, Las Bicis, El Transporte Público y las 3 monedas. El acto 1. |
-| **F4 · El valle II: todo el valle** | las 12 zonas y lo genérico de Barbosa a Caldas, libre; los actos 2 y 3 |
+| **F3 · El valle I: la llegada** | lo aprendido en Orbe, llevado al valle. **El aeropuerto de Rionegro y la bajada por Las Palmas.** El craqueo (§ 13) de las primeras zonas por donde llega el personaje (Las Palmas y el Centro). El Señor Lugares, Las Bicis, El Transporte Público y las 3 monedas. El acto 1. Los viajes de ida y vuelta a Orbe. |
+| **F4 · El valle II: todo el valle** | las 12 zonas y lo genérico de Barbosa a Caldas, libre; los actos 2 y 3. **Guatapé**, con sus vehículos acuáticos, y el Olaya Herrera. |
 | **F5 · EnCicla y El Metro** | las dos APK derivadas, hechas con lo aprendido |
-| **F6 · Turno Cero** | reconstruido sobre Motor City 6, con sus juegos de prueba adaptados, según sus referencias |
-| **F7 · Pulir y publicar** | pruebas con personas, accesibilidad, tiendas y registro en la DNDA |
+| **F6 · Turno Cero** | reconstruido sobre Motor City 6, con sus juegos de prueba adaptados, según sus referencias. **Manhattan es su lugar central;** el valle y sus alrededores son secundarios (R14). |
+| **F7 · Pulir y publicar** | pruebas con personas, accesibilidad, tiendas y registro en la DNDA. Los *easter eggs* de Guatapé, para la secuela. |
 
 **Al final de cada fase:** web y APK para probar en el celular, una muestra al autor y lo aprendido anotado en la bitácora antes de pasar a la siguiente.
 
