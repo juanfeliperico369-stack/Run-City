@@ -14,6 +14,8 @@ const pasos = [
   [process.execPath, ['pruebas/editor-sectores-cli.mjs']],
   [process.env.PYTHON || 'python3', ['-B', '-m', 'unittest', 'discover', '-s', 'pruebas', '-p', 'test_empaquetar.py', '-v']],
   [process.execPath, ['pruebas/orbe-g0.mjs']],
+  [process.execPath, ['pruebas/sintaxis-juego.mjs']],
+  [process.execPath, ['pruebas/vehiculos-partida.mjs']],
 ];
 for (const [comando, args] of pasos) {
   const resultado = spawnSync(comando, args, { cwd, stdio: 'inherit' });
@@ -22,4 +24,4 @@ for (const [comando, args] of pasos) {
     process.exit(resultado.status || 1);
   }
 }
-console.log('✓ Verificaciones de datos y copia del motor completas; no incluyen una escena jugable.');
+console.log('✓ Verificaciones de datos, copia del motor y módulos del juego completas. La escena jugable se prueba aparte en Chromium: node herramientas/construir-orbe.mjs && node pruebas/orbe-jugable.mjs');
