@@ -2,6 +2,10 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 28-nov-2026 · Relevo G-6: coherencia del prólogo
+- El resumen usa los premios de páginas del prólogo jugable y describe los cruces con semáforos. Las recompensas de F3 quedan como borrador pendiente.
+- La ficha de Las Palmas marca sus medidas como no verificadas y advierte la incompatibilidad entre cotas, longitud y pendientes propuestas. Sigue pendiente el cotejo de fuentes y la decisión de acceso a la pista 06.
+
 ## 28-nov-2026 · Claude B: el contenido de Run Scooter, sus modelos rehechos, Orbe diseñada y la primera escena jugable (F1) con la primera carrera (F2)
 - **Qué cambió:**
   - **El plano de Run Scooter, completo** (`docs/planos/run-scooter.md` § 7 y § 8): cada mecánica con su archivo y su línea (RunRunZero `89ed95f`) y en qué quedó en Run City.
