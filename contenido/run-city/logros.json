@@ -1,0 +1,250 @@
+{
+ "version": 1,
+ "descripcion": "Los 30 logros de Run Scooter. «condicion» es la regla original, para rehacerla igual.",
+ "logros": [
+  {
+   "id": "a1",
+   "nombre": "Primera entrega",
+   "descripcion": "Entrega tu primera revista",
+   "estrellas": 1,
+   "regalo": null,
+   "condicion": "S => S.tot.deliv >= 1"
+  },
+  {
+   "id": "a2",
+   "nombre": "Cartero del barrio",
+   "descripcion": "Entrega 100 revistas en total",
+   "estrellas": 2,
+   "regalo": null,
+   "condicion": "S => S.tot.deliv >= 100"
+  },
+  {
+   "id": "a3",
+   "nombre": "Racha de oro",
+   "descripcion": "Encadena 10 entregas seguidas",
+   "estrellas": 2,
+   "regalo": null,
+   "condicion": "(S, g) => g && g.dBest >= 10"
+  },
+  {
+   "id": "a4",
+   "nombre": "Medio camino",
+   "descripcion": "Recorre 2.000 m en una partida",
+   "estrellas": 1,
+   "regalo": null,
+   "condicion": "(S, g) => g && g.p.s >= 2000"
+  },
+  {
+   "id": "a5",
+   "nombre": "Sin fin",
+   "descripcion": "Recorre 5.000 m en una partida",
+   "estrellas": 3,
+   "regalo": null,
+   "condicion": "(S, g) => g && g.p.s >= 5000"
+  },
+  {
+   "id": "a6",
+   "nombre": "Maratón",
+   "descripcion": "Suma 42.195 m en total",
+   "estrellas": 2,
+   "regalo": null,
+   "condicion": "S => S.tot.dist >= 42195"
+  },
+  {
+   "id": "a7",
+   "nombre": "Bolsillo lleno",
+   "descripcion": "Junta 10.000 monedas en total",
+   "estrellas": 2,
+   "regalo": null,
+   "condicion": "S => S.tot.coins >= 10000"
+  },
+  {
+   "id": "a8",
+   "nombre": "Acróbata",
+   "descripcion": "Haz 25 trucos en una partida",
+   "estrellas": 2,
+   "regalo": "k4",
+   "condicion": "(S, g) => g && g.tricks >= 25"
+  },
+  {
+   "id": "a9",
+   "nombre": "Rey del camión",
+   "descripcion": "Sube a 8 camiones en una partida",
+   "estrellas": 1,
+   "regalo": null,
+   "condicion": "(S, g) => g && g.trucks >= 8"
+  },
+  {
+   "id": "a10",
+   "nombre": "Bajo la lluvia",
+   "descripcion": "Llega a una edición con lluvia",
+   "estrellas": 1,
+   "regalo": null,
+   "condicion": "(S, g) => g && g.rainSeen"
+  },
+  {
+   "id": "a11",
+   "nombre": "Topo urbano",
+   "descripcion": "Atraviesa un túnel",
+   "estrellas": 1,
+   "regalo": null,
+   "condicion": "(S, g) => g && g.tunSeen"
+  },
+  {
+   "id": "a12",
+   "nombre": "Coleccionista",
+   "descripcion": "Ten 10 vehículos",
+   "estrellas": 3,
+   "regalo": null,
+   "condicion": "S => VEH.filter(v => S.owned[v.id]).length >= 10"
+  },
+  {
+   "id": "a13",
+   "nombre": "Con estilo",
+   "descripcion": "Ten 15 cosméticos",
+   "estrellas": 2,
+   "regalo": null,
+   "condicion": "S => Object.keys(S.ownedCos).length >= 15"
+  },
+  {
+   "id": "a14",
+   "nombre": "Lector de EMSAY",
+   "descripcion": "Recupera las 12 páginas",
+   "estrellas": 3,
+   "regalo": "k5",
+   "condicion": "S => S.clues >= 12"
+  },
+  {
+   "id": "a15",
+   "nombre": "Madrugador",
+   "descripcion": "Racha de 7 días de regalo",
+   "estrellas": 2,
+   "regalo": null,
+   "condicion": "S => S.daily.streak >= 7"
+  },
+  {
+   "id": "a16",
+   "nombre": "Retador",
+   "descripcion": "Supera un Reto del día",
+   "estrellas": 1,
+   "regalo": null,
+   "condicion": "S => !!S.ch.rew"
+  },
+  {
+   "id": "a17",
+   "nombre": "Leyenda",
+   "descripcion": "Llega al rango Leyenda",
+   "estrellas": 3,
+   "regalo": null,
+   "condicion": "S => rankOf(S.xp) >= 9"
+  },
+  {
+   "id": "a18",
+   "nombre": "Poder total",
+   "descripcion": "Usa 8 poderes en una partida",
+   "estrellas": 1,
+   "regalo": null,
+   "condicion": "(S, g) => g && g.powers >= 8"
+  },
+  {
+   "id": "a21",
+   "nombre": "Deletreo",
+   "descripcion": "Completa la palabra EMSAY",
+   "estrellas": 2,
+   "regalo": null,
+   "condicion": "S => S.word && S.word.done >= 1"
+  },
+  {
+   "id": "a22",
+   "nombre": "Planeador",
+   "descripcion": "Vuela con el paraguas",
+   "estrellas": 1,
+   "regalo": null,
+   "condicion": "(S, g) => g && g.glides >= 1"
+  },
+  {
+   "id": "a23",
+   "nombre": "Buen ciudadano",
+   "descripcion": "Respeta 10 semáforos en rojo",
+   "estrellas": 1,
+   "regalo": null,
+   "condicion": "S => (S.cnt.civic || 0) >= 10"
+  },
+  {
+   "id": "a24",
+   "nombre": "Escurridizo",
+   "descripcion": "Pierde a la policía 3 veces",
+   "estrellas": 2,
+   "regalo": null,
+   "condicion": "S => (S.cnt.esc || 0) >= 3"
+  },
+  {
+   "id": "a25",
+   "nombre": "Duelista",
+   "descripcion": "Gana 5 duelos a rivales",
+   "estrellas": 2,
+   "regalo": null,
+   "condicion": "S => (S.cnt.duels || 0) >= 5"
+  },
+  {
+   "id": "a26",
+   "nombre": "Equilibrio total",
+   "descripcion": "Desliza 150 m por barandas en una partida",
+   "estrellas": 2,
+   "regalo": null,
+   "condicion": "(S, g) => g && g.grindM >= 150"
+  },
+  {
+   "id": "a27",
+   "nombre": "Lector voraz",
+   "descripcion": "Recupera 50 páginas",
+   "estrellas": 3,
+   "regalo": null,
+   "condicion": "S => S.clues >= 50"
+  },
+  {
+   "id": "a28",
+   "nombre": "Hemeroteca",
+   "descripcion": "Recupera todas las páginas",
+   "estrellas": 5,
+   "regalo": null,
+   "condicion": "S => S.clues >= STORY.length"
+  },
+  {
+   "id": "a29",
+   "nombre": "En forma",
+   "descripcion": "Llega a 80 de capacidad física",
+   "estrellas": 2,
+   "regalo": null,
+   "condicion": "S => S.fit >= 80"
+  },
+  {
+   "id": "a30",
+   "nombre": "Aprendiz aplicado",
+   "descripcion": "Aprende 3 habilidades de mentores",
+   "estrellas": 2,
+   "regalo": null,
+   "condicion": "S => Object.keys(S.ment).length >= 3"
+  },
+  {
+   "id": "a19",
+   "nombre": "Mejor amigo",
+   "descripcion": "Consigue una mascota",
+   "estrellas": 1,
+   "regalo": null,
+   "condicion": "S => Object.keys(S.ownedCos).some(k => /^m[1-9]/.test(k))"
+  },
+  {
+   "id": "a20",
+   "nombre": "Velocista",
+   "descripcion": "Toca ⚡ 150 veces en una partida",
+   "estrellas": 1,
+   "regalo": null,
+   "condicion": "(S, g) => g && (g.boosts || 0) >= 150"
+  }
+ ],
+ "fuente": {
+  "origen": "Run Scooter 2.5.x (RunRunZero 89ed95f)",
+  "tabla": "RunRunZero/src/data.js:61"
+ }
+}

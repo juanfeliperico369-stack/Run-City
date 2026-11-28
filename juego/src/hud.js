@@ -1,0 +1,90 @@
+/* Run City · la interfaz del juego (DOM encima del lienzo), con el diseño G‑5 de Antigravity:
+   la billetera de las 3 monedas arriba a la izquierda, la pausa y la cámara arriba a la derecha, el barrio y el rumbo arriba
+   al centro, un solo aviso a la vez (cola, 2,2 s), el botón del contexto («➜ Seguir la ciclorruta»), los diálogos abajo sin
+   tapar el centro, y los paneles: garaje, historia, ajustes, pausa y la página encontrada. */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const fmt = n => Math.round(n).toLocaleString('es-CO');
+const RUMBOS = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
+
+export class Hud {
+  constructor({ alAccion = () => {}, alPausa = () => {}, alCamara = () => {}, alVehiculo = () => {} } = {}) {
+    this.cola = []; this.avisoHasta = 0; this.dialogos = []; this.dialogoHasta = 0;
+    $('b-accion').addEventListener('click', () => alAccion());
+    $('b-pausa').addEventListener('click', () => alPausa());
+    $('b-camara').addEventListener('click', () => alCamara());
+    $('b-vehiculo').addEventListener('click', () => alVehiculo());
+    $('dialogo-seguir').addEventListener('click', () => this._siguienteDialogo());
+    $('panel-cerrar').addEventListener('click', () => this.cerrarPanel());
+    this.alCerrarPanel = null;
+  }
+  mostrar(si) { $('hud').hidden = !si; }
+  billetera(e) { $('m-paginas').textContent = fmt(e.paginas); $('m-hojas').textContent = fmt(e.hojas); $('m-creditos').textContent = fmt(e.creditos); }
+  lugar(barrio, rumboRad) {
+    const n = barrio ? barrio.nombre : 'Orbe';
+    if (n !== this._barrio) { this._barrio = n; $('barrio').textContent = n; }
+    const k = Math.round((((rumboRad % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI / 4)) % 8;
+    if (k !== this._rumbo) { this._rumbo = k; $('rumbo').textContent = RUMBOS[k]; }
+  }
+  accion(texto) { const b = $('b-accion'); if (!texto) { b.hidden = true; return; } if (b.textContent !== texto) b.textContent = texto; b.hidden = false; }
+  mision(m) { const el = $('mision'); if (!m) { el.hidden = true; return; } el.hidden = false; $('mision-nombre').textContent = m.nombre; $('mision-paso').textContent = m.paso; $('mision-dist').textContent = m.dist != null ? Math.round(m.dist) + ' m ' + (m.flecha || '') : ''; }
+  avisar(texto) { if (this.cola[this.cola.length - 1] !== texto && this.cola.length < 6) this.cola.push(texto); }
+  /* diálogos del guion: { personaje, texto }; siguen solos a los 6 s o con «Seguir» (el juego no se detiene) */
+  hablar(lineas) { for (const l of lineas) if (l) this.dialogos.push(l); if (!this.dialogoActivo) this._siguienteDialogo(); }
+  _siguienteDialogo() {
+    const l = this.dialogos.shift(), el = $('dialogo');
+    if (!l) { el.hidden = true; this.dialogoActivo = false; return; }
+    this.dialogoActivo = true; el.hidden = false; $('dialogo-quien').textContent = l.personaje; $('dialogo-texto').textContent = l.texto;
+    this.dialogoHasta = performance.now() + Math.max(5000, l.texto.length * 55);
+  }
+  cuadro(ahora = performance.now()) {
+    const el = $('aviso');
+    if (ahora > this.avisoHasta) { const t = this.cola.shift(); if (t) { el.textContent = t; el.hidden = false; this.avisoHasta = ahora + 2200; } else el.hidden = true; }
+    if (this.dialogoActivo && ahora > this.dialogoHasta) this._siguienteDialogo();
+  }
+  /* ---- paneles ---- */
+  abrirPanel(titulo, html, alCerrar = null) { $('panel-titulo').textContent = titulo; $('panel-cuerpo').innerHTML = html; $('panel').hidden = false; this.alCerrarPanel = alCerrar; return $('panel-cuerpo'); }
+  cerrarPanel() { $('panel').hidden = true; const f = this.alCerrarPanel; this.alCerrarPanel = null; if (f) f(); }
+  get panelAbierto() { return !$('panel').hidden; }
+  garaje(catalogo, estado, alElegir) {
+    const html = '<p class="d">Versión de prueba de la fase F1: todos los vehículos se pueden probar. El precio va en páginas de revista.</p><div class="lista">' + catalogo.vehiculos.map(v => {
+      const vel = typeof v.mundo_abierto.velocidad_m_s === 'number' ? Math.round(v.mundo_abierto.velocidad_m_s * 3.6) + ' km/h' : 'camina 13 · corre 25 km/h';
+      return `<div class="ficha${estado.vehiculo === v.id ? ' actual' : ''}"><span class="t">${esc(v.nombre)}</span><button class="b48" data-v="${v.id}">${estado.vehiculo === v.id ? 'En uso' : 'Usar'}</button><span class="d">${esc(v.ventaja)} · ${vel} · ${v.precio ? fmt(v.precio) + ' páginas' : 'gratis'}</span></div>`;
+    }).join('') + '</div>';
+    const cuerpo = this.abrirPanel('Garaje · los 17 vehículos de Run Scooter', html);
+    cuerpo.querySelectorAll('button[data-v]').forEach(b => b.addEventListener('click', () => { alElegir(b.dataset.v); this.cerrarPanel(); }));
+  }
+  historia(paginas, prologo, estado) {
+    const tomadas = new Set(estado.perdidas);
+    const html = `<p>Páginas perdidas de EMSAY encontradas: <b>${tomadas.size}</b> de ${paginas.paginas.length}. En Orbe se esconden las primeras ${prologo.paginas_perdidas.length}.</p><div class="lista">` + prologo.paginas_perdidas.map(p => {
+      const pg = paginas.paginas[p.n - 1];
+      return tomadas.has(p.n) ? `<div class="ficha"><span class="t">${p.n}. ${esc(pg.titulo)}</span><span class="d">${esc(pg.texto)}</span></div>` : `<div class="ficha"><span class="t">${p.n}. ???</span><span class="d">Dicen que está en ${esc(p.donde)}.</span></div>`;
+    }).join('') + `</div><p class="d">Pistas del Señor Lugares encontradas: ${estado.pistas.length} de ${prologo.pistas.length}.</p>`;
+    this.abrirPanel('Historia · Las páginas perdidas', html);
+  }
+  pagina(pg) { this.abrirPanel('Página perdida ' + pg.n + ' · ' + pg.seccion, `<h3>${esc(pg.titulo)}</h3><div class="pagina-texto">${esc(pg.texto)}</div>`); }
+  ajustes(a, alCambiar) {
+    const fila = (id, etiqueta, control) => `<label class="ajuste" for="a-${id}"><span>${etiqueta}</span>${control}</label>`;
+    const html = [
+      fila('palanca', 'Palanca', `<select id="a-palanca"><option value="flotante">Flotante (donde toques)</option><option value="fija">Fija</option></select>`),
+      fila('tamano', 'Tamaño de la palanca', `<input id="a-tamano" type="range" min="96" max="160" step="4" value="${a.tamano}">`),
+      fila('opacidad', 'Opacidad de la palanca', `<input id="a-opacidad" type="range" min="0.3" max="1" step="0.05" value="${a.opacidad}">`),
+      fila('zurdo', 'Modo zurdo (palanca a la derecha)', `<input id="a-zurdo" type="checkbox" ${a.zurdo ? 'checked' : ''}>`),
+      fila('sonido', 'Sonido', `<input id="a-sonido" type="checkbox" ${a.sonido ? 'checked' : ''}>`),
+      fila('menos', 'Menos movimiento (sin vaivén de cámara)', `<input id="a-menos" type="checkbox" ${a.menosMovimiento ? 'checked' : ''}>`),
+      fila('calidad', 'Calidad', `<select id="a-calidad"><option value="auto">Automática</option><option value="alta">Alta</option><option value="media">Media</option><option value="baja">Baja (celular modesto)</option></select>`)
+    ].join('');
+    const c = this.abrirPanel('Ajustes', html);
+    c.querySelector('#a-palanca').value = a.palanca; c.querySelector('#a-calidad').value = a.calidad;
+    const leer = () => alCambiar({ palanca: c.querySelector('#a-palanca').value, tamano: +c.querySelector('#a-tamano').value, opacidad: +c.querySelector('#a-opacidad').value, zurdo: c.querySelector('#a-zurdo').checked, sonido: c.querySelector('#a-sonido').checked, menosMovimiento: c.querySelector('#a-menos').checked, calidad: c.querySelector('#a-calidad').value });
+    c.querySelectorAll('select, input').forEach(el => el.addEventListener('change', leer));
+  }
+  pausa(alSeguir, alAjustes, alPortada) {
+    const c = this.abrirPanel('Pausa', '<div class="lista"><button id="z-seguir" class="b56 primario">Seguir</button><button id="z-ajustes" class="b48">Ajustes</button><button id="z-portada" class="b48">Volver a la portada</button></div>', alSeguir);
+    c.querySelector('#z-seguir').addEventListener('click', () => this.cerrarPanel());
+    c.querySelector('#z-ajustes').addEventListener('click', () => { this.alCerrarPanel = null; alAjustes(); });
+    c.querySelector('#z-portada').addEventListener('click', () => { this.alCerrarPanel = null; this.cerrarPanel(); alPortada(); });
+  }
+  carga(texto, frac) { $('carga-texto').textContent = texto; $('carga-barra').style.width = Math.round(frac * 100) + '%'; }
+  listo() { $('carga').hidden = true; }
+}

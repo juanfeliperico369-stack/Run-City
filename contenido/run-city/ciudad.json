@@ -1,0 +1,236 @@
+{
+ "version": 1,
+ "descripcion": "La vida de Orbe en Run Scooter: el escalafón, el ranking de la ciudad, los rivales, los eventos de cada día y los consejos.",
+ "escalafon": [
+  {
+   "nivel": 1,
+   "nombre": "Novato",
+   "experiencia": 0
+  },
+  {
+   "nivel": 2,
+   "nombre": "Aprendiz",
+   "experiencia": 400
+  },
+  {
+   "nivel": 3,
+   "nombre": "Ciclista",
+   "experiencia": 1200
+  },
+  {
+   "nivel": 4,
+   "nombre": "Rodador",
+   "experiencia": 2800
+  },
+  {
+   "nivel": 5,
+   "nombre": "Acróbata",
+   "experiencia": 5500
+  },
+  {
+   "nivel": 6,
+   "nombre": "Veloz",
+   "experiencia": 9500
+  },
+  {
+   "nivel": 7,
+   "nombre": "Experto",
+   "experiencia": 15000
+  },
+  {
+   "nivel": 8,
+   "nombre": "Maestro",
+   "experiencia": 23000
+  },
+  {
+   "nivel": 9,
+   "nombre": "Élite",
+   "experiencia": 34000
+  },
+  {
+   "nivel": 10,
+   "nombre": "Leyenda",
+   "experiencia": 50000
+  }
+ ],
+ "ranking": [
+  {
+   "nombre": "Don Gustavo",
+   "puntos": 250000
+  },
+  {
+   "nombre": "La Patinadora",
+   "puntos": 120000
+  },
+  {
+   "nombre": "Capitana Cometa",
+   "puntos": 90000
+  },
+  {
+   "nombre": "Rueda Loca",
+   "puntos": 65000
+  },
+  {
+   "nombre": "Mango Biche",
+   "puntos": 48000
+  },
+  {
+   "nombre": "Doña Ciclo",
+   "puntos": 36000
+  },
+  {
+   "nombre": "El Ollie",
+   "puntos": 27000
+  },
+  {
+   "nombre": "Kiko Quad",
+   "puntos": 20000
+  },
+  {
+   "nombre": "Paz Pedal",
+   "puntos": 15000
+  },
+  {
+   "nombre": "Lu Neón",
+   "puntos": 11000
+  },
+  {
+   "nombre": "Tomás Turbo",
+   "puntos": 8200
+  },
+  {
+   "nombre": "Bache Bravo",
+   "puntos": 6000
+  },
+  {
+   "nombre": "Sofi Scooter",
+   "puntos": 4500
+  },
+  {
+   "nombre": "Nico Manubrio",
+   "puntos": 3200
+  },
+  {
+   "nombre": "La Canasta",
+   "puntos": 2300
+  },
+  {
+   "nombre": "Pepe Piñón",
+   "puntos": 1600
+  },
+  {
+   "nombre": "Rita Rampa",
+   "puntos": 1100
+  },
+  {
+   "nombre": "Juancho Cono",
+   "puntos": 700
+  },
+  {
+   "nombre": "Bici Bebé",
+   "puntos": 400
+  },
+  {
+   "nombre": "El Domingo",
+   "puntos": 200
+  }
+ ],
+ "rivales": [
+  {
+   "nombre": "Rueda Loca",
+   "color": "#ff5a2a"
+  },
+  {
+   "nombre": "Lu Neón",
+   "color": "#a42cff"
+  },
+  {
+   "nombre": "Tomás Turbo",
+   "color": "#ffc23a"
+  },
+  {
+   "nombre": "Sofi Scooter",
+   "color": "#2dffb3"
+  },
+  {
+   "nombre": "Nico Manubrio",
+   "color": "#39c8ff"
+  }
+ ],
+ "eventos_por_dia": [
+  {
+   "dia": 0,
+   "id": "dominical",
+   "nombre": "Edición dominical",
+   "efecto": "Todas las entregas valen ×1,5",
+   "cartel": 10
+  },
+  {
+   "dia": 1,
+   "id": "libro",
+   "nombre": "Feria del Libro de Orbe",
+   "efecto": "El doble de páginas perdidas",
+   "cartel": 10
+  },
+  {
+   "dia": 2,
+   "id": "maraton",
+   "nombre": "Maratón de la Ciclovía",
+   "efecto": "Corredores por todas partes y +50 % de XP",
+   "cartel": 12
+  },
+  {
+   "dia": 3,
+   "id": "carnaval",
+   "nombre": "Carnaval de las Mil Ruedas",
+   "efecto": "Monedas ×1,5 y confeti para todos",
+   "cartel": 11
+  },
+  {
+   "dia": 4,
+   "id": "correo",
+   "nombre": "Jueves de Correo",
+   "efecto": "El correo vale el doble",
+   "cartel": 10
+  },
+  {
+   "dia": 5,
+   "id": "cometas",
+   "nombre": "Festival de Cometas",
+   "efecto": "Muchos más paraguas planeadores",
+   "cartel": 13
+  },
+  {
+   "dia": 6,
+   "id": "pulgas",
+   "nombre": "Mercado de las Pulgas",
+   "efecto": "Más regalos en la vía",
+   "cartel": 10
+  }
+ ],
+ "consejos": [
+  "Desliza ↓ en el aire para caer rápido y agacharte al tocar el suelo.",
+  "Dos golpes leves en 3 segundos te tumban: conos, charcos y roces cuentan.",
+  "Los carriles de la izquierda vienen de frente: úsalos solo para adelantar.",
+  "Toca el botón de entrega cuando el aro esté verde: entrega PERFECTA y doble puntaje.",
+  "En rojo cruzan carros. Mantén FRENO, espera el verde y ganas puntos por buen ciudadano.",
+  "En las bajadas fuertes frena un poco o perderás el control.",
+  "El impulso gasta aliento. Entrena a pie o en vehículos de fuerza y tu capacidad física crece.",
+  "Con motor no superes el límite: si te sigue la policía, acelera a fondo o frena y cambia de carril.",
+  "Salta sobre las barandas para deslizar: dan puntos, estilo y energía.",
+  "Si un animalito cruza, frena o pasa por donde ya cruzó.",
+  "Las zonas libres recargan tu energía y los trucos valen doble.",
+  "Los mentores enseñan habilidades: cúmpleles un favor o págales la clase.",
+  "Cada 1000 m cambia la edición: Orbe tiene barrios de todo el mundo.",
+  "Las páginas perdidas cuentan la historia de Don Gustavo.",
+  "El Reto del día es igual para todos: misma ruta, mismo orden de obstáculos."
+ ],
+ "fuente": {
+  "origen": "Run Scooter 2.5.x (RunRunZero 89ed95f)",
+  "escalafon": "RunRunZero/src/data.js:166",
+  "ranking": "RunRunZero/src/data.js:171",
+  "rivales": "RunRunZero/src/data.js:226",
+  "eventos": "RunRunZero/src/data.js:215",
+  "consejos": "RunRunZero/src/data.js:178"
+ }
+}

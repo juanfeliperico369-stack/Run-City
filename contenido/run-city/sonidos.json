@@ -1,0 +1,748 @@
+{
+ "version": 1,
+ "descripcion": "Los efectos de Run Scooter, todos sintetizados con WebAudio (sin archivos). Cada uno es una lista de capas que suenan juntas. «coin» sube un semitono por cada página seguida (hasta 12); «pump» sube con el impulso.",
+ "efectos": {
+  "coin": [
+   {
+    "capa": "tono",
+    "hz": 1046.79,
+    "inicio_s": 0,
+    "dura_s": 0.07,
+    "onda": "triangle",
+    "volumen": 0.13,
+    "hz_final": null
+   },
+   {
+    "capa": "tono",
+    "hz": 1570.18,
+    "inicio_s": 0.05,
+    "dura_s": 0.12,
+    "onda": "triangle",
+    "volumen": 0.11,
+    "hz_final": null
+   }
+  ],
+  "jump": [
+   {
+    "capa": "tono",
+    "hz": 220,
+    "inicio_s": 0,
+    "dura_s": 0.13,
+    "onda": "square",
+    "volumen": 0.07,
+    "hz_final": 540
+   },
+   {
+    "capa": "ruido",
+    "inicio_s": 0,
+    "dura_s": 0.12,
+    "volumen": 0.05,
+    "filtro": "bandpass",
+    "hz_filtro": 2500,
+    "q": 1
+   }
+  ],
+  "jump2": [
+   {
+    "capa": "tono",
+    "hz": 330,
+    "inicio_s": 0,
+    "dura_s": 0.13,
+    "onda": "square",
+    "volumen": 0.07,
+    "hz_final": 800
+   }
+  ],
+  "land": [
+   {
+    "capa": "tono",
+    "hz": 130,
+    "inicio_s": 0,
+    "dura_s": 0.09,
+    "onda": "sine",
+    "volumen": 0.16,
+    "hz_final": 60
+   }
+  ],
+  "duck": [
+   {
+    "capa": "ruido",
+    "inicio_s": 0,
+    "dura_s": 0.16,
+    "volumen": 0.08,
+    "filtro": "bandpass",
+    "hz_filtro": 900,
+    "q": 2
+   }
+  ],
+  "lane": [
+   {
+    "capa": "ruido",
+    "inicio_s": 0,
+    "dura_s": 0.07,
+    "volumen": 0.035,
+    "filtro": "highpass",
+    "hz_filtro": 5000,
+    "q": 1
+   }
+  ],
+  "stumble": [
+   {
+    "capa": "tono",
+    "hz": 240,
+    "inicio_s": 0,
+    "dura_s": 0.1,
+    "onda": "square",
+    "volumen": 0.1,
+    "hz_final": 150
+   },
+   {
+    "capa": "tono",
+    "hz": 200,
+    "inicio_s": 0.1,
+    "dura_s": 0.14,
+    "onda": "square",
+    "volumen": 0.09,
+    "hz_final": 110
+   }
+  ],
+  "crash": [
+   {
+    "capa": "ruido",
+    "inicio_s": 0,
+    "dura_s": 0.6,
+    "volumen": 0.38,
+    "filtro": "lowpass",
+    "hz_filtro": 700,
+    "q": 1
+   },
+   {
+    "capa": "tono",
+    "hz": 170,
+    "inicio_s": 0,
+    "dura_s": 0.5,
+    "onda": "sawtooth",
+    "volumen": 0.14,
+    "hz_final": 38
+   }
+  ],
+  "smash": [
+   {
+    "capa": "ruido",
+    "inicio_s": 0,
+    "dura_s": 0.25,
+    "volumen": 0.22,
+    "filtro": "bandpass",
+    "hz_filtro": 1600,
+    "q": 1
+   },
+   {
+    "capa": "tono",
+    "hz": 620,
+    "inicio_s": 0,
+    "dura_s": 0.18,
+    "onda": "square",
+    "volumen": 0.06,
+    "hz_final": 180
+   }
+  ],
+  "power": [
+   {
+    "capa": "tono",
+    "hz": 523,
+    "inicio_s": 0,
+    "dura_s": 0.1,
+    "onda": "square",
+    "volumen": 0.07,
+    "hz_final": null
+   },
+   {
+    "capa": "tono",
+    "hz": 659,
+    "inicio_s": 0.06,
+    "dura_s": 0.1,
+    "onda": "square",
+    "volumen": 0.07,
+    "hz_final": null
+   },
+   {
+    "capa": "tono",
+    "hz": 784,
+    "inicio_s": 0.12,
+    "dura_s": 0.1,
+    "onda": "square",
+    "volumen": 0.07,
+    "hz_final": null
+   },
+   {
+    "capa": "tono",
+    "hz": 1047,
+    "inicio_s": 0.18,
+    "dura_s": 0.1,
+    "onda": "square",
+    "volumen": 0.07,
+    "hz_final": null
+   }
+  ],
+  "pEnd": [
+   {
+    "capa": "tono",
+    "hz": 784,
+    "inicio_s": 0,
+    "dura_s": 0.1,
+    "onda": "square",
+    "volumen": 0.06,
+    "hz_final": null
+   },
+   {
+    "capa": "tono",
+    "hz": 523,
+    "inicio_s": 0.09,
+    "dura_s": 0.14,
+    "onda": "square",
+    "volumen": 0.06,
+    "hz_final": null
+   }
+  ],
+  "gift": [
+   {
+    "capa": "tono",
+    "hz": 1319,
+    "inicio_s": 0,
+    "dura_s": 0.16,
+    "onda": "triangle",
+    "volumen": 0.08,
+    "hz_final": null
+   },
+   {
+    "capa": "tono",
+    "hz": 1568,
+    "inicio_s": 0.05,
+    "dura_s": 0.16,
+    "onda": "triangle",
+    "volumen": 0.08,
+    "hz_final": null
+   },
+   {
+    "capa": "tono",
+    "hz": 2093,
+    "inicio_s": 0.1,
+    "dura_s": 0.16,
+    "onda": "triangle",
+    "volumen": 0.08,
+    "hz_final": null
+   },
+   {
+    "capa": "tono",
+    "hz": 2637,
+    "inicio_s": 0.15,
+    "dura_s": 0.16,
+    "onda": "triangle",
+    "volumen": 0.08,
+    "hz_final": null
+   }
+  ],
+  "clue": [
+   {
+    "capa": "tono",
+    "hz": 880,
+    "inicio_s": 0,
+    "dura_s": 1.1,
+    "onda": "sine",
+    "volumen": 0.09,
+    "hz_final": null
+   },
+   {
+    "capa": "tono",
+    "hz": 1320,
+    "inicio_s": 0.02,
+    "dura_s": 1.1,
+    "onda": "sine",
+    "volumen": 0.09,
+    "hz_final": null
+   },
+   {
+    "capa": "tono",
+    "hz": 1760,
+    "inicio_s": 0.04,
+    "dura_s": 1.1,
+    "onda": "sine",
+    "volumen": 0.09,
+    "hz_final": null
+   }
+  ],
+  "trick": [
+   {
+    "capa": "tono",
+    "hz": 660,
+    "inicio_s": 0,
+    "dura_s": 0.08,
+    "onda": "square",
+    "volumen": 0.06,
+    "hz_final": 990
+   },
+   {
+    "capa": "tono",
+    "hz": 990,
+    "inicio_s": 0.07,
+    "dura_s": 0.1,
+    "onda": "square",
+    "volumen": 0.05,
+    "hz_final": null
+   }
+  ],
+  "zone": [
+   {
+    "capa": "tono",
+    "hz": 392,
+    "inicio_s": 0,
+    "dura_s": 0.5,
+    "onda": "triangle",
+    "volumen": 0.07,
+    "hz_final": null
+   },
+   {
+    "capa": "tono",
+    "hz": 493.96,
+    "inicio_s": 0.03,
+    "dura_s": 0.5,
+    "onda": "triangle",
+    "volumen": 0.07,
+    "hz_final": null
+   },
+   {
+    "capa": "tono",
+    "hz": 587.48,
+    "inicio_s": 0.06,
+    "dura_s": 0.5,
+    "onda": "triangle",
+    "volumen": 0.07,
+    "hz_final": null
+   },
+   {
+    "capa": "tono",
+    "hz": 784.33,
+    "inicio_s": 0.09,
+    "dura_s": 0.5,
+    "onda": "triangle",
+    "volumen": 0.07,
+    "hz_final": null
+   }
+  ],
+  "click": [
+   {
+    "capa": "tono",
+    "hz": 1200,
+    "inicio_s": 0,
+    "dura_s": 0.03,
+    "onda": "square",
+    "volumen": 0.05,
+    "hz_final": null
+   }
+  ],
+  "revive": [
+   {
+    "capa": "tono",
+    "hz": 300,
+    "inicio_s": 0,
+    "dura_s": 0.4,
+    "onda": "triangle",
+    "volumen": 0.12,
+    "hz_final": 1200
+   }
+  ],
+  "shield": [
+   {
+    "capa": "ruido",
+    "inicio_s": 0,
+    "dura_s": 0.3,
+    "volumen": 0.2,
+    "filtro": "bandpass",
+    "hz_filtro": 3000,
+    "q": 1
+   },
+   {
+    "capa": "tono",
+    "hz": 1500,
+    "inicio_s": 0,
+    "dura_s": 0.3,
+    "onda": "sine",
+    "volumen": 0.1,
+    "hz_final": 700
+   }
+  ],
+  "pump": [
+   {
+    "capa": "tono",
+    "hz": 260,
+    "inicio_s": 0,
+    "dura_s": 0.05,
+    "onda": "square",
+    "volumen": 0.045,
+    "hz_final": 380
+   }
+  ],
+  "deliver": [
+   {
+    "capa": "ruido",
+    "inicio_s": 0,
+    "dura_s": 0.18,
+    "volumen": 0.08,
+    "filtro": "bandpass",
+    "hz_filtro": 2200,
+    "q": 1.5
+   },
+   {
+    "capa": "tono",
+    "hz": 1319,
+    "inicio_s": 0.16,
+    "dura_s": 0.18,
+    "onda": "sine",
+    "volumen": 0.1,
+    "hz_final": null
+   },
+   {
+    "capa": "tono",
+    "hz": 1760,
+    "inicio_s": 0.24,
+    "dura_s": 0.3,
+    "onda": "sine",
+    "volumen": 0.09,
+    "hz_final": null
+   }
+  ],
+  "dmiss": [
+   {
+    "capa": "tono",
+    "hz": 240,
+    "inicio_s": 0,
+    "dura_s": 0.18,
+    "onda": "triangle",
+    "volumen": 0.08,
+    "hz_final": 150
+   }
+  ],
+  "thunder": [
+   {
+    "capa": "ruido",
+    "inicio_s": 0,
+    "dura_s": 1.6,
+    "volumen": 0.35,
+    "filtro": "lowpass",
+    "hz_filtro": 180,
+    "q": 1
+   },
+   {
+    "capa": "ruido",
+    "inicio_s": 0.05,
+    "dura_s": 0.5,
+    "volumen": 0.2,
+    "filtro": "lowpass",
+    "hz_filtro": 600,
+    "q": 1
+   }
+  ],
+  "near": [
+   {
+    "capa": "ruido",
+    "inicio_s": 0,
+    "dura_s": 0.12,
+    "volumen": 0.09,
+    "filtro": "bandpass",
+    "hz_filtro": 3200,
+    "q": 3
+   }
+  ],
+  "grind": [
+   {
+    "capa": "ruido",
+    "inicio_s": 0,
+    "dura_s": 0.1,
+    "volumen": 0.07,
+    "filtro": "bandpass",
+    "hz_filtro": 5200,
+    "q": 6
+   }
+  ],
+  "brake": [
+   {
+    "capa": "ruido",
+    "inicio_s": 0,
+    "dura_s": 0.16,
+    "volumen": 0.07,
+    "filtro": "bandpass",
+    "hz_filtro": 2400,
+    "q": 5
+   }
+  ],
+  "combo": [
+   {
+    "capa": "tono",
+    "hz": 880,
+    "inicio_s": 0,
+    "dura_s": 0.06,
+    "onda": "square",
+    "volumen": 0.05,
+    "hz_final": null
+   },
+   {
+    "capa": "tono",
+    "hz": 1320,
+    "inicio_s": 0.05,
+    "dura_s": 0.09,
+    "onda": "square",
+    "volumen": 0.05,
+    "hz_final": null
+   }
+  ],
+  "siren": [
+   {
+    "capa": "tono",
+    "hz": 700,
+    "inicio_s": 0,
+    "dura_s": 0.25,
+    "onda": "square",
+    "volumen": 0.06,
+    "hz_final": 1000
+   },
+   {
+    "capa": "tono",
+    "hz": 1000,
+    "inicio_s": 0.25,
+    "dura_s": 0.25,
+    "onda": "square",
+    "volumen": 0.06,
+    "hz_final": 700
+   }
+  ],
+  "bark": [
+   {
+    "capa": "tono",
+    "hz": 420,
+    "inicio_s": 0,
+    "dura_s": 0.07,
+    "onda": "sawtooth",
+    "volumen": 0.12,
+    "hz_final": 260
+   },
+   {
+    "capa": "tono",
+    "hz": 440,
+    "inicio_s": 0.14,
+    "dura_s": 0.08,
+    "onda": "sawtooth",
+    "volumen": 0.12,
+    "hz_final": 250
+   }
+  ],
+  "warn": [
+   {
+    "capa": "tono",
+    "hz": 990,
+    "inicio_s": 0,
+    "dura_s": 0.09,
+    "onda": "square",
+    "volumen": 0.07,
+    "hz_final": null
+   },
+   {
+    "capa": "tono",
+    "hz": 990,
+    "inicio_s": 0.16,
+    "dura_s": 0.09,
+    "onda": "square",
+    "volumen": 0.07,
+    "hz_final": null
+   }
+  ],
+  "tut": [
+   {
+    "capa": "tono",
+    "hz": 880,
+    "inicio_s": 0,
+    "dura_s": 0.12,
+    "onda": "sine",
+    "volumen": 0.1,
+    "hz_final": null
+   }
+  ],
+  "rank": [
+   {
+    "capa": "tono",
+    "hz": 523,
+    "inicio_s": 0,
+    "dura_s": 0.22,
+    "onda": "square",
+    "volumen": 0.07,
+    "hz_final": null
+   },
+   {
+    "capa": "tono",
+    "hz": 659,
+    "inicio_s": 0.09,
+    "dura_s": 0.22,
+    "onda": "square",
+    "volumen": 0.07,
+    "hz_final": null
+   },
+   {
+    "capa": "tono",
+    "hz": 784,
+    "inicio_s": 0.18,
+    "dura_s": 0.22,
+    "onda": "square",
+    "volumen": 0.07,
+    "hz_final": null
+   },
+   {
+    "capa": "tono",
+    "hz": 1047,
+    "inicio_s": 0.27,
+    "dura_s": 0.22,
+    "onda": "square",
+    "volumen": 0.07,
+    "hz_final": null
+   },
+   {
+    "capa": "tono",
+    "hz": 1319,
+    "inicio_s": 0.36,
+    "dura_s": 0.22,
+    "onda": "square",
+    "volumen": 0.07,
+    "hz_final": null
+   }
+  ],
+  "buy": [
+   {
+    "capa": "tono",
+    "hz": 784,
+    "inicio_s": 0,
+    "dura_s": 0.08,
+    "onda": "square",
+    "volumen": 0.07,
+    "hz_final": null
+   },
+   {
+    "capa": "tono",
+    "hz": 1175,
+    "inicio_s": 0.07,
+    "dura_s": 0.16,
+    "onda": "square",
+    "volumen": 0.07,
+    "hz_final": null
+   }
+  ]
+ },
+ "musica": {
+  "tempo_base": 116,
+  "estilos": [
+   "rock",
+   "electronica",
+   "mezcla"
+  ],
+  "descripcion": "Rock (guitarra con distorsión, bajo y batería) y electrónica (bombo a negras, bajo y arpegios); en «mezcla» alterna por edición. Pasos de semicorchea; la tonalidad cambia por zona.",
+  "progresion_rock": [
+   [
+    0,
+    3,
+    5,
+    8
+   ],
+   [
+    0,
+    8,
+    3,
+    10
+   ],
+   [
+    0,
+    5,
+    3,
+    7
+   ],
+   [
+    0,
+    10,
+    8,
+    5
+   ]
+  ],
+  "progresion_electronica": [
+   [
+    0,
+    8,
+    3,
+    10
+   ],
+   [
+    0,
+    5,
+    8,
+    7
+   ],
+   [
+    0,
+    3,
+    10,
+    5
+   ],
+   [
+    0,
+    7,
+    8,
+    10
+   ]
+  ],
+  "tonalidades": [
+   0,
+   2,
+   -2,
+   3,
+   5,
+   -3,
+   1
+  ],
+  "riff": [
+   0,
+   -1,
+   3,
+   5,
+   -1,
+   7,
+   5,
+   3,
+   0,
+   -1,
+   10,
+   7,
+   5,
+   -1,
+   3,
+   5
+  ],
+  "arpegio": [
+   0,
+   7,
+   12,
+   15,
+   12,
+   7,
+   19,
+   12,
+   0,
+   7,
+   12,
+   15,
+   24,
+   19,
+   15,
+   12
+  ]
+ },
+ "fuente": {
+  "origen": "Run Scooter 2.5.x (RunRunZero 89ed95f)",
+  "efectos": "RunRunZero/src/audio.js:27",
+  "musica": "RunRunZero/src/audio.js:71"
+ }
+}

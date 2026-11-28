@@ -1,0 +1,175 @@
+/* Run City · el arranque: carga el contenido exportado de Run Scooter y la isla de Orbe, arma la escena con lo que trae el
+   motor (Three.js, la cámara y el bucle de paso fijo) y lo provisional del juego (entrada, movimiento arcade), y corre.
+   Primera escena jugable de la F1 (plan § 10): caminar, correr y rodar en los 17 vehículos por Orbe, recoger páginas,
+   encontrar las páginas perdidas y las pistas del Señor Lugares, con el prólogo de la editora de EMSAY.
+   window.RUN_CITY expone el estado para las pruebas honestas (que esperan por estado, no por tiempo). */
+import { THREE, cargarMotor } from './motor.js';
+import { MundoOrbe, CORTE } from './mundo.js';
+import { Jugador } from './jugador.js';
+import { Entrada } from './provisional/entrada.js';
+import { CamaraProvisional } from './provisional/camara.js';
+import { Hud } from './hud.js';
+import { Sonido } from './sonido.js';
+import { Coleccionables } from './coleccionables.js';
+import { Prologo } from './prologo.js';
+import { Carrera } from './carrera.js';
+import * as G from './guardado.js';
+import { vestuarioDe } from '../../comun/modelos/personaje.js';
+
+const $ = id => document.getElementById(id);
+const json = r => fetch(r).then(x => { if (!x.ok) throw new Error(r + ': ' + x.status); return x.json(); });
+const C = '../contenido/run-city/';
+
+async function iniciar() {
+  const hud = new Hud({});
+  hud.carga('Cargando el motor…', 0.05);
+  const motor = await cargarMotor();
+  hud.carga('Cargando el contenido de Run Scooter…', 0.15);
+  const [zonas, vehiculos, cosmeticos, paginas, sonidos, prologo, guion] = await Promise.all(['zonas', 'vehiculos', 'cosmeticos', 'paginas', 'sonidos', 'prologo', 'guion'].map(n => json(C + n + '.json')));
+  const guardado = G.cargar();
+  const calidad = guardado.ajustes.calidad === 'auto' ? (Math.min(innerWidth, innerHeight) < 500 ? 'media' : 'alta') : guardado.ajustes.calidad;
+
+  /* la escena: el lienzo, el cielo y la luz del barrio, el sol con sombras cerca del jugador */
+  const lienzo = $('lienzo');
+  const render = new THREE.WebGLRenderer({ canvas: lienzo, antialias: calidad !== 'baja', powerPreference: 'high-performance' });
+  render.setPixelRatio(Math.min(devicePixelRatio || 1, calidad === 'alta' ? 2 : calidad === 'media' ? 1.5 : 1));
+  render.shadowMap.enabled = calidad !== 'baja'; render.shadowMap.type = THREE.PCFSoftShadowMap;
+  const escena = new THREE.Scene();
+  const cielo = new THREE.Color('#5fb3c9'), horizonte = new THREE.Color('#e8e4c4');
+  escena.background = cielo.clone(); escena.fog = new THREE.Fog(horizonte.clone(), 320, 980);
+  const hemi = new THREE.HemisphereLight('#e8f4ff', '#7a6448', 1.5); escena.add(hemi);
+  const sol = new THREE.DirectionalLight('#fff3d6', 2.4); sol.castShadow = true; sol.shadow.mapSize.set(calidad === 'alta' ? 2048 : 1024, calidad === 'alta' ? 2048 : 1024);
+  Object.assign(sol.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60, near: 10, far: 300 }); sol.shadow.bias = -0.0006; escena.add(sol, sol.target);
+  const camara3 = new THREE.PerspectiveCamera(46, 1, 0.5, 2200);
+
+  hud.carga('Armando la isla de Orbe…', 0.3);
+  const mundo = new MundoOrbe({ escena, zonas, base: '../mundo/orbe/ciudad/', radio: calidad === 'baja' ? 620 : 820 });
+  const indice = await mundo.iniciar();
+  const inicio = guardado.pos || prologo.inicio.posicion;
+  await mundo.asegurar(inicio[0], inicio[1]);
+  hud.carga('Llamando a la editora de EMSAY…', 0.75);
+
+  const vestuario = vestuarioDe(guardado.cos, cosmeticos);
+  const jugador = new Jugador({ escena, mundo, vehiculos, vestuario, x: inicio[0], z: inicio[1], rumbo: (prologo.inicio.rumbo_grados || 0) * Math.PI / 180 });
+  if (vehiculos.vehiculos.some(v => v.id === guardado.vehiculo)) jugador.cambiarVehiculo(guardado.vehiculo);
+  const terreno = { getHeight: (x, z) => mundo.superficie(x, -z, 999).h, getNormal: (x, z) => { const e = 1.5, hx = terreno.getHeight(x + e, z) - terreno.getHeight(x - e, z), hz = terreno.getHeight(x, z + e) - terreno.getHeight(x, z - e); return new THREE.Vector3(-hx, 2 * e, -hz).normalize(); } };
+  const colisiones = [];
+  const camara = motor.Camara ? new motor.Camara(camara3, { terreno, colisiones }) : new CamaraProvisional(camara3, { terreno, colisiones });
+  /* § 5: base cenital y panorámica, mirando al norte al empezar. En vertical (celular parado) se ve poco a los lados:
+     la cámara se aleja y abre el lente para que se vea la calle completa (y se recomienda girar el celular) */
+  const vertical = () => innerHeight > innerWidth;
+  camara.zoom = camara.zoomObj = vertical() ? 0.28 : 0.46; camara.yaw = 0;
+  const ajustarLente = () => { if (vertical()) { camara3.fov = Math.max(camara3.fov, 66); camara3.updateProjectionMatrix(); } };
+  const sonido = new Sonido(sonidos);
+  sonido.activar(guardado.ajustes.sonido);
+  const coleccionables = new Coleccionables({ escena, mundo, prologo, guardado });
+  const prologoJ = new Prologo({ prologo, guion, hud, guardado, paginas });
+  const carrera = new Carrera({ escena, mundo, jugador, hud, sonido, camara });
+
+  let pausado = true, enPortada = true, menosMovimiento = guardado.ajustes.menosMovimiento;
+  const guardar = () => { guardado.vehiculo = jugador.id; guardado.pos = [Math.round(jugador.e.x * 10) / 10, Math.round(jugador.e.z * 10) / 10]; G.guardar(guardado); };
+  const tocarCamara = ({ giro = 0, inclinar = 0, zoom = 0, centrar = false }) => {
+    if (centrar) { camara.yaw = -jugador.e.rumbo; camara.pausaManualSeg = 0; if ('pitchOffset' in camara) camara.pitchOffset = 0; return; }
+    if (giro || inclinar) { camara.orbitarManual(giro, inclinar); camara.pausaManualSeg = 2.5; }
+    if (zoom) camara.ajustarZoom(zoom);
+  };
+  const entrada = new Entrada({ lienzo, zonaPalanca: $('zona-palanca'), palanca: $('palanca'), perilla: $('perilla'), botones: { saltar: $('b-saltar'), correr: $('b-correr'), freno: $('b-freno') }, ajustes: guardado.ajustes, alCamara: tocarCamara });
+  const siguienteVehiculo = () => { const lista = vehiculos.vehiculos.map(v => v.id), i = lista.indexOf(jugador.id); jugador.cambiarVehiculo(lista[(i + 1) % lista.length]); hud.avisar(jugador.vehiculo.nombre + ' · ' + jugador.vehiculo.ventaja); sonido.tocar('click'); guardar(); };
+  const pausar = (si) => { pausado = si; if (si) bucle.pausar(); else bucle.reanudar(); };
+  const abrirPausa = () => { pausar(true); hud.pausa(() => pausar(false), () => hud.ajustes(guardado.ajustes, cambiarAjustes), irPortada); };
+  const cambiarAjustes = (a) => { Object.assign(guardado.ajustes, a); entrada.aplicarAjustes(a); sonido.activar(a.sonido); menosMovimiento = a.menosMovimiento; G.guardar(guardado); };
+  const irPortada = () => { guardar(); enPortada = true; pausar(true); hud.mostrar(false); $('portada').hidden = false; };
+  const accion = () => { if (carrera.activa) carrera.salir('tú decidiste salir'); else { const c = mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5); if (c) carrera.entrar(c); } };
+  entrada.alTecla = (k) => { if (k === 'KeyV') siguienteVehiculo(); if (k === 'KeyP' || k === 'Escape') { if (hud.panelAbierto) hud.cerrarPanel(); else if (!enPortada) abrirPausa(); } if (k === 'KeyR') accion(); };
+  Object.assign(hud, {});
+  $('b-pausa').onclick = abrirPausa; $('b-camara').onclick = () => tocarCamara({ centrar: true }); $('b-vehiculo').onclick = () => { pausar(true); hud.garaje(vehiculos, { vehiculo: jugador.id }, id => { jugador.cambiarVehiculo(id); guardar(); }); hud.alCerrarPanel = () => pausar(false); };
+  $('b-accion').onclick = accion;
+  const jugar = () => { enPortada = false; $('portada').hidden = true; hud.mostrar(true); sonido.iniciar(); pausar(false); if (!guardado.prologoVisto) { prologoJ.empezar(); guardado.prologoVisto = true; G.guardar(guardado); } else prologoJ.retomar(); };
+  $('p-jugar').onclick = jugar;
+  $('p-carrera').onclick = () => { jugar(); const c = mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 60) || null; if (c) { jugador.e.x = c.tramo.puntos[c.i - 1][0]; jugador.e.z = c.tramo.puntos[c.i - 1][1]; carrera.entrar(mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5)); } else hud.avisar('Acércate a una ciclovía coral para correr'); };
+  $('p-garaje').onclick = () => hud.garaje(vehiculos, { vehiculo: jugador.id }, id => { jugador.cambiarVehiculo(id); guardar(); });
+  $('p-historia').onclick = () => hud.historia(paginas, prologo, guardado);
+  $('p-ajustes').onclick = () => hud.ajustes(guardado.ajustes, cambiarAjustes);
+  addEventListener('pagehide', guardar);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { guardar(); if (!enPortada && !pausado) abrirPausa(); } });
+
+  /* el cielo y la luz cambian suave al pasar de un barrio a otro (las paletas de Run Scooter) */
+  const colorCielo = new THREE.Color(), colorHor = new THREE.Color();
+  function luzDe(zona, dt) {
+    const k = 1 - Math.exp(-dt * 1.2);
+    colorCielo.set(zona.cielo.arriba); colorHor.set(zona.cielo.horizonte);
+    escena.background.lerp(colorCielo, k); escena.fog.color.lerp(colorHor, k);
+    hemi.color.lerp(colorCielo.clone().lerp(new THREE.Color('#ffffff'), 0.6), k); hemi.intensity += (0.9 + zona.luz.ambiente - hemi.intensity) * k;
+    sol.color.lerp(new THREE.Color(zona.cielo.sol), k); sol.intensity += ((zona.luz.sol * 5.2) - sol.intensity) * k;
+    mundo.luzBarrio(zona);
+  }
+
+  /* el bucle de paso fijo (el del motor): la física a 60 Hz, el dibujo interpolado */
+  let tJuego = 0, cuadros = 0, fpsT = performance.now(), fps = 0, pasosCamara = 0, refYaw = null, refDir = 0;
+  if (new URLSearchParams(location.search).has('sin-sombras')) { render.shadowMap.enabled = false; sol.castShadow = false; }
+  const stats = { pagina: 0, perdidas: 0, pistas: 0 };
+  const bucle = new motor.Bucle({
+    actualizar(dt) {
+      tJuego += dt;
+      const ctrl = hud.panelAbierto ? { mx: 0, my: 0, correr: false, freno: false, saltar: false } : entrada.leer();
+      /* el marco de la palanca se fija mientras se empuja (si no, al ir hacia la cámara se gira en círculos con ella) */
+      const mag = Math.hypot(ctrl.mx, ctrl.my), dir = Math.atan2(ctrl.mx, ctrl.my);
+      if (mag < 0.12 || refYaw === null || Math.abs(Math.atan2(Math.sin(dir - refDir), Math.cos(dir - refDir))) > 0.7) { refYaw = camara.yaw; refDir = dir; }
+      if (carrera.activa) carrera.paso(dt, ctrl);
+      else jugador.paso(dt, ctrl, refYaw);
+      guardado.distancia_m += jugador.e.velocidad * dt;
+    },
+    dibujar(alfa, dtReal) {
+      const ahora = performance.now();
+      cuadros++; if (ahora - fpsT > 1000) { fps = cuadros * 1000 / (ahora - fpsT); cuadros = 0; fpsT = ahora; }
+      const p = carrera.activa ? carrera.dibujar(alfa, dtReal) : jugador.dibujar(alfa, dtReal);
+      if (++pasosCamara % 8 === 0) { colisiones.length = 0; colisiones.push(...mundo.cajasCerca(p.x, p.z, 60)); }
+      if (!carrera.activa) camara.actualizar(Math.min(dtReal, 0.05), jugador.objetivo(p));
+      else carrera.camara(dtReal);
+      ajustarLente();
+      if (menosMovimiento) { camara3.fov = Math.min(camara3.fov, vertical() ? 66 : 48); camara3.updateProjectionMatrix(); }
+      CORTE.uCam.value.copy(camara3.position); CORTE.uJug.value.set(p.x, p.y + 1.0, -p.z);
+      sol.position.set(p.x - 40, p.y + 120, -p.z + 70); sol.target.position.set(p.x, p.y, -p.z);
+      mundo.actualizar(p.x, p.z);
+      if (!pausado) {
+        const evs = coleccionables.actualizar(p, Math.min(dtReal, 0.1), tJuego);
+        for (const ev of evs) {
+          if (ev.tipo === 'pagina') { guardado.paginas++; stats.pagina++; sonido.tocar('coin'); prologoJ.alRecoger('paginas'); }
+          else if (ev.tipo === 'perdida') { guardado.perdidas.push(ev.n); stats.perdidas++; sonido.tocar('clue'); const pg = paginas.paginas[ev.n - 1]; hud.avisar('¡Página perdida ' + ev.n + '! «' + pg.titulo + '»'); pausar(true); hud.pagina({ ...pg, n: ev.n }); hud.alCerrarPanel = () => pausar(false); G.guardar(guardado); }
+          else if (ev.tipo === 'pista') { guardado.pistas.push(ev.id); stats.pistas++; sonido.tocar('gift'); prologoJ.pista(ev.id); G.guardar(guardado); }
+        }
+        prologoJ.cuadro(p, { sonido, recompensa: n => { guardado.paginas += n; G.guardar(guardado); } });
+        const zona = mundo.zonaEn(p.x, p.z); luzDe(zona, Math.min(dtReal, 0.1));
+        hud.lugar(mundo.barrioEn(p.x, p.z), jugador.e.rumbo);
+        const cerca = !carrera.activa && mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5);
+        hud.accion(carrera.activa ? '✕ Salir de la carrera' : cerca ? '➜ Seguir la ciclorruta' : null);
+        sonido.rodar(jugador.e.velocidad, jugador.perfil().pie);
+      }
+      mundo.animar(Math.min(dtReal, 0.1));
+      hud.billetera(guardado); hud.cuadro(ahora);
+      render.render(escena, camara3);
+    }
+  });
+  jugador.alSaltar = () => sonido.tocar('jump'); jugador.alCaer = () => sonido.tocar('land');
+  function tam() { const w = innerWidth, h = innerHeight; render.setSize(w, h, false); camara3.aspect = w / h; camara3.updateProjectionMatrix(); $('girar').hidden = !(h > w && w < 500) || !!sessionStorage.getItem('girar-visto'); if (!$('girar').hidden) setTimeout(() => { $('girar').hidden = true; sessionStorage.setItem('girar-visto', '1'); }, 4000); }
+  addEventListener('resize', tam); tam();
+  bucle.iniciar(); bucle.pausar();
+  hud.carga('¡Listo!', 1); hud.listo();
+  setInterval(() => { if (!pausado) guardar(); }, 10000);
+
+  /* para las pruebas honestas: el estado real del juego (nada se teletransporta desde aquí) */
+  window.RUN_CITY = {
+    listo: true, motor: motor.origen,
+    estado: () => ({
+      listo: true, pausa: pausado, portada: enPortada, x: jugador.e.x, z: jugador.e.z, y: jugador.e.y, rumbo: jugador.e.rumbo, velocidad: jugador.e.velocidad, enSuelo: jugador.e.enSuelo,
+      vehiculo: jugador.id, paginas: guardado.paginas, perdidas: guardado.perdidas.length, pistas: guardado.pistas.length, pasos: bucle.pasos, fps, camara: { yaw: camara.yaw, zoom: camara.zoom, x: camara3.position.x, y: camara3.position.y, z: camara3.position.z, fov: camara3.fov },
+      barrio: mundo.barrioEn(jugador.e.x, jugador.e.z)?.id || null, sectores: [...mundo.sectores.keys()], triangulos: render.info.render.triangles, dibujos: render.info.render.calls,
+      memoria: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, carrera: carrera.estado(), mision: prologoJ.estado(), sonido: sonido.estado, cicloviaCerca: !!mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5)
+    }),
+    paginaMasCercana: () => coleccionables.masCercana(jugador.e),
+    ...(new URLSearchParams(location.search).has('depurar') ? { _escena: escena, _mundo: mundo, _jugador: jugador, _render: render } : {}),
+    cicloviaMasCercana: (r = 200) => { const c = mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, r); return c ? { d: c.d, punto: c.tramo.puntos[c.i - 1], tramo: c.tramo.id } : null; }
+  };
+}
+
+iniciar().catch(e => { console.error(e); const t = document.getElementById('carga-texto'); if (t) t.textContent = 'No se pudo cargar Run City: ' + e.message; });

@@ -1,0 +1,557 @@
+{
+ "version": 1,
+ "descripcion": "El vestuario de Run Scooter: casco, ropa, pintura, estela, piel, pelo y mascota. «precio» va en páginas; «precio_estrellas_rs» y «logro» son de Run Scooter y quedan para que el autor decida (ver monedas.json).",
+ "categorias": {
+  "casco": [
+   {
+    "id": "h0",
+    "nombre": "Teal EMSAY",
+    "color": "#0e6378",
+    "colores": null,
+    "pelo": null,
+    "precio": 0,
+    "precio_estrellas_rs": null,
+    "logro": null,
+    "especial": false
+   },
+   {
+    "id": "h1",
+    "nombre": "Crema portada",
+    "color": "#e8e4c4",
+    "colores": null,
+    "pelo": null,
+    "precio": 300,
+    "precio_estrellas_rs": null,
+    "logro": null,
+    "especial": false
+   },
+   {
+    "id": "h2",
+    "nombre": "Rojo sesión 3",
+    "color": "#c0191c",
+    "colores": null,
+    "pelo": null,
+    "precio": 600,
+    "precio_estrellas_rs": null,
+    "logro": null,
+    "especial": false
+   },
+   {
+    "id": "h3",
+    "nombre": "Mostaza final",
+    "color": "#c49a2c",
+    "colores": null,
+    "pelo": null,
+    "precio": 900,
+    "precio_estrellas_rs": null,
+    "logro": null,
+    "especial": false
+   },
+   {
+    "id": "h4",
+    "nombre": "Neón morado",
+    "color": "#a42cff",
+    "colores": null,
+    "pelo": null,
+    "precio": 1500,
+    "precio_estrellas_rs": null,
+    "logro": null,
+    "especial": true
+   },
+   {
+    "id": "h5",
+    "nombre": "Oro del domingo",
+    "color": "#ffc23a",
+    "colores": null,
+    "pelo": null,
+    "precio": null,
+    "precio_estrellas_rs": 5,
+    "logro": null,
+    "especial": true
+   }
+  ],
+  "ropa": [
+   {
+    "id": "r0",
+    "nombre": "Repartidor",
+    "color": null,
+    "colores": [
+     "#e8e4c4",
+     "#1b4459"
+    ],
+    "pelo": null,
+    "precio": 0,
+    "precio_estrellas_rs": null,
+    "logro": null,
+    "especial": false
+   },
+   {
+    "id": "r1",
+    "nombre": "Tipologías",
+    "color": null,
+    "colores": [
+     "#ff5a2a",
+     "#1b4459"
+    ],
+    "pelo": null,
+    "precio": 500,
+    "precio_estrellas_rs": null,
+    "logro": null,
+    "especial": false
+   },
+   {
+    "id": "r2",
+    "nombre": "Oralidad gris",
+    "color": null,
+    "colores": [
+     "#9a9ea6",
+     "#2b2d33"
+    ],
+    "pelo": null,
+    "precio": 700,
+    "precio_estrellas_rs": null,
+    "logro": null,
+    "especial": false
+   },
+   {
+    "id": "r3",
+    "nombre": "Rojo y negro",
+    "color": null,
+    "colores": [
+     "#c0191c",
+     "#151515"
+    ],
+    "pelo": null,
+    "precio": 1000,
+    "precio_estrellas_rs": null,
+    "logro": null,
+    "especial": false
+   },
+   {
+    "id": "r4",
+    "nombre": "Sesión final",
+    "color": null,
+    "colores": [
+     "#c49a2c",
+     "#4a2e12"
+    ],
+    "pelo": null,
+    "precio": 1200,
+    "precio_estrellas_rs": null,
+    "logro": null,
+    "especial": false
+   },
+   {
+    "id": "r6",
+    "nombre": "Sakura",
+    "color": null,
+    "colores": [
+     "#f4a6c0",
+     "#2b2d33"
+    ],
+    "pelo": null,
+    "precio": 900,
+    "precio_estrellas_rs": null,
+    "logro": null,
+    "especial": false
+   },
+   {
+    "id": "r7",
+    "nombre": "Caribe",
+    "color": null,
+    "colores": [
+     "#2f9fd1",
+     "#f0d9a0"
+    ],
+    "pelo": null,
+    "precio": 900,
+    "precio_estrellas_rs": null,
+    "logro": null,
+    "especial": false
+   },
+   {
+    "id": "r8",
+    "nombre": "Cafetal",
+    "color": null,
+    "colores": [
+     "#3f8a3a",
+     "#6b4226"
+    ],
+    "pelo": null,
+    "precio": 1100,
+    "precio_estrellas_rs": null,
+    "logro": null,
+    "especial": false
+   },
+   {
+    "id": "r5",
+    "nombre": "Doc Element",
+    "color": null,
+    "colores": [
+     "#1a0636",
+     "#39c8ff"
+    ],
+    "pelo": null,
+    "precio": null,
+    "precio_estrellas_rs": 4,
+    "logro": null,
+    "especial": true
+   }
+  ],
+  "pintura": [
+   {
+    "id": "p0",
+    "nombre": "Teal",
+    "color": "#0e6378",
+    "colores": null,
+    "pelo": null,
+    "precio": 0,
+    "precio_estrellas_rs": null,
+    "logro": null,
+    "especial": false
+   },
+   {
+    "id": "p1",
+    "nombre": "Crema",
+    "color": "#e8e4c4",
+    "colores": null,
+    "pelo": null,
+    "precio": 400,
+    "precio_estrellas_rs": null,
+    "logro": null,
+    "especial": false
+   },
+   {
+    "id": "p2",
+    "nombre": "Rojo",
+    "color": "#c0191c",
+    "colores": null,
+    "pelo": null,
+    "precio": 800,
+    "precio_estrellas_rs": null,
+    "logro": null,
+    "especial": false
+   },
+   {
+    "id": "p3",
+    "nombre": "Naranja",
+    "color": "#ff5a2a",
+    "colores": null,
+    "pelo": null,
+    "precio": 1200,
+    "precio_estrellas_rs": null,
+    "logro": null,
+    "especial": false
+   },
+   {
+    "id": "p4",
+    "nombre": "Mostaza",
+    "color": "#c49a2c",
+    "colores": null,
+    "pelo": null,
+    "precio": 1600,
+    "precio_estrellas_rs": null,
+    "logro": null,
+    "especial": false
+   },
+   {
+    "id": "p6",
+    "nombre": "Negro mate",
+    "color": "#22242a",
+    "colores": null,
+    "pelo": null,
+    "precio": 1000,
+    "precio_estrellas_rs": null,
+    "logro": null,
+    "especial": false
+   },
+   {
+    "id": "p7",
+    "nombre": "Rosa sakura",
+    "color": "#f4a6c0",
+    "colores": null,
+    "pelo": null,
+    "precio": 1400,
+    "precio_estrellas_rs": null,
+    "logro": null,
+    "especial": false
+   },
+   {
+    "id": "p8",
+    "nombre": "Verde menta",
+    "color": "#2dffb3",
+    "colores": null,
+    "pelo": null,
+    "precio": 2000,
+    "precio_estrellas_rs": null,
+    "logro": null,
+    "especial": true
+   },
+   {
+    "id": "p5",
+    "nombre": "Neón azul",
+    "color": "#39c8ff",
+    "colores": null,
+    "pelo": null,
+    "precio": null,
+    "precio_estrellas_rs": 6,
+    "logro": null,
+    "especial": true
+   }
+  ],
+  "estela": [
+   {
+    "id": "t0",
+    "nombre": "Ninguna",
+    "color": null,
+    "colores": null,
+    "pelo": null,
+    "precio": 0,
+    "precio_estrellas_rs": null,
+    "logro": null,
+    "especial": false
+   },
+   {
+    "id": "t1",
+    "nombre": "Polvo",
+    "color": null,
+    "colores": null,
+    "pelo": null,
+    "precio": 600,
+    "precio_estrellas_rs": null,
+    "logro": null,
+    "especial": false
+   },
+   {
+    "id": "t2",
+    "nombre": "Confeti EMSAY",
+    "color": null,
+    "colores": null,
+    "pelo": null,
+    "precio": 1500,
+    "precio_estrellas_rs": null,
+    "logro": null,
+    "especial": false
+   },
+   {
+    "id": "t3",
+    "nombre": "Línea neón",
+    "color": null,
+    "colores": null,
+    "pelo": null,
+    "precio": null,
+    "precio_estrellas_rs": 8,
+    "logro": null,
+    "especial": false
+   },
+   {
+    "id": "t4",
+    "nombre": "Estrellas ✦",
+    "color": null,
+    "colores": null,
+    "pelo": null,
+    "precio": null,
+    "precio_estrellas_rs": 12,
+    "logro": null,
+    "especial": false
+   }
+  ],
+  "piel": [
+   {
+    "id": "s0",
+    "nombre": "Canela",
+    "color": "#c98e62",
+    "colores": null,
+    "pelo": null,
+    "precio": 0,
+    "precio_estrellas_rs": null,
+    "logro": null,
+    "especial": false
+   },
+   {
+    "id": "s1",
+    "nombre": "Miel",
+    "color": "#e0b089",
+    "colores": null,
+    "pelo": null,
+    "precio": 0,
+    "precio_estrellas_rs": null,
+    "logro": null,
+    "especial": false
+   },
+   {
+    "id": "s2",
+    "nombre": "Marfil",
+    "color": "#f0c9a8",
+    "colores": null,
+    "pelo": null,
+    "precio": 0,
+    "precio_estrellas_rs": null,
+    "logro": null,
+    "especial": false
+   },
+   {
+    "id": "s3",
+    "nombre": "Cacao",
+    "color": "#8a5a3a",
+    "colores": null,
+    "pelo": null,
+    "precio": 0,
+    "precio_estrellas_rs": null,
+    "logro": null,
+    "especial": false
+   },
+   {
+    "id": "s4",
+    "nombre": "Ébano",
+    "color": "#5a3a24",
+    "colores": null,
+    "pelo": null,
+    "precio": 0,
+    "precio_estrellas_rs": null,
+    "logro": null,
+    "especial": false
+   }
+  ],
+  "pelo": [
+   {
+    "id": "k0",
+    "nombre": "Corto negro",
+    "color": "#1b1410",
+    "colores": null,
+    "pelo": "corto",
+    "precio": 0,
+    "precio_estrellas_rs": null,
+    "logro": null,
+    "especial": false
+   },
+   {
+    "id": "k1",
+    "nombre": "Coleta castaña",
+    "color": "#5a3a1e",
+    "colores": null,
+    "pelo": "coleta",
+    "precio": 0,
+    "precio_estrellas_rs": null,
+    "logro": null,
+    "especial": false
+   },
+   {
+    "id": "k2",
+    "nombre": "Afro",
+    "color": "#141010",
+    "colores": null,
+    "pelo": "afro",
+    "precio": 200,
+    "precio_estrellas_rs": null,
+    "logro": null,
+    "especial": false
+   },
+   {
+    "id": "k3",
+    "nombre": "Coleta roja",
+    "color": "#c0391c",
+    "colores": null,
+    "pelo": "coleta",
+    "precio": 400,
+    "precio_estrellas_rs": null,
+    "logro": null,
+    "especial": false
+   },
+   {
+    "id": "k6",
+    "nombre": "Rubio corto",
+    "color": "#e0b84a",
+    "colores": null,
+    "pelo": "corto",
+    "precio": 300,
+    "precio_estrellas_rs": null,
+    "logro": null,
+    "especial": false
+   },
+   {
+    "id": "k7",
+    "nombre": "Moño azul",
+    "color": "#39c8ff",
+    "colores": null,
+    "pelo": "moño",
+    "precio": 600,
+    "precio_estrellas_rs": null,
+    "logro": null,
+    "especial": false
+   },
+   {
+    "id": "k4",
+    "nombre": "Moño morado",
+    "color": "#a42cff",
+    "colores": null,
+    "pelo": "moño",
+    "precio": null,
+    "precio_estrellas_rs": null,
+    "logro": "a8",
+    "especial": false
+   },
+   {
+    "id": "k5",
+    "nombre": "Canas de editor",
+    "color": "#e6e6e6",
+    "colores": null,
+    "pelo": "canoso",
+    "precio": null,
+    "precio_estrellas_rs": null,
+    "logro": "a14",
+    "especial": false
+   }
+  ],
+  "mascota": [
+   {
+    "id": "m0",
+    "nombre": "Sin mascota",
+    "color": null,
+    "colores": null,
+    "pelo": null,
+    "precio": 0,
+    "precio_estrellas_rs": null,
+    "logro": null,
+    "especial": false
+   },
+   {
+    "id": "m1",
+    "nombre": "Perro Bache",
+    "color": "#c9935e",
+    "colores": null,
+    "pelo": null,
+    "precio": 2500,
+    "precio_estrellas_rs": null,
+    "logro": null,
+    "especial": false
+   },
+   {
+    "id": "m2",
+    "nombre": "Gata Tinta",
+    "color": "#3a3a46",
+    "colores": null,
+    "pelo": null,
+    "precio": 3500,
+    "precio_estrellas_rs": null,
+    "logro": null,
+    "especial": false
+   },
+   {
+    "id": "m3",
+    "nombre": "Loro Domingo",
+    "color": "#2dbd5a",
+    "colores": null,
+    "pelo": null,
+    "precio": null,
+    "precio_estrellas_rs": 10,
+    "logro": null,
+    "especial": false
+   }
+  ]
+ },
+ "fuente": {
+  "origen": "Run Scooter 2.5.x (RunRunZero 89ed95f)",
+  "tabla": "RunRunZero/src/data.js:23"
+ }
+}
