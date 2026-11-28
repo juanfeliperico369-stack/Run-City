@@ -1,0 +1,3 @@
+# Relevo Eón — G-3 v2, adoquín e indicadores
+
+PR #14: EMSAY G-3 v2 de Antigravity, 22/22 sin alertas y 0 discrepancias, patio pista 06 libre, 771 volúmenes, CI 46168141314/46168141237 verdes. ZIP 15272044668. 11 indicadores emplazados, CI 46168339438 verde. Motor #45: adoquín recortado al DEM C2, 2463 vértices, 10 exclusiones, CI 46168269719 verde; señales con reloj de carrera y prueba de inventario 46168439562 (prueba de inventario y reloj aprobada). Exportar e integrar con Claude A/B, no editar motor/ a mano. Verificar acceso real pista 06, árboles, tráfico y decoración visibles. Capítulo 23, firma documental Eón.

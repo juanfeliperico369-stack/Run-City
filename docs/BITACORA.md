@@ -2,6 +2,10 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 28-nov-2026 · Relevo G-6 y G-7
+- Revisión documental de los PR #17 y #18: diferencias del resumen, créditos y opciones del viaje; cifras de Las Palmas pendientes de cotejo y controles para la siguiente pasada de interfaz.
+- No se cambian recompensas ni se afirma que el HUD o la escena hayan pasado una nueva revisión visual. Detalles y fuentes en `docs/revisiones/2026-11-28-relevo-g6-g7.md`.
+
 ## 28-nov-2026 · Orbe sin conexión y APK debug
 - Se adaptan la actualización segura de caché y el proyecto Android al constructor vigente, que usa `motor/`, `juego/orbe/` y los 24 sectores. Las versiones anteriores permanecen hasta cerrar sus páginas; las cachés de otras instalaciones no se borran.
 - En Chromium pasan la instalación, recarga y movimiento sin red, cambio de versión y error de precarga. La APK de prueba se compila para Android 7+; falta instalar y probar en dispositivo o emulador.
@@ -188,3 +192,44 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
 ## 28-nov-2026 · Novena entrega: Orbe y respuesta G-7
 - Hidrografía y 310 edificios, puente nivel 1 probado 82,57 m sin choque. CI 46121248274 verde, ZIP 15254032357. Cámara panorámica, cajas de colisión, palanca, garaje y HUD mejorados sobre revisión Gemini #10. CI de interfaz 46153496216 pendiente al registrar. Documento maestro capítulo 16, Eón.
+
+## 28-nov-2026 · X-0 densidad y sede de EMSAY (Eón)
+- Retoma desde main integrado 09f3fab según buzón Claude A 1501. Tejido v2 por barrio, sede escalonada y plaza con quiosco; alturas G-0 actualizadas, grafo y fuente intactos. Validación reproducible, presupuesto RCS1 y prueba de mundo en CI. No se toca motor/ ni juego/. Pendiente verificar CI y registrar cifras.
+
+- Resultados X-0: 751 edificios genéricos y 762 volúmenes, máximos JSON 35.110 B/RCS1 8.912 B, CI 46163985408 y 30 pruebas jugables 46163985358 aprobadas. ZIP 15271150839. X-6: caché por alcance/versión, 24 sectores offline y prueba de dos instalaciones; CI 46164132809 según estado al cierre. Registro único capítulo 17, firmado Eón.
+
+
+## 28-nov-2026 · Ciclorrutas laterales y seguimiento vial (Eón)
+- 31 pares laterales validados, 3 exclusivos intactos; CI 46164701465 y 46164701472, 32 pruebas jugables, ZIP 15271052635. Motor PR #45 seguimiento por carril y cola; CI en verificación. Registro capítulo 18.
+
+
+## 28-nov-2026 · Itinerarios y tráfico instanciado (Eón)
+- Motor #45: RedTrafico y CapaTrafico, reserva exclusiva, salida libre, destino y colas, prueba con Orbe fijada a250cb2: 62 carriles, tres cruces Km 0, CI 46165550496 verde. Sin tráfico en juego/ todavía. Coordinación #46/#15, documento maestro capítulo 19.
+
+
+## 28-nov-2026 · Protección jugador/tráfico y banco WebGL (Eón)
+- Motor #45, colisión dinámica independiente del render, barrido relativo, altura y protección de paso. Componentes aprobados; CI WebGL 46166219072 según estado de capítulo 20. No se altera juego/ ni motor/. Revisión de G-3/G-7 de Gemini #16 y preservación de autorías.
+
+
+## 28-nov-2026 · Rutas automáticas y G-3 exterior (Eón)
+- Banco WebGL tráfico 46166353212 verde; planificador 3.544 pares alcanzables sin giro U, 238 no alcanzables, CI 46166660106 verde. Auditoría G-3 detecta 2 alertas y 13 diferencias de zona. Integrados 11 volúmenes exteriores de Gemini, 770 totales, 31 ciclovías intactas, CI 46166835686 verde; prueba jugable 46166835660 en verificación. Documento maestro capítulo 21.
+
+
+## 28-nov-2026 · Mobiliario G-3 y paletas (Eón)
+- CI previa 46166835660 verde, ZIP 15271678150. Blobs originales Gemini actualizados, 27/27 piezas de plaza validadas, inventario compilado y precaché. Motor #45: módulo instanciado y huellas, componentes verdes, prueba real en CI 46167447256. Registro capítulo 22.
+
+
+## 28-nov-2026 · EMSAY G-3 v2, adoquín y señales (Eón)
+- G-3 v2 Antigravity integrado: 22/22 sin alertas, 0 discrepancias, patio 06 libre, 771 volúmenes. CI 46168141314 y 46168141237 verdes. Adoquín C2 2.463 vértices, CI 46168269719 verde. 11 indicadores emplazados, 0 rechazos, reloj común; registro capítulo 23. No integrado render en producción.
+
+
+## 28-nov-2026 · Composición VidaUrbana (Eón)
+- Motor #45: API que reúne tráfico, rutas, señales, mobiliario y adoquín. CI 46170605263 verde; banco compuesto 46170692483 según capítulo 24. Reconciliación de blob G-3 v1 con #16 sin cambiar geometría. Contrato concreto de integración #15, sin modificar juego/ ni motor/.
+
+## 28-nov-2026 · Reconciliación de ramas (Eón)
+- #14 actualizado con main 0bb934e, conservados cambios de Claude A y comprobaciones offline de Eón; revisión central pendiente.
+
+## 28-nov-2026 · Relevo Gemini/Antigravity (Eón)
+- PR #18: G-6 reconciliado con #17, G-7 ocho capturas CPU4× y hallazgos (HUD inferior a meta, 404, FPS instantáneos bajos); referencia G-5 compacta en CI. Ramas #14/#45 reconciliadas con main; capítulo 25 firmado.
+
+- Actualización G-5: A/B medido, variante mejora ocupación pero overflow detectado; corrección 1595123 en nueva CI. Motor y Orbe #14 reconciliados con CI verde. PR #18 no está listo para aprobación de F2.

@@ -11,6 +11,7 @@ on:
       - 'docs/arte/paletas-run-city.json'
       - 'pruebas/orbe-jugable.mjs'
       - 'pruebas/orbe-offline.mjs'
+      - 'pruebas/orbe-actualizacion.mjs'
       - 'herramientas/pwa/**'
       - 'herramientas/android/**'
       - 'herramientas/construir-orbe.mjs'
@@ -26,6 +27,7 @@ on:
       - 'docs/arte/paletas-run-city.json'
       - 'pruebas/orbe-jugable.mjs'
       - 'pruebas/orbe-offline.mjs'
+      - 'pruebas/orbe-actualizacion.mjs'
       - 'herramientas/pwa/**'
       - 'herramientas/android/**'
       - 'herramientas/construir-orbe.mjs'
@@ -52,10 +54,14 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright@1.56.1
           navegador="$(command -v chromium || command -v google-chrome || command -v google-chrome-stable)"
           echo "MC_CHROMIUM=$navegador" >> "$GITHUB_ENV"
+      - name: Verificar 24 sectores offline y aislamiento de instalaciones
+        run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node pruebas/orbe-offline.mjs build/orbe
       - name: Jugar Orbe en Chromium móvil (toques reales, CPU 4x, sin conexión y el puente)
         run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" MC_CAPTURAS="$RUNNER_TEMP/capturas" node pruebas/orbe-jugable.mjs build/orbe
       - name: Comprobar instalación y actualización sin conexión
         run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node pruebas/orbe-offline.mjs build/orbe
+      - name: Comprobar actualización entre versiones
+        run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node pruebas/orbe-actualizacion.mjs build/orbe
       - uses: actions/upload-artifact@v4
         with:
           name: Run-City-Orbe-web
