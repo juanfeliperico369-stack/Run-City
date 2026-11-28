@@ -14,7 +14,7 @@ export function tragados(dirs) {
     if (k >= 0 && l.slice(0, k).trim() && RE.test(l.slice(k + 2))) hall.push(path.relative(RAIZ, f) + ':' + (i + 1) + ' · ' + l.slice(k + 2).trim().slice(0, 120));
   });
   const andar = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) andar(p); else if (/\.m?js$/.test(e.name)) revisar(p); } };
-  for (const d of dirs) andar(d);
+  for (const d of dirs) if (fs.existsSync(d)) andar(d);   /* las carpetas del plan que aún no existen se saltan */
   return hall;
 }
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
