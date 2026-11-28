@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e6378'/%3E%3Cpath d='M18 14h22l8 8v28H18z' fill='%23faf8f5'/%3E%3Cpath d='M40 14v8h8' fill='%23d0d7e2'/%3E%3Cpath d='M23 28h20M23 34h20M23 40h13' stroke='%230e6378' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='46' cy='48' r='7' fill='none' stroke='%23e76f51' stroke-width='3'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0e6378">
+<meta name="description" content="Run City: el nuevo Run Scooter en un mundo abierto 3D. Empieza en Orbe, la isla de EMSAY.">
+<title>Run City · Orbe</title>
+<link rel="stylesheet" href="./estilos.css">
+</head>
+<body>
+<canvas id="lienzo" aria-label="El mundo de Orbe"></canvas>
+
+<div id="hud" hidden>
+  <div id="billetera" aria-label="Monedas">
+    <span class="moneda paginas" title="Páginas de revista (EMSAY)"><i aria-hidden="true">▤</i><b id="m-paginas">0</b></span>
+    <span class="moneda hojas" title="Hojas (Las Bicis): llegan en el valle"><i aria-hidden="true">❦</i><b id="m-hojas">0</b></span>
+    <span class="moneda creditos" title="Créditos (El Transporte Público): llegan en el valle"><i aria-hidden="true">◈</i><b id="m-creditos">0</b></span>
+  </div>
+  <div id="lugar" aria-live="polite"><span id="barrio">Orbe</span><span id="rumbo">N</span></div>
+  <div id="arriba-der">
+    <button id="b-camara" class="b44" aria-label="Centrar la cámara">◎</button>
+    <button id="b-pausa" class="b48" aria-label="Pausa">❚❚</button>
+  </div>
+  <div id="mision" hidden><b id="mision-nombre"></b><span id="mision-paso"></span><span id="mision-dist"></span></div>
+  <div id="aviso" role="status" aria-live="polite" hidden></div>
+  <button id="b-accion" class="b48 accion" hidden>➜ Seguir la ciclorruta</button>
+  <div id="zona-palanca"><div id="palanca"><div id="perilla"></div></div></div>
+  <div id="botones">
+    <button id="b-saltar" class="b56" aria-label="Saltar">⤒</button>
+    <button id="b-correr" class="b48" aria-label="Correr">»</button>
+    <button id="b-freno" class="b48" aria-label="Frenar">■</button>
+    <button id="b-vehiculo" class="b48" aria-label="Cambiar de vehículo">⚙</button>
+  </div>
+  <div id="dialogo" hidden><b id="dialogo-quien"></b><p id="dialogo-texto"></p><button id="dialogo-seguir" class="b48">Seguir</button></div>
+</div>
+
+<div id="portada" class="capa">
+  <div class="tarjeta">
+    <h1>Run City</h1>
+    <p class="sub">Orbe, la isla de EMSAY · el nuevo Run Scooter</p>
+    <button id="p-jugar" class="b56 primario">Jugar</button>
+    <div class="fila">
+      <button id="p-carrera" class="b48">Carrera</button>
+      <button id="p-garaje" class="b48">Garaje</button>
+      <button id="p-historia" class="b48">Historia</button>
+    </div>
+    <button id="p-ajustes" class="b48 esquina" aria-label="Ajustes">⚙</button>
+    <p class="nota">Creado y dirigido por el autor, con asistencia de herramientas de IA. Versión de prueba de la fase F1.</p>
+  </div>
+</div>
+
+<div id="panel" class="capa" hidden>
+  <div class="tarjeta ancha">
+    <div class="cabeza"><h2 id="panel-titulo"></h2><button id="panel-cerrar" class="b48" aria-label="Cerrar">✕</button></div>
+    <div id="panel-cuerpo"></div>
+  </div>
+</div>
+
+<div id="carga" class="capa"><div class="tarjeta"><h1>Run City</h1><p id="carga-texto">Cargando Orbe…</p><div class="barra"><i id="carga-barra"></i></div></div></div>
+<div id="girar" hidden>Gira el celular para ver más ciudad (o sigue así: la interfaz se acomoda).</div>
+
+<script type="module" src="./src/principal.js"></script>
+<link rel="manifest" href="../manifest.webmanifest"><script src="../pwa-iniciar.js"></script></body>
+</html>

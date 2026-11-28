@@ -1,0 +1,62 @@
+[
+  {
+    "id": "metro_01",
+    "personaje": "Rosalba",
+    "texto": "Mija, despierte que el primer tren sale a las cuatro y media de Niquía. Hace treinta años me senté en esta cabina por primera vez, y hoy usted va a aprender conmigo.",
+    "escena": "metro_cap01_niquia_anden"
+  },
+  {
+    "id": "metro_02",
+    "personaje": "Rosalba",
+    "texto": "Primero lo primero: acercar la tarjeta al torniquete, esperar detrás de la línea amarilla y dejar salir antes de entrar. Eso es Cultura Metro y da bonificación de créditos.",
+    "escena": "metro_cap01_cultura_metro"
+  },
+  {
+    "id": "metro_03",
+    "personaje": "Rosalba",
+    "texto": "Suba la palanca despacito por el viaducto real y frene justo en la marca del andén. Un frenado suave y puntual multiplica sus créditos.",
+    "escena": "metro_cap01_conduce_linea_a"
+  },
+  {
+    "id": "metro_04",
+    "personaje": "Don Efraín (Puesto de Control)",
+    "texto": "¡Rosalbita! Venga al Puesto de Control: aquí se ve toda la red. Mueva los cambiavías a tiempo para que cada tren llegue a su andén sin demoras.",
+    "escena": "metro_cap02_puesto_control"
+  },
+  {
+    "id": "metro_05",
+    "personaje": "Doña Marleny (Santo Domingo Savio)",
+    "texto": "Antes yo bajaba hora y media a pie con el mercado; con el cable subo en minutos viendo todo el valle. Si el viento sopla fuerte, baje la velocidad de la línea.",
+    "escena": "metro_cap03_metrocable_k"
+  },
+  {
+    "id": "metro_06",
+    "personaje": "Wílmar (Conductor de alimentador)",
+    "texto": "El metro no llega a cada esquina: por eso subimos en los buses alimentadores por las lomas hasta Acevedo. En subida, palanca firme; en bajada, freno suave.",
+    "escena": "metro_cap04_alimentador_ladera"
+  },
+  {
+    "id": "metro_07",
+    "personaje": "Agente de tránsito (Corredor Metroplús)",
+    "texto": "En el articulado de dieciocho metros la bisagra va en la mitad y el carril es exclusivo, pero los semáforos son para todos: rojo es rojo.",
+    "escena": "metro_cap05_metroplus"
+  },
+  {
+    "id": "metro_08",
+    "personaje": "Rosalba",
+    "texto": "El tranvía de Ayacucho rueda sobre llantas con un riel guía en el centro y sube lomas que ningún tren clásico subiría. Pase despacio por las cebras peatonales.",
+    "escena": "metro_cap06_tranvia_ayacucho"
+  },
+  {
+    "id": "metro_09",
+    "personaje": "Don Efraín",
+    "texto": "Llegó la hora pico en San Antonio, donde se cruzan las líneas A, B y el tranvía. Oriente a los pasajeros en su transbordo y mantenga la frecuencia de la red.",
+    "escena": "metro_cap07_hora_pico"
+  },
+  {
+    "id": "metro_10",
+    "personaje": "Rosalba",
+    "texto": "Hoy maneja usted la última vuelta, de Niquía a La Estrella, todo el valle de punta a punta. Yo me siento en la ventana con mi tinto, sabiendo que la red queda en buenas manos.",
+    "escena": "metro_cap08_ultima_vuelta"
+  }
+]

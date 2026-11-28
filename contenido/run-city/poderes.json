@@ -1,0 +1,149 @@
+{
+ "version": 1,
+ "descripcion": "Los poderes y objetos de la carrera. Duraciones base en segundos; cada nivel de mejora suma «por_nivel».",
+ "poderes": [
+  {
+   "id": "magnet",
+   "nombre": "Imán",
+   "efecto": "atrae las páginas cercanas (16 m adelante)",
+   "duracion_s": 8,
+   "por_nivel_s": 2
+  },
+  {
+   "id": "turbo",
+   "nombre": "Turbo",
+   "efecto": "×1,4 de velocidad y rompe lo que toca",
+   "duracion_s": 4.5,
+   "por_nivel_s": 1
+  },
+  {
+   "id": "x2",
+   "nombre": "Puntos ×2",
+   "efecto": "dobla los puntos y las páginas de las entregas",
+   "duracion_s": 10,
+   "por_nivel_s": 3
+  },
+  {
+   "id": "shield",
+   "nombre": "Escudo",
+   "efecto": "aguanta un golpe",
+   "duracion_s": null,
+   "por_nivel_s": 0
+  },
+  {
+   "id": "glide",
+   "nombre": "Paraguas planeador",
+   "efecto": "vuela a 6,2 m sobre una línea de páginas",
+   "duracion_s": 6,
+   "por_nivel_s": 0
+  },
+  {
+   "id": "gift",
+   "nombre": "Regalo",
+   "efecto": "páginas (48 %), un poder (22 %), una estrella (16 %), un cosmético (10 %) o un premio grande (4 %)",
+   "duracion_s": null,
+   "por_nivel_s": 0
+  },
+  {
+   "id": "clue",
+   "nombre": "Página perdida",
+   "efecto": "una de las 112 páginas de la historia",
+   "duracion_s": null,
+   "por_nivel_s": 0
+  },
+  {
+   "id": "letter",
+   "nombre": "Letra de EMSAY",
+   "efecto": "deletrea EMSAY para el premio del día",
+   "duracion_s": null,
+   "por_nivel_s": 0
+  },
+  {
+   "id": "pad",
+   "nombre": "Impulsor",
+   "efecto": "+60 % de impulso y +25 % de aliento",
+   "duracion_s": 2.5,
+   "por_nivel_s": 0
+  }
+ ],
+ "la_bateria_del_monopatin_electrico": "los poderes duran ×1,35",
+ "mejoras_del_taller": [
+  {
+   "id": "magnet",
+   "nombre": "Imán",
+   "base": 8,
+   "por_nivel": 2,
+   "icono": "∩",
+   "porcentaje": false
+  },
+  {
+   "id": "turbo",
+   "nombre": "Turbo",
+   "base": 4.5,
+   "por_nivel": 1,
+   "icono": "⚡",
+   "porcentaje": false
+  },
+  {
+   "id": "x2",
+   "nombre": "Puntos x2",
+   "base": 10,
+   "por_nivel": 3,
+   "icono": "×2",
+   "porcentaje": false
+  },
+  {
+   "id": "gift",
+   "nombre": "Suerte en regalos",
+   "base": 0,
+   "por_nivel": 0,
+   "icono": "◆",
+   "porcentaje": false
+  },
+  {
+   "id": "en",
+   "nombre": "Aliento y batería",
+   "base": 0,
+   "por_nivel": 8,
+   "icono": "♥",
+   "porcentaje": true
+  },
+  {
+   "id": "rue",
+   "nombre": "Ruedas y tenis",
+   "base": 0,
+   "por_nivel": 7,
+   "icono": "◎",
+   "porcentaje": true
+  },
+  {
+   "id": "fre",
+   "nombre": "Frenos",
+   "base": 0,
+   "por_nivel": 8,
+   "icono": "■",
+   "porcentaje": true
+  },
+  {
+   "id": "mor",
+   "nombre": "Morral de reparto",
+   "base": 0,
+   "por_nivel": 6,
+   "icono": "✉",
+   "porcentaje": true
+  }
+ ],
+ "costo_por_nivel": [
+  400,
+  900,
+  1800,
+  3500,
+  6000
+ ],
+ "fuente": {
+  "origen": "Run Scooter 2.5.x (RunRunZero 89ed95f)",
+  "duraciones": "RunRunZero/src/game.js:142",
+  "recoger": "RunRunZero/src/game.js:734",
+  "mejoras": "RunRunZero/src/data.js:78"
+ }
+}

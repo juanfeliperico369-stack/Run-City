@@ -1,0 +1,68 @@
+[
+  {
+    "id": "encicla_01",
+    "personaje": "Gómez",
+    "texto": "¡Bienvenido al Valle de Aburrá, parce! Yo soy Gómez, tu guía en EnCicla. Aquí las bicicletas públicas unen el valle de Caldas a Barbosa, gratis y sin humo.",
+    "escena": "encicla_bienvenida_registro"
+  },
+  {
+    "id": "encicla_02",
+    "personaje": "Doña Luz (Usuaria desde 2011)",
+    "texto": "Presta tu primera bici en la estación y llévala antes de una hora. Ojo con los semáforos: en bici también se frena en rojo, y cada viaje limpio te da hojas verdes.",
+    "escena": "encicla_oficio_01_usuario"
+  },
+  {
+    "id": "encicla_03",
+    "personaje": "Gómez",
+    "texto": "Con esas hojas puedes adquirir tu casco, chaleco reflectivo y luces en el taller, o recorrer los doce sitios del turismo guiado con su estación más cercana.",
+    "escena": "encicla_turismo_y_hojas"
+  },
+  {
+    "id": "encicla_04",
+    "personaje": "Santi (Anfitrión de estación)",
+    "texto": "Gómez vio cómo pedaleas y te recomendó para trabajar con nosotros. A las cinco de la mañana abrimos las estaciones automáticas y atendemos la ventanilla.",
+    "escena": "encicla_oficio_02_anfitrion"
+  },
+  {
+    "id": "encicla_05",
+    "personaje": "Don Jairo (Mecánico del taller)",
+    "texto": "Toda bici avisa lo que le duele. En el taller diagnosticamos frenos, cadena, llantas y luces antes de ensamblar bicis nuevas para el valle.",
+    "escena": "encicla_oficio_03_mecanico"
+  },
+  {
+    "id": "encicla_06",
+    "personaje": "Yuli (Jefa de bodega)",
+    "texto": "La bodega es el corazón del sistema: descarga, verifica que cada repuesto esté completo y despacha el pedido exacto al taller.",
+    "escena": "encicla_oficio_04_bodega"
+  },
+  {
+    "id": "encicla_07",
+    "personaje": "Kevin (Apoyo en ruta)",
+    "texto": "En apoyo abrimos toda la zona, cubrimos los relevos de los anfitriones y hacemos inventarios de control estación por estación.",
+    "escena": "encicla_oficio_05_apoyo"
+  },
+  {
+    "id": "encicla_08",
+    "personaje": "Ing. Paola (Técnica de estaciones)",
+    "texto": "Tótems, luces LED de los anclajes y baterías: arma tu ruta técnica para que ninguna estación automática se quede apagada.",
+    "escena": "encicla_oficio_06_tecnico"
+  },
+  {
+    "id": "encicla_09",
+    "personaje": "Wilson (Conductor de balance)",
+    "texto": "Hoy manejas el camión de balanceo entre la Universidad, Suramericana y el Estadio: llevamos bicis adonde faltan y recogemos donde sobran.",
+    "escena": "encicla_oficio_07_balance"
+  },
+  {
+    "id": "encicla_10",
+    "personaje": "Cata (Sala de monitoreo)",
+    "texto": "Desde el centro de control vemos todo el mapa en vivo: rojo es estación vacía, azul es estación llena. Coordina la flota y atiende a los usuarios con paciencia.",
+    "escena": "encicla_oficio_08_monitoreo"
+  },
+  {
+    "id": "encicla_11",
+    "personaje": "Don Rubén (Supervisor) y Gómez",
+    "texto": "¡Llegaste a Supervisor en la Gran Rodada! Empezaste prestando una bici y hoy cuidas la operación de todo el Valle de Aburrá. ¡Qué orgullo, campeón!",
+    "escena": "encicla_oficio_09_supervisor_cierre"
+  }
+]

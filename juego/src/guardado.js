@@ -1,0 +1,27 @@
+/* Run City · el guardado versionado del juego (runcity.v1, en el almacenamiento local del navegador; no sale del celular).
+   Se mezcla con la base campo por campo y con su tipo, para que un guardado viejo o dañado nunca rompa el juego.
+   Cuando el motor traiga su guardado versionado con migraciones (Claude A), este archivo lo usa por debajo. */
+export const CLAVE = 'runcity.v1';
+export const BASE = Object.freeze({
+  v: 1, paginas: 0, hojas: 0, creditos: 0, vehiculo: 'foot', comprados: ['foot'],
+  cos: { casco: 'h0', ropa: 'r0', pintura: 'p0', piel: 's0', pelo: 'k0' },
+  perdidas: [], pistas: [], entregas: 0, distancia_m: 0,
+  ajustes: { palanca: 'flotante', tamano: 116, opacidad: 0.82, zurdo: false, sonido: true, menosMovimiento: false, calidad: 'auto', seguirSola: false },
+  pos: null, creado: 0
+});
+function mezclar(base, dato) {
+  if (Array.isArray(base)) return Array.isArray(dato) ? dato.slice(0, 500) : base.slice();
+  if (base && typeof base === 'object') { const out = {}; for (const k of Object.keys(base)) out[k] = mezclar(base[k], dato && typeof dato === 'object' ? dato[k] : undefined); return out; }
+  if (base === null) return Array.isArray(dato) && dato.length === 2 && dato.every(Number.isFinite) ? dato : null;
+  return typeof dato === typeof base && (typeof dato !== 'number' || Number.isFinite(dato)) ? dato : base;
+}
+export function cargar(almacen = globalThis.localStorage) {
+  let dato = null;
+  try { dato = JSON.parse(almacen.getItem(CLAVE) || 'null'); } catch (e) { dato = null; }
+  const e = mezclar(BASE, dato);
+  if (!e.creado) e.creado = Date.now();
+  if (!e.comprados.includes('foot')) e.comprados.unshift('foot');
+  for (const k of ['paginas', 'hojas', 'creditos']) e[k] = Math.max(0, Math.floor(e[k]));
+  return e;
+}
+export function guardar(e, almacen = globalThis.localStorage) { try { almacen.setItem(CLAVE, JSON.stringify(e)); return true; } catch (err) { return false; } }

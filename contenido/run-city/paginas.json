@@ -1,0 +1,969 @@
+{
+ "version": 1,
+ "descripcion": "Las 112 «Páginas perdidas de EMSAY»: la trama principal de Run City (R3). El texto va tal cual. «lugares» son los sitios de Orbe que nombra cada página, para esconderla allá.",
+ "secciones": {
+  "h": "Historia",
+  "f": "Farándula",
+  "n": "Noticias",
+  "l": "Libros",
+  "e": "Eventos",
+  "d": "Editorial"
+ },
+ "paginas": [
+  {
+   "n": 1,
+   "titulo": "La rotativa en blanco",
+   "texto": "Domingo, seis de la mañana. La rotativa de EMSAY escupió una edición completamente en blanco, con una sola nota: «Las palabras se fueron a rodar». La editorial convocó a los mejores velocistas de Orbe. Yo me até los zapatos y salí a pie, porque todo viaje empieza con los pies.",
+   "seccion": "Historia",
+   "lugares": [
+    "EMSAY"
+   ]
+  },
+  {
+   "n": 2,
+   "titulo": "Luna y el pato",
+   "texto": "La cantante Luna Brisa llegó tarde a su concierto en el Malecón porque se detuvo a ayudar a un pato que no sabía cruzar. El público aplaudió más fuerte por el pato que por la primera canción. Ella dijo: «Ese pato tiene mejor ritmo que mi baterista».",
+   "seccion": "Farándula",
+   "lugares": [
+    "Malecón"
+   ]
+  },
+  {
+   "n": 3,
+   "titulo": "Semáforo con hipo",
+   "texto": "El semáforo del cruce de la Avenida Neón amaneció con hipo: cambiaba de verde a rojo cada tres segundos. Los técnicos le dieron un vaso de agua, o eso dijeron. Hoy funciona normal, aunque el Agente Pito vigila de cerca, por si el hipo regresa.",
+   "seccion": "Noticias",
+   "lugares": [
+    "Avenida Neón"
+   ]
+  },
+  {
+   "n": 4,
+   "titulo": "Don Quijote sobre ruedas",
+   "texto": "Miguel de Cervantes escribió «Don Quijote de la Mancha», una novela de un caballero soñador que confunde molinos con gigantes. Si algún día tu bici se avería, piensa en él: lo importante es seguir cabalgando, aunque el camino tenga baches. Léelo con humor, que fue escrito con mucho.",
+   "seccion": "Libros",
+   "lugares": []
+  },
+  {
+   "n": 5,
+   "titulo": "Feria del Libro",
+   "texto": "Cada otoño, la Feria del Libro de Orbe llena el Puente del Río Mundo de casetas con cuentos, poemas y mapas. EMSAY instala su kiosco más grande y regala marcapáginas con forma de rueda. Los niños leen en voz alta bajo carpas, y los lectores tímidos encuentran su sitio.",
+   "seccion": "Eventos",
+   "lugares": [
+    "Puente del Río Mundo",
+    "EMSAY"
+   ]
+  },
+  {
+   "n": 6,
+   "titulo": "La rotativa canta",
+   "texto": "En la sala de máquinas de EMSAY, la rotativa tiene un canto propio: un tarareo grave que se oye desde la calle. Los impresores dicen que es su forma de decir buenos días. Si un día se calla, saben que algo anda mal, y corren a darle aceite y cariño.",
+   "seccion": "Editorial",
+   "lugares": [
+    "EMSAY"
+   ]
+  },
+  {
+   "n": 7,
+   "titulo": "Chef sobre patines",
+   "texto": "El famoso chef Tamarindo Ruiz sorprendió en Pequeña Lagos: prepara sus arepas rellenas patinando entre las mesas. Dice que el movimiento le da sabor. Ya se ha caído tres veces, pero ningún plato, y los clientes piden más vueltas y más queso.",
+   "seccion": "Farándula",
+   "lugares": [
+    "Pequeña Lagos"
+   ]
+  },
+  {
+   "n": 8,
+   "titulo": "Patos en hora pico",
+   "texto": "Una familia de siete patos cruzó la ciclovía en plena hora pico, y todos los carriles se detuvieron con respeto. Los repartidores esperaron sonriendo y hasta sacaron fotos. El pato mayor agradeció con un graznido, y el tránsito reanudó su marcha sin un solo bocinazo.",
+   "seccion": "Noticias",
+   "lugares": [
+    "ciclovía"
+   ]
+  },
+  {
+   "n": 9,
+   "titulo": "Macondo en la ciclovía",
+   "texto": "Gabriel García Márquez imaginó Macondo en «Cien años de soledad», un pueblo donde la realidad y la fantasía caminan juntas. Es un libro para leer despacio, como quien pedalea con tiempo. Quizá encuentres mariposas amarillas, y descubras que a veces el viento también cuenta historias.",
+   "seccion": "Libros",
+   "lugares": [
+    "ciclovía"
+   ]
+  },
+  {
+   "n": 10,
+   "titulo": "Huellas de llanta",
+   "texto": "Mi primera pista apareció pegada a un poste del Malecón del Caribe: una página suelta, con huellas de llanta estampadas encima. Olía a pan recién horneado, como si alguien la hubiera sacado del horno. Entendí que las palabras no se perdieron; salieron a pasear y dejaron rastro.",
+   "seccion": "Historia",
+   "lugares": [
+    "Malecón"
+   ]
+  },
+  {
+   "n": 11,
+   "titulo": "Carnaval Mil Ruedas",
+   "texto": "El Carnaval de las Mil Ruedas reúne a patinadores, monociclistas y triciclos con disfraces de todos los colores. Este año ganó un dragón de papel sobre cuatro bicicletas, con una cola de treinta metros. La música no paró en tres días, ni tampoco las empanadas calientes de la Medina.",
+   "seccion": "Eventos",
+   "lugares": [
+    "Medina"
+   ]
+  },
+  {
+   "n": 12,
+   "titulo": "Erratas famosas",
+   "texto": "Entre las erratas más famosas de EMSAY está una nota que decía «el alcalde inauguró un puente de pan». Quería decir «de piedra». Los lectores pidieron probar el puente. Los correctores, tras reír, aprendieron a leer dos veces y a comer menos durante la revisión.",
+   "seccion": "Editorial",
+   "lugares": [
+    "EMSAY"
+   ]
+  },
+  {
+   "n": 13,
+   "titulo": "Mía Cascabel estrena gorra",
+   "texto": "La actriz Mía Cascabel apareció en la alfombra roja de la Avenida Neón con una gorra de repartidora EMSAY. Dijo que es su amuleto desde que entregó revistas para un papel. Los fotógrafos pidieron que se la quitara; ella respondió: «Primero entrego, después poso».",
+   "seccion": "Farándula",
+   "lugares": [
+    "Avenida Neón",
+    "EMSAY"
+   ]
+  },
+  {
+   "n": 14,
+   "titulo": "Lluvia de cometas",
+   "texto": "El Alto Andino registró una lluvia de cometas sueltas tras un ventarrón sorpresivo. Los niños recogieron más de doscientas en una tarde. Las autoridades piden devolverlas a sus dueños, y recuerdan que las cometas, como las palabras, siempre quieren volver a casa.",
+   "seccion": "Noticias",
+   "lugares": [
+    "Alto Andino"
+   ]
+  },
+  {
+   "n": 15,
+   "titulo": "El jardín de senderos",
+   "texto": "Jorge Luis Borges nos dejó cuentos como «El jardín de senderos que se bifurcan», sobre caminos que se abren como ramas. Es perfecto para leer cuando dudas qué ruta tomar. Dicen que en el fondo todos los mapas son laberintos amables, y los libros, buenos faroles.",
+   "seccion": "Libros",
+   "lugares": []
+  },
+  {
+   "n": 16,
+   "titulo": "Maratón de la Ciclovía",
+   "texto": "La Maratón de la Ciclovía recorre toda Orbe: Malecón, Avenida Neón, Bosque Nublado y Puente del Río Mundo. No importa la velocidad, sino llegar con una sonrisa. En la meta esperan limonada, guarapo y abrazos de la Maestra Freno, que repite siempre: «Todos llegan, solo cambia la hora».",
+   "seccion": "Eventos",
+   "lugares": [
+    "Malecón",
+    "Avenida Neón",
+    "Puente del Río Mundo",
+    "Bosque Nublado"
+   ]
+  },
+  {
+   "n": 17,
+   "titulo": "Tilde, gato impresor",
+   "texto": "El gato de la imprenta, llamado Tilde, duerme sobre las hojas calientes recién impresas. Es el único que firma con huellas. Los empleados juran que cada vez que Tilde ronronea, la edición sale perfecta. Si bosteza, hay que revisar la tinta otra vez.",
+   "seccion": "Editorial",
+   "lugares": []
+  },
+  {
+   "n": 18,
+   "titulo": "Gol en cometa",
+   "texto": "El delantero Bruno Relámpago y la arquera Zoe Guantes protagonizaron un desafío amistoso en el Alto Andino: él pateaba, ella atajaba, y el balón terminó colgado de una cometa. Nadie sabe quién ganó, pero todos coinciden en que fue el partido más alto de la temporada.",
+   "seccion": "Farándula",
+   "lugares": [
+    "Alto Andino"
+   ]
+  },
+  {
+   "n": 19,
+   "titulo": "Oír y escuchar",
+   "texto": "En el margen de la página había una letra apretada, inclinada hacia adelante, como con prisa: «Oír es sentir el viento. Escuchar es saber hacia dónde sopla». Me quedé quieto, cerré los ojos y por fin lo entendí: para seguir las páginas, primero tenía que aprender a escuchar.",
+   "seccion": "Historia",
+   "lugares": []
+  },
+  {
+   "n": 20,
+   "titulo": "Récord de entregas",
+   "texto": "El repartidor Nico Manubrio batió el récord semanal: entregó novecientas revistas sin una sola queja y con cero pinchazos. Al preguntarle su secreto, respondió: «Saludar a todos y mirar siempre hacia adelante». Le entregaron una medalla… que, claro, dejó en el primer buzón.",
+   "seccion": "Noticias",
+   "lugares": []
+  },
+  {
+   "n": 21,
+   "titulo": "Rondas de Gabriela",
+   "texto": "La poeta chilena Gabriela Mistral escribió rondas y canciones para los niños, llenas de ternura y de cielo. Fue la primera latinoamericana en ganar el Premio Nobel de Literatura. Sus versos se pueden leer mientras esperas un semáforo en rojo, y te hacen sentir cuidado.",
+   "seccion": "Libros",
+   "lugares": []
+  },
+  {
+   "n": 22,
+   "titulo": "Festival de Cometas",
+   "texto": "En agosto, el Alto Andino se llena de cometas de mil formas: peces, dragones, ballenas y hasta un cartero con alas. Los niños las elevan con hilo de colores y sueños. Quien consigue el vuelo más largo recibe una medalla y el privilegio de bautizar al próximo viento.",
+   "seccion": "Eventos",
+   "lugares": [
+    "Alto Andino"
+   ]
+  },
+  {
+   "n": 23,
+   "titulo": "Cartas de lectores",
+   "texto": "El buzón de lectores de EMSAY recibe cada semana mil cartas: algunas piden recetas, otras aclaran dudas y varias solo dicen gracias. Doña Correo las lee todas. La carta más repetida es esta: «Sigan rodando». Ella las pega en el tablón de la sala con alfileres de colores.",
+   "seccion": "Editorial",
+   "lugares": [
+    "EMSAY"
+   ]
+  },
+  {
+   "n": 24,
+   "titulo": "Camila, carril lento",
+   "texto": "Camila Pedal, famosa por sus videos en la ciclovía, confesó su secreto: pedalea despacio a propósito para saludar a todos. Ya suma un millón de seguidores y mil perros que le ladran contentos. Su consejo del día: «Llegar tarde con una sonrisa vale más que llegar temprano sin ella».",
+   "seccion": "Farándula",
+   "lugares": [
+    "ciclovía"
+   ]
+  },
+  {
+   "n": 25,
+   "titulo": "El Agente Pito sorprende",
+   "texto": "El Agente Pito detuvo a un ciclista que superaba el límite de velocidad, pero no le puso multa: le regaló un casco nuevo y una charla sobre frenos. «Prefiero repartir consejos que multas», explicó. El ciclista prometió ir más despacio y regresar a darle las gracias.",
+   "seccion": "Noticias",
+   "lugares": []
+  },
+  {
+   "n": 26,
+   "titulo": "Sor Juana la curiosa",
+   "texto": "Sor Juana Inés de la Cruz, monja y poeta mexicana del siglo diecisiete, defendió el derecho a aprender y escribir. Era curiosa como un repartidor que quiere conocer todos los atajos. Sus poemas siguen vivos, y su valentía invita a leer sin pedir permiso.",
+   "seccion": "Libros",
+   "lugares": []
+  },
+  {
+   "n": 27,
+   "titulo": "Noche de los Museos",
+   "texto": "Una noche al año, los museos de Orbe abren sus puertas hasta la madrugada, con linternas y música. Los niños buscan tesoros entre estatuas, y los abuelos cuentan historias frente a los cuadros. EMSAY reparte un mapa especial que termina en el museo más curioso: el de los relojes.",
+   "seccion": "Eventos",
+   "lugares": [
+    "EMSAY"
+   ]
+  },
+  {
+   "n": 28,
+   "titulo": "El editor perdido",
+   "texto": "Doña Correo me contó la historia en voz baja. Hace diez años, el día que inauguraron la ciclovía, Don Gustavo, fundador de EMSAY, salió en bicicleta a entregar la última edición. Nunca volvió a la redacción. Su escritorio sigue intacto, con la taza todavía tibia, dicen los más soñadores.",
+   "seccion": "Historia",
+   "lugares": [
+    "EMSAY",
+    "ciclovía"
+   ]
+  },
+  {
+   "n": 29,
+   "titulo": "La sala de redacción",
+   "texto": "En la sala de redacción de EMSAY hay veinte escritorios, cuarenta tazas y un reloj que adelanta cinco minutos para que nadie llegue tarde. Las paredes están cubiertas de portadas viejas. El escritorio del fondo, vacío y limpio, es el de Don Gustavo, y nadie lo mueve.",
+   "seccion": "Editorial",
+   "lugares": [
+    "EMSAY"
+   ]
+  },
+  {
+   "n": 30,
+   "titulo": "Gemelos Arpa-Tambor",
+   "texto": "Los gemelos músicos Arpa y Tambor se pelearon por quién tocaría primero en la Noche de los Museos, y terminaron tocando a dúo en una sola canción de seis minutos. El público pidió repetirla. Ahora dicen que se pelean a propósito para componer mejor.",
+   "seccion": "Farándula",
+   "lugares": []
+  },
+  {
+   "n": 31,
+   "titulo": "Nace un nuevo carril",
+   "texto": "La alcaldía inauguró un tercer sendero para peatones junto a la ciclovía del Malecón del Caribe. Los caminantes estrenaron zapatos nuevos y los abuelos, bastones adornados. Durante el corte de cinta, un perro se adelantó y cruzó primero, con orgullo de pionero.",
+   "seccion": "Noticias",
+   "lugares": [
+    "Malecón",
+    "ciclovía"
+   ]
+  },
+  {
+   "n": 32,
+   "titulo": "Popol Vuh",
+   "texto": "El Popol Vuh es un libro sagrado del pueblo maya kiché, que cuenta cómo nació el mundo y cómo los gemelos héroes derrotaron a los señores de Xibalbá. Es antiguo, misterioso y lleno de aventuras. Léelo con respeto, como quien recibe una carta de otro siglo.",
+   "seccion": "Libros",
+   "lugares": []
+  },
+  {
+   "n": 33,
+   "titulo": "Día sin Carro",
+   "texto": "El Día sin Carro, Orbe se llena de bicicletas, patines, monopatines y caminantes. Las calles se vuelven un parque enorme donde se juega, se baila y se come sin ruido. Los autos duermen en el garaje, y hasta los pájaros comentan que el aire huele distinto.",
+   "seccion": "Eventos",
+   "lugares": []
+  },
+  {
+   "n": 34,
+   "titulo": "Consejo del repartidor",
+   "texto": "Doña Correo reparte siempre este consejo: antes de salir, revisa la ruta, los frenos y la sonrisa. Una entrega lleva más que papel: lleva ilusión. Un buzón mal cerrado no es un pecado, pero una cara amable abre cualquier puerta, incluso las más tímidas del barrio.",
+   "seccion": "Editorial",
+   "lugares": []
+  },
+  {
+   "n": 35,
+   "titulo": "Zapatos de oro",
+   "texto": "La corredora Pepa Luz recibió unos zapatos deportivos bañados en dorado por ganar la Maratón de la Ciclovía. Pero los usa solo para dormir, porque dice que le dan sueños veloces. En la pista sigue corriendo con sus viejas zapatillas remendadas, como siempre.",
+   "seccion": "Farándula",
+   "lugares": []
+  },
+  {
+   "n": 36,
+   "titulo": "Gato atrapado en buzón",
+   "texto": "Un gato naranja fue hallado dormido dentro de un buzón del Barrio Sakura. El cartero lo rescató, y lo entregó a su dueña con sello de «Correo exprés». El felino, ofendido, exigió un desayuno. Las autoridades recomiendan revisar los buzones antes de depositar cartas.",
+   "seccion": "Noticias",
+   "lugares": [
+    "Barrio Sakura"
+   ]
+  },
+  {
+   "n": 37,
+   "titulo": "Rueda con ojo",
+   "texto": "Cada página perdida traía un pequeño dibujo en una esquina: una rueda con un ojo en el centro. Kiko Parkour dijo que era un adorno; la Patinadora, que era una advertencia. Yo creo que es una invitación: mirar con atención, leer entre líneas y rodar siempre con los ojos abiertos.",
+   "seccion": "Historia",
+   "lugares": []
+  },
+  {
+   "n": 38,
+   "titulo": "Mil y una noches",
+   "texto": "En «Las mil y una noches», Scheherezade salva su vida contando historias cada noche, y nunca se queda sin una nueva. Es un recordatorio de que contar es un acto de valentía. Aladino, Simbad y alfombras voladoras esperan a todo lector curioso de la ciudad.",
+   "seccion": "Libros",
+   "lugares": []
+  },
+  {
+   "n": 39,
+   "titulo": "Regata del Río Mundo",
+   "texto": "La Regata del Río Mundo reúne barquitos de papel, canoas y balsas decoradas por vecinos de todos los barrios. Gana el que llegue primero al Puerto Nórdico, o el que luzca más ingenio. Este año triunfó una balsa con forma de libro abierto, tripulada por tres gatos.",
+   "seccion": "Eventos",
+   "lugares": [
+    "Puerto Nórdico"
+   ]
+  },
+  {
+   "n": 40,
+   "titulo": "Los correctores",
+   "texto": "Los correctores de EMSAY trabajan con lápices rojos, lupas y mucha paciencia. Su regla de oro: una coma bien puesta salva una frase. Una vez corrigieron una nota sobre «tortugas veloces» y descubrieron que iba sobre «tortugas feroces». Nadie sabe cuál era más cierta.",
+   "seccion": "Editorial",
+   "lugares": [
+    "EMSAY"
+   ]
+  },
+  {
+   "n": 41,
+   "titulo": "Don Cuchara abre",
+   "texto": "El chef Don Cuchara inauguró su segundo restaurante en el Barrio Sakura, donde mezcla sopa de miso con arepa de choclo. Los críticos quedaron intrigados, y los niños, encantados. El menú tiene un solo aviso: «Prohibido hablar de dietas antes del postre».",
+   "seccion": "Farándula",
+   "lugares": [
+    "Barrio Sakura"
+   ]
+  },
+  {
+   "n": 42,
+   "titulo": "Tormenta de limonada",
+   "texto": "Una falla en la caseta del Puente del Río Mundo hizo brotar un chorro de limonada que refrescó a toda la ciclovía durante cinco minutos. Los corredores abrieron la boca, los niños sacaron vasos y los técnicos, sonrojados, cerraron la válvula con una toalla.",
+   "seccion": "Noticias",
+   "lugares": [
+    "Puente del Río Mundo",
+    "ciclovía"
+   ]
+  },
+  {
+   "n": 43,
+   "titulo": "La Odisea de Homero",
+   "texto": "La «Odisea» de Homero narra el largo regreso de Ulises a casa, con tormentas, monstruos y sirenas. Es la mejor guía para quien se pierde por el camino y aun así quiere llegar. Si alguna vez tu ruta se alarga, recuerda a Ulises: lo importante es no rendirse.",
+   "seccion": "Libros",
+   "lugares": []
+  },
+  {
+   "n": 44,
+   "titulo": "Mercado de las Pulgas",
+   "texto": "Cada domingo, el Mercado de las Pulgas abre en la Medina con juguetes antiguos, discos de vinilo y libros que ya conocen medio mundo. Los repartidores aprovechan para cambiar piezas de bicicleta. Si regateas con cariño, el vendedor te regala un caramelo, y a veces una historia entera.",
+   "seccion": "Eventos",
+   "lugares": [
+    "Medina"
+   ]
+  },
+  {
+   "n": 45,
+   "titulo": "Tinta de colores",
+   "texto": "El taller de tinta de EMSAY prepara más de cien colores. El favorito de los lectores es un azul profundo llamado «Atardecer en el puerto». El menos querido es un verde pantano. Los aprendices mezclan colores con delantales manchados y orgullo en la mirada.",
+   "seccion": "Editorial",
+   "lugares": [
+    "EMSAY"
+   ]
+  },
+  {
+   "n": 46,
+   "titulo": "No es una carrera",
+   "texto": "Rueda Loca, Lu Neón, Tomás Turbo, Sofi Scooter y Nico Manubrio también perseguían páginas, y al principio nos quitábamos las entregas a codazos limpios. Hasta que Sofi gritó en plena Avenida Neón: «¡Esto no es una carrera, es una conversación!». Y desde entonces nos pasamos los datos.",
+   "seccion": "Historia",
+   "lugares": [
+    "Avenida Neón"
+   ]
+  },
+  {
+   "n": 47,
+   "titulo": "Rumores en Neón",
+   "texto": "Corre el chisme de que la estrella Valentina Destello planea cantar disfrazada de farol en la Avenida Neón. Su equipo lo niega, pero esta semana un farol cantó muy afinado. Los vecinos dejaron flores bajo cada poste, por si acaso, y el alcalde pidió revisar las bombillas.",
+   "seccion": "Farándula",
+   "lugares": [
+    "Avenida Neón"
+   ]
+  },
+  {
+   "n": 48,
+   "titulo": "Monociclo contra el viento",
+   "texto": "El monociclista Tomás Turbo cruzó el Puente del Río Mundo a contraviento, con un sombrero que se negó a quitar. Llegó despeinado pero feliz. El puente, dicen, se movió un poquito de admiración. Su próximo reto: hacerlo con un paraguas, y sin sombrero.",
+   "seccion": "Noticias",
+   "lugares": [
+    "Puente del Río Mundo"
+   ]
+  },
+  {
+   "n": 49,
+   "titulo": "Shakespeare en escena",
+   "texto": "William Shakespeare escribió obras como «Sueño de una noche de verano», una comedia con hadas, enredos y un asno muy simpático. Hace más de cuatrocientos años que hace reír a Orbe y al mundo. Es ideal para leer en voz alta, con voces graciosas y capas improvisadas.",
+   "seccion": "Libros",
+   "lugares": []
+  },
+  {
+   "n": 50,
+   "titulo": "Festival de la Linterna",
+   "texto": "En el Barrio Sakura, el Festival de la Linterna ilumina las calles con faroles de papel pintados a mano. Los vecinos escriben deseos y los cuelgan en las ramas. Después, la ciclovía se llena de luz flotante. Es la noche perfecta para pedir algo bonito y compartir un té.",
+   "seccion": "Eventos",
+   "lugares": [
+    "Barrio Sakura",
+    "ciclovía"
+   ]
+  },
+  {
+   "n": 51,
+   "titulo": "La biblioteca interna",
+   "texto": "En el tercer piso de EMSAY hay una pequeña biblioteca con todas las ediciones desde la fundación. Se huele a papel viejo y a cuentos felices. Los empleados leen ahí a la hora del almuerzo, y a veces encuentran marcapáginas olvidados con dedicatorias de Don Gustavo.",
+   "seccion": "Editorial",
+   "lugares": [
+    "EMSAY"
+   ]
+  },
+  {
+   "n": 52,
+   "titulo": "Nuevo récord de autógrafos",
+   "texto": "El cantante Sebastián Cometa firmó dos mil autógrafos en una sola tarde, y terminó firmando hasta los helados de los fans. Su mano quedó tan cansada que pidió masajes de aplausos. Dijo que lo volverá a intentar, pero con un bolígrafo de repuesto y música suave.",
+   "seccion": "Farándula",
+   "lugares": []
+  },
+  {
+   "n": 53,
+   "titulo": "Nuevo alumbrado nocturno",
+   "texto": "Los faroles de la ciclovía ahora brillan en tonos suaves que cambian según la hora: dorado al atardecer, azul en la noche. Los vecinos del Puerto Nórdico lo llaman «el amanecer prestado». Los repartidores nocturnos aseguran que ahora les cuesta menos pedalear con buen ánimo.",
+   "seccion": "Noticias",
+   "lugares": [
+    "Puerto Nórdico",
+    "ciclovía"
+   ]
+  },
+  {
+   "n": 54,
+   "titulo": "Austen y paseos",
+   "texto": "Jane Austen, escritora inglesa, creó «Orgullo y prejuicio», donde Elizabeth Bennet aprende a mirar más allá de las apariencias. Es una novela de conversaciones inteligentes y paseos a pie. Ideal para repartidores que disfrutan de las pausas, y para quien sabe que las primeras impresiones engañan.",
+   "seccion": "Libros",
+   "lugares": []
+  },
+  {
+   "n": 55,
+   "titulo": "El mapa",
+   "texto": "Juntamos las páginas sobre la mesa de la redacción y apareció un mapa dibujado con tinta. La ciclovía rodea toda Orbe, pasa por Pequeña Lagos, el Alto Andino y el Puente del Río Mundo, y se cruza consigo misma en un solo punto, marcado con una cruz: el Kilómetro Cero.",
+   "seccion": "Historia",
+   "lugares": [
+    "Pequeña Lagos",
+    "Puente del Río Mundo",
+    "Alto Andino",
+    "Kilómetro Cero",
+    "ciclovía"
+   ]
+  },
+  {
+   "n": 56,
+   "titulo": "Feria del Café Andino",
+   "texto": "En el Alto Andino, las fincas cafeteras celebran cada año la Feria del Café con catas, música y bailes. Los repartidores de EMSAY llegan con paquetes de revistas y regresan con bolsas de grano. El aroma llena el valle, y hasta el burro del lugar luce un delantal elegante.",
+   "seccion": "Eventos",
+   "lugares": [
+    "Alto Andino",
+    "EMSAY"
+   ]
+  },
+  {
+   "n": 57,
+   "titulo": "Diseñadores de portadas",
+   "texto": "Los diseñadores de portadas de EMSAY pasan horas escogiendo letras, fotos y colores. Cada semana, la portada debe contar una historia sin palabras. La favorita del año fue un dibujo de un buzón florecido. Los lectores la recortaron para decorar cuartos, escuelas y cafeterías.",
+   "seccion": "Editorial",
+   "lugares": [
+    "EMSAY"
+   ]
+  },
+  {
+   "n": 58,
+   "titulo": "Actriz y gato",
+   "texto": "La actriz Ámbar Delgado fue sorprendida ensayando con un gato de la imprenta que maúlla en do mayor. Ahora ambos preparan un dúo para la Feria del Libro. Ella asegura que él no tiene mal carácter: solo es un artista muy exigente con el público.",
+   "seccion": "Farándula",
+   "lugares": []
+  },
+  {
+   "n": 59,
+   "titulo": "Camión de mudanzas bloquea",
+   "texto": "Un camión de mudanzas se detuvo frente a la ferretería del Barrio Sakura, y los repartidores formaron una fila para pasar uno por uno. Nadie tocó la bocina: el conductor repartió galletas. La mudanza terminó en una hora, con un gran aplauso y cero tropiezos.",
+   "seccion": "Noticias",
+   "lugares": [
+    "Barrio Sakura"
+   ]
+  },
+  {
+   "n": 60,
+   "titulo": "Verne, vuelta al mundo",
+   "texto": "Julio Verne imaginó «La vuelta al mundo en ochenta días», donde Phileas Fogg apuesta a recorrer el planeta en tiempo récord. Aunque la historia se escribió hace más de un siglo, sigue siendo rápida y divertida. Perfecta lectura para quien ama el movimiento y los mapas.",
+   "seccion": "Libros",
+   "lugares": []
+  },
+  {
+   "n": 61,
+   "titulo": "Desfile de Mascotas",
+   "texto": "El Desfile de Mascotas llena la Avenida Neón de perros con corbata, gatos con capa y un loro con gafas de sol. Un jurado de niños reparte premios al más elegante y al más tranquilo. El Agente Pito dirige el tránsito con un silbato muy educado y una sonrisa enorme.",
+   "seccion": "Eventos",
+   "lugares": [
+    "Avenida Neón"
+   ]
+  },
+  {
+   "n": 62,
+   "titulo": "Reunión del lunes",
+   "texto": "Los lunes en EMSAY hay reunión con galletas. Cada quien cuenta lo que descubrió el fin de semana y propone un tema. La regla: nadie interrumpe al que habla, salvo el gato Tilde, que maúlla cuando algo le parece buena idea. Así nacen las mejores portadas.",
+   "seccion": "Editorial",
+   "lugares": [
+    "EMSAY"
+   ]
+  },
+  {
+   "n": 63,
+   "titulo": "Teo cambia de look",
+   "texto": "El futbolista Teo Ráfaga se tiñó el cabello de color verde cancha antes de la gran final, y dijo que era para confundir a los defensas. Ganó su equipo, pero los hinchas aseguran que fue por el peinado. Teo sonrió y prometió un próximo color: celeste cometa.",
+   "seccion": "Farándula",
+   "lugares": []
+  },
+  {
+   "n": 64,
+   "titulo": "Tiza negra",
+   "texto": "Una mañana, la ciclovía amaneció llena de baches pintados con tiza negra: huecos falsos que hacían frenar en seco a los repartidores. Alguien los dibujaba de noche para retrasarnos. El Agente Pito investigó, pero Maestra Freno sonrió: «Quien dibuja baches teme que lleguemos primero».",
+   "seccion": "Historia",
+   "lugares": [
+    "ciclovía"
+   ]
+  },
+  {
+   "n": 65,
+   "titulo": "Perros en la maratón",
+   "texto": "Doce perros se colaron en la Maratón de la Ciclovía y cruzaron la meta antes que los humanos. Los organizadores decidieron premiar a todos con una medalla de hueso. El ganador absoluto, un salchicha llamado Canelo, aseguró: «Todo fue gracias a mis patas largas».",
+   "seccion": "Noticias",
+   "lugares": []
+  },
+  {
+   "n": 66,
+   "titulo": "Frankenstein de Mary Shelley",
+   "texto": "Mary Shelley escribió «Frankenstein» siendo muy joven, durante unas vacaciones lluviosas. Es una novela sobre ciencia, soledad y la responsabilidad de crear. No es solo una historia de miedo: también habla de la ternura que todos necesitamos. Léela con luz encendida y una taza caliente cerca.",
+   "seccion": "Libros",
+   "lugares": []
+  },
+  {
+   "n": 67,
+   "titulo": "Concierto en el Puente",
+   "texto": "Cada primer viernes del mes, músicos de todos los barrios tocan en el Puente del Río Mundo. Se mezclan guitarras, arpas, tamboras y flautas de bambú. El público escucha sentado en el suelo, y los repartidores aprovechan para soltar el manubrio y bailar un ratito.",
+   "seccion": "Eventos",
+   "lugares": [
+    "Puente del Río Mundo"
+   ]
+  },
+  {
+   "n": 68,
+   "titulo": "Cuadro de honor",
+   "texto": "En la entrada de EMSAY hay un cuadro de honor con los nombres de los repartidores más constantes. Para entrar no hace falta ser veloz, sino fiel: llegar siempre, con lluvia, con sol y con cuesta. Al final del año, se añaden nombres nuevos con letras doradas.",
+   "seccion": "Editorial",
+   "lugares": [
+    "EMSAY"
+   ]
+  },
+  {
+   "n": 69,
+   "titulo": "Concierto sobre ruedas",
+   "texto": "La banda Los Rodantes tocó su concierto completo sobre una plataforma con ruedas que recorrió la ciclovía durante tres horas. El baterista se mareó, el bajista se sonrojó y la cantante pidió más velocidad. Los repartidores aplaudieron al pasar, entregando revistas a ritmo de ska.",
+   "seccion": "Farándula",
+   "lugares": [
+    "ciclovía"
+   ]
+  },
+  {
+   "n": 70,
+   "titulo": "Bache bautizado",
+   "texto": "El bache más famoso del Alto Andino, apodado «El Abuelo», fue reparado por la cuadrilla municipal. Los vecinos organizaron una pequeña despedida con pastel de guayaba. Un niño preguntó dónde irían los baches jubilados, y el alcalde respondió: «A descansar en el cielo de los asfaltos».",
+   "seccion": "Noticias",
+   "lugares": [
+    "Alto Andino"
+   ]
+  },
+  {
+   "n": 71,
+   "titulo": "El Principito",
+   "texto": "Antoine de Saint-Exupéry fue aviador y escribió «El Principito», un cuento sobre un niño de otro planeta que aprende lo que importa. «Lo esencial es invisible a los ojos», dice el zorro. Es un libro corto que se lee en una tarde y se recuerda toda la vida.",
+   "seccion": "Libros",
+   "lugares": []
+  },
+  {
+   "n": 72,
+   "titulo": "Olimpiada de Trucos",
+   "texto": "La Olimpiada de Trucos reunió a skaters, patinadores y monociclistas en la zona libre de la ciclovía. Ollie ejecutó un giro doble que dejó al público sin aliento. Los jueces, con tarjetas de colores, premiaron la creatividad más que la altura. Hubo abrazos, aplausos y mucha limonada.",
+   "seccion": "Eventos",
+   "lugares": [
+    "ciclovía"
+   ]
+  },
+  {
+   "n": 73,
+   "titulo": "La Tinta Gris",
+   "texto": "En el Bosque Nublado encontré una mancha extraña que se arrastraba sobre las calles: la Tinta Gris. Se come las palabras que nadie lee, y las dejaba desteñidas, como fotos viejas. Entendí el peligro: una historia que no se lee, poco a poco, se olvida hasta desaparecer.",
+   "seccion": "Historia",
+   "lugares": [
+    "Bosque Nublado"
+   ]
+  },
+  {
+   "n": 74,
+   "titulo": "Café de la madrugada",
+   "texto": "A las cuatro de la mañana, cuando la rotativa empieza a rodar, el cocinero Chucho prepara café para los impresores. Su receta es secreta, aunque todos sospechan que lleva canela. Dicen que con esa taza las letras salen más derechas y los chistes, más cortos.",
+   "seccion": "Editorial",
+   "lugares": []
+  },
+  {
+   "n": 75,
+   "titulo": "Romance en la heladería",
+   "texto": "Un chisme dulce: la pastelera Rosalía Canela y el piloto Marcos Alas fueron vistos compartiendo un helado de maracuyá en el Puerto Nórdico, con dos cucharas y una sola sonrisa. Ambos juran que solo hablaban de trabajo. Nadie les creyó, ni el helado, que se derritió de ternura.",
+   "seccion": "Farándula",
+   "lugares": [
+    "Puerto Nórdico"
+   ]
+  },
+  {
+   "n": 76,
+   "titulo": "Arcoíris sobre el río",
+   "texto": "Un arcoíris doble apareció sobre el Puente del Río Mundo tras la llovizna de mediodía. Los repartidores frenaron para admirarlo, y las entregas se retrasaron cinco minutos. Los lectores, al enterarse del motivo, respondieron con tarjetas de agradecimiento y bizcochos.",
+   "seccion": "Noticias",
+   "lugares": [
+    "Puente del Río Mundo"
+   ]
+  },
+  {
+   "n": 77,
+   "titulo": "Genji y las cartas",
+   "texto": "Murasaki Shikibu, dama de la corte japonesa del siglo once, escribió «La historia de Genji», considerada una de las primeras novelas del mundo. Está llena de cartas, poemas y paisajes. Es larga, pero se disfruta por capítulos, como quien reparte correo con paciencia y cariño.",
+   "seccion": "Libros",
+   "lugares": []
+  },
+  {
+   "n": 78,
+   "titulo": "Noche de Cuentacuentos",
+   "texto": "La Noche de Cuentacuentos transforma plazas y parques de Orbe en pequeños teatros al aire libre. Abuelos, niños y viajeros cuentan historias de lugares lejanos. Los oyentes votan con aplausos y el ganador recibe un gorro de cuentista, tejido por Doña Correo con lana de colores.",
+   "seccion": "Eventos",
+   "lugares": []
+  },
+  {
+   "n": 79,
+   "titulo": "El archivo de fotos",
+   "texto": "El archivo de fotografías de EMSAY guarda millones de imágenes: ferias, carnavales, perros y nubes. Los archivistas las ordenan con paciencia de relojero. Una foto muy querida muestra a Don Gustavo sonriendo sobre su bicicleta el día de la inauguración de la ciclovía.",
+   "seccion": "Editorial",
+   "lugares": [
+    "EMSAY",
+    "ciclovía"
+   ]
+  },
+  {
+   "n": 80,
+   "titulo": "Estreno con estornudos",
+   "texto": "El estreno de la película «La Bruma Cantora» se vio interrumpido por una ola de estornudos: la actriz principal usó pimienta real en una escena. El director dijo que la risa del público fue mejor que cualquier aplauso. La película sigue en cartelera, ahora con pañuelos gratis.",
+   "seccion": "Farándula",
+   "lugares": []
+  },
+  {
+   "n": 81,
+   "titulo": "Reparto en jetpack",
+   "texto": "Capitana Cometa realizó la primera entrega con jetpack desde la torre de la redacción hasta una azotea en Pequeña Lagos. Aterrizó suave y entregó la revista antes de que el cartero terminara su café. Pidió disculpas al gorrión que se asustó con el despegue.",
+   "seccion": "Noticias",
+   "lugares": [
+    "Pequeña Lagos"
+   ]
+  },
+  {
+   "n": 82,
+   "titulo": "Un metro por lector",
+   "texto": "Descubrimos algo asombroso: cada vez que entregaba una revista a tiempo y alguien la leía, la Tinta Gris retrocedía un metro. Un metro por lector. Todo el equipo entendió el plan: repartir más rápido y mejor, porque cada lector abierto es un pedacito de ciudad que se salva.",
+   "seccion": "Historia",
+   "lugares": []
+  },
+  {
+   "n": 83,
+   "titulo": "Bashō y el camino",
+   "texto": "Matsuo Bashō, poeta japonés, recorrió caminos a pie escribiendo haikus, poemas breves como un suspiro. En «Sendas de Oku» narra su viaje con calma y asombro. Es un libro perfecto para quienes aman rodar, caminar o simplemente mirar una rana saltar al estanque.",
+   "seccion": "Libros",
+   "lugares": []
+  },
+  {
+   "n": 84,
+   "titulo": "Festival de Jardines",
+   "texto": "El Festival de Jardines inunda el Bosque Nublado de flores y música suave. Cada barrio presenta su jardín: el Malecón trae palmeras, la Medina, fuentes, y el Barrio Sakura, cerezos. Los visitantes recorren los senderos en bici despacito, para no pisar ni una mariposa.",
+   "seccion": "Eventos",
+   "lugares": [
+    "Malecón",
+    "Medina",
+    "Barrio Sakura",
+    "Bosque Nublado"
+   ]
+  },
+  {
+   "n": 85,
+   "titulo": "Cómo reparar un buzón",
+   "texto": "Consejo de la sección de oficios: si un buzón se atasca, no lo golpees; ábrelo con suavidad, revisa la bisagra y échale una gota de aceite. Así lo enseña el taller de EMSAY. Un buzón contento recibe mejor las revistas, y las abuelas dejan galletas encima.",
+   "seccion": "Editorial",
+   "lugares": [
+    "EMSAY"
+   ]
+  },
+  {
+   "n": 86,
+   "titulo": "La campeona del hula-hula",
+   "texto": "Inés Aro, estrella de la ciclovía, mantuvo un hula-hula girando durante la carrera completa de la Avenida Neón, mientras patinaba hacia atrás. Dice que su secreto es no mirar el aro, sino mirar hacia adelante. Los jueces quedaron sin palabras, y los vendedores de limonada, sin vasos.",
+   "seccion": "Farándula",
+   "lugares": [
+    "Avenida Neón",
+    "ciclovía"
+   ]
+  },
+  {
+   "n": 87,
+   "titulo": "Escuela de frenos",
+   "texto": "La Maestra Freno abrió un curso gratuito de frenado seguro en el Bosque Nublado. En su primera clase hubo cincuenta alumnos y ninguna rodilla raspada. «Frenar a tiempo también es llegar», repite ella. Las inscripciones siguen abiertas, con casco prestado para los olvidadizos.",
+   "seccion": "Noticias",
+   "lugares": [
+    "Bosque Nublado"
+   ]
+  },
+  {
+   "n": 88,
+   "titulo": "Li Bai, luna",
+   "texto": "Li Bai fue un poeta chino de la dinastía Tang que escribía a la luz de la luna y brindaba con su sombra. Sus versos hablan de amistad, viajes y nostalgia. Para leerlo basta un balcón de la Medina y un té tibio. La luna, dice, siempre acompaña a los viajeros.",
+   "seccion": "Libros",
+   "lugares": [
+    "Medina"
+   ]
+  },
+  {
+   "n": 89,
+   "titulo": "Carrera de Carritos",
+   "texto": "En la Carrera de Carritos, los vecinos arman vehículos de cartón sin motor y los lanzan cuesta abajo por el Alto Andino. Algunos ruedan lejos y otros apenas se mueven, pero todos hacen reír. Gana el más original; este año, un carrito en forma de sándwich.",
+   "seccion": "Eventos",
+   "lugares": [
+    "Alto Andino"
+   ]
+  },
+  {
+   "n": 90,
+   "titulo": "El tablón de anuncios",
+   "texto": "En el tablón de anuncios de EMSAY aparecen notas curiosas: «Se busca paraguas azul», «Se cambia bici por piano», «Gracias, repartidor de la gorra verde». Cada semana, el tablón es el rincón más leído de la redacción, aunque no tenga fotos ni titulares.",
+   "seccion": "Editorial",
+   "lugares": [
+    "EMSAY"
+   ]
+  },
+  {
+   "n": 91,
+   "titulo": "Kilómetro Cero",
+   "texto": "Llegué por fin al Kilómetro Cero, donde la ciclovía se cruza consigo misma. Allí esperaba una bicicleta antigua, con una nota atada al manubrio: «La revista nunca fue mía. Es de quien la reparte. Sigue rodando». Reconocí la letra inclinada de Don Gustavo y me temblaron las rodillas.",
+   "seccion": "Historia",
+   "lugares": [
+    "Kilómetro Cero",
+    "ciclovía"
+   ]
+  },
+  {
+   "n": 92,
+   "titulo": "Mariachi andino sorpresa",
+   "texto": "Una banda mezcla de mariachi y charango cautivó al Alto Andino con una serenata para las vacas. Las vacas aplaudieron moviendo la cola, o eso dijo el mayoral. El cantante principal, Chuy Quena, confesó que ensayaba para conquistar a la maestra de baile.",
+   "seccion": "Farándula",
+   "lugares": [
+    "Alto Andino"
+   ]
+  },
+  {
+   "n": 93,
+   "titulo": "Cartas a tiempo",
+   "texto": "El correo EMSAY informó que el noventa y ocho por ciento de las cartas llegaron a tiempo esta semana. Doña Correo celebró con una torta de limón. El dos por ciento restante se perdió en un buzón con candado, y ya fue liberado con gran dignidad.",
+   "seccion": "Noticias",
+   "lugares": [
+    "EMSAY"
+   ]
+  },
+  {
+   "n": 94,
+   "titulo": "Tagore y la voz",
+   "texto": "Rabindranath Tagore, poeta bengalí, ganó el Nobel por «Gitanjali», un libro de canciones y plegarias. También escribió cuentos para niños y fundó una escuela abierta al aire libre. Sus palabras suenan como un río manso. Para leer cuando necesites calma tras una larga jornada.",
+   "seccion": "Libros",
+   "lugares": []
+  },
+  {
+   "n": 95,
+   "titulo": "Cine al aire",
+   "texto": "La Muestra de Cine al Aire proyecta películas sobre una pantalla gigante en el Malecón del Caribe. El público trae cobijas, canguil y a veces un perro dormilón. Esta noche, las películas son de todas las culturas, con subtítulos y mucha curiosidad.",
+   "seccion": "Eventos",
+   "lugares": [
+    "Malecón"
+   ]
+  },
+  {
+   "n": 96,
+   "titulo": "Taller de bicicletas",
+   "texto": "El taller de bicicletas de EMSAY repara llantas, cadenas y timbres para los repartidores. El mecánico, Don Lucho, afina los frenos con una oreja pegada al metal. Dice que cada bici tiene su voz y que aprendió a oírla con los años.",
+   "seccion": "Editorial",
+   "lugares": [
+    "EMSAY"
+   ]
+  },
+  {
+   "n": 97,
+   "titulo": "Fashion week de cascos",
+   "texto": "La Semana de la Moda de Orbe presentó los cascos más elegantes del año, con plumas, espejos y hasta una maceta con flores. La diseñadora Xiomara Brillo defendió la seguridad: «Lo importante es proteger la cabeza, y que además se vea fabulosa».",
+   "seccion": "Farándula",
+   "lugares": []
+  },
+  {
+   "n": 98,
+   "titulo": "Cometa gigante vence viento",
+   "texto": "Un cometa de veinte metros, diseñado por estudiantes del Alto Andino, voló sin parar por tres horas sobre Orbe. Cuando por fin aterrizó, los niños lo abrazaron como a un gigante dormido. Prometen volar uno aún mayor, siempre que el viento acepte la invitación.",
+   "seccion": "Noticias",
+   "lugares": [
+    "Alto Andino"
+   ]
+  },
+  {
+   "n": 99,
+   "titulo": "Rumi, poeta del giro",
+   "texto": "Rumi, poeta persa del siglo trece, escribió versos sobre el amor y la búsqueda interior. De su tradición nacieron los derviches giróvagos, que bailan girando como ruedas. Léelo despacio: sus poemas invitan a dejar la prisa y a buscar lo que de verdad importa.",
+   "seccion": "Libros",
+   "lugares": []
+  },
+  {
+   "n": 100,
+   "titulo": "Sin fin",
+   "texto": "La rotativa volvió a imprimir, con tinta fresca y palabras de sobra. Mientras alguien ruede con una historia que contar, EMSAY saldrá cada semana. A veces, al atardecer, veo una bicicleta antigua doblar la esquina de un carril lejano: Don Gustavo sigue repartiendo. Y yo, claro, sigo rodando.",
+   "seccion": "Historia",
+   "lugares": [
+    "EMSAY"
+   ]
+  },
+  {
+   "n": 101,
+   "titulo": "Día del Repartidor",
+   "texto": "El Día del Repartidor, Orbe agradece a quienes llevan cartas, revistas y paquetes por la ciudad. Los vecinos dejan frutas en los buzones y notas de aprecio. Doña Correo entrega medallas de cartón y un abrazo largo. Hasta los rivales se saludan con apretón de manos.",
+   "seccion": "Eventos",
+   "lugares": []
+  },
+  {
+   "n": 102,
+   "titulo": "Aprendices en práctica",
+   "texto": "Cada verano llegan aprendices a EMSAY: escriben titulares, doblan periódicos y reparten revistas a pie. Su primera tarea es leer cinco ediciones viejas. La segunda, escribir la carta de un lector imaginario. Muchos regresan años después convertidos en redactores, correctores o repartidores veloces.",
+   "seccion": "Editorial",
+   "lugares": [
+    "EMSAY"
+   ]
+  },
+  {
+   "n": 103,
+   "titulo": "Susurros del jurado",
+   "texto": "Durante el concurso de talentos, un jurado famoso lloró de risa con un acto de malabares con huevos duros. El concursante, Beto Ojitos, ganó el premio sin romper ningún huevo ni la solemnidad. Después se comió la evidencia con sal, pan y mucha cortesía.",
+   "seccion": "Farándula",
+   "lugares": []
+  },
+  {
+   "n": 104,
+   "titulo": "Cierre por baile",
+   "texto": "Un tramo de la Avenida Neón cerró varias horas porque un grupo de bailarines ocupó los cuatro carriles con una coreografía espontánea. El Agente Pito aplaudió y desvió el tránsito sonriendo. Al final, todos bailaron un poco, incluso los semáforos, con luces intermitentes.",
+   "seccion": "Noticias",
+   "lugares": [
+    "Avenida Neón"
+   ]
+  },
+  {
+   "n": 105,
+   "titulo": "Achebe y la memoria",
+   "texto": "Chinua Achebe, escritor nigeriano, publicó «Todo se desmorona», novela sobre un pueblo igbo y la llegada de los cambios. Con respeto y claridad, muestra cómo viven las comunidades que cuentan sus propias historias. Es un libro necesario para entender que cada voz merece ser escuchada.",
+   "seccion": "Libros",
+   "lugares": []
+  },
+  {
+   "n": 106,
+   "titulo": "Fiesta del Río",
+   "texto": "La Fiesta del Río une a los habitantes de Pequeña Lagos con los del Puerto Nórdico en una gran comida compartida. Hay pescado, plátano, galletas de jengibre y música de tambores. La ciclovía se cierra por unas horas para que las mesas lleguen hasta la orilla.",
+   "seccion": "Eventos",
+   "lugares": [
+    "Pequeña Lagos",
+    "Puerto Nórdico",
+    "ciclovía"
+   ]
+  },
+  {
+   "n": 107,
+   "titulo": "Reloj adelantado",
+   "texto": "El reloj de la entrada de EMSAY lleva diez años marcando la misma hora extra: cinco minutos adelantado. Nadie se atreve a corregirlo. Dicen que Don Gustavo lo ajustó así para que nadie llegara tarde a repartir. Cada mañana, los repartidores lo saludan al pasar, como a un viejo amigo.",
+   "seccion": "Editorial",
+   "lugares": [
+    "EMSAY"
+   ]
+  },
+  {
+   "n": 108,
+   "titulo": "Gala de los Pedales",
+   "texto": "La Gala de los Pedales de Oro premió a los mejores artistas del año. El presentador, Ignacio Timbre, se tropezó con la alfombra y dijo: «Así se abre una gala». El público lo ovacionó de pie, y la alfombra pidió disculpas por no avisar del escalón.",
+   "seccion": "Farándula",
+   "lugares": []
+  },
+  {
+   "n": 109,
+   "titulo": "Alerta de charcos",
+   "texto": "El servicio de clima de Orbe avisó que habrá charcos medianos en la zona de Pequeña Lagos esta tarde. Se recomienda usar botas, saltar con cuidado y no pisar al pato que vive ahí. Si ve al pato molesto, retroceda y pídale permiso por la derecha.",
+   "seccion": "Noticias",
+   "lugares": [
+    "Pequeña Lagos"
+   ]
+  },
+  {
+   "n": 110,
+   "titulo": "Mahfuz y El Cairo",
+   "texto": "Naguib Mahfuz, escritor egipcio y Nobel de Literatura, retrató con cariño las calles de El Cairo en su «Trilogía». Sus personajes viven, aman y discuten en callejones llenos de sabor. Leerlo es como pasear por una ciudad vieja, y conocer a sus vecinos.",
+   "seccion": "Libros",
+   "lugares": []
+  },
+  {
+   "n": 111,
+   "titulo": "Feria de Inventos",
+   "texto": "La Feria de Inventos de Orbe exhibe máquinas curiosas: una bici que toca música, un casco con luz de lectura, un buzón que dice gracias. Los niños votan por sus favoritos. Ganó un sombrero paraguas con ventilador, aunque el jurado reconoció que gira un poco de más.",
+   "seccion": "Eventos",
+   "lugares": []
+  },
+  {
+   "n": 112,
+   "titulo": "Cena de fin",
+   "texto": "La cena de fin de año de EMSAY reúne a impresores, redactores, correctores y repartidores en una mesa larguísima. Hay pavo, arroz, ensalada y un brindis con jugo de maracuyá. Antes del postre, alguien lee en voz alta la carta de un lector, y todos se quedan en silencio.",
+   "seccion": "Editorial",
+   "lugares": [
+    "EMSAY"
+   ]
+  }
+ ],
+ "fuente": {
+  "origen": "Run Scooter 2.5.x (RunRunZero 89ed95f)",
+  "tabla": "RunRunZero/src/story.js:2"
+ }
+}

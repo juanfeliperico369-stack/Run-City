@@ -1,0 +1,370 @@
+{
+  "version": 1,
+  "juego": "Run City",
+  "descripcion": "Catálogo estructurado de las 10 misiones cortas (3 a 5 minutos) del prólogo en Orbe, la bajada por Las Palmas, la llegada al Valle de Aburrá y la exploración acuática en Guatapé.",
+  "misiones": [
+    {
+      "id": "M-01",
+      "capitulo": 1,
+      "region": "orbe",
+      "nombre": "Tinta fresca en el Malecón",
+      "duracion_min": 3,
+      "sectores": [
+        "C2",
+        "D3",
+        "D4"
+      ],
+      "nodos_ruta": [
+        "n_km0",
+        "n_puente_n",
+        "n_puente_s",
+        "n_alameda_n",
+        "n_malecon_e"
+      ],
+      "personajes": [
+        "Editora de EMSAY",
+        "Doña Correo"
+      ],
+      "objetivo": "Recoge 12 páginas perdidas y completa 3 entregas en la ciclovía coral antes de que el viento las lleve al mar.",
+      "mecanica_principal": "Aceleración arcade, curvas abiertas y entregas con aro verde.",
+      "dialogos_ids": [
+        "orbe_01",
+        "orbe_02",
+        "orbe_03",
+        "orbe_04",
+        "orbe_05",
+        "orbe_06",
+        "orbe_07"
+      ],
+      "desbloquea_pista": "orbe_pista_01",
+      "recompensas": {
+        "paginas": 40
+      }
+    },
+    {
+      "id": "M-02",
+      "capitulo": 1,
+      "region": "orbe",
+      "nombre": "Pulso del Puente",
+      "duracion_min": 3.5,
+      "sectores": [
+        "C2",
+        "C3",
+        "B2"
+      ],
+      "nodos_ruta": [
+        "n_km0",
+        "n_puente_n",
+        "n_puente_s",
+        "n_lagos_can",
+        "n_brujula"
+      ],
+      "personajes": [
+        "Editora de EMSAY",
+        "Maestra Freno"
+      ],
+      "objetivo": "Cruza el Puente del Río Mundo y entrega tres paquetes. Frena ante los semáforos en rojo y espera la luz verde.",
+      "mecanica_principal": "Conciencia vial en semáforos en rojo, frenado preciso y pasos a distinto nivel.",
+      "dialogos_ids": [
+        "orbe_08",
+        "orbe_09",
+        "orbe_10"
+      ],
+      "desbloquea_pista": "orbe_pista_02",
+      "recompensas": {
+        "paginas": 60
+      }
+    },
+    {
+      "id": "M-03",
+      "capitulo": 1,
+      "region": "orbe",
+      "nombre": "Atajo entre contenedores",
+      "duracion_min": 4,
+      "sectores": [
+        "C3",
+        "B3",
+        "A3",
+        "A4",
+        "A2"
+      ],
+      "nodos_ruta": [
+        "n_puente_s",
+        "n_lagos_can",
+        "n_puerto_v",
+        "n_puerto_ata",
+        "n_costa_so",
+        "n_astillero"
+      ],
+      "personajes": [
+        "Editora de EMSAY",
+        "Kiko Parkour",
+        "Capitana Cometa"
+      ],
+      "objetivo": "Llega a Puerto Viejo y, desde allí, encuentra un camino hasta el Astillero antes de que se agote el reloj.",
+      "mecanica_principal": "Elección de ruta y gestión del tiempo; el reloj se reinicia sin perder páginas.",
+      "dialogos_ids": [
+        "orbe_11",
+        "orbe_12",
+        "orbe_13",
+        "orbe_14"
+      ],
+      "desbloquea_pista": "orbe_pista_03",
+      "recompensas": {
+        "paginas": 70
+      }
+    },
+    {
+      "id": "M-04",
+      "capitulo": 1,
+      "region": "orbe",
+      "nombre": "Bajada de la Colina del Viento",
+      "duracion_min": 4,
+      "sectores": [
+        "B1",
+        "C1",
+        "D1",
+        "D2",
+        "C2"
+      ],
+      "nodos_ruta": [
+        "n_loma_alta",
+        "n_mirador",
+        "n_colina_v",
+        "n_tinta_sak",
+        "n_km0"
+      ],
+      "personajes": [
+        "Editora de EMSAY",
+        "Entrenador Tito",
+        "Ollie",
+        "Don Gustavo"
+      ],
+      "objetivo": "Sube por las lomas del norte a recoger una plancha editorial y desciende controlando el freno antes de cada curva hasta la Rotativa.",
+      "mecanica_principal": "Ascenso, descenso, control del freno y entrega en la Rotativa.",
+      "dialogos_ids": [
+        "orbe_15",
+        "orbe_16",
+        "orbe_17",
+        "orbe_18",
+        "orbe_19",
+        "orbe_20"
+      ],
+      "desbloquea_pista": "orbe_pista_04",
+      "recompensas": {
+        "paginas": 90
+      }
+    },
+    {
+      "id": "M-05",
+      "capitulo": 1,
+      "region": "orbe",
+      "nombre": "Último llamado en la Terminal del Este",
+      "duracion_min": 5,
+      "sectores": [
+        "C2",
+        "D3",
+        "E2",
+        "E3",
+        "F3"
+      ],
+      "nodos_ruta": [
+        "n_km0",
+        "n_tinta_sak",
+        "n_parque_h",
+        "n_term_n",
+        "n_terminal_e"
+      ],
+      "personajes": [
+        "Editora de EMSAY",
+        "La Patinadora",
+        "Señor Lugares (sobre sellado)"
+      ],
+      "objetivo": "Cruza Orbe de punta a punta a toda velocidad y llega al Aeropuerto de Orbe antes del cierre del vuelo hacia Rionegro.",
+      "mecanica_principal": "Recorrido con reloj y escena de despedida; la llegada jugable a Rionegro corresponde a F3.",
+      "dialogos_ids": [
+        "orbe_21",
+        "orbe_22",
+        "orbe_23",
+        "orbe_24",
+        "orbe_25",
+        "orbe_26",
+        "orbe_27"
+      ],
+      "desbloquea_pista": "orbe_pista_05",
+      "recompensas": {
+        "paginas": 120
+      }
+    },
+    {
+      "id": "M-06",
+      "capitulo": 2,
+      "region": "las_palmas",
+      "nombre": "Bajada por Las Palmas",
+      "duracion_min": 4.5,
+      "sectores": [
+        "V1",
+        "V2"
+      ],
+      "nodos_ruta": [
+        "rionegro_terminal",
+        "alto_palmas",
+        "mirador_palmas",
+        "entrada_poblado"
+      ],
+      "personajes": [
+        "Señor Lugares"
+      ],
+      "objetivo": "Desciende los 4,5 km desde Rionegro por Las Palmas en bicicleta apoyándote en los peraltes hasta llegar al Valle de Aburrá.",
+      "mecanica_principal": "Impulso por pendiente (1.35x), peraltes de 12 grados, neblina low-poly LOD y HUD adaptativo.",
+      "dialogos_ids": [
+        "palmas_01",
+        "palmas_02",
+        "palmas_03",
+        "palmas_04",
+        "palmas_05",
+        "palmas_06"
+      ],
+      "recompensas": {
+        "paginas": 12,
+        "hojas": 110,
+        "creditos": 450
+      }
+    },
+    {
+      "id": "M-07",
+      "capitulo": 2,
+      "region": "valle",
+      "nombre": "Estación por Estación",
+      "duracion_min": 4,
+      "sectores": [
+        "zona_centro",
+        "zona_eje_civico",
+        "zona_parques_rio"
+      ],
+      "nodos_ruta": [
+        "est_bicis_01",
+        "est_bicis_02",
+        "est_bicis_03",
+        "est_bicis_04"
+      ],
+      "personajes": [
+        "Gómez"
+      ],
+      "objetivo": "Regístrate en Las Bicis, enlaza cuatro estaciones azules y entrega la primera edición local de EMSAY antes de la hora pico.",
+      "mecanica_principal": "Red de ciclorrutas del valle, préstamos en estaciones y obtención de Hojas para seguridad vial.",
+      "dialogos_ids": [
+        "valle_01",
+        "valle_02",
+        "valle_03",
+        "valle_04"
+      ],
+      "recompensas": {
+        "paginas": 10,
+        "hojas": 90,
+        "creditos": 350
+      }
+    },
+    {
+      "id": "M-08",
+      "capitulo": 2,
+      "region": "valle",
+      "nombre": "Como Relojito",
+      "duracion_min": 4,
+      "sectores": [
+        "zona_centro",
+        "zona_distrito_norte"
+      ],
+      "nodos_ruta": [
+        "est_san_antonio",
+        "est_parque_berrio",
+        "est_universidad"
+      ],
+      "personajes": [
+        "Rosalba"
+      ],
+      "objetivo": "Coordina una entrega exprés combinando rodada y transbordo puntual en una estación elevada de El Transporte Público.",
+      "mecanica_principal": "Transbordos intermodales y bonificación de Créditos por puntualidad.",
+      "dialogos_ids": [
+        "valle_05",
+        "valle_06",
+        "valle_07",
+        "valle_08"
+      ],
+      "recompensas": {
+        "paginas": 10,
+        "hojas": 90,
+        "creditos": 380
+      }
+    },
+    {
+      "id": "M-09",
+      "capitulo": 2,
+      "region": "valle",
+      "nombre": "Doble Pulso del Valle",
+      "duracion_min": 5,
+      "sectores": [
+        "zona_ciudad_del_rio",
+        "zona_puente_4_sur",
+        "zona_atanasio"
+      ],
+      "nodos_ruta": [
+        "est_industriales",
+        "puente_4sur",
+        "estadio_ciclo"
+      ],
+      "personajes": [
+        "Señor Lugares",
+        "Gómez",
+        "Rosalba"
+      ],
+      "objetivo": "Combina atajos de Las Bicis y corredores de El Transporte Público para rescatar una edición especial dispersa por el valle.",
+      "mecanica_principal": "Dominio libre de las dos redes urbanas y las 3 monedas.",
+      "dialogos_ids": [
+        "valle_09",
+        "valle_10",
+        "valle_11"
+      ],
+      "recompensas": {
+        "paginas": 14,
+        "hojas": 130,
+        "creditos": 520
+      }
+    },
+    {
+      "id": "M-10",
+      "capitulo": 3,
+      "region": "guatape",
+      "nombre": "Páginas sobre el Agua",
+      "duracion_min": 4,
+      "sectores": [
+        "guatape_malecon",
+        "guatape_penon",
+        "guatape_islotes"
+      ],
+      "nodos_ruta": [
+        "muelle_zocalos",
+        "boya_01",
+        "isla_penon",
+        "cala_norte"
+      ],
+      "personajes": [
+        "Señor Lugares",
+        "Editora de EMSAY"
+      ],
+      "objetivo": "Estrena un vehículo acuático ligero, rodea los islotes del embalse y rescata páginas selladas flotantes entre las boyas.",
+      "mecanica_principal": "Navegación arcade con deriva sobre agua y estelas triangulares blancas.",
+      "dialogos_ids": [
+        "guatape_01",
+        "guatape_02",
+        "guatape_03",
+        "guatape_04"
+      ],
+      "recompensas": {
+        "paginas": 12,
+        "hojas": 100,
+        "creditos": 480
+      }
+    }
+  ]
+}

@@ -1,0 +1,326 @@
+[
+  {
+    "id": "orbe_01",
+    "personaje": "Editora de EMSAY",
+    "texto": "¡Despierta, mensajero! La rotativa amaneció en blanco con una nota que dice «Las palabras se fueron a rodar» y una brisa brava regó media edición por toda la isla.",
+    "escena": "orbe_sede_emsay_inicio"
+  },
+  {
+    "id": "orbe_02",
+    "personaje": "Editora de EMSAY",
+    "texto": "Aquí en Orbe las noticias no esperan. Sube a tu vehículo, sigue la ciclovía coral desde el Kilómetro Cero y rescata esas páginas antes de que lleguen al mar.",
+    "escena": "orbe_sede_emsay_inicio"
+  },
+  {
+    "id": "orbe_03",
+    "personaje": "Doña Correo",
+    "texto": "Una carta a tiempo vale por dos, mijo. Antes de salir, revisa la ruta, los frenos y la sonrisa: cuando pases frente a un buzón con el aro en verde, lanza la entrega.",
+    "escena": "orbe_sede_emsay_inicio"
+  },
+  {
+    "id": "orbe_04",
+    "personaje": "Editora de EMSAY",
+    "texto": "Las páginas de la edición marcan el camino por las ciclorrutas. Recógelas sin perder el control y sigue hacia el Malecón del Caribe.",
+    "escena": "orbe_m01_malecon"
+  },
+  {
+    "id": "orbe_05",
+    "personaje": "Editora de EMSAY",
+    "texto": "¡Así se rueda! Recuperaste las páginas de la edición y completaste las entregas del Malecón.",
+    "escena": "orbe_m01_cierre"
+  },
+  {
+    "id": "orbe_06",
+    "personaje": "Nota misteriosa",
+    "texto": "«Una página doblada apunta siempre hacia donde el camino se pone interesante. Buen arranque, repartidor. — El Señor Lugares».",
+    "escena": "orbe_pista_01"
+  },
+  {
+    "id": "orbe_07",
+    "personaje": "Editora de EMSAY",
+    "texto": "¿Otra nota firmada por el Señor Lugares? Su despacho queda en EMSAY, pero lleva semanas preparando algo grande fuera de la isla.",
+    "escena": "orbe_pista_01"
+  },
+  {
+    "id": "orbe_08",
+    "personaje": "Editora de EMSAY",
+    "texto": "Ahora te necesito al otro lado del Río Mundo. Fíjate en los semáforos de cada cruce antes de seguir.",
+    "escena": "orbe_m02_puente"
+  },
+  {
+    "id": "orbe_09",
+    "personaje": "Maestra Freno",
+    "texto": "Frenar a tiempo también es ganar. Si el cruce está en rojo, espera el verde: así cuidas a los peatones.",
+    "escena": "orbe_m02_puente"
+  },
+  {
+    "id": "orbe_10",
+    "personaje": "Nota misteriosa",
+    "texto": "«Cruzar un río es fácil; lo bueno empieza cuando un valle entero se estira entre montañas. Mira el relieve de la placa. — El Señor Lugares».",
+    "escena": "orbe_pista_02"
+  },
+  {
+    "id": "orbe_11",
+    "personaje": "Kiko Parkour",
+    "texto": "Si hay muro, hay camino. Por los canales de Pequeña Lagos y los muelles del puerto los callejones se angostan, pero ahí están los mejores atajos.",
+    "escena": "orbe_m03_puerto"
+  },
+  {
+    "id": "orbe_12",
+    "personaje": "Editora de EMSAY",
+    "texto": "En Puerto Viejo hay más de una forma de llegar al Astillero. El camino ancho es tranquilo; explora los pasillos si buscas un atajo.",
+    "escena": "orbe_m03_puerto"
+  },
+  {
+    "id": "orbe_13",
+    "personaje": "Capitana Cometa",
+    "texto": "¿Atajo? Mejor con buen impulso. Decide con cuidado en las bifurcaciones y llega al Astillero antes de que termine el tiempo.",
+    "escena": "orbe_m03_puerto"
+  },
+  {
+    "id": "orbe_14",
+    "personaje": "Recorte archivado",
+    "texto": "«Crónica del continente: en aquel valle las bicicletas comunitarias y los trenes elevados comparten el ritmo de millones de pasos. — Archivo del Señor Lugares».",
+    "escena": "orbe_pista_03"
+  },
+  {
+    "id": "orbe_15",
+    "personaje": "Entrenador Tito",
+    "texto": "Respira, pedalea, repite. Para subir a Loma Alta y al Mirador del Río administra el aliento; el impulso se entrena un metro a la vez.",
+    "escena": "orbe_m04_lomas"
+  },
+  {
+    "id": "orbe_16",
+    "personaje": "Editora de EMSAY",
+    "texto": "Nos falta una edición especial arriba, en el Mirador del Río. Sube por el Bosque Nublado y baja por Colina del Viento sin perder el control.",
+    "escena": "orbe_m04_lomas"
+  },
+  {
+    "id": "orbe_17",
+    "personaje": "Ollie",
+    "texto": "Cada baranda es una página en blanco. En el Barrio Sakura, busca tu propia línea y mantén el control de las ruedas.",
+    "escena": "orbe_m04_lomas"
+  },
+  {
+    "id": "orbe_18",
+    "personaje": "Editora de EMSAY",
+    "texto": "Siente esa bajada: frena antes de la curva, no en la mitad. Ese truco te va a servir más pronto de lo que crees.",
+    "escena": "orbe_m04_lomas"
+  },
+  {
+    "id": "orbe_19",
+    "personaje": "Letrero de madera",
+    "texto": "«Si esta loma te pareció larga, prepárate para bajar desde las nubes. Sigue el viento hacia el este. — El Señor Lugares».",
+    "escena": "orbe_pista_04"
+  },
+  {
+    "id": "orbe_20",
+    "personaje": "Don Gustavo (nota en el Kilómetro Cero)",
+    "texto": "«La revista nunca fue mía. Es de quien la reparte. Cuando una ciudad aprende a leer sus calles, es hora de llevar las páginas a un nuevo valle».",
+    "escena": "orbe_km_cero"
+  },
+  {
+    "id": "orbe_21",
+    "personaje": "Editora de EMSAY",
+    "texto": "¡Alto todo! Detén las ruedas un segundo porque acaba de entrar el boletín más grande en la historia de EMSAY.",
+    "escena": "orbe_noticia_sede"
+  },
+  {
+    "id": "orbe_22",
+    "personaje": "Editora de EMSAY",
+    "texto": "¡Nos expandimos a tierra firme! EMSAY abre sede nueva en el Valle de Aburrá, rodeado de montañas, ciclorrutas y barrios que nunca duermen.",
+    "escena": "orbe_noticia_sede"
+  },
+  {
+    "id": "orbe_23",
+    "personaje": "La Patinadora",
+    "texto": "¡Esto no es una carrera, es una conversación entre ciudades! Cruza la Avenida Neón a toda marcha, que el avión de correo ya prendió motores.",
+    "escena": "orbe_m05_aeropuerto"
+  },
+  {
+    "id": "orbe_24",
+    "personaje": "Editora de EMSAY",
+    "texto": "Y adivina a quién elegimos para abrir ruta allá: a ti. Cruza Orbe de punta a punta y llega al aeropuerto antes de que cierren el embarque.",
+    "escena": "orbe_m05_aeropuerto"
+  },
+  {
+    "id": "orbe_25",
+    "personaje": "Editora de EMSAY",
+    "texto": "Antes de subir al avión, toma este sobre. Apareció esta mañana sobre mi escritorio con tu nombre y la firma de siempre.",
+    "escena": "orbe_despedida_terminal"
+  },
+  {
+    "id": "orbe_26",
+    "personaje": "Señor Lugares (sobre sellado)",
+    "texto": "«Aterrizarás arriba, en Rionegro, con el aire frío pegándote en la cara. Te dejé una bicicleta lista. No tomes carro: baja por Las Palmas y conoce el valle como se debe».",
+    "escena": "orbe_despedida_terminal"
+  },
+  {
+    "id": "orbe_27",
+    "personaje": "Editora de EMSAY",
+    "texto": "Cuando llegues abajo busca a dos personas clave: Gómez, que dirige Las Bicis, y Rosalba, al frente de El Transporte Público. ¡Buen viaje, campeón!",
+    "escena": "orbe_despedida_terminal"
+  },
+  {
+    "id": "palmas_01",
+    "personaje": "Señor Lugares (radio)",
+    "texto": "Probando, probando… ¿me escuchas desde el aeropuerto de Rionegro? Bienvenido a las alturas. Ajusta el casco porque la bajada por Las Palmas es inolvidable.",
+    "escena": "rionegro_inicio_bajada"
+  },
+  {
+    "id": "palmas_02",
+    "personaje": "Señor Lugares (radio)",
+    "texto": "¡Epa! No vayas a quemar los frenos tan rápido. Deja que la gravedad haga lo suyo en esta recta, pero prepárate para cerrarte cuando veas el asfalto pintado de coral.",
+    "escena": "bajada_las_palmas_alta"
+  },
+  {
+    "id": "palmas_03",
+    "personaje": "Señor Lugares (radio)",
+    "texto": "Mantén la vista lejos en cada horquilla y apóyate en el peralte. Cuando se despeje la neblina de la montaña, mira hacia adelante.",
+    "escena": "las_palmas_descenso"
+  },
+  {
+    "id": "palmas_04",
+    "personaje": "Señor Lugares (radio)",
+    "texto": "Ahí lo tienes: el Valle de Aburrá… una cuna de ladrillo, río y lomas de Barbosa a Caldas. Abajo te espera la nueva sede de EMSAY, pero primero salgamos limpios de estas curvas.",
+    "escena": "bajada_las_palmas_vista"
+  },
+  {
+    "id": "palmas_05",
+    "personaje": "Señor Lugares (radio)",
+    "texto": "Cada ladera guarda páginas perdidas, atajos y gente dispuesta a rodar contigo. Frena suave al entrar a la ciudad.",
+    "escena": "las_palmas_mirador"
+  },
+  {
+    "id": "palmas_06",
+    "personaje": "Señor Lugares",
+    "texto": "Excelente descenso, viajero. Por fin nos vemos cara a cara. Yo soy el Señor Lugares, y te voy a presentar a quienes mueven este valle todos los días.",
+    "escena": "las_palmas_llegada_valle"
+  },
+  {
+    "id": "valle_01",
+    "personaje": "Gómez",
+    "texto": "¡Quiubo, parce! Así que tú eres el famoso repartidor que nos mandó EMSAY desde Orbe. Bajar por Las Palmas en bici ya te da respeto por aquí.",
+    "escena": "valle_encuentro_gomez"
+  },
+  {
+    "id": "valle_02",
+    "personaje": "Gómez",
+    "texto": "Soy Gómez y llevo las riendas de Las Bicis. Si quieres cruzar el valle sin trancón y ganar hojas para tus implementos de seguridad, estas estaciones azules son tu casa.",
+    "escena": "valle_encuentro_gomez"
+  },
+  {
+    "id": "valle_03",
+    "personaje": "Gómez",
+    "texto": "Vamos a probar esas piernas: regístrate, recorre cuatro estaciones de Las Bicis y entrega la primera edición local antes de que se llene la avenida.",
+    "escena": "valle_m07_inicio"
+  },
+  {
+    "id": "valle_04",
+    "personaje": "Gómez",
+    "texto": "¡Qué ritmo trajiste de la isla! Ya tienes pase libre en Las Bicis. Ahora ve a saludar a Rosalba en la estación elevada antes de que diga que te acaparé.",
+    "escena": "valle_m07_cierre"
+  },
+  {
+    "id": "valle_05",
+    "personaje": "Rosalba",
+    "texto": "Por fin apareces, mijo. Gómez siempre jura que todo el valle se mueve a puro pedal, pero la columna vertebral de esta ciudad pasa por mis rieles.",
+    "escena": "valle_encuentro_rosalba"
+  },
+  {
+    "id": "valle_06",
+    "personaje": "Rosalba",
+    "texto": "Mucho gusto, soy Rosalba, directora de El Transporte Público. Aquí cada tren, cada cable de ladera, cada tranvía y cada bus articulado marcha como un relojito.",
+    "escena": "valle_encuentro_rosalba"
+  },
+  {
+    "id": "valle_07",
+    "personaje": "Rosalba",
+    "texto": "Si EMSAY quiere llegar de punta a punta del valle sin atrasarse un segundo, tienes que conocer nuestras estaciones. Haz esta ruta exprés y gánate tus primeros créditos con puntualidad.",
+    "escena": "valle_m08_inicio"
+  },
+  {
+    "id": "valle_08",
+    "personaje": "Rosalba",
+    "texto": "Impecable, ni un segundo tarde. Ya puedes combinar nuestras líneas con las bicis de Gómez cuando necesites atravesar el valle entero.",
+    "escena": "valle_m08_cierre"
+  },
+  {
+    "id": "valle_09",
+    "personaje": "Señor Lugares",
+    "texto": "Ya conoces las tres llaves de Run City: las páginas de EMSAY para avanzar en la historia, las hojas de Las Bicis y los créditos de El Transporte Público.",
+    "escena": "valle_m09_doble_pulso"
+  },
+  {
+    "id": "valle_10",
+    "personaje": "Señor Lugares",
+    "texto": "Y recuerda: siempre puedes volver a Orbe desde el aeropuerto de Rionegro o directamente desde el aeropuerto Olaya Herrera aquí en la ciudad.",
+    "escena": "valle_puentes_aereos"
+  },
+  {
+    "id": "valle_11",
+    "personaje": "Señor Lugares (radio)",
+    "texto": "Cuando sientas que ya dominaste el asfalto y las doce zonas del valle, toma la carretera del Bosque de Lagos hacia el oriente: te tengo una sorpresa lejos del concreto.",
+    "escena": "valle_adelanto_guatape"
+  },
+  {
+    "id": "guatape_01",
+    "personaje": "Señor Lugares (radio)",
+    "texto": "Bienvenido a Guatapé. Mira esa piedra gigante y el embalse: aquí las calles se vuelven agua y las curvas dejan estela blanca detrás de ti.",
+    "escena": "guatape_inicio"
+  },
+  {
+    "id": "guatape_02",
+    "personaje": "Señor Lugares (radio)",
+    "texto": "Sube a una lancha o a un kayak en el malecón de los zócalos, rodea los islotes y recoge las páginas selladas que flotan entre las boyas.",
+    "escena": "guatape_m10_inicio"
+  },
+  {
+    "id": "guatape_03",
+    "personaje": "Editora de EMSAY (radio)",
+    "texto": "¡Nos llegaron tus crónicas desde el Valle de Aburrá y hasta desde el embalse de Guatapé! La rotativa de Orbe y la sede nueva no paran de imprimir.",
+    "escena": "guatape_m10_cierre"
+  },
+  {
+    "id": "guatape_04",
+    "personaje": "Señor Lugares (radio)",
+    "texto": "En algunas islas tranquilas dejé buzones cerrados con postales de otras ciudades lejanas… pero esa será otra historia. ¡Sigue rodando y navegando, cartero!",
+    "escena": "guatape_libertad"
+  },
+  {
+    "id": "extra_editora_01",
+    "personaje": "Editora de EMSAY",
+    "texto": "¡Bienvenido de vuelta a Orbe! El reloj de la entrada sigue cinco minutos adelantado y la rotativa siempre tiene una edición lista para ti.",
+    "escena": "orbe_retorno"
+  },
+  {
+    "id": "extra_gomez_01",
+    "personaje": "Gómez",
+    "texto": "¿Otra vuelta por las ciclorrutas? Recuerda que con las hojas que ganes puedes llevar casco, luces y chaleco: en la vía sirven de verdad.",
+    "escena": "valle_saludo_gomez"
+  },
+  {
+    "id": "extra_rosalba_01",
+    "personaje": "Rosalba",
+    "texto": "Ceder el puesto, dejar salir antes de entrar y frenar suavecito en la marca: eso da bonificación de créditos y cuida el sistema de todos.",
+    "escena": "valle_saludo_rosalba"
+  },
+  {
+    "id": "extra_lugares_01",
+    "personaje": "Señor Lugares",
+    "texto": "De Barbosa hasta Caldas hay doce zonas llenas de historia. Pasa por la Plaza Botero, el Cerro Nutibara, el Puente de la 4 Sur o Santo Domingo y verás cómo cada esquina te saluda.",
+    "escena": "valle_saludo_lugares"
+  },
+  {
+    "id": "extra_correo_01",
+    "personaje": "Doña Correo",
+    "texto": "El gato Tilde se volvió a dormir sobre las páginas tibias de la imprenta. Si ves una página brillando en verde menta por la ciclovía, no la dejes pasar.",
+    "escena": "orbe_saludo_correo"
+  },
+  {
+    "id": "extra_cometa_01",
+    "personaje": "Capitana Cometa",
+    "texto": "Cuando ganes quince duelos limpios en la ciclovía, pasa por el Puerto Nórdico: mi Jetpack tiene cuatro impulsos en el aire esperando por ti.",
+    "escena": "orbe_saludo_cometa"
+  }
+]

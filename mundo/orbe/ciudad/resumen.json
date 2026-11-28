@@ -1,0 +1,25 @@
+{
+ "version": 1,
+ "semilla": 2811,
+ "sectores": 24,
+ "nodos": 728,
+ "tramos_viales": 858,
+ "tramos_ciclovia": 152,
+ "km_vias": 59.974,
+ "km_ciclovias": 15.417,
+ "semaforos": 37,
+ "cebras": 78,
+ "prioridad": 324,
+ "bifurcaciones_ciclovia": 16,
+ "tramos_angostos": 30,
+ "puentes": 9,
+ "edificios": 2264,
+ "hitos_con_huella": 16,
+ "descartados_por_continuidad": {
+  "vial": 5,
+  "ciclovia": 0
+ },
+ "pendiente_max_vial": 0.15224913494809805,
+ "pendiente_max_ciclovia": 0.1515669366647031,
+ "sector_mas_pesado_bytes": 118152
+}
