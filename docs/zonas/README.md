@@ -25,3 +25,13 @@
 | 10 | **Comuna 13** | [`comuna-13.md`](./comuna-13.md) | San Javier · Ladera occidental | `por medir` | Escaleras Eléctricas cubiertas al aire libre, corredor de murales coloridos, terrazas miradores, zona de *freerun*/skate y torres de cable | Estación San Javier (fin Línea B + inicio Cable Línea J); reto de trucos y *parkour* |
 | 11 | **Tranvía de Ayacucho** | [`tranvia-ayacucho.md`](./tranvia-ayacucho.md) | Centro – Buenos Aires (loma oriental) | `por medir` | Corredor verde y peatonal sobre llantas (`4,2 km`, 9 paradas), Pabellón del Agua, fachada patrimonial de Buenos Aires y cruces con cebras | Línea T desde San Antonio hasta Oriente; empalme con Cables Línea M y Línea H |
 | 12 | **Santo Domingo Savio** | [`santo-domingo.md`](./santo-domingo.md) | Popular (Comuna 1 · Ladera nororiental) | `~1.827 m` | Tres rocas negras facetadas (Parque Biblioteca España), estación aérea de cable, mirador nocturno del valle y casas de ladrillo con zócalo `-6 m` | Cable Línea K desde Acevedo (`2,07 km`) y empalme con Cable Línea L hacia bosque/parque superior |
+
+---
+
+## Zonas regionales conectadas por historia (Decisión R13 · F3 y F4)
+
+| # | Corredor / Subregión (R13) | Archivo | Fase | Cota aprox. | Hitos principales reconocibles | Conexión de movilidad y vehículos |
+|---:|---|---|---|---|---|---|
+| R1 | **Rionegro · Aeropuerto y Bajada de Las Palmas** | [`rionegro-las-palmas.md`](./rionegro-las-palmas.md) | **F3** | `2.140 → 1.550 m` | Aeropuerto de Oriente, Alto de Las Palmas, Dos Miradores panorámicos del Valle y descenso de `4,5 km` con neblina *low-poly* | Bicicleta de descenso entregada por el Señor Lugares; llegada a [`poblado.md`](./poblado.md) y vuelos de regreso a Orbe |
+| R2 | **Guatapé · Piedra del Peñol y Embalse** | [`guatape-penol.md`](./guatape-penol.md) | **F4** | `~1.887–2.100 m` | El Gran Monolito (`~220 m`), Malecón y Plazoleta de los Zócalos, Muelle anfibio EMSAY e Islas de los Buzones (*easter eggs* de secuela) | Transición tierra–agua hacia los 4 vehículos acuáticos (`Kayak`, `Bote de Pedales`, `Lancha Eléctrica EMSAY`, `Velero Ligero`) |
+
