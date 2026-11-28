@@ -27,7 +27,7 @@ function construirOrbe(){
     const base={desde:de,hasta:ha,puntos,pendiente:(b.altura_m-a.altura_m)/long,nivel,fuente:"Trazado técnico entre referencias G-0; corredor compartido, no carril lateral definitivo"};
     const owner=celda(a.posicion),id=String(i+1).padStart(2,"0");
     owner.tramos.push({id:"c"+id,red:"ciclovia",ancho_m:ancho,...base});
-    if(ancho!==2.2)owner.tramos.push({id:"v"+id,red:"vial",ancho_m:10,...base});
+    if(ancho!==2.2&&inter.length===0)owner.tramos.push({id:"v"+id,red:"vial",ancho_m:10,...base});
     let dist=0;for(let k=1;k<puntos.length;k++){const u=puntos[k-1],v=puntos[k],l=Math.hypot(v[0]-u[0],v[1]-u[1]);segs.push({u,v,l,h0:a.altura_m+(b.altura_m-a.altura_m)*dist/long,h1:a.altura_m+(b.altura_m-a.altura_m)*(dist+l)/long,nivel});dist+=l;}
   }
   function objeto(id,huella,base_m,altura_m,fuenteAltura){const cx=huella.reduce((s,p)=>s+p[0],0)/huella.length,cz=huella.reduce((s,p)=>s+p[1],0)/huella.length;celda([cx,cz]).objetos.push({id,huella,base_m,altura_m,fuente,fuenteAltura});}
