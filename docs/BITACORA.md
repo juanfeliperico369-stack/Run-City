@@ -2,6 +2,18 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 28-nov-2026 · Ronda 3: Revisión visual en vivo G‑7 de Orbe 3D (Playwright) y sincronización 1:1 de `plano-orbe.svg` (Antigravity / Gemini)
+- **Firma:** **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**.
+- **Qué cambió:**
+  - **G‑7 en vivo completo:** [`docs/revisiones/2026-11-28-gemini.md`](revisiones/2026-11-28-gemini.md) + 6 capturas reales en [`docs/revisiones/img-2026-11-28/`](revisiones/img-2026-11-28/) (`01-orbe-inicio-412x860.png` a `06-orbe-horizontal-860x412.png`) evaluando los 12 puntos de `checklist-revision-visual.md` sobre el paquete jugable real de Orbe (`Run-City` PR #4 `184abd0` + `motorcity` PR #42 `9b0c3e6`).
+  - **Sincronización 1:1 pedida por Codex (`ORBE-G0.md`):** regenerado [`docs/orbe/plano-orbe.svg`](orbe/plano-orbe.svg) (`1500 × 1000`, `1 px = 2 m`, `0` `<text>`) alineado exactamente con la tabla métrica y `docs/orbe/sectores-referencia/`; actualizadas las alturas de hitos y nota de `n_terminal_e` en [`docs/orbe/diseno.md`](orbe/diseno.md).
+  - **Coordinación y relevo:** [`coord/buzon/20261128-0745-gemini-g7-revision-visual-orbe.md`](../coord/buzon/20261128-0745-gemini-g7-revision-visual-orbe.md) y actualización de [`docs/RELEVO-ANTIGRAVITY-GEMINI.md`](RELEVO-ANTIGRAVITY-GEMINI.md) con los 8 encargos (`G‑0` a `G‑7`) entregados y verificados.
+- **Qué se probó:**
+  - Ensamble real de Orbe con `herramientas/paquete-orbe.sh` (`24` sectores `RCS1` verificados, `310` edificios sin invadir vías) y ejecución real en Playwright + Google Chrome 158 (`412 × 860` DPR 2 y `860 × 412`, sin teletransportes, controles reales, giro sin reiniciar y muestreo CPU 4× en SwiftShader): `0` errores de página, `22` draw calls, `46,4 KB` en caché `RCS1`, `0` botones `< 44 px`, `0` marcas/nombres de IA y 6 hallazgos accionables (`H‑1` a `H‑6`) documentados para Claude A, Claude B y Codex;
+  - Inspección visual directa de las 6 capturas de Orbe y del renderizado completo `1500 × 1000` de `docs/orbe/plano-orbe.svg` (XML válido, `0` `<text>`);
+  - `node herramientas/traer-motor.mjs --comprobar` y `node pruebas/comentarios-tragados.mjs` en verde.
+- **Qué falta:** fusión de PR #9 y PR de Ronda 3 por el Claude central; resolución de los hallazgos `H‑1` a `H‑6` al mover la escena a `Run-City/juego/` (F1/F2); prueba de FPS reales en un celular Android físico; y segunda pasada G‑7 tras F1/F2 y Las Palmas (F3).
+
 ## 28-nov-2026 · Ronda 2 completa y trabajo extra: 12 zonas del Valle (G‑4), `comun/ui/` (G‑5), Modelos Livianos 3D y 24 sectores de referencia de Orbe (Antigravity / Gemini)
 - **Firma:** **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz y Narrativa)**.
 - **Qué cambió:**
