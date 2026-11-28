@@ -10,11 +10,13 @@ import { vehiculo, C } from './vehiculos.js';
 const { DK, GR, WH } = C;
 const TEAL = '#0e6378', CREMA = '#e8e4c4', COBALTO = '#2e5eaa';
 
-/* letras de EMSAY con barras (para la fachada de la sede) */
+/* letras de EMSAY con barras (para la fachada de la sede y la bodega). La fachada mira hacia −z: quien la ve de frente tiene
+   el +x a su izquierda, así que las letras van de +x a −x y cada trazo se refleja; x0 es el borde izquierdo visto de frente.
+   (Antes iban de −x a +x y el letrero se leía al revés, como en un espejo: «YASME».) */
 function letras(m, texto, x0, y, z, alto, col) {
   const g = alto * 0.12, w = alto * 0.62, paso = alto * 0.82;
   [...texto].forEach((ch, k) => {
-    const cx = x0 + k * paso, b = (x, yy, ww, hh, a = 0) => m.en(cx + x, y + yy, z, 0, 0, a, 1, 1, 1, q => q.caja(0, 0, 0, ww, hh, g, col, 1));
+    const cx = -(x0 + k * paso), b = (x, yy, ww, hh, a = 0) => m.en(cx - x, y + yy, z, 0, 0, -a, 1, 1, 1, q => q.caja(0, 0, 0, ww, hh, g, col, 1));
     if (ch === 'E') { b(-w / 2 + g / 2, 0, g, alto); for (const yy of [alto / 2 - g / 2, 0, -alto / 2 + g / 2]) b(0, yy, w, g); }
     else if (ch === 'M') { b(-w / 2 + g / 2, 0, g, alto); b(w / 2 - g / 2, 0, g, alto); b(-w * 0.2, alto * 0.18, g, alto * 0.62, 0.45); b(w * 0.2, alto * 0.18, g, alto * 0.62, -0.45); }
     else if (ch === 'S') { for (const yy of [alto / 2 - g / 2, 0, -alto / 2 + g / 2]) b(0, yy, w, g); b(-w / 2 + g / 2, alto / 4, g, alto / 2); b(w / 2 - g / 2, -alto / 4, g, alto / 2); }

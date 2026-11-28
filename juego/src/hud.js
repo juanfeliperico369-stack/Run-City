@@ -27,15 +27,42 @@ export class Hud {
     if (k !== this._rumbo) { this._rumbo = k; $('rumbo').textContent = RUMBOS[k]; }
   }
   accion(texto) { const b = $('b-accion'); if (!texto) { b.hidden = true; return; } if (b.textContent !== texto) b.textContent = texto; b.hidden = false; }
-  mision(m) { const el = $('mision'); if (!m) { el.hidden = true; return; } el.hidden = false; $('mision-nombre').textContent = m.nombre; $('mision-paso').textContent = m.paso; $('mision-dist').textContent = m.dist != null ? Math.round(m.dist) + ' m ' + (m.flecha || '') : ''; }
+  mision(m) {
+    const el = $('mision'); if (!m) { el.hidden = true; return; } el.hidden = false;
+    $('mision-nombre').textContent = m.nombre; $('mision-paso').textContent = m.paso;
+    const reloj = m.reloj != null ? ' · ⏱ ' + Math.floor(m.reloj / 60) + ':' + String(Math.floor(m.reloj % 60)).padStart(2, '0') : '';
+    $('mision-dist').textContent = (m.dist != null ? Math.round(m.dist) + ' m ' + (m.flecha || '') : '') + reloj;
+  }
   avisar(texto) { if (this.cola[this.cola.length - 1] !== texto && this.cola.length < 6) this.cola.push(texto); }
-  /* diálogos del guion: { personaje, texto }; siguen solos a los 6 s o con «Seguir» (el juego no se detiene) */
+  /* diálogos del guion: { personaje, texto }. Caben en las líneas del diseño G‑5 (dialogo_max_lineas): si una línea es más
+     larga, se parte en páginas por palabras (nada queda recortado ni escondido). Siguen solas o con «Seguir»; el juego no se detiene. */
   hablar(lineas) { for (const l of lineas) if (l) this.dialogos.push(l); if (!this.dialogoActivo) this._siguienteDialogo(); }
+  _paginar(texto) {
+    const p = $('dialogo-texto'), paginas = [];
+    const cabe = s => { p.textContent = s; return p.scrollHeight <= p.clientHeight + 1; };
+    let resto = texto.trim().split(/\s+/);
+    while (resto.length) {
+      if (cabe(resto.join(' '))) { paginas.push(resto.join(' ')); break; }
+      let lo = 1, hi = resto.length - 1, mejor = 1;
+      while (lo <= hi) { const mid = (lo + hi) >> 1; if (cabe(resto.slice(0, mid).join(' ') + ' …')) { mejor = mid; lo = mid + 1; } else hi = mid - 1; }
+      paginas.push(resto.slice(0, mejor).join(' ') + ' …'); resto = resto.slice(mejor);
+    }
+    return paginas;
+  }
   _siguienteDialogo() {
-    const l = this.dialogos.shift(), el = $('dialogo');
-    if (!l) { el.hidden = true; this.dialogoActivo = false; return; }
-    this.dialogoActivo = true; el.hidden = false; $('dialogo-quien').textContent = l.personaje; $('dialogo-texto').textContent = l.texto;
-    this.dialogoHasta = performance.now() + Math.max(5000, l.texto.length * 55);
+    const el = $('dialogo');
+    if (this.paginas && this.paginas.length) return this._mostrarPagina();
+    const l = this.dialogos.shift();
+    if (!l) { el.hidden = true; this.dialogoActivo = false; this.paginas = null; return; }
+    this.dialogoActivo = true; el.hidden = false; $('dialogo-quien').textContent = l.personaje;
+    this.paginas = this._paginar(l.texto); this.nPaginas = this.paginas.length;
+    this._mostrarPagina();
+  }
+  _mostrarPagina() {
+    const t = this.paginas.shift(), i = this.nPaginas - this.paginas.length;
+    $('dialogo-texto').textContent = t;
+    $('dialogo-seguir').textContent = this.nPaginas > 1 ? 'Seguir ' + i + '/' + this.nPaginas : 'Seguir';
+    this.dialogoHasta = performance.now() + Math.max(3500, t.length * 60);
   }
   cuadro(ahora = performance.now()) {
     const el = $('aviso');
@@ -54,12 +81,12 @@ export class Hud {
     const cuerpo = this.abrirPanel('Garaje · los 17 vehículos de Run Scooter', html);
     cuerpo.querySelectorAll('button[data-v]').forEach(b => b.addEventListener('click', () => { alElegir(b.dataset.v); this.cerrarPanel(); }));
   }
-  historia(paginas, prologo, estado) {
+  historia(paginas, prologo, estado, totalPistas = 7) {
     const tomadas = new Set(estado.perdidas);
     const html = `<p>Páginas perdidas de EMSAY encontradas: <b>${tomadas.size}</b> de ${paginas.paginas.length}. En Orbe se esconden las primeras ${prologo.paginas_perdidas.length}.</p><div class="lista">` + prologo.paginas_perdidas.map(p => {
       const pg = paginas.paginas[p.n - 1];
       return tomadas.has(p.n) ? `<div class="ficha"><span class="t">${p.n}. ${esc(pg.titulo)}</span><span class="d">${esc(pg.texto)}</span></div>` : `<div class="ficha"><span class="t">${p.n}. ???</span><span class="d">Dicen que está en ${esc(p.donde)}.</span></div>`;
-    }).join('') + `</div><p class="d">Pistas del Señor Lugares encontradas: ${estado.pistas.length} de ${prologo.pistas.length}.</p>`;
+    }).join('') + `</div><p class="d">Pistas del Señor Lugares encontradas: ${estado.pistas.length} de ${totalPistas}.</p>`;
     this.abrirPanel('Historia · Las páginas perdidas', html);
   }
   pagina(pg) { this.abrirPanel('Página perdida ' + pg.n + ' · ' + pg.seccion, `<h3>${esc(pg.titulo)}</h3><div class="pagina-texto">${esc(pg.texto)}</div>`); }

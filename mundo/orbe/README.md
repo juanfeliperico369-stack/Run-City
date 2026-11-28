@@ -28,8 +28,21 @@ python3 mundo/tuberia/orbe.py mundo/orbe/ciudad/[A-F][1-4].json   # el validador
 ## Diferencias con G‑0 (para el autor)
 
 - **Las lomas tienen laderas más largas** (Loma Alta ~56 m, el Mirador ~83 m y la cima de la Colina del Viento ~112 m, frente a 68, 98 y 118 m de G‑0): con las laderas cortas las vías pasaban del 30 % de pendiente. Ahora ninguna pasa del 16 % y las horquillas hacen el resto (R10: nada se siente lento).
-- **La entrada de la terminal** (el punto `n_terminal_e` de G‑0) queda al lado tierra, sobre la Avenida del Aeropuerto; G‑0 la ponía dentro de la huella de la terminal.
+- **La entrada de la terminal** (el punto `n_terminal_e` de G‑0) queda al lado tierra, en `[2525, 880]`, sobre la Avenida del Aeropuerto; la primera versión de G‑0 la ponía dentro de la huella de la terminal. **Pendiente:** el 28‑nov, Antigravity corrigió G‑0 y movió la terminal hacia el este (`x ∈ [2660, 2720]`), con la entrada en `[2620, 880]`. Orbe diseñada todavía tiene la terminal en `x ∈ [2560, 2630]`; alinearla cambia los sectores F2 y F3 y queda para la próxima ronda.
 - **El Kilómetro Cero** es una glorieta pequeña (22 m de radio) con la cruz en el centro, frente a la entrada de EMSAY.
+
+- **Las 7 pistas del Señor Lugares** están donde las puso Antigravity (`contenido/run-city/pistas-senor-lugares.json`), corridas como máximo 10 m para quedar sobre lo caminable. La del despacho «S. L.» está en el tercer piso de EMSAY y en el juego se encuentra en la puerta. La prueba `juego/pruebas/orbe.mjs` lo comprueba.
+- **El inicio** (`indice.json` y `contenido/run-city/prologo.json`, iguales) está al pie de la cruz del Kilómetro Cero, `[1350, 1099]`, mirando a EMSAY: «donde descansa la bicicleta antigua de Don Gustavo y arranca la aventura» (G‑0 § 3.1).
+
+## Tres versiones de Orbe en el repositorio (lo decide el Claude central)
+
+| Dónde | Quién | Qué es |
+|---|---|---|
+| `mundo/orbe/*.json` | Codex (PR #4) | La conversión técnica de G‑0: 23 nodos de referencia y sus tramos, con la que corre su escena empaquetada |
+| `docs/orbe/sectores-referencia/` | Antigravity (PR #9) | 24 sectores de referencia para el diseño |
+| `mundo/orbe/ciudad/` | Claude B (este) | La ciudad completa: ~60 km de vías, 15 km de ciclovías, 2.264 edificios, relieve y agua; la usa `juego/` |
+
+Las tres pasan el validador de Codex.
 
 ## Relación con el trabajo de Codex (PR #4)
 

@@ -31,8 +31,29 @@ assert.equal(Object.keys(S.efectos).length, 32, '32 efectos de sonido');
 assert.equal(M.mentores.length, 8, '8 mentores');
 /* nada de marcas ajenas ni nombres de IA en lo que ve el jugador de Run City */
 const PROHIBIDO = /\b(EnCicla|Metro de Medell[ií]n|Metropl[uú]s|Claude|Gemini|ChatGPT|Codex|OpenAI|Antigravity|Anthropic|Google|Coca|Nike|Adidas|McDonald)\b/i;
-for (const f of ['vehiculos.json', 'zonas.json', 'paginas.json', 'mentores.json', 'misiones.json', 'logros.json', 'ciudad.json', 'entregas.json', 'poderes.json', 'cosmeticos.json', 'prologo.json']) {
+for (const f of ['vehiculos.json', 'zonas.json', 'paginas.json', 'mentores.json', 'misiones.json', 'logros.json', 'ciudad.json', 'entregas.json', 'poderes.json', 'cosmeticos.json', 'prologo.json', 'misiones-prologo.json', 'pistas-senor-lugares.json']) {
   const txt = JSON.stringify(leer(f).vehiculos || leer(f).zonas || leer(f).paginas || leer(f).mentores || leer(f).misiones || leer(f).logros || leer(f).escalafon && leer(f) || leer(f));
   const m = txt.match(PROHIBIDO); assert.equal(m, null, f + ' nombra «' + (m && m[0]) + '»');
 }
+
+/* el prólogo: una sola fuente para cada cosa (los pasos en prologo.json; los nombres, objetivos, notas y líneas en los
+   archivos de Antigravity) y todo lo que se cita existe */
+const PR = leer('prologo.json'), MP = leer('misiones-prologo.json'), PS = leer('pistas-senor-lugares.json'), GU = leer('guion.json');
+const lineas = new Map((Array.isArray(GU) ? GU : GU.lineas || GU.dialogos).map(l => [l.id, l]));
+const deOrbe = MP.misiones.filter(m => m.region === 'orbe').map(m => m.id);
+assert.deepEqual(PR.misiones.map(m => m.id), deOrbe, 'las misiones jugables de Orbe son las de misiones-prologo.json');
+for (const m of PR.misiones) {
+  assert.ok(!('nombre' in m), m.id + ': el nombre sale de misiones-prologo.json, no se repite');
+  assert.deepEqual(Object.keys(m.premio), ['paginas'], m.id + ': en Orbe solo se ganan páginas (R5 y § 7)');
+  assert.ok(m.pasos.length >= 1 && m.pasos.every(s => s.texto && (s.tipo === 'recoger' || Array.isArray(s.destino))), m.id + ': pasos completos');
+}
+const citadas = [...PR.inicio.guion, ...PR.misiones.flatMap(m => [...(m.guion_inicio || []), ...(m.guion_fin || [])]), ...Object.entries(PR.pistas_guion || {}).filter(([k]) => !k.startsWith('_')).flatMap(([, v]) => v)];
+for (const id of citadas) assert.ok(lineas.has(id), 'prologo.json cita ' + id + ', que no está en guion.json');
+assert.equal(PS.pistas.length, 7, 'las 7 pistas del Señor Lugares (R12)');
+for (const p of PS.pistas) {
+  const habla = [...lineas.values()].some(l => l.escena === p.id) || (PR.pistas_guion || {})[p.id] || p.texto;
+  assert.ok(habla, p.id + ': la pista no tiene qué decir');
+}
+assert.ok(!('pistas' in PR), 'las notas de las pistas salen de pistas-senor-lugares.json, no se repiten');
 console.log('✓ contenido de Run City: 17 vehículos, 15 zonas, 112 páginas, 30 obstáculos, 32 sonidos, 8 mentores; sin marcas ni nombres de IA');
+console.log('✓ prólogo: ' + PR.misiones.length + ' misiones de Orbe con sus nombres en misiones-prologo.json, ' + citadas.length + ' líneas citadas que existen en guion.json, 7 pistas que hablan y solo páginas de premio');

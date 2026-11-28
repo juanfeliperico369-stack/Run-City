@@ -18,7 +18,7 @@ En el celular: misma red y `http://<ip-del-computador>:8080/juego/`, o el enlace
 | Saltar (en el jetpack, 4 impulsos en el aire) | ⤒ | Espacio |
 | Frenar / agacharse en la carrera | ■ | B |
 | Cambiar de vehículo | ⚙ (garaje) | V |
-| Seguir la ciclorruta (cuando estás en una) | ➜ Seguir la ciclorruta | R |
+| Seguir la ciclorruta (cuando estás en una; el botón espera 1 s después de pasar) | ➜ Seguir la ciclorruta | R |
 | Girar e inclinar la cámara | arrastrar con un dedo; dos dedos acercan y giran | Q / E, rueda, + / − |
 | Centrar la cámara | ◎ | C |
 | Pausa | ❚❚ | P o Esc |
@@ -35,7 +35,9 @@ juego/
 │   ├── jugador.js              el repartidor en el mundo abierto (17 vehículos, colisiones, agua, puentes, salto)
 │   ├── carrera.js              la carrera de Run Scooter sobre la ciclovía real (§ 6)
 │   ├── coleccionables.js       páginas, páginas perdidas y pistas del Señor Lugares
-│   ├── prologo.js              las misiones de la editora (contenido/run-city/prologo.json y guion.json)
+│   ├── prologo.js              las misiones de la editora: los pasos de prologo.json; los nombres y objetivos de
+│   │                           misiones-prologo.json, las notas de pistas-senor-lugares.json y las líneas de guion.json
+│   ├── tema.js                 los tokens de interfaz de comun/ui/temas.json (G‑5) como variables CSS
 │   ├── hud.js, sonido.js, guardado.js, texturas.js
 │   └── provisional/            lo que el motor todavía no trae: entrada táctil, movimiento arcade (§ 12), cámara y bucle de respaldo
 ├── herramientas/               exportar el contenido de Run Scooter y el servidor local
@@ -50,6 +52,18 @@ juego/
 | Movimiento arcade (§ 12) | `provisional/arcade.js` (`pasoArcade`, misma firma) | `motor/src/fisica/arcade.js` (PR #42 de Codex en motorcity) |
 | Entrada táctil y teclado | `provisional/entrada.js` | `motor/src/entrada/` (Claude A) |
 | Cámara de respaldo | `provisional/camara.js` (solo si el motor no trae cámara) | `motor/src/camara/` (Claude A, § 5) |
+
+## Una sola fuente para cada cosa
+
+| Qué | De dónde sale |
+|---|---|
+| Los colores, el tamaño de los botones y las líneas de los diálogos | `comun/ui/temas.json` (G‑5 de Antigravity); `estilos.css` trae los mismos valores de respaldo |
+| El nombre y el objetivo de cada misión | `contenido/run-city/misiones-prologo.json` (Antigravity) |
+| Las notas de las 7 pistas del Señor Lugares | `contenido/run-city/pistas-senor-lugares.json` (Antigravity) y las líneas de su escena en `guion.json` |
+| Los pasos jugables, el inicio y los premios (en Orbe, solo páginas) | `contenido/run-city/prologo.json` (Claude B) |
+| La isla | `mundo/orbe/ciudad/` (Claude B) |
+
+**El arranque** es al pie de la cruz del Kilómetro Cero, con la bicicleta antigua de Don Gustavo, mirando a la sede de EMSAY. Alrededor están la glorieta con flores, árboles y faroles, la Plaza de la Rotativa con su fuente, sus bancas y el quiosco de revistas, y la explanada de EMSAY con materas, buzón y banderas (revisión G‑7, H‑2.3). Lo que tapa al jugador (edificios, hitos y el arco del puente) queda a 0,28 de opacidad.
 
 ## Pruebas
 

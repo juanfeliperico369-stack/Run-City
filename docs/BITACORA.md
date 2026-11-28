@@ -10,12 +10,30 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - **Orbe diseñada como una ciudad real** (`mundo/orbe/diseno/` → `mundo/orbe/ciudad/`): 24 sectores versión 1 con ~60 km de vías (avenidas, colectoras, calles a la manera de Medellín, carreteras con horquillas y 3 glorietas), ~15 km de ciclovías (troncales de 4,5 m, ramales y 30 tramos que se angostan a 2,2 m), 37 semáforos, 78 cebras, 16 bifurcaciones, 9 tramos de puente sobre el Río Mundo, canales, lagunas, relieve diseñado y 2.264 edificios a lo largo de las calles sin tocar ninguna vía. Respeta G‑0 de Gemini.
   - **La primera escena jugable** (`juego/`): Orbe en 3D por cercanía, caminar, correr y rodar en los 17 vehículos con la sensación arcade del § 12, la cámara del motor (alejada para que sea panorámica), lo que tapa se vuelve transparente, la interfaz G‑5 (3 monedas, barrio y rumbo, un aviso a la vez, palanca fija o flotante, zurdo, menos movimiento), páginas en hilera sobre las ciclovías, las 12 primeras páginas perdidas, las 7 pistas del Señor Lugares, el prólogo de la editora (M‑01 a M‑05 con guion.json, hasta el viaje a Rionegro), el sonido con su guardián y el guardado `runcity.v1`.
   - **La primera carrera sobre la ciclovía real** (`juego/src/carrera.js`, § 6): «➜ Seguir la ciclorruta», persecución en ~0,8 s, carriles según el ancho real, la velocidad de Run Scooter, saltar y agacharse, obstáculos de su tabla, páginas, semáforos reales (esperar el verde da «buen ciudadano»), bifurcaciones que se eligen con el carril y la salida en el mismo punto.
+  - **Segunda pasada, tras unir `main` (#4, #9, #10 y #12) y la revisión G‑7 de Antigravity:**
+    - **H‑2.1:** el ✕ de los paneles mide 48 × 48 y ningún botón recorta su texto; la prueba lo revisa en cada pantalla.
+    - **H‑2.2:** `juego/` lee `comun/ui/temas.json` (`juego/src/tema.js`), `misiones-prologo.json` (los nombres y los objetivos) y `pistas-senor-lugares.json` (las notas). `prologo.json` deja solo los pasos, el inicio y los premios: una sola fuente para cada cosa. Los pasos siguen los objetivos de Antigravity: M‑01 con 3 entregas, M‑02 con 3 paquetes, M‑03 contra el reloj y M‑04 con la plancha editorial. El reloj solo corre cuando no hay diálogo y, si se acaba, el paso vuelve a empezar sin castigo.
+    - **H‑2.3:** el arranque va al pie de la cruz del Kilómetro Cero, mirando a EMSAY (G‑0 § 3.1). La glorieta tiene flores, árboles y faroles; la Plaza de la Rotativa, su fuente, sus bancas y el quiosco de revistas; la explanada de EMSAY, materas, buzón y banderas. El arco y los tirantes del puente quedan a 0,28 de opacidad cuando tapan, como los edificios.
+    - **Arreglos que encontraron las pruebas nuevas:**
+      - el diálogo cortaba las líneas largas («regó media…»); ahora se parten en páginas («Seguir 1/2») y se leen completas;
+      - la página perdida 11 caía dentro de un edificio y no se podía recoger; ahora está bajo los arcos de la Medina;
+      - el letrero «EMSAY» de la sede y de la bodega se leía al revés, como en un espejo;
+      - «➜ Seguir la ciclorruta» se escondía si la bici pasaba rápido; ahora espera 1 s, como el «coyote time» de los juegos de plataformas.
 - **Qué se probó** (`node juego/pruebas/todo.mjs`, y en la CI `.github/workflows/juego.yml`):
   - el contenido coincide con Run Scooter y no nombra marcas ni IA; los modelos a escala real (el repartidor mide 1,73 m con el casco) y sus ruedas giran v·dt/r;
   - la sensación del § 12: la bici llega a tope en 1,80 s, a pie en 0,25 s, frena en 0,70 s, rueda hasta parar en 1,37 s y gira 90° en 0,50 s;
   - Orbe es reproducible y válida con las reglas del validador de Codex (y su `orbe.py` original también la aprueba: «Validación correcta: 24 sectores», en 5 min);
-  - en Chromium a 412 × 860, jugando con teclas y toques reales (sin teletransportes, esperando por estado): arranque sin errores, botones ≥ 44 px, la pausa que no deja correr ni un paso de física, el garaje, la bici y la carrera en una ciclovía de 4 carriles. Capturas en `docs/capturas/claude-b/`.
-- **Qué falta:** la cámara del § 5 y la entrada del motor (Claude A; aquí van provisionales con su misma interfaz), traer `nucleo/bucle.js` a la copia del motor, el resto de la carrera de Run Scooter (impulso, trucos, poderes, entregas con botón, rivales, revivir), el tráfico y la gente, las entregas con lanzamiento, el creador de personaje, la importación del guardado de Run Scooter, medir en un celular real y la APK.
+  - en Chromium a 412 × 860, jugando con teclas y toques reales (sin teletransportes, esperando por estado): arranque sin errores, botones ≥ 44 px, la pausa que no deja correr ni un paso de física, el garaje, la bici y la carrera en una ciclovía de 4 carriles. Capturas en `docs/capturas/claude-b/`;
+  - en la segunda pasada, además:
+    - en cada pantalla, todos los botones de 44 px o más, sin texto recortado y dentro de la pantalla;
+    - el tema de `comun/ui` y los nombres de `misiones-prologo.json`, leídos de verdad;
+    - el diálogo, completo;
+    - que el bot frene con la B antes de tocar el botón de la ciclovía, porque la prueba fallaba 2 de cada 3 veces por la inercia;
+    - que `prologo.json`, `misiones-prologo.json`, `pistas-senor-lugares.json` y `guion.json` digan lo mismo, y que en Orbe solo se ganen páginas;
+    - que cada destino quede junto a una vía, y que ninguna página perdida ni el inicio caigan dentro de un edificio o en el agua;
+    - que las pistas estén donde las puso G‑0;
+    - `node pruebas/todo.mjs` de la raíz, en verde.
+- **Qué falta:** alinear la terminal con el G‑0 corregido el 28‑nov (`mundo/orbe/README.md`); que el Claude central decida cuál de las tres Orbe usa el motor (la de Codex, la de referencia de Antigravity o esta) y cómo encaja la escena de Codex con `juego/`; la cámara del § 5 y la entrada del motor (Claude A; aquí van provisionales con su misma interfaz), traer `nucleo/bucle.js` a la copia del motor, el resto de la carrera de Run Scooter (impulso, trucos, poderes, entregas con botón, rivales, revivir), el tráfico y la gente, las entregas con lanzamiento, el creador de personaje, la importación del guardado de Run Scooter, medir en un celular real y la APK.
 
 ## 28-nov-2026 · Ronda 3 (Pasadas 1 y 2): Revisión visual en vivo G‑7 de Orbe 3D (Playwright), `plano-orbe.svg` 1:1, fichas regionales R13 y misiones JSON de EnCicla y El Metro (Antigravity / Gemini)
 - **Firma:** **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**.

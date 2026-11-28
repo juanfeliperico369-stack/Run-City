@@ -59,7 +59,7 @@ export const OBJETOS = {
     const m = new Malla(), y = '#ffc23a';
     m.en(0, 0, 0, 0, Math.PI / 2, 0, 1, 1, 1, q => q.cilindro(0, -0.04, 0, 0.36, 0.08, 14, y, 1));
     for (const a of [0.78, -0.78]) m.en(-0.08, 0, 0, 0, 0, a, 1, 1, 1, q => q.caja(0, 0, 0, 0.06, 0.34, 0.1, '#111111', 0.3));
-    m.caja(0.16, 0.08, 0, 0.13, 0.05, 0.1, '#111111', 0.3); m.caja(0.16, -0.12, 0, 0.13, 0.05, 0.1, '#111111', 0.3); m.en(0.16, -0.02, 0, 0, 0, 0.7, 1, 1, 1, q => q.caja(0, 0, 0, 0.05, 0.2, 0.1, '#111111', 0.3));
+    m.caja(0.16, 0.08, 0, 0.13, 0.05, 0.1, '#111111', 0.3); m.caja(0.16, -0.12, 0, 0.13, 0.05, 0.1, '#111111', 0.3); m.en(0.16, -0.02, 0, 0, 0, -0.7, 1, 1, 1, q => q.caja(0, 0, 0, 0.05, 0.2, 0.1, '#111111', 0.3)); /* la diagonal del «2» va de arriba a la derecha hacia abajo a la izquierda (si no, se lee «ƨ») */
     return m;
   },
   letra(ch = 'E') { const m = new Malla(); m.en(0, 0, 0, 0, Math.PI / 2, 0, 1, 1, 1, q => q.cilindro(0, -0.03, 0, 0.42, 0.06, 14, '#ffc23a', 0.8)); letra(m, ch, '#1d4e79', 0.6); return m; },

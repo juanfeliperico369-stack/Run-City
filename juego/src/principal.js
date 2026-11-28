@@ -14,6 +14,7 @@ import { Coleccionables } from './coleccionables.js';
 import { Prologo } from './prologo.js';
 import { Carrera } from './carrera.js';
 import * as G from './guardado.js';
+import { aplicarTema } from './tema.js';
 import { vestuarioDe } from '../../comun/modelos/personaje.js';
 
 const $ = id => document.getElementById(id);
@@ -25,7 +26,9 @@ async function iniciar() {
   hud.carga('Cargando el motor…', 0.05);
   const motor = await cargarMotor();
   hud.carga('Cargando el contenido de Run Scooter…', 0.15);
-  const [zonas, vehiculos, cosmeticos, paginas, sonidos, prologo, guion] = await Promise.all(['zonas', 'vehiculos', 'cosmeticos', 'paginas', 'sonidos', 'prologo', 'guion'].map(n => json(C + n + '.json')));
+  const [zonas, vehiculos, cosmeticos, paginas, sonidos, prologo, guion, misiones, pistas] = await Promise.all(['zonas', 'vehiculos', 'cosmeticos', 'paginas', 'sonidos', 'prologo', 'guion', 'misiones-prologo', 'pistas-senor-lugares'].map(n => json(C + n + '.json')));
+  /* los tokens de la interfaz (G‑5): si no cargan, quedan los de estilos.css, que son los mismos */
+  const tema = aplicarTema(await json('../comun/ui/temas.json').catch(() => null));
   const guardado = G.cargar();
   const calidad = guardado.ajustes.calidad === 'auto' ? (Math.min(innerWidth, innerHeight) < 500 ? 'media' : 'alta') : guardado.ajustes.calidad;
 
@@ -63,7 +66,7 @@ async function iniciar() {
   const sonido = new Sonido(sonidos);
   sonido.activar(guardado.ajustes.sonido);
   const coleccionables = new Coleccionables({ escena, mundo, prologo, guardado });
-  const prologoJ = new Prologo({ prologo, guion, hud, guardado, paginas });
+  const prologoJ = new Prologo({ prologo, guion, misiones, pistas, hud, guardado });
   const carrera = new Carrera({ escena, mundo, jugador, hud, sonido, camara });
 
   let pausado = true, enPortada = true, menosMovimiento = guardado.ajustes.menosMovimiento;
@@ -79,7 +82,12 @@ async function iniciar() {
   const abrirPausa = () => { pausar(true); hud.pausa(() => pausar(false), () => hud.ajustes(guardado.ajustes, cambiarAjustes), irPortada); };
   const cambiarAjustes = (a) => { Object.assign(guardado.ajustes, a); entrada.aplicarAjustes(a); sonido.activar(a.sonido); menosMovimiento = a.menosMovimiento; G.guardar(guardado); };
   const irPortada = () => { guardar(); enPortada = true; pausar(true); hud.mostrar(false); $('portada').hidden = false; };
-  const accion = () => { if (carrera.activa) carrera.salir('tú decidiste salir'); else { const c = mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5); if (c) carrera.entrar(c); } };
+  /* «➜ Seguir la ciclorruta» sigue a mano 1 s después de pasar por el borde (el «coyote time» de los juegos de plataformas):
+     quien va rápido y toca un instante tarde igual entra, desde el último punto en que estuvo cerca */
+  let ultimaCiclovia = null, tCiclovia = -9;
+  const GRACIA_S = 1.0;
+  const cicloviaAMano = () => mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5) || (tJuego - tCiclovia < GRACIA_S ? ultimaCiclovia : null);
+  const accion = () => { if (carrera.activa) carrera.salir('tú decidiste salir'); else { const c = cicloviaAMano(); if (c) carrera.entrar(c); } };
   entrada.alTecla = (k) => { if (k === 'KeyV') siguienteVehiculo(); if (k === 'KeyP' || k === 'Escape') { if (hud.panelAbierto) hud.cerrarPanel(); else if (!enPortada) abrirPausa(); } if (k === 'KeyR') accion(); };
   Object.assign(hud, {});
   $('b-pausa').onclick = abrirPausa; $('b-camara').onclick = () => tocarCamara({ centrar: true }); $('b-vehiculo').onclick = () => { pausar(true); hud.garaje(vehiculos, { vehiculo: jugador.id }, id => { jugador.cambiarVehiculo(id); guardar(); }); hud.alCerrarPanel = () => pausar(false); };
@@ -88,7 +96,7 @@ async function iniciar() {
   $('p-jugar').onclick = jugar;
   $('p-carrera').onclick = () => { jugar(); const c = mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 60) || null; if (c) { jugador.e.x = c.tramo.puntos[c.i - 1][0]; jugador.e.z = c.tramo.puntos[c.i - 1][1]; carrera.entrar(mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5)); } else hud.avisar('Acércate a una ciclovía coral para correr'); };
   $('p-garaje').onclick = () => hud.garaje(vehiculos, { vehiculo: jugador.id }, id => { jugador.cambiarVehiculo(id); guardar(); });
-  $('p-historia').onclick = () => hud.historia(paginas, prologo, guardado);
+  $('p-historia').onclick = () => hud.historia(paginas, prologo, guardado, prologoJ.total);
   $('p-ajustes').onclick = () => hud.ajustes(guardado.ajustes, cambiarAjustes);
   addEventListener('pagehide', guardar);
   document.addEventListener('visibilitychange', () => { if (document.hidden) { guardar(); if (!enPortada && !pausado) abrirPausa(); } });
@@ -143,10 +151,12 @@ async function iniciar() {
           else if (ev.tipo === 'perdida') { guardado.perdidas.push(ev.n); stats.perdidas++; sonido.tocar('clue'); const pg = paginas.paginas[ev.n - 1]; hud.avisar('¡Página perdida ' + ev.n + '! «' + pg.titulo + '»'); pausar(true); hud.pagina({ ...pg, n: ev.n }); hud.alCerrarPanel = () => pausar(false); G.guardar(guardado); }
           else if (ev.tipo === 'pista') { guardado.pistas.push(ev.id); stats.pistas++; sonido.tocar('gift'); prologoJ.pista(ev.id); G.guardar(guardado); }
         }
-        prologoJ.cuadro(p, { sonido, recompensa: n => { guardado.paginas += n; G.guardar(guardado); } });
+        prologoJ.cuadro(p, { sonido, dt: Math.min(dtReal, 0.1), recompensa: n => { guardado.paginas += n; G.guardar(guardado); } });
         const zona = mundo.zonaEn(p.x, p.z); luzDe(zona, Math.min(dtReal, 0.1));
         hud.lugar(mundo.barrioEn(p.x, p.z), jugador.e.rumbo);
-        const cerca = !carrera.activa && mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5);
+        const justo = !carrera.activa && mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5);
+        if (justo) { ultimaCiclovia = justo; tCiclovia = tJuego; }
+        const cerca = !carrera.activa && (justo || (tJuego - tCiclovia < GRACIA_S ? ultimaCiclovia : null));
         hud.accion(carrera.activa ? '✕ Salir de la carrera' : cerca ? '➜ Seguir la ciclorruta' : null);
         sonido.rodar(jugador.e.velocidad, jugador.perfil().pie);
       }
@@ -169,7 +179,7 @@ async function iniciar() {
       listo: true, pausa: pausado, portada: enPortada, x: jugador.e.x, z: jugador.e.z, y: jugador.e.y, rumbo: jugador.e.rumbo, velocidad: jugador.e.velocidad, enSuelo: jugador.e.enSuelo,
       vehiculo: jugador.id, paginas: guardado.paginas, perdidas: guardado.perdidas.length, pistas: guardado.pistas.length, pasos: bucle.pasos, fps, camara: { yaw: camara.yaw, zoom: camara.zoom, x: camara3.position.x, y: camara3.position.y, z: camara3.position.z, fov: camara3.fov },
       barrio: mundo.barrioEn(jugador.e.x, jugador.e.z)?.id || null, sectores: [...mundo.sectores.keys()], triangulos: render.info.render.triangles, dibujos: render.info.render.calls,
-      memoria: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, carrera: carrera.estado(), mision: prologoJ.estado(), sonido: sonido.estado, cicloviaCerca: !!mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5)
+      memoria: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, carrera: carrera.estado(), mision: prologoJ.estado(), tema: tema.aplicados, sonido: sonido.estado, cicloviaCerca: !!mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5)
     }),
     paginaMasCercana: () => coleccionables.masCercana(jugador.e),
     ...(new URLSearchParams(location.search).has('depurar') ? { _escena: escena, _mundo: mundo, _jugador: jugador, _render: render } : {}),

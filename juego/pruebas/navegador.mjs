@@ -1,7 +1,9 @@
 /* Run City · prueba honesta en el navegador (Chromium, 412 × 860, táctil): juega con teclas y toques reales.
    - Nada se teletransporta: el jugador camina, rueda y llega a la ciclovía manejando (un bot que solo oprime teclas).
    - Todo espera por el estado del juego (window.RUN_CITY.estado()), no por tiempo.
-   - Revisa: arranque sin errores, botones de 44 px o más dentro de la pantalla, moverse con teclado y con la palanca táctil,
+   - Revisa: arranque sin errores; en cada pantalla, todos los botones de 44 px o más, sin texto recortado y dentro de la
+     pantalla (el ✕ de 48, G‑7 H‑2.1); el tema de comun/ui y las misiones de Antigravity leídos; el diálogo completo;
+     moverse con teclado y con la palanca táctil,
      la pausa que sí pausa (la física no avanza ni un paso), el garaje, la velocidad arcade de la bici (§ 12), la cámara
      panorámica sobre el jugador y la carrera en la ciclovía real (entrar, avanzar y salir en el mismo punto).
    Uso: node juego/pruebas/navegador.mjs [carpeta de capturas]   (MC_CHROMIUM=/ruta/chromium si no está el de Playwright) */
@@ -25,11 +27,25 @@ try {
   const estado = () => p.evaluate(() => window.RUN_CITY.estado());
   const esperar = (fn, arg, ms = 60000) => p.waitForFunction(fn, arg, { timeout: ms });
   const foto = async n => { if (capturas) await p.screenshot({ path: path.join(capturas, n + '.png') }); };
+  /* todos los botones visibles: 44 px o más, el texto completo (sin «…» del navegador) y dentro de la pantalla (los de las
+     listas que se desplazan pueden quedar abajo) */
+  const auditar = async donde => {
+    const malos = await p.evaluate(() => [...document.querySelectorAll('button')].flatMap(b => {
+      if (!b.getClientRects().length) return [];
+      const r = b.getBoundingClientRect(), n = b.id || b.textContent.trim(), out = [];
+      if (r.width < 44 || r.height < 44) out.push(n + ' mide ' + Math.round(r.width) + '×' + Math.round(r.height));
+      if (b.scrollWidth > b.clientWidth + 1) out.push(n + ' tiene el texto recortado');
+      if (!b.closest('.lista') && (r.left < -0.5 || r.top < -0.5 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5)) out.push(n + ' se sale de la pantalla');
+      return out;
+    }));
+    assert.deepEqual(malos, [], donde + ': ' + malos.join('; '));
+  };
   const dentro = async sel => { const b = await p.locator(sel).boundingBox(); assert.ok(b, sel + ' no se ve'); assert.ok(b.width >= 44 && b.height >= 44, sel + ' mide ' + b.width + '×' + b.height + ' (mínimo 44 px)'); assert.ok(b.x >= 0 && b.y >= 0 && b.x + b.width <= 412 && b.y + b.height <= 860, sel + ' queda recortado'); return b; };
 
   await p.goto(srv.url + '/juego/');
   await esperar(() => window.RUN_CITY?.listo, undefined, 120000);
   for (const sel of ['#p-jugar', '#p-carrera', '#p-garaje', '#p-historia', '#p-ajustes']) await dentro(sel);
+  await auditar('portada');
   await foto('01-portada');
   await p.locator('#p-jugar').tap();
   await esperar(() => { const e = window.RUN_CITY.estado(); return !e.portada && !e.pausa; });
@@ -41,8 +57,19 @@ try {
   const dCam = Math.hypot(e0.camara.x - e0.x, e0.camara.y - e0.y, -e0.camara.z - e0.z);
   assert.ok(e0.camara.y > e0.y + 10 && dCam > 15 && dCam < 90, 'la cámara está a ' + dCam.toFixed(1) + ' m y ' + (e0.camara.y - e0.y).toFixed(1) + ' m arriba');
   await foto('02-inicio');
+  await auditar('inicio');
+  /* los tokens de comun/ui/temas.json (G‑5) y las misiones de misiones-prologo.json, leídos de verdad */
+  assert.ok(['--panel', '--primario', '--accion', '--paginas', '--hojas', '--creditos', '--dialogo-lineas'].every(v => e0.tema.includes(v)), 'el tema de comun/ui: ' + e0.tema);
+  const MP = JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'contenido', 'run-city', 'misiones-prologo.json'), 'utf8'));
+  assert.equal(e0.mision.nombre, MP.misiones[0].nombre, 'la misión se llama como en misiones-prologo.json');
+  /* el diálogo de la editora se lee completo (nada recortado ni escondido): lo largo pasa a la página siguiente */
+  const leerDialogo = () => p.evaluate(() => { const d = document.getElementById('dialogo'), t = document.getElementById('dialogo-texto'); return { visible: !d.hidden, cabe: t.scrollHeight <= t.clientHeight + 1, texto: t.textContent, boton: document.getElementById('dialogo-seguir').textContent }; });
+  const d1 = await leerDialogo();
+  assert.ok(d1.visible && d1.cabe, 'el diálogo se ve completo: ' + JSON.stringify(d1));
+  await p.locator('#dialogo-seguir').tap();
+  await esperar(t => { const d = document.getElementById('dialogo'), x = document.getElementById('dialogo-texto'); return d.hidden || (x.textContent !== t && x.scrollHeight <= x.clientHeight + 1); }, d1.texto, 10000);
 
-  /* caminar con el teclado (de verdad: se oprime la tecla y se espera a que se mueva) */
+  /* caminar con el teclado (de verdad: se oprime la tecla y se espera a que se mueva): hacia la puerta de EMSAY */
   await p.keyboard.down('KeyW');
   await esperar(([x, z]) => { const e = window.RUN_CITY.estado(); return Math.hypot(e.x - x, e.z - z) > 3; }, [e0.x, e0.z]);
   await p.keyboard.up('KeyW');
@@ -58,6 +85,7 @@ try {
   assert.equal(congelado.pasos, enPausa.pasos, 'en pausa no corre la física');
   assert.equal(congelado.x, enPausa.x); assert.equal(congelado.z, enPausa.z);
   await foto('03-pausa');
+  await auditar('pausa');
   await p.locator('#z-seguir').tap();
   await esperar(() => !window.RUN_CITY.estado().pausa);
 
@@ -65,16 +93,20 @@ try {
   const zona = await p.locator('#zona-palanca').boundingBox(), cdp = await ctx.newCDPSession(p);
   const x0 = zona.x + 80, y0 = zona.y + zona.height - 80, antes = await estado();
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y: y0, id: 1 }] });
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x0 + 10, y: y0 - 50, id: 1 }] });
+  /* hacia abajo de la pantalla (el sur): al norte está la fachada de EMSAY, contra la que acaba de caminar */
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x0 + 10, y: y0 + 50, id: 1 }] });
   await esperar(([x, z]) => { const e = window.RUN_CITY.estado(); return Math.hypot(e.x - x, e.z - z) > 2; }, [antes.x, antes.z]);
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 
   /* el garaje: elegir la bicicleta y sentir la velocidad arcade (§ 12: la bici a 11 m/s en ~1,8 s) */
   await p.locator('#b-vehiculo').tap();
   await esperar(() => !!document.querySelector('#panel:not([hidden]) button[data-v="bike"]'));
+  await auditar('garaje');
+  const cerrar = await dentro('#panel-cerrar');
+  assert.ok(cerrar.width >= 48 && cerrar.height >= 48, 'el ✕ del panel mide ' + cerrar.width + '×' + cerrar.height + ' (G‑7, H‑2.1: 48 × 48)');
   await p.locator('button[data-v="bike"]').tap();
   await esperar(() => window.RUN_CITY.estado().vehiculo === 'bike' && !window.RUN_CITY.estado().pausa);
-  /* hacia el sur por la Avenida del Río, que está despejada (al norte está la cruz del Kilómetro Cero) */
+  /* hacia el sur por la calzada oriental de la glorieta, que está despejada (al norte está la fachada de EMSAY) */
   await p.keyboard.down('KeyS');
   await esperar(() => window.RUN_CITY.estado().velocidad > 7.5, undefined, 30000);
   const rapida = await estado();
@@ -95,8 +127,16 @@ try {
     }
     await apretar([]);
   };
-  await llegar();
-  await esperar(() => window.RUN_CITY.estado().cicloviaCerca, undefined, 5000);
+  /* como lo haría una persona: llegar, frenar con la B hasta quedar quieto sobre la ciclovía y solo entonces tocar el botón
+     (si la inercia la sacó del borde, vuelve a acercarse) */
+  for (let intento = 0; ; intento++) {
+    await llegar();
+    await p.keyboard.down('KeyB');
+    await esperar(() => window.RUN_CITY.estado().velocidad < 0.3, undefined, 15000);
+    await p.keyboard.up('KeyB');
+    if ((await estado()).cicloviaCerca) break;
+    assert.ok(intento < 4, 'no logra quedarse quieto junto a la ciclovía');
+  }
   await dentro('#b-accion');
   await p.locator('#b-accion').tap();
   await esperar(() => window.RUN_CITY.estado().carrera?.fase === 'carrera', undefined, 10000);

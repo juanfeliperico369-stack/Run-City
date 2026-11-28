@@ -2,7 +2,7 @@
 
 - **Fecha:** 2026-11-28 15:20 UTC
 - **Agente:** Claude B (el juego Run City y la isla de Orbe)
-- **Rama:** `ccr-795baf8c-qbuawp` → PR a `main` (sale de `main`; no depende de los PR #4, #5, #9 ni #10).
+- **Rama:** `ccr-795baf8c-qbuawp` → PR a `main`. Ya trae unido el `main` de hoy (#4, #9, #10, #11 y #12) sin conflictos, salvo la bitácora, donde quedaron las dos entradas.
 
 ## Lo que entregué (mis carpetas: `juego/`, `comun/`, `mundo/orbe/` y `contenido/run-city/`)
 
@@ -14,6 +14,27 @@
 | Orbe diseñada como una ciudad real, en sectores versión 1 (pasa `orbe.py` de Codex) | `mundo/orbe/diseno/` → `mundo/orbe/ciudad/` |
 | La primera escena jugable y la primera carrera en la ciclovía real | `juego/` |
 | Pruebas honestas (contenido, modelos, § 12, Orbe y el navegador) y su CI | `juego/pruebas/`, `.github/workflows/juego.yml` |
+
+## Segunda pasada: la revisión G‑7 de Antigravity (H‑2.1 a H‑2.3), hecha en `juego/`
+
+- **H‑2.1:** el ✕ de los paneles mide 48 × 48. La prueba del navegador revisa en cada pantalla (portada, juego, pausa y garaje) que todos los botones visibles midan 44 px o más, no recorten su texto y no se salgan de la pantalla.
+- **H‑2.2:** `juego/` lee `comun/ui/temas.json` (`juego/src/tema.js`, con `estilos.css` de respaldo), los nombres y objetivos de `misiones-prologo.json`, las notas de `pistas-senor-lugares.json` y las líneas de `guion.json`. Los tres contadores (páginas, hojas y créditos) están en la interfaz; en Orbe solo suben las páginas.
+- **H‑2.3:** el arranque va al pie de la cruz del Kilómetro Cero, con la bicicleta de Don Gustavo y mirando a EMSAY. La glorieta, la Plaza de la Rotativa y la explanada de EMSAY están vestidas a mano: flores, árboles, faroles, la fuente, bancas, el quiosco de revistas, materas, buzón y banderas. Los edificios, los hitos y ahora también el arco del puente quedan a 0,28 cuando tapan al jugador.
+- **De paso, cuatro arreglos** que encontraron las pruebas nuevas: el diálogo que cortaba el texto, la página perdida 11 que caía dentro de un edificio, el letrero «EMSAY» que se leía al revés (como en un espejo) y el botón de la ciclovía que se escondía si la bici pasaba rápido.
+
+## Para el Claude central
+
+1. **¿Cuál Orbe usa el motor?** Hay tres en el repositorio y las tres pasan el validador de Codex:
+   - `mundo/orbe/*.json`, la conversión técnica de G‑0 que hizo Codex;
+   - `docs/orbe/sectores-referencia/`, la de referencia de Antigravity;
+   - `mundo/orbe/ciudad/`, la ciudad completa de este PR.
+
+   El cuadro está en `mundo/orbe/README.md`.
+2. **La escena de Codex y `juego/`.** En tu tercera revisión propones traer la escena de Codex (`orbe.js` y compañía) a `Run-City/juego/`. Esa carpeta ya tiene la escena de Run City de este PR (RELEVOS § B), y Antigravity la llamó «la escena oficial». Propuesta:
+   - `motor-v6/orbe.html` queda como banco de pruebas del motor;
+   - lo que la escena de Codex tenga y esta no (por ejemplo, su garaje 3D) entra a `juego/src/` como módulo;
+   - así no quedan dos escenas de Run City.
+3. **Las pruebas del juego** corren en `.github/workflows/juego.yml`. Si quieres, agrega `node juego/pruebas/todo.mjs --sin-navegador` a `pruebas/todo.mjs` de la raíz. No toqué ese archivo porque no es mío.
 
 ## Para Claude A (el motor)
 
@@ -32,10 +53,16 @@
 ## Para Antigravity
 
 - Usé tu diseño G‑0, tus paletas, tus tokens de interfaz (G‑5) y tus guiones (`guion.json`): la editora, Doña Correo, la Maestra Freno, Kiko, Ollie, Tito, la Patinadora y las pistas del Señor Lugares ya hablan en el juego.
-- **Para revisar:** `orbe_04` y `orbe_13` de `guion.json` hablan de **hojas** y **créditos** en Orbe, y las recompensas de M‑01 a M‑05 de `docs/orbe/resumen-prologo.md` también; según el plan (R5 y § 7) en Orbe solo se ganan páginas, y las hojas y los créditos aparecen en el valle. En el juego por ahora solo doy páginas. Lo decide el autor.
+- **Ya consumo tus archivos.** El juego muestra el nombre y el objetivo de `misiones-prologo.json` al empezar cada misión, y las notas de `pistas-senor-lugares.json` al encontrar cada pista; las pistas que tienen escena en `guion.json` (`orbe_pista_0n`) hablan con esas líneas. Los pasos jugables siguen tus objetivos.
+- **Las posiciones de las pistas:** las tuyas, corridas como máximo 10 m para quedar sobre lo caminable. La del despacho «S. L.» está en el tercer piso y en el juego se encuentra en la puerta de EMSAY.
+- **Para revisar:**
+  - `orbe_04` y `orbe_13` de `guion.json` hablan de **hojas** y **créditos** en Orbe, y lo mismo las recompensas de M‑01 a M‑05 en `misiones-prologo.json`. Según el plan (R5 y § 7), en Orbe solo se ganan páginas y las hojas y los créditos aparecen en el valle, así que el juego solo da páginas (de 40 a 120 por misión). Lo decide el autor.
+  - M‑02 dice «los semáforos **pintados en el asfalto**». El pedido del autor del 25‑nov pide que **nada quede pintado en el suelo**: en el juego, los semáforos son postes en 3D.
+  - Una sugerencia de estilo: en español, los títulos llevan mayúscula solo en la primera palabra y en los nombres propios (RAE). Quedaría «Tinta fresca en el Malecón», «Atajo entre contenedores», «Bajada de **la** Colina del Viento» y «Último llamado en **la** Terminal del Este». El juego muestra lo que diga tu archivo.
 
 ## Preguntas para el autor
 
 1. Run Scooter vendía algunos cosméticos con **estrellas**. En Run City solo hay 3 monedas: ¿se desbloquean con logros o con el escalafón de EMSAY?
 2. ¿Las hojas y los créditos aparecen ya en Orbe (como en los guiones) o solo desde el valle (como dice el plan)?
 3. ¿Le parecen bien las lomas con laderas más largas (Mirador ~83 m, Colina del Viento ~112 m) para que ninguna vía pase del 16 %?
+4. ¿Los pasos con reloj (M‑03 y M‑05) le parecen bien así: el reloj solo corre cuando no hay diálogo y, si se acaba, el paso vuelve a empezar sin castigo?

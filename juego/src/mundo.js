@@ -373,7 +373,46 @@ export class MundoOrbe {
       }
       geoms.push(transformada(mm.geometria(), M));
     }
-    const geo = unir(geoms); if (geo) { const m = new THREE.Mesh(geo, this.mat.plano); m.name = 'puentes'; m.castShadow = true; g.add(m); }
+    /* el arco y los tirantes que tapan al jugador quedan a 0,28 de opacidad, como los edificios (G‑0 § 3.2) */
+    const geo = unir(geoms); if (geo) { const m = new THREE.Mesh(geo, this.mat.plano); m.name = 'puentes'; m.castShadow = true; g.add(m); const f = new THREE.Mesh(geo, this.mat.planoFantasma); f.name = 'puentes-fantasma'; f.userData.compartida = true; f.renderOrder = 2; g.add(f); }
+  }
+  /* el Kilómetro Cero, la Plaza de la Rotativa y la entrada de EMSAY, vestidos a mano (no al azar): faroles alrededor de la
+     glorieta, flores y árboles en su isla, el quiosco de revistas, el buzón, las bancas que miran a la fuente y las materas
+     de la puerta. Todo se calcula desde los hitos del sector (centro y radio de la glorieta, huella y frente de EMSAY,
+     polígono de la plaza) y se salta lo que caería sobre una vía o una ciclovía. */
+  _vestirCentro(s, poner, libreDeVias) {
+    const H = id => s.hitos.find(h => h.id === id), glo = H('glorieta_km0'), sede = s.objetos.find(o => o.id === 'sede_emsay'), plaza = H('plaza_rotativa');
+    const fuera = s.tramos.filter(t => t.tipo !== 'glorieta');
+    const enEdificio = (x, z) => [...this._cerca(this.rejObs, x, z, 2)].some(o => dentro([x, z], o.huella));
+    const libre = (x, z, m) => !this.agua(x, z) && !enEdificio(x, z) && fuera.every(t => { for (let i = 1; i < t.puntos.length; i++) if (distSeg([x, z], t.puntos[i - 1], t.puntos[i]).d < t.ancho_m / 2 + m) return false; return true; });
+    const zona = (x, z) => this.zonaEn(x, z);
+    if (glo) {
+      const [cx, cz] = glo.posicion, R = glo.radio_m || 22, isla = R - 6;
+      for (let i = 0; i < 12; i++) { const a = (i + 0.5) * Math.PI / 6, x = cx + Math.sin(a) * (isla - 5.5), z = cz + Math.cos(a) * (isla - 5.5); poner('flores', x, z, a, zona(x, z)); }
+      for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + Math.PI / 6, x = cx + Math.sin(a) * (isla - 2.2), z = cz + Math.cos(a) * (isla - 2.2); poner('arbol', x, z, a * 3, zona(x, z), undefined, 0.8); }
+      /* los faroles, en el andén de afuera y entre los brazos de la glorieta */
+      for (const g of [0, 45, 135, 225, 315]) { const a = g * Math.PI / 180, x = cx + Math.sin(a) * (R + 5.1), z = cz + Math.cos(a) * (R + 5.1); if (libre(x, z, 0.4)) poner('poste', x, z, a + Math.PI, zona(x, z)); }
+    }
+    if (sede && sede.frente === 'sur') {
+      const xs = sede.huella.map(p => p[0]), z0 = Math.min(...sede.huella.map(p => p[1])), cx = (Math.min(...xs) + Math.max(...xs)) / 2;
+      const cosas = [['jardinera', cx - 9, z0 - 2.4, 0], ['jardinera', cx + 9, z0 - 2.4, 0], ['buzon', cx + 14, z0 - 2.2, Math.PI], ['bandera', cx - 20, z0 - 2, 0], ['bandera', cx + 22, z0 - 2, 0],
+        ['banca', cx - 31, z0 - 3, Math.PI], ['kiosco', Math.max(...xs) - 5, z0 - 6.5, -Math.PI / 2], ['poste', cx - 26, z0 - 4, 0], ['poste', cx + 26, z0 - 4, 0]];
+      for (const [n, x, z, ry] of cosas) if (libre(x, z, 0.6)) poner(n, x, z, ry, zona(x, z));
+    }
+    if (plaza) {
+      const pol = plaza.poligono, xs = pol.map(p => p[0]), zs = pol.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs);
+      const en = (x, z, m = 0.8) => dentro([x, z], pol) && libre(x, z, m);
+      /* la fuente en el centro de lo que queda libre de la plaza (el Eje Editorial le corta la esquina norte) */
+      let fz = z0 + 4; while (fz < Math.max(...zs) - 10 && en((x0 + x1) / 2, fz + 10, 4)) fz += 2;
+      const fx = (x0 + x1) / 2, fc = Math.max(z0 + 14, (z0 + fz) / 2);
+      poner('fuente', fx, fc, 0, zona(fx, fc));
+      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, x = fx + Math.sin(a) * 5.6, z = fc + Math.cos(a) * 5.6; if (en(x, z)) poner('flores', x, z, a, zona(x, z)); }
+      for (let i = 0; i < 4; i++) { const a = (i + 0.5) * Math.PI / 2, x = fx + Math.sin(a) * 9.5, z = fc + Math.cos(a) * 9.5; if (en(x, z)) poner('banca', x, z, a + Math.PI, zona(x, z)); }
+      for (let z = z0 + 4; z < fz; z += 9) { if (en(x0 + 3.5, z)) poner('arbol', x0 + 3.5, z, z, zona(x0, z), undefined, 0.95); }
+      for (let x = x0 + 12; x < x1 - 2; x += 8) { if (en(x, z0 + 3.5)) poner('arbol', x, z0 + 3.5, x, zona(x, z0), undefined, 0.9); }
+      for (const [x, z] of [[x0 + 2, z0 + 2], [x1 - 2, z0 + 2], [x1 - 2, fz - 2], [x0 + 2, fz - 2]]) if (en(x, z, 0.3)) poner('poste', x, z, 0, zona(x, z));
+      if (en(x1 - 5, fc + 8, 1.5)) { poner('kiosco', x1 - 5, fc + 8, Math.PI / 2, zona(x1, fc)); if (en(x1 - 5, fc + 1.5)) poner('buzon', x1 - 5, fc + 1.5, Math.PI / 2, zona(x1, fc)); }
+    }
   }
   _decorado(s) {
     const r = azar(hash(s.id) ^ 2811), geoms = [], cache = new Map();
@@ -411,7 +450,7 @@ export class MundoOrbe {
       }
     }
     /* parques y plazas: árboles, bancas y la fuente */
-    for (const h of s.hitos) if (h.tipo === 'parque' && h.id !== 'playa') {
+    for (const h of s.hitos) if (h.tipo === 'parque' && h.id !== 'playa' && h.id !== 'plaza_rotativa') {
       const pol = h.poligono, xs = pol.map(p => p[0]), zs2 = pol.map(p => p[1]), zona = this.zonaEn(h.posicion[0], h.posicion[1]);
       for (let x = Math.min(...xs) + 6; x < Math.max(...xs) - 4; x += 13) for (let z = Math.min(...zs2) + 6; z < Math.max(...zs2) - 4; z += 13) {
         const px = x + (r() - 0.5) * 6, pz = z + (r() - 0.5) * 6; if (!dentro([px, pz], pol) || !libreDeVias(px, pz, 1) || this.agua(px, pz)) continue;
@@ -419,6 +458,8 @@ export class MundoOrbe {
       }
       if (h.id === 'plaza_rotativa' || h.id === 'mercado_pulgas') poner('fuente', h.posicion[0], h.posicion[1], 0, zona);
     }
+    /* el centro: donde arranca la aventura (G‑0 § 3.1 y la revisión G‑7, H‑2.3) */
+    this._vestirCentro(s, poner, libreDeVias);
     /* la playa: palmeras y sombrillas entre el Paseo del Malecón y el mar */
     if (s.origen[1] === 0) for (let x = s.origen[0] + 8; x < s.origen[0] + 500; x += 16) for (const z of [175, 196]) {
       const px = x + (r() - 0.5) * 8, pz = z + (r() - 0.5) * 8; if (!this.enIsla(px, pz) || this.agua(px, pz) || !libreDeVias(px, pz, 1.2) || this.altura(px, pz) < 0.4) continue;
