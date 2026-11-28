@@ -163,3 +163,6 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 - Retoma desde main integrado 09f3fab según buzón Claude A 1501. Tejido v2 por barrio, sede escalonada y plaza con quiosco; alturas G-0 actualizadas, grafo y fuente intactos. Validación reproducible, presupuesto RCS1 y prueba de mundo en CI. No se toca motor/ ni juego/. Pendiente verificar CI y registrar cifras.
 
 - Resultados X-0: 751 edificios genéricos y 762 volúmenes, máximos JSON 35.110 B/RCS1 8.912 B, CI 46163985408 y 30 pruebas jugables 46163985358 aprobadas. ZIP 15271150839. X-6: caché por alcance/versión, 24 sectores offline y prueba de dos instalaciones; CI 46164132809 según estado al cierre. Registro único capítulo 17, firmado Eón.
+
+## 28-nov-2026 · Ciclorrutas laterales y seguimiento vial (Eón)
+- 31 pares laterales validados, 3 exclusivos intactos; CI 46164701465 y 46164701472, 32 pruebas jugables, ZIP 15271052635. Motor PR #45 seguimiento por carril y cola; CI en verificación. Registro capítulo 18.
