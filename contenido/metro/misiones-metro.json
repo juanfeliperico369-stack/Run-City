@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "juego": "El Metro",
+  "moneda_unica": "creditos",
+  "descripcion": "Catálogo estructurado de los 8 capítulos operativos y multimodales de El Metro en el Valle de Aburrá (F6), enlazados 1:1 con contenido/metro/guion.json y las 12 zonas de docs/zonas/.",
+  "misiones": [
+    {
+      "id": "T-01",
+      "capitulo": 1,
+      "modo_transporte": "Tren Línea A y Cultura Metro",
+      "nombre": "Primer Tren de las Cuatro y Media",
+      "duracion_min": 4.0,
+      "zonas": ["distrito-norte", "centro", "eje-civico"],
+      "personajes": ["Rosalba"],
+      "objetivo": "Valida tu ingreso respetando la línea amarilla, sube a cabina con Rosalba y conduce por el viaducto elevado frenando con precisión en la marca del andén.",
+      "mecanica_principal": "Tracción y frenado suave sobre viaducto 3D y bonificación de créditos por Cultura Metro.",
+      "dialogos_ids": ["metro_01", "metro_02", "metro_03"],
+      "recompensas": { "creditos": 220 }
+    },
+    {
+      "id": "T-02",
+      "capitulo": 2,
+      "modo_transporte": "Puesto Central de Control (PCC)",
+      "nombre": "Cambiavías a Tiempo",
+      "duracion_min": 3.5,
+      "zonas": ["eje-civico", "centro", "atanasio-girardot"],
+      "personajes": ["Don Efraín (Puesto de Control)"],
+      "objetivo": "Coordina los cambiavías y las ventanas de paso entre las líneas A y B para que ningún tren pierda su frecuencia.",
+      "mecanica_principal": "Sincronización de itinerarios y lectura de señales luminosas en tiempo real.",
+      "dialogos_ids": ["metro_04"],
+      "recompensas": { "creditos": 260 }
+    },
+    {
+      "id": "T-03",
+      "capitulo": 3,
+      "modo_transporte": "Metrocable Línea K y Línea J",
+      "nombre": "Cabinas sobre la Ladera",
+      "duracion_min": 4.0,
+      "zonas": ["santo-domingo", "comuna-13"],
+      "personajes": ["Doña Marleny (Santo Domingo Savio)"],
+      "objetivo": "Opera el ascenso por cable aéreo desde Acevedo hasta Santo Domingo Savio regulando la velocidad de línea ante las rachas de viento.",
+      "mecanica_principal": "Control de tensión y velocidad en pilonas de gran pendiente con vista panorámica del valle.",
+      "dialogos_ids": ["metro_05"],
+      "recompensas": { "creditos": 290 }
+    },
+    {
+      "id": "T-04",
+      "capitulo": 4,
+      "modo_transporte": "Bus Alimentador de Ladera",
+      "nombre": "Palanca Firme en la Loma",
+      "duracion_min": 4.0,
+      "zonas": ["santo-domingo", "distrito-norte"],
+      "personajes": ["Wílmar (Conductor de alimentador)"],
+      "objetivo": "Conduce el bus alimentador por las curvas de la ladera nororiental recogiendo pasajeros y entregándolos puntualmente en la estación de transferencia.",
+      "mecanica_principal": "Conducción en pendiente pronunciada (+12 %), freno motor y parada exacta en paraderos.",
+      "dialogos_ids": ["metro_06"],
+      "recompensas": { "creditos": 310 }
+    },
+    {
+      "id": "T-05",
+      "capitulo": 5,
+      "modo_transporte": "Bus Articulado Metroplús",
+      "nombre": "Dieciocho Metros con Bisagra",
+      "duracion_min": 4.0,
+      "zonas": ["ciudad-del-rio", "eje-civico", "distrito-norte"],
+      "personajes": ["Agente de tránsito (Corredor Metroplús)"],
+      "objetivo": "Recorre el carril exclusivo en el articulado de 18 metros desde Industriales pasando por Plaza Mayor sin invadir ningún cruce en rojo.",
+      "mecanica_principal": "Inercia de carrocería articulada y prioridad semafórica limpia.",
+      "dialogos_ids": ["metro_07"],
+      "recompensas": { "creditos": 340 }
+    },
+    {
+      "id": "T-06",
+      "capitulo": 6,
+      "modo_transporte": "Tranvía de Ayacucho (Línea T)",
+      "nombre": "Riel Guía por Buenos Aires",
+      "duracion_min": 4.0,
+      "zonas": ["centro", "tranvia-ayacucho"],
+      "personajes": ["Rosalba"],
+      "objetivo": "Sube desde San Antonio hasta Oriente en el tranvía sobre neumáticos, cediendo el paso en las cebras peatonales del corredor verde.",
+      "mecanica_principal": "Tracción silenciosa en rampa urbana y convivencia con peatones y murales.",
+      "dialogos_ids": ["metro_08"],
+      "recompensas": { "creditos": 360 }
+    },
+    {
+      "id": "T-07",
+      "capitulo": 7,
+      "modo_transporte": "Nodo Intermodal San Antonio",
+      "nombre": "Hora Pico en Tres Líneas",
+      "duracion_min": 4.5,
+      "zonas": ["centro", "atanasio-girardot", "tranvia-ayacucho"],
+      "personajes": ["Don Efraín"],
+      "objetivo": "Mantén el flujo de transbordos en San Antonio entre Línea A, Línea B y el Tranvía de Ayacucho durante la hora pico sin saturar andenes.",
+      "mecanica_principal": "Gestión multimodal de frecuencias y orientación de pasajeros.",
+      "dialogos_ids": ["metro_09"],
+      "recompensas": { "creditos": 420 }
+    },
+    {
+      "id": "T-08",
+      "capitulo": 8,
+      "modo_transporte": "Recorrido Completo del Valle",
+      "nombre": "La Última Vuelta de Rosalba",
+      "duracion_min": 5.0,
+      "zonas": ["distrito-norte", "centro", "eje-civico", "ciudad-del-rio", "poblado"],
+      "personajes": ["Rosalba"],
+      "objetivo": "Conduce el recorrido completo de norte a sur mientras Rosalba viaja como pasajera en la ventana, graduándote como operador maestro del valle.",
+      "mecanica_principal": "Dominio integral de la red ferroviaria, precisión en cada estación y cierre emotivo de los 30 años de servicio.",
+      "dialogos_ids": ["metro_10"],
+      "recompensas": { "creditos": 600 }
+    }
+  ]
+}
