@@ -30,8 +30,17 @@ if (!limpio) console.warn('⚠ motorcity tiene cambios sin guardar en motor-v6/s
 fs.rmSync(DEST, { recursive: true, force: true }); fs.mkdirSync(path.join(DEST, 'src'), { recursive: true }); fs.mkdirSync(path.join(DEST, 'vendor'), { recursive: true });
 for (const f of listar(SRC)) { const d = path.join(DEST, 'src', path.relative(SRC, f)); fs.mkdirSync(path.dirname(d), { recursive: true }); fs.copyFileSync(f, d); }
 fs.copyFileSync(THREE, path.join(DEST, 'vendor', 'three.module.min.js'));
-/* los módulos del motor importan Three.js con la ruta de motorcity; en la copia apunta a motor/vendor */
-for (const f of listar(path.join(DEST, 'src')).filter(f => f.endsWith('.js'))) { const s = fs.readFileSync(f, 'utf8'), t = s.split('../../js/vendor/three-0.170.0.module.min.js').join('../vendor/three.module.min.js'); if (t !== s) fs.writeFileSync(f, t); }
+/* los módulos del motor importan Three.js con la ruta de motorcity (a cualquier profundidad: src/, src/render/…);
+   en la copia apunta a motor/vendor, con la ruta relativa de cada archivo. Si queda alguna sin reubicar, falla. */
+const RUTA_THREE = /(['"])(?:\.\.\/)+js\/vendor\/three-0\.170\.0\.module\.min\.js\1/g, sinReubicar = [];
+for (const f of listar(path.join(DEST, 'src')).filter(f => f.endsWith('.js'))) {
+  let ruta = path.relative(path.dirname(f), path.join(DEST, 'vendor', 'three.module.min.js')).split(path.sep).join('/');
+  if (!ruta.startsWith('.')) ruta = './' + ruta;
+  const s = fs.readFileSync(f, 'utf8'), t = s.replace(RUTA_THREE, (m, q) => q + ruta + q);
+  if (t !== s) fs.writeFileSync(f, t);
+  if (t.includes('js/vendor/three-')) sinReubicar.push(rel(f));
+}
+if (sinReubicar.length) { console.error('✗ quedaron importaciones de Three.js sin reubicar: ' + sinReubicar.join(', ')); process.exit(1); }
 const archivos = Object.fromEntries(listar(DEST).filter(f => !f.endsWith('VERSION.json')).map(f => [rel(f), huella(f)]).sort());
 fs.writeFileSync(VER, JSON.stringify({ motor: 'Motor City 6 (motor-v6)', commit: commit + (limpio ? '' : '+cambios'), traido: new Date().toISOString(), three: '0.170.0', archivos }, null, 1) + '\n');
 console.log('✓ motor traído de motorcity ' + commit + ': ' + Object.keys(archivos).length + ' archivos en motor/ (no se editan aquí)');
