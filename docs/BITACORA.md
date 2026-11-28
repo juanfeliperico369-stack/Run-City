@@ -79,3 +79,5 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 ## 28-nov-2026 · Sexta entrega: escena incremental
 - Motor City #42: adaptador 3D y banco WebGL por teclado hasta 39ff455. CI 46119363524 aprobada para componentes Three.js, recorrido y RCS1. Banco WebGL pendiente de confirmación al redactar. Run City CI 46119406256, 12 pruebas de empaquetado aprobadas.
 - Documento maestro capítulo 13, con fuentes y siguiente ciclo; sin mapa G-0 ni modificación de main.
+
+- CI corregida 46119486472: éxito confirmado en WebGL y movimiento por teclado entre s0 y s1, frenado en x=263,923 m, 3 lotes residentes y 0 lotes/geometrías registradas al cerrar. La primera prueba falló por confundir mallas residentes y visibles; corregido en 39ff455. No acredita rendimiento móvil.
