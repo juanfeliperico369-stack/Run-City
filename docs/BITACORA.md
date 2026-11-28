@@ -2,6 +2,11 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 28-nov-2026 · Sectores: contrato y validación inicial
+- Se propone un formato JSON común para Orbe y el valle y un validador de redes, pendientes, cruces y huellas. El ejemplo es sintético, no es un mapa de Orbe.
+- Se ejecutaron ocho pruebas automatizadas y el comprobador de comentarios.
+- Falta el diseño G-0 de Orbe, su conversión a sectores, la edición gráfica y la validación de la ciudad completa. El formato aún no empaqueta relieve ni binarios.
+
 ## 28-nov-2026 · Los planes: los guías, Rionegro y Guatapé (Claude) · esperan la luz verde
 - **Agregado a los planes:**
   - R12: en Orbe guía la editora de EMSAY, y el Señor Lugares se anuncia allá como un mentor de RPG y aparece en el valle;
