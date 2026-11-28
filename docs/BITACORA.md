@@ -87,3 +87,5 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
 ## 28-nov-2026 · Entrega jugable de Orbe y salida de borradores
 - PR #4 y #42 listos para revisión contra main por indicación central. Bucle oficial integrado en demo, CI 46119771804 verde. Diseño G-0 del PR #7 convertido a 24 sectores; CI 46119947038 verde después de corregir cruces. Motor c16b5f5 y Run City 46bec7e crean paquete ejecutable, nueva CI 46120062322 pendiente al redactar. Documento maestro capítulo 14.
+
+- Resultado final: Orbe · entrega jugable web 46120062322 verde, artefacto 15252864775 (512.691 B), teclado/táctil/pausa/RCS1 y cero solicitudes externas verificados. Descarga: https://github.com/juanfeliperico369-stack/Run-City/actions/runs/46120062322/artifacts/15252864775.
