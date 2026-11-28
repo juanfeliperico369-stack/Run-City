@@ -81,5 +81,20 @@ try{
     console.log('OK: 17 vehículos + correr, jetpack, sonido, zoom y guardado restaurado',JSON.stringify({vehiculos:modos.length,guardado:{x:recuperado.x,z:recuperado.z,distancia:recuperado.distanciaUltima}}));
     await page.screenshot({path:resolve(raiz,'captura-orbe.png')});
     console.log('OK: Orbe G-0 jugable, teclado, toque real, pausa, RCS1 y cero solicitudes externas',JSON.stringify({ini,fin}));
+    // Contexto independiente: punto guardado de ensayo en el acceso sur del puente G-0.
+    // No se altera la física ni la posición durante la conducción.
+    const puentePage=await browser.newPage({viewport:{width:412,height:860},isMobile:true,hasTouch:true});
+    const erroresPuente=[];puentePage.on('pageerror',e=>erroresPuente.push(String(e)));
+    await puentePage.addInitScript(()=>{if(!localStorage.getItem('run-city.orbe.v1'))localStorage.setItem('run-city.orbe.v1',JSON.stringify({version:1,mundo:'orbe-g0',x:1350,z:670,rumbo:0,vehiculo:'bike',distancia:0,cruces:0}));});
+    await puentePage.goto('http://127.0.0.1:'+server.address().port);
+    await puentePage.waitForFunction(()=>window.RUN_CITY_MOTOR?.estado().listo&&window.RUN_CITY_MOTOR.estado().guardado,undefined,{timeout:30000});
+    const inicioPuente=await puentePage.evaluate(()=>window.RUN_CITY_MOTOR.estado());assert.equal(inicioPuente.z,670);assert.ok(inicioPuente.ambiente.puente);
+    await puentePage.keyboard.down('KeyW');
+    await puentePage.waitForFunction(()=>{const s=window.RUN_CITY_MOTOR.estado();return s.z>750&&s.nivel===1&&s.y>20&&s.y<23;},undefined,{timeout:90000});
+    await puentePage.keyboard.up('KeyW');await puentePage.locator('#pausa').click();
+    const mitad=await puentePage.evaluate(()=>window.RUN_CITY_MOTOR.estado());assert.ok(mitad.z>750&&mitad.nivel===1);assert.equal(mitad.carga.errores.length,0);assert.deepEqual(erroresPuente,[]);
+    await puentePage.screenshot({path:resolve(raiz,'captura-puente.png')});
+    console.log('OK: conducción libre sobre el Río Mundo, rasante y puente nivel 1',JSON.stringify({inicio:{z:inicioPuente.z,y:inicioPuente.y},mitad:{z:mitad.z,y:mitad.y,nivel:mitad.nivel,choques:mitad.choques}}));
+    await puentePage.close();
   }catch(e){console.error('Diagnóstico Orbe',errores,externos,await page.locator('#aviso').textContent().catch(()=>null),await estado().catch(()=>null));throw e;}
 }finally{try{if(browser)await browser.close();}finally{await new Promise(resolve=>server.close(resolve));}}
