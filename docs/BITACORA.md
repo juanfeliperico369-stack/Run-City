@@ -178,3 +178,6 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
 ## 28-nov-2026 · Mobiliario G-3 y paletas (Eón)
 - CI previa 46166835660 verde, ZIP 15271678150. Blobs originales Gemini actualizados, 27/27 piezas de plaza validadas, inventario compilado y precaché. Motor #45: módulo instanciado y huellas, componentes verdes, prueba real en CI 46167447256. Registro capítulo 22.
+
+## 28-nov-2026 · EMSAY G-3 v2, adoquín y señales (Eón)
+- G-3 v2 Antigravity integrado: 22/22 sin alertas, 0 discrepancias, patio 06 libre, 771 volúmenes. CI 46168141314 y 46168141237 verdes. Adoquín C2 2.463 vértices, CI 46168269719 verde. 11 indicadores emplazados, 0 rechazos, reloj común; registro capítulo 23. No integrado render en producción.
