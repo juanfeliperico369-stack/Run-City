@@ -1,0 +1,12 @@
+{
+ "name": "Run City",
+ "short_name": "Run City",
+ "lang": "es-CO",
+ "start_url": "./juego/orbe/",
+ "scope": "./",
+ "display": "fullscreen",
+ "orientation": "any",
+ "background_color": "#0E6378",
+ "theme_color": "#0E6378",
+ "icons": []
+}
