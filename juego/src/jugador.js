@@ -44,10 +44,17 @@ export class Jugador {
   /* un paso fijo de física. control: { mx, my (palanca −1..1), correr, saltar (pulso), freno }; yaw: el giro de la cámara */
   paso(dt, control, yaw) {
     const e = this.e, M = this.mundo; this.prev = { ...e };
-    this.correr = !!control.correr || Math.hypot(control.mx, control.my) > 0.96;
+    const manejo = control.manejo || 'libre';
+    this.correr = !!control.correr || (manejo === 'libre' && Math.hypot(control.mx, control.my) > 0.96);
     const P = this.perfil(), mag = Math.min(1, Math.hypot(control.mx, control.my));
     let avance = 0, giro = 0, freno = !!control.freno;
-    if (mag > 0.12) {
+    if (manejo === 'avanza') {
+      /* el arcade de persecución: siempre adelante; un lado gira, los dos frenan (el giro es del vehículo, no de la cámara) */
+      avance = freno ? 0 : 1; giro = limitar(control.giro || 0, -1, 1);
+    } else if (manejo === 'manubrio') {
+      /* el manubrio del motor: de lado gira y hacia arriba acelera; hacia abajo frena */
+      giro = limitar(control.mx, -1, 1); avance = Math.max(0, control.my); freno = freno || control.my < -0.35;
+    } else if (mag > 0.12) {
       const dx = -Math.sin(yaw) * control.my + Math.cos(yaw) * control.mx, dz = Math.cos(yaw) * control.my + Math.sin(yaw) * control.mx;
       const deseado = Math.atan2(dx, dz), err = angDif(e.rumbo, deseado);
       const tasa = (Math.PI / 2 / 0.5) * P.manejo * dt;

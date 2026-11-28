@@ -57,6 +57,9 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
     - el bucle del motor se traga los errores de un cuadro, así que la prueba ahora lee `bucle.fallos` y dice el último error en lugar de quedarse esperando;
     - el aviso del final de la carrera cortaba su tercera línea; ahora los avisos crecen con su texto, y la prueba revisa que ningún aviso, misión ni diálogo quede recortado;
     - en pantallas anchas el diálogo baja entre la palanca y los botones, y la página tiene su ícono (el Chromium de la CI pedía `/favicon.ico` y daba 404).
+  - **Cuarta pasada: PAKO 2, la referencia que pidió el autor** (su video del 28‑nov). La ficha completa está en `docs/referencias/pako-2.md`: qué es, cómo se juega, lo poco conocido, qué se toma y qué no (sala limpia, todo público) y tres decisiones para el autor. Se suma a «Las del autor» en `docs/REFERENCIAS.md`. Ya en el juego:
+    - **el manejo «Avanza solo»** (Ajustes → Manejo): se avanza solo, se gira tocando la mitad izquierda o la derecha de la pantalla y los dos lados a la vez frenan; en la carrera, los toques cambian de carril. También está «Manubrio», el esquema del motor. «Libre» sigue por defecto;
+    - **Ajustes abiertos desde la pausa vuelven a la pausa** al cerrarse; antes el juego quedaba quieto y sin panel. La prueba del navegador lo comprueba y maneja «Avanza solo» con toques reales.
 - **Qué se probó** (`node juego/pruebas/todo.mjs`, y en la CI `.github/workflows/juego.yml`):
   - el contenido coincide con Run Scooter y no nombra marcas ni IA; los modelos a escala real (el repartidor mide 1,73 m con el casco) y sus ruedas giran v·dt/r;
   - la sensación del § 12: la bici llega a tope en 1,80 s, a pie en 0,25 s, frena en 0,70 s, rueda hasta parar en 1,37 s y gira 90° en 0,50 s;

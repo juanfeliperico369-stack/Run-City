@@ -90,9 +90,10 @@ export class Hud {
     this.abrirPanel('Historia · Las páginas perdidas', html);
   }
   pagina(pg) { this.abrirPanel('Página perdida ' + pg.n + ' · ' + pg.seccion, `<h3>${esc(pg.titulo)}</h3><div class="pagina-texto">${esc(pg.texto)}</div>`); }
-  ajustes(a, alCambiar) {
+  ajustes(a, alCambiar, alCerrar = null) {
     const fila = (id, etiqueta, control) => `<label class="ajuste" for="a-${id}"><span>${etiqueta}</span>${control}</label>`;
     const html = [
+      fila('manejo', 'Manejo', `<select id="a-manejo"><option value="libre">Libre: la palanca apunta adonde vas</option><option value="manubrio">Manubrio: de lado gira, arriba acelera</option><option value="avanza">Avanza solo: toca a un lado para girar</option></select>`),
       fila('palanca', 'Palanca', `<select id="a-palanca"><option value="flotante">Flotante (donde toques)</option><option value="fija">Fija</option></select>`),
       fila('tamano', 'Tamaño de la palanca', `<input id="a-tamano" type="range" min="96" max="160" step="4" value="${a.tamano}">`),
       fila('opacidad', 'Opacidad de la palanca', `<input id="a-opacidad" type="range" min="0.3" max="1" step="0.05" value="${a.opacidad}">`),
@@ -101,9 +102,9 @@ export class Hud {
       fila('menos', 'Menos movimiento (sin vaivén de cámara)', `<input id="a-menos" type="checkbox" ${a.menosMovimiento ? 'checked' : ''}>`),
       fila('calidad', 'Calidad', `<select id="a-calidad"><option value="auto">Automática</option><option value="alta">Alta</option><option value="media">Media</option><option value="baja">Baja (celular modesto)</option></select>`)
     ].join('');
-    const c = this.abrirPanel('Ajustes', html);
-    c.querySelector('#a-palanca').value = a.palanca; c.querySelector('#a-calidad').value = a.calidad;
-    const leer = () => alCambiar({ palanca: c.querySelector('#a-palanca').value, tamano: +c.querySelector('#a-tamano').value, opacidad: +c.querySelector('#a-opacidad').value, zurdo: c.querySelector('#a-zurdo').checked, sonido: c.querySelector('#a-sonido').checked, menosMovimiento: c.querySelector('#a-menos').checked, calidad: c.querySelector('#a-calidad').value });
+    const c = this.abrirPanel('Ajustes', html, alCerrar);
+    c.querySelector('#a-palanca').value = a.palanca; c.querySelector('#a-calidad').value = a.calidad; c.querySelector('#a-manejo').value = a.manejo || 'libre';
+    const leer = () => alCambiar({ manejo: c.querySelector('#a-manejo').value, palanca: c.querySelector('#a-palanca').value, tamano: +c.querySelector('#a-tamano').value, opacidad: +c.querySelector('#a-opacidad').value, zurdo: c.querySelector('#a-zurdo').checked, sonido: c.querySelector('#a-sonido').checked, menosMovimiento: c.querySelector('#a-menos').checked, calidad: c.querySelector('#a-calidad').value });
     c.querySelectorAll('select, input').forEach(el => el.addEventListener('change', leer));
   }
   pausa(alSeguir, alAjustes, alPortada) {

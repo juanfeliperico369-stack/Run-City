@@ -3,7 +3,7 @@
    - Todo espera por el estado del juego (window.RUN_CITY.estado()), no por tiempo.
    - Revisa: arranque sin errores; en cada pantalla, todos los botones de 44 px o más, sin texto recortado y dentro de la
      pantalla (el ✕ de 48, G‑7 H‑2.1); el tema de comun/ui y las misiones de Antigravity leídos; el diálogo completo;
-     moverse con teclado y con la palanca táctil,
+     moverse con teclado y con la palanca táctil, el manejo «avanza solo» con toques reales,
      la pausa que sí pausa (la física no avanza ni un paso), el garaje, la velocidad arcade de la bici (§ 12), la cámara
      panorámica sobre el jugador y la carrera en la ciclovía real (entrar, avanzar y salir en el mismo punto).
    Uso: node juego/pruebas/navegador.mjs [carpeta de capturas]   (MC_CHROMIUM=/ruta/chromium si no está el de Playwright) */
@@ -164,8 +164,27 @@ try {
   assert.deepEqual(cortados, [], 'textos recortados: ' + cortados.join('; '));
   assert.ok(Math.hypot(fuera.x - enCarrera.x, fuera.z - enCarrera.z) < 40, 'se sale en el mismo punto del mundo abierto');
   await foto('06-salida');
+  /* «Avanza solo» (el manejo de los arcades de persecución): se elige en Ajustes desde la pausa, el ✕ vuelve a la pausa,
+     y con toques reales: un dedo a la derecha avanza y gira a la derecha; los dos lados a la vez frenan */
+  await p.locator('#b-pausa').tap();
+  await esperar(() => window.RUN_CITY.estado().pausa && !!document.querySelector('#z-ajustes'));
+  await p.locator('#z-ajustes').tap();
+  await esperar(() => !!document.querySelector('#a-manejo'));
+  await p.locator('#a-manejo').selectOption('avanza');
+  await esperar(() => window.RUN_CITY.estado().manejo === 'avanza' && document.body.classList.contains('manejo-avanza'));
+  await p.locator('#panel-cerrar').tap();
+  await esperar(() => !!document.querySelector('#z-seguir'), undefined, 5000);   /* volvió a la pausa, no quedó congelado */
+  await p.locator('#z-seguir').tap();
+  await esperar(() => !window.RUN_CITY.estado().pausa);
+  const a0 = await estado(), cdp2 = await ctx.newCDPSession(p);
+  await cdp2.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 330, y: 330, id: 7 }] });
+  await esperar(([r]) => { const e = window.RUN_CITY.estado(); const d = Math.atan2(Math.sin(e.rumbo - r), Math.cos(e.rumbo - r)); return e.velocidad > 2 && d > 0.35; }, [a0.rumbo], 20000);
+  await cdp2.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 330, y: 330, id: 7 }, { x: 80, y: 330, id: 8 }] });
+  await esperar(() => window.RUN_CITY.estado().velocidad < 0.6, undefined, 20000);
+  await cdp2.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await auditar('avanza solo');
   const fin = await estado();
   assert.equal(fin.fallos, 0, 'cuadros con error en el bucle: ' + fin.fallos + ' (' + fin.ultimoFallo + ')');
   assert.deepEqual(errores, [], 'errores en la página:\n' + errores.join('\n'));
-  console.log(`✓ navegador (412 × 860): arranque, botones ≥ 44 px, teclado, palanca táctil, pausa real, garaje, bici a ${rapida.velocidad.toFixed(1)} m/s, cámara a ${dCam.toFixed(0)} m y la carrera en la ciclovía (${Math.round(enCarrera.carrera.distancia)} m, ${enCarrera.carrera.carriles} carriles)`);
+  console.log(`✓ navegador (412 × 860): arranque, botones ≥ 44 px, teclado, palanca táctil, pausa real, garaje, «avanza solo» con toques, bici a ${rapida.velocidad.toFixed(1)} m/s, cámara a ${dCam.toFixed(0)} m y la carrera en la ciclovía (${Math.round(enCarrera.carrera.distancia)} m, ${enCarrera.carrera.carriles} carriles)`);
 } finally { await nav.close(); await srv.cerrar(); }
