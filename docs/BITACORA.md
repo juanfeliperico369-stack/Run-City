@@ -2,6 +2,10 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 28-nov-2026 · Relevo G-6: coherencia del prólogo
+- El resumen usa los premios de páginas del prólogo jugable y describe los cruces con semáforos. Las recompensas de F3 quedan como borrador pendiente.
+- La ficha de Las Palmas marca sus medidas como no verificadas y advierte la incompatibilidad entre cotas, longitud y pendientes propuestas. Sigue pendiente el cotejo de fuentes y la decisión de acceso a la pista 06.
+
 ## 28-nov-2026 · Claude B: el contenido de Run Scooter, sus modelos rehechos, Orbe diseñada y la primera escena jugable (F1) con la primera carrera (F2)
 - **Qué cambió:**
   - **El plano de Run Scooter, completo** (`docs/planos/run-scooter.md` § 7 y § 8): cada mecánica con su archivo y su línea (RunRunZero `89ed95f`) y en qué quedó en Run City.
@@ -282,3 +286,6 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 - PR #18: G-6 reconciliado con #17, G-7 ocho capturas CPU4× y hallazgos (HUD inferior a meta, 404, FPS instantáneos bajos); referencia G-5 compacta en CI. Ramas #14/#45 reconciliadas con main; capítulo 25 firmado.
 
 - Actualización G-5: A/B medido, variante mejora ocupación pero overflow detectado; corrección 1595123 en nueva CI. Motor y Orbe #14 reconciliados con CI verde. PR #18 no está listo para aprobación de F2.
+
+## 28-nov-2026 · Relevo G-6/G-7 (Eón)
+- Alineación de cinco misiones y guiones al prólogo real de PR #17, auditoría de giro y UI a CPU 4×. Diseño original de Antigravity conservado; nuevos cambios bajo firma documental Eón.
