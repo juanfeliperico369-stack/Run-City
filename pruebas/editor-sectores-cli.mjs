@@ -1,0 +1,60 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const cli = fileURLToPath(new URL('../mundo/tuberia/editar-orbe.mjs', import.meta.url));
+const fixture = fileURLToPath(new URL('./fixtures/sectores/ejemplo.json', import.meta.url));
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'run-city-editor-'));
+try {
+  const entrada = path.join(root, 'fuente');
+  const operaciones = path.join(root, 'operaciones.json');
+  const salida = path.join(root, 'salida');
+  const fuente = path.join(entrada, 'ejemplo.json');
+  fs.mkdirSync(entrada);
+  fs.copyFileSync(fixture, fuente);
+  const antes = fs.readFileSync(fuente, 'utf8');
+  const ejecutar = (ops, destino=salida) => {
+    fs.writeFileSync(operaciones, JSON.stringify(ops));
+    const r = spawnSync(process.execPath, [cli, entrada, operaciones, destino], { encoding: 'utf8' });
+    assert.ifError(r.error);
+    return r;
+  };
+  const ok = ejecutar([{tipo:'mover-nodo',id:'a',posicion:[12,10],altura_m:1},{tipo:'ancho',id:'calle',ancho_m:7},{tipo:'cruce',id:'b',cruce:'cebra'}]);
+  assert.equal(ok.status, 0, ok.stderr);
+  const datos = JSON.parse(fs.readFileSync(path.join(salida,'ejemplo.json'),'utf8'));
+  const indice = JSON.parse(fs.readFileSync(path.join(salida,'indice.json'),'utf8'));
+  assert.deepEqual(datos.nodos.find(n=>n.id==='a').posicion,[12,10]);
+  assert.equal(datos.tramos.find(t=>t.id==='calle').pendiente,-1/28);
+  assert.equal(datos.nodos.find(n=>n.id==='b').cruce,'cebra');
+  assert.deepEqual(indice.sectores,[{id:'ejemplo',url:'ejemplo.json',x:125,z:125,dependencias:[]}]);
+  assert.equal(fs.readFileSync(fuente,'utf8'),antes);
+  console.log('OK: exportación válida, catálogo, pendiente e inmutabilidad');
+  const snapshot = fs.readFileSync(path.join(salida,'ejemplo.json'),'utf8');
+  const duplicado = ejecutar([{tipo:'ancho',id:'calle',ancho_m:8}]);
+  assert.equal(duplicado.status,1);
+  assert.equal(fs.readFileSync(path.join(salida,'ejemplo.json'),'utf8'),snapshot);
+  console.log('OK: no sobrescribe salida existente');
+  const invalido = path.join(root,'invalido');
+  const colision = ejecutar([{tipo:'ancho',id:'calle',ancho_m:20}],invalido);
+  assert.equal(colision.status,1);
+  assert.match(colision.stderr,/invade/);
+  assert.equal(fs.existsSync(invalido),false);
+  assert.equal(fs.readdirSync(root).some(n=>n.startsWith('.sectores-')),false);
+  console.log('OK: rechazo de colisión y limpieza temporal');
+  const sinSenal = ejecutar([{tipo:'cruce',id:'b',cruce:'ninguno'}],invalido);
+  assert.equal(sinSenal.status,1);
+  assert.match(sinSenal.stderr,/sin señalización/);
+  assert.equal(fs.existsSync(invalido),false);
+  console.log('OK: rechazo de cruce sin señal');
+  fs.writeFileSync(fuente,'{}');
+  const fuenteMala = ejecutar([{tipo:'ancho',id:'calle',ancho_m:7}],invalido);
+  assert.equal(fuenteMala.status,1);
+  assert.match(fuenteMala.stderr,/Validación rechazada/);
+  assert.equal(fs.existsSync(invalido),false);
+  console.log('OK: fuente inválida no se exporta');
+} finally {
+  fs.rmSync(root,{recursive:true,force:true});
+}

@@ -13,3 +13,11 @@ jobs:
         run: node herramientas/traer-motor.mjs --comprobar
       - name: "Ningún comentario de línea se traga código"
         run: node pruebas/comentarios-tragados.mjs
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Contrato y geometría de sectores
+        run: python3 -m unittest discover -s pruebas -p 'test_sectores.py' -v
+      - name: Editor e índice de dependencias
+        run: node pruebas/editor-sectores.mjs
+      - name: Exportación real y rechazo de geometría inválida
+        run: node pruebas/editor-sectores-cli.mjs

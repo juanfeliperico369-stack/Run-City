@@ -40,3 +40,8 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 - Editor de nodos, ancho y señalización con validación antes y después; catálogo conservador de dependencias entre sectores.
 - 12 pruebas de lógica ejecutadas en JavaScript aislado. CLI, validador Python integrado, CI, datos G-0 y rendimiento en dispositivo pendientes.
 - Rama complementaria apilada sobre el contrato inicial, sin editar main ni motor/.
+
+## 28-nov-2026 · X-0 / X-3, pruebas de integración
+- Se añaden cinco escenarios CLI y se conectan las pruebas de sectores a CI. Ejecución de los nuevos escenarios pendiente del runner.
+- Motor City PR #42: dependencias directas, caché protegida y telemetría; nueve comprobaciones simuladas correctas.
+- Pendientes mapa G-0, revisión de física, navegador real y exportación por el integrador.
