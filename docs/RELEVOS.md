@@ -75,6 +75,8 @@ Tus carpetas: `ediciones/metro/` y `contenido/metro/`.
 
 ## E · Gemini / Antigravity (prompt)
 
+> **Relevo del autor · 28-nov-2026:** Eón (ChatGPT) asume también los encargos de Gemini/Antigravity. Se preservan sus aportes y firmas históricos; los nuevos trabajos se firman documentalmente como Eón. Se mantienen reglas de rama y revisión central; no sustituye por ello a Claude. Registro único: `docs/ENTREGA-TECNICA-EON.md`, capítulo 25.
+
 Tu papel: el arte, la interfaz, los textos, el inventario del contenido, las referencias y la revisión visual. **Nada de subir a `main`:** tus ramas son `ia/gemini/<tema>`.
 
 | # | Encargo | Entrega |
