@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "juego": "Run City",
+  "descripcion": "Las 7 pistas físicas del Señor Lugares escondidas en la isla de Orbe (decisión R12): anuncian al mentor del Valle de Aburrá y anticipan Las Palmas y Guatapé.",
+  "pistas": [
+    {
+      "id": "orbe_pista_01",
+      "orden": 1,
+      "sector": "C2",
+      "barrio": "Plaza de la Rotativa · Centro de Orbe",
+      "posicion_m": [1350, 1140, 15.0],
+      "objeto_3d": "Página de revista doblada en ave de papel sobre la baranda norte, apuntando al este.",
+      "texto": "Una página doblada apunta siempre hacia donde el camino se pone interesante. Buen arranque, repartidor. — El Señor Lugares",
+      "anticipa": "La presencia del mentor invisible observando al protagonista desde el primer día."
+    },
+    {
+      "id": "orbe_pista_02",
+      "orden": 2,
+      "sector": "C3",
+      "barrio": "Ribera Central · Puente del Río Mundo",
+      "posicion_m": [1350, 665, 20.0],
+      "objeto_3d": "Dibujo en tiza blanca sobre la losa del estribo sur: un valle alargado entre dos cordilleras con un río central.",
+      "texto": "Cruzar un río es fácil; lo bueno empieza cuando un valle entero se estira entre montañas. Mira el dibujo en la losa. — El Señor Lugares",
+      "anticipa": "La silueta geográfica real del Valle de Aburrá."
+    },
+    {
+      "id": "orbe_pista_03",
+      "orden": 3,
+      "sector": "A3",
+      "barrio": "Puerto Viejo · Puerto Nórdico",
+      "posicion_m": [255, 740, 3.0],
+      "objeto_3d": "Recorte de crónica guardado en caja impermeable con sello de montaña junto al contenedor turquesa.",
+      "texto": "Crónica del continente: en aquel valle las bicicletas comunitarias y los trenes elevados comparten el ritmo de millones de pasos. — Archivo del Señor Lugares",
+      "anticipa": "Las Bicis (Gómez) y El Transporte Público (Rosalba)."
+    },
+    {
+      "id": "orbe_pista_04",
+      "orden": 4,
+      "sector": "D1",
+      "barrio": "Colina del Viento · Nevado",
+      "posicion_m": [1760, 1765, 118.0],
+      "objeto_3d": "Poste de madera sin marcas junto al molino mayor con altitud grabada (2.130 m -> 1.500 m) y flecha hacia abajo.",
+      "texto": "Si esta loma te pareció larga, prepárate para bajar desde las nubes. Sigue el viento hacia el este. — El Señor Lugares",
+      "anticipa": "La bajada de 4,5 km en bicicleta por Las Palmas desde Rionegro."
+    },
+    {
+      "id": "orbe_pista_05",
+      "orden": 5,
+      "sector": "F3",
+      "barrio": "Aeropuerto de Orbe · Terminal del Este",
+      "posicion_m": [2610, 885, 12.0],
+      "objeto_3d": "Sobre sellado con lacre dorado en el mostrador de embarque, entregado por la Editora de EMSAY.",
+      "texto": "Aterrizarás arriba, en Rionegro, con el aire frío pegándote en la cara. Te dejé una bicicleta lista. No tomes carro: baja por Las Palmas y conoce el valle como se debe. — El Señor Lugares",
+      "anticipa": "El inicio inmediato de la misión M-06 en Rionegro."
+    },
+    {
+      "id": "orbe_pista_06",
+      "orden": 6,
+      "sector": "C2",
+      "barrio": "Sede Central de EMSAY (tercer piso)",
+      "posicion_m": [1435, 1235, 23.0],
+      "objeto_3d": "Puerta de madera con vidrio esmerilado y placa de bronce grabada «S. L.» junto a la biblioteca interna.",
+      "texto": "Despacho S. L. · Cartografía y Nuevas Sedes. Quien conoce las esquinas no necesita brújula. (En comisión en el Valle de Aburrá)",
+      "anticipa": "El vínculo histórico del Señor Lugares con la fundación de la nueva sede de EMSAY."
+    },
+    {
+      "id": "orbe_pista_07",
+      "orden": 7,
+      "sector": "B3",
+      "barrio": "Pequeña Lagos",
+      "posicion_m": [755, 760, 6.0],
+      "objeto_3d": "Postal impermeable pegada al buzón del puente de canal con el boceto de una gran piedra junto a un embalse con lanchas.",
+      "texto": "Más allá de la montaña oriental del valle hay un peñón gigante rodeado de agua. Guarda aliento para cuando toque navegar en Guatapé. — S. L.",
+      "anticipa": "La exploración acuática de Guatapé en la fase F4."
+    }
+  ]
+}

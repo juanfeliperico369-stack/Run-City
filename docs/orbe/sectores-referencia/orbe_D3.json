@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "unidad": "m",
+  "id": "orbe_D3",
+  "barrio": "Alameda del Correo · Avenida Neón",
+  "zona_id": "zona_07",
+  "origen": [
+    1500,
+    500
+  ],
+  "tamano_m": 500,
+  "nodos": [
+    {
+      "id": "n_alameda_n",
+      "posicion": [
+        1750,
+        750
+      ],
+      "altura_m": 9.0,
+      "cruce": "semaforo",
+      "barrio": "Alameda del Correo · Avenida Neón"
+    }
+  ],
+  "tramos": [
+    {
+      "id": "v_alam_dist",
+      "red": "vial",
+      "desde": "n_alameda_n",
+      "hasta": "n_dist_pista",
+      "ancho_m": 10.0,
+      "pendiente": 0.004,
+      "nivel": 0,
+      "puntos": [
+        [
+          1750,
+          750
+        ],
+        [
+          2250,
+          750
+        ]
+      ]
+    },
+    {
+      "id": "v_alam_male",
+      "red": "vial",
+      "desde": "n_alameda_n",
+      "hasta": "n_malecon_e",
+      "ancho_m": 10.0,
+      "pendiente": -0.012052,
+      "nivel": 0,
+      "puntos": [
+        [
+          1750,
+          750
+        ],
+        [
+          1850,
+          220
+        ]
+      ]
+    },
+    {
+      "id": "c_alam_male",
+      "red": "ciclovia",
+      "desde": "n_alameda_n",
+      "hasta": "n_malecon_e",
+      "ancho_m": 4.5,
+      "pendiente": -0.012052,
+      "nivel": 0,
+      "puntos": [
+        [
+          1750,
+          750
+        ],
+        [
+          1850,
+          220
+        ]
+      ],
+      "nota": "Avenida Neón hacia el Malecón"
+    }
+  ],
+  "objetos": [
+    {
+      "id": "hito_neon_teatro",
+      "hito": "Teatro Cultural de Avenida Neón",
+      "altura_edif_m": 20,
+      "huella": [
+        [
+          1820,
+          820
+        ],
+        [
+          1920,
+          820
+        ],
+        [
+          1920,
+          910
+        ],
+        [
+          1820,
+          910
+        ]
+      ]
+    }
+  ]
+}

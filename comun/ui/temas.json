@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "descripcion": "Tokens de diseño de la interfaz única para Run City, EnCicla y El Metro (Encargo G-5). Todos los botones cumplen >= 48x48 px (límite duro >= 44x44 px) y contraste WCAG 2.2 AA (>= 4.5:1 texto normal, >= 3.0:1 íconos/UI).",
+  "viewport_base": {
+    "vertical": { "ancho_px": 412, "alto_px": 860, "zona_segura_arriba_px": 24, "zona_segura_abajo_px": 20, "area_central_libre_min_pct": 72 },
+    "horizontal": { "ancho_px": 860, "alto_px": 412, "zona_segura_arriba_px": 16, "zona_segura_abajo_px": 16, "area_central_libre_min_pct": 76 }
+  },
+  "ergonomia": {
+    "boton_minimo_duro_px": 44,
+    "boton_estandar_px": 48,
+    "boton_primario_px": 56,
+    "separacion_minima_px": 8,
+    "palanca_base_px": 116,
+    "palanca_perilla_px": 52,
+    "palanca_opacidad_reposo": 0.35,
+    "palanca_opacidad_activa": 0.82,
+    "hud_adaptativo_umbral_velocidad_pct": 85,
+    "hud_adaptativo_opacidad_secundaria": 0.25,
+    "cola_avisos_max_simultaneos": 1,
+    "aviso_duracion_ms": 2200,
+    "dialogo_max_lineas": 2,
+    "dialogo_alto_px": 92,
+    "radio_alto_px": 64
+  },
+  "tipografia_sistema": {
+    "ui": "system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif",
+    "numerica": "tabular-nums",
+    "tamano_base_px": 15,
+    "tamano_cifra_hud_px": 16,
+    "tamano_boton_px": 16
+  },
+  "superficies_comunes": {
+    "panel_oscuro": "#121822",
+    "panel_oscuro_alpha": 0.82,
+    "panel_borde": "#3B4657",
+    "texto_sobre_oscuro": "#FAF8F5",
+    "texto_secundario_sobre_oscuro": "#D0D7E2",
+    "foco_visible": "#FFD166",
+    "peligro_rojo": "#C62828",
+    "exito_verde": "#1B7A43",
+    "alerta_ambar": "#B86B00"
+  },
+  "juegos": {
+    "run_city": {
+      "nombre_visible": "Run City",
+      "monedas_visibles": [
+        { "id": "paginas", "etiqueta": "Páginas", "acento": "#F2B705" },
+        { "id": "hojas", "etiqueta": "Hojas", "acento": "#2EC4B6" },
+        { "id": "creditos", "etiqueta": "Créditos", "acento": "#FFB703" }
+      ],
+      "primario_fondo": "#0E6378",
+      "primario_texto": "#FAF8F5",
+      "acento_accion": "#C4452B",
+      "acento_accion_texto": "#FAF8F5",
+      "acento_ciclovia": "#E76F51",
+      "portada_acciones": ["Jugar", "Carrera", "Garaje", "Historia", "Ajustes"]
+    },
+    "encicla": {
+      "nombre_visible": "EnCicla",
+      "monedas_visibles": [
+        { "id": "hojas", "etiqueta": "Hojas", "acento": "#52B788" }
+      ],
+      "primario_fondo": "#2E6B3A",
+      "primario_texto": "#FAF8F5",
+      "acento_accion": "#1D5FA7",
+      "acento_accion_texto": "#FAF8F5",
+      "acento_ciclovia": "#E76F51",
+      "portada_acciones": ["Jugar", "Oficios", "Turismo", "Mi Bici", "Ajustes"]
+    },
+    "el_metro": {
+      "nombre_visible": "El Metro",
+      "monedas_visibles": [
+        { "id": "creditos", "etiqueta": "Créditos", "acento": "#FFB703" }
+      ],
+      "primario_fondo": "#12446C",
+      "primario_texto": "#FAF8F5",
+      "acento_accion": "#1C6E63",
+      "acento_accion_texto": "#FAF8F5",
+      "acento_ciclovia": "#2A9D8F",
+      "portada_acciones": ["Jugar", "Conducir", "Turismo", "La Red", "Ajustes"]
+    }
+  }
+}

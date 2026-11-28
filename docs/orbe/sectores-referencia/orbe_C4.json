@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "unidad": "m",
+  "id": "orbe_C4",
+  "barrio": "Desembocadura Río Mundo",
+  "zona_id": "zona_08",
+  "origen": [
+    1000,
+    0
+  ],
+  "tamano_m": 500,
+  "nodos": [
+    {
+      "id": "n_malecon_c",
+      "posicion": [
+        1350,
+        220
+      ],
+      "altura_m": 2.0,
+      "cruce": "cebra",
+      "barrio": "Desembocadura Río Mundo"
+    }
+  ],
+  "tramos": [
+    {
+      "id": "v_malc_malo",
+      "red": "vial",
+      "desde": "n_malecon_c",
+      "hasta": "n_malecon_o",
+      "ancho_m": 10.0,
+      "pendiente": 0.000833,
+      "nivel": 0,
+      "puntos": [
+        [
+          1350,
+          220
+        ],
+        [
+          750,
+          220
+        ]
+      ]
+    },
+    {
+      "id": "c_malc_malo",
+      "red": "ciclovia",
+      "desde": "n_malecon_c",
+      "hasta": "n_malecon_o",
+      "ancho_m": 4.5,
+      "pendiente": 0.000833,
+      "nivel": 0,
+      "puntos": [
+        [
+          1350,
+          220
+        ],
+        [
+          750,
+          220
+        ]
+      ],
+      "nota": "Malecón Oeste"
+    }
+  ],
+  "objetos": []
+}

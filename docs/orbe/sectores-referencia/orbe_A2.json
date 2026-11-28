@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "unidad": "m",
+  "id": "orbe_A2",
+  "barrio": "Astillero Seco",
+  "zona_id": "zona_12",
+  "origen": [
+    0,
+    1000
+  ],
+  "tamano_m": 500,
+  "nodos": [
+    {
+      "id": "n_astillero",
+      "posicion": [
+        280,
+        1250
+      ],
+      "altura_m": 6.0,
+      "cruce": "prioridad",
+      "barrio": "Astillero Seco"
+    }
+  ],
+  "tramos": [
+    {
+      "id": "v_astil_lagosn",
+      "red": "vial",
+      "desde": "n_astillero",
+      "hasta": "n_lagos_n",
+      "ancho_m": 8.0,
+      "pendiente": 0.076596,
+      "nivel": 0,
+      "puntos": [
+        [
+          280,
+          1250
+        ],
+        [
+          280,
+          1720
+        ]
+      ]
+    },
+    {
+      "id": "v_astil_bruj",
+      "red": "vial",
+      "desde": "n_astillero",
+      "hasta": "n_brujula",
+      "ancho_m": 9.0,
+      "pendiente": 0.025532,
+      "nivel": 0,
+      "puntos": [
+        [
+          280,
+          1250
+        ],
+        [
+          750,
+          1250
+        ]
+      ]
+    },
+    {
+      "id": "c_astil_lagosn",
+      "red": "ciclovia",
+      "desde": "n_astillero",
+      "hasta": "n_lagos_n",
+      "ancho_m": 3.5,
+      "pendiente": 0.076596,
+      "nivel": 0,
+      "puntos": [
+        [
+          280,
+          1250
+        ],
+        [
+          280,
+          1720
+        ]
+      ]
+    },
+    {
+      "id": "c_astil_bruj",
+      "red": "ciclovia",
+      "desde": "n_astillero",
+      "hasta": "n_brujula",
+      "ancho_m": 3.5,
+      "pendiente": 0.025532,
+      "nivel": 0,
+      "puntos": [
+        [
+          280,
+          1250
+        ],
+        [
+          750,
+          1250
+        ]
+      ]
+    }
+  ],
+  "objetos": []
+}

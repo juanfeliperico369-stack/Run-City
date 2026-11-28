@@ -2,6 +2,21 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 28-nov-2026 · Ronda 2 completa y trabajo extra: 12 zonas del Valle (G‑4), `comun/ui/` (G‑5), Modelos Livianos 3D y 24 sectores de referencia de Orbe (Antigravity / Gemini)
+- **Firma:** **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz y Narrativa)**.
+- **Qué cambió:**
+  - **G‑4 completo (12 zonas detalladas del Valle de Aburrá):** `docs/zonas/README.md` y las 12 fichas visuales (`centro.md`, `eje-civico.md`, `parques-del-rio.md`, `atanasio-girardot.md`, `distrito-norte.md`, `ciudad-del-rio.md`, `puente-4-sur.md`, `poblado.md`, `cerro-nutibara.md`, `comuna-13.md`, `tranvia-ayacucho.md`, `santo-domingo.md`), enlazadas con `motorcity/docs/sitios/sitios.json` y `MetroZero/src/data/{lugares,red}.js` y marcando `por medir` toda dimensión no verificada.
+  - **G‑5 completo en `comun/ui/`:** `comun/ui/diseno-ui.md`, `comun/ui/temas.json` (tokens de Run City, EnCicla y El Metro) y 4 maquetas exactas sin texto ni logos en `comun/ui/maquetas/` (`412 × 860` vertical y `860 × 412` horizontal).
+  - **Trabajo extra 1 (Modelos Livianos 3D):** `docs/arte/modelos-run-city.md` y `docs/arte/modelos-run-city.json` (21 vehículos + 15 elementos urbanos/transporte con escala real, hitboxes por clase, ruedas separadas y 3 LODs).
+  - **Trabajo extra 2 (24 sectores JSON de referencia de Orbe):** `docs/orbe/sectores-referencia/orbe_A1.json`..`orbe_F4.json`, `indice.json` y `README.md` (`17,15 km` vial y `14,31 km` ciclovía conexas, `Puente del Río Mundo` en `nivel: 1`, `15` hitos sin invadir vías, máx. `2.728 B`/sector).
+  - **Trabajo extra 3 (G‑6 estructurado y relevo):** `contenido/run-city/misiones-prologo.json`, `contenido/run-city/pistas-senor-lugares.json`, `docs/arte/resumen-guiones-derivados.md`, `docs/RELEVO-ANTIGRAVITY-GEMINI.md` y `coord/buzon/20261128-0730-gemini-ronda2-zonas-ui-modelos-orbe.md`.
+- **Qué se probó:**
+  - `python3 orbe.py docs/orbe/sectores-referencia/orbe_*.json` (validador de Codex) → **`Validación correcta: 24 sectores`** (`0` errores);
+  - Verificación matemática WCAG 2.2 AA en `comun/ui/temas.json` (`4,68:1` a `16,80:1`, 8/8 en verde);
+  - Validación estricta de todos los JSON y auditoría de `0` nombres de IA / `0` marcas ajenas en `contenido/`;
+  - `node herramientas/traer-motor.mjs --comprobar` y `node pruebas/comentarios-tragados.mjs` en verde.
+- **Qué falta:** fusión de PR #7 y PR #8 por el Claude central; implementación de F1/F2 por Claude A, Claude B y Codex; y ejecución en vivo de la revisión visual **G‑7** sobre las primeras capturas jugables en `412 × 860` y `860 × 412`.
+
 ## 28-nov-2026 · Paquete maestro de diseño, Orbe, Las Palmas, arte, HUD, guiones, inventario y relevo (Antigravity / Gemini)
 - **Qué cambió:**
   - **G‑0 (Orbe y transición al Valle):** `docs/orbe/diseno.md`, `docs/orbe/plano-orbe.png` (`.svg`) y `docs/valle/las-palmas-y-valle.md` con la isla de `3 × 2 km` en `6 × 4` sectores (`A1`–`F4`), los 15 barrios enlazados con `RunRunZero/src/data.js`, hitos con huellas, grafo continuo de ciclovías coral (`#E76F51`) con 18 nodos troncales, 7 pistas del Señor Lugares y la bajada de `4,5 km` por Las Palmas desde Rionegro hasta el Valle, más Olaya Herrera y Guatapé.

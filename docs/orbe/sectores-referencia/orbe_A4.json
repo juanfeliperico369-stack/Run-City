@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "unidad": "m",
+  "id": "orbe_A4",
+  "barrio": "Muelles y Ruta Costa",
+  "zona_id": "zona_12",
+  "origen": [
+    0,
+    0
+  ],
+  "tamano_m": 500,
+  "nodos": [
+    {
+      "id": "n_costa_so",
+      "posicion": [
+        280,
+        260
+      ],
+      "altura_m": 4.0,
+      "cruce": "prioridad",
+      "barrio": "Muelles y Ruta Costa"
+    }
+  ],
+  "tramos": [
+    {
+      "id": "v_costa_puerto",
+      "red": "vial",
+      "desde": "n_costa_so",
+      "hasta": "n_puerto_v",
+      "ancho_m": 9.0,
+      "pendiente": -0.002041,
+      "nivel": 0,
+      "puntos": [
+        [
+          280,
+          260
+        ],
+        [
+          280,
+          750
+        ]
+      ]
+    },
+    {
+      "id": "c_costa_puerto",
+      "red": "ciclovia",
+      "desde": "n_costa_so",
+      "hasta": "n_puerto_v",
+      "ancho_m": 4.5,
+      "pendiente": -0.002041,
+      "nivel": 0,
+      "puntos": [
+        [
+          280,
+          260
+        ],
+        [
+          280,
+          750
+        ]
+      ],
+      "nota": "Rama A segura de Puerto Viejo"
+    },
+    {
+      "id": "c_puerto_atajo_1",
+      "red": "ciclovia",
+      "desde": "n_costa_so",
+      "hasta": "n_puerto_ata",
+      "ancho_m": 2.2,
+      "pendiente": -0.004743,
+      "nivel": 0,
+      "puntos": [
+        [
+          280,
+          260
+        ],
+        [
+          180,
+          560
+        ]
+      ],
+      "nota": "Rama B técnica angosta entre contenedores (2,2 m)"
+    }
+  ],
+  "objetos": [
+    {
+      "id": "hito_faro_costa",
+      "hito": "Faro de la Ruta de la Costa",
+      "altura_edif_m": 24,
+      "huella": [
+        [
+          120,
+          120
+        ],
+        [
+          160,
+          120
+        ],
+        [
+          160,
+          160
+        ],
+        [
+          120,
+          160
+        ]
+      ]
+    }
+  ]
+}
