@@ -2,6 +2,31 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 28-nov-2026 · Orbe ya es una ciudad: lo genérico del motor, las fachadas y el regulador de calidad (Claude A)
+- **Lo que pasaba:** la isla se veía vacía, con 314 edificios en 6 km² y como cajas lisas.
+- **Qué cambió:**
+  - El motor (motorcity PR #46) ahora genera **lo genérico**, «con una semilla y sin guardarse» (plan § 13.3):
+    - edificios que dan al frente de cada calle y árboles en los andenes, con las reglas del craqueo cumplidas por construcción;
+    - **fachadas** con ventanas por piso, hechas en el sombreador;
+    - un **regulador de calidad** que baja la resolución de dibujo si los cuadros van lentos.
+  - `juego/orbe/ciudad.js` dice cómo se llena Orbe:
+    - el estilo de cada barrio: el centro alto en la Plaza de la Rotativa, la Alameda y la Ribera; bodegas en el Puerto Viejo; casas bajas en el Malecón; lomas; campo; parques; y el aeropuerto despejado;
+    - dónde no se construye: el río con sus orillas, el mar y la playa, el aeropuerto, la plaza y 15 m alrededor de cada hito y de cada pista del Señor Lugares.
+  - La escena usa un solo registro (lo que se ve, choca): la cámara y el jugador esquivan también los edificios genéricos, y los troncos de los árboles chocan con el jugador.
+  - La caché guarda la isla entera: 24 sectores de unos 5 KB.
+- **Qué se probó:**
+  - `node pruebas/todo.mjs`;
+  - `pruebas/orbe-jugable.mjs` en Chromium móvil con CPU 4×: 31 pruebas, y ningún cuadro falló;
+  - con WebGL por software va a 33 fps de mediana (el regulador bajó la resolución a 0,7) y usa 15 MB de memoria JS;
+  - en la Alameda se ven 524 edificios y 1.218 árboles en 9 sectores visibles, con 36 llamadas de dibujo.
+- **Dos errores que hallaron las capturas, y que quedaron arreglados en el motor:**
+  - con la cámara de lejos, la caché no alcanzaba y el cargador lanzaba un error dentro del cuadro;
+  - y el bucle se detenía por ese error.
+- **Qué falta:**
+  - la dirección de arte de cada barrio (G‑3: las paletas de Run Scooter son muy saturadas para fachadas grandes);
+  - los modelos de Run Scooter (Claude B);
+  - la plaza como plaza (adoquín, bancas y faroles) y no como pasto.
+
 ## 28-nov-2026 · F1 del motor: la cámara del § 5, la palanca, la sensación del § 12 y Orbe jugable desde motor/ (Claude A)
 - **Unidos tras revisarlos (CI en verde):** motorcity #42 (Codex: sectores, RCS1, carrera y respuesta a G‑7; el #43 se cerró solo), Run-City #4 (Codex: X‑0 y X‑2; el #5 se cerró solo), #9, #10 y #12 (Antigravity) y #11 (la tercera revisión central).
 - **El motor (motorcity PR #44), en la estructura del plano § 4:**
@@ -164,23 +189,33 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
 - Resultados X-0: 751 edificios genéricos y 762 volúmenes, máximos JSON 35.110 B/RCS1 8.912 B, CI 46163985408 y 30 pruebas jugables 46163985358 aprobadas. ZIP 15271150839. X-6: caché por alcance/versión, 24 sectores offline y prueba de dos instalaciones; CI 46164132809 según estado al cierre. Registro único capítulo 17, firmado Eón.
 
+
 ## 28-nov-2026 · Ciclorrutas laterales y seguimiento vial (Eón)
 - 31 pares laterales validados, 3 exclusivos intactos; CI 46164701465 y 46164701472, 32 pruebas jugables, ZIP 15271052635. Motor PR #45 seguimiento por carril y cola; CI en verificación. Registro capítulo 18.
+
 
 ## 28-nov-2026 · Itinerarios y tráfico instanciado (Eón)
 - Motor #45: RedTrafico y CapaTrafico, reserva exclusiva, salida libre, destino y colas, prueba con Orbe fijada a250cb2: 62 carriles, tres cruces Km 0, CI 46165550496 verde. Sin tráfico en juego/ todavía. Coordinación #46/#15, documento maestro capítulo 19.
 
+
 ## 28-nov-2026 · Protección jugador/tráfico y banco WebGL (Eón)
 - Motor #45, colisión dinámica independiente del render, barrido relativo, altura y protección de paso. Componentes aprobados; CI WebGL 46166219072 según estado de capítulo 20. No se altera juego/ ni motor/. Revisión de G-3/G-7 de Gemini #16 y preservación de autorías.
+
 
 ## 28-nov-2026 · Rutas automáticas y G-3 exterior (Eón)
 - Banco WebGL tráfico 46166353212 verde; planificador 3.544 pares alcanzables sin giro U, 238 no alcanzables, CI 46166660106 verde. Auditoría G-3 detecta 2 alertas y 13 diferencias de zona. Integrados 11 volúmenes exteriores de Gemini, 770 totales, 31 ciclovías intactas, CI 46166835686 verde; prueba jugable 46166835660 en verificación. Documento maestro capítulo 21.
 
+
 ## 28-nov-2026 · Mobiliario G-3 y paletas (Eón)
 - CI previa 46166835660 verde, ZIP 15271678150. Blobs originales Gemini actualizados, 27/27 piezas de plaza validadas, inventario compilado y precaché. Motor #45: módulo instanciado y huellas, componentes verdes, prueba real en CI 46167447256. Registro capítulo 22.
+
 
 ## 28-nov-2026 · EMSAY G-3 v2, adoquín y señales (Eón)
 - G-3 v2 Antigravity integrado: 22/22 sin alertas, 0 discrepancias, patio 06 libre, 771 volúmenes. CI 46168141314 y 46168141237 verdes. Adoquín C2 2.463 vértices, CI 46168269719 verde. 11 indicadores emplazados, 0 rechazos, reloj común; registro capítulo 23. No integrado render en producción.
 
+
 ## 28-nov-2026 · Composición VidaUrbana (Eón)
 - Motor #45: API que reúne tráfico, rutas, señales, mobiliario y adoquín. CI 46170605263 verde; banco compuesto 46170692483 según capítulo 24. Reconciliación de blob G-3 v1 con #16 sin cambiar geometría. Contrato concreto de integración #15, sin modificar juego/ ni motor/.
+
+## 28-nov-2026 · Reconciliación de ramas (Eón)
+- #14 actualizado con main 0bb934e, conservados cambios de Claude A y comprobaciones offline de Eón; revisión central pendiente.

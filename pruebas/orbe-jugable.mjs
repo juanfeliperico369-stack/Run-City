@@ -133,7 +133,9 @@ try {
     await toque('touchEnd', []);
     const t = (await page.evaluate(() => window.RUN_CITY_MOTOR.tiempos())).slice(10).sort((a, b) => a - b), med = t[Math.floor(t.length / 2)], p95 = t[Math.floor(t.length * 0.95)];
     const mem = await page.evaluate(() => performance.memory ? performance.memory.usedJSHeapSize / 1048576 : 0), m = (await E()).medidas;
-    console.log(`  · CPU 4× con WebGL por software: cuadro mediano ${med.toFixed(1)} ms (${(1000 / med).toFixed(0)} fps), p95 ${p95.toFixed(1)} ms; memoria JS ${mem.toFixed(1)} MB; ${m.cuadros} cuadros, ${m.tapado} con algo tapando`);
+    const fin = await E();
+    console.log(`  · CPU 4× con WebGL por software: cuadro mediano ${med.toFixed(1)} ms (${(1000 / med).toFixed(0)} fps), p95 ${p95.toFixed(1)} ms; resolución ${fin.calidad}; memoria JS ${mem.toFixed(1)} MB; ${m.cuadros} cuadros, ${m.tapado} con algo tapando; ${fin.genericos} edificios genéricos y ${fin.arboles} árboles cargados`);
+    ok(fin.fallos === 0, 'ningún cuadro falló');
     ok(mem < 150, `memoria JS bajo 150 MB (${mem.toFixed(1)} MB)`);
     ok(m.dentro === 0 && m.fuera === 0, `en ${m.cuadros} cuadros la cámara nunca quedó dentro de un edificio y el jugador siempre se vio`);
     await foto('orbe-3-rodando-412x860.png');
