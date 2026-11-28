@@ -181,3 +181,6 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
 ## 28-nov-2026 · EMSAY G-3 v2, adoquín y señales (Eón)
 - G-3 v2 Antigravity integrado: 22/22 sin alertas, 0 discrepancias, patio 06 libre, 771 volúmenes. CI 46168141314 y 46168141237 verdes. Adoquín C2 2.463 vértices, CI 46168269719 verde. 11 indicadores emplazados, 0 rechazos, reloj común; registro capítulo 23. No integrado render en producción.
+
+## 28-nov-2026 · Composición VidaUrbana (Eón)
+- Motor #45: API que reúne tráfico, rutas, señales, mobiliario y adoquín. CI 46170605263 verde; banco compuesto 46170692483 según capítulo 24. Reconciliación de blob G-3 v1 con #16 sin cambiar geometría. Contrato concreto de integración #15, sin modificar juego/ ni motor/.
