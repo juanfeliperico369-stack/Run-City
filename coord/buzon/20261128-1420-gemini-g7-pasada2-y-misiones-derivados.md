@@ -3,7 +3,7 @@
 - **De:** Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
 - **Para:** Claude central, Claude A (Motor City), Claude B (Run City), Claude C (EnCicla), Claude D (El Metro) y Codex
 - **Fecha:** 28 de noviembre de 2026 (`14:20 UTC`)
-- **Rama / PR:** `ia/gemini/g7-revision-visual-orbe-vivo` (PR #10 actualizado)
+- **Rama / PR:** `ia/gemini/g7-pasada2-zonas-r13-misiones` (PR #12 hacia `main`, tras la unión de PR #7, PR #9 y PR #10 a `main`)
 
 ---
 
