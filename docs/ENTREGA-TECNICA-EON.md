@@ -998,3 +998,682 @@ Orden de trabajo:
 Criterio de cierre: integración demostrada con un recorrido de Orbe jugable, sin regresión de contratos, sin falsa afirmación de rendimiento Android, y PR con CI verde y evidencia reproducible.
 
 **Firmado documentalmente: Eón — asistencia técnica de ChatGPT, 28-nov-2026.** Esta firma atribuye el informe, no certifica criptográficamente los commits.
+
+
+## 12. Quinta entrega — relevo y liderazgo técnico ChatGPT
+
+**Decisión expresa del autor, 28-nov-2026:** Codex agotó su uso. Eón asume las tareas pendientes de Codex y las propias de ChatGPT, desarrolla, audita, mejora y agrega ambos trabajos. El encargo del capítulo 11 queda como antecedente histórico; no se espera que Codex ejecute nada. No implica sustituir a Claude A/B, Antigravity u otros responsables de integración, diseño de Orbe y narrativa. El autor y el integrador conservan las decisiones de publicación; no tocar main ni motor/ exportado.
+
+### 12.1. Consolidación de ramas y autoría
+
+Antes de editar se verificaron las cabezas Run City PR #4 (9d4f66b) y #5 (f413ac4), Motor City PR #42 (f2b4136) y #43 (6ad7aba). Se incorporan los dos padres del motor en [5350c6c](https://github.com/juanfeliperico369-stack/motorcity/commit/5350c6c8c4bd334805e308094eb09d6eeea58bef): historia de Eón y trabajo concurrente de Codex, sin push forzado. El árbol de trabajo toma la implementación avanzada de #43 y agrega las características propias que faltaban. Los antiguos bancos y documentación de #42 permanecen accesibles en f2b4136 y en anexos anteriores; no se duplican implementaciones ejecutables. [PR #42](https://github.com/juanfeliperico369-stack/motorcity/pull/42) queda apilado sobre la rama de [PR #43](https://github.com/juanfeliperico369-stack/motorcity/pull/43); al verificar, la comparación muestra la rama de #42 adelantada y sin atraso sobre #43, mergeable. El orden recomendado es revisión #43 y luego #42 (si el integrador usa squash, revisar nuevamente la base y el diff). No se han unido los PR a main.
+
+| Commit | Cambio de esta entrega |
+|---|---|
+| [5350c6c](https://github.com/juanfeliperico369-stack/motorcity/commit/5350c6c8c4bd334805e308094eb09d6eeea58bef) | Reconciliación de carga/física, telemetría, perfiles y RCS1 optativo. |
+| [24a8d40](https://github.com/juanfeliperico369-stack/motorcity/commit/24a8d40431a598cd87739ab5de5c03b1d3251a14) | Grafo de carrera por ciclorruta, prueba y banco de fallback por URL propia. |
+| [4003fe4](https://github.com/juanfeliperico369-stack/motorcity/commit/4003fe435f3b082998cd75588f0f77494d662052) | Extremos exactos y protección de adyacencia parcial. |
+| [b307e54](https://github.com/juanfeliperico369-stack/motorcity/commit/b307e54ba43a90362592daed5a5c38d81510a3dc) | Conserva cobertura HTTP 503, deduplicación, JSON e ID inválidos y expansión en navegador. |
+| Este commit de Run City | Registro único, actualización de relevos y código de referencia. |
+
+### 12.2. Arquitectura reconciliada
+
+El cargador conserva timeout, tokens y cancelación de obsoletos, reintentos limitados, validación de esquema, prioridad por rumbo y dependencias directas. Agrega baseUrl como alias de baseURL, estado() con faltantes requeridos, colas, caché, bytes de transferencia de entradas residentes, formato, fallo fatal y hasta 16 errores de callbacks. Los callbacks alCargar/alExpulsar/alError no deben reentrar en el cargador; se aíslan excepciones. alExpulsar permite liberar mallas cuando el sector se elimina o se cierra el cargador. Se mantiene el límite de cantidad de sectores y se prohíbe expulsar un deseado para incorporar otro deseado; una violación se reporta como fatal. Los bytes reportados no equivalen a memoria de objetos, GPU ni heap.
+
+RCS1: se usa la url_binaria del índice de Run City solo al activar preferirBinario:true y si el Worker ofrece DecompressionStream y Blob.stream. De lo contrario, se conserva JSON. El lector comprueba 200.000 B de entrada y salida, cabecera LE, trailer gzip, longitud y CRC; descarga y descompresión se hacen en Worker. Si un binario seleccionado es inválido, se reporta error; no se oculta sustituyéndolo por JSON. No se garantiza identidad con todos los rechazos de Python (ej. concatenación de miembros gzip); estudiar con corpus cruzado Python/JS. No confundir fallback de compresión con compatibilidad de módulos/Worker de módulo en Android 7.
+
+La física preserva los 17 multiplicadores originales (foot incluido para carrera), corrige el cálculo de distancia cuando se alcanza la meta antes del fin del paso y conserva recorrido tridimensional por longitud de arco de Codex para futuras vías guiadas. Los perfiles de mundo abierto caminan a 3,5 m/s, corren a 7 m/s y pedalean a 11 m/s. El cambio de modalidad acota velocidad sin modificar posición. Pendiente inercia de transición, conducción individual, colisiones, vuelo, estaciones, catenaria y horarios.
+
+### 12.3. Grafo de carrera sobre la misma ciclorruta
+
+Nuevo módulo puro motor-v6/src/fisica/red-ciclo.js: construye nodos y tramos bidireccionales del contrato v1, recorre polilíneas por distancia horizontal, interpola altura de extremos y calcula rumbo, pendiente firmada, ancho y carriles según parámetro de diseño (1 m de ancho nominal). proyectarCiclo retorna candidato dentro del semiancho, origen sin modificar y sentido por rumbo; no teletransporta. avanzarCiclo consume como máximo un tramo y devuelve restante_m para gestionar cruces y bifurcaciones: 'cruce' sin permiso de tráfico, 'bifurcacion' sin elección, 'sin_datos' ante adyacencia no confirmada, 'transicion' al elegir rama, 'fin' cuando se sabe que termina. Los extremos toman exactamente las coordenadas y alturas del nodo. Un conjunto parcial no se trata como final de mundo; solo declarar nodosCompletos si el integrador verificó sus conexiones. Una rama conocida puede elegirse expresamente. Esta base no incluye controles, offset lateral continuo, señales reales, altura DEM intermedia, cámara, objetos ni UI; debe integrarse manteniendo la posición del jugador y la transición de 0,8 s. No es una escena jugable.
+
+### 12.4. Evidencias y límites
+
+[CI 46118783192](https://github.com/juanfeliperico369-stack/motorcity/actions/runs/46118783192) de 5350c6c: **éxito** en componentes, recorrido continuo con Worker y banco binario. Log del job 140898435484:
+- Recorrido sintético HTTP local: distancia 258,3516667 m, 30 km/h, 1.862 cuadros del banco, sectores visibles s0 y s1, 3 episodios pendientes, demora máxima 83,4 ms, caché máxima 3, solicitudes simultáneas 2, errores [].
+- Se aprueba el umbral de 2 s en ese banco sintético, no en una escena ni en Orbe.
+- Worker real con RCS1/JSON/fallback, CRC, truncado, límite y CPU 4× aprobado. El recorrido continuo y el banco CPU 4× son pruebas separadas: no atribuir los 83,4 ms al banco con CPU ralentizada.
+- La CI de las ampliaciones posteriores al commit inicial sigue en ejecución al preparar esta edición. Consultar [última CI específica](https://github.com/juanfeliperico369-stack/motorcity/actions/runs/46118910003) y el PR #42. No afirmar que pasaron las nuevas pruebas hasta confirmarlo.
+- Run City RCS1 Python: 9/9 y 583 B → 295 B en fixture ([CI 46118566867](https://github.com/juanfeliperico369-stack/Run-City/actions/runs/46118566867)).
+- FPS reales, 150 MB, arranque 5 s, Android 7, modo avión y APK siguen sin medición. No interpretar cuadros del banco como FPS de una escena.
+
+### 12.5. Siguiente ciclo — plan del responsable técnico
+
+| Prioridad | Acción | Criterio de aceptación |
+|---|---|---|
+| P0 | Confirmar CI del último commit; resolver diferencias de ramas y revisión del integrador | #43 y #42 coherentes, pruebas del Worker y grafo verdes, sin regresión 5.x. |
+| P1 | Construir adaptador de escena 3D de sectores (mallas por lotes, IDs globales, alta/baja de mallas, terreno) | Recorrido con límites observables de mallas/memoria, sin huecos ni dobles objetos, exportación reproducible. |
+| P1 | Integrar grafo de carrera con entrada/salida y modo de jugador | Cruces reales, señales, elección de ramas, carril sin teletransporte, salida en misma posición, transición ~0,8 s. |
+| P1 | Robustecer X-2: corpus Python/JS, continuidad DEM, validación de índice, mediciones | RCS1 optativo, equivalencia comprobada, sectores ≤200.000 B, bordes sin costuras, fuentes explícitas. |
+| P2 | Física de vehículos y transporte guiado; rendimiento y compatibilidad | Pruebas a paso fijo, controles reales, colisiones, cámara, pausa y sonido; 30 FPS, ≤150 MB, ≤5 s y 2 s a 30 km/h en escena real. |
+| P3 | X-1 y X-6 en fase correspondiente | 20 cotejos OSM con procedencia y confianza; las 3 APK instalan y abren en modo avión. |
+
+Dependencias: sigue faltando mapa G-0 aprobado en las ramas inspeccionadas; no se inventa Orbe ni DEM. Coordinar con diseño y Claude B para integrar F1, con Claude A para exportar el motor, y reservar Valle F3. Cada nuevo paso debe incluir código, pruebas, evidencia medible, PR, bitácora y aviso al buzón. Mantener este documento único y preservar atribuciones. No prometer trabajo en segundo plano: cada entrega se valida antes de declarar terminada.
+
+### 12.6. Inventario de fuentes y anexo de código vigente
+
+Los siguientes archivos corresponden a la cabeza integrada b307e54. Son fuente de verdad en GitHub; la copia textual se conserva para revisión y relevo. El recorrido 3D es aporte original de Codex, el cargador/Worker y arcade son derivados de ambas implementaciones; el grafo y nuevos bancos son aportes de esta entrega.
+
+#### motor-v6/src/sectores.js
+
+[Fuente exacta](https://github.com/juanfeliperico369-stack/motorcity/blob/b307e54ba43a90362592daed5a5c38d81510a3dc/motor-v6/src/sectores.js) — blob d35f7ef8356a4369343df114f181215dd47e77d9.
+
+````javascript
+/* Carga por cercanía. Catálogo {id,url,x,z}, centro en metros. Para formato v1
+ * de Run City: x=origen[0]+tamano_m/2, z=origen[1]+tamano_m/2.
+ * El juego decide visibilidad y crea/descarta mallas. La caché limita cantidad;
+ * cada respuesta JSON tiene como máximo 200.000 bytes antes del parseo. */
+export class CargadorSectores {
+  constructor({ catalogo, tope = 32, concurrencia = 2, timeoutMs = 8000, reintentos = 1, baseUrl, baseURL = baseUrl ?? globalThis.document?.baseURI, preferirBinario = false, trabajador, alCargar = () => {}, alError = () => {}, alExpulsar = () => {} }) {
+    if (!Number.isInteger(tope) || tope < 1 || !Number.isInteger(concurrencia) || concurrencia < 1 || !Number.isFinite(timeoutMs) || timeoutMs <= 0 || !Number.isInteger(reintentos) || reintentos < 0) throw new RangeError('Límites inválidos');
+    this.catalogo = new Map();
+    for (const s of catalogo) {
+      if (this.catalogo.has(s.id) || typeof s.id !== 'string' || !s.id || typeof s.url !== 'string' || !s.url || !Number.isFinite(s.x) || !Number.isFinite(s.z)) throw new TypeError('Catálogo inválido');
+      if (s.dependencias !== undefined && (!Array.isArray(s.dependencias) || !s.dependencias.every(id => typeof id === 'string' && id))) throw new TypeError('Dependencias inválidas');
+      let url, urlBinaria;
+      try { url = new URL(s.url, baseURL).href; if (s.url_binaria) urlBinaria = new URL(s.url_binaria, baseURL).href; } catch { throw new TypeError(`URL inválida para ${s.id}`); }
+      this.catalogo.set(s.id, { ...s, url, urlBinaria, dependencias: [...new Set(s.dependencias || [])] });
+    }
+    for (const s of this.catalogo.values()) for (const id of s.dependencias) if (!this.catalogo.has(id)) throw new RangeError(`Dependencia desconocida: ${id}`);
+    Object.assign(this, { tope, concurrencia, timeoutMs, reintentos, preferirBinario, alCargar, alError, alExpulsar });
+    this.cache = new Map(); this.pesos = new Map(); this.requeridos = new Set(); this.erroresCallbacks = []; this.pendientes = new Map(); this.cola = []; this.deseados = new Set(); this.intentos = new Map(); this.fallidos = new Set(); this.secuencia = 0; this.cerrado = false; this.fatal = null;
+    this.trabajador = trabajador || new Worker(new URL('./mundo/trabajador-sectores.js', import.meta.url), { type: 'module' });
+    this.recibir = e => this._recibir(e.data);
+    this.errorTrabajador = e => this._fatal(e.message || 'Falló el trabajador de sectores');
+    this.trabajador.addEventListener('message', this.recibir);
+    this.trabajador.addEventListener('error', this.errorTrabajador);
+    this.trabajador.addEventListener('messageerror', this.errorTrabajador);
+  }
+  actualizar({ x, z, rumbo = 0, visibles = [], radio = 500 }) {
+    if (this.cerrado || this.fatal) throw new Error(this.fatal || 'Cargador cerrado');
+    if (![x, z, rumbo, radio].every(Number.isFinite) || radio < 0) throw new RangeError('Posición o radio inválido');
+    const vista = new Set(visibles);
+    for (const id of vista) if (!this.catalogo.has(id)) throw new RangeError(`Sector desconocido: ${id}`);
+    // El índice contiene todos los propietarios y nodos necesarios por celda.
+    // Sus dependencias son directas: recorrerlas de nuevo extendería la carga
+    // por toda la red vial aunque solo una celda esté visible.
+    const directas = (id, elegidos) => {
+      const nuevos = new Set();
+      for (const actual of [id, ...this.catalogo.get(id).dependencias]) if (!elegidos.has(actual)) nuevos.add(actual);
+      return nuevos;
+    };
+    const elegidos = new Set();
+    for (const id of vista) for (const dependencia of directas(id, elegidos)) elegidos.add(dependencia);
+    if (elegidos.size > this.tope) throw new RangeError('La caché no alcanza para los sectores visibles y sus dependencias');
+    const obligatorios = new Set(elegidos);
+    const candidatos = [...this.catalogo.values()].map(s => {
+      const dx = s.x - x, dz = s.z - z, distancia = Math.hypot(dx, dz);
+      return { s, distancia, prioridad: distancia - (dx * Math.sin(rumbo) + dz * Math.cos(rumbo)) * .35 };
+    }).filter(c => elegidos.has(c.s.id) || c.distancia <= radio)
+      .sort((a, b) => Number(vista.has(b.s.id)) - Number(vista.has(a.s.id)) || Number(elegidos.has(b.s.id)) - Number(elegidos.has(a.s.id)) || a.prioridad - b.prioridad || a.s.id.localeCompare(b.s.id));
+    // Cada candidato adicional se incorpora con todas sus dependencias, o se omite.
+    for (const { s } of candidatos) {
+      if (elegidos.has(s.id)) continue;
+      const nuevos = directas(s.id, elegidos);
+      if (elegidos.size + nuevos.size <= this.tope) for (const id of nuevos) elegidos.add(id);
+    }
+    // Las dependencias directas visibles preceden a la precarga, incluso fuera del radio.
+    const ordenados = [...vista, ...[...obligatorios].filter(id => !vista.has(id))];
+    for (const { s } of candidatos) if (elegidos.has(s.id) && !obligatorios.has(s.id)) ordenados.push(s.id);
+    for (const id of elegidos) if (!ordenados.includes(id)) ordenados.push(id);
+    const seleccionados = ordenados.map(id => this.catalogo.get(id));
+    this.requeridos = obligatorios; this.deseados = elegidos;
+    for (const id of this.intentos.keys()) if (!this.deseados.has(id)) { this.intentos.delete(id); this.fallidos.delete(id); }
+    for (const [id, p] of this.pendientes) if (!this.deseados.has(id)) this._cancelar(id, p);
+    for (const s of seleccionados) if (this.cache.has(s.id)) { const v = this.cache.get(s.id); this.cache.delete(s.id); this.cache.set(s.id, v); }
+    this.cola = seleccionados.filter(s => !this.cache.has(s.id) && !this.pendientes.has(s.id) && !this.fallidos.has(s.id));
+    this._despachar();
+  }
+  _cancelar(id, p) {
+    clearTimeout(p.timer); this.pendientes.delete(id);
+    this.trabajador.postMessage({ tipo: 'cancelar', token: p.token });
+  }
+  _despachar() {
+    while (!this.cerrado && !this.fatal && this.pendientes.size < this.concurrencia && this.cola.length) {
+      const s = this.cola.shift(), token = ++this.secuencia;
+      this.intentos.set(s.id, (this.intentos.get(s.id) || 0) + 1);
+      const timer = setTimeout(() => this._terminar(s.id, token, null, 'Tiempo de espera agotado'), this.timeoutMs);
+      this.pendientes.set(s.id, { token, timer });
+      try { this.trabajador.postMessage({ tipo: 'cargar', id: s.id, url: s.url, urlBinaria: this.preferirBinario ? s.urlBinaria : undefined, token }); }
+      catch (e) { this._fatal(`No se pudo enviar al trabajador: ${e.message}`); }
+    }
+  }
+  _recibir(data) {
+    if (!data || typeof data !== 'object') return;
+    const { id, token, sector, error, bytes, formato } = data;
+    if (!error && (!sector || sector.id !== id || !Number.isInteger(bytes) || bytes < 0 || bytes > 200000)) return this._terminar(id, token, null, 'Respuesta inválida del trabajador');
+    this._terminar(id, token, sector, error, bytes, formato);
+  }
+  _terminar(id, token, sector, error, bytes, formato) {
+    const p = this.pendientes.get(id);
+    if (!p || p.token !== token || this.cerrado || this.fatal) return;
+    if (error) this._cancelar(id, p); else { clearTimeout(p.timer); this.pendientes.delete(id); }
+    if (!this.deseados.has(id)) return this._despachar();
+    if (error) {
+      if (this.intentos.get(id) <= this.reintentos) this.cola.unshift(this.catalogo.get(id));
+      else { this.fallidos.add(id); try { this._avisar('alError', id, error); } finally { this._despachar(); } return; }
+    } else {
+      this.intentos.delete(id);
+      if (!this.cache.has(id) && this.cache.size >= this.tope) {
+        const expulsar = [...this.cache.keys()].find(clave => !this.deseados.has(clave));
+        if (expulsar === undefined) { this._fatal('Invariante de caché violada'); return; }
+        this._expulsar(expulsar);
+      }
+      this.cache.delete(id); this.cache.set(id, sector);
+      this.pesos.set(id, { bytes, formato: formato || 'json' });
+      try { this._avisar('alCargar', id, sector); } finally { this._despachar(); } return;
+    }
+    this._despachar();
+  }
+  _fatal(error) {
+    if (this.fatal || this.cerrado) return;
+    this.fatal = `Trabajador de sectores: ${error}`;
+    const ids = new Set([...this.pendientes.keys(), ...this.cola.map(s => s.id)]);
+    for (const p of this.pendientes.values()) clearTimeout(p.timer);
+    this.pendientes.clear(); this.cola = [];
+    this.trabajador.terminate();
+    for (const id of ids) this._avisar('alError', id, this.fatal);
+  }
+  _avisar(nombre, ...args) {
+    try { this[nombre](...args); } catch (e) {
+      this.erroresCallbacks.push({ callback: nombre, id: args[0], error: String(e.message || e) });
+      if (this.erroresCallbacks.length > 16) this.erroresCallbacks.shift();
+    }
+  }
+  _expulsar(id) {
+    const sector = this.cache.get(id);
+    this.cache.delete(id); this.pesos.delete(id);
+    this._avisar('alExpulsar', id, sector);
+  }
+  estado() {
+    return {
+      requeridos: this.requeridos.size,
+      faltantes: [...this.requeridos].filter(id => !this.cache.has(id)),
+      pendientes: this.pendientes.size, cola: this.cola.length, cache: this.cache.size,
+      bytesDescargadosCache: [...this.pesos.values()].reduce((n, p) => n + p.bytes, 0),
+      formatos: Object.fromEntries([...this.pesos].map(([id,p]) => [id,p.formato])),
+      fallos: [...this.fallidos], fatal: this.fatal, erroresCallbacks: this.erroresCallbacks.map(e => ({...e}))
+    };
+  }
+  obtener(id) { if (!this.cache.has(id)) return undefined; const v = this.cache.get(id); this.cache.delete(id); this.cache.set(id, v); return v; }
+  cerrar() {
+    if (this.cerrado) return;
+    this.cerrado = true; this.cola = [];
+    for (const p of this.pendientes.values()) clearTimeout(p.timer);
+    this.pendientes.clear();
+    for (const id of [...this.cache.keys()]) this._expulsar(id);
+    this.requeridos.clear(); this.deseados.clear(); this.intentos.clear(); this.fallidos.clear();
+    this.trabajador.removeEventListener('message', this.recibir);
+    this.trabajador.removeEventListener('error', this.errorTrabajador);
+    this.trabajador.removeEventListener('messageerror', this.errorTrabajador);
+    this.trabajador.terminate();
+  }
+}
+````
+
+#### motor-v6/src/mundo/trabajador-sectores.js
+
+[Fuente exacta](https://github.com/juanfeliperico369-stack/motorcity/blob/b307e54ba43a90362592daed5a5c38d81510a3dc/motor-v6/src/mundo/trabajador-sectores.js) — blob 9f05a81d06bf5b2f8a39e8b26f4667953efed734.
+
+````javascript
+/* Descarga acotada y parseo fuera del hilo de dibujo. Una petición lleva un
+ * identificador único: cancelar una no afecta otras descargas del trabajador. */
+const activos = new Map();
+const LIMITE = 200000;
+const punto = p => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);
+const nombre = v => typeof v === 'string' && v.length > 0;
+function validar(s, id) {
+  if (!s || typeof s !== 'object' || Array.isArray(s) || s.id !== id || s.version !== 1 || s.unidad !== 'm' ||
+      !punto(s.origen) || !Number.isFinite(s.tamano_m) || s.tamano_m < 250 || s.tamano_m > 500 ||
+      !Array.isArray(s.nodos) || !Array.isArray(s.tramos) || !Array.isArray(s.objetos)) throw new Error('Cabecera de sector inválida');
+  if (!s.nodos.every(n => n && nombre(n.id) && punto(n.posicion) && Number.isFinite(n.altura_m) && ['ninguno', 'semaforo', 'cebra', 'prioridad'].includes(n.cruce)) ||
+      !s.tramos.every(t => t && nombre(t.id) && ['vial', 'ciclovia'].includes(t.red) && nombre(t.desde) && nombre(t.hasta) && Number.isFinite(t.ancho_m) && t.ancho_m > 0 && Number.isFinite(t.pendiente) && Number.isInteger(t.nivel) && Array.isArray(t.puntos) && t.puntos.length >= 2 && t.puntos.every(punto)) ||
+      !s.objetos.every(o => o && nombre(o.id) && Array.isArray(o.huella) && o.huella.length >= 3 && o.huella.every(punto))) throw new Error('Contenido de sector inválido');
+}
+async function leer(respuesta, controller) {
+  const longitud = respuesta.headers.get('content-length');
+  if (longitud !== null && Number(longitud) > LIMITE) { controller.abort(); throw new Error('Sector supera 200 KB'); }
+  if (!respuesta.body || !respuesta.body.getReader) {
+    const bytes = await respuesta.arrayBuffer();
+    if (bytes.byteLength > LIMITE) throw new Error('Sector supera 200 KB');
+    return new Uint8Array(bytes);
+  }
+  const lector = respuesta.body.getReader(), partes = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await lector.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > LIMITE) { controller.abort(); throw new Error('Sector supera 200 KB'); }
+      partes.push(value);
+    }
+  } finally { lector.releaseLock(); }
+  const bytes = new Uint8Array(total);
+  let pos = 0; for (const parte of partes) { bytes.set(parte, pos); pos += parte.byteLength; }
+  return bytes;
+}
+// RCS1: cabecera LE de 16 B, gzip y CRC32 del JSON. No se importa código
+// ni se descomprime fuera del Worker; la salida se limita a la longitud declarada.
+function crc32(bytes) {
+  let c = 0xffffffff;
+  for (const b of bytes) {
+    c ^= b;
+    for (let i = 0; i < 8; i++) c = (c >>> 1) ^ ((c & 1) ? 0xedb88320 : 0);
+  }
+  return (c ^ 0xffffffff) >>> 0;
+}
+async function leerRCS1(bytes, controller) {
+  if (bytes.length <= 16 || bytes.length > LIMITE || bytes[0] !== 82 || bytes[1] !== 67 || bytes[2] !== 83 || bytes[3] !== 49) throw new Error('Cabecera RCS1 inválida');
+  const cab = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const n = cab.getUint32(4,true), m = cab.getUint32(8,true), crc = cab.getUint32(12,true);
+  if (n < 1 || n > LIMITE || m !== bytes.length - 16 || m < 18) throw new Error('Longitudes RCS1 inválidas');
+  if (cab.getUint32(bytes.length-8,true) !== crc || cab.getUint32(bytes.length-4,true) !== n) throw new Error('Trailer gzip RCS1 inválido');
+  const lector = new Blob([bytes.subarray(16)]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+  const raw = new Uint8Array(n); let pos = 0;
+  const cancelar = () => { lector.cancel().catch(()=>{}); };
+  controller.signal.addEventListener('abort', cancelar, {once:true});
+  try {
+    while (true) {
+      if (controller.signal.aborted) throw new Error('Cancelado');
+      const {done,value} = await lector.read();
+      if (done) break;
+      if (pos + value.byteLength > n) { await lector.cancel(); throw new Error('Expansión RCS1 excede límite declarado'); }
+      raw.set(value,pos); pos += value.byteLength;
+    }
+    if (controller.signal.aborted) throw new Error('Cancelado');
+  } finally {
+    controller.signal.removeEventListener('abort',cancelar);
+    lector.releaseLock();
+  }
+  if (pos !== n || crc32(raw) !== crc) throw new Error('Longitud o CRC RCS1 inválido');
+  return raw;
+}
+self.addEventListener('message', async ({ data }) => {
+  if (data.tipo === 'cancelar') { activos.get(data.token)?.abort(); return; }
+  const { id, url, urlBinaria, token } = data;
+  const controller = new AbortController(); activos.set(token, controller);
+  try {
+    const binario = !!urlBinaria && typeof DecompressionStream === 'function' && typeof Blob === 'function' && typeof Blob.prototype.stream === 'function';
+    const respuesta = await fetch(binario ? urlBinaria : url, { signal: controller.signal });
+    if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
+    const bytes = await leer(respuesta, controller);
+    const raw = binario ? await leerRCS1(bytes, controller) : bytes;
+    const sector = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(raw));
+    validar(sector, id);
+    self.postMessage({ id, token, sector, bytes: bytes.byteLength, formato: binario ? 'RCS1' : 'json' });
+  } catch (error) {
+    if (!controller.signal.aborted) self.postMessage({ id, token, error: String(error.message || error) });
+    else if (String(error.message).includes('200 KB')) self.postMessage({ id, token, error: String(error.message) });
+  } finally { activos.delete(token); }
+});
+````
+
+#### motor-v6/src/fisica/arcade.js
+
+[Fuente exacta](https://github.com/juanfeliperico369-stack/motorcity/blob/b307e54ba43a90362592daed5a5c38d81510a3dc/motor-v6/src/fisica/arcade.js) — blob 843988fdd4d87309819fc177ac2d54ee655bb620.
+
+````javascript
+/* Movimiento arcade en SI: metros, segundos y radianes. Valores de diseño,
+ * no una simulación de fuerzas: plan Run City §12, calibrado a EnCicla
+ * (BicicletasUno/src/js/25-vehiculos.js y 30-ride.js).
+ * Cinemática uniforme: v = v0 + a·t; x = x0 + (v0+v)·t/2.
+ * Véase OpenStax University Physics vol. 1, §3.4, Motion with Constant Acceleration.
+ */
+export const VELOCIDADES = Object.freeze({ caminar: 3.5, correr: 7, bici: 11 });
+// RunRunZero/src/data.js VEH.spd; bici normalizada a su multiplicador 0.96.
+export const MULTIPLICADORES = Object.freeze({ foot: .62, quad: .8, inline: .86, skate: .84, long: .88, scooter: .85, uni: .83, bike: .96, trike: .88, ebike: 1, escooter: .98, euc: 1, moped: 1.06, moto: 1.14, auto: 1.18, camion: 1.05, jetpack: 1.1 });
+export function velocidadVehiculo(id) {
+  if (!Object.prototype.hasOwnProperty.call(MULTIPLICADORES, id)) throw new RangeError(`Vehículo desconocido: ${id}`);
+  return VELOCIDADES.bici * (MULTIPLICADORES[id] / MULTIPLICADORES.bike);
+}
+const limitar = (v, min, max) => Math.max(min, Math.min(max, v));
+/** Actualiza un cuerpo plano; rumbo 0 avanza hacia +z. Mando [-1,1]. */
+export function pasoArcade(estado, control, dt, { velocidadMax = 11, pie = false } = {}) {
+  if (!Number.isFinite(dt) || dt < 0 || !Number.isFinite(velocidadMax) || velocidadMax <= 0) throw new RangeError('dt y velocidad máxima inválidos');
+  const { x = 0, z = 0, velocidad = 0, rumbo = 0 } = estado;
+  if (![x, z, velocidad, rumbo, control.avance ?? 0, control.giro ?? 0].every(Number.isFinite) || velocidad < 0 || velocidad > velocidadMax) throw new RangeError('Estado o mando inválido');
+  const avance = limitar(control.avance ?? 0, 0, 1), giro = limitar(control.giro ?? 0, -1, 1);
+  const objetivo = velocidadMax * avance;
+  // Aceleración 1,8 s en ruedas, 0,25 s a pie; freno 0,7 s, rodar 1,35 s.
+  const tiempo = control.freno ? .7 : avance === 0 ? 1.35 : pie ? .25 : 1.8;
+  const meta = control.freno ? 0 : objetivo;
+  const cambio = velocidadMax * dt / tiempo;
+  const v = velocidad + limitar(meta - velocidad, -cambio, cambio);
+  // 90° en 0,5 s a media velocidad; la respuesta se aplica en el primer paso.
+  const rumboNuevo = rumbo + giro * Math.PI * dt;
+  // Integrar por tramos: al alcanzar la meta se mantiene hasta terminar dt.
+  const activo = Math.min(dt, Math.abs(meta - velocidad) * tiempo / velocidadMax);
+  const distancia = (velocidad + v) * activo / 2 + v * (dt - activo);
+  const angulo = (rumbo + rumboNuevo) / 2;
+  return { ...estado, x: x + Math.sin(angulo) * distancia, z: z + Math.cos(angulo) * distancia, velocidad: v, rumbo: rumboNuevo };
+}
+
+/** Perfil del mundo abierto: foot conserva 0.62 en carrera, no para caminar. */
+export function perfilArcade(id, { correr = false } = {}) {
+  return id === 'foot' ? { velocidadMax: correr ? VELOCIDADES.correr : VELOCIDADES.caminar, pie: true } : { velocidadMax: velocidadVehiculo(id), pie: false };
+}
+/** Transición inicial de modalidad: conserva posición y rumbo, acota velocidad. */
+export function adaptarVelocidad(estado, perfil) {
+  if (!Number.isFinite(estado.velocidad) || estado.velocidad < 0 || !Number.isFinite(perfil.velocidadMax) || perfil.velocidadMax <= 0) throw new RangeError('Estado o perfil inválido');
+  return { ...estado, velocidad: Math.min(estado.velocidad, perfil.velocidadMax) };
+}
+````
+
+#### motor-v6/src/fisica/recorrido.js
+
+[Fuente exacta](https://github.com/juanfeliperico369-stack/motorcity/blob/b307e54ba43a90362592daed5a5c38d81510a3dc/motor-v6/src/fisica/recorrido.js) — blob aba9a84f5bdec139e61a45388343091cc0e77597.
+
+````javascript
+/* Trayectoria poligonal 3D en metros. Interpolación lineal por longitud de
+ * arco: OpenStax, University Physics vol. 1, §2.3 (vectores y componentes).
+ * Es una guía geométrica, no simula tracción, estaciones ni catenaria. */
+export function crearRecorrido(puntos) {
+  if (!Array.isArray(puntos) || puntos.length < 2) throw new RangeError('Se requieren al menos dos puntos');
+  const copia = puntos.map(p => {
+    if (!p || ![p.x, p.y, p.z].every(Number.isFinite)) throw new RangeError('Punto inválido');
+    return Object.freeze({ x: p.x, y: p.y, z: p.z });
+  });
+  const tramos = []; let longitud = 0;
+  for (let i = 1; i < copia.length; i++) {
+    const a = copia[i - 1], b = copia[i];
+    const largo = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
+    if (!Number.isFinite(largo) || largo === 0 || !Number.isFinite(longitud + largo)) throw new RangeError('Tramo inválido');
+    tramos.push(Object.freeze({ a, b, inicio: longitud, largo })); longitud += largo;
+  }
+  return Object.freeze({ longitud, tramos: Object.freeze(tramos) });
+}
+
+/** s en metros desde el inicio; velocidad firmada en m/s y dt en segundos.
+ * Se detiene en los extremos, sin extrapolar ni invertir automáticamente. */
+export function avanzarRecorrido(recorrido, s, velocidad, dt) {
+  if (!recorrido || !Array.isArray(recorrido.tramos) || !recorrido.tramos.length || !Number.isFinite(recorrido.longitud) || recorrido.longitud <= 0 ||
+      ![s, velocidad, dt].every(Number.isFinite) || s < 0 || s > recorrido.longitud || dt < 0) throw new RangeError('Recorrido o movimiento inválido');
+  const nueva = Math.max(0, Math.min(recorrido.longitud, s + velocidad * dt));
+  const tramo = recorrido.tramos.find(t => nueva < t.inicio + t.largo) ?? recorrido.tramos.at(-1);
+  const u = (nueva - tramo.inicio) / tramo.largo;
+  const { a, b } = tramo;
+  return { s: nueva, x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u, z: a.z + (b.z - a.z) * u,
+    extremo: nueva === 0 || nueva === recorrido.longitud };
+}
+````
+
+#### motor-v6/src/fisica/red-ciclo.js
+
+[Fuente exacta](https://github.com/juanfeliperico369-stack/motorcity/blob/b307e54ba43a90362592daed5a5c38d81510a3dc/motor-v6/src/fisica/red-ciclo.js) — blob 9253310530ecf9f7daa7af967a46dcbc51c2964f.
+
+````javascript
+/* Grafo de carrera sobre polilíneas de sectores v1; metros y radianes.
+ * Modelo geométrico de centro de vía, sin tráfico, mallas ni control lateral.
+ * Longitud horizontal por componentes de vector: OpenStax University Physics 1 §2.3.
+ */
+const cruces = new Set(['ninguno','semaforo','cebra','prioridad']);
+const punto = p => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);
+const idValido = id => typeof id === 'string' && id.length > 0;
+const mismos = (a,b) => a[0] === b[0] && a[1] === b[1];
+const acotar = (v,a,b) => Math.min(b,Math.max(a,v));
+export function crearRedCiclo(sectores, { completo = false, nodosCompletos = [] } = {}) {
+  const nodos = new Map(), tramos = new Map(), conexiones = new Map();
+  for (const sector of sectores) for (const n of sector.nodos) {
+    if (!idValido(n.id) || !punto(n.posicion) || !Number.isFinite(n.altura_m) || !cruces.has(n.cruce) || nodos.has(n.id)) throw new RangeError('Nodo inválido o repetido');
+    nodos.set(n.id, {...n,posicion:[...n.posicion]}); conexiones.set(n.id,[]);
+  }
+  const ausentes = [], vistos = new Set(), incompletos = new Set();
+  const confirmados = new Set(nodosCompletos);
+  for (const id of confirmados) if (!nodos.has(id)) throw new RangeError('Nodo completo desconocido');
+  for (const sector of sectores) for (const t of sector.tramos) {
+    if (t.red !== 'ciclovia') continue;
+    if (!idValido(t.id) || vistos.has(t.id) || !Array.isArray(t.puntos) || t.puntos.length < 2 || !t.puntos.every(punto) || !Number.isFinite(t.ancho_m) || t.ancho_m <= 0 || !Number.isFinite(t.pendiente) || !Number.isInteger(t.nivel)) throw new RangeError('Tramo inválido o repetido');
+    vistos.add(t.id);
+    const a=nodos.get(t.desde), b=nodos.get(t.hasta);
+    if (!a || !b) { ausentes.push(t.id); if(a)incompletos.add(a.id); if(b)incompletos.add(b.id); continue; }
+    if (!mismos(a.posicion,t.puntos[0]) || !mismos(b.posicion,t.puntos.at(-1))) throw new RangeError('Extremos no coinciden con nodos');
+    const puntos=t.puntos.map(p=>[...p]), segmentos=[];let largo=0;
+    for(let i=1;i<puntos.length;i++){
+      const a=puntos[i-1],b=puntos[i],dx=b[0]-a[0],dz=b[1]-a[1],m=Math.hypot(dx,dz);
+      if(!Number.isFinite(m)||m<=0||!Number.isFinite(largo+m))throw new RangeError('Segmento degenerado');
+      segmentos.push({a,b,dx:dx/m,dz:dz/m,inicio:largo,largo:m});largo+=m;
+    }
+    const tramo={...t,puntos,segmentos,largo};
+    tramos.set(t.id,tramo);
+    conexiones.get(t.desde).push({tramo:t.id,sentido:1});
+    conexiones.get(t.hasta).push({tramo:t.id,sentido:-1});
+  }
+  if(completo && ausentes.length)throw new RangeError('Red completa con extremos ausentes');
+  for(const id of confirmados) if(incompletos.has(id))throw new RangeError('Nodo declarado completo con extremo ausente');
+  for(const c of conexiones.values())c.sort((a,b)=>a.tramo.localeCompare(b.tramo)||a.sentido-b.sentido);
+  return {nodos,tramos,conexiones,completo,ausentes,nodosCompletos:confirmados};
+}
+function tramoEstado(red,e){
+  const t=red.tramos.get(e.tramo);
+  if(!t || ![1,-1].includes(e.sentido) || !Number.isFinite(e.s) || e.s<0 || e.s>t.largo)throw new RangeError('Estado de carrera inválido');
+  return t;
+}
+export function muestraCiclo(red,e,{anchoCarril=1}={}){
+  if(!Number.isFinite(anchoCarril)||anchoCarril<=0)throw new RangeError('Ancho de carril inválido');
+  const t=tramoEstado(red,e);
+  const g=e.sentido===1?(t.segmentos.find(g=>e.s<g.inicio+g.largo)??t.segmentos.at(-1)):(t.segmentos.find(g=>e.s<=g.inicio+g.largo)??t.segmentos.at(-1));
+  const u=acotar(e.s-g.inicio,0,g.largo), a=red.nodos.get(t.desde),b=red.nodos.get(t.hasta);
+  const pos=e.s===0?a.posicion:e.s===t.largo?b.posicion:u===0?g.a:u===g.largo?g.b:[g.a[0]+u*g.dx,g.a[1]+u*g.dz];
+  const y=e.s===0?a.altura_m:e.s===t.largo?b.altura_m:a.altura_m+(b.altura_m-a.altura_m)*e.s/t.largo;
+  return {x:pos[0],z:pos[1],y,rumbo:Math.atan2(g.dx*e.sentido,g.dz*e.sentido),ancho_m:t.ancho_m,carriles:Math.max(1,Math.floor(t.ancho_m/anchoCarril)),pendiente:t.pendiente*e.sentido,nivel:t.nivel};
+}
+/** Candidato de entrada, sin modificar al jugador. Distancia hasta centro de vía.
+ * Si hay puentes superpuestos, el consumidor debe pasar su nivel real.
+ * El consumidor conserva origen y realiza transición lateral, no teletransporta.
+ */
+export function proyectarCiclo(red,{x,z,rumbo=0,nivel}){
+  if(![x,z,rumbo].every(Number.isFinite))throw new RangeError('Posición inválida');
+  let mejor=null;
+  for(const t of red.tramos.values()){
+    if(nivel!==undefined&&t.nivel!==nivel)continue;
+    for(const g of t.segmentos){
+      const u=acotar((x-g.a[0])*g.dx+(z-g.a[1])*g.dz,0,g.largo);
+      const px=g.a[0]+u*g.dx,pz=g.a[1]+u*g.dz,d=Math.hypot(x-px,z-pz);
+      if(d>t.ancho_m/2)continue;
+      const alineacion=Math.sin(rumbo)*g.dx+Math.cos(rumbo)*g.dz;
+      const candidato={tramo:t.id,s:g.inicio+u,sentido:alineacion<0?-1:1,distancia_m:d,origen:{x,z},alineacion:Math.abs(alineacion)};
+      if(!mejor||d<mejor.distancia_m||(d===mejor.distancia_m&&(candidato.alineacion>mejor.alineacion||(candidato.alineacion===mejor.alineacion&&t.id.localeCompare(mejor.tramo)<0))))mejor=candidato;
+    }
+  }
+  return mejor;
+}
+/** Un paso como máximo hasta el siguiente nodo. Devuelve distancia sobrante;
+ * el integrador decide cuándo continuar. Nunca consume distancia durante espera.
+ * pasoPermitido es autorización externa de tráfico; no simula semáforos.
+ */
+export function avanzarCiclo(red,e,metros,{rama,pasoPermitido=false}={}){
+  if(!Number.isFinite(metros)||metros<0)throw new RangeError('Distancia inválida');
+  const t=tramoEstado(red,e), extremo=e.sentido===1?t.largo:0;
+  const d=Math.abs(extremo-e.s), recorrido=Math.min(metros,d);
+  let estado={tramo:e.tramo,s:recorrido===d?extremo:e.s+e.sentido*recorrido,sentido:e.sentido};
+  const restante_m=metros-recorrido;
+  if(recorrido<d)return {estado,restante_m,evento:'avance',posicion:muestraCiclo(red,estado)};
+  const nodo=red.nodos.get(e.sentido===1?t.hasta:t.desde);
+  const opciones=red.conexiones.get(nodo.id).filter(r=>r.tramo!==t.id);
+  const base={estado,restante_m,nodo:nodo.id,cruce:nodo.cruce,opciones,posicion:muestraCiclo(red,estado)};
+  if(nodo.cruce!=='ninguno'&&!pasoPermitido)return {...base,evento:'cruce'};
+  if(!red.completo && !red.nodosCompletos.has(nodo.id) && (rama===undefined || !opciones.some(o=>o.tramo===rama)))return {...base,evento:'sin_datos'};
+  if(!opciones.length)return {...base,evento:'fin'};
+  if(rama===undefined&&opciones.length>1)return {...base,evento:'bifurcacion'};
+  const elegida=rama===undefined?opciones[0]:opciones.find(o=>o.tramo===rama);
+  if(!elegida)throw new RangeError('Rama no conectada');
+  const siguiente=red.tramos.get(elegida.tramo);
+  estado={...elegida,s:elegida.sentido===1?0:siguiente.largo};
+  return {...base,estado,posicion:muestraCiclo(red,estado),evento:'transicion'};
+}
+````
+
+#### motor-v6/tests/relevo-sectores.mjs
+
+[Fuente exacta](https://github.com/juanfeliperico369-stack/motorcity/blob/b307e54ba43a90362592daed5a5c38d81510a3dc/motor-v6/tests/relevo-sectores.mjs) — blob 173c5d4b3334baa0a8d035469f595f39c0d65e51.
+
+````javascript
+import assert from 'node:assert/strict';
+import { CargadorSectores } from '../src/sectores.js';
+import { perfilArcade, adaptarVelocidad, pasoArcade, MULTIPLICADORES } from '../src/fisica/arcade.js';
+class W {
+  constructor(){this.eventos={};this.envios=[];}
+  addEventListener(t,f){this.eventos[t]=f;}
+  removeEventListener(t){delete this.eventos[t];}
+  postMessage(m){this.envios.push(m);}
+  terminate(){this.cerrado=true;}
+  responder(id,bytes=100,formato='json'){const m=this.envios.filter(m=>m.tipo==='cargar'&&m.id===id).at(-1);this.eventos.message({data:{id,token:m.token,sector:{id},bytes,formato}});}
+}
+const w=new W(), expulsados=[];
+const catalogo=[{id:'a',url:'a.json',url_binaria:'a.rcs',x:0,z:0,dependencias:['b']},{id:'b',url:'b.json',x:2000,z:0},{id:'c',url:'c.json',x:4000,z:0}];
+const c=new CargadorSectores({catalogo,baseUrl:'https://example.test/datos/indice.json',preferirBinario:true,tope:2,concurrencia:1,trabajador:w,alExpulsar:id=>expulsados.push(id),alCargar:id=>{if(id==='a')throw Error('callback simulado');}});
+try{
+  c.actualizar({x:0,z:0,visibles:['a'],radio:0});
+  assert.equal(w.envios[0].urlBinaria,'https://example.test/datos/a.rcs');
+  assert.deepEqual(c.estado().faltantes,['a','b']);
+  w.responder('a',50,'RCS1'); w.responder('b',100);
+  assert.deepEqual(c.estado().faltantes,[]);
+  assert.equal(c.estado().bytesDescargadosCache,150);
+  assert.deepEqual(c.estado().formatos,{a:'RCS1',b:'json'});
+  assert.equal(c.estado().erroresCallbacks.length,1);
+  c.actualizar({x:4000,z:0,visibles:['c'],radio:0});w.responder('c',120);
+  assert.equal(c.estado().cache,2);assert.equal(expulsados.length,1);
+  assert.deepEqual(c.estado().faltantes,[]);
+}finally{c.cerrar();}
+assert.equal(c.estado().bytesDescargadosCache,0);assert.equal(expulsados.length,3);assert.ok(w.cerrado);
+assert.equal(Object.keys(MULTIPLICADORES).length,17);
+assert.deepEqual(perfilArcade('foot'),{velocidadMax:3.5,pie:true});
+assert.deepEqual(perfilArcade('foot',{correr:true}),{velocidadMax:7,pie:true});
+assert.deepEqual(perfilArcade('bike'),{velocidadMax:11,pie:false});
+const original={x:2,z:3,rumbo:1,velocidad:11};
+const pie=adaptarVelocidad(original,perfilArcade('foot'));
+assert.deepEqual(pie,{x:2,z:3,rumbo:1,velocidad:3.5});
+assert.equal(original.velocidad,11);
+assert.doesNotThrow(()=>pasoArcade(pie,{avance:1},1/60,perfilArcade('foot')));
+console.log('OK: perfiles, alias URL, faltantes, contabilidad de bytes de transferencia, callbacks y cierre');
+````
+
+#### motor-v6/tests/red-ciclo.mjs
+
+[Fuente exacta](https://github.com/juanfeliperico369-stack/motorcity/blob/b307e54ba43a90362592daed5a5c38d81510a3dc/motor-v6/tests/red-ciclo.mjs) — blob 915d9da18cbc4a672589d8b061e24be566c95d69.
+
+````javascript
+import assert from 'node:assert/strict';
+import { crearRedCiclo, muestraCiclo, proyectarCiclo, avanzarCiclo } from '../src/fisica/red-ciclo.js';
+const nodo=(id,x,z,h=0,cruce='ninguno')=>({id,posicion:[x,z],altura_m:h,cruce});
+const tramo=(id,desde,hasta,puntos,ancho_m=2,pendiente=0,nivel=0)=>({id,desde,hasta,puntos,ancho_m,pendiente,nivel,red:'ciclovia'});
+const datos=[{nodos:[nodo('a',0,0),nodo('b',10,10,2,'semaforo'),nodo('c',20,10,2),nodo('d',10,20,2)],tramos:[tramo('ab','a','b',[[0,0],[10,0],[10,10]],2,.1),tramo('bc','b','c',[[10,10],[20,10]],3),tramo('bd','b','d',[[10,10],[10,20]],1.5)]}];
+const red=crearRedCiclo(datos,{completo:true});
+assert.equal(red.tramos.get('ab').largo,20);
+assert.deepEqual(muestraCiclo(red,{tramo:'ab',s:5,sentido:1}),{x:5,z:0,y:.5,rumbo:Math.PI/2,ancho_m:2,carriles:2,pendiente:.1,nivel:0});
+assert.equal(muestraCiclo(red,{tramo:'ab',s:15,sentido:-1}).pendiente,-.1);
+assert.equal(muestraCiclo(red,{tramo:'ab',s:10,sentido:-1}).rumbo,-Math.PI/2);
+const entrada=proyectarCiclo(red,{x:5,z:.5,rumbo:-Math.PI/2,nivel:0});
+assert.equal(entrada.tramo,'ab');assert.equal(entrada.sentido,-1);assert.deepEqual(entrada.origen,{x:5,z:.5});assert.equal(entrada.distancia_m,.5);
+assert.equal(proyectarCiclo(red,{x:5,z:3}),null);
+assert.equal(proyectarCiclo(red,{x:5,z:0,nivel:1}),null);
+const inicio={tramo:'ab',s:19,sentido:1};
+const cruce=avanzarCiclo(red,inicio,3);
+assert.equal(cruce.evento,'cruce');assert.equal(cruce.restante_m,2);assert.equal(cruce.posicion.x,10);assert.equal(cruce.posicion.z,10);
+const bifurca=avanzarCiclo(red,cruce.estado,2,{pasoPermitido:true});
+assert.equal(bifurca.evento,'bifurcacion');assert.deepEqual(bifurca.opciones.map(x=>x.tramo),['bc','bd']);
+assert.throws(()=>avanzarCiclo(red,cruce.estado,2,{pasoPermitido:true,rama:'inexistente'}),/Rama/);
+const transicion=avanzarCiclo(red,cruce.estado,2,{pasoPermitido:true,rama:'bc'});
+assert.equal(transicion.evento,'transicion');assert.equal(transicion.restante_m,2);
+assert.equal(transicion.posicion.x,cruce.posicion.x);assert.equal(transicion.posicion.z,cruce.posicion.z);assert.equal(transicion.posicion.y,cruce.posicion.y);
+assert.equal(transicion.posicion.carriles,3);
+const avance=avanzarCiclo(red,transicion.estado,transicion.restante_m);
+assert.equal(avance.posicion.x,12);assert.equal(avance.posicion.z,10);
+const final=avanzarCiclo(red,avance.estado,20);assert.equal(final.evento,'fin');assert.equal(final.posicion.x,20);
+const parcial=crearRedCiclo(datos);assert.equal(avanzarCiclo(parcial,avance.estado,20).evento,'sin_datos');
+assert.equal(avanzarCiclo(parcial,cruce.estado,2,{pasoPermitido:true}).evento,'sin_datos');
+assert.equal(avanzarCiclo(parcial,cruce.estado,2,{pasoPermitido:true,rama:'bc'}).evento,'transicion');
+const confirmada=crearRedCiclo(datos,{nodosCompletos:['b']});
+assert.equal(avanzarCiclo(confirmada,cruce.estado,2,{pasoPermitido:true}).evento,'bifurcacion');
+const diagonal=crearRedCiclo([{nodos:[nodo('x',.1,.2,.3),nodo('y',3.14159,8.2,2.71828)],tramos:[tramo('xy','x','y',[[.1,.2],[3.14159,8.2]])]}],{completo:true});
+const finDiagonal=avanzarCiclo(diagonal,{tramo:'xy',s:0,sentido:1},100);
+assert.equal(finDiagonal.posicion.x,3.14159);assert.equal(finDiagonal.posicion.z,8.2);assert.equal(finDiagonal.posicion.y,2.71828);
+assert.throws(()=>crearRedCiclo([{nodos:[datos[0].nodos[0]],tramos:datos[0].tramos}],{completo:true}),/ausentes/);
+console.log('OK: polilínea, reversa, entrada, nivel, semáforo, bifurcación, ancho, continuidad de posición y datos pendientes');
+````
+
+#### motor-v6/tests/rcs1-navegador.mjs
+
+[Fuente exacta](https://github.com/juanfeliperico369-stack/motorcity/blob/b307e54ba43a90362592daed5a5c38d81510a3dc/motor-v6/tests/rcs1-navegador.mjs) — blob 68dbecf897cb36baf940016f5d269ad5d5bfa86b.
+
+````javascript
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { gzipSync, crc32 } from 'node:zlib';
+const { chromium }=createRequire(import.meta.url)('playwright');
+const fuentes=new Map([['/sectores.js',new URL('../src/sectores.js',import.meta.url)],['/mundo/trabajador-sectores.js',new URL('../src/mundo/trabajador-sectores.js',import.meta.url)]]);
+const cuerpo=id=>({version:1,unidad:'m',id,origen:[0,0],tamano_m:250,nodos:[],tramos:[],objetos:[],barrio:'Neón'});
+function paquete(raw){
+  const gz=gzipSync(raw), h=Buffer.alloc(16);
+  h.write('RCS1');h.writeUInt32LE(raw.length,4);h.writeUInt32LE(gz.length,8);h.writeUInt32LE(crc32(raw),12);
+  return Buffer.concat([h,gz]);
+}
+const pedidos=[];
+const server=createServer(async(req,res)=>{
+  try{
+    const path=new URL(req.url,'http://localhost').pathname;
+    if(path==='/favicon.ico'){res.writeHead(204);res.end();return;}
+    if(path==='/'){res.setHeader('Content-Type','text/html');res.end('<!doctype html><title>RCS1</title>');return;}
+    if(path==='/legacy/sectores.js'){res.setHeader('Content-Type','text/javascript');res.end(await readFile(fuentes.get('/sectores.js')));return;}
+    if(path==='/legacy/mundo/trabajador-sectores.js'){res.setHeader('Content-Type','text/javascript');res.end('globalThis.DecompressionStream = undefined;\n'+await readFile(fuentes.get('/mundo/trabajador-sectores.js'),'utf8'));return;}
+    if(fuentes.has(path)){res.setHeader('Content-Type','text/javascript');res.end(await readFile(fuentes.get(path)));return;}
+    const m=/^\/datos\/([a-z]+)\.(json|rcs)$/.exec(path);
+    if(m){
+      const [,id,ext]=m;pedidos.push(id+'.'+ext);
+      const raw=Buffer.from(JSON.stringify(id==='otro'?cuerpo('intruso'):cuerpo(id)));
+      if(ext==='json'){
+        if(id==='fallo'&&pedidos.filter(x=>x==='fallo.json').length===1){res.writeHead(503);res.end('{}');return;}
+        res.setHeader('Content-Type','application/json');res.end(id==='invalido'?'{':raw);return;
+      }
+      const b=paquete(raw);
+      if(id==='crc')b[12]^=1;
+      if(id==='truncado'){res.end(b.subarray(0,-1));return;}
+      if(id==='grande')b.writeUInt32LE(200001,4);
+      if(id==='expansion'){b.writeUInt32LE(1,4);b.writeUInt32LE(1,b.length-4);}
+      res.setHeader('Content-Type','application/octet-stream');res.end(b);return;
+    }
+    res.writeHead(404);res.end();
+  }catch(e){res.writeHead(500);res.end(String(e));}
+});
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+let browser;
+try{
+  browser=await chromium.launch({headless:true,...(process.env.MC_CHROMIUM?{executablePath:process.env.MC_CHROMIUM}:{})});
+  const page=await browser.newPage({viewport:{width:412,height:860},isMobile:true,hasTouch:true});
+  const cdp=await page.context().newCDPSession(page);await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
+  const errores=[];page.on('pageerror',e=>errores.push(String(e)));
+  await page.goto('http://127.0.0.1:'+server.address().port);
+  await page.evaluate(async()=>{
+    const {CargadorSectores}=await import('/sectores.js');
+    const catalogo=['bien','json','crc','truncado','grande','expansion','fallo','invalido','otro'].map((id,i)=>({id,url:id+'.json',url_binaria:id+'.rcs',x:i*1000,z:0}));
+    const opts={catalogo,baseURL:new URL('/datos/indice.json',location.href),tope:1,concurrencia:1,reintentos:0};
+    window.banco=new CargadorSectores({...opts,preferirBinario:true});
+    window.json=new CargadorSectores({...opts,reintentos:1});
+  });
+  async function pedir(id,inst='banco',error=false){
+    await page.evaluate(({id,inst})=>{ const q={x:0,z:0,visibles:[id],radio:0};window[inst].actualizar(q);window[inst].actualizar(q); },{id,inst});
+    await page.waitForFunction(({id,inst,error})=>error?window[inst].estado().fallos.includes(id):window[inst].estado().faltantes.length===0,{id,inst,error},{timeout:15000});
+    return page.evaluate(({id,inst})=>({s:window[inst].obtener(id),estado:window[inst].estado()}),{id,inst});
+  }
+  const bien=await pedir('bien');assert.deepEqual(bien.s,cuerpo('bien'));assert.equal(bien.estado.formatos.bien,'RCS1');
+  const normal=await pedir('json','json');assert.deepEqual(normal.s,cuerpo('json'));assert.equal(normal.estado.formatos.json,'json');
+  for(const id of ['crc','truncado','grande','expansion']){const mal=await pedir(id,'banco',true);assert.equal(mal.s,undefined);}
+  assert.equal(pedidos.filter(x=>x==='bien.rcs').length,1);assert.equal(pedidos.filter(x=>x==='json.json').length,1);assert.ok(!pedidos.includes('bien.json'));
+  const recuperado=await pedir('fallo','json');assert.deepEqual(recuperado.s,cuerpo('fallo'));assert.equal(pedidos.filter(x=>x==='fallo.json').length,2);
+  for(const id of ['invalido','otro']){const mal=await pedir(id,'json',true);assert.equal(mal.s,undefined);assert.equal(pedidos.filter(x=>x===id+'.json').length,2);}
+  // Servir una copia de prueba del Worker sin API, sin interceptación de red.
+  await page.evaluate(async()=>{const {CargadorSectores}=await import('/legacy/sectores.js');window.fallback=new CargadorSectores({catalogo:[{id:'bien',url:'/datos/bien.json',url_binaria:'/datos/bien.rcs',x:0,z:0}],preferirBinario:true,tope:1,reintentos:0});});
+  const respaldo=await pedir('bien','fallback');assert.equal(respaldo.estado.formatos.bien,'json');assert.deepEqual(respaldo.s,cuerpo('bien'));
+  await page.evaluate(()=>{window.banco.cerrar();window.json.cerrar();window.fallback.cerrar();});
+  assert.deepEqual(errores,[]);
+  console.log('OK: RCS1 real, JSON optativo y fallback sin API, CRC, truncado, expansión, deduplicación, HTTP 503, JSON e ID inválidos; CPU 4x');
+}finally{try{if(browser)await browser.close();}finally{await new Promise(resolve=>server.close(resolve));}}
+````
+
+### 12.7. Firma y constancia
+
+**Firmado documentalmente: Eón — responsable técnico de los pedidos ChatGPT/Codex, 28-nov-2026.** Se reconoce la autoría compartida, no es una firma digital criptográfica. Este documento reemplaza la delegación a Codex del capítulo 11; el autor mantiene la dirección del proyecto y los integradores mantienen su función.

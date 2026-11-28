@@ -67,3 +67,8 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 - Relevo explícito a Codex en el documento maestro, con reconciliación de PR #42/#43 y próximos criterios de integración.
 
 - Evidencia CI 46118566867: nueve pruebas de empaquetado aprobadas; fixture 583 B JSON y 295 B RCS1 (49,4 % de reducción). Pendiente mapa y lector de navegador.
+
+## 28-nov-2026 · Relevo técnico de ChatGPT/Codex
+- El autor encarga a Eón asumir ambos trabajos. Motor City #42 apilado sobre #43; reconciliación 5350c6c, lector RCS1, grafo de carrera y pruebas ampliadas hasta b307e54.
+- CI 46118783192: recorrido sintético 258,35 m a 30 km/h y demora máxima 83,4 ms; banco RCS1 con CPU 4× aprobado. Últimas ampliaciones pendientes de CI al redactar. No es una escena ni prueba Android.
+- Documento único y plan de trabajo: capítulo 12 de ENTREGA-TECNICA-EON.md. Se actualiza el relevo F; no se toca main ni motor/.
