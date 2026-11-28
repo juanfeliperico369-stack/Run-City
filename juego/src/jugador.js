@@ -1,0 +1,107 @@
+/* Run City · el repartidor en el mundo abierto de Orbe: camina, corre y rueda en los 17 vehículos de Run Scooter.
+   - El movimiento es relativo a la cámara (empujar hacia arriba avanza hacia donde se mira) y usa el paso arcade del § 12
+     (el pasoArcade del motor, fisica/arcade.js, que llega por parámetro; si la copia no lo trae, el provisional con la misma firma).
+   - Las velocidades salen de contenido/run-city/vehiculos.json: a pie 3,5 m/s caminando y 7 corriendo; la bici a 11 m/s y
+     los demás con su multiplicador de Run Scooter. Las subidas frenan a los de fuerza; la eléctrica no siente la subida.
+   - Choca con los edificios (se desliza por la pared), no se mete al agua (salvo por los puentes) y salta.
+   Estado en coordenadas del mapa (x al este, z al norte); en la escena el norte es −Z. */
+import { THREE } from './motor.js';
+import { crearPersonaje } from '../../comun/modelos/personaje.js';
+import { pasoArcade as pasoProvisional } from './provisional/arcade.js';
+
+const angDif = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
+const limitar = (v, a, b) => Math.max(a, Math.min(b, v));
+const RADIO = { foot: 0.35, jetpack: 0.4, quad: 0.38, inline: 0.38, skate: 0.42, long: 0.45, scooter: 0.45, uni: 0.4, euc: 0.4, bike: 0.55, ebike: 0.55, trike: 0.75, escooter: 0.45, moped: 0.6, moto: 0.65, auto: 1.05, camion: 1.25 };
+export const GRAVEDAD = 30, SALTO = 8.5;
+
+export class Jugador {
+  constructor({ escena, mundo, vehiculos, vestuario, x = 1350, z = 1085, rumbo = 0, pasoArcade = null }) {
+    Object.assign(this, { escena, mundo, vestuario });
+    this.pasoArcade = pasoArcade || pasoProvisional;   /* el del motor (fisica/arcade.js) o el provisional, con la misma firma */
+    this.catalogo = new Map(vehiculos.vehiculos.map(v => [v.id, v]));
+    this.e = { x, z, y: mundo.superficie(x, z).h, vy: 0, rumbo, velocidad: 0, enSuelo: true, fase: 0, tiempo: 0, impulsos: 0, freno: 0, giro: 0, chocando: 0, pendiente: 0 };
+    this.prev = { ...this.e };
+    this.correr = false;
+    this.cambiarVehiculo('foot');
+  }
+  get id() { return this.vehiculo.id; }
+  cambiarVehiculo(id) {
+    const v = this.catalogo.get(id) || this.catalogo.get('foot');
+    if (this.modelo) this.escena.remove(this.modelo.raiz);
+    this.vehiculo = v;
+    this.modelo = crearPersonaje({ vestuario: this.vestuario, vehiculo: v.id });
+    this.modelo.raiz.rotation.order = 'YXZ';
+    this.escena.add(this.modelo.raiz);
+    this.e.velocidad = Math.min(this.e.velocidad, this.perfil().velocidadMax);
+    this.e.impulsos = 0;
+  }
+  vestir(vestuario) { this.vestuario = vestuario; this.cambiarVehiculo(this.vehiculo.id); }
+  perfil() {
+    const v = this.vehiculo, pie = v.id === 'foot' || v.id === 'jetpack';
+    const vmax = pie ? (this.correr ? v.mundo_abierto.velocidad_m_s.correr ?? 7 : v.mundo_abierto.velocidad_m_s.caminar ?? 3.5) : v.mundo_abierto.velocidad_m_s;
+    return { velocidadMax: typeof vmax === 'number' ? vmax : (this.correr ? 7 : 3.5), pie, manejo: pie ? 3.2 : v.carrera.manejo };
+  }
+  /* un paso fijo de física. control: { mx, my (palanca −1..1), correr, saltar (pulso), freno }; yaw: el giro de la cámara */
+  paso(dt, control, yaw) {
+    const e = this.e, M = this.mundo; this.prev = { ...e };
+    this.correr = !!control.correr || Math.hypot(control.mx, control.my) > 0.96;
+    const P = this.perfil(), mag = Math.min(1, Math.hypot(control.mx, control.my));
+    let avance = 0, giro = 0, freno = !!control.freno;
+    if (mag > 0.12) {
+      const dx = -Math.sin(yaw) * control.my + Math.cos(yaw) * control.mx, dz = Math.cos(yaw) * control.my + Math.sin(yaw) * control.mx;
+      const deseado = Math.atan2(dx, dz), err = angDif(e.rumbo, deseado);
+      const tasa = (Math.PI / 2 / 0.5) * P.manejo * dt;
+      giro = limitar(err / Math.max(1e-6, tasa), -1, 1);
+      avance = mag;
+      /* para dar la vuelta en ruedas se frena mientras gira (como en EnCicla); a pie se voltea de una */
+      if (!P.pie && Math.abs(err) > 1.9 && e.velocidad > 2.5) { freno = true; }
+    }
+    /* la pendiente del terreno en la dirección de avance: las subidas cuestan, las bajadas empujan */
+    const h0 = M.superficie(e.x, e.z, e.y).h, h1 = M.superficie(e.x + Math.sin(e.rumbo) * 2, e.z + Math.cos(e.rumbo) * 2, e.y).h, pend = limitar((h1 - h0) / 2, -0.4, 0.4);
+    e.pendiente = pend;
+    const tipo = this.vehiculo.tipo, k = this.vehiculo.id === 'ebike' && pend > 0 ? 1 : tipo === 'humano' || P.pie ? limitar(1 - 2 * pend, 0.72, 1.3) : limitar(1 - pend, 0.86, 1.24);
+    /* el paso del motor no admite ir por encima del máximo (lanza un error); el juego sí: al soltar «correr» o al pasar de una
+       bajada al plano, la velocidad baja suave. Se le da como máximo la velocidad actual y se escala el avance para que la
+       meta sea la misma (vmax · avance): mismas fórmulas, sin frenazos */
+    const vmax = P.velocidadMax * k, v0 = Math.max(0, e.velocidad), vTope = Math.max(vmax, v0);
+    const n = this.pasoArcade({ x: e.x, z: e.z, velocidad: v0, rumbo: e.rumbo }, { avance: avance * vmax / vTope, giro, freno }, dt, { velocidadMax: vTope, pie: P.pie, manejo: P.manejo });
+    e.giro = (n.rumbo - e.rumbo) / dt; e.freno = freno ? Math.min(1, e.freno + dt * 6) : Math.max(0, e.freno - dt * 4);
+    /* el agua no se pisa (salvo por un puente, o volando en el jetpack) */
+    const enAire = !e.enSuelo && e.y > M.superficie(n.x, n.z, e.y).h + 1.5;
+    if (M.agua(n.x, n.z) && !M.superficie(n.x, n.z, e.y).puente && !(this.vehiculo.id === 'jetpack' && enAire)) { n.x = e.x; n.z = e.z; n.velocidad *= 0.3; e.chocando = 0.3; }
+    /* los edificios empujan (se desliza contra la pared) */
+    const [rx, rz] = M.resolver(n.x, n.z, RADIO[this.vehiculo.id] || 0.45, e.y);
+    if (Math.hypot(rx - n.x, rz - n.z) > 0.002) { n.velocidad *= 0.9; e.chocando = 0.25; }
+    e.x = rx; e.z = rz; e.velocidad = n.velocidad; e.rumbo = n.rumbo;
+    e.chocando = Math.max(0, e.chocando - dt);
+    /* lo vertical: suelo, salto, caída y el jetpack (4 impulsos en el aire y caída lenta, como en Run Scooter) */
+    const suelo = M.superficie(e.x, e.z, e.y).h;
+    if (control.saltar) {
+      if (e.enSuelo) { e.vy = SALTO * (this.vehiculo.carrera.salto || 1); e.enSuelo = false; this.alSaltar?.(); }
+      else if (this.vehiculo.id === 'jetpack' && e.impulsos < 4) { e.vy = 7.5; e.impulsos++; this.alSaltar?.(); }
+    }
+    if (e.enSuelo) {
+      if (suelo < e.y - 0.7) { e.enSuelo = false; e.vy = 0; }
+      else e.y = suelo;
+    }
+    if (!e.enSuelo) {
+      const g = this.vehiculo.id === 'jetpack' && e.vy < 0 ? GRAVEDAD * 0.45 : GRAVEDAD;
+      e.vy -= g * dt; e.y += e.vy * dt;
+      if (e.y <= suelo) { e.y = suelo; e.vy = 0; e.enSuelo = true; e.impulsos = 0; this.alCaer?.(); }
+    }
+    e.fase += e.velocidad * dt; e.tiempo += dt;
+  }
+  /* la posición dibujada (interpolada entre los dos últimos pasos fijos) */
+  dibujar(alfa, dt) {
+    const a = this.prev, b = this.e, m = (u, v) => u + (v - u) * alfa;
+    const x = m(a.x, b.x), y = m(a.y, b.y), z = m(a.z, b.z), r = a.rumbo + angDif(a.rumbo, b.rumbo) * alfa;
+    const raiz = this.modelo.raiz;
+    raiz.position.set(x, y, -z);
+    const inclinado = this.vehiculo.id !== 'foot' && this.vehiculo.id !== 'jetpack';
+    raiz.rotation.set(inclinado ? -Math.atan(b.pendiente) : 0, -r, inclinado ? limitar(b.giro * b.velocidad * 0.035, -0.38, 0.38) : 0);
+    this.modelo.posar({ rapidez: b.velocidad, fase: b.fase, tiempo: b.tiempo, enSuelo: b.enSuelo, frenando: b.freno > 0.3, freno: b.freno, dt });
+    return { x, y, z, rumbo: r };
+  }
+  /* para la cámara del motor: posición en la escena, rumbo (0 = −Z) y rapidez */
+  objetivo(p) { return { pos: new THREE.Vector3(p.x, p.y, -p.z), rumbo: -p.rumbo, rapidez: this.e.velocidad }; }
+}

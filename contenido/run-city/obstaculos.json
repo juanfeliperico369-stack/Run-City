@@ -1,0 +1,968 @@
+{
+ "version": 1,
+ "descripcion": "Los 30 obstáculos de la carrera de Run Scooter. Medidas en unidades de Run Scooter (aprox. metros): medio ancho, medio largo y alto de abajo a arriba.",
+ "obstaculos": [
+  {
+   "id": "rock",
+   "nombre": "una roca",
+   "necesita": "saltar",
+   "medio_ancho": 0.62,
+   "medio_largo": 0.5,
+   "y_min": 0,
+   "y_max": 0.85,
+   "tumba": true,
+   "leve": false,
+   "se_sube": true,
+   "a_ras_del_suelo": false,
+   "parkour_lo_salta": true,
+   "golpe_duro": false,
+   "se_mueve": false,
+   "rampa": false,
+   "arena": false,
+   "hielo": false,
+   "resalto": false
+  },
+  {
+   "id": "cone",
+   "nombre": "un cono",
+   "necesita": "saltar",
+   "medio_ancho": 0.34,
+   "medio_largo": 0.3,
+   "y_min": 0,
+   "y_max": 0.62,
+   "tumba": false,
+   "leve": true,
+   "se_sube": false,
+   "a_ras_del_suelo": false,
+   "parkour_lo_salta": true,
+   "golpe_duro": false,
+   "se_mueve": false,
+   "rampa": false,
+   "arena": false,
+   "hielo": false,
+   "resalto": false
+  },
+  {
+   "id": "barrier",
+   "nombre": "una valla de obra",
+   "necesita": "saltar",
+   "medio_ancho": 0.72,
+   "medio_largo": 0.18,
+   "y_min": 0,
+   "y_max": 1.05,
+   "tumba": true,
+   "leve": false,
+   "se_sube": false,
+   "a_ras_del_suelo": false,
+   "parkour_lo_salta": true,
+   "golpe_duro": false,
+   "se_mueve": false,
+   "rampa": false,
+   "arena": false,
+   "hielo": false,
+   "resalto": false
+  },
+  {
+   "id": "pothole",
+   "nombre": "un bache",
+   "necesita": "saltar",
+   "medio_ancho": 0.64,
+   "medio_largo": 0.7,
+   "y_min": -0.3,
+   "y_max": 0.12,
+   "tumba": true,
+   "leve": false,
+   "se_sube": false,
+   "a_ras_del_suelo": true,
+   "parkour_lo_salta": false,
+   "golpe_duro": false,
+   "se_mueve": false,
+   "rampa": false,
+   "arena": false,
+   "hielo": false,
+   "resalto": false
+  },
+  {
+   "id": "puddle",
+   "nombre": "un charco",
+   "necesita": "saltar",
+   "medio_ancho": 0.68,
+   "medio_largo": 1.3,
+   "y_min": -0.2,
+   "y_max": 0.1,
+   "tumba": false,
+   "leve": true,
+   "se_sube": false,
+   "a_ras_del_suelo": true,
+   "parkour_lo_salta": false,
+   "golpe_duro": false,
+   "se_mueve": false,
+   "rampa": false,
+   "arena": false,
+   "hielo": false,
+   "resalto": false
+  },
+  {
+   "id": "branch",
+   "nombre": "una rama baja",
+   "necesita": "agacharse",
+   "medio_ancho": 0.8,
+   "medio_largo": 0.35,
+   "y_min": 1.12,
+   "y_max": 2.7,
+   "tumba": true,
+   "leve": false,
+   "se_sube": false,
+   "a_ras_del_suelo": false,
+   "parkour_lo_salta": false,
+   "golpe_duro": false,
+   "se_mueve": false,
+   "rampa": false,
+   "arena": false,
+   "hielo": false,
+   "resalto": false
+  },
+  {
+   "id": "stall",
+   "nombre": "una caseta",
+   "necesita": "esquivar",
+   "medio_ancho": 0.7,
+   "medio_largo": 0.7,
+   "y_min": 0,
+   "y_max": 2.1,
+   "tumba": true,
+   "leve": false,
+   "se_sube": true,
+   "a_ras_del_suelo": false,
+   "parkour_lo_salta": false,
+   "golpe_duro": true,
+   "se_mueve": false,
+   "rampa": false,
+   "arena": false,
+   "hielo": false,
+   "resalto": false
+  },
+  {
+   "id": "kiosk",
+   "nombre": "un kiosco",
+   "necesita": "esquivar",
+   "medio_ancho": 0.72,
+   "medio_largo": 0.9,
+   "y_min": 0,
+   "y_max": 2.4,
+   "tumba": true,
+   "leve": false,
+   "se_sube": true,
+   "a_ras_del_suelo": false,
+   "parkour_lo_salta": false,
+   "golpe_duro": true,
+   "se_mueve": false,
+   "rampa": false,
+   "arena": false,
+   "hielo": false,
+   "resalto": false
+  },
+  {
+   "id": "truck",
+   "nombre": "un camión descargando",
+   "necesita": "esquivar",
+   "medio_ancho": 0.74,
+   "medio_largo": 7,
+   "y_min": 0,
+   "y_max": 2.4,
+   "tumba": true,
+   "leve": false,
+   "se_sube": true,
+   "a_ras_del_suelo": false,
+   "parkour_lo_salta": false,
+   "golpe_duro": true,
+   "se_mueve": false,
+   "rampa": false,
+   "arena": false,
+   "hielo": false,
+   "resalto": false
+  },
+  {
+   "id": "ramp",
+   "nombre": "una rampa",
+   "necesita": "rampa",
+   "medio_ancho": 0.74,
+   "medio_largo": 3,
+   "y_min": 0,
+   "y_max": 2.4,
+   "tumba": false,
+   "leve": false,
+   "se_sube": false,
+   "a_ras_del_suelo": false,
+   "parkour_lo_salta": false,
+   "golpe_duro": false,
+   "se_mueve": false,
+   "rampa": true,
+   "arena": false,
+   "hielo": false,
+   "resalto": false
+  },
+  {
+   "id": "jramp",
+   "nombre": "una rampa",
+   "necesita": "rampa",
+   "medio_ancho": 0.74,
+   "medio_largo": 2,
+   "y_min": 0,
+   "y_max": 1.1,
+   "tumba": false,
+   "leve": false,
+   "se_sube": false,
+   "a_ras_del_suelo": false,
+   "parkour_lo_salta": false,
+   "golpe_duro": false,
+   "se_mueve": false,
+   "rampa": true,
+   "arena": false,
+   "hielo": false,
+   "resalto": false
+  },
+  {
+   "id": "gate",
+   "nombre": "una talanquera",
+   "necesita": "talanquera",
+   "medio_ancho": 0.76,
+   "medio_largo": 0.15,
+   "y_min": 1,
+   "y_max": 1.2,
+   "tumba": false,
+   "leve": true,
+   "se_sube": false,
+   "a_ras_del_suelo": false,
+   "parkour_lo_salta": false,
+   "golpe_duro": false,
+   "se_mueve": false,
+   "rampa": false,
+   "arena": false,
+   "hielo": false,
+   "resalto": false
+  },
+  {
+   "id": "bollard",
+   "nombre": "unos bolardos",
+   "necesita": "saltar",
+   "medio_ancho": 0.66,
+   "medio_largo": 0.15,
+   "y_min": 0,
+   "y_max": 0.75,
+   "tumba": true,
+   "leve": false,
+   "se_sube": false,
+   "a_ras_del_suelo": false,
+   "parkour_lo_salta": true,
+   "golpe_duro": false,
+   "se_mueve": false,
+   "rampa": false,
+   "arena": false,
+   "hielo": false,
+   "resalto": false
+  },
+  {
+   "id": "person",
+   "nombre": "un peatón",
+   "necesita": "esquivar",
+   "medio_ancho": 0.3,
+   "medio_largo": 0.3,
+   "y_min": 0,
+   "y_max": 1.7,
+   "tumba": true,
+   "leve": false,
+   "se_sube": false,
+   "a_ras_del_suelo": false,
+   "parkour_lo_salta": false,
+   "golpe_duro": true,
+   "se_mueve": false,
+   "rampa": false,
+   "arena": false,
+   "hielo": false,
+   "resalto": false
+  },
+  {
+   "id": "wall",
+   "nombre": "el separador de la vía",
+   "necesita": "esquivar",
+   "medio_ancho": 0.74,
+   "medio_largo": 1,
+   "y_min": 0,
+   "y_max": 1,
+   "tumba": true,
+   "leve": false,
+   "se_sube": false,
+   "a_ras_del_suelo": false,
+   "parkour_lo_salta": false,
+   "golpe_duro": true,
+   "se_mueve": false,
+   "rampa": false,
+   "arena": false,
+   "hielo": false,
+   "resalto": false
+  },
+  {
+   "id": "rail",
+   "nombre": "una baranda",
+   "necesita": "saltar",
+   "medio_ancho": 0.26,
+   "medio_largo": 8,
+   "y_min": 0,
+   "y_max": 0.55,
+   "tumba": false,
+   "leve": true,
+   "se_sube": true,
+   "a_ras_del_suelo": false,
+   "parkour_lo_salta": true,
+   "golpe_duro": false,
+   "se_mueve": false,
+   "rampa": false,
+   "arena": false,
+   "hielo": false,
+   "resalto": false
+  },
+  {
+   "id": "npc",
+   "nombre": "otra persona",
+   "necesita": "esquivar",
+   "medio_ancho": 0.42,
+   "medio_largo": 0.7,
+   "y_min": 0,
+   "y_max": 1.8,
+   "tumba": true,
+   "leve": false,
+   "se_sube": false,
+   "a_ras_del_suelo": false,
+   "parkour_lo_salta": false,
+   "golpe_duro": true,
+   "se_mueve": true,
+   "rampa": false,
+   "arena": false,
+   "hielo": false,
+   "resalto": false
+  },
+  {
+   "id": "car",
+   "nombre": "un carro",
+   "necesita": "esquivar",
+   "medio_ancho": 0.62,
+   "medio_largo": 1.6,
+   "y_min": 0,
+   "y_max": 1.3,
+   "tumba": true,
+   "leve": false,
+   "se_sube": false,
+   "a_ras_del_suelo": false,
+   "parkour_lo_salta": false,
+   "golpe_duro": true,
+   "se_mueve": true,
+   "rampa": false,
+   "arena": false,
+   "hielo": false,
+   "resalto": false
+  },
+  {
+   "id": "median",
+   "nombre": "el separador de la bifurcación",
+   "necesita": "esquivar",
+   "medio_ancho": 0.2,
+   "medio_largo": 50,
+   "y_min": 0,
+   "y_max": 0.9,
+   "tumba": true,
+   "leve": false,
+   "se_sube": false,
+   "a_ras_del_suelo": false,
+   "parkour_lo_salta": false,
+   "golpe_duro": false,
+   "se_mueve": false,
+   "rampa": false,
+   "arena": false,
+   "hielo": false,
+   "resalto": false
+  },
+  {
+   "id": "pad",
+   "nombre": "un impulsor",
+   "necesita": "libre",
+   "medio_ancho": 0.62,
+   "medio_largo": 1.1,
+   "y_min": 0,
+   "y_max": 0.04,
+   "tumba": false,
+   "leve": false,
+   "se_sube": false,
+   "a_ras_del_suelo": false,
+   "parkour_lo_salta": false,
+   "golpe_duro": false,
+   "se_mueve": false,
+   "rampa": false,
+   "arena": false,
+   "hielo": false,
+   "resalto": false
+  },
+  {
+   "id": "manhole",
+   "nombre": "una alcantarilla destapada",
+   "necesita": "saltar",
+   "medio_ancho": 0.5,
+   "medio_largo": 0.5,
+   "y_min": -0.4,
+   "y_max": 0.1,
+   "tumba": true,
+   "leve": false,
+   "se_sube": false,
+   "a_ras_del_suelo": true,
+   "parkour_lo_salta": false,
+   "golpe_duro": false,
+   "se_mueve": false,
+   "rampa": false,
+   "arena": false,
+   "hielo": false,
+   "resalto": false
+  },
+  {
+   "id": "crack",
+   "nombre": "una grieta del pavimento",
+   "necesita": "saltar",
+   "medio_ancho": 0.74,
+   "medio_largo": 0.28,
+   "y_min": -0.1,
+   "y_max": 0.06,
+   "tumba": false,
+   "leve": true,
+   "se_sube": false,
+   "a_ras_del_suelo": true,
+   "parkour_lo_salta": false,
+   "golpe_duro": false,
+   "se_mueve": false,
+   "rampa": false,
+   "arena": false,
+   "hielo": false,
+   "resalto": false
+  },
+  {
+   "id": "bump",
+   "nombre": "un resalto a toda velocidad",
+   "necesita": "saltar",
+   "medio_ancho": 0.78,
+   "medio_largo": 0.32,
+   "y_min": 0,
+   "y_max": 0.12,
+   "tumba": false,
+   "leve": true,
+   "se_sube": false,
+   "a_ras_del_suelo": true,
+   "parkour_lo_salta": false,
+   "golpe_duro": false,
+   "se_mueve": false,
+   "rampa": false,
+   "arena": false,
+   "hielo": false,
+   "resalto": true
+  },
+  {
+   "id": "trash",
+   "nombre": "unas bolsas de basura",
+   "necesita": "saltar",
+   "medio_ancho": 0.52,
+   "medio_largo": 0.42,
+   "y_min": 0,
+   "y_max": 0.7,
+   "tumba": false,
+   "leve": true,
+   "se_sube": false,
+   "a_ras_del_suelo": false,
+   "parkour_lo_salta": true,
+   "golpe_duro": false,
+   "se_mueve": false,
+   "rampa": false,
+   "arena": false,
+   "hielo": false,
+   "resalto": false
+  },
+  {
+   "id": "pbike",
+   "nombre": "una bici parqueada",
+   "necesita": "saltar",
+   "medio_ancho": 0.32,
+   "medio_largo": 0.85,
+   "y_min": 0,
+   "y_max": 1,
+   "tumba": true,
+   "leve": false,
+   "se_sube": false,
+   "a_ras_del_suelo": false,
+   "parkour_lo_salta": true,
+   "golpe_duro": false,
+   "se_mueve": false,
+   "rampa": false,
+   "arena": false,
+   "hielo": false,
+   "resalto": false
+  },
+  {
+   "id": "container",
+   "nombre": "un contenedor de basura",
+   "necesita": "esquivar",
+   "medio_ancho": 0.62,
+   "medio_largo": 0.66,
+   "y_min": 0,
+   "y_max": 1.3,
+   "tumba": true,
+   "leve": false,
+   "se_sube": true,
+   "a_ras_del_suelo": false,
+   "parkour_lo_salta": false,
+   "golpe_duro": true,
+   "se_mueve": false,
+   "rampa": false,
+   "arena": false,
+   "hielo": false,
+   "resalto": false
+  },
+  {
+   "id": "sand",
+   "nombre": "la arena",
+   "necesita": "saltar",
+   "medio_ancho": 0.78,
+   "medio_largo": 1.6,
+   "y_min": -0.1,
+   "y_max": 0.05,
+   "tumba": false,
+   "leve": false,
+   "se_sube": false,
+   "a_ras_del_suelo": true,
+   "parkour_lo_salta": false,
+   "golpe_duro": false,
+   "se_mueve": false,
+   "rampa": false,
+   "arena": true,
+   "hielo": false,
+   "resalto": false
+  },
+  {
+   "id": "log",
+   "nombre": "un tronco caído",
+   "necesita": "saltar",
+   "medio_ancho": 0.8,
+   "medio_largo": 0.38,
+   "y_min": 0,
+   "y_max": 0.55,
+   "tumba": true,
+   "leve": false,
+   "se_sube": false,
+   "a_ras_del_suelo": false,
+   "parkour_lo_salta": true,
+   "golpe_duro": false,
+   "se_mueve": false,
+   "rampa": false,
+   "arena": false,
+   "hielo": false,
+   "resalto": false
+  },
+  {
+   "id": "ice",
+   "nombre": "el hielo",
+   "necesita": "saltar",
+   "medio_ancho": 0.78,
+   "medio_largo": 1.9,
+   "y_min": -0.1,
+   "y_max": 0.04,
+   "tumba": false,
+   "leve": false,
+   "se_sube": false,
+   "a_ras_del_suelo": true,
+   "parkour_lo_salta": false,
+   "golpe_duro": false,
+   "se_mueve": false,
+   "rampa": false,
+   "arena": false,
+   "hielo": true,
+   "resalto": false
+  },
+  {
+   "id": "scaff",
+   "nombre": "un andamio de obra",
+   "necesita": "agacharse",
+   "medio_ancho": 0.8,
+   "medio_largo": 0.45,
+   "y_min": 1.15,
+   "y_max": 2.9,
+   "tumba": true,
+   "leve": false,
+   "se_sube": false,
+   "a_ras_del_suelo": false,
+   "parkour_lo_salta": false,
+   "golpe_duro": false,
+   "se_mueve": false,
+   "rampa": false,
+   "arena": false,
+   "hielo": false,
+   "resalto": false
+  }
+ ],
+ "por_categoria": {
+  "ciudad": {
+   "a_los_lados": [
+    [
+     "pothole",
+     1.2
+    ],
+    [
+     "puddle",
+     1
+    ],
+    [
+     "cone",
+     1
+    ],
+    [
+     "barrier",
+     1
+    ],
+    [
+     "trash",
+     1.6
+    ],
+    [
+     "pbike",
+     1.2
+    ],
+    [
+     "container",
+     0.9
+    ],
+    [
+     "stall",
+     1.6
+    ],
+    [
+     "kiosk",
+     0.6
+    ],
+    [
+     "scaff",
+     1.1
+    ],
+    [
+     "manhole",
+     0.6
+    ]
+   ],
+   "en_medio": [
+    [
+     "pothole",
+     2
+    ],
+    [
+     "manhole",
+     1.5
+    ],
+    [
+     "crack",
+     1.3
+    ],
+    [
+     "bump",
+     1.4
+    ],
+    [
+     "cone",
+     1.2
+    ],
+    [
+     "barrier",
+     1.2
+    ],
+    [
+     "puddle",
+     0.8
+    ],
+    [
+     "bollard",
+     0.6
+    ]
+   ]
+  },
+  "naturaleza": {
+   "a_los_lados": [
+    [
+     "rock",
+     2
+    ],
+    [
+     "branch",
+     1.8
+    ],
+    [
+     "pothole",
+     1.4
+    ],
+    [
+     "puddle",
+     1.2
+    ],
+    [
+     "trash",
+     0.4
+    ],
+    [
+     "stall",
+     0.8
+    ],
+    [
+     "cone",
+     0.6
+    ]
+   ],
+   "en_medio": [
+    [
+     "pothole",
+     2.2
+    ],
+    [
+     "rock",
+     0.8
+    ],
+    [
+     "puddle",
+     1
+    ],
+    [
+     "crack",
+     0.8
+    ],
+    [
+     "cone",
+     0.8
+    ],
+    [
+     "barrier",
+     0.8
+    ],
+    [
+     "bump",
+     0.6
+    ]
+   ]
+  },
+  "playa": {
+   "a_los_lados": [
+    [
+     "sand",
+     2
+    ],
+    [
+     "trash",
+     1.2
+    ],
+    [
+     "stall",
+     2
+    ],
+    [
+     "puddle",
+     0.6
+    ],
+    [
+     "cone",
+     0.8
+    ],
+    [
+     "pbike",
+     1
+    ]
+   ],
+   "en_medio": [
+    [
+     "sand",
+     1.6
+    ],
+    [
+     "pothole",
+     1.4
+    ],
+    [
+     "bump",
+     1
+    ],
+    [
+     "cone",
+     1
+    ],
+    [
+     "barrier",
+     0.8
+    ],
+    [
+     "crack",
+     0.5
+    ]
+   ]
+  },
+  "desierto": {
+   "a_los_lados": [
+    [
+     "sand",
+     2.4
+    ],
+    [
+     "rock",
+     1.8
+    ],
+    [
+     "pothole",
+     0.8
+    ],
+    [
+     "crack",
+     0.8
+    ]
+   ],
+   "en_medio": [
+    [
+     "sand",
+     2
+    ],
+    [
+     "rock",
+     1
+    ],
+    [
+     "crack",
+     1.2
+    ],
+    [
+     "bump",
+     0.8
+    ],
+    [
+     "pothole",
+     0.8
+    ]
+   ]
+  },
+  "hielo": {
+   "a_los_lados": [
+    [
+     "ice",
+     2.4
+    ],
+    [
+     "rock",
+     1
+    ],
+    [
+     "log",
+     0.8
+    ],
+    [
+     "pothole",
+     0.6
+    ]
+   ],
+   "en_medio": [
+    [
+     "ice",
+     2.2
+    ],
+    [
+     "crack",
+     1
+    ],
+    [
+     "bump",
+     0.6
+    ],
+    [
+     "pothole",
+     0.6
+    ]
+   ]
+  },
+  "bosque": {
+   "a_los_lados": [
+    [
+     "log",
+     2.2
+    ],
+    [
+     "branch",
+     1.6
+    ],
+    [
+     "rock",
+     1.2
+    ],
+    [
+     "puddle",
+     1
+    ]
+   ],
+   "en_medio": [
+    [
+     "log",
+     1.6
+    ],
+    [
+     "puddle",
+     1.2
+    ],
+    [
+     "pothole",
+     1
+    ],
+    [
+     "crack",
+     0.6
+    ]
+   ]
+  }
+ },
+ "suaves_para_empezar": [
+  [
+   "pothole",
+   2
+  ],
+  [
+   "cone",
+   1.5
+  ],
+  [
+   "barrier",
+   1.5
+  ],
+  [
+   "bollard",
+   1.2
+  ],
+  [
+   "bump",
+   1.2
+  ],
+  [
+   "crack",
+   1
+  ],
+  [
+   "puddle",
+   0.8
+  ]
+ ],
+ "en_la_calle": [
+  "branch",
+  "scaff",
+  "stall",
+  "pbike",
+  "sand",
+  "trash",
+  "rock"
+ ],
+ "fuente": {
+  "origen": "Run Scooter 2.5.x (RunRunZero 89ed95f)",
+  "tabla": "RunRunZero/src/game.js:9",
+  "categorias": "RunRunZero/src/game.js:51"
+ }
+}

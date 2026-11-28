@@ -1,0 +1,76 @@
+{
+ "version": 1,
+ "descripcion": "Los números de la carrera de Run Scooter (game.js), en unidades de Run Scooter (aprox. metros) y segundos. En Run City la carrera va sobre la ciclovía real (§ 6): los carriles salen del ancho real.",
+ "carriles": {
+  "cantidad": 4,
+  "ancho": 1.6,
+  "regla": "los carriles 0 y 1 vienen de frente; 2 y 3 son tu sentido"
+ },
+ "cuerpo": {
+  "alto": 1.7,
+  "agachado": 0.95,
+  "medio_ancho": 0.32,
+  "medio_fondo": 0.32,
+  "escalon": 0.36
+ },
+ "gravedad": 42,
+ "vista_adelante": 190,
+ "velocidad": {
+  "formula": "v = (v0 + dv × (1 − e^(−s / escala))) × multiplicador del vehículo",
+  "v0": 14,
+  "dv": 21,
+  "escala": 2600,
+  "zona_libre_hasta": 1400
+ },
+ "lomas": {
+  "formula": "altura = rampa × (6 × sen(0,0105 s) + 2,2 × sen(0,027 s + 1,7)), rampa = (s − 150) / 250 entre 0 y 1",
+  "en_run_city": "salen de la pendiente real de la ciclovía"
+ },
+ "semaforo_s": {
+  "verde": 6.5,
+  "amarillo": 1.3,
+  "rojo": 4.6
+ },
+ "dificultad": "d = (s − 150) / 6500 entre 0 y 1",
+ "tambaleo_s": {
+  "normal": 3,
+  "monopatin": 2.2
+ },
+ "edicion_cada_m": 1000,
+ "tutorial": [
+  {
+   "necesita": "jump",
+   "mensaje": "DESLIZA ↑ PARA SALTAR",
+   "teclas": "Flecha ↑ · W · Espacio"
+  },
+  {
+   "necesita": "duck",
+   "mensaje": "DESLIZA ↓ PARA AGACHARTE",
+   "teclas": "Flecha ↓ · S"
+  },
+  {
+   "necesita": "lane",
+   "mensaje": "DESLIZA ← → PARA ESQUIVAR",
+   "teclas": "Flechas ← → · A D"
+  },
+  {
+   "necesita": "deliver",
+   "mensaje": "TOCA EL BOTÓN ✉ PARA ENTREGAR",
+   "teclas": "Tecla E (derecha) · Q (izquierda)"
+  }
+ ],
+ "personas_que_cruzan": [
+  "un ciclista",
+  "un corredor",
+  "una patinadora",
+  "un peatón",
+  "una moto"
+ ],
+ "fuente": {
+  "origen": "Run Scooter 2.5.x (RunRunZero 89ed95f)",
+  "constantes": "RunRunZero/src/game.js:3",
+  "velocidad": "RunRunZero/src/game.js:96",
+  "lomas": "RunRunZero/src/game.js:102",
+  "semaforo": "RunRunZero/src/game.js:110"
+ }
+}

@@ -18,7 +18,7 @@
 | `render.js` | 400 | El escenario por zona, la pista, los paneles, el clima y la cámara de persecución | **Adapta:** la persecución en la carrera; el mundo abierto es nuevo |
 | `ui.js` | 301 | La portada, la tienda, el garaje, las misiones, los ajustes y los avisos | **Rehace** con la interfaz común (44 px, sin tapar la vista) |
 | `main.js` | 380 | El bucle, la partida libre, las rutas, el reto diario, las misiones, el revivir, el fin de la carrera y las teclas | **Rehace** sobre el bucle fijo del motor |
-| `audio.js` | 127 | 30 sonidos sintetizados (WebAudio) y la música | **Exporta:** los mismos sonidos, al sonido del motor |
+| `audio.js` | 127 | 32 sonidos sintetizados (WebAudio) y la música | **Exporta:** los mismos sonidos, al sonido del motor |
 | `sonido-guardian.js` | 52 | Al salir de la app todo calla | Ya está en el motor |
 
 ## 2. Los 17 vehículos (todos pasan a Run City)
@@ -112,3 +112,89 @@
 - La trampa del truco incompleto al saltar antes de tiempo (`game.js:448`, `606`): revisarla al rehacer la carrera.
 - El «hielo silencioso» (`game.js:440`): avisar con sonido y efecto cuando el suelo resbala.
 - La portada con demasiados botones: se reduce (§ 5).
+
+## 7. Índice de mecánicas con su archivo y su línea (completado por Claude B, 28‑nov‑2026)
+
+> **Fuente:** `RunRunZero` en el commit `89ed95f` (Run Scooter 2.5.1). Las líneas son de ese commit: si Run Scooter cambia, el exportador (`juego/herramientas/exportar-run-scooter.mjs`) vuelve a calcular las de las tablas y falla si una fórmula ya no coincide.
+> **Columna «En Run City»:** dónde quedó (o queda) cada cosa. «Exportado» = dato en `contenido/run-city/`; «Rehecho» = código nuevo sobre Three.js y Motor City 6; «Pendiente» = todavía no.
+
+### 7.1 Datos (`data.js`, `story.js`) → todo exportado
+
+| Qué | Dónde | En Run City |
+|---|---|---|
+| Los 17 vehículos (`VEH`: precio, tipo, velocidad, salto, manejo, impulso, ventaja) | `data.js:2` | Exportado → `contenido/run-city/vehiculos.json` (con la velocidad del mundo abierto del § 12) |
+| Cosméticos: casco, ropa, pintura, estela, piel, pelo y mascota (`COS`) | `data.js:23` | Exportado → `cosmeticos.json` (los de estrellas quedan para que el autor decida: § 14) |
+| Los 30 logros (`ACH`) con su condición | `data.js:61` | Exportado → `logros.json` (con la regla original en texto) |
+| Mejoras del taller (`UPG`) y sus costos (`UPC`) | `data.js:78`, `85` | Exportado → `poderes.json` |
+| Las 15 zonas con sus paletas (`ZRAW`), el orden de la revista (`ZORD`) y la carretera (`ZRUTA`) | `data.js:91`, `125`, `128` | Exportado → `zonas.json`; son los barrios de Orbe (`mundo/orbe/diseno/orbe.mjs`, `BARRIOS`) |
+| Los nombres de Orbe de cada zona (Centro de Orbe, Barrio Sakura…) | `data.js:230` | Exportado (`barrio_orbe`) |
+| Retos de la zona libre (`DRILL`) y misiones (`MIS`, 18 × 5 niveles) | `data.js:132`, `145` | Exportado → `misiones.json` |
+| El escalafón (`RANKS`, `RANKXP`) y el ranking de la ciudad (`CITY`) | `data.js:166–176` | Exportado → `ciudad.json` |
+| Consejos (`TIPS`) | `data.js:178` | Exportado → `ciudad.json` |
+| Los 8 mentores (`MENT`) con aspecto, barrio, favor y habilidad | `data.js:197` | Exportado → `mentores.json`; en 3D con `vestuarioMentor` (`comun/modelos/personaje.js`) |
+| Los trucos por vehículo (`TRK`) | `data.js:208` | Exportado (dentro de `vehiculos.json`) |
+| Los eventos de cada día (`EVT`) y los rivales (`RIV`) | `data.js:215`, `226` | Exportado → `ciudad.json` |
+| Las 112 páginas perdidas (`STORY`) y sus secciones (`SECT`) | `story.js:2`, `data.js:228` | Exportado → `paginas.json` (con los lugares de Orbe que nombra cada una); las 12 primeras están escondidas en Orbe (`prologo.json`) |
+
+### 7.2 La carrera (`game.js`)
+
+| Mecánica | Dónde | En Run City |
+|---|---|---|
+| Carriles (4 de 1,6, los dos de la izquierda de frente) | `game.js:3` | Rehecho: los carriles salen del ancho real de la ciclovía (4,5 m = 4; 2,2 m = 2) en `juego/src/carrera.js` |
+| Gravedad, alto del cuerpo, agachado, escalón | `game.js:4` | Exportado → `carrera.json`; la gravedad arcade (42) se usa en la carrera |
+| Tabla de los 30 obstáculos (`OT`: necesita saltar, agacharse, rampa o esquivar) | `game.js:9` | Exportado → `obstaculos.json`; 7 rehechos en la carrera (cono, valla de obra, bache, charco, basura, bolardos y andamio) |
+| Categorías por zona (`CAT`) y obstáculos por categoría (`POOL`) | `game.js:42`, `51` | Exportado (`zonas.json` y `obstaculos.json`) |
+| Zonas por tramos de 1000 m (`zinfo`) | `game.js:44` | Adaptado: en Run City el barrio es el lugar real de Orbe (el cielo y la luz cambian al pasar) |
+| Decorado por zona (`THRAW`/`THEMES`) | `game.js:70`, `83` | Exportado (`decorado` en `zonas.json`) y usado para sembrar árboles, postes, bancas y vallas en cada barrio (`juego/src/mundo.js`) |
+| Tutorial con cámara lenta (`TUT`, `tutWait`) | `game.js:89`, `143`, `571` | Exportado (`carrera.json`); pendiente en la carrera nueva |
+| Velocidad que sube con la distancia (`vEst`) | `game.js:96` | Rehecho igual en la carrera (fórmula comprobada por el exportador) |
+| Bifurcaciones de carril (`forkAt`) y tramos angostos (`narAt`, `laneOk`) | `game.js:98–100` | Adaptado: salen del trazado real (las bifurcaciones de la red y los ramales de 2,2 m de Orbe); se elige con el carril |
+| Las lomas (`HILL`, `HILLD`) y el costo de las subidas (`hillK`) | `game.js:102–105` | Adaptado: la pendiente real del relieve (carrera y mundo abierto) |
+| Tráfico (`FLOW`), frecuencia de entregas (`DELK`) y dificultad (`diffAt`) | `game.js:106–108` | Exportado; la dificultad se usa para espaciar obstáculos |
+| Semáforo verde 6,5 s, ámbar 1,3 s, rojo 4,6 s (`TG`, `lightAt`) y carros que cruzan en rojo (`crossCars`) | `game.js:110–113` | Rehecho en los cruces reales con semáforo (esperar el verde da «buen ciudadano»); los carros que cruzan, pendientes |
+| Las entregas (`DEL`) y entregar (`deliver`, perfecta a 2–9,5 m) | `game.js:121`, `420` | Exportado → `entregas.json`; en el mundo abierto las misiones del prólogo entregan al llegar (falta el lanzamiento con botón) |
+| Tambaleo, caída y revivir (`WOB`, `stumble`, `die`, `revive`) | `game.js:122`, `467–483` | Rehecho: dos golpes seguidos tumban y se sale de la carrera en el mismo punto (revivir, pendiente) |
+| El estado de la partida (`newGame`): energía, impulso, frenos, duraciones de poderes | `game.js:124` | Exportado (`poderes.json`); la energía y el impulso, pendientes |
+| Obstáculos, monedas en línea y en arco, gente y tráfico (`addOb`, `spotOk`, `coinLine`, `coinArc`, `addNpc`) | `game.js:149–184` | Rehecho: páginas en hilera sobre la ciclovía (mundo abierto y carrera) |
+| Tramos especiales: esquina, bifurcación, cruce, angostamiento y zona libre (`genSeg`) | `game.js:187` (esquina `192`, cruce `204`, bifurcación `205`, angosto `216`) | Adaptado: ya no se generan, son los de Orbe (diseñados en `mundo/orbe/diseno/orbe.mjs`) |
+| Filas de obstáculos y escenario (`genRow`, `genScen`) | `game.js:228`, `376` | Rehecho (sembrado delante del corredor en `carrera.js`) |
+| Piso sobre lo que se sube (`groundAt`) | `game.js:404` | Pendiente (subirse a camiones y rampas) |
+| Estilo y combos (`style`) | `game.js:418` | Pendiente |
+| Persecución de la policía y del perro (`chase`, `chaseStep`) | `game.js:435`, `492` | Pendiente (para todo público: el Agente Pito da consejos) |
+| Entrada: carril, saltar, doble salto, truco, impulso, freno, entregar, agacharse (`input`) | `game.js:437` (saltar `443`, impulso `449`, agacharse `456`) | Rehecho: carril, saltar y agacharse/frenar; impulso, trucos y entregas en carrera, pendientes |
+| Romper objetos (`smash`) | `game.js:462` | Pendiente (objetos livianos que salen volando, Reckless Getaway 2) |
+| Doblar en las esquinas (`turnAt`) | `game.js:507` | Adaptado: elegir rama en las bifurcaciones reales |
+| La zona libre y sus retos (`drillStep`) | `game.js:527` | Pendiente |
+| Rivales y duelos (`rivalStep`) | `game.js:537` | Pendiente |
+| El paso de la carrera (`step`): energía `583`, descanso en el parque `585`, velocidad `587`, bajadas que se desbocan `592`, carril `596`, salto y aterrizaje `599–616`, truco incompleto `606`, barandas `619`, impulsores `628`, tráfico `629`, talanquera `634`, arena/hielo/resalto `657–659`, cruces `667`, animales `677`, policía `686`, monedas `691`, poderes `700`, el camión que entrega solo `709`, cambio de edición `714`, esquinas `715` | `game.js:566` | Rehecho lo básico (velocidad, carril, salto, cruces, golpes y páginas); lo demás queda listado aquí para la siguiente vuelta |
+| Recoger poderes y regalos (`pickup`, `airCoins`) | `game.js:734`, `733` | Pendiente (los modelos ya están: `comun/modelos/objetos.js`) |
+| El bot de pruebas (`aiLane`, `aiThink`, `simulate`) | `game.js:756–831` | Rehecho distinto: la prueba del navegador maneja con teclas reales (`juego/pruebas/navegador.mjs`) |
+
+### 7.3 Modelos, dibujo, interfaz y sonido
+
+| Qué | Dónde | En Run City |
+|---|---|---|
+| Constructor de mallas `MB` (caja, cilindro, icosaedro, domo, cuña) y el color de paleta (`PC`) | `engine.js:50`, `models.js:2` | Rehecho → `comun/modelos/malla.js` (Three.js, normales planas, emisivo y paleta por barrio) |
+| Sombreador de paleta, curva y lomas (`VS`/`FS`, `uBend`, `uHill`) | `engine.js:116` | Reemplazado por el material plano de Run City (Lambert + emisivo) |
+| Atlas con letreros (`makeAtlas`) | `models.js:8` | Fuera: sin texto ajeno; los avisos son bloques de color (`comun/modelos/ciudad.js`) |
+| La ciudad: vía, árbol, pino, arbusto, poste, banca, loma, edificio, vallas, pórtico, roca, cono, valla de obra, bache, charco, rama, carreta, kiosco, camión, rampa, página, regalo, imán, escudo, turbo, ×2… | `models.js:78–407` | Rehecho con las mismas medidas → `comun/modelos/ciudad.js` y `objetos.js` |
+| Los vehículos (`veh`, `veh2`, `m2Car`, `m2Moto`, `m2Rider`) | `models.js:191`, `models2.js:5–103` | Rehecho a escala real con ruedas que giran → `comun/modelos/vehiculos.js` |
+| El repartidor articulado (`rider`) | `models.js:241` | Rehecho (1,72 m de pie) → `comun/modelos/personaje.js` |
+| Las poses por vehículo y la pierna (`drawPlayer`, `ik`) | `render.js:103`, `396` | Rehecho igual (`pose`, `ik` en `personaje.js`) |
+| Tráfico, tiendas, casetas, gente, semáforo, muro, baranda, afiches, cuarto de tubo (`models2.js`) | `models2.js:104–264` | Rehecho → `vehiculos.js` y `ciudad.js` |
+| Cámara de persecución (`camera`) | `render.js:50` | Adaptado: la persecución de la carrera (`carrera.js`), con la transición de ~0,8 s del § 6 |
+| Ambiente por zona (`zoneEnv`) y fauna (`wild`) | `render.js:39`, `158` | Adaptado: el cielo y la luz por barrio (`principal.js`); la fauna, pendiente |
+| La portada de 12 botones, el garaje, misiones, ajustes y el HUD (`UI`) | `ui.js:91–270` | Rehecho con 5 acciones y el diseño G‑5 (`juego/index.html`, `hud.js`) |
+| El guardado `runscooter.v1` (`SV`) | `ui.js:6–40` | Rehecho como `runcity.v1` (`juego/src/guardado.js`); importar el de Run Scooter, pendiente |
+| La calidad automática (`applyQuality`) | `main.js:9` | Adaptado (calidad automática por pantalla y ajuste manual) |
+| El bucle, la partida libre, las rutas, el reto diario y las teclas (`main.js`) | `main.js:20` (`startRun`), `46` (`checkMissions`), `193` (`claimDaily`), `288` (`key`), `314` (`tick`) | Rehecho sobre el bucle de paso fijo del motor; reto diario y misiones del tablero, pendientes |
+| Los 32 efectos de sonido sintetizados (`AU.sfx`) y la música (`sched`) | `audio.js:27`, `96` | Exportado → `sonidos.json` (recetas por capas) y tocados por `juego/src/sonido.js`; la música, pendiente |
+| El guardián del sonido | `sonido-guardian.js` | Rehecho en `sonido.js` (al salir de la app todo calla) |
+
+## 8. Lo que ya existe en Run City (28‑nov‑2026, Claude B)
+
+- **El contenido:** `contenido/run-city/` con 14 archivos exportados (y `prologo.json`, el prólogo de Orbe). Se regenera con `node juego/herramientas/exportar-run-scooter.mjs` y se comprueba con `--comprobar`.
+- **Los modelos:** `comun/modelos/` (constructor, repartidor, 17 vehículos, ciudad, objetos e hitos). La vitrina: `juego/vitrina.html`.
+- **Orbe:** `mundo/orbe/diseno/` (el diseño y su generador) → `mundo/orbe/ciudad/` (24 sectores versión 1, índice, resumen y plano).
+- **El juego:** `juego/` (la primera escena jugable de la F1 y la primera carrera de la F2).
+- **Las pruebas:** `juego/pruebas/` (contenido, modelos, sensación arcade, Orbe y el navegador).

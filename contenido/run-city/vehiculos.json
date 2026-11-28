@@ -1,0 +1,517 @@
+{
+ "version": 1,
+ "descripcion": "Los 17 vehículos de Run Scooter con sus números tal cual (multiplicadores de la carrera) y cómo se mueven en el mundo abierto de Run City (§ 12 del plan: la bici rueda a 11 m/s y los demás con su multiplicador; a pie se camina a 3,5 m/s y se corre a 7 m/s).",
+ "unidades": {
+  "precio": "páginas de revista",
+  "velocidad_mundo_m_s": "metros por segundo",
+  "multiplicadores": "sin unidad, sobre la base de la carrera de Run Scooter"
+ },
+ "base_mundo_abierto": {
+  "bici_m_s": 11,
+  "caminar_m_s": 3.5,
+  "correr_m_s": 7,
+  "regla": "velocidad = 11 m/s × (multiplicador ÷ 0,96), la bicicleta de Run Scooter es la vara"
+ },
+ "vehiculos": [
+  {
+   "orden": 1,
+   "id": "foot",
+   "nombre": "A pie",
+   "precio": 0,
+   "tipo": "humano",
+   "ventaja": "Parkour: saltas solo rocas, vallas y bolardos",
+   "descripcion": "Así empieza todo repartidor de EMSAY: tenis, morral y ganas.",
+   "carrera": {
+    "velocidad": 0.62,
+    "salto": 1,
+    "manejo": 1.3,
+    "impulso": 3.5
+   },
+   "mundo_abierto": {
+    "por_donde": [
+     "anden",
+     "ciclovia",
+     "parque"
+    ],
+    "velocidad_m_s": {
+     "caminar": 3.5,
+     "correr": 7
+    }
+   },
+   "trucos": [
+    "Salto de gato",
+    "Mortal",
+    "Giro 360"
+   ]
+  },
+  {
+   "orden": 2,
+   "id": "quad",
+   "nombre": "Patines quad",
+   "precio": 600,
+   "tipo": "humano",
+   "ventaja": "Doble salto en el aire",
+   "descripcion": "Dos ruedas adelante y dos atrás: el más ágil entre carriles.",
+   "carrera": {
+    "velocidad": 0.8,
+    "salto": 1,
+    "manejo": 1.32,
+    "impulso": 4.5
+   },
+   "mundo_abierto": {
+    "por_donde": [
+     "anden",
+     "ciclovia",
+     "parque"
+    ],
+    "velocidad_m_s": 9.17
+   },
+   "trucos": [
+    "Giro 360",
+    "Mortal",
+    "Spagat"
+   ]
+  },
+  {
+   "orden": 3,
+   "id": "inline",
+   "nombre": "Patines en línea",
+   "precio": 1400,
+   "tipo": "humano",
+   "ventaja": "Rueda en hilera: los charcos no te tumban",
+   "descripcion": "Cuatro ruedas en fila: veloces sobre el asfalto.",
+   "carrera": {
+    "velocidad": 0.86,
+    "salto": 1.02,
+    "manejo": 1.18,
+    "impulso": 5.5
+   },
+   "mundo_abierto": {
+    "por_donde": [
+     "anden",
+     "ciclovia",
+     "parque"
+    ],
+    "velocidad_m_s": 9.85
+   },
+   "trucos": [
+    "Giro 360",
+    "Mortal",
+    "Spagat"
+   ]
+  },
+  {
+   "orden": 4,
+   "id": "skate",
+   "nombre": "Skate",
+   "precio": 2000,
+   "tipo": "humano",
+   "ventaja": "Ollie alto y trucos ×2",
+   "descripcion": "Tabla, lija y actitud. Cada salto es un truco.",
+   "carrera": {
+    "velocidad": 0.84,
+    "salto": 1.17,
+    "manejo": 1.06,
+    "impulso": 4.5
+   },
+   "mundo_abierto": {
+    "por_donde": [
+     "anden",
+     "ciclovia",
+     "parque"
+    ],
+    "velocidad_m_s": 9.63
+   },
+   "trucos": [
+    "Ollie",
+    "Kickflip",
+    "360 Flip"
+   ]
+  },
+  {
+   "orden": 5,
+   "id": "long",
+   "nombre": "Longboard",
+   "precio": 2800,
+   "tipo": "humano",
+   "ventaja": "Bajadas más rápidas y sin perder el control",
+   "descripcion": "Tabla larga y ruedas blandas: vuela en las bajadas.",
+   "carrera": {
+    "velocidad": 0.88,
+    "salto": 0.95,
+    "manejo": 0.96,
+    "impulso": 5
+   },
+   "mundo_abierto": {
+    "por_donde": [
+     "anden",
+     "ciclovia",
+     "parque"
+    ],
+    "velocidad_m_s": 10.08
+   },
+   "trucos": [
+    "Ollie",
+    "Shove-it",
+    "Slide"
+   ]
+  },
+  {
+   "orden": 6,
+   "id": "scooter",
+   "nombre": "Monopatín",
+   "precio": 3500,
+   "tipo": "humano",
+   "ventaja": "Equilibrio: el tambaleo dura 2,2 s (no 3 s)",
+   "descripcion": "El clásico de empuje. Estable y noble.",
+   "carrera": {
+    "velocidad": 0.85,
+    "salto": 1,
+    "manejo": 1,
+    "impulso": 4.5
+   },
+   "mundo_abierto": {
+    "por_donde": [
+     "anden",
+     "ciclovia",
+     "parque"
+    ],
+    "velocidad_m_s": 9.74
+   },
+   "trucos": [
+    "Bunny hop",
+    "Tailwhip",
+    "Barspin"
+   ]
+  },
+  {
+   "orden": 7,
+   "id": "uni",
+   "nombre": "Monociclo",
+   "precio": 4200,
+   "tipo": "humano",
+   "ventaja": "Equilibrista: los roces laterales no te tambalean",
+   "descripcion": "Una rueda, un sillín y mucho circo.",
+   "carrera": {
+    "velocidad": 0.83,
+    "salto": 1.05,
+    "manejo": 1.2,
+    "impulso": 4
+   },
+   "mundo_abierto": {
+    "por_donde": [
+     "anden",
+     "ciclovia",
+     "parque"
+    ],
+    "velocidad_m_s": 9.51
+   },
+   "trucos": [
+    "Salto",
+    "Giro",
+    "Salto loco"
+   ]
+  },
+  {
+   "orden": 8,
+   "id": "bike",
+   "nombre": "Bicicleta",
+   "precio": 5500,
+   "tipo": "humano",
+   "ventaja": "+15 % de puntos",
+   "descripcion": "La reina de la ciclovía, con canasta de revistas.",
+   "carrera": {
+    "velocidad": 0.96,
+    "salto": 0.93,
+    "manejo": 0.94,
+    "impulso": 7
+   },
+   "mundo_abierto": {
+    "por_donde": [
+     "anden",
+     "ciclovia",
+     "parque"
+    ],
+    "velocidad_m_s": 11
+   },
+   "trucos": [
+    "Bunny hop",
+    "Tailwhip",
+    "Superman"
+   ]
+  },
+  {
+   "orden": 9,
+   "id": "trike",
+   "nombre": "Triciclo de carga",
+   "precio": 7000,
+   "tipo": "humano",
+   "ventaja": "Entregas ×2 (puntos y monedas)",
+   "descripcion": "El vehículo oficial de reparto EMSAY, con cajón de revistas.",
+   "carrera": {
+    "velocidad": 0.88,
+    "salto": 0.86,
+    "manejo": 0.9,
+    "impulso": 5
+   },
+   "mundo_abierto": {
+    "por_donde": [
+     "anden",
+     "ciclovia",
+     "parque"
+    ],
+    "velocidad_m_s": 10.08
+   },
+   "trucos": [
+    "Salto",
+    "Caballito",
+    "Giro"
+   ]
+  },
+  {
+   "orden": 10,
+   "id": "ebike",
+   "nombre": "Bicicleta eléctrica",
+   "precio": 9000,
+   "tipo": "electrico",
+   "ventaja": "Asistencia: las subidas no te frenan",
+   "descripcion": "Pedaleo asistido para repartir sin sudar.",
+   "carrera": {
+    "velocidad": 1,
+    "salto": 0.93,
+    "manejo": 0.96,
+    "impulso": 8
+   },
+   "mundo_abierto": {
+    "por_donde": [
+     "anden",
+     "ciclovia",
+     "parque"
+    ],
+    "velocidad_m_s": 11.46
+   },
+   "trucos": [
+    "Bunny hop",
+    "Tailwhip",
+    "Superman"
+   ]
+  },
+  {
+   "orden": 11,
+   "id": "escooter",
+   "nombre": "Monopatín eléctrico",
+   "precio": 11000,
+   "tipo": "electrico",
+   "ventaja": "Poderes +35 % de duración",
+   "descripcion": "Batería llena: imán, turbo y x2 duran más.",
+   "carrera": {
+    "velocidad": 0.98,
+    "salto": 0.96,
+    "manejo": 1,
+    "impulso": 7
+   },
+   "mundo_abierto": {
+    "por_donde": [
+     "anden",
+     "ciclovia",
+     "parque"
+    ],
+    "velocidad_m_s": 11.23
+   },
+   "trucos": [
+    "Salto",
+    "Tailwhip",
+    "Barspin"
+   ]
+  },
+  {
+   "orden": 12,
+   "id": "euc",
+   "nombre": "Monociclo eléctrico",
+   "precio": 13000,
+   "tipo": "electrico",
+   "ventaja": "Mini imán: atrae monedas cercanas",
+   "descripcion": "Una sola rueda y mucho equilibrio. El más moderno.",
+   "carrera": {
+    "velocidad": 1,
+    "salto": 1.05,
+    "manejo": 1.12,
+    "impulso": 7.5
+   },
+   "mundo_abierto": {
+    "por_donde": [
+     "anden",
+     "ciclovia",
+     "parque"
+    ],
+    "velocidad_m_s": 11.46
+   },
+   "trucos": [
+    "Salto",
+    "Giro",
+    "Mortal"
+   ]
+  },
+  {
+   "orden": 13,
+   "id": "moped",
+   "nombre": "Scooter eléctrico",
+   "precio": 16000,
+   "tipo": "electrico",
+   "ventaja": "Batería grande: +50 % de energía",
+   "descripcion": "Parece una mini moto y no hace ruido.",
+   "carrera": {
+    "velocidad": 1.06,
+    "salto": 0.9,
+    "manejo": 0.98,
+    "impulso": 8.5
+   },
+   "mundo_abierto": {
+    "por_donde": [
+     "anden",
+     "ciclovia",
+     "parque"
+    ],
+    "velocidad_m_s": 12.15
+   },
+   "trucos": [
+    "Salto",
+    "Caballito",
+    "360"
+   ]
+  },
+  {
+   "orden": 14,
+   "id": "moto",
+   "nombre": "Moto de reparto",
+   "precio": 22000,
+   "tipo": "motor",
+   "ventaja": "Sale a la calle · entregas +25 %",
+   "descripcion": "Con baúl EMSAY. Ojo con el límite de velocidad.",
+   "carrera": {
+    "velocidad": 1.14,
+    "salto": 0.9,
+    "manejo": 1,
+    "impulso": 10
+   },
+   "mundo_abierto": {
+    "por_donde": [
+     "calle"
+    ],
+    "velocidad_m_s": 13.06
+   },
+   "trucos": [
+    "Salto",
+    "Caballito",
+    "Superman"
+   ]
+  },
+  {
+   "orden": 15,
+   "id": "auto",
+   "nombre": "Auto de prensa",
+   "precio": 30000,
+   "tipo": "motor",
+   "ventaja": "Carrocería: aguanta un golpe cada 45 s",
+   "descripcion": "El carro de la redacción, con letrero en el techo.",
+   "carrera": {
+    "velocidad": 1.18,
+    "salto": 0.92,
+    "manejo": 0.92,
+    "impulso": 10
+   },
+   "mundo_abierto": {
+    "por_donde": [
+     "calle"
+    ],
+    "velocidad_m_s": 13.52
+   },
+   "trucos": [
+    "Salto",
+    "Giro",
+    "Tonel"
+   ]
+  },
+  {
+   "orden": 16,
+   "id": "camion",
+   "nombre": "Camión EMSAY",
+   "precio": 40000,
+   "tipo": "motor",
+   "ventaja": "Cuadrilla: las entregas se hacen solas y perfectas",
+   "descripcion": "Con personal que te ayuda a repartir toda la edición.",
+   "carrera": {
+    "velocidad": 1.05,
+    "salto": 0.86,
+    "manejo": 0.82,
+    "impulso": 7
+   },
+   "mundo_abierto": {
+    "por_donde": [
+     "calle"
+    ],
+    "velocidad_m_s": 12.03
+   },
+   "trucos": [
+    "Salto",
+    "Giro",
+    "Tonel"
+   ]
+  },
+  {
+   "orden": 17,
+   "id": "jetpack",
+   "nombre": "Jetpack",
+   "precio": 60000,
+   "tipo": "vuelo",
+   "ventaja": "Propulsión: 4 impulsos en el aire y caída lenta",
+   "descripcion": "El invento de la Capitana Cometa. Corre en tierra, vuela con ↑.",
+   "carrera": {
+    "velocidad": 1.1,
+    "salto": 1,
+    "manejo": 1.15,
+    "impulso": 9
+   },
+   "mundo_abierto": {
+    "por_donde": [
+     "anden",
+     "ciclovia",
+     "parque",
+     "aire"
+    ],
+    "velocidad_m_s": 12.6
+   },
+   "trucos": [
+    "Despegue",
+    "Tirabuzón",
+    "Rizo"
+   ]
+  }
+ ],
+ "mejoras_por_vehiculo": [
+  {
+   "id": "v",
+   "nombre": "Velocidad",
+   "por_nivel": 2,
+   "descripcion": "Motor y ruedas: +2 % de velocidad por nivel"
+  },
+  {
+   "id": "b",
+   "nombre": "Impulso",
+   "por_nivel": 6,
+   "descripcion": "Más empuje en cada toque de ⚡"
+  },
+  {
+   "id": "h",
+   "nombre": "Manejo",
+   "por_nivel": 5,
+   "descripcion": "Cambios de carril más rápidos"
+  }
+ ],
+ "fuente": {
+  "origen": "Run Scooter 2.5.x (RunRunZero 89ed95f)",
+  "tabla": "RunRunZero/src/data.js:2",
+  "trucos": "RunRunZero/src/data.js:208",
+  "mejoras": "RunRunZero/src/ui.js:49"
+ }
+}
