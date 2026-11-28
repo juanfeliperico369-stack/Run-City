@@ -1,0 +1,54 @@
+name: Publicar Orbe (gh-pages)
+# El enlace para jugar del plan (§ 3): https://juanfeliperico369-stack.github.io/Run-City/
+# Como EnCicla: solo publica lo que está en main y en verde. Arma la isla, corre todas las pruebas (también la de Chromium
+# móvil) y, si algo falla, no publica. Deja la isla en la rama gh-pages con un commit encima (sin forzar ni reescribir).
+# Para que el enlace funcione, Pages se activa una vez: Settings → Pages → «Deploy from a branch» → gh-pages, / (root).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: publicar-orbe
+  cancel-in-progress: false
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Todas las pruebas de datos, motor y juego
+        run: node pruebas/todo.mjs
+      - name: Armar la isla
+        run: node herramientas/construir-orbe.mjs build/orbe
+      - name: Jugarla en Chromium móvil antes de publicar
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright@1.56.1
+          navegador="$(command -v chromium || command -v google-chrome || command -v google-chrome-stable)"
+          NODE_PATH="$RUNNER_TEMP/pw/node_modules" MC_CHROMIUM="$navegador" node pruebas/orbe-jugable.mjs build/orbe
+      - name: Dejarla en gh-pages (un commit encima, sin forzar)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null; then
+            git fetch --depth=1 origin gh-pages
+            git worktree add _paginas FETCH_HEAD
+            cd _paginas && git checkout -q -B gh-pages
+          else
+            git worktree add --detach _paginas
+            cd _paginas && git checkout -q --orphan gh-pages && git rm -rfq .
+          fi
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -r ../build/orbe/. .
+          rm -f .armado-por-construir-orbe && touch .nojekyll
+          git add -A
+          if git diff --cached --quiet; then echo "Nada nuevo que publicar"; exit 0; fi
+          git commit -q -m "Publicar Orbe desde main ${GITHUB_SHA::7}"
+          git push origin gh-pages

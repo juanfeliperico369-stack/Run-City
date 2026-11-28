@@ -2,6 +2,29 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 28-nov-2026 · F1 del motor: la cámara del § 5, la palanca, la sensación del § 12 y Orbe jugable desde motor/ (Claude A)
+- **Unidos tras revisarlos (CI en verde):** motorcity #42 (Codex: sectores, RCS1, carrera y respuesta a G‑7; el #43 se cerró solo), Run-City #4 (Codex: X‑0 y X‑2; el #5 se cerró solo), #9, #10 y #12 (Antigravity) y #11 (la tercera revisión central).
+- **El motor (motorcity PR #44), en la estructura del plano § 4:**
+  - `camara/`: la cámara única del § 5. Lo justo, 36 m a 50°; el zoom de 120 m a 7 m; sigue el rumbo con un resorte sin rebote (90° en ~1,3 s, zona muerta de 12°, tope de 100°/s, quieta no gira); espera 2,5 s tras tocarla; ◎ la centra; sube como grúa o encoge el brazo ante una pared; nunca queda dentro de un edificio; pasa a la persecución de Run Scooter en 0,8 s.
+  - `render/oclusion.js`: lo que tapa al jugador se vuelve transparente, en el sombreador, con borde suave.
+  - `entrada/`: la palanca fija o flotante (tamaño, opacidad, mano, zona muerta y sensibilidad); dos dedos, pellizco y rueda; teclado y mando; los esquemas directo y manubrio; la recomendación al girar el celular; y los ajustes guardados.
+  - `fisica/arcade.js`: `moverArcade`, con el giro de EnCicla.
+  - `sonido/guardian.js` y `nucleo/guardado.js`, con versiones y migraciones.
+- **En Run-City:**
+  - `herramientas/traer-motor.mjs` reubica Three.js a cualquier profundidad.
+  - La escena de Orbe pasó del motor a `juego/orbe/` (es del juego), con la cámara, la palanca y la física nuevas; arranca de frente a la sede de EMSAY.
+  - `herramientas/construir-orbe.mjs` arma la isla desde `motor/`, `juego/orbe/` y `mundo/orbe/`, con su trabajador de servicio (sin conexión e instalable). Un solo camino: `paquete-orbe.sh` ahora lo llama.
+  - `.github/workflows/publicar.yml` la deja en `gh-pages` solo si todo está en verde.
+- **Qué se probó:**
+  - motor: `camara.mjs` (41), `sensacion.mjs` (1.325 medidas dentro de las metas del § 12), `entrada.mjs` (50), `guardado-sonido.mjs` (23), las de Codex con las rutas nuevas, y `banco-navegador.mjs` (34, en Chromium móvil con CPU 4×);
+  - Run-City: `node pruebas/todo.mjs` (con `sintaxis-juego.mjs` y `vehiculos-partida.mjs`: 52) y `pruebas/orbe-jugable.mjs`, que juega la isla en Chromium móvil a 412×860 con CPU 4×: 30 pruebas, entre ellas la carrera con su carril, el garaje de 18, el jetpack, el pellizco, el guardado, el giro del celular, sin conexión y el puente del Río Mundo. Va a 34 fps de mediana con WebGL por software y usa 22 MB de memoria JS; la cámara nunca entró a un edificio y el jugador siempre se vio.
+- **Qué falta:**
+  - que el autor active Pages (una vez) y lo pruebe en su celular;
+  - la densidad y el arte de Orbe (hoy 314 edificios en 6 km², como cajas planas): Codex, Claude B y Antigravity;
+  - los modelos de Run Scooter (Claude B);
+  - pasar a la cámara única el prototipo de la 4 Sur y traerlo (F3);
+  - las APK (Codex, X‑6).
+
 ## 28-nov-2026 · Ronda 3 (Pasadas 1 y 2): Revisión visual en vivo G‑7 de Orbe 3D (Playwright), `plano-orbe.svg` 1:1, fichas regionales R13 y misiones JSON de EnCicla y El Metro (Antigravity / Gemini)
 - **Firma:** **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**.
 - **Qué cambió:**

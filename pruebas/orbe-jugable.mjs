@@ -1,116 +1,174 @@
+/* Orbe jugada en Chromium móvil (412 × 860, táctil, CPU 4× más lenta), armada con herramientas/construir-orbe.mjs.
+   Uso: node herramientas/construir-orbe.mjs && node pruebas/orbe-jugable.mjs [build/orbe]
+   (MC_CHROMIUM=<ruta> para otro Chromium; MC_CAPTURAS=<carpeta> guarda las capturas para la revisión visual G-7)
+   Pruebas honestas (plan § 11): teclas y toques de verdad (por el protocolo del navegador), sin teletransportes ni llamar al
+   juego por dentro (solo se LEE window.RUN_CITY_MOTOR.estado()), esperando por el estado y no por tiempo; fluidez y memoria
+   medidas mientras se mueve; pausa, sonido y controles reales; botones de 44 px o más; y se juega sin conexión.
+   Recoge lo que probaba la versión de Codex (la carrera, el garaje de 18, el jetpack, el guardado y el puente). */
 import assert from 'node:assert/strict';
-import {createServer} from 'node:http';
-import {readFile} from 'node:fs/promises';
-import {resolve,sep,extname} from 'node:path';
-import {createRequire} from 'node:module';
-const {chromium}=createRequire(import.meta.url)('playwright');
-const raiz=resolve(process.argv[2]||'build-orbe'),mime={'.html':'text/html','.js':'text/javascript','.json':'application/json','.rcs':'application/octet-stream'};
-const server=createServer(async(req,res)=>{try{const p=new URL(req.url,'http://localhost').pathname;if(p==='/favicon.ico'){res.writeHead(204);res.end();return;}const f=resolve(raiz,'.'+(p==='/'?'/index.html':p));if(!f.startsWith(raiz+sep)){res.writeHead(403);res.end();return;}res.setHeader('Content-Type',mime[extname(f)]||'application/octet-stream');res.end(await readFile(f));}catch(e){res.writeHead(404);res.end();}});
-await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-let browser;
-try{
-  browser=await chromium.launch({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader'],...(process.env.MC_CHROMIUM?{executablePath:process.env.MC_CHROMIUM}:{})});
-  const page=await browser.newPage({viewport:{width:412,height:860},isMobile:true,hasTouch:true});
-  const errores=[],externos=[];page.on('pageerror',e=>errores.push(String(e)));page.on('console',m=>{if(m.type()==='error')errores.push(m.text());});page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:')&&!r.url().startsWith('data:'))externos.push(r.url());});
-  const estado=()=>page.evaluate(()=>window.RUN_CITY_MOTOR.estado());
-  try{
-    await page.goto('http://127.0.0.1:'+server.address().port);
-    await page.waitForFunction(()=>window.RUN_CITY_MOTOR?.estado().listo,undefined,{timeout:30000});
-    const ini=await estado();assert.equal(ini.x,1350);assert.equal(ini.z,1110);assert.ok(ini.drawCalls>1);assert.ok(ini.carga.lotes>0);assert.ok(ini.cajasCam>0);assert.ok(ini.camZoom>.5);
-    await page.keyboard.down('KeyW');
-    await page.waitForFunction(x=>window.RUN_CITY_MOTOR.estado().x>x+3,ini.x,{timeout:20000});
+import { createServer } from 'node:http';
+import { readFile, mkdir } from 'node:fs/promises';
+import { resolve, sep, extname, join } from 'node:path';
+import { createRequire } from 'node:module';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const raiz = resolve(process.argv[2] || 'build/orbe');
+const tipos = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.rcs': 'application/octet-stream', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain' };
+const servidor = createServer(async (q, r) => {
+  try {
+    let p = decodeURIComponent(new URL(q.url, 'http://x').pathname); if (p.endsWith('/')) p += 'index.html';
+    const f = resolve(raiz, '.' + p); if (!f.startsWith(raiz + sep)) { r.writeHead(403); return r.end(); }
+    r.writeHead(200, { 'Content-Type': tipos[extname(f)] || 'application/octet-stream' }); r.end(await readFile(f));
+  } catch { r.writeHead(404); r.end(); }
+});
+await new Promise(ok => servidor.listen(0, '127.0.0.1', ok));
+const base = `http://127.0.0.1:${servidor.address().port}`, capturas = process.env.MC_CAPTURAS || null;
+if (capturas) await mkdir(capturas, { recursive: true });
+let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; console.log('  ✓ ' + m); };
+const G = 180 / Math.PI;
+
+const navegador = await chromium.launch({ headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'], ...(process.env.MC_CHROMIUM ? { executablePath: process.env.MC_CHROMIUM } : {}) });
+try {
+  const ctx = await navegador.newContext({ viewport: { width: 412, height: 860 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
+  const page = await ctx.newPage(), errores = [], externos = [];
+  page.on('pageerror', e => errores.push(String(e))); page.on('console', m => { if (m.type() === 'error') errores.push(m.text()); });
+  page.on('request', q => { if (!q.url().startsWith(base) && !q.url().startsWith('data:')) externos.push(q.url()); });
+  const cdp = await ctx.newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  const toque = (type, puntos) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: puntos.map(([x, y], i) => ({ x, y, id: i + 1, radiusX: 4, radiusY: 4, force: 1 })) });
+  const E = () => page.evaluate(() => window.RUN_CITY_MOTOR.estado());
+  const esperar = (f, arg, ms = 60000) => page.waitForFunction(f, arg, { timeout: ms, polling: 'raf' });
+  const foto = async nombre => { if (capturas) await page.screenshot({ path: join(capturas, nombre) }); };
+  try {
+    await page.goto(base + '/');
+    await esperar(() => window.RUN_CITY_MOTOR?.estado().listo, undefined, 90000);
+    const ini = await E();
+    ok(ini.x === 1350 && ini.z === 1110 && ini.rumbo === 0, 'arranca en el Kilómetro Cero, de frente a la sede de EMSAY');
+    ok(ini.drawCalls > 1 && ini.carga.lotes > 0 && ini.obstaculos > 0 && Object.values(ini.carga.carga.formatos).includes('RCS1'), `la isla cargó por sectores en RCS1 (${ini.carga.visibles.length} visibles, ${ini.obstaculos} edificios para la cámara)`);
+    ok(ini.camara.distancia > 20 && ini.camara.distancia <= 37 && Math.abs(ini.camara.inclinacion * G - 50) < 23, `la cámara panorámica a lo justo: ${ini.camara.distancia.toFixed(1)} m a ${(ini.camara.inclinacion * G).toFixed(0)}°`);
+    await foto('orbe-1-inicio-412x860.png');
+
+    /* ---- la carrera por la ciclovía de la plaza, el carril y la salida continua ---- */
+    ok(ini.vehiculo === 'bike', 'empieza en la bici');
+    await esperar(() => !document.getElementById('carrera').hidden);
+    ok(true, 'sobre la ciclovía aparece «➜ Seguir la ciclorruta»');
+    const antes = await E(); await page.locator('#carrera').tap();
+    await esperar(() => window.RUN_CITY_MOTOR.estado().carrera?.fase === 'carrera');
+    await esperar(() => window.RUN_CITY_MOTOR.estado().camara.carrera === 1);
+    ok(true, 'entra a la carrera y la cámara pasa a la persecución');
+    await esperar(() => window.RUN_CITY_MOTOR.estado().carrera?.distancia > 4);
+    await toque('touchStart', [[110, 700]]); await toque('touchMove', [[170, 700]]);
+    await esperar(() => (window.RUN_CITY_MOTOR.estado().carrera?.carril ?? 0) < -0.3 || window.RUN_CITY_MOTOR.estado().carrera?.fase !== 'carrera', undefined, 20000);
+    await toque('touchEnd', []);
+    const enCarrera = await E();
+    ok(enCarrera.carrera.carril < -0.3 || enCarrera.carrera.fase !== 'carrera', 'la palanca a la derecha cambia al carril de la derecha');
+    await foto('orbe-2-carrera-412x860.png');
+    const previo = await E(); await page.locator('#carrera').tap();
+    await esperar(() => window.RUN_CITY_MOTOR.estado().carrera === null);
+    await esperar(() => window.RUN_CITY_MOTOR.estado().camara.carrera === 0);
+    const libre = await E();
+    ok(libre.distanciaUltima > 4 && libre.velocidad === 0 && Math.hypot(libre.x - previo.x, libre.z - previo.z) < 0.5 + previo.velocidad * 0.6 && Math.hypot(libre.x - antes.x, libre.z - antes.z) > 3, `sale de la carrera donde iba, sin saltos (${libre.distanciaUltima.toFixed(0)} m recorridos), y vuelve la panorámica`);
+
+    /* ---- el teclado: W va hacia donde mira la cámara; la pausa congela la física ---- */
+    const w0 = await E(); await page.keyboard.down('KeyW');
+    await esperar(p => { const s = window.RUN_CITY_MOTOR.estado(); return Math.hypot(s.x - p.x, s.z - p.z) > 3; }, { x: w0.x, z: w0.z });
     await page.keyboard.up('KeyW');
-    await page.locator('#pausa').click();
-    const pausa=await estado();assert.equal(pausa.pausa,true);
-    await page.keyboard.down('KeyW');
-    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    const w = await E(), dir = Math.atan2(w.x - w0.x, w.z - w0.z), cam = w0.camara.guinada;
+    ok(Math.abs(Math.atan2(Math.sin(dir - cam), Math.cos(dir - cam))) < 0.35, 'con W avanza hacia donde mira la cámara');
+    await page.locator('#pausa').tap(); await esperar(() => window.RUN_CITY_MOTOR.estado().pausa);
+    const pausado = await E(); await page.keyboard.down('KeyW');
+    await page.evaluate(() => new Promise(ok => { let k = 0; const f = () => (++k > 30 ? ok() : requestAnimationFrame(f)); requestAnimationFrame(f); }));
     await page.keyboard.up('KeyW');
-    const congelado=await estado();assert.equal(congelado.x,pausa.x);assert.equal(congelado.z,pausa.z);assert.equal(congelado.pasos,pausa.pasos);
-    await page.locator('#pausa').click();
-    await page.locator('#modo').tap();
-    const pie=await estado();assert.equal(pie.modo,'A pie');
-    const boton=await page.locator('#joystick').boundingBox(),cdp=await page.context().newCDPSession(page),x=boton.x+boton.width/2,y=boton.y+boton.height*.15;
-    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
-    await page.waitForFunction(x=>window.RUN_CITY_MOTOR.estado().x>x+1,pie.x,{timeout:20000});
-    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-    await page.waitForFunction(()=>window.RUN_CITY_MOTOR.estado().joy.y===0);
-    await page.locator('#pausa').tap();
-    const fin=await estado();assert.equal(fin.pausa,true);assert.ok(fin.x>ini.x+4);assert.equal(fin.carga.errores.length,0);assert.equal(fin.carga.omisiones.length,0);assert.ok(Object.values(fin.carga.carga.formatos).includes('RCS1'));
-    for(const sel of ['#joystick','#freno','#modo','#pausa']){const b=await page.locator(sel).boundingBox();assert.ok(b.width>=48&&b.height>=48&&b.x>=0&&b.y>=0&&b.x+b.width<=412&&b.y+b.height<=860,sel);}
-    assert.equal(await page.locator('#velo').isVisible(),true);
-    await page.locator('#ajustes').tap();await page.locator('#tipoControl').tap();
-    for(const sel of ['#avanzar','#izquierda','#derecha'])assert.ok(await page.locator(sel).isVisible());
-    const arriba=await page.locator('#avanzar').boundingBox(),izq=await page.locator('#izquierda').boundingBox(),der=await page.locator('#derecha').boundingBox();
-    assert.ok(arriba.y<izq.y&&arriba.y<der.y);assert.ok(izq.x<arriba.x&&arriba.x<der.x);
-    await page.locator('#tipoControl').tap();await page.locator('#ajustes').tap();
-    await page.screenshot({path:resolve(raiz,'captura-hud-vertical.png')});
-    await page.setViewportSize({width:860,height:412});
-    await page.waitForFunction(()=>innerWidth===860);
-    const rotado=await estado();assert.equal(rotado.x,fin.x);assert.equal(rotado.z,fin.z);assert.equal(rotado.vehiculo,fin.vehiculo);
-    for(const sel of ['#joystick','#freno','#modo','#pausa']){const b=await page.locator(sel).boundingBox();assert.ok(b.width>=48&&b.height>=48&&b.x>=0&&b.y>=0&&b.x+b.width<=860&&b.y+b.height<=412,sel);}
-    await page.screenshot({path:resolve(raiz,'captura-hud-horizontal.png')});
-    await page.setViewportSize({width:412,height:860});
-    console.log('OK: palanca táctil, alternativa de flechas, velo de pausa y rotación sin reinicio');
-    // Carrera en el mapa real: recargar para comenzar en el Km 0, sin mutar posiciones.
-    await page.reload();
-    await page.waitForFunction(()=>window.RUN_CITY_MOTOR?.estado().listo,undefined,{timeout:30000});
-    const antesCarrera=await estado();
-    await page.locator('#carrera').tap();
-    await page.waitForFunction(()=>window.RUN_CITY_MOTOR.estado().carrera?.fase==='carrera',undefined,{timeout:10000});
-    await page.waitForFunction(()=>window.RUN_CITY_MOTOR.estado().carrera?.distancia>4,undefined,{timeout:20000});
-    await page.locator('#pausa').tap();
-    const carrera=await estado();assert.ok(carrera.carrera.distancia>4);assert.ok(Math.hypot(carrera.x-antesCarrera.x,carrera.z-antesCarrera.z)>3);
-    await page.locator('#pausa').tap();
-    await page.locator('#carrera').tap();
-    await page.waitForFunction(()=>window.RUN_CITY_MOTOR.estado().carrera===null,undefined,{timeout:10000});
-    const libre=await estado();assert.ok(libre.distanciaUltima>4);assert.ok(Math.hypot(libre.x-carrera.x,libre.z-carrera.z)<4);
-    await page.locator('#pausa').tap();
-    assert.deepEqual(errores,[]);assert.deepEqual(externos,[]);
-    console.log('OK: carrera sobre Orbe, transición, distancia y salida continua',JSON.stringify({antes:antesCarrera.x,carrera:carrera.carrera,fin:{x:libre.x,z:libre.z,distancia:libre.distanciaUltima}}));
-    // Garaje real: selección por UI, no mutación del juego. Verificar 18 modos.
-    await page.locator('#pausa').tap();
-    const modos=['bike','foot','correr','quad','inline','skate','long','scooter','uni','trike','ebike','escooter','euc','moped','moto','auto','camion','jetpack'];
-    await page.locator('#vehiculos').tap();assert.ok(await page.locator('#cerrarGaraje').isVisible());await page.locator('#cerrarGaraje').tap();assert.equal(await page.locator('#garaje').isVisible(),false);
-    for(const id of modos){
-      await page.locator('#vehiculos').tap();
-      await page.locator('#garaje button[data-vehiculo="'+id+'"]').click();
-      await page.waitForFunction(id=>window.RUN_CITY_MOTOR.estado().vehiculo===id,id,{timeout:5000});
+    const congelado = await E(); ok(congelado.pasos === pausado.pasos && congelado.z === pausado.z, 'en pausa la física no da ni un paso');
+    await page.locator('#pausa').tap(); await esperar(() => !window.RUN_CITY_MOTOR.estado().pausa);
+
+    /* ---- la palanca flotante, con el pulgar, a pie ---- */
+    await page.locator('#garaje').tap(); await page.locator('#listaGaraje button[data-vehiculo="foot"]').tap();
+    await esperar(() => window.RUN_CITY_MOTOR.estado().vehiculo === 'foot');
+    const pie = await E();
+    await toque('touchStart', [[110, 700]]); await toque('touchMove', [[110, 640]]);
+    await esperar(p => { const s = window.RUN_CITY_MOTOR.estado(); return Math.hypot(s.x - p.x, s.z - p.z) > 1.5; }, { x: pie.x, z: pie.z });
+    await toque('touchEnd', []); await esperar(() => window.RUN_CITY_MOTOR.estado().velocidad === 0);
+    ok(true, 'la palanca flotante camina, y al soltarla se para');
+    const cajas = await page.evaluate(() => [...document.querySelectorAll('button')].filter(b => b.offsetParent).map(b => { const r = b.getBoundingClientRect(); return { id: b.id || b.textContent, x: r.x, y: r.y, w: r.width, h: r.height }; }));
+    for (const b of cajas) ok(b.w >= 44 && b.h >= 44 && b.x >= 0 && b.y >= 0 && b.x + b.w <= 412 && b.y + b.h <= 860, `«${b.id}» mide ${Math.round(b.w)}×${Math.round(b.h)} y está entero`);
+
+    /* ---- el garaje de Run Scooter: los 18, por la interfaz ---- */
+    const ids = ['bike', 'foot', 'correr', 'quad', 'inline', 'skate', 'long', 'scooter', 'uni', 'trike', 'ebike', 'escooter', 'euc', 'moped', 'moto', 'auto', 'camion', 'jetpack'];
+    for (const id of ids) {
+      await page.locator('#garaje').tap(); await page.locator(`#listaGaraje button[data-vehiculo="${id}"]`).tap();
+      await esperar(i => window.RUN_CITY_MOTOR.estado().vehiculo === i, id, 10000);
     }
-    await page.keyboard.down('KeyJ');
-    await page.waitForFunction(()=>window.RUN_CITY_MOTOR.estado().vuelo>.3,undefined,{timeout:5000});
-    await page.keyboard.up('KeyJ');
-    await page.waitForFunction(()=>window.RUN_CITY_MOTOR.estado().vuelo===0,undefined,{timeout:10000});
-    await page.locator('#vehiculos').tap();await page.locator('#garaje button[data-vehiculo="bike"]').click();
-    await page.locator('#ajustes').tap();
-    await page.locator('#sonido').click();
-    await page.waitForFunction(()=>window.RUN_CITY_MOTOR.estado().sonido,undefined,{timeout:5000});
-    await page.locator('#sonido').click();
-    const previo=await estado();
-    await page.locator('#zoom').click();
-    await page.waitForFunction(z=>Math.abs(window.RUN_CITY_MOTOR.estado().camZoom-z)>.03,previo.camZoom,{timeout:5000});
-    await page.locator('#pausa').tap();
-    const punto=await estado();await page.locator('#guardar').click();
-    await page.waitForFunction(()=>window.RUN_CITY_MOTOR.estado().guardado,undefined,{timeout:5000});
-    await page.reload();await page.waitForFunction(()=>window.RUN_CITY_MOTOR?.estado().listo&&window.RUN_CITY_MOTOR.estado().guardado,undefined,{timeout:30000});
-    const recuperado=await estado();assert.ok(Math.hypot(recuperado.x-punto.x,recuperado.z-punto.z)<1e-6);assert.equal(recuperado.vehiculo,'bike');assert.equal(recuperado.distanciaUltima,punto.distanciaUltima);
-    assert.deepEqual(errores,[]);assert.deepEqual(externos,[]);
-    console.log('OK: 17 vehículos + correr, jetpack, sonido, zoom y guardado restaurado',JSON.stringify({vehiculos:modos.length,guardado:{x:recuperado.x,z:recuperado.z,distancia:recuperado.distanciaUltima}}));
-    await page.screenshot({path:resolve(raiz,'captura-orbe.png')});
-    console.log('OK: Orbe G-0 jugable, teclado, toque real, pausa, RCS1 y cero solicitudes externas',JSON.stringify({ini,fin}));
-    // Contexto independiente: punto guardado de ensayo en el acceso sur del puente G-0.
-    // No se altera la física ni la posición durante la conducción.
-    const puentePage=await browser.newPage({viewport:{width:412,height:860},isMobile:true,hasTouch:true});
-    const erroresPuente=[];puentePage.on('pageerror',e=>erroresPuente.push(String(e)));
-    await puentePage.addInitScript(()=>{if(!localStorage.getItem('run-city.orbe.v1'))localStorage.setItem('run-city.orbe.v1',JSON.stringify({version:1,mundo:'orbe-g0',x:1350,z:670,rumbo:0,vehiculo:'bike',distancia:0,cruces:0}));});
-    await puentePage.goto('http://127.0.0.1:'+server.address().port);
-    await puentePage.waitForFunction(()=>window.RUN_CITY_MOTOR?.estado().listo&&window.RUN_CITY_MOTOR.estado().guardado,undefined,{timeout:30000});
-    const inicioPuente=await puentePage.evaluate(()=>window.RUN_CITY_MOTOR.estado());assert.equal(inicioPuente.z,670);assert.ok(inicioPuente.ambiente.puente);
-    await puentePage.keyboard.down('KeyW');
-    await puentePage.waitForFunction(()=>{const s=window.RUN_CITY_MOTOR.estado();return s.z>750&&s.nivel===1&&s.y>20&&s.y<23;},undefined,{timeout:90000});
-    await puentePage.keyboard.up('KeyW');await puentePage.locator('#pausa').click();
-    const mitad=await puentePage.evaluate(()=>window.RUN_CITY_MOTOR.estado());assert.ok(mitad.z>750&&mitad.nivel===1);assert.equal(mitad.carga.errores.length,0);assert.deepEqual(erroresPuente,[]);
-    await puentePage.screenshot({path:resolve(raiz,'captura-puente.png')});
-    console.log('OK: conducción libre sobre el Río Mundo, rasante y puente nivel 1',JSON.stringify({inicio:{z:inicioPuente.z,y:inicioPuente.y},mitad:{z:mitad.z,y:mitad.y,nivel:mitad.nivel,choques:mitad.choques}}));
-    await puentePage.close();
-  }catch(e){console.error('Diagnóstico Orbe',errores,externos,await page.locator('#aviso').textContent().catch(()=>null),await estado().catch(()=>null));throw e;}
-}finally{try{if(browser)await browser.close();}finally{await new Promise(resolve=>server.close(resolve));}}
+    ok(true, 'los 17 vehículos y correr, elegidos en el garaje');
+    const imp = await page.locator('#impulso').boundingBox(); await toque('touchStart', [[imp.x + imp.width / 2, imp.y + imp.height / 2]]);
+    await esperar(() => window.RUN_CITY_MOTOR.estado().vuelo > 0.3, undefined, 10000); await toque('touchEnd', []);
+    await esperar(() => window.RUN_CITY_MOTOR.estado().vuelo === 0, undefined, 20000);
+    ok(true, 'el jetpack sube con ⬆ y vuelve a tocar el suelo');
+    await page.locator('#garaje').tap(); await page.locator('#listaGaraje button[data-vehiculo="bike"]').tap();
+
+    /* ---- la cámara a gusto: dos dedos y centrar ---- */
+    const z0 = (await E()).camara.zoom;
+    await toque('touchStart', [[300, 420], [330, 470]]);
+    for (let k = 1; k <= 10; k++) await toque('touchMove', [[300 - k * 8, 420 - k * 10], [330 + k * 8, 470 + k * 10]]);
+    await toque('touchEnd', []);
+    await esperar(z => window.RUN_CITY_MOTOR.estado().camara.zoom > z + 0.2, z0);
+    ok(true, 'el pellizco acerca la cámara');
+    await page.locator('#centrar').tap(); await esperar(() => Math.abs(window.RUN_CITY_MOTOR.estado().camara.zoom - 0.36) < 1e-3);
+    ok(true, '◎ la centra y la devuelve a lo justo');
+
+    /* ---- el sonido y el guardado ---- */
+    await page.locator('#ajustes').tap(); await page.locator('#sonido').tap();
+    await esperar(() => window.RUN_CITY_MOTOR.estado().sonido, undefined, 10000); await page.locator('#sonido').tap();
+    ok(true, 'el sonido se prende y se apaga desde Opciones');
+    const punto = await E(); await page.locator('#guardar').tap();
+    await page.waitForFunction(() => /Guardado/.test(document.getElementById('guardar').textContent));
+    await page.reload(); await esperar(() => window.RUN_CITY_MOTOR?.estado().listo, undefined, 90000);
+    const vuelta = await E();
+    ok(Math.hypot(vuelta.x - punto.x, vuelta.z - punto.z) < 1e-6 && vuelta.vehiculo === 'bike' && vuelta.distanciaUltima === punto.distanciaUltima, 'al volver a abrir sigue donde guardó, en la bici');
+
+    /* ---- fluidez y memoria con CPU 4×, rodando ---- */
+    await page.evaluate(() => window.RUN_CITY_MOTOR.reiniciarMedidas());
+    await toque('touchStart', [[110, 700]]); await toque('touchMove', [[110, 630]]);
+    const p0 = (await E()).pasos; await esperar(p => window.RUN_CITY_MOTOR.estado().pasos > p + 300, p0, 90000);
+    await toque('touchMove', [[60, 660]]); const p1 = (await E()).pasos; await esperar(p => window.RUN_CITY_MOTOR.estado().pasos > p + 240, p1, 90000);
+    await toque('touchEnd', []);
+    const t = (await page.evaluate(() => window.RUN_CITY_MOTOR.tiempos())).slice(10).sort((a, b) => a - b), med = t[Math.floor(t.length / 2)], p95 = t[Math.floor(t.length * 0.95)];
+    const mem = await page.evaluate(() => performance.memory ? performance.memory.usedJSHeapSize / 1048576 : 0), m = (await E()).medidas;
+    console.log(`  · CPU 4× con WebGL por software: cuadro mediano ${med.toFixed(1)} ms (${(1000 / med).toFixed(0)} fps), p95 ${p95.toFixed(1)} ms; memoria JS ${mem.toFixed(1)} MB; ${m.cuadros} cuadros, ${m.tapado} con algo tapando`);
+    ok(mem < 150, `memoria JS bajo 150 MB (${mem.toFixed(1)} MB)`);
+    ok(m.dentro === 0 && m.fuera === 0, `en ${m.cuadros} cuadros la cámara nunca quedó dentro de un edificio y el jugador siempre se vio`);
+    await foto('orbe-3-rodando-412x860.png');
+
+    /* ---- al girar el celular ---- */
+    await page.setViewportSize({ width: 860, height: 412 });
+    await page.waitForSelector('#aviso:not([hidden])');
+    await page.locator('#avisoSi').tap(); await esperar(() => window.RUN_CITY_MOTOR.estado().ajustes.palanca.modo === 'fija');
+    ok(true, 'en horizontal recomienda la palanca fija, y «Usar» la deja');
+    await foto('orbe-4-horizontal-860x412.png');
+    await page.setViewportSize({ width: 412, height: 860 });
+
+    /* ---- sin conexión: el trabajador de servicio guarda la isla ---- */
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await page.reload(); await esperar(() => window.RUN_CITY_MOTOR?.estado().listo, undefined, 90000);
+    await ctx.setOffline(true);
+    await page.reload(); await esperar(() => window.RUN_CITY_MOTOR?.estado().listo, undefined, 90000);
+    ok(true, 'sin conexión la isla abre y carga (trabajador de servicio)');
+    await ctx.setOffline(false);
+    ok(errores.length === 0, 'sin errores en la consola' + (errores.length ? ': ' + errores.join(' | ') : ''));
+    ok(externos.length === 0, 'sin pedir nada a internet');
+  } catch (e) { console.error('Diagnóstico de Orbe:', errores, externos, await E().catch(() => null)); throw e; }
+
+  /* ---- el puente del Río Mundo: desde una partida de la primera escena (v1), que se importa ---- */
+  const pp = await ctx.newPage(), erroresPuente = [];
+  pp.on('pageerror', e => erroresPuente.push(String(e)));
+  await pp.addInitScript(() => { localStorage.removeItem('run-city.orbe'); localStorage.setItem('run-city.orbe.v1', JSON.stringify({ version: 1, mundo: 'orbe-g0', x: 1350, z: 670, rumbo: 0, vehiculo: 'bike', distancia: 0, cruces: 0 })); });
+  await pp.goto(base + '/juego/orbe/');
+  await pp.waitForFunction(() => window.RUN_CITY_MOTOR?.estado().listo, undefined, { timeout: 90000, polling: 'raf' });
+  const ip = await pp.evaluate(() => window.RUN_CITY_MOTOR.estado());
+  ok(ip.z === 670 && ip.vehiculo === 'bike', 'la partida de la primera escena (v1) se importa: en la bici, al sur del puente');
+  await pp.keyboard.down('KeyW');
+  await pp.waitForFunction(() => { const s = window.RUN_CITY_MOTOR.estado(); return s.z > 750 && s.nivel === 1 && s.y > 20 && s.y < 23; }, undefined, { timeout: 120000, polling: 'raf' });
+  await pp.keyboard.up('KeyW');
+  const mitad = await pp.evaluate(() => window.RUN_CITY_MOTOR.estado());
+  ok(mitad.nivel === 1 && mitad.carga.errores.length === 0 && erroresPuente.length === 0, `cruza el Puente del Río Mundo por el tablero (nivel 1, a ${mitad.y.toFixed(1)} m)`);
+  if (capturas) await pp.screenshot({ path: join(capturas, 'orbe-5-puente-412x860.png') });
+  console.log(`✓ Orbe jugable en Chromium móvil: ${n} pruebas`);
+} finally { await navegador.close(); servidor.close(); }

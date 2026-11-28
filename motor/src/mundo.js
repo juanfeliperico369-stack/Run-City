@@ -17,7 +17,7 @@
    ===================================================================== */
 
 import * as THREE from '../vendor/three.module.min.js';
-import { ESCALA } from './escala.js';
+import { ESCALA } from './nucleo/escala.js';
 
 function seeded(seed) {
   let s = seed >>> 0;
