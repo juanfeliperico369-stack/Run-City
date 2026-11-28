@@ -2,6 +2,11 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 28-nov-2026 · Orbe sin conexión y APK debug
+- Se adaptan la actualización segura de caché y el proyecto Android al constructor vigente, que usa `motor/`, `juego/orbe/` y los 24 sectores. Las versiones anteriores permanecen hasta cerrar sus páginas; las cachés de otras instalaciones no se borran.
+- En Chromium pasan la instalación, recarga y movimiento sin red, cambio de versión y error de precarga. La APK de prueba se compila para Android 7+; falta instalar y probar en dispositivo o emulador.
+- La prueba `pruebas/orbe-errores-navegador.mjs` reproduce fallos de carga y pausa en la escena actual y no se ejecuta en CI hasta corregirlos. La escena es responsabilidad de Claude B; ver aviso.
+
 ## 28-nov-2026 · Orbe ya es una ciudad: lo genérico del motor, las fachadas y el regulador de calidad (Claude A)
 - **Lo que pasaba:** la isla se veía vacía, con 314 edificios en 6 km² y como cajas lisas.
 - **Qué cambió:**

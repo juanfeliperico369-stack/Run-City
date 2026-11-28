@@ -13,7 +13,7 @@ export function tragados(dirs) {
     for (let j = 0; j < l.length - 1; j++) { const c = l[j]; if (q) { if (c === '\\') j++; else if (c === q) q = null; continue; } if (c === '"' || c === "'" || c === '`') { q = c; continue; } if (c === '/' && l[j + 1] === '/' && l[j - 1] !== ':') { k = j; break; } }
     if (k >= 0 && l.slice(0, k).trim() && RE.test(l.slice(k + 2))) hall.push(path.relative(RAIZ, f) + ':' + (i + 1) + ' · ' + l.slice(k + 2).trim().slice(0, 120));
   });
-  const andar = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) andar(p); else if (/\.m?js$/.test(e.name)) revisar(p); } };
+  const andar = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) { if (e.name !== 'node_modules' && e.name !== '.git') andar(p); } else if (/\.m?js$/.test(e.name)) revisar(p); } };
   for (const d of dirs) if (fs.existsSync(d)) andar(d);   /* las carpetas del plan que aún no existen se saltan */
   return hall;
 }

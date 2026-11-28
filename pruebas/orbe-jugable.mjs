@@ -168,7 +168,7 @@ try {
     ok(offline.total===24 && offline.ok && offline.controlado, 'sin conexión: los 24 sectores JSON y RCS1 completos, no solo los residentes');
     // La caché tiene alcance propio, y no captura rutas externas al paquete.
     const nombres=await page.evaluate(()=>caches.keys());
-    ok(nombres.some(k=>k.startsWith('run-city-orbe:')), 'caché versionada y separada por alcance');
+    ok(nombres.some(k=>k.startsWith('run-city-orbe-' + encodeURIComponent(new URL('../../', page.url()).pathname) + '-')), 'caché versionada y separada por alcance');
 
     await ctx.setOffline(false);
     ok(errores.length === 0, 'sin errores en la consola' + (errores.length ? ': ' + errores.join(' | ') : ''));

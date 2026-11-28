@@ -8,7 +8,7 @@
      paletas de los barrios; cada sector debe pesar 200 KB o menos (plan § 13);
    - index.html (lleva a la isla), manifest.webmanifest y sw.js: se instala como app y se juega sin conexión.
    Uso: node herramientas/construir-orbe.mjs [salida]   (por defecto build/orbe; la carpeta se rehace solo si la armó esta herramienta) */
-import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import os from 'node:os';
+import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os';
 import { spawnSync, execFileSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -48,58 +48,20 @@ if (pesados.length) fallar('sectores de más de 200 KB: ' + pesados.join(', '));
 copiar(path.join(RAIZ, 'motor'), path.join(SALIDA, 'motor'));
 copiar(path.join(RAIZ, 'juego'), path.join(SALIDA, 'juego'), r => !/^(pruebas|herramientas)\//.test(r) && !r.endsWith('.gitkeep'));
 for (const d of ['comun', 'contenido', path.join('mundo', 'orbe', 'ciudad')]) copiar(path.join(RAIZ, d), path.join(SALIDA, d), r => !r.endsWith('.gitkeep') && !r.endsWith('.md'));
-/* 5. la portada, el manifiesto y el trabajador de servicio (sin conexión) */
+/* 5. la portada */
 fs.writeFileSync(path.join(SALIDA, 'index.html'), `<!doctype html><html lang="es-CO"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Run City</title><link rel="icon" href="data:,"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0E6378">
 <meta http-equiv="refresh" content="0; url=juego/orbe/"><style>body{margin:0;display:grid;place-items:center;height:100vh;background:#0E6378;color:#FAF8F5;font:600 18px system-ui,sans-serif}a{color:#FFD166}</style></head>
 <body><a href="juego/orbe/">Entrar a Orbe</a></body></html>\n`);
-fs.writeFileSync(path.join(SALIDA, 'manifest.webmanifest'), JSON.stringify({ name: 'Run City', short_name: 'Run City', lang: 'es-CO', start_url: './juego/orbe/', scope: './', display: 'fullscreen', orientation: 'any', background_color: '#0E6378', theme_color: '#0E6378', icons: [] }, null, 1) + '\n');
-/* Inyectar antes de calcular la huella: la versión incluye la página final.
-   El algoritmo del empaquetador también participa, para actualizar el SW
-   cuando cambie el propio protocolo de caché. */
+/* 6. la instalación y el juego sin conexión (herramientas/pwa, de Codex): la página registra el trabajador de servicio
+   (pwa-iniciar.js) antes de calcular la versión, porque la escena también va en la caché; preparar.py escribe el
+   manifiesto con sus íconos, la lista exacta de archivos y sw.js, con su versión. */
 const pagina = path.join(SALIDA, 'juego', 'orbe', 'index.html');
-fs.writeFileSync(pagina, fs.readFileSync(pagina, 'utf8').replace('</body>', `<link rel="manifest" href="../../manifest.webmanifest">
-<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('../../sw.js', { scope: '../../' }).catch(() => {}));</script>
-</body>`));
-const archivos = listar(SALIDA).map(f => path.relative(SALIDA, f).split(path.sep).join('/')).filter(f => f !== MARCA).sort();
-const huella = crypto.createHash('sha256');
-huella.update(fs.readFileSync(fileURLToPath(import.meta.url)));
-for (const f of archivos) huella.update(f).update(fs.readFileSync(path.join(SALIDA, f)));
-const version = huella.digest('hex').slice(0, 12);
-fs.writeFileSync(path.join(SALIDA, 'sw.js'), `/* Run City · caché completa por versión y alcance. */
-const ALCANCE = new URL(self.registration.scope);
-const PREFIJO = 'run-city-orbe:' + encodeURIComponent(ALCANCE.href) + ':';
-const CACHE = PREFIJO + '${version}';
-const ARCHIVOS = ${JSON.stringify(archivos)};
-const URLS = new Set(ARCHIVOS.map(f => new URL(f, ALCANCE).href));
-self.addEventListener('install', e => {
-  e.waitUntil((async () => {
-    const c = await caches.open(CACHE);
-    try { await c.addAll([...URLS].map(url => new Request(url, { cache: 'reload' }))); }
-    catch (err) { await caches.delete(CACHE); throw err; }
-  })());
-});
-// No skipWaiting: una versión nueva espera a que cierren las páginas
-// controladas por la anterior. No mezclar módulos de dos versiones activas.
-self.addEventListener('activate', e => {
-  e.waitUntil((async () => {
-    const ks = await caches.keys();
-    await Promise.all(ks.filter(k => k.startsWith(PREFIJO) && k !== CACHE).map(k => caches.delete(k)));
-    await self.clients.claim();
-  })());
-});
-self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
-  const u = new URL(e.request.url);
-  if (u.origin !== ALCANCE.origin || !u.pathname.startsWith(ALCANCE.pathname)) return;
-  if (u.pathname.endsWith('/')) u.pathname += 'index.html';
-  u.search = ''; u.hash = '';
-  if (!URLS.has(u.href)) return;
-  e.respondWith(caches.open(CACHE).then(c => c.match(u.href)).then(r => r || fetch(e.request)));
-});
-`);
+fs.writeFileSync(pagina, fs.readFileSync(pagina, 'utf8').replace('</body>', `<link rel="manifest" href="../../manifest.webmanifest"><script src="../../pwa-iniciar.js"></script></body>`));
+const salidaPwa = correr(PY, ['-B', 'herramientas/pwa/preparar.py', SALIDA]);
+const version = salidaPwa.match(/versión ([a-f0-9]+)/)?.[1] || 'desconocida';
 let commit = 'desconocido'; try { commit = execFileSync('git', ['-C', RAIZ, 'rev-parse', '--short', 'HEAD']).toString().trim(); } catch { /* sin git */ }
 const motor = JSON.parse(fs.readFileSync(path.join(RAIZ, 'motor', 'VERSION.json'), 'utf8')).commit;
 fs.writeFileSync(path.join(SALIDA, 'VERSION.txt'), `Run-City=${commit}\nmotorcity=${motor}\narmado=${version}\n`);
-const bytes = listar(SALIDA).reduce((s, f) => s + fs.statSync(f).size, 0);
-console.log(`✓ Orbe armada en ${path.relative(RAIZ, SALIDA) || SALIDA}: ${archivos.length + 1} archivos, ${(bytes / 1048576).toFixed(2)} MB (motor ${motor}, ${indice.sectores.length} sectores, versión ${version})`);
+const archivos = listar(SALIDA).filter(f => path.basename(f) !== MARCA), bytes = archivos.reduce((s, f) => s + fs.statSync(f).size, 0);
+console.log(`✓ Orbe armada en ${path.relative(RAIZ, SALIDA) || SALIDA}: ${archivos.length} archivos, ${(bytes / 1048576).toFixed(2)} MB (motor ${motor}, ${indice.sectores.length} sectores, versión ${version})`);
