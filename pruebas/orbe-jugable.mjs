@@ -7,7 +7,7 @@
    Recoge lo que probaba la versión de Codex (la carrera, el garaje de 18, el jetpack, el guardado y el puente). */
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { readFile, mkdir } from 'node:fs/promises';
+import { readFile, mkdir } from 'node:fs/promises'; import { existsSync } from 'node:fs';
 import { resolve, sep, extname, join } from 'node:path';
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -178,7 +178,8 @@ try {
   /* ---- el puente del Río Mundo: desde una partida de la primera escena (v1), que se importa ---- */
   const pp = await ctx.newPage(), erroresPuente = [];
   pp.on('pageerror', e => erroresPuente.push(String(e)));
-  await pp.addInitScript(() => { localStorage.removeItem('run-city.orbe'); localStorage.setItem('run-city.orbe.v1', JSON.stringify({ version: 1, mundo: 'orbe-g0', x: 1350, z: 670, rumbo: 0, vehiculo: 'bike', distancia: 0, cruces: 0 })); });
+  /* la partida v1 se pone solo al abrir esta pestaña (sessionStorage), no en cada página: el prólogo debe encontrar lo guardado */
+  await pp.addInitScript(() => { if (sessionStorage.getItem('prueba-v1')) return; sessionStorage.setItem('prueba-v1', '1'); localStorage.removeItem('run-city.orbe'); localStorage.setItem('run-city.orbe.v1', JSON.stringify({ version: 1, mundo: 'orbe-g0', x: 1350, z: 670, rumbo: 0, vehiculo: 'bike', distancia: 0, cruces: 0 })); });
   await pp.goto(base + '/juego/orbe/');
   await pp.waitForFunction(() => window.RUN_CITY_MOTOR?.estado().listo, undefined, { timeout: 90000, polling: 'raf' });
   const ip = await pp.evaluate(() => window.RUN_CITY_MOTOR.estado());
@@ -189,5 +190,16 @@ try {
   const mitad = await pp.evaluate(() => window.RUN_CITY_MOTOR.estado());
   ok(mitad.nivel === 1 && mitad.carga.errores.length === 0 && erroresPuente.length === 0, `cruza el Puente del Río Mundo por el tablero (nivel 1, a ${mitad.y.toFixed(1)} m)`);
   if (capturas) await pp.screenshot({ path: join(capturas, 'orbe-5-puente-412x860.png') });
+
+  /* ---- el prólogo de Claude B se abre desde las opciones, con un toque (si la versión armada lo trae) ---- */
+  if (existsSync(join(raiz, 'juego', 'index.html'))) {
+    await pp.locator('#ajustes').tap(); await pp.locator('#oPrologo').waitFor({ state: 'visible' });
+    const caja = await pp.locator('#oPrologo').boundingBox();
+    await pp.locator('#oPrologo').tap();
+    await pp.waitForFunction(() => window.RUN_CITY?.estado?.().listo, undefined, { timeout: 90000 });
+    const guardada = await pp.evaluate(() => JSON.parse(localStorage.getItem('run-city.orbe') || 'null'));
+    ok(caja.height >= 44 && new URL(pp.url()).pathname.endsWith('/juego/') && guardada?.datos?.z > 750 && erroresPuente.length === 0,
+      `«Ir al prólogo» (${Math.round(caja.height)} px) abre la escena de la historia y deja guardado dónde iba`);
+  }
   console.log(`✓ Orbe jugable en Chromium móvil: ${n} pruebas`);
 } finally { await navegador.close(); servidor.close(); }

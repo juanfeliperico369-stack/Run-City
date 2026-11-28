@@ -232,6 +232,8 @@ export async function iniciar({ datos }) {
   }
   /* Reintentar: guarda dónde iba (si ya jugaba, en el suelo y fuera de la carrera; al volver se valida otra vez) y recarga */
   $('reintentar').onclick = () => { if (jugo && !carrera && vuelo === 0) escribirPartida(); location.reload(); };
+  /* el prólogo de Claude B (juego/index.html) es otra escena: se guarda dónde iba, como al reintentar, y se va */
+  $('oPrologo').onclick = () => { if (listo && !carrera && vuelo === 0) escribirPartida(); location.href = new URL('../', location.href).href; };
   function avisar(texto, aplicar) {
     $('avisoTexto').textContent = texto; $('aviso').hidden = false; $('avisoBotones').hidden = !aplicar;
     $('avisoSi').onclick = () => { aplicar?.(); $('aviso').hidden = true; pintarOpciones(); }; $('avisoNo').onclick = () => { $('aviso').hidden = true; };
