@@ -58,6 +58,7 @@ try{
     await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:140,y:420,id:4},{x:240,y:420,id:5}]});
     await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     await page.waitForFunction(z=>Math.abs(window.RUN_CITY_MOTOR.estado().camZoom-z)>.03,zoomAntes,{timeout:5000});
+    await page.locator('#ajustes').tap();await page.locator('#tipoControl').tap();await page.locator('#ajustes').tap();
     await page.locator('#pausa').tap();
     const fin=await estado();assert.equal(fin.pausa,true);assert.ok(fin.x>ini.x+4);assert.equal(fin.carga.errores.length,0);assert.equal(fin.carga.omisiones.length,0);assert.ok(Object.values(fin.carga.carga.formatos).includes('RCS1'));
     for(const sel of ['#joystick','#freno','#modo','#pausa']){const b=await page.locator(sel).boundingBox();assert.ok(b.width>=48&&b.height>=48&&b.x>=0&&b.y>=0&&b.x+b.width<=412&&b.y+b.height<=860,sel);}
