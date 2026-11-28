@@ -19,13 +19,13 @@ button:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
 #freno{background:var(--accion)}
 .panel{position:fixed;left:8px;right:8px;top:calc(max(8px,env(safe-area-inset-top)) + 64px);margin-left:auto;max-width:400px;background:#121822f5;border:1px solid var(--borde);border-radius:14px;padding:10px;z-index:5}
 .panel h2{margin:2px 4px 8px;font-size:16px;display:flex;justify-content:space-between;align-items:center}
-.rejilla{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rejilla{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rejilla .ancho{grid-column:1/-1}
 #listaGaraje{max-height:min(46dvh,330px);overflow:auto;touch-action:pan-y;padding:2px}#listaGaraje button{touch-action:pan-y;padding:4px 8px}
 #panelCarrera{position:fixed;left:8px;right:8px;top:calc(max(8px,env(safe-area-inset-top)) + 64px);max-width:420px;background:var(--panel);border:1px solid var(--borde);border-radius:12px;padding:6px 10px;z-index:2}
 #mensajeCarrera{display:block;color:var(--texto2);font-size:13px}#ramas{display:flex;gap:8px;margin-top:6px}#ramas:empty{display:none}
 .aviso{position:fixed;left:50%;bottom:calc(170px + var(--mc6-abajo));transform:translateX(-50%);width:min(380px,calc(100vw - 24px));background:#121822f5;border:1px solid var(--borde);border-radius:14px;padding:10px 12px;text-align:center;z-index:6}
 .aviso div{display:flex;gap:8px;justify-content:center;margin-top:8px}
-#carga{position:fixed;top:40%;left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--borde);border-radius:12px;padding:12px 16px;z-index:4;text-align:center}
+#carga{position:fixed;top:40%;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);background:var(--panel);border:1px solid var(--borde);border-radius:12px;padding:12px 16px;z-index:4;text-align:center}#carga button{display:block;margin:10px auto 0}
 #velo{position:fixed;inset:0;background:#06142080;pointer-events:none;z-index:1}
 [hidden]{display:none!important}
 @media (orientation:landscape){.panel,#panelCarrera{top:8px;right:72px;left:auto;width:min(400px,calc(100vw - 160px))}}
@@ -49,13 +49,17 @@ button:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
     <button id="oMenos">Palanca −</button><button id="oMas">Palanca +</button>
     <button id="oEsquema">Vehículo: directo</button><button id="oSeguir" aria-pressed="true">Cámara sigue</button>
     <button id="oMovimiento" aria-pressed="false">Menos movimiento</button><button id="oReiniciar">Volver a la sede</button>
+    <button id="oPrologo" class="ancho">Ir al prólogo: la historia en Orbe</button>
   </div></div>
 <div id="aviso" class="aviso" role="status" hidden><span id="avisoTexto"></span><div id="avisoBotones"><button id="avisoSi">Usar</button><button id="avisoNo">Así está bien</button></div></div>
-<div id="carga" role="status">Cargando Orbe…</div>
+<div id="carga" role="status"><span id="cargaTexto">Cargando Orbe…</span><button id="reintentar" hidden>Reintentar</button></div>
 <div id="velo" hidden></div>
 <script type="module">
   import { iniciar } from './orbe.js';
   const datos = new URLSearchParams(location.search).get('datos') || '../../datos/orbe/';
-  iniciar({ datos: new URL(datos, location.href) }).catch(e => { const c = document.getElementById('carga'); c.hidden = false; c.textContent = 'No se pudo abrir Orbe: ' + e.message; console.error(e); });
+  iniciar({ datos: new URL(datos, location.href) }).catch(e => {
+    document.getElementById('carga').hidden = false; document.getElementById('cargaTexto').textContent = 'No se pudo cargar Orbe: ' + e.message;
+    const b = document.getElementById('reintentar'); b.hidden = false; b.onclick = () => location.reload(); console.error(e);
+  });
 </script>
 </body></html>

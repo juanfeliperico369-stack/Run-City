@@ -20,13 +20,13 @@
   {
     "id": "orbe_04",
     "personaje": "Editora de EMSAY",
-    "texto": "Las hojas verdes dibujan la mejor línea en cada curva. Si las sigues sin soltar el ritmo, vas a volar por el Malecón del Caribe.",
+    "texto": "Las páginas de la edición marcan el camino por las ciclorrutas. Recógelas sin perder el control y sigue hacia el Malecón del Caribe.",
     "escena": "orbe_m01_malecon"
   },
   {
     "id": "orbe_05",
     "personaje": "Editora de EMSAY",
-    "texto": "¡Así se rueda! Recuperaste todo el primer bloque del Malecón y no dejaste caer ni una hoja.",
+    "texto": "¡Así se rueda! Recuperaste las páginas de la edición y completaste las entregas del Malecón.",
     "escena": "orbe_m01_cierre"
   },
   {
@@ -38,25 +38,25 @@
   {
     "id": "orbe_07",
     "personaje": "Editora de EMSAY",
-    "texto": "¿Otra nota firmada por el Señor Lugares? Tiene una oficina con su placa en el tercer piso, pero lleva semanas preparando algo grande fuera de la isla.",
+    "texto": "¿Otra nota firmada por el Señor Lugares? Su despacho queda en EMSAY, pero lleva semanas preparando algo grande fuera de la isla.",
     "escena": "orbe_pista_01"
   },
   {
     "id": "orbe_08",
     "personaje": "Editora de EMSAY",
-    "texto": "Ahora te necesito al otro lado del Río Mundo. Fíjate bien en las franjas de color pintadas en el asfalto antes de cada cruce.",
+    "texto": "Ahora te necesito al otro lado del Río Mundo. Fíjate en los semáforos de cada cruce antes de seguir.",
     "escena": "orbe_m02_puente"
   },
   {
     "id": "orbe_09",
     "personaje": "Maestra Freno",
-    "texto": "Frenar a tiempo también es ganar. Si el cruce está en rojo, espera el verde: cuidas a los peatones y ganas bonificación de buen ciudadano.",
+    "texto": "Frenar a tiempo también es ganar. Si el cruce está en rojo, espera el verde: así cuidas a los peatones.",
     "escena": "orbe_m02_puente"
   },
   {
     "id": "orbe_10",
     "personaje": "Nota misteriosa",
-    "texto": "«Cruzar un río es fácil; lo bueno empieza cuando un valle entero se estira entre montañas. Mira el dibujo en la losa. — El Señor Lugares».",
+    "texto": "«Cruzar un río es fácil; lo bueno empieza cuando un valle entero se estira entre montañas. Mira el relieve de la placa. — El Señor Lugares».",
     "escena": "orbe_pista_02"
   },
   {
@@ -68,13 +68,13 @@
   {
     "id": "orbe_12",
     "personaje": "Editora de EMSAY",
-    "texto": "En Puerto Viejo la ciclovía se abre en dos. El camino ancho es tranquilo, pero el pasillo entre contenedores recorta medio minuto si tienes buen pulso.",
+    "texto": "En Puerto Viejo hay más de una forma de llegar al Astillero. El camino ancho es tranquilo; explora los pasillos si buscas un atajo.",
     "escena": "orbe_m03_puerto"
   },
   {
     "id": "orbe_13",
     "personaje": "Capitana Cometa",
-    "texto": "¿Atajo? Mejor con buen impulso. Decide rápido en las bifurcaciones: si entras limpio al tramo angosto, sales cargado de hojas y créditos extra.",
+    "texto": "¿Atajo? Mejor con buen impulso. Decide con cuidado en las bifurcaciones y llega al Astillero antes de que termine el tiempo.",
     "escena": "orbe_m03_puerto"
   },
   {
@@ -98,7 +98,7 @@
   {
     "id": "orbe_17",
     "personaje": "Ollie",
-    "texto": "Cada baranda es una página en blanco. Cuando bajes por el Barrio Sakura aprovecha los rieles del parque para recargar estilo al doble.",
+    "texto": "Cada baranda es una página en blanco. En el Barrio Sakura, busca tu propia línea y mantén el control de las ruedas.",
     "escena": "orbe_m04_lomas"
   },
   {
