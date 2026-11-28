@@ -72,6 +72,63 @@ class Sectores(unittest.TestCase):
         s['relleno'] = 'x' * 200001
         self.assertTrue(any('excede' in e for e in self.validar(s)))
 
+    def test_poligonos_invalidos(self):
+        for huella in ([[10,20], [20,30], [10,30], [22,20]],
+                       [[10,20], [20,20], [20,30], [10,20]]):
+            with self.subTest(huella=huella):
+                s = sector()
+                s['objetos'][0]['huella'] = huella
+                self.assertTrue(any('huella' in e for e in self.validar(s)))
+
+    def test_superposicion_de_misma_red(self):
+        s = sector()
+        s['nodos'] += [{'id':'d','posicion':[20,10],'altura_m':0,'cruce':'ninguno'},
+                       {'id':'e','posicion':[50,10],'altura_m':0,'cruce':'ninguno'}]
+        s['tramos'].append(dict(s['tramos'][0], id='solape', desde='d', hasta='e', puntos=[[20,10],[50,10]]))
+        self.assertTrue(any('superpuestos' in e for e in self.validar(s)))
+
+    def test_encuentro_colineal_exige_nodo_compartido(self):
+        s = sector()
+        s['nodos'] += [{'id':'d','posicion':[40,10],'altura_m':0,'cruce':'ninguno'},
+                       {'id':'e','posicion':[60,10],'altura_m':0,'cruce':'ninguno'}]
+        s['tramos'].append(dict(s['tramos'][0], id='contacto', desde='d', hasta='e', puntos=[[40,10],[60,10]]))
+        self.assertTrue(any('cruce sin nodo compartido' in e for e in self.validar(s)))
+
+    def test_segundo_cruce_no_queda_oculto_por_nodo_compartido(self):
+        s = sector()
+        s['objetos'] = []
+        s['nodos'] = [{'id':'a','posicion':[10,10],'altura_m':0,'cruce':'semaforo'},
+                      {'id':'b','posicion':[60,50],'altura_m':0,'cruce':'ninguno'},
+                      {'id':'c','posicion':[70,1],'altura_m':0,'cruce':'ninguno'}]
+        s['tramos'][0].update(desde='a', hasta='b', puntos=[[10,10],[60,10],[60,50]])
+        s['tramos'][1].update(desde='a', hasta='c', puntos=[[10,10],[30,30],[50,1],[70,1]])
+        self.assertTrue(any('cruce sin nodo compartido' in e for e in self.validar(s)))
+
+    def test_tramo_autointersectado(self):
+        s = sector()
+        s['tramos'][0]['puntos'] = [[10,10],[30,30],[10,30],[30,10],[40,10]]
+        self.assertTrue(any('autointersectado' in e for e in self.validar(s)))
+
+    def test_sector_invalido_no_contamina_los_demas(self):
+        a, b = sector(), sector()
+        a['tramos'][0]['ancho_m'] = -1
+        with tempfile.TemporaryDirectory() as d:
+            rutas = [Path(d) / 'a.json', Path(d) / 'b.json']
+            for ruta, datos in zip(rutas, (a, b)):
+                ruta.write_text(json.dumps(datos), encoding='utf-8')
+            errores = validar(rutas)
+        self.assertEqual(len(errores), 1)
+        self.assertIn('ancho_m', errores[0])
+
+    def test_numero_excesivo_y_objeto_json_duplicado(self):
+        s = sector()
+        s['nodos'][0]['altura_m'] = 10**400
+        self.assertTrue(self.validar(s))
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / 'dup.json'
+            p.write_text('{"version":1,"version":1}', encoding='utf-8')
+            self.assertTrue(any('duplicado' in e for e in validar([p])))
+
     def test_salida_cli_invalida(self):
         with tempfile.TemporaryDirectory() as d:
             p = Path(d) / 'malo.json'
