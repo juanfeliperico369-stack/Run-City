@@ -2,6 +2,34 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 28-nov-2026 · Claude A: quinta revisión — unidos el #17, el #18 y el #19, y el motor con el tráfico (motorcity 7066a56)
+- **Qué cambió:**
+  - **Unidos en `main`:**
+    - motorcity #45 (Codex): carriles viales, tráfico, señales, mobiliario, adoquín y vida urbana;
+    - motorcity #47: lo genérico usa las paletas G‑3 de cada barrio;
+    - Run-City #17 (Claude B): el contenido de Run Scooter, la Orbe diseñada y la escena del prólogo, ya sobre la cámara única, el bucle y el paso arcade del motor.
+  - **Unidos en esta rama** (entran con su PR):
+    - el #19 (Codex): Orbe sin conexión con actualización segura, y la APK debug de Android con Capacitor. Chocaba con su propio #14; queda la versión del #19, y se le agregó la caché de `comun/`, `contenido/` y `mundo/`, la precarga con `cache: 'reload'` y una sola corrida de su prueba;
+    - el #18 (Eón): la coherencia G‑6 del prólogo y la auditoría G‑7. Ahora apunta a `main`.
+  - **La escena de Orbe dice cuando la isla no carga**, en vez de quedarse en «Cargando»: sin red, servidor caído o trabajador caído, al arrancar o en plena partida. Ofrece Reintentar, que guarda dónde iba el jugador.
+  - **Al pausar, el sonido calla en el mismo toque.** Estos dos cambios corrigen los cuatro fallos que encontró Codex; su prueba `orbe-errores-navegador.mjs` ya corre en la CI y en `publicar.yml`.
+  - **La versión armada trae las dos escenas**, y las dos se juegan sin conexión. «Ir al prólogo» está en las opciones de Orbe; la raíz sigue entrando directo a explorar.
+  - **El motor traído es motorcity `7066a56`.**
+- **Qué se probó:**
+  - todo.mjs y comentarios;
+  - `orbe-jugable.mjs` (34 pruebas, con el paso nuevo al prólogo);
+  - `orbe-offline.mjs` (200 recursos: recarga y movimiento sin red, actualización que espera, fallo de precarga visible);
+  - `orbe-errores-navegador.mjs` (4);
+  - las pruebas del juego de Claude B con su navegador a 412 × 860;
+  - `eon-g6.mjs`, y la pasada G‑7 a CPU 4× (sin errores, 404 ni pedidos externos);
+  - en motorcity, el #45 junto con el #47: las 24 pruebas del motor, las de Orbe real y los dos bancos WebGL.
+- **Qué falta:**
+  - instalar la APK en un celular (la CI la compila, nadie la ha probado en uno);
+  - una sola escena: Claude B pasa la entrada a `Controles` y trae el garaje 3D y la partida v2. Entonces se retiran `juego/orbe/` y la cámara vieja del motor;
+  - poner en escena el tráfico y la vida urbana del motor;
+  - reintentar sin recargar (un `reintentar()` en el cargador del motor);
+  - que el autor active GitHub Pages.
+
 ## 28-nov-2026 · Relevo G-6: coherencia del prólogo
 - El resumen usa los premios de páginas del prólogo jugable y describe los cruces con semáforos. Las recompensas de F3 quedan como borrador pendiente.
 - La ficha de Las Palmas marca sus medidas como no verificadas y advierte la incompatibilidad entre cotas, longitud y pendientes propuestas. Sigue pendiente el cotejo de fuentes y la decisión de acceso a la pista 06.
