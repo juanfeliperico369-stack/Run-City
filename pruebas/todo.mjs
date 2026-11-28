@@ -17,6 +17,7 @@ const pasos = [
   [process.env.PYTHON || 'python3', ['-B', '-m', 'unittest', 'discover', '-s', 'pruebas', '-p', 'test_tejido_orbe.py', '-v']],
   [process.env.PYTHON || 'python3', ['-B', '-m', 'unittest', 'discover', '-s', 'pruebas', '-p', 'test_g3_orbe.py', '-v']],
   [process.env.PYTHON || 'python3', ['-B', '-m', 'unittest', 'discover', '-s', 'pruebas', '-p', 'test_mobiliario_orbe.py', '-v']],
+  [process.env.PYTHON || 'python3', ['-B', '-m', 'unittest', 'discover', '-s', 'pruebas', '-p', 'test_auditar_red_ciclo.py', '-v']],
   [process.execPath, ['pruebas/sintaxis-juego.mjs']],
   [process.execPath, ['pruebas/vehiculos-partida.mjs']],
 ];

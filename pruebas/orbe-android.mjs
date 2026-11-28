@@ -30,13 +30,13 @@ try {
   const leer = clave => shell('settings', 'get', 'global', clave);
   red = { wifi: leer('wifi_on'), datos: leer('mobile_data'), avion: leer('airplane_mode_on') };
   if (Object.values(red).some(v => v !== '0' && v !== '1')) throw new Error('No se puede conservar el estado original de conectividad');
+  shell('settings', 'put', 'global', 'airplane_mode_on', '1');
+  shell('am', 'broadcast', '-a', 'android.intent.action.AIRPLANE_MODE', '--ez', 'state', 'true');
   shell('svc', 'wifi', 'disable');
   shell('svc', 'data', 'disable');
-  shell('settings', 'put', 'global', 'airplane_mode_on', '0');
-  shell('am', 'broadcast', '-a', 'android.intent.action.AIRPLANE_MODE', '--ez', 'state', 'false');
   const limiteRed = Date.now() + 15000;
-  while (leer('wifi_on') !== '0' || leer('mobile_data') !== '0' || leer('airplane_mode_on') !== '0') {
-    if (Date.now() > limiteRed) throw new Error('No se pudo desactivar Wi-Fi, datos y modo avión');
+  while (leer('wifi_on') !== '0' || leer('mobile_data') !== '0' || leer('airplane_mode_on') !== '1') {
+    if (Date.now() > limiteRed) throw new Error('No se pudo activar modo avión y desactivar Wi-Fi y datos');
     await pausa(500);
   }
   adb(['install', '-r', resolve(apk)], { timeout: 120000 });
@@ -81,7 +81,7 @@ try {
   await page.waitForFunction(n => window.RUN_CITY_MOTOR.estado().pasos > n, quieto.pasos, { timeout: 15000 });
   assert.deepEqual(errores, [], 'Errores de JavaScript en la aplicación');
   assert.deepEqual((await page.evaluate(() => window.RUN_CITY_MOTOR.estado())).carga.errores, []);
-  console.log('OK: APK sin red, WebView listo, pausa y reanudación', JSON.stringify({ x: inicial.x, z: inicial.z }));
+  console.log('OK: APK en modo avión, Wi-Fi y datos apagados, WebView listo, pausa y reanudación', JSON.stringify({ x: inicial.x, z: inicial.z }));
 } catch (e) {
   fallo = e;
 } finally {

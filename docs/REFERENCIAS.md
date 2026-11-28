@@ -25,6 +25,8 @@
 
 ## 2. Las 13 de Turno Cero (Manhattan · `motorcity/docs/GETAWAY-13-REFERENCIAS.md` y `REFERENCIAS-MANHATTAN-13.md`)
 
+La comprobación de la dirección PAKO 2 en Run City y sus verificaciones pendientes están en [`referencias/pako-2-comprobacion-run-city.md`](referencias/pako-2-comprobacion-run-city.md).
+
 Reckless Getaway 2 · Getaway · #DRIVE · Solar Smash · Space Frontier 2 · WorldBox · Bullet Echo · Idle Drift: JDM Race · PAKO 2 · PAKO Forever · PAKO 3 · PAKO Highway · GTA: Chinatown Wars.
 
 **Lo que sirve ya para Run City:**

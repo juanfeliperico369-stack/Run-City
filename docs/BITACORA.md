@@ -2,6 +2,10 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 28-nov-2026 · PAKO 2 y auditoría inicial de ciclorrutas
+- Se registró la comprobación de Run City frente a la referencia solicitada: «Avanza solo» se probó con toques reales. El video aún no pudo abrirse desde este entorno.
+- Un lector de auditoría identifica candidatos en el Motor del Valle y conserva hashes y campos desconocidos. Cinco pruebas sintéticas pasan; falta cotejar con OSM, completar anchos y señales y verificar los 20 puntos del plan. No produce sectores jugables.
+
 ## 28-nov-2026 · Claude A: quinta revisión — unidos el #17, el #18 y el #19, y el motor con el tráfico (motorcity 7066a56)
 - **Qué cambió:**
   - **Unidos en `main`:**
