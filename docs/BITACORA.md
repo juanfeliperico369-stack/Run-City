@@ -2,6 +2,27 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 28-nov-2026 · Claude A: sexta revisión — Orbe reintenta sin recargar, y vuelve la prueba de las dos instalaciones
+- **Qué cambió:**
+  - **Unidos y publicados:**
+    - el #20 (con el #16, el #18, el #19 y el motor `7066a56`);
+    - el #21 de Claude B (PAKO 2 y «Avanza solo»).
+
+    `gh-pages` tiene `main` `9f014cc`. GitHub Pages sigue en 404 hasta que el autor lo active.
+  - **Orbe reintenta sin recargar la página.** Pide sola cada 8 s y al volver la red, y «Reintentar» pide en el sitio (motor: `CargadorSectores.reintentar()`, motorcity #48). Solo recarga si el cargador se cayó o fallan los datos.
+  - **Vuelve la prueba de las dos instalaciones** del #14 de Codex (`pruebas/orbe-dos-instalaciones.mjs`), en la CI y en `publicar.yml`. Encontró que el trabajador del #19 no traducía `carpeta/` a `index.html` en un `fetch`; ya lo hace.
+  - **Se trae la revisión G‑6/G‑7 de Codex** (`docs/revisiones/2026-11-28-relevo-g6-g7.md`): el resumen del prólogo por actualizar y las cifras de Las Palmas que no cuadran.
+- **Qué se probó:**
+  - `orbe-errores-navegador.mjs`: 6 de 6, con dos casos nuevos (la red vuelve y la isla sigue sin recargar, con el botón y sola);
+  - `orbe-dos-instalaciones.mjs`: alcances `/a/` y `/b/`, 24 JSON + 24 RCS1, página y motor sin red;
+  - `orbe-offline.mjs` (201 recursos), `orbe-jugable.mjs` (34), `todo.mjs` y comentarios.
+- **Qué falta:**
+  - el #19 de Codex: cerrarlo o rebasarlo (ver el buzón);
+  - «avanza» del motor en las opciones de Orbe;
+  - el tráfico en escena;
+  - activar Pages;
+  - la APK en un celular.
+
 ## 28-nov-2026 · Claude A: quinta revisión — unidos el #17, el #18 y el #19, y el motor con el tráfico (motorcity 7066a56)
 - **Qué cambió:**
   - **Unidos en `main`:**
