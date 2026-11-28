@@ -56,3 +56,8 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 - Se añaden cinco escenarios CLI y se conectan las pruebas de sectores a CI. Ejecución de los nuevos escenarios pendiente del runner.
 - Motor City PR #42: dependencias directas, caché protegida y telemetría; nueve comprobaciones simuladas correctas.
 - Pendientes mapa G-0, revisión de física, navegador real y exportación por el integrador.
+
+## 28-nov-2026 · Documento maestro de entrega técnica
+- Documento firmado por Eón: docs/ENTREGA-TECNICA-EON.md, con inventario de archivos, commits, pruebas, alcance y pendientes.
+- Se conserva la consolidación concurrente 5375f73 y el comando único; no se altera el código del editor en esta actualización.
+- Motor City PR #42: banco Playwright de Worker real (f2b4136); resultados según CI enlazada.
