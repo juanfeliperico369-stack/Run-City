@@ -13,6 +13,23 @@
 >
 > Todo por PR. Solo Claude A une a `main`, o Claude B si A no está.
 
+## Quién hace qué (todas las IA leen esta tabla antes de empezar)
+
+| # | IA | Rol | Sus carpetas o su entrega | No toca |
+|---|---|---|---|---|
+| 1 | **Claude A** | El central: el motor nuevo (bucle, **cámara**, controles, física arcade, sonido y guardado), la integración, une los PR | `motorcity/motor-v6/` y, en `Run-City`, `motor/` (solo con `traer-motor.mjs`), `pruebas/`, `herramientas/` y `docs/` | `juego/` (es de B) |
+| 2 | **Claude B** | El juego Run City: los datos de Run Scooter, **la isla de Orbe**, los modelos, la primera escena, la carrera y el prólogo | `juego/`, `comun/`, `mundo/orbe/` y `contenido/run-city/` | `motor/` y `motorcity` |
+| 3 | **Antigravity** | El diseño de Orbe, los guiones, el arte, la interfaz, las referencias y la revisión visual | ramas `ia/gemini/*`: `docs/orbe/`, `docs/arte/` y `contenido/*/guion.json` | el código |
+| 4 | **Codex** | El formato de sectores, la carga, la física con las cifras, las pruebas honestas y las APK | ramas `ia/codex/*`: `mundo/tuberia/`, `pruebas/` y el motor por PR en `motorcity` | `juego/` y `ediciones/` |
+| 5 | **Gemini (chat)** | Cuando Antigravity se agote: guiones, diálogos, barrios de Orbe y misiones | un documento que un Claude integra | los repositorios |
+| 6 | **ChatGPT (chat)** | Cuando Codex se agote: diseños técnicos y código listo para pegar | un documento que un Claude integra | los repositorios |
+
+**Para todas:**
+- el plan que manda es `docs/PLAN-RUN-CITY.md`;
+- se avisa en `coord/buzon/`;
+- si una se agota, deja su trabajo subido en su rama con un aviso, y un Claude lo retoma;
+- empiezan en paralelo: A con el motor, B con los datos y Orbe, Antigravity con el diseño de Orbe y Codex con el formato de sectores.
+
 ---
 
 ## 1 · Claude A · el motor y la integración (Claude central)
