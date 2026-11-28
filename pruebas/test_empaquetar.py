@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'mundo' / 'tuberia'))
 from empaquetar import (empaquetar, desempaquetar, exportar, json_canonico,
-                         CABECERA, MAGIA, LIMITE)
+                         CABECERA, MAGIA, LIMITE, validar_costuras)
 
 FIXTURE = ROOT / 'pruebas' / 'fixtures' / 'sectores' / 'ejemplo.json'
 
@@ -65,6 +65,47 @@ class RCS1(unittest.TestCase):
         with self.assertRaises(ValueError):
             empaquetar(self.s)
 
+    def test_costuras_distinta_resolucion(self):
+        a = copy.deepcopy(self.s)
+        b = copy.deepcopy(self.s)
+        b.update(id='b', origen=[250, 0])
+        a['relieve'] = {'nx': 2, 'nz': 2, 'alturas_m': [0, 1, 2, 5], 'fuente': 'fixture'}
+        b['relieve'] = {'nx': 2, 'nz': 3, 'alturas_m': [1, 1, 3, 3, 5, 5], 'fuente': 'fixture'}
+        validar_costuras([a, b], exigir_relieve=True)
+        b['relieve']['alturas_m'][2] += .1
+        with self.assertRaisesRegex(ValueError, 'costura'):
+            validar_costuras([a, b])
+
+    def test_costura_sur_y_esquina(self):
+        a = copy.deepcopy(self.s)
+        b = copy.deepcopy(self.s)
+        a['relieve'] = {'nx': 2, 'nz': 2, 'alturas_m': [0, 1, 2, 5], 'fuente': 'fixture'}
+        b.update(id='b', origen=[0, 250], relieve={'nx': 2, 'nz': 2, 'alturas_m': [2, 5, 3, 6], 'fuente': 'fixture'})
+        validar_costuras([a, b])
+        b['origen'] = [250, 250]
+        with self.assertRaisesRegex(ValueError, 'esquina'):
+            validar_costuras([a, b])
+        b['relieve']['alturas_m'][0] = 5
+        validar_costuras([a, b])
+        b['origen'] = [250, -250]
+        b['relieve']['alturas_m'][2] = 1
+        validar_costuras([a, b])
+        b['relieve']['alturas_m'][2] = 2
+        with self.assertRaisesRegex(ValueError, 'esquina'):
+            validar_costuras([a, b])
+
+    def test_relieve_estricto_y_cuadricula(self):
+        validar_costuras([self.s])
+        with self.assertRaisesRegex(ValueError, 'relieve ausente'):
+            validar_costuras([self.s], exigir_relieve=True)
+        b = copy.deepcopy(self.s)
+        b.update(id='b', origen=[251, 0])
+        with self.assertRaisesRegex(ValueError, 'alineado'):
+            validar_costuras([self.s, b])
+        b['origen'] = [0, 0]
+        with self.assertRaisesRegex(ValueError, 'superpuestas'):
+            validar_costuras([self.s, b])
+
     def test_exportacion_integrada(self):
         with tempfile.TemporaryDirectory() as d:
             d = Path(d)
@@ -93,6 +134,11 @@ class RCS1(unittest.TestCase):
             with self.assertRaises(ValueError):
                 exportar(entrada, d / 'invalido')
             self.assertFalse((d / 'invalido').exists())
+            idx['sectores'][0]['dependencias'] = []
+            (entrada / 'indice.json').write_text(json.dumps(idx), encoding='utf-8')
+            with self.assertRaisesRegex(ValueError, 'relieve ausente'):
+                exportar(entrada, d / 'sin-dem', exigir_relieve=True)
+            self.assertFalse((d / 'sin-dem').exists())
 
     def test_exportacion_rechaza_geometria(self):
         with tempfile.TemporaryDirectory() as d:

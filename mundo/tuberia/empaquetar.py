@@ -103,7 +103,75 @@ def validar_indice(indice, sectores):
         raise ValueError('índice incompleto')
 
 
-def exportar(entrada, salida):
+def validar_costuras(sectores, *, tolerancia_m=0.001, exigir_relieve=False):
+    """Compara perfiles lineales de bordes, incluso con distinta resolución.
+
+    No altera ni rellena muestras. Una celda sin DEM se admite en edición
+    parcial, pero no cuando se exige terreno completo para publicar.
+    """
+    if not finito(tolerancia_m) or tolerancia_m < 0:
+        raise ValueError('tolerancia de costura inválida')
+    if not sectores:
+        raise ValueError('mundo vacío')
+    tam = sectores[0]['tamano_m']
+    origen = sectores[0]['origen']
+    grid = {}
+    for s in sectores:
+        if s['tamano_m'] != tam or not finito(tam) or not 250 <= tam <= 500:
+            raise ValueError('tamaño inconsistente en cuadrícula')
+        coords = [(v - o) / tam for v, o in zip(s['origen'], origen)]
+        if not all(math.isfinite(v) and abs(v - round(v)) <= 1e-9 for v in coords):
+            raise ValueError('origen no alineado')
+        key = tuple(round(v) for v in coords)
+        if key in grid:
+            raise ValueError('celdas superpuestas')
+        grid[key] = s
+        extensiones(s)
+        if exigir_relieve and 'relieve' not in s:
+            raise ValueError(f"relieve ausente: {s['id']}")
+
+    def borde(r, lado):
+        nx, nz, h = r['nx'], r['nz'], r['alturas_m']
+        if lado == 'este':
+            return [h[j * nx + nx - 1] for j in range(nz)]
+        if lado == 'oeste':
+            return [h[j * nx] for j in range(nz)]
+        if lado == 'sur':
+            return h[(nz - 1) * nx:nz * nx]
+        return h[:nx]
+
+    def muestra(valores, t):
+        u = t * (len(valores) - 1)
+        i = min(len(valores) - 2, int(u))
+        f = u - i
+        return valores[i] * (1 - f) + valores[i + 1] * f
+
+    for (i, j), a in grid.items():
+        for delta, lado_a, lado_b in [((1, 0), 'este', 'oeste'), ((0, 1), 'sur', 'norte')]:
+            b = grid.get((i + delta[0], j + delta[1]))
+            if not b or 'relieve' not in a or 'relieve' not in b:
+                continue
+            x, y = borde(a['relieve'], lado_a), borde(b['relieve'], lado_b)
+            # La diferencia es lineal entre los puntos de quiebre de ambas
+            # rejillas: basta comparar la unión de los parámetros de muestreo.
+            ts = {k / (len(x) - 1) for k in range(len(x))}
+            ts.update(k / (len(y) - 1) for k in range(len(y)))
+            error = max(abs(muestra(x, t) - muestra(y, t)) for t in ts)
+            if error > tolerancia_m:
+                raise ValueError(f"costura {a['id']} / {b['id']}: {error:.6f} m")
+        # Las celdas que solo se tocan en una esquina también deben coincidir.
+        for dx, dz, ia, ib in [(1, 1, -1, 0), (1, -1, None, None)]:
+            b = grid.get((i + dx, j + dz))
+            if not b or 'relieve' not in a or 'relieve' not in b:
+                continue
+            ra, rb = a['relieve'], b['relieve']
+            va = ra['alturas_m'][ia if ia is not None else ra['nx'] - 1]
+            vb = rb['alturas_m'][ib if ib is not None else (rb['nz'] - 1) * rb['nx']]
+            if abs(va - vb) > tolerancia_m:
+                raise ValueError(f"esquina {a['id']} / {b['id']} incompatible")
+
+
+def exportar(entrada, salida, *, exigir_relieve=False):
     entrada, salida = Path(entrada), Path(salida)
     if salida.exists():
         raise ValueError('la salida ya existe')
@@ -122,6 +190,7 @@ def exportar(entrada, salida):
         sectores[sid] = s
     indice = leer_json((entrada / 'indice.json').read_bytes())
     validar_indice(indice, sectores)
+    validar_costuras(list(sectores.values()), exigir_relieve=exigir_relieve)
     if not salida.parent.is_dir():
         raise ValueError('el directorio padre de salida no existe')
     tmp = Path(tempfile.mkdtemp(prefix='.rcs1-', dir=salida.parent))
@@ -154,9 +223,10 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('entrada', type=Path)
     p.add_argument('salida', type=Path)
+    p.add_argument('--exigir-relieve', action='store_true', help='rechazar sectores sin DEM')
     args = p.parse_args()
     try:
-        indice = exportar(args.entrada, args.salida)
+        indice = exportar(args.entrada, args.salida, exigir_relieve=args.exigir_relieve)
         for s in indice['sectores']:
             print(f"{s['id']}: JSON={s['bytes_json']} B, RCS1={s['bytes_binarios']} B")
         print(f"OK: {len(indice['sectores'])} sectores verificados")
