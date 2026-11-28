@@ -24,11 +24,16 @@ async function intentar(hay, rutas) {
 /* lo que el motor ya trae (o null): así se sabe qué se usa del motor y qué es provisional */
 export async function cargarMotor() {
   const hay = await archivosDelMotor();
-  const camara = await intentar(hay, ['../../motor/src/camara/camara.js', '../../motor/src/camara.js']);
+  /* la cámara con la interfaz que usa hoy el juego (CamaraCenitalInteligente, motor/src/camara.js). La del § 5 del Claude A
+     (motor/src/camara/camara.js: Camara con ojo, blanco y guinada) tiene otra interfaz: queda a mano para la migración y
+     no se mezcla (con ella el juego quedaba con la cámara quieta y cargaba menos sectores) */
+  const camara = await intentar(hay, ['../../motor/src/camara.js']);
+  const camara5 = await intentar(hay, ['../../motor/src/camara/camara.js']);
   const bucle = await intentar(hay, ['../../motor/src/nucleo/bucle.js']);
   const escala = await intentar(hay, ['../../motor/src/nucleo/escala.js', '../../motor/src/escala.js']);
   return {
-    Camara: camara && (camara.CamaraCenitalInteligente || camara.Camara || null),
+    Camara: (camara && camara.CamaraCenitalInteligente) || null,
+    CamaraSeccion5: (camara5 && camara5.Camara) || null,
     Bucle: (bucle && bucle.Bucle) || BucleProvisional,
     ESCALA: escala && escala.ESCALA,
     origen: { camara: camara ? 'motor' : 'provisional', bucle: bucle ? 'motor' : 'provisional', commit: null }

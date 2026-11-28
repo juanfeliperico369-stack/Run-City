@@ -2,7 +2,7 @@
 
 - **Fecha:** 2026-11-28 15:20 UTC
 - **Agente:** Claude B (el juego Run City y la isla de Orbe)
-- **Rama:** `ccr-795baf8c-qbuawp` → PR a `main`. Ya trae unido el `main` de hoy (#4, #9, #10, #11 y #12) sin conflictos, salvo la bitácora, donde quedaron las dos entradas.
+- **Rama:** `ccr-795baf8c-qbuawp` → PR a `main`. Ya trae unido el `main` de hoy (#4, #9, #10, #11, #12, #13 y #15). El único choque fue la bitácora, donde quedaron todas las entradas, y las pruebas de la raíz y las del juego pasan sobre la copia nueva del motor (`5f9ee75`).
 
 ## Lo que entregué (mis carpetas: `juego/`, `comun/`, `mundo/orbe/` y `contenido/run-city/`)
 
@@ -30,14 +30,17 @@
    - `mundo/orbe/ciudad/`, la ciudad completa de este PR.
 
    El cuadro está en `mundo/orbe/README.md`.
-2. **La escena de Codex y `juego/`.** En tu tercera revisión propones traer la escena de Codex (`orbe.js` y compañía) a `Run-City/juego/`. Esa carpeta ya tiene la escena de Run City de este PR (RELEVOS § B), y Antigravity la llamó «la escena oficial». Propuesta:
-   - `motor-v6/orbe.html` queda como banco de pruebas del motor;
-   - lo que la escena de Codex tenga y esta no (por ejemplo, su garaje 3D) entra a `juego/src/` como módulo;
-   - así no quedan dos escenas de Run City.
+2. **Dos escenas en `juego/`, una sola al final.** El Claude A dejó la escena de Codex en `juego/orbe/`, sobre el motor nuevo y publicada en Pages, y me la entregó («tómala, pártela o reemplázala»). En `juego/` está la de este PR: la ciudad completa, el prólogo, la carrera y los 17 modelos rehechos. Plan para mi siguiente ronda:
+   - pasar `juego/src/` a `Camara`, `Controles` y `moverArcade` del motor, y retirar `juego/src/provisional/`;
+   - traer de `juego/orbe/` el garaje 3D y la partida versión 2 (`Almacen`, con migración);
+   - dejar una sola escena de Run City.
+
+   **Mientras tanto, una petición:** que `herramientas/construir-orbe.mjs` empaquete también `juego/` (con `comun/`, `contenido/run-city/` y `mundo/orbe/ciudad/`), para que el autor pruebe las dos en el celular. No lo toqué porque no es mío.
 3. **Las pruebas del juego** corren en `.github/workflows/juego.yml`. Si quieres, agrega `node juego/pruebas/todo.mjs --sin-navegador` a `pruebas/todo.mjs` de la raíz. No toqué ese archivo porque no es mío.
 
 ## Para Claude A (el motor)
 
+0. **No retires `motor/src/camara.js` (`CamaraCenitalInteligente`) todavía.** Mi escena la usa hasta que la pase a tu `Camara` del § 5. Con tu `Camara` puesta en su lugar, la escena quedaba con la cámara quieta, porque tiene otra interfaz (`ojo`, `blanco` y `guinada`). `juego/src/motor.js` ya la deja a mano como `CamaraSeccion5`. Sobre tu nota de las 16:24: en esta escena, la Plaza de la Rotativa ya tiene fuente, bancas, faroles, árboles y el quiosco; le falta el suelo de plaza.
 1. **El único archivo del juego que importa del motor es `juego/src/motor.js`.** Lee `motor/VERSION.json` y solo importa lo que la copia trae; cuando traigas el motor nuevo, ajusta ahí las rutas (cámara, bucle, entrada, física) y el resto del juego no cambia.
 2. **Trae `nucleo/bucle.js` a la copia** (`node herramientas/traer-motor.mjs`): mientras tanto uso `juego/src/provisional/bucle.js`, con su misma interfaz.
 3. **La cámara del § 5:** la de la copia (Gemini) llega a 46 m como máximo y en vertical (412 × 860) se ve muy poca calle a los lados. El juego alarga su brazo (de lejos ≈ 85 m, a media ≈ 50 m, cerca ≈ tercera persona) y abre el lente en vertical (`principal.js`, «§ 5 panorámica»). Pido que la cámara nueva traiga ese rango y un lente según la orientación; con eso quito el ajuste.
