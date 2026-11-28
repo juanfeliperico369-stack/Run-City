@@ -6,14 +6,26 @@ on:
       - 'mundo/orbe/**'
       - 'mundo/tuberia/**'
       - 'pruebas/orbe-jugable.mjs'
+      - 'pruebas/orbe-offline.mjs'
+      - 'herramientas/pwa/**'
+      - 'herramientas/android/**'
+      - 'docs/orbe/ambiente-v1.json'
+      - 'docs/arte/paletas-run-city.json'
       - 'herramientas/paquete-orbe.sh'
+      - 'herramientas/motor-revision.txt'
       - '.github/workflows/orbe-jugable.yml'
   push:
     paths:
       - 'mundo/orbe/**'
       - 'mundo/tuberia/**'
       - 'pruebas/orbe-jugable.mjs'
+      - 'pruebas/orbe-offline.mjs'
+      - 'herramientas/pwa/**'
+      - 'herramientas/android/**'
+      - 'docs/orbe/ambiente-v1.json'
+      - 'docs/arte/paletas-run-city.json'
       - 'herramientas/paquete-orbe.sh'
+      - 'herramientas/motor-revision.txt'
       - '.github/workflows/orbe-jugable.yml'
 permissions:
   contents: read
@@ -23,10 +35,13 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+      - name: Leer revisión comprobada del motor
+        id: motor
+        run: echo "ref=$(cat herramientas/motor-revision.txt)" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         with:
           repository: juanfeliperico369-stack/motorcity
-          ref: 7838ecc8cde15a971a1ecfb03a548329d9ed0407
+          ref: ${{ steps.motor.outputs.ref }}
           path: _motor
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -44,9 +59,46 @@ jobs:
           echo "MC_CHROMIUM=$navegador" >> "$GITHUB_ENV"
       - name: Jugar Orbe con teclado y controles táctiles
         run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node pruebas/orbe-jugable.mjs build-orbe
+      - name: Recargar sin red y actualizar la caché
+        run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node pruebas/orbe-offline.mjs build-orbe
+      - name: Informar errores de carga y pausar el audio
+        run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node _motor/motor-v6/tests/orbe-errores-navegador.mjs build-orbe
       - uses: actions/upload-artifact@v4
         with:
           name: Run-City-Orbe-web
           path: build-orbe/
+          retention-days: 30
+          if-no-files-found: error
+  apk-debug:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Leer revisión del motor
+        id: motor
+        run: echo "ref=$(cat herramientas/motor-revision.txt)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: juanfeliperico369-stack/motorcity
+          ref: ${{ steps.motor.outputs.ref }}
+          path: _motor
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: android-actions/setup-android@v3
+      - name: Instalar SDK y dependencias
+        run: |
+          sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+          npm ci --prefix herramientas/android --no-audit --no-fund
+      - name: Compilar APK debug
+        run: bash herramientas/android/construir-debug.sh "$GITHUB_WORKSPACE/_motor"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Run-City-Orbe-Android-debug
+          path: herramientas/android/android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
           if-no-files-found: error

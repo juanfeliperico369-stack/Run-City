@@ -29,10 +29,35 @@ try{
     await page.locator('#pausa').click();
     await page.locator('#modo').tap();
     const pie=await estado();assert.equal(pie.modo,'A pie');
-    const boton=await page.locator('#avanzar').boundingBox(),cdp=await page.context().newCDPSession(page),x=boton.x+boton.width/2,y=boton.y+boton.height/2;
-    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+    await page.screenshot({path:resolve(raiz,'captura-orbe-inicio.png')});
+    const cdp=await page.context().newCDPSession(page),palanca=await page.locator('#joystick').boundingBox();
+    assert.ok(palanca && palanca.width>=48 && palanca.height>=48);
+    const jx=palanca.x+palanca.width/2,jy=palanca.y+palanca.height/2;
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:jx,y:jy,id:1}]});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:jx,y:jy-40,id:1}]});
+    await page.waitForFunction(()=>window.RUN_CITY_MOTOR.estado().joy.y<-.5,undefined,{timeout:5000});
     await page.waitForFunction(x=>window.RUN_CITY_MOTOR.estado().x>x+1,pie.x,{timeout:20000});
     await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await page.waitForFunction(()=>window.RUN_CITY_MOTOR.estado().joy.y===0,undefined,{timeout:5000});
+    // El control alternativo sigue disponible y responde a un toque real.
+    await page.locator('#ajustes').tap();await page.locator('#tipoControl').tap();await page.locator('#ajustes').tap();
+    assert.equal(await page.locator('#joystick').isHidden(),true);
+    const boton=await page.locator('#avanzar').boundingBox();assert.ok(boton);
+    const x=boton.x+boton.width/2,y=boton.y+boton.height/2,antesFlecha=await estado();
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:2}]});
+    await page.waitForFunction(x=>window.RUN_CITY_MOTOR.estado().x>x+1,antesFlecha.x,{timeout:20000});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    // Un dedo gira la cámara y dos dedos cambian el zoom mediante el canvas real.
+    const camAntes=await estado();
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:160,y:420,id:3}]});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:220,y:420,id:3}]});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await page.waitForFunction(yaw=>Math.abs(window.RUN_CITY_MOTOR.estado().camYaw-yaw)>.05,camAntes.camYaw,{timeout:5000});
+    const zoomAntes=(await estado()).camZoom;
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:160,y:420,id:4},{x:220,y:420,id:5}]});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:140,y:420,id:4},{x:240,y:420,id:5}]});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await page.waitForFunction(z=>Math.abs(window.RUN_CITY_MOTOR.estado().camZoom-z)>.03,zoomAntes,{timeout:5000});
     await page.locator('#pausa').tap();
     const fin=await estado();assert.equal(fin.pausa,true);assert.ok(fin.x>ini.x+4);assert.equal(fin.carga.errores.length,0);assert.equal(fin.carga.omisiones.length,0);assert.ok(Object.values(fin.carga.carga.formatos).includes('RCS1'));
     for(const sel of ['#avanzar','#izquierda','#derecha','#freno','#modo','#pausa']){const b=await page.locator(sel).boundingBox();assert.ok(b.width>=48&&b.height>=48&&b.x>=0&&b.y>=0&&b.x+b.width<=412&&b.y+b.height<=860,sel);}

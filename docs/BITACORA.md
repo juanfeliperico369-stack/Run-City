@@ -2,6 +2,11 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 28-nov-2026 · Orbe sin conexión y demo Android
+- El paquete web precarga sus recursos por versión y permite volver a abrir y mover el personaje sin red; la actualización espera a que se cierren las páginas anteriores.
+- En Chromium se probaron recarga desconectada, actualización, aislamiento de caché, fallo de descarga, caída del trabajador y pausa de audio. Se probaron palanca, flechas, gestos, carrera, garaje, guardado y puente.
+- Se preparó una APK debug para Android 7+ y se verificó su metadato. Falta instalarla y probarla en emulador y celular físico; no es una versión de tienda. La cámara aún requiere revisión panorámica.
+
 ## 28-nov-2026 · Paquete maestro de diseño, Orbe, Las Palmas, arte, HUD, guiones, inventario y relevo (Antigravity / Gemini)
 - **Qué cambió:**
   - **G‑0 (Orbe y transición al Valle):** `docs/orbe/diseno.md`, `docs/orbe/plano-orbe.png` (`.svg`) y `docs/valle/las-palmas-y-valle.md` con la isla de `3 × 2 km` en `6 × 4` sectores (`A1`–`F4`), los 15 barrios enlazados con `RunRunZero/src/data.js`, hitos con huellas, grafo continuo de ciclovías coral (`#E76F51`) con 18 nodos troncales, 7 pistas del Señor Lugares y la bajada de `4,5 km` por Las Palmas desde Rionegro hasta el Valle, más Olaya Herrera y Guatapé.
