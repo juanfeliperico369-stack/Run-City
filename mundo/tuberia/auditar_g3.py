@@ -65,7 +65,7 @@ def auditar(entrada,cfg,diseno):
         for sid in perfil['sectores']:
             real=por_id[sid]['zona']
             if real!=perfil['zona_id']:zonas.append({'sector':sid,'diseno':perfil['zona_id'],'grafo':real})
-    return {'firma_diseno':diseno['firma'],'fuente_diseno':'0429438a4c4b369acbc51a92e40efa9b07cc6add','total':len(resultados),'compatibles_sin_alertas':sum(not x['bloqueos'] for x in resultados),'volumenes':resultados,'zonas_discrepantes':zonas}
+    return {'firma_diseno':diseno['firma'],'fuente_diseno':('5821104b7ed7bb43de602dc63a0bf7d7225a8f52' if diseno['version']==2 else 'a3542d819bdd75d81cddb00ced00095ceaf64017'),'total':len(resultados),'compatibles_sin_alertas':sum(not x['bloqueos'] for x in resultados),'volumenes':resultados,'zonas_discrepantes':zonas}
 
 if __name__=='__main__':
     entrada,cfg,diseno=map(Path,sys.argv[1:4])

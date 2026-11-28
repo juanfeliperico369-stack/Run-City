@@ -5,7 +5,7 @@ from pathlib import Path
 RAIZ=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(RAIZ/'mundo/tuberia'))
 from empaquetar import exportar, LIMITE
-from orbe import validar, segmento_poligono, distancia_punto_segmento
+from orbe import validar, segmento_poligono, distancia_punto_segmento, dentro
 from carriles_orbe import lateral
 spec=importlib.util.spec_from_file_location('escena',RAIZ/'mundo/tuberia/preparar-escena-orbe.py')
 escena=importlib.util.module_from_spec(spec);spec.loader.exec_module(escena)
@@ -46,16 +46,16 @@ class Tejido(unittest.TestCase):
             print('CARRILES VERIFICADOS:',len(separados),separados)
             ids={o['id']:o for o in objetos}
             self.assertEqual(len(ids),len(objetos))
-            self.assertEqual(ids['emsay']['huella'],[[1310,1150],[1395,1150],[1395,1225],[1310,1225]])
-            self.assertEqual(ids['emsay_torre_reloj']['base_m']+ids['emsay_torre_reloj']['altura_m'],53)
-            self.assertEqual(ids['emsay_azotea']['base_m']+ids['emsay_azotea']['altura_m'],43)
-            self.assertIn('emsay_rotativa',ids);self.assertNotIn('quiosco_rotativa',ids)
-            diseno=json.loads((RAIZ/'docs/arte/fachadas-y-densidad-orbe.json').read_text())
-            g3=[o for g in [diseno['complejo_plaza_rotativa_c2'],*diseno['hitos_compuestos_regionales']] for o in g['volumenes'] if o['id'].startswith(('plaza_','aero_'))]
-            self.assertEqual(len(g3),11)
+            self.assertNotIn('emsay',ids)
+            self.assertNotIn('emsay_rotativa',ids)
+            self.assertNotIn('quiosco_rotativa',ids)
+            diseno=json.loads((RAIZ/'docs/arte/plaza-rotativa-y-reconciliacion-g3.json').read_text())
+            g3=[o for g in [diseno['complejo_plaza_rotativa_c2'],*diseno['hitos_compuestos_regionales']] for o in g['volumenes'] if o['id'].startswith(('emsay_','plaza_','aero_'))]
+            self.assertEqual(len(g3),17)
             for o in g3:
                 v=ids[o['id']];self.assertEqual(v['huella'],o['huella']);self.assertAlmostEqual(v['base_m']+v['altura_m'],o['base_m']+o['altura_m'],places=2);self.assertLessEqual(v['base_m'],o['base_m']);self.assertEqual(v['rol_color'],o['rol_color'])
-            self.assertNotIn('emsay_podio_imprenta',ids)
+            self.assertFalse(any(dentro([1360,1200],o['huella']) for o in objetos))
+            self.assertAlmostEqual(ids['emsay_podio_imprenta']['base_m']+ids['emsay_podio_imprenta']['altura_m'],28)
             self.assertEqual(ids['cine_aire']['altura_m'],10)
             self.assertEqual(ids['bodega_postal']['altura_m'],16)
             self.assertEqual(ids['terminal_orbe']['altura_m'],16)

@@ -9,7 +9,7 @@ escena=importlib.util.module_from_spec(spec);spec.loader.exec_module(escena)
 class Mobiliario(unittest.TestCase):
     def test_compilacion(self):
         cfg=json.loads((RAIZ/'docs/orbe/ambiente-v1.json').read_text())
-        g3=json.loads((RAIZ/'docs/arte/fachadas-y-densidad-orbe.json').read_text())
+        g3=json.loads((RAIZ/'docs/arte/plaza-rotativa-y-reconciliacion-g3.json').read_text())
         with tempfile.TemporaryDirectory() as d:
             a,b=Path(d)/'escena',Path(d)/'datos'
             escena.preparar(RAIZ/'mundo/orbe',a,cfg)

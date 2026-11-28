@@ -73,23 +73,32 @@ def caja(pol):
 def cerca(a,b,m=0):
     return a[0]-m<=b[2] and a[2]+m>=b[0] and a[1]-m<=b[3] and a[3]+m>=b[1]
 
-def vestir_emsay(ss):
-    # Mantener el identificador, huella y cota base del edificio de referencia.
-    # Los volúmenes apilados comparten huella horizontal solo dentro de EMSAY.
+def vestir_emsay(ss,cfg,tr):
+    """G-3 v2 de Antigravity: retirar sólido antiguo y respetar patio norte.
+    La pista conserva sus coordenadas narrativas; no se altera el relieve.
+    """
+    from orbe import dentro, poligono_simple
     s=next(s for s in ss if s['id']=='C2')
-    o=next(o for o in s['objetos'] if o['id']=='emsay')
-    o['altura_m']=12
-    o['fuenteAltura']='G-0 §2; podio técnico de la sede escalonada'
-    for ident,pol,base,h in [
-        ('emsay_cuerpo',rect(1352.5,1189,61,54),27,10),
-        ('emsay_azotea',rect(1352.5,1194,39,36),37,6),
-        ('emsay_torre_reloj',rect(1377.5,1205,11,11),37,16),
-        ('emsay_rotativa',[[1340,1182],[1348,1182],[1353,1187],[1353,1195],[1348,1200],[1340,1200],[1335,1195],[1335,1187]],43,4),
-    ]:
-        s['objetos'].append({'id':ident,'huella':pol,'base_m':base,'altura_m':h,
-                             'fuente':'G-0 §2; volumen arquitectónico técnico de EMSAY'})
-    # Alturas que ya aprobó el diseño actualizado de Gemini. No trasladar
-    # la terminal: la variante de coordenadas del grafo existente sigue válida.
+    original=next(o for o in s['objetos'] if o['id']=='emsay')
+    diseno=json.loads((Path(__file__).resolve().parents[2]/'docs/arte/plaza-rotativa-y-reconciliacion-g3.json').read_text())
+    piezas=[o for o in diseno['complejo_plaza_rotativa_c2']['volumenes'] if o['id'].startswith('emsay_')]
+    if len(piezas)!=6:raise ValueError('EMSAY: seis volúmenes requeridos')
+    s['objetos'].remove(original)
+    for o in piezas:
+        pol=o['huella'];bb=caja(pol)
+        if not poligono_simple(pol):raise ValueError('EMSAY: huella inválida')
+        if any(segmento_poligono(a,b,pol,t['ancho_m']/2+5) for t in tr for a,b in zip(t['puntos'],t['puntos'][1:])):raise ValueError('EMSAY: invasión vial '+o['id'])
+        if any(dentro(h['posicion'],pol) for h in s.get('hitos',[])):raise ValueError('EMSAY: hito invadido '+o['id'])
+        nx=max(1,math.ceil((bb[2]-bb[0])/5));nz=max(1,math.ceil((bb[3]-bb[1])/5))
+        ps=[[bb[0]+(bb[2]-bb[0])*i/nx,bb[1]+(bb[3]-bb[1])*j/nz] for i in range(nx+1) for j in range(nz+1)]
+        hs=[altura(s,*q) for q in ps];techo=o['base_m']+o['altura_m']
+        if techo<=max(hs)+.5:raise ValueError('EMSAY: cubierta enterrada '+o['id'])
+        if any(rio(q,cfg)[0]<cfg['rio']['ancho_m']/2+cfg['rio']['banco_m']+5 or mar_factor(*q,cfg)>.05 for q in ps):raise ValueError('EMSAY: margen hidrográfico '+o['id'])
+        # Sólo las dos piezas de suelo reciben cimentación; las piezas altas
+        # conservan el apoyo y cotas exactas de G-3.
+        base=round(min(o['base_m'],min(hs)-.05),2) if o['id'] in ('emsay_portico_reloj','emsay_podio_imprenta') else o['base_m']
+        s['objetos'].append({**o,'base_m':base,'altura_m':round(techo-base,2),'base_diseno_m':o['base_m'],'altura_diseno_m':o['altura_m'],'fuente':'Antigravity G-3 v2; integración Eón; patio norte libre'})
+    # El patio se reserva antes de generar parcelas genéricas.
     alturas={'cine_aire':10,'bodega_postal':16,'terminal_orbe':16}
     for celda in ss:
         for o in celda['objetos']:
@@ -104,7 +113,7 @@ def incorporar_g3_exteriores(ss,cfg,tr):
     la cimentación puede bajar hasta el terreno más bajo de la huella.
     """
     from orbe import dentro, poligono_simple
-    archivo=Path(__file__).resolve().parents[2]/'docs/arte/fachadas-y-densidad-orbe.json'
+    archivo=Path(__file__).resolve().parents[2]/'docs/arte/plaza-rotativa-y-reconciliacion-g3.json'
     diseno=json.loads(archivo.read_text())
     grupos=[diseno['complejo_plaza_rotativa_c2'],*diseno['hitos_compuestos_regionales']]
     objetos=[o for s in ss for o in s['objetos']]
@@ -143,10 +152,12 @@ def preparar(entrada,salida,cfg):
         r['alturas_m']=[transformar_altura(ox+i*tam/(r['nx']-1),oz+j*tam/(r['nz']-1),r['alturas_m'][j*r['nx']+i],cfg) for j in range(r['nz']) for i in range(r['nx'])]
         r['fuente']+='; cauce y costa técnicos G-0, sin datos reales'
     validar_costuras(ss,exigir_relieve=True)
-    vestir_emsay(ss)
+    vestir_emsay(ss,cfg,tr)
     g3=incorporar_g3_exteriores(ss,cfg,tr)
     print('G3 INTEGRADO:',len(g3),g3)
     obs=[caja(o['huella']) for s in ss for o in s['objetos']]
+    # Mantener el patio norte de EMSAY abierto hasta el borde de la antigua sede.
+    obs.append((1310,1196,1395,1225))
     hitos=[h['posicion'] for s in ss for h in s.get('hitos',[]) if 'posicion' in h]
     cantidad=0
     for s in ss:

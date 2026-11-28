@@ -33,12 +33,7 @@
   },
   "complejo_plaza_rotativa_c2": {
     "sector": "C2",
-    "spawn_referencia": {
-      "x": 1350,
-      "z": 1110,
-      "rumbo": 0,
-      "altura_m": 15.0
-    },
+    "spawn_referencia": { "x": 1350, "z": 1110, "rumbo": 0, "altura_m": 15.0 },
     "corredores_libres_verificados": [
       "v18/c18: [1290,1110] -> [1350,1110] (ancho 10 m + margen 5 m)",
       "v19/c19: [1350,1110] -> [1750,1250] (ancho 10 m + margen 5 m)",
@@ -54,24 +49,7 @@
         "techo_hex": "#0E6378",
         "base_m": 15.0,
         "altura_m": 9.5,
-        "huella": [
-          [
-            1334,
-            1146
-          ],
-          [
-            1366,
-            1146
-          ],
-          [
-            1366,
-            1156
-          ],
-          [
-            1334,
-            1156
-          ]
-        ]
+        "huella": [[1334, 1146], [1366, 1146], [1366, 1156], [1334, 1156]]
       },
       {
         "id": "emsay_podio_imprenta",
@@ -82,24 +60,7 @@
         "techo_hex": "#D9D2B0",
         "base_m": 15.0,
         "altura_m": 6.5,
-        "huella": [
-          [
-            1310,
-            1154
-          ],
-          [
-            1395,
-            1154
-          ],
-          [
-            1395,
-            1218
-          ],
-          [
-            1310,
-            1218
-          ]
-        ]
+        "huella": [[1310, 1154], [1395, 1154], [1395, 1218], [1310, 1218]]
       },
       {
         "id": "emsay_nave_oeste",
@@ -110,24 +71,7 @@
         "techo_hex": "#3F8A4F",
         "base_m": 21.5,
         "altura_m": 11.0,
-        "huella": [
-          [
-            1314,
-            1160
-          ],
-          [
-            1342,
-            1160
-          ],
-          [
-            1342,
-            1212
-          ],
-          [
-            1314,
-            1212
-          ]
-        ]
+        "huella": [[1314, 1160], [1342, 1160], [1342, 1212], [1314, 1212]]
       },
       {
         "id": "emsay_nave_este",
@@ -138,24 +82,7 @@
         "techo_hex": "#3F8A4F",
         "base_m": 21.5,
         "altura_m": 11.0,
-        "huella": [
-          [
-            1362,
-            1160
-          ],
-          [
-            1390,
-            1160
-          ],
-          [
-            1390,
-            1212
-          ],
-          [
-            1362,
-            1212
-          ]
-        ]
+        "huella": [[1362, 1160], [1390, 1160], [1390, 1212], [1362, 1212]]
       },
       {
         "id": "emsay_torre_central",
@@ -166,24 +93,7 @@
         "techo_hex": "#FFD36B",
         "base_m": 21.5,
         "altura_m": 21.5,
-        "huella": [
-          [
-            1338,
-            1170
-          ],
-          [
-            1366,
-            1170
-          ],
-          [
-            1366,
-            1202
-          ],
-          [
-            1338,
-            1202
-          ]
-        ]
+        "huella": [[1338, 1170], [1366, 1170], [1366, 1202], [1338, 1202]]
       },
       {
         "id": "emsay_linterna_cumbre",
@@ -194,24 +104,7 @@
         "techo_hex": "#0E6378",
         "base_m": 43.0,
         "altura_m": 5.0,
-        "huella": [
-          [
-            1346,
-            1178
-          ],
-          [
-            1358,
-            1178
-          ],
-          [
-            1358,
-            1194
-          ],
-          [
-            1346,
-            1194
-          ]
-        ]
+        "huella": [[1346, 1178], [1358, 1178], [1358, 1194], [1346, 1194]]
       },
       {
         "id": "plaza_quiosco_tinta",
@@ -222,24 +115,7 @@
         "techo_hex": "#FFD36B",
         "base_m": 15.0,
         "altura_m": 4.8,
-        "huella": [
-          [
-            1320,
-            1124
-          ],
-          [
-            1330,
-            1124
-          ],
-          [
-            1330,
-            1134
-          ],
-          [
-            1320,
-            1134
-          ]
-        ]
+        "huella": [[1320, 1124], [1330, 1124], [1330, 1134], [1320, 1134]]
       },
       {
         "id": "plaza_cafe_imprenta",
@@ -250,24 +126,7 @@
         "techo_hex": "#5B4636",
         "base_m": 15.0,
         "altura_m": 10.5,
-        "huella": [
-          [
-            1302,
-            1124
-          ],
-          [
-            1318,
-            1124
-          ],
-          [
-            1318,
-            1144
-          ],
-          [
-            1302,
-            1144
-          ]
-        ]
+        "huella": [[1302, 1124], [1318, 1124], [1318, 1144], [1302, 1144]]
       },
       {
         "id": "plaza_libreria_km0",
@@ -278,24 +137,7 @@
         "techo_hex": "#E8E4C4",
         "base_m": 15.0,
         "altura_m": 12.5,
-        "huella": [
-          [
-            1296,
-            1072
-          ],
-          [
-            1326,
-            1072
-          ],
-          [
-            1326,
-            1094
-          ],
-          [
-            1296,
-            1094
-          ]
-        ]
+        "huella": [[1296, 1072], [1326, 1072], [1326, 1094], [1296, 1094]]
       },
       {
         "id": "plaza_taller_ruedas",
@@ -306,24 +148,7 @@
         "techo_hex": "#FFD36B",
         "base_m": 15.0,
         "altura_m": 9.2,
-        "huella": [
-          [
-            1372,
-            1072
-          ],
-          [
-            1404,
-            1072
-          ],
-          [
-            1404,
-            1096
-          ],
-          [
-            1372,
-            1096
-          ]
-        ]
+        "huella": [[1372, 1072], [1404, 1072], [1404, 1096], [1372, 1096]]
       },
       {
         "id": "plaza_galeria_prensa",
@@ -334,24 +159,7 @@
         "techo_hex": "#0E6378",
         "base_m": 15.0,
         "altura_m": 14.5,
-        "huella": [
-          [
-            1404,
-            1152
-          ],
-          [
-            1432,
-            1152
-          ],
-          [
-            1432,
-            1186
-          ],
-          [
-            1404,
-            1186
-          ]
-        ]
+        "huella": [[1404, 1152], [1432, 1152], [1432, 1186], [1404, 1186]]
       },
       {
         "id": "plaza_archivo_sonoro",
@@ -362,24 +170,7 @@
         "techo_hex": "#3F8A4F",
         "base_m": 15.0,
         "altura_m": 15.0,
-        "huella": [
-          [
-            1250,
-            1152
-          ],
-          [
-            1278,
-            1152
-          ],
-          [
-            1278,
-            1186
-          ],
-          [
-            1250,
-            1186
-          ]
-        ]
+        "huella": [[1250, 1152], [1278, 1152], [1278, 1186], [1250, 1186]]
       },
       {
         "id": "plaza_esquina_puente_o",
@@ -390,24 +181,7 @@
         "techo_hex": "#5B4636",
         "base_m": 15.4,
         "altura_m": 16.0,
-        "huella": [
-          [
-            1308,
-            1034
-          ],
-          [
-            1334,
-            1034
-          ],
-          [
-            1334,
-            1062
-          ],
-          [
-            1308,
-            1062
-          ]
-        ]
+        "huella": [[1308, 1034], [1334, 1034], [1334, 1062], [1308, 1062]]
       },
       {
         "id": "plaza_esquina_puente_e",
@@ -418,24 +192,7 @@
         "techo_hex": "#FFD36B",
         "base_m": 15.4,
         "altura_m": 13.5,
-        "huella": [
-          [
-            1366,
-            1034
-          ],
-          [
-            1394,
-            1034
-          ],
-          [
-            1394,
-            1062
-          ],
-          [
-            1366,
-            1062
-          ]
-        ]
+        "huella": [[1366, 1034], [1394, 1034], [1394, 1062], [1366, 1062]]
       }
     ]
   },
@@ -450,24 +207,7 @@
           "rol_color": "cuerpo_par1",
           "base_m": 12.0,
           "altura_m": 14.0,
-          "huella": [
-            [
-              2664,
-              760
-            ],
-            [
-              2716,
-              760
-            ],
-            [
-              2716,
-              880
-            ],
-            [
-              2664,
-              880
-            ]
-          ]
+          "huella": [[2664, 760], [2716, 760], [2716, 880], [2664, 880]]
         },
         {
           "id": "aero_marquesina_embarque",
@@ -475,24 +215,7 @@
           "rol_color": "acento_linterna",
           "base_m": 12.0,
           "altura_m": 6.5,
-          "huella": [
-            [
-              2656,
-              804
-            ],
-            [
-              2664,
-              804
-            ],
-            [
-              2664,
-              856
-            ],
-            [
-              2656,
-              856
-            ]
-          ]
+          "huella": [[2656, 804], [2664, 804], [2664, 856], [2656, 856]]
         },
         {
           "id": "aero_torre_control",
@@ -500,24 +223,7 @@
           "rol_color": "cuerpo_impar",
           "base_m": 12.0,
           "altura_m": 24.0,
-          "huella": [
-            [
-              2680,
-              884
-            ],
-            [
-              2704,
-              884
-            ],
-            [
-              2704,
-              908
-            ],
-            [
-              2680,
-              908
-            ]
-          ]
+          "huella": [[2680, 884], [2704, 884], [2704, 908], [2680, 908]]
         }
       ]
     },
@@ -531,24 +237,7 @@
           "rol_color": "cuerpo_par1",
           "base_m": 3.0,
           "altura_m": 14.0,
-          "huella": [
-            [
-              165,
-              580
-            ],
-            [
-              225,
-              580
-            ],
-            [
-              225,
-              645
-            ],
-            [
-              165,
-              645
-            ]
-          ]
+          "huella": [[165, 580], [225, 580], [225, 645], [165, 645]]
         },
         {
           "id": "puerto_grua_norte",
@@ -556,24 +245,7 @@
           "rol_color": "acento_linterna",
           "base_m": 3.0,
           "altura_m": 22.0,
-          "huella": [
-            [
-              228,
-              648
-            ],
-            [
-              245,
-              648
-            ],
-            [
-              245,
-              670
-            ],
-            [
-              228,
-              670
-            ]
-          ]
+          "huella": [[228, 648], [245, 648], [245, 670], [228, 670]]
         },
         {
           "id": "puerto_heladeria_faro",
@@ -581,24 +253,7 @@
           "rol_color": "cuerpo_impar",
           "base_m": 3.0,
           "altura_m": 8.5,
-          "huella": [
-            [
-              170,
-              652
-            ],
-            [
-              202,
-              652
-            ],
-            [
-              202,
-              674
-            ],
-            [
-              170,
-              674
-            ]
-          ]
+          "huella": [[170, 652], [202, 652], [202, 674], [170, 674]]
         }
       ]
     },
@@ -612,24 +267,7 @@
           "rol_color": "acento_linterna",
           "base_m": 2.0,
           "altura_m": 11.5,
-          "huella": [
-            [
-              1620,
-              150
-            ],
-            [
-              1656,
-              150
-            ],
-            [
-              1656,
-              162
-            ],
-            [
-              1620,
-              162
-            ]
-          ]
+          "huella": [[1620, 150], [1656, 150], [1656, 162], [1620, 162]]
         },
         {
           "id": "malecon_kiosco_brisas",
@@ -637,24 +275,7 @@
           "rol_color": "cuerpo_par1",
           "base_m": 2.0,
           "altura_m": 6.5,
-          "huella": [
-            [
-              1664,
-              156
-            ],
-            [
-              1690,
-              156
-            ],
-            [
-              1690,
-              186
-            ],
-            [
-              1664,
-              186
-            ]
-          ]
+          "huella": [[1664, 156], [1690, 156], [1690, 186], [1664, 186]]
         }
       ]
     }
@@ -662,573 +283,173 @@
   "perfiles_densidad_por_barrio": [
     {
       "zona_id": "zona_01",
-      "sectores": [
-        "C2"
-      ],
+      "sectores": ["C2"],
       "barrio": "Centro de Orbe · Plaza de la Rotativa",
       "edificios_meta_por_sector": 52,
       "paso_rejilla_m": 32,
       "radio_exclusion_km0_m": 18,
       "margen_vial_m": 4.0,
-      "ancho_min_max_m": [
-        12,
-        24
-      ],
-      "largo_min_max_m": [
-        14,
-        26
-      ],
-      "altura_min_max_m": [
-        8.0,
-        22.0
-      ],
+      "ancho_min_max_m": [12, 24],
+      "largo_min_max_m": [14, 26],
+      "altura_min_max_m": [8.0, 22.0],
       "proporcion_con_podio": 0.45,
       "tipologia": "Manzanas editoriales con pórtico comercial de 3,2 m y torre media escalonada."
     },
     {
       "zona_id": "zona_02",
-      "sectores": [
-        "D2"
-      ],
+      "sectores": ["D2"],
       "barrio": "Barrio Sakura · Distrito Tinta",
       "edificios_meta_por_sector": 48,
       "paso_rejilla_m": 34,
       "margen_vial_m": 4.0,
-      "ancho_min_max_m": [
-        10,
-        20
-      ],
-      "largo_min_max_m": [
-        12,
-        22
-      ],
-      "altura_min_max_m": [
-        6.5,
-        16.0
-      ],
+      "ancho_min_max_m": [10, 20],
+      "largo_min_max_m": [12, 22],
+      "altura_min_max_m": [6.5, 16.0],
       "proporcion_con_podio": 0.35,
       "tipologia": "Pabellones bajos con cubiertas rosadas/doradas y patios interiores."
     },
     {
       "zona_id": "zona_03",
-      "sectores": [
-        "A2",
-        "A3",
-        "A4"
-      ],
+      "sectores": ["A2", "A3", "A4"],
       "barrio": "Puerto Nórdico / Puerto Viejo y Astillero",
       "edificios_meta_por_sector": 46,
       "paso_rejilla_m": 34,
       "margen_vial_m": 3.5,
-      "ancho_min_max_m": [
-        8,
-        26
-      ],
-      "largo_min_max_m": [
-        14,
-        32
-      ],
-      "altura_min_max_m": [
-        5.5,
-        16.5
-      ],
+      "ancho_min_max_m": [8, 26],
+      "largo_min_max_m": [14, 32],
+      "altura_min_max_m": [5.5, 16.5],
       "proporcion_con_podio": 0.25,
       "tipologia": "Bodegas longitudinales y pilas escalonadas de contenedores portuarios."
     },
     {
       "zona_id": "zona_04",
-      "sectores": [
-        "B2"
-      ],
+      "sectores": ["B2"],
       "barrio": "La Medina · Casco Antiguo",
       "edificios_meta_por_sector": 56,
       "paso_rejilla_m": 28,
       "margen_vial_m": 3.5,
-      "ancho_min_max_m": [
-        9,
-        18
-      ],
-      "largo_min_max_m": [
-        10,
-        18
-      ],
-      "altura_min_max_m": [
-        6.0,
-        14.5
-      ],
+      "ancho_min_max_m": [9, 18],
+      "largo_min_max_m": [10, 18],
+      "altura_min_max_m": [6.0, 14.5],
       "proporcion_con_podio": 0.3,
       "tipologia": "Tejido compacto de casas de adobe terracota y miradores con zócalo oscuro."
     },
     {
       "zona_id": "zona_05",
-      "sectores": [
-        "B3"
-      ],
+      "sectores": ["B3"],
       "barrio": "Pequeña Lagos · Distrito Canal",
       "edificios_meta_por_sector": 50,
       "paso_rejilla_m": 32,
       "margen_vial_m": 4.0,
-      "ancho_min_max_m": [
-        11,
-        22
-      ],
-      "largo_min_max_m": [
-        12,
-        24
-      ],
-      "altura_min_max_m": [
-        9.0,
-        20.0
-      ],
+      "ancho_min_max_m": [11, 22],
+      "largo_min_max_m": [12, 24],
+      "altura_min_max_m": [9.0, 20.0],
       "proporcion_con_podio": 0.4,
       "tipologia": "Torres medias ribereñas con acentos naranja cálido y muelles elevados."
     },
     {
       "zona_id": "zona_06",
-      "sectores": [
-        "E1",
-        "E2",
-        "F2"
-      ],
+      "sectores": ["E1", "E2", "F2"],
       "barrio": "Sabana Dorada y Mirador del Este",
       "edificios_meta_por_sector": 38,
       "paso_rejilla_m": 38,
       "margen_vial_m": 4.5,
-      "ancho_min_max_m": [
-        12,
-        24
-      ],
-      "largo_min_max_m": [
-        12,
-        24
-      ],
-      "altura_min_max_m": [
-        5.5,
-        13.0
-      ],
+      "ancho_min_max_m": [12, 24],
+      "largo_min_max_m": [12, 24],
+      "altura_min_max_m": [5.5, 13.0],
       "proporcion_con_podio": 0.2,
       "tipologia": "Pabellones horizontales de terraza ocre con amplios corredores de vista."
     },
     {
       "zona_id": "zona_07",
-      "sectores": [
-        "C3"
-      ],
+      "sectores": ["C3"],
       "barrio": "Alameda del Río · Distrito de los Museos",
       "edificios_meta_por_sector": 48,
       "paso_rejilla_m": 32,
       "margen_vial_m": 4.0,
-      "ancho_min_max_m": [
-        12,
-        24
-      ],
-      "largo_min_max_m": [
-        14,
-        26
-      ],
-      "altura_min_max_m": [
-        8.0,
-        18.5
-      ],
+      "ancho_min_max_m": [12, 24],
+      "largo_min_max_m": [14, 26],
+      "altura_min_max_m": [8.0, 18.5],
       "proporcion_con_podio": 0.5,
       "tipologia": "Claustros culturales y casetas de la Feria del Libro junto al Puente del Río Mundo."
     },
     {
       "zona_id": "zona_08",
-      "sectores": [
-        "D3"
-      ],
+      "sectores": ["D3"],
       "barrio": "Avenida Neón · Eje Nocturno",
       "edificios_meta_por_sector": 54,
       "paso_rejilla_m": 30,
       "margen_vial_m": 4.0,
-      "ancho_min_max_m": [
-        12,
-        22
-      ],
-      "largo_min_max_m": [
-        12,
-        24
-      ],
-      "altura_min_max_m": [
-        12.0,
-        26.0
-      ],
+      "ancho_min_max_m": [12, 22],
+      "largo_min_max_m": [12, 24],
+      "altura_min_max_m": [12.0, 26.0],
       "proporcion_con_podio": 0.55,
       "tipologia": "Torres esbeltas con podio comercial y remates luminosos magenta/cian."
     },
     {
       "zona_id": "zona_09",
-      "sectores": [
-        "B4",
-        "C4",
-        "D4"
-      ],
+      "sectores": ["B4", "C4", "D4"],
       "barrio": "Malecón del Caribe y Paseo Costero",
       "edificios_meta_por_sector": 42,
       "paso_rejilla_m": 35,
       "margen_vial_m": 4.5,
-      "ancho_min_max_m": [
-        10,
-        22
-      ],
-      "largo_min_max_m": [
-        10,
-        20
-      ],
-      "altura_min_max_m": [
-        5.0,
-        14.0
-      ],
+      "ancho_min_max_m": [10, 22],
+      "largo_min_max_m": [10, 20],
+      "altura_min_max_m": [5.0, 14.0],
       "proporcion_con_podio": 0.3,
       "tipologia": "Arquitectura costera escalonada hacia el mar para no tapar el horizonte."
     },
     {
       "zona_id": "zona_10",
-      "sectores": [
-        "A1",
-        "B1"
-      ],
+      "sectores": ["A1", "B1"],
       "barrio": "Bosque Nublado y Acantilados del Noroeste",
       "edificios_meta_por_sector": 32,
       "paso_rejilla_m": 40,
       "margen_vial_m": 4.5,
-      "ancho_min_max_m": [
-        9,
-        18
-      ],
-      "largo_min_max_m": [
-        9,
-        18
-      ],
-      "altura_min_max_m": [
-        5.0,
-        11.5
-      ],
+      "ancho_min_max_m": [9, 18],
+      "largo_min_max_m": [9, 18],
+      "altura_min_max_m": [5.0, 11.5],
       "proporcion_con_podio": 0.2,
       "tipologia": "Cabañas de madera y refugios de la Escuela de Frenos entre claros del bosque."
     },
     {
       "zona_id": "zona_11",
-      "sectores": [
-        "C1"
-      ],
+      "sectores": ["C1"],
       "barrio": "Alto Andino · Finca Cafetera",
       "edificios_meta_por_sector": 36,
       "paso_rejilla_m": 38,
       "margen_vial_m": 4.5,
-      "ancho_min_max_m": [
-        10,
-        20
-      ],
-      "largo_min_max_m": [
-        10,
-        20
-      ],
-      "altura_min_max_m": [
-        5.5,
-        11.0
-      ],
+      "ancho_min_max_m": [10, 20],
+      "largo_min_max_m": [10, 20],
+      "altura_min_max_m": [5.5, 11.0],
       "proporcion_con_podio": 0.35,
       "tipologia": "Casas cafeteras con zócalo colorido y miradores de cometas en la loma."
     },
     {
       "zona_id": "zona_12",
-      "sectores": [
-        "D1"
-      ],
+      "sectores": ["D1"],
       "barrio": "Colina del Viento · Cumbre Fría",
       "edificios_meta_por_sector": 30,
       "paso_rejilla_m": 42,
       "margen_vial_m": 4.5,
-      "ancho_min_max_m": [
-        8,
-        16
-      ],
-      "largo_min_max_m": [
-        8,
-        16
-      ],
-      "altura_min_max_m": [
-        6.0,
-        15.0
-      ],
+      "ancho_min_max_m": [8, 16],
+      "largo_min_max_m": [8, 16],
+      "altura_min_max_m": [6.0, 15.0],
       "proporcion_con_podio": 0.25,
       "tipologia": "Estaciones meteorológicas, torres de viento y refugios alpinos de cubierta inclinada."
     },
     {
       "zona_id": "zona_13",
-      "sectores": [
-        "E3",
-        "E4",
-        "F3"
-      ],
+      "sectores": ["E3", "E4", "F3"],
       "barrio": "Parque de los Hangares y Aeropuerto de Orbe",
       "edificios_meta_por_sector": 38,
       "paso_rejilla_m": 36,
       "margen_vial_m": 4.5,
-      "ancho_min_max_m": [
-        14,
-        28
-      ],
-      "largo_min_max_m": [
-        16,
-        30
-      ],
-      "altura_min_max_m": [
-        7.0,
-        16.0
-      ],
+      "ancho_min_max_m": [14, 28],
+      "largo_min_max_m": [16, 30],
+      "altura_min_max_m": [7.0, 16.0],
       "proporcion_con_podio": 0.3,
       "tipologia": "Hangares postales, talleres aeronáuticos y terminal con pista despejada."
     }
-  ],
-  "mobiliario_y_adoquin_plaza_rotativa": {
-    "descripcion": "Suelo de adoquín, medallón del Kilómetro Cero, bancas y faroles para vestir la Plaza de la Rotativa (C2) entre las vías y el anillo de árboles (radios 24 y 31 m de juego/orbe/ciudad.js).",
-    "adoquin_plaza": {
-      "centro": [
-        1350,
-        1110
-      ],
-      "y_m": 15.012,
-      "nota_altura": "Se dibuja a +0.012 m sobre el terreno (15.0 m), debajo de las cintas viales (+0.02 m) y ciclorrutas (+0.035 m) para que las vías crucen limpias sobre la plaza sin z-fighting.",
-      "disco_exterior": {
-        "radio_m": 34.0,
-        "segmentos": 32,
-        "color_hex": "#D9D2B0",
-        "borde_hex": "#B9B292"
-      },
-      "anillo_medio": {
-        "radio_interior_m": 17.5,
-        "radio_exterior_m": 22.5,
-        "color_hex": "#CFC6A4"
-      },
-      "medallon_km_cero": {
-        "radio_m": 5.2,
-        "segmentos": 16,
-        "color_hex": "#0E6378",
-        "estrella_hex": "#FFD36B"
-      }
-    },
-    "bancas": [
-      {
-        "id": "banca_plaza_01",
-        "x": 1359.75,
-        "z": 1126.89,
-        "y": 15.0,
-        "rumbo": -2.618,
-        "modelo_id": "banca_parque"
-      },
-      {
-        "id": "banca_plaza_02",
-        "x": 1355.05,
-        "z": 1128.84,
-        "y": 15.0,
-        "rumbo": -2.88,
-        "modelo_id": "banca_parque"
-      },
-      {
-        "id": "banca_plaza_03",
-        "x": 1350.0,
-        "z": 1129.5,
-        "y": 15.0,
-        "rumbo": 3.142,
-        "modelo_id": "banca_parque"
-      },
-      {
-        "id": "banca_plaza_04",
-        "x": 1344.95,
-        "z": 1128.84,
-        "y": 15.0,
-        "rumbo": 2.88,
-        "modelo_id": "banca_parque"
-      },
-      {
-        "id": "banca_plaza_05",
-        "x": 1340.25,
-        "z": 1126.89,
-        "y": 15.0,
-        "rumbo": 2.618,
-        "modelo_id": "banca_parque"
-      },
-      {
-        "id": "banca_plaza_06",
-        "x": 1336.21,
-        "z": 1123.79,
-        "y": 15.0,
-        "rumbo": 2.356,
-        "modelo_id": "banca_parque"
-      },
-      {
-        "id": "banca_plaza_07",
-        "x": 1333.11,
-        "z": 1119.75,
-        "y": 15.0,
-        "rumbo": 2.094,
-        "modelo_id": "banca_parque"
-      },
-      {
-        "id": "banca_plaza_08",
-        "x": 1333.11,
-        "z": 1100.25,
-        "y": 15.0,
-        "rumbo": 1.047,
-        "modelo_id": "banca_parque"
-      },
-      {
-        "id": "banca_plaza_09",
-        "x": 1336.21,
-        "z": 1096.21,
-        "y": 15.0,
-        "rumbo": 0.785,
-        "modelo_id": "banca_parque"
-      },
-      {
-        "id": "banca_plaza_10",
-        "x": 1340.25,
-        "z": 1093.11,
-        "y": 15.0,
-        "rumbo": 0.524,
-        "modelo_id": "banca_parque"
-      },
-      {
-        "id": "banca_plaza_11",
-        "x": 1359.75,
-        "z": 1093.11,
-        "y": 15.0,
-        "rumbo": -0.524,
-        "modelo_id": "banca_parque"
-      },
-      {
-        "id": "banca_plaza_12",
-        "x": 1363.79,
-        "z": 1096.21,
-        "y": 15.0,
-        "rumbo": -0.785,
-        "modelo_id": "banca_parque"
-      },
-      {
-        "id": "banca_plaza_13",
-        "x": 1366.89,
-        "z": 1100.25,
-        "y": 15.0,
-        "rumbo": -1.047,
-        "modelo_id": "banca_parque"
-      },
-      {
-        "id": "banca_plaza_14",
-        "x": 1368.84,
-        "z": 1104.95,
-        "y": 15.0,
-        "rumbo": -1.309,
-        "modelo_id": "banca_parque"
-      }
-    ],
-    "faroles": [
-      {
-        "id": "farol_plaza_01",
-        "x": 1363.09,
-        "z": 1127.06,
-        "y": 15.0,
-        "altura_m": 4.2,
-        "modelo_id": "luminaria_urbana"
-      },
-      {
-        "id": "farol_plaza_02",
-        "x": 1358.23,
-        "z": 1129.86,
-        "y": 15.0,
-        "altura_m": 4.2,
-        "modelo_id": "luminaria_urbana"
-      },
-      {
-        "id": "farol_plaza_03",
-        "x": 1352.81,
-        "z": 1131.32,
-        "y": 15.0,
-        "altura_m": 4.2,
-        "modelo_id": "luminaria_urbana"
-      },
-      {
-        "id": "farol_plaza_04",
-        "x": 1347.19,
-        "z": 1131.32,
-        "y": 15.0,
-        "altura_m": 4.2,
-        "modelo_id": "luminaria_urbana"
-      },
-      {
-        "id": "farol_plaza_05",
-        "x": 1341.77,
-        "z": 1129.86,
-        "y": 15.0,
-        "altura_m": 4.2,
-        "modelo_id": "luminaria_urbana"
-      },
-      {
-        "id": "farol_plaza_06",
-        "x": 1336.91,
-        "z": 1127.06,
-        "y": 15.0,
-        "altura_m": 4.2,
-        "modelo_id": "luminaria_urbana"
-      },
-      {
-        "id": "farol_plaza_07",
-        "x": 1332.94,
-        "z": 1123.09,
-        "y": 15.0,
-        "altura_m": 4.2,
-        "modelo_id": "luminaria_urbana"
-      },
-      {
-        "id": "farol_plaza_08",
-        "x": 1332.94,
-        "z": 1096.91,
-        "y": 15.0,
-        "altura_m": 4.2,
-        "modelo_id": "luminaria_urbana"
-      },
-      {
-        "id": "farol_plaza_09",
-        "x": 1336.91,
-        "z": 1092.94,
-        "y": 15.0,
-        "altura_m": 4.2,
-        "modelo_id": "luminaria_urbana"
-      },
-      {
-        "id": "farol_plaza_10",
-        "x": 1363.09,
-        "z": 1092.94,
-        "y": 15.0,
-        "altura_m": 4.2,
-        "modelo_id": "luminaria_urbana"
-      },
-      {
-        "id": "farol_plaza_11",
-        "x": 1367.06,
-        "z": 1096.91,
-        "y": 15.0,
-        "altura_m": 4.2,
-        "modelo_id": "luminaria_urbana"
-      },
-      {
-        "id": "farol_plaza_12",
-        "x": 1369.86,
-        "z": 1101.77,
-        "y": 15.0,
-        "altura_m": 4.2,
-        "modelo_id": "luminaria_urbana"
-      },
-      {
-        "id": "farol_plaza_13",
-        "x": 1371.32,
-        "z": 1107.19,
-        "y": 15.0,
-        "altura_m": 4.2,
-        "modelo_id": "luminaria_urbana"
-      }
-    ]
-  }
+  ]
 }

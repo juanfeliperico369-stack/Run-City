@@ -44,7 +44,7 @@ def compilar(entrada,diseno):
             piezas.append({'id':ident,'tipo':tipo,'modelo_id':o['modelo_id'],'x':x,'z':z,'y':base,'rumbo':rumbo,'ancho_m':w,'fondo_m':l,'altura_m':h,'huella':pol})
     # El disco de G-3 es decoración, no suelo físico. Se delega al render
     # la adaptación a la altura local; una placa horizontal ocultaría laderas.
-    return {'version':1,'sector':'C2','firma_diseno':diseno['firma'],'fuente_diseno':'0429438a4c4b369acbc51a92e40efa9b07cc6add','piezas':piezas,'rechazos':rechazos,'adoquin':{**g['adoquin_plaza'],'adaptar_relieve':True,'colision':False}}
+    return {'version':1,'sector':'C2','firma_diseno':diseno['firma'],'fuente_diseno':'5821104b7ed7bb43de602dc63a0bf7d7225a8f52','piezas':piezas,'rechazos':rechazos,'adoquin':{**g['adoquin_plaza'],'adaptar_relieve':True,'colision':False}}
 
 if __name__=='__main__':
     entrada,diseno,salida=map(Path,sys.argv[1:4])
