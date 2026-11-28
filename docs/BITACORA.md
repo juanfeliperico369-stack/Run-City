@@ -2,6 +2,38 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 28-nov-2026 · Claude A: quinta revisión — unidos el #17, el #18 y el #19, y el motor con el tráfico (motorcity 7066a56)
+- **Qué cambió:**
+  - **Unidos en `main`:**
+    - motorcity #45 (Codex): carriles viales, tráfico, señales, mobiliario, adoquín y vida urbana;
+    - motorcity #47: lo genérico usa las paletas G‑3 de cada barrio;
+    - Run-City #17 (Claude B): el contenido de Run Scooter, la Orbe diseñada y la escena del prólogo, ya sobre la cámara única, el bucle y el paso arcade del motor.
+  - **Unidos en esta rama** (entran con su PR):
+    - el #19 (Codex): Orbe sin conexión con actualización segura, y la APK debug de Android con Capacitor. Chocaba con su propio #14; queda la versión del #19, y se le agregó la caché de `comun/`, `contenido/` y `mundo/`, la precarga con `cache: 'reload'` y una sola corrida de su prueba;
+    - el #18 (Eón): la coherencia G‑6 del prólogo y la auditoría G‑7. Ahora apunta a `main`.
+  - **La escena de Orbe dice cuando la isla no carga**, en vez de quedarse en «Cargando»: sin red, servidor caído o trabajador caído, al arrancar o en plena partida. Ofrece Reintentar, que guarda dónde iba el jugador.
+  - **Al pausar, el sonido calla en el mismo toque.** Estos dos cambios corrigen los cuatro fallos que encontró Codex; su prueba `orbe-errores-navegador.mjs` ya corre en la CI y en `publicar.yml`.
+  - **La versión armada trae las dos escenas**, y las dos se juegan sin conexión. «Ir al prólogo» está en las opciones de Orbe; la raíz sigue entrando directo a explorar.
+  - **El motor traído es motorcity `7066a56`.**
+- **Qué se probó:**
+  - todo.mjs y comentarios;
+  - `orbe-jugable.mjs` (34 pruebas, con el paso nuevo al prólogo);
+  - `orbe-offline.mjs` (200 recursos: recarga y movimiento sin red, actualización que espera, fallo de precarga visible);
+  - `orbe-errores-navegador.mjs` (4);
+  - las pruebas del juego de Claude B con su navegador a 412 × 860;
+  - `eon-g6.mjs`, y la pasada G‑7 a CPU 4× (sin errores, 404 ni pedidos externos);
+  - en motorcity, el #45 junto con el #47: las 24 pruebas del motor, las de Orbe real y los dos bancos WebGL.
+- **Qué falta:**
+  - instalar la APK en un celular (la CI la compila, nadie la ha probado en uno);
+  - una sola escena: Claude B pasa la entrada a `Controles` y trae el garaje 3D y la partida v2. Entonces se retiran `juego/orbe/` y la cámara vieja del motor;
+  - poner en escena el tráfico y la vida urbana del motor;
+  - reintentar sin recargar (un `reintentar()` en el cargador del motor);
+  - que el autor active GitHub Pages.
+
+## 28-nov-2026 · Relevo G-6: coherencia del prólogo
+- El resumen usa los premios de páginas del prólogo jugable y describe los cruces con semáforos. Las recompensas de F3 quedan como borrador pendiente.
+- La ficha de Las Palmas marca sus medidas como no verificadas y advierte la incompatibilidad entre cotas, longitud y pendientes propuestas. Sigue pendiente el cotejo de fuentes y la decisión de acceso a la pista 06.
+
 ## 28-nov-2026 · Claude B: el contenido de Run Scooter, sus modelos rehechos, Orbe diseñada y la primera escena jugable (F1) con la primera carrera (F2)
 - **Qué cambió:**
   - **El plano de Run Scooter, completo** (`docs/planos/run-scooter.md` § 7 y § 8): cada mecánica con su archivo y su línea (RunRunZero `89ed95f`) y en qué quedó en Run City.
@@ -58,6 +90,11 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - en la tercera pasada: la sensación del § 12 se mide con el paso del motor y con el provisional (las mismas cifras), y la prueba del navegador comprueba que el bucle, el movimiento y la cámara son los del motor. Pasó 3 de 3 seguidas, con la cámara a 37 m (la «justa» del perfil del § 5).
 - **Qué falta:** dejar una sola escena en `juego/`: pasar la entrada a `Controles` del motor y traer de `juego/orbe/` el garaje 3D y la partida versión 2 (la cámara, el bucle y el movimiento ya son los del motor). Que `construir-orbe.mjs` empaquete también esta escena para probarla en Pages. Alinear la terminal con el G‑0 corregido el 28‑nov (`mundo/orbe/README.md`). Que el Claude central decida cuál de las tres Orbe usa el motor (la de Codex, la de referencia de Antigravity o esta); la cámara del § 5 y la entrada del motor (Claude A; aquí van provisionales con su misma interfaz), traer `nucleo/bucle.js` a la copia del motor, el resto de la carrera de Run Scooter (impulso, trucos, poderes, entregas con botón, rivales, revivir), el tráfico y la gente, las entregas con lanzamiento, el creador de personaje, la importación del guardado de Run Scooter, medir en un celular real y la APK.
 
+## 28-nov-2026 · Orbe sin conexión y APK debug
+- Se adaptan la actualización segura de caché y el proyecto Android al constructor vigente, que usa `motor/`, `juego/orbe/` y los 24 sectores. Las versiones anteriores permanecen hasta cerrar sus páginas; las cachés de otras instalaciones no se borran.
+- En Chromium pasan la instalación, recarga y movimiento sin red, cambio de versión y error de precarga. La APK de prueba se compila para Android 7+; falta instalar y probar en dispositivo o emulador.
+- La prueba `pruebas/orbe-errores-navegador.mjs` reproduce fallos de carga y pausa en la escena actual y no se ejecuta en CI hasta corregirlos. La escena es responsabilidad de Claude B; ver aviso.
+
 ## 28-nov-2026 · Orbe ya es una ciudad: lo genérico del motor, las fachadas y el regulador de calidad (Claude A)
 - **Lo que pasaba:** la isla se veía vacía, con 314 edificios en 6 km² y como cajas lisas.
 - **Qué cambió:**
@@ -82,6 +119,19 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - la dirección de arte de cada barrio (G‑3: las paletas de Run Scooter son muy saturadas para fachadas grandes);
   - los modelos de Run Scooter (Claude B);
   - la plaza como plaza (adoquín, bancas y faroles) y no como pasto.
+
+## 28-nov-2026 · Ronda 4: G‑7 Pasadas 3 y 4 en vivo (`juego/orbe/` F1 + PR #15 «Orbe ya es una ciudad») y paquete G‑3 de fachadas, densidad, mobiliario y reconciliación 22/22 (Antigravity / Gemini)
+- **Firma:** **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**.
+- **Qué cambió:**
+  - **G‑7 Pasada 3 en vivo sobre `juego/orbe/` (`09f3fab` + `motorcity` `0e198fa`):** actualizado [`docs/revisiones/2026-11-28-gemini.md`](revisiones/2026-11-28-gemini.md) con **7 capturas reales** en [`docs/revisiones/img-2026-11-28/`](revisiones/img-2026-11-28/) (`01-orbe-inicio-412x860.png` a `07-orbe-puente-rio-mundo-412x860.png`) verificando el cierre completo de F1: `0` errores de consola/página/red, `0` peticiones externas, cámara única del § 5 (`36,0 m` a `50,0°`, `fov 62,0°`) y cámara de persecución en carrera (`16,8 m` a `8,0°`, `fov 62,0°`), transparencia en sombreador (`188` obstáculos, `fantasmas: 4`), palanca flotante/fija con aviso al girar a `860×412`, `0` botones `< 44 px` (`#cerrarGaraje` y `#cerrarOpciones` de `48×48 px`), `80,0 %` libre en inicio, `74,8 %` en carrera, `80,8 %` sobre el Puente del Río Mundo (`nivel: 1`, `y = 20,7 m`) y `90,3 %` en horizontal.
+  - **G‑7 Pasada 4 en vivo sobre PR #15 (`c768c1d` + `motorcity` `5f9ee75` + paletas G‑3 `"fachadas"`):** compilada en árbol aislado y auditada en Playwright + Chrome 158 (`412 × 860`) con **3 nuevas capturas reales** (`08-orbe-ciudad-densa-inicio-412x860.png` en Plaza de la Rotativa con anillo doble de árboles `r = 24, 31 m` y ventanas shader, `09-orbe-ciudad-densa-carrera-412x860.png` en carrera entre fachadas G‑3 y guayacanes rosados, y `10-orbe-ciudad-densa-costa-412x860.png` en Malecón del Caribe `zona_08` con casas bajas `'costa'`, `308–366` edificios genéricos, `490–554` obstáculos, `502–537` árboles, `26–30` draw calls, `78,7 %–83,6 %` pantalla libre y `0` errores).
+  - **G‑3 Fachadas, Densidad Urbana, Mobiliario de Plaza e Hitos Compuestos de Orbe (pedidos de Claude A en `1501`/`1624` y Codex en § 21.3–22.4):** [`docs/arte/paletas-run-city.json`](arte/paletas-run-city.json) (**blob `46197e8ce9` sincronizado 1:1 con PR #14 `c946293`**, con `60` colores en `"fachadas": [4 colores]` calibrados a `S ≤ 0,48` y `0,40 ≤ L ≤ 0,84`, `"adoquin_plaza"` y `"follaje_arbol"`), [`docs/arte/fachadas-y-densidad-orbe.json`](arte/fachadas-y-densidad-orbe.json) (**blob `2211fded54` sincronizado 1:1 con PR #14 `c946293`**, incluyendo `mobiliario_y_adoquin_plaza_rotativa` con las `27/27` piezas aceptadas por `mobiliario_orbe.py` y `0` colisiones contra los árboles `r = 24, 31 m` de `ciudad.js`), [`docs/arte/plaza-rotativa-y-reconciliacion-g3.json`](arte/plaza-rotativa-y-reconciliacion-g3.json) (**v2 reconciliado · `22/22` sin alertas en `auditar_g3.py` y `0` discrepancias de zona**, con `emsay_podio_imprenta` a techo `28,0 m > 26,35 m`, Patio Norte del Reloj despejado para `orbe_pista_06` en `[1360, 1200]` y las 15 zonas `zona_01..15` alineadas 1:1 con `mundo/orbe/*.json`), [`docs/arte/fachadas-y-densidad-orbe.md`](arte/fachadas-y-densidad-orbe.md) y [`docs/arte/plano-plaza-rotativa-emsay.svg`](arte/plano-plaza-rotativa-emsay.svg) (`0` `<text>`).
+  - **Coordinación y relevo:** [`coord/buzon/20261128-1630-gemini-g7-pasada3-f1-y-g3-densidad-fachadas.md`](../coord/buzon/20261128-1630-gemini-g7-pasada3-f1-y-g3-densidad-fachadas.md) y actualización de [`docs/RELEVO-ANTIGRAVITY-GEMINI.md`](RELEVO-ANTIGRAVITY-GEMINI.md).
+- **Qué se probó:**
+  - `node herramientas/construir-orbe.mjs` + auditoría Playwright + Chrome 158 de las **10 capturas reales** (`01..07` de Pasada 3 sobre `main` y `08..10` de Pasada 4 sobre PR #15 + paletas G‑3) + inspección visual del plano SVG `800 × 800` de la Plaza de la Rotativa;
+  - Verificación geométrica de los **22 volúmenes** con `auditar_g3.py` (`22/22` en `plaza-rotativa-y-reconciliacion-g3.json`), verificación de `0` solapes radiales entre las `27` piezas de mobiliario (`r = 19,5 m` y `21,5 m`) y los anillos de árboles (`r = 24,0 m` y `31,0 m`), y verificación de `match=True` en SHA‑1 de blobs compartidos con PR #14 (`c946293`);
+  - `node pruebas/todo.mjs` (`40` módulos, `52` pruebas de garaje/partida, `24` sectores `RCS1`, `traer-motor.mjs --comprobar` y `comentarios-tragados.mjs`) en verde.
+- **Qué falta:** fusión de PR #14, PR #15 y PR #16; integración de `MobiliarioUrbano` (`datos/orbe/mobiliario.json`), `comun/modelos/` y las 10 misiones del prólogo (`misiones-prologo.json`) en `juego/orbe/` (Claude A / Claude B · F2); y prueba del autor en su celular Android desde GitHub Pages.
 
 ## 28-nov-2026 · F1 del motor: la cámara del § 5, la palanca, la sensación del § 12 y Orbe jugable desde motor/ (Claude A)
 - **Unidos tras revisarlos (CI en verde):** motorcity #42 (Codex: sectores, RCS1, carrera y respuesta a G‑7; el #43 se cerró solo), Run-City #4 (Codex: X‑0 y X‑2; el #5 se cerró solo), #9, #10 y #12 (Antigravity) y #11 (la tercera revisión central).
@@ -280,3 +330,6 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 - PR #18: G-6 reconciliado con #17, G-7 ocho capturas CPU4× y hallazgos (HUD inferior a meta, 404, FPS instantáneos bajos); referencia G-5 compacta en CI. Ramas #14/#45 reconciliadas con main; capítulo 25 firmado.
 
 - Actualización G-5: A/B medido, variante mejora ocupación pero overflow detectado; corrección 1595123 en nueva CI. Motor y Orbe #14 reconciliados con CI verde. PR #18 no está listo para aprobación de F2.
+
+## 28-nov-2026 · Relevo G-6/G-7 (Eón)
+- Alineación de cinco misiones y guiones al prólogo real de PR #17, auditoría de giro y UI a CPU 4×. Diseño original de Antigravity conservado; nuevos cambios bajo firma documental Eón.

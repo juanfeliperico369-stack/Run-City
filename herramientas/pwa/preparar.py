@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+"""Construye el manifiesto y la caché exacta del paquete Orbe."""
+import hashlib
+import json
+import shutil
+import struct
+import sys
+import zlib
+from pathlib import Path
+
+LIMITE_ARCHIVO = 5_000_000
+LIMITE_TOTAL = 30_000_000
+LIMITE_CANTIDAD = 1000
+AQUI = Path(__file__).resolve().parent
+
+
+def icono(tamano):
+    def chunk(tipo, datos):
+        cuerpo = tipo + datos
+        return struct.pack('>I', len(datos)) + cuerpo + struct.pack('>I', zlib.crc32(cuerpo) & 0xffffffff)
+    filas = bytearray()
+    for y in range(tamano):
+        filas.append(0)
+        for x in range(tamano):
+            # Sol y caminos estilizados, sin letras ni marcas.
+            dx, dy = (x / tamano - .5), (y / tamano - .5)
+            color = (218, 176, 91, 255) if dx*dx + dy*dy < .12 else (16, 43, 59, 255)
+            if abs(dy - .32 * dx) < .025 and abs(dx) < .34:
+                color = (235, 229, 201, 255)
+            filas.extend(color)
+    return (b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', tamano, tamano, 8, 6, 0, 0, 0))
+            + chunk(b'IDAT', zlib.compress(bytes(filas), 9)) + chunk(b'IEND', b''))
+
+
+def preparar(raiz):
+    raiz = raiz.resolve()
+    shutil.copyfile(AQUI / 'iniciar.js', raiz / 'pwa-iniciar.js')
+    for tamano in (192, 512):
+        (raiz / f'icono-{tamano}.png').write_bytes(icono(tamano))
+    manifiesto = {'name': 'Run City · Orbe', 'short_name': 'Run City', 'start_url': './juego/orbe/', 'scope': './',
+                  'lang': 'es-CO', 'display': 'fullscreen', 'background_color': '#102b3b', 'theme_color': '#102b3b',
+                  'icons': [{'src': f'icono-{n}.png', 'sizes': f'{n}x{n}', 'type': 'image/png'} for n in (192, 512)]}
+    (raiz / 'manifest.webmanifest').write_text(json.dumps(manifiesto, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
+    archivos = [raiz / p for p in ('index.html', 'pwa-iniciar.js', 'manifest.webmanifest', 'icono-192.png', 'icono-512.png')]
+    # comun/, contenido/ y mundo/ (la Orbe diseñada) van si el armador los copió: la escena de Claude B los usa.
+    for directorio in ('motor', 'juego', 'datos', 'comun', 'contenido', 'mundo'):
+        if (raiz / directorio).is_dir():
+            archivos.extend(p for p in (raiz / directorio).rglob('*') if p.is_file())
+    archivos.sort(key=lambda p: p.relative_to(raiz).as_posix())
+    if len(archivos) > LIMITE_CANTIDAD:
+        raise ValueError('Demasiados archivos para la caché sin conexión')
+    digest = hashlib.sha256((AQUI / 'sw-plantilla.js').read_bytes())
+    total = 0
+    rutas = []
+    for p in archivos:
+        if p.is_symlink() or not p.resolve().is_relative_to(raiz):
+            raise ValueError(f'Archivo fuera del paquete: {p}')
+        contenido = p.read_bytes()
+        if len(contenido) > LIMITE_ARCHIVO:
+            raise ValueError(f'Archivo demasiado grande: {p}')
+        total += len(contenido)
+        ruta = p.relative_to(raiz).as_posix()
+        rutas.append(ruta)
+        digest.update(ruta.encode('utf-8') + b'\0' + hashlib.sha256(contenido).digest())
+    if total > LIMITE_TOTAL:
+        raise ValueError('Paquete demasiado grande para la caché sin conexión')
+    version = digest.hexdigest()[:20]
+    sw = (AQUI / 'sw-plantilla.js').read_text(encoding='utf-8')
+    sw = sw.replace('__VERSION__', json.dumps(version)).replace('__ARCHIVOS__', json.dumps(rutas, ensure_ascii=True))
+    (raiz / 'sw.js').write_text(sw, encoding='utf-8')
+    print(f'PWA: {len(rutas)} archivos, {total} bytes, versión {version}')
+
+
+if __name__ == '__main__':
+    preparar(Path(sys.argv[1]))

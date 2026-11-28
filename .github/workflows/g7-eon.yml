@@ -1,0 +1,37 @@
+name: G-7 Eón · auditoría F2 y narrativa
+on:
+  push:
+    branches: ['ia/gemini/eon-relevo-g6-g7-f2']
+  pull_request:
+    paths: ['docs/revisiones/**','contenido/run-city/**','.github/workflows/g7-eon.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  revision:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Coherencia G-6
+        run: node docs/revisiones/eon-g6.mjs
+      - name: Instalar navegador
+        run: npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright@1.56.1
+      - name: Pasada visual G-7 CPU 4x y giro
+        run: |
+          export MC_CHROMIUM="$(command -v chromium || command -v google-chrome || command -v google-chrome-stable)"
+          NODE_PATH="$RUNNER_TEMP/pw/node_modules" node docs/revisiones/eon-g7-f2.mjs capturas-g7
+      - name: Probar variante de referencia G-5 (no producción)
+        run: |
+          export MC_CHROMIUM="$(command -v chromium || command -v google-chrome || command -v google-chrome-stable)"
+          NODE_PATH="$RUNNER_TEMP/pw/node_modules" node docs/revisiones/eon-g7-f2.mjs capturas-g5-compacto --compacto
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: revision-g7-eon-f2
+          path: |
+            capturas-g7/
+            capturas-g5-compacto/
+          retention-days: 14

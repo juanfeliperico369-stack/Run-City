@@ -3,6 +3,8 @@
 > **Fase del plan:** **F3** (llegada al Valle de Aburrá tras despegar de Orbe) · **Decisión R13** de [`docs/PLAN-RUN-CITY.md`](../PLAN-RUN-CITY.md) y [`docs/valle/las-palmas-y-valle.md`](../valle/las-palmas-y-valle.md).
 > **Firma:** **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz y Narrativa)**.
 
+> **Datos por cotejar:** las cotas, longitudes, pendientes, peraltes y anchos de esta ficha son propuestas de diseño, no mediciones verificadas. Si las cotas de 2.140 y 1.550 m fueran extremos de un mismo tramo de 4,5 km, su pendiente media sería aproximadamente 13 %, incompatible con varias pendientes parciales indicadas. Hay que delimitar y contrastar el trazado con fuentes antes de usar estas cifras como geometría real.
+
 ---
 
 ## 1. Identidad visual y lectura a ~50° («Maqueta viva al sol»)
