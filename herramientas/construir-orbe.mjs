@@ -50,21 +50,12 @@ fs.writeFileSync(path.join(SALIDA, 'index.html'), `<!doctype html><html lang="es
 <title>Run City</title><link rel="icon" href="data:,"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0E6378">
 <meta http-equiv="refresh" content="0; url=juego/orbe/"><style>body{margin:0;display:grid;place-items:center;height:100vh;background:#0E6378;color:#FAF8F5;font:600 18px system-ui,sans-serif}a{color:#FFD166}</style></head>
 <body><a href="juego/orbe/">Entrar a Orbe</a></body></html>\n`);
-fs.writeFileSync(path.join(SALIDA, 'manifest.webmanifest'), JSON.stringify({ name: 'Run City', short_name: 'Run City', lang: 'es-CO', start_url: './juego/orbe/', scope: './', display: 'fullscreen', orientation: 'any', background_color: '#0E6378', theme_color: '#0E6378', icons: [] }, null, 1) + '\n');
-const archivos = listar(SALIDA).map(f => path.relative(SALIDA, f).split(path.sep).join('/')).filter(f => f !== MARCA).sort();
-const huella = crypto.createHash('sha256'); for (const f of archivos) huella.update(f).update(fs.readFileSync(path.join(SALIDA, f)));
-const version = huella.digest('hex').slice(0, 12);
-fs.writeFileSync(path.join(SALIDA, 'sw.js'), `/* Run City · trabajador de servicio: la isla se juega sin conexión. Lo arma herramientas/construir-orbe.mjs. */
-const CACHE = 'run-city-orbe-${version}', ARCHIVOS = ${JSON.stringify(['./', ...archivos.map(f => './' + f)])};
-self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting())); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('run-city-orbe-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
-self.addEventListener('fetch', e => { if (e.request.method !== 'GET') return; const u = new URL(e.request.url); if (u.pathname.endsWith('/')) u.pathname += 'index.html'; e.respondWith(caches.match(u.href, { ignoreSearch: true }).then(r => r || fetch(e.request))); });
-`);
-/* la escena registra el trabajador solo en lo armado (en el repositorio no existe sw.js) */
+/* Registrar el servicio antes de calcular su versión: la escena también pertenece a la caché. */
 const pagina = path.join(SALIDA, 'juego', 'orbe', 'index.html');
-fs.writeFileSync(pagina, fs.readFileSync(pagina, 'utf8').replace('</body>', `<link rel="manifest" href="../../manifest.webmanifest">
-<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('../../sw.js', { scope: '../../' }).catch(() => {}));</script>
-</body>`));
+fs.writeFileSync(pagina, fs.readFileSync(pagina, 'utf8').replace('</body>', `<link rel="manifest" href="../../manifest.webmanifest"><script src="../../pwa-iniciar.js"></script></body>`));
+const salidaPwa = correr(PY, ['-B', 'herramientas/pwa/preparar.py', SALIDA]);
+const version = salidaPwa.match(/versión ([a-f0-9]+)/)?.[1] || 'desconocida';
+const archivos = listar(SALIDA);
 let commit = 'desconocido'; try { commit = execFileSync('git', ['-C', RAIZ, 'rev-parse', '--short', 'HEAD']).toString().trim(); } catch { /* sin git */ }
 const motor = JSON.parse(fs.readFileSync(path.join(RAIZ, 'motor', 'VERSION.json'), 'utf8')).commit;
 fs.writeFileSync(path.join(SALIDA, 'VERSION.txt'), `Run-City=${commit}\nmotorcity=${motor}\narmado=${version}\n`);
