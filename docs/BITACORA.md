@@ -104,3 +104,6 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 - Carrera real de Orbe, transición, ramales y señales de ensayo; ZIP 15253431375, CI 46120349618 verde. Motor d46097d y Run City 867145f incorporan garaje de 17 vehículos + correr, jetpack, guardado, audio y cámara manual. CI ampliada 46120530442 en verificación; no publicar como aprobado antes del resultado. Documento maestro capítulo 15.
 
 - CI ampliada 46120530442 aprobada: selección real de 18 modos, jetpack, sonido, zoom, persistencia y carrera. Artefacto 15253801500 (527.163 B): https://github.com/juanfeliperico369-stack/Run-City/actions/runs/46120530442/artifacts/15253801500. Se incorpora main d4510eb conservando la entrada de Gemini y la segunda revisión de Claude central.
+
+## 28-nov-2026 · Novena entrega: Orbe y respuesta G-7
+- Hidrografía y 310 edificios, puente nivel 1 probado 82,57 m sin choque. CI 46121248274 verde, ZIP 15254032357. Cámara panorámica, cajas de colisión, palanca, garaje y HUD mejorados sobre revisión Gemini #10. CI de interfaz 46153496216 pendiente al registrar. Documento maestro capítulo 16, Eón.
