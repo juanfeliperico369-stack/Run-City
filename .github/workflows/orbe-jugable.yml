@@ -26,7 +26,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: juanfeliperico369-stack/motorcity
-          ref: 1635e16e967bed88a241091edc646c6c96fe501f
+          ref: 108e22099884b0cd7cd76f281e39acfba240005c
           path: _motor
           persist-credentials: false
       - uses: actions/setup-node@v4

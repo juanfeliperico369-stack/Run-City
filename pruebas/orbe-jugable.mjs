@@ -52,6 +52,33 @@ try{
     await page.locator('#pausa').tap();
     assert.deepEqual(errores,[]);assert.deepEqual(externos,[]);
     console.log('OK: carrera sobre Orbe, transición, distancia y salida continua',JSON.stringify({antes:antesCarrera.x,carrera:carrera.carrera,fin:{x:libre.x,z:libre.z,distancia:libre.distanciaUltima}}));
+    // Garaje real: selección por UI, no mutación del juego. Verificar 18 modos.
+    await page.locator('#pausa').tap();
+    const modos=['bike','foot','correr','quad','inline','skate','long','scooter','uni','trike','ebike','escooter','euc','moped','moto','auto','camion','jetpack'];
+    for(const id of modos){
+      await page.locator('#vehiculos').tap();
+      await page.locator('#garaje button[data-vehiculo="'+id+'"]').click();
+      await page.waitForFunction(id=>window.RUN_CITY_MOTOR.estado().vehiculo===id,id,{timeout:5000});
+    }
+    await page.keyboard.down('KeyJ');
+    await page.waitForFunction(()=>window.RUN_CITY_MOTOR.estado().vuelo>.3,undefined,{timeout:5000});
+    await page.keyboard.up('KeyJ');
+    await page.waitForFunction(()=>window.RUN_CITY_MOTOR.estado().vuelo===0,undefined,{timeout:10000});
+    await page.locator('#vehiculos').tap();await page.locator('#garaje button[data-vehiculo="bike"]').click();
+    await page.locator('#ajustes').tap();
+    await page.locator('#sonido').click();
+    await page.waitForFunction(()=>window.RUN_CITY_MOTOR.estado().sonido,undefined,{timeout:5000});
+    await page.locator('#sonido').click();
+    const previo=await estado();
+    await page.locator('#zoom').click();
+    await page.waitForFunction(z=>Math.abs(window.RUN_CITY_MOTOR.estado().camZoom-z)>.03,previo.camZoom,{timeout:5000});
+    await page.locator('#pausa').tap();
+    const punto=await estado();await page.locator('#guardar').click();
+    await page.waitForFunction(()=>window.RUN_CITY_MOTOR.estado().guardado,undefined,{timeout:5000});
+    await page.reload();await page.waitForFunction(()=>window.RUN_CITY_MOTOR?.estado().listo&&window.RUN_CITY_MOTOR.estado().guardado,undefined,{timeout:30000});
+    const recuperado=await estado();assert.ok(Math.hypot(recuperado.x-punto.x,recuperado.z-punto.z)<1e-6);assert.equal(recuperado.vehiculo,'bike');assert.equal(recuperado.distanciaUltima,punto.distanciaUltima);
+    assert.deepEqual(errores,[]);assert.deepEqual(externos,[]);
+    console.log('OK: 17 vehículos + correr, jetpack, sonido, zoom y guardado restaurado',JSON.stringify({vehiculos:modos.length,guardado:{x:recuperado.x,z:recuperado.z,distancia:recuperado.distanciaUltima}}));
     await page.screenshot({path:resolve(raiz,'captura-orbe.png')});
     console.log('OK: Orbe G-0 jugable, teclado, toque real, pausa, RCS1 y cero solicitudes externas',JSON.stringify({ini,fin}));
   }catch(e){console.error('Diagnóstico Orbe',errores,externos,await page.locator('#aviso').textContent().catch(()=>null),await estado().catch(()=>null));throw e;}

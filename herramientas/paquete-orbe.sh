@@ -28,7 +28,7 @@ from pathlib import Path
 from functools import partial
 import webbrowser
 raiz = Path(__file__).resolve().parent
-with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=str(raiz))) as servidor:
+with ThreadingHTTPServer(("127.0.0.1", 8765), partial(SimpleHTTPRequestHandler, directory=str(raiz))) as servidor:
     url = f"http://127.0.0.1:{servidor.server_port}/"
     print("Run City:", url, "\nCtrl+C para cerrar.")
     webbrowser.open(url)
@@ -41,12 +41,12 @@ Descomprime el paquete completo. Con Python 3 instalado, ejecuta:
   python iniciar.py
 o:
   python -m http.server 8080
-y abre http://localhost:8080/
+y abre http://localhost:8080/ (usa siempre el mismo origen para conservar guardados).
 No requiere descargar recursos externos al iniciar. No abrir index.html
 con file://: el navegador requiere HTTP para módulos y Workers.
 Controles: W / flecha arriba para avanzar, A/D para girar, S/espacio para
 frenar, V para cambiar bicicleta/a pie/correr, P para pausa. R entra/sale\nde carrera cuando estás sobre una ciclovía. A/D ajustan el carril;\n1–9 eligen desvío anunciado. En móvil
 hay botones de control. No es la APK ni la isla terminada: faltan arte,
-puentes físicos, tráfico, historia, 14 vehículos restantes y mecánicas avanzadas de carrera.
+puentes físicos, tráfico, historia, tráfico real y mecánicas avanzadas de carrera.\nGaraje: 17 vehículos originales y correr a pie. J activa el impulso del jetpack.\nOpciones: guardar, sonido y zoom; arrastra sobre el mundo para girar cámara.
 EOF
 printf 'motorcity=%s\nRun-City=%s\n' "$(git -C "$motor" rev-parse HEAD)" "$(git rev-parse HEAD)" > "$salida/VERSION.txt"
