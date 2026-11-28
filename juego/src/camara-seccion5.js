@@ -1,0 +1,47 @@
+/* Run City · la cámara única del § 5 del motor (motor/src/camara/camara.js, del Claude A) con la interfaz que ya usa el juego.
+   El motor trabaja en coordenadas de escena (x, y, z) con el rumbo 0 hacia +z; el juego, en las del sector (x, z al norte)
+   con el rumbo 0 al norte, y dibuja el norte en −z para que el mapa no quede al revés (como en un espejo). Aquí se traduce:
+   z de escena = −z del sector y rumbo del motor = π − rumbo del sector.
+   - paso(dt, e): un paso fijo de la cámara siguiendo al jugador (e: x, z, y, rumbo y velocidad en el sector);
+   - dibujar(alfa): pone la pose interpolada en la cámara de Three.js (aplicarPose) y devuelve la pose;
+   - yaw: hacia dónde mira la cámara, con la convención del juego (adelante en el sector = (−sen yaw, cos yaw));
+   - orbitarManual, ajustarZoom y centrar: los gestos y el botón ◎; entrarCarrera y salirCarrera: la persecución del § 6;
+   - los edificios armados son sus obstáculos (el brazo nunca entra a un edificio). */
+export class CamaraSeccion5 {
+  constructor({ Camara, aplicarPose, Obstaculos, camara3, terreno, aspecto }) {
+    this.obst = new Obstaculos();
+    this.motor = new Camara({ colisiones: this.obst, terreno: (x, zEscena) => terreno(x, -zEscena), aspecto });
+    Object.assign(this, { cam: camara3, aplicarPose, yaw: 0, pausaManualSeg: 0, _rev: -1, _colocada: false, enCarrera: false });
+  }
+  objetivo(e) {
+    const o = { x: e.x, y: e.y, z: -e.z, rumbo: Math.PI - e.rumbo, rapidez: Math.max(0, e.velocidad || 0) };
+    if (this.enCarrera) o.rumboVia = o.rumbo;
+    return o;
+  }
+  /* los obstáculos: los edificios ya armados del mundo, en coordenadas de escena; se rehacen solo cuando cambian */
+  obstaculosDe(mundo) {
+    if (mundo.nObs === this._rev) return; this._rev = mundo.nObs; this.obst.limpiar();
+    for (const o of mundo.edificios()) this.obst.agregar({ id: o.id, huella: o.huella.map(([x, z]) => [x, -z]), base_m: o.base, altura_m: o.alto });
+  }
+  set aspecto(a) { this.motor.aspecto = a; }
+  paso(dt, e) {
+    if (!this._colocada) { this.motor.colocar(this.objetivo(e)); this._colocada = true; }
+    this.motor.paso(dt, this.objetivo(e));
+  }
+  colocar(e) { this.motor.colocar(this.objetivo(e)); this._colocada = true; }
+  dibujar(alfa) {
+    const pose = this.motor.pose(alfa); this.aplicarPose(this.cam, pose);
+    const dx = pose.blanco.x - pose.ojo.x, dzSector = -(pose.blanco.z - pose.ojo.z);
+    if (Math.hypot(dx, dzSector) > 1e-3) this.yaw = Math.atan2(-dx, dzSector);
+    return pose;
+  }
+  get zoom() { return this.motor.zoom; }
+  get zoomObj() { return this.motor.zoomObj; }
+  get blanco() { return this.motor.blanco; }
+  orbitarManual(giro = 0, inclinar = 0) { if (giro) this.motor.girar(giro); if (inclinar) this.motor.inclinar(inclinar); }
+  ajustarZoom(d) { this.motor.acercar(d); }
+  centrar() { this.motor.centrar(); }
+  alEntrarCarrera() { this.enCarrera = true; this.motor.entrarCarrera(); }
+  alSalirCarrera() { this.enCarrera = false; this.motor.salirCarrera(); }
+  estado() { return this.motor.estado(); }
+}

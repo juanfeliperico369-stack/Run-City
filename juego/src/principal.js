@@ -8,6 +8,7 @@ import { MundoOrbe, CORTE } from './mundo.js';
 import { Jugador } from './jugador.js';
 import { Entrada } from './provisional/entrada.js';
 import { CamaraProvisional } from './provisional/camara.js';
+import { CamaraSeccion5 } from './camara-seccion5.js';
 import { Hud } from './hud.js';
 import { Sonido } from './sonido.js';
 import { Coleccionables } from './coleccionables.js';
@@ -53,16 +54,20 @@ async function iniciar() {
   hud.carga('Llamando a la editora de EMSAY…', 0.75);
 
   const vestuario = vestuarioDe(guardado.cos, cosmeticos);
-  const jugador = new Jugador({ escena, mundo, vehiculos, vestuario, x: inicio[0], z: inicio[1], rumbo: (prologo.inicio.rumbo_grados || 0) * Math.PI / 180 });
+  const jugador = new Jugador({ escena, mundo, vehiculos, vestuario, x: inicio[0], z: inicio[1], rumbo: (prologo.inicio.rumbo_grados || 0) * Math.PI / 180, pasoArcade: motor.pasoArcade });
   if (vehiculos.vehiculos.some(v => v.id === guardado.vehiculo)) jugador.cambiarVehiculo(guardado.vehiculo);
   const terreno = { getHeight: (x, z) => mundo.superficie(x, -z, 999).h, getNormal: (x, z) => { const e = 1.5, hx = terreno.getHeight(x + e, z) - terreno.getHeight(x - e, z), hz = terreno.getHeight(x, z + e) - terreno.getHeight(x, z - e); return new THREE.Vector3(-hx, 2 * e, -hz).normalize(); } };
   const colisiones = [];
-  const camara = motor.Camara ? new motor.Camara(camara3, { terreno, colisiones }) : new CamaraProvisional(camara3, { terreno, colisiones });
+  /* la cámara única del § 5 del motor (Claude A) si la copia la trae; si no, la anterior del motor o la provisional */
+  const s5 = motor.CamaraSeccion5;
+  const camara = s5 ? new CamaraSeccion5({ ...s5, camara3, terreno: (x, z) => mundo.superficie(x, z, 999).h, aspecto: innerWidth / innerHeight })
+    : motor.Camara ? new motor.Camara(camara3, { terreno, colisiones }) : new CamaraProvisional(camara3, { terreno, colisiones });
   /* § 5: base cenital y panorámica, mirando al norte al empezar. En vertical (celular parado) se ve poco a los lados:
      la cámara se aleja y abre el lente para que se vea la calle completa (y se recomienda girar el celular) */
   const vertical = () => innerHeight > innerWidth;
-  camara.zoom = camara.zoomObj = vertical() ? 0.28 : 0.46; camara.yaw = 0;
-  const ajustarLente = () => { if (vertical()) { camara3.fov = Math.max(camara3.fov, 66); camara3.updateProjectionMatrix(); } };
+  if (!s5) { camara.zoom = camara.zoomObj = vertical() ? 0.28 : 0.46; camara.yaw = 0; }
+  /* con la cámara del § 5, el lente lo decide el motor según la pantalla; con las anteriores, el juego lo abre en vertical */
+  const ajustarLente = () => { if (!s5 && vertical()) { camara3.fov = Math.max(camara3.fov, 66); camara3.updateProjectionMatrix(); } };
   const sonido = new Sonido(sonidos);
   sonido.activar(guardado.ajustes.sonido);
   const coleccionables = new Coleccionables({ escena, mundo, prologo, guardado });
@@ -72,7 +77,7 @@ async function iniciar() {
   let pausado = true, enPortada = true, menosMovimiento = guardado.ajustes.menosMovimiento;
   const guardar = () => { guardado.vehiculo = jugador.id; guardado.pos = [Math.round(jugador.e.x * 10) / 10, Math.round(jugador.e.z * 10) / 10]; G.guardar(guardado); };
   const tocarCamara = ({ giro = 0, inclinar = 0, zoom = 0, centrar = false }) => {
-    if (centrar) { camara.yaw = -jugador.e.rumbo; camara.pausaManualSeg = 0; if ('pitchOffset' in camara) camara.pitchOffset = 0; return; }
+    if (centrar) { if (s5) camara.centrar(); else { camara.yaw = -jugador.e.rumbo; camara.pausaManualSeg = 0; if ('pitchOffset' in camara) camara.pitchOffset = 0; } return; }
     if (giro || inclinar) { camara.orbitarManual(giro, inclinar); camara.pausaManualSeg = 2.5; }
     if (zoom) camara.ajustarZoom(zoom);
   };
@@ -125,6 +130,7 @@ async function iniciar() {
       if (mag < 0.12 || refYaw === null || Math.abs(Math.atan2(Math.sin(dir - refDir), Math.cos(dir - refDir))) > 0.7) { refYaw = camara.yaw; refDir = dir; }
       if (carrera.activa) carrera.paso(dt, ctrl);
       else jugador.paso(dt, ctrl, refYaw);
+      if (s5) camara.paso(dt, jugador.e);
       guardado.distancia_m += jugador.e.velocidad * dt;
     },
     dibujar(alfa, dtReal) {
@@ -132,7 +138,8 @@ async function iniciar() {
       cuadros++; if (ahora - fpsT > 1000) { fps = cuadros * 1000 / (ahora - fpsT); cuadros = 0; fpsT = ahora; }
       const p = carrera.activa ? carrera.dibujar(alfa, dtReal) : jugador.dibujar(alfa, dtReal);
       if (++pasosCamara % 8 === 0) { colisiones.length = 0; colisiones.push(...mundo.cajasCerca(p.x, p.z, 60)); }
-      if (!carrera.activa) {
+      if (s5) { camara.obstaculosDe(mundo); camara.dibujar(alfa); }
+      else if (!carrera.activa) {
         camara.actualizar(Math.min(dtReal, 0.05), jugador.objetivo(p));
         /* § 5 panorámica: la cámara del motor llega a 46 m como máximo; el juego alarga su brazo según el acercamiento
            (de lejos ≈ 85 m, a media ≈ 50 m, cerca ≈ tercera persona) hasta que llegue la cámara nueva del motor */
@@ -140,7 +147,7 @@ async function iniciar() {
         if (b) { camara3.position.sub(b).multiplyScalar(k).add(b); const hT = mundo.superficie(camara3.position.x, -camara3.position.z, 999).h; if (camara3.position.y < hT + 3) camara3.position.y = hT + 3; camara3.lookAt(b); }
       } else carrera.camara(dtReal);
       ajustarLente();
-      if (menosMovimiento) { camara3.fov = Math.min(camara3.fov, vertical() ? 66 : 48); camara3.updateProjectionMatrix(); }
+      if (menosMovimiento && !s5) { camara3.fov = Math.min(camara3.fov, vertical() ? 66 : 48); camara3.updateProjectionMatrix(); }
       CORTE.uCam.value.copy(camara3.position); CORTE.uJug.value.set(p.x, p.y + 1.0, -p.z);
       sol.position.set(p.x - 40, p.y + 120, -p.z + 70); sol.target.position.set(p.x, p.y, -p.z);
       mundo.actualizar(p.x, p.z);
@@ -166,7 +173,7 @@ async function iniciar() {
     }
   });
   jugador.alSaltar = () => sonido.tocar('jump'); jugador.alCaer = () => sonido.tocar('land');
-  function tam() { const w = innerWidth, h = innerHeight; render.setSize(w, h, false); camara3.aspect = w / h; camara3.updateProjectionMatrix(); $('girar').hidden = !(h > w && w < 500) || !!sessionStorage.getItem('girar-visto'); if (!$('girar').hidden) setTimeout(() => { $('girar').hidden = true; sessionStorage.setItem('girar-visto', '1'); }, 4000); }
+  function tam() { const w = innerWidth, h = innerHeight; render.setSize(w, h, false); camara3.aspect = w / h; camara3.updateProjectionMatrix(); if (s5) camara.aspecto = w / h; $('girar').hidden = !(h > w && w < 500) || !!sessionStorage.getItem('girar-visto'); if (!$('girar').hidden) setTimeout(() => { $('girar').hidden = true; sessionStorage.setItem('girar-visto', '1'); }, 4000); }
   addEventListener('resize', tam); tam();
   bucle.iniciar(); bucle.pausar();
   hud.carga('¡Listo!', 1); hud.listo();
@@ -179,7 +186,7 @@ async function iniciar() {
       listo: true, pausa: pausado, portada: enPortada, x: jugador.e.x, z: jugador.e.z, y: jugador.e.y, rumbo: jugador.e.rumbo, velocidad: jugador.e.velocidad, enSuelo: jugador.e.enSuelo,
       vehiculo: jugador.id, paginas: guardado.paginas, perdidas: guardado.perdidas.length, pistas: guardado.pistas.length, pasos: bucle.pasos, fps, camara: { yaw: camara.yaw, zoom: camara.zoom, x: camara3.position.x, y: camara3.position.y, z: camara3.position.z, fov: camara3.fov },
       barrio: mundo.barrioEn(jugador.e.x, jugador.e.z)?.id || null, sectores: [...mundo.sectores.keys()], triangulos: render.info.render.triangles, dibujos: render.info.render.calls,
-      memoria: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, carrera: carrera.estado(), mision: prologoJ.estado(), tema: tema.aplicados, sonido: sonido.estado, cicloviaCerca: !!mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5)
+      memoria: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, carrera: carrera.estado(), mision: prologoJ.estado(), tema: tema.aplicados, motor: motor.origen, fallos: bucle.fallos || 0, ultimoFallo: bucle.ultimoFallo ? String(bucle.ultimoFallo) : null, sonido: sonido.estado, cicloviaCerca: !!mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5)
     }),
     paginaMasCercana: () => coleccionables.masCercana(jugador.e),
     ...(new URLSearchParams(location.search).has('depurar') ? { _escena: escena, _mundo: mundo, _jugador: jugador, _render: render } : {}),

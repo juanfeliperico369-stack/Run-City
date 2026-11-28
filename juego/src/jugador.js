@@ -1,13 +1,13 @@
 /* Run City · el repartidor en el mundo abierto de Orbe: camina, corre y rueda en los 17 vehículos de Run Scooter.
    - El movimiento es relativo a la cámara (empujar hacia arriba avanza hacia donde se mira) y usa el paso arcade del § 12
-     (por ahora el provisional, con la interfaz del motor: juego/src/provisional/arcade.js).
+     (el pasoArcade del motor, fisica/arcade.js, que llega por parámetro; si la copia no lo trae, el provisional con la misma firma).
    - Las velocidades salen de contenido/run-city/vehiculos.json: a pie 3,5 m/s caminando y 7 corriendo; la bici a 11 m/s y
      los demás con su multiplicador de Run Scooter. Las subidas frenan a los de fuerza; la eléctrica no siente la subida.
    - Choca con los edificios (se desliza por la pared), no se mete al agua (salvo por los puentes) y salta.
    Estado en coordenadas del mapa (x al este, z al norte); en la escena el norte es −Z. */
 import { THREE } from './motor.js';
 import { crearPersonaje } from '../../comun/modelos/personaje.js';
-import { pasoArcade } from './provisional/arcade.js';
+import { pasoArcade as pasoProvisional } from './provisional/arcade.js';
 
 const angDif = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
 const limitar = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -15,8 +15,9 @@ const RADIO = { foot: 0.35, jetpack: 0.4, quad: 0.38, inline: 0.38, skate: 0.42,
 export const GRAVEDAD = 30, SALTO = 8.5;
 
 export class Jugador {
-  constructor({ escena, mundo, vehiculos, vestuario, x = 1350, z = 1085, rumbo = 0 }) {
+  constructor({ escena, mundo, vehiculos, vestuario, x = 1350, z = 1085, rumbo = 0, pasoArcade = null }) {
     Object.assign(this, { escena, mundo, vestuario });
+    this.pasoArcade = pasoArcade || pasoProvisional;   /* el del motor (fisica/arcade.js) o el provisional, con la misma firma */
     this.catalogo = new Map(vehiculos.vehiculos.map(v => [v.id, v]));
     this.e = { x, z, y: mundo.superficie(x, z).h, vy: 0, rumbo, velocidad: 0, enSuelo: true, fase: 0, tiempo: 0, impulsos: 0, freno: 0, giro: 0, chocando: 0, pendiente: 0 };
     this.prev = { ...this.e };
@@ -59,7 +60,11 @@ export class Jugador {
     const h0 = M.superficie(e.x, e.z, e.y).h, h1 = M.superficie(e.x + Math.sin(e.rumbo) * 2, e.z + Math.cos(e.rumbo) * 2, e.y).h, pend = limitar((h1 - h0) / 2, -0.4, 0.4);
     e.pendiente = pend;
     const tipo = this.vehiculo.tipo, k = this.vehiculo.id === 'ebike' && pend > 0 ? 1 : tipo === 'humano' || P.pie ? limitar(1 - 2 * pend, 0.72, 1.3) : limitar(1 - pend, 0.86, 1.24);
-    const n = pasoArcade({ x: e.x, z: e.z, velocidad: e.velocidad, rumbo: e.rumbo }, { avance, giro, freno }, dt, { velocidadMax: P.velocidadMax * k, pie: P.pie, manejo: P.manejo });
+    /* el paso del motor no admite ir por encima del máximo (lanza un error); el juego sí: al soltar «correr» o al pasar de una
+       bajada al plano, la velocidad baja suave. Se le da como máximo la velocidad actual y se escala el avance para que la
+       meta sea la misma (vmax · avance): mismas fórmulas, sin frenazos */
+    const vmax = P.velocidadMax * k, v0 = Math.max(0, e.velocidad), vTope = Math.max(vmax, v0);
+    const n = this.pasoArcade({ x: e.x, z: e.z, velocidad: v0, rumbo: e.rumbo }, { avance: avance * vmax / vTope, giro, freno }, dt, { velocidadMax: vTope, pie: P.pie, manejo: P.manejo });
     e.giro = (n.rumbo - e.rumbo) / dt; e.freno = freno ? Math.min(1, e.freno + dt * 6) : Math.max(0, e.freno - dt * 4);
     /* el agua no se pisa (salvo por un puente, o volando en el jetpack) */
     const enAire = !e.enSuelo && e.y > M.superficie(n.x, n.z, e.y).h + 1.5;

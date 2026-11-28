@@ -28,7 +28,11 @@ try {
   p.on('response', r => { if (r.status() >= 400) errores.push(r.status() + ' ' + new URL(r.url()).pathname); });
   p.on('requestfailed', r => errores.push('falló ' + new URL(r.url()).pathname + ' (' + (r.failure() || {}).errorText + ')'));
   const estado = () => p.evaluate(() => window.RUN_CITY.estado());
-  const esperar = (fn, arg, ms = 60000) => p.waitForFunction(fn, arg, { timeout: ms });
+  /* espera por estado; si se acaba el tiempo, dice si el bucle del motor se tragó un error (bucle.fallos) */
+  const esperar = (fn, arg, ms = 60000) => p.waitForFunction(fn, arg, { timeout: ms }).catch(async err => {
+    const f = await p.evaluate(() => { const e = window.RUN_CITY?.estado?.(); return e ? { fallos: e.fallos, ultimo: e.ultimoFallo } : null; }).catch(() => null);
+    throw new Error(err.message + (f && f.fallos ? '\n  el bucle tuvo ' + f.fallos + ' cuadros con error; el último: ' + f.ultimo : ''));
+  });
   const foto = async n => { if (capturas) await p.screenshot({ path: path.join(capturas, n + '.png') }); };
   /* todos los botones visibles: 44 px o más, el texto completo (sin «…» del navegador) y dentro de la pantalla (los de las
      listas que se desplazan pueden quedar abajo) */
@@ -55,6 +59,11 @@ try {
   for (const sel of ['#b-pausa', '#b-camara', '#b-saltar', '#b-correr', '#b-freno', '#b-vehiculo']) await dentro(sel);
   const e0 = await estado();
   assert.equal(e0.vehiculo, 'foot', 'se empieza a pie, como en Run Scooter');
+  /* lo que el motor ya trae se usa del motor (la copia de motor/ lo dice en VERSION.json) */
+  const V = JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'motor', 'VERSION.json'), 'utf8')).archivos || {};
+  if ('src/nucleo/bucle.js' in V) assert.equal(e0.motor.bucle, 'motor', 'el bucle de paso fijo es el del motor');
+  if ('src/fisica/arcade.js' in V) assert.equal(e0.motor.fisica, 'motor', 'el movimiento del § 12 es el del motor');
+  if ('src/camara/camara.js' in V) assert.equal(e0.motor.camara, 'motor § 5', 'la cámara es la única del § 5, la del motor');
   assert.ok(e0.sectores.length >= 4, 'los sectores cercanos cargaron: ' + e0.sectores);
   /* la cámara: panorámica, arriba del jugador y a la distancia justa (§ 5) */
   const dCam = Math.hypot(e0.camara.x - e0.x, e0.camara.y - e0.y, -e0.camara.z - e0.z);
@@ -150,8 +159,13 @@ try {
   await p.locator('#b-accion').tap();
   await esperar(() => window.RUN_CITY.estado().carrera === null, undefined, 10000);
   const fuera = await estado();
+  /* el aviso del final de la carrera, como todo texto de la interfaz, se lee completo */
+  const cortados = await p.evaluate(() => ['aviso', 'mision', 'dialogo-texto'].map(id => document.getElementById(id)).filter(el => el && el.getClientRects().length && el.scrollHeight > el.clientHeight + 1).map(el => el.id + ': «' + el.textContent + '»'));
+  assert.deepEqual(cortados, [], 'textos recortados: ' + cortados.join('; '));
   assert.ok(Math.hypot(fuera.x - enCarrera.x, fuera.z - enCarrera.z) < 40, 'se sale en el mismo punto del mundo abierto');
   await foto('06-salida');
+  const fin = await estado();
+  assert.equal(fin.fallos, 0, 'cuadros con error en el bucle: ' + fin.fallos + ' (' + fin.ultimoFallo + ')');
   assert.deepEqual(errores, [], 'errores en la página:\n' + errores.join('\n'));
   console.log(`✓ navegador (412 × 860): arranque, botones ≥ 44 px, teclado, palanca táctil, pausa real, garaje, bici a ${rapida.velocidad.toFixed(1)} m/s, cámara a ${dCam.toFixed(0)} m y la carrera en la ciclovía (${Math.round(enCarrera.carrera.distancia)} m, ${enCarrera.carrera.carriles} carriles)`);
 } finally { await nav.close(); await srv.cerrar(); }

@@ -29,13 +29,18 @@ export async function cargarMotor() {
      no se mezcla (con ella el juego quedaba con la cámara quieta y cargaba menos sectores) */
   const camara = await intentar(hay, ['../../motor/src/camara.js']);
   const camara5 = await intentar(hay, ['../../motor/src/camara/camara.js']);
+  const pose5 = camara5 && await intentar(hay, ['../../motor/src/camara/three.js']), geo5 = camara5 && await intentar(hay, ['../../motor/src/camara/geometria.js']);
   const bucle = await intentar(hay, ['../../motor/src/nucleo/bucle.js']);
   const escala = await intentar(hay, ['../../motor/src/nucleo/escala.js', '../../motor/src/escala.js']);
+  /* el movimiento arcade del § 12 (fisica/arcade.js): misma firma y mismas fórmulas que el provisional del juego */
+  const arcade = await intentar(hay, ['../../motor/src/fisica/arcade.js']);
   return {
     Camara: (camara && camara.CamaraCenitalInteligente) || null,
-    CamaraSeccion5: (camara5 && camara5.Camara) || null,
+    /* la cámara única del § 5, con lo que necesita para ponerse en Three.js y chocar con los edificios */
+    CamaraSeccion5: camara5 && camara5.Camara && pose5 && pose5.aplicarPose && geo5 && geo5.Obstaculos ? { Camara: camara5.Camara, aplicarPose: pose5.aplicarPose, Obstaculos: geo5.Obstaculos } : null,
     Bucle: (bucle && bucle.Bucle) || BucleProvisional,
     ESCALA: escala && escala.ESCALA,
-    origen: { camara: camara ? 'motor' : 'provisional', bucle: bucle ? 'motor' : 'provisional', commit: null }
+    pasoArcade: (arcade && arcade.pasoArcade) || null,
+    origen: { camara: camara5 && pose5 && geo5 ? 'motor § 5' : camara ? 'motor' : 'provisional', bucle: bucle ? 'motor' : 'provisional', fisica: arcade && arcade.pasoArcade ? 'motor' : 'provisional', commit: null }
   };
 }

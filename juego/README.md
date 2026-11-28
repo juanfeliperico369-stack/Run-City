@@ -38,20 +38,22 @@ juego/
 │   ├── prologo.js              las misiones de la editora: los pasos de prologo.json; los nombres y objetivos de
 │   │                           misiones-prologo.json, las notas de pistas-senor-lugares.json y las líneas de guion.json
 │   ├── tema.js                 los tokens de interfaz de comun/ui/temas.json (G‑5) como variables CSS
+│   ├── camara-seccion5.js      la cámara única del § 5 del motor con la interfaz del juego (sector ↔ escena)
 │   ├── hud.js, sonido.js, guardado.js, texturas.js
-│   └── provisional/            lo que el motor todavía no trae: entrada táctil, movimiento arcade (§ 12), cámara y bucle de respaldo
+│   └── provisional/            la entrada táctil (hasta pasar a Controles del motor) y los respaldos por si la copia
+│                               del motor no trae su pieza: movimiento arcade (§ 12), cámara y bucle
 ├── herramientas/               exportar el contenido de Run Scooter y el servidor local
 └── pruebas/                    las pruebas honestas (node juego/pruebas/todo.mjs)
 ```
 
-**Lo provisional** tiene la misma interfaz que su módulo del motor (o del PR de Codex) para cambiarlo en `motor.js` sin tocar el juego:
+**Del motor y provisional.** `juego/src/motor.js` lee `motor/VERSION.json` y usa del motor lo que la copia trae (la prueba del navegador comprueba que así sea):
 
-| Pieza | Provisional | La reemplaza |
+| Pieza | Hoy (motor `5f9ee75`) | Respaldo si la copia no la trae |
 |---|---|---|
-| Bucle de paso fijo | `provisional/bucle.js` | `motor/src/nucleo/bucle.js` (ya está en motorcity; falta traerlo) |
-| Movimiento arcade (§ 12) | `provisional/arcade.js` (`pasoArcade`, misma firma) | `motor/src/fisica/arcade.js` (PR #42 de Codex en motorcity) |
-| Entrada táctil y teclado | `provisional/entrada.js` | `motor/src/entrada/` (Claude A) |
-| Cámara de respaldo | `provisional/camara.js` (solo si el motor no trae cámara) | `motor/src/camara/` (Claude A, § 5) |
+| Bucle de paso fijo | `motor/src/nucleo/bucle.js` | `provisional/bucle.js` |
+| Movimiento arcade (§ 12) | `pasoArcade` de `motor/src/fisica/arcade.js`; el juego le da como tope la velocidad actual para que, al soltar «correr» o al salir de una bajada, la velocidad baje suave | `provisional/arcade.js` (misma firma) |
+| Cámara única (§ 5 y la persecución del § 6) | `Camara` de `motor/src/camara/camara.js`, por medio de `camara-seccion5.js` (traduce el sector, con el norte en −z, a la escena del motor y le da los edificios como obstáculos) | `CamaraCenitalInteligente` o `provisional/camara.js` |
+| Entrada táctil y teclado | `provisional/entrada.js` (el siguiente paso: `Controles` del motor) | — |
 
 ## Una sola fuente para cada cosa
 

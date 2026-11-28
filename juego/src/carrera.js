@@ -52,6 +52,7 @@ export class Carrera {
     this.s = 0; this.v = Math.max(J.velocidad, 6); this.carril = null; this.x = 0; this.y = 0; this.vy = 0; this.agachado = 0; this.tambaleo = 0; this.puntos = 0; this.paginas = 0; this.golpes = 0; this.bifurcacion = null; this.civico = 0; this.enRojo = 0; this.sCarrera = 0; this.t = 0;
     this.obst = []; this.proximoObst = 40; this.paginasRuta = []; this.proximaHilera = 25;
     this.prev = null; this.activa = true; this.trans = 0; this._ojo = null; document.body.classList.add('en-carrera');
+    if (this.camaraMotor && this.camaraMotor.alEntrarCarrera) this.camaraMotor.alEntrarCarrera();   /* la persecución del § 6 en la cámara del motor */
     this.vehiculo = this.jugador.vehiculo;
     this.hud.avisar('¡Carrera en ' + (t.nombre || 'la ciclovía') + '! Desliza ← → para cambiar de carril, ⤒ salta y ■ agáchate o frena');
     this.sonido.tocar('zone');
@@ -166,7 +167,7 @@ export class Carrera {
     this.jugador.prev = { ...J };
     this.hud.avisar('Fin de la carrera (' + motivo + '): ' + Math.round(this.sCarrera) + ' m, ' + this.paginas + ' páginas, ' + Math.round(this.puntos) + ' puntos');
     this.resultado = { distancia: Math.round(this.sCarrera), paginas: this.paginas, puntos: Math.round(this.puntos), civico: this.civico, motivo };
-    if (this.camaraMotor) { this.camaraMotor.yaw = -J.rumbo; this.camaraMotor.pausaManualSeg = 0; }
+    if (this.camaraMotor) { if (this.camaraMotor.alSalirCarrera) this.camaraMotor.alSalirCarrera(); else { this.camaraMotor.yaw = -J.rumbo; this.camaraMotor.pausaManualSeg = 0; } }
     this.alSalir?.(this.resultado);
   }
   dibujar(alfa, dt) {

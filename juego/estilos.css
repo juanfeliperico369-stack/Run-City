@@ -25,7 +25,7 @@ button:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
 #arriba-der { position: absolute; right: 10px; top: var(--seguro-arriba); display: flex; gap: 8px; align-items: flex-start; }
 #mision { position: absolute; left: 10px; top: calc(var(--seguro-arriba) + 86px); background: var(--panel); border-left: 4px solid var(--paginas); border-radius: 10px; padding: 5px 10px; max-width: 58vw; font-size: 13px; display: flex; flex-direction: column; pointer-events: none; }
 #mision-dist { color: var(--foco); font-variant-numeric: tabular-nums; }
-#aviso { position: absolute; left: 50%; transform: translateX(-50%); top: calc(var(--seguro-arriba) + 150px); background: var(--panel); border-radius: 12px; padding: 8px 14px; max-width: 86vw; text-align: center; max-height: 64px; overflow: hidden; pointer-events: none; }
+#aviso { position: absolute; left: 50%; transform: translateX(-50%); top: calc(var(--seguro-arriba) + 150px); background: var(--panel); border-radius: 12px; padding: 8px 14px; max-width: 86vw; text-align: center; pointer-events: none; }  /* crece con su texto: nada recortado */
 #b-accion { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--seguro-abajo) + 140px); background: var(--ciclovia); border-color: #f7f3e9; font-weight: 700; }
 #zona-palanca { position: absolute; left: 0; bottom: 0; width: 46vw; height: 42vh; }
 #palanca { position: absolute; left: calc(14px + 58px); bottom: calc(var(--seguro-abajo) + 4px); transform: translate(-50%, 0); border-radius: 50%; background: rgba(18, 24, 34, .45); border: 2px solid rgba(250, 248, 245, .45); pointer-events: none; }
