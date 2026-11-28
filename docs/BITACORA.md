@@ -89,3 +89,6 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 - PR #4 y #42 listos para revisión contra main por indicación central. Bucle oficial integrado en demo, CI 46119771804 verde. Diseño G-0 del PR #7 convertido a 24 sectores; CI 46119947038 verde después de corregir cruces. Motor c16b5f5 y Run City 46bec7e crean paquete ejecutable, nueva CI 46120062322 pendiente al redactar. Documento maestro capítulo 14.
 
 - Resultado final: Orbe · entrega jugable web 46120062322 verde, artefacto 15252864775 (512.691 B), teclado/táctil/pausa/RCS1 y cero solicitudes externas verificados. Descarga: https://github.com/juanfeliperico369-stack/Run-City/actions/runs/46120062322/artifacts/15252864775.
+
+## 28-nov-2026 · Octava entrega: carrera, vehículos, guardado y cámara
+- Carrera real de Orbe, transición, ramales y señales de ensayo; ZIP 15253431375, CI 46120349618 verde. Motor d46097d y Run City 867145f incorporan garaje de 17 vehículos + correr, jetpack, guardado, audio y cámara manual. CI ampliada 46120530442 en verificación; no publicar como aprobado antes del resultado. Documento maestro capítulo 15.
