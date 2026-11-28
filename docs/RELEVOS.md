@@ -22,14 +22,14 @@
 
 Tus carpetas: `motorcity/motor-v6/` (Motor City 6), y en `Run-City`: `motor/` (solo con `traer-motor.mjs`), `mundo/`, `pruebas/`, `herramientas/` y `docs/`. Revisas y unes los PR de todos.
 
-1. **F1, en `motorcity/motor-v6`:**
+1. **F1 (Orbe I), en `motorcity/motor-v6`:**
    - el bucle de paso fijo con interpolación y la pausa probada;
    - **la cámara del § 5**, con sus pruebas;
    - la entrada (esquemas, sensibilidad y la recomendación al girar);
    - los sectores por cercanía (con Codex), el sonido con el guardián y el guardado versionado.
 
    Revisa el código de Gemini (`motor-v6/`) antes de usarlo, con la skill `motor-city-revision-ia`.
-2. **Tráelo a `Run-City`** con `node herramientas/traer-motor.mjs` y arma el Centro de F1 con lo exportado de Run Scooter: su estilo, sus paletas y sus vehículos.
+2. **Tráelo a `Run-City`** con `node herramientas/traer-motor.mjs` y arma **la isla de Orbe** (plan § 4.0) con lo exportado de Run Scooter: su estilo, sus barrios y paletas, y sus 17 vehículos. Orbe es el campo de prueba de todo antes del valle (R11).
 3. **Coordina** a Gemini y Codex: sus encargos están en las secciones E y F.
 4. **Mide en un celular modesto** (o con el CPU 4× y 412 × 860). Publica web y APK al cerrar cada fase.
 
@@ -43,7 +43,7 @@ Tus carpetas: `juego/`, `comun/` y `contenido/run-city/`. Lo que necesites del m
    - **la carrera en la ciclorruta real** (§ 6), que conserva la sensación de Run Scooter;
    - las misiones, las 3 monedas y el creador de personaje.
 3. **La trama** (§ 7):
-   - EMSAY llega al valle desde Orbe;
+   - **el prólogo en Orbe** (F2): eres cartero de EMSAY, repartes y recoges páginas, llega la noticia de la sede en el valle y viajas, en una escena cinematográfica;
    - el Señor Lugares;
    - el registro en Las Bicis, el turismo, las entregas, el trabajo y la universidad, los skateparks y las carreras;
    - el escalafón de EMSAY hasta la Gran Vuelta al Valle.
@@ -81,8 +81,9 @@ Tu papel: el arte, la interfaz, los textos, el inventario del contenido, las ref
 |---|---|---|
 | G‑1 | **Las referencias:** continúa `docs/REFERENCIAS.md`, que ya tiene las del autor, las 13 de Turno Cero y las de los documentos. Busca más en `motorcity/docs/referencias/` y en los informes de cada juego. Para cada una, anota dónde aparece y **qué se toma**. | `docs/REFERENCIAS.md` |
 | G‑2 | **El inventario del contenido** de Run Scooter, EnCicla y El Metro, pasado a JSON: textos, misiones, diálogos, fichas y consejos. Cada uno con «se conserva», «se mejora» o «se deja». | `contenido/<juego>/*.json` + un resumen en `docs/planos/` |
+| G‑0 | **El diseño de Orbe:** el mapa de la isla, de unos 3 × 2 km, con sus barrios (las zonas de Run Scooter), la sede de EMSAY con su rotativa, la costa, el Malecón, el Puente del Río Mundo, las lomas, el puerto y el aeropuerto. Las vías y las ciclovías llevan la lógica de una ciudad real: anchos, cruces, semáforos y bifurcaciones. | `docs/orbe/diseno.md` + un plano en imagen (sin texto ni logos) |
 | G‑3 | **La dirección de arte de Run City:** el estilo de Run Scooter (paletas por tema que cambian por tramos) llevado al mundo abierto. Los materiales de Medellín en la versión plana y facetada, y la noche. **Sin texto ni logos.** | `docs/arte/direccion-run-city.md` + paletas en JSON |
-| G‑4 | **Una ficha visual por zona detallada,** empezando por el Centro: los hitos que deben reconocerse y su silueta. Las medidas no se inventan. | `docs/zonas/<zona>.md` |
+| G‑4 | **Una ficha visual por zona detallada del valle** (para F3, después de Orbe): los hitos que deben reconocerse y su silueta. Las medidas no se inventan. | `docs/zonas/<zona>.md` |
 | G‑5 | **La interfaz** de Run City y de los dos derivados sobre la misma base. Botones de 44 px o más, contraste AA, a 412 × 860 en vertical y horizontal, y que no tape la vista. | `comun/ui/` (diseño) + capturas |
 | G‑6 | **Los guiones**, como borradores para el autor: EMSAY llega desde Orbe; el Señor Lugares; Gómez y Las Bicis; Rosalba y El Transporte Público. | `contenido/*/guion.json` + `.md` |
 | G‑7 | **La revisión visual** de cada versión que se publique. | `docs/revisiones/AAAA-MM-DD-gemini.md` |
@@ -93,7 +94,8 @@ Tu papel: lo técnico pesado. **Nada de subir a `main`:** tus ramas son `ia/code
 
 | # | Encargo | Entrega | Cómo se acepta |
 |---|---|---|---|
-| X‑1 | **La red de ciclorrutas para la carrera:** del Motor del Valle y OSM a un grafo con trazado, ancho, pendiente, **cruces con calles** (semáforo o cebra) y bifurcaciones. Cada dato con su fuente y su nivel de confianza. Empieza por el Centro. | `mundo/tuberia/red_ciclo.py` → `mundo/sectores/` | cotejado contra OSM en 20 puntos |
+| X‑0 | **Orbe en datos:** del diseño de Gemini (G‑0) a sectores **con el mismo formato que el valle**: la red vial, las ciclovías como grafo con cruces y bifurcaciones, las pendientes, los barrios y los hitos. Va con una herramienta para editarlo y validarlo. | `mundo/orbe/` + `mundo/tuberia/orbe.py` | la validación de geometría en verde: nada encima de las vías y la red continua |
+| X‑1 | **La red de ciclorrutas del valle para la carrera** (F3): del Motor del Valle y OSM a un grafo con trazado, ancho, pendiente, **cruces con calles** (semáforo o cebra) y bifurcaciones. Cada dato con su fuente y su nivel de confianza. Empieza por el Centro. | `mundo/tuberia/red_ciclo.py` → `mundo/sectores/` | cotejado contra OSM en 20 puntos |
 | X‑2 | **Los sectores del mundo:** la red vial, las huellas y alturas, el relieve, y los hitos de las 12 zonas, empaquetados por sector. | `mundo/tuberia/empaquetar.py` | cada sector de 200 KB o menos |
 | X‑3 | **El cargador por cercanía** en el motor. | `motorcity/motor-v6/src/sectores.js` | 0 sectores visibles pendientes a los 2 s, a 30 km/h |
 | X‑4 | **La física con escala real:** a pie, la bici y los vehículos de Run Scooter llevados a escala real; y trenes, cables y tranvía sobre su recorrido. | `motorcity/motor-v6/src/fisica/` | fórmulas con su fuente; pruebas con valores conocidos |

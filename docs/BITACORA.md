@@ -2,7 +2,15 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
-## 28-nov-2026 · Los planes (Claude) · esperan la luz verde del autor
+## 28-nov-2026 · Los planes, adaptados: Orbe primero (Claude) · esperan la luz verde del autor
+- **El autor pidió** que la prueba no sea el Centro sino **Orbe**, la isla de EMSAY: allí empieza la historia, y cuando EMSAY abre sede en el valle el personaje viaja allá. Orbe es el campo de prueba de todo antes de escalar al valle.
+- **Qué se adaptó:**
+  - el plan: la decisión R11, el § 4.0 sobre Orbe, la historia con el prólogo en Orbe y las fases F1–F2 en Orbe y F3–F4 en el valle;
+  - los relevos: G‑0, el diseño de Orbe, y X‑0, Orbe en datos;
+  - el plano de Run Scooter: sus zonas son los barrios de Orbe;
+  - el README.
+
+## 28-nov-2026 · Los planes (Claude)
 - **Lo que pidió el autor:** Run City como juego central sin marcas, que es el nuevo Run Scooter, sobre el motor único Motor City; EnCicla y El Metro como juegos derivados sobre el mismo mundo. Antes de crear, los planes terminados y explicados («termina los planes, pero no inicies a crear […] ahí sí te daré la luz verde»).
 - **Qué se escribió (solo planeación, sin código del juego ni del motor):**
   - `docs/PLAN-RUN-CITY.md`: el plan que manda, con:

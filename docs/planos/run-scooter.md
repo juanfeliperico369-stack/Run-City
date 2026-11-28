@@ -87,12 +87,14 @@
 - Puente sobre el río;
 - y las carreteras: Costa, Desierto, Nevado y Bosque de lagos.
 
-**En Run City** son **los temas que cambian por tramos** en lo genérico del valle (plan § 4). Las de carretera van a las afueras: Barbosa, Caldas y las vías a Santa Elena y a Las Palmas.
+**En Run City:**
+- **son los barrios de Orbe**, la isla de EMSAY donde empieza el juego (plan § 4.0, decisión R11). Las de carretera son las afueras de la isla;
+- en el valle, después, son **los temas que cambian por tramos** en lo genérico.
 
 **Las 112 «Páginas perdidas de EMSAY»:** «La rotativa en blanco», «Las palabras se fueron a rodar»… **Son la trama principal de Run City** (R3):
-- **la historia:** EMSAY llega al valle desde Orbe, y las páginas se perdieron en el valle;
+- **la historia:** empieza en **Orbe** con el prólogo (la rotativa en blanco y las páginas perdidas). Sigue en el valle cuando EMSAY abre allí su sede nueva;
 - **cómo se juegan:** recogerlas hace avanzar la historia, como en Run Scooter;
-- **qué se exporta:** los textos tal cual a `contenido/run-city/paginas.json`. Las referencias a lugares de Orbe (el Malecón, Pequeña Lagos, la Avenida Neón) se conservan como **recuerdos de Orbe**.
+- **qué se exporta:** los textos tal cual a `contenido/run-city/paginas.json`. Los lugares de Orbe que nombran (el Malecón, Pequeña Lagos, la Avenida Neón, el Puente del Río Mundo) **son sitios de la isla que se pueden visitar**.
 
 **Las misiones, el reto diario y los logros** (`checkMissions`, `claimDaily`): se exportan como el tablero de misiones de Run City.
 

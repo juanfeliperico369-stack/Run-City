@@ -16,6 +16,9 @@
 **El agregado** (28‑nov):
 > «Los nombres de EnCicla y El Metro los tendrán obviamente sus nuevos juegos, y bueno, recuerda craquear bien la ciudad, hacer bien la cámara que pido, optimizar bien el mapa, hacer una muy buena jugabilidad, y eso implica que la velocidad de cualquier vehículo o personaje en caminata o corriendo [no] se sienta lento: debe haber fluidez como ya lo hace el videojuego de EnCicla con su forma arcade. Recuerda no iniciar aún hasta dar luz verde.»
 
+**Orbe primero** (28‑nov):
+> «En vez de hacer la prueba en el Centro, mejor hagámoslo en la isla Orbe: creemos ese mundo ficticio que será el punto de partida como prueba, y seguirá para que la historia avance. Inicias allí en Orbe y ves cómo todo evoluciona al valle con la noticia de que EMSAY abrirá sede en el Valle de Aburrá y necesita los nuevos carteros allí, y ahí es donde el personaje viaja al valle y es nuevo allí y tiene que aprender de la ciudad y las áreas metropolitanas del valle. De esa forma se cierra y abre la historia de forma verosímil y cinematográfica, y de paso en Orbe probamos en realidad lo que vamos a hacer con todo esto, para que luego ahora sí podamos escalar a esas zonas del valle y terminar de craquear y hacer jugable todo el valle. Así vamos por las fases, conseguimos buen feedback y aprendemos para hacer después bien los nuevos juegos de EnCicla y el Metro, y el final, que será con Turno Cero.»
+
 ## 2. Las decisiones (confirmadas por el autor)
 
 | # | Decisión |
@@ -30,6 +33,7 @@
 | R8 | **Turno Cero va después.** Run City es el puente: cuando el motor nuevo esté probado, Turno Cero se reconstruye encima, y sus juegos de prueba (Mandados, Carreras, Extremo…) se adaptan con él, no por aparte. |
 | R9 | **Las referencias mandan en cómo se ve y se siente** (§ 9). Se buscan más en los repositorios mientras se avanza. |
 | R10 | **Nada se siente lento.** Caminar, correr y cada vehículo se mueven con la fluidez arcade de EnCicla, que es la vara: arranque rápido, giro ágil y sensación de velocidad con escala real. Además, **la ciudad bien craqueada** (vías, ciclorrutas y edificios sin cruces imposibles, con sus medidas), **el mapa optimizado** y **la cámara del § 5**. |
+| R11 | **Orbe primero.** El juego empieza en **Orbe**, la isla ficticia de EMSAY. Es el punto de partida de la historia y **el campo de prueba de todo**: el motor, la cámara, la sensación, la carrera, las misiones y las monedas. Cuando funcione y tenga buena respuesta, la historia viaja al valle («EMSAY abre sede en el Valle de Aburrá y necesita nuevos carteros»). Después se escala a las zonas del valle, luego a todo el valle, después a EnCicla y El Metro, y al final a Turno Cero. |
 
 **Lo propone Claude** (si el autor no dice otra cosa): **EnCicla y El Metro se construyen en este mismo repositorio** (`ediciones/encicla` y `ediciones/metro`), cada uno con su propia APK. Así comparten el mundo y los sistemas sin más copias.
 
@@ -41,7 +45,9 @@ Run-City/
 ├── motor/                         copia EXPORTADA del motor (herramientas/traer-motor.mjs); no se edita; la CI comprueba su huella
 ├── comun/                         lo que comparten los 3 juegos: personaje y creador, vehículos (los 14 de Run Scooter),
 │                                  la carrera en la ciclorruta, misiones, monedas, guardado, interfaz y sonido
-├── mundo/                         el valle único: datos por sector, zonas detalladas, reglas genéricas y temas de Run Scooter
+├── mundo/                         el mundo único, en dos partes con el mismo formato de sectores:
+│   ├── orbe/                      la isla de EMSAY, DISEÑADA (no sale de datos reales) con la lógica de una ciudad real
+│   └── valle/                     el Valle de Aburrá, CRAQUEADO de datos reales (zonas detalladas, lo genérico y los temas)
 ├── juego/                         RUN CITY: la trama de EMSAY, el Señor Lugares, Las Bicis y El Transporte Público, las 3 monedas
 ├── ediciones/encicla/             EL JUEGO ENCICLA: Gómez, su trama de trabajo, sus oficios y el escalafón; solo hojas
 ├── ediciones/metro/               EL JUEGO EL METRO: Rosalba, su trama, trenes, cables, tranvía y buses; solo créditos con bonificaciones
@@ -62,6 +68,28 @@ Run-City/
 - Presupuestos de un celular modesto: 30 fps o más, 150 MB de memoria o menos, ningún cuadro de más de 100 ms al cargar, 5 s o menos para jugar.
 
 ## 4. El mundo único (el mismo para los 3 juegos)
+
+### 4.0 Orbe, la isla de EMSAY (el punto de partida y la prueba)
+- **Qué es:** una isla lejana, fuera de Colombia, con autonomía propia: «la ciudad donde caben todas las ciudades» de Run Scooter. Allí está la **sede central de EMSAY** con su rotativa.
+- **Su mapa se diseña, no se craquea.** Es compacto (unos 3 × 2 km, por proponer) y **se hace con la lógica de una ciudad real**: vías con su ancho, andenes, ciclovías con cruces, semáforos, bifurcaciones y tramos que se angostan, pendientes y una costa. Así prueba exactamente lo que después necesita el valle.
+- **Sus barrios son las zonas de Run Scooter**, cada uno con su paleta y su clima (`docs/planos/run-scooter.md` § 4):
+  - la Portada y las Sesiones (el centro editorial);
+  - la Edición Neón (el barrio de noche);
+  - el Malecón (la playa), Pequeña Lagos y la Avenida Neón;
+  - el Puente del Río Mundo, el Bosque nublado y la Finca cafetera (las lomas);
+  - y las carreteras de Costa, Desierto, Nevado y Bosque de lagos (afuera).
+- **Allí se prueba todo antes del valle:**
+  - el motor nuevo y la cámara del § 5;
+  - la sensación del § 12;
+  - los 17 vehículos;
+  - la carrera en la ciclovía del § 6;
+  - las entregas y las páginas;
+  - los sectores y la carga;
+  - la interfaz y los controles;
+  - el guardado.
+- **Por dónde se sale al valle:** el puerto y el aeropuerto de Orbe, para el viaje cinematográfico (§ 7).
+
+### 4.1 El Valle de Aburrá (después de Orbe)
 
 - **El Valle de Aburrá completo, de Barbosa a Caldas, libre desde el principio.** La historia te va llevando de norte a sur, sin muros.
 - **Las 12 zonas detalladas** (Centro, Eje Cívico, Parques del Río, Atanasio Girardot, Distrito Norte, Ciudad del Río, Puente de la 4 Sur, Poblado, Cerro Nutibara, Comuna 13, Tranvía de Ayacucho y Santo Domingo):
@@ -103,17 +131,23 @@ Run-City/
 
 ## 7. Las historias
 
-**Run City (trama principal: la de Run Scooter, en el valle):**
-1. **Acto 1:**
-   - EMSAY llega al valle desde Orbe;
-   - creas tu personaje; el Señor Lugares te recibe;
-   - te registras en Las Bicis para tu primera bici;
-   - el turismo te invita a conocer la ciudad.
+**Run City (trama principal: la de Run Scooter, que empieza en Orbe y sigue en el valle):**
+0. **Prólogo en Orbe** (el campo de prueba, jugable de punta a punta):
+   - creas tu personaje: eres **cartero de EMSAY en Orbe**;
+   - la rotativa amaneció en blanco y «las palabras se fueron a rodar»: repartes, recoges **páginas** y corres por las ciclovías de la isla;
+   - te guía alguien de EMSAY en Orbe (la editora, o el personaje que el autor elija);
+   - **la noticia:** «EMSAY abrirá sede en el Valle de Aburrá y necesita nuevos carteros allí»;
+   - **te escogen y viajas.** Es una escena cinematográfica: el puerto o el avión. Por proponer: llegar volando y bajar por Las Palmas viendo el valle de noche.
+1. **Acto 1, el recién llegado:**
+   - en el valle eres nuevo: el **Señor Lugares**, que conoce toda la ciudad, te recibe;
+   - te registras en **Las Bicis** para tu primera bici y conoces **El Transporte Público**;
+   - el turismo te invita a conocer la ciudad y las áreas metropolitanas;
+   - aparecen las **hojas** y los **créditos**.
 2. **Acto 2, la vida en la ciudad:**
-   - repartes para EMSAY: las **páginas de revista** hacen avanzar la historia;
+   - repartes para la sede nueva de EMSAY, y las **páginas** hacen avanzar la historia;
    - vas al trabajo o a la universidad en tu bici o en la de Las Bicis;
-   - los skateparks, las carreras, las estaciones de Las Bicis y El Transporte Público, y moverte con los 14 vehículos;
-   - las **hojas** (Las Bicis) y los **créditos** (El Transporte Público) compran otras cosas, como los implementos de seguridad, que sirven de verdad en el juego.
+   - los skateparks, las carreras, las estaciones y moverte con los 17 vehículos;
+   - las hojas y los créditos compran otras cosas, como los implementos de seguridad, que sirven de verdad en el juego.
 3. **Acto 3:**
    - subes en el escalafón de EMSAY por niveles y metas, y recorres el valle de Barbosa a Caldas;
    - al final, diseños exclusivos y la «Gran Vuelta al Valle».
@@ -168,14 +202,16 @@ El contenido se pasa a JSON. El código no se copia: se rehace limpio sobre Moto
 
 | Fase | Qué se entrega, jugable al final de cada una |
 |---|---|
-| **F0 · La base** | este plan, los relevos, la estructura, `traer-motor.mjs`, la CI y el plano de Run Scooter |
-| **F1 · El motor, la cámara y el Centro** | Motor City 6: el bucle fijo, la cámara del § 5, la entrada, los sectores y el sonido. El Centro con sus vías y ciclorrutas reales, al estilo Run Scooter. A pie, en bici y en los otros vehículos exportados. Web y APK. |
-| **F2 · La carrera en la ciclorruta** | el § 6 completo |
-| **F3 · La historia de Run City** | el acto 1 jugable, las 3 monedas y el creador de personaje |
-| **F4 · Todo el valle** | las 12 zonas y lo genérico, Las Bicis y El Transporte Público, y los actos 2 y 3 |
-| **F5 · EnCicla y El Metro** | las dos APK derivadas |
-| **F6 · Turno Cero** | reconstruido sobre Motor City 6, con sus juegos de prueba adaptados |
+| **F0 · La base** | este plan, los relevos, la estructura, `traer-motor.mjs`, la CI y los planos |
+| **F1 · Orbe I: el motor nuevo en la isla** | Motor City 6: el bucle fijo, la cámara del § 5, la entrada personalizable, la física con la sensación del § 12, el sonido y el guardado. **La isla de Orbe diseñada**, con sus barrios al estilo Run Scooter. Caminar, correr y los 17 vehículos. Web y APK. |
+| **F2 · Orbe II: la carrera y el prólogo** | la carrera en las ciclovías de Orbe (§ 6), las entregas y las páginas, el creador de personaje y **el prólogo completo**, hasta la noticia y el viaje cinematográfico. **Muestra al autor y retroalimentación.** |
+| **F3 · El valle I: la llegada** | lo aprendido en Orbe, llevado al valle. El craqueo (§ 13) de las primeras zonas, por donde llega el personaje (por proponer: el Centro y la bajada por Las Palmas). El Señor Lugares, Las Bicis, El Transporte Público y las 3 monedas. El acto 1. |
+| **F4 · El valle II: todo el valle** | las 12 zonas y lo genérico de Barbosa a Caldas, libre; los actos 2 y 3 |
+| **F5 · EnCicla y El Metro** | las dos APK derivadas, hechas con lo aprendido |
+| **F6 · Turno Cero** | reconstruido sobre Motor City 6, con sus juegos de prueba adaptados, según sus referencias |
 | **F7 · Pulir y publicar** | pruebas con personas, accesibilidad, tiendas y registro en la DNDA |
+
+**Al final de cada fase:** web y APK para probar en el celular, una muestra al autor y lo aprendido anotado en la bitácora antes de pasar a la siguiente.
 
 ## 11. Las reglas (para todas las IA)
 
@@ -230,6 +266,12 @@ En la carrera se conserva la velocidad de Run Scooter (`vEst`), que sube con la 
 
 ## 13. Craquear y optimizar la ciudad
 
+**Primero Orbe (diseñado).** Su mapa se dibuja con las mismas reglas y en **el mismo formato de sectores** que el valle:
+- vías con ancho, ciclovías con cruces y bifurcaciones, y pendientes;
+- nada encima de las calles.
+
+Así, la carrera, la carga y la cámara que funcionen en Orbe funcionan igual en el valle. Lo que sigue es para **el valle (craqueado de datos reales)**:
+
 1. **La fuente:** el Motor del Valle (`BicicletasUno/motor-valle`). Trae la ley de soberanía vial (`sanear.py`), las cotas y pendientes (`rasante.py`) y los anchos reales (`anchos.json`). Se le suma la red de ciclorrutas como grafo (`11-red` del motor y X‑1 de Codex).
 2. **Las reglas del craqueo:**
    - ningún edificio sobre una vía ni sobre el agua;
@@ -268,4 +310,5 @@ En la carrera se conserva la velocidad de Run Scooter (`vEst`), que sube con la 
 | Un celular modesto | Los presupuestos del § 3, medidos en cada fase. El regulador de calidad baja el detalle, nunca la fluidez. |
 | Varias IA a la vez | Carpetas por dueño, todo por PR, y solo el Claude central une |
 | Datos con licencia dudosa | Solo fuentes abiertas, con su atribución. Lo dudoso espera al autor. |
+| Que Orbe se vuelva un juego aparte que no escala al valle | Orbe usa el mismo motor, el mismo formato de sectores y las mismas reglas de vías que el valle. Lo único distinto es de dónde salen los datos (diseño en vez de craqueo). |
 | Perder lo que ya funciona | Los juegos actuales siguen publicados, y los guardados se importan con migración |
