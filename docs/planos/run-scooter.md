@@ -48,6 +48,7 @@
 - Los de motor (14 a 16) van por la calle; los demás, por andenes, ciclorrutas y parques.
 - El jetpack va con sus reglas de altura.
 - La sensación cumple la R10 del plan: nada se siente lento.
+- **Los vehículos acuáticos** para Guatapé (kayak, bote de pedales, lancha…) son **nuevos**: se diseñan con el mismo estilo (R13).
 
 ## 3. La carrera (lo que se conserva y cómo se lleva a la vía real)
 

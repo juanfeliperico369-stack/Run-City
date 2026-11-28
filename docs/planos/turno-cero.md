@@ -4,6 +4,7 @@
 > **La decisión del autor** (R8): Run City es el puente. **Se tira cómo está construido Turno Cero** y se rehace sobre Motor City 6 con estos planos. Sus juegos de prueba se adaptan **junto con él**, no por aparte. **Turno Cero vive solo en `motorcity`** y nunca entra a los juegos de familia.
 
 ## 1. Lo que se lleva (a revisar en F6 con el autor y sus referencias)
+- **El lugar central** (R14): **Manhattan.** El valle y sus alrededores, incluido Guatapé, son secundarios, y así se quedan.
 - **La premisa:** un *thriller* de conducción, espionaje y crimen organizado, 18+ y todo ficción, en un planeta donde se unen ciudades (Nueva York, Medellín y el valle, Guatapé).
 - **Las referencias del autor:** GTA (San Andreas, Chinatown Wars, 2), Reckless Getaway 2, Free Gear y Sprint Club Nitro para las carreras retro, Driver y Burnout para la conducción (ver `docs/REFERENCIAS.md`).
 - **Las carreras retro pseudo‑3D** (`MC.Pista`, `47-pista`), como su propio modo.
