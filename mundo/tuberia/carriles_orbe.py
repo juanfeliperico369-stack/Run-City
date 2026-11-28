@@ -12,10 +12,10 @@ def lateral(a,b,offset,transicion=25):
     l=math.dist(a,b)
     if l<=2*transicion+5:raise ValueError('corredor corto')
     dx,dz=(b[0]-a[0])/l,(b[1]-a[1])/l
-    # El arranque recto en los primeros 3 m conserva la unión de nodos.
-    # No se duplican puntos y las rampas laterales son graduales.
+    # Las rampas laterales nacen del nodo compartido. No hay un segundo
+    # cruce sin nodo en la boca de acceso.
     puntos=[list(a)]
-    for d,o in [(3,0),(transicion,offset),(l-transicion,offset),(l-3,0)]:
+    for d,o in [(transicion,offset),(l-transicion,offset)]:
         puntos.append([a[0]+dx*d-dz*o,a[1]+dz*d+dx*o])
     puntos.append(list(b))
     return puntos
