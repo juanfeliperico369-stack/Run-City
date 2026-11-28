@@ -219,3 +219,6 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
 ## 28-nov-2026 · Reconciliación de ramas (Eón)
 - #14 actualizado con main 0bb934e, conservados cambios de Claude A y comprobaciones offline de Eón; revisión central pendiente.
+
+## 28-nov-2026 · Relevo Gemini/Antigravity (Eón)
+- PR #18: G-6 reconciliado con #17, G-7 ocho capturas CPU4× y hallazgos (HUD inferior a meta, 404, FPS instantáneos bajos); referencia G-5 compacta en CI. Ramas #14/#45 reconciliadas con main; capítulo 25 firmado.
