@@ -135,14 +135,16 @@ export async function iniciar({ datos }) {
   /* ---- el dibujo de cada cuadro ---- */
   const hud = { barrio: '', vel: '', carrera: null, freno: null, impulso: null, carga: 'Cargando Orbe…', cuadros: 0 };
   /* lo que impide seguir cargando, dicho al jugador: el trabajador caído, un sector que hace falta y no llegó (ya con su
-     reintento: sin red o el servidor falló) o datos de la isla que no se pueden armar. Nada de eso se arregla esperando. */
+     reintento: sin red o el servidor falló) o datos de la isla que no se pueden armar. Sin red, la isla vuelve a pedirlo
+     sola (cada 8 s y al volver la conexión) y «Reintentar» lo pide ya, sin recargar; lo demás necesita recargar. */
   function fallaCarga(e) {
     const c = e.carga;
-    if (c?.fatal) return 'No se pudo cargar la isla: el cargador se detuvo.';
-    if (c?.faltantes?.some(id => c.fallos.includes(id))) return 'No se pudo cargar esta parte de la isla. Revisa la conexión y toca Reintentar.';
-    if (e.errores?.length) return 'No se pudo cargar la isla: hay un error en sus datos.';
+    if (c?.fatal) return { tipo: 'cargador', texto: 'No se pudo cargar la isla: el cargador se detuvo. Toca Reintentar.' };
+    if (c?.faltantes?.some(id => c.fallos.includes(id))) return { tipo: 'red', texto: 'No se pudo cargar esta parte de la isla. Se vuelve a intentar sola; también puedes tocar Reintentar.' };
+    if (e.errores?.length) return { tipo: 'datos', texto: 'No se pudo cargar la isla: hay un error en sus datos.' };
     return null;
   }
+  let reintentoEn = 0;   // cuándo vuelve a pedir sola lo que no llegó por la red
   const poner = (clave, el, f, v) => { if (hud[clave] !== v) { hud[clave] = v; f(el, v); } };
   let cuadros = 0, ultimoCandidato = 0, hayCandidato = false;
   const medidas = { cuadros: 0, dentro: 0, fuera: 0, tapado: 0, tiempos: [], ultimo: 0 };
@@ -182,7 +184,10 @@ export async function iniciar({ datos }) {
     poner('freno', $('freno'), (el, v) => { el.hidden = !v; }, !aPie(V()) && listo);
     poner('impulso', $('impulso'), (el, v) => { el.hidden = !v; }, V().id === 'jetpack' && !carrera);
     $('carga').hidden = listo || pausa;
-    poner('carga', $('cargaTexto'), (el, v) => { el.textContent = v; $('reintentar').hidden = !falla; }, listo ? '' : falla || 'Cargando Orbe…');
+    poner('carga', $('cargaTexto'), (el, v) => { el.textContent = v; $('reintentar').hidden = !falla; }, listo ? '' : falla?.texto || 'Cargando Orbe…');
+    if (falla?.tipo !== 'red') reintentoEn = 0;
+    else if (!reintentoEn) reintentoEn = performance.now() + 8000;
+    else if (performance.now() > reintentoEn) { reintentoEn = performance.now() + 8000; mundo.cargador.reintentar(); }
     if (carrera) pintarCarrera();
   }
   function pintarCarrera() {
@@ -230,8 +235,13 @@ export async function iniciar({ datos }) {
     const ok = escribirPartida();
     $('guardar').textContent = ok ? (guardado.persistente ? 'Guardado ✓' : 'Guardado (solo esta vez)') : 'No se pudo guardar'; return ok;
   }
-  /* Reintentar: guarda dónde iba (si ya jugaba, en el suelo y fuera de la carrera; al volver se valida otra vez) y recarga */
-  $('reintentar').onclick = () => { if (jugo && !carrera && vuelo === 0) escribirPartida(); location.reload(); };
+  /* Reintentar: sin red, vuelve a pedir lo que falta sin recargar (motor: CargadorSectores.reintentar). Si el cargador se
+     cayó o los datos fallan, guarda dónde iba (si ya jugaba, en el suelo y fuera de la carrera; al volver se valida) y recarga */
+  $('reintentar').onclick = () => {
+    if (fallaCarga(estadoMundo)?.tipo === 'red' && mundo.cargador.reintentar()) { reintentoEn = performance.now() + 8000; return; }   // en el sitio
+    if (jugo && !carrera && vuelo === 0) escribirPartida(); location.reload();
+  };
+  addEventListener('online', () => { if (fallaCarga(estadoMundo)?.tipo === 'red') mundo.cargador.reintentar(); });
   /* el prólogo de Claude B (juego/index.html) es otra escena: se guarda dónde iba, como al reintentar, y se va */
   $('oPrologo').onclick = () => { if (listo && !carrera && vuelo === 0) escribirPartida(); location.href = new URL('../', location.href).href; };
   function avisar(texto, aplicar) {

@@ -70,5 +70,18 @@ try{
     const r=await page.evaluate(()=>{window.gananciasPrueba.length=0;document.querySelector('#pausa').click();return {pausa:window.RUN_CITY_MOTOR.estado().pausa,ganancia:window.gananciasPrueba.slice()};});
     assert.equal(r.pausa,true);assert.ok(r.ganancia.includes(0),'la pausa debe programar silencio antes del siguiente cuadro');
   });
+  /* Claude A: sin red, la isla vuelve a pedir lo que falta sin recargar la página (motor: CargadorSectores.reintentar),
+     con «Reintentar» y sola, cada 8 s */
+  for(const conToque of [true,false]) await caso(conToque?'red-vuelve-con-reintentar':'red-vuelve-sola',async page=>{
+    modo='http';await page.goto(url+'juego/orbe/');
+    await page.waitForFunction(()=>window.RUN_CITY_MOTOR?.estado().carga?.carga?.fallos?.length>0,undefined,{timeout:30000});
+    await page.locator('#reintentar').waitFor({state:'visible'});
+    await page.evaluate(()=>{window.sinRecargar=true;});modo='normal';
+    if(conToque)await page.locator('#reintentar').click();
+    await page.waitForFunction(()=>window.RUN_CITY_MOTOR.estado().listo,undefined,{timeout:conToque?20000:30000});
+    assert.equal(await page.evaluate(()=>window.sinRecargar),true,'la isla siguió sin recargar la página');
+    assert.equal(await page.locator('#carga').isVisible(),false);
+    assert.equal((await page.evaluate(()=>window.RUN_CITY_MOTOR.estado())).fallos,0);
+  });
 }finally{try{if(browser)await browser.close();}finally{await new Promise(resolve=>server.close(resolve));}}
 if(fallos)process.exitCode=1;
