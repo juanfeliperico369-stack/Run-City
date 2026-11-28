@@ -67,7 +67,7 @@ async function iniciar() {
      la cámara se aleja y abre el lente para que se vea la calle completa (y se recomienda girar el celular) */
   const vertical = () => innerHeight > innerWidth;
   if (!s5) { camara.zoom = camara.zoomObj = vertical() ? 0.28 : 0.46; camara.yaw = 0; }
-  else camara.perspectiva(guardado.ajustes.perspectiva || 'maqueta');   /* la vista de pájaro por defecto (PAKO 2, pedido del autor) */
+  else { camara.perspectiva(guardado.ajustes.perspectiva || 'maqueta'); camara.colocar(jugador.e); }   /* la vista de pájaro por defecto (PAKO 2, pedido del autor), ya puesta sobre el jugador: la portada la muestra */
   /* con la cámara del § 5, el lente lo decide el motor según la pantalla; con las anteriores, el juego lo abre en vertical */
   const ajustarLente = () => { if (!s5 && vertical()) { camara3.fov = Math.max(camara3.fov, 66); camara3.updateProjectionMatrix(); } };
   const sonido = new Sonido(sonidos);
@@ -108,7 +108,13 @@ async function iniciar() {
     }
   };
   const AVISO_MANEJO = { libre: 'Manejo libre: la palanca apunta adonde vas', manubrio: 'Manubrio: la palanca de lado gira y hacia arriba acelera', avanza: 'Avanza solo: toca a la izquierda o a la derecha para girar; los dos lados a la vez frenan' };
-  const cambiarAjustes = (a) => { if (a.manejo && a.manejo !== guardado.ajustes.manejo) hud.avisar(AVISO_MANEJO[a.manejo] || ''); Object.assign(guardado.ajustes, a); entrada.aplicarAjustes(a); sonido.activar(a.sonido); menosMovimiento = a.menosMovimiento; G.guardar(guardado); };
+  /* el tamaño de la interfaz (Ajustes): escala botones, paneles y textos; nunca por debajo de 0,92 (48 px × 0,92 ≥ 44 px) */
+  const aplicarEscala = e => document.documentElement.style.setProperty('--escala-ui', String(Math.max(0.92, Math.min(1.3, +e || 1))));
+  aplicarEscala(guardado.ajustes.escalaUi);
+  /* el avance automático al subir a un vehículo (Ajustes): se enciende solo al pasar de a pie a ruedas */
+  const alSubir = (antes, ahora) => { if (guardado.ajustes.autoAlSubir && antes === 'foot' && ahora !== 'foot' && !entrada.auto) entrada.alternarAuto(true); };
+  jugador.alCambiarVehiculo = alSubir;
+  const cambiarAjustes = (a) => { if ('escalaUi' in a) aplicarEscala(a.escalaUi); if (s5 && a.perspectiva && a.perspectiva !== guardado.ajustes.perspectiva) camara.perspectiva(a.perspectiva); if (a.manejo && a.manejo !== guardado.ajustes.manejo) hud.avisar(AVISO_MANEJO[a.manejo] || ''); Object.assign(guardado.ajustes, a); entrada.aplicarAjustes(a); sonido.activar(a.sonido); menosMovimiento = a.menosMovimiento; G.guardar(guardado); };
   const irPortada = () => { guardar(); enPortada = true; pausar(true); hud.mostrar(false); $('portada').hidden = false; };
   /* «➜ Seguir la ciclorruta» sigue a mano 1 s después de pasar por el borde (el «coyote time» de los juegos de plataformas):
      quien va rápido y toca un instante tarde igual entra, desde el último punto en que estuvo cerca */
@@ -122,7 +128,9 @@ async function iniciar() {
   $('b-accion').onclick = accion;
   $('b-perspectiva').onclick = () => tocarCamara({ perspectiva: true });
   $('postal-salir').onclick = salirPostal;
-  const jugar = () => { enPortada = false; $('portada').hidden = true; hud.mostrar(true); sonido.iniciar(); pausar(false); if (!guardado.prologoVisto) { prologoJ.empezar(); guardado.prologoVisto = true; G.guardar(guardado); } else prologoJ.retomar(); };
+  /* la sugerencia de girar el celular: una vez por sesión, ya jugando y con los avisos del juego (antes se asomaba bajo la portada) */
+  const sugerirGiro = () => { if (innerHeight > innerWidth && innerWidth < 500 && !sessionStorage.getItem('girar-visto')) { sessionStorage.setItem('girar-visto', '1'); hud.avisar('Gira el celular para ver más ciudad (o sigue así: la interfaz se acomoda)'); } };
+  const jugar = () => { enPortada = false; sugerirGiro(); $('portada').hidden = true; hud.mostrar(true); sonido.iniciar(); pausar(false); if (!guardado.prologoVisto) { prologoJ.empezar(); guardado.prologoVisto = true; G.guardar(guardado); } else prologoJ.retomar(); };
   $('p-jugar').onclick = jugar;
   $('p-carrera').onclick = () => { jugar(); const c = mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 60) || null; if (c) { jugador.e.x = c.tramo.puntos[c.i - 1][0]; jugador.e.z = c.tramo.puntos[c.i - 1][1]; carrera.entrar(mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5)); } else hud.avisar('Acércate a una ciclovía coral para correr'); };
   $('p-garaje').onclick = () => hud.garaje(vehiculos, { vehiculo: jugador.id }, id => { jugador.cambiarVehiculo(id); guardar(); });
@@ -164,7 +172,8 @@ async function iniciar() {
       cuadros++; if (ahora - fpsT > 1000) { fps = cuadros * 1000 / (ahora - fpsT); cuadros = 0; fpsT = ahora; }
       const p = carrera.activa ? carrera.dibujar(alfa, dtReal) : jugador.dibujar(alfa, dtReal);
       if (++pasosCamara % 8 === 0) { colisiones.length = 0; colisiones.push(...mundo.cajasCerca(p.x, p.z, 60)); }
-      if (s5) { camara.obstaculosDe(mundo); if (postal) camara.paso(Math.min(dtReal, 0.05), jugador.e); camara.dibujar(alfa); }
+      /* en la portada la cámara gira despacio alrededor del Kilómetro Cero (una postal de fondo); en el Modo Postal, a mano */
+      if (s5) { camara.obstaculosDe(mundo); if (enPortada) camara.orbitarManual(Math.min(dtReal, 0.05) * 0.08, 0); if (postal || enPortada) camara.paso(Math.min(dtReal, 0.05), jugador.e); camara.dibujar(alfa); }
       else if (!carrera.activa) {
         camara.actualizar(Math.min(dtReal, 0.05), jugador.objetivo(p));
         /* § 5 panorámica: la cámara del motor llega a 46 m como máximo; el juego alarga su brazo según el acercamiento
@@ -203,7 +212,7 @@ async function iniciar() {
     }
   });
   jugador.alSaltar = () => sonido.tocar('jump'); jugador.alCaer = () => sonido.tocar('land');
-  function tam() { const w = innerWidth, h = innerHeight; render.setSize(w, h, false); camara3.aspect = w / h; camara3.updateProjectionMatrix(); if (s5) camara.aspecto = w / h; $('girar').hidden = !(h > w && w < 500) || !!sessionStorage.getItem('girar-visto'); if (!$('girar').hidden) setTimeout(() => { $('girar').hidden = true; sessionStorage.setItem('girar-visto', '1'); }, 4000); }
+  function tam() { const w = innerWidth, h = innerHeight; render.setSize(w, h, false); camara3.aspect = w / h; camara3.updateProjectionMatrix(); if (s5) camara.aspecto = w / h; }
   addEventListener('resize', tam); tam();
   bucle.iniciar(); bucle.pausar();
   hud.carga('¡Listo!', 1); hud.listo();

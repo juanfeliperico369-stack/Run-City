@@ -60,6 +60,16 @@ try {
   for (const sel of ['#p-jugar', '#p-carrera', '#p-garaje', '#p-historia', '#p-ajustes']) await dentro(sel);
   await auditar('portada');
   await foto('01-portada');
+  /* la flexibilidad no rompe la alineación: con la interfaz «Muy grande» y «Compacta», todo sigue entero y dentro */
+  for (const escala of ['1.3', '0.92', '1']) {
+    await p.locator('#p-ajustes').tap();
+    await esperar(() => !!document.querySelector('#a-escala'));
+    await p.locator('#a-escala').selectOption(escala);
+    await dentro('#panel-cerrar');
+    await p.locator('#panel-cerrar').tap();
+    await esperar(() => document.getElementById('panel').hidden);
+    await auditar('portada a escala ' + escala);
+  }
   await p.locator('#p-jugar').tap();
   await esperar(() => { const e = window.RUN_CITY.estado(); return !e.portada && !e.pausa; });
   for (const sel of ['#b-pausa', '#b-camara', '#b-saltar', '#b-correr', '#b-freno', '#b-vehiculo']) await dentro(sel);

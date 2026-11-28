@@ -26,6 +26,7 @@ export class Jugador {
   }
   get id() { return this.vehiculo.id; }
   cambiarVehiculo(id) {
+    const antes = this.vehiculo ? this.vehiculo.id : null; queueMicrotask(() => { if (antes && antes !== this.id) this.alCambiarVehiculo?.(antes, this.id); });
     const v = this.catalogo.get(id) || this.catalogo.get('foot');
     if (this.modelo) this.escena.remove(this.modelo.raiz);
     this.vehiculo = v;

@@ -60,7 +60,7 @@ export class Entrada {
     });
     lz.addEventListener('pointermove', e => {
       const t = this.toques.get(e.pointerId); if (!t) return;
-      if (this.toques.size === 1) { this.alCamara({ giro: -(e.clientX - t.x) * 0.006, inclinar: (e.clientY - t.y) * 0.003 }); }
+      if (this.toques.size === 1) { const k = this._sensCam(); this.alCamara({ giro: -(e.clientX - t.x) * 0.006 * k, inclinar: (e.clientY - t.y) * 0.003 * Math.abs(k) }); }
       else if (this.toques.size === 2) {
         const [a, b] = [...this.toques.values()], antes = Math.hypot(a.x - b.x, a.y - b.y), angAntes = Math.atan2(b.y - a.y, b.x - a.x);
         t.x = e.clientX; t.y = e.clientY;
@@ -94,6 +94,8 @@ export class Entrada {
     addEventListener('keyup', e => this.teclas.delete(e.code));
     addEventListener('blur', () => { this.teclas.clear(); this.lados.clear(); this.mx = this.my = 0; this.freno = false; });
   }
+  /* la sensibilidad de la cámara (0,5–2) y su sentido (invertido: el giro va al revés), de Ajustes */
+  _sensCam() { return (this.ajustes.sensibilidadCamara || 1) * (this.ajustes.invertirCamara ? -1 : 1); }
   /* el avance automático: encendido, la palanca solo dirige; al apagarlo, el jugador frena solo hasta parar */
   alternarAuto(on = !this.auto) {
     if (this.auto && !on) this._pararAuto = true;
@@ -115,7 +117,7 @@ export class Entrada {
     if (baja(2)) this.alTecla?.('KeyV');
     if (baja(9)) this.alTecla?.('KeyP');
     if (baja(11)) this.alCamara({ centrar: true });
-    if (m.cx || m.cy) this.alCamara({ giro: -m.cx * 0.05, inclinar: m.cy * 0.02 });
+    if (m.cx || m.cy) { const k = this._sensCam(); this.alCamara({ giro: -m.cx * 0.05 * k, inclinar: m.cy * 0.02 * Math.abs(k) }); }
     return m;
   }
   _mover(e) {

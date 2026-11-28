@@ -20,10 +20,26 @@ En el celular: misma red y `http://<ip-del-computador>:8080/juego/`, o el enlace
 | Saltar (en el jetpack, 4 impulsos en el aire) | ⤒ | Espacio |
 | Frenar / agacharse en la carrera | ■ | B |
 | Cambiar de vehículo | ⚙ (garaje) | V |
+| **Avance automático** (avanza solo; la palanca dirige; al apagarlo frena solo) | ⏩ | F |
+| **Perspectiva de la cámara**: Maqueta (vista de pájaro, al empezar), Justa y Rumbo cercano | 🎥 | K |
+| **Modo Postal** (sin interfaz, la cámara a mano) | ❚❚ → Modo postal | — |
+| **Racha editorial** (modo agregado: recoger, entregar, mejora, asegurar o encadenar) | «Racha» en la portada | — |
 | Seguir la ciclorruta (cuando estás en una; el botón espera 1 s después de pasar) | ➜ Seguir la ciclorruta | R |
 | Girar e inclinar la cámara | arrastrar con un dedo; dos dedos acercan y giran | Q / E, rueda, + / − |
 | Centrar la cámara | ◎ | C |
 | Pausa | ❚❚ | P o Esc |
+
+**Con un mando** (Gamepad API, mapeo estándar): palanca izquierda para moverse, derecha para la cámara; A salta, B corre, X garaje, Y perspectiva, RB avance automático, LB o gatillo izquierdo frenan, gatillo derecho acelera (en manubrio), Start pausa y el clic de la palanca derecha centra.
+
+**A gusto (Ajustes):**
+- el manejo: libre, manubrio o avanza solo;
+- la palanca: fija o flotante, con su tamaño y su opacidad;
+- el modo zurdo;
+- el tamaño de la interfaz: compacta, normal, grande o muy grande (nunca menos de 44 px por botón);
+- la sensibilidad de la cámara e invertir su giro;
+- la perspectiva al empezar;
+- el avance automático al subir a un vehículo;
+- el sonido, menos movimiento y la calidad.
 
 ## Cómo está hecho
 
@@ -40,7 +56,8 @@ juego/
 │   ├── prologo.js              las misiones de la editora: los pasos de prologo.json; los nombres y objetivos de
 │   │                           misiones-prologo.json, las notas de pistas-senor-lugares.json y las líneas de guion.json
 │   ├── tema.js                 los tokens de interfaz de comun/ui/temas.json (G‑5) como variables CSS
-│   ├── camara-seccion5.js      la cámara única del § 5 del motor con la interfaz del juego (sector ↔ escena)
+│   ├── camara-seccion5.js      la cámara única del § 5 del motor con la interfaz del juego (sector ↔ escena) y sus perspectivas
+│   ├── racha.js                la Racha editorial (modo agregado; contenido/run-city/racha-editorial.json)
 │   ├── hud.js, sonido.js, guardado.js, texturas.js
 │   └── provisional/            la entrada táctil (hasta pasar a Controles del motor) y los respaldos por si la copia
 │                               del motor no trae su pieza: movimiento arcade (§ 12), cámara y bucle
