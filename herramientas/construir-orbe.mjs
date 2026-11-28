@@ -38,6 +38,7 @@ const DATOS = path.join(SALIDA, 'datos', 'orbe');
 fs.copyFileSync(path.join(RAIZ, 'docs/orbe/ambiente-v1.json'), path.join(DATOS, 'ambiente.json'));
 fs.copyFileSync(path.join(RAIZ, 'docs/arte/paletas-run-city.json'), path.join(DATOS, 'paletas.json'));
 const indice = JSON.parse(fs.readFileSync(path.join(DATOS, 'indice.json'), 'utf8'));
+console.log(correr(PY, ['-B','mundo/tuberia/mobiliario_orbe.py',DATOS,'docs/arte/plaza-rotativa-y-reconciliacion-g3.json',path.join(DATOS,'mobiliario.json')]).trim());
 const redCiclo = indice.sectores.map(c => { const s = JSON.parse(fs.readFileSync(path.join(DATOS, c.url), 'utf8')); return { nodos: s.nodos, tramos: s.tramos }; });
 fs.writeFileSync(path.join(DATOS, 'red-ciclo.json'), JSON.stringify(redCiclo));
 const pesados = indice.sectores.filter(c => fs.statSync(path.join(DATOS, c.url)).size > 200 * 1024).map(c => c.id);
@@ -51,20 +52,50 @@ fs.writeFileSync(path.join(SALIDA, 'index.html'), `<!doctype html><html lang="es
 <meta http-equiv="refresh" content="0; url=juego/orbe/"><style>body{margin:0;display:grid;place-items:center;height:100vh;background:#0E6378;color:#FAF8F5;font:600 18px system-ui,sans-serif}a{color:#FFD166}</style></head>
 <body><a href="juego/orbe/">Entrar a Orbe</a></body></html>\n`);
 fs.writeFileSync(path.join(SALIDA, 'manifest.webmanifest'), JSON.stringify({ name: 'Run City', short_name: 'Run City', lang: 'es-CO', start_url: './juego/orbe/', scope: './', display: 'fullscreen', orientation: 'any', background_color: '#0E6378', theme_color: '#0E6378', icons: [] }, null, 1) + '\n');
-const archivos = listar(SALIDA).map(f => path.relative(SALIDA, f).split(path.sep).join('/')).filter(f => f !== MARCA).sort();
-const huella = crypto.createHash('sha256'); for (const f of archivos) huella.update(f).update(fs.readFileSync(path.join(SALIDA, f)));
-const version = huella.digest('hex').slice(0, 12);
-fs.writeFileSync(path.join(SALIDA, 'sw.js'), `/* Run City · trabajador de servicio: la isla se juega sin conexión. Lo arma herramientas/construir-orbe.mjs. */
-const CACHE = 'run-city-orbe-${version}', ARCHIVOS = ${JSON.stringify(['./', ...archivos.map(f => './' + f)])};
-self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting())); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('run-city-orbe-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
-self.addEventListener('fetch', e => { if (e.request.method !== 'GET') return; const u = new URL(e.request.url); if (u.pathname.endsWith('/')) u.pathname += 'index.html'; e.respondWith(caches.match(u.href, { ignoreSearch: true }).then(r => r || fetch(e.request))); });
-`);
-/* la escena registra el trabajador solo en lo armado (en el repositorio no existe sw.js) */
+/* Inyectar antes de calcular la huella: la versión incluye la página final.
+   El algoritmo del empaquetador también participa, para actualizar el SW
+   cuando cambie el propio protocolo de caché. */
 const pagina = path.join(SALIDA, 'juego', 'orbe', 'index.html');
 fs.writeFileSync(pagina, fs.readFileSync(pagina, 'utf8').replace('</body>', `<link rel="manifest" href="../../manifest.webmanifest">
 <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('../../sw.js', { scope: '../../' }).catch(() => {}));</script>
 </body>`));
+const archivos = listar(SALIDA).map(f => path.relative(SALIDA, f).split(path.sep).join('/')).filter(f => f !== MARCA).sort();
+const huella = crypto.createHash('sha256');
+huella.update(fs.readFileSync(fileURLToPath(import.meta.url)));
+for (const f of archivos) huella.update(f).update(fs.readFileSync(path.join(SALIDA, f)));
+const version = huella.digest('hex').slice(0, 12);
+fs.writeFileSync(path.join(SALIDA, 'sw.js'), `/* Run City · caché completa por versión y alcance. */
+const ALCANCE = new URL(self.registration.scope);
+const PREFIJO = 'run-city-orbe:' + encodeURIComponent(ALCANCE.href) + ':';
+const CACHE = PREFIJO + '${version}';
+const ARCHIVOS = ${JSON.stringify(archivos)};
+const URLS = new Set(ARCHIVOS.map(f => new URL(f, ALCANCE).href));
+self.addEventListener('install', e => {
+  e.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    try { await c.addAll([...URLS].map(url => new Request(url, { cache: 'reload' }))); }
+    catch (err) { await caches.delete(CACHE); throw err; }
+  })());
+});
+// No skipWaiting: una versión nueva espera a que cierren las páginas
+// controladas por la anterior. No mezclar módulos de dos versiones activas.
+self.addEventListener('activate', e => {
+  e.waitUntil((async () => {
+    const ks = await caches.keys();
+    await Promise.all(ks.filter(k => k.startsWith(PREFIJO) && k !== CACHE).map(k => caches.delete(k)));
+    await self.clients.claim();
+  })());
+});
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET') return;
+  const u = new URL(e.request.url);
+  if (u.origin !== ALCANCE.origin || !u.pathname.startsWith(ALCANCE.pathname)) return;
+  if (u.pathname.endsWith('/')) u.pathname += 'index.html';
+  u.search = ''; u.hash = '';
+  if (!URLS.has(u.href)) return;
+  e.respondWith(caches.open(CACHE).then(c => c.match(u.href)).then(r => r || fetch(e.request)));
+});
+`);
 let commit = 'desconocido'; try { commit = execFileSync('git', ['-C', RAIZ, 'rev-parse', '--short', 'HEAD']).toString().trim(); } catch { /* sin git */ }
 const motor = JSON.parse(fs.readFileSync(path.join(RAIZ, 'motor', 'VERSION.json'), 'utf8')).commit;
 fs.writeFileSync(path.join(SALIDA, 'VERSION.txt'), `Run-City=${commit}\nmotorcity=${motor}\narmado=${version}\n`);
