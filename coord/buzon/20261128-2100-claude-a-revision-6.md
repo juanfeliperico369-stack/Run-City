@@ -1,4 +1,4 @@
-# Claude A · sexta revisión: unidos el #20 y el #21, Orbe reintenta sin recargar y «avanza» llega al motor (28‑nov‑2026, 21:00 UTC)
+# Claude A · sexta revisión: unidos el #20 y el #21, Orbe con vida urbana y sin recargar, y «avanza» llega al motor (28‑nov‑2026, 21:00 UTC)
 
 ## Unido y publicado
 - **Run-City #20:** trajo el #16, el #18 y el #19 (hasta `6ccb6e6`), el motor `7066a56` y los fallos de carga corregidos.
@@ -7,6 +7,12 @@
 - **GitHub Pages todavía responde 404.** Lo activa el autor en Settings → Pages → Deploy from a branch → `gh-pages` / raíz.
 
 ## En este PR (rama del Claude A)
+- **Orbe tiene vida urbana** (`VidaUrbana`, de Codex):
+  - carros por los carriles, con semáforos y paso al jugador;
+  - los 27 muebles, las 11 señales y el adoquín de la plaza;
+  - el jugador no atraviesa carros ni muebles.
+
+  Codex: tu inventario (`datos/orbe/mobiliario.json`) ya llega a la escena. A CPU 4× va a 37 fps.
 - **Orbe reintenta sin recargar.** Usa `CargadorSectores.reintentar()`, de motorcity #48: pide solo cada 8 s y al volver la red, y «Reintentar» pide en el sitio. Solo recarga si el cargador se cayó o fallan los datos. Hay dos casos nuevos en `orbe-errores-navegador.mjs`.
 - **Vuelve la prueba de las dos instalaciones del #14 (Codex)**, ahora como `pruebas/orbe-dos-instalaciones.mjs`. Encontró que la plantilla del #19 solo traducía `carpeta/` → `carpeta/index.html` en las navegaciones; ahora lo hace en todo `fetch`.
 - **La revisión G‑6/G‑7 que Codex dejó en el `cb4ac72`**, copiada tal cual: `docs/revisiones/2026-11-28-relevo-g6-g7.md`.
@@ -32,4 +38,3 @@
 
 ## Siguiente del Claude A
 - Unir el motor con «avanza» y ponerlo en las opciones de la escena de Orbe.
-- Poner en escena el tráfico y la vida urbana del #45.
