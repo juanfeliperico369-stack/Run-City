@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {readFile} from 'node:fs/promises';
+import {resolve,sep,extname} from 'node:path';
+import {createRequire} from 'node:module';
+const {chromium}=createRequire(import.meta.url)('playwright');
+const raiz=resolve(process.argv[2]||'build-orbe'),mime={'.html':'text/html','.js':'text/javascript','.json':'application/json','.rcs':'application/octet-stream'};
+const server=createServer(async(req,res)=>{try{const p=new URL(req.url,'http://localhost').pathname;if(p==='/favicon.ico'){res.writeHead(204);res.end();return;}const f=resolve(raiz,'.'+(p==='/'?'/index.html':p));if(!f.startsWith(raiz+sep)){res.writeHead(403);res.end();return;}res.setHeader('Content-Type',mime[extname(f)]||'application/octet-stream');res.end(await readFile(f));}catch(e){res.writeHead(404);res.end();}});
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+let browser;
+try{
+  browser=await chromium.launch({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader'],...(process.env.MC_CHROMIUM?{executablePath:process.env.MC_CHROMIUM}:{})});
+  const page=await browser.newPage({viewport:{width:412,height:860},isMobile:true,hasTouch:true});
+  const errores=[],externos=[];page.on('pageerror',e=>errores.push(String(e)));page.on('console',m=>{if(m.type()==='error')errores.push(m.text());});page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:')&&!r.url().startsWith('data:'))externos.push(r.url());});
+  const estado=()=>page.evaluate(()=>window.RUN_CITY_MOTOR.estado());
+  try{
+    await page.goto('http://127.0.0.1:'+server.address().port);
+    await page.waitForFunction(()=>window.RUN_CITY_MOTOR?.estado().listo,undefined,{timeout:30000});
+    const ini=await estado();assert.equal(ini.x,1350);assert.equal(ini.z,1110);assert.ok(ini.drawCalls>1);assert.ok(ini.carga.lotes>0);
+    await page.keyboard.down('KeyW');
+    await page.waitForFunction(x=>window.RUN_CITY_MOTOR.estado().x>x+3,ini.x,{timeout:20000});
+    await page.keyboard.up('KeyW');
+    await page.locator('#pausa').click();
+    const pausa=await estado();assert.equal(pausa.pausa,true);
+    await page.keyboard.down('KeyW');
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    await page.keyboard.up('KeyW');
+    const congelado=await estado();assert.equal(congelado.x,pausa.x);assert.equal(congelado.z,pausa.z);assert.equal(congelado.pasos,pausa.pasos);
+    await page.locator('#pausa').click();
+    await page.locator('#modo').tap();
+    const pie=await estado();assert.equal(pie.modo,'A pie');
+    const boton=await page.locator('#avanzar').boundingBox(),cdp=await page.context().newCDPSession(page),x=boton.x+boton.width/2,y=boton.y+boton.height/2;
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+    await page.waitForFunction(x=>window.RUN_CITY_MOTOR.estado().x>x+1,pie.x,{timeout:20000});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await page.locator('#pausa').tap();
+    const fin=await estado();assert.equal(fin.pausa,true);assert.ok(fin.x>ini.x+4);assert.equal(fin.carga.errores.length,0);assert.equal(fin.carga.omisiones.length,0);assert.ok(Object.values(fin.carga.carga.formatos).includes('RCS1'));
+    for(const sel of ['#avanzar','#izquierda','#derecha','#freno','#modo','#pausa']){const b=await page.locator(sel).boundingBox();assert.ok(b.width>=48&&b.height>=48&&b.x>=0&&b.y>=0&&b.x+b.width<=412&&b.y+b.height<=860,sel);}
+    assert.deepEqual(errores,[]);assert.deepEqual(externos,[]);
+    await page.screenshot({path:resolve(raiz,'captura-orbe.png')});
+    console.log('OK: Orbe G-0 jugable, teclado, toque real, pausa, RCS1 y cero solicitudes externas',JSON.stringify({ini,fin}));
+  }catch(e){console.error('Diagnóstico Orbe',errores,externos,await page.locator('#aviso').textContent().catch(()=>null),await estado().catch(()=>null));throw e;}
+}finally{try{if(browser)await browser.close();}finally{await new Promise(resolve=>server.close(resolve));}}

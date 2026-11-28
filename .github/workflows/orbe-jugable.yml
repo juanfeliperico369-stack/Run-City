@@ -1,0 +1,52 @@
+name: Orbe · entrega jugable web
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'mundo/orbe/**'
+      - 'mundo/tuberia/**'
+      - 'pruebas/orbe-jugable.mjs'
+      - 'herramientas/paquete-orbe.sh'
+      - '.github/workflows/orbe-jugable.yml'
+  push:
+    paths:
+      - 'mundo/orbe/**'
+      - 'mundo/tuberia/**'
+      - 'pruebas/orbe-jugable.mjs'
+      - 'herramientas/paquete-orbe.sh'
+      - '.github/workflows/orbe-jugable.yml'
+permissions:
+  contents: read
+jobs:
+  orbe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: juanfeliperico369-stack/motorcity
+          ref: c16b5f53d9fba95bcb255882dbbc595a8245b82c
+          path: _motor
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compilar mundo y motor
+        run: bash herramientas/paquete-orbe.sh _motor build-orbe
+      - name: Preparar navegador de pruebas
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright@1.56.1
+          navegador="$(command -v chromium || command -v google-chrome || command -v google-chrome-stable)"
+          echo "MC_CHROMIUM=$navegador" >> "$GITHUB_ENV"
+      - name: Jugar Orbe con teclado y controles táctiles
+        run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node pruebas/orbe-jugable.mjs build-orbe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Run-City-Orbe-web
+          path: build-orbe/
+          retention-days: 30
+          if-no-files-found: error
