@@ -1,0 +1,262 @@
+{
+  "version": 1,
+  "tamano_m": 500,
+  "sectores": [
+    {
+      "id": "A4",
+      "url": "A4.json",
+      "x": 250,
+      "z": 250,
+      "dependencias": [
+        "A3",
+        "B4"
+      ]
+    },
+    {
+      "id": "B4",
+      "url": "B4.json",
+      "x": 750,
+      "z": 250,
+      "dependencias": [
+        "A3",
+        "B3",
+        "C4"
+      ]
+    },
+    {
+      "id": "C4",
+      "url": "C4.json",
+      "x": 1250,
+      "z": 250,
+      "dependencias": [
+        "B4",
+        "C3",
+        "D4"
+      ]
+    },
+    {
+      "id": "D4",
+      "url": "D4.json",
+      "x": 1750,
+      "z": 250,
+      "dependencias": [
+        "C4",
+        "D3",
+        "E4"
+      ]
+    },
+    {
+      "id": "E4",
+      "url": "E4.json",
+      "x": 2250,
+      "z": 250,
+      "dependencias": [
+        "D4",
+        "E3"
+      ]
+    },
+    {
+      "id": "F4",
+      "url": "F4.json",
+      "x": 2750,
+      "z": 250,
+      "dependencias": []
+    },
+    {
+      "id": "A3",
+      "url": "A3.json",
+      "x": 250,
+      "z": 750,
+      "dependencias": [
+        "A2",
+        "B3",
+        "B4"
+      ]
+    },
+    {
+      "id": "B3",
+      "url": "B3.json",
+      "x": 750,
+      "z": 750,
+      "dependencias": [
+        "A3",
+        "B2",
+        "B4",
+        "C3"
+      ]
+    },
+    {
+      "id": "C3",
+      "url": "C3.json",
+      "x": 1250,
+      "z": 750,
+      "dependencias": [
+        "B3",
+        "C2",
+        "C4",
+        "D3"
+      ]
+    },
+    {
+      "id": "D3",
+      "url": "D3.json",
+      "x": 1750,
+      "z": 750,
+      "dependencias": [
+        "C3",
+        "D2",
+        "D4",
+        "E3"
+      ]
+    },
+    {
+      "id": "E3",
+      "url": "E3.json",
+      "x": 2250,
+      "z": 750,
+      "dependencias": [
+        "D3",
+        "E2",
+        "E4",
+        "F3"
+      ]
+    },
+    {
+      "id": "F3",
+      "url": "F3.json",
+      "x": 2750,
+      "z": 750,
+      "dependencias": [
+        "E3",
+        "F2"
+      ]
+    },
+    {
+      "id": "A2",
+      "url": "A2.json",
+      "x": 250,
+      "z": 1250,
+      "dependencias": [
+        "A1",
+        "A3",
+        "B2"
+      ]
+    },
+    {
+      "id": "B2",
+      "url": "B2.json",
+      "x": 750,
+      "z": 1250,
+      "dependencias": [
+        "A2",
+        "B1",
+        "B3",
+        "C2"
+      ]
+    },
+    {
+      "id": "C2",
+      "url": "C2.json",
+      "x": 1250,
+      "z": 1250,
+      "dependencias": [
+        "B2",
+        "C1",
+        "C3",
+        "D2"
+      ]
+    },
+    {
+      "id": "D2",
+      "url": "D2.json",
+      "x": 1750,
+      "z": 1250,
+      "dependencias": [
+        "C2",
+        "D3",
+        "E2"
+      ]
+    },
+    {
+      "id": "E2",
+      "url": "E2.json",
+      "x": 2250,
+      "z": 1250,
+      "dependencias": [
+        "D2",
+        "E1",
+        "E3",
+        "F2"
+      ]
+    },
+    {
+      "id": "F2",
+      "url": "F2.json",
+      "x": 2750,
+      "z": 1250,
+      "dependencias": [
+        "E2",
+        "F3"
+      ]
+    },
+    {
+      "id": "A1",
+      "url": "A1.json",
+      "x": 250,
+      "z": 1750,
+      "dependencias": [
+        "A2",
+        "B1"
+      ]
+    },
+    {
+      "id": "B1",
+      "url": "B1.json",
+      "x": 750,
+      "z": 1750,
+      "dependencias": [
+        "A1",
+        "B2",
+        "C1"
+      ]
+    },
+    {
+      "id": "C1",
+      "url": "C1.json",
+      "x": 1250,
+      "z": 1750,
+      "dependencias": [
+        "B1",
+        "C2",
+        "D1"
+      ]
+    },
+    {
+      "id": "D1",
+      "url": "D1.json",
+      "x": 1750,
+      "z": 1750,
+      "dependencias": [
+        "C1",
+        "E1"
+      ]
+    },
+    {
+      "id": "E1",
+      "url": "E1.json",
+      "x": 2250,
+      "z": 1750,
+      "dependencias": [
+        "D1",
+        "E2"
+      ]
+    },
+    {
+      "id": "F1",
+      "url": "F1.json",
+      "x": 2750,
+      "z": 1750,
+      "dependencias": []
+    }
+  ]
+}

@@ -81,3 +81,6 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 - Documento maestro capítulo 13, con fuentes y siguiente ciclo; sin mapa G-0 ni modificación de main.
 
 - CI corregida 46119486472: éxito confirmado en WebGL y movimiento por teclado entre s0 y s1, frenado en x=263,923 m, 3 lotes residentes y 0 lotes/geometrías registradas al cerrar. La primera prueba falló por confundir mallas residentes y visibles; corregido en 39ff455. No acredita rendimiento móvil.
+
+## 28-nov-2026 · Primera conversión de Orbe G-0
+- Se incorpora diseño métrico del PR #7 a 24 sectores reales de diseño, con red, DEM ficticio derivado, huellas y pistas. Se explicitan decisiones y conflictos SVG/texto en mundo/tuberia/ORBE-G0.md. CI pendiente; no se considera ciudad terminada.
