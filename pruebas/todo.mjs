@@ -11,6 +11,7 @@ const pasos = [
   [process.env.PYTHON || 'python3', ['-B', 'mundo/tuberia/orbe.py', 'pruebas/fixtures/sectores/ejemplo.json']],
   [process.execPath, ['pruebas/editor-sectores.mjs']],
   [process.execPath, ['pruebas/editor-cli.mjs']],
+  [process.execPath, ['pruebas/editor-sectores-cli.mjs']],
 ];
 for (const [comando, args] of pasos) {
   const resultado = spawnSync(comando, args, { cwd, stdio: 'inherit' });
