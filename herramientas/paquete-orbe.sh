@@ -7,7 +7,12 @@ mkdir -p "$salida/motor-v6/datos" "$salida/js/vendor"
 cp -r "$motor/motor-v6/src" "$salida/motor-v6/src"
 cp "$motor/motor-v6/orbe.html" "$salida/motor-v6/orbe.html"
 cp "$motor/js/vendor/three-0.170.0.module.min.js" "$salida/js/vendor/"
-python3 mundo/tuberia/empaquetar.py mundo/orbe "$salida/motor-v6/datos/orbe" --exigir-relieve
+temporal="$(mktemp -d)"
+trap 'rm -rf "$temporal"' EXIT
+python3 mundo/tuberia/preparar-escena-orbe.py mundo/orbe "$temporal/escena" docs/orbe/ambiente-v1.json
+python3 mundo/tuberia/empaquetar.py "$temporal/escena" "$salida/motor-v6/datos/orbe" --exigir-relieve
+cp docs/orbe/ambiente-v1.json "$salida/motor-v6/datos/orbe/ambiente.json"
+cp docs/arte/paletas-run-city.json "$salida/motor-v6/datos/orbe/paletas.json"
 python3 - "$salida/motor-v6/datos/orbe" <<'PY'
 import json, sys
 from pathlib import Path
@@ -16,7 +21,7 @@ idx = json.loads((p / 'indice.json').read_text())
 red = []
 for c in idx['sectores']:
     s = json.loads((p / c['url']).read_text())
-    red.append({'nodos': s['nodos'], 'tramos': [t for t in s['tramos'] if t['red'] == 'ciclovia']})
+    red.append({'nodos': s['nodos'], 'tramos': s['tramos']})
 (p / 'red-ciclo.json').write_text(json.dumps(red, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
 PY
 cat > "$salida/index.html" <<'EOF'
