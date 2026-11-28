@@ -1,0 +1,39 @@
+{
+ "version": 1,
+ "descripcion": "Las 3 monedas de Run City (plan R5 y § 14). En Run Scooter había monedas y estrellas; en Run City las monedas de la carrera son las páginas de revista de EMSAY.",
+ "monedas": [
+  {
+   "id": "paginas",
+   "nombre": "Páginas de revista",
+   "organizacion": "EMSAY",
+   "se_gana": "recogiéndolas en el camino y en las entregas de EMSAY",
+   "sirve_para": "avanzar en la historia y comprar los vehículos del garaje de Run Scooter",
+   "equivale_en_run_scooter": "las monedas (coins)"
+  },
+  {
+   "id": "hojas",
+   "nombre": "Hojas",
+   "organizacion": "Las Bicis",
+   "se_gana": "rodando en bici, con Las Bicis y en los oficios",
+   "sirve_para": "los implementos de seguridad (casco, luces y chaleco, que sirven de verdad) y los accesorios de la bici",
+   "equivale_en_run_scooter": null
+  },
+  {
+   "id": "creditos",
+   "nombre": "Créditos",
+   "organizacion": "El Transporte Público",
+   "se_gana": "usando y operando El Transporte Público, con bonificaciones por puntualidad, frenar con precisión y ayudar a los pasajeros",
+   "sirve_para": "los pasajes, los atajos por el sistema y los diseños del transporte",
+   "equivale_en_run_scooter": null
+  }
+ ],
+ "paginas_perdidas": "Las 112 «Páginas perdidas de EMSAY» (paginas.json) no son una moneda: son la trama. Aparecen escondidas en Orbe y luego en el valle.",
+ "pendiente_del_autor": "Run Scooter vendía algunos cosméticos con estrellas (precio_estrellas_rs). En Run City solo existen 3 monedas: se propone desbloquearlos con logros o con el escalafón de EMSAY. Lo decide el autor.",
+ "fuente": {
+  "origen": "Run Scooter 2.5.x (RunRunZero 89ed95f)",
+  "archivos": [
+   "RunRunZero/src/data.js:2",
+   "RunRunZero/src/ui.js:6"
+  ]
+ }
+}

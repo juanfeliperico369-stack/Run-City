@@ -1,0 +1,46 @@
+{
+ "version": 1,
+ "descripcion": "La lógica jugable del prólogo en Orbe (plan § 7, R11 y R12): el inicio frente a EMSAY, las 12 primeras páginas perdidas escondidas en la isla y los pasos de cada misión. Los textos no se repiten aquí: el nombre y el objetivo de cada misión salen de misiones-prologo.json, las notas de las pistas de pistas-senor-lugares.json y las líneas habladas de guion.json (G‑6 de Antigravity), citadas por su id. En Orbe solo se gana la moneda de EMSAY, las páginas (R5 y § 7: las hojas y los créditos aparecen en el valle).",
+ "inicio": {"posicion": [1350, 1099], "rumbo_grados": 0, "vehiculo": "foot", "guion": ["orbe_01", "orbe_02", "orbe_03"]},
+ "paginas_perdidas": [
+  {"n": 1, "posicion": [1322, 1132], "donde": "las escaleras de EMSAY, frente al Kilómetro Cero"},
+  {"n": 2, "posicion": [900, 214], "donde": "el Paseo del Malecón"},
+  {"n": 3, "posicion": [1745, 768], "donde": "el semáforo de la Avenida Neón"},
+  {"n": 4, "posicion": [920, 1206], "donde": "el Mercado de las Pulgas de la Medina"},
+  {"n": 5, "posicion": [1350, 752], "donde": "las casetas de la Feria del Libro, sobre el Puente del Río Mundo"},
+  {"n": 6, "posicion": [1280, 1100], "donde": "la Plaza de la Rotativa"},
+  {"n": 7, "posicion": [690, 700], "donde": "los andamios de Pequeña Lagos"},
+  {"n": 8, "posicion": [860, 800], "donde": "los puentes de los canales"},
+  {"n": 9, "posicion": [1860, 1335], "donde": "el Parque de los Cerezos"},
+  {"n": 10, "posicion": [1560, 224], "donde": "un poste del Malecón del Caribe"},
+  {"n": 11, "posicion": [646.5, 1327.6], "donde": "los arcos de la Medina"},
+  {"n": 12, "posicion": [1428, 1160], "donde": "la esquina oriental de EMSAY"}
+ ],
+ "pistas_guion": {"_nota": "Las pistas cuyo texto en guion.json tiene otra escena: el sobre sellado se lee en la despedida de la terminal.", "orbe_pista_05": ["orbe_26"]},
+ "misiones": [
+  {"id": "M-01", "guion_inicio": ["orbe_04"], "pasos": [
+   {"tipo": "recoger", "que": "paginas", "cantidad": 12, "texto": "Recoge 12 páginas de la edición que se llevó el viento"},
+   {"tipo": "entregar", "destino": [1350, 752], "nombre": "las casetas de la Feria del Libro", "texto": "Entrega 1 de 3: las casetas de la Feria del Libro, sobre el Puente del Río Mundo"},
+   {"tipo": "entregar", "destino": [1750, 750], "nombre": "la Alameda del Correo", "texto": "Entrega 2 de 3: la Alameda del Correo"},
+   {"tipo": "entregar", "destino": [1835, 320], "nombre": "el kiosco del Malecón Este", "texto": "Entrega 3 de 3: el kiosco del Malecón Este, antes de que el viento llegue al mar"}
+  ], "guion_fin": ["orbe_05"], "premio": {"paginas": 40}},
+  {"id": "M-02", "guion_inicio": ["orbe_08", "orbe_09"], "pasos": [
+   {"tipo": "entregar", "destino": [1395, 560], "nombre": "la Ribera, al sur del puente", "texto": "Paquete 1 de 3: cruza el Puente del Río Mundo y entrega en la Ribera"},
+   {"tipo": "entregar", "destino": [750, 750], "nombre": "el canal de Pequeña Lagos", "texto": "Paquete 2 de 3: el canal de Pequeña Lagos, frenando en cada semáforo"},
+   {"tipo": "entregar", "destino": [760, 1235], "nombre": "la glorieta de la Brújula", "texto": "Paquete 3 de 3: la glorieta de la Brújula, en la Medina"}
+  ], "guion_fin": [], "premio": {"paginas": 60}},
+  {"id": "M-03", "guion_inicio": ["orbe_11", "orbe_12", "orbe_13"], "pasos": [
+   {"tipo": "llegar", "destino": [300, 770], "nombre": "Puerto Viejo", "texto": "Ve a Puerto Viejo, donde empiezan los pasillos de los contenedores"},
+   {"tipo": "llegar", "destino": [280, 1250], "nombre": "el Astillero Seco", "texto": "Vence el reloj hasta el Astillero: por la vía ancha o por los pasillos angostos", "limite_s": 150}
+  ], "guion_fin": [], "premio": {"paginas": 70}},
+  {"id": "M-04", "guion_inicio": ["orbe_15", "orbe_16", "orbe_17", "orbe_18"], "pasos": [
+   {"tipo": "llegar", "destino": [1350, 1750], "nombre": "el Mirador del Río", "texto": "Sube por las lomas del norte hasta el Mirador del Río"},
+   {"tipo": "llegar", "destino": [1760, 1765], "nombre": "la cima de la Colina del Viento", "texto": "Recoge la plancha editorial en la cima de la Colina del Viento"},
+   {"tipo": "entregar", "destino": [1350, 1100], "nombre": "la Rotativa, en el Kilómetro Cero", "texto": "Baja frenando antes de cada curva y lleva la plancha a la Rotativa"}
+  ], "guion_fin": ["orbe_20"], "premio": {"paginas": 90}},
+  {"id": "M-05", "guion_inicio": ["orbe_21", "orbe_22", "orbe_23", "orbe_24"], "pasos": [
+   {"tipo": "llegar", "destino": [2525, 880], "nombre": "la Terminal del Este", "texto": "Cruza Orbe hasta el aeropuerto antes de que cierre el vuelo", "limite_s": 300}
+  ], "guion_fin": ["orbe_25", "orbe_26", "orbe_27"], "premio": {"paginas": 120}, "final": "viaje_rionegro"}
+ ],
+ "viaje": {"id": "viaje_rionegro", "titulo": "De Orbe al Valle de Aburrá", "escenas": ["El avión de correo de EMSAY despega sobre la Terminal del Este.", "Orbe se hace pequeña: el Malecón, el Río Mundo y la rotativa.", "Montañas verdes y nubes bajas: el aeropuerto de Rionegro.", "Una bicicleta lista en la salida, con una nota: «Baja por Las Palmas». — S. L."], "sigue": "F3 · la bajada por Las Palmas (aún no construida)"}
+}

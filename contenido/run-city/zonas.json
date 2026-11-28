@@ -1,0 +1,1225 @@
+{
+ "version": 1,
+ "descripcion": "Las 15 ediciones o zonas de Run Scooter con su paleta, su cielo y su clima. En Run City son los barrios de Orbe (plan § 4.0) y, después, los temas que cambian por tramos en lo genérico del valle.",
+ "paleta": {
+  "via": "5 colores de la vía: calzada, andén, borde, líneas y detalles",
+  "escenario": "5 colores del escenario: vegetación, tierra o madera, acento 1, acento 2 y luces"
+ },
+ "orden_de_la_revista": [
+  0,
+  1,
+  7,
+  2,
+  9,
+  3,
+  8,
+  4,
+  10,
+  5,
+  6
+ ],
+ "orden_de_la_carretera": [
+  11,
+  12,
+  13,
+  14
+ ],
+ "zonas": [
+  {
+   "indice": 0,
+   "id": "zona_01",
+   "edicion": "PORTADA",
+   "barrio_orbe": "Centro de Orbe",
+   "subtitulo_original": null,
+   "cartel": 0,
+   "cielo": {
+    "arriba": "#5fb3c9",
+    "horizonte": "#e8e4c4",
+    "sol": "#fff7d6",
+    "direccion_sol": [
+     0.32,
+     0.78,
+     0.05
+    ],
+    "estrellas": 0
+   },
+   "luz": {
+    "ambiente": 0.82,
+    "sol": 0.42,
+    "emisivo": 0.18
+   },
+   "niebla_m": [
+    70,
+    185
+   ],
+   "tunel": false,
+   "via": [
+    "#0e6378",
+    "#d9d2b0",
+    "#6f9e5a",
+    "#e8e4c4",
+    "#e8e4c4"
+   ],
+   "escenario": [
+    "#3f8a4f",
+    "#5b4636",
+    "#0e6378",
+    "#e8e4c4",
+    "#ffd36b"
+   ],
+   "acento_ui": "#0e6378",
+   "categoria_obstaculos": "ciudad",
+   "flujo_trafico": 0.6,
+   "entregas": 0.6,
+   "decorado": {
+    "cerca": [
+     [
+      "tree",
+      3.5
+     ],
+     [
+      "pine",
+      1
+     ],
+     [
+      "bush",
+      2
+     ],
+     [
+      "lamp",
+      1.5
+     ],
+     [
+      "bench",
+      1
+     ],
+     [
+      "bill",
+      1
+     ]
+    ],
+    "lejos": [
+     [
+      "bld",
+      3
+     ],
+     [
+      "tree",
+      4
+     ],
+     [
+      "hill",
+      3
+     ]
+    ],
+    "mar": false,
+    "baranda": false
+   }
+  },
+  {
+   "indice": 1,
+   "id": "zona_02",
+   "edicion": "SESIÓN 1 · ESCUCHAR & OÍR",
+   "barrio_orbe": "Barrio Sakura",
+   "subtitulo_original": null,
+   "cartel": 2,
+   "cielo": {
+    "arriba": "#ffd77a",
+    "horizonte": "#fbe7a9",
+    "sol": "#fffbe8",
+    "direccion_sol": [
+     -0.3,
+     0.72,
+     0.06
+    ],
+    "estrellas": 0
+   },
+   "luz": {
+    "ambiente": 0.85,
+    "sol": 0.4,
+    "emisivo": 0.18
+   },
+   "niebla_m": [
+    70,
+    185
+   ],
+   "tunel": false,
+   "via": [
+    "#c94f3d",
+    "#fff0c2",
+    "#9cbf4a",
+    "#fff6d5",
+    "#3a2a1a"
+   ],
+   "escenario": [
+    "#f4a6c0",
+    "#6b4a2b",
+    "#f4c95d",
+    "#e7a33e",
+    "#ffe9a8"
+   ],
+   "acento_ui": "#b8281f",
+   "categoria_obstaculos": "ciudad",
+   "flujo_trafico": 0.6,
+   "entregas": 0.7,
+   "decorado": {
+    "cerca": [
+     [
+      "tree",
+      3
+     ],
+     [
+      "bush",
+      2.5
+     ],
+     [
+      "lamp",
+      1.5
+     ],
+     [
+      "bench",
+      1.5
+     ],
+     [
+      "bill",
+      1.5
+     ]
+    ],
+    "lejos": [
+     [
+      "bld",
+      5
+     ],
+     [
+      "tree",
+      3
+     ],
+     [
+      "hill",
+      2
+     ]
+    ],
+    "mar": false,
+    "baranda": false
+   }
+  },
+  {
+   "indice": 2,
+   "id": "zona_03",
+   "edicion": "SESIÓN 2 · ORALIDAD",
+   "barrio_orbe": "Puerto Nórdico",
+   "subtitulo_original": null,
+   "cartel": 3,
+   "cielo": {
+    "arriba": "#c9ccd2",
+    "horizonte": "#9a9ea6",
+    "sol": "#ffffff",
+    "direccion_sol": [
+     0.2,
+     0.86,
+     0.04
+    ],
+    "estrellas": 0
+   },
+   "luz": {
+    "ambiente": 0.8,
+    "sol": 0.35,
+    "emisivo": 0.22
+   },
+   "niebla_m": [
+    60,
+    175
+   ],
+   "tunel": true,
+   "via": [
+    "#3a3d44",
+    "#b9bcc2",
+    "#7f8d6c",
+    "#ffffff",
+    "#111111"
+   ],
+   "escenario": [
+    "#5f7a55",
+    "#2b2d33",
+    "#5c6068",
+    "#7c8088",
+    "#fff3c4"
+   ],
+   "acento_ui": "#2b2d33",
+   "categoria_obstaculos": "ciudad",
+   "flujo_trafico": 0.2,
+   "entregas": 0.3,
+   "decorado": {
+    "cerca": [
+     [
+      "lamp",
+      3.5
+     ],
+     [
+      "bench",
+      1
+     ],
+     [
+      "bush",
+      1
+     ],
+     [
+      "tree",
+      1.5
+     ],
+     [
+      "bill",
+      3
+     ]
+    ],
+    "lejos": [
+     [
+      "bld",
+      8.5
+     ],
+     [
+      "tree",
+      1.5
+     ]
+    ],
+    "mar": false,
+    "baranda": false
+   }
+  },
+  {
+   "indice": 3,
+   "id": "zona_04",
+   "edicion": "SESIÓN 3 · DESENTRAÑAR",
+   "barrio_orbe": "La Medina",
+   "subtitulo_original": null,
+   "cartel": 4,
+   "cielo": {
+    "arriba": "#ff7a52",
+    "horizonte": "#c0191c",
+    "sol": "#ffe2c2",
+    "direccion_sol": [
+     0,
+     0.6,
+     0.11
+    ],
+    "estrellas": 0
+   },
+   "luz": {
+    "ambiente": 0.75,
+    "sol": 0.45,
+    "emisivo": 0.35
+   },
+   "niebla_m": [
+    55,
+    170
+   ],
+   "tunel": false,
+   "via": [
+    "#1a1a1a",
+    "#e8e0d8",
+    "#5a1d17",
+    "#f2f2f2",
+    "#f2f2f2"
+   ],
+   "escenario": [
+    "#2d2d2d",
+    "#111111",
+    "#8e1013",
+    "#e8e0d8",
+    "#ffd0a0"
+   ],
+   "acento_ui": "#c0191c",
+   "categoria_obstaculos": "ciudad",
+   "flujo_trafico": 0.4,
+   "entregas": 0.4,
+   "decorado": {
+    "cerca": [
+     [
+      "tree",
+      3
+     ],
+     [
+      "lamp",
+      3
+     ],
+     [
+      "bill",
+      2
+     ],
+     [
+      "bush",
+      2
+     ]
+    ],
+    "lejos": [
+     [
+      "bld",
+      6
+     ],
+     [
+      "hill",
+      4
+     ]
+    ],
+    "mar": false,
+    "baranda": false
+   }
+  },
+  {
+   "indice": 4,
+   "id": "zona_05",
+   "edicion": "TIPOLOGÍAS TEXTUALES",
+   "barrio_orbe": "Pequeña Lagos",
+   "subtitulo_original": null,
+   "cartel": 5,
+   "cielo": {
+    "arriba": "#0c2533",
+    "horizonte": "#1b4459",
+    "sol": "#ffe7c7",
+    "direccion_sol": [
+     0.36,
+     0.8,
+     0.035
+    ],
+    "estrellas": 0.9
+   },
+   "luz": {
+    "ambiente": 0.62,
+    "sol": 0.3,
+    "emisivo": 0.8
+   },
+   "niebla_m": [
+    55,
+    170
+   ],
+   "tunel": true,
+   "via": [
+    "#0f2a38",
+    "#24506a",
+    "#163847",
+    "#ff5a2a",
+    "#ff5a2a"
+   ],
+   "escenario": [
+    "#2f7d6d",
+    "#0b1d27",
+    "#ff5a2a",
+    "#e8c25a",
+    "#ffd27a"
+   ],
+   "acento_ui": "#ff5a2a",
+   "categoria_obstaculos": "ciudad",
+   "flujo_trafico": 0.3,
+   "entregas": 0.3,
+   "decorado": {
+    "cerca": [
+     [
+      "pine",
+      3
+     ],
+     [
+      "lamp",
+      3
+     ],
+     [
+      "bill",
+      2
+     ],
+     [
+      "bush",
+      2
+     ]
+    ],
+    "lejos": [
+     [
+      "bld",
+      7
+     ],
+     [
+      "hill",
+      3
+     ]
+    ],
+    "mar": false,
+    "baranda": false
+   }
+  },
+  {
+   "indice": 5,
+   "id": "zona_06",
+   "edicion": "SESIÓN FINAL · LA RUTA",
+   "barrio_orbe": "Sabana Dorada",
+   "subtitulo_original": null,
+   "cartel": 6,
+   "cielo": {
+    "arriba": "#f6cf6a",
+    "horizonte": "#c49a2c",
+    "sol": "#fff3c8",
+    "direccion_sol": [
+     -0.15,
+     0.62,
+     0.09
+    ],
+    "estrellas": 0
+   },
+   "luz": {
+    "ambiente": 0.82,
+    "sol": 0.42,
+    "emisivo": 0.3
+   },
+   "niebla_m": [
+    65,
+    180
+   ],
+   "tunel": false,
+   "via": [
+    "#5a3a1a",
+    "#f5e6c0",
+    "#8a7a2c",
+    "#ffffff",
+    "#ffffff"
+   ],
+   "escenario": [
+    "#8c6d1f",
+    "#3b2410",
+    "#6b3f16",
+    "#f5e6c0",
+    "#fff0b0"
+   ],
+   "acento_ui": "#6b3f16",
+   "categoria_obstaculos": "naturaleza",
+   "flujo_trafico": 0.6,
+   "entregas": 0.6,
+   "decorado": {
+    "cerca": [
+     [
+      "tree",
+      4
+     ],
+     [
+      "bush",
+      2
+     ],
+     [
+      "bench",
+      1.5
+     ],
+     [
+      "bill",
+      2.5
+     ]
+    ],
+    "lejos": [
+     [
+      "hill",
+      4
+     ],
+     [
+      "tree",
+      3
+     ],
+     [
+      "bld",
+      3
+     ]
+    ],
+    "mar": false,
+    "baranda": false
+   }
+  },
+  {
+   "indice": 6,
+   "id": "zona_07",
+   "edicion": "EDICIÓN NEÓN · DOC ELEMENT",
+   "barrio_orbe": "Avenida Neón",
+   "subtitulo_original": null,
+   "cartel": 7,
+   "cielo": {
+    "arriba": "#000000",
+    "horizonte": "#0b0418",
+    "sol": "#a42cff",
+    "direccion_sol": [
+     0,
+     0.7,
+     0.07
+    ],
+    "estrellas": 1
+   },
+   "luz": {
+    "ambiente": 0.5,
+    "sol": 0.22,
+    "emisivo": 1
+   },
+   "niebla_m": [
+    50,
+    165
+   ],
+   "tunel": true,
+   "via": [
+    "#0b0418",
+    "#4d1785",
+    "#05010b",
+    "#39c8ff",
+    "#a42cff"
+   ],
+   "escenario": [
+    "#2dffb3",
+    "#1a0636",
+    "#0b0418",
+    "#1a0636",
+    "#ff2fb3"
+   ],
+   "acento_ui": "#a42cff",
+   "categoria_obstaculos": "ciudad",
+   "flujo_trafico": 0.35,
+   "entregas": 0.3,
+   "decorado": {
+    "cerca": [
+     [
+      "lamp",
+      4.5
+     ],
+     [
+      "bill",
+      3.5
+     ],
+     [
+      "bush",
+      2
+     ]
+    ],
+    "lejos": [
+     [
+      "bld",
+      9
+     ],
+     [
+      "hill",
+      1
+     ]
+    ],
+    "mar": false,
+    "baranda": false
+   }
+  },
+  {
+   "indice": 7,
+   "id": "zona_08",
+   "edicion": "MALECÓN · EDICIÓN PLAYA",
+   "barrio_orbe": "Malecón del Caribe",
+   "subtitulo_original": null,
+   "cartel": 1,
+   "cielo": {
+    "arriba": "#5cc6ee",
+    "horizonte": "#f7e7c4",
+    "sol": "#fff7d6",
+    "direccion_sol": [
+     0.25,
+     0.8,
+     0.06
+    ],
+    "estrellas": 0
+   },
+   "luz": {
+    "ambiente": 0.85,
+    "sol": 0.42,
+    "emisivo": 0.2
+   },
+   "niebla_m": [
+    75,
+    190
+   ],
+   "tunel": false,
+   "via": [
+    "#d9572b",
+    "#efe2bf",
+    "#f0d9a0",
+    "#ffffff",
+    "#1d4e79"
+   ],
+   "escenario": [
+    "#3aa35a",
+    "#8a5a32",
+    "#ff5a2a",
+    "#2f9fd1",
+    "#ffd23a"
+   ],
+   "acento_ui": "#2f9fd1",
+   "categoria_obstaculos": "playa",
+   "flujo_trafico": 0.2,
+   "entregas": 0.45,
+   "decorado": {
+    "cerca": [
+     [
+      "palm",
+      4
+     ],
+     [
+      "bench",
+      1
+     ],
+     [
+      "parasol",
+      2.5
+     ],
+     [
+      "bill",
+      1
+     ]
+    ],
+    "lejos": [
+     [
+      "palm",
+      3
+     ],
+     [
+      "hill",
+      1
+     ],
+     [
+      "bld",
+      1.5
+     ]
+    ],
+    "mar": true,
+    "baranda": false
+   }
+  },
+  {
+   "indice": 8,
+   "id": "zona_09",
+   "edicion": "BOSQUE NUBLADO",
+   "barrio_orbe": "Bosque Nublado",
+   "subtitulo_original": null,
+   "cartel": 8,
+   "cielo": {
+    "arriba": "#9fbab3",
+    "horizonte": "#d7e3dc",
+    "sol": "#ffffff",
+    "direccion_sol": [
+     -0.2,
+     0.85,
+     0.04
+    ],
+    "estrellas": 0
+   },
+   "luz": {
+    "ambiente": 0.78,
+    "sol": 0.3,
+    "emisivo": 0.3
+   },
+   "niebla_m": [
+    35,
+    145
+   ],
+   "tunel": false,
+   "via": [
+    "#2f5d3a",
+    "#c9c2a8",
+    "#3d6b3f",
+    "#f4f1e6",
+    "#8a7a5a"
+   ],
+   "escenario": [
+    "#2e6b3a",
+    "#4a3426",
+    "#5a7d5a",
+    "#e8efe9",
+    "#ffd36b"
+   ],
+   "acento_ui": "#2f5d3a",
+   "categoria_obstaculos": "naturaleza",
+   "flujo_trafico": 0.3,
+   "entregas": 0.6,
+   "decorado": {
+    "cerca": [
+     [
+      "pine",
+      5
+     ],
+     [
+      "tree",
+      1.5
+     ],
+     [
+      "bush",
+      2
+     ],
+     [
+      "fence",
+      1.2
+     ]
+    ],
+    "lejos": [
+     [
+      "pine",
+      5
+     ],
+     [
+      "mount",
+      2.5
+     ]
+    ],
+    "mar": false,
+    "baranda": false
+   }
+  },
+  {
+   "indice": 9,
+   "id": "zona_10",
+   "edicion": "FINCA CAFETERA",
+   "barrio_orbe": "Alto Andino",
+   "subtitulo_original": null,
+   "cartel": 9,
+   "cielo": {
+    "arriba": "#7fc8f5",
+    "horizonte": "#fff1cf",
+    "sol": "#fff8e0",
+    "direccion_sol": [
+     0.3,
+     0.75,
+     0.06
+    ],
+    "estrellas": 0
+   },
+   "luz": {
+    "ambiente": 0.85,
+    "sol": 0.42,
+    "emisivo": 0.2
+   },
+   "niebla_m": [
+    70,
+    185
+   ],
+   "tunel": false,
+   "via": [
+    "#7a3b1f",
+    "#e9d8b4",
+    "#7fb24a",
+    "#ffffff",
+    "#e9d8b4"
+   ],
+   "escenario": [
+    "#3f8a3a",
+    "#6b4226",
+    "#e7dfc8",
+    "#c0191c",
+    "#ff3b30"
+   ],
+   "acento_ui": "#7a3b1f",
+   "categoria_obstaculos": "naturaleza",
+   "flujo_trafico": 0.5,
+   "entregas": 0.85,
+   "decorado": {
+    "cerca": [
+     [
+      "coffee",
+      4
+     ],
+     [
+      "fence",
+      2
+     ],
+     [
+      "tree",
+      1.5
+     ],
+     [
+      "bench",
+      0.6
+     ],
+     [
+      "bill",
+      0.8
+     ]
+    ],
+    "lejos": [
+     [
+      "coffee",
+      3
+     ],
+     [
+      "mount",
+      2
+     ],
+     [
+      "hill",
+      2
+     ]
+    ],
+    "mar": false,
+    "baranda": false
+   }
+  },
+  {
+   "indice": 10,
+   "id": "zona_11",
+   "edicion": "PUENTE SOBRE EL RÍO",
+   "barrio_orbe": "Puente del Río Mundo",
+   "subtitulo_original": null,
+   "cartel": 0,
+   "cielo": {
+    "arriba": "#6fb2d6",
+    "horizonte": "#cfe6ee",
+    "sol": "#ffffff",
+    "direccion_sol": [
+     -0.3,
+     0.8,
+     0.05
+    ],
+    "estrellas": 0
+   },
+   "luz": {
+    "ambiente": 0.84,
+    "sol": 0.4,
+    "emisivo": 0.25
+   },
+   "niebla_m": [
+    70,
+    185
+   ],
+   "tunel": false,
+   "via": [
+    "#4a4f58",
+    "#b9bcc2",
+    "#2f7fb0",
+    "#ffd23a",
+    "#e8e4c4"
+   ],
+   "escenario": [
+    "#3f8a4f",
+    "#3a3f4a",
+    "#e8e4c4",
+    "#f4f1e6",
+    "#ffd23a"
+   ],
+   "acento_ui": "#2f7fb0",
+   "categoria_obstaculos": "ciudad",
+   "flujo_trafico": 0,
+   "entregas": -1,
+   "decorado": {
+    "cerca": [
+     [
+      "lamp",
+      2
+     ]
+    ],
+    "lejos": [
+     [
+      "boat",
+      1.5
+     ],
+     [
+      "mount",
+      1.2
+     ]
+    ],
+    "mar": false,
+    "baranda": true
+   }
+  },
+  {
+   "indice": 11,
+   "id": "zona_12",
+   "edicion": "CARRETERA · COSTA",
+   "barrio_orbe": null,
+   "subtitulo_original": "La Ruta del Atlántico junto al mar",
+   "cartel": 1,
+   "cielo": {
+    "arriba": "#4fb6e8",
+    "horizonte": "#f6e6c0",
+    "sol": "#fff7d6",
+    "direccion_sol": [
+     0.3,
+     0.78,
+     0.06
+    ],
+    "estrellas": 0
+   },
+   "luz": {
+    "ambiente": 0.86,
+    "sol": 0.44,
+    "emisivo": 0.18
+   },
+   "niebla_m": [
+    80,
+    200
+   ],
+   "tunel": false,
+   "via": [
+    "#55585f",
+    "#e9dcb4",
+    "#e7d29a",
+    "#ffffff",
+    "#f2c400"
+   ],
+   "escenario": [
+    "#4aa35e",
+    "#8a5a32",
+    "#f2c400",
+    "#2f9fd1",
+    "#ffd23a"
+   ],
+   "acento_ui": "#2f9fd1",
+   "categoria_obstaculos": "playa",
+   "flujo_trafico": 0.15,
+   "entregas": 0.3,
+   "decorado": {
+    "cerca": [
+     [
+      "palm",
+      4
+     ],
+     [
+      "lamp",
+      1
+     ],
+     [
+      "bush",
+      1.5
+     ]
+    ],
+    "lejos": [
+     [
+      "palm",
+      3
+     ],
+     [
+      "mount",
+      1.5
+     ]
+    ],
+    "mar": true,
+    "baranda": false
+   }
+  },
+  {
+   "indice": 12,
+   "id": "zona_13",
+   "edicion": "CARRETERA · DESIERTO",
+   "barrio_orbe": null,
+   "subtitulo_original": "Kilómetros de nada y calor",
+   "cartel": 3,
+   "cielo": {
+    "arriba": "#f2a65a",
+    "horizonte": "#ffe0a8",
+    "sol": "#fff3c8",
+    "direccion_sol": [
+     -0.2,
+     0.7,
+     0.1
+    ],
+    "estrellas": 0
+   },
+   "luz": {
+    "ambiente": 0.88,
+    "sol": 0.5,
+    "emisivo": 0.22
+   },
+   "niebla_m": [
+    60,
+    175
+   ],
+   "tunel": false,
+   "via": [
+    "#5c4a3a",
+    "#e9c98a",
+    "#d9a35b",
+    "#fff3d0",
+    "#f2c400"
+   ],
+   "escenario": [
+    "#8c9a4a",
+    "#6b4a2b",
+    "#c98a3e",
+    "#e9c98a",
+    "#fff0b0"
+   ],
+   "acento_ui": "#c0612a",
+   "categoria_obstaculos": "desierto",
+   "flujo_trafico": 0.04,
+   "entregas": 0.2,
+   "decorado": {
+    "cerca": [
+     [
+      "bush",
+      1.2
+     ],
+     [
+      "fence",
+      2
+     ],
+     [
+      "lamp",
+      0.8
+     ]
+    ],
+    "lejos": [
+     [
+      "hill",
+      4
+     ],
+     [
+      "mount",
+      3.5
+     ]
+    ],
+    "mar": false,
+    "baranda": false
+   }
+  },
+  {
+   "indice": 13,
+   "id": "zona_14",
+   "edicion": "CARRETERA · NEVADO",
+   "barrio_orbe": null,
+   "subtitulo_original": "Hielo en la vía, ojo con resbalar",
+   "cartel": 4,
+   "cielo": {
+    "arriba": "#a9c3d9",
+    "horizonte": "#eef3f7",
+    "sol": "#ffffff",
+    "direccion_sol": [
+     0.25,
+     0.8,
+     0.04
+    ],
+    "estrellas": 0
+   },
+   "luz": {
+    "ambiente": 0.9,
+    "sol": 0.32,
+    "emisivo": 0.25
+   },
+   "niebla_m": [
+    40,
+    150
+   ],
+   "tunel": false,
+   "via": [
+    "#3d434c",
+    "#dfe7ee",
+    "#f4f7fa",
+    "#ffffff",
+    "#cfe8ff"
+   ],
+   "escenario": [
+    "#2e5e44",
+    "#4a3a2e",
+    "#f4f7fa",
+    "#9fb7cc",
+    "#ffd36b"
+   ],
+   "acento_ui": "#3a6d96",
+   "categoria_obstaculos": "hielo",
+   "flujo_trafico": 0.02,
+   "entregas": 0.2,
+   "decorado": {
+    "cerca": [
+     [
+      "pine",
+      4
+     ],
+     [
+      "fence",
+      1.5
+     ]
+    ],
+    "lejos": [
+     [
+      "pine",
+      3
+     ],
+     [
+      "mount",
+      4.5
+     ]
+    ],
+    "mar": false,
+    "baranda": false
+   }
+  },
+  {
+   "indice": 14,
+   "id": "zona_15",
+   "edicion": "CARRETERA · BOSQUE DE LAGOS",
+   "barrio_orbe": null,
+   "subtitulo_original": "Pinos, troncos caídos y agua quieta",
+   "cartel": 8,
+   "cielo": {
+    "arriba": "#8fbcd0",
+    "horizonte": "#dbe9e2",
+    "sol": "#ffffff",
+    "direccion_sol": [
+     -0.25,
+     0.82,
+     0.05
+    ],
+    "estrellas": 0
+   },
+   "luz": {
+    "ambiente": 0.8,
+    "sol": 0.34,
+    "emisivo": 0.28
+   },
+   "niebla_m": [
+    45,
+    160
+   ],
+   "tunel": false,
+   "via": [
+    "#3b4a3a",
+    "#c9c2a8",
+    "#3d6b3f",
+    "#f4f1e6",
+    "#8a7a5a"
+   ],
+   "escenario": [
+    "#2e6b3a",
+    "#5a3a22",
+    "#3f7fb0",
+    "#e8efe9",
+    "#ffd36b"
+   ],
+   "acento_ui": "#2f5d3a",
+   "categoria_obstaculos": "bosque",
+   "flujo_trafico": 0.35,
+   "entregas": 0.4,
+   "decorado": {
+    "cerca": [
+     [
+      "pine",
+      4.5
+     ],
+     [
+      "tree",
+      2
+     ],
+     [
+      "bush",
+      1.5
+     ]
+    ],
+    "lejos": [
+     [
+      "pine",
+      4
+     ],
+     [
+      "mount",
+      2
+     ]
+    ],
+    "mar": true,
+    "baranda": false
+   }
+  }
+ ],
+ "fuente": {
+  "origen": "Run Scooter 2.5.x (RunRunZero 89ed95f)",
+  "tabla": "RunRunZero/src/data.js:91",
+  "barrios": "RunRunZero/src/data.js:230",
+  "categorias": "RunRunZero/src/game.js:42",
+  "decorado": "RunRunZero/src/game.js:70"
+ }
+}

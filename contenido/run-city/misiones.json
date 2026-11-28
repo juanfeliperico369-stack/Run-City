@@ -1,0 +1,309 @@
+{
+ "version": 1,
+ "descripcion": "El tablero de misiones de Run Scooter (3 activas, 5 niveles cada una), los retos de la zona libre y el regalo diario.",
+ "misiones": [
+  {
+   "id": "coins",
+   "texto": "Recoge {n} monedas en una partida",
+   "metas": [
+    50,
+    120,
+    250,
+    400,
+    650
+   ],
+   "en_una_partida": true
+  },
+  {
+   "id": "dist",
+   "texto": "Recorre {n} m en una partida",
+   "metas": [
+    500,
+    1000,
+    2000,
+    3500,
+    5500
+   ],
+   "en_una_partida": true
+  },
+  {
+   "id": "jumps",
+   "texto": "Salta {n} veces",
+   "metas": [
+    15,
+    35,
+    70,
+    120,
+    200
+   ],
+   "en_una_partida": false
+  },
+  {
+   "id": "ducks",
+   "texto": "Agáchate bajo {n} ramas o talanqueras",
+   "metas": [
+    3,
+    8,
+    16,
+    28,
+    45
+   ],
+   "en_una_partida": false
+  },
+  {
+   "id": "gifts",
+   "texto": "Abre {n} regalos",
+   "metas": [
+    1,
+    3,
+    6,
+    10,
+    16
+   ],
+   "en_una_partida": false
+  },
+  {
+   "id": "powers",
+   "texto": "Usa {n} poderes",
+   "metas": [
+    2,
+    5,
+    10,
+    16,
+    25
+   ],
+   "en_una_partida": false
+  },
+  {
+   "id": "tricks",
+   "texto": "Haz {n} trucos en el aire",
+   "metas": [
+    5,
+    12,
+    25,
+    45,
+    70
+   ],
+   "en_una_partida": false
+  },
+  {
+   "id": "score",
+   "texto": "Haz {n} puntos en una partida",
+   "metas": [
+    1500,
+    4000,
+    9000,
+    18000,
+    35000
+   ],
+   "en_una_partida": true
+  },
+  {
+   "id": "clean",
+   "texto": "Recorre {n} m sin tambalearte",
+   "metas": [
+    300,
+    700,
+    1200,
+    2000,
+    3000
+   ],
+   "en_una_partida": true
+  },
+  {
+   "id": "trucks",
+   "texto": "Sube a {n} camiones",
+   "metas": [
+    1,
+    3,
+    6,
+    10,
+    16
+   ],
+   "en_una_partida": false
+  },
+  {
+   "id": "zone",
+   "texto": "Llega a la edición {n}",
+   "metas": [
+    2,
+    3,
+    4,
+    6,
+    8
+   ],
+   "en_una_partida": true
+  },
+  {
+   "id": "deliv",
+   "texto": "Haz {n} entregas",
+   "metas": [
+    8,
+    20,
+    40,
+    70,
+    110
+   ],
+   "en_una_partida": false
+  },
+  {
+   "id": "perf",
+   "texto": "Haz {n} entregas perfectas",
+   "metas": [
+    4,
+    10,
+    20,
+    35,
+    60
+   ],
+   "en_una_partida": false
+  },
+  {
+   "id": "near",
+   "texto": "Pasa rozando a {n} personas",
+   "metas": [
+    5,
+    12,
+    25,
+    40,
+    60
+   ],
+   "en_una_partida": false
+  },
+  {
+   "id": "civic",
+   "texto": "Respeta {n} semáforos en rojo",
+   "metas": [
+    1,
+    3,
+    6,
+    10,
+    15
+   ],
+   "en_una_partida": false
+  },
+  {
+   "id": "grind",
+   "texto": "Desliza {n} m por barandas",
+   "metas": [
+    30,
+    80,
+    160,
+    280,
+    450
+   ],
+   "en_una_partida": false
+  },
+  {
+   "id": "duels",
+   "texto": "Gana {n} duelos a rivales",
+   "metas": [
+    1,
+    2,
+    4,
+    7,
+    10
+   ],
+   "en_una_partida": false
+  },
+  {
+   "id": "dstreak",
+   "texto": "Encadena {n} entregas seguidas",
+   "metas": [
+    3,
+    5,
+    8,
+    12,
+    16
+   ],
+   "en_una_partida": true
+  }
+ ],
+ "premio_por_nivel": {
+  "paginas": [
+   100,
+   200,
+   350,
+   550,
+   800
+  ],
+  "experiencia": [
+   150,
+   300,
+   500,
+   800,
+   1200
+  ]
+ },
+ "regalo_diario": [
+  100,
+  150,
+  200,
+  "s1",
+  300,
+  400,
+  "s3"
+ ],
+ "retos_zona_libre": [
+  {
+   "id": "jumps",
+   "meta": 10,
+   "texto": "Salta {n} veces",
+   "absoluto": false
+  },
+  {
+   "id": "pads",
+   "meta": 4,
+   "texto": "Pisa {n} impulsores",
+   "absoluto": false
+  },
+  {
+   "id": "grindM",
+   "meta": 25,
+   "texto": "Desliza {n} m en barandas",
+   "absoluto": false
+  },
+  {
+   "id": "tricks",
+   "meta": 5,
+   "texto": "Haz {n} trucos en el aire",
+   "absoluto": false
+  },
+  {
+   "id": "combo",
+   "meta": 1.8,
+   "texto": "Sube el estilo a ×{n}",
+   "absoluto": true
+  },
+  {
+   "id": "jumps",
+   "meta": 25,
+   "texto": "Salta {n} veces",
+   "absoluto": false
+  },
+  {
+   "id": "parkTr",
+   "meta": 12,
+   "texto": "Haz {n} trucos en el parque",
+   "absoluto": false
+  },
+  {
+   "id": "cleanS",
+   "meta": 500,
+   "texto": "Rueda {n} m sin caerte",
+   "absoluto": true
+  },
+  {
+   "id": "grindM",
+   "meta": 70,
+   "texto": "Desliza {n} m en barandas",
+   "absoluto": false
+  }
+ ],
+ "fuente": {
+  "origen": "Run Scooter 2.5.x (RunRunZero 89ed95f)",
+  "misiones": "RunRunZero/src/data.js:145",
+  "retos": "RunRunZero/src/data.js:132",
+  "premios": "RunRunZero/src/ui.js:7"
+ }
+}

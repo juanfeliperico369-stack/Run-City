@@ -2,6 +2,46 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 28-nov-2026 · Claude B: el contenido de Run Scooter, sus modelos rehechos, Orbe diseñada y la primera escena jugable (F1) con la primera carrera (F2)
+- **Qué cambió:**
+  - **El plano de Run Scooter, completo** (`docs/planos/run-scooter.md` § 7 y § 8): cada mecánica con su archivo y su línea (RunRunZero `89ed95f`) y en qué quedó en Run City.
+  - **El contenido en JSON** (`contenido/run-city/`): los 17 vehículos (con la velocidad del § 12), las 15 zonas con sus paletas (los barrios de Orbe), las 112 páginas (con los lugares de Orbe que nombran), los 30 obstáculos, los poderes, las entregas, la carrera, las 18 misiones, los 30 logros, los 8 mentores, los cosméticos, la ciudad, los 32 sonidos (recetas por capas) y las 3 monedas; más `prologo.json`. Lo saca un exportador reproducible (`juego/herramientas/exportar-run-scooter.mjs`) que comprueba las fórmulas contra las funciones originales.
+  - **Los modelos rehechos** (`comun/modelos/`): el constructor de mallas de Run Scooter sobre Three.js (normales planas, emisivo y paleta por barrio), el repartidor articulado de 1,72 m con sus poses y la cinemática de la pierna, los 17 vehículos a escala real con ruedas que giran, el tráfico, la ciudad, los objetos y los hitos de Orbe (la Sede de EMSAY con su Rotativa, el Kilómetro Cero, el faro, los molinos, el aeropuerto…). Vitrina: `juego/vitrina.html`.
+  - **Orbe diseñada como una ciudad real** (`mundo/orbe/diseno/` → `mundo/orbe/ciudad/`): 24 sectores versión 1 con ~60 km de vías (avenidas, colectoras, calles a la manera de Medellín, carreteras con horquillas y 3 glorietas), ~15 km de ciclovías (troncales de 4,5 m, ramales y 30 tramos que se angostan a 2,2 m), 37 semáforos, 78 cebras, 16 bifurcaciones, 9 tramos de puente sobre el Río Mundo, canales, lagunas, relieve diseñado y 2.264 edificios a lo largo de las calles sin tocar ninguna vía. Respeta G‑0 de Gemini.
+  - **La primera escena jugable** (`juego/`): Orbe en 3D por cercanía, caminar, correr y rodar en los 17 vehículos con la sensación arcade del § 12, la cámara del motor (alejada para que sea panorámica), lo que tapa se vuelve transparente, la interfaz G‑5 (3 monedas, barrio y rumbo, un aviso a la vez, palanca fija o flotante, zurdo, menos movimiento), páginas en hilera sobre las ciclovías, las 12 primeras páginas perdidas, las 7 pistas del Señor Lugares, el prólogo de la editora (M‑01 a M‑05 con guion.json, hasta el viaje a Rionegro), el sonido con su guardián y el guardado `runcity.v1`.
+  - **La primera carrera sobre la ciclovía real** (`juego/src/carrera.js`, § 6): «➜ Seguir la ciclorruta», persecución en ~0,8 s, carriles según el ancho real, la velocidad de Run Scooter, saltar y agacharse, obstáculos de su tabla, páginas, semáforos reales (esperar el verde da «buen ciudadano»), bifurcaciones que se eligen con el carril y la salida en el mismo punto.
+  - **Segunda pasada, tras unir `main` (#4, #9, #10 y #12) y la revisión G‑7 de Antigravity:**
+    - **H‑2.1:** el ✕ de los paneles mide 48 × 48 y ningún botón recorta su texto; la prueba lo revisa en cada pantalla.
+    - **H‑2.2:** `juego/` lee `comun/ui/temas.json` (`juego/src/tema.js`), `misiones-prologo.json` (los nombres y los objetivos) y `pistas-senor-lugares.json` (las notas). `prologo.json` deja solo los pasos, el inicio y los premios: una sola fuente para cada cosa. Los pasos siguen los objetivos de Antigravity: M‑01 con 3 entregas, M‑02 con 3 paquetes, M‑03 contra el reloj y M‑04 con la plancha editorial. El reloj solo corre cuando no hay diálogo y, si se acaba, el paso vuelve a empezar sin castigo.
+    - **H‑2.3:** el arranque va al pie de la cruz del Kilómetro Cero, mirando a EMSAY (G‑0 § 3.1). La glorieta tiene flores, árboles y faroles; la Plaza de la Rotativa, su fuente, sus bancas y el quiosco de revistas; la explanada de EMSAY, materas, buzón y banderas. El arco y los tirantes del puente quedan a 0,28 de opacidad cuando tapan, como los edificios.
+    - **Arreglos que encontraron las pruebas nuevas:**
+      - el diálogo cortaba las líneas largas («regó media…»); ahora se parten en páginas («Seguir 1/2») y se leen completas;
+      - la página perdida 11 caía dentro de un edificio y no se podía recoger; ahora está bajo los arcos de la Medina;
+      - el letrero «EMSAY» de la sede y de la bodega se leía al revés, como en un espejo;
+      - «➜ Seguir la ciclorruta» se escondía si la bici pasaba rápido; ahora espera 1 s, como el «coyote time» de los juegos de plataformas.
+  - **Tercera pasada, sobre el motor nuevo** (`5f9ee75`, tras unir #13 y #15):
+    - la escena usa del motor el bucle (`nucleo/bucle.js`), el movimiento del § 12 (`pasoArcade`) y **la cámara única del § 5** (`Camara`, también en la persecución de la carrera), por medio de `juego/src/camara-seccion5.js`. Ese archivo traduce el sector (norte en −z) a la escena del motor y le da los edificios como obstáculos;
+    - el `pasoArcade` del motor lanza un error si la velocidad pasa del máximo. El juego le da como tope la velocidad actual y escala el avance, así que la meta y las fórmulas son las mismas y no hay frenazos al soltar «correr»;
+    - el bucle del motor se traga los errores de un cuadro, así que la prueba ahora lee `bucle.fallos` y dice el último error en lugar de quedarse esperando;
+    - el aviso del final de la carrera cortaba su tercera línea; ahora los avisos crecen con su texto, y la prueba revisa que ningún aviso, misión ni diálogo quede recortado;
+    - en pantallas anchas el diálogo baja entre la palanca y los botones, y la página tiene su ícono (el Chromium de la CI pedía `/favicon.ico` y daba 404).
+- **Qué se probó** (`node juego/pruebas/todo.mjs`, y en la CI `.github/workflows/juego.yml`):
+  - el contenido coincide con Run Scooter y no nombra marcas ni IA; los modelos a escala real (el repartidor mide 1,73 m con el casco) y sus ruedas giran v·dt/r;
+  - la sensación del § 12: la bici llega a tope en 1,80 s, a pie en 0,25 s, frena en 0,70 s, rueda hasta parar en 1,37 s y gira 90° en 0,50 s;
+  - Orbe es reproducible y válida con las reglas del validador de Codex (y su `orbe.py` original también la aprueba: «Validación correcta: 24 sectores», en 5 min);
+  - en Chromium a 412 × 860, jugando con teclas y toques reales (sin teletransportes, esperando por estado): arranque sin errores, botones ≥ 44 px, la pausa que no deja correr ni un paso de física, el garaje, la bici y la carrera en una ciclovía de 4 carriles. Capturas en `docs/capturas/claude-b/`;
+  - en la segunda pasada, además:
+    - en cada pantalla, todos los botones de 44 px o más, sin texto recortado y dentro de la pantalla;
+    - el tema de `comun/ui` y los nombres de `misiones-prologo.json`, leídos de verdad;
+    - el diálogo, completo;
+    - que el bot frene con la B antes de tocar el botón de la ciclovía, porque la prueba fallaba 2 de cada 3 veces por la inercia;
+    - que `prologo.json`, `misiones-prologo.json`, `pistas-senor-lugares.json` y `guion.json` digan lo mismo, y que en Orbe solo se ganen páginas;
+    - que cada destino quede junto a una vía, y que ninguna página perdida ni el inicio caigan dentro de un edificio o en el agua;
+    - que las pistas estén donde las puso G‑0;
+    - `node pruebas/todo.mjs` de la raíz, en verde.
+  - en la tercera pasada: la sensación del § 12 se mide con el paso del motor y con el provisional (las mismas cifras), y la prueba del navegador comprueba que el bucle, el movimiento y la cámara son los del motor. Pasó 3 de 3 seguidas, con la cámara a 37 m (la «justa» del perfil del § 5).
+- **Qué falta:** dejar una sola escena en `juego/`: pasar la entrada a `Controles` del motor y traer de `juego/orbe/` el garaje 3D y la partida versión 2 (la cámara, el bucle y el movimiento ya son los del motor). Que `construir-orbe.mjs` empaquete también esta escena para probarla en Pages. Alinear la terminal con el G‑0 corregido el 28‑nov (`mundo/orbe/README.md`). Que el Claude central decida cuál de las tres Orbe usa el motor (la de Codex, la de referencia de Antigravity o esta); la cámara del § 5 y la entrada del motor (Claude A; aquí van provisionales con su misma interfaz), traer `nucleo/bucle.js` a la copia del motor, el resto de la carrera de Run Scooter (impulso, trucos, poderes, entregas con botón, rivales, revivir), el tráfico y la gente, las entregas con lanzamiento, el creador de personaje, la importación del guardado de Run Scooter, medir en un celular real y la APK.
+
 ## 28-nov-2026 · Orbe sin conexión y APK debug
 - Se adaptan la actualización segura de caché y el proyecto Android al constructor vigente, que usa `motor/`, `juego/orbe/` y los 24 sectores. Las versiones anteriores permanecen hasta cerrar sus páginas; las cachés de otras instalaciones no se borran.
 - En Chromium pasan la instalación, recarga y movimiento sin red, cambio de versión y error de precarga. La APK de prueba se compila para Android 7+; falta instalar y probar en dispositivo o emulador.

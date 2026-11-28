@@ -1,0 +1,219 @@
+{
+ "version": 1,
+ "descripcion": "Los 8 mentores de Run Scooter: los personajes de Orbe que acompañan a la editora de EMSAY en el prólogo (R12). Enseñan una habilidad por un favor o por una clase pagada.",
+ "mentores": [
+  {
+   "id": "kiko",
+   "nombre": "Kiko Parkour",
+   "barrio": "Pequeña Lagos",
+   "vehiculo_favorito": "A pie (y por las paredes)",
+   "frase": "Si hay muro, hay camino.",
+   "biografia": "Creció saltando bancas en Pequeña Lagos y hoy entrena a los repartidores más jóvenes. Dicen que una vez entregó el periódico subiendo por el andamio de la torre del reloj. Enseña a caer bien antes que a saltar alto.",
+   "aspecto": {
+    "skin": "#8a5a3a",
+    "hair": "corto",
+    "hc": "#141010",
+    "acc": "banda",
+    "shirt": "#ff5a2a"
+   },
+   "habilidad": "Parkour",
+   "efecto": "Doble salto a pie y en todo vehículo de fuerza.",
+   "ventaja": "parkour",
+   "regala_vehiculo": null,
+   "favor": {
+    "texto": "Recorre 8.000 m a pie",
+    "contador": "footM",
+    "meta": 8000
+   },
+   "precio_clase": 3000,
+   "color": "#ff5a2a"
+  },
+  {
+   "id": "pati",
+   "nombre": "La Patinadora",
+   "barrio": "Avenida Neón",
+   "vehiculo_favorito": "Patines en línea",
+   "frase": "¡Esto no es una carrera, es una conversación!",
+   "biografia": "Patina la Avenida Neón cada noche desde hace quince años. Fue la primera en llevar EMSAY sobre ruedas y nunca ha perdido una página. Le encanta conversar mientras derrapa entre la gente sin rozar a nadie.",
+   "aspecto": {
+    "skin": "#c98e62",
+    "hair": "moño",
+    "hc": "#a42cff",
+    "acc": "gafas",
+    "shirt": "#a42cff"
+   },
+   "habilidad": "Derrape",
+   "efecto": "Cambias de carril 20 % más rápido.",
+   "ventaja": "derrape",
+   "regala_vehiculo": null,
+   "favor": {
+    "texto": "Pasa rozando a 60 personas",
+    "contador": "near",
+    "meta": 60
+   },
+   "precio_clase": 3500,
+   "color": "#a42cff"
+  },
+  {
+   "id": "correo",
+   "nombre": "Doña Correo",
+   "barrio": "Centro de Orbe",
+   "vehiculo_favorito": "Triciclo de carga",
+   "frase": "Una carta a tiempo vale por dos.",
+   "biografia": "Jefa de correspondencia de EMSAY desde antes de que existiera la ciclovía. Conoce de memoria cada buzón de Orbe y el nombre de cada perro de cada casita. Su lanzamiento de sobres es leyenda en la redacción.",
+   "aspecto": {
+    "skin": "#e0b089",
+    "hair": "canoso",
+    "hc": "#d8d8d8",
+    "acc": "gorra",
+    "shirt": "#0e6378"
+   },
+   "habilidad": "Brazo de cartero",
+   "efecto": "Entregas perfectas más fáciles y desde más lejos.",
+   "ventaja": "brazo",
+   "regala_vehiculo": null,
+   "favor": {
+    "texto": "Haz 80 entregas perfectas",
+    "contador": "perf",
+    "meta": 80
+   },
+   "precio_clase": 4000,
+   "color": "#0e6378"
+  },
+  {
+   "id": "tito",
+   "nombre": "Entrenador Tito",
+   "barrio": "Sabana Dorada",
+   "vehiculo_favorito": "Bicicleta",
+   "frase": "Respira, pedalea, repite.",
+   "biografia": "Exmaratonista y entrenador de la selección de Orbe. Corre al lado de sus alumnos con un silbato y un termo de aguapanela. Asegura que el aliento se entrena como cualquier músculo, un metro a la vez.",
+   "aspecto": {
+    "skin": "#5a3a24",
+    "hair": "calvo",
+    "hc": "#111",
+    "acc": "silbato",
+    "shirt": "#c49a2c"
+   },
+   "habilidad": "Pulmón de acero",
+   "efecto": "+30 % de aliento y lo recuperas más rápido.",
+   "ventaja": "pulmon",
+   "regala_vehiculo": null,
+   "favor": {
+    "texto": "Usa el impulso 1.500 veces",
+    "contador": "boosts",
+    "meta": 1500
+   },
+   "precio_clase": 4500,
+   "color": "#c49a2c"
+  },
+  {
+   "id": "freno",
+   "nombre": "Maestra Freno",
+   "barrio": "Puente del Río Mundo",
+   "vehiculo_favorito": "Monopatín eléctrico",
+   "frase": "Frenar a tiempo también es ganar.",
+   "biografia": "Instructora de seguridad vial y fan número uno de los semáforos. Ha enseñado a medio Orbe a bajar las cuestas sin desbocarse. Los perros del barrio la saludan porque siempre pasa despacio frente a sus casas.",
+   "aspecto": {
+    "skin": "#f0c9a8",
+    "hair": "coleta",
+    "hc": "#5a3a1e",
+    "acc": "casco",
+    "shirt": "#c0191c"
+   },
+   "habilidad": "Freno fino",
+   "efecto": "Frenas 40 % más rápido y los perros no te persiguen.",
+   "ventaja": "freno",
+   "regala_vehiculo": null,
+   "favor": {
+    "texto": "Respeta 25 semáforos en rojo",
+    "contador": "civic",
+    "meta": 25
+   },
+   "precio_clase": 3500,
+   "color": "#c0191c"
+  },
+  {
+   "id": "ollie",
+   "nombre": "Ollie",
+   "barrio": "Barrio Sakura",
+   "vehiculo_favorito": "Skate",
+   "frase": "Cada baranda es una página en blanco.",
+   "biografia": "Skater del Barrio Sakura que convirtió el parque del Kilómetro Cero en su sala de clases. Inventó tres trucos que llevan su nombre y los regala a quien le haga un buen deslizamiento.",
+   "aspecto": {
+    "skin": "#c98e62",
+    "hair": "corto",
+    "hc": "#e0b84a",
+    "acc": "gorra2",
+    "shirt": "#2dffb3"
+   },
+   "habilidad": "Trucos de calle",
+   "efecto": "Trucos y barandas valen el doble.",
+   "ventaja": "trucos",
+   "regala_vehiculo": null,
+   "favor": {
+    "texto": "Desliza 1.200 m por barandas",
+    "contador": "grind",
+    "meta": 1200
+   },
+   "precio_clase": 5000,
+   "color": "#2dffb3"
+  },
+  {
+   "id": "gus",
+   "nombre": "Don Gustavo",
+   "barrio": "Kilómetro Cero",
+   "vehiculo_favorito": "Bicicleta antigua",
+   "frase": "La revista nunca fue mía. Es de quien la reparte.",
+   "biografia": "Fundador de EMSAY. Desapareció hace diez años el día que inauguraron la ciclovía y desde entonces deja notas en los márgenes de las páginas perdidas. Algunos dicen que aún reparte en algún carril de Orbe.",
+   "aspecto": {
+    "skin": "#d9a47e",
+    "hair": "canoso",
+    "hc": "#e6e6e6",
+    "acc": "boina",
+    "shirt": "#1b4459",
+    "must": 1
+   },
+   "habilidad": "Ojo de editor",
+   "efecto": "Aparecen más páginas perdidas y letras.",
+   "ventaja": "ojo",
+   "regala_vehiculo": null,
+   "favor": {
+    "texto": "Recupera 30 páginas",
+    "contador": "pages",
+    "meta": 30
+   },
+   "precio_clase": 6000,
+   "color": "#e8e4c4"
+  },
+  {
+   "id": "cometa",
+   "nombre": "Capitana Cometa",
+   "barrio": "Puerto Nórdico",
+   "vehiculo_favorito": "Jetpack",
+   "frase": "¿Atajo? Mejor por arriba.",
+   "biografia": "Inventora y piloto del único jetpack de reparto del mundo. Entrega los pedidos urgentes del Puerto Nórdico volando sobre los tejados. Solo le presta su invento a quien gane suficientes duelos en la ciclovía.",
+   "aspecto": {
+    "skin": "#a8754e",
+    "hair": "coleta",
+    "hc": "#141010",
+    "acc": "aviador",
+    "shirt": "#39c8ff"
+   },
+   "habilidad": "Te regala su Jetpack",
+   "efecto": "El vehículo más especial de Orbe.",
+   "ventaja": null,
+   "regala_vehiculo": "jetpack",
+   "favor": {
+    "texto": "Gana 15 duelos a rivales",
+    "contador": "duels",
+    "meta": 15
+   },
+   "precio_clase": 60000,
+   "color": "#39c8ff"
+  }
+ ],
+ "fuente": {
+  "origen": "Run Scooter 2.5.x (RunRunZero 89ed95f)",
+  "tabla": "RunRunZero/src/data.js:197"
+ }
+}
