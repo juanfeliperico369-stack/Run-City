@@ -98,6 +98,7 @@ try {
       await esperar(i => window.RUN_CITY_MOTOR.estado().vehiculo === i, id, 10000);
     }
     ok(true, 'los 17 vehículos y correr, elegidos en el garaje');
+    await page.locator('#impulso').waitFor({ state: 'visible' });   /* el botón aparece en el cuadro siguiente al cambio */
     const imp = await page.locator('#impulso').boundingBox(); await toque('touchStart', [[imp.x + imp.width / 2, imp.y + imp.height / 2]]);
     await esperar(() => window.RUN_CITY_MOTOR.estado().vuelo > 0.3, undefined, 10000); await toque('touchEnd', []);
     await esperar(() => window.RUN_CITY_MOTOR.estado().vuelo === 0, undefined, 20000);

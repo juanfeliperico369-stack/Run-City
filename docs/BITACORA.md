@@ -16,7 +16,7 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - `herramientas/construir-orbe.mjs` arma la isla desde `motor/`, `juego/orbe/` y `mundo/orbe/`, con su trabajador de servicio (sin conexión e instalable). Un solo camino: `paquete-orbe.sh` ahora lo llama.
   - `.github/workflows/publicar.yml` la deja en `gh-pages` solo si todo está en verde.
 - **Qué se probó:**
-  - motor: `camara.mjs` (41), `sensacion.mjs` (1.325 medidas dentro de las metas del § 12), `entrada.mjs` (50), `guardado-sonido.mjs` (23), las de Codex con las rutas nuevas, y `banco-navegador.mjs` (34, en Chromium móvil con CPU 4×);
+  - motor: `camara.mjs` (48), `sensacion.mjs` (1.325 medidas dentro de las metas del § 12), `entrada.mjs` (50), `guardado-sonido.mjs` (23), las de Codex con las rutas nuevas, y `banco-navegador.mjs` (34, en Chromium móvil con CPU 4×);
   - Run-City: `node pruebas/todo.mjs` (con `sintaxis-juego.mjs` y `vehiculos-partida.mjs`: 52) y `pruebas/orbe-jugable.mjs`, que juega la isla en Chromium móvil a 412×860 con CPU 4×: 30 pruebas, entre ellas la carrera con su carril, el garaje de 18, el jetpack, el pellizco, el guardado, el giro del celular, sin conexión y el puente del Río Mundo. Va a 34 fps de mediana con WebGL por software y usa 22 MB de memoria JS; la cámara nunca entró a un edificio y el jugador siempre se vio.
 - **Qué falta:**
   - que el autor active Pages (una vez) y lo pruebe en su celular;
