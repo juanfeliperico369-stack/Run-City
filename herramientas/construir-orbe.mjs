@@ -17,7 +17,7 @@ const PY = process.env.PYTHON || 'python3';
 const fallar = m => { console.error('✗ ' + m); process.exit(1); };
 const correr = (cmd, args) => { const r = spawnSync(cmd, args, { cwd: RAIZ, encoding: 'utf8' }); if (r.status !== 0) fallar(`${cmd} ${args.join(' ')}\n${r.stdout}${r.stderr}`); return r.stdout; };
 const listar = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? listar(path.join(d, e.name)) : [path.join(d, e.name)]);
-const copiar = (de, a) => { for (const f of listar(de)) { const d = path.join(a, path.relative(de, f)); fs.mkdirSync(path.dirname(d), { recursive: true }); fs.copyFileSync(f, d); } };
+const copiar = (de, a, deja = () => true) => { if (!fs.existsSync(de)) return; for (const f of listar(de)) { const r = path.relative(de, f); if (!deja(r.split(path.sep).join('/'))) continue; const d = path.join(a, r); fs.mkdirSync(path.dirname(d), { recursive: true }); fs.copyFileSync(f, d); } };
 
 /* 1. la copia del motor tiene que ser exacta */
 correr(process.execPath, ['herramientas/traer-motor.mjs', '--comprobar']);
@@ -43,9 +43,11 @@ const redCiclo = indice.sectores.map(c => { const s = JSON.parse(fs.readFileSync
 fs.writeFileSync(path.join(DATOS, 'red-ciclo.json'), JSON.stringify(redCiclo));
 const pesados = indice.sectores.filter(c => fs.statSync(path.join(DATOS, c.url)).size > 200 * 1024).map(c => c.id);
 if (pesados.length) fallar('sectores de más de 200 KB: ' + pesados.join(', '));
-/* 4. el motor y la escena */
+/* 4. el motor y el juego: la escena de Orbe (juego/orbe) y, si están, la escena de Claude B (juego/ con su src), lo que
+   comparten (comun/), el contenido (contenido/) y la Orbe diseñada (mundo/orbe/ciudad). Las pruebas y herramientas no van. */
 copiar(path.join(RAIZ, 'motor'), path.join(SALIDA, 'motor'));
-copiar(path.join(RAIZ, 'juego', 'orbe'), path.join(SALIDA, 'juego', 'orbe'));
+copiar(path.join(RAIZ, 'juego'), path.join(SALIDA, 'juego'), r => !/^(pruebas|herramientas)\//.test(r) && !r.endsWith('.gitkeep'));
+for (const d of ['comun', 'contenido', path.join('mundo', 'orbe', 'ciudad')]) copiar(path.join(RAIZ, d), path.join(SALIDA, d), r => !r.endsWith('.gitkeep') && !r.endsWith('.md'));
 /* 5. la portada, el manifiesto y el trabajador de servicio (sin conexión) */
 fs.writeFileSync(path.join(SALIDA, 'index.html'), `<!doctype html><html lang="es-CO"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Run City</title><link rel="icon" href="data:,"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0E6378">
