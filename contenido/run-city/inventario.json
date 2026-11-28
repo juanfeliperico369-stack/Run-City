@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "juego": "Run City",
+  "origen": "RunRunZero v2.5.1",
+  "monedas": ["paginas", "hojas", "creditos"],
+  "vehiculos": [
+    { "id": "foot", "nombre": "A pie", "precio": 0, "tipo": "humano", "spd": 0.62, "jmp": 1.0, "hnd": 1.3, "boost": 3.5, "ventaja": "Parkour: saltas solo rocas, vallas y bolardos", "fuente": "RunRunZero/src/data.js:3", "estado": "se conserva", "nota": "Velocidad base a pie ~3,5 m/s caminando y ~7 m/s corriendo (R10)" },
+    { "id": "quad", "nombre": "Patines quad", "precio": 600, "tipo": "humano", "spd": 0.8, "jmp": 1.0, "hnd": 1.32, "boost": 4.5, "ventaja": "Doble salto en el aire", "fuente": "RunRunZero/src/data.js:4", "estado": "se conserva", "nota": "Ruedas separadas con giro real" },
+    { "id": "inline", "nombre": "Patines en línea", "precio": 1400, "tipo": "humano", "spd": 0.86, "jmp": 1.02, "hnd": 1.18, "boost": 5.5, "ventaja": "Los charcos no te tumban", "fuente": "RunRunZero/src/data.js:5", "estado": "se conserva", "nota": "Vehículo favorito de La Patinadora en Avenida Neón" },
+    { "id": "skate", "nombre": "Skate", "precio": 2000, "tipo": "humano", "spd": 0.84, "jmp": 1.17, "hnd": 1.06, "boost": 4.5, "ventaja": "Ollie alto y trucos ×2", "fuente": "RunRunZero/src/data.js:6", "estado": "se conserva", "nota": "Vehículo favorito de Ollie en Barrio Sakura; sin castigo mortal por pre-saltar" },
+    { "id": "long", "nombre": "Longboard", "precio": 2800, "tipo": "humano", "spd": 0.88, "jmp": 0.95, "hnd": 0.96, "boost": 5.0, "ventaja": "Bajadas más rápidas y sin perder el control", "fuente": "RunRunZero/src/data.js:7", "estado": "se conserva", "nota": "Ideal para Colina del Viento y la bajada de Las Palmas" },
+    { "id": "scooter", "nombre": "Monopatín", "precio": 3500, "tipo": "humano", "spd": 0.85, "jmp": 1.0, "hnd": 1.0, "boost": 4.5, "ventaja": "El tambaleo dura 2,2 s, no 3 s", "fuente": "RunRunZero/src/data.js:8", "estado": "se conserva", "nota": "Clásico de empuje de Orbe" },
+    { "id": "uni", "nombre": "Monociclo", "precio": 4200, "tipo": "humano", "spd": 0.83, "jmp": 1.05, "hnd": 1.2, "boost": 4.0, "ventaja": "Los roces laterales no te tambalean", "fuente": "RunRunZero/src/data.js:9", "estado": "se conserva", "nota": "Ágil en tramos angostos de 2,2 m" },
+    { "id": "bike", "nombre": "Bicicleta", "precio": 5500, "tipo": "humano", "spd": 0.96, "jmp": 0.93, "hnd": 0.94, "boost": 7.0, "ventaja": "+15 % de puntos", "fuente": "RunRunZero/src/data.js:10", "estado": "se conserva", "nota": "Velocidad 10 a 12 m/s (36 a 43 km/h), 0 a tope en 1,5-2 s, frenado en 0,6-0,8 s (§ 12)" },
+    { "id": "trike", "nombre": "Triciclo de carga", "precio": 7000, "tipo": "humano", "spd": 0.88, "jmp": 0.86, "hnd": 0.9, "boost": 5.0, "ventaja": "Entregas ×2", "fuente": "RunRunZero/src/data.js:11", "estado": "se conserva", "nota": "Vehículo oficial de reparto de Doña Correo" },
+    { "id": "ebike", "nombre": "Bicicleta eléctrica", "precio": 9000, "tipo": "electrico", "spd": 1.0, "jmp": 0.93, "hnd": 0.96, "boost": 8.0, "ventaja": "Las subidas no te frenan", "fuente": "RunRunZero/src/data.js:12", "estado": "se conserva", "nota": "Compensa pendientes positivas en Loma Alta y laderas del Valle" },
+    { "id": "escooter", "nombre": "Monopatín eléctrico", "precio": 11000, "tipo": "electrico", "spd": 0.98, "jmp": 0.96, "hnd": 1.0, "boost": 7.0, "ventaja": "Poderes +35 % de duración", "fuente": "RunRunZero/src/data.js:13", "estado": "se conserva", "nota": "Vehículo favorito de la Maestra Freno" },
+    { "id": "euc", "nombre": "Monociclo eléctrico", "precio": 13000, "tipo": "electrico", "spd": 1.0, "jmp": 1.05, "hnd": 1.12, "boost": 7.5, "ventaja": "Mini imán", "fuente": "RunRunZero/src/data.js:14", "estado": "se conserva", "nota": "Atrae páginas y hojas cercanas" },
+    { "id": "moped", "nombre": "Scooter eléctrico", "precio": 16000, "tipo": "electrico", "spd": 1.06, "jmp": 0.9, "hnd": 0.98, "boost": 8.5, "ventaja": "Batería +50 %", "fuente": "RunRunZero/src/data.js:15", "estado": "se conserva", "nota": "Silencioso y de gran autonomía" },
+    { "id": "moto", "nombre": "Moto de reparto", "precio": 22000, "tipo": "motor", "spd": 1.14, "jmp": 0.9, "hnd": 1.0, "boost": 10.0, "ventaja": "Sale a la calle · entregas +25 %", "fuente": "RunRunZero/src/data.js:16", "estado": "se mejora", "nota": "Circula por calzada vial y usa hitbox de moto" },
+    { "id": "auto", "nombre": "Auto de prensa", "precio": 30000, "tipo": "motor", "spd": 1.18, "jmp": 0.92, "hnd": 0.92, "boost": 10.0, "ventaja": "Aguanta un golpe cada 45 s", "fuente": "RunRunZero/src/data.js:17", "estado": "se mejora", "nota": "Circula por calzada vial con hitbox de automóvil" },
+    { "id": "camion", "nombre": "Camión EMSAY", "precio": 40000, "tipo": "motor", "spd": 1.05, "jmp": 0.86, "hnd": 0.82, "boost": 7.0, "ventaja": "Las entregas se hacen solas", "fuente": "RunRunZero/src/data.js:18", "estado": "se mejora", "nota": "Hitbox real de 4,43 m (no se agacha como peatón)" },
+    { "id": "jetpack", "nombre": "Jetpack", "precio": 60000, "tipo": "vuelo", "spd": 1.1, "jmp": 1.0, "hnd": 1.15, "boost": 9.0, "ventaja": "4 impulsos en el aire y caída lenta", "fuente": "RunRunZero/src/data.js:19", "estado": "se conserva", "nota": "Invento de la Capitana Cometa en Puerto Nórdico" },
+    { "id": "lancha_emsay", "nombre": "Lancha Ligera EMSAY", "precio": 18000, "tipo": "acuatico", "spd": 1.15, "jmp": 0.9, "hnd": 1.05, "boost": 8.5, "ventaja": "Estela rápida entre islas del embalse", "fuente": "docs/PLAN-RUN-CITY.md:41 (R13)", "estado": "se conserva", "nota": "Nuevo vehículo acuático para Guatapé (F4)" },
+    { "id": "moto_agua", "nombre": "Moto de Agua", "precio": 14000, "tipo": "acuatico", "spd": 1.08, "jmp": 1.1, "hnd": 1.18, "boost": 8.0, "ventaja": "Saltos en rampas flotantes", "fuente": "docs/PLAN-RUN-CITY.md:41 (R13)", "estado": "se conserva", "nota": "Nuevo vehículo acuático para Guatapé (F4)" },
+    { "id": "kayak", "nombre": "Kayak Editorial", "precio": 4500, "tipo": "acuatico", "spd": 0.82, "jmp": 0.95, "hnd": 1.28, "boost": 5.0, "ventaja": "Giro preciso en calas y muelles", "fuente": "docs/PLAN-RUN-CITY.md:41 (R13)", "estado": "se conserva", "nota": "Nuevo vehículo acuático para Guatapé (F4)" },
+    { "id": "bote_pedales", "nombre": "Bote de Pedales", "precio": 3200, "tipo": "acuatico", "spd": 0.78, "jmp": 0.85, "hnd": 1.1, "boost": 4.5, "ventaja": "Estable para fotografía y páginas flotantes", "fuente": "docs/PLAN-RUN-CITY.md:41 (R13)", "estado": "se conserva", "nota": "Nuevo vehículo acuático para Guatapé (F4)" }
+  ],
+  "mentores_orbe": [
+    { "id": "kiko", "nombre": "Kiko Parkour", "barrio": "Pequeña Lagos", "sector": "B3", "habilidad": "Parkour", "efecto": "Doble salto a pie y en vehículos de fuerza", "favor": "Recorre 8.000 m a pie", "frase": "Si hay muro, hay camino.", "fuente": "RunRunZero/src/data.js:198", "estado": "se conserva" },
+    { "id": "pati", "nombre": "La Patinadora", "barrio": "Avenida Neón", "sector": "D3", "habilidad": "Derrape", "efecto": "Cambias de carril 20 % más rápido", "favor": "Pasa rozando a 60 personas", "frase": "¡Esto no es una carrera, es una conversación!", "fuente": "RunRunZero/src/data.js:199", "estado": "se conserva" },
+    { "id": "correo", "nombre": "Doña Correo", "barrio": "Centro de Orbe", "sector": "C2", "habilidad": "Brazo de cartero", "efecto": "Entregas perfectas más fáciles y desde 28 m", "favor": "Haz 80 entregas perfectas", "frase": "Una carta a tiempo vale por dos.", "fuente": "RunRunZero/src/data.js:200", "estado": "se mejora", "nota": "Sincronizar alcance de 28 m tanto en lógica como en HUD (ui.js:254)" },
+    { "id": "tito", "nombre": "Entrenador Tito", "barrio": "Sabana Dorada", "sector": "E2", "habilidad": "Pulmón de acero", "efecto": "+30 % de aliento y recuperación más rápida", "favor": "Usa el impulso 1.500 veces", "frase": "Respira, pedalea, repite.", "fuente": "RunRunZero/src/data.js:201", "estado": "se conserva" },
+    { "id": "freno", "nombre": "Maestra Freno", "barrio": "Puente del Río Mundo / Bosque Nublado", "sector": "C3-B1", "habilidad": "Freno fino", "efecto": "Frenas 40 % más rápido y los perros no te persiguen", "favor": "Respeta 25 semáforos en rojo", "frase": "Frenar a tiempo también es ganar.", "fuente": "RunRunZero/src/data.js:202", "estado": "se conserva" },
+    { "id": "ollie", "nombre": "Ollie", "barrio": "Barrio Sakura", "sector": "D2", "habilidad": "Trucos de calle", "efecto": "Trucos y barandas valen el doble", "favor": "Desliza 1.200 m por barandas", "frase": "Cada baranda es una página en blanco.", "fuente": "RunRunZero/src/data.js:203", "estado": "se conserva" },
+    { "id": "gus", "nombre": "Don Gustavo", "barrio": "Kilómetro Cero (Centro de Orbe)", "sector": "C2", "habilidad": "Ojo de editor", "efecto": "Aparecen más páginas perdidas y letras EMSAY", "favor": "Recupera 30 páginas", "frase": "La revista nunca fue mía. Es de quien la reparte.", "fuente": "RunRunZero/src/data.js:204", "estado": "se conserva" },
+    { "id": "cometa", "nombre": "Capitana Cometa", "barrio": "Puerto Nórdico", "sector": "A3", "habilidad": "Jetpack de reparto", "efecto": "Desbloquea el Jetpack", "favor": "Gana 15 duelos a rivales", "frase": "¿Atajo? Mejor por arriba.", "fuente": "RunRunZero/src/data.js:205", "estado": "se conserva" }
+  ],
+  "consejos_viales": [
+    { "id": "tip_rs_01", "texto": "Desliza ↓ en el aire para caer rápido y agacharte al tocar el suelo.", "fuente": "RunRunZero/src/data.js:179", "estado": "se mejora", "nota": "Limpiar fastFall durante planeo con paraguas" },
+    { "id": "tip_rs_02", "texto": "Dos golpes leves en 3 segundos te tumban: conos, charcos y roces cuentan.", "fuente": "RunRunZero/src/data.js:180", "estado": "se conserva" },
+    { "id": "tip_rs_03", "texto": "Toca el botón de entrega cuando el aro esté verde: entrega PERFECTA y doble puntaje.", "fuente": "RunRunZero/src/data.js:182", "estado": "se conserva" },
+    { "id": "tip_rs_04", "texto": "En rojo cruzan carros. Mantén FRENO, espera el verde y ganas puntos por buen ciudadano.", "fuente": "RunRunZero/src/data.js:183", "estado": "se conserva" },
+    { "id": "tip_rs_05", "texto": "En las bajadas fuertes frena un poco antes de la curva o perderás el control.", "fuente": "RunRunZero/src/data.js:184", "estado": "se conserva" },
+    { "id": "tip_rs_06", "texto": "Salta sobre las barandas para deslizar: dan puntos, estilo y energía.", "fuente": "RunRunZero/src/data.js:187", "estado": "se conserva" },
+    { "id": "tip_rs_07", "texto": "Las páginas perdidas cuentan la historia de EMSAY, Orbe y la llegada al Valle de Aburrá.", "fuente": "RunRunZero/src/data.js:192", "estado": "se mejora", "nota": "Ampliado con la trama de Orbe → Valle" }
+  ],
+  "paginas_historia_resumen": {
+    "total": 112,
+    "fuente": "RunRunZero/src/story.js:2-115",
+    "estado": "se conserva",
+    "secciones": {
+      "h": "Historia (12 páginas troncales: La rotativa en blanco, Huellas de llanta, Oír y escuchar, El editor perdido, Rueda con ojo, No es una carrera, El mapa, Tiza negra, La Tinta Gris, Un metro por lector, Kilómetro Cero, Sin fin)",
+      "d": "Editorial (19 páginas: La rotativa canta, Erratas famosas, Tilde gato impresor, Cartas de lectores, La sala de redacción, Consejo del repartidor, Los correctores, Tinta de colores, La biblioteca interna, Diseñadores de portadas, Reunión del lunes, Cuadro de honor, Café de la madrugada, El archivo de fotos, Cómo reparar un buzón, El tablón de anuncios, Taller de bicicletas, Aprendices en práctica, Reloj adelantado, Cena de fin)",
+      "e": "Eventos (19 páginas: Feria del Libro, Carnaval Mil Ruedas, Maratón de la Ciclovía, Festival de Cometas, Noche de los Museos, Día sin Carro, Regata del Río Mundo, Mercado de las Pulgas, Festival de la Linterna, Feria del Café Andino, Desfile de Mascotas, Concierto en el Puente, Olimpiada de Trucos, Noche de Cuentacuentos, Festival de Jardines, Carrera de Carritos, Cine al aire, Día del Repartidor, Fiesta del Río, Feria de Inventos)",
+      "n": "Noticias (21 páginas de vida urbana en Orbe)",
+      "f": "Farándula (21 páginas de personajes culturales de Orbe)",
+      "l": "Libros (20 páginas de literatura universal para todo público)"
+    },
+    "distribucion_run_city": {
+      "orbe_isla": "Páginas 1 a 32",
+      "las_palmas_y_valle": "Páginas 33 a 92",
+      "guatape_y_secretos": "Páginas 93 a 112"
+    }
+  }
+}

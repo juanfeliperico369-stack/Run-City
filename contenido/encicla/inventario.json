@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "juego": "EnCicla (y organización «Las Bicis» dentro de Run City)",
+  "origen": "BicicletasUno v3.11.1",
+  "guia_principal": "Gómez",
+  "moneda_unica_en_derivado": "hojas",
+  "oficios_y_mentores": [
+    { "id": "usuario", "orden": 1, "oficio": "Usuario (Ciudadanía)", "mentor": "Doña Luz", "cargo": "usuaria desde 2011", "turnos": 3, "capitulos": ["El primer pedalazo", "Semáforo en rojo", "Tres viajes y una decisión"], "fuente": "BicicletasUno/src/js/66-historia.js:7, 19-23", "estado": "se conserva", "nota": "Introduce el préstamo gratuito de máximo 1 hora y los semáforos" },
+    { "id": "anfitrion", "orden": 2, "oficio": "Anfitrión (Operación de estación)", "mentor": "Santi", "cargo": "anfitrión de estación", "turnos": 2, "capitulos": ["Las 5 de la mañana", "La estación es tuya"], "fuente": "BicicletasUno/src/js/66-historia.js:8, 24-27", "estado": "se mejora", "nota": "Apertura 5:00 a. m., entrega de bici ajustando sillín y cierre 10:00 p. m." },
+    { "id": "mecanico", "orden": 3, "oficio": "Mecánico (Taller)", "mentor": "Don Jairo", "cargo": "mecánico del taller", "turnos": 2, "capitulos": ["El oído del mecánico", "Bicis nuevas"], "fuente": "BicicletasUno/src/js/66-historia.js:9, 28-31", "estado": "se conserva", "nota": "Diagnóstico y ensamble de marco, ruedas, manubrio, cadena, sillín, frenos y luces" },
+    { "id": "bodega", "orden": 4, "oficio": "Bodega (Logística de taller)", "mentor": "Yuli", "cargo": "jefa de bodega", "turnos": 1, "capitulos": ["Cada cosa en su sitio"], "fuente": "BicicletasUno/src/js/66-historia.js:10, 32-34", "estado": "se conserva", "nota": "Recepción, verificación y despacho de repuestos" },
+    { "id": "apoyo", "orden": 5, "oficio": "Apoyo (Operación de campo)", "mentor": "Kevin", "cargo": "apoyo en ruta", "turnos": 2, "capitulos": ["La zona entera", "De relevo en relevo"], "fuente": "BicicletasUno/src/js/66-historia.js:11, 35-38", "estado": "se mejora", "nota": "Relevos de anfitriones e inventarios de control en el mundo 3D" },
+    { "id": "tecnico", "orden": 6, "oficio": "Técnico (Mantenimiento de estaciones)", "mentor": "Ing. Paola", "cargo": "técnica de estaciones", "turnos": 1, "capitulos": ["Luz verde"], "fuente": "BicicletasUno/src/js/66-historia.js:12, 39-41", "estado": "se conserva", "nota": "Tótems, luces LED de anclajes y baterías" },
+    { "id": "balance", "orden": 7, "oficio": "Balance (Camiones de redistribución)", "mentor": "Wilson", "cargo": "conductor de balance", "turnos": 3, "capitulos": ["Las tulas de las 4 a. m.", "El camión de 40", "Turno de noche"], "fuente": "BicicletasUno/src/js/66-historia.js:13, 42-46", "estado": "se mejora", "nota": "Redistribución de bicis en camión sobre la red vial 3D" },
+    { "id": "monitoreo", "orden": 8, "oficio": "Monitoreo (Centro de control)", "mentor": "Cata", "cargo": "sala de control", "turnos": 2, "capitulos": ["La sala de control", "Atención al cliente"], "fuente": "BicicletasUno/src/js/66-historia.js:14, 47-50", "estado": "se conserva", "nota": "Despacho a estaciones vacías (rojo) o llenas (azul)" },
+    { "id": "supervisor", "orden": 9, "oficio": "Supervisor (Coordinación general)", "mentor": "Don Rubén", "cargo": "supervisor", "turnos": 3, "capitulos": ["Las tulas", "Un día cualquiera", "La Gran Rodada"], "fuente": "BicicletasUno/src/js/66-historia.js:15, 51-55", "estado": "se conserva", "nota": "Cierre épico de Caldas a Barbosa junto a Gómez" }
+  ],
+  "consejos_sistema": [
+    { "id": "tip_ec_01", "texto": "Las hojas verdes sirven para adquirir implementos de seguridad (casco, luces, chaleco) y accesorios de bici.", "fuente": "BicicletasUno/src/js/60-ui.js:7", "estado": "se mejora", "nota": "Los implementos de seguridad sirven de verdad en la jugabilidad (§ 14)" },
+    { "id": "tip_ec_02", "texto": "El sistema de bicicletas públicas del Valle de Aburrá nació en 2011.", "fuente": "BicicletasUno/src/js/60-ui.js:12", "estado": "se conserva" },
+    { "id": "tip_ec_03", "texto": "El préstamo es gratuito: te registras y prestas la bici en cualquier estación.", "fuente": "BicicletasUno/src/js/60-ui.js:13", "estado": "se conserva" },
+    { "id": "tip_ec_04", "texto": "Máximo 1 hora por préstamo: devuelve a tiempo en cualquier estación.", "fuente": "BicicletasUno/src/js/60-ui.js:14", "estado": "se conserva" },
+    { "id": "tip_ec_05", "texto": "De lunes a viernes se presta de 5:30 a. m. a 8:59 p. m. y las bicis se reciben hasta las 10:00 p. m.", "fuente": "BicicletasUno/src/js/60-ui.js:15", "estado": "se conserva" },
+    { "id": "tip_ec_06", "texto": "Usa casco, respeta los semáforos y prefiere siempre la ciclorruta.", "fuente": "BicicletasUno/src/js/60-ui.js:16", "estado": "se conserva" },
+    { "id": "tip_ec_07", "texto": "Hay estaciones manuales (con anfitrión) y automáticas (con anclajes y tótem).", "fuente": "BicicletasUno/src/js/60-ui.js:17", "estado": "se conserva" },
+    { "id": "tip_ec_08", "texto": "El corredor del valle va desde Caldas, donde nace el río, hasta Barbosa, al norte.", "fuente": "BicicletasUno/src/js/60-ui.js:18", "estado": "se conserva" }
+  ],
+  "turismo_12_paradas": {
+    "ids": ["botero", "palacio", "cerro", "pies", "explora", "botanico", "udea", "mamm", "lleras", "comuna13", "memoria", "estadio"],
+    "fuente": "BicicletasUno/src/js/99zz2-turismo.js:12 y 19-lugares.js",
+    "estado": "se mejora",
+    "nota": "Se convierte en turismo guiado sobre las 12 zonas 3D detalladas del valle, con ruta visible hacia la estación más cercana y sello al llegar"
+  },
+  "descartado": [
+    { "id": "drop_ec_01", "elemento": "Mundo 2D por casillas y parches 99z* que envuelven Ride.update", "fuente": "BicicletasUno/src/js/20-map.js, 99d-99zz", "estado": "se deja", "nota": "Reemplazado por el mundo 3D único por sectores de Run City" },
+    { "id": "drop_ec_02", "elemento": "Minijuegos en esbozo (MGPlaneador, MGMetro2D, MGPalmas)", "fuente": "docs/planos/encicla.md:17", "estado": "se deja", "nota": "Señalados por la auditoría; la bajada por Las Palmas ahora es una experiencia 3D real de 4,5 km" }
+  ]
+}
