@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "unidad": "m",
+  "id": "ejemplo",
+  "origen": [
+    0,
+    0
+  ],
+  "tamano_m": 250,
+  "nodos": [
+    {
+      "id": "a",
+      "posicion": [
+        10,
+        10
+      ],
+      "altura_m": 0,
+      "cruce": "ninguno"
+    },
+    {
+      "id": "b",
+      "posicion": [
+        40,
+        10
+      ],
+      "altura_m": 0,
+      "cruce": "semaforo"
+    },
+    {
+      "id": "c",
+      "posicion": [
+        40,
+        40
+      ],
+      "altura_m": 0,
+      "cruce": "ninguno"
+    }
+  ],
+  "tramos": [
+    {
+      "id": "calle",
+      "red": "vial",
+      "desde": "a",
+      "hasta": "b",
+      "ancho_m": 6,
+      "pendiente": 0,
+      "nivel": 0,
+      "puntos": [
+        [
+          10,
+          10
+        ],
+        [
+          40,
+          10
+        ]
+      ]
+    },
+    {
+      "id": "ciclo",
+      "red": "ciclovia",
+      "desde": "b",
+      "hasta": "c",
+      "ancho_m": 2,
+      "pendiente": 0,
+      "nivel": 0,
+      "puntos": [
+        [
+          40,
+          10
+        ],
+        [
+          40,
+          40
+        ]
+      ]
+    }
+  ],
+  "objetos": [
+    {
+      "id": "edificio",
+      "huella": [
+        [
+          12,
+          16
+        ],
+        [
+          16,
+          16
+        ],
+        [
+          16,
+          20
+        ],
+        [
+          12,
+          20
+        ]
+      ]
+    }
+  ]
+}

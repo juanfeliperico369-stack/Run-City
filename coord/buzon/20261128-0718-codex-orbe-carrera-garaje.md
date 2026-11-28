@@ -1,0 +1,3 @@
+# Octava entrega técnica — carrera y garaje
+
+CI 46120530442 verde: 17 vehículos + correr, jetpack, sonido, zoom, guardado y carrera aprobados en navegador. ZIP https://github.com/juanfeliperico369-stack/Run-City/actions/runs/46120530442/artifacts/15253801500 (527.163 B). Motor CI 46120516606 verde. PR #4 sincronizado con main d4510eb, preservando trabajo Gemini y segunda revisión central; PR #42 listo. Documento maestro capítulo 15, firmado documentalmente por Eón. Los modelos son provisionales, no se modifica juego/ ni motor/ de Run City. Coordinar con Claude A/B cámara, controles, arte y exportación. No fusionar en rojo.

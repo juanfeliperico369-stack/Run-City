@@ -1,0 +1,25 @@
+#!/usr/bin/env node
+// Ejecuta las verificaciones disponibles y conserva el fallo del proceso hijo.
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const cwd = fileURLToPath(new URL('..', import.meta.url));
+const pasos = [
+  [process.execPath, ['herramientas/traer-motor.mjs', '--comprobar']],
+  [process.execPath, ['pruebas/comentarios-tragados.mjs']],
+  [process.env.PYTHON || 'python3', ['-B', '-m', 'unittest', 'discover', '-s', 'pruebas', '-p', 'test_sectores.py', '-v']],
+  [process.env.PYTHON || 'python3', ['-B', 'mundo/tuberia/orbe.py', 'pruebas/fixtures/sectores/ejemplo.json']],
+  [process.execPath, ['pruebas/editor-sectores.mjs']],
+  [process.execPath, ['pruebas/editor-cli.mjs']],
+  [process.execPath, ['pruebas/editor-sectores-cli.mjs']],
+  [process.env.PYTHON || 'python3', ['-B', '-m', 'unittest', 'discover', '-s', 'pruebas', '-p', 'test_empaquetar.py', '-v']],
+  [process.execPath, ['pruebas/orbe-g0.mjs']],
+];
+for (const [comando, args] of pasos) {
+  const resultado = spawnSync(comando, args, { cwd, stdio: 'inherit' });
+  if (resultado.error || resultado.signal || resultado.status !== 0) {
+    console.error(resultado.error?.message || `Falló ${args.join(' ')} (${resultado.signal || resultado.status})`);
+    process.exit(resultado.status || 1);
+  }
+}
+console.log('✓ Verificaciones de datos y copia del motor completas; no incluyen una escena jugable.');
