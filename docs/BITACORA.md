@@ -320,3 +320,6 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
 ## 28-nov-2026 · Relevo G-6/G-7 (Eón)
 - Alineación de cinco misiones y guiones al prólogo real de PR #17, auditoría de giro y UI a CPU 4×. Diseño original de Antigravity conservado; nuevos cambios bajo firma documental Eón.
+
+## 28-nov-2026 · PAKO 2 y relevo G-7 (Eón)
+- Confirmadas fusiones #14/#17/#18/#20/#21 y motor #45/#47. Referencia PAKO 2 contrastada con fichas oficiales; prototipo de reparto por grafo y HUD R2 en revisión, no producción. Capítulo 26 firmado.

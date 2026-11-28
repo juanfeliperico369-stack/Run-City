@@ -1,0 +1,21 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import {redReparto,catalogoReparto,RepartoEnsayo} from './reparto-ensayo.mjs';
+const raiz=path.resolve(process.argv[2]||'mundo/orbe/ciudad'),idx=JSON.parse(fs.readFileSync(path.join(raiz,'indice.json')));
+const ss=idx.sectores.map(s=>JSON.parse(fs.readFileSync(path.join(raiz,s.url))));
+const red=redReparto(ss),catalogo=catalogoReparto(red);
+assert.ok(catalogo.size>=5);let pares=0;
+for(const [id,ds] of catalogo){for(const d of ds){assert.notEqual(id,d.punto.id);assert.ok(d.metros>=100&&d.metros<=450);pares++;}}
+const id=[...catalogo.keys()][0],a=new RepartoEnsayo(red,{semilla:42}),b=new RepartoEnsayo(red,{semilla:42});assert.ok(a.iniciar(id));assert.ok(b.iniciar(id));
+const cuerpo=p=>({x:p.posicion[0],y:p.y,z:p.posicion[1]});
+const p=cuerpo(a.estado().objetivo);const e=a.paso(.016,p,{pausa:true});assert.equal(e.restante,240);assert.equal(e.fase,'recoger');
+assert.equal(a.paso(.016,{...p,y:p.y+5}).fase,'recoger');
+const q=a.paso(.016,p);b.paso(.016,{...p,y:p.y+5});assert.deepEqual(q,b.paso(.016,p));assert.equal(q.fase,'entregar');assert.equal(q.entregas,0);
+const destino=cuerpo(q.objetivo);
+assert.equal(a.paso(.016,p).entregas,0);
+const fin=a.paso(.016,destino);assert.equal(fin.entregas,1);assert.ok(fin.puntos>0);
+assert.equal(a.paso(.016,{...destino,y:destino.y+5}).entregas,1);
+const corto=new RepartoEnsayo(red,{segundos:1});corto.iniciar(id);assert.equal(corto.paso(.1,p).fase,'fin');
+const reloj=new RepartoEnsayo(red,{segundos:.15});reloj.iniciar(id);reloj.paso(.1,{x:-1,y:0,z:-1});assert.equal(reloj.paso(.1,{x:-1,y:0,z:-1}).fase,'fin');
+console.log('REPARTO ENSAYO: '+ss.length+' sectores; '+red.puntos.length+' candidatos, '+catalogo.size+' puntos con destinos, '+pares+' pares por distancia de red. Máquina de estados y reloj verificados; pruebas unitarias, no recorrido de jugador.');

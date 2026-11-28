@@ -29,3 +29,13 @@
   #hud #dialogo { bottom: calc(var(--seguro-abajo) + 206px); top: auto; }
   #hud #aviso { top: calc(var(--seguro-arriba) + 135px); }
 }
+
+/* Variante R2: en horizontal el diálogo va a una banda lateral izquierda,
+   por encima de la zona de palanca; el objetivo queda resumido mientras habla.
+   Se mantiene la columna de 104 px (paginación estable) y se limita altura. */
+@media (orientation: landscape) and (max-height: 500px) {
+  #hud #dialogo { left: 8px; transform: none; top: calc(var(--seguro-arriba) + 88px); width: min(300px, 39vw); }
+  #hud #mision { top: calc(var(--seguro-arriba) + 48px); max-width: 24vw; }
+  #hud:has(#dialogo:not([hidden])) #aviso { visibility: hidden; }
+  #hud:has(#dialogo:not([hidden])) #mision { visibility: hidden; }
+}
