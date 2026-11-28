@@ -75,3 +75,7 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
 ## 28-nov-2026 · Validación de terreno entre sectores
 - X-2: se agrega verificación de costuras de relieve a distinta resolución, esquinas, cuadrícula y modo estricto --exigir-relieve. No se inventa DEM. Pruebas incorporadas a la CI existente; verificar ejecución.
+
+## 28-nov-2026 · Sexta entrega: escena incremental
+- Motor City #42: adaptador 3D y banco WebGL por teclado hasta 39ff455. CI 46119363524 aprobada para componentes Three.js, recorrido y RCS1. Banco WebGL pendiente de confirmación al redactar. Run City CI 46119406256, 12 pruebas de empaquetado aprobadas.
+- Documento maestro capítulo 13, con fuentes y siguiente ciclo; sin mapa G-0 ni modificación de main.

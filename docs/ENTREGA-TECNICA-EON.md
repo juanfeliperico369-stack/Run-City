@@ -1677,3 +1677,844 @@ try{
 ### 12.7. Firma y constancia
 
 **Firmado documentalmente: Eón — responsable técnico de los pedidos ChatGPT/Codex, 28-nov-2026.** Se reconoce la autoría compartida, no es una firma digital criptográfica. Este documento reemplaza la delegación a Codex del capítulo 11; el autor mantiene la dirección del proyecto y los integradores mantienen su función.
+
+
+## 13. Sexta entrega — escena incremental tridimensional y continuidad del relieve
+
+**Responsable:** Eón, encargos ChatGPT/Codex. Fecha: 28-nov-2026. El diseño G-0 sigue ausente en las ramas inspeccionadas (mundo/orbe solo .gitkeep). No sustituirlo por el banco sintético. Se conserva el slice fijo del Puente 4 Sur y el motor vendorizado de Run City; no se modifica main.
+
+### 13.1. Registro de cambios
+
+| Repositorio y commit | Trabajo |
+|---|---|
+| [Motor City 08ff31e](https://github.com/juanfeliperico369-stack/motorcity/commit/08ff31e0c5d9fcbb7fe32ba92f216ea0f3487252) | Adaptador MundoSectores, terreno, vías, edificios, disposición de recursos y pruebas Three.js. |
+| [Run City 577d6fb](https://github.com/juanfeliperico369-stack/Run-City/commit/577d6fb96e830de66942cf6dadb4547fe5a5e0b2) | Validación DEM de bordes y esquinas, modo estricto de exportación. |
+| [Motor City befe96e](https://github.com/juanfeliperico369-stack/motorcity/commit/befe96e93b31376180592c0b1b3d0cff4a73dbf8) | Banco WebGL interactivo por teclado, Worker y paso fijo, consulta de altura sin revalidar todas las muestras en cada frame. |
+| [Motor City 39ff455](https://github.com/juanfeliperico369-stack/motorcity/commit/39ff4551f92540f8ba185d9fb0d8d0a42c70e643) | Distingue mallas residentes de llamadas efectivamente visibles (frustum) en el banco WebGL. |
+| Este commit de Run City | Documento maestro, fuentes, evidencias y siguiente paso. |
+
+### 13.2. Diseño del adaptador
+
+MundoSectores está en src/mundo-sectores.js (nivel raíz de src para que traer-motor.mjs reescriba el import Three.js correctamente). Usa Three 0.170 ya vendorizado. Recibe índice v1, origenRender SI opcional, máximo de vértices por lote y opciones de CargadorSectores. Construye solo celdas con datos y dependencias residentes. Separa descarga Worker de construcción de geometría: callbacks marcan cambio; procesar({maxLotes:1}) consume una cantidad limitada de lotes por frame, no un plazo garantizado en ms. El plan reúne propietarios requeridos, verifica correspondencia de centros con índice e IDs globales y selecciona vías/edificios por intersección de cajas conservadoras con celdas listas. Cada lote se identifica por propietario y tipo. Se emite la entidad completa una vez, aunque cruce una frontera. Se conserva la firma de lote sin cambios; al salir de la vista se elimina el grupo y se dispone su BufferGeometry. Materiales compartidos se disponen al cerrar. No se afirma LOD, instancing, recorte exacto ni tiempo de construcción de 100 ms.
+
+Terreno: malla de rejilla indexada con triángulos a,c,b y b,c,d. Consulta de altura emplea la misma interpolación triangular de la malla, no bilineal. No inventa suelo ni altura si falta relieve. Vías: cinta de ancho completo, unión limitada al semiancho para mantener la cobertura del índice y altura interpolada entre nodos por arco horizontal. Offsets 0,02 m vial y 0,035 m ciclovía; parámetros visuales provisionales. No se resuelven pasos elevados físicamente ni rasante DEM intermedia. Edificios: altura_m positiva relativa a base_m absoluta explícita; triangulación con ShapeUtils y paredes, omisión si faltan datos. No se adivinan niveles. Tope 512 vértices de huella y 120.000 vértices por lote por defecto. Telemetría de cantidad, vértices, triángulos y bytes de arrays, no medición de heap/VRAM. listo requiere todas las celdas solicitadas, lotes completos y sin omisiones ni errores. La consulta altura() se usa tras procesar y devuelve undefined si falta suelo visible; el consumidor debe detener movimiento en ese caso.
+
+API documentada en [motor-v6/docs/mundo-sectores.md](https://github.com/juanfeliperico369-stack/motorcity/blob/39ff4551f92540f8ba185d9fb0d8d0a42c70e643/motor-v6/docs/mundo-sectores.md). No se conecta automáticamente a PersonajeController ni a demo.html; el integrador mantiene su función. El banco sintético usa teclado y paso arcade a 60 Hz, cámara de prueba, representación simple y renderer real; no sustituye la escena ni el diseño de Orbe.
+
+### 13.3. Relieve y costuras
+
+El empaquetador Python verifica cuadrícula uniforme alineada, celdas no superpuestas, perfiles de bordes y esquinas diagonales. Si las resoluciones difieren, compara en la unión de parámetros de ambas rejillas: entre muestras sucesivas las alturas lineales tienen diferencia lineal, de modo que basta evaluar los extremos de cada intervalo. Tolerancia provisional 0,001 m; no ajusta ni inventa datos. Exportación --exigir-relieve rechaza sectores sin DEM; el modo de edición permite ausencia. El DEM deberá venir de fuente real documentada, con política nodata explícita, y el mapa aprobado debe conservar ese dato. La comprobación matemática no garantiza que no haya costuras visuales de normales, T-junctions ni diferencias de precisión de coma flotante.
+
+### 13.4. Verificación
+
+- [Motor City CI 46119363524](https://github.com/juanfeliperico369-stack/motorcity/actions/runs/46119363524): éxito, log del job 140900228453 confirma Three real, relieve, altura en borde, dependencias, lotes sin duplicar, presupuesto, expulsión y cierre; también recorrido y RCS1 anteriores. Fixture Node: dos terrenos, una cinta, un edificio transfronterizo, 18 triángulos, 4 lotes; al cambiar de celda se conserva la vía sin reconstrucción y se liberan lotes; caso sin relieve y presupuesto excesivo rechazados.
+- [Run City CI 46119406256](https://github.com/juanfeliperico369-stack/Run-City/actions/runs/46119406256): éxito. 12/12 pruebas de empaquetado, incluidas tres nuevas de costura, esquina, resolución desigual, cuadrícula y modo estricto. No afirmar compresión de isla real.
+- Banco WebGL real: prueba sintética con teclado ArrowUp/ArrowDown, espera de estado, cambio de sector sin teletransporte, suelo de destino cargado, llamadas de dibujo observadas y cierre. La CI de este nuevo banco aún se está verificando al redactar. Consultar PR #42 y Actions; no contar como aprobada hasta tener evidencia.
+- No hay medición de 30 FPS, memoria total 150 MB, inicio 5 s ni Android 7 en una escena real. El render headless puede usar SwiftShader; no representa GPU de teléfono.
+
+### 13.5. Siguiente ciclo del líder técnico
+
+P0: cerrar la verificación del banco WebGL y revisar los límites de construcción por frame. P1: acordar con diseño/Claude B los campos de alturas y datos G-0; transformar un sector real aprobado, exportar con --exigir-relieve y cargar mediante Motor City 6 sin editar motor/. P1: integrar adaptador con cámara y personaje existentes, introducir colisión con huellas y alturas, posicionamiento de carrera sin salto lateral, cruces y bifurcaciones. P1: incorporar presupuesto temporal real y mallas divididas por límite, LOD de terreno compatible entre bordes, separación de mallas estáticas y dinámicas, datos de tráfico y liberación medible. P2: ampliar banco de controles táctiles, pausa, giro, cámara, salida de carrera, memoria y latencia; pruebas reales Android y modo avión al existir versión. P3: Valle F3 y distribución X-6, sin adelantarse al diseño de Orbe. Integración de PR #5→#4 y #43→#42 según autorización del integrador; mantener evidencia, autoría, bitácora y aviso. No confundir el banco de tres sectores planos sintéticos con una ciudad jugable.
+
+### 13.6. Código reproducible de la entrega
+
+Fuentes canónicas fijadas por commit. El empaquetador completo sustituye la instantánea anterior; se mantienen anteriores como historia de trabajo.
+
+#### motor-v6/src/mundo-sectores.js
+
+[Fuente](https://github.com/juanfeliperico369-stack/motorcity/blob/39ff4551f92540f8ba185d9fb0d8d0a42c70e643/motor-v6/src/mundo-sectores.js) · blob 225493cfc8e5afac9782a0ac3937132b9de3b807
+
+```javascript
+/* Motor City 6: escena incremental de sectores v1, sin datos inventados.
+ * Three.js es la misma copia fija 0.170 que utiliza el motor. Este módulo vive
+ * en src/ (no src/mundo/) para que el exportador reubique su import correctamente.
+ */
+import * as THREE from '../../js/vendor/three-0.170.0.module.min.js';
+import { CargadorSectores } from './sectores.js';
+
+const fin = Number.isFinite;
+const punto = p => Array.isArray(p) && p.length === 2 && p.every(fin);
+const limite = (v,a,b) => Math.max(a,Math.min(b,v));
+function caja(ps,m=0) {
+  const b=[Infinity,Infinity,-Infinity,-Infinity];
+  for(const [x,z] of ps){b[0]=Math.min(b[0],x-m);b[1]=Math.min(b[1],z-m);b[2]=Math.max(b[2],x+m);b[3]=Math.max(b[3],z+m);}
+  return b;
+}
+const toca=(a,b)=>a[0]<=b[2]&&a[2]>=b[0]&&a[1]<=b[3]&&a[3]>=b[1];
+const celda=(s,t)=>[s.x-t/2,s.z-t/2,s.x+t/2,s.z+t/2];
+
+function relieveValido(s){
+  const r=s.relieve;
+  return !!r&&Number.isInteger(r.nx)&&Number.isInteger(r.nz)&&r.nx>=2&&r.nz>=2&&r.nx<=129&&r.nz<=129&&Array.isArray(r.alturas_m)&&r.alturas_m.length===r.nx*r.nz&&r.alturas_m.every(fin)&&typeof r.fuente==='string'&&!!r.fuente.trim();
+}
+/** Altura de la MISMA triangulación que la malla, no interpolación bilineal. */
+export function alturaSector(s,x,z){
+  if(!relieveValido(s)||!fin(x)||!fin(z)||!punto(s.origen)||!fin(s.tamano_m)||s.tamano_m<=0)return undefined;
+  return alturaValidada(s,x,z);
+}
+function alturaValidada(s,x,z){
+  if(!fin(x)||!fin(z))return undefined;
+  const r=s.relieve,u=(x-s.origen[0])/s.tamano_m*(r.nx-1),v=(z-s.origen[1])/s.tamano_m*(r.nz-1);
+  if(u<0||v<0||u>r.nx-1||v>r.nz-1)return undefined;
+  const i=Math.min(r.nx-2,Math.floor(u)),j=Math.min(r.nz-2,Math.floor(v)),fx=u-i,fz=v-j,k=j*r.nx+i,h=r.alturas_m;
+  const a=h[k],b=h[k+1],c=h[k+r.nx],d=h[k+r.nx+1];
+  return fx+fz<=1?a+fx*(b-a)+fz*(c-a):d+(1-fx)*(c-d)+(1-fz)*(b-d);
+}
+function triangulo(dst,a,b,c,origen,max){
+  if(dst.length/3+3>max)throw new RangeError('Límite de vértices de lote');
+  for(const p of [a,b,c])dst.push(p[0]-origen[0],p[1]-origen[1],p[2]-origen[2]);
+}
+function geometria(dst){
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(dst,3));
+  g.computeVertexNormals();g.computeBoundingSphere();return g;
+}
+function mallaRelieve(s,origen,max){
+  const r=s.relieve;
+  if(r.nx*r.nz>max)throw new RangeError('Límite de vértices de relieve');
+  const posiciones=[],indices=[];
+  for(let j=0;j<r.nz;j++)for(let i=0;i<r.nx;i++)posiciones.push(s.origen[0]+i*s.tamano_m/(r.nx-1)-origen[0],r.alturas_m[j*r.nx+i]-origen[1],s.origen[1]+j*s.tamano_m/(r.nz-1)-origen[2]);
+  for(let j=0;j<r.nz-1;j++)for(let i=0;i<r.nx-1;i++){const a=j*r.nx+i,b=a+1,c=a+r.nx,d=c+1;indices.push(a,c,b,b,c,d);}
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(posiciones,3));g.setIndex(indices);g.computeVertexNormals();g.computeBoundingSphere();return g;
+}
+function cinta(t,a,b,dst,origen,max){
+  const ps=t.puntos,dirs=[],dist=[0];
+  if(!punto(a.posicion)||!punto(b.posicion)||!fin(a.altura_m)||!fin(b.altura_m)||!Array.isArray(ps)||ps.length<2||!ps.every(punto)||!fin(t.ancho_m)||t.ancho_m<=0)throw new Error('Tramo inválido');
+  if(ps[0][0]!==a.posicion[0]||ps[0][1]!==a.posicion[1]||ps.at(-1)[0]!==b.posicion[0]||ps.at(-1)[1]!==b.posicion[1])throw new Error('Extremos de vía no coinciden');
+  for(let i=1;i<ps.length;i++){
+    const dx=ps[i][0]-ps[i-1][0],dz=ps[i][1]-ps[i-1][1],l=Math.hypot(dx,dz);
+    if(!fin(l)||l<=0)throw new Error('Segmento degenerado');
+    dirs.push([-dz/l,dx/l]);dist.push(dist.at(-1)+l);
+  }
+  const total=dist.at(-1),izq=[],der=[],medio=t.ancho_m/2;
+  // Junta acotada al semiancho: no expande la huella de dependencias del índice.
+  for(let i=0;i<ps.length;i++){
+    const u=dirs[Math.max(0,i-1)],v=dirs[Math.min(dirs.length-1,i)],nx=u[0]+v[0],nz=u[1]+v[1],l=Math.hypot(nx,nz);
+    if(l<1e-8)throw new Error('Retorno de 180 grados sin nodo intermedio');
+    const ox=nx/l*medio,oz=nz/l*medio;
+    const y=a.altura_m+(b.altura_m-a.altura_m)*dist[i]/total+(t.red==='ciclovia'?.035:.02);
+    izq.push([ps[i][0]+ox,y,ps[i][1]+oz]);der.push([ps[i][0]-ox,y,ps[i][1]-oz]);
+  }
+  for(let i=1;i<ps.length;i++){
+    triangulo(dst,izq[i-1],izq[i],der[i-1],origen,max);
+    triangulo(dst,izq[i],der[i],der[i-1],origen,max);
+  }
+}
+function edificio(o,base,dst,origen,max){
+  const ps=o.huella,h=o.altura_m;
+  if(!Array.isArray(ps)||ps.length<3||ps.length>512||!ps.every(punto)||!fin(base)||!fin(h)||h<=0)throw new Error('Huella/altura inválida');
+  const area=ps.reduce((s,p,i)=>{const q=ps[(i+1)%ps.length];return s+(p[0]-ps[0][0])*(q[1]-ps[0][1])-(q[0]-ps[0][0])*(p[1]-ps[0][1]);},0);
+  if(Math.abs(area)<1e-8)throw new Error('Huella sin área');
+  const caras=THREE.ShapeUtils.triangulateShape(ps.map(p=>new THREE.Vector2(p[0]-ps[0][0],p[1]-ps[0][1])),[]);
+  if(caras.length!==ps.length-2)throw new Error('Triangulación incompleta');
+  const techo=p=>[p[0],base+h,p[1]],pie=p=>[p[0],base,p[1]];
+  for(const [i,j,k] of caras){
+    const a=ps[i],b=ps[j],c=ps[k],signo=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+    triangulo(dst,techo(a),techo(signo>0?c:b),techo(signo>0?b:c),origen,max);
+  }
+  for(let i=0;i<ps.length;i++){
+    let a=ps[i],b=ps[(i+1)%ps.length];if(area<0)[a,b]=[b,a];
+    triangulo(dst,pie(a),techo(a),pie(b),origen,max);
+    triangulo(dst,pie(b),techo(a),techo(b),origen,max);
+  }
+}
+function soltar(g){
+  g.removeFromParent();
+  g.traverse(o=>{if(o.geometry)o.geometry.dispose();});
+}
+
+/** Escena por lotes: carga de datos separada de construcción GPU.
+ * Índice completo v1; los sectores residentes son inmutables durante su vida.
+ * Llamar actualizar con posición global y procesar una vez por frame.
+ */
+export class MundoSectores {
+  constructor({indice,origenRender=[0,0,0],maxVerticesLote=120000,opcionesCarga={}}){
+    if(!indice||indice.version!==1||!fin(indice.tamano_m)||indice.tamano_m<250||indice.tamano_m>500||!Array.isArray(indice.sectores)||!indice.sectores.length||!Array.isArray(origenRender)||origenRender.length!==3||!origenRender.every(fin)||!Number.isInteger(maxVerticesLote)||maxVerticesLote<3)throw new RangeError('Índice u opciones de escena inválidos');
+    this.indice=indice;this.origen=[...origenRender];this.maxVerticesLote=maxVerticesLote;
+    this.catalogo=new Map(indice.sectores.map(s=>[s.id,s]));
+    this.raiz=new THREE.Group();this.raiz.name='MundoSectoresV1';
+    this.materiales={suelo:new THREE.MeshStandardMaterial({color:0x879a72,roughness:1}),vial:new THREE.MeshStandardMaterial({color:0x56585e,roughness:1}),ciclovia:new THREE.MeshStandardMaterial({color:0x398451,roughness:.9}),edificio:new THREE.MeshStandardMaterial({color:0xe4d7bc,roughness:.85})};
+    this.lotes=new Map();this.versiones=new Map();this.secuencia=0;this.visibles=[];this.cola=[];this.errores=[];this.omisiones=[];this.faltantes=[];this.sucio=true;this.cerrado=false;
+    const {alCargar,alExpulsar,...opts}=opcionesCarga;
+    this.cargador=new CargadorSectores({...opts,catalogo:indice.sectores,alCargar:(id,s)=>{this.versiones.set(id,++this.secuencia);this.sucio=true;alCargar?.(id,s);},alExpulsar:(id,s)=>{this.versiones.delete(id);this.sucio=true;alExpulsar?.(id,s);}});
+  }
+  actualizar({x,z,rumbo=0,radio=500,radioVisible=160,visibles}){
+    if(this.cerrado||![x,z,rumbo,radio,radioVisible].every(fin)||radioVisible<0)throw new RangeError('Escena cerrada o posición inválida');
+    const t=this.indice.tamano_m;
+    const ids=[...new Set(visibles??this.indice.sectores.filter(s=>{const b=celda(s,t),dx=Math.max(b[0]-x,0,x-b[2]),dz=Math.max(b[1]-z,0,z-b[3]);return Math.hypot(dx,dz)<=radioVisible;}).map(s=>s.id))].sort();
+    this.cargador.actualizar({x,z,rumbo,radio,visibles:ids});
+    if(ids.join('\0')!==this.visibles.join('\0')){this.visibles=ids;this.sucio=true;}
+  }
+  _planificar(){
+    const datos=this.cargador.cache,t=this.indice.tamano_m,validas=[],propietarios=new Set();
+    this.errores=[];this.omisiones=[];this.faltantes=[];
+    for(const id of this.visibles){
+      const c=this.catalogo.get(id),req=[id,...(c.dependencias||[])];
+      if(req.some(d=>!datos.has(d))){this.faltantes.push(id);continue;}
+      validas.push(c);for(const d of req)propietarios.add(d);
+    }
+    const nodos=new Map(),planes=new Map(),idsTramo=new Set(),idsObjeto=new Set(),cajas=validas.map(s=>celda(s,t));
+    for(const id of propietarios){
+      const s=datos.get(id),c=this.catalogo.get(id);
+      if(!s||s.id!==id||s.tamano_m!==t||!punto(s.origen)||s.origen[0]+t/2!==c.x||s.origen[1]+t/2!==c.z)throw new Error('Sector no coincide con índice: '+id);
+      for(const n of s.nodos){if(nodos.has(n.id))throw new Error('Nodo global duplicado: '+n.id);nodos.set(n.id,{n,id});}
+    }
+    // Terrain only for visible cells; roads and objects owned by dependencies
+    // are emitted once, when their conservative box intersects a ready cell.
+    for(const c of validas){
+      const s=datos.get(c.id);
+      if(!relieveValido(s)){this.omisiones.push({id:c.id,tipo:'relieve_sin_datos'});continue;}
+      planes.set('suelo:'+s.id,{tipo:'suelo',s,firma:String(this.versiones.get(s.id))});
+    }
+    for(const id of propietarios){
+      const s=datos.get(id),partes={vial:[],ciclovia:[],edificio:[]},firmas={vial:[],ciclovia:[],edificio:[]};
+      for(const tramo of s.tramos){
+        if(idsTramo.has(tramo.id))throw new Error('Tramo global duplicado: '+tramo.id);idsTramo.add(tramo.id);
+        const limites=caja(tramo.puntos,tramo.ancho_m/2);
+        if(!cajas.some(b=>toca(b,limites)))continue;
+        const a=nodos.get(tramo.desde),b=nodos.get(tramo.hasta);
+        if(!a||!b){this.omisiones.push({id:tramo.id,tipo:'extremos_sin_datos'});continue;}
+        if(!['vial','ciclovia'].includes(tramo.red))throw new Error('Red desconocida');
+        partes[tramo.red].push({tramo,a:a.n,b:b.n});firmas[tramo.red].push([tramo.id,this.versiones.get(a.id),this.versiones.get(b.id)]);
+      }
+      for(const o of s.objetos){
+        if(idsObjeto.has(o.id))throw new Error('Objeto global duplicado: '+o.id);idsObjeto.add(o.id);
+        const limites=caja(o.huella);
+        if(!cajas.some(b=>toca(b,limites)))continue;
+        // Altura de edificio relativa a su base explícita. No adivinar niveles.
+        if(!fin(o.altura_m)||o.altura_m<=0||!fin(o.base_m)){this.omisiones.push({id:o.id,tipo:'edificio_sin_alturas'});continue;}
+        partes.edificio.push(o);firmas.edificio.push(o.id);
+      }
+      for(const tipo of Object.keys(partes))if(partes[tipo].length)planes.set(tipo+':'+id,{tipo,partes:partes[tipo],firma:JSON.stringify([this.versiones.get(id),firmas[tipo]])});
+    }
+    for(const [k,l] of this.lotes)if(planes.get(k)?.firma!==l.firma){soltar(l.grupo);this.lotes.delete(k);}
+    this.cola=[...planes].filter(([k])=>!this.lotes.has(k));
+  }
+  _crear(k,p){
+    const grupo=new THREE.Group();grupo.name=k;
+    let g;
+    try{
+      if(p.tipo==='suelo')g=mallaRelieve(p.s,this.origen,this.maxVerticesLote);
+      else{
+        const dst=[];
+        for(const v of p.partes){if(p.tipo==='edificio')edificio(v,v.base_m,dst,this.origen,this.maxVerticesLote);else cinta(v.tramo,v.a,v.b,dst,this.origen,this.maxVerticesLote);}
+        g=geometria(dst);
+      }
+      const m=new THREE.Mesh(g,this.materiales[p.tipo]);m.receiveShadow=true;grupo.add(m);
+      const vertices=g.attributes.position.count,triangulos=(g.index?.count??vertices)/3;
+      const bytes=Object.values(g.attributes).reduce((s,a)=>s+a.array.byteLength,0)+(g.index?.array.byteLength??0);
+      this.raiz.add(grupo);this.lotes.set(k,{grupo,firma:p.firma,vertices,triangulos,bytes});
+    }catch(e){g?.dispose();grupo.removeFromParent();throw e;}
+  }
+  procesar({maxLotes=1}={}){
+    if(this.cerrado||!Number.isInteger(maxLotes)||maxLotes<1)throw new RangeError('Presupuesto de lotes inválido');
+    if(this.sucio){
+      this.sucio=false;
+      try{this._planificar();}catch(e){for(const l of this.lotes.values())soltar(l.grupo);this.lotes.clear();this.cola=[];this.errores.push({id:'plan',error:String(e.message||e)});}
+    }
+    let hechos=0;
+    while(hechos<maxLotes&&this.cola.length){const [k,p]=this.cola.shift();try{this._crear(k,p);}catch(e){this.errores.push({id:k,error:String(e.message||e)});}hechos++;}
+    return this.estado();
+  }
+  altura(x,z){
+    // Preferir el suelo visible de celda semiabierta; el borde externo es válido.
+    const t=this.indice.tamano_m,candidatos=this.visibles.map(id=>this.catalogo.get(id)).filter(c=>this.lotes.has('suelo:'+c.id));
+    const dentro=c=>x>=c.x-t/2&&x<c.x+t/2&&z>=c.z-t/2&&z<c.z+t/2;
+    for(const c of [...candidatos.filter(dentro),...candidatos.filter(c=>!dentro(c))]){
+      const s=this.cargador.cache.get(c.id);if(!s)continue;
+      const h=alturaValidada(s,x,z);if(h!==undefined)return h;
+    }
+    return undefined;
+  }
+  estado(){
+    const carga=this.cargador.estado(),l=[...this.lotes.values()];
+    return {carga,visibles:[...this.visibles],faltantesDatos:[...this.faltantes],pendientesLotes:this.cola.length,lotes:l.length,vertices:l.reduce((n,v)=>n+v.vertices,0),triangulos:l.reduce((n,v)=>n+v.triangulos,0),bytesGeometria:l.reduce((n,v)=>n+v.bytes,0),omisiones:this.omisiones.map(o=>({...o})),errores:this.errores.map(e=>({...e})),listo:!this.cerrado&&!this.sucio&&!carga.fatal&&!carga.faltantes.length&&!this.faltantes.length&&!this.cola.length&&!this.errores.length&&!this.omisiones.length};
+  }
+  cerrar(){
+    if(this.cerrado)return;
+    this.cerrado=true;this.cargador.cerrar();
+    for(const l of this.lotes.values())soltar(l.grupo);
+    this.lotes.clear();this.cola=[];this.visibles=[];this.faltantes=[];this.omisiones=[];this.raiz.removeFromParent();
+    for(const mat of Object.values(this.materiales))mat.dispose();
+  }
+}
+```
+
+#### motor-v6/tests/mundo-sectores.mjs
+
+[Fuente](https://github.com/juanfeliperico369-stack/motorcity/blob/39ff4551f92540f8ba185d9fb0d8d0a42c70e643/motor-v6/tests/mundo-sectores.mjs) · blob 64ac2bf3634705d067182373d86b3084b8c98ace
+
+```javascript
+import assert from 'node:assert/strict';
+import { MundoSectores, alturaSector } from '../src/mundo-sectores.js';
+class W{
+  constructor(){this.e={};this.m=[];}
+  addEventListener(k,f){this.e[k]=f;}
+  removeEventListener(k){delete this.e[k];}
+  postMessage(m){this.m.push(m);}
+  terminate(){this.terminado=true;}
+  enviar(s){const m=this.m.filter(m=>m.tipo==='cargar'&&m.id===s.id).at(-1);assert.ok(m);this.e.message({data:{id:s.id,token:m.token,sector:s,bytes:123}});}
+}
+const idx={version:1,tamano_m:250,sectores:[{id:'a',x:125,z:125,url:'a.json',dependencias:['b']},{id:'b',x:375,z:125,url:'b.json',dependencias:['a']},{id:'c',x:625,z:125,url:'c.json',dependencias:[]}]};
+const n=(id,x,z,h=0)=>({id,posicion:[x,z],altura_m:h,cruce:'ninguno'});
+const sector=(id,x,nodos=[],tramos=[],objetos=[],alturas_m=[0,0,0,0])=>({id,version:1,unidad:'m',origen:[x,0],tamano_m:250,nodos,tramos,objetos,relieve:{nx:2,nz:2,alturas_m,fuente:'fixture'}});
+const a=sector('a',0,[n('n1',240,20,1)],[{id:'t',red:'ciclovia',desde:'n1',hasta:'n2',puntos:[[240,20],[250,22],[260,20]],ancho_m:2,pendiente:0,nivel:0}],[{id:'o',huella:[[245,30],[255,30],[255,40],[245,40]],altura_m:4,base_m:0}],[0,1,2,5]);
+const b=sector('b',250,[n('n2',260,20,1)],[],[],[1,1,5,5]),c=sector('c',500);
+assert.equal(alturaSector(a,0,0),0);
+assert.equal(alturaSector(a,62.5,62.5),.75);
+assert.equal(alturaSector(a,187.5,187.5),3.25);
+assert.equal(alturaSector(a,250,125),3);
+assert.equal(alturaSector(b,250,125),3);
+assert.equal(alturaSector(a,-1,5),undefined);
+const w=new W(),m=new MundoSectores({indice:idx,opcionesCarga:{baseURL:'https://example.test/indice.json',tope:2,concurrencia:2,trabajador:w}});
+try{
+  m.actualizar({x:250,z:20,visibles:['a','b'],radio:0});
+  w.enviar(a);m.procesar();assert.equal(m.estado().lotes,0);assert.deepEqual(m.estado().faltantesDatos,['a','b']);
+  w.enviar(b);let e=m.procesar();assert.equal(e.lotes,1);assert.equal(e.pendientesLotes,3);assert.equal(e.listo,false);
+  e=m.procesar({maxLotes:3});assert.equal(e.lotes,4);assert.equal(e.listo,true);
+  assert.equal(m.raiz.children.filter(g=>g.name==='ciclovia:a').length,1);
+  assert.equal(m.raiz.children.filter(g=>g.name==='edificio:a').length,1);
+  assert.equal(e.triangulos,18); // dos suelos (4), vía (4), edificio (10)
+  assert.ok(e.bytesGeometria>0);assert.equal(m.altura(250,125),3);
+  const original=m.raiz.children.find(g=>g.name==='ciclovia:a');
+  const normales=original.children[0].geometry.attributes.normal;assert.ok(normales.getY(0)>0);
+  let liberados=0;for(const g of m.raiz.children)g.children[0].geometry.addEventListener('dispose',()=>liberados++);
+  m.actualizar({x:375,z:20,visibles:['b'],radio:0});m.procesar({maxLotes:4});
+  assert.equal(m.estado().lotes,3);assert.equal(liberados,1);assert.equal(m.raiz.children.find(g=>g.name==='ciclovia:a'),original);
+  m.actualizar({x:625,z:20,visibles:['c'],radio:0});m.procesar();assert.equal(m.estado().lotes,0);assert.equal(liberados,4);
+  w.enviar(c);e=m.procesar();assert.equal(e.lotes,1);assert.ok(e.listo);assert.equal(m.altura(0,0),undefined);
+}finally{m.cerrar();}
+assert.equal(m.raiz.children.length,0);assert.equal(m.estado().bytesGeometria,0);assert.ok(w.terminado);
+const w2=new W(),m2=new MundoSectores({indice:{...idx,sectores:[idx.sectores[2]]},opcionesCarga:{baseURL:'https://example.test/indice.json',trabajador:w2}});
+try{m2.actualizar({x:625,z:10,visibles:['c']});const sin={...c};delete sin.relieve;w2.enviar(sin);const e=m2.procesar();assert.equal(e.listo,false);assert.deepEqual(e.omisiones,[{id:'c',tipo:'relieve_sin_datos'}]);assert.equal(m2.altura(625,10),undefined);}finally{m2.cerrar();}
+const w3=new W(),m3=new MundoSectores({indice:{...idx,sectores:[idx.sectores[2]]},maxVerticesLote:3,opcionesCarga:{baseURL:'https://example.test/indice.json',trabajador:w3}});
+try{m3.actualizar({x:625,z:10,visibles:['c']});w3.enviar(c);const e=m3.procesar();assert.equal(e.listo,false);assert.match(e.errores[0].error,/Límite/);assert.equal(e.lotes,0);}finally{m3.cerrar();}
+console.log('OK: Three real, relieve, altura en borde, dependencias, lotes sin duplicar, presupuesto, expulsión y cierre');
+```
+
+#### motor-v6/tests/mundo-banco.js
+
+[Fuente](https://github.com/juanfeliperico369-stack/motorcity/blob/39ff4551f92540f8ba185d9fb0d8d0a42c70e643/motor-v6/tests/mundo-banco.js) · blob 5640def8635655e4b7ee0b84c00450994921b67d
+
+```javascript
+// Banco interactivo sintético: no es Orbe ni el videojuego de producción.
+import * as THREE from '../../js/vendor/three-0.170.0.module.min.js';
+import { MundoSectores } from '../src/mundo-sectores.js';
+import { pasoArcade, perfilArcade } from '../src/fisica/arcade.js';
+const escena=new THREE.Scene();escena.background=new THREE.Color(0x9ab6ca);
+const renderer=new THREE.WebGLRenderer({canvas:document.querySelector('canvas'),antialias:false});
+renderer.setSize(412,860,false);renderer.setPixelRatio(1);
+const cam=new THREE.PerspectiveCamera(48,412/860,.1,600);
+escena.add(new THREE.HemisphereLight(0xffffff,0x777777,2));
+const sol=new THREE.DirectionalLight(0xffffff,2);sol.position.set(100,150,50);escena.add(sol);
+const indice=await fetch('/datos/indice.json').then(r=>{if(!r.ok)throw Error('Índice');return r.json();});
+const mundo=new MundoSectores({indice,opcionesCarga:{baseURL:new URL('/datos/indice.json',location.href),tope:2,concurrencia:2}});
+escena.add(mundo.raiz);
+const avatar=new THREE.Mesh(new THREE.BoxGeometry(.8,1.7,.8),new THREE.MeshStandardMaterial({color:0x176fc0}));
+escena.add(avatar);
+let estado={x:244,z:125,velocidad:0,rumbo:Math.PI/2},entrada=false,fin=false,prev=performance.now(),acum=0,cuadros=0;
+let ultima={};
+const input=new Set();
+addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown'].includes(e.code)){e.preventDefault();input.add(e.code);}});
+addEventListener('keyup',e=>input.delete(e.code));
+addEventListener('blur',()=>input.clear());
+function frame(ahora){
+  if(fin)return;
+  acum=Math.min(.1,acum+(ahora-prev)/1000);prev=ahora;
+  mundo.actualizar({...estado,radio:260,radioVisible:5});
+  const antes=mundo.procesar({maxLotes:1});
+  const y=mundo.altura(estado.x,estado.z);
+  while(acum>=1/60){
+    const propuesta=pasoArcade(estado,{avance:input.has('ArrowUp')?1:0,freno:input.has('ArrowDown')},1/60,perfilArcade('bike'));
+    // Limita la prueba al terreno existente; el jugador no teletransporta.
+    if(antes.listo && y!==undefined && mundo.altura(propuesta.x,propuesta.z)!==undefined){estado=propuesta;entrada=true;}
+    else estado={...estado,velocidad:0};
+    acum-=1/60;
+  }
+  const altura=mundo.altura(estado.x,estado.z);
+  if(altura!==undefined)avatar.position.set(estado.x,altura+.85,estado.z);
+  avatar.rotation.y=estado.rumbo;
+  cam.position.set(estado.x-23,30,estado.z+18);cam.lookAt(estado.x+7,0,estado.z);
+  renderer.render(escena,cam);cuadros++;
+  ultima={...estado,entrada,cuadros,escena:mundo.estado(),render:{drawCalls:renderer.info.render.calls,triangulos:renderer.info.render.triangles,geometrias:renderer.info.memory.geometries}};
+  requestAnimationFrame(frame);
+}
+window.banco={estado:()=>ultima,cerrar:()=>{
+  fin=true;input.clear();mundo.cerrar();avatar.geometry.dispose();avatar.material.dispose();avatar.removeFromParent();
+  renderer.render(escena,cam);
+  const resultado={lotes:mundo.estado().lotes,geometrias:renderer.info.memory.geometries};
+  renderer.dispose();return resultado;
+}};
+requestAnimationFrame(frame);
+```
+
+#### motor-v6/tests/mundo-sectores-navegador.mjs
+
+[Fuente](https://github.com/juanfeliperico369-stack/motorcity/blob/39ff4551f92540f8ba185d9fb0d8d0a42c70e643/motor-v6/tests/mundo-sectores-navegador.mjs) · blob 5bdb07955b03a4e65a40557d07f93c9176d95b26
+
+```javascript
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {readFile} from 'node:fs/promises';
+import {createRequire} from 'node:module';
+const {chromium}=createRequire(import.meta.url)('playwright');
+const raiz=new URL('../../',import.meta.url);
+const modulos=new Set(['/motor-v6/tests/mundo-banco.js','/motor-v6/src/mundo-sectores.js','/motor-v6/src/sectores.js','/motor-v6/src/mundo/trabajador-sectores.js','/motor-v6/src/fisica/arcade.js','/js/vendor/three-0.170.0.module.min.js']);
+const idx={version:1,tamano_m:250,sectores:[0,1,2].map(i=>({id:'s'+i,url:'s'+i+'.json',x:i*250+125,z:125,dependencias:[]}))};
+function sector(i){
+  const x=i*250,id='s'+i;
+  return {version:1,unidad:'m',id,origen:[x,0],tamano_m:250,nodos:[{id:id+'a',posicion:[x+10,125],altura_m:0,cruce:'ninguno'},{id:id+'b',posicion:[x+240,125],altura_m:0,cruce:'ninguno'}],
+    tramos:[{id:id+'v',red:'ciclovia',desde:id+'a',hasta:id+'b',ancho_m:2,pendiente:0,nivel:0,puntos:[[x+10,125],[x+240,125]]}],
+    objetos:[{id:id+'o',huella:[[x+20,140],[x+30,140],[x+30,150],[x+20,150]],altura_m:8,base_m:0}],relieve:{nx:2,nz:2,alturas_m:[0,0,0,0],fuente:'fixture'}};
+}
+const server=createServer(async(req,res)=>{
+  try{
+    const p=new URL(req.url,'http://localhost').pathname;
+    if(p==='/'){res.setHeader('Content-Type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><canvas></canvas><script type="module" src="/motor-v6/tests/mundo-banco.js"></script>');return;}
+    if(p==='/favicon.ico'){res.writeHead(204);res.end();return;}
+    if(modulos.has(p)){res.setHeader('Content-Type','text/javascript');res.end(await readFile(new URL(p.slice(1),raiz)));return;}
+    if(p==='/datos/indice.json'){res.setHeader('Content-Type','application/json');res.end(JSON.stringify(idx));return;}
+    const m=/^\/datos\/s([012])\.json$/.exec(p);if(m){res.setHeader('Content-Type','application/json');res.end(JSON.stringify(sector(Number(m[1]))));return;}
+    res.writeHead(404);res.end();
+  }catch(e){res.writeHead(500);res.end(String(e));}
+});
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+let browser;
+try{
+  browser=await chromium.launch({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader'],...(process.env.MC_CHROMIUM?{executablePath:process.env.MC_CHROMIUM}:{})});
+  const page=await browser.newPage({viewport:{width:412,height:860},isMobile:true,hasTouch:true});
+  const errores=[];page.on('pageerror',e=>errores.push(String(e)));
+  await page.goto('http://127.0.0.1:'+server.address().port);
+  await page.waitForFunction(()=>window.banco?.estado().escena?.listo,undefined,{timeout:20000});
+  const inicial=await page.evaluate(()=>window.banco.estado());
+  assert.equal(inicial.x,244);// La cámara puede descartar edificios lejanos; exigir avatar y entorno realmente dibujados.
+  assert.ok(inicial.render.drawCalls>=2);assert.ok(inicial.render.triangulos>12);assert.equal(inicial.escena.lotes,3);
+  await page.keyboard.down('ArrowUp');
+  await page.waitForFunction(()=>window.banco.estado().x>260&&window.banco.estado().escena?.listo,undefined,{timeout:20000});
+  await page.keyboard.up('ArrowUp');await page.keyboard.down('ArrowDown');
+  await page.waitForFunction(()=>window.banco.estado().velocidad<.001,undefined,{timeout:10000});
+  await page.keyboard.up('ArrowDown');
+  const ultimo=await page.evaluate(()=>window.banco.estado());
+  assert.ok(ultimo.x>260&&ultimo.x<300);assert.ok(ultimo.cuadros>inicial.cuadros);assert.ok(ultimo.entrada);
+  assert.deepEqual(ultimo.escena.visibles,['s1']);assert.equal(ultimo.escena.lotes,3);assert.ok(ultimo.render.geometrias<=4);
+  assert.deepEqual(errores,[]);
+  const cierre=await page.evaluate(()=>window.banco.cerrar());
+  assert.deepEqual(cierre,{lotes:0,geometrias:0});
+  console.log('OK: escena WebGL sintética, movimiento por teclado, terreno listo, reemplazo de lotes y disposición GPU',JSON.stringify({inicial,ultimo,cierre}));
+}finally{try{if(browser)await browser.close();}finally{await new Promise(resolve=>server.close(resolve));}}
+```
+
+#### mundo/tuberia/empaquetar.py
+
+[Fuente](https://github.com/juanfeliperico369-stack/Run-City/blob/577d6fb96e830de66942cf6dadb4547fe5a5e0b2/mundo/tuberia/empaquetar.py) · blob b26095a159161088dda7da319a800e78f0770658
+
+```python
+#!/usr/bin/env python3
+"""X-2: empaqueta sectores JSON v1 en RCS1, con respaldo JSON sin pérdidas."""
+import argparse
+import json
+import math
+import re
+import shutil
+import struct
+import tempfile
+import zlib
+from pathlib import Path
+
+from orbe import validar, objeto_json, finito
+
+LIMITE = 200_000
+CABECERA = struct.Struct('<4sIII')
+MAGIA = b'RCS1'
+ID = re.compile(r'[A-Za-z0-9_-]{1,100}\Z')
+
+
+def leer_json(raw):
+    def constante(v):
+        raise ValueError(f'constante no permitida: {v}')
+    return json.loads(raw.decode('utf-8'), object_pairs_hook=objeto_json,
+                      parse_constant=constante)
+
+
+def json_canonico(s):
+    return json.dumps(s, ensure_ascii=False, allow_nan=False, sort_keys=True,
+                      separators=(',', ':')).encode('utf-8')
+
+
+def extensiones(s):
+    """Contrato opcional de relieve. No crea ni interpola alturas."""
+    if 'relieve' not in s:
+        return
+    rel = s['relieve']
+    if not isinstance(rel, dict):
+        raise ValueError('relieve debe ser objeto')
+    nx, nz = rel.get('nx'), rel.get('nz')
+    if type(nx) is not int or type(nz) is not int or not (2 <= nx <= 129 and 2 <= nz <= 129):
+        raise ValueError('dimensiones de relieve inválidas')
+    h = rel.get('alturas_m')
+    if not isinstance(h, list) or len(h) != nx * nz or not all(finito(v) for v in h):
+        raise ValueError('muestras de relieve inválidas')
+    if not isinstance(rel.get('fuente'), str) or not rel['fuente'].strip():
+        raise ValueError('relieve sin fuente')
+
+
+def empaquetar(s):
+    extensiones(s)
+    raw = json_canonico(s)
+    if not 1 <= len(raw) <= LIMITE:
+        raise ValueError('JSON canónico supera el límite de 200 KB')
+    # zlib/gzip RFC 1952: nivel fijo, sin fecha ni nombre de archivo.
+    c = zlib.compressobj(9, zlib.DEFLATED, 31)
+    payload = c.compress(raw) + c.flush()
+    blob = CABECERA.pack(MAGIA, len(raw), len(payload), zlib.crc32(raw)) + payload
+    if len(blob) > LIMITE:
+        raise ValueError('RCS1 supera el límite de 200 KB; subdividir el sector')
+    return blob
+
+
+def desempaquetar(blob):
+    if not CABECERA.size < len(blob) <= LIMITE:
+        raise ValueError('tamaño RCS1 inválido')
+    magic, n, m, crc = CABECERA.unpack_from(blob)
+    if magic != MAGIA or not 1 <= n <= LIMITE or m != len(blob) - CABECERA.size:
+        raise ValueError('cabecera RCS1 inválida')
+    try:
+        d = zlib.decompressobj(31)
+        raw = d.decompress(blob[CABECERA.size:], n + 1)
+        if len(raw) != n or not d.eof or d.unused_data or d.unconsumed_tail:
+            raise ValueError('longitud o flujo gzip inválido')
+    except zlib.error as e:
+        raise ValueError('gzip inválido') from e
+    if zlib.crc32(raw) != crc:
+        raise ValueError('CRC inválido')
+    s = leer_json(raw)
+    if not isinstance(s, dict):
+        raise ValueError('sector debe ser objeto')
+    extensiones(s)
+    return s
+
+
+def validar_indice(indice, sectores):
+    if not isinstance(indice, dict) or indice.get('version') != 1 or not isinstance(indice.get('sectores'), list):
+        raise ValueError('índice v1 inválido')
+    vistos = set()
+    for item in indice['sectores']:
+        sid = item.get('id')
+        if sid not in sectores or sid in vistos:
+            raise ValueError('ID ausente o repetido en índice')
+        vistos.add(sid)
+        s = sectores[sid]
+        tam = s['tamano_m']
+        if indice.get('tamano_m') != tam or item.get('x') != s['origen'][0] + tam / 2 or item.get('z') != s['origen'][1] + tam / 2:
+            raise ValueError(f'centro o tamaño de índice inválido: {sid}')
+        deps = item.get('dependencias')
+        if not isinstance(deps, list) or any(not isinstance(d, str) or d not in sectores or d == sid for d in deps) or len(deps) != len(set(deps)):
+            raise ValueError(f'dependencias inválidas: {sid}')
+    if vistos != set(sectores):
+        raise ValueError('índice incompleto')
+
+
+def validar_costuras(sectores, *, tolerancia_m=0.001, exigir_relieve=False):
+    """Compara perfiles lineales de bordes, incluso con distinta resolución.
+
+    No altera ni rellena muestras. Una celda sin DEM se admite en edición
+    parcial, pero no cuando se exige terreno completo para publicar.
+    """
+    if not finito(tolerancia_m) or tolerancia_m < 0:
+        raise ValueError('tolerancia de costura inválida')
+    if not sectores:
+        raise ValueError('mundo vacío')
+    tam = sectores[0]['tamano_m']
+    origen = sectores[0]['origen']
+    grid = {}
+    for s in sectores:
+        if s['tamano_m'] != tam or not finito(tam) or not 250 <= tam <= 500:
+            raise ValueError('tamaño inconsistente en cuadrícula')
+        coords = [(v - o) / tam for v, o in zip(s['origen'], origen)]
+        if not all(math.isfinite(v) and abs(v - round(v)) <= 1e-9 for v in coords):
+            raise ValueError('origen no alineado')
+        key = tuple(round(v) for v in coords)
+        if key in grid:
+            raise ValueError('celdas superpuestas')
+        grid[key] = s
+        extensiones(s)
+        if exigir_relieve and 'relieve' not in s:
+            raise ValueError(f"relieve ausente: {s['id']}")
+
+    def borde(r, lado):
+        nx, nz, h = r['nx'], r['nz'], r['alturas_m']
+        if lado == 'este':
+            return [h[j * nx + nx - 1] for j in range(nz)]
+        if lado == 'oeste':
+            return [h[j * nx] for j in range(nz)]
+        if lado == 'sur':
+            return h[(nz - 1) * nx:nz * nx]
+        return h[:nx]
+
+    def muestra(valores, t):
+        u = t * (len(valores) - 1)
+        i = min(len(valores) - 2, int(u))
+        f = u - i
+        return valores[i] * (1 - f) + valores[i + 1] * f
+
+    for (i, j), a in grid.items():
+        for delta, lado_a, lado_b in [((1, 0), 'este', 'oeste'), ((0, 1), 'sur', 'norte')]:
+            b = grid.get((i + delta[0], j + delta[1]))
+            if not b or 'relieve' not in a or 'relieve' not in b:
+                continue
+            x, y = borde(a['relieve'], lado_a), borde(b['relieve'], lado_b)
+            # La diferencia es lineal entre los puntos de quiebre de ambas
+            # rejillas: basta comparar la unión de los parámetros de muestreo.
+            ts = {k / (len(x) - 1) for k in range(len(x))}
+            ts.update(k / (len(y) - 1) for k in range(len(y)))
+            error = max(abs(muestra(x, t) - muestra(y, t)) for t in ts)
+            if error > tolerancia_m:
+                raise ValueError(f"costura {a['id']} / {b['id']}: {error:.6f} m")
+        # Las celdas que solo se tocan en una esquina también deben coincidir.
+        for dx, dz, ia, ib in [(1, 1, -1, 0), (1, -1, None, None)]:
+            b = grid.get((i + dx, j + dz))
+            if not b or 'relieve' not in a or 'relieve' not in b:
+                continue
+            ra, rb = a['relieve'], b['relieve']
+            va = ra['alturas_m'][ia if ia is not None else ra['nx'] - 1]
+            vb = rb['alturas_m'][ib if ib is not None else (rb['nz'] - 1) * rb['nx']]
+            if abs(va - vb) > tolerancia_m:
+                raise ValueError(f"esquina {a['id']} / {b['id']} incompatible")
+
+
+def exportar(entrada, salida, *, exigir_relieve=False):
+    entrada, salida = Path(entrada), Path(salida)
+    if salida.exists():
+        raise ValueError('la salida ya existe')
+    rutas = sorted(p for p in entrada.glob('*.json') if p.name != 'indice.json')
+    if not rutas:
+        raise ValueError('no hay sectores JSON')
+    errores = validar(rutas)
+    if errores:
+        raise ValueError('geometría rechazada: ' + '; '.join(errores))
+    sectores = {}
+    for ruta in rutas:
+        s = leer_json(ruta.read_bytes())
+        sid = s['id']
+        if not ID.fullmatch(sid) or sid == 'indice':
+            raise ValueError(f'ID no apto para archivo: {sid}')
+        sectores[sid] = s
+    indice = leer_json((entrada / 'indice.json').read_bytes())
+    validar_indice(indice, sectores)
+    validar_costuras(list(sectores.values()), exigir_relieve=exigir_relieve)
+    if not salida.parent.is_dir():
+        raise ValueError('el directorio padre de salida no existe')
+    tmp = Path(tempfile.mkdtemp(prefix='.rcs1-', dir=salida.parent))
+    try:
+        nuevo = {**indice, 'formato_binario': 'RCS1', 'sectores': []}
+        for item in indice['sectores']:
+            sid = item['id']
+            s = sectores[sid]
+            raw = json_canonico(s)
+            blob = empaquetar(s)
+            if desempaquetar(blob) != s:
+                raise ValueError(f'roundtrip fallido: {sid}')
+            (tmp / (sid + '.json')).write_bytes(raw)
+            (tmp / (sid + '.rcs')).write_bytes(blob)
+            # url conserva la ruta JSON que usa el motor actual.
+            nuevo['sectores'].append({**item, 'url': sid + '.json',
+                                      'url_binaria': sid + '.rcs',
+                                      'bytes_json': len(raw), 'bytes_binarios': len(blob)})
+        (tmp / 'indice.json').write_bytes(json_canonico(nuevo) + b'\n')
+        if salida.exists():
+            raise ValueError('la salida apareció durante la exportación')
+        tmp.rename(salida)
+        return nuevo
+    finally:
+        if tmp.exists():
+            shutil.rmtree(tmp)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('entrada', type=Path)
+    p.add_argument('salida', type=Path)
+    p.add_argument('--exigir-relieve', action='store_true', help='rechazar sectores sin DEM')
+    args = p.parse_args()
+    try:
+        indice = exportar(args.entrada, args.salida, exigir_relieve=args.exigir_relieve)
+        for s in indice['sectores']:
+            print(f"{s['id']}: JSON={s['bytes_json']} B, RCS1={s['bytes_binarios']} B")
+        print(f"OK: {len(indice['sectores'])} sectores verificados")
+        return 0
+    except (OSError, ValueError, KeyError, TypeError, RecursionError) as e:
+        print('ERROR:', e)
+        return 1
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
+```
+
+#### pruebas/test_empaquetar.py
+
+[Fuente](https://github.com/juanfeliperico369-stack/Run-City/blob/577d6fb96e830de66942cf6dadb4547fe5a5e0b2/pruebas/test_empaquetar.py) · blob 6e828603d2a00ac944ed427a0a077c38e2086a68
+
+```python
+import copy
+import json
+import struct
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'mundo' / 'tuberia'))
+from empaquetar import (empaquetar, desempaquetar, exportar, json_canonico,
+                         CABECERA, MAGIA, LIMITE, validar_costuras)
+
+FIXTURE = ROOT / 'pruebas' / 'fixtures' / 'sectores' / 'ejemplo.json'
+
+
+class RCS1(unittest.TestCase):
+    def setUp(self):
+        self.s = json.loads(FIXTURE.read_text(encoding='utf-8'))
+
+    def test_roundtrip_y_determinismo(self):
+        self.s['barrio'] = 'Edición Neón'
+        self.s['objetos'][0]['altura_m'] = 5.125
+        self.s['hitos'] = [{'id': 'emsay', 'posicion': [10, 20]}]
+        blob = empaquetar(self.s)
+        self.assertEqual(desempaquetar(blob), self.s)
+        self.assertEqual(blob, empaquetar(copy.deepcopy(self.s)))
+        self.assertLessEqual(len(blob), LIMITE)
+
+    def test_relieve(self):
+        self.s['relieve'] = {'nx': 2, 'nz': 2, 'alturas_m': [1, 2, 3, 4],
+                             'fuente': 'fixture sintético'}
+        self.assertEqual(desempaquetar(empaquetar(self.s)), self.s)
+        self.s['relieve']['alturas_m'].pop()
+        with self.assertRaises(ValueError):
+            empaquetar(self.s)
+
+    def test_relieve_sin_fuente(self):
+        self.s['relieve'] = {'nx': 2, 'nz': 2, 'alturas_m': [1, 2, 3, 4]}
+        with self.assertRaises(ValueError):
+            empaquetar(self.s)
+
+    def test_truncado_y_magic(self):
+        b = empaquetar(self.s)
+        for corrupto in (b[:-1], b'XXXX' + b[4:], b + b'x'):
+            with self.subTest(corrupto=len(corrupto)):
+                with self.assertRaises(ValueError):
+                    desempaquetar(corrupto)
+
+    def test_crc(self):
+        b = bytearray(empaquetar(self.s))
+        b[12] ^= 1
+        with self.assertRaises(ValueError):
+            desempaquetar(b)
+
+    def test_longitud_falsa_y_expansion_acotada(self):
+        b = empaquetar(self.s)
+        _, n, m, crc = CABECERA.unpack_from(b)
+        for falso in (n - 1, LIMITE + 1):
+            with self.assertRaises(ValueError):
+                desempaquetar(CABECERA.pack(MAGIA, falso, m, crc) + b[16:])
+
+    def test_json_grande(self):
+        self.s['relleno'] = 'x' * LIMITE
+        with self.assertRaises(ValueError):
+            empaquetar(self.s)
+
+    def test_costuras_distinta_resolucion(self):
+        a = copy.deepcopy(self.s)
+        b = copy.deepcopy(self.s)
+        b.update(id='b', origen=[250, 0])
+        a['relieve'] = {'nx': 2, 'nz': 2, 'alturas_m': [0, 1, 2, 5], 'fuente': 'fixture'}
+        b['relieve'] = {'nx': 2, 'nz': 3, 'alturas_m': [1, 1, 3, 3, 5, 5], 'fuente': 'fixture'}
+        validar_costuras([a, b], exigir_relieve=True)
+        b['relieve']['alturas_m'][2] += .1
+        with self.assertRaisesRegex(ValueError, 'costura'):
+            validar_costuras([a, b])
+
+    def test_costura_sur_y_esquina(self):
+        a = copy.deepcopy(self.s)
+        b = copy.deepcopy(self.s)
+        a['relieve'] = {'nx': 2, 'nz': 2, 'alturas_m': [0, 1, 2, 5], 'fuente': 'fixture'}
+        b.update(id='b', origen=[0, 250], relieve={'nx': 2, 'nz': 2, 'alturas_m': [2, 5, 3, 6], 'fuente': 'fixture'})
+        validar_costuras([a, b])
+        b['origen'] = [250, 250]
+        with self.assertRaisesRegex(ValueError, 'esquina'):
+            validar_costuras([a, b])
+        b['relieve']['alturas_m'][0] = 5
+        validar_costuras([a, b])
+        b['origen'] = [250, -250]
+        b['relieve']['alturas_m'][2] = 1
+        validar_costuras([a, b])
+        b['relieve']['alturas_m'][2] = 2
+        with self.assertRaisesRegex(ValueError, 'esquina'):
+            validar_costuras([a, b])
+
+    def test_relieve_estricto_y_cuadricula(self):
+        validar_costuras([self.s])
+        with self.assertRaisesRegex(ValueError, 'relieve ausente'):
+            validar_costuras([self.s], exigir_relieve=True)
+        b = copy.deepcopy(self.s)
+        b.update(id='b', origen=[251, 0])
+        with self.assertRaisesRegex(ValueError, 'alineado'):
+            validar_costuras([self.s, b])
+        b['origen'] = [0, 0]
+        with self.assertRaisesRegex(ValueError, 'superpuestas'):
+            validar_costuras([self.s, b])
+
+    def test_exportacion_integrada(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            entrada = d / 'fuente'
+            entrada.mkdir()
+            (entrada / 'ejemplo.json').write_bytes(FIXTURE.read_bytes())
+            idx = {'version': 1, 'tamano_m': 250,
+                   'sectores': [{'id': 'ejemplo', 'url': 'ejemplo.json',
+                                 'x': 125, 'z': 125, 'dependencias': []}]}
+            (entrada / 'indice.json').write_text(json.dumps(idx), encoding='utf-8')
+            salida = d / 'resultado'
+            indice = exportar(entrada, salida)
+            item = indice['sectores'][0]
+            raw = (salida / item['url']).read_bytes()
+            blob = (salida / item['url_binaria']).read_bytes()
+            self.assertEqual(raw, json_canonico(self.s))
+            self.assertEqual(desempaquetar(blob), self.s)
+            self.assertEqual(item['bytes_json'], len(raw))
+            self.assertEqual(item['bytes_binarios'], len(blob))
+            print(f'FIXTURE: JSON={len(raw)} bytes, RCS1={len(blob)} bytes')
+            self.assertEqual((entrada / 'ejemplo.json').read_bytes(), FIXTURE.read_bytes())
+            with self.assertRaises(ValueError):
+                exportar(entrada, salida)
+            idx['sectores'][0]['dependencias'] = ['ausente']
+            (entrada / 'indice.json').write_text(json.dumps(idx), encoding='utf-8')
+            with self.assertRaises(ValueError):
+                exportar(entrada, d / 'invalido')
+            self.assertFalse((d / 'invalido').exists())
+            idx['sectores'][0]['dependencias'] = []
+            (entrada / 'indice.json').write_text(json.dumps(idx), encoding='utf-8')
+            with self.assertRaisesRegex(ValueError, 'relieve ausente'):
+                exportar(entrada, d / 'sin-dem', exigir_relieve=True)
+            self.assertFalse((d / 'sin-dem').exists())
+
+    def test_exportacion_rechaza_geometria(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            fuente = d / 'fuente'
+            fuente.mkdir()
+            self.s['tramos'][0]['ancho_m'] = 50
+            (fuente / 'ejemplo.json').write_bytes(json_canonico(self.s))
+            with self.assertRaisesRegex(ValueError, 'geometría rechazada'):
+                exportar(fuente, d / 'salida')
+            self.assertFalse((d / 'salida').exists())
+
+
+if __name__ == '__main__':
+    unittest.main()
+```
+
+### 13.7. Firma
+
+**Firmado documentalmente: Eón — responsable técnico de los encargos ChatGPT/Codex, 28-nov-2026.** Atribución documental, no firma criptográfica. Se conserva la autoría de Codex y otros agentes. Esta entrega no es el juego final ni una autorización de integración a main.
