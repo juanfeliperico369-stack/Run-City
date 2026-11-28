@@ -258,7 +258,9 @@ const sonidos = {
 const salida = { 'monedas.json': monedas, 'vehiculos.json': vehiculos, 'zonas.json': zonas, 'paginas.json': paginas, 'obstaculos.json': obstaculos, 'poderes.json': poderes, 'entregas.json': entregas, 'carrera.json': carrera, 'misiones.json': misiones, 'logros.json': logros, 'mentores.json': mentores, 'cosmeticos.json': cosmeticos, 'ciudad.json': ciudad, 'sonidos.json': sonidos };
 const texto = o => JSON.stringify(o, null, 1) + '\n';
 if (COMPROBAR) {
-  const mal = Object.entries(salida).filter(([f, o]) => !fs.existsSync(path.join(DEST, f)) || fs.readFileSync(path.join(DEST, f), 'utf8') !== texto(o)).map(([f]) => f);
+  /* el commit de la fuente no cuenta: lo que se compara son los datos (si Run Scooter avanzó sin cambiarlos, sigue bien) */
+  const sinCommit = t => t.replace(/RunRunZero [0-9a-f]{7,40}|RunRunZero desconocido/g, 'RunRunZero');
+  const mal = Object.entries(salida).filter(([f, o]) => !fs.existsSync(path.join(DEST, f)) || sinCommit(fs.readFileSync(path.join(DEST, f), 'utf8')) !== sinCommit(texto(o))).map(([f]) => f);
   console.log(mal.length ? '✗ contenido/run-city no coincide con Run Scooter ' + commit + ': ' + mal.join(', ') + '\n  Vuelve a exportar: node juego/herramientas/exportar-run-scooter.mjs' : '✓ contenido/run-city coincide con Run Scooter ' + commit + ' (' + Object.keys(salida).length + ' archivos)');
   process.exit(mal.length ? 1 : 0);
 }

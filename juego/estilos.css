@@ -79,4 +79,7 @@ body.zurdo #botones { right: auto; left: 12px; }
   #lugar { top: var(--seguro-arriba); }
   #aviso { top: calc(var(--seguro-arriba) + 36px); }
 }
+/* en la carrera los diálogos suben para no tapar al corredor */
+body.en-carrera #dialogo { bottom: auto; top: calc(var(--seguro-arriba) + 128px); }
+body.en-carrera #mision { display: none; }
 @media (prefers-reduced-motion: reduce) { .barra i { transition: none; } }

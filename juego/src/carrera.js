@@ -51,7 +51,7 @@ export class Carrera {
     this.cruces = []; this._anotarCruce(this.tramoFin.nodo, this.L);
     this.s = 0; this.v = Math.max(J.velocidad, 6); this.carril = null; this.x = 0; this.y = 0; this.vy = 0; this.agachado = 0; this.tambaleo = 0; this.puntos = 0; this.paginas = 0; this.golpes = 0; this.bifurcacion = null; this.civico = 0; this.enRojo = 0; this.sCarrera = 0; this.t = 0;
     this.obst = []; this.proximoObst = 40; this.paginasRuta = []; this.proximaHilera = 25;
-    this.prev = null; this.activa = true; this.trans = 0; this._ojo = null;
+    this.prev = null; this.activa = true; this.trans = 0; this._ojo = null; document.body.classList.add('en-carrera');
     this.vehiculo = this.jugador.vehiculo;
     this.hud.avisar('¡Carrera en ' + (t.nombre || 'la ciclovía') + '! Desliza ← → para cambiar de carril, ⤒ salta y ■ agáchate o frena');
     this.sonido.tocar('zone');
@@ -160,7 +160,7 @@ export class Carrera {
   }
   salir(motivo) {
     if (!this.activa) return;
-    this.activa = false;
+    this.activa = false; document.body.classList.remove('en-carrera');
     while (this.grupo.children.length) this.grupo.remove(this.grupo.children[0]);
     const J = this.jugador.e; J.velocidad = Math.min(J.velocidad, this.jugador.perfil().velocidadMax); J.vy = 0; J.y = this.mundo.superficie(J.x, J.z, J.y).h; J.enSuelo = true;
     this.jugador.prev = { ...J };
