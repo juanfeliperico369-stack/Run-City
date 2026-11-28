@@ -61,7 +61,7 @@ export async function iniciar({ datos }) {
   let distanciaUltima = previa?.distancia || 0, crucesUltimos = previa?.cruces || 0, porValidar = !!previa;
   const V = () => VEHICULOS[modo];
   const avatar = new THREE.Group(); let modelo = garaje.get(V().id); avatar.add(modelo); escena.add(avatar);
-  let vuelo = 0, velVertical = 0, impulsos = 4, carrera = null, rama = null, choques = 0, listo = false, primerSuelo = true, estadoMundo = { listo: false };
+  let vuelo = 0, velVertical = 0, impulsos = 4, carrera = null, rama = null, choques = 0, listo = false, jugo = false, primerSuelo = true, estadoMundo = { listo: false };
 
   /* ---- la cámara, con los edificios cargados como obstáculos ---- */
   const threeCam = new THREE.PerspectiveCamera(50, 1, 0.3, 2000), obst = new Obstaculos(), troncos = new Obstaculos({ celda: 16 });
@@ -100,7 +100,7 @@ export async function iniciar({ datos }) {
   function paso(dt) {
     anterior = { ...estado }; yAnterior = y;
     const c = controles.paso(dt, { aPie: aPie(V()) });
-    if (!listo) { estado = { ...estado, velocidad: 0 }; cam.paso(dt, objetivo()); return; }
+    if (!listo || mundo.cargador.fatal) { estado = { ...estado, velocidad: 0 }; cam.paso(dt, objetivo()); return; }
     const frenar = frenoTactil || (c.accion && !aPie(V()));
     if (carrera) {
       /* la carrera de Run Scooter sobre la ciclorruta real: la palanca de lado cambia de carril (a la derecha de la pantalla) */
@@ -133,18 +133,27 @@ export async function iniciar({ datos }) {
   }
 
   /* ---- el dibujo de cada cuadro ---- */
-  const hud = { barrio: '', vel: '', carrera: null, freno: null, impulso: null, cuadros: 0 };
+  const hud = { barrio: '', vel: '', carrera: null, freno: null, impulso: null, carga: 'Cargando Orbe…', cuadros: 0 };
+  /* lo que impide seguir cargando, dicho al jugador: el trabajador caído, un sector que hace falta y no llegó (ya con su
+     reintento: sin red o el servidor falló) o datos de la isla que no se pueden armar. Nada de eso se arregla esperando. */
+  function fallaCarga(e) {
+    const c = e.carga;
+    if (c?.fatal) return 'No se pudo cargar la isla: el cargador se detuvo.';
+    if (c?.faltantes?.some(id => c.fallos.includes(id))) return 'No se pudo cargar esta parte de la isla. Revisa la conexión y toca Reintentar.';
+    if (e.errores?.length) return 'No se pudo cargar la isla: hay un error en sus datos.';
+    return null;
+  }
   const poner = (clave, el, f, v) => { if (hud[clave] !== v) { hud[clave] = v; f(el, v); } };
   let cuadros = 0, ultimoCandidato = 0, hayCandidato = false;
   const medidas = { cuadros: 0, dentro: 0, fuera: 0, tapado: 0, tiempos: [], ultimo: 0 };
   function dibujar(alfa, dt) {
     if (listo && !pausa) calidad.cuadro(dt * 1000);
     const radioVisible = Math.max(260, Math.min(620, (cam.estado().distancia || 36) * 3 + 160));
-    mundo.actualizar({ ...estado, radio: radioVisible + 250, radioVisible });
-    estadoMundo = mundo.procesar({ maxLotes: listo ? 2 : 4 });
+    if (mundo.cargador.fatal) estadoMundo = mundo.estado();             // el trabajador se cayó: ya no se le pide nada (ni un error por cuadro)
+    else { mundo.actualizar({ ...estado, radio: radioVisible + 250, radioVisible }); estadoMundo = mundo.procesar({ maxLotes: listo ? 2 : 4 }); }
     actualizarObstaculos();
     const h = piso(estado.x, estado.z, porValidar || primerSuelo ? null : y);
-    listo = estadoMundo.listo && h !== undefined;
+    listo = estadoMundo.listo && h !== undefined; if (listo) jugo = true;
     if (listo && porValidar) {                                         // la partida guardada cae en el agua o en un edificio: a la sede
       if (choca(estado.x, h, estado.z)) { estado = { ...SALIDA, velocidad: 0, w: 0 }; listo = false; primerSuelo = true; }
       else { y = yAnterior = h; anterior = { ...estado }; cam.colocar(objetivo()); }
@@ -166,13 +175,14 @@ export async function iniciar({ datos }) {
     /* la interfaz solo se toca cuando algo cambia (no en cada cuadro) */
     const s = celda(estado.x, estado.z), sector = s && mundo.cargador.cache.get(s.id);
     poner('barrio', $('barrio'), (el, v) => { el.textContent = v; }, sector?.barrio || 'Orbe');
-    poner('vel', $('vel'), (el, v) => { el.textContent = v; }, listo ? `${Math.round(estado.velocidad * 3.6)} km/h · ${V().nombre}` : 'Cargando la isla…');
+    const falla = fallaCarga(estadoMundo);
+    poner('vel', $('vel'), (el, v) => { el.textContent = v; }, listo ? `${Math.round(estado.velocidad * 3.6)} km/h · ${V().nombre}` : falla ? 'La isla no cargó' : 'Cargando la isla…');
     if (cuadros - ultimoCandidato > 10) { ultimoCandidato = cuadros; hayCandidato = listo && !carrera && admiteCarrera(V()) && vuelo === 0 && !!candidatoCarrera(red, { ...estado, nivel: nivel() }); }
     poner('carrera', $('carrera'), (el, v) => { el.hidden = v === 'no'; el.textContent = v === 'salir' ? '■ Salir de la carrera' : '➜ Seguir la ciclorruta'; el.setAttribute('aria-pressed', String(v === 'salir')); }, carrera ? 'salir' : hayCandidato ? 'entrar' : 'no');
     poner('freno', $('freno'), (el, v) => { el.hidden = !v; }, !aPie(V()) && listo);
     poner('impulso', $('impulso'), (el, v) => { el.hidden = !v; }, V().id === 'jetpack' && !carrera);
     $('carga').hidden = listo || pausa;
-    if (estadoMundo.errores?.length) $('carga').textContent = 'Error de geometría en los datos de la isla';
+    poner('carga', $('cargaTexto'), (el, v) => { el.textContent = v; $('reintentar').hidden = !falla; }, listo ? '' : falla || 'Cargando Orbe…');
     if (carrera) pintarCarrera();
   }
   function pintarCarrera() {
@@ -191,7 +201,7 @@ export async function iniciar({ datos }) {
   const sonido = new SonidoRodar({ guardian: guardian() });
   let pausa = false;
   function pausar(si = !pausa) {
-    pausa = si; if (pausa) bucle.pausar(); else bucle.reanudar();
+    pausa = si; if (pausa) { bucle.pausar(); sonido.actualizar(0, conMotor(V())); } else bucle.reanudar();
     controles.pausar(pausa); frenoTactil = impulsoTactil = false; anterior = { ...estado }; yAnterior = y;
     $('pausa').setAttribute('aria-pressed', String(pausa)); $('pausa').textContent = pausa ? '▶' : '❚❚'; $('pausa').setAttribute('aria-label', pausa ? 'Seguir' : 'Pausa'); $('velo').hidden = !pausa;
   }
@@ -214,11 +224,14 @@ export async function iniciar({ datos }) {
     const k = iniciarCarrera(red, { ...estado, y, nivel: nivel() }); if (!k) return;
     carrera = k; rama = null; estado = { ...estado, velocidad: 0, w: 0 }; cam.entrarCarrera();
   }
+  const escribirPartida = () => guardado.escribir({ mundo: 'orbe-g0', x: estado.x, z: estado.z, rumbo: estado.rumbo, vehiculo: V().id, distancia: distanciaUltima, cruces: crucesUltimos });
   function guardar() {
     if (!listo || carrera || vuelo > 0) return false;
-    const ok = guardado.escribir({ mundo: 'orbe-g0', x: estado.x, z: estado.z, rumbo: estado.rumbo, vehiculo: V().id, distancia: distanciaUltima, cruces: crucesUltimos });
+    const ok = escribirPartida();
     $('guardar').textContent = ok ? (guardado.persistente ? 'Guardado ✓' : 'Guardado (solo esta vez)') : 'No se pudo guardar'; return ok;
   }
+  /* Reintentar: guarda dónde iba (si ya jugaba, en el suelo y fuera de la carrera; al volver se valida otra vez) y recarga */
+  $('reintentar').onclick = () => { if (jugo && !carrera && vuelo === 0) escribirPartida(); location.reload(); };
   function avisar(texto, aplicar) {
     $('avisoTexto').textContent = texto; $('aviso').hidden = false; $('avisoBotones').hidden = !aplicar;
     $('avisoSi').onclick = () => { aplicar?.(); $('aviso').hidden = true; pintarOpciones(); }; $('avisoNo').onclick = () => { $('aviso').hidden = true; };
