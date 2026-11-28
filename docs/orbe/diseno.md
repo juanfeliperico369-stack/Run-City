@@ -38,15 +38,15 @@ Cada hito actúa como brújula visual desde arriba para que el jugador se ubique
    - **Huella de estribos:** `[[1325, 680], [1375, 680], [1375, 820], [1325, 820]]`.
    - **Diseño:** puente atirantado en acero gris azulado (`#4A4F58` / `#2F7FB0`) con calzada vehicular central (`10 m`) y ciclovía lateral en terracota coral (`4,5 m`). Su arco y tirantes pasan a transparencia suave (`0.28`) al interponerse con la cámara. Alberga las casetas de la Feria del Libro (`story.js:7`) y el concierto del primer viernes (`story.js:69`).
 3. **El Malecón del Caribe (`Sectores B4–E4`, `z ∈ [140, 320]`, `altura_m: 2`):**
-   - **Huella del Cine al Aire y kiosco central:** `[[1620, 150], [1690, 150], [1690, 190], [1620, 190]]`.
+   - **Huella del Cine al Aire y kiosco central:** `[[1620, 150], [1690, 150], [1690, 190], [1620, 190]]` (altura arquitectónica `10 m`).
    - **Diseño:** paseo costero amplio con ciclovía coral, tercer sendero peatonal (`story.js:33`), palmeras poliédricas, pantalla de Cine al Aire (`story.js:97`) y barandas bajas. Ideal para curvas abiertas a alta velocidad y encadenar hojas y páginas.
 4. **Las Lomas del Norte (`Sectores B1–D1`, `z ∈ [1500, 1900]`, `altura_m: 45 → 135 m`):**
    - **Diseño:** terrazas escalonadas que integran el **Bosque Nublado** (`B1`, neblina baja y escuela de frenos de la Maestra Freno, `story.js:89`), el **Alto Andino / Finca Cafetera** (`C1`, casitas con zócalo, cafetales y mirador de cometas, `story.js:24, 58`) y la **Colina del Viento / Nevado** (`D1`, molinos urbanos y cumbre fría). Sirven como entrenamiento de pendientes y curvas cerradas en horquilla previo a la bajada por Las Palmas.
 5. **Puerto Viejo / Puerto Nórdico y Astillero (`Sectores A2–A4`, `x ∈ [120, 480]`, `altura_m: 3`):**
-   - **Huella de bodega postal y grúas:** `[[165, 580], [245, 580], [245, 670], [165, 670]]`.
+   - **Huella de bodega postal y grúas:** `[[165, 580], [245, 580], [245, 670], [165, 670]]` (altura arquitectónica `16 m`).
    - **Diseño:** muelles rectangulares, patios de contenedores en colores planos, faroles nocturnos del «amanecer prestado» (`story.js:55`), heladería del puerto (`story.js:77`) y grúas pórtico que enmarcan pasillos angostos (`2,2 m`) de riesgo y recompensa.
 6. **Aeropuerto de Orbe · Terminal del Este (`Sectores F2–F3`, `x ∈ [2520, 2880]`, `altura_m: 12`):**
-   - **Huella de la terminal:** `[[2560, 820], [2630, 820], [2630, 940], [2560, 940]]`.
+   - **Huella de la terminal (alineada con `plano-orbe.svg` y `sectores-referencia/orbe_F3.json`):** `[[2660, 760], [2720, 760], [2720, 910], [2660, 910]]` (altura arquitectónica `16 m`, torre de control `24 m`, con `n_terminal_e` libre en `[2620, 880]`; en la variante de `mundo/tuberia/ORBE-G0.md` que conserva la huella en `x ∈ [2560, 2630]`, `n_terminal_e` se desplaza a `[2645, 880]` para mantener `0` invasiones viales).
    - **Pista costera:** orientada norte–sur en `x = 2740`, `z ∈ [620, 1380]` (`760 m`). Terminal compacta de techo ondulado, torre cilíndrica y mostrador de despacho donde se recibe el sobre sellado del Señor Lugares y despega el vuelo hacia **Rionegro** al cerrar el prólogo (F2).
 
 ---
