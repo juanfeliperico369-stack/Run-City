@@ -21,9 +21,11 @@ import { prepararSuperficies, superficie } from '../../motor/src/mundo/superfici
 import { crearAmbiente } from '../../motor/src/mundo/ambiente.js';
 import { SonidoRodar } from '../../motor/src/sonido/rodar.js';
 import { guardian } from '../../motor/src/sonido/guardian.js';
+import { Calidad } from '../../motor/src/nucleo/calidad.js';
 import { VEHICULOS, perfilVehiculo, radioVehiculo, admiteCarrera, conMotor, aPie } from './vehiculos.js';
 import { crearGaraje } from './garaje-3d.js';
 import { partida } from './partida.js';
+import { genericoDeOrbe } from './ciudad.js';
 
 const $ = id => document.getElementById(id);
 const SALIDA = Object.freeze({ x: 1350, z: 1110, rumbo: 0 });   // el Kilómetro Cero, de frente a la sede de EMSAY (diseño G-0: su fachada está 40 m al norte)
@@ -38,12 +40,14 @@ export async function iniciar({ datos }) {
 
   /* ---- el dibujo ---- */
   const renderer = new THREE.WebGLRenderer({ canvas: $('cv'), antialias: false, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(1.5, devicePixelRatio || 1));
+  /* el regulador de calidad: si los cuadros van lentos, se dibuja con menos píxeles (nunca se toca la fluidez del juego) */
+  const calidad = new Calidad({ maximo: Math.min(1.5, devicePixelRatio || 1), alCambiar: v => { renderer.setPixelRatio(v); renderer.setSize(innerWidth, innerHeight, false); } });
+  renderer.setPixelRatio(calidad.valor);
   const escena = new THREE.Scene(); escena.background = new THREE.Color(0xaecbd7); escena.fog = new THREE.Fog(0xaecbd7, 300, 950);
   escena.add(new THREE.HemisphereLight(0xfff6df, 0x717d83, 2.1));
   const sol = new THREE.DirectionalLight(0xffecd1, 2.1); sol.position.set(110, 145, 75); escena.add(sol);
   const oc = crearOclusion(THREE);
-  const mundo = new MundoSectores({ indice, paletas: colores, opcionesCarga: { baseURL: base, preferirBinario: true, tope: 16, concurrencia: 2 },
+  const mundo = new MundoSectores({ indice, paletas: colores, opcionesCarga: { baseURL: base, preferirBinario: true, tope: 24, concurrencia: 2 }, generico: genericoDeOrbe(ambiente),   /* la isla entera: 24 sectores de ~5 KB */
     alCrearMalla: (tipo, malla) => { if (tipo === 'edificio') oc.fantasma(malla); } });
   mundo.materiales.ciclovia.color.set(0xe76f51); mundo.materiales.vial.color.set(0x4f555c);
   escena.add(mundo.raiz, crearAmbiente(ambiente, topologia));
@@ -60,12 +64,14 @@ export async function iniciar({ datos }) {
   let vuelo = 0, velVertical = 0, impulsos = 4, carrera = null, rama = null, choques = 0, listo = false, primerSuelo = true, estadoMundo = { listo: false };
 
   /* ---- la cámara, con los edificios cargados como obstáculos ---- */
-  const threeCam = new THREE.PerspectiveCamera(50, 1, 0.3, 2000), obst = new Obstaculos();
+  const threeCam = new THREE.PerspectiveCamera(50, 1, 0.3, 2000), obst = new Obstaculos(), troncos = new Obstaculos({ celda: 16 });
   const cam = new Camara({ colisiones: obst, terreno: (x, z) => mundo.altura(x, z), aspecto: innerWidth / innerHeight });
   let revisionObst = -1;
   function actualizarObstaculos() {
-    if (mundo.revision === revisionObst) return; revisionObst = mundo.revision; obst.limpiar();
-    for (const s of mundo.cargador.cache.values()) for (const o of s.objetos) if (Number.isFinite(o.base_m) && Number.isFinite(o.altura_m) && o.altura_m > 0) obst.agregar(o);
+    if (mundo.revision === revisionObst) return; revisionObst = mundo.revision; obst.limpiar(); troncos.limpiar();
+    /* un solo registro: los edificios de los datos y los genéricos (lo que se ve choca); los troncos, solo para el jugador */
+    for (const o of mundo.objetos()) if (Number.isFinite(o.base_m) && Number.isFinite(o.altura_m) && o.altura_m > 0) obst.agregar(o);
+    for (const a of mundo.arboles()) troncos.agregar({ huella: [[a.x - 0.3, a.z - 0.3], [a.x + 0.3, a.z - 0.3], [a.x + 0.3, a.z + 0.3], [a.x - 0.3, a.z + 0.3]], base: a.y - 0.5, tope: a.y + 2.2 });
   }
   const medir = () => { renderer.setSize(innerWidth, innerHeight, false); cam.aspecto = innerWidth / innerHeight; threeCam.aspect = cam.aspecto; threeCam.updateProjectionMatrix(); };
   addEventListener('resize', medir); medir();
@@ -75,7 +81,7 @@ export async function iniciar({ datos }) {
   const piso = (x, z, ref = y) => pisoInfo(x, z, ref)?.y;
   const nivel = () => pisoInfo(estado.x, estado.z)?.nivel ?? 0;
   const celda = (x, z) => indice.sectores.find(s => Math.abs(x - s.x) <= indice.tamano_m / 2 && Math.abs(z - s.z) <= indice.tamano_m / 2);
-  const choca = (x, h, z) => obst.contiene({ x, y: h + 0.9, z }, radioVehiculo(V()) * 0.75) !== null;
+  const choca = (x, h, z) => obst.contiene({ x, y: h + 0.9, z }, radioVehiculo(V()) * 0.75) !== null || troncos.contiene({ x, y: h + 0.9, z }, radioVehiculo(V()) * 0.5) !== null;
 
   /* ---- los controles ---- */
   const ajustes = ajustesControl({ clave: 'run-city.controles' });
@@ -131,7 +137,8 @@ export async function iniciar({ datos }) {
   const poner = (clave, el, f, v) => { if (hud[clave] !== v) { hud[clave] = v; f(el, v); } };
   let cuadros = 0, ultimoCandidato = 0, hayCandidato = false;
   const medidas = { cuadros: 0, dentro: 0, fuera: 0, tapado: 0, tiempos: [], ultimo: 0 };
-  function dibujar(alfa) {
+  function dibujar(alfa, dt) {
+    if (listo && !pausa) calidad.cuadro(dt * 1000);
     const radioVisible = Math.max(260, Math.min(620, (cam.estado().distancia || 36) * 3 + 160));
     mundo.actualizar({ ...estado, radio: radioVisible + 250, radioVisible });
     estadoMundo = mundo.procesar({ maxLotes: listo ? 2 : 4 });
@@ -254,7 +261,7 @@ export async function iniciar({ datos }) {
     x: estado.x, z: estado.z, y, rumbo: estado.rumbo, velocidad: estado.velocidad, modo: V().nombre, vehiculo: V().id, vuelo, impulsos, pausa, listo, choques,
     carrera: carrera ? { fase: carrera.fase, distancia: carrera.distancia, cruces: carrera.cruces, evento: carrera.evento, tramo: carrera.ruta.tramo, sem: carrera.sem, opciones: carrera.opciones.map(o => o.tramo), carril: carrera.carril } : null,
     distanciaUltima, crucesUltimos, sonido: sonido.activo, camara: cam.estado(), camYaw: cam.guinada, camZoom: cam.zoom, palanca: controles.tactil.vector(),
-    cuadros, pasos: bucle.pasos, carga: estadoMundo, nivel: pisoInfo(estado.x, estado.z)?.nivel ?? null, obstaculos: obst.tamano, fantasmas: oc.fantasmas, drawCalls: renderer.info.render.calls,
+    cuadros, pasos: bucle.pasos, fallos: bucle.fallos || 0, calidad: calidad.valor, carga: estadoMundo, nivel: pisoInfo(estado.x, estado.z)?.nivel ?? null, obstaculos: obst.tamano, arboles: troncos.tamano, genericos: [...mundo.objetos()].filter(o => o.generico).length, fantasmas: oc.fantasmas, drawCalls: renderer.info.render.calls, triangulos: renderer.info.render.triangles,
     ajustes: ajustes.valores, ambiente: { rio: true, mar: true, puente: true }, medidas: { cuadros: medidas.cuadros, dentro: medidas.dentro, fuera: medidas.fuera, tapado: medidas.tapado } }),
     tiempos: () => [...medidas.tiempos], reiniciarMedidas: () => { medidas.cuadros = medidas.dentro = medidas.fuera = medidas.tapado = 0; medidas.tiempos = []; medidas.ultimo = 0; } };
   bucle.iniciar();

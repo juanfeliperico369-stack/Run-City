@@ -2,6 +2,31 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 28-nov-2026 · Orbe ya es una ciudad: lo genérico del motor, las fachadas y el regulador de calidad (Claude A)
+- **Lo que pasaba:** la isla se veía vacía, con 314 edificios en 6 km² y como cajas lisas.
+- **Qué cambió:**
+  - El motor (motorcity PR #46) ahora genera **lo genérico**, «con una semilla y sin guardarse» (plan § 13.3):
+    - edificios que dan al frente de cada calle y árboles en los andenes, con las reglas del craqueo cumplidas por construcción;
+    - **fachadas** con ventanas por piso, hechas en el sombreador;
+    - un **regulador de calidad** que baja la resolución de dibujo si los cuadros van lentos.
+  - `juego/orbe/ciudad.js` dice cómo se llena Orbe:
+    - el estilo de cada barrio: el centro alto en la Plaza de la Rotativa, la Alameda y la Ribera; bodegas en el Puerto Viejo; casas bajas en el Malecón; lomas; campo; parques; y el aeropuerto despejado;
+    - dónde no se construye: el río con sus orillas, el mar y la playa, el aeropuerto, la plaza y 15 m alrededor de cada hito y de cada pista del Señor Lugares.
+  - La escena usa un solo registro (lo que se ve, choca): la cámara y el jugador esquivan también los edificios genéricos, y los troncos de los árboles chocan con el jugador.
+  - La caché guarda la isla entera: 24 sectores de unos 5 KB.
+- **Qué se probó:**
+  - `node pruebas/todo.mjs`;
+  - `pruebas/orbe-jugable.mjs` en Chromium móvil con CPU 4×: 31 pruebas, y ningún cuadro falló;
+  - con WebGL por software va a 33 fps de mediana (el regulador bajó la resolución a 0,7) y usa 15 MB de memoria JS;
+  - en la Alameda se ven 524 edificios y 1.218 árboles en 9 sectores visibles, con 36 llamadas de dibujo.
+- **Dos errores que hallaron las capturas, y que quedaron arreglados en el motor:**
+  - con la cámara de lejos, la caché no alcanzaba y el cargador lanzaba un error dentro del cuadro;
+  - y el bucle se detenía por ese error.
+- **Qué falta:**
+  - la dirección de arte de cada barrio (G‑3: las paletas de Run Scooter son muy saturadas para fachadas grandes);
+  - los modelos de Run Scooter (Claude B);
+  - la plaza como plaza (adoquín, bancas y faroles) y no como pasto.
+
 ## 28-nov-2026 · F1 del motor: la cámara del § 5, la palanca, la sensación del § 12 y Orbe jugable desde motor/ (Claude A)
 - **Unidos tras revisarlos (CI en verde):** motorcity #42 (Codex: sectores, RCS1, carrera y respuesta a G‑7; el #43 se cerró solo), Run-City #4 (Codex: X‑0 y X‑2; el #5 se cerró solo), #9, #10 y #12 (Antigravity) y #11 (la tercera revisión central).
 - **El motor (motorcity PR #44), en la estructura del plano § 4:**
