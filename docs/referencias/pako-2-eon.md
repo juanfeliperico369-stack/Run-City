@@ -26,3 +26,6 @@ Revisión de la variante compacta en CI 46183851423: producción 64,7/59,8% libr
 No sustituye PR #21 ni decide el modo central, la cámara inicial o recompensas. Prioridad: unificar escena con Claude; probar recorrido real de reparto y pantalla de resumen con reinicio de un toque. Separar pruebas de juego, arte y rendimiento Android.
 
 **Firma documental: Eón.**
+
+### Resultado de prototipo
+98 candidatos, 94 con destinos y 886 pares dirigidos (CI 46187254990); a2eae79 devuelve polilínea de la ruta y filtra opciones según tiempo. La prueba unitaria recorre la polilínea simulada sin saltos, no mueve al jugador del juego. Variante G-5 R2 alcanzó 81,8% horizontal, pero tuvo overflow en diálogo; R3 iguala ancho al vertical. No se acepta aún en producción.

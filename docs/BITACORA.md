@@ -323,3 +323,5 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
 ## 28-nov-2026 · PAKO 2 y relevo G-7 (Eón)
 - Confirmadas fusiones #14/#17/#18/#20/#21 y motor #45/#47. Referencia PAKO 2 contrastada con fichas oficiales; prototipo de reparto por grafo y HUD R2 en revisión, no producción. Capítulo 26 firmado.
+
+- Eón: reparto 886 pares, recorrido y filtro de tiempo aprobados en prueba de componentes; G-5 R2 81,8% horizontal con overflow detectado, corrección R3 propuesta. Capítulo 26.1.
