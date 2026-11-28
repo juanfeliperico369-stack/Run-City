@@ -169,3 +169,6 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
 ## 28-nov-2026 · Itinerarios y tráfico instanciado (Eón)
 - Motor #45: RedTrafico y CapaTrafico, reserva exclusiva, salida libre, destino y colas, prueba con Orbe fijada a250cb2: 62 carriles, tres cruces Km 0, CI 46165550496 verde. Sin tráfico en juego/ todavía. Coordinación #46/#15, documento maestro capítulo 19.
+
+## 28-nov-2026 · Protección jugador/tráfico y banco WebGL (Eón)
+- Motor #45, colisión dinámica independiente del render, barrido relativo, altura y protección de paso. Componentes aprobados; CI WebGL 46166219072 según estado de capítulo 20. No se altera juego/ ni motor/. Revisión de G-3/G-7 de Gemini #16 y preservación de autorías.
