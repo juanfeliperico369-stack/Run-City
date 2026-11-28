@@ -175,3 +175,6 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
 ## 28-nov-2026 · Rutas automáticas y G-3 exterior (Eón)
 - Banco WebGL tráfico 46166353212 verde; planificador 3.544 pares alcanzables sin giro U, 238 no alcanzables, CI 46166660106 verde. Auditoría G-3 detecta 2 alertas y 13 diferencias de zona. Integrados 11 volúmenes exteriores de Gemini, 770 totales, 31 ciclovías intactas, CI 46166835686 verde; prueba jugable 46166835660 en verificación. Documento maestro capítulo 21.
+
+## 28-nov-2026 · Mobiliario G-3 y paletas (Eón)
+- CI previa 46166835660 verde, ZIP 15271678150. Blobs originales Gemini actualizados, 27/27 piezas de plaza validadas, inventario compilado y precaché. Motor #45: módulo instanciado y huellas, componentes verdes, prueba real en CI 46167447256. Registro capítulo 22.
