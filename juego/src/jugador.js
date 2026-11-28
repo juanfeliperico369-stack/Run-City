@@ -39,7 +39,8 @@ export class Jugador {
   perfil() {
     const v = this.vehiculo, pie = v.id === 'foot' || v.id === 'jetpack';
     const vmax = pie ? (this.correr ? v.mundo_abierto.velocidad_m_s.correr ?? 7 : v.mundo_abierto.velocidad_m_s.caminar ?? 3.5) : v.mundo_abierto.velocidad_m_s;
-    return { velocidadMax: typeof vmax === 'number' ? vmax : (this.correr ? 7 : 3.5), pie, manejo: pie ? 3.2 : v.carrera.manejo };
+    /* las mejoras de la racha: la brisa de cola (más velocidad) y la goma pegajosa (más agarre) */
+    return { velocidadMax: (typeof vmax === 'number' ? vmax : (this.correr ? 7 : 3.5)) * (this.extraVel || 1), pie, manejo: (pie ? 3.2 : v.carrera.manejo) * (this.extraManejo || 1) };
   }
   /* un paso fijo de física. control: { mx, my (palanca −1..1), correr, saltar (pulso), freno }; yaw: el giro de la cámara */
   paso(dt, control, yaw) {
@@ -48,21 +49,28 @@ export class Jugador {
     this.correr = !!control.correr || (manejo === 'libre' && Math.hypot(control.mx, control.my) > 0.96);
     const P = this.perfil(), mag = Math.min(1, Math.hypot(control.mx, control.my));
     let avance = 0, giro = 0, freno = !!control.freno;
+    /* al apagar el avance automático se frena solo hasta parar (si el jugador empuja la palanca, manda él) */
+    if (control.pararAuto) this.frenarAuto = true;
+    if (this.frenarAuto && (mag > 0.12 || control.auto || e.velocidad < 0.15)) this.frenarAuto = false;
     if (manejo === 'avanza') {
       /* el arcade de persecución: siempre adelante; un lado gira, los dos frenan (el giro es del vehículo, no de la cámara) */
       avance = freno ? 0 : 1; giro = limitar(control.giro || 0, -1, 1);
     } else if (manejo === 'manubrio') {
-      /* el manubrio del motor: de lado gira y hacia arriba acelera; hacia abajo frena */
-      giro = limitar(control.mx, -1, 1); avance = Math.max(0, control.my); freno = freno || control.my < -0.35;
+      /* el manubrio del motor: de lado gira y hacia arriba acelera; hacia abajo frena. Con el automático, siempre adelante */
+      giro = limitar(control.mx, -1, 1); avance = control.auto ? 1 : Math.max(0, control.my); freno = freno || control.my < -0.35;
+    } else if (control.auto && mag <= 0.12) {
+      /* el avance automático sin tocar la palanca: derecho por donde va */
+      avance = 1;
     } else if (mag > 0.12) {
       const dx = -Math.sin(yaw) * control.my + Math.cos(yaw) * control.mx, dz = Math.cos(yaw) * control.my + Math.sin(yaw) * control.mx;
       const deseado = Math.atan2(dx, dz), err = angDif(e.rumbo, deseado);
       const tasa = (Math.PI / 2 / 0.5) * P.manejo * dt;
       giro = limitar(err / Math.max(1e-6, tasa), -1, 1);
-      avance = mag;
+      avance = control.auto ? 1 : mag;
       /* para dar la vuelta en ruedas se frena mientras gira (como en EnCicla); a pie se voltea de una */
       if (!P.pie && Math.abs(err) > 1.9 && e.velocidad > 2.5) { freno = true; }
     }
+    if (this.frenarAuto) { freno = true; avance = 0; }
     /* la pendiente del terreno en la dirección de avance: las subidas cuestan, las bajadas empujan */
     const h0 = M.superficie(e.x, e.z, e.y).h, h1 = M.superficie(e.x + Math.sin(e.rumbo) * 2, e.z + Math.cos(e.rumbo) * 2, e.y).h, pend = limitar((h1 - h0) / 2, -0.4, 0.4);
     e.pendiente = pend;

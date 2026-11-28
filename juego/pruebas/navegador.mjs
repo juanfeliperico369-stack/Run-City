@@ -30,9 +30,15 @@ try {
   const estado = () => p.evaluate(() => window.RUN_CITY.estado());
   /* espera por estado; si se acaba el tiempo, dice si el bucle del motor se tragó un error (bucle.fallos) */
   const esperar = (fn, arg, ms = 60000) => p.waitForFunction(fn, arg, { timeout: ms }).catch(async err => {
-    const f = await p.evaluate(() => { const e = window.RUN_CITY?.estado?.(); return e ? { fallos: e.fallos, ultimo: e.ultimoFallo } : null; }).catch(() => null);
-    throw new Error(err.message + (f && f.fallos ? '\n  el bucle tuvo ' + f.fallos + ' cuadros con error; el último: ' + f.ultimo : ''));
+    const f = await p.evaluate(() => { const e = window.RUN_CITY?.estado?.(); return e ? { fallos: e.fallos, ultimo: e.ultimoFallo, x: Math.round(e.x), z: Math.round(e.z), v: Math.round(e.velocidad * 100) / 100, veh: e.vehiculo, auto: e.auto, manejo: e.manejo, pausa: e.pausa, racha: e.racha && e.racha.fase } : null; }).catch(() => null);
+    throw new Error(err.message + (f ? '\n  estado: ' + JSON.stringify({ ...f, ultimo: undefined }) : '') + (f && f.fallos ? '\n  el bucle tuvo ' + f.fallos + ' cuadros con error; el último: ' + f.ultimo : ''));
   });
+  /* una página perdida encontrada por el camino detiene el juego y se muestra: se cierra con el ✕, como haría una persona */
+  const cerrarPagina = async () => {
+    const hay = await p.evaluate(() => window.RUN_CITY.estado().pausa && !document.getElementById('panel').hidden && !document.querySelector('#panel button.mejora, #r-seguir, #z-seguir, #a-manejo, button[data-v]'));
+    if (hay) { await p.locator('#panel-cerrar').tap(); await esperar(() => !window.RUN_CITY.estado().pausa, undefined, 5000); }
+    return hay;
+  };
   const foto = async n => { if (capturas) await p.screenshot({ path: path.join(capturas, n + '.png') }); };
   /* todos los botones visibles: 44 px o más, el texto completo (sin «…» del navegador) y dentro de la pantalla (los de las
      listas que se desplazan pueden quedar abajo) */
@@ -49,7 +55,7 @@ try {
   };
   const dentro = async sel => { const b = await p.locator(sel).boundingBox(); assert.ok(b, sel + ' no se ve'); assert.ok(b.width >= 44 && b.height >= 44, sel + ' mide ' + b.width + '×' + b.height + ' (mínimo 44 px)'); assert.ok(b.x >= 0 && b.y >= 0 && b.x + b.width <= 412 && b.y + b.height <= 860, sel + ' queda recortado'); return b; };
 
-  await p.goto(srv.url + '/juego/');
+  await p.goto(srv.url + '/juego/?semilla=11');   /* la semilla repite los puntos de la racha (el resto no cambia) */
   await esperar(() => window.RUN_CITY?.listo, undefined, 120000);
   for (const sel of ['#p-jugar', '#p-carrera', '#p-garaje', '#p-historia', '#p-ajustes']) await dentro(sel);
   await auditar('portada');
@@ -70,6 +76,14 @@ try {
   assert.ok(e0.camara.y > e0.y + 10 && dCam > 15 && dCam < 90, 'la cámara está a ' + dCam.toFixed(1) + ' m y ' + (e0.camara.y - e0.y).toFixed(1) + ' m arriba');
   await foto('02-inicio');
   await auditar('inicio');
+  /* las perspectivas (pedido del autor: la maqueta de PAKO 2 por defecto y varias que se cambian jugando) */
+  if (e0.perspectiva) {
+    assert.equal(e0.perspectiva, 'maqueta', 'se empieza en la vista de pájaro');
+    for (const [id, max] of [['justa', 45], ['cercano', 24], ['maqueta', 90]]) {
+      await p.locator('#b-perspectiva').tap();
+      await esperar(([i, m]) => { const e = window.RUN_CITY.estado(); return e.perspectiva === i && e.distanciaCamara < m; }, [id, max], 10000);
+    }
+  }
   /* los tokens de comun/ui/temas.json (G‑5) y las misiones de misiones-prologo.json, leídos de verdad */
   assert.ok(['--panel', '--primario', '--accion', '--paginas', '--hojas', '--creditos', '--dialogo-lineas'].every(v => e0.tema.includes(v)), 'el tema de comun/ui: ' + e0.tema);
   const MP = JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'contenido', 'run-city', 'misiones-prologo.json'), 'utf8'));
@@ -124,12 +138,34 @@ try {
   const rapida = await estado();
   await p.keyboard.up('KeyS');
   await foto('04-bici');
+  /* el avance automático (⏩, pedido del autor): sin tocar nada la bici sigue; al apagarlo, frena sola hasta parar */
+  await dentro('#b-auto');
+  await p.locator('#b-auto').tap();
+  await esperar(() => window.RUN_CITY.estado().auto, undefined, 5000);
+  const a1 = await estado();
+  await esperar(([x, z]) => { const e = window.RUN_CITY.estado(); return e.velocidad > 3 && Math.hypot(e.x - x, e.z - z) > 15; }, [a1.x, a1.z], 20000);
+  await p.locator('#b-auto').tap();
+  await esperar(() => { const e = window.RUN_CITY.estado(); return !e.auto && e.velocidad < 0.3; }, undefined, 20000);
+  /* un mando (en la CI no hay uno físico: se conecta por la Gamepad API del navegador, que es lo que el juego lee) */
+  await p.evaluate(() => { window.__mando = { connected: true, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) }; navigator.getGamepads = () => [window.__mando]; });
+  const m0 = await estado();
+  await p.evaluate(() => { window.__mando.axes[1] = -1; });
+  await esperar(([x, z]) => { const e = window.RUN_CITY.estado(); return e.mando && Math.hypot(e.x - x, e.z - z) > 4; }, [m0.x, m0.z], 20000);
+  await p.evaluate(() => { window.__mando.axes[1] = 0; window.__mando.buttons[5] = { pressed: true, value: 1 }; });
+  await esperar(() => window.RUN_CITY.estado().auto, undefined, 5000);
+  await p.evaluate(() => { window.__mando.buttons[5] = { pressed: false, value: 0 }; });
+  await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+  await p.evaluate(() => { window.__mando.buttons[5] = { pressed: true, value: 1 }; });
+  await esperar(() => !window.RUN_CITY.estado().auto, undefined, 5000);
+  await p.evaluate(() => { window.__mando.buttons[5] = { pressed: false, value: 0 }; navigator.getGamepads = () => []; });
+  await esperar(() => window.RUN_CITY.estado().velocidad < 0.3, undefined, 20000);
 
   /* llegar manejando a la ciclovía más cercana (un bot que solo oprime teclas) y seguir la ciclorruta */
   const llegar = async (limite = 90000) => {
     const t0 = Date.now(), abajo = new Set();
     const apretar = async teclas => { for (const k of [...abajo]) if (!teclas.includes(k)) { await p.keyboard.up(k); abajo.delete(k); } for (const k of teclas) if (!abajo.has(k)) { await p.keyboard.down(k); abajo.add(k); } };
     while (Date.now() - t0 < limite) {
+      if (await cerrarPagina()) { await apretar([]); continue; }
       const e = await estado(); if (e.cicloviaCerca) break;
       const c = await p.evaluate(() => window.RUN_CITY.cicloviaMasCercana(400)); if (!c) throw new Error('no hay ciclovía cerca');
       const ang = Math.atan2(c.punto[0] - e.x, c.punto[1] - e.z) + e.camara.yaw, adelante = Math.cos(ang), lado = Math.sin(ang);
@@ -143,6 +179,7 @@ try {
      (si la inercia la sacó del borde, vuelve a acercarse) */
   for (let intento = 0; ; intento++) {
     await llegar();
+    await cerrarPagina();
     await p.keyboard.down('KeyB');
     await esperar(() => window.RUN_CITY.estado().velocidad < 0.3, undefined, 15000);
     await p.keyboard.up('KeyB');
@@ -164,6 +201,60 @@ try {
   assert.deepEqual(cortados, [], 'textos recortados: ' + cortados.join('; '));
   assert.ok(Math.hypot(fuera.x - enCarrera.x, fuera.z - enCarrera.z) < 40, 'se sale en el mismo punto del mundo abierto');
   await foto('06-salida');
+  /* la Racha editorial (modo agregado, PAKO 2 como norte): desde la portada; un bot que solo oprime teclas sigue la ruta
+     por las calles (RUN_CITY.ruta, A* sobre la red vial) al aro azul, al dorado, elige una mejora y asegura en el buzón verde */
+  /* el piloto: maneja en «Avanza solo» (el control de PAKO 2) como una persona, tocando A o D según hacia dónde queda el
+     punto de la ruta que va 14 m adelante (persecución pura), y frena con los dos antes de una curva cerrada */
+  const conducirHasta = async (cumplido, destino, limite = 150000) => {
+    const t0 = Date.now(), abajo = new Set(), dif = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b)); let ruta = null, i = 0, para = null;
+    const apretar = async teclas => { for (const k of [...abajo]) if (!teclas.includes(k)) { await p.keyboard.up(k); abajo.delete(k); } for (const k of teclas) if (!abajo.has(k)) { await p.keyboard.down(k); abajo.add(k); } };
+    while (Date.now() - t0 < limite) {
+      const e = await estado(); if (cumplido(e)) break;
+      /* si por el camino se encuentra una página perdida, el juego la muestra y espera: se lee y se cierra, como haría una persona */
+      if (e.pausa && await p.evaluate(() => !document.getElementById('panel').hidden && !document.querySelector('#panel button.mejora, #r-seguir'))) { await apretar([]); await p.locator('#panel-cerrar').tap(); await p.waitForTimeout(200); continue; }
+      const q = destino(e); if (!q) { await p.waitForTimeout(150); continue; }
+      if (!ruta || para !== String(q)) { ruta = await p.evaluate(([x, z]) => window.RUN_CITY.ruta(x, z), q); i = 0; para = String(q); }
+      if (!ruta) { await p.waitForTimeout(200); continue; }
+      let j = i; while (j < ruta.length - 1 && Math.hypot(ruta[j][0] - e.x, ruta[j][1] - e.z) < 14) j++; i = Math.max(i, j - 1);
+      const w = ruta[j], err = dif(Math.atan2(w[0] - e.x, w[1] - e.z), e.rumbo);
+      await apretar(Math.abs(err) > 1.1 && e.velocidad > 5 ? ['KeyA', 'KeyD'] : err > 0.12 ? ['KeyD'] : err < -0.12 ? ['KeyA'] : []);
+      await p.waitForTimeout(90);
+    }
+    await apretar([]);
+    const fin = await estado();
+    assert.ok(cumplido(fin), 'el piloto no llegó a tiempo: ' + JSON.stringify({ x: Math.round(fin.x), z: Math.round(fin.z), racha: fin.racha }));
+  };
+  await p.locator('#b-pausa').tap();
+  await esperar(() => !!document.querySelector('#z-portada'));
+  await p.locator('#z-portada').tap();
+  await esperar(() => window.RUN_CITY.estado().portada);
+  await dentro('#p-racha');
+  await auditar('portada con racha');
+  /* desde la portada, en Ajustes, el manejo «Avanza solo» para la racha */
+  await p.locator('#p-ajustes').tap();
+  await esperar(() => !!document.querySelector('#a-manejo'));
+  await p.locator('#a-manejo').selectOption('avanza');
+  await esperar(() => window.RUN_CITY.estado().manejo === 'avanza');
+  await p.locator('#panel-cerrar').tap();
+  await p.locator('#p-racha').tap();
+  await esperar(() => { const r = window.RUN_CITY.estado().racha; return r.activa && r.fase === 'recoger' && !!r.objetivo; });
+  const p0 = (await estado()).paginas;
+  await conducirHasta(e => e.racha.fase !== 'recoger', e => e.racha.objetivo);
+  { const r = (await estado()).racha; assert.equal(r.fase, 'entregar', 'recogió el lote: ' + JSON.stringify(r)); }
+  await conducirHasta(e => e.racha.fase !== 'entregar', e => e.racha.objetivo);
+  await esperar(() => window.RUN_CITY.estado().racha.fase === 'elegir' && document.querySelectorAll('#panel:not([hidden]) button.mejora').length === 2);
+  await foto('08-racha-mejora');
+  await auditar('mejoras de la racha');
+  await p.locator('button.mejora').first().tap();
+  await esperar(() => { const r = window.RUN_CITY.estado().racha; return r.fase === 'recoger' && !!r.buzon && !window.RUN_CITY.estado().pausa; });
+  const conBote = (await estado()).racha;
+  assert.ok(conBote.bote >= 20 && conBote.entregas === 1 && conBote.multiplicador > 1, 'la entrega suma al bote y sube la racha: ' + JSON.stringify(conBote));
+  await conducirHasta(e => !e.racha.activa, e => e.racha.buzon);
+  await esperar(() => window.RUN_CITY.estado().racha.resultado?.asegurada === true && !!document.querySelector('#r-seguir'));
+  const asegurada = await estado();
+  assert.ok(asegurada.paginas >= p0 + conBote.bote, 'las páginas aseguradas llegan a la billetera: ' + p0 + ' → ' + asegurada.paginas);
+  await p.locator('#r-seguir').tap();
+  await esperar(() => !window.RUN_CITY.estado().pausa);
   /* «Avanza solo» (el manejo de los arcades de persecución): se elige en Ajustes desde la pausa, el ✕ vuelve a la pausa,
      y con toques reales: un dedo a la derecha avanza y gira a la derecha; los dos lados a la vez frenan */
   await p.locator('#b-pausa').tap();
@@ -183,8 +274,24 @@ try {
   await esperar(() => window.RUN_CITY.estado().velocidad < 0.6, undefined, 20000);
   await cdp2.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await auditar('avanza solo');
+  /* el Modo Postal (desde la pausa): sin interfaz, un dedo gira la cámara (aun en «avanza solo»), y el ✕ vuelve a la pausa */
+  await p.locator('#b-pausa').tap();
+  await esperar(() => !!document.querySelector('#z-postal'));
+  await p.locator('#z-postal').tap();
+  await esperar(() => window.RUN_CITY.estado().postal && document.getElementById('hud').hidden && !document.getElementById('postal-salir').hidden);
+  await foto('07-postal');
+  await auditar('postal');
+  const yawPostal = (await estado()).camara.yaw;
+  await cdp2.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 120, y: 420, id: 9 }] });
+  for (let i = 1; i <= 6; i++) await cdp2.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 120 + i * 30, y: 420, id: 9 }] });
+  await cdp2.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await esperar(y => Math.abs(Math.atan2(Math.sin(window.RUN_CITY.estado().camara.yaw - y), Math.cos(window.RUN_CITY.estado().camara.yaw - y))) > 0.2, yawPostal, 10000);
+  await p.locator('#postal-salir').tap();
+  await esperar(() => !window.RUN_CITY.estado().postal && !!document.querySelector('#z-seguir'));
+  await p.locator('#z-seguir').tap();
+  await esperar(() => !window.RUN_CITY.estado().pausa);
   const fin = await estado();
   assert.equal(fin.fallos, 0, 'cuadros con error en el bucle: ' + fin.fallos + ' (' + fin.ultimoFallo + ')');
   assert.deepEqual(errores, [], 'errores en la página:\n' + errores.join('\n'));
-  console.log(`✓ navegador (412 × 860): arranque, botones ≥ 44 px, teclado, palanca táctil, pausa real, garaje, «avanza solo» con toques, bici a ${rapida.velocidad.toFixed(1)} m/s, cámara a ${dCam.toFixed(0)} m y la carrera en la ciclovía (${Math.round(enCarrera.carrera.distancia)} m, ${enCarrera.carrera.carriles} carriles)`);
+  console.log(`✓ navegador (412 × 860): arranque, botones ≥ 44 px, teclado, palanca táctil, pausa real, garaje, perspectivas, avance automático, mando, racha editorial, «avanza solo» con toques, modo postal, bici a ${rapida.velocidad.toFixed(1)} m/s, cámara a ${dCam.toFixed(0)} m y la carrera en la ciclovía (${Math.round(enCarrera.carrera.distancia)} m, ${enCarrera.carrera.carriles} carriles)`);
 } finally { await nav.close(); await srv.cerrar(); }

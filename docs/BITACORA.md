@@ -28,6 +28,19 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - **Cuarta pasada: PAKO 2, la referencia que pidió el autor** (su video del 28‑nov). La ficha completa está en `docs/referencias/pako-2.md`: qué es, cómo se juega, lo poco conocido, qué se toma y qué no (sala limpia, todo público) y tres decisiones para el autor. Se suma a «Las del autor» en `docs/REFERENCIAS.md`. Ya en el juego:
     - **el manejo «Avanza solo»** (Ajustes → Manejo): se avanza solo, se gira tocando la mitad izquierda o la derecha de la pantalla y los dos lados a la vez frenan; en la carrera, los toques cambian de carril. También está «Manubrio», el esquema del motor. «Libre» sigue por defecto;
     - **Ajustes abiertos desde la pausa vuelven a la pausa** al cerrarse; antes el juego quedaba quieto y sin panel. La prueba del navegador lo comprueba y maneja «Avanza solo» con toques reales.
+  - **Quinta pasada: las decisiones del autor sobre PAKO 2** (`docs/peticiones/2026-11-28-pako-2.md`):
+    - **el botón ⏩ de avance automático** (tecla F, RB del mando): se avanza solo y la palanca dirige; al apagarlo, frena solo. Se conservan los tres manejos (libre, manubrio y avanza solo) y llegan **los mandos** (Gamepad API, mapeo estándar);
+    - **las perspectivas** que se cambian jugando (🎥, tecla K, Y del mando): *Maqueta*, la vista de pájaro y la de arranque (~66 m a 56°); *Justa* (36 m a 50°) y *Rumbo cercano* (~15 m a 35°). El pellizco y la rueda siguen libres, y el **Modo Postal** sale desde la pausa: sin interfaz y con la cámara a mano;
+    - **la Racha editorial** (`juego/src/racha.js` y `contenido/run-city/racha-editorial.json`), un modo agregado que se abre con «Racha» en la portada:
+      - se recoge en un aro azul y se entrega en uno dorado, con aros 3D, columnas de luz y una flecha que flota (nada pintado en el suelo);
+      - después de cada entrega se elige 1 de 2 mejoras;
+      - luego se asegura en el buzón verde o se encadena (×1,5, ×2, ×3) contra el reloj de cierre de edición, y el récord se guarda en el celular;
+      - los puntos se eligen **por la distancia de camino** (Dijkstra sobre la red vial): en línea recta, un buzón a 100 m quedaba del otro lado de un canal;
+    - **la investigación de Gemini**, guardada tal como llegó (`docs/referencias/pako-2-gemini.md`) y reconciliada con las reglas del autor (`pako-2.md` § 6). Las peticiones nuevas para Claude A, Claude B y Eón están en `docs/peticiones/` y se anuncian en `docs/RELEVOS.md`;
+    - **arreglos:**
+      - los relojes (la racha y M‑03/M‑05) contaban el tiempo de dibujo y en un celular lento corrían más rápido que el repartidor; ahora cuentan el tiempo de la física;
+      - la prueba ya no se queda esperando cuando el repartidor encuentra una página perdida: la cierra, como haría una persona;
+    - **pruebas:** la del navegador recorre las perspectivas, el avance automático, un mando, la racha completa y el Modo Postal. En la racha la maneja un piloto en «Avanza solo» que sigue la ruta por las calles. Pasó 3 de 3 seguidas.
 - **Qué se probó** (`node juego/pruebas/todo.mjs`, y en la CI `.github/workflows/juego.yml`):
   - el contenido coincide con Run Scooter y no nombra marcas ni IA; los modelos a escala real (el repartidor mide 1,73 m con el casco) y sus ruedas giran v·dt/r;
   - la sensación del § 12: la bici llega a tope en 1,80 s, a pie en 0,25 s, frena en 0,70 s, rueda hasta parar en 1,37 s y gira 90° en 0,50 s;

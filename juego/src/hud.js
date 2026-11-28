@@ -107,11 +107,13 @@ export class Hud {
     const leer = () => alCambiar({ manejo: c.querySelector('#a-manejo').value, palanca: c.querySelector('#a-palanca').value, tamano: +c.querySelector('#a-tamano').value, opacidad: +c.querySelector('#a-opacidad').value, zurdo: c.querySelector('#a-zurdo').checked, sonido: c.querySelector('#a-sonido').checked, menosMovimiento: c.querySelector('#a-menos').checked, calidad: c.querySelector('#a-calidad').value });
     c.querySelectorAll('select, input').forEach(el => el.addEventListener('change', leer));
   }
-  pausa(alSeguir, alAjustes, alPortada) {
-    const c = this.abrirPanel('Pausa', '<div class="lista"><button id="z-seguir" class="b56 primario">Seguir</button><button id="z-ajustes" class="b48">Ajustes</button><button id="z-portada" class="b48">Volver a la portada</button></div>', alSeguir);
+  pausa(alSeguir, alAjustes, alPortada, alPostal = null) {
+    const c = this.abrirPanel('Pausa', '<div class="lista"><button id="z-seguir" class="b56 primario">Seguir</button><button id="z-ajustes" class="b48">Ajustes</button>' + (alPostal ? '<button id="z-postal" class="b48">Modo postal (mirar la ciudad)</button>' : '') + '<button id="z-portada" class="b48">Volver a la portada</button></div>', alSeguir);
+    if (alPostal) c.querySelector('#z-postal').addEventListener('click', () => { this.alCerrarPanel = null; this.cerrarPanel(); alPostal(); });
     c.querySelector('#z-seguir').addEventListener('click', () => this.cerrarPanel());
     c.querySelector('#z-ajustes').addEventListener('click', () => { this.alCerrarPanel = null; alAjustes(); });
     c.querySelector('#z-portada').addEventListener('click', () => { this.alCerrarPanel = null; this.cerrarPanel(); alPortada(); });
+    return c;
   }
   carga(texto, frac) { $('carga-texto').textContent = texto; $('carga-barra').style.width = Math.round(frac * 100) + '%'; }
   listo() { $('carga').hidden = true; }

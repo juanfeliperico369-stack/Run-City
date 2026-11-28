@@ -33,11 +33,14 @@ button:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
 #palanca.flotante { transform: translate(-50%, -50%); }
 #palanca.flotante:not([style*="left: "]) { left: 72px; top: auto; bottom: calc(var(--seguro-abajo) + 4px); transform: translate(-50%, 0); }
 #perilla { position: absolute; left: 50%; top: 50%; border-radius: 50%; background: rgba(250, 248, 245, .82); transform: translate(-50%, -50%); }
-#botones { position: absolute; right: 12px; bottom: var(--seguro-abajo); display: grid; grid-template-columns: 56px 56px; grid-template-rows: auto auto; gap: 10px; align-items: end; justify-items: center; }
-#b-saltar { grid-column: 2; grid-row: 2; background: var(--accion); border-radius: 50%; }
-#b-correr { grid-column: 1; grid-row: 2; border-radius: 50%; }
-#b-freno { grid-column: 2; grid-row: 1; border-radius: 50%; }
-#b-vehiculo { grid-column: 1; grid-row: 1; border-radius: 50%; }
+#botones { position: absolute; right: 12px; bottom: var(--seguro-abajo); display: grid; grid-template-columns: 56px 56px; grid-template-rows: auto auto auto; gap: 10px; align-items: end; justify-items: center; }
+#b-saltar { grid-column: 2; grid-row: 3; background: var(--accion); border-radius: 50%; }
+#b-correr { grid-column: 1; grid-row: 3; border-radius: 50%; }
+#b-freno { grid-column: 2; grid-row: 2; border-radius: 50%; }
+#b-vehiculo { grid-column: 1; grid-row: 2; border-radius: 50%; }
+/* el avance automático (como el arcade de persecución): arriba del freno; encendido se ve como «correr» */
+#b-auto { grid-column: 2; grid-row: 1; border-radius: 50%; }
+#b-auto.activo { background: var(--primario); border-color: var(--foco); }
 #b-correr.activo { background: var(--primario); border-color: var(--foco); }
 body.zurdo #zona-palanca { left: auto; right: 0; }
 body.zurdo #palanca:not(.flotante) { left: auto; right: 14px; transform: none; }
@@ -85,6 +88,11 @@ body.zurdo #botones { right: auto; left: 12px; }
 @media (min-width: 760px) and (min-height: 501px) {
   #dialogo { bottom: calc(var(--seguro-abajo) + 8px); width: min(560px, calc(100vw - 340px)); }
 }
+/* las tarjetas de mejora de la racha: grandes, con el nombre y el efecto a la vista */
+.mejora { display: grid; gap: 2px; width: 100%; text-align: left; padding: 10px 14px; }
+.mejora .t { font-weight: 700; font-size: 17px; } .mejora .d { color: var(--texto2); font-size: 13px; }
+/* el Modo Postal: sin interfaz; solo el botón para salir, arriba a la derecha */
+#postal-salir { position: absolute; right: 12px; top: var(--seguro-arriba); z-index: 5; background: var(--panel); font-weight: 700; }
 /* «Avanza solo»: no hay palanca; los dos lados de la pantalla son el manubrio */
 body.manejo-avanza #zona-palanca { display: none; }
 /* en la carrera los diálogos suben para no tapar al corredor */
