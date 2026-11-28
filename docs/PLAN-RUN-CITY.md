@@ -73,6 +73,18 @@ Run-City/
 - Sin dependencias en el juego, salvo Three.js en su versión fija.
 - Presupuestos de un celular modesto: 30 fps o más, 150 MB de memoria o menos, ningún cuadro de más de 100 ms al cargar, 5 s o menos para jugar.
 
+**Cómo se publica y se comparte** (lo preguntó el autor el 28‑nov):
+- **El enlace para jugar:** GitHub Pages del repositorio `Run-City` (`https://juanfeliperico369-stack.github.io/Run-City/`, que se activa al primer lanzamiento). Se abre en el navegador del celular y se puede instalar como app sin conexión.
+- **Las APK:** una por juego (Run City, y después EnCicla y El Metro), como *release* del repositorio y con enlace de descarga directa.
+- **Un solo HTML, opcional:** `herramientas/un-solo-html.mjs` mete el código, el arte y los sectores en un archivo, para mandarlo por chat o abrirlo sin servidor. Se recomienda **solo para demos de una zona** (Orbe, por ejemplo), porque con todo el valle sería pesado, lento al arrancar y gastaría mucha memoria. El juego completo va en la APK o en el enlace.
+- **La propiedad intelectual:** al cerrar F2 (Orbe) y luego F4 (el valle), **actualizar el registro en la DNDA**:
+  - Run City como software nuevo;
+  - Motor City 6 como versión nueva de Motor City;
+  - la historia (Orbe, EMSAY, la editora y el Señor Lugares) como obra literaria;
+  - y buscar y pedir la marca «Run City» en la SIC.
+
+  La guía está en `motorcity/docs/propiedad-intelectual/`.
+
 ## 4. El mundo único (el mismo para los 3 juegos)
 
 ### 4.0 Orbe, la isla de EMSAY (el punto de partida y la prueba)
