@@ -152,6 +152,22 @@ try {
     await ctx.setOffline(true);
     await page.reload(); await esperar(() => window.RUN_CITY_MOTOR?.estado().listo, undefined, 90000);
     ok(true, 'sin conexión la isla abre y carga (trabajador de servicio)');
+    const offline = await page.evaluate(async () => {
+      const base = new URL('../../datos/orbe/', location.href);
+      const index = await fetch(new URL('indice.json', base)).then(r => { if (!r.ok) throw Error('Índice sin conexión'); return r.json(); });
+      const datos = await Promise.all(index.sectores.map(async s => {
+        const [json,bin] = await Promise.all([fetch(new URL(s.url,base)),fetch(new URL(s.url_binaria,base))]);
+        if(!json.ok||!bin.ok)throw Error('Sector sin conexión: '+s.id);
+        const b=new Uint8Array(await bin.arrayBuffer()),j=await json.json();
+        return j.id===s.id && b.length===s.bytes_binarios && b[0]===82 && b[1]===67 && b[2]===83 && b[3]===49;
+      }));
+      return {total:index.sectores.length,ok:datos.every(Boolean),controlado:!!navigator.serviceWorker.controller};
+    });
+    ok(offline.total===24 && offline.ok && offline.controlado, 'sin conexión: los 24 sectores JSON y RCS1 completos, no solo los residentes');
+    // La caché tiene alcance propio, y no captura rutas externas al paquete.
+    const nombres=await page.evaluate(()=>caches.keys());
+    ok(nombres.some(k=>k.startsWith('run-city-orbe:')), 'caché versionada y separada por alcance');
+
     await ctx.setOffline(false);
     ok(errores.length === 0, 'sin errores en la consola' + (errores.length ? ': ' + errores.join(' | ') : ''));
     ok(externos.length === 0, 'sin pedir nada a internet');
