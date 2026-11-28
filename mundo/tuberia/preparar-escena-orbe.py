@@ -97,6 +97,41 @@ def vestir_emsay(ss):
                 o['altura_m']=alturas[o['id']]
                 o['fuenteAltura']='G-0 §2, revisión de diseño incorporada en main'
 
+def incorporar_g3_exteriores(ss,cfg,tr):
+    """Subconjunto de G-3 sin sustituir hitos existentes.
+    Autoría del diseño: Antigravity (Gemini), PR #16, blob 9dbe2487.
+    Integración técnica: Eón. Se conservan la huella y la cubierta de diseño;
+    la cimentación puede bajar hasta el terreno más bajo de la huella.
+    """
+    from orbe import dentro, poligono_simple
+    archivo=Path(__file__).resolve().parents[2]/'docs/arte/fachadas-y-densidad-orbe.json'
+    diseno=json.loads(archivo.read_text())
+    grupos=[diseno['complejo_plaza_rotativa_c2'],*diseno['hitos_compuestos_regionales']]
+    objetos=[o for s in ss for o in s['objetos']]
+    hitos=[h for s in ss for h in s.get('hitos',[]) if 'posicion' in h]
+    por_id={s['id']:s for s in ss}
+    nuevos=[]
+    for g in grupos:
+        s=por_id[g['sector']]
+        for o in g['volumenes']:
+            if not o['id'].startswith(('plaza_','aero_')):continue
+            pol=o['huella'];bb=caja(pol);ox,oz=s['origen'];tam=s['tamano_m']
+            if not poligono_simple(pol) or not all(ox<=x<=ox+tam and oz<=z<=oz+tam for x,z in pol):raise ValueError('G-3: huella fuera de sector '+o['id'])
+            if any(segmento_poligono(a,b,pol,t['ancho_m']/2+5) for t in tr for a,b in zip(t['puntos'],t['puntos'][1:])):raise ValueError('G-3: margen vial '+o['id'])
+            if any(dentro(h['posicion'],pol) for h in hitos):raise ValueError('G-3: hito invadido '+o['id'])
+            if any(max(bb[0],caja(v['huella'])[0])<min(bb[2],caja(v['huella'])[2]) and max(bb[1],caja(v['huella'])[1])<min(bb[3],caja(v['huella'])[3]) for v in objetos):raise ValueError('G-3: huella superpuesta '+o['id'])
+            # Rectángulos G-3: evaluar esquinas y cuadrícula interior de <=5 m.
+            nx=max(1,math.ceil((bb[2]-bb[0])/5));nz=max(1,math.ceil((bb[3]-bb[1])/5))
+            muestras=[[bb[0]+(bb[2]-bb[0])*i/nx,bb[1]+(bb[3]-bb[1])*j/nz] for i in range(nx+1) for j in range(nz+1)]
+            if any(rio(q,cfg)[0]<cfg['rio']['ancho_m']/2+cfg['rio']['banco_m']+5 or mar_factor(*q,cfg)>.05 for q in muestras):raise ValueError('G-3: margen hidrográfico '+o['id'])
+            hs=[altura(s,*q) for q in muestras];techo=o['base_m']+o['altura_m']
+            if techo<=max(hs)+.5:raise ValueError('G-3: cubierta enterrada '+o['id'])
+            base=round(min(o['base_m'],min(hs)-.05),2)
+            nuevo={**o,'base_m':base,'altura_m':round(techo-base,2),'base_diseno_m':o['base_m'],'altura_diseno_m':o['altura_m'],'fuente':'G-3 Antigravity (Gemini) PR #16, integración Eón; cimentación ajustada conservando cubierta'}
+            s['objetos'].append(nuevo);objetos.append(nuevo);nuevos.append(o['id'])
+    if len(nuevos)!=11:raise ValueError('G-3: se esperaban 11 volúmenes exteriores')
+    return nuevos
+
 def preparar(entrada,salida,cfg):
     idx=json.loads((entrada/'indice.json').read_text())
     ss=[json.loads((entrada/c['url']).read_text()) for c in idx['sectores']]
@@ -109,6 +144,8 @@ def preparar(entrada,salida,cfg):
         r['fuente']+='; cauce y costa técnicos G-0, sin datos reales'
     validar_costuras(ss,exigir_relieve=True)
     vestir_emsay(ss)
+    g3=incorporar_g3_exteriores(ss,cfg,tr)
+    print('G3 INTEGRADO:',len(g3),g3)
     obs=[caja(o['huella']) for s in ss for o in s['objetos']]
     hitos=[h['posicion'] for s in ss for h in s.get('hitos',[]) if 'posicion' in h]
     cantidad=0
@@ -135,16 +172,6 @@ def preparar(entrada,salida,cfg):
             o={'id':ident,'huella':pol,'base_m':round(min(hs)-.1,2),'altura_m':h,'fuente':fuente}
             s['objetos'].append(o);obs.append(bb);ocupados.append(bb)
             return True
-        if s['id']=='C2':
-            # Primer plano intencional: quiosco y dos volúmenes bajos, fuera
-            # de la franja útil, dejando libre la cruz y el paso a EMSAY.
-            for ident,x,z,w,l,h in [
-                ('quiosco_rotativa',1330,1126,5,5,3.5),
-                ('plaza_poniente',1310,1130,10,8,8),
-                ('plaza_oriente',1376,1090,12,10,8),
-            ]:
-                if not colocar(ident,x,z,w,l,h,'G-0 plaza; implantación técnica provisional',margen=3):
-                    raise ValueError('implantación de plaza rechazada: '+ident)
         cand=[(ox+x,oz+z) for x in range(22,tam-20,paso) for z in range(22,tam-20,paso)]
         rng.shuffle(cand);hechos=0
         for x,z in cand:

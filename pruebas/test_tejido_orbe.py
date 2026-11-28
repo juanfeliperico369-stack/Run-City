@@ -42,14 +42,20 @@ class Tejido(unittest.TestCase):
                 for o in s['objetos']:
                     objetos.append(o)
                     self.assertTrue(all(s['origen'][i]<=q[i]<=s['origen'][i]+s['tamano_m'] for q in o['huella'] for i in (0,1)))
-            self.assertGreaterEqual(len(separados),15)
+            self.assertEqual(len(separados),31)
             print('CARRILES VERIFICADOS:',len(separados),separados)
             ids={o['id']:o for o in objetos}
             self.assertEqual(len(ids),len(objetos))
             self.assertEqual(ids['emsay']['huella'],[[1310,1150],[1395,1150],[1395,1225],[1310,1225]])
             self.assertEqual(ids['emsay_torre_reloj']['base_m']+ids['emsay_torre_reloj']['altura_m'],53)
             self.assertEqual(ids['emsay_azotea']['base_m']+ids['emsay_azotea']['altura_m'],43)
-            self.assertIn('emsay_rotativa',ids);self.assertIn('quiosco_rotativa',ids)
+            self.assertIn('emsay_rotativa',ids);self.assertNotIn('quiosco_rotativa',ids)
+            diseno=json.loads((RAIZ/'docs/arte/fachadas-y-densidad-orbe.json').read_text())
+            g3=[o for g in [diseno['complejo_plaza_rotativa_c2'],*diseno['hitos_compuestos_regionales']] for o in g['volumenes'] if o['id'].startswith(('plaza_','aero_'))]
+            self.assertEqual(len(g3),11)
+            for o in g3:
+                v=ids[o['id']];self.assertEqual(v['huella'],o['huella']);self.assertAlmostEqual(v['base_m']+v['altura_m'],o['base_m']+o['altura_m'],places=2);self.assertLessEqual(v['base_m'],o['base_m']);self.assertEqual(v['rol_color'],o['rol_color'])
+            self.assertNotIn('emsay_podio_imprenta',ids)
             self.assertEqual(ids['cine_aire']['altura_m'],10)
             self.assertEqual(ids['bodega_postal']['altura_m'],16)
             self.assertEqual(ids['terminal_orbe']['altura_m'],16)
