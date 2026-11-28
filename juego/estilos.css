@@ -85,6 +85,8 @@ body.zurdo #botones { right: auto; left: 12px; }
 @media (min-width: 760px) and (min-height: 501px) {
   #dialogo { bottom: calc(var(--seguro-abajo) + 8px); width: min(560px, calc(100vw - 340px)); }
 }
+/* «Avanza solo»: no hay palanca; los dos lados de la pantalla son el manubrio */
+body.manejo-avanza #zona-palanca { display: none; }
 /* en la carrera los diálogos suben para no tapar al corredor */
 body.en-carrera #dialogo { bottom: auto; top: calc(var(--seguro-arriba) + 128px); }
 body.en-carrera #mision { display: none; }
