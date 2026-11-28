@@ -82,7 +82,7 @@ def vestir_emsay(ss):
     for ident,pol,base,h in [
         ('emsay_cuerpo',rect(1352.5,1189,61,54),27,10),
         ('emsay_azotea',rect(1352.5,1194,39,36),37,6),
-        ('emsay_torre_reloj',rect(1373,1205,11,11),37,16),
+        ('emsay_torre_reloj',rect(1377.5,1205,11,11),37,16),
         ('emsay_rotativa',[[1340,1182],[1348,1182],[1353,1187],[1353,1195],[1348,1200],[1340,1200],[1335,1195],[1335,1187]],43,4),
     ]:
         s['objetos'].append({'id':ident,'huella':pol,'base_m':base,'altura_m':h,
@@ -139,7 +139,7 @@ def preparar(entrada,salida,cfg):
             # de la franja útil, dejando libre la cruz y el paso a EMSAY.
             for ident,x,z,w,l,h in [
                 ('quiosco_rotativa',1330,1126,5,5,3.5),
-                ('plaza_poniente',1320,1134,12,10,8),
+                ('plaza_poniente',1315,1135,12,10,8),
                 ('plaza_oriente',1376,1090,12,10,8),
             ]:
                 if not colocar(ident,x,z,w,l,h,'G-0 plaza; implantación técnica provisional',margen=3):
