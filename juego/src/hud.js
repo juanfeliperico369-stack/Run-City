@@ -76,18 +76,24 @@ export class Hud {
   garaje(catalogo, estado, alElegir) {
     const html = '<p class="d">Versión de prueba de la fase F1: todos los vehículos se pueden probar. El precio va en páginas de revista.</p><div class="lista">' + catalogo.vehiculos.map(v => {
       const vel = typeof v.mundo_abierto.velocidad_m_s === 'number' ? Math.round(v.mundo_abierto.velocidad_m_s * 3.6) + ' km/h' : 'camina 13 · corre 25 km/h';
-      return `<div class="ficha${estado.vehiculo === v.id ? ' actual' : ''}"><span class="t">${esc(v.nombre)}</span><button class="b48" data-v="${v.id}">${estado.vehiculo === v.id ? 'En uso' : 'Usar'}</button><span class="d">${esc(v.ventaja)} · ${vel} · ${v.precio ? fmt(v.precio) + ' páginas' : 'gratis'}</span></div>`;
+      /* las barras: la velocidad en el mundo abierto (sobre 25 m/s) y el manejo de la carrera (sobre 1,3) */
+      const vm = typeof v.mundo_abierto.velocidad_m_s === 'number' ? v.mundo_abierto.velocidad_m_s : 7, pv = Math.round(100 * Math.min(1, vm / 25)), pm = Math.round(100 * Math.min(1, (v.carrera.manejo || 1) / 1.3));
+      return `<div class="ficha${estado.vehiculo === v.id ? ' actual' : ''}"><span class="t">${esc(v.nombre)}</span><button class="b48" data-v="${v.id}">${estado.vehiculo === v.id ? 'En uso' : 'Usar'}</button><span class="d">${esc(v.ventaja)} · ${vel} · ${v.precio ? fmt(v.precio) + ' páginas' : 'gratis'}</span><span class="barras-v">Velocidad<i style="--p:${pv}%"></i>Manejo<i style="--p:${pm}%"></i></span></div>`;
     }).join('') + '</div>';
-    const cuerpo = this.abrirPanel('Garaje · los 17 vehículos de Run Scooter', html);
+    const cuerpo = this.abrirPanel('Garaje · 17 vehículos', html);
     cuerpo.querySelectorAll('button[data-v]').forEach(b => b.addEventListener('click', () => { alElegir(b.dataset.v); this.cerrarPanel(); }));
   }
-  historia(paginas, prologo, estado, totalPistas = 7) {
+  /* la historia: el prólogo como la ruta de reparto (una línea de ciclovía con una parada por misión: hecha, en curso o
+     pendiente), las páginas perdidas encontradas y las pistas del Señor Lugares */
+  historia(paginas, prologo, estado, totalPistas = 7, ruta = []) {
     const tomadas = new Set(estado.perdidas);
-    const html = `<p>Páginas perdidas de EMSAY encontradas: <b>${tomadas.size}</b> de ${paginas.paginas.length}. En Orbe se esconden las primeras ${prologo.paginas_perdidas.length}.</p><div class="lista">` + prologo.paginas_perdidas.map(p => {
+    const paradas = ruta.map(p => `<div class="parada ${p.estado}"><i aria-hidden="true"></i><span><b>${esc(p.id)} · ${esc(p.nombre)}</b><small>${esc(p.estado === 'hecha' ? 'Entregada' : p.objetivo || '')}</small></span></div>`).join('');
+    const html = (ruta.length ? `<p class="kicker">La ruta del prólogo</p><div class="ruta">${paradas}</div>` : '') +
+      `<p class="kicker">Páginas perdidas de EMSAY · ${tomadas.size} de ${paginas.paginas.length}</p><p class="d">En Orbe se esconden las primeras ${prologo.paginas_perdidas.length}.</p><div class="lista">` + prologo.paginas_perdidas.map(p => {
       const pg = paginas.paginas[p.n - 1];
       return tomadas.has(p.n) ? `<div class="ficha"><span class="t">${p.n}. ${esc(pg.titulo)}</span><span class="d">${esc(pg.texto)}</span></div>` : `<div class="ficha"><span class="t">${p.n}. ???</span><span class="d">Dicen que está en ${esc(p.donde)}.</span></div>`;
-    }).join('') + `</div><p class="d">Pistas del Señor Lugares encontradas: ${estado.pistas.length} de ${totalPistas}.</p>`;
-    this.abrirPanel('Historia · Las páginas perdidas', html);
+    }).join('') + `</div><p class="kicker">Pistas del Señor Lugares · ${estado.pistas.length} de ${totalPistas}</p>`;
+    this.abrirPanel('Historia', html);
   }
   pagina(pg) { this.abrirPanel('Página perdida ' + pg.n + ' · ' + pg.seccion, `<h3>${esc(pg.titulo)}</h3><div class="pagina-texto">${esc(pg.texto)}</div>`); }
   ajustes(a, alCambiar, alCerrar = null) {

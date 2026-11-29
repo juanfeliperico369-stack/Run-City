@@ -12,7 +12,7 @@ button:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
 .b44 { min-width: 44px; min-height: 44px; font-size: 18px; }
 .b48 { min-width: 48px; min-height: 48px; font-size: 18px; padding: 0 12px; }
 .b56 { min-width: 56px; min-height: 56px; font-size: 22px; padding: 0 16px; }
-.primario { background: var(--primario); }
+.primario { background: var(--primario); color: #faf8f5 !important; }
 #hud { position: fixed; inset: 0; pointer-events: none; }
 #hud > * { pointer-events: auto; }
 #billetera { position: absolute; left: 10px; top: var(--seguro-arriba); display: flex; gap: 6px; }
@@ -65,7 +65,7 @@ body.zurdo #botones { right: auto; left: 12px; }
 .tarjeta .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
 .tarjeta .primario { width: 100%; }
 .tarjeta .esquina { position: absolute; right: 10px; top: 10px; }
-#portada { background: linear-gradient(180deg, rgba(8, 14, 20, 0) 30%, rgba(8, 14, 20, .55)); place-items: end center; padding-bottom: calc(var(--seguro-abajo) + 10px); }
+#portada { background: linear-gradient(180deg, rgba(243, 239, 224, 0) 35%, rgba(8, 14, 20, .35)); place-items: end center; padding-bottom: calc(var(--seguro-abajo) + 10px); }
 .cabeza { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
 .lista { display: grid; gap: 8px; }
 .ficha { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; background: rgba(255, 255, 255, .05); border-radius: 12px; padding: 8px 10px; }
@@ -93,7 +93,7 @@ body.zurdo #botones { right: auto; left: 12px; }
 }
 /* las tarjetas de mejora de la racha: grandes, con el nombre y el efecto a la vista */
 .mejora { display: grid; gap: 2px; width: 100%; text-align: left; padding: 10px 14px; }
-.mejora .t { font-weight: 700; font-size: 17px; } .mejora .d { color: var(--texto2); font-size: 13px; }
+.mejora .t { font-weight: 800; font-size: 17px; } .mejora .d { color: var(--texto2); font-size: 13px; font-weight: 600; }
 /* el Modo Postal: sin interfaz; solo el botón para salir, arriba a la derecha */
 #postal-salir { position: absolute; right: 12px; top: var(--seguro-arriba); z-index: 5; background: var(--panel); font-weight: 700; }
 /* el tamaño de la interfaz (Ajustes): cada pieza se escala desde su esquina, sin bajar de 44 px (escala mínima 0,92) */
@@ -104,3 +104,91 @@ body.manejo-avanza #zona-palanca { display: none; }
 body.en-carrera #dialogo { bottom: auto; top: calc(var(--seguro-arriba) + 128px); }
 body.en-carrera #mision { display: none; }
 @media (prefers-reduced-motion: reduce) { .barra i { transition: none; } }
+
+/* ===================================================================================================================
+   EL ESTILO DE IMPRENTA DE EMSAY (la herencia de Run Scooter, hecha propia): papel, tinta y sombras duras, titulares en
+   mayúscula. Va en la portada, los paneles, el diálogo, la misión y las monedas; los botones del juego sobre la escena 3D
+   siguen oscuros para leerse sobre cualquier fondo. Dentro del papel se cambian las variables de color: lo que ya existía
+   (fichas, ajustes, mejoras) se adapta solo, sin texto claro sobre papel. Sin fuentes externas: letras del sistema.
+   =================================================================================================================== */
+:root { --papel: #f3efe0; --tinta: #111; --crema: #e8e4c4; --rojo: #c4452b; --verde: #2e6b3a; --amarillo: #f2b705; }
+.tarjeta.ancha, #portada .hoja, #dialogo, #mision { --panel: var(--papel); --texto: var(--tinta); --texto2: #3b3b3b; --borde: var(--tinta); --foco: #0e6378; }
+.tarjeta.ancha, #portada .hoja { background: var(--papel); color: var(--tinta); border: 2px solid var(--tinta); border-radius: 8px; box-shadow: 5px 5px 0 var(--tinta); backdrop-filter: none; }
+.tarjeta.ancha h2 { text-transform: uppercase; font-weight: 900; letter-spacing: .02em; }
+.tarjeta.ancha button, #portada .hoja button { border: 2px solid var(--tinta); box-shadow: 3px 3px 0 var(--tinta); border-radius: 6px; font-weight: 800; }
+.tarjeta.ancha button:active, #portada .hoja button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--tinta); }
+.tarjeta.ancha .ficha { background: #fff; border: 1.5px solid var(--tinta); border-radius: 6px; }
+.tarjeta.ancha .ficha.actual { outline: 3px solid var(--amarillo); }
+/* el diálogo: una tarjeta de papel con el nombre en rojo, como el lema de la revista */
+#dialogo { background: var(--papel); color: var(--tinta); border: 2px solid var(--tinta); border-radius: 8px; box-shadow: 4px 4px 0 var(--tinta); }
+#dialogo b { color: var(--rojo); text-transform: uppercase; letter-spacing: .03em; font-size: 12.5px; }
+#dialogo button { background: var(--primario); color: #faf8f5; border: 2px solid var(--tinta); box-shadow: 2px 2px 0 var(--tinta); border-radius: 6px; }
+/* la misión: el tiquete de hoy (franja amarilla) */
+#mision { background: var(--papel); color: var(--tinta); border: 2px solid var(--tinta); border-left: 6px solid var(--amarillo); border-radius: 6px; box-shadow: 3px 3px 0 var(--tinta); }
+#mision-dist { color: var(--primario); font-weight: 800; }
+/* las monedas: sellos de papel con la franja de su color; el barrio: la sección del periódico */
+.moneda { background: var(--papel); color: var(--tinta); border: 2px solid var(--tinta); border-radius: 6px; box-shadow: 2px 2px 0 var(--tinta); font-weight: 800; }
+.moneda i { color: var(--tinta) !important; }
+.moneda.paginas { border-left: 6px solid var(--paginas); } .moneda.hojas { border-left: 6px solid var(--hojas); } .moneda.creditos { border-left: 6px solid var(--creditos); }
+#lugar { background: var(--tinta); color: var(--papel); border-radius: 4px; text-transform: uppercase; font-weight: 700; font-size: 12px; letter-spacing: .03em; }
+#rumbo { color: var(--amarillo); }
+
+/* ---- la portada: la cubierta (cabecera, titular, marca y lema) sobre la isla en vivo, y la hoja abajo ---- */
+.cubierta { position: absolute; top: var(--seguro-arriba); left: 50%; transform: translateX(-50%); width: min(420px, calc(94vw / var(--escala-ui, 1))); text-align: center; pointer-events: none; zoom: var(--escala-ui, 1); }
+.cabecera { display: flex; border: 2px solid var(--tinta); background: var(--papel); box-shadow: 3px 3px 0 var(--tinta); }
+.cabecera .sello { background: var(--primario); color: #faf8f5; font-weight: 900; letter-spacing: .32em; padding: 7px 10px 7px 14px; }
+.cabecera .edicion { flex: 1; display: grid; place-items: center; color: var(--tinta); font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
+.antetitulo { margin: 10px 0 0; display: inline-block; background: rgba(243, 239, 224, .92); color: var(--tinta); padding: 3px 9px; font-weight: 900; font-size: 13.5px; text-transform: uppercase; letter-spacing: .03em; }
+.marca { display: block; width: 100%; height: auto; margin-top: 2px; }
+.marca text { font-family: "Arial Black", "Roboto Black", "Helvetica Neue", Impact, system-ui, sans-serif; font-weight: 900; font-size: 104px; }
+.marca-letra { fill: var(--primario); stroke: var(--papel); stroke-width: 4; paint-order: stroke; }
+.marca-sombra { fill: var(--tinta); }
+.lema { margin: 0; display: inline-block; background: rgba(243, 239, 224, .94); color: var(--rojo); padding: 2px 10px; font-style: italic; font-weight: 800; font-size: 16.5px; }
+#portada .hoja { width: min(420px, calc(94vw / var(--escala-ui, 1))); text-align: left; padding: 12px; }
+#portada .hoja .esquina { right: 10px; top: 10px; }
+.hoy { display: grid; grid-template-columns: auto 1fr; background: var(--amarillo); border: 2px solid var(--tinta); box-shadow: 3px 3px 0 var(--tinta); margin-right: 58px; }
+.hoy > b { display: grid; place-items: center; background: var(--tinta); color: var(--amarillo); padding: 6px 9px; font-weight: 900; letter-spacing: .04em; }
+.hoy > span { display: grid; padding: 5px 9px; min-width: 0; }
+.hoy strong { font-weight: 900; text-transform: uppercase; font-size: 14px; line-height: 1.15; }
+.hoy small { font-size: 12px; font-weight: 600; }
+.ficha-repartidor { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; align-items: center; margin-top: 12px; padding: 8px 10px; background: #fff; border: 2px solid var(--tinta); box-shadow: 3px 3px 0 var(--tinta); }
+.ficha-repartidor .nivel { grid-row: 1 / 5; color: var(--primario); font-weight: 900; font-size: 44px; line-height: 1; font-family: "Arial Black", "Roboto Black", system-ui, sans-serif; }
+.ficha-repartidor .rango { font-size: 14px; text-transform: uppercase; }
+.barra-f { display: grid; grid-template-columns: 10.6em 1fr 2.6em; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 800; text-transform: uppercase; }
+.barra-f i { height: 9px; border: 1.5px solid var(--tinta); background: linear-gradient(90deg, var(--primario) var(--p, 0%), #fff 0); }
+.barra-f em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; }
+.ficha-repartidor .datos { display: flex; gap: 12px; font-size: 12px; font-weight: 700; flex-wrap: wrap; }
+#portada .primario { width: 100%; margin-top: 12px; text-transform: uppercase; letter-spacing: .05em; font-weight: 900; font-size: 21px; }
+#portada .fila button { display: grid; justify-items: start; gap: 1px; text-align: left; padding: 6px 10px; text-transform: uppercase; white-space: normal; }
+#portada .fila button small { text-transform: none; font-weight: 600; font-size: 11.5px; }
+.rojo { background: var(--rojo) !important; color: #faf8f5 !important; } .verde { background: var(--verde) !important; color: #faf8f5 !important; } .papel { background: var(--crema) !important; color: var(--tinta) !important; }
+#portada .nota { color: #333; margin-top: 10px; text-align: center; }
+#portada .enlace { display: block; margin-top: 2px; min-height: 44px; line-height: 44px; text-align: center; color: var(--primario); font-weight: 800; font-size: 13px; }
+/* acostado: la cubierta a la izquierda y la hoja a la derecha */
+@media (orientation: landscape) and (max-height: 600px) {
+  #portada { place-items: center end; padding: 8px 14px; }
+  .cubierta { left: 25%; width: min(400px, calc(46vw / var(--escala-ui, 1))); top: 50%; transform: translate(-50%, -50%); }
+  #portada .hoja { width: min(400px, calc(48vw / var(--escala-ui, 1))); padding: 9px 10px; }
+  /* en una pantalla baja la hoja se compacta para que quepa entera: sin el pie ni los datos sueltos, y con menos aire */
+  #portada .nota, #portada .enlace, .ficha-repartidor .datos { display: none; }
+  .ficha-repartidor { margin-top: 8px; padding: 5px 9px; } .ficha-repartidor .nivel { font-size: 34px; }
+  #portada .primario { margin-top: 8px; min-height: 50px; font-size: 18px; }
+  #portada .fila { margin-top: 8px; } #portada .fila button small { display: none; }
+}
+
+/* ---- la historia: la ruta del prólogo como una línea de ciclovía con sus paradas (idea propia, inspirada en la línea
+   de El Metro) ---- */
+.kicker { margin: 12px 0 4px; font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: .06em; color: var(--rojo); }
+.ruta { position: relative; margin: 4px 0 10px; }
+.ruta::before { content: ''; position: absolute; left: 13px; top: 14px; bottom: 14px; width: 6px; border-radius: 3px; background: var(--ciclovia); }
+.parada { position: relative; display: grid; grid-template-columns: 32px 1fr; gap: 10px; align-items: center; padding: 5px 0; }
+.parada > i { position: relative; z-index: 1; justify-self: center; width: 24px; height: 24px; border-radius: 50%; border: 3px solid var(--tinta); background: #fff; }
+.parada.hecha > i { background: var(--primario); }
+.parada.actual > i { background: var(--amarillo); box-shadow: 0 0 0 4px rgba(242, 183, 5, .35); }
+.parada b { display: block; font-size: 13.5px; text-transform: uppercase; }
+.parada small { display: block; color: var(--texto2); font-size: 12px; }
+.parada.pendiente b { color: #555; }
+
+/* ---- el garaje: cada vehículo con sus barras de velocidad y manejo (como la ficha de Run Scooter) ---- */
+.barras-v { grid-column: 1; display: grid; grid-template-columns: auto 1fr auto 1fr; gap: 4px 6px; align-items: center; font-size: 11px; font-weight: 800; text-transform: uppercase; margin-top: 3px; }
+.barras-v i { height: 7px; border: 1.5px solid var(--tinta); background: linear-gradient(90deg, var(--primario) var(--p, 0%), #fff 0); }

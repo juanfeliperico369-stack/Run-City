@@ -37,7 +37,7 @@ def preparar(raiz):
     shutil.copyfile(AQUI / 'iniciar.js', raiz / 'pwa-iniciar.js')
     for tamano in (192, 512):
         (raiz / f'icono-{tamano}.png').write_bytes(icono(tamano))
-    manifiesto = {'name': 'Run City · Orbe', 'short_name': 'Run City', 'start_url': './juego/orbe/', 'scope': './',
+    manifiesto = {'name': 'Run City · Orbe', 'short_name': 'Run City', 'start_url': './juego/', 'scope': './',
                   'lang': 'es-CO', 'display': 'fullscreen', 'background_color': '#102b3b', 'theme_color': '#102b3b',
                   'icons': [{'src': f'icono-{n}.png', 'sizes': f'{n}x{n}', 'type': 'image/png'} for n in (192, 512)]}
     (raiz / 'manifest.webmanifest').write_text(json.dumps(manifiesto, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')

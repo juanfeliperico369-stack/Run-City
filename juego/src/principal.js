@@ -115,7 +115,23 @@ async function iniciar() {
   const alSubir = (antes, ahora) => { if (guardado.ajustes.autoAlSubir && antes === 'foot' && ahora !== 'foot' && !entrada.auto) entrada.alternarAuto(true); };
   jugador.alCambiarVehiculo = alSubir;
   const cambiarAjustes = (a) => { if ('escalaUi' in a) aplicarEscala(a.escalaUi); if (s5 && a.perspectiva && a.perspectiva !== guardado.ajustes.perspectiva) camara.perspectiva(a.perspectiva); if (a.manejo && a.manejo !== guardado.ajustes.manejo) hud.avisar(AVISO_MANEJO[a.manejo] || ''); Object.assign(guardado.ajustes, a); entrada.aplicarAjustes(a); sonido.activar(a.sonido); menosMovimiento = a.menosMovimiento; G.guardar(guardado); };
-  const irPortada = () => { guardar(); enPortada = true; pausar(true); hud.mostrar(false); $('portada').hidden = false; };
+  /* la portada con los datos de verdad: HOY (la misión o Orbe libre, y el barrio), el rango del repartidor por sus páginas,
+     el vehículo, las barras de páginas perdidas y pistas, y el récord de la racha */
+  const RANGOS = [[0, 'Novato'], [100, 'Mensajero'], [300, 'Repartidor'], [700, 'Estrella de EMSAY'], [1500, 'Leyenda de Orbe']];
+  const pintarPortada = () => {
+    const e = prologoJ.estado(), b = mundo.barrioEn(jugador.e.x, jugador.e.z), barrio = b ? b.nombre : 'Orbe';
+    $('p-fecha').textContent = new Date().toLocaleDateString('es-CO', { day: 'numeric', month: 'long' });
+    $('p-hoy-t').textContent = e.terminado || !e.mision ? 'Orbe libre · el valle espera' : e.mision + ' · ' + e.nombre;
+    $('p-hoy-d').textContent = barrio;
+    let n = 0; RANGOS.forEach(([min], i) => { if (guardado.paginas >= min) n = i; });
+    $('p-nivel').textContent = String(n + 1); $('p-rango').textContent = RANGOS[n][1];
+    $('p-vehiculo').textContent = (jugador.vehiculo.nombre || 'a pie').toLowerCase();
+    const barra = (id, k, total) => { $('p-b-' + id).style.setProperty('--p', Math.round(100 * k / total) + '%'); $('p-n-' + id).textContent = k + '/' + total; };
+    barra('perdidas', guardado.perdidas.length, prologo.paginas_perdidas.length); barra('pistas', guardado.pistas.length, prologoJ.total);
+    $('p-paginas').textContent = Math.round(guardado.paginas).toLocaleString('es-CO'); $('p-record').textContent = String(guardado.racha?.record || 0);
+  };
+  pintarPortada();
+  const irPortada = () => { guardar(); enPortada = true; pausar(true); hud.mostrar(false); pintarPortada(); $('portada').hidden = false; };
   /* «➜ Seguir la ciclorruta» sigue a mano 1 s después de pasar por el borde (el «coyote time» de los juegos de plataformas):
      quien va rápido y toca un instante tarde igual entra, desde el último punto en que estuvo cerca */
   let ultimaCiclovia = null, tCiclovia = -9;
@@ -135,7 +151,8 @@ async function iniciar() {
   $('p-carrera').onclick = () => { jugar(); const c = mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 60) || null; if (c) { jugador.e.x = c.tramo.puntos[c.i - 1][0]; jugador.e.z = c.tramo.puntos[c.i - 1][1]; carrera.entrar(mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5)); } else hud.avisar('Acércate a una ciclovía coral para correr'); };
   $('p-garaje').onclick = () => hud.garaje(vehiculos, { vehiculo: jugador.id }, id => { jugador.cambiarVehiculo(id); guardar(); });
   $('p-racha').onclick = () => { jugar(); racha.iniciar(); };
-  $('p-historia').onclick = () => hud.historia(paginas, prologo, guardado, prologoJ.total);
+  const rutaPrologo = () => { const e = guardado.prologo || { mision: 0 }; return prologo.misiones.map((m, i) => ({ id: m.id, nombre: prologoJ.nombre(m), objetivo: prologoJ.fichas.get(m.id)?.objetivo, estado: e.terminado || i < e.mision ? 'hecha' : i === e.mision ? 'actual' : 'pendiente' })); };
+  $('p-historia').onclick = () => hud.historia(paginas, prologo, guardado, prologoJ.total, rutaPrologo());
   $('p-ajustes').onclick = () => hud.ajustes(guardado.ajustes, cambiarAjustes);
   addEventListener('pagehide', guardar);
   document.addEventListener('visibilitychange', () => { if (document.hidden) { guardar(); if (!enPortada && !pausado) abrirPausa(); } });

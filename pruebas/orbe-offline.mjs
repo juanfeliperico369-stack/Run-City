@@ -30,7 +30,8 @@ try{
   const context=await browser.newContext({viewport:{width:412,height:860},isMobile:true,hasTouch:true});
   const base=`http://127.0.0.1:${server.address().port}`, page=await context.newPage();
   const errores=[];page.on('pageerror',e=>errores.push(String(e)));
-  await page.goto(base+'/demo/');
+  /* la escena del motor (juego/orbe/); la raíz abre el juego (juego/) y se prueba abajo, sin red */
+  await page.goto(base+'/demo/juego/orbe/');
   await page.waitForFunction(()=>window.RUN_CITY_MOTOR?.estado().listo,undefined,{timeout:90000});
   await page.evaluate(()=>navigator.serviceWorker.ready);
   await page.waitForFunction(()=>!!navigator.serviceWorker.controller,undefined,{timeout:30000});
@@ -45,13 +46,17 @@ try{
   assert.ok(info.claves.includes('/demo/manifest.webmanifest'));
   assert.ok(info.claves.includes('/demo/icono-192.png')&&info.claves.includes('/demo/icono-512.png'));
   await context.setOffline(true);
-  await page.goto(base+'/demo/');
+  await page.goto(base+'/demo/juego/orbe/');
   await page.waitForFunction(()=>window.RUN_CITY_MOTOR?.estado().listo,undefined,{timeout:90000});
   const inicio=await page.evaluate(()=>window.RUN_CITY_MOTOR.estado());
   await page.keyboard.down('KeyW');
   await page.waitForFunction(p=>{const s=window.RUN_CITY_MOTOR.estado();return Math.hypot(s.x-p.x,s.z-p.z)>1;},inicio,{timeout:30000});
   await page.keyboard.up('KeyW');
   assert.equal((await page.evaluate(()=>window.RUN_CITY_MOTOR.estado())).carga.errores.length,0);
+  /* la raíz lleva al juego (juego/: la portada, el prólogo, la racha y la carrera), y también abre sin red, desde la caché */
+  await page.goto(base+'/demo/');
+  await page.waitForFunction(()=>window.RUN_CITY?.listo===true,undefined,{timeout:90000});
+  assert.ok(new URL(page.url()).pathname==='/demo/juego/','la raíz abre el juego');
   await context.setOffline(false);
   const monitor=await context.newPage();await monitor.goto(base+'/monitor');
   const html=join(raiz,'juego/orbe/index.html');
@@ -89,7 +94,7 @@ try{
   assert.ok(!despues.includes(info.nombre));
   assert.ok(despues.includes('run-city-orbe-%2Fotro%2F-ajena'));
   await context.setOffline(true);
-  const nuevo=await context.newPage();await nuevo.goto(base+'/demo/');
+  const nuevo=await context.newPage();await nuevo.goto(base+'/demo/juego/orbe/');
   await nuevo.waitForFunction(()=>window.RUN_CITY_MOTOR?.estado().listo,undefined,{timeout:90000});
   assert.equal(await nuevo.locator('meta[name=prueba-version]').getAttribute('content'),'nueva');
   assert.ok((await nuevo.evaluate(()=>caches.keys())).includes('run-city-orbe-%2Fotro%2F-ajena'));
@@ -99,7 +104,7 @@ try{
   fallarIcono=true;
   const fallido=await browser.newContext();
   const paginaFallida=await fallido.newPage();
-  await paginaFallida.goto(base+'/demo/');
+  await paginaFallida.goto(base+'/demo/juego/orbe/');
   await paginaFallida.waitForFunction(()=>window.RUN_CITY_PWA?.estado==='error',undefined,{timeout:30000});
   assert.match(await paginaFallida.locator('[role=status]').last().textContent(),/No se pudo preparar/);
   assert.ok(!(await paginaFallida.evaluate(()=>caches.keys())).some(x=>x.startsWith('run-city-orbe-%2Fdemo%2F-')));

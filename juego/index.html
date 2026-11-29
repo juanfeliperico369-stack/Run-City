@@ -41,18 +41,36 @@
 <button id="postal-salir" class="b48" hidden>✕ Salir de la postal</button>
 
 <div id="portada" class="capa">
-  <div class="tarjeta">
-    <h1>Run City</h1>
-    <p class="sub">Orbe, la isla de EMSAY · el nuevo Run Scooter</p>
-    <button id="p-jugar" class="b56 primario">Jugar</button>
+  <!-- la portada es la edición de Orbe de la revista EMSAY (con la herencia de Run Scooter): la cabecera, el titular de la
+       rotativa, la marca y el lema sobre la isla en vivo; abajo, la hoja con lo de hoy, la ficha del repartidor y los modos -->
+  <div class="cubierta">
+    <header class="cabecera"><span class="sello">EMSAY</span><span class="edicion">Edición de Orbe · <span id="p-fecha"></span></span></header>
+    <p class="antetitulo">La rotativa amaneció en blanco</p>
+    <svg class="marca" viewBox="0 0 400 112" role="img" aria-label="Run City">
+      <text class="marca-sombra" x="204" y="98" text-anchor="middle" textLength="380" lengthAdjust="spacingAndGlyphs">RUN CITY</text>
+      <text class="marca-letra" x="200" y="94" text-anchor="middle" textLength="380" lengthAdjust="spacingAndGlyphs">RUN CITY</text>
+    </svg>
+    <p class="lema">¡Las palabras se fueron a rodar!</p>
+  </div>
+  <div class="tarjeta hoja">
+    <div class="hoy"><b>HOY</b><span><strong id="p-hoy-t">Plaza de la Rotativa</strong><small id="p-hoy-d">Tu primera edición en Orbe</small></span></div>
+    <div class="ficha-repartidor">
+      <span class="nivel" id="p-nivel">1</span>
+      <span class="rango"><b id="p-rango">Novato</b> · <span id="p-vehiculo">a pie</span></span>
+      <span class="barra-f">Páginas perdidas<i id="p-b-perdidas"></i><em id="p-n-perdidas">0/12</em></span>
+      <span class="barra-f">Pistas S. L.<i id="p-b-pistas"></i><em id="p-n-pistas">0/7</em></span>
+      <span class="datos"><span>▤ <b id="p-paginas">0</b> páginas</span><span>★ récord de racha <b id="p-record">0</b></span></span>
+    </div>
+    <button id="p-jugar" class="b56 primario">▶ Repartir</button>
     <div class="fila">
-      <button id="p-racha" class="b48">Racha</button>
-      <button id="p-carrera" class="b48">Carrera</button>
-      <button id="p-garaje" class="b48">Garaje</button>
-      <button id="p-historia" class="b48">Historia</button>
+      <button id="p-racha" class="b48 rojo"><span>★ Racha</span><small>Contra el cierre de edición</small></button>
+      <button id="p-carrera" class="b48 verde"><span>🚲 Carrera</span><small>Por la ciclovía real</small></button>
+      <button id="p-garaje" class="b48 papel"><span>🛴 Garaje</span><small>Los 17 vehículos</small></button>
+      <button id="p-historia" class="b48 papel"><span>📰 Historia</span><small>La ruta y las páginas</small></button>
     </div>
     <button id="p-ajustes" class="b48 esquina" aria-label="Ajustes">⚙</button>
-    <p class="nota">Creado y dirigido por el autor, con asistencia de herramientas de IA. Versión de prueba de la fase F1.</p>
+    <p class="nota">Creado y dirigido por el autor, con asistencia de herramientas de IA.</p>
+    <a id="p-motor" class="enlace" href="orbe/">Ver la isla con tráfico (escena del motor) →</a>
   </div>
 </div>
 

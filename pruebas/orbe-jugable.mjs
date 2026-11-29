@@ -38,7 +38,7 @@ try {
   const esperar = (f, arg, ms = 60000) => page.waitForFunction(f, arg, { timeout: ms, polling: 'raf' });
   const foto = async nombre => { if (capturas) await page.screenshot({ path: join(capturas, nombre) }); };
   try {
-    await page.goto(base + '/');
+    await page.goto(base + '/juego/orbe/');   // la raíz abre el juego (juego/); esta prueba es de la escena del motor
     await esperar(() => window.RUN_CITY_MOTOR?.estado().listo, undefined, 90000);
     const ini = await E();
     ok(ini.x === 1350 && ini.z === 1110 && ini.rumbo === 0, 'arranca en el Kilómetro Cero, de frente a la sede de EMSAY');
