@@ -2,6 +2,38 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 29-nov-2026 · Claude B: la portada de revista, edificios bien construidos, el día y la noche, la vida de Orbe, las estrellas y la Racha de bolsillo
+- **Qué cambió:**
+  - **Las interfaces:**
+    - la portada es una revista de EMSAY, en papel y tinta: la fecha y la hora de Orbe, la ficha del repartidor con rango, vehículo, barras, páginas, estrellas y récord, y cinco modos;
+    - la versión armada (web, PWA y APK) abre directo el juego.
+  - **La arquitectura** (`comun/modelos/arquitectura.js`):
+    - el cimiento y el zócalo llegan hasta el terreno: antes 233 edificios flotaban en las lomas;
+    - la planta baja no tiene ventanas: locales con vitrina y toldo, cortinas metálicas con aviso, portones con escalón y aplique, garajes, jardineras y murales;
+    - cornisa, pisos, pretil con tanque y cuarto de máquinas, o tejado de barro en las casas;
+    - los detalles se dibujan solo cerca: 227 000 triángulos y 55 llamadas de dibujo.
+  - **El ambiente** (`juego/src/ambiente.js`):
+    - el día de 24 min, con la luna y las estrellas;
+    - de noche se encienden las ventanas, las vitrinas, los apliques, 3 faroles con luz de verdad y la farola del vehículo;
+    - nublado, llovizna (más en la tarde) y neblina (en la madrugada);
+    - la hora y el tiempo se eligen en los ajustes.
+  - **La vida** (`juego/src/vida.js`): palomas que vuelan al acercarse, gaviotas en la costa, papelitos que rebotan y polvo al caer y al frenar.
+  - **Las estrellas como prestigio de Orbe** (decisión del autor): se ganan con logros y se gastan en el vestuario de prestigio del garaje. La billetera de Orbe muestra las páginas y las estrellas.
+  - **La Racha de bolsillo:** la racha en 2D, con el norte arriba, y con píxeles. Al terminar vuelve el 3D.
+  - **Los documentos:**
+    - el estado del proyecto, con quién hizo qué y hasta dónde aspirar: `docs/ESTADO-DEL-PROYECTO.md`;
+    - las peticiones nuevas: `docs/peticiones/2026-11-29-ronda-siguiente.md`;
+    - GTA San Andreas como meta técnica en `docs/REFERENCIAS.md`.
+- **Qué se probó:**
+  - `juego/pruebas/todo.mjs`, con la arquitectura de los 2264 edificios: ninguna ventana en planta baja y ninguno flota. La prueba del navegador incluye la noche, la llovizna, las estrellas, el vestuario, la Racha de bolsillo y las palomas;
+  - `pruebas/todo.mjs`;
+  - las 4 pruebas de la escena del motor sobre la versión armada. La prueba sin conexión comprueba que la raíz abre el juego sin red.
+- **Qué falta:**
+  - medir en un Android 7 de verdad (E‑P9);
+  - subir al motor el ambiente y la arquitectura (A‑P10 y A‑P11) y arreglar el espejo (A‑P8);
+  - las actividades de Run Scooter en Orbe (B‑P9);
+  - activar Pages.
+
 ## 28-nov-2026 · Claude A: sexta revisión — Orbe con vida urbana, reintenta sin recargar, y vuelve la prueba de las dos instalaciones
 - **Qué cambió:**
   - **Unidos y publicados:**
