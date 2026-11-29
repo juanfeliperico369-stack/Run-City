@@ -1,18 +1,18 @@
 # Transición Rionegro – Las Palmas, Llegada al Valle de Aburrá y Guatapé (R13)
 
-> **Propósito:** Especificar la transición geográfica, física, visual y jugable desde el Aeropuerto de Orbe hacia el oriente antioqueño (**Rionegro**), la bajada de `4,5 km` en bicicleta por **Las Palmas**, la llegada al **Valle de Aburrá** (con **El Señor Lugares**, **Gómez** en *Las Bicis* y **Rosalba** en *El Transporte Público*), el retorno desde el **Olaya Herrera** y la exploración acuática en **Guatapé** (decisiones **R4, R5, R10, R12 y R13** de `docs/PLAN-RUN-CITY.md`).
+> **Propósito:** Especificar la transición geográfica, física, visual y jugable desde el Aeropuerto de Orbe hacia el oriente antioqueño (**Rionegro**), la bajada en **bicicleta u otro vehículo** (R13) por el tramo condensado de **Las Palmas**, la llegada al **Valle de Aburrá** (con **El Señor Lugares**, **Gómez** en *Las Bicis* y **Rosalba** en *El Transporte Público*), el retorno desde el **Olaya Herrera** y la exploración acuática en **Guatapé** (decisiones **R4, R5, R10, R12 y R13** de `docs/PLAN-RUN-CITY.md`).
 > **Conceptos visuales adjuntos (sin texto ni logos):** `docs/valle/concepto-las-palmas-panoramico.png`, `docs/valle/concepto-camara-las-palmas.png` y `docs/arte/concepto-guatape.png`.
 
 ---
 
-## 1. Llegada al Aeropuerto de Rionegro y Bajada por Las Palmas (`Sectores V1–V2` · 4,5 km de descenso)
+## 1. Llegada al Aeropuerto de Rionegro y Bajada por Las Palmas (`Sectores V1–V2` · tramo jugable condensado de 4,5 km)
 
-Tras despegar del Aeropuerto de Orbe (`Sector F3`) y aterrizar en la meseta del oriente antioqueño (**Aeropuerto de Rionegro**, cota `~2.130 m s. n. m.`), el jugador no inicia el capítulo del Valle en un menú estático: toma la bicicleta que el **Señor Lugares** dejó preparada fuera de la terminal y comienza a rodar cuesta abajo por **Las Palmas** (`~2.500 m → ~1.500 m s. n. m.`). Este tramo de **`4,5 km` de descenso continuo** funciona como puente narrativo, sensorial y técnico entre la isla de Orbe y el mundo abierto del Valle de Aburrá.
+Tras despegar del Aeropuerto de Orbe (`Sector F3`) y aterrizar en la meseta del oriente antioqueño (**Aeropuerto de Rionegro**, referencia real `~2 140 m s. n. m.`), el jugador no inicia el capítulo del Valle en un menú estático: elige la **bicicleta u otro vehículo** disponible (decisión R13) y desciende hacia el Valle de Aburrá por un **tramo jugable condensado de `4,5 km`** (en la geografía real, el corredor Rionegro → Alto de Las Palmas `~2 500 m` → El Poblado `~1 550 m` supera los `14–17 km`, **`por medir` sobre DEM oficial en F3**). En la escala condensada de `4,5 km`, el descenso relativo es de **`~290 m` (`pendiente media -6,4 %`, con tramos de `-4 %` a `-8 %`)**, recorrible en **`4 min 41 s` a `5 min 21 s`** (`~5 min` objetivo a `14–16 m/s`).
 
 ### 1.1 Físicas arcade de descenso (coordinación con motor y Codex · § 12 del plan)
-- **Multiplicador de pendiente:** en bajada pronunciada (`pendiente` entre `-0.04` y `-0.08`) se aplica un impulso progresivo por gravedad de hasta **`1.35x`** sobre la velocidad crucero de la bicicleta (`10–12 m/s` base → `~14–16 m/s` en descenso), manteniendo la sensación vibrante de *Juega EnCicla* sin perder lectura de curvas.
-- **Peralte geométrico en curvas:** los giros principales incorporan peraltes de hasta **`12 grados`** para que la bicicleta se apoye visual y físicamente al entrar en velocidad.
-- **Frenado y derrape controlados (`0,6 a 0,8 s`):** soltar impulso o tocar el freno antes de la curva activa un derrape suave con partículas de polvo poliédrico que realinea la rueda sin frenar en seco al jugador.
+- **Multiplicador de pendiente:** en bajada pronunciada (`pendiente` entre `-0.04` y `-0.08`) se aplica un impulso progresivo por gravedad de hasta **`1.35x`** sobre la velocidad crucero base (`10–12 m/s` → `~14–16 m/s` en descenso), manteniendo la sensación vibrante de *Juega EnCicla* sin perder lectura de curvas.
+- **Peralte geométrico en curvas:** los giros principales incorporan peraltes suaves (`por medir` contra trazado F3, referencia visual de `8°–12°`) para que el vehículo se apoye visual y físicamente al entrar en velocidad.
+- **Frenado y derrape controlados (`0,6 a 0,8 s`):** soltar impulso o tocar el freno antes de la curva activa un derrape suave con partículas de polvo poliédrico que realinea la trayectoria sin frenar en seco al jugador.
 
 ### 1.2 Jerarquía del grafo vial en descenso
 - **Rectas y curvas abiertas de apertura:** la ciclorruta/berma coral (`#E76F51`) se mantiene amplia (`ancho_m: 4.5`) para disfrutar la vista panorámica del valle iluminado abajo y recoger hileras de hojas y páginas.

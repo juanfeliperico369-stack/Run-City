@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "proyecto": "Run City",
+  "encargo": "B-P11 + B-P15 + A-P15 · Especificación de Fauna Reactiva en Piscinas y Transiciones Naturales de Terreno",
+  "firma": "Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)",
+  "presupuesto_global": {
+    "draw_calls_extra_max_fauna": 4,
+    "tecnica_render": "InstancedMesh reciclados (piscinas de objetos A-P15), sin huesos ni skinning; animación por transformación rígida o vértice ligero.",
+    "regla_todo_publico": "Ningún animal daña, muerde ni bloquea en seco al repartidor; toda reacción es amable y fotogénica.",
+    "nada_pintado_en_el_suelo": "Orillas, caminos y duchas son geometría o mezcla de vértices/terreno, sin calcomanías ni texto en el piso."
+  },
+  "fauna_reactiva_b_p11": [
+    {
+      "id": "perro_barrio",
+      "nombre": "Perro de barrio",
+      "habitat_sectores": ["C2", "B2", "D2", "D3"],
+      "piscina_instancias": 8,
+      "triangulos_por_modelo_max": 48,
+      "dimensiones_m": { "largo": 0.72, "ancho": 0.28, "alto": 0.46 },
+      "paleta_pelaje": ["#C88D55", "#5B4636", "#E6D8C0", "#3B3530"],
+      "collar_acento": "#E76F51",
+      "reaccion": {
+        "radio_activacion_m": 9.0,
+        "comportamiento": "Trota alegremente en paralelo al repartidor (con holgura lateral >= 1,4 m) durante 40 a 60 m y luego regresa tranquilo a su esquina.",
+        "velocidad_trote_m_s": 6.8,
+        "animacion_procedural": "Balanceo de cuerpo +/- 6 deg + cola que oscila a 7 Hz."
+      }
+    },
+    {
+      "id": "gato_techo",
+      "nombre": "Gato de pretil",
+      "habitat_sectores": ["B2", "C2", "D2", "C4", "D4"],
+      "piscina_instancias": 12,
+      "triangulos_por_modelo_max": 36,
+      "dimensiones_m": { "largo": 0.48, "ancho": 0.20, "alto": 0.28 },
+      "paleta_pelaje": ["#D68646", "#2B303A", "#ECE8DF", "#8C8F96"],
+      "ubicacion": "Sobre pretiles y techos bajos (altura_m <= 8 m) o bardas de patio.",
+      "reaccion": {
+        "radio_activacion_m": 12.0,
+        "comportamiento": "Gira suavemente la cabeza siguiendo al jugador y se estira o se sienta al verlo pasar por debajo.",
+        "animacion_procedural": "Rotación de cabeza yaw hacia jugador + cola erguida en arco."
+      }
+    },
+    {
+      "id": "pez_rio_mundo",
+      "nombre": "Pez saltarín del Río Mundo",
+      "habitat_sectores": ["A3", "B3", "C3", "D3", "E3"],
+      "piscina_instancias": 10,
+      "triangulos_por_modelo_max": 24,
+      "dimensiones_m": { "largo": 0.42, "ancho": 0.14, "alto": 0.18 },
+      "paleta_escamas": ["#A6D8E8", "#E6EEF2", "#F4C95D"],
+      "reaccion": {
+        "radio_activacion_m": 32.0,
+        "comportamiento": "Salta en arco parabólico de 1,4 m de altura y 2,2 m de largo cada 4–9 s sobre el Río Mundo, dejando 4 gotas poliédricas recicladas de vida.js.",
+        "animacion_procedural": "Inclinación tangente a la parábola + aleteo lateral de cola a 12 Hz."
+      }
+    },
+    {
+      "id": "garza_laguna",
+      "nombre": "Garza blanca de laguna",
+      "habitat_sectores": ["B3", "A1", "B1", "E1", "F1"],
+      "piscina_instancias": 8,
+      "triangulos_por_modelo_max": 44,
+      "dimensiones_m": { "largo": 0.65, "ancho": 0.95, "alto": 0.85 },
+      "paleta_plumaje": ["#FAF8F5", "#E4DEC8", "#F4A261"],
+      "reaccion": {
+        "radio_activacion_m": 13.0,
+        "comportamiento": "Camina lento en la orilla de canales y lagunas; si el repartidor se acerca a menos de 13 m, despega en pareja describiendo una curva amplia y se posa a 45 m.",
+        "animacion_procedural": "Aleteo lento de 2,8 Hz en vuelo; cuello en S suave al caminar."
+      }
+    }
+  ],
+  "transiciones_terreno_b_p15": {
+    "caminos_peatonales": {
+      "proposito": "Unir los andenes con sardinel (1,3 m) hacia puertas, plazas y parques sin cortar de golpe contra el césped.",
+      "variantes": [
+        { "id": "camino_adoquin", "ancho_m": 2.2, "color_base": "#D9D2B0", "borde": "#B8B08E", "uso": "Plazas, EMSAY, escuelas y bibliotecas" },
+        { "id": "sendero_tierra", "ancho_m": 1.6, "color_base": "#B89974", "borde": "#8C7355", "uso": "Parques, lomas y atajos rurales" }
+      ]
+    },
+    "orillas_rio_y_canales": {
+      "ancho_banda_m": 2.5,
+      "capa_piedra": { "colores": ["#8D9399", "#6F767D", "#A8A59C"], "escala_piedras_m": [0.45, 1.1] },
+      "capa_juncos": { "colores": ["#4D7C46", "#6B9954", "#8FA85E"], "altura_m": [0.7, 1.3], "instanced_en_vegetacion": true }
+    },
+    "playa_y_malecon": {
+      "sectores": ["A4", "B4", "C4", "D4", "E4"],
+      "franjas": [
+        { "id": "malecon_piedra", "color": "#DED5BC", "ancho_m": 4.0, "baranda_color": "#0E6378" },
+        { "id": "arena_seca", "color": "#EFE2BF", "ancho_m": 18.0 },
+        { "id": "arena_humeda", "color": "#C9B78E", "ancho_m": 4.5 }
+      ],
+      "mobiliario_playa": [
+        { "id": "ducha_playa", "altura_m": 2.4, "color_poste": "#0E6378", "tarima_madera": "#9C734B", "triangulos_max": 28 },
+        { "id": "sombrilla_malecon", "radio_m": 1.6, "colores": ["#E76F51", "#FFD166", "#2F9FD1"], "triangulos_max": 32 }
+      ]
+    },
+    "ronda_vegetacion_urbano_rural": {
+      "proposito": "Suavizar el borde entre manzanas urbanas y las lomas o lagos periféricos.",
+      "especies_borde": [
+        { "id": "veranera_arbusto", "follaje": "#3F7D47", "flores": ["#C94A6A", "#E76F51", "#F4C95D"], "altura_m": 1.4 },
+        { "id": "cerco_vivo", "follaje": "#488A42", "ancho_m": 0.9, "altura_m": 1.1 },
+        { "id": "mata_loma", "follaje": "#6E8C3A", "flores": ["#FAF6EE", "#FFD166"], "altura_m": 0.65 }
+      ]
+    }
+  }
+}

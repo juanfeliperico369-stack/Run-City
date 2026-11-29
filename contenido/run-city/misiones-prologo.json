@@ -201,7 +201,7 @@
       "capitulo": 2,
       "region": "las_palmas",
       "nombre": "Bajada por Las Palmas",
-      "duracion_min": 4.5,
+      "duracion_min": 5,
       "sectores": [
         "V1",
         "V2"
@@ -215,8 +215,8 @@
       "personajes": [
         "Señor Lugares"
       ],
-      "objetivo": "Desciende los 4,5 km desde Rionegro por Las Palmas en bicicleta apoyándote en los peraltes hasta llegar al Valle de Aburrá.",
-      "mecanica_principal": "Impulso por pendiente (1.35x), peraltes de 12 grados, neblina low-poly LOD y HUD adaptativo.",
+      "objetivo": "Desciende el tramo jugable condensado de 4,5 km desde Rionegro por Las Palmas en bicicleta u otro vehículo (R13), apoyándote en los peraltes hasta entrar al Valle de Aburrá.",
+      "mecanica_principal": "Descenso arcade (~5 min a 14–16 m/s en pendientes de -4 % a -8 %), peraltes suaves, neblina low-poly LOD y HUD adaptativo.",
       "dialogos_ids": [
         "palmas_01",
         "palmas_02",
@@ -226,10 +226,9 @@
         "palmas_06"
       ],
       "recompensas": {
-        "paginas": 12,
-        "hojas": 110,
-        "creditos": 450
-      }
+        "paginas": 60
+      },
+      "nota_diseno": "Borrador F3 pendiente de balance y medición real sobre DEM del corredor."
     },
     {
       "id": "M-07",
@@ -252,7 +251,7 @@
         "Gómez"
       ],
       "objetivo": "Regístrate en Las Bicis, enlaza cuatro estaciones azules y entrega la primera edición local de EMSAY antes de la hora pico.",
-      "mecanica_principal": "Red de ciclorrutas del valle, préstamos en estaciones y obtención de Hojas para seguridad vial.",
+      "mecanica_principal": "Red de ciclorrutas del valle, préstamos en estaciones y obtención de las primeras Hojas con Gómez.",
       "dialogos_ids": [
         "valle_01",
         "valle_02",
@@ -260,10 +259,10 @@
         "valle_04"
       ],
       "recompensas": {
-        "paginas": 10,
-        "hojas": 90,
-        "creditos": 350
-      }
+        "paginas": 40,
+        "hojas": 90
+      },
+      "nota_diseno": "Borrador F3: aquí se ganan las primeras Hojas; los primeros Créditos llegan en M-08 con Rosalba."
     },
     {
       "id": "M-08",
@@ -284,7 +283,7 @@
         "Rosalba"
       ],
       "objetivo": "Coordina una entrega exprés combinando rodada y transbordo puntual en una estación elevada de El Transporte Público.",
-      "mecanica_principal": "Transbordos intermodales y bonificación de Créditos por puntualidad.",
+      "mecanica_principal": "Transbordos intermodales y bonificación de los primeros Créditos por puntualidad con Rosalba.",
       "dialogos_ids": [
         "valle_05",
         "valle_06",
@@ -292,10 +291,10 @@
         "valle_08"
       ],
       "recompensas": {
-        "paginas": 10,
-        "hojas": 90,
+        "paginas": 40,
         "creditos": 380
-      }
+      },
+      "nota_diseno": "Borrador F3: aquí se ganan los primeros Créditos, coherente con el guion de Rosalba."
     },
     {
       "id": "M-09",

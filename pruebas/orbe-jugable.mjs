@@ -72,7 +72,8 @@ try {
     await esperar(() => window.RUN_CITY_MOTOR.estado().carrera === null);
     await esperar(() => window.RUN_CITY_MOTOR.estado().camara.carrera === 0);
     const libre = await E();
-    ok(libre.distanciaUltima > 4 && libre.velocidad === 0 && Math.hypot(libre.x - previo.x, libre.z - previo.z) < 0.5 + previo.velocidad * 0.6 && Math.hypot(libre.x - antes.x, libre.z - antes.z) > 3, `sale de la carrera donde iba, sin saltos (${libre.distanciaUltima.toFixed(0)} m recorridos), y vuelve la panorámica`);
+    /* sin saltos, por estado (no por tiempo): queda justo donde la dejó la carrera, más adelante que cuando se pidió salir */
+    ok(libre.distanciaUltima > 4 && libre.velocidad === 0 && libre.salidaCarrera && Math.hypot(libre.x - libre.salidaCarrera.x, libre.z - libre.salidaCarrera.z) < 0.5 && libre.distanciaUltima >= previo.carrera.distancia - 1e-6 && Math.hypot(libre.x - antes.x, libre.z - antes.z) > 3, `sale de la carrera donde iba, sin saltos (${libre.distanciaUltima.toFixed(0)} m recorridos), y vuelve la panorámica`);
 
     /* ---- el teclado: W va hacia donde mira la cámara; la pausa congela la física ---- */
     const w0 = await E(); await page.keyboard.down('KeyW');
@@ -154,6 +155,35 @@ try {
     ok(mem < 150, `memoria JS bajo 150 MB (${mem.toFixed(1)} MB)`);
     ok(m.dentro === 0 && m.fuera === 0, `en ${m.cuadros} cuadros la cámara nunca quedó dentro de un edificio y el jugador siempre se vio`);
     await foto('orbe-3-rodando-412x860.png');
+
+    /* ---- «avanza solo» (Opciones → Vehículo): la bici avanza sola, una mitad de la pantalla gira y las dos frenan ---- */
+    await page.locator('#ajustes').tap();
+    for (let i = 0; i < 3 && (await E()).ajustes.esquemaVehiculo !== 'avanza'; i++) await page.locator('#oEsquema').tap();
+    ok((await E()).ajustes.esquemaVehiculo === 'avanza' && /avanza solo/.test(await page.locator('#oEsquema').textContent()), 'en Opciones, el vehículo pasa a «avanza solo»');
+    await page.locator('#cerrarOpciones').tap();
+    const a0 = await E();
+    await toque('touchStart', [[330, 560]]);   /* la mitad derecha gira (contra una pared, gira hasta salir) sin dejar de avanzar */
+    await esperar(([r, x, z]) => { const s = window.RUN_CITY_MOTOR.estado(); return s.velocidad > 2 && Math.abs(Math.atan2(Math.sin(s.rumbo - r), Math.cos(s.rumbo - r))) > 0.5 && Math.hypot(s.x - x, s.z - z) > 2; }, [a0.rumbo, a0.x, a0.z], 90000);
+    await toque('touchEnd', []);
+    ok(true, 'la mitad derecha de la pantalla hace girar la bici, que sigue avanzando');
+    const a1 = await E(); await esperar(([x, z]) => { const s = window.RUN_CITY_MOTOR.estado(); return Math.hypot(s.x - x, s.z - z) > 3 && s.velocidad > 2; }, [a1.x, a1.z], 90000);
+    ok(true, 'sin tocar nada, la bici avanza sola');
+    await toque('touchStart', [[330, 560], [70, 560]]);
+    await esperar(() => window.RUN_CITY_MOTOR.estado().velocidad < 0.1, undefined, 60000);
+    await toque('touchEnd', []);
+    ok(await page.evaluate(() => [...document.querySelectorAll('[data-palanca]')].every(e => e.hidden)), 'con un dedo en cada mitad frena hasta parar, y no se dibuja la palanca');
+    await page.locator('#ajustes').tap(); await page.locator('#oEsquema').tap(); await page.locator('#cerrarOpciones').tap();
+    await esperar(() => window.RUN_CITY_MOTOR.estado().ajustes.esquemaVehiculo === 'directo');
+
+    /* ---- la calidad a gusto (flexibilidad): automática, alta, media o baja; la baja apaga las sombras ---- */
+    await page.locator('#ajustes').tap();
+    const cajaCalidad = await page.locator('#oCalidad').boundingBox();
+    for (let i = 0; i < 4 && (await E()).calidadFija !== 'baja'; i++) await page.locator('#oCalidad').tap();
+    const baja = await E();
+    ok(cajaCalidad.height >= 44 && baja.calidadFija === 'baja' && baja.luz === 'baja' && /baja/.test(await page.locator('#oCalidad').textContent()), 'en Opciones, la calidad se fija en baja (sin sombras)');
+    await page.locator('#oCalidad').tap(); await esperar(() => window.RUN_CITY_MOTOR.estado().calidadFija === null);
+    ok(/automática/.test(await page.locator('#oCalidad').textContent()), 'y vuelve a automática');
+    await page.locator('#cerrarOpciones').tap();
 
     /* ---- al girar el celular ---- */
     await page.setViewportSize({ width: 860, height: 412 });

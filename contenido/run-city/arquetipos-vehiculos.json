@@ -1,0 +1,208 @@
+{
+  "version": 1,
+  "juego": "Run City",
+  "descripcion": "Los cinco arquetipos de manejo para los 17 vehículos de Orbe/Valle y los 4 acuáticos de Guatapé (B-P5), con tres barras claras para el garaje (velocidad, giro y estabilidad en escala 1 a 10) y parámetros táctiles de referencia para el motor.",
+  "barras_garaje": [
+    { "clave": "velocidad", "etiqueta": "Velocidad", "escala": [1, 10] },
+    { "clave": "giro", "etiqueta": "Giro", "escala": [1, 10] },
+    { "clave": "estabilidad", "etiqueta": "Estabilidad", "escala": [1, 10] }
+  ],
+  "arquetipos": [
+    {
+      "id": "agil_callejon",
+      "nombre": "Ágil de callejón",
+      "resumen": "Gira en una baldosa y aprovecha cualquier atajo estrecho sin perder ritmo.",
+      "inclinacion_curva_deg": 12,
+      "retencion_deslizamiento": 0.78,
+      "empuje_loma": 1.0,
+      "factor_derrape": 0.25
+    },
+    {
+      "id": "veloz_recta",
+      "nombre": "Veloz de recta",
+      "resumen": "Acelera fuerte en avenidas largas, malecón y puentes; pide anticipar la curva.",
+      "inclinacion_curva_deg": 14,
+      "retencion_deslizamiento": 0.72,
+      "empuje_loma": 1.05,
+      "factor_derrape": 0.45
+    },
+    {
+      "id": "trepador_lomas",
+      "nombre": "Trepador de lomas",
+      "resumen": "Mantiene el empuje firme en subidas largas como la Colina del Viento y Las Palmas.",
+      "inclinacion_curva_deg": 10,
+      "retencion_deslizamiento": 0.74,
+      "empuje_loma": 1.24,
+      "factor_derrape": 0.35
+    },
+    {
+      "id": "derrapador_estable",
+      "nombre": "Derrapador estable",
+      "resumen": "Entra amplio en curvas rápidas, derrapa con control y sale disparado en la recta.",
+      "inclinacion_curva_deg": 8,
+      "retencion_deslizamiento": 0.76,
+      "empuje_loma": 1.08,
+      "factor_derrape": 0.72
+    },
+    {
+      "id": "acuatico_guatape",
+      "nombre": "Acuático",
+      "resumen": "Se desliza sobre el agua con deriva suave y estela blanca entre islotes y muelles.",
+      "inclinacion_curva_deg": 11,
+      "retencion_deslizamiento": 0.82,
+      "empuje_loma": 1.0,
+      "factor_derrape": 0.65
+    }
+  ],
+  "vehiculos": [
+    {
+      "id": "foot",
+      "nombre": "A pie",
+      "arquetipo": "agil_callejon",
+      "barras": { "velocidad": 3, "giro": 10, "estabilidad": 9 },
+      "sensacion": "Frena en seco, gira al instante y sube cualquier escalón."
+    },
+    {
+      "id": "quad",
+      "nombre": "Patines quad",
+      "arquetipo": "agil_callejon",
+      "barras": { "velocidad": 5, "giro": 10, "estabilidad": 7 },
+      "sensacion": "Nervioso y divertido en plazas llenas y pasillos angostos."
+    },
+    {
+      "id": "inline",
+      "nombre": "Patines en línea",
+      "arquetipo": "veloz_recta",
+      "barras": { "velocidad": 6, "giro": 8, "estabilidad": 6 },
+      "sensacion": "Zancada larga y limpia sobre asfalto plano y avenidas."
+    },
+    {
+      "id": "skate",
+      "nombre": "Skate",
+      "arquetipo": "agil_callejon",
+      "barras": { "velocidad": 5, "giro": 8, "estabilidad": 6 },
+      "sensacion": "Salto alto y quiebre rápido para enlazar esquinas y barandas."
+    },
+    {
+      "id": "long",
+      "nombre": "Longboard",
+      "arquetipo": "derrapador_estable",
+      "barras": { "velocidad": 6, "giro": 6, "estabilidad": 8 },
+      "sensacion": "Carving amplio y seguro que brilla en bajadas largas."
+    },
+    {
+      "id": "scooter",
+      "nombre": "Monopatín",
+      "arquetipo": "veloz_recta",
+      "barras": { "velocidad": 6, "giro": 7, "estabilidad": 7 },
+      "sensacion": "Ligero, parejo y fácil de meter por la franja coral."
+    },
+    {
+      "id": "uni",
+      "nombre": "Monociclo",
+      "arquetipo": "agil_callejon",
+      "barras": { "velocidad": 5, "giro": 9, "estabilidad": 5 },
+      "sensacion": "Giro casi sobre su eje; exige mano fina y premia el reflejo."
+    },
+    {
+      "id": "bike",
+      "nombre": "Bicicleta",
+      "arquetipo": "trepador_lomas",
+      "barras": { "velocidad": 7, "giro": 7, "estabilidad": 8 },
+      "sensacion": "El equilibrio clásico de EMSAY: sube parejo y responde siempre."
+    },
+    {
+      "id": "trike",
+      "nombre": "Triciclo de carga",
+      "arquetipo": "trepador_lomas",
+      "barras": { "velocidad": 6, "giro": 6, "estabilidad": 10 },
+      "sensacion": "Plantado en tres ruedas: ni el viento ni los baches lo sacan de línea."
+    },
+    {
+      "id": "ebike",
+      "nombre": "Bicicleta eléctrica",
+      "arquetipo": "trepador_lomas",
+      "barras": { "velocidad": 8, "giro": 7, "estabilidad": 8 },
+      "sensacion": "Devora cuestas empinadas sin perder la agilidad de una bici."
+    },
+    {
+      "id": "escooter",
+      "nombre": "Monopatín eléctrico",
+      "arquetipo": "veloz_recta",
+      "barras": { "velocidad": 8, "giro": 7, "estabilidad": 7 },
+      "sensacion": "Salida eléctrica instantánea ideal para rachas urbanas."
+    },
+    {
+      "id": "euc",
+      "nombre": "Monociclo eléctrico",
+      "arquetipo": "agil_callejon",
+      "barras": { "velocidad": 8, "giro": 9, "estabilidad": 6 },
+      "sensacion": "Compacto y veloz: se cuela entre dos bollos como una flecha."
+    },
+    {
+      "id": "moped",
+      "nombre": "Scooter eléctrico",
+      "arquetipo": "derrapador_estable",
+      "barras": { "velocidad": 8, "giro": 7, "estabilidad": 8 },
+      "sensacion": "Derrape suave en glorieta con buena recuperación al salir."
+    },
+    {
+      "id": "moto",
+      "nombre": "Moto de reparto",
+      "arquetipo": "veloz_recta",
+      "barras": { "velocidad": 9, "giro": 7, "estabilidad": 7 },
+      "sensacion": "Vuela en el malecón y el puente; se inclina fuerte al doblar."
+    },
+    {
+      "id": "auto",
+      "nombre": "Auto de prensa",
+      "arquetipo": "derrapador_estable",
+      "barras": { "velocidad": 10, "giro": 6, "estabilidad": 9 },
+      "sensacion": "Cuatro ruedas con derrape largo y estable en avenidas anchas."
+    },
+    {
+      "id": "camion",
+      "nombre": "Camión EMSAY",
+      "arquetipo": "trepador_lomas",
+      "barras": { "velocidad": 8, "giro": 4, "estabilidad": 10 },
+      "sensacion": "Fuerza pesada que sube cualquier loma y abre paso por la vía."
+    },
+    {
+      "id": "jetpack",
+      "nombre": "Jetpack",
+      "arquetipo": "veloz_recta",
+      "barras": { "velocidad": 9, "giro": 9, "estabilidad": 6 },
+      "sensacion": "Cuatro impulsos en el aire para cruzar esquinas por encima."
+    }
+  ],
+  "vehiculos_acuaticos_f4": [
+    {
+      "id": "lancha_editorial",
+      "nombre": "Lancha de prensa",
+      "arquetipo": "acuatico_guatape",
+      "barras": { "velocidad": 8, "giro": 6, "estabilidad": 8 },
+      "sensacion": "Corta el embalse con estela amplia y giro limpio entre boyas."
+    },
+    {
+      "id": "moto_agua",
+      "nombre": "Moto de agua",
+      "arquetipo": "acuatico_guatape",
+      "barras": { "velocidad": 9, "giro": 9, "estabilidad": 6 },
+      "sensacion": "Ágil y chispeante sobre las olas cerca del Peñón."
+    },
+    {
+      "id": "kayak_editorial",
+      "nombre": "Kayak editorial",
+      "arquetipo": "acuatico_guatape",
+      "barras": { "velocidad": 5, "giro": 10, "estabilidad": 8 },
+      "sensacion": "Precisión total para calas estrechas y muelles de zócalos."
+    },
+    {
+      "id": "bote_pedales",
+      "nombre": "Bote de pedales",
+      "arquetipo": "acuatico_guatape",
+      "barras": { "velocidad": 4, "giro": 7, "estabilidad": 10 },
+      "sensacion": "Paseo sereno para explorar el embalse y tomar fotos en Modo Postal."
+    }
+  ]
+}

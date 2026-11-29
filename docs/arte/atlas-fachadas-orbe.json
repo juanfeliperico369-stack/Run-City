@@ -1,0 +1,416 @@
+{
+  "version": 1,
+  "proyecto": "Run City",
+  "encargo": "E-P11 + A-P11 · Especificación de Atlas Liviano de Fachadas por Barrio y Bandas Arquitectónicas",
+  "firma": "Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)",
+  "presupuesto_tecnico": {
+    "tamano_atlas_albedo_px": [
+      512,
+      512
+    ],
+    "tamano_atlas_emisivo_px": [
+      256,
+      256
+    ],
+    "peso_objetivo_kb_combinado": 48,
+    "draw_calls_extra": 0,
+    "filtro_textura": "LinearMipmapLinearFilter con anisotropic <= 4 (sin blur en primeros planos)",
+    "compatibilidad": [
+      "comun/modelos/arquitectura.js",
+      "motor/src/mundo/sectores-3d.js",
+      "motor/src/render/fachadas.js",
+      "juego/src/ambiente.js"
+    ]
+  },
+  "reglas_bandas_verticales": {
+    "cimiento_anti_flotacion": {
+      "rango_m": "desde min(terreno_huella) - 0.40 m hasta base_m",
+      "proposito": "Garantiza 0 edificios flotantes en laderas y lomas (A-P11)",
+      "color_base": "#4D4740",
+      "ventanas": false
+    },
+    "anden_y_sardinel": {
+      "margen_exterior_m": 1.3,
+      "alto_sardinel_m": 0.16,
+      "color_sardinel": "#9E9A90",
+      "color_baldosa": "adoquin_plaza del barrio"
+    },
+    "zocalo_pluvial": {
+      "rango_m": [
+        0.0,
+        0.85
+      ],
+      "uv_v": [
+        0.0,
+        0.14
+      ],
+      "proposito": "Protege la base del muro contra salpicaduras de lluvia y golpes; ancla visualmente el edificio al andén.",
+      "ventanas": false
+    },
+    "planta_baja_sin_ventanas": {
+      "rango_m": [
+        0.85,
+        3.6
+      ],
+      "uv_v": [
+        0.14,
+        0.42
+      ],
+      "regla_estricta": "NUNCA se dibujan ventanas residenciales repetitivas en esta banda.",
+      "variantes_planta_baja": [
+        {
+          "id": "vitrina_toldo",
+          "descripcion": "Vitrina cálida iluminable de noche con toldo a rayas sin texto"
+        },
+        {
+          "id": "cortina_metalica",
+          "descripcion": "Cortina metálica acanalada con franja superior neutra sin letras"
+        },
+        {
+          "id": "porton_aplique",
+          "descripcion": "Portón de madera/hierro con escalón de acceso y aplique cálido nocturno"
+        },
+        {
+          "id": "garaje_jardinera",
+          "descripcion": "Acceso vehicular bajo y jardinera de ladrillo/piedra"
+        },
+        {
+          "id": "mural_geometrico",
+          "descripcion": "Panel de formas geométricas facetadas de color del barrio, cero texto ni marcas"
+        }
+      ],
+      "ventanas_residenciales": false
+    },
+    "cornisa_divisoria": {
+      "rango_m": [
+        3.6,
+        3.9
+      ],
+      "uv_v": [
+        0.42,
+        0.48
+      ],
+      "proposito": "Marca la transición nítida entre el comercio/acceso de calle y los pisos superiores.",
+      "ventanas": false
+    },
+    "pisos_altos_con_ventanas": {
+      "rango_m": "desde base_m + 3.90 m hasta cubierta (paso de piso 3.0 a 3.3 m)",
+      "uv_v": [
+        0.48,
+        0.94
+      ],
+      "regla_estricta": "Las ventanas se dibujan EXCLUSIVAMENTE de la cornisa para arriba.",
+      "color_vidrio_dia": "#243445",
+      "color_marco_dia": "#E8E4DC",
+      "emision_noche_hex": "#FFE3A3",
+      "proporcion_encendidas_noche": 0.42
+    },
+    "remate_cubierta": {
+      "rango_m": "últimos 0.45 m o tejado a cuatro aguas",
+      "uv_v": [
+        0.94,
+        1.0
+      ],
+      "variantes": [
+        "pretil con tanque de agua y cuarto de máquinas",
+        "tejado de barro a cuatro aguas (#B35C44) en casas bajas y lomas"
+      ]
+    }
+  },
+  "columnas_materiales_atlas": [
+    {
+      "id": "ladrillo_a_la_vista",
+      "uv_u": [
+        0.0,
+        0.25
+      ],
+      "tono_neutro_albedo": "#D6A692",
+      "micro_detalle": "Hiladas sutiles de ladrillo cocido a baja frecuencia (sin ruido moiré a 50°), junta gris clara #C2B8AE y zócalo de piedra #665B54.",
+      "barrios_principales": [
+        "zona_03",
+        "zona_09",
+        "zona_10",
+        "zona_14"
+      ]
+    },
+    {
+      "id": "panete_colombiano",
+      "uv_u": [
+        0.25,
+        0.5
+      ],
+      "tono_neutro_albedo": "#E6E1D6",
+      "micro_detalle": "Revoque mate con variación tonal suave de 4 % por piso para recibir tinte de paletas-run-city.json sin saturar.",
+      "barrios_principales": [
+        "zona_01",
+        "zona_02",
+        "zona_04",
+        "zona_06",
+        "zona_11"
+      ]
+    },
+    {
+      "id": "azulejo_baldosin",
+      "uv_u": [
+        0.5,
+        0.75
+      ],
+      "tono_neutro_albedo": "#DCE2E8",
+      "micro_detalle": "Retícula fina de baldosín cerámico y fajas verticales de concreto lavado, ideal para torres editoriales, avenida y terminal.",
+      "barrios_principales": [
+        "zona_05",
+        "zona_07",
+        "zona_13"
+      ]
+    },
+    {
+      "id": "madera_estuco_costero",
+      "uv_u": [
+        0.75,
+        1.0
+      ],
+      "tono_neutro_albedo": "#E5D8C0",
+      "micro_detalle": "Estuco cálido con celosías y contraventanas de madera tropical (#8F684A) para costa, malecón y bosques de lagos.",
+      "barrios_principales": [
+        "zona_08",
+        "zona_12",
+        "zona_15"
+      ]
+    }
+  ],
+  "emision_nocturna_ambiente": {
+    "ventana_piso_alto": "#FFE3A3",
+    "vitrina_planta_baja": "#FFF0C2",
+    "aplique_porton": "#FFD166",
+    "letrero_editorial_neutro": "#7FD4E6",
+    "factor_intensidad_noche": 0.85,
+    "factor_intensidad_tarde_llovizna": 0.35
+  },
+  "asignacion_por_barrio": [
+    {
+      "id": "zona_01",
+      "barrio_orbe": "Centro de Orbe",
+      "fachadas_hex": [
+        "#E4DEC8",
+        "#D2C4A0",
+        "#8E6F56",
+        "#4F8696"
+      ],
+      "adoquin_anden_hex": "#D9D2B0",
+      "dominante": "panete_colombiano",
+      "secundario": "ladrillo_a_la_vista",
+      "terciario": "azulejo_baldosin",
+      "techo_tipo": "pretil_editorial"
+    },
+    {
+      "id": "zona_02",
+      "barrio_orbe": "Barrio Sakura",
+      "fachadas_hex": [
+        "#E3C9D0",
+        "#DBC2A4",
+        "#C28B6E",
+        "#A66E53"
+      ],
+      "adoquin_anden_hex": "#EADBC2",
+      "dominante": "panete_colombiano",
+      "secundario": "madera_estuco_costero",
+      "terciario": "azulejo_baldosin",
+      "techo_tipo": "tejado_barro"
+    },
+    {
+      "id": "zona_03",
+      "barrio_orbe": "Puerto Nórdico",
+      "fachadas_hex": [
+        "#D1D5DC",
+        "#AEB5BF",
+        "#7E8794",
+        "#8C6D58"
+      ],
+      "adoquin_anden_hex": "#B9BCC2",
+      "dominante": "ladrillo_a_la_vista",
+      "secundario": "panete_colombiano",
+      "terciario": "madera_estuco_costero",
+      "techo_tipo": "pretil_industrial"
+    },
+    {
+      "id": "zona_04",
+      "barrio_orbe": "La Medina",
+      "fachadas_hex": [
+        "#E1D7CB",
+        "#CFAF97",
+        "#B86B58",
+        "#965A4D"
+      ],
+      "adoquin_anden_hex": "#DECBB8",
+      "dominante": "panete_colombiano",
+      "secundario": "ladrillo_a_la_vista",
+      "terciario": "azulejo_baldosin",
+      "techo_tipo": "tejado_barro"
+    },
+    {
+      "id": "zona_05",
+      "barrio_orbe": "Pequeña Lagos",
+      "fachadas_hex": [
+        "#DECFA6",
+        "#C29A6E",
+        "#5E8C83",
+        "#5A7A87"
+      ],
+      "adoquin_anden_hex": "#C9B996",
+      "dominante": "azulejo_baldosin",
+      "secundario": "panete_colombiano",
+      "terciario": "madera_estuco_costero",
+      "techo_tipo": "pretil_mixto"
+    },
+    {
+      "id": "zona_06",
+      "barrio_orbe": "Sabana Dorada",
+      "fachadas_hex": [
+        "#E3D6B5",
+        "#CCB484",
+        "#A37E4C",
+        "#788656"
+      ],
+      "adoquin_anden_hex": "#E5D4A8",
+      "dominante": "panete_colombiano",
+      "secundario": "madera_estuco_costero",
+      "terciario": "ladrillo_a_la_vista",
+      "techo_tipo": "tejado_barro"
+    },
+    {
+      "id": "zona_07",
+      "barrio_orbe": "Avenida Neón",
+      "fachadas_hex": [
+        "#C8C2DC",
+        "#9A8EB8",
+        "#6C7D9E",
+        "#B57C9E"
+      ],
+      "adoquin_anden_hex": "#A8A2BC",
+      "dominante": "azulejo_baldosin",
+      "secundario": "panete_colombiano",
+      "terciario": "ladrillo_a_la_vista",
+      "techo_tipo": "pretil_editorial"
+    },
+    {
+      "id": "zona_08",
+      "barrio_orbe": "Malecón del Caribe",
+      "fachadas_hex": [
+        "#E5DBC7",
+        "#D6BE8E",
+        "#6BA6B8",
+        "#C47D66"
+      ],
+      "adoquin_anden_hex": "#EFE2BF",
+      "dominante": "madera_estuco_costero",
+      "secundario": "panete_colombiano",
+      "terciario": "azulejo_baldosin",
+      "techo_tipo": "tejado_barro"
+    },
+    {
+      "id": "zona_09",
+      "barrio_orbe": "Bosque Nublado",
+      "fachadas_hex": [
+        "#D1DBD4",
+        "#C2CFC5",
+        "#8B735E",
+        "#64826B"
+      ],
+      "adoquin_anden_hex": "#C9C2A8",
+      "dominante": "ladrillo_a_la_vista",
+      "secundario": "madera_estuco_costero",
+      "terciario": "panete_colombiano",
+      "techo_tipo": "tejado_barro"
+    },
+    {
+      "id": "zona_10",
+      "barrio_orbe": "Alto Andino",
+      "fachadas_hex": [
+        "#E3DAC8",
+        "#D1BE9E",
+        "#B36854",
+        "#8C674B"
+      ],
+      "adoquin_anden_hex": "#DFCDAF",
+      "dominante": "ladrillo_a_la_vista",
+      "secundario": "panete_colombiano",
+      "terciario": "madera_estuco_costero",
+      "techo_tipo": "tejado_barro"
+    },
+    {
+      "id": "zona_11",
+      "barrio_orbe": "Puente del Río Mundo",
+      "fachadas_hex": [
+        "#DDD9D0",
+        "#CED5DC",
+        "#758899",
+        "#8E7F6A"
+      ],
+      "adoquin_anden_hex": "#C8CCD0",
+      "dominante": "panete_colombiano",
+      "secundario": "ladrillo_a_la_vista",
+      "terciario": "azulejo_baldosin",
+      "techo_tipo": "pretil_editorial"
+    },
+    {
+      "id": "zona_12",
+      "barrio_orbe": "Ruta de la Costa",
+      "fachadas_hex": [
+        "#E3D8BE",
+        "#CFB88C",
+        "#789EB0",
+        "#9E7856"
+      ],
+      "adoquin_anden_hex": "#E5D5AF",
+      "dominante": "madera_estuco_costero",
+      "secundario": "panete_colombiano",
+      "terciario": "azulejo_baldosin",
+      "techo_tipo": "tejado_barro"
+    },
+    {
+      "id": "zona_13",
+      "barrio_orbe": "Terminal del Este · Aeropuerto",
+      "fachadas_hex": [
+        "#DFD8CE",
+        "#C8CFD6",
+        "#B38A5C",
+        "#6E8294"
+      ],
+      "adoquin_anden_hex": "#D6CFC2",
+      "dominante": "azulejo_baldosin",
+      "secundario": "panete_colombiano",
+      "terciario": "ladrillo_a_la_vista",
+      "techo_tipo": "pretil_industrial"
+    },
+    {
+      "id": "zona_14",
+      "barrio_orbe": "Colina del Viento · Cumbre Nevado",
+      "fachadas_hex": [
+        "#CAD6E2",
+        "#C6D4E0",
+        "#8D9FAE",
+        "#8A7665"
+      ],
+      "adoquin_anden_hex": "#D8E0E8",
+      "dominante": "ladrillo_a_la_vista",
+      "secundario": "madera_estuco_costero",
+      "terciario": "panete_colombiano",
+      "techo_tipo": "tejado_barro"
+    },
+    {
+      "id": "zona_15",
+      "barrio_orbe": "Bosque de Lagos",
+      "fachadas_hex": [
+        "#D1DCD7",
+        "#C4D4CC",
+        "#688C9E",
+        "#8A6D53"
+      ],
+      "adoquin_anden_hex": "#C9C2A8",
+      "dominante": "madera_estuco_costero",
+      "secundario": "ladrillo_a_la_vista",
+      "terciario": "panete_colombiano",
+      "techo_tipo": "tejado_barro"
+    }
+  ]
+}
