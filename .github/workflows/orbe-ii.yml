@@ -16,6 +16,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 22}
       - run: node mundo/orbe/expansion-v2/validar.mjs
+      - name: El relieve y la costa v2 (O2-A2) sin mover la ciudad de hoy
+        run: node mundo/orbe/expansion-v2/validar-relieve.mjs
   # el prototipo jugable (Claude B): generar.mjs arma el mundo; validar-mundo.mjs comprueba que es reproducible, que lo de hoy
   # sigue intacto, la red de vías (rasante, cruces y alcance desde el Kilómetro Cero), las playas, la tierra seca y el agua
   mundo:
