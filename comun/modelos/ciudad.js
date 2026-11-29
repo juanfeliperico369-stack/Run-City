@@ -281,6 +281,27 @@ export const CIUDAD = {
   },
   picnic(v = 0) { const m = new Malla(), a = ['#c0191c', '#0e6378', '#c49a2c'][v % 3]; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) m.caja(-0.75 + i * 0.5, 0.02, -0.75 + j * 0.5, 0.5, 0.02, 0.5, (i + j) % 2 ? a : WH); m.caja(0.2, 0.2, 0.1, 0.45, 0.3, 0.3, '#8a5a32'); m.caja(0.2, 0.42, 0.1, 0.45, 0.06, 0.06, '#5b4636'); m.cilindro(-0.4, 0.04, -0.3, 0.08, 0.28, 6, '#2dbd5a'); m.caja(0.5, 0.06, -0.5, 0.3, 0.06, 0.2, '#ffd23a'); return m; },
   sombrilla() { const m = new Malla(); m.cilindro(0, 0, 0, 0.04, 2.2, 5, P(3, 1.6)); m.cilindro(0, 1.95, 0, 1.25, 0.5, 8, P(2), 0, 0.05, true); m.cilindro(0, 1.97, 0, 0.7, 0.32, 8, P(4), 0, 0.05, false); m.caja(0.9, 0.03, 0.3, 0.8, 0.04, 1.7, P(4, 1.1)); return m; },
+  /* ---- la playa (Orbe II, O2‑B3) ---- */
+  /* la ducha de playa: el tubo con su regadera y la llave, sobre una tarima de madera para quitarse la arena */
+  ducha() { const m = new Malla(), tubo = '#c9d1d6'; m.caja(0, 0.06, 0, 1.2, 0.12, 1.2, '#8a5a3c'); for (let x = -0.45; x <= 0.46; x += 0.3) m.caja(x, 0.125, 0, 0.22, 0.01, 1.18, '#a06c48'); m.cilindro(0, 0.12, 0, 0.05, 2.3, 6, tubo); m.caja(0.22, 2.4, 0, 0.5, 0.07, 0.07, tubo); m.cilindro(0.45, 2.22, 0, 0.11, 0.12, 8, '#e8eef2', 0, 0.06); m.caja(0, 1.05, 0.07, 0.14, 0.12, 0.08, '#2d5fa8'); return m; },
+  /* la torre del salvavidas: cuatro patas, la plataforma con baranda, la caseta roja con su ventana, la escalera y la bandera */
+  salvavidas() {
+    const m = new Malla(), madera = '#d8c39a', rojo = '#d64032', blanco = '#f4f1e6';
+    for (const x of [-0.9, 0.9]) for (const z of [-0.9, 0.9]) m.caja(x, 1.1, z, 0.14, 2.2, 0.14, madera);
+    m.caja(0, 2.25, 0, 2.3, 0.12, 2.3, madera);
+    for (const sg of [-1, 1]) { m.caja(sg * 1.1, 2.75, 0, 0.06, 0.06, 2.25, blanco); m.caja(0, 2.75, sg * 1.1, 2.25, 0.06, 0.06, blanco); for (const k of [-0.7, 0, 0.7]) { m.caja(sg * 1.1, 2.5, k, 0.05, 0.5, 0.05, blanco); m.caja(k, 2.5, sg * 1.1, 0.05, 0.5, 0.05, blanco); } }
+    m.caja(0, 3.0, -0.35, 1.5, 1.4, 1.2, rojo); m.caja(0, 3.05, 0.26, 1.2, 0.55, 0.02, '#35576a'); m.caja(0, 3.76, -0.35, 1.8, 0.12, 1.5, blanco);
+    m.en(0, 1.15, 1.75, 0, -0.45, 0, 1, 1, 1, q => { for (const x of [-0.35, 0.35]) q.caja(x, 0, 0, 0.08, 2.6, 0.08, madera); for (let y = -1.1; y <= 1.15; y += 0.36) q.caja(0, y, 0, 0.7, 0.05, 0.09, madera); });
+    m.cilindro(0.75, 3.82, -0.95, 0.03, 1.5, 5, blanco); m.caja(1.0, 5.05, -0.95, 0.5, 0.34, 0.02, '#ffd23a');
+    return m;
+  },
+  /* la silla de playa: el marco de madera y la lona a rayas, recostada */
+  silla(v = 0) {
+    const m = new Malla(), madera = '#a87a4e', lona = ['#2d5fa8', '#e0a526', '#1f7a5a', '#c0392b'][v % 4];
+    for (const x of [-0.28, 0.28]) { m.caja(x, 0.2, 0.25, 0.04, 0.4, 0.04, madera); m.caja(x, 0.2, -0.3, 0.04, 0.4, 0.04, madera); m.en(x, 0.55, -0.42, 0, -0.5, 0, 1, 1, 1, q => q.caja(0, 0, 0, 0.04, 0.75, 0.04, madera)); }
+    m.caja(0, 0.36, 0, 0.56, 0.03, 0.62, lona); m.en(0, 0.62, -0.42, 0, -0.5, 0, 1, 1, 1, q => { q.caja(0, 0, 0, 0.56, 0.72, 0.03, lona); q.caja(0, 0, 0.02, 0.18, 0.72, 0.02, '#f4f1e6'); });
+    return m;
+  },
   bote() { const m = new Malla(); m.caja(0, 0.25, 0, 1.6, 0.5, 4.2, P(2)); m.caja(0, 0.52, 0, 1.7, 0.08, 4.3, P(4)); m.cilindro(0, 0.5, 0.3, 0.06, 3.4, 5, P(1)); m.tri([0, 3.8, 0.28], [0, 0.9, 0.28], [0, 0.9, -1.6], P(3, 1.2), 1); return m; },
   cerca() { const m = new Malla(); for (let z = -6; z <= 6; z += 2) m.caja(0, 0.55, z, 0.12, 1.1, 0.12, P(1, 1.1)); for (const y of [0.45, 0.85]) m.caja(0, y, 0, 0.06, 0.12, 12.2, P(1, 1.25)); return m; },
   barandaMuelle() { const m = new Malla(); for (let z = -6; z <= 6; z += 2) m.caja(0, 0.55, z, 0.14, 1.1, 0.14, P(2)); m.caja(0, 1.1, 0, 0.2, 0.12, 12.2, P(2, 1.1)); m.caja(0, 0.6, 0, 0.06, 0.08, 12.2, P(2, 0.9)); return m; },
