@@ -1,0 +1,1427 @@
+{
+ "version": 1,
+ "tamano_m": 500,
+ "tipo": "valle",
+ "nombre": "El valle · El Centro (craqueo de prueba, F3)",
+ "estado": "prueba: se abre con ?mundo=valle",
+ "descripcion": "Las primeras zonas del Valle de Aburrá en el formato de sectores de Orbe, craqueadas del Motor del Valle (vías con su ancho real, relieve, huellas con sus pisos y barrios oficiales).",
+ "atribucion": "Datos del mapa: © colaboradores de OpenStreetMap (ODbL) vía Overture Maps Foundation, con huellas de edificios de Overture (OSM, Microsoft y Google). Fuente: Portal de Datos Abiertos, Subsecretaría de Catastro del Municipio de Medellín (manzanas, malla vial, barrios, espacio público y lotes; www.medellin.gov.co/geomedellin); barrios de Itagüí, Envigado y Sabaneta (sus oficinas de planeación). Relieve: Terrain Tiles (AWS Open Data, SRTM/NASA). Huellas: Overture Maps Foundation (OpenStreetMap, ODbL; Microsoft ML Buildings, ODbL; Google Open Buildings, CC BY 4.0 / ODbL), saneadas contra la malla vial (OSM y Alcaldía de Medellín) y el agua. Relieve: SRTM (NASA, AWS Terrain Tiles).",
+ "marco": {
+  "zona": "centro",
+  "lat": 6.2508,
+  "lon": -75.5683,
+  "origen_valle_m": [
+   13074,
+   24632
+  ],
+  "nota": "x al oriente y z al norte desde la esquina suroccidental de la zona"
+ },
+ "limites": [
+  0,
+  0,
+  3000,
+  3000
+ ],
+ "costa": [
+  [
+   0,
+   0
+  ],
+  [
+   3000,
+   0
+  ],
+  [
+   3000,
+   3000
+  ],
+  [
+   0,
+   3000
+  ]
+ ],
+ "inicio": {
+  "posicion": [
+   1525.5,
+   1562.95
+  ],
+  "rumbo_grados": 0,
+  "nota": "en el Parque Berrío, junto a la estación del Metro"
+ },
+ "barrios": [
+  {
+   "id": "v_cen-0-0",
+   "nombre": "Cerro Nutibara",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     0,
+     0
+    ],
+    [
+     500,
+     0
+    ],
+    [
+     500,
+     500
+    ],
+    [
+     0,
+     500
+    ]
+   ]
+  },
+  {
+   "id": "v_cen-1-0",
+   "nombre": "Calle Nueva",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     500,
+     0
+    ],
+    [
+     1000,
+     0
+    ],
+    [
+     1000,
+     500
+    ],
+    [
+     500,
+     500
+    ]
+   ]
+  },
+  {
+   "id": "v_cen-2-0",
+   "nombre": "Barrio Colón",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     1000,
+     0
+    ],
+    [
+     1500,
+     0
+    ],
+    [
+     1500,
+     500
+    ],
+    [
+     1000,
+     500
+    ]
+   ]
+  },
+  {
+   "id": "v_cen-3-0",
+   "nombre": "Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     1500,
+     0
+    ],
+    [
+     2000,
+     0
+    ],
+    [
+     2000,
+     500
+    ],
+    [
+     1500,
+     500
+    ]
+   ]
+  },
+  {
+   "id": "v_cen-4-0",
+   "nombre": "El Salvador",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     2000,
+     0
+    ],
+    [
+     2500,
+     0
+    ],
+    [
+     2500,
+     500
+    ],
+    [
+     2000,
+     500
+    ]
+   ]
+  },
+  {
+   "id": "v_cen-5-0",
+   "nombre": "Buenos Aires",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     2500,
+     0
+    ],
+    [
+     3000,
+     0
+    ],
+    [
+     3000,
+     500
+    ],
+    [
+     2500,
+     500
+    ]
+   ]
+  },
+  {
+   "id": "v_cen-0-1",
+   "nombre": "Los Conquistadores",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     0,
+     500
+    ],
+    [
+     500,
+     500
+    ],
+    [
+     500,
+     1000
+    ],
+    [
+     0,
+     1000
+    ]
+   ]
+  },
+  {
+   "id": "v_cen-1-1",
+   "nombre": "Centro Administrativo",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     500,
+     500
+    ],
+    [
+     1000,
+     500
+    ],
+    [
+     1000,
+     1000
+    ],
+    [
+     500,
+     1000
+    ]
+   ]
+  },
+  {
+   "id": "v_cen-2-1",
+   "nombre": "Barrio Colón",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     1000,
+     500
+    ],
+    [
+     1500,
+     500
+    ],
+    [
+     1500,
+     1000
+    ],
+    [
+     1000,
+     1000
+    ]
+   ]
+  },
+  {
+   "id": "v_cen-3-1",
+   "nombre": "Barrio Colón",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     1500,
+     500
+    ],
+    [
+     2000,
+     500
+    ],
+    [
+     2000,
+     1000
+    ],
+    [
+     1500,
+     1000
+    ]
+   ]
+  },
+  {
+   "id": "v_cen-4-1",
+   "nombre": "Bomboná No. 1",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     2000,
+     500
+    ],
+    [
+     2500,
+     500
+    ],
+    [
+     2500,
+     1000
+    ],
+    [
+     2000,
+     1000
+    ]
+   ]
+  },
+  {
+   "id": "v_cen-5-1",
+   "nombre": "Barrio Caicedo",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     2500,
+     500
+    ],
+    [
+     3000,
+     500
+    ],
+    [
+     3000,
+     1000
+    ],
+    [
+     2500,
+     1000
+    ]
+   ]
+  },
+  {
+   "id": "v_cen-0-2",
+   "nombre": "Corazón de Jesús",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     0,
+     1000
+    ],
+    [
+     500,
+     1000
+    ],
+    [
+     500,
+     1500
+    ],
+    [
+     0,
+     1500
+    ]
+   ]
+  },
+  {
+   "id": "v_cen-1-2",
+   "nombre": "Guayaquil",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     500,
+     1000
+    ],
+    [
+     1000,
+     1000
+    ],
+    [
+     1000,
+     1500
+    ],
+    [
+     500,
+     1500
+    ]
+   ]
+  },
+  {
+   "id": "v_cen-2-2",
+   "nombre": "La Candelaria",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     1000,
+     1000
+    ],
+    [
+     1500,
+     1000
+    ],
+    [
+     1500,
+     1500
+    ],
+    [
+     1000,
+     1500
+    ]
+   ]
+  },
+  {
+   "id": "v_cen-3-2",
+   "nombre": "La Candelaria",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     1500,
+     1000
+    ],
+    [
+     2000,
+     1000
+    ],
+    [
+     2000,
+     1500
+    ],
+    [
+     1500,
+     1500
+    ]
+   ]
+  },
+  {
+   "id": "v_cen-4-2",
+   "nombre": "Boston",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     2000,
+     1000
+    ],
+    [
+     2500,
+     1000
+    ],
+    [
+     2500,
+     1500
+    ],
+    [
+     2000,
+     1500
+    ]
+   ]
+  },
+  {
+   "id": "v_cen-5-2",
+   "nombre": "Boston",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     2500,
+     1000
+    ],
+    [
+     3000,
+     1000
+    ],
+    [
+     3000,
+     1500
+    ],
+    [
+     2500,
+     1500
+    ]
+   ]
+  },
+  {
+   "id": "v_cen-0-3",
+   "nombre": "Suramericana",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     0,
+     1500
+    ],
+    [
+     500,
+     1500
+    ],
+    [
+     500,
+     2000
+    ],
+    [
+     0,
+     2000
+    ]
+   ]
+  },
+  {
+   "id": "v_cen-1-3",
+   "nombre": "San Benito",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     500,
+     1500
+    ],
+    [
+     1000,
+     1500
+    ],
+    [
+     1000,
+     2000
+    ],
+    [
+     500,
+     2000
+    ]
+   ]
+  },
+  {
+   "id": "v_cen-2-3",
+   "nombre": "San Benito",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     1000,
+     1500
+    ],
+    [
+     1500,
+     1500
+    ],
+    [
+     1500,
+     2000
+    ],
+    [
+     1000,
+     2000
+    ]
+   ]
+  },
+  {
+   "id": "v_cen-3-3",
+   "nombre": "Villa Nueva",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     1500,
+     1500
+    ],
+    [
+     2000,
+     1500
+    ],
+    [
+     2000,
+     2000
+    ],
+    [
+     1500,
+     2000
+    ]
+   ]
+  },
+  {
+   "id": "v_cen-4-3",
+   "nombre": "Villa Nueva",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     2000,
+     1500
+    ],
+    [
+     2500,
+     1500
+    ],
+    [
+     2500,
+     2000
+    ],
+    [
+     2000,
+     2000
+    ]
+   ]
+  },
+  {
+   "id": "v_cen-5-3",
+   "nombre": "Los Ángeles",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     2500,
+     1500
+    ],
+    [
+     3000,
+     1500
+    ],
+    [
+     3000,
+     2000
+    ],
+    [
+     2500,
+     2000
+    ]
+   ]
+  },
+  {
+   "id": "v_cen-0-4",
+   "nombre": "Carlos E. Restrepo",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     0,
+     2000
+    ],
+    [
+     500,
+     2000
+    ],
+    [
+     500,
+     2500
+    ],
+    [
+     0,
+     2500
+    ]
+   ]
+  },
+  {
+   "id": "v_cen-1-4",
+   "nombre": "Carlos E. Restrepo",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     500,
+     2000
+    ],
+    [
+     1000,
+     2000
+    ],
+    [
+     1000,
+     2500
+    ],
+    [
+     500,
+     2500
+    ]
+   ]
+  },
+  {
+   "id": "v_cen-2-4",
+   "nombre": "Estación Villa",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     1000,
+     2000
+    ],
+    [
+     1500,
+     2000
+    ],
+    [
+     1500,
+     2500
+    ],
+    [
+     1000,
+     2500
+    ]
+   ]
+  },
+  {
+   "id": "v_cen-3-4",
+   "nombre": "Prado",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     1500,
+     2000
+    ],
+    [
+     2000,
+     2000
+    ],
+    [
+     2000,
+     2500
+    ],
+    [
+     1500,
+     2500
+    ]
+   ]
+  },
+  {
+   "id": "v_cen-4-4",
+   "nombre": "Prado",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     2000,
+     2000
+    ],
+    [
+     2500,
+     2000
+    ],
+    [
+     2500,
+     2500
+    ],
+    [
+     2000,
+     2500
+    ]
+   ]
+  },
+  {
+   "id": "v_cen-5-4",
+   "nombre": "La Mansión",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     2500,
+     2000
+    ],
+    [
+     3000,
+     2000
+    ],
+    [
+     3000,
+     2500
+    ],
+    [
+     2500,
+     2500
+    ]
+   ]
+  },
+  {
+   "id": "v_cen-0-5",
+   "nombre": "Universidad Nacional",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     0,
+     2500
+    ],
+    [
+     500,
+     2500
+    ],
+    [
+     500,
+     3000
+    ],
+    [
+     0,
+     3000
+    ]
+   ]
+  },
+  {
+   "id": "v_cen-1-5",
+   "nombre": "Universidad Nacional",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     500,
+     2500
+    ],
+    [
+     1000,
+     2500
+    ],
+    [
+     1000,
+     3000
+    ],
+    [
+     500,
+     3000
+    ]
+   ]
+  },
+  {
+   "id": "v_cen-2-5",
+   "nombre": "El Chagualo",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     1000,
+     2500
+    ],
+    [
+     1500,
+     2500
+    ],
+    [
+     1500,
+     3000
+    ],
+    [
+     1000,
+     3000
+    ]
+   ]
+  },
+  {
+   "id": "v_cen-3-5",
+   "nombre": "Jesús Nazareno",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     1500,
+     2500
+    ],
+    [
+     2000,
+     2500
+    ],
+    [
+     2000,
+     3000
+    ],
+    [
+     1500,
+     3000
+    ]
+   ]
+  },
+  {
+   "id": "v_cen-4-5",
+   "nombre": "Prado",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     2000,
+     2500
+    ],
+    [
+     2500,
+     2500
+    ],
+    [
+     2500,
+     3000
+    ],
+    [
+     2000,
+     3000
+    ]
+   ]
+  },
+  {
+   "id": "v_cen-5-5",
+   "nombre": "Manrique Central No. 1",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     2500,
+     2500
+    ],
+    [
+     3000,
+     2500
+    ],
+    [
+     3000,
+     3000
+    ],
+    [
+     2500,
+     3000
+    ]
+   ]
+  }
+ ],
+ "sectores": [
+  {
+   "id": "CEN-0-0",
+   "url": "CEN-0-0.json",
+   "x": 250,
+   "z": 250,
+   "dependencias": [
+    "CEN-0-1",
+    "CEN-1-0",
+    "CEN-1-1"
+   ]
+  },
+  {
+   "id": "CEN-1-0",
+   "url": "CEN-1-0.json",
+   "x": 750,
+   "z": 250,
+   "dependencias": [
+    "CEN-0-0",
+    "CEN-0-1",
+    "CEN-1-1",
+    "CEN-2-0",
+    "CEN-2-1"
+   ]
+  },
+  {
+   "id": "CEN-2-0",
+   "url": "CEN-2-0.json",
+   "x": 1250,
+   "z": 250,
+   "dependencias": [
+    "CEN-1-0",
+    "CEN-1-1",
+    "CEN-2-1",
+    "CEN-3-0",
+    "CEN-3-1"
+   ]
+  },
+  {
+   "id": "CEN-3-0",
+   "url": "CEN-3-0.json",
+   "x": 1750,
+   "z": 250,
+   "dependencias": [
+    "CEN-2-0",
+    "CEN-2-1",
+    "CEN-3-1",
+    "CEN-4-0",
+    "CEN-4-1"
+   ]
+  },
+  {
+   "id": "CEN-4-0",
+   "url": "CEN-4-0.json",
+   "x": 2250,
+   "z": 250,
+   "dependencias": [
+    "CEN-3-0",
+    "CEN-3-1",
+    "CEN-4-1",
+    "CEN-5-0",
+    "CEN-5-1"
+   ]
+  },
+  {
+   "id": "CEN-5-0",
+   "url": "CEN-5-0.json",
+   "x": 2750,
+   "z": 250,
+   "dependencias": [
+    "CEN-4-0",
+    "CEN-4-1",
+    "CEN-5-1"
+   ]
+  },
+  {
+   "id": "CEN-0-1",
+   "url": "CEN-0-1.json",
+   "x": 250,
+   "z": 750,
+   "dependencias": [
+    "CEN-0-0",
+    "CEN-0-2",
+    "CEN-1-0",
+    "CEN-1-1",
+    "CEN-1-2"
+   ]
+  },
+  {
+   "id": "CEN-1-1",
+   "url": "CEN-1-1.json",
+   "x": 750,
+   "z": 750,
+   "dependencias": [
+    "CEN-0-0",
+    "CEN-0-1",
+    "CEN-0-2",
+    "CEN-1-0",
+    "CEN-1-2",
+    "CEN-2-0",
+    "CEN-2-1",
+    "CEN-2-2"
+   ]
+  },
+  {
+   "id": "CEN-2-1",
+   "url": "CEN-2-1.json",
+   "x": 1250,
+   "z": 750,
+   "dependencias": [
+    "CEN-1-0",
+    "CEN-1-1",
+    "CEN-1-2",
+    "CEN-2-0",
+    "CEN-2-2",
+    "CEN-3-0",
+    "CEN-3-1",
+    "CEN-3-2"
+   ]
+  },
+  {
+   "id": "CEN-3-1",
+   "url": "CEN-3-1.json",
+   "x": 1750,
+   "z": 750,
+   "dependencias": [
+    "CEN-2-0",
+    "CEN-2-1",
+    "CEN-2-2",
+    "CEN-3-0",
+    "CEN-3-2",
+    "CEN-4-0",
+    "CEN-4-1",
+    "CEN-4-2"
+   ]
+  },
+  {
+   "id": "CEN-4-1",
+   "url": "CEN-4-1.json",
+   "x": 2250,
+   "z": 750,
+   "dependencias": [
+    "CEN-3-0",
+    "CEN-3-1",
+    "CEN-3-2",
+    "CEN-4-0",
+    "CEN-4-2",
+    "CEN-5-0",
+    "CEN-5-1",
+    "CEN-5-2"
+   ]
+  },
+  {
+   "id": "CEN-5-1",
+   "url": "CEN-5-1.json",
+   "x": 2750,
+   "z": 750,
+   "dependencias": [
+    "CEN-4-0",
+    "CEN-4-1",
+    "CEN-4-2",
+    "CEN-5-0",
+    "CEN-5-2"
+   ]
+  },
+  {
+   "id": "CEN-0-2",
+   "url": "CEN-0-2.json",
+   "x": 250,
+   "z": 1250,
+   "dependencias": [
+    "CEN-0-1",
+    "CEN-0-3",
+    "CEN-1-1",
+    "CEN-1-2",
+    "CEN-1-3"
+   ]
+  },
+  {
+   "id": "CEN-1-2",
+   "url": "CEN-1-2.json",
+   "x": 750,
+   "z": 1250,
+   "dependencias": [
+    "CEN-0-1",
+    "CEN-0-2",
+    "CEN-0-3",
+    "CEN-1-1",
+    "CEN-1-3",
+    "CEN-2-1",
+    "CEN-2-2",
+    "CEN-2-3"
+   ]
+  },
+  {
+   "id": "CEN-2-2",
+   "url": "CEN-2-2.json",
+   "x": 1250,
+   "z": 1250,
+   "dependencias": [
+    "CEN-1-1",
+    "CEN-1-2",
+    "CEN-1-3",
+    "CEN-2-1",
+    "CEN-2-3",
+    "CEN-3-1",
+    "CEN-3-2",
+    "CEN-3-3"
+   ]
+  },
+  {
+   "id": "CEN-3-2",
+   "url": "CEN-3-2.json",
+   "x": 1750,
+   "z": 1250,
+   "dependencias": [
+    "CEN-2-1",
+    "CEN-2-2",
+    "CEN-2-3",
+    "CEN-3-1",
+    "CEN-3-3",
+    "CEN-4-1",
+    "CEN-4-2",
+    "CEN-4-3"
+   ]
+  },
+  {
+   "id": "CEN-4-2",
+   "url": "CEN-4-2.json",
+   "x": 2250,
+   "z": 1250,
+   "dependencias": [
+    "CEN-3-1",
+    "CEN-3-2",
+    "CEN-3-3",
+    "CEN-4-1",
+    "CEN-4-3",
+    "CEN-5-1",
+    "CEN-5-2",
+    "CEN-5-3"
+   ]
+  },
+  {
+   "id": "CEN-5-2",
+   "url": "CEN-5-2.json",
+   "x": 2750,
+   "z": 1250,
+   "dependencias": [
+    "CEN-4-1",
+    "CEN-4-2",
+    "CEN-4-3",
+    "CEN-5-1",
+    "CEN-5-3"
+   ]
+  },
+  {
+   "id": "CEN-0-3",
+   "url": "CEN-0-3.json",
+   "x": 250,
+   "z": 1750,
+   "dependencias": [
+    "CEN-0-2",
+    "CEN-0-4",
+    "CEN-1-2",
+    "CEN-1-3",
+    "CEN-1-4"
+   ]
+  },
+  {
+   "id": "CEN-1-3",
+   "url": "CEN-1-3.json",
+   "x": 750,
+   "z": 1750,
+   "dependencias": [
+    "CEN-0-2",
+    "CEN-0-3",
+    "CEN-0-4",
+    "CEN-1-2",
+    "CEN-1-4",
+    "CEN-2-2",
+    "CEN-2-3",
+    "CEN-2-4"
+   ]
+  },
+  {
+   "id": "CEN-2-3",
+   "url": "CEN-2-3.json",
+   "x": 1250,
+   "z": 1750,
+   "dependencias": [
+    "CEN-1-2",
+    "CEN-1-3",
+    "CEN-1-4",
+    "CEN-2-2",
+    "CEN-2-4",
+    "CEN-3-2",
+    "CEN-3-3",
+    "CEN-3-4"
+   ]
+  },
+  {
+   "id": "CEN-3-3",
+   "url": "CEN-3-3.json",
+   "x": 1750,
+   "z": 1750,
+   "dependencias": [
+    "CEN-2-2",
+    "CEN-2-3",
+    "CEN-2-4",
+    "CEN-3-2",
+    "CEN-3-4",
+    "CEN-4-2",
+    "CEN-4-3",
+    "CEN-4-4"
+   ]
+  },
+  {
+   "id": "CEN-4-3",
+   "url": "CEN-4-3.json",
+   "x": 2250,
+   "z": 1750,
+   "dependencias": [
+    "CEN-3-2",
+    "CEN-3-3",
+    "CEN-3-4",
+    "CEN-4-2",
+    "CEN-4-4",
+    "CEN-5-2",
+    "CEN-5-3",
+    "CEN-5-4"
+   ]
+  },
+  {
+   "id": "CEN-5-3",
+   "url": "CEN-5-3.json",
+   "x": 2750,
+   "z": 1750,
+   "dependencias": [
+    "CEN-4-2",
+    "CEN-4-3",
+    "CEN-4-4",
+    "CEN-5-2",
+    "CEN-5-4"
+   ]
+  },
+  {
+   "id": "CEN-0-4",
+   "url": "CEN-0-4.json",
+   "x": 250,
+   "z": 2250,
+   "dependencias": [
+    "CEN-0-3",
+    "CEN-0-5",
+    "CEN-1-3",
+    "CEN-1-4",
+    "CEN-1-5"
+   ]
+  },
+  {
+   "id": "CEN-1-4",
+   "url": "CEN-1-4.json",
+   "x": 750,
+   "z": 2250,
+   "dependencias": [
+    "CEN-0-3",
+    "CEN-0-4",
+    "CEN-0-5",
+    "CEN-1-3",
+    "CEN-1-5",
+    "CEN-2-3",
+    "CEN-2-4",
+    "CEN-2-5"
+   ]
+  },
+  {
+   "id": "CEN-2-4",
+   "url": "CEN-2-4.json",
+   "x": 1250,
+   "z": 2250,
+   "dependencias": [
+    "CEN-1-3",
+    "CEN-1-4",
+    "CEN-1-5",
+    "CEN-2-3",
+    "CEN-2-5",
+    "CEN-3-3",
+    "CEN-3-4",
+    "CEN-3-5"
+   ]
+  },
+  {
+   "id": "CEN-3-4",
+   "url": "CEN-3-4.json",
+   "x": 1750,
+   "z": 2250,
+   "dependencias": [
+    "CEN-2-3",
+    "CEN-2-4",
+    "CEN-2-5",
+    "CEN-3-3",
+    "CEN-3-5",
+    "CEN-4-3",
+    "CEN-4-4",
+    "CEN-4-5"
+   ]
+  },
+  {
+   "id": "CEN-4-4",
+   "url": "CEN-4-4.json",
+   "x": 2250,
+   "z": 2250,
+   "dependencias": [
+    "CEN-3-3",
+    "CEN-3-4",
+    "CEN-3-5",
+    "CEN-4-3",
+    "CEN-4-5",
+    "CEN-5-3",
+    "CEN-5-4",
+    "CEN-5-5"
+   ]
+  },
+  {
+   "id": "CEN-5-4",
+   "url": "CEN-5-4.json",
+   "x": 2750,
+   "z": 2250,
+   "dependencias": [
+    "CEN-4-3",
+    "CEN-4-4",
+    "CEN-4-5",
+    "CEN-5-3",
+    "CEN-5-5"
+   ]
+  },
+  {
+   "id": "CEN-0-5",
+   "url": "CEN-0-5.json",
+   "x": 250,
+   "z": 2750,
+   "dependencias": [
+    "CEN-0-4",
+    "CEN-1-4",
+    "CEN-1-5"
+   ]
+  },
+  {
+   "id": "CEN-1-5",
+   "url": "CEN-1-5.json",
+   "x": 750,
+   "z": 2750,
+   "dependencias": [
+    "CEN-0-4",
+    "CEN-0-5",
+    "CEN-1-4",
+    "CEN-2-4",
+    "CEN-2-5"
+   ]
+  },
+  {
+   "id": "CEN-2-5",
+   "url": "CEN-2-5.json",
+   "x": 1250,
+   "z": 2750,
+   "dependencias": [
+    "CEN-1-4",
+    "CEN-1-5",
+    "CEN-2-4",
+    "CEN-3-4",
+    "CEN-3-5"
+   ]
+  },
+  {
+   "id": "CEN-3-5",
+   "url": "CEN-3-5.json",
+   "x": 1750,
+   "z": 2750,
+   "dependencias": [
+    "CEN-2-4",
+    "CEN-2-5",
+    "CEN-3-4",
+    "CEN-4-4",
+    "CEN-4-5"
+   ]
+  },
+  {
+   "id": "CEN-4-5",
+   "url": "CEN-4-5.json",
+   "x": 2250,
+   "z": 2750,
+   "dependencias": [
+    "CEN-3-4",
+    "CEN-3-5",
+    "CEN-4-4",
+    "CEN-5-4",
+    "CEN-5-5"
+   ]
+  },
+  {
+   "id": "CEN-5-5",
+   "url": "CEN-5-5.json",
+   "x": 2750,
+   "z": 2750,
+   "dependencias": [
+    "CEN-4-4",
+    "CEN-4-5",
+    "CEN-5-4"
+   ]
+  }
+ ]
+}

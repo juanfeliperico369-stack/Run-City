@@ -23,11 +23,18 @@ function mezclar(base, dato) {
    hoy nunca reciba una posición de la tierra nueva. La primera vez arranca de una copia del de hoy: las mismas coordenadas
    valen en los dos mundos, porque lo de hoy no se movió (O2‑B1: migrar el guardado sin mover lo de hoy) */
 let ranuraActual = '';
-export function ranura(nombre = '') { ranuraActual = nombre ? '.' + nombre : ''; return CLAVE + ranuraActual; }
+/* un mundo con otro mapa (el valle, F3) trae el progreso pero no el lugar: posicionPropia hace que la copia del guardado de
+   hoy llegue sin posición, y el juego arranca en el inicio de ese mundo */
+let posicionPropia = false;
+export function ranura(nombre = '', { posicionPropia: propia = false } = {}) { ranuraActual = nombre ? '.' + nombre : ''; posicionPropia = !!(nombre && propia); return CLAVE + ranuraActual; }
 const clave = () => CLAVE + ranuraActual;
 export function cargar(almacen = globalThis.localStorage) {
   let dato = null;
-  try { dato = JSON.parse(almacen.getItem(clave()) || (ranuraActual ? almacen.getItem(CLAVE) : null) || 'null'); } catch (e) { dato = null; }
+  try {
+    const propio = almacen.getItem(clave());
+    dato = JSON.parse(propio || (ranuraActual ? almacen.getItem(CLAVE) : null) || 'null');
+    if (!propio && posicionPropia && dato) dato.pos = null;
+  } catch (e) { dato = null; }
   const e = mezclar(BASE, dato);
   if (!e.creado) e.creado = Date.now();
   if (!e.comprados.includes('foot')) e.comprados.unshift('foot');
