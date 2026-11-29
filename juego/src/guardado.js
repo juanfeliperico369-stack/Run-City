@@ -11,7 +11,10 @@ export const BASE = Object.freeze({
   racha: { record: 0, partidas: 0, tutorial: false },
   ajustes: { palanca: 'flotante', tamano: 116, opacidad: 0.82, zurdo: false, sonido: true, menosMovimiento: false, calidad: 'auto', seguirSola: false, manejo: 'libre', escalaUi: 1, sensibilidadCamara: 1, invertirCamara: false, autoAlSubir: false, perspectiva: 'maqueta', hora: 'ciclo', clima: 'cambia' },
   hora: 7.5,   // la hora de Orbe (el día sigue donde quedó)
-  pos: null, creado: 0
+  pos: null, creado: 0,
+  mundo: 'orbe', posValle: null,   // F3: el mundo donde quedó (orbe o valle) y el lugar en el valle; el progreso es uno solo
+  valleVistos: [],                 // F3: lo que ya contaron el Señor Lugares, Gómez y Rosalba en el valle
+  acto1: { paso: 0, estaciones: [], terminado: false }   // F3: el acto 1 en el valle (el paso, las estaciones visitadas)
 });
 function mezclar(base, dato) {
   if (Array.isArray(base)) return Array.isArray(dato) ? dato.slice(0, 500) : base.slice();

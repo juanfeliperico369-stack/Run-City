@@ -1,3 +1,4 @@
-Run-City=c4c05fc
+Run City 0.3.0 (La llegada)
+Run-City=9f09aee
 motorcity=90adb4c
-armado=4b1d3cc4ac0107484fb9
+armado=b55ff86f3767b1e99f86
