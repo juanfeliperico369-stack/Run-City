@@ -111,7 +111,7 @@ try {
         const c=await conectar(url.href);
         try {
           await c.send('Runtime.enable');
-          const e=await c.evaluar(`JSON.stringify({href:location.href,ready:document.readyState,ua:navigator.userAgent,webgl2:!!document.createElement('canvas').getContext('webgl2'),texto:document.body?.innerText?.slice(0,400),principal:!!window.RUN_CITY,motor:!!window.RUN_CITY_MOTOR})`);
+          const e=await c.evaluar(`JSON.stringify({href:location.href,ready:document.readyState,ua:navigator.userAgent,webgl2:!!document.createElement('canvas').getContext('webgl2'),texto:(document.body && document.body.innerText ? document.body.innerText.slice(0,400) : ''),principal:!!window.RUN_CITY,motor:!!window.RUN_CITY_MOTOR})`);
           diagnostico.push({e,errores:[...c.errores]});if(diagnostico.length>8)diagnostico.shift();
           if(await c.evaluar('Boolean(window.RUN_CITY_MOTOR || window.RUN_CITY)')){cliente=c;break;}
         } finally {if(cliente!==c)c.cerrar();}
