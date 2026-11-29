@@ -349,3 +349,9 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
 ## 28-nov-2026 · Atajos y HUD de Racha (Eón)
 - E-P2: metadato opcional de atajo, validación estricta y cuatro grupos de pruebas; sin modificar el mapa ni conceder recompensas. E-P5: adenda HUD conforme a decisiones de #25. CI pendiente, revisión central requerida.
+
+
+
+### E-P6/E-P8 · Guion e iconografía
+
+Se copiaron tres líneas del catálogo de Racha de Claude B (#25, d12ba9c) sin reescribirlas, más dos propuestas de Gómez y Rosalba para el valle (sin promesas de nuevas monedas ni efectos). Cinco fuentes SVG originales en docs/arte/racha, a 48 px, sin texto/logos, vinculadas a los IDs reales iman, brisa, tiempo, escudo, goma. Se agrega prueba estructural al runner general. No se cambia runtime. G-7 visual de iconos y aceptación en navegador pendientes. Referencias comprobadas: README de RunRunZero (17 vehículos y 112 páginas), BicicletasUno (9 oficios, 27 turnos), MetroZero (modos ciudad libre y transporte; mapa OSM/SRTM). No se alteran esos repositorios. Firma documental: Eón.

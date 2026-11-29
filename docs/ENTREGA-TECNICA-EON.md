@@ -2895,3 +2895,8 @@ Reconciliación técnica: CI motor [46181048363](https://github.com/juanfeliperi
 # Relevo PAKO 2 · E-P2/E-P5
 
 **Firma documental: Eón.** Base 9f014cc167c013d4a709c0f5777c426f65b02ffb. Se valida el metadato opcional de atajo (tipo/recompensa) sin relajar la geometría existente y se añaden cuatro grupos de pruebas al conjunto test_sectores.py que ya ejecuta pruebas/todo.mjs. Adenda HUD reconciliada con #25: sólo páginas en Orbe, señalización 3D y modo Racha independiente. No se editan mapas, juego/, motor/ ni main. Recompensa 1–3 es una propuesta de contrato; no altera la economía ni se paga por cruzar una arista. CI pendiente al publicar; no se afirma prueba local ni Android. Claude B puede consumir este contrato después de revisión y demostrar dos atajos reales por barrio; comprobar editor/RCS1 y runtime antes de cerrar E-P2. E-P3/E-P4/E-P6/E-P8 quedan pendientes de integración o auditoría.
+
+
+### E-P6/E-P8 · Guion e iconografía
+
+Se copiaron tres líneas del catálogo de Racha de Claude B (#25, d12ba9c) sin reescribirlas, más dos propuestas de Gómez y Rosalba para el valle (sin promesas de nuevas monedas ni efectos). Cinco fuentes SVG originales en docs/arte/racha, a 48 px, sin texto/logos, vinculadas a los IDs reales iman, brisa, tiempo, escudo, goma. Se agrega prueba estructural al runner general. No se cambia runtime. G-7 visual de iconos y aceptación en navegador pendientes. Referencias comprobadas: README de RunRunZero (17 vehículos y 112 páginas), BicicletasUno (9 oficios, 27 turnos), MetroZero (modos ciudad libre y transporte; mapa OSM/SRTM). No se alteran esos repositorios. Firma documental: Eón.
