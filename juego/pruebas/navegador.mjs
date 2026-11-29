@@ -6,7 +6,8 @@
      moverse con teclado y con la palanca táctil, el manejo «avanza solo» con toques reales,
      la pausa que sí pausa (la física no avanza ni un paso), el garaje, la velocidad arcade de la bici (§ 12), la cámara
      panorámica sobre el jugador y la carrera en la ciclovía real (entrar, avanzar y salir en el mismo punto).
-   Uso: node juego/pruebas/navegador.mjs [carpeta de capturas]   (MC_CHROMIUM=/ruta/chromium si no está el de Playwright) */
+   Uso: node juego/pruebas/navegador.mjs [carpeta de capturas]   (MC_CHROMIUM=/ruta/chromium si no está el de Playwright;
+   MC_CPU=3 para probar con la página 3 veces más lenta) */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -23,6 +24,8 @@ const errores = [];
 try {
   const ctx = await nav.newContext({ viewport: { width: 412, height: 860 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
   const p = await ctx.newPage();
+  /* MC_CPU=3 hace la página 3 veces más lenta (como la CI o un celular modesto): el piloto y las esperas deben aguantarlo */
+  if (process.env.MC_CPU) await (await ctx.newCDPSession(p)).send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.MC_CPU) });
   /* los errores de la página, y de cada recurso que falla, con su dirección (la consola no la dice) */
   p.on('pageerror', e => errores.push(String(e))); p.on('console', m => { if (m.type() === 'error' && !/^Failed to load resource/.test(m.text())) errores.push(m.text()); });
   p.on('response', r => { if (r.status() >= 400) errores.push(r.status() + ' ' + new URL(r.url()).pathname); });
@@ -84,6 +87,9 @@ try {
   /* la cámara: panorámica, arriba del jugador y a la distancia justa (§ 5) */
   const dCam = Math.hypot(e0.camara.x - e0.x, e0.camara.y - e0.y, -e0.camara.z - e0.z);
   assert.ok(e0.camara.y > e0.y + 10 && dCam > 15 && dCam < 90, 'la cámara está a ' + dCam.toFixed(1) + ' m y ' + (e0.camara.y - e0.y).toFixed(1) + ' m arriba');
+  /* el pasto y las flores en 3D crecen alrededor del repartidor en la grama del Kilómetro Cero (y no en las vías, los andenes
+     ni los edificios: donde el suelo del barrio no es grama no crecen) */
+  await esperar(() => { const v = window.RUN_CITY.estado().vegetacion; return v.pendientes === 0 && v.matas >= 60 && v.flores >= 3; });
   await foto('02-inicio');
   await auditar('inicio');
   /* las perspectivas (pedido del autor: la maqueta de PAKO 2 por defecto y varias que se cambian jugando) */
@@ -227,7 +233,10 @@ try {
       if (!ruta) { await p.waitForTimeout(200); continue; }
       let j = i; while (j < ruta.length - 1 && Math.hypot(ruta[j][0] - e.x, ruta[j][1] - e.z) < 14) j++; i = Math.max(i, j);   /* nunca vuelve a un punto ya pasado (si no, a 14 m justos va y viene) */
       const w = ruta[j], err = dif(Math.atan2(w[0] - e.x, w[1] - e.z), e.rumbo);
-      await apretar(Math.abs(err) > 1.1 && e.velocidad > 5 ? ['KeyA', 'KeyD'] : err > 0.12 ? ['KeyD'] : err < -0.12 ? ['KeyA'] : []);
+      /* cerca del último punto, con el ángulo abierto, frena con los dos lados antes de girar (como una persona): si no, a
+         7,7 m/s el giro no cierra y da vueltas alrededor del aro sin entrar (pasó en la CI, que es más lenta) */
+      const alFinal = j === ruta.length - 1 && Math.hypot(w[0] - e.x, w[1] - e.z) < 22 && Math.abs(err) > 0.45 && e.velocidad > 2.5;
+      await apretar((Math.abs(err) > 1.1 && e.velocidad > 5) || alFinal ? ['KeyA', 'KeyD'] : err > 0.12 ? ['KeyD'] : err < -0.12 ? ['KeyA'] : []);
       await p.waitForTimeout(90);
     }
     await apretar([]);
@@ -267,6 +276,7 @@ try {
   assert.ok(asegurada.estrellas >= 1 && asegurada.logros >= 1, 'la racha asegurada da estrellas: ' + asegurada.estrellas);
   assert.ok(asegurada.vida.estallidos >= 2 && asegurada.vida.rebotes > 0, 'los papelitos saltan y rebotan en el suelo: ' + JSON.stringify(asegurada.vida));
   assert.ok(asegurada.fachadas >= 1, 'los detalles de las fachadas se dibujan cerca del jugador');
+
   await p.locator('#r-seguir').tap();
   await esperar(() => !window.RUN_CITY.estado().pausa);
   /* «Avanza solo» (el manejo de los arcades de persecución): se elige en Ajustes desde la pausa, el ✕ vuelve a la pausa,
@@ -360,5 +370,5 @@ try {
   const fin = await estado();
   assert.equal(fin.fallos, 0, 'cuadros con error en el bucle: ' + fin.fallos + ' (' + fin.ultimoFallo + ')');
   assert.deepEqual(errores, [], 'errores en la página:\n' + errores.join('\n'));
-  console.log(`✓ navegador (412 × 860): arranque, botones ≥ 44 px, teclado, palanca táctil, pausa real, garaje, perspectivas, avance automático, mando, racha editorial con estrellas y papelitos que rebotan, «avanza solo» con toques, modo postal, la noche con faroles, la llovizna, el vestuario de prestigio, la racha de bolsillo (2D y píxeles) con las palomas que vuelan, bici a ${rapida.velocidad.toFixed(1)} m/s, cámara a ${dCam.toFixed(0)} m y la carrera en la ciclovía (${Math.round(enCarrera.carrera.distancia)} m, ${enCarrera.carrera.carriles} carriles)`);
+  console.log(`✓ navegador (412 × 860): arranque, botones ≥ 44 px, teclado, palanca táctil, pausa real, garaje, perspectivas, avance automático, mando, racha editorial con estrellas, papelitos que rebotan y el pasto y las flores en 3D, «avanza solo» con toques, modo postal, la noche con faroles, la llovizna, el vestuario de prestigio, la racha de bolsillo (2D y píxeles) con las palomas que vuelan, bici a ${rapida.velocidad.toFixed(1)} m/s, cámara a ${dCam.toFixed(0)} m y la carrera en la ciclovía (${Math.round(enCarrera.carrera.distancia)} m, ${enCarrera.carrera.carriles} carriles)`);
 } finally { await nav.close(); await srv.cerrar(); }

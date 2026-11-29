@@ -44,7 +44,11 @@ export function armarEdificio(B, o, op, D = B) {
   /* --- primitivas --- */
   const LISO = [1, 0];
   let T = B;
+  /* el orden de los vértices sigue a la normal declarada: el material es de dos caras y Three.js voltea la normal de la
+     cara de atrás (una cara al revés se veía oscura, iluminada desde abajo con el color de rebote del suelo) */
   const tri = (p, q, r, nn, col, l = LISO, uvs = null) => {
+    const ux = q[0] - p[0], uy = q[1] - p[1], uz = q[2] - p[2], vx = r[0] - p[0], vy = r[1] - p[1], vz = r[2] - p[2];
+    if ((uy * vz - uz * vy) * nn[0] + (uz * vx - ux * vz) * nn[1] + (ux * vy - uy * vx) * nn[2] < 0) { [q, r] = [r, q]; if (uvs) uvs = [uvs[0], uvs[2], uvs[1]]; }
     for (let k = 0; k < 3; k++) { const v = [p, q, r][k]; T.pos.push(v[0], v[1], v[2]); T.nor.push(nn[0], nn[1], nn[2]); T.col.push(col[0], col[1], col[2]); T.uv.push(uvs ? uvs[k][0] : 0.01, uvs ? uvs[k][1] : 0.99); T.liso.push(l[0], l[1]); }
   };
   const quad = (p0, p1, p2, p3, nn, col, l = LISO, uvs = null) => { tri(p0, p1, p2, nn, col, l, uvs && [uvs[0], uvs[1], uvs[2]]); tri(p0, p2, p3, nn, col, l, uvs && [uvs[0], uvs[2], uvs[3]]); };
@@ -153,6 +157,29 @@ export function armarEdificio(B, o, op, D = B) {
         }
       }
     }
+  }
+  /* --- el andén alrededor (1,3 m y 12 cm de alto, con su sardinel), sobre el terreno: el edificio se asienta en la acera
+     y no clavado en el pasto (pedido del autor del 29‑nov: «los terrenos más creíbles en la conexión con las casas y los
+     edificios»). Va con los detalles: se dibuja de cerca y no proyecta sombra --- */
+  if (op.anden) {
+    T = D;
+    const A = 1.3, alto = 0.12, col = op.anden, cara = mezclar(op.anden, [0, 0, 0], 0.2);
+    const sc = p => [p[0], p[1], Zs(p[2])];
+    const Pd = (x, z, dy = alto) => [x, suelo(x, z) + dy, z];
+    for (let i = 0; i < lados.length; i++) {
+      const { a, l, tx, tz, nx, nz } = lados[i], N = [nx, 0, -nz], n2 = Math.max(1, Math.ceil(l / 3));
+      const Pt = (u, d, dy = alto) => Pd(a[0] + tx * u + nx * d, a[1] + tz * u + nz * d, dy);
+      for (let k = 0; k < n2; k++) {
+        const u0 = l * k / n2, u1 = l * (k + 1) / n2, i0 = Pt(u0, -0.05), i1 = Pt(u1, -0.05), o0 = Pt(u0, A), o1 = Pt(u1, A);
+        quad(sc(i0), sc(i1), sc(o1), sc(o0), [0, 1, 0], col);
+        quad(sc(o0), sc(o1), sc([o1[0], o1[1] - alto - 0.08, o1[2]]), sc([o0[0], o0[1] - alto - 0.08, o0[2]]), N, cara);   // el sardinel
+      }
+      /* la esquina de afuera, entre este lado y el siguiente */
+      const sig = lados[(i + 1) % lados.length], c = [a[0] + tx * l, a[1] + tz * l];
+      const e1 = Pd(c[0] + nx * A, c[1] + nz * A), e2 = Pd(c[0] + sig.nx * A, c[1] + sig.nz * A), ef = Pd(c[0] + (nx + sig.nx) * A, c[1] + (nz + sig.nz) * A), e0 = Pd(c[0], c[1]);
+      quad(sc(e0), sc(e1), sc(ef), sc(e2), [0, 1, 0], col);
+    }
+    T = B;
   }
   /* --- la cubierta --- */
   if (plano) {
