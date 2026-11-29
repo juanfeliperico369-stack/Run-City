@@ -685,3 +685,16 @@ Se copiaron tres líneas del catálogo de Racha de Claude B (#25, d12ba9c) sin r
 
 ## Consolidación F2 · Eón
 - #32 queda incorporado a #42 por ascendencia; se preserva GPS II y HUD actuales. Cine y resolución adaptativa disponibles por parámetros explícitos; pendiente comprobar CI conjunta. Firma Eón.
+
+## 28-nov-2026 · PAKO 2 y auditoría inicial de ciclorrutas
+- Se registró la comprobación de Run City frente a la referencia solicitada: «Avanza solo» se probó con toques reales. El video aún no pudo abrirse desde este entorno.
+- Un lector de auditoría identifica candidatos en el Motor del Valle y conserva hashes y campos desconocidos. Cinco pruebas sintéticas pasan; falta cotejar con OSM, completar anchos y señales y verificar los 20 puntos del plan. No produce sectores jugables.
+## 29-nov-2026 · Relevo técnico de Codex, Android (Eón)
+- #23: diagnóstico API24/35, modo avión por servicio/broadcast y CDP de página sin Playwright. Se exige red ausente y pausa real. CI nueva pendiente. Firma Eón.
+- X-1 cotejador de 20 puntos con consulta OSM acotada, fuentes y fecha; CI externa pendiente. No crea grafo ni certifica topología. Firma Eón.
+## 27. Relevo técnico Codex — X-1 y X-6
+**Firma documental: Eón.** PR #23, sin editar main ni motor/. Se constató #19 reemplazado por #20 y #24: 62 archivos idénticos, cinco distintos, una prueba ausente cubierta por orbe-offline.mjs; se cerró #19 conservando rama/historial, según el pedido de Claude A. Android CI 46214507279 falló por modo avión API24 y Browser.setDownloadBehavior API35; commit 32e38cf cambia a CDP página y broadcast sólo emulador, verifica red y pausa sin saltar de escena. Nueva CI 46217036371/46217163974 en curso. Cotejo X-1: cuatro pruebas sintéticas verdes y descarga de fuentes de Motor del Valle confirmada; consulta externa bloqueada 406 y luego conexión fallida, fuente pública alternativa documentada. No afirmar 20 puntos verificados ni Android certificado. General CI 46217229783 verde. X-0/X-2/X-3/X-4 conservan las entregas anteriores, sin declarar cerrada la aceptación del valle; X-5 continúa en CI. Faltan grafo real, cruces, anchos y relieve, firma APK de lanzamiento y las dos APK derivadas, hardware Android 7. Los umbrales de cotejo 20 m y separación 10 m son propuestas técnicas, no medición de campo.
+CI 46217036371, API35, WebView 124: nuevo CDP conecta pero detecta URL /juego/orbe/ repetida centenares de veces. El servidor de archivos Capacitor aparentemente entrega index raíz para directorios sin archivo explícito. Se corrige sólo la construcción nativa: destino juego/orbe/index.html o juego/index.html según entrada generada, se reconstruye manifiesto/caché y actualiza VERSION.txt; se añade prueba de ambos casos y falta de entrada. No se cambia el arranque web ni se salta de escena. CI pendiente. Firma Eón.
+
+## Consolidación Android y cotejo territorial F2 · Eón
+- #23 queda incorporado por ascendencia completa. Se conserva la evidencia roja del emulador, y la publicación firmada sigue siendo manual. Se añaden los tres tests Python al runner existente sin retirar pruebas actuales. No se afirma que arranque en Android. La documentación original queda íntegra en su rama; se agregan sus aportes de auditoría a las referencias y entrega actuales en un seguimiento.
