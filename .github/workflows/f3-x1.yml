@@ -20,9 +20,35 @@ jobs:
           assert len(x['puntos_ciclistas'])==len(x['puntos_control'])==20
           assert len({p['id'] for p in x['puntos_ciclistas']})==20
           assert isinstance(x['cotejo_osm'],str)
+          print('DEPENDENCIAS_X1 '+json.dumps(x['dependencias_sectoriales'],separators=(',',':')))
+          print('INDICES_INCOMPLETOS',len(x['dependencias_incompletas']))
           print('OK: evidencia del Centro, controles distintos; cotejo independiente aún pendiente')
           PY
       - uses: actions/upload-artifact@v4
         with:
           name: valle-x1-controles-y-grafo
           path: ${{ runner.temp }}/x1
+  cotejo_externo:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.ref == 'ia/eon/f3-x1-auditoria-android'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descargar una instantánea OSM (evidencia opcional, no afecta auditoría local)
+        run: |
+          python3 -B mundo/tuberia/valle/auditar_x1.py mundo/valle/ciudad "$RUNNER_TEMP/x1-query"
+          curl --fail --silent --show-error --connect-timeout 12 --max-time 90 -A 'RunCity-F3 territorial audit (public GitHub project)' --data-urlencode "data@$RUNNER_TEMP/x1-query/consulta-overpass.ql" https://overpass-api.de/api/interpreter -o "$RUNNER_TEMP/osm-centro.json"
+          python3 -B mundo/tuberia/valle/auditar_x1.py mundo/valle/ciudad "$RUNNER_TEMP/x1-osm" --osm "$RUNNER_TEMP/osm-centro.json"
+          python3 -B - "$RUNNER_TEMP/x1-osm/informe-x1.json" <<'PY'
+          import json,sys
+          r=json.load(open(sys.argv[1]))['cotejo_osm']
+          for k in ('ciclovia','centro'):print('OSM',k,r[k]['fecha_osm'],r[k]['en_umbral'],'/20')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: valle-x1-cotejo-osm
+          path: |
+            ${{ runner.temp }}/x1-osm/
+            ${{ runner.temp }}/osm-centro.json
+          if-no-files-found: error

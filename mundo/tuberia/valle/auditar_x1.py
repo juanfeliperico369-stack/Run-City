@@ -67,18 +67,36 @@ def cotejo(puntos,osm,tipo):
         geo=[xy(x) for x in e.get('geometry',[])] if e.get('type')=='way' else ([xy(e)] if e.get('type')=='node' and 'lon' in e else [])
         if geo:candidatos.append((e,geo))
     if not candidatos:raise ValueError('Sin candidatos OSM para '+tipo)
+    cruces=defaultdict(set)
+    if tipo=='centro':
+        for e,g in candidatos:
+            tags=e.get('tags',{})
+            if e['type']!='way' or not tags.get('highway') or tags.get('highway') in ('construction','proposed'):continue
+            nivel=tags.get('layer','1' if tags.get('bridge')=='yes' else '-1' if tags.get('tunnel')=='yes' else '0')
+            for q in g:cruces[(round(q[0],3),round(q[1],3),nivel)].add(e['id'])
     rows=[]
     for p in puntos:
         opts=[]
-        for e,g in candidatos:
-            d=min((dist(p['posicion'],a,b) for a,b in zip(g,g[1:])),default=math.dist(p['posicion'],g[0]))
-            opts.append((d,e['type'],e['id'],e.get('tags',{})))
+        if tipo=='centro' and p.get('tipo')=='cruce':
+            for (x,z,nivel),ids in cruces.items():
+                if len(ids)>1:opts.append((math.dist(p['posicion'],[x,z]),'cruce',min(ids),{'vias':sorted(ids),'nivel':nivel}))
+        else:
+            for e,g in candidatos:
+                tags=e.get('tags',{})
+                if tipo=='centro' and p.get('tipo')=='hito' and not any(tags.get(k) for k in ('building','tourism','historic','railway','amenity','leisure','man_made')):continue
+                d=min((dist(p['posicion'],a,b) for a,b in zip(g,g[1:])),default=math.dist(p['posicion'],g[0]))
+                opts.append((d,e['type'],e['id'],tags))
+        if not opts:
+            rows.append({**p,'osm':None,'distancia_m':None,'en_umbral_20m':False,'confianza':'sin candidato elegible'});continue
         d,typ,ident,tags=min(opts,key=lambda v:v[:3])
         rows.append({**p,'osm':{'type':typ,'id':ident,'tags':tags},'distancia_m':round(d,2),'en_umbral_20m':d<=20,'confianza':'proximidad; no certifica identidad, accesibilidad ni cruce'})
     return {'fecha_osm':fecha,'puntos':rows,'en_umbral':sum(x['en_umbral_20m'] for x in rows)}
 def run(carpeta,raw=None,osm=None):
     idx=json.loads((carpeta/'indice.json').read_text()); ss=[json.loads((carpeta/x['url']).read_text()) for x in idx['sectores']]
     ns={n['id']:n for s in ss for n in s['nodos']};ts=[t for s in ss for t in s['tramos']];cs=[t for t in ts if t['red']=='ciclovia']
+    propietario={n['id']:s['id'] for s in ss for n in s['nodos']}
+    deps={s['id']:sorted({propietario[t[k]] for t in s['tramos'] for k in ('desde','hasta')}-{s['id']}) for s in ss}
+    inconsistencias=[s['id'] for s in idx['sectores'] if sorted(s.get('dependencias',[]))!=deps[s['id']]]
     red=grafo(ns,cs,'sectores Centro / Motor del Valle; OSM/Overture, rasante SRTM')
     cp=seleccionar([{'id':t['id'],'posicion':mitad(t),'nombre':t.get('nombre',''),'nivel':t['nivel']} for t in cs],20)
     cruces=defaultdict(set)
@@ -87,7 +105,7 @@ def run(carpeta,raw=None,osm=None):
     hitos=[{'id':h['id'],'posicion':h['posicion'],'nombre':h['nombre'],'tipo':'hito'} for s in ss for h in s['hitos']]
     controles=hitos+seleccionar([{'id':k,'posicion':ns[k]['posicion'],'tipo':'cruce','nombre':ns[k]['cruce']} for k,v in cruces.items() if len(v)>=3 and all(math.dist(ns[k]['posicion'],h['posicion'])>=10 for h in hitos)],20-len(hitos))
     for p in cp+controles:p['lon_lat']=lonlat(p['posicion'])
-    out={'atribucion':'© colaboradores OpenStreetMap (ODbL), vía Overture; SRTM NASA/AWS; Motor del Valle','centro':red,'puntos_ciclistas':cp,'puntos_control':controles,'cotejo_osm':'pendiente: falta respuesta independiente con fecha','las_palmas':'pendiente de trazado real; corredor #46 es diseño condensado, no OSM'}
+    out={'atribucion':'© colaboradores OpenStreetMap (ODbL), vía Overture; SRTM NASA/AWS; Motor del Valle','centro':red,'dependencias_sectoriales':deps,'dependencias_incompletas':inconsistencias,'puntos_ciclistas':cp,'puntos_control':controles,'cotejo_osm':'pendiente: falta respuesta independiente con fecha','las_palmas':'pendiente de trazado real; corredor #46 es diseño condensado, no OSM'}
     if raw:
         x=json.loads(raw.read_text());out['red_antes_del_filtro']=grafo({n['id']:n for n in x['nodos']},x['tramos'],x['fuente'])
     if osm:
@@ -99,6 +117,6 @@ def main():
     (a.salida/'informe-x1.json').write_text(json.dumps(r,ensure_ascii=False,indent=1,allow_nan=False))
     # Consulta reproducible para contrastar con una instantánea pública de OSM; sin llamar a red en CI.
     idx=json.loads((a.carpeta/'indice.json').read_text());x,z,X,Z=idx['limites'];w,s=lonlat([x,z]);e,n=lonlat([X,Z]);box=f'{s-.0003},{w-.0003},{n+.0003},{e+.0003}'
-    (a.salida/'consulta-overpass.ql').write_text('[out:json][timeout:120];(way["highway"]('+box+');way["building"]('+box+');nwr["tourism"]('+box+');nwr["historic"]('+box+');nwr["amenity"]('+box+'););out tags geom;')
+    (a.salida/'consulta-overpass.ql').write_text('[out:json][timeout:120];(way["highway"]('+box+');way["building"]('+box+');nwr["tourism"]('+box+');nwr["historic"]('+box+');nwr["amenity"]('+box+');nwr["leisure"]('+box+');nwr["man_made"]('+box+'););out tags geom;')
     print('X1:',len(r['centro']['tramos']), 'tramos,',r['centro']['longitud_m'],'m,',len(r['puntos_ciclistas']), 'controles ciclo,',len(r['puntos_control']),'controles centro; OSM:',bool(a.osm))
 if __name__=='__main__':main()

@@ -456,6 +456,10 @@ def main():
             texto = json.dumps(sector, ensure_ascii=False, separators=(',', ':'))
             (sal / f'{k}.json').write_text(texto, encoding='utf-8'); pesos.append(len(texto.encode('utf-8')))
             indice['sectores'].append({'id': k, 'x': ox + TAM / 2, 'z': oz + TAM / 2, 'url': f'{k}.json', 'dependencias': []})
+    # Los consumidores del mundo esperan todas las dependencias de extremos antes de construir.
+    propietario = {n['id']: k for k, s in por.items() for n in s['nodos']}
+    for item in indice['sectores']:
+        k = item['id']; item['dependencias'] = sorted({propietario[t[e]] for t in por[k]['tramos'] for e in ('desde','hasta')} - {k})
     (sal / 'indice.json').write_text(json.dumps(indice, ensure_ascii=False, indent=1), encoding='utf-8')
     alt = defaultdict(int)
     for o in objetos: alt[o['altura_fuente']] += 1

@@ -5,3 +5,6 @@ Base de integración Claude A #50, no se modifica su rama.
 - E-F3-3: API24 puede aprobar exclusivamente la prueba de aviso de incompatibilidad de capacidades, en modo avión y con reintento visible. API35 continúa exigiendo juego efectivo, pausa y reanudación. El error genérico de módulo/arranque sigue rojo. No se declara Android 7 jugable. 
 - E-F3-4: pendiente medir la escena común de Centro una vez incorporada #48 o equivalente.
 - #46 corredor de diseño ya validado en RCS1; es independiente de las coordenadas reales fijadas por Claude A. No mezclar directamente su índice de 500 m con los sectores reales de 250 m.
+
+## Seguimiento
+Se detectó que el índice de Centro declara dependencias vacías aunque las vías atraviesan sectores. El auditor calcula las dependencias exactas por propietario de nodo y el generador las emite en próximas reconstrucciones. Se prepara la actualización del índice existente a partir de la evidencia CI. El cotejo externo es un trabajo separado de disponibilidad no garantizada (una petición con timeout y artefacto, sin fingir éxito); distingue cruces por vértices de dos vías de igual nivel e hitos por atributos elegibles. La proximidad de 20 m sigue siendo sólo control geométrico.
