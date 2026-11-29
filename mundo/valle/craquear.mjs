@@ -20,7 +20,7 @@ import * as G from '../orbe/diseno/geo.mjs';
 const AQUI = path.dirname(fileURLToPath(import.meta.url)), RAIZ = path.resolve(AQUI, '..', '..');
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
 const ZONAS = {
-  centro: { nombre: 'El Centro', barrio: 'La Candelaria', lat: 6.2508, lon: -75.5683, columnas: 6, filas: 6, inicio: [6.25137, -75.56807], inicioNota: 'en el Parque Berrío, junto a la estación del Metro' }
+  centro: { nombre: 'El Centro', barrio: 'La Candelaria', lat: 6.2508, lon: -75.5683, columnas: 6, filas: 6, inicio: [6.24985, -75.57035], inicioNota: 'la parada de los buses del aeropuerto de Rionegro, junto al Hotel Nutibara (a una cuadra del Parque Berrío): por ahí se llega y se vuelve a Orbe' }
 };
 const ZID = process.argv.slice(2).find(a => !a.startsWith('--') && ZONAS[a]) || 'centro', Z = ZONAS[ZID];
 const DATOS = path.resolve(RAIZ, arg('--datos', '../BicicletasUno/src/data'));

@@ -11,7 +11,8 @@ export const BASE = Object.freeze({
   racha: { record: 0, partidas: 0, tutorial: false },
   ajustes: { palanca: 'flotante', tamano: 116, opacidad: 0.82, zurdo: false, sonido: true, menosMovimiento: false, calidad: 'auto', seguirSola: false, manejo: 'libre', escalaUi: 1, sensibilidadCamara: 1, invertirCamara: false, autoAlSubir: false, perspectiva: 'maqueta', hora: 'ciclo', clima: 'cambia' },
   hora: 7.5,   // la hora de Orbe (el día sigue donde quedó)
-  pos: null, creado: 0
+  pos: null, creado: 0,
+  mundo: 'orbe', posValle: null   // F3: el mundo donde quedó (orbe o valle) y el lugar en el valle; el progreso es uno solo
 });
 function mezclar(base, dato) {
   if (Array.isArray(base)) return Array.isArray(dato) ? dato.slice(0, 500) : base.slice();
@@ -23,18 +24,11 @@ function mezclar(base, dato) {
    hoy nunca reciba una posición de la tierra nueva. La primera vez arranca de una copia del de hoy: las mismas coordenadas
    valen en los dos mundos, porque lo de hoy no se movió (O2‑B1: migrar el guardado sin mover lo de hoy) */
 let ranuraActual = '';
-/* un mundo con otro mapa (el valle, F3) trae el progreso pero no el lugar: posicionPropia hace que la copia del guardado de
-   hoy llegue sin posición, y el juego arranca en el inicio de ese mundo */
-let posicionPropia = false;
-export function ranura(nombre = '', { posicionPropia: propia = false } = {}) { ranuraActual = nombre ? '.' + nombre : ''; posicionPropia = !!(nombre && propia); return CLAVE + ranuraActual; }
+export function ranura(nombre = '') { ranuraActual = nombre ? '.' + nombre : ''; return CLAVE + ranuraActual; }
 const clave = () => CLAVE + ranuraActual;
 export function cargar(almacen = globalThis.localStorage) {
   let dato = null;
-  try {
-    const propio = almacen.getItem(clave());
-    dato = JSON.parse(propio || (ranuraActual ? almacen.getItem(CLAVE) : null) || 'null');
-    if (!propio && posicionPropia && dato) dato.pos = null;
-  } catch (e) { dato = null; }
+  try { dato = JSON.parse(almacen.getItem(clave()) || (ranuraActual ? almacen.getItem(CLAVE) : null) || 'null'); } catch (e) { dato = null; }
   const e = mezclar(BASE, dato);
   if (!e.creado) e.creado = Date.now();
   if (!e.comprados.includes('foot')) e.comprados.unshift('foot');

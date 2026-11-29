@@ -14,7 +14,7 @@ try { createRequire(import.meta.url).resolve('playwright'); hayNavegador = true;
 pasos.push(['mundo/orbe/expansion-v2/validar-mundo.mjs']);
 /* el valle (F3‑B1): el Centro craqueado del Motor del Valle; sin los datos de BicicletasUno al lado, valida lo guardado */
 pasos.push(['mundo/valle/validar.mjs', 'centro']);
-if (hayNavegador && !process.argv.includes('--sin-navegador')) pasos.push(['juego/pruebas/navegador.mjs'], ['juego/pruebas/orbe-ii.mjs']);
+if (hayNavegador && !process.argv.includes('--sin-navegador')) pasos.push(['juego/pruebas/navegador.mjs'], ['juego/pruebas/orbe-ii.mjs'], ['juego/pruebas/viajes.mjs']);
 else console.log('· la prueba del navegador se salta (' + (hayNavegador ? '--sin-navegador' : 'no está Playwright') + ')');
 pasos.unshift(['mundo/orbe/diseno/validar.mjs']);
 for (const args of pasos) {

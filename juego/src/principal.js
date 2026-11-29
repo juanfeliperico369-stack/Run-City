@@ -31,13 +31,16 @@ const C = '../contenido/run-city/';
 const MUNDOS = {
   'orbe-ii': { base: '../mundo/orbe/expansion-v2/ciudad/', nombre: 'Orbe II (prototipo)' },
   /* F3: las primeras zonas del valle, craqueadas del Motor del Valle (mundo/valle/craquear.mjs); otro mapa: no hereda el lugar */
-  valle: { base: '../mundo/valle/centro/', nombre: 'El valle · el Centro (prueba de la F3)', posicionPropia: true, radio: [340, 440] }
+  valle: { base: '../mundo/valle/centro/', nombre: 'El valle · el Centro (prueba de la F3)', compartido: true, campoPos: 'posValle', radio: [340, 440] }
 };
 async function elegirMundo() {
-  const id = new URLSearchParams(location.search).get('mundo');
+  /* el mundo: el de la dirección (?mundo=…) o, sin ella, aquel donde quedó el repartidor (F3: después de un viaje se sigue allá) */
+  let id = new URLSearchParams(location.search).get('mundo');
+  if (!id) try { id = JSON.parse(localStorage.getItem(G.CLAVE) || 'null')?.mundo; } catch (e) { id = null; }
   if (!MUNDOS[id]) return null;
   try { const r = await fetch(MUNDOS[id].base + 'indice.json', { method: 'HEAD' }); if (!r.ok) throw new Error(String(r.status)); } catch (e) { return null; }
-  G.ranura(id, { posicionPropia: !!MUNDOS[id].posicionPropia }); return id;
+  if (!MUNDOS[id].compartido) G.ranura(id);   // Orbe II (prueba) guarda aparte; el valle comparte el progreso (F3)
+  return id;
 }
 
 async function iniciar() {
@@ -75,7 +78,8 @@ async function iniciar() {
   /* el valle (F3): sin mar alrededor (el borde de la zona es tierra), sin el prólogo de Orbe y con su propio inicio */
   const enValle = indice.tipo === 'valle';
   if (enValle && mundo.mar) mundo.mar.visible = false;
-  const inicio = guardado.pos || (enValle ? indice.inicio.posicion : prologo.inicio.posicion);
+  const campoPos = MUNDOS[mundoId]?.campoPos || 'pos';   // cada mundo guarda su lugar (pos en Orbe, posValle en el valle)
+  const inicio = guardado[campoPos] || (enValle ? indice.inicio.posicion : prologo.inicio.posicion);
   await mundo.asegurar(inicio[0], inicio[1]);
   /* el ambiente (el día y la noche, el tiempo y las luces de verdad) y la vida (palomas, gaviotas y partículas) */
   const ambiente = new Ambiente({ escena, sol, hemi, mundo, calidad, hora: guardado.hora, semilla: 7 });
@@ -162,7 +166,7 @@ async function iniciar() {
   const salirBolsillo = () => { if (!bolsillo) return; bolsillo = false; document.body.classList.remove('bolsillo'); render.setPixelRatio(pixelNormal); tam(); CORTE.uActivo.value = 1; };
 
   let pausado = true, enPortada = true, menosMovimiento = guardado.ajustes.menosMovimiento;
-  const guardar = () => { guardado.hora = Math.round(ambiente.hora * 100) / 100; guardado.vehiculo = jugador.id; guardado.pos = [Math.round(jugador.e.x * 10) / 10, Math.round(jugador.e.z * 10) / 10]; G.guardar(guardado); };
+  const guardar = () => { guardado.hora = Math.round(ambiente.hora * 100) / 100; guardado.vehiculo = jugador.id; guardado[campoPos] = [Math.round(jugador.e.x * 10) / 10, Math.round(jugador.e.z * 10) / 10]; G.guardar(guardado); };
   const tocarCamara = ({ giro = 0, inclinar = 0, zoom = 0, centrar = false, perspectiva = false }) => {
     if (centrar) { if (s5) camara.centrar(); else { camara.yaw = -jugador.e.rumbo; camara.pausaManualSeg = 0; if ('pitchOffset' in camara) camara.pitchOffset = 0; } return; }
     if (perspectiva) {
@@ -219,7 +223,19 @@ async function iniciar() {
   let ultimaCiclovia = null, tCiclovia = -9;
   const GRACIA_S = 1.0;
   const cicloviaAMano = () => mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5) || (tJuego - tCiclovia < GRACIA_S ? ultimaCiclovia : null);
-  const accion = () => { if (carrera.activa) carrera.salir('tú decidiste salir'); else { const c = cicloviaAMano(); if (c) carrera.entrar(c); } };
+  /* F3‑B2 · los viajes: en Orbe, el vuelo sale de la Terminal del Aeropuerto; en el valle, mientras el Motor del Valle no traiga
+     Rionegro, se llega y se vuelve en el bus del aeropuerto, que en Medellín sale del Centro, junto al Hotel Nutibara. Se guarda
+     el lugar del mundo que se deja, el progreso sigue siendo uno y la página se vuelve a armar en el otro mundo */
+  const PUERTAS = { orbe: { en: [2595, 880], radio: 55, texto: '✈ Volar al valle', destino: 'valle', aviso: '✈ Orbe → Rionegro · el vuelo de EMSAY' }, valle: { en: null, radio: 45, texto: '🚌 Bus al aeropuerto · volver a Orbe', destino: 'orbe', aviso: '🚌 Al aeropuerto de Rionegro y ✈ de vuelta a Orbe' } };
+  const puerta = PUERTAS[enValle ? 'valle' : mundoId ? null : 'orbe'];
+  if (puerta && enValle) puerta.en = indice.inicio.posicion;
+  const enPuerta = () => !!puerta && !carrera.activa && Math.hypot(jugador.e.x - puerta.en[0], jugador.e.z - puerta.en[1]) < puerta.radio;
+  const viajar = () => {
+    guardar(); guardado.mundo = puerta.destino; G.guardar(guardado); pausar(true); hud.carga(puerta.aviso, 0.6);
+    const q = new URLSearchParams(location.search); q.set('mundo', puerta.destino);
+    setTimeout(() => { location.search = q.toString(); }, 1600);
+  };
+  const accion = () => { if (enPuerta()) viajar(); else if (carrera.activa) carrera.salir('tú decidiste salir'); else { const c = cicloviaAMano(); if (c) carrera.entrar(c); } };
   entrada.alTecla = (k) => { if (postal) { if (k === 'KeyP' || k === 'Escape') salirPostal(); return; } if (k === 'KeyV') siguienteVehiculo(); if (k === 'KeyP' || k === 'Escape') { if (hud.panelAbierto) hud.cerrarPanel(); else if (!enPortada) abrirPausa(); } if (k === 'KeyR') accion(); };
   Object.assign(hud, {});
   $('b-pausa').onclick = abrirPausa; $('b-camara').onclick = () => tocarCamara({ centrar: true }); $('b-vehiculo').onclick = () => { pausar(true); abrirGaraje(() => pausar(false)); };
@@ -296,7 +312,7 @@ async function iniciar() {
         const justo = !carrera.activa && mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5);
         if (justo) { ultimaCiclovia = justo; tCiclovia = tJuego; }
         const cerca = !carrera.activa && (justo || (tJuego - tCiclovia < GRACIA_S ? ultimaCiclovia : null));
-        hud.accion(carrera.activa ? '✕ Salir de la carrera' : cerca ? '➜ Seguir la ciclorruta' : null);
+        hud.accion(carrera.activa ? '✕ Salir de la carrera' : enPuerta() ? puerta.texto : cerca ? '➜ Seguir la ciclorruta' : null);
         sonido.rodar(jugador.e.velocidad, jugador.perfil().pie);
       }
       ambiente.paso(dtAmb, mundo.zonaEn(p.x, p.z), { x: p.x, y: p.y, z: p.z, rumbo: jugador.e.rumbo, vehiculo: jugador.id }, Math.min(dtReal, 0.1));
@@ -323,7 +339,7 @@ async function iniciar() {
 
   /* para las pruebas honestas: el estado real del juego (nada se teletransporta desde aquí) */
   window.RUN_CITY = {
-    listo: true, motor: motor.origen, mundo: mundoId || 'orbe',
+    listo: true, motor: motor.origen, mundo: mundoId || 'orbe', puerta: () => (puerta ? { en: puerta.en, radio: puerta.radio, destino: puerta.destino, cerca: enPuerta() } : null),
     estado: () => ({
       listo: true, pausa: pausado, portada: enPortada, x: jugador.e.x, z: jugador.e.z, y: jugador.e.y, rumbo: jugador.e.rumbo, velocidad: jugador.e.velocidad, enSuelo: jugador.e.enSuelo,
       vehiculo: jugador.id, paginas: guardado.paginas, perdidas: guardado.perdidas.length, pistas: guardado.pistas.length, pasos: bucle.pasos, fps, camara: { yaw: camara.yaw, zoom: camara.zoom, x: camara3.position.x, y: camara3.position.y, z: camara3.position.z, fov: camara3.fov },
