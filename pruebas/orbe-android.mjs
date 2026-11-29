@@ -111,9 +111,10 @@ try {
         const c=await conectar(url.href);
         try {
           await c.send('Runtime.enable');
-          const e=await c.evaluar(`JSON.stringify({href:location.href,ready:document.readyState,ua:navigator.userAgent,webgl2:!!document.createElement('canvas').getContext('webgl2'),texto:document.body?.innerText?.slice(0,400),principal:!!window.RUN_CITY,motor:!!window.RUN_CITY_MOTOR})`);
+          const e=await c.evaluar(`JSON.stringify({href:location.href,ready:document.readyState,ua:navigator.userAgent,webgl2:!!document.createElement('canvas').getContext('webgl2'),texto:document.body&&document.body.innerText?document.body.innerText.slice(0,400):'',compat:window.RUN_CITY_COMPAT||null,principal:!!window.RUN_CITY,motor:!!window.RUN_CITY_MOTOR})`);
           diagnostico.push({e,errores:[...c.errores]});if(diagnostico.length>8)diagnostico.shift();
           if(await c.evaluar('Boolean(window.RUN_CITY_MOTOR || window.RUN_CITY)')){cliente=c;break;}
+          if(await c.evaluar('Boolean(window.RUN_CITY_COMPAT && window.RUN_CITY_COMPAT.motivo)')){cliente=c;break;}
         } finally {if(cliente!==c)c.cerrar();}
       }
     }catch(e){console.log('Esperando target WebView: '+e.message);}
@@ -124,6 +125,13 @@ try {
   writeFileSync(join(directorio,'arranque-webview.json'),JSON.stringify({webview,diagnostico},null,2));
   if(!cliente)throw Error('WebView sin juego: '+JSON.stringify(targets.map(t=>({type:t.type,url:t.url?.slice(0,240)})))+' ('+webview+')');
   await cliente.send('Runtime.enable');
+  const compat=await cliente.evaluar('window.RUN_CITY_COMPAT || null');
+  if(compat&&compat.motivo){
+    const texto=await cliente.evaluar("(document.getElementById('carga-texto')||document.getElementById('cargaTexto')).textContent");
+    assert.match(texto,/WebGL 2/);assert.match(texto,/Actualiza Android System WebView/);
+    writeFileSync(join(directorio,'compatibilidad.json'),JSON.stringify({api,webview,compat,texto,jugable:false},null,2));
+    throw Error('WebView incompatible; el aviso funciona, pero este emulador no certifica juego: '+compat.motivo);
+  }
   // Probar la escena principal que abre la APK, no saltar a una demo para pasar.
   const principal=await cliente.evaluar('Boolean(window.RUN_CITY)');
   const expr=principal?'window.RUN_CITY.estado()':'window.RUN_CITY_MOTOR.estado()';

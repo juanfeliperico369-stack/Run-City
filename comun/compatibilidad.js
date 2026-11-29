@@ -1,0 +1,29 @@
+/* Arranque clásico ES5: un WebView antiguo no debe quedar eternamente en Cargando.
+   No transpila Three ni promete que un WebView sin WebGL2 pueda jugar. */
+(function () {
+  'use strict';
+  var cargador = document.currentScript, entrada = cargador.getAttribute('data-entrada');
+  var estado = { listo: false, motivo: '', webgl2: false, modulos: false };
+  function fallo(motivo) {
+    estado.motivo = motivo; estado.listo = false;
+    var aviso = document.getElementById('carga-texto') || document.getElementById('cargaTexto');
+    var carga = document.getElementById('carga');
+    if (carga) carga.hidden = false;
+    if (aviso) aviso.textContent = 'Run City necesita un navegador actualizado con WebGL 2. ' + motivo + ' Actualiza Android System WebView o Chrome y vuelve a abrir el juego.';
+  }
+  window.RUN_CITY_COMPAT = estado;
+  try {
+    estado.modulos = 'noModule' in document.createElement('script') && !!window.Promise && !!window.Map && !!window.fetch && !!window.URLSearchParams;
+    if (!estado.modulos) return fallo('Este navegador no admite los módulos modernos de JavaScript.');
+    // El código del motor utiliza encadenamiento opcional, nullish y campos modernos.
+    if (!new Function('var a={x:1}; return (a?.x ?? 0)===1;')()) return fallo('JavaScript del navegador es demasiado antiguo.');
+    var canvas = document.createElement('canvas'), gl = canvas.getContext('webgl2');
+    estado.webgl2 = !!gl;
+    if (!gl) return fallo('WebGL 2 no está disponible.');
+    var ext = gl.getExtension('WEBGL_lose_context'); if (ext) ext.loseContext();
+    var script = document.createElement('script');
+    script.type = 'module'; script.src = entrada;
+    script.onerror = function () { fallo('No se pudo iniciar el módulo del juego.'); };
+    estado.listo = true; document.body.appendChild(script);
+  } catch(e) { fallo('El entorno no cumple los requisitos de ejecución.'); }
+}());
