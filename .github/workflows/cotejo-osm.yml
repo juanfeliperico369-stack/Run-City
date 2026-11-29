@@ -1,8 +1,6 @@
 name: X-1 · Cotejo ciclorrutas Centro
 on:
   workflow_dispatch:
-  pull_request:
-    paths: ['mundo/tuberia/cotejar_osm.py','mundo/tuberia/centro-ciclo.overpassql','.github/workflows/cotejo-osm.yml']
 permissions:
   contents: read
 jobs:

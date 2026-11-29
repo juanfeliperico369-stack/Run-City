@@ -9,7 +9,10 @@ class Entrada(unittest.TestCase):
     with tempfile.TemporaryDirectory() as d:
         r=Path(d);dest=r/entrada;dest.mkdir(parents=True);(dest/'index.html').write_text('juego')
         (r/'index.html').write_text('<meta http-equiv="refresh" content="0; url='+entrada+'"><a href="'+entrada+'">Entrar</a>')
+        (r/'VERSION.txt').write_text('Run-City=prueba\narmado=antigua\n')
         m.ajustar(r)
+        self.assertRegex((r/'VERSION.txt').read_text(),r'armado=[a-f0-9]{20}')
+        self.assertIn('entrada_android='+entrada+'index.html',(r/'VERSION.txt').read_text())
         html=(r/'index.html').read_text()
         self.assertIn('url='+entrada+'index.html"',html)
         self.assertIn('href="'+entrada+'index.html"',html)

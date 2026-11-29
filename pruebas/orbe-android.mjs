@@ -117,7 +117,7 @@ try {
   }
   const webview=shell('dumpsys','webviewupdate').match(/Current WebView package[^\n]+/i)?.[0]||'proveedor desconocido';
   console.log('WebView: '+webview);
-  if(!cliente)throw Error('WebView sin juego: '+JSON.stringify(targets.map(t=>({type:t.type,url:t.url})))+' ('+webview+')');
+  if(!cliente)throw Error('WebView sin juego: '+JSON.stringify(targets.map(t=>({type:t.type,url:t.url?.slice(0,240)})))+' ('+webview+')');
   await cliente.send('Runtime.enable');
   // Probar la escena principal que abre la APK, no saltar a una demo para pasar.
   const principal=await cliente.evaluar('Boolean(window.RUN_CITY)');
