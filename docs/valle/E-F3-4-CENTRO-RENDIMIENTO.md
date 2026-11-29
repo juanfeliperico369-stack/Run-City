@@ -10,3 +10,5 @@ Run 46294457524: baja/Maqueta pasó (28 llamadas P95, 29 máximas; 190583 trián
 - centro (baja, cercano): 29 llamadas P95, 195583 triángulos P95, 67 MB heap JS, 4.64 FPS simulados, 25.26 m desplazados.
 - centro (baja, maqueta): 29 llamadas P95, 195583 triángulos P95, 67 MB heap JS, 4.47 FPS simulados, 25.45 m desplazados.
 Todos cumplen la puerta de 45 llamadas P95. FPS físicos y RAM total no acreditados. Se actualiza la rama al nuevo acto 1 de Claude B (4f6be74) y se repite la medición sin modificar el gameplay.
+
+Relevo 8b6af23: Claude B corrigió el nombre e ID de la parada de autobuses a parada_berrio. La medición se actualiza al índice vigente, sin cambiar la posición por una inventada.

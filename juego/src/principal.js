@@ -32,7 +32,7 @@ const C = '../contenido/run-city/';
 const MUNDOS = {
   'orbe-ii': { base: '../mundo/orbe/expansion-v2/ciudad/', nombre: 'Orbe II (prototipo)' },
   /* F3: las primeras zonas del valle, craqueadas del Motor del Valle (mundo/valle/craquear.mjs); otro mapa: no hereda el lugar */
-  valle: { base: '../mundo/valle/llegada/', nombre: 'El valle · Las Palmas y el Centro (F3)', compartido: true, campoPos: 'posValle', radio: [340, 440] }
+  valle: { base: '../mundo/valle/llegada/', nombre: 'el Valle de Aburrá', compartido: true, campoPos: 'posValle', radio: [340, 440] }
 };
 async function elegirMundo() {
   /* el mundo: el de la dirección (?mundo=…) o, sin ella, aquel donde quedó el repartidor (F3: después de un viaje se sigue allá) */
@@ -122,7 +122,7 @@ async function iniciar() {
   sonido.activar(guardado.ajustes.sonido);
   const coleccionables = new Coleccionables({ escena, mundo, prologo, guardado });
   /* F3: lo propio del valle (Las Bicis, El Transporte Público y el Señor Lugares), con el guion de la llegada de Gemini */
-  const [guionValle, acto1] = enValle ? await Promise.all([json(C + 'guion-valle-guatape-extendido.json').then(g => g.lineas || []).catch(() => []), json(C + 'acto1-valle.json').catch(() => null)]) : [[], null];
+  const [guionValle, acto1] = enValle ? await Promise.all([json(C + 'guion-valle-guatape-extendido.json').then(g => g.lineas || []).catch(() => []), json(C + 'acto1-llegada.json').catch(() => null)]) : [[], null];
   const valle = enValle ? new Valle({ indice, guardado, hud, guion: guionValle, acto: acto1, alGuardar: () => G.guardar(guardado) }) : null;
   /* las 3 monedas del valle (§ 14): Páginas, Hojas y Créditos; las estrellas son el prestigio de Orbe y se quedan allá */
   if (enValle) { document.body.classList.add('en-valle'); for (const m of document.querySelectorAll('.moneda.hojas, .moneda.creditos')) m.hidden = false; document.querySelector('.moneda.estrellas').hidden = true; }
@@ -230,10 +230,10 @@ async function iniciar() {
   const GRACIA_S = 1.0;
   const cicloviaAMano = () => mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5) || (tJuego - tCiclovia < GRACIA_S ? ultimaCiclovia : null);
   /* F3‑B2 · los viajes: en Orbe, el vuelo sale de la Terminal del Aeropuerto; en el valle, mientras el Motor del Valle no traiga
-     Rionegro, se llega y se vuelve en el bus del aeropuerto, que en Medellín sale del Centro, junto al Hotel Nutibara. Se guarda
+     Rionegro, se llega y se vuelve en el bus del aeropuerto, que en Medellín sale del Centro, a dos cuadras del Parque Berrío. Se guarda
      el lugar del mundo que se deja, el progreso sigue siendo uno y la página se vuelve a armar en el otro mundo */
   /* las puertas: en Orbe, la terminal; en el valle, las del índice (el Alto de Las Palmas, donde deja el bus del aeropuerto, y
-     la parada del Hotel Nutibara en el Centro), todas de vuelta a Orbe */
+     la parada de los buses al aeropuerto, junto al Parque Berrío), todas de vuelta a Orbe */
   const puertas = enValle ? (indice.puertas || [{ posicion: indice.inicio.posicion }]).map(pu => ({ en: pu.posicion, nombre: pu.nombre, radio: 45, texto: '🚌 Volver a Orbe', destino: 'orbe', aviso: '🚌 Al aeropuerto de Rionegro y ✈ de vuelta a Orbe' }))
     : mundoId ? [] : [{ en: [2595, 880], nombre: 'Terminal del Aeropuerto de Orbe', radio: 55, texto: '✈ Volar al valle', destino: 'valle', aviso: '✈ Orbe → Rionegro · el vuelo de EMSAY · la bajada por Las Palmas' }];
   const puertaCerca = () => carrera.activa ? null : puertas.find(pu => Math.hypot(jugador.e.x - pu.en[0], jugador.e.z - pu.en[1]) < pu.radio) || null;

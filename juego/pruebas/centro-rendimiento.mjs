@@ -6,7 +6,7 @@ const {chromium}=createRequire(import.meta.url)('playwright');
 const calidad=process.argv[2]||'baja',perspectiva=process.argv[3]||'maqueta',out=process.argv[4]||'evidencia-centro';
 assert.ok(['baja','media'].includes(calidad)&&['maqueta','cercano'].includes(perspectiva));fs.mkdirSync(out,{recursive:true});
 const indice=JSON.parse(fs.readFileSync(new URL('../../mundo/valle/llegada/indice.json',import.meta.url),'utf8'));
-const centro=indice.puertas.find(p=>p.id==='nutibara');assert.ok(centro);
+const centro=indice.puertas.find(p=>p.id==='parada_berrio');assert.ok(centro);
 const srv=await servir(0);let nav;const errores=[];let evidencia={calidad,perspectiva,viewport:[412,860],cpu:4,render:'SwiftShader',fisico:false,origen:centro.posicion};
 const pct=(a,p)=>{const s=[...a].sort((x,y)=>x-y);return s[Math.min(s.length-1,Math.ceil(s.length*p)-1)];};
 try{

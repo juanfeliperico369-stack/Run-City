@@ -64,14 +64,14 @@
    "nota": "donde empieza la bajada: hasta aquí llega el bus del aeropuerto de Rionegro mientras el Motor del Valle no traiga Rionegro"
   },
   {
-   "id": "nutibara",
-   "nombre": "La parada del Hotel Nutibara · el bus del aeropuerto",
+   "id": "parada_berrio",
+   "nombre": "La parada de los buses al aeropuerto · Parque Berrío",
    "posicion": [
     1296.09,
     11243.04
    ],
    "altura_m": 1482.88,
-   "nota": "en Medellín, los buses al aeropuerto salen del Centro, junto al Hotel Nutibara"
+   "nota": "en Medellín, los buses al aeropuerto de Rionegro salen del Centro, a dos cuadras del Parque Berrío"
   }
  ],
  "estaciones": [
