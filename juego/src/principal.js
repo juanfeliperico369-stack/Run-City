@@ -295,7 +295,7 @@ async function iniciar() {
         Object.assign(camara2d, { top: alto / 2, bottom: -alto / 2, left: -alto * asp / 2, right: alto * asp / 2 });
         camara2d.position.set(p.x, p.y + 150, -p.z); camara2d.lookAt(p.x, p.y, -p.z); camara2d.updateProjectionMatrix();
       }
-      gps.paso(Math.min(dtReal,.1),[p.x,p.z],jugador.e.rumbo,!enPortada&&!postal&&!bolsillo&&!carrera.activa&&!racha.activa);
+      gps.paso(Math.min(dtReal,.1),[p.x,p.z],jugador.e.rumbo,!enPortada&&!postal&&!bolsillo&&!carrera.activa&&!racha.activa,pausado);
       cine.paso(dtAmb, { x:p.x, z:p.z, velocidad:jugador.e.velocidad }, ambiente, { bolsillo, menosMovimiento });
       render.render(escena, bolsillo ? camara2d : camara3);
     }

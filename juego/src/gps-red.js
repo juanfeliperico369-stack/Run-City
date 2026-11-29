@@ -36,8 +36,39 @@ export class RedGPS{
   return {puntos,metros:largo(puntos),acceso_inicio:A.m,acceso_destino:B.m,destino:B.q};
  }
 }
-export function progreso(r,p){
- if(!r||r.puntos.length<2)return {restante:0,desvio:r?d(p,r.destino):Infinity,proximo:r?.destino};
- let m=null,ac=0;for(let i=0;i<r.puntos.length-1;i++){const a=r.puntos[i],b=r.puntos[i+1],v=proyectar(p,a,b),L=d(a,b);if(!m||v.m<m.desvio)m={desvio:v.m,restante:Math.max(0,r.metros-ac-v.t*L),proximo:b,indice:i};ac+=L;}
+// Seguimiento métrico de la polilínea: la proyección devuelve distancia acumulada.
+export function progreso(r,p,anterior=null){
+ if(!r||r.puntos.length<2)return {restante:0,avance:0,desvio:r?d(p,r.destino):Infinity,proximo:r?.destino,indice:0,q:r?.destino};
+ let m=null,ac=0;
+ for(let i=0;i<r.puntos.length-1;i++){
+  const a=r.puntos[i],b=r.puntos[i+1],v=proyectar(p,a,b),L=d(a,b),avance=ac+v.t*L;
+  // Sólo desempatar pasos prácticamente iguales por continuidad, no ocultar una desviación real.
+  if(!m||v.m<m.desvio-.25||(Math.abs(v.m-m.desvio)<=.25&&Number.isFinite(anterior)&&Math.abs(avance-anterior)<Math.abs(m.avance-anterior)))m={desvio:v.m,restante:Math.max(0,r.metros-avance),avance,proximo:b,indice:i,q:v.q};
+  ac+=L;
+ }
  return m;
 }
+const ang=(a,b)=>Math.atan2(b[0]-a[0],b[1]-a[1]);
+const diferencia=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
+export function instruccion(r,p,rumbo,g=progreso(r,p)){
+ if(!r||!g.q)return {tipo:'sin-ruta',texto:'Sin ruta',metros:0};
+ if(g.restante<=8&&d(p,r.destino)<=8)return {tipo:'llegada',texto:'Llegaste al acceso',metros:0};
+ const dif=diferencia(ang(p,g.q),rumbo);
+ if(g.desvio>12)return {tipo:'acceso',texto:Math.abs(dif)>2.3?'Da la vuelta hacia la ruta':dif>.55?'Acércate por la derecha':dif<-.55?'Acércate por la izquierda':'Acércate a la ruta',metros:Math.round(g.desvio)};
+ const pts=r.puntos;let acum=0,desde=g.q;
+ // Buscar un cambio de rumbo significativo por delante, no cada vértice de una curva suave.
+ for(let i=g.indice;i<pts.length-1;i++){
+  const b=pts[i+1];acum+=d(desde,b);desde=b;
+  if(i+2>=pts.length)break;
+  const antes=pts[Math.max(g.indice,i-1)],despues=pts[Math.min(pts.length-1,i+3)];
+  if(d(antes,b)<.01||d(b,despues)<.01)continue;
+  const delta=diferencia(ang(b,despues),ang(antes,b));
+  if(Math.abs(delta)>.65){
+   const tipo=Math.abs(delta)>2.5?'retorno':delta>0?'derecha':'izquierda',giro=tipo==='retorno'?'Da la vuelta':tipo==='derecha'?'Gira a la derecha':'Gira a la izquierda';
+   return {tipo,metros:Math.round(acum),texto:acum<15?giro:'En '+Math.round(acum)+' m, '+giro.toLowerCase()};
+  }
+  if(acum>160)break;
+ }
+ return {tipo:'recto',texto:g.restante<30?'Acceso al destino cerca':'Sigue por la ruta',metros:Math.round(g.restante)};
+}
+export function rutaRestante(r,g){return r&&g?.q?[g.q,...r.puntos.slice(g.indice+1)]:r?.puntos||[];}

@@ -1,4 +1,4 @@
-import assert from 'node:assert/strict';import {RedGPS,progreso} from '../juego/src/gps-red.js';
+import assert from 'node:assert/strict';import {RedGPS,progreso,instruccion,rutaRestante} from '../juego/src/gps-red.js';
 const t=(id,a,b,pts)=>({id,desde:a,hasta:b,puntos:pts,red:'vial'});
 const g=new RedGPS([{tramos:[t('ab','a','b',[[0,0],[100,0]]),t('bc','b','c',[[100,0],[100,100]]),t('cd','c','d',[[100,100],[0,100]]),t('xy','x','y',[[500,0],[600,0]])]}]);
 let r=g.ruta([20,3],[80,2]);assert.equal(r.metros,60);assert.deepEqual(r.puntos,[[20,0],[80,0]]);
@@ -21,3 +21,13 @@ for(const h of mapa.hitos){
 }
 assert.ok(validas>=10&&distante>=1,'Debe haber lugares conectados a más de 1 km');
 console.log('GPS-ORBE '+JSON.stringify({sectores:idx.sectores.length,tramos:mapa.tramos.length,hitos:mapa.hitos.length,accesibles:validas,distantes:distante}));
+
+const rr=g.ruta([20,0],[20,100]);
+const a=progreso(rr,[70,0]);assert.equal(a.avance,50);assert.equal(a.restante,210);
+assert.deepEqual(rutaRestante(rr,a)[0],[70,0]);
+assert.equal(instruccion(rr,[70,0],Math.PI/2,a).tipo,'izquierda');
+const off=progreso(rr,[20,-20]);assert.equal(instruccion(rr,[20,-20],0,off).tipo,'acceso');
+assert.equal(instruccion(rr,[20,100],0).tipo,'llegada');
+const one=new RedGPS([{tramos:[{...t('ab','a','b',[[0,0],[100,0]]),sentido:'unico'}]}]);
+assert.equal(one.ruta([80,0],[20,0]),null);assert.equal(one.ruta([20,0],[80,0]).metros,60);
+console.log('GPS: avance, anticipación de giro, acceso, llegada y sentido único aprobados');
