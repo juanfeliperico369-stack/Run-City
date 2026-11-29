@@ -16,6 +16,7 @@
      - `14:00 – 19:00` **Mercado de las Pulgas** (`kiko`, `ollie`);
      - `19:00 – 05:00` **Edición nocturna** (`pati` en Avenida Neón y `cometa` en Puerto Nórdico, con farola del vehículo y papeles luminosos en 3D sin pintar el suelo).
    - Incluye `32` líneas de diálogo breves (`≤ 110` caracteres, español de Colombia, todo público, `0` marcas/IA) y premios exclusivos de Orbe (solo **páginas** + **`+1 ★`** la primera vez).
+   - **Respuesta directa al contraste automático de Eón (`76e4bc1` · `contrastar-ronda.mjs`):** reubicados `gus` a `[1315, 1102]` (fuera de la huella `kilometro_cero` y a `4,07 m` de `c924`) y `tito` a `[2160, 1236]` (`8,13 m` de `c919` en `E2`), logrando **`8/8` mentores con `0` avisos (`mentores_con_avisos: 0`)** y `17/17` arquetipos válidos sobre `mundo/orbe/ciudad/`.
 
 2. **`B‑P5` · Los 5 arquetipos de manejo y 3 barras de garaje ([`contenido/run-city/arquetipos-vehiculos.json`](../../contenido/run-city/arquetipos-vehiculos.json)):**
    - Enlazado 1:1 con los `17` IDs de `contenido/run-city/vehiculos.json` más los `4` acuáticos de Guatapé (`F4`), repartidos en `agil_callejon`, `veloz_recta`, `trepador_lomas`, `derrapador_estable` y `acuatico_guatape`, con `3` barras (`velocidad`, `giro`, `estabilidad` en escala `1..10`), frase táctil de 1 línea y parámetros de referencia (`inclinacion_curva_deg`, `retencion_deslizamiento`, `empuje_loma`, `factor_derrape`).
