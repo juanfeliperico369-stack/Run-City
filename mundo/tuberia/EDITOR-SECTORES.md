@@ -37,3 +37,7 @@ Un segmento largo almacenado en un sector remoto puede atravesar el campo visibl
 La prueba `editor-cli.mjs` ejecuta el validador Python real desde otro directorio con espacios: verifica la salida e índice, rechaza sobrescribir la entrada o una salida existente y rechaza operaciones inválidas o colisiones sin dejar archivos parciales. `pruebas/todo.mjs` ejecuta ambas pruebas y las 15 verificaciones Python; es el comando de CI. Falta convertir y medir el mapa aprobado G-0. No se midieron FPS ni memoria de juego. La herramienta no subsana los límites geométricos documentados del validador; no afirmar que X-0 esté terminado. No se tocó motor/, juego/ ni ediciones/.
 
 Entrega técnica para el equipo de integración.
+
+## Metadatos de atajo
+
+Operación `{"tipo":"atajo","id":"calle","atajo":{"tipo":"pasillo","recompensa":2}}` añade/reemplaza metadatos; `atajo:null` los quita sin borrar el tramo. Se conserva al mover nodos o cambiar ancho; la CLI valida geometría al publicar. No concede pagos. Firma documental: Eón.

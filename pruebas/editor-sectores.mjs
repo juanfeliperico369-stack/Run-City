@@ -20,6 +20,10 @@ function pruebas(){
     ["rechaza superposición",()=>{const a=crear();a[1].origen=[0,0];falla(()=>construirIndice(a),"superpuestos");}],
     ["rechaza ID de archivo inseguro",()=>{const a=crear();a[0].id="../x";falla(()=>construirIndice(a),"inseguro");}],
     ["rechaza nodo inexistente",()=>{const a=crear();a[2].nodos=[];falla(()=>construirIndice(a),"Extremo ausente");}],
+    ["atajo editable e inmutable",()=>{const a=crear(),meta={tipo:"pasillo",recompensa:2};const b=editar(a,[{tipo:"atajo",id:"c",atajo:meta},{tipo:"ancho",id:"c",ancho_m:3}]);iguales(b[0].tramos[0].atajo,meta);meta.recompensa=3;iguales(b[0].tramos[0].atajo.recompensa,2);exigir(!("atajo" in a[0].tramos[0]),"Mutó fuente");iguales(construirIndice(a),construirIndice(b));}],
+    ["atajo se conserva al mover nodo",()=>{const a=crear();a[0].tramos[0].atajo={tipo:"rampa",recompensa:1.5};const b=editar(a,[{tipo:"mover-nodo",id:"a",posicion:[260,20],altura_m:10}]);iguales(b[0].tramos[0].atajo,a[0].tramos[0].atajo);}],
+    ["quita atajo sin quitar tramo",()=>{const a=crear();a[0].tramos[0].atajo={tipo:"plaza",recompensa:3};const b=editar(a,[{tipo:"atajo",id:"c",atajo:null}]);exigir(!("atajo" in b[0].tramos[0]),"No quitó metadato");iguales(b[0].tramos[0].puntos,a[0].tramos[0].puntos);}],
+    ["rechaza atajo mal formado",()=>{for(const atajo of [undefined,[],{}, {tipo:"tunel",recompensa:2},{tipo:"plaza",recompensa:true},{tipo:"plaza",recompensa:4},{tipo:"plaza",recompensa:2,extra:1}])falla(()=>editar(crear(),[{tipo:"atajo",id:"c",atajo}]),"Atajo inválido");falla(()=>editar(crear(),[{tipo:"atajo",id:"x",atajo:null}]),"Tramo inexistente");}],
     ["orden determinista",()=>{const a=crear();iguales(construirIndice(a),construirIndice(a.reverse()));}]
   ];
   for(const [nombre,fn] of tests){fn();}return tests.map(([n])=>n);
