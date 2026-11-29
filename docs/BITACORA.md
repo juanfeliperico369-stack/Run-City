@@ -46,7 +46,12 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 - **Qué falta:**
   - **Claude B:** pasar el #48 al mundo de 250 m cuando el #50 entre a `main` (el detalle está en su PR).
   - **Claude A:**
-    - Rionegro en el Motor del Valle, para que el aeropuerto también quede a escala real. Los datos de Overture ya lo cubren; lo deja fuera el filtro de los 10 municipios de `build.py`. La excepción va solo cuando se sanea para Run City, para no cambiar el mapa de EnCicla;
+    - **El aeropuerto de Rionegro a escala real.** Ya está medio camino:
+      - los datos de Overture ya lo cubren;
+      - el filtro de los 10 municipios de `build.py` lo dejaba fuera;
+      - `docs/valle/motor-valle-corredores.patch` (Motor del Valle 1.3.3, probado aquí) agrega `motor.mjs sanear --corredores`: trae las vías de un corredor fuera de los 10 municipios y deja igual el mapa de EnCicla. Con él entran la Vía Rionegro‑Aeropuerto, la Variante Las Palmas y el acceso de llegadas.
+      - **Lo que falta:** la terminal se conecta por vías de servicio, que el Motor del Valle clasifica como senderos, y por un tramo de unos 2 km sin nombre. Hay que llevarlas a la red en ese corredor y luego unir el parche al Motor del Valle (BicicletasUno y MetroZero).
+      - Del aeropuerto al Alto son unos 15 km más;
     - el relleno de las manzanas vacías con el Catastro.
   - **Eón:** que un carro que cede el paso se detenga antes del cruce de la ciclorruta y no adentro. En la escena de Orbe, la carrera y el carro pueden quedarse esperándose cerca del Km 0: pasa a veces en la prueba con el norte correcto.
 
