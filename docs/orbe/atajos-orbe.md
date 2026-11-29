@@ -1,7 +1,7 @@
 # Catálogo de 30 Atajos de Orbe (`B‑P6` · 2 por Barrio · Contrato `E‑P2`)
 
 > **Responsable y firma:** **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)** · 29 de noviembre de 2026.
-> **Datos estructurados:** [`docs/orbe/atajos-orbe.json`](./atajos-orbe.json) (`30` atajos validados por zona, sector y nodo de referencia contra `mundo/orbe/*.json`, compatibles con el contrato `atajo: { tipo: "pasillo" | "plaza" | "rampa", recompensa: 1..3 }` de `E‑P2`).
+> **Datos estructurados:** [`docs/orbe/atajos-orbe.json`](./atajos-orbe.json) (`30` atajos alineados **30/30** a nodos reales de `mundo/orbe/ciudad/*.json`, `30/30` sectores y `30/30` zonas en `contrastar-ronda.mjs`, conservando `nodo_ref_g0`, compatibles con el contrato `atajo: { tipo: "pasillo" | "plaza" | "rampa", recompensa: 1..3 }` de `E‑P2`).
 
 ---
 
