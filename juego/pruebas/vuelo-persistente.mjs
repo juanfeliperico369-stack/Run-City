@@ -1,0 +1,7 @@
+import assert from 'node:assert/strict';import {pendiente,prepararVuelo,resolverVuelo,distanciaRodada} from '../src/vuelo-persistente.js';
+const g={mundo:'orbe',vueloSecuencia:0,vuelo:{id:0,origen:'',destino:''},paginas:21,estrellas:4,pos:[1,2],posValle:null};let persistido;const save=x=>{persistido=JSON.parse(JSON.stringify(x));return true;};
+const antes=JSON.stringify(g);assert.equal(prepararVuelo(g,'orbe','valle',()=>false),false);assert.equal(JSON.stringify(g),antes);
+assert.ok(prepararVuelo(g,'orbe','valle',save));assert.equal(persistido.mundo,'orbe');assert.equal(pendiente(g).destino,'valle');assert.equal(prepararVuelo(g,'orbe','valle',save),false);assert.equal(resolverVuelo(g,'valle',()=>false),'error');assert.equal(g.mundo,'orbe');assert.equal(resolverVuelo(g,'orbe',save),'cancelado');
+assert.ok(prepararVuelo(g,'orbe','valle',save));assert.equal(resolverVuelo(g,'valle',save),'confirmado');assert.equal(g.mundo,'valle');assert.equal(g.estrellas,4);assert.equal(g.paginas,21);assert.ok(prepararVuelo(g,'valle','orbe',save));assert.equal(resolverVuelo(g,'orbe',save),'confirmado');
+const a={x:0,z:0,vehiculo:'bike',enSuelo:true,velocidad:8};assert.equal(distanciaRodada(a,{...a,x:0},1/60),0);assert.equal(distanciaRodada(a,{...a,x:.13},1/60),.13);assert.equal(distanciaRodada(a,{...a,x:100},1/60),0);assert.equal(distanciaRodada(a,{...a,x:.1,vehiculo:'foot'},1/60),0);
+console.log('✓ vuelo pendiente y distancia efectiva: sin premio por bloqueo o viaje artificial');

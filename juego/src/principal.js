@@ -16,6 +16,7 @@ import { Prologo } from './prologo.js';
 import { Carrera } from './carrera.js';
 import { Racha } from './racha.js';
 import * as G from './guardado.js';
+import {pendiente,prepararVuelo,resolverVuelo} from './vuelo-persistente.js';
 import { aplicarTema } from './tema.js';
 import { Ambiente } from './ambiente.js';
 import { Vida } from './vida.js';
@@ -37,9 +38,9 @@ const MUNDOS = {
 async function elegirMundo() {
   /* el mundo: el de la dirección (?mundo=…) o, sin ella, aquel donde quedó el repartidor (F3: después de un viaje se sigue allá) */
   let id = new URLSearchParams(location.search).get('mundo');
-  if (!id) try { id = JSON.parse(localStorage.getItem(G.CLAVE) || 'null')?.mundo; } catch (e) { id = null; }
+  if(!id)try{const g=JSON.parse(localStorage.getItem(G.CLAVE)||'null');id=pendiente(g)?.origen||g?.mundo;}catch(e){id=null;}
   if (!MUNDOS[id]) return null;
-  try { const r = await fetch(MUNDOS[id].base + 'indice.json', { method: 'HEAD' }); if (!r.ok) throw new Error(String(r.status)); } catch (e) { return null; }
+  try{const r=await fetch(MUNDOS[id].base+'indice.json',{method:'HEAD'});if(!r.ok)throw Error(String(r.status));}catch(e){if(id==='valle')throw Error('El Valle no está disponible: '+e.message);return null;}
   if (!MUNDOS[id].compartido) G.ranura(id);   // Orbe II (prueba) guarda aparte; el valle comparte el progreso (F3)
   return id;
 }
@@ -172,7 +173,7 @@ async function iniciar() {
   const salirBolsillo = () => { if (!bolsillo) return; bolsillo = false; document.body.classList.remove('bolsillo'); render.setPixelRatio(pixelNormal); tam(); CORTE.uActivo.value = 1; };
 
   let pausado = true, enPortada = true, menosMovimiento = guardado.ajustes.menosMovimiento;
-  const guardar = () => { guardado.hora = Math.round(ambiente.hora * 100) / 100; guardado.vehiculo = jugador.id; guardado[campoPos] = [Math.round(jugador.e.x * 10) / 10, Math.round(jugador.e.z * 10) / 10]; G.guardar(guardado); };
+  const guardar = () => { guardado.hora = Math.round(ambiente.hora * 100) / 100; guardado.vehiculo = jugador.id; guardado[campoPos] = [Math.round(jugador.e.x * 10) / 10, Math.round(jugador.e.z * 10) / 10]; return G.guardar(guardado); };
   const tocarCamara = ({ giro = 0, inclinar = 0, zoom = 0, centrar = false, perspectiva = false }) => {
     if (centrar) { if (s5) camara.centrar(); else { camara.yaw = -jugador.e.rumbo; camara.pausaManualSeg = 0; if ('pitchOffset' in camara) camara.pitchOffset = 0; } return; }
     if (perspectiva) {
@@ -239,22 +240,32 @@ async function iniciar() {
   const puertaCerca = () => carrera.activa ? null : puertas.find(pu => Math.hypot(jugador.e.x - pu.en[0], jugador.e.z - pu.en[1]) < pu.radio) || null;
   let puerta = null;
   const enPuerta = () => !!(puerta = puertaCerca());
-  const viajar = () => {
-    guardar(); guardado.mundo = puerta.destino; G.guardar(guardado); pausar(true); $('carga').hidden = false; hud.carga(puerta.aviso, 0.6);
-    const q = new URLSearchParams(location.search); q.set('mundo', puerta.destino);
-    setTimeout(() => { location.search = q.toString(); }, 1600);
+  let viajando=false;
+  const viajar=async()=>{
+    if(viajando||enMetro||!puerta)return;const {destino,aviso}=puerta,origen=mundoId||'orbe';viajando=true;pausar(true);
+    try{
+      const base=destino==='valle'?MUNDOS.valle.base:'../mundo/orbe/ciudad/';
+      const r=await fetch(base+'indice.json',{method:'HEAD'});if(!r.ok)throw Error('Destino sin datos');
+      if(!guardar()||!prepararVuelo(guardado,origen,destino,g=>G.guardar(g)))throw Error('No se pudo guardar el viaje');
+      $('carga').hidden=false;hud.carga(aviso,.6);const q=new URLSearchParams(location.search);q.set('mundo',destino);
+      setTimeout(()=>{location.search=q.toString();},1600);
+    }catch(e){viajando=false;pausar(false);$('carga').hidden=true;hud.avisar(e.message+'. Tu partida permanece en el origen.');}
   };
   /* El Transporte Público (F3): junto a una estación, el botón lleva a la siguiente de su línea; mientras tanto se carga el
      lugar de llegada y el jugador queda en la calle, junto a la estación */
   const estacionCerca = () => (valle && !carrera.activa ? valle.estacionCerca(jugador.e.x, jugador.e.z) : null);
   let enMetro = false;
   const tomarMetro = async est => {
-    const dest = valle.siguiente(est, true); if (!dest || enMetro) return;
-    enMetro = true; pausar(true); $('carga').hidden = false; hud.carga('🚇 ' + est.nombre + ' → ' + dest.nombre, 0.5);
-    await mundo.asegurar(dest.posicion[0], dest.posicion[1]);
-    Object.assign(jugador.e, { x: dest.posicion[0], z: dest.posicion[1], y: mundo.superficie(dest.posicion[0], dest.posicion[1]).h, vy: 0, velocidad: 0, enSuelo: true });
-    if (s5) camara.colocar(jugador.e);
-    hud.listo(); pausar(false); enMetro = false; valle.llegarA(dest); guardar();
+    const dest=valle.siguiente(est);if(!dest||enMetro||viajando)return;
+    enMetro=true;pausar(true);$('carga').hidden=false;hud.carga('🚇 '+est.nombre+' → '+dest.nombre,.5);
+    try{
+      const id=mundo.idSector(...dest.posicion);if(!id)throw Error('Estación fuera de la zona');
+      await mundo.asegurar(...dest.posicion);if(!mundo.sectores.has(id))throw Error('Sector no disponible');
+      const y=mundo.superficie(...dest.posicion).h;if(!Number.isFinite(y))throw Error('Rasante no disponible');
+      valle.siguiente(est,true);Object.assign(jugador.e,{x:dest.posicion[0],z:dest.posicion[1],y,vy:0,velocidad:0,enSuelo:true});jugador.prev={...jugador.e};
+      valle.reiniciarMedicion();if(s5)camara.colocar(jugador.e);valle.llegarA(dest);guardar();
+    }catch(e){hud.avisar('Viaje no disponible: '+e.message);}
+    finally{hud.listo();pausar(false);enMetro=false;}
   };
   const accion = () => { if (enPuerta()) viajar(); else { const est = estacionCerca(); if (est) tomarMetro(est); else if (carrera.activa) carrera.salir('tú decidiste salir'); else { const c = cicloviaAMano(); if (c) carrera.entrar(c); } } };
   entrada.alTecla = (k) => { if (postal) { if (k === 'KeyP' || k === 'Escape') salirPostal(); return; } if (k === 'KeyV') siguienteVehiculo(); if (k === 'KeyP' || k === 'Escape') { if (hud.panelAbierto) hud.cerrarPanel(); else if (!enPortada) abrirPausa(); } if (k === 'KeyR') accion(); };
@@ -356,6 +367,8 @@ async function iniciar() {
   jugador.alSaltar = () => sonido.tocar('jump'); jugador.alCaer = () => { sonido.tocar('land'); vida.estallido('polvo', jugador.e.x, jugador.e.y, jugador.e.z, 8); };
   function tam() { const w = innerWidth, h = innerHeight; render.setSize(w, h, false); camara3.aspect = w / h; camara3.updateProjectionMatrix(); if (s5) camara.aspecto = w / h; }
   addEventListener('resize', tam); tam();
+  // Confirmar sólo después de montar el destino; volver al origen cancela la operación pendiente.
+  const confirmacion=resolverVuelo(guardado,mundoId||'orbe',g=>G.guardar(g));if(confirmacion==='error')throw Error('No se pudo confirmar la llegada');
   bucle.iniciar(); bucle.pausar();
   hud.carga('¡Listo!', 1); hud.listo();
   setInterval(() => { if (!pausado) guardar(); }, 10000);
@@ -377,4 +390,10 @@ async function iniciar() {
   };
 }
 
-iniciar().catch(e => { console.error(e); const t = document.getElementById('carga-texto'); if (t) t.textContent = 'No se pudo cargar Run City: ' + e.message; });
+iniciar().catch(e=>{
+ console.error(e);const t=$('carga-texto');if(t)t.textContent='No se pudo cargar Run City: '+e.message;
+ const panel=$('carga');if(!panel)return;panel.hidden=false;const tarjeta=panel.querySelector('.tarjeta');if(!tarjeta)return;
+ const boton=(id,txt,fn)=>{let b=$(id);if(!b){b=document.createElement('button');b.id=id;b.className='b48';tarjeta.append(b);}b.hidden=false;b.textContent=txt;b.onclick=fn;};
+ boton('vuelo-reintentar','Reintentar carga',()=>location.reload());const v=pendiente(G.cargar());
+ if(v)boton('vuelo-regresar','Regresar al origen',()=>{const q=new URLSearchParams(location.search);q.set('mundo',v.origen);location.search=q.toString();});
+});

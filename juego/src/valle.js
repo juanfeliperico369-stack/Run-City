@@ -9,6 +9,7 @@
    - el acto 1, «el recién llegado» (F3‑B4, § 7 del plan): sus pasos vienen de contenido/run-city/acto1-valle.json y se
      cumplen por el estado del juego (la bajada, la primera Hoja, el primer viaje y tres estaciones), en el panel de la misión.
    Lo ya contado se guarda en guardado.valleVistos, para no repetirlo. Coordenadas del sector: [x, z] (z al norte). */
+import {distanciaRodada} from './vuelo-persistente.js';
 const BICIS = new Set(['bike', 'ebike']);
 const FLECHAS = ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'];
 const flecha = (dx, dz, rumbo) => { const r = Math.atan2(dx, dz) - rumbo; return FLECHAS[Math.round((((r % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI / 4)) % 8]; };
@@ -20,7 +21,7 @@ export class Valle {
     this.lineas = indice.lineas || {};
     this.escenas = indice.escenas || [];
     this.lineasGuion = new Map(guion.map(l => [l.escena, l]));
-    this.metros = 0;   // lo rodado en bici desde la última Hoja
+    this.metros = 0; this.ultima=null; // distancia efectiva en bici, no velocidad teórica
     if (!Array.isArray(guardado.valleVistos)) guardado.valleVistos = [];
     if (!guardado.acto1 || !Array.isArray(guardado.acto1.estaciones)) guardado.acto1 = { paso: 0, estaciones: [], terminado: false };
   }
@@ -33,9 +34,12 @@ export class Valle {
   /* al empezar a jugar en el valle: la bienvenida del Señor Lugares (una sola vez) */
   llegada() { this._decir('llegada_rionegro_eleccion'); }
   /* cada cuadro: las Hojas por rodar en bici y el mirador de la bajada */
-  cuadro(e, vehiculo, dt) {
-    if (BICIS.has(vehiculo) && e.enSuelo && e.velocidad > 0.5) {
-      this.metros += e.velocidad * dt;
+  reiniciarMedicion(){this.ultima=null;}
+  cuadro(e,vehiculo,dt){
+    const actual={x:e.x,z:e.z,velocidad:e.velocidad,enSuelo:e.enSuelo,vehiculo};
+    const distancia=distanciaRodada(this.ultima,actual,dt);this.ultima=actual;
+    if(BICIS.has(vehiculo)&&distancia>0){
+      this.metros+=distancia;
       while (this.metros >= 100) {
         this.metros -= 100; this.guardado.hojas = (this.guardado.hojas || 0) + 1;
         if (!this._decir('bienvenida_gomez_hojas') && this.guardado.hojas % 10 === 0) this.hud.avisar('❦ ' + this.guardado.hojas + ' Hojas de Las Bicis');
