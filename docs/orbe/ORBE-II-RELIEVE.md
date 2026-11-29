@@ -21,11 +21,11 @@
 | Cordillera de la Bruma | C | Cresta de 1600 a 3450 m de oriente, con la cumbre en el Observatorio (253 m) y el Mirador de la Bruma a 204 m |
 | Sierra del Faro | S | Cresta norte‑sur que termina en los Farallones (107 m sobre el mar) |
 | Paso del Faro y paso de los Lagos | S y C | Donde RC‑01 y RC‑03 cruzan las crestas, la cresta baja un 70 % y un 60 % |
-| Meseta de Lagos Altos | L | 96 m, con tres lagos (0,27 km²) |
+| Meseta de Lagos Altos | L | 96 m, en elipse, con tres lagos (0,27 km²) |
 | Reserva del Río Mundo, Jardines del Viento y Fincas del Horizonte | R, J y F | Lomas de 20 a 52 m sobre la llanura |
 | Llanos del Aeropuerto | A | 12 m, la misma cota de la pista de hoy |
 | Nueva Rotativa | N | Plana, entre 8 y 9 m |
-| Marisma de Coral | M | 1,4 m, con bordes anchos (460 m) para que la costa oriental quede suave |
+| Marisma de Coral | M | 1,4 m, en elipse, con bordes anchos (460 m) para que la costa oriental quede suave |
 | Brisamar | B | Pueblo a 8 m, con la bahía al oriente |
 
 ## Lo que comprueba `validar-relieve.mjs` (corre en la CI de Orbe II)
@@ -44,13 +44,13 @@
 | Corredor | Alturas | Pendiente máx. | Qué pide |
 |---|---|---|---|
 | RC‑01 Carretera de la República | 8–207 m | 29,8 % en [2830, 2948] | **Curvas:** sube al Mirador de la Bruma (204 m) |
-| RC‑02 Corredor Costero Oriental | 1–43 m | 13,5 % | Bien para la costa (la prueba exige ≤ 15 %) |
-| RC‑03 Camino de Lagos Altos | 23–211 m | 34,2 % en [1767, 3385] | **Curvas:** sube por el extremo de la cordillera |
-| RC‑04 Ramal de Punta Sal | 1–13 m | 8,4 % | Bien |
+| RC‑02 Corredor Costero Oriental | 1–43 m | 10,2 % | Bien para la costa (la prueba exige ≤ 15 %) |
+| RC‑03 Camino de Lagos Altos | 23–211 m | 37,9 % | **Curvas:** sube por el extremo de la cordillera |
+| RC‑04 Ramal de Punta Sal | 1–13 m | 11,1 % | Bien |
 | RC‑05 Circuito de Brisamar | 8 m | 0,4 % | Bien |
 
 ## Hallazgos para Eón y el Claude B (para que la expansión salga más rápido y bien hecha)
-1. **Las vías de montaña (RC‑01 y RC‑03) necesitan curvas.** En línea recta llegan al 30–34 %. Con curvas cada 150–250 m quedan bajo el 10 %, como en las lomas de hoy, y nada se siente lento (R10).
+1. **Las vías de montaña (RC‑01 y RC‑03) necesitan curvas.** En línea recta llegan al 30–38 %. Con curvas cada 150–250 m quedan bajo el 10 %, como en las lomas de hoy, y nada se siente lento (R10).
 2. **Los hitos marítimos quedan tierra adentro:**
    - el Muelle de la Sal [4950, 3500] y el Embarcadero de Punta Sal [4770, 950] están a unos 380 m del agua, a 8–9 m de altura;
    - el Faro Mayor [5180, 3240], a unos 200 m.

@@ -68,11 +68,11 @@ export const RASGOS = {
   ],
   /* llanos y mesetas: la caja se allana a su altura, con un borde suave */
   llanos: [
-    { id: 'meseta_lagos_altos', zona: 'L', caja: [150, 3050, 1450, 4100], altura: 96, borde: 260 },
+    { id: 'meseta_lagos_altos', zona: 'L', forma: 'elipse', caja: [80, 2980, 1560, 4200], altura: 96, borde: 260 },
     { id: 'aeropuerto_este', zona: 'A', caja: [2880, 580, 3380, 1850], altura: 12, borde: 260 },
     { id: 'nueva_rotativa', zona: 'N', caja: [3650, 650, 4850, 1380], altura: 9, borde: 340 },
-    { id: 'marisma_coral', zona: 'M', caja: [3700, 1650, 4400, 2350], altura: 1.4, borde: 460 },
-    { id: 'brisamar', zona: 'B', caja: [4300, 3400, 4850, 3900], altura: 8, borde: 300 }
+    { id: 'marisma_coral', zona: 'M', forma: 'elipse', caja: [3600, 1560, 4500, 2440], altura: 1.4, borde: 460 },
+    { id: 'brisamar', zona: 'B', forma: 'elipse', caja: [4220, 3330, 4930, 3970], altura: 8, borde: 300 }
   ],
   /* los lagos de Lagos Altos (agua interior nueva): centro y radio; su nivel sale de la meseta */
   lagos: [
@@ -104,11 +104,15 @@ function terrenoNuevoSeco([x, z]) {
     h += mejor;
   }
   for (const [cx, cz, A, s] of RASGOS.colinas) h += A * Math.exp(-((x - cx) ** 2 + (z - cz) ** 2) / (2 * s * s));
-  for (const l of RASGOS.llanos) {
-    const [x0, z0, x1, z1] = l.caja, dx = Math.max(x0 - x, 0, x - x1), dz = Math.max(z0 - z, 0, z - z1), d = Math.hypot(dx, dz);
-    h += (l.altura - h) * (1 - suave(d / l.borde));
-  }
+  for (const l of RASGOS.llanos) h += (l.altura - h) * (1 - suave(distLlano(l, x, z) / l.borde));
   return h;
+}
+/* la distancia a un llano: a su caja, o a la elipse inscrita en ella (los de la naturaleza no son rectángulos) */
+function distLlano(l, x, z) {
+  const [x0, z0, x1, z1] = l.caja;
+  if (l.forma !== 'elipse') return Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(z0 - z, 0, z - z1));
+  const rx = (x1 - x0) / 2, rz = (z1 - z0) / 2, rho = Math.hypot((x - x0 - rx) / rx, (z - z0 - rz) / rz);
+  return Math.max(0, rho - 1) * Math.min(rx, rz);
 }
 /* el nivel de cada lago: 1,5 m bajo el terreno seco de su centro */
 for (const l of RASGOS.lagos) l.nivel = Math.round((terrenoNuevoSeco(l.centro) - 1.5) * 10) / 10;
