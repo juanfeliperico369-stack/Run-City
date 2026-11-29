@@ -2,6 +2,20 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 29-nov-2026 · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual): Ronda 9 — Ciudad Viva 3D (cielo 24 h + nubes + lluvia 3D + arcoíris, tráfico cívico con faros/frenos, 5 hitos emblemáticos + objetos rompibles, fauna extendida y paisaje sonoro procedural)
+- **Qué cambió:**
+  - **5 módulos ES6 aditivos sin conexión en `comun/arte/`** (0 conflictos con PR #23, #26–#33, sin tocar `motor/`):
+    - `cielo-y-clima.js`: `interpolarHoraDia` continuo 24 h, cúpula shader con sol/luna, nubes 3D volumétricas, lluvia 3D instanciada (1 draw call) y arcoíris tropical post-llovizna.
+    - `trafico-vivo.js`: `TraficoVivo` con 5 vehículos 3D sin marcas (`bus_orbe`, `taxi_amarillo`, `furgon_emsay`, `compacto_barrio`, `ciclista_vecino`), faros nocturnos, stops rojos reactivos, distancia segura, frenado en rojo y cesión de paso al jugador.
+    - `hitos-y-lugares.js`: `crearTorreEmsay`, `crearPuenteRioMundo`, `crearEstacionBicis` («Las Bicis»), `crearEstacionTransportePublico` («El Transporte Público»), `crearCafeEsquina` y `ObjetosRompibles` (cajas, conos y materas volables estilo arcade).
+    - `fauna-extendida.js`: `FaunaExtendida` con mariposas (*Morpho*, amarilla, monarca), colibríes esmeralda, iguanas que se refugian al acercarse, patos en el Río Mundo y bandadas de loros verdes en formación V.
+    - `ambiente-sonoro.js`: `AmbienteSonoro` procedural 100 % Web Audio (brisa, llovizna adaptativa, aves diurnas, grillos nocturnos, efectos y `silenciar(true)` instantáneo al pausar).
+  - **Vitrina WebGL, guía y pruebas:** `docs/arte/vitrina-ciudad-viva.html`, `docs/arte/ciudad-viva-hitos-trafico-clima.md`, 4 capturas verificadas en `docs/revisiones/img-2026-11-29-ciudad/`, `pruebas/ciudad-viva.mjs` y aviso en `coord/buzon/20261129-0348-gemini-ronda9-ciudad-viva-hitos-trafico-clima-audio.md`.
+- **Qué se probó:**
+  - `node pruebas/ciudad-viva.mjs` (5/5), `node pruebas/comentarios-tragados.mjs`, `node herramientas/traer-motor.mjs --comprobar`, `node juego/pruebas/contenido.mjs`, `node pruebas/todo.mjs` y verificación visual Playwright + Chrome WebGL (`412 × 860` y `860 × 412`: `0` errores, `0` botones `< 48 px`, `0` solapamientos, sonido real y silencio inmediato en pausa).
+- **Qué falta:**
+  - Que Claude A, Claude B y Eón integren los 11 módulos combinados de `comun/arte/` (Ronda 8 + Ronda 9) tras unir las ramas abiertas.
+
 ## 28-nov-2026 · Claude A: sexta revisión — Orbe con vida urbana, reintenta sin recargar, y vuelve la prueba de las dos instalaciones
 - **Qué cambió:**
   - **Unidos y publicados:**
