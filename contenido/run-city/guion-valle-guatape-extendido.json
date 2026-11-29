@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "juego": "Run City",
+  "descripcion": "Diálogos extendidos para F3 (llegada por Las Palmas en bicicleta u otro vehículo, Valle de Aburrá con el Señor Lugares, Gómez en Las Bicis, Rosalba en El Transporte Público y retorno aéreo a Orbe desde Rionegro u Olaya Herrera) y F4/F7 (Guatapé acuático y tres semillas de Turno Cero en Manhattan). Español de Colombia, todo público, sin marcas ajenas.",
+  "lineas": [
+    {
+      "id": "valle_ext_01",
+      "fase": "F3",
+      "escena": "llegada_rionegro_eleccion",
+      "personaje": "Señor Lugares",
+      "texto": "Afuera de la terminal dejé lista tu bicicleta y el garaje abierto: baja por Las Palmas en bici o en el vehículo que mejor sientas."
+    },
+    {
+      "id": "valle_ext_02",
+      "fase": "F3",
+      "escena": "mirador_valle_despeje",
+      "personaje": "Señor Lugares",
+      "texto": "Ahí se abre la neblina: de Barbosa a Caldas, el Valle de Aburrá entero. Frena suave antes de las últimas curvas hacia El Poblado."
+    },
+    {
+      "id": "valle_ext_03",
+      "fase": "F3",
+      "escena": "bienvenida_gomez_hojas",
+      "personaje": "Gómez",
+      "texto": "¡Bienvenido a Las Bicis! Cada estación azul que conectes y cada cruce bien hecho te suma tus primeras Hojas del valle."
+    },
+    {
+      "id": "valle_ext_04",
+      "fase": "F3",
+      "escena": "bienvenida_rosalba_creditos",
+      "personaje": "Rosalba",
+      "texto": "Aquí en El Transporte Público el reloj manda. Llega puntual a la estación elevada y te estrenas tus primeros Créditos."
+    },
+    {
+      "id": "valle_ext_05",
+      "fase": "F3",
+      "escena": "vuelo_regreso_olaya",
+      "personaje": "Editora de EMSAY",
+      "texto": "Cuando quieras volver a saludar a la Plaza de la Rotativa, despega desde Rionegro o desde el aeropuerto Olaya Herrera."
+    },
+    {
+      "id": "valle_ext_06",
+      "fase": "F3",
+      "escena": "vuelo_regreso_rionegro",
+      "personaje": "Señor Lugares",
+      "texto": "Las dos orillas de tu viaje siempre están abiertas: Orbe para el pulso de la isla, el valle para perderte entre montañas."
+    },
+    {
+      "id": "guatape_ext_01",
+      "fase": "F4",
+      "escena": "llegada_guatape_muelle",
+      "personaje": "Señor Lugares",
+      "texto": "Dejamos el asfalto atrás. En el embalse de Guatapé el agua marca los carriles y los zócalos pintan cada muelle."
+    },
+    {
+      "id": "guatape_ext_02",
+      "fase": "F4",
+      "escena": "estreno_acuatico",
+      "personaje": "Editora de EMSAY",
+      "texto": "Sube a tu vehículo acuático: traza curvas limpias entre las boyas y rescata las páginas selladas antes de que las lleve la corriente."
+    },
+    {
+      "id": "guatape_ext_03",
+      "fase": "F7",
+      "escena": "easter_egg_cala_norte",
+      "personaje": "Postal en el buzón anfibio",
+      "texto": "Sello S. L. · Una isla más grande espera al norte, con avenidas numeradas y puentes de acero: Manhattan. — Próxima edición."
+    },
+    {
+      "id": "guatape_ext_04",
+      "fase": "F7",
+      "escena": "easter_egg_isla_penon",
+      "personaje": "Postal en el buzón anfibio",
+      "texto": "Sello S. L. · Cuando la ciudad corre a su propio ritmo, cada turno cuenta. Guarda esta postal para Turno Cero."
+    },
+    {
+      "id": "guatape_ext_05",
+      "fase": "F7",
+      "escena": "easter_egg_cala_sur",
+      "personaje": "Postal en el buzón anfibio",
+      "texto": "Sello S. L. · De Orbe al Valle de Aburrá, de Guatapé a Manhattan: las palabras nunca dejan de rodar."
+    }
+  ]
+}

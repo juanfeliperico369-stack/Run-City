@@ -2,6 +2,17 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 29-nov-2026 · Ronda 7 (Cierre integral): 30 atajos (`B‑P6`), prestigio y Repartidor Rival (`B‑P7`/`B‑P13`), guion F3–F7, identidades EnCicla/El Metro (`F5`/`F6`) e Índice Maestro (Antigravity / Gemini)
+- **Firma:** **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**.
+- **Qué cambió:**
+  - **`B‑P6` (30 atajos de Orbe):** [`docs/orbe/atajos-orbe.json`](orbe/atajos-orbe.json) y [`docs/orbe/atajos-orbe.md`](orbe/atajos-orbe.md) (`2` atajos por cada uno de los `15` barrios, validados contra `mundo/orbe/*.json` y compatibles con `atajo:{tipo,recompensa}` de `E‑P2`, señalizados solo en 3D).
+  - **`B‑P7` + `B‑P13` (Prestigio extendido con estrellas y Repartidor Rival):** [`contenido/run-city/prestigio-y-rival-orbe.json`](../contenido/run-city/prestigio-y-rival-orbe.json) (`6` pinturas, `5` estelas 3D en piscina y `4` mascotas en estrellas, más *El Relámpago de la Tinta* y lanzamiento parabólico de sobres rodando).
+  - **Horizonte F3–F7 e identidades diferenciadas (`F5`/`F6`):** [`contenido/run-city/guion-valle-guatape-extendido.json`](../contenido/run-city/guion-valle-guatape-extendido.json), [`contenido/encicla/identidad-y-hud-encicla.json`](../contenido/encicla/identidad-y-hud-encicla.json), [`contenido/metro/identidad-y-hud-metro.json`](../contenido/metro/identidad-y-hud-metro.json), [`docs/arte/guia-maestra-derivados-y-f7.md`](arte/guia-maestra-derivados-y-f7.md) y [`docs/arte/comparativa-identidad-3-juegos.svg`](arte/comparativa-identidad-3-juegos.svg) (`0` `<text>`).
+  - **Cierre integral del rol:** [`docs/arte/INDICE-MAESTRO-DISENO-ANTIGRAVITY.md`](arte/INDICE-MAESTRO-DISENO-ANTIGRAVITY.md) y [`coord/buzon/20261129-0300-gemini-ronda7-cierre-atajos-prestigio-derivados.md`](../coord/buzon/20261129-0300-gemini-ronda7-cierre-atajos-prestigio-derivados.md).
+- **Qué se probó:**
+  - Validación estricta de los 30 atajos contra zonas/sectores/nodos reales de `mundo/orbe/*.json`, auditoría de `0` marcas/IA en todo `contenido/run-city/`, inspección visual de `comparativa-identidad-3-juegos.svg` (`0` `<text>`), `0` solapes de archivos de contenido/arte con PR #26–#30, `node juego/pruebas/contenido.mjs`, `node herramientas/traer-motor.mjs --comprobar`, `node pruebas/comentarios-tragados.mjs` y `node pruebas/todo.mjs` en verde.
+- **Qué falta:** unión de PR #27–#31 por Claude A, implementación de estos paquetes en `juego/` por Claude B y nueva llamada a Antigravity (Gemini) para **G‑7 Pasada 6** en vivo.
+
 ## 28-nov-2026 · Claude A: sexta revisión — Orbe con vida urbana, reintenta sin recargar, y vuelve la prueba de las dos instalaciones
 - **Qué cambió:**
   - **Unidos y publicados:**

@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "proyecto": "Run City",
+  "encargo": "B-P6 · Catálogo de 30 Atajos de Orbe (2 por barrio, compatibles con el contrato E-P2 atajo:{tipo,recompensa})",
+  "firma": "Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)",
+  "reglas_diseno": {
+    "tipos_validos_e_p2": ["pasillo", "plaza", "rampa"],
+    "recompensa_rango": [1, 3],
+    "ancho_libre_min_m": 2.4,
+    "nada_pintado_en_el_suelo": "Todo atajo se anuncia con pistas arquitectónicas en 3D (arcos, toldos, banderines, rampas de madera, portales o hileras de faroles), nunca con flechas pintadas en el suelo.",
+    "nota_integracion": "Coordenadas de referencia alineadas a los sectores de mundo/orbe/*.json; al conectar en mundo/orbe/diseno/orbe.mjs se debe validar cada tramo con mundo/tuberia/orbe.py y auditar-atajos.mjs."
+  },
+  "atajos": [
+    { "id": "atj_z01_01", "zona": "zona_01", "sector": "C2", "barrio": "Plaza de la Rotativa", "nodo_ref": "n_km0", "nombre": "Pasaje de las Prensas", "atajo": { "tipo": "pasillo", "recompensa": 1 }, "arquetipo_ideal": "agil_callejon", "senal_3d": "Arco de ladrillo y toldo coral entre el Quiosco de Tinta y el Café de la Imprenta." },
+    { "id": "atj_z01_02", "zona": "zona_01", "sector": "C2", "barrio": "Plaza de la Rotativa", "nodo_ref": "n_acceso_km0", "nombre": "Patio del Reloj", "atajo": { "tipo": "plaza", "recompensa": 2 }, "arquetipo_ideal": "agil_callejon", "senal_3d": "Banderines editoriales azul y ámbar bordeando el patio trasero de EMSAY." },
+
+    { "id": "atj_z02_01", "zona": "zona_02", "sector": "D2", "barrio": "Barrio Tinta", "nodo_ref": "n_tinta_sak", "nombre": "Sendero de los Cerezos", "atajo": { "tipo": "plaza", "recompensa": 1 }, "arquetipo_ideal": "agil_callejon", "senal_3d": "Pérgola de madera clara con guayacanes rosados a ambos lados." },
+    { "id": "atj_z02_02", "zona": "zona_02", "sector": "D2", "barrio": "Barrio Tinta", "nodo_ref": "n_tinta_sak", "nombre": "Escalón del Parque Tinta", "atajo": { "tipo": "rampa", "recompensa": 2 }, "arquetipo_ideal": "veloz_recta", "senal_3d": "Rampa de madera junto a las gradas del parque con baranda verde." },
+
+    { "id": "atj_z03_01", "zona": "zona_03", "sector": "A3", "barrio": "Puerto Viejo", "nodo_ref": "n_puerto_v", "nombre": "Callejón de Contenedores", "atajo": { "tipo": "pasillo", "recompensa": 3 }, "arquetipo_ideal": "agil_callejon", "senal_3d": "Corredor de 2,5 m entre contenedores azules y naranjas bajo la grúa pórtico." },
+    { "id": "atj_z03_02", "zona": "zona_03", "sector": "A3", "barrio": "Puerto Viejo", "nodo_ref": "n_puerto_v", "nombre": "Muelle de Carga Baja", "atajo": { "tipo": "rampa", "recompensa": 2 }, "arquetipo_ideal": "veloz_recta", "senal_3d": "Tablero de madera con bolardos amarillos que evita la curva del dique." },
+
+    { "id": "atj_z04_01", "zona": "zona_04", "sector": "B2", "barrio": "Barrio Brújula", "nodo_ref": "n_brujula", "nombre": "Arcos del Mercado de las Pulgas", "atajo": { "tipo": "pasillo", "recompensa": 2 }, "arquetipo_ideal": "agil_callejon", "senal_3d": "Fila de toldos a rayas crema y terracota entre puestos del mercado." },
+    { "id": "atj_z04_02", "zona": "zona_04", "sector": "B2", "barrio": "Barrio Brújula", "nodo_ref": "n_brujula", "nombre": "Plazoleta de la Brújula", "atajo": { "tipo": "plaza", "recompensa": 1 }, "arquetipo_ideal": "derrapador_estable", "senal_3d": "Cuatro faroles cálidos enmarcando el cruce diagonal de adoquín." },
+
+    { "id": "atj_z05_01", "zona": "zona_05", "sector": "B3", "barrio": "Pequeña Lagos", "nodo_ref": "n_lagos_can", "nombre": "Puente Peatonal de los Canales", "atajo": { "tipo": "rampa", "recompensa": 2 }, "arquetipo_ideal": "agil_callejon", "senal_3d": "Puente corto de madera y acero turquesa sobre el canal secundario." },
+    { "id": "atj_z05_02", "zona": "zona_05", "sector": "B3", "barrio": "Pequeña Lagos", "nodo_ref": "n_lagos_can", "nombre": "Galería de los Andamios", "atajo": { "tipo": "pasillo", "recompensa": 3 }, "arquetipo_ideal": "agil_callejon", "senal_3d": "Andamio abierto en forma de túnel luminoso con banderines naranjas." },
+
+    { "id": "atj_z06_01", "zona": "zona_06", "sector": "E2", "barrio": "Parque de las Hojas", "nodo_ref": "n_parque_h", "nombre": "Diagonal de los Guayacanes", "atajo": { "tipo": "plaza", "recompensa": 1 }, "arquetipo_ideal": "trepador_lomas", "senal_3d": "Sendero de tierra firme flanqueado por guayacanes amarillos y bancas." },
+    { "id": "atj_z06_02", "zona": "zona_06", "sector": "E1", "barrio": "Parque de las Hojas", "nodo_ref": "n_sabana_n", "nombre": "Loma de los Papeles", "atajo": { "tipo": "rampa", "recompensa": 2 }, "arquetipo_ideal": "trepador_lomas", "senal_3d": "Salto natural de tierra compacta entre dos taludes con cercos vivos." },
+
+    { "id": "atj_z07_01", "zona": "zona_07", "sector": "D3", "barrio": "Alameda del Correo", "nodo_ref": "n_alameda_n", "nombre": "Pasaje de las Vitrinas", "atajo": { "tipo": "pasillo", "recompensa": 2 }, "arquetipo_ideal": "veloz_recta", "senal_3d": "Galería comercial cubierta con vitrinas encendidas de noche." },
+    { "id": "atj_z07_02", "zona": "zona_07", "sector": "D3", "barrio": "Alameda del Correo", "nodo_ref": "n_alameda_n", "nombre": "Explanada de la Alameda", "atajo": { "tipo": "plaza", "recompensa": 1 }, "arquetipo_ideal": "derrapador_estable", "senal_3d": "Fuente seca y doble hilera de faroles violeta/ámbar que acorta el giro." },
+
+    { "id": "atj_z08_01", "zona": "zona_08", "sector": "C4", "barrio": "Malecón del Caribe", "nodo_ref": "n_malecon_c", "nombre": "Tarima de las Duchas", "atajo": { "tipo": "plaza", "recompensa": 1 }, "arquetipo_ideal": "derrapador_estable", "senal_3d": "Paseo entablado junto a las duchas azules y sombrillas coral del malecón." },
+    { "id": "atj_z08_02", "zona": "zona_08", "sector": "D4", "barrio": "Malecón del Caribe", "nodo_ref": "n_malecon_e", "nombre": "Rampa del Cine al Aire", "atajo": { "tipo": "rampa", "recompensa": 2 }, "arquetipo_ideal": "veloz_recta", "senal_3d": "Rampa de tablones que conecta la playa seca con la ciclovía del malecón." },
+
+    { "id": "atj_z09_01", "zona": "zona_09", "sector": "B1", "barrio": "Loma Alta", "nodo_ref": "n_loma_alta", "nombre": "Atajo de las Veraneras", "atajo": { "tipo": "pasillo", "recompensa": 2 }, "arquetipo_ideal": "trepador_lomas", "senal_3d": "Escalera rampada entre casas de ladrillo con arbustos de veranera fucsia." },
+    { "id": "atj_z09_02", "zona": "zona_09", "sector": "B1", "barrio": "Loma Alta", "nodo_ref": "n_loma_alta", "nombre": "Corte del Bosque Nublado", "atajo": { "tipo": "rampa", "recompensa": 3 }, "arquetipo_ideal": "trepador_lomas", "senal_3d": "Sendero corto de grava entre pinos altos que ahorra una horquilla entera." },
+
+    { "id": "atj_z10_01", "zona": "zona_10", "sector": "C1", "barrio": "Mirador del Río", "nodo_ref": "n_mirador", "nombre": "Balcón de la Horquilla", "atajo": { "tipo": "rampa", "recompensa": 3 }, "arquetipo_ideal": "derrapador_estable", "senal_3d": "Rampa de madera con baranda amarilla que recorta la curva cerrada del mirador." },
+    { "id": "atj_z10_02", "zona": "zona_10", "sector": "C1", "barrio": "Mirador del Río", "nodo_ref": "n_mirador", "nombre": "Plazoleta del Telescopio", "atajo": { "tipo": "plaza", "recompensa": 2 }, "arquetipo_ideal": "trepador_lomas", "senal_3d": "Terraza de piedra con pérgola editorial abierta al sur." },
+
+    { "id": "atj_z11_01", "zona": "zona_11", "sector": "C3", "barrio": "Ribera Central", "nodo_ref": "n_puente_n", "nombre": "Bajada de la Feria del Libro", "atajo": { "tipo": "plaza", "recompensa": 2 }, "arquetipo_ideal": "agil_callejon", "senal_3d": "Paseo entre las casetas de lectura junto al estribo norte del puente." },
+    { "id": "atj_z11_02", "zona": "zona_11", "sector": "C3", "barrio": "Ribera Central", "nodo_ref": "n_puente_s", "nombre": "Sendero de los Juncos", "atajo": { "tipo": "pasillo", "recompensa": 2 }, "arquetipo_ideal": "agil_callejon", "senal_3d": "Paso ribereño de piedra y juncos por debajo de la aproximación sur." },
+
+    { "id": "atj_z12_01", "zona": "zona_12", "sector": "E4", "barrio": "Ruta de la Costa", "nodo_ref": "n_faro", "nombre": "Bajada del Faro del Este", "atajo": { "tipo": "rampa", "recompensa": 3 }, "arquetipo_ideal": "veloz_recta", "senal_3d": "Loma despejada con baranda blanca y coral apuntando al faro." },
+    { "id": "atj_z12_02", "zona": "zona_12", "sector": "A2", "barrio": "Ruta de la Costa", "nodo_ref": "n_astillero", "nombre": "Patio del Astillero Seco", "atajo": { "tipo": "plaza", "recompensa": 2 }, "arquetipo_ideal": "derrapador_estable", "senal_3d": "Explanada entre cascos de madera en reparación y caballetes." },
+
+    { "id": "atj_z13_01", "zona": "zona_13", "sector": "E3", "barrio": "Distrito Pista", "nodo_ref": "n_dist_pista", "nombre": "Corredor de Hangares", "atajo": { "tipo": "pasillo", "recompensa": 2 }, "arquetipo_ideal": "veloz_recta", "senal_3d": "Recta despejada entre dos hangares con mangas de viento naranjas." },
+    { "id": "atj_z13_02", "zona": "zona_13", "sector": "F3", "barrio": "Distrito Pista", "nodo_ref": "n_terminal_e", "nombre": "Pórtico de Embarque", "atajo": { "tipo": "plaza", "recompensa": 2 }, "arquetipo_ideal": "veloz_recta", "senal_3d": "Paso cubierto bajo la marquesina de la Terminal del Este con faroles cálidos." },
+
+    { "id": "atj_z14_01", "zona": "zona_14", "sector": "D1", "barrio": "Colina del Viento", "nodo_ref": "n_colina_v", "nombre": "Salto de la Veleta", "atajo": { "tipo": "rampa", "recompensa": 3 }, "arquetipo_ideal": "trepador_lomas", "senal_3d": "Rampa de madera junto a la veleta de cobre para acortar la bajada norte." },
+    { "id": "atj_z14_02", "zona": "zona_14", "sector": "D1", "barrio": "Colina del Viento", "nodo_ref": "n_colina_v", "nombre": "Mirador de los Pinos", "atajo": { "tipo": "plaza", "recompensa": 2 }, "arquetipo_ideal": "derrapador_estable", "senal_3d": "Curva amplia de adoquín gris entre pinos altos con vista a la rotativa." },
+
+    { "id": "atj_z15_01", "zona": "zona_15", "sector": "A1", "barrio": "Bosque de Lagos", "nodo_ref": "n_bosque_lagos", "nombre": "Pasarela de las Garzas", "atajo": { "tipo": "rampa", "recompensa": 2 }, "arquetipo_ideal": "agil_callejon", "senal_3d": "Pasarela de madera sobre la orilla con juncos y postes bajos." },
+    { "id": "atj_z15_02", "zona": "zona_15", "sector": "A1", "barrio": "Bosque de Lagos", "nodo_ref": "n_bosque_lagos", "nombre": "Claro del Lago Alto", "atajo": { "tipo": "plaza", "recompensa": 1 }, "arquetipo_ideal": "trepador_lomas", "senal_3d": "Sendero de tierra limpia entre árboles frondosos rumbo a la salida de Guatapé." }
+  ]
+}
