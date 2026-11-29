@@ -19,8 +19,8 @@
 
 | # | Pedido | De dónde sale |
 |---|---|---|
-| A‑P8 | **⚠ Lo primero: el mapa en espejo.** El norte va en +z, y con Three.js eso refleja el mapa. Hay que pasarlo a −z antes del valle; el juego ya lo hace así y tiene el adaptador | Buzón de Claude B; sigue abierto |
-| A‑P9 | `pasoArcade` que acote en vez de lanzar un error por exceso de velocidad (el juego lo rodea con `vTope`) | Sigue abierto |
+| A‑P8 | **⚠ Lo primero: el mapa en espejo.** El norte va en +z, y con Three.js eso refleja el mapa. Hay que pasarlo a −z antes del valle; el juego ya lo hace así y tiene el adaptador | **Plan listo** (29‑nov): `motorcity/docs/motor-v6/A-P8-espejo-del-mapa.md` (motorcity #53). Lleva un grupo reflejado en la raíz, la cámara y las luces en el adaptador y una prueba de orientación |
+| A‑P9 | `pasoArcade` que acote en vez de lanzar un error por exceso de velocidad (el juego lo rodea con `vTope`) | **Hecho en motorcity #53** (29‑nov, espera unión): baja suave hacia el máximo con la misma rampa. Después se trae y el juego quita `vTope` |
 | A‑P10 | **El ambiente en el motor:** subir `juego/src/ambiente.js` como módulo del motor, con la hora, el tiempo, la luna, las estrellas, las luces de noche y la lluvia, sobre la paleta de cada zona. Así EnCicla y El Metro lo heredan | Pedido del autor del 28‑nov; ficha R14 |
 | A‑P11 | **La arquitectura por bandas en lo genérico del motor:** zócalo y cimiento hasta el terreno, planta baja sin ventanas, cornisa, pisos, pretil o tejado. Se toma `comun/modelos/arquitectura.js` con su prueba de los 2264 edificios. Hoy los edificios de la escena del motor (`juego/orbe/`) aún flotan en las lomas | Pedido del autor; ficha R16 |
 | A‑P12 | **El presupuesto por sector:** el volumen proyecta sombra y tiene fantasma; los detalles se dibujan solo a menos de 160 m y los fantasmas a menos de 130 m. Así se pasó de 685 000 a 227 000 triángulos y de 63 a 55 llamadas de dibujo. Llevarlo al `CargadorSectores` | Medida de Claude B |

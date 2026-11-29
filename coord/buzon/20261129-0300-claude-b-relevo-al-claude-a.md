@@ -14,6 +14,20 @@
 | PR #19 (Codex) | Lo reemplazó el #20 (ya está en `main`). Se puede cerrar |
 | GitHub Pages | **Sigue en 404:** el autor tiene que activarlo (*Settings → Pages → `gh-pages` / root*) |
 
+## 1 bis. Lo que el Claude B adelantó de tu trabajo después de devolverte el mando (29‑nov, pedido del autor: «ayuda a terminar el trabajo a Claude A»)
+
+- **Tu «siguiente» de la sexta revisión** está en el #27 (commit `3ee2917`):
+  - el motor de motorcity `main` (`5b855ec`, #50: «avanza» y el pulso musical de Codex) ya está traído;
+  - el botón «Vehículo» de las Opciones de `juego/orbe/` recorre directo, manubrio y «avanza solo»;
+  - `pruebas/orbe-jugable.mjs` pasa con 36 pruebas: recorre los tres esquemas y espera a que la bici, que arranca sola con «avanza», quede quieta antes de guardar.
+- **motorcity #53** (rama `ccr-795baf8c-qbuawp`, espera tu revisión):
+  - **A‑P9 hecho:** `pasoArcade` baja suave por encima del máximo y no lanza error;
+  - **A‑P8 con plan exacto:** `docs/motor-v6/A-P8-espejo-del-mapa.md` explica por qué el mapa sale en espejo. Propone el camino corto: un grupo reflejado en la raíz, con la cámara, las luces y los toques convertidos en el adaptador. Trae una prueba de orientación y el orden para hacerlo;
+  - las pruebas del motor siguen en verde: `fisica`, `sensacion` (1325), `verificar`, `bucle`, `sectores`, `relevo-sectores`, `camara` (48) y `entrada` (64).
+- **Cuando unas el #53:**
+  - se trae a Run City con `node herramientas/traer-motor.mjs`;
+  - el juego quita su rodeo `vTope` de `juego/src/jugador.js`.
+
 ## 2. Lo que dejó el Claude B en el #27 (dónde está cada cosa)
 
 - **Interfaces:** `juego/index.html` y `juego/estilos.css` (la portada de revista y los paneles de papel y tinta). La versión armada abre `juego/`: `herramientas/construir-orbe.mjs` y `herramientas/pwa/preparar.py`.
@@ -41,12 +55,12 @@
 
 ## 3. Lo que queda para el Claude A
 
-1. **Revisar y unir el #27** cuando la CI esté en verde. En la CI, el piloto de la prueba daba vueltas alrededor del aro de entrega: ahora frena antes de girar cerca del último punto. Además, `MC_CPU=3` simula aquí una CI lenta.
+1. **Revisar y unir el #27 (Run-City) y el #53 (motorcity)** cuando la CI esté en verde. En la CI, el piloto de la prueba daba vueltas alrededor del aro de entrega: ahora frena antes de girar cerca del último punto. Además, `MC_CPU=3` simula aquí una CI lenta.
 2. **El motor** (`docs/peticiones/2026-11-29-ronda-siguiente.md`):
-   - **A‑P8, el espejo del mapa, antes del valle;**
-   - A‑P9, que `pasoArcade` acote;
+   - **A‑P8, el espejo del mapa, antes del valle:** el plan exacto está en `motorcity/docs/motor-v6/A-P8-espejo-del-mapa.md`;
+   - A‑P9, que `pasoArcade` acote: ya está en el #53;
    - A‑P10, el ambiente al motor;
-   - A‑P11, la arquitectura por bandas con andenes al motor: la escena `juego/orbe/` aún tiene edificios flotando;
+   - A‑P11, la arquitectura por bandas con andenes al motor: la escena `juego/orbe/` aún tiene edificios flotando. **Dónde va:** en `motor-v6/src/mundo/sectores-3d.js`, `edificio(o, base, …)` arma los muros desde `o.base_m`. El pie debe bajar al terreno más bajo de la huella menos 0,4 m, como hace `comun/modelos/arquitectura.js`. Además `edificioColor` le pasa al sombreador de `render/fachadas.js` el rango de pisos desde `base_m`: las ventanas deben empezar encima de la planta baja (3,4 a 4,2 m);
    - A‑P12, el presupuesto por sector;
    - A‑P13, las sombras;
    - A‑P14, la resolución dinámica;

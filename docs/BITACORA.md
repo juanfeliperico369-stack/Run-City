@@ -2,6 +2,23 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 29-nov-2026 · Claude B ayuda a terminar el trabajo del Claude A: el motor con «avanza» en la escena de Orbe, A‑P9 y el plan del espejo
+- **Qué cambió:**
+  - **`motor/` trae motorcity `5b855ec`** (#50: el esquema «avanza» y el pulso musical de Codex). Era el siguiente paso del Claude A en su sexta revisión.
+  - **`juego/orbe/`:** el botón «Vehículo» de Opciones recorre directo, manubrio y «avanza solo».
+  - **motorcity #53:**
+    - `pasoArcade` baja suave por encima del máximo en vez de lanzar error (A‑P9);
+    - el plan exacto del espejo del mapa (A‑P8) está en `docs/motor-v6/A-P8-espejo-del-mapa.md`.
+  - El relevo al Claude A (`coord/buzon/20261129-0300-claude-b-relevo-al-claude-a.md`) y las peticiones quedan al día.
+- **Qué se probó:**
+  - `pruebas/orbe-jugable.mjs` (36, con los tres esquemas);
+  - las pruebas del motor en motorcity (`fisica`, `sensacion`, `verificar`, `bucle`, `sectores`, `relevo-sectores`, `camara` y `entrada`);
+  - `pruebas/todo.mjs` y `traer-motor --comprobar` (5b855ec).
+- **Qué falta (para el Claude A):**
+  - unir el #27 y el #53;
+  - el espejo según el plan;
+  - traer el motor del #53 y quitar `vTope`.
+
 ## 29-nov-2026 · Claude B: la portada de revista, edificios bien construidos, el día y la noche, la vida de Orbe, las estrellas y la Racha de bolsillo
 - **Qué cambió:**
   - **Las interfaces:**
