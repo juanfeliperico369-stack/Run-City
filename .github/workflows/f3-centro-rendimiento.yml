@@ -1,0 +1,31 @@
+name: F3 · presupuesto del Centro
+on:
+  pull_request:
+    paths: ['juego/**','mundo/valle/**','motor/**','.github/workflows/f3-centro-rendimiento.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  centro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        calidad: [baja, media]
+        perspectiva: [maqueta, cercano]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright@1.56.1
+          navegador="$(command -v chromium || command -v google-chrome || command -v google-chrome-stable)"
+          echo "MC_CHROMIUM=$navegador" >> "$GITHUB_ENV"
+      - run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/centro-rendimiento.mjs ${{ matrix.calidad }} ${{ matrix.perspectiva }} evidencia
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: centro-${{ matrix.calidad }}-${{ matrix.perspectiva }}
+          path: evidencia/
+          if-no-files-found: warn

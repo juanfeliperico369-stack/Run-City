@@ -1,0 +1,6 @@
+{
+ "version": "0.3.0",
+ "nombre": "La llegada",
+ "fecha": "2026-11-29",
+ "nota": "La versión de Run City: la leen el armado (herramientas/construir-orbe.mjs), la web y el APK (versionName en herramientas/android/android/app/build.gradle, que debe coincidir). 0.3 = la F3 en marcha: Orbe y la llegada al Valle de Aburrá."
+}

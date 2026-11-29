@@ -129,6 +129,8 @@ const especie = r => { const v = r(); return v < 0.42 ? 0 : v < 0.62 ? 1 : v < 0
 const PASTEL = ['#bfe3d0', '#f2c6b4', '#f6e3a1', '#c9dcef', '#f4f0e6', '#eab8c8', '#d9eab0'];
 const DECORADO = { tree: 'arbol', pine: 'pino', bush: 'arbusto', lamp: 'poste', bench: 'banca', bill: 'valla', palm: 'palmera', parasol: 'sombrilla', fence: 'cerca', coffee: 'cafetal' };
 const ANCHO_SECTOR = 500;
+const areaHuella = h => { let a = 0; for (let i = 0; i < h.length; i++) { const p = h[i], q = h[(i + 1) % h.length]; a += p[0] * q[1] - q[0] * p[1]; } return a / 2; };
+const DESCARTE = () => ({ pos: [], nor: [], col: [], uv: [], liso: [] });   // los detalles que no se dibujan
 
 export class MundoOrbe {
   constructor({ escena, zonas, base = '../mundo/orbe/ciudad/', radio = 820 } = {}) {
@@ -156,14 +158,17 @@ export class MundoOrbe {
   async iniciar() {
     const r = await fetch(this.base + 'indice.json'); if (!r.ok) throw Error('Índice de Orbe: '+r.status); this.indice = await r.json();
     this.barrios = this.indice.barrios || [];
-    this.idx = indexarSectores(this.indice, ANCHO_SECTOR);   // los sectores del índice, sin suponer 6 × 4 (Orbe II)
+    this.idx = indexarSectores(this.indice, this.indice.tamano_m || ANCHO_SECTOR);   // los sectores del índice, sin suponer 6 × 4 (Orbe II)
+    this.denso = this.indice.tipo === 'valle';                 // la ciudad real del valle (F3): menos detalle por edificio
     return this.indice;
   }
   /* ---- consultas ---- */
   idSector(x, zs) { const e = this.idx && this.idx.sectorEn(x, zs); return e ? e.id : null; }
   barrioEn(x, zs) { return this.barrios.find(b => dentro([x, zs], b.poligono)) || null; }
   zonaEn(x, zs) { const b = this.barrioEn(x, zs); return this.zonas.zonas[b ? b.zona : 0]; }
-  enIsla(x, zs) { return dentro([x, zs], this.indice.costa); }
+  /* en tierra: en Orbe, dentro de la costa; en el valle (F3), dentro de un sector del índice (el corredor de Las Palmas y el
+     Centro no son una isla: afuera no hay mapa) */
+  enIsla(x, zs) { return this.denso ? !!(this.idx && this.idx.sectorEn(x, zs)) : dentro([x, zs], this.indice.costa); }
   /* el color del suelo: en lo rural, la vegetación del barrio; en lo urbano, el suelo del barrio con un 25 % de su
      vegetación (grama entre los edificios, no un piso pintado) */
   _colorSuelo(zona, b) { return b && !b.rural ? mezclar(rgb(zona.via[2]), rgb(zona.escenario[0]), 0.25) : rgb(zona.escenario[0]); }
@@ -288,8 +293,8 @@ export class MundoOrbe {
        fantasmas, a menos de 130 m (la cámara nunca está más lejos del jugador) */
     for (const [id, g] of this.sectores) {
       const d = this.idx.distanciaA(id, x, zs);
-      if (g.userData.fachadas) g.userData.fachadas.visible = d < 160;
-      for (const f of g.userData.fantasmas || []) f.visible = d < 130;
+      if (g.userData.fachadas) g.userData.fachadas.visible = d < (this.denso ? 100 : 160);
+      for (const f of g.userData.fantasmas || []) f.visible = d < (this.denso ? 80 : 130);
     }
     this.stats.ms = performance.now() - t0;
   }
@@ -415,7 +420,10 @@ export class MundoOrbe {
         const zona = zonaDe(...o.huella[0]), opciones = o.estilo === 'deco_tropical' ? PASTEL : [zona.escenario[3], zona.via[1], zona.escenario[2], zona.via[3]], tinte = rgb(opciones[hash(o.id) % opciones.length]);
         const techo = o.estilo === 'deco_tropical' ? rgb('#efe9dc') : mezclar(rgb(zona.escenario[1]), [0.5, 0.5, 0.5], 0.3);
         const suelo = (x, z) => (this.datos.has(this.idSector(x, z)) ? this.altura(x, z) : o.base_m);
-        armarEdificio(B, o, { tinte, techo, Zs, azar: azar(hash(o.id) ^ 0x5bd1e995), suelo, anden: mezclar(rgb(zona.via[1]), [0.45, 0.45, 0.45], 0.14) }, D);
+        /* en la ciudad densa del valle (F3, hasta 1000 edificios por sector) los detalles (vanos, toldos, avisos, tanques) van
+           solo en los edificios de 400 m² o más; los demás quedan con su volumen por bandas, que es lo que se ve de lejos */
+        const ligero = this.denso && Math.abs(areaHuella(o.huella)) < 400;
+        armarEdificio(B, o, { tinte, techo, Zs, azar: azar(hash(o.id) ^ 0x5bd1e995), suelo, anden: mezclar(rgb(zona.via[1]), [0.45, 0.45, 0.45], 0.14) }, ligero ? DESCARTE() : D);
       }
       const geoDe = A => { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(A.pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(A.nor, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(A.col, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(A.uv, 2)); geo.setAttribute('aLiso', new THREE.Float32BufferAttribute(A.liso, 2)); geo.computeBoundingSphere(); return geo; };
       if (B.pos.length) {
@@ -555,7 +563,7 @@ export class MundoOrbe {
       const pts = t.puntos, L = pts.slice(1).reduce((a, p, i) => a + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0); if (L < 24) continue;
       const m0 = pts[Math.floor(pts.length / 2)], zona = this.zonaEn(m0[0], m0[1]), b = this.barrioEn(m0[0], m0[1]);
       const cerca = (zona.decorado && zona.decorado.cerca || [['tree', 1]]).filter(([n]) => DECORADO[n]);
-      const paso = b && b.rural ? 26 : 19;
+      const paso = b && b.rural ? 26 : this.denso ? 34 : 19;   // en el centro denso del valle (F3), el mobiliario más espaciado
       for (let s0 = 10; s0 < L - 10; s0 += paso) {
         let acc = 0, i = 1; while (i < pts.length - 1 && acc + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]) < s0) { acc += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); i++; }
         const a = pts[i - 1], bb = pts[i], l = Math.hypot(bb[0] - a[0], bb[1] - a[1]) || 1, f = Math.min(1, (s0 - acc) / l), dx = (bb[0] - a[0]) / l, dz = (bb[1] - a[1]) / l;
@@ -590,7 +598,7 @@ export class MundoOrbe {
     /* el centro: donde arranca la aventura (G‑0 § 3.1 y la revisión G‑7, H‑2.3) */
     this._vestirCentro(s, poner, libreDeVias);
     /* la playa: palmeras y sombrillas entre el Paseo del Malecón y el mar */
-    if (s.origen[1] === 0) for (let x = s.origen[0] + 8; x < s.origen[0] + 500; x += 16) for (const z of [175, 196]) {
+    if (s.origen[1] === 0) for (let x = s.origen[0] + 8; x < s.origen[0] + (s.tamano_m || ANCHO_SECTOR); x += 16) for (const z of [175, 196]) {
       const px = x + (r() - 0.5) * 8, pz = z + (r() - 0.5) * 8; if (!this.enIsla(px, pz) || this.agua(px, pz) || !libreDeVias(px, pz, 1.2) || this.altura(px, pz) < 0.4) continue;
       const zona = this.zonas.zonas[7]; poner(r() < 0.55 ? 'palmera' : 'sombrilla', px, pz, r() * 6.28, zona);
     }
@@ -598,8 +606,8 @@ export class MundoOrbe {
        unas duchas; en la arena, sombrillas con su silla, gente sentada y, a media playa, alguna torre de salvavidas; y unos
        botes en la orilla. Cada sector viste solo su pedazo de la playa */
     for (const h of s.hitos) if (h.tipo === 'playa' && h.poligono) {
-      const pol = h.poligono, x0 = Math.max(s.origen[0], Math.min(...pol.map(p => p[0]))), x1 = Math.min(s.origen[0] + 500, Math.max(...pol.map(p => p[0])));
-      const z0 = Math.max(s.origen[1], Math.min(...pol.map(p => p[1]))), z1 = Math.min(s.origen[1] + 500, Math.max(...pol.map(p => p[1])));
+      const pol = h.poligono, x0 = Math.max(s.origen[0], Math.min(...pol.map(p => p[0]))), x1 = Math.min(s.origen[0] + (s.tamano_m || ANCHO_SECTOR), Math.max(...pol.map(p => p[0])));
+      const z0 = Math.max(s.origen[1], Math.min(...pol.map(p => p[1]))), z1 = Math.min(s.origen[1] + (s.tamano_m || ANCHO_SECTOR), Math.max(...pol.map(p => p[1])));
       for (let x = x0 + 3; x < x1; x += 9) for (let z = z0 + 3; z < z1; z += 9) {
         const px = x + (r() - 0.5) * 6, pz = z + (r() - 0.5) * 6;
         if (!dentro([px, pz], pol) || !this.enIsla(px, pz) || this.agua(px, pz) || !libreDeVias(px, pz, 1.5)) continue;
@@ -612,7 +620,7 @@ export class MundoOrbe {
       }
     }
     /* el campo y las lomas: pinos, árboles y cafetales sueltos (más densos en el Bosque nublado) */
-    for (let x = s.origen[0] + 7; x < s.origen[0] + 500; x += 17) for (let z = s.origen[1] + 7; z < s.origen[1] + 500; z += 17) {
+    for (let x = s.origen[0] + 7; x < s.origen[0] + (s.tamano_m || ANCHO_SECTOR); x += 17) for (let z = s.origen[1] + 7; z < s.origen[1] + (s.tamano_m || ANCHO_SECTOR); z += 17) {
       const px = x + (r() - 0.5) * 12, pz = z + (r() - 0.5) * 12, b = this.barrioEn(px, pz);
       const rural = !b || b.rural, dens = !b ? 0.08 : b.id === 'loma_alta' ? 0.55 : b.id === 'bosque_lagos' ? 0.5 : b.rural ? 0.32 : 0.02;
       if (r() > dens || !this.enIsla(px, pz) || this.agua(px, pz) || this.altura(px, pz) < 1.5 || !libreDeVias(px, pz, 2.5) || [...this._cerca(this.rejObs, px, pz, 8)].some(o => dentro([px, pz], o.huella) || Math.hypot(px - (o.caja[0] + o.caja[2]) / 2, pz - (o.caja[1] + o.caja[3]) / 2) < 9)) continue;
