@@ -20,6 +20,7 @@ import { aplicarTema } from './tema.js';
 import { Ambiente } from './ambiente.js';
 import { Vida } from './vida.js';
 import { Vegetacion } from './vegetacion.js';
+import { Valle } from './valle.js';
 import { vestuarioDe } from '../../comun/modelos/personaje.js';
 
 const $ = id => document.getElementById(id);
@@ -120,6 +121,11 @@ async function iniciar() {
   const sonido = new Sonido(sonidos);
   sonido.activar(guardado.ajustes.sonido);
   const coleccionables = new Coleccionables({ escena, mundo, prologo, guardado });
+  /* F3: lo propio del valle (Las Bicis, El Transporte Público y el Señor Lugares), con el guion de la llegada de Gemini */
+  const [guionValle, acto1] = enValle ? await Promise.all([json(C + 'guion-valle-guatape-extendido.json').then(g => g.lineas || []).catch(() => []), json(C + 'acto1-valle.json').catch(() => null)]) : [[], null];
+  const valle = enValle ? new Valle({ indice, guardado, hud, guion: guionValle, acto: acto1, alGuardar: () => G.guardar(guardado) }) : null;
+  /* las 3 monedas del valle (§ 14): Páginas, Hojas y Créditos; las estrellas son el prestigio de Orbe y se quedan allá */
+  if (enValle) { document.body.classList.add('en-valle'); for (const m of document.querySelectorAll('.moneda.hojas, .moneda.creditos')) m.hidden = false; document.querySelector('.moneda.estrellas').hidden = true; }
   const prologoJ = new Prologo({ prologo, guion, misiones, pistas, hud, guardado });
   const carrera = new Carrera({ escena, mundo, jugador, hud, sonido, camara });
   /* la Racha editorial (modo agregado, PAKO 2 como norte); ?semilla=N repite la misma partida */
@@ -228,17 +234,29 @@ async function iniciar() {
      el lugar del mundo que se deja, el progreso sigue siendo uno y la página se vuelve a armar en el otro mundo */
   /* las puertas: en Orbe, la terminal; en el valle, las del índice (el Alto de Las Palmas, donde deja el bus del aeropuerto, y
      la parada del Hotel Nutibara en el Centro), todas de vuelta a Orbe */
-  const puertas = enValle ? (indice.puertas || [{ posicion: indice.inicio.posicion }]).map(pu => ({ en: pu.posicion, nombre: pu.nombre, radio: 45, texto: '🚌 Bus al aeropuerto · volver a Orbe', destino: 'orbe', aviso: '🚌 Al aeropuerto de Rionegro y ✈ de vuelta a Orbe' }))
+  const puertas = enValle ? (indice.puertas || [{ posicion: indice.inicio.posicion }]).map(pu => ({ en: pu.posicion, nombre: pu.nombre, radio: 45, texto: '🚌 Volver a Orbe', destino: 'orbe', aviso: '🚌 Al aeropuerto de Rionegro y ✈ de vuelta a Orbe' }))
     : mundoId ? [] : [{ en: [2595, 880], nombre: 'Terminal del Aeropuerto de Orbe', radio: 55, texto: '✈ Volar al valle', destino: 'valle', aviso: '✈ Orbe → Rionegro · el vuelo de EMSAY · la bajada por Las Palmas' }];
   const puertaCerca = () => carrera.activa ? null : puertas.find(pu => Math.hypot(jugador.e.x - pu.en[0], jugador.e.z - pu.en[1]) < pu.radio) || null;
   let puerta = null;
   const enPuerta = () => !!(puerta = puertaCerca());
   const viajar = () => {
-    guardar(); guardado.mundo = puerta.destino; G.guardar(guardado); pausar(true); hud.carga(puerta.aviso, 0.6);
+    guardar(); guardado.mundo = puerta.destino; G.guardar(guardado); pausar(true); $('carga').hidden = false; hud.carga(puerta.aviso, 0.6);
     const q = new URLSearchParams(location.search); q.set('mundo', puerta.destino);
     setTimeout(() => { location.search = q.toString(); }, 1600);
   };
-  const accion = () => { if (enPuerta()) viajar(); else if (carrera.activa) carrera.salir('tú decidiste salir'); else { const c = cicloviaAMano(); if (c) carrera.entrar(c); } };
+  /* El Transporte Público (F3): junto a una estación, el botón lleva a la siguiente de su línea; mientras tanto se carga el
+     lugar de llegada y el jugador queda en la calle, junto a la estación */
+  const estacionCerca = () => (valle && !carrera.activa ? valle.estacionCerca(jugador.e.x, jugador.e.z) : null);
+  let enMetro = false;
+  const tomarMetro = async est => {
+    const dest = valle.siguiente(est, true); if (!dest || enMetro) return;
+    enMetro = true; pausar(true); $('carga').hidden = false; hud.carga('🚇 ' + est.nombre + ' → ' + dest.nombre, 0.5);
+    await mundo.asegurar(dest.posicion[0], dest.posicion[1]);
+    Object.assign(jugador.e, { x: dest.posicion[0], z: dest.posicion[1], y: mundo.superficie(dest.posicion[0], dest.posicion[1]).h, vy: 0, velocidad: 0, enSuelo: true });
+    if (s5) camara.colocar(jugador.e);
+    hud.listo(); pausar(false); enMetro = false; valle.llegarA(dest); guardar();
+  };
+  const accion = () => { if (enPuerta()) viajar(); else { const est = estacionCerca(); if (est) tomarMetro(est); else if (carrera.activa) carrera.salir('tú decidiste salir'); else { const c = cicloviaAMano(); if (c) carrera.entrar(c); } } };
   entrada.alTecla = (k) => { if (postal) { if (k === 'KeyP' || k === 'Escape') salirPostal(); return; } if (k === 'KeyV') siguienteVehiculo(); if (k === 'KeyP' || k === 'Escape') { if (hud.panelAbierto) hud.cerrarPanel(); else if (!enPortada) abrirPausa(); } if (k === 'KeyR') accion(); };
   Object.assign(hud, {});
   $('b-pausa').onclick = abrirPausa; $('b-camara').onclick = () => tocarCamara({ centrar: true }); $('b-vehiculo').onclick = () => { pausar(true); abrirGaraje(() => pausar(false)); };
@@ -247,7 +265,7 @@ async function iniciar() {
   $('postal-salir').onclick = salirPostal;
   /* la sugerencia de girar el celular: una vez por sesión, ya jugando y con los avisos del juego (antes se asomaba bajo la portada) */
   const sugerirGiro = () => { if (innerHeight > innerWidth && innerWidth < 500 && !sessionStorage.getItem('girar-visto')) { sessionStorage.setItem('girar-visto', '1'); hud.avisar('Gira el celular para ver más ciudad (o sigue así: la interfaz se acomoda)'); } };
-  const jugar = () => { enPortada = false; sugerirGiro(); $('portada').hidden = true; hud.mostrar(true); sonido.iniciar(); pausar(false); if (enValle) { /* el valle de prueba: se recorre libre; el acto 1 llega con la F3 */ } else if (!guardado.prologoVisto) { prologoJ.empezar(); guardado.prologoVisto = true; G.guardar(guardado); } else prologoJ.retomar(); if (mundoId) hud.avisar(enValle ? MUNDOS[mundoId].nombre + ': las calles, el relieve y los edificios de verdad, del Motor del Valle' : MUNDOS[mundoId].nombre + ': la isla crece al norte y al oriente (Brisamar, sus playas y los corredores)'); };
+  const jugar = () => { enPortada = false; sugerirGiro(); $('portada').hidden = true; hud.mostrar(true); sonido.iniciar(); pausar(false); if (enValle) valle.llegada();   /* el valle (F3): la bienvenida del Señor Lugares en el Alto de Las Palmas */ else if (!guardado.prologoVisto) { prologoJ.empezar(); guardado.prologoVisto = true; G.guardar(guardado); } else prologoJ.retomar(); if (mundoId) hud.avisar(enValle ? MUNDOS[mundoId].nombre + ': las calles, el relieve y los edificios de verdad, del Motor del Valle' : MUNDOS[mundoId].nombre + ': la isla crece al norte y al oriente (Brisamar, sus playas y los corredores)'); };
   $('p-jugar').onclick = jugar;
   $('p-carrera').onclick = () => { jugar(); const c = mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 60) || null; if (c) { jugador.e.x = c.tramo.puntos[c.i - 1][0]; jugador.e.z = c.tramo.puntos[c.i - 1][1]; carrera.entrar(mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5)); } else hud.avisar('Acércate a una ciclovía coral para correr'); };
   $('p-garaje').onclick = () => abrirGaraje(() => pintarPortada());
@@ -307,6 +325,7 @@ async function iniciar() {
         /* los relojes (la racha y las misiones con tiempo) cuentan el tiempo del juego, el de la física: en un celular lento
            los cuadros se alargan, pero el reloj no corre más rápido que el repartidor */
         const dtJuego = Math.min(0.25, Math.max(0, tJuego - tDibujo)); tDibujo = tJuego; dtAmb = dtJuego;
+        if (valle) valle.cuadro(jugador.e, jugador.id, dtJuego);
         if (racha.activa) racha.cuadro(dtJuego);
         else if (!enValle) prologoJ.cuadro(p, { sonido, dt: dtJuego, recompensa: n => { guardado.paginas += n; G.guardar(guardado); premio('mision-' + (guardado.prologo?.mision ?? 0), 3, 'Misión cumplida'); } });
         /* el polvo al frenar duro sobre ruedas */
@@ -315,7 +334,8 @@ async function iniciar() {
         const justo = !carrera.activa && mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5);
         if (justo) { ultimaCiclovia = justo; tCiclovia = tJuego; }
         const cerca = !carrera.activa && (justo || (tJuego - tCiclovia < GRACIA_S ? ultimaCiclovia : null));
-        hud.accion(carrera.activa ? '✕ Salir de la carrera' : enPuerta() ? puerta.texto : cerca ? '➜ Seguir la ciclorruta' : null);
+        const est = enPuerta() ? null : estacionCerca();
+        hud.accion(carrera.activa ? '✕ Salir de la carrera' : puerta && enPuerta() ? puerta.texto : est ? valle.textoAccion(est) : cerca ? '➜ Seguir la ciclorruta' : null);
         sonido.rodar(jugador.e.velocidad, jugador.perfil().pie);
       }
       ambiente.paso(dtAmb, mundo.zonaEn(p.x, p.z), { x: p.x, y: p.y, z: p.z, rumbo: jugador.e.rumbo, vehiculo: jugador.id }, Math.min(dtReal, 0.1));
@@ -342,10 +362,10 @@ async function iniciar() {
 
   /* para las pruebas honestas: el estado real del juego (nada se teletransporta desde aquí) */
   window.RUN_CITY = {
-    listo: true, motor: motor.origen, mundo: mundoId || 'orbe', puerta: () => { const pu = puertaCerca() || puertas[0]; return pu ? { en: pu.en, nombre: pu.nombre, radio: pu.radio, destino: pu.destino, cerca: !!puertaCerca() } : null; },
+    listo: true, motor: motor.origen, mundo: mundoId || 'orbe', valle: () => (valle ? { ...valle.estado(), estacion: estacionCerca()?.nombre || null } : null), puerta: () => { const pu = puertaCerca() || puertas[0]; return pu ? { en: pu.en, nombre: pu.nombre, radio: pu.radio, destino: pu.destino, cerca: !!puertaCerca() } : null; },
     estado: () => ({
       listo: true, pausa: pausado, portada: enPortada, x: jugador.e.x, z: jugador.e.z, y: jugador.e.y, rumbo: jugador.e.rumbo, velocidad: jugador.e.velocidad, enSuelo: jugador.e.enSuelo,
-      vehiculo: jugador.id, paginas: guardado.paginas, perdidas: guardado.perdidas.length, pistas: guardado.pistas.length, pasos: bucle.pasos, fps, camara: { yaw: camara.yaw, zoom: camara.zoom, x: camara3.position.x, y: camara3.position.y, z: camara3.position.z, fov: camara3.fov },
+      vehiculo: jugador.id, paginas: guardado.paginas, hojas: guardado.hojas, creditos: guardado.creditos, perdidas: guardado.perdidas.length, pistas: guardado.pistas.length, pasos: bucle.pasos, fps, camara: { yaw: camara.yaw, zoom: camara.zoom, x: camara3.position.x, y: camara3.position.y, z: camara3.position.z, fov: camara3.fov },
       barrio: mundo.barrioEn(jugador.e.x, jugador.e.z)?.id || null, barrioNombre: mundo.barrioEn(jugador.e.x, jugador.e.z)?.nombre || null, sectores: [...mundo.sectores.keys()], triangulos: render.info.render.triangles, dibujos: render.info.render.calls,
       memoria: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, carrera: carrera.estado(), mision: prologoJ.estado(), tema: tema.aplicados, motor: motor.origen, manejo: guardado.ajustes.manejo || 'libre', auto: entrada.auto, mando: entrada.mandoConectado, postal, racha: racha.estado(), perspectiva: s5 ? camara.perspectivaActual : null, distanciaCamara: s5 ? (camara.estado().distancia || null) : null, fallos: bucle.fallos || 0, ultimoFallo: bucle.ultimoFallo ? String(bucle.ultimoFallo) : null, sonido: sonido.estado, cicloviaCerca: !!mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5), ambiente: ambiente.estado(), vida: vida.estado(), vegetacion: vegetacion.estado(), fachadas: [...mundo.sectores.values()].filter(g => g.userData.fachadas && g.userData.fachadas.visible).length, estrellas: guardado.estrellas, logros: guardado.logros.length, vestuario: { ...guardado.cos }, bolsillo, pixeles: render.getPixelRatio()
     }),

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /* Run City · F3‑B2 · los viajes, en el navegador (prueba honesta, 412 × 860 táctil, toques reales). Un repartidor que guardó
-   junto a la Terminal del Aeropuerto de Orbe ve «✈ Volar al valle», lo toca y llega al Centro de Medellín (la parada de los
-   buses del aeropuerto, junto al Hotel Nutibara); ahí ve «🚌 Bus al aeropuerto · volver a Orbe», lo toca y vuelve al mismo
-   lugar de Orbe. Revisa que el progreso (páginas y estrellas) sea uno solo, que cada mundo guarde su lugar y que el guardado
+   junto a la Terminal del Aeropuerto de Orbe ve «✈ Volar al valle», lo toca y llega al Alto de Las Palmas, donde empieza la
+   bajada al valle (el bus del aeropuerto lo deja ahí); ahí ve «🚌 Volver a Orbe» (el bus al aeropuerto), lo toca y vuelve al
+   mismo lugar de Orbe. Revisa que el progreso (páginas y estrellas) sea uno solo, que cada mundo guarde su lugar y que el guardado
    diga en qué mundo quedó. Uso: node juego/pruebas/viajes.mjs [captura.png] */
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';

@@ -103,6 +103,8 @@ body.manejo-avanza #zona-palanca { display: none; }
 /* en la carrera los diálogos suben para no tapar al corredor */
 body.en-carrera #dialogo { bottom: auto; top: calc(var(--seguro-arriba) + 128px); }
 body.en-carrera #mision { display: none; }
+#mision[hidden] { display: none; }   /* el panel de la misión se esconde de verdad al terminar (su display: flex le ganaba a hidden) */
+body.en-valle .moneda.hojas, body.en-valle .moneda.creditos { opacity: 1; }   /* en el valle ya se ganan (F3) */
 @media (prefers-reduced-motion: reduce) { .barra i { transition: none; } }
 
 /* ===================================================================================================================
