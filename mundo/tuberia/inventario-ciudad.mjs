@@ -26,7 +26,7 @@ export function inventariar(dir=dirBase) {
     perimetro_costa_m:redondear(longitud([...idx.costa,idx.costa[0]])),
     barrios:idx.barrios.map(b=>({id:b.id,nombre:b.nombre,zona:b.zona,rural:b.rural,area_poligono_m2:superficie(b.poligono)})),
     zonas:[...new Set(idx.barrios.map(b=>b.zona))].sort((a,b)=>a-b),
-    totales:{nodos:0,tramos:0,objetos:0,hitos:0,bytes_sectores:0},
+    totales:{nodos:0,tramos:0,objetos:0,edificios_genericos:0,hitos_con_huella:0,hitos:0,bytes_sectores:0},
     usos:{},redes:{},hitos_por_tipo:{},agua:[],hitos:[],sectores:[],vias_con_nombre:[],
     relieve_m:{min:Infinity,max:-Infinity},altura_objetos_m:{min:Infinity,max:-Infinity},
   };
@@ -48,6 +48,7 @@ export function inventariar(dir=dirBase) {
     }
     for(const o of sec.objetos){
       inc(salida.usos,o.uso||'sin uso');
+      salida.totales[o.hito?'hitos_con_huella':'edificios_genericos']++;
       if(Number.isFinite(o.altura_m)){
         salida.altura_objetos_m.min=Math.min(salida.altura_objetos_m.min,o.altura_m);
         salida.altura_objetos_m.max=Math.max(salida.altura_objetos_m.max,o.altura_m);

@@ -17,7 +17,8 @@
 | Tramos de ciclovía | 152 |
 | Longitud vial | 59,974 km |
 | Longitud ciclista | 15,417 km |
-| Edificios / huellas | 2.264 |
+| Edificios no singulares | 2.264 |
+| Huellas totales (incluye hitos) | 2.280 |
 | Hitos con huella | 16 |
 | Semáforos / cebras / prioridad | 37 / 78 / 324 |
 | Bifurcaciones ciclistas / tramos angostos / puentes | 16 / 30 / 9 |
@@ -28,7 +29,7 @@
 | Sector mayor | B2, 118.152 B (59,1% del límite de 200.000 B) |
 | Sector con más huellas | B2, 287 |
  
-La superficie costera incluye río, lagunas y canales interiores; no es superficie seca ni área transitable. La red vial + ciclovía suma 75,391 km de ejes (hay trazados paralelos, no equivalen a 75 km de caminos únicos). El perímetro no es una ruta de costa transitable. Los 2.264 objetos se clasifican en 1.994 edificios genéricos, 218 bodegas, 36 casas y 16 hitos con huella; no son 2.264 interiores explorables. Hay 38 registros de hitos en sectores, entre ellos monumentos, parques, pistas y edificios; no sumar a las huellas. La diagonal de la caja es 3,606 km. A las velocidades de diseño del plan, 3 km rectos equivalen a ~14 min 17 s andando a 3,5 m/s, 7 min 9 s corriendo a 7 m/s y 4 min 10 s–5 min en bici a 10–12 m/s. Son estimaciones sin cruces, giro, pendiente ni obstáculos, no tiempos medidos en juego.
+La superficie costera incluye río, lagunas y canales interiores; no es superficie seca ni área transitable. La red vial + ciclovía suma 75,391 km de ejes (hay trazados paralelos, no equivalen a 75 km de caminos únicos). El perímetro no es una ruta de costa transitable. Los 2.280 objetos se clasifican en 2.010 edificios de uso «edificio», 218 bodegas, 36 casas y 16 hitos con huella. El generador excluye los hitos del contador edificios (2.264). No son 2.280 interiores explorables. Hay 38 registros de hitos en sectores, entre ellos monumentos, parques, pistas y edificios; no sumar a las huellas. La diagonal de la caja es 3,606 km. A las velocidades de diseño del plan, 3 km rectos equivalen a ~14 min 17 s andando a 3,5 m/s, 7 min 9 s corriendo a 7 m/s y 4 min 10 s–5 min en bici a 10–12 m/s. Son estimaciones sin cruces, giro, pendiente ni obstáculos, no tiempos medidos en juego.
 
 ## Los 20 barrios
 | Barrio (nomenclatura exacta del índice) | Zona de índice (0–14) | Polígono km² | Rural |
