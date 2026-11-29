@@ -4,8 +4,12 @@
 Lee lo que deja el Motor del Valle (BicicletasUno/motor-valle, `node motor-valle/motor.mjs fuentes` y `sanear`):
   - salida/sanear/vias_m.bin y rasante.bin: el eje de cada vía en metros, con su cota cada 5 m, su capa (puentes) y su ancho;
   - salida/sanear/huellas.parquet: las huellas saneadas (ninguna sobre una vía ni sobre el agua), con sus pisos o su altura;
-  - geo/cache/dem: el relieve SRTM (AWS Terrain Tiles, terrarium z13); geo/cache/water.parquet: el río.
-Escribe <salida>/<id>.json (sectores de 250 m, como mundo/orbe/ciudad) e <salida>/indice.json.
+  - geo/cache/dem: el relieve SRTM (AWS Terrain Tiles, terrarium z13); geo/cache/water.parquet: el río;
+  - y de los datos del juego que arma el mismo motor (BicicletasUno/src/data: valle.json y valle.bin), los barrios oficiales
+    y los parques con su nombre.
+Escribe <salida>/<id>.json (sectores de 250 m: la mitad de los de Orbe, para que el Centro denso quepa en 200 KB por sector)
+e <salida>/indice.json, que el juego y la escena del motor cargan como el de Orbe: con las dependencias de cada sector (los
+vecinos dueños de los nodos de sus tramos), los barrios, el inicio y `tipo: valle`.
 
 Coordenadas de Run City (docs/peticiones/2026-11-29-f3-el-valle.md § 3): metros, x al oriente y z al norte, con origen en
 lon −75,70 y lat 6,015. Del Motor del Valle (x al oriente, y al sur desde lat 6,46): x = x_valle, z = 49 205,4 − y_valle.
@@ -20,7 +24,7 @@ Datos: © colaboradores de OpenStreetMap (ODbL), vía Overture Maps Foundation; 
 
 Uso: python3 mundo/tuberia/valle/craquear.py --motor-valle ../BicicletasUno/motor-valle [--zona centro] [--salida mundo/valle/ciudad]
 """
-import argparse, json, math, os, struct, sys, zlib
+import argparse, json, math, os, re, struct, sys, unicodedata, zlib
 from collections import defaultdict
 from pathlib import Path
 
@@ -74,6 +78,54 @@ FUENTE = ('Motor del Valle (BicicletasUno/motor-valle): © colaboradores de Open
 
 def a_valle(x, z): return x, ALTO - z
 def de_latlon(lat, lon): return (lon - LON0) * KXM, (lat - LATS) * KYM
+def slug(s): return re.sub(r'[^a-z0-9]+', '_', unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode().lower()).strip('_')
+
+
+# ---------------- los barrios oficiales y los parques, de los datos del juego (BicicletasUno/src/data) ----------------
+INICIO = {'centro': (6.24985, -75.57035, 'la parada de los buses al aeropuerto de Rionegro, a una cuadra del Parque Berrío: por ahí se llega y se vuelve a Orbe')}
+# los nombres de los parques sin marcas ni personas de hoy (plan § 11.5); None: no entra (sin nombre, o ya es un hito de la ficha)
+NOMBRES_LIMPIOS = [(r'botero', None), (r'^plaza mayor', 'Plaza de Ferias'), (r'^uva ', 'Parque de la Imaginación'), (r'^parques del r[ií]o', 'Parques del Río'),
+                   (r'estaci[oó]n ta ', 'Plazoleta del Bicentenario'), (r'estaci[oó]n prado', 'Plazoleta de Prado'),
+                   (r'^jard[ií]n p[uú]blico teatro', 'Jardín del Teatro'), (r'^plazoleta$', None)]
+
+
+def nombre_limpio(nombre):
+    for patron, otro in NOMBRES_LIMPIOS:
+        if re.search(patron, nombre.strip(), re.I): return otro
+    return nombre.strip()
+
+
+def barrios_y_parques(datos, caja, hitos_ficha):
+    """Los barrios vienen en casillas de 80 m (valle.bin, tras las casillas, el relieve, los municipios y las comunas): cada
+    barrio es la unión de sus casillas dentro de la zona. Los parques, un punto con su nombre (los repetidos a menos de 60 m,
+    uno solo)."""
+    M = json.loads((datos / 'valle.json').read_text(encoding='utf-8'))
+    vb = zlib.decompress((datos / 'valle.bin').read_bytes(), -15)
+    mW, mH, L = M['mW'], M['mH'], 8 * M['tile']
+    assert mW == math.ceil(M['W'] / 8) and mH == math.ceil(M['H'] / 8), 'valle.bin: la rejilla de barrios no es de 8 casillas'
+    bar = np.frombuffer(vb, dtype='<u2', count=mW * mH, offset=M['W'] * M['H'] + 2 * M['eW'] * M['eH'] + 2 * mW * mH).reshape(mH, mW)
+    x0, z0, x1, z1 = caja; zona = box(x0, z0, x1, z1); celdas = defaultdict(list)
+    for j in range(max(0, int((ALTO - z1) // L)), min(mH, math.ceil((ALTO - z0) / L))):
+        for i in range(max(0, int(x0 // L)), min(mW, math.ceil(x1 / L))):
+            if bar[j, i]: celdas[int(bar[j, i])].append(box(i * L, ALTO - (j + 1) * L, (i + 1) * L, ALTO - j * L))
+    barrios = []
+    for b, cs in sorted(celdas.items()):
+        g = shapely.unary_union(cs).intersection(zona).simplify(0.5)
+        partes = sorted((p for p in getattr(g, 'geoms', [g]) if p.geom_type == 'Polygon' and p.area > 400), key=lambda p: -p.area)
+        for k, p in enumerate(partes):
+            nombre = M['barrios'][b - 1]
+            barrios.append({'id': 'b_' + slug(nombre) + (f'_{k + 1}' if k else ''), 'nombre': nombre, 'zona': 0, 'rural': False,
+                            'poligono': [[round(x, 1), round(z, 1)] for x, z in list(p.exterior.coords)[:-1]], 'area': p.area, 'forma': p})
+    barrios.sort(key=lambda b: (b['area'], b['id']))   # los pequeños primero: el juego toma el primero que contiene el punto (los enclaves)
+    U, parques = M['tile'] / M['vq'], []
+    clave = lambda n: ' '.join(w for w in slug(n).split('_') if w not in ('de', 'del', 'la', 'las', 'los', 'el'))   # «Parque de San Antonio» = «Parque San Antonio»
+    for p in M['parques']:
+        nombre, x, z = nombre_limpio(p[0]), p[1] * U, ALTO - p[2] * U
+        if not nombre or not (x0 <= x <= x1 and z0 <= z <= z1): continue
+        if any(math.dist((x, z), h) < 60 for h in hitos_ficha) or any(math.dist((x, z), q['posicion']) < 60 or clave(q['nombre']) == clave(nombre) for q in parques): continue
+        parques.append({'id': 'parque_' + slug(nombre), 'nombre': nombre, 'tipo': 'parque', 'posicion': [round(x, 1), round(z, 1)],
+                        'fuente': 'parques con nombre del Motor del Valle (OpenStreetMap y el espacio público de Catastro)'})
+    return barrios, parques, M['src']
 
 
 # ---------------- el relieve: el mosaico SRTM de ~19 m, como geo/rasante.py ----------------
@@ -368,7 +420,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--motor-valle', required=True); ap.add_argument('--zona', default='centro', choices=sorted(ZONAS))
     ap.add_argument('--salida', default='mundo/valle/ciudad')
+    ap.add_argument('--datos', help='los datos del juego del Motor del Valle (por defecto, src/data al lado de motor-valle)')
     a = ap.parse_args(); caja = ZONAS[a.zona]; x0, z0, x1, z1 = caja
+    datos = Path(a.datos) if a.datos else Path(a.motor_valle).resolve().parent / 'src' / 'data'
     sal = Path(a.salida); sal.mkdir(parents=True, exist_ok=True)
     relieve = Relieve(Path(a.motor_valle) / 'geo' / 'cache' / 'dem')
     tiras = tiras_de_la_zona(a.motor_valle, caja)
@@ -395,6 +449,9 @@ def main():
                     h['huella'] = o['huella']; h['altura_m'] = o['altura_m']
                 else: h['nota'] = 'sin huella a menos de 25 m: por medir'
             hitos.append(h)
+    # los barrios oficiales y los parques (para el nombre del lugar, las palomas y el arte por barrio)
+    barrios, parques, fuente_barrios = barrios_y_parques(datos, caja, [h['posicion'] for h in hitos])
+    hitos += parques
     # repartir por sectores
     cols, filas = int((x1 - x0) // TAM), int((z1 - z0) // TAM)
     sid = lambda x, z: f'V{int(min(max(x, x0), x1 - 0.01) // TAM)}_{int(min(max(z, z0), z1 - 0.01) // TAM)}'   # lo que asoma por el borde va al sector de adentro
@@ -431,21 +488,36 @@ def main():
         i, j = int(u), int(v); fu, fv = u - i, v - j
         return A[j * n_r + i] * (1 - fu) * (1 - fv) + A[j * n_r + i + 1] * fu * (1 - fv) + A[(j + 1) * n_r + i] * (1 - fu) * fv + A[(j + 1) * n_r + i + 1] * fu * fv
     for o in objetos: o['base_m'] = round(min(altura_final(x, z) for x, z in o['huella']), 2)
-    indice = {'version': 1, 'tamano_m': TAM, 'nombre': 'Valle de Aburrá · ' + {'centro': 'el Centro'}[a.zona],
+    # el inicio: el punto de la calle (de carros, a nivel) más cercano a la parada, sobre su eje: se llega a la vía, no a una manzana
+    lat, lon, nota = INICIO[a.zona]; P = Point(*de_latlon(lat, lon))
+    calle = min((LineString(t['puntos']) for t in tramos if TIPOS[t['t'].k][0] == 'vial' and TIPOS[t['t'].k][1] != 'peatonal' and t['t'].capa == 0),
+                key=lambda l: (l.distance(P), l.coords[0]))
+    q = calle.interpolate(calle.project(P)); inicio = [round(q.x, 2), round(q.y, 2)]
+    # las dependencias de cada sector: los vecinos dueños de los nodos de sus tramos (como en Orbe), para cargarlo sin huecos
+    dueno = {n: sid(*v['posicion']) for n, v in nodos.items()}
+    deps = {k: sorted({dueno[t[e]] for t in s['tramos'] for e in ('desde', 'hasta')} - {k}) for k, s in por.items()}
+    indice = {'version': 1, 'tamano_m': TAM, 'tipo': 'valle', 'nombre': 'Valle de Aburrá · ' + {'centro': 'el Centro'}[a.zona],
+              'estado': 'prueba de la F3: se abre con ?mundo=valle',
               'descripcion': 'El valle craqueado de datos reales (plan § 13), la primera rebanada de la F3. ' + FUENTE,
-              'limites': [x0, z0, x1, z1], 'sectores': []}
+              'atribucion': FUENTE + '. Barrios y parques: ' + fuente_barrios,
+              'marco': {'origen': [LON0, LATS], 'escala_m_por_grado': [round(KXM, 3), KYM], 'ejes': 'x al oriente y z al norte, en metros',
+                        'sectores': f'de {TAM} m, con id V<columna>_<fila> = V<x // {TAM}>_<z // {TAM}>'},
+              'limites': [x0, z0, x1, z1], 'costa': [[x0, z0], [x1, z0], [x1, z1], [x0, z1]],
+              'inicio': {'posicion': inicio, 'rumbo_grados': 0, 'nota': nota},
+              'barrios': [{k: v for k, v in b.items() if k not in ('area', 'forma')} for b in barrios], 'sectores': []}
     pesos = []
     for j in range(filas):
         for i in range(cols):
-            ox, oz = x0 + i * TAM, z0 + j * TAM; k = sid(ox, oz); s = por[k]
+            ox, oz = x0 + i * TAM, z0 + j * TAM; k = sid(ox, oz); s = por[k]; celda = box(ox, oz, ox + TAM, oz + TAM)
+            barrio = max(barrios, key=lambda b: (b['forma'].intersection(celda).area, b['id']))['nombre'] if barrios else a.zona
             sector = {'id': k, 'version': 1, 'unidad': 'm', 'origen': [ox, oz], 'tamano_m': TAM, 'nombre': 'Valle de Aburrá',
-                      'barrio': 'Centro · La Candelaria' if a.zona == 'centro' else a.zona, 'zona': 'zona_01' if a.zona == 'centro' else a.zona,
+                      'barrio': barrio, 'zona': 'zona_01' if a.zona == 'centro' else a.zona,
                       'fuente': FUENTE, 'nodos': s['nodos'], 'tramos': s['tramos'], 'objetos': s['objetos'], 'hitos': s['hitos'], 'agua': s['agua'],
                       'relieve': {'nx': n_r, 'nz': n_r, 'alturas_m': rejillas[k][2],
                                   'fuente': 'SRTM (NASA, AWS Terrain Tiles); en la ciudad, interpolado de la rasante del Motor del Valle (las vías van a ras de piso) e igualado a ella bajo las vías de la capa 0'}}
             texto = json.dumps(sector, ensure_ascii=False, separators=(',', ':'))
             (sal / f'{k}.json').write_text(texto, encoding='utf-8'); pesos.append(len(texto.encode('utf-8')))
-            indice['sectores'].append({'id': k, 'x': ox + TAM / 2, 'z': oz + TAM / 2, 'url': f'{k}.json', 'dependencias': []})
+            indice['sectores'].append({'id': k, 'x': ox + TAM / 2, 'z': oz + TAM / 2, 'url': f'{k}.json', 'dependencias': deps.get(k, [])})
     (sal / 'indice.json').write_text(json.dumps(indice, ensure_ascii=False, indent=1), encoding='utf-8')
     alt = defaultdict(int)
     for o in objetos: alt[o['altura_fuente']] += 1

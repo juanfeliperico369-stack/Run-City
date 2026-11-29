@@ -10,9 +10,13 @@
    - cada sector pesa 200 KB o menos;
    - el norte en +z y el oriente en +x (la Catedral queda al norte de Parque Berrío y el Teatro de La Playa, al oriente);
    - los hitos de la ficha del Centro, con su huella real (menos la plaza).
+3. Lo que necesitan el juego y la escena para cargarlo como a Orbe:
+   - sin huecos al cargar: los nodos de los tramos de cada sector están en él o en sus dependencias del índice;
+   - `tipo: valle`, el inicio sobre el eje de una calle de carros a nivel, los barrios oficiales y la costa en el borde;
+   - el paquete binario RCS1 (mundo/tuberia/empaquetar.py, con el relieve exigido y sus costuras a 1 mm).
 Uso: python3 -B mundo/tuberia/valle/validar.py [mundo/valle/ciudad]
 """
-import glob, json, math, os, sys
+import glob, json, math, os, shutil, sys, tempfile
 from pathlib import Path
 
 import numpy as np
@@ -86,8 +90,30 @@ if hitos:
     sin = [k for k, h in hitos.items() if h['tipo'] == 'edificio' and 'huella' not in h]
     ok(not sin, f'hitos sin huella: {sin}')
 
+# lo que necesitan el juego y la escena: el índice, sin huecos al cargar
+I = json.loads((carpeta / 'indice.json').read_text(encoding='utf-8')); cat = {e['id']: e for e in I['sectores']}
+ok(set(cat) == set(S), 'el índice no trae los mismos sectores que la carpeta')
+dueno = {n['id']: k for k, s in S.items() for n in s['nodos']}
+huecos = [f'{k}→{t["id"]}' for k, s in S.items() for t in s['tramos'] for e in ('desde', 'hasta') if dueno.get(t[e]) not in {k, *cat.get(k, {}).get('dependencias', [])}]
+ok(not huecos, f'{len(huecos)} tramos con un nodo fuera de su sector y de sus dependencias (se cargarían con huecos): {huecos[:5]}')
+ok(I.get('tipo') == 'valle' and I.get('tamano_m') == next(iter(S.values()))['tamano_m'], 'el índice sin tipo valle o con otro tamaño de sector')
+calles = [LineString(t['puntos']) for s in S.values() for t in s['tramos'] if t['red'] == 'vial' and t['nivel'] == 0 and t.get('tipo') != 'peatonal']
+p0 = shapely.Point(*I['inicio']['posicion']) if I.get('inicio') else None
+ok(p0 is not None and min(l.distance(p0) for l in calles) < 0.5, 'el inicio no está sobre una calle de carros a nivel')
+barrios = [Polygon(b['poligono']) for b in I.get('barrios', [])]
+sin_barrio = [k for k, s in S.items() if not any(b.contains(shapely.Point(s['origen'][0] + s['tamano_m'] / 2, s['origen'][1] + s['tamano_m'] / 2)) for b in barrios)]
+ok(barrios and len(sin_barrio) <= len(S) // 20, f'{len(sin_barrio)} sectores sin barrio en su centro: {sin_barrio[:5]}')
+x0, z0, x1, z1 = I['limites']; ok(Polygon(I.get('costa') or [[0, 0]] * 3).buffer(0.01).contains(shapely.box(x0, z0, x1, z1)), 'la costa no cubre los límites (el juego toma lo de afuera como mar)')
+# el paquete binario RCS1, con su propio validador (las costuras del relieve a 1 mm y 200 KB por sector)
+sys.path.insert(0, str(AQUI.parent)); from empaquetar import exportar   # noqa: E402
+with tempfile.TemporaryDirectory() as tmp:
+    entrada = Path(tmp) / 'entrada'; entrada.mkdir()
+    for p in [*rutas, carpeta / 'indice.json']: shutil.copy(p, entrada / p.name)
+    try: rcs1 = len(exportar(entrada, Path(tmp) / 'rcs1', exigir_relieve=True)['sectores'])
+    except Exception as e: rcs1 = 0; fallas.append(f'el paquete RCS1: {e}')
+
 if fallas:
     print('✗ el valle craqueado:\n  ' + '\n  '.join(fallas)); sys.exit(1)
 print(f'✓ el valle craqueado: {len(S)} sectores (el más pesado, {max(pesos.values()) // 1024} KB), {costuras} costuras iguales, '
       f'{edificios} edificios fuera de las calzadas y del río y apoyados en el suelo, la red continua y con nodo en cada cruce, '
-      f'el norte en +z y {len(hitos)} hitos de la ficha')
+      f'el norte en +z y {len(hitos)} hitos (la ficha y los parques); sin huecos al cargar, {len(barrios)} barrios, el inicio en la calle y {rcs1} sectores en RCS1')
