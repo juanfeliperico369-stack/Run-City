@@ -2,6 +2,40 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 29-nov-2026 · Claude A: séptima revisión — el aspecto de una ciudad de verdad (pedido del autor) y los PR de la noche
+- **Qué cambió:**
+  - **Unidos y publicados:**
+    - el #24 (vida urbana, reintento sin recargar y prueba de las dos instalaciones);
+    - el #25 de Claude B (las decisiones del autor sobre PAKO 2: avance automático, perspectivas, Racha editorial y la investigación de Gemini);
+    - el #22 de Eón (ensayo de reparto y G‑7 R2);
+    - en el motor, el #50 («avanza» y la música de Codex, #49).
+  - **El aspecto que pidió el autor** («más realistas… mejor impresión que un juego de Roblox»; edificios con base; nada que se cruce; flexibilidad). Está en el motor (motorcity #52) y la escena de explorar Orbe ya lo usa:
+    - edificios con zócalo, planta baja con locales y puertas, pisos con ventanas enmarcadas y centradas (ninguna cortada en una esquina), cornisa, casas de teja a dos aguas en las lomas y terrazas con antepecho y tanque;
+    - ladrillo a la vista, revoque, vidrio y bodegas;
+    - suelo natural en lugar del rosado o el verde neón;
+    - asfalto con líneas, bordillo y cebras, y la ciclorruta rojiza;
+    - vías que el relieve ya no atraviesa (la física pisa lo mismo que se ve);
+    - sombras que siguen al jugador, tono fílmico y cielo;
+    - árboles verdes que dan sombra.
+  - **Un granulado en las fachadas, arreglado:** los datos de cada edificio iban interpolados, y el azar los volvía ruido.
+  - **«Avanza solo»** en Opciones → Vehículo de la escena de Orbe.
+  - **La dirección visual** (`docs/DIRECCION-VISUAL.md`, reglas V1–V10) y **las peticiones nuevas** (`docs/peticiones/2026-11-29-aspecto-realista.md`) para Claude B, Eón y el Claude A. «Para todo público» es el contenido, no un aspecto infantil.
+- **Qué se probó:**
+  - en el motor: `aspecto.mjs` (32, nueva), las 26 pruebas y los bancos de navegador;
+  - en Run-City: `orbe-jugable.mjs` (39, con avanza solo, la plaza, los carros y el prólogo); a CPU 4×, 30 fps de mediana;
+  - los fallos de carga (6), las dos instalaciones, sin conexión (206 recursos) y las pruebas del juego de Claude B con su navegador;
+  - capturas de antes y después en Barrio Tinta, Loma Alta y la Alameda.
+- **Qué falta:**
+  - la escena del prólogo con el aspecto nuevo (B‑R1);
+  - el repartidor adulto y creíble (B‑R2);
+  - el suelo de cada barrio en la paleta (E‑R1);
+  - andenes con bordillo (E‑R2);
+  - la prueba automática de cruces (E‑R3);
+  - medir en un Android 7 (E‑R4);
+  - el día y la noche y el viento (A‑R1, A‑R2);
+  - lo pendiente de PAKO 2 en el motor (A‑P2, A‑P3, A‑P4, A‑P5, A‑P7 y A‑P8);
+  - activar Pages.
+
 ## 28-nov-2026 · Claude A: sexta revisión — Orbe con vida urbana, reintenta sin recargar, y vuelve la prueba de las dos instalaciones
 - **Qué cambió:**
   - **Unidos y publicados:**
