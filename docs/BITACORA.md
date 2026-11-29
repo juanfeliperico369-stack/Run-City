@@ -394,3 +394,6 @@ Se copiaron tres líneas del catálogo de Racha de Claude B (#25, d12ba9c) sin r
 - PR #26: CI anterior c9b180c, seis ejecuciones aprobadas. Auditor de candidatos sobre la ciudad jugada por Claude B, excluye arista, compara distancia y devuelve desvío explícito; no etiqueta automáticamente ni modifica mapa. Umbrales provisionales 30 m/1,25. Prueba sintética y mapa real en runner general. Nueva CI pendiente.
 
 - CI 46207044852 verde: 152 aristas, 102 candidatas brutas, 49 sin alternativa. Se añade filtro local para distinguir cierres de anillo; propuesta ≥15 m y desvío ≤600 m. Firma documental Eón.
+
+
+- Eón: contraste automatizado de catálogos #30/#31 con ciudad y referencias G0; no se afirma atajos conectados. CI pendiente.

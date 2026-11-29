@@ -1,0 +1,35 @@
+name: Eón · integración de diseños de Orbe
+on:
+  pull_request:
+    paths: ['mundo/tuberia/contrastar-ronda.mjs','.github/workflows/eon-contraste-ronda.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contraste:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - uses: actions/checkout@v4
+        with:
+          ref: 820c4aeb3d01bac82726807027b8122b822490c3
+          path: ronda7
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: beba63012f8a22391969b4319bfdc1fd4de16f0f
+          path: ronda6
+          persist-credentials: false
+      - name: Contrastar catálogo con mapa jugable
+        run: |
+          mkdir -p evidencia
+          node mundo/tuberia/contrastar-ronda.mjs mundo/orbe ronda7/docs/orbe/atajos-orbe.json ronda6/contenido/run-city/agenda-mentores-orbe.json ronda6/contenido/run-city/arquetipos-vehiculos.json evidencia/contraste.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: contraste-rondas-6-7
+          path: evidencia/
+          retention-days: 14
