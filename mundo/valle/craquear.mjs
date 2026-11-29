@@ -231,7 +231,9 @@ for (let j = 0; j < Z.filas; j++) for (let i = 0; i < Z.columnas; i++) {
   for (const w of agua) if (idDe(...celdaDe(w.puntos[Math.floor(w.puntos.length / 2)])) === id) s.agua.push(w);
   sectores.push(s);
 }
-const inicio = aLocal(...aValle(...Z.inicio));
+/* el inicio: el nodo de calle (no peatonal ni puente) más cercano al punto de la zona, para llegar sobre la vía y no dentro
+   de una manzana */
+const inicio = (() => { const p = aLocal(...aValle(...Z.inicio)); let m = null, d = Infinity; for (const t of tramos) if (!t.nivel && t.tipo !== 'peatonal') for (const id of [t.desde, t.hasta]) { const n = nodos.get(id), k = dist(n.posicion, p); if (k < d) { d = k; m = n.posicion; } } return m || p; })();
 const indice = {
   version: 1, tamano_m: S, tipo: 'valle', nombre: 'El valle · ' + Z.nombre + ' (craqueo de prueba, F3)', estado: 'prueba: se abre con ?mundo=valle',
   descripcion: 'Las primeras zonas del Valle de Aburrá en el formato de sectores de Orbe, craqueadas del Motor del Valle (vías con su ancho real, relieve, huellas con sus pisos y barrios oficiales).',

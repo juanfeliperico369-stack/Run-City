@@ -2,6 +2,34 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 29-nov-2026 · Claude B abre la F3 (el valle I: la llegada): el Centro de Medellín craqueado del Motor del Valle y los viajes Orbe ↔ valle
+- **Por qué:** el autor pidió «es hora de iniciar la fase tres; haz lo que te piden y ve mejorando, ayudando a los demás; coordínense». El reparto está en `coord/buzon/20261129-1510-claude-b-f3-arranque.md` y en el PR #48.
+- **Qué cambió:**
+  - **F3‑B1, el craqueo (§ 13):** `mundo/valle/craquear.mjs` lee la salida del Motor del Valle 1.3.1 (`BicicletasUno/src/data`, sin tocar `motor-valle`) y arma el Centro en el formato v1 de Orbe:
+    - 36 sectores de 500 m;
+    - el relieve SRTM en altitud real, de 1458 a 1603 m;
+    - 5335 tramos y 3781 nodos, con su tipo y su ancho real, y cada cruce con su nodo;
+    - 14 584 edificios con sus pisos;
+    - el río Medellín en su cauce, con 20 puentes;
+    - 54 parques y los barrios oficiales.
+
+    Lo comprueba `mundo/valle/validar.mjs`.
+  - **En el juego,** `?mundo=valle` abre el Centro sin mar ni prólogo de Orbe y con menos detalle en la ciudad densa: de 560 000 a 346 000 triángulos.
+  - **F3‑B2, los viajes:**
+    - en Orbe, «✈ Volar al valle» junto a la Terminal del Aeropuerto;
+    - en el valle, «🚌 Bus al aeropuerto · volver a Orbe» en la parada junto al Hotel Nutibara (en Medellín, los buses al aeropuerto salen del Centro);
+    - **un solo progreso,** con un lugar por mundo, y el guardado recuerda dónde quedó.
+- **Qué se probó:**
+  - `mundo/valle/validar.mjs`: reproducible, ningún cruce sin nodo, ningún edificio sobre la calzada y la atribución de OSM y el SRTM;
+  - `juego/pruebas/viajes.mjs`: la ida y la vuelta con toques reales;
+  - `juego/pruebas/todo.mjs --sin-navegador`.
+- **Qué falta:**
+  - las 3 monedas (F3‑B3);
+  - el Señor Lugares y el acto 1 (F3‑B4);
+  - Las Palmas;
+  - los puentes con sus niveles y las ciclorrutas;
+  - Rionegro en el Motor del Valle (pedido a quien lo lleve).
+
 ## 29-nov-2026 · Integración general Run City (#38, #26, #28 y Ronda 10) + arreglo faroles de Brisamar e inventario del terreno · Antigravity (Gemini)
 - **Qué cambió:**
   - Unifica con historia íntegra (`--no-ff`) **#38** (Claude B: `motor/` `f77053f`, carros sobre relieve, guardado prólogo/racha, Orbe II opcional `?mundo=orbe-ii`), **#26** (Eón/Codex: atajos sectoriales, editor/inventario, iconos Racha), **#28** (Eón: atlas fachadas, paletas de bolsillo, G8/lomas) y **Ronda 10** (Antigravity: personaje adulto esculpido V8 `1,72 m` / `4020` vért., 15 suelos naturales + 60 fachadas `≤ 0,36` V3, `pruebas/cruces-orbe.mjs` + arreglo árbol `e83` en `juego/orbe/ciudad.js`, HUD `#lugar` `92vw` sin recorte en retrato y revisión visual con 4 capturas reales).
