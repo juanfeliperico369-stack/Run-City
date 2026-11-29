@@ -355,6 +355,113 @@ export const HITOS = {
       m.caja(cx - sx * 3.7, 2.8, fondo * 0.14, 0.25, 2.8, 8.0, sx > 0 ? azul : '#2e6b3a');
     }
     return m;
+  },
+  /* ---- G-F3-1 · Los 6 hitos restantes de docs/zonas/centro.md a escala OBB real de Overture (9/9 completos) ---- */
+  plaza_esculturas(ancho = 48, fondo = 36) {
+    const m = new Malla(), piedra = '#dcd5c7', borde = '#b9b09f', bronce = '#2b241f', pedestal = '#bfb6a6';
+    /* explanada abierta de piedra clara con mosaico central */
+    m.caja(0, 0.2, 0, ancho, 0.4, fondo, piedra);
+    m.caja(0, 0.42, 0, ancho - 6, 0.08, fondo - 6, borde);
+    /* 6 esculturas voluminosas de bronce oscuro sobre pedestales de piedra */
+    for (const [sx, sz, r] of [[-14, -8, 1.5], [0, -9, 1.8], [14, -8, 1.4], [-13, 8, 1.6], [0, 9, 1.5], [13, 8, 1.7]]) {
+      m.caja(sx, 1.15, sz, 2.4, 1.5, 2.4, pedestal);
+      m.ico(sx, 3.0, sz, r, bronce, 0, 1.15);
+      m.ico(sx, 4.35, sz, r * 0.55, '#3b322b', 0, 1.0);
+    }
+    /* palmeras facetadas en las esquinas y faroles cálidos */
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      const px = sx * (ancho * 0.41), pz = sz * (fondo * 0.38);
+      m.cilindro(px, 0.4, pz, 0.28, 7.2, 6, '#7a5c3e', 0, 0.18);
+      m.ico(px, 8.1, pz, 2.5, '#347b44', 0, 0.55);
+      m.cilindro(px - sx * 3.5, 0.4, pz, 0.12, 4.2, 6, DK);
+      m.ico(px - sx * 3.5, 4.75, pz, 0.38, '#ffe6a8', 1);
+    }
+    return m;
+  },
+  museo_centro(ancho = 78, fondo = 43) {
+    const m = new Malla(), crema = '#ece4d4', piedra = '#c8bfb0', ventana = '#32414c', patio = '#7aa06c';
+    /* cuerpo horizontal art déco en piedra crema con patio interior abierto visible a 50° */
+    m.caja(0, 0.6, 0, ancho + 1.5, 1.2, fondo + 1.5, piedra);
+    const ala = 11.5;
+    m.caja(0, 10.2, -fondo / 2 + ala / 2, ancho, 18.8, ala, crema);
+    m.caja(0, 10.2, fondo / 2 - ala / 2, ancho, 18.8, ala, crema);
+    m.caja(-ancho / 2 + ala / 2, 10.2, 0, ala, 18.8, fondo - ala * 2, crema);
+    m.caja(ancho / 2 - ala / 2, 10.2, 0, ala, 18.8, fondo - ala * 2, crema);
+    /* patio verde central y cornisas art déco escalonadas */
+    m.caja(0, 0.9, 0, ancho - ala * 2 - 2, 0.6, fondo - ala * 2 - 2, patio);
+    m.caja(0, 19.9, -fondo / 2 + ala / 2, ancho + 0.8, 0.9, ala + 0.8, piedra);
+    m.caja(0, 19.9, fondo / 2 - ala / 2, ancho + 0.8, 0.9, ala + 0.8, piedra);
+    /* ritmos verticales de ventanas art déco en fachada frontal (-Z) */
+    for (let i = -5; i <= 5; i++) {
+      m.caja(i * 6.4, 10.2, -fondo / 2 - 0.12, 2.2, 12.5, 0.2, i % 2 === 0 ? '#ffd88a' : ventana, i % 2 === 0 ? 0.55 : 0.2);
+    }
+    /* pórtico central de ingreso */
+    m.caja(0, 4.2, -fondo / 2 - 1.2, 12, 7.2, 2.2, '#b9ae9c');
+    return m;
+  },
+  parque_berrio(ancho = 64, fondo = 25) {
+    const m = new Malla(), blanco = '#f5f1e8', teja = '#c15c3d', zocalo = '#d8d0c0', oro = '#ffd88a';
+    /* Basílica de La Candelaria (OBB Overture 63,9 × 24,9 m, alto 16 m) con dos torres blancas y cupulines */
+    m.caja(0, 0.6, 0, ancho + 1.5, 1.2, fondo + 1.5, zocalo);
+    m.caja(0, 6.2, 1.5, ancho * 0.86, 10.4, fondo * 0.78, blanco);
+    m.caja(0, 11.9, 1.5, ancho * 0.88, 1.1, fondo * 0.82, teja);
+    /* dos torres blancas gemelas coronadas por cupulines */
+    for (const sx of [-1, 1]) {
+      const tx = sx * (ancho * 0.24), tz = -fondo * 0.34;
+      m.caja(tx, 8.2, tz, 7.4, 14.4, 7.4, blanco);
+      m.caja(tx, 12.2, tz - 3.8, 2.6, 3.2, 0.2, oro, 0.7);
+      m.domo(tx, 15.4, tz, 3.6, 8, 3, teja);
+      m.cilindro(tx, 18.8, tz, 0.35, 1.6, 6, '#f2b705', 0.8);
+    }
+    /* atrio central con tres arcos */
+    for (const ax of [-4.2, 0, 4.2]) m.caja(ax, 3.6, -fondo * 0.42, 2.6, 5.2, 0.25, '#5b3c20');
+    m.en(0, 9.2, -fondo * 0.42, 0, Math.PI / 2, 0, 1, 1, 1, q => q.cilindro(0, -0.15, 0, 1.9, 0.3, 10, oro, 0.75));
+    return m;
+  },
+  basilica_candelaria(ancho = 64, fondo = 25) { return HITOS.parque_berrio(ancho, fondo); },
+  galeria_carabobo(ancho = 82, fondo = 42) {
+    const m = new Malla(), crema = '#efe2c8', ocre = '#c88c52', teja = '#9e472d', arco = '#ffd88a';
+    /* Palacio neorrománico crema/ocre sobre Carabobo (OBB Overture 81,7 × 41,7 m, alto 24 m) */
+    m.caja(0, 11.5, 0, ancho, 23, fondo, crema);
+    m.caja(0, 23.6, 0, ancho + 1.4, 1.2, fondo + 1.4, teja);
+    m.caja(0, 12.2, 0, ancho + 0.5, 1.0, fondo + 0.5, ocre);
+    /* cuerpo central elevado y dos pisos de arcadas repetidas hacia Carabobo (-Z) */
+    m.caja(0, 25.4, 0, ancho * 0.36, 3.2, fondo * 0.48, ocre);
+    for (let i = -5; i <= 5; i++) {
+      m.caja(i * 6.8, 5.2, -fondo / 2 - 0.14, 3.6, 5.6, 0.24, arco, 0.55);
+      m.caja(i * 6.8, 16.8, -fondo / 2 - 0.14, 3.2, 5.2, 0.24, '#3a4957', 0.3);
+    }
+    return m;
+  },
+  teatro_la_playa(ancho = 60, fondo = 35) {
+    const m = new Malla(), concreto = '#d8d4cc', ladrillo = '#b85c3e', marquesina = '#0e6378', luz = '#ffd88a';
+    /* volumen moderno con marquesina saliente y plazoleta arbolada (OBB Overture 60,1 × 35,0 m, alto 14 m) */
+    m.caja(0, 0.3, -4, ancho + 6, 0.6, fondo + 10, '#cfc8bc');
+    m.caja(0, 7.2, 2, ancho * 0.88, 13.6, fondo * 0.78, concreto);
+    m.caja(0, 14.3, 2, ancho * 0.9, 0.8, fondo * 0.82, ladrillo);
+    /* marquesina saliente iluminada sobre la plazoleta frontal */
+    m.caja(0, 5.0, -fondo * 0.38, ancho * 0.64, 1.1, 6.2, marquesina, 0.35);
+    m.caja(0, 5.0, -fondo * 0.38 - 3.15, ancho * 0.58, 0.45, 0.12, luz, 0.9);
+    for (let i = -3; i <= 3; i++) m.caja(i * 5.8, 2.4, -fondo * 0.29, 3.6, 3.8, 0.2, luz, 0.65);
+    return m;
+  },
+  casa_memoria(ancho = 66, fondo = 29) {
+    const m = new Malla(), concreto = '#e2dfd8', techo = '#b8bec4', agua = '#4ea5bd', jardin = '#3f8a4f';
+    /* cubierta inclinada facetada en concreto claro rodeada por espejos de agua (OBB Overture 66,0 × 29,4 m, alto 12 m) */
+    m.caja(0, 0.25, 0, ancho + 6, 0.5, fondo + 8, jardin);
+    /* dos espejos de agua calmada flanqueando el volumen */
+    m.caja(-ancho * 0.34, 0.54, -fondo * 0.34, ancho * 0.28, 0.14, 7.5, agua, 0.3);
+    m.caja(ancho * 0.34, 0.54, -fondo * 0.34, ancho * 0.28, 0.14, 7.5, agua, 0.3);
+    /* nave principal escalonada con cubierta inclinada */
+    for (let i = 0; i < 4; i++) {
+      const h = 7.2 + i * 1.45, x = -ancho * 0.33 + i * (ancho * 0.22);
+      m.caja(x, 0.5 + h / 2, 1.5, ancho * 0.23, h, fondo * 0.66, concreto);
+      m.caja(x, 0.6 + h, 1.5, ancho * 0.24, 0.5, fondo * 0.7, techo);
+    }
+    /* ventanal cálido de acceso hacia el Parque Bicentenario */
+    m.caja(0, 3.8, -fondo * 0.29, ancho * 0.52, 4.4, 0.25, '#ffe6a8', 0.65);
+    return m;
   }
 };
+
 

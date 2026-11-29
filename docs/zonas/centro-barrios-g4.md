@@ -35,23 +35,33 @@ s.zona = ficha.zona_id;
 
 ---
 
-## 3. Escala y siluetas de los 11 modelos 3D añadidos a `comun/modelos/hitos.js`
+## 3. Escala y siluetas de los 17 modelos 3D (`comun/modelos/hitos.js`) y 3 mentores (`mentores-valle.js`)
 
-Todos fueron construidos en baja poligonización facetada (`Malla`), anclados limpiamente a `y = 0` (`minY ≥ 0`), con cero marcas ajenas y verificados por `pruebas/valle-arte-f3.mjs` y la vitrina WebGL [`docs/arte/vitrina-valle-f3.html`](../arte/vitrina-valle-f3.html):
+Todos fueron construidos en baja poligonización facetada (`Malla`), anclados limpiamente a `y = 0` (`minY ≥ 0`), con cero marcas ajenas y verificados por `pruebas/valle-arte-f3.mjs` y las vitrinas WebGL [`docs/arte/vitrina-valle-f3.html`](../arte/vitrina-valle-f3.html) y [`docs/arte/vitrina-ui-valle-f3.html`](../arte/vitrina-ui-valle-f3.html):
 
 | ID en `HITOS` | Uso / Acoplamiento | Dimensiones (`ancho × fondo × alto`, m) | Silueta reconocible a `~50°` y de noche |
 |---|---|---:|---|
-| `aeropuerto_oriente` (alias `terminal_rionegro`) | `corredor.mjs` (`s = 0 m`) y `viaje-valle.js` (`<= 30 m`) | `58 × 36 × 25,1` | Cubierta curva en abanico titanio, letrero `EMSAY`, toldo coral de salida ciclista, torre octagonal con baliza cálida y avión postal en plataforma. |
-| `salida_oriente` | `corredor.mjs` (`s = 600 m`) | `20 × 12 × 10,6` | Pórtico de madera altoandina con banda dorada reflectiva, talanquera coral y pinos pátula flanqueando. |
-| `mirador_valle` (alias `mirador_sur`) | `corredor.mjs` (`s = 1800 m` y `3200 m`) | `24 × 13 × 6,6` | Balcón en voladizo piedra/madera, baranda coral/oro, pérgola verde, binoculares panorámicos, tótem `EMSAY` y farol cálido. |
-| `entrada_poblado` | `corredor.mjs` (`s = 4500 m`) | `24 × 14 × 5,7` | Kiosco editorial de ladrillo paisa + primera estación azul de **Las Bicis** donde espera el Señor Lugares. |
-| `terminal_olaya` | Segundo puente aéreo del valle (`viaje-valle.js`) | `54 × 32 × 21,4` | Terminal patrimonial blanca con cubierta de teja de barro y torre de control central. |
-| `torre_aguja` | Centro · `CEN-3-2` (`[1747.9, 1426.5]`) | `34 × 24 × 125,1` | Faro vertical del valle con costillas crema, franjas de vidrio, punta triangular con óculo luminoso y baliza superior. |
-| `palacio_cultura` | Centro · `CEN-3-3` (`[1510, 1600]`) | `46 × 34 × 37,2` | Franjas alternas blanco y negro, cuatro torreones de esquina y cúpula central facetada con linterna dorada. |
-| `catedral_bolivar` | Centro · `CEN-3-3` (`[1984.1, 1857.1]`) | `44 × 58 × 37,5` | Doble torre simétrica en ladrillo paisa (`#C15C3D`) con rosetón cálido sobre el Parque Bolívar. |
-| `estacion_bicis` | Red **Las Bicis** (Gómez · Hojas) | `16 × 8 × 4,4` | Cubierta azul cielo (`#3A86FF`), tótems verdes de préstamo con pantalla luminosa y 4 bicicletas ancladas. |
-| `estacion_transporte` | Red **El Transporte Público** (Rosalba · Créditos) | `22 × 42 × 13,5` | Plataforma elevada a `7,6 m` con paso libre inferior, franja verde agua (`#2A9D8F`), vidrio y tren en andén. |
-| `cerro_nutibara` | Centro SW · `CEN-0-0` | `32 × 28 × 12,2` | Plazoleta empedrada, fuente central, capillita blanca con espadaña de teja de barro y casitas paisas. |
+| `aeropuerto_oriente` (alias `terminal_rionegro`) | `corredor.mjs` (`s = 0 m`) y `viaje-valle.js` (`<= 30 m`) | `58,4 × 62,3 × 25,0` | Cubierta curva en abanico titanio, letrero `EMSAY`, toldo coral de salida ciclista, torre octagonal con baliza cálida y avión postal en plataforma. |
+| `salida_oriente` | `corredor.mjs` (`s = 600 m`) | `23,3 × 12,1 × 10,6` | Pórtico de madera altoandina con banda dorada reflectiva, talanquera coral y pinos pátula flanqueando. |
+| `mirador_valle` (alias `mirador_sur`) | `corredor.mjs` (`s = 1800 m` y `3200 m`) | `25,2 × 13,6 × 6,5` | Balcón en voladizo piedra/madera, baranda coral/oro, pérgola verde, binoculares panorámicos, tótem `EMSAY` y farol cálido. |
+| `entrada_poblado` | `corredor.mjs` (`s = 4500 m`) | `24,0 × 14,0 × 5,6` | Kiosco editorial de ladrillo paisa + primera estación azul de **Las Bicis** donde espera el Señor Lugares. |
+| `terminal_olaya` | Segundo puente aéreo del valle (`viaje-valle.js`) | `55,6 × 33,6 × 21,4` | Terminal patrimonial blanca con cubierta de teja de barro y torre de control central. |
+| `torre_aguja` | Centro · `V59_103` (OBB `42,0 × 36,3 m`) | `34,8 × 24,8 × 125,0` | Faro vertical del valle con costillas crema, franjas de vidrio, punta triangular con óculo luminoso y baliza superior. |
+| `palacio_cultura` | Centro · `V58_104` (OBB `60,9 × 51,0 m`) | `48,2 × 36,2 × 37,2` | Franjas alternas blanco y negro, arcos frontales cálidos, cuatro torreones de esquina y cúpula central facetada. |
+| `plaza_esculturas` | Centro · `V58_104` (explanada abierta) | `48,0 × 36,0 × 9,5` | Explanada de piedra clara con 6 esculturas voluminosas de bronce oscuro sobre pedestales, palmeras facetadas y faroles. |
+| `museo_centro` | Centro · `V57_104` (OBB `78,1 × 42,8 m`) | `79,5 × 44,5 × 20,4` | Cuerpo horizontal art déco en piedra crema con patio verde central abierto visible desde cámara cenital `~50°`. |
+| `parque_berrio` (alias `basilica_candelaria`) | Centro · `V58_103` (OBB `63,9 × 24,9 m`) | `65,5 × 26,5 × 20,4` | Basílica blanca con cubierta de teja de barro, atrio con arcos y dos torres gemelas coronadas por cupulines. |
+| `catedral_bolivar` | Centro · `V60_105` (OBB `97,7 × 62,6 m`) | `46,0 × 60,0 × 37,5` | Doble torre simétrica en ladrillo paisa (`#C15C3D`) con rosetón cálido sobre el Parque Bolívar. |
+| `galeria_carabobo` | Centro · `V57_103` (OBB `81,7 × 41,7 m`) | `83,4 × 43,4 × 27,0` | Palacio neorrománico crema y ocre con dos niveles de arcadas repetidas sobre el corredor peatonal de Carabobo. |
+| `teatro_la_playa` | Centro · `V62_102` (OBB `60,1 × 35,0 m`) | `66,0 × 45,0 × 14,7` | Volumen moderno con marquesina saliente petróleo iluminada y plazoleta frontal sobre la Avenida La Playa. |
+| `casa_memoria` | Centro · `V63_102` (OBB `66,0 × 29,4 m`) | `72,0 × 37,0 × 12,4` | Nave escalonada de cubierta inclinada en concreto claro rodeada de jardines y dos espejos de agua calmada. |
+| `estacion_bicis` | Red **Las Bicis** (Gómez · Hojas) | `18,0 × 8,8 × 4,4` | Cubierta azul cielo (`#3A86FF`), tótems verdes de préstamo con pantalla luminosa y 4 bicicletas ancladas. |
+| `estacion_transporte` | Red **El Transporte Público** (Rosalba · Créditos) | `23,4 × 43,4 × 13,6` | Plataforma elevada a `7,6 m` con paso libre inferior, franja verde agua (`#2A9D8F`), vidrio y tren en andén. |
+| `cerro_nutibara` | Centro SW · `CEN-0-0` | `32,0 × 28,1 × 12,2` | Plazoleta empedrada, fuente central, faroles cálidos, capillita blanca con espadaña de teja de barro y casitas paisas. |
+
+- **Mentores 3D a escala real (`1,72 m`, V8) en [`comun/modelos/mentores-valle.js`](../../comun/modelos/mentores-valle.js):** `senor_lugares`, `gomez` (en bicicleta · Las Bicis) y `rosalba` (El Transporte Público).
+- **Interfaz reutilizable (`G‑F3‑2`):** [`comun/ui/valle-hud.js`](../../comun/ui/valle-hud.js) y [`comun/ui/valle-hud.css`](../../comun/ui/valle-hud.css) (ver guía [`docs/arte/interfaz-valle-f3.md`](../arte/interfaz-valle-f3.md)).
+
 
 ---
 

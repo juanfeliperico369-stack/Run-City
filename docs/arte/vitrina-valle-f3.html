@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="icon" href="data:,">
-  <title>Run City · Vitrina 3D · Fase 3 (El Valle I: Terminales, Miradores e Hitos del Centro)</title>
+  <title>Run City · Vitrina 3D · Fase 3 (17 Hitos del Valle + 3 Mentores)</title>
   <style>
     :root {
       --papel: #f3efe0; --tinta: #11161c; --primario: #0e6378; --coral: #e76f51; --oro: #f2b705; --verde: #2a9d8f;
@@ -18,7 +18,7 @@
     }
     .sello {
       pointer-events: auto; background: var(--papel); border: 2px solid var(--tinta);
-      box-shadow: 4px 4px 0 var(--tinta); border-radius: 6px; padding: 8px 12px; max-width: 440px;
+      box-shadow: 4px 4px 0 var(--tinta); border-radius: 6px; padding: 8px 12px; max-width: 460px;
     }
     .sello h1 { margin: 0; font-size: 15px; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; color: var(--primario); }
     .sello p { margin: 3px 0 0; font-size: 12px; color: #2b3540; }
@@ -26,7 +26,7 @@
       pointer-events: auto; display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end;
     }
     button {
-      min-height: 44px; min-width: 44px; padding: 0 12px; font: 700 13px/1 system-ui, sans-serif;
+      min-height: 44px; min-width: 44px; padding: 0 11px; font: 700 12.5px/1 system-ui, sans-serif;
       background: var(--papel); color: var(--tinta); border: 2px solid var(--tinta);
       box-shadow: 3px 3px 0 var(--tinta); border-radius: 6px; cursor: pointer;
     }
@@ -49,12 +49,13 @@
   <canvas id="lienzo"></canvas>
   <header class="cabecera">
     <div class="sello">
-      <h1>Run City · Fase 3 · El Valle I</h1>
-      <p id="subtitulo">11 hitos 3D facetados (terminales, miradores de Las Palmas e hitos del Centro) · Escala real verificada</p>
+      <h1>Run City · Fase 3 · El Valle I (G‑F3‑1 y G‑F3‑2)</h1>
+      <p id="subtitulo">17 hitos 3D facetados (9/9 Centro medidos Overture + Oriente) y los 3 mentores del Valle</p>
     </div>
     <nav class="controles" aria-label="Vistas de la vitrina">
-      <button type="button" data-vista="oriente" aria-pressed="true">Corredor Oriente</button>
-      <button type="button" data-vista="centro" aria-pressed="false">Hitos del Centro</button>
+      <button type="button" data-vista="oriente" aria-pressed="true">Oriente</button>
+      <button type="button" data-vista="centro" aria-pressed="false">Centro 1</button>
+      <button type="button" data-vista="centro2" aria-pressed="false">Centro 9/9 + Mentores</button>
       <button type="button" data-vista="cenital" aria-pressed="false">Cenital 50°</button>
       <button type="button" data-vista="noche" aria-pressed="false">Noche</button>
     </nav>
@@ -75,6 +76,7 @@
   <script type="module">
     import * as THREE from '../../comun/three.js';
     import { HITOS } from '../../comun/modelos/hitos.js';
+    import { crearMentorValle } from '../../comun/modelos/mentores-valle.js';
     import { materialPlano } from '../../comun/modelos/malla.js';
 
     const canvas = document.getElementById('lienzo');
@@ -86,54 +88,59 @@
 
     const escena = new THREE.Scene();
     escena.background = new THREE.Color('#6eb8d4');
-    escena.fog = new THREE.Fog('#dce8f2', 260, 720);
+    escena.fog = new THREE.Fog('#dce8f2', 320, 920);
 
-    const camara = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.5, 1600);
+    const camara = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.5, 1900);
     const hemi = new THREE.HemisphereLight('#eef7ff', '#7b634b', 1.45);
     escena.add(hemi);
     const sol = new THREE.DirectionalLight('#fff5dc', 2.2);
-    sol.position.set(110, 180, 95);
+    sol.position.set(130, 210, 115);
     sol.castShadow = true;
     sol.shadow.mapSize.set(2048, 2048);
-    Object.assign(sol.shadow.camera, { left: -210, right: 210, top: 210, bottom: -210, near: 10, far: 520 });
+    Object.assign(sol.shadow.camera, { left: -280, right: 280, top: 280, bottom: -280, near: 10, far: 620 });
     sol.shadow.bias = -0.0005;
     escena.add(sol);
 
-    /* Base de maqueta: franja alta de montaña (Las Palmas) al fondo y terraza de ladrillo del Centro al frente */
-    const suelo = new THREE.Mesh(new THREE.PlaneGeometry(760, 560), new THREE.MeshLambertMaterial({ color: '#6b8f5c' }));
+    const suelo = new THREE.Mesh(new THREE.PlaneGeometry(1100, 820), new THREE.MeshLambertMaterial({ color: '#6b8f5c' }));
     suelo.rotation.x = -Math.PI / 2;
     suelo.receiveShadow = true;
     escena.add(suelo);
 
-    const viaOriente = new THREE.Mesh(new THREE.BoxGeometry(340, 0.22, 14), new THREE.MeshLambertMaterial({ color: '#2f343d' }));
+    const viaOriente = new THREE.Mesh(new THREE.BoxGeometry(360, 0.22, 14), new THREE.MeshLambertMaterial({ color: '#2f343d' }));
     viaOriente.position.set(0, 0.11, -56);
-    viaOriente.receiveShadow = true;
     escena.add(viaOriente);
 
-    const cicloOriente = new THREE.Mesh(new THREE.BoxGeometry(340, 0.25, 3.6), new THREE.MeshLambertMaterial({ color: '#e76f51' }));
+    const cicloOriente = new THREE.Mesh(new THREE.BoxGeometry(360, 0.25, 3.6), new THREE.MeshLambertMaterial({ color: '#e76f51' }));
     cicloOriente.position.set(0, 0.13, -46.5);
     escena.add(cicloOriente);
 
-    const plazaCentro = new THREE.Mesh(new THREE.BoxGeometry(340, 0.22, 110), new THREE.MeshLambertMaterial({ color: '#d8d0c0' }));
-    plazaCentro.position.set(0, 0.11, 56);
+    const plazaCentro = new THREE.Mesh(new THREE.BoxGeometry(460, 0.22, 230), new THREE.MeshLambertMaterial({ color: '#d8d0c0' }));
+    plazaCentro.position.set(0, 0.11, 118);
     plazaCentro.receiveShadow = true;
     escena.add(plazaCentro);
 
     const matDia = materialPlano({ emision: 0.28 });
     const piezas = [
-      /* Fila norte (-85): Corredor de Oriente y terminales (Eón PR #46) — frente (-Z) girado hacia la cámara (+Z) */
-      { id: 'aeropuerto_oriente', x: -112, z: -92, rot: Math.PI, grupo: 'oriente' },
-      { id: 'salida_oriente',     x: -44,  z: -76, rot: Math.PI, grupo: 'oriente' },
-      { id: 'mirador_valle',      x: 4,    z: -76, rot: Math.PI, grupo: 'oriente' },
-      { id: 'entrada_poblado',    x: 52,   z: -76, rot: Math.PI, grupo: 'oriente' },
-      { id: 'terminal_olaya',     x: 112,  z: -88, rot: Math.PI, grupo: 'oriente' },
-      /* Fila sur (+52): Hitos del Centro (Claude B PR #48 + G-4) */
-      { id: 'cerro_nutibara',     x: -124, z: 54,  rot: Math.PI, grupo: 'centro' },
-      { id: 'estacion_bicis',     x: -76,  z: 48,  rot: Math.PI, grupo: 'centro' },
-      { id: 'palacio_cultura',    x: -26,  z: 54,  rot: Math.PI, grupo: 'centro' },
-      { id: 'torre_aguja',        x: 32,   z: 52,  rot: Math.PI, grupo: 'centro' },
-      { id: 'estacion_transporte',x: 80,   z: 54,  rot: Math.PI, grupo: 'centro' },
-      { id: 'catedral_bolivar',   x: 128,  z: 58,  rot: Math.PI, grupo: 'centro' }
+      /* Fila 1 (-85): Corredor Oriente y terminales (Eón #46) */
+      { id: 'aeropuerto_oriente', x: -112, z: -92, rot: Math.PI },
+      { id: 'salida_oriente',     x: -44,  z: -76, rot: Math.PI },
+      { id: 'mirador_valle',      x: 4,    z: -76, rot: Math.PI },
+      { id: 'entrada_poblado',    x: 52,   z: -76, rot: Math.PI },
+      { id: 'terminal_olaya',     x: 112,  z: -88, rot: Math.PI },
+      /* Fila 2 (+54): Hitos del Centro (bloque principal) */
+      { id: 'cerro_nutibara',     x: -124, z: 54,  rot: Math.PI },
+      { id: 'estacion_bicis',     x: -76,  z: 48,  rot: Math.PI },
+      { id: 'palacio_cultura',    x: -26,  z: 54,  rot: Math.PI },
+      { id: 'torre_aguja',        x: 32,   z: 52,  rot: Math.PI },
+      { id: 'estacion_transporte',x: 80,   z: 54,  rot: Math.PI },
+      { id: 'catedral_bolivar',   x: 128,  z: 58,  rot: Math.PI },
+      /* Fila 3 (+174): Los 6 hitos Overture restantes del Centro (9/9 completos, G-F3-1) */
+      { id: 'plaza_esculturas',   x: -190, z: 174, rot: Math.PI },
+      { id: 'museo_centro',       x: -116, z: 174, rot: Math.PI },
+      { id: 'parque_berrio',      x: -34,  z: 174, rot: Math.PI },
+      { id: 'galeria_carabobo',   x: 50,   z: 174, rot: Math.PI },
+      { id: 'teatro_la_playa',    x: 132,  z: 174, rot: Math.PI },
+      { id: 'casa_memoria',       x: 204,  z: 174, rot: Math.PI }
     ];
 
     let totalTris = 0;
@@ -148,6 +155,19 @@
       escena.add(mesh);
     }
 
+    /* Podio de mentores 3D del Valle a escala visual destacada al frente (Señor Lugares, Gómez en bici, Rosalba) */
+    const podioMentores = new THREE.Mesh(new THREE.BoxGeometry(58, 0.6, 16), new THREE.MeshLambertMaterial({ color: '#0e6378' }));
+    podioMentores.position.set(0, 0.45, 224);
+    escena.add(podioMentores);
+    for (const [id, mx] of [['senor_lugares', -16], ['gomez', 0], ['rosalba', 16]]) {
+      const mentor = crearMentorValle(id);
+      mentor.posar({ rapidez: 0, fase: 0, tiempo: 0, enSuelo: true, dt: 0.016 });
+      mentor.raiz.position.set(mx, 0.78, 224);
+      mentor.raiz.rotation.y = Math.PI;
+      mentor.raiz.scale.setScalar(5.5); /* escala de vitrina para inspección visual del vestuario junto a edificios de 60–80 m */
+      escena.add(mentor.raiz);
+    }
+
     const VISTAS = {
       oriente: {
         pos: [0, 62, 20], look: [0, 6, -84], fov: 62, noche: false,
@@ -157,13 +177,17 @@
         pos: [6, 108, 320], look: [6, 40, 52], fov: 44, noche: false,
         titulo: 'Hitos del Centro (G‑4) · Cerro Nutibara, Las Bicis, Palacio de la Cultura, Torre de la Aguja (125 m), El Transporte Público y Catedral'
       },
+      centro2: {
+        pos: [6, 118, 435], look: [6, 26, 152], fov: 56, noche: false,
+        titulo: 'G‑F3‑1 y G‑F3‑2 · Plaza Esculturas, Museo, Basílica Berrío, Galería Carabobo, Teatro La Playa, Casa Memoria + 3 Mentores (Sr. Lugares, Gómez, Rosalba)'
+      },
       cenital: {
-        pos: [0, 275, 235], look: [0, 12, -10], fov: 44, noche: false,
-        titulo: 'Lectura cenital (~50°, cámara Maqueta de Run City) · Siluetas y escala relativa de los 11 modelos F3'
+        pos: [0, 340, 290], look: [0, 10, 48], fov: 46, noche: false,
+        titulo: 'Lectura cenital (~50°, cámara Maqueta de Run City) · Los 17 modelos F3 a escala relativa real'
       },
       noche: {
         pos: [6, 108, 315], look: [6, 38, 42], fov: 44, noche: true,
-        titulo: 'Iluminación nocturna · Óculo Torre de la Aguja, arcos del Palacio, rosetón de Catedral, faroles, tótems de Las Bicis y andén elevado'
+        titulo: 'Iluminación nocturna · Óculo Torre de la Aguja, arcos del Palacio, rosetón de Catedral, marquesina del Teatro y andén elevado'
       }
     };
 
@@ -200,11 +224,11 @@
     };
     window.addEventListener('resize', ajustar);
 
-    document.getElementById('metricas').textContent = `11 modelos F3 · ${totalTris.toLocaleString('es-CO')} triángulos totales · 0 marcas ajenas`;
+    document.getElementById('metricas').textContent = `17 hitos F3 (${totalTris.toLocaleString('es-CO')} tris) + 3 mentores 3D · 0 marcas ajenas`;
     ajustar();
     const inicial = new URLSearchParams(location.search).get('vista') || 'oriente';
     setVista(inicial);
-    window.VITRINA_F3 = { listo: true, modelos: piezas.length, triangulos: totalTris, setVista };
+    window.VITRINA_F3 = { listo: true, modelos: piezas.length, mentores: 3, triangulos: totalTris, setVista };
   </script>
 </body>
 </html>

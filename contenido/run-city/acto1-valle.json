@@ -30,11 +30,21 @@
     "hito": "aeropuerto_oriente",
     "guion": ["f3_term_01", "f3_term_02", "valle_ext_01"]
   },
+  "convencion_valle_canonica": {
+    "formato_sector": "V<col>_<fila>",
+    "tamano_sector_m": 250,
+    "limites_centro_m": [13250, 25000, 16000, 27000],
+    "inicio_centro_valle": [14671.75, 26000],
+    "sector_inicio_valle": "V58_104",
+    "nota": "Coordenadas destino_valle / posicion_valle alineadas a la convención oficial de F3 (mundo/valle/ciudad/, PR #50); destino / posicion mantienen compatibilidad con mundo/valle/centro/ (PR #48)."
+  },
   "inicio_centro": {
     "posicion": [1222.09, 1375.04],
+    "posicion_valle": [14671.75, 26000],
+    "sector_valle": "V58_104",
     "rumbo_grados": 0,
     "vehiculo": "bike",
-    "nota": "Parada de buses al Oriente junto al Parque Berrío (mundo/valle/centro/indice.json)",
+    "nota": "Parada de buses al Oriente junto al Parque Berrío",
     "guion": ["f3_cen_01", "f3_cen_02"]
   },
   "misiones": [
@@ -91,6 +101,8 @@
           "tipo": "llegar",
           "hito": "est_bicis_berrio",
           "destino": [1516, 1449.5],
+          "destino_valle": [14671.75, 26000],
+          "sector_valle": "V58_104",
           "texto": "Activa tu pase en la Estación Las Bicis del Parque Berrío",
           "guion": ["f3_m07_01"]
         },
@@ -98,6 +110,8 @@
           "tipo": "llegar",
           "hito": "est_bicis_bolivar",
           "destino": [1918.5, 1817],
+          "destino_valle": [15000, 26401.55],
+          "sector_valle": "V60_105",
           "texto": "Pedalea hasta la Estación Las Bicis del Parque Bolívar",
           "guion": ["f3_cen_04"]
         },
@@ -105,6 +119,8 @@
           "tipo": "entregar",
           "hito": "est_bicis_playa",
           "destino": [2463.5, 1387],
+          "destino_valle": [15605.97, 25750],
+          "sector_valle": "V62_103",
           "limite_s": 180,
           "texto": "Entrega la primera tanda de EMSAY en la Estación de Avenida La Playa",
           "guion": ["f3_m07_02", "f3_m07_03"]
@@ -126,6 +142,8 @@
           "tipo": "llegar",
           "hito": "est_transporte_san_antonio",
           "destino": [1356.2, 1098.19],
+          "destino_valle": [14431.82, 25678.21],
+          "sector_valle": "V57_102",
           "texto": "Reporta llegada con Rosalba en la Estación San Antonio",
           "guion": ["f3_m08_01"]
         },
@@ -133,6 +151,8 @@
           "tipo": "entregar",
           "hito": "est_transporte_prado",
           "destino": [1718.5, 2162],
+          "destino_valle": [14759.33, 26747.8],
+          "sector_valle": "V59_106",
           "limite_s": 150,
           "texto": "Llega puntual con la crónica del viaducto a la Estación Prado",
           "guion": ["f3_cen_05", "f3_m08_02"]
@@ -141,6 +161,8 @@
           "tipo": "entregar",
           "hito": "est_transporte_san_antonio",
           "destino": [1356.2, 1098.19],
+          "destino_valle": [14431.82, 25678.21],
+          "sector_valle": "V57_102",
           "limite_s": 150,
           "texto": "Cierra el turno puntual de regreso en San Antonio",
           "guion": ["f3_m08_03"]
@@ -167,6 +189,8 @@
           "tipo": "entregar",
           "hito": "est_bicis_berrio",
           "destino": [1516, 1449.5],
+          "destino_valle": [14671.75, 26000],
+          "sector_valle": "V58_104",
           "texto": "Entrega el primer lote a Gómez en Parque Berrío",
           "guion": ["f3_m09_02"]
         },
@@ -174,6 +198,8 @@
           "tipo": "entregar",
           "hito": "est_transporte_san_antonio",
           "destino": [1356.2, 1098.19],
+          "destino_valle": [14431.82, 25678.21],
+          "sector_valle": "V57_102",
           "limite_s": 140,
           "texto": "Lleva la copia sellada a Rosalba en San Antonio",
           "guion": ["f3_m09_03"]
@@ -182,6 +208,8 @@
           "tipo": "llegar",
           "hito": "torre_aguja",
           "destino": [1711, 1417],
+          "destino_valle": [14790.76, 26000],
+          "sector_valle": "V59_104",
           "texto": "Inaugura la sede de EMSAY frente a la Torre de la Aguja",
           "guion": ["f3_m09_04", "valle_10", "valle_ext_05", "valle_ext_06"]
         }
@@ -193,19 +221,19 @@
     }
   ],
   "paginas_perdidas_valle": [
-    { "n": 13, "donde": "el Palacio de la Cultura", "posicion": [1541, 1604.5], "sector": "CEN-3-3" },
-    { "n": 14, "donde": "la Plaza de las Esculturas", "posicion": [1505.98, 1644.34], "sector": "CEN-3-3" },
-    { "n": 15, "donde": "la Catedral del Parque Bolívar", "posicion": [1973.39, 1902.07], "sector": "CEN-3-3" },
-    { "n": 16, "donde": "la Galería de Carabobo", "posicion": [1296, 1327], "sector": "CEN-2-2" },
-    { "n": 17, "donde": "el Teatro de La Playa en Boston", "posicion": [2516, 1182], "sector": "CEN-5-2" },
-    { "n": 18, "donde": "la Casa de la Memoria", "posicion": [2776, 974.5], "sector": "CEN-5-1" },
-    { "n": 19, "donde": "los bulevares de Prado", "posicion": [2031.97, 2355.96], "sector": "CEN-4-4" },
-    { "n": 20, "donde": "los jardines de Carlos E. Restrepo", "posicion": [286, 2309.5], "sector": "CEN-0-4" }
+    { "n": 13, "donde": "el Palacio de la Cultura", "posicion": [1541, 1604.5], "posicion_valle": [14604.29, 26124.98], "sector": "CEN-3-3", "sector_valle": "V58_104" },
+    { "n": 14, "donde": "el Museo del Centro", "posicion": [1505.98, 1644.34], "posicion_valle": [14531.84, 26250], "sector": "CEN-3-3", "sector_valle": "V58_105" },
+    { "n": 15, "donde": "la Catedral del Parque Bolívar", "posicion": [1973.39, 1902.07], "posicion_valle": [15047.47, 26476.15], "sector": "CEN-3-3", "sector_valle": "V60_105" },
+    { "n": 16, "donde": "la Galería de Carabobo", "posicion": [1296, 1327], "posicion_valle": [14388.97, 25913.05], "sector": "CEN-2-2", "sector_valle": "V57_103" },
+    { "n": 17, "donde": "el Teatro de La Playa en Boston", "posicion": [2516, 1182], "posicion_valle": [15605.97, 25750], "sector": "CEN-5-2", "sector_valle": "V62_103" },
+    { "n": 18, "donde": "la Casa de la Memoria", "posicion": [2776, 974.5], "posicion_valle": [15860.92, 25500], "sector": "CEN-5-1", "sector_valle": "V63_102" },
+    { "n": 19, "donde": "los bulevares de Prado", "posicion": [2031.97, 2355.96], "posicion_valle": [14759.33, 26747.8], "sector": "CEN-4-4", "sector_valle": "V59_106" },
+    { "n": 20, "donde": "el Parque de San Antonio", "posicion": [286, 2309.5], "posicion_valle": [14500, 25621.86], "sector": "CEN-0-4", "sector_valle": "V58_102" }
   ],
   "pistas_senor_lugares_valle": [
-    { "id": "valle_pista_01", "donde": "Palacio de la Cultura", "posicion": [1541, 1604.5], "guion": ["f3_pista_01"], "objeto_3d": "sobre_sellado_emsay" },
-    { "id": "valle_pista_02", "donde": "Parque Bolívar", "posicion": [1918.5, 1817], "guion": ["f3_pista_02"], "objeto_3d": "brujula_ladrillo" },
-    { "id": "valle_pista_03", "donde": "Estación San Antonio", "posicion": [1431, 1062], "guion": ["f3_pista_03"], "objeto_3d": "tiquete_dorado" },
-    { "id": "valle_pista_04", "donde": "Cerro Nutibara", "posicion": [611, 552], "guion": ["f3_pista_04"], "objeto_3d": "postal_guatape" }
+    { "id": "valle_pista_01", "donde": "Palacio de la Cultura", "posicion": [1541, 1604.5], "posicion_valle": [14604.29, 26124.98], "sector_valle": "V58_104", "guion": ["f3_pista_01"], "objeto_3d": "sobre_sellado_emsay" },
+    { "id": "valle_pista_02", "donde": "Parque Bolívar", "posicion": [1918.5, 1817], "posicion_valle": [15000, 26401.55], "sector_valle": "V60_105", "guion": ["f3_pista_02"], "objeto_3d": "brujula_ladrillo" },
+    { "id": "valle_pista_03", "donde": "Estación San Antonio", "posicion": [1431, 1062], "posicion_valle": [14431.82, 25678.21], "sector_valle": "V57_102", "guion": ["f3_pista_03"], "objeto_3d": "tiquete_dorado" },
+    { "id": "valle_pista_04", "donde": "Casa de la Memoria", "posicion": [611, 552], "posicion_valle": [15860.92, 25500], "sector_valle": "V63_102", "guion": ["f3_pista_04"], "objeto_3d": "postal_guatape" }
   ]
 }
