@@ -1,0 +1,189 @@
+{
+  "version": 1,
+  "archivo": "atlas-fachadas.svg",
+  "tamano": [
+    128,
+    128
+  ],
+  "uso": "material opaco repetible, tinte por barrio; sin ventanas ni texto",
+  "tiles": {
+    "ladrillo": {
+      "rect": [
+        0,
+        0,
+        64,
+        64
+      ],
+      "interior": [
+        4,
+        4,
+        56,
+        56
+      ]
+    },
+    "panete": {
+      "rect": [
+        64,
+        0,
+        64,
+        64
+      ],
+      "interior": [
+        68,
+        4,
+        56,
+        56
+      ]
+    },
+    "azulejo": {
+      "rect": [
+        0,
+        64,
+        64,
+        64
+      ],
+      "interior": [
+        4,
+        68,
+        56,
+        56
+      ]
+    },
+    "madera": {
+      "rect": [
+        64,
+        64,
+        64,
+        64
+      ],
+      "interior": [
+        68,
+        68,
+        56,
+        56
+      ]
+    }
+  },
+  "barrios": [
+    {
+      "id": "centro",
+      "material": "panete",
+      "tinte": "#E4DEC8",
+      "alterno": "#8E6F56"
+    },
+    {
+      "id": "medina",
+      "material": "ladrillo",
+      "tinte": "#E1D7CB",
+      "alterno": "#B86B58"
+    },
+    {
+      "id": "astillero",
+      "material": "madera",
+      "tinte": "#E3D8BE",
+      "alterno": "#789EB0"
+    },
+    {
+      "id": "puerto",
+      "material": "madera",
+      "tinte": "#D1D5DC",
+      "alterno": "#7E8794"
+    },
+    {
+      "id": "muelles",
+      "material": "madera",
+      "tinte": "#E3D8BE",
+      "alterno": "#789EB0"
+    },
+    {
+      "id": "lagos",
+      "material": "azulejo",
+      "tinte": "#DECFA6",
+      "alterno": "#5E8C83"
+    },
+    {
+      "id": "ribera",
+      "material": "ladrillo",
+      "tinte": "#DDD9D0",
+      "alterno": "#758899"
+    },
+    {
+      "id": "malecon_o",
+      "material": "panete",
+      "tinte": "#E5DBC7",
+      "alterno": "#6BA6B8"
+    },
+    {
+      "id": "malecon_e",
+      "material": "panete",
+      "tinte": "#E5DBC7",
+      "alterno": "#6BA6B8"
+    },
+    {
+      "id": "faro",
+      "material": "madera",
+      "tinte": "#E3D8BE",
+      "alterno": "#789EB0"
+    },
+    {
+      "id": "neon",
+      "material": "azulejo",
+      "tinte": "#C8C2DC",
+      "alterno": "#6C7D9E"
+    },
+    {
+      "id": "pista",
+      "material": "panete",
+      "tinte": "#DFD8CE",
+      "alterno": "#B38A5C"
+    },
+    {
+      "id": "tinta",
+      "material": "ladrillo",
+      "tinte": "#E3C9D0",
+      "alterno": "#C28B6E"
+    },
+    {
+      "id": "hojas",
+      "material": "panete",
+      "tinte": "#E3D6B5",
+      "alterno": "#A37E4C"
+    },
+    {
+      "id": "sabana",
+      "material": "panete",
+      "tinte": "#E3D6B5",
+      "alterno": "#A37E4C"
+    },
+    {
+      "id": "colina",
+      "material": "panete",
+      "tinte": "#CAD6E2",
+      "alterno": "#8D9FAE"
+    },
+    {
+      "id": "mirador",
+      "material": "ladrillo",
+      "tinte": "#E3DAC8",
+      "alterno": "#B36854"
+    },
+    {
+      "id": "loma_alta",
+      "material": "madera",
+      "tinte": "#D1DBD4",
+      "alterno": "#8B735E"
+    },
+    {
+      "id": "bosque_lagos",
+      "material": "madera",
+      "tinte": "#D1DCD7",
+      "alterno": "#688C9E"
+    },
+    {
+      "id": "aeropuerto",
+      "material": "panete",
+      "tinte": "#DFD8CE",
+      "alterno": "#B38A5C"
+    }
+  ]
+}

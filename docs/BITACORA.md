@@ -636,3 +636,12 @@ Se copiaron tres líneas del catálogo de Racha de Claude B (#25, d12ba9c) sin r
 
 ## 28-nov-2026 · Inventario territorial reproducible de Orbe (Eón)
 - Lectura de 24 sectores de la ciudad jugable, área de costa 4,855828 km² dentro de 6 km² de caja, inventario métrico, tipos, vías y pendientes; informe en docs/revisiones/2026-11-28-eon-inventario-ciudad.md. Se distingue #27–#34 del mapa integrado, y E-P12 queda con inventario previo, no nueva geometría. Prueba de coherencia contra resumen y presupuesto en runner general. CI pendiente; no se toca main, juego/ ni motor/.
+
+## 29-nov-2026 · Ronda siguiente, arte y Android (Eón)
+- E-P11 atlas SVG y tintes de 20 barrios; E-P14 paletas indexadas 8–16 colores; prueba estructural y guía de integración. E-P9 protocolo de medición física, sin resultados. Fuente nueva #27 ed27c70, no se modifica su rama. Estrellas de prestigio sólo Orbe. Firma documental Eón.
+
+- E-P13: G8 de 12 estados a dos orientaciones, CI con checkout fijado de #27 y prueba estructural del arte. Evidencias pendientes. Eón.
+
+- E-P12 ensayo de colina del Faro, regeneración aislada y comparación de pendientes del Mirador; no publica mapa definitivo. CI pendiente. Eón.
+
+- E-P11/14 y G8 CI 46214633736 verdes; 12 estados, 3 recortes de portada horizontal del botón bolsillo (8px). E-P12 CI 46214773915 validador rápido verde, región Faro 6,673→7,464 %, variante no integrada. E-P10 componentes corregidos verdes. Firma Eón.
