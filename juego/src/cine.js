@@ -56,7 +56,7 @@ export class Cine{
   this.via.onBeforeCompile=function(sh,r){
     prev.call(this,sh,r);sh.uniforms.uCineGrano=u;
     sh.vertexShader='varying vec3 vCinePos;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCinePos=(modelMatrix*vec4(position,1.0)).xyz;');
-    sh.fragmentShader='varying vec3 vCinePos; uniform float uCineGrano;\n'+sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nfloat cg=fract(sin(dot(floor(vCinePos.xz*16.0),vec2(12.9898,78.233)))*43758.5453); diffuseColor.rgb*=1.0+(cg-0.5)*uCineGrano;');
+    sh.fragmentShader='varying vec3 vCinePos; uniform float uCineGrano;\n'+sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nfloat cg=fract(sin(dot(floor(vCinePos.xz*16.0),vec2(12.9898,78.233)))*43758.5453); float cf=1.0-smoothstep(0.03,0.20,length(fwidth(vCinePos.xz))); diffuseColor.rgb*=1.0+(cg-0.5)*uCineGrano*cf;');
   };
   this.via.customProgramCacheKey=function(){return prevKey.call(this)+'-cine-grano-v1';};this.via.needsUpdate=true;
   // Grano de fachada: no sustituye ventanas o mapa emisivo, ni altera UV.
@@ -71,10 +71,14 @@ export class Cine{
         const v=Math.round((this.azar()-.5)*12);for(let k=0;k<3;k++)pix.data[i+k]=clamp(pix.data[i+k]+v,0,255);
       }
     }
-    ctx.putImageData(pix,0,0);this.originalFach=tex;this.fach=tex.clone();this.fach.image=c;this.fach.needsUpdate=true;
+    ctx.putImageData(pix,0,0);this.originalFach=tex;this.fach=new THREE.CanvasTexture(c);for(const k of ['wrapS','wrapT','magFilter','minFilter','anisotropy','colorSpace','generateMipmaps','flipY'])this.fach[k]=tex[k];this.fach.repeat.copy(tex.repeat);this.fach.offset.copy(tex.offset);this.fach.needsUpdate=true;
     this.matsFach=[mundo.mat.edificio,mundo.mat.fantasma].filter(m=>m?.map===tex);for(const m of this.matsFach)m.map=this.fach;
   }
   if(calidad==='baja')return;
+  const cielomat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{cenit:{value:new THREE.Color()},horizonte:{value:new THREE.Color()},sol:{value:new THREE.Vector3()},brillo:{value:0}},
+   vertexShader:'varying vec3 vCielo; void main(){vCielo=normalize(position);vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.0);gl_Position=p;gl_Position.z=gl_Position.w;}',
+   fragmentShader:'varying vec3 vCielo;uniform vec3 cenit,horizonte,sol;uniform float brillo;void main(){vec3 d=normalize(vCielo);float h=pow(clamp(d.y,0.0,1.0),0.65);vec3 c=mix(horizonte,cenit,h);float g=pow(max(0.0,dot(d,sol)),18.0)*brillo;c+=vec3(0.18,0.085,0.025)*g;gl_FragColor=vec4(c,1.0);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'});
+  this.cielo=new THREE.Mesh(new THREE.SphereGeometry(1,24,12),cielomat);this.cielo.name='cielo-cinematografico';this.cielo.renderOrder=-10;this.cielo.frustumCulled=false;this.cielo.scale.setScalar(1600);escena.add(this.cielo);
   this.maxHuman=calidad==='alta'?18:10;this.maxDog=calidad==='alta'?6:3;
   const mat=new THREE.MeshLambertMaterial({vertexColors:true});
   this.human=new THREE.InstancedMesh(humano(),mat,this.maxHuman);this.dog=new THREE.InstancedMesh(perro(),mat,this.maxDog);
@@ -114,7 +118,9 @@ export class Cine{
   this.render.toneMappingExposure=original?this.exposicionOriginal:this.exposicion;
   this.grano.value=original?0:f.grano;
   if(!this.human)return;
-  this.human.visible=this.dog.visible=!bolsillo;
+  this.human.visible=this.dog.visible=this.cielo.visible=!bolsillo;
+  if(amb.camara){this.cielo.position.copy(amb.camara.position);this.cielo.scale.setScalar(Math.min(1600,amb.camara.far*.8));}
+  const u=this.cielo.material.uniforms;u.cenit.value.copy(this.escena.background);u.horizonte.value.copy(this.escena.fog.color);u.sol.value.set(amb.dir.x,amb.dir.y,-amb.dir.z);u.brillo.value=(1-f.noche)*(1-amb.nubes)*(.35+.65*f.dorado);
   this.motas.visible=!bolsillo&&!menosMovimiento&&amb.lluvia<.25;
   if(bolsillo)return;
   dt=clamp(dt,0,.05);this.t+=dt;
@@ -122,8 +128,8 @@ export class Cine{
   let h=0,d=0;
   for(const a of this.agentes){
     const dis=Math.hypot(a.x-p.x,a.z-p.z),rap=Math.max(0,p.velocidad||0),alarma=dis<2+Math.min(6,rap*.5);
-    if(alarma&&!a.huida){a.huida=true;a.t=2;this._meta(a,p,true);this.cuenta.reacciones++;}
-    if((a.t-=dt)<=0){a.huida=false;a.t=1+this.azar()*4;this._meta(a,p,false);}
+    if(dt>0&&alarma&&!a.huida){a.huida=true;a.t=2;this._meta(a,p,true);this.cuenta.reacciones++;}
+    if(dt>0&&(a.t-=dt)<=0){a.huida=false;a.t=1+this.azar()*4;this._meta(a,p,false);}
     if(a.meta&&dt){
       const dx=a.meta.x-a.x,dz=a.meta.z-a.z,L=Math.hypot(dx,dz),v=(a.dog?1.15:.8)*(a.huida?1.9:1)*(amb.lluvia>.5?.75:1);
       if(L<.08)a.meta=null;
@@ -139,11 +145,14 @@ export class Cine{
   }
   this.human.count=h;this.dog.count=d;this.human.instanceMatrix.needsUpdate=this.dog.instanceMatrix.needsUpdate=true;
   this.cuenta.peatones=h;this.cuenta.perros=d;
+  if(!this.motas.visible){this.cuenta.particulas=0;return;}
+  if((this.tMotas??-1)>this.t)return;this.tMotas=this.t+.18;
   const attr=this.motas.geometry.attributes.position;
   let n=0;
   if(this.motas.visible&&this.mundo.sueloEn(p.x,p.z).tipo!=='agua'){
     for(const [a,r,y,fase] of this.semillas){
-      const x=p.x+Math.cos(a+this.t*.08)*r,z=p.z+Math.sin(a+this.t*.08)*r;
+      const cx=Math.floor(p.x/20)*20+10,cz=Math.floor(p.z/20)*20+10;
+      const x=cx+Math.cos(a+this.t*.035)*r,z=cz+Math.sin(a+this.t*.035)*r;
       if(!this.mundo.datos.has(this.mundo.idSector(x,z))||!['pasto','tierra'].includes(this.mundo.sueloEn(x,z).tipo))continue;
       attr.setXYZ(n++,x,this.mundo.altura(x,z)+y+.2*Math.sin(this.t+fase),-z);
     }
@@ -156,7 +165,7 @@ export class Cine{
    this.render.toneMapping=this.tonoOriginal;this.render.toneMappingExposure=this.exposicionOriginal;
    this.via.onBeforeCompile=this.prevCompile;this.via.customProgramCacheKey=this.prevKey;this.via.needsUpdate=true;
    for(const m of this.matsFach||[])m.map=this.originalFach;this.fach?.dispose();
-   for(const o of [this.human,this.dog,this.motas])if(o){this.escena.remove(o);o.geometry.dispose();}
-   this.human?.material.dispose();this.motas?.material.dispose();
+   for(const o of [this.human,this.dog,this.motas,this.cielo])if(o){this.escena.remove(o);o.geometry.dispose();}
+   this.human?.material.dispose();this.motas?.material.dispose();this.cielo?.material.dispose();
  }
 }
