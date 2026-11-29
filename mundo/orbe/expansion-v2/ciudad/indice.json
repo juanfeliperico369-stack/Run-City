@@ -3,7 +3,7 @@
  "tamano_m": 500,
  "nombre": "Orbe II (prototipo)",
  "estado": "prototipo: no es todavía el mundo del jugador; se abre con ?mundo=orbe-ii",
- "descripcion": "La República Insular de Orbe (Eón, PR #35) armada como un mundo que se puede recorrer (Claude B): los 24 sectores de hoy más las celdas nuevas, los corredores y el piloto de Brisamar.",
+ "descripcion": "La República Insular de Orbe (docs/orbe/ORBE-II-PLANO.md) armada como un mundo que se puede recorrer: los 24 sectores de hoy más las celdas nuevas, los corredores y el piloto de Brisamar.",
  "limites": [
   0,
   0,

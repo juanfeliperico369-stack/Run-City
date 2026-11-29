@@ -307,6 +307,8 @@ export class MundoOrbe {
     const g = this.sectores.get(id); if (!g) return;
     g.traverse(o => { if (o.isMesh && o.geometry && !o.userData.compartida) o.geometry.dispose(); });
     this.raiz.remove(g); this.sectores.delete(id);
+    for (const [k,f] of this.faroles) if (f[4]===id) this.faroles.delete(k);
+    this.aspas=this.aspas.filter(a=>a.parent!==g);
   }
   /* ---- armar un sector ---- */
   _construir(id, conDecorado) {
@@ -521,7 +523,7 @@ export class MundoOrbe {
     const r = azar(hash(s.id) ^ 2811), geoms = [], cache = new Map();
     const modelo = (nombre, zona, arg) => { const k = nombre + ':' + zona.id + ':' + (arg ?? ''); let gg = cache.get(k); if (!gg) { const f = CIUDAD[nombre]; if (!f) return null; gg = f(arg).geometria({ paleta: zona.escenario }); cache.set(k, gg); } return gg; };
     const libreDeVias = (x, zs, m) => { for (const t of s.tramos) for (let i = 1; i < t.puntos.length; i++) if (distSeg([x, zs], t.puntos[i - 1], t.puntos[i]).d < t.ancho_m / 2 + m) return false; return true; };
-    const poner = (nombre, x, zs, ry, zona, arg, k = 1) => { const gg = modelo(nombre, zona, arg); if (!gg) return; const h = this.superficie(x, zs, 0).h; if (nombre === 'poste') this.faroles.set(Math.round(x) + ',' + Math.round(zs), [x, h, zs, ry]); const M = new THREE.Matrix4().makeRotationY(ry).scale(new THREE.Vector3(k, k, k)).setPosition(x, h, Zs(zs)); geoms.push(transformada(gg, M)); };
+    const poner = (nombre, x, zs, ry, zona, arg, k = 1) => { const gg = modelo(nombre, zona, arg); if (!gg) return; const h = this.superficie(x, zs, 0).h; if (nombre === 'poste') this.faroles.set(Math.round(x) + ',' + Math.round(zs), [x, h, zs, ry, s.id]); const M = new THREE.Matrix4().makeRotationY(ry).scale(new THREE.Vector3(k, k, k)).setPosition(x, h, Zs(zs)); geoms.push(transformada(gg, M)); };
     const elegir = lista => { let tot = 0; for (const it of lista) tot += it[1]; let v = r() * tot; for (const it of lista) { v -= it[1]; if (v <= 0) return it[0]; } return lista[0][0]; };
     /* a lo largo de las calles: árboles, postes y bancas del decorado del barrio, sobre el andén */
     for (const t of s.tramos) {
@@ -530,14 +532,17 @@ export class MundoOrbe {
       const m0 = pts[Math.floor(pts.length / 2)], zona = this.zonaEn(m0[0], m0[1]), b = this.barrioEn(m0[0], m0[1]);
       const cerca = (zona.decorado && zona.decorado.cerca || [['tree', 1]]).filter(([n]) => DECORADO[n]);
       const paso = b && b.rural ? 26 : 19;
+      // Brisamar necesita alumbrado público, no depender sólo de sorteos decorativos.
+      const iluminar=t.id.startsWith('o2')&&b?.nombre==='Brisamar'&&t.anden_m>=1.3;
       for (let s0 = 10; s0 < L - 10; s0 += paso) {
         let acc = 0, i = 1; while (i < pts.length - 1 && acc + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]) < s0) { acc += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); i++; }
         const a = pts[i - 1], bb = pts[i], l = Math.hypot(bb[0] - a[0], bb[1] - a[1]) || 1, f = Math.min(1, (s0 - acc) / l), dx = (bb[0] - a[0]) / l, dz = (bb[1] - a[1]) / l;
         for (const lado of [1, -1]) {
-          if (r() < 0.25) continue;
+          if (r() < 0.25 && !iluminar) continue;
           const off = t.calzada_m / 2 + Math.max(0.7, t.anden_m * 0.55), x = a[0] + (bb[0] - a[0]) * f - dz * lado * off, zs = a[1] + (bb[1] - a[1]) * f + dx * lado * off;
           if (!this.enIsla(x, zs) || this.agua(x, zs) || !libreDeVias(x, zs, 0.3 - t.anden_m * 0.45) || this._cerca(this.rejObs, x, zs, 2).next().done === false && [...this._cerca(this.rejObs, x, zs, 2)].some(o => dentro([x, zs], o.huella))) continue;
-          const nombre = DECORADO[elegir(cerca)] || 'arbol';
+          const sorteado=DECORADO[elegir(cerca)] || 'arbol';
+          const nombre=iluminar&&lado===1&&Math.round((s0-10)/paso)%2===0?'poste':sorteado;
           poner(nombre, x, zs, Math.atan2(dx, dz) + (lado > 0 ? Math.PI : 0) + (nombre === 'poste' ? 0 : r() * 6.28), zona, nombre === 'valla' ? Math.floor(r() * 6) : nombre === 'arbol' ? especie(r) : nombre === 'arbusto' ? (r() < 0.4 ? 1 : 0) : undefined, nombre === 'arbol' || nombre === 'pino' ? 0.9 + r() * 0.5 : 1);
         }
       }

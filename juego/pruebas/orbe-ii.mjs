@@ -7,7 +7,8 @@
    2. Brisamar (O2‑B2), con un guardado hecho en la ranura de Orbe II en la Calle de la Brisa: cargan sus sectores (de la
       rejilla nueva, como J-N4), el barrio se llama Brisamar, hay casas del deco tropical y la playa está vestida, sin errores;
    3. el viaje al muelle (O2‑B4): el piloto sigue la ruta por las calles (RUN_CITY.ruta) hasta la orilla del Muelle de la Sal;
-   4. la vuelta: del muelle a la Plaza del Viento por la misma red; y el presupuesto de la escena en Brisamar;
+   4. la vuelta: del muelle a la Plaza del Viento por la misma red; el presupuesto de la escena en Brisamar; y de noche, los
+      faroles de sus calles encendidos;
    5. con --largo (O2‑B4, larga para la CI): la ida y la vuelta de la capital al pueblo, del Kilómetro Cero a la Plaza del
       Viento y de regreso en moto (5,3 km por trayecto), siguiendo la ruta por las vías que se calcula con los sectores
       armados; mide el tiempo de juego, la velocidad media y los sectores que se cargan y se sueltan por el camino.
@@ -94,6 +95,17 @@ try {
   /* el presupuesto de la escena en Brisamar (SwiftShader no sirve para medir los cuadros por segundo; sí los triángulos) */
   assert.ok(presupuesto.tri < 400000 && presupuesto.dib < 90, 'la escena en el muelle pasa el presupuesto: ' + JSON.stringify(presupuesto));
   console.log(`✓ el presupuesto en el muelle: ${Math.round(presupuesto.tri / 1000)} mil triángulos y ${presupuesto.dib} llamadas de dibujo`);
+  /* ---- 4 bis. la noche en Brisamar (O2‑B4: el anochecer): los faroles de sus calles nuevas encienden luz de verdad ---- */
+  {
+    const { ctx, p: q } = await pagina({ [II]: JSON.stringify({ prologoVisto: true, pos: [4610, 3620], hora: 21, ajustes: { manejo: 'avanza', hora: 'noche', clima: 'despejado', calidad:'media' } }) });
+    await q.goto(srv.url + '/juego/?mundo=orbe-ii');
+    await esperar(q, () => window.RUN_CITY && window.RUN_CITY.listo);
+    await q.locator('#p-jugar').tap();
+    try { await esperar(q, () => { const e = window.RUN_CITY.estado(), a = e.ambiente; return e.barrioNombre === 'Brisamar' && a.noche > 0.9 && a.luces >= 1; }); } catch(e) { console.error('NOCHE-BRISAMAR',await q.evaluate(()=>window.RUN_CITY.estado())); throw e; }
+    await foto(q, 'orbe-ii-04-noche');
+    await ctx.close();
+    console.log('✓ la noche en Brisamar: los faroles de sus calles encienden luz de verdad');
+  }
   if (LARGO) await capitalPueblo();
   assert.deepEqual(errores, [], 'sin errores en la página');
   console.log('✓ Orbe II en el navegador: guardado aparte, Brisamar, el muelle y la vuelta' + (LARGO ? ', y la capital y el pueblo ida y vuelta' : '') + ', sin errores');

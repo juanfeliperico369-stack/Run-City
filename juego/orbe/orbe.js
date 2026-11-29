@@ -80,6 +80,7 @@ export async function iniciar({ datos }) {
   const carriles = vida ? [...vida.red.carriles.values()].filter(c => c.ancho_m >= 1.8 && c.largo - 2 * c.transicion_m > 14) : [];
   const medios = carriles.map(c => muestraVial(c, c.largo / 2));
   let siguienteCoche = 0, coches = 0, vidaVisual = null;
+  const sueloVida = { cuadros: 0, lecturas: 0, peor: -Infinity };   // lo más hundido que quedó un carro bajo la vía que se ve
 
   /* ---- el jugador y el garaje ---- */
   const garaje = crearGaraje(), ids = VEHICULOS.map(v => v.id), guardado = partida(ids);
@@ -110,6 +111,7 @@ export async function iniciar({ datos }) {
   /* ---- el suelo: el relieve, el agua y los puentes (mundo/superficie.js) ---- */
   const pisoInfo = (x, z, ref = y) => superficie(ambiente, vias, x, z, mundo.altura(x, z), ref);
   const piso = (x, z, ref = y) => pisoInfo(x, z, ref)?.y;
+  const sueloCarros = (x, z, ref) => piso(x, z, ref);   // el suelo de los carros: la vía que se ve, al nivel de cada carro (puentes incluidos)
   const nivel = () => pisoInfo(estado.x, estado.z)?.nivel ?? 0;
   const celda = (x, z) => indice.sectores.find(s => Math.abs(x - s.x) <= indice.tamano_m / 2 && Math.abs(z - s.z) <= indice.tamano_m / 2);
   const choca = (x, h, z) => obst.contiene({ x, y: h + 0.9, z }, radioVehiculo(V()) * 0.75) !== null || troncos.contiene({ x, y: h + 0.9, z }, radioVehiculo(V()) * 0.5) !== null;
@@ -207,7 +209,11 @@ export async function iniciar({ datos }) {
     if (vida) {
       const plaza = vida.inventario.sector;
       vida.sincronizarPlaza(mundo.lotes.has('suelo:' + plaza) ? mundo.cargador.cache.get(plaza) : null);
-      vidaVisual = vida.dibujar({ x: estado.x, z: estado.z, radio: 260 });
+      /* A‑R8 (motorcity #56): los carros se apoyan en la vía que se ve, pegada al relieve (mundo/superficie.js, la misma que
+         pisa el jugador), y se inclinan con la pendiente; cuadro a cuadro se mide cuánto queda el más hundido (para la prueba) */
+      vidaVisual = vida.dibujar({ x: estado.x, z: estado.z, radio: 260, suelo: sueloCarros });
+      for (const a of vida.coches.actores) { const g = piso(a.x, a.z, a.y); if (g !== undefined) { sueloVida.peor = Math.max(sueloVida.peor, g - a.y); sueloVida.lecturas++; } }
+      sueloVida.cuadros++;
       if (vida.adoquin && !vida.adoquin.malla.receiveShadow) vida.adoquin.malla.receiveShadow = true;
     }
     const h = piso(estado.x, estado.z, porValidar || primerSuelo ? null : y);
@@ -355,7 +361,7 @@ export async function iniciar({ datos }) {
     distanciaUltima, crucesUltimos, salidaCarrera, sonido: sonido.activo, camara: cam.estado(), camYaw: cam.guinada, camZoom: cam.zoom, palanca: controles.tactil.vector(),
     cuadros, pasos: bucle.pasos, fallos: bucle.fallos || 0, calidad: calidad.valor, luz: luz.nivel, calidadFija, carga: estadoMundo, nivel: pisoInfo(estado.x, estado.z)?.nivel ?? null, obstaculos: obst.tamano, arboles: troncos.tamano, genericos: [...mundo.objetos()].filter(o => o.generico).length, fantasmas: oc.fantasmas, drawCalls: renderer.info.render.calls, triangulos: renderer.info.render.triangles,
     ajustes: ajustes.valores, ambiente: { rio: true, mar: true, puente: true },
-    vida: vida ? { carros: vida.actual.actores.length, creados: coches, cruces: vida.actual.cruces, visibles: vidaVisual?.coches?.visibles ?? 0, muebles: vidaVisual?.muebles ?? 0, senales: vidaVisual?.senales?.estados?.length ?? 0, adoquin: vidaVisual?.adoquin ?? 0, posiciones: vida.actual.actores.map(a => [a.id, Math.round(a.x * 10) / 10, Math.round(a.z * 10) / 10]) } : null, medidas: { cuadros: medidas.cuadros, dentro: medidas.dentro, fuera: medidas.fuera, tapado: medidas.tapado } }),
+    vida: vida ? { carros: vida.actual.actores.length, creados: coches, cruces: vida.actual.cruces, visibles: vidaVisual?.coches?.visibles ?? 0, muebles: vidaVisual?.muebles ?? 0, senales: vidaVisual?.senales?.estados?.length ?? 0, adoquin: vidaVisual?.adoquin ?? 0, suelo: { ...sueloVida }, posiciones: vida.actual.actores.map(a => [a.id, Math.round(a.x * 10) / 10, Math.round(a.z * 10) / 10]) } : null, medidas: { cuadros: medidas.cuadros, dentro: medidas.dentro, fuera: medidas.fuera, tapado: medidas.tapado } }),
     tiempos: () => [...medidas.tiempos], reiniciarMedidas: () => { medidas.cuadros = medidas.dentro = medidas.fuera = medidas.tapado = 0; medidas.tiempos = []; medidas.ultimo = 0; } };
   bucle.iniciar();
 }

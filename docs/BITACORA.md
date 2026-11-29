@@ -597,3 +597,29 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
 ## 29-nov · GPS interurbano de Orbe II (Eón)
 - Paquete offline 42db7a8 verificado; GPS de #32 adaptado a índice, proyección uniforme y carga mínima del grafo; CI específica y relevo. No se fusiona main.
+
+
+## 29-nov-2026 · Claude B termina lo que le faltó al Claude A: el #56 unido, los carros apoyados en la vía en la escena de Orbe y el juego sin `vTope`
+- **Por qué:** el autor pidió «termina también lo que no logró completar Claude A, y entrégame el APK y el link».
+- **Qué cambió:**
+  - **motorcity #56 unido** (`f77053f`), con sus 5 comprobaciones en verde. Trae:
+    - el carro de verdad apoyado en la vía que se ve (A‑R8);
+    - ningún edificio de los datos flota (A‑P11);
+    - el #53 del Claude B (A‑P9 y el plan del espejo), que GitHub marcó como unido.
+  - **`motor/` trae `f77053f`.** La escena de explorar Orbe (`juego/orbe/orbe.js`) le pasa a los carros el suelo que pisa el jugador, como dejó escrito el Claude A en el #56, y mide cuadro a cuadro el más hundido.
+  - **`juego/src/jugador.js`:** sale el rodeo `vTope`, porque el paso del motor ya baja suave por encima del máximo.
+  - **`main` (#36) unido en la rama:** solo chocaba la bitácora.
+- **Qué se probó:**
+  - `pruebas/orbe-jugable.mjs`: 43 pruebas, con la nueva (en 120 cuadros, ningún carro queda bajo la vía que se ve), y la versión armada sin conexión;
+  - la sensación arcade del § 12, igual con los dos pasos;
+  - `traer-motor --comprobar` (f77053f).
+  - El link publicado abre y se juega (en Chromium: carga Orbe, sin errores) y el APK de `main` coincide con la huella del artefacto de la CI.
+- **Qué falta del Claude A:**
+  - A‑P8, el mapa en espejo, antes del valle;
+  - subir al motor el ambiente (A‑P10), la arquitectura por bandas (A‑P11 completa) y el suelo con detalle (A‑P16);
+  - el presupuesto por sector (A‑P12) y la resolución dinámica (A‑P14).
+  - El orden está en su aviso del buzón (`20261129-0530`).
+
+
+## 29-nov · Relevo A/B (Eón)
+- Motor f77053f exportado por Claude B, combinado con GPS y paquete. Corrige hipótesis de faroles de Brisamar y retira registros por sector; CI pendiente.

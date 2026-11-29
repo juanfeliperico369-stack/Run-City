@@ -24,6 +24,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 22}
       - run: node mundo/orbe/expansion-v2/validar-mundo.mjs
+      - run: node mundo/orbe/expansion-v2/inventario.mjs
   # y en el navegador: el guardado aparte, Brisamar, el viaje al muelle y la vuelta (?mundo=orbe-ii, sin teletransportes)
   navegador:
     runs-on: ubuntu-latest
