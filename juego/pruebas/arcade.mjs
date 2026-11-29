@@ -29,5 +29,8 @@ assert.ok(uno.rumbo > 0, 'el giro responde en el primer paso');
 /* la distancia integra bien la aceleración: a tope en 1,8 s recorre v·t/2 */
 const d = tiempoHasta({ x: 0, z: 0, velocidad: 0, rumbo: 0 }, { avance: 1 }, bici, e => e.velocidad >= 10.99).e;
 assert.ok(Math.abs(d.z - 11 * 1.8 / 2) < 0.4, 'distancia al acelerar ' + d.z.toFixed(2) + ' m');
+/* A-P9: por encima de velocidadMax (al soltar «correr» o salir de una bajada) no lanza error y baja suave hacia el tope */
+const bajada = pasoArcade({ x: 0, z: 0, velocidad: 7, rumbo: 0 }, { avance: 1, giro: 0, freno: false }, dt, pie);
+assert.ok(bajada.velocidad < 7 && bajada.velocidad > 3.5, 'sobre el máximo baja suave (' + bajada.velocidad.toFixed(2) + ')');
 console.log(`✓ sensación arcade (§ 12, ${quien}): bici a tope en ${arranque.toFixed(2)} s, a pie en ${arranquePie.toFixed(2)} s, frena en ${freno.toFixed(2)} s, rueda ${rodar.toFixed(2)} s, 90° en ${giro.toFixed(2)} s`);
 }

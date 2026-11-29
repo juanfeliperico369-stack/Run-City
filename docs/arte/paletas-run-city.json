@@ -43,12 +43,13 @@
       "acento_ui": "#0e6378",
       "fachadas": [
         "#E4DEC8",
-        "#D2C4A0",
+        "#D1C3A1",
         "#8E6F56",
         "#4F8696"
       ],
       "adoquin_plaza": "#D9D2B0",
-      "follaje_arbol": "#4A8F56"
+      "follaje_arbol": "#4A8F56",
+      "suelo": "#6E7D5A"
     },
     {
       "id": "zona_02",
@@ -90,12 +91,13 @@
       "acento_ui": "#b8281f",
       "fachadas": [
         "#E3C9D0",
-        "#DBC2A4",
-        "#C28B6E",
+        "#D5C1AA",
+        "#BB8D75",
         "#A66E53"
       ],
       "adoquin_plaza": "#EADBC2",
-      "follaje_arbol": "#D98CA3"
+      "follaje_arbol": "#D98CA3",
+      "suelo": "#6D7C59"
     },
     {
       "id": "zona_03",
@@ -142,7 +144,8 @@
         "#8C6D58"
       ],
       "adoquin_plaza": "#B9BCC2",
-      "follaje_arbol": "#5F7A55"
+      "follaje_arbol": "#5F7A55",
+      "suelo": "#837E70"
     },
     {
       "id": "zona_04",
@@ -184,12 +187,13 @@
       "acento_ui": "#c0191c",
       "fachadas": [
         "#E1D7CB",
-        "#CFAF97",
-        "#B86B58",
+        "#CDAF99",
+        "#B07060",
         "#965A4D"
       ],
       "adoquin_plaza": "#DECBB8",
-      "follaje_arbol": "#5B7A4A"
+      "follaje_arbol": "#5B7A4A",
+      "suelo": "#7D7C58"
     },
     {
       "id": "zona_05",
@@ -230,13 +234,14 @@
       ],
       "acento_ui": "#ff5a2a",
       "fachadas": [
-        "#DECFA6",
-        "#C29A6E",
+        "#D7CCAD",
+        "#BB9A75",
         "#5E8C83",
         "#5A7A87"
       ],
       "adoquin_plaza": "#C9B996",
-      "follaje_arbol": "#3E826E"
+      "follaje_arbol": "#3E826E",
+      "suelo": "#667B5A"
     },
     {
       "id": "zona_06",
@@ -277,13 +282,14 @@
       ],
       "acento_ui": "#6b3f16",
       "fachadas": [
-        "#E3D6B5",
-        "#CCB484",
-        "#A37E4C",
+        "#DDD4BB",
+        "#C6B28A",
+        "#A07E4F",
         "#788656"
       ],
       "adoquin_plaza": "#E5D4A8",
-      "follaje_arbol": "#6E8C3A"
+      "follaje_arbol": "#6E8C3A",
+      "suelo": "#738050"
     },
     {
       "id": "zona_07",
@@ -330,7 +336,8 @@
         "#B57C9E"
       ],
       "adoquin_plaza": "#A8A2BC",
-      "follaje_arbol": "#4E8A7B"
+      "follaje_arbol": "#4E8A7B",
+      "suelo": "#67745E"
     },
     {
       "id": "zona_08",
@@ -371,13 +378,14 @@
       ],
       "acento_ui": "#2f9fd1",
       "fachadas": [
-        "#E5DBC7",
-        "#D6BE8E",
-        "#6BA6B8",
-        "#C47D66"
+        "#E4DBC8",
+        "#CCBB98",
+        "#6CA5B7",
+        "#B98371"
       ],
       "adoquin_plaza": "#EFE2BF",
-      "follaje_arbol": "#489E63"
+      "follaje_arbol": "#489E63",
+      "suelo": "#B9AE8F"
     },
     {
       "id": "zona_09",
@@ -424,7 +432,8 @@
         "#64826B"
       ],
       "adoquin_plaza": "#C9C2A8",
-      "follaje_arbol": "#386E45"
+      "follaje_arbol": "#386E45",
+      "suelo": "#536B49"
     },
     {
       "id": "zona_10",
@@ -466,12 +475,13 @@
       "acento_ui": "#7a3b1f",
       "fachadas": [
         "#E3DAC8",
-        "#D1BE9E",
-        "#B36854",
+        "#D0BE9F",
+        "#AD6B5A",
         "#8C674B"
       ],
       "adoquin_plaza": "#DFCDAF",
-      "follaje_arbol": "#488A42"
+      "follaje_arbol": "#488A42",
+      "suelo": "#5F734D"
     },
     {
       "id": "zona_11",
@@ -518,7 +528,8 @@
         "#8E7F6A"
       ],
       "adoquin_plaza": "#C8CCD0",
-      "follaje_arbol": "#458A55"
+      "follaje_arbol": "#458A55",
+      "suelo": "#667958"
     },
     {
       "id": "zona_12",
@@ -559,13 +570,14 @@
       ],
       "acento_ui": "#2f9fd1",
       "fachadas": [
-        "#E3D8BE",
-        "#CFB88C",
+        "#E0D7C1",
+        "#C9B692",
         "#789EB0",
         "#9E7856"
       ],
       "adoquin_plaza": "#E5D5AF",
-      "follaje_arbol": "#4E9E60"
+      "follaje_arbol": "#4E9E60",
+      "suelo": "#9F997A"
     },
     {
       "id": "zona_13",
@@ -608,11 +620,12 @@
       "fachadas": [
         "#DFD8CE",
         "#C8CFD6",
-        "#B38A5C",
+        "#B08A5F",
         "#6E8294"
       ],
       "adoquin_plaza": "#D6CFC2",
-      "follaje_arbol": "#7E8F4E"
+      "follaje_arbol": "#7E8F4E",
+      "suelo": "#8A836B"
     },
     {
       "id": "zona_14",
@@ -659,7 +672,8 @@
         "#8A7665"
       ],
       "adoquin_plaza": "#D8E0E8",
-      "follaje_arbol": "#3A664C"
+      "follaje_arbol": "#3A664C",
+      "suelo": "#5C6E54"
     },
     {
       "id": "zona_15",
@@ -706,7 +720,8 @@
         "#8A6D53"
       ],
       "adoquin_plaza": "#C9C2A8",
-      "follaje_arbol": "#387344"
+      "follaje_arbol": "#387344",
+      "suelo": "#4F6A4A"
     }
   ],
   "macro_biomas": {

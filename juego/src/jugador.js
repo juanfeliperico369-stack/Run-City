@@ -76,11 +76,9 @@ export class Jugador {
     const h0 = M.superficie(e.x, e.z, e.y).h, h1 = M.superficie(e.x + Math.sin(e.rumbo) * 2, e.z + Math.cos(e.rumbo) * 2, e.y).h, pend = limitar((h1 - h0) / 2, -0.4, 0.4);
     e.pendiente = pend;
     const tipo = this.vehiculo.tipo, k = this.vehiculo.id === 'ebike' && pend > 0 ? 1 : tipo === 'humano' || P.pie ? limitar(1 - 2 * pend, 0.72, 1.3) : limitar(1 - pend, 0.86, 1.24);
-    /* el paso del motor no admite ir por encima del máximo (lanza un error); el juego sí: al soltar «correr» o al pasar de una
-       bajada al plano, la velocidad baja suave. Se le da como máximo la velocidad actual y se escala el avance para que la
-       meta sea la misma (vmax · avance): mismas fórmulas, sin frenazos */
-    const vmax = P.velocidadMax * k, v0 = Math.max(0, e.velocidad), vTope = Math.max(vmax, v0);
-    const n = this.pasoArcade({ x: e.x, z: e.z, velocidad: v0, rumbo: e.rumbo }, { avance: avance * vmax / vTope, giro, freno }, dt, { velocidadMax: vTope, pie: P.pie, manejo: P.manejo });
+    /* A-P9 ya está en motor/src/fisica/arcade.js (693f5b9) y en el provisional: por encima de vmax baja suave sin error */
+    const vmax = P.velocidadMax * k, v0 = Math.max(0, e.velocidad);
+    const n = this.pasoArcade({ x: e.x, z: e.z, velocidad: v0, rumbo: e.rumbo }, { avance, giro, freno }, dt, { velocidadMax: vmax, pie: P.pie, manejo: P.manejo });
     e.giro = (n.rumbo - e.rumbo) / dt; e.freno = freno ? Math.min(1, e.freno + dt * 6) : Math.max(0, e.freno - dt * 4);
     /* el agua no se pisa (salvo por un puente, o volando en el jetpack) */
     const enAire = !e.enSuelo && e.y > M.superficie(n.x, n.z, e.y).h + 1.5;

@@ -51,6 +51,15 @@ export function prohibidoEnOrbe(ambiente, hitos = []) {
   };
 }
 
+function dentroPoligono(x, z, pol) {
+  let ok = false;
+  for (let i = 0, j = pol.length - 1; i < pol.length; j = i++) {
+    const [ax, az] = pol[i], [bx, bz] = pol[j];
+    if ((az > z) !== (bz > z) && x < (bx - ax) * (z - az) / (bz - az) + ax) ok = !ok;
+  }
+  return ok;
+}
+
 /** La función que MundoSectores llama, una vez por versión de cada celda visible. */
 export function genericoDeOrbe(ambiente, { semilla = 'orbe-g0' } = {}) {
   return ({ sector, vecinos, celda }) => {
@@ -59,16 +68,19 @@ export function genericoDeOrbe(ambiente, { semilla = 'orbe-g0' } = {}) {
     const huellasHitos = hitos.filter(h => Array.isArray(h.huella)).map(h => ({ id: h.id, huella: h.huella }));
     const altura = (x, z) => { for (const s of todos) { const h = alturaSector(s, x, z); if (h !== undefined) return h >= 1 ? h : undefined; } return undefined; };
     const tramos = todos.flatMap(s => s.tramos);
+    const objetosBase = [...todos.flatMap(s => s.objetos), ...huellasHitos];
     const r = generarGenerico({
       id: sector.id, celda, semilla, estilo: ESTILO_POR_ZONA[sector.zona] ?? 'barrio', altura,
-      tramos, objetos: [...todos.flatMap(s => s.objetos), ...huellasHitos], prohibido: prohibidoEnOrbe(ambiente, hitos),
+      tramos, objetos: objetosBase, prohibido: prohibidoEnOrbe(ambiente, hitos),
     });
-    /* la Plaza de la Rotativa: el cruce de tres vías en el Kilómetro Cero, con un anillo de árboles entre las vías */
+    /* la Plaza de la Rotativa: el cruce de tres vías en el Kilómetro Cero, con un anillo de árboles libre de vías y muros (V6) */
     if (celda[0] <= 1350 && 1350 < celda[2] && celda[1] <= 1110 && 1110 < celda[3]) {
       const libreDeVias = (x, z) => tramos.every(t => distanciaPolilinea(x, z, t.puntos) > t.ancho_m / 2 + 2.5);
+      const todosEdif = [...objetosBase, ...r.objetos];
+      const libreDeMuros = (x, z) => !todosEdif.some(o => o.huella && (dentroPoligono(x, z, o.huella) || distanciaPolilinea(x, z, [...o.huella, o.huella[0]]) < 2.5));
       for (const radio of [24, 31]) for (let k = 0; k < 24; k++) {
         const a = (k + (radio === 31 ? 0.5 : 0)) / 24 * Math.PI * 2, x = 1350 + Math.cos(a) * radio, z = 1110 + Math.sin(a) * radio, y = altura(x, z);
-        if (y !== undefined && libreDeVias(x, z) && !r.objetos.some(o => distanciaPolilinea(x, z, [...o.huella, o.huella[0]]) < 2.5)) r.arboles.push({ x: Math.round(x * 100) / 100, z: Math.round(z * 100) / 100, y: Math.round(y * 100) / 100, escala: 1.05, tipo: k % 3 === 0 ? 1 : 0 });
+        if (y !== undefined && libreDeVias(x, z) && libreDeMuros(x, z)) r.arboles.push({ x: Math.round(x * 100) / 100, z: Math.round(z * 100) / 100, y: Math.round(y * 100) / 100, escala: 1.05, tipo: k % 3 === 0 ? 1 : 0 });
       }
     }
     return r;
