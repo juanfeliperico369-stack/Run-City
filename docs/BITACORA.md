@@ -35,6 +35,11 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - `viajes.mjs`;
   - `centro-rendimiento.mjs` (de Eón; calidad baja, vista maqueta, CPU 4×): 28 llamadas de dibujo en el p95 (el tope es 45) y 181 000 triángulos;
   - `navegador.mjs` (Orbe), completa.
+- **La entrega al autor (APK y link):**
+  - **El armado no traía el valle:** `herramientas/construir-orbe.mjs` armaba la web y la APK sin `mundo/valle/llegada`, así que «✈ Volar al valle» no llevaba a ninguna parte. Ahora lo trae: son 349 archivos y 11,5 MB, y funciona también sin conexión.
+  - **Probado con el paquete armado:** de Orbe al Alto de Las Palmas, sin errores.
+  - **La APK de la CI** (89218c3) trae los 116 archivos del valle.
+  - **La vista previa web** va en una página privada del autor. Esa página no admite service worker, así que no funciona sin conexión.
 - **Qué falta:**
   - B‑R1, cuando el #50 entre a `main`;
   - pasar el juego al mundo de 250 m cuando tenga Las Palmas (A‑F3‑3);
