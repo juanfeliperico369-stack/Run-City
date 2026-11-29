@@ -23,12 +23,14 @@ export function prepararSuperficies(sectores){
  return vias;
 }
 /** Usa terreno realmente cargado. Agua no transitable salvo vía sobre ella.
- * No elige un puente alto desde debajo si la cota actual no permite subir. */
+ * No elige un puente alto desde debajo si la cota actual no permite subir.
+ * Una vía a nivel del suelo (nivel 0) nunca queda por debajo del relieve: como su cinta (mundo/sectores-3d.js), sube lo
+ * que haga falta. Lo que se ve es lo que se pisa. Los puentes (nivel ≥ 1) van por su rasante. */
 export function superficie(cfg,vias,x,z,terreno,alturaActual){
  if(!Number.isFinite(terreno))return undefined;
  const rio=aguaRio(cfg,x,z),agua=Math.max(cfg.mar.nivel_m,rio??-Infinity);
  let deck;
- for(const v of vias){const q=proyectar(x,z,v.a,v.b);if(q.d>v.medio)continue;const y=v.y0+q.t*(v.y1-v.y0)+.035;
+ for(const v of vias){const q=proyectar(x,z,v.a,v.b);if(q.d>v.medio)continue;let y=v.y0+q.t*(v.y1-v.y0)+.035;if(!(v.nivel>0)&&terreno>agua+.12)y=Math.max(y,terreno+.035);
    if(y<=agua+.12||y<terreno-.2)continue;
    if(Number.isFinite(alturaActual)&&y>alturaActual+.7)continue;
    if(!deck||y>deck.y)deck={y,nivel:v.nivel,tramo:v.id};

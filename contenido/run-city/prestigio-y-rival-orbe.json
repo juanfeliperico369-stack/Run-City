@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "juego": "Run City",
+  "ambito": "orbe",
+  "moneda_prestigio": "estrellas",
+  "descripcion": "Catálogo ampliado de prestigio exclusivo de Orbe (pinturas de vehículos, estelas 3D recicladas y mascotas acompañantes) más la especificación del Repartidor Rival y el lanzamiento de entrega rodando para la Racha editorial (B-P7 y B-P13).",
+  "pinturas_prestigio": [
+    { "id": "pint_tinta_papel", "nombre": "Tinta y Papel", "precio_estrellas": 4, "colores": ["#FAF6EE", "#1A212B", "#E76F51"], "nota": "Edición aniversario de la Plaza de la Rotativa." },
+    { "id": "pint_guayacan_oro", "nombre": "Guayacán Dorado", "precio_estrellas": 5, "colores": ["#F4C95D", "#5B4636", "#FAF6EE"], "nota": "Amarillo vivo de la Sabana Dorada." },
+    { "id": "pint_sakura_tarde", "nombre": "Brisa de Sakura", "precio_estrellas": 6, "colores": ["#F4A6C0", "#E8E4C4", "#0E6378"], "nota": "Tonos rosados de las tardes del parque." },
+    { "id": "pint_caribe_sal", "nombre": "Malecón Turquesa", "precio_estrellas": 7, "colores": ["#2F9FD1", "#EFE2BF", "#E76F51"], "nota": "Inspirada en las tablas y duchas de la costa." },
+    { "id": "pint_neon_noche", "nombre": "Vitrinas de Neón", "precio_estrellas": 8, "colores": ["#1E2538", "#2DFFB3", "#FFD166"], "nota": "Brilla suave bajo los faroles de Avenida Neón." },
+    { "id": "pint_cobre_reloj", "nombre": "Reloj de EMSAY", "precio_estrellas": 10, "colores": ["#0E6378", "#FFD166", "#B35C44"], "nota": "Acabado de colección de la torre central." }
+  ],
+  "estelas_prestigio_3d": [
+    { "id": "estela_confeti", "nombre": "Confeti de imprenta", "precio_estrellas": 5, "colores": ["#FAF6EE", "#E76F51", "#FFD166"], "particulas_piscina": 16, "nota": "Recortes de papel que saltan detrás al acelerar (sin pintar el suelo)." },
+    { "id": "estela_guayacan_rosa", "nombre": "Pétalos rosados", "precio_estrellas": 6, "colores": ["#F4A6C0", "#E882A4", "#FAF6EE"], "particulas_piscina": 14, "nota": "Pétalos ligeros que giran con el viento." },
+    { "id": "estela_guayacan_oro", "nombre": "Lluvia de guayacán", "precio_estrellas": 6, "colores": ["#F4C95D", "#FFD166", "#E8A838"], "particulas_piscina": 14, "nota": "Hojas doradas que caen lento tras cada salto." },
+    { "id": "estela_espuma_mar", "nombre": "Brisa del Malecón", "precio_estrellas": 7, "colores": ["#A6D8E8", "#FAF8F5", "#2F9FD1"], "particulas_piscina": 14, "nota": "Ráfaga fresca ideal para vehículos veloces." },
+    { "id": "estela_chispas_farol", "nombre": "Luciérnagas de noche", "precio_estrellas": 9, "colores": ["#FFE3A3", "#FFD166", "#FFF0C2"], "particulas_piscina": 12, "nota": "Destellos cálidos pensados para la edición nocturna." }
+  ],
+  "mascotas_prestigio": [
+    { "id": "mascota_perrito", "nombre": "Canelo de la Plaza", "precio_estrellas": 8, "modelo_ref": "perro_barrio", "colores": ["#C88D55", "#5B4636", "#E76F51"], "comportamiento": "Trota a tu lado en tierra firme con pañoleta coral y espera en cada entrega." },
+    { "id": "mascota_gatico", "nombre": "Michi de Azotea", "precio_estrellas": 9, "modelo_ref": "gato_techo", "colores": ["#D68646", "#FAF6EE", "#0E6378"], "comportamiento": "Se asoma desde el morral o la canasta mirando hacia donde giras." },
+    { "id": "mascota_paloma", "nombre": "Mensajera del Km 0", "precio_estrellas": 11, "modelo_ref": "paloma", "colores": ["#ECE8DF", "#6F767D", "#FFD166"], "comportamiento": "Planea en círculos sobre tu hombro y aterriza cuando frenas en la plaza." },
+    { "id": "mascota_mariposa", "nombre": "Mariposa de la Sabana", "precio_estrellas": 14, "modelo_ref": "mariposa_amarilla", "colores": ["#FFD166", "#F4A261", "#1A212B"], "comportamiento": "Aletea siguiendo tu estela sobre cualquier vehículo, incluso en saltos." }
+  ],
+  "repartidor_rival_b_p7": {
+    "nombre_personaje": "El Relámpago de la Tinta",
+    "tono": "Competencia deportiva, amable y para todo público (nunca choca a propósito ni insulta).",
+    "reglas_jugabilidad": {
+      "aparicion_desde_entrega": 2,
+      "velocidad_relativa_al_jugador": [0.92, 1.06],
+      "usa_atajos_en_racha_x3": true,
+      "bono_ganarle_entrega": { "paginas_extra": 25, "segundos_extra": 4 },
+      "dialogos": {
+        "entrada": "¡A ver quién deja la edición primero en el buzón! Nos vemos en la siguiente esquina.",
+        "adelanta": "¡Buen pulso! Pero yo conozco un atajo más adelante.",
+        "pierde_entrega": "¡Me ganaste por media rueda! Esa entrega fue impecable.",
+        "gana_entrega": "¡Llegué un segundo antes! Te espero en el próximo lote."
+      }
+    }
+  },
+  "lanzamiento_entrega_rodando_b_p7": {
+    "descripcion": "Al pasar cerca del buzón verde o aro dorado sin detenerse por completo, un toque del botón de acción lanza el sobre en arco parabólico 3D.",
+    "radio_base_m": 6.5,
+    "radio_con_brazo_cartero_m": 10.0,
+    "duracion_vuelo_sobre_s": 0.42,
+    "altura_arco_m": 2.4,
+    "bono_entrega_en_movimiento": { "etiqueta": "¡Lanzamiento limpio!", "multiplicador_entrega": 1.25 }
+  }
+}

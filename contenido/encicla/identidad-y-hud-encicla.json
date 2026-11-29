@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "juego_derivado": "EnCicla",
+  "fase": "F5",
+  "moneda_unica": "hojas",
+  "nota_licencia_marca": "El nombre comercial y los logotipos oficiales solo se incorporan con licencia expresa de su titular; mientras tanto la interfaz usa iconografía geométrica limpia de bicicleta y hoja.",
+  "identidad_visual": {
+    "concepto": "Guía ciclista fresca al aire libre — tarjeta limpia con acento verde hoja y azul ciclovía, distinta de la portada de revista papel y tinta de Run City.",
+    "paleta": {
+      "primario": "#1E88E5",
+      "secundario_hoja": "#2E9E5B",
+      "fondo_tarjeta": "#F4FAF7",
+      "texto_principal": "#122620",
+      "texto_secundario": "#3A5A50",
+      "ciclovia_corredor": "#22A6B3",
+      "alerta_vial": "#E67E22"
+    }
+  },
+  "portada_y_hud": {
+    "disposicion_portada": "Mapa ciclista vivo del Valle de Aburrá de fondo con estaciones azules pulsando, ficha de ciclista arriba y 3 accesos claros (Salir a rodar, Rutas de estación, Bicicletas y cascos).",
+    "contadores_hud": ["hojas", "velocidad_kmh", "estacion_cercana"],
+    "reglas_ergonomia": {
+      "pantalla_libre_min_vertical_pct": 76,
+      "pantalla_libre_min_horizontal_pct": 80,
+      "boton_min_px": 48,
+      "modo_bolsillo_2d": "Vista aérea ciclista de red de estaciones con las paletas limpias del valle."
+    }
+  },
+  "recompensa_civica": "Premia exclusivamente Hojas por respeto a semáforos, uso de ciclovía, devolución correcta en estación y rutas limpias."
+}
