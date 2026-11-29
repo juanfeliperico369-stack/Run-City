@@ -22,16 +22,18 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
     - el mirador de la bajada (valle_ext_02);
     - Gómez con la primera Hoja (valle_ext_03);
     - Rosalba con el primer Crédito (valle_ext_04).
-  - **El acto 1, «el recién llegado»** (§ 7), está en `contenido/run-city/acto1-valle.json`. Tiene 4 pasos: la bajada, la primera Hoja, el primer viaje y 3 estaciones.
+  - **El acto 1, «el recién llegado»** (§ 7), está en `contenido/run-city/acto1-llegada.json`. Tiene 4 pasos: la bajada, la primera Hoja, el primer viaje y 3 estaciones.
     - Cada paso se cumple por el estado del juego: quien ya está en el Centro no tiene que volver a subir.
     - Va en el panel de la misión, con la distancia y la flecha.
   - **El código:** `juego/src/valle.js` es nuevo. `principal.js` lo conecta y `guardado.js` suma `valleVistos` y `acto1`.
   - **Un arreglo:** el panel de la misión no se escondía, porque su `display: flex` le ganaba a `hidden`. El #45 de Gemini lo arregla para todo con `[hidden]`; mientras se une, este cambio lo arregla para el panel.
   - El botón del bus se acortó a «🚌 Volver a Orbe», que antes no cabía en una línea.
+  - **Sin marcas ajenas** (regla 5, la revisión de Gemini en el #48): la parada del Centro se llama ahora «La parada de los buses al aeropuerto · Parque Berrío», y la carga dice «Armando el Valle de Aburrá…», sin «(F3)».
+  - **Sin choque con el #49:** el armazón se llama `acto1-llegada.json`, porque el `acto1-valle.json` de Gemini es el acto 1 completo, con sus misiones y su guion.
 - **Qué se probó:**
   - `juego/pruebas/valle.mjs`, nueva, en el navegador con toques y teclas reales:
     - en la llegada al Alto, el Señor Lugares y 3 Hojas en unos 330 m de bajada;
-    - en el Centro, de la parada del Nutibara a Parque Berrío en bici y luego en Metro a San Antonio, Alpujarra y Exposiciones: 3 Créditos, Rosalba y el acto 1 cumplido y guardado;
+    - en el Centro, de la parada de los buses al aeropuerto a Parque Berrío en bici y luego en Metro a San Antonio, Alpujarra y Exposiciones: 3 Créditos, Rosalba y el acto 1 cumplido y guardado;
     - la billetera no queda bajo los botones.
   - `juego/pruebas/viajes.mjs`;
   - `mundo/valle/validar.mjs`, que ahora también revisa las estaciones;
