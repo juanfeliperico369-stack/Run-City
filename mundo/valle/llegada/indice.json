@@ -1,0 +1,4349 @@
+{
+ "version": 1,
+ "tamano_m": 500,
+ "tipo": "valle",
+ "nombre": "El valle · La llegada: Las Palmas y el Centro (craqueo de prueba, F3)",
+ "estado": "prueba: se abre con ?mundo=valle",
+ "descripcion": "Las primeras zonas del Valle de Aburrá en el formato de sectores de Orbe, craqueadas del Motor del Valle (vías con su ancho real, relieve, huellas con sus pisos y barrios oficiales).",
+ "atribucion": "Datos del mapa: © colaboradores de OpenStreetMap (ODbL) vía Overture Maps Foundation, con huellas de edificios de Overture (OSM, Microsoft y Google). Fuente: Portal de Datos Abiertos, Subsecretaría de Catastro del Municipio de Medellín (manzanas, malla vial, barrios, espacio público y lotes; www.medellin.gov.co/geomedellin); barrios de Itagüí, Envigado y Sabaneta (sus oficinas de planeación). Relieve: Terrain Tiles (AWS Open Data, SRTM/NASA). Huellas: Overture Maps Foundation (OpenStreetMap, ODbL; Microsoft ML Buildings, ODbL; Google Open Buildings, CC BY 4.0 / ODbL), saneadas contra la malla vial (OSM y Alcaldía de Medellín) y el agua. Relieve: SRTM (NASA, AWS Terrain Tiles).",
+ "marco": {
+  "zona": "llegada",
+  "origen_valle_m": [
+   13000,
+   34500
+  ],
+  "lon0": -75.7,
+  "latN": 6.46,
+  "m_por_grado": [
+   110661,
+   110574
+  ],
+  "nota": "x al oriente y z al norte desde la esquina suroccidental de la zona; lon = lon0 + (x + origen[0]) / m_por_grado[0]; lat = latN − (origen[1] − z) / m_por_grado[1]"
+ },
+ "limites": [
+  0,
+  0,
+  12000,
+  13000
+ ],
+ "costa": [
+  [
+   0,
+   0
+  ],
+  [
+   12000,
+   0
+  ],
+  [
+   12000,
+   13000
+  ],
+  [
+   0,
+   13000
+  ]
+ ],
+ "inicio": {
+  "posicion": [
+   4882.5,
+   655
+  ],
+  "rumbo_grados": 0,
+  "nota": "El Alto de Las Palmas · el bus del aeropuerto: donde empieza la bajada: hasta aquí llega el bus del aeropuerto de Rionegro mientras el Motor del Valle no traiga Rionegro"
+ },
+ "puertas": [
+  {
+   "id": "alto_palmas",
+   "nombre": "El Alto de Las Palmas · el bus del aeropuerto",
+   "posicion": [
+    4882.5,
+    655
+   ],
+   "altura_m": 2502.81,
+   "nota": "donde empieza la bajada: hasta aquí llega el bus del aeropuerto de Rionegro mientras el Motor del Valle no traiga Rionegro"
+  },
+  {
+   "id": "nutibara",
+   "nombre": "La parada del Hotel Nutibara · el bus del aeropuerto",
+   "posicion": [
+    1296.09,
+    11243.04
+   ],
+   "altura_m": 1482.88,
+   "nota": "en Medellín, los buses al aeropuerto salen del Centro, junto al Hotel Nutibara"
+  }
+ ],
+ "barrios": [
+  {
+   "id": "v_v9-0",
+   "nombre": "Alto de Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     4500,
+     0
+    ],
+    [
+     5000,
+     0
+    ],
+    [
+     5000,
+     500
+    ],
+    [
+     4500,
+     500
+    ]
+   ]
+  },
+  {
+   "id": "v_v10-0",
+   "nombre": "Alto de Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     5000,
+     0
+    ],
+    [
+     5500,
+     0
+    ],
+    [
+     5500,
+     500
+    ],
+    [
+     5000,
+     500
+    ]
+   ]
+  },
+  {
+   "id": "v_v9-1",
+   "nombre": "Alto de Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     4500,
+     500
+    ],
+    [
+     5000,
+     500
+    ],
+    [
+     5000,
+     1000
+    ],
+    [
+     4500,
+     1000
+    ]
+   ]
+  },
+  {
+   "id": "v_v10-1",
+   "nombre": "Alto de Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     5000,
+     500
+    ],
+    [
+     5500,
+     500
+    ],
+    [
+     5500,
+     1000
+    ],
+    [
+     5000,
+     1000
+    ]
+   ]
+  },
+  {
+   "id": "v_v11-1",
+   "nombre": "Alto de Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     5500,
+     500
+    ],
+    [
+     6000,
+     500
+    ],
+    [
+     6000,
+     1000
+    ],
+    [
+     5500,
+     1000
+    ]
+   ]
+  },
+  {
+   "id": "v_v12-1",
+   "nombre": "Alto de Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     6000,
+     500
+    ],
+    [
+     6500,
+     500
+    ],
+    [
+     6500,
+     1000
+    ],
+    [
+     6000,
+     1000
+    ]
+   ]
+  },
+  {
+   "id": "v_v8-2",
+   "nombre": "El Peñasco",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     4000,
+     1000
+    ],
+    [
+     4500,
+     1000
+    ],
+    [
+     4500,
+     1500
+    ],
+    [
+     4000,
+     1500
+    ]
+   ]
+  },
+  {
+   "id": "v_v9-2",
+   "nombre": "Alto de Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     4500,
+     1000
+    ],
+    [
+     5000,
+     1000
+    ],
+    [
+     5000,
+     1500
+    ],
+    [
+     4500,
+     1500
+    ]
+   ]
+  },
+  {
+   "id": "v_v10-2",
+   "nombre": "Alto de Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     5000,
+     1000
+    ],
+    [
+     5500,
+     1000
+    ],
+    [
+     5500,
+     1500
+    ],
+    [
+     5000,
+     1500
+    ]
+   ]
+  },
+  {
+   "id": "v_v11-2",
+   "nombre": "Alto de Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     5500,
+     1000
+    ],
+    [
+     6000,
+     1000
+    ],
+    [
+     6000,
+     1500
+    ],
+    [
+     5500,
+     1500
+    ]
+   ]
+  },
+  {
+   "id": "v_v12-2",
+   "nombre": "Alto de Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     6000,
+     1000
+    ],
+    [
+     6500,
+     1000
+    ],
+    [
+     6500,
+     1500
+    ],
+    [
+     6000,
+     1500
+    ]
+   ]
+  },
+  {
+   "id": "v_v13-2",
+   "nombre": "Alto de Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     6500,
+     1000
+    ],
+    [
+     7000,
+     1000
+    ],
+    [
+     7000,
+     1500
+    ],
+    [
+     6500,
+     1500
+    ]
+   ]
+  },
+  {
+   "id": "v_v14-2",
+   "nombre": "Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     7000,
+     1000
+    ],
+    [
+     7500,
+     1000
+    ],
+    [
+     7500,
+     1500
+    ],
+    [
+     7000,
+     1500
+    ]
+   ]
+  },
+  {
+   "id": "v_v15-2",
+   "nombre": "Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     7500,
+     1000
+    ],
+    [
+     8000,
+     1000
+    ],
+    [
+     8000,
+     1500
+    ],
+    [
+     7500,
+     1500
+    ]
+   ]
+  },
+  {
+   "id": "v_v16-2",
+   "nombre": "Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     8000,
+     1000
+    ],
+    [
+     8500,
+     1000
+    ],
+    [
+     8500,
+     1500
+    ],
+    [
+     8000,
+     1500
+    ]
+   ]
+  },
+  {
+   "id": "v_v8-3",
+   "nombre": "El Escudero",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     4000,
+     1500
+    ],
+    [
+     4500,
+     1500
+    ],
+    [
+     4500,
+     2000
+    ],
+    [
+     4000,
+     2000
+    ]
+   ]
+  },
+  {
+   "id": "v_v9-3",
+   "nombre": "San Joaquin",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     4500,
+     1500
+    ],
+    [
+     5000,
+     1500
+    ],
+    [
+     5000,
+     2000
+    ],
+    [
+     4500,
+     2000
+    ]
+   ]
+  },
+  {
+   "id": "v_v12-3",
+   "nombre": "Alto de Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     6000,
+     1500
+    ],
+    [
+     6500,
+     1500
+    ],
+    [
+     6500,
+     2000
+    ],
+    [
+     6000,
+     2000
+    ]
+   ]
+  },
+  {
+   "id": "v_v13-3",
+   "nombre": "Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     6500,
+     1500
+    ],
+    [
+     7000,
+     1500
+    ],
+    [
+     7000,
+     2000
+    ],
+    [
+     6500,
+     2000
+    ]
+   ]
+  },
+  {
+   "id": "v_v14-3",
+   "nombre": "Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     7000,
+     1500
+    ],
+    [
+     7500,
+     1500
+    ],
+    [
+     7500,
+     2000
+    ],
+    [
+     7000,
+     2000
+    ]
+   ]
+  },
+  {
+   "id": "v_v15-3",
+   "nombre": "Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     7500,
+     1500
+    ],
+    [
+     8000,
+     1500
+    ],
+    [
+     8000,
+     2000
+    ],
+    [
+     7500,
+     2000
+    ]
+   ]
+  },
+  {
+   "id": "v_v16-3",
+   "nombre": "Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     8000,
+     1500
+    ],
+    [
+     8500,
+     1500
+    ],
+    [
+     8500,
+     2000
+    ],
+    [
+     8000,
+     2000
+    ]
+   ]
+  },
+  {
+   "id": "v_v17-3",
+   "nombre": "Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     8500,
+     1500
+    ],
+    [
+     9000,
+     1500
+    ],
+    [
+     9000,
+     2000
+    ],
+    [
+     8500,
+     2000
+    ]
+   ]
+  },
+  {
+   "id": "v_v18-3",
+   "nombre": "Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     9000,
+     1500
+    ],
+    [
+     9500,
+     1500
+    ],
+    [
+     9500,
+     2000
+    ],
+    [
+     9000,
+     2000
+    ]
+   ]
+  },
+  {
+   "id": "v_v19-3",
+   "nombre": "Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     9500,
+     1500
+    ],
+    [
+     10000,
+     1500
+    ],
+    [
+     10000,
+     2000
+    ],
+    [
+     9500,
+     2000
+    ]
+   ]
+  },
+  {
+   "id": "v_v20-3",
+   "nombre": "Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     10000,
+     1500
+    ],
+    [
+     10500,
+     1500
+    ],
+    [
+     10500,
+     2000
+    ],
+    [
+     10000,
+     2000
+    ]
+   ]
+  },
+  {
+   "id": "v_v21-3",
+   "nombre": "Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     10500,
+     1500
+    ],
+    [
+     11000,
+     1500
+    ],
+    [
+     11000,
+     2000
+    ],
+    [
+     10500,
+     2000
+    ]
+   ]
+  },
+  {
+   "id": "v_v7-4",
+   "nombre": "El Escudero",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     3500,
+     2000
+    ],
+    [
+     4000,
+     2000
+    ],
+    [
+     4000,
+     2500
+    ],
+    [
+     3500,
+     2500
+    ]
+   ]
+  },
+  {
+   "id": "v_v8-4",
+   "nombre": "San Joaquin",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     4000,
+     2000
+    ],
+    [
+     4500,
+     2000
+    ],
+    [
+     4500,
+     2500
+    ],
+    [
+     4000,
+     2500
+    ]
+   ]
+  },
+  {
+   "id": "v_v17-4",
+   "nombre": "Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     8500,
+     2000
+    ],
+    [
+     9000,
+     2000
+    ],
+    [
+     9000,
+     2500
+    ],
+    [
+     8500,
+     2500
+    ]
+   ]
+  },
+  {
+   "id": "v_v18-4",
+   "nombre": "Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     9000,
+     2000
+    ],
+    [
+     9500,
+     2000
+    ],
+    [
+     9500,
+     2500
+    ],
+    [
+     9000,
+     2500
+    ]
+   ]
+  },
+  {
+   "id": "v_v19-4",
+   "nombre": "Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     9500,
+     2000
+    ],
+    [
+     10000,
+     2000
+    ],
+    [
+     10000,
+     2500
+    ],
+    [
+     9500,
+     2500
+    ]
+   ]
+  },
+  {
+   "id": "v_v20-4",
+   "nombre": "Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     10000,
+     2000
+    ],
+    [
+     10500,
+     2000
+    ],
+    [
+     10500,
+     2500
+    ],
+    [
+     10000,
+     2500
+    ]
+   ]
+  },
+  {
+   "id": "v_v21-4",
+   "nombre": "Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     10500,
+     2000
+    ],
+    [
+     11000,
+     2000
+    ],
+    [
+     11000,
+     2500
+    ],
+    [
+     10500,
+     2500
+    ]
+   ]
+  },
+  {
+   "id": "v_v22-4",
+   "nombre": "Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     11000,
+     2000
+    ],
+    [
+     11500,
+     2000
+    ],
+    [
+     11500,
+     2500
+    ],
+    [
+     11000,
+     2500
+    ]
+   ]
+  },
+  {
+   "id": "v_v23-4",
+   "nombre": "Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     11500,
+     2000
+    ],
+    [
+     12000,
+     2000
+    ],
+    [
+     12000,
+     2500
+    ],
+    [
+     11500,
+     2500
+    ]
+   ]
+  },
+  {
+   "id": "v_v7-5",
+   "nombre": "El Escudero",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     3500,
+     2500
+    ],
+    [
+     4000,
+     2500
+    ],
+    [
+     4000,
+     3000
+    ],
+    [
+     3500,
+     3000
+    ]
+   ]
+  },
+  {
+   "id": "v_v8-5",
+   "nombre": "Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     4000,
+     2500
+    ],
+    [
+     4500,
+     2500
+    ],
+    [
+     4500,
+     3000
+    ],
+    [
+     4000,
+     3000
+    ]
+   ]
+  },
+  {
+   "id": "v_v21-5",
+   "nombre": "Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     10500,
+     2500
+    ],
+    [
+     11000,
+     2500
+    ],
+    [
+     11000,
+     3000
+    ],
+    [
+     10500,
+     3000
+    ]
+   ]
+  },
+  {
+   "id": "v_v22-5",
+   "nombre": "Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     11000,
+     2500
+    ],
+    [
+     11500,
+     2500
+    ],
+    [
+     11500,
+     3000
+    ],
+    [
+     11000,
+     3000
+    ]
+   ]
+  },
+  {
+   "id": "v_v23-5",
+   "nombre": "Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     11500,
+     2500
+    ],
+    [
+     12000,
+     2500
+    ],
+    [
+     12000,
+     3000
+    ],
+    [
+     11500,
+     3000
+    ]
+   ]
+  },
+  {
+   "id": "v_v7-6",
+   "nombre": "Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     3500,
+     3000
+    ],
+    [
+     4000,
+     3000
+    ],
+    [
+     4000,
+     3500
+    ],
+    [
+     3500,
+     3500
+    ]
+   ]
+  },
+  {
+   "id": "v_v8-6",
+   "nombre": "Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     4000,
+     3000
+    ],
+    [
+     4500,
+     3000
+    ],
+    [
+     4500,
+     3500
+    ],
+    [
+     4000,
+     3500
+    ]
+   ]
+  },
+  {
+   "id": "v_v7-7",
+   "nombre": "Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     3500,
+     3500
+    ],
+    [
+     4000,
+     3500
+    ],
+    [
+     4000,
+     4000
+    ],
+    [
+     3500,
+     4000
+    ]
+   ]
+  },
+  {
+   "id": "v_v8-7",
+   "nombre": "Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     4000,
+     3500
+    ],
+    [
+     4500,
+     3500
+    ],
+    [
+     4500,
+     4000
+    ],
+    [
+     4000,
+     4000
+    ]
+   ]
+  },
+  {
+   "id": "v_v7-8",
+   "nombre": "Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     3500,
+     4000
+    ],
+    [
+     4000,
+     4000
+    ],
+    [
+     4000,
+     4500
+    ],
+    [
+     3500,
+     4500
+    ]
+   ]
+  },
+  {
+   "id": "v_v8-8",
+   "nombre": "Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     4000,
+     4000
+    ],
+    [
+     4500,
+     4000
+    ],
+    [
+     4500,
+     4500
+    ],
+    [
+     4000,
+     4500
+    ]
+   ]
+  },
+  {
+   "id": "v_v7-9",
+   "nombre": "Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     3500,
+     4500
+    ],
+    [
+     4000,
+     4500
+    ],
+    [
+     4000,
+     5000
+    ],
+    [
+     3500,
+     5000
+    ]
+   ]
+  },
+  {
+   "id": "v_v8-9",
+   "nombre": "Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     4000,
+     4500
+    ],
+    [
+     4500,
+     4500
+    ],
+    [
+     4500,
+     5000
+    ],
+    [
+     4000,
+     5000
+    ]
+   ]
+  },
+  {
+   "id": "v_v7-10",
+   "nombre": "Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     3500,
+     5000
+    ],
+    [
+     4000,
+     5000
+    ],
+    [
+     4000,
+     5500
+    ],
+    [
+     3500,
+     5500
+    ]
+   ]
+  },
+  {
+   "id": "v_v8-10",
+   "nombre": "Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     4000,
+     5000
+    ],
+    [
+     4500,
+     5000
+    ],
+    [
+     4500,
+     5500
+    ],
+    [
+     4000,
+     5500
+    ]
+   ]
+  },
+  {
+   "id": "v_v7-11",
+   "nombre": "Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     3500,
+     5500
+    ],
+    [
+     4000,
+     5500
+    ],
+    [
+     4000,
+     6000
+    ],
+    [
+     3500,
+     6000
+    ]
+   ]
+  },
+  {
+   "id": "v_v8-11",
+   "nombre": "Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     4000,
+     5500
+    ],
+    [
+     4500,
+     5500
+    ],
+    [
+     4500,
+     6000
+    ],
+    [
+     4000,
+     6000
+    ]
+   ]
+  },
+  {
+   "id": "v_v9-11",
+   "nombre": "Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     4500,
+     5500
+    ],
+    [
+     5000,
+     5500
+    ],
+    [
+     5000,
+     6000
+    ],
+    [
+     4500,
+     6000
+    ]
+   ]
+  },
+  {
+   "id": "v_v7-12",
+   "nombre": "Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     3500,
+     6000
+    ],
+    [
+     4000,
+     6000
+    ],
+    [
+     4000,
+     6500
+    ],
+    [
+     3500,
+     6500
+    ]
+   ]
+  },
+  {
+   "id": "v_v8-12",
+   "nombre": "Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     4000,
+     6000
+    ],
+    [
+     4500,
+     6000
+    ],
+    [
+     4500,
+     6500
+    ],
+    [
+     4000,
+     6500
+    ]
+   ]
+  },
+  {
+   "id": "v_v7-13",
+   "nombre": "Altos del Poblado",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     3500,
+     6500
+    ],
+    [
+     4000,
+     6500
+    ],
+    [
+     4000,
+     7000
+    ],
+    [
+     3500,
+     7000
+    ]
+   ]
+  },
+  {
+   "id": "v_v8-13",
+   "nombre": "Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     4000,
+     6500
+    ],
+    [
+     4500,
+     6500
+    ],
+    [
+     4500,
+     7000
+    ],
+    [
+     4000,
+     7000
+    ]
+   ]
+  },
+  {
+   "id": "v_v3-14",
+   "nombre": "Lalinde",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     1500,
+     7000
+    ],
+    [
+     2000,
+     7000
+    ],
+    [
+     2000,
+     7500
+    ],
+    [
+     1500,
+     7500
+    ]
+   ]
+  },
+  {
+   "id": "v_v4-14",
+   "nombre": "Las Lomas No.1",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     2000,
+     7000
+    ],
+    [
+     2500,
+     7000
+    ],
+    [
+     2500,
+     7500
+    ],
+    [
+     2000,
+     7500
+    ]
+   ]
+  },
+  {
+   "id": "v_v5-14",
+   "nombre": "Las Lomas No.2",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     2500,
+     7000
+    ],
+    [
+     3000,
+     7000
+    ],
+    [
+     3000,
+     7500
+    ],
+    [
+     2500,
+     7500
+    ]
+   ]
+  },
+  {
+   "id": "v_v6-14",
+   "nombre": "Altos del Poblado",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     3000,
+     7000
+    ],
+    [
+     3500,
+     7000
+    ],
+    [
+     3500,
+     7500
+    ],
+    [
+     3000,
+     7500
+    ]
+   ]
+  },
+  {
+   "id": "v_v7-14",
+   "nombre": "Suburbano Mirador del Poblado",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     3500,
+     7000
+    ],
+    [
+     4000,
+     7000
+    ],
+    [
+     4000,
+     7500
+    ],
+    [
+     3500,
+     7500
+    ]
+   ]
+  },
+  {
+   "id": "v_v8-14",
+   "nombre": "Suburbano Mirador del Poblado",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     4000,
+     7000
+    ],
+    [
+     4500,
+     7000
+    ],
+    [
+     4500,
+     7500
+    ],
+    [
+     4000,
+     7500
+    ]
+   ]
+  },
+  {
+   "id": "v_v3-15",
+   "nombre": "Castropol",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     1500,
+     7500
+    ],
+    [
+     2000,
+     7500
+    ],
+    [
+     2000,
+     8000
+    ],
+    [
+     1500,
+     8000
+    ]
+   ]
+  },
+  {
+   "id": "v_v4-15",
+   "nombre": "Asomadera No. 2",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     2000,
+     7500
+    ],
+    [
+     2500,
+     7500
+    ],
+    [
+     2500,
+     8000
+    ],
+    [
+     2000,
+     8000
+    ]
+   ]
+  },
+  {
+   "id": "v_v5-15",
+   "nombre": "Asomadera No. 3",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     2500,
+     7500
+    ],
+    [
+     3000,
+     7500
+    ],
+    [
+     3000,
+     8000
+    ],
+    [
+     2500,
+     8000
+    ]
+   ]
+  },
+  {
+   "id": "v_v6-15",
+   "nombre": "Suburbano Mirador del Poblado",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     3000,
+     7500
+    ],
+    [
+     3500,
+     7500
+    ],
+    [
+     3500,
+     8000
+    ],
+    [
+     3000,
+     8000
+    ]
+   ]
+  },
+  {
+   "id": "v_v7-15",
+   "nombre": "Suburbano Mirador del Poblado",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     3500,
+     7500
+    ],
+    [
+     4000,
+     7500
+    ],
+    [
+     4000,
+     8000
+    ],
+    [
+     3500,
+     8000
+    ]
+   ]
+  },
+  {
+   "id": "v_v3-16",
+   "nombre": "Castropol",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     1500,
+     8000
+    ],
+    [
+     2000,
+     8000
+    ],
+    [
+     2000,
+     8500
+    ],
+    [
+     1500,
+     8500
+    ]
+   ]
+  },
+  {
+   "id": "v_v4-16",
+   "nombre": "Asomadera No. 2",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     2000,
+     8000
+    ],
+    [
+     2500,
+     8000
+    ],
+    [
+     2500,
+     8500
+    ],
+    [
+     2000,
+     8500
+    ]
+   ]
+  },
+  {
+   "id": "v_v2-17",
+   "nombre": "Barrio Colombia",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     1000,
+     8500
+    ],
+    [
+     1500,
+     8500
+    ],
+    [
+     1500,
+     9000
+    ],
+    [
+     1000,
+     9000
+    ]
+   ]
+  },
+  {
+   "id": "v_v3-17",
+   "nombre": "San Diego",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     1500,
+     8500
+    ],
+    [
+     2000,
+     8500
+    ],
+    [
+     2000,
+     9000
+    ],
+    [
+     1500,
+     9000
+    ]
+   ]
+  },
+  {
+   "id": "v_v4-17",
+   "nombre": "Asomadera No. 1",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     2000,
+     8500
+    ],
+    [
+     2500,
+     8500
+    ],
+    [
+     2500,
+     9000
+    ],
+    [
+     2000,
+     9000
+    ]
+   ]
+  },
+  {
+   "id": "v_v2-18",
+   "nombre": "Perpetuo Socorro",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     1000,
+     9000
+    ],
+    [
+     1500,
+     9000
+    ],
+    [
+     1500,
+     9500
+    ],
+    [
+     1000,
+     9500
+    ]
+   ]
+  },
+  {
+   "id": "v_v3-18",
+   "nombre": "San Diego",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     1500,
+     9000
+    ],
+    [
+     2000,
+     9000
+    ],
+    [
+     2000,
+     9500
+    ],
+    [
+     1500,
+     9500
+    ]
+   ]
+  },
+  {
+   "id": "v_v2-19",
+   "nombre": "Perpetuo Socorro",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     1000,
+     9500
+    ],
+    [
+     1500,
+     9500
+    ],
+    [
+     1500,
+     10000
+    ],
+    [
+     1000,
+     10000
+    ]
+   ]
+  },
+  {
+   "id": "v_v3-19",
+   "nombre": "San Diego",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     1500,
+     9500
+    ],
+    [
+     2000,
+     9500
+    ],
+    [
+     2000,
+     10000
+    ],
+    [
+     1500,
+     10000
+    ]
+   ]
+  },
+  {
+   "id": "v_v0-20",
+   "nombre": "Los Conquistadores",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     0,
+     10000
+    ],
+    [
+     500,
+     10000
+    ],
+    [
+     500,
+     10500
+    ],
+    [
+     0,
+     10500
+    ]
+   ]
+  },
+  {
+   "id": "v_v1-20",
+   "nombre": "La Alpujarra",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     500,
+     10000
+    ],
+    [
+     1000,
+     10000
+    ],
+    [
+     1000,
+     10500
+    ],
+    [
+     500,
+     10500
+    ]
+   ]
+  },
+  {
+   "id": "v_v2-20",
+   "nombre": "Barrio Colón",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     1000,
+     10000
+    ],
+    [
+     1500,
+     10000
+    ],
+    [
+     1500,
+     10500
+    ],
+    [
+     1000,
+     10500
+    ]
+   ]
+  },
+  {
+   "id": "v_v3-20",
+   "nombre": "Las Palmas",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     1500,
+     10000
+    ],
+    [
+     2000,
+     10000
+    ],
+    [
+     2000,
+     10500
+    ],
+    [
+     1500,
+     10500
+    ]
+   ]
+  },
+  {
+   "id": "v_v4-20",
+   "nombre": "El Salvador",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     2000,
+     10000
+    ],
+    [
+     2500,
+     10000
+    ],
+    [
+     2500,
+     10500
+    ],
+    [
+     2000,
+     10500
+    ]
+   ]
+  },
+  {
+   "id": "v_v5-20",
+   "nombre": "Buenos Aires",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     2500,
+     10000
+    ],
+    [
+     3000,
+     10000
+    ],
+    [
+     3000,
+     10500
+    ],
+    [
+     2500,
+     10500
+    ]
+   ]
+  },
+  {
+   "id": "v_v0-21",
+   "nombre": "Los Conquistadores",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     0,
+     10500
+    ],
+    [
+     500,
+     10500
+    ],
+    [
+     500,
+     11000
+    ],
+    [
+     0,
+     11000
+    ]
+   ]
+  },
+  {
+   "id": "v_v1-21",
+   "nombre": "La Alpujarra",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     500,
+     10500
+    ],
+    [
+     1000,
+     10500
+    ],
+    [
+     1000,
+     11000
+    ],
+    [
+     500,
+     11000
+    ]
+   ]
+  },
+  {
+   "id": "v_v2-21",
+   "nombre": "Guayaquil",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     1000,
+     10500
+    ],
+    [
+     1500,
+     10500
+    ],
+    [
+     1500,
+     11000
+    ],
+    [
+     1000,
+     11000
+    ]
+   ]
+  },
+  {
+   "id": "v_v3-21",
+   "nombre": "Barrio Colón",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     1500,
+     10500
+    ],
+    [
+     2000,
+     10500
+    ],
+    [
+     2000,
+     11000
+    ],
+    [
+     1500,
+     11000
+    ]
+   ]
+  },
+  {
+   "id": "v_v4-21",
+   "nombre": "Bomboná No. 1",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     2000,
+     10500
+    ],
+    [
+     2500,
+     10500
+    ],
+    [
+     2500,
+     11000
+    ],
+    [
+     2000,
+     11000
+    ]
+   ]
+  },
+  {
+   "id": "v_v5-21",
+   "nombre": "Boston",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     2500,
+     10500
+    ],
+    [
+     3000,
+     10500
+    ],
+    [
+     3000,
+     11000
+    ],
+    [
+     2500,
+     11000
+    ]
+   ]
+  },
+  {
+   "id": "v_v0-22",
+   "nombre": "Naranjal",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     0,
+     11000
+    ],
+    [
+     500,
+     11000
+    ],
+    [
+     500,
+     11500
+    ],
+    [
+     0,
+     11500
+    ]
+   ]
+  },
+  {
+   "id": "v_v1-22",
+   "nombre": "Corazón de Jesús",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     500,
+     11000
+    ],
+    [
+     1000,
+     11000
+    ],
+    [
+     1000,
+     11500
+    ],
+    [
+     500,
+     11500
+    ]
+   ]
+  },
+  {
+   "id": "v_v2-22",
+   "nombre": "La Candelaria",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     1000,
+     11000
+    ],
+    [
+     1500,
+     11000
+    ],
+    [
+     1500,
+     11500
+    ],
+    [
+     1000,
+     11500
+    ]
+   ]
+  },
+  {
+   "id": "v_v3-22",
+   "nombre": "La Candelaria",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     1500,
+     11000
+    ],
+    [
+     2000,
+     11000
+    ],
+    [
+     2000,
+     11500
+    ],
+    [
+     1500,
+     11500
+    ]
+   ]
+  },
+  {
+   "id": "v_v4-22",
+   "nombre": "Boston",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     2000,
+     11000
+    ],
+    [
+     2500,
+     11000
+    ],
+    [
+     2500,
+     11500
+    ],
+    [
+     2000,
+     11500
+    ]
+   ]
+  },
+  {
+   "id": "v_v5-22",
+   "nombre": "Boston",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     2500,
+     11000
+    ],
+    [
+     3000,
+     11000
+    ],
+    [
+     3000,
+     11500
+    ],
+    [
+     2500,
+     11500
+    ]
+   ]
+  },
+  {
+   "id": "v_v0-23",
+   "nombre": "Suramericana",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     0,
+     11500
+    ],
+    [
+     500,
+     11500
+    ],
+    [
+     500,
+     12000
+    ],
+    [
+     0,
+     12000
+    ]
+   ]
+  },
+  {
+   "id": "v_v1-23",
+   "nombre": "San Benito",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     500,
+     11500
+    ],
+    [
+     1000,
+     11500
+    ],
+    [
+     1000,
+     12000
+    ],
+    [
+     500,
+     12000
+    ]
+   ]
+  },
+  {
+   "id": "v_v2-23",
+   "nombre": "San Benito",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     1000,
+     11500
+    ],
+    [
+     1500,
+     11500
+    ],
+    [
+     1500,
+     12000
+    ],
+    [
+     1000,
+     12000
+    ]
+   ]
+  },
+  {
+   "id": "v_v3-23",
+   "nombre": "Villa Nueva",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     1500,
+     11500
+    ],
+    [
+     2000,
+     11500
+    ],
+    [
+     2000,
+     12000
+    ],
+    [
+     1500,
+     12000
+    ]
+   ]
+  },
+  {
+   "id": "v_v4-23",
+   "nombre": "Villa Nueva",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     2000,
+     11500
+    ],
+    [
+     2500,
+     11500
+    ],
+    [
+     2500,
+     12000
+    ],
+    [
+     2000,
+     12000
+    ]
+   ]
+  },
+  {
+   "id": "v_v5-23",
+   "nombre": "San Miguel",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     2500,
+     11500
+    ],
+    [
+     3000,
+     11500
+    ],
+    [
+     3000,
+     12000
+    ],
+    [
+     2500,
+     12000
+    ]
+   ]
+  },
+  {
+   "id": "v_v0-24",
+   "nombre": "Carlos E. Restrepo",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     0,
+     12000
+    ],
+    [
+     500,
+     12000
+    ],
+    [
+     500,
+     12500
+    ],
+    [
+     0,
+     12500
+    ]
+   ]
+  },
+  {
+   "id": "v_v1-24",
+   "nombre": "Carlos E. Restrepo",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     500,
+     12000
+    ],
+    [
+     1000,
+     12000
+    ],
+    [
+     1000,
+     12500
+    ],
+    [
+     500,
+     12500
+    ]
+   ]
+  },
+  {
+   "id": "v_v2-24",
+   "nombre": "El Chagualo",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     1000,
+     12000
+    ],
+    [
+     1500,
+     12000
+    ],
+    [
+     1500,
+     12500
+    ],
+    [
+     1000,
+     12500
+    ]
+   ]
+  },
+  {
+   "id": "v_v3-24",
+   "nombre": "Jesús Nazareno",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     1500,
+     12000
+    ],
+    [
+     2000,
+     12000
+    ],
+    [
+     2000,
+     12500
+    ],
+    [
+     1500,
+     12500
+    ]
+   ]
+  },
+  {
+   "id": "v_v4-24",
+   "nombre": "Prado",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     2000,
+     12000
+    ],
+    [
+     2500,
+     12000
+    ],
+    [
+     2500,
+     12500
+    ],
+    [
+     2000,
+     12500
+    ]
+   ]
+  },
+  {
+   "id": "v_v5-24",
+   "nombre": "La Mansión",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     2500,
+     12000
+    ],
+    [
+     3000,
+     12000
+    ],
+    [
+     3000,
+     12500
+    ],
+    [
+     2500,
+     12500
+    ]
+   ]
+  },
+  {
+   "id": "v_v0-25",
+   "nombre": "B. Cerro El Volador",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     0,
+     12500
+    ],
+    [
+     500,
+     12500
+    ],
+    [
+     500,
+     13000
+    ],
+    [
+     0,
+     13000
+    ]
+   ]
+  },
+  {
+   "id": "v_v1-25",
+   "nombre": "Universidad Nacional",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     500,
+     12500
+    ],
+    [
+     1000,
+     12500
+    ],
+    [
+     1000,
+     13000
+    ],
+    [
+     500,
+     13000
+    ]
+   ]
+  },
+  {
+   "id": "v_v2-25",
+   "nombre": "El Chagualo",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     1000,
+     12500
+    ],
+    [
+     1500,
+     12500
+    ],
+    [
+     1500,
+     13000
+    ],
+    [
+     1000,
+     13000
+    ]
+   ]
+  },
+  {
+   "id": "v_v3-25",
+   "nombre": "Jesús Nazareno",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     1500,
+     12500
+    ],
+    [
+     2000,
+     12500
+    ],
+    [
+     2000,
+     13000
+    ],
+    [
+     1500,
+     13000
+    ]
+   ]
+  },
+  {
+   "id": "v_v4-25",
+   "nombre": "Prado",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     2000,
+     12500
+    ],
+    [
+     2500,
+     12500
+    ],
+    [
+     2500,
+     13000
+    ],
+    [
+     2000,
+     13000
+    ]
+   ]
+  },
+  {
+   "id": "v_v5-25",
+   "nombre": "Manrique Central No. 1",
+   "zona": 0,
+   "rural": false,
+   "poligono": [
+    [
+     2500,
+     12500
+    ],
+    [
+     3000,
+     12500
+    ],
+    [
+     3000,
+     13000
+    ],
+    [
+     2500,
+     13000
+    ]
+   ]
+  }
+ ],
+ "sectores": [
+  {
+   "id": "V9-0",
+   "url": "V9-0.json",
+   "x": 4750,
+   "z": 250,
+   "dependencias": [
+    "V10-0",
+    "V10-1",
+    "V9-1"
+   ]
+  },
+  {
+   "id": "V10-0",
+   "url": "V10-0.json",
+   "x": 5250,
+   "z": 250,
+   "dependencias": [
+    "V10-1",
+    "V11-1",
+    "V9-0",
+    "V9-1"
+   ]
+  },
+  {
+   "id": "V9-1",
+   "url": "V9-1.json",
+   "x": 4750,
+   "z": 750,
+   "dependencias": [
+    "V10-0",
+    "V10-1",
+    "V10-2",
+    "V8-2",
+    "V9-0",
+    "V9-2"
+   ]
+  },
+  {
+   "id": "V10-1",
+   "url": "V10-1.json",
+   "x": 5250,
+   "z": 750,
+   "dependencias": [
+    "V10-0",
+    "V10-2",
+    "V11-1",
+    "V11-2",
+    "V9-0",
+    "V9-1",
+    "V9-2"
+   ]
+  },
+  {
+   "id": "V11-1",
+   "url": "V11-1.json",
+   "x": 5750,
+   "z": 750,
+   "dependencias": [
+    "V10-0",
+    "V10-1",
+    "V10-2",
+    "V11-2",
+    "V12-1",
+    "V12-2"
+   ]
+  },
+  {
+   "id": "V12-1",
+   "url": "V12-1.json",
+   "x": 6250,
+   "z": 750,
+   "dependencias": [
+    "V11-1",
+    "V11-2",
+    "V12-2",
+    "V13-2"
+   ]
+  },
+  {
+   "id": "V8-2",
+   "url": "V8-2.json",
+   "x": 4250,
+   "z": 1250,
+   "dependencias": [
+    "V8-3",
+    "V9-1",
+    "V9-2",
+    "V9-3"
+   ]
+  },
+  {
+   "id": "V9-2",
+   "url": "V9-2.json",
+   "x": 4750,
+   "z": 1250,
+   "dependencias": [
+    "V10-1",
+    "V10-2",
+    "V8-2",
+    "V8-3",
+    "V9-1",
+    "V9-3"
+   ]
+  },
+  {
+   "id": "V10-2",
+   "url": "V10-2.json",
+   "x": 5250,
+   "z": 1250,
+   "dependencias": [
+    "V10-1",
+    "V11-1",
+    "V11-2",
+    "V9-1",
+    "V9-2",
+    "V9-3"
+   ]
+  },
+  {
+   "id": "V11-2",
+   "url": "V11-2.json",
+   "x": 5750,
+   "z": 1250,
+   "dependencias": [
+    "V10-1",
+    "V10-2",
+    "V11-1",
+    "V12-1",
+    "V12-2",
+    "V12-3"
+   ]
+  },
+  {
+   "id": "V12-2",
+   "url": "V12-2.json",
+   "x": 6250,
+   "z": 1250,
+   "dependencias": [
+    "V11-1",
+    "V11-2",
+    "V12-1",
+    "V12-3",
+    "V13-2",
+    "V13-3"
+   ]
+  },
+  {
+   "id": "V13-2",
+   "url": "V13-2.json",
+   "x": 6750,
+   "z": 1250,
+   "dependencias": [
+    "V12-1",
+    "V12-2",
+    "V12-3",
+    "V13-3",
+    "V14-2",
+    "V14-3"
+   ]
+  },
+  {
+   "id": "V14-2",
+   "url": "V14-2.json",
+   "x": 7250,
+   "z": 1250,
+   "dependencias": [
+    "V13-2",
+    "V13-3",
+    "V14-3",
+    "V15-2",
+    "V15-3"
+   ]
+  },
+  {
+   "id": "V15-2",
+   "url": "V15-2.json",
+   "x": 7750,
+   "z": 1250,
+   "dependencias": [
+    "V14-2",
+    "V14-3",
+    "V15-3",
+    "V16-2",
+    "V16-3"
+   ]
+  },
+  {
+   "id": "V16-2",
+   "url": "V16-2.json",
+   "x": 8250,
+   "z": 1250,
+   "dependencias": [
+    "V15-2",
+    "V15-3",
+    "V16-3",
+    "V17-3"
+   ]
+  },
+  {
+   "id": "V8-3",
+   "url": "V8-3.json",
+   "x": 4250,
+   "z": 1750,
+   "dependencias": [
+    "V7-4",
+    "V8-2",
+    "V8-4",
+    "V9-2",
+    "V9-3"
+   ]
+  },
+  {
+   "id": "V9-3",
+   "url": "V9-3.json",
+   "x": 4750,
+   "z": 1750,
+   "dependencias": [
+    "V10-2",
+    "V8-2",
+    "V8-3",
+    "V8-4",
+    "V9-2"
+   ]
+  },
+  {
+   "id": "V12-3",
+   "url": "V12-3.json",
+   "x": 6250,
+   "z": 1750,
+   "dependencias": [
+    "V11-2",
+    "V12-2",
+    "V13-2",
+    "V13-3"
+   ]
+  },
+  {
+   "id": "V13-3",
+   "url": "V13-3.json",
+   "x": 6750,
+   "z": 1750,
+   "dependencias": [
+    "V12-2",
+    "V12-3",
+    "V13-2",
+    "V14-2",
+    "V14-3"
+   ]
+  },
+  {
+   "id": "V14-3",
+   "url": "V14-3.json",
+   "x": 7250,
+   "z": 1750,
+   "dependencias": [
+    "V13-2",
+    "V13-3",
+    "V14-2",
+    "V15-2",
+    "V15-3"
+   ]
+  },
+  {
+   "id": "V15-3",
+   "url": "V15-3.json",
+   "x": 7750,
+   "z": 1750,
+   "dependencias": [
+    "V14-2",
+    "V14-3",
+    "V15-2",
+    "V16-2",
+    "V16-3"
+   ]
+  },
+  {
+   "id": "V16-3",
+   "url": "V16-3.json",
+   "x": 8250,
+   "z": 1750,
+   "dependencias": [
+    "V15-2",
+    "V15-3",
+    "V16-2",
+    "V17-3",
+    "V17-4"
+   ]
+  },
+  {
+   "id": "V17-3",
+   "url": "V17-3.json",
+   "x": 8750,
+   "z": 1750,
+   "dependencias": [
+    "V16-2",
+    "V16-3",
+    "V17-4",
+    "V18-3",
+    "V18-4"
+   ]
+  },
+  {
+   "id": "V18-3",
+   "url": "V18-3.json",
+   "x": 9250,
+   "z": 1750,
+   "dependencias": [
+    "V17-3",
+    "V17-4",
+    "V18-4",
+    "V19-3",
+    "V19-4"
+   ]
+  },
+  {
+   "id": "V19-3",
+   "url": "V19-3.json",
+   "x": 9750,
+   "z": 1750,
+   "dependencias": [
+    "V18-3",
+    "V18-4",
+    "V19-4",
+    "V20-3",
+    "V20-4"
+   ]
+  },
+  {
+   "id": "V20-3",
+   "url": "V20-3.json",
+   "x": 10250,
+   "z": 1750,
+   "dependencias": [
+    "V19-3",
+    "V19-4",
+    "V20-4",
+    "V21-3",
+    "V21-4"
+   ]
+  },
+  {
+   "id": "V21-3",
+   "url": "V21-3.json",
+   "x": 10750,
+   "z": 1750,
+   "dependencias": [
+    "V20-3",
+    "V20-4",
+    "V21-4",
+    "V22-4"
+   ]
+  },
+  {
+   "id": "V7-4",
+   "url": "V7-4.json",
+   "x": 3750,
+   "z": 2250,
+   "dependencias": [
+    "V7-5",
+    "V8-3",
+    "V8-4",
+    "V8-5"
+   ]
+  },
+  {
+   "id": "V8-4",
+   "url": "V8-4.json",
+   "x": 4250,
+   "z": 2250,
+   "dependencias": [
+    "V7-4",
+    "V7-5",
+    "V8-3",
+    "V8-5",
+    "V9-3"
+   ]
+  },
+  {
+   "id": "V17-4",
+   "url": "V17-4.json",
+   "x": 8750,
+   "z": 2250,
+   "dependencias": [
+    "V16-3",
+    "V17-3",
+    "V18-3",
+    "V18-4"
+   ]
+  },
+  {
+   "id": "V18-4",
+   "url": "V18-4.json",
+   "x": 9250,
+   "z": 2250,
+   "dependencias": [
+    "V17-3",
+    "V17-4",
+    "V18-3",
+    "V19-3",
+    "V19-4"
+   ]
+  },
+  {
+   "id": "V19-4",
+   "url": "V19-4.json",
+   "x": 9750,
+   "z": 2250,
+   "dependencias": [
+    "V18-3",
+    "V18-4",
+    "V19-3",
+    "V20-3",
+    "V20-4"
+   ]
+  },
+  {
+   "id": "V20-4",
+   "url": "V20-4.json",
+   "x": 10250,
+   "z": 2250,
+   "dependencias": [
+    "V19-3",
+    "V19-4",
+    "V20-3",
+    "V21-3",
+    "V21-4",
+    "V21-5"
+   ]
+  },
+  {
+   "id": "V21-4",
+   "url": "V21-4.json",
+   "x": 10750,
+   "z": 2250,
+   "dependencias": [
+    "V20-3",
+    "V20-4",
+    "V21-3",
+    "V21-5",
+    "V22-4",
+    "V22-5"
+   ]
+  },
+  {
+   "id": "V22-4",
+   "url": "V22-4.json",
+   "x": 11250,
+   "z": 2250,
+   "dependencias": [
+    "V21-3",
+    "V21-4",
+    "V21-5",
+    "V22-5",
+    "V23-4",
+    "V23-5"
+   ]
+  },
+  {
+   "id": "V23-4",
+   "url": "V23-4.json",
+   "x": 11750,
+   "z": 2250,
+   "dependencias": [
+    "V22-4",
+    "V22-5",
+    "V23-5"
+   ]
+  },
+  {
+   "id": "V7-5",
+   "url": "V7-5.json",
+   "x": 3750,
+   "z": 2750,
+   "dependencias": [
+    "V7-4",
+    "V7-6",
+    "V8-4",
+    "V8-5",
+    "V8-6"
+   ]
+  },
+  {
+   "id": "V8-5",
+   "url": "V8-5.json",
+   "x": 4250,
+   "z": 2750,
+   "dependencias": [
+    "V7-4",
+    "V7-5",
+    "V7-6",
+    "V8-4",
+    "V8-6"
+   ]
+  },
+  {
+   "id": "V21-5",
+   "url": "V21-5.json",
+   "x": 10750,
+   "z": 2750,
+   "dependencias": [
+    "V20-4",
+    "V21-4",
+    "V22-4",
+    "V22-5"
+   ]
+  },
+  {
+   "id": "V22-5",
+   "url": "V22-5.json",
+   "x": 11250,
+   "z": 2750,
+   "dependencias": [
+    "V21-4",
+    "V21-5",
+    "V22-4",
+    "V23-4",
+    "V23-5"
+   ]
+  },
+  {
+   "id": "V23-5",
+   "url": "V23-5.json",
+   "x": 11750,
+   "z": 2750,
+   "dependencias": [
+    "V22-4",
+    "V22-5",
+    "V23-4"
+   ]
+  },
+  {
+   "id": "V7-6",
+   "url": "V7-6.json",
+   "x": 3750,
+   "z": 3250,
+   "dependencias": [
+    "V7-5",
+    "V7-7",
+    "V8-5",
+    "V8-6",
+    "V8-7"
+   ]
+  },
+  {
+   "id": "V8-6",
+   "url": "V8-6.json",
+   "x": 4250,
+   "z": 3250,
+   "dependencias": [
+    "V7-5",
+    "V7-6",
+    "V7-7",
+    "V8-5",
+    "V8-7"
+   ]
+  },
+  {
+   "id": "V7-7",
+   "url": "V7-7.json",
+   "x": 3750,
+   "z": 3750,
+   "dependencias": [
+    "V7-6",
+    "V7-8",
+    "V8-6",
+    "V8-7",
+    "V8-8"
+   ]
+  },
+  {
+   "id": "V8-7",
+   "url": "V8-7.json",
+   "x": 4250,
+   "z": 3750,
+   "dependencias": [
+    "V7-6",
+    "V7-7",
+    "V7-8",
+    "V8-6",
+    "V8-8"
+   ]
+  },
+  {
+   "id": "V7-8",
+   "url": "V7-8.json",
+   "x": 3750,
+   "z": 4250,
+   "dependencias": [
+    "V7-7",
+    "V7-9",
+    "V8-7",
+    "V8-8",
+    "V8-9"
+   ]
+  },
+  {
+   "id": "V8-8",
+   "url": "V8-8.json",
+   "x": 4250,
+   "z": 4250,
+   "dependencias": [
+    "V7-7",
+    "V7-8",
+    "V7-9",
+    "V8-7",
+    "V8-9"
+   ]
+  },
+  {
+   "id": "V7-9",
+   "url": "V7-9.json",
+   "x": 3750,
+   "z": 4750,
+   "dependencias": [
+    "V7-10",
+    "V7-8",
+    "V8-10",
+    "V8-8",
+    "V8-9"
+   ]
+  },
+  {
+   "id": "V8-9",
+   "url": "V8-9.json",
+   "x": 4250,
+   "z": 4750,
+   "dependencias": [
+    "V7-10",
+    "V7-8",
+    "V7-9",
+    "V8-10",
+    "V8-8"
+   ]
+  },
+  {
+   "id": "V7-10",
+   "url": "V7-10.json",
+   "x": 3750,
+   "z": 5250,
+   "dependencias": [
+    "V7-11",
+    "V7-9",
+    "V8-10",
+    "V8-11",
+    "V8-9"
+   ]
+  },
+  {
+   "id": "V8-10",
+   "url": "V8-10.json",
+   "x": 4250,
+   "z": 5250,
+   "dependencias": [
+    "V7-10",
+    "V7-11",
+    "V7-9",
+    "V8-11",
+    "V8-9",
+    "V9-11"
+   ]
+  },
+  {
+   "id": "V7-11",
+   "url": "V7-11.json",
+   "x": 3750,
+   "z": 5750,
+   "dependencias": [
+    "V7-10",
+    "V7-12",
+    "V8-10",
+    "V8-11",
+    "V8-12"
+   ]
+  },
+  {
+   "id": "V8-11",
+   "url": "V8-11.json",
+   "x": 4250,
+   "z": 5750,
+   "dependencias": [
+    "V7-10",
+    "V7-11",
+    "V7-12",
+    "V8-10",
+    "V8-12",
+    "V9-11"
+   ]
+  },
+  {
+   "id": "V9-11",
+   "url": "V9-11.json",
+   "x": 4750,
+   "z": 5750,
+   "dependencias": [
+    "V8-10",
+    "V8-11",
+    "V8-12"
+   ]
+  },
+  {
+   "id": "V7-12",
+   "url": "V7-12.json",
+   "x": 3750,
+   "z": 6250,
+   "dependencias": [
+    "V7-11",
+    "V7-13",
+    "V8-11",
+    "V8-12",
+    "V8-13"
+   ]
+  },
+  {
+   "id": "V8-12",
+   "url": "V8-12.json",
+   "x": 4250,
+   "z": 6250,
+   "dependencias": [
+    "V7-11",
+    "V7-12",
+    "V7-13",
+    "V8-11",
+    "V8-13",
+    "V9-11"
+   ]
+  },
+  {
+   "id": "V7-13",
+   "url": "V7-13.json",
+   "x": 3750,
+   "z": 6750,
+   "dependencias": [
+    "V6-14",
+    "V7-12",
+    "V7-14",
+    "V8-12",
+    "V8-13",
+    "V8-14"
+   ]
+  },
+  {
+   "id": "V8-13",
+   "url": "V8-13.json",
+   "x": 4250,
+   "z": 6750,
+   "dependencias": [
+    "V7-12",
+    "V7-13",
+    "V7-14",
+    "V8-12",
+    "V8-14"
+   ]
+  },
+  {
+   "id": "V3-14",
+   "url": "V3-14.json",
+   "x": 1750,
+   "z": 7250,
+   "dependencias": [
+    "V3-15",
+    "V4-14",
+    "V4-15"
+   ]
+  },
+  {
+   "id": "V4-14",
+   "url": "V4-14.json",
+   "x": 2250,
+   "z": 7250,
+   "dependencias": [
+    "V3-14",
+    "V3-15",
+    "V4-15",
+    "V5-14",
+    "V5-15"
+   ]
+  },
+  {
+   "id": "V5-14",
+   "url": "V5-14.json",
+   "x": 2750,
+   "z": 7250,
+   "dependencias": [
+    "V4-14",
+    "V4-15",
+    "V5-15",
+    "V6-14",
+    "V6-15"
+   ]
+  },
+  {
+   "id": "V6-14",
+   "url": "V6-14.json",
+   "x": 3250,
+   "z": 7250,
+   "dependencias": [
+    "V5-14",
+    "V5-15",
+    "V6-15",
+    "V7-13",
+    "V7-14",
+    "V7-15"
+   ]
+  },
+  {
+   "id": "V7-14",
+   "url": "V7-14.json",
+   "x": 3750,
+   "z": 7250,
+   "dependencias": [
+    "V6-14",
+    "V6-15",
+    "V7-13",
+    "V7-15",
+    "V8-13",
+    "V8-14"
+   ]
+  },
+  {
+   "id": "V8-14",
+   "url": "V8-14.json",
+   "x": 4250,
+   "z": 7250,
+   "dependencias": [
+    "V7-13",
+    "V7-14",
+    "V7-15",
+    "V8-13"
+   ]
+  },
+  {
+   "id": "V3-15",
+   "url": "V3-15.json",
+   "x": 1750,
+   "z": 7750,
+   "dependencias": [
+    "V3-14",
+    "V3-16",
+    "V4-14",
+    "V4-15",
+    "V4-16"
+   ]
+  },
+  {
+   "id": "V4-15",
+   "url": "V4-15.json",
+   "x": 2250,
+   "z": 7750,
+   "dependencias": [
+    "V3-14",
+    "V3-15",
+    "V3-16",
+    "V4-14",
+    "V4-16",
+    "V5-14",
+    "V5-15"
+   ]
+  },
+  {
+   "id": "V5-15",
+   "url": "V5-15.json",
+   "x": 2750,
+   "z": 7750,
+   "dependencias": [
+    "V4-14",
+    "V4-15",
+    "V4-16",
+    "V5-14",
+    "V6-14",
+    "V6-15"
+   ]
+  },
+  {
+   "id": "V6-15",
+   "url": "V6-15.json",
+   "x": 3250,
+   "z": 7750,
+   "dependencias": [
+    "V5-14",
+    "V5-15",
+    "V6-14",
+    "V7-14",
+    "V7-15"
+   ]
+  },
+  {
+   "id": "V7-15",
+   "url": "V7-15.json",
+   "x": 3750,
+   "z": 7750,
+   "dependencias": [
+    "V6-14",
+    "V6-15",
+    "V7-14",
+    "V8-14"
+   ]
+  },
+  {
+   "id": "V3-16",
+   "url": "V3-16.json",
+   "x": 1750,
+   "z": 8250,
+   "dependencias": [
+    "V2-17",
+    "V3-15",
+    "V3-17",
+    "V4-15",
+    "V4-16",
+    "V4-17"
+   ]
+  },
+  {
+   "id": "V4-16",
+   "url": "V4-16.json",
+   "x": 2250,
+   "z": 8250,
+   "dependencias": [
+    "V3-15",
+    "V3-16",
+    "V3-17",
+    "V4-15",
+    "V4-17",
+    "V5-15"
+   ]
+  },
+  {
+   "id": "V2-17",
+   "url": "V2-17.json",
+   "x": 1250,
+   "z": 8750,
+   "dependencias": [
+    "V2-18",
+    "V3-16",
+    "V3-17",
+    "V3-18"
+   ]
+  },
+  {
+   "id": "V3-17",
+   "url": "V3-17.json",
+   "x": 1750,
+   "z": 8750,
+   "dependencias": [
+    "V2-17",
+    "V2-18",
+    "V3-16",
+    "V3-18",
+    "V4-16",
+    "V4-17"
+   ]
+  },
+  {
+   "id": "V4-17",
+   "url": "V4-17.json",
+   "x": 2250,
+   "z": 8750,
+   "dependencias": [
+    "V3-16",
+    "V3-17",
+    "V3-18",
+    "V4-16"
+   ]
+  },
+  {
+   "id": "V2-18",
+   "url": "V2-18.json",
+   "x": 1250,
+   "z": 9250,
+   "dependencias": [
+    "V2-17",
+    "V2-19",
+    "V3-17",
+    "V3-18",
+    "V3-19"
+   ]
+  },
+  {
+   "id": "V3-18",
+   "url": "V3-18.json",
+   "x": 1750,
+   "z": 9250,
+   "dependencias": [
+    "V2-17",
+    "V2-18",
+    "V2-19",
+    "V3-17",
+    "V3-19",
+    "V4-17"
+   ]
+  },
+  {
+   "id": "V2-19",
+   "url": "V2-19.json",
+   "x": 1250,
+   "z": 9750,
+   "dependencias": [
+    "V1-20",
+    "V2-18",
+    "V2-20",
+    "V3-18",
+    "V3-19",
+    "V3-20"
+   ]
+  },
+  {
+   "id": "V3-19",
+   "url": "V3-19.json",
+   "x": 1750,
+   "z": 9750,
+   "dependencias": [
+    "V2-18",
+    "V2-19",
+    "V2-20",
+    "V3-18",
+    "V3-20",
+    "V4-20"
+   ]
+  },
+  {
+   "id": "V0-20",
+   "url": "V0-20.json",
+   "x": 250,
+   "z": 10250,
+   "dependencias": [
+    "V0-21",
+    "V1-20",
+    "V1-21"
+   ]
+  },
+  {
+   "id": "V1-20",
+   "url": "V1-20.json",
+   "x": 750,
+   "z": 10250,
+   "dependencias": [
+    "V0-20",
+    "V0-21",
+    "V1-21",
+    "V2-19",
+    "V2-20",
+    "V2-21"
+   ]
+  },
+  {
+   "id": "V2-20",
+   "url": "V2-20.json",
+   "x": 1250,
+   "z": 10250,
+   "dependencias": [
+    "V1-20",
+    "V1-21",
+    "V2-19",
+    "V2-21",
+    "V3-19",
+    "V3-20",
+    "V3-21"
+   ]
+  },
+  {
+   "id": "V3-20",
+   "url": "V3-20.json",
+   "x": 1750,
+   "z": 10250,
+   "dependencias": [
+    "V2-19",
+    "V2-20",
+    "V2-21",
+    "V3-19",
+    "V3-21",
+    "V4-20",
+    "V4-21"
+   ]
+  },
+  {
+   "id": "V4-20",
+   "url": "V4-20.json",
+   "x": 2250,
+   "z": 10250,
+   "dependencias": [
+    "V3-19",
+    "V3-20",
+    "V3-21",
+    "V4-21",
+    "V5-20",
+    "V5-21"
+   ]
+  },
+  {
+   "id": "V5-20",
+   "url": "V5-20.json",
+   "x": 2750,
+   "z": 10250,
+   "dependencias": [
+    "V4-20",
+    "V4-21",
+    "V5-21"
+   ]
+  },
+  {
+   "id": "V0-21",
+   "url": "V0-21.json",
+   "x": 250,
+   "z": 10750,
+   "dependencias": [
+    "V0-20",
+    "V0-22",
+    "V1-20",
+    "V1-21",
+    "V1-22"
+   ]
+  },
+  {
+   "id": "V1-21",
+   "url": "V1-21.json",
+   "x": 750,
+   "z": 10750,
+   "dependencias": [
+    "V0-20",
+    "V0-21",
+    "V0-22",
+    "V1-20",
+    "V1-22",
+    "V2-20",
+    "V2-21",
+    "V2-22"
+   ]
+  },
+  {
+   "id": "V2-21",
+   "url": "V2-21.json",
+   "x": 1250,
+   "z": 10750,
+   "dependencias": [
+    "V1-20",
+    "V1-21",
+    "V1-22",
+    "V2-20",
+    "V2-22",
+    "V3-20",
+    "V3-21",
+    "V3-22"
+   ]
+  },
+  {
+   "id": "V3-21",
+   "url": "V3-21.json",
+   "x": 1750,
+   "z": 10750,
+   "dependencias": [
+    "V2-20",
+    "V2-21",
+    "V2-22",
+    "V3-20",
+    "V3-22",
+    "V4-20",
+    "V4-21",
+    "V4-22"
+   ]
+  },
+  {
+   "id": "V4-21",
+   "url": "V4-21.json",
+   "x": 2250,
+   "z": 10750,
+   "dependencias": [
+    "V3-20",
+    "V3-21",
+    "V3-22",
+    "V4-20",
+    "V4-22",
+    "V5-20",
+    "V5-21",
+    "V5-22"
+   ]
+  },
+  {
+   "id": "V5-21",
+   "url": "V5-21.json",
+   "x": 2750,
+   "z": 10750,
+   "dependencias": [
+    "V4-20",
+    "V4-21",
+    "V4-22",
+    "V5-20",
+    "V5-22"
+   ]
+  },
+  {
+   "id": "V0-22",
+   "url": "V0-22.json",
+   "x": 250,
+   "z": 11250,
+   "dependencias": [
+    "V0-21",
+    "V0-23",
+    "V1-21",
+    "V1-22",
+    "V1-23"
+   ]
+  },
+  {
+   "id": "V1-22",
+   "url": "V1-22.json",
+   "x": 750,
+   "z": 11250,
+   "dependencias": [
+    "V0-21",
+    "V0-22",
+    "V0-23",
+    "V1-21",
+    "V1-23",
+    "V2-21",
+    "V2-22",
+    "V2-23"
+   ]
+  },
+  {
+   "id": "V2-22",
+   "url": "V2-22.json",
+   "x": 1250,
+   "z": 11250,
+   "dependencias": [
+    "V1-21",
+    "V1-22",
+    "V1-23",
+    "V2-21",
+    "V2-23",
+    "V3-21",
+    "V3-22",
+    "V3-23"
+   ]
+  },
+  {
+   "id": "V3-22",
+   "url": "V3-22.json",
+   "x": 1750,
+   "z": 11250,
+   "dependencias": [
+    "V2-21",
+    "V2-22",
+    "V2-23",
+    "V3-21",
+    "V3-23",
+    "V4-21",
+    "V4-22",
+    "V4-23"
+   ]
+  },
+  {
+   "id": "V4-22",
+   "url": "V4-22.json",
+   "x": 2250,
+   "z": 11250,
+   "dependencias": [
+    "V3-21",
+    "V3-22",
+    "V3-23",
+    "V4-21",
+    "V4-23",
+    "V5-21",
+    "V5-22",
+    "V5-23"
+   ]
+  },
+  {
+   "id": "V5-22",
+   "url": "V5-22.json",
+   "x": 2750,
+   "z": 11250,
+   "dependencias": [
+    "V4-21",
+    "V4-22",
+    "V4-23",
+    "V5-21",
+    "V5-23"
+   ]
+  },
+  {
+   "id": "V0-23",
+   "url": "V0-23.json",
+   "x": 250,
+   "z": 11750,
+   "dependencias": [
+    "V0-22",
+    "V0-24",
+    "V1-22",
+    "V1-23",
+    "V1-24"
+   ]
+  },
+  {
+   "id": "V1-23",
+   "url": "V1-23.json",
+   "x": 750,
+   "z": 11750,
+   "dependencias": [
+    "V0-22",
+    "V0-23",
+    "V0-24",
+    "V1-22",
+    "V1-24",
+    "V2-22",
+    "V2-23",
+    "V2-24"
+   ]
+  },
+  {
+   "id": "V2-23",
+   "url": "V2-23.json",
+   "x": 1250,
+   "z": 11750,
+   "dependencias": [
+    "V1-22",
+    "V1-23",
+    "V1-24",
+    "V2-22",
+    "V2-24",
+    "V3-22",
+    "V3-23",
+    "V3-24"
+   ]
+  },
+  {
+   "id": "V3-23",
+   "url": "V3-23.json",
+   "x": 1750,
+   "z": 11750,
+   "dependencias": [
+    "V2-22",
+    "V2-23",
+    "V2-24",
+    "V3-22",
+    "V3-24",
+    "V4-22",
+    "V4-23",
+    "V4-24"
+   ]
+  },
+  {
+   "id": "V4-23",
+   "url": "V4-23.json",
+   "x": 2250,
+   "z": 11750,
+   "dependencias": [
+    "V3-22",
+    "V3-23",
+    "V3-24",
+    "V4-22",
+    "V4-24",
+    "V5-22",
+    "V5-23",
+    "V5-24"
+   ]
+  },
+  {
+   "id": "V5-23",
+   "url": "V5-23.json",
+   "x": 2750,
+   "z": 11750,
+   "dependencias": [
+    "V4-22",
+    "V4-23",
+    "V4-24",
+    "V5-22",
+    "V5-24"
+   ]
+  },
+  {
+   "id": "V0-24",
+   "url": "V0-24.json",
+   "x": 250,
+   "z": 12250,
+   "dependencias": [
+    "V0-23",
+    "V0-25",
+    "V1-23",
+    "V1-24",
+    "V1-25"
+   ]
+  },
+  {
+   "id": "V1-24",
+   "url": "V1-24.json",
+   "x": 750,
+   "z": 12250,
+   "dependencias": [
+    "V0-23",
+    "V0-24",
+    "V0-25",
+    "V1-23",
+    "V1-25",
+    "V2-23",
+    "V2-24",
+    "V2-25"
+   ]
+  },
+  {
+   "id": "V2-24",
+   "url": "V2-24.json",
+   "x": 1250,
+   "z": 12250,
+   "dependencias": [
+    "V1-23",
+    "V1-24",
+    "V1-25",
+    "V2-23",
+    "V2-25",
+    "V3-23",
+    "V3-24",
+    "V3-25"
+   ]
+  },
+  {
+   "id": "V3-24",
+   "url": "V3-24.json",
+   "x": 1750,
+   "z": 12250,
+   "dependencias": [
+    "V2-23",
+    "V2-24",
+    "V2-25",
+    "V3-23",
+    "V3-25",
+    "V4-23",
+    "V4-24",
+    "V4-25"
+   ]
+  },
+  {
+   "id": "V4-24",
+   "url": "V4-24.json",
+   "x": 2250,
+   "z": 12250,
+   "dependencias": [
+    "V3-23",
+    "V3-24",
+    "V3-25",
+    "V4-23",
+    "V4-25",
+    "V5-23",
+    "V5-24",
+    "V5-25"
+   ]
+  },
+  {
+   "id": "V5-24",
+   "url": "V5-24.json",
+   "x": 2750,
+   "z": 12250,
+   "dependencias": [
+    "V4-23",
+    "V4-24",
+    "V4-25",
+    "V5-23",
+    "V5-25"
+   ]
+  },
+  {
+   "id": "V0-25",
+   "url": "V0-25.json",
+   "x": 250,
+   "z": 12750,
+   "dependencias": [
+    "V0-24",
+    "V1-24",
+    "V1-25"
+   ]
+  },
+  {
+   "id": "V1-25",
+   "url": "V1-25.json",
+   "x": 750,
+   "z": 12750,
+   "dependencias": [
+    "V0-24",
+    "V0-25",
+    "V1-24",
+    "V2-24",
+    "V2-25"
+   ]
+  },
+  {
+   "id": "V2-25",
+   "url": "V2-25.json",
+   "x": 1250,
+   "z": 12750,
+   "dependencias": [
+    "V1-24",
+    "V1-25",
+    "V2-24",
+    "V3-24",
+    "V3-25"
+   ]
+  },
+  {
+   "id": "V3-25",
+   "url": "V3-25.json",
+   "x": 1750,
+   "z": 12750,
+   "dependencias": [
+    "V2-24",
+    "V2-25",
+    "V3-24",
+    "V4-24",
+    "V4-25"
+   ]
+  },
+  {
+   "id": "V4-25",
+   "url": "V4-25.json",
+   "x": 2250,
+   "z": 12750,
+   "dependencias": [
+    "V3-24",
+    "V3-25",
+    "V4-24",
+    "V5-24",
+    "V5-25"
+   ]
+  },
+  {
+   "id": "V5-25",
+   "url": "V5-25.json",
+   "x": 2750,
+   "z": 12750,
+   "dependencias": [
+    "V4-24",
+    "V4-25",
+    "V5-24"
+   ]
+  }
+ ]
+}

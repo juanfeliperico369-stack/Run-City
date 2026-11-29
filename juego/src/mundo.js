@@ -165,7 +165,9 @@ export class MundoOrbe {
   idSector(x, zs) { const e = this.idx && this.idx.sectorEn(x, zs); return e ? e.id : null; }
   barrioEn(x, zs) { return this.barrios.find(b => dentro([x, zs], b.poligono)) || null; }
   zonaEn(x, zs) { const b = this.barrioEn(x, zs); return this.zonas.zonas[b ? b.zona : 0]; }
-  enIsla(x, zs) { return dentro([x, zs], this.indice.costa); }
+  /* en tierra: en Orbe, dentro de la costa; en el valle (F3), dentro de un sector del índice (el corredor de Las Palmas y el
+     Centro no son una isla: afuera no hay mapa) */
+  enIsla(x, zs) { return this.denso ? !!(this.idx && this.idx.sectorEn(x, zs)) : dentro([x, zs], this.indice.costa); }
   /* el color del suelo: en lo rural, la vegetación del barrio; en lo urbano, el suelo del barrio con un 25 % de su
      vegetación (grama entre los edificios, no un piso pintado) */
   _colorSuelo(zona, b) { return b && !b.rural ? mezclar(rgb(zona.via[2]), rgb(zona.escenario[0]), 0.25) : rgb(zona.escenario[0]); }

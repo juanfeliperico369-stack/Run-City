@@ -4,9 +4,10 @@
      si no están (la CI de Run-City sin ese repositorio), lo dice y valida lo guardado;
    - el formato v1: cada sector del índice con su relieve de 51 × 51 en altitud real y 200 KB o menos;
    - la red: nodos únicos, cada tramo empieza y termina en su nodo, ningún cruce a nivel sin nodo (como Orbe), pendientes
-     de calle de verdad (hasta 35 %, las de las laderas de Medellín);
+     de calle de verdad (hasta 25 %, las de las laderas de Medellín; las escalas y los senderos, más);
    - los edificios: ninguno sobre la calzada (las huellas del motor ya vienen saneadas contra las vías) y todos en la zona;
    - la atribución de OpenStreetMap, Overture y el SRTM en el índice, y ningún nombre de IA en los datos.
+   - las puertas (por donde se llega y se vuelve a Orbe) sobre un nodo de calle, y el inicio en una de ellas.
    Uso: node mundo/valle/validar.mjs [zona] */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -18,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 import * as G from '../orbe/diseno/geo.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url)), RAIZ = path.resolve(AQUI, '..', '..');
-const ZID = process.argv[2] || 'centro', DIR = path.join(AQUI, ZID), DATOS = path.resolve(RAIZ, '../BicicletasUno/src/data');
+const ZID = process.argv[2] || 'llegada', DIR = path.join(AQUI, ZID), DATOS = path.resolve(RAIZ, '../BicicletasUno/src/data');
 const I = JSON.parse(fs.readFileSync(path.join(DIR, 'indice.json'), 'utf8'));
 /* 1. reproducible */
 let reproducible = 'sin los datos del Motor del Valle aquí: se valida lo guardado';
@@ -47,7 +48,7 @@ let pendienteMax = 0;
 for (const t of tramos) {
   const a = nodos.get(t.desde), b = nodos.get(t.hasta); assert.ok(a && b, t.id + ': su nodo no existe');
   assert.ok(G.dist(a.posicion, t.puntos[0]) < 0.11 && G.dist(b.posicion, t.puntos.at(-1)) < 0.11, t.id + ': no empieza o no termina en su nodo');
-  pendienteMax = Math.max(pendienteMax, Math.abs(t.pendiente)); assert.ok(Math.abs(t.pendiente) <= 0.35, t.id + ': pendiente de ' + t.pendiente);
+  if (t.tipo !== 'peatonal') { pendienteMax = Math.max(pendienteMax, Math.abs(t.pendiente)); assert.ok(Math.abs(t.pendiente) <= 0.26, t.id + ': pendiente de ' + t.pendiente); }   // las escalas y senderos pueden ser más empinados
 }
 {
   const segs = []; for (const t of tramos) if (!t.nivel) for (let i = 1; i < t.puntos.length; i++) segs.push({ t, a: t.puntos[i - 1], b: t.puntos[i] });
@@ -61,6 +62,10 @@ for (const t of tramos) {
   }
   assert.deepEqual([...malos].slice(0, 5), [], 'vías que se cruzan sin nodo (' + malos.size + ')');
 }
+/* las puertas y el inicio: cada puerta en un nodo de calle y el inicio en una de ellas */
+assert.ok(Array.isArray(I.puertas) && I.puertas.length >= 1, 'faltan las puertas');
+for (const pu of I.puertas) assert.ok([...nodos.values()].some(n => G.dist(n.posicion, pu.posicion) < 0.01), pu.id + ': no está en un nodo de calle');
+assert.ok(I.puertas.some(pu => G.dist(pu.posicion, I.inicio.posicion) < 0.01), 'el inicio no está en una puerta');
 /* 4. los edificios: en la zona y ninguno sobre la calzada (a más de 0,5 m dentro de ella) */
 const [, , AN, AL] = I.limites, calz = []; for (const t of tramos) if (!t.nivel && t.tipo !== 'peatonal') for (let i = 1; i < t.puntos.length; i++) calz.push({ a: t.puntos[i - 1], b: t.puntos[i], r: t.calzada_m / 2 });
 const rejC = new G.Rejilla(40); for (const c of calz) rejC.agregar(c, G.caja([c.a, c.b], c.r));
@@ -72,4 +77,4 @@ for (const s of S.values()) for (const o of s.objetos) {
   if ([...rejC.buscar(G.caja([c], 0))].some(k => G.distPuntoSegmento(c, k.a, k.b) < k.r - 0.5)) sobre.push(o.id);
 }
 assert.ok(sobre.length <= edificios * 0.002, 'edificios con el centro sobre la calzada: ' + sobre.length + ' (' + sobre.slice(0, 5).join(', ') + ')');
-console.log(`✓ el valle · ${ZID} (${reproducible}): ${S.size} sectores (el más pesado, ${Math.round(mayor / 1024)} KB), ${tramos.length} tramos y ${nodos.size} nodos sin cruces sin nodo (pendiente máxima ${(pendienteMax * 100).toFixed(0)} %, ${tramos.filter(t => t.nivel).length} puentes), ${edificios} edificios fuera de la calzada (${sobre.length} rozan), con la atribución de OpenStreetMap y el SRTM`);
+console.log(`✓ el valle · ${ZID} (${reproducible}): ${S.size} sectores (el más pesado, ${Math.round(mayor / 1024)} KB) con ${I.puertas.length} puertas a Orbe (${I.puertas.map(p => p.nombre.split(' · ')[0] + ', ' + Math.round(p.altura_m) + ' m').join('; ')}), ${tramos.length} tramos y ${nodos.size} nodos sin cruces sin nodo (pendiente máxima ${(pendienteMax * 100).toFixed(0)} %, ${tramos.filter(t => t.nivel).length} puentes), ${edificios} edificios fuera de la calzada (${sobre.length} rozan), con la atribución de OpenStreetMap y el SRTM`);

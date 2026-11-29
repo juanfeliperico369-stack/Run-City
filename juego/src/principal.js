@@ -31,7 +31,7 @@ const C = '../contenido/run-city/';
 const MUNDOS = {
   'orbe-ii': { base: '../mundo/orbe/expansion-v2/ciudad/', nombre: 'Orbe II (prototipo)' },
   /* F3: las primeras zonas del valle, craqueadas del Motor del Valle (mundo/valle/craquear.mjs); otro mapa: no hereda el lugar */
-  valle: { base: '../mundo/valle/centro/', nombre: 'El valle · el Centro (prueba de la F3)', compartido: true, campoPos: 'posValle', radio: [340, 440] }
+  valle: { base: '../mundo/valle/llegada/', nombre: 'El valle · Las Palmas y el Centro (F3)', compartido: true, campoPos: 'posValle', radio: [340, 440] }
 };
 async function elegirMundo() {
   /* el mundo: el de la dirección (?mundo=…) o, sin ella, aquel donde quedó el repartidor (F3: después de un viaje se sigue allá) */
@@ -226,10 +226,13 @@ async function iniciar() {
   /* F3‑B2 · los viajes: en Orbe, el vuelo sale de la Terminal del Aeropuerto; en el valle, mientras el Motor del Valle no traiga
      Rionegro, se llega y se vuelve en el bus del aeropuerto, que en Medellín sale del Centro, junto al Hotel Nutibara. Se guarda
      el lugar del mundo que se deja, el progreso sigue siendo uno y la página se vuelve a armar en el otro mundo */
-  const PUERTAS = { orbe: { en: [2595, 880], radio: 55, texto: '✈ Volar al valle', destino: 'valle', aviso: '✈ Orbe → Rionegro · el vuelo de EMSAY' }, valle: { en: null, radio: 45, texto: '🚌 Bus al aeropuerto · volver a Orbe', destino: 'orbe', aviso: '🚌 Al aeropuerto de Rionegro y ✈ de vuelta a Orbe' } };
-  const puerta = PUERTAS[enValle ? 'valle' : mundoId ? null : 'orbe'];
-  if (puerta && enValle) puerta.en = indice.inicio.posicion;
-  const enPuerta = () => !!puerta && !carrera.activa && Math.hypot(jugador.e.x - puerta.en[0], jugador.e.z - puerta.en[1]) < puerta.radio;
+  /* las puertas: en Orbe, la terminal; en el valle, las del índice (el Alto de Las Palmas, donde deja el bus del aeropuerto, y
+     la parada del Hotel Nutibara en el Centro), todas de vuelta a Orbe */
+  const puertas = enValle ? (indice.puertas || [{ posicion: indice.inicio.posicion }]).map(pu => ({ en: pu.posicion, nombre: pu.nombre, radio: 45, texto: '🚌 Bus al aeropuerto · volver a Orbe', destino: 'orbe', aviso: '🚌 Al aeropuerto de Rionegro y ✈ de vuelta a Orbe' }))
+    : mundoId ? [] : [{ en: [2595, 880], nombre: 'Terminal del Aeropuerto de Orbe', radio: 55, texto: '✈ Volar al valle', destino: 'valle', aviso: '✈ Orbe → Rionegro · el vuelo de EMSAY · la bajada por Las Palmas' }];
+  const puertaCerca = () => carrera.activa ? null : puertas.find(pu => Math.hypot(jugador.e.x - pu.en[0], jugador.e.z - pu.en[1]) < pu.radio) || null;
+  let puerta = null;
+  const enPuerta = () => !!(puerta = puertaCerca());
   const viajar = () => {
     guardar(); guardado.mundo = puerta.destino; G.guardar(guardado); pausar(true); hud.carga(puerta.aviso, 0.6);
     const q = new URLSearchParams(location.search); q.set('mundo', puerta.destino);
@@ -339,7 +342,7 @@ async function iniciar() {
 
   /* para las pruebas honestas: el estado real del juego (nada se teletransporta desde aquí) */
   window.RUN_CITY = {
-    listo: true, motor: motor.origen, mundo: mundoId || 'orbe', puerta: () => (puerta ? { en: puerta.en, radio: puerta.radio, destino: puerta.destino, cerca: enPuerta() } : null),
+    listo: true, motor: motor.origen, mundo: mundoId || 'orbe', puerta: () => { const pu = puertaCerca() || puertas[0]; return pu ? { en: pu.en, nombre: pu.nombre, radio: pu.radio, destino: pu.destino, cerca: !!puertaCerca() } : null; },
     estado: () => ({
       listo: true, pausa: pausado, portada: enPortada, x: jugador.e.x, z: jugador.e.z, y: jugador.e.y, rumbo: jugador.e.rumbo, velocidad: jugador.e.velocidad, enSuelo: jugador.e.enSuelo,
       vehiculo: jugador.id, paginas: guardado.paginas, perdidas: guardado.perdidas.length, pistas: guardado.pistas.length, pasos: bucle.pasos, fps, camara: { yaw: camara.yaw, zoom: camara.zoom, x: camara3.position.x, y: camara3.position.y, z: camara3.position.z, fov: camara3.fov },

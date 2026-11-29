@@ -9,7 +9,8 @@
      cada cruce con un nodo común (ningún cruce sin nodo, como en Orbe), con la rasante del terreno.
    - Los edificios: las huellas saneadas del motor (ninguna toca una vía ni el agua), con su ángulo, sus medidas y sus pisos.
    - El río Medellín en su cauce, los barrios oficiales y los parques con su nombre.
-   - Zonas: «centro» (3 × 3 km alrededor del Parque Berrío). Las Palmas sigue (y el aeropuerto, cuando el motor traiga Rionegro).
+   - Zonas: «llegada» (la F3: el corredor de Las Palmas, de la Variante y el Alto, a 2500 m, hasta El Poblado, y la caja de 3 × 3 km
+     del Centro, alrededor del Parque Berrío) y «centro» (solo la caja). El aeropuerto, cuando el motor traiga Rionegro.
    Uso: node mundo/valle/craquear.mjs [zona] [--datos ../BicicletasUno/src/data] [--salida carpeta] */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -20,9 +21,18 @@ import * as G from '../orbe/diseno/geo.mjs';
 const AQUI = path.dirname(fileURLToPath(import.meta.url)), RAIZ = path.resolve(AQUI, '..', '..');
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
 const ZONAS = {
-  centro: { nombre: 'El Centro', barrio: 'La Candelaria', lat: 6.2508, lon: -75.5683, columnas: 6, filas: 6, inicio: [6.24985, -75.57035], inicioNota: 'la parada de los buses del aeropuerto de Rionegro, junto al Hotel Nutibara (a una cuadra del Parque Berrío): por ahí se llega y se vuelve a Orbe' }
+  /* la llegada de la F3: la bajada por Las Palmas (desde la Variante, que viene del aeropuerto de Rionegro, por el Alto, a 2500 m,
+     hasta El Poblado) y el Centro. Un corredor de unos 500 m a cada lado del eje y la caja del Centro, en celdas de 500 m */
+  llegada: { nombre: 'La llegada: Las Palmas y el Centro', barrio: 'Las Palmas', partes: [
+    { tipo: 'caja', lat: 6.2508, lon: -75.5683, columnas: 6, filas: 6 },
+    { tipo: 'corredor', ancho: 520, puntos: [[6.16972, -75.47939], [6.16009, -75.52363], [6.15575, -75.53242], [6.15392, -75.53840], [6.17103, -75.54622], [6.20187, -75.54412], [6.21155, -75.54654], [6.21566, -75.55212], [6.21754, -75.56441], [6.2290, -75.5672], [6.2373, -75.5683]] }
+  ], puertas: [
+    { id: 'alto_palmas', nombre: 'El Alto de Las Palmas · el bus del aeropuerto', lat: 6.15392, lon: -75.53840, nota: 'donde empieza la bajada: hasta aquí llega el bus del aeropuerto de Rionegro mientras el Motor del Valle no traiga Rionegro' },
+    { id: 'nutibara', nombre: 'La parada del Hotel Nutibara · el bus del aeropuerto', lat: 6.24985, lon: -75.57035, nota: 'en Medellín, los buses al aeropuerto salen del Centro, junto al Hotel Nutibara' }
+  ], inicio: 'alto_palmas' },
+  centro: { nombre: 'El Centro', barrio: 'La Candelaria', partes: [{ tipo: 'caja', lat: 6.2508, lon: -75.5683, columnas: 6, filas: 6 }], puertas: [{ id: 'nutibara', nombre: 'La parada del Hotel Nutibara · el bus del aeropuerto', lat: 6.24985, lon: -75.57035 }], inicio: 'nutibara' }
 };
-const ZID = process.argv.slice(2).find(a => !a.startsWith('--') && ZONAS[a]) || 'centro', Z = ZONAS[ZID];
+const ZID = process.argv.slice(2).find(a => !a.startsWith('--') && ZONAS[a]) || 'llegada', Z = ZONAS[ZID];
 const DATOS = path.resolve(RAIZ, arg('--datos', '../BicicletasUno/src/data'));
 const SALIDA = path.resolve(RAIZ, arg('--salida', path.join('mundo', 'valle', ZID)));
 const S = 500, N = 51, PASO = 10, { dist, r2, dentro, distPuntoSegmento } = G, r1 = v => Math.round(v * 10) / 10;
@@ -51,12 +61,24 @@ function altitud(x, y) {
 }
 const barrioV = (x, y) => { const i = Math.floor(x / (CL * TILE)), j = Math.floor(y / (CL * TILE)); if (i < 0 || j < 0 || i >= MW || j >= MH) return null; const b = BAR[j * MW + i]; return b ? M.barrios[b - 1] : null; };
 
-/* ============ 2. La zona y su marco local (x al oriente, z al norte, en metros desde la esquina suroccidental) ============ */
-const [cxV, cyV] = aValle(Z.lat, Z.lon), ANCHO = Z.columnas * S, ALTO = Z.filas * S;
-const xa = Math.round(cxV - ANCHO / 2), yb = Math.round(cyV + ALTO / 2);     // la esquina suroccidental, en metros del valle
+/* ============ 2. La zona: un conjunto de celdas de 500 m (cajas y corredores) y su marco local ============ */
+/* la rejilla del valle: la celda I, J cubre x de I·500 a (I+1)·500 al oriente e y de J·500 a (J+1)·500 al sur */
+const celdasV = new Set();
+for (const parte of Z.partes) {
+  if (parte.tipo === 'caja') { const [cx, cy] = aValle(parte.lat, parte.lon), I0 = Math.round((cx - parte.columnas * S / 2) / S), J0 = Math.round((cy - parte.filas * S / 2) / S); for (let a = 0; a < parte.columnas; a++) for (let b = 0; b < parte.filas; b++) celdasV.add((I0 + a) + ',' + (J0 + b)); }
+  else { const pl = parte.puntos.map(([la, lo]) => aValle(la, lo)), cj = G.caja(pl, parte.ancho + S); for (let I = Math.floor(cj[0] / S); I <= Math.floor(cj[2] / S); I++) for (let J = Math.floor(cj[1] / S); J <= Math.floor(cj[3] / S); J++) { const c = [(I + 0.5) * S, (J + 0.5) * S]; let d = Infinity; for (let k = 1; k < pl.length; k++) d = Math.min(d, distPuntoSegmento(c, pl[k - 1], pl[k])); if (d <= parte.ancho) celdasV.add(I + ',' + J); } }
+}
+const IJ = [...celdasV].map(k => k.split(',').map(Number)), Imin = Math.min(...IJ.map(c => c[0])), Imax = Math.max(...IJ.map(c => c[0])), Jmin = Math.min(...IJ.map(c => c[1])), Jmax = Math.max(...IJ.map(c => c[1]));
+const ANCHO = (Imax - Imin + 1) * S, ALTO = (Jmax - Jmin + 1) * S, xa = Imin * S, yb = (Jmax + 1) * S;   // la esquina suroccidental, en metros del valle
 const aLocal = (x, y) => [x - xa, yb - y], aValleL = (X, Zl) => [X + xa, yb - Zl];
 const alturaL = (X, Zl) => altitud(...aValleL(X, Zl));
-const dentroZona = (p, m = 0) => p[0] >= -m && p[0] <= ANCHO + m && p[1] >= -m && p[1] <= ALTO + m;
+/* las celdas en el marco local (i al oriente, j al norte) */
+const celdas = IJ.map(([I, J]) => [I - Imin, Jmax - J]).sort((a, b) => a[1] - b[1] || a[0] - b[0]), sel = new Set(celdas.map(c => c.join(',')));
+const celdaL = p => [Math.floor(p[0] / S), Math.floor(p[1] / S)];
+const enZona = p => sel.has(celdaL(p).join(','));
+const dentroZona = (p, m = 0) => m >= 0 ? p[0] >= -m && p[0] <= ANCHO + m && p[1] >= -m && p[1] <= ALTO + m : enZona(p);   // m ≥ 0: la caja; m < 0: las celdas
+/* la celda elegida de un punto (en el borde de dos celdas, la vecina que sí esté) */
+const celdaSel = p => { const [i, j] = celdaL(p); for (const [a, b] of [[0, 0], [-1, 0], [0, -1], [-1, -1], [1, 0], [0, 1]]) if (sel.has((i + a) + ',' + (j + b))) return [i + a, j + b]; return null; };
 
 /* ============ 3. Las vías: los ejes del motor recortados a la zona ============ */
 const TIPOS = { 1: ['local', 'Calle'], 4: ['local', 'Carrera'], 2: ['avenida', 'Avenida'], 3: ['autopista', 'Autopista'], 6: ['peatonal', 'Peatonal'], 7: ['peatonal', 'Escalas'], 8: ['peatonal', 'Sendero'] };
@@ -70,10 +92,14 @@ const ejes = []; { let p = 4; const n = vbin.readUInt32LE(0);
     ejes.push({ tipo, nombre: M.calles[nom - 1] || M.calles[ofi - 1] || '', ancho, pts });
   }
 }
-/* recortar cada eje a la zona (con 1 m de margen hacia adentro) y quitar puntos repetidos */
+/* recortar cada eje a las celdas de la zona (los pedazos de celdas vecinas se juntan en su nodo del borde) y quitar puntos
+   repetidos */
 function recortar(pts) {
-  const out = [], caja = [1, 1, ANCHO - 1, ALTO - 1];
-  for (const parte of G.recortarPolilinea(pts, caja)) { const q = parte.filter((p, i) => i === 0 || dist(p, parte[i - 1]) > 0.3); if (q.length > 1 && G.longitud(q) > 4) out.push(q); }
+  const out = [], cj = G.caja(pts, 0);
+  for (let i = Math.max(0, Math.floor(cj[0] / S)); i <= Math.floor(cj[2] / S); i++) for (let j = Math.max(0, Math.floor(cj[1] / S)); j <= Math.floor(cj[3] / S); j++) {
+    if (!sel.has(i + ',' + j)) continue;
+    for (const parte of G.recortarPolilinea(pts, [i * S, j * S, (i + 1) * S, (j + 1) * S])) { const q = parte.filter((p, k) => k === 0 || dist(p, parte[k - 1]) > 0.3); if (q.length > 1 && G.longitud(q) > 0.5) out.push(q); }
+  }
   return out;
 }
 const lineas = []; for (const e of ejes) for (const q of recortar(e.pts)) lineas.push({ ...e, pts: q });
@@ -139,6 +165,20 @@ for (let vuelta = 0; vuelta < 50; vuelta++) {
 }
 /* las alturas de los nodos (la rasante sobre el terreno) y la pendiente de cada tramo; los cruces de 3 vías o más, con cebra */
 for (const n of nodos.values()) { n.altura_m = r2(alturaL(...n.posicion) + 0.15); n.cruce = n.grado >= 4 ? 'cebra' : 'ninguno'; }   // cebra en los cruces de 4 vías o más (en el Centro denso, las de 3 llenaban de líneas)
+/* la relajación de la rasante: el relieve es de 80 m y en las laderas un tramo corto puede salir con una pendiente falsa (la vía
+   va cortada en la loma, el SRTM mide la loma). Se acercan las alturas de los dos nodos de cada tramo que pase del 25 %
+   (las calles más empinadas de las laderas de Medellín rondan ese valor), varias pasadas, hasta que ninguno pase */
+for (let pasada = 0; pasada < 60; pasada++) {
+  let cambios = 0;
+  for (const t of tramos) {
+    if (t.nivel || t.tipo === 'peatonal') continue;
+    const a = nodos.get(t.desde), b = nodos.get(t.hasta), L = G.longitud(t.puntos), dh = b.altura_m - a.altura_m, tope = 0.25 * L;
+    if (Math.abs(dh) <= tope) continue;
+    const exceso = (Math.abs(dh) - tope) / 2 * Math.sign(dh);
+    a.altura_m = r2(a.altura_m + exceso); b.altura_m = r2(b.altura_m - exceso); cambios++;
+  }
+  if (!cambios) break;
+}
 for (const t of tramos) t.pendiente = Number(((nodos.get(t.hasta).altura_m - nodos.get(t.desde).altura_m) / G.longitud(t.puntos)).toFixed(5));
 
 /* ============ 5. Los edificios (edificios-ligero.bin: uno o dos rectángulos por huella, ya saneados contra las vías) ============ */
@@ -170,7 +210,7 @@ const objetos = []; let nE = 0;
       const o2 = { id, huella: huella.map(q => [r1(q[0]), r1(q[1])]), pisos: f, altura_m: r1(f * 3.1 + (tipo === 'casa' ? 0.6 : 1.2)), base_m: 0, uso: USO[tipo] || (f <= 2 && tipo === 'comercio' ? 'casa' : 'edificio'), tipo_motor: tipo };
       if (!sigue) previo = o2;
       const c0 = [(huella[0][0] + huella[2][0]) / 2, (huella[0][1] + huella[2][1]) / 2];
-      if (!dentroZona(c0, -2)) continue;
+      if (!enZona(c0)) continue;
       objetos.push(o2);
     }
   }
@@ -207,18 +247,18 @@ const agua = [], hitos = [];
     filas.push(mejor ? { p: [(mejor[0] + mejor[1]) / 2, Zl], ancho: mejor[1] - mejor[0] } : null);
   }
   let k = 0, cur = [];
-  const cerrar = () => { if (cur.length >= 2) for (let a = 0; a < cur.length - 1; a += 6) { const tro = cur.slice(a, a + 7); if (tro.length < 2) continue; agua.push({ id: 'rio_medellin_' + (++k), tipo: 'canal', nombre: 'Río Medellín', ancho_m: r1(Math.min(60, tro.reduce((x, f) => x + f.ancho, 0) / tro.length)), nivel_m: r2(Math.min(...tro.map(f => alturaL(...f.p))) - 1.5), puntos: tro.map(f => [r1(f.p[0]), r1(f.p[1])]) }); } cur = []; };
+  const cerrar = () => { if (cur.length >= 2) for (let a = 0; a < cur.length - 1; a += 6) { const tro = cur.slice(a, a + 7); if (tro.length < 2) continue; if (!enZona(tro[Math.floor(tro.length / 2)].p)) continue; agua.push({ id: 'rio_medellin_' + (++k), tipo: 'canal', nombre: 'Río Medellín', ancho_m: r1(Math.min(60, tro.reduce((x, f) => x + f.ancho, 0) / tro.length)), nivel_m: r2(Math.min(...tro.map(f => alturaL(...f.p))) - 1.5), puntos: tro.map(f => [r1(f.p[0]), r1(f.p[1])]) }); } cur = []; };
   for (const f of filas) { if (f && (!cur.length || Math.abs(f.p[0] - cur.at(-1).p[0]) < 60)) cur.push(f); else { cerrar(); if (f) cur.push(f); } }
   cerrar();
-  for (const [nombre, x4, y4] of M.parques) { const p = aLocal(x4 * U, y4 * U); if (dentroZona(p, -5)) hitos.push({ id: 'parque_' + hitos.length, nombre, posicion: [r2(p[0]), r2(p[1])], altura_m: r2(alturaL(...p)), tipo: 'punto' }); }
+  for (const [nombre, x4, y4] of M.parques) { const p = aLocal(x4 * U, y4 * U); if (enZona(p)) hitos.push({ id: 'parque_' + hitos.length, nombre, posicion: [r2(p[0]), r2(p[1])], altura_m: r2(alturaL(...p)), tipo: 'punto' }); }
 }
 const barrioDe = (X, Zl) => barrioV(...aValleL(X, Zl));
 
 /* ============ 8. Los sectores, el índice y la salida ============ */
-const idDe = (i, j) => 'CEN-' + i + '-' + j, celdaDe = p => [Math.min(Z.columnas - 1, Math.max(0, Math.floor(p[0] / S))), Math.min(Z.filas - 1, Math.max(0, Math.floor(p[1] / S)))];
+const idDe = (i, j) => 'V' + i + '-' + j, celdaDe = p => celdaSel(p) || celdaL(p);
 const dueño = new Map(); for (const n of nodos.values()) dueño.set(n.id, idDe(...celdaDe(n.posicion)));
 const sectores = [];
-for (let j = 0; j < Z.filas; j++) for (let i = 0; i < Z.columnas; i++) {
+for (const [i, j] of celdas) {
   const id = idDe(i, j), origen = [i * S, j * S], alt = [];
   for (let b = 0; b < N; b++) for (let a = 0; a < N; a++) alt.push(r2(alturaFinal(origen[0] + a * PASO, origen[1] + b * PASO)));
   const cuenta = new Map(); for (let b = 0; b < 10; b++) for (let a = 0; a < 10; a++) { const n = barrioDe(origen[0] + a * 50 + 25, origen[1] + b * 50 + 25); if (n) cuenta.set(n, (cuenta.get(n) || 0) + 1); }
@@ -231,23 +271,26 @@ for (let j = 0; j < Z.filas; j++) for (let i = 0; i < Z.columnas; i++) {
   for (const w of agua) if (idDe(...celdaDe(w.puntos[Math.floor(w.puntos.length / 2)])) === id) s.agua.push(w);
   sectores.push(s);
 }
-/* el inicio: el nodo de calle (no peatonal ni puente) más cercano al punto de la zona, para llegar sobre la vía y no dentro
-   de una manzana */
-const inicio = (() => { const p = aLocal(...aValle(...Z.inicio)); let m = null, d = Infinity; for (const t of tramos) if (!t.nivel && t.tipo !== 'peatonal') for (const id of [t.desde, t.hasta]) { const n = nodos.get(id), k = dist(n.posicion, p); if (k < d) { d = k; m = n.posicion; } } return m || p; })();
+/* las puertas (por donde se llega y se vuelve a Orbe) y el inicio: cada una en el nodo de calle (no peatonal ni puente) más
+   cercano a su punto, para llegar sobre la vía y no dentro de una manzana */
+const nodoCalle = p => { let m = null, d = Infinity; for (const t of tramos) if (!t.nivel && t.tipo !== 'peatonal') for (const id of [t.desde, t.hasta]) { const n = nodos.get(id), k = dist(n.posicion, p); if (k < d) { d = k; m = n; } } return m; };
+const puertas = Z.puertas.map(pu => { const n = nodoCalle(aLocal(...aValle(pu.lat, pu.lon))); return { id: pu.id, nombre: pu.nombre, posicion: n.posicion, altura_m: n.altura_m, ...(pu.nota ? { nota: pu.nota } : {}) }; });
+const pInicio = puertas.find(pu => pu.id === Z.inicio) || puertas[0], inicio = pInicio.posicion;
 const indice = {
   version: 1, tamano_m: S, tipo: 'valle', nombre: 'El valle · ' + Z.nombre + ' (craqueo de prueba, F3)', estado: 'prueba: se abre con ?mundo=valle',
   descripcion: 'Las primeras zonas del Valle de Aburrá en el formato de sectores de Orbe, craqueadas del Motor del Valle (vías con su ancho real, relieve, huellas con sus pisos y barrios oficiales).',
   atribucion: M.src + ' ' + EM.src + ' Relieve: SRTM (NASA, AWS Terrain Tiles).',
-  marco: { zona: ZID, lat: Z.lat, lon: Z.lon, origen_valle_m: [xa, yb], nota: 'x al oriente y z al norte desde la esquina suroccidental de la zona' },
+  marco: { zona: ZID, origen_valle_m: [xa, yb], lon0: M.lon0, latN: M.latN, m_por_grado: [r1(KXm), r1(KYm)], nota: 'x al oriente y z al norte desde la esquina suroccidental de la zona; lon = lon0 + (x + origen[0]) / m_por_grado[0]; lat = latN − (origen[1] − z) / m_por_grado[1]' },
   limites: [0, 0, ANCHO, ALTO], costa: [[0, 0], [ANCHO, 0], [ANCHO, ALTO], [0, ALTO]],
-  inicio: { posicion: [r2(inicio[0]), r2(inicio[1])], rumbo_grados: 0, nota: Z.inicioNota },
+  inicio: { posicion: [r2(inicio[0]), r2(inicio[1])], rumbo_grados: 0, nota: pInicio.nombre + (pInicio.nota ? ': ' + pInicio.nota : '') },
+  puertas,
   barrios: sectores.map((s, k) => ({ id: 'v_' + s.id.toLowerCase(), nombre: s.barrio, zona: 0, rural: false, poligono: [[s.origen[0], s.origen[1]], [s.origen[0] + S, s.origen[1]], [s.origen[0] + S, s.origen[1] + S], [s.origen[0], s.origen[1] + S]] })),
-  sectores: sectores.map(s => { const [i, j] = s.id.split('-').slice(1).map(Number), dep = new Set(); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if ((a || b) && i + a >= 0 && j + b >= 0 && i + a < Z.columnas && j + b < Z.filas) dep.add(idDe(i + a, j + b)); for (const t of s.tramos) for (const n of [t.desde, t.hasta]) { const d = dueño.get(n); if (d && d !== s.id) dep.add(d); } return { id: s.id, url: s.id + '.json', x: s.origen[0] + S / 2, z: s.origen[1] + S / 2, dependencias: [...dep].sort() }; })
+  sectores: sectores.map(s => { const [i, j] = s.id.slice(1).split('-').map(Number), dep = new Set(); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if ((a || b) && sel.has((i + a) + ',' + (j + b))) dep.add(idDe(i + a, j + b)); for (const t of s.tramos) for (const n of [t.desde, t.hasta]) { const d = dueño.get(n); if (d && d !== s.id) dep.add(d); } return { id: s.id, url: s.id + '.json', x: s.origen[0] + S / 2, z: s.origen[1] + S / 2, dependencias: [...dep].sort() }; })
 };
 fs.rmSync(SALIDA, { recursive: true, force: true }); fs.mkdirSync(SALIDA, { recursive: true });
 let mayor = 0; for (const s of sectores) { const txt = JSON.stringify(s) + '\n'; mayor = Math.max(mayor, Buffer.byteLength(txt)); fs.writeFileSync(path.join(SALIDA, s.id + '.json'), txt); }
 fs.writeFileSync(path.join(SALIDA, 'indice.json'), JSON.stringify(indice, null, 1) + '\n');
 const alturas = sectores.flatMap(s => s.relieve.alturas_m);
-const resumen = { zona: ZID, sectores: sectores.length, vias_del_motor: ejes.length, tramos: tramos.length, nodos: nodos.size, cruces_con_cebra: [...nodos.values()].filter(n => n.cruce === 'cebra').length, edificios: objetos.length, parques: hitos.length, rio_trozos: agua.length, puentes: tramos.filter(t => t.nivel).length, altitud_m: [Math.round(Math.min(...alturas)), Math.round(Math.max(...alturas))], sector_mas_pesado_bytes: mayor, barrios: [...new Set(sectores.map(s => s.barrio))] };
+const resumen = { zona: ZID, sectores: sectores.length, vias_del_motor: ejes.length, tramos: tramos.length, nodos: nodos.size, cruces_con_cebra: [...nodos.values()].filter(n => n.cruce === 'cebra').length, edificios: objetos.length, parques: hitos.length, rio_trozos: agua.length, puentes: tramos.filter(t => t.nivel).length, altitud_m: [Math.round(alturas.reduce((a, b) => Math.min(a, b), Infinity)), Math.round(alturas.reduce((a, b) => Math.max(a, b), -Infinity))], sector_mas_pesado_bytes: mayor, barrios: [...new Set(sectores.map(s => s.barrio))] };
 fs.writeFileSync(path.join(SALIDA, 'resumen.json'), JSON.stringify(resumen, null, 1) + '\n');
 console.log(`✓ ${Z.nombre} craqueado en ${path.relative(RAIZ, SALIDA)}: ${sectores.length} sectores, ${tramos.length} tramos y ${nodos.size} nodos (de ${ejes.length} ejes del motor), ${objetos.length} edificios, ${hitos.length} parques, el río en ${agua.length} trozos; altitud ${resumen.altitud_m.join(' a ')} m; sector más pesado ${Math.round(mayor / 1024)} KB`);

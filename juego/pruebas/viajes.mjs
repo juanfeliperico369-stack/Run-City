@@ -28,5 +28,5 @@ const e3 = await estado(); assert.equal(e3.mundo, 'orbe'); assert.ok(Math.hypot(
 const g = await p.evaluate(() => JSON.parse(localStorage.getItem('runcity.v1')));
 assert.equal(g.mundo, 'orbe'); assert.ok(Array.isArray(g.posValle), 'el valle guarda su lugar'); assert.equal(g.paginas, 21);
 assert.deepEqual(errores, [], 'sin errores');
-console.log(`✓ los viajes (F3‑B2): Orbe → el Centro (${e2.barrio}) → Orbe, con el progreso compartido (${e2.paginas} páginas y ${e2.estrellas} estrellas) y un lugar por mundo`);
+console.log(`✓ los viajes (F3‑B2): Orbe → el valle (${e2.barrio}) → Orbe, con el progreso compartido (${e2.paginas} páginas y ${e2.estrellas} estrellas) y un lugar por mundo`);
 await nav.close(); await srv.cerrar();
