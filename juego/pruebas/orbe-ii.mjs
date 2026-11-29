@@ -59,7 +59,7 @@ try {
   }
   /* ---- 2. Brisamar ---- */
   const enBrisamar = JSON.stringify({ prologoVisto: true, paginas: 2, pos: [4610, 3620], vehiculo: 'scooter', comprados: ['foot', 'scooter'], hora: 10, ajustes: { manejo: 'avanza', hora: 'dia', clima: 'despejado' } });
-  const { p } = await pagina({ [II]: enBrisamar });
+  const { ctx: ctxBrisamar, p } = await pagina({ [II]: enBrisamar });
   await p.goto(srv.url + '/juego/?mundo=orbe-ii&depurar');
   await esperar(p, () => window.RUN_CITY && window.RUN_CITY.listo);
   await p.locator('#p-jugar').tap();
@@ -95,6 +95,7 @@ try {
   /* el presupuesto de la escena en Brisamar (SwiftShader no sirve para medir los cuadros por segundo; sí los triángulos) */
   assert.ok(presupuesto.tri < 400000 && presupuesto.dib < 90, 'la escena en el muelle pasa el presupuesto: ' + JSON.stringify(presupuesto));
   console.log(`✓ el presupuesto en el muelle: ${Math.round(presupuesto.tri / 1000)} mil triángulos y ${presupuesto.dib} llamadas de dibujo`);
+  await ctxBrisamar.close();
   /* ---- 4 bis. la noche en Brisamar (O2‑B4: el anochecer): los faroles de sus calles nuevas encienden luz de verdad ---- */
   {
     const { ctx, p: q } = await pagina({ [II]: JSON.stringify({ prologoVisto: true, pos: [4610, 3620], hora: 21, ajustes: { manejo: 'avanza', hora: 'noche', clima: 'despejado' } }) });

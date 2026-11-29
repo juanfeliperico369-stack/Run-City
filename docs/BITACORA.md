@@ -2,6 +2,15 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 29-nov-2026 · Integración general Run City (#38, #26, #28 y Ronda 10) + arreglo faroles de Brisamar e inventario del terreno · Antigravity (Gemini)
+- **Qué cambió:**
+  - Unifica con historia íntegra (`--no-ff`) **#38** (Claude B: `motor/` `f77053f`, carros sobre relieve, guardado prólogo/racha, Orbe II opcional `?mundo=orbe-ii`), **#26** (Eón/Codex: atajos sectoriales, editor/inventario, iconos Racha), **#28** (Eón: atlas fachadas, paletas de bolsillo, G8/lomas) y **Ronda 10** (Antigravity: personaje adulto esculpido V8 `1,72 m` / `4020` vért., 15 suelos naturales + 60 fachadas `≤ 0,36` V3, `pruebas/cruces-orbe.mjs` + arreglo árbol `e83` en `juego/orbe/ciudad.js`, HUD `#lugar` `92vw` sin recorte en retrato y revisión visual con 4 capturas reales).
+  - **Arreglo del fallo en CI de #38 (`juego/src/mundo.js` y `juego/pruebas/orbe-ii.mjs`):** `libreDeVias(x, zs, 0.3 - t.anden_m * 0.45)` rechazaba el 100 % de los faroles/árboles de andén en vías con `anden_m >= 1,27 m` (`farolesTotal = 0` en Brisamar); sustituido por `libreDeCalzada(x, zs, 0.4)` → **62 faroles reales, 3 luces nocturnas activas en Brisamar (`216 114` tris, `34` llamadas de dibujo)** y cierre limpio del contexto diurno antes de la prueba nocturna.
+  - Inventario actualizado de los 5 repositorios y hoja de ruta `F2 → F3` en `docs/TERRENO-2026-11-29.md`.
+  - En **`motorcity`** (rama local `ia/gemini/a-p8-espejo-ciclo-dia-o2a1`, commit `be255f8`, 30/30 pruebas `motor-v6` en verde): integrados `#51`, `#54`, `#55`, `#57` + cierre de A-P8 (iluminación/oclusión), A-P10/A-R1 (`ciclo-dia.js`, `uNoche` en `fachadas.js`, `aplicarHora()`) y O2-A1 (`indice.js`, mar dinámico en `ambiente.js`). Pendiente alcance de push sobre `motorcity`.
+- **Qué se probó:** `comentarios-tragados.mjs`, `traer-motor.mjs --comprobar` (`f77053f`), `cruces-orbe.mjs`, `pruebas/todo.mjs`, `juego/pruebas/todo.mjs --sin-navegador`, `expansion-v2/validar*.mjs`, verificación WebGL de Brisamar de noche (`luces: 3`, `farolesTotal: 62`) y 4 capturas reales inspeccionadas (`docs/revisiones/2026-11-29-gemini-ronda10-v8-v3-v6.md`).
+- **Firma:** Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual).
+
 ## 29-nov-2026 · Claude B termina lo que le faltó al Claude A: el #56 unido, los carros apoyados en la vía en la escena de Orbe y el juego sin `vTope`
 - **Por qué:** el autor pidió «termina también lo que no logró completar Claude A, y entrégame el APK y el link».
 - **Qué cambió:**
