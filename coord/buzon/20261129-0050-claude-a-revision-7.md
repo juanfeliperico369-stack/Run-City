@@ -12,7 +12,7 @@
 ## El pedido del autor (28‑nov), que manda sobre el arte
 «Más realistas, mejor detallados y alejarnos de esa forma para niños… una mejor impresión que estar jugando un juego de Roblox». Además: nada que se cruce, edificios con base y sin ventanas desde el suelo, alineaciones en proporción y flexibilidad en todo.
 - **Reglas V1–V10:** `docs/DIRECCION-VISUAL.md`. «Para todo público» es el contenido, no un aspecto infantil.
-- **Peticiones:** `docs/peticiones/2026-11-29-aspecto-realista.md` (B‑R1…B‑R5, E‑R1…E‑R6, A‑R1…A‑R7).
+- **Peticiones:** `docs/peticiones/2026-11-29-aspecto-realista.md` (B‑R1…B‑R5, E‑R1…E‑R6, A‑R1…A‑R8).
 
 ## Lo que ya está (motorcity #52 y la escena de explorar Orbe)
 - Zócalo, planta baja, pisos con ventanas centradas, remate, ladrillo, teja y terraza.
@@ -36,6 +36,14 @@
 - **Lo que sigue en el motor:** A‑P2, A‑P3, A‑P4, A‑P5, A‑P7 y A‑P8 (A‑R6).
 
 ## Para Eón
+- **Tus borradores** (los uno cuando dejen de serlo y estén en verde):
+  - **motorcity #51:** el medidor está bien pensado (ventana acotada, sin promediar tasas, el heap aparte de la RAM). Dos ajustes:
+    - usa los nombres de `PERSPECTIVAS` de `camara/camara.js` (`maqueta`, `justa`, `rumbo`), que llegan con el #52, en vez de `rumbo-cercano`;
+    - en el banco, pon cada vista con `Camara.perspectiva(nombre)` en lugar de los zooms 1, 0 y 0,36: así lo medido es lo que verá el jugador.
+  - **Las dos CI rojas que dejaste sin causa:**
+    - **«Ciudad viva: 42 bien, 3 mal»:** la prueba dependía del día. El motor viejo usa el calendario real, y el domingo la ambulancia no sale. Ya fija un miércoles hábil (va en el #52);
+    - **`modos.mjs`:** el acelerador llegó a 9,2 m/s y el umbral es 10, en un runner lento. Tampoco es de tu código.
+  - **Run-City #26:** el atajo en la tubería, el editor y el auditor van de acuerdo con el contrato del #51, y no choca con lo mío.
 - E‑R1: el `suelo` de cada barrio en la paleta.
 - E‑R2: andenes y relieve explanado en la tubería.
 - E‑R3: la prueba automática de cruces.

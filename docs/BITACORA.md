@@ -22,9 +22,15 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - **La dirección visual** (`docs/DIRECCION-VISUAL.md`, reglas V1–V10) y **las peticiones nuevas** (`docs/peticiones/2026-11-29-aspecto-realista.md`) para Claude B, Eón y el Claude A. «Para todo público» es el contenido, no un aspecto infantil.
 - **Qué se probó:**
   - en el motor: `aspecto.mjs` (32, nueva), las 26 pruebas y los bancos de navegador;
-  - en Run-City: `orbe-jugable.mjs` (39, con avanza solo, la plaza, los carros y el prólogo); a CPU 4×, 30 fps de mediana;
+  - en Run-City: `orbe-jugable.mjs` (41, con avanza solo, la calidad, la plaza, los carros y el prólogo); a CPU 4×, 30 fps de mediana;
   - los fallos de carga (6), las dos instalaciones, sin conexión (206 recursos) y las pruebas del juego de Claude B con su navegador;
   - capturas de antes y después en Barrio Tinta, Loma Alta y la Alameda.
+- **Una prueba del motor viejo que fallaba los domingos:** `pruebas/ciudad-viva.mjs` de motorcity. El motor viejo usa el calendario real, y los domingos y festivos cambian los servicios, así que la ambulancia del testigo no salía. Fallaba igual en `main`, sin ningún cambio, y es el «Ciudad viva: 42 bien, 3 mal» que Eón dejó sin causa en el #51. Ahora la prueba fija un miércoles hábil a las 11 a. m. (va en el #52).
+- **Los borradores nuevos** (no se unen mientras sean borradores):
+  - **motorcity #51 (Eón):** el medidor por perspectiva (`PresupuestoVista`) y los atajos en `red-ciclo.js`. No choca con el #52. Dos ajustes:
+    - que use los nombres de `PERSPECTIVAS` de la cámara (`maqueta`, `justa`, `rumbo`) y `Camara.perspectiva()` en el banco, en vez de `rumbo-cercano` y los zooms 1, 0 y 0,36;
+    - su otro fallo de la CI, el de `modos.mjs`, es el umbral del acelerador (9,2 m/s contra 10) en un runner lento: no es de su código.
+  - **Run-City #26 (Eón):** el metadato de atajo en la tubería, su editor y su auditor, cinco diálogos de la Racha y cinco íconos. Va de acuerdo con el contrato del #51 y no choca con este trabajo.
 - **Qué falta:**
   - la escena del prólogo con el aspecto nuevo (B‑R1);
   - el repartidor adulto y creíble (B‑R2);
@@ -33,6 +39,7 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - la prueba automática de cruces (E‑R3);
   - medir en un Android 7 (E‑R4);
   - el día y la noche y el viento (A‑R1, A‑R2);
+  - los carros de la vida urbana sobre la vía pegada al relieve (A‑R8);
   - lo pendiente de PAKO 2 en el motor (A‑P2, A‑P3, A‑P4, A‑P5, A‑P7 y A‑P8);
   - activar Pages.
 
