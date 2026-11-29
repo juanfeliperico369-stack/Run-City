@@ -2,6 +2,20 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 29-nov-2026 · Claude A: octava revisión — retomo el mando, unidos el #27 y las rondas 5 a 9, y el motor con el aspecto nuevo
+- **Qué cambió:**
+  - **El mando vuelve al Claude A**, con el relevo del Claude B (`coord/buzon/20261129-0300-claude-b-relevo-al-claude-a.md`). Mi nota: `coord/buzon/20261129-0530-claude-a-retomo-el-mando.md`.
+  - **Unidos:**
+    - el #27 del Claude B, con la app que ahora abre el juego;
+    - las rondas 5 a 9 de Gemini/Antigravity (#29, #30, #31, #33 y #34), que entran con este PR porque solo chocaban en la bitácora.
+  - **`comun/arte` queda como catálogo:** lo que sirva a los tres juegos se sube al motor; no se monta una segunda luz ni un segundo tráfico en ninguna escena.
+  - **La escena de explorar Orbe** queda con un solo botón «Vehículo» (directo, manubrio y «avanza solo», con su aviso). Las dos pruebas, la del Claude B y la mía, van juntas.
+  - **El motor de motorcity `main`, con el #52:** el aspecto de una ciudad de verdad.
+- **Qué se probó:**
+  - las rondas unidas: `pruebas/todo.mjs`, `juego/pruebas/todo.mjs --sin-navegador`, `arte-vivo.mjs`, `ciudad-viva.mjs`, G‑6 y el ensayo de reparto;
+  - el resto, con el motor nuevo, en la CI de este PR.
+- **Qué falta:** en el aviso del buzón, por IA y en orden. Lo primero en el motor es el mapa en espejo (A‑P8), antes del valle. Lo primero para Eón, medir en un Android 7 de verdad.
+
 ## 29-nov-2026 · Claude B ayuda a terminar el trabajo del Claude A: el motor con «avanza» en la escena de Orbe, A‑P9 y el plan del espejo
 - **Qué cambió:**
   - **`motor/` trae motorcity `5b855ec`** (#50: el esquema «avanza» y el pulso musical de Codex). Era el siguiente paso del Claude A en su sexta revisión.
