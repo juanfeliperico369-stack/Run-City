@@ -36,10 +36,12 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - `centro-rendimiento.mjs` (de Eón; calidad baja, vista maqueta, CPU 4×): 28 llamadas de dibujo en el p95 (el tope es 45) y 181 000 triángulos;
   - `navegador.mjs` (Orbe), completa.
 - **La entrega al autor (APK y link):**
-  - **El armado no traía el valle:** `herramientas/construir-orbe.mjs` armaba la web y la APK sin `mundo/valle/llegada`, así que «✈ Volar al valle» no llevaba a ninguna parte. Ahora lo trae: son 349 archivos y 11,5 MB, y funciona también sin conexión.
-  - **Probado con el paquete armado:** de Orbe al Alto de Las Palmas, sin errores.
-  - **La APK de la CI** (89218c3) trae los 116 archivos del valle.
-  - **La vista previa web** va en una página privada del autor. Esa página no admite service worker, así que no funciona sin conexión.
+  - **El armado no traía el valle:** `herramientas/construir-orbe.mjs` armaba la web y la APK sin `mundo/valle/llegada`, así que «✈ Volar al valle» no llevaba a ninguna parte.
+  - **Para la entrega se armó con el valle de 500 m:** la APK de la CI (89218c3) trae sus 116 archivos, y la vista previa web va en una página privada del autor, que no funciona sin conexión.
+  - **Después se revirtió** (9b16c2c), por dos razones:
+    - el autor decidió un solo mundo del valle, el de 250 m del Claude A (`docs/REPARTO-F3.md`), y `mundo/valle/llegada/` se quita al pasar el #48 a ese mundo;
+    - con 11,5 MB en la caché sin conexión, en vez de 4,1, una de las dos corridas de `orbe-jugable` se pasó de tiempo esperando la carrera de la escena del motor. Al meter el mundo de 250 m en el paquete hay que cuidar ese peso.
+  - **La coordinación:** el Claude A pidió no crecer más el craqueo de 500 m (#48, 20:25). Las ciclorrutas que le sumé en esta ronda ya van en su craqueo de 250 m y se van con `mundo/valle/llegada/`. Lo del juego sí queda: la carrera, la taquilla, la neblina y lat/lon.
 - **Qué falta:**
   - B‑R1, cuando el #50 entre a `main`;
   - pasar el juego al mundo de 250 m cuando tenga Las Palmas (A‑F3‑3);
