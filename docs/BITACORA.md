@@ -42,7 +42,7 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 - **Qué falta:**
   - el aeropuerto de Rionegro en el Motor del Valle (pedido a quien lleve `motor-valle`);
   - los puentes con sus niveles (`alturas.json`);
-  - las ciclorrutas (`lanes`: hay 754 en `valle.json`);
+  - las ciclorrutas: son las 234 vías de tipo 5 de `vias.bin`, unos 123 km en todo el valle, y el craqueo todavía no las lleva. Los `lanes` de `valle.json` son carriles de carros, como corrigió Eón;
   - en qué se gastan las Hojas y los Créditos (decisión del autor, acto 2);
   - elegir la línea en las estaciones de transbordo (San Antonio);
   - B‑R1, cuando entre el #44 de Eón;
