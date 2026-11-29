@@ -229,11 +229,16 @@ function colorEdificio(o,pz){
   const h={};c.getHSL(h);return c.setHSL(h.h,Math.min(h.s,.36),Math.max(.36,Math.min(.8,h.l)));
 }
 const TEJA=new THREE.Color('#8a5442'),CONCRETO=new THREE.Color('#8e8a83');
-function edificioColor(o,dst,origen,max,color,suelo){
+/** El pie de un edificio (A‑P11): si su base de los datos queda apenas por encima del terreno más bajo de su huella (en la
+ *  ladera de abajo), el zócalo baja hasta ese terreno, 0,3 m enterrado, y ya no flota. Una base a más de 1,5 m es a propósito
+ *  (una pieza sobre otra, como la sede escalonada de EMSAY) y se respeta. */
+export function pieEdificio(base,pie){return fin(pie)&&base-pie>0&&base-pie<1.5?pie-0.3:base;}
+function edificioColor(o,dst,origen,max,color,suelo,pie){
   const t=fin(o.tono)?o.tono:((o.id?.length||7)*0.137)%1,estilo=ESTILOS_FACHADA[o.fachada]??(o.generico?ESTILOS_FACHADA.revoque:ESTILOS_FACHADA.revoque);
   const forma=o.techo||(o.generico?'terraza':'terraza'),techo=forma==='dos_aguas'?TEJA.clone().offsetHSL(((t*3.7)%1-.5)*.03,0,((t*9.1)%1-.5)*.08):CONCRETO.clone().lerp(color,.18);
-  const fach=[o.base_m-origen[1],o.base_m+o.altura_m-origen[1],Math.max(o.base_m,Math.min(o.base_m+o.altura_m-3,suelo))-origen[1],estilo+Math.min(.98,t)];
-  edificio(o,o.base_m,dst,origen,max,{color,techo,fach,forma,semilla:t});
+  const base=pieEdificio(o.base_m,pie);
+  const fach=[base-origen[1],o.base_m+o.altura_m-origen[1],Math.max(o.base_m,Math.min(o.base_m+o.altura_m-3,suelo))-origen[1],estilo+Math.min(.98,t)];
+  edificio(o,base,dst,origen,max,{color,techo,fach,forma,semilla:t});
 }
 /* los árboles: dos formas facetadas (copa redonda y pino), con el tronco, en instancias */
 let ARBOLES=null;
@@ -358,7 +363,7 @@ export class MundoSectores {
       if(p.tipo==='suelo')g=mallaRelieve(p.s,this.origen,this.maxVerticesLote);
       else if(p.tipo==='edificio'){
         const dst={p:[],c:[],f:[],w:[]};
-        for(const v of p.partes)edificioColor(v,dst,this.origen,this.maxVerticesLote,colorEdificio(v,pz),this._sueloDe(v));
+        for(const v of p.partes)edificioColor(v,dst,this.origen,this.maxVerticesLote,colorEdificio(v,pz),this._sueloDe(v),this._pieDe(v));
         g=geometria(dst.p);g.setAttribute('color',new THREE.Float32BufferAttribute(dst.c,3));g.setAttribute('aFachada',new THREE.Float32BufferAttribute(dst.f,4));g.setAttribute('aPared',new THREE.Float32BufferAttribute(dst.w,2));
       }else{
         const dst={p:[],v:[]},terreno=(x,z)=>this.altura(x,z),cebra=n=>n.cruce==='semaforo'||n.cruce==='cebra';
@@ -415,6 +420,13 @@ export class MundoSectores {
     if(fin(o.suelo_m))return o.suelo_m;
     let s=-Infinity;for(const [x,z] of o.huella){const h=this.altura(x,z);if(fin(h))s=Math.max(s,h);}
     return fin(s)?s:o.base_m+0.3;
+  }
+  /** El terreno más bajo bajo la huella (sus esquinas y tres puntos por lado); lo genérico ya trae su base enterrada. */
+  _pieDe(o){
+    if(o.generico)return NaN;
+    let s=Infinity;const H=o.huella;
+    for(let i=0;i<H.length;i++){const a=H[i],b=H[(i+1)%H.length];for(const t of [0,.25,.5,.75]){const h=this.altura(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t);if(fin(h))s=Math.min(s,h);}}
+    return s;
   }
   altura(x,z){
     // Preferir el suelo visible de celda semiabierta; el borde externo es válido.

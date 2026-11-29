@@ -2,6 +2,61 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 29-nov-2026 · Claude B termina lo que le faltó al Claude A: el #56 unido, los carros apoyados en la vía en la escena de Orbe y el juego sin `vTope`
+- **Por qué:** el autor pidió «termina también lo que no logró completar Claude A, y entrégame el APK y el link».
+- **Qué cambió:**
+  - **motorcity #56 unido** (`f77053f`), con sus 5 comprobaciones en verde. Trae:
+    - el carro de verdad apoyado en la vía que se ve (A‑R8);
+    - ningún edificio de los datos flota (A‑P11);
+    - el #53 del Claude B (A‑P9 y el plan del espejo), que GitHub marcó como unido.
+  - **`motor/` trae `f77053f`.** La escena de explorar Orbe (`juego/orbe/orbe.js`) le pasa a los carros el suelo que pisa el jugador, como dejó escrito el Claude A en el #56, y mide cuadro a cuadro el más hundido.
+  - **`juego/src/jugador.js`:** sale el rodeo `vTope`, porque el paso del motor ya baja suave por encima del máximo.
+  - **`main` (#36) unido en la rama:** solo chocaba la bitácora.
+- **Qué se probó:**
+  - `pruebas/orbe-jugable.mjs`: 43 pruebas, con la nueva (en 120 cuadros, ningún carro queda bajo la vía que se ve), y la versión armada sin conexión;
+  - la sensación arcade del § 12, igual con los dos pasos;
+  - `traer-motor --comprobar` (f77053f).
+  - El link publicado abre y se juega (en Chromium: carga Orbe, sin errores) y el APK de `main` coincide con la huella del artefacto de la CI.
+- **Qué falta del Claude A:**
+  - A‑P8, el mapa en espejo, antes del valle;
+  - subir al motor el ambiente (A‑P10), la arquitectura por bandas (A‑P11 completa) y el suelo con detalle (A‑P16);
+  - el presupuesto por sector (A‑P12) y la resolución dinámica (A‑P14).
+  - El orden está en su aviso del buzón (`20261129-0530`).
+
+## 29-nov-2026 · Claude B ayuda a Eón con Orbe II: el territorio armado como un mundo que se puede recorrer (prototipo, `?mundo=orbe-ii`)
+- **Por qué:** el autor pidió «ayuda también a ChatGPT con la expansión que está haciendo para hacerlo más rápido y bien hecho». Va en un PR hacia la rama de Eón (#35), sin editarla.
+- **Qué cambió:**
+  - **O2‑B1:**
+    - `juego/src/indice-sectores.js`: el mundo del juego busca los sectores en el índice, con cualquier rejilla (`J-N4`), y ya no supone 6 × 4;
+    - el guardado de Orbe II va aparte (`runcity.v1.orbe-ii`) y arranca de una copia del de hoy.
+  - **El mundo:**
+    - `mundo/orbe/expansion-v2/generar.mjs` arma los 94 sectores con tierra;
+    - `validar-mundo.mjs` comprueba que es reproducible, que lo de hoy sigue intacto, la rasante, los cruces y el alcance de las vías, las playas, la tierra y el agua.
+  - **Brisamar (O2‑B2):** la cuadrícula, el mercado, la Casa de la Radio, el faro, el muelle de madera y el Paseo de la Brisa.
+  - **Las playas (O2‑B3):**
+    - la Brisa y Punta Sal, con la arena en el relieve;
+    - palmeras, sombrillas con silla, duchas, torres de salvavidas y botes. Los modelos nuevos están en `comun/modelos/ciudad.js`;
+    - el deco tropical en pastel.
+  - **El juego:**
+    - `?mundo=orbe-ii` abre el prototipo. Si la versión armada no lo trae, sigue en el Orbe de hoy;
+    - `RUN_CITY.mundo` y `barrioNombre` quedan para las pruebas.
+  - **La CI:** el flujo de Eón suma los trabajos `mundo` y `navegador`, y `juego/pruebas/todo.mjs` suma el índice y Orbe II.
+- **Qué se probó:**
+  - **Orbe II:**
+    - 19,04 km² de tierra seca medida y 0,09 km² de agua nueva;
+    - Brisamar a 5,31 km del Kilómetro Cero por las vías;
+    - 328 tramos sin cruces sin nodo y las vías a 0,3 m del terreno como mucho;
+    - las playas, del 99 al 100 % de arena.
+  - **En el navegador (`juego/pruebas/orbe-ii.mjs`, sin teletransportes):**
+    - el guardado aparte, Brisamar y el muelle (841 m en 87 s de juego) con su vuelta;
+    - 29 000 triángulos y 27 llamadas de dibujo en el muelle.
+  - **Lo de siempre:** `juego/pruebas/todo.mjs`, `navegador.mjs`, `pruebas/todo.mjs`, `comentarios-tragados`, `traer-motor --comprobar` y el `validar.mjs` de Eón.
+- **Qué falta:**
+  - las actividades de Brisamar y las escenas de llegada (B2);
+  - la gente con ropa de playa (B3, con B‑R2);
+  - el modo avión cuando se integre (B4);
+  - lo que el prototipo decidió por su cuenta y que Eón debe revisar en el territorio: el arranque del RC‑01 y el muelle y Punta Sal en la orilla. Está en `docs/orbe/ORBE-II-PROTOTIPO.md`.
+
 ## 29-nov-2026 · Claude A: octava revisión — retomo el mando, unidos el #27 y las rondas 5 a 9, y el motor con el aspecto nuevo
 - **Qué cambió:**
   - **El mando vuelve al Claude A**, con el relevo del Claude B (`coord/buzon/20261129-0300-claude-b-relevo-al-claude-a.md`). Mi nota: `coord/buzon/20261129-0530-claude-a-retomo-el-mando.md`.

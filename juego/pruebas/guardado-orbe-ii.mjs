@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import * as G from '../src/guardado.js';
+const store=new Map(),almacen={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)};
+const original={paginas:31,estrellas:5,pos:[1350,1099],prologoVisto:true,prologo:{mision:2,paso:1,contador:3,terminado:false},racha:{record:45,partidas:7,tutorial:true}};
+store.set(G.CLAVE,JSON.stringify(original));
+G.ranura('orbe-ii');const migrado=G.cargar(almacen);
+assert.equal(migrado.paginas,31);assert.equal(migrado.prologoVisto,true);assert.deepEqual(migrado.prologo,original.prologo);assert.deepEqual(migrado.racha,original.racha);
+migrado.pos=[4610,3620];migrado.paginas=32;assert.ok(G.guardar(migrado,almacen));assert.deepEqual(JSON.parse(store.get(G.CLAVE)),original);
+const nuevo=G.cargar(almacen);assert.equal(nuevo.paginas,32);assert.deepEqual(nuevo.pos,[4610,3620]);assert.deepEqual(nuevo.prologo,original.prologo);assert.deepEqual(nuevo.racha,original.racha);
+G.ranura();assert.deepEqual(G.cargar(almacen).pos,original.pos);
+G.ranura('orbe-ii');store.set(G.CLAVE+'.orbe-ii',JSON.stringify({prologo:{mision:'roto'},racha:{record:null}}));const saneado=G.cargar(almacen);assert.equal(saneado.prologo.mision,0);assert.equal(saneado.racha.record,0);
+console.log('✓ Migración y persistencia de prólogo, Racha, monedas y posición; ranura histórica intacta.');

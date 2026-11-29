@@ -56,9 +56,11 @@ export class VidaUrbana{
   this.reloj=t;this.actual=pasoProtegidoJugador(this.sim,dt,jugador,{verde:n=>permisoSemaforo(this.red.nodos,t,n),libre,autorizarPaso});
   return this.actual;
  }
- dibujar({x,z,radio=250}){
+ // `suelo(x, z, yRef)`, opcional: la altura de la vía que se ve en ese punto (en Orbe, mundo/superficie.js). Con él, los
+ // carros se apoyan en la vía pegada al relieve y se inclinan con la pendiente (A-R8); sin él, van por la rasante.
+ dibujar({x,z,radio=250,suelo=null}){
   if(this.cerrada)throw Error('Vida urbana cerrada');
-  const coches=this.coches.actualizar(this.actual.actores,{x,z,radio});
+  const coches=this.coches.actualizar(this.actual.actores,{x,z,radio,suelo});
   const senales=this.senales.actualizar(this.reloj);
   return {coches,senales,adoquin:this.adoquin?.vertices??0,muebles:this.muebles.piezas.length,obstaculos:this.obstaculos.length};
  }
