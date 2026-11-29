@@ -7,6 +7,8 @@ export const BASE = Object.freeze({
   estrellas: 0, logros: [], cosComprados: [],   // las estrellas: el prestigio de Orbe (decisión del autor del 28-nov); los logros ya premiados
   cos: { casco: 'h0', ropa: 'r0', pintura: 'p0', piel: 's0', pelo: 'k0' },
   perdidas: [], pistas: [], entregas: 0, distancia_m: 0,
+  prologoVisto: false, prologo: { mision: 0, paso: 0, contador: 0, terminado: false },
+  racha: { record: 0, partidas: 0, tutorial: false },
   ajustes: { palanca: 'flotante', tamano: 116, opacidad: 0.82, zurdo: false, sonido: true, menosMovimiento: false, calidad: 'auto', seguirSola: false, manejo: 'libre', escalaUi: 1, sensibilidadCamara: 1, invertirCamara: false, autoAlSubir: false, perspectiva: 'maqueta', hora: 'ciclo', clima: 'cambia' },
   hora: 7.5,   // la hora de Orbe (el día sigue donde quedó)
   pos: null, creado: 0
@@ -17,7 +19,7 @@ function mezclar(base, dato) {
   if (base === null) return Array.isArray(dato) && dato.length === 2 && dato.every(Number.isFinite) ? dato : null;
   return typeof dato === typeof base && (typeof dato !== 'number' || Number.isFinite(dato)) ? dato : base;
 }
-/* la ranura: el mundo de prueba (Orbe II, ?mundo=orbe-ii) guarda aparte, en «runcity.v1.orbe-ii», para que el guardado de
+/* la ranura: Orbe II guarda aparte, en «runcity.v1.orbe-ii», para que el guardado de
    hoy nunca reciba una posición de la tierra nueva. La primera vez arranca de una copia del de hoy: las mismas coordenadas
    valen en los dos mundos, porque lo de hoy no se movió (O2‑B1: migrar el guardado sin mover lo de hoy) */
 let ranuraActual = '';
