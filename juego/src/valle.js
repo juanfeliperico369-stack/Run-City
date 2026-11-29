@@ -94,9 +94,10 @@ export class Valle {
   /* la estación más cercana a menos de 40 m, o null */
   estacionCerca(x, z) { let m = null, d = 40; for (const s of this.estaciones) { const k = Math.hypot(x - s.posicion[0], z - s.posicion[1]); if (k < d) { d = k; m = s; } } return m; }
   /* la taquilla: los viajes que salen de aquí (cada línea de la estación, en los dos sentidos). Una estación de varias líneas
-     (San Antonio) son varias entradas del índice con el mismo nombre, a menos de 60 m */
+     (San Antonio) son varias entradas del índice con el mismo nombre, a menos de 120 m: en San Antonio la parada del tranvía
+     queda a 67 m de la del Metro, y el transbordo se hace caminando */
   opciones(est) {
-    const aqui = this.estaciones.filter(s => s.nombre === est.nombre && Math.hypot(s.posicion[0] - est.posicion[0], s.posicion[1] - est.posicion[1]) < 60), out = [];
+    const aqui = this.estaciones.filter(s => s.nombre === est.nombre && Math.hypot(s.posicion[0] - est.posicion[0], s.posicion[1] - est.posicion[1]) < 120), out = [];
     for (const s of aqui) {
       const misma = this.estaciones.filter(t => t.linea === s.linea).sort((a, b) => a.orden - b.orden), i = misma.indexOf(s);
       for (const paso of [1, -1]) { const d = misma[i + paso]; if (d) out.push({ desde: s, hasta: d, linea: s.linea, paso, texto: (s.linea === 'T' ? 'Tranvía' : 'Línea ' + s.linea) + ' → ' + d.nombre }); }
