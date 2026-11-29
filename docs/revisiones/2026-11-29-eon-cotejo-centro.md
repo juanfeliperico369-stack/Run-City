@@ -3,3 +3,5 @@ Firma documental: Eón. Continúa auditor de Codex #23. Fuente fija Motor del Va
 
 
 CI 46217164054: cuatro pruebas sintéticas aprobadas; descarga de ambas fuentes del motor aprobada; Overpass HTTP 406. La documentación https://wiki.openstreetmap.org/wiki/Overpass_API pide identificar el cliente. Se corrige User-Agent explícito de Run City y se elimina el reintento automático. No eludir restricciones del servicio. Nueva consulta pendiente; si falla, conservar evidencia y usar snapshot OSM obtenido con autorización o descarga pública. Firma Eón.
+
+CI 46217234416: el segundo intento no conectó a overpass-api.de (curl 7, no rechazo de consulta); para esta auditoría única se selecciona la instancia pública documentada de Private.coffee (https://overpass.private.coffee/api/interpreter; términos: https://osm.hpi.de/overpass/), identificando cliente y archivando URL, sin reintentos ni rotación automática. Si tampoco responde, aceptar snapshot local fechado; no continuar consultando servidores en bucle. Firma Eón.
