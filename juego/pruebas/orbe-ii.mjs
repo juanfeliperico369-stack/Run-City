@@ -17,6 +17,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 import { servir } from '../herramientas/servidor.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -144,13 +145,14 @@ async function conducir(p, cerrarPaneles, destino, radio, polilinea = null, limi
 /* ---- 5. la capital y el pueblo, ida y vuelta (--largo) ---- */
 /* la ruta por las vías con todos los sectores armados (Dijkstra sobre los tramos), como polilínea para el piloto */
 function rutaPorVias(desde, hasta) {
-  const dir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../../mundo/orbe/expansion-v2/ciudad');
+  const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../mundo/orbe/expansion-v2/ciudad');
   const I = JSON.parse(fs.readFileSync(path.join(dir, 'indice.json'), 'utf8')), nodos = new Map(), ady = new Map();
   for (const e of I.sectores) { const s = JSON.parse(fs.readFileSync(path.join(dir, e.url), 'utf8')); for (const n of s.nodos) nodos.set(n.id, n.posicion); for (const t of s.tramos) if (t.red === 'vial') { let L = 0; for (let k = 1; k < t.puntos.length; k++) L += Math.hypot(t.puntos[k][0] - t.puntos[k - 1][0], t.puntos[k][1] - t.puntos[k - 1][1]); for (const [u, v, pts] of [[t.desde, t.hasta, t.puntos], [t.hasta, t.desde, [...t.puntos].reverse()]]) { if (!ady.has(u)) ady.set(u, []); ady.get(u).push({ v, L, pts }); } } }
   const cerca = q => { let m = null, d = Infinity; for (const [id, pp] of nodos) if (ady.has(id)) { const k = Math.hypot(pp[0] - q[0], pp[1] - q[1]); if (k < d) { d = k; m = id; } } return m; };
   const a = cerca(desde), z = cerca(hasta), D = new Map([[a, 0]]), de = new Map(), abiertos = new Set([a]);
   while (abiertos.size) { let u = null, f = Infinity; for (const x of abiertos) if (D.get(x) < f) { f = D.get(x); u = x; } if (u === z) break; abiertos.delete(u); for (const e of ady.get(u) || []) if (f + e.L < (D.get(e.v) ?? Infinity)) { D.set(e.v, f + e.L); de.set(e.v, { u, pts: e.pts }); abiertos.add(e.v); } }
-  const out = []; let c = z; while (c !== a) { const s = de.get(c); out.unshift(...s.pts.slice(1)); c = s.u; } out.unshift(nodos.get(a)); out.push(hasta);
+  assert.ok(a && z && Number.isFinite(D.get(z)), 'no hay ruta vial entre origen y destino');
+  const out = []; let c = z; while (c !== a) { const s = de.get(c); assert.ok(s, 'ruta vial incompleta en ' + c); out.unshift(...s.pts.slice(1)); c = s.u; } out.unshift(nodos.get(a)); out.push(hasta);
   return { puntos: out, largo: Math.round(D.get(z)) };
 }
 async function capitalPueblo() {
@@ -165,6 +167,8 @@ async function capitalPueblo() {
   for (const [de, a, nombre] of [[KM0, PLAZA, 'la ida, del Kilómetro Cero a la Plaza del Viento'], [PLAZA, KM0, 'la vuelta, de la Plaza del Viento al Kilómetro Cero']]) {
     const e0 = await p.evaluate(() => window.RUN_CITY.estado()), r = rutaPorVias([e0.x, e0.z], a);
     const t = await conducir(p, cerrar, a, 45, r.puntos, 900000);
+    assert.ok(r.largo >= 4500 && t.recorrido >= 4000, 'recorrido interurbano demasiado corto: ' + JSON.stringify({ ruta_m:r.largo, recorrido_m:t.recorrido }));
+    assert.ok(t.sectores > 4, 'el viaje largo no cargó suficientes sectores: ' + t.sectores);
     await foto(p, 'orbe-ii-largo-' + (a === PLAZA ? 'ida' : 'vuelta'));
     console.log(`✓ ${nombre}: ${t.recorrido} m por las vías (la ruta mide ${r.largo} m) en ${t.juego_s} s de juego (${t.pared_s} s de reloj), media ${(t.recorrido / Math.max(1, t.juego_s)).toFixed(1)} m/s, tope ${t.vmax} m/s, ${t.sectores} sectores cargados por el camino`);
   }

@@ -1,9 +1,10 @@
 name: Orbe II · contrato territorial
 on:
   pull_request:
-    paths: ['mundo/orbe/expansion-v2/**','mundo/orbe/ciudad/**','juego/src/**','juego/pruebas/orbe-ii.mjs','comun/**','herramientas/construir-orbe.mjs','herramientas/pwa/**','pruebas/orbe-offline.mjs','.github/workflows/orbe-ii.yml']
+    paths: ['mundo/orbe/**','juego/**','motor/**','comun/**','herramientas/**','pruebas/**','.github/workflows/orbe-ii.yml']
   push:
-    branches: ['ia/eon/orbe-ii-republica-insular']
+    branches: ['main','ia/eon/orbe-ii-republica-insular']
+    paths: ['mundo/orbe/**','juego/**','motor/**','comun/**','herramientas/**','pruebas/**','.github/workflows/orbe-ii.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -24,7 +25,12 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 22}
       - run: node mundo/orbe/expansion-v2/validar-mundo.mjs
-      - run: node mundo/orbe/expansion-v2/inventario.mjs
+      - run: node mundo/orbe/expansion-v2/inventario.mjs "$RUNNER_TEMP/inventario-orbe-ii.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: inventario-orbe-ii
+          path: ${{ runner.temp }}/inventario-orbe-ii.json
+          if-no-files-found: error
   # y en el navegador: el guardado aparte, Brisamar, el viaje al muelle y la vuelta (?mundo=orbe-ii, sin teletransportes)
   navegador:
     runs-on: ubuntu-latest
@@ -73,7 +79,7 @@ jobs:
           path: build-orbe/
           retention-days: 14
   recorrido-largo:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
