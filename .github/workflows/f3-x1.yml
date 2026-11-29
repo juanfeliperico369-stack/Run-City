@@ -12,6 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Auditar red real del Centro
         run: |
+          python3 -B mundo/tuberia/valle/osm_api.py --prueba
           python3 -B mundo/tuberia/valle/auditar_x1.py mundo/valle/ciudad "$RUNNER_TEMP/x1"
           python3 -B - "$RUNNER_TEMP/x1/informe-x1.json" <<'PY'
           import json,sys
@@ -32,7 +33,7 @@ jobs:
   cotejo_externo:
     if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.ref == 'ia/eon/f3-x1-auditoria-android'
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 8
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
@@ -47,6 +48,9 @@ jobs:
             fi
             rm -f "$RUNNER_TEMP/osm-centro.json"
           done
+          if ! test -s "$RUNNER_TEMP/osm-centro.json"; then
+            python3 -B mundo/tuberia/valle/osm_api.py mundo/valle/ciudad/indice.json "$RUNNER_TEMP/osm-centro.json"
+          fi
           test -s "$RUNNER_TEMP/osm-centro.json"
           python3 -B mundo/tuberia/valle/auditar_x1.py mundo/valle/ciudad "$RUNNER_TEMP/x1-osm" --osm "$RUNNER_TEMP/osm-centro.json"
           python3 -B - "$RUNNER_TEMP/x1-osm/informe-x1.json" <<'PY'

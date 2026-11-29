@@ -14,3 +14,6 @@ La ejecución 46292916969 detectó 87 de 88 entradas sin dependencias necesarias
 
 ## Relevo posterior
 Run 46293084079: el mock usaba una flecha como constructor Function, de modo que `new` lanzaba TypeError, no SyntaxError. Se usa constructor real y se verifica además que un error genérico siga siendo arranque. Run 46293084084: API35 verde, API24 ni siquiera compiló por HTTP 429 de Maven Central. Un solo APK verificable SHA256 se distribuye a los dos emuladores; caché Gradle y reintento acotado sólo ante 429. No se modifica la exigencia jugable de API35 ni el contrato de aviso API24. Firma Eón.
+
+## Cotejo externo: alternativa API cartográfica
+Run 46294323144 aprobó la red local (cero dependencias ausentes, 20 + 20 controles), pero los dos servidores Overpass devolvieron 502 y timeout. Se agrega una consulta de respaldo a la API pública OSM 0.6 en cuatro teselas acotadas, secuenciales, sin reintentos; convierte XML a geometría del auditor y descarta etiquetas ajenas, usuarios y datos personales de edición. La fecha de adquisición se distingue de la fecha base Overpass. La CI prueba deduplicación y rechazo de geometría incompleta. El cotejo externo aún necesita respuesta efectiva.

@@ -90,7 +90,7 @@ def cotejo(puntos,osm,tipo):
             rows.append({**p,'osm':None,'distancia_m':None,'en_umbral_20m':False,'confianza':'sin candidato elegible'});continue
         d,typ,ident,tags=min(opts,key=lambda v:v[:3])
         rows.append({**p,'osm':{'type':typ,'id':ident,'tags':tags},'distancia_m':round(d,2),'en_umbral_20m':d<=20,'confianza':'proximidad; no certifica identidad, accesibilidad ni cruce'})
-    return {'fecha_osm':fecha,'puntos':rows,'en_umbral':sum(x['en_umbral_20m'] for x in rows)}
+    return {'fecha_osm':fecha,'tipo_fecha':osm.get('osm3s',{}).get('timestamp_tipo','base_overpass'),'puntos':rows,'en_umbral':sum(x['en_umbral_20m'] for x in rows)}
 def run(carpeta,raw=None,osm=None):
     idx=json.loads((carpeta/'indice.json').read_text()); ss=[json.loads((carpeta/x['url']).read_text()) for x in idx['sectores']]
     ns={n['id']:n for s in ss for n in s['nodos']};ts=[t for s in ss for t in s['tramos']];cs=[t for t in ts if t['red']=='ciclovia']
