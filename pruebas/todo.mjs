@@ -19,6 +19,9 @@ const pasos = [
   [process.env.PYTHON || 'python3', ['-B', '-m', 'unittest', 'discover', '-s', 'pruebas', '-p', 'test_mobiliario_orbe.py', '-v']],
   [process.execPath, ['pruebas/sintaxis-juego.mjs']],
   [process.execPath, ['pruebas/vehiculos-partida.mjs']],
+  [process.execPath, ['pruebas/racha-catalogo.mjs']],
+  [process.execPath, ['pruebas/atajos-orbe.mjs']],
+  [process.execPath, ['pruebas/inventario-ciudad.mjs']],
 ];
 for (const [comando, args] of pasos) {
   const resultado = spawnSync(comando, args, { cwd, stdio: 'inherit' });

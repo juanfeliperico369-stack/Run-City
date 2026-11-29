@@ -2905,3 +2905,23 @@ CI G-7 46183851423 verde: 8 estados por variante; sin errores de consola, botone
 Se confirma nueva compilación central [46186616884](https://github.com/juanfeliperico369-stack/Run-City/actions/runs/46186616884) verde, [ZIP web](https://github.com/juanfeliperico369-stack/Run-City/actions/runs/46186616884/artifacts/15279573800) 1.153.063 B, [APK debug compilada](https://github.com/juanfeliperico369-stack/Run-City/actions/runs/46186616884/artifacts/15279678386) 4.783.467 B (no acredita instalación ni juego en emulador o móvil), [capturas](https://github.com/juanfeliperico369-stack/Run-City/actions/runs/46186616884/artifacts/15280001747). Estos son artefactos de main del trabajo integrado, no contienen nuestro prototipo opcional. PR #22 es propuesta revisable, no fusionada por Eón. 
 
 **Firma documental: Eón — relevo Gemini/Antigravity y ChatGPT/Codex.**
+
+
+## Relevo adicional · E-P2/E-P5 (28-nov-2026)
+
+# Relevo PAKO 2 · E-P2/E-P5
+
+**Firma documental: Eón.** Base 9f014cc167c013d4a709c0f5777c426f65b02ffb. Se valida el metadato opcional de atajo (tipo/recompensa) sin relajar la geometría existente y se añaden cuatro grupos de pruebas al conjunto test_sectores.py que ya ejecuta pruebas/todo.mjs. Adenda HUD reconciliada con #25: sólo páginas en Orbe, señalización 3D y modo Racha independiente. No se editan mapas, juego/, motor/ ni main. Recompensa 1–3 es una propuesta de contrato; no altera la economía ni se paga por cruzar una arista. CI pendiente al publicar; no se afirma prueba local ni Android. Claude B puede consumir este contrato después de revisión y demostrar dos atajos reales por barrio; comprobar editor/RCS1 y runtime antes de cerrar E-P2. E-P3/E-P4/E-P6/E-P8 quedan pendientes de integración o auditoría.
+
+
+### E-P6/E-P8 · Guion e iconografía
+
+Se copiaron tres líneas del catálogo de Racha de Claude B (#25, d12ba9c) sin reescribirlas, más dos propuestas de Gómez y Rosalba para el valle (sin promesas de nuevas monedas ni efectos). Cinco fuentes SVG originales en docs/arte/racha, a 48 px, sin texto/logos, vinculadas a los IDs reales iman, brisa, tiempo, escudo, goma. Se agrega prueba estructural al runner general. No se cambia runtime. G-7 visual de iconos y aceptación en navegador pendientes. Referencias comprobadas: README de RunRunZero (17 vehículos y 112 páginas), BicicletasUno (9 oficios, 27 turnos), MetroZero (modos ciudad libre y transporte; mapa OSM/SRTM). No se alteran esos repositorios. Firma documental: Eón.
+
+
+## 28-nov-2026 · Auditor de alternativas ciclistas (Eón)
+- PR #26: CI anterior c9b180c, seis ejecuciones aprobadas. Auditor de candidatos sobre la ciudad jugada por Claude B, excluye arista, compara distancia y devuelve desvío explícito; no etiqueta automáticamente ni modifica mapa. Umbrales provisionales 30 m/1,25. Prueba sintética y mapa real en runner general. Nueva CI pendiente.
+
+
+## 28-nov-2026 · Inventario territorial reproducible de Orbe (Eón)
+- Lectura de 24 sectores de la ciudad jugable, área de costa 4,855828 km² dentro de 6 km² de caja, inventario métrico, tipos, vías y pendientes; informe en docs/revisiones/2026-11-28-eon-inventario-ciudad.md. Se distingue #27–#34 del mapa integrado, y E-P12 queda con inventario previo, no nueva geometría. Prueba de coherencia contra resumen y presupuesto en runner general. CI pendiente; no se toca main, juego/ ni motor/.

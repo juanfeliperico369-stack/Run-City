@@ -322,5 +322,35 @@
     "personaje": "Capitana Cometa",
     "texto": "Cuando ganes quince duelos limpios en la ciclovía, pasa por el Puerto Nórdico: mi Jetpack tiene cuatro impulsos en el aire esperando por ti.",
     "escena": "orbe_saludo_cometa"
+  },
+  {
+    "id": "racha_01",
+    "personaje": "Editora de EMSAY",
+    "texto": "Cuando veas un aro azul de pie en la calle, pasa por dentro para recoger un lote urgente y sigue la flecha que flota junto a ti hasta el aro dorado.",
+    "escena": "orbe_tutorial_racha"
+  },
+  {
+    "id": "racha_02",
+    "personaje": "Editora de EMSAY",
+    "texto": "Cada entrega suma a tu racha: asegura tus páginas en un buzón verde o encadena otra entrega para multiplicar el premio. Si el reloj de cierre llega a cero, se pierde lo que no aseguraste. ¡Tú decides cuándo parar!",
+    "escena": "orbe_tutorial_racha"
+  },
+  {
+    "id": "racha_03",
+    "personaje": "Señor Lugares (radio)",
+    "texto": "Un secreto de conocedor: las avenidas son para los turistas. Corta por las plazas, los muelles y los pasillos entre contenedores si quieres romper récords.",
+    "escena": "orbe_consejo_atajos"
+  },
+  {
+    "id": "racha_04",
+    "personaje": "Gómez",
+    "texto": "En el valle tienes más de un camino. Escoge una ruta que puedas recorrer con seguridad, respeta los cruces y guarda tus páginas cuando necesites descansar.",
+    "escena": "valle_tutorial_racha"
+  },
+  {
+    "id": "racha_05",
+    "personaje": "Rosalba",
+    "texto": "Un buen repartidor sabe cuándo seguir y cuándo cerrar la edición. Si ya tienes una buena racha, busca el buzón verde y asegura tus páginas.",
+    "escena": "valle_racha_transporte"
   }
 ]

@@ -14,6 +14,7 @@ import { CIUDAD } from '../../comun/modelos/ciudad.js';
 import { HITOS } from '../../comun/modelos/hitos.js';
 import { texturaFachada, texturaSuelo } from './texturas.js';
 import { armarEdificio } from '../../comun/modelos/arquitectura.js';
+import { indexarSectores } from './indice-sectores.js';
 
 const Zs = z => -z;
 export function dentro(p, pol) { let r = false; for (let i = 0, j = pol.length - 1; i < pol.length; j = i++) { const a = pol[i], b = pol[j]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) r = !r; } return r; }
@@ -123,6 +124,8 @@ function alturasTramo(t, h0) { const pts = t.puntos; let acc = 0; const out = [[
 /* las especies de los árboles de la calle (comun/modelos/ciudad.js): frondoso, samán, guayacán amarillo, guayacán rosado
    y mango; los guayacanes, que florecen en las calles de Medellín, son los menos para que destaquen */
 const especie = r => { const v = r(); return v < 0.42 ? 0 : v < 0.62 ? 1 : v < 0.75 ? 2 : v < 0.86 ? 3 : 4; };
+/* los tonos del deco tropical (originales: menta, coral, arena, cielo, hueso, guayaba y lima) */
+const PASTEL = ['#bfe3d0', '#f2c6b4', '#f6e3a1', '#c9dcef', '#f4f0e6', '#eab8c8', '#d9eab0'];
 const DECORADO = { tree: 'arbol', pine: 'pino', bush: 'arbusto', lamp: 'poste', bench: 'banca', bill: 'valla', palm: 'palmera', parasol: 'sombrilla', fence: 'cerca', coffee: 'cafetal' };
 const ANCHO_SECTOR = 500;
 
@@ -152,10 +155,11 @@ export class MundoOrbe {
   async iniciar() {
     const r = await fetch(this.base + 'indice.json'); this.indice = await r.json();
     this.barrios = this.indice.barrios || [];
+    this.idx = indexarSectores(this.indice, ANCHO_SECTOR);   // los sectores del índice, sin suponer 6 × 4 (Orbe II)
     return this.indice;
   }
   /* ---- consultas ---- */
-  idSector(x, zs) { const i = Math.floor(x / ANCHO_SECTOR), j = Math.floor(zs / ANCHO_SECTOR); if (i < 0 || i > 5 || j < 0 || j > 3) return null; return 'ABCDEF'[i] + (4 - j); }
+  idSector(x, zs) { const e = this.idx && this.idx.sectorEn(x, zs); return e ? e.id : null; }
   barrioEn(x, zs) { return this.barrios.find(b => dentro([x, zs], b.poligono)) || null; }
   zonaEn(x, zs) { const b = this.barrioEn(x, zs); return this.zonas.zonas[b ? b.zona : 0]; }
   enIsla(x, zs) { return dentro([x, zs], this.indice.costa); }
@@ -276,12 +280,11 @@ export class MundoOrbe {
         if (performance.now() - t0 > presupuestoMs) break;
       }
     }
-    for (const [id, g] of this.sectores) { const e = this.indice.sectores.find(s => s.id === id); if (Math.hypot(e.x - x, e.z - zs) > this.radio + 700) this._liberar(id); }
+    for (const [id, g] of this.sectores) { const e = this.idx.porId.get(id); if (!e || Math.hypot(e.x - x, e.z - zs) > this.radio + 700) this._liberar(id); }
     /* los detalles de las fachadas: solo en el sector del jugador y los que quedan a menos de 160 m de su borde; los
        fantasmas, a menos de 130 m (la cámara nunca está más lejos del jugador) */
     for (const [id, g] of this.sectores) {
-      const i = 'ABCDEF'.indexOf(id[0]), j = 4 - Number(id[1]), x0 = i * ANCHO_SECTOR, z0 = j * ANCHO_SECTOR;
-      const dx = Math.max(x0 - x, 0, x - (x0 + ANCHO_SECTOR)), dz = Math.max(z0 - zs, 0, zs - (z0 + ANCHO_SECTOR)), d = Math.hypot(dx, dz);
+      const d = this.idx.distanciaA(id, x, zs);
       if (g.userData.fachadas) g.userData.fachadas.visible = d < 160;
       for (const f of g.userData.fantasmas || []) f.visible = d < 130;
     }
@@ -393,8 +396,9 @@ export class MundoOrbe {
         const caja = [Math.min(...o.huella.map(p => p[0])), Math.min(...o.huella.map(p => p[1])), Math.max(...o.huella.map(p => p[0])), Math.max(...o.huella.map(p => p[1]))];
         this._agregar(this.rejObs, { huella: o.huella, base: o.base_m, alto: o.altura_m, caja, id: o.id }, caja[0], caja[1], caja[2], caja[3]); this.nObs = (this.nObs || 0) + 1;
         if (o.hito && (HITOS[o.id] || o.id.startsWith('molino') || o.id.startsWith('hangar'))) { especiales.push(o); continue; }
-        const zona = zonaDe(...o.huella[0]), opciones = [zona.escenario[3], zona.via[1], zona.escenario[2], zona.via[3]], tinte = rgb(opciones[hash(o.id) % opciones.length]);
-        const techo = mezclar(rgb(zona.escenario[1]), [0.5, 0.5, 0.5], 0.3);
+        /* el deco tropical de Brisamar (Orbe II, O2‑B3): pañete en tonos pastel de mar y de fruta, con la azotea clara */
+        const zona = zonaDe(...o.huella[0]), opciones = o.estilo === 'deco_tropical' ? PASTEL : [zona.escenario[3], zona.via[1], zona.escenario[2], zona.via[3]], tinte = rgb(opciones[hash(o.id) % opciones.length]);
+        const techo = o.estilo === 'deco_tropical' ? rgb('#efe9dc') : mezclar(rgb(zona.escenario[1]), [0.5, 0.5, 0.5], 0.3);
         const suelo = (x, z) => (this.datos.has(this.idSector(x, z)) ? this.altura(x, z) : o.base_m);
         armarEdificio(B, o, { tinte, techo, Zs, azar: azar(hash(o.id) ^ 0x5bd1e995), suelo, anden: mezclar(rgb(zona.via[1]), [0.45, 0.45, 0.45], 0.14) }, D);
       }
@@ -517,6 +521,7 @@ export class MundoOrbe {
     const r = azar(hash(s.id) ^ 2811), geoms = [], cache = new Map();
     const modelo = (nombre, zona, arg) => { const k = nombre + ':' + zona.id + ':' + (arg ?? ''); let gg = cache.get(k); if (!gg) { const f = CIUDAD[nombre]; if (!f) return null; gg = f(arg).geometria({ paleta: zona.escenario }); cache.set(k, gg); } return gg; };
     const libreDeVias = (x, zs, m) => { for (const t of s.tramos) for (let i = 1; i < t.puntos.length; i++) if (distSeg([x, zs], t.puntos[i - 1], t.puntos[i]).d < t.ancho_m / 2 + m) return false; return true; };
+    const libreDeCalzada = (x, zs, m) => { for (const t of s.tramos) { const mitad = t.red === 'vial' && Number.isFinite(t.calzada_m) ? t.calzada_m / 2 : t.ancho_m / 2; for (let i = 1; i < t.puntos.length; i++) if (distSeg([x, zs], t.puntos[i - 1], t.puntos[i]).d < mitad + m) return false; } return true; };
     const poner = (nombre, x, zs, ry, zona, arg, k = 1) => { const gg = modelo(nombre, zona, arg); if (!gg) return; const h = this.superficie(x, zs, 0).h; if (nombre === 'poste') this.faroles.set(Math.round(x) + ',' + Math.round(zs), [x, h, zs, ry]); const M = new THREE.Matrix4().makeRotationY(ry).scale(new THREE.Vector3(k, k, k)).setPosition(x, h, Zs(zs)); geoms.push(transformada(gg, M)); };
     const elegir = lista => { let tot = 0; for (const it of lista) tot += it[1]; let v = r() * tot; for (const it of lista) { v -= it[1]; if (v <= 0) return it[0]; } return lista[0][0]; };
     /* a lo largo de las calles: árboles, postes y bancas del decorado del barrio, sobre el andén */
@@ -532,7 +537,7 @@ export class MundoOrbe {
         for (const lado of [1, -1]) {
           if (r() < 0.25) continue;
           const off = t.calzada_m / 2 + Math.max(0.7, t.anden_m * 0.55), x = a[0] + (bb[0] - a[0]) * f - dz * lado * off, zs = a[1] + (bb[1] - a[1]) * f + dx * lado * off;
-          if (!this.enIsla(x, zs) || this.agua(x, zs) || !libreDeVias(x, zs, 0.3 - t.anden_m * 0.45) || this._cerca(this.rejObs, x, zs, 2).next().done === false && [...this._cerca(this.rejObs, x, zs, 2)].some(o => dentro([x, zs], o.huella))) continue;
+          if (!this.enIsla(x, zs) || this.agua(x, zs) || !libreDeCalzada(x, zs, 0.4) || this._cerca(this.rejObs, x, zs, 2).next().done === false && [...this._cerca(this.rejObs, x, zs, 2)].some(o => dentro([x, zs], o.huella))) continue;
           const nombre = DECORADO[elegir(cerca)] || 'arbol';
           poner(nombre, x, zs, Math.atan2(dx, dz) + (lado > 0 ? Math.PI : 0) + (nombre === 'poste' ? 0 : r() * 6.28), zona, nombre === 'valla' ? Math.floor(r() * 6) : nombre === 'arbol' ? especie(r) : nombre === 'arbusto' ? (r() < 0.4 ? 1 : 0) : undefined, nombre === 'arbol' || nombre === 'pino' ? 0.9 + r() * 0.5 : 1);
         }
@@ -563,6 +568,23 @@ export class MundoOrbe {
     if (s.origen[1] === 0) for (let x = s.origen[0] + 8; x < s.origen[0] + 500; x += 16) for (const z of [175, 196]) {
       const px = x + (r() - 0.5) * 8, pz = z + (r() - 0.5) * 8; if (!this.enIsla(px, pz) || this.agua(px, pz) || !libreDeVias(px, pz, 1.2) || this.altura(px, pz) < 0.4) continue;
       const zona = this.zonas.zonas[7]; poner(r() < 0.55 ? 'palmera' : 'sombrilla', px, pz, r() * 6.28, zona);
+    }
+    /* las playas de Orbe II (hitos «playa» con su franja de arena, O2‑B3): atrás, donde la arena es más alta, las palmeras y
+       unas duchas; en la arena, sombrillas con su silla, gente sentada y, a media playa, alguna torre de salvavidas; y unos
+       botes en la orilla. Cada sector viste solo su pedazo de la playa */
+    for (const h of s.hitos) if (h.tipo === 'playa' && h.poligono) {
+      const pol = h.poligono, x0 = Math.max(s.origen[0], Math.min(...pol.map(p => p[0]))), x1 = Math.min(s.origen[0] + 500, Math.max(...pol.map(p => p[0])));
+      const z0 = Math.max(s.origen[1], Math.min(...pol.map(p => p[1]))), z1 = Math.min(s.origen[1] + 500, Math.max(...pol.map(p => p[1])));
+      for (let x = x0 + 3; x < x1; x += 9) for (let z = z0 + 3; z < z1; z += 9) {
+        const px = x + (r() - 0.5) * 6, pz = z + (r() - 0.5) * 6;
+        if (!dentro([px, pz], pol) || !this.enIsla(px, pz) || this.agua(px, pz) || !libreDeVias(px, pz, 1.5)) continue;
+        const alto = this.altura(px, pz), zona = this.zonaEn(px, pz), k = r(); if (alto < 0.3) continue;
+        if (alto > 1.15) { if (k < 0.34) poner('palmera', px, pz, r() * 6.28, zona); else if (k < 0.37) poner('ducha', px, pz, r() * 6.28, zona); continue; }
+        if (alto < 0.45) { if (k < 0.04) poner('bote', px, pz, r() * 6.28, zona); continue; }
+        if (k < 0.2) { const g = r() * 6.28; poner('sombrilla', px, pz, g, zona); poner('silla', px + Math.cos(g) * 1.2, pz + Math.sin(g) * 1.2, g + Math.PI / 2, zona, (r() * 4) | 0); }
+        else if (k < 0.25) poner('sentado', px, pz, r() * 6.28, zona, (r() * 4) | 0);
+        else if (k < 0.262 && alto > 0.6 && alto < 1.0) poner('salvavidas', px, pz, r() * 6.28, zona);
+      }
     }
     /* el campo y las lomas: pinos, árboles y cafetales sueltos (más densos en el Bosque nublado) */
     for (let x = s.origen[0] + 7; x < s.origen[0] + 500; x += 17) for (let z = s.origen[1] + 7; z < s.origen[1] + 500; z += 17) {

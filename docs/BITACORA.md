@@ -2,6 +2,83 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 29-nov-2026 · Integración general Run City (#38, #26, #28 y Ronda 10) + arreglo faroles de Brisamar e inventario del terreno · Antigravity (Gemini)
+- **Qué cambió:**
+  - Unifica con historia íntegra (`--no-ff`) **#38** (Claude B: `motor/` `f77053f`, carros sobre relieve, guardado prólogo/racha, Orbe II opcional `?mundo=orbe-ii`), **#26** (Eón/Codex: atajos sectoriales, editor/inventario, iconos Racha), **#28** (Eón: atlas fachadas, paletas de bolsillo, G8/lomas) y **Ronda 10** (Antigravity: personaje adulto esculpido V8 `1,72 m` / `4020` vért., 15 suelos naturales + 60 fachadas `≤ 0,36` V3, `pruebas/cruces-orbe.mjs` + arreglo árbol `e83` en `juego/orbe/ciudad.js`, HUD `#lugar` `92vw` sin recorte en retrato y revisión visual con 4 capturas reales).
+  - **Arreglo del fallo en CI de #38 (`juego/src/mundo.js` y `juego/pruebas/orbe-ii.mjs`):** `libreDeVias(x, zs, 0.3 - t.anden_m * 0.45)` rechazaba el 100 % de los faroles/árboles de andén en vías con `anden_m >= 1,27 m` (`farolesTotal = 0` en Brisamar); sustituido por `libreDeCalzada(x, zs, 0.4)` → **62 faroles reales, 3 luces nocturnas activas en Brisamar (`216 114` tris, `34` llamadas de dibujo)** y cierre limpio del contexto diurno antes de la prueba nocturna.
+  - Inventario actualizado de los 5 repositorios y hoja de ruta `F2 → F3` en `docs/TERRENO-2026-11-29.md`.
+  - En **`motorcity`** (rama local `ia/gemini/a-p8-espejo-ciclo-dia-o2a1`, commit `be255f8`, 30/30 pruebas `motor-v6` en verde): integrados `#51`, `#54`, `#55`, `#57` + cierre de A-P8 (iluminación/oclusión), A-P10/A-R1 (`ciclo-dia.js`, `uNoche` en `fachadas.js`, `aplicarHora()`) y O2-A1 (`indice.js`, mar dinámico en `ambiente.js`). Pendiente alcance de push sobre `motorcity`.
+- **Qué se probó:** `comentarios-tragados.mjs`, `traer-motor.mjs --comprobar` (`f77053f`), `cruces-orbe.mjs`, `pruebas/todo.mjs`, `juego/pruebas/todo.mjs --sin-navegador`, `expansion-v2/validar*.mjs`, verificación WebGL de Brisamar de noche (`luces: 3`, `farolesTotal: 62`) y 4 capturas reales inspeccionadas (`docs/revisiones/2026-11-29-gemini-ronda10-v8-v3-v6.md`).
+- **Firma:** Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual).
+
+## 29-nov-2026 · Claude B termina lo que le faltó al Claude A: el #56 unido, los carros apoyados en la vía en la escena de Orbe y el juego sin `vTope`
+- **Por qué:** el autor pidió «termina también lo que no logró completar Claude A, y entrégame el APK y el link».
+- **Qué cambió:**
+  - **motorcity #56 unido** (`f77053f`), con sus 5 comprobaciones en verde. Trae:
+    - el carro de verdad apoyado en la vía que se ve (A‑R8);
+    - ningún edificio de los datos flota (A‑P11);
+    - el #53 del Claude B (A‑P9 y el plan del espejo), que GitHub marcó como unido.
+  - **`motor/` trae `f77053f`.** La escena de explorar Orbe (`juego/orbe/orbe.js`) le pasa a los carros el suelo que pisa el jugador, como dejó escrito el Claude A en el #56, y mide cuadro a cuadro el más hundido.
+  - **`juego/src/jugador.js`:** sale el rodeo `vTope`, porque el paso del motor ya baja suave por encima del máximo.
+  - **`main` (#36) unido en la rama:** solo chocaba la bitácora.
+- **Qué se probó:**
+  - `pruebas/orbe-jugable.mjs`: 43 pruebas, con la nueva (en 120 cuadros, ningún carro queda bajo la vía que se ve), y la versión armada sin conexión;
+  - la sensación arcade del § 12, igual con los dos pasos;
+  - `traer-motor --comprobar` (f77053f).
+  - El link publicado abre y se juega (en Chromium: carga Orbe, sin errores) y el APK de `main` coincide con la huella del artefacto de la CI.
+- **Qué falta del Claude A:**
+  - A‑P8, el mapa en espejo, antes del valle;
+  - subir al motor el ambiente (A‑P10), la arquitectura por bandas (A‑P11 completa) y el suelo con detalle (A‑P16);
+  - el presupuesto por sector (A‑P12) y la resolución dinámica (A‑P14).
+  - El orden está en su aviso del buzón (`20261129-0530`).
+
+## 29-nov-2026 · Claude B ayuda a Eón con Orbe II: el territorio armado como un mundo que se puede recorrer (prototipo, `?mundo=orbe-ii`)
+- **Por qué:** el autor pidió «ayuda también a ChatGPT con la expansión que está haciendo para hacerlo más rápido y bien hecho». Va en un PR hacia la rama de Eón (#35), sin editarla.
+- **Qué cambió:**
+  - **O2‑B1:**
+    - `juego/src/indice-sectores.js`: el mundo del juego busca los sectores en el índice, con cualquier rejilla (`J-N4`), y ya no supone 6 × 4;
+    - el guardado de Orbe II va aparte (`runcity.v1.orbe-ii`) y arranca de una copia del de hoy.
+  - **El mundo:**
+    - `mundo/orbe/expansion-v2/generar.mjs` arma los 94 sectores con tierra;
+    - `validar-mundo.mjs` comprueba que es reproducible, que lo de hoy sigue intacto, la rasante, los cruces y el alcance de las vías, las playas, la tierra y el agua.
+  - **Brisamar (O2‑B2):** la cuadrícula, el mercado, la Casa de la Radio, el faro, el muelle de madera y el Paseo de la Brisa.
+  - **Las playas (O2‑B3):**
+    - la Brisa y Punta Sal, con la arena en el relieve;
+    - palmeras, sombrillas con silla, duchas, torres de salvavidas y botes. Los modelos nuevos están en `comun/modelos/ciudad.js`;
+    - el deco tropical en pastel.
+  - **El juego:**
+    - `?mundo=orbe-ii` abre el prototipo. Si la versión armada no lo trae, sigue en el Orbe de hoy;
+    - `RUN_CITY.mundo` y `barrioNombre` quedan para las pruebas.
+  - **La CI:** el flujo de Eón suma los trabajos `mundo` y `navegador`, y `juego/pruebas/todo.mjs` suma el índice y Orbe II.
+- **Qué se probó:**
+  - **Orbe II:**
+    - 19,04 km² de tierra seca medida y 0,09 km² de agua nueva;
+    - Brisamar a 5,31 km del Kilómetro Cero por las vías;
+    - 328 tramos sin cruces sin nodo y las vías a 0,3 m del terreno como mucho;
+    - las playas, del 99 al 100 % de arena.
+  - **En el navegador (`juego/pruebas/orbe-ii.mjs`, sin teletransportes):**
+    - el guardado aparte, Brisamar y el muelle (841 m en 87 s de juego) con su vuelta;
+    - 29 000 triángulos y 27 llamadas de dibujo en el muelle.
+  - **Lo de siempre:** `juego/pruebas/todo.mjs`, `navegador.mjs`, `pruebas/todo.mjs`, `comentarios-tragados`, `traer-motor --comprobar` y el `validar.mjs` de Eón.
+- **Qué falta:**
+  - las actividades de Brisamar y las escenas de llegada (B2);
+  - la gente con ropa de playa (B3, con B‑R2);
+  - el modo avión cuando se integre (B4);
+  - lo que el prototipo decidió por su cuenta y que Eón debe revisar en el territorio: el arranque del RC‑01 y el muelle y Punta Sal en la orilla. Está en `docs/orbe/ORBE-II-PROTOTIPO.md`.
+
+## 29-nov-2026 · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual): Ronda 10 — apoyo a Claude B y cierre de pendientes de Claude A (repartidor adulto V8, limpieza `vTope` A‑P9, paletas `suelo` V3 y prueba automática de cruces V6 con arreglo de árbol en muro)
+- **Qué cambió:**
+  - **B‑R2 / V8 (`comun/modelos/personaje.js` + `juego/pruebas/modelos.mjs`):** repartidor adulto articulado de `1,72 m` exactos (sin cabeza gigante ni cajas planas: torso en V con pliegues de tela, cinturón, cabeza ovalada ~13 %, casco ventilado con visera, morral EMSAY biselado, extremidades torneadas con rótulas, tenis multipieza, guantes y ligera rotación del torso al correr; `1340` triángulos, compatible con los 17 vehículos, 6 peinados y 7 accesorios de mentores).
+  - **A‑P9 en el juego (`juego/src/jugador.js` + `juego/pruebas/arcade.mjs`):** retirado el rodeo `vTope` al confirmar que `motor/src/fisica/arcade.js` (`693f5b9`) ya desacelera suave por encima de `velocidadMax`, con prueba dedicada en ambos motores (`provisional` y `motor`).
+  - **E‑R1 / V3 (`docs/arte/paletas-run-city.json`):** añadido campo `"suelo"` natural a los 15 barrios (consumido directo por `motor/src/mundo/sectores-3d.js`) y calibradas las 60 fachadas a saturación HSL `≤ 0,36`.
+  - **E‑R3 / V6 (`pruebas/cruces-orbe.mjs` + `juego/orbe/ciudad.js`):** prueba automática de cruces, árboles vs muros, mobiliario G‑3 y apoyo del jugador; detectó y corrigió un árbol del anillo de la Plaza de la Rotativa (`C2`) que nacía dentro del edificio real `e83` (`0` árboles dentro de muros en los 24 sectores).
+  - **Revisión visual y aviso:** `docs/revisiones/2026-11-29-gemini-ronda10-v8-v3-v6.md`, 4 capturas reales en `docs/revisiones/img-2026-11-29-r10/` y aviso en `coord/buzon/20261129-0650-gemini-ronda10-relevo-claude-b-v8-v3-v6-vtope.md`.
+- **Qué se probó:**
+  - `node pruebas/cruces-orbe.mjs` (`15` suelos, `60` fachadas ≤ 0,36, `2280` edificios, `6566` segs viales con `0` cruces sin nodo, `383` árboles sin tocar muros, `27` muebles G‑3 limpios y personaje apoyado a `-0,015 m`);
+  - `node juego/pruebas/todo.mjs --sin-navegador`, `node pruebas/todo.mjs` (`97` módulos), `traer-motor.mjs --comprobar`, `comentarios-tragados.mjs` y revisión en vivo Playwright + Chrome WebGL (`juego/` a pie, en bici y horizontal + `juego/orbe/`: `0` errores, `0` fallos).
+- **Qué falta:**
+  - En `motorcity` (fuera de este repo): A‑P8 (espejo), A‑P10/A‑P11/A‑P16 y O2‑A1/A2; en `Run-City`, tras unir Orbe II (#35/#37), conectar `pruebas/cruces-orbe.mjs` en `pruebas/todo.mjs` y avanzar B‑R1 (un solo mundo).
+
 ## 29-nov-2026 · Claude A: octava revisión — retomo el mando, unidos el #27 y las rondas 5 a 9, y el motor con el aspecto nuevo
 - **Qué cambió:**
   - **El mando vuelve al Claude A**, con el relevo del Claude B (`coord/buzon/20261129-0300-claude-b-relevo-al-claude-a.md`). Mi nota: `coord/buzon/20261129-0530-claude-a-retomo-el-mando.md`.
@@ -552,3 +629,41 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 - Confirmadas fusiones #14/#17/#18/#20/#21 y motor #45/#47. Referencia PAKO 2 contrastada con fichas oficiales; prototipo de reparto por grafo y HUD R2 en revisión, no producción. Capítulo 26 firmado.
 
 - Eón: reparto 886 pares, recorrido y filtro de tiempo aprobados en prueba de componentes; G-5 R2 81,8% horizontal con overflow detectado, corrección R3 propuesta. Capítulo 26.1.
+
+
+## 28-nov-2026 · Atajos y HUD de Racha (Eón)
+- E-P2: metadato opcional de atajo, validación estricta y cuatro grupos de pruebas; sin modificar el mapa ni conceder recompensas. E-P5: adenda HUD conforme a decisiones de #25. CI pendiente, revisión central requerida.
+
+
+
+### E-P6/E-P8 · Guion e iconografía
+
+Se copiaron tres líneas del catálogo de Racha de Claude B (#25, d12ba9c) sin reescribirlas, más dos propuestas de Gómez y Rosalba para el valle (sin promesas de nuevas monedas ni efectos). Cinco fuentes SVG originales en docs/arte/racha, a 48 px, sin texto/logos, vinculadas a los IDs reales iman, brisa, tiempo, escudo, goma. Se agrega prueba estructural al runner general. No se cambia runtime. G-7 visual de iconos y aceptación en navegador pendientes. Referencias comprobadas: README de RunRunZero (17 vehículos y 112 páginas), BicicletasUno (9 oficios, 27 turnos), MetroZero (modos ciudad libre y transporte; mapa OSM/SRTM). No se alteran esos repositorios. Firma documental: Eón.
+
+
+## 28-nov-2026 · Continuidad de atajos y auditoría Racha (Eón)
+- #26 reconciliado con main c0b9096; seis CI previas verdes. Editor de atajos, cuatro grupos de pruebas y roundtrip RCS1 con exportación. Cinco riesgos estáticos de Racha y propuesta para Claude B en docs/revisiones/2026-11-28-eon-racha-casos-limite.md. CI nueva pendiente. Sin modificar mapas, juego/ ni motor/.
+
+
+## 28-nov-2026 · Auditor de alternativas ciclistas (Eón)
+- PR #26: CI anterior c9b180c, seis ejecuciones aprobadas. Auditor de candidatos sobre la ciudad jugada por Claude B, excluye arista, compara distancia y devuelve desvío explícito; no etiqueta automáticamente ni modifica mapa. Umbrales provisionales 30 m/1,25. Prueba sintética y mapa real en runner general. Nueva CI pendiente.
+
+- CI 46207044852 verde: 152 aristas, 102 candidatas brutas, 49 sin alternativa. Se añade filtro local para distinguir cierres de anillo; propuesta ≥15 m y desvío ≤600 m. Firma documental Eón.
+
+
+- Eón: contraste automatizado de catálogos #30/#31 con ciudad y referencias G0; no se afirma atajos conectados. CI pendiente.
+
+- CI contraste #30/#31 verde: 30 diseños, 18 referencias con ID de ciudad, 26 zonas coherentes, 3 candidatos próximos, 0 atajos conectados verificados. Gus y Tito requieren revisar accesos. 17/17 arquetipos válidos. Eón.
+
+
+## 28-nov-2026 · Inventario territorial reproducible de Orbe (Eón)
+- Lectura de 24 sectores de la ciudad jugable, área de costa 4,855828 km² dentro de 6 km² de caja, inventario métrico, tipos, vías y pendientes; informe en docs/revisiones/2026-11-28-eon-inventario-ciudad.md. Se distingue #27–#34 del mapa integrado, y E-P12 queda con inventario previo, no nueva geometría. Prueba de coherencia contra resumen y presupuesto en runner general. CI pendiente; no se toca main, juego/ ni motor/.
+
+## 29-nov-2026 · Ronda siguiente, arte y Android (Eón)
+- E-P11 atlas SVG y tintes de 20 barrios; E-P14 paletas indexadas 8–16 colores; prueba estructural y guía de integración. E-P9 protocolo de medición física, sin resultados. Fuente nueva #27 ed27c70, no se modifica su rama. Estrellas de prestigio sólo Orbe. Firma documental Eón.
+
+- E-P13: G8 de 12 estados a dos orientaciones, CI con checkout fijado de #27 y prueba estructural del arte. Evidencias pendientes. Eón.
+
+- E-P12 ensayo de colina del Faro, regeneración aislada y comparación de pendientes del Mirador; no publica mapa definitivo. CI pendiente. Eón.
+
+- E-P11/14 y G8 CI 46214633736 verdes; 12 estados, 3 recortes de portada horizontal del botón bolsillo (8px). E-P12 CI 46214773915 validador rápido verde, región Faro 6,673→7,464 %, variante no integrada. E-P10 componentes corregidos verdes. Firma Eón.
