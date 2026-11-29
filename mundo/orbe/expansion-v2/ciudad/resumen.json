@@ -1,0 +1,110 @@
+{
+ "celdas_tierra": 94,
+ "celdas_mar": 5,
+ "tramos_nuevos": 328,
+ "nodos_nuevos": 293,
+ "edificios_nuevos": 309,
+ "hitos": 22,
+ "lagunas_m2": 93422,
+ "edificios_de_hoy_quitados": [],
+ "tierra_seca_m2": 19038800,
+ "sector_mas_pesado_bytes": 118247,
+ "cruces": 3,
+ "cruces_con_vias_de_hoy": [
+  "Camino de Lagos Altos × Ciclovía de las Lomas"
+ ],
+ "playas": [
+  {
+   "id": "playa_brisa",
+   "largo_m": 924,
+   "ancho_m": 60
+  },
+  {
+   "id": "playa_punta_sal",
+   "largo_m": 563,
+   "ancho_m": 55
+  }
+ ],
+ "corredores": [
+  {
+   "id": "RC-02",
+   "largo_m": 3610,
+   "terraplen_max_m": 9.74,
+   "corte_max_m": 8.25,
+   "altura_max_m": 56,
+   "pendiente_max": 0.11
+  },
+  {
+   "id": "RC-01",
+   "largo_m": 1559,
+   "terraplen_max_m": 6.95,
+   "corte_max_m": 21.93,
+   "altura_max_m": 126,
+   "pendiente_max": 0.11
+  },
+  {
+   "id": "RC-01b",
+   "largo_m": 1423,
+   "terraplen_max_m": 15.41,
+   "corte_max_m": 81.87,
+   "altura_max_m": 138,
+   "pendiente_max": 0.11
+  },
+  {
+   "id": "RC-04",
+   "largo_m": 1864,
+   "terraplen_max_m": 11.31,
+   "corte_max_m": 1.54,
+   "altura_max_m": 39,
+   "pendiente_max": 0.11
+  },
+  {
+   "id": "RC-03",
+   "largo_m": 3500,
+   "terraplen_max_m": 30.4,
+   "corte_max_m": 113.55,
+   "altura_max_m": 188,
+   "pendiente_max": 0.11
+  },
+  {
+   "id": "RC-05",
+   "largo_m": 752,
+   "terraplen_max_m": 0.4,
+   "corte_max_m": 0.57,
+   "altura_max_m": 12,
+   "pendiente_max": 0.039
+  },
+  {
+   "id": "PB",
+   "largo_m": 1002,
+   "terraplen_max_m": 0.02,
+   "corte_max_m": 0.09,
+   "altura_max_m": 2,
+   "pendiente_max": 0.014
+  },
+  {
+   "id": "BB",
+   "largo_m": 173,
+   "terraplen_max_m": 1.59,
+   "corte_max_m": 0.15,
+   "altura_max_m": 12,
+   "pendiente_max": 0.11
+  },
+  {
+   "id": "BP",
+   "largo_m": 305,
+   "terraplen_max_m": 0,
+   "corte_max_m": 10.15,
+   "altura_max_m": 17,
+   "pendiente_max": 0.11
+  },
+  {
+   "id": "PS",
+   "largo_m": 262,
+   "terraplen_max_m": 0.76,
+   "corte_max_m": 2.24,
+   "altura_max_m": 16,
+   "pendiente_max": 0.11
+  }
+ ]
+}

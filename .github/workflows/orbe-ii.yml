@@ -1,7 +1,7 @@
 name: Orbe II · contrato territorial
 on:
   pull_request:
-    paths: ['mundo/orbe/expansion-v2/**','.github/workflows/orbe-ii.yml']
+    paths: ['mundo/orbe/expansion-v2/**','mundo/orbe/ciudad/**','juego/src/**','juego/pruebas/orbe-ii.mjs','comun/**','.github/workflows/orbe-ii.yml']
   push:
     branches: ['ia/eon/orbe-ii-republica-insular']
 permissions:
@@ -14,3 +14,34 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 22}
       - run: node mundo/orbe/expansion-v2/validar.mjs
+  # el prototipo jugable (Claude B): generar.mjs arma el mundo; validar-mundo.mjs comprueba que es reproducible, que lo de hoy
+  # sigue intacto, la red de vías (rasante, cruces y alcance desde el Kilómetro Cero), las playas, la tierra seca y el agua
+  mundo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: node mundo/orbe/expansion-v2/validar-mundo.mjs
+  # y en el navegador: el guardado aparte, Brisamar, el viaje al muelle y la vuelta (?mundo=orbe-ii, sin teletransportes)
+  navegador:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Navegador para la prueba honesta
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright@1.56.1
+          navegador="$(command -v chromium || command -v google-chrome || command -v google-chrome-stable)"
+          echo "MC_CHROMIUM=$navegador" >> "$GITHUB_ENV"
+      - name: Brisamar, el muelle y la vuelta (412 × 860)
+        run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/orbe-ii.mjs capturas-orbe-ii
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas-orbe-ii
+          path: capturas-orbe-ii/
+          retention-days: 14
+          if-no-files-found: ignore

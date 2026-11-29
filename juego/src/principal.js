@@ -26,7 +26,18 @@ const $ = id => document.getElementById(id);
 const json = r => fetch(r).then(x => { if (!x.ok) throw new Error(r + ': ' + x.status); return x.json(); });
 const C = '../contenido/run-city/';
 
+/* los mundos: Orbe (el de hoy, el del jugador) y Orbe II, la expansión de Eón (PR #35), que se prueba con ?mundo=orbe-ii. Es
+   un prototipo: guarda en su propia ranura y, si la versión armada no lo trae, el juego sigue en el Orbe de hoy */
+const MUNDOS = { 'orbe-ii': { base: '../mundo/orbe/expansion-v2/ciudad/', nombre: 'Orbe II (prototipo)' } };
+async function elegirMundo() {
+  const id = new URLSearchParams(location.search).get('mundo');
+  if (!MUNDOS[id]) return null;
+  try { const r = await fetch(MUNDOS[id].base + 'indice.json', { method: 'HEAD' }); if (!r.ok) throw new Error(String(r.status)); } catch (e) { return null; }
+  G.ranura(id); return id;
+}
+
 async function iniciar() {
+  const mundoId = await elegirMundo();
   const hud = new Hud({});
   hud.carga('Cargando el motor…', 0.05);
   const motor = await cargarMotor();
@@ -51,8 +62,8 @@ async function iniciar() {
   Object.assign(sol.shadow.camera, { left: -lado, right: lado, top: lado, bottom: -lado, near: 10, far: 320 }); sol.shadow.bias = -0.0006; escena.add(sol, sol.target);
   const camara3 = new THREE.PerspectiveCamera(46, 1, 0.5, 2200);
 
-  hud.carga('Armando la isla de Orbe…', 0.3);
-  const mundo = new MundoOrbe({ escena, zonas, base: '../mundo/orbe/ciudad/', radio: calidad === 'baja' ? 620 : 820 });
+  hud.carga(mundoId ? 'Armando ' + MUNDOS[mundoId].nombre + '…' : 'Armando la isla de Orbe…', 0.3);
+  const mundo = new MundoOrbe({ escena, zonas, base: mundoId ? MUNDOS[mundoId].base : '../mundo/orbe/ciudad/', radio: calidad === 'baja' ? 620 : 820 });
   const indice = await mundo.iniciar();
   const inicio = guardado.pos || prologo.inicio.posicion;
   await mundo.asegurar(inicio[0], inicio[1]);
@@ -207,7 +218,7 @@ async function iniciar() {
   $('postal-salir').onclick = salirPostal;
   /* la sugerencia de girar el celular: una vez por sesión, ya jugando y con los avisos del juego (antes se asomaba bajo la portada) */
   const sugerirGiro = () => { if (innerHeight > innerWidth && innerWidth < 500 && !sessionStorage.getItem('girar-visto')) { sessionStorage.setItem('girar-visto', '1'); hud.avisar('Gira el celular para ver más ciudad (o sigue así: la interfaz se acomoda)'); } };
-  const jugar = () => { enPortada = false; sugerirGiro(); $('portada').hidden = true; hud.mostrar(true); sonido.iniciar(); pausar(false); if (!guardado.prologoVisto) { prologoJ.empezar(); guardado.prologoVisto = true; G.guardar(guardado); } else prologoJ.retomar(); };
+  const jugar = () => { enPortada = false; sugerirGiro(); $('portada').hidden = true; hud.mostrar(true); sonido.iniciar(); pausar(false); if (!guardado.prologoVisto) { prologoJ.empezar(); guardado.prologoVisto = true; G.guardar(guardado); } else prologoJ.retomar(); if (mundoId) hud.avisar(MUNDOS[mundoId].nombre + ': la isla crece al norte y al oriente (Brisamar, sus playas y los corredores)'); };
   $('p-jugar').onclick = jugar;
   $('p-carrera').onclick = () => { jugar(); const c = mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 60) || null; if (c) { jugador.e.x = c.tramo.puntos[c.i - 1][0]; jugador.e.z = c.tramo.puntos[c.i - 1][1]; carrera.entrar(mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5)); } else hud.avisar('Acércate a una ciclovía coral para correr'); };
   $('p-garaje').onclick = () => abrirGaraje(() => pintarPortada());
@@ -302,11 +313,11 @@ async function iniciar() {
 
   /* para las pruebas honestas: el estado real del juego (nada se teletransporta desde aquí) */
   window.RUN_CITY = {
-    listo: true, motor: motor.origen,
+    listo: true, motor: motor.origen, mundo: mundoId || 'orbe',
     estado: () => ({
       listo: true, pausa: pausado, portada: enPortada, x: jugador.e.x, z: jugador.e.z, y: jugador.e.y, rumbo: jugador.e.rumbo, velocidad: jugador.e.velocidad, enSuelo: jugador.e.enSuelo,
       vehiculo: jugador.id, paginas: guardado.paginas, perdidas: guardado.perdidas.length, pistas: guardado.pistas.length, pasos: bucle.pasos, fps, camara: { yaw: camara.yaw, zoom: camara.zoom, x: camara3.position.x, y: camara3.position.y, z: camara3.position.z, fov: camara3.fov },
-      barrio: mundo.barrioEn(jugador.e.x, jugador.e.z)?.id || null, sectores: [...mundo.sectores.keys()], triangulos: render.info.render.triangles, dibujos: render.info.render.calls,
+      barrio: mundo.barrioEn(jugador.e.x, jugador.e.z)?.id || null, barrioNombre: mundo.barrioEn(jugador.e.x, jugador.e.z)?.nombre || null, sectores: [...mundo.sectores.keys()], triangulos: render.info.render.triangles, dibujos: render.info.render.calls,
       memoria: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, carrera: carrera.estado(), mision: prologoJ.estado(), tema: tema.aplicados, motor: motor.origen, manejo: guardado.ajustes.manejo || 'libre', auto: entrada.auto, mando: entrada.mandoConectado, postal, racha: racha.estado(), perspectiva: s5 ? camara.perspectivaActual : null, distanciaCamara: s5 ? (camara.estado().distancia || null) : null, fallos: bucle.fallos || 0, ultimoFallo: bucle.ultimoFallo ? String(bucle.ultimoFallo) : null, sonido: sonido.estado, cicloviaCerca: !!mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5), ambiente: ambiente.estado(), vida: vida.estado(), vegetacion: vegetacion.estado(), fachadas: [...mundo.sectores.values()].filter(g => g.userData.fachadas && g.userData.fachadas.visible).length, estrellas: guardado.estrellas, logros: guardado.logros.length, vestuario: { ...guardado.cos }, bolsillo, pixeles: render.getPixelRatio()
     }),
     paginaMasCercana: () => coleccionables.masCercana(jugador.e),

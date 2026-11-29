@@ -17,13 +17,19 @@ function mezclar(base, dato) {
   if (base === null) return Array.isArray(dato) && dato.length === 2 && dato.every(Number.isFinite) ? dato : null;
   return typeof dato === typeof base && (typeof dato !== 'number' || Number.isFinite(dato)) ? dato : base;
 }
+/* la ranura: el mundo de prueba (Orbe II, ?mundo=orbe-ii) guarda aparte, en «runcity.v1.orbe-ii», para que el guardado de
+   hoy nunca reciba una posición de la tierra nueva. La primera vez arranca de una copia del de hoy: las mismas coordenadas
+   valen en los dos mundos, porque lo de hoy no se movió (O2‑B1: migrar el guardado sin mover lo de hoy) */
+let ranuraActual = '';
+export function ranura(nombre = '') { ranuraActual = nombre ? '.' + nombre : ''; return CLAVE + ranuraActual; }
+const clave = () => CLAVE + ranuraActual;
 export function cargar(almacen = globalThis.localStorage) {
   let dato = null;
-  try { dato = JSON.parse(almacen.getItem(CLAVE) || 'null'); } catch (e) { dato = null; }
+  try { dato = JSON.parse(almacen.getItem(clave()) || (ranuraActual ? almacen.getItem(CLAVE) : null) || 'null'); } catch (e) { dato = null; }
   const e = mezclar(BASE, dato);
   if (!e.creado) e.creado = Date.now();
   if (!e.comprados.includes('foot')) e.comprados.unshift('foot');
   for (const k of ['paginas', 'hojas', 'creditos', 'estrellas']) e[k] = Math.max(0, Math.floor(e[k]));
   return e;
 }
-export function guardar(e, almacen = globalThis.localStorage) { try { almacen.setItem(CLAVE, JSON.stringify(e)); return true; } catch (err) { return false; } }
+export function guardar(e, almacen = globalThis.localStorage) { try { almacen.setItem(clave(), JSON.stringify(e)); return true; } catch (err) { return false; } }

@@ -2,6 +2,40 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 29-nov-2026 · Claude B ayuda a Eón con Orbe II: el territorio armado como un mundo que se puede recorrer (prototipo, `?mundo=orbe-ii`)
+- **Por qué:** el autor pidió «ayuda también a ChatGPT con la expansión que está haciendo para hacerlo más rápido y bien hecho». Va en un PR hacia la rama de Eón (#35), sin editarla.
+- **Qué cambió:**
+  - **O2‑B1:**
+    - `juego/src/indice-sectores.js`: el mundo del juego busca los sectores en el índice, con cualquier rejilla (`J-N4`), y ya no supone 6 × 4;
+    - el guardado de Orbe II va aparte (`runcity.v1.orbe-ii`) y arranca de una copia del de hoy.
+  - **El mundo:**
+    - `mundo/orbe/expansion-v2/generar.mjs` arma los 94 sectores con tierra;
+    - `validar-mundo.mjs` comprueba que es reproducible, que lo de hoy sigue intacto, la rasante, los cruces y el alcance de las vías, las playas, la tierra y el agua.
+  - **Brisamar (O2‑B2):** la cuadrícula, el mercado, la Casa de la Radio, el faro, el muelle de madera y el Paseo de la Brisa.
+  - **Las playas (O2‑B3):**
+    - la Brisa y Punta Sal, con la arena en el relieve;
+    - palmeras, sombrillas con silla, duchas, torres de salvavidas y botes. Los modelos nuevos están en `comun/modelos/ciudad.js`;
+    - el deco tropical en pastel.
+  - **El juego:**
+    - `?mundo=orbe-ii` abre el prototipo. Si la versión armada no lo trae, sigue en el Orbe de hoy;
+    - `RUN_CITY.mundo` y `barrioNombre` quedan para las pruebas.
+  - **La CI:** el flujo de Eón suma los trabajos `mundo` y `navegador`, y `juego/pruebas/todo.mjs` suma el índice y Orbe II.
+- **Qué se probó:**
+  - **Orbe II:**
+    - 19,04 km² de tierra seca medida y 0,09 km² de agua nueva;
+    - Brisamar a 5,31 km del Kilómetro Cero por las vías;
+    - 328 tramos sin cruces sin nodo y las vías a 0,3 m del terreno como mucho;
+    - las playas, del 99 al 100 % de arena.
+  - **En el navegador (`juego/pruebas/orbe-ii.mjs`, sin teletransportes):**
+    - el guardado aparte, Brisamar y el muelle (841 m en 87 s de juego) con su vuelta;
+    - 29 000 triángulos y 27 llamadas de dibujo en el muelle.
+  - **Lo de siempre:** `juego/pruebas/todo.mjs`, `navegador.mjs`, `pruebas/todo.mjs`, `comentarios-tragados`, `traer-motor --comprobar` y el `validar.mjs` de Eón.
+- **Qué falta:**
+  - las actividades de Brisamar y las escenas de llegada (B2);
+  - la gente con ropa de playa (B3, con B‑R2);
+  - el modo avión cuando se integre (B4);
+  - lo que el prototipo decidió por su cuenta y que Eón debe revisar en el territorio: el arranque del RC‑01 y el muelle y Punta Sal en la orilla. Está en `docs/orbe/ORBE-II-PROTOTIPO.md`.
+
 ## 29-nov-2026 · Claude B ayuda a terminar el trabajo del Claude A: el motor con «avanza» en la escena de Orbe, A‑P9 y el plan del espejo
 - **Qué cambió:**
   - **`motor/` trae motorcity `5b855ec`** (#50: el esquema «avanza» y el pulso musical de Codex). Era el siguiente paso del Claude A en su sexta revisión.
