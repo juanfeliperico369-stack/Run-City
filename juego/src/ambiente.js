@@ -23,6 +23,7 @@ export class Ambiente {
     Object.assign(this, { escena, sol, hemi, mundo, calidad });
     this.hora = hora; this.modo = 'ciclo'; this.climaFijo = false; this.minPorHora = 1;
     this.clima = 'despejado'; this.proxCambio = hora + 2; this.nubes = 0; this.lluvia = 0; this.neblina = 0;
+    this.climaLocal = null;   // el tiempo que impone un lugar (la neblina del Alto de Las Palmas, F3); manda sobre el del día
     let a = semilla >>> 0 || 1; this.azar = () => { a = (a * 16807) % 2147483647; return a / 2147483647; };
     this.cielo = new THREE.Color(); this.hor = new THREE.Color(); this.colSol = new THREE.Color(); this._c = new THREE.Color(); this._primero = true;
     this.dir = new THREE.Vector3(0.3, 0.8, 0.2);
@@ -79,7 +80,8 @@ export class Ambiente {
   paso(dt, zona, p, dtVista = dt) {
     if (this.modo === 'ciclo') { this.hora = (this.hora + dt / (60 * this.minPorHora)) % 24; if (this.proxCambio >= 24 && this.hora < 1) this.proxCambio -= 24; }
     if (!this.climaFijo && this.hora >= this.proxCambio && this.proxCambio < 24) this._cambiarClima();
-    const meta = { nubes: this.clima === 'nublado' ? 0.7 : this.clima === 'llovizna' ? 1 : this.clima === 'neblina' ? 0.35 : 0, lluvia: this.clima === 'llovizna' ? 1 : 0, neblina: this.clima === 'neblina' ? 1 : 0 };
+    const clima = this.climaLocal || this.clima;
+    const meta = { nubes: clima === 'nublado' ? 0.7 : clima === 'llovizna' ? 1 : clima === 'neblina' ? 0.35 : 0, lluvia: clima === 'llovizna' ? 1 : 0, neblina: clima === 'neblina' ? 1 : 0 };
     const kc = 1 - Math.exp(-dtVista * 0.35);
     for (const k of ['nubes', 'lluvia', 'neblina']) this[k] += (meta[k] - this[k]) * (this._primero ? 1 : kc);
     /* el sol (o la luna, de noche): sale por el oriente (+x), pasa alto un poco al sur y se pone por el occidente */

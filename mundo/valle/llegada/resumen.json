@@ -1,9 +1,15 @@
 {
  "zona": "llegada",
  "sectores": 114,
- "vias_del_motor": 8760,
- "tramos": 7864,
- "nodos": 6197,
+ "vias_del_motor": 8837,
+ "tramos": 8444,
+ "nodos": 6547,
+ "ciclorrutas": {
+  "tramos": 344,
+  "km": 15.09,
+  "corridas_al_anden": 64,
+  "pedazos_quitados_sobre_calzada": 40
+ },
  "cruces_con_cebra": 1547,
  "edificios": 20521,
  "parques": 60,
@@ -22,7 +28,7 @@
   "T Pabellón del Agua",
   "T Bicentenario"
  ],
- "puentes": 23,
+ "puentes": 31,
  "altitud_m": [
   1456,
   2661

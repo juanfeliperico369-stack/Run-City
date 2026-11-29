@@ -8,7 +8,8 @@
    - los edificios: ninguno sobre la calzada (las huellas del motor ya vienen saneadas contra las vías) y todos en la zona;
    - la atribución de OpenStreetMap, Overture y el SRTM en el índice, y ningún nombre de IA en los datos.
    - las puertas (por donde se llega y se vuelve a Orbe) sobre un nodo de calle, y el inicio en una de ellas;
-   - las estaciones del Metro y del tranvía sobre un nodo de calle, cada una con su línea, y las escenas en la zona.
+   - las estaciones del Metro y del tranvía sobre un nodo de calle, cada una con su línea, y las escenas en la zona;
+   - las ciclorrutas (el tipo 5 de vias.bin): con nodo en cada cruce, sin edificios encima y ninguna montada sobre los carriles.
    Uso: node mundo/valle/validar.mjs [zona] */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -72,7 +73,7 @@ assert.ok(Array.isArray(I.estaciones) && I.estaciones.length >= 2, 'faltan las e
 for (const s of I.estaciones) { assert.ok(I.lineas && I.lineas[s.linea], s.id + ': su línea no está'); assert.ok([...nodos.values()].some(n => G.dist(n.posicion, s.posicion) < 0.01), s.id + ': no está en un nodo de calle'); }
 for (const e of I.escenas || []) assert.ok(e.posicion[0] >= 0 && e.posicion[0] <= I.limites[2] && e.posicion[1] >= 0 && e.posicion[1] <= I.limites[3] && e.radio > 0, e.id + ': fuera de la zona');
 /* 4. los edificios: en la zona y ninguno sobre la calzada (a más de 0,5 m dentro de ella) */
-const [, , AN, AL] = I.limites, calz = []; for (const t of tramos) if (!t.nivel && t.tipo !== 'peatonal') for (let i = 1; i < t.puntos.length; i++) calz.push({ a: t.puntos[i - 1], b: t.puntos[i], r: t.calzada_m / 2 });
+const [, , AN, AL] = I.limites, calz = []; for (const t of tramos) if (!t.nivel && t.tipo !== 'peatonal') for (let i = 1; i < t.puntos.length; i++) calz.push({ a: t.puntos[i - 1], b: t.puntos[i], r: (t.red === 'vial' ? t.calzada_m : t.ancho_m) / 2 });   // las ciclorrutas, con su ancho
 const rejC = new G.Rejilla(40); for (const c of calz) rejC.agregar(c, G.caja([c.a, c.b], c.r));
 let edificios = 0, sobre = [];
 for (const s of S.values()) for (const o of s.objetos) {
@@ -82,4 +83,20 @@ for (const s of S.values()) for (const o of s.objetos) {
   if ([...rejC.buscar(G.caja([c], 0))].some(k => G.distPuntoSegmento(c, k.a, k.b) < k.r - 0.5)) sobre.push(o.id);
 }
 assert.ok(sobre.length <= edificios * 0.002, 'edificios con el centro sobre la calzada: ' + sobre.length + ' (' + sobre.slice(0, 5).join(', ') + ')');
-console.log(`✓ el valle · ${ZID} (${reproducible}): ${S.size} sectores (el más pesado, ${Math.round(mayor / 1024)} KB) con ${I.puertas.length} puertas a Orbe (${I.puertas.map(p => p.nombre.split(' · ')[0] + ', ' + Math.round(p.altura_m) + ' m').join('; ')}), ${tramos.length} tramos y ${nodos.size} nodos sin cruces sin nodo (pendiente máxima ${(pendienteMax * 100).toFixed(0)} %, ${tramos.filter(t => t.nivel).length} puentes), ${edificios} edificios fuera de la calzada (${sobre.length} rozan), ${I.estaciones.length} estaciones de ${Object.keys(I.lineas).length} líneas sobre las calles, con la atribución de OpenStreetMap y el SRTM`);
+/* 5. las ciclorrutas (red «ciclovia», el tipo 5 de vias.bin): ninguna montada a lo largo sobre la calzada de una calle (nada
+   pintado sobre los carriles: van aparte, en el andén, en el separador o por su corredor) */
+const cicl = tramos.filter(t => t.red === 'ciclovia'), kmCiclo = cicl.reduce((a, t) => a + G.longitud(t.puntos), 0) / 1000;
+{
+  const rejV = new G.Rejilla(40); for (const t of tramos) if (t.red === 'vial' && !t.nivel && t.tipo !== 'peatonal') for (let i = 1; i < t.puntos.length; i++) rejV.agregar({ a: t.puntos[i - 1], b: t.puntos[i], r: t.calzada_m / 2 }, G.caja([t.puntos[i - 1], t.puntos[i]], t.calzada_m / 2 + 1));
+  const montadas = [];
+  for (const t of cicl) if (!t.nivel) {
+    let m = 0, tot = 0;
+    for (let i = 1; i < t.puntos.length; i++) {
+      const a = t.puntos[i - 1], b = t.puntos[i], L = G.dist(a, b), u = [(b[0] - a[0]) / (L || 1), (b[1] - a[1]) / (L || 1)], n = Math.max(1, Math.ceil(L / 2));
+      for (let k = 0; k < n; k++) { const q = G.lerp2(a, b, (k + 0.5) / n); tot += L / n; if ([...rejV.buscar(G.caja([q], 0))].some(c => { const lc = G.dist(c.a, c.b); return lc > 0 && Math.abs(u[0] * (c.b[0] - c.a[0]) + u[1] * (c.b[1] - c.a[1])) / lc > 0.9 && G.distPuntoSegmento(q, c.a, c.b) < c.r - 0.3; })) m += L / n; }
+    }
+    if (tot && m / tot > 0.5) montadas.push(t.id);
+  }
+  assert.deepEqual(montadas.slice(0, 5), [], 'ciclorrutas montadas sobre una calzada (' + montadas.length + ')');
+}
+console.log(`✓ el valle · ${ZID} (${reproducible}): ${S.size} sectores (el más pesado, ${Math.round(mayor / 1024)} KB) con ${I.puertas.length} puertas a Orbe (${I.puertas.map(p => p.nombre.split(' · ')[0] + ', ' + Math.round(p.altura_m) + ' m').join('; ')}), ${tramos.length} tramos y ${nodos.size} nodos sin cruces sin nodo (pendiente máxima ${(pendienteMax * 100).toFixed(0)} %, ${tramos.filter(t => t.nivel).length} puentes), ${edificios} edificios fuera de la calzada (${sobre.length} rozan), ${I.estaciones.length} estaciones de ${Object.keys(I.lineas).length} líneas sobre las calles, ${kmCiclo.toFixed(1)} km de ciclorrutas aparte de los carriles, con la atribución de OpenStreetMap y el SRTM`);

@@ -3,9 +3,10 @@
    solo» y el Metro se toma con el botón, como una persona). Revisa:
    1. la llegada: quien vuela de Orbe arranca en el Alto de Las Palmas, en bici; el Señor Lugares lo recibe y, al rodar por Las
       Palmas hacia el mirador, gana Hojas de Las Bicis (la primera la celebra Gómez), y el acto 1 le pide la bajada;
-   2. el Centro: una partida guardada en la parada de los buses al aeropuerto, a dos cuadras del Parque Berrío, rueda hasta la
-      estación Parque Berrío, frena, toca «🚇 Metro a …» y sigue de estación en estación: un Crédito por viaje, Rosalba la primera vez, el
-      dato del Señor Lugares en cada llegada y, con tres estaciones, el acto 1 cumplido.
+   2. el Centro: una partida guardada en la parada de los buses al aeropuerto, a dos cuadras del Parque Berrío, corre la carrera
+      de Las Bicis por la ciclorruta más cercana (50 m), rueda hasta la estación Parque Berrío, frena y toca «🚇 Metro a …»; en San
+      Antonio (A, B y T) la taquilla deja elegir la línea y toma el tranvía: un Crédito por viaje, Rosalba la primera vez, el dato
+      del Señor Lugares en cada llegada y, con tres estaciones, el acto 1 cumplido.
    Uso: node juego/pruebas/valle.mjs [carpeta-de-capturas] */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -37,12 +38,13 @@ const AJUSTES = { manejo: 'avanza', hora: 'dia', clima: 'despejado' };
 try {
   /* ---- 1. la llegada al Alto de Las Palmas y las primeras Hojas, cuesta abajo ---- */
   {
-    const { ctx, p, cerrarPaneles, valle } = await pagina({ prologoVisto: true, mundo: 'valle', vehiculo: 'bike', comprados: ['foot', 'bike'], ajustes: AJUSTES }, '/juego/?mundo=valle&depurar');
+    const { ctx, p, cerrarPaneles, valle } = await pagina({ prologoVisto: true, mundo: 'valle', vehiculo: 'bike', comprados: ['foot', 'bike'], ajustes: { ...AJUSTES, clima: 'cambia' } }, '/juego/?mundo=valle&depurar');   // el tiempo sin fijar: el Alto pone su neblina
     const v0 = await valle(), e0 = await p.evaluate(() => window.RUN_CITY.estado());
     assert.ok(Math.hypot(e0.x - I.inicio.posicion[0], e0.z - I.inicio.posicion[1]) < 3, 'arranca en el Alto de Las Palmas');
     assert.ok(v0.vistos.includes('llegada_rionegro_eleccion'), 'el Señor Lugares da la bienvenida');
     assert.equal(await p.locator('#dialogo-quien').textContent(), 'Señor Lugares');
     assert.equal(v0.acto.id, 'bajada', 'el acto 1 empieza por la bajada');
+    assert.equal(v0.neblina, true, 'en el Alto de Las Palmas hay neblina (se abre en el mirador)');
     assert.equal(await p.locator('#mision-nombre').textContent(), 'Acto 1 · El recién llegado');
     const bi = await p.locator('#billetera').boundingBox(), ad = await p.locator('#arriba-der').boundingBox();
     assert.ok(bi.x + bi.width <= ad.x, 'la billetera no queda bajo los botones de arriba (nada recortado)');
@@ -61,31 +63,59 @@ try {
     console.log(`✓ la llegada: el Señor Lugares en el Alto de Las Palmas y ${v1.hojas} Hojas de Las Bicis en ${t.recorrido} m por Las Palmas hacia el mirador (${Math.round(destino.h - e0.y)} m de desnivel, ${t.juego_s} s de juego, tope ${t.vmax} m/s; Gómez celebra la primera)`);
     await ctx.close();
   }
-  /* ---- 2. el Centro: de la parada de los buses al aeropuerto a Parque Berrío y en Metro de estación en estación ---- */
+  /* ---- 2. el Centro: la carrera por una ciclorruta, Parque Berrío y el Metro de estación en estación, con el transbordo en
+     San Antonio (la taquilla: se elige el tranvía) ---- */
   {
     const parada = I.puertas.find(q => q.id === 'parada_berrio').posicion, berrio = I.estaciones.find(s => s.nombre === 'Parque Berrío');
     const { ctx, p, cerrarPaneles, valle } = await pagina({ prologoVisto: true, mundo: 'valle', posValle: parada, vehiculo: 'bike', comprados: ['foot', 'bike'], valleVistos: ['llegada_rionegro_eleccion'], ajustes: AJUSTES }, '/juego/?mundo=valle');
-    const t = await conducir(p, cerrarPaneles, berrio.posicion, 22, null, 150000);
-    await p.keyboard.down('KeyA'); await p.keyboard.down('KeyD');   // frena (en «Avanza solo», las dos)
-    await p.waitForFunction(() => { const e = window.RUN_CITY.estado(); return e.velocidad < 0.3 && window.RUN_CITY.valle().estacion; }, null, { timeout: 30000 });
-    const viajes = [];
-    for (let n = 1; n <= 3; n++) {
-      const texto = await p.locator('#b-accion').textContent();
-      assert.match(texto, /^🚇 (Metro|Tranvía) a /, 'el botón ofrece el Metro: ' + texto);
-      await p.locator('#b-accion').tap();
-      await p.waitForFunction(k => { const e = window.RUN_CITY.estado(), v = window.RUN_CITY.valle(); return v.creditos >= k && !e.pausa; }, n, { timeout: 60000 });
-      const v = await valle(); viajes.push(texto.replace(/^🚇 (Metro|Tranvía) a /, '') + (v.estacion ? '' : ' (?)'));
-      assert.equal(v.estacion, texto.replace(/^🚇 (Metro|Tranvía) a /, ''), 'llega a la estación que dice el botón');
-      if (n === 1) { assert.ok(v.vistos.includes('bienvenida_rosalba_creditos'), 'Rosalba celebra el primer Crédito'); await foto(p, 'valle-03-metro'); }
+    const frenar = async () => { await p.keyboard.down('KeyA'); await p.keyboard.down('KeyD'); await p.waitForFunction(() => window.RUN_CITY.estado().velocidad < 0.3, null, { timeout: 30000 }); };
+    const soltar = async () => { await p.keyboard.up('KeyA'); await p.keyboard.up('KeyD'); };
+    /* la carrera de Las Bicis: llegar a la ciclorruta más cercana, quedarse quieto sobre ella y tocar «➜ Seguir la ciclorruta»
+       (si la inercia lo saca del borde o la carrera se acaba antes de 50 m, vuelve a intentarlo, como una persona) */
+    let ciclo = null;
+    for (let intento = 0; intento < 4; intento++) {
+      ciclo = await p.evaluate(() => window.RUN_CITY.cicloviaMasCercana(400)); assert.ok(ciclo, 'hay una ciclorruta cerca de la parada');
+      await conducir(p, cerrarPaneles, ciclo.punto, 3, null, 120000); await frenar();
+      if (!(await p.evaluate(() => window.RUN_CITY.cicloviaMasCercana(4.5)))) { await soltar(); continue; }
+      await p.waitForFunction(() => document.getElementById('b-accion').textContent === '➜ Seguir la ciclorruta', null, { timeout: 10000 });
+      await soltar(); await p.locator('#b-accion').tap();
+      await p.waitForFunction(() => window.RUN_CITY.estado().carrera?.fase === 'carrera', null, { timeout: 10000 });
+      await p.waitForFunction(() => window.RUN_CITY.valle().acto.carrera >= 50 || window.RUN_CITY.estado().carrera === null, null, { timeout: 60000 });
+      if (await p.evaluate(() => window.RUN_CITY.estado().carrera !== null)) { await foto(p, 'valle-03-carrera'); await p.locator('#b-accion').tap(); await p.waitForFunction(() => window.RUN_CITY.estado().carrera === null, null, { timeout: 10000 }); }
+      if ((await valle()).acto.carrera >= 50) break;
     }
-    await p.keyboard.up('KeyA'); await p.keyboard.up('KeyD');
+    const vc = await valle(); assert.ok(vc.acto.carrera >= 50, 'la carrera por la ciclorruta llega a 50 m: ' + vc.acto.carrera);
+    const t = await conducir(p, cerrarPaneles, berrio.posicion, 22, null, 150000);
+    await frenar(); await p.waitForFunction(() => window.RUN_CITY.valle().estacion, null, { timeout: 30000 });
+    const viajes = [];
+    const viajar = async (k, boton) => {
+      if (boton) { await p.locator('#panel .viaje', { hasText: boton }).tap(); }
+      else await p.locator('#b-accion').tap();
+      await p.waitForFunction(n => { const e = window.RUN_CITY.estado(), v = window.RUN_CITY.valle(); return v.creditos >= n && !e.pausa; }, k, { timeout: 60000 });
+      const v = await valle(); viajes.push(v.estacion); return v;
+    };
+    /* 1. Parque Berrío → San Antonio, con el botón (la línea A sigue su sentido) */
+    let texto = await p.locator('#b-accion').textContent(); assert.equal(texto, '🚇 Metro a San Antonio');
+    let v = await viajar(1); assert.equal(v.estacion, 'San Antonio'); assert.ok(v.vistos.includes('bienvenida_rosalba_creditos'), 'Rosalba celebra el primer Crédito');
+    /* 2. San Antonio es transbordo (A, B y T): el botón abre la taquilla y se elige el tranvía hacia San José */
+    texto = await p.locator('#b-accion').textContent(); assert.equal(texto, '🚇 San Antonio · elegir línea');
+    await p.locator('#b-accion').tap(); await p.waitForFunction(() => !document.getElementById('panel').hidden, null, { timeout: 10000 });
+    const ops = await p.locator('#panel .viaje').allTextContents();
+    for (const o of ['Línea A → Alpujarra', 'Línea A → Parque Berrío', 'Línea B → Cisneros', 'Tranvía → San José']) assert.ok(ops.includes(o), 'la taquilla ofrece ' + o + ': ' + ops.join(' · '));
+    for (const b of await p.locator('#panel .viaje').all()) { const caja = await b.boundingBox(); assert.ok(caja.height >= 44, 'botón de la taquilla de 44 px o más'); }
+    await foto(p, 'valle-04-taquilla');
+    v = await viajar(2, 'Tranvía → San José'); assert.equal(v.estacion, 'San José'); assert.equal(v.linea, 'T', 'quedó en el tranvía');
+    /* 3. San José → Pabellón del Agua, en el tranvía (el sentido que se eligió en la taquilla) */
+    texto = await p.locator('#b-accion').textContent(); assert.equal(texto, '🚇 Tranvía a Pabellón del Agua');
+    v = await viajar(3); assert.equal(v.estacion, 'Pabellón del Agua');
+    await soltar();
     await p.waitForFunction(() => window.RUN_CITY.valle().acto.terminado, null, { timeout: 30000 });
-    const v = await valle(), g = await p.evaluate(() => JSON.parse(localStorage.getItem('runcity.v1')));
-    assert.equal(v.creditos, 3); assert.ok(v.hojas >= 1, 'rodó en bici hasta Parque Berrío: ' + v.hojas + ' Hojas');
-    assert.equal(g.creditos, 3, 'los Créditos quedan guardados'); assert.equal(g.acto1.terminado, true, 'el acto 1 queda guardado');
+    v = await valle(); const g = await p.evaluate(() => JSON.parse(localStorage.getItem('runcity.v1')));
+    assert.equal(v.creditos, 3); assert.ok(v.hojas >= 1, 'rodó en bici: ' + v.hojas + ' Hojas');
+    assert.equal(g.creditos, 3, 'los Créditos quedan guardados'); assert.equal(g.acto1.terminado, true, 'el acto 1 queda guardado'); assert.ok(g.acto1.carrera >= 50, 'la carrera queda guardada');
     assert.equal(await p.locator('#mision').isVisible(), false, 'el panel del acto se esconde al cumplirlo');
-    await foto(p, 'valle-04-acto-1');
-    console.log(`✓ el Centro: ${t.recorrido} m en bici de la parada de los buses al aeropuerto a la estación Parque Berrío, y en Metro a ${viajes.join(', ')}: ${v.creditos} Créditos de El Transporte Público (Rosalba celebra el primero), el dato del Señor Lugares en cada estación y el acto 1 cumplido (${v.acto.estaciones.join(', ')})`);
+    await foto(p, 'valle-05-acto-1');
+    console.log(`✓ el Centro: la carrera de Las Bicis por ${ciclo.tramo ? 'una ciclorruta real' : 'la ciclorruta'} (${vc.acto.carrera} m), ${t.recorrido} m en bici hasta Parque Berrío y en Metro y tranvía a ${viajes.join(', ')}, con el transbordo en la taquilla de San Antonio: ${v.creditos} Créditos (Rosalba celebra el primero), ${v.hojas} Hojas y el acto 1 cumplido (${v.acto.estaciones.join(', ')})`);
     await ctx.close();
   }
   assert.deepEqual(errores, [], 'sin errores en la consola');

@@ -123,7 +123,7 @@ async function iniciar() {
   const coleccionables = new Coleccionables({ escena, mundo, prologo, guardado });
   /* F3: lo propio del valle (Las Bicis, El Transporte Público y el Señor Lugares), con el guion de la llegada de Gemini */
   const [guionValle, acto1] = enValle ? await Promise.all([json(C + 'guion-valle-guatape-extendido.json').then(g => g.lineas || []).catch(() => []), json(C + 'acto1-llegada.json').catch(() => null)]) : [[], null];
-  const valle = enValle ? new Valle({ indice, guardado, hud, guion: guionValle, acto: acto1, alGuardar: () => G.guardar(guardado) }) : null;
+  const valle = enValle ? new Valle({ indice, guardado, hud, guion: guionValle, acto: acto1, ambiente, cicloviaCerca: (x, z, r) => mundo.ciclovíaCerca(x, z, r), alGuardar: () => G.guardar(guardado) }) : null;
   /* las 3 monedas del valle (§ 14): Páginas, Hojas y Créditos; las estrellas son el prestigio de Orbe y se quedan allá */
   if (enValle) { document.body.classList.add('en-valle'); for (const m of document.querySelectorAll('.moneda.hojas, .moneda.creditos')) m.hidden = false; document.querySelector('.moneda.estrellas').hidden = true; }
   const prologoJ = new Prologo({ prologo, guion, misiones, pistas, hud, guardado });
@@ -248,15 +248,20 @@ async function iniciar() {
      lugar de llegada y el jugador queda en la calle, junto a la estación */
   const estacionCerca = () => (valle && !carrera.activa ? valle.estacionCerca(jugador.e.x, jugador.e.z) : null);
   let enMetro = false;
-  const tomarMetro = async est => {
-    const dest = valle.siguiente(est, true); if (!dest || enMetro) return;
+  /* la taquilla de un transbordo (San Antonio: A, B y T): cada línea en sus dos sentidos; el viaje sale al elegir */
+  const taquilla = est => {
+    const ops = valle.opciones(est), cuerpo = hud.abrirPanel('🚇 ' + est.nombre + ' · ¿a dónde vas?', '<p class="d">El Transporte Público: elige la línea y el sentido.</p>' + ops.map((o, i) => `<button class="b48 viaje" data-op="${i}">${o.texto}</button>`).join(''));
+    for (const b of cuerpo.querySelectorAll('[data-op]')) b.onclick = () => { const o = ops[+b.dataset.op]; valle.elegir(o); hud.cerrarPanel(); tomarMetro(o.desde, o.hasta); };
+  };
+  const tomarMetro = async (est, elegido = null) => {
+    const dest = elegido || valle.siguiente(est, true); if (!dest || enMetro) return;
     enMetro = true; pausar(true); $('carga').hidden = false; hud.carga('🚇 ' + est.nombre + ' → ' + dest.nombre, 0.5);
     await mundo.asegurar(dest.posicion[0], dest.posicion[1]);
     Object.assign(jugador.e, { x: dest.posicion[0], z: dest.posicion[1], y: mundo.superficie(dest.posicion[0], dest.posicion[1]).h, vy: 0, velocidad: 0, enSuelo: true });
     if (s5) camara.colocar(jugador.e);
     hud.listo(); pausar(false); enMetro = false; valle.llegarA(dest); guardar();
   };
-  const accion = () => { if (enPuerta()) viajar(); else { const est = estacionCerca(); if (est) tomarMetro(est); else if (carrera.activa) carrera.salir('tú decidiste salir'); else { const c = cicloviaAMano(); if (c) carrera.entrar(c); } } };
+  const accion = () => { if (enPuerta()) viajar(); else { const est = estacionCerca(); if (est) { if (valle.esTransbordo(est)) taquilla(est); else tomarMetro(est); } else if (carrera.activa) carrera.salir('tú decidiste salir'); else { const c = cicloviaAMano(); if (c) carrera.entrar(c); } } };
   entrada.alTecla = (k) => { if (postal) { if (k === 'KeyP' || k === 'Escape') salirPostal(); return; } if (k === 'KeyV') siguienteVehiculo(); if (k === 'KeyP' || k === 'Escape') { if (hud.panelAbierto) hud.cerrarPanel(); else if (!enPortada) abrirPausa(); } if (k === 'KeyR') accion(); };
   Object.assign(hud, {});
   $('b-pausa').onclick = abrirPausa; $('b-camara').onclick = () => tocarCamara({ centrar: true }); $('b-vehiculo').onclick = () => { pausar(true); abrirGaraje(() => pausar(false)); };
@@ -325,7 +330,7 @@ async function iniciar() {
         /* los relojes (la racha y las misiones con tiempo) cuentan el tiempo del juego, el de la física: en un celular lento
            los cuadros se alargan, pero el reloj no corre más rápido que el repartidor */
         const dtJuego = Math.min(0.25, Math.max(0, tJuego - tDibujo)); tDibujo = tJuego; dtAmb = dtJuego;
-        if (valle) valle.cuadro(jugador.e, jugador.id, dtJuego);
+        if (valle) valle.cuadro(jugador.e, jugador.id, dtJuego, carrera.estado());
         if (racha.activa) racha.cuadro(dtJuego);
         else if (!enValle) prologoJ.cuadro(p, { sonido, dt: dtJuego, recompensa: n => { guardado.paginas += n; G.guardar(guardado); premio('mision-' + (guardado.prologo?.mision ?? 0), 3, 'Misión cumplida'); } });
         /* el polvo al frenar duro sobre ruedas */
@@ -362,7 +367,7 @@ async function iniciar() {
 
   /* para las pruebas honestas: el estado real del juego (nada se teletransporta desde aquí) */
   window.RUN_CITY = {
-    listo: true, motor: motor.origen, mundo: mundoId || 'orbe', valle: () => (valle ? { ...valle.estado(), estacion: estacionCerca()?.nombre || null } : null), puerta: () => { const pu = puertaCerca() || puertas[0]; return pu ? { en: pu.en, nombre: pu.nombre, radio: pu.radio, destino: pu.destino, cerca: !!puertaCerca() } : null; },
+    listo: true, motor: motor.origen, mundo: mundoId || 'orbe', valle: () => { if (!valle) return null; const est = estacionCerca(); return { ...valle.estado(), estacion: est?.nombre || null, linea: est?.linea || null, opciones: est ? valle.opciones(est).map(o => o.texto) : [] }; }, puerta: () => { const pu = puertaCerca() || puertas[0]; return pu ? { en: pu.en, nombre: pu.nombre, radio: pu.radio, destino: pu.destino, cerca: !!puertaCerca() } : null; },
     estado: () => ({
       listo: true, pausa: pausado, portada: enPortada, x: jugador.e.x, z: jugador.e.z, y: jugador.e.y, rumbo: jugador.e.rumbo, velocidad: jugador.e.velocidad, enSuelo: jugador.e.enSuelo,
       vehiculo: jugador.id, paginas: guardado.paginas, hojas: guardado.hojas, creditos: guardado.creditos, perdidas: guardado.perdidas.length, pistas: guardado.pistas.length, pasos: bucle.pasos, fps, camara: { yaw: camara.yaw, zoom: camara.zoom, x: camara3.position.x, y: camara3.position.y, z: camara3.position.z, fov: camara3.fov },

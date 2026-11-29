@@ -43,6 +43,7 @@ const M = JSON.parse(fs.readFileSync(path.join(DATOS, 'valle.json'), 'utf8'));
 const TILE = M.tile, U = TILE / M.vq;                                   // las vías y las capas vienen en cuartos de casilla (2,5 m)
 const KXm = M.kx * TILE, KYm = M.ky * TILE;                             // metros por grado
 const aValle = (lat, lon) => [(lon - M.lon0) * KXm, (M.latN - lat) * KYm];   // x al oriente, y al sur (metros)
+const aLatLon = (x, y) => ({ lat: Number((M.latN - y / KYm).toFixed(6)), lon: Number((M.lon0 + x / KXm).toFixed(6)) });   // al revés: para que lo del juego no dependa del marco
 /* valle.bin: casillas (W × H), relieve (eH × eW, deltas por fila), municipios, comunas, barrios (u16), pisos y lotes */
 const vb = zlib.inflateRawSync(fs.readFileSync(path.join(DATOS, 'valle.bin')));
 const CODE = vb.subarray(0, M.W * M.H), AGUA_C = new Set([8, 9]), PUENTE_C = 11;   // GRASS…WATER=8, CANAL=9, BRIDGE=11 (build.py)
@@ -81,7 +82,9 @@ const dentroZona = (p, m = 0) => m >= 0 ? p[0] >= -m && p[0] <= ANCHO + m && p[1
 const celdaSel = p => { const [i, j] = celdaL(p); for (const [a, b] of [[0, 0], [-1, 0], [0, -1], [-1, -1], [1, 0], [0, 1]]) if (sel.has((i + a) + ',' + (j + b))) return [i + a, j + b]; return null; };
 
 /* ============ 3. Las vías: los ejes del motor recortados a la zona ============ */
-const TIPOS = { 1: ['local', 'Calle'], 4: ['local', 'Carrera'], 2: ['avenida', 'Avenida'], 3: ['autopista', 'Autopista'], 6: ['peatonal', 'Peatonal'], 7: ['peatonal', 'Escalas'], 8: ['peatonal', 'Sendero'] };
+/* el tipo 5 son las ciclorrutas: en el juego van como la red de ciclovías de Orbe (red «ciclovia», con su ancho real). Los
+   «lanes» de valle.json no son ciclorrutas: son carriles de carros (trunk, primary y secondary en motor-valle/geo/build.py) */
+const TIPOS = { 1: ['local', 'Calle'], 4: ['local', 'Carrera'], 2: ['avenida', 'Avenida'], 3: ['autopista', 'Autopista'], 5: ['ciclovia', 'Ciclorruta'], 6: ['peatonal', 'Peatonal'], 7: ['peatonal', 'Escalas'], 8: ['peatonal', 'Sendero'] };
 const vbin = zlib.inflateRawSync(fs.readFileSync(path.join(DATOS, 'vias.bin')));
 const ejes = []; { let p = 4; const n = vbin.readUInt32LE(0);
   for (let k = 0; k < n; k++) {
@@ -103,6 +106,41 @@ function recortar(pts) {
   return out;
 }
 const lineas = []; for (const e of ejes) for (const q of recortar(e.pts)) lineas.push({ ...e, pts: q });
+/* las ciclorrutas montadas sobre la calzada de la vía de al lado: los datos simplificados y los anchos estimados dejan muchas a
+   2–9 m del eje de la calle (La Playa, San Juan, la 65…). Se corren al borde, sobre el andén, como van en Medellín (aparte de los
+   carros): la ciclorruta sigue entera, nada queda sobre los carriles y los cruces con las calles se arman después, como los de
+   cualquier vía. Solo se corre lo que va paralelo a la calle; lo que la cruza se queda */
+function simplificar(pl, tol) {
+  if (pl.length < 3) return pl;
+  const marca = new Uint8Array(pl.length); marca[0] = marca[pl.length - 1] = 1; const pila = [[0, pl.length - 1]];
+  while (pila.length) { const [i, j] = pila.pop(); let m = -1, d = tol; for (let k = i + 1; k < j; k++) { const e = distPuntoSegmento(pl[k], pl[i], pl[j]); if (e > d) { d = e; m = k; } } if (m > 0) { marca[m] = 1; pila.push([i, m], [m, j]); } }
+  return pl.filter((q, k) => marca[k]);
+}
+let ciclorrutasCorridas = 0;
+{
+  const rej = new G.Rejilla(40);
+  for (const l of lineas) if (TIPOS[l.tipo][0] !== 'ciclovia' && TIPOS[l.tipo][0] !== 'peatonal') for (let i = 1; i < l.pts.length; i++) { const r = Math.max(3, l.ancho) / 2; rej.agregar({ a: l.pts[i - 1], b: l.pts[i], r }, G.caja([l.pts[i - 1], l.pts[i]], r + 4)); }
+  for (const l of lineas) if (TIPOS[l.tipo][0] === 'ciclovia') {
+    const anchoC = Math.min(4, Math.max(2.2, l.ancho)), densa = [l.pts[0]];
+    for (let i = 1; i < l.pts.length; i++) { const a = l.pts[i - 1], b = l.pts[i], n = Math.max(1, Math.ceil(dist(a, b) / 4)); for (let k = 1; k <= n; k++) densa.push(G.lerp2(a, b, k / n)); }
+    let lado = 0, movidos = 0;
+    const out = densa.map((q, i) => {
+      const a = densa[Math.max(0, i - 1)], b = densa[Math.min(densa.length - 1, i + 1)], L = dist(a, b) || 1, u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L];
+      let mejor = null;
+      for (const c of rej.buscar(G.caja([q], 0))) {
+        const lc = dist(c.a, c.b); if (!lc) continue;
+        const v = [(c.b[0] - c.a[0]) / lc, (c.b[1] - c.a[1]) / lc]; if (Math.abs(u[0] * v[0] + u[1] * v[1]) < 0.9) continue;
+        const pr = G.proyectar(q, c.a, c.b), d = dist(q, pr.punto); if (d >= c.r + anchoC / 2) continue;   // ya va afuera de la calzada
+        if (!mejor || d < mejor.d) mejor = { c, v, pr, d };
+      }
+      if (!mejor) return q;
+      const n = [-mejor.v[1], mejor.v[0]], s2 = (q[0] - mejor.pr.punto[0]) * n[0] + (q[1] - mejor.pr.punto[1]) * n[1];
+      const lado2 = Math.abs(s2) > 0.5 ? Math.sign(s2) : (lado || 1), off = mejor.c.r + anchoC / 2 + 0.3; lado = lado2; movidos++;
+      return [mejor.pr.punto[0] + n[0] * off * lado2, mejor.pr.punto[1] + n[1] * off * lado2];
+    });
+    if (movidos) { ciclorrutasCorridas++; l.pts = simplificar(out, 0.3); }
+  }
+}
 
 /* ============ 4. La red: un nodo en cada extremo y en cada cruce (o «T» a menos de 2,5 m) ============ */
 const cortes = lineas.map(() => []);   // por línea: [s a lo largo, punto]
@@ -141,6 +179,7 @@ lineas.forEach((l, li) => {
     const [clase, nombreTipo] = TIPOS[l.tipo], calzada = Math.max(3, l.ancho), anden = clase === 'autopista' ? 0.8 : clase === 'peatonal' ? 0 : l.ancho >= 12 ? 3 : 2;
     /* un tramo corto que cruza el agua (el río y sus canales) es un puente: se dibuja su tablero y se puede pasar */
     const sobreAgua = G.longitud(tr) < 160 && tr.some((q, i) => i && [0.25, 0.5, 0.75].some(f => { const c = codigoEn(...aValleL(...G.lerp2(tr[i - 1], q, f))); return AGUA_C.has(c) || c === PUENTE_C; }));
+    if (clase === 'ciclovia') { tramos.push({ id: 'vt' + (++nT), red: 'ciclovia', desde: a.id, hasta: b.id, ancho_m: r1(Math.min(4, Math.max(2.2, l.ancho))), pendiente: 0, nivel: sobreAgua ? 1 : 0, ...(sobreAgua ? { puente: 'rio' } : {}), tipo: l.ancho >= 2.5 ? 'troncal' : 'angosto', nombre: l.nombre || nombreTipo, puntos: tr.map(q => [r1(q[0]), r1(q[1])]) }); continue; }
     tramos.push({ id: 'vt' + (++nT), red: 'vial', desde: a.id, hasta: b.id, ancho_m: r1(calzada + 2 * anden), calzada_m: r1(calzada), anden_m: anden, carriles: clase === 'peatonal' ? 0 : Math.max(1, Math.round(calzada / 3.3)), pendiente: 0, nivel: sobreAgua ? 1 : 0, ...(sobreAgua ? { puente: 'rio' } : {}), tipo: clase === 'autopista' ? 'avenida' : clase, nombre: l.nombre || nombreTipo, puntos: tr.map(q => [r1(q[0]), r1(q[1])]) });
   }
 });
@@ -163,8 +202,35 @@ for (let vuelta = 0; vuelta < 50; vuelta++) {
     tramos.splice(k, 1, { ...t, hasta: n.id, puntos: p1 }, { ...t, id: 'vt' + (++nT), desde: n.id, puntos: p2 });
   }
 }
+/* las ciclorrutas encima de una calzada: los datos simplificados dejan algunos pedazos montados sobre la vía de al lado (paralelos
+   y a menos de media calzada). Esos pedazos se quitan: en el juego nada se pinta en el suelo y la ciclorruta va aparte, como en
+   Medellín (en el andén, en el separador o por su propio corredor). Los cruces con las calles se quedan */
+let ciclorrutasSobreCalzada = 0;
+{
+  const rej = new G.Rejilla(40); for (const t of tramos) if (t.red === 'vial' && !t.nivel && t.tipo !== 'peatonal') for (let i = 1; i < t.puntos.length; i++) rej.agregar({ a: t.puntos[i - 1], b: t.puntos[i], r: t.calzada_m / 2 }, G.caja([t.puntos[i - 1], t.puntos[i]], t.calzada_m / 2 + 1));
+  const sobre = t => {
+    let montado = 0, total = 0;
+    for (let i = 1; i < t.puntos.length; i++) {
+      const a = t.puntos[i - 1], b = t.puntos[i], L = dist(a, b), u = [(b[0] - a[0]) / (L || 1), (b[1] - a[1]) / (L || 1)];
+      for (let k = 0; k < Math.max(1, Math.ceil(L / 2)); k++) {
+        const q = G.lerp2(a, b, (k + 0.5) / Math.max(1, Math.ceil(L / 2))), paso = L / Math.max(1, Math.ceil(L / 2)); total += paso;
+        for (const c of rej.buscar(G.caja([q], 0))) {
+          const lc = dist(c.a, c.b), paralelo = lc > 0 && Math.abs(u[0] * (c.b[0] - c.a[0]) + u[1] * (c.b[1] - c.a[1])) / lc > 0.9;
+          if (paralelo && distPuntoSegmento(q, c.a, c.b) < c.r - 0.3) { montado += paso; break; }
+        }
+      }
+    }
+    return total > 0 && montado / total > 0.5;
+  };
+  for (let k = tramos.length - 1; k >= 0; k--) { const t = tramos[k]; if (t.red === 'ciclovia' && !t.nivel && sobre(t)) { tramos.splice(k, 1); ciclorrutasSobreCalzada++; } }
+  /* los nodos que quedaron sin tramos se van; el grado se cuenta otra vez */
+  for (const n of nodos.values()) n.grado = 0;
+  for (const t of tramos) { nodos.get(t.desde).grado++; nodos.get(t.hasta).grado++; }
+  for (const [id, n] of [...nodos]) if (!n.grado) nodos.delete(id);
+}
 /* las alturas de los nodos (la rasante sobre el terreno) y la pendiente de cada tramo; los cruces de 3 vías o más, con cebra */
-for (const n of nodos.values()) { n.altura_m = r2(alturaL(...n.posicion) + 0.15); n.cruce = n.grado >= 4 ? 'cebra' : 'ninguno'; }   // cebra en los cruces de 4 vías o más (en el Centro denso, las de 3 llenaban de líneas)
+const gradoVial = new Map(); for (const t of tramos) if (t.red === 'vial') for (const id of [t.desde, t.hasta]) gradoVial.set(id, (gradoVial.get(id) || 0) + 1);   // la cebra la cuentan las calles (una ciclorruta no la pone)
+for (const n of nodos.values()) { n.altura_m = r2(alturaL(...n.posicion) + 0.15); n.cruce = (gradoVial.get(n.id) || 0) >= 4 ? 'cebra' : 'ninguno'; }   // cebra en los cruces de 4 vías o más (en el Centro denso, las de 3 llenaban de líneas)
 /* la relajación de la rasante: el relieve es de 80 m y en las laderas un tramo corto puede salir con una pendiente falsa (la vía
    va cortada en la loma, el SRTM mide la loma). Se acercan las alturas de los dos nodos de cada tramo que pase del 25 %
    (las calles más empinadas de las laderas de Medellín rondan ese valor), varias pasadas, hasta que ninguno pase */
@@ -273,8 +339,8 @@ for (const [i, j] of celdas) {
 }
 /* las puertas (por donde se llega y se vuelve a Orbe) y el inicio: cada una en el nodo de calle (no peatonal ni puente) más
    cercano a su punto, para llegar sobre la vía y no dentro de una manzana */
-const nodoCalle = p => { let m = null, d = Infinity; for (const t of tramos) if (!t.nivel && t.tipo !== 'peatonal') for (const id of [t.desde, t.hasta]) { const n = nodos.get(id), k = dist(n.posicion, p); if (k < d) { d = k; m = n; } } return m; };
-const puertas = Z.puertas.map(pu => { const n = nodoCalle(aLocal(...aValle(pu.lat, pu.lon))); return { id: pu.id, nombre: pu.nombre, posicion: n.posicion, altura_m: n.altura_m, ...(pu.nota ? { nota: pu.nota } : {}) }; });
+const nodoCalle = p => { let m = null, d = Infinity; for (const t of tramos) if (!t.nivel && t.red === 'vial' && t.tipo !== 'peatonal') for (const id of [t.desde, t.hasta]) { const n = nodos.get(id), k = dist(n.posicion, p); if (k < d) { d = k; m = n; } } return m; };
+const puertas = Z.puertas.map(pu => { const n = nodoCalle(aLocal(...aValle(pu.lat, pu.lon))); return { id: pu.id, nombre: pu.nombre, posicion: n.posicion, altura_m: n.altura_m, ...aLatLon(...aValleL(...n.posicion)), ...(pu.nota ? { nota: pu.nota } : {}) }; });
 const pInicio = puertas.find(pu => pu.id === Z.inicio) || puertas[0], inicio = pInicio.posicion;
 /* El Transporte Público: las estaciones del Metro y el tranvía (líneas A, B y T del Motor del Valle) que caen en la zona, cada
    una en su nodo de calle más cercano (la estación va elevada sobre la calle) y con su dato (red_metro.json, de El Metro), y los
@@ -285,10 +351,10 @@ const estaciones = [];
 for (const [linea, L] of Object.entries(M.metro || {})) (L.st || []).forEach(([nombre, x4, y4], orden) => {
   const p = aLocal(x4 * U, y4 * U); if (!enZona(p)) return;
   const n = nodoCalle(p); if (!n || dist(n.posicion, p) > 160) return;
-  estaciones.push({ id: 'metro_' + linea.toLowerCase() + '_' + orden, nombre, linea, orden, posicion: n.posicion, altura_m: n.altura_m, ...(RM.datos[nombre] ? { dato: RM.datos[nombre] } : {}) });
+  estaciones.push({ id: 'metro_' + linea.toLowerCase() + '_' + orden, nombre, linea, orden, posicion: n.posicion, altura_m: n.altura_m, ...aLatLon(x4 * U, y4 * U), ...(RM.datos[nombre] ? { dato: RM.datos[nombre] } : {}) });
 });
 const lineasMetro = Object.fromEntries(Object.keys(M.metro || {}).filter(l => estaciones.some(e => e.linea === l)).map(l => [l, { nombre: NOMBRES_LINEA[l] || 'Línea ' + l, hechos: (RM.hechos && RM.hechos[l]) || [] }]));
-const escenas = (Z.escenas || []).map(e => { const p = aLocal(...aValle(e.lat, e.lon)); return { id: e.id, posicion: [r1(p[0]), r1(p[1])], radio: e.radio, nota: e.nota }; });
+const escenas = (Z.escenas || []).map(e => { const p = aLocal(...aValle(e.lat, e.lon)); return { id: e.id, posicion: [r1(p[0]), r1(p[1])], lat: e.lat, lon: e.lon, radio: e.radio, nota: e.nota }; });
 const indice = {
   version: 1, tamano_m: S, tipo: 'valle', nombre: 'El valle · ' + Z.nombre + ' (craqueo de prueba, F3)', estado: 'prueba: se abre con ?mundo=valle',
   descripcion: 'Las primeras zonas del Valle de Aburrá en el formato de sectores de Orbe, craqueadas del Motor del Valle (vías con su ancho real, relieve, huellas con sus pisos y barrios oficiales).',
@@ -304,6 +370,7 @@ fs.rmSync(SALIDA, { recursive: true, force: true }); fs.mkdirSync(SALIDA, { recu
 let mayor = 0; for (const s of sectores) { const txt = JSON.stringify(s) + '\n'; mayor = Math.max(mayor, Buffer.byteLength(txt)); fs.writeFileSync(path.join(SALIDA, s.id + '.json'), txt); }
 fs.writeFileSync(path.join(SALIDA, 'indice.json'), JSON.stringify(indice, null, 1) + '\n');
 const alturas = sectores.flatMap(s => s.relieve.alturas_m);
-const resumen = { zona: ZID, sectores: sectores.length, vias_del_motor: ejes.length, tramos: tramos.length, nodos: nodos.size, cruces_con_cebra: [...nodos.values()].filter(n => n.cruce === 'cebra').length, edificios: objetos.length, parques: hitos.length, rio_trozos: agua.length, estaciones: estaciones.map(e => e.linea + ' ' + e.nombre), puentes: tramos.filter(t => t.nivel).length, altitud_m: [Math.round(alturas.reduce((a, b) => Math.min(a, b), Infinity)), Math.round(alturas.reduce((a, b) => Math.max(a, b), -Infinity))], sector_mas_pesado_bytes: mayor, barrios: [...new Set(sectores.map(s => s.barrio))] };
+const cicloTramos = tramos.filter(t => t.red === 'ciclovia');
+const resumen = { zona: ZID, sectores: sectores.length, vias_del_motor: ejes.length, tramos: tramos.length, nodos: nodos.size, ciclorrutas: { tramos: cicloTramos.length, km: Number((cicloTramos.reduce((a, t) => a + G.longitud(t.puntos), 0) / 1000).toFixed(2)), corridas_al_anden: ciclorrutasCorridas, pedazos_quitados_sobre_calzada: ciclorrutasSobreCalzada }, cruces_con_cebra: [...nodos.values()].filter(n => n.cruce === 'cebra').length, edificios: objetos.length, parques: hitos.length, rio_trozos: agua.length, estaciones: estaciones.map(e => e.linea + ' ' + e.nombre), puentes: tramos.filter(t => t.nivel).length, altitud_m: [Math.round(alturas.reduce((a, b) => Math.min(a, b), Infinity)), Math.round(alturas.reduce((a, b) => Math.max(a, b), -Infinity))], sector_mas_pesado_bytes: mayor, barrios: [...new Set(sectores.map(s => s.barrio))] };
 fs.writeFileSync(path.join(SALIDA, 'resumen.json'), JSON.stringify(resumen, null, 1) + '\n');
-console.log(`✓ ${Z.nombre} craqueado en ${path.relative(RAIZ, SALIDA)}: ${sectores.length} sectores, ${tramos.length} tramos y ${nodos.size} nodos (de ${ejes.length} ejes del motor), ${objetos.length} edificios, ${hitos.length} parques, el río en ${agua.length} trozos; altitud ${resumen.altitud_m.join(' a ')} m; sector más pesado ${Math.round(mayor / 1024)} KB`);
+console.log(`✓ ${Z.nombre} craqueado en ${path.relative(RAIZ, SALIDA)}: ${sectores.length} sectores, ${tramos.length} tramos y ${nodos.size} nodos (de ${ejes.length} ejes del motor), ${objetos.length} edificios, ${resumen.ciclorrutas.km} km de ciclorrutas (${ciclorrutasCorridas} corridas al andén, ${ciclorrutasSobreCalzada} pedazos quitados), ${hitos.length} parques, el río en ${agua.length} trozos; altitud ${resumen.altitud_m.join(' a ')} m; sector más pesado ${Math.round(mayor / 1024)} KB`);

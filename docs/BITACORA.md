@@ -2,6 +2,37 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 29-nov-2026 · Claude B: las ciclorrutas del valle, la carrera y el transbordo del acto 1, la neblina del Alto y la coordinación con el Claude A
+- **Por qué:** el autor pidió «actualízate a lo nuevo que hay, retoma, continúa, desarrolla y mejóralo todo, y termina». Después pidió: «Claude A está trabajando ya mismo, coordinen qué harán».
+- **La coordinación:** sigo el reparto del plan de la F3 del Claude A (`docs/peticiones/2026-11-29-f3-el-valle.md`, en el #50): él hace el mundo y yo hago el juego.
+  - El aviso está en `coord/buzon/20261129-2030-claude-b-coordinacion-f3-con-claude-a.md` y en un comentario en el #50.
+  - El mundo provisional de la llegada (500 m) no crece más. Cuando el mundo de 250 m tenga Las Palmas, el juego pasa a él sin mezclar índices.
+  - Para eso, las puertas, las estaciones y el mirador ya van también en lat/lon.
+  - Le dejé al Claude A el formato de `vias-cota.bin`: la rasante de cada vía con sus capas de puente y túnel, para su A‑F3‑1.
+- **Qué cambió:**
+  - **Las ciclorrutas** son el tipo 5 de `vias.bin` (los `lanes` de `valle.json` son carriles de carros). En el mundo de la llegada quedan 15,1 km.
+    - 64 venían montadas sobre la calzada por los datos simplificados (La Playa, San Juan, la 65…). Se corrieron al andén, así que siguen enteras y no quedan sobre los carriles.
+    - Se quitaron 40 pedazos que seguían encima.
+    - Tienen nodo en cada cruce, ningún edificio encima y 8 puentes nuevos, sobre el río y los canales.
+    - `validar.mjs` lo revisa.
+  - **El acto 1 suma la carrera de Las Bicis:** 50 m en la carrera de Run Scooter por una ciclorruta real del Centro.
+    - El panel señala la ciclorruta más cercana.
+    - En la carrera, la bici también gana Hojas.
+  - **El transbordo de verdad:** en San Antonio (A, B y T) el botón abre la taquilla, con cada línea en sus dos sentidos, y el viaje sale al elegir. En las estaciones de una sola línea, el botón sigue el sentido del viaje.
+  - **La neblina del Alto de Las Palmas** (B‑F3‑2): arriba del mirador, el lugar pone neblina, y al pasarlo el valle se abre. Si el jugador fijó el tiempo en los ajustes, manda lo que eligió. El ambiente admite ahora un tiempo local, `climaLocal`.
+- **Qué se probó:**
+  - `mundo/valle/validar.mjs llegada`: reproducible, con las ciclorrutas y las estaciones;
+  - `juego/pruebas/todo.mjs --sin-navegador`;
+  - `pruebas/comentarios-tragados.mjs`;
+  - en el navegador, `juego/pruebas/valle.mjs` ampliada (la neblina, la carrera de 50 m, la taquilla de San Antonio y el tranvía), `viajes.mjs`, `centro-rendimiento.mjs` (Eón) y `navegador.mjs`: resultados en la entrada siguiente.
+- **Qué falta:**
+  - B‑R1, cuando el #50 entre a `main`;
+  - pasar el juego al mundo de 250 m cuando tenga Las Palmas (A‑F3‑3);
+  - la rasante y los niveles (A‑F3‑1);
+  - **para el autor** (lo pidió Eón, pero no está en el plan):
+    - las estaciones de servicio con consumo y saldo;
+    - el skate con física, que el plan pone en el acto 2.
+
 ## 29-nov-2026 · Claude B completa la F3 jugable: la bajada por Las Palmas, las 3 monedas, el Metro, el Señor Lugares y el acto 1
 - **Por qué:** el autor pidió «retoma, continúa y termina lo que no se logró completar». Faltaban Las Palmas (F3‑B1), las 3 monedas (F3‑B3) y el Señor Lugares con el acto 1 (F3‑B4).
 - **Qué cambió:**

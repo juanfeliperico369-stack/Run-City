@@ -61,6 +61,8 @@
     655
    ],
    "altura_m": 2502.81,
+   "lat": 6.153915,
+   "lon": -75.538403,
    "nota": "donde empieza la bajada: hasta aquí llega el bus del aeropuerto de Rionegro mientras el Motor del Valle no traiga Rionegro"
   },
   {
@@ -71,6 +73,8 @@
     11243.04
    ],
    "altura_m": 1482.88,
+   "lat": 6.249671,
+   "lon": -75.570812,
    "nota": "en Medellín, los buses al aeropuerto de Rionegro salen del Centro, a dos cuadras del Parque Berrío"
   }
  ],
@@ -85,6 +89,8 @@
     12758.45
    ],
    "altura_m": 1485.01,
+   "lat": 6.263412,
+   "lon": -75.56357,
    "dato": "Debe su nombre al cercano Hospital San Vicente Fundación, uno de los grandes hospitales del país."
   },
   {
@@ -97,6 +103,8 @@
     12046.73
    ],
    "altura_m": 1477.82,
+   "lat": 6.256855,
+   "lon": -75.566145,
    "dato": "El barrio Prado conserva casonas de los años 1920 y 1930, como el curioso Palacio Egipcio."
   },
   {
@@ -105,10 +113,12 @@
    "linea": "A",
    "orden": 9,
    "posicion": [
-    1537.5,
-    11252.5
+    1532.73,
+    11256.13
    ],
-   "altura_m": 1494.06,
+   "altura_m": 1493.91,
+   "lat": 6.250299,
+   "lon": -75.568337,
    "dato": "El parque honra a Pedro Justo Berrío, gobernador de Antioquia; a pasos está la Plaza Botero."
   },
   {
@@ -121,6 +131,8 @@
     10954.93
    ],
    "altura_m": 1483.61,
+   "lat": 6.247043,
+   "lon": -75.569782,
    "dato": "Es la única estación donde se cruzan las Líneas A y B; además, aquí empieza el tranvía de Ayacucho."
   },
   {
@@ -133,6 +145,8 @@
     10445
    ],
    "altura_m": 1475.15,
+   "lat": 6.242566,
+   "lon": -75.571522,
    "dato": "Sirve al Centro Administrativo La Alpujarra, sede de la Alcaldía de Medellín y de la Gobernación."
   },
   {
@@ -145,6 +159,8 @@
     10009.18
    ],
    "altura_m": 1478.55,
+   "lat": 6.238519,
+   "lon": -75.573149,
    "dato": "Junto a ella están el centro de convenciones Plaza Mayor y el Teatro Metropolitano."
   },
   {
@@ -157,6 +173,8 @@
     10954.93
    ],
    "altura_m": 1483.61,
+   "lat": 6.247043,
+   "lon": -75.569782,
    "dato": "Es la única estación donde se cruzan las Líneas A y B; además, aquí empieza el tranvía de Ayacucho."
   },
   {
@@ -169,6 +187,8 @@
     11172.86
    ],
    "altura_m": 1472.34,
+   "lat": 6.248942,
+   "lon": -75.574798,
    "dato": "Honra a Francisco Javier Cisneros, ingeniero del Ferrocarril de Antioquia; cerca está el Parque de las Luces."
   },
   {
@@ -181,6 +201,8 @@
     10958.71
    ],
    "altura_m": 1485.99,
+   "lat": 6.246975,
+   "lon": -75.569263,
    "dato": "Es la única estación donde se cruzan las Líneas A y B; además, aquí empieza el tranvía de Ayacucho."
   },
   {
@@ -192,7 +214,9 @@
     1860,
     10997.5
    ],
-   "altura_m": 1499
+   "altura_m": 1499,
+   "lat": 6.247427,
+   "lon": -75.565626
   },
   {
    "id": "metro_t_2",
@@ -203,7 +227,9 @@
     2239.9,
     10805.48
    ],
-   "altura_m": 1503.83
+   "altura_m": 1503.83,
+   "lat": 6.245709,
+   "lon": -75.562237
   },
   {
    "id": "metro_t_3",
@@ -215,6 +241,8 @@
     10637.5
    ],
    "altura_m": 1514.84,
+   "lat": 6.244013,
+   "lon": -75.558848,
    "dato": "El Parque Bicentenario se creó para celebrar los 200 años de la independencia (1810-2010)."
   }
  ],
@@ -253,6 +281,8 @@
     4249.8,
     5957.5
    ],
+   "lat": 6.20187,
+   "lon": -75.54412,
    "radio": 90,
    "nota": "en la bajada, donde se abre la vista del valle: el Señor Lugares avisa de las últimas curvas"
   }
