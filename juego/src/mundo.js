@@ -539,10 +539,13 @@ export class MundoOrbe {
         const a = pts[i - 1], bb = pts[i], l = Math.hypot(bb[0] - a[0], bb[1] - a[1]) || 1, f = Math.min(1, (s0 - acc) / l), dx = (bb[0] - a[0]) / l, dz = (bb[1] - a[1]) / l;
         for (const lado of [1, -1]) {
           if (r() < 0.25 && !iluminar) continue;
-          const off = t.calzada_m / 2 + Math.max(0.7, t.anden_m * 0.55), x = a[0] + (bb[0] - a[0]) * f - dz * lado * off, zs = a[1] + (bb[1] - a[1]) * f + dx * lado * off;
+          const posteProgramado = iluminar && lado === 1 && Math.round((s0 - 10) / paso) % 2 === 0;
+          // ancho_m incluye ambos andenes: el filtro de vía exige 0,30 m más que el 55 % del andén.
+          // Para un poste programado, 0,35 m extra conserva margen dentro de un andén de al menos 1,3 m.
+          const off = t.calzada_m / 2 + Math.max(0.7, t.anden_m * 0.55 + (posteProgramado ? 0.35 : 0)), x = a[0] + (bb[0] - a[0]) * f - dz * lado * off, zs = a[1] + (bb[1] - a[1]) * f + dx * lado * off;
           if (!this.enIsla(x, zs) || this.agua(x, zs) || !libreDeVias(x, zs, 0.3 - t.anden_m * 0.45) || this._cerca(this.rejObs, x, zs, 2).next().done === false && [...this._cerca(this.rejObs, x, zs, 2)].some(o => dentro([x, zs], o.huella))) continue;
           const sorteado=DECORADO[elegir(cerca)] || 'arbol';
-          const nombre=iluminar&&lado===1&&Math.round((s0-10)/paso)%2===0?'poste':sorteado;
+          const nombre=posteProgramado?'poste':sorteado;
           poner(nombre, x, zs, Math.atan2(dx, dz) + (lado > 0 ? Math.PI : 0) + (nombre === 'poste' ? 0 : r() * 6.28), zona, nombre === 'valla' ? Math.floor(r() * 6) : nombre === 'arbol' ? especie(r) : nombre === 'arbusto' ? (r() < 0.4 ? 1 : 0) : undefined, nombre === 'arbol' || nombre === 'pino' ? 0.9 + r() * 0.5 : 1);
         }
       }
