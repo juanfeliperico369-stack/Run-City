@@ -24,8 +24,11 @@ jobs:
           persist-credentials: false
       - name: Exportar con la herramienta oficial y comprobar
         run: |
+          node herramientas/traer-motor.mjs --comprobar
+          cp motor/VERSION.json "$RUNNER_TEMP/motor-candidato-version.json"
           node herramientas/traer-motor.mjs --desde motorcity-candidato
           node herramientas/traer-motor.mjs --comprobar
+          node --input-type=module -e 'import fs from "node:fs"; import assert from "node:assert/strict"; const a=JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+"/motor-candidato-version.json")),b=JSON.parse(fs.readFileSync("motor/VERSION.json")); assert.equal(a.commit,b.commit); assert.deepEqual(a.archivos,b.archivos); console.log("Motor candidato coincide byte a byte con exportador oficial");'
           node herramientas/construir-orbe.mjs build/orbe
       - name: Chromium
         run: |

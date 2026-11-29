@@ -43,7 +43,8 @@ export const PERSPECTIVAS = Object.freeze({ maqueta: 0.18, justa: 0.36, rumbo: 0
 
 export class Camara {
   /** colisiones: un Obstaculos (camara/geometria.js) o algo con rayo(a, b) y contiene(p, margen); terreno: (x, z) => altura | undefined */
-  constructor({ perfil = PERFIL_CAMARA, colisiones = null, terreno = null, aspecto = 412 / 860 } = {}) {
+  constructor({ perfil = PERFIL_CAMARA, colisiones = null, terreno = null, aspecto = 412 / 860, norteCorrecto = false } = {}) {
+    this.norteCorrecto = !!norteCorrecto;
     this.p = perfil; this.colisiones = colisiones; this.terreno = terreno; this.aspecto = aspecto;
     this.guinada = 0; this.vGuinada = 0; this.alineando = false; this.centrando = false; this.espera = 0;
     this.zoom = perfil.zoomInicial; this.zoomObj = this.zoom; this.ajuste = 0;
@@ -74,7 +75,8 @@ export class Camara {
   /** Adelante y derecha EN PANTALLA, sobre el plano: para que la palanca vaya según la pantalla. */
   base() {
     const s = Math.sin(this.guinada), c = Math.cos(this.guinada);
-    return { adelante: { x: s, z: c }, derecha: { x: -c, z: s } };
+    const signo = this.norteCorrecto ? 1 : -1;
+    return { adelante: { x: s, z: c }, derecha: { x: signo*c, z: -signo*s } };
   }
 
   /** Los parámetros del encuadre para un zoom (sin la carrera ni la velocidad). */
