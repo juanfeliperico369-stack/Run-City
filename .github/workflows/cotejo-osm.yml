@@ -1,0 +1,31 @@
+name: X-1 · Cotejo ciclorrutas Centro
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['mundo/tuberia/cotejar_osm.py','mundo/tuberia/centro-ciclo.overpassql','.github/workflows/cotejo-osm.yml']
+permissions:
+  contents: read
+jobs:
+  cotejo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python3 -m unittest discover -s pruebas -p test_cotejar_osm.py -v
+      - name: Descargar fuentes fijadas y OSM fechado
+        run: |
+          mkdir -p evidencia-x1
+          curl --fail --location --max-time 60 -o evidencia-x1/vias.bin 'https://raw.githubusercontent.com/juanfeliperico369-stack/BicicletasUno/92f622db48327b1014c9c3e507d3f2932371b49d/src/data/vias.bin'
+          curl --fail --location --max-time 60 -o evidencia-x1/valle.json 'https://raw.githubusercontent.com/juanfeliperico369-stack/BicicletasUno/92f622db48327b1014c9c3e507d3f2932371b49d/src/data/valle.json'
+          python3 mundo/tuberia/auditar_red_ciclo.py --vias evidencia-x1/vias.bin --meta evidencia-x1/valle.json --bbox -75.58 6.24 -75.56 6.26 > evidencia-x1/motor.json
+          cp mundo/tuberia/centro-ciclo.overpassql evidencia-x1/consulta.overpassql
+          curl --fail --max-time 90 --retry 1 --retry-delay 10 --data-urlencode 'data@evidencia-x1/consulta.overpassql' 'https://overpass-api.de/api/interpreter' -o evidencia-x1/osm.json
+          python3 mundo/tuberia/cotejar_osm.py evidencia-x1/motor.json evidencia-x1/osm.json evidencia-x1/cotejo.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: X1-centro-cotejo
+          path: evidencia-x1/
+          retention-days: 14

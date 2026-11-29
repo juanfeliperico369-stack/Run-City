@@ -382,3 +382,5 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
 ## 29-nov-2026 · Relevo técnico de Codex, Android (Eón)
 - #23: diagnóstico API24/35, modo avión por servicio/broadcast y CDP de página sin Playwright. Se exige red ausente y pausa real. CI nueva pendiente. Firma Eón.
+
+- X-1 cotejador de 20 puntos con consulta OSM acotada, fuentes y fecha; CI externa pendiente. No crea grafo ni certifica topología. Firma Eón.
