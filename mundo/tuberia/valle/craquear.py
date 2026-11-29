@@ -1,0 +1,463 @@
+#!/usr/bin/env python3
+"""Run City · F3 · A-F3-1: el craqueo del valle (plan § 13) a sectores, en el formato de Orbe. La primera rebanada: el Centro.
+
+Lee lo que deja el Motor del Valle (BicicletasUno/motor-valle, `node motor-valle/motor.mjs fuentes` y `sanear`):
+  - salida/sanear/vias_m.bin y rasante.bin: el eje de cada vía en metros, con su cota cada 5 m, su capa (puentes) y su ancho;
+  - salida/sanear/huellas.parquet: las huellas saneadas (ninguna sobre una vía ni sobre el agua), con sus pisos o su altura;
+  - geo/cache/dem: el relieve SRTM (AWS Terrain Tiles, terrarium z13); geo/cache/water.parquet: el río.
+Escribe <salida>/<id>.json (sectores de 250 m, como mundo/orbe/ciudad) e <salida>/indice.json.
+
+Coordenadas de Run City (docs/peticiones/2026-11-29-f3-el-valle.md § 3): metros, x al oriente y z al norte, con origen en
+lon −75,70 y lat 6,015. Del Motor del Valle (x al oriente, y al sur desde lat 6,46): x = x_valle, z = 49 205,4 − y_valle.
+
+Las reglas del craqueo (§ 13), y cómo se cumplen aquí:
+  - ningún edificio sobre una vía ni sobre el agua: las huellas ya vienen saneadas (la ley de soberanía vial del motor);
+  - cada vía con su ancho real (el de la malla vial oficial o el de su clase, anchos.json) y su rasante (cota suavizada);
+  - las casas ancladas a la ladera: su base es el punto más bajo del relieve bajo la huella;
+  - el relieve se iguala a la rasante bajo cada vía de la capa 0, así lo que se ve es lo que se pisa;
+  - la red continua: los cruces a nivel comparten nodo (se nodan las líneas) y se guarda la red conectada más grande.
+Datos: © colaboradores de OpenStreetMap (ODbL), vía Overture Maps Foundation; relieve SRTM (NASA), AWS Terrain Tiles.
+
+Uso: python3 mundo/tuberia/valle/craquear.py --motor-valle ../BicicletasUno/motor-valle [--zona centro] [--salida mundo/valle/ciudad]
+"""
+import argparse, json, math, os, struct, sys, zlib
+from collections import defaultdict
+from pathlib import Path
+
+import numpy as np
+import pyarrow.parquet as pq
+import shapely
+from shapely.geometry import LineString, MultiLineString, Point, box
+from shapely.strtree import STRtree
+from PIL import Image
+
+LON0, LATN, LATS = -75.70, 6.46, 6.015
+KXM = 111320 * math.cos(math.radians((LATN + LATS) / 2)); KYM = 110574.0
+ALTO = (LATN - LATS) * KYM                     # 49 205,43 m: z = ALTO − y_valle
+TAM, PASO_RELIEVE = 250, 10                     # sectores de 250 m, relieve cada 10 m (26 × 26)
+ZONAS = {   # cajas alineadas a 250 m (x0, z0, x1, z1)
+    'centro': (13250, 25000, 16000, 27000),     # del río (Parques del Río y la Alpujarra) al Parque Bicentenario; de Prado a San Antonio
+}
+# los 9 hitos de la ficha del Centro (docs/zonas/centro.md, G-4), con su nombre limpio (sin marcas) y su coordenada verificada
+HITOS_CENTRO = [   # (id, nombre limpio, tipo, lat, lon, alto de la ficha en m: «Alto MC4», de motorcity/docs/sitios/sitios.json)
+    ('torre_aguja', 'Torre de la Aguja', 'edificio', 6.250136, -75.566060, 150),
+    ('palacio_cultura', 'Palacio de la Cultura', 'edificio', 6.251705, -75.568210, 24),
+    ('plaza_esculturas', 'Plaza de las Esculturas', 'plaza', 6.251829, -75.568199, 0),
+    ('museo_centro', 'Museo del Centro', 'edificio', 6.252403, -75.569144, 20),
+    ('parque_berrio', 'Parque Berrío y Basílica', 'edificio', 6.249958, -75.567388, 16),
+    ('catedral_bolivar', 'Catedral del Parque Bolívar', 'edificio', 6.254030, -75.563926, 30),
+    ('galeria_carabobo', 'Galería de Carabobo', 'edificio', 6.249010, -75.570401, 24),
+    ('teatro_playa', 'Teatro de La Playa', 'edificio', 6.247459, -75.559109, 14),
+    ('casa_memoria', 'Casa de la Memoria', 'edificio', 6.245899, -75.556501, 12),
+]
+BIOMAS = ['centro', 'ladera_ladrillo', 'residencial_verde', 'industrial_rio', 'rural_montana', 'costa']   # salida/sanear/biomas.json
+
+
+def pisos_estimados(ident, area, bioma):
+    """sin altura ni pisos en los datos (la mayoría): una cuenta de pisos verosímil para su bioma y su tamaño, fija por su id
+    (así sale igual en cada corrida). Se marca `altura_fuente: estimada`, para cambiarla cuando haya dato (catastro o cotejo)."""
+    h = int.from_bytes(ident.encode()[-6:].ljust(6, b'0'), 'little') % 1000 / 1000
+    b = BIOMAS[bioma] if bioma is not None and 0 <= bioma < len(BIOMAS) else 'residencial_verde'
+    if b == 'centro': return int(min(16, max(2, round(3 + area / 160 + h * 4))))
+    if b == 'residencial_verde': return int(min(10, max(1, round(2 + area / 350 + h * 3))))
+    if b == 'ladera_ladrillo': return int(min(5, max(1, round(2 + h * 2.5))))
+    if b == 'industrial_rio': return int(min(4, max(1, round(1 + area / 900 + h))))
+    return int(min(3, max(1, round(1 + h * 1.5))))
+# tipo de vía del Motor del Valle → red, tipo de Orbe, andén (m) y carriles. 1 calle, 2 avenida, 3 autopista, 4 carrera,
+# 5 ciclorruta, 6 peatonal (7 escalas, 8 senderos y 9 quebradas no entran en esta rebanada)
+TIPOS = {1: ('vial', 'local', 1.3), 2: ('vial', 'avenida', 1.3), 3: ('vial', 'carretera', 1.3), 4: ('vial', 'local', 1.3),
+         5: ('ciclovia', 'troncal', 0.3), 6: ('vial', 'peatonal', 0.3)}
+PRIORIDAD = {3: 6, 2: 5, 4: 4, 1: 3, 6: 2, 5: 1}   # si dos vías comparten un trozo, gana la mayor
+FUENTE = ('Motor del Valle (BicicletasUno/motor-valle): © colaboradores de OpenStreetMap (ODbL), vía Overture Maps Foundation; '
+          'relieve SRTM (NASA), AWS Terrain Tiles; huellas saneadas y rasante de la versión 1.3')
+
+
+def a_valle(x, z): return x, ALTO - z
+def de_latlon(lat, lon): return (lon - LON0) * KXM, (lat - LATS) * KYM
+
+
+# ---------------- el relieve: el mosaico SRTM de ~19 m, como geo/rasante.py ----------------
+class Relieve:
+    def __init__(self, carpeta):
+        Z = 13; tiles = {}
+        for f in os.listdir(carpeta):
+            if not f.endswith('.png'): continue
+            z, x, y = map(int, f[:-4].split('_')); a = np.asarray(Image.open(os.path.join(carpeta, f)).convert('RGB')).astype(np.float64)
+            tiles[(x, y)] = a[:, :, 0] * 256 + a[:, :, 1] + a[:, :, 2] / 256 - 32768
+        xs, ys = [k[0] for k in tiles], [k[1] for k in tiles]; self.X0, self.Y0, self.Z = min(xs), min(ys), Z
+        self.mos = np.zeros(((max(ys) - self.Y0 + 1) * 256, (max(xs) - self.X0 + 1) * 256))
+        for (x, y), a in tiles.items(): self.mos[(y - self.Y0) * 256:(y - self.Y0 + 1) * 256, (x - self.X0) * 256:(x - self.X0 + 1) * 256] = a
+
+    def __call__(self, x, z):
+        """la altura (m) en (x, z) de Run City: bilineal sobre el mosaico"""
+        x = np.asarray(x, dtype=np.float64); z = np.asarray(z, dtype=np.float64)
+        lon = LON0 + x / KXM; lat = LATS + z / KYM; n = 2 ** self.Z * 256
+        px = (lon + 180) / 360 * n - self.X0 * 256; r = np.radians(lat); py = (1 - np.log(np.tan(r) + 1 / np.cos(r)) / math.pi) / 2 * n - self.Y0 * 256
+        M = self.mos; i = np.clip(np.floor(px).astype(int), 0, M.shape[1] - 2); j = np.clip(np.floor(py).astype(int), 0, M.shape[0] - 2); fx = px - i; fy = py - j
+        return M[j, i] * (1 - fx) * (1 - fy) + M[j, i + 1] * fx * (1 - fy) + M[j + 1, i] * (1 - fx) * fy + M[j + 1, i + 1] * fx * fy
+
+
+class Suelo:
+    """el suelo de la ciudad. El SRTM es un modelo de superficie: en el Centro mide también los techos, y entre calles deja lomas
+    que no existen. Las vías sí van a ras de piso, así que donde hay vías cerca (a menos de 70 m) el suelo se interpola de su
+    rasante (inverso de la distancia al cuadrado), y se funde con el SRTM a medida que se alejan; lejos de las vías, el SRTM."""
+    def __init__(self, relieve, tiras0, paso=5.0, celda=50.0):
+        self.relieve, self.celda, pts = relieve, celda, []
+        for t in tiras0:
+            n = max(2, int(t.linea.length // paso) + 1)
+            for d in np.linspace(0, t.linea.length, n):
+                q = t.linea.interpolate(d); pts.append((q.x, q.y, float(np.interp(d, t.d, t.z))))
+        self.P = np.array(pts) if pts else np.zeros((0, 3)); self.cubos = defaultdict(list)
+        for i, (x, z, _) in enumerate(self.P): self.cubos[(int(x // celda), int(z // celda))].append(i)
+
+    def __call__(self, x, z, radio=70.0):
+        x = np.atleast_1d(np.asarray(x, np.float64)); z = np.atleast_1d(np.asarray(z, np.float64)); h = self.relieve(x, z)
+        for k in range(len(x)):
+            cx, cz = int(x[k] // self.celda), int(z[k] // self.celda); idx = []
+            for a in (-2, -1, 0, 1, 2):
+                for b in (-2, -1, 0, 1, 2): idx += self.cubos.get((cx + a, cz + b), [])
+            if len(idx) < 4: continue
+            Q = self.P[idx]; d = np.hypot(Q[:, 0] - x[k], Q[:, 1] - z[k]); m = d < radio
+            if m.sum() < 4: continue
+            w = 1 / np.maximum(d[m], 2.0) ** 2; hv = float((w * Q[m, 2]).sum() / w.sum())
+            f = min(1.0, max(0.0, (radio - d.min()) / 30.0)); h[k] = hv * f + h[k] * (1 - f)
+        return h
+
+
+# ---------------- las vías del Motor del Valle ----------------
+def cargar_vias(path):
+    b = zlib.decompress(open(path, 'rb').read()); _, _, n = struct.unpack_from('<4sII', b, 0); o = 12; L = []
+    for _ in range(n):
+        k, nm, nom, w2, np_ = struct.unpack_from('<BHHBI', b, o); o += 10
+        P = np.frombuffer(b[o:o + np_ * 8], '<f4').reshape(-1, 2).astype(np.float64); o += np_ * 8; L.append((k, nm, nom, w2, P))
+    return L
+
+
+def leer_rasante(path):
+    b = zlib.decompress(open(path, 'rb').read()); _, _, n = struct.unpack_from('<4sII', b, 0); o = 12; R = []
+    for _ in range(n):
+        m, = struct.unpack_from('<I', b, o); o += 4
+        R.append(np.frombuffer(b[o:o + m * 18], dtype=np.dtype([('x', '<f4'), ('y', '<f4'), ('z', '<f4'), ('s', '<f4'), ('capa', 'i1'), ('rampa', 'u1')]))); o += m * 18
+    return R
+
+
+class Tira:
+    """un trozo de vía de una sola capa, con su cota a lo largo (para interpolar la de cualquier punto)"""
+    __slots__ = ('k', 'nombre', 'ancho', 'capa', 'linea', 'd', 'z')
+    def __init__(self, k, nombre, ancho, capa, xs, zs, alturas):
+        self.k, self.nombre, self.ancho, self.capa = k, nombre, ancho, capa
+        self.linea = LineString(np.column_stack([xs, zs]))
+        self.d = np.concatenate([[0], np.cumsum(np.hypot(np.diff(xs), np.diff(zs)))]); self.z = np.asarray(alturas, np.float64)
+    def altura(self, x, z): return float(np.interp(self.linea.project(Point(x, z)), self.d, self.z))
+
+
+def tiras_de_la_zona(mv, caja, margen=40.0):
+    sal = Path(mv) / 'salida' / 'sanear'
+    V = cargar_vias(sal / 'vias_m.bin'); R = leer_rasante(sal / 'rasante.bin'); calles = json.load(open(sal / 'vias_m.bin.json'))['calles']
+    if len(V) != len(R): raise SystemExit(f'✗ vias_m.bin ({len(V)}) y rasante.bin ({len(R)}) no van en el mismo orden: corre otra vez `motor.mjs sanear`')
+    x0, z0, x1, z1 = caja; tiras = []
+    for (k, nm, nom, w2, P), r in zip(V, R):
+        if k not in TIPOS or len(r) < 2 or len(P) < 2: continue
+        # la geometría es el eje exacto (vias_m.bin: los cruces comparten vértice); la cota y la capa salen de la rasante, por la
+        # distancia a lo largo de la vía (rasante.bin la da cada 5 m sobre el mismo eje)
+        xs = P[:, 0]; zs = ALTO - P[:, 1]
+        if xs.max() < x0 - margen or xs.min() > x1 + margen or zs.max() < z0 - margen or zs.min() > z1 + margen: continue
+        sv = np.concatenate([[0], np.cumsum(np.hypot(np.diff(xs), np.diff(zs)))])
+        rs = r['s'].astype(np.float64); alturas = np.interp(sv, rs, r['z'].astype(np.float64))
+        capas = r['capa'].astype(int)[np.clip(np.searchsorted(rs, sv), 0, len(rs) - 1)]
+        nombre = calles[nm - 1] if nm else (calles[nom - 1] if nom else '')
+        corte = np.flatnonzero(np.diff(capas)) + 1
+        for a, b in zip(np.r_[0, corte], np.r_[corte, len(xs)]):
+            b2 = min(len(xs), b + 1)   # la tira llega hasta el primer punto de la capa siguiente (la rampa queda unida)
+            if b2 - a >= 2: tiras.append(Tira(k, nombre, max(1.0, w2 / 2), int(capas[a]), xs[a:b2], zs[a:b2], alturas[a:b2]))
+    return tiras
+
+
+# ---------------- la red: nodar, partir en los bordes de los sectores, nodos y tramos ----------------
+def red_de_la_zona(tiras, caja):
+    x0, z0, x1, z1 = caja; marco = box(x0, z0, x1 - 0.02, z1 - 0.02)
+    rejilla = [LineString([(x, z0 - 1), (x, z1 + 1)]) for x in np.arange(x0 + TAM, x1, TAM)] + [LineString([(x0 - 1, z), (x1 + 1, z)]) for z in np.arange(z0 + TAM, z1, TAM)]
+    piezas = []
+    for capa in sorted({t.capa for t in tiras}):
+        de_capa = [t for t in tiras if t.capa == capa]
+        lineas = []
+        for t in de_capa:
+            g = t.linea.intersection(marco)
+            lineas += [h for h in getattr(g, 'geoms', [g]) if isinstance(h, LineString) and h.length > 0.05]
+        if not lineas: continue
+        nodadas = shapely.node(MultiLineString(lineas + rejilla))
+        arbol = STRtree([t.linea for t in de_capa])
+        for p in nodadas.geoms:
+            if p.length < 0.05: continue
+            m = p.interpolate(0.5, normalized=True)
+            cand = [de_capa[i] for i in arbol.query(m, predicate='dwithin', distance=0.02)]
+            if not cand: continue   # un trozo de la rejilla, no de una vía
+            t = max(cand, key=lambda c: (PRIORIDAD[c.k], c.ancho))
+            piezas.append((t, p))
+    return piezas
+
+
+def armar_red(piezas, caja):
+    x0, z0, x1, z1 = caja
+    clave = lambda x, z: (round(x, 2), round(z, 2))
+    nodos, alturas, grado = {}, defaultdict(list), defaultdict(set)
+    tramos = []
+    vistos = set()
+    for t, p in piezas:
+        c = list(p.simplify(0.25).coords)
+        pts = [clave(*c[0])]
+        for q in c[1:]:
+            q = clave(*q)
+            if q != pts[-1]: pts.append(q)
+        if len(pts) < 2: continue
+        a, b = pts[0], pts[-1]
+        if a == b:   # un lazo: se parte en dos por la mitad
+            if len(pts) < 4: continue
+            mitad = len(pts) // 2; partes = [pts[:mitad + 1], pts[mitad:]]
+        else: partes = [pts]
+        for q in partes:
+            red = TIPOS[t.k][0]; firma = (red, q[0], q[-1], len(q)); firma2 = (red, q[-1], q[0], len(q))
+            if firma in vistos or firma2 in vistos: continue   # dos vías sobre el mismo trozo: queda una
+            vistos.add(firma)
+            for e in (q[0], q[-1]):
+                alturas[e].append(t.altura(*e)); grado[e].add(t.k)
+            tramos.append({'t': t, 'puntos': q})
+    # los nodos: la cota es el promedio de las vías que llegan (la rasante ya da una sola cota por nodo)
+    ids = {}
+    for e in sorted(alturas):
+        ids[e] = 'n' + str(len(ids) + 1)
+        nodos[ids[e]] = {'id': ids[e], 'posicion': [e[0], e[1]], 'altura_m': round(float(np.mean(alturas[e])), 2), 'grado': 0, 'tipos': grado[e]}
+    for tr in tramos:
+        tr['desde'], tr['hasta'] = ids[tr['puntos'][0]], ids[tr['puntos'][-1]]
+        nodos[tr['desde']]['grado'] += 1; nodos[tr['hasta']]['grado'] += 1
+    # la red conectada más grande de cada tipo (lo que queda suelto sí se conecta, pero fuera de la rebanada)
+    sueltos = {}
+    for red in ('vial', 'ciclovia'):
+        ts = [tr for tr in tramos if TIPOS[tr['t'].k][0] == red]
+        vec = defaultdict(set)
+        for tr in ts: vec[tr['desde']].add(tr['hasta']); vec[tr['hasta']].add(tr['desde'])
+        comp, mejor = {}, None
+        for n0 in vec:
+            if n0 in comp: continue
+            pila, grupo = [n0], set()
+            while pila:
+                n = pila.pop()
+                if n in grupo: continue
+                grupo.add(n); pila.extend(vec[n])
+            for n in grupo: comp[n] = n0
+            if mejor is None or len(grupo) > len(mejor): mejor = grupo
+        quitar = [tr for tr in ts if mejor is None or tr['desde'] not in mejor]
+        largo = sum(LineString(tr['puntos']).length for tr in quitar)
+        sueltos[red] = {'tramos': len(quitar), 'km': round(largo / 1000, 2)}
+        for tr in quitar: tramos.remove(tr)
+    usados = {tr['desde'] for tr in tramos} | {tr['hasta'] for tr in tramos}
+    nodos = {k: v for k, v in nodos.items() if k in usados}
+    return nodos, tramos, sueltos
+
+
+# ---------------- las huellas saneadas ----------------
+def huellas_de_la_zona(mv, caja, relieve):
+    x0, z0, x1, z1 = caja
+    f = Path(mv) / 'salida' / 'sanear' / 'huellas.parquet'
+    pos = pq.read_table(f, columns=['ax', 'ay'])
+    ax = pos.column('ax').to_numpy(); ay = pos.column('ay').to_numpy(); az = ALTO - ay
+    filas = np.flatnonzero((ax >= x0) & (ax < x1) & (az >= z0) & (az < z1))
+    t = pq.read_table(f, columns=['id', 'parte', 'src', 'class', 'height', 'num_floors', 'bioma', 'wkb']).take(filas)
+    salida, usados = [], set()
+    for r in t.to_pylist():
+        g = shapely.from_wkb(r['wkb'])
+        if g.geom_type == 'MultiPolygon': g = max(g.geoms, key=lambda h: h.area)
+        if g.geom_type != 'Polygon' or g.area < 12: continue
+        c = [(round(x, 2), round(ALTO - y, 2)) for x, y in g.exterior.coords[:-1]]
+        q = []
+        for p in c:
+            if not q or p != q[-1]: q.append(p)
+        if len(q) > 1 and q[0] == q[-1]: q.pop()
+        if len(q) < 3: continue
+        pol = shapely.Polygon(q)
+        if not pol.is_valid or pol.area < 12: continue
+        h, pisos = r['height'], r['num_floors']
+        if h is not None and np.isfinite(h) and h > 2: alto, fuente = float(h), 'medida'
+        elif pisos is not None and np.isfinite(pisos) and pisos >= 1: alto, fuente = float(pisos) * 3.0 + 1.0, 'pisos'
+        else: alto, fuente = pisos_estimados(r['id'], pol.area, r['bioma']) * 3.0 + 1.0, 'estimada'
+        base = float(np.min(relieve(np.array([p[0] for p in q]), np.array([p[1] for p in q]))))
+        cls = (r['class'] or '').lower()
+        uso = 'bodega' if cls in ('warehouse', 'industrial', 'manufacture') else ('casa' if alto <= 7.5 and cls in ('house', 'residential', 'detached', 'semidetached_house', '') else 'edificio')
+        ident = 'e' + r['id'].replace('-', '')[:14] + (f"_{r['parte']}" if r['parte'] else '')
+        while ident in usados: ident += 'b'
+        usados.add(ident)
+        salida.append({'id': ident, 'huella': [list(p) for p in q],
+                       'altura_m': round(alto, 1), 'base_m': round(base, 2), 'uso': uso, 'pisos': max(1, int(round((alto - 1) / 3))),
+                       'altura_fuente': fuente, 'origen_huella': r['src'] or ''})
+    return salida
+
+
+def soberania(objetos, tramos, holgura=0.08):
+    """la ley de soberanía vial con la geometría final de las vías (el eje simplificado se puede correr unos centímetros, y el
+    Motor del Valle deja sin recortar las casas confiables de OSM que rozan calles menores):
+      1. la calzada queda libre: lo que la pisa se recorta, y si queda muy chico, se quita;
+      2. el andén de cada tramo es lo que hay de verdad hasta la fachada más cercana, hasta su ancho nominal (1,3 m en las
+         calles de carros y 0,3 m en las peatonales y las ciclorrutas). Así no se borran casas reales en las calles angostas, y
+         ningún edificio queda dentro del ancho del tramo (calzada y andenes)."""
+    calzadas = [LineString(tr['puntos']).buffer(tr['t'].ancho / 2 + holgura) for tr in tramos]
+    arbol = STRtree(calzadas); salida = []; recortados = quitados = 0
+    for o in objetos:
+        pol = shapely.Polygon(o['huella']); toca = [calzadas[i] for i in arbol.query(pol, predicate='intersects')]
+        if not toca: salida.append(o); continue
+        resto = pol.difference(shapely.unary_union(toca).buffer(0.03))
+        if resto.geom_type == 'MultiPolygon': resto = max(resto.geoms, key=lambda g: g.area)
+        if resto.is_empty or resto.geom_type != 'Polygon' or resto.area < 12: quitados += 1; continue
+        q = []
+        for x, z in resto.exterior.coords[:-1]:
+            p = (round(x, 2), round(z, 2))
+            if not q or p != q[-1]: q.append(p)
+        if len(q) > 1 and q[0] == q[-1]: q.pop()
+        nuevo = shapely.Polygon(q) if len(q) >= 3 else None
+        if nuevo is None or not nuevo.is_valid or nuevo.area < 12 or any(c.intersects(nuevo) for c in toca): quitados += 1; continue
+        o['huella'] = [list(p) for p in q]; recortados += 1; salida.append(o)
+    polys = [shapely.Polygon(o['huella']) for o in salida]; arbol_o = STRtree(polys); angostos = 0
+    for tr in tramos:
+        linea, nominal, mitad = LineString(tr['puntos']), TIPOS[tr['t'].k][2], tr['t'].ancho / 2
+        d = min((linea.distance(polys[i]) for i in arbol_o.query(linea, predicate='dwithin', distance=mitad + nominal + holgura)), default=math.inf)
+        tr['anden'] = math.floor(max(0.0, min(nominal, d - mitad - holgura)) * 100) / 100
+        angostos += tr['anden'] < nominal
+    print(f'soberanía vial con la geometría final: {recortados} huellas recortadas y {quitados} quitadas de la calzada; '
+          f'{angostos} tramos con el andén más angosto que el nominal (hasta la fachada)', file=sys.stderr)
+    return salida
+
+
+# ---------------- el río (el cauce de Overture, como el agua de Orbe: puntos con su cota y su ancho) ----------------
+def rio_de_la_zona(mv, caja, relieve):
+    x0, z0, x1, z1 = caja
+    t = pq.read_table(Path(mv) / 'geo' / 'cache' / 'water.parquet', columns=['class', 'name', 'wkt']).to_pylist()
+    marco = box(x0, z0, x1, z1); lineas = []
+    for r in t:
+        if (r['class'] or '') not in ('river', 'canal') or not any(n in (r['name'] or '') for n in ('Medell', 'Aburr')): continue
+        g = shapely.from_wkt(r['wkt'])
+        for h in getattr(g, 'geoms', [g]):
+            if h.geom_type != 'LineString': continue
+            c = np.asarray(h.coords); x, z = (c[:, 0] - LON0) * KXM, (c[:, 1] - LATS) * KYM
+            k = LineString(np.column_stack([x, z])).intersection(marco)
+            lineas += [m for m in getattr(k, 'geoms', [k]) if m.geom_type == 'LineString' and m.length > 20]
+    agua = []
+    for i, l in enumerate(lineas):
+        l = l.simplify(4.0); c = np.asarray(l.coords)
+        y = relieve(c[:, 0], c[:, 1]) - 4.0   # el cauce, unos metros por debajo de la orilla
+        agua.append({'id': f'rio_medellin_{i + 1}', 'tipo': 'rio', 'nombre': 'Río Medellín',
+                     'puntos': [[round(float(a), 2), round(float(b), 2), round(float(h), 2), 30] for (a, b), h in zip(c, y)]})
+    return agua
+
+
+# ---------------- el relieve de cada sector, igualado a la rasante bajo las vías de la capa 0 ----------------
+def relieve_sector(ox, oz, relieve, arbol, tiras0):
+    n = TAM // PASO_RELIEVE + 1; xs = ox + np.arange(n) * PASO_RELIEVE; zs = oz + np.arange(n) * PASO_RELIEVE
+    X, Zg = np.meshgrid(xs, zs); H = relieve(X.ravel(), Zg.ravel()).reshape(X.shape)
+    for j in range(n):
+        for i in range(n):
+            p = Point(X[j, i], Zg[j, i]); mejor = None
+            for k in arbol.query(p, predicate='dwithin', distance=14.0):
+                t = tiras0[k]; d = t.linea.distance(p); borde = t.ancho / 2 + TIPOS[t.k][2]
+                if d <= borde + 6 and (mejor is None or d - borde < mejor[0]): mejor = (d - borde, t)
+            if mejor:
+                hv = mejor[1].altura(p.x, p.y); f = 1.0 if mejor[0] <= 1.0 else max(0.0, 1 - (mejor[0] - 1.0) / 5.0)
+                H[j, i] = hv * f + H[j, i] * (1 - f)
+    return [round(float(v), 2) for v in H.ravel()]
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    ap.add_argument('--motor-valle', required=True); ap.add_argument('--zona', default='centro', choices=sorted(ZONAS))
+    ap.add_argument('--salida', default='mundo/valle/ciudad')
+    a = ap.parse_args(); caja = ZONAS[a.zona]; x0, z0, x1, z1 = caja
+    sal = Path(a.salida); sal.mkdir(parents=True, exist_ok=True)
+    relieve = Relieve(Path(a.motor_valle) / 'geo' / 'cache' / 'dem')
+    tiras = tiras_de_la_zona(a.motor_valle, caja)
+    nodos, tramos, sueltos = armar_red(red_de_la_zona(tiras, caja), caja)
+    tiras0 = [t for t in tiras if t.capa == 0]; arbol = STRtree([t.linea for t in tiras0])
+    suelo = Suelo(relieve, tiras0)
+    objetos = soberania(huellas_de_la_zona(a.motor_valle, caja, suelo), tramos)
+    agua = rio_de_la_zona(a.motor_valle, caja, suelo)
+    # los hitos: la huella bajo la coordenada de la ficha, o la plaza
+    hitos = []
+    if a.zona == 'centro':
+        arbol_o = STRtree([shapely.Polygon(o['huella']) for o in objetos])
+        for hid, nombre, tipo, lat, lon, alto_ficha in HITOS_CENTRO:
+            x, z = de_latlon(lat, lon); h = {'id': hid, 'nombre': nombre, 'tipo': tipo, 'posicion': [round(x, 1), round(z, 1)], 'fuente': 'docs/zonas/centro.md (G-4)'}
+            if tipo == 'edificio':
+                dentro = [objetos[i] for i in arbol_o.query(Point(x, z)) if shapely.Polygon(objetos[i]['huella']).contains(Point(x, z))]
+                if not dentro:
+                    cerca = sorted(arbol_o.query(Point(x, z), predicate='dwithin', distance=25.0), key=lambda i: shapely.Polygon(objetos[i]['huella']).distance(Point(x, z)))
+                    dentro = [objetos[cerca[0]]] if cerca else []
+                if dentro:
+                    o = max(dentro, key=lambda o: shapely.Polygon(o['huella']).area)
+                    o.update({'uso': 'hito', 'hito': True, 'nombre': nombre})
+                    if o['altura_fuente'] != 'medida' and alto_ficha: o.update({'altura_m': float(alto_ficha), 'pisos': max(1, round(alto_ficha / 3.5)), 'altura_fuente': 'ficha G-4'})
+                    h['huella'] = o['huella']; h['altura_m'] = o['altura_m']
+                else: h['nota'] = 'sin huella a menos de 25 m: por medir'
+            hitos.append(h)
+    # repartir por sectores
+    cols, filas = int((x1 - x0) // TAM), int((z1 - z0) // TAM)
+    sid = lambda x, z: f'V{int(min(max(x, x0), x1 - 0.01) // TAM)}_{int(min(max(z, z0), z1 - 0.01) // TAM)}'   # lo que asoma por el borde va al sector de adentro
+    por = defaultdict(lambda: {'nodos': [], 'tramos': [], 'objetos': [], 'hitos': [], 'agua': []})
+    for n in nodos.values():
+        x, z = n['posicion']; t = n.pop('tipos'); g = n.pop('grado')
+        n['cruce'] = 'cebra' if 5 in t and len(t) > 1 else ('ninguno' if g <= 2 else 'prioridad')
+        por[sid(x, z)]['nodos'].append(n)
+    cuenta = defaultdict(int)
+    for tr in tramos:
+        t = tr['t']; red, tipo, anden = TIPOS[t.k]; q = tr['puntos']
+        L = sum(math.dist(u, v) for u, v in zip(q, q[1:])); ha, hb = nodos[tr['desde']]['altura_m'], nodos[tr['hasta']]['altura_m']
+        pref = 'c' if red == 'ciclovia' else 'v'; cuenta[pref] += 1
+        m = LineString(q).interpolate(0.5, normalized=True)
+        anden = tr.get('anden', anden)
+        d = {'id': f'{pref}{cuenta[pref]}', 'red': red, 'desde': tr['desde'], 'hasta': tr['hasta'], 'ancho_m': math.floor((t.ancho + 2 * anden) * 100) / 100,
+             'pendiente': round((hb - ha) / L, 5), 'nivel': int(t.capa), 'puntos': [list(p) for p in q], 'tipo': tipo}
+        if t.nombre: d['nombre'] = t.nombre
+        if red == 'vial': d.update({'calzada_m': math.floor(t.ancho * 100) / 100, 'anden_m': anden, 'carriles': 0 if tipo == 'peatonal' else max(1, int(round(t.ancho / 3.3)))})
+        por[sid(m.x, m.y)]['tramos'].append(d)
+    for o in objetos:
+        c = shapely.Polygon(o['huella']).representative_point(); por[sid(c.x, c.y)]['objetos'].append(o)
+    for h in hitos: por[sid(*h['posicion'])]['hitos'].append(h)
+    for w in agua:
+        c = w['puntos'][len(w['puntos']) // 2]; por[sid(c[0], c[1])]['agua'].append(w)
+    # el relieve de cada sector primero; la base de cada edificio es el punto más bajo de ese relieve bajo su huella
+    rejillas = {}
+    for j in range(filas):
+        for i in range(cols):
+            ox, oz = x0 + i * TAM, z0 + j * TAM; rejillas[sid(ox, oz)] = (ox, oz, relieve_sector(ox, oz, suelo, arbol, tiras0))
+    n_r = TAM // PASO_RELIEVE + 1
+    def altura_final(x, z):
+        ox, oz, A = rejillas[sid(x, z)]; u = min(max((x - ox) / PASO_RELIEVE, 0), n_r - 1.000001); v = min(max((z - oz) / PASO_RELIEVE, 0), n_r - 1.000001)
+        i, j = int(u), int(v); fu, fv = u - i, v - j
+        return A[j * n_r + i] * (1 - fu) * (1 - fv) + A[j * n_r + i + 1] * fu * (1 - fv) + A[(j + 1) * n_r + i] * (1 - fu) * fv + A[(j + 1) * n_r + i + 1] * fu * fv
+    for o in objetos: o['base_m'] = round(min(altura_final(x, z) for x, z in o['huella']), 2)
+    indice = {'version': 1, 'tamano_m': TAM, 'nombre': 'Valle de Aburrá · ' + {'centro': 'el Centro'}[a.zona],
+              'descripcion': 'El valle craqueado de datos reales (plan § 13), la primera rebanada de la F3. ' + FUENTE,
+              'limites': [x0, z0, x1, z1], 'sectores': []}
+    pesos = []
+    for j in range(filas):
+        for i in range(cols):
+            ox, oz = x0 + i * TAM, z0 + j * TAM; k = sid(ox, oz); s = por[k]
+            sector = {'id': k, 'version': 1, 'unidad': 'm', 'origen': [ox, oz], 'tamano_m': TAM, 'nombre': 'Valle de Aburrá',
+                      'barrio': 'Centro · La Candelaria' if a.zona == 'centro' else a.zona, 'zona': 'zona_01' if a.zona == 'centro' else a.zona,
+                      'fuente': FUENTE, 'nodos': s['nodos'], 'tramos': s['tramos'], 'objetos': s['objetos'], 'hitos': s['hitos'], 'agua': s['agua'],
+                      'relieve': {'nx': n_r, 'nz': n_r, 'alturas_m': rejillas[k][2],
+                                  'fuente': 'SRTM (NASA, AWS Terrain Tiles); en la ciudad, interpolado de la rasante del Motor del Valle (las vías van a ras de piso) e igualado a ella bajo las vías de la capa 0'}}
+            texto = json.dumps(sector, ensure_ascii=False, separators=(',', ':'))
+            (sal / f'{k}.json').write_text(texto, encoding='utf-8'); pesos.append(len(texto.encode('utf-8')))
+            indice['sectores'].append({'id': k, 'x': ox + TAM / 2, 'z': oz + TAM / 2, 'url': f'{k}.json', 'dependencias': []})
+    (sal / 'indice.json').write_text(json.dumps(indice, ensure_ascii=False, indent=1), encoding='utf-8')
+    alt = defaultdict(int)
+    for o in objetos: alt[o['altura_fuente']] += 1
+    resumen = {'zona': a.zona, 'caja': list(caja), 'sectores': len(pesos), 'nodos': len(nodos), 'tramos_viales': sum(1 for t in tramos if TIPOS[t['t'].k][0] == 'vial'),
+               'tramos_ciclovia': sum(1 for t in tramos if TIPOS[t['t'].k][0] == 'ciclovia'), 'puentes': sum(1 for t in tramos if t['t'].capa != 0),
+               'km_vial': round(sum(LineString(t['puntos']).length for t in tramos if TIPOS[t['t'].k][0] == 'vial') / 1000, 2),
+               'km_ciclovia': round(sum(LineString(t['puntos']).length for t in tramos if TIPOS[t['t'].k][0] == 'ciclovia') / 1000, 2),
+               'sueltos_fuera': sueltos, 'edificios': len(objetos), 'altura_de': dict(alt), 'hitos': {h['id']: ('huella' in h) for h in hitos},
+               'rio': len(agua), 'peso_max_kb': round(max(pesos) / 1024, 1), 'peso_total_kb': round(sum(pesos) / 1024, 1)}
+    (sal / 'resumen.json').write_text(json.dumps(resumen, ensure_ascii=False, indent=1), encoding='utf-8')
+    print('VALLE', json.dumps(resumen, ensure_ascii=False))
+
+
+if __name__ == '__main__':
+    main()

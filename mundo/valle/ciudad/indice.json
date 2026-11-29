@@ -1,0 +1,630 @@
+{
+ "version": 1,
+ "tamano_m": 250,
+ "nombre": "Valle de Aburrá · el Centro",
+ "descripcion": "El valle craqueado de datos reales (plan § 13), la primera rebanada de la F3. Motor del Valle (BicicletasUno/motor-valle): © colaboradores de OpenStreetMap (ODbL), vía Overture Maps Foundation; relieve SRTM (NASA), AWS Terrain Tiles; huellas saneadas y rasante de la versión 1.3",
+ "limites": [
+  13250,
+  25000,
+  16000,
+  27000
+ ],
+ "sectores": [
+  {
+   "id": "V53_100",
+   "x": 13375.0,
+   "z": 25125.0,
+   "url": "V53_100.json",
+   "dependencias": []
+  },
+  {
+   "id": "V54_100",
+   "x": 13625.0,
+   "z": 25125.0,
+   "url": "V54_100.json",
+   "dependencias": []
+  },
+  {
+   "id": "V55_100",
+   "x": 13875.0,
+   "z": 25125.0,
+   "url": "V55_100.json",
+   "dependencias": []
+  },
+  {
+   "id": "V56_100",
+   "x": 14125.0,
+   "z": 25125.0,
+   "url": "V56_100.json",
+   "dependencias": []
+  },
+  {
+   "id": "V57_100",
+   "x": 14375.0,
+   "z": 25125.0,
+   "url": "V57_100.json",
+   "dependencias": []
+  },
+  {
+   "id": "V58_100",
+   "x": 14625.0,
+   "z": 25125.0,
+   "url": "V58_100.json",
+   "dependencias": []
+  },
+  {
+   "id": "V59_100",
+   "x": 14875.0,
+   "z": 25125.0,
+   "url": "V59_100.json",
+   "dependencias": []
+  },
+  {
+   "id": "V60_100",
+   "x": 15125.0,
+   "z": 25125.0,
+   "url": "V60_100.json",
+   "dependencias": []
+  },
+  {
+   "id": "V61_100",
+   "x": 15375.0,
+   "z": 25125.0,
+   "url": "V61_100.json",
+   "dependencias": []
+  },
+  {
+   "id": "V62_100",
+   "x": 15625.0,
+   "z": 25125.0,
+   "url": "V62_100.json",
+   "dependencias": []
+  },
+  {
+   "id": "V63_100",
+   "x": 15875.0,
+   "z": 25125.0,
+   "url": "V63_100.json",
+   "dependencias": []
+  },
+  {
+   "id": "V53_101",
+   "x": 13375.0,
+   "z": 25375.0,
+   "url": "V53_101.json",
+   "dependencias": []
+  },
+  {
+   "id": "V54_101",
+   "x": 13625.0,
+   "z": 25375.0,
+   "url": "V54_101.json",
+   "dependencias": []
+  },
+  {
+   "id": "V55_101",
+   "x": 13875.0,
+   "z": 25375.0,
+   "url": "V55_101.json",
+   "dependencias": []
+  },
+  {
+   "id": "V56_101",
+   "x": 14125.0,
+   "z": 25375.0,
+   "url": "V56_101.json",
+   "dependencias": []
+  },
+  {
+   "id": "V57_101",
+   "x": 14375.0,
+   "z": 25375.0,
+   "url": "V57_101.json",
+   "dependencias": []
+  },
+  {
+   "id": "V58_101",
+   "x": 14625.0,
+   "z": 25375.0,
+   "url": "V58_101.json",
+   "dependencias": []
+  },
+  {
+   "id": "V59_101",
+   "x": 14875.0,
+   "z": 25375.0,
+   "url": "V59_101.json",
+   "dependencias": []
+  },
+  {
+   "id": "V60_101",
+   "x": 15125.0,
+   "z": 25375.0,
+   "url": "V60_101.json",
+   "dependencias": []
+  },
+  {
+   "id": "V61_101",
+   "x": 15375.0,
+   "z": 25375.0,
+   "url": "V61_101.json",
+   "dependencias": []
+  },
+  {
+   "id": "V62_101",
+   "x": 15625.0,
+   "z": 25375.0,
+   "url": "V62_101.json",
+   "dependencias": []
+  },
+  {
+   "id": "V63_101",
+   "x": 15875.0,
+   "z": 25375.0,
+   "url": "V63_101.json",
+   "dependencias": []
+  },
+  {
+   "id": "V53_102",
+   "x": 13375.0,
+   "z": 25625.0,
+   "url": "V53_102.json",
+   "dependencias": []
+  },
+  {
+   "id": "V54_102",
+   "x": 13625.0,
+   "z": 25625.0,
+   "url": "V54_102.json",
+   "dependencias": []
+  },
+  {
+   "id": "V55_102",
+   "x": 13875.0,
+   "z": 25625.0,
+   "url": "V55_102.json",
+   "dependencias": []
+  },
+  {
+   "id": "V56_102",
+   "x": 14125.0,
+   "z": 25625.0,
+   "url": "V56_102.json",
+   "dependencias": []
+  },
+  {
+   "id": "V57_102",
+   "x": 14375.0,
+   "z": 25625.0,
+   "url": "V57_102.json",
+   "dependencias": []
+  },
+  {
+   "id": "V58_102",
+   "x": 14625.0,
+   "z": 25625.0,
+   "url": "V58_102.json",
+   "dependencias": []
+  },
+  {
+   "id": "V59_102",
+   "x": 14875.0,
+   "z": 25625.0,
+   "url": "V59_102.json",
+   "dependencias": []
+  },
+  {
+   "id": "V60_102",
+   "x": 15125.0,
+   "z": 25625.0,
+   "url": "V60_102.json",
+   "dependencias": []
+  },
+  {
+   "id": "V61_102",
+   "x": 15375.0,
+   "z": 25625.0,
+   "url": "V61_102.json",
+   "dependencias": []
+  },
+  {
+   "id": "V62_102",
+   "x": 15625.0,
+   "z": 25625.0,
+   "url": "V62_102.json",
+   "dependencias": []
+  },
+  {
+   "id": "V63_102",
+   "x": 15875.0,
+   "z": 25625.0,
+   "url": "V63_102.json",
+   "dependencias": []
+  },
+  {
+   "id": "V53_103",
+   "x": 13375.0,
+   "z": 25875.0,
+   "url": "V53_103.json",
+   "dependencias": []
+  },
+  {
+   "id": "V54_103",
+   "x": 13625.0,
+   "z": 25875.0,
+   "url": "V54_103.json",
+   "dependencias": []
+  },
+  {
+   "id": "V55_103",
+   "x": 13875.0,
+   "z": 25875.0,
+   "url": "V55_103.json",
+   "dependencias": []
+  },
+  {
+   "id": "V56_103",
+   "x": 14125.0,
+   "z": 25875.0,
+   "url": "V56_103.json",
+   "dependencias": []
+  },
+  {
+   "id": "V57_103",
+   "x": 14375.0,
+   "z": 25875.0,
+   "url": "V57_103.json",
+   "dependencias": []
+  },
+  {
+   "id": "V58_103",
+   "x": 14625.0,
+   "z": 25875.0,
+   "url": "V58_103.json",
+   "dependencias": []
+  },
+  {
+   "id": "V59_103",
+   "x": 14875.0,
+   "z": 25875.0,
+   "url": "V59_103.json",
+   "dependencias": []
+  },
+  {
+   "id": "V60_103",
+   "x": 15125.0,
+   "z": 25875.0,
+   "url": "V60_103.json",
+   "dependencias": []
+  },
+  {
+   "id": "V61_103",
+   "x": 15375.0,
+   "z": 25875.0,
+   "url": "V61_103.json",
+   "dependencias": []
+  },
+  {
+   "id": "V62_103",
+   "x": 15625.0,
+   "z": 25875.0,
+   "url": "V62_103.json",
+   "dependencias": []
+  },
+  {
+   "id": "V63_103",
+   "x": 15875.0,
+   "z": 25875.0,
+   "url": "V63_103.json",
+   "dependencias": []
+  },
+  {
+   "id": "V53_104",
+   "x": 13375.0,
+   "z": 26125.0,
+   "url": "V53_104.json",
+   "dependencias": []
+  },
+  {
+   "id": "V54_104",
+   "x": 13625.0,
+   "z": 26125.0,
+   "url": "V54_104.json",
+   "dependencias": []
+  },
+  {
+   "id": "V55_104",
+   "x": 13875.0,
+   "z": 26125.0,
+   "url": "V55_104.json",
+   "dependencias": []
+  },
+  {
+   "id": "V56_104",
+   "x": 14125.0,
+   "z": 26125.0,
+   "url": "V56_104.json",
+   "dependencias": []
+  },
+  {
+   "id": "V57_104",
+   "x": 14375.0,
+   "z": 26125.0,
+   "url": "V57_104.json",
+   "dependencias": []
+  },
+  {
+   "id": "V58_104",
+   "x": 14625.0,
+   "z": 26125.0,
+   "url": "V58_104.json",
+   "dependencias": []
+  },
+  {
+   "id": "V59_104",
+   "x": 14875.0,
+   "z": 26125.0,
+   "url": "V59_104.json",
+   "dependencias": []
+  },
+  {
+   "id": "V60_104",
+   "x": 15125.0,
+   "z": 26125.0,
+   "url": "V60_104.json",
+   "dependencias": []
+  },
+  {
+   "id": "V61_104",
+   "x": 15375.0,
+   "z": 26125.0,
+   "url": "V61_104.json",
+   "dependencias": []
+  },
+  {
+   "id": "V62_104",
+   "x": 15625.0,
+   "z": 26125.0,
+   "url": "V62_104.json",
+   "dependencias": []
+  },
+  {
+   "id": "V63_104",
+   "x": 15875.0,
+   "z": 26125.0,
+   "url": "V63_104.json",
+   "dependencias": []
+  },
+  {
+   "id": "V53_105",
+   "x": 13375.0,
+   "z": 26375.0,
+   "url": "V53_105.json",
+   "dependencias": []
+  },
+  {
+   "id": "V54_105",
+   "x": 13625.0,
+   "z": 26375.0,
+   "url": "V54_105.json",
+   "dependencias": []
+  },
+  {
+   "id": "V55_105",
+   "x": 13875.0,
+   "z": 26375.0,
+   "url": "V55_105.json",
+   "dependencias": []
+  },
+  {
+   "id": "V56_105",
+   "x": 14125.0,
+   "z": 26375.0,
+   "url": "V56_105.json",
+   "dependencias": []
+  },
+  {
+   "id": "V57_105",
+   "x": 14375.0,
+   "z": 26375.0,
+   "url": "V57_105.json",
+   "dependencias": []
+  },
+  {
+   "id": "V58_105",
+   "x": 14625.0,
+   "z": 26375.0,
+   "url": "V58_105.json",
+   "dependencias": []
+  },
+  {
+   "id": "V59_105",
+   "x": 14875.0,
+   "z": 26375.0,
+   "url": "V59_105.json",
+   "dependencias": []
+  },
+  {
+   "id": "V60_105",
+   "x": 15125.0,
+   "z": 26375.0,
+   "url": "V60_105.json",
+   "dependencias": []
+  },
+  {
+   "id": "V61_105",
+   "x": 15375.0,
+   "z": 26375.0,
+   "url": "V61_105.json",
+   "dependencias": []
+  },
+  {
+   "id": "V62_105",
+   "x": 15625.0,
+   "z": 26375.0,
+   "url": "V62_105.json",
+   "dependencias": []
+  },
+  {
+   "id": "V63_105",
+   "x": 15875.0,
+   "z": 26375.0,
+   "url": "V63_105.json",
+   "dependencias": []
+  },
+  {
+   "id": "V53_106",
+   "x": 13375.0,
+   "z": 26625.0,
+   "url": "V53_106.json",
+   "dependencias": []
+  },
+  {
+   "id": "V54_106",
+   "x": 13625.0,
+   "z": 26625.0,
+   "url": "V54_106.json",
+   "dependencias": []
+  },
+  {
+   "id": "V55_106",
+   "x": 13875.0,
+   "z": 26625.0,
+   "url": "V55_106.json",
+   "dependencias": []
+  },
+  {
+   "id": "V56_106",
+   "x": 14125.0,
+   "z": 26625.0,
+   "url": "V56_106.json",
+   "dependencias": []
+  },
+  {
+   "id": "V57_106",
+   "x": 14375.0,
+   "z": 26625.0,
+   "url": "V57_106.json",
+   "dependencias": []
+  },
+  {
+   "id": "V58_106",
+   "x": 14625.0,
+   "z": 26625.0,
+   "url": "V58_106.json",
+   "dependencias": []
+  },
+  {
+   "id": "V59_106",
+   "x": 14875.0,
+   "z": 26625.0,
+   "url": "V59_106.json",
+   "dependencias": []
+  },
+  {
+   "id": "V60_106",
+   "x": 15125.0,
+   "z": 26625.0,
+   "url": "V60_106.json",
+   "dependencias": []
+  },
+  {
+   "id": "V61_106",
+   "x": 15375.0,
+   "z": 26625.0,
+   "url": "V61_106.json",
+   "dependencias": []
+  },
+  {
+   "id": "V62_106",
+   "x": 15625.0,
+   "z": 26625.0,
+   "url": "V62_106.json",
+   "dependencias": []
+  },
+  {
+   "id": "V63_106",
+   "x": 15875.0,
+   "z": 26625.0,
+   "url": "V63_106.json",
+   "dependencias": []
+  },
+  {
+   "id": "V53_107",
+   "x": 13375.0,
+   "z": 26875.0,
+   "url": "V53_107.json",
+   "dependencias": []
+  },
+  {
+   "id": "V54_107",
+   "x": 13625.0,
+   "z": 26875.0,
+   "url": "V54_107.json",
+   "dependencias": []
+  },
+  {
+   "id": "V55_107",
+   "x": 13875.0,
+   "z": 26875.0,
+   "url": "V55_107.json",
+   "dependencias": []
+  },
+  {
+   "id": "V56_107",
+   "x": 14125.0,
+   "z": 26875.0,
+   "url": "V56_107.json",
+   "dependencias": []
+  },
+  {
+   "id": "V57_107",
+   "x": 14375.0,
+   "z": 26875.0,
+   "url": "V57_107.json",
+   "dependencias": []
+  },
+  {
+   "id": "V58_107",
+   "x": 14625.0,
+   "z": 26875.0,
+   "url": "V58_107.json",
+   "dependencias": []
+  },
+  {
+   "id": "V59_107",
+   "x": 14875.0,
+   "z": 26875.0,
+   "url": "V59_107.json",
+   "dependencias": []
+  },
+  {
+   "id": "V60_107",
+   "x": 15125.0,
+   "z": 26875.0,
+   "url": "V60_107.json",
+   "dependencias": []
+  },
+  {
+   "id": "V61_107",
+   "x": 15375.0,
+   "z": 26875.0,
+   "url": "V61_107.json",
+   "dependencias": []
+  },
+  {
+   "id": "V62_107",
+   "x": 15625.0,
+   "z": 26875.0,
+   "url": "V62_107.json",
+   "dependencias": []
+  },
+  {
+   "id": "V63_107",
+   "x": 15875.0,
+   "z": 26875.0,
+   "url": "V63_107.json",
+   "dependencias": []
+  }
+ ]
+}

@@ -39,7 +39,7 @@ Los borradores #43 y #44 chocan con la cabeza actual del #42:
   - las fuentes (Overture/OSM y SRTM) bajaron en un minuto;
   - **un hallazgo para EnCicla:** `node motor-valle/motor.mjs sanear` fallaba porque `build.py` no crea la carpeta `salida/sanear/mapa`. Va arreglado en el Motor del Valle 1.3.2: BicicletasUno #14 y su copia en MetroZero #15.
 - **A‑F3‑1, el craqueo del Centro, va en este mismo PR** (`mundo/tuberia/valle/`, `mundo/valle/ciudad/` y `docs/valle/CRAQUEO-CENTRO.md`):
-  - 88 sectores de 250 m en el formato de Orbe, con 143 km de vías nodadas y su rasante, 7510 edificios saneados, el río y 8 hitos con su huella;
+  - 88 sectores de 250 m en el formato de Orbe, con 143 km de vías nodadas y su rasante, 7502 edificios saneados, el río y 8 hitos con su huella;
   - **el suelo urbano sale de la rasante:** el SRTM mide los techos y dejaba lomas falsas entre calles;
   - **para Gemini (G‑F3‑1):** el 97 % de las alturas es estimada (`altura_fuente`), así que el cotejo de alturas sirve mucho;
   - **para Eón (E‑F3‑1):** la red ciclista queda en 4,3 km conectados y 6,4 km sueltos, y ahí entra tu X‑1.

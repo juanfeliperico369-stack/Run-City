@@ -1,0 +1,47 @@
+{
+ "zona": "centro",
+ "caja": [
+  13250,
+  25000,
+  16000,
+  27000
+ ],
+ "sectores": 88,
+ "nodos": 2043,
+ "tramos_viales": 2649,
+ "tramos_ciclovia": 89,
+ "puentes": 42,
+ "km_vial": 143.27,
+ "km_ciclovia": 4.28,
+ "sueltos_fuera": {
+  "vial": {
+   "tramos": 47,
+   "km": 3.22
+  },
+  "ciclovia": {
+   "tramos": 111,
+   "km": 6.37
+  }
+ },
+ "edificios": 7502,
+ "altura_de": {
+  "pisos": 170,
+  "estimada": 7270,
+  "medida": 54,
+  "ficha G-4": 8
+ },
+ "hitos": {
+  "torre_aguja": true,
+  "palacio_cultura": true,
+  "plaza_esculturas": false,
+  "museo_centro": true,
+  "parque_berrio": true,
+  "catedral_bolivar": true,
+  "galeria_carabobo": true,
+  "teatro_playa": true,
+  "casa_memoria": true
+ },
+ "rio": 1,
+ "peso_max_kb": 74.2,
+ "peso_total_kb": 3295.8
+}
