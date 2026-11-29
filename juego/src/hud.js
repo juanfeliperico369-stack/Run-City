@@ -26,6 +26,13 @@ export class Hud {
     const k = Math.round((((rumboRad % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI / 4)) % 8;
     if (k !== this._rumbo) { this._rumbo = k; $('rumbo').textContent = RUMBOS[k]; }
   }
+  velocidad(mps) {
+    const el = $('vel-hud'); if (!el) return;
+    const kmh = mps > 0.5 ? Math.round(mps * 3.6) : 0;
+    if (kmh === this._kmh) return;
+    this._kmh = kmh;
+    if (kmh > 0) { el.textContent = kmh + ' km/h'; el.hidden = false; } else el.hidden = true;
+  }
   accion(texto) { const b = $('b-accion'); if (!texto) { b.hidden = true; return; } if (b.textContent !== texto) b.textContent = texto; b.hidden = false; }
   mision(m) {
     const el = $('mision'); if (!m) { el.hidden = true; return; } el.hidden = false;
@@ -82,12 +89,13 @@ export class Hud {
       const boton = puesto ? '<button class="b48" disabled>Puesto</button>' : tiene ? `<button class="b48" data-poner="${it.id}">Poner</button>` : `<button class="b48 primario" data-comprar="${it.id}"${vestuario.estrellas < it.precio ? ' disabled' : ''}>★ ${it.precio}</button>`;
       return `<div class="ficha"><span class="t"><i class="muestra" style="background:${esc(it.color || '#ccc')}"></i>${esc(it.nombre)}</span>${boton}<span class="d">${CAT[it.cat] || it.cat}${tiene ? ' · tuyo' : ''}</span></div>`;
     }).join('') + '</div></div>' : '';
-    const html = prest + '<p class="d">Edición de pruebas de Orbe: todos los vehículos están disponibles para evaluar sus controles. Los precios son de referencia.</p><div class="lista">' + catalogo.vehiculos.map(v => {
+    const html = '<p class="d">Elige cómo recorrer Orbe. Todos los vehículos están disponibles para probar sus controles en esta edición; los precios en páginas son de referencia.</p><div class="lista">' + catalogo.vehiculos.map(v => {
       const vel = typeof v.mundo_abierto.velocidad_m_s === 'number' ? Math.round(v.mundo_abierto.velocidad_m_s * 3.6) + ' km/h' : 'camina 13 · corre 25 km/h';
       /* las barras: la velocidad en el mundo abierto (sobre 25 m/s) y el manejo de la carrera (sobre 1,3) */
       const vm = typeof v.mundo_abierto.velocidad_m_s === 'number' ? v.mundo_abierto.velocidad_m_s : 7, pv = Math.round(100 * Math.min(1, vm / 25)), pm = Math.round(100 * Math.min(1, (v.carrera.manejo || 1) / 1.3));
-      return `<div class="ficha${estado.vehiculo === v.id ? ' actual' : ''}"><span class="t">${esc(v.nombre)}</span><button class="b48" data-v="${v.id}">${estado.vehiculo === v.id ? 'En uso' : 'Usar'}</button><span class="d">${esc(v.ventaja)} · ${vel} · ${v.precio ? fmt(v.precio) + ' páginas' : 'gratis'}</span><span class="barras-v">Velocidad<i style="--p:${pv}%"></i>Manejo<i style="--p:${pm}%"></i></span></div>`;
-    }).join('') + '</div>';
+      const actual = estado.vehiculo === v.id;
+      return `<div class="ficha${actual ? ' actual' : ''}"><span class="t">${esc(v.nombre)}</span><button class="b48${actual ? ' primario' : ''}" data-v="${v.id}">${actual ? 'En uso' : 'Usar'}</button><span class="d">${esc(v.ventaja)} · ${vel} · ${v.precio ? fmt(v.precio) + ' páginas' : 'gratis'}</span><span class="barras-v">Velocidad<i style="--p:${pv}%"></i>Manejo<i style="--p:${pm}%"></i></span></div>`;
+    }).join('') + '</div>' + prest;
     const cuerpo = this.abrirPanel('Garaje · 17 vehículos', html);
     cuerpo.querySelectorAll('button[data-v]').forEach(b => b.addEventListener('click', () => { alElegir(b.dataset.v); this.cerrarPanel(); }));
     if (vestuario) {
