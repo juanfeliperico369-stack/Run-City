@@ -396,14 +396,14 @@ for (const n of nodos.values()) { if (!n.id.startsWith('o2_') && nodoLegado(n.id
 for (const c of T.sectores) {
   if (c.estado === 'mar') { resumen.celdas_mar++; continue; }
   resumen.celdas_tierra++;
-  const leg = LEG.get(c.id), s = leg ? JSON.parse(JSON.stringify({ ...leg, tramos: leg.tramos.flatMap(t => (legPartes.get(t.id) || [t]).map(({ orig, ...r }) => r)) })) : { id: c.id, version: 1, unidad: 'm', origen: c.origen, tamano_m: S, nombre: 'Orbe II', barrio: T.zonas_propuestas[c.zona] || c.zona, zona: 'zona_' + String(ZONA[c.zona] + 1).padStart(2, '0'), fuente: 'Prototipo de Orbe II (Claude B, mundo/orbe/expansion-v2/generar.mjs) sobre el territorio de Eón (PR #35); no es geografía medida', nodos: [], tramos: [], objetos: [], hitos: [], agua: [], relieve: null };
+  const leg = LEG.get(c.id), s = leg ? JSON.parse(JSON.stringify({ ...leg, tramos: leg.tramos.flatMap(t => (legPartes.get(t.id) || [t]).map(({ orig, ...r }) => r)) })) : { id: c.id, version: 1, unidad: 'm', origen: c.origen, tamano_m: S, nombre: 'Orbe II', barrio: T.zonas_propuestas[c.zona] || c.zona, zona: 'zona_' + String(ZONA[c.zona] + 1).padStart(2, '0'), fuente: 'Prototipo de Orbe II (mundo/orbe/expansion-v2/generar.mjs) sobre su territorio (territorio.json y docs/orbe/ORBE-II-PLANO.md); no es geografía medida', nodos: [], tramos: [], objetos: [], hitos: [], agua: [], relieve: null };
   /* el relieve: el de hoy donde ya había isla; el nuevo donde crece; el piso igualado bajo las vías nuevas */
   const alt = [];
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     const x = c.origen[0] + i * PASO, z = c.origen[1] + j * PASO, h = alturaFinal(x, z, leg && dentro([x, z], IND_LEG.costa) ? leg.relieve.alturas_m[j * N + i] : alturaBase(x, z));
     alt.push(r2(h)); if (i < N - 1 && j < N - 1 && h > 0.2 && dentro([x + 5, z + 5], T.costa) && !LAGUNAS.some(L => dentro([x + 5, z + 5], L.poligono))) resumen.tierra_seca_m2 += PASO * PASO;
   }
-  s.relieve = { nx: N, nz: N, alturas_m: alt, fuente: leg ? leg.relieve.fuente + '; Orbe II: tierra nueva al norte y al oriente y el piso igualado bajo los corredores (Claude B)' : 'Relieve diseñado de Orbe II por región (Claude B sobre el territorio de Eón), con el piso igualado bajo las vías; no es geografía medida' };
+  s.relieve = { nx: N, nz: N, alturas_m: alt, fuente: leg ? leg.relieve.fuente + '; Orbe II: tierra nueva al norte y al oriente y el piso igualado bajo los corredores (expansion-v2/generar.mjs)' : 'Relieve diseñado de Orbe II por región (expansion-v2/generar.mjs, sobre territorio.json), con el piso igualado bajo las vías; no es geografía medida' };
   /* lo nuevo que cae en esta celda: nodos, tramos (por su punto medio), edificios, hitos y lagunas */
   for (const [id, sid] of dueño) if (sid === c.id) s.nodos.push(nodos.get(id));
   for (const t of tramos) if (sectorDe(t.puntos[Math.floor(t.puntos.length / 2)]) === c.id) s.tramos.push(t);
@@ -418,7 +418,7 @@ for (const c of T.sectores) {
 const vecinos = c => T.sectores.filter(o => o.estado !== 'mar' && Math.abs(o.columna - c.columna) <= 1 && Math.abs(o.fila - c.fila) <= 1 && o.id !== c.id).map(o => o.id);
 const indice = {
   version: 1, tamano_m: S, nombre: 'Orbe II (prototipo)', estado: 'prototipo: no es todavía el mundo del jugador; se abre con ?mundo=orbe-ii',
-  descripcion: 'La República Insular de Orbe (Eón, PR #35) armada como un mundo que se puede recorrer (Claude B): los 24 sectores de hoy más las celdas nuevas, los corredores y el piloto de Brisamar.',
+  descripcion: 'La República Insular de Orbe (docs/orbe/ORBE-II-PLANO.md) armada como un mundo que se puede recorrer: los 24 sectores de hoy más las celdas nuevas, los corredores y el piloto de Brisamar.',
   limites: T.limites, costa: T.costa, inicio: IND_LEG.inicio,
   barrios: [...IND_LEG.barrios, ...T.sectores.filter(c => c.estado === 'propuesto').map(c => ({ id: 'o2_' + c.id.toLowerCase().replace('-', '_'), nombre: c.zona === 'B' ? 'Brisamar' : T.zonas_propuestas[c.zona], zona: ZONA[c.zona], rural: !['B', 'N'].includes(c.zona), poligono: [[c.origen[0], c.origen[1]], [c.origen[0] + S, c.origen[1]], [c.origen[0] + S, c.origen[1] + S], [c.origen[0], c.origen[1] + S]] }))],
   sectores: sectores.map(s => { const c = T.sectores.find(o => o.id === s.id), dep = new Set(vecinos(c)); for (const t of s.tramos) for (const n of [t.desde, t.hasta]) { const d = dueño.get(n) || [...LEG.values()].find(L => L.nodos.some(m => m.id === n))?.id; if (d && d !== s.id) dep.add(d); } return { id: s.id, url: s.id + '.json', x: c.origen[0] + S / 2, z: c.origen[1] + S / 2, dependencias: [...dep].sort() }; })

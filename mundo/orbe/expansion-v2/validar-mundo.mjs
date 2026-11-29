@@ -34,6 +34,8 @@ const I = leer(DIR, 'indice.json'), IL = leer(LEG, 'indice.json'), R = leer(DIR,
   assert.deepEqual(huella(tmp), huella(DIR), 'la salida guardada no es la que arma generar.mjs (vuelve a correrlo)');
   fs.rmSync(tmp, { recursive: true, force: true });
 }
+/* ningún nombre de IA en los datos del mundo (regla 5 de Run City: nada de eso llega a lo que ve el jugador) */
+for (const f of fs.readdirSync(DIR)) assert.doesNotMatch(fs.readFileSync(path.join(DIR, f), 'utf8'), /Claude|Eón|ChatGPT|Gemini|Codex|Antigravity/, f + ' nombra una IA');
 /* 2. las celdas */
 const tierra = T.sectores.filter(c => c.estado !== 'mar').map(c => c.id).sort();
 assert.deepEqual(I.sectores.map(s => s.id).sort(), tierra, 'las celdas con tierra del territorio');
