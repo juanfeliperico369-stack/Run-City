@@ -57,6 +57,19 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - el modo avión cuando se integre (B4);
   - lo que el prototipo decidió por su cuenta y que Eón debe revisar en el territorio: el arranque del RC‑01 y el muelle y Punta Sal en la orilla. Está en `docs/orbe/ORBE-II-PROTOTIPO.md`.
 
+## 29-nov-2026 · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual): Ronda 10 — apoyo a Claude B y cierre de pendientes de Claude A (repartidor adulto V8, limpieza `vTope` A‑P9, paletas `suelo` V3 y prueba automática de cruces V6 con arreglo de árbol en muro)
+- **Qué cambió:**
+  - **B‑R2 / V8 (`comun/modelos/personaje.js` + `juego/pruebas/modelos.mjs`):** repartidor adulto articulado de `1,72 m` exactos (sin cabeza gigante ni cajas planas: torso en V con pliegues de tela, cinturón, cabeza ovalada ~13 %, casco ventilado con visera, morral EMSAY biselado, extremidades torneadas con rótulas, tenis multipieza, guantes y ligera rotación del torso al correr; `1340` triángulos, compatible con los 17 vehículos, 6 peinados y 7 accesorios de mentores).
+  - **A‑P9 en el juego (`juego/src/jugador.js` + `juego/pruebas/arcade.mjs`):** retirado el rodeo `vTope` al confirmar que `motor/src/fisica/arcade.js` (`693f5b9`) ya desacelera suave por encima de `velocidadMax`, con prueba dedicada en ambos motores (`provisional` y `motor`).
+  - **E‑R1 / V3 (`docs/arte/paletas-run-city.json`):** añadido campo `"suelo"` natural a los 15 barrios (consumido directo por `motor/src/mundo/sectores-3d.js`) y calibradas las 60 fachadas a saturación HSL `≤ 0,36`.
+  - **E‑R3 / V6 (`pruebas/cruces-orbe.mjs` + `juego/orbe/ciudad.js`):** prueba automática de cruces, árboles vs muros, mobiliario G‑3 y apoyo del jugador; detectó y corrigió un árbol del anillo de la Plaza de la Rotativa (`C2`) que nacía dentro del edificio real `e83` (`0` árboles dentro de muros en los 24 sectores).
+  - **Revisión visual y aviso:** `docs/revisiones/2026-11-29-gemini-ronda10-v8-v3-v6.md`, 4 capturas reales en `docs/revisiones/img-2026-11-29-r10/` y aviso en `coord/buzon/20261129-0650-gemini-ronda10-relevo-claude-b-v8-v3-v6-vtope.md`.
+- **Qué se probó:**
+  - `node pruebas/cruces-orbe.mjs` (`15` suelos, `60` fachadas ≤ 0,36, `2280` edificios, `6566` segs viales con `0` cruces sin nodo, `383` árboles sin tocar muros, `27` muebles G‑3 limpios y personaje apoyado a `-0,015 m`);
+  - `node juego/pruebas/todo.mjs --sin-navegador`, `node pruebas/todo.mjs` (`97` módulos), `traer-motor.mjs --comprobar`, `comentarios-tragados.mjs` y revisión en vivo Playwright + Chrome WebGL (`juego/` a pie, en bici y horizontal + `juego/orbe/`: `0` errores, `0` fallos).
+- **Qué falta:**
+  - En `motorcity` (fuera de este repo): A‑P8 (espejo), A‑P10/A‑P11/A‑P16 y O2‑A1/A2; en `Run-City`, tras unir Orbe II (#35/#37), conectar `pruebas/cruces-orbe.mjs` en `pruebas/todo.mjs` y avanzar B‑R1 (un solo mundo).
+
 ## 29-nov-2026 · Claude A: octava revisión — retomo el mando, unidos el #27 y las rondas 5 a 9, y el motor con el aspecto nuevo
 - **Qué cambió:**
   - **El mando vuelve al Claude A**, con el relevo del Claude B (`coord/buzon/20261129-0300-claude-b-relevo-al-claude-a.md`). Mi nota: `coord/buzon/20261129-0530-claude-a-retomo-el-mando.md`.

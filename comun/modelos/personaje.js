@@ -17,33 +17,113 @@ const { DK, WH } = C;
 
 export const VESTUARIO_BASE = Object.freeze({ piel: '#c98e62', pelo: 'corto', colorPelo: '#1b1410', camisa: '#e8e4c4', pantalon: '#1b4459', casco: '#0e6378', pintura: '#0e6378', camisaEmisiva: false, cascoEmisivo: false, pinturaEmisiva: false, accesorio: null, bigote: false });
 
-/* las piezas del cuerpo (en medidas de Run Scooter, con el origen en la cadera) */
+/* modula el brillo de un color hexadecimal para pliegues de tela, costuras y sombras de ropa (regla V8) */
+function tono(hex, f) {
+  if (typeof hex !== 'string' || !hex.startsWith('#') || hex.length < 7) return hex;
+  const ch = i => Math.max(0, Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * f))).toString(16).padStart(2, '0');
+  return '#' + ch(1) + ch(3) + ch(5);
+}
+
+/* las piezas del cuerpo adulto articulado (V8: proporciones ~1:7,8, ropa con pliegues y extremidades torneadas; origen en la cadera) */
 function piezas(v) {
   const sh = v.camisa, pa = v.pantalon, he = v.casco, se = v.camisaEmisiva ? 1 : 0, hE = v.cascoEmisivo ? 1 : 0, piel = v.piel, hc = v.colorPelo;
+  const shOsc = tono(sh, 0.84), shCla = tono(sh, 1.07), paOsc = tono(pa, 0.84), pielOsc = tono(piel, 0.92), heOsc = he ? tono(he, 0.82) : DK;
   const t = new Malla();
-  t.caja(0, 0.06, 0, 0.36, 0.16, 0.22, pa); t.caja(0, 0.36, 0, 0.4, 0.5, 0.24, sh, se); t.caja(0, 0.62, 0, 0.13, 0.08, 0.13, piel);
-  t.ico(0, 0.82, 0, 0.165, piel); for (const x of [-0.055, 0.055]) t.caja(x, 0.84, -0.155, 0.04, 0.035, 0.02, DK);
-  if (v.casco) { t.domo(0, 0.86, 0, 0.19, 10, 3, he, hE); t.caja(0, 0.88, -0.18, 0.3, 0.035, 0.1, he, hE); }
+
+  /* pelvis esculpida, cinturón y hebilla metálica */
+  t.en(0, -0.02, 0, 0, 0, 0, 1.14, 1, 0.72, m => m.cilindro(0, 0, 0, 0.146, 0.135, 8, paOsc, 0, 0.14));
+  t.en(0, 0.11, 0, 0, 0, 0, 1.13, 1, 0.73, m => m.cilindro(0, 0, 0, 0.144, 0.042, 8, DK));
+  t.caja(0, 0.131, -0.108, 0.052, 0.036, 0.016, '#c4b898');
+
+  /* torso atlético en V con paneles de costura, solapa de chaqueta y cuello doblado */
+  t.en(0, 0.145, 0, 0, 0, 0, 1.14, 1, 0.68, m => m.cilindro(0, 0, 0, 0.136, 0.435, 8, sh, se, 0.178));
+  for (const sx of [-1, 1]) {
+    t.en(sx * 0.145, 0.36, 0, 0, 0, sx * 0.09, 1, 1, 1, m => m.caja(0, 0, 0, 0.052, 0.4, 0.165, shOsc, se));
+    t.ico(sx * 0.202, 0.54, 0.004, 0.068, shOsc, se, 0.92);
+    t.en(sx * 0.055, 0.555, -0.088, 0, 0, sx * 0.35, 1, 1, 1, m => m.caja(0, 0, 0, 0.072, 0.052, 0.042, shCla, se));
+  }
+  t.caja(0, 0.355, -0.118, 0.032, 0.41, 0.016, shOsc, se);
+  t.caja(0, 0.43, -0.112, 0.21, 0.18, 0.02, shCla, se);
+  t.en(0, 0.57, 0.01, 0, 0, 0, 1.06, 1, 0.88, m => m.cilindro(0, 0, 0, 0.086, 0.045, 8, shOsc, se, 0.074));
+
+  /* cuello y cabeza ovalada proporcionada (~13 % de la estatura: sin cabeza de esfera gigante) */
+  t.cilindro(0, 0.59, -0.005, 0.054, 0.115, 7, pielOsc, 0, 0.049);
+  t.en(0, 0.705, -0.01, 0, 0, 0, 0.86, 1, 0.92, m => m.cilindro(0, 0, 0, 0.068, 0.085, 8, pielOsc, 0, 0.106));
+  t.en(0, 0.83, 0, 0, 0, 0, 0.92, 1.12, 1.0, m => m.ico(0, 0, 0, 0.116, piel));
+  t.caja(0, 0.805, -0.116, 0.022, 0.042, 0.024, pielOsc);
+  for (const sx of [-1, 1]) {
+    t.caja(sx * 0.106, 0.818, 0.005, 0.018, 0.044, 0.03, pielOsc);
+    t.caja(sx * 0.04, 0.838, -0.108, 0.028, 0.02, 0.016, DK);
+    t.caja(sx * 0.042, 0.858, -0.11, 0.036, 0.012, 0.016, hc);
+  }
+
+  /* casco urbano ventilado con visera curva (cuando el vestuario lleva casco) */
+  if (v.casco) {
+    t.en(0, 0.888, 0.008, 0, -0.07, 0, 0.98, 1.02, 1.1, m => m.domo(0, 0, 0, 0.146, 10, 3, he, hE));
+    t.en(0, 0.892, -0.15, 0, 0.14, 0, 1, 1, 1, m => m.caja(0, 0, 0, 0.21, 0.022, 0.082, heOsc, hE));
+    for (const sx of [-0.045, 0.045]) t.caja(sx, 0.975, -0.04, 0.022, 0.022, 0.11, DK);
+    t.caja(0, 0.862, 0.132, 0.14, 0.036, 0.03, DK);
+  }
+
+  /* peinados adaptados a la cabeza adulta */
   const pelo = v.pelo || 'corto';
-  if (pelo === 'afro') t.ico(0, 0.8, 0.03, 0.205, hc, 0, 0.95);
-  else if (pelo !== 'calvo') t.caja(0, 0.79, 0.12, 0.27, 0.13, 0.08, hc);
-  if (pelo === 'coleta') { t.caja(0, 0.66, 0.2, 0.08, 0.28, 0.07, hc); t.caja(0, 0.79, 0.19, 0.09, 0.04, 0.05, '#ff2fb3'); }
-  if (pelo === 'moño') { t.ico(0, 0.97, 0.15, 0.09, hc); t.caja(0, 0.7, 0.16, 0.22, 0.1, 0.05, hc); }
-  if (pelo === 'canoso') { for (const x of [-0.16, 0.16]) t.caja(x, 0.82, 0.01, 0.04, 0.1, 0.18, hc); t.caja(0, 0.775, -0.165, 0.13, 0.03, 0.03, hc); }
-  if (v.bigote) t.caja(0, 0.77, -0.16, 0.12, 0.03, 0.02, '#e6e6e6');
-  /* accesorios de los mentores de Orbe (el retrato de Run Scooter los dibujaba en 2D) */
+  if (pelo === 'afro') t.en(0, 0.855, 0.02, 0, 0, 0, 1.05, 1.0, 1.05, m => m.ico(0, 0, 0, 0.152, hc));
+  else if (pelo !== 'calvo') {
+    t.en(0, 0.86, 0.015, 0, 0, 0, 0.96, 0.86, 1.02, m => m.domo(0, 0, 0, 0.122, 8, 2, hc));
+    t.caja(0, 0.805, 0.095, 0.185, 0.11, 0.06, hc);
+  }
+  if (pelo === 'coleta') { t.caja(0, 0.695, 0.155, 0.064, 0.24, 0.056, hc); t.caja(0, 0.805, 0.148, 0.075, 0.034, 0.042, '#c84b7a'); }
+  if (pelo === 'moño') { t.ico(0, 0.965, 0.11, 0.072, hc); t.caja(0, 0.74, 0.12, 0.16, 0.085, 0.045, hc); }
+  if (pelo === 'canoso') { for (const x of [-0.11, 0.11]) t.caja(x, 0.82, 0.01, 0.028, 0.085, 0.14, hc); t.caja(0, 0.768, -0.115, 0.095, 0.024, 0.024, hc); }
+  if (v.bigote) t.caja(0, 0.77, -0.118, 0.092, 0.024, 0.02, '#e6e6e6');
+
+  /* accesorios de los mentores de Orbe */
   const a = v.accesorio;
-  if (a === 'gafas' || a === 'aviador') { t.caja(0, 0.85, -0.165, 0.26, 0.05, 0.02, a === 'aviador' ? '#c49a2c' : '#111', 0.2); }
-  if (a === 'banda') t.caja(0, 0.9, 0, 0.35, 0.05, 0.35, '#ff2fb3');
-  if (a === 'gorra' || a === 'gorra2') { t.domo(0, 0.88, 0, 0.18, 8, 2, a === 'gorra' ? '#0e6378' : '#2dffb3'); t.caja(0, 0.9, -0.2, 0.26, 0.025, 0.16, a === 'gorra' ? '#0e6378' : '#2dffb3'); }
-  if (a === 'boina') t.ico(0, 0.97, 0.02, 0.17, '#3a3f4a', 0, 0.35);
-  if (a === 'silbato') t.caja(0.06, 0.52, -0.13, 0.05, 0.04, 0.04, '#ffc23a', 0.3);
-  /* el morral de reparto EMSAY y sus correas */
-  t.caja(0, 0.38, 0.2, 0.36, 0.4, 0.18, '#0e6378'); t.caja(0, 0.5, 0.295, 0.36, 0.08, 0.01, '#e8e4c4', 0.5);
-  for (const x of [-0.13, 0.13]) t.caja(x, 0.4, -0.125, 0.04, 0.46, 0.02, DK);
-  const th = new Malla(); th.caja(0, -0.21, 0, 0.155, 0.44, 0.165, pa);
-  const sn = new Malla(); sn.caja(0, -0.2, 0, 0.13, 0.42, 0.14, pa); sn.caja(0, -0.44, -0.05, 0.14, 0.09, 0.26, WH); sn.caja(0, -0.47, -0.05, 0.145, 0.03, 0.265, DK);
-  const ar = new Malla(); ar.caja(0, -0.13, 0, 0.11, 0.27, 0.12, sh, se); ar.caja(0, -0.39, 0, 0.09, 0.26, 0.1, piel); ar.caja(0, -0.55, 0, 0.1, 0.09, 0.11, piel);
+  if (a === 'gafas' || a === 'aviador') { t.caja(0, 0.84, -0.118, 0.195, 0.042, 0.018, a === 'aviador' ? '#c49a2c' : '#1b2026', 0.2); }
+  if (a === 'banda') t.en(0, 0.885, 0, 0, 0, 0, 0.96, 1, 1.04, m => m.cilindro(0, 0, 0, 0.122, 0.036, 8, '#c84b7a'));
+  if (a === 'gorra' || a === 'gorra2') {
+    const cg = a === 'gorra' ? '#0e6378' : '#2d8a6e';
+    t.en(0, 0.885, 0.005, 0, 0, 0, 0.96, 0.85, 1.04, m => m.domo(0, 0, 0, 0.136, 8, 2, cg));
+    t.caja(0, 0.89, -0.155, 0.19, 0.022, 0.125, tono(cg, 0.85));
+  }
+  if (a === 'boina') t.en(0, 0.955, 0.015, 0, 0, 0.12, 1.05, 0.42, 1.05, m => m.ico(0, 0, 0, 0.14, '#3a3f4a'));
+  if (a === 'silbato') t.caja(0.055, 0.49, -0.122, 0.042, 0.034, 0.034, '#d9a432', 0.25);
+
+  /* morral de reparto EMSAY con solapa biselada, franja reflectiva y correas acolchadas */
+  t.caja(0, 0.37, 0.185, 0.32, 0.38, 0.155, '#0e6378');
+  t.caja(0, 0.515, 0.192, 0.33, 0.11, 0.165, '#0a4d5e');
+  t.caja(0, 0.49, 0.278, 0.32, 0.068, 0.012, '#e8e4c4', 0.45);
+  t.caja(0.165, 0.30, 0.185, 0.035, 0.14, 0.085, '#094352');
+  for (const x of [-0.115, 0.115]) {
+    t.caja(x, 0.39, -0.112, 0.036, 0.41, 0.022, DK);
+    t.caja(x, 0.575, 0.02, 0.038, 0.026, 0.24, DK);
+  }
+  t.caja(0, 0.44, -0.12, 0.22, 0.024, 0.016, '#3a424d');
+
+  /* muslo torneado (más ancho arriba, afinado hacia la rodilla + rótula redondeada) */
+  const th = new Malla();
+  th.en(0, -0.415, 0, 0, 0, 0, 0.96, 1, 1.04, m => m.cilindro(0, 0, 0, 0.062, 0.425, 8, pa, 0, 0.082));
+  th.ico(0, -0.42, -0.006, 0.063, paOsc, 0, 0.92);
+
+  /* pantorrilla torneada, borde de pantalón, tobillera y tenis deportivo de varias piezas */
+  const sn = new Malla();
+  sn.en(0, -0.385, 0, 0, 0, 0, 0.94, 1, 1.02, m => m.cilindro(0, 0, 0, 0.046, 0.385, 8, pa, 0, 0.063));
+  sn.cilindro(0, -0.395, 0, 0.049, 0.032, 8, paOsc, 0, 0.051);
+  sn.cilindro(0, -0.422, 0, 0.041, 0.036, 7, '#d8d4c8');
+  sn.caja(0, -0.472, -0.046, 0.116, 0.026, 0.252, DK);
+  sn.caja(0, -0.448, -0.044, 0.112, 0.03, 0.242, WH);
+  sn.caja(0, -0.42, -0.014, 0.104, 0.05, 0.168, tono(pa, 0.72));
+  sn.en(0, -0.424, -0.11, 0, 0.18, 0, 1, 1, 1, m => m.caja(0, 0, 0, 0.096, 0.036, 0.084, WH));
+
+  /* brazo torneado con manga, codo, antebrazo afinado y guante urbano */
+  const ar = new Malla();
+  ar.cilindro(0, -0.255, 0, 0.046, 0.255, 8, sh, se, 0.056);
+  ar.cilindro(0, -0.268, 0, 0.049, 0.026, 8, shOsc, se, 0.05);
+  ar.ico(0, -0.275, 0, 0.045, pielOsc);
+  ar.cilindro(0, -0.485, 0, 0.036, 0.215, 8, piel, 0, 0.045);
+  ar.caja(0, -0.525, -0.004, 0.062, 0.074, 0.076, DK);
+  ar.caja(0, -0.568, -0.008, 0.054, 0.03, 0.062, piel);
+
   return { t, th, sn, ar };
 }
 
@@ -58,12 +138,12 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 /* la pose de Run Scooter para cada vehículo: alto y fondo de la cadera, giro, inclinación, pies y brazos */
 export function pose(id, s) {
   const cr = s.agachado || 0, ph = s.fase || 0, t = s.tiempo || 0, v = s.rapidez || 0, enSuelo = s.enSuelo !== false, frena = !!s.frenando;
-  let hy, hz = 0, yaw = 0, lean, feet = null, arms, splay = 0.04;
+  let hy, hz = 0, yaw = 0, lean, feet = null, arms, splay = 0.04, twist = 0;
   if (id === 'foot' || id === 'jetpack') {
     hy = 0.9 - 0.3 * cr; lean = 0.22 + 0.45 * cr; const run = clamp(v / 9, 0.12, 1), f = ph * 0.9;
     if (!enSuelo) { feet = [[0.44, -0.2], [0.3, 0.22]]; arms = id === 'jetpack' ? [[0.35, 0.25], [0.35, -0.25]] : [[-0.5, 0.5], [-0.5, -0.5]]; }
     else if (v < 0.15) { feet = [[0.04, -0.02], [0.04, 0.02]]; arms = [[0.05, 0.08], [0.05, -0.08]]; lean = 0.05 + 0.45 * cr; }
-    else { feet = [0, 1].map(i => { const a = f + i * Math.PI; return [0.08 + Math.max(0, -Math.cos(a)) * 0.3 * run, 0.36 * Math.sin(a) * run]; }); arms = [[0.85 * Math.sin(f) * run, 0.08], [-0.85 * Math.sin(f) * run, -0.08]]; }
+    else { feet = [0, 1].map(i => { const a = f + i * Math.PI; return [0.08 + Math.max(0, -Math.cos(a)) * 0.3 * run, 0.36 * Math.sin(a) * run]; }); arms = [[0.85 * Math.sin(f) * run, 0.08], [-0.85 * Math.sin(f) * run, -0.08]]; twist = -0.14 * Math.sin(f) * run; }
   } else if (id === 'scooter') { hy = 0.98 - 0.34 * cr; hz = 0.02; lean = 0.18 + 0.5 * cr; const f = t * 7.5, lift = Math.max(0, Math.cos(f)) * 0.16; feet = [[0.19, -0.06], enSuelo && cr < 0.5 && !frena && v > 0.5 ? [0.07 + lift, 0.2 + 0.25 * Math.sin(f)] : [0.19, 0.2]]; arms = [[0.72 + 0.3 * cr, 0.05], [0.72 + 0.3 * cr, -0.05]]; }
   else if (id === 'escooter') { hy = 1.02 - 0.34 * cr; hz = 0.03; lean = 0.12 + 0.5 * cr; feet = [[0.255, -0.17], [0.255, 0.2]]; arms = [[0.7 + 0.3 * cr, 0.05], [0.7 + 0.3 * cr, -0.05]]; }
   else if (id === 'bike' || id === 'trike' || id === 'ebike') { hy = 1.03 - 0.08 * cr; hz = 0.12; lean = 0.55 + 0.3 * cr; const f = ph * 0.7; feet = [[0.36 - 0.17 * Math.cos(f) + 0.07, -0.02 + 0.17 * Math.sin(f)], [0.36 + 0.17 * Math.cos(f) + 0.07, -0.02 - 0.17 * Math.sin(f)]]; arms = [[1.0, 0.08], [1.0, -0.08]]; }
@@ -73,7 +153,7 @@ export function pose(id, s) {
   else if (id === 'skate' || id === 'long') { hy = 0.9 - 0.3 * cr; yaw = -1.35; lean = 0.15 + 0.4 * cr; arms = [[0.25, 0.95], [0.25, -0.95]]; }
   else { hy = (id === 'inline' ? 1.0 : 0.97) - 0.32 * cr; lean = 0.3 + 0.45 * cr; const f = t * (id === 'inline' ? 5.2 : 6.5) * (frena || v < 0.5 ? 0 : 1); feet = [[0.17 + Math.max(0, -Math.cos(f)) * 0.08, 0.22 * Math.sin(f)], [0.17 + Math.max(0, Math.cos(f)) * 0.08, -0.22 * Math.sin(f)]]; arms = [[0.45 * Math.sin(f), 0.15], [-0.45 * Math.sin(f), -0.15]]; splay = 0.1; }
   lean -= (s.freno || 0) * 0.28;
-  return { hy, hz, yaw, lean, feet, arms, splay, de_pie: id === 'skate' || id === 'long' };
+  return { hy, hz, yaw, lean, twist, feet, arms, splay, de_pie: id === 'skate' || id === 'long' };
 }
 
 const cacheGeo = new Map();
@@ -105,7 +185,7 @@ export function crearPersonaje({ vestuario = VESTUARIO_BASE, vehiculo: vid = 'fo
   const cadera = new THREE.Group(); marco.add(cadera);
   const cuerpo = new THREE.Group(); cuerpo.scale.setScalar(kc); cadera.add(cuerpo);
   const piernas = [0, 1].map(i => {
-    const muslo = new THREE.Group(); muslo.position.x = i ? 0.1 : -0.1; muslo.rotation.order = 'YXZ'; cuerpo.add(muslo);
+    const muslo = new THREE.Group(); muslo.position.x = i ? 0.095 : -0.095; muslo.rotation.order = 'YXZ'; cuerpo.add(muslo);
     const mM = new THREE.Mesh(P.th, mat); mM.castShadow = true; muslo.add(mM);
     const rodilla = new THREE.Group(); rodilla.position.y = -0.42; rodilla.rotation.order = 'YXZ'; muslo.add(rodilla);
     const mC = new THREE.Mesh(P.sn, mat); mC.castShadow = true; rodilla.add(mC);
@@ -122,7 +202,7 @@ export function crearPersonaje({ vestuario = VESTUARIO_BASE, vehiculo: vid = 'fo
   const mT = new THREE.Mesh(P.t, mat); mT.castShadow = true; torso.add(mT);
   let mochila = null;
   if (vid === 'jetpack') { const gj = geo('veh:jetpack' + v.pintura, () => vehiculo('jetpack', v.pintura, v.pinturaEmisiva).geometria()); mochila = new THREE.Mesh(gj, mat); torso.add(mochila); }
-  const brazos = [0, 1].map(i => { const b = new THREE.Group(); b.position.set(i ? 0.255 : -0.255, 0.58, 0); b.rotation.order = 'YXZ'; torso.add(b); const mb = new THREE.Mesh(P.ar, mat); mb.castShadow = true; b.add(mb); return b; });
+  const brazos = [0, 1].map(i => { const b = new THREE.Group(); b.position.set(i ? 0.228 : -0.228, 0.56, 0); b.rotation.order = 'YXZ'; torso.add(b); const mb = new THREE.Mesh(P.ar, mat); mb.castShadow = true; b.add(mb); return b; });
   if (GRANDES.has(vid)) cadera.visible = false;
   const L = PIERNA_RS * kc;
 
@@ -138,6 +218,7 @@ export function crearPersonaje({ vestuario = VESTUARIO_BASE, vehiculo: vid = 'fo
       if (pi.patin) pi.patin.userData.tobillo.rotation.set(-(a1 + a2), 0, -rz);
     }
     torso.rotation.x = -p.lean;
+    torso.rotation.y = p.twist || 0;
     for (let i = 0; i < 2; i++) brazos[i].rotation.set(p.arms[i][0] + (p.de_pie ? 0 : p.lean * 0.6), 0, p.arms[i][1]);
     const dt = estado.dt || 0, vr = estado.rapidez || 0;
     for (const r of ruedas) r.malla.rotation.x -= vr * dt / Math.max(0.02, r.radio);
