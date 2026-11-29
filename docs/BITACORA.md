@@ -382,3 +382,5 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 - E-P13: G8 de 12 estados a dos orientaciones, CI con checkout fijado de #27 y prueba estructural del arte. Evidencias pendientes. Eón.
 
 - E-P12 ensayo de colina del Faro, regeneración aislada y comparación de pendientes del Mirador; no publica mapa definitivo. CI pendiente. Eón.
+
+- E-P11/14 y G8 CI 46214633736 verdes; 12 estados, 3 recortes de portada horizontal del botón bolsillo (8px). E-P12 CI 46214773915 validador rápido verde, región Faro 6,673→7,464 %, variante no integrada. E-P10 componentes corregidos verdes. Firma Eón.
