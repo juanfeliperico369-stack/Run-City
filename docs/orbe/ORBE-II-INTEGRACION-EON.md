@@ -5,3 +5,6 @@ Base de Claude B #37 45912e790f531c374ddc50e021f9f0d2490c1b12, siete ejecuciones
 - A-P8 y B-R1 todavía pendientes: un solo mundo del motor, mapa -z consistente, no duplicar catálogo de arte. E-P9 Android físico no disponible. A-P10/14 materiales, audio y calidad: ramas motor #51/#54/#55 reconciliadas con 693f5b9, pruebas nuevas en curso.
 - No habilitar Orbe II en producción, PWA o APK hasta revisar offline, navegación, misiones, guardado y rendimiento. La CI combinada es nueva, no inferir su éxito de las anteriores.
 Firma documental: Eón.
+
+
+Ver [paso a candidato de publicación](ORBE-II-PUBLICACION-EON.md). La entrega posterior empaqueta Orbe II y lo abre por defecto en el paquete, sujeto a CI y revisión central.

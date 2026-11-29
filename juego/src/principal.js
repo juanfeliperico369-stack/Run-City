@@ -26,13 +26,20 @@ const $ = id => document.getElementById(id);
 const json = r => fetch(r).then(x => { if (!x.ok) throw new Error(r + ': ' + x.status); return x.json(); });
 const C = '../contenido/run-city/';
 
-/* los mundos: Orbe (el de hoy, el del jugador) y Orbe II, la expansión de Eón (PR #35), que se prueba con ?mundo=orbe-ii. Es
-   un prototipo: guarda en su propia ranura y, si la versión armada no lo trae, el juego sigue en el Orbe de hoy */
-const MUNDOS = { 'orbe-ii': { base: '../mundo/orbe/expansion-v2/ciudad/', nombre: 'Orbe II (prototipo)' } };
+/* En el paquete de publicación Orbe II es la isla principal. El repositorio sin armar conserva el acceso anterior para
+   desarrollo y comparación; ?mundo=orbe selecciona explícitamente la isla histórica. Cada mundo tiene su ranura.
+   La disponibilidad se comprueba con GET para que el trabajador de servicio pueda servirla sin conexión. No ocultar errores
+   de un paquete que debía contener Orbe II cambiando de isla o de guardado sin aviso. */
+const MUNDOS = { 'orbe-ii': { base: '../mundo/orbe/expansion-v2/ciudad/', nombre: 'República Insular de Orbe' } };
 async function elegirMundo() {
-  const id = new URLSearchParams(location.search).get('mundo');
-  if (!MUNDOS[id]) return null;
-  try { const r = await fetch(MUNDOS[id].base + 'indice.json', { method: 'HEAD' }); if (!r.ok) throw new Error(String(r.status)); } catch (e) { return null; }
+  const pedido = new URLSearchParams(location.search).get('mundo');
+  const id = pedido || document.querySelector('meta[name="run-city-mundo"]')?.content || 'orbe';
+  if (id === 'orbe') { G.ranura(); return null; }
+  if (!MUNDOS[id]) throw Error('Mundo desconocido: ' + id);
+  const r = await fetch(MUNDOS[id].base + 'indice.json');
+  if (!r.ok) throw Error('No se pudo cargar el índice de Orbe: ' + r.status);
+  const i = await r.json();
+  if (!Array.isArray(i.sectores) || i.sectores.length === 0 || !Array.isArray(i.limites)) throw Error('Índice de Orbe incompleto');
   G.ranura(id); return id;
 }
 
@@ -218,7 +225,7 @@ async function iniciar() {
   $('postal-salir').onclick = salirPostal;
   /* la sugerencia de girar el celular: una vez por sesión, ya jugando y con los avisos del juego (antes se asomaba bajo la portada) */
   const sugerirGiro = () => { if (innerHeight > innerWidth && innerWidth < 500 && !sessionStorage.getItem('girar-visto')) { sessionStorage.setItem('girar-visto', '1'); hud.avisar('Gira el celular para ver más ciudad (o sigue así: la interfaz se acomoda)'); } };
-  const jugar = () => { enPortada = false; sugerirGiro(); $('portada').hidden = true; hud.mostrar(true); sonido.iniciar(); pausar(false); if (!guardado.prologoVisto) { prologoJ.empezar(); guardado.prologoVisto = true; G.guardar(guardado); } else prologoJ.retomar(); if (mundoId) hud.avisar(MUNDOS[mundoId].nombre + ': la isla crece al norte y al oriente (Brisamar, sus playas y los corredores)'); };
+  const jugar = () => { enPortada = false; sugerirGiro(); $('portada').hidden = true; hud.mostrar(true); sonido.iniciar(); pausar(false); if (!guardado.prologoVisto) { prologoJ.empezar(); guardado.prologoVisto = true; G.guardar(guardado); } else prologoJ.retomar(); if (mundoId) hud.avisar('Orbe · descubre Brisamar, sus playas y las carreteras de la isla'); };
   $('p-jugar').onclick = jugar;
   $('p-carrera').onclick = () => { jugar(); const c = mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 60) || null; if (c) { jugador.e.x = c.tramo.puntos[c.i - 1][0]; jugador.e.z = c.tramo.puntos[c.i - 1][1]; carrera.entrar(mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5)); } else hud.avisar('Acércate a una ciclovía coral para correr'); };
   $('p-garaje').onclick = () => abrirGaraje(() => pintarPortada());

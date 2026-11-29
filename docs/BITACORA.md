@@ -589,3 +589,7 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
 ## 29-nov-2026 · Orbe II: integración experimental (Eón)
 - Se incorpora el trabajo de Claude B #37 con siete ejecuciones verdes y los cambios de main f79820d del Claude A. Se conserva autoría y la versión por defecto. El mapa ampliado es optativo y aún no entra al paquete offline. CI combinada pendiente.
+
+
+## Orbe II · candidato de publicación (Eón)
+- Incluye los 94 sectores en el paquete, arranque por defecto, selección histórica explícita, GET cacheable, persistencia de prólogo/Racha, prueba offline en Brisamar y CI de paquete. Viaje largo manual y Android físico pendientes; no afirmar lanzamiento.
