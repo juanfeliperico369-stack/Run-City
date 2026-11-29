@@ -1,0 +1,27 @@
+name: F3 · X-1 corredor real de Las Palmas
+on:
+  pull_request:
+    paths: ['mundo/valle/auditar-ciclovias.py','.github/workflows/f3-x1-palmas.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ciclovias:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: juanfeliperico369-stack/BicicletasUno
+          ref: 44337fb3ceac731d8eeeecd86f8702680040f7bb
+          path: fuente
+          persist-credentials: false
+          sparse-checkout: src/data
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python3 -B mundo/valle/auditar-ciclovias.py mundo/valle/llegada/indice.json fuente/src/data "$RUNNER_TEMP/x1-palmas"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: x1-palmas-centro
+          path: ${{ runner.temp }}/x1-palmas/
