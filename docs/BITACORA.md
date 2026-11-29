@@ -2,6 +2,19 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 29-nov-2026 · Ronda 11 · Pulido semiprofesional F2 (arreglos `#dialogo`, `portada 1.3`, GPS y salto/cartografía/HUD) · Antigravity (Gemini)
+- **Qué cambió:**
+  - Sobre el candidato único F2 `ia/eon/f2-candidato-unico` (`8546ee2`, PR #42), se corrigieron 4 fallos reales detectados en auditoría visual y CI:
+    1. `[hidden] { display: none !important; }` en `juego/estilos.css` elimina la tarjeta fantasma vacía de `#dialogo` sobre la jugada.
+    2. Fila `.pie-portada` en `juego/index.html` y `juego/estilos.css` compacta crédito + botón `Informe` (`.b48`), resolviendo el fallo rojo de CI en PR #42 (`portada a escala 1.3: p-diagnostico se sale de la pantalla`) y pasando también `0.92` (`≥ 44 px`).
+    3. `juego/src/gps.js` filtra y cachea hitos conectados (`≤ 80 m`, orden `es-CO`) para que ninguna opción del menú desplegable falle al instante, y mejora la cartografía 2D (degradado marino, costa, ruta dorada de 3 pasadas, halo de destino y brújula circular `N`).
+    4. Contraste WCAG AA en `#b-perspectiva` y `#b-auto` (iconos SVG blancos), botones de prestigio desactivados (`#4a5a66` / `#f3efe0`), iconos editoriales SVG en portada y Garaje con los 17 vehículos primero.
+  - Pulido de juego: velocímetro vivo `#vel-hud` (`km/h`) en HUD sin recorte, tiempo coyote (`0,12 s`), búfer de salto (`0,14 s`) y *squash/stretch* suave en `juego/src/jugador.js` (respeta `menosMovimiento`), audio de rodadura por clase de vehículo en `juego/src/sonido.js`, y nubes suaves + peatones/perros esculpidos en `juego/src/cine.js`.
+  - Documentación y 7 capturas reales inspeccionadas en `docs/revisiones/2026-11-29-gemini-ronda11-pulido-f2-semiprofesional.md`.
+- **Qué se probó:** `comentarios-tragados.mjs`, `juego/pruebas/todo.mjs --sin-navegador`, `pruebas/gps-orbe.mjs`, `pruebas/cruces-orbe.mjs` y auditoría real en Chromium WebGL (`12/12` auditorías táctiles `≥ 44 px` en `1`, `1.3` y `0.92`, `0` errores, `0` fallos).
+- **Qué falta:** unir este PR en `ia/eon/f2-candidato-unico` (#42) para poner en verde `juego`, completar la prueba física de 30 min del autor con el APK debug y abrir la Fase 3.
+- **Firma:** Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual).
+
 ## 29-nov-2026 · Integración general Run City (#38, #26, #28 y Ronda 10) + arreglo faroles de Brisamar e inventario del terreno · Antigravity (Gemini)
 - **Qué cambió:**
   - Unifica con historia íntegra (`--no-ff`) **#38** (Claude B: `motor/` `f77053f`, carros sobre relieve, guardado prólogo/racha, Orbe II opcional `?mundo=orbe-ii`), **#26** (Eón/Codex: atajos sectoriales, editor/inventario, iconos Racha), **#28** (Eón: atlas fachadas, paletas de bolsillo, G8/lomas) y **Ronda 10** (Antigravity: personaje adulto esculpido V8 `1,72 m` / `4020` vért., 15 suelos naturales + 60 fachadas `≤ 0,36` V3, `pruebas/cruces-orbe.mjs` + arreglo árbol `e83` en `juego/orbe/ciudad.js`, HUD `#lugar` `92vw` sin recorte en retrato y revisión visual con 4 capturas reales).

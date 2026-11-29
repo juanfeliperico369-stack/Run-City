@@ -21,13 +21,24 @@ function figura(partes){
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(norm,3));g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));g.setAttribute('miembro',new THREE.Float32BufferAttribute(mov,1));return g;
 }
 const caja=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
-const esfera=(r)=>new THREE.SphereGeometry(r,8,5);
+const cil=(r1,r2,h,s=7)=>new THREE.CylinderGeometry(r1,r2,h,s);
+const esfera=(r)=>new THREE.SphereGeometry(r,9,6);
 function humano(){
- return figura([[caja(.38,.6,.24),0,1.05,0,'#b5b8bf'],[esfera(.17),0,1.56,0,'#c7a184'],[caja(.28,.07,.25),0,1.67,0,'#40382e'],
- [caja(.13,.58,.17),-.105,.37,0,'#435368',1],[caja(.13,.58,.17),.105,.37,0,'#435368',-1],[caja(.16,.12,.27),-.105,.06,.04,'#333942',1],[caja(.16,.12,.27),.105,.06,.04,'#333942',-1],[caja(.11,.48,.12),-.26,1.02,0,'#bd977d',-2],[caja(.11,.48,.12),.26,1.02,0,'#bd977d',2]]);
+ return figura([
+  [cil(.17,.14,.48,8),0,1.08,0,'#b5b8bf'],[cil(.145,.15,.15,8),0,.78,0,'#989ea8'],[caja(.22,.26,.11),0,1.09,-.16,'#5c6d7a'],
+  [cil(.055,.062,.1,7),0,1.36,0,'#c7a184'],[esfera(.125),0,1.52,0,'#c9a284'],[esfera(.13),0,1.57,-.015,'#3d342b'],
+  [cil(.072,.056,.58,7),-.095,.42,0,'#42546a',1],[cil(.072,.056,.58,7),.095,.42,0,'#42546a',-1],
+  [caja(.12,.09,.24),-.095,.055,.04,'#2d333c',1],[caja(.12,.09,.24),.095,.055,.04,'#2d333c',-1],
+  [cil(.054,.044,.48,6),-.22,1.04,0,'#c19a7e',-2],[cil(.054,.044,.48,6),.22,1.04,0,'#c19a7e',2]
+ ]);
 }
 function perro(){
- return figura([[caja(.28,.32,.62),0,.36,0,'#bd8c59'],[esfera(.16),0,.54,.34,'#b78250'],[caja(.18,.13,.21),0,.47,.48,'#e0b78a'],[caja(.085,.19,.1),-.13,.62,.28,'#72503c'],[caja(.085,.19,.1),.13,.62,.28,'#72503c'],...[-.1,.1].flatMap(x=>[-.22,.22].map(z=>[caja(.08,.24,.09),x,.12,z,'#8e6247',(x*z>0?1:-1)*3])),[caja(.08,.23,.08),0,.46,-.36,'#9d6a48']]);
+ return figura([
+  [cil(.135,.15,.54,8).rotateX(Math.PI/2),0,.38,0,'#bd8c59'],[esfera(.14),0,.54,.31,'#b57f4d'],[caja(.14,.1,.18),0,.48,.45,'#dfb78b'],
+  [caja(.05,.04,.04),0,.51,.54,'#2b2420'],[caja(.07,.16,.08),-.11,.6,.26,'#6e4d38'],[caja(.07,.16,.08),.11,.6,.26,'#6e4d38'],
+  ...[-.095,.095].flatMap(x=>[-.2,.2].map(z=>[cil(.038,.03,.26,6),x,.13,z,'#8c6045',(x*z>0?1:-1)*3])),
+  [cil(.025,.04,.24,6).rotateX(-0.55),0,.49,-.34,'#9d6a48']
+ ]);
 }
 function seguro(m,x,z){
  if(!m.datos.has(m.idSector(x,z)))return false;
@@ -75,9 +86,9 @@ export class Cine{
     this.matsFach=[mundo.mat.edificio,mundo.mat.fantasma].filter(m=>m?.map===tex);for(const m of this.matsFach)m.map=this.fach;
   }
   if(calidad==='baja')return;
-  const cielomat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{cenit:{value:new THREE.Color()},horizonte:{value:new THREE.Color()},sol:{value:new THREE.Vector3()},brillo:{value:0}},
+  const cielomat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{cenit:{value:new THREE.Color()},horizonte:{value:new THREE.Color()},sol:{value:new THREE.Vector3()},brillo:{value:0},tiempo:{value:0},noche:{value:0}},
    vertexShader:'varying vec3 vCielo; void main(){vCielo=normalize(position);vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.0);gl_Position=p;gl_Position.z=gl_Position.w;}',
-   fragmentShader:'varying vec3 vCielo;uniform vec3 cenit,horizonte,sol;uniform float brillo;void main(){vec3 d=normalize(vCielo);float h=pow(clamp(d.y,0.0,1.0),0.65);vec3 c=mix(horizonte,cenit,h);float g=pow(max(0.0,dot(d,sol)),18.0)*brillo;c+=vec3(0.18,0.085,0.025)*g;gl_FragColor=vec4(c,1.0);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'});
+   fragmentShader:'varying vec3 vCielo;uniform vec3 cenit,horizonte,sol;uniform float brillo,tiempo,noche;float nh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float nn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(nh(i),nh(i+vec2(1,0)),f.x),mix(nh(i+vec2(0,1)),nh(i+vec2(1,1)),f.x),f.y);}void main(){vec3 d=normalize(vCielo);float h=pow(clamp(d.y,0.0,1.0),0.62);vec3 c=mix(horizonte,cenit,h);float g=pow(max(0.0,dot(d,sol)),16.0)*brillo;c+=vec3(0.20,0.095,0.03)*g;if(d.y>0.06){vec2 uv=d.xz/(d.y+0.28)*1.5+vec2(tiempo*0.008,tiempo*0.003);float nube=nn(uv)*0.65+nn(uv*2.3+4.1)*0.35;float banda=smoothstep(0.54,0.82,nube)*smoothstep(0.06,0.28,d.y)*(1.0-smoothstep(0.75,0.98,d.y));vec3 colNube=mix(vec3(0.97,0.95,0.91)+vec3(0.18,0.08,0.02)*brillo,vec3(0.16,0.22,0.32),noche);c=mix(c,colNube,banda*mix(0.32,0.16,noche));}gl_FragColor=vec4(c,1.0);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'});
   this.cielo=new THREE.Mesh(new THREE.SphereGeometry(1,24,12),cielomat);this.cielo.name='cielo-cinematografico';this.cielo.renderOrder=-10;this.cielo.frustumCulled=false;this.cielo.scale.setScalar(1600);escena.add(this.cielo);
   this.maxHuman=calidad==='alta'?18:10;this.maxDog=calidad==='alta'?6:3;
   const mat=new THREE.MeshLambertMaterial({vertexColors:true});
@@ -126,8 +137,9 @@ export class Cine{
   if(!this.human)return;
   this.human.visible=this.dog.visible=this.cielo.visible=!bolsillo;
   if(amb.camara){this.cielo.position.copy(amb.camara.position);this.cielo.scale.setScalar(Math.min(1600,amb.camara.far*.8));}
-  const u=this.cielo.material.uniforms;u.cenit.value.copy(this.escena.background);u.horizonte.value.copy(this.escena.fog.color);u.sol.value.set(amb.dir.x,amb.dir.y,-amb.dir.z);u.brillo.value=(1-f.noche)*(1-amb.nubes)*(.35+.65*f.dorado);
+  const u=this.cielo.material.uniforms;u.cenit.value.copy(this.escena.background);u.horizonte.value.copy(this.escena.fog.color);u.sol.value.set(amb.dir.x,amb.dir.y,-amb.dir.z);u.brillo.value=(1-f.noche)*(1-amb.nubes)*(.35+.65*f.dorado);u.tiempo.value=menosMovimiento?0:this.t;u.noche.value=f.noche;
   this.motas.visible=!bolsillo&&!menosMovimiento&&amb.lluvia<.25;
+  this.motas.material.color.setHex(f.noche>.45?0xffd875:0xf6d894);this.motas.material.opacity=f.noche>.45?.55:.35;
   if(bolsillo)return;
   dt=clamp(dt,0,.05);this.t+=dt;this.tAnim.value=this.t;
   if((this.reloj-=dt)<=0){this.reloj=1.5;this._poblar(p,f.noche,amb.lluvia);}
