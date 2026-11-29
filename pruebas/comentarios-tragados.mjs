@@ -5,7 +5,7 @@
    Uso: node tools/comentarios-tragados.mjs [carpeta…] → imprime los hallazgos; sale con 1 si hay alguno. */
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const RE = /(\bif \([^)]{1,80}\)\s*[\w.$[\]]+\s*(=|\+=|-=)[^;]{0,80};)|(;\s*(if|const|let|return|for)\b[ (])|(\breturn;)|(\b(st|this|G|C)\.[\w.]+\s*=\s*[^=;]{1,60};)/;
+const RE = /(\bif \([^)]{1,80}\)\s*[\w.$[\]]+\s*(=|\+=|-=)[^;]{0,80};)|(;\s*(if|const|let|return|for)\b[ (])|(\breturn;)|(\b(st|this|G|C)\.[\w.]+\s*=\s*[^=;]{1,60};)|(\s\}[)\];}]*\s*$)/;   // y una llave de cierre al final: el «}» de un bloque quedó dentro del comentario (29‑nov)
 export function tragados(dirs) {
   const hall = [];
   const revisar = f => fs.readFileSync(f, 'utf8').split('\n').forEach((l, i) => {

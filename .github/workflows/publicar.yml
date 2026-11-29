@@ -24,8 +24,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Todas las pruebas de datos, motor y juego
-        run: node pruebas/todo.mjs
+      - name: Todas las pruebas de datos, motor y juego (con el validador del valle)
+        run: |
+          pip install --quiet shapely numpy
+          node pruebas/todo.mjs
       - name: Armar la isla
         run: node herramientas/construir-orbe.mjs build/orbe
       - name: Jugarla en Chromium móvil antes de publicar (y sin conexión, y con fallos de carga)

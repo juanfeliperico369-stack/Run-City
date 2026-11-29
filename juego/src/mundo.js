@@ -276,19 +276,19 @@ export class MundoOrbe {
   /* ---- carga por cercanía: pide los sectores que están a menos de «radio» y arma uno por cuadro (el más cercano primero) ---- */
   actualizar(x, zs, presupuestoMs = 9) {
     const t0 = performance.now();
-    const quiero = this.indice.sectores.map(s => ({ s, d: Math.hypot(s.x - x, s.z - zs) })).filter(o => o.d < this.radio + 360).sort((a, b) => a.d - b.d);
+    const quiero = this.indice.sectores.map(s => ({ s, d: Math.hypot(s.x - x, s.z - zs) })).filter(o => o.d < this.radio + this.idx.tamano * 0.72)   /* el margen es la media diagonal del sector: 360 m en Orbe (500 m), 180 m en el valle (250 m) */.sort((a, b) => a.d - b.d);
     // Primero el sector próximo y sus dependencias directas; sin cargar una cadena transitiva de toda la isla.
     const solicitados = dependenciasDirectas(this.idx.porId, quiero.map(o=>o.s.id));
     for (const id of solicitados) if (!this.datos.has(id) && !this.pendientes.has(id) && this.pendientes.size < 3 && (this._reintentos.get(id)||0) <= t0) this._pedir(id).catch(()=>{ this._reintentos.set(id,performance.now()+8000); });
     for (const { s, d } of quiero) {
-      const conDecorado = d < 560;
+      const conDecorado = d < this.idx.tamano * 0.72 + 200;   /* el detalle hasta ~200 m del borde del sector (560 m en Orbe) */
       const hecho = this.sectores.get(s.id);
       if (this.datos.has(s.id) && nodosDisponibles(this.datos.get(s.id),this.nodos) && (!hecho || (conDecorado && !hecho.decorado))) {
         this._construir(s.id, conDecorado);
         if (performance.now() - t0 > presupuestoMs) break;
       }
     }
-    for (const [id, g] of this.sectores) { const e = this.idx.porId.get(id); if (!e || Math.hypot(e.x - x, e.z - zs) > this.radio + 700) this._liberar(id); }
+    for (const [id, g] of this.sectores) { const e = this.idx.porId.get(id); if (!e || Math.hypot(e.x - x, e.z - zs) > this.radio + this.idx.tamano * 1.4) this._liberar(id); }
     /* los detalles de las fachadas: solo en el sector del jugador y los que quedan a menos de 160 m de su borde; los
        fantasmas, a menos de 130 m (la cámara nunca está más lejos del jugador) */
     for (const [id, g] of this.sectores) {
@@ -402,8 +402,10 @@ export class MundoOrbe {
         if (n.cruce === 'semaforo') this.semaforos.push({ n, sector: id });
         void vs;
       }
+      /* las vías y sus líneas (cebras, carriles) van en una sola malla: el mismo material y una llamada de dibujo menos por
+         sector; las líneas quedan después en el búfer, así se dibujan encima como antes */
+      for (const k of Object.keys(out)) if (Array.isArray(lineas[k])) for (let i = 0; i < lineas[k].length; i++) out[k].push(lineas[k][i]);
       if (out.pos.length) { const m = new THREE.Mesh(geometriaDe(out), this.mat.via); m.name = 'vias'; m.receiveShadow = true; g.add(m); }
-      if (lineas.pos.length) { const m = new THREE.Mesh(geometriaDe(lineas), this.mat.via); m.name = 'lineas'; g.add(m); }
       this._puentes(g, decks);
     }
     /* 4. los edificios (y sus fantasmas para cuando tapan al jugador) */
