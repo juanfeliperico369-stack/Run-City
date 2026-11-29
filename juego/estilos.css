@@ -18,7 +18,7 @@ button:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
 #billetera { position: absolute; left: 10px; top: var(--seguro-arriba); display: flex; gap: 6px; }
 .moneda { display: inline-flex; align-items: center; gap: 5px; background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; padding: 4px 9px; font-variant-numeric: tabular-nums; font-size: 15px; min-height: 32px; }
 .moneda i { font-style: normal; font-size: 15px; }
-.moneda.paginas i { color: var(--paginas); } .moneda.hojas i { color: var(--hojas); } .moneda.creditos i { color: var(--creditos); }
+.moneda.paginas i { color: var(--paginas); } .moneda.hojas i { color: var(--hojas); } .moneda.creditos i { color: var(--creditos); } .moneda.estrellas i { color: #e0a526; }
 .moneda.hojas, .moneda.creditos { opacity: .55; }
 #lugar { position: absolute; left: 50%; transform: translateX(-50%); top: calc(var(--seguro-arriba) + 54px); background: var(--panel); border-radius: 12px; padding: 3px 10px; font-size: 13px; display: flex; gap: 8px; color: var(--texto2); white-space: nowrap; max-width: calc(70vw / var(--escala-ui, 1)); overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
 #rumbo { color: var(--foco); font-weight: 700; }
@@ -192,3 +192,15 @@ body.en-carrera #mision { display: none; }
 /* ---- el garaje: cada vehículo con sus barras de velocidad y manejo (como la ficha de Run Scooter) ---- */
 .barras-v { grid-column: 1; display: grid; grid-template-columns: auto 1fr auto 1fr; gap: 4px 6px; align-items: center; font-size: 11px; font-weight: 800; text-transform: uppercase; margin-top: 3px; }
 .barras-v i { height: 7px; border: 1.5px solid var(--tinta); background: linear-gradient(90deg, var(--primario) var(--p, 0%), #fff 0); }
+
+/* las estrellas de Orbe (prestigio) en la billetera, y el vestuario de prestigio en el garaje */
+.moneda[hidden] { display: none !important; }
+.prestigio { border: 2px solid var(--tinta); background: var(--crema, #fbf6e6); padding: 8px 10px; margin: 0 0 10px; box-shadow: 3px 3px 0 var(--tinta); }
+.prestigio h3 { margin: 0 0 4px; font-size: 15px; }
+.prestigio .muestra { display: inline-block; width: 14px; height: 14px; border: 1px solid var(--tinta); vertical-align: -2px; margin-right: 6px; }
+/* la fila de la Racha de bolsillo ocupa las dos columnas de la portada */
+.portada .fila .ancho, #portada .fila .ancho { grid-column: 1 / -1; }
+/* el modo de bolsillo: la escena se dibuja con pocos píxeles y se agranda sin suavizar (2D y píxeles, solo en este modo) */
+body.bolsillo #lienzo { image-rendering: pixelated; image-rendering: crisp-edges; }
+body.bolsillo #b-perspectiva, body.bolsillo #b-camara { visibility: hidden; }
+.prestigio button:disabled { opacity: .45; }

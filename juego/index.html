@@ -15,8 +15,10 @@
 <div id="hud" hidden>
   <div id="billetera" aria-label="Monedas">
     <span class="moneda paginas" title="Páginas de revista (EMSAY)"><i aria-hidden="true">▤</i><b id="m-paginas">0</b></span>
-    <span class="moneda hojas" title="Hojas (Las Bicis): llegan en el valle"><i aria-hidden="true">❦</i><b id="m-hojas">0</b></span>
-    <span class="moneda creditos" title="Créditos (El Transporte Público): llegan en el valle"><i aria-hidden="true">◈</i><b id="m-creditos">0</b></span>
+    <span class="moneda estrellas" title="Estrellas: el prestigio de Orbe (se ganan con logros y se gastan en el vestuario de Orbe)"><i aria-hidden="true">★</i><b id="m-estrellas">0</b></span>
+    <!-- las hojas (Las Bicis) y los créditos (El Transporte Público) aparecen en el valle (F3); en Orbe, páginas y estrellas -->
+    <span class="moneda hojas" title="Hojas (Las Bicis): llegan en el valle" hidden><i aria-hidden="true">❦</i><b id="m-hojas">0</b></span>
+    <span class="moneda creditos" title="Créditos (El Transporte Público): llegan en el valle" hidden><i aria-hidden="true">◈</i><b id="m-creditos">0</b></span>
   </div>
   <div id="lugar" aria-live="polite"><span id="barrio">Orbe</span><span id="rumbo">N</span></div>
   <div id="arriba-der">
@@ -59,14 +61,15 @@
       <span class="rango"><b id="p-rango">Novato</b> · <span id="p-vehiculo">a pie</span></span>
       <span class="barra-f">Páginas perdidas<i id="p-b-perdidas"></i><em id="p-n-perdidas">0/12</em></span>
       <span class="barra-f">Pistas S. L.<i id="p-b-pistas"></i><em id="p-n-pistas">0/7</em></span>
-      <span class="datos"><span>▤ <b id="p-paginas">0</b> páginas</span><span>★ récord de racha <b id="p-record">0</b></span></span>
+      <span class="datos"><span>▤ <b id="p-paginas">0</b> páginas</span><span>★ <b id="p-estrellas">0</b> estrellas</span><span>⚑ récord <b id="p-record">0</b></span></span>
     </div>
     <button id="p-jugar" class="b56 primario">▶ Repartir</button>
     <div class="fila">
-      <button id="p-racha" class="b48 rojo"><span>★ Racha</span><small>Contra el cierre de edición</small></button>
+      <button id="p-racha" class="b48 rojo"><span>⏱ Racha</span><small>Contra el cierre de edición</small></button>
       <button id="p-carrera" class="b48 verde"><span>🚲 Carrera</span><small>Por la ciclovía real</small></button>
       <button id="p-garaje" class="b48 papel"><span>🛴 Garaje</span><small>Los 17 vehículos</small></button>
       <button id="p-historia" class="b48 papel"><span>📰 Historia</span><small>La ruta y las páginas</small></button>
+      <button id="p-bolsillo" class="b48 papel ancho"><span>▦ Racha de bolsillo</span><small>La misma racha en 2D y con píxeles</small></button>
     </div>
     <button id="p-ajustes" class="b48 esquina" aria-label="Ajustes">⚙</button>
     <p class="nota">Creado y dirigido por el autor, con asistencia de herramientas de IA.</p>

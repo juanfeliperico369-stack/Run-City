@@ -1,0 +1,205 @@
+/* Run City · la arquitectura de los edificios genéricos, armada por bandas como se construye de verdad (pedido del autor del
+   28‑nov: «las bases de los edificios, una buena arquitectura de todo, nada de ventanas en el inicio de los edificios; el
+   mundo creíble, bien construido y bien constituido»):
+   - el cimiento y el zócalo: bajan hasta el punto más bajo del terreno bajo la huella (en las lomas ningún edificio flota) y
+     suben 0,55 m sobre el piso de cada fachada, que en una loma es más alto arriba que abajo;
+   - la planta baja (3 a 5,5 m), sin ventanas: locales con vitrina y toldo o con cortina metálica y su aviso, portones con su
+     escalón y su aplique de luz, garajes, muros con jardinera o con un mural de colores (sin letras ni marcas);
+   - la cornisa que separa la planta baja de los pisos;
+   - los pisos con las ventanas de la textura de fachada, que empiezan encima de la cornisa;
+   - el remate: pretil con su azotea (tanque de agua y cuarto de máquinas) o, en las casas, el tejado de barro a cuatro aguas
+     con alero. Las bodegas tienen portones de carga y muros lisos.
+   Todo va a una sola malla por sector (ninguna llamada de dibujo de más). Atributo aLiso: x = 1 si la cara es lisa (no toma
+   la textura de ventanas), y = cuánto brilla de noche (vitrinas y apliques). Coordenadas: [x, z] del sector (z al norte);
+   la escena pone el norte en −z. */
+
+const mezclar = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+const hex = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
+const TOLDOS = ['#c0392b', '#1f7a5a', '#2d5fa8', '#e0a526', '#7b3f8c', '#d35d2c'].map(hex);
+const MURALES = ['#e94e77', '#f2b134', '#2fa88a', '#3d7cc9', '#9b59b6', '#f06d2f'].map(hex);
+const AVISOS = ['#f4f1e6', '#ffd166', '#e9eef2', '#ffe1c4'].map(hex);
+const C = {
+  piedra: hex('#6d6a63'), marco: hex('#2b2f33'), vidrio: hex('#35576a'), cortina: hex('#9aa1a8'), cortinaRaya: hex('#7a8189'),
+  caja: hex('#7d848b'), madera: hex('#5a3b28'), metalOscuro: hex('#30393f'), garaje: hex('#b9bcc0'), luz: hex('#ffd98a'),
+  tanque: hex('#2f3a42'), teja: hex('#b4532a'), tejaSombra: hex('#963f1f'), matera: hex('#8a5a3c'), verde: hex('#4f8a3c'), porton: hex('#8f969c')
+};
+
+/* B y D: { pos, nor, col, uv, liso } (arreglos planos). B recibe el volumen (zócalo, planta baja, pisos, pretil, azotea y
+   tejado: proyecta sombra y tiene su fantasma); D, los detalles (cornisas, vanos, toldos, avisos, tanques: el juego los
+   dibuja solo en los sectores cercanos, sin sombra propia). o: el objeto del sector (huella, base_m, altura_m, uso, id);
+   op: { tinte, techo (colores 0–1), Zs (z del sector → z de la escena), azar (0–1), suelo(x, z) (altura del terreno) } */
+export function armarEdificio(B, o, op, D = B) {
+  const { tinte, techo, Zs, azar, suelo } = op;
+  const hp = o.huella, n = hp.length, b = o.base_m, H = o.altura_m, y1 = b + H, uso = o.uso || 'edificio';
+  const cx = hp.reduce((s, p) => s + p[0], 0) / n, cz = hp.reduce((s, p) => s + p[1], 0) / n;
+  /* el piso más bajo bajo la huella (esquinas y mitades de los lados): ahí llega el cimiento */
+  let yMin = b - 0.5;
+  for (let i = 0; i < n; i++) { const a = hp[i], c2 = hp[(i + 1) % n]; yMin = Math.min(yMin, suelo(a[0], a[1]) - 0.4, suelo((a[0] + c2[0]) / 2, (a[1] + c2[1]) / 2) - 0.4); }
+  const casa = uso === 'casa' || (uso !== 'bodega' && H < 6.5), bodega = uso === 'bodega';
+  let H0 = bodega ? Math.min(H - 0.6, 5.5) : casa ? 3.1 : H >= 10 ? 4.2 : 3.4;
+  if (!bodega && H - H0 < 2.4) H0 = H;                    // sin espacio para otro piso: la planta baja es todo el muro
+  const yP = b + H0, plano = !casa, pretil = plano ? (bodega ? 0.55 : 0.9) : 0, yT = y1 - pretil;
+  const pared = mezclar(tinte, [1, 1, 1], 0.12), bajo = mezclar(pared, [0.96, 0.93, 0.86], 0.3), zocalo = mezclar(pared, C.piedra, 0.62);
+  const cornisa = mezclar(pared, [0.97, 0.95, 0.9], 0.55), pretilC = mezclar(pared, [0, 0, 0], 0.08);
+  /* --- primitivas --- */
+  const LISO = [1, 0];
+  let T = B;
+  const tri = (p, q, r, nn, col, l = LISO, uvs = null) => {
+    for (let k = 0; k < 3; k++) { const v = [p, q, r][k]; T.pos.push(v[0], v[1], v[2]); T.nor.push(nn[0], nn[1], nn[2]); T.col.push(col[0], col[1], col[2]); T.uv.push(uvs ? uvs[k][0] : 0.01, uvs ? uvs[k][1] : 0.99); T.liso.push(l[0], l[1]); }
+  };
+  const quad = (p0, p1, p2, p3, nn, col, l = LISO, uvs = null) => { tri(p0, p1, p2, nn, col, l, uvs && [uvs[0], uvs[1], uvs[2]]); tri(p0, p2, p3, nn, col, l, uvs && [uvs[0], uvs[2], uvs[3]]); };
+  const normalDe = (p, q, r) => { const ux = q[0] - p[0], uy = q[1] - p[1], uz = q[2] - p[2], vx = r[0] - p[0], vy = r[1] - p[1], vz = r[2] - p[2]; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const L = Math.hypot(nx, ny, nz) || 1; if (ny < 0) { nx = -nx; ny = -ny; nz = -nz; } return [nx / L, ny / L, nz / L]; };
+  /* un rectángulo horizontal (techos, tapas): cuatro puntos del sector a una altura */
+  const tapa = (pts, y, col) => { const P = pts.map(p => [p[0], y, Zs(p[1])]); quad(P[0], P[1], P[2], P[3], [0, 1, 0], col); };
+  /* --- las fachadas, una por lado --- */
+  let per = 0, puertaPuesta = false;
+  const lados = [];
+  for (let i = 0; i < n; i++) {
+    const a = hp[i], c2 = hp[(i + 1) % n], l = Math.hypot(c2[0] - a[0], c2[1] - a[1]); if (l < 0.5) continue;
+    const tx = (c2[0] - a[0]) / l, tz = (c2[1] - a[1]) / l; let nx = tz, nz = -tx;
+    if ((a[0] + c2[0]) / 2 * nx + (a[1] + c2[1]) / 2 * nz - (cx * nx + cz * nz) < 0) { nx = -nx; nz = -nz; }
+    lados.push({ a, l, tx, tz, nx, nz });
+  }
+  const mayor = lados.reduce((m, s) => (s.l > m.l ? s : m), lados[0]);
+  for (const s of lados) {
+    const { a, l, tx, tz, nx, nz } = s, N = [nx, 0, -nz];
+    const P = (u, y, d = 0) => [a[0] + tx * u + nx * d, y, Zs(a[1] + tz * u + nz * d)];
+    const muro = (u0, u1, ya, yb, d, col, l2 = LISO) => quad(P(u0, ya, d), P(u1, ya, d), P(u1, yb, d), P(u0, yb, d), N, col, l2);
+    /* el piso de esta fachada: en una loma, el terreno más alto a lo largo del muro */
+    let piso = b; for (const k of [0.1, 0.5, 0.9]) piso = Math.max(piso, suelo(a[0] + tx * l * k + nx * 0.6, a[1] + tz * l * k + nz * 0.6));
+    const yZ = Math.min(piso + 0.55, yP - 0.3);
+    T = B;
+    muro(0, l, yMin, yZ, 0, zocalo);                                   // cimiento y zócalo
+    muro(0, l, yZ, yP, 0, bajo);                                       // la planta baja, lisa
+    /* la cornisa: sobresale 0,22 m, con su tapa y su vientre (se ve desde la calle) */
+    if (H - H0 > 1.2) {
+      const d = 0.22, h = 0.32, u0 = -d, u1 = l + d;
+      T = D;
+      muro(u0, u1, yP, yP + h, d, cornisa);
+      quad(P(u0, yP + h, 0), P(u1, yP + h, 0), P(u1, yP + h, d), P(u0, yP + h, d), [0, 1, 0], cornisa);
+      T = B;
+    }
+    /* los pisos: la textura de ventanas empieza encima de la cornisa (v = 0 en yP + 0,32) */
+    if (yT - yP > 0.4) {
+      const v = y => (y - (yP + 0.32)) / 12.4, u = x => (per + x) / 12.8;
+      if (bodega) muro(0, l, yP, yT, 0, pared);
+      else quad(P(0, yP), P(l, yP), P(l, yT), P(0, yT), N, pared, [0, 0], [[u(0), v(yP)], [u(l), v(yP)], [u(l), v(yT)], [u(0), v(yT)]]);
+    }
+    /* el pretil y su remate (las azoteas planas) */
+    if (plano) {
+      muro(0, l, yT, y1, 0, pretilC);
+      T = D;
+      const d = 0.08;
+      quad(P(-d, y1, -0.25), P(l + d, y1, -0.25), P(l + d, y1, d), P(-d, y1, d), [0, 1, 0], cornisa);
+      quad(P(0, y1 - pretil + 0.1, -0.25), P(l, y1 - pretil + 0.1, -0.25), P(l, y1, -0.25), P(0, y1, -0.25), [-N[0], 0, -N[2]], pretilC);
+      T = B;
+    }
+    per += l;
+    /* la planta baja: vanos por crujías de unos 5 m (ninguna ventana): locales, portones, garajes y muros */
+    const alto = yP - piso; if (alto < 2.6 || l < 2.4) continue;
+    const nb = Math.max(1, Math.round(l / (bodega ? 7 : 5.2))), w = l / nb;
+    T = D;
+    for (let k = 0; k < nb; k++) {
+      const uc = (k + 0.5) * w, r = azar();
+      let tipo;
+      if (!puertaPuesta && s === mayor && k === Math.floor(nb / 2)) tipo = bodega ? 'porton' : 'puerta';
+      else if (bodega) tipo = r < 0.35 ? 'porton' : 'muro';
+      else if (casa) tipo = r < 0.3 ? 'garaje' : r < 0.45 ? 'puerta' : 'muro';
+      else tipo = r < 0.28 ? 'vitrina' : r < 0.56 ? 'cortina' : r < 0.68 ? 'puerta' : r < 0.76 ? 'garaje' : 'muro';
+      if (tipo === 'puerta' || (tipo === 'porton' && bodega)) puertaPuesta = true;
+      vano(tipo, uc, w, piso);
+    }
+    T = B;
+    function vano(tipo, uc, w2, y0) {
+      if (tipo === 'vitrina' || tipo === 'cortina') {
+        const an = Math.min(w2 * 0.8, 4.4), u0 = uc - an / 2, u1 = uc + an / 2, ytop = yP - 0.8;
+        muro(u0 - 0.1, u1 + 0.1, y0 + 0.02, ytop + 0.1, 0.03, C.marco);                       // el marco
+        if (tipo === 'vitrina') {
+          muro(u0 + 0.06, u1 - 0.06, y0 + 0.4, ytop - 0.06, 0.05, C.vidrio, [1, 1]);        // la vitrina (de noche se enciende)
+          muro(uc - 0.05, uc + 0.05, y0 + 0.4, ytop - 0.06, 0.07, C.marco);                 // el parteluz
+          /* el toldo: inclinado hacia la calle, con su faldón */
+          const col = TOLDOS[Math.floor(azar() * TOLDOS.length)], yt = yP - 0.45, yb2 = yP - 1.05, sal = 1.1;
+          quad(P(u0 - 0.15, yt, 0.06), P(u1 + 0.15, yt, 0.06), P(u1 + 0.15, yb2, sal), P(u0 - 0.15, yb2, sal), normalDe(P(u0, yt, 0.06), P(u1, yt, 0.06), P(u1, yb2, sal)), col);
+          muro(u0 - 0.15, u1 + 0.15, yb2 - 0.25, yb2, sal, mezclar(col, [0, 0, 0], 0.15));
+        } else {
+          muro(u0 + 0.06, u1 - 0.06, y0 + 0.05, ytop - 0.06, 0.05, C.cortina);              // la cortina metálica
+          for (let j = 1; j <= 3; j++) { const y = y0 + 0.05 + (ytop - y0 - 0.1) * j / 4; muro(u0 + 0.06, u1 - 0.06, y - 0.025, y + 0.025, 0.06, C.cortinaRaya); }
+          muro(u0, u1, ytop, ytop + 0.28, 0.16, C.caja);                                     // la caja del rollo
+          quad(P(u0, ytop + 0.28, 0), P(u1, ytop + 0.28, 0), P(u1, ytop + 0.28, 0.16), P(u0, ytop + 0.28, 0.16), [0, 1, 0], C.caja);
+          muro(u0, u1, ytop + 0.36, yP - 0.08, 0.04, AVISOS[Math.floor(azar() * AVISOS.length)]); // el aviso (sin letras)
+        }
+      } else if (tipo === 'puerta') {
+        const an = 1.3, al = 2.4, u0 = uc - an / 2, u1 = uc + an / 2;
+        muro(u0 - 0.22, u1 + 0.22, y0, y0 + al + 0.3, 0.03, cornisa);                        // la portada de piedra clara
+        muro(u0, u1, y0 + 0.15, y0 + al, 0.05, azar() < 0.5 ? C.madera : C.metalOscuro);
+        quad(P(u0 - 0.3, y0 + 0.15, 0), P(u1 + 0.3, y0 + 0.15, 0), P(u1 + 0.3, y0 + 0.15, 0.45), P(u0 - 0.3, y0 + 0.15, 0.45), [0, 1, 0], zocalo); // el escalón
+        muro(u0 - 0.3, u1 + 0.3, y0 - 0.2, y0 + 0.15, 0.45, zocalo);
+        muro(uc - 0.11, uc + 0.11, y0 + al + 0.42, y0 + al + 0.66, 0.08, C.luz, [1, 1.4]);  // el aplique de luz
+      } else if (tipo === 'garaje' || tipo === 'porton') {
+        const an = tipo === 'porton' ? Math.min(w2 * 0.7, 4.2) : Math.min(w2 * 0.75, 2.7), al = Math.min(tipo === 'porton' ? 4.2 : 2.4, yP - y0 - 0.5), u0 = uc - an / 2, u1 = uc + an / 2;
+        muro(u0 - 0.12, u1 + 0.12, y0, y0 + al + 0.12, 0.03, C.marco);
+        muro(u0, u1, y0 + 0.02, y0 + al, 0.05, tipo === 'porton' ? C.porton : C.garaje);
+        for (let j = 1; j <= (tipo === 'porton' ? 6 : 4); j++) { const y = y0 + al * j / (tipo === 'porton' ? 7 : 5); muro(u0, u1, y - 0.02, y + 0.02, 0.06, C.cortinaRaya); }
+      } else if (!bodega) {
+        const r = azar();
+        if (r < 0.4) {                                                                          // la jardinera
+          const an = w2 * 0.6, u0 = uc - an / 2, u1 = uc + an / 2;
+          muro(u0, u1, y0, y0 + 0.55, 0.5, C.matera);
+          quad(P(u0, y0 + 0.55, 0), P(u1, y0 + 0.55, 0), P(u1, y0 + 0.55, 0.5), P(u0, y0 + 0.55, 0.5), [0, 1, 0], C.verde);
+        } else if (r < 0.62 && !casa) {                                                         // el mural (colores, sin letras)
+          const an = w2 * 0.74, u0 = uc - an / 2, yb3 = y0 + 0.75, ya = yP - 0.5, c1 = MURALES[Math.floor(azar() * MURALES.length)], c2 = MURALES[Math.floor(azar() * MURALES.length)];
+          muro(u0, uc, yb3, ya, 0.02, c1); muro(uc, u0 + an, yb3, ya, 0.02, c2);
+          muro(u0 + an * 0.2, u0 + an * 0.8, yb3 + (ya - yb3) * 0.35, yb3 + (ya - yb3) * 0.65, 0.03, MURALES[Math.floor(azar() * MURALES.length)]);
+        }
+      }
+    }
+  }
+  /* --- la cubierta --- */
+  if (plano) {
+    /* la azotea dentro del pretil, con su tanque de agua y, en los altos, el cuarto de máquinas */
+    const dentro = hp.map(p => { const dx = p[0] - cx, dz = p[1] - cz, L = Math.hypot(dx, dz) || 1, k = Math.max(0, L - 0.2) / L; return [cx + dx * k, cz + dz * k]; });
+    const yR = y1 - pretil + 0.1;
+    T = B; tapa(dentro, yR, techo);
+    T = D;
+    if (!bodega && azar() < 0.7) caja(cx + (azar() - 0.5) * 3, cz + (azar() - 0.5) * 3, 1.7, 1.7, yR, 1.4, C.tanque);
+    if (!bodega && H >= 15) caja(cx - 2, cz + 1.5, 3, 2.6, yR, 2.6, mezclar(pared, [0, 0, 0], 0.12));
+    T = B;
+  } else { T = B; tejado(); }
+
+  /* una caja alineada con el norte (tanques y cuartos de máquinas) */
+  function caja(x, z, ax, az, y0, al, col) {
+    const p = [[x - ax / 2, z - az / 2], [x + ax / 2, z - az / 2], [x + ax / 2, z + az / 2], [x - ax / 2, z + az / 2]];
+    for (let i = 0; i < 4; i++) {
+      const A = p[i], Bq = p[(i + 1) % 4], mx = (A[0] + Bq[0]) / 2 - x, mz = (A[1] + Bq[1]) / 2 - z, L = Math.hypot(mx, mz) || 1;
+      quad([A[0], y0, Zs(A[1])], [Bq[0], y0, Zs(Bq[1])], [Bq[0], y0 + al, Zs(Bq[1])], [A[0], y0 + al, Zs(A[1])], [mx / L, 0, -mz / L], col);
+    }
+    tapa(p, y0 + al, mezclar(col, [1, 1, 1], 0.1));
+  }
+  /* el tejado de barro a cuatro aguas, con alero de 0,45 m (las casas) */
+  function tejado() {
+    if (n !== 4 || lados.length !== 4) { tapa(hp, y1, techo); return; }
+    const e = 0.45, ex = hp.map((p, i) => {
+      const prev = lados[(i + lados.length - 1) % lados.length], next = lados[i % lados.length];
+      return [p[0] + (prev.nx + next.nx) * e, p[1] + (prev.nz + next.nz) * e];
+    });
+    const l01 = Math.hypot(ex[1][0] - ex[0][0], ex[1][1] - ex[0][1]), l12 = Math.hypot(ex[2][0] - ex[1][0], ex[2][1] - ex[1][1]);
+    const largo = Math.max(l01, l12), corto = Math.min(l01, l12);
+    const ux = l01 >= l12 ? (ex[1][0] - ex[0][0]) / l01 : (ex[2][0] - ex[1][0]) / l12, uz = l01 >= l12 ? (ex[1][1] - ex[0][1]) / l01 : (ex[2][1] - ex[1][1]) / l12;
+    const hr = Math.min(3, corto * 0.24), cumbre = Math.max(0, largo - corto) / 2;
+    const R1 = [cx - ux * cumbre, y1 + hr, Zs(cz - uz * cumbre)], R2 = [cx + ux * cumbre, y1 + hr, Zs(cz + uz * cumbre)];
+    const E = ex.map(p => [p[0], y1 - 0.15, Zs(p[1])]);
+    for (let i = 0; i < 4; i++) {
+      const A = E[i], Bq = E[(i + 1) % 4], dx = Bq[0] - A[0], dz = Bq[2] - A[2], L = Math.hypot(dx, dz) || 1;
+      const paralelo = Math.abs((dx / L) * ux + (-dz / L) * uz) > 0.7;
+      const col = i % 2 ? C.teja : C.tejaSombra;
+      if (paralelo) {
+        /* el faldón largo: un trapecio hasta la cumbrera (cada punta de la cumbrera, del lado de su esquina) */
+        const dA = (r) => Math.hypot(r[0] - A[0], r[2] - A[2]), RA = dA(R1) < dA(R2) ? R1 : R2, RB = RA === R1 ? R2 : R1;
+        const nn = normalDe(A, Bq, RB); quad(A, Bq, RB, RA, nn, col);
+      } else {
+        const dM = (r) => Math.hypot(r[0] - (A[0] + Bq[0]) / 2, r[2] - (A[2] + Bq[2]) / 2), R = dM(R1) < dM(R2) ? R1 : R2;
+        tri(A, Bq, R, normalDe(A, Bq, R), col);
+      }
+    }
+  }
+}
