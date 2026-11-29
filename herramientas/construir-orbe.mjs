@@ -56,7 +56,7 @@ if (expandido.sectores.length !== 94 || expandido.limites.join(',') !== '0,0,550
 const esperados = new Set(['indice.json', ...expandido.sectores.map(s => s.url)]);
 if (esperados.size !== expandido.sectores.length + 1) fallar('Índice de Orbe II duplicado');
 for (const url of esperados) {
-  if (!/^[A-Za-z0-9-]+\\.json$/.test(url)) fallar('Ruta de sector inválida: ' + url);
+  if (!/^[A-Za-z0-9-]+[.]json$/.test(url)) fallar('Ruta de sector inválida: ' + url);
   const f = path.join(RAIZ, EXP, url);
   if (!fs.existsSync(f) || fs.statSync(f).size > 200000) fallar('Sector de Orbe II ausente o pesado: ' + url);
 }
