@@ -171,7 +171,8 @@ async function iniciar() {
   const salirBolsillo = () => { if (!bolsillo) return; bolsillo = false; document.body.classList.remove('bolsillo'); render.setPixelRatio(resolucion.ratio); resolucion.limpia(); tam(); CORTE.uActivo.value = 1; };
 
   let pausado = true, enPortada = true, menosMovimiento = guardado.ajustes.menosMovimiento;
-  const guardar = () => { guardado.hora = Math.round(ambiente.hora * 100) / 100; guardado.vehiculo = jugador.id; guardado.pos = [Math.round(jugador.e.x * 10) / 10, Math.round(jugador.e.z * 10) / 10]; G.guardar(guardado); };
+  let guardadoOK=true;
+  const guardar=()=>{guardado.hora=Math.round(ambiente.hora*100)/100;guardado.vehiculo=jugador.id;guardado.pos=[Math.round(jugador.e.x*10)/10,Math.round(jugador.e.z*10)/10];const ok=G.guardar(guardado);if(!ok&&guardadoOK)hud.avisar('No se pudo guardar. Revisa el almacenamiento antes de cerrar.');guardadoOK=ok;return ok;};
   const tocarCamara = ({ giro = 0, inclinar = 0, zoom = 0, centrar = false, perspectiva = false }) => {
     if (centrar) { if (s5) camara.centrar(); else { camara.yaw = -jugador.e.rumbo; camara.pausaManualSeg = 0; if ('pitchOffset' in camara) camara.pitchOffset = 0; } return; }
     if (perspectiva) {
@@ -244,7 +245,7 @@ async function iniciar() {
   $('p-jugar').onclick = jugar;
   // El banco técnico sigue accesible con ?depurar; no es un segundo modo de juego.
   if($('p-motor'))$('p-motor').hidden=!new URLSearchParams(location.search).has('depurar');
-  $('p-carrera').onclick = () => { jugar(); const c = mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 60) || null; if (c) { jugador.e.x = c.tramo.puntos[c.i - 1][0]; jugador.e.z = c.tramo.puntos[c.i - 1][1]; carrera.entrar(mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5)); } else hud.avisar('Acércate a una ciclovía coral para correr'); };
+  $('p-carrera').onclick=()=>{jugar();const c=mundo.ciclovíaCerca(jugador.e.x,jugador.e.z,4.5);if(!c||!carrera.entrar(c))hud.avisar('Acércate a una ciclovía coral para correr. No necesitas cambiar de mundo.');};
   $('p-garaje').onclick = () => abrirGaraje(() => pintarPortada());
   $('p-racha').onclick = () => { jugar(); racha.iniciar(); };
   $('p-bolsillo').onclick = () => { jugar(); racha.iniciar(); entrarBolsillo(); };
@@ -257,7 +258,7 @@ async function iniciar() {
     const c=hud.abrirPanel('Informe de prueba','<p>Datos locales del juego. Copia y comparte sólo si quieres reportar un problema.</p><textarea id="qa-informe" readonly rows="9" aria-label="Informe técnico" style="width:100%;font-size:12px;resize:vertical"></textarea><div class="lista"><button id="qa-copiar" class="b48">Copiar informe</button><button id="qa-reiniciar" class="b48">Guardar y reiniciar (aplica calidad)</button></div><p id="qa-aviso" role="status"></p>',alCerrar);
     const area=c.querySelector('#qa-informe');area.value=JSON.stringify(informePrueba({estado:window.RUN_CITY?.estado(),build,motor:motor.origen.commit,pantalla:{ancho:innerWidth,alto:innerHeight,dpr:devicePixelRatio||1},calidad:{activa:calidad,configurada:guardado.ajustes.calidad},fallos:fallosQA}),null,2);
     c.querySelector('#qa-copiar').onclick=async()=>{try{await navigator.clipboard.writeText(area.value);c.querySelector('#qa-aviso').textContent='Informe copiado.';}catch{area.focus();area.select();c.querySelector('#qa-aviso').textContent='Selecciona y copia el texto.';}};
-    c.querySelector('#qa-reiniciar').onclick=()=>{guardar();location.reload();};
+    c.querySelector('#qa-reiniciar').onclick=()=>{if(guardar())location.reload();else c.querySelector('#qa-aviso').textContent='No se pudo guardar. No se reinició.';};
   };
   $('p-ajustes').onclick = () => hud.ajustes(guardado.ajustes, cambiarAjustes);
   $('p-diagnostico').onclick=()=>abrirDiagnostico(null);
@@ -357,7 +358,7 @@ async function iniciar() {
   window.RUN_CITY = {
     listo: true, motor: motor.origen, mundo: mundoId || 'orbe',
     estado: () => ({
-      listo: true, mundo:mundoId||'orbe',build,calidad,pausa: pausado, portada: enPortada, x: jugador.e.x, z: jugador.e.z, y: jugador.e.y, rumbo: jugador.e.rumbo, velocidad: jugador.e.velocidad, enSuelo: jugador.e.enSuelo,
+      listo: true, mundo:mundoId||'orbe',build,calidad,guardadoOK,pausa: pausado, portada: enPortada, x: jugador.e.x, z: jugador.e.z, y: jugador.e.y, rumbo: jugador.e.rumbo, velocidad: jugador.e.velocidad, enSuelo: jugador.e.enSuelo,
       vehiculo: jugador.id, paginas: guardado.paginas, perdidas: guardado.perdidas.length, pistas: guardado.pistas.length, pasos: bucle.pasos, fps, camara: { yaw: camara.yaw, zoom: camara.zoom, x: camara3.position.x, y: camara3.position.y, z: camara3.position.z, fov: camara3.fov },
       barrio: mundo.barrioEn(jugador.e.x, jugador.e.z)?.id || null, barrioNombre: mundo.barrioEn(jugador.e.x, jugador.e.z)?.nombre || null, sectores: [...mundo.sectores.keys()], triangulos: render.info.render.triangles, dibujos: render.info.render.calls,
       memoria: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, carrera: carrera.estado(), mision: prologoJ.estado(), tema: tema.aplicados, motor: motor.origen, manejo: guardado.ajustes.manejo || 'libre', auto: entrada.auto, mando: entrada.mandoConectado, postal, racha: racha.estado(), perspectiva: s5 ? camara.perspectivaActual : null, distanciaCamara: s5 ? (camara.estado().distancia || null) : null, fallos: bucle.fallos || 0, ultimoFallo: bucle.ultimoFallo ? String(bucle.ultimoFallo) : null, sonido: sonido.estado, cicloviaCerca: !!mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5), ambiente: ambiente.estado(), trafico:trafico.estado(), vida: vida.estado(), vegetacion: vegetacion.estado(), fachadas: [...mundo.sectores.values()].filter(g => g.userData.fachadas && g.userData.fachadas.visible).length, estrellas: guardado.estrellas, logros: guardado.logros.length, vestuario: { ...guardado.cos }, bolsillo, gps: gps.estado(), cine: cine.estado(), resolucion: resolucion.estado(), pixeles: render.getPixelRatio()

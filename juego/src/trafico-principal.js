@@ -41,7 +41,7 @@ export class TraficoPrincipal{
    }
    if(ruta.length<2||metros<90)continue;
    if(this.actual.actores.some(a=>Math.hypot(a.x-v.q.x,a.z-v.q.z)<12)||Math.hypot(p.x-v.q.x,p.z-v.q.z)<radio+4)continue;
-   try{this.sim.agregar({id:'orbe-carro-'+(++this.cuenta),ruta,s:v.s});this.actual=this.sim.estado();return;}catch(e){if(!(e instanceof RangeError))throw e;}
+   try{this.sim.agregar({id:'orbe-carro-'+(this.cuenta+1),ruta,s:v.s});this.cuenta++;this.actual=this.sim.estado();return;}catch(e){if(!(e instanceof RangeError))throw e;}
   }
  }
  paso(dt,p,radio=.45){

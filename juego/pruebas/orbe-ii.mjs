@@ -65,6 +65,12 @@ try {
     const antes=await p.evaluate(()=>window.RUN_CITY.estado().trafico);assert.ok(antes.carriles>0&&antes.actores<=3);
     await p.locator('#b-pausa').tap();await esperar(p,()=>window.RUN_CITY.estado().pausa);const pausa=await p.evaluate(()=>window.RUN_CITY.estado().trafico.tick);await p.waitForTimeout(500);assert.equal(await p.evaluate(()=>window.RUN_CITY.estado().trafico.tick),pausa);
     await foto(p,'orbe-ii-trafico');await ctx.close();console.log('✓ Tráfico del motor en Orbe II: malla instanciada, actores y pausa real'); }
+  /* La nueva red ciclista: entrar por la interfaz en una calle del circuito, correr y salir. */
+  {const {ctx,p}=await pagina({[II]:JSON.stringify({prologoVisto:true,pos:[4550,3620],vehiculo:'bike',comprados:['foot','bike'],hora:10,ajustes:{manejo:'libre',calidad:'baja',clima:'despejado'}})});
+   await p.goto(srv.url+'/juego/?mundo=orbe-ii');await esperar(p,()=>window.RUN_CITY?.listo);await p.locator('#p-carrera').tap();
+   await esperar(p,()=>window.RUN_CITY.estado().carrera?.fase==='carrera');await esperar(p,()=>window.RUN_CITY.estado().carrera?.distancia>15);
+   const e=await p.evaluate(()=>window.RUN_CITY.estado());assert.equal(e.carrera.carriles,4);assert.equal(e.barrioNombre,'Brisamar');await p.locator('#b-accion').tap();await esperar(p,()=>window.RUN_CITY.estado().carrera===null);
+   await foto(p,'orbe-ii-ciclovia');await ctx.close();console.log('✓ Carrera en la nueva Ciclovía del Viento, 4 carriles, entrada y salida reales');}
   /* ---- 2. Brisamar ---- */
   const enBrisamar = JSON.stringify({ prologoVisto: true, paginas: 2, pos: [4610, 3620], vehiculo: 'scooter', comprados: ['foot', 'scooter'], hora: 10, ajustes: { manejo: 'avanza', hora: 'dia', clima: 'despejado' } });
   const { ctx: ctxBrisamar, p } = await pagina({ [II]: enBrisamar });
