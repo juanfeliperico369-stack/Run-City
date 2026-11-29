@@ -81,7 +81,7 @@ export class Entrada {
     pulsar(B.auto, on => { if (on) this.alternarAuto(); });
     /* teclado */
     addEventListener('keydown', e => {
-      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
+      if (e.target && (['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)||e.target.isContentEditable)) return;
       this.teclas.add(e.code);
       if (e.code === 'Space' && !e.repeat) { this._salto = true; e.preventDefault(); }
       if (e.code === 'KeyQ') this.alCamara({ giro: 0.25 }); if (e.code === 'KeyE') this.alCamara({ giro: -0.25 });
@@ -92,8 +92,10 @@ export class Entrada {
       this.alTecla?.(e.code);
     });
     addEventListener('keyup', e => this.teclas.delete(e.code));
-    addEventListener('blur', () => { this.teclas.clear(); this.lados.clear(); this.mx = this.my = 0; this.freno = false; });
+    addEventListener('blur',()=>this.soltar());
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)this.soltar();});
   }
+  soltar(){this.teclas.clear();this.lados.clear();this.toques.clear();this.idPalanca=null;this.centro=null;this.mx=this.my=0;this._salto=false;this.freno=false;this._reposar();}
   /* la sensibilidad de la cámara (0,5–2) y su sentido (invertido: el giro va al revés), de Ajustes */
   _sensCam() { return (this.ajustes.sensibilidadCamara || 1) * (this.ajustes.invertirCamara ? -1 : 1); }
   /* el avance automático: encendido, la palanca solo dirige; al apagarlo, el jugador frena solo hasta parar */

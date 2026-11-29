@@ -25,6 +25,7 @@ export class Jugador {
     this.cambiarVehiculo('foot');
   }
   get id() { return this.vehiculo.id; }
+  get radio() { return RADIO[this.id]||.45; }
   cambiarVehiculo(id) {
     const antes = this.vehiculo ? this.vehiculo.id : null; queueMicrotask(() => { if (antes && antes !== this.id) this.alCambiarVehiculo?.(antes, this.id); });
     const v = this.catalogo.get(id) || this.catalogo.get('foot');
@@ -85,15 +86,35 @@ export class Jugador {
     const enAire = !e.enSuelo && e.y > M.superficie(n.x, n.z, e.y).h + 1.5;
     if (M.agua(n.x, n.z) && !M.superficie(n.x, n.z, e.y).puente && !(this.vehiculo.id === 'jetpack' && enAire)) { n.x = e.x; n.z = e.z; n.velocidad *= 0.3; e.chocando = 0.3; }
     /* los edificios empujan (se desliza contra la pared) */
-    const [rx, rz] = M.resolver(n.x, n.z, RADIO[this.vehiculo.id] || 0.45, e.y);
+    let [rx, rz] = M.resolver(n.x, n.z, this.radio, e.y);
+    if (this.bloqueaMovimiento?.(e, { ...e, x: rx, z: rz }, this.radio)) {
+      const paso = Math.hypot(rx - e.x, rz - e.z) || 0.2, dx = (rx - e.x) / paso, dz = (rz - e.z) / paso;
+      /* desliza por el borde libre del carril sin atravesar jamás el volumen del vehículo */
+      let libre = null;
+      for (const [f, l] of [[0.45, -0.9], [0.45, 0.9], [0, -1], [0, 1]]) {
+        const cx = e.x + (dx * f - dz * l) * paso, cz = e.z + (dz * f + dx * l) * paso;
+        const [tx, tz] = M.resolver(cx, cz, this.radio, e.y);
+        if ((!M.agua(tx, tz) || M.superficie(tx, tz, e.y).puente) && !this.bloqueaMovimiento(e, { ...e, x: tx, z: tz }, this.radio)) { libre = [tx, tz]; break; }
+      }
+      if (libre) { [rx, rz] = libre; n.velocidad *= 0.85; e.chocando = 0.15; }
+      else { rx = e.x; rz = e.z; n.velocidad = 0; e.chocando = 0.25; }
+    }
     if (Math.hypot(rx - n.x, rz - n.z) > 0.002) { n.velocidad *= 0.9; e.chocando = 0.25; }
     e.x = rx; e.z = rz; e.velocidad = n.velocidad; e.rumbo = n.rumbo;
     e.chocando = Math.max(0, e.chocando - dt);
-    /* lo vertical: suelo, salto, caída y el jetpack (4 impulsos en el aire y caída lenta, como en Run Scooter) */
+    /* lo vertical: suelo, salto con tiempo de coyote (0,12 s) y búfer (0,14 s), caída y jetpack (4 impulsos) */
     const suelo = M.superficie(e.x, e.z, e.y).h;
-    if (control.saltar) {
-      if (e.enSuelo) { e.vy = SALTO * (this.vehiculo.carrera.salto || 1); e.enSuelo = false; this.alSaltar?.(); }
-      else if (this.vehiculo.id === 'jetpack' && e.impulsos < 4) { e.vy = 7.5; e.impulsos++; this.alSaltar?.(); }
+    this._coyote = e.enSuelo ? 0.12 : Math.max(0, (this._coyote || 0) - dt);
+    this._bufSalto = control.saltar ? 0.14 : Math.max(0, (this._bufSalto || 0) - dt);
+    if (this._bufSalto > 0) {
+      if (e.enSuelo || this._coyote > 0) {
+        e.vy = SALTO * (this.vehiculo.carrera.salto || 1);
+        e.enSuelo = false; this._coyote = 0; this._bufSalto = 0;
+        this._escY = 1.09; this.alSaltar?.();
+      } else if (control.saltar && this.vehiculo.id === 'jetpack' && e.impulsos < 4) {
+        e.vy = 7.5; e.impulsos++; this._bufSalto = 0;
+        this._escY = 1.07; this.alSaltar?.();
+      }
     }
     if (e.enSuelo) {
       if (suelo < e.y - 0.7) { e.enSuelo = false; e.vy = 0; }
@@ -102,7 +123,7 @@ export class Jugador {
     if (!e.enSuelo) {
       const g = this.vehiculo.id === 'jetpack' && e.vy < 0 ? GRAVEDAD * 0.45 : GRAVEDAD;
       e.vy -= g * dt; e.y += e.vy * dt;
-      if (e.y <= suelo) { e.y = suelo; e.vy = 0; e.enSuelo = true; e.impulsos = 0; this.alCaer?.(); }
+      if (e.y <= suelo) { e.y = suelo; e.vy = 0; e.enSuelo = true; e.impulsos = 0; this._escY = 0.87; this.alCaer?.(); }
     }
     e.fase += e.velocidad * dt; e.tiempo += dt;
   }
@@ -114,6 +135,12 @@ export class Jugador {
     raiz.position.set(x, y, -z);
     const inclinado = this.vehiculo.id !== 'foot' && this.vehiculo.id !== 'jetpack';
     raiz.rotation.set(inclinado ? -Math.atan(b.pendiente) : 0, -r, inclinado ? limitar(b.giro * b.velocidad * 0.035, -0.38, 0.38) : 0);
+    if (this.menosMovimiento) { this._escY = 1; raiz.scale.set(1, 1, 1); }
+    else {
+      this._escY = 1 + ((this._escY ?? 1) - 1) * Math.exp(-Math.min(dt || 0.016, 0.05) * 14);
+      const sy = this._escY, sxz = 1 / Math.sqrt(Math.max(0.7, sy));
+      raiz.scale.set(sxz, sy, sxz);
+    }
     this.modelo.posar({ rapidez: b.velocidad, fase: b.fase, tiempo: b.tiempo, enSuelo: b.enSuelo, frenando: b.freno > 0.3, freno: b.freno, dt });
     return { x, y, z, rumbo: r };
   }
