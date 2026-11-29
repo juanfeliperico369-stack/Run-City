@@ -1,0 +1,224 @@
+{
+  "version": 1,
+  "juego": "Run City",
+  "ambito": "orbe",
+  "descripcion": "Agenda por hora del día de 24 minutos en Orbe (ambiente.hora) y actividades jugables de los 8 mentores de EMSAY, incluyendo la Feria del Libro, el Mercado de las Pulgas y la edición nocturna en Avenida Neón. Solo premia páginas y estrellas de prestigio en Orbe.",
+  "eventos_horarios_orbe": [
+    {
+      "id": "manana_pulso",
+      "nombre": "Mañana de entrenamiento",
+      "hora_inicio": 6,
+      "hora_fin": 11,
+      "barrios": ["Sabana Dorada", "Puente del Río Mundo"],
+      "mentores": ["tito", "freno"],
+      "ambiente_sugerido": "Sol bajo del oriente, calles despejadas y brisa fresca."
+    },
+    {
+      "id": "feria_del_libro",
+      "nombre": "Feria del Libro",
+      "hora_inicio": 10,
+      "hora_fin": 16,
+      "barrios": ["Centro de Orbe", "Puente del Río Mundo"],
+      "mentores": ["correo", "gus"],
+      "ambiente_sugerido": "Casetas llenas de lectores, palomas activas y sobres urgentes entre la Rotativa y el Puente."
+    },
+    {
+      "id": "mercado_de_pulgas",
+      "nombre": "Mercado de las Pulgas",
+      "hora_inicio": 14,
+      "hora_fin": 19,
+      "barrios": ["La Medina", "Pequeña Lagos", "Barrio Sakura"],
+      "mentores": ["kiko", "ollie"],
+      "ambiente_sugerido": "Toldos abiertos, pasillos vivos para atajos y luz cálida de la tarde."
+    },
+    {
+      "id": "edicion_nocturna",
+      "nombre": "Edición nocturna",
+      "hora_inicio": 19,
+      "hora_fin": 5,
+      "barrios": ["Avenida Neón", "Puerto Nórdico", "Malecón del Caribe"],
+      "mentores": ["pati", "cometa"],
+      "ambiente_sugerido": "Faroles y vitrinas encendidos, farola del vehículo activa y papeles flotantes con brillo nocturno (sin pintar el suelo)."
+    }
+  ],
+  "actividades_mentores": [
+    {
+      "mentor_id": "correo",
+      "nombre_mentor": "Doña Correo",
+      "evento_id": "feria_del_libro",
+      "actividad_id": "act_correo_feria",
+      "titulo": "Sobres de la Feria del Libro",
+      "tipo": "reparto",
+      "horario": { "inicio_h": 10, "fin_h": 16 },
+      "sector": "C2",
+      "barrio": "Centro de Orbe",
+      "punto_encuentro_ref": [1325, 1129],
+      "duracion_min": 3,
+      "objetivo": "Entrega cinco sobres especiales entre la Plaza de la Rotativa y las casetas del Puente antes de que cierre la charla.",
+      "recompensa": { "paginas": 55, "estrella_primera_vez": 1 },
+      "dialogos": {
+        "saludo": "¡Llegaste justo a tiempo! La Feria del Libro está a reventar y nos faltan manos rápidas.",
+        "inicio": "Lleva estos cinco sobres bien derechos hasta las casetas del puente. Sin arrugar las esquinas.",
+        "victoria": "¡Eso sí es oficio de cartero! Quedaste apuntado en el cuaderno de honor de la feria.",
+        "reintento": "Tranquilo, mijo: respira hondo y vuelve a tomar la ciclovía desde el Kilómetro Cero."
+      }
+    },
+    {
+      "mentor_id": "gus",
+      "nombre_mentor": "Don Gustavo",
+      "evento_id": "feria_del_libro",
+      "actividad_id": "act_gus_hemeroteca",
+      "titulo": "Páginas al margen",
+      "tipo": "reparto",
+      "horario": { "inicio_h": 10, "fin_h": 16 },
+      "sector": "C2",
+      "barrio": "Kilómetro Cero",
+      "punto_encuentro_ref": [1350, 1110],
+      "duracion_min": 3.5,
+      "objetivo": "Sigue tres notas al margen alrededor de la Plaza de la Rotativa y reúne seis páginas sueltas para la mesa de lectura.",
+      "recompensa": { "paginas": 65, "estrella_primera_vez": 1 },
+      "dialogos": {
+        "saludo": "Mira la plaza al mediodía: cada esquina cuenta una historia si uno pasa sin afán.",
+        "inicio": "Dejé tres notas cerca de los faroles. Sigue sus pistas y trae las seis páginas antes del cierre.",
+        "victoria": "La revista vive cuando cambia de manos. Qué buena lectura dejaste hoy en el Kilómetro Cero.",
+        "reintento": "Las páginas no se van lejos; date otra vuelta despacio por el borde de la plaza."
+      }
+    },
+    {
+      "mentor_id": "kiko",
+      "nombre_mentor": "Kiko Parkour",
+      "evento_id": "mercado_de_pulgas",
+      "actividad_id": "act_kiko_andamios",
+      "titulo": "Atajo del Mercado",
+      "tipo": "saltos",
+      "horario": { "inicio_h": 14, "fin_h": 19 },
+      "sector": "B3",
+      "barrio": "Pequeña Lagos",
+      "punto_encuentro_ref": [750, 750],
+      "duracion_min": 3,
+      "objetivo": "Cruza los pasillos del Mercado de las Pulgas enlazando tres atajos y cuatro saltos limpios hasta la glorieta de la Brújula.",
+      "recompensa": { "paginas": 60, "estrella_primera_vez": 1 },
+      "dialogos": {
+        "saludo": "¡Ey, parcero! Cuando se llena el mercado en la tarde, el camino más corto es por los atajos.",
+        "inicio": "Salta limpio cada escalón y pasa por los tres pasillos sin frenar en seco. Yo te tomo el tiempo.",
+        "victoria": "¡Qué elegancia de caída! Ya te mueves por Pequeña Lagos como si hubieras nacido acá.",
+        "reintento": "No pasa nada: mira primero dónde vas a caer y el salto sale solo."
+      }
+    },
+    {
+      "mentor_id": "ollie",
+      "nombre_mentor": "Ollie",
+      "evento_id": "mercado_de_pulgas",
+      "actividad_id": "act_ollie_sakura",
+      "titulo": "Tarde de barandas",
+      "tipo": "saltos",
+      "horario": { "inicio_h": 14, "fin_h": 19 },
+      "sector": "D2",
+      "barrio": "Barrio Sakura",
+      "punto_encuentro_ref": [1860, 1335],
+      "duracion_min": 3,
+      "objetivo": "Encadena cinco saltos seguidos entre las plazoletas de Barrio Sakura mientras cae la luz rosada de la tarde.",
+      "recompensa": { "paginas": 65, "estrella_primera_vez": 1 },
+      "dialogos": {
+        "saludo": "A esta hora las flores rosadas caen suave sobre el pavimento. Perfecto para rodar.",
+        "inicio": "Marca cinco saltos limpios de esquina a esquina. Si caes firme, el impulso te regala el siguiente.",
+        "victoria": "¡Brutal! Dejaste firmada tu línea en todo el parque de Barrio Sakura.",
+        "reintento": "Ajusta el ritmo del salto y vuelve a entrar a la curva con calma."
+      }
+    },
+    {
+      "mentor_id": "tito",
+      "nombre_mentor": "Entrenador Tito",
+      "evento_id": "manana_pulso",
+      "actividad_id": "act_tito_lomas",
+      "titulo": "Cuesta de la mañana",
+      "tipo": "carrera_barrio",
+      "horario": { "inicio_h": 6, "fin_h": 11 },
+      "sector": "E2",
+      "barrio": "Sabana Dorada",
+      "punto_encuentro_ref": [2180, 1180],
+      "duracion_min": 3.5,
+      "objetivo": "Completa el circuito matutino desde Sabana Dorada hasta el Mirador del Río manteniendo buen ritmo en cada subida.",
+      "recompensa": { "paginas": 60, "estrella_primera_vez": 1 },
+      "dialogos": {
+        "saludo": "¡Arriba ese ánimo! El mejor aire de Orbe se respira antes de las once de la mañana.",
+        "inicio": "Sube parejo, sin quemar el impulso al principio. Al coronar el mirador te espera un vaso de aguapanela.",
+        "victoria": "¡Ese pulmón está de acero! Llegaste entero y con tiempo de sobra.",
+        "reintento": "Dosifica el paso en la primera pendiente y verás cómo llegas volando arriba."
+      }
+    },
+    {
+      "mentor_id": "freno",
+      "nombre_mentor": "Maestra Freno",
+      "evento_id": "manana_pulso",
+      "actividad_id": "act_freno_cruces",
+      "titulo": "Cero afanes, cien por ciento control",
+      "tipo": "carrera_barrio",
+      "horario": { "inicio_h": 6, "fin_h": 11 },
+      "sector": "C3",
+      "barrio": "Puente del Río Mundo",
+      "punto_encuentro_ref": [1350, 752],
+      "duracion_min": 3,
+      "objetivo": "Recorre la ciclovía del puente y la ribera respetando cuatro semáforos y frenando limpio antes de cada esquina.",
+      "recompensa": { "paginas": 55, "estrella_primera_vez": 1 },
+      "dialogos": {
+        "saludo": "Buenos días. Hoy practicamos lo más valiente sobre ruedas: frenar justo donde toca.",
+        "inicio": "Cruza el puente y respeta cuatro semáforos en verde. Si el ámbar prende, baja el ritmo con suavidad.",
+        "victoria": "¡Impecable! Así se cuida la vía y así se disfruta cada bajada.",
+        "reintento": "Ojo con el ámbar: suelta el impulso un segundo antes de llegar al cruce."
+      }
+    },
+    {
+      "mentor_id": "pati",
+      "nombre_mentor": "La Patinadora",
+      "evento_id": "edicion_nocturna",
+      "actividad_id": "act_pati_neon",
+      "titulo": "Edición nocturna en Avenida Neón",
+      "tipo": "entrega_nocturna",
+      "horario": { "inicio_h": 19, "fin_h": 5 },
+      "sector": "D3",
+      "barrio": "Avenida Neón",
+      "punto_encuentro_ref": [1745, 768],
+      "duracion_min": 3.5,
+      "objetivo": "Recoge diez papeles luminosos bajo los faroles de Avenida Neón y entrega la edición nocturna en el Malecón antes del amanecer.",
+      "recompensa": { "paginas": 75, "estrella_primera_vez": 1 },
+      "reglas_noche": {
+        "farola_vehiculo_activa": true,
+        "papeles_brillan_de_noche": true,
+        "nada_pintado_en_el_suelo": true
+      },
+      "dialogos": {
+        "saludo": "¡Mira cómo se prenden las vitrinas! De noche la Avenida Neón se desliza como mantequilla.",
+        "inicio": "Sigue los papeles que brillan bajo los faroles y lleva el paquete al Malecón guiándote con tu farola.",
+        "victoria": "¡Qué baile tan limpio! Esta edición nocturna salió más brillante que los avisos de la avenida.",
+        "reintento": "Enciende bien el ojo en las curvas oscuras y vuelve a salir conmigo."
+      }
+    },
+    {
+      "mentor_id": "cometa",
+      "nombre_mentor": "Capitana Cometa",
+      "evento_id": "edicion_nocturna",
+      "actividad_id": "act_cometa_puerto",
+      "titulo": "Vuelo nocturno en Puerto Viejo",
+      "tipo": "entrega_nocturna",
+      "horario": { "inicio_h": 19, "fin_h": 5 },
+      "sector": "A3",
+      "barrio": "Puerto Nórdico",
+      "punto_encuentro_ref": [300, 770],
+      "duracion_min": 4,
+      "objetivo": "Supera el reloj entre los faroles del muelle y el Astillero Seco siguiendo los aros elevados sobre los pasillos del puerto.",
+      "recompensa": { "paginas": 85, "estrella_primera_vez": 1 },
+      "reglas_noche": {
+        "farola_vehiculo_activa": true,
+        "papeles_brillan_de_noche": true,
+        "nada_pintado_en_el_suelo": true
+      },
+      "dialogos": {
+        "saludo": "De noche el puerto es nuestro: pocos carros, mucha brisa y faroles marcando la pista.",
+        "inicio": "Atraviesa el muelle antes de que suene la sirena del faro. Si ves un atajo despejado, tómalo sin dudar.",
+        "victoria": "¡Aterrizaje perfecto! Algún día te presto mi mochila de vuelo para ver el puerto desde arriba.",
+        "reintento": "El viento del mar empuja fuerte en los muelles; intenta otra línea más pegada a las bodegas."
+      }
+    }
+  ]
+}

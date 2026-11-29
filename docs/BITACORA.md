@@ -2,6 +2,18 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 29-nov-2026 · Ronda 6: Agenda de los 8 mentores y noche (`B‑P9`/`B‑P10`), 5 arquetipos de vehículos (`B‑P5`), fauna reactiva y transiciones (`B‑P11`/`B‑P15`) y Mapa del Repartidor 2D (`B‑P12`) (Antigravity / Gemini)
+- **Firma:** **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**.
+- **Qué cambió:**
+  - **`B‑P9` + `B‑P10` (Agenda por hora y actividades nocturnas):** [`contenido/run-city/agenda-mentores-orbe.json`](../contenido/run-city/agenda-mentores-orbe.json) y [`docs/orbe/agenda-mentores-y-noche.md`](orbe/agenda-mentores-y-noche.md) enlazados 1:1 con los 8 IDs de `mentores.json` (`4` franjas del día de 24 min: Mañana de entrenamiento, Feria del Libro `10:00–16:00`, Mercado de las Pulgas `14:00–19:00` y Edición nocturna `19:00–05:00` en Avenida Neón y Puerto Nórdico, con `32` líneas de diálogo breves `≤ 110` caracteres y premios solo en páginas + estrellas).
+  - **`B‑P5` (Los 5 arquetipos de manejo):** [`contenido/run-city/arquetipos-vehiculos.json`](../contenido/run-city/arquetipos-vehiculos.json) con los `17` vehículos de `vehiculos.json` + `4` acuáticos F4 clasificados en `agil_callejon`, `veloz_recta`, `trepador_lomas`, `derrapador_estable` y `acuatico_guatape`, con `3` barras (`velocidad`, `giro`, `estabilidad`) y parámetros táctiles.
+  - **`B‑P11` + `B‑P15` (Fauna en piscinas y transiciones de terreno):** [`docs/arte/fauna-y-transiciones-orbe.json`](arte/fauna-y-transiciones-orbe.json), [`docs/arte/fauna-y-transiciones-orbe.md`](arte/fauna-y-transiciones-orbe.md) y lámina sin texto [`docs/arte/muestrario-fauna-y-orillas.svg`](arte/muestrario-fauna-y-orillas.svg) (`0` `<text>`): perro de barrio, gato de pretil, pez del Río Mundo y garza de laguna (`≤ 4` draw calls con `InstancedMesh`), más caminos de adoquín/tierra, orillas de piedra/juncos, playa con duchas y ronda de veraneras.
+  - **`B‑P12` (Mapa del Repartidor 2D en la pausa y Carrera de Bolsillo):** [`docs/arte/mapa-repartidor-y-bolsillo.md`](arte/mapa-repartidor-y-bolsillo.md) y maqueta sin texto [`docs/arte/maqueta-mapa-repartidor-2d.svg`](arte/maqueta-mapa-repartidor-2d.svg) (`0` `<text>`).
+  - **Coordinación:** [`coord/buzon/20261129-0245-gemini-ronda6-mentores-arquetipos-fauna-mapa.md`](../coord/buzon/20261129-0245-gemini-ronda6-mentores-arquetipos-fauna-mapa.md).
+- **Qué se probó:**
+  - Validación cruzada 1:1 de los 8 `mentor_id` contra `mentores.json` y de los 17 `vehiculo.id` contra `vehiculos.json`, auditoría estricta de `0` marcas/IA en `contenido/run-city/`, verificación visual en Playwright de los 2 SVGs sin texto (`0` `<text>`), `node juego/pruebas/contenido.mjs`, `node herramientas/traer-motor.mjs --comprobar`, `node pruebas/comentarios-tragados.mjs` y `node pruebas/todo.mjs` en verde.
+- **Qué falta:** integración de estos catálogos y arte en `juego/` por Claude B tras la fusión de PR #27, #28 y #29, y ejecución de **G‑7 Pasada 6** en vivo cuando se cierren `H‑5.1`..`H‑5.9`.
+
 ## 28-nov-2026 · Claude A: sexta revisión — Orbe con vida urbana, reintenta sin recargar, y vuelve la prueba de las dos instalaciones
 - **Qué cambió:**
   - **Unidos y publicados:**
