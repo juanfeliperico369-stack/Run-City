@@ -87,7 +87,18 @@ export class Jugador {
     if (M.agua(n.x, n.z) && !M.superficie(n.x, n.z, e.y).puente && !(this.vehiculo.id === 'jetpack' && enAire)) { n.x = e.x; n.z = e.z; n.velocidad *= 0.3; e.chocando = 0.3; }
     /* los edificios empujan (se desliza contra la pared) */
     let [rx, rz] = M.resolver(n.x, n.z, this.radio, e.y);
-    if(this.bloqueaMovimiento?.(e,{...e,x:rx,z:rz},this.radio)){rx=e.x;rz=e.z;n.velocidad=0;e.chocando=.25;}
+    if (this.bloqueaMovimiento?.(e, { ...e, x: rx, z: rz }, this.radio)) {
+      const paso = Math.hypot(rx - e.x, rz - e.z) || 0.2, dx = (rx - e.x) / paso, dz = (rz - e.z) / paso;
+      /* desliza por el borde libre del carril sin atravesar jamás el volumen del vehículo */
+      let libre = null;
+      for (const [f, l] of [[0.45, -0.9], [0.45, 0.9], [0, -1], [0, 1]]) {
+        const cx = e.x + (dx * f - dz * l) * paso, cz = e.z + (dz * f + dx * l) * paso;
+        const [tx, tz] = M.resolver(cx, cz, this.radio, e.y);
+        if ((!M.agua(tx, tz) || M.superficie(tx, tz, e.y).puente) && !this.bloqueaMovimiento(e, { ...e, x: tx, z: tz }, this.radio)) { libre = [tx, tz]; break; }
+      }
+      if (libre) { [rx, rz] = libre; n.velocidad *= 0.85; e.chocando = 0.15; }
+      else { rx = e.x; rz = e.z; n.velocidad = 0; e.chocando = 0.25; }
+    }
     if (Math.hypot(rx - n.x, rz - n.z) > 0.002) { n.velocidad *= 0.9; e.chocando = 0.25; }
     e.x = rx; e.z = rz; e.velocidad = n.velocidad; e.rumbo = n.rumbo;
     e.chocando = Math.max(0, e.chocando - dt);
