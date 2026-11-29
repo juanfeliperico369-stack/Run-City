@@ -1,0 +1,2 @@
+# Eón · ampliación del mandato F3
+El autor ordenó hitos fuera de zonas hero, estadio, río, edificio inteligente, puentes, túneles, combustible y Coltejer por nombre. Se amplía además Metro, EnCicla, universidades, malls y skate. Leer docs/valle/F3-HITOS-MOVILIDAD-ARTE-EON.md y mundo/valle/hitos-ampliacion-f3.json. Reutilizar las fichas G5-07 de Motor City; no volver a inventar estos hitos. Firma Eón.
