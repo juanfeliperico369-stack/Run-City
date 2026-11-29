@@ -50,6 +50,16 @@
 
 **El río Medellín** va en su cauce, como el agua de Orbe: puntos con su cota y su ancho.
 
+**El índice, para cargarlo como a Orbe:**
+- **las dependencias de cada sector:** los vecinos dueños de los nodos de sus tramos. El juego carga un sector con ellas y así no quedan huecos;
+- **`tipo: valle`**, el marco de coordenadas, la atribución y la costa en el borde: en el valle todo es tierra;
+- **el inicio:** sobre el eje de una calle de carros, en la parada de los buses al aeropuerto, a una cuadra del Parque Berrío;
+- **los 27 barrios oficiales**, de las casillas de 80 m de los datos del juego del Motor del Valle (Catastro de Medellín). Cada sector lleva el barrio que más ocupa;
+- **30 parques y plazas con su nombre:**
+  - 20 traen la forma del área verde o la plaza de Overture, sin las calzadas ni los edificios, y el juego los viste con árboles, bancas y flores;
+  - los otros 10 van como punto.
+- **el paquete RCS1** del empaquetador oficial: 88 sectores y 753 KB, con el relieve exigido y las costuras a 1 mm.
+
 ## Las cifras (`resumen.json`)
 
 | | |
@@ -59,7 +69,8 @@
 | Ciclorrutas | 4,3 km en la red principal. Quedan 6,4 km en tramos sueltos: la red completa es el X‑1 de Eón |
 | Puentes y desniveles | 42 tramos |
 | Edificios | 7502: 54 con altura medida, 170 con sus pisos, 8 con la de la ficha y el resto estimada. Solo 8 se quitaron por pisar la calzada, y 83 se recortaron |
-| Hitos | 8 de 9 con su huella. La Plaza de las Esculturas es una plaza |
+| Hitos | 8 de 9 con su huella (la Plaza de las Esculturas es una plaza) y 30 parques: 20 con su forma |
+| Barrios | 27 oficiales, con su forma |
 | Peso | 74 KB el sector más pesado, 3,3 MB en total |
 
 **Atribución:**
@@ -68,6 +79,18 @@
 - el saneamiento y la rasante son del Motor del Valle.
 
 Va en el campo `fuente` de cada sector y debe ir en los créditos del juego.
+
+## Lo que decidió el autor (29‑nov)
+- **Un solo mundo del valle, el mejor hecho:** este, el contrato de 250 m.
+  - La capa del juego del #48 (Claude B) pasa a cargarlo cuando el #50 entre a `main`.
+  - Ya lo probé: con 5 líneas, su `?mundo=valle` carga este Centro y su prueba de los viajes pasa.
+- **Las Palmas a escala real.**
+- **Los nombres reales donde se puedan usar** (lugares públicos, calles, barrios, parques, edificios públicos e históricos); los referenciales, solo para marcas y empresas.
+
+## Un hueco de los datos: las manzanas vacías
+- En el Centro, Overture/OSM trae edificios en solo el 27 al 31 % del suelo, y en la realidad hay mucho más. Por eso quedan lotes vacíos.
+- Les pasa igual a los dos craqueos: el de 500 m tiene el 27 % y este el 29 %.
+- **El arreglo (A‑F3‑1c):** los datos de EnCicla marcan como construidas, desde el Catastro, las casillas de 10 m de cada manzana. Las que no tienen huella se llenan con edificios por lote.
 
 ## Lo que falta (y de quién es)
 

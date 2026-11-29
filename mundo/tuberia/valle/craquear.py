@@ -43,16 +43,17 @@ ZONAS = {   # cajas alineadas a 250 m (x0, z0, x1, z1)
     'centro': (13250, 25000, 16000, 27000),     # del río (Parques del Río y la Alpujarra) al Parque Bicentenario; de Prado a San Antonio
 }
 # los 9 hitos de la ficha del Centro (docs/zonas/centro.md, G-4), con su nombre limpio (sin marcas) y su coordenada verificada
-HITOS_CENTRO = [   # (id, nombre limpio, tipo, lat, lon, alto de la ficha en m: «Alto MC4», de motorcity/docs/sitios/sitios.json)
+HITOS_CENTRO = [   # (id, nombre, tipo, lat, lon, alto de la ficha en m: «Alto MC4», de motorcity/docs/sitios/sitios.json). El nombre es el
+    # real donde se puede usar (lugares y edificios públicos e históricos) y referencial solo para marcas y empresas (el autor, 29‑nov)
     ('torre_aguja', 'Torre de la Aguja', 'edificio', 6.250136, -75.566060, 150),
-    ('palacio_cultura', 'Palacio de la Cultura', 'edificio', 6.251705, -75.568210, 24),
-    ('plaza_esculturas', 'Plaza de las Esculturas', 'plaza', 6.251829, -75.568199, 0),
-    ('museo_centro', 'Museo del Centro', 'edificio', 6.252403, -75.569144, 20),
-    ('parque_berrio', 'Parque Berrío y Basílica', 'edificio', 6.249958, -75.567388, 16),
-    ('catedral_bolivar', 'Catedral del Parque Bolívar', 'edificio', 6.254030, -75.563926, 30),
-    ('galeria_carabobo', 'Galería de Carabobo', 'edificio', 6.249010, -75.570401, 24),
-    ('teatro_playa', 'Teatro de La Playa', 'edificio', 6.247459, -75.559109, 14),
-    ('casa_memoria', 'Casa de la Memoria', 'edificio', 6.245899, -75.556501, 12),
+    ('palacio_cultura', 'Palacio de la Cultura Rafael Uribe Uribe', 'edificio', 6.251705, -75.568210, 24),
+    ('plaza_botero', 'Plaza Botero', 'plaza', 6.251829, -75.568199, 0),
+    ('museo_antioquia', 'Museo de Antioquia', 'edificio', 6.252403, -75.569144, 20),
+    ('parque_berrio', 'Basílica de La Candelaria', 'edificio', 6.249958, -75.567388, 16),
+    ('catedral_bolivar', 'Catedral Metropolitana', 'edificio', 6.254030, -75.563926, 30),
+    ('palacio_nacional', 'Palacio Nacional', 'edificio', 6.249010, -75.570401, 24),
+    ('teatro_playa', 'Teatro Pablo Tobón Uribe', 'edificio', 6.247459, -75.559109, 14),
+    ('casa_memoria', 'Museo Casa de la Memoria', 'edificio', 6.245899, -75.556501, 12),
 ]
 BIOMAS = ['centro', 'ladera_ladrillo', 'residencial_verde', 'industrial_rio', 'rural_montana', 'costa']   # salida/sanear/biomas.json
 
@@ -83,10 +84,11 @@ def slug(s): return re.sub(r'[^a-z0-9]+', '_', unicodedata.normalize('NFKD', s).
 
 # ---------------- los barrios oficiales y los parques, de los datos del juego (BicicletasUno/src/data) ----------------
 INICIO = {'centro': (6.24985, -75.57035, 'la parada de los buses al aeropuerto de Rionegro, a una cuadra del Parque Berrío: por ahí se llega y se vuelve a Orbe')}
-# los nombres de los parques sin marcas ni personas de hoy (plan § 11.5); None: no entra (sin nombre, o ya es un hito de la ficha)
-NOMBRES_LIMPIOS = [(r'botero', None), (r'^plaza mayor', 'Plaza de Ferias'), (r'^uva ', 'Parque de la Imaginación'), (r'^parques del r[ií]o', 'Parques del Río'),
-                   (r'estaci[oó]n ta ', 'Plazoleta del Bicentenario'), (r'estaci[oó]n prado', 'Plazoleta de Prado'),
-                   (r'^jard[ií]n p[uú]blico teatro', 'Jardín del Teatro'), (r'^plazoleta$', None)]
+# los nombres de los parques: los reales, menos las marcas y las empresas, que van con un nombre referencial (el autor, 29‑nov;
+# plan § 11.5); None: no entra (sin nombre). Los que ya son un hito de la ficha se quitan por cercanía
+NOMBRES_LIMPIOS = [(r'^plaza mayor', 'Plaza de Ferias'), (r'^uva ', 'Parque de la Imaginación'), (r'^parques del r[ií]o', 'Parques del Río'),
+                   (r'estaci[oó]n ta ', 'Plazoleta Estación Bicentenario'), (r'estaci[oó]n prado', 'Plazoleta Estación Prado'),
+                   (r'^jard[ií]n p[uú]blico teatro', 'Jardín del Teatro Pablo Tobón Uribe'), (r'^plazoleta$', None)]
 
 
 def nombre_limpio(nombre):
