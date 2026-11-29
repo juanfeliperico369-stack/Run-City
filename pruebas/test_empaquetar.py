@@ -27,6 +27,22 @@ class RCS1(unittest.TestCase):
         self.assertEqual(blob, empaquetar(copy.deepcopy(self.s)))
         self.assertLessEqual(len(blob), LIMITE)
 
+    def test_atajo_roundtrip(self):
+        self.s['tramos'][0]['atajo'] = {'tipo': 'plaza', 'recompensa': 2.0}
+        self.assertEqual(desempaquetar(empaquetar(self.s)), self.s)
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            fuente = d / 'fuente'
+            fuente.mkdir()
+            (fuente / 'ejemplo.json').write_bytes(json_canonico(self.s))
+            indice = {'version': 1, 'tamano_m': 250, 'sectores': [
+                {'id': 'ejemplo', 'url': 'ejemplo.json', 'x': 125, 'z': 125, 'dependencias': []}]}
+            (fuente / 'indice.json').write_text(json.dumps(indice), encoding='utf-8')
+            salida = d / 'resultado'
+            item = exportar(fuente, salida)['sectores'][0]
+            self.assertEqual(desempaquetar((salida / item['url_binaria']).read_bytes()), self.s)
+            self.assertEqual(json.loads((salida / item['url']).read_bytes()), self.s)
+
     def test_relieve(self):
         self.s['relieve'] = {'nx': 2, 'nz': 2, 'alturas_m': [1, 2, 3, 4],
                              'fuente': 'fixture sintético'}

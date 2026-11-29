@@ -607,3 +607,32 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 - Confirmadas fusiones #14/#17/#18/#20/#21 y motor #45/#47. Referencia PAKO 2 contrastada con fichas oficiales; prototipo de reparto por grafo y HUD R2 en revisión, no producción. Capítulo 26 firmado.
 
 - Eón: reparto 886 pares, recorrido y filtro de tiempo aprobados en prueba de componentes; G-5 R2 81,8% horizontal con overflow detectado, corrección R3 propuesta. Capítulo 26.1.
+
+
+## 28-nov-2026 · Atajos y HUD de Racha (Eón)
+- E-P2: metadato opcional de atajo, validación estricta y cuatro grupos de pruebas; sin modificar el mapa ni conceder recompensas. E-P5: adenda HUD conforme a decisiones de #25. CI pendiente, revisión central requerida.
+
+
+
+### E-P6/E-P8 · Guion e iconografía
+
+Se copiaron tres líneas del catálogo de Racha de Claude B (#25, d12ba9c) sin reescribirlas, más dos propuestas de Gómez y Rosalba para el valle (sin promesas de nuevas monedas ni efectos). Cinco fuentes SVG originales en docs/arte/racha, a 48 px, sin texto/logos, vinculadas a los IDs reales iman, brisa, tiempo, escudo, goma. Se agrega prueba estructural al runner general. No se cambia runtime. G-7 visual de iconos y aceptación en navegador pendientes. Referencias comprobadas: README de RunRunZero (17 vehículos y 112 páginas), BicicletasUno (9 oficios, 27 turnos), MetroZero (modos ciudad libre y transporte; mapa OSM/SRTM). No se alteran esos repositorios. Firma documental: Eón.
+
+
+## 28-nov-2026 · Continuidad de atajos y auditoría Racha (Eón)
+- #26 reconciliado con main c0b9096; seis CI previas verdes. Editor de atajos, cuatro grupos de pruebas y roundtrip RCS1 con exportación. Cinco riesgos estáticos de Racha y propuesta para Claude B en docs/revisiones/2026-11-28-eon-racha-casos-limite.md. CI nueva pendiente. Sin modificar mapas, juego/ ni motor/.
+
+
+## 28-nov-2026 · Auditor de alternativas ciclistas (Eón)
+- PR #26: CI anterior c9b180c, seis ejecuciones aprobadas. Auditor de candidatos sobre la ciudad jugada por Claude B, excluye arista, compara distancia y devuelve desvío explícito; no etiqueta automáticamente ni modifica mapa. Umbrales provisionales 30 m/1,25. Prueba sintética y mapa real en runner general. Nueva CI pendiente.
+
+- CI 46207044852 verde: 152 aristas, 102 candidatas brutas, 49 sin alternativa. Se añade filtro local para distinguir cierres de anillo; propuesta ≥15 m y desvío ≤600 m. Firma documental Eón.
+
+
+- Eón: contraste automatizado de catálogos #30/#31 con ciudad y referencias G0; no se afirma atajos conectados. CI pendiente.
+
+- CI contraste #30/#31 verde: 30 diseños, 18 referencias con ID de ciudad, 26 zonas coherentes, 3 candidatos próximos, 0 atajos conectados verificados. Gus y Tito requieren revisar accesos. 17/17 arquetipos válidos. Eón.
+
+
+## 28-nov-2026 · Inventario territorial reproducible de Orbe (Eón)
+- Lectura de 24 sectores de la ciudad jugable, área de costa 4,855828 km² dentro de 6 km² de caja, inventario métrico, tipos, vías y pendientes; informe en docs/revisiones/2026-11-28-eon-inventario-ciudad.md. Se distingue #27–#34 del mapa integrado, y E-P12 queda con inventario previo, no nueva geometría. Prueba de coherencia contra resumen y presupuesto en runner general. CI pendiente; no se toca main, juego/ ni motor/.

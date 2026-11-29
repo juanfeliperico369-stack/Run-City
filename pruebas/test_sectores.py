@@ -137,5 +137,39 @@ class Sectores(unittest.TestCase):
             self.assertEqual(r.returncode, 1)
             self.assertIn('ERROR', r.stdout)
 
+
+    def test_atajo_valido_y_compatible(self):
+        for tipo in ('pasillo', 'plaza', 'rampa'):
+            with self.subTest(tipo=tipo):
+                s = sector()
+                s['tramos'][1]['atajo'] = {'tipo': tipo, 'recompensa': 2.0}
+                self.assertEqual(self.validar(s), [])
+
+    def test_atajo_metadatos_invalidos(self):
+        for valor in (None, [], {}, {'tipo': 'tunel', 'recompensa': 2},
+                      {'tipo': 'plaza', 'recompensa': True},
+                      {'tipo': 'plaza', 'recompensa': 0},
+                      {'tipo': 'plaza', 'recompensa': 3.01},
+                      {'tipo': 'plaza', 'recompensa': '2'},
+                      {'tipo': 'plaza', 'recompensa': 2, 'extra': 1}):
+            with self.subTest(valor=valor):
+                s = sector()
+                s['tramos'][1]['atajo'] = valor
+                self.assertTrue(any('atajo' in e for e in self.validar(s)))
+
+    def test_atajo_no_exime_huella(self):
+        s = sector()
+        s['tramos'][1]['atajo'] = {'tipo': 'pasillo', 'recompensa': 2}
+        s['objetos'][0]['huella'] = [[40.5, 20], [42, 20], [42, 24], [40.5, 24]]
+        self.assertTrue(any('edificio invade ciclo' in e for e in self.validar(s)))
+
+    def test_atajo_no_exime_red_discontinua(self):
+        s = sector()
+        s['nodos'] += [{'id':'d','posicion':[100,100],'altura_m':0,'cruce':'ninguno'},
+                       {'id':'e','posicion':[120,100],'altura_m':0,'cruce':'ninguno'}]
+        s['tramos'].append(dict(s['tramos'][1], id='atajo_aislado', desde='d', hasta='e',
+                                puntos=[[100,100],[120,100]], atajo={'tipo':'rampa','recompensa':1.5}))
+        self.assertTrue(any('red ciclovia discontinua' in e for e in self.validar(s)))
+
 if __name__ == '__main__':
     unittest.main()

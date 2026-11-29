@@ -141,6 +141,17 @@ def validar(rutas):
                     raise ValueError('red debe ser vial o ciclovia')
                 numero(t['ancho_m'], 'ancho_m', True)
                 numero(t['pendiente'], 'pendiente')
+                # Metadatos opcionales: nunca crean una red paralela ni omiten
+                # las comprobaciones de continuidad, cruces y huellas.
+                if 'atajo' in t:
+                    atajo = t['atajo']
+                    if not isinstance(atajo, dict) or set(atajo) != {'tipo', 'recompensa'}:
+                        raise ValueError(f'{t["id"]}: atajo requiere tipo y recompensa')
+                    if atajo['tipo'] not in ('pasillo', 'plaza', 'rampa'):
+                        raise ValueError(f'{t["id"]}: tipo de atajo inválido')
+                    recompensa = numero(atajo['recompensa'], 'atajo.recompensa')
+                    if not 1 <= recompensa <= 3:
+                        raise ValueError(f'{t["id"]}: atajo.recompensa fuera de [1, 3]')
                 if not isinstance(t['nivel'], int) or isinstance(t['nivel'], bool):
                     raise ValueError('nivel debe ser entero')
                 if not isinstance(t['puntos'], list) or len(t['puntos']) < 2:
