@@ -13,3 +13,5 @@ CI 46220072585 verde: 24 sectores, 858 tramos, 38 hitos, 32 con acceso vial desd
 
 ## Vida urbana animada (Eón)
 Se añaden miembros de geometría con fases y amplitud de paso por instancia (sin rig ni mallas extra): piernas y brazos de peatones, patas de perros, reposo/observación/olfateo, retirada ante jugador, más paradas con lluvia. Menos movimiento desactiva el vaivén y animación. Altura de agentes quietos cacheada; desplazamiento corto valida punto final en vez de repetir inicio ya validado, objetivo completo aún muestreado cada 0,45m. No se añaden llamadas de dibujo. No implica locomoción anatómica perfecta ni navegación urbana global; CI pendiente.
+
+Revisión: miembros izquierdos/derechos con fases opuestas; GPS vuelve a umbral de desviación de 24m al entrar en ruta. Firma Eón.

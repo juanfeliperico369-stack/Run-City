@@ -10,7 +10,7 @@ export class GPS{
   if(this.red)return this.red;if(this.promesa)return this.promesa;
   this.promesa=(async()=>{const ss=[];for(let i=0;i<this.indice.sectores.length;i+=3){const lote=await Promise.all(this.indice.sectores.slice(i,i+3).map(async s=>{const r=await fetch(this.base+s.url);if(!r.ok)throw Error('Sector '+s.id);return r.json();}));ss.push(...lote);}return this.red=new RedGPS(ss);})().catch(e=>{this.promesa=null;throw e;});return this.promesa;
  }
- marcar(p,nombre='Destino del mapa'){this.tRecalculo=0;this.avance=null;this.guia=null;this.restante=null;this.destino={p,nombre};this.ruta=this.red.ruta(this.posicion(),p);this.activo=!!this.ruta;this.restante=this.ruta?this.ruta.metros:null;this.mensaje=this.ruta?'Ruta lista':'No hay conexión vial próxima';return this.activo;}
+ marcar(p,nombre='Destino del mapa'){this.tRecalculo=0;this.entroRuta=false;this.avance=null;this.guia=null;this.restante=null;this.destino={p,nombre};this.ruta=this.red.ruta(this.posicion(),p);this.activo=!!this.ruta;this.restante=this.ruta?this.ruta.metros:null;this.mensaje=this.ruta?'Ruta lista':'No hay conexión vial próxima';return this.activo;}
  cancelar(){this.destino=null;this.ruta=null;this.activo=false;this.avance=null;this.guia=null;this.restante=null;this.mini.hidden=true;this.mensaje='';}
  async abrir(){
   if(this.bloqueado?.()||this.hud.panelAbierto)return;
@@ -41,9 +41,10 @@ export class GPS{
   if((this.reloj-=dt)>0)return;this.reloj=.5;
   this.tRecalculo=Math.max(0,(this.tRecalculo??0)-.5);let g=progreso(this.ruta,p,this.avance);
   // No recalcular una y otra vez cuando el jugador aún busca el acceso inicial.
-  if(g.desvio>Math.max(24,this.ruta.acceso_inicio+8)&&this.tRecalculo<=0){
+  if(g.desvio<=12)this.entroRuta=true;
+  if(g.desvio>(this.entroRuta?24:Math.max(24,this.ruta.acceso_inicio+8))&&this.tRecalculo<=0){
    this.tRecalculo=2;const nueva=this.red.ruta(p,this.destino.p);this.recalculos++;
-   if(nueva){this.ruta=nueva;this.avance=null;g=progreso(nueva,p);}
+   if(nueva){this.ruta=nueva;this.entroRuta=false;this.avance=null;g=progreso(nueva,p);}
   }
   this.avance=g.avance;this.restante=g.restante;this.guia=instruccion(this.ruta,p,rumbo,g);
   if(this.guia.tipo==='llegada'){this.hud.avisar('GPS: llegaste al acceso de '+this.destino.nombre);this.cancelar();return;}
