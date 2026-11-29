@@ -20,6 +20,14 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - **La vida** (`juego/src/vida.js`): palomas que vuelan al acercarse, gaviotas en la costa, papelitos que rebotan y polvo al caer y al frenar.
   - **Las estrellas como prestigio de Orbe** (decisión del autor): se ganan con logros y se gastan en el vestuario de prestigio del garaje. La billetera de Orbe muestra las páginas y las estrellas.
   - **La Racha de bolsillo:** la racha en 2D, con el norte arriba, y con píxeles. Al terminar vuelve el 3D.
+  - **Los terrenos más creíbles y los árboles** (pedido del autor del 29‑nov):
+    - el suelo con detalle: hojas de pasto, grano y florecitas repetidos en coordenadas del mundo a tres escalas;
+    - el suelo urbano lleva un 25 % de vegetación;
+    - el pasto y las flores en 3D con viento alrededor del repartidor (`vegetacion.js`, 2 llamadas de dibujo);
+    - andenes con sardinel alrededor de los 2264 edificios;
+    - ninguna cara al revés (se veían oscuras);
+    - árboles rediseñados: frondoso, samán, guayacanes amarillo y rosado, y mango, más pino, palmera y veranera.
+  - **El mando vuelve al Claude A:** `coord/buzon/20261129-0300-claude-b-relevo-al-claude-a.md`.
   - **Los documentos:**
     - el estado del proyecto, con quién hizo qué y hasta dónde aspirar: `docs/ESTADO-DEL-PROYECTO.md`;
     - las peticiones nuevas: `docs/peticiones/2026-11-29-ronda-siguiente.md`;

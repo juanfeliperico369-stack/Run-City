@@ -27,6 +27,7 @@
 | A‑P13 | **Sombras de cine que caben en un celular:** sombras del sol en dos cascadas (cerca nítida, lejos suave) en la calidad alta; manchas de sombra bajo vehículos y personas en la baja; y oclusión de contacto en las esquinas de los zócalos | GTA San Andreas como meta; R16 |
 | A‑P14 | **Resolución dinámica** en el regulador de calidad: bajar los píxeles antes que el detalle cuando el cuadro pase de 33 ms, y subirlos cuando sobre tiempo | Meta de fluidez, R10 |
 | A‑P15 | **Las piscinas de objetos** (`InstancedMesh` reciclados) para partículas, aves y utilería liviana, con un solo presupuesto para todo el motor. El juego ya usa 3 (aves, gaviotas y papelitos) | R12 y A‑P5 |
+| A‑P16 | **El suelo con detalle y la vegetación cercana en el motor:** `texturaSuelo` (`juego/src/texturas.js`), `materialSuelo` y `sueloEn` (`juego/src/mundo.js`), `Vegetacion` (`juego/src/vegetacion.js`, el pasto y las flores en 3D con viento) y los árboles rediseñados (`comun/modelos/ciudad.js`), para que EnCicla y El Metro los hereden | Pedido del autor del 29‑nov: «terrenos más creíbles, texturas con mejor detalle de yerbas y flores, árboles mejor diseñados» |
 | A‑P1 a A‑P7 | Siguen de la ronda de PAKO 2: perspectivas en la cámara, anticipación, choque que desliza, derrape, utilería que vuela, esquemas de manejo y música por capas | `2026-11-28-pako-2.md` |
 
 ## Para el Claude B (el juego · `juego/`, `comun/`, `mundo/orbe/`, `contenido/run-city/`)
@@ -41,6 +42,7 @@
 | B‑P11 | **Más vida que reacciona:** perros de barrio que acompañan un rato al repartidor, gatos en los techos bajos, peces que saltan en el Río Mundo y garzas en las lagunas, todos con piscinas de objetos | «Animales» del autor; R12 |
 | B‑P12 | **Lo de bolsillo, donde ayude a jugar:** la Carrera de bolsillo (la ciclovía en 2D, como la carrera clásica) y el mapa del repartidor en píxeles dentro de la pausa | Pedido del autor sobre 2D y píxeles |
 | B‑P13 | **Más cosas para gastar estrellas en Orbe:** pinturas de vehículos, estelas y la mascota, cuando el modelo del personaje las dibuje | Decisión de las estrellas |
+| B‑P15 | **Los lugares que se unen bien:** caminos de tierra y adoquín que llevan de los andenes a las puertas y a los parques; orillas con piedra y juncos en el río y los canales; la playa con su malecón y sus duchas; una ronda de vegetación entre lo rural y lo urbano | Pedido del autor del 29‑nov |
 | B‑P14 | **El HUD con más ciudad:** del 67–72 % de pantalla libre en vertical al 76 % pedido. Se logra agrupando los botones del manejo y escondiendo los avisos fijos | Auditoría G‑7 |
 
 ## Para Eón (ChatGPT, con lo de Codex y de Gemini/Antigravity)

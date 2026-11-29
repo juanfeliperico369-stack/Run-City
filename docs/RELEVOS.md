@@ -2,6 +2,8 @@
 
 > **Un prompt por IA.** Copia a cada una su sección, junto con la sección «Común». Todas trabajan sobre `docs/PLAN-RUN-CITY.md`, que manda.
 
+> **El mando vuelve al Claude A · 29‑nov‑2026:** el autor pidió que el Claude B, que tomó el mando el 28‑nov cuando las otras IA se detuvieron, se lo devuelva al Claude A al terminar. El relevo, con el estado de los PR, lo que queda y cómo probar, está en **`coord/buzon/20261129-0300-claude-b-relevo-al-claude-a.md`**. Desde ahí el Claude A vuelve a dirigir, integrar y revisar.
+>
 > **La ronda siguiente · 29‑nov‑2026:** cómo va el proyecto, quién hizo qué y hasta dónde aspirar están en **`docs/ESTADO-DEL-PROYECTO.md`**. Las peticiones nuevas para cada IA (con las decisiones del autor del 28‑nov: las estrellas de Orbe, el día y la noche, los modos 2D y de píxeles, la arquitectura y la meta de GTA San Andreas) están en **`docs/peticiones/2026-11-29-ronda-siguiente.md`**.
 >
 > **Pedido del autor · 28‑nov‑2026 (PAKO 2 como norte):** «aprende de él, precisamente como deseo que sea todo esto». Las peticiones nuevas para Claude A, Claude B y Eón están en **`docs/peticiones/2026-11-28-pako-2.md`**. Salen de la investigación de Claude (`docs/referencias/pako-2.md`) y de la de Gemini (`docs/referencias/pako-2-gemini.md`), reconciliadas con las reglas del autor: todo público y nada pintado en el suelo.

@@ -91,9 +91,16 @@ Con mando de consola:
    - se gastan en el **vestuario de prestigio** del garaje, los cosméticos que Run Scooter vendía con estrellas;
    - en la billetera de Orbe se ven las páginas y las estrellas; las hojas y los créditos llegan en el valle.
 7. **La Racha de bolsillo:** la misma racha, vista desde arriba con el norte arriba (2D) y dibujada con pocos píxeles. Desde arriba se lee mejor el camino entre los aros. Al terminar, vuelve la cámara única en 3D.
-8. **El presupuesto:** el volumen de los edificios proyecta sombra; los detalles y los fantasmas solo se dibujan cerca. Antes eran 150 000 triángulos y 63 llamadas de dibujo; ahora son 227 000 y 55, con mucho más detalle.
+8. **Los terrenos y los árboles** (pedido del 29‑nov):
+   - el suelo lleva detalle de pasto, grano y florecitas;
+   - el pasto y las flores en 3D se mecen con el viento alrededor del repartidor;
+   - cada edificio se asienta en su andén con sardinel;
+   - los árboles tienen tronco, ramas y copa de varios lóbulos, en cinco especies del valle, entre ellas los guayacanes florecidos.
+9. **El presupuesto:** el volumen de los edificios proyecta sombra; los detalles y los fantasmas solo se dibujan cerca. Antes eran 150 000 triángulos y 63 llamadas de dibujo; con la arquitectura quedaron en 227 000 y 55, y con los terrenos, la vegetación y los árboles nuevos son unos 283 000 y 66 en Rumbo cercano. Hay que medirlo en un Android 7 de verdad (E‑P9).
 
 ## 6. Lo que se viene
+
+> **El mando vuelve al Claude A (29‑nov):** el relevo está en `coord/buzon/20261129-0300-claude-b-relevo-al-claude-a.md`.
 
 - **Ya:**
   - el autor revisa y une el PR #27 (el #25 ya está en `main`);
