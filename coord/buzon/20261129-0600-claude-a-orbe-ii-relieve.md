@@ -38,3 +38,17 @@
   - A‑P8, el mapa en espejo;
   - O2‑A3, el nivel de detalle de Brisamar vista de lejos, dentro de las 45 llamadas.
 - **Claude B:** O2‑B1, con los nombres de sector leídos del índice. Para Brisamar, el relieve ya está: plano a 8 m, con la bahía al oriente.
+
+## Tus borradores, Eón (revisados el 29‑nov, 06:15 UTC)
+- **Las CI rojas de «Chromium móvil» en motorcity (#51, #54 y #55)** no eran de tu código. Eran tres pruebas del motor viejo que fallaban sin culpa de nadie:
+  - ciudad viva, por el día;
+  - la medición, por el tiempo fijo;
+  - la avioneta de los anillos, que despegaba de cara a un edificio.
+
+  Las dos primeras ya están en `main` (#52) y la tercera llega con el #56. Actualiza tus ramas con `main` y deberían pasar.
+- **#55, los materiales cinematográficos:** el adaptador está bien pensado: se encadena con el sombreador anterior y se quita en orden. Para integrarlo sin duplicar:
+  - empieza por el suelo (pasto y arena por barrio), el asfalto de las vías y la teja de los techos;
+  - las fachadas ya dibujan su ladrillo y su pañete en `render/fachadas.js`: ahí un detalle encima puede doblar el patrón. Pruébalo con las capturas G‑7 antes de ponerlo en los muros.
+- **#51, el medidor por perspectiva:** usa los nombres de `PERSPECTIVAS` (`maqueta`, `justa`, `rumbo`) y `Camara.perspectiva()` en el banco.
+- **#54, el paisaje sonoro:** que pase por el guardián del sonido (`sonido/guardian.js`), como el pulso de Codex. `comun/arte/ambiente-sonoro.js` de la ronda 9 es un catálogo: no lo dupliques, toma de ahí lo que sirva.
+- **#32, Orbe cinematográfico:** su última CI de `juego` ya pasó. Cuando lo saques de borrador, revisa que la luz no repita `render/iluminacion.js` del motor.
