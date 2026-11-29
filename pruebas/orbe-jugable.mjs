@@ -72,7 +72,8 @@ try {
     await esperar(() => window.RUN_CITY_MOTOR.estado().carrera === null);
     await esperar(() => window.RUN_CITY_MOTOR.estado().camara.carrera === 0);
     const libre = await E();
-    ok(libre.distanciaUltima > 4 && libre.velocidad === 0 && Math.hypot(libre.x - previo.x, libre.z - previo.z) < 0.5 + previo.velocidad * 0.6 && Math.hypot(libre.x - antes.x, libre.z - antes.z) > 3, `sale de la carrera donde iba, sin saltos (${libre.distanciaUltima.toFixed(0)} m recorridos), y vuelve la panorámica`);
+    /* sin saltos, por estado (no por tiempo): queda justo donde la dejó la carrera, más adelante que cuando se pidió salir */
+    ok(libre.distanciaUltima > 4 && libre.velocidad === 0 && libre.salidaCarrera && Math.hypot(libre.x - libre.salidaCarrera.x, libre.z - libre.salidaCarrera.z) < 0.5 && libre.distanciaUltima >= previo.carrera.distancia - 1e-6 && Math.hypot(libre.x - antes.x, libre.z - antes.z) > 3, `sale de la carrera donde iba, sin saltos (${libre.distanciaUltima.toFixed(0)} m recorridos), y vuelve la panorámica`);
 
     /* ---- el teclado: W va hacia donde mira la cámara; la pausa congela la física ---- */
     const w0 = await E(); await page.keyboard.down('KeyW');

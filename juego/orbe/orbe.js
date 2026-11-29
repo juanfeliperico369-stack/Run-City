@@ -87,7 +87,7 @@ export async function iniciar({ datos }) {
   let modo = 0, estado = { ...SALIDA, velocidad: 0, w: 0 }, anterior = { ...estado }, y = 15, yAnterior = 15;
   const previa = guardado.leer();
   if (previa) { estado = { x: previa.x, z: previa.z, rumbo: previa.rumbo, velocidad: 0, w: 0 }; anterior = { ...estado }; modo = Math.max(0, ids.indexOf(previa.vehiculo)); }
-  let distanciaUltima = previa?.distancia || 0, crucesUltimos = previa?.cruces || 0, porValidar = !!previa;
+  let distanciaUltima = previa?.distancia || 0, crucesUltimos = previa?.cruces || 0, porValidar = !!previa, salidaCarrera = null;
   const V = () => VEHICULOS[modo];
   const avatar = new THREE.Group(); let modelo = garaje.get(V().id); avatar.add(modelo); escena.add(avatar);
   const conSombra = o => o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
@@ -280,6 +280,7 @@ export async function iniciar({ datos }) {
       const suelo = piso(estado.x, estado.z);
       if (suelo === undefined || Math.abs(suelo - y) > 0.65) { $('mensajeCarrera').textContent = 'Sal de la vía elevada antes de explorar.'; return; }
       distanciaUltima = carrera.distancia; crucesUltimos = carrera.cruces; carrera = null; rama = null;
+      salidaCarrera = { x: estado.x, z: estado.z };   /* dónde la dejó la carrera: de aquí no se mueve al salir */
       estado = { ...estado, velocidad: 0, w: 0 }; anterior = { ...estado }; yAnterior = y; cam.salirCarrera(); $('panelCarrera').hidden = true; return;
     }
     if (!admiteCarrera(V()) || vuelo > 0) return;
@@ -351,7 +352,7 @@ export async function iniciar({ datos }) {
   window.RUN_CITY_MOTOR = { estado: () => ({
     x: estado.x, z: estado.z, y, rumbo: estado.rumbo, velocidad: estado.velocidad, modo: V().nombre, vehiculo: V().id, vuelo, impulsos, pausa, listo, choques,
     carrera: carrera ? { fase: carrera.fase, distancia: carrera.distancia, cruces: carrera.cruces, evento: carrera.evento, tramo: carrera.ruta.tramo, sem: carrera.sem, opciones: carrera.opciones.map(o => o.tramo), carril: carrera.carril } : null,
-    distanciaUltima, crucesUltimos, sonido: sonido.activo, camara: cam.estado(), camYaw: cam.guinada, camZoom: cam.zoom, palanca: controles.tactil.vector(),
+    distanciaUltima, crucesUltimos, salidaCarrera, sonido: sonido.activo, camara: cam.estado(), camYaw: cam.guinada, camZoom: cam.zoom, palanca: controles.tactil.vector(),
     cuadros, pasos: bucle.pasos, fallos: bucle.fallos || 0, calidad: calidad.valor, luz: luz.nivel, calidadFija, carga: estadoMundo, nivel: pisoInfo(estado.x, estado.z)?.nivel ?? null, obstaculos: obst.tamano, arboles: troncos.tamano, genericos: [...mundo.objetos()].filter(o => o.generico).length, fantasmas: oc.fantasmas, drawCalls: renderer.info.render.calls, triangulos: renderer.info.render.triangles,
     ajustes: ajustes.valores, ambiente: { rio: true, mar: true, puente: true },
     vida: vida ? { carros: vida.actual.actores.length, creados: coches, cruces: vida.actual.cruces, visibles: vidaVisual?.coches?.visibles ?? 0, muebles: vidaVisual?.muebles ?? 0, senales: vidaVisual?.senales?.estados?.length ?? 0, adoquin: vidaVisual?.adoquin ?? 0, posiciones: vida.actual.actores.map(a => [a.id, Math.round(a.x * 10) / 10, Math.round(a.z * 10) / 10]) } : null, medidas: { cuadros: medidas.cuadros, dentro: medidas.dentro, fuera: medidas.fuera, tapado: medidas.tapado } }),
