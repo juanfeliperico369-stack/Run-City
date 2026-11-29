@@ -1,0 +1,22 @@
+name: F3 · corredor y viajes
+on:
+  pull_request:
+    paths: ['mundo/valle/**','juego/src/viaje-valle.js','.github/workflows/f3-corredor.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contrato:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: node mundo/valle/pruebas-f3.mjs
+      - run: |
+          node mundo/valle/generar-f3.mjs "$RUNNER_TEMP/valle-f3"
+          python3 mundo/tuberia/orbe.py "$RUNNER_TEMP"/valle-f3/V*.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: valle-f3-datos-diseno
+          path: ${{ runner.temp }}/valle-f3
