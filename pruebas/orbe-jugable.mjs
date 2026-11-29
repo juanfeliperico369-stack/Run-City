@@ -24,7 +24,8 @@ await new Promise(ok => servidor.listen(0, '127.0.0.1', ok));
 const base = `http://127.0.0.1:${servidor.address().port}`, capturas = process.env.MC_CAPTURAS || null;
 if (capturas) await mkdir(capturas, { recursive: true });
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; console.log('  ✓ ' + m); };
-const G = 180 / Math.PI;
+const G = 180 / Math.PI, NORTE = process.env.MC_NORTE === 'correcto', SIGNO = NORTE ? 1 : -1;
+const rutaEscena = '/juego/orbe/' + (NORTE ? '?norte=correcto' : '');
 
 const navegador = await chromium.launch({ headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'], ...(process.env.MC_CHROMIUM ? { executablePath: process.env.MC_CHROMIUM } : {}) });
 try {
@@ -38,9 +39,10 @@ try {
   const esperar = (f, arg, ms = 60000) => page.waitForFunction(f, arg, { timeout: ms, polling: 'raf' });
   const foto = async nombre => { if (capturas) await page.screenshot({ path: join(capturas, nombre) }); };
   try {
-    await page.goto(base + '/juego/orbe/');   // la raíz abre el juego (juego/); esta prueba es de la escena del motor
+    await page.goto(base + rutaEscena);   // la raíz abre el juego (juego/); esta prueba es de la escena del motor
     await esperar(() => window.RUN_CITY_MOTOR?.estado().listo, undefined, 90000);
     const ini = await E();
+    if (NORTE) ok(ini.orientacion.norteCorrecto && ini.orientacion.raizZ === -1 && Math.abs(ini.orientacion.avatarZ+ini.z)<0.01 && ini.orientacion.modeloDet>0 && ini.orientacion.traficoDet>0,'mundo reflejado una vez, jugador y tráfico no reflejados');
     ok(ini.x === 1350 && ini.z === 1110 && ini.rumbo === 0, 'arranca en el Kilómetro Cero, de frente a la sede de EMSAY');
     ok(ini.drawCalls > 1 && ini.carga.lotes > 0 && ini.obstaculos > 0 && Object.values(ini.carga.carga.formatos).includes('RCS1'), `la isla cargó por sectores en RCS1 (${ini.carga.visibles.length} visibles, ${ini.obstaculos} edificios para la cámara)`);
     /* ---- la vida urbana del motor: carros por los carriles, muebles, señales y adoquín de la plaza ---- */
@@ -67,10 +69,10 @@ try {
     ok(true, 'entra a la carrera y la cámara pasa a la persecución');
     await esperar(() => window.RUN_CITY_MOTOR.estado().carrera?.distancia > 4);
     await toque('touchStart', [[110, 700]]); await toque('touchMove', [[170, 700]]);
-    await esperar(() => (window.RUN_CITY_MOTOR.estado().carrera?.carril ?? 0) < -0.3 || window.RUN_CITY_MOTOR.estado().carrera?.fase !== 'carrera', undefined, 20000);
+    await esperar(signo => signo * (window.RUN_CITY_MOTOR.estado().carrera?.carril ?? 0) > 0.3 || window.RUN_CITY_MOTOR.estado().carrera?.fase !== 'carrera', SIGNO, 20000);
     await toque('touchEnd', []);
     const enCarrera = await E();
-    ok(enCarrera.carrera.carril < -0.3 || enCarrera.carrera.fase !== 'carrera', 'la palanca a la derecha cambia al carril de la derecha');
+    ok(SIGNO * enCarrera.carrera.carril > 0.3 || enCarrera.carrera.fase !== 'carrera', 'la palanca a la derecha cambia al carril de la derecha');
     await foto('orbe-2-carrera-412x860.png');
     const previo = await E(); await page.locator('#carrera').tap();
     await esperar(() => window.RUN_CITY_MOTOR.estado().carrera === null);
@@ -229,7 +231,7 @@ try {
   pp.on('pageerror', e => erroresPuente.push(String(e)));
   /* la partida v1 se pone solo al abrir esta pestaña (sessionStorage), no en cada página: el prólogo debe encontrar lo guardado */
   await pp.addInitScript(() => { if (sessionStorage.getItem('prueba-v1')) return; sessionStorage.setItem('prueba-v1', '1'); localStorage.removeItem('run-city.orbe'); localStorage.setItem('run-city.orbe.v1', JSON.stringify({ version: 1, mundo: 'orbe-g0', x: 1350, z: 670, rumbo: 0, vehiculo: 'bike', distancia: 0, cruces: 0 })); });
-  await pp.goto(base + '/juego/orbe/');
+  await pp.goto(base + rutaEscena);
   await pp.waitForFunction(() => window.RUN_CITY_MOTOR?.estado().listo, undefined, { timeout: 90000, polling: 'raf' });
   const ip = await pp.evaluate(() => window.RUN_CITY_MOTOR.estado());
   ok(ip.z === 670 && ip.vehiculo === 'bike', 'la partida de la primera escena (v1) se importa: en la bici, al sur del puente');
