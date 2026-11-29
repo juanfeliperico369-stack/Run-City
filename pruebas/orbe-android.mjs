@@ -102,21 +102,26 @@ try {
   if (!/^\d+$/.test(puerto)) throw new Error('Puerto adb forward inválido');
   const base='http://127.0.0.1:'+puerto;
   const limitePagina=Date.now()+60000;
-  let targets=[];
+  let targets=[], diagnostico=[];
   while(Date.now()<limitePagina&&!cliente){
     try{
       targets=await (await fetch(base+'/json/list',{signal:AbortSignal.timeout(5000)})).json();
       for(const t of targets.filter(t=>t.type==='page'&&t.webSocketDebuggerUrl)){
         const url=new URL(t.webSocketDebuggerUrl);url.hostname='127.0.0.1';url.port=puerto;
         const c=await conectar(url.href);
-        if(await c.evaluar('Boolean(window.RUN_CITY_MOTOR || window.RUN_CITY)')){cliente=c;break;}
-        c.cerrar();
+        try {
+          await c.send('Runtime.enable');
+          const e=await c.evaluar(`JSON.stringify({href:location.href,ready:document.readyState,ua:navigator.userAgent,webgl2:!!document.createElement('canvas').getContext('webgl2'),texto:document.body?.innerText?.slice(0,400),principal:!!window.RUN_CITY,motor:!!window.RUN_CITY_MOTOR})`);
+          diagnostico.push({e,errores:[...c.errores]});if(diagnostico.length>8)diagnostico.shift();
+          if(await c.evaluar('Boolean(window.RUN_CITY_MOTOR || window.RUN_CITY)')){cliente=c;break;}
+        } finally {if(cliente!==c)c.cerrar();}
       }
     }catch(e){console.log('Esperando target WebView: '+e.message);}
     if(!cliente)await pausa(500);
   }
   const webview=shell('dumpsys','webviewupdate').match(/Current WebView package[^\n]+/i)?.[0]||'proveedor desconocido';
   console.log('WebView: '+webview);
+  writeFileSync(join(directorio,'arranque-webview.json'),JSON.stringify({webview,diagnostico},null,2));
   if(!cliente)throw Error('WebView sin juego: '+JSON.stringify(targets.map(t=>({type:t.type,url:t.url?.slice(0,240)})))+' ('+webview+')');
   await cliente.send('Runtime.enable');
   // Probar la escena principal que abre la APK, no saltar a una demo para pasar.
