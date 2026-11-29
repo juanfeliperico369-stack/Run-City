@@ -1,6 +1,6 @@
 {
  "version": 1,
- "descripcion": "El vestuario de Run Scooter: casco, ropa, pintura, estela, piel, pelo y mascota. «precio» va en páginas; «precio_estrellas_rs» y «logro» son de Run Scooter y quedan para que el autor decida (ver monedas.json).",
+ "descripcion": "El vestuario de Run Scooter: casco, ropa, pintura, estela, piel, pelo y mascota. «precio» va en páginas; «precio_estrellas_rs» se paga con las estrellas de Orbe (decisión del autor del 28-nov-2026, ver monedas.json) y «logro» es de Run Scooter.",
  "categorias": {
   "casco": [
    {

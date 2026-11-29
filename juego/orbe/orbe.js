@@ -300,16 +300,19 @@ export async function iniciar({ datos }) {
   $('guardar').onclick = guardar;
   $('sonido').onclick = async () => { const on = await sonido.alternar(); $('sonido').textContent = on ? 'Sonido: activo' : 'Sonido: apagado'; $('sonido').setAttribute('aria-pressed', String(on)); };
   const cambiar = p => { ajustes.cambiar(p); controles.aplicarAjustes(); pintarOpciones(); };
+  const ESQUEMAS_VEH = ['directo', 'manubrio', 'avanza'], NOMBRE_ESQUEMA = { directo: 'directo', manubrio: 'manubrio', avanza: 'avanza solo' };
   function pintarOpciones() {
     const v = ajustes.valores;
-    $('oModo').textContent = 'Palanca: ' + v.palanca.modo; $('oLado').textContent = 'Mano: ' + v.palanca.lado; $('oEsquema').textContent = 'Vehículo: ' + v.esquemaVehiculo;
+    $('oModo').textContent = 'Palanca: ' + v.palanca.modo; $('oLado').textContent = 'Mano: ' + v.palanca.lado; $('oEsquema').textContent = 'Vehículo: ' + (NOMBRE_ESQUEMA[v.esquemaVehiculo] || v.esquemaVehiculo);
     $('oSeguir').setAttribute('aria-pressed', String(v.camara.seguirRumbo)); $('oMovimiento').setAttribute('aria-pressed', String(v.camara.menosMovimiento));
   }
   $('oModo').onclick = () => cambiar({ palanca: { modo: ajustes.valores.palanca.modo === 'fija' ? 'flotante' : 'fija' } });
   $('oLado').onclick = () => cambiar({ palanca: { lado: ajustes.valores.palanca.lado === 'izquierda' ? 'derecha' : 'izquierda' } });
   $('oMenos').onclick = () => cambiar({ palanca: { tamano: ajustes.valores.palanca.tamano - 0.1 } });
   $('oMas').onclick = () => cambiar({ palanca: { tamano: ajustes.valores.palanca.tamano + 0.1 } });
-  $('oEsquema').onclick = () => cambiar({ esquemaVehiculo: ajustes.valores.esquemaVehiculo === 'directo' ? 'manubrio' : 'directo' });
+  /* los tres esquemas del motor (motorcity #50): directo, manubrio y «avanza solo» (se avanza solo; una mitad de la pantalla
+     gira y las dos frenan), en ese orden; con «avanza» la pantalla pasa sola a «lados» (Controles) */
+  $('oEsquema').onclick = () => { const i = ESQUEMAS_VEH.indexOf(ajustes.valores.esquemaVehiculo); cambiar({ esquemaVehiculo: ESQUEMAS_VEH[(i + 1) % ESQUEMAS_VEH.length] }); };
   $('oSeguir').onclick = () => cambiar({ camara: { seguirRumbo: !ajustes.valores.camara.seguirRumbo } });
   $('oMovimiento').onclick = () => cambiar({ camara: { menosMovimiento: !ajustes.valores.camara.menosMovimiento } });
   $('oReiniciar').onclick = () => { if (carrera) alternarCarrera(); estado = { ...SALIDA, velocidad: 0, w: 0 }; anterior = { ...estado }; primerSuelo = true; listo = false; cerrarPaneles(); };

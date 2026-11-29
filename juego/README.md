@@ -50,6 +50,7 @@ juego/
 │   ├── motor.js                EL ÚNICO archivo que importa de motor/ (Three.js, la cámara y el bucle de la copia del motor)
 │   ├── principal.js            el arranque y el bucle de paso fijo; window.RUN_CITY para las pruebas
 │   ├── mundo.js                Orbe en 3D por sectores: relieve, vías, ciclovías, agua, puentes, edificios, hitos y decorado
+│   │                           (los edificios, por bandas: comun/modelos/arquitectura.js; los detalles solo de cerca)
 │   ├── jugador.js              el repartidor en el mundo abierto (17 vehículos, colisiones, agua, puentes, salto)
 │   ├── carrera.js              la carrera de Run Scooter sobre la ciclovía real (§ 6)
 │   ├── coleccionables.js       páginas, páginas perdidas y pistas del Señor Lugares
@@ -58,6 +59,9 @@ juego/
 │   ├── tema.js                 los tokens de interfaz de comun/ui/temas.json (G‑5) como variables CSS
 │   ├── camara-seccion5.js      la cámara única del § 5 del motor con la interfaz del juego (sector ↔ escena) y sus perspectivas
 │   ├── racha.js                la Racha editorial (modo agregado; contenido/run-city/racha-editorial.json)
+│   ├── ambiente.js             el día y la noche (24 min), el tiempo (nublado, llovizna y neblina), la luna, las estrellas,
+│   │                           las luces de verdad de noche (3 faroles y la farola del vehículo) y la lluvia
+│   ├── vida.js                 las palomas que vuelan, las gaviotas de la costa y las partículas con rebote (papelitos y polvo)
 │   ├── hud.js, sonido.js, guardado.js, texturas.js
 │   └── provisional/            la entrada táctil (hasta pasar a Controles del motor) y los respaldos por si la copia
 │                               del motor no trae su pieza: movimiento arcade (§ 12), cámara y bucle
@@ -89,7 +93,7 @@ juego/
 ## Pruebas
 
 ```sh
-node juego/pruebas/todo.mjs                # contenido, modelos, sensación arcade, Orbe y el navegador
+node juego/pruebas/todo.mjs                # contenido, modelos, arquitectura (2264 edificios), sensación arcade, Orbe y el navegador
 node juego/pruebas/todo.mjs --sin-navegador
 node juego/pruebas/navegador.mjs capturas  # guarda las capturas a 412 × 860
 ```
