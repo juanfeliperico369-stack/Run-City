@@ -6,3 +6,6 @@ Firma documental: Eón. Pedido del autor: dejar de tratar la ampliación como pr
 - Nueva CI de paquete con artefacto sólo si pasan pruebas; recorrido largo capital–pueblo ida/vuelta disponible vía workflow_dispatch, no se declara aprobado. No publicar main ni activar una distribución hasta revisión central, CI verde, viaje largo y Android físico. B-R1 (mundo único del motor), GPS adaptado, actividades del pueblo, calidad y Android siguen pendientes. El paso a producción es concreto pero no certifica lanzamiento definitivo.
 
 CI inicial 46234085799: prueba de migración aprobada; paquete falló en validación de extensión por escape duplicado de punto. Se corrige con clase [.] literal, sin quitar validación. Nueva CI pendiente.
+
+
+Paquete 42db7a8: dos jobs offline aprobados. Se añade GPS del #32 adaptado a los límites de Orbe II; ver ORBE-II-GPS-EON.md.

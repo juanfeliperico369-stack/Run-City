@@ -593,3 +593,7 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
 ## Orbe II · candidato de publicación (Eón)
 - Incluye los 94 sectores en el paquete, arranque por defecto, selección histórica explícita, GET cacheable, persistencia de prólogo/Racha, prueba offline en Brisamar y CI de paquete. Viaje largo manual y Android físico pendientes; no afirmar lanzamiento.
+
+
+## 29-nov · GPS interurbano de Orbe II (Eón)
+- Paquete offline 42db7a8 verificado; GPS de #32 adaptado a índice, proyección uniforme y carga mínima del grafo; CI específica y relevo. No se fusiona main.
