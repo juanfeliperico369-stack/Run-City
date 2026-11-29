@@ -11,6 +11,9 @@ assert.equal(r.candidatos.length,1);
 assert.equal(r.candidatos[0].id,'ab');
 assert.deepEqual(r.candidatos[0].alternativa_tramos,['ac','cb']);
 assert.equal(r.candidatos[0].directo_m,10);
+assert.equal(r.candidatos[0].local,false);
+assert.deepEqual(auditar(datos,barrios,{directoMin:5}).locales,['ab']);
+assert.deepEqual(auditar(datos,barrios,{directoMin:5,alternativaMax:50}).locales,[]);
 assert.ok(r.candidatos[0].ahorro_m>70);
 assert.deepEqual(r.aristas_sin_alternativa,['bd']);
 assert.equal(r.barrios[0].candidatos[0],'ab');
@@ -24,4 +27,4 @@ const sectores=idx.sectores.map(s=>JSON.parse(fs.readFileSync(new URL(s.id+'.jso
 const real=auditar(sectores,idx.barrios);
 assert.equal(real.tramos,sectores.flatMap(s=>s.tramos).filter(t=>t.red==='ciclovia').length);
 assert.ok(real.candidatos.every(c=>c.alternativa_tramos.length&&!c.alternativa_tramos.includes(c.id)&&c.ahorro_m>=30&&c.ratio>=1.25));
-console.log('ATAJOS-ORBE '+JSON.stringify({sectores:sectores.length,tramos:real.tramos,candidatos:real.candidatos.length,sin_alternativa:real.aristas_sin_alternativa.length,barrios:real.barrios.map(b=>[b.id,b.candidatos.length]),sin_barrio:real.sin_barrio.length,primeros:real.candidatos.slice(0,5)}));
+console.log('ATAJOS-ORBE '+JSON.stringify({sectores:sectores.length,tramos:real.tramos,candidatos:real.candidatos.length,locales:real.locales.length,sin_alternativa:real.aristas_sin_alternativa.length,barrios:real.barrios.map(b=>[b.id,b.candidatos.length,b.locales.length]),sin_barrio:real.sin_barrio.length,primeros_locales:real.candidatos.filter(c=>c.local).slice(0,5)}));

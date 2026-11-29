@@ -42,8 +42,8 @@ function alterna(ady,origen,destino,excluir){
   return null;
 }
 const redondear=n=>Math.round(n*100)/100;
-export function auditar(sectores,barrios,{ahorroMin=30,ratioMin=1.25}={}){
-  if(!Number.isFinite(ahorroMin)||ahorroMin<0||!Number.isFinite(ratioMin)||ratioMin<1)throw Error('umbrales inválidos');
+export function auditar(sectores,barrios,{ahorroMin=30,ratioMin=1.25,alternativaMax=600,directoMin=15}={}){
+  if(!Number.isFinite(ahorroMin)||ahorroMin<0||!Number.isFinite(ratioMin)||ratioMin<1||!Number.isFinite(alternativaMax)||alternativaMax<=0||!Number.isFinite(directoMin)||directoMin<=0)throw Error('umbrales inválidos');
   const nodos=new Map(),ids=new Set(),ady=new Map(),tramos=[];
   for(const s of sectores)for(const n of s.nodos){
     if(nodos.has(n.id))throw Error('Nodo duplicado '+n.id);
@@ -67,19 +67,19 @@ export function auditar(sectores,barrios,{ahorroMin=30,ratioMin=1.25}={}){
     candidatos.push({id:t.id,sector,barrio:bs.length===1?bs[0].id:null,barrios_posibles:bs.map(b=>b.id),nombre:t.nombre||null,
       desde:t.desde,hasta:t.hasta,nivel:t.nivel,ancho_m:t.ancho_m,pendiente:t.pendiente,
       medio:p.map(redondear),directo_m:redondear(L),alternativa_m:redondear(alt.m),ahorro_m:redondear(alt.m-L),
-      ratio:redondear(alt.m/L),alternativa_tramos:alt.ruta,etiqueta_existente:t.atajo||null});
+      ratio:redondear(alt.m/L),local:L>=directoMin&&alt.m<=alternativaMax,alternativa_tramos:alt.ruta,etiqueta_existente:t.atajo||null});
   }
   candidatos.sort((a,b)=>b.ahorro_m-a.ahorro_m||a.id.localeCompare(b.id));
   return {version:1,criterio:'desvío ciclista bidireccional sin arista; distancia horizontal; no tiempo ni atajo nuevo',
-    umbrales:{ahorro_m:ahorroMin,ratio:ratioMin},tramos:tramos.length,aristas_sin_alternativa:puentes.sort(),
-    barrios:barrios.map(b=>({id:b.id,nombre:b.nombre,candidatos:candidatos.filter(c=>c.barrio===b.id).map(c=>c.id)})),
-    sin_barrio:candidatos.filter(c=>!c.barrio).map(c=>c.id),candidatos};
+    umbrales:{ahorro_m:ahorroMin,ratio:ratioMin,alternativa_max_m:alternativaMax,directo_min_m:directoMin},tramos:tramos.length,aristas_sin_alternativa:puentes.sort(),
+    barrios:barrios.map(b=>({id:b.id,nombre:b.nombre,candidatos:candidatos.filter(c=>c.barrio===b.id).map(c=>c.id),locales:candidatos.filter(c=>c.barrio===b.id&&c.local).map(c=>c.id)})),
+    sin_barrio:candidatos.filter(c=>!c.barrio).map(c=>c.id),locales:candidatos.filter(c=>c.local).map(c=>c.id),candidatos};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){
   const dir=process.argv[2]||'mundo/orbe/ciudad';
   const indice=JSON.parse(fs.readFileSync(path.join(dir,'indice.json'),'utf8'));
   const sectores=indice.sectores.map(s=>JSON.parse(fs.readFileSync(path.join(dir,s.id+'.json'),'utf8')));
   const r=auditar(sectores,indice.barrios);
-  console.log('ATAJOS-ORBE '+JSON.stringify({tramos:r.tramos,candidatos:r.candidatos.length,sin_alternativa:r.aristas_sin_alternativa.length,barrios:r.barrios.map(b=>[b.id,b.candidatos.length]),sin_barrio:r.sin_barrio.length,primeros:r.candidatos.slice(0,5)}));
+  console.log('ATAJOS-ORBE '+JSON.stringify({tramos:r.tramos,candidatos:r.candidatos.length,locales:r.locales.length,sin_alternativa:r.aristas_sin_alternativa.length,barrios:r.barrios.map(b=>[b.id,b.candidatos.length,b.locales.length]),sin_barrio:r.sin_barrio.length,primeros_locales:r.candidatos.filter(c=>c.local).slice(0,5)}));
   if(process.argv[3])fs.writeFileSync(process.argv[3],JSON.stringify(r,null,2)+'\n',{flag:'wx'});
 }
