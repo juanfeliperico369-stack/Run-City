@@ -6,6 +6,7 @@ import * as THREE from '../render/three.js';
 import { CargadorSectores } from './sectores.js';
 import { aplicarFachadas, ESTILOS_FACHADA } from '../render/fachadas.js';
 import { aplicarVias, aplicarSuelo } from '../render/vias.js';
+import { crearSilueta, soltarSilueta, motivoSiluetaInvalida } from '../render/silueta.js';
 
 const fin = Number.isFinite;
 const punto = p => Array.isArray(p) && p.length === 2 && p.every(fin);
@@ -275,6 +276,9 @@ export class MundoSectores {
     this.materiales={suelo:aplicarSuelo(new THREE.MeshStandardMaterial({color:0x6f7d4e,roughness:1})),vial:aplicarVias(new THREE.MeshStandardMaterial({color:0x4a4c50,roughness:.92})),ciclovia:aplicarVias(new THREE.MeshStandardMaterial({color:0x8a4a3c,roughness:.9}),{ciclovia:true}),edificio:aplicarFachadas(new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.85})),arbol:new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.95,flatShading:true})};
     this.paletas=paletas;this.materialesZona=new Map();this.lotes=new Map();this.versiones=new Map();this.secuencia=0;this.visibles=[];this.cola=[];this.errores=[];this.omisiones=[];this.faltantes=[];this.sucio=true;this.cerrado=false;
     this.recortados=null;this.seleccionVisible={modo:'sin-seleccion',candidatos:null,seleccionados:0,recortados:null,completa:null};
+    /* la silueta lejana (render/silueta.js, O2‑A3): si el índice la trae, se ve el mundo entero más allá de lo cargado */
+    this.silueta=null;this.siluetaInvalida=null;
+    if(indice.silueta!==undefined){const motivo=motivoSiluetaInvalida(indice.silueta);if(motivo)this.siluetaInvalida=motivo;else{this.silueta=crearSilueta(indice.silueta,{origen:this.origen});this.raiz.add(this.silueta);}}
     const {alCargar,alExpulsar,...opts}=opcionesCarga;
     this.revision=0; // sube con cada sector que entra o sale: el juego compara un número en vez de armar una firma cada cuadro
     this.cargador=new CargadorSectores({...opts,catalogo:indice.sectores,alCargar:(id,s)=>{this.versiones.set(id,++this.secuencia);this.revision++;this.sucio=true;alCargar?.(id,s);},alExpulsar:(id,s)=>{this.versiones.delete(id);this.revision++;this.sucio=true;alExpulsar?.(id,s);}});
@@ -443,13 +447,13 @@ export class MundoSectores {
   }
   estado(){
     const carga=this.cargador.estado(),l=[...this.lotes.values()];
-    return {carga,visibles:[...this.visibles],seleccionVisible:{...this.seleccionVisible},faltantesDatos:[...this.faltantes],pendientesLotes:this.cola.length,lotes:l.length,vertices:l.reduce((n,v)=>n+v.vertices,0),triangulos:l.reduce((n,v)=>n+v.triangulos,0),bytesGeometria:l.reduce((n,v)=>n+v.bytes,0),omisiones:this.omisiones.map(o=>({...o})),errores:this.errores.map(e=>({...e})),listo:!this.cerrado&&!this.sucio&&!carga.fatal&&!carga.faltantes.length&&!this.faltantes.length&&!this.cola.length&&!this.errores.length&&!this.omisiones.length};
+    return {carga,silueta:this.silueta?this.silueta.userData.silueta:this.siluetaInvalida?{invalida:this.siluetaInvalida}:null,visibles:[...this.visibles],seleccionVisible:{...this.seleccionVisible},faltantesDatos:[...this.faltantes],pendientesLotes:this.cola.length,lotes:l.length,vertices:l.reduce((n,v)=>n+v.vertices,0),triangulos:l.reduce((n,v)=>n+v.triangulos,0),bytesGeometria:l.reduce((n,v)=>n+v.bytes,0),omisiones:this.omisiones.map(o=>({...o})),errores:this.errores.map(e=>({...e})),listo:!this.cerrado&&!this.sucio&&!carga.fatal&&!carga.faltantes.length&&!this.faltantes.length&&!this.cola.length&&!this.errores.length&&!this.omisiones.length};
   }
   cerrar(){
     if(this.cerrado)return;
     this.cerrado=true;this.cargador.cerrar();
     for(const l of this.lotes.values())soltar(l.grupo);
-    this.lotes.clear();this.cola=[];this.visibles=[];this.faltantes=[];this.omisiones=[];this.raiz.removeFromParent();
+    this.lotes.clear();this.cola=[];this.visibles=[];this.faltantes=[];this.omisiones=[];soltarSilueta(this.silueta);this.silueta=null;this.raiz.removeFromParent();
     for(const mat of [...Object.values(this.materiales),...this.materialesZona.values()])mat.dispose();this.materialesZona.clear();
   }
 }

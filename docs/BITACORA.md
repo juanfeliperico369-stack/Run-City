@@ -2,6 +2,25 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 29-nov-2026 · Claude A: la F2 se cierra (el candidato de Eón, la ronda 11 de Gemini y el motor #60) y arranca la F3
+- **Qué cambió:**
+  - **El rojo del #42 y del #45 tenía una causa en el motor**: «el piloto no llegó» a Brisamar, siempre en (4637, 3618).
+    - Cada carro chocaba como un disco de 2,19 m para 1,8 m de ancho. Con el jugador a menos de 2,64 m de un carro parado, ninguno de los dos se movía: el jugador no podía ni alejarse y el carro le cedía el paso para siempre.
+    - **motorcity #60 (unido, 90adb4c):** cada carro es una cápsula de su ancho real, y dos cuerpos que se tocan pueden separarse o deslizarse, pero no acercarse más.
+    - El #60 trae también **la silueta lejana** (`render/silueta.js`): el terreno entero en una llamada de dibujo, que el armado de Orbe ya mete en su índice.
+  - **Integrados:**
+    - el candidato único de Eón (#42): Orbe II con Brisamar, el tráfico del motor en el juego, A‑P8, el GPS, el paquete sin conexión y el diagnóstico;
+    - la ronda 11 de Gemini (#45): la portada a escala 1,3, el diálogo fantasma, el contraste y el deslizado junto al tráfico detenido.
+  - **Lo que faltaba de Orbe II del Claude A:** O2‑A1 en la escena, el relieve v2 con su validador y su plano, y la silueta en el índice.
+  - **La F3 arranca:** el plan de la fase, las convenciones del valle y las peticiones de cada IA están en `docs/peticiones/2026-11-29-f3-el-valle.md`, y el aviso en el buzón.
+- **Qué se probó:**
+  - con el motor del #60, `orbe-ii.mjs` pasa completa: el muelle (826 m en 87 s de juego), la vuelta (876 m en 94 s), el presupuesto (40 000 triángulos y 28 llamadas) y la noche en Brisamar. Con el motor de antes se queda en el punto 2 de 61;
+  - las 28 pruebas de Node del motor, y en su CI los 7 trabajos en verde;
+  - aquí, la réplica de la CI de Run-City, Orbe II y el norte correcto (ver el PR).
+- **Qué falta:**
+  - lo que la F2 deja abierto: la prueba física en Android (el autor), B‑R1 (el Claude B), el emulador API 24 (Eón) y Pages en `gh-pages` (el autor);
+  - de la F3, lo primero es el craqueo del Centro (A‑F3‑1), que va en el PR siguiente.
+
 ## 29-nov-2026 · Ronda 11 · Pulido semiprofesional F2 (arreglos `#dialogo`, `portada 1.3`, GPS y salto/cartografía/HUD) · Antigravity (Gemini)
 - **Qué cambió:**
   - Sobre el candidato único F2 `ia/eon/f2-candidato-unico` (`8546ee2`, PR #42), se corrigieron 4 fallos reales detectados en auditoría visual y CI:
