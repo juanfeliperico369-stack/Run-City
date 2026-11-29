@@ -58,6 +58,16 @@ export async function iniciar({ datos }) {
      fílmico, la niebla del aire y el cielo con degradado */
   const escena = new THREE.Scene();
   luz = crearIluminacion({ renderer, escena }); luz.calidad(nivelLuz(calidad.valor));
+  /* la calidad a gusto del jugador (flexibilidad, pedido del autor): automática (el regulador decide), o fija en alta
+     (sombras de 2048), media (1024) o baja (sin sombras y menos resolución); se recuerda en este celular */
+  const CALIDADES = [null, 'alta', 'media', 'baja'], RESOLUCION = { alta: Math.min(1.5, devicePixelRatio || 1), media: 1, baja: 0.7 };
+  let calidadFija = null; try { calidadFija = CALIDADES.includes(localStorage.getItem('run-city.calidad')) ? localStorage.getItem('run-city.calidad') : null; } catch { /* sin almacenamiento */ }
+  const fijarCalidad = c => {
+    calidadFija = c; try { if (c) localStorage.setItem('run-city.calidad', c); else localStorage.removeItem('run-city.calidad'); } catch { /* sin almacenamiento */ }
+    renderer.setPixelRatio(c ? RESOLUCION[c] : calidad.valor); renderer.setSize(innerWidth, innerHeight, false);
+    luz.calidad(c || nivelLuz(calidad.valor));
+  };
+  if (calidadFija) fijarCalidad(calidadFija);
   const oc = crearOclusion(THREE);
   const mundo = new MundoSectores({ indice, paletas: colores, opcionesCarga: { baseURL: base, preferirBinario: true, tope: 24, concurrencia: 2 }, generico: genericoDeOrbe(ambiente),   /* la isla entera: 24 sectores de ~5 KB */
     alCrearMalla: (tipo, malla) => { if (tipo === 'edificio') oc.fantasma(malla); } });
@@ -189,7 +199,7 @@ export async function iniciar({ datos }) {
   let cuadros = 0, ultimoCandidato = 0, hayCandidato = false;
   const medidas = { cuadros: 0, dentro: 0, fuera: 0, tapado: 0, tiempos: [], ultimo: 0 };
   function dibujar(alfa, dt) {
-    if (listo && !pausa) calidad.cuadro(dt * 1000);
+    if (listo && !pausa && !calidadFija) calidad.cuadro(dt * 1000);
     const radioVisible = Math.max(260, Math.min(620, (cam.estado().distancia || 36) * 3 + 160));
     if (mundo.cargador.fatal) estadoMundo = mundo.estado();             // el trabajador se cayó: ya no se le pide nada (ni un error por cuadro)
     else { mundo.actualizar({ ...estado, radio: radioVisible + 250, radioVisible }); estadoMundo = mundo.procesar({ maxLotes: listo ? 2 : 4 }); }
@@ -290,6 +300,10 @@ export async function iniciar({ datos }) {
   };
   addEventListener('online', () => { if (fallaCarga(estadoMundo)?.tipo === 'red') mundo.cargador.reintentar(); });
   /* el prólogo de Claude B (juego/index.html) es otra escena: se guarda dónde iba, como al reintentar, y se va */
+  const NOMBRE_CALIDAD = { alta: 'alta', media: 'media', baja: 'baja' };
+  const pintarCalidad = () => { $('oCalidad').textContent = 'Calidad: ' + (calidadFija ? NOMBRE_CALIDAD[calidadFija] : 'automática'); };
+  $('oCalidad').onclick = () => { fijarCalidad(CALIDADES[(CALIDADES.indexOf(calidadFija) + 1) % CALIDADES.length]); pintarCalidad(); };
+  pintarCalidad();
   $('oPrologo').onclick = () => { if (listo && !carrera && vuelo === 0) escribirPartida(); location.href = new URL('../', location.href).href; };
   function avisar(texto, aplicar) {
     $('avisoTexto').textContent = texto; $('aviso').hidden = false; $('avisoBotones').hidden = !aplicar;
@@ -338,7 +352,7 @@ export async function iniciar({ datos }) {
     x: estado.x, z: estado.z, y, rumbo: estado.rumbo, velocidad: estado.velocidad, modo: V().nombre, vehiculo: V().id, vuelo, impulsos, pausa, listo, choques,
     carrera: carrera ? { fase: carrera.fase, distancia: carrera.distancia, cruces: carrera.cruces, evento: carrera.evento, tramo: carrera.ruta.tramo, sem: carrera.sem, opciones: carrera.opciones.map(o => o.tramo), carril: carrera.carril } : null,
     distanciaUltima, crucesUltimos, sonido: sonido.activo, camara: cam.estado(), camYaw: cam.guinada, camZoom: cam.zoom, palanca: controles.tactil.vector(),
-    cuadros, pasos: bucle.pasos, fallos: bucle.fallos || 0, calidad: calidad.valor, carga: estadoMundo, nivel: pisoInfo(estado.x, estado.z)?.nivel ?? null, obstaculos: obst.tamano, arboles: troncos.tamano, genericos: [...mundo.objetos()].filter(o => o.generico).length, fantasmas: oc.fantasmas, drawCalls: renderer.info.render.calls, triangulos: renderer.info.render.triangles,
+    cuadros, pasos: bucle.pasos, fallos: bucle.fallos || 0, calidad: calidad.valor, luz: luz.nivel, calidadFija, carga: estadoMundo, nivel: pisoInfo(estado.x, estado.z)?.nivel ?? null, obstaculos: obst.tamano, arboles: troncos.tamano, genericos: [...mundo.objetos()].filter(o => o.generico).length, fantasmas: oc.fantasmas, drawCalls: renderer.info.render.calls, triangulos: renderer.info.render.triangles,
     ajustes: ajustes.valores, ambiente: { rio: true, mar: true, puente: true },
     vida: vida ? { carros: vida.actual.actores.length, creados: coches, cruces: vida.actual.cruces, visibles: vidaVisual?.coches?.visibles ?? 0, muebles: vidaVisual?.muebles ?? 0, senales: vidaVisual?.senales?.estados?.length ?? 0, adoquin: vidaVisual?.adoquin ?? 0, posiciones: vida.actual.actores.map(a => [a.id, Math.round(a.x * 10) / 10, Math.round(a.z * 10) / 10]) } : null, medidas: { cuadros: medidas.cuadros, dentro: medidas.dentro, fuera: medidas.fuera, tapado: medidas.tapado } }),
     tiempos: () => [...medidas.tiempos], reiniciarMedidas: () => { medidas.cuadros = medidas.dentro = medidas.fuera = medidas.tapado = 0; medidas.tiempos = []; medidas.ultimo = 0; } };

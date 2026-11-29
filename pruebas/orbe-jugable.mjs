@@ -166,6 +166,16 @@ try {
     await page.locator('#ajustes').tap(); await page.locator('#oEsquema').tap(); await page.locator('#cerrarOpciones').tap();
     await esperar(() => window.RUN_CITY_MOTOR.estado().ajustes.esquemaVehiculo === 'directo');
 
+    /* ---- la calidad a gusto (flexibilidad): automática, alta, media o baja; la baja apaga las sombras ---- */
+    await page.locator('#ajustes').tap();
+    const cajaCalidad = await page.locator('#oCalidad').boundingBox();
+    for (let i = 0; i < 4 && (await E()).calidadFija !== 'baja'; i++) await page.locator('#oCalidad').tap();
+    const baja = await E();
+    ok(cajaCalidad.height >= 44 && baja.calidadFija === 'baja' && baja.luz === 'baja' && /baja/.test(await page.locator('#oCalidad').textContent()), 'en Opciones, la calidad se fija en baja (sin sombras)');
+    await page.locator('#oCalidad').tap(); await esperar(() => window.RUN_CITY_MOTOR.estado().calidadFija === null);
+    ok(/automática/.test(await page.locator('#oCalidad').textContent()), 'y vuelve a automática');
+    await page.locator('#cerrarOpciones').tap();
+
     /* ---- al girar el celular ---- */
     await page.setViewportSize({ width: 860, height: 412 });
     await page.waitForSelector('#aviso:not([hidden])');
