@@ -380,3 +380,5 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 - E-P11 atlas SVG y tintes de 20 barrios; E-P14 paletas indexadas 8–16 colores; prueba estructural y guía de integración. E-P9 protocolo de medición física, sin resultados. Fuente nueva #27 ed27c70, no se modifica su rama. Estrellas de prestigio sólo Orbe. Firma documental Eón.
 
 - E-P13: G8 de 12 estados a dos orientaciones, CI con checkout fijado de #27 y prueba estructural del arte. Evidencias pendientes. Eón.
+
+- E-P12 ensayo de colina del Faro, regeneración aislada y comparación de pendientes del Mirador; no publica mapa definitivo. CI pendiente. Eón.

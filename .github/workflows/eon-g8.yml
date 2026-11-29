@@ -1,7 +1,7 @@
 name: Eón · G8 y arte de la ronda
 on:
   pull_request:
-    paths: ['docs/arte/bolsillo/**','docs/arte/fachadas/**','pruebas/arte-ronda.mjs','docs/revisiones/eon-g8.mjs','.github/workflows/eon-g8.yml']
+    paths: ['docs/arte/bolsillo/**','docs/arte/fachadas/**','pruebas/arte-ronda.mjs','docs/revisiones/eon-g8.mjs','docs/revisiones/eon-lomas.mjs','.github/workflows/eon-g8.yml']
   push:
     branches: ['ia/gemini/eon-ronda-arte-ambiente']
 permissions:
@@ -40,4 +40,18 @@ jobs:
         with:
           name: g8-orbe-ambiente
           path: capturas-g8/
+          retention-days: 14
+  lomas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: node docs/revisiones/eon-lomas.mjs ensayo-lomas
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: ensayo-lomas-orbe
+          path: ensayo-lomas/
           retention-days: 14
