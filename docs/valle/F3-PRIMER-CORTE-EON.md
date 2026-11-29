@@ -14,3 +14,6 @@ F2: #45 corrige portada y GPS; sus pruebas de Android 24 y viaje al muelle falla
 
 ## Corrección del contrato v1
 CI inicial confirmó los ensayos JS, pero rechazó los nodos compartidos vial/ciclo sin prioridad explícita. Se marca prioridad en cada nodo de la red compartida, de acuerdo con el validador de sectores. Son juntas de datos cada 50 m, no una orden de colocar 91 señales físicas ni de fabricar cruces reales. La semántica visual definitiva se fijará al importar el trazado medido.
+
+## Entrega al motor
+La CI de 5081b46 aprobó los 22 sectores y el contrato de vuelos (run 46276531848). Ahora se agrega empaquetado RCS1 mediante la herramienta oficial, comprobación de costuras de relieve y roundtrip. El artefacto binario es para el banco del motor, no un mapa real ni una versión jugable certificada.

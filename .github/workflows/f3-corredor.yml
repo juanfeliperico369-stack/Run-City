@@ -16,7 +16,12 @@ jobs:
       - run: |
           node mundo/valle/generar-f3.mjs "$RUNNER_TEMP/valle-f3"
           python3 mundo/tuberia/orbe.py "$RUNNER_TEMP"/valle-f3/V*.json
+          python3 mundo/tuberia/empaquetar.py "$RUNNER_TEMP/valle-f3" "$RUNNER_TEMP/valle-f3-rcs" --exigir-relieve
       - uses: actions/upload-artifact@v4
         with:
           name: valle-f3-datos-diseno
           path: ${{ runner.temp }}/valle-f3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: valle-f3-rcs1
+          path: ${{ runner.temp }}/valle-f3-rcs
