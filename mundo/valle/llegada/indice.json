@@ -5,7 +5,7 @@
  "nombre": "El valle · La llegada: Las Palmas y el Centro (craqueo de prueba, F3)",
  "estado": "prueba: se abre con ?mundo=valle",
  "descripcion": "Las primeras zonas del Valle de Aburrá en el formato de sectores de Orbe, craqueadas del Motor del Valle (vías con su ancho real, relieve, huellas con sus pisos y barrios oficiales).",
- "atribucion": "Datos del mapa: © colaboradores de OpenStreetMap (ODbL) vía Overture Maps Foundation, con huellas de edificios de Overture (OSM, Microsoft y Google). Fuente: Portal de Datos Abiertos, Subsecretaría de Catastro del Municipio de Medellín (manzanas, malla vial, barrios, espacio público y lotes; www.medellin.gov.co/geomedellin); barrios de Itagüí, Envigado y Sabaneta (sus oficinas de planeación). Relieve: Terrain Tiles (AWS Open Data, SRTM/NASA). Huellas: Overture Maps Foundation (OpenStreetMap, ODbL; Microsoft ML Buildings, ODbL; Google Open Buildings, CC BY 4.0 / ODbL), saneadas contra la malla vial (OSM y Alcaldía de Medellín) y el agua. Relieve: SRTM (NASA, AWS Terrain Tiles).",
+ "atribucion": "Datos del mapa: © colaboradores de OpenStreetMap (ODbL) vía Overture Maps Foundation, con huellas de edificios de Overture (OSM, Microsoft y Google). Fuente: Portal de Datos Abiertos, Subsecretaría de Catastro del Municipio de Medellín (manzanas, malla vial, barrios, espacio público y lotes; www.medellin.gov.co/geomedellin); barrios de Itagüí, Envigado y Sabaneta (sus oficinas de planeación). Relieve: Terrain Tiles (AWS Open Data, SRTM/NASA). Huellas: Overture Maps Foundation (OpenStreetMap, ODbL; Microsoft ML Buildings, ODbL; Google Open Buildings, CC BY 4.0 / ODbL), saneadas contra la malla vial (OSM y Alcaldía de Medellín) y el agua. Relieve: SRTM (NASA, AWS Terrain Tiles). Estaciones y datos: El Metro (MetroZero/src/data/red.js 2026-11 y rutas_calles.js) · © colaboradores de OpenStreetMap (ODbL).",
  "marco": {
   "zona": "llegada",
   "origen_valle_m": [
@@ -72,6 +72,189 @@
    ],
    "altura_m": 1482.88,
    "nota": "en Medellín, los buses al aeropuerto salen del Centro, junto al Hotel Nutibara"
+  }
+ ],
+ "estaciones": [
+  {
+   "id": "metro_a_7",
+   "nombre": "Hospital",
+   "linea": "A",
+   "orden": 7,
+   "posicion": [
+    2089.46,
+    12758.45
+   ],
+   "altura_m": 1485.01,
+   "dato": "Debe su nombre al cercano Hospital San Vicente Fundación, uno de los grandes hospitales del país."
+  },
+  {
+   "id": "metro_a_8",
+   "nombre": "Prado",
+   "linea": "A",
+   "orden": 8,
+   "posicion": [
+    1802.6,
+    12046.73
+   ],
+   "altura_m": 1477.82,
+   "dato": "El barrio Prado conserva casonas de los años 1920 y 1930, como el curioso Palacio Egipcio."
+  },
+  {
+   "id": "metro_a_9",
+   "nombre": "Parque Berrío",
+   "linea": "A",
+   "orden": 9,
+   "posicion": [
+    1537.5,
+    11252.5
+   ],
+   "altura_m": 1494.06,
+   "dato": "El parque honra a Pedro Justo Berrío, gobernador de Antioquia; a pasos está la Plaza Botero."
+  },
+  {
+   "id": "metro_a_10",
+   "nombre": "San Antonio",
+   "linea": "A",
+   "orden": 10,
+   "posicion": [
+    1402.67,
+    10954.93
+   ],
+   "altura_m": 1483.61,
+   "dato": "Es la única estación donde se cruzan las Líneas A y B; además, aquí empieza el tranvía de Ayacucho."
+  },
+  {
+   "id": "metro_a_11",
+   "nombre": "Alpujarra",
+   "linea": "A",
+   "orden": 11,
+   "posicion": [
+    1215,
+    10445
+   ],
+   "altura_m": 1475.15,
+   "dato": "Sirve al Centro Administrativo La Alpujarra, sede de la Alcaldía de Medellín y de la Gobernación."
+  },
+  {
+   "id": "metro_a_12",
+   "nombre": "Exposiciones",
+   "linea": "A",
+   "orden": 12,
+   "posicion": [
+    1029.61,
+    10009.18
+   ],
+   "altura_m": 1478.55,
+   "dato": "Junto a ella están el centro de convenciones Plaza Mayor y el Teatro Metropolitano."
+  },
+  {
+   "id": "metro_b_0",
+   "nombre": "San Antonio",
+   "linea": "B",
+   "orden": 0,
+   "posicion": [
+    1402.67,
+    10954.93
+   ],
+   "altura_m": 1483.61,
+   "dato": "Es la única estación donde se cruzan las Líneas A y B; además, aquí empieza el tranvía de Ayacucho."
+  },
+  {
+   "id": "metro_b_1",
+   "nombre": "Cisneros",
+   "linea": "B",
+   "orden": 1,
+   "posicion": [
+    855.09,
+    11172.86
+   ],
+   "altura_m": 1472.34,
+   "dato": "Honra a Francisco Javier Cisneros, ingeniero del Ferrocarril de Antioquia; cerca está el Parque de las Luces."
+  },
+  {
+   "id": "metro_t_0",
+   "nombre": "San Antonio",
+   "linea": "T",
+   "orden": 0,
+   "posicion": [
+    1469.56,
+    10958.71
+   ],
+   "altura_m": 1485.99,
+   "dato": "Es la única estación donde se cruzan las Líneas A y B; además, aquí empieza el tranvía de Ayacucho."
+  },
+  {
+   "id": "metro_t_1",
+   "nombre": "San José",
+   "linea": "T",
+   "orden": 1,
+   "posicion": [
+    1860,
+    10997.5
+   ],
+   "altura_m": 1499
+  },
+  {
+   "id": "metro_t_2",
+   "nombre": "Pabellón del Agua",
+   "linea": "T",
+   "orden": 2,
+   "posicion": [
+    2239.9,
+    10805.48
+   ],
+   "altura_m": 1503.83
+  },
+  {
+   "id": "metro_t_3",
+   "nombre": "Bicentenario",
+   "linea": "T",
+   "orden": 3,
+   "posicion": [
+    2582.5,
+    10637.5
+   ],
+   "altura_m": 1514.84,
+   "dato": "El Parque Bicentenario se creó para celebrar los 200 años de la independencia (1810-2010)."
+  }
+ ],
+ "lineas": {
+  "A": {
+   "nombre": "Línea A del Metro",
+   "hechos": [
+    "El 30 de noviembre de 1995 empezó a operar: fue el primer metro de Colombia.",
+    "Corre de norte a sur por el Valle de Aburrá, casi siempre junto al río Medellín.",
+    "Sabaneta y La Estrella se sumaron en septiembre de 2012, alargando la línea hacia el sur.",
+    "Sus primeros trenes fueron de MAN y Siemens; después llegaron trenes CAF, y 13 trenes nuevos se fabrican en México."
+   ]
+  },
+  "B": {
+   "nombre": "Línea B del Metro",
+   "hechos": [
+    "Une el centro (San Antonio) con San Javier, puerta de la Comuna 13, en unos 5,5 km.",
+    "Pasa junto al estadio Atanasio Girardot, en la estación Estadio.",
+    "En San Javier conecta con el Metrocable J, que sube hasta La Aurora."
+   ]
+  },
+  "T": {
+   "nombre": "Tranvía de Ayacucho (Línea T)",
+   "hechos": [
+    "Se inauguró en octubre de 2015 y empezó su operación comercial el 31 de marzo de 2016.",
+    "Usa tecnología Translohr: ruedas de caucho guiadas por un riel central, ideal para subir pendientes.",
+    "Medellín ya tuvo tranvía eléctrico entre 1921 y 1951, y una de sus rutas subía por Ayacucho.",
+    "Conecta con dos Metrocables: la Línea M en Miraflores y la Línea H en Oriente."
+   ]
+  }
+ },
+ "escenas": [
+  {
+   "id": "mirador_valle_despeje",
+   "posicion": [
+    4249.8,
+    5957.5
+   ],
+   "radio": 90,
+   "nota": "en la bajada, donde se abre la vista del valle: el Señor Lugares avisa de las últimas curvas"
   }
  ],
  "barrios": [

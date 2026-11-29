@@ -8,6 +8,20 @@
  "edificios": 20521,
  "parques": 60,
  "rio_trozos": 10,
+ "estaciones": [
+  "A Hospital",
+  "A Prado",
+  "A Parque Berrío",
+  "A San Antonio",
+  "A Alpujarra",
+  "A Exposiciones",
+  "B San Antonio",
+  "B Cisneros",
+  "T San Antonio",
+  "T San José",
+  "T Pabellón del Agua",
+  "T Bicentenario"
+ ],
  "puentes": 23,
  "altitud_m": [
   1456,

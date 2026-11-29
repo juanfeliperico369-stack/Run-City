@@ -2,6 +2,50 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 29-nov-2026 · Claude B completa la F3 jugable: la bajada por Las Palmas, las 3 monedas, el Metro, el Señor Lugares y el acto 1
+- **Por qué:** el autor pidió «retoma, continúa y termina lo que no se logró completar». Faltaban Las Palmas (F3‑B1), las 3 monedas (F3‑B3) y el Señor Lugares con el acto 1 (F3‑B4).
+- **Qué cambió:**
+  - **La llegada es la bajada por Las Palmas.** El valle de la llegada (`mundo/valle/llegada/`, de `craquear.mjs`) une el corredor de Las Palmas con el Centro:
+    - 114 sectores, de 1456 a 2661 m de altitud;
+    - 7864 tramos y 6197 nodos, con pendientes de hasta 25 % y 23 puentes;
+    - 20 521 edificios.
+
+    Se llega al Alto de Las Palmas, a 2503 m, y se baja hasta el Centro, a 1483 m: unos 1020 m de desnivel.
+  - **El Transporte Público:** el índice trae 12 estaciones de las líneas A, B y T que caen en la zona. Cada una está sobre su nodo de calle y lleva su dato, tomado de `red_metro.json` de El Metro.
+    - Junto a una estación, el botón dice «🚇 Metro a …» o «🚇 Tranvía a …» y lleva a la siguiente de la línea.
+    - Cada viaje da 1 Crédito.
+    - El Señor Lugares cuenta el dato de la estación de llegada.
+  - **Las Bicis:** rodar en bici por el valle da 1 Hoja cada 100 m.
+  - **La billetera del valle** muestra las 3 monedas del § 14: Páginas, Hojas y Créditos. Las estrellas, el prestigio de Orbe, se quedan en Orbe.
+  - **El Señor Lugares y el guion de Gemini** (`guion-valle-guatape-extendido.json`), cada línea una sola vez, guardada en `valleVistos`:
+    - la bienvenida en la llegada (valle_ext_01);
+    - el mirador de la bajada (valle_ext_02);
+    - Gómez con la primera Hoja (valle_ext_03);
+    - Rosalba con el primer Crédito (valle_ext_04).
+  - **El acto 1, «el recién llegado»** (§ 7), está en `contenido/run-city/acto1-valle.json`. Tiene 4 pasos: la bajada, la primera Hoja, el primer viaje y 3 estaciones.
+    - Cada paso se cumple por el estado del juego: quien ya está en el Centro no tiene que volver a subir.
+    - Va en el panel de la misión, con la distancia y la flecha.
+  - **El código:** `juego/src/valle.js` es nuevo. `principal.js` lo conecta y `guardado.js` suma `valleVistos` y `acto1`.
+  - **Un arreglo:** el panel de la misión no se escondía, porque su `display: flex` le ganaba a `hidden`. El #45 de Gemini lo arregla para todo con `[hidden]`; mientras se une, este cambio lo arregla para el panel.
+  - El botón del bus se acortó a «🚌 Volver a Orbe», que antes no cabía en una línea.
+- **Qué se probó:**
+  - `juego/pruebas/valle.mjs`, nueva, en el navegador con toques y teclas reales:
+    - en la llegada al Alto, el Señor Lugares y 3 Hojas en unos 330 m de bajada;
+    - en el Centro, de la parada del Nutibara a Parque Berrío en bici y luego en Metro a San Antonio, Alpujarra y Exposiciones: 3 Créditos, Rosalba y el acto 1 cumplido y guardado;
+    - la billetera no queda bajo los botones.
+  - `juego/pruebas/viajes.mjs`;
+  - `mundo/valle/validar.mjs`, que ahora también revisa las estaciones;
+  - `juego/pruebas/todo.mjs --sin-navegador`;
+  - `pruebas/comentarios-tragados.mjs`.
+- **Qué falta:**
+  - el aeropuerto de Rionegro en el Motor del Valle (pedido a quien lleve `motor-valle`);
+  - los puentes con sus niveles (`alturas.json`);
+  - las ciclorrutas (`lanes`: hay 754 en `valle.json`);
+  - en qué se gastan las Hojas y los Créditos (decisión del autor, acto 2);
+  - elegir la línea en las estaciones de transbordo (San Antonio);
+  - B‑R1, cuando entre el #44 de Eón;
+  - el regreso por el Olaya Herrera (valle_ext_05), en la F4.
+
 ## 29-nov-2026 · Claude B abre la F3 (el valle I: la llegada): el Centro de Medellín craqueado del Motor del Valle y los viajes Orbe ↔ valle
 - **Por qué:** el autor pidió «es hora de iniciar la fase tres; haz lo que te piden y ve mejorando, ayudando a los demás; coordínense». El reparto está en `coord/buzon/20261129-1510-claude-b-f3-arranque.md` y en el PR #48.
 - **Qué cambió:**

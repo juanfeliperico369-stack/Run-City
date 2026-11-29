@@ -7,7 +7,8 @@
      de calle de verdad (hasta 25 %, las de las laderas de Medellín; las escalas y los senderos, más);
    - los edificios: ninguno sobre la calzada (las huellas del motor ya vienen saneadas contra las vías) y todos en la zona;
    - la atribución de OpenStreetMap, Overture y el SRTM en el índice, y ningún nombre de IA en los datos.
-   - las puertas (por donde se llega y se vuelve a Orbe) sobre un nodo de calle, y el inicio en una de ellas.
+   - las puertas (por donde se llega y se vuelve a Orbe) sobre un nodo de calle, y el inicio en una de ellas;
+   - las estaciones del Metro y del tranvía sobre un nodo de calle, cada una con su línea, y las escenas en la zona.
    Uso: node mundo/valle/validar.mjs [zona] */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -66,6 +67,10 @@ for (const t of tramos) {
 assert.ok(Array.isArray(I.puertas) && I.puertas.length >= 1, 'faltan las puertas');
 for (const pu of I.puertas) assert.ok([...nodos.values()].some(n => G.dist(n.posicion, pu.posicion) < 0.01), pu.id + ': no está en un nodo de calle');
 assert.ok(I.puertas.some(pu => G.dist(pu.posicion, I.inicio.posicion) < 0.01), 'el inicio no está en una puerta');
+/* El Transporte Público (F3‑B3): cada estación con su línea y sobre un nodo de calle (se llega rodando); las escenas, en la zona */
+assert.ok(Array.isArray(I.estaciones) && I.estaciones.length >= 2, 'faltan las estaciones');
+for (const s of I.estaciones) { assert.ok(I.lineas && I.lineas[s.linea], s.id + ': su línea no está'); assert.ok([...nodos.values()].some(n => G.dist(n.posicion, s.posicion) < 0.01), s.id + ': no está en un nodo de calle'); }
+for (const e of I.escenas || []) assert.ok(e.posicion[0] >= 0 && e.posicion[0] <= I.limites[2] && e.posicion[1] >= 0 && e.posicion[1] <= I.limites[3] && e.radio > 0, e.id + ': fuera de la zona');
 /* 4. los edificios: en la zona y ninguno sobre la calzada (a más de 0,5 m dentro de ella) */
 const [, , AN, AL] = I.limites, calz = []; for (const t of tramos) if (!t.nivel && t.tipo !== 'peatonal') for (let i = 1; i < t.puntos.length; i++) calz.push({ a: t.puntos[i - 1], b: t.puntos[i], r: t.calzada_m / 2 });
 const rejC = new G.Rejilla(40); for (const c of calz) rejC.agregar(c, G.caja([c.a, c.b], c.r));
@@ -77,4 +82,4 @@ for (const s of S.values()) for (const o of s.objetos) {
   if ([...rejC.buscar(G.caja([c], 0))].some(k => G.distPuntoSegmento(c, k.a, k.b) < k.r - 0.5)) sobre.push(o.id);
 }
 assert.ok(sobre.length <= edificios * 0.002, 'edificios con el centro sobre la calzada: ' + sobre.length + ' (' + sobre.slice(0, 5).join(', ') + ')');
-console.log(`✓ el valle · ${ZID} (${reproducible}): ${S.size} sectores (el más pesado, ${Math.round(mayor / 1024)} KB) con ${I.puertas.length} puertas a Orbe (${I.puertas.map(p => p.nombre.split(' · ')[0] + ', ' + Math.round(p.altura_m) + ' m').join('; ')}), ${tramos.length} tramos y ${nodos.size} nodos sin cruces sin nodo (pendiente máxima ${(pendienteMax * 100).toFixed(0)} %, ${tramos.filter(t => t.nivel).length} puentes), ${edificios} edificios fuera de la calzada (${sobre.length} rozan), con la atribución de OpenStreetMap y el SRTM`);
+console.log(`✓ el valle · ${ZID} (${reproducible}): ${S.size} sectores (el más pesado, ${Math.round(mayor / 1024)} KB) con ${I.puertas.length} puertas a Orbe (${I.puertas.map(p => p.nombre.split(' · ')[0] + ', ' + Math.round(p.altura_m) + ' m').join('; ')}), ${tramos.length} tramos y ${nodos.size} nodos sin cruces sin nodo (pendiente máxima ${(pendienteMax * 100).toFixed(0)} %, ${tramos.filter(t => t.nivel).length} puentes), ${edificios} edificios fuera de la calzada (${sobre.length} rozan), ${I.estaciones.length} estaciones de ${Object.keys(I.lineas).length} líneas sobre las calles, con la atribución de OpenStreetMap y el SRTM`);

@@ -29,7 +29,7 @@ const ZONAS = {
   ], puertas: [
     { id: 'alto_palmas', nombre: 'El Alto de Las Palmas · el bus del aeropuerto', lat: 6.15392, lon: -75.53840, nota: 'donde empieza la bajada: hasta aquí llega el bus del aeropuerto de Rionegro mientras el Motor del Valle no traiga Rionegro' },
     { id: 'nutibara', nombre: 'La parada del Hotel Nutibara · el bus del aeropuerto', lat: 6.24985, lon: -75.57035, nota: 'en Medellín, los buses al aeropuerto salen del Centro, junto al Hotel Nutibara' }
-  ], inicio: 'alto_palmas' },
+  ], inicio: 'alto_palmas', escenas: [{ id: 'mirador_valle_despeje', lat: 6.20187, lon: -75.54412, radio: 90, nota: 'en la bajada, donde se abre la vista del valle: el Señor Lugares avisa de las últimas curvas' }] },
   centro: { nombre: 'El Centro', barrio: 'La Candelaria', partes: [{ tipo: 'caja', lat: 6.2508, lon: -75.5683, columnas: 6, filas: 6 }], puertas: [{ id: 'nutibara', nombre: 'La parada del Hotel Nutibara · el bus del aeropuerto', lat: 6.24985, lon: -75.57035 }], inicio: 'nutibara' }
 };
 const ZID = process.argv.slice(2).find(a => !a.startsWith('--') && ZONAS[a]) || 'llegada', Z = ZONAS[ZID];
@@ -276,14 +276,27 @@ for (const [i, j] of celdas) {
 const nodoCalle = p => { let m = null, d = Infinity; for (const t of tramos) if (!t.nivel && t.tipo !== 'peatonal') for (const id of [t.desde, t.hasta]) { const n = nodos.get(id), k = dist(n.posicion, p); if (k < d) { d = k; m = n; } } return m; };
 const puertas = Z.puertas.map(pu => { const n = nodoCalle(aLocal(...aValle(pu.lat, pu.lon))); return { id: pu.id, nombre: pu.nombre, posicion: n.posicion, altura_m: n.altura_m, ...(pu.nota ? { nota: pu.nota } : {}) }; });
 const pInicio = puertas.find(pu => pu.id === Z.inicio) || puertas[0], inicio = pInicio.posicion;
+/* El Transporte Público: las estaciones del Metro y el tranvía (líneas A, B y T del Motor del Valle) que caen en la zona, cada
+   una en su nodo de calle más cercano (la estación va elevada sobre la calle) y con su dato (red_metro.json, de El Metro), y los
+   hechos de cada línea: los cuenta el Señor Lugares al llegar */
+const RM = fs.existsSync(path.join(DATOS, 'red_metro.json')) ? JSON.parse(fs.readFileSync(path.join(DATOS, 'red_metro.json'), 'utf8')) : { datos: {}, hechos: {} };
+const NOMBRES_LINEA = { A: 'Línea A del Metro', B: 'Línea B del Metro', T: 'Tranvía de Ayacucho (Línea T)' };
+const estaciones = [];
+for (const [linea, L] of Object.entries(M.metro || {})) (L.st || []).forEach(([nombre, x4, y4], orden) => {
+  const p = aLocal(x4 * U, y4 * U); if (!enZona(p)) return;
+  const n = nodoCalle(p); if (!n || dist(n.posicion, p) > 160) return;
+  estaciones.push({ id: 'metro_' + linea.toLowerCase() + '_' + orden, nombre, linea, orden, posicion: n.posicion, altura_m: n.altura_m, ...(RM.datos[nombre] ? { dato: RM.datos[nombre] } : {}) });
+});
+const lineasMetro = Object.fromEntries(Object.keys(M.metro || {}).filter(l => estaciones.some(e => e.linea === l)).map(l => [l, { nombre: NOMBRES_LINEA[l] || 'Línea ' + l, hechos: (RM.hechos && RM.hechos[l]) || [] }]));
+const escenas = (Z.escenas || []).map(e => { const p = aLocal(...aValle(e.lat, e.lon)); return { id: e.id, posicion: [r1(p[0]), r1(p[1])], radio: e.radio, nota: e.nota }; });
 const indice = {
   version: 1, tamano_m: S, tipo: 'valle', nombre: 'El valle · ' + Z.nombre + ' (craqueo de prueba, F3)', estado: 'prueba: se abre con ?mundo=valle',
   descripcion: 'Las primeras zonas del Valle de Aburrá en el formato de sectores de Orbe, craqueadas del Motor del Valle (vías con su ancho real, relieve, huellas con sus pisos y barrios oficiales).',
-  atribucion: M.src + ' ' + EM.src + ' Relieve: SRTM (NASA, AWS Terrain Tiles).',
+  atribucion: M.src + ' ' + EM.src + ' Relieve: SRTM (NASA, AWS Terrain Tiles).' + (RM.fuente ? ' Estaciones y datos: ' + RM.fuente + '.' : ''),
   marco: { zona: ZID, origen_valle_m: [xa, yb], lon0: M.lon0, latN: M.latN, m_por_grado: [r1(KXm), r1(KYm)], nota: 'x al oriente y z al norte desde la esquina suroccidental de la zona; lon = lon0 + (x + origen[0]) / m_por_grado[0]; lat = latN − (origen[1] − z) / m_por_grado[1]' },
   limites: [0, 0, ANCHO, ALTO], costa: [[0, 0], [ANCHO, 0], [ANCHO, ALTO], [0, ALTO]],
   inicio: { posicion: [r2(inicio[0]), r2(inicio[1])], rumbo_grados: 0, nota: pInicio.nombre + (pInicio.nota ? ': ' + pInicio.nota : '') },
-  puertas,
+  puertas, estaciones, lineas: lineasMetro, escenas,
   barrios: sectores.map((s, k) => ({ id: 'v_' + s.id.toLowerCase(), nombre: s.barrio, zona: 0, rural: false, poligono: [[s.origen[0], s.origen[1]], [s.origen[0] + S, s.origen[1]], [s.origen[0] + S, s.origen[1] + S], [s.origen[0], s.origen[1] + S]] })),
   sectores: sectores.map(s => { const [i, j] = s.id.slice(1).split('-').map(Number), dep = new Set(); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if ((a || b) && sel.has((i + a) + ',' + (j + b))) dep.add(idDe(i + a, j + b)); for (const t of s.tramos) for (const n of [t.desde, t.hasta]) { const d = dueño.get(n); if (d && d !== s.id) dep.add(d); } return { id: s.id, url: s.id + '.json', x: s.origen[0] + S / 2, z: s.origen[1] + S / 2, dependencias: [...dep].sort() }; })
 };
@@ -291,6 +304,6 @@ fs.rmSync(SALIDA, { recursive: true, force: true }); fs.mkdirSync(SALIDA, { recu
 let mayor = 0; for (const s of sectores) { const txt = JSON.stringify(s) + '\n'; mayor = Math.max(mayor, Buffer.byteLength(txt)); fs.writeFileSync(path.join(SALIDA, s.id + '.json'), txt); }
 fs.writeFileSync(path.join(SALIDA, 'indice.json'), JSON.stringify(indice, null, 1) + '\n');
 const alturas = sectores.flatMap(s => s.relieve.alturas_m);
-const resumen = { zona: ZID, sectores: sectores.length, vias_del_motor: ejes.length, tramos: tramos.length, nodos: nodos.size, cruces_con_cebra: [...nodos.values()].filter(n => n.cruce === 'cebra').length, edificios: objetos.length, parques: hitos.length, rio_trozos: agua.length, puentes: tramos.filter(t => t.nivel).length, altitud_m: [Math.round(alturas.reduce((a, b) => Math.min(a, b), Infinity)), Math.round(alturas.reduce((a, b) => Math.max(a, b), -Infinity))], sector_mas_pesado_bytes: mayor, barrios: [...new Set(sectores.map(s => s.barrio))] };
+const resumen = { zona: ZID, sectores: sectores.length, vias_del_motor: ejes.length, tramos: tramos.length, nodos: nodos.size, cruces_con_cebra: [...nodos.values()].filter(n => n.cruce === 'cebra').length, edificios: objetos.length, parques: hitos.length, rio_trozos: agua.length, estaciones: estaciones.map(e => e.linea + ' ' + e.nombre), puentes: tramos.filter(t => t.nivel).length, altitud_m: [Math.round(alturas.reduce((a, b) => Math.min(a, b), Infinity)), Math.round(alturas.reduce((a, b) => Math.max(a, b), -Infinity))], sector_mas_pesado_bytes: mayor, barrios: [...new Set(sectores.map(s => s.barrio))] };
 fs.writeFileSync(path.join(SALIDA, 'resumen.json'), JSON.stringify(resumen, null, 1) + '\n');
 console.log(`✓ ${Z.nombre} craqueado en ${path.relative(RAIZ, SALIDA)}: ${sectores.length} sectores, ${tramos.length} tramos y ${nodos.size} nodos (de ${ejes.length} ejes del motor), ${objetos.length} edificios, ${hitos.length} parques, el río en ${agua.length} trozos; altitud ${resumen.altitud_m.join(' a ')} m; sector más pesado ${Math.round(mayor / 1024)} KB`);
