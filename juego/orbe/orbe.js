@@ -23,7 +23,7 @@ import { crearAmbiente } from '../../motor/src/mundo/ambiente.js';
 import { SonidoRodar } from '../../motor/src/sonido/rodar.js';
 import { guardian } from '../../motor/src/sonido/guardian.js';
 import { Calidad } from '../../motor/src/nucleo/calidad.js';
-import { crearIluminacion } from '../../motor/src/render/iluminacion.js';
+import { crearIluminacion, PERFIL_LUZ } from '../../motor/src/render/iluminacion.js';
 import { VEHICULOS, perfilVehiculo, radioVehiculo, admiteCarrera, conMotor, aPie } from './vehiculos.js';
 import { crearGaraje } from './garaje-3d.js';
 import { partida } from './partida.js';
@@ -57,7 +57,11 @@ export async function iniciar({ datos }) {
   /* la luz del motor (render/iluminacion.js): el sol con sombras que siguen al jugador, el rebote del cielo y el suelo, el tono
      fílmico, la niebla del aire y el cielo con degradado */
   const escena = new THREE.Scene();
-  luz = crearIluminacion({ renderer, escena }); luz.calidad(nivelLuz(calidad.valor));
+  const norteCorrecto = new URLSearchParams(location.search).get('norte') === 'correcto';
+  const marco = norteCorrecto ? new (await import('../../motor/src/mundo/marco-territorial.js')).MarcoTerritorial({norteCorrecto:true}) : null;
+  const mundoEscena = marco ? marco.raiz(THREE, escena) : escena;
+  const dir = PERFIL_LUZ.sol.direccion;
+  luz = crearIluminacion({ renderer, escena, ...(marco ? { perfil: {sol:{direccion:[dir[0],dir[1],-dir[2]]}} } : {}) }); luz.calidad(nivelLuz(calidad.valor));
   /* la calidad a gusto del jugador (flexibilidad, pedido del autor): automática (el regulador decide), o fija en alta
      (sombras de 2048), media (1024) o baja (sin sombras y menos resolución); se recuerda en este celular */
   const CALIDADES = [null, 'alta', 'media', 'baja'], RESOLUCION = { alta: Math.min(1.5, devicePixelRatio || 1), media: 1, baja: 0.7 };
@@ -71,12 +75,12 @@ export async function iniciar({ datos }) {
   const oc = crearOclusion(THREE);
   const mundo = new MundoSectores({ indice, paletas: colores, opcionesCarga: { baseURL: base, preferirBinario: true, tope: 24, concurrencia: 2 }, generico: genericoDeOrbe(ambiente),   /* la isla entera: 24 sectores de ~5 KB */
     alCrearMalla: (tipo, malla) => { if (tipo === 'edificio') oc.fantasma(malla); } });
-  escena.add(mundo.raiz, crearAmbiente(ambiente, topologia));
+  mundoEscena.add(mundo.raiz, crearAmbiente(ambiente, topologia));
   /* ---- la vida urbana del motor (Codex, #45): carros por los carriles viales, que respetan los semáforos (el mismo reloj
      de la carrera) y le ceden el paso al jugador; las bancas, los faroles, las señales y el adoquín de la Plaza de la
      Rotativa. El jugador no atraviesa ni los carros ni los muebles. ---- */
   let vida = null;
-  try { if (inventario) { vida = new VidaUrbana({ topologia, inventario, maxActores: 10 }); escena.add(vida.raiz); } } catch (e) { console.warn('Orbe sigue sin vida urbana:', e.message); vida = null; }
+  try { if (inventario) { vida = new VidaUrbana({ topologia, inventario, maxActores: 10, ...(marco ? {marco,raizModelos:escena} : {}) }); mundoEscena.add(vida.raiz); } } catch (e) { console.warn('Orbe sigue sin vida urbana:', e.message); vida = null; }
   const carriles = vida ? [...vida.red.carriles.values()].filter(c => c.ancho_m >= 1.8 && c.largo - 2 * c.transicion_m > 14) : [];
   const medios = carriles.map(c => muestraVial(c, c.largo / 2));
   let siguienteCoche = 0, coches = 0, vidaVisual = null;
@@ -92,12 +96,12 @@ export async function iniciar({ datos }) {
   const V = () => VEHICULOS[modo];
   const avatar = new THREE.Group(); let modelo = garaje.get(V().id); avatar.add(modelo); escena.add(avatar);
   const conSombra = o => o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
-  conSombra(avatar); if (vida) conSombra(vida.raiz);
+  conSombra(avatar); if (vida) { conSombra(vida.raiz); if(marco) conSombra(vida.coches.raiz); }
   let vuelo = 0, velVertical = 0, impulsos = 4, carrera = null, rama = null, choques = 0, listo = false, jugo = false, primerSuelo = true, estadoMundo = { listo: false };
 
   /* ---- la cámara, con los edificios cargados como obstáculos ---- */
   const threeCam = new THREE.PerspectiveCamera(50, 1, 0.3, 2000), obst = new Obstaculos(), troncos = new Obstaculos({ celda: 16 });
-  const cam = new Camara({ colisiones: obst, terreno: (x, z) => mundo.altura(x, z), aspecto: innerWidth / innerHeight });
+  const cam = new Camara({ colisiones: obst, terreno: (x, z) => mundo.altura(x, z), aspecto: innerWidth / innerHeight, norteCorrecto });
   let revisionObst = -1;
   function actualizarObstaculos() {
     if (mundo.revision === revisionObst) return; revisionObst = mundo.revision; obst.limpiar(); troncos.limpiar();
@@ -155,7 +159,7 @@ export async function iniciar({ datos }) {
     if (carrera) {
       /* la carrera de Run Scooter sobre la ciclorruta real: la palanca de lado (o una mitad de la pantalla en «avanza») cambia
          de carril, a la derecha de la pantalla; abajo, o las dos mitades, frena */
-      const k = pasoCarrera(red, carrera, { lateral: -(c.vector?.x || 0), freno: frenar || (c.vector?.y || 0) < -0.5 || !!c.vector?.freno, rama }, dt, perfilVehiculo(V()), bucle.t);
+      const k = pasoCarrera(red, carrera, { lateral: (norteCorrecto ? 1 : -1) * (c.vector?.x || 0), freno: frenar || (c.vector?.y || 0) < -0.5 || !!c.vector?.freno, rama }, dt, perfilVehiculo(V()), bucle.t);
       const p = posicionCarrera(red, k);
       const yPiso = piso(p.x, p.z, p.y);   /* la ciclorruta pegada al relieve (motor: lo que se ve es lo que se pisa) */
       if (yPiso !== undefined && !choca(p.x, p.y, p.z) && !atropella(p.x, p.y, p.z)) { carrera = k; estado = { ...estado, x: p.x, z: p.z, rumbo: p.rumbo, velocidad: k.velocidad, w: 0 }; y = Math.max(p.y, yPiso); if (!k.opciones.some(o => o.tramo === rama)) rama = null; }
@@ -223,15 +227,15 @@ export async function iniciar({ datos }) {
       else { y = yAnterior = h; anterior = { ...estado }; cam.colocar(objetivo()); }
       porValidar = false;
     } else if (listo && primerSuelo) { y = yAnterior = h; primerSuelo = false; cam.colocar(objetivo()); }
-    avatar.position.set(mezclar(anterior.x, estado.x, alfa), mezclar(yAnterior, y, alfa), mezclar(anterior.z, estado.z, alfa));
-    avatar.rotation.y = estado.rumbo;
-    const pose = cam.pose(alfa); aplicarPose(threeCam, pose); oc.actualizar(pose.oclusion);
+    const pAvatar = {x:mezclar(anterior.x, estado.x, alfa),y:mezclar(yAnterior, y, alfa),z:mezclar(anterior.z, estado.z, alfa)};
+    if (marco) marco.colocarModelo(avatar,pAvatar,estado.rumbo); else { avatar.position.set(pAvatar.x,pAvatar.y,pAvatar.z); avatar.rotation.y = estado.rumbo; }
+    const pose = cam.pose(alfa); aplicarPose(threeCam, pose,{marco}); oc.actualizar(marco ? marco.oclusion(pose.oclusion) : pose.oclusion);
     luz.seguir(avatar.position.x, avatar.position.y, avatar.position.z, threeCam);
     renderer.render(escena, threeCam); cuadros++;
     /* las medidas honestas de cada cuadro: la cámara dentro de un edificio y el jugador fuera de la pantalla */
     if (listo) {
       if (obst.contiene(pose.ojo, 0) !== null) medidas.dentro++;
-      const pr = proyectar(pose, { x: avatar.position.x, y: avatar.position.y + 0.9, z: avatar.position.z }, cam.aspecto);
+      const pr = proyectar(marco ? marco.pose(pose) : pose, { x: avatar.position.x, y: avatar.position.y + 0.9, z: avatar.position.z }, cam.aspecto);
       if (!(pr.prof > 0 && Math.abs(pr.x) < 1 && Math.abs(pr.y) < 1)) medidas.fuera++;
       if (pose.oclusion.activa) medidas.tapado++; medidas.cuadros++;
       const ahora = performance.now(); if (medidas.ultimo) { medidas.tiempos.push(ahora - medidas.ultimo); if (medidas.tiempos.length > 600) medidas.tiempos.shift(); } medidas.ultimo = ahora;
@@ -360,6 +364,7 @@ export async function iniciar({ datos }) {
     carrera: carrera ? { fase: carrera.fase, distancia: carrera.distancia, cruces: carrera.cruces, evento: carrera.evento, tramo: carrera.ruta.tramo, sem: carrera.sem, opciones: carrera.opciones.map(o => o.tramo), carril: carrera.carril } : null,
     distanciaUltima, crucesUltimos, salidaCarrera, sonido: sonido.activo, camara: cam.estado(), camYaw: cam.guinada, camZoom: cam.zoom, palanca: controles.tactil.vector(),
     cuadros, pasos: bucle.pasos, fallos: bucle.fallos || 0, calidad: calidad.valor, luz: luz.nivel, calidadFija, carga: estadoMundo, nivel: pisoInfo(estado.x, estado.z)?.nivel ?? null, obstaculos: obst.tamano, arboles: troncos.tamano, genericos: [...mundo.objetos()].filter(o => o.generico).length, fantasmas: oc.fantasmas, drawCalls: renderer.info.render.calls, triangulos: renderer.info.render.triangles,
+    orientacion: {norteCorrecto, raizZ:mundoEscena.scale.z, avatarZ:avatar.position.z, modeloDet:avatar.matrixWorld.determinant(), traficoDet:vida?.coches.raiz.matrixWorld.determinant()??null},
     ajustes: ajustes.valores, ambiente: { rio: true, mar: true, puente: true },
     vida: vida ? { carros: vida.actual.actores.length, creados: coches, cruces: vida.actual.cruces, visibles: vidaVisual?.coches?.visibles ?? 0, muebles: vidaVisual?.muebles ?? 0, senales: vidaVisual?.senales?.estados?.length ?? 0, adoquin: vidaVisual?.adoquin ?? 0, suelo: { ...sueloVida }, posiciones: vida.actual.actores.map(a => [a.id, Math.round(a.x * 10) / 10, Math.round(a.z * 10) / 10]) } : null, medidas: { cuadros: medidas.cuadros, dentro: medidas.dentro, fuera: medidas.fuera, tapado: medidas.tapado } }),
     tiempos: () => [...medidas.tiempos], reiniciarMedidas: () => { medidas.cuadros = medidas.dentro = medidas.fuera = medidas.tapado = 0; medidas.tiempos = []; medidas.ultimo = 0; } };

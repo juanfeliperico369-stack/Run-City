@@ -15,6 +15,7 @@ import { HITOS } from '../../comun/modelos/hitos.js';
 import { texturaFachada, texturaSuelo } from './texturas.js';
 import { armarEdificio } from '../../comun/modelos/arquitectura.js';
 import { indexarSectores } from './indice-sectores.js';
+import { RegistroSectorial, dependenciasDirectas, nodosDisponibles } from './registro-sectorial.js';
 
 const Zs = z => -z;
 export function dentro(p, pol) { let r = false; for (let i = 0, j = pol.length - 1; i < pol.length; j = i++) { const a = pol[i], b = pol[j]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) r = !r; } return r; }
@@ -134,7 +135,7 @@ export class MundoOrbe {
     Object.assign(this, { escena, zonas, base, radio });
     this.raiz = new THREE.Group(); this.raiz.name = 'Orbe'; escena.add(this.raiz);
     this.sectores = new Map(); this.datos = new Map(); this.pendientes = new Set(); this.colaConstruir = [];
-    this.nodos = new Map();
+    this.nodos = new Map(); this.registro = new RegistroSectorial(); this.revisionObs = 0; this.nObs = 0; this._sectorConstruyendo = null; this._reintentos = new Map();
     const fach = texturaFachada();
     this.mat = {
       terreno: materialSuelo(texturaSuelo()),
@@ -153,7 +154,7 @@ export class MundoOrbe {
     this.stats = { construidos: 0, triangulos: 0, ms: 0 };
   }
   async iniciar() {
-    const r = await fetch(this.base + 'indice.json'); this.indice = await r.json();
+    const r = await fetch(this.base + 'indice.json'); if (!r.ok) throw Error('Índice de Orbe: '+r.status); this.indice = await r.json();
     this.barrios = this.indice.barrios || [];
     this.idx = indexarSectores(this.indice, ANCHO_SECTOR);   // los sectores del índice, sin suponer 6 × 4 (Orbe II)
     return this.indice;
@@ -209,7 +210,7 @@ export class MundoOrbe {
     return false;
   }
   _celda(x, zs) { return Math.floor(x / 40) * 1000 + Math.floor(zs / 40); }
-  _agregar(rej, obj, x0, z0, x1, z1) { for (let i = Math.floor(x0 / 40); i <= Math.floor(x1 / 40); i++) for (let j = Math.floor(z0 / 40); j <= Math.floor(z1 / 40); j++) { const k = i * 1000 + j; let l = rej.get(k); if (!l) rej.set(k, l = []); l.push(obj); } }
+  _agregar(rej, obj, x0, z0, x1, z1) { this.registro.agregar(this._sectorConstruyendo, rej, obj, x0, z0, x1, z1); }
   /* la red vial cargada como grafo: los nodos (id → [x, z]) y, por nodo, sus tramos hacia los vecinos con sus puntos */
   grafoVial() {
     const ady = new Map(), pos = new Map();
@@ -271,11 +272,13 @@ export class MundoOrbe {
   actualizar(x, zs, presupuestoMs = 9) {
     const t0 = performance.now();
     const quiero = this.indice.sectores.map(s => ({ s, d: Math.hypot(s.x - x, s.z - zs) })).filter(o => o.d < this.radio + 360).sort((a, b) => a.d - b.d);
-    for (const { s } of quiero) if (!this.datos.has(s.id) && !this.pendientes.has(s.id) && this.pendientes.size < 3) this._pedir(s.id);
+    // Primero el sector próximo y sus dependencias directas; sin cargar una cadena transitiva de toda la isla.
+    const solicitados = dependenciasDirectas(this.idx.porId, quiero.map(o=>o.s.id));
+    for (const id of solicitados) if (!this.datos.has(id) && !this.pendientes.has(id) && this.pendientes.size < 3 && (this._reintentos.get(id)||0) <= t0) this._pedir(id).catch(()=>{ this._reintentos.set(id,performance.now()+8000); });
     for (const { s, d } of quiero) {
       const conDecorado = d < 560;
       const hecho = this.sectores.get(s.id);
-      if (this.datos.has(s.id) && (!hecho || (conDecorado && !hecho.decorado))) {
+      if (this.datos.has(s.id) && nodosDisponibles(this.datos.get(s.id),this.nodos) && (!hecho || (conDecorado && !hecho.decorado))) {
         this._construir(s.id, conDecorado);
         if (performance.now() - t0 > presupuestoMs) break;
       }
@@ -293,26 +296,38 @@ export class MundoOrbe {
   async asegurar(x, zs) {
     const id = this.idSector(x, zs);
     const cerca = this.indice.sectores.filter(s => Math.hypot(s.x - x, s.z - zs) < 520).map(s => s.id);
-    await Promise.all([id, ...cerca].filter(Boolean).map(k => this._pedir(k)));
-    for (const k of new Set([id, ...cerca])) if (k && !this.sectores.has(k)) this._construir(k, true);
+    const iniciales=[...new Set([id,...cerca].filter(Boolean))];
+    await Promise.all(dependenciasDirectas(this.idx.porId,iniciales).map(k=>this._pedir(k)));
+    for (const k of iniciales) if (!this.sectores.has(k)) {
+      if (!nodosDisponibles(this.datos.get(k),this.nodos)) throw Error('Sector con nodos viales faltantes: '+k);
+      this._construir(k,true);
+    }
   }
   _pedir(id) {
     if (this.datos.has(id)) return Promise.resolve(this.datos.get(id));
     if (this._promesas?.[id]) return this._promesas[id];
     this._promesas = this._promesas || {};
     this.pendientes.add(id);
-    return (this._promesas[id] = fetch(this.base + id + '.json').then(r => r.json()).then(s => { this.datos.set(id, s); for (const n of s.nodos) this.nodos.set(n.id, n); this.pendientes.delete(id); return s; }).catch(e => { this.pendientes.delete(id); delete this._promesas[id]; throw e; }));
+    const url=this.idx.porId.get(id)?.url; if (!url) {this.pendientes.delete(id);return Promise.reject(Error('Sector desconocido: '+id));}
+    return (this._promesas[id] = fetch(this.base + url).then(r => {if(!r.ok)throw Error('Sector '+id+': '+r.status);return r.json();}).then(s => {if(s.id!==id||!Array.isArray(s.nodos)||!Array.isArray(s.tramos))throw Error('Sector inválido: '+id); this.datos.set(id,s); for(const n of s.nodos)this.nodos.set(n.id,n); this._reintentos.delete(id);return s;}).finally(()=>{this.pendientes.delete(id);delete this._promesas[id];}));
   }
   _liberar(id) {
     const g = this.sectores.get(id); if (!g) return;
     g.traverse(o => { if (o.isMesh && o.geometry && !o.userData.compartida) o.geometry.dispose(); });
     this.raiz.remove(g); this.sectores.delete(id);
+    this.registro.borrar(id); this.nObs-=g.userData.obstaculos||0; this.revisionObs++;
+    this.stats.triangulos=Math.max(0,this.stats.triangulos-(g.userData.tri||0));
+    this.semaforos=this.semaforos.filter(s=>s.sector!==id);
+    for (const [k,f] of this.faroles) if (f[4]===id) this.faroles.delete(k);
+    this.aspas=this.aspas.filter(a=>a.parent!==g);
   }
   /* ---- armar un sector ---- */
   _construir(id, conDecorado) {
     const t0 = performance.now(), s = this.datos.get(id);
     const viejo = this.sectores.get(id); if (viejo) this._liberar(id);
     const g = new THREE.Group(); g.name = 'sector:' + id;
+    this._sectorConstruyendo=id;
+    try {
     const zonaDe = (x, zs) => this.zonaEn(x, zs);
     /* 1. el relieve */
     {
@@ -394,7 +409,7 @@ export class MundoOrbe {
       const especiales = [];
       for (const o of s.objetos) {
         const caja = [Math.min(...o.huella.map(p => p[0])), Math.min(...o.huella.map(p => p[1])), Math.max(...o.huella.map(p => p[0])), Math.max(...o.huella.map(p => p[1]))];
-        this._agregar(this.rejObs, { huella: o.huella, base: o.base_m, alto: o.altura_m, caja, id: o.id }, caja[0], caja[1], caja[2], caja[3]); this.nObs = (this.nObs || 0) + 1;
+        this._agregar(this.rejObs, { huella: o.huella, base: o.base_m, alto: o.altura_m, caja, id: o.id }, caja[0], caja[1], caja[2], caja[3]);
         if (o.hito && (HITOS[o.id] || o.id.startsWith('molino') || o.id.startsWith('hangar'))) { especiales.push(o); continue; }
         /* el deco tropical de Brisamar (Orbe II, O2‑B3): pañete en tonos pastel de mar y de fruta, con la azotea clara */
         const zona = zonaDe(...o.huella[0]), opciones = o.estilo === 'deco_tropical' ? PASTEL : [zona.escenario[3], zona.via[1], zona.escenario[2], zona.via[3]], tinte = rgb(opciones[hash(o.id) % opciones.length]);
@@ -430,11 +445,21 @@ export class MundoOrbe {
     g.decorado = conDecorado;
     /* los fantasmas (lo que tapa al jugador, a 0,28) solo hacen falta cerca: el corte está entre la cámara y el jugador */
     g.userData.fantasmas = g.children.filter(c => c.material === this.mat.fantasma || c.material === this.mat.planoFantasma);
-    this.raiz.add(g); this.sectores.set(id, g);
+    this.raiz.add(g); this.sectores.set(id,g);
+    g.userData.obstaculos=s.objetos.length; this.nObs+=g.userData.obstaculos; this.revisionObs++;
     this.stats.construidos++;
     let tri = 0; g.traverse(o => { if (o.isMesh && !o.userData.compartida) tri += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; }); this.stats.triangulos = [...this.sectores.values()].reduce((s2, x) => s2 + (x.userData.tri || 0), 0) + tri; g.userData.tri = tri;
     g.userData.ms = performance.now() - t0;
     return g;
+    } catch(e) {
+      if(this.sectores.has(id)) this._liberar(id); else {
+        this.registro.borrar(id); this.semaforos=this.semaforos.filter(s=>s.sector!==id);
+        for(const [k,f] of this.faroles)if(f[4]===id)this.faroles.delete(k);
+        this.aspas=this.aspas.filter(a=>a.parent!==g);
+        g.traverse(o=>{if(o.isMesh&&o.geometry&&!o.userData.compartida)o.geometry.dispose();});
+      }
+      throw e;
+    } finally { this._sectorConstruyendo=null; }
   }
   _tramosDeNodo(id) { const out = []; for (const s of this.datos.values()) for (const t of s.tramos) if (t.desde === id || t.hasta === id) out.push(t); return out; }
   _discontinua(out, p3, color, dy = 0.118) {
@@ -522,7 +547,7 @@ export class MundoOrbe {
     const modelo = (nombre, zona, arg) => { const k = nombre + ':' + zona.id + ':' + (arg ?? ''); let gg = cache.get(k); if (!gg) { const f = CIUDAD[nombre]; if (!f) return null; gg = f(arg).geometria({ paleta: zona.escenario }); cache.set(k, gg); } return gg; };
     const libreDeVias = (x, zs, m) => { for (const t of s.tramos) for (let i = 1; i < t.puntos.length; i++) if (distSeg([x, zs], t.puntos[i - 1], t.puntos[i]).d < t.ancho_m / 2 + m) return false; return true; };
     const libreDeCalzada = (x, zs, m) => { for (const t of s.tramos) { const mitad = t.red === 'vial' && Number.isFinite(t.calzada_m) ? t.calzada_m / 2 : t.ancho_m / 2; for (let i = 1; i < t.puntos.length; i++) if (distSeg([x, zs], t.puntos[i - 1], t.puntos[i]).d < mitad + m) return false; } return true; };
-    const poner = (nombre, x, zs, ry, zona, arg, k = 1) => { const gg = modelo(nombre, zona, arg); if (!gg) return; const h = this.superficie(x, zs, 0).h; if (nombre === 'poste') this.faroles.set(Math.round(x) + ',' + Math.round(zs), [x, h, zs, ry]); const M = new THREE.Matrix4().makeRotationY(ry).scale(new THREE.Vector3(k, k, k)).setPosition(x, h, Zs(zs)); geoms.push(transformada(gg, M)); };
+    const poner = (nombre, x, zs, ry, zona, arg, k = 1) => { const gg = modelo(nombre, zona, arg); if (!gg) return; const h = this.superficie(x, zs, 0).h; if (nombre === 'poste') this.faroles.set(Math.round(x) + ',' + Math.round(zs), [x, h, zs, ry, s.id]); const M = new THREE.Matrix4().makeRotationY(ry).scale(new THREE.Vector3(k, k, k)).setPosition(x, h, Zs(zs)); geoms.push(transformada(gg, M)); };
     const elegir = lista => { let tot = 0; for (const it of lista) tot += it[1]; let v = r() * tot; for (const it of lista) { v -= it[1]; if (v <= 0) return it[0]; } return lista[0][0]; };
     /* a lo largo de las calles: árboles, postes y bancas del decorado del barrio, sobre el andén */
     for (const t of s.tramos) {

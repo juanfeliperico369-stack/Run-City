@@ -1,9 +1,11 @@
 name: Orbe II · contrato territorial
 on:
   pull_request:
-    paths: ['mundo/orbe/expansion-v2/**','mundo/orbe/ciudad/**','juego/src/**','juego/pruebas/orbe-ii.mjs','comun/**','.github/workflows/orbe-ii.yml']
+    paths: ['mundo/orbe/**','juego/**','motor/**','comun/**','herramientas/**','pruebas/**','.github/workflows/orbe-ii.yml']
   push:
-    branches: ['ia/eon/orbe-ii-republica-insular']
+    branches: ['main','ia/eon/orbe-ii-republica-insular']
+    paths: ['mundo/orbe/**','juego/**','motor/**','comun/**','herramientas/**','pruebas/**','.github/workflows/orbe-ii.yml']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -23,6 +25,12 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 22}
       - run: node mundo/orbe/expansion-v2/validar-mundo.mjs
+      - run: node mundo/orbe/expansion-v2/inventario.mjs "$RUNNER_TEMP/inventario-orbe-ii.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: inventario-orbe-ii
+          path: ${{ runner.temp }}/inventario-orbe-ii.json
+          if-no-files-found: error
   # y en el navegador: el guardado aparte, Brisamar, el viaje al muelle y la vuelta (?mundo=orbe-ii, sin teletransportes)
   navegador:
     runs-on: ubuntu-latest
@@ -44,4 +52,49 @@ jobs:
           name: capturas-orbe-ii
           path: capturas-orbe-ii/
           retention-days: 14
+          if-no-files-found: ignore
+
+  paquete:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Guardado y paquete de publicación
+        run: |
+          node juego/pruebas/guardado-orbe-ii.mjs
+          node herramientas/construir-orbe.mjs build-orbe
+      - name: Chromium y Playwright
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright@1.56.1
+          navegador="$(command -v chromium || command -v google-chrome || command -v google-chrome-stable)"
+          echo "MC_CHROMIUM=$navegador" >> "$GITHUB_ENV"
+      - name: Paquete completo sin red, Brisamar y actualización PWA
+        run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node pruebas/orbe-offline.mjs build-orbe
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: run-city-orbe-ii-candidato
+          path: build-orbe/
+          retention-days: 14
+  recorrido-largo:
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright@1.56.1
+          navegador="$(command -v chromium || command -v google-chrome || command -v google-chrome-stable)"
+          echo "MC_CHROMIUM=$navegador" >> "$GITHUB_ENV"
+      - name: Capital y pueblo ida y vuelta sin teletransporte
+        run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/orbe-ii.mjs capturas-orbe-ii-largo --largo
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: orbe-ii-recorrido-largo
+          path: capturas-orbe-ii-largo/
           if-no-files-found: ignore

@@ -13,13 +13,15 @@ import {IndicadoresCruce,permisoSemaforo} from '../render/semaforos.js';
 import {crearAdoquin,exclusionesViales} from '../render/adoquin.js';
 
 export class VidaUrbana{
- constructor({topologia,inventario,maxActores=16}){
+ constructor({topologia,inventario,maxActores=16,marco=null,raizModelos=null}){
   if(!inventario||inventario.version!==1||!Array.isArray(topologia)||!Array.isArray(inventario.piezas)||!Array.isArray(inventario.semaforos))throw RangeError('Inventario urbano inválido');
+  if(marco?.signo===-1&&!raizModelos)throw new TypeError('Los carros reflejados necesitan una raíz de escena sin reflejo');
   this.red=crearCarrilesViales(topologia);this.sim=new RedTrafico(this.red,{maxActores});this.plan=new RutasViales(this.red);
   this.raiz=new THREE.Group();this.raiz.name='Vida urbana';this.inventario=inventario;this.tramos=topologia.flatMap(s=>s.tramos);
-  this.coches=new CapaTrafico({tope:maxActores});this.muebles=new MobiliarioUrbano();this.senales=new IndicadoresCruce(this.red.nodos,inventario.semaforos);
+  this.coches=new CapaTrafico({tope:maxActores,marco});this.muebles=new MobiliarioUrbano();this.senales=new IndicadoresCruce(this.red.nodos,inventario.semaforos);
   this.muebles.cargar(inventario.piezas);
-  this.raiz.add(this.coches.raiz,this.muebles.raiz,this.senales.raiz);
+  this.raiz.add(this.muebles.raiz,this.senales.raiz);
+  (raizModelos||this.raiz).add(this.coches.raiz);
   this.obstaculos=[...this.muebles.huellas(),...this.senales.huellas()];
   this.adoquin=null;this.sector=null;this.actual=this.sim.estado();this.reloj=0;this.cerrada=false;
  }

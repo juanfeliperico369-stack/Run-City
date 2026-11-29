@@ -19,6 +19,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as G from '../diseno/geo.mjs';
+import { incorporarCircuito } from './ciclovia-brisamar.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const SALIDA = path.resolve(process.argv[2] || path.join(AQUI, 'ciudad'));
@@ -414,6 +415,7 @@ for (const c of T.sectores) {
   if (leg) s.objetos = s.objetos.filter(o => { if (o.id.startsWith('o2') || o.hito || !estorba(o.huella)) return true; resumen.edificios_de_hoy_quitados.push(o.id); return false; });
   sectores.push(s);
 }
+resumen.ciclovia_brisamar = incorporarCircuito(sectores);
 /* ============ 5. El índice, el resumen y la salida ============ */
 const vecinos = c => T.sectores.filter(o => o.estado !== 'mar' && Math.abs(o.columna - c.columna) <= 1 && Math.abs(o.fila - c.fila) <= 1 && o.id !== c.id).map(o => o.id);
 const indice = {

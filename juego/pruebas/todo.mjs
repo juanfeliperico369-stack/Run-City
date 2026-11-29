@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const raiz = fileURLToPath(new URL('../..', import.meta.url));
-const pasos = ['contenido', 'modelos', 'arquitectura', 'indice', 'guardado-orbe-ii', 'arcade', 'orbe'].map(n => ['juego/pruebas/' + n + '.mjs']);
+const pasos = ['contenido', 'modelos', 'arquitectura', 'indice', 'registro-sectorial', 'camara-territorial', 'trafico-principal', 'diagnostico', 'inicio-carrera', 'guardado-orbe-ii', 'arcade', 'orbe'].map(n => ['juego/pruebas/' + n + '.mjs']);
 let hayNavegador = false;
 try { createRequire(import.meta.url).resolve('playwright'); hayNavegador = true; } catch (e) { /* sin Playwright: se salta la prueba del navegador y se dice */ }
 /* Orbe II (la expansión de Eón, prototipo de Claude B): el mundo armado es reproducible y cumple el plano */

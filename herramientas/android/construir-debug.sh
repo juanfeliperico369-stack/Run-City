@@ -12,6 +12,7 @@ if [[ -e "$aqui/www" ]]; then
 fi
 cd "$raiz"
 node herramientas/construir-orbe.mjs "$aqui/www"
+python3 -B "$aqui/preparar-entrada.py" "$aqui/www"
 touch "$aqui/www/.run-city-generado"
 cd "$aqui"
 ./node_modules/.bin/cap sync android

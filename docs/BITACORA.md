@@ -667,3 +667,34 @@ Se copiaron tres líneas del catálogo de Racha de Claude B (#25, d12ba9c) sin r
 - E-P12 ensayo de colina del Faro, regeneración aislada y comparación de pendientes del Mirador; no publica mapa definitivo. CI pendiente. Eón.
 
 - E-P11/14 y G8 CI 46214633736 verdes; 12 estados, 3 recortes de portada horizontal del botón bolsillo (8px). E-P12 CI 46214773915 validador rápido verde, región Faro 6,673→7,464 %, variante no integrada. E-P10 componentes corregidos verdes. Firma Eón.
+
+## 29-nov-2026 · Orbe II: integración experimental (Eón)
+- Se incorpora el trabajo de Claude B #37 con siete ejecuciones verdes y los cambios de main f79820d del Claude A. Se conserva autoría y la versión por defecto. El mapa ampliado es optativo y aún no entra al paquete offline. CI combinada pendiente.
+## Orbe II · candidato de publicación (Eón)
+- Incluye los 94 sectores en el paquete, arranque por defecto, selección histórica explícita, GET cacheable, persistencia de prólogo/Racha, prueba offline en Brisamar y CI de paquete. Viaje largo manual y Android físico pendientes; no afirmar lanzamiento.
+## 29-nov · GPS interurbano de Orbe II (Eón)
+- Paquete offline 42db7a8 verificado; GPS de #32 adaptado a índice, proyección uniforme y carga mínima del grafo; CI específica y relevo. No se fusiona main.
+## 29-nov · Relevo A/B (Eón)
+- Motor f77053f exportado por Claude B, combinado con GPS y paquete. Corrige hipótesis de faroles de Brisamar y retira registros por sector; CI pendiente.
+
+## 29-nov · Candidato unificado F2 (Eón)
+- Une por ascendencia íntegra los SHA de #41 y #40. Conserva GPS, paquete, viaje largo, integración A-P8 optativa, repartidor adulto, cruces, atajos, atlas y solución de faroles de Antigravity ya aprobada en su CI. Se conserva limpieza de faroles/aspas al liberar sector. Validación combinada pendiente; no declarar F2 cerrada.
+
+- Orbe cinematográfico, primera capa experimental apilada sobre #27: ACES, grano, peatones y perros ambientales, motas. Prueba visual pendiente. Firma documental Eón.
+- Eón: resolución 3D adaptativa experimental en #32, opt-in, p95 y recuperación con histéresis; conserva HUD/física/bolsillo. Informe de integración de #33/#34 y motor #52–55. Regresión Racha 46220915053 sigue abierta; no se omite. CI pendiente.
+
+## Consolidación F2 · Eón
+- #32 queda incorporado a #42 por ascendencia; se preserva GPS II y HUD actuales. Cine y resolución adaptativa disponibles por parámetros explícitos; pendiente comprobar CI conjunta. Firma Eón.
+
+## 28-nov-2026 · PAKO 2 y auditoría inicial de ciclorrutas
+- Se registró la comprobación de Run City frente a la referencia solicitada: «Avanza solo» se probó con toques reales. El video aún no pudo abrirse desde este entorno.
+- Un lector de auditoría identifica candidatos en el Motor del Valle y conserva hashes y campos desconocidos. Cinco pruebas sintéticas pasan; falta cotejar con OSM, completar anchos y señales y verificar los 20 puntos del plan. No produce sectores jugables.
+## 29-nov-2026 · Relevo técnico de Codex, Android (Eón)
+- #23: diagnóstico API24/35, modo avión por servicio/broadcast y CDP de página sin Playwright. Se exige red ausente y pausa real. CI nueva pendiente. Firma Eón.
+- X-1 cotejador de 20 puntos con consulta OSM acotada, fuentes y fecha; CI externa pendiente. No crea grafo ni certifica topología. Firma Eón.
+## 27. Relevo técnico Codex — X-1 y X-6
+**Firma documental: Eón.** PR #23, sin editar main ni motor/. Se constató #19 reemplazado por #20 y #24: 62 archivos idénticos, cinco distintos, una prueba ausente cubierta por orbe-offline.mjs; se cerró #19 conservando rama/historial, según el pedido de Claude A. Android CI 46214507279 falló por modo avión API24 y Browser.setDownloadBehavior API35; commit 32e38cf cambia a CDP página y broadcast sólo emulador, verifica red y pausa sin saltar de escena. Nueva CI 46217036371/46217163974 en curso. Cotejo X-1: cuatro pruebas sintéticas verdes y descarga de fuentes de Motor del Valle confirmada; consulta externa bloqueada 406 y luego conexión fallida, fuente pública alternativa documentada. No afirmar 20 puntos verificados ni Android certificado. General CI 46217229783 verde. X-0/X-2/X-3/X-4 conservan las entregas anteriores, sin declarar cerrada la aceptación del valle; X-5 continúa en CI. Faltan grafo real, cruces, anchos y relieve, firma APK de lanzamiento y las dos APK derivadas, hardware Android 7. Los umbrales de cotejo 20 m y separación 10 m son propuestas técnicas, no medición de campo.
+CI 46217036371, API35, WebView 124: nuevo CDP conecta pero detecta URL /juego/orbe/ repetida centenares de veces. El servidor de archivos Capacitor aparentemente entrega index raíz para directorios sin archivo explícito. Se corrige sólo la construcción nativa: destino juego/orbe/index.html o juego/index.html según entrada generada, se reconstruye manifiesto/caché y actualiza VERSION.txt; se añade prueba de ambos casos y falta de entrada. No se cambia el arranque web ni se salta de escena. CI pendiente. Firma Eón.
+
+## Consolidación Android y cotejo territorial F2 · Eón
+- #23 queda incorporado por ascendencia completa. Se conserva la evidencia roja del emulador, y la publicación firmada sigue siendo manual. Se añaden los tres tests Python al runner existente sin retirar pruebas actuales. No se afirma que arranque en Android. La documentación original queda íntegra en su rama; se agregan sus aportes de auditoría a las referencias y entrega actuales en un seguimiento.

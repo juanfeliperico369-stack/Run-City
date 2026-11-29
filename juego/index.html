@@ -73,7 +73,8 @@
     </div>
     <button id="p-ajustes" class="b48 esquina" aria-label="Ajustes">⚙</button>
     <p class="nota">Creado y dirigido por el autor, con asistencia de herramientas de IA.</p>
-    <a id="p-motor" class="enlace" href="orbe/">Ver la isla con tráfico (escena del motor) →</a>
+    <button id="p-diagnostico" class="b48">Informe de prueba</button>
+    <a id="p-motor" hidden class="enlace" href="orbe/">Banco técnico del motor →</a>
   </div>
 </div>
 
@@ -84,8 +85,8 @@
   </div>
 </div>
 
-<div id="carga" class="capa"><div class="tarjeta"><h1>Run City</h1><p id="carga-texto">Cargando Orbe…</p><div class="barra"><i id="carga-barra"></i></div></div></div>
+<div id="carga" class="capa"><div class="tarjeta"><h1>Run City</h1><p id="carga-texto">Cargando Orbe…</p><div class="barra"><i id="carga-barra"></i></div><button id="carga-reintentar" hidden class="b48">Reintentar</button></div></div>
 
-<script type="module" src="./src/principal.js"></script>
+<script src="../comun/compatibilidad.js" data-entrada="./src/principal.js"></script>
 </body>
 </html>

@@ -48,11 +48,28 @@ if (pesados.length) fallar('sectores de más de 200 KB: ' + pesados.join(', '));
 copiar(path.join(RAIZ, 'motor'), path.join(SALIDA, 'motor'));
 copiar(path.join(RAIZ, 'juego'), path.join(SALIDA, 'juego'), r => !/^(pruebas|herramientas)\//.test(r) && !r.endsWith('.gitkeep'));
 for (const d of ['comun', 'contenido', path.join('mundo', 'orbe', 'ciudad')]) copiar(path.join(RAIZ, d), path.join(SALIDA, d), r => !r.endsWith('.gitkeep') && !r.endsWith('.md'));
+/* 4b. Orbe II es el mundo principal del paquete. Sólo los datos reproducibles, sin fuentes ni pruebas.
+   El índice histórico se conserva para abrir ?mundo=orbe y recuperar la versión anterior. */
+const EXP = path.join('mundo','orbe','expansion-v2','ciudad');
+const expandido = JSON.parse(fs.readFileSync(path.join(RAIZ,EXP,'indice.json'),'utf8'));
+if (expandido.sectores.length !== 94 || expandido.limites.join(',') !== '0,0,5500,4500') fallar('Índice de Orbe II inesperado');
+const esperados = new Set(['indice.json', ...expandido.sectores.map(s => s.url)]);
+if (esperados.size !== expandido.sectores.length + 1) fallar('Índice de Orbe II duplicado');
+for (const url of esperados) {
+  if (!/^[A-Za-z0-9-]+[.]json$/.test(url)) fallar('Ruta de sector inválida: ' + url);
+  const f = path.join(RAIZ, EXP, url);
+  if (!fs.existsSync(f) || fs.statSync(f).size > 200000) fallar('Sector de Orbe II ausente o pesado: ' + url);
+}
+copiar(path.join(RAIZ, EXP), path.join(SALIDA, EXP), r => esperados.has(r));
+const principalHtml = path.join(SALIDA,'juego','index.html');
+fs.writeFileSync(principalHtml,fs.readFileSync(principalHtml,'utf8').replace('</head>','<meta name="run-city-mundo" content="orbe-ii">\n</head>'));
+console.log('Orbe II incluida: '+expandido.sectores.length+' sectores en el mundo principal.');
 /* 5. la portada: entra directo al juego (juego/, la escena de Claude B con la portada de EMSAY, el prólogo, la racha y la
    carrera; pedido del autor del 28-nov: «ver cómo va realmente el juego»). La escena del motor (juego/orbe/) se abre desde
    la portada del juego y sus pruebas van a su dirección. Abajo, la versión armada, por si la redirección tarda. */
 let commit = 'desconocido'; try { commit = execFileSync('git', ['-C', RAIZ, 'rev-parse', '--short', 'HEAD']).toString().trim(); } catch { /* sin git */ }
 const motor = JSON.parse(fs.readFileSync(path.join(RAIZ, 'motor', 'VERSION.json'), 'utf8')).commit;
+fs.writeFileSync(principalHtml,fs.readFileSync(principalHtml,'utf8').replace('</head>', '<meta name="run-city-build" content="'+commit+'">\n</head>'));
 fs.writeFileSync(path.join(SALIDA, 'index.html'), `<!doctype html><html lang="es-CO"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Run City</title><link rel="icon" href="data:,"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0E6378">
 <meta http-equiv="refresh" content="0; url=juego/"><style>body{margin:0;display:grid;place-items:center;align-content:center;gap:12px;height:100vh;background:#0E6378;color:#FAF8F5;font:600 18px system-ui,sans-serif}a{color:#FFD166}small{color:#a9d3dc;font-weight:500;font-size:13px}</style></head>

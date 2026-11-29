@@ -28,7 +28,7 @@ let browser;
 try{
   browser=await chromium.launch({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader'],...(process.env.MC_CHROMIUM?{executablePath:process.env.MC_CHROMIUM}:{})});
   const context=await browser.newContext({viewport:{width:412,height:860},isMobile:true,hasTouch:true});
-  const base=`http://127.0.0.1:${server.address().port}`, page=await context.newPage();
+  const base=`http://127.0.0.1:${server.address().port}`; let page=await context.newPage();
   const errores=[];page.on('pageerror',e=>errores.push(String(e)));
   /* la escena del motor (juego/orbe/); la raíz abre el juego (juego/) y se prueba abajo, sin red */
   await page.goto(base+'/demo/juego/orbe/');
@@ -42,6 +42,11 @@ try{
   });
   assert.ok(info.claves.includes('/demo/juego/orbe/index.html'));
   assert.ok(info.claves.includes('/demo/datos/orbe/indice.json'));
+  const ext='/demo/mundo/orbe/expansion-v2/ciudad/';
+  const sectores=JSON.parse(await readFile(join(raiz,'mundo/orbe/expansion-v2/ciudad/indice.json'),'utf8')).sectores;
+  assert.equal(sectores.length,94);
+  assert.ok(info.claves.includes(ext+'indice.json'));
+  assert.ok(sectores.every(s=>info.claves.includes(ext+s.url)),'todos los sectores expandidos en caché');
   assert.ok(info.claves.some(x=>x.endsWith('.rcs')));
   assert.ok(info.claves.includes('/demo/manifest.webmanifest'));
   assert.ok(info.claves.includes('/demo/icono-192.png')&&info.claves.includes('/demo/icono-512.png'));
@@ -57,6 +62,34 @@ try{
   await page.goto(base+'/demo/');
   await page.waitForFunction(()=>window.RUN_CITY?.listo===true,undefined,{timeout:90000});
   assert.ok(new URL(page.url()).pathname==='/demo/juego/','la raíz abre el juego');
+  assert.equal(await page.evaluate(()=>window.RUN_CITY.mundo),'orbe-ii','el paquete abre la isla ampliada sin red');
+  /* El guardado inicial de prueba se sitúa en Brisamar: se prueba la carga offline y movimiento local,
+     no se cuenta como viaje desde la capital. La ranura histórica no cambia. */
+  const viejo=JSON.stringify({paginas:7,pos:[1350,1099],prologoVisto:true});
+  await page.evaluate(v=>{localStorage.setItem('runcity.v1',v);},viejo);
+  // Cerrar primero la página activa, pues pagehide guarda su estado. Sembrar desde otra página del mismo origen.
+  const preparador=await context.newPage();await preparador.goto(base+'/demo/juego/');
+  await preparador.waitForFunction(()=>window.RUN_CITY?.listo===true,undefined,{timeout:90000});
+  await page.close();
+  await preparador.close();
+  const brisamar=await context.newPage();
+  brisamar.on('pageerror',e=>errores.push(String(e)));
+  await brisamar.addInitScript(()=>{if(!sessionStorage.getItem('orbe-sembrado')){sessionStorage.setItem('orbe-sembrado','1');localStorage.setItem('runcity.v1.orbe-ii',JSON.stringify({paginas:8,pos:[4610,3620],prologoVisto:true,prologo:{mision:0,paso:0,contador:0,terminado:true},vehiculo:'foot',comprados:['foot'],ajustes:{manejo:'libre',sonido:false}}));}});
+  await brisamar.goto(base+'/demo/juego/');
+  await brisamar.waitForFunction(()=>window.RUN_CITY?.listo===true&&window.RUN_CITY.estado().barrioNombre==='Brisamar',undefined,{timeout:90000});
+  const e0=await brisamar.evaluate(()=>window.RUN_CITY.estado());
+  assert.equal(e0.paginas,8);
+  await brisamar.locator('#p-jugar').tap();
+  await brisamar.waitForFunction(()=>!window.RUN_CITY.estado().pausa,undefined,{timeout:30000});
+  await brisamar.keyboard.down('KeyW');
+  try{await brisamar.waitForFunction(p=>{const s=window.RUN_CITY.estado();return Math.hypot(s.x-p.x,s.z-p.z)>1;},e0,{timeout:30000});}finally{await brisamar.keyboard.up('KeyW');}
+  assert.equal(await brisamar.evaluate(()=>window.RUN_CITY.estado().fallos),0);
+  assert.equal(await brisamar.evaluate(()=>localStorage.getItem('runcity.v1')),viejo);
+  await brisamar.close();
+  // Recuperar la página usada por la prueba de actualización de caché.
+  const nuevaPagina=await context.newPage();await nuevaPagina.goto(base+'/demo/juego/');
+  await nuevaPagina.waitForFunction(()=>window.RUN_CITY?.listo===true,undefined,{timeout:90000});
+  page=nuevaPagina;page.on('pageerror',e=>errores.push(String(e)));
   await context.setOffline(false);
   const monitor=await context.newPage();await monitor.goto(base+'/monitor');
   const html=join(raiz,'juego/orbe/index.html');

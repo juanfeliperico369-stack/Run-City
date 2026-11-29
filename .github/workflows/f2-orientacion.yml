@@ -1,0 +1,45 @@
+name: F2 · integración A-P8 de la escena real
+on:
+  pull_request:
+    paths: ['juego/orbe/**','pruebas/orbe-jugable.mjs','herramientas/traer-motor.mjs','.github/workflows/f2-orientacion.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  orientacion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Motor City candidato fijado por SHA
+        uses: actions/checkout@v4
+        with:
+          repository: juanfeliperico369-stack/motorcity
+          ref: ca7897da7b0d5a5951b3a0ba3981224f2f253950
+          path: motorcity-candidato
+          persist-credentials: false
+      - name: Exportar con la herramienta oficial y comprobar
+        run: |
+          node herramientas/traer-motor.mjs --comprobar
+          cp motor/VERSION.json "$RUNNER_TEMP/motor-candidato-version.json"
+          node herramientas/traer-motor.mjs --desde motorcity-candidato
+          node herramientas/traer-motor.mjs --comprobar
+          node --input-type=module -e 'import fs from "node:fs"; import assert from "node:assert/strict"; const a=JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+"/motor-candidato-version.json")),b=JSON.parse(fs.readFileSync("motor/VERSION.json")); assert.equal(a.commit,b.commit); assert.deepEqual(a.archivos,b.archivos); console.log("Motor candidato coincide byte a byte con exportador oficial");'
+          node herramientas/construir-orbe.mjs build/orbe
+      - name: Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright@1.56.1
+          navegador="$(command -v chromium || command -v google-chrome || command -v google-chrome-stable)"
+          echo "MC_CHROMIUM=$navegador" >> "$GITHUB_ENV"
+      - name: Escena del motor, con norte correcto y controles reales
+        run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" MC_NORTE=correcto MC_CAPTURAS="$RUNNER_TEMP/capturas" node pruebas/orbe-jugable.mjs build/orbe
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas-orientacion
+          path: ${{ runner.temp }}/capturas
+          if-no-files-found: ignore

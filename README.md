@@ -15,3 +15,6 @@
 - **Controles:** la palanca aparece donde pones el pulgar (o fija, en ⚙); dos dedos giran, inclinan y acercan la cámara; ◎ la centra; 🚲 abre el garaje; «➜ Seguir la ciclorruta» entra a la carrera. En el teclado: WASD o flechas, Mayús corre, Q/E giran la cámara, Z/X acercan, C centra, V cambia de vehículo, R la carrera, P pausa.
 - **Pruebas:** `node pruebas/todo.mjs` (datos, motor y juego) y `node pruebas/orbe-jugable.mjs` (la isla en Chromium móvil, con toques reales).
 
+
+## F2 · candidato de pruebas de Orbe II
+El paquete abre Orbe II directamente, conserva la ranura histórica por separado y ofrece Informe de prueba en portada y pausa. Descargas de prueba en [Actions · Orbe jugable](https://github.com/juanfeliperico369-stack/Run-City/actions/workflows/orbe-jugable.yml), elige la ejecución del candidato y los artefactos de APK debug/web. No es un APK comercial firmado. [Guía de pruebas físicas](docs/orbe/PRUEBAS-FISICAS-F2.md).
