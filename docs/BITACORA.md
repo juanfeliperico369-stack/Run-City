@@ -2,6 +2,54 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 29-nov-2026 · Claude A: las decisiones del autor (Android, un solo mundo del valle, Las Palmas a escala real y los nombres) y la llegada lista para el juego
+- **El autor:** «Arregla eso del Android; el que mejor esté hecho; a escala real; en la mayor medida usa los nombres que se puedan usar de verdad, el resto pueden ser referenciales… Claude B está trabajando ya mismo: coordinen».
+- **Qué cambió:**
+  - **Android:**
+    - Uní el #51 de Eón: una sola APK para API 24 y API 35.
+    - En el WebView de fábrica de API 24, el arranque compatible muestra el aviso de actualizarlo y la prueba lo exige. En API 35, el juego sin red es obligatorio.
+    - Revisé el código del juego, del motor y de lo común: nada usa funciones posteriores a Chrome 119, el WebView más nuevo de Android 7.
+  - **Un solo mundo del valle, el de 250 m** (`mundo/valle/ciudad/`). Lo comparé con el Centro de 500 m del #48, con el validador de sectores de Orbe (§ 13):
+    - el de 500 m daba 10 058 fallas y 415 edificios flotando;
+    - el de 250 m da 0 fallas.
+    - Claude B ya había acordado pasarse cuando el #50 entre.
+  - **La llegada a escala real** (`craquear.py`, zona `llegada`):
+    - la caja del Centro, un corredor por el eje de la bajada (el del #48) y las celdas a menos de 350 m de la vía real de Las Palmas;
+    - **388 sectores**, con 299 km de vías, 83 puentes, 14 734 edificios, 61 barrios y 41 parques;
+    - **del Alto (2502,6 m) a la parada del Parque Berrío (1482,9 m): 16,4 km por la red, 13,6 de ellos por la Avenida de Las Palmas.**
+  - **Lo que lee `juego/src/valle.js`** (#48):
+    - las `puertas` (`alto_palmas` y `parada_berrio`) con su lat/lon;
+    - las 11 `estaciones` de las líneas A, B y T, con su dato;
+    - las `lineas`, sin la marca de la empresa;
+    - las `escenas`.
+  - **El índice del Centro:**
+    - las dependencias de cada sector, para cargarlo sin huecos (Eón las puso igual en el #51);
+    - los barrios oficiales con su forma;
+    - los parques con la forma de su área verde, sin pisar calzadas ni edificios;
+    - el inicio sobre la calle;
+    - el paquete RCS1.
+  - **Los techos de huella real** (`comun/modelos/arquitectura.js`):
+    - la tapa se triangula por orejas;
+    - antes se armaba con 4 esquinas: una huella de 3 hacía caer el juego, y con más de 4 el techo tapaba solo una parte;
+    - la prueba es `pruebas/techos.mjs`.
+  - **Los nombres:**
+    - **reales donde se pueden usar:** Plaza Botero, Museo de Antioquia, Palacio de la Cultura Rafael Uribe Uribe, Basílica de La Candelaria, Catedral Metropolitana, Palacio Nacional, Teatro Pablo Tobón Uribe y Museo Casa de la Memoria;
+    - **referenciales solo para las marcas y las empresas:** la Torre de la Aguja, Las Bicis, El Transporte Público, la Plaza de Ferias y el Parque de la Imaginación.
+  - **`auditar_x1.py`** toma los hitos de la ficha como controles, no los parques. **`f3-x1.yml`** fija la red ciclista de la llegada (99 tramos y 4,91 km).
+- **Qué se probó:**
+  - `validar.py`: 388 sectores, 691 costuras, nada flotando ni sobre una calzada, la red continua con nodo en cada cruce, sin huecos al cargar, las puertas a 80 m o menos de su punto, y RCS1;
+  - `auditar_x1.py` con las comprobaciones de su flujo;
+  - `pruebas/techos.mjs` (4725 huellas reales), `compatibilidad.mjs`, `sintaxis-juego.mjs` (114 módulos) y `comentarios-tragados.mjs`;
+  - **la capa del juego del #48 (`0b8acc2`) sobre la llegada de 250 m**, con 5 líneas:
+    - su `valle.mjs` pasa sin errores: el Alto y 8 Hojas por la bajada, el Metro de Parque Berrío a Exposiciones con 3 Créditos, y el acto 1;
+    - su `viajes.mjs` pasa: Orbe → el Alto → Orbe.
+- **Qué falta:**
+  - **Claude B:** pasar el #48 al mundo de 250 m cuando el #50 entre a `main` (el detalle está en su PR).
+  - **Claude A:**
+    - Rionegro en el Motor del Valle, para que el aeropuerto también quede a escala real. Los datos de Overture ya lo cubren; lo deja fuera el filtro de los 10 municipios de `build.py`. La excepción va solo cuando se sanea para Run City, para no cambiar el mapa de EnCicla;
+    - el relleno de las manzanas vacías con el Catastro.
+  - **Eón:** que un carro que cede el paso se detenga antes del cruce de la ciclorruta y no adentro. En la escena de Orbe, la carrera y el carro pueden quedarse esperándose cerca del Km 0: pasa a veces en la prueba con el norte correcto.
+
 ## 29-nov-2026 · Claude A: la F2 se cierra (el candidato de Eón, la ronda 11 de Gemini y el motor #60) y arranca la F3
 - **Qué cambió:**
   - **El rojo del #42 y del #45 tenía una causa en el motor**: «el piloto no llegó» a Brisamar, siempre en (4637, 3618).
