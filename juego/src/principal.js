@@ -81,8 +81,12 @@ async function iniciar() {
   const enValle = indice.tipo === 'valle';
   if (enValle && mundo.mar) mundo.mar.visible = false;
   const campoPos = MUNDOS[mundoId]?.campoPos || 'pos';   // cada mundo guarda su lugar (pos en Orbe, posValle en el valle)
-  const inicio = guardado[campoPos] || (enValle ? indice.inicio.posicion : prologo.inicio.posicion);
-  await mundo.asegurar(inicio[0], inicio[1]);
+  const defecto=enValle?indice.inicio.posicion:prologo.inicio.posicion;
+  let inicio=guardado[campoPos]||defecto;if(!mundo.idSector(...inicio))inicio=defecto;
+  await mundo.asegurar(...inicio);
+  if(mundo.agua(...inicio)&&!mundo.superficie(...inicio).puente){inicio=defecto;await mundo.asegurar(...inicio);}
+  // Una partida antigua puede estar dentro de la huella de la terminal. Resolver antes de mostrar la portada.
+  inicio=mundo.resolver(inicio[0],inicio[1],.45,mundo.superficie(...inicio).h);
   /* el ambiente (el día y la noche, el tiempo y las luces de verdad) y la vida (palomas, gaviotas y partículas) */
   const ambiente = new Ambiente({ escena, sol, hemi, mundo, calidad, hora: guardado.hora, semilla: 7 });
   ambiente.camara = camara3; ambiente.ajustar(guardado.ajustes);
