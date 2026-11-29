@@ -40,7 +40,7 @@ ZONAS = {   # cajas alineadas a 250 m (x0, z0, x1, z1)
 }
 # los 9 hitos de la ficha del Centro (docs/zonas/centro.md, G-4), con su nombre limpio (sin marcas) y su coordenada verificada
 HITOS_CENTRO = [   # (id, nombre limpio, tipo, lat, lon, alto de la ficha en m: «Alto MC4», de motorcity/docs/sitios/sitios.json)
-    ('torre_aguja', 'Torre de la Aguja', 'edificio', 6.250136, -75.566060, 150),
+    ('torre_aguja', 'Edificio Coltejer', 'edificio', 6.250136, -75.566060, 175),
     ('palacio_cultura', 'Palacio de la Cultura', 'edificio', 6.251705, -75.568210, 24),
     ('plaza_esculturas', 'Plaza de las Esculturas', 'plaza', 6.251829, -75.568199, 0),
     ('museo_centro', 'Museo del Centro', 'edificio', 6.252403, -75.569144, 20),
@@ -392,6 +392,8 @@ def main():
                     o = max(dentro, key=lambda o: shapely.Polygon(o['huella']).area)
                     o.update({'uso': 'hito', 'hito': True, 'nombre': nombre})
                     if o['altura_fuente'] != 'medida' and alto_ficha: o.update({'altura_m': float(alto_ficha), 'pisos': max(1, round(alto_ficha / 3.5)), 'altura_fuente': 'ficha G-4'})
+                    if ident == 'torre_aguja':
+                        o.update({'modelo_hito': 'coltejer', 'altura_m': 175, 'pisos': 36, 'altura_fuente': 'medida'})
                     h['huella'] = o['huella']; h['altura_m'] = o['altura_m']
                 else: h['nota'] = 'sin huella a menos de 25 m: por medir'
             hitos.append(h)

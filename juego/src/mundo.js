@@ -12,6 +12,7 @@ import { THREE } from './motor.js';
 import { Malla, materialPlano, unir, transformada, rgb } from '../../comun/modelos/malla.js';
 import { CIUDAD } from '../../comun/modelos/ciudad.js';
 import { HITOS } from '../../comun/modelos/hitos.js';
+import {HITOS_VALLE,marcoHito} from '../../comun/modelos/hitos-valle.js';
 import { texturaFachada, texturaSuelo } from './texturas.js';
 import { armarEdificio } from '../../comun/modelos/arquitectura.js';
 import { indexarSectores } from './indice-sectores.js';
@@ -410,7 +411,7 @@ export class MundoOrbe {
       for (const o of s.objetos) {
         const caja = [Math.min(...o.huella.map(p => p[0])), Math.min(...o.huella.map(p => p[1])), Math.max(...o.huella.map(p => p[0])), Math.max(...o.huella.map(p => p[1]))];
         this._agregar(this.rejObs, { huella: o.huella, base: o.base_m, alto: o.altura_m, caja, id: o.id }, caja[0], caja[1], caja[2], caja[3]);
-        if (o.hito && (HITOS[o.id] || o.id.startsWith('molino') || o.id.startsWith('hangar'))) { especiales.push(o); continue; }
+        if (o.hito && (HITOS_VALLE[o.modelo_hito] || HITOS[o.id] || o.id.startsWith('molino') || o.id.startsWith('hangar'))) { especiales.push(o); continue; }
         /* el deco tropical de Brisamar (Orbe II, O2‑B3): pañete en tonos pastel de mar y de fruta, con la azotea clara */
         const zona = zonaDe(...o.huella[0]), opciones = o.estilo === 'deco_tropical' ? PASTEL : [zona.escenario[3], zona.via[1], zona.escenario[2], zona.via[3]], tinte = rgb(opciones[hash(o.id) % opciones.length]);
         const techo = o.estilo === 'deco_tropical' ? rgb('#efe9dc') : mezclar(rgb(zona.escenario[1]), [0.5, 0.5, 0.5], 0.3);
@@ -428,6 +429,12 @@ export class MundoOrbe {
       /* los hitos con su propio modelo */
       const geoms = [];
       for (const o of especiales) {
+        if(HITOS_VALLE[o.modelo_hito]){
+          const f=marcoHito(o.huella);if(!f)continue;
+          const modelo=HITOS_VALLE[o.modelo_hito](f.ancho,f.fondo,{lod:0});
+          const mat=new THREE.Matrix4().makeRotationY(f.rumbo).setPosition(f.cx,o.base_m,Zs(f.cz));
+          geoms.push(transformada(modelo.geometria({paleta:zonaDe(f.cx,f.cz).escenario}),mat));continue;
+        }
         const hp = o.huella, cx = hp.reduce((s2, p) => s2 + p[0], 0) / hp.length, cz = hp.reduce((s2, p) => s2 + p[1], 0) / hp.length;
         /* el frente del hito (hacia dónde mira su entrada) define el giro; ancho y fondo salen de la huella */
         const F = { sur: [0, -1], norte: [0, 1], este: [1, 0], oeste: [-1, 0] }[o.frente || 'sur'], P = [F[1], -F[0]];

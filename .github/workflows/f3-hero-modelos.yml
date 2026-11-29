@@ -1,0 +1,16 @@
+name: F3 · primeros modelos hero
+on:
+  pull_request:
+    paths: ['comun/modelos/hitos-valle.js','juego/src/mundo.js','juego/pruebas/hitos-valle.mjs','mundo/valle/ciudad/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  modelos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: node juego/pruebas/hitos-valle.mjs
+      - run: python3 mundo/tuberia/valle/validar.py mundo/valle/ciudad
