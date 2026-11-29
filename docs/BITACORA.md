@@ -2,6 +2,65 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 29-nov-2026 · Claude B ayuda a terminar el trabajo del Claude A: el motor con «avanza» en la escena de Orbe, A‑P9 y el plan del espejo
+- **Qué cambió:**
+  - **`motor/` trae motorcity `5b855ec`** (#50: el esquema «avanza» y el pulso musical de Codex). Era el siguiente paso del Claude A en su sexta revisión.
+  - **`juego/orbe/`:** el botón «Vehículo» de Opciones recorre directo, manubrio y «avanza solo».
+  - **motorcity #53:**
+    - `pasoArcade` baja suave por encima del máximo en vez de lanzar error (A‑P9);
+    - el plan exacto del espejo del mapa (A‑P8) está en `docs/motor-v6/A-P8-espejo-del-mapa.md`.
+  - El relevo al Claude A (`coord/buzon/20261129-0300-claude-b-relevo-al-claude-a.md`) y las peticiones quedan al día.
+  - **La CI del juego:** el piloto de la prueba del navegador ahora mide su límite en tiempo del juego (los pasos de 60 Hz del bucle) y no en el reloj de la pared. Con la escena más detallada, la CI dibujaba tan lento que en 150 s reales el juego avanzaba unos 40 s y el piloto no llegaba al aro. El reloj de la pared queda como tope (3 veces el límite) y el trabajo `juego` sube de 15 a 30 min.
+  - **motorcity #53:** la comprobación «Chromium móvil y público simulado» falla en `pruebas/historieta.mjs` (G5‑01, la vista Historieta del motor anterior). Falla igual en `main` desde el 24‑nov, así que no es del PR. Se explicó en el PR y en el relevo.
+- **Qué se probó:**
+  - `pruebas/orbe-jugable.mjs` (36, con los tres esquemas);
+  - las pruebas del motor en motorcity (`fisica`, `sensacion`, `verificar`, `bucle`, `sectores`, `relevo-sectores`, `camara` y `entrada`);
+  - `pruebas/todo.mjs` y `traer-motor --comprobar` (5b855ec).
+- **Qué falta (para el Claude A):**
+  - unir el #27 y el #53;
+  - el espejo según el plan;
+  - traer el motor del #53 y quitar `vTope`.
+
+## 29-nov-2026 · Claude B: la portada de revista, edificios bien construidos, el día y la noche, la vida de Orbe, las estrellas y la Racha de bolsillo
+- **Qué cambió:**
+  - **Las interfaces:**
+    - la portada es una revista de EMSAY, en papel y tinta: la fecha y la hora de Orbe, la ficha del repartidor con rango, vehículo, barras, páginas, estrellas y récord, y cinco modos;
+    - la versión armada (web, PWA y APK) abre directo el juego.
+  - **La arquitectura** (`comun/modelos/arquitectura.js`):
+    - el cimiento y el zócalo llegan hasta el terreno: antes 233 edificios flotaban en las lomas;
+    - la planta baja no tiene ventanas: locales con vitrina y toldo, cortinas metálicas con aviso, portones con escalón y aplique, garajes, jardineras y murales;
+    - cornisa, pisos, pretil con tanque y cuarto de máquinas, o tejado de barro en las casas;
+    - los detalles se dibujan solo cerca: 227 000 triángulos y 55 llamadas de dibujo.
+  - **El ambiente** (`juego/src/ambiente.js`):
+    - el día de 24 min, con la luna y las estrellas;
+    - de noche se encienden las ventanas, las vitrinas, los apliques, 3 faroles con luz de verdad y la farola del vehículo;
+    - nublado, llovizna (más en la tarde) y neblina (en la madrugada);
+    - la hora y el tiempo se eligen en los ajustes.
+  - **La vida** (`juego/src/vida.js`): palomas que vuelan al acercarse, gaviotas en la costa, papelitos que rebotan y polvo al caer y al frenar.
+  - **Las estrellas como prestigio de Orbe** (decisión del autor): se ganan con logros y se gastan en el vestuario de prestigio del garaje. La billetera de Orbe muestra las páginas y las estrellas.
+  - **La Racha de bolsillo:** la racha en 2D, con el norte arriba, y con píxeles. Al terminar vuelve el 3D.
+  - **Los terrenos más creíbles y los árboles** (pedido del autor del 29‑nov):
+    - el suelo con detalle: hojas de pasto, grano y florecitas repetidos en coordenadas del mundo a tres escalas;
+    - el suelo urbano lleva un 25 % de vegetación;
+    - el pasto y las flores en 3D con viento alrededor del repartidor (`vegetacion.js`, 2 llamadas de dibujo);
+    - andenes con sardinel alrededor de los 2264 edificios;
+    - ninguna cara al revés (se veían oscuras);
+    - árboles rediseñados: frondoso, samán, guayacanes amarillo y rosado, y mango, más pino, palmera y veranera.
+  - **El mando vuelve al Claude A:** `coord/buzon/20261129-0300-claude-b-relevo-al-claude-a.md`.
+  - **Los documentos:**
+    - el estado del proyecto, con quién hizo qué y hasta dónde aspirar: `docs/ESTADO-DEL-PROYECTO.md`;
+    - las peticiones nuevas: `docs/peticiones/2026-11-29-ronda-siguiente.md`;
+    - GTA San Andreas como meta técnica en `docs/REFERENCIAS.md`.
+- **Qué se probó:**
+  - `juego/pruebas/todo.mjs`, con la arquitectura de los 2264 edificios: ninguna ventana en planta baja y ninguno flota. La prueba del navegador incluye la noche, la llovizna, las estrellas, el vestuario, la Racha de bolsillo y las palomas;
+  - `pruebas/todo.mjs`;
+  - las 4 pruebas de la escena del motor sobre la versión armada. La prueba sin conexión comprueba que la raíz abre el juego sin red.
+- **Qué falta:**
+  - medir en un Android 7 de verdad (E‑P9);
+  - subir al motor el ambiente y la arquitectura (A‑P10 y A‑P11) y arreglar el espejo (A‑P8);
+  - las actividades de Run Scooter en Orbe (B‑P9);
+  - activar Pages.
+
 ## 28-nov-2026 · Claude A: sexta revisión — Orbe con vida urbana, reintenta sin recargar, y vuelve la prueba de las dos instalaciones
 - **Qué cambió:**
   - **Unidos y publicados:**

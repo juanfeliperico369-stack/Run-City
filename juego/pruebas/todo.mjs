@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const raiz = fileURLToPath(new URL('../..', import.meta.url));
-const pasos = ['contenido', 'modelos', 'arcade', 'orbe'].map(n => ['juego/pruebas/' + n + '.mjs']);
+const pasos = ['contenido', 'modelos', 'arquitectura', 'arcade', 'orbe'].map(n => ['juego/pruebas/' + n + '.mjs']);
 let hayNavegador = false;
 try { createRequire(import.meta.url).resolve('playwright'); hayNavegador = true; } catch (e) { /* sin Playwright: se salta la prueba del navegador y se dice */ }
 if (hayNavegador && !process.argv.includes('--sin-navegador')) pasos.push(['juego/pruebas/navegador.mjs']);

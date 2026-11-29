@@ -15,7 +15,8 @@ const X = m => '×' + String(m).replace('.', ',');
 const entregas = n => n + (n === 1 ? ' entrega' : ' entregas');
 
 export class Racha {
-  constructor({ escena, mundo, jugador, hud, sonido, guardado, coleccionables, config, semilla = Date.now(), alPausa = () => {}, alGuardar = () => {} }) {
+  constructor({ escena, mundo, jugador, hud, sonido, guardado, coleccionables, config, semilla = Date.now(), alPausa = () => {}, alGuardar = () => {}, alFiesta = () => {} }) {
+    this.alFiesta = alFiesta;   // los papelitos que saltan (vida.js): recoger, entregar y asegurar
     Object.assign(this, { escena, mundo, jugador, hud, sonido, guardado, coleccionables, cfg: config, alPausa, alGuardar });
     this.r = azar(semilla); this.activa = false; this.fase = 'inactiva'; this.aros = {}; this.flechas = {};
     if (!guardado.racha) guardado.racha = { record: 0, partidas: 0, tutorial: false };
@@ -93,12 +94,12 @@ export class Racha {
     if (this.fase === 'recoger' && llega(this.A)) {
       this.fase = 'entregar'; this._quitarAro('recoger'); this._quitarAro('buzon'); this._quitarFlecha('buzon'); this.buzon = null;
       this.B = this._punto(this.A, this.cfg.distancia_entrega_m, [aqui]); this._aro('entregar', this.B);
-      this.hud.avisar('¡Lote recogido! Llévalo al aro dorado'); this.sonido.tocar('gift');
+      this.hud.avisar('¡Lote recogido! Llévalo al aro dorado'); this.sonido.tocar('gift'); this.alFiesta(12);
     } else if (this.fase === 'entregar' && llega(this.B)) {
       this.entregas++; const g = Math.round(this.cfg.paginas_base * this.multiplicador); this.bote += g;
       const T = this.cfg.tiempo_por_entrega_s; this.reloj += T[Math.min(this.entregas - 1, T.length - 1)];
       this.nivel = Math.min(this.nivel + 1, this.cfg.multiplicadores.length - 1);
-      this._quitarAro('entregar'); this.sonido.tocar('deliver'); this.hud.avisar('¡Entrega ' + this.entregas + '! +' + g + ' páginas en juego');
+      this._quitarAro('entregar'); this.sonido.tocar('deliver'); this.alFiesta(30); this.hud.avisar('¡Entrega ' + this.entregas + '! +' + g + ' páginas en juego');
       this.fase = 'elegir'; this._elegir();
     }
     this._dibujar(dt);
@@ -137,7 +138,7 @@ export class Racha {
     if (asegurada) { this.guardado.paginas += ganado; if (record) R.record = ganado; }
     this.resultado = { asegurada, motivo, entregas: this.entregas, ganado, perdido: asegurada ? 0 : this.bote, record };
     this.activa = false; this.fase = 'fin'; this.hud.mision(null);
-    this.sonido.tocar(asegurada ? 'rank' : 'dmiss'); this.alGuardar();
+    this.sonido.tocar(asegurada ? 'rank' : 'dmiss'); if (asegurada) this.alFiesta(40); this.alGuardar();
     const titulo = asegurada ? (record ? '¡Racha asegurada · récord!' : '¡Racha asegurada!') : motivo === 'cierre' ? 'Cierre de edición' : 'Racha terminada';
     const texto = asegurada ? `Aseguraste <b>${ganado} páginas</b> con ${entregas(this.entregas)}.` : `Se perdieron <b>${this.bote} páginas</b> sin asegurar (${entregas(this.entregas)}).`;
     const c = this.hud.abrirPanel(titulo, `<p>${texto}</p><p class="d">Tu récord: ${R.record} páginas aseguradas en una racha.</p><div class="lista"><button id="r-otra" class="b56 primario">Otra racha</button><button id="r-seguir" class="b48">Seguir explorando</button></div>`, () => this.alPausa(false));

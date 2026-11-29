@@ -19,7 +19,7 @@ export class Hud {
     this.alCerrarPanel = null;
   }
   mostrar(si) { $('hud').hidden = !si; }
-  billetera(e) { $('m-paginas').textContent = fmt(e.paginas); $('m-hojas').textContent = fmt(e.hojas); $('m-creditos').textContent = fmt(e.creditos); }
+  billetera(e) { $('m-paginas').textContent = fmt(e.paginas); $('m-estrellas').textContent = fmt(e.estrellas || 0); $('m-hojas').textContent = fmt(e.hojas); $('m-creditos').textContent = fmt(e.creditos); }
   lugar(barrio, rumboRad) {
     const n = barrio ? barrio.nombre : 'Orbe';
     if (n !== this._barrio) { this._barrio = n; $('barrio').textContent = n; }
@@ -73,21 +73,40 @@ export class Hud {
   abrirPanel(titulo, html, alCerrar = null) { $('panel-titulo').textContent = titulo; $('panel-cuerpo').innerHTML = html; $('panel').hidden = false; this.alCerrarPanel = alCerrar; return $('panel-cuerpo'); }
   cerrarPanel() { $('panel').hidden = true; const f = this.alCerrarPanel; this.alCerrarPanel = null; if (f) f(); }
   get panelAbierto() { return !$('panel').hidden; }
-  garaje(catalogo, estado, alElegir) {
-    const html = '<p class="d">Versión de prueba de la fase F1: todos los vehículos se pueden probar. El precio va en páginas de revista.</p><div class="lista">' + catalogo.vehiculos.map(v => {
+  /* vestuario (opcional): { items: [{ id, nombre, cat, color, precio }], estrellas, comprados, puestos, alComprar(id), alPoner(id) }:
+     el vestuario de prestigio de Orbe, que se paga con estrellas (decisión del autor del 28‑nov) */
+  garaje(catalogo, estado, alElegir, vestuario = null) {
+    const CAT = { casco: 'casco', ropa: 'ropa', pintura: 'pintura', piel: 'piel', pelo: 'pelo' };
+    const prest = vestuario && vestuario.items.length ? '<div class="prestigio"><h3>★ Vestuario de prestigio · tienes ' + fmt(vestuario.estrellas) + ' estrellas</h3><p class="d">Las estrellas se ganan con logros en Orbe (páginas perdidas, pistas, misiones, rachas y carreras) y solo se gastan aquí.</p><div class="lista">' + vestuario.items.map(it => {
+      const tiene = vestuario.comprados.includes(it.id), puesto = vestuario.puestos.includes(it.id);
+      const boton = puesto ? '<button class="b48" disabled>Puesto</button>' : tiene ? `<button class="b48" data-poner="${it.id}">Poner</button>` : `<button class="b48 primario" data-comprar="${it.id}"${vestuario.estrellas < it.precio ? ' disabled' : ''}>★ ${it.precio}</button>`;
+      return `<div class="ficha"><span class="t"><i class="muestra" style="background:${esc(it.color || '#ccc')}"></i>${esc(it.nombre)}</span>${boton}<span class="d">${CAT[it.cat] || it.cat}${tiene ? ' · tuyo' : ''}</span></div>`;
+    }).join('') + '</div></div>' : '';
+    const html = prest + '<p class="d">Versión de prueba de la fase F1: todos los vehículos se pueden probar. El precio va en páginas de revista.</p><div class="lista">' + catalogo.vehiculos.map(v => {
       const vel = typeof v.mundo_abierto.velocidad_m_s === 'number' ? Math.round(v.mundo_abierto.velocidad_m_s * 3.6) + ' km/h' : 'camina 13 · corre 25 km/h';
-      return `<div class="ficha${estado.vehiculo === v.id ? ' actual' : ''}"><span class="t">${esc(v.nombre)}</span><button class="b48" data-v="${v.id}">${estado.vehiculo === v.id ? 'En uso' : 'Usar'}</button><span class="d">${esc(v.ventaja)} · ${vel} · ${v.precio ? fmt(v.precio) + ' páginas' : 'gratis'}</span></div>`;
+      /* las barras: la velocidad en el mundo abierto (sobre 25 m/s) y el manejo de la carrera (sobre 1,3) */
+      const vm = typeof v.mundo_abierto.velocidad_m_s === 'number' ? v.mundo_abierto.velocidad_m_s : 7, pv = Math.round(100 * Math.min(1, vm / 25)), pm = Math.round(100 * Math.min(1, (v.carrera.manejo || 1) / 1.3));
+      return `<div class="ficha${estado.vehiculo === v.id ? ' actual' : ''}"><span class="t">${esc(v.nombre)}</span><button class="b48" data-v="${v.id}">${estado.vehiculo === v.id ? 'En uso' : 'Usar'}</button><span class="d">${esc(v.ventaja)} · ${vel} · ${v.precio ? fmt(v.precio) + ' páginas' : 'gratis'}</span><span class="barras-v">Velocidad<i style="--p:${pv}%"></i>Manejo<i style="--p:${pm}%"></i></span></div>`;
     }).join('') + '</div>';
-    const cuerpo = this.abrirPanel('Garaje · los 17 vehículos de Run Scooter', html);
+    const cuerpo = this.abrirPanel('Garaje · 17 vehículos', html);
     cuerpo.querySelectorAll('button[data-v]').forEach(b => b.addEventListener('click', () => { alElegir(b.dataset.v); this.cerrarPanel(); }));
+    if (vestuario) {
+      const otraVez = () => { const f = this.alCerrarPanel; this.alCerrarPanel = null; this.cerrarPanel(); this.garaje(catalogo, estado, alElegir, vestuario.refrescar()); this.alCerrarPanel = f; };
+      cuerpo.querySelectorAll('button[data-comprar]').forEach(b => b.addEventListener('click', () => { if (vestuario.alComprar(b.dataset.comprar)) otraVez(); }));
+      cuerpo.querySelectorAll('button[data-poner]').forEach(b => b.addEventListener('click', () => { vestuario.alPoner(b.dataset.poner); otraVez(); }));
+    }
   }
-  historia(paginas, prologo, estado, totalPistas = 7) {
+  /* la historia: el prólogo como la ruta de reparto (una línea de ciclovía con una parada por misión: hecha, en curso o
+     pendiente), las páginas perdidas encontradas y las pistas del Señor Lugares */
+  historia(paginas, prologo, estado, totalPistas = 7, ruta = []) {
     const tomadas = new Set(estado.perdidas);
-    const html = `<p>Páginas perdidas de EMSAY encontradas: <b>${tomadas.size}</b> de ${paginas.paginas.length}. En Orbe se esconden las primeras ${prologo.paginas_perdidas.length}.</p><div class="lista">` + prologo.paginas_perdidas.map(p => {
+    const paradas = ruta.map(p => `<div class="parada ${p.estado}"><i aria-hidden="true"></i><span><b>${esc(p.id)} · ${esc(p.nombre)}</b><small>${esc(p.estado === 'hecha' ? 'Entregada' : p.objetivo || '')}</small></span></div>`).join('');
+    const html = (ruta.length ? `<p class="kicker">La ruta del prólogo</p><div class="ruta">${paradas}</div>` : '') +
+      `<p class="kicker">Páginas perdidas de EMSAY · ${tomadas.size} de ${paginas.paginas.length}</p><p class="d">En Orbe se esconden las primeras ${prologo.paginas_perdidas.length}.</p><div class="lista">` + prologo.paginas_perdidas.map(p => {
       const pg = paginas.paginas[p.n - 1];
       return tomadas.has(p.n) ? `<div class="ficha"><span class="t">${p.n}. ${esc(pg.titulo)}</span><span class="d">${esc(pg.texto)}</span></div>` : `<div class="ficha"><span class="t">${p.n}. ???</span><span class="d">Dicen que está en ${esc(p.donde)}.</span></div>`;
-    }).join('') + `</div><p class="d">Pistas del Señor Lugares encontradas: ${estado.pistas.length} de ${totalPistas}.</p>`;
-    this.abrirPanel('Historia · Las páginas perdidas', html);
+    }).join('') + `</div><p class="kicker">Pistas del Señor Lugares · ${estado.pistas.length} de ${totalPistas}</p>`;
+    this.abrirPanel('Historia', html);
   }
   pagina(pg) { this.abrirPanel('Página perdida ' + pg.n + ' · ' + pg.seccion, `<h3>${esc(pg.titulo)}</h3><div class="pagina-texto">${esc(pg.texto)}</div>`); }
   ajustes(a, alCambiar, alCerrar = null) {
@@ -105,11 +124,13 @@ export class Hud {
       fila('invertir', 'Invertir el giro de la cámara', `<input id="a-invertir" type="checkbox" ${a.invertirCamara ? 'checked' : ''}>`),
       fila('perspectiva', 'Perspectiva al empezar', `<select id="a-perspectiva"><option value="maqueta">Maqueta (vista de pájaro)</option><option value="justa">Justa</option><option value="cercano">Rumbo cercano</option></select>`),
       fila('autosubir', 'Avance automático al subir a un vehículo', `<input id="a-autosubir" type="checkbox" ${a.autoAlSubir ? 'checked' : ''}>`),
+      fila('hora', 'Hora del día', `<select id="a-hora"><option value="ciclo">Corre con el juego (un día = 24 min)</option><option value="manana">Siempre de mañana</option><option value="tarde">Siempre de tarde</option><option value="noche">Siempre de noche</option></select>`),
+      fila('clima', 'El tiempo', `<select id="a-clima"><option value="cambia">Cambia (nubes, llovizna, neblina)</option><option value="despejado">Siempre despejado</option><option value="nublado">Nublado</option><option value="llovizna">Con llovizna</option><option value="neblina">Con neblina</option></select>`),
       fila('calidad', 'Calidad', `<select id="a-calidad"><option value="auto">Automática</option><option value="alta">Alta</option><option value="media">Media</option><option value="baja">Baja (celular modesto)</option></select>`)
     ].join('');
     const c = this.abrirPanel('Ajustes', html, alCerrar);
-    c.querySelector('#a-palanca').value = a.palanca; c.querySelector('#a-calidad').value = a.calidad; c.querySelector('#a-manejo').value = a.manejo || 'libre'; c.querySelector('#a-escala').value = String(a.escalaUi ?? 1); c.querySelector('#a-perspectiva').value = a.perspectiva || 'maqueta';
-    const leer = () => alCambiar({ escalaUi: +c.querySelector('#a-escala').value, sensibilidadCamara: +c.querySelector('#a-sensibilidad').value, invertirCamara: c.querySelector('#a-invertir').checked, perspectiva: c.querySelector('#a-perspectiva').value, autoAlSubir: c.querySelector('#a-autosubir').checked, manejo: c.querySelector('#a-manejo').value, palanca: c.querySelector('#a-palanca').value, tamano: +c.querySelector('#a-tamano').value, opacidad: +c.querySelector('#a-opacidad').value, zurdo: c.querySelector('#a-zurdo').checked, sonido: c.querySelector('#a-sonido').checked, menosMovimiento: c.querySelector('#a-menos').checked, calidad: c.querySelector('#a-calidad').value });
+    c.querySelector('#a-palanca').value = a.palanca; c.querySelector('#a-calidad').value = a.calidad; c.querySelector('#a-manejo').value = a.manejo || 'libre'; c.querySelector('#a-escala').value = String(a.escalaUi ?? 1); c.querySelector('#a-perspectiva').value = a.perspectiva || 'maqueta'; c.querySelector('#a-hora').value = a.hora || 'ciclo'; c.querySelector('#a-clima').value = a.clima || 'cambia';
+    const leer = () => alCambiar({ hora: c.querySelector('#a-hora').value, clima: c.querySelector('#a-clima').value, escalaUi: +c.querySelector('#a-escala').value, sensibilidadCamara: +c.querySelector('#a-sensibilidad').value, invertirCamara: c.querySelector('#a-invertir').checked, perspectiva: c.querySelector('#a-perspectiva').value, autoAlSubir: c.querySelector('#a-autosubir').checked, manejo: c.querySelector('#a-manejo').value, palanca: c.querySelector('#a-palanca').value, tamano: +c.querySelector('#a-tamano').value, opacidad: +c.querySelector('#a-opacidad').value, zurdo: c.querySelector('#a-zurdo').checked, sonido: c.querySelector('#a-sonido').checked, menosMovimiento: c.querySelector('#a-menos').checked, calidad: c.querySelector('#a-calidad').value });
     c.querySelectorAll('select, input').forEach(el => el.addEventListener('change', leer));
   }
   pausa(alSeguir, alAjustes, alPortada, alPostal = null) {

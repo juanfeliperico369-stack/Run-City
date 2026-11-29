@@ -38,7 +38,7 @@ try {
   const esperar = (f, arg, ms = 60000) => page.waitForFunction(f, arg, { timeout: ms, polling: 'raf' });
   const foto = async nombre => { if (capturas) await page.screenshot({ path: join(capturas, nombre) }); };
   try {
-    await page.goto(base + '/');
+    await page.goto(base + '/juego/orbe/');   // la raíz abre el juego (juego/); esta prueba es de la escena del motor
     await esperar(() => window.RUN_CITY_MOTOR?.estado().listo, undefined, 90000);
     const ini = await E();
     ok(ini.x === 1350 && ini.z === 1110 && ini.rumbo === 0, 'arranca en el Kilómetro Cero, de frente a la sede de EMSAY');
@@ -126,6 +126,14 @@ try {
     await page.locator('#ajustes').tap(); await page.locator('#sonido').tap();
     await esperar(() => window.RUN_CITY_MOTOR.estado().sonido, undefined, 10000); await page.locator('#sonido').tap();
     ok(true, 'el sonido se prende y se apaga desde Opciones');
+    /* los tres esquemas del motor en Opciones: directo → manubrio → «avanza solo» (motorcity #50) → directo */
+    for (const esq of ['manubrio', 'avanza', 'directo']) { await page.locator('#oEsquema').tap(); await esperar(e => window.RUN_CITY_MOTOR.estado().ajustes.esquemaVehiculo === e, esq, 5000); }
+    await page.locator('#oEsquema').tap(); await page.locator('#oEsquema').tap();
+    await esperar(() => window.RUN_CITY_MOTOR.estado().ajustes.esquemaVehiculo === 'avanza' && /avanza solo/.test(document.getElementById('oEsquema').textContent), undefined, 5000);
+    await page.locator('#oEsquema').tap(); await esperar(() => window.RUN_CITY_MOTOR.estado().ajustes.esquemaVehiculo === 'directo', undefined, 5000);
+    ok(true, 'Opciones recorre los tres esquemas del vehículo: directo, manubrio y «avanza solo»');
+    /* con «avanza solo» la bici arrancó sola: antes de guardar se espera a que vuelva a quedar quieta */
+    await esperar(() => window.RUN_CITY_MOTOR.estado().velocidad < 0.01, undefined, 20000);
     const punto = await E(); await page.locator('#guardar').tap();
     await page.waitForFunction(() => /Guardado/.test(document.getElementById('guardar').textContent));
     await page.reload(); await esperar(() => window.RUN_CITY_MOTOR?.estado().listo, undefined, 90000);

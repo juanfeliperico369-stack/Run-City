@@ -48,14 +48,15 @@ if (pesados.length) fallar('sectores de más de 200 KB: ' + pesados.join(', '));
 copiar(path.join(RAIZ, 'motor'), path.join(SALIDA, 'motor'));
 copiar(path.join(RAIZ, 'juego'), path.join(SALIDA, 'juego'), r => !/^(pruebas|herramientas)\//.test(r) && !r.endsWith('.gitkeep'));
 for (const d of ['comun', 'contenido', path.join('mundo', 'orbe', 'ciudad')]) copiar(path.join(RAIZ, d), path.join(SALIDA, d), r => !r.endsWith('.gitkeep') && !r.endsWith('.md'));
-/* 5. la portada: entra directo a explorar Orbe (la APK y las pruebas abren aquí); el prólogo de Claude B se abre desde las
-   opciones de esa escena. Abajo, la versión armada, por si la redirección tarda. */
+/* 5. la portada: entra directo al juego (juego/, la escena de Claude B con la portada de EMSAY, el prólogo, la racha y la
+   carrera; pedido del autor del 28-nov: «ver cómo va realmente el juego»). La escena del motor (juego/orbe/) se abre desde
+   la portada del juego y sus pruebas van a su dirección. Abajo, la versión armada, por si la redirección tarda. */
 let commit = 'desconocido'; try { commit = execFileSync('git', ['-C', RAIZ, 'rev-parse', '--short', 'HEAD']).toString().trim(); } catch { /* sin git */ }
 const motor = JSON.parse(fs.readFileSync(path.join(RAIZ, 'motor', 'VERSION.json'), 'utf8')).commit;
 fs.writeFileSync(path.join(SALIDA, 'index.html'), `<!doctype html><html lang="es-CO"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Run City</title><link rel="icon" href="data:,"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0E6378">
-<meta http-equiv="refresh" content="0; url=juego/orbe/"><style>body{margin:0;display:grid;place-items:center;align-content:center;gap:12px;height:100vh;background:#0E6378;color:#FAF8F5;font:600 18px system-ui,sans-serif}a{color:#FFD166}small{color:#a9d3dc;font-weight:500;font-size:13px}</style></head>
-<body><a href="juego/orbe/">Entrar a Orbe</a><small>Run-City ${commit} · motor ${motor}</small></body></html>\n`);
+<meta http-equiv="refresh" content="0; url=juego/"><style>body{margin:0;display:grid;place-items:center;align-content:center;gap:12px;height:100vh;background:#0E6378;color:#FAF8F5;font:600 18px system-ui,sans-serif}a{color:#FFD166}small{color:#a9d3dc;font-weight:500;font-size:13px}</style></head>
+<body><a href="juego/">Entrar a Run City</a><small>Run-City ${commit} · motor ${motor}</small></body></html>\n`);
 /* 6. la instalación y el juego sin conexión (herramientas/pwa, de Codex): la página registra el trabajador de servicio
    (pwa-iniciar.js) antes de calcular la versión, porque la escena también va en la caché; preparar.py escribe el
    manifiesto con sus íconos, la lista exacta de archivos y sw.js, con su versión. */
