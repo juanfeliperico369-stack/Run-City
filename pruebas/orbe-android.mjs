@@ -23,25 +23,46 @@ function adb(args, { binario = false, timeout = 30000 } = {}) {
 }
 const shell = (...args) => adb(['shell', ...args]);
 const pausa = ms => new Promise(r => setTimeout(r, ms));
+// Antes de Android 11 el servicio de conectividad no ofrece «airplane-mode» por shell.
+async function cambiarAvion(activar, api) {
+  const estado = () => shell('settings', 'get', 'global', 'airplane_mode_on');
+  if (estado() === (activar ? '1' : '0')) return;
+  if (api >= 30) {
+    shell('cmd', 'connectivity', 'airplane-mode', activar ? 'enable' : 'disable');
+  } else {
+    shell('am', 'start', '-W', '-a', 'android.settings.AIRPLANE_MODE_SETTINGS');
+    const xml = shell('uiautomator', 'dump', '/dev/tty');
+    const fila = xml.match(/<node [^>]*text="Airplane mode"[^>]*>/i)?.[0];
+    const limites = fila?.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);
+    assert.ok(limites, 'No se encontró el control Airplane mode en Ajustes del emulador en inglés');
+    shell('input', 'tap', String(Math.floor((+limites[1] + +limites[3]) / 2)), String(Math.floor((+limites[2] + +limites[4]) / 2)));
+  }
+  const limite = Date.now() + 10000;
+  while (estado() !== (activar ? '1' : '0')) {
+    if (Date.now() >= limite) throw new Error('Android no confirmó el cambio de modo avión');
+    await pausa(200);
+  }
+}
 let browser, puerto, red, fallo;
 try {
   assert.equal(adb(['get-state']), 'device', 'El emulador no está conectado');
-  assert.equal(shell('getprop', 'ro.kernel.qemu'), '1', 'El destino no es un emulador Android');
+  assert.ok(['ro.boot.qemu', 'ro.kernel.qemu'].some(p => shell('getprop', p) === '1'), 'El destino no es un emulador Android');
   const leer = clave => shell('settings', 'get', 'global', clave);
-  red = { wifi: leer('wifi_on'), datos: leer('mobile_data'), avion: leer('airplane_mode_on') };
-  if (Object.values(red).some(v => v !== '0' && v !== '1')) throw new Error('No se puede conservar el estado original de conectividad');
-  shell('settings', 'put', 'global', 'airplane_mode_on', '1');
-  shell('am', 'broadcast', '-a', 'android.intent.action.AIRPLANE_MODE', '--ez', 'state', 'true');
+  const api = Number(shell('getprop', 'ro.build.version.sdk'));
+  const wifi = leer('wifi_on'), avion = leer('airplane_mode_on');
+  assert.match(wifi, /^[0-3]$/, 'Ajuste wifi_on desconocido');
+  assert.match(avion, /^[01]$/, 'Ajuste airplane_mode_on desconocido');
+  red = { wifi, avion, api };
+  shell('input', 'keyevent', 'KEYCODE_WAKEUP');
+  shell('input', 'keyevent', '82');
+  await cambiarAvion(true, api);
   shell('svc', 'wifi', 'disable');
-  shell('svc', 'data', 'disable');
   const limiteRed = Date.now() + 15000;
-  while (leer('wifi_on') !== '0' || leer('mobile_data') !== '0' || leer('airplane_mode_on') !== '1') {
-    if (Date.now() > limiteRed) throw new Error('No se pudo activar modo avión y desactivar Wi-Fi y datos');
-    await pausa(500);
+  while (!/active default network:\s*(none|null)/i.test(shell('dumpsys', 'connectivity'))) {
+    if (Date.now() > limiteRed) throw new Error('Android todavía informa una red predeterminada');
+    await pausa(250);
   }
   adb(['install', '-r', resolve(apk)], { timeout: 120000 });
-  shell('input', 'keyevent', 'KEYCODE_WAKEUP');
-  shell('wm', 'dismiss-keyguard');
   shell('am', 'force-stop', 'com.runcity.orbe');
   shell('am', 'start', '-W', '-n', 'com.runcity.orbe/.MainActivity');
   const limite = Date.now() + 45000;
@@ -56,16 +77,24 @@ try {
   if (!pid) throw new Error('WebView DevTools no disponible para la aplicación debug');
   puerto = adb(['forward', 'tcp:0', `localabstract:webview_devtools_remote_${pid}`]);
   if (!/^\d+$/.test(puerto)) throw new Error('Puerto adb forward inválido');
-  browser = await chromium.connectOverCDP(`http://127.0.0.1:${puerto}`, { timeout: 15000 });
+  browser = await chromium.connectOverCDP(`ws://127.0.0.1:${puerto}/devtools/browser`, { timeout: 15000 });
   let page;
   const limitePagina = Date.now() + 30000;
   while (Date.now() < limitePagina && !page) {
     for (const contexto of browser.contexts()) for (const candidata of contexto.pages()) {
-      if (await candidata.evaluate(() => !!window.RUN_CITY_MOTOR).catch(() => false)) { page = candidata; break; }
+      if (await candidata.evaluate(() => !!window.RUN_CITY_MOTOR || !!window.RUN_CITY).catch(() => false)) { page = candidata; break; }
     }
     if (!page) await pausa(500);
   }
-  if (!page) throw new Error('WebView conectado, pero RUN_CITY_MOTOR no está disponible');
+  if (!page) {
+    const paginas = browser.contexts().flatMap(c => c.pages()).map(p => p.url());
+    const webview = shell('dumpsys', 'webviewupdate').match(/Current WebView package[^\n]+/i)?.[0];
+    throw new Error(`WebView conectado sin juego en ${paginas.join(', ')} (${webview || 'proveedor desconocido'})`);
+  }
+  if (await page.evaluate(() => !window.RUN_CITY_MOTOR)) {
+    await page.waitForFunction(() => window.RUN_CITY?.listo, undefined, { timeout: 60000 });
+    await page.goto(new URL('orbe/', page.url()).href);
+  }
   const errores = [];
   page.on('pageerror', e => errores.push(String(e)));
   await page.waitForFunction(() => window.RUN_CITY_MOTOR?.estado().listo, undefined, { timeout: 45000 });
@@ -81,7 +110,7 @@ try {
   await page.waitForFunction(n => window.RUN_CITY_MOTOR.estado().pasos > n, quieto.pasos, { timeout: 15000 });
   assert.deepEqual(errores, [], 'Errores de JavaScript en la aplicación');
   assert.deepEqual((await page.evaluate(() => window.RUN_CITY_MOTOR.estado())).carga.errores, []);
-  console.log('OK: APK en modo avión, Wi-Fi y datos apagados, WebView listo, pausa y reanudación', JSON.stringify({ x: inicial.x, z: inicial.z }));
+  console.log('OK: APK en modo avión, sin red predeterminada, WebView listo, pausa y reanudación', JSON.stringify({ x: inicial.x, z: inicial.z }));
 } catch (e) {
   fallo = e;
 } finally {
@@ -97,13 +126,17 @@ try {
   try { if (puerto) adb(['forward', '--remove', `tcp:${puerto}`]); } catch (e) { fallo ||= e; }
   if (red) {
     try {
-      shell('settings', 'put', 'global', 'airplane_mode_on', red.avion);
-      shell('am', 'broadcast', '-a', 'android.intent.action.AIRPLANE_MODE', '--ez', 'state', red.avion === '1' ? 'true' : 'false');
+      await cambiarAvion(red.avion === '1', red.api);
+      if (red.wifi === '1' || red.wifi === '2') shell('svc', 'wifi', 'enable');
     } catch (e) { fallo ||= e; }
-    for (const [servicio, valor] of [['wifi', red.wifi], ['data', red.datos]]) {
-      try { shell('svc', servicio, valor === '1' ? 'enable' : 'disable'); } catch (e) { fallo ||= e; }
-    }
   }
   console.log(`Artefactos: ${directorio}`);
 }
-if (fallo) { console.error(fallo.stack || fallo); process.exitCode = 1; }
+if (fallo) {
+  console.error(fallo.stack || fallo);
+  if (process.env.GITHUB_ACTIONS) {
+    const texto = String(fallo.message || fallo).replaceAll('%', '%25').replaceAll('\n', '%0A').replaceAll('\r', '%0D');
+    console.error(`::error file=pruebas/orbe-android.mjs::${texto}`);
+  }
+  process.exitCode = 1;
+}

@@ -20,6 +20,10 @@ permissions:
 jobs:
   emulador:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [24, 35]
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
@@ -43,7 +47,7 @@ jobs:
       - name: Probar APK sin red en Android
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
-          api-level: 35
+          api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
           disable-animations: true
@@ -53,7 +57,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: Orbe-Android-emulador
+          name: Orbe-Android-API-${{ matrix.api }}
           path: ${{ runner.temp }}/android-evidencia/
           retention-days: 14
           if-no-files-found: warn
