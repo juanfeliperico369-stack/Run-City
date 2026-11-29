@@ -378,3 +378,7 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 - Confirmadas fusiones #14/#17/#18/#20/#21 y motor #45/#47. Referencia PAKO 2 contrastada con fichas oficiales; prototipo de reparto por grafo y HUD R2 en revisión, no producción. Capítulo 26 firmado.
 
 - Eón: reparto 886 pares, recorrido y filtro de tiempo aprobados en prueba de componentes; G-5 R2 81,8% horizontal con overflow detectado, corrección R3 propuesta. Capítulo 26.1.
+
+
+## 29-nov-2026 · Relevo técnico de Codex, Android (Eón)
+- #23: diagnóstico API24/35, modo avión por servicio/broadcast y CDP de página sin Playwright. Se exige red ausente y pausa real. CI nueva pendiente. Firma Eón.

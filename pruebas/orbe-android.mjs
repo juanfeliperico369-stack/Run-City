@@ -1,8 +1,7 @@
-// Smoke de APK debug en un emulador Android explícito. Requiere adb y Playwright.
+// Smoke de APK debug en un emulador Android explícito. Requiere adb y Node 22 (WebSocket nativo).
 // Uso: node pruebas/orbe-android.mjs emulator-5554 ruta/app-debug.apk [directorio-artefactos]
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -12,7 +11,6 @@ if (!/^emulator-\d+$/.test(serial || '') || !apk || extra.length || !existsSync(
   console.error('Uso: node pruebas/orbe-android.mjs emulator-PUERTO ruta/app-debug.apk [directorio-artefactos]');
   process.exit(2);
 }
-const { chromium } = createRequire(import.meta.url)('playwright');
 const directorio = destino ? resolve(destino) : mkdtempSync(join(tmpdir(), 'orbe-android-'));
 mkdirSync(directorio, { recursive: true });
 const adbBin = process.env.ADB || 'adb';
@@ -30,12 +28,14 @@ async function cambiarAvion(activar, api) {
   if (api >= 30) {
     shell('cmd', 'connectivity', 'airplane-mode', activar ? 'enable' : 'disable');
   } else {
-    shell('am', 'start', '-W', '-a', 'android.settings.AIRPLANE_MODE_SETTINGS');
-    const xml = shell('uiautomator', 'dump', '/dev/tty');
-    const fila = xml.match(/<node [^>]*text="Airplane mode"[^>]*>/i)?.[0];
-    const limites = fila?.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);
-    assert.ok(limites, 'No se encontró el control Airplane mode en Ajustes del emulador en inglés');
-    shell('input', 'tap', String(Math.floor((+limites[1] + +limites[3]) / 2)), String(Math.floor((+limites[2] + +limites[4]) / 2)));
+    // Sólo emulador confirmado, nunca dispositivo físico. En imágenes antiguas
+    // el broadcast protegido requiere adbd root; no depender del idioma de Ajustes.
+    if(shell('id','-u')!=='0'){
+      adb(['root']);adb(['wait-for-device'],{timeout:60000});
+      assert.equal(shell('id','-u'),'0','La imagen API antigua debe permitir adb root');
+    }
+    shell('settings','put','global','airplane_mode_on',activar?'1':'0');
+    shell('am','broadcast','-a','android.intent.action.AIRPLANE_MODE','--ez','state',activar?'true':'false');
   }
   const limite = Date.now() + 10000;
   while (estado() !== (activar ? '1' : '0')) {
@@ -43,7 +43,30 @@ async function cambiarAvion(activar, api) {
     await pausa(200);
   }
 }
-let browser, puerto, red, fallo;
+// CDP de página: Android WebView no soporta Browser.setDownloadBehavior ni
+// gestión de contextos de Chromium de escritorio. Usar sólo el target de página.
+async function conectar(url){
+ const ws=new WebSocket(url),pend=new Map();let id=0;
+ await new Promise((ok,no)=>{const timer=setTimeout(()=>{ws.close();no(Error('Timeout WebSocket CDP'));},15000);ws.addEventListener('open',()=>{clearTimeout(timer);ok();},{once:true});ws.addEventListener('error',()=>{clearTimeout(timer);no(Error('WebSocket CDP no conecta'));},{once:true});});
+ const errores=[];
+ ws.addEventListener('message',ev=>{let m;try{m=JSON.parse(ev.data);}catch{return;}
+   if(m.method==='Runtime.exceptionThrown')errores.push(m.params?.exceptionDetails?.text||'Excepción WebView');
+   if(m.method==='Log.entryAdded'&&m.params?.entry?.level==='error')errores.push(m.params.entry.text);
+   if(m.id&&pend.has(m.id)){const p=pend.get(m.id);pend.delete(m.id);clearTimeout(p.timer);m.error?p.no(Error(m.error.message)):p.ok(m.result);}
+ });
+ ws.addEventListener('close',()=>{for(const p of pend.values()){clearTimeout(p.timer);p.no(Error('CDP cerrado'));}pend.clear();});
+ function send(method,params={}){return new Promise((ok,no)=>{if(ws.readyState!==WebSocket.OPEN)return no(Error('CDP no abierto'));const n=++id,timer=setTimeout(()=>{pend.delete(n);no(Error('CDP timeout '+method));},15000);pend.set(n,{ok,no,timer});ws.send(JSON.stringify({id:n,method,params}));});}
+ async function evaluar(expression){const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result?.value;}
+ async function esperar(expr,ms=45000){const hasta=Date.now()+ms;while(Date.now()<hasta){if(await evaluar(expr))return;await pausa(250);}throw Error('WebView no alcanzó estado: '+expr);}
+ async function tocar(sel){
+   const p=await evaluar('(()=>{var e=document.querySelector('+JSON.stringify(sel)+');if(!e)return null;var r=e.getBoundingClientRect();return r.width&&r.height?{x:r.x+r.width/2,y:r.y+r.height/2}:null;})()');
+   assert.ok(p,'Control visible ausente: '+sel);
+   await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[p]});
+   await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ }
+ return {send,evaluar,esperar,tocar,errores,cerrar:()=>ws.close()};
+}
+let cliente, puerto, red, fallo;
 try {
   assert.equal(adb(['get-state']), 'device', 'El emulador no está conectado');
   assert.ok(['ro.boot.qemu', 'ro.kernel.qemu'].some(p => shell('getprop', p) === '1'), 'El destino no es un emulador Android');
@@ -77,40 +100,51 @@ try {
   if (!pid) throw new Error('WebView DevTools no disponible para la aplicación debug');
   puerto = adb(['forward', 'tcp:0', `localabstract:webview_devtools_remote_${pid}`]);
   if (!/^\d+$/.test(puerto)) throw new Error('Puerto adb forward inválido');
-  browser = await chromium.connectOverCDP(`ws://127.0.0.1:${puerto}/devtools/browser`, { timeout: 15000 });
-  let page;
-  const limitePagina = Date.now() + 30000;
-  while (Date.now() < limitePagina && !page) {
-    for (const contexto of browser.contexts()) for (const candidata of contexto.pages()) {
-      if (await candidata.evaluate(() => !!window.RUN_CITY_MOTOR || !!window.RUN_CITY).catch(() => false)) { page = candidata; break; }
-    }
-    if (!page) await pausa(500);
+  const base='http://127.0.0.1:'+puerto;
+  const limitePagina=Date.now()+60000;
+  let targets=[];
+  while(Date.now()<limitePagina&&!cliente){
+    try{
+      targets=await (await fetch(base+'/json/list',{signal:AbortSignal.timeout(5000)})).json();
+      for(const t of targets.filter(t=>t.type==='page'&&t.webSocketDebuggerUrl)){
+        const url=new URL(t.webSocketDebuggerUrl);url.hostname='127.0.0.1';url.port=puerto;
+        const c=await conectar(url.href);
+        if(await c.evaluar('Boolean(window.RUN_CITY_MOTOR || window.RUN_CITY)')){cliente=c;break;}
+        c.cerrar();
+      }
+    }catch(e){console.log('Esperando target WebView: '+e.message);}
+    if(!cliente)await pausa(500);
   }
-  if (!page) {
-    const paginas = browser.contexts().flatMap(c => c.pages()).map(p => p.url());
-    const webview = shell('dumpsys', 'webviewupdate').match(/Current WebView package[^\n]+/i)?.[0];
-    throw new Error(`WebView conectado sin juego en ${paginas.join(', ')} (${webview || 'proveedor desconocido'})`);
-  }
-  if (await page.evaluate(() => !window.RUN_CITY_MOTOR)) {
-    await page.waitForFunction(() => window.RUN_CITY?.listo, undefined, { timeout: 60000 });
-    await page.goto(new URL('orbe/', page.url()).href);
-  }
-  const errores = [];
-  page.on('pageerror', e => errores.push(String(e)));
-  await page.waitForFunction(() => window.RUN_CITY_MOTOR?.estado().listo, undefined, { timeout: 45000 });
-  const inicial = await page.evaluate(() => window.RUN_CITY_MOTOR.estado());
-  await page.locator('#pausa').click({ timeout: 10000 });
-  await page.waitForFunction(() => window.RUN_CITY_MOTOR.estado().pausa === true, undefined, { timeout: 10000 });
-  const pausado = await page.evaluate(() => window.RUN_CITY_MOTOR.estado());
+  const webview=shell('dumpsys','webviewupdate').match(/Current WebView package[^\n]+/i)?.[0]||'proveedor desconocido';
+  console.log('WebView: '+webview);
+  if(!cliente)throw Error('WebView sin juego: '+JSON.stringify(targets.map(t=>({type:t.type,url:t.url})))+' ('+webview+')');
+  await cliente.send('Runtime.enable');
+  // Probar la escena principal que abre la APK, no saltar a una demo para pasar.
+  const principal=await cliente.evaluar('Boolean(window.RUN_CITY)');
+  const expr=principal?'window.RUN_CITY.estado()':'window.RUN_CITY_MOTOR.estado()';
+  if(principal){
+    await cliente.esperar('window.RUN_CITY && window.RUN_CITY.listo');
+    if(await cliente.evaluar(expr+'.portada'))await cliente.tocar('#p-jugar');
+    await cliente.esperar('!'+expr+'.pausa');
+  }else await cliente.esperar('window.RUN_CITY_MOTOR && '+expr+'.listo');
+  const inicial=await cliente.evaluar(expr);
+  await cliente.tocar(principal?'#b-pausa':'#pausa');
+  await cliente.esperar(expr+'.pausa === true',15000);
+  const pausado=await cliente.evaluar(expr);
   await pausa(500);
-  const quieto = await page.evaluate(() => window.RUN_CITY_MOTOR.estado());
-  assert.equal(quieto.pasos, pausado.pasos, 'La simulación avanzó durante la pausa');
-  await page.locator('#pausa').click({ timeout: 10000 });
-  await page.waitForFunction(() => window.RUN_CITY_MOTOR.estado().pausa === false, undefined, { timeout: 10000 });
-  await page.waitForFunction(n => window.RUN_CITY_MOTOR.estado().pasos > n, quieto.pasos, { timeout: 15000 });
-  assert.deepEqual(errores, [], 'Errores de JavaScript en la aplicación');
-  assert.deepEqual((await page.evaluate(() => window.RUN_CITY_MOTOR.estado())).carga.errores, []);
-  console.log('OK: APK en modo avión, sin red predeterminada, WebView listo, pausa y reanudación', JSON.stringify({ x: inicial.x, z: inicial.z }));
+  const quieto=await cliente.evaluar(expr);
+  assert.equal(quieto.pasos,pausado.pasos,'La simulación avanzó durante la pausa');
+  await cliente.tocar(principal?'#z-seguir':'#pausa');
+  await cliente.esperar(expr+'.pausa === false',15000);
+  await cliente.esperar(expr+'.pasos > '+quieto.pasos,15000);
+  const fin=await cliente.evaluar(expr);
+  assert.deepEqual(cliente.errores,[],'Errores de JavaScript WebView');
+  if(principal)assert.equal(fin.fallos,0,'Fallos del bucle principal');
+  else assert.deepEqual(fin.carga.errores,[]);
+  assert.equal(leer('airplane_mode_on'),'1');
+  assert.match(shell('dumpsys','connectivity'),/active default network:\s*(none|null)/i);
+  writeFileSync(join(directorio,'resultado.json'),JSON.stringify({api,webview,principal,redSinConexion:true,inicial,pausado,quieto,fin},null,2));
+  console.log('OK: APK en modo avión, sin red predeterminada, WebView listo, pausa y reanudación');
 } catch (e) {
   fallo = e;
 } finally {
@@ -122,7 +156,7 @@ try {
     try { writeFileSync(join(directorio, archivo), adb(args, { binario })); }
     catch (e) { console.error(`No se pudo guardar ${archivo}: ${e.message}`); fallo ||= e; }
   }
-  try { if (browser) await browser.close(); } catch (e) { fallo ||= e; }
+  try { if (cliente) cliente.cerrar(); } catch (e) { fallo ||= e; }
   try { if (puerto) adb(['forward', '--remove', `tcp:${puerto}`]); } catch (e) { fallo ||= e; }
   if (red) {
     try {

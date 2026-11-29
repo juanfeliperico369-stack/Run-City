@@ -33,11 +33,10 @@ jobs:
         with: { distribution: temurin, java-version: '21' }
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - name: Preparar APK y Playwright
+      - name: Preparar APK
         run: |
           "${ANDROID_HOME:?El runner no tiene Android SDK}/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
           npm ci --prefix herramientas/android --no-audit --no-fund
-          npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright@1.56.1
           bash herramientas/android/construir-debug.sh
       - name: Habilitar aceleración del emulador
         run: |
@@ -52,7 +51,7 @@ jobs:
           arch: x86_64
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node pruebas/orbe-android.mjs emulator-5554 herramientas/android/android/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/android-evidencia"
+          script: node pruebas/orbe-android.mjs emulator-5554 herramientas/android/android/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/android-evidencia"
       - name: Guardar evidencia del emulador
         if: always()
         uses: actions/upload-artifact@v4
