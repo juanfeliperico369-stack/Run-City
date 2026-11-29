@@ -58,6 +58,13 @@ try {
     await ctx.close();
     console.log('✓ el guardado: Orbe II arranca de una copia del de hoy (7 páginas, Kilómetro Cero) y guarda aparte; el de hoy no cambia');
   }
+  /* Tráfico real en la escena principal: sin modificar posiciones desde las pruebas. */
+  { const {ctx,p}=await pagina({[II]:JSON.stringify({prologoVisto:true,pos:[4610,3620],hora:10,ajustes:{manejo:'libre',clima:'despejado',calidad:'baja'}})});
+    await p.goto(srv.url+'/juego/?mundo=orbe-ii');await esperar(p,()=>window.RUN_CITY?.listo);await p.locator('#p-jugar').tap();
+    await esperar(p,()=>{const t=window.RUN_CITY.estado().trafico;return t.activo&&t.actores>0&&t.visibles>0&&t.lotes===1;});
+    const antes=await p.evaluate(()=>window.RUN_CITY.estado().trafico);assert.ok(antes.carriles>0&&antes.actores<=3);
+    await p.locator('#b-pausa').tap();await esperar(p,()=>window.RUN_CITY.estado().pausa);const pausa=await p.evaluate(()=>window.RUN_CITY.estado().trafico.tick);await p.waitForTimeout(500);assert.equal(await p.evaluate(()=>window.RUN_CITY.estado().trafico.tick),pausa);
+    await foto(p,'orbe-ii-trafico');await ctx.close();console.log('✓ Tráfico del motor en Orbe II: malla instanciada, actores y pausa real'); }
   /* ---- 2. Brisamar ---- */
   const enBrisamar = JSON.stringify({ prologoVisto: true, paginas: 2, pos: [4610, 3620], vehiculo: 'scooter', comprados: ['foot', 'scooter'], hora: 10, ajustes: { manejo: 'avanza', hora: 'dia', clima: 'despejado' } });
   const { ctx: ctxBrisamar, p } = await pagina({ [II]: enBrisamar });

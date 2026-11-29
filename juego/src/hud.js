@@ -82,7 +82,7 @@ export class Hud {
       const boton = puesto ? '<button class="b48" disabled>Puesto</button>' : tiene ? `<button class="b48" data-poner="${it.id}">Poner</button>` : `<button class="b48 primario" data-comprar="${it.id}"${vestuario.estrellas < it.precio ? ' disabled' : ''}>★ ${it.precio}</button>`;
       return `<div class="ficha"><span class="t"><i class="muestra" style="background:${esc(it.color || '#ccc')}"></i>${esc(it.nombre)}</span>${boton}<span class="d">${CAT[it.cat] || it.cat}${tiene ? ' · tuyo' : ''}</span></div>`;
     }).join('') + '</div></div>' : '';
-    const html = prest + '<p class="d">Versión de prueba de la fase F1: todos los vehículos se pueden probar. El precio va en páginas de revista.</p><div class="lista">' + catalogo.vehiculos.map(v => {
+    const html = prest + '<p class="d">Edición de pruebas de Orbe: todos los vehículos están disponibles para evaluar sus controles. Los precios son de referencia.</p><div class="lista">' + catalogo.vehiculos.map(v => {
       const vel = typeof v.mundo_abierto.velocidad_m_s === 'number' ? Math.round(v.mundo_abierto.velocidad_m_s * 3.6) + ' km/h' : 'camina 13 · corre 25 km/h';
       /* las barras: la velocidad en el mundo abierto (sobre 25 m/s) y el manejo de la carrera (sobre 1,3) */
       const vm = typeof v.mundo_abierto.velocidad_m_s === 'number' ? v.mundo_abierto.velocidad_m_s : 7, pv = Math.round(100 * Math.min(1, vm / 25)), pm = Math.round(100 * Math.min(1, (v.carrera.manejo || 1) / 1.3));
