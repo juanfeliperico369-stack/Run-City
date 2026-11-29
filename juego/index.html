@@ -20,7 +20,8 @@
   </div>
   <div id="lugar" aria-live="polite"><span id="barrio">Orbe</span><span id="rumbo">N</span></div>
   <div id="arriba-der">
-    <button id="b-camara" class="b44" aria-label="Centrar la cámara">◎</button>
+    <button id="b-perspectiva" class="b48" aria-label="Cambiar la perspectiva de la cámara">🎥</button>
+    <button id="b-camara" class="b48" aria-label="Centrar la cámara">◎</button>
     <button id="b-pausa" class="b48" aria-label="Pausa">❚❚</button>
   </div>
   <div id="mision" hidden><b id="mision-nombre"></b><span id="mision-paso"></span><span id="mision-dist"></span></div>
@@ -32,9 +33,12 @@
     <button id="b-correr" class="b48" aria-label="Correr">»</button>
     <button id="b-freno" class="b48" aria-label="Frenar">■</button>
     <button id="b-vehiculo" class="b48" aria-label="Cambiar de vehículo">⚙</button>
+    <button id="b-auto" class="b48" aria-label="Avance automático" aria-pressed="false">⏩</button>
   </div>
   <div id="dialogo" hidden><b id="dialogo-quien"></b><p id="dialogo-texto"></p><button id="dialogo-seguir" class="b48">Seguir</button></div>
 </div>
+
+<button id="postal-salir" class="b48" hidden>✕ Salir de la postal</button>
 
 <div id="portada" class="capa">
   <div class="tarjeta">
@@ -42,6 +46,7 @@
     <p class="sub">Orbe, la isla de EMSAY · el nuevo Run Scooter</p>
     <button id="p-jugar" class="b56 primario">Jugar</button>
     <div class="fila">
+      <button id="p-racha" class="b48">Racha</button>
       <button id="p-carrera" class="b48">Carrera</button>
       <button id="p-garaje" class="b48">Garaje</button>
       <button id="p-historia" class="b48">Historia</button>
@@ -59,7 +64,6 @@
 </div>
 
 <div id="carga" class="capa"><div class="tarjeta"><h1>Run City</h1><p id="carga-texto">Cargando Orbe…</p><div class="barra"><i id="carga-barra"></i></div></div></div>
-<div id="girar" hidden>Gira el celular para ver más ciudad (o sigue así: la interfaz se acomoda).</div>
 
 <script type="module" src="./src/principal.js"></script>
 <link rel="manifest" href="../manifest.webmanifest"><script src="../pwa-iniciar.js"></script></body>

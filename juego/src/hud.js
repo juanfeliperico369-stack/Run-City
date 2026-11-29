@@ -53,8 +53,8 @@ export class Hud {
     const el = $('dialogo');
     if (this.paginas && this.paginas.length) return this._mostrarPagina();
     const l = this.dialogos.shift();
-    if (!l) { el.hidden = true; this.dialogoActivo = false; this.paginas = null; return; }
-    this.dialogoActivo = true; el.hidden = false; $('dialogo-quien').textContent = l.personaje;
+    if (!l) { el.hidden = true; this.dialogoActivo = false; this.paginas = null; document.body.classList.remove('hablando'); return; }
+    this.dialogoActivo = true; el.hidden = false; document.body.classList.add('hablando'); $('dialogo-quien').textContent = l.personaje;
     this.paginas = this._paginar(l.texto); this.nPaginas = this.paginas.length;
     this._mostrarPagina();
   }
@@ -100,18 +100,25 @@ export class Hud {
       fila('zurdo', 'Modo zurdo (palanca a la derecha)', `<input id="a-zurdo" type="checkbox" ${a.zurdo ? 'checked' : ''}>`),
       fila('sonido', 'Sonido', `<input id="a-sonido" type="checkbox" ${a.sonido ? 'checked' : ''}>`),
       fila('menos', 'Menos movimiento (sin vaivén de cámara)', `<input id="a-menos" type="checkbox" ${a.menosMovimiento ? 'checked' : ''}>`),
+      fila('escala', 'Tamaño de la interfaz', `<select id="a-escala"><option value="0.92">Compacta</option><option value="1">Normal</option><option value="1.15">Grande</option><option value="1.3">Muy grande</option></select>`),
+      fila('sensibilidad', 'Sensibilidad de la cámara', `<input id="a-sensibilidad" type="range" min="0.5" max="2" step="0.1" value="${a.sensibilidadCamara ?? 1}">`),
+      fila('invertir', 'Invertir el giro de la cámara', `<input id="a-invertir" type="checkbox" ${a.invertirCamara ? 'checked' : ''}>`),
+      fila('perspectiva', 'Perspectiva al empezar', `<select id="a-perspectiva"><option value="maqueta">Maqueta (vista de pájaro)</option><option value="justa">Justa</option><option value="cercano">Rumbo cercano</option></select>`),
+      fila('autosubir', 'Avance automático al subir a un vehículo', `<input id="a-autosubir" type="checkbox" ${a.autoAlSubir ? 'checked' : ''}>`),
       fila('calidad', 'Calidad', `<select id="a-calidad"><option value="auto">Automática</option><option value="alta">Alta</option><option value="media">Media</option><option value="baja">Baja (celular modesto)</option></select>`)
     ].join('');
     const c = this.abrirPanel('Ajustes', html, alCerrar);
-    c.querySelector('#a-palanca').value = a.palanca; c.querySelector('#a-calidad').value = a.calidad; c.querySelector('#a-manejo').value = a.manejo || 'libre';
-    const leer = () => alCambiar({ manejo: c.querySelector('#a-manejo').value, palanca: c.querySelector('#a-palanca').value, tamano: +c.querySelector('#a-tamano').value, opacidad: +c.querySelector('#a-opacidad').value, zurdo: c.querySelector('#a-zurdo').checked, sonido: c.querySelector('#a-sonido').checked, menosMovimiento: c.querySelector('#a-menos').checked, calidad: c.querySelector('#a-calidad').value });
+    c.querySelector('#a-palanca').value = a.palanca; c.querySelector('#a-calidad').value = a.calidad; c.querySelector('#a-manejo').value = a.manejo || 'libre'; c.querySelector('#a-escala').value = String(a.escalaUi ?? 1); c.querySelector('#a-perspectiva').value = a.perspectiva || 'maqueta';
+    const leer = () => alCambiar({ escalaUi: +c.querySelector('#a-escala').value, sensibilidadCamara: +c.querySelector('#a-sensibilidad').value, invertirCamara: c.querySelector('#a-invertir').checked, perspectiva: c.querySelector('#a-perspectiva').value, autoAlSubir: c.querySelector('#a-autosubir').checked, manejo: c.querySelector('#a-manejo').value, palanca: c.querySelector('#a-palanca').value, tamano: +c.querySelector('#a-tamano').value, opacidad: +c.querySelector('#a-opacidad').value, zurdo: c.querySelector('#a-zurdo').checked, sonido: c.querySelector('#a-sonido').checked, menosMovimiento: c.querySelector('#a-menos').checked, calidad: c.querySelector('#a-calidad').value });
     c.querySelectorAll('select, input').forEach(el => el.addEventListener('change', leer));
   }
-  pausa(alSeguir, alAjustes, alPortada) {
-    const c = this.abrirPanel('Pausa', '<div class="lista"><button id="z-seguir" class="b56 primario">Seguir</button><button id="z-ajustes" class="b48">Ajustes</button><button id="z-portada" class="b48">Volver a la portada</button></div>', alSeguir);
+  pausa(alSeguir, alAjustes, alPortada, alPostal = null) {
+    const c = this.abrirPanel('Pausa', '<div class="lista"><button id="z-seguir" class="b56 primario">Seguir</button><button id="z-ajustes" class="b48">Ajustes</button>' + (alPostal ? '<button id="z-postal" class="b48">Modo postal (mirar la ciudad)</button>' : '') + '<button id="z-portada" class="b48">Volver a la portada</button></div>', alSeguir);
+    if (alPostal) c.querySelector('#z-postal').addEventListener('click', () => { this.alCerrarPanel = null; this.cerrarPanel(); alPostal(); });
     c.querySelector('#z-seguir').addEventListener('click', () => this.cerrarPanel());
     c.querySelector('#z-ajustes').addEventListener('click', () => { this.alCerrarPanel = null; alAjustes(); });
     c.querySelector('#z-portada').addEventListener('click', () => { this.alCerrarPanel = null; this.cerrarPanel(); alPortada(); });
+    return c;
   }
   carga(texto, frac) { $('carga-texto').textContent = texto; $('carga-barra').style.width = Math.round(frac * 100) + '%'; }
   listo() { $('carga').hidden = true; }
