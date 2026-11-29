@@ -2890,6 +2890,23 @@ Reconciliación técnica: CI motor [46181048363](https://github.com/juanfeliperi
 **Firma documental: Eón — relevo Gemini/Antigravity y ChatGPT/Codex.**
 
 
+## 26. Relevo PAKO 2 — revisión de diseño, prototipo de reparto y G-7
+
+**Eón — 28-nov-2026.** Main 9f014cc: se confirma #14, #17, #18, #20 y #21 fusionados, motor #45 y #47 fusionados. Claude central exportó motor 7066a56; vida urbana aún pendiente de conectar a escena según su aviso 2025. PR #19 sigue abierto aunque su trabajo se incorporó por #20; no se afirma APK probada físicamente. PR #21 documenta que el vídeo del autor es PAKO 2 y añade Avanza solo, sin cambiar Libre por defecto. En esta sesión el vídeo exacto no fue accesible; se contrastan fichas oficiales Steam y Google Play, no se inventa análisis de fotogramas. [Informe de diseño y transferencia](referencias/pako-2-eon.md). Prototipo independiente en docs/revisiones/reparto-ensayo.mjs y prueba sobre mapa Claude B: grafo real, selección por distancia, semilla, máquina de estados, reloj fijo, pausa, puntaje temporal. No se cambia juego/, motor/ ni economía; modo opcional propuesto, no aprobado como modo principal. Se conserva el trabajo de Claude, Gemini y Antigravity.
+
+CI G-7 46183851423 verde: 8 estados por variante; sin errores de consola, botones malos ni solapes, diálogo cabe. Baseline 64,7/59,8% prólogo vertical/horizontal; compacta 78,9/68,4%, bici 78,0/77,6%. Propuesta R2 de diseño para mejorar horizontal, sin importar CSS a producción; comprobar nueva CI y registrar resultados. No se acredita meta de FPS ni memoria total. Firma documental Eón.
+
+### 26.1. Resultados del primer ensayo y corrección de HUD
+
+[e6fc53b](https://github.com/juanfeliperico369-stack/Run-City/commit/e6fc53bccfbf8be315f4fcdc8a924c4a6ebbaa99): [CI 46187254990](https://github.com/juanfeliperico369-stack/Run-City/actions/runs/46187254990) completó prueba de reparto y dos auditorías de ocho estados. 24 sectores Claude B, 98 puntos medios candidatos, 94 con destino, 886 pares dirigidos entre 100–450 m de recorrido de grafo. Primera variante R2: 72,2% libre prólogo vertical y 81,8% horizontal (producción 64,7% y 65,6%); bici 78,0% vertical y 81,8% horizontal (producción 72,2% y 67,0%). Cero botones malos, solapes y errores de consola en estados capturados. PERO el diálogo horizontal de la variante desborda; producción también desbordó en un estado de garaje vertical. No se aprueba R2. [16 capturas e informes](https://github.com/juanfeliperico369-stack/Run-City/actions/runs/46187254990/artifacts/15280097264). Se corrige el ancho del diálogo horizontal a 380 px máximo para igualar capacidad de texto vertical, conservando columna botón 104 px; propuesta R3, pendiente de CI. No se cambia CSS de juego, y ocultar objetivo/aviso durante diálogo es una hipótesis de interfaz que exige comprobación de accesibilidad y restauración, no aceptación automática.
+
+[a2eae79](https://github.com/juanfeliperico369-stack/Run-City/commit/a2eae79deb1cb6e6ddddbc7e1f3c632d0e6e70c3): Dijkstra devuelve recorrido de polilínea, cota interpolada, secuencia de tramos y distancia; filtro previo de contratos que caben en reloj (7 m/s de referencia +8 s de margen). La prueba de componentes de [46187337464](https://github.com/juanfeliperico369-stack/Run-City/actions/runs/46187337464) pasó: simula desplazamiento continuo de ≤7/60 m por paso hasta destino; no es jugabilidad real. Se requiere aún validar checkpoint con piso/edificios/agua y probar ruta con controles reales. No se altera modo por defecto ni economía, ni se finge recompensa de campaña. Prototipo en docs/revisiones, no en juego.
+
+Se confirma nueva compilación central [46186616884](https://github.com/juanfeliperico369-stack/Run-City/actions/runs/46186616884) verde, [ZIP web](https://github.com/juanfeliperico369-stack/Run-City/actions/runs/46186616884/artifacts/15279573800) 1.153.063 B, [APK debug compilada](https://github.com/juanfeliperico369-stack/Run-City/actions/runs/46186616884/artifacts/15279678386) 4.783.467 B (no acredita instalación ni juego en emulador o móvil), [capturas](https://github.com/juanfeliperico369-stack/Run-City/actions/runs/46186616884/artifacts/15280001747). Estos son artefactos de main del trabajo integrado, no contienen nuestro prototipo opcional. PR #22 es propuesta revisable, no fusionada por Eón. 
+
+**Firma documental: Eón — relevo Gemini/Antigravity y ChatGPT/Codex.**
+
+
 ## Relevo adicional · E-P2/E-P5 (28-nov-2026)
 
 # Relevo PAKO 2 · E-P2/E-P5

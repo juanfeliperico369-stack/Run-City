@@ -7,12 +7,17 @@
      arriba acelera, el esquema del motor) y «avanza» (se avanza solo y se gira tocando la mitad izquierda o derecha de la
      pantalla; las dos a la vez frenan: el manejo de un arcade de persecución). En «avanza» no hay palanca ni giro de cámara
      con el dedo: la cámara sigue sola.
-   leer() devuelve { mx, my, correr, freno, saltar, manejo, giro } (saltar es un pulso: se lee una vez por paso). */
+   - el avance automático (botón ⏩, tecla F, RB del mando): se avanza solo y la palanca solo dirige; al apagarlo, frena solo;
+   - los mandos (Gamepad API, mapeo estándar): palanca izquierda moverse, derecha la cámara, A saltar, B correr, X garaje,
+     Y perspectiva, RB avance automático, LB o gatillo izquierdo frenar, gatillo derecho acelerar (manubrio), Start pausa,
+     clic de la palanca derecha centrar.
+   leer() devuelve { mx, my, correr, freno, saltar, manejo, giro, auto, pararAuto, mando } (saltar y pararAuto son pulsos). */
 export class Entrada {
   constructor({ lienzo, zonaPalanca, palanca, perilla, botones = {}, ajustes = {}, alCamara = () => {} }) {
     Object.assign(this, { lienzo, zonaPalanca, palanca, perilla, botones, alCamara });
     this.ajustes = { palanca: 'flotante', tamano: 116, opacidad: 0.82, zurdo: false, manejo: 'libre', ...ajustes };
     this.lados = new Map();   /* «avanza»: cada dedo sobre la pantalla y su lado (−1 izquierda, 1 derecha) */
+    this.auto = false; this._pararAuto = false; this._mandoAntes = []; this.mandoConectado = false;
     this.mx = 0; this.my = 0; this.teclas = new Set(); this._salto = false; this.correrFijo = false; this.freno = false;
     this.toques = new Map(); this.idPalanca = null; this.centro = null;
     this._enlazar();
@@ -50,12 +55,12 @@ export class Entrada {
     const lz = this.lienzo;
     lz.addEventListener('pointerdown', e => {
       lz.setPointerCapture?.(e.pointerId);
-      if (this.ajustes.manejo === 'avanza') { this.lados.set(e.pointerId, e.clientX < innerWidth / 2 ? -1 : 1); return; }
+      if (this.ajustes.manejo === 'avanza' && !this.postal) { this.lados.set(e.pointerId, e.clientX < innerWidth / 2 ? -1 : 1); return; }
       this.toques.set(e.pointerId, { x: e.clientX, y: e.clientY });
     });
     lz.addEventListener('pointermove', e => {
       const t = this.toques.get(e.pointerId); if (!t) return;
-      if (this.toques.size === 1) { this.alCamara({ giro: -(e.clientX - t.x) * 0.006, inclinar: (e.clientY - t.y) * 0.003 }); }
+      if (this.toques.size === 1) { const k = this._sensCam(); this.alCamara({ giro: -(e.clientX - t.x) * 0.006 * k, inclinar: (e.clientY - t.y) * 0.003 * Math.abs(k) }); }
       else if (this.toques.size === 2) {
         const [a, b] = [...this.toques.values()], antes = Math.hypot(a.x - b.x, a.y - b.y), angAntes = Math.atan2(b.y - a.y, b.x - a.x);
         t.x = e.clientX; t.y = e.clientY;
@@ -73,6 +78,7 @@ export class Entrada {
     pulsar(B.saltar, on => { if (on) this._salto = true; });
     pulsar(B.correr, on => { if (on) { this.correrFijo = !this.correrFijo; B.correr.classList.toggle('activo', this.correrFijo); } });
     pulsar(B.freno, on => { this.freno = on; });
+    pulsar(B.auto, on => { if (on) this.alternarAuto(); });
     /* teclado */
     addEventListener('keydown', e => {
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
@@ -81,10 +87,38 @@ export class Entrada {
       if (e.code === 'KeyQ') this.alCamara({ giro: 0.25 }); if (e.code === 'KeyE') this.alCamara({ giro: -0.25 });
       if (e.code === 'Equal' || e.code === 'NumpadAdd') this.alCamara({ zoom: 0.08 }); if (e.code === 'Minus' || e.code === 'NumpadSubtract') this.alCamara({ zoom: -0.08 });
       if (e.code === 'KeyC') this.alCamara({ centrar: true });
+      if (e.code === 'KeyF' && !e.repeat) this.alternarAuto();
+      if (e.code === 'KeyK' && !e.repeat) this.alCamara({ perspectiva: true });
       this.alTecla?.(e.code);
     });
     addEventListener('keyup', e => this.teclas.delete(e.code));
     addEventListener('blur', () => { this.teclas.clear(); this.lados.clear(); this.mx = this.my = 0; this.freno = false; });
+  }
+  /* la sensibilidad de la cámara (0,5–2) y su sentido (invertido: el giro va al revés), de Ajustes */
+  _sensCam() { return (this.ajustes.sensibilidadCamara || 1) * (this.ajustes.invertirCamara ? -1 : 1); }
+  /* el avance automático: encendido, la palanca solo dirige; al apagarlo, el jugador frena solo hasta parar */
+  alternarAuto(on = !this.auto) {
+    if (this.auto && !on) this._pararAuto = true;
+    this.auto = on; const b = this.botones.auto; if (b) { b.classList.toggle('activo', on); b.setAttribute('aria-pressed', String(on)); }
+    this.alAuto?.(on);
+  }
+  /* el primer mando conectado (mapeo estándar); los botones de alternar se toman al bajar (no mientras siguen oprimidos) */
+  _mando() {
+    let g = null;
+    try { g = [...(navigator.getGamepads ? navigator.getGamepads() : [])].find(p => p && p.connected !== false) || null; } catch (e) { g = null; }
+    this.mandoConectado = !!g; if (!g) return null;
+    const ZONA = 0.16, eje = v => (Math.abs(v || 0) < ZONA ? 0 : (v - Math.sign(v) * ZONA) / (1 - ZONA));
+    const val = i => (g.buttons[i] ? (g.buttons[i].value || (g.buttons[i].pressed ? 1 : 0)) : 0), on = i => val(i) > 0.5;
+    const baja = i => { const ahora = on(i), antes = !!this._mandoAntes[i]; this._mandoAntes[i] = ahora; return ahora && !antes; };
+    const m = { x: eje(g.axes[0]), y: -eje(g.axes[1]), cx: eje(g.axes[2]), cy: eje(g.axes[3]), acelerar: val(7), frenar: Math.max(val(6), val(4)), correr: on(1) };
+    if (baja(0)) this._salto = true;
+    if (baja(5)) this.alternarAuto();
+    if (baja(3)) this.alCamara({ perspectiva: true });
+    if (baja(2)) this.alTecla?.('KeyV');
+    if (baja(9)) this.alTecla?.('KeyP');
+    if (baja(11)) this.alCamara({ centrar: true });
+    if (m.cx || m.cy) { const k = this._sensCam(); this.alCamara({ giro: -m.cx * 0.05 * k, inclinar: m.cy * 0.02 * Math.abs(k) }); }
+    return m;
   }
   _mover(e) {
     const r = this.ajustes.tamano / 2, dx = e.clientX - this.centro[0], dy = e.clientY - this.centro[1], l = Math.hypot(dx, dy), k = l > r ? r / l : 1;
@@ -96,8 +130,12 @@ export class Entrada {
     let mx = this.mx, my = this.my;
     const kx = (T.has('KeyD') || T.has('ArrowRight') ? 1 : 0) - (T.has('KeyA') || T.has('ArrowLeft') ? 1 : 0), ky = (T.has('KeyW') || T.has('ArrowUp') ? 1 : 0) - (T.has('KeyS') || T.has('ArrowDown') ? 1 : 0);
     if (kx || ky) { const l = Math.hypot(kx, ky); mx = kx / l; my = ky / l; }
+    const g = this._mando();
+    if (g && Math.hypot(g.x, g.y) > 0.01) { mx = g.x; my = g.y; }
     const manejo = this.ajustes.manejo || 'libre';
-    const out = { mx, my, correr: this.correrFijo || T.has('ShiftLeft') || T.has('ShiftRight'), freno: this.freno || T.has('KeyB'), saltar: this._salto, manejo, giro: 0 };
+    if (g && manejo === 'manubrio' && (g.acelerar || g.frenar)) my = g.acelerar - g.frenar;
+    const out = { mx, my, correr: this.correrFijo || T.has('ShiftLeft') || T.has('ShiftRight') || !!(g && g.correr), freno: this.freno || T.has('KeyB') || !!(g && g.frenar > 0.5 && manejo !== 'manubrio'), saltar: this._salto, manejo, giro: 0, auto: this.auto, pararAuto: this._pararAuto, mando: this.mandoConectado };
+    this._pararAuto = false;
     if (manejo === 'avanza') {
       /* los dedos y las flechas de lado giran; los dos lados a la vez (o abajo) frenan. En la carrera, el giro cambia de carril */
       const izq = [...this.lados.values()].includes(-1) || T.has('KeyA') || T.has('ArrowLeft'), der = [...this.lados.values()].includes(1) || T.has('KeyD') || T.has('ArrowRight');

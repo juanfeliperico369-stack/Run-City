@@ -1,0 +1,169 @@
+/* Run City · la Racha editorial de EMSAY (modo agregado; el norte es PAKO 2: docs/referencias/pako-2.md).
+   recoger (aro azul) → entregar (aro dorado) → elegir 1 de 2 mejoras → asegurar en el buzón verde (se cobra y termina)
+   o encadenar otra entrega (×1,5, ×2, ×3), contra el reloj de cierre de edición. Si llega a cero, se pierde lo no asegurado.
+   - Los puntos son nodos de la red vial cargada, elegidos por la distancia de camino (se llega por calles); los aros son 3D de pie con una columna de luz que se
+     ve de lejos y la flecha flota junto al jugador: nada pintado en el suelo.
+   - Un golpe fuerte (la velocidad cae de golpe) baja la racha un escalón, salvo que el escudo de cartón lo aguante.
+   - Todo sale de contenido/run-city/racha-editorial.json. El azar lleva semilla (?semilla=N) para repetir una partida. */
+import { THREE } from './motor.js';
+
+const COLOR = { recoger: '#2e5eaa', entregar: '#ffb703', buzon: '#2a9d8f' };
+function azar(semilla) { let a = semilla >>> 0 || 1; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+/* en español de Colombia: «×1,5» con coma decimal y «1 entrega» / «2 entregas» */
+const X = m => '×' + String(m).replace('.', ',');
+const entregas = n => n + (n === 1 ? ' entrega' : ' entregas');
+
+export class Racha {
+  constructor({ escena, mundo, jugador, hud, sonido, guardado, coleccionables, config, semilla = Date.now(), alPausa = () => {}, alGuardar = () => {} }) {
+    Object.assign(this, { escena, mundo, jugador, hud, sonido, guardado, coleccionables, cfg: config, alPausa, alGuardar });
+    this.r = azar(semilla); this.activa = false; this.fase = 'inactiva'; this.aros = {}; this.flechas = {};
+    if (!guardado.racha) guardado.racha = { record: 0, partidas: 0, tutorial: false };
+    this.resultado = null;
+  }
+  get multiplicador() { return this.cfg.multiplicadores[Math.min(this.nivel, this.cfg.multiplicadores.length - 1)]; }
+  /* ---- lo que se ve: aros de pie con su columna de luz, y flechas que flotan alrededor del jugador ---- */
+  _aro(tipo, punto) {
+    this._quitarAro(tipo);
+    const col = new THREE.Color(COLOR[tipo]), g = new THREE.Group();
+    const anillo = new THREE.Mesh(new THREE.TorusGeometry(3.2, 0.35, 8, 28), new THREE.MeshBasicMaterial({ color: col }));
+    anillo.position.y = 3.6; g.add(anillo);
+    const luz = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 70, 12, 1, true), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.26, depthWrite: false, side: THREE.DoubleSide }));
+    luz.position.y = 35; g.add(luz);
+    const h = this._altura(punto); g.position.set(punto[0], h, -punto[1]); g.name = 'racha-' + tipo;
+    this.escena.add(g); this.aros[tipo] = { g, anillo, punto };
+  }
+  _flecha(tipo) {
+    if (this.flechas[tipo]) return this.flechas[tipo];
+    const g = new THREE.Group(), m = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.5, 4), new THREE.MeshBasicMaterial({ color: COLOR[tipo] }));
+    m.rotation.x = Math.PI / 2; g.add(m); g.name = 'flecha-' + tipo; this.escena.add(g); return (this.flechas[tipo] = g);
+  }
+  _quitarAro(tipo) { const a = this.aros[tipo]; if (!a) return; this.escena.remove(a.g); a.g.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); delete this.aros[tipo]; }
+  _quitarFlecha(tipo) { const f = this.flechas[tipo]; if (!f) return; this.escena.remove(f); f.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); delete this.flechas[tipo]; }
+  _altura(p) { const n = this._nodoEn(p); return Number.isFinite(n?.altura_m) ? n.altura_m : this.mundo.superficie(p[0], p[1], 999).h; }
+  _nodoEn(p) { for (const n of this.mundo.nodos.values()) if (Math.abs(n.posicion[0] - p[0]) < 0.01 && Math.abs(n.posicion[1] - p[1]) < 0.01) return n; return null; }
+  /* ---- los puntos: un nodo vial a una distancia POR LAS CALLES entre min y max (Dijkstra sobre la red cargada). En línea
+     recta no sirve: un buzón a 100 m del otro lado de un canal puede quedar a un kilómetro de camino ---- */
+  _punto(desde, [min, max], lejosDe = []) {
+    const { ady, pos } = this.mundo.grafoVial();
+    let ini = null, d0 = Infinity;
+    for (const [id, p] of pos) { const k = Math.hypot(p[0] - desde[0], p[1] - desde[1]); if (k < d0) { d0 = k; ini = id; } }
+    if (!ini) return null;
+    const dist = new Map([[ini, d0]]), hecho = new Set(), abiertos = new Set([ini]);
+    while (abiertos.size) {
+      let u = null, f = Infinity; for (const id of abiertos) { const k = dist.get(id); if (k < f) { f = k; u = id; } }
+      abiertos.delete(u); hecho.add(u); if (f > max) break;
+      for (const e of ady.get(u) || []) { const nd = f + e.L; if (nd < (dist.get(e.v) ?? Infinity)) { dist.set(e.v, nd); if (!hecho.has(e.v)) abiertos.add(e.v); } }
+    }
+    const cand = []; let mejor = null, dMejor = -1;
+    for (const [id, d] of dist) {
+      const p = pos.get(id);
+      if (lejosDe.some(q => Math.hypot(p[0] - q[0], p[1] - q[1]) < 60) || this.mundo.agua(p[0], p[1])) continue;
+      if (d >= min && d <= max) cand.push(p); else if (d < max && d > dMejor) { dMejor = d; mejor = p; }
+    }
+    return cand.length ? cand[Math.floor(this.r() * cand.length)] : mejor;
+  }
+  /* ---- el ciclo ---- */
+  iniciar() {
+    if (this.activa) return;
+    const J = this.jugador.e;
+    Object.assign(this, { activa: true, fase: 'recoger', reloj: this.cfg.reloj_inicial_s, nivel: 0, entregas: 0, bote: 0, golpes: 0, escudo: 0, iman: 0, resultado: null, buzon: null, vAntes: J.velocidad });
+    this.A = this._punto([J.x, J.z], this.cfg.distancia_recogida_m); this.B = null;
+    if (!this.A) { this.activa = false; this.fase = 'inactiva'; this.hud.avisar('No hay calles cerca para una racha'); return; }
+    this._aro('recoger', this.A);
+    this.guardado.racha.partidas++;
+    if (!this.guardado.racha.tutorial) { this.hud.hablar(this.cfg.guion.filter(l => l.escena === 'orbe_tutorial_racha')); this.guardado.racha.tutorial = true; }
+    this.hud.avisar('¡Racha editorial! Ve al aro azul');
+    this.sonido.tocar('zone'); this.alGuardar();
+  }
+  cuadro(dt) {
+    if (!this.activa) return;
+    const J = this.jugador.e, aqui = [J.x, J.z], llega = q => q && Math.hypot(q[0] - J.x, q[1] - J.z) < this.cfg.radio_aro_m;
+    /* el reloj de cierre de edición (no corre mientras se elige una mejora: el juego está en pausa) */
+    this.reloj -= dt; if (this.iman > 0) { this.iman -= dt; if (this.iman <= 0) this.coleccionables.radioIman = 0; }
+    /* un golpe fuerte: la velocidad cae de golpe */
+    if (this.vAntes - J.velocidad > this.cfg.golpe_fuerte_m_s) {
+      this.golpes++;
+      if (this.escudo > 0) { this.escudo--; this.hud.avisar('El escudo de cartón aguantó el golpe'); }
+      else if (this.nivel > 0) { this.nivel--; this.hud.avisar('¡Golpe! La racha baja a ' + X(this.multiplicador)); this.sonido.tocar('crash'); }
+    }
+    this.vAntes = J.velocidad;
+    if (this.reloj <= 0) return this._fin(false, 'cierre');
+    if (this.fase === 'recoger' && llega(this.buzon)) return this._fin(true, 'asegurada');
+    if (this.fase === 'recoger' && llega(this.A)) {
+      this.fase = 'entregar'; this._quitarAro('recoger'); this._quitarAro('buzon'); this._quitarFlecha('buzon'); this.buzon = null;
+      this.B = this._punto(this.A, this.cfg.distancia_entrega_m, [aqui]); this._aro('entregar', this.B);
+      this.hud.avisar('¡Lote recogido! Llévalo al aro dorado'); this.sonido.tocar('gift');
+    } else if (this.fase === 'entregar' && llega(this.B)) {
+      this.entregas++; const g = Math.round(this.cfg.paginas_base * this.multiplicador); this.bote += g;
+      const T = this.cfg.tiempo_por_entrega_s; this.reloj += T[Math.min(this.entregas - 1, T.length - 1)];
+      this.nivel = Math.min(this.nivel + 1, this.cfg.multiplicadores.length - 1);
+      this._quitarAro('entregar'); this.sonido.tocar('deliver'); this.hud.avisar('¡Entrega ' + this.entregas + '! +' + g + ' páginas en juego');
+      this.fase = 'elegir'; this._elegir();
+    }
+    this._dibujar(dt);
+  }
+  /* las mejoras: dos tarjetas grandes; el juego espera en pausa mientras se elige */
+  _elegir() {
+    const M = [...this.cfg.mejoras], dos = [];
+    while (dos.length < 2 && M.length) dos.push(M.splice(Math.floor(this.r() * M.length), 1)[0]);
+    this.ofrecidas = dos.map(m => m.id);
+    this.alPausa(true);
+    const html = '<p class="d">Toca una. Después: el <b>aro azul</b> para encadenar otra entrega (' + X(this.cfg.multiplicadores[Math.min(this.nivel, this.cfg.multiplicadores.length - 1)]) + ') o el <b>buzón verde</b> para asegurar ' + this.bote + ' páginas.</p><div class="lista">' +
+      dos.map(m => `<button class="b56 mejora" data-m="${m.id}"><span class="t">${m.icono} ${esc(m.nombre)}</span><span class="d">${esc(m.efecto)}</span></button>`).join('') + '</div>';
+    const c = this.hud.abrirPanel('Entrega ' + this.entregas + ' · elige una mejora', html, () => this._despues(null));
+    c.querySelectorAll('button[data-m]').forEach(b => b.addEventListener('click', () => { this.hud.alCerrarPanel = null; this.hud.cerrarPanel(); this._despues(b.dataset.m); }));
+  }
+  _despues(id) {
+    if (id === 'iman') { this.iman = 45; this.coleccionables.radioIman = 6; }
+    if (id === 'brisa') this.jugador.extraVel = 1.15;
+    if (id === 'tiempo') this.reloj += 12;
+    if (id === 'escudo') this.escudo += 2;
+    if (id === 'goma') this.jugador.extraManejo = 1.3;
+    if (id) this.hud.avisar('Mejora: ' + this.cfg.mejoras.find(m => m.id === id).nombre);
+    this.fase = 'recoger';
+    this.A = this._punto(this.B, this.cfg.distancia_recogida_m, [this.B]);
+    this.buzon = this._punto(this.B, this.cfg.distancia_buzon_m, [this.B, this.A].filter(Boolean));
+    if (this.A) this._aro('recoger', this.A);
+    if (this.buzon) this._aro('buzon', this.buzon);
+    this.alPausa(false);
+  }
+  _fin(asegurada, motivo) {
+    const J = this.jugador;
+    for (const t of Object.keys(this.aros)) this._quitarAro(t);
+    for (const t of Object.keys(this.flechas)) this._quitarFlecha(t);
+    J.extraVel = 1; J.extraManejo = 1; this.coleccionables.radioIman = 0;
+    const R = this.guardado.racha, ganado = asegurada ? this.bote : 0, record = asegurada && ganado > R.record;
+    if (asegurada) { this.guardado.paginas += ganado; if (record) R.record = ganado; }
+    this.resultado = { asegurada, motivo, entregas: this.entregas, ganado, perdido: asegurada ? 0 : this.bote, record };
+    this.activa = false; this.fase = 'fin'; this.hud.mision(null);
+    this.sonido.tocar(asegurada ? 'rank' : 'dmiss'); this.alGuardar();
+    const titulo = asegurada ? (record ? '¡Racha asegurada · récord!' : '¡Racha asegurada!') : motivo === 'cierre' ? 'Cierre de edición' : 'Racha terminada';
+    const texto = asegurada ? `Aseguraste <b>${ganado} páginas</b> con ${entregas(this.entregas)}.` : `Se perdieron <b>${this.bote} páginas</b> sin asegurar (${entregas(this.entregas)}).`;
+    const c = this.hud.abrirPanel(titulo, `<p>${texto}</p><p class="d">Tu récord: ${R.record} páginas aseguradas en una racha.</p><div class="lista"><button id="r-otra" class="b56 primario">Otra racha</button><button id="r-seguir" class="b48">Seguir explorando</button></div>`, () => this.alPausa(false));
+    this.alPausa(true);
+    c.querySelector('#r-otra').addEventListener('click', () => { this.hud.alCerrarPanel = null; this.hud.cerrarPanel(); this.alPausa(false); this.iniciar(); });
+    c.querySelector('#r-seguir').addEventListener('click', () => this.hud.cerrarPanel());
+  }
+  terminar() { if (this.activa) this._fin(false, 'abandonada'); }
+  /* las flechas que flotan alrededor del jugador (una por objetivo) y el panel de la racha */
+  _dibujar(dt) {
+    const J = this.jugador.e, t = performance.now() / 1000, objetivos = this.fase === 'entregar' ? [['entregar', this.B]] : [['recoger', this.A], ['buzon', this.buzon]];
+    for (const tipo of ['recoger', 'entregar', 'buzon']) if (!objetivos.some(([k, q]) => k === tipo && q)) this._quitarFlecha(tipo);
+    for (const [tipo, q] of objetivos) {
+      if (!q) continue;
+      const ang = Math.atan2(q[0] - J.x, q[1] - J.z), f = this._flecha(tipo), r = 2.6;
+      f.position.set(J.x + Math.sin(ang) * r, J.y + 0.9 + Math.sin(t * 4) * 0.08, -(J.z + Math.cos(ang) * r));
+      f.lookAt(J.x + Math.sin(ang) * (r + 3), J.y + 0.9, -(J.z + Math.cos(ang) * (r + 3)));
+    }
+    for (const a of Object.values(this.aros)) a.anillo.rotation.y += dt * 1.2;
+    const q = this.fase === 'entregar' ? this.B : this.A, dist = q ? Math.hypot(q[0] - J.x, q[1] - J.z) : null;
+    const paso = this.fase === 'entregar' ? 'Lleva el lote al aro dorado · en juego: ' + this.bote + ' páginas'
+      : this.buzon ? 'Aro azul: otra entrega (' + X(this.multiplicador) + ') · buzón verde: asegura ' + this.bote + ' páginas' : 'Recoge el lote en el aro azul';
+    this.hud.mision({ nombre: 'Racha ' + X(this.multiplicador) + ' · ' + entregas(this.entregas), paso, dist, flecha: '', reloj: Math.max(0, this.reloj) });
+  }
+  estado() {
+    return { activa: this.activa, fase: this.fase, reloj: this.activa ? Math.round(this.reloj * 10) / 10 : null, multiplicador: this.activa ? this.multiplicador : null, entregas: this.entregas || 0, bote: this.bote || 0,
+      objetivo: this.fase === 'entregar' ? this.B : this.A, buzon: this.buzon || null, ofrecidas: this.ofrecidas || null, resultado: this.resultado, record: this.guardado.racha.record };
+  }
+}
