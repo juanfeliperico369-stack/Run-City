@@ -43,6 +43,9 @@ const redCiclo = indice.sectores.map(c => { const s = JSON.parse(fs.readFileSync
 fs.writeFileSync(path.join(DATOS, 'red-ciclo.json'), JSON.stringify(redCiclo));
 const pesados = indice.sectores.filter(c => fs.statSync(path.join(DATOS, c.url)).size > 200 * 1024).map(c => c.id);
 if (pesados.length) fallar('sectores de más de 200 KB: ' + pesados.join(', '));
+/* 4a. el valle de la llegada (F3, Claude B): el mundo provisional de 500 m que abre «✈ Volar al valle» (juego/?mundo=valle),
+   mientras el mundo de 250 m del Claude A no tenga Las Palmas. Solo su índice, su resumen y sus sectores */
+copiar(path.join(RAIZ, 'mundo', 'valle', 'llegada'), path.join(SALIDA, 'mundo', 'valle', 'llegada'), r => /^[A-Za-z0-9_-]+\.json$/.test(r));
 /* 4. el motor y el juego: la escena de Orbe (juego/orbe) y, si están, la escena de Claude B (juego/ con su src), lo que
    comparten (comun/), el contenido (contenido/) y la Orbe diseñada (mundo/orbe/ciudad). Las pruebas y herramientas no van. */
 copiar(path.join(RAIZ, 'motor'), path.join(SALIDA, 'motor'));
