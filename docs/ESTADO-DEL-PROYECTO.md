@@ -26,7 +26,7 @@ Todo funciona en el navegador y en Android, también sin conexión. Lo que sigue
 
 | Qué | Dónde |
 |---|---|
-| **La APK de Android** (depuración) | GitHub → *Actions* → «Orbe · la isla jugable» → la ejecución más reciente de la rama del PR #25 → *Artifacts* → **`Run-City-Orbe-Android-debug`**. Se descomprime y se instala la `.apk` (hay que permitir «instalar apps desconocidas») |
+| **La APK de Android** (depuración) | GitHub → *Actions* → «Orbe · la isla jugable» → la ejecución más reciente del PR #27 → *Artifacts* → **`Run-City-Orbe-Android-debug`**. Se descomprime y se instala la `.apk` (hay que permitir «instalar apps desconocidas») |
 | **La versión web** (para abrir en el computador) | El mismo lugar → **`Run-City-Orbe-web`**. Se descomprime y se sirve la carpeta con cualquier servidor local (por ejemplo `python3 -m http.server`); abre directo en el juego |
 | **El enlace público** | `https://juanfeliperico369-stack.github.io/Run-City/`. **Hay que activarlo una vez:** *Settings → Pages → Deploy from a branch → `gh-pages` / root*. Se publica al unir a `main` |
 | **En la computadora del autor, sin CI** | `node herramientas/construir-orbe.mjs build/orbe` y abrir `build/orbe/` con un servidor local |
@@ -96,7 +96,7 @@ Con mando de consola:
 ## 6. Lo que se viene
 
 - **Ya:**
-  - el autor revisa y une el PR #25;
+  - el autor revisa y une el PR #27 (el #25 ya está en `main`);
   - Eón mide en un Android 7 de verdad (E‑P9);
   - el Claude A arregla el espejo del mapa (A‑P8) y sube al motor el ambiente y la arquitectura (A‑P10 y A‑P11).
 - **La ronda siguiente:**
