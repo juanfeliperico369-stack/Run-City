@@ -29,7 +29,8 @@ export class CamaraSeccion5 {
   }
   /* los obstáculos: los edificios ya armados del mundo, en coordenadas de escena; se rehacen solo cuando cambian */
   obstaculosDe(mundo) {
-    if (mundo.nObs === this._rev) return; this._rev = mundo.nObs; this.obst.limpiar();
+    const rev=mundo.revisionObs??mundo.nObs;
+    if (rev === this._rev) return; this._rev=rev; this.obst.limpiar();
     for (const o of mundo.edificios()) this.obst.agregar({ id: o.id, huella: o.huella.map(([x, z]) => [x, -z]), base_m: o.base, altura_m: o.alto });
   }
   set aspecto(a) { this.motor.aspecto = a; }
