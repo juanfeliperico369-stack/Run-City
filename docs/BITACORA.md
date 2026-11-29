@@ -2,6 +2,11 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 29-nov-2026 · Preparación B-R1: marco territorial de la cámara · Eón
+- La cámara de la escena principal utiliza `MarcoTerritorial` del motor para transformar objetivo, terreno y obstáculos; conserva la conversión anterior si la copia del motor aún no lo contiene.
+- `pruebas/camara-marco-territorial.mjs` compara durante 240 pasos la cámara real con la conversión anterior, con terreno, obstáculo, giro manual y carrera. No sustituye una prueba visual ni un recorrido.
+- B-R1 sigue pendiente: `MundoOrbe` y `MundoSectores` aún tienen funciones distintas, y no se ha integrado el renderizado ni validado puentes, agua, colisiones, cobertura, ambiente y arquitectura. Una inspección estática del selector con caché 24 encontró recortes en 28 de 94 centros con radio visible de 360 m; no equivale a medir rendimiento en dispositivo. Android físico continúa pendiente.
+
 ## 29-nov-2026 · Integración general Run City (#38, #26, #28 y Ronda 10) + arreglo faroles de Brisamar e inventario del terreno · Antigravity (Gemini)
 - **Qué cambió:**
   - Unifica con historia íntegra (`--no-ff`) **#38** (Claude B: `motor/` `f77053f`, carros sobre relieve, guardado prólogo/racha, Orbe II opcional `?mundo=orbe-ii`), **#26** (Eón/Codex: atajos sectoriales, editor/inventario, iconos Racha), **#28** (Eón: atlas fachadas, paletas de bolsillo, G8/lomas) y **Ronda 10** (Antigravity: personaje adulto esculpido V8 `1,72 m` / `4020` vért., 15 suelos naturales + 60 fachadas `≤ 0,36` V3, `pruebas/cruces-orbe.mjs` + arreglo árbol `e83` en `juego/orbe/ciudad.js`, HUD `#lugar` `92vw` sin recorte en retrato y revisión visual con 4 capturas reales).

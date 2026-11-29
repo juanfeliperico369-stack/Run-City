@@ -17,20 +17,24 @@ export const PERSPECTIVAS = Object.freeze([
 ]);
 
 export class CamaraSeccion5 {
-  constructor({ Camara, aplicarPose, Obstaculos, camara3, terreno, aspecto }) {
+  constructor({ Camara, aplicarPose, Obstaculos, MarcoTerritorial, camara3, terreno, aspecto }) {
+    // Copias anteriores del motor aún no incluyen A-P8; conservan la conversión histórica.
+    this.marco = MarcoTerritorial ? new MarcoTerritorial({ norteCorrecto: true }) : {
+      punto: p => ({ ...p, z: -p.z }), rumbo: r => Math.PI - r
+    };
     this.obst = new Obstaculos();
-    this.motor = new Camara({ colisiones: this.obst, terreno: (x, zEscena) => terreno(x, -zEscena), aspecto });
+    this.motor = new Camara({ colisiones: this.obst, terreno: (x, zEscena) => terreno(x, this.marco.punto({ x, z: zEscena }).z), aspecto });
     Object.assign(this, { cam: camara3, aplicarPose, yaw: 0, pausaManualSeg: 0, _rev: -1, _colocada: false, enCarrera: false });
   }
   objetivo(e) {
-    const o = { x: e.x, y: e.y, z: -e.z, rumbo: Math.PI - e.rumbo, rapidez: Math.max(0, e.velocidad || 0) };
+    const o = { ...this.marco.punto({ x: e.x, y: e.y, z: e.z }), rumbo: this.marco.rumbo(e.rumbo), rapidez: Math.max(0, e.velocidad || 0) };
     if (this.enCarrera) o.rumboVia = o.rumbo;
     return o;
   }
   /* los obstáculos: los edificios ya armados del mundo, en coordenadas de escena; se rehacen solo cuando cambian */
   obstaculosDe(mundo) {
     if (mundo.nObs === this._rev) return; this._rev = mundo.nObs; this.obst.limpiar();
-    for (const o of mundo.edificios()) this.obst.agregar({ id: o.id, huella: o.huella.map(([x, z]) => [x, -z]), base_m: o.base, altura_m: o.alto });
+    for (const o of mundo.edificios()) this.obst.agregar({ id: o.id, huella: o.huella.map(([x, z]) => { const p = this.marco.punto({ x, z }); return [p.x, p.z]; }), base_m: o.base, altura_m: o.alto });
   }
   set aspecto(a) { this.motor.aspecto = a; }
   paso(dt, e) {
@@ -40,7 +44,8 @@ export class CamaraSeccion5 {
   colocar(e) { this.motor.colocar(this.objetivo(e)); this._colocada = true; }
   dibujar(alfa) {
     const pose = this.motor.pose(alfa); this.aplicarPose(this.cam, pose);
-    const dx = pose.blanco.x - pose.ojo.x, dzSector = -(pose.blanco.z - pose.ojo.z);
+    const delta = this.marco.punto({ x: pose.blanco.x - pose.ojo.x, z: pose.blanco.z - pose.ojo.z });
+    const dx = delta.x, dzSector = delta.z;
     if (Math.hypot(dx, dzSector) > 1e-3) this.yaw = Math.atan2(-dx, dzSector);
     return pose;
   }

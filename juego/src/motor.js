@@ -34,10 +34,11 @@ export async function cargarMotor() {
   const escala = await intentar(hay, ['../../motor/src/nucleo/escala.js', '../../motor/src/escala.js']);
   /* el movimiento arcade del § 12 (fisica/arcade.js): misma firma y mismas fórmulas que el provisional del juego */
   const arcade = await intentar(hay, ['../../motor/src/fisica/arcade.js']);
+  const marco = await intentar(hay, ['../../motor/src/mundo/marco-territorial.js']);
   return {
     Camara: (camara && camara.CamaraCenitalInteligente) || null,
     /* la cámara única del § 5, con lo que necesita para ponerse en Three.js y chocar con los edificios */
-    CamaraSeccion5: camara5 && camara5.Camara && pose5 && pose5.aplicarPose && geo5 && geo5.Obstaculos ? { Camara: camara5.Camara, aplicarPose: pose5.aplicarPose, Obstaculos: geo5.Obstaculos } : null,
+    CamaraSeccion5: camara5 && camara5.Camara && pose5 && pose5.aplicarPose && geo5 && geo5.Obstaculos ? { Camara: camara5.Camara, aplicarPose: pose5.aplicarPose, Obstaculos: geo5.Obstaculos, MarcoTerritorial: marco?.MarcoTerritorial } : null,
     Bucle: (bucle && bucle.Bucle) || BucleProvisional,
     ESCALA: escala && escala.ESCALA,
     pasoArcade: (arcade && arcade.pasoArcade) || null,
