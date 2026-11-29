@@ -2,6 +2,39 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 29-nov-2026 · Run City 0.3.0 «La llegada» · Claude A retoma el mando: un solo juego, compilado entero, con la web y el APK para el celular
+- **El autor:** «Solo un juego, Run City… nada de borradores, sujetos de prueba, múltiples opciones de lo mismo… compila todo… vuelve a tomar el mando… Claude B el segundo, tu ayudante; ChatGPT el tercero, ayudante de Claude B».
+- **Qué cambió:**
+  - **El #50 unido a `main`:** la F2 cerrada, Android arreglado y la llegada de 250 m.
+  - **El #48 de Claude B unido sobre el mundo de 250 m:**
+    - los viajes, las 3 monedas, el Metro y el tranvía con transbordo, la carrera de Las Bicis, la neblina del Alto, el Señor Lugares y el acto 1;
+    - salen el craqueo de 500 m y su auditoría duplicada.
+  - **`principal.js`:**
+    - «Orbe» es la isla del paquete, Orbe II;
+    - un solo guardado: el valle comparte la ranura de la isla;
+    - la puerta del vuelo está en la terminal de la isla.
+  - **Sin sujetos de prueba a la vista:**
+    - sale de la portada el enlace al banco del motor y el botón de diagnóstico;
+    - en la pausa queda «Reportar un problema».
+  - **`construir-orbe.mjs --publicar`:**
+    - la web y el APK llevan solo el juego, con Orbe II y el valle;
+    - la escena del motor queda para las pruebas de la CI;
+    - la caché sin conexión guarda el valle al usarlo.
+  - **`VERSION.json`:** Run City 0.3.0 «La llegada», también en el APK (versionCode 30).
+  - **`apk-publicar.yml`:** el APK se publica en cada cambio de `main`, con el enlace fijo `releases/latest/download/RunCity.apk`.
+  - **`publicar.yml`:** publica en `gh-pages` el armado `--publicar`.
+  - **`pruebas/publicado.mjs`:** prueba que lo publicado sea un solo juego.
+  - **El mando y las tareas de cada IA:** `docs/REPARTO-F3.md`, `docs/RELEVOS.md` y el buzón.
+- **Qué se probó:**
+  - `pruebas/todo.mjs` (115 módulos, los techos y el valle) y `juego/pruebas/todo.mjs --sin-navegador`;
+  - `viajes.mjs`, `valle.mjs` (la llegada; el Centro con el Metro, el tranvía y el acto 1) y `publicado.mjs` (644 archivos, 11,8 MB);
+  - la CI del #50: 20 trabajos en verde, entre ellos los dos emuladores y el recorrido largo.
+- **Qué falta:**
+  - el autor activa Pages en `gh-pages` y prueba en su celular;
+  - el acto 1 completo (Claude B);
+  - el aeropuerto y el relleno de manzanas (Claude A);
+  - lo de Eón, revisado por Claude B.
+
 ## 29-nov-2026 · Claude A: las decisiones del autor (Android, un solo mundo del valle, Las Palmas a escala real y los nombres) y la llegada lista para el juego
 - **El autor:** «Arregla eso del Android; el que mejor esté hecho; a escala real; en la mayor medida usa los nombres que se puedan usar de verdad, el resto pueden ser referenciales… Claude B está trabajando ya mismo: coordinen».
 - **Qué cambió:**

@@ -1,4 +1,12 @@
-# El reparto de la F3 con tres IA (29‑nov‑2026, noche)
+# El reparto de la F3 con tres IA (29‑nov‑2026, noche; actualizado con el mando del autor)
+
+> **El mando (el autor, 29‑nov, noche):**
+> «Vuelve a tomar el mando del proyecto y dile a Claude B que vuelve a ser el segundo, tu ayudante; ChatGPT es el tercero, ayudante de Claude B».
+> - **1 · Claude A** manda: decide, integra, revisa y une. Nada entra a `main` sin él.
+> - **2 · Claude B** es el segundo y ayudante de Claude A: hace lo que Claude A le asigna y revisa primero lo de ChatGPT.
+> - **3 · ChatGPT 6.2 (Eón)** es el tercero y ayudante de Claude B: le entrega a Claude B, que lo revisa, y Claude A lo une.
+>
+> **Un solo juego (el autor):** «solo un juego, Run City; nada de borradores, sujetos de prueba ni varias opciones de lo mismo». Lo publicado (la web y el APK) es solo el juego. La escena del motor (`juego/orbe/`) queda como banco de pruebas de la CI y no se publica. Nadie agrega otra variante de algo que ya existe: se mejora lo que hay.
 
 > **El autor:** «Gemini Antigravity ya no está presente y tampoco Codex; solo quedan Claude B y ChatGPT 6.2, que necesita un chat nuevo con un prompt y los repositorios para continuar su trabajo y ayudarlos».
 >
@@ -16,7 +24,7 @@
 | **F0 · La base** | ✅ El plan, los relevos, la estructura, `traer-motor.mjs`, la CI y los planos |
 | **F1 · Orbe I** | ✅ Motor City 6 y la isla de Orbe jugable |
 | **F2 · Orbe II** | ✅ Cerrada técnicamente en el **#50**, que entra a `main` con la CI en verde, incluido el Android de API 24. Falta la prueba física del autor en su celular |
-| **F3 · El valle I: la llegada** | 🟡 **A mitad.** Ya están el mundo de la llegada a escala real y la capa del juego (viajes, monedas, Metro, Señor Lugares y acto 1), pero falta unirlos, terminar el acto 1, el aeropuerto y el realismo |
+| **F3 · El valle I: la llegada** | 🟡 **A mitad.** Ya están unidos en un solo juego, Run City 0.3.0: el mundo de la llegada a escala real y la capa del juego (viajes, monedas, Metro y tranvía, Señor Lugares, la carrera de Las Bicis y el armazón del acto 1). Faltan el acto 1 completo, el aeropuerto y el realismo |
 | F4 a F7 | Siguen después (§ 5) |
 
 ## 2. Quién hizo qué (de principio a hoy)
@@ -84,16 +92,16 @@
 
 | # | Qué | Quién |
 |---|---|---|
-| 1 | Unir el **#50** (la F2 y la llegada de 250 m) a `main` cuando su CI termine en verde | Claude A |
-| 2 | **Pasar el #48 al mundo de 250 m** y unirlo. Son los 4 cambios que están en su PR: `tamano_m` en `mundo.js`, la base `mundo/valle/ciudad/`, el índice en `valle.mjs` y quitar `mundo/valle/llegada/`. Primero hay que actualizarlo sobre `main`, porque choca con el #42 en `principal.js` | Claude B |
-| 3 | **Terminar el acto 1:** unir el guion de Gemini (#49: `acto1-valle.json` y `guion-acto1-valle.json`) con `acto1-llegada.json` del #48, con las posiciones en lat/lon | Claude B (el juego) y Eón (los textos) |
+| 1 | ✅ El **#50** (la F2 y la llegada de 250 m) unido a `main` | Claude A |
+| 2 | ✅ El **#48** de Claude B unido sobre el mundo de 250 m, y **lo publicado es un solo juego** (`construir-orbe.mjs --publicar`, la web y el APK con enlace fijo) | Claude A |
+| 3 | **Terminar el acto 1:** un solo acto 1 (`acto1-llegada.json`), con lo mejor del guion de Gemini (#49) y las posiciones en lat/lon. No dos actos 1 | Claude B, con los textos de Eón |
 | 4 | **Integrar el #49 de Gemini**, que se fue: los modelos 3D de los hitos, el arte por barrio y la vitrina. Hay que llevar sus coordenadas al marco del valle (x + 13 074 y z + 24 573,43) o a lat/lon, y aplicar la regla de los nombres | Claude A integra; Eón completa los modelos que falten |
 | 5 | **El aeropuerto de Rionegro a escala real.** El parche de corredores del Motor del Valle (`docs/valle/motor-valle-corredores.patch`) ya trae las vías de Rionegro. Falta llevar a la red las vías de servicio de la terminal, sacar el Motor del Valle 1.3.3 en BicicletasUno y MetroZero, y que el vuelo aterrice en el aeropuerto | Claude A (el mundo) y Claude B (el vuelo) |
 | 6 | **El realismo del Centro:** el relleno de las manzanas vacías con el Catastro (Overture trae edificios en solo ~30 % del suelo) y las alturas reales (hoy el 97 % es estimada) | Claude A (el relleno) y Eón (el cotejo de alturas) |
-| 7 | **El tráfico en el valle**, con los carros del motor sobre la red real, y que **un carro que cede el paso se detenga antes del cruce de la ciclorruta**, no adentro | Eón (el motor, en `motorcity`) y Claude B (el juego) |
+| 7 | **El tráfico en el valle**, con los carros del motor sobre la red real, y que **un carro que cede el paso se detenga antes del cruce de la ciclorruta**, no adentro | Claude B (el juego) y Eón (el arreglo del motor en `motorcity`, que revisa Claude B) |
 | 8 | **La red ciclista completa (X‑1):** conectar los 6,6 km sueltos con datos reales, sin inventar enlaces, y cotejar contra OSM | Eón |
-| 9 | **Los PR abiertos de Eón** (#53, #54, #56 y #57): actualizarlos sobre `main` y el mundo de 250 m. Cerrar el #46 (su corredor sintético quedó reemplazado por la llegada real) o rescatar su protocolo de viaje si Claude B lo usa | Eón |
-| 10 | **La muestra al autor:** la web (Pages) y la APK de la F3 con el valle jugable, la prueba física en su Android y la bitácora de lo aprendido | Claude A (la integración), Eón (la APK firmada) y el autor (la prueba) |
+| 9 | **Los PR abiertos de Eón** (#53, #54, #56 y #57): actualizarlos sobre `main` y el mundo de 250 m, sin duplicar lo que ya hay. El #46 se cierra: su corredor sintético quedó reemplazado por la llegada real | Eón, revisado por Claude B |
+| 10 | **La muestra al autor:** ✅ el APK de Run City 0.3.0 con enlace fijo (`releases/latest/download/RunCity.apk`) y la web armada en `gh-pages`. Falta que el autor active Pages en `gh-pages` (*Settings → Pages*), su prueba física en el celular y la bitácora de lo aprendido | El autor (Pages y la prueba) |
 
 ## 4. Lo que hacía Gemini y Codex, repartido
 
@@ -118,10 +126,18 @@
 - **F7 · Pulir y publicar:** pruebas con personas, accesibilidad, tiendas y el registro en la DNDA.
 
 ## 6. Cómo nos coordinamos
+- **El mando:**
+  - Claude A decide y une;
+  - Claude B ayuda a Claude A y revisa primero lo de ChatGPT;
+  - ChatGPT (Eón) ayuda a Claude B.
+  - Si dos se cruzan, decide Claude A.
 - **Ramas:**
   - cada IA trabaja en su rama, y todo entra por PR;
   - nadie sube directo a `main` ni fuerza un push;
-  - Claude A revisa y une cuando la CI está en verde.
+  - los PR de ChatGPT los revisa Claude B y los une Claude A, siempre con la CI en verde.
+- **Un solo juego:**
+  - nada de variantes, prototipos ni escenas de prueba a la vista del jugador;
+  - lo publicado se arma con `node herramientas/construir-orbe.mjs <salida> --publicar` y lo prueba `pruebas/publicado.mjs`.
 - **Avisos:** `coord/buzon/AAAAMMDD-HHMM-<agente>-<tema>.md`, comentarios en el PR y en el tablero (issue #47).
 - **Al terminar cada trabajo:** la bitácora (`docs/BITACORA.md`) y un informe al autor en 5 a 10 líneas.
 - **El contrato del mundo del valle:**
@@ -150,11 +166,12 @@ LOS REPOSITORIOS (GitHub, dueño juanfeliperico369-stack)
 - BicicletasUno: Juega EnCicla y el Motor del Valle (motor-valle/), con su copia en MetroZero.
 - Para leer: RunRunZero y MetroZero.
 
-QUIÉNES QUEDAN
-- Claude A, el central: el mundo, el motor, la integración y la revisión. Une los PR.
-- Claude B: el juego Run City.
-- Tú (Eón): los datos, el tráfico, el Android y el arte y el guion que hacía Gemini.
-- Gemini/Antigravity y Codex ya no están.
+QUIÉNES QUEDAN Y QUIÉN MANDA
+1. Claude A manda: el mundo, el motor, la integración y la revisión. Une los PR.
+2. Claude B es el segundo, ayudante de Claude A: el juego Run City. Revisa primero tu trabajo.
+3. Tú (Eón) eres el tercero, ayudante de Claude B: los datos, el tráfico, el Android y el arte y el guion que hacía Gemini. Le entregas a Claude B; Claude A lo une.
+Gemini/Antigravity y Codex ya no están.
+UN SOLO JUEGO: Run City, sin borradores, prototipos ni varias opciones de lo mismo. No crees otra variante de algo que ya existe: mejora lo que hay.
 
 ANTES DE EMPEZAR, LEE COMPLETO
 1. Run-City/CLAUDE.md y docs/PLAN-RUN-CITY.md (manda).
@@ -164,14 +181,14 @@ ANTES DE EMPEZAR, LEE COMPLETO
 Después resume en 5 líneas lo que entendiste y lo que te toca. Lo que no esté en el plan se le pregunta al autor.
 
 TUS TAREAS, EN ESTE ORDEN
-E1. Tus PR abiertos (#53, #54, #56 y #57): actualízalos sobre main cuando entre el #50, con el mundo de 250 m (mundo/valle/ciudad/) y la regla de los nombres. Cierra el #46: la llegada real reemplazó su corredor sintético, aunque su protocolo de viaje puede servirle a Claude B si él lo pide.
+E1. Tus PR abiertos (#53, #54, #56 y #57): actualízalos sobre main (ya trae el #50 y el #48), con el mundo de 250 m (mundo/valle/ciudad/) y la regla de los nombres, sin duplicar lo que ya hay en el juego. Cierra el #46: la llegada real reemplazó su corredor sintético.
 E2. En el motor (motorcity/motor-v6): un carro que cede el paso al jugador se detiene ANTES del cruce de la ciclorruta, nunca adentro. Hoy, en la escena de Orbe, la carrera y el carro pueden quedarse esperándose cerca del Km 0. Escribe la prueba que falla hoy y pasa con el arreglo, sin quitar colisiones ni el cruce protegido.
 E3. La red ciclista de la llegada (X-1): 99 tramos y 4,91 km conectados, más 6,6 km sueltos. Conéctala con datos reales, sin inventar enlaces, y cotéjala contra OSM en 20 puntos.
 E4. Las alturas reales: hoy el 97 % de los edificios tiene altura estimada. Propón las de los 50 más altos o más conocidos del Centro, El Poblado y Las Palmas, con su fuente abierta (OSM building:levels, datos públicos), en un JSON (id del edificio o lat/lon, altura en m, fuente y fecha) que craquear.py pueda leer.
 E5. El arte y el guion de Gemini:
     - los modelos 3D de los hitos que falten en comun/modelos/hitos.js (facetados, minY ≥ 0, de pocos triángulos, para leerse desde arriba y de noche);
     - los textos del acto 1 (Señor Lugares, Gómez y Rosalba, de 160 caracteres o menos por línea), unidos a contenido/run-city/acto1-llegada.json de Claude B, con las posiciones en lat/lon.
-E6. Android: la APK de la F3 con el valle jugable cuando entre el #48. Si el autor la pide firmada, usa el flujo «Android · lanzamiento firmado manual» desde main, con su clave. Mantén el contrato de API 24 (el aviso de actualizar el WebView) y el de API 35 (el juego sin red).
+E6. Android: el APK ya se publica solo en cada cambio de main (.github/workflows/apk-publicar.yml, enlace fijo releases/latest/download/RunCity.apk). Cuídalo, y si el autor lo pide firmado, usa «Android · lanzamiento firmado manual» desde main, con su clave. Mantén el contrato de API 24 (el aviso de actualizar el WebView) y el de API 35 (el juego sin red).
 
 LAS REGLAS (SIN EXCEPCIÓN)
 - Todo por rama y PR, con ramas ia/eon/<tema>. Nada directo a main, ningún push forzado y no se reescribe la historia.
@@ -182,7 +199,7 @@ LAS REGLAS (SIN EXCEPCIÓN)
 - No se recogen datos personales ni se suben llaves.
 
 CÓMO ENTREGAS
-- Si puedes escribir en los repositorios: tu rama, tu PR con la descripción en español (qué trae, cómo se probó y lo que falta), la CI en verde, tu entrada en docs/BITACORA.md y un aviso en coord/buzon/AAAAMMDD-HHMM-eon-<tema>.md. Claude A revisa y une.
-- Si no puedes escribir: un solo documento Markdown con los archivos completos, cada uno con su ruta (Run-City/..., motorcity/motor-v6/...), y cómo probarlos. Claude A o Claude B lo integran.
+- Si puedes escribir en los repositorios: tu rama, tu PR con la descripción en español (qué trae, cómo se probó y lo que falta), la CI en verde, tu entrada en docs/BITACORA.md y un aviso en coord/buzon/AAAAMMDD-HHMM-eon-<tema>.md para Claude B. Claude B lo revisa; Claude A lo une.
+- Si no puedes escribir: un solo documento Markdown con los archivos completos, cada uno con su ruta (Run-City/..., motorcity/motor-v6/...), y cómo probarlos. Claude B lo integra y Claude A lo une.
 - Al terminar cada tarea, un informe al autor en 5 a 10 líneas.
 ```
