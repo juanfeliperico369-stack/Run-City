@@ -1,0 +1,68 @@
+name: F3 · X-1 y cotejo territorial
+on:
+  pull_request:
+    paths: ['mundo/tuberia/valle/**','mundo/valle/ciudad/**','.github/workflows/f3-x1.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  auditoria:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Auditar red real del Centro
+        run: |
+          python3 -B mundo/tuberia/valle/osm_api.py --prueba
+          python3 -B mundo/tuberia/valle/auditar_x1.py mundo/valle/ciudad "$RUNNER_TEMP/x1"
+          python3 -B - "$RUNNER_TEMP/x1/informe-x1.json" <<'PY'
+          import json,sys
+          x=json.load(open(sys.argv[1])); g=x['centro']
+          # la llegada (el Centro, El Poblado y Las Palmas hasta el Alto, a escala real): 99 tramos y 4,91 km de ciclorrutas
+          assert len(g['tramos'])==99 and 4880<g['longitud_m']<4940
+          assert len(x['puntos_ciclistas'])==len(x['puntos_control'])==20
+          assert len({p['id'] for p in x['puntos_ciclistas']})==20
+          assert isinstance(x['cotejo_osm'],str)
+          print('DEPENDENCIAS_X1 '+json.dumps(x['dependencias_sectoriales'],separators=(',',':')))
+          print('INDICES_INCOMPLETOS',len(x['dependencias_incompletas']))
+          assert not x['dependencias_incompletas'], 'El índice no incluye todos los propietarios de extremos'
+          print('OK: evidencia del Centro, controles distintos; cotejo independiente aún pendiente')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: valle-x1-controles-y-grafo
+          path: ${{ runner.temp }}/x1
+  cotejo_externo:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.ref == 'ia/eon/f3-x1-auditoria-android'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descargar una instantánea OSM (evidencia opcional, no afecta auditoría local)
+        run: |
+          python3 -B mundo/tuberia/valle/auditar_x1.py mundo/valle/ciudad "$RUNNER_TEMP/x1-query"
+          # Una alternativa si el servidor primario no está disponible; sin reintentos masivos.
+          for endpoint in https://overpass-api.de/api/interpreter https://overpass.kumi.systems/api/interpreter; do
+            if curl --fail --silent --show-error --connect-timeout 12 --max-time 65 -A 'RunCity-F3 territorial audit (public GitHub project)' --data-urlencode "data@$RUNNER_TEMP/x1-query/consulta-overpass.ql" "$endpoint" -o "$RUNNER_TEMP/osm-centro.json"; then
+              echo "Fuente OSM: $endpoint"
+              break
+            fi
+            rm -f "$RUNNER_TEMP/osm-centro.json"
+          done
+          if ! test -s "$RUNNER_TEMP/osm-centro.json"; then
+            python3 -B mundo/tuberia/valle/osm_api.py mundo/valle/ciudad/indice.json "$RUNNER_TEMP/osm-centro.json"
+          fi
+          test -s "$RUNNER_TEMP/osm-centro.json"
+          python3 -B mundo/tuberia/valle/auditar_x1.py mundo/valle/ciudad "$RUNNER_TEMP/x1-osm" --osm "$RUNNER_TEMP/osm-centro.json"
+          python3 -B - "$RUNNER_TEMP/x1-osm/informe-x1.json" <<'PY'
+          import json,sys
+          r=json.load(open(sys.argv[1]))['cotejo_osm']
+          for k in ('ciclovia','centro'):print('OSM',k,r[k]['fecha_osm'],r[k]['en_umbral'],'/20')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: valle-x1-cotejo-osm
+          path: |
+            ${{ runner.temp }}/x1-osm/
+            ${{ runner.temp }}/osm-centro.json
+          if-no-files-found: error

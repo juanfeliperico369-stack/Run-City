@@ -12,6 +12,8 @@ import { resolve, sep, extname, join } from 'node:path';
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const raiz = resolve(process.argv[2] || 'build/orbe');
+/* cuántos sectores trae el mundo armado (24 en la isla de hoy): se lee del índice, no se fija (O2‑A1) */
+const SECTORES = JSON.parse(await readFile(join(raiz, 'datos', 'orbe', 'indice.json'), 'utf8')).sectores.length;
 const tipos = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.rcs': 'application/octet-stream', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain' };
 const servidor = createServer(async (q, r) => {
   try {
@@ -24,7 +26,8 @@ await new Promise(ok => servidor.listen(0, '127.0.0.1', ok));
 const base = `http://127.0.0.1:${servidor.address().port}`, capturas = process.env.MC_CAPTURAS || null;
 if (capturas) await mkdir(capturas, { recursive: true });
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; console.log('  ✓ ' + m); };
-const G = 180 / Math.PI;
+const G = 180 / Math.PI, NORTE = process.env.MC_NORTE === 'correcto', SIGNO = NORTE ? 1 : -1;
+const rutaEscena = '/juego/orbe/' + (NORTE ? '?norte=correcto' : '');
 
 const navegador = await chromium.launch({ headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'], ...(process.env.MC_CHROMIUM ? { executablePath: process.env.MC_CHROMIUM } : {}) });
 try {
@@ -38,9 +41,10 @@ try {
   const esperar = (f, arg, ms = 60000) => page.waitForFunction(f, arg, { timeout: ms, polling: 'raf' });
   const foto = async nombre => { if (capturas) await page.screenshot({ path: join(capturas, nombre) }); };
   try {
-    await page.goto(base + '/juego/orbe/');   // la raíz abre el juego (juego/); esta prueba es de la escena del motor
+    await page.goto(base + rutaEscena);   // la raíz abre el juego (juego/); esta prueba es de la escena del motor
     await esperar(() => window.RUN_CITY_MOTOR?.estado().listo, undefined, 90000);
     const ini = await E();
+    if (NORTE) ok(ini.orientacion.norteCorrecto && ini.orientacion.raizZ === -1 && Math.abs(ini.orientacion.avatarZ+ini.z)<0.01 && ini.orientacion.modeloDet>0 && ini.orientacion.traficoDet>0,'mundo reflejado una vez, jugador y tráfico no reflejados');
     ok(ini.x === 1350 && ini.z === 1110 && ini.rumbo === 0, 'arranca en el Kilómetro Cero, de frente a la sede de EMSAY');
     ok(ini.drawCalls > 1 && ini.carga.lotes > 0 && ini.obstaculos > 0 && Object.values(ini.carga.carga.formatos).includes('RCS1'), `la isla cargó por sectores en RCS1 (${ini.carga.visibles.length} visibles, ${ini.obstaculos} edificios para la cámara)`);
     /* ---- la vida urbana del motor: carros por los carriles, muebles, señales y adoquín de la plaza ---- */
@@ -67,10 +71,10 @@ try {
     ok(true, 'entra a la carrera y la cámara pasa a la persecución');
     await esperar(() => window.RUN_CITY_MOTOR.estado().carrera?.distancia > 4);
     await toque('touchStart', [[110, 700]]); await toque('touchMove', [[170, 700]]);
-    await esperar(() => (window.RUN_CITY_MOTOR.estado().carrera?.carril ?? 0) < -0.3 || window.RUN_CITY_MOTOR.estado().carrera?.fase !== 'carrera', undefined, 20000);
+    await esperar(signo => signo * (window.RUN_CITY_MOTOR.estado().carrera?.carril ?? 0) > 0.3 || window.RUN_CITY_MOTOR.estado().carrera?.fase !== 'carrera', SIGNO, 20000);
     await toque('touchEnd', []);
     const enCarrera = await E();
-    ok(enCarrera.carrera.carril < -0.3 || enCarrera.carrera.fase !== 'carrera', 'la palanca a la derecha cambia al carril de la derecha');
+    ok(SIGNO * enCarrera.carrera.carril > 0.3 || enCarrera.carrera.fase !== 'carrera', 'la palanca a la derecha cambia al carril de la derecha');
     await foto('orbe-2-carrera-412x860.png');
     const previo = await E(); await page.locator('#carrera').tap();
     await esperar(() => window.RUN_CITY_MOTOR.estado().carrera === null);
@@ -160,18 +164,22 @@ try {
     ok(m.dentro === 0 && m.fuera === 0, `en ${m.cuadros} cuadros la cámara nunca quedó dentro de un edificio y el jugador siempre se vio`);
     await foto('orbe-3-rodando-412x860.png');
 
-    /* ---- «avanza solo» (Opciones → Vehículo): la bici avanza sola, una mitad de la pantalla gira y las dos frenan ---- */
+    /* ---- «avanza solo»: iniciar en Km Cero mediante UI normal; la sesión anterior puede terminar frente a un muro. ---- */
+    await page.locator('#ajustes').tap();
+    await page.locator('#oReiniciar').tap();
+    await esperar(() => {const s=window.RUN_CITY_MOTOR.estado();return s.listo&&Math.hypot(s.x-1350,s.z-1110)<.2;}, undefined,90000);
     await page.locator('#ajustes').tap();
     for (let i = 0; i < 3 && (await E()).ajustes.esquemaVehiculo !== 'avanza'; i++) await page.locator('#oEsquema').tap();
     ok((await E()).ajustes.esquemaVehiculo === 'avanza' && /avanza solo/.test(await page.locator('#oEsquema').textContent()), 'en Opciones, el vehículo pasa a «avanza solo»');
     await page.locator('#cerrarOpciones').tap();
+    const recta = await E();
+    await esperar(([x,z])=>{const s=window.RUN_CITY_MOTOR.estado();return Math.hypot(s.x-x,s.z-z)>3&&s.velocidad>2;},[recta.x,recta.z],90000);
+    ok(true,'sin tocar nada, la bici avanza sola');
     const a0 = await E();
     await toque('touchStart', [[330, 560]]);   /* la mitad derecha gira (contra una pared, gira hasta salir) sin dejar de avanzar */
     await esperar(([r, x, z]) => { const s = window.RUN_CITY_MOTOR.estado(); return s.velocidad > 2 && Math.abs(Math.atan2(Math.sin(s.rumbo - r), Math.cos(s.rumbo - r))) > 0.5 && Math.hypot(s.x - x, s.z - z) > 2; }, [a0.rumbo, a0.x, a0.z], 90000);
     await toque('touchEnd', []);
     ok(true, 'la mitad derecha de la pantalla hace girar la bici, que sigue avanzando');
-    const a1 = await E(); await esperar(([x, z]) => { const s = window.RUN_CITY_MOTOR.estado(); return Math.hypot(s.x - x, s.z - z) > 3 && s.velocidad > 2; }, [a1.x, a1.z], 90000);
-    ok(true, 'sin tocar nada, la bici avanza sola');
     await toque('touchStart', [[330, 560], [70, 560]]);
     await esperar(() => window.RUN_CITY_MOTOR.estado().velocidad < 0.1, undefined, 60000);
     await toque('touchEnd', []);
@@ -214,7 +222,7 @@ try {
       }));
       return {total:index.sectores.length,ok:datos.every(Boolean),controlado:!!navigator.serviceWorker.controller};
     });
-    ok(offline.total===24 && offline.ok && offline.controlado, 'sin conexión: los 24 sectores JSON y RCS1 completos, no solo los residentes');
+    ok(offline.total===SECTORES && SECTORES > 0 && offline.ok && offline.controlado, `sin conexión: los ${SECTORES} sectores JSON y RCS1 completos, no solo los residentes`);
     // La caché tiene alcance propio, y no captura rutas externas al paquete.
     const nombres=await page.evaluate(()=>caches.keys());
     ok(nombres.some(k=>k.startsWith('run-city-orbe-' + encodeURIComponent(new URL('../../', page.url()).pathname) + '-')), 'caché versionada y separada por alcance');
@@ -229,7 +237,7 @@ try {
   pp.on('pageerror', e => erroresPuente.push(String(e)));
   /* la partida v1 se pone solo al abrir esta pestaña (sessionStorage), no en cada página: el prólogo debe encontrar lo guardado */
   await pp.addInitScript(() => { if (sessionStorage.getItem('prueba-v1')) return; sessionStorage.setItem('prueba-v1', '1'); localStorage.removeItem('run-city.orbe'); localStorage.setItem('run-city.orbe.v1', JSON.stringify({ version: 1, mundo: 'orbe-g0', x: 1350, z: 670, rumbo: 0, vehiculo: 'bike', distancia: 0, cruces: 0 })); });
-  await pp.goto(base + '/juego/orbe/');
+  await pp.goto(base + rutaEscena);
   await pp.waitForFunction(() => window.RUN_CITY_MOTOR?.estado().listo, undefined, { timeout: 90000, polling: 'raf' });
   const ip = await pp.evaluate(() => window.RUN_CITY_MOTOR.estado());
   ok(ip.z === 670 && ip.vehiculo === 'bike', 'la partida de la primera escena (v1) se importa: en la bici, al sur del puente');

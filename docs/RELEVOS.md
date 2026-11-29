@@ -2,6 +2,8 @@
 
 > **Un prompt por IA.** Copia a cada una su sección, junto con la sección «Común». Todas trabajan sobre `docs/PLAN-RUN-CITY.md`, que manda.
 
+> **REPARTO VIGENTE (29‑nov‑2026, noche): solo quedan Claude A, Claude B y ChatGPT 6.2 (Eón).** Gemini/Antigravity y Codex ya no están. El estado, quién hizo qué, lo que falta para cerrar la F3 con su dueño, cómo se repartió lo de Gemini y Codex, y **el prompt para el chat nuevo de ChatGPT 6.2** están en **`docs/REPARTO-F3.md`**, que manda sobre las secciones de abajo.
+
 > **El Claude A retomó el mando · 29‑nov‑2026, 05:30 UTC.** Recibió el relevo del Claude B y unió su #27 y las rondas 5 a 9 de Gemini/Antigravity. Lo que queda y en qué orden está en **`coord/buzon/20261129-0530-claude-a-retomo-el-mando.md`**. Desde aquí, todo PR lo revisa y lo une el Claude A.
 >
 > **El mando vuelve al Claude A · 29‑nov‑2026:** el autor pidió que el Claude B, que tomó el mando el 28‑nov cuando las otras IA se detuvieron, se lo devuelva al Claude A al terminar. El relevo, con el estado de los PR, lo que queda y cómo probar, está en **`coord/buzon/20261129-0300-claude-b-relevo-al-claude-a.md`**. Desde ahí el Claude A vuelve a dirigir, integrar y revisar.

@@ -2,6 +2,100 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 29-nov-2026 · Claude A: las decisiones del autor (Android, un solo mundo del valle, Las Palmas a escala real y los nombres) y la llegada lista para el juego
+- **El autor:** «Arregla eso del Android; el que mejor esté hecho; a escala real; en la mayor medida usa los nombres que se puedan usar de verdad, el resto pueden ser referenciales… Claude B está trabajando ya mismo: coordinen».
+- **Qué cambió:**
+  - **Android:**
+    - Uní el #51 de Eón: una sola APK para API 24 y API 35.
+    - En el WebView de fábrica de API 24, el arranque compatible muestra el aviso de actualizarlo y la prueba lo exige. En API 35, el juego sin red es obligatorio.
+    - Revisé el código del juego, del motor y de lo común: nada usa funciones posteriores a Chrome 119, el WebView más nuevo de Android 7.
+  - **Un solo mundo del valle, el de 250 m** (`mundo/valle/ciudad/`). Lo comparé con el Centro de 500 m del #48, con el validador de sectores de Orbe (§ 13):
+    - el de 500 m daba 10 058 fallas y 415 edificios flotando;
+    - el de 250 m da 0 fallas.
+    - Claude B ya había acordado pasarse cuando el #50 entre.
+  - **La llegada a escala real** (`craquear.py`, zona `llegada`):
+    - la caja del Centro, un corredor por el eje de la bajada (el del #48) y las celdas a menos de 350 m de la vía real de Las Palmas;
+    - **388 sectores**, con 299 km de vías, 83 puentes, 14 734 edificios, 61 barrios y 41 parques;
+    - **del Alto (2502,6 m) a la parada del Parque Berrío (1482,9 m): 16,4 km por la red, 13,6 de ellos por la Avenida de Las Palmas.**
+  - **Lo que lee `juego/src/valle.js`** (#48):
+    - las `puertas` (`alto_palmas` y `parada_berrio`) con su lat/lon;
+    - las 11 `estaciones` de las líneas A, B y T, con su dato;
+    - las `lineas`, sin la marca de la empresa;
+    - las `escenas`.
+  - **El índice del Centro:**
+    - las dependencias de cada sector, para cargarlo sin huecos (Eón las puso igual en el #51);
+    - los barrios oficiales con su forma;
+    - los parques con la forma de su área verde, sin pisar calzadas ni edificios;
+    - el inicio sobre la calle;
+    - el paquete RCS1.
+  - **Los techos de huella real** (`comun/modelos/arquitectura.js`):
+    - la tapa se triangula por orejas;
+    - antes se armaba con 4 esquinas: una huella de 3 hacía caer el juego, y con más de 4 el techo tapaba solo una parte;
+    - la prueba es `pruebas/techos.mjs`.
+  - **Los nombres:**
+    - **reales donde se pueden usar:** Plaza Botero, Museo de Antioquia, Palacio de la Cultura Rafael Uribe Uribe, Basílica de La Candelaria, Catedral Metropolitana, Palacio Nacional, Teatro Pablo Tobón Uribe y Museo Casa de la Memoria;
+    - **referenciales solo para las marcas y las empresas:** la Torre de la Aguja, Las Bicis, El Transporte Público, la Plaza de Ferias y el Parque de la Imaginación.
+  - **`auditar_x1.py`** toma los hitos de la ficha como controles, no los parques. **`f3-x1.yml`** fija la red ciclista de la llegada (99 tramos y 4,91 km).
+- **Qué se probó:**
+  - `validar.py`: 388 sectores, 691 costuras, nada flotando ni sobre una calzada, la red continua con nodo en cada cruce, sin huecos al cargar, las puertas a 80 m o menos de su punto, y RCS1;
+  - `auditar_x1.py` con las comprobaciones de su flujo;
+  - `pruebas/techos.mjs` (4725 huellas reales), `compatibilidad.mjs`, `sintaxis-juego.mjs` (114 módulos) y `comentarios-tragados.mjs`;
+  - **la capa del juego del #48 (`0b8acc2`) sobre la llegada de 250 m**, con 5 líneas:
+    - su `valle.mjs` pasa sin errores: el Alto y 8 Hojas por la bajada, el Metro de Parque Berrío a Exposiciones con 3 Créditos, y el acto 1;
+    - su `viajes.mjs` pasa: Orbe → el Alto → Orbe.
+- **Qué falta:**
+  - **Claude B:** pasar el #48 al mundo de 250 m cuando el #50 entre a `main` (el detalle está en su PR).
+  - **Claude A:**
+    - **El aeropuerto de Rionegro a escala real.** Ya está medio camino:
+      - los datos de Overture ya lo cubren;
+      - el filtro de los 10 municipios de `build.py` lo dejaba fuera;
+      - `docs/valle/motor-valle-corredores.patch` (Motor del Valle 1.3.3, probado aquí) agrega `motor.mjs sanear --corredores`: trae las vías de un corredor fuera de los 10 municipios y deja igual el mapa de EnCicla. Con él entran la Vía Rionegro‑Aeropuerto, la Variante Las Palmas y el acceso de llegadas.
+      - **Lo que falta:** la terminal se conecta por vías de servicio, que el Motor del Valle clasifica como senderos, y por un tramo de unos 2 km sin nombre. Hay que llevarlas a la red en ese corredor y luego unir el parche al Motor del Valle (BicicletasUno y MetroZero).
+      - Del aeropuerto al Alto son unos 15 km más;
+    - el relleno de las manzanas vacías con el Catastro.
+  - **Eón:** que un carro que cede el paso se detenga antes del cruce de la ciclorruta y no adentro. En la escena de Orbe, la carrera y el carro pueden quedarse esperándose cerca del Km 0: pasa a veces en la prueba con el norte correcto.
+
+## 29-nov-2026 · Claude A: la F2 se cierra (el candidato de Eón, la ronda 11 de Gemini y el motor #60) y arranca la F3
+- **Qué cambió:**
+  - **El rojo del #42 y del #45 tenía una causa en el motor**: «el piloto no llegó» a Brisamar, siempre en (4637, 3618).
+    - Cada carro chocaba como un disco de 2,19 m para 1,8 m de ancho. Con el jugador a menos de 2,64 m de un carro parado, ninguno de los dos se movía: el jugador no podía ni alejarse y el carro le cedía el paso para siempre.
+    - **motorcity #60 (unido, 90adb4c):** cada carro es una cápsula de su ancho real, y dos cuerpos que se tocan pueden separarse o deslizarse, pero no acercarse más.
+    - El #60 trae también **la silueta lejana** (`render/silueta.js`): el terreno entero en una llamada de dibujo, que el armado de Orbe ya mete en su índice.
+  - **Integrados:**
+    - el candidato único de Eón (#42): Orbe II con Brisamar, el tráfico del motor en el juego, A‑P8, el GPS, el paquete sin conexión y el diagnóstico;
+    - la ronda 11 de Gemini (#45): la portada a escala 1,3, el diálogo fantasma, el contraste y el deslizado junto al tráfico detenido.
+  - **Lo que faltaba de Orbe II del Claude A:** O2‑A1 en la escena, el relieve v2 con su validador y su plano, y la silueta en el índice.
+  - **La F3 arranca:** el plan de la fase, las convenciones del valle y las peticiones de cada IA están en `docs/peticiones/2026-11-29-f3-el-valle.md`, y el aviso en el buzón.
+- **Qué se probó:**
+  - con el motor del #60, `orbe-ii.mjs` pasa completa: el muelle (826 m en 87 s de juego), la vuelta (876 m en 94 s), el presupuesto (40 000 triángulos y 28 llamadas) y la noche en Brisamar. Con el motor de antes se queda en el punto 2 de 61;
+  - las 28 pruebas de Node del motor, y en su CI los 7 trabajos en verde;
+  - aquí, la réplica de la CI de Run-City, Orbe II y el norte correcto (ver el PR).
+- **Qué falta:**
+  - lo que la F2 deja abierto: la prueba física en Android (el autor), B‑R1 (el Claude B), el emulador API 24 (Eón) y Pages en `gh-pages` (el autor);
+  - **de la F3:**
+    - ver el Centro en la escena (`?mundo=valle`);
+    - la silueta del valle (A‑F3‑2);
+    - Las Palmas y el aeropuerto (A‑F3‑3), cuando el autor decida la escala.
+- **También va en este PR, A‑F3‑1: el Centro craqueado de datos reales.**
+  - Son 88 sectores de 250 m, con 143 km de vías y 7502 edificios saneados, el río y 8 hitos con su huella.
+  - Su prueba es `mundo/tuberia/valle/validar.py`, en la CI `valle.yml`, y tarda 6 s.
+  - Cómo se arma y sus cifras: `docs/valle/CRAQUEO-CENTRO.md`.
+  - `orbe.py` descarta por caja los pares que no se pueden tocar. Exige lo mismo, en segundos en vez de horas.
+  - Motor del Valle 1.3.2 (BicicletasUno #14 y MetroZero #15, unidos): `sanear` funciona en un repositorio recién clonado.
+
+## 29-nov-2026 · Ronda 11 · Pulido semiprofesional F2 (arreglos `#dialogo`, `portada 1.3`, GPS y salto/cartografía/HUD) · Antigravity (Gemini)
+- **Qué cambió:**
+  - Sobre el candidato único F2 `ia/eon/f2-candidato-unico` (`8546ee2`, PR #42), se corrigieron 4 fallos reales detectados en auditoría visual y CI:
+    1. `[hidden] { display: none !important; }` en `juego/estilos.css` elimina la tarjeta fantasma vacía de `#dialogo` sobre la jugada.
+    2. Fila `.pie-portada` en `juego/index.html` y `juego/estilos.css` compacta crédito + botón `Informe` (`.b48`), resolviendo el fallo rojo de CI en PR #42 (`portada a escala 1.3: p-diagnostico se sale de la pantalla`) y pasando también `0.92` (`≥ 44 px`).
+    3. `juego/src/gps.js` filtra y cachea hitos conectados (`≤ 80 m`, orden `es-CO`) para que ninguna opción del menú desplegable falle al instante, y mejora la cartografía 2D (degradado marino, costa, ruta dorada de 3 pasadas, halo de destino y brújula circular `N`).
+    4. Contraste WCAG AA en `#b-perspectiva` y `#b-auto` (iconos SVG blancos), botones de prestigio desactivados (`#4a5a66` / `#f3efe0`), iconos editoriales SVG en portada y Garaje con los 17 vehículos primero.
+  - Pulido de juego: velocímetro vivo `#vel-hud` (`km/h`) en HUD sin recorte, tiempo coyote (`0,12 s`), búfer de salto (`0,14 s`) y *squash/stretch* suave en `juego/src/jugador.js` (respeta `menosMovimiento`), audio de rodadura por clase de vehículo en `juego/src/sonido.js`, y nubes suaves + peatones/perros esculpidos en `juego/src/cine.js`.
+  - Documentación y 7 capturas reales inspeccionadas en `docs/revisiones/2026-11-29-gemini-ronda11-pulido-f2-semiprofesional.md`.
+- **Qué se probó:** `comentarios-tragados.mjs`, `juego/pruebas/todo.mjs --sin-navegador`, `pruebas/gps-orbe.mjs`, `pruebas/cruces-orbe.mjs` y auditoría real en Chromium WebGL (`12/12` auditorías táctiles `≥ 44 px` en `1`, `1.3` y `0.92`, `0` errores, `0` fallos).
+- **Qué falta:** unir este PR en `ia/eon/f2-candidato-unico` (#42) para poner en verde `juego`, completar la prueba física de 30 min del autor con el APK debug y abrir la Fase 3.
+- **Firma:** Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual).
+
 ## 29-nov-2026 · Integración general Run City (#38, #26, #28 y Ronda 10) + arreglo faroles de Brisamar e inventario del terreno · Antigravity (Gemini)
 - **Qué cambió:**
   - Unifica con historia íntegra (`--no-ff`) **#38** (Claude B: `motor/` `f77053f`, carros sobre relieve, guardado prólogo/racha, Orbe II opcional `?mundo=orbe-ii`), **#26** (Eón/Codex: atajos sectoriales, editor/inventario, iconos Racha), **#28** (Eón: atlas fachadas, paletas de bolsillo, G8/lomas) y **Ronda 10** (Antigravity: personaje adulto esculpido V8 `1,72 m` / `4020` vért., 15 suelos naturales + 60 fachadas `≤ 0,36` V3, `pruebas/cruces-orbe.mjs` + arreglo árbol `e83` en `juego/orbe/ciudad.js`, HUD `#lugar` `92vw` sin recorte en retrato y revisión visual con 4 capturas reales).
@@ -667,3 +761,34 @@ Se copiaron tres líneas del catálogo de Racha de Claude B (#25, d12ba9c) sin r
 - E-P12 ensayo de colina del Faro, regeneración aislada y comparación de pendientes del Mirador; no publica mapa definitivo. CI pendiente. Eón.
 
 - E-P11/14 y G8 CI 46214633736 verdes; 12 estados, 3 recortes de portada horizontal del botón bolsillo (8px). E-P12 CI 46214773915 validador rápido verde, región Faro 6,673→7,464 %, variante no integrada. E-P10 componentes corregidos verdes. Firma Eón.
+
+## 29-nov-2026 · Orbe II: integración experimental (Eón)
+- Se incorpora el trabajo de Claude B #37 con siete ejecuciones verdes y los cambios de main f79820d del Claude A. Se conserva autoría y la versión por defecto. El mapa ampliado es optativo y aún no entra al paquete offline. CI combinada pendiente.
+## Orbe II · candidato de publicación (Eón)
+- Incluye los 94 sectores en el paquete, arranque por defecto, selección histórica explícita, GET cacheable, persistencia de prólogo/Racha, prueba offline en Brisamar y CI de paquete. Viaje largo manual y Android físico pendientes; no afirmar lanzamiento.
+## 29-nov · GPS interurbano de Orbe II (Eón)
+- Paquete offline 42db7a8 verificado; GPS de #32 adaptado a índice, proyección uniforme y carga mínima del grafo; CI específica y relevo. No se fusiona main.
+## 29-nov · Relevo A/B (Eón)
+- Motor f77053f exportado por Claude B, combinado con GPS y paquete. Corrige hipótesis de faroles de Brisamar y retira registros por sector; CI pendiente.
+
+## 29-nov · Candidato unificado F2 (Eón)
+- Une por ascendencia íntegra los SHA de #41 y #40. Conserva GPS, paquete, viaje largo, integración A-P8 optativa, repartidor adulto, cruces, atajos, atlas y solución de faroles de Antigravity ya aprobada en su CI. Se conserva limpieza de faroles/aspas al liberar sector. Validación combinada pendiente; no declarar F2 cerrada.
+
+- Orbe cinematográfico, primera capa experimental apilada sobre #27: ACES, grano, peatones y perros ambientales, motas. Prueba visual pendiente. Firma documental Eón.
+- Eón: resolución 3D adaptativa experimental en #32, opt-in, p95 y recuperación con histéresis; conserva HUD/física/bolsillo. Informe de integración de #33/#34 y motor #52–55. Regresión Racha 46220915053 sigue abierta; no se omite. CI pendiente.
+
+## Consolidación F2 · Eón
+- #32 queda incorporado a #42 por ascendencia; se preserva GPS II y HUD actuales. Cine y resolución adaptativa disponibles por parámetros explícitos; pendiente comprobar CI conjunta. Firma Eón.
+
+## 28-nov-2026 · PAKO 2 y auditoría inicial de ciclorrutas
+- Se registró la comprobación de Run City frente a la referencia solicitada: «Avanza solo» se probó con toques reales. El video aún no pudo abrirse desde este entorno.
+- Un lector de auditoría identifica candidatos en el Motor del Valle y conserva hashes y campos desconocidos. Cinco pruebas sintéticas pasan; falta cotejar con OSM, completar anchos y señales y verificar los 20 puntos del plan. No produce sectores jugables.
+## 29-nov-2026 · Relevo técnico de Codex, Android (Eón)
+- #23: diagnóstico API24/35, modo avión por servicio/broadcast y CDP de página sin Playwright. Se exige red ausente y pausa real. CI nueva pendiente. Firma Eón.
+- X-1 cotejador de 20 puntos con consulta OSM acotada, fuentes y fecha; CI externa pendiente. No crea grafo ni certifica topología. Firma Eón.
+## 27. Relevo técnico Codex — X-1 y X-6
+**Firma documental: Eón.** PR #23, sin editar main ni motor/. Se constató #19 reemplazado por #20 y #24: 62 archivos idénticos, cinco distintos, una prueba ausente cubierta por orbe-offline.mjs; se cerró #19 conservando rama/historial, según el pedido de Claude A. Android CI 46214507279 falló por modo avión API24 y Browser.setDownloadBehavior API35; commit 32e38cf cambia a CDP página y broadcast sólo emulador, verifica red y pausa sin saltar de escena. Nueva CI 46217036371/46217163974 en curso. Cotejo X-1: cuatro pruebas sintéticas verdes y descarga de fuentes de Motor del Valle confirmada; consulta externa bloqueada 406 y luego conexión fallida, fuente pública alternativa documentada. No afirmar 20 puntos verificados ni Android certificado. General CI 46217229783 verde. X-0/X-2/X-3/X-4 conservan las entregas anteriores, sin declarar cerrada la aceptación del valle; X-5 continúa en CI. Faltan grafo real, cruces, anchos y relieve, firma APK de lanzamiento y las dos APK derivadas, hardware Android 7. Los umbrales de cotejo 20 m y separación 10 m son propuestas técnicas, no medición de campo.
+CI 46217036371, API35, WebView 124: nuevo CDP conecta pero detecta URL /juego/orbe/ repetida centenares de veces. El servidor de archivos Capacitor aparentemente entrega index raíz para directorios sin archivo explícito. Se corrige sólo la construcción nativa: destino juego/orbe/index.html o juego/index.html según entrada generada, se reconstruye manifiesto/caché y actualiza VERSION.txt; se añade prueba de ambos casos y falta de entrada. No se cambia el arranque web ni se salta de escena. CI pendiente. Firma Eón.
+
+## Consolidación Android y cotejo territorial F2 · Eón
+- #23 queda incorporado por ascendencia completa. Se conserva la evidencia roja del emulador, y la publicación firmada sigue siendo manual. Se añaden los tres tests Python al runner existente sin retirar pruebas actuales. No se afirma que arranque en Android. La documentación original queda íntegra en su rama; se agregan sus aportes de auditoría a las referencias y entrega actuales en un seguimiento.

@@ -19,6 +19,12 @@ export function crearRedCiclo(sectores, { completo = false, nodosCompletos = [] 
   for (const sector of sectores) for (const t of sector.tramos) {
     if (t.red !== 'ciclovia') continue;
     if (!idValido(t.id) || vistos.has(t.id) || !Array.isArray(t.puntos) || t.puntos.length < 2 || !t.puntos.every(punto) || !Number.isFinite(t.ancho_m) || t.ancho_m <= 0 || !Number.isFinite(t.pendiente) || !Number.isInteger(t.nivel)) throw new RangeError('Tramo inválido o repetido');
+    let atajo;
+    if(Object.hasOwn(t,'atajo')){
+      const a=t.atajo;
+      if(!a||typeof a!=='object'||Array.isArray(a)||Object.keys(a).length!==2||!Object.hasOwn(a,'tipo')||!Object.hasOwn(a,'recompensa')||!['pasillo','plaza','rampa'].includes(a.tipo)||!Number.isFinite(a.recompensa)||a.recompensa<1||a.recompensa>3)throw new RangeError('Atajo inválido: '+t.id);
+      atajo=Object.freeze({tipo:a.tipo,recompensa:a.recompensa});
+    }
     vistos.add(t.id);
     const a=nodos.get(t.desde), b=nodos.get(t.hasta);
     if (!a || !b) { ausentes.push(t.id); if(a)incompletos.add(a.id); if(b)incompletos.add(b.id); continue; }
@@ -29,7 +35,7 @@ export function crearRedCiclo(sectores, { completo = false, nodosCompletos = [] 
       if(!Number.isFinite(m)||m<=0||!Number.isFinite(largo+m))throw new RangeError('Segmento degenerado');
       segmentos.push({a,b,dx:dx/m,dz:dz/m,inicio:largo,largo:m});largo+=m;
     }
-    const tramo={...t,puntos,segmentos,largo};
+    const tramo={...t,puntos,segmentos,largo,...(atajo?{atajo}:{})};
     tramos.set(t.id,tramo);
     conexiones.get(t.desde).push({tramo:t.id,sentido:1});
     conexiones.get(t.hasta).push({tramo:t.id,sentido:-1});
@@ -51,7 +57,7 @@ export function muestraCiclo(red,e,{anchoCarril=1}={}){
   const u=acotar(e.s-g.inicio,0,g.largo), a=red.nodos.get(t.desde),b=red.nodos.get(t.hasta);
   const pos=e.s===0?a.posicion:e.s===t.largo?b.posicion:u===0?g.a:u===g.largo?g.b:[g.a[0]+u*g.dx,g.a[1]+u*g.dz];
   const y=e.s===0?a.altura_m:e.s===t.largo?b.altura_m:a.altura_m+(b.altura_m-a.altura_m)*e.s/t.largo;
-  return {x:pos[0],z:pos[1],y,rumbo:Math.atan2(g.dx*e.sentido,g.dz*e.sentido),ancho_m:t.ancho_m,carriles:Math.max(1,Math.floor(t.ancho_m/anchoCarril)),pendiente:t.pendiente*e.sentido,nivel:t.nivel};
+  return {x:pos[0],z:pos[1],y,rumbo:Math.atan2(g.dx*e.sentido,g.dz*e.sentido),ancho_m:t.ancho_m,carriles:Math.max(1,Math.floor(t.ancho_m/anchoCarril)),pendiente:t.pendiente*e.sentido,nivel:t.nivel,...(t.atajo?{atajo:t.atajo}:{})};
 }
 /** Candidato de entrada, sin modificar al jugador. Distancia hasta centro de vía.
  * Si hay puentes superpuestos, el consumidor debe pasar su nivel real.
@@ -85,7 +91,7 @@ export function avanzarCiclo(red,e,metros,{rama,pasoPermitido=false}={}){
   const restante_m=metros-recorrido;
   if(recorrido<d)return {estado,restante_m,evento:'avance',posicion:muestraCiclo(red,estado)};
   const nodo=red.nodos.get(e.sentido===1?t.hasta:t.desde);
-  const opciones=red.conexiones.get(nodo.id).filter(r=>r.tramo!==t.id);
+  const opciones=red.conexiones.get(nodo.id).filter(r=>r.tramo!==t.id).map(r=>{const a=red.tramos.get(r.tramo).atajo;return a?{...r,atajo:a}:r;});
   const base={estado,restante_m,nodo:nodo.id,cruce:nodo.cruce,opciones,posicion:muestraCiclo(red,estado)};
   if(nodo.cruce!=='ninguno'&&!pasoPermitido)return {...base,evento:'cruce'};
   if(!red.completo && !red.nodosCompletos.has(nodo.id) && (rama===undefined || !opciones.some(o=>o.tramo===rama)))return {...base,evento:'sin_datos'};
@@ -94,6 +100,6 @@ export function avanzarCiclo(red,e,metros,{rama,pasoPermitido=false}={}){
   const elegida=rama===undefined?opciones[0]:opciones.find(o=>o.tramo===rama);
   if(!elegida)throw new RangeError('Rama no conectada');
   const siguiente=red.tramos.get(elegida.tramo);
-  estado={...elegida,s:elegida.sentido===1?0:siguiente.largo};
+  estado={tramo:elegida.tramo,sentido:elegida.sentido,s:elegida.sentido===1?0:siguiente.largo};
   return {...base,estado,posicion:muestraCiclo(red,estado),evento:'transicion'};
 }

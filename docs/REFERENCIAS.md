@@ -82,3 +82,5 @@ De las 25 fichas analizadas por el equipo en `MOTOR-CITY-ENTREGA-MAESTRA.md` y v
 Ante cualquier dilema entre realismo estricto y fluidez o diversión en el celular:
 1. **La escala geográfica y la red vial** respetan medidas reales (`1 unidad = 1 m`, mismo formato de sectores en Orbe y en el Valle, cero edificios sobre las vías).
 2. **La lectura visual y la física** priorizan siempre la respuesta arcade de *Juega EnCicla* (R10: nada se siente lento), la claridad cenital de *Chinatown Wars* y la alegría colorida de *Run Scooter*.
+
+La comprobación de la dirección PAKO 2 en Run City y sus verificaciones pendientes están en [`referencias/pako-2-comprobacion-run-city.md`](referencias/pako-2-comprobacion-run-city.md).

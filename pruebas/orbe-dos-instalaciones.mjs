@@ -1,6 +1,6 @@
 /* X-6 (Codex, del #14): dos instalaciones de la misma isla en dos rutas del mismo origen, como dos copias en Pages, con
    el trabajador de servicio que arma herramientas/pwa (#19). Cada una guarda su caché y la otra no se la borra, y las dos
-   tienen sin conexión los 24 sectores en JSON y RCS1, la página y el motor. No depende de los FPS ni de WebGL.
+   tienen sin conexión todos los sectores del índice en JSON y RCS1, la página y el motor. No depende de los FPS ni de WebGL.
    Uso: node pruebas/orbe-dos-instalaciones.mjs build/orbe */
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
@@ -9,6 +9,8 @@ import { resolve, sep, extname } from 'node:path';
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const raiz=resolve(process.argv[2]||'build/orbe');
+/* cuántos sectores trae el mundo armado: se lee del índice, no se fija en 24 (O2‑A1) */
+const SECTORES=JSON.parse(await readFile(resolve(raiz,'datos','orbe','indice.json'),'utf8')).sectores.length;
 const tipos={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.rcs':'application/octet-stream','.webmanifest':'application/manifest+json'};
 const srv=createServer(async(req,res)=>{
   try{
@@ -55,8 +57,8 @@ try{
       const motor=await (await get(new URL('motor/VERSION.json',pref))).json();
       return {n:archivos.length,ok:archivos.every(Boolean),pagina:pagina.includes('pwa-iniciar.js'),motor:!!motor.commit,scope:navigator.serviceWorker.controller.scriptURL};
     });
-    assert.equal(result.n,24);assert.ok(result.ok&&result.pagina&&result.motor);assert.ok(result.scope.startsWith(new URL('./',page.url()).href));
-    console.log('OK: alcance '+new URL('./',page.url()).pathname+', 24 JSON + 24 RCS1, página y motor sin conexión');
+    assert.equal(result.n,SECTORES);assert.ok(SECTORES>0);assert.ok(result.ok&&result.pagina&&result.motor);assert.ok(result.scope.startsWith(new URL('./',page.url()).href));
+    console.log('OK: alcance '+new URL('./',page.url()).pathname+', '+SECTORES+' JSON + '+SECTORES+' RCS1, página y motor sin conexión');
   }
   await ctx.setOffline(false);
   console.log('OK: dos instalaciones independientes con cachés de versión conservadas');

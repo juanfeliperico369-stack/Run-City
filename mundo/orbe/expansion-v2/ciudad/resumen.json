@@ -8,6 +8,12 @@
  "lagunas_m2": 93422,
  "edificios_de_hoy_quitados": [],
  "tierra_seca_m2": 19038800,
+ "ciclovia_brisamar": {
+  "tramos": 7,
+  "largo_m": 420,
+  "nodos": 6,
+  "bucles": 2
+ },
  "sector_mas_pesado_bytes": 118263,
  "cruces": 3,
  "cruces_con_vias_de_hoy": [

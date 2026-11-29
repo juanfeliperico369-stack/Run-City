@@ -41,6 +41,24 @@ const indice = JSON.parse(fs.readFileSync(path.join(DATOS, 'indice.json'), 'utf8
 console.log(correr(PY, ['-B','mundo/tuberia/mobiliario_orbe.py',DATOS,'docs/arte/plaza-rotativa-y-reconciliacion-g3.json',path.join(DATOS,'mobiliario.json')]).trim());
 const redCiclo = indice.sectores.map(c => { const s = JSON.parse(fs.readFileSync(path.join(DATOS, c.url), 'utf8')); return { nodos: s.nodos, tramos: s.tramos }; });
 fs.writeFileSync(path.join(DATOS, 'red-ciclo.json'), JSON.stringify(redCiclo));
+/* la silueta lejana (O2‑A3, render/silueta.js del motor): el relieve de todos los sectores cada 40 m, en el índice, para
+   ver la isla entera más allá de lo cargado. Las muestras salen tal cual de las rejillas de los sectores (empaquetar.py ya
+   validó que sus bordes coinciden); donde no hay sector, mar. Un motor sin silueta ignora el campo. */
+{
+  const PASO = 40, T = indice.tamano_m, celdas = new Map();
+  for (const c of indice.sectores) { const s = JSON.parse(fs.readFileSync(path.join(DATOS, c.url), 'utf8')); celdas.set(s.origen.join(','), s); }
+  const xs = [...celdas.values()].map(s => s.origen[0]), zs = [...celdas.values()].map(s => s.origen[1]);
+  const x0 = Math.min(...xs), z0 = Math.min(...zs), nx = Math.round((Math.max(...xs) + T - x0) / PASO) + 1, nz = Math.round((Math.max(...zs) + T - z0) / PASO) + 1, alturas_m = [];
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+    const x = x0 + i * PASO, z = z0 + j * PASO, cx = Math.min(Math.floor((x - x0) / T), Math.round((Math.max(...xs) - x0) / T)), cz = Math.min(Math.floor((z - z0) / T), Math.round((Math.max(...zs) - z0) / T));
+    const s = celdas.get([x0 + cx * T, z0 + cz * T].join(','));
+    if (!s?.relieve) { alturas_m.push(-5); continue; }
+    const r = s.relieve, u = Math.round((x - s.origen[0]) / T * (r.nx - 1)), v = Math.round((z - s.origen[1]) / T * (r.nz - 1));
+    alturas_m.push(r.alturas_m[Math.min(r.nz - 1, v) * r.nx + Math.min(r.nx - 1, u)]);
+  }
+  indice.silueta = { x0, z0, paso: PASO, nx, nz, alturas_m, fuente: 'el relieve de los sectores, cada 40 m (herramientas/construir-orbe.mjs)' };
+  fs.writeFileSync(path.join(DATOS, 'indice.json'), JSON.stringify(indice));
+}
 const pesados = indice.sectores.filter(c => fs.statSync(path.join(DATOS, c.url)).size > 200 * 1024).map(c => c.id);
 if (pesados.length) fallar('sectores de más de 200 KB: ' + pesados.join(', '));
 /* 4. el motor y el juego: la escena de Orbe (juego/orbe) y, si están, la escena de Claude B (juego/ con su src), lo que
@@ -48,11 +66,28 @@ if (pesados.length) fallar('sectores de más de 200 KB: ' + pesados.join(', '));
 copiar(path.join(RAIZ, 'motor'), path.join(SALIDA, 'motor'));
 copiar(path.join(RAIZ, 'juego'), path.join(SALIDA, 'juego'), r => !/^(pruebas|herramientas)\//.test(r) && !r.endsWith('.gitkeep'));
 for (const d of ['comun', 'contenido', path.join('mundo', 'orbe', 'ciudad')]) copiar(path.join(RAIZ, d), path.join(SALIDA, d), r => !r.endsWith('.gitkeep') && !r.endsWith('.md'));
+/* 4b. Orbe II es el mundo principal del paquete. Sólo los datos reproducibles, sin fuentes ni pruebas.
+   El índice histórico se conserva para abrir ?mundo=orbe y recuperar la versión anterior. */
+const EXP = path.join('mundo','orbe','expansion-v2','ciudad');
+const expandido = JSON.parse(fs.readFileSync(path.join(RAIZ,EXP,'indice.json'),'utf8'));
+if (expandido.sectores.length !== 94 || expandido.limites.join(',') !== '0,0,5500,4500') fallar('Índice de Orbe II inesperado');
+const esperados = new Set(['indice.json', ...expandido.sectores.map(s => s.url)]);
+if (esperados.size !== expandido.sectores.length + 1) fallar('Índice de Orbe II duplicado');
+for (const url of esperados) {
+  if (!/^[A-Za-z0-9-]+[.]json$/.test(url)) fallar('Ruta de sector inválida: ' + url);
+  const f = path.join(RAIZ, EXP, url);
+  if (!fs.existsSync(f) || fs.statSync(f).size > 200000) fallar('Sector de Orbe II ausente o pesado: ' + url);
+}
+copiar(path.join(RAIZ, EXP), path.join(SALIDA, EXP), r => esperados.has(r));
+const principalHtml = path.join(SALIDA,'juego','index.html');
+fs.writeFileSync(principalHtml,fs.readFileSync(principalHtml,'utf8').replace('</head>','<meta name="run-city-mundo" content="orbe-ii">\n</head>'));
+console.log('Orbe II incluida: '+expandido.sectores.length+' sectores en el mundo principal.');
 /* 5. la portada: entra directo al juego (juego/, la escena de Claude B con la portada de EMSAY, el prólogo, la racha y la
    carrera; pedido del autor del 28-nov: «ver cómo va realmente el juego»). La escena del motor (juego/orbe/) se abre desde
    la portada del juego y sus pruebas van a su dirección. Abajo, la versión armada, por si la redirección tarda. */
 let commit = 'desconocido'; try { commit = execFileSync('git', ['-C', RAIZ, 'rev-parse', '--short', 'HEAD']).toString().trim(); } catch { /* sin git */ }
 const motor = JSON.parse(fs.readFileSync(path.join(RAIZ, 'motor', 'VERSION.json'), 'utf8')).commit;
+fs.writeFileSync(principalHtml,fs.readFileSync(principalHtml,'utf8').replace('</head>', '<meta name="run-city-build" content="'+commit+'">\n</head>'));
 fs.writeFileSync(path.join(SALIDA, 'index.html'), `<!doctype html><html lang="es-CO"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Run City</title><link rel="icon" href="data:,"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0E6378">
 <meta http-equiv="refresh" content="0; url=juego/"><style>body{margin:0;display:grid;place-items:center;align-content:center;gap:12px;height:100vh;background:#0E6378;color:#FAF8F5;font:600 18px system-ui,sans-serif}a{color:#FFD166}small{color:#a9d3dc;font-weight:500;font-size:13px}</style></head>
