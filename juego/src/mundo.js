@@ -12,7 +12,8 @@ import { THREE } from './motor.js';
 import { Malla, materialPlano, unir, transformada, rgb } from '../../comun/modelos/malla.js';
 import { CIUDAD } from '../../comun/modelos/ciudad.js';
 import { HITOS } from '../../comun/modelos/hitos.js';
-import { texturaFachada } from './texturas.js';
+import { texturaFachada, texturaSuelo } from './texturas.js';
+import { armarEdificio } from '../../comun/modelos/arquitectura.js';
 
 const Zs = z => -z;
 export function dentro(p, pol) { let r = false; for (let i = 0, j = pol.length - 1; i < pol.length; j = i++) { const a = pol[i], b = pol[j]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) r = !r; } return r; }
@@ -23,18 +24,53 @@ function azar(semilla) { let a = semilla >>> 0 || 1; return () => { a = a + 0x6D
 
 /* el corte de lo que tapa: cilindro entre la cámara y el jugador (uniformes compartidos por todos los edificios) */
 export const CORTE = { uCam: { value: new THREE.Vector3() }, uJug: { value: new THREE.Vector3() }, uRad: { value: 4.5 }, uActivo: { value: 1 } };
+/* cuánto es de noche (0 de día, 1 de noche): enciende las vitrinas y los apliques de las plantas bajas (ambiente.js) */
+export const NOCHE = { uNoche: { value: 0 } };
 const GLSL_CORTE = `uniform vec3 uCam; uniform vec3 uJug; uniform float uRad; uniform float uActivo; varying vec3 vMundo;
 float corte(){ vec3 ab=uJug-uCam; float L2=max(dot(ab,ab),1e-3); float t=clamp(dot(vMundo-uCam,ab)/L2,0.0,1.0); float d=length(vMundo-(uCam+ab*t)); float r=mix(1.2,uRad,t); return uActivo*(1.0-smoothstep(r*0.75,r,d))*step(t,0.96)*step(0.03,t)*step(uJug.y+0.3,vMundo.y+2.5); }`;
-function conCorte(mat, fantasma) {
+function conCorte(mat, fantasma, liso = false) {
   mat.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, CORTE);
+    Object.assign(sh.uniforms, CORTE, NOCHE);
+    /* las caras lisas de la arquitectura (zócalo, planta baja, cornisa, toldos, tejados) no toman la textura de ventanas, y
+       las vitrinas y los apliques brillan de noche (atributo aLiso de comun/modelos/arquitectura.js) */
+    if (liso) {
+      sh.vertexShader = 'attribute vec2 aLiso;\nvarying vec2 vLiso;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n\tvLiso = aLiso;');
+      sh.fragmentShader = 'varying vec2 vLiso;\nuniform float uNoche;\n' + sh.fragmentShader
+        .replace('#include <map_fragment>', '#ifdef USE_MAP\n\tvec4 sampledDiffuseColor = texture2D( map, vMapUv );\n\tdiffuseColor *= mix( sampledDiffuseColor, vec4( 1.0 ), vLiso.x );\n#endif')
+        .replace('#include <emissivemap_fragment>', '#ifdef USE_EMISSIVEMAP\n\tvec4 emissiveColor = texture2D( emissiveMap, vEmissiveMapUv );\n\ttotalEmissiveRadiance *= emissiveColor.rgb * ( 1.0 - vLiso.x );\n#endif\n\ttotalEmissiveRadiance += vLiso.y * uNoche * vec3( 0.86, 0.6, 0.34 );');
+    }
     sh.vertexShader = 'varying vec3 vMundo;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n\tvMundo = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     if (!sh.vertexShader.includes('vMundo = (')) sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n\tvMundo = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     sh.fragmentShader = GLSL_CORTE + '\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', fantasma ? '#include <clipping_planes_fragment>\n\tif (corte() < 0.5) discard;' : '#include <clipping_planes_fragment>\n\tif (corte() > 0.5) discard;');
     if (fantasma) sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\n\tgl_FragColor.a = 0.28;');
   };
-  mat.customProgramCacheKey = () => (fantasma ? 'corte-fantasma' : 'corte') + (mat.map ? '-mapa' : '');
+  mat.customProgramCacheKey = () => (fantasma ? 'corte-fantasma' : 'corte') + (mat.map ? '-mapa' : '') + (liso ? '-liso' : '');
   return mat;
+}
+
+/* el suelo con detalle (pedido del autor del 29‑nov: «terrenos más creíbles; texturas con mejor detalle de yerbas y flores»):
+   la textura de texturas.js se repite en coordenadas del mundo a tres escalas (1,1 y 3,1 m para las hojas de pasto y 27 m
+   para las manchas, así no se nota la repetición). Donde el color del suelo es verde lleva pasto y florecitas; donde no, grano
+   de tierra o arena. El color de cada barrio (la paleta de Run Scooter) se conserva: el detalle solo lo matiza. */
+function materialSuelo(tex) {
+  const m = new THREE.MeshLambertMaterial({ vertexColors: true });
+  m.onBeforeCompile = sh => {
+    sh.uniforms.uSuelo = { value: tex };
+    sh.vertexShader = 'varying vec3 vSueloM;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n\tvSueloM = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = 'uniform sampler2D uSuelo;\nvarying vec3 vSueloM;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+	vec4 d0 = texture2D(uSuelo, vSueloM.xz / 1.1 + vec2(0.13, 0.71));
+	vec4 d1 = texture2D(uSuelo, vSueloM.xz / 3.1);
+	vec4 d2 = texture2D(uSuelo, vSueloM.xz / 27.0 + vec2(0.37, 0.61));
+	float verde = clamp((vColor.g - max(vColor.r, vColor.b)) * 6.0, 0.0, 1.0);
+	float pasto = mix(0.72, 1.22, d1.r * 0.55 + d0.r * 0.45) * mix(0.85, 1.13, d2.g);
+	float grano = mix(0.9, 1.08, d1.g) * mix(0.93, 1.06, d2.g);
+	diffuseColor.rgb *= mix(grano, pasto, verde);
+	float flor = step(0.6, d1.a) * verde;
+	vec3 colFlor = d1.b < 0.34 ? vec3(1.0, 0.86, 0.32) : d1.b < 0.67 ? vec3(0.97, 0.96, 0.93) : vec3(0.86, 0.6, 0.95);
+	diffuseColor.rgb = mix(diffuseColor.rgb, colFlor, flor * 0.8);`);
+  };
+  m.customProgramCacheKey = () => 'suelo-detalle';
+  return m;
 }
 
 /* un triángulo plano que siempre mira hacia arriba (así recibe bien la luz y las sombras, venga la vía en el sentido que venga) */
@@ -84,6 +120,9 @@ const nuevo = () => ({ pos: [], col: [], nor: [] });
 function alturasTramo(t, h0) { const pts = t.puntos; let acc = 0; const out = [[pts[0][0], h0, pts[0][1]]]; for (let i = 1; i < pts.length; i++) { acc += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); out.push([pts[i][0], h0 + t.pendiente * acc, pts[i][1]]); } return out; }
 
 /* de los nombres del decorado de Run Scooter (zonas.json) a los modelos rehechos */
+/* las especies de los árboles de la calle (comun/modelos/ciudad.js): frondoso, samán, guayacán amarillo, guayacán rosado
+   y mango; los guayacanes, que florecen en las calles de Medellín, son los menos para que destaquen */
+const especie = r => { const v = r(); return v < 0.42 ? 0 : v < 0.62 ? 1 : v < 0.75 ? 2 : v < 0.86 ? 3 : 4; };
 const DECORADO = { tree: 'arbol', pine: 'pino', bush: 'arbusto', lamp: 'poste', bench: 'banca', bill: 'valla', palm: 'palmera', parasol: 'sombrilla', fence: 'cerca', coffee: 'cafetal' };
 const ANCHO_SECTOR = 500;
 
@@ -95,17 +134,19 @@ export class MundoOrbe {
     this.nodos = new Map();
     const fach = texturaFachada();
     this.mat = {
-      terreno: new THREE.MeshLambertMaterial({ vertexColors: true }),
+      terreno: materialSuelo(texturaSuelo()),
       via: new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
       agua: new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.88, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
-      edificio: conCorte(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, map: fach.mapa, emissiveMap: fach.luz, emissive: new THREE.Color('#ffffff'), emissiveIntensity: 0.0 }), false),
-      fantasma: conCorte(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, map: fach.mapa, transparent: true, depthWrite: false }), true),
+      edificio: conCorte(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, map: fach.mapa, emissiveMap: fach.luz, emissive: new THREE.Color('#ffffff'), emissiveIntensity: 0.0 }), false, true),
+      fantasma: conCorte(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, map: fach.mapa, transparent: true, depthWrite: false }), true, true),
       plano: conCorte(materialPlano({ emision: 0.3 }), false),
       planoFantasma: conCorte(Object.assign(materialPlano({ emision: 0.3 }), { transparent: true, depthWrite: false }), true)
     };
     const mar = new THREE.Mesh(new THREE.PlaneGeometry(12000, 10000), new THREE.MeshLambertMaterial({ color: '#2f9fd1' }));
     mar.rotation.x = -Math.PI / 2; mar.position.set(1500, -0.05, -1000); mar.name = 'mar'; this.raiz.add(mar); this.mar = mar;
     this.rejObs = new Map(); this.rejCiclo = new Map(); this.rejPuente = new Map(); this.semaforos = []; this.aspas = [];
+    this.rejVia = new Map();    // los tramos de vía y de ciclovía con su medio ancho: donde no crece el pasto
+    this.faroles = new Map();   // los postes de luz puestos [x, altura del suelo, z, giro]: el ambiente enciende los más cercanos de noche
     this.stats = { construidos: 0, triangulos: 0, ms: 0 };
   }
   async iniciar() {
@@ -118,6 +159,24 @@ export class MundoOrbe {
   barrioEn(x, zs) { return this.barrios.find(b => dentro([x, zs], b.poligono)) || null; }
   zonaEn(x, zs) { const b = this.barrioEn(x, zs); return this.zonas.zonas[b ? b.zona : 0]; }
   enIsla(x, zs) { return dentro([x, zs], this.indice.costa); }
+  /* el color del suelo: en lo rural, la vegetación del barrio; en lo urbano, el suelo del barrio con un 25 % de su
+     vegetación (grama entre los edificios, no un piso pintado) */
+  _colorSuelo(zona, b) { return b && !b.rural ? mezclar(rgb(zona.via[2]), rgb(zona.escenario[0]), 0.25) : rgb(zona.escenario[0]); }
+  /* qué hay en el suelo en [x, z]: 'agua', 'edificio', 'anden' (a menos de 1,5 m de un edificio), 'via', 'arena', 'roca',
+     'pasto' o 'tierra' (con su color); lo usa la vegetación en 3D para saber dónde crece el pasto y dónde hay flores */
+  sueloEn(x, zs) {
+    if (!this.enIsla(x, zs) || this.agua(x, zs)) return { tipo: 'agua' };
+    for (const o of this._cerca(this.rejObs, x, zs, 2)) {
+      if (dentro([x, zs], o.huella)) return { tipo: 'edificio' };
+      const h = o.huella; for (let i = 0; i < h.length; i++) if (distSeg([x, zs], h[i], h[(i + 1) % h.length]).d < 1.5) return { tipo: 'anden' };
+    }
+    for (const v of this._cerca(this.rejVia, x, zs, 1)) if (distSeg([x, zs], v.a, v.b).d < v.r) return { tipo: 'via' };
+    const h = this.altura(x, zs); if (h < 1.7) return { tipo: 'arena' };
+    const e = 2, pend = Math.hypot(this.altura(x + e, zs) - this.altura(x - e, zs), this.altura(x, zs + e) - this.altura(x, zs - e)) / (2 * e);
+    if (pend > 0.4) return { tipo: 'roca' };
+    const b = this.barrioEn(x, zs), zona = this.zonaEn(x, zs), c = this._colorSuelo(zona, b);
+    return { tipo: c[1] - Math.max(c[0], c[2]) > 0.03 ? 'pasto' : 'tierra', color: c, rural: !b || !!b.rural };
+  }
   /* altura del terreno (relieve del sector, interpolado) */
   altura(x, zs) {
     const s = this.datos.get(this.idSector(x, zs)); if (!s) return 0;
@@ -218,6 +277,14 @@ export class MundoOrbe {
       }
     }
     for (const [id, g] of this.sectores) { const e = this.indice.sectores.find(s => s.id === id); if (Math.hypot(e.x - x, e.z - zs) > this.radio + 700) this._liberar(id); }
+    /* los detalles de las fachadas: solo en el sector del jugador y los que quedan a menos de 160 m de su borde; los
+       fantasmas, a menos de 130 m (la cámara nunca está más lejos del jugador) */
+    for (const [id, g] of this.sectores) {
+      const i = 'ABCDEF'.indexOf(id[0]), j = 4 - Number(id[1]), x0 = i * ANCHO_SECTOR, z0 = j * ANCHO_SECTOR;
+      const dx = Math.max(x0 - x, 0, x - (x0 + ANCHO_SECTOR)), dz = Math.max(z0 - zs, 0, zs - (z0 + ANCHO_SECTOR)), d = Math.hypot(dx, dz);
+      if (g.userData.fachadas) g.userData.fachadas.visible = d < 160;
+      for (const f of g.userData.fantasmas || []) f.visible = d < 130;
+    }
     this.stats.ms = performance.now() - t0;
   }
   async asegurar(x, zs) {
@@ -252,7 +319,7 @@ export class MundoOrbe {
         const k = j * r.nx + i, x = s.origen[0] + i * 10, zs = s.origen[1] + j * 10, h = r.alturas_m[k];
         pos.set([x, h, Zs(zs)], k * 3);
         const zona = zonaDe(x, zs), b = this.barrioEn(x, zs);
-        let c = rgb(b && !b.rural ? zona.via[2] : zona.escenario[0]);
+        let c = this._colorSuelo(zona, b);
         const hx = r.alturas_m[Math.min(k + 1, r.alturas_m.length - 1)] - h, hz = r.alturas_m[Math.min(k + r.nx, r.alturas_m.length - 1)] - h, pend = Math.hypot(hx, hz) / 10;
         if (pend > 0.35) c = mezclar(c, roca, Math.min(1, (pend - 0.35) * 2));
         if (zona.id === 'zona_14' && h > 55) c = mezclar(c, nieve, Math.min(1, (h - 55) / 15));
@@ -285,6 +352,7 @@ export class MundoOrbe {
           const asfalto = mezclar(rgb('#4f555c'), rgb(zona.via[0]), 0.18);
           if (t.nivel === 1) decks.push({ t, p3 });
           cinta(out, p3, t.ancho_m, zona.via[1], 0.07);
+          for (let i = 1; i < t.puntos.length; i++) { const A = t.puntos[i - 1], Bv = t.puntos[i], rv = t.ancho_m / 2 + 0.5; this._agregar(this.rejVia, { a: A, b: Bv, r: rv }, Math.min(A[0], Bv[0]) - rv, Math.min(A[1], Bv[1]) - rv, Math.max(A[0], Bv[0]) + rv, Math.max(A[1], Bv[1]) + rv); }
           cinta(out, p3, t.calzada_m, asfalto, 0.1);
           if (t.tipo === 'avenida') {
             /* el separador no entra a los cruces: se recorta cerca de los nodos */
@@ -297,6 +365,7 @@ export class MundoOrbe {
         } else {
           if (t.nivel === 1) decks.push({ t, p3 });
           cinta(out, p3, t.ancho_m + 0.5, '#f7f3e9', 0.11); cinta(out, p3, t.ancho_m, '#e76f51', 0.125);
+          for (let i = 1; i < t.puntos.length; i++) { const A = t.puntos[i - 1], Bv = t.puntos[i], rv = t.ancho_m / 2 + 0.6; this._agregar(this.rejVia, { a: A, b: Bv, r: rv }, Math.min(A[0], Bv[0]) - rv, Math.min(A[1], Bv[1]) - rv, Math.max(A[0], Bv[0]) + rv, Math.max(A[1], Bv[1]) + rv); }
           if (t.ancho_m > 3) this._discontinua(lineas, p3, '#f7f3e9', 0.13);
           for (let i = 1; i < t.puntos.length; i++) this._agregar(this.rejCiclo, { tramo: t, i, a: t.puntos[i - 1], b: t.puntos[i] }, Math.min(t.puntos[i - 1][0], t.puntos[i][0]) - 8, Math.min(t.puntos[i - 1][1], t.puntos[i][1]) - 8, Math.max(t.puntos[i - 1][0], t.puntos[i][0]) + 8, Math.max(t.puntos[i - 1][1], t.puntos[i][1]) + 8);
         }
@@ -316,28 +385,27 @@ export class MundoOrbe {
     }
     /* 4. los edificios (y sus fantasmas para cuando tapan al jugador) */
     {
-      const pos = [], nor = [], col = [], uv = [];
+      /* la arquitectura por bandas (comun/modelos/arquitectura.js): cimiento y zócalo hasta el terreno, planta baja sin
+         ventanas, cornisa, pisos con ventanas, pretil o tejado; todo en una malla por sector */
+      const B = { pos: [], nor: [], col: [], uv: [], liso: [] }, D = { pos: [], nor: [], col: [], uv: [], liso: [] };
       const especiales = [];
       for (const o of s.objetos) {
         const caja = [Math.min(...o.huella.map(p => p[0])), Math.min(...o.huella.map(p => p[1])), Math.max(...o.huella.map(p => p[0])), Math.max(...o.huella.map(p => p[1]))];
         this._agregar(this.rejObs, { huella: o.huella, base: o.base_m, alto: o.altura_m, caja, id: o.id }, caja[0], caja[1], caja[2], caja[3]); this.nObs = (this.nObs || 0) + 1;
         if (o.hito && (HITOS[o.id] || o.id.startsWith('molino') || o.id.startsWith('hangar'))) { especiales.push(o); continue; }
         const zona = zonaDe(...o.huella[0]), opciones = [zona.escenario[3], zona.via[1], zona.escenario[2], zona.via[3]], tinte = rgb(opciones[hash(o.id) % opciones.length]);
-        const c = mezclar(tinte, [1, 1, 1], 0.12), techo = mezclar(rgb(zona.escenario[1]), [0.5, 0.5, 0.5], 0.3), y0 = o.base_m - 0.5, y1 = o.base_m + o.altura_m;
-        let per = 0; const hp = o.huella;
-        for (let i = 0; i < hp.length; i++) {
-          const a = hp[i], b = hp[(i + 1) % hp.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = (b[1] - a[1]) / l, nz = -(b[0] - a[0]) / l;
-          const u0 = per / 12.8, u1 = (per + l) / 12.8, v0 = 0, v1 = (y1 - y0 - 0.6) / 12.4; per += l;
-          for (const [px, py, pz, u, v] of [[a[0], y0, a[1], u0, v0], [b[0], y0, b[1], u1, v0], [b[0], y1, b[1], u1, v1], [a[0], y0, a[1], u0, v0], [b[0], y1, b[1], u1, v1], [a[0], y1, a[1], u0, v1]]) { pos.push(px, py, Zs(pz)); nor.push(nx, 0, -nz); col.push(c[0], c[1], c[2]); uv.push(u, v); }
-        }
-        const tri = [[0, 1, 2], [0, 2, 3]];
-        for (const t of tri) for (const k of t) { pos.push(hp[k][0], y1, Zs(hp[k][1])); nor.push(0, 1, 0); col.push(techo[0], techo[1], techo[2]); uv.push(0.01, 0.99); }
+        const techo = mezclar(rgb(zona.escenario[1]), [0.5, 0.5, 0.5], 0.3);
+        const suelo = (x, z) => (this.datos.has(this.idSector(x, z)) ? this.altura(x, z) : o.base_m);
+        armarEdificio(B, o, { tinte, techo, Zs, azar: azar(hash(o.id) ^ 0x5bd1e995), suelo, anden: mezclar(rgb(zona.via[1]), [0.45, 0.45, 0.45], 0.14) }, D);
       }
-      if (pos.length) {
-        const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.computeBoundingSphere();
+      const geoDe = A => { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(A.pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(A.nor, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(A.col, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(A.uv, 2)); geo.setAttribute('aLiso', new THREE.Float32BufferAttribute(A.liso, 2)); geo.computeBoundingSphere(); return geo; };
+      if (B.pos.length) {
+        const geo = geoDe(B);
         const m = new THREE.Mesh(geo, this.mat.edificio); m.name = 'edificios'; m.castShadow = true; m.receiveShadow = true; g.add(m);
         const f = new THREE.Mesh(geo, this.mat.fantasma); f.name = 'edificios-fantasma'; f.userData.compartida = true; f.renderOrder = 2; g.add(f);
       }
+      /* los detalles de las fachadas (vanos, toldos, cornisas, tanques): sin sombra propia y solo en los sectores cercanos */
+      if (D.pos.length) { const m = new THREE.Mesh(geoDe(D), this.mat.edificio); m.name = 'fachadas'; m.receiveShadow = true; m.visible = false; g.add(m); g.userData.fachadas = m; }
       /* los hitos con su propio modelo */
       const geoms = [];
       for (const o of especiales) {
@@ -356,6 +424,8 @@ export class MundoOrbe {
     /* 5. lo genérico con semilla: árboles, postes, bancas, semáforos y la vegetación de cada barrio */
     if (conDecorado) { const d = this._decorado(s); if (d) { g.add(d); } g.userData.decorado = true; }
     g.decorado = conDecorado;
+    /* los fantasmas (lo que tapa al jugador, a 0,28) solo hacen falta cerca: el corte está entre la cámara y el jugador */
+    g.userData.fantasmas = g.children.filter(c => c.material === this.mat.fantasma || c.material === this.mat.planoFantasma);
     this.raiz.add(g); this.sectores.set(id, g);
     this.stats.construidos++;
     let tri = 0; g.traverse(o => { if (o.isMesh && !o.userData.compartida) tri += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; }); this.stats.triangulos = [...this.sectores.values()].reduce((s2, x) => s2 + (x.userData.tri || 0), 0) + tri; g.userData.tri = tri;
@@ -447,7 +517,7 @@ export class MundoOrbe {
     const r = azar(hash(s.id) ^ 2811), geoms = [], cache = new Map();
     const modelo = (nombre, zona, arg) => { const k = nombre + ':' + zona.id + ':' + (arg ?? ''); let gg = cache.get(k); if (!gg) { const f = CIUDAD[nombre]; if (!f) return null; gg = f(arg).geometria({ paleta: zona.escenario }); cache.set(k, gg); } return gg; };
     const libreDeVias = (x, zs, m) => { for (const t of s.tramos) for (let i = 1; i < t.puntos.length; i++) if (distSeg([x, zs], t.puntos[i - 1], t.puntos[i]).d < t.ancho_m / 2 + m) return false; return true; };
-    const poner = (nombre, x, zs, ry, zona, arg, k = 1) => { const gg = modelo(nombre, zona, arg); if (!gg) return; const h = this.superficie(x, zs, 0).h; const M = new THREE.Matrix4().makeRotationY(ry).scale(new THREE.Vector3(k, k, k)).setPosition(x, h, Zs(zs)); geoms.push(transformada(gg, M)); };
+    const poner = (nombre, x, zs, ry, zona, arg, k = 1) => { const gg = modelo(nombre, zona, arg); if (!gg) return; const h = this.superficie(x, zs, 0).h; if (nombre === 'poste') this.faroles.set(Math.round(x) + ',' + Math.round(zs), [x, h, zs, ry]); const M = new THREE.Matrix4().makeRotationY(ry).scale(new THREE.Vector3(k, k, k)).setPosition(x, h, Zs(zs)); geoms.push(transformada(gg, M)); };
     const elegir = lista => { let tot = 0; for (const it of lista) tot += it[1]; let v = r() * tot; for (const it of lista) { v -= it[1]; if (v <= 0) return it[0]; } return lista[0][0]; };
     /* a lo largo de las calles: árboles, postes y bancas del decorado del barrio, sobre el andén */
     for (const t of s.tramos) {
@@ -464,7 +534,7 @@ export class MundoOrbe {
           const off = t.calzada_m / 2 + Math.max(0.7, t.anden_m * 0.55), x = a[0] + (bb[0] - a[0]) * f - dz * lado * off, zs = a[1] + (bb[1] - a[1]) * f + dx * lado * off;
           if (!this.enIsla(x, zs) || this.agua(x, zs) || !libreDeVias(x, zs, 0.3 - t.anden_m * 0.45) || this._cerca(this.rejObs, x, zs, 2).next().done === false && [...this._cerca(this.rejObs, x, zs, 2)].some(o => dentro([x, zs], o.huella))) continue;
           const nombre = DECORADO[elegir(cerca)] || 'arbol';
-          poner(nombre, x, zs, Math.atan2(dx, dz) + (lado > 0 ? Math.PI : 0) + (nombre === 'poste' ? 0 : r() * 6.28), zona, nombre === 'valla' ? Math.floor(r() * 6) : undefined, nombre === 'arbol' || nombre === 'pino' ? 0.9 + r() * 0.5 : 1);
+          poner(nombre, x, zs, Math.atan2(dx, dz) + (lado > 0 ? Math.PI : 0) + (nombre === 'poste' ? 0 : r() * 6.28), zona, nombre === 'valla' ? Math.floor(r() * 6) : nombre === 'arbol' ? especie(r) : nombre === 'arbusto' ? (r() < 0.4 ? 1 : 0) : undefined, nombre === 'arbol' || nombre === 'pino' ? 0.9 + r() * 0.5 : 1);
         }
       }
     }
@@ -509,6 +579,16 @@ export class MundoOrbe {
   }
   /* animaciones baratas del mundo: las aspas de los molinos */
   animar(dt) { for (const a of this.aspas) a.rotation.z += dt * 0.8; }
+  /* los faroles más cercanos a [x, z] (para las luces de verdad de la noche) */
+  farolesCerca(x, zs, n = 3, r = 60) {
+    const out = []; for (const f of this.faroles.values()) { const d = Math.hypot(f[0] - x, f[2] - zs); if (d < r) out.push([d, f]); }
+    return out.sort((a, b) => a[0] - b[0]).slice(0, n).map(o => o[1]);
+  }
   /* el material del barrio: la luz emisiva de las ventanas (de noche en la Edición Neón) */
-  luzBarrio(zona) { this.mat.edificio.emissiveIntensity = Math.max(0, (zona.luz.emisivo - 0.2) * 0.9); this.mat.plano.userData.uEmision.value = zona.luz.emisivo * 0.6; }
+  luzBarrio(zona, noche = 0) {
+    const k = Math.max(0, Math.min(1, noche)), barrioNoche = zona.cielo.estrellas >= 0.9 ? 1 : 0;
+    this.mat.edificio.emissiveIntensity = Math.max(0, (zona.luz.emisivo - 0.2) * 0.9, k * 0.85);
+    this.mat.plano.userData.uEmision.value = Math.max(zona.luz.emisivo * 0.6, k * 0.95);
+    NOCHE.uNoche.value = Math.max(k, barrioNoche);
+  }
 }

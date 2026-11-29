@@ -17,6 +17,9 @@ import { Carrera } from './carrera.js';
 import { Racha } from './racha.js';
 import * as G from './guardado.js';
 import { aplicarTema } from './tema.js';
+import { Ambiente } from './ambiente.js';
+import { Vida } from './vida.js';
+import { Vegetacion } from './vegetacion.js';
 import { vestuarioDe } from '../../comun/modelos/personaje.js';
 
 const $ = id => document.getElementById(id);
@@ -44,7 +47,8 @@ async function iniciar() {
   escena.background = cielo.clone(); escena.fog = new THREE.Fog(horizonte.clone(), 320, 980);
   const hemi = new THREE.HemisphereLight('#e8f4ff', '#7a6448', 1.5); escena.add(hemi);
   const sol = new THREE.DirectionalLight('#fff3d6', 2.4); sol.castShadow = true; sol.shadow.mapSize.set(calidad === 'alta' ? 2048 : 1024, calidad === 'alta' ? 2048 : 1024);
-  Object.assign(sol.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60, near: 10, far: 300 }); sol.shadow.bias = -0.0006; escena.add(sol, sol.target);
+  const lado = calidad === 'alta' ? 90 : 70;   /* las sombras cubren lo que se ve en la Maqueta */
+  Object.assign(sol.shadow.camera, { left: -lado, right: lado, top: lado, bottom: -lado, near: 10, far: 320 }); sol.shadow.bias = -0.0006; escena.add(sol, sol.target);
   const camara3 = new THREE.PerspectiveCamera(46, 1, 0.5, 2200);
 
   hud.carga('Armando la isla de Orbe…', 0.3);
@@ -52,6 +56,24 @@ async function iniciar() {
   const indice = await mundo.iniciar();
   const inicio = guardado.pos || prologo.inicio.posicion;
   await mundo.asegurar(inicio[0], inicio[1]);
+  /* el ambiente (el día y la noche, el tiempo y las luces de verdad) y la vida (palomas, gaviotas y partículas) */
+  const ambiente = new Ambiente({ escena, sol, hemi, mundo, calidad, hora: guardado.hora, semilla: 7 });
+  ambiente.camara = camara3; ambiente.ajustar(guardado.ajustes);
+  const vida = new Vida({ escena, mundo, calidad });
+  const vegetacion = new Vegetacion({ escena, mundo, calidad });   /* el pasto y las flores en 3D alrededor del repartidor */
+  const parquesCerca = (x, z, r) => { const out = []; for (const sd of mundo.datos.values()) for (const h of sd.hitos) if (h.tipo === 'parque' && h.posicion && Math.hypot(h.posicion[0] - x, h.posicion[1] - z) < r) out.push(h); return out.sort((a, b) => Math.hypot(a.posicion[0] - x, a.posicion[1] - z) - Math.hypot(b.posicion[0] - x, b.posicion[1] - z)); };
+  for (const h of parquesCerca(inicio[0], inicio[1], 700).slice(0, 4)) vida.bandada(h.posicion[0], h.posicion[1], 8);
+  const costaCerca = (x, z) => { let m = null, d = Infinity; for (const c of indice.costa || []) { const k = Math.hypot(c[0] - x, c[1] - z); if (k < d) { d = k; m = c; } } return m ? { x: m[0], z: m[1], d } : null; };
+  { const c = costaCerca(inicio[0], inicio[1]); if (c) vida.gaviotasEn(c.x, c.z); }
+  /* cada 3 s: una bandada que quedó lejos se muda al parque más cercano sin palomas, y las gaviotas siguen la costa */
+  let tVida = 0;
+  const repartirVida = (x, z) => {
+    for (const h of parquesCerca(x, z, 260)) {
+      if (vida.bandadas.some(b => Math.hypot(b.x - h.posicion[0], b.z - h.posicion[1]) < 20)) continue;
+      const lejos = vida.bandadas.find(b => Math.hypot(b.x - x, b.z - z) > 450); if (lejos) vida.moverBandada(lejos, h.posicion[0], h.posicion[1]); break;
+    }
+    const g = vida.centroGaviotas, c = costaCerca(x, z); if (g && c && c.d < 500 && Math.hypot(g[0] - x, g[1] - z) > 320) vida.moverGaviotas(c.x, c.z);
+  };
   hud.carga('Llamando a la editora de EMSAY…', 0.75);
 
   const vestuario = vestuarioDe(guardado.cos, cosmeticos);
@@ -77,10 +99,49 @@ async function iniciar() {
   const carrera = new Carrera({ escena, mundo, jugador, hud, sonido, camara });
   /* la Racha editorial (modo agregado, PAKO 2 como norte); ?semilla=N repite la misma partida */
   const semilla = Number(new URLSearchParams(location.search).get('semilla')) || Date.now();
-  const racha = new Racha({ escena, mundo, jugador, hud, sonido, guardado, coleccionables, config: rachaCfg, semilla, alPausa: si => pausar(si), alGuardar: () => G.guardar(guardado) });
+  const racha = new Racha({ escena, mundo, jugador, hud, sonido, guardado, coleccionables, config: rachaCfg, semilla, alPausa: si => pausar(si), alGuardar: () => G.guardar(guardado), alFiesta: n => {
+    vida.estallido('papel', jugador.e.x, jugador.e.y, jugador.e.z, n);
+    const r = racha.resultado; if (n !== 40 || !r || !r.asegurada) return;   /* asegurada: la primera, las largas y el récord */
+    premio('racha-asegurada', 1, 'Primera racha asegurada');
+    if (r.entregas >= 3) premio('racha-larga', 1, 'Racha de ' + r.entregas + ' entregas', true);
+    if (r.record) premio('racha-record-' + r.ganado, 2, 'Récord de racha');
+  } });
+  carrera.alSalir = r => {   /* la carrera en la ciclovía: los primeros 1000 y 2500 m, y el buen ciudadano */
+    if (r.distancia >= 1000) premio('carrera-1000', 1, 'Primer kilómetro en la ciclovía');
+    if (r.distancia >= 2500) premio('carrera-2500', 2, '2,5 km en la ciclovía');
+    if (r.civico >= 3) premio('carrera-civica', 1, 'Buen ciudadano en la carrera');
+  };
+
+  /* las estrellas: el prestigio de Orbe (decisión del autor del 28‑nov: «las estrellas continúan, pero solo en Orbe; pasan a
+     ser prestigio exclusivo que se gasta en Orbe»). Cada logro se premia una vez (guardado.logros), salvo la racha larga. */
+  const premio = (id, n, motivo, repetible = false) => {
+    if (!repetible && guardado.logros.includes(id)) return false;
+    if (!repetible) guardado.logros.push(id);
+    guardado.estrellas += n; hud.avisar('★ +' + n + ' · ' + motivo); G.guardar(guardado); return true;
+  };
+  const CATS = ['casco', 'ropa', 'pintura', 'piel', 'pelo'];
+  const vestuarioPrestigio = () => ({
+    items: CATS.flatMap(cat => (cosmeticos.categorias[cat] || []).filter(it => it.precio_estrellas_rs > 0).map(it => ({ id: it.id, nombre: it.nombre, cat, color: it.color || (it.colores && it.colores[0]) || '#cccccc', precio: it.precio_estrellas_rs }))),
+    estrellas: guardado.estrellas, comprados: guardado.cosComprados, puestos: CATS.map(c => guardado.cos[c]),
+    alComprar: id => { const it = vestuarioPrestigio().items.find(x => x.id === id); if (!it || guardado.estrellas < it.precio || guardado.cosComprados.includes(id)) return false; guardado.estrellas -= it.precio; guardado.cosComprados.push(id); ponerVestido(it); hud.avisar('★ Estrenaste ' + it.nombre); sonido.tocar('rank'); return true; },
+    alPoner: id => { const it = vestuarioPrestigio().items.find(x => x.id === id); if (it && guardado.cosComprados.includes(id)) ponerVestido(it); },
+    refrescar: () => vestuarioPrestigio()
+  });
+  const ponerVestido = it => { guardado.cos[it.cat] = it.id; jugador.vestir(vestuarioDe(guardado.cos, cosmeticos)); G.guardar(guardado); };
+  const abrirGaraje = alCerrar => { hud.garaje(vehiculos, { vehiculo: jugador.id }, id => { jugador.cambiarVehiculo(id); guardar(); }, vestuarioPrestigio()); hud.alCerrarPanel = alCerrar; };
+
+  /* la Racha de bolsillo: la misma racha en 2D (la vista cenital, con el norte arriba) y con píxeles. Pedido del autor del
+     28‑nov: «en EnCicla y El Metro hay modos en los que todo cambia a 2D y hasta a píxeles; añádelo donde convenga para la
+     jugabilidad»: desde arriba se lee mejor el camino entre los aros. Solo en este modo; al terminar la racha vuelve la
+     cámara única en 3D. */
+  const camara2d = new THREE.OrthographicCamera(-50, 50, 90, -90, 1, 1200); camara2d.up.set(0, 0, -1);
+  const pixelNormal = render.getPixelRatio();
+  let bolsillo = false;
+  const entrarBolsillo = () => { bolsillo = true; document.body.classList.add('bolsillo'); render.setPixelRatio(Math.max(0.2, 160 / Math.min(innerWidth, innerHeight))); tam(); CORTE.uActivo.value = 0; };
+  const salirBolsillo = () => { if (!bolsillo) return; bolsillo = false; document.body.classList.remove('bolsillo'); render.setPixelRatio(pixelNormal); tam(); CORTE.uActivo.value = 1; };
 
   let pausado = true, enPortada = true, menosMovimiento = guardado.ajustes.menosMovimiento;
-  const guardar = () => { guardado.vehiculo = jugador.id; guardado.pos = [Math.round(jugador.e.x * 10) / 10, Math.round(jugador.e.z * 10) / 10]; G.guardar(guardado); };
+  const guardar = () => { guardado.hora = Math.round(ambiente.hora * 100) / 100; guardado.vehiculo = jugador.id; guardado.pos = [Math.round(jugador.e.x * 10) / 10, Math.round(jugador.e.z * 10) / 10]; G.guardar(guardado); };
   const tocarCamara = ({ giro = 0, inclinar = 0, zoom = 0, centrar = false, perspectiva = false }) => {
     if (centrar) { if (s5) camara.centrar(); else { camara.yaw = -jugador.e.rumbo; camara.pausaManualSeg = 0; if ('pitchOffset' in camara) camara.pitchOffset = 0; } return; }
     if (perspectiva) {
@@ -114,8 +175,24 @@ async function iniciar() {
   /* el avance automático al subir a un vehículo (Ajustes): se enciende solo al pasar de a pie a ruedas */
   const alSubir = (antes, ahora) => { if (guardado.ajustes.autoAlSubir && antes === 'foot' && ahora !== 'foot' && !entrada.auto) entrada.alternarAuto(true); };
   jugador.alCambiarVehiculo = alSubir;
-  const cambiarAjustes = (a) => { if ('escalaUi' in a) aplicarEscala(a.escalaUi); if (s5 && a.perspectiva && a.perspectiva !== guardado.ajustes.perspectiva) camara.perspectiva(a.perspectiva); if (a.manejo && a.manejo !== guardado.ajustes.manejo) hud.avisar(AVISO_MANEJO[a.manejo] || ''); Object.assign(guardado.ajustes, a); entrada.aplicarAjustes(a); sonido.activar(a.sonido); menosMovimiento = a.menosMovimiento; G.guardar(guardado); };
-  const irPortada = () => { guardar(); enPortada = true; pausar(true); hud.mostrar(false); $('portada').hidden = false; };
+  const cambiarAjustes = (a) => { if ('hora' in a || 'clima' in a) ambiente.ajustar({ hora: a.hora ?? guardado.ajustes.hora, clima: a.clima ?? guardado.ajustes.clima }); if ('escalaUi' in a) aplicarEscala(a.escalaUi); if (s5 && a.perspectiva && a.perspectiva !== guardado.ajustes.perspectiva) camara.perspectiva(a.perspectiva); if (a.manejo && a.manejo !== guardado.ajustes.manejo) hud.avisar(AVISO_MANEJO[a.manejo] || ''); Object.assign(guardado.ajustes, a); entrada.aplicarAjustes(a); sonido.activar(a.sonido); menosMovimiento = a.menosMovimiento; G.guardar(guardado); };
+  /* la portada con los datos de verdad: HOY (la misión o Orbe libre, y el barrio), el rango del repartidor por sus páginas,
+     el vehículo, las barras de páginas perdidas y pistas, y el récord de la racha */
+  const RANGOS = [[0, 'Novato'], [100, 'Mensajero'], [300, 'Repartidor'], [700, 'Estrella de EMSAY'], [1500, 'Leyenda de Orbe']];
+  const pintarPortada = () => {
+    const e = prologoJ.estado(), b = mundo.barrioEn(jugador.e.x, jugador.e.z), barrio = b ? b.nombre : 'Orbe';
+    $('p-fecha').textContent = new Date().toLocaleDateString('es-CO', { day: 'numeric', month: 'long' }) + ' · ' + ambiente.reloj;
+    $('p-hoy-t').textContent = e.terminado || !e.mision ? 'Orbe libre · el valle espera' : e.mision + ' · ' + e.nombre;
+    $('p-hoy-d').textContent = barrio;
+    let n = 0; RANGOS.forEach(([min], i) => { if (guardado.paginas >= min) n = i; });
+    $('p-nivel').textContent = String(n + 1); $('p-rango').textContent = RANGOS[n][1];
+    $('p-vehiculo').textContent = (jugador.vehiculo.nombre || 'a pie').toLowerCase();
+    const barra = (id, k, total) => { $('p-b-' + id).style.setProperty('--p', Math.round(100 * k / total) + '%'); $('p-n-' + id).textContent = k + '/' + total; };
+    barra('perdidas', guardado.perdidas.length, prologo.paginas_perdidas.length); barra('pistas', guardado.pistas.length, prologoJ.total);
+    $('p-paginas').textContent = Math.round(guardado.paginas).toLocaleString('es-CO'); $('p-record').textContent = String(guardado.racha?.record || 0); $('p-estrellas').textContent = String(guardado.estrellas);
+  };
+  pintarPortada();
+  const irPortada = () => { salirBolsillo(); guardar(); enPortada = true; pausar(true); hud.mostrar(false); pintarPortada(); $('portada').hidden = false; };
   /* «➜ Seguir la ciclorruta» sigue a mano 1 s después de pasar por el borde (el «coyote time» de los juegos de plataformas):
      quien va rápido y toca un instante tarde igual entra, desde el último punto en que estuvo cerca */
   let ultimaCiclovia = null, tCiclovia = -9;
@@ -124,7 +201,7 @@ async function iniciar() {
   const accion = () => { if (carrera.activa) carrera.salir('tú decidiste salir'); else { const c = cicloviaAMano(); if (c) carrera.entrar(c); } };
   entrada.alTecla = (k) => { if (postal) { if (k === 'KeyP' || k === 'Escape') salirPostal(); return; } if (k === 'KeyV') siguienteVehiculo(); if (k === 'KeyP' || k === 'Escape') { if (hud.panelAbierto) hud.cerrarPanel(); else if (!enPortada) abrirPausa(); } if (k === 'KeyR') accion(); };
   Object.assign(hud, {});
-  $('b-pausa').onclick = abrirPausa; $('b-camara').onclick = () => tocarCamara({ centrar: true }); $('b-vehiculo').onclick = () => { pausar(true); hud.garaje(vehiculos, { vehiculo: jugador.id }, id => { jugador.cambiarVehiculo(id); guardar(); }); hud.alCerrarPanel = () => pausar(false); };
+  $('b-pausa').onclick = abrirPausa; $('b-camara').onclick = () => tocarCamara({ centrar: true }); $('b-vehiculo').onclick = () => { pausar(true); abrirGaraje(() => pausar(false)); };
   $('b-accion').onclick = accion;
   $('b-perspectiva').onclick = () => tocarCamara({ perspectiva: true });
   $('postal-salir').onclick = salirPostal;
@@ -133,23 +210,17 @@ async function iniciar() {
   const jugar = () => { enPortada = false; sugerirGiro(); $('portada').hidden = true; hud.mostrar(true); sonido.iniciar(); pausar(false); if (!guardado.prologoVisto) { prologoJ.empezar(); guardado.prologoVisto = true; G.guardar(guardado); } else prologoJ.retomar(); };
   $('p-jugar').onclick = jugar;
   $('p-carrera').onclick = () => { jugar(); const c = mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 60) || null; if (c) { jugador.e.x = c.tramo.puntos[c.i - 1][0]; jugador.e.z = c.tramo.puntos[c.i - 1][1]; carrera.entrar(mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5)); } else hud.avisar('Acércate a una ciclovía coral para correr'); };
-  $('p-garaje').onclick = () => hud.garaje(vehiculos, { vehiculo: jugador.id }, id => { jugador.cambiarVehiculo(id); guardar(); });
+  $('p-garaje').onclick = () => abrirGaraje(() => pintarPortada());
   $('p-racha').onclick = () => { jugar(); racha.iniciar(); };
-  $('p-historia').onclick = () => hud.historia(paginas, prologo, guardado, prologoJ.total);
+  $('p-bolsillo').onclick = () => { jugar(); racha.iniciar(); entrarBolsillo(); };
+  const rutaPrologo = () => { const e = guardado.prologo || { mision: 0 }; return prologo.misiones.map((m, i) => ({ id: m.id, nombre: prologoJ.nombre(m), objetivo: prologoJ.fichas.get(m.id)?.objetivo, estado: e.terminado || i < e.mision ? 'hecha' : i === e.mision ? 'actual' : 'pendiente' })); };
+  $('p-historia').onclick = () => hud.historia(paginas, prologo, guardado, prologoJ.total, rutaPrologo());
   $('p-ajustes').onclick = () => hud.ajustes(guardado.ajustes, cambiarAjustes);
   addEventListener('pagehide', guardar);
   document.addEventListener('visibilitychange', () => { if (document.hidden) { guardar(); if (!enPortada && !pausado) abrirPausa(); } });
 
-  /* el cielo y la luz cambian suave al pasar de un barrio a otro (las paletas de Run Scooter) */
-  const colorCielo = new THREE.Color(), colorHor = new THREE.Color();
-  function luzDe(zona, dt) {
-    const k = 1 - Math.exp(-dt * 1.2);
-    colorCielo.set(zona.cielo.arriba); colorHor.set(zona.cielo.horizonte);
-    escena.background.lerp(colorCielo, k); escena.fog.color.lerp(colorHor, k);
-    hemi.color.lerp(colorCielo.clone().lerp(new THREE.Color('#ffffff'), 0.6), k); hemi.intensity += (0.9 + zona.luz.ambiente - hemi.intensity) * k;
-    sol.color.lerp(new THREE.Color(zona.cielo.sol), k); sol.intensity += ((zona.luz.sol * 5.2) - sol.intensity) * k;
-    mundo.luzBarrio(zona);
-  }
+  /* el cielo y la luz: los pone el ambiente (ambiente.js) sobre la paleta de cada barrio, con la hora y el tiempo */
+  let vAntes = 0;
 
   /* el bucle de paso fijo (el del motor): la física a 60 Hz, el dibujo interpolado */
   let tJuego = 0, tDibujo = 0, cuadros = 0, fpsT = performance.now(), fps = 0, pasosCamara = 0, refYaw = null, refDir = 0;
@@ -161,7 +232,7 @@ async function iniciar() {
       const ctrl = hud.panelAbierto ? { mx: 0, my: 0, correr: false, freno: false, saltar: false } : entrada.leer();
       /* el marco de la palanca se fija mientras se empuja (si no, al ir hacia la cámara se gira en círculos con ella) */
       const mag = Math.hypot(ctrl.mx, ctrl.my), dir = Math.atan2(ctrl.mx, ctrl.my);
-      if (mag < 0.12 || refYaw === null || Math.abs(Math.atan2(Math.sin(dir - refDir), Math.cos(dir - refDir))) > 0.7) { refYaw = camara.yaw; refDir = dir; }
+      if (mag < 0.12 || refYaw === null || Math.abs(Math.atan2(Math.sin(dir - refDir), Math.cos(dir - refDir))) > 0.7) { refYaw = bolsillo ? 0 : camara.yaw; refDir = dir; }
       if (carrera.activa) carrera.paso(dt, ctrl);
       else jugador.paso(dt, ctrl, refYaw);
       if (s5) camara.paso(dt, jugador.e);
@@ -184,21 +255,22 @@ async function iniciar() {
       ajustarLente();
       if (menosMovimiento && !s5) { camara3.fov = Math.min(camara3.fov, vertical() ? 66 : 48); camara3.updateProjectionMatrix(); }
       CORTE.uCam.value.copy(camara3.position); CORTE.uJug.value.set(p.x, p.y + 1.0, -p.z);
-      sol.position.set(p.x - 40, p.y + 120, -p.z + 70); sol.target.position.set(p.x, p.y, -p.z);
       mundo.actualizar(p.x, p.z);
+      let dtAmb = 0;
       if (!pausado) {
         const evs = coleccionables.actualizar(p, Math.min(dtReal, 0.1), tJuego);
         for (const ev of evs) {
-          if (ev.tipo === 'pagina') { guardado.paginas++; stats.pagina++; sonido.tocar('coin'); prologoJ.alRecoger('paginas'); }
-          else if (ev.tipo === 'perdida') { guardado.perdidas.push(ev.n); stats.perdidas++; sonido.tocar('clue'); const pg = paginas.paginas[ev.n - 1]; hud.avisar('¡Página perdida ' + ev.n + '! «' + pg.titulo + '»'); pausar(true); hud.pagina({ ...pg, n: ev.n }); hud.alCerrarPanel = () => pausar(false); G.guardar(guardado); }
-          else if (ev.tipo === 'pista') { guardado.pistas.push(ev.id); stats.pistas++; sonido.tocar('gift'); prologoJ.pista(ev.id); G.guardar(guardado); }
+          if (ev.tipo === 'pagina') { guardado.paginas++; stats.pagina++; sonido.tocar('coin'); prologoJ.alRecoger('paginas'); vida.estallido('papel', p.x, p.y, p.z, 8); }
+          else if (ev.tipo === 'perdida') { guardado.perdidas.push(ev.n); stats.perdidas++; sonido.tocar('clue'); vida.estallido('papel', p.x, p.y, p.z, 24); premio('perdida-' + ev.n, 1, 'Página perdida'); const pg = paginas.paginas[ev.n - 1]; hud.avisar('¡Página perdida ' + ev.n + '! «' + pg.titulo + '»'); pausar(true); hud.pagina({ ...pg, n: ev.n }); hud.alCerrarPanel = () => pausar(false); G.guardar(guardado); }
+          else if (ev.tipo === 'pista') { guardado.pistas.push(ev.id); stats.pistas++; sonido.tocar('gift'); vida.estallido('papel', p.x, p.y, p.z, 14); premio('pista-' + ev.id, 2, 'Pista del Señor Lugares'); prologoJ.pista(ev.id); G.guardar(guardado); }
         }
         /* los relojes (la racha y las misiones con tiempo) cuentan el tiempo del juego, el de la física: en un celular lento
            los cuadros se alargan, pero el reloj no corre más rápido que el repartidor */
-        const dtJuego = Math.min(0.25, Math.max(0, tJuego - tDibujo)); tDibujo = tJuego;
+        const dtJuego = Math.min(0.25, Math.max(0, tJuego - tDibujo)); tDibujo = tJuego; dtAmb = dtJuego;
         if (racha.activa) racha.cuadro(dtJuego);
-        else prologoJ.cuadro(p, { sonido, dt: dtJuego, recompensa: n => { guardado.paginas += n; G.guardar(guardado); } });
-        const zona = mundo.zonaEn(p.x, p.z); luzDe(zona, Math.min(dtReal, 0.1));
+        else prologoJ.cuadro(p, { sonido, dt: dtJuego, recompensa: n => { guardado.paginas += n; G.guardar(guardado); premio('mision-' + (guardado.prologo?.mision ?? 0), 3, 'Misión cumplida'); } });
+        /* el polvo al frenar duro sobre ruedas */
+        const v = jugador.e.velocidad; if (jugador.id !== 'foot' && jugador.e.enSuelo && v > 2.5 && vAntes - v > 0.18) vida.estallido('polvo', p.x, p.y, p.z, 1); vAntes = v;
         hud.lugar(mundo.barrioEn(p.x, p.z), jugador.e.rumbo);
         const justo = !carrera.activa && mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5);
         if (justo) { ultimaCiclovia = justo; tCiclovia = tJuego; }
@@ -206,12 +278,22 @@ async function iniciar() {
         hud.accion(carrera.activa ? '✕ Salir de la carrera' : cerca ? '➜ Seguir la ciclorruta' : null);
         sonido.rodar(jugador.e.velocidad, jugador.perfil().pie);
       }
+      ambiente.paso(dtAmb, mundo.zonaEn(p.x, p.z), { x: p.x, y: p.y, z: p.z, rumbo: jugador.e.rumbo, vehiculo: jugador.id }, Math.min(dtReal, 0.1));
+      vida.paso(Math.min(dtReal, 0.05), { x: p.x, z: p.z, velocidad: jugador.e.velocidad });
+      vegetacion.paso(Math.min(dtReal, 0.05), { x: p.x, z: p.z });
+      if ((tVida -= Math.min(dtReal, 0.1)) <= 0) { tVida = 3; repartirVida(p.x, p.z); }
       mundo.animar(Math.min(dtReal, 0.1));
       hud.billetera(guardado); hud.cuadro(ahora);
-      render.render(escena, camara3);
+      if (bolsillo && !racha.activa) salirBolsillo();
+      if (bolsillo) {
+        const asp = innerWidth / innerHeight, alto = asp < 1 ? 150 : 96;
+        Object.assign(camara2d, { top: alto / 2, bottom: -alto / 2, left: -alto * asp / 2, right: alto * asp / 2 });
+        camara2d.position.set(p.x, p.y + 150, -p.z); camara2d.lookAt(p.x, p.y, -p.z); camara2d.updateProjectionMatrix();
+      }
+      render.render(escena, bolsillo ? camara2d : camara3);
     }
   });
-  jugador.alSaltar = () => sonido.tocar('jump'); jugador.alCaer = () => sonido.tocar('land');
+  jugador.alSaltar = () => sonido.tocar('jump'); jugador.alCaer = () => { sonido.tocar('land'); vida.estallido('polvo', jugador.e.x, jugador.e.y, jugador.e.z, 8); };
   function tam() { const w = innerWidth, h = innerHeight; render.setSize(w, h, false); camara3.aspect = w / h; camara3.updateProjectionMatrix(); if (s5) camara.aspecto = w / h; }
   addEventListener('resize', tam); tam();
   bucle.iniciar(); bucle.pausar();
@@ -225,10 +307,10 @@ async function iniciar() {
       listo: true, pausa: pausado, portada: enPortada, x: jugador.e.x, z: jugador.e.z, y: jugador.e.y, rumbo: jugador.e.rumbo, velocidad: jugador.e.velocidad, enSuelo: jugador.e.enSuelo,
       vehiculo: jugador.id, paginas: guardado.paginas, perdidas: guardado.perdidas.length, pistas: guardado.pistas.length, pasos: bucle.pasos, fps, camara: { yaw: camara.yaw, zoom: camara.zoom, x: camara3.position.x, y: camara3.position.y, z: camara3.position.z, fov: camara3.fov },
       barrio: mundo.barrioEn(jugador.e.x, jugador.e.z)?.id || null, sectores: [...mundo.sectores.keys()], triangulos: render.info.render.triangles, dibujos: render.info.render.calls,
-      memoria: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, carrera: carrera.estado(), mision: prologoJ.estado(), tema: tema.aplicados, motor: motor.origen, manejo: guardado.ajustes.manejo || 'libre', auto: entrada.auto, mando: entrada.mandoConectado, postal, racha: racha.estado(), perspectiva: s5 ? camara.perspectivaActual : null, distanciaCamara: s5 ? (camara.estado().distancia || null) : null, fallos: bucle.fallos || 0, ultimoFallo: bucle.ultimoFallo ? String(bucle.ultimoFallo) : null, sonido: sonido.estado, cicloviaCerca: !!mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5)
+      memoria: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, carrera: carrera.estado(), mision: prologoJ.estado(), tema: tema.aplicados, motor: motor.origen, manejo: guardado.ajustes.manejo || 'libre', auto: entrada.auto, mando: entrada.mandoConectado, postal, racha: racha.estado(), perspectiva: s5 ? camara.perspectivaActual : null, distanciaCamara: s5 ? (camara.estado().distancia || null) : null, fallos: bucle.fallos || 0, ultimoFallo: bucle.ultimoFallo ? String(bucle.ultimoFallo) : null, sonido: sonido.estado, cicloviaCerca: !!mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5), ambiente: ambiente.estado(), vida: vida.estado(), vegetacion: vegetacion.estado(), fachadas: [...mundo.sectores.values()].filter(g => g.userData.fachadas && g.userData.fachadas.visible).length, estrellas: guardado.estrellas, logros: guardado.logros.length, vestuario: { ...guardado.cos }, bolsillo, pixeles: render.getPixelRatio()
     }),
     paginaMasCercana: () => coleccionables.masCercana(jugador.e),
-    ...(new URLSearchParams(location.search).has('depurar') ? { _escena: escena, _mundo: mundo, _jugador: jugador, _render: render } : {}),
+    ...(new URLSearchParams(location.search).has('depurar') ? { _escena: escena, _mundo: mundo, _jugador: jugador, _render: render, _camara3: camara3 } : {}),
     /* la ruta por las calles hasta [x, z] (A* sobre la red vial cargada): la sigue el bot de las pruebas, con teclas */
     ruta: (x, z) => mundo.rutaVial([jugador.e.x, jugador.e.z], [x, z]),
     cicloviaMasCercana: (r = 200) => { const c = mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, r); return c ? { d: c.d, punto: c.tramo.puntos[c.i - 1], tramo: c.tramo.id } : null; }

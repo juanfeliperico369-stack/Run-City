@@ -1,6 +1,6 @@
 {
  "version": 1,
- "descripcion": "Las 3 monedas de Run City (plan R5 y § 14). En Run Scooter había monedas y estrellas; en Run City las monedas de la carrera son las páginas de revista de EMSAY.",
+ "descripcion": "Las monedas de Run City (plan R5 y § 14). En Run Scooter había monedas y estrellas; en Run City las monedas de la carrera son las páginas de revista de EMSAY, y las estrellas quedan como el prestigio de Orbe (decisión del autor del 28-nov-2026).",
  "monedas": [
   {
    "id": "paginas",
@@ -28,7 +28,18 @@
   }
  ],
  "paginas_perdidas": "Las 112 «Páginas perdidas de EMSAY» (paginas.json) no son una moneda: son la trama. Aparecen escondidas en Orbe y luego en el valle.",
- "pendiente_del_autor": "Run Scooter vendía algunos cosméticos con estrellas (precio_estrellas_rs). En Run City solo existen 3 monedas: se propone desbloquearlos con logros o con el escalafón de EMSAY. Lo decide el autor.",
+ "estrellas_de_orbe": {
+  "id": "estrellas",
+  "nombre": "Estrellas",
+  "organizacion": "EMSAY en Orbe",
+  "decision_del_autor": "28-nov-2026: «sí continúa con las estrellas, pero solo en Orbe; después seguirán las otras monedas, mientras que las estrellas pasarán a ser prestigio exclusivo que se puede gastar en Orbe».",
+  "se_gana": "con logros en Orbe, cada uno una vez: página perdida (+1), pista del Señor Lugares (+2), misión del prólogo cumplida (+3), primera racha asegurada (+1), racha de 3 entregas o más (+1, cada vez), récord de racha (+2), primer kilómetro en la ciclovía (+1), 2,5 km en la ciclovía (+2) y buen ciudadano en la carrera (+1)",
+  "sirve_para": "el vestuario de prestigio de Orbe (los cosméticos que Run Scooter vendía con estrellas: precio_estrellas_rs), en el garaje",
+  "donde": "solo en Orbe: no viajan al valle, donde llegan las hojas y los créditos",
+  "en_la_billetera": "en Orbe se ven las páginas y las estrellas; las hojas y los créditos aparecen en el valle (F3)",
+  "codigo": "juego/src/principal.js (premio y vestuarioPrestigio), juego/src/guardado.js (estrellas, logros y cosComprados)"
+ },
+ "resuelto": "Lo que estaba pendiente (los cosméticos de estrellas de Run Scooter) lo decidió el autor el 28-nov-2026: se pagan con las estrellas de Orbe.",
  "fuente": {
   "origen": "Run Scooter 2.5.x (RunRunZero 89ed95f)",
   "archivos": [

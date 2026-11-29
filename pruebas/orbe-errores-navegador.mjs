@@ -28,13 +28,13 @@ try{
     try{await fn(page);console.log('OK:',nombre);}catch(e){fallos++;console.error('FALLÓ:',nombre,'—',e.message);}finally{await context.close();}
   }
   await caso('http',async page=>{
-    modo='http';await page.goto(url);
+    modo='http';await page.goto(url+'juego/orbe/');
     await page.waitForFunction(()=>window.RUN_CITY_MOTOR?.estado().carga?.carga?.fallos?.length>0,undefined,{timeout:30000});
     const carga=page.locator('#carga');assert.equal(await carga.isVisible(),true);
     assert.match(await carga.textContent(),/no se pudo cargar/i,'el fallo de red debe informarse, no dejar «Cargando»');
   });
   await caso('worker',async page=>{
-    modo='worker';await page.goto(url);
+    modo='worker';await page.goto(url+'juego/orbe/');
     await page.waitForFunction(()=>window.RUN_CITY_MOTOR?.estado().fallos>0||window.RUN_CITY_MOTOR?.estado().carga?.carga?.fatal,undefined,{timeout:30000});
     const s=await page.evaluate(()=>window.RUN_CITY_MOTOR.estado());
     assert.equal(s.fallos,0,'la caída del trabajador no debe producir errores en cada cuadro');
@@ -46,7 +46,7 @@ try{
       const Base=window.Worker;
       window.Worker=class extends Base{constructor(...args){super(...args);window.workerPrueba=this;}};
     });
-    await page.goto(url);await page.waitForFunction(()=>window.RUN_CITY_MOTOR?.estado().listo,undefined,{timeout:30000});
+    await page.goto(url+'juego/orbe/');await page.waitForFunction(()=>window.RUN_CITY_MOTOR?.estado().listo,undefined,{timeout:30000});
     await page.keyboard.down('KeyW');await page.waitForFunction(()=>window.RUN_CITY_MOTOR.estado().velocidad>1,undefined,{timeout:10000});
     const antes=await page.evaluate(()=>{const e=window.RUN_CITY_MOTOR.estado();window.workerPrueba.dispatchEvent(new ErrorEvent('error',{message:'fallo simulado'}));return {x:e.x,z:e.z};});
     await page.waitForFunction(()=>window.RUN_CITY_MOTOR.estado().fallos>0||!window.RUN_CITY_MOTOR.estado().listo,undefined,{timeout:10000});
@@ -63,7 +63,7 @@ try{
       window.gananciasPrueba=[];
       Audio.prototype.createGain=function(){const nodo=original.call(this),set=nodo.gain.setTargetAtTime.bind(nodo.gain);nodo.gain.setTargetAtTime=(v,t,c)=>{window.gananciasPrueba.push(v);return set(v,t,c);};return nodo;};
     });
-    await page.goto(url);await page.waitForFunction(()=>window.RUN_CITY_MOTOR?.estado().listo,undefined,{timeout:30000});
+    await page.goto(url+'juego/orbe/');await page.waitForFunction(()=>window.RUN_CITY_MOTOR?.estado().listo,undefined,{timeout:30000});
     await page.locator('#ajustes').click();await page.locator('#sonido').click();
     await page.waitForFunction(()=>window.RUN_CITY_MOTOR.estado().sonido,undefined,{timeout:5000});
     await page.keyboard.down('KeyW');await page.waitForFunction(()=>window.gananciasPrueba.some(v=>v>0),undefined,{timeout:10000});

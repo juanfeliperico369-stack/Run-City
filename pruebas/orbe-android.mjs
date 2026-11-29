@@ -61,11 +61,17 @@ try {
   const limitePagina = Date.now() + 30000;
   while (Date.now() < limitePagina && !page) {
     for (const contexto of browser.contexts()) for (const candidata of contexto.pages()) {
-      if (await candidata.evaluate(() => !!window.RUN_CITY_MOTOR).catch(() => false)) { page = candidata; break; }
+      if (await candidata.evaluate(() => !!window.RUN_CITY_MOTOR || !!window.RUN_CITY).catch(() => false)) { page = candidata; break; }
     }
     if (!page) await pausa(500);
   }
-  if (!page) throw new Error('WebView conectado, pero RUN_CITY_MOTOR no está disponible');
+  if (!page) throw new Error('WebView conectado, pero ni el juego (RUN_CITY) ni la escena del motor (RUN_CITY_MOTOR) están disponibles');
+  /* la APK abre el juego (juego/): se comprueba que carga y luego se va a la escena del motor, que es lo que sigue probando */
+  if (await page.evaluate(() => !window.RUN_CITY_MOTOR)) {
+    await page.waitForFunction(() => window.RUN_CITY?.listo, undefined, { timeout: 60000 });
+    await page.goto(new URL('orbe/', page.url()).href);
+    await page.waitForFunction(() => !!window.RUN_CITY_MOTOR, undefined, { timeout: 30000 });
+  }
   const errores = [];
   page.on('pageerror', e => errores.push(String(e)));
   await page.waitForFunction(() => window.RUN_CITY_MOTOR?.estado().listo, undefined, { timeout: 45000 });

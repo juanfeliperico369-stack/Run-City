@@ -19,14 +19,62 @@ function aviso(m, x0, y0, x1, y1, z, fondo, tinta, e = 0.6) {
 
 export const CIUDAD = {
   /* ---- vegetación (modo paleta) ---- */
-  arbol() { const m = new Malla(), r = azar(5); m.cilindro(0, 0, 0, 0.16, 1.7, 6, P(1)); m.ico(0, 2.45, 0, 1.15, P(0), 0, 1, r, 0.25); m.ico(0.45, 3.1, 0.2, 0.75, P(0, 0.88), 0, 1, r, 0.2); return m; },
-  pino() { const m = new Malla(); m.cilindro(0, 0, 0, 0.14, 1.1, 6, P(1)); m.cilindro(0, 0.9, 0, 1.05, 1.5, 7, P(0, 0.9), 0, 0, false); m.cilindro(0, 1.8, 0, 0.82, 1.3, 7, P(0), 0, 0, false); m.cilindro(0, 2.6, 0, 0.55, 1.2, 7, P(0, 1.08), 0, 0, false); return m; },
-  arbusto() { const m = new Malla(), r = azar(9); m.ico(0, 0.45, 0, 0.72, P(0, 0.9), 0, 0.7, r, 0.3); m.ico(0.5, 0.35, 0.2, 0.5, P(0, 1.05), 0, 0.75, r, 0.3); return m; },
+  /* los árboles, rediseñados el 29‑nov (pedido del autor: «los árboles mejor diseñados»): un tronco que se adelgaza y se
+     abre en ramas, y una copa de varios lóbulos en dos tonos (abajo más oscuro, arriba más claro, como los ilumina el sol).
+     Cinco especies de las calles del valle: 0 frondoso, 1 samán (copa ancha de sombrilla), 2 guayacán amarillo y
+     3 guayacán rosado (florecidos y casi sin hojas, como cuando pintan de color las calles de Medellín) y 4 mango (copa
+     redonda y densa). Miden de 5 a 7 m y unos 90 a 140 triángulos. */
+  arbol(especie = 0) {
+    const m = new Malla(), r = azar(5 + especie * 7), e = Math.max(0, Math.min(4, especie | 0));
+    const FORMA = [
+      { H: 2.4, ramas: 3, inc: 0.55, L: 1.7, lob: [[0, 2.0, 0, 1.5, 0.85, 1.12], [1.15, 1.35, 0, 1.15, 0.8, 0.9], [-0.6, 1.3, 1.0, 1.1, 0.8, 0.84], [-0.55, 1.4, -1.0, 1.1, 0.8, 0.95]] },
+      { H: 2.2, ramas: 3, inc: 0.95, L: 2.3, lob: [[0, 1.95, 0, 2.1, 0.42, 1.08], [1.8, 1.6, 0.3, 1.5, 0.45, 0.88], [-1.5, 1.6, 1.1, 1.45, 0.45, 0.92], [-0.6, 1.65, -1.7, 1.45, 0.45, 0.84]] },
+      { H: 2.8, ramas: 3, inc: 0.45, L: 1.8, lob: [[0, 2.05, 0, 1.35, 0.8, 1.1], [1.0, 1.45, 0.3, 1.0, 0.75, 0.92], [-0.7, 1.4, 0.85, 1.0, 0.75, 0.85], [-0.4, 1.5, -0.95, 0.95, 0.75, 1]] },
+      null,
+      { H: 1.9, ramas: 2, inc: 0.5, L: 1.3, lob: [[0, 1.85, 0, 1.65, 0.92, 0.86], [0.95, 1.3, 0.4, 1.15, 0.88, 0.74], [-0.9, 1.3, -0.45, 1.15, 0.88, 0.92]] }
+    ];
+    const f = FORMA[e] || FORMA[2];
+    const FLOR = e === 2 ? ['#f2c40f', '#ffd94d', '#e3ad00'] : e === 3 ? ['#f29ac0', '#ffc2dc', '#d9709e'] : null;
+    m.cilindro(0, 0, 0, 0.22, f.H, 6, P(1, 0.92), 0, 0.15, false);
+    for (let i = 0; i < f.ramas; i++) { const a = i * (Math.PI * 2 / f.ramas) + r() * 0.6; m.en(0, f.H * 0.88, 0, a, 0, f.inc + r() * 0.15, 1, 1, 1, q => q.cilindro(0, 0, 0, 0.12, f.L, 5, P(1, 0.86), 0, 0.05, false)); }
+    f.lob.forEach(([x, y, z, rad, ky, tono], i) => m.ico(x, f.H + y, z, rad, FLOR ? (tono > 1.05 ? FLOR[1] : tono < 0.9 ? FLOR[2] : FLOR[0]) : P(0, tono), 0, ky, r, 0.28));
+    return m;
+  },
+  /* el pino: cuatro pisos de ramas que se giran un poco entre sí, más oscuros abajo; el tronco asoma entre ellos */
+  pino() {
+    const m = new Malla(), r = azar(13);
+    m.cilindro(0, 0, 0, 0.16, 4.6, 6, P(1, 0.88), 0, 0.06, false);
+    [[0.9, 1.35, 1.7, 0.82], [1.85, 1.1, 1.45, 0.9], [2.7, 0.85, 1.3, 1], [3.45, 0.58, 1.25, 1.12]].forEach(([y, rad, h, tono], i) => m.en(0, y, 0, i * 0.45 + r() * 0.2, (r() - 0.5) * 0.06, 0, 1, 1, 1, q => q.cilindro(0, 0, 0, rad, h, 7, P(0, tono), 0, 0, false)));
+    return m;
+  },
+  /* el arbusto: tres lóbulos bajos; la variante 1 es una veranera florecida (las buganvilias de los antejardines) */
+  arbusto(variante = 0) {
+    const m = new Malla(), r = azar(9 + (variante | 0));
+    m.ico(0, 0.45, 0, 0.72, P(0, 0.9), 0, 0.7, r, 0.3); m.ico(0.5, 0.36, 0.2, 0.5, P(0, 1.05), 0, 0.75, r, 0.3); m.ico(-0.42, 0.34, -0.25, 0.46, P(0, 0.82), 0, 0.75, r, 0.3);
+    if (variante === 1) for (let i = 0; i < 7; i++) {
+      const a = r() * Math.PI * 2, d = 0.25 + r() * 0.4, x = Math.cos(a) * d, z = Math.sin(a) * d, y = 0.62 + r() * 0.16, c = i % 3 === 2 ? '#f6f2ea' : '#d6247a';
+      m.tri([x - 0.09, y, z - 0.06], [x + 0.09, y, z - 0.06], [x, y + 0.02, z + 0.1], c);
+    }
+    return m;
+  },
   palmera() {
-    const m = new Malla(); let x = 0, y = 0;
-    for (let i = 0; i < 6; i++) { const nx = x + 0.12 * i * 0.25; m.en(nx, y, 0, 0, 0, -0.06 * i, 1, 1, 1, q => q.cilindro(0, 0, 0, 0.17 - i * 0.015, 0.75, 6, P(1, i % 2 ? 0.9 : 1.05))); x = nx + 0.05; y += 0.73; }
-    for (let i = 0; i < 7; i++) { const a = i / 7 * 6.28; m.en(x, y, 0, a, 0, 0, 1, 1, 1, q => q.en(0, 0, -0.9, 0, 0.45, 0, 1, 1, 1, f => f.caja(0, 0, 0, 0.5, 0.04, 1.9, P(0, i % 2 ? 0.9 : 1.08)))); }
-    for (let i = 0; i < 3; i++) m.ico(x + Math.cos(i * 2) * 0.18, y - 0.18, Math.sin(i * 2) * 0.18, 0.12, P(1, 0.7));
+    /* la palmera: el tronco curvo en seis tramos y ocho hojas que se arquean y caen (cada una en tres tramos con su
+       nervio levantado), con dos cocos; unos 200 triángulos */
+    const m = new Malla(), r = azar(21); let x = 0, y = 0;
+    for (let i = 0; i < 6; i++) { const nx = x + 0.03 * i; m.en(nx, y, 0, 0, 0, -0.06 * i, 1, 1, 1, q => q.cilindro(0, 0, 0, 0.18 - i * 0.017, 0.76, 5, P(1, i % 2 ? 0.88 : 1.04), 0, 0.17 - i * 0.017, false)); x = nx + 0.05; y += 0.74; }
+    const arco = [[0, 0], [0.85, 0.32], [1.75, 0.12], [2.45, -0.55]];
+    for (let i = 0; i < 8; i++) {
+      const a = i / 8 * Math.PI * 2 + r() * 0.3, caida = r() * 0.25, tono = i % 2 ? 0.9 : 1.08;
+      m.en(x, y + 0.05, 0, a, 0, 0, 1, 1, 1, q => {
+        for (let k = 1; k < arco.length; k++) {
+          const [u0, v0] = arco[k - 1], [u1, v1] = arco[k], w0 = 0.32 - k * 0.07, w1 = 0.32 - (k + 1) * 0.07 + 0.04;
+          const A = [u0, v0 - caida * k * 0.3, 0], B = [u1, v1 - caida * (k + 1) * 0.3, 0];
+          q.quad([A[0], A[1] + 0.05, A[2]], [A[0], A[1], A[2] - w0], [B[0], B[1], B[2] - w1], [B[0], B[1] + 0.05, B[2]], P(0, tono));
+          q.quad([A[0], A[1] + 0.05, A[2]], [B[0], B[1] + 0.05, B[2]], [B[0], B[1], B[2] + w1], [A[0], A[1], A[2] + w0], P(0, tono * 0.92));
+        }
+      });
+    }
+    for (let i = 0; i < 2; i++) m.ico(x + Math.cos(i * 2.4) * 0.17, y - 0.16, Math.sin(i * 2.4) * 0.17, 0.13, P(1, 0.7));
     return m;
   },
   flores() {

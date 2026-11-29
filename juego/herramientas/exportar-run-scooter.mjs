@@ -58,14 +58,24 @@ const fuente = (extra = {}) => ({ origen: 'Run Scooter 2.5.x (RunRunZero ' + com
 /* 3. Las monedas de Run City (R5 y § 14 del plan): las monedas de Run Scooter pasan a ser páginas de revista */
 const monedas = {
   version: 1,
-  descripcion: 'Las 3 monedas de Run City (plan R5 y § 14). En Run Scooter había monedas y estrellas; en Run City las monedas de la carrera son las páginas de revista de EMSAY.',
+  descripcion: 'Las monedas de Run City (plan R5 y § 14). En Run Scooter había monedas y estrellas; en Run City las monedas de la carrera son las páginas de revista de EMSAY, y las estrellas quedan como el prestigio de Orbe (decisión del autor del 28-nov-2026).',
   monedas: [
     { id: 'paginas', nombre: 'Páginas de revista', organizacion: 'EMSAY', se_gana: 'recogiéndolas en el camino y en las entregas de EMSAY', sirve_para: 'avanzar en la historia y comprar los vehículos del garaje de Run Scooter', equivale_en_run_scooter: 'las monedas (coins)' },
     { id: 'hojas', nombre: 'Hojas', organizacion: 'Las Bicis', se_gana: 'rodando en bici, con Las Bicis y en los oficios', sirve_para: 'los implementos de seguridad (casco, luces y chaleco, que sirven de verdad) y los accesorios de la bici', equivale_en_run_scooter: null },
     { id: 'creditos', nombre: 'Créditos', organizacion: 'El Transporte Público', se_gana: 'usando y operando El Transporte Público, con bonificaciones por puntualidad, frenar con precisión y ayudar a los pasajeros', sirve_para: 'los pasajes, los atajos por el sistema y los diseños del transporte', equivale_en_run_scooter: null }
   ],
   paginas_perdidas: 'Las 112 «Páginas perdidas de EMSAY» (paginas.json) no son una moneda: son la trama. Aparecen escondidas en Orbe y luego en el valle.',
-  pendiente_del_autor: 'Run Scooter vendía algunos cosméticos con estrellas (precio_estrellas_rs). En Run City solo existen 3 monedas: se propone desbloquearlos con logros o con el escalafón de EMSAY. Lo decide el autor.',
+  /* la decisión del autor del 28-nov-2026 sobre lo que estaba pendiente (los cosméticos de estrellas de Run Scooter) */
+  estrellas_de_orbe: {
+    id: 'estrellas', nombre: 'Estrellas', organizacion: 'EMSAY en Orbe',
+    decision_del_autor: '28-nov-2026: «sí continúa con las estrellas, pero solo en Orbe; después seguirán las otras monedas, mientras que las estrellas pasarán a ser prestigio exclusivo que se puede gastar en Orbe».',
+    se_gana: 'con logros en Orbe, cada uno una vez: página perdida (+1), pista del Señor Lugares (+2), misión del prólogo cumplida (+3), primera racha asegurada (+1), racha de 3 entregas o más (+1, cada vez), récord de racha (+2), primer kilómetro en la ciclovía (+1), 2,5 km en la ciclovía (+2) y buen ciudadano en la carrera (+1)',
+    sirve_para: 'el vestuario de prestigio de Orbe (los cosméticos que Run Scooter vendía con estrellas: precio_estrellas_rs), en el garaje',
+    donde: 'solo en Orbe: no viajan al valle, donde llegan las hojas y los créditos',
+    en_la_billetera: 'en Orbe se ven las páginas y las estrellas; las hojas y los créditos aparecen en el valle (F3)',
+    codigo: 'juego/src/principal.js (premio y vestuarioPrestigio), juego/src/guardado.js (estrellas, logros y cosComprados)'
+  },
+  resuelto: 'Lo que estaba pendiente (los cosméticos de estrellas de Run Scooter) lo decidió el autor el 28-nov-2026: se pagan con las estrellas de Orbe.',
   fuente: fuente({ archivos: [lineaDe('data.js', 'const VEH'), lineaDe('ui.js', 'const VERSION')] })
 };
 
@@ -216,7 +226,7 @@ const mentores = {
 };
 const cosmeticos = {
   version: 1,
-  descripcion: 'El vestuario de Run Scooter: casco, ropa, pintura, estela, piel, pelo y mascota. «precio» va en páginas; «precio_estrellas_rs» y «logro» son de Run Scooter y quedan para que el autor decida (ver monedas.json).',
+  descripcion: 'El vestuario de Run Scooter: casco, ropa, pintura, estela, piel, pelo y mascota. «precio» va en páginas; «precio_estrellas_rs» se paga con las estrellas de Orbe (decisión del autor del 28-nov-2026, ver monedas.json) y «logro» es de Run Scooter.',
   categorias: Object.fromEntries(Object.entries(RSD.COS).map(([cat, items]) => [cat, items.map(c => ({ id: c.id, nombre: c.name, color: c.c || null, colores: c.a ? [c.a, c.b] : null, pelo: c.hair || null, precio: c.p ?? null, precio_estrellas_rs: c.st ?? null, logro: c.ach || null, especial: !!c.e }))])),
   fuente: fuente({ tabla: lineaDe('data.js', 'const COS') })
 };
