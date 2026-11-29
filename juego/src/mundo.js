@@ -12,7 +12,7 @@ import { THREE } from './motor.js';
 import { Malla, materialPlano, unir, transformada, rgb } from '../../comun/modelos/malla.js';
 import { CIUDAD } from '../../comun/modelos/ciudad.js';
 import { HITOS } from '../../comun/modelos/hitos.js';
-import {HITOS_VALLE,marcoHito} from '../../comun/modelos/hitos-valle.js';
+import {HITOS_VALLE,marcoHito,rumboNorte} from '../../comun/modelos/hitos-valle.js';
 import { texturaFachada, texturaSuelo } from './texturas.js';
 import { armarEdificio } from '../../comun/modelos/arquitectura.js';
 import { indexarSectores } from './indice-sectores.js';
@@ -431,8 +431,9 @@ export class MundoOrbe {
       for (const o of especiales) {
         if(HITOS_VALLE[o.modelo_hito]){
           const f=marcoHito(o.huella);if(!f)continue;
-          const modelo=HITOS_VALLE[o.modelo_hito](f.ancho,f.fondo,{lod:0});
-          const mat=new THREE.Matrix4().makeRotationY(f.rumbo).setPosition(f.cx,o.base_m,Zs(f.cz));
+          const modelo=HITOS_VALLE[o.modelo_hito](f.ancho,f.fondo,{lod:conDecorado?0:1});
+          const giro=o.modelo_hito==='coltejer'?rumboNorte(f.rumbo):f.rumbo;
+          const mat=new THREE.Matrix4().makeRotationY(giro).setPosition(f.cx,o.base_m,Zs(f.cz));
           geoms.push(transformada(modelo.geometria({paleta:zonaDe(f.cx,f.cz).escenario}),mat));continue;
         }
         const hp = o.huella, cx = hp.reduce((s2, p) => s2 + p[0], 0) / hp.length, cz = hp.reduce((s2, p) => s2 + p[1], 0) / hp.length;

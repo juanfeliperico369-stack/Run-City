@@ -1,4 +1,4 @@
-import assert from 'node:assert/strict';import fs from 'node:fs';import {HITOS_VALLE,marcoHito} from '../../comun/modelos/hitos-valle.js';
+import assert from 'node:assert/strict';import fs from 'node:fs';import {HITOS_VALLE,marcoHito,rumboNorte} from '../../comun/modelos/hitos-valle.js';
 const limites={coltejer:[52,45,175,1500],inteligente_rio:[100,134,56.4,2300],estadio_atanasio:[197,213,44,2300]};
 for(const [id,[w,d,h,max]] of Object.entries(limites)){
  const stats=[];
@@ -12,3 +12,5 @@ for(const [id,[w,d,h,max]] of Object.entries(limites)){
 const s=JSON.parse(fs.readFileSync(new URL('../../mundo/valle/ciudad/V59_103.json',import.meta.url),'utf8')),h=s.hitos.find(x=>x.id==='torre_aguja'),os=s.objetos.filter(o=>o.modelo_hito==='coltejer');
 assert.equal(os.length,1);const o=os[0];assert.deepEqual(h.huella,o.huella);assert.equal(h.nombre,'Edificio Coltejer');assert.equal(o.altura_m,175);assert.equal(o.pisos,36);
 const f=marcoHito(o.huella);assert.ok(f.ancho>0&&f.fondo>0&&Number.isFinite(f.rumbo));console.log('Coltejer único en huella OSM, marco orientado',f);
+
+assert.ok(-Math.cos(rumboNorte(f.rumbo))>0,'cuchilla alta hacia el norte en el marco reflejado');

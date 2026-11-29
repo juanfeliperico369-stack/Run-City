@@ -78,3 +78,6 @@ export function marcoHito(hp){
  }
  return mejor&&mejor.ancho>0&&mejor.fondo>0?mejor:null;
 }
+
+/* El lado local +z de Coltejer lleva la cuchilla alta. +z de escena apunta al sur sin giro. */
+export function rumboNorte(rumbo){return Math.cos(rumbo)>0?rumbo+Math.PI:rumbo;}
