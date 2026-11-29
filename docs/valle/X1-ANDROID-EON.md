@@ -8,3 +8,6 @@ Base de integración Claude A #50, no se modifica su rama.
 
 ## Seguimiento
 Se detectó que el índice de Centro declara dependencias vacías aunque las vías atraviesan sectores. El auditor calcula las dependencias exactas por propietario de nodo y el generador las emite en próximas reconstrucciones. Se prepara la actualización del índice existente a partir de la evidencia CI. El cotejo externo es un trabajo separado de disponibilidad no garantizada (una petición con timeout y artefacto, sin fingir éxito); distingue cruces por vértices de dos vías de igual nivel e hitos por atributos elegibles. La proximidad de 20 m sigue siendo sólo control geométrico.
+
+## Corrección del índice ya publicado
+La ejecución 46292916969 detectó 87 de 88 entradas sin dependencias necesarias. Se usa exclusivamente el mapa calculado de los extremos reales de cada tramo para actualizar el índice versionado; no se toca ningún sector ni huella. La CI ahora exige cero discrepancias. El primer servidor Overpass respondió HTTP 502; se agrega una alternativa acotada, sin afirmar cotejo externo completado.

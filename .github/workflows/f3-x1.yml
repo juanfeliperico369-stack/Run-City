@@ -22,6 +22,7 @@ jobs:
           assert isinstance(x['cotejo_osm'],str)
           print('DEPENDENCIAS_X1 '+json.dumps(x['dependencias_sectoriales'],separators=(',',':')))
           print('INDICES_INCOMPLETOS',len(x['dependencias_incompletas']))
+          assert not x['dependencias_incompletas'], 'El índice no incluye todos los propietarios de extremos'
           print('OK: evidencia del Centro, controles distintos; cotejo independiente aún pendiente')
           PY
       - uses: actions/upload-artifact@v4
@@ -38,7 +39,15 @@ jobs:
       - name: Descargar una instantánea OSM (evidencia opcional, no afecta auditoría local)
         run: |
           python3 -B mundo/tuberia/valle/auditar_x1.py mundo/valle/ciudad "$RUNNER_TEMP/x1-query"
-          curl --fail --silent --show-error --connect-timeout 12 --max-time 90 -A 'RunCity-F3 territorial audit (public GitHub project)' --data-urlencode "data@$RUNNER_TEMP/x1-query/consulta-overpass.ql" https://overpass-api.de/api/interpreter -o "$RUNNER_TEMP/osm-centro.json"
+          # Una alternativa si el servidor primario no está disponible; sin reintentos masivos.
+          for endpoint in https://overpass-api.de/api/interpreter https://overpass.kumi.systems/api/interpreter; do
+            if curl --fail --silent --show-error --connect-timeout 12 --max-time 65 -A 'RunCity-F3 territorial audit (public GitHub project)' --data-urlencode "data@$RUNNER_TEMP/x1-query/consulta-overpass.ql" "$endpoint" -o "$RUNNER_TEMP/osm-centro.json"; then
+              echo "Fuente OSM: $endpoint"
+              break
+            fi
+            rm -f "$RUNNER_TEMP/osm-centro.json"
+          done
+          test -s "$RUNNER_TEMP/osm-centro.json"
           python3 -B mundo/tuberia/valle/auditar_x1.py mundo/valle/ciudad "$RUNNER_TEMP/x1-osm" --osm "$RUNNER_TEMP/osm-centro.json"
           python3 -B - "$RUNNER_TEMP/x1-osm/informe-x1.json" <<'PY'
           import json,sys
