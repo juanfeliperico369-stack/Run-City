@@ -105,7 +105,8 @@ Con mando de consola:
 - **Ya:**
   - el autor revisa y une el PR #27 (el #25 ya está en `main`);
   - Eón mide en un Android 7 de verdad (E‑P9);
-  - el Claude A arregla el espejo del mapa (A‑P8) y sube al motor el ambiente y la arquitectura (A‑P10 y A‑P11).
+  - el Claude A arregla el espejo del mapa (A‑P8) con el plan que dejó listo el Claude B en motorcity #53, donde ya está A‑P9 (`pasoArcade` sin errores por encima del máximo), y sube al motor el ambiente y la arquitectura (A‑P10 y A‑P11);
+  - el motor con «avanza» (motorcity #50) ya llegó a Run City, también en las Opciones de la escena de Orbe (PR #27).
 - **La ronda siguiente:**
   - las actividades y parte de la trama de Run Scooter en Orbe, con los 8 mentores y la agenda por hora (B‑P9);
   - los arquetipos de manejo y los atajos;

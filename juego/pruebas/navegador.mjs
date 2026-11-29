@@ -221,11 +221,14 @@ try {
      por las calles (RUN_CITY.ruta, A* sobre la red vial) al aro azul, al dorado, elige una mejora y asegura en el buzón verde */
   /* el piloto: maneja en «Avanza solo» (el control de PAKO 2) como una persona, tocando A o D según hacia dónde queda el
      punto de la ruta que va 14 m adelante (persecución pura), y frena con los dos antes de una curva cerrada */
+  /* el límite del piloto es en tiempo del juego (los pasos de 60 Hz del bucle), no del reloj de la pared: en una CI lenta el
+     juego dibuja despacio y avanza menos de un segundo de juego por segundo real (pasó con la escena más detallada); el reloj de
+     la pared solo es un tope de seguridad, 3 veces el límite */
   const conducirHasta = async (cumplido, destino, limite = 150000) => {
-    const t0 = Date.now(), abajo = new Set(), dif = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b)); let ruta = null, i = 0, para = null;
+    const t0 = Date.now(), paso0 = (await estado()).pasos, abajo = new Set(), dif = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b)); let ruta = null, i = 0, para = null;
     const apretar = async teclas => { for (const k of [...abajo]) if (!teclas.includes(k)) { await p.keyboard.up(k); abajo.delete(k); } for (const k of teclas) if (!abajo.has(k)) { await p.keyboard.down(k); abajo.add(k); } };
-    while (Date.now() - t0 < limite) {
-      const e = await estado(); if (cumplido(e)) break;
+    while (Date.now() - t0 < limite * 3) {
+      const e = await estado(); if (cumplido(e) || (e.pasos - paso0) / 60 > limite / 1000) break;
       /* si por el camino se encuentra una página perdida, el juego la muestra y espera: se lee y se cierra, como haría una persona */
       if (e.pausa && await p.evaluate(() => !document.getElementById('panel').hidden && !document.querySelector('#panel button.mejora, #r-seguir'))) { await apretar([]); await p.locator('#panel-cerrar').tap(); await p.waitForTimeout(200); continue; }
       const q = destino(e); if (!q) { await p.waitForTimeout(150); continue; }
@@ -241,7 +244,7 @@ try {
     }
     await apretar([]);
     const fin = await estado();
-    assert.ok(cumplido(fin), 'el piloto no llegó a tiempo: ' + JSON.stringify({ x: Math.round(fin.x), z: Math.round(fin.z), racha: fin.racha }));
+    assert.ok(cumplido(fin), 'el piloto no llegó a tiempo: ' + JSON.stringify({ x: Math.round(fin.x), z: Math.round(fin.z), juego_s: Math.round((fin.pasos - paso0) / 60), pared_s: Math.round((Date.now() - t0) / 1000), racha: fin.racha }));
   };
   await p.locator('#b-pausa').tap();
   await esperar(() => !!document.querySelector('#z-portada'));

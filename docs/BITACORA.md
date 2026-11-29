@@ -10,6 +10,8 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
     - `pasoArcade` baja suave por encima del máximo en vez de lanzar error (A‑P9);
     - el plan exacto del espejo del mapa (A‑P8) está en `docs/motor-v6/A-P8-espejo-del-mapa.md`.
   - El relevo al Claude A (`coord/buzon/20261129-0300-claude-b-relevo-al-claude-a.md`) y las peticiones quedan al día.
+  - **La CI del juego:** el piloto de la prueba del navegador ahora mide su límite en tiempo del juego (los pasos de 60 Hz del bucle) y no en el reloj de la pared. Con la escena más detallada, la CI dibujaba tan lento que en 150 s reales el juego avanzaba unos 40 s y el piloto no llegaba al aro. El reloj de la pared queda como tope (3 veces el límite) y el trabajo `juego` sube de 15 a 30 min.
+  - **motorcity #53:** la comprobación «Chromium móvil y público simulado» falla en `pruebas/historieta.mjs` (G5‑01, la vista Historieta del motor anterior). Falla igual en `main` desde el 24‑nov, así que no es del PR. Se explicó en el PR y en el relevo.
 - **Qué se probó:**
   - `pruebas/orbe-jugable.mjs` (36, con los tres esquemas);
   - las pruebas del motor en motorcity (`fisica`, `sensacion`, `verificar`, `bucle`, `sectores`, `relevo-sectores`, `camara` y `entrada`);

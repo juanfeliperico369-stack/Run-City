@@ -70,7 +70,9 @@
    - E‑P9, la medida en un Android 7 real; es lo más urgente, porque la escena subió a unos 283 000 triángulos y 66 llamadas en Rumbo cercano (SwiftShader);
    - E‑P10 a E‑P14;
    - el #26 en borrador.
-4. **Con el autor:**
+4. **La CI roja que no es de los PR:** en motorcity, el flujo `motor-city-qa.yml` («Chromium móvil y público simulado») falla en `main` desde el 24‑nov. Se cae en `pruebas/historieta.mjs` (G5‑01, la vista Historieta del motor anterior: el contorno negro ya no se detecta). Está explicado en el #53.
+5. **El piloto de la prueba del juego ahora mide en tiempo del juego:** usa los pasos de 60 Hz del bucle, no el reloj de la pared. En una CI lenta el juego avanza menos de un segundo de juego por segundo real, y con la escena más detallada no le alcanzaban 150 s. El trabajo `juego` de la CI pasa de 15 a 30 min de tope.
+6. **Con el autor:**
    - las preguntas abiertas del documento de peticiones: el día de 24 min, qué más se compra con estrellas, la Carrera de bolsillo y las marcas de llanta;
    - activar Pages.
 
