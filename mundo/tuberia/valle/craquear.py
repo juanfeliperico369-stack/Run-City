@@ -392,8 +392,9 @@ def main():
                     o = max(dentro, key=lambda o: shapely.Polygon(o['huella']).area)
                     o.update({'uso': 'hito', 'hito': True, 'nombre': nombre})
                     if o['altura_fuente'] != 'medida' and alto_ficha: o.update({'altura_m': float(alto_ficha), 'pisos': max(1, round(alto_ficha / 3.5)), 'altura_fuente': 'ficha G-4'})
-                    if ident == 'torre_aguja':
+                    if hid == 'torre_aguja':
                         o.update({'modelo_hito': 'coltejer', 'altura_m': 175, 'pisos': 36, 'altura_fuente': 'medida'})
+                        h['fuente'] = 'Alcaldía Medellín · Edificio Coltejer (175 m); huella OSM de G-4'
                     h['huella'] = o['huella']; h['altura_m'] = o['altura_m']
                 else: h['nota'] = 'sin huella a menos de 25 m: por medir'
             hitos.append(h)
