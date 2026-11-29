@@ -79,6 +79,17 @@ for s in S.values():
         hs = [altura(x, z) for x, z in o['huella']]; hs = [h for h in hs if h is not None]
         if hs and o['base_m'] > min(hs) + 0.5: flotan.append((o['id'], round(o['base_m'] - min(hs), 2)))
 ok(not sobre_via, f'{len(sobre_via)} edificios sobre una calzada o el río: {sobre_via[:5]}')
+# los parques que el juego viste (árboles, bancas y flores dentro de su polígono): ni sobre una calzada ni sobre un edificio
+huellas = [Polygon(o['huella']) for s in S.values() for o in s['objetos']]; arbol_h = STRtree(huellas); arbol_c = STRtree(calzadas)
+parques_malos = []
+for s in S.values():
+    for h in s['hitos']:
+        if h.get('tipo') != 'parque': continue
+        if 'poligono' not in h: parques_malos.append(h['id'] + ' sin polígono'); continue
+        f = shapely.make_valid(Polygon(h['poligono'])).buffer(-0.2)
+        pisa = sum(huellas[i].intersection(f).area for i in arbol_h.query(f, predicate='intersects')) + sum(calzadas[i].intersection(f).area for i in arbol_c.query(f, predicate='intersects'))
+        if pisa > 2.0: parques_malos.append(f'{h["id"]} pisa {pisa:.0f} m²')
+ok(not parques_malos, f'parques que el juego vestiría sobre una calzada o un edificio: {parques_malos[:5]}')
 ok(not flotan, f'{len(flotan)} edificios flotando: {flotan[:5]}')
 
 # el norte y el oriente, con los hitos de la ficha

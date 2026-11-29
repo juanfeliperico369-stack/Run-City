@@ -128,6 +128,46 @@ def barrios_y_parques(datos, caja, hitos_ficha):
     return barrios, parques, M['src']
 
 
+def sin_huecos(p):
+    """Un polígono con huecos como un solo anillo, con un corte de ancho cero hasta cada hueco: el juego pregunta «dentro» con
+    un solo anillo (par-impar), y así ningún árbol ni banca cae en el hueco (una casa o un kiosco dentro del parque)."""
+    ext = list(p.exterior.coords)[:-1]
+    for h in p.interiors:
+        hc = list(h.coords)[:-1]
+        i, j = min(((i, j) for i in range(len(ext)) for j in range(len(hc))), key=lambda ij: math.dist(ext[ij[0]], hc[ij[1]]))
+        ext = ext[:i + 1] + hc[j:] + hc[:j + 1] + ext[i:]
+    return ext
+
+
+def parques_con_forma(parques, mv, caja, objetos, tramos):
+    """La forma de cada parque: el área verde o la plaza más pequeña de Overture (landuse) que contiene su punto, sin las
+    calzadas ni los edificios, para que el juego la vista (árboles, bancas, flores) sin pisar nada. Sin forma, queda como punto."""
+    x0, z0, x1, z1 = caja; lon0, lon1 = LON0 + (x0 - 50) / KXM, LON0 + (x1 + 50) / KXM; lat0, lat1 = LATS + (z0 - 50) / KYM, LATS + (z1 + 50) / KYM
+    formas = []
+    for r in pq.read_table(Path(mv) / 'geo' / 'cache' / 'landuse.parquet', columns=['class', 'wkt']).to_pylist():
+        if r['class'] not in ('park', 'garden', 'plaza', 'recreation_ground', 'village_green', 'grass', 'playground'): continue
+        g = shapely.from_wkt(r['wkt']); bx = g.bounds
+        if bx[2] < lon0 or bx[0] > lon1 or bx[3] < lat0 or bx[1] > lat1: continue
+        formas.append(shapely.transform(g, lambda c: np.column_stack([(c[:, 0] - LON0) * KXM, (c[:, 1] - LATS) * KYM])))
+    arbol_f = STRtree(formas)
+    obst = [shapely.Polygon(o['huella']).buffer(1.0) for o in objetos] + \
+           [LineString(t['puntos']).buffer(t['t'].ancho / 2 + 0.6) for t in tramos if TIPOS[t['t'].k][0] == 'vial' and TIPOS[t['t'].k][1] != 'peatonal']
+    arbol_o = STRtree(obst); usadas = set()
+    for q in parques:
+        P = Point(*q['posicion']); dentro = [int(i) for i in arbol_f.query(P, predicate='within')]
+        k = min(dentro, key=lambda i: (formas[i].area, i)) if dentro else None
+        if k is None or k in usadas: q['tipo'] = 'punto'; continue   # sin forma, o la misma de otro parque (no se viste dos veces)
+        usadas.add(k); f = formas[k].intersection(box(x0, z0, x1, z1))
+        cerca = [obst[i] for i in arbol_o.query(f, predicate='intersects')]
+        if cerca: f = f.difference(shapely.unary_union(cerca))
+        partes = sorted((p for p in getattr(f, 'geoms', [f]) if p.geom_type == 'Polygon' and p.area > 150), key=lambda p: -p.area)
+        if not partes: q['tipo'] = 'punto'; continue
+        forma = partes[0].simplify(0.3)
+        q['poligono'] = [[round(x, 1), round(z, 1)] for x, z in sin_huecos(forma)]
+        q['area_m2'] = round(forma.area)
+        if not forma.contains(P): rp = forma.representative_point(); q['posicion'] = [round(rp.x, 1), round(rp.y, 1)]
+
+
 # ---------------- el relieve: el mosaico SRTM de ~19 m, como geo/rasante.py ----------------
 class Relieve:
     def __init__(self, carpeta):
@@ -451,6 +491,7 @@ def main():
             hitos.append(h)
     # los barrios oficiales y los parques (para el nombre del lugar, las palomas y el arte por barrio)
     barrios, parques, fuente_barrios = barrios_y_parques(datos, caja, [h['posicion'] for h in hitos])
+    parques_con_forma(parques, a.motor_valle, caja, objetos, tramos)
     hitos += parques
     # repartir por sectores
     cols, filas = int((x1 - x0) // TAM), int((z1 - z0) // TAM)
