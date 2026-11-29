@@ -130,8 +130,14 @@ try {
     const texto=await cliente.evaluar("(document.getElementById('carga-texto')||document.getElementById('cargaTexto')).textContent");
     assert.match(texto,/WebGL 2/);assert.match(texto,/Actualiza Android System WebView/);
     writeFileSync(join(directorio,'compatibilidad.json'),JSON.stringify({api,webview,compat,texto,jugable:false},null,2));
-    throw Error('WebView incompatible; el aviso funciona, pero este emulador no certifica juego: '+compat.motivo);
-  }
+    // Sólo la imagen API24 tiene una prueba alternativa explícita; un fallo de módulo o arranque nunca cuenta.
+    const permitido=api===24&&process.env.RC_API24_COMPAT==='1'&&['modulos','sintaxis','webgl2'].includes(compat.codigo);
+    if(!permitido)throw Error('WebView incompatible; no certifica juego: '+compat.motivo);
+    assert.equal(leer('airplane_mode_on'),'1');assert.match(shell('dumpsys','connectivity'),/active default network:\s*(none|null)/i);
+    const visible=await cliente.evaluar("!document.getElementById('carga').hidden && !!(document.getElementById('carga-reintentar')||document.getElementById('reintentar')) && !(document.getElementById('carga-reintentar')||document.getElementById('reintentar')).hidden");assert.equal(visible,true);
+    console.log('COMPATIBILIDAD API24: aviso offline aprobado; JUEGO NO CERTIFICADO ('+compat.codigo+')');
+    if(process.env.GITHUB_ACTIONS)console.log('::notice::API24: aviso de actualización verificado; juego no certificado.');
+  } else {
   // Probar la escena principal que abre la APK, no saltar a una demo para pasar.
   const principal=await cliente.evaluar('Boolean(window.RUN_CITY)');
   const expr=principal?'window.RUN_CITY.estado()':'window.RUN_CITY_MOTOR.estado()';
@@ -158,6 +164,7 @@ try {
   assert.match(shell('dumpsys','connectivity'),/active default network:\s*(none|null)/i);
   writeFileSync(join(directorio,'resultado.json'),JSON.stringify({api,webview,principal,redSinConexion:true,inicial,pausado,quieto,fin},null,2));
   console.log('OK: APK en modo avión, sin red predeterminada, WebView listo, pausa y reanudación');
+  }
 } catch (e) {
   fallo = e;
 } finally {
