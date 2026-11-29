@@ -679,3 +679,9 @@ Se copiaron tres líneas del catálogo de Racha de Claude B (#25, d12ba9c) sin r
 
 ## 29-nov · Candidato unificado F2 (Eón)
 - Une por ascendencia íntegra los SHA de #41 y #40. Conserva GPS, paquete, viaje largo, integración A-P8 optativa, repartidor adulto, cruces, atajos, atlas y solución de faroles de Antigravity ya aprobada en su CI. Se conserva limpieza de faroles/aspas al liberar sector. Validación combinada pendiente; no declarar F2 cerrada.
+
+- Orbe cinematográfico, primera capa experimental apilada sobre #27: ACES, grano, peatones y perros ambientales, motas. Prueba visual pendiente. Firma documental Eón.
+- Eón: resolución 3D adaptativa experimental en #32, opt-in, p95 y recuperación con histéresis; conserva HUD/física/bolsillo. Informe de integración de #33/#34 y motor #52–55. Regresión Racha 46220915053 sigue abierta; no se omite. CI pendiente.
+
+## Consolidación F2 · Eón
+- #32 queda incorporado a #42 por ascendencia; se preserva GPS II y HUD actuales. Cine y resolución adaptativa disponibles por parámetros explícitos; pendiente comprobar CI conjunta. Firma Eón.
