@@ -434,3 +434,6 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
 
 - Orbe cinematográfico, primera capa experimental apilada sobre #27: ACES, grano, peatones y perros ambientales, motas. Prueba visual pendiente. Firma documental Eón.
+
+
+- Eón: resolución 3D adaptativa experimental en #32, opt-in, p95 y recuperación con histéresis; conserva HUD/física/bolsillo. Informe de integración de #33/#34 y motor #52–55. Regresión Racha 46220915053 sigue abierta; no se omite. CI pendiente.
