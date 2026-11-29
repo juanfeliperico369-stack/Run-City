@@ -41,6 +41,24 @@ const indice = JSON.parse(fs.readFileSync(path.join(DATOS, 'indice.json'), 'utf8
 console.log(correr(PY, ['-B','mundo/tuberia/mobiliario_orbe.py',DATOS,'docs/arte/plaza-rotativa-y-reconciliacion-g3.json',path.join(DATOS,'mobiliario.json')]).trim());
 const redCiclo = indice.sectores.map(c => { const s = JSON.parse(fs.readFileSync(path.join(DATOS, c.url), 'utf8')); return { nodos: s.nodos, tramos: s.tramos }; });
 fs.writeFileSync(path.join(DATOS, 'red-ciclo.json'), JSON.stringify(redCiclo));
+/* la silueta lejana (O2‑A3, render/silueta.js del motor): el relieve de todos los sectores cada 40 m, en el índice, para
+   ver la isla entera más allá de lo cargado. Las muestras salen tal cual de las rejillas de los sectores (empaquetar.py ya
+   validó que sus bordes coinciden); donde no hay sector, mar. Un motor sin silueta ignora el campo. */
+{
+  const PASO = 40, T = indice.tamano_m, celdas = new Map();
+  for (const c of indice.sectores) { const s = JSON.parse(fs.readFileSync(path.join(DATOS, c.url), 'utf8')); celdas.set(s.origen.join(','), s); }
+  const xs = [...celdas.values()].map(s => s.origen[0]), zs = [...celdas.values()].map(s => s.origen[1]);
+  const x0 = Math.min(...xs), z0 = Math.min(...zs), nx = Math.round((Math.max(...xs) + T - x0) / PASO) + 1, nz = Math.round((Math.max(...zs) + T - z0) / PASO) + 1, alturas_m = [];
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+    const x = x0 + i * PASO, z = z0 + j * PASO, cx = Math.min(Math.floor((x - x0) / T), Math.round((Math.max(...xs) - x0) / T)), cz = Math.min(Math.floor((z - z0) / T), Math.round((Math.max(...zs) - z0) / T));
+    const s = celdas.get([x0 + cx * T, z0 + cz * T].join(','));
+    if (!s?.relieve) { alturas_m.push(-5); continue; }
+    const r = s.relieve, u = Math.round((x - s.origen[0]) / T * (r.nx - 1)), v = Math.round((z - s.origen[1]) / T * (r.nz - 1));
+    alturas_m.push(r.alturas_m[Math.min(r.nz - 1, v) * r.nx + Math.min(r.nx - 1, u)]);
+  }
+  indice.silueta = { x0, z0, paso: PASO, nx, nz, alturas_m, fuente: 'el relieve de los sectores, cada 40 m (herramientas/construir-orbe.mjs)' };
+  fs.writeFileSync(path.join(DATOS, 'indice.json'), JSON.stringify(indice));
+}
 const pesados = indice.sectores.filter(c => fs.statSync(path.join(DATOS, c.url)).size > 200 * 1024).map(c => c.id);
 if (pesados.length) fallar('sectores de más de 200 KB: ' + pesados.join(', '));
 /* 4. el motor y el juego: la escena de Orbe (juego/orbe) y, si están, la escena de Claude B (juego/ con su src), lo que
