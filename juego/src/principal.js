@@ -23,6 +23,7 @@ import { aplicarTema } from './tema.js';
 import { Ambiente } from './ambiente.js';
 import { Vida } from './vida.js';
 import { TraficoPrincipal } from './trafico-principal.js';
+import { informePrueba, posicionEnIndice } from './diagnostico.js';
 import { Vegetacion } from './vegetacion.js';
 import { vestuarioDe } from '../../comun/modelos/personaje.js';
 
@@ -78,8 +79,10 @@ async function iniciar() {
   const indice = await mundo.iniciar();
   // Optativo hasta medir el presupuesto de Orbe II; no duplicar el ambiente por defecto.
   const cine = new Cine({ render, escena, mundo, calidad, activo: new URLSearchParams(location.search).get('cine') === '1' });
-  const inicio = guardado.pos || prologo.inicio.posicion;
-  await mundo.asegurar(inicio[0], inicio[1]);
+  let inicio=posicionEnIndice(guardado.pos,indice)?guardado.pos:prologo.inicio.posicion;
+  await mundo.asegurar(inicio[0],inicio[1]);
+  if(mundo.agua(...inicio)&&!mundo.superficie(...inicio).puente){inicio=prologo.inicio.posicion;await mundo.asegurar(...inicio);}
+  inicio=mundo.resolver(inicio[0],inicio[1],.45,mundo.superficie(...inicio).h);
   /* el ambiente (el día y la noche, el tiempo y las luces de verdad) y la vida (palomas, gaviotas y partículas) */
   const ambiente = new Ambiente({ escena, sol, hemi, mundo, calidad, hora: guardado.hora, semilla: 7 });
   ambiente.camara = camara3; ambiente.ajustar(guardado.ajustes);
@@ -181,7 +184,7 @@ async function iniciar() {
   };
   const entrada = new Entrada({ lienzo, zonaPalanca: $('zona-palanca'), palanca: $('palanca'), perilla: $('perilla'), botones: { saltar: $('b-saltar'), correr: $('b-correr'), freno: $('b-freno'), auto: $('b-auto') }, ajustes: guardado.ajustes, alCamara: tocarCamara });
   const siguienteVehiculo = () => { const lista = vehiculos.vehiculos.map(v => v.id), i = lista.indexOf(jugador.id); jugador.cambiarVehiculo(lista[(i + 1) % lista.length]); hud.avisar(jugador.vehiculo.nombre + ' · ' + jugador.vehiculo.ventaja); sonido.tocar('click'); guardar(); };
-  const pausar = (si) => { pausado = si; if (si) bucle.pausar(); else bucle.reanudar(); };
+  const pausar = (si) => { pausado=si; if(si){bucle.pausar();sonido.rodar(0,true);entrada?.soltar();}else bucle.reanudar(); };
   /* el Modo Postal: la física quieta, sin interfaz; los dedos (o el ratón y la rueda) giran y acercan la cámara */
   let postal = false;
   const gps = new GPS({indice,base:mundoId?MUNDOS[mundoId].base:'../mundo/orbe/ciudad/',hud,posicion:()=>[jugador.e.x,jugador.e.z],pausar});
@@ -192,6 +195,7 @@ async function iniciar() {
   const abrirPausa = () => {
     pausar(true);
     const c = hud.pausa(() => pausar(false), () => hud.ajustes(guardado.ajustes, cambiarAjustes, abrirPausa), irPortada, s5 ? entrarPostal : null);
+    const bQA=document.createElement('button');bQA.id='z-diagnostico';bQA.className='b48';bQA.textContent='Informe de prueba';c.querySelector('.lista').append(bQA);bQA.onclick=()=>{hud.alCerrarPanel=null;abrirDiagnostico(abrirPausa);};
     if (racha.activa) {   /* terminar la racha a mitad: se pierde lo que no se aseguró */
       const b = document.createElement('button'); b.id = 'z-racha-fin'; b.className = 'b48'; b.textContent = 'Terminar la racha (se pierde lo no asegurado)';
       c.querySelector('.lista').append(b); b.onclick = () => { hud.alCerrarPanel = null; hud.cerrarPanel(); racha.terminar(); };
@@ -246,7 +250,18 @@ async function iniciar() {
   $('p-bolsillo').onclick = () => { jugar(); racha.iniciar(); entrarBolsillo(); };
   const rutaPrologo = () => { const e = guardado.prologo || { mision: 0 }; return prologo.misiones.map((m, i) => ({ id: m.id, nombre: prologoJ.nombre(m), objetivo: prologoJ.fichas.get(m.id)?.objetivo, estado: e.terminado || i < e.mision ? 'hecha' : i === e.mision ? 'actual' : 'pendiente' })); };
   $('p-historia').onclick = () => hud.historia(paginas, prologo, guardado, prologoJ.total, rutaPrologo());
+  const build=document.querySelector('meta[name="run-city-build"]')?.content||'desarrollo';
+  const fallosQA=[];const registrar=e=>{fallosQA.push(String(e?.message||e||'Error').slice(0,250));if(fallosQA.length>8)fallosQA.shift();};
+  addEventListener('error',e=>registrar(e.message));addEventListener('unhandledrejection',e=>registrar(e.reason));
+  const abrirDiagnostico=alCerrar=>{
+    const c=hud.abrirPanel('Informe de prueba','<p>Datos locales del juego. Copia y comparte sólo si quieres reportar un problema.</p><textarea id="qa-informe" readonly rows="9" aria-label="Informe técnico" style="width:100%;font-size:12px;resize:vertical"></textarea><div class="lista"><button id="qa-copiar" class="b48">Copiar informe</button><button id="qa-reiniciar" class="b48">Guardar y reiniciar (aplica calidad)</button></div><p id="qa-aviso" role="status"></p>',alCerrar);
+    const area=c.querySelector('#qa-informe');area.value=JSON.stringify(informePrueba({estado:window.RUN_CITY?.estado(),build,motor:motor.origen.commit,pantalla:{ancho:innerWidth,alto:innerHeight,dpr:devicePixelRatio||1},calidad:{activa:calidad,configurada:guardado.ajustes.calidad},fallos:fallosQA}),null,2);
+    c.querySelector('#qa-copiar').onclick=async()=>{try{await navigator.clipboard.writeText(area.value);c.querySelector('#qa-aviso').textContent='Informe copiado.';}catch{area.focus();area.select();c.querySelector('#qa-aviso').textContent='Selecciona y copia el texto.';}};
+    c.querySelector('#qa-reiniciar').onclick=()=>{guardar();location.reload();};
+  };
   $('p-ajustes').onclick = () => hud.ajustes(guardado.ajustes, cambiarAjustes);
+  $('p-diagnostico').onclick=()=>abrirDiagnostico(null);
+  lienzo.addEventListener('webglcontextlost',ev=>{ev.preventDefault();registrar('Contexto WebGL perdido');guardar();pausar(true);mostrarFallo('Se perdió el contexto gráfico. Se guardó la partida si el almacenamiento estaba disponible. Reinicia el juego.');});
   addEventListener('pagehide', guardar);
   document.addEventListener('visibilitychange', () => { if (document.hidden) { guardar(); if (!enPortada && !pausado) abrirPausa(); } });
 
@@ -312,10 +327,10 @@ async function iniciar() {
       }
       ambiente.paso(dtAmb, mundo.zonaEn(p.x, p.z), { x: p.x, y: p.y, z: p.z, rumbo: jugador.e.rumbo, vehiculo: jugador.id }, Math.min(dtReal, 0.1));
       trafico.dibujar(p,ambiente.noche);
-      vida.paso(Math.min(dtReal, 0.05), { x: p.x, z: p.z, velocidad: jugador.e.velocidad });
+      if(!pausado)vida.paso(Math.min(dtReal,0.05),{x:p.x,z:p.z,velocidad:jugador.e.velocidad});
       vegetacion.paso(Math.min(dtReal, 0.05), { x: p.x, z: p.z });
       if ((tVida -= Math.min(dtReal, 0.1)) <= 0) { tVida = 3; repartirVida(p.x, p.z); }
-      mundo.animar(Math.min(dtReal, 0.1));
+      if(!pausado)mundo.animar(Math.min(dtReal,.1));
       hud.billetera(guardado); hud.cuadro(ahora);
       if (bolsillo && !racha.activa) salirBolsillo();
       if (bolsillo) {
@@ -342,7 +357,7 @@ async function iniciar() {
   window.RUN_CITY = {
     listo: true, motor: motor.origen, mundo: mundoId || 'orbe',
     estado: () => ({
-      listo: true, pausa: pausado, portada: enPortada, x: jugador.e.x, z: jugador.e.z, y: jugador.e.y, rumbo: jugador.e.rumbo, velocidad: jugador.e.velocidad, enSuelo: jugador.e.enSuelo,
+      listo: true, mundo:mundoId||'orbe',build,calidad,pausa: pausado, portada: enPortada, x: jugador.e.x, z: jugador.e.z, y: jugador.e.y, rumbo: jugador.e.rumbo, velocidad: jugador.e.velocidad, enSuelo: jugador.e.enSuelo,
       vehiculo: jugador.id, paginas: guardado.paginas, perdidas: guardado.perdidas.length, pistas: guardado.pistas.length, pasos: bucle.pasos, fps, camara: { yaw: camara.yaw, zoom: camara.zoom, x: camara3.position.x, y: camara3.position.y, z: camara3.position.z, fov: camara3.fov },
       barrio: mundo.barrioEn(jugador.e.x, jugador.e.z)?.id || null, barrioNombre: mundo.barrioEn(jugador.e.x, jugador.e.z)?.nombre || null, sectores: [...mundo.sectores.keys()], triangulos: render.info.render.triangles, dibujos: render.info.render.calls,
       memoria: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, carrera: carrera.estado(), mision: prologoJ.estado(), tema: tema.aplicados, motor: motor.origen, manejo: guardado.ajustes.manejo || 'libre', auto: entrada.auto, mando: entrada.mandoConectado, postal, racha: racha.estado(), perspectiva: s5 ? camara.perspectivaActual : null, distanciaCamara: s5 ? (camara.estado().distancia || null) : null, fallos: bucle.fallos || 0, ultimoFallo: bucle.ultimoFallo ? String(bucle.ultimoFallo) : null, sonido: sonido.estado, cicloviaCerca: !!mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5), ambiente: ambiente.estado(), trafico:trafico.estado(), vida: vida.estado(), vegetacion: vegetacion.estado(), fachadas: [...mundo.sectores.values()].filter(g => g.userData.fachadas && g.userData.fachadas.visible).length, estrellas: guardado.estrellas, logros: guardado.logros.length, vestuario: { ...guardado.cos }, bolsillo, gps: gps.estado(), cine: cine.estado(), resolucion: resolucion.estado(), pixeles: render.getPixelRatio()
@@ -355,4 +370,5 @@ async function iniciar() {
   };
 }
 
-iniciar().catch(e => { console.error(e); const t = document.getElementById('carga-texto'); if (t) t.textContent = 'No se pudo cargar Run City: ' + e.message; });
+function mostrarFallo(texto){const c=$('carga'),t=$('carga-texto'),b=$('carga-reintentar');if(c)c.hidden=false;if(t)t.textContent=texto;if(b){b.hidden=false;b.onclick=()=>location.reload();}}
+iniciar().catch(e=>{console.error(e);mostrarFallo('No se pudo cargar Run City: '+e.message);});

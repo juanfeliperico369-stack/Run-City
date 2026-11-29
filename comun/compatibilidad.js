@@ -9,6 +9,7 @@
     var aviso = document.getElementById('carga-texto') || document.getElementById('cargaTexto');
     var carga = document.getElementById('carga');
     if (carga) carga.hidden = false;
+    var reintentar=document.getElementById('carga-reintentar')||document.getElementById('reintentar');if(reintentar){reintentar.hidden=false;reintentar.onclick=function(){location.reload();};}
     if (aviso) aviso.textContent = 'Run City necesita un navegador actualizado con WebGL 2. ' + motivo + ' Actualiza Android System WebView o Chrome y vuelve a abrir el juego.';
   }
   window.RUN_CITY_COMPAT = estado;

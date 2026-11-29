@@ -126,7 +126,7 @@ export class Hud {
       fila('autosubir', 'Avance automático al subir a un vehículo', `<input id="a-autosubir" type="checkbox" ${a.autoAlSubir ? 'checked' : ''}>`),
       fila('hora', 'Hora del día', `<select id="a-hora"><option value="ciclo">Corre con el juego (un día = 24 min)</option><option value="manana">Siempre de mañana</option><option value="tarde">Siempre de tarde</option><option value="noche">Siempre de noche</option></select>`),
       fila('clima', 'El tiempo', `<select id="a-clima"><option value="cambia">Cambia (nubes, llovizna, neblina)</option><option value="despejado">Siempre despejado</option><option value="nublado">Nublado</option><option value="llovizna">Con llovizna</option><option value="neblina">Con neblina</option></select>`),
-      fila('calidad', 'Calidad', `<select id="a-calidad"><option value="auto">Automática</option><option value="alta">Alta</option><option value="media">Media</option><option value="baja">Baja (celular modesto)</option></select>`)
+      fila('calidad', 'Calidad (al reiniciar)', `<select id="a-calidad"><option value="auto">Automática</option><option value="alta">Alta</option><option value="media">Media</option><option value="baja">Baja (celular modesto)</option></select>`)
     ].join('');
     const c = this.abrirPanel('Ajustes', html, alCerrar);
     c.querySelector('#a-palanca').value = a.palanca; c.querySelector('#a-calidad').value = a.calidad; c.querySelector('#a-manejo').value = a.manejo || 'libre'; c.querySelector('#a-escala').value = String(a.escalaUi ?? 1); c.querySelector('#a-perspectiva').value = a.perspectiva || 'maqueta'; c.querySelector('#a-hora').value = a.hora || 'ciclo'; c.querySelector('#a-clima').value = a.clima || 'cambia';

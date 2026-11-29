@@ -69,6 +69,7 @@ console.log('Orbe II incluida: '+expandido.sectores.length+' sectores en el mund
    la portada del juego y sus pruebas van a su dirección. Abajo, la versión armada, por si la redirección tarda. */
 let commit = 'desconocido'; try { commit = execFileSync('git', ['-C', RAIZ, 'rev-parse', '--short', 'HEAD']).toString().trim(); } catch { /* sin git */ }
 const motor = JSON.parse(fs.readFileSync(path.join(RAIZ, 'motor', 'VERSION.json'), 'utf8')).commit;
+fs.writeFileSync(principalHtml,fs.readFileSync(principalHtml,'utf8').replace('</head>', '<meta name="run-city-build" content="'+commit+'">\n</head>'));
 fs.writeFileSync(path.join(SALIDA, 'index.html'), `<!doctype html><html lang="es-CO"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Run City</title><link rel="icon" href="data:,"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0E6378">
 <meta http-equiv="refresh" content="0; url=juego/"><style>body{margin:0;display:grid;place-items:center;align-content:center;gap:12px;height:100vh;background:#0E6378;color:#FAF8F5;font:600 18px system-ui,sans-serif}a{color:#FFD166}small{color:#a9d3dc;font-weight:500;font-size:13px}</style></head>

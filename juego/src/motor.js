@@ -10,10 +10,7 @@ import { Bucle as BucleProvisional } from './provisional/bucle.js';
 export { THREE };
 
 /* la copia del motor dice qué archivos trae (motor/VERSION.json): solo se importa lo que existe (sin pedir rutas que no están) */
-async function archivosDelMotor() {
-  try { const r = await fetch(new URL('../../motor/VERSION.json', import.meta.url)); if (r.ok) return new Set(Object.keys((await r.json()).archivos || {})); } catch (e) { /* sin VERSION.json: se intentan las rutas conocidas */ }
-  return null;
-}
+async function versionDelMotor(){try{const r=await fetch(new URL('../../motor/VERSION.json',import.meta.url));if(r.ok)return await r.json();}catch{}return null;}
 async function intentar(hay, rutas) {
   for (const r of rutas) {
     if (hay && !hay.has(r.replace('../../motor/', ''))) continue;
@@ -23,7 +20,7 @@ async function intentar(hay, rutas) {
 }
 /* lo que el motor ya trae (o null): así se sabe qué se usa del motor y qué es provisional */
 export async function cargarMotor() {
-  const hay = await archivosDelMotor();
+  const version=await versionDelMotor(),hay=version?new Set(Object.keys(version.archivos||{})):null;
   /* la cámara con la interfaz que usa hoy el juego (CamaraCenitalInteligente, motor/src/camara.js). La del § 5 del Claude A
      (motor/src/camara/camara.js: Camara con ojo, blanco y guinada) tiene otra interfaz: queda a mano para la migración y
      no se mezcla (con ella el juego quedaba con la cámara quieta y cargaba menos sectores) */
@@ -44,6 +41,6 @@ export async function cargarMotor() {
     Bucle: (bucle && bucle.Bucle) || BucleProvisional,
     ESCALA: escala && escala.ESCALA,
     pasoArcade: (arcade && arcade.pasoArcade) || null,
-    origen: { camara: camara5 && pose5 && geo5 ? 'motor § 5' : camara ? 'motor' : 'provisional', bucle: bucle ? 'motor' : 'provisional', fisica: arcade && arcade.pasoArcade ? 'motor' : 'provisional', commit: null }
+    origen: { camara: camara5 && pose5 && geo5 ? 'motor § 5' : camara ? 'motor' : 'provisional', bucle: bucle ? 'motor' : 'provisional', fisica: arcade && arcade.pasoArcade ? 'motor' : 'provisional', commit: version?.commit||null }
   };
 }
