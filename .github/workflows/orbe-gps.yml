@@ -1,0 +1,16 @@
+name: GPS de Orbe
+on:
+  pull_request:
+    paths: ['juego/src/gps*.js','pruebas/gps-orbe.mjs','.github/workflows/orbe-gps.yml']
+  push:
+    branches: ['ia/eon/orbe-cinematografico']
+permissions:
+  contents: read
+jobs:
+  gps:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: node pruebas/gps-orbe.mjs && node --check juego/src/gps.js
