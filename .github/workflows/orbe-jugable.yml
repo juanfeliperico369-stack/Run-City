@@ -12,6 +12,7 @@ on:
       - 'pruebas/orbe-jugable.mjs'
       - 'pruebas/orbe-offline.mjs'
       - 'pruebas/orbe-errores-navegador.mjs'
+      - 'pruebas/orbe-dos-instalaciones.mjs'
       - 'herramientas/pwa/**'
       - 'herramientas/android/**'
       - 'herramientas/construir-orbe.mjs'
@@ -28,6 +29,7 @@ on:
       - 'pruebas/orbe-jugable.mjs'
       - 'pruebas/orbe-offline.mjs'
       - 'pruebas/orbe-errores-navegador.mjs'
+      - 'pruebas/orbe-dos-instalaciones.mjs'
       - 'herramientas/pwa/**'
       - 'herramientas/android/**'
       - 'herramientas/construir-orbe.mjs'
@@ -58,6 +60,8 @@ jobs:
         run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" MC_CAPTURAS="$RUNNER_TEMP/capturas" node pruebas/orbe-jugable.mjs build/orbe
       - name: Comprobar instalación y actualización sin conexión
         run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node pruebas/orbe-offline.mjs build/orbe
+      - name: Dos instalaciones en dos rutas, cada una con su caché y sin borrarse
+        run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node pruebas/orbe-dos-instalaciones.mjs build/orbe
       - name: Decir los fallos de carga y callar al pausar (red caída, trabajador caído y sonido)
         run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node pruebas/orbe-errores-navegador.mjs build/orbe
       - uses: actions/upload-artifact@v4

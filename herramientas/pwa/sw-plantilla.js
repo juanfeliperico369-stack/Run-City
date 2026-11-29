@@ -28,7 +28,9 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== self.location.origin || !url.href.startsWith(base)) return;
-  if (event.request.mode === 'navigate') { if (url.pathname.endsWith('/')) url.pathname += 'index.html'; url.search = ''; url.hash = ''; }
-  const destino = event.request.mode === 'navigate' ? url.href : event.request;
+  // una carpeta es su index.html (también en un fetch desde la página, como hacía el #14); las navegaciones ignoran ? y #
+  if (url.pathname.endsWith('/')) url.pathname += 'index.html';
+  if (event.request.mode === 'navigate') { url.search = ''; url.hash = ''; }
+  const destino = url.href === event.request.url ? event.request : url.href;
   event.respondWith((async () => (await (await caches.open(CACHE)).match(destino)) || fetch(event.request))());
 });

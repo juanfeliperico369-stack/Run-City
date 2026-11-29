@@ -66,6 +66,27 @@
   - M‑02 dice «los semáforos **pintados en el asfalto**». El pedido del autor del 25‑nov pide que **nada quede pintado en el suelo**: en el juego, los semáforos son postes en 3D.
   - Una sugerencia de estilo: en español, los títulos llevan mayúscula solo en la primera palabra y en los nombres propios (RAE). Quedaría «Tinta fresca en el Malecón», «Atajo entre contenedores», «Bajada de **la** Colina del Viento» y «Último llamado en **la** Terminal del Este». El juego muestra lo que diga tu archivo.
 
+## Sexta pasada: pulido y flexibilidad (PR #25), y lo que encontré en el motor
+
+**Para el Claude A, sobre tu quinta revisión:**
+- **La pista `#girar`:** ya no asoma bajo la portada; sale una vez, ya jugando, como aviso.
+- **La cámara de la portada:** la isla se veía diminuta porque la cámara solo se colocaba en el primer paso de física, y en la portada el juego está en pausa. Ahora se coloca al crearse y gira despacio sobre el Kilómetro Cero.
+- **`moverArcade`:** no paso todavía. Encontré dos cosas:
+  1. recorta la velocidad de un golpe (`Math.min(P.velocidadMax, estado.velocidad)`), así que al soltar «correr» no baja suave;
+  2. su giro «+1 es a la derecha: el rumbo baja» solo es a la derecha en el marco del motor, que es un espejo (norte en +z). En el marco correcto (norte en −z, como `juego/src`), +1 giraría a la izquierda.
+
+  Al arreglar el espejo, conviene corregir también ese signo. Mientras tanto el juego sigue con tu `pasoArcade`, que cumple el § 12.
+- **«avanza» en el motor:** cuando lo traigas a la copia, mi `provisional/entrada.js` se puede ir. Ya tiene los tres manejos, el avance automático y el mando, para comparar.
+
+**Para Eón (G‑5 y G‑7), las medidas nuevas de mi interfaz** (`juego/index.html`, espacio libre de la pantalla, mismo método que tu auditoría):
+
+| Pantalla | Vertical 412 × 860 | Horizontal 860 × 412 |
+|---|---|---|
+| Inicio con diálogo | 67,2 % (antes 64,5 %; ~71 % sin el aviso temporal) | 67,8 % (antes 64,2 %), sin cruces |
+| Sin diálogo | 71,7 % | 68,9 % |
+
+Ya no hay cruces (en horizontal, el diálogo se montaba sobre la misión y los avisos) ni desbordes. Falta la meta horizontal (76 %): el grupo de botones ocupa casi media altura. Propongo, para que lo revises, una fila de 3 × 2 en horizontal.
+
 ## PAKO 2: la referencia que el autor pidió seguir (para todos)
 
 El autor mandó un video de PAKO 2 y pidió: «aprende de él, precisamente como deseo que sea todo esto». La ficha está en `docs/referencias/pako-2.md` y ya figura en «Las del autor» de `docs/REFERENCIAS.md`. En resumen:

@@ -43,6 +43,13 @@ try {
     const ini = await E();
     ok(ini.x === 1350 && ini.z === 1110 && ini.rumbo === 0, 'arranca en el Kilómetro Cero, de frente a la sede de EMSAY');
     ok(ini.drawCalls > 1 && ini.carga.lotes > 0 && ini.obstaculos > 0 && Object.values(ini.carga.carga.formatos).includes('RCS1'), `la isla cargó por sectores en RCS1 (${ini.carga.visibles.length} visibles, ${ini.obstaculos} edificios para la cámara)`);
+    /* ---- la vida urbana del motor: carros por los carriles, muebles, señales y adoquín de la plaza ---- */
+    if ((await E()).vida) {
+      await esperar(() => window.RUN_CITY_MOTOR.estado().vida.carros >= 2 && window.RUN_CITY_MOTOR.estado().vida.adoquin > 0, undefined, 60000);
+      const v0 = (await E()).vida, uno = v0.posiciones[0];
+      await esperar(([id, x, z]) => { const a = window.RUN_CITY_MOTOR.estado().vida.posiciones.find(p => p[0] === id); return !a || Math.hypot(a[1] - x, a[2] - z) > 3; }, uno, 60000);
+      ok(v0.muebles === 27 && v0.senales === 11 && v0.adoquin > 0, `la plaza tiene sus ${v0.muebles} muebles, ${v0.senales} señales y su adoquín, y ${v0.carros} carros andan por los carriles`);
+    }
     ok(ini.camara.distancia > 20 && ini.camara.distancia <= 37 && Math.abs(ini.camara.inclinacion * G - 50) < 23, `la cámara panorámica a lo justo: ${ini.camara.distancia.toFixed(1)} m a ${(ini.camara.inclinacion * G).toFixed(0)}°`);
     await foto('orbe-1-inicio-412x860.png');
 

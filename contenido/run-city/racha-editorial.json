@@ -1,0 +1,25 @@
+{
+ "version": 1,
+ "descripcion": "La Racha editorial de EMSAY: el modo agregado que el autor aprobó el 28-nov-2026, con PAKO 2 como norte (docs/referencias/pako-2.md y pako-2-gemini.md). Se recoge un lote en el aro azul, se entrega en el aro dorado, se elige una mejora y luego se asegura en el buzón verde (se cobra y termina) o se encadena otra entrega con un multiplicador mayor, contra el reloj de cierre de edición. Si el reloj llega a cero, se pierde lo que no se aseguró. Para todo público: sin armas, sin policía, nada pintado en el suelo (los aros son 3D y la flecha flota). En Orbe solo se ganan páginas (R5).",
+ "reloj_inicial_s": 120,
+ "tiempo_por_entrega_s": [45, 40, 35, 30, 25],
+ "paginas_base": 20,
+ "multiplicadores": [1, 1.5, 2, 3],
+ "distancia_recogida_m": [50, 180],
+ "distancia_entrega_m": [180, 380],
+ "distancia_buzon_m": [60, 160],
+ "radio_aro_m": 7,
+ "golpe_fuerte_m_s": 4.5,
+ "mejoras": [
+  { "id": "iman", "icono": "🧲", "nombre": "Imán de páginas", "efecto": "Atrae las páginas a 6 m durante 45 s" },
+  { "id": "brisa", "icono": "🍃", "nombre": "Brisa de cola", "efecto": "+15 % de velocidad hasta el final de la racha" },
+  { "id": "tiempo", "icono": "⏱", "nombre": "Tiempo extra", "efecto": "+12 s al reloj de cierre" },
+  { "id": "escudo", "icono": "📦", "nombre": "Escudo de cartón", "efecto": "Aguanta 2 golpes fuertes sin bajar la racha" },
+  { "id": "goma", "icono": "🛞", "nombre": "Goma pegajosa", "efecto": "Gira con más agarre hasta el final de la racha" }
+ ],
+ "guion": [
+  { "id": "racha_01", "personaje": "Editora de EMSAY", "texto": "Cuando veas un aro azul de pie en la calle, pasa por dentro para recoger un lote urgente y sigue la flecha que flota junto a ti hasta el aro dorado.", "escena": "orbe_tutorial_racha" },
+  { "id": "racha_02", "personaje": "Editora de EMSAY", "texto": "Cada entrega suma a tu racha: asegura tus páginas en un buzón verde o encadena otra entrega para multiplicar el premio. Si el reloj de cierre llega a cero, se pierde lo que no aseguraste. ¡Tú decides cuándo parar!", "escena": "orbe_tutorial_racha" },
+  { "id": "racha_03", "personaje": "Señor Lugares (radio)", "texto": "Un secreto de conocedor: las avenidas son para los turistas. Corta por las plazas, los muelles y los pasillos entre contenedores si quieres romper récords.", "escena": "orbe_consejo_atajos" }
+ ]
+}

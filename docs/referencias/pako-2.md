@@ -50,11 +50,41 @@
 
 **Lo que no se toma:** el nombre, los personajes, el arte, la música, los mapas, las armas, la policía y la destrucción (todo esto queda para Turno Cero, si el autor lo quiere allá), y los anuncios.
 
-## 5. Lo que el autor decide
+## 5. Lo que el autor decidió (28‑nov‑2026)
 
-1. ¿«Avanza solo» debe ser el manejo **por defecto** en los vehículos? Hoy es «Libre», como en EnCicla.
-2. ¿Hacemos el **Reparto exprés** como el modo central de Run City, con el reloj, el rival y los poderes por partida?
-3. ¿La cámara arranca **más lejos y más desde arriba**, a vuelo de pájaro, o se queda en la «justa» del § 5 (36 m a 50°)?
+1. **El manejo:** la palanca sigue como está (avanza y dirige), y **se agrega un botón de avance automático**. Con el botón activo se avanza solo y la palanca dirige; al desactivarlo, frena solo. Hay que conservar **varios controles y mandos**, incluido el original de PAKO («Avanza solo»).
+2. **El Reparto exprés** (la «Racha editorial» de Gemini) está bien **como un modo de juego agregado**.
+3. **La cámara:** «así precisamente quiero que sea todo esto». La vista de maqueta, combinada con lo que ya está hecho y con **varias perspectivas que se cambian mientras se juega**.
+4. **La investigación de Gemini** se suma a esta y a los documentos de ChatGPT (Eón) para encontrar la forma correcta de hacerlo, y de ahí salen las peticiones nuevas: `docs/peticiones/2026-11-28-pako-2.md`.
+
+## 6. La investigación de Gemini y cómo se reconcilia
+
+La de Gemini (`docs/referencias/pako-2-gemini.md`) aporta lo que esta ficha no tenía:
+- los **10 pilares** que hacen brillar a PAKO 2;
+- las **7 debilidades** que Run City debe evitar: el retraso de la cámara trasera y el celular que se calienta, los carros que se atascan, la progresión lenta, los vehículos clonados, las mejoras confusas, la falta de exploración tranquila y la estética oscura;
+- una **traducción uno a uno** al mundo de EMSAY: la *Racha editorial*, el buzón seguro, el reloj de cierre de edición y las herramientas del repartidor;
+- especificaciones por equipo.
+
+Se adopta, con estos ajustes:
+
+| Lo que dice Gemini | Cómo queda | Por qué |
+|---|---|---|
+| Aros luminosos **pintados** sobre la calle, una flecha **en el piso**, franjas de semáforo **pintadas en el pavimento** | **Aros en 3D** de pie sobre la calle, con una columna de luz que se ve de lejos; la **flecha flota** alrededor del vehículo; los semáforos son postes en 3D | El pedido del autor del 25‑nov: **nada pintado en el suelo** |
+| «Imán de **Hojas**» y hojas en Orbe | En Orbe es **«Imán de páginas»**; las hojas aparecen en el valle | R5 y § 7 del plan: en Orbe solo hay páginas |
+| Inclinación de 50–58°, vista cercana de 32–38°, zoom que crece con la velocidad | **Perspectivas de la cámara única del motor**: *Maqueta* (por defecto, ~66 m a 56°), *Justa* (36 m a 50°) y *Rumbo cercano* (~15 m a 35°), más el pellizco y la rueda libres y el *Modo Postal* | Es lo que el autor confirmó; el motor ya interpola entre esas distancias e inclinaciones |
+| Reemplazar `docs/REFERENCIAS.md` con un bloque nuevo | **No se reemplaza.** PAKO 2 ya está primero en «Las del autor», y su texto se suma sin borrar las demás referencias | Reemplazarlo borraría las referencias que ya están |
+| Las adendas de `docs/arte/interfaz-hud.md` y las líneas de `guion.json` | Las líneas de la racha van primero en `contenido/run-city/racha-editorial.json`, sin aros pintados ni hojas en Orbe. Eón las lleva a `guion.json` y la adenda al HUD | Son archivos de Eón (que hoy hace lo de Gemini) |
+| Marcas de llanta en el pavimento | **Las decide el autor** | Pueden chocar con «nada pintado en el suelo» |
+
+**Lo que no se pudo verificar** con las fuentes de esta ficha (Wikipedia, Steam y las reseñas), y por eso no se repite como un hecho:
+- que tenga más de 5 millones de descargas;
+- que la cámara trasera llegara en la versión 1.0.8;
+- el filtro VHS;
+- la utilería que sale volando;
+- las marcas de llanta;
+- las quejas de los carros clonados y del «turbo suicida».
+
+Steam sí confirma la vista de pájaro y la de tercera persona, el modo foto, los 8 mapas más la arena y la música de DKSTR.
 
 ## Fuentes
 

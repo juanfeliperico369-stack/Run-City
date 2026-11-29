@@ -2,6 +2,8 @@
 
 > **Un prompt por IA.** Copia a cada una su sección, junto con la sección «Común». Todas trabajan sobre `docs/PLAN-RUN-CITY.md`, que manda.
 
+> **Pedido del autor · 28‑nov‑2026 (PAKO 2 como norte):** «aprende de él, precisamente como deseo que sea todo esto». Las peticiones nuevas para Claude A, Claude B y Eón están en **`docs/peticiones/2026-11-28-pako-2.md`**. Salen de la investigación de Claude (`docs/referencias/pako-2.md`) y de la de Gemini (`docs/referencias/pako-2-gemini.md`), reconciliadas con las reglas del autor: todo público y nada pintado en el suelo.
+
 ## Común (va al principio de cada prompt)
 
 - **El proyecto:** **Run City**, el juego central sin marcas (el nuevo Run Scooter, en un mundo abierto 3D del Valle de Aburrá), sobre el motor único **Motor City**. Sobre el mismo mundo van dos juegos derivados: **EnCicla** y **El Metro**.
