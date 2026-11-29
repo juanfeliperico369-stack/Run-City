@@ -2888,3 +2888,10 @@ La [CI 46181181752](https://github.com/juanfeliperico369-stack/Run-City/actions/
 Reconciliación técnica: CI motor [46181048363](https://github.com/juanfeliperico369-stack/motorcity/actions/runs/46181048363) y CI específica 46181048369 verdes; CI web Orbe #14 [46181105942](https://github.com/juanfeliperico369-stack/Run-City/actions/runs/46181105942) verde, [ZIP](https://github.com/juanfeliperico369-stack/Run-City/actions/runs/46181105942/artifacts/15277756721) 597.785 B y [capturas](https://github.com/juanfeliperico369-stack/Run-City/actions/runs/46181105942/artifacts/15277601927) 318.931 B. Es la escena de Orbe de Claude A combinada con datos #14, no el prólogo de #17 ni VidaUrbana integrada. Ramas #14, #45 y #18 mergeable=true en última comprobación, no fusionadas por Eón.
 
 **Firma documental: Eón — relevo Gemini/Antigravity y ChatGPT/Codex.**
+
+
+## Relevo adicional · E-P2/E-P5 (28-nov-2026)
+
+# Relevo PAKO 2 · E-P2/E-P5
+
+**Firma documental: Eón.** Base 9f014cc167c013d4a709c0f5777c426f65b02ffb. Se valida el metadato opcional de atajo (tipo/recompensa) sin relajar la geometría existente y se añaden cuatro grupos de pruebas al conjunto test_sectores.py que ya ejecuta pruebas/todo.mjs. Adenda HUD reconciliada con #25: sólo páginas en Orbe, señalización 3D y modo Racha independiente. No se editan mapas, juego/, motor/ ni main. Recompensa 1–3 es una propuesta de contrato; no altera la economía ni se paga por cruzar una arista. CI pendiente al publicar; no se afirma prueba local ni Android. Claude B puede consumir este contrato después de revisión y demostrar dos atajos reales por barrio; comprobar editor/RCS1 y runtime antes de cerrar E-P2. E-P3/E-P4/E-P6/E-P8 quedan pendientes de integración o auditoría.

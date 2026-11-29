@@ -320,3 +320,7 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
 ## 28-nov-2026 · Relevo G-6/G-7 (Eón)
 - Alineación de cinco misiones y guiones al prólogo real de PR #17, auditoría de giro y UI a CPU 4×. Diseño original de Antigravity conservado; nuevos cambios bajo firma documental Eón.
+
+
+## 28-nov-2026 · Atajos y HUD de Racha (Eón)
+- E-P2: metadato opcional de atajo, validación estricta y cuatro grupos de pruebas; sin modificar el mapa ni conceder recompensas. E-P5: adenda HUD conforme a decisiones de #25. CI pendiente, revisión central requerida.
