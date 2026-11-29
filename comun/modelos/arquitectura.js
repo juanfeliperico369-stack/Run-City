@@ -28,6 +28,26 @@ const C = {
    tejado: proyecta sombra y tiene su fantasma); D, los detalles (cornisas, vanos, toldos, avisos, tanques: el juego los
    dibuja solo en los sectores cercanos, sin sombra propia). o: el objeto del sector (huella, base_m, altura_m, uso, id);
    op: { tinte, techo (colores 0–1), Zs (z del sector → z de la escena), azar (0–1), suelo(x, z) (altura del terreno) } */
+/* los triángulos de un polígono simple por recorte de orejas (sin librerías): una oreja es una esquina convexa cuyo triángulo
+   no encierra otra esquina. Si el polígono viene degenerado (esquinas repetidas o en línea), lo que quede va en abanico */
+export function orejas(pts) {
+  const n = pts.length, idx = [...Array(n).keys()], out = [];
+  let area = 0; for (let i = 0; i < n; i++) { const p = pts[i], q = pts[(i + 1) % n]; area += p[0] * q[1] - q[0] * p[1]; }
+  const s = area >= 0 ? 1 : -1, cruz = (a, b, c) => s * ((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]));
+  const mismo = (p, q) => Math.abs(p[0] - q[0]) < 1e-9 && Math.abs(p[1] - q[1]) < 1e-9;
+  const adentro = (p, a, b, c) => cruz(a, b, p) >= -1e-9 && cruz(b, c, p) >= -1e-9 && cruz(c, a, p) >= -1e-9;   // también en el borde: así no se monta
+  while (idx.length > 3) {
+    let hecho = false;
+    for (let k = 0; k < idx.length && !hecho; k++) {
+      const i0 = idx[(k + idx.length - 1) % idx.length], i1 = idx[k], i2 = idx[(k + 1) % idx.length], a = pts[i0], b = pts[i1], c = pts[i2];
+      if (cruz(a, b, c) > 1e-9 && !idx.some(j => j !== i0 && j !== i1 && j !== i2 && !mismo(pts[j], a) && !mismo(pts[j], b) && !mismo(pts[j], c) && adentro(pts[j], a, b, c))) { out.push([i0, i1, i2]); idx.splice(k, 1); hecho = true; }
+    }
+    if (!hecho) break;   // ninguna oreja: degenerado
+  }
+  for (let k = 1; k + 1 < idx.length; k++) out.push([idx[0], idx[k], idx[k + 1]]);
+  return out;
+}
+
 export function armarEdificio(B, o, op, D = B) {
   const { tinte, techo, Zs, azar, suelo } = op;
   const hp = o.huella, n = hp.length, b = o.base_m, H = o.altura_m, y1 = b + H, uso = o.uso || 'edificio';
@@ -53,8 +73,13 @@ export function armarEdificio(B, o, op, D = B) {
   };
   const quad = (p0, p1, p2, p3, nn, col, l = LISO, uvs = null) => { tri(p0, p1, p2, nn, col, l, uvs && [uvs[0], uvs[1], uvs[2]]); tri(p0, p2, p3, nn, col, l, uvs && [uvs[0], uvs[2], uvs[3]]); };
   const normalDe = (p, q, r) => { const ux = q[0] - p[0], uy = q[1] - p[1], uz = q[2] - p[2], vx = r[0] - p[0], vy = r[1] - p[1], vz = r[2] - p[2]; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const L = Math.hypot(nx, ny, nz) || 1; if (ny < 0) { nx = -nx; ny = -ny; nz = -nz; } return [nx / L, ny / L, nz / L]; };
-  /* un rectángulo horizontal (techos, tapas): cuatro puntos del sector a una altura */
-  const tapa = (pts, y, col) => { const P = pts.map(p => [p[0], y, Zs(p[1])]); quad(P[0], P[1], P[2], P[3], [0, 1, 0], col); };
+  /* una tapa horizontal (techos, azoteas) a una altura: el rectángulo, como siempre; las huellas reales del valle (de 3 a
+     decenas de esquinas), triangulada por orejas, para que el techo cubra toda la huella */
+  const tapa = (pts, y, col) => {
+    const P = pts.map(p => [p[0], y, Zs(p[1])]);
+    if (P.length === 4) quad(P[0], P[1], P[2], P[3], [0, 1, 0], col);
+    else for (const [i, j, k] of orejas(pts)) tri(P[i], P[j], P[k], [0, 1, 0], col);
+  };
   /* --- las fachadas, una por lado --- */
   let per = 0, puertaPuesta = false;
   const lados = [];

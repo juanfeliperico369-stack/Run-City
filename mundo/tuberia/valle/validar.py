@@ -114,7 +114,17 @@ ok(p0 is not None and min(l.distance(p0) for l in calles) < 0.5, 'el inicio no e
 barrios = [Polygon(b['poligono']) for b in I.get('barrios', [])]
 sin_barrio = [k for k, s in S.items() if not any(b.contains(shapely.Point(s['origen'][0] + s['tamano_m'] / 2, s['origen'][1] + s['tamano_m'] / 2)) for b in barrios)]
 ok(barrios and len(sin_barrio) <= len(S) // 20, f'{len(sin_barrio)} sectores sin barrio en su centro: {sin_barrio[:5]}')
-x0, z0, x1, z1 = I['limites']; ok(Polygon(I.get('costa') or [[0, 0]] * 3).buffer(0.01).contains(shapely.box(x0, z0, x1, z1)), 'la costa no cubre los límites (el juego toma lo de afuera como mar)')
+costa = Polygon(I.get('costa') or [[0, 0]] * 3).buffer(0.01)
+fuera = [k for k, s in S.items() if not costa.contains(shapely.box(s['origen'][0], s['origen'][1], s['origen'][0] + s['tamano_m'], s['origen'][1] + s['tamano_m']))]
+ok(not fuera, f'{len(fuera)} sectores fuera de la costa (el juego toma lo de afuera como mar): {fuera[:5]}')
+# las puertas a Orbe y las estaciones, sobre una calle de carros a nivel; las escenas, dentro de la zona
+for pu in I.get('puertas', []) + I.get('estaciones', []):
+    ok(min(l.distance(shapely.Point(*pu['posicion'])) for l in calles) < 0.5, f'{pu["id"]} no está sobre una calle de carros a nivel')
+ok(not I.get('puertas') or I['inicio']['posicion'] in [pu['posicion'] for pu in I['puertas']], 'el inicio no es una de las puertas')
+LON0, LATS, KXM, KYM = I['marco']['origen'][0], I['marco']['origen'][1], *I['marco']['escala_m_por_grado']
+for pu in I.get('puertas', []):
+    if 'lat' in pu: ok(math.dist(pu['posicion'], ((pu['lon'] - LON0) * KXM, (pu['lat'] - LATS) * KYM)) <= 80, f'la puerta {pu["id"]} quedó a más de 80 m de su punto')
+for e in I.get('escenas', []): ok(costa.contains(shapely.Point(*e['posicion'])), f'la escena {e["id"]} queda fuera de la zona')
 # el paquete binario RCS1, con su propio validador (las costuras del relieve a 1 mm y 200 KB por sector)
 sys.path.insert(0, str(AQUI.parent)); from empaquetar import exportar   # noqa: E402
 with tempfile.TemporaryDirectory() as tmp:
@@ -127,4 +137,4 @@ if fallas:
     print('✗ el valle craqueado:\n  ' + '\n  '.join(fallas)); sys.exit(1)
 print(f'✓ el valle craqueado: {len(S)} sectores (el más pesado, {max(pesos.values()) // 1024} KB), {costuras} costuras iguales, '
       f'{edificios} edificios fuera de las calzadas y del río y apoyados en el suelo, la red continua y con nodo en cada cruce, '
-      f'el norte en +z y {len(hitos)} hitos (la ficha y los parques); sin huecos al cargar, {len(barrios)} barrios, el inicio en la calle y {rcs1} sectores en RCS1')
+      f'el norte en +z y {len(hitos)} hitos (la ficha y los parques); sin huecos al cargar, {len(barrios)} barrios, el inicio, {len(I.get("puertas", []))} puertas y {len(I.get("estaciones", []))} estaciones en la calle, y {rcs1} sectores en RCS1')
