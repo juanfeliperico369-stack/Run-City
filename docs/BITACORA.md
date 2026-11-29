@@ -399,3 +399,7 @@ Se copiaron tres líneas del catálogo de Racha de Claude B (#25, d12ba9c) sin r
 - Eón: contraste automatizado de catálogos #30/#31 con ciudad y referencias G0; no se afirma atajos conectados. CI pendiente.
 
 - CI contraste #30/#31 verde: 30 diseños, 18 referencias con ID de ciudad, 26 zonas coherentes, 3 candidatos próximos, 0 atajos conectados verificados. Gus y Tito requieren revisar accesos. 17/17 arquetipos válidos. Eón.
+
+
+## 28-nov-2026 · Inventario territorial reproducible de Orbe (Eón)
+- Lectura de 24 sectores de la ciudad jugable, área de costa 4,855828 km² dentro de 6 km² de caja, inventario métrico, tipos, vías y pendientes; informe en docs/revisiones/2026-11-28-eon-inventario-ciudad.md. Se distingue #27–#34 del mapa integrado, y E-P12 queda con inventario previo, no nueva geometría. Prueba de coherencia contra resumen y presupuesto en runner general. CI pendiente; no se toca main, juego/ ni motor/.
