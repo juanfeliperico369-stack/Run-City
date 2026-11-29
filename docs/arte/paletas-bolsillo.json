@@ -1,0 +1,382 @@
+{
+  "version": 1,
+  "proyecto": "Run City",
+  "encargo": "E-P14 · Paletas de bolsillo (12 colores indexados por barrio para Racha de bolsillo 2D y Mapa del repartidor)",
+  "firma": "Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)",
+  "reglas_pixel_art_editorial": {
+    "tamano_paleta_por_barrio": 12,
+    "resolucion_objetivo_min_px": 160,
+    "sin_suavizado_css": "image-rendering: pixelated",
+    "trama_dithering": "Bayer 2x2 solo en transiciones de agua, pasto y noche; nunca sobre textos ni iconos HUD",
+    "contorno_legible": "Sombra dura de 1 px (#1A212B) bajo vehículos, aros 3D y tejados para lectura cenital inmediata",
+    "nada_pintado_en_el_suelo": "Los aros de recogida, entrega y buzón seguro flotan en 3D con columna vertical y sombra de contacto, nunca calcomanías planas."
+  },
+  "paletas_globales_bolsillo": {
+    "senales_3d_y_protagonista": {
+      "aro_recogida_azul": "#2EA8E6",
+      "aro_entrega_dorado": "#FFD166",
+      "buzon_seguro_verde": "#2EA866",
+      "flecha_guia_papel": "#FAF6EE",
+      "contorno_tinta": "#1A212B",
+      "jugador_casco_coral": "#E76F51",
+      "jugador_camiseta_editorial": "#0E6378",
+      "paloma_clara": "#ECE8DF"
+    },
+    "noche_bolsillo": {
+      "suelo": "#182433",
+      "anden": "#394657",
+      "via": "#1C222B",
+      "ciclovia": "#B8543C",
+      "agua": "#102A40",
+      "fachada_sombra": "#253142",
+      "techo_nocturno": "#1D2736",
+      "ventana_encendida": "#FFE3A3",
+      "vitrina_encendida": "#FFF0C2",
+      "halo_farol": "#FFD166",
+      "faro_vehiculo": "#FFF7DC",
+      "follaje_nocturno": "#193B2C"
+    },
+    "llovizna_bolsillo": {
+      "suelo": "#4A6B5D",
+      "anden": "#9DA6AD",
+      "via_humeda": "#2D3640",
+      "ciclovia_humeda": "#C75E45",
+      "agua_plomiza": "#38647A",
+      "velo_bruma": "#C4D3DC",
+      "gota_clara": "#E8F2F7",
+      "reflejo_farol": "#F4C95D"
+    }
+  },
+  "barrios_orbe": [
+    {
+      "id": "zona_01",
+      "sector": "C2",
+      "barrio_orbe": "Centro de Orbe",
+      "total_colores": 12,
+      "paleta_indexada": {
+        "suelo": "#4D7B55",
+        "anden": "#D9D2B0",
+        "via": "#3E454E",
+        "ciclovia": "#E76F51",
+        "agua": "#377E9C",
+        "fachada_clara": "#E4DEC8",
+        "fachada_media": "#D2C4A0",
+        "zocalo": "#574536",
+        "techo": "#447786",
+        "follaje_luz": "#51A25F",
+        "follaje_sombra": "#356B3F",
+        "acento_hito": "#0E6378"
+      },
+      "contraste_ciclovia_vs_via": 3.13,
+      "contraste_via_vs_anden": 6.37
+    },
+    {
+      "id": "zona_02",
+      "sector": "D2",
+      "barrio_orbe": "Barrio Sakura",
+      "total_colores": 12,
+      "paleta_indexada": {
+        "suelo": "#C58397",
+        "anden": "#EADBC2",
+        "via": "#3E454E",
+        "ciclovia": "#E76F51",
+        "agua": "#377E9C",
+        "fachada_clara": "#E3C9D0",
+        "fachada_media": "#DBC2A4",
+        "zocalo": "#83533A",
+        "techo": "#CA9376",
+        "follaje_luz": "#E5ABBC",
+        "follaje_sombra": "#C5436A",
+        "acento_hito": "#B8281F"
+      },
+      "contraste_ciclovia_vs_via": 3.13,
+      "contraste_via_vs_anden": 7.11
+    },
+    {
+      "id": "zona_03",
+      "sector": "A3-A4",
+      "barrio_orbe": "Puerto Nórdico",
+      "total_colores": 12,
+      "paleta_indexada": {
+        "suelo": "#5A6B53",
+        "anden": "#B9BCC2",
+        "via": "#3E454E",
+        "ciclovia": "#E76F51",
+        "agua": "#377E9C",
+        "fachada_clara": "#D1D5DC",
+        "fachada_media": "#AEB5BF",
+        "zocalo": "#4D545C",
+        "techo": "#858E9B",
+        "follaje_luz": "#6A8A5E",
+        "follaje_sombra": "#465B3E",
+        "acento_hito": "#2B2D33"
+      },
+      "contraste_ciclovia_vs_via": 3.13,
+      "contraste_via_vs_anden": 5.09
+    },
+    {
+      "id": "zona_04",
+      "sector": "B2",
+      "barrio_orbe": "La Medina",
+      "total_colores": 12,
+      "paleta_indexada": {
+        "suelo": "#566A4A",
+        "anden": "#DECBB8",
+        "via": "#3E454E",
+        "ciclovia": "#E76F51",
+        "agua": "#377E9C",
+        "fachada_clara": "#E1D7CB",
+        "fachada_media": "#CFAF97",
+        "zocalo": "#754134",
+        "techo": "#C0715E",
+        "follaje_luz": "#668A52",
+        "follaje_sombra": "#435B36",
+        "acento_hito": "#C0191C"
+      },
+      "contraste_ciclovia_vs_via": 3.13,
+      "contraste_via_vs_anden": 6.16
+    },
+    {
+      "id": "zona_05",
+      "sector": "B3",
+      "barrio_orbe": "Pequeña Lagos",
+      "total_colores": 12,
+      "paleta_indexada": {
+        "suelo": "#426F62",
+        "anden": "#C9B996",
+        "via": "#3E454E",
+        "ciclovia": "#E76F51",
+        "agua": "#377E9C",
+        "fachada_clara": "#DECFA6",
+        "fachada_media": "#C29A6E",
+        "zocalo": "#3B5651",
+        "techo": "#61958B",
+        "follaje_luz": "#44947C",
+        "follaje_sombra": "#2D6152",
+        "acento_hito": "#FF5A2A"
+      },
+      "contraste_ciclovia_vs_via": 3.13,
+      "contraste_via_vs_anden": 5.02
+    },
+    {
+      "id": "zona_06",
+      "sector": "E1-E2",
+      "barrio_orbe": "Sabana Dorada",
+      "total_colores": 12,
+      "paleta_indexada": {
+        "suelo": "#DDCB9C",
+        "anden": "#E5D4A8",
+        "via": "#3E454E",
+        "ciclovia": "#E76F51",
+        "agua": "#377E9C",
+        "fachada_clara": "#E3D6B5",
+        "fachada_media": "#CCB484",
+        "zocalo": "#644E30",
+        "techo": "#AF854C",
+        "follaje_luz": "#7C9F3F",
+        "follaje_sombra": "#526929",
+        "acento_hito": "#6B3F16"
+      },
+      "contraste_ciclovia_vs_via": 3.13,
+      "contraste_via_vs_anden": 6.61
+    },
+    {
+      "id": "zona_07",
+      "sector": "D3",
+      "barrio_orbe": "Avenida Neón",
+      "total_colores": 12,
+      "paleta_indexada": {
+        "suelo": "#4F776D",
+        "anden": "#A8A2BC",
+        "via": "#3E454E",
+        "ciclovia": "#E76F51",
+        "agua": "#377E9C",
+        "fachada_clara": "#C8C2DC",
+        "fachada_media": "#9A8EB8",
+        "zocalo": "#424D63",
+        "techo": "#A9638D",
+        "follaje_luz": "#569C8B",
+        "follaje_sombra": "#39675C",
+        "acento_hito": "#A42CFF"
+      },
+      "contraste_ciclovia_vs_via": 3.13,
+      "contraste_via_vs_anden": 3.95
+    },
+    {
+      "id": "zona_08",
+      "sector": "B4-D4",
+      "barrio_orbe": "Malecón del Caribe",
+      "total_colores": 12,
+      "paleta_indexada": {
+        "suelo": "#E8D9B1",
+        "anden": "#EFE2BF",
+        "via": "#3E454E",
+        "ciclovia": "#E76F51",
+        "agua": "#2B87A8",
+        "fachada_clara": "#E5DBC7",
+        "fachada_media": "#D6BE8E",
+        "zocalo": "#3C6A78",
+        "techo": "#72ADC0",
+        "follaje_luz": "#4FB26E",
+        "follaje_sombra": "#347749",
+        "acento_hito": "#2F9FD1"
+      },
+      "contraste_ciclovia_vs_via": 3.13,
+      "contraste_via_vs_anden": 7.53
+    },
+    {
+      "id": "zona_09",
+      "sector": "B1",
+      "barrio_orbe": "Bosque Nublado",
+      "total_colores": 12,
+      "paleta_indexada": {
+        "suelo": "#3A5E43",
+        "anden": "#C9C2A8",
+        "via": "#3E454E",
+        "ciclovia": "#E76F51",
+        "agua": "#377E9C",
+        "fachada_clara": "#D1DBD4",
+        "fachada_media": "#C2CFC5",
+        "zocalo": "#55473B",
+        "techo": "#947961",
+        "follaje_luz": "#3D7D4C",
+        "follaje_sombra": "#285233",
+        "acento_hito": "#2F5D3A"
+      },
+      "contraste_ciclovia_vs_via": 3.13,
+      "contraste_via_vs_anden": 5.43
+    },
+    {
+      "id": "zona_10",
+      "sector": "C1",
+      "barrio_orbe": "Alto Andino",
+      "total_colores": 12,
+      "paleta_indexada": {
+        "suelo": "#4A7646",
+        "anden": "#DFCDAF",
+        "via": "#3E454E",
+        "ciclovia": "#E76F51",
+        "agua": "#377E9C",
+        "fachada_clara": "#E3DAC8",
+        "fachada_media": "#D1BE9E",
+        "zocalo": "#6F4034",
+        "techo": "#BB6E5A",
+        "follaje_luz": "#4F9D48",
+        "follaje_sombra": "#346730",
+        "acento_hito": "#7A3B1F"
+      },
+      "contraste_ciclovia_vs_via": 3.13,
+      "contraste_via_vs_anden": 6.23
+    },
+    {
+      "id": "zona_11",
+      "sector": "C3",
+      "barrio_orbe": "Puente del Río Mundo",
+      "total_colores": 12,
+      "paleta_indexada": {
+        "suelo": "#487653",
+        "anden": "#C8CCD0",
+        "via": "#3E454E",
+        "ciclovia": "#E76F51",
+        "agua": "#377E9C",
+        "fachada_clara": "#DDD9D0",
+        "fachada_media": "#CED5DC",
+        "zocalo": "#485460",
+        "techo": "#7E705C",
+        "follaje_luz": "#4B9C5E",
+        "follaje_sombra": "#32673E",
+        "acento_hito": "#2F7FB0"
+      },
+      "contraste_ciclovia_vs_via": 3.13,
+      "contraste_via_vs_anden": 6.0
+    },
+    {
+      "id": "zona_12",
+      "sector": "A2-A4-E4",
+      "barrio_orbe": "Ruta de la Costa",
+      "total_colores": 12,
+      "paleta_indexada": {
+        "suelo": "#DDCCA3",
+        "anden": "#E5D5AF",
+        "via": "#3E454E",
+        "ciclovia": "#E76F51",
+        "agua": "#2B87A8",
+        "fachada_clara": "#E3D8BE",
+        "fachada_media": "#CFB88C",
+        "zocalo": "#456473",
+        "techo": "#7FA5B8",
+        "follaje_luz": "#58B06C",
+        "follaje_sombra": "#387646",
+        "acento_hito": "#2F9FD1"
+      },
+      "contraste_ciclovia_vs_via": 3.13,
+      "contraste_via_vs_anden": 6.68
+    },
+    {
+      "id": "zona_13",
+      "sector": "E3-F2-F3",
+      "barrio_orbe": "Terminal del Este · Aeropuerto",
+      "total_colores": 12,
+      "paleta_indexada": {
+        "suelo": "#707B50",
+        "anden": "#D6CFC2",
+        "via": "#3E454E",
+        "ciclovia": "#E76F51",
+        "agua": "#377E9C",
+        "fachada_clara": "#DFD8CE",
+        "fachada_media": "#C8CFD6",
+        "zocalo": "#715637",
+        "techo": "#607283",
+        "follaje_luz": "#8EA256",
+        "follaje_sombra": "#5E6B39",
+        "acento_hito": "#C0612A"
+      },
+      "contraste_ciclovia_vs_via": 3.13,
+      "contraste_via_vs_anden": 6.26
+    },
+    {
+      "id": "zona_14",
+      "sector": "D1",
+      "barrio_orbe": "Colina del Viento · Cumbre Nevado",
+      "total_colores": 12,
+      "paleta_indexada": {
+        "suelo": "#3B5847",
+        "anden": "#D8E0E8",
+        "via": "#3E454E",
+        "ciclovia": "#E76F51",
+        "agua": "#377E9C",
+        "fachada_clara": "#CAD6E2",
+        "fachada_media": "#C6D4E0",
+        "zocalo": "#526371",
+        "techo": "#95A7B6",
+        "follaje_luz": "#407355",
+        "follaje_sombra": "#2A4C38",
+        "acento_hito": "#3A6D96"
+      },
+      "contraste_ciclovia_vs_via": 3.13,
+      "contraste_via_vs_anden": 7.27
+    },
+    {
+      "id": "zona_15",
+      "sector": "A1",
+      "barrio_orbe": "Bosque de Lagos",
+      "total_colores": 12,
+      "paleta_indexada": {
+        "suelo": "#3B6243",
+        "anden": "#C9C2A8",
+        "via": "#3E454E",
+        "ciclovia": "#E76F51",
+        "agua": "#377E9C",
+        "fachada_clara": "#D1DCD7",
+        "fachada_media": "#C4D4CC",
+        "zocalo": "#405762",
+        "techo": "#6E93A5",
+        "follaje_luz": "#3D824B",
+        "follaje_sombra": "#285632",
+        "acento_hito": "#2F5D3A"
+      },
+      "contraste_ciclovia_vs_via": 3.13,
+      "contraste_via_vs_anden": 5.43
+    }
+  ]
+}
