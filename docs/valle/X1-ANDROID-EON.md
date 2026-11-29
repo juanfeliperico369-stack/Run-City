@@ -11,3 +11,6 @@ Se detectó que el índice de Centro declara dependencias vacías aunque las ví
 
 ## Corrección del índice ya publicado
 La ejecución 46292916969 detectó 87 de 88 entradas sin dependencias necesarias. Se usa exclusivamente el mapa calculado de los extremos reales de cada tramo para actualizar el índice versionado; no se toca ningún sector ni huella. La CI ahora exige cero discrepancias. El primer servidor Overpass respondió HTTP 502; se agrega una alternativa acotada, sin afirmar cotejo externo completado.
+
+## Relevo posterior
+Run 46293084079: el mock usaba una flecha como constructor Function, de modo que `new` lanzaba TypeError, no SyntaxError. Se usa constructor real y se verifica además que un error genérico siga siendo arranque. Run 46293084084: API35 verde, API24 ni siquiera compiló por HTTP 429 de Maven Central. Un solo APK verificable SHA256 se distribuye a los dos emuladores; caché Gradle y reintento acotado sólo ante 429. No se modifica la exigencia jugable de API35 ni el contrato de aviso API24. Firma Eón.
