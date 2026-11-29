@@ -26,6 +26,8 @@ import { VEHICULOS, perfilVehiculo, radioVehiculo, admiteCarrera, conMotor, aPie
 import { crearGaraje } from './garaje-3d.js';
 import { partida } from './partida.js';
 import { genericoDeOrbe } from './ciudad.js';
+import { VidaUrbana } from '../../motor/src/mundo/vida-urbana.js';
+import { muestraVial } from '../../motor/src/fisica/trafico.js';
 
 const $ = id => document.getElementById(id);
 const SALIDA = Object.freeze({ x: 1350, z: 1110, rumbo: 0 });   // el Kilómetro Cero, de frente a la sede de EMSAY (diseño G-0: su fachada está 40 m al norte)
@@ -35,6 +37,9 @@ export async function iniciar({ datos }) {
   const base = datos instanceof URL ? datos : new URL(datos, location.href);
   const leer = async f => { const r = await fetch(new URL(f, base)); if (!r.ok) throw new Error('falta ' + f); return r.json(); };
   const [indice, topologia, ambiente, paletas] = await Promise.all(['indice.json', 'red-ciclo.json', 'ambiente.json', 'paletas.json'].map(leer));
+  /* el inventario de la plaza (mobiliario, señales y adoquín: mundo/tuberia/mobiliario_orbe.py); si la versión armada no lo
+     trae, la isla sigue sin vida urbana */
+  const inventario = await fetch(new URL('mobiliario.json', base)).then(r => (r.ok ? r.json() : null)).catch(() => null);
   const red = crearRedCiclo(topologia, { completo: true }), vias = prepararSuperficies(topologia);
   const colores = new Map(paletas.barrios_orbe.map(p => [p.id, p]));
 
@@ -51,6 +56,14 @@ export async function iniciar({ datos }) {
     alCrearMalla: (tipo, malla) => { if (tipo === 'edificio') oc.fantasma(malla); } });
   mundo.materiales.ciclovia.color.set(0xe76f51); mundo.materiales.vial.color.set(0x4f555c);
   escena.add(mundo.raiz, crearAmbiente(ambiente, topologia));
+  /* ---- la vida urbana del motor (Codex, #45): carros por los carriles viales, que respetan los semáforos (el mismo reloj
+     de la carrera) y le ceden el paso al jugador; las bancas, los faroles, las señales y el adoquín de la Plaza de la
+     Rotativa. El jugador no atraviesa ni los carros ni los muebles. ---- */
+  let vida = null;
+  try { if (inventario) { vida = new VidaUrbana({ topologia, inventario, maxActores: 10 }); escena.add(vida.raiz); } } catch (e) { console.warn('Orbe sigue sin vida urbana:', e.message); vida = null; }
+  const carriles = vida ? [...vida.red.carriles.values()].filter(c => c.ancho_m >= 1.8 && c.largo - 2 * c.transicion_m > 14) : [];
+  const medios = carriles.map(c => muestraVial(c, c.largo / 2));
+  let siguienteCoche = 0, coches = 0, vidaVisual = null;
 
   /* ---- el jugador y el garaje ---- */
   const garaje = crearGaraje(), ids = VEHICULOS.map(v => v.id), guardado = partida(ids);
@@ -82,6 +95,23 @@ export async function iniciar({ datos }) {
   const nivel = () => pisoInfo(estado.x, estado.z)?.nivel ?? 0;
   const celda = (x, z) => indice.sectores.find(s => Math.abs(x - s.x) <= indice.tamano_m / 2 && Math.abs(z - s.z) <= indice.tamano_m / 2);
   const choca = (x, h, z) => obst.contiene({ x, y: h + 0.9, z }, radioVehiculo(V()) * 0.75) !== null || troncos.contiene({ x, y: h + 0.9, z }, radioVehiculo(V()) * 0.5) !== null;
+  /* el cuerpo del jugador para el tráfico y los muebles (choques del motor: fisica/choques-trafico.js) */
+  const cuerpo = (x, yy, z) => ({ x, y: yy, z, radio: radioVehiculo(V()) * 0.6, alto: 1.7 });
+  const atropella = (x, yy, z) => !!vida?.bloquear(cuerpo(estado.x, y, estado.z), cuerpo(x, yy, z));
+  /* el tráfico de ambiente: hasta 8 carros, que nacen en un carril a 50–240 m del jugador (fuera de la vista inmediata) con
+     un destino a menos de 420 m, y se van al llegar */
+  function trafico(dt, t) {
+    if (!vida) return;
+    for (const a of vida.actual.actores) if (a.terminado) vida.quitar(a.id);
+    if (t >= siguienteCoche && vida.actual.actores.length < 8 && carriles.length) {
+      siguienteCoche = t + 0.7;
+      const cerca = carriles.filter((c, i) => { const d = Math.hypot(medios[i].x - estado.x, medios[i].z - estado.z); return d > 50 && d < 240; });
+      const c = cerca[Math.floor(Math.random() * cerca.length)], destinos = c ? carriles.filter(d => d !== c && Math.hypot(d.x - c.x, d.z - c.z) < 420) : [];
+      const d = destinos[Math.floor(Math.random() * destinos.length)], min = c ? c.transicion_m + 4 : 0, max = c ? c.largo - c.transicion_m - 2.5 : 0;
+      if (c && d && max > min) try { vida.agregar({ id: 'carro' + (++coches), inicio: c.id, destino: d.id, s: min + Math.random() * (max - min), jugador: cuerpo(estado.x, y, estado.z) }); } catch { /* ese carril no da para el alta: el próximo intento elige otro */ }
+    }
+    vida.paso(dt, t, cuerpo(estado.x, y, estado.z));
+  }
 
   /* ---- los controles ---- */
   const ajustes = ajustesControl({ clave: 'run-city.controles' });
@@ -106,10 +136,10 @@ export async function iniciar({ datos }) {
       /* la carrera de Run Scooter sobre la ciclorruta real: la palanca de lado cambia de carril (a la derecha de la pantalla) */
       const k = pasoCarrera(red, carrera, { lateral: -(c.vector?.x || 0), freno: frenar || (c.vector?.y || 0) < -0.5, rama }, dt, perfilVehiculo(V()), bucle.t);
       const p = posicionCarrera(red, k);
-      if (piso(p.x, p.z, p.y) !== undefined && !choca(p.x, p.y, p.z)) { carrera = k; estado = { ...estado, x: p.x, z: p.z, rumbo: p.rumbo, velocidad: k.velocidad, w: 0 }; y = p.y; if (!k.opciones.some(o => o.tramo === rama)) rama = null; }
+      if (piso(p.x, p.z, p.y) !== undefined && !choca(p.x, p.y, p.z) && !atropella(p.x, p.y, p.z)) { carrera = k; estado = { ...estado, x: p.x, z: p.z, rumbo: p.rumbo, velocidad: k.velocidad, w: 0 }; y = p.y; if (!k.opciones.some(o => o.tramo === rama)) rama = null; }
       else { carrera = { ...carrera, velocidad: 0 }; estado = { ...estado, velocidad: 0 }; }
       if (carrera.fase === 'fin') { distanciaUltima = carrera.distancia; crucesUltimos = carrera.cruces; }
-      cam.paso(dt, objetivo()); return;
+      trafico(dt, bucle.t); cam.paso(dt, objetivo()); return;
     }
     const P = V().id === 'foot' && c.correr ? perfilVehiculo(correr) : perfilVehiculo(V());
     const nuevo = moverArcade(estado, frenar ? { ...c.mover, freno: true } : c.mover, dt, P);
@@ -122,27 +152,29 @@ export async function iniciar({ datos }) {
     } else { vuelo = 0; velVertical = 0; impulsos = 4; }
     impulsoAntes = impulso;
     /* el suelo y los edificios: no al agua, no escalones de más de medio metro, y se desliza por las paredes */
-    const intento = (x, z) => { const h = piso(x, z); if (h === undefined) return null; const salto = Math.abs(h - y), d = Math.hypot(x - estado.x, z - estado.z); if (vuelo === 0 && salto > Math.max(0.5, d * 0.65)) return null; return choca(x, Math.min(y, h + vuelo), z) ? null : h; };
+    const intento = (x, z) => { const h = piso(x, z); if (h === undefined) return null; const salto = Math.abs(h - y), d = Math.hypot(x - estado.x, z - estado.z); if (vuelo === 0 && salto > Math.max(0.5, d * 0.65)) return null; return choca(x, Math.min(y, h + vuelo), z) || atropella(x, Math.min(y, h + vuelo), z) ? null : h; };
     let h = intento(nuevo.x, nuevo.z);
     if (h !== null) estado = nuevo;
     else if ((h = intento(nuevo.x, estado.z)) !== null) estado = { ...nuevo, z: estado.z, velocidad: nuevo.velocidad * 0.75 };
     else if ((h = intento(estado.x, nuevo.z)) !== null) estado = { ...nuevo, x: estado.x, velocidad: nuevo.velocidad * 0.75 };
     else { if (nuevo.velocidad > 0.3) choques++; estado = { ...estado, velocidad: 0, rumbo: nuevo.rumbo, w: nuevo.w }; h = piso(estado.x, estado.z); }
     if (h !== null && h !== undefined) y = h + vuelo;
-    cam.paso(dt, objetivo());
+    trafico(dt, bucle.t); cam.paso(dt, objetivo());
   }
 
   /* ---- el dibujo de cada cuadro ---- */
   const hud = { barrio: '', vel: '', carrera: null, freno: null, impulso: null, carga: 'Cargando Orbe…', cuadros: 0 };
   /* lo que impide seguir cargando, dicho al jugador: el trabajador caído, un sector que hace falta y no llegó (ya con su
-     reintento: sin red o el servidor falló) o datos de la isla que no se pueden armar. Nada de eso se arregla esperando. */
+     reintento: sin red o el servidor falló) o datos de la isla que no se pueden armar. Sin red, la isla vuelve a pedirlo
+     sola (cada 8 s y al volver la conexión) y «Reintentar» lo pide ya, sin recargar; lo demás necesita recargar. */
   function fallaCarga(e) {
     const c = e.carga;
-    if (c?.fatal) return 'No se pudo cargar la isla: el cargador se detuvo.';
-    if (c?.faltantes?.some(id => c.fallos.includes(id))) return 'No se pudo cargar esta parte de la isla. Revisa la conexión y toca Reintentar.';
-    if (e.errores?.length) return 'No se pudo cargar la isla: hay un error en sus datos.';
+    if (c?.fatal) return { tipo: 'cargador', texto: 'No se pudo cargar la isla: el cargador se detuvo. Toca Reintentar.' };
+    if (c?.faltantes?.some(id => c.fallos.includes(id))) return { tipo: 'red', texto: 'No se pudo cargar esta parte de la isla. Se vuelve a intentar sola; también puedes tocar Reintentar.' };
+    if (e.errores?.length) return { tipo: 'datos', texto: 'No se pudo cargar la isla: hay un error en sus datos.' };
     return null;
   }
+  let reintentoEn = 0;   // cuándo vuelve a pedir sola lo que no llegó por la red
   const poner = (clave, el, f, v) => { if (hud[clave] !== v) { hud[clave] = v; f(el, v); } };
   let cuadros = 0, ultimoCandidato = 0, hayCandidato = false;
   const medidas = { cuadros: 0, dentro: 0, fuera: 0, tapado: 0, tiempos: [], ultimo: 0 };
@@ -152,6 +184,11 @@ export async function iniciar({ datos }) {
     if (mundo.cargador.fatal) estadoMundo = mundo.estado();             // el trabajador se cayó: ya no se le pide nada (ni un error por cuadro)
     else { mundo.actualizar({ ...estado, radio: radioVisible + 250, radioVisible }); estadoMundo = mundo.procesar({ maxLotes: listo ? 2 : 4 }); }
     actualizarObstaculos();
+    if (vida) {
+      const plaza = vida.inventario.sector;
+      vida.sincronizarPlaza(mundo.lotes.has('suelo:' + plaza) ? mundo.cargador.cache.get(plaza) : null);
+      vidaVisual = vida.dibujar({ x: estado.x, z: estado.z, radio: 260 });
+    }
     const h = piso(estado.x, estado.z, porValidar || primerSuelo ? null : y);
     listo = estadoMundo.listo && h !== undefined; if (listo) jugo = true;
     if (listo && porValidar) {                                         // la partida guardada cae en el agua o en un edificio: a la sede
@@ -182,7 +219,10 @@ export async function iniciar({ datos }) {
     poner('freno', $('freno'), (el, v) => { el.hidden = !v; }, !aPie(V()) && listo);
     poner('impulso', $('impulso'), (el, v) => { el.hidden = !v; }, V().id === 'jetpack' && !carrera);
     $('carga').hidden = listo || pausa;
-    poner('carga', $('cargaTexto'), (el, v) => { el.textContent = v; $('reintentar').hidden = !falla; }, listo ? '' : falla || 'Cargando Orbe…');
+    poner('carga', $('cargaTexto'), (el, v) => { el.textContent = v; $('reintentar').hidden = !falla; }, listo ? '' : falla?.texto || 'Cargando Orbe…');
+    if (falla?.tipo !== 'red') reintentoEn = 0;
+    else if (!reintentoEn) reintentoEn = performance.now() + 8000;
+    else if (performance.now() > reintentoEn) { reintentoEn = performance.now() + 8000; mundo.cargador.reintentar(); }
     if (carrera) pintarCarrera();
   }
   function pintarCarrera() {
@@ -230,8 +270,13 @@ export async function iniciar({ datos }) {
     const ok = escribirPartida();
     $('guardar').textContent = ok ? (guardado.persistente ? 'Guardado ✓' : 'Guardado (solo esta vez)') : 'No se pudo guardar'; return ok;
   }
-  /* Reintentar: guarda dónde iba (si ya jugaba, en el suelo y fuera de la carrera; al volver se valida otra vez) y recarga */
-  $('reintentar').onclick = () => { if (jugo && !carrera && vuelo === 0) escribirPartida(); location.reload(); };
+  /* Reintentar: sin red, vuelve a pedir lo que falta sin recargar (motor: CargadorSectores.reintentar). Si el cargador se
+     cayó o los datos fallan, guarda dónde iba (si ya jugaba, en el suelo y fuera de la carrera; al volver se valida) y recarga */
+  $('reintentar').onclick = () => {
+    if (fallaCarga(estadoMundo)?.tipo === 'red' && mundo.cargador.reintentar()) { reintentoEn = performance.now() + 8000; return; }   // en el sitio
+    if (jugo && !carrera && vuelo === 0) escribirPartida(); location.reload();
+  };
+  addEventListener('online', () => { if (fallaCarga(estadoMundo)?.tipo === 'red') mundo.cargador.reintentar(); });
   /* el prólogo de Claude B (juego/index.html) es otra escena: se guarda dónde iba, como al reintentar, y se va */
   $('oPrologo').onclick = () => { if (listo && !carrera && vuelo === 0) escribirPartida(); location.href = new URL('../', location.href).href; };
   function avisar(texto, aplicar) {
@@ -277,7 +322,8 @@ export async function iniciar({ datos }) {
     carrera: carrera ? { fase: carrera.fase, distancia: carrera.distancia, cruces: carrera.cruces, evento: carrera.evento, tramo: carrera.ruta.tramo, sem: carrera.sem, opciones: carrera.opciones.map(o => o.tramo), carril: carrera.carril } : null,
     distanciaUltima, crucesUltimos, sonido: sonido.activo, camara: cam.estado(), camYaw: cam.guinada, camZoom: cam.zoom, palanca: controles.tactil.vector(),
     cuadros, pasos: bucle.pasos, fallos: bucle.fallos || 0, calidad: calidad.valor, carga: estadoMundo, nivel: pisoInfo(estado.x, estado.z)?.nivel ?? null, obstaculos: obst.tamano, arboles: troncos.tamano, genericos: [...mundo.objetos()].filter(o => o.generico).length, fantasmas: oc.fantasmas, drawCalls: renderer.info.render.calls, triangulos: renderer.info.render.triangles,
-    ajustes: ajustes.valores, ambiente: { rio: true, mar: true, puente: true }, medidas: { cuadros: medidas.cuadros, dentro: medidas.dentro, fuera: medidas.fuera, tapado: medidas.tapado } }),
+    ajustes: ajustes.valores, ambiente: { rio: true, mar: true, puente: true },
+    vida: vida ? { carros: vida.actual.actores.length, creados: coches, cruces: vida.actual.cruces, visibles: vidaVisual?.coches?.visibles ?? 0, muebles: vidaVisual?.muebles ?? 0, senales: vidaVisual?.senales?.estados?.length ?? 0, adoquin: vidaVisual?.adoquin ?? 0, posiciones: vida.actual.actores.map(a => [a.id, Math.round(a.x * 10) / 10, Math.round(a.z * 10) / 10]) } : null, medidas: { cuadros: medidas.cuadros, dentro: medidas.dentro, fuera: medidas.fuera, tapado: medidas.tapado } }),
     tiempos: () => [...medidas.tiempos], reiniciarMedidas: () => { medidas.cuadros = medidas.dentro = medidas.fuera = medidas.tapado = 0; medidas.tiempos = []; medidas.ultimo = 0; } };
   bucle.iniciar();
 }
