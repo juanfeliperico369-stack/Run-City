@@ -1,7 +1,7 @@
 name: G-7 Eón · auditoría F2 y narrativa
 on:
   push:
-    branches: ['ia/gemini/eon-relevo-g6-g7-f2']
+    branches: ['ia/gemini/eon-relevo-g6-g7-f2','ia/gemini/eon-pako-reparto-g7']
   pull_request:
     paths: ['docs/revisiones/**','contenido/run-city/**','.github/workflows/g7-eon.yml']
   workflow_dispatch:
@@ -17,6 +17,8 @@ jobs:
         with: {node-version: 22}
       - name: Coherencia G-6
         run: node docs/revisiones/eon-g6.mjs
+      - name: Prototipo de reparto sobre la red de Claude B
+        run: node docs/revisiones/reparto-ensayo.test.mjs mundo/orbe/ciudad
       - name: Instalar navegador
         run: npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright@1.56.1
       - name: Pasada visual G-7 CPU 4x y giro
