@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "juego_derivado": "El Metro",
+  "fase": "F6",
+  "moneda_unica": "creditos",
+  "nota_licencia_marca": "El nombre comercial y los logotipos oficiales solo se incorporan con licencia expresa de su titular; mientras tanto la interfaz usa señalética ferroviaria geométrica propia de líneas y estaciones.",
+  "identidad_visual": {
+    "concepto": "Tablero de estación ferroviaria — señalética geométrica precisa sobre grafito limpio y verde/amarillo de línea, distinta de la portada de revista de Run City.",
+    "paleta": {
+      "primario_linea": "#00875A",
+      "acento_aviso": "#F2B705",
+      "fondo_tablero": "#16202A",
+      "superficie_tarjeta": "#F2F5F8",
+      "texto_sobre_claro": "#121C24",
+      "texto_sobre_oscuro": "#F5F8FA",
+      "alerta_puertas": "#D94E3B"
+    }
+  },
+  "portada_y_hud": {
+    "disposicion_portada": "Viaducto elevado vivo sobre el Valle de Aburrá con tren rodando en tiempo real, panel de línea y estaciones a la derecha y 3 accesos claros (Conducir la línea, Ciudad libre, Estaciones y trenes).",
+    "contadores_hud": ["creditos", "velocidad_kmh", "proxima_estacion_m", "puntualidad"],
+    "reglas_ergonomia": {
+      "pantalla_libre_min_vertical_pct": 76,
+      "pantalla_libre_min_horizontal_pct": 80,
+      "boton_min_px": 48,
+      "modo_bolsillo_2d": "Diagrama sinóptico de línea y trenes en tiempo real en 2D/píxeles."
+    }
+  },
+  "recompensa_civica": "Premia exclusivamente Créditos por frenado preciso en andén, apertura/cierre correcto de puertas, puntualidad y transbordos limpios."
+}
