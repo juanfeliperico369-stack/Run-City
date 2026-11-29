@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';import fs from 'node:fs';import path from 'node:path';import {createRequire} from 'node:module';import {servir} from '../herramientas/servidor.mjs';
 const {chromium}=createRequire(import.meta.url)('playwright');
 const calidad=process.argv[2]||'baja',perspectiva=process.argv[3]||'maqueta',out=process.argv[4]||'evidencia-centro';
-assert.ok(['baja','media'].includes(calidad)&&['maqueta','rumbo'].includes(perspectiva));fs.mkdirSync(out,{recursive:true});
+assert.ok(['baja','media'].includes(calidad)&&['maqueta','cercano'].includes(perspectiva));fs.mkdirSync(out,{recursive:true});
 const indice=JSON.parse(fs.readFileSync(new URL('../../mundo/valle/llegada/indice.json',import.meta.url),'utf8'));
 const centro=indice.puertas.find(p=>p.id==='nutibara');assert.ok(centro);
 const srv=await servir(0);let nav;const errores=[];let evidencia={calidad,perspectiva,viewport:[412,860],cpu:4,render:'SwiftShader',fisico:false,origen:centro.posicion};
@@ -27,6 +27,7 @@ try{
  evidencia={...evidencia,quieto,mov,fin:{x:fin.x,z:fin.z,fallos:fin.fallos,pasos:fin.pasos},resumen:{frames:muestras.length,drawCalls:{p95:pct(d,.95),max:Math.max(...d)},triangulos:{p95:pct(tri,.95),max:Math.max(...tri)},heapJS_MB:heap.length?Math.max(...heap):null,frame_ms:{p50:pct(dt,.5),p95:pct(dt,.95)},fpsSimulado:1000/(dt.reduce((a,b)=>a+b,0)/dt.length),desplazamiento_m:Math.hypot(fin.x-inicial.x,fin.z-inicial.z),objetivos:{drawCalls:45,ramFisica_MB:150,fpsFisicos:30},supera45Dibujos:pct(d,.95)>45}};
  await p.screenshot({path:path.join(out,'centro.png')});
  assert.ok(fin.pasos>inicial.pasos&&muestras.every(x=>x.fallos===0),'bucle de simulación falló');
+ assert.ok(evidencia.resumen.desplazamiento_m>1,'La entrada no produjo movimiento; no es una medición de recorrido');
  assert.deepEqual(errores,[]);console.log(JSON.stringify(evidencia.resumen));
  // El límite de 45 draw calls es un objetivo explícito: reportar y fallar si se excede.
  // FPS y heap del navegador se reportan, pero no certifican memoria total ni FPS físicos.

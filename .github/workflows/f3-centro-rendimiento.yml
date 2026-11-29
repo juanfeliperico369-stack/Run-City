@@ -13,7 +13,7 @@ jobs:
       fail-fast: false
       matrix:
         calidad: [baja, media]
-        perspectiva: [maqueta, rumbo]
+        perspectiva: [maqueta, cercano]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
