@@ -73,7 +73,7 @@ export async function iniciar({ datos }) {
   };
   if (calidadFija) fijarCalidad(calidadFija);
   const oc = crearOclusion(THREE);
-  const mundo = new MundoSectores({ indice, paletas: colores, opcionesCarga: { baseURL: base, preferirBinario: true, tope: 24, concurrencia: 2 }, generico: genericoDeOrbe(ambiente),   /* la isla entera: 24 sectores de ~5 KB */
+  const mundo = new MundoSectores({ indice, paletas: colores, opcionesCarga: { baseURL: base, preferirBinario: true, tope: Math.min(32, indice.sectores.length), concurrencia: 2 }, generico: genericoDeOrbe(ambiente),   /* la isla entera: 24 sectores de ~5 KB */
     alCrearMalla: (tipo, malla) => { if (tipo === 'edificio') oc.fantasma(malla); } });
   mundoEscena.add(mundo.raiz, crearAmbiente(ambiente, topologia));
   /* ---- la vida urbana del motor (Codex, #45): carros por los carriles viales, que respetan los semáforos (el mismo reloj
@@ -87,7 +87,7 @@ export async function iniciar({ datos }) {
   const sueloVida = { cuadros: 0, lecturas: 0, peor: -Infinity };   // lo más hundido que quedó un carro bajo la vía que se ve
 
   /* ---- el jugador y el garaje ---- */
-  const garaje = crearGaraje(), ids = VEHICULOS.map(v => v.id), guardado = partida(ids);
+  const garaje = crearGaraje(), ids = VEHICULOS.map(v => v.id), guardado = partida(ids, { limites: indice.limites });   /* los límites del índice, no 3000 × 2000 fijos (O2‑A1) */
   const correr = VEHICULOS.find(v => v.id === 'correr');
   let modo = 0, estado = { ...SALIDA, velocidad: 0, w: 0 }, anterior = { ...estado }, y = 15, yAnterior = 15;
   const previa = guardado.leer();

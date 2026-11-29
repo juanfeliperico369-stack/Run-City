@@ -12,6 +12,8 @@ import { resolve, sep, extname, join } from 'node:path';
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const raiz = resolve(process.argv[2] || 'build/orbe');
+/* cuántos sectores trae el mundo armado (24 en la isla de hoy): se lee del índice, no se fija (O2‑A1) */
+const SECTORES = JSON.parse(await readFile(join(raiz, 'datos', 'orbe', 'indice.json'), 'utf8')).sectores.length;
 const tipos = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.rcs': 'application/octet-stream', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain' };
 const servidor = createServer(async (q, r) => {
   try {
@@ -220,7 +222,7 @@ try {
       }));
       return {total:index.sectores.length,ok:datos.every(Boolean),controlado:!!navigator.serviceWorker.controller};
     });
-    ok(offline.total===24 && offline.ok && offline.controlado, 'sin conexión: los 24 sectores JSON y RCS1 completos, no solo los residentes');
+    ok(offline.total===SECTORES && SECTORES > 0 && offline.ok && offline.controlado, `sin conexión: los ${SECTORES} sectores JSON y RCS1 completos, no solo los residentes`);
     // La caché tiene alcance propio, y no captura rutas externas al paquete.
     const nombres=await page.evaluate(()=>caches.keys());
     ok(nombres.some(k=>k.startsWith('run-city-orbe-' + encodeURIComponent(new URL('../../', page.url()).pathname) + '-')), 'caché versionada y separada por alcance');
