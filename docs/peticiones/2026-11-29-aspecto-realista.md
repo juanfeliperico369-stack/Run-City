@@ -51,6 +51,7 @@
 | A‑R5 | Los detalles de fachada como piezas (toldos, letreros, rejas), cuando lleguen sus fichas (E‑R5) | V2 |
 | A‑R6 | Lo pendiente de `2026-11-28-pako-2.md`: A‑P2 (anticipación y zoom con la velocidad), A‑P3 (el choque que desliza), A‑P4 (el derrape y la inclinación), A‑P5 (la utilería que sale volando), A‑P7 (la música por capas) y A‑P8 (el mapa en espejo) | Claude B, Gemini |
 | A‑R7 | Los niveles de detalle de los edificios lejanos, para que la maqueta quepa en el presupuesto | E‑P1, V10 |
+| A‑R8 | Que los carros de `VidaUrbana` sigan la vía pegada al relieve, como el jugador. Hoy van por la rasante recta: en Orbe el relieve la supera como mucho 0,10 m en el centro de las vías, pero algo más en los carriles laterales de las lomas | V6 |
 
 ## Para el autor
 
