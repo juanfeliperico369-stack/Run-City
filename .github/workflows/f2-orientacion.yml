@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: juanfeliperico369-stack/motorcity
-          ref: 3c357445800f33c8177cc588288005d787696bd4
+          ref: ca7897da7b0d5a5951b3a0ba3981224f2f253950
           path: motorcity-candidato
           persist-credentials: false
       - name: Exportar con la herramienta oficial y comprobar

@@ -7,3 +7,6 @@ Motor candidato fijado por SHA `3c357445800f33c8177cc588288005d787696bd4` en el 
 
 ## Exportación del motor candidato
 La rama #42 incorpora los 10 cambios de src del SHA 3c357445800f33c8177cc588288005d787696bd4 mediante copia exacta y la reubicación de Three.js que usa traer-motor.mjs. No hay edición manual de lógica en motor/. Se regeneran las huellas SHA-256 y la CI cotejará todos los hashes (56 archivos) con una exportación limpia del SHA fijado. El candidato ya empaqueta el motor nuevo; main no se modifica hasta CI completa. El marco norte correcto permanece optativo en juego/orbe/. Firma Eón.
+
+## Seguimiento técnico
+Motor actualizado a ca7897da7b0d5a5951b3a0ba3981224f2f253950 (selección visible con telemetría y prueba de frenado sin invasión; 56 archivos). Run City incorpora arranque ES5 con aviso WebView, ciclo de vida de registros y dependencias viales, y frontera territorial compartida en cámara principal. Android API35 había pasado con motor anterior; API24 pendiente. Se requiere CI del SHA nuevo antes de considerar integración. Firma Eón.

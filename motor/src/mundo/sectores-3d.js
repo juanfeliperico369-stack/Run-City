@@ -274,6 +274,7 @@ export class MundoSectores {
        (render/fachadas.js) y los árboles. La ciclorruta es de asfalto rojizo, como en Medellín (no de un color de juguete). */
     this.materiales={suelo:aplicarSuelo(new THREE.MeshStandardMaterial({color:0x6f7d4e,roughness:1})),vial:aplicarVias(new THREE.MeshStandardMaterial({color:0x4a4c50,roughness:.92})),ciclovia:aplicarVias(new THREE.MeshStandardMaterial({color:0x8a4a3c,roughness:.9}),{ciclovia:true}),edificio:aplicarFachadas(new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.85})),arbol:new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.95,flatShading:true})};
     this.paletas=paletas;this.materialesZona=new Map();this.lotes=new Map();this.versiones=new Map();this.secuencia=0;this.visibles=[];this.cola=[];this.errores=[];this.omisiones=[];this.faltantes=[];this.sucio=true;this.cerrado=false;
+    this.recortados=null;this.seleccionVisible={modo:'sin-seleccion',candidatos:null,seleccionados:0,recortados:null,completa:null};
     const {alCargar,alExpulsar,...opts}=opcionesCarga;
     this.revision=0; // sube con cada sector que entra o sale: el juego compara un número en vez de armar una firma cada cuadro
     this.cargador=new CargadorSectores({...opts,catalogo:indice.sectores,alCargar:(id,s)=>{this.versiones.set(id,++this.secuencia);this.revision++;this.sucio=true;alCargar?.(id,s);},alExpulsar:(id,s)=>{this.versiones.delete(id);this.revision++;this.sucio=true;alExpulsar?.(id,s);}});
@@ -283,16 +284,18 @@ export class MundoSectores {
     const t=this.indice.tamano_m;
     // Lo visible, del más cercano al más lejano, mientras quepa con sus dependencias en la caché del cargador: con la cámara
     // de lejos el radio crece, y los sectores más lejanos esperan en vez de romper la carga (this.recortados los cuenta).
-    let ids;
-    if(visibles)ids=[...new Set(visibles)].sort();
+    let ids,seleccion;
+    if(visibles){ids=[...new Set(visibles)].sort();seleccion={modo:'explicita',candidatos:null,seleccionados:ids.length,recortados:null,completa:null};}
     else{
       const dist=s=>{const b=celda(s,t);return Math.hypot(Math.max(b[0]-x,0,x-b[2]),Math.max(b[1]-z,0,z-b[3]));};
       const cand=this.indice.sectores.map(s=>[s,dist(s)]).filter(([,d])=>d<=radioVisible).sort((a,b)=>a[1]-b[1]||a[0].id.localeCompare(b[0].id));
       const elegidos=new Set(),tope=this.cargador.tope;ids=[];
       for(const [s] of cand){const nuevos=[s.id,...(s.dependencias||[])].filter(d=>!elegidos.has(d));if(elegidos.size+nuevos.length>tope)continue;for(const d of nuevos)elegidos.add(d);ids.push(s.id);}
-      this.recortados=cand.length-ids.length;ids.sort();
+      ids.sort();const recortados=cand.length-ids.length;
+      seleccion={modo:'radio',candidatos:cand.length,seleccionados:ids.length,recortados,completa:recortados===0};
     }
     this.cargador.actualizar({x,z,rumbo,radio,visibles:ids});
+    this.seleccionVisible=seleccion;this.recortados=seleccion.recortados;
     if(ids.join('\0')!==this.visibles.join('\0')){this.visibles=ids;this.sucio=true;}
   }
   _planificar(){
@@ -440,7 +443,7 @@ export class MundoSectores {
   }
   estado(){
     const carga=this.cargador.estado(),l=[...this.lotes.values()];
-    return {carga,visibles:[...this.visibles],faltantesDatos:[...this.faltantes],pendientesLotes:this.cola.length,lotes:l.length,vertices:l.reduce((n,v)=>n+v.vertices,0),triangulos:l.reduce((n,v)=>n+v.triangulos,0),bytesGeometria:l.reduce((n,v)=>n+v.bytes,0),omisiones:this.omisiones.map(o=>({...o})),errores:this.errores.map(e=>({...e})),listo:!this.cerrado&&!this.sucio&&!carga.fatal&&!carga.faltantes.length&&!this.faltantes.length&&!this.cola.length&&!this.errores.length&&!this.omisiones.length};
+    return {carga,visibles:[...this.visibles],seleccionVisible:{...this.seleccionVisible},faltantesDatos:[...this.faltantes],pendientesLotes:this.cola.length,lotes:l.length,vertices:l.reduce((n,v)=>n+v.vertices,0),triangulos:l.reduce((n,v)=>n+v.triangulos,0),bytesGeometria:l.reduce((n,v)=>n+v.bytes,0),omisiones:this.omisiones.map(o=>({...o})),errores:this.errores.map(e=>({...e})),listo:!this.cerrado&&!this.sucio&&!carga.fatal&&!carga.faltantes.length&&!this.faltantes.length&&!this.cola.length&&!this.errores.length&&!this.omisiones.length};
   }
   cerrar(){
     if(this.cerrado)return;

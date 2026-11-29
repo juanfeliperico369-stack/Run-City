@@ -1,7 +1,7 @@
 {
  "motor": "Motor City 6 (motor-v6)",
- "commit": "3c35744",
- "traido": "2026-11-29T07:30:59Z",
+ "commit": "ca7897d",
+ "traido": "2026-11-29T08:00:57Z",
  "three": "0.170.0",
  "archivos": {
   "src/camara.js": "b74e988055a1f0905e135fdd93934c7b1fb0345172c0163157ff9880a3a06e38",
@@ -31,7 +31,7 @@
   "src/mundo/generico.js": "bbce3f7aac7ba7ccf419b9b3ed7ac5fdf112fd5842a080e02cca47217c4556d2",
   "src/mundo/marco-territorial.js": "ad535a9c937de781d08272d8fab6881d42928c77ce0ad9e194af78e4db0d0ed5",
   "src/mundo/red-ciclo.js": "4a842ef1bf2adb188da55b8b916c244b51f303dc3601c7e0d82506786cb0082e",
-  "src/mundo/sectores-3d.js": "ff613e7d294c6e4360f051d67da8c7521de5e616bf04c9f92fd5265b583be696",
+  "src/mundo/sectores-3d.js": "6699ebe35274a28b6c75dd273c421d97fe60790b2033b4e043db3796f25056e4",
   "src/mundo/sectores.js": "0871496b871387ae803dc4b3f5d2b510ea19f86def11d50ba1a2affc5ddfbd3c",
   "src/mundo/superficie.js": "2e59a5d53b3df9a4dd3ba9c9e6ae888c13d55cc02f3921fca9e82df64c2131ab",
   "src/mundo/trabajador-sectores.js": "a5790205d92cfcbc066133df15ada1690d6d937d093c904d7e118b2f7ad0bef7",
