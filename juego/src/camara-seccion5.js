@@ -7,6 +7,15 @@
    - yaw: hacia dónde mira la cámara, con la convención del juego (adelante en el sector = (−sen yaw, cos yaw));
    - orbitarManual, ajustarZoom y centrar: los gestos y el botón ◎; entrarCarrera y salirCarrera: la persecución del § 6;
    - los edificios armados son sus obstáculos (el brazo nunca entra a un edificio). */
+/* las perspectivas que se cambian mientras se juega (el pedido del autor del 28‑nov, con PAKO 2 como norte): son puntos del
+   mismo acercamiento de la cámara única (el pellizco y la rueda siguen libres entre ellas). Con el perfil del § 5 del motor:
+   Maqueta ≈ 66 m a 56° (la vista de pájaro, por defecto), Justa = 36 m a 50° y Rumbo cercano ≈ 15 m a 35°. */
+export const PERSPECTIVAS = Object.freeze([
+  Object.freeze({ id: 'maqueta', nombre: 'Maqueta (vista de pájaro)', zoom: 0.18 }),
+  Object.freeze({ id: 'justa', nombre: 'Justa', zoom: 0.36 }),
+  Object.freeze({ id: 'cercano', nombre: 'Rumbo cercano', zoom: 0.69 })
+]);
+
 export class CamaraSeccion5 {
   constructor({ Camara, aplicarPose, Obstaculos, camara3, terreno, aspecto }) {
     this.obst = new Obstaculos();
@@ -40,7 +49,13 @@ export class CamaraSeccion5 {
   get blanco() { return this.motor.blanco; }
   orbitarManual(giro = 0, inclinar = 0) { if (giro) this.motor.girar(giro); if (inclinar) this.motor.inclinar(inclinar); }
   ajustarZoom(d) { this.motor.acercar(d); }
-  centrar() { this.motor.centrar(); }
+  centrar() { this.motor.centrar(); if (this.iPersp != null) this.motor.fijarZoom(PERSPECTIVAS[this.iPersp].zoom); }
+  /* una perspectiva por su id, o la siguiente ('siguiente'); devuelve la elegida */
+  perspectiva(id = 'siguiente') {
+    const i = id === 'siguiente' ? ((this.iPersp ?? 0) + 1) % PERSPECTIVAS.length : Math.max(0, PERSPECTIVAS.findIndex(p => p.id === id));
+    this.iPersp = i; this.motor.fijarZoom(PERSPECTIVAS[i].zoom); return PERSPECTIVAS[i];
+  }
+  get perspectivaActual() { return this.iPersp == null ? null : PERSPECTIVAS[this.iPersp].id; }
   alEntrarCarrera() { this.enCarrera = true; this.motor.entrarCarrera(); }
   alSalirCarrera() { this.enCarrera = false; this.motor.salirCarrera(); }
   estado() { return this.motor.estado(); }

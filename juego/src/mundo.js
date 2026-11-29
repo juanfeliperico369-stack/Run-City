@@ -147,6 +147,33 @@ export class MundoOrbe {
   }
   _celda(x, zs) { return Math.floor(x / 40) * 1000 + Math.floor(zs / 40); }
   _agregar(rej, obj, x0, z0, x1, z1) { for (let i = Math.floor(x0 / 40); i <= Math.floor(x1 / 40); i++) for (let j = Math.floor(z0 / 40); j <= Math.floor(z1 / 40); j++) { const k = i * 1000 + j; let l = rej.get(k); if (!l) rej.set(k, l = []); l.push(obj); } }
+  /* la red vial cargada como grafo: los nodos (id → [x, z]) y, por nodo, sus tramos hacia los vecinos con sus puntos */
+  grafoVial() {
+    const ady = new Map(), pos = new Map();
+    for (const s of this.datos.values()) for (const t of s.tramos) {
+      if (t.red !== 'vial' || !t.desde || !t.hasta || t.puntos.length < 2) continue;
+      let L = 0; for (let i = 1; i < t.puntos.length; i++) L += Math.hypot(t.puntos[i][0] - t.puntos[i - 1][0], t.puntos[i][1] - t.puntos[i - 1][1]);
+      pos.set(t.desde, t.puntos[0]); pos.set(t.hasta, t.puntos[t.puntos.length - 1]);
+      for (const [u, v, pts] of [[t.desde, t.hasta, t.puntos], [t.hasta, t.desde, [...t.puntos].reverse()]]) { if (!ady.has(u)) ady.set(u, []); ady.get(u).push({ v, L, pts }); }
+    }
+    return { ady, pos };
+  }
+  /* la ruta por las vías (A*) de [x, z] a [x, z]: los puntos a seguir, o null si no hay camino por lo cargado */
+  rutaVial(a, b) {
+    const { ady, pos } = this.grafoVial();
+    const cerca = q => { let m = null, d = Infinity; for (const [id, p] of pos) { const k = Math.hypot(p[0] - q[0], p[1] - q[1]); if (k < d) { d = k; m = id; } } return m; };
+    const ini = cerca(a), fin = cerca(b); if (!ini || !fin) return null;
+    const P = pos.get(fin), h = id => Math.hypot(pos.get(id)[0] - P[0], pos.get(id)[1] - P[1]);
+    const g = new Map([[ini, 0]]), de = new Map(), abiertos = new Set([ini]);
+    while (abiertos.size) {
+      let u = null, f = Infinity; for (const id of abiertos) { const k = g.get(id) + h(id); if (k < f) { f = k; u = id; } }
+      if (u === fin) break; abiertos.delete(u);
+      for (const e of ady.get(u) || []) { const ng = g.get(u) + e.L; if (ng < (g.get(e.v) ?? Infinity)) { g.set(e.v, ng); de.set(e.v, { u, pts: e.pts }); abiertos.add(e.v); } }
+    }
+    if (ini !== fin && !de.has(fin)) return null;
+    const camino = []; let c = fin; while (c !== ini) { const s = de.get(c); camino.unshift(...s.pts.slice(1)); c = s.u; }
+    camino.unshift(pos.get(ini)); camino.push(b); return camino;
+  }
   /* los edificios ya armados, una vez cada uno (los obstáculos de la cámara del motor); nObs cambia cuando llegan más */
   edificios() { const vistos = new Set(), out = []; for (const l of this.rejObs.values()) for (const o of l) if (!vistos.has(o)) { vistos.add(o); out.push(o); } return out; }
   *_cerca(rej, x, zs, r = 0) { const vistos = new Set(); for (let i = Math.floor((x - r) / 40); i <= Math.floor((x + r) / 40); i++) for (let j = Math.floor((zs - r) / 40); j <= Math.floor((zs + r) / 40); j++) { const l = rej.get(i * 1000 + j); if (l) for (const o of l) if (!vistos.has(o)) { vistos.add(o); yield o; } } }

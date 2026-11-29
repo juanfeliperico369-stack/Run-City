@@ -85,6 +85,30 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - **Cuarta pasada: PAKO 2, la referencia que pidió el autor** (su video del 28‑nov). La ficha completa está en `docs/referencias/pako-2.md`: qué es, cómo se juega, lo poco conocido, qué se toma y qué no (sala limpia, todo público) y tres decisiones para el autor. Se suma a «Las del autor» en `docs/REFERENCIAS.md`. Ya en el juego:
     - **el manejo «Avanza solo»** (Ajustes → Manejo): se avanza solo, se gira tocando la mitad izquierda o la derecha de la pantalla y los dos lados a la vez frenan; en la carrera, los toques cambian de carril. También está «Manubrio», el esquema del motor. «Libre» sigue por defecto;
     - **Ajustes abiertos desde la pausa vuelven a la pausa** al cerrarse; antes el juego quedaba quieto y sin panel. La prueba del navegador lo comprueba y maneja «Avanza solo» con toques reales.
+  - **Quinta pasada: las decisiones del autor sobre PAKO 2** (`docs/peticiones/2026-11-28-pako-2.md`):
+    - **el botón ⏩ de avance automático** (tecla F, RB del mando): se avanza solo y la palanca dirige; al apagarlo, frena solo. Se conservan los tres manejos (libre, manubrio y avanza solo) y llegan **los mandos** (Gamepad API, mapeo estándar);
+    - **las perspectivas** que se cambian jugando (🎥, tecla K, Y del mando): *Maqueta*, la vista de pájaro y la de arranque (~66 m a 56°); *Justa* (36 m a 50°) y *Rumbo cercano* (~15 m a 35°). El pellizco y la rueda siguen libres, y el **Modo Postal** sale desde la pausa: sin interfaz y con la cámara a mano;
+    - **la Racha editorial** (`juego/src/racha.js` y `contenido/run-city/racha-editorial.json`), un modo agregado que se abre con «Racha» en la portada:
+      - se recoge en un aro azul y se entrega en uno dorado, con aros 3D, columnas de luz y una flecha que flota (nada pintado en el suelo);
+      - después de cada entrega se elige 1 de 2 mejoras;
+      - luego se asegura en el buzón verde o se encadena (×1,5, ×2, ×3) contra el reloj de cierre de edición, y el récord se guarda en el celular;
+      - los puntos se eligen **por la distancia de camino** (Dijkstra sobre la red vial): en línea recta, un buzón a 100 m quedaba del otro lado de un canal;
+    - **la investigación de Gemini**, guardada tal como llegó (`docs/referencias/pako-2-gemini.md`) y reconciliada con las reglas del autor (`pako-2.md` § 6). Las peticiones nuevas para Claude A, Claude B y Eón están en `docs/peticiones/` y se anuncian en `docs/RELEVOS.md`;
+    - **arreglos:**
+      - los relojes (la racha y M‑03/M‑05) contaban el tiempo de dibujo y en un celular lento corrían más rápido que el repartidor; ahora cuentan el tiempo de la física;
+      - la prueba ya no se queda esperando cuando el repartidor encuentra una página perdida: la cierra, como haría una persona;
+    - **pruebas:** la del navegador recorre las perspectivas, el avance automático, un mando, la racha completa y el Modo Postal. En la racha la maneja un piloto en «Avanza solo» que sigue la ruta por las calles. Pasó 3 de 3 seguidas.
+  - **Sexta pasada: pulido de alineaciones y proporciones, y flexibilidad** (pedido del autor del 28‑nov, con lo que señalaron el Claude A en su quinta revisión y la G‑7 de Eón):
+    - **la portada:**
+      - la cámara no estaba puesta mientras el juego esperaba en la portada, y la isla se veía diminuta; ahora arranca sobre el Kilómetro Cero y gira despacio;
+      - los cuatro botones van en 2 × 2, alineados (antes se partían 3 + 1);
+      - el aviso de girar el celular asomaba bajo el panel; ahora sale una vez, ya jugando, con los avisos del juego;
+    - **la interfaz, medida en cada pantalla y en las dos orientaciones:**
+      - en horizontal, el diálogo se montaba sobre la misión y los avisos; ahora va abajo al centro, entre la palanca y los botones, y el centro queda libre;
+      - el diálogo y la misión son más compactos, y mientras alguien habla la misión queda en su nombre;
+      - el espacio libre subió de 64,5 a 67 % en vertical con diálogo (~71 % sin el aviso temporal) y de 64 a 68–69 % en horizontal. La meta de G‑5 (72 y 76 %) todavía no se alcanza en horizontal, porque el grupo de botones ocupa casi media altura;
+    - **flexibilidad (Ajustes):** el tamaño de la interfaz (compacta, normal, grande o muy grande), la sensibilidad y el sentido de la cámara, la perspectiva al empezar y el avance automático al subir a un vehículo. Los anchos de pantalla se dividen por la escala, así que nada se sale ni se descentra: a 1,3, el ✕ de Ajustes quedaba fuera de la pantalla. Los botones de cámara pasan a 48 px para que a 0,92 sigan midiendo 44 o más. La prueba del navegador audita la portada en las tres escalas;
+    - **el movimiento:** se queda en `pasoArcade` y no pasa a `moverArcade` todavía. `moverArcade` recorta la velocidad de un golpe al soltar «correr», y su giro (+1 baja el rumbo) solo es a la derecha en el mundo en espejo del motor. Detalle en el buzón para el Claude A.
 - **Qué se probó** (`node juego/pruebas/todo.mjs`, y en la CI `.github/workflows/juego.yml`):
   - el contenido coincide con Run Scooter y no nombra marcas ni IA; los modelos a escala real (el repartidor mide 1,73 m con el casco) y sus ruedas giran v·dt/r;
   - la sensación del § 12: la bici llega a tope en 1,80 s, a pie en 0,25 s, frena en 0,70 s, rueda hasta parar en 1,37 s y gira 90° en 0,50 s;
