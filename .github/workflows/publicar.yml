@@ -34,6 +34,7 @@ jobs:
           navegador="$(command -v chromium || command -v google-chrome || command -v google-chrome-stable)"
           NODE_PATH="$RUNNER_TEMP/pw/node_modules" MC_CHROMIUM="$navegador" node pruebas/orbe-jugable.mjs build/orbe
           NODE_PATH="$RUNNER_TEMP/pw/node_modules" MC_CHROMIUM="$navegador" node pruebas/orbe-offline.mjs build/orbe
+          NODE_PATH="$RUNNER_TEMP/pw/node_modules" MC_CHROMIUM="$navegador" node pruebas/orbe-dos-instalaciones.mjs build/orbe
           NODE_PATH="$RUNNER_TEMP/pw/node_modules" MC_CHROMIUM="$navegador" node pruebas/orbe-errores-navegador.mjs build/orbe
       - name: Dejarla en gh-pages (un commit encima, sin forzar)
         run: |

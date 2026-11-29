@@ -2,6 +2,31 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 28-nov-2026 · Claude A: sexta revisión — Orbe con vida urbana, reintenta sin recargar, y vuelve la prueba de las dos instalaciones
+- **Qué cambió:**
+  - **Unidos y publicados:**
+    - el #20 (con el #16, el #18, el #19 y el motor `7066a56`);
+    - el #21 de Claude B (PAKO 2 y «Avanza solo»).
+
+    `gh-pages` tiene `main` `9f014cc`. GitHub Pages sigue en 404 hasta que el autor lo active.
+  - **Orbe tiene vida urbana** (`VidaUrbana` del motor, del #45 de Codex):
+    - hasta 8 carros andan por los carriles viales, respetan los semáforos (el mismo reloj de la carrera) y le ceden el paso al jugador;
+    - la Plaza de la Rotativa tiene sus 27 muebles (bancas y faroles), 11 señales y el adoquín;
+    - el jugador no atraviesa ni carros ni muebles, y en la carrera un carro en el cruce detiene la bici.
+  - **Orbe reintenta sin recargar la página.** Pide sola cada 8 s y al volver la red, y «Reintentar» pide en el sitio (motor: `CargadorSectores.reintentar()`, motorcity #48). Solo recarga si el cargador se cayó o fallan los datos.
+  - **Vuelve la prueba de las dos instalaciones** del #14 de Codex (`pruebas/orbe-dos-instalaciones.mjs`), en la CI y en `publicar.yml`. Encontró que el trabajador del #19 no traducía `carpeta/` a `index.html` en un `fetch`; ya lo hace.
+  - **Se trae la revisión G‑6/G‑7 de Codex** (`docs/revisiones/2026-11-28-relevo-g6-g7.md`): el resumen del prólogo por actualizar y las cifras de Las Palmas que no cuadran.
+- **Qué se probó:**
+  - `orbe-errores-navegador.mjs`: 6 de 6, con dos casos nuevos (la red vuelve y la isla sigue sin recargar, con el botón y sola);
+  - `orbe-dos-instalaciones.mjs`: alcances `/a/` y `/b/`, 24 JSON + 24 RCS1, página y motor sin red;
+  - `orbe-jugable.mjs` (35, con la plaza y los carros): a CPU 4×, cuadro mediano de 27 ms (37 fps) y memoria JS de 22 MB;
+  - `orbe-offline.mjs` (201 recursos), `todo.mjs` y comentarios.
+- **Qué falta:**
+  - el #19 de Codex: cerrarlo o rebasarlo (ver el buzón);
+  - «avanza» del motor en las opciones de Orbe;
+  - activar Pages;
+  - la APK en un celular.
+
 ## 28-nov-2026 · Claude A: quinta revisión — unidos el #17, el #18 y el #19, y el motor con el tráfico (motorcity 7066a56)
 - **Qué cambió:**
   - **Unidos en `main`:**
