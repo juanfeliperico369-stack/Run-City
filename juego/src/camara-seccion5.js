@@ -1,7 +1,7 @@
 /* Run City · la cámara única del § 5 del motor (motor/src/camara/camara.js, del Claude A) con la interfaz que ya usa el juego.
    El motor trabaja en coordenadas de escena (x, y, z) con el rumbo 0 hacia +z; el juego, en las del sector (x, z al norte)
    con el rumbo 0 al norte, y dibuja el norte en −z para que el mapa no quede al revés (como en un espejo). Aquí se traduce:
-   z de escena = −z del sector y rumbo del motor = π − rumbo del sector.
+   z de escena = −z del sector. Con MarcoTerritorial el motor conserva datos y convierte al render; la ruta antigua se conserva sólo para versiones sin el módulo.
    - paso(dt, e): un paso fijo de la cámara siguiendo al jugador (e: x, z, y, rumbo y velocidad en el sector);
    - dibujar(alfa): pone la pose interpolada en la cámara de Three.js (aplicarPose) y devuelve la pose;
    - yaw: hacia dónde mira la cámara, con la convención del juego (adelante en el sector = (−sen yaw, cos yaw));
@@ -17,13 +17,15 @@ export const PERSPECTIVAS = Object.freeze([
 ]);
 
 export class CamaraSeccion5 {
-  constructor({ Camara, aplicarPose, Obstaculos, camara3, terreno, aspecto }) {
+  constructor({ Camara, aplicarPose, Obstaculos, MarcoTerritorial = null, camara3, terreno, aspecto }) {
     this.obst = new Obstaculos();
-    this.motor = new Camara({ colisiones: this.obst, terreno: (x, zEscena) => terreno(x, -zEscena), aspecto });
+    // El motor nuevo recibe el territorio sin reflejar; sólo su adaptador convierte la pose a Three.
+    this.marco=MarcoTerritorial?new MarcoTerritorial({norteCorrecto:true}):null;
+    this.motor = new Camara({ colisiones: this.obst, terreno: this.marco?terreno:(x,zEscena)=>terreno(x,-zEscena), aspecto, norteCorrecto:!!this.marco });
     Object.assign(this, { cam: camara3, aplicarPose, yaw: 0, pausaManualSeg: 0, _rev: -1, _colocada: false, enCarrera: false });
   }
   objetivo(e) {
-    const o = { x: e.x, y: e.y, z: -e.z, rumbo: Math.PI - e.rumbo, rapidez: Math.max(0, e.velocidad || 0) };
+    const o = { x: e.x, y: e.y, z: this.marco?e.z:-e.z, rumbo: this.marco?e.rumbo:Math.PI-e.rumbo, rapidez: Math.max(0, e.velocidad || 0) };
     if (this.enCarrera) o.rumboVia = o.rumbo;
     return o;
   }
@@ -31,7 +33,7 @@ export class CamaraSeccion5 {
   obstaculosDe(mundo) {
     const rev=mundo.revisionObs??mundo.nObs;
     if (rev === this._rev) return; this._rev=rev; this.obst.limpiar();
-    for (const o of mundo.edificios()) this.obst.agregar({ id: o.id, huella: o.huella.map(([x, z]) => [x, -z]), base_m: o.base, altura_m: o.alto });
+    for (const o of mundo.edificios()) this.obst.agregar({ id: o.id, huella: this.marco?o.huella:o.huella.map(([x,z])=>[x,-z]), base_m: o.base, altura_m: o.alto });
   }
   set aspecto(a) { this.motor.aspecto = a; }
   paso(dt, e) {
@@ -40,15 +42,15 @@ export class CamaraSeccion5 {
   }
   colocar(e) { this.motor.colocar(this.objetivo(e)); this._colocada = true; }
   dibujar(alfa) {
-    const pose = this.motor.pose(alfa); this.aplicarPose(this.cam, pose);
-    const dx = pose.blanco.x - pose.ojo.x, dzSector = -(pose.blanco.z - pose.ojo.z);
-    if (Math.hypot(dx, dzSector) > 1e-3) this.yaw = Math.atan2(-dx, dzSector);
-    return pose;
+    const pose = this.motor.pose(alfa); this.aplicarPose(this.cam, pose, this.marco?{marco:this.marco}:undefined);
+    const dx=pose.blanco.x-pose.ojo.x,dzSector=(this.marco?1:-1)*(pose.blanco.z-pose.ojo.z);
+    if(Math.hypot(dx,dzSector)>1e-3)this.yaw=Math.atan2(-dx,dzSector);
+    return this.marco?{...this.marco.pose(pose),oclusion:this.marco.oclusion(pose.oclusion)}:pose;
   }
   get zoom() { return this.motor.zoom; }
   get zoomObj() { return this.motor.zoomObj; }
-  get blanco() { return this.motor.blanco; }
-  orbitarManual(giro = 0, inclinar = 0) { if (giro) this.motor.girar(giro); if (inclinar) this.motor.inclinar(inclinar); }
+  get blanco() { return this.marco&&this.motor.blanco?this.marco.punto(this.motor.blanco):this.motor.blanco; }
+  orbitarManual(giro = 0, inclinar = 0) { if (giro) this.motor.girar(this.marco?-giro:giro); if (inclinar) this.motor.inclinar(inclinar); }
   ajustarZoom(d) { this.motor.acercar(d); }
   centrar() { this.motor.centrar(); if (this.iPersp != null) this.motor.fijarZoom(PERSPECTIVAS[this.iPersp].zoom); }
   /* una perspectiva por su id, o la siguiente ('siguiente'); devuelve la elegida */
@@ -59,5 +61,5 @@ export class CamaraSeccion5 {
   get perspectivaActual() { return this.iPersp == null ? null : PERSPECTIVAS[this.iPersp].id; }
   alEntrarCarrera() { this.enCarrera = true; this.motor.entrarCarrera(); }
   alSalirCarrera() { this.enCarrera = false; this.motor.salirCarrera(); }
-  estado() { return this.motor.estado(); }
+  estado() { const e=this.motor.estado(); return this.marco?{...e,guinada:this.marco.rumbo(e.guinada),marcoTerritorial:true}:{...e,marcoTerritorial:false}; }
 }

@@ -30,6 +30,7 @@ export async function cargarMotor() {
   const camara = await intentar(hay, ['../../motor/src/camara.js']);
   const camara5 = await intentar(hay, ['../../motor/src/camara/camara.js']);
   const pose5 = camara5 && await intentar(hay, ['../../motor/src/camara/three.js']), geo5 = camara5 && await intentar(hay, ['../../motor/src/camara/geometria.js']);
+  const marco5 = camara5 && await intentar(hay, ['../../motor/src/mundo/marco-territorial.js']);
   const bucle = await intentar(hay, ['../../motor/src/nucleo/bucle.js']);
   const escala = await intentar(hay, ['../../motor/src/nucleo/escala.js', '../../motor/src/escala.js']);
   /* el movimiento arcade del § 12 (fisica/arcade.js): misma firma y mismas fórmulas que el provisional del juego */
@@ -37,7 +38,7 @@ export async function cargarMotor() {
   return {
     Camara: (camara && camara.CamaraCenitalInteligente) || null,
     /* la cámara única del § 5, con lo que necesita para ponerse en Three.js y chocar con los edificios */
-    CamaraSeccion5: camara5 && camara5.Camara && pose5 && pose5.aplicarPose && geo5 && geo5.Obstaculos ? { Camara: camara5.Camara, aplicarPose: pose5.aplicarPose, Obstaculos: geo5.Obstaculos } : null,
+    CamaraSeccion5: camara5 && camara5.Camara && pose5 && pose5.aplicarPose && geo5 && geo5.Obstaculos ? { Camara: camara5.Camara, aplicarPose: pose5.aplicarPose, Obstaculos: geo5.Obstaculos, MarcoTerritorial: marco5?.MarcoTerritorial || null } : null,
     Bucle: (bucle && bucle.Bucle) || BucleProvisional,
     ESCALA: escala && escala.ESCALA,
     pasoArcade: (arcade && arcade.pasoArcade) || null,
