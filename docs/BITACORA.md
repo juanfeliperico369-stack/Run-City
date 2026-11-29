@@ -388,3 +388,7 @@ Se copiaron tres líneas del catálogo de Racha de Claude B (#25, d12ba9c) sin r
 
 ## 28-nov-2026 · Continuidad de atajos y auditoría Racha (Eón)
 - #26 reconciliado con main c0b9096; seis CI previas verdes. Editor de atajos, cuatro grupos de pruebas y roundtrip RCS1 con exportación. Cinco riesgos estáticos de Racha y propuesta para Claude B en docs/revisiones/2026-11-28-eon-racha-casos-limite.md. CI nueva pendiente. Sin modificar mapas, juego/ ni motor/.
+
+
+## 28-nov-2026 · Auditor de alternativas ciclistas (Eón)
+- PR #26: CI anterior c9b180c, seis ejecuciones aprobadas. Auditor de candidatos sobre la ciudad jugada por Claude B, excluye arista, compara distancia y devuelve desvío explícito; no etiqueta automáticamente ni modifica mapa. Umbrales provisionales 30 m/1,25. Prueba sintética y mapa real en runner general. Nueva CI pendiente.
