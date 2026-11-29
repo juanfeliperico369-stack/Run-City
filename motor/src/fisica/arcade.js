@@ -16,7 +16,9 @@ const limitar = (v, min, max) => Math.max(min, Math.min(max, v));
 export function pasoArcade(estado, control, dt, { velocidadMax = 11, pie = false, manejo = 1 } = {}) {
   if (!Number.isFinite(dt) || dt < 0 || !Number.isFinite(velocidadMax) || velocidadMax <= 0 || !Number.isFinite(manejo) || manejo <= 0) throw new RangeError('dt y velocidad máxima inválidos');
   const { x = 0, z = 0, velocidad = 0, rumbo = 0 } = estado;
-  if (![x, z, velocidad, rumbo, control.avance ?? 0, control.giro ?? 0].every(Number.isFinite) || velocidad < 0 || velocidad > velocidadMax) throw new RangeError('Estado o mando inválido');
+  if (![x, z, velocidad, rumbo, control.avance ?? 0, control.giro ?? 0].every(Number.isFinite) || velocidad < 0) throw new RangeError('Estado o mando inválido');
+  /* por encima del máximo (al soltar «correr», al cambiar de vehículo o al bajar una loma) no es un error: baja suave hacia
+     el máximo, sin frenazo (pedido A‑P9 de Claude B) */
   const avance = limitar(control.avance ?? 0, 0, 1), giro = limitar(control.giro ?? 0, -1, 1);
   const objetivo = velocidadMax * avance;
   // Aceleración 1,8 s en ruedas, 0,25 s a pie; freno 0,7 s, rodar 1,35 s.

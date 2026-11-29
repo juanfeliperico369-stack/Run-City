@@ -14,6 +14,7 @@ import { Obstaculos, proyectar } from '../../motor/src/camara/geometria.js';
 import { crearOclusion } from '../../motor/src/render/oclusion.js';
 import { Controles } from '../../motor/src/entrada/controles.js';
 import { ajustesControl } from '../../motor/src/entrada/preferencias.js';
+import { ESQUEMAS } from '../../motor/src/entrada/esquemas.js';
 import { moverArcade, adaptarVelocidad } from '../../motor/src/fisica/arcade.js';
 import { crearRedCiclo } from '../../motor/src/mundo/red-ciclo.js';
 import { candidatoCarrera, iniciarCarrera, posicionCarrera, pasoCarrera } from '../../motor/src/fisica/carrera.js';
@@ -22,6 +23,7 @@ import { crearAmbiente } from '../../motor/src/mundo/ambiente.js';
 import { SonidoRodar } from '../../motor/src/sonido/rodar.js';
 import { guardian } from '../../motor/src/sonido/guardian.js';
 import { Calidad } from '../../motor/src/nucleo/calidad.js';
+import { crearIluminacion } from '../../motor/src/render/iluminacion.js';
 import { VEHICULOS, perfilVehiculo, radioVehiculo, admiteCarrera, conMotor, aPie } from './vehiculos.js';
 import { crearGaraje } from './garaje-3d.js';
 import { partida } from './partida.js';
@@ -32,6 +34,7 @@ import { muestraVial } from '../../motor/src/fisica/trafico.js';
 const $ = id => document.getElementById(id);
 const SALIDA = Object.freeze({ x: 1350, z: 1110, rumbo: 0 });   // el Kilómetro Cero, de frente a la sede de EMSAY (diseño G-0: su fachada está 40 m al norte)
 const LUCES = { verde: 'Verde: sigue', ambar: 'Ámbar: frena', rojo: 'Rojo: espera', ninguno: '' };
+const NOMBRE_ESQUEMA = { directo: 'directo', manubrio: 'manubrio', avanza: 'avanza solo' };
 
 export async function iniciar({ datos }) {
   const base = datos instanceof URL ? datos : new URL(datos, location.href);
@@ -46,15 +49,28 @@ export async function iniciar({ datos }) {
   /* ---- el dibujo ---- */
   const renderer = new THREE.WebGLRenderer({ canvas: $('cv'), antialias: false, powerPreference: 'high-performance' });
   /* el regulador de calidad: si los cuadros van lentos, se dibuja con menos píxeles (nunca se toca la fluidez del juego) */
-  const calidad = new Calidad({ maximo: Math.min(1.5, devicePixelRatio || 1), alCambiar: v => { renderer.setPixelRatio(v); renderer.setSize(innerWidth, innerHeight, false); } });
+  /* las sombras van con la resolución: de 2048 con la máxima, de 1024 al bajar, y ninguna si el celular no da más */
+  const nivelLuz = v => (v >= 1 ? 'alta' : v >= 0.75 ? 'media' : 'baja');
+  let luz = null;
+  const calidad = new Calidad({ maximo: Math.min(1.5, devicePixelRatio || 1), alCambiar: v => { renderer.setPixelRatio(v); renderer.setSize(innerWidth, innerHeight, false); luz?.calidad(nivelLuz(v)); } });
   renderer.setPixelRatio(calidad.valor);
-  const escena = new THREE.Scene(); escena.background = new THREE.Color(0xaecbd7); escena.fog = new THREE.Fog(0xaecbd7, 300, 950);
-  escena.add(new THREE.HemisphereLight(0xfff6df, 0x717d83, 2.1));
-  const sol = new THREE.DirectionalLight(0xffecd1, 2.1); sol.position.set(110, 145, 75); escena.add(sol);
+  /* la luz del motor (render/iluminacion.js): el sol con sombras que siguen al jugador, el rebote del cielo y el suelo, el tono
+     fílmico, la niebla del aire y el cielo con degradado */
+  const escena = new THREE.Scene();
+  luz = crearIluminacion({ renderer, escena }); luz.calidad(nivelLuz(calidad.valor));
+  /* la calidad a gusto del jugador (flexibilidad, pedido del autor): automática (el regulador decide), o fija en alta
+     (sombras de 2048), media (1024) o baja (sin sombras y menos resolución); se recuerda en este celular */
+  const CALIDADES = [null, 'alta', 'media', 'baja'], RESOLUCION = { alta: Math.min(1.5, devicePixelRatio || 1), media: 1, baja: 0.7 };
+  let calidadFija = null; try { calidadFija = CALIDADES.includes(localStorage.getItem('run-city.calidad')) ? localStorage.getItem('run-city.calidad') : null; } catch { /* sin almacenamiento */ }
+  const fijarCalidad = c => {
+    calidadFija = c; try { if (c) localStorage.setItem('run-city.calidad', c); else localStorage.removeItem('run-city.calidad'); } catch { /* sin almacenamiento */ }
+    renderer.setPixelRatio(c ? RESOLUCION[c] : calidad.valor); renderer.setSize(innerWidth, innerHeight, false);
+    luz.calidad(c || nivelLuz(calidad.valor));
+  };
+  if (calidadFija) fijarCalidad(calidadFija);
   const oc = crearOclusion(THREE);
   const mundo = new MundoSectores({ indice, paletas: colores, opcionesCarga: { baseURL: base, preferirBinario: true, tope: 24, concurrencia: 2 }, generico: genericoDeOrbe(ambiente),   /* la isla entera: 24 sectores de ~5 KB */
     alCrearMalla: (tipo, malla) => { if (tipo === 'edificio') oc.fantasma(malla); } });
-  mundo.materiales.ciclovia.color.set(0xe76f51); mundo.materiales.vial.color.set(0x4f555c);
   escena.add(mundo.raiz, crearAmbiente(ambiente, topologia));
   /* ---- la vida urbana del motor (Codex, #45): carros por los carriles viales, que respetan los semáforos (el mismo reloj
      de la carrera) y le ceden el paso al jugador; las bancas, los faroles, las señales y el adoquín de la Plaza de la
@@ -71,9 +87,11 @@ export async function iniciar({ datos }) {
   let modo = 0, estado = { ...SALIDA, velocidad: 0, w: 0 }, anterior = { ...estado }, y = 15, yAnterior = 15;
   const previa = guardado.leer();
   if (previa) { estado = { x: previa.x, z: previa.z, rumbo: previa.rumbo, velocidad: 0, w: 0 }; anterior = { ...estado }; modo = Math.max(0, ids.indexOf(previa.vehiculo)); }
-  let distanciaUltima = previa?.distancia || 0, crucesUltimos = previa?.cruces || 0, porValidar = !!previa;
+  let distanciaUltima = previa?.distancia || 0, crucesUltimos = previa?.cruces || 0, porValidar = !!previa, salidaCarrera = null;
   const V = () => VEHICULOS[modo];
   const avatar = new THREE.Group(); let modelo = garaje.get(V().id); avatar.add(modelo); escena.add(avatar);
+  const conSombra = o => o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+  conSombra(avatar); if (vida) conSombra(vida.raiz);
   let vuelo = 0, velVertical = 0, impulsos = 4, carrera = null, rama = null, choques = 0, listo = false, jugo = false, primerSuelo = true, estadoMundo = { listo: false };
 
   /* ---- la cámara, con los edificios cargados como obstáculos ---- */
@@ -133,10 +151,12 @@ export async function iniciar({ datos }) {
     if (!listo || mundo.cargador.fatal) { estado = { ...estado, velocidad: 0 }; cam.paso(dt, objetivo()); return; }
     const frenar = frenoTactil || (c.accion && !aPie(V()));
     if (carrera) {
-      /* la carrera de Run Scooter sobre la ciclorruta real: la palanca de lado cambia de carril (a la derecha de la pantalla) */
-      const k = pasoCarrera(red, carrera, { lateral: -(c.vector?.x || 0), freno: frenar || (c.vector?.y || 0) < -0.5, rama }, dt, perfilVehiculo(V()), bucle.t);
+      /* la carrera de Run Scooter sobre la ciclorruta real: la palanca de lado (o una mitad de la pantalla en «avanza») cambia
+         de carril, a la derecha de la pantalla; abajo, o las dos mitades, frena */
+      const k = pasoCarrera(red, carrera, { lateral: -(c.vector?.x || 0), freno: frenar || (c.vector?.y || 0) < -0.5 || !!c.vector?.freno, rama }, dt, perfilVehiculo(V()), bucle.t);
       const p = posicionCarrera(red, k);
-      if (piso(p.x, p.z, p.y) !== undefined && !choca(p.x, p.y, p.z) && !atropella(p.x, p.y, p.z)) { carrera = k; estado = { ...estado, x: p.x, z: p.z, rumbo: p.rumbo, velocidad: k.velocidad, w: 0 }; y = p.y; if (!k.opciones.some(o => o.tramo === rama)) rama = null; }
+      const yPiso = piso(p.x, p.z, p.y);   /* la ciclorruta pegada al relieve (motor: lo que se ve es lo que se pisa) */
+      if (yPiso !== undefined && !choca(p.x, p.y, p.z) && !atropella(p.x, p.y, p.z)) { carrera = k; estado = { ...estado, x: p.x, z: p.z, rumbo: p.rumbo, velocidad: k.velocidad, w: 0 }; y = Math.max(p.y, yPiso); if (!k.opciones.some(o => o.tramo === rama)) rama = null; }
       else { carrera = { ...carrera, velocidad: 0 }; estado = { ...estado, velocidad: 0 }; }
       if (carrera.fase === 'fin') { distanciaUltima = carrera.distancia; crucesUltimos = carrera.cruces; }
       trafico(dt, bucle.t); cam.paso(dt, objetivo()); return;
@@ -179,7 +199,7 @@ export async function iniciar({ datos }) {
   let cuadros = 0, ultimoCandidato = 0, hayCandidato = false;
   const medidas = { cuadros: 0, dentro: 0, fuera: 0, tapado: 0, tiempos: [], ultimo: 0 };
   function dibujar(alfa, dt) {
-    if (listo && !pausa) calidad.cuadro(dt * 1000);
+    if (listo && !pausa && !calidadFija) calidad.cuadro(dt * 1000);
     const radioVisible = Math.max(260, Math.min(620, (cam.estado().distancia || 36) * 3 + 160));
     if (mundo.cargador.fatal) estadoMundo = mundo.estado();             // el trabajador se cayó: ya no se le pide nada (ni un error por cuadro)
     else { mundo.actualizar({ ...estado, radio: radioVisible + 250, radioVisible }); estadoMundo = mundo.procesar({ maxLotes: listo ? 2 : 4 }); }
@@ -188,6 +208,7 @@ export async function iniciar({ datos }) {
       const plaza = vida.inventario.sector;
       vida.sincronizarPlaza(mundo.lotes.has('suelo:' + plaza) ? mundo.cargador.cache.get(plaza) : null);
       vidaVisual = vida.dibujar({ x: estado.x, z: estado.z, radio: 260 });
+      if (vida.adoquin && !vida.adoquin.malla.receiveShadow) vida.adoquin.malla.receiveShadow = true;
     }
     const h = piso(estado.x, estado.z, porValidar || primerSuelo ? null : y);
     listo = estadoMundo.listo && h !== undefined; if (listo) jugo = true;
@@ -199,6 +220,7 @@ export async function iniciar({ datos }) {
     avatar.position.set(mezclar(anterior.x, estado.x, alfa), mezclar(yAnterior, y, alfa), mezclar(anterior.z, estado.z, alfa));
     avatar.rotation.y = estado.rumbo;
     const pose = cam.pose(alfa); aplicarPose(threeCam, pose); oc.actualizar(pose.oclusion);
+    luz.seguir(avatar.position.x, avatar.position.y, avatar.position.z, threeCam);
     renderer.render(escena, threeCam); cuadros++;
     /* las medidas honestas de cada cuadro: la cámara dentro de un edificio y el jugador fuera de la pantalla */
     if (listo) {
@@ -249,7 +271,7 @@ export async function iniciar({ datos }) {
     if (pausa || carrera || vuelo > 0 || !VEHICULOS[i]) return false;
     const antes = modo; modo = i; if (choca(estado.x, y, estado.z)) { modo = antes; return false; }
     estado = adaptarVelocidad(estado, perfilVehiculo(V()));
-    avatar.remove(modelo); modelo = garaje.get(V().id); avatar.add(modelo); $('garaje').textContent = aPie(V()) ? '🚶' : V().id === 'jetpack' ? '🎒' : '🚲';
+    avatar.remove(modelo); modelo = garaje.get(V().id); avatar.add(modelo); conSombra(modelo); $('garaje').textContent = aPie(V()) ? '🚶' : V().id === 'jetpack' ? '🎒' : '🚲';
     return true;
   }
   function alternarCarrera() {
@@ -258,6 +280,7 @@ export async function iniciar({ datos }) {
       const suelo = piso(estado.x, estado.z);
       if (suelo === undefined || Math.abs(suelo - y) > 0.65) { $('mensajeCarrera').textContent = 'Sal de la vía elevada antes de explorar.'; return; }
       distanciaUltima = carrera.distancia; crucesUltimos = carrera.cruces; carrera = null; rama = null;
+      salidaCarrera = { x: estado.x, z: estado.z };   /* dónde la dejó la carrera: de aquí no se mueve al salir */
       estado = { ...estado, velocidad: 0, w: 0 }; anterior = { ...estado }; yAnterior = y; cam.salirCarrera(); $('panelCarrera').hidden = true; return;
     }
     if (!admiteCarrera(V()) || vuelo > 0) return;
@@ -278,6 +301,10 @@ export async function iniciar({ datos }) {
   };
   addEventListener('online', () => { if (fallaCarga(estadoMundo)?.tipo === 'red') mundo.cargador.reintentar(); });
   /* el prólogo de Claude B (juego/index.html) es otra escena: se guarda dónde iba, como al reintentar, y se va */
+  const NOMBRE_CALIDAD = { alta: 'alta', media: 'media', baja: 'baja' };
+  const pintarCalidad = () => { $('oCalidad').textContent = 'Calidad: ' + (calidadFija ? NOMBRE_CALIDAD[calidadFija] : 'automática'); };
+  $('oCalidad').onclick = () => { fijarCalidad(CALIDADES[(CALIDADES.indexOf(calidadFija) + 1) % CALIDADES.length]); pintarCalidad(); };
+  pintarCalidad();
   $('oPrologo').onclick = () => { if (listo && !carrera && vuelo === 0) escribirPartida(); location.href = new URL('../', location.href).href; };
   function avisar(texto, aplicar) {
     $('avisoTexto').textContent = texto; $('aviso').hidden = false; $('avisoBotones').hidden = !aplicar;
@@ -300,7 +327,6 @@ export async function iniciar({ datos }) {
   $('guardar').onclick = guardar;
   $('sonido').onclick = async () => { const on = await sonido.alternar(); $('sonido').textContent = on ? 'Sonido: activo' : 'Sonido: apagado'; $('sonido').setAttribute('aria-pressed', String(on)); };
   const cambiar = p => { ajustes.cambiar(p); controles.aplicarAjustes(); pintarOpciones(); };
-  const ESQUEMAS_VEH = ['directo', 'manubrio', 'avanza'], NOMBRE_ESQUEMA = { directo: 'directo', manubrio: 'manubrio', avanza: 'avanza solo' };
   function pintarOpciones() {
     const v = ajustes.valores;
     $('oModo').textContent = 'Palanca: ' + v.palanca.modo; $('oLado').textContent = 'Mano: ' + v.palanca.lado; $('oEsquema').textContent = 'Vehículo: ' + (NOMBRE_ESQUEMA[v.esquemaVehiculo] || v.esquemaVehiculo);
@@ -310,9 +336,12 @@ export async function iniciar({ datos }) {
   $('oLado').onclick = () => cambiar({ palanca: { lado: ajustes.valores.palanca.lado === 'izquierda' ? 'derecha' : 'izquierda' } });
   $('oMenos').onclick = () => cambiar({ palanca: { tamano: ajustes.valores.palanca.tamano - 0.1 } });
   $('oMas').onclick = () => cambiar({ palanca: { tamano: ajustes.valores.palanca.tamano + 0.1 } });
-  /* los tres esquemas del motor (motorcity #50): directo, manubrio y «avanza solo» (se avanza solo; una mitad de la pantalla
-     gira y las dos frenan), en ese orden; con «avanza» la pantalla pasa sola a «lados» (Controles) */
-  $('oEsquema').onclick = () => { const i = ESQUEMAS_VEH.indexOf(ajustes.valores.esquemaVehiculo); cambiar({ esquemaVehiculo: ESQUEMAS_VEH[(i + 1) % ESQUEMAS_VEH.length] }); };
+  /* el manejo de los vehículos: directo (como EnCicla), manubrio, o avanza solo (el arcade de persecución que pidió el autor:
+     se avanza solo, una mitad de la pantalla gira y las dos frenan) */
+  $('oEsquema').onclick = () => {
+    const e = ESQUEMAS[(ESQUEMAS.indexOf(ajustes.valores.esquemaVehiculo) + 1) % ESQUEMAS.length]; cambiar({ esquemaVehiculo: e });
+    if (e === 'avanza') avisar('Avanza solo: toca la mitad izquierda o la derecha para girar, y las dos para frenar.');
+  };
   $('oSeguir').onclick = () => cambiar({ camara: { seguirRumbo: !ajustes.valores.camara.seguirRumbo } });
   $('oMovimiento').onclick = () => cambiar({ camara: { menosMovimiento: !ajustes.valores.camara.menosMovimiento } });
   $('oReiniciar').onclick = () => { if (carrera) alternarCarrera(); estado = { ...SALIDA, velocidad: 0, w: 0 }; anterior = { ...estado }; primerSuelo = true; listo = false; cerrarPaneles(); };
@@ -323,8 +352,8 @@ export async function iniciar({ datos }) {
   window.RUN_CITY_MOTOR = { estado: () => ({
     x: estado.x, z: estado.z, y, rumbo: estado.rumbo, velocidad: estado.velocidad, modo: V().nombre, vehiculo: V().id, vuelo, impulsos, pausa, listo, choques,
     carrera: carrera ? { fase: carrera.fase, distancia: carrera.distancia, cruces: carrera.cruces, evento: carrera.evento, tramo: carrera.ruta.tramo, sem: carrera.sem, opciones: carrera.opciones.map(o => o.tramo), carril: carrera.carril } : null,
-    distanciaUltima, crucesUltimos, sonido: sonido.activo, camara: cam.estado(), camYaw: cam.guinada, camZoom: cam.zoom, palanca: controles.tactil.vector(),
-    cuadros, pasos: bucle.pasos, fallos: bucle.fallos || 0, calidad: calidad.valor, carga: estadoMundo, nivel: pisoInfo(estado.x, estado.z)?.nivel ?? null, obstaculos: obst.tamano, arboles: troncos.tamano, genericos: [...mundo.objetos()].filter(o => o.generico).length, fantasmas: oc.fantasmas, drawCalls: renderer.info.render.calls, triangulos: renderer.info.render.triangles,
+    distanciaUltima, crucesUltimos, salidaCarrera, sonido: sonido.activo, camara: cam.estado(), camYaw: cam.guinada, camZoom: cam.zoom, palanca: controles.tactil.vector(),
+    cuadros, pasos: bucle.pasos, fallos: bucle.fallos || 0, calidad: calidad.valor, luz: luz.nivel, calidadFija, carga: estadoMundo, nivel: pisoInfo(estado.x, estado.z)?.nivel ?? null, obstaculos: obst.tamano, arboles: troncos.tamano, genericos: [...mundo.objetos()].filter(o => o.generico).length, fantasmas: oc.fantasmas, drawCalls: renderer.info.render.calls, triangulos: renderer.info.render.triangles,
     ajustes: ajustes.valores, ambiente: { rio: true, mar: true, puente: true },
     vida: vida ? { carros: vida.actual.actores.length, creados: coches, cruces: vida.actual.cruces, visibles: vidaVisual?.coches?.visibles ?? 0, muebles: vidaVisual?.muebles ?? 0, senales: vidaVisual?.senales?.estados?.length ?? 0, adoquin: vidaVisual?.adoquin ?? 0, posiciones: vida.actual.actores.map(a => [a.id, Math.round(a.x * 10) / 10, Math.round(a.z * 10) / 10]) } : null, medidas: { cuadros: medidas.cuadros, dentro: medidas.dentro, fuera: medidas.fuera, tapado: medidas.tapado } }),
     tiempos: () => [...medidas.tiempos], reiniciarMedidas: () => { medidas.cuadros = medidas.dentro = medidas.fuera = medidas.tapado = 0; medidas.tiempos = []; medidas.ultimo = 0; } };
