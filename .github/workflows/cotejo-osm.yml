@@ -21,7 +21,7 @@ jobs:
           curl --fail --location --max-time 60 -o evidencia-x1/valle.json 'https://raw.githubusercontent.com/juanfeliperico369-stack/BicicletasUno/92f622db48327b1014c9c3e507d3f2932371b49d/src/data/valle.json'
           python3 mundo/tuberia/auditar_red_ciclo.py --vias evidencia-x1/vias.bin --meta evidencia-x1/valle.json --bbox -75.58 6.24 -75.56 6.26 > evidencia-x1/motor.json
           cp mundo/tuberia/centro-ciclo.overpassql evidencia-x1/consulta.overpassql
-          curl --fail --max-time 90 --retry 1 --retry-delay 10 --data-urlencode 'data@evidencia-x1/consulta.overpassql' 'https://overpass-api.de/api/interpreter' -o evidencia-x1/osm.json
+          curl --fail --max-time 90 --user-agent 'RunCity-X1/1.0 (https://github.com/juanfeliperico369-stack/Run-City)' --data-urlencode 'data@evidencia-x1/consulta.overpassql' 'https://overpass-api.de/api/interpreter' -o evidencia-x1/osm.json
           python3 mundo/tuberia/cotejar_osm.py evidencia-x1/motor.json evidencia-x1/osm.json evidencia-x1/cotejo.json
       - uses: actions/upload-artifact@v4
         if: always()
