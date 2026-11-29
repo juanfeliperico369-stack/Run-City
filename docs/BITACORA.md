@@ -2,6 +2,21 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 29-nov-2026 · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual): Ronda 8 — paquete ejecutable de Mundo Vivo 3D (`comun/arte/`), vitrina interactiva y apoyo directo a Eón (PR #32), Claude A y Claude B
+- **Qué cambió:**
+  - **6 módulos ES6 sin conexión ni archivos PNG externos en `comun/arte/`** (usan `comun/three.js`, sin editar `motor/` ni chocar con PR #23, #26–#32):
+    - `texturas-ciudad.js`: 8 texturas procedurales repetibles (`ladrillo`, `panete`, `azulejo`, `madera`, `prado`, `adoquin`, `asfalto`, `agua` animable por UV) con respaldo sin DOM y `liberar()`.
+    - `filtros-ambiente.js`: 6 perfiles fílmicos (`editorial_sol`, `dorado_tarde`, `noche_faroles`, `llovizna_suave`, `neblina_andina`, `bolsillo_pixel`) con `ACESFilmicToneMapping`, sol ecuatorial, faroles, ventanas emisivas, estrellas y modo bolsillo pixelado.
+    - `particulas-vivas.js`: `PiscinaParticulas` (1 solo draw call `InstancedMesh`) para 6 familias físicas (`papel` con rebote real en suelo, `petalo`, `polvo`, `gota`, `luciernaga`, `chispa`).
+    - `flora-y-arquitectura.js`: 6 especies de árboles (`guayacan_amarillo`, `guayacan_rosado`, `saman_coposo`, `mango_frondoso`, `palmera_caribe`, `pino_andino`), `crearPraderaViva` (yerbas, flores y juncos animados en 2 draw calls), `crearCasaBarrio`, `crearEdificioBandas` (planta baja comercial sin ventanas, toldos rayados, vitrinas y ventanas altas emisivas) y 5 lugares cívicos (`quiosco_emsay`, `farol`, `semaforo`, `banca`, `ducha_playa`).
+    - `fauna-viva.js`: `FaunaViva` con 6 especies reactivas todo público (`paloma`, `gaviota`, `perro`, `gato`, `pez` con salpicaduras y `garza`).
+    - `npcs-ciudad.js`: `MultitudUrbana` con 9 estados de IA urbana (caminar, semáforo rojo, cruzar cebra, mirar vitrina, descansar en banca, charlar en pareja, saludar al repartidor, esquive suave sin atropellos y paraguas de colores + refugio bajo toldos en llovizna, más densidad horaria) y `RivalEditorial` en patineta.
+  - **Vitrina WebGL sin conexión y guía técnica:** `docs/arte/vitrina-mundo-vivo.html`, `docs/arte/mundo-vivo-graficos-y-ia.md`, 4 capturas verificadas en `docs/revisiones/img-2026-11-29-vivo/` y aviso en `coord/buzon/20261129-0335-gemini-ronda8-mundo-vivo-graficos-ia-npcs.md`.
+- **Qué se probó:**
+  - `node pruebas/arte-vivo.mjs` (6/6), `node pruebas/comentarios-tragados.mjs`, `node herramientas/traer-motor.mjs --comprobar`, `node juego/pruebas/contenido.mjs`, `node pruebas/todo.mjs` y verificación visual WebGL en Chrome móvil (`412 × 860` y `860 × 412`: `0` errores de consola/página/404/red externa, `0` botones `< 48 px`, `0` solapamientos y pausa honesta).
+- **Qué falta:**
+  - Que Eón (en la siguiente iteración de `juego/src/cine.js`, PR #32) y Claude A / Claude B (PR #27 / `motorcity` #52) conecten estos módulos compartidos de `comun/arte/` tras unir las ramas abiertas.
+
 ## 28-nov-2026 · Claude A: sexta revisión — Orbe con vida urbana, reintenta sin recargar, y vuelve la prueba de las dos instalaciones
 - **Qué cambió:**
   - **Unidos y publicados:**
