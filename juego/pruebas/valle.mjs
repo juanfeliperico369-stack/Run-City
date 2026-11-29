@@ -81,7 +81,13 @@ try {
       await soltar(); await p.locator('#b-accion').tap();
       await p.waitForFunction(() => window.RUN_CITY.estado().carrera?.fase === 'carrera', null, { timeout: 10000 });
       await p.waitForFunction(() => window.RUN_CITY.valle().acto.carrera >= 50 || window.RUN_CITY.estado().carrera === null, null, { timeout: 60000 });
-      if (await p.evaluate(() => window.RUN_CITY.estado().carrera !== null)) { await foto(p, 'valle-03-carrera'); await p.locator('#b-accion').tap(); await p.waitForFunction(() => window.RUN_CITY.estado().carrera === null, null, { timeout: 10000 }); }
+      /* salir con «✕ Salir de la carrera»; si el toque no alcanzó (la carrera iba en un golpe o terminaba sola), se toca otra vez */
+      for (let k = 0; k < 4 && await p.evaluate(() => window.RUN_CITY.estado().carrera !== null); k++) {
+        if (!k) await foto(p, 'valle-03-carrera');
+        if ((await p.locator('#b-accion').textContent()) === '✕ Salir de la carrera') await p.locator('#b-accion').tap();
+        await p.waitForFunction(() => window.RUN_CITY.estado().carrera === null, null, { timeout: 8000 }).catch(() => {});
+      }
+      assert.equal(await p.evaluate(() => window.RUN_CITY.estado().carrera), null, 'sale de la carrera con el botón');
       if ((await valle()).acto.carrera >= 50) break;
     }
     const vc = await valle(); assert.ok(vc.acto.carrera >= 50, 'la carrera por la ciclorruta llega a 50 m: ' + vc.acto.carrera);

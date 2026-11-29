@@ -24,7 +24,17 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - `mundo/valle/validar.mjs llegada`: reproducible, con las ciclorrutas y las estaciones;
   - `juego/pruebas/todo.mjs --sin-navegador`;
   - `pruebas/comentarios-tragados.mjs`;
-  - en el navegador, `juego/pruebas/valle.mjs` ampliada (la neblina, la carrera de 50 m, la taquilla de San Antonio y el tranvía), `viajes.mjs`, `centro-rendimiento.mjs` (Eón) y `navegador.mjs`: resultados en la entrada siguiente.
+  - **en el navegador, `juego/pruebas/valle.mjs` ampliada:**
+    - en el Alto, la neblina, el Señor Lugares y 4 Hojas en 434 m;
+    - en el Centro, la carrera de Las Bicis por una ciclorruta real (63 m) y 579 m en bici hasta Parque Berrío;
+    - el Metro a San Antonio, donde la taquilla ofrece la línea A en sus dos sentidos, la B y el tranvía;
+    - el tranvía a San José y a Pabellón del Agua;
+    - en total, 3 Créditos, 8 Hojas y el acto 1 cumplido y guardado;
+  - **la primera corrida falló, y con razón:** la parada del tranvía de San Antonio queda a 67 m de la estación del Metro, y el radio del transbordo era de 60 m. Ahora es de 120 m;
+  - **otra corrida falló por la prueba, no por el juego:** la carrera terminó sola, con dos golpes contra los bolardos, justo antes de tocar «✕ Salir de la carrera». Para entonces el botón ya decía «➜ Seguir la ciclorruta», y el toque empezó otra carrera. Ahora la prueba lee el botón antes de tocar y, si hace falta, vuelve a tocar, como una persona;
+  - `viajes.mjs`;
+  - `centro-rendimiento.mjs` (de Eón; calidad baja, vista maqueta, CPU 4×): 28 llamadas de dibujo en el p95 (el tope es 45) y 181 000 triángulos;
+  - `navegador.mjs` (Orbe), completa.
 - **Qué falta:**
   - B‑R1, cuando el #50 entre a `main`;
   - pasar el juego al mundo de 250 m cuando tenga Las Palmas (A‑F3‑3);
