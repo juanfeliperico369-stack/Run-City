@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" href="data:,">
+  <title>Run City · Vitrina 3D · Fase 3 (El Valle I: Terminales, Miradores e Hitos del Centro)</title>
+  <style>
+    :root {
+      --papel: #f3efe0; --tinta: #11161c; --primario: #0e6378; --coral: #e76f51; --oro: #f2b705; --verde: #2a9d8f;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #5fb3c9; color: var(--tinta); font: 14px/1.35 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    #lienzo { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+    .cabecera {
+      position: fixed; top: 10px; left: 10px; right: 10px; z-index: 5;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; pointer-events: none;
+    }
+    .sello {
+      pointer-events: auto; background: var(--papel); border: 2px solid var(--tinta);
+      box-shadow: 4px 4px 0 var(--tinta); border-radius: 6px; padding: 8px 12px; max-width: 440px;
+    }
+    .sello h1 { margin: 0; font-size: 15px; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; color: var(--primario); }
+    .sello p { margin: 3px 0 0; font-size: 12px; color: #2b3540; }
+    .controles {
+      pointer-events: auto; display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end;
+    }
+    button {
+      min-height: 44px; min-width: 44px; padding: 0 12px; font: 700 13px/1 system-ui, sans-serif;
+      background: var(--papel); color: var(--tinta); border: 2px solid var(--tinta);
+      box-shadow: 3px 3px 0 var(--tinta); border-radius: 6px; cursor: pointer;
+    }
+    button[aria-pressed="true"] { background: var(--primario); color: #faf8f5; }
+    .pie {
+      position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 5;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+      pointer-events: none;
+    }
+    .ficha {
+      pointer-events: auto; background: var(--papel); border: 2px solid var(--tinta);
+      box-shadow: 3px 3px 0 var(--tinta); border-radius: 6px; padding: 6px 10px;
+      font-size: 12px; font-weight: 700; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    }
+    .swatch { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; }
+    .swatch i { width: 12px; height: 12px; border: 1.5px solid var(--tinta); border-radius: 2px; display: inline-block; }
+  </style>
+</head>
+<body>
+  <canvas id="lienzo"></canvas>
+  <header class="cabecera">
+    <div class="sello">
+      <h1>Run City · Fase 3 · El Valle I</h1>
+      <p id="subtitulo">11 hitos 3D facetados (terminales, miradores de Las Palmas e hitos del Centro) · Escala real verificada</p>
+    </div>
+    <nav class="controles" aria-label="Vistas de la vitrina">
+      <button type="button" data-vista="oriente" aria-pressed="true">Corredor Oriente</button>
+      <button type="button" data-vista="centro" aria-pressed="false">Hitos del Centro</button>
+      <button type="button" data-vista="cenital" aria-pressed="false">Cenital 50°</button>
+      <button type="button" data-vista="noche" aria-pressed="false">Noche</button>
+    </nav>
+  </header>
+  <footer class="pie">
+    <div class="ficha" id="paletas">
+      <span>Paleta G‑4 Valle:</span>
+      <span class="swatch"><i style="background:#c15c3d"></i>Ladrillo</span>
+      <span class="swatch"><i style="background:#f2e9dc"></i>Revoque</span>
+      <span class="swatch"><i style="background:#3a86ff"></i>Las Bicis</span>
+      <span class="swatch"><i style="background:#2a9d8f"></i>Transporte</span>
+      <span class="swatch"><i style="background:#e76f51"></i>Ciclovía</span>
+      <span class="swatch"><i style="background:#1e4d2b"></i>Las Palmas</span>
+    </div>
+    <div class="ficha" id="metricas">Cargando mallas…</div>
+  </footer>
+
+  <script type="module">
+    import * as THREE from '../../comun/three.js';
+    import { HITOS } from '../../comun/modelos/hitos.js';
+    import { materialPlano } from '../../comun/modelos/malla.js';
+
+    const canvas = document.getElementById('lienzo');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    if ('SRGBColorSpace' in THREE) renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    const escena = new THREE.Scene();
+    escena.background = new THREE.Color('#6eb8d4');
+    escena.fog = new THREE.Fog('#dce8f2', 260, 720);
+
+    const camara = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.5, 1600);
+    const hemi = new THREE.HemisphereLight('#eef7ff', '#7b634b', 1.45);
+    escena.add(hemi);
+    const sol = new THREE.DirectionalLight('#fff5dc', 2.2);
+    sol.position.set(110, 180, 95);
+    sol.castShadow = true;
+    sol.shadow.mapSize.set(2048, 2048);
+    Object.assign(sol.shadow.camera, { left: -210, right: 210, top: 210, bottom: -210, near: 10, far: 520 });
+    sol.shadow.bias = -0.0005;
+    escena.add(sol);
+
+    /* Base de maqueta: franja alta de montaña (Las Palmas) al fondo y terraza de ladrillo del Centro al frente */
+    const suelo = new THREE.Mesh(new THREE.PlaneGeometry(760, 560), new THREE.MeshLambertMaterial({ color: '#6b8f5c' }));
+    suelo.rotation.x = -Math.PI / 2;
+    suelo.receiveShadow = true;
+    escena.add(suelo);
+
+    const viaOriente = new THREE.Mesh(new THREE.BoxGeometry(340, 0.22, 14), new THREE.MeshLambertMaterial({ color: '#2f343d' }));
+    viaOriente.position.set(0, 0.11, -56);
+    viaOriente.receiveShadow = true;
+    escena.add(viaOriente);
+
+    const cicloOriente = new THREE.Mesh(new THREE.BoxGeometry(340, 0.25, 3.6), new THREE.MeshLambertMaterial({ color: '#e76f51' }));
+    cicloOriente.position.set(0, 0.13, -46.5);
+    escena.add(cicloOriente);
+
+    const plazaCentro = new THREE.Mesh(new THREE.BoxGeometry(340, 0.22, 110), new THREE.MeshLambertMaterial({ color: '#d8d0c0' }));
+    plazaCentro.position.set(0, 0.11, 56);
+    plazaCentro.receiveShadow = true;
+    escena.add(plazaCentro);
+
+    const matDia = materialPlano({ emision: 0.28 });
+    const piezas = [
+      /* Fila norte (-85): Corredor de Oriente y terminales (Eón PR #46) — frente (-Z) girado hacia la cámara (+Z) */
+      { id: 'aeropuerto_oriente', x: -112, z: -92, rot: Math.PI, grupo: 'oriente' },
+      { id: 'salida_oriente',     x: -44,  z: -76, rot: Math.PI, grupo: 'oriente' },
+      { id: 'mirador_valle',      x: 4,    z: -76, rot: Math.PI, grupo: 'oriente' },
+      { id: 'entrada_poblado',    x: 52,   z: -76, rot: Math.PI, grupo: 'oriente' },
+      { id: 'terminal_olaya',     x: 112,  z: -88, rot: Math.PI, grupo: 'oriente' },
+      /* Fila sur (+52): Hitos del Centro (Claude B PR #48 + G-4) */
+      { id: 'cerro_nutibara',     x: -124, z: 54,  rot: Math.PI, grupo: 'centro' },
+      { id: 'estacion_bicis',     x: -76,  z: 48,  rot: Math.PI, grupo: 'centro' },
+      { id: 'palacio_cultura',    x: -26,  z: 54,  rot: Math.PI, grupo: 'centro' },
+      { id: 'torre_aguja',        x: 32,   z: 52,  rot: Math.PI, grupo: 'centro' },
+      { id: 'estacion_transporte',x: 80,   z: 54,  rot: Math.PI, grupo: 'centro' },
+      { id: 'catedral_bolivar',   x: 128,  z: 58,  rot: Math.PI, grupo: 'centro' }
+    ];
+
+    let totalTris = 0;
+    for (const p of piezas) {
+      const m = HITOS[p.id]();
+      totalTris += m.triangulos;
+      const mesh = new THREE.Mesh(m.geometria(), matDia);
+      mesh.position.set(p.x, 0.22, p.z);
+      mesh.rotation.y = p.rot;
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      escena.add(mesh);
+    }
+
+    const VISTAS = {
+      oriente: {
+        pos: [0, 62, 20], look: [0, 6, -84], fov: 62, noche: false,
+        titulo: 'Corredor Oriente y Terminales · Aeropuerto de Oriente + avión postal, Pórtico, Mirador del Valle, Kiosco Poblado y Olaya Herrera'
+      },
+      centro: {
+        pos: [6, 108, 320], look: [6, 40, 52], fov: 44, noche: false,
+        titulo: 'Hitos del Centro (G‑4) · Cerro Nutibara, Las Bicis, Palacio de la Cultura, Torre de la Aguja (125 m), El Transporte Público y Catedral'
+      },
+      cenital: {
+        pos: [0, 275, 235], look: [0, 12, -10], fov: 44, noche: false,
+        titulo: 'Lectura cenital (~50°, cámara Maqueta de Run City) · Siluetas y escala relativa de los 11 modelos F3'
+      },
+      noche: {
+        pos: [6, 108, 315], look: [6, 38, 42], fov: 44, noche: true,
+        titulo: 'Iluminación nocturna · Óculo Torre de la Aguja, arcos del Palacio, rosetón de Catedral, faroles, tótems de Las Bicis y andén elevado'
+      }
+    };
+
+    const setVista = (id) => {
+      const v = VISTAS[id] || VISTAS.oriente;
+      camara.fov = v.fov || 44;
+      camara.updateProjectionMatrix();
+      camara.position.set(...v.pos);
+      camara.lookAt(...v.look);
+      if (v.noche) {
+        escena.background.set('#142030');
+        escena.fog.color.set('#1a293d');
+        hemi.color.set('#5c7fa3'); hemi.groundColor.set('#222a34'); hemi.intensity = 0.72;
+        sol.color.set('#a8c8f0'); sol.intensity = 0.85;
+        matDia.userData.uEmision.value = 1.15;
+      } else {
+        escena.background.set('#6eb8d4');
+        escena.fog.color.set('#dce8f2');
+        hemi.color.set('#eef7ff'); hemi.groundColor.set('#7b634b'); hemi.intensity = 1.45;
+        sol.color.set('#fff5dc'); sol.intensity = 2.2;
+        matDia.userData.uEmision.value = 0.28;
+      }
+      document.getElementById('subtitulo').textContent = v.titulo;
+      document.querySelectorAll('button[data-vista]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.vista === id)));
+      renderer.render(escena, camara);
+    };
+
+    document.querySelectorAll('button[data-vista]').forEach(b => b.addEventListener('click', () => setVista(b.dataset.vista)));
+    const ajustar = () => {
+      renderer.setSize(window.innerWidth, window.innerHeight, false);
+      camara.aspect = window.innerWidth / window.innerHeight;
+      camara.updateProjectionMatrix();
+      renderer.render(escena, camara);
+    };
+    window.addEventListener('resize', ajustar);
+
+    document.getElementById('metricas').textContent = `11 modelos F3 · ${totalTris.toLocaleString('es-CO')} triángulos totales · 0 marcas ajenas`;
+    ajustar();
+    const inicial = new URLSearchParams(location.search).get('vista') || 'oriente';
+    setVista(inicial);
+    window.VITRINA_F3 = { listo: true, modelos: piezas.length, triangulos: totalTris, setVista };
+  </script>
+</body>
+</html>

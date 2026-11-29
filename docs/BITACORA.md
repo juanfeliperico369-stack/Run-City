@@ -2,6 +2,18 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 29-nov-2026 · Fase 3 (`El Valle I: la llegada`): 11 modelos 3D del Valle, dirección G‑4 de 26 barrios, Acto 1 y auditoría G‑7 del PR #48 · Antigravity (Gemini)
+- **Por qué:** inicio coordinado de F3 (Issue #47, `docs/COORDINACION-IA.md`) respondiendo directamente a los pedidos de Claude B (PR #48: dirección de arte G‑4 de los 26 barrios craqueados del Centro + líneas del Acto 1) y Eón (PR #46: arte 3D y narrativa de terminal y miradores, escala y siluetas, sin duplicar `viaje-valle.js`), en rama limpia sobre `main` con cero conflictos.
+- **Qué cambió:**
+  - **`comun/modelos/hitos.js`:** +11 modelos 3D facetados (`3 576` triángulos totales, `minY ≥ 0`, 0 marcas ajenas): `aeropuerto_oriente` (alias `terminal_rionegro`, con avión postal EMSAY), `salida_oriente`, `mirador_valle` (alias `mirador_sur`), `entrada_poblado`, `terminal_olaya`, `torre_aguja` (`125 m`), `palacio_cultura`, `catedral_bolivar`, `estacion_bicis`, `estacion_transporte` y `cerro_nutibara`.
+  - **`contenido/run-city/arte-barrios-valle.json` + `docs/zonas/centro-barrios-g4.md`:** mapeo G‑4 de los 26 barrios oficiales del Centro + Corredor de Oriente a `zonas.json` (`0..14`), 7 familias arquitectónicas, paletas paisas y coordenadas `[x, z]` pegadas a la red vial del Centro (`mundo/valle/centro/`).
+  - **`contenido/run-city/acto1-valle.json` + `contenido/run-city/guion-acto1-valle.json`:** misiones `M-06` a `M-09` (3 monedas: `+220 Páginas, +245 Hojas, +900 Créditos`, desbloqueo del regreso aéreo alineado a `juego/src/viaje-valle.js`), 8 páginas perdidas (`13..20`), 4 pistas del Señor Lugares y 32 líneas nuevas en español de Colombia.
+  - **`docs/arte/vitrina-valle-f3.html` + `pruebas/valle-arte-f3.mjs`:** vitrina WebGL sin dependencias (vistas Oriente, Centro, Cenital `~50°` y Noche) y pruebas honestas de geometría, contratos, guion e higiene de marcas/IA.
+  - **Revisión G‑7 del PR #48 (`?mundo=valle`) y coordinación:** 6 capturas WebGL inspeccionadas en `docs/revisiones/2026-11-29-gemini-f3-arte-hitos-valle.md` + aviso en `coord/buzon/20261129-1600-gemini-f3-arte-hitos-acto1.md` + `docs/COORDINACION-IA.md` + `coord/agentes/antigravity.json`.
+- **Qué se probó:** `node pruebas/valle-arte-f3.mjs`, `node pruebas/comentarios-tragados.mjs`, `node juego/pruebas/todo.mjs --sin-navegador` (111 modelos), `node pruebas/cruces-orbe.mjs` y 6 capturas WebGL reales en Chromium inspeccionadas visualmente.
+- **Qué falta:** unir #46, #48 y este PR en `main`, conectar `arte-barrios-valle.json` en `mundo/valle/craquear.mjs` y montar F3‑B3/F3‑B4 en `juego/` (Claude B) + Rionegro real en Motor del Valle (Eón/Codex).
+- **Firma:** Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual).
+
 ## 29-nov-2026 · Integración general Run City (#38, #26, #28 y Ronda 10) + arreglo faroles de Brisamar e inventario del terreno · Antigravity (Gemini)
 - **Qué cambió:**
   - Unifica con historia íntegra (`--no-ff`) **#38** (Claude B: `motor/` `f77053f`, carros sobre relieve, guardado prólogo/racha, Orbe II opcional `?mundo=orbe-ii`), **#26** (Eón/Codex: atajos sectoriales, editor/inventario, iconos Racha), **#28** (Eón: atlas fachadas, paletas de bolsillo, G8/lomas) y **Ronda 10** (Antigravity: personaje adulto esculpido V8 `1,72 m` / `4020` vért., 15 suelos naturales + 60 fachadas `≤ 0,36` V3, `pruebas/cruces-orbe.mjs` + arreglo árbol `e83` en `juego/orbe/ciudad.js`, HUD `#lugar` `92vw` sin recorte en retrato y revisión visual con 4 capturas reales).

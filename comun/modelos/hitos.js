@@ -134,5 +134,227 @@ export const HITOS = {
     for (const sx of [-1, 1]) m.en(sx * apertura / 4, alto / 2, 0, 0, 0, -sx * Math.atan2(apertura / 2, alto), 1, 1, 1, q => q.caja(0, 0, 0, 1.6, alto * 1.02, 2.2, '#4a4f58'));
     m.caja(0, alto * 0.62, 0, apertura * 0.42, 1.2, 1.6, '#2f7fb0'); m.caja(0, alto - 0.5, 0, 2.2, 1.6, 2.6, '#2f7fb0'); m.cilindro(0, alto + 0.3, 0, 0.3, 3, 6, '#ff2a2a', 1);
     return m;
+  },
+  /* ---- Fase 3 · El Valle I: terminales aéreas, miradores de Las Palmas e hitos del Centro (G-4, cero marcas ajenas) ---- */
+  aeropuerto_oriente(ancho = 58, fondo = 36) {
+    const m = new Malla(), titanio = '#edf2f7', acero = '#4a5568', vidrio = '#72b5d8';
+    m.caja(0, 4.5, 0, ancho, 9, fondo, '#dde5ec');
+    m.caja(0, 4.6, -fondo / 2 - 0.15, ancho - 6, 6.2, 0.25, vidrio, 0.45);
+    /* cubierta curva facetada en abanico con costillas metálicas */
+    for (let i = 0; i < 9; i++) {
+      const x = -ancho / 2 + (i + 0.5) * (ancho / 9), elev = 9.5 + Math.sin((i / 8) * Math.PI) * 5.2;
+      m.caja(x, elev, 0, ancho / 9 + 0.4, 0.9, fondo + 4, i % 2 ? titanio : '#dbe4ec');
+    }
+    m.caja(0, 9.2, -fondo / 2 - 3.5, ancho, 0.45, 7, acero);
+    letras(m, 'EMSAY', -7.5, 11.4, -fondo / 2 - 2.3, 2.1, '#0e6378');
+    /* zona de salida ciclista (R13) con toldo coral y bicis listas */
+    m.caja(-ancho * 0.36, 2.9, fondo / 2 + 4.5, 14, 0.35, 5.5, '#e76f51', 0.2);
+    for (const sx of [-1, 1]) m.cilindro(-ancho * 0.36 + sx * 6.2, 0, fondo / 2 + 4.5, 0.22, 2.9, 6, acero);
+    /* torre de control octagonal oriental */
+    m.cilindro(ancho * 0.38, 0, fondo * 0.28, 3.6, 20, 8, titanio, 0, 2.8);
+    m.cilindro(ancho * 0.38, 20, fondo * 0.28, 4.8, 3.2, 8, vidrio, 0.55, 5.2);
+    m.cilindro(ancho * 0.38, 23.2, fondo * 0.28, 5.4, 0.7, 8, TEAL, 0, 4.0);
+    m.ico(ancho * 0.38, 24.4, fondo * 0.28, 0.7, '#ffd166', 1);
+    /* avión postal de EMSAY en plataforma */
+    m.en(-ancho * 0.26, 2.1, -fondo / 2 - 12, 0.35, 0, 0, 1, 1, 1, q => {
+      q.en(0, 0, 0, 0, Math.PI / 2, 0, 1, 1, 1, r => r.cilindro(0, -7, 0, 1.35, 14, 8, WH));
+      q.caja(0, 0.15, 0.5, 16, 0.3, 2.6, TEAL);
+      q.caja(0, 2.0, 5.8, 0.35, 3.2, 2.4, '#f2b705', 0.25);
+    });
+    return m;
+  },
+  terminal_rionegro(ancho = 58, fondo = 36) { return HITOS.aeropuerto_oriente(ancho, fondo); },
+  salida_oriente(ancho = 20, fondo = 12) {
+    const m = new Malla(), madera = '#7a4f2b', piedra = '#5c6470', coral = '#e76f51';
+    m.caja(0, 0.45, 0, ancho, 0.9, fondo, piedra);
+    /* pórtico de madera altoandina que marca el arranque de la bajada por Las Palmas */
+    for (const sx of [-1, 1]) {
+      m.caja(sx * (ancho * 0.42), 3.6, 0, 1.1, 6.4, 1.1, madera);
+      m.caja(sx * (ancho * 0.42), 1.4, 0, 1.7, 1.8, 1.7, '#75808c');
+    }
+    m.caja(0, 6.9, 0, ancho * 0.94, 1.1, 1.6, madera);
+    m.caja(0, 7.65, 0, ancho * 0.98, 0.45, 2.2, '#2d6a4f');
+    m.caja(0, 6.9, -0.88, ancho * 0.72, 0.35, 0.12, '#ffd166', 0.65);
+    /* talanquera ciclista coral y pinos pátula flanqueando */
+    m.caja(-ancho * 0.25, 1.3, fondo * 0.38, 6.5, 0.22, 0.22, coral, 0.3);
+    for (const sx of [-1, 1]) {
+      const px = sx * (ancho * 0.46), pz = fondo * 0.3;
+      m.cilindro(px, 0.9, pz, 0.35, 3.2, 6, '#5c3d22');
+      m.cilindro(px, 3.4, pz, 2.6, 4.8, 7, '#1e4d2b', 0, 0.4);
+      m.cilindro(px, 6.8, pz, 1.9, 3.8, 7, '#2d6a4f', 0, 0.2);
+    }
+    return m;
+  },
+  mirador_valle(ancho = 24, fondo = 13) {
+    const m = new Malla(), piedra = '#646c78', deck = '#9e6b3f', oscuro = '#5b3c20', coral = '#e76f51', oro = '#ffd166';
+    /* plataforma en voladizo de piedra y madera sobre la ladera de Las Palmas */
+    m.caja(0, 0.7, 1.2, ancho, 1.4, fondo * 0.78, piedra);
+    m.caja(0, 1.6, -0.8, ancho + 1.2, 0.45, fondo, deck);
+    for (const sx of [-0.36, 0, 0.36]) m.caja(sx * ancho, 0.75, -fondo * 0.34, 1.2, 1.5, 1.2, piedra);
+    /* baranda panorámica amarilla/coral de alta visibilidad desde cámara cenital */
+    m.caja(0, 2.55, -fondo / 2 - 0.55, ancho + 1.0, 0.18, 0.18, coral, 0.35);
+    m.caja(0, 2.15, -fondo / 2 - 0.55, ancho + 1.0, 0.12, 0.12, oro, 0.4);
+    for (let i = -4; i <= 4; i++) m.caja(i * (ancho / 8.5), 2.15, -fondo / 2 - 0.55, 0.16, 0.95, 0.16, oscuro);
+    /* pérgola lateral de sombra y par de binoculares panorámicos */
+    for (const [px, pz] of [[-ancho * 0.38, 1.2], [-ancho * 0.12, 1.2], [-ancho * 0.38, 4.2], [-ancho * 0.12, 4.2]]) m.caja(px, 3.6, pz, 0.42, 3.8, 0.42, oscuro);
+    m.caja(-ancho * 0.25, 5.65, 2.7, ancho * 0.34, 0.35, 3.8, '#2d6a4f');
+    for (const bx of [ancho * 0.12, ancho * 0.3]) {
+      m.cilindro(bx, 1.8, -fondo * 0.32, 0.14, 1.25, 6, '#3b4657');
+      m.caja(bx, 3.1, -fondo * 0.36, 0.55, 0.26, 0.75, '#c49a6c');
+    }
+    /* farol cálido de carretera y tótem editorial EMSAY */
+    m.cilindro(ancho * 0.44, 1.8, 2.4, 0.14, 4.2, 6, '#3b4657');
+    m.ico(ancho * 0.44, 6.1, 2.4, 0.48, '#ffe6a8', 1);
+    m.caja(ancho * 0.34, 2.9, 3.4, 1.5, 2.2, 0.35, TEAL, 0.2);
+    m.caja(ancho * 0.34, 3.3, 3.2, 1.2, 0.9, 0.08, CREMA, 0.55);
+    return m;
+  },
+  mirador_sur(ancho = 22, fondo = 12) { return HITOS.mirador_valle(ancho, fondo); },
+  entrada_poblado(ancho = 24, fondo = 14) {
+    const m = new Malla(), ladrillo = '#b85d3b', crema = '#f2e9dc', azul = '#3a86ff', verde = '#52b788';
+    /* plazoleta de encuentro con el Señor Lugares + kiosco editorial EMSAY */
+    m.caja(0, 0.2, 0, ancho, 0.4, fondo, '#d7cec0');
+    m.caja(-ancho * 0.22, 2.4, 1.2, 8.6, 4.0, 6.2, ladrillo);
+    m.caja(-ancho * 0.22, 4.75, 1.2, 9.6, 0.7, 7.2, '#8e3b24');
+    m.caja(-ancho * 0.22, 2.3, -2.0, 5.2, 2.1, 0.2, crema, 0.45);
+    letras(m, 'EMSAY', ancho * 0.22 - 1.4, 3.85, -2.02, 0.85, '#f2b705');
+    /* primera estación de Las Bicis integrada al costado oriental */
+    m.caja(ancho * 0.24, 3.6, 0.8, 9.5, 0.4, 5.2, azul, 0.25);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) m.cilindro(ancho * 0.24 + sx * 4.1, 0.4, 0.8 + sz * 2.0, 0.18, 3.2, 6, '#d9e2ec');
+    m.caja(ancho * 0.46, 1.6, 0.8, 0.8, 2.4, 1.2, verde, 0.3);
+    /* farol cálido de bienvenida */
+    m.cilindro(0, 0.4, -fondo * 0.35, 0.16, 4.6, 6, DK);
+    m.ico(0, 5.2, -fondo * 0.35, 0.5, '#ffe6a8', 1);
+    return m;
+  },
+  torre_aguja(ancho = 34, fondo = 24) {
+    const m = new Malla(), crema = '#eae7df', vidrio = '#26343f', podio = '#c2bcb0', luz = '#ffe6a8';
+    m.caja(0, 5, 0, ancho, 10, fondo, podio);
+    m.caja(0, 10.4, 0, ancho + 0.8, 0.8, fondo + 0.8, '#46525c');
+    /* cuerpo vertical con costillas y franjas acristaladas (emisivo cálido de noche) */
+    const w = ancho * 0.72, d = fondo * 0.64;
+    m.caja(0, 48, 0, w, 76, d, crema);
+    for (let y = 16; y <= 80; y += 8) m.caja(0, y, 0, w + 0.3, 2.6, d + 0.3, y % 16 === 0 ? '#ffd88a' : vidrio, y % 16 === 0 ? 0.55 : 0.25);
+    /* corona triangular en aguja (estrechamiento progresivo de 86 m a 118 m) */
+    for (let i = 0; i < 6; i++) {
+      const k = 1 - i * 0.145;
+      m.caja(0, 88.5 + i * 4.8, 0, w * k, 4.9, d * (0.94 - i * 0.08), i === 5 ? '#f5f2ea' : crema);
+    }
+    /* óculo («ojo de la aguja») y faro superior */
+    m.en(0, 102, 0, 0, Math.PI / 2, 0, 1, 1, 1, q => q.cilindro(0, -d * 0.45, 0, 3.6, d * 0.9, 12, '#72b5d8', 0.85));
+    m.cilindro(0, 115, 0, 0.45, 9, 6, '#46525c');
+    m.ico(0, 124.2, 0, 0.9, luz, 1);
+    return m;
+  },
+  palacio_cultura(ancho = 46, fondo = 34) {
+    const m = new Malla(), negro = '#23282e', blanco = '#f3efe6', cupula = '#5c6670';
+    for (let i = 0; i < 7; i++) m.caja(0, 1.5 + i * 3, 0, ancho, 3, fondo, i % 2 ? negro : blanco);
+    /* arcos iluminados en fachada frontal (-Z) */
+    for (let i = -3; i <= 3; i++) m.caja(i * 5.2, 4.5, -fondo / 2 - 0.15, 2.4, 4.2, 0.2, '#ffd88a', 0.72);
+    m.caja(0, 22.6, 0, ancho + 1.2, 1.2, fondo + 1.2, negro);
+    /* cuatro torreones de esquina ajedrezados */
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      m.caja(sx * (ancho / 2 - 2.5), 14, sz * (fondo / 2 - 2.5), 6, 28, 6, blanco);
+      m.cilindro(sx * (ancho / 2 - 2.5), 28, sz * (fondo / 2 - 2.5), 3.6, 4.5, 4, negro, 0, 0.2);
+    }
+    /* cúpula central facetada */
+    m.cilindro(0, 22.5, 0, 9.5, 4, 10, blanco);
+    m.cilindro(0, 26.5, 0, 8.8, 7.5, 10, cupula, 0, 2.2);
+    m.cilindro(0, 34, 0, 1.2, 3.2, 8, '#ffd166', 0.95, 0.2);
+    return m;
+  },
+  catedral_bolivar(ancho = 44, fondo = 58) {
+    const m = new Malla(), ladrillo = '#c15c3d', oscuro = '#9a4329', piedra = '#dfd6c7';
+    m.caja(0, 1.2, 0, ancho + 2, 2.4, fondo + 2, piedra);
+    m.caja(0, 11, 4, ancho * 0.72, 19, fondo * 0.78, ladrillo);
+    m.caja(0, 21, 4, ancho * 0.44, 5, fondo * 0.74, oscuro);
+    /* dos torres simétricas frontales de ladrillo paisa */
+    for (const sx of [-1, 1]) {
+      const tx = sx * (ancho * 0.32), tz = -fondo * 0.34;
+      m.caja(tx, 16, tz, 11, 30, 11, ladrillo);
+      m.caja(tx, 25, tz - 5.6, 4.2, 5.5, 0.3, '#ffd88a', 0.65);
+      m.cilindro(tx, 31, tz, 6.2, 6.5, 4, oscuro, 0, 0.3);
+    }
+    /* portada central y rosetón */
+    m.caja(0, 8, -fondo * 0.36, 14, 14, 4, oscuro);
+    m.en(0, 15.5, -fondo * 0.39, 0, Math.PI / 2, 0, 1, 1, 1, q => q.cilindro(0, -0.2, 0, 3.2, 0.4, 12, '#ffe6a8', 0.85));
+    return m;
+  },
+  estacion_bicis(ancho = 16, fondo = 8) {
+    const m = new Malla(), azul = '#3a86ff', verde = '#52b788', acero = '#d9e2ec';
+    m.caja(0, 0.15, 0, ancho, 0.3, fondo, '#c9d1d9');
+    /* postes metálicos y cubierta azul cielo característica de Las Bicis */
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) m.cilindro(sx * (ancho / 2 - 1.2), 0.3, sz * (fondo / 2 - 1.2), 0.22, 3.4, 8, acero);
+    m.caja(0, 3.9, 0, ancho + 0.8, 0.45, fondo + 0.8, azul, 0.35);
+    m.caja(0, 4.25, 0, ancho * 0.88, 0.25, fondo * 0.76, '#62a1ff', 0.4);
+    /* tótems verdes de préstamo en los extremos */
+    for (const sx of [-1, 1]) {
+      m.caja(sx * (ancho / 2 + 0.6), 1.4, 0, 0.8, 2.8, 1.4, verde, 0.35);
+      m.caja(sx * (ancho / 2 + 0.6), 2.1, -0.75, 0.55, 0.7, 0.08, '#faf8f5', 0.9);
+    }
+    /* 4 bicicletas aparcadas listas en el anclaje */
+    for (let i = 0; i < 4; i++) {
+      const bx = -ancho * 0.32 + i * (ancho * 0.21);
+      m.caja(bx, 0.45, 0, 0.22, 0.6, 1.6, '#2a333d');
+      m.caja(bx, 0.92, 0.1, 0.14, 0.14, 1.05, azul);
+      m.caja(bx, 1.05, -0.45, 0.7, 0.09, 0.12, DK);
+    }
+    return m;
+  },
+  estacion_transporte(ancho = 22, fondo = 42) {
+    const m = new Malla(), concreto = '#b8bec4', acento = '#2a9d8f', techo = '#e6ecee', vidrio = '#7cc4cf';
+    /* pilas estructurales (paso libre inferior) y plataforma elevada a 7,5 m */
+    for (const sz of [-fondo * 0.34, 0, fondo * 0.34]) {
+      m.caja(-ancho * 0.32, 3.8, sz, 2.2, 7.6, 2.6, concreto);
+      m.caja(ancho * 0.32, 3.8, sz, 2.2, 7.6, 2.6, concreto);
+    }
+    m.caja(0, 7.6, 0, ancho, 1.2, fondo, concreto);
+    /* franja verde agua de El Transporte Público y cubierta geométrica */
+    m.caja(0, 8.4, 0, ancho + 0.6, 0.65, fondo + 0.4, acento, 0.45);
+    for (const sx of [-1, 1]) m.caja(sx * (ancho / 2 - 0.5), 10.6, 0, 0.35, 3.6, fondo - 2, vidrio, 0.55);
+    m.caja(0, 12.8, 0, ancho + 1.4, 0.7, fondo + 1.4, techo);
+    m.caja(0, 13.3, 0, ancho * 0.6, 0.5, fondo - 2, acento, 0.35);
+    /* silueta estilizada de tren detenido en plataforma */
+    m.caja(-ancho * 0.16, 9.7, 0, 3.0, 3.0, fondo * 0.72, WH, 0.35);
+    m.caja(-ancho * 0.16, 10.1, 0, 3.1, 0.55, fondo * 0.72, acento, 0.55);
+    return m;
+  },
+  terminal_olaya(ancho = 54, fondo = 32) {
+    const m = new Malla(), blanco = '#f4f1e6', teja = '#c15c3d', vidrio = '#6db1cf';
+    m.caja(0, 4.2, 0, ancho, 8.4, fondo, blanco);
+    m.caja(0, 9.1, 0, ancho + 1.6, 1.4, fondo + 1.6, teja);
+    for (let i = -3; i <= 3; i++) m.caja(i * 6.5, 3.5, -fondo / 2 - 0.15, 4.2, 5.2, 0.25, vidrio, 0.72);
+    /* torre patrimonial central */
+    m.caja(0, 12.5, 0, 12, 9, 12, blanco);
+    m.caja(0, 17.6, 0, 13.2, 1.2, 13.2, teja);
+    m.cilindro(0, 18.2, 0, 4.5, 3.2, 8, vidrio, 0.8, 4.5);
+    return m;
+  },
+  cerro_nutibara(ancho = 32, fondo = 28) {
+    const m = new Malla(), blanco = '#f4f0e6', teja = '#c15c3d', piedra = '#c8bfb0', madera = '#6b4226', azul = '#2b6cb0';
+    /* plazoleta empedrada en la cima del cerro y fuente central */
+    m.caja(0, 0.4, 0, ancho, 0.8, fondo, piedra);
+    m.cilindro(0, 0.8, 0, 3.2, 1.1, 8, '#a49b8c');
+    m.cilindro(0, 1.75, 0, 2.5, 0.2, 8, '#5eb3cc', 0.35);
+    /* capillita paisa blanca con espadaña y techo de teja de barro */
+    m.caja(0, 4.0, -fondo * 0.28, 10.5, 6.4, 11.5, blanco);
+    m.caja(0, 7.6, -fondo * 0.28, 11.8, 1.1, 12.6, teja);
+    m.caja(0, 9.4, -fondo * 0.46, 4.4, 4.2, 1.2, blanco);
+    m.caja(0, 11.8, -fondo * 0.46, 5.0, 0.7, 1.6, teja);
+    m.caja(0, 2.4, -fondo * 0.48, 2.4, 3.4, 0.2, madera);
+    /* faroles cálidos en las esquinas de la plazoleta */
+    for (const sx of [-1, 1]) {
+      m.cilindro(sx * (ancho * 0.36), 0.8, -fondo * 0.36, 0.14, 3.8, 6, DK);
+      m.ico(sx * (ancho * 0.36), 4.8, -fondo * 0.36, 0.42, '#ffe6a8', 1);
+    }
+    /* casitas laterales con balcones y puertas coloridas */
+    for (const sx of [-1, 1]) {
+      const cx = sx * (ancho * 0.34);
+      m.caja(cx, 3.1, fondo * 0.14, 7.2, 4.6, 12.5, blanco);
+      m.caja(cx, 5.7, fondo * 0.14, 8.2, 0.9, 13.4, teja);
+      m.caja(cx - sx * 3.7, 2.8, fondo * 0.14, 0.25, 2.8, 8.0, sx > 0 ? azul : '#2e6b3a');
+    }
+    return m;
   }
 };
+

@@ -1,0 +1,211 @@
+{
+  "version": 1,
+  "fase": "F3",
+  "acto": "Acto 1 · La llegada al Valle de Aburrá",
+  "descripcion": "Estructura jugable del Acto 1 de Run City (plan § 7, § 10, § 14 y R13): M-06 sobre el Corredor de Oriente (alineado con mundo/valle/corredor.mjs), M-07/M-08/M-09 sobre el Centro craqueado (alineado con mundo/valle/centro/indice.json), activación de las 3 monedas (Páginas, Hojas de Las Bicis y Créditos de El Transporte Público) y desbloqueo del regreso aéreo a Orbe (contrato juego/src/viaje-valle.js). Cero marcas ajenas.",
+  "monedas_activas": {
+    "orbe": ["paginas", "estrellas"],
+    "valle": ["paginas", "hojas", "creditos"]
+  },
+  "puentes_aereos": {
+    "orbe_a_valle": {
+      "terminal_origen": "orbe",
+      "terminal_destino": "rionegro",
+      "distancia_max_m": 30,
+      "requisito": "prologoCompleto",
+      "escena_vuelo": ["f3_vuelo_ida_01", "f3_vuelo_ida_02"]
+    },
+    "valle_a_orbe": {
+      "terminales_origen": ["rionegro", "olaya"],
+      "terminal_destino": "orbe",
+      "distancia_max_m": 30,
+      "requisito": "valle.acto1",
+      "escena_vuelo": ["f3_vuelo_vuelta_01", "f3_vuelo_vuelta_02"]
+    }
+  },
+  "inicio_corredor_oriente": {
+    "posicion": [4800, 750],
+    "rumbo_grados": 270,
+    "vehiculo": "bike",
+    "hito": "aeropuerto_oriente",
+    "guion": ["f3_term_01", "f3_term_02", "valle_ext_01"]
+  },
+  "inicio_centro": {
+    "posicion": [1222.09, 1375.04],
+    "rumbo_grados": 0,
+    "vehiculo": "bike",
+    "nota": "Parada de buses al Oriente junto al Parque Berrío (mundo/valle/centro/indice.json)",
+    "guion": ["f3_cen_01", "f3_cen_02"]
+  },
+  "misiones": [
+    {
+      "id": "M-06",
+      "nombre": "Bajada por Las Palmas",
+      "escenario": "corredor_oriente",
+      "mentor": "Señor Lugares",
+      "objetivo": "Baja los 4,5 km desde el Aeropuerto de Oriente hasta la entrada a El Poblado en bicicleta u otro vehículo y conoce al Señor Lugares en persona.",
+      "guion_inicio": ["palmas_01", "f3_term_02"],
+      "pasos": [
+        {
+          "tipo": "llegar",
+          "hito": "salida_oriente",
+          "corredor_s_m": 600,
+          "texto": "Cruza el pórtico del Alto de Las Palmas (km 0,6)",
+          "guion": ["palmas_02", "f3_mir_01"]
+        },
+        {
+          "tipo": "llegar",
+          "hito": "mirador_valle",
+          "corredor_s_m": 1800,
+          "texto": "Llega a la Gran Ventana del Valle cuando se abra la neblina (km 1,8)",
+          "guion": ["palmas_03", "palmas_04", "valle_ext_02", "f3_mir_02"]
+        },
+        {
+          "tipo": "llegar",
+          "hito": "mirador_sur",
+          "corredor_s_m": 3200,
+          "texto": "Traza limpias las curvas hasta el Segundo Mirador (km 3,2)",
+          "guion": ["palmas_05", "f3_mir_04"]
+        },
+        {
+          "tipo": "llegar",
+          "hito": "entrada_poblado",
+          "corredor_s_m": 4500,
+          "texto": "Encuéntrate con el Señor Lugares en el Kiosco EMSAY de El Poblado (km 4,5)",
+          "guion": ["palmas_06", "f3_mir_05"]
+        }
+      ],
+      "premio": { "paginas": 40, "hojas": 25, "creditos": 0 },
+      "guion_fin": ["palmas_06", "f3_mir_05"]
+    },
+    {
+      "id": "M-07",
+      "nombre": "Estación por Estación",
+      "escenario": "centro",
+      "mentor": "Gómez",
+      "organizacion": "Las Bicis",
+      "objetivo": "Conoce a Gómez en el Parque Berrío, enlaza tres estaciones azules de Las Bicis por el Centro y gana tus primeras Hojas.",
+      "guion_inicio": ["valle_01", "valle_02", "valle_03", "valle_ext_03"],
+      "pasos": [
+        {
+          "tipo": "llegar",
+          "hito": "est_bicis_berrio",
+          "destino": [1516, 1449.5],
+          "texto": "Activa tu pase en la Estación Las Bicis del Parque Berrío",
+          "guion": ["f3_m07_01"]
+        },
+        {
+          "tipo": "llegar",
+          "hito": "est_bicis_bolivar",
+          "destino": [1918.5, 1817],
+          "texto": "Pedalea hasta la Estación Las Bicis del Parque Bolívar",
+          "guion": ["f3_cen_04"]
+        },
+        {
+          "tipo": "entregar",
+          "hito": "est_bicis_playa",
+          "destino": [2463.5, 1387],
+          "limite_s": 180,
+          "texto": "Entrega la primera tanda de EMSAY en la Estación de Avenida La Playa",
+          "guion": ["f3_m07_02", "f3_m07_03"]
+        }
+      ],
+      "premio": { "paginas": 45, "hojas": 90, "creditos": 0 },
+      "guion_fin": ["valle_04"]
+    },
+    {
+      "id": "M-08",
+      "nombre": "Como Relojito",
+      "escenario": "centro",
+      "mentor": "Rosalba",
+      "organizacion": "El Transporte Público",
+      "objetivo": "Conoce a Rosalba en la Estación San Antonio, haz la ruta exprés puntual bajo el viaducto hasta Prado y gana tus primeros Créditos.",
+      "guion_inicio": ["valle_05", "valle_06", "valle_07", "valle_ext_04"],
+      "pasos": [
+        {
+          "tipo": "llegar",
+          "hito": "est_transporte_san_antonio",
+          "destino": [1356.2, 1098.19],
+          "texto": "Reporta llegada con Rosalba en la Estación San Antonio",
+          "guion": ["f3_m08_01"]
+        },
+        {
+          "tipo": "entregar",
+          "hito": "est_transporte_prado",
+          "destino": [1718.5, 2162],
+          "limite_s": 150,
+          "texto": "Llega puntual con la crónica del viaducto a la Estación Prado",
+          "guion": ["f3_cen_05", "f3_m08_02"]
+        },
+        {
+          "tipo": "entregar",
+          "hito": "est_transporte_san_antonio",
+          "destino": [1356.2, 1098.19],
+          "limite_s": 150,
+          "texto": "Cierra el turno puntual de regreso en San Antonio",
+          "guion": ["f3_m08_03"]
+        }
+      ],
+      "premio": { "paginas": 55, "hojas": 0, "creditos": 380 },
+      "guion_fin": ["valle_08"]
+    },
+    {
+      "id": "M-09",
+      "nombre": "Doble Pulso del Valle",
+      "escenario": "centro",
+      "mentor": "Señor Lugares",
+      "objetivo": "Coordina una entrega combinada entre Las Bicis y El Transporte Público para inaugurar la sede de EMSAY y habilitar los vuelos de regreso a Orbe.",
+      "guion_inicio": ["valle_09", "f3_m09_01"],
+      "pasos": [
+        {
+          "tipo": "recoger",
+          "que": "paginas",
+          "cantidad": 12,
+          "texto": "Recoge 12 páginas de la edición inaugural del Valle por el Centro"
+        },
+        {
+          "tipo": "entregar",
+          "hito": "est_bicis_berrio",
+          "destino": [1516, 1449.5],
+          "texto": "Entrega el primer lote a Gómez en Parque Berrío",
+          "guion": ["f3_m09_02"]
+        },
+        {
+          "tipo": "entregar",
+          "hito": "est_transporte_san_antonio",
+          "destino": [1356.2, 1098.19],
+          "limite_s": 140,
+          "texto": "Lleva la copia sellada a Rosalba en San Antonio",
+          "guion": ["f3_m09_03"]
+        },
+        {
+          "tipo": "llegar",
+          "hito": "torre_aguja",
+          "destino": [1711, 1417],
+          "texto": "Inaugura la sede de EMSAY frente a la Torre de la Aguja",
+          "guion": ["f3_m09_04", "valle_10", "valle_ext_05", "valle_ext_06"]
+        }
+      ],
+      "premio": { "paginas": 80, "hojas": 130, "creditos": 520 },
+      "guion_fin": ["f3_m09_04", "valle_10", "valle_ext_05"],
+      "final_acto1": true,
+      "desbloquea_regreso_orbe": true
+    }
+  ],
+  "paginas_perdidas_valle": [
+    { "n": 13, "donde": "el Palacio de la Cultura", "posicion": [1541, 1604.5], "sector": "CEN-3-3" },
+    { "n": 14, "donde": "la Plaza de las Esculturas", "posicion": [1505.98, 1644.34], "sector": "CEN-3-3" },
+    { "n": 15, "donde": "la Catedral del Parque Bolívar", "posicion": [1973.39, 1902.07], "sector": "CEN-3-3" },
+    { "n": 16, "donde": "la Galería de Carabobo", "posicion": [1296, 1327], "sector": "CEN-2-2" },
+    { "n": 17, "donde": "el Teatro de La Playa en Boston", "posicion": [2516, 1182], "sector": "CEN-5-2" },
+    { "n": 18, "donde": "la Casa de la Memoria", "posicion": [2776, 974.5], "sector": "CEN-5-1" },
+    { "n": 19, "donde": "los bulevares de Prado", "posicion": [2031.97, 2355.96], "sector": "CEN-4-4" },
+    { "n": 20, "donde": "los jardines de Carlos E. Restrepo", "posicion": [286, 2309.5], "sector": "CEN-0-4" }
+  ],
+  "pistas_senor_lugares_valle": [
+    { "id": "valle_pista_01", "donde": "Palacio de la Cultura", "posicion": [1541, 1604.5], "guion": ["f3_pista_01"], "objeto_3d": "sobre_sellado_emsay" },
+    { "id": "valle_pista_02", "donde": "Parque Bolívar", "posicion": [1918.5, 1817], "guion": ["f3_pista_02"], "objeto_3d": "brujula_ladrillo" },
+    { "id": "valle_pista_03", "donde": "Estación San Antonio", "posicion": [1431, 1062], "guion": ["f3_pista_03"], "objeto_3d": "tiquete_dorado" },
+    { "id": "valle_pista_04", "donde": "Cerro Nutibara", "posicion": [611, 552], "guion": ["f3_pista_04"], "objeto_3d": "postal_guatape" }
+  ]
+}

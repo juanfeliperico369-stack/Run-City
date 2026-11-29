@@ -1,0 +1,435 @@
+{
+  "version": 1,
+  "fase": "F3",
+  "descripcion": "Dirección de arte G-4 por barrio del Valle de Aburrá (los 26 barrios oficiales del craqueo del Centro + Corredor de Oriente / Las Palmas), con mapeo directo a zonas.json, paletas paisas verificadas, familias de fachada, arbolado e hitos 3D de comun/modelos/hitos.js. Cero marcas ajenas.",
+  "marco_centro_referencia": {
+    "origen_valle_m": [13074, 24632],
+    "limites_m": [0, 0, 3000, 3000],
+    "nota": "Coordenadas locales [x, z] alineadas al índice del craqueo del Centro (mundo/valle/centro/indice.json); las cotas exactas se leen del relieve SRTM."
+  },
+  "familias_arquitectonicas": {
+    "comercio_candelaria": {
+      "nombre": "Cuadrícula editorial e histórica",
+      "fachadas": ["#f2e9dc", "#d9c8b4", "#c15c3d", "#c8cfd6"],
+      "techo": "#7d6b5e",
+      "detalles": "Arcos en primer piso, avisos sobrios de imprenta, balcones metálicos y terrazas técnicas.",
+      "arboles": [["guayacan", 3], ["palma", 2], ["urapan", 2]],
+      "paso_mobiliario_m": 34
+    },
+    "patrimonial_prado": {
+      "nombre": "Casonas republicanas y bulevares",
+      "fachadas": ["#f4efe4", "#e6d5b8", "#c87a58", "#d7e2d0"],
+      "techo": "#b55238",
+      "detalles": "Cornisas moldeadas, antejardines con rejas bajas, tejas de barro cocido y copas amplias sobre el andén.",
+      "arboles": [["guayacan", 4], ["ceiba", 2], ["urapan", 3]],
+      "paso_mobiliario_m": 28
+    },
+    "ladrillo_ladera": {
+      "nombre": "Ladera oriental de ladrillo a la vista",
+      "fachadas": ["#c15c3d", "#b55033", "#d9825b", "#e8d8c3"],
+      "techo": "#9a4329",
+      "detalles": "Ladrillo paisa cálido, zócalos limpios, escalinatas de esquina y terrazas abiertas hacia el valle.",
+      "arboles": [["guayacan", 3], ["mango", 2], ["urapan", 2]],
+      "paso_mobiliario_m": 32
+    },
+    "civico_concreto": {
+      "nombre": "Eje cívico, plazoletas y viaducto",
+      "fachadas": ["#d7dce0", "#b8bec4", "#eae7df", "#8f9aa3"],
+      "techo": "#646d75",
+      "detalles": "Concreto ocre y gris claro, plazas despejadas, paso libre bajo el viaducto elevado de El Transporte Público.",
+      "arboles": [["palma", 3], ["urapan", 3], ["guayacan", 2]],
+      "paso_mobiliario_m": 36
+    },
+    "campus_verde": {
+      "nombre": "Cerros tutelares, campus y parques culturales",
+      "fachadas": ["#d8c6ae", "#c46b4b", "#ebe5d8", "#9eb39a"],
+      "techo": "#8a4b32",
+      "detalles": "Pabellones bajos entre vegetación abundante, ladrillo limpio y senderos peatonales arbolados.",
+      "arboles": [["ceiba", 4], ["guayacan", 3], ["pino_patula", 2]],
+      "paso_mobiliario_m": 26
+    },
+    "ribera_rio": {
+      "nombre": "Ribera occidental y avenidas parque",
+      "fachadas": ["#e5dfd3", "#c87150", "#cdd6dc", "#d6cbb8"],
+      "techo": "#746e66",
+      "detalles": "Bloques medios de ladrillo y crema, andenes anchos y corredores verdes paralelos al Río Medellín.",
+      "arboles": [["ceiba", 3], ["guayacan", 3], ["palma", 2]],
+      "paso_mobiliario_m": 30
+    },
+    "montana_palmas": {
+      "nombre": "Corredor de montaña y miradores de Oriente",
+      "fachadas": ["#edf2f7", "#d9d2c5", "#8a5a36", "#5c6470"],
+      "techo": "#2d6a4f",
+      "detalles": "Bosque altoandino, taludes de roca granítica, miradores de madera y piedra con barandas coral/oro y neblina de altura.",
+      "arboles": [["pino_patula", 5], ["eucalipto", 3], ["yarumo", 2]],
+      "paso_mobiliario_m": 40
+    }
+  },
+  "barrios_centro": {
+    "La Candelaria": {
+      "zona_indice": 0,
+      "zona_id": "zona_01",
+      "familia": "comercio_candelaria",
+      "paleta": { "ladrillo": "#c15c3d", "revoque": "#f2e9dc", "asfalto": "#363b42", "anden": "#d9d2c2", "vegetacion": "#3f8a4f", "acento_ui": "#0e6378", "luz_noche": "#ffd88a" },
+      "nota_visual": "Corazón del Centro: Parque Berrío, Torre de la Aguja, Galería de Carabobo y sede nueva de EMSAY."
+    },
+    "Guayaquil": {
+      "zona_indice": 0,
+      "zona_id": "zona_01",
+      "familia": "comercio_candelaria",
+      "paleta": { "ladrillo": "#bd6242", "revoque": "#ece2cf", "asfalto": "#383d45", "anden": "#d4cab8", "vegetacion": "#468952", "acento_ui": "#0e6378", "luz_noche": "#ffe09c" },
+      "nota_visual": "Pasajes comerciales y conexión hacia la Plaza de las Luces y San Antonio."
+    },
+    "San Benito": {
+      "zona_indice": 0,
+      "zona_id": "zona_01",
+      "familia": "comercio_candelaria",
+      "paleta": { "ladrillo": "#c46546", "revoque": "#efe6d6", "asfalto": "#393e46", "anden": "#d8cfc0", "vegetacion": "#448a54", "acento_ui": "#0e6378", "luz_noche": "#ffd685" },
+      "nota_visual": "Fachadas art déco junto al Museo del Centro y calles sombreadas hacia el río."
+    },
+    "Barrio Colón": {
+      "zona_indice": 0,
+      "zona_id": "zona_01",
+      "familia": "comercio_candelaria",
+      "paleta": { "ladrillo": "#b95d3e", "revoque": "#eadfc9", "asfalto": "#383e47", "anden": "#d2c8b6", "vegetacion": "#3d8550", "acento_ui": "#0e6378", "luz_noche": "#ffd480" },
+      "nota_visual": "Borde sur del Centro con grandes cruces y conexión directa hacia la bajada de Las Palmas."
+    },
+    "Calle Nueva": {
+      "zona_indice": 0,
+      "zona_id": "zona_01",
+      "familia": "civico_concreto",
+      "paleta": { "ladrillo": "#b7684b", "revoque": "#e4dfd4", "asfalto": "#3b4048", "anden": "#cfd2d6", "vegetacion": "#458856", "acento_ui": "#2a9d8f", "luz_noche": "#ffdf9e" },
+      "nota_visual": "Avenidas amplias de transición entre el río, Exposiciones y el sur del Centro."
+    },
+    "Villa Nueva": {
+      "zona_indice": 9,
+      "zona_id": "zona_10",
+      "familia": "patrimonial_prado",
+      "paleta": { "ladrillo": "#c15c3d", "revoque": "#f3ece0", "asfalto": "#383d44", "anden": "#ddd4c4", "vegetacion": "#347b44", "acento_ui": "#c15c3d", "luz_noche": "#ffe29e" },
+      "nota_visual": "Catedral del Parque Bolívar, Palacio de la Cultura y árboles de copa alta en bulevar."
+    },
+    "Prado": {
+      "zona_indice": 9,
+      "zona_id": "zona_10",
+      "familia": "patrimonial_prado",
+      "paleta": { "ladrillo": "#b85c3e", "revoque": "#f5efe2", "asfalto": "#3b4047", "anden": "#e0d6c3", "vegetacion": "#2f7842", "acento_ui": "#9a4329", "luz_noche": "#ffe5a8" },
+      "nota_visual": "Barrio patrimonial de casonas republicanas, tejas de barro, parques tranquilos y estación elevada."
+    },
+    "Boston": {
+      "zona_indice": 1,
+      "zona_id": "zona_02",
+      "familia": "ladrillo_ladera",
+      "paleta": { "ladrillo": "#c45f3f", "revoque": "#f1e6d2", "asfalto": "#393e46", "anden": "#dcd1be", "vegetacion": "#3d864c", "acento_ui": "#c4452b", "luz_noche": "#ffd98a" },
+      "nota_visual": "Parque arbolado, Teatro de La Playa, casas de ladrillo cálido y pendiente suave hacia el oriente."
+    },
+    "Buenos Aires": {
+      "zona_indice": 1,
+      "zona_id": "zona_02",
+      "familia": "ladrillo_ladera",
+      "paleta": { "ladrillo": "#c65d3b", "revoque": "#eee1cb", "asfalto": "#383d45", "anden": "#d8ccb7", "vegetacion": "#408a4f", "acento_ui": "#c4452b", "luz_noche": "#ffd884" },
+      "nota_visual": "Corredor de tranvía de Ayacucho, comercios de barrio y vistas en cuesta sobre el Centro."
+    },
+    "El Salvador": {
+      "zona_indice": 1,
+      "zona_id": "zona_02",
+      "familia": "ladrillo_ladera",
+      "paleta": { "ladrillo": "#bf5938", "revoque": "#ebdec8", "asfalto": "#3a3f47", "anden": "#d5c9b6", "vegetacion": "#3b8248", "acento_ui": "#c4452b", "luz_noche": "#ffd682" },
+      "nota_visual": "Ladera residencial de ladrillo terracota con calles en curva mirando al occidente."
+    },
+    "Bomboná No. 1": {
+      "zona_indice": 1,
+      "zona_id": "zona_02",
+      "familia": "ladrillo_ladera",
+      "paleta": { "ladrillo": "#c35d3d", "revoque": "#efe3ce", "asfalto": "#393e45", "anden": "#dad0be", "vegetacion": "#3f874e", "acento_ui": "#c4452b", "luz_noche": "#ffda8c" },
+      "nota_visual": "Manzanas tradicionales de ladrillo, teatros pequeños y pasos peatonales hacia La Playa."
+    },
+    "Los Ángeles": {
+      "zona_indice": 1,
+      "zona_id": "zona_02",
+      "familia": "ladrillo_ladera",
+      "paleta": { "ladrillo": "#c15c3c", "revoque": "#f0e5d1", "asfalto": "#383d44", "anden": "#d9ceb9", "vegetacion": "#3d844b", "acento_ui": "#c4452b", "luz_noche": "#ffdb8f" },
+      "nota_visual": "Tejido tradicional al oriente del Parque Bolívar, con balcones y pendientes cortas."
+    },
+    "Barrio Caicedo": {
+      "zona_indice": 1,
+      "zona_id": "zona_02",
+      "familia": "ladrillo_ladera",
+      "paleta": { "ladrillo": "#c55b39", "revoque": "#ede0ca", "asfalto": "#3a3f46", "anden": "#d7cab6", "vegetacion": "#3e8549", "acento_ui": "#c4452b", "luz_noche": "#ffd784" },
+      "nota_visual": "Parque Bicentenario, Casa de la Memoria y subida viva hacia los miradores orientales."
+    },
+    "Centro Administrativo": {
+      "zona_indice": 2,
+      "zona_id": "zona_03",
+      "familia": "civico_concreto",
+      "paleta": { "ladrillo": "#a86b52", "revoque": "#dfe3e8", "asfalto": "#383e46", "anden": "#cfd4da", "vegetacion": "#438756", "acento_ui": "#2a9d8f", "luz_noche": "#ffe6a8" },
+      "nota_visual": "Plazas institucionales abiertas, torres de concreto claro y acceso al corredor del río."
+    },
+    "Corazón de Jesús": {
+      "zona_indice": 2,
+      "zona_id": "zona_03",
+      "familia": "civico_concreto",
+      "paleta": { "ladrillo": "#b0654a", "revoque": "#dde1e6", "asfalto": "#3a3f47", "anden": "#cbd0d6", "vegetacion": "#4a8758", "acento_ui": "#2a9d8f", "luz_noche": "#ffe099" },
+      "nota_visual": "Talleres urbanos, galpones renovados y trazado recto paralelo al río."
+    },
+    "Estación Villa": {
+      "zona_indice": 2,
+      "zona_id": "zona_03",
+      "familia": "civico_concreto",
+      "paleta": { "ladrillo": "#b46246", "revoque": "#e2e5e9", "asfalto": "#383d45", "anden": "#d0d4d9", "vegetacion": "#448554", "acento_ui": "#2a9d8f", "luz_noche": "#ffe19b" },
+      "nota_visual": "Eje vial del viaducto elevado de El Transporte Público con flujo intenso y cruces amplios."
+    },
+    "El Chagualo": {
+      "zona_indice": 2,
+      "zona_id": "zona_03",
+      "familia": "civico_concreto",
+      "paleta": { "ladrillo": "#b26348", "revoque": "#dfe3e7", "asfalto": "#393e46", "anden": "#ced2d7", "vegetacion": "#438855", "acento_ui": "#2a9d8f", "luz_noche": "#ffe09c" },
+      "nota_visual": "Borde norte del Centro junto a la vía regional, con manzanas mixtas y puentes."
+    },
+    "Jesús Nazareno": {
+      "zona_indice": 2,
+      "zona_id": "zona_03",
+      "familia": "civico_concreto",
+      "paleta": { "ladrillo": "#b66447", "revoque": "#e3e6ea", "asfalto": "#393e45", "anden": "#d1d5da", "vegetacion": "#428654", "acento_ui": "#2a9d8f", "luz_noche": "#ffe29f" },
+      "nota_visual": "Nodo hospitalario y de estaciones hacia el norte del viaducto."
+    },
+    "Manrique Central No. 1": {
+      "zona_indice": 7,
+      "zona_id": "zona_08",
+      "familia": "ladrillo_ladera",
+      "paleta": { "ladrillo": "#cb5b38", "revoque": "#f0dfbe", "asfalto": "#393e45", "anden": "#d8ccb5", "vegetacion": "#3d8c4d", "acento_ui": "#d9572b", "luz_noche": "#ffd57a" },
+      "nota_visual": "Ladera nororiental colorida de ladrillo vivo, balcones y pendientes marcadas."
+    },
+    "La Mansión": {
+      "zona_indice": 7,
+      "zona_id": "zona_08",
+      "familia": "ladrillo_ladera",
+      "paleta": { "ladrillo": "#c85d3b", "revoque": "#efe1c6", "asfalto": "#3a3f46", "anden": "#d9cdb8", "vegetacion": "#3f894d", "acento_ui": "#d9572b", "luz_noche": "#ffd780" },
+      "nota_visual": "Transición entre las casonas de Prado y la ladera terracota de Manrique."
+    },
+    "Cerro Nutibara": {
+      "zona_indice": 8,
+      "zona_id": "zona_09",
+      "familia": "campus_verde",
+      "paleta": { "ladrillo": "#c15c3d", "revoque": "#f4f0e6", "asfalto": "#3d4248", "anden": "#cfc7b7", "vegetacion": "#2b6e3c", "acento_ui": "#2e6b3a", "luz_noche": "#ffe4a3" },
+      "nota_visual": "Cerro tutelar cubierto de bosque urbano en la esquina suroccidental, coronado por el Pueblito."
+    },
+    "Universidad Nacional": {
+      "zona_indice": 8,
+      "zona_id": "zona_09",
+      "familia": "campus_verde",
+      "paleta": { "ladrillo": "#bf6346", "revoque": "#ebe5d8", "asfalto": "#3b4047", "anden": "#d6d0c2", "vegetacion": "#2f7a42", "acento_ui": "#2e6b3a", "luz_noche": "#ffe5a8" },
+      "nota_visual": "Campus jardín al noroccidente con grandes ceibas, bloques modernos bajos y senderos ciclistas."
+    },
+    "Carlos E. Restrepo": {
+      "zona_indice": 8,
+      "zona_id": "zona_09",
+      "familia": "campus_verde",
+      "paleta": { "ladrillo": "#c36243", "revoque": "#efe8db", "asfalto": "#3a3f46", "anden": "#d8d1c3", "vegetacion": "#327f46", "acento_ui": "#2e6b3a", "luz_noche": "#ffe3a2" },
+      "nota_visual": "Bloques bajos de ladrillo a la vista rodeados de parques peatonales, bibliotecas y árboles grandes."
+    },
+    "Los Conquistadores": {
+      "zona_indice": 10,
+      "zona_id": "zona_11",
+      "familia": "ribera_rio",
+      "paleta": { "ladrillo": "#c26748", "revoque": "#ece6da", "asfalto": "#3b4048", "anden": "#d4d0c6", "vegetacion": "#3a844c", "acento_ui": "#0e6378", "luz_noche": "#ffe29c" },
+      "nota_visual": "Ribera occidental frente a Parques del Río, calles arboladas y arquitectura residencial serena."
+    },
+    "Suramericana": {
+      "zona_indice": 10,
+      "zona_id": "zona_11",
+      "familia": "ribera_rio",
+      "paleta": { "ladrillo": "#c06546", "revoque": "#eae4d8", "asfalto": "#3a3f47", "anden": "#d3cfc5", "vegetacion": "#3c854e", "acento_ui": "#0e6378", "luz_noche": "#ffe19a" },
+      "nota_visual": "Corredor de parques y avenidas limpias en el borde occidental, enlace hacia la Línea B."
+    },
+    "Las Palmas": {
+      "zona_indice": 14,
+      "zona_id": "zona_15",
+      "familia": "montana_palmas",
+      "paleta": { "ladrillo": "#b85d3b", "revoque": "#e9e4d8", "asfalto": "#2f343d", "anden": "#cfc9ba", "vegetacion": "#245c38", "acento_ui": "#e76f51", "luz_noche": "#ffd884" },
+      "nota_visual": "Bajada arborizada de entrada desde el oriente; transición del bosque altoandino al ladrillo del Centro."
+    }
+  },
+  "corredor_oriente": {
+    "Corredor de Oriente": {
+      "zona_indice": 14,
+      "zona_id": "zona_15",
+      "familia": "montana_palmas",
+      "paleta": { "ladrillo": "#8a5a36", "revoque": "#edf2f7", "asfalto": "#2f343d", "anden": "#c9c2a8", "vegetacion": "#1e4d2b", "acento_ui": "#e76f51", "luz_noche": "#ffd884" },
+      "neblina_altura": { "color_dia": "#dce8f2", "color_noche": "#1d2a3a", "despeje_km": 1.8 },
+      "nota_visual": "Corredor condensado de 4,5 km (-290 m relativos, pendiente media -6,4 %): terminal de Rionegro, bosque altoandino, dos miradores y kiosco de entrada a El Poblado."
+    }
+  },
+  "hitos_centro": [
+    {
+      "id": "torre_aguja",
+      "modelo": "torre_aguja",
+      "nombre": "Torre de la Aguja",
+      "barrio": "La Candelaria",
+      "sector": "CEN-3-2",
+      "latlon": [6.250136, -75.56606],
+      "centro_xz": [1747.9, 1426.5],
+      "nodo_cercano_xz": [1711, 1417],
+      "dimensiones_m": [34, 24, 125],
+      "oclusion_transparente": true
+    },
+    {
+      "id": "palacio_cultura",
+      "modelo": "palacio_cultura",
+      "nombre": "Palacio de la Cultura",
+      "barrio": "Villa Nueva",
+      "sector": "CEN-3-3",
+      "latlon": [6.251705, -75.56821],
+      "centro_xz": [1510, 1600],
+      "nodo_cercano_xz": [1541, 1604.5],
+      "dimensiones_m": [46, 34, 37.2],
+      "oclusion_transparente": true
+    },
+    {
+      "id": "catedral_bolivar",
+      "modelo": "catedral_bolivar",
+      "nombre": "Catedral del Parque Bolívar",
+      "barrio": "Villa Nueva",
+      "sector": "CEN-3-3",
+      "latlon": [6.25403, -75.563926],
+      "centro_xz": [1984.1, 1857.1],
+      "nodo_cercano_xz": [1973.39, 1902.07],
+      "dimensiones_m": [44, 58, 37.5],
+      "oclusion_transparente": true
+    },
+    {
+      "id": "est_bicis_berrio",
+      "modelo": "estacion_bicis",
+      "nombre": "Estación Las Bicis · Parque Berrío",
+      "barrio": "La Candelaria",
+      "sector": "CEN-3-2",
+      "latlon": [6.25008, -75.56817],
+      "centro_xz": [1514.4, 1420.3],
+      "nodo_cercano_xz": [1516, 1449.5],
+      "dimensiones_m": [16, 8, 4.4],
+      "oclusion_transparente": false
+    },
+    {
+      "id": "est_bicis_bolivar",
+      "modelo": "estacion_bicis",
+      "nombre": "Estación Las Bicis · Parque Bolívar",
+      "barrio": "Villa Nueva",
+      "sector": "CEN-3-3",
+      "latlon": [6.25352, -75.56455],
+      "centro_xz": [1915, 1800.7],
+      "nodo_cercano_xz": [1918.5, 1817],
+      "dimensiones_m": [16, 8, 4.4],
+      "oclusion_transparente": false
+    },
+    {
+      "id": "est_bicis_playa",
+      "modelo": "estacion_bicis",
+      "nombre": "Estación Las Bicis · Avenida La Playa",
+      "barrio": "Boston",
+      "sector": "CEN-4-2",
+      "latlon": [6.2495, -75.5596],
+      "centro_xz": [2462.8, 1356.2],
+      "nodo_cercano_xz": [2463.5, 1387],
+      "dimensiones_m": [16, 8, 4.4],
+      "oclusion_transparente": false
+    },
+    {
+      "id": "est_transporte_san_antonio",
+      "modelo": "estacion_transporte",
+      "nombre": "Estación San Antonio · El Transporte Público",
+      "barrio": "La Candelaria",
+      "sector": "CEN-2-2",
+      "latlon": [6.24715, -75.5697],
+      "centro_xz": [1345.1, 1096.3],
+      "nodo_cercano_xz": [1356.2, 1098.19],
+      "dimensiones_m": [22, 42, 13.5],
+      "oclusion_transparente": true
+    },
+    {
+      "id": "est_transporte_prado",
+      "modelo": "estacion_transporte",
+      "nombre": "Estación Prado · El Transporte Público",
+      "barrio": "Prado",
+      "sector": "CEN-3-4",
+      "latlon": [6.2568, -75.5664],
+      "centro_xz": [1710.3, 2163.4],
+      "nodo_cercano_xz": [1718.5, 2162],
+      "dimensiones_m": [22, 42, 13.5],
+      "oclusion_transparente": true
+    },
+    {
+      "id": "cerro_nutibara",
+      "modelo": "cerro_nutibara",
+      "nombre": "Pueblito del Cerro Nutibara",
+      "barrio": "Cerro Nutibara",
+      "sector": "CEN-0-0",
+      "latlon": [6.2361, -75.5802],
+      "centro_xz": [143, 40],
+      "nodo_cercano_xz": [143, 1],
+      "dimensiones_m": [32, 28, 12.2],
+      "oclusion_transparente": false,
+      "nota": "La cumbre real queda 125 m al sur del borde z=0 del recorte Centro 3×3 km; este mirador marca la subida en CEN-0-0 hasta que se extienda el recorte hacia el sur."
+    }
+  ],
+  "hitos_corredor_oriente": [
+    {
+      "id": "aeropuerto_oriente",
+      "modelo": "aeropuerto_oriente",
+      "nombre": "Aeropuerto de Oriente · Rionegro",
+      "km": 0.0,
+      "corredor_s_m": 0,
+      "dimensiones_m": [58, 36, 25.1],
+      "radio_libre_m": 30,
+      "nota": "Terminal de llegada desde Orbe y punto de vuelo de regreso. Alineado con juego/src/viaje-valle.js (distancia <= 30 m)."
+    },
+    {
+      "id": "salida_oriente",
+      "modelo": "salida_oriente",
+      "nombre": "Glorieta y Alto de Las Palmas",
+      "km": 0.6,
+      "corredor_s_m": 600,
+      "dimensiones_m": [20, 12, 10.6],
+      "radio_libre_m": 16,
+      "nota": "Pórtico de madera altoandina y pinos pátula al inicio del tramo de descenso -5,5 %."
+    },
+    {
+      "id": "mirador_valle",
+      "modelo": "mirador_valle",
+      "nombre": "Gran Ventana del Valle",
+      "km": 1.8,
+      "corredor_s_m": 1800,
+      "dimensiones_m": [24, 13, 6.6],
+      "radio_libre_m": 18,
+      "nota": "Primer mirador panorámico donde se despeja la neblina y se revela el valle completo."
+    },
+    {
+      "id": "mirador_sur",
+      "modelo": "mirador_sur",
+      "nombre": "Segundo Mirador · Curvas de Descenso",
+      "km": 3.2,
+      "corredor_s_m": 3200,
+      "dimensiones_m": [22, 12, 6.6],
+      "radio_libre_m": 16,
+      "nota": "Mirador intermedio con farol cálido y baranda coral antes de la desaceleración final."
+    },
+    {
+      "id": "entrada_poblado",
+      "modelo": "entrada_poblado",
+      "nombre": "Entrada a El Poblado · Kiosco EMSAY",
+      "km": 4.5,
+      "corredor_s_m": 4500,
+      "dimensiones_m": [24, 14, 5.7],
+      "radio_libre_m": 20,
+      "nota": "Kiosco de ladrillo paisa y primera estación de Las Bicis donde espera el Señor Lugares."
+    },
+    {
+      "id": "terminal_olaya",
+      "modelo": "terminal_olaya",
+      "nombre": "Aeropuerto Olaya Herrera",
+      "km": null,
+      "corredor_s_m": null,
+      "dimensiones_m": [54, 32, 21.4],
+      "radio_libre_m": 30,
+      "nota": "Segunda terminal de retorno a Orbe dentro del piso del valle (enlace en juego/src/viaje-valle.js)."
+    }
+  ]
+}

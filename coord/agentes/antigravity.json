@@ -1,0 +1,34 @@
+{
+  "agente": "antigravity",
+  "nombre": "Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)",
+  "fase": "F3",
+  "rama": "ia/gemini/f3-arte-hitos-valle",
+  "base": "main",
+  "estado": "completado",
+  "actualizado": "2026-11-29T15:35:00Z",
+  "issue_coordinacion": 47,
+  "zona_exclusiva": [
+    "comun/modelos/hitos.js",
+    "contenido/run-city/arte-barrios-valle.json",
+    "contenido/run-city/acto1-valle.json",
+    "contenido/run-city/guion-acto1-valle.json",
+    "docs/zonas/centro-barrios-g4.md",
+    "docs/arte/vitrina-valle-f3.html",
+    "pruebas/valle-arte-f3.mjs",
+    "docs/revisiones/2026-11-29-gemini-f3-arte-hitos-valle.md",
+    "docs/revisiones/img-2026-11-29-f3/",
+    "docs/COORDINACION-IA.md",
+    "coord/agentes/antigravity.json"
+  ],
+  "coordinado_con": {
+    "eon_pr": 46,
+    "claude_b_pr": 48,
+    "f2_pulido_pr": 45
+  },
+  "entregables": [
+    "11 modelos 3D facetados del Valle (aeropuerto_oriente, salida_oriente, mirador_valle, mirador_sur, entrada_poblado, terminal_olaya, torre_aguja, palacio_cultura, catedral_bolivar, estacion_bicis, estacion_transporte, cerro_nutibara)",
+    "Dirección de arte G-4 por barrio para los 26 barrios oficiales del craqueo del Centro + Corredor de Oriente",
+    "Acto 1 jugable (M-06..M-09, 3 monedas, 8 páginas perdidas 13..20, 4 pistas, contrato de regreso aéreo) + 32 líneas de guion F3",
+    "Vitrina interactiva WebGL F3 + pruebas/valle-arte-f3.mjs + auditoría visual G-7 del PR #48"
+  ]
+}

@@ -1,0 +1,232 @@
+{
+  "version": 1,
+  "fase": "F3",
+  "juego": "Run City",
+  "descripcion": "Líneas de diálogo, señalética narrativa y escenas de vuelo para la Fase 3 (Terminal de Oriente · Rionegro, Miradores de Las Palmas, Entrada a El Poblado, barrios del Centro de Medellín, Gómez en Las Bicis, Rosalba en El Transporte Público y vuelos de ida y vuelta Orbe ↔ Valle). Español de Colombia, todo público, sin marcas ajenas y calibradas para 2–3 líneas en pantalla móvil (412×860).",
+  "lineas": [
+    {
+      "id": "f3_term_01",
+      "escena": "aeropuerto_oriente_llegada",
+      "hito": "aeropuerto_oriente",
+      "personaje": "Editora de EMSAY (radio)",
+      "texto": "¡Aterrizaje limpio en el Aeropuerto de Oriente! Respira ese aire frío de Rionegro y revisa la plataforma de correo."
+    },
+    {
+      "id": "f3_term_02",
+      "escena": "aeropuerto_oriente_llegada",
+      "hito": "aeropuerto_oriente",
+      "personaje": "Señor Lugares (radio)",
+      "texto": "Bajo el toldo coral de la terminal te dejé bicicleta lista y garaje abierto. Cuando sueltes el freno, arranca Las Palmas."
+    },
+    {
+      "id": "f3_term_03",
+      "escena": "aeropuerto_oriente_letrero",
+      "hito": "aeropuerto_oriente",
+      "personaje": "Tablero de la Terminal",
+      "texto": "Vuelo postal diario: Oriente (Rionegro) ↔ Isla de Orbe. Regreso habilitado al completar el Acto 1 en el valle."
+    },
+    {
+      "id": "f3_mir_01",
+      "escena": "salida_oriente_alto",
+      "hito": "salida_oriente",
+      "personaje": "Señor Lugares (radio)",
+      "texto": "Pasaste el pórtico del Alto de Las Palmas. De aquí en adelante el camino pica hacia abajo: traza suave por la línea coral."
+    },
+    {
+      "id": "f3_mir_02",
+      "escena": "mirador_valle_ventana",
+      "hito": "mirador_valle",
+      "personaje": "Señor Lugares (radio)",
+      "texto": "Asómate a la Gran Ventana del Valle: se abre la neblina y aparece el río, la Torre de la Aguja y el ladrillo de las lomas."
+    },
+    {
+      "id": "f3_mir_03",
+      "escena": "mirador_valle_placa",
+      "hito": "mirador_valle",
+      "personaje": "Placa del Mirador",
+      "texto": "«Valle de Aburrá · Diez municipios unidos por el río, el pedal y el riel». — Edición Especial EMSAY."
+    },
+    {
+      "id": "f3_mir_04",
+      "escena": "mirador_sur_curvas",
+      "hito": "mirador_sur",
+      "personaje": "Señor Lugares (radio)",
+      "texto": "Segundo Mirador a la vista. Dos curvas más y cambias el bosque de pinos por los primeros guayacanes de la ciudad."
+    },
+    {
+      "id": "f3_mir_05",
+      "escena": "entrada_poblado_kiosco",
+      "hito": "entrada_poblado",
+      "personaje": "Señor Lugares",
+      "texto": "Bajaste con temple y cabeza fría. Este kiosco es la puerta del valle: ahora vamos al Centro, donde late la nueva sede."
+    },
+    {
+      "id": "f3_cen_01",
+      "escena": "centro_parque_berrio",
+      "hito": "parque_berrio",
+      "personaje": "Señor Lugares",
+      "texto": "Bienvenido a La Candelaria y al Parque Berrío. Desde aquí se lee el pulso entero del Centro: plazas, pasos y esquinas vivas."
+    },
+    {
+      "id": "f3_cen_02",
+      "escena": "centro_torre_aguja",
+      "hito": "torre_aguja",
+      "personaje": "Editora de EMSAY",
+      "texto": "Cuando te pierdas entre calles, levanta la vista hacia la Torre de la Aguja: ese óculo en la punta es la brújula del valle."
+    },
+    {
+      "id": "f3_cen_03",
+      "escena": "centro_palacio_cultura",
+      "hito": "palacio_cultura",
+      "personaje": "Señor Lugares",
+      "texto": "El Palacio de la Cultura ajedrezado y la Plaza de las Esculturas: aquí las historias se dibujan en piedra y bronce."
+    },
+    {
+      "id": "f3_cen_04",
+      "escena": "centro_parque_bolivar",
+      "hito": "catedral_bolivar",
+      "personaje": "Gómez",
+      "texto": "Esta catedral de puro ladrillo frente al Parque Bolívar nos recuerda por qué las ciclorrutas del Centro merecen sombra."
+    },
+    {
+      "id": "f3_cen_05",
+      "escena": "centro_prado",
+      "hito": "est_transporte_prado",
+      "personaje": "Rosalba",
+      "texto": "Mira las casonas de Prado mientras pasas bajo el viaducto: aquí conviven la memoria del barrio y la puntualidad del riel."
+    },
+    {
+      "id": "f3_cen_06",
+      "escena": "centro_nutibara",
+      "hito": "cerro_nutibara",
+      "personaje": "Señor Lugares",
+      "texto": "Al suroccidente vigila el Cerro Nutibara. Desde su pueblito se ve cada ruta que vas a abrir en esta edición."
+    },
+    {
+      "id": "f3_m07_01",
+      "escena": "valle_m07_estaciones",
+      "hito": "est_bicis_berrio",
+      "personaje": "Gómez",
+      "texto": "Primera estación azul activada en Parque Berrío. Sigue hacia el Parque Bolívar respetando las cebras y suma tus Hojas."
+    },
+    {
+      "id": "f3_m07_02",
+      "escena": "valle_m07_estaciones",
+      "hito": "est_bicis_playa",
+      "personaje": "Gómez",
+      "texto": "Por la Avenida La Playa corre brisa limpia bajo los árboles. Entrega el paquete editorial y te acredito las Hojas de Las Bicis."
+    },
+    {
+      "id": "f3_m07_03",
+      "escena": "valle_m07_hojas",
+      "hito": "est_bicis_playa",
+      "personaje": "Gómez",
+      "texto": "Las Hojas premian el pedal limpio y los cruces bien hechos. Con ellas desbloqueas mejoras de bici y seguridad."
+    },
+    {
+      "id": "f3_m08_01",
+      "escena": "valle_m08_estaciones",
+      "hito": "est_transporte_san_antonio",
+      "personaje": "Rosalba",
+      "texto": "Estación San Antonio: aquí se abrazan las líneas elevadas y el tranvía. Sal puntual hacia Prado antes de que cierre el turno."
+    },
+    {
+      "id": "f3_m08_02",
+      "escena": "valle_m08_estaciones",
+      "hito": "est_transporte_prado",
+      "personaje": "Rosalba",
+      "texto": "¡En punto! Así se ganan los Créditos de El Transporte Público: ritmo constante, cero atajos indebidos y ojo al reloj."
+    },
+    {
+      "id": "f3_m08_03",
+      "escena": "valle_m08_creditos",
+      "hito": "est_transporte_san_antonio",
+      "personaje": "Rosalba",
+      "texto": "Tus Créditos sirven en toda la red del valle. Combina tren, tranvía y bici cuando el reparto se extienda de sur a norte."
+    },
+    {
+      "id": "f3_m09_01",
+      "escena": "valle_m09_inicio",
+      "hito": "torre_aguja",
+      "personaje": "Editora de EMSAY",
+      "texto": "¡Primera edición del Valle lista para imprenta! Junta a Gómez y a Rosalba en un solo recorrido y estrenamos la sede de EMSAY."
+    },
+    {
+      "id": "f3_m09_02",
+      "escena": "valle_m09_entrega",
+      "hito": "est_bicis_berrio",
+      "personaje": "Gómez",
+      "texto": "Ejemplares recibidos en Las Bicis. Pásale la copia sellada a Rosalba en San Antonio antes de que salga el siguiente tren."
+    },
+    {
+      "id": "f3_m09_03",
+      "escena": "valle_m09_entrega",
+      "hito": "est_transporte_san_antonio",
+      "personaje": "Rosalba",
+      "texto": "Sellada y a tiempo. Dígale a la Editora que el Valle ya está andando con las dos redes en sintonía."
+    },
+    {
+      "id": "f3_m09_04",
+      "escena": "valle_m09_cierre",
+      "hito": "torre_aguja",
+      "personaje": "Editora de EMSAY",
+      "texto": "¡Acto 1 completado! Ya manejas Páginas, Hojas y Créditos, y el puente aéreo de regreso a Orbe queda abierto para ti."
+    },
+    {
+      "id": "f3_vuelo_ida_01",
+      "escena": "vuelo_orbe_valle",
+      "hito": "aeropuerto_oriente",
+      "personaje": "Piloto Postal EMSAY",
+      "texto": "Dejamos atrás el faro de Orbe y las aguas del Caribe. Enfilamos hacia la cordillera: próxima parada, el Valle de Aburrá."
+    },
+    {
+      "id": "f3_vuelo_ida_02",
+      "escena": "vuelo_orbe_valle",
+      "hito": "aeropuerto_oriente",
+      "personaje": "Editora de EMSAY (radio)",
+      "texto": "Tus Páginas y tu vestuario viajan contigo; las Estrellas de prestigio se guardan seguras en la isla para cuando regreses."
+    },
+    {
+      "id": "f3_vuelo_vuelta_01",
+      "escena": "vuelo_valle_orbe",
+      "hito": "terminal_olaya",
+      "personaje": "Piloto Postal EMSAY",
+      "texto": "Despegue autorizado rumbo a la República Insular de Orbe. Guarda el casco a mano, que la brisa del muelle nos espera."
+    },
+    {
+      "id": "f3_vuelo_vuelta_02",
+      "escena": "vuelo_valle_orbe",
+      "hito": "aeropuerto_oriente",
+      "personaje": "Señor Lugares",
+      "texto": "Vuelve cuando quieras, viajero. El valle conserva tu ruta abierta y tus tres monedas siguen creciendo de orilla a orilla."
+    },
+    {
+      "id": "f3_pista_01",
+      "escena": "valle_pista_01",
+      "hito": "palacio_cultura",
+      "personaje": "Nota del Señor Lugares",
+      "texto": "«Entre cuadros blancos y negros, la ciudad cambia de compás. Quien escucha el Centro descubre antes las salidas hacia el sur»."
+    },
+    {
+      "id": "f3_pista_02",
+      "escena": "valle_pista_02",
+      "hito": "catedral_bolivar",
+      "personaje": "Nota del Señor Lugares",
+      "texto": "«Dos torres de ladrillo miran hacia la montaña. Detrás del verde de Las Palmas duerme un embalse de zócalos y agua calma»."
+    },
+    {
+      "id": "f3_pista_03",
+      "escena": "valle_pista_03",
+      "hito": "est_transporte_san_antonio",
+      "personaje": "Nota del Señor Lugares",
+      "texto": "«Donde se cruzan los rieles se juntan todos los acentos del valle. Aprende el reloj de Rosalba y el pedaleo de Gómez»."
+    },
+    {
+      "id": "f3_pista_04",
+      "escena": "valle_pista_04",
+      "hito": "cerro_nutibara",
+      "personaje": "Nota del Señor Lugares",
+      "texto": "«Desde la loma blanca se ven las dos puntas del valle. Cuando domines estas calles, te esperaré rumbo a Guatapé»."
+    }
+  ]
+}
