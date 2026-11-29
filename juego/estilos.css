@@ -20,7 +20,7 @@ button:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
 .moneda i { font-style: normal; font-size: 15px; }
 .moneda.paginas i { color: var(--paginas); } .moneda.hojas i { color: var(--hojas); } .moneda.creditos i { color: var(--creditos); } .moneda.estrellas i { color: #e0a526; }
 .moneda.hojas, .moneda.creditos { opacity: .55; }
-#lugar { position: absolute; left: 50%; transform: translateX(-50%); top: calc(var(--seguro-arriba) + 54px); background: var(--panel); border-radius: 12px; padding: 3px 10px; font-size: 13px; display: flex; gap: 8px; color: var(--texto2); white-space: nowrap; max-width: calc(70vw / var(--escala-ui, 1)); overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+#lugar { position: absolute; left: 50%; transform: translateX(-50%); top: calc(var(--seguro-arriba) + 54px); background: var(--panel); border-radius: 12px; padding: 3px 10px; font-size: 13px; display: flex; gap: 8px; color: var(--texto2); white-space: nowrap; max-width: calc(92vw / var(--escala-ui, 1)); overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
 #rumbo { color: var(--foco); font-weight: 700; }
 #arriba-der { position: absolute; right: 10px; top: var(--seguro-arriba); display: flex; gap: 8px; align-items: flex-start; }
 #mision { position: absolute; left: 10px; top: calc(var(--seguro-arriba) + 86px); background: var(--panel); border-left: 4px solid var(--paginas); border-radius: 10px; padding: 4px 9px; max-width: calc(52vw / var(--escala-ui, 1)); font-size: 12.5px; line-height: 1.3; display: flex; flex-direction: column; pointer-events: none; }

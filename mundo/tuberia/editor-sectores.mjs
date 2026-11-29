@@ -34,6 +34,14 @@ function editar(entrada,ordenes){
       for(const t of tramos.values())if(t.desde===n.id||t.hasta===n.id)ajustar(t);
     }else if(o.tipo==="ancho"){
       const t=tramos.get(o.id);exigir(t&&Number.isFinite(o.ancho_m)&&o.ancho_m>0,"Tramo o ancho inválido: "+o.id);t.ancho_m=o.ancho_m;
+    }else if(o.tipo==="atajo"){
+      const t=tramos.get(o.id);exigir(t,"Tramo inexistente: "+o.id);
+      if(o.atajo===null){delete t.atajo;}
+      else{
+        const a=o.atajo;
+        exigir(a&&typeof a==="object"&&!Array.isArray(a)&&Object.keys(a).length===2&&Object.hasOwn(a,"tipo")&&Object.hasOwn(a,"recompensa")&&["pasillo","plaza","rampa"].includes(a.tipo)&&Number.isFinite(a.recompensa)&&a.recompensa>=1&&a.recompensa<=3,"Atajo inválido: "+o.id);
+        t.atajo={tipo:a.tipo,recompensa:a.recompensa};
+      }
     }else if(o.tipo==="cruce"){
       const n=nodos.get(o.id)?.n;exigir(n&&["ninguno","semaforo","cebra","prioridad"].includes(o.cruce),"Nodo o cruce inválido: "+o.id);n.cruce=o.cruce;
     }else throw new Error("Operación desconocida: "+o.tipo);

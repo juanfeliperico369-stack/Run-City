@@ -101,3 +101,22 @@ La misma arquitectura de interfaz (`comun/ui/`) alimenta los tres juegos cambian
 - **Escala de botones:** `Normal (48–56 px)` / `Grande (56–64 px)`.
 - **Entrada a la carrera en ciclovía (§ 6 del plan):** `Con botón "➜ Seguir la ciclorruta"` (defecto) / `Automática al rodar por la ciclovía`.
 - **Menos movimiento (§ 12 del plan):** apaga las líneas de viento, la sacudida de impacto y la apertura dinámica del campo de visión sin afectar la física.
+
+
+## 7. Adenda PAKO 2 · Racha editorial y control flexible (E-P5)
+
+**Firma documental: Eón.** Esta adenda prevalece sobre las referencias históricas a pintura en el asfalto y billetera triple en Orbe. Las tres monedas se introducen según la historia; Orbe muestra únicamente páginas. No sustituye la interfaz de producción de Claude B.
+
+- Racha como modo independiente: contador de páginas pendientes, multiplicador y reloj de simulación en una sola línea (ej. «Racha ×2 · 28 s»). No mostrar si está inactiva. Al pausar o perder foco se congela el reloj. Diferenciar páginas aseguradas y pendientes por texto y forma, no sólo color.
+- Recogida: aro azul y haz 3D con silueta de paquete. Entrega: aro dorado y haz con silueta de sobre. Buzón seguro: volumen verde con ranura reconocible. Flecha flotante junto al personaje. Nada pintado en el suelo. Usar contraste de contorno, sin luces dinámicas por cada marcador.
+- Tras entregar: dos tarjetas de mejora de al menos 56 px de alto, título de máximo tres palabras y efecto legible. La elección no puede gastar tiempo de la racha mientras el usuario lee; confirmar con un único toque. Después: asegurar o encadenar con área táctil de 48 px como mínimo. No conceder recompensas dos veces por doble toque.
+- Ajustes: Libre, Manubrio y Avanza solo; avance automático independiente (estado activo/inactivo visible), sensibilidad, inversión de cámara, tamaño de UI, mando. Perspectivas Maqueta, Justa y Rumbo cercano sin reiniciar. Modo Postal en pausa, salida clara mediante botón/tecla/mando, restauración del HUD y del estado de simulación.
+- En vertical, objetivo compacto arriba y elección abajo fuera de la palanca. En horizontal, una tarjeta lateral por elección; durante diálogo esconder el detalle del objetivo, no el nombre. Reservar espacio real para avisos y áreas seguras. Medir a 412 × 860 y 860 × 412; objetivo libre ≥72 % vertical y ≥76 % horizontal. Registrar recortes, contraste, solapes, foco, orientación y tiempo de simulación. No declarar aceptación sin capturas y pruebas.
+
+### Criterios de aceptación de la racha
+
+1. Recogida, entrega, elección, encadenado y asegurado por interacción real; el saldo asegurado crece exactamente una vez.
+2. El cambio de perspectiva y de orientación no altera reloj, premio, ruta ni estado de elección.
+3. Pausa, pérdida de foco, modo postal y diálogo no dejan entrada atascada; ningún reloj avanza durante pausa.
+4. Las tarjetas mantienen 56 px, las demás acciones 44 px como mínimo y el estado se entiende sin distinguir colores.
+5. No se muestran monedas no desbloqueadas ni marcas ajenas. La economía exacta y los efectos quedan en el código de juego; no se crean monedas ni pagos desde el HUD.

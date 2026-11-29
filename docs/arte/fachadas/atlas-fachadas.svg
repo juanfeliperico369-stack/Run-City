@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" shape-rendering="crispEdges">
+<defs>
+<pattern id="brick" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#a2a2a2"/><path fill="#d5d5d5" d="M0 1h13v5H0zM0 8h6v5H0zM8 8h6v5H8z"/><path fill="#bebebe" d="M1 2h11v1H1zM9 9h5v1H9z"/></pattern>
+<pattern id="plaster" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#dedede"/><path fill="#d3d3d3" d="M1 3h2v1H1zM8 10h2v1H8zM12 6h1v2h-1z"/><path fill="#efefef" d="M5 6h2v1H5zM2 11h1v1H2z"/></pattern>
+<pattern id="tile" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#a9a9a9"/><rect x="1" y="1" width="12" height="12" fill="#dcdcdc"/><path d="M2 2h10v1H2z" fill="#f0f0f0"/><path d="M12 3v9H3v-1h8V3z" fill="#c1c1c1"/></pattern>
+<pattern id="wood" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#c5c5c5"/><path d="M0 0h1v14H0zM7 0h1v14H7z" fill="#929292"/><path d="M3 1h1v9H3zM10 4h1v8h-1z" fill="#b2b2b2"/><path d="M5 6h1v7H5zM12 0h1v5h-1z" fill="#dedede"/></pattern>
+</defs><rect width="64" height="64" fill="url(#brick)"/><rect x="64" width="64" height="64" fill="url(#plaster)"/><rect y="64" width="64" height="64" fill="url(#tile)"/><rect x="64" y="64" width="64" height="64" fill="url(#wood)"/></svg>
