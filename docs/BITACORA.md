@@ -19,7 +19,16 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - aquí, la réplica de la CI de Run-City, Orbe II y el norte correcto (ver el PR).
 - **Qué falta:**
   - lo que la F2 deja abierto: la prueba física en Android (el autor), B‑R1 (el Claude B), el emulador API 24 (Eón) y Pages en `gh-pages` (el autor);
-  - de la F3, lo primero es el craqueo del Centro (A‑F3‑1), que va en el PR siguiente.
+  - **de la F3:**
+    - ver el Centro en la escena (`?mundo=valle`);
+    - la silueta del valle (A‑F3‑2);
+    - Las Palmas y el aeropuerto (A‑F3‑3), cuando el autor decida la escala.
+- **También va en este PR, A‑F3‑1: el Centro craqueado de datos reales.**
+  - Son 88 sectores de 250 m, con 143 km de vías y 7502 edificios saneados, el río y 8 hitos con su huella.
+  - Su prueba es `mundo/tuberia/valle/validar.py`, en la CI `valle.yml`, y tarda 6 s.
+  - Cómo se arma y sus cifras: `docs/valle/CRAQUEO-CENTRO.md`.
+  - `orbe.py` descarta por caja los pares que no se pueden tocar. Exige lo mismo, en segundos en vez de horas.
+  - Motor del Valle 1.3.2 (BicicletasUno #14 y MetroZero #15, unidos): `sanear` funciona en un repositorio recién clonado.
 
 ## 29-nov-2026 · Ronda 11 · Pulido semiprofesional F2 (arreglos `#dialogo`, `portada 1.3`, GPS y salto/cartografía/HUD) · Antigravity (Gemini)
 - **Qué cambió:**
