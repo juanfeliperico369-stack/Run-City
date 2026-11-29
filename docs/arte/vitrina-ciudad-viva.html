@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" href="data:,">
+  <title>Run City · Vitrina de Ciudad Viva, Tráfico, Hitos y Clima</title>
+  <style>
+    :root {
+      --papel: #FAF6EE;
+      --tinta: #16222E;
+      --petroleo: #0E6378;
+      --terracota: #E76F51;
+      --oro: #FFD166;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #4B9ED6;
+      color: var(--tinta);
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      user-select: none;
+    }
+    #escenario {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .cabecera {
+      position: fixed;
+      top: max(10px, env(safe-area-inset-top));
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .sello {
+      pointer-events: auto;
+      background: rgba(250, 246, 238, 0.94);
+      border: 2px solid var(--tinta);
+      border-radius: 12px;
+      padding: 8px 12px;
+      box-shadow: 3px 3px 0 rgba(22, 34, 46, 0.85);
+      max-width: 235px;
+    }
+    .sello h1 {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.15;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--petroleo);
+    }
+    .sello p {
+      margin: 3px 0 0;
+      font-size: 11px;
+      line-height: 1.25;
+      font-weight: 600;
+    }
+    .telemetria {
+      pointer-events: auto;
+      background: rgba(22, 34, 46, 0.92);
+      color: var(--papel);
+      border: 2px solid var(--papel);
+      border-radius: 12px;
+      padding: 7px 11px;
+      font-size: 11px;
+      line-height: 1.38;
+      font-weight: 600;
+      text-align: right;
+      min-width: 130px;
+    }
+    .telemetria b { color: var(--oro); }
+    .panel {
+      position: fixed;
+      left: 10px;
+      right: 10px;
+      bottom: max(10px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 10;
+      pointer-events: none;
+    }
+    .fila {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      pointer-events: auto;
+    }
+    @media (max-width: 520px) {
+      #botones-clima {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        width: 100%;
+      }
+    }
+    button {
+      min-height: 48px;
+      min-width: 48px;
+      padding: 0 10px;
+      border-radius: 11px;
+      border: 2px solid var(--tinta);
+      background: rgba(250, 246, 238, 0.95);
+      color: var(--tinta);
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 rgba(22, 34, 46, 0.85);
+    }
+    button[aria-pressed="true"] {
+      background: var(--petroleo);
+      color: var(--papel);
+    }
+    button.accion { background: var(--terracota); color: #FFFFFF; }
+    button.verde { background: #1E7E46; color: #FFFFFF; }
+    button.rojo { background: #C93B3B; color: #FFFFFF; }
+    @media (orientation: landscape) and (max-height: 480px) {
+      .sello { padding: 6px 10px; }
+      .sello h1 { font-size: 13px; }
+      .sello p { display: none; }
+      .panel { flex-direction: row; justify-content: space-between; align-items: flex-end; }
+      .fila { justify-content: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="escenario" aria-label="Vitrina 3D de hitos, tráfico cívico, cielo dinámico y fauna tropical"></canvas>
+
+  <header class="cabecera">
+    <div class="sello">
+      <h1>Orbe · Ciudad Viva</h1>
+      <p id="subtitulo">Mediodía radiante · Hitos, tráfico cívico, clima y fauna</p>
+    </div>
+    <div class="telemetria" id="telemetria" aria-live="polite">
+      Vehículos: <b>7</b><br>
+      Fauna: <b>11</b><br>
+      Cajas: <b>0</b>
+    </div>
+  </header>
+
+  <nav class="panel" aria-label="Controles de hora, clima, tráfico y sonido">
+    <div class="fila" id="botones-clima">
+      <button type="button" data-escena="amanecer" aria-pressed="false">Amanecer</button>
+      <button type="button" data-escena="mediodia" aria-pressed="true">Mediodía</button>
+      <button type="button" data-escena="dorada" aria-pressed="false">Dorada</button>
+      <button type="button" data-escena="noche" aria-pressed="false">Noche</button>
+      <button type="button" data-escena="llovizna" aria-pressed="false">Llovizna</button>
+      <button type="button" data-escena="arcoiris" aria-pressed="false">Arcoíris</button>
+    </div>
+    <div class="fila">
+      <button type="button" id="btn-semaforo" class="verde">Semáforo: Verde</button>
+      <button type="button" id="btn-cajas" class="accion">Impulso</button>
+      <button type="button" id="btn-sonido" aria-pressed="false">Sonido</button>
+      <button type="button" id="btn-pausa" aria-pressed="false">Pausa</button>
+    </div>
+  </nav>
+
+  <script type="module">
+    import * as THREE from '../../comun/three.js';
+    import { CieloYClima } from '../../comun/arte/cielo-y-clima.js';
+    import { TraficoVivo } from '../../comun/arte/trafico-vivo.js';
+    import {
+      crearTorreEmsay,
+      crearPuenteRioMundo,
+      crearEstacionBicis,
+      crearEstacionTransportePublico,
+      crearCafeEsquina,
+      ObjetosRompibles
+    } from '../../comun/arte/hitos-y-lugares.js';
+    import { FaunaExtendida } from '../../comun/arte/fauna-extendida.js';
+    import { AmbienteSonoro } from '../../comun/arte/ambiente-sonoro.js';
+
+    const canvas = document.getElementById('escenario');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    if ('SRGBColorSpace' in THREE) renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    const escena = new THREE.Scene();
+    const camara = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.5, 520);
+
+    const sol = new THREE.DirectionalLight('#FFF7E2', 2.4);
+    sol.castShadow = true;
+    sol.shadow.mapSize.set(1024, 1024);
+    sol.shadow.camera.left = -45;
+    sol.shadow.camera.right = 45;
+    sol.shadow.camera.top = 45;
+    sol.shadow.camera.bottom = -45;
+    sol.shadow.camera.near = 1;
+    sol.shadow.camera.far = 190;
+    sol.shadow.bias = -0.0006;
+    escena.add(sol);
+
+    const hemi = new THREE.HemisphereLight('#C2E4F2', '#586A57', 1.15);
+    escena.add(hemi);
+
+    /* Estrellas nocturnas */
+    const posEst = new Float32Array(200 * 3);
+    for (let i = 0; i < 200; i++) {
+      const a = i * 2.39996;
+      const r = 80 + (i % 9) * 10;
+      posEst[i * 3] = Math.cos(a) * r;
+      posEst[i * 3 + 1] = 32 + (i % 15) * 4;
+      posEst[i * 3 + 2] = Math.sin(a) * r;
+    }
+    const geoEst = new THREE.BufferGeometry();
+    geoEst.setAttribute('position', new THREE.BufferAttribute(posEst, 3));
+    const estrellas = new THREE.Points(geoEst, new THREE.PointsMaterial({ color: '#FFF4CC', size: 1.0, transparent: true, opacity: 0, depthWrite: false }));
+    escena.add(estrellas);
+
+    const clima = new CieloYClima({ semilla: 909, radioCielo: 260, cantidadNubes: 10, gotasLluvia: 180 });
+    escena.add(clima.raiz);
+
+    const materialesEmisivos = [];
+    const faroles = [];
+
+    /* Suelo verde, avenida principal, ciclorruta, Río Mundo y cerros andinos */
+    const prado = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshLambertMaterial({ color: '#5A965E' }));
+    prado.rotation.x = -Math.PI * 0.5;
+    prado.receiveShadow = true;
+    escena.add(prado);
+
+    const avenida = new THREE.Mesh(new THREE.BoxGeometry(120, 0.12, 9.6), new THREE.MeshLambertMaterial({ color: '#454E59' }));
+    avenida.position.set(0, 0.04, 6.2);
+    avenida.receiveShadow = true;
+    escena.add(avenida);
+
+    const ciclovia = new THREE.Mesh(new THREE.BoxGeometry(120, 0.14, 2.8), new THREE.MeshLambertMaterial({ color: '#B85D43' }));
+    ciclovia.position.set(0, 0.05, 13.0);
+    ciclovia.receiveShadow = true;
+    escena.add(ciclovia);
+
+    const rio = new THREE.Mesh(
+      new THREE.PlaneGeometry(140, 12.0),
+      new THREE.MeshStandardMaterial({ color: '#2F82A0', roughness: 0.22, metalness: 0.1 })
+    );
+    rio.rotation.x = -Math.PI * 0.5;
+    rio.position.set(0, -0.05, 22.8);
+    escena.add(rio);
+
+    const matCerroA = new THREE.MeshLambertMaterial({ color: '#4F825C', flatShading: true });
+    const matCerroB = new THREE.MeshLambertMaterial({ color: '#3F6D51', flatShading: true });
+    for (const [cx, cz, rad, alt, m] of [
+      [-52, -62, 32, 24, matCerroB], [-18, -68, 36, 28, matCerroA],
+      [20, -66, 34, 26, matCerroB], [54, -60, 30, 22, matCerroA]
+    ]) {
+      const c = new THREE.Mesh(new THREE.ConeGeometry(rad, alt, 7), m);
+      c.position.set(cx, alt * 0.42, cz);
+      escena.add(c);
+    }
+
+    /* 5 hitos y lugares emblemáticos de Orbe y el Valle */
+    const torreEmsay = crearTorreEmsay({ materialesEmisivos });
+    torreEmsay.position.set(-1.5, 0, -14.5);
+    escena.add(torreEmsay);
+
+    const estacionMetro = crearEstacionTransportePublico({ materialesEmisivos });
+    estacionMetro.position.set(-22.5, 0, -10.5);
+    estacionMetro.rotation.y = 0.22;
+    escena.add(estacionMetro);
+
+    const estacionBicis = crearEstacionBicis({ materialesEmisivos });
+    estacionBicis.position.set(14.5, 0, -3.5);
+    estacionBicis.rotation.y = -0.18;
+    escena.add(estacionBicis);
+
+    const cafe = crearCafeEsquina({ materialesEmisivos });
+    cafe.position.set(-14.5, 0, -1.8);
+    cafe.rotation.y = 0.15;
+    escena.add(cafe);
+
+    const puente = crearPuenteRioMundo({ largo: 16.5, ancho: 6.2 });
+    puente.position.set(16.0, 0.05, 22.6);
+    puente.rotation.y = Math.PI * 0.5;
+    escena.add(puente);
+
+    /* 3 faroles reales + semáforo de avenida */
+    for (const [fx, fz] of [[-12, 0.6], [1.5, 0.6], [13.5, 0.6]]) {
+      const poste = new THREE.Group();
+      const tubo = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 4.2, 6), new THREE.MeshLambertMaterial({ color: '#27313D' }));
+      tubo.position.y = 2.1; poste.add(tubo);
+      const matGlobo = new THREE.MeshStandardMaterial({ color: '#FFF4CC', emissive: '#FFD166', emissiveIntensity: 0 });
+      materialesEmisivos.push(matGlobo);
+      const globo = new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 6), matGlobo);
+      globo.position.y = 4.35; poste.add(globo);
+      const haloMat = new THREE.MeshBasicMaterial({ color: '#FFD166', transparent: true, opacity: 0, depthWrite: false });
+      const halo = new THREE.Mesh(new THREE.SphereGeometry(0.75, 8, 6), haloMat);
+      halo.position.y = 4.35; poste.add(halo);
+      const luz = new THREE.PointLight('#FFD180', 0, 20, 1.5);
+      luz.position.y = 4.1; poste.add(luz);
+      poste.position.set(fx, 0, fz);
+      escena.add(poste);
+      faroles.push({ grupo: poste, luz, haloMat });
+    }
+
+    const semGrupo = new THREE.Group();
+    const semPoste = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 3.8, 6), new THREE.MeshLambertMaterial({ color: '#1F2933' }));
+    semPoste.position.y = 1.9; semGrupo.add(semPoste);
+    const semCaja = new THREE.Mesh(new THREE.BoxGeometry(0.42, 1.05, 0.36), new THREE.MeshLambertMaterial({ color: '#1F2933' }));
+    semCaja.position.y = 3.55; semGrupo.add(semCaja);
+    const matSemRojo = new THREE.MeshStandardMaterial({ color: '#5A2020', emissive: '#FF4B42', emissiveIntensity: 0.08 });
+    const matSemVerde = new THREE.MeshStandardMaterial({ color: '#1C5A34', emissive: '#3BE87A', emissiveIntensity: 1.6 });
+    const semR = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), matSemRojo);
+    semR.position.set(0, 3.80, 0.18); semGrupo.add(semR);
+    const semV = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), matSemVerde);
+    semV.position.set(0, 3.30, 0.18); semGrupo.add(semV);
+    semGrupo.position.set(0, 0, 1.2);
+    escena.add(semGrupo);
+
+    /* Arbolitos y jardineras floridas de apoyo visual */
+    for (const [tx, tz, col] of [
+      [-9.5, -9.5, '#F4C95D'], [8.5, -10.0, '#F4A6C0'],
+      [22.5, -9.0, '#3F7D47'], [-23.0, 0.5, '#F4C95D'], [22.0, 0.5, '#F4A6C0']
+    ]) {
+      const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.30, 2.4, 6), new THREE.MeshLambertMaterial({ color: '#5D4332' }));
+      tr.position.set(tx, 1.2, tz); tr.castShadow = true; escena.add(tr);
+      const cp = new THREE.Mesh(new THREE.DodecahedronGeometry(1.65, 0), new THREE.MeshLambertMaterial({ color: col, flatShading: true }));
+      cp.position.set(tx, 3.3, tz); cp.scale.set(1.2, 0.85, 1.15); cp.castShadow = true; escena.add(cp);
+    }
+
+    /* Tráfico cívico vivo (7 vehículos: bus, taxi, furgón EMSAY, 2 compactos, 2 ciclistas) */
+    const trafico = new TraficoVivo({
+      alturaSuelo: () => 0.10,
+      paradasSemaforo: [[0, 4.0], [0, 8.4]],
+      materialesEmisivos
+    });
+    trafico.agregarVehiculo({ tipo: 'bus_orbe', ruta: [[-36, 4.0], [36, 4.0], [36, 8.4], [-36, 8.4]], velocidadMax: 6.4 });
+    trafico.agregarVehiculo({ tipo: 'taxi_amarillo', ruta: [[-36, 4.0], [36, 4.0], [36, 8.4], [-36, 8.4]], velocidadMax: 8.0, indiceInicial: 1 });
+    trafico.agregarVehiculo({ tipo: 'furgon_emsay', ruta: [[36, 8.4], [-36, 8.4], [-36, 4.0], [36, 4.0]], velocidadMax: 7.4 });
+    trafico.agregarVehiculo({ tipo: 'compacto_barrio', color: '#E76F51', ruta: [[36, 8.4], [-36, 8.4], [-36, 4.0], [36, 4.0]], velocidadMax: 7.8, indiceInicial: 1 });
+    trafico.agregarVehiculo({ tipo: 'compacto_barrio', color: '#52B788', ruta: [[-36, 4.0], [36, 4.0], [36, 8.4], [-36, 8.4]], velocidadMax: 7.2, indiceInicial: 2 });
+    trafico.agregarVehiculo({ tipo: 'ciclista_vecino', ruta: [[-34, 13.0], [34, 13.0]], velocidadMax: 4.8 });
+    trafico.agregarVehiculo({ tipo: 'ciclista_vecino', color: '#2EA866', ruta: [[34, 13.0], [-34, 13.0]], velocidadMax: 4.4 });
+    escena.add(trafico.raiz);
+
+    /* Objetos rompibles arcade (cajas de revistas, conos y materas) */
+    const rompibles = new ObjetosRompibles({ alturaSuelo: () => 0.12 });
+    for (const [tipo, rx, rz] of [
+      ['caja_revistas', -5.5, 11.4], ['caja_revistas', -4.2, 11.4],
+      ['cono_vial', -1.8, 11.4], ['cono_vial', 1.8, 11.4],
+      ['matera', 4.6, 11.4], ['caja_revistas', 6.4, 11.4]
+    ]) {
+      rompibles.agregar({ tipo, x: rx, z: rz });
+    }
+    escena.add(rompibles.raiz);
+
+    /* Fauna tropical extendida (mariposas, colibríes, iguanas, patos y bandada de loros) */
+    const faunaExt = new FaunaExtendida({ semilla: 515, alturaSuelo: () => 0.10 });
+    faunaExt.agregarMariposa({ x: -8.5, z: -2.0, color: '#4EA8DE', radio: 2.8 });
+    faunaExt.agregarMariposa({ x: 8.5, z: -2.5, color: '#FFD166', radio: 2.5 });
+    faunaExt.agregarMariposa({ x: 2.5, z: -4.2, color: '#F4A261', radio: 2.2 });
+    faunaExt.agregarColibri({ flores: [[-9.2, -7.2], [-6.2, -5.0], [-10.5, -3.5]] });
+    faunaExt.agregarColibri({ flores: [[8.5, -7.8], [11.5, -5.0], [7.2, -3.2]] });
+    faunaExt.agregarIguana({ x: -10.5, z: 16.5, refugioX: -14.5, refugioZ: 15.0 });
+    faunaExt.agregarIguana({ x: 7.5, z: 16.2, refugioX: 11.0, refugioZ: 15.0 });
+    faunaExt.agregarPato({ centroX: -8.5, centroZ: 22.5, radio: 3.4, nivelAgua: -0.02 });
+    faunaExt.agregarPato({ centroX: 2.5, centroZ: 23.2, radio: 3.0, nivelAgua: -0.02 });
+    faunaExt.agregarBandadaLoros({ centroX: -2, centroZ: -4, altura: 15.5, radio: 24, cantidad: 3 });
+    escena.add(faunaExt.raiz);
+
+    /* Repartidor en patineta que cruza la zona de cajas cuando se pulsa «Impulso» */
+    const repartidor = new THREE.Group();
+    const tabla = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.09, 1.15), new THREE.MeshLambertMaterial({ color: '#0E6378' }));
+    tabla.position.y = 0.16; repartidor.add(tabla);
+    const cuerpo = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.60, 0.24), new THREE.MeshLambertMaterial({ color: '#E76F51' }));
+    cuerpo.position.y = 0.86; cuerpo.castShadow = true; repartidor.add(cuerpo);
+    const cabeza = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.28, 0.28), new THREE.MeshLambertMaterial({ color: '#E0B089' }));
+    cabeza.position.y = 1.32; repartidor.add(cabeza);
+    escena.add(repartidor);
+
+    const audio = new AmbienteSonoro();
+
+    const ESCENAS = {
+      amanecer: { nombre: 'Amanecer andino', hora: 6.4, lluvia: 0, arcoiris: 0 },
+      mediodia: { nombre: 'Mediodía radiante', hora: 12.0, lluvia: 0, arcoiris: 0 },
+      dorada: { nombre: 'Hora dorada', hora: 17.3, lluvia: 0, arcoiris: 0 },
+      noche: { nombre: 'Noche iluminada', hora: 21.5, lluvia: 0, arcoiris: 0 },
+      llovizna: { nombre: 'Tarde de llovizna 3D', hora: 16.0, lluvia: 0.92, arcoiris: 0 },
+      arcoiris: { nombre: 'Sol y arcoíris tras lluvia', hora: 16.8, lluvia: 0.15, arcoiris: 1.0 }
+    };
+
+    let escenaId = 'mediodia';
+    let luzSemaforo = 'verde';
+    let pausado = false;
+    let impulsoActivo = false;
+    let repX = -15;
+    let tiempo = 0;
+    let ultimo = performance.now();
+
+    function ajustarTamano() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(w, h, false);
+      camara.fov = w > h ? 48 : 58;
+      camara.aspect = w / Math.max(1, h);
+      camara.updateProjectionMatrix();
+    }
+
+    function aplicarEscena(id) {
+      escenaId = ESCENAS[id] ? id : 'mediodia';
+      const e = ESCENAS[escenaId];
+      clima.aplicar({
+        hora: e.hora, lluvia: e.lluvia, arcoiris: e.arcoiris,
+        escena, sol, hemi, renderer, faroles, materialesEmisivos, estrellas
+      });
+      document.getElementById('subtitulo').textContent = e.nombre + ' · Hitos, tráfico cívico, clima y fauna';
+      for (const b of document.querySelectorAll('#botones-clima button')) {
+        b.setAttribute('aria-pressed', b.dataset.escena === escenaId ? 'true' : 'false');
+      }
+    }
+
+    const btnSem = document.getElementById('btn-semaforo');
+    function ajustarSemaforo(estado) {
+      luzSemaforo = estado;
+      const esRojo = luzSemaforo === 'rojo';
+      matSemRojo.emissiveIntensity = esRojo ? 1.9 : 0.08;
+      matSemVerde.emissiveIntensity = esRojo ? 0.08 : 1.7;
+      btnSem.textContent = 'Semáforo: ' + (esRojo ? 'Rojo' : 'Verde');
+      btnSem.className = esRojo ? 'rojo' : 'verde';
+    }
+
+    for (const b of document.querySelectorAll('#botones-clima button')) {
+      b.addEventListener('click', () => aplicarEscena(b.dataset.escena));
+    }
+    btnSem.addEventListener('click', () => ajustarSemaforo(luzSemaforo === 'verde' ? 'rojo' : 'verde'));
+    document.getElementById('btn-cajas').addEventListener('click', () => {
+      impulsoActivo = true;
+      repX = -10.5;
+      audio.tocarEfecto('campana');
+    });
+
+    const btnSonido = document.getElementById('btn-sonido');
+    btnSonido.addEventListener('click', () => {
+      if (!audio.activo || audio.silenciado) {
+        audio.iniciar();
+        audio.tocarEfecto('campana');
+        btnSonido.setAttribute('aria-pressed', 'true');
+        btnSonido.textContent = 'Sonido: Sí';
+      } else {
+        audio.silenciar(true);
+        btnSonido.setAttribute('aria-pressed', 'false');
+        btnSonido.textContent = 'Sonido';
+      }
+    });
+
+    const btnPausa = document.getElementById('btn-pausa');
+    btnPausa.addEventListener('click', () => {
+      pausado = !pausado;
+      btnPausa.setAttribute('aria-pressed', pausado ? 'true' : 'false');
+      btnPausa.textContent = pausado ? 'Reanudar' : 'Pausa';
+      if (pausado) audio.silenciar(true);
+      else if (btnSonido.getAttribute('aria-pressed') === 'true') audio.silenciar(false);
+    });
+
+    window.addEventListener('resize', ajustarTamano);
+    ajustarTamano();
+    aplicarEscena('mediodia');
+    ajustarSemaforo('verde');
+
+    const teleEl = document.getElementById('telemetria');
+    function avanzar(dt) {
+      const e = ESCENAS[escenaId];
+      tiempo += dt;
+      const noche = e.hora >= 19.5 || e.hora < 5.5 ? 1 : 0;
+
+      let velRep = 0;
+      if (impulsoActivo) {
+        velRep = 11.5;
+        repX += velRep * dt;
+        if (repX > 14) {
+          impulsoActivo = false;
+          repX = -15;
+        }
+      } else {
+        repX = Math.sin(tiempo * 0.35) * 9.5;
+        velRep = Math.abs(Math.cos(tiempo * 0.35) * 9.5 * 0.35);
+      }
+      repartidor.position.set(repX, 0.14, 11.4);
+      repartidor.rotation.y = Math.PI * 0.5;
+
+      const impAntes = rompibles.impactosTotales;
+      clima.paso(dt, { centroX: 0, centroZ: 2 });
+      trafico.paso(dt, { luzSemaforo, jugador: { x: repX, z: 11.4 }, noche });
+      rompibles.paso(dt, { x: repX, z: 11.4, velocidad: velRep });
+      if (rompibles.impactosTotales > impAntes) audio.tocarEfecto('caja');
+      faunaExt.paso(dt, { x: repX, z: 11.4 });
+      audio.paso(dt, { hora: e.hora, lluvia: e.lluvia });
+
+      const angCam = Math.sin(tiempo * 0.12) * 0.22;
+      const horiz = window.innerWidth > window.innerHeight;
+      const dist = horiz ? 34 : 49;
+      camara.position.set(Math.sin(angCam) * dist, horiz ? 16.5 : 22.0, 20.0 + Math.cos(angCam) * (dist * 0.58));
+      camara.lookAt(-1.2, 4.2, -4.5);
+    }
+
+    function bucle(ahora) {
+      const dt = Math.min(0.05, Math.max(0.001, (ahora - ultimo) / 1000));
+      ultimo = ahora;
+      if (!pausado) {
+        avanzar(dt);
+        const stT = trafico.estado();
+        const stR = rompibles.estado();
+        const stF = faunaExt.estado();
+        teleEl.innerHTML =
+          `Vehículos: <b>${stT.total}</b>${stT.frenando ? ` (${stT.frenando} frenan)` : ''}<br>` +
+          `Fauna: <b>${stF.total}</b><br>` +
+          `Cajas: <b>${stR.impactos}</b>`;
+      }
+      renderer.render(escena, camara);
+      requestAnimationFrame(bucle);
+    }
+
+    for (let k = 0; k < 40; k++) avanzar(0.05);
+    requestAnimationFrame(bucle);
+
+    window.CIUDAD_VIVA = Object.freeze({
+      estado() {
+        return {
+          escena: escenaId,
+          semaforo: luzSemaforo,
+          pausado,
+          clima: clima.estado(),
+          trafico: trafico.estado(),
+          rompibles: rompibles.estado(),
+          fauna: faunaExt.estado(),
+          audio: audio.estado()
+        };
+      }
+    });
+  </script>
+</body>
+</html>

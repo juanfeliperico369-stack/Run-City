@@ -38,6 +38,9 @@ export const PERFIL_CAMARA = Object.freeze({
 const mezclar = (a, b, k) => a + (b - a) * k;
 const acercarExp = (v, meta, tau, dt) => (tau <= 0 ? meta : meta + (v - meta) * Math.exp(-dt / tau));
 
+/** Las perspectivas con nombre: el acercamiento de cada una (0 lejos, 1 cerca). */
+export const PERSPECTIVAS = Object.freeze({ maqueta: 0.18, justa: 0.36, rumbo: 0.69 });
+
 export class Camara {
   /** colisiones: un Obstaculos (camara/geometria.js) o algo con rayo(a, b) y contiene(p, margen); terreno: (x, z) => altura | undefined */
   constructor({ perfil = PERFIL_CAMARA, colisiones = null, terreno = null, aspecto = 412 / 860 } = {}) {
@@ -57,6 +60,10 @@ export class Camara {
   /** d > 0 acerca (pellizco abriendo, rueda hacia adelante) */
   acercar(d) { if (!Number.isFinite(d)) return; this.zoomObj = limitar(this.zoomObj + d, 0, 1); this._tocada(); }
   fijarZoom(z) { if (Number.isFinite(z)) this.zoomObj = limitar(z, 0, 1); }
+  /** Las perspectivas que se cambian jugando (pedido A‑P1, decisión del autor sobre PAKO 2): «maqueta» (la vista de pájaro,
+   *  ~66 m), «justa» (~36 m, la de siempre) y «rumbo» (cerca, casi tercera persona). Es la misma cámara única: solo cambia
+   *  el acercamiento; el pellizco y la rueda siguen libres. */
+  perspectiva(nombre) { const z = PERSPECTIVAS[nombre]; if (z === undefined) return false; this.fijarZoom(z); this.perspectivaActual = nombre; return true; }
   /** El botón «centrar»: detrás del jugador, la inclinación y el zoom de siempre. */
   centrar() { this.espera = 0; this.centrando = true; this.ajuste = 0; this.zoomObj = this.p.zoomInicial; }
   _tocada() { this.espera = this.p.esperaManual; this.alineando = false; this.centrando = false; }

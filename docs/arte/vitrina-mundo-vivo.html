@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" href="data:,">
+  <title>Run City · Vitrina de Mundo Vivo 3D</title>
+  <style>
+    :root {
+      --papel: #FAF6EE;
+      --tinta: #16222E;
+      --petroleo: #0E6378;
+      --terracota: #E76F51;
+      --oro: #FFD166;
+      --borde: #16222E;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #9CCCE0;
+      color: var(--tinta);
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      user-select: none;
+    }
+    #escenario {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .cabecera {
+      position: fixed;
+      top: max(10px, env(safe-area-inset-top));
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .sello {
+      pointer-events: auto;
+      background: rgba(250, 246, 238, 0.94);
+      border: 2px solid var(--borde);
+      border-radius: 12px;
+      padding: 8px 12px;
+      box-shadow: 3px 3px 0 rgba(22, 34, 46, 0.85);
+      max-width: 235px;
+    }
+    .sello h1 {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.15;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--petroleo);
+    }
+    .sello p {
+      margin: 3px 0 0;
+      font-size: 11px;
+      line-height: 1.25;
+      color: var(--tinta);
+      font-weight: 600;
+    }
+    .telemetria {
+      pointer-events: auto;
+      background: rgba(22, 34, 46, 0.92);
+      color: var(--papel);
+      border: 2px solid var(--papel);
+      border-radius: 12px;
+      padding: 7px 11px;
+      font-size: 11px;
+      line-height: 1.38;
+      font-weight: 600;
+      text-align: right;
+      min-width: 128px;
+    }
+    .telemetria b { color: var(--oro); }
+    .panel {
+      position: fixed;
+      left: 10px;
+      right: 10px;
+      bottom: max(10px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 10;
+      pointer-events: none;
+    }
+    .fila {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      pointer-events: auto;
+    }
+    @media (max-width: 520px) {
+      #botones-filtros {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        width: 100%;
+      }
+    }
+    button {
+      min-height: 48px;
+      min-width: 48px;
+      padding: 0 10px;
+      border-radius: 11px;
+      border: 2px solid var(--borde);
+      background: rgba(250, 246, 238, 0.95);
+      color: var(--tinta);
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 rgba(22, 34, 46, 0.85);
+      transition: transform 0.08s ease, background 0.12s ease;
+    }
+    button:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 rgba(22, 34, 46, 0.85); }
+    button[aria-pressed="true"] {
+      background: var(--petroleo);
+      color: var(--papel);
+    }
+    button.accion {
+      background: var(--terracota);
+      color: #FFFFFF;
+    }
+    button.semaforo-rojo {
+      background: #C93B3B;
+      color: #FFFFFF;
+    }
+    button.semaforo-verde {
+      background: #1E7E46;
+      color: #FFFFFF;
+    }
+    @media (orientation: landscape) and (max-height: 480px) {
+      .sello { padding: 6px 10px; }
+      .sello h1 { font-size: 13px; }
+      .sello p { display: none; }
+      .panel { flex-direction: row; justify-content: space-between; align-items: flex-end; }
+      .fila { justify-content: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="escenario" aria-label="Escena interactiva 3D del mundo vivo de Run City"></canvas>
+
+  <header class="cabecera">
+    <div class="sello">
+      <h1>Orbe · Mundo Vivo</h1>
+      <p id="subtitulo">Mañana editorial · Flora, arquitectura, fauna y vecinos activos</p>
+    </div>
+    <div class="telemetria" id="telemetria" aria-live="polite">
+      Vecinos: <b>14</b><br>
+      Fauna: <b>13</b><br>
+      Partículas: <b>0</b>
+    </div>
+  </header>
+
+  <nav class="panel" aria-label="Controles de ambiente y vida urbana">
+    <div class="fila" id="botones-filtros">
+      <button type="button" data-filtro="editorial_sol" aria-pressed="true">Mañana</button>
+      <button type="button" data-filtro="dorado_tarde" aria-pressed="false">Dorada</button>
+      <button type="button" data-filtro="noche_faroles" aria-pressed="false">Noche</button>
+      <button type="button" data-filtro="llovizna_suave" aria-pressed="false">Llovizna</button>
+      <button type="button" data-filtro="neblina_andina" aria-pressed="false">Neblina</button>
+      <button type="button" data-filtro="bolsillo_pixel" aria-pressed="false">Bolsillo</button>
+    </div>
+    <div class="fila">
+      <button type="button" id="btn-semaforo" class="semaforo-verde">Semáforo: Verde</button>
+      <button type="button" id="btn-confeti" class="accion">Confeti</button>
+      <button type="button" id="btn-pausa" aria-pressed="false">Pausa</button>
+    </div>
+  </nav>
+
+  <script type="module">
+    import * as THREE from '../../comun/three.js';
+    import { crearBancoTexturas } from '../../comun/arte/texturas-ciudad.js';
+    import { FILTROS_AMBIENTE, aplicarFiltroEscena } from '../../comun/arte/filtros-ambiente.js';
+    import { PiscinaParticulas } from '../../comun/arte/particulas-vivas.js';
+    import { crearArbol, crearPraderaViva, crearCasaBarrio, crearEdificioBandas, crearLugarCivico } from '../../comun/arte/flora-y-arquitectura.js';
+    import { FaunaViva } from '../../comun/arte/fauna-viva.js';
+    import { MultitudUrbana, RivalEditorial } from '../../comun/arte/npcs-ciudad.js';
+
+    const canvas = document.getElementById('escenario');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    if ('SRGBColorSpace' in THREE) renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    const escena = new THREE.Scene();
+    const camara = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.5, 420);
+
+    const sol = new THREE.DirectionalLight('#FFF2D6', 2.35);
+    sol.castShadow = true;
+    sol.shadow.mapSize.set(1024, 1024);
+    sol.shadow.camera.left = -36;
+    sol.shadow.camera.right = 36;
+    sol.shadow.camera.top = 36;
+    sol.shadow.camera.bottom = -36;
+    sol.shadow.camera.near = 1;
+    sol.shadow.camera.far = 160;
+    sol.shadow.bias = -0.0006;
+    escena.add(sol);
+
+    const hemi = new THREE.HemisphereLight('#E9F5FF', '#5C6F5B', 1.05);
+    escena.add(hemi);
+
+    /* Estrellas nocturnas */
+    const posEstrellas = new Float32Array(180 * 3);
+    for (let i = 0; i < 180; i++) {
+      const a = (i * 2.39996) % (Math.PI * 2);
+      const r = 65 + (i % 7) * 9;
+      posEstrellas[i * 3] = Math.cos(a) * r;
+      posEstrellas[i * 3 + 1] = 28 + (i % 13) * 3.8;
+      posEstrellas[i * 3 + 2] = Math.sin(a) * r;
+    }
+    const geoEst = new THREE.BufferGeometry();
+    geoEst.setAttribute('position', new THREE.BufferAttribute(posEstrellas, 3));
+    const matEst = new THREE.PointsMaterial({ color: '#FFF4CC', size: 0.9, transparent: true, opacity: 0, depthWrite: false });
+    const estrellas = new THREE.Points(geoEst, matEst);
+    escena.add(estrellas);
+
+    const banco = crearBancoTexturas();
+    const materialesEmisivos = [];
+    const faroles = [];
+
+    /* Suelo base de pradera, plaza empedrada, avenida asfaltada, Río Mundo y franja de arena */
+    const praderaBase = new THREE.Mesh(
+      new THREE.PlaneGeometry(140, 140),
+      new THREE.MeshLambertMaterial({ map: banco.prado })
+    );
+    praderaBase.rotation.x = -Math.PI * 0.5;
+    praderaBase.receiveShadow = true;
+    escena.add(praderaBase);
+
+    const plaza = new THREE.Mesh(
+      new THREE.BoxGeometry(24, 0.14, 18),
+      new THREE.MeshLambertMaterial({ map: banco.adoquin })
+    );
+    plaza.position.set(-2, 0.05, -2);
+    plaza.receiveShadow = true;
+    escena.add(plaza);
+
+    const avenida = new THREE.Mesh(
+      new THREE.BoxGeometry(82, 0.10, 8.2),
+      new THREE.MeshLambertMaterial({ map: banco.asfalto })
+    );
+    avenida.position.set(0, 0.03, 9.6);
+    avenida.receiveShadow = true;
+    escena.add(avenida);
+
+    const franjaPlaya = new THREE.Mesh(
+      new THREE.BoxGeometry(82, 0.12, 7.5),
+      new THREE.MeshLambertMaterial({ color: '#E8D5A7' })
+    );
+    franjaPlaya.position.set(0, 0.02, 18.8);
+    franjaPlaya.receiveShadow = true;
+    escena.add(franjaPlaya);
+
+    const rioAgua = new THREE.Mesh(
+      new THREE.PlaneGeometry(92, 13.5),
+      new THREE.MeshStandardMaterial({ map: banco.agua, roughness: 0.24, metalness: 0.08 })
+    );
+    rioAgua.rotation.x = -Math.PI * 0.5;
+    rioAgua.position.set(0, -0.10, 27.5);
+    rioAgua.receiveShadow = true;
+    escena.add(rioAgua);
+
+    /* Cerros andinos suaves en el horizonte para enmarcar Orbe y el Valle */
+    const matCerro1 = new THREE.MeshLambertMaterial({ color: '#588B63', flatShading: true });
+    const matCerro2 = new THREE.MeshLambertMaterial({ color: '#467457', flatShading: true });
+    for (const [cx, cz, rad, alt, m] of [
+      [-42, -52, 26, 18, matCerro2], [-14, -58, 30, 22, matCerro1],
+      [18, -56, 28, 20, matCerro2], [46, -50, 24, 16, matCerro1]
+    ]) {
+      const cerro = new THREE.Mesh(new THREE.ConeGeometry(rad, alt, 7), m);
+      cerro.position.set(cx, alt * 0.42, cz);
+      escena.add(cerro);
+    }
+
+    /* Piedras de orilla del Río Mundo */
+    const matPiedra = new THREE.MeshLambertMaterial({ color: '#8A8D8F', flatShading: true });
+    for (let i = 0; i < 16; i++) {
+      const p = new THREE.Mesh(new THREE.DodecahedronGeometry(0.45 + (i % 3) * 0.2, 0), matPiedra);
+      p.position.set(-26 + i * 3.5, 0.12, 21.4 + (i % 2) * 0.7);
+      p.scale.set(1.3, 0.55, 1.0);
+      p.castShadow = true;
+      escena.add(p);
+    }
+
+    /* Arquitectura: 2 edificios por bandas con texturas procedurales + 2 casas colombianas */
+    const edif1 = crearEdificioBandas({
+      ancho: 10.8, fondo: 8.2, pisosAltos: 3,
+      colorMuro: '#ECE4D2', colorPB: '#D6C6A5', colorToldo: '#E76F51',
+      texturaMuro: banco.ladrillo, materialesEmisivos
+    });
+    edif1.position.set(-12.5, 0, -14.2);
+    escena.add(edif1);
+
+    const edif2 = crearEdificioBandas({
+      ancho: 9.8, fondo: 7.8, pisosAltos: 2,
+      colorMuro: '#E6E1D4', colorPB: '#C9BFA9', colorToldo: '#0E6378',
+      texturaMuro: banco.panete, materialesEmisivos
+    });
+    edif2.position.set(2.5, 0, -14.0);
+    escena.add(edif2);
+
+    const casa1 = crearCasaBarrio({
+      ancho: 7.2, fondo: 6.0, alto: 5.2,
+      colorMuro: '#F2E7CF', colorZocalo: '#0E6378', colorTejado: '#B35C44',
+      texturaMuro: banco.panete, materialesEmisivos
+    });
+    casa1.position.set(14.5, 0, -11.5);
+    casa1.rotation.y = -0.35;
+    escena.add(casa1);
+
+    const casa2 = crearCasaBarrio({
+      ancho: 6.8, fondo: 5.8, alto: 4.8,
+      colorMuro: '#DCE8EB', colorZocalo: '#7D5C43', colorTejado: '#C96A4B',
+      texturaMuro: banco.madera, materialesEmisivos
+    });
+    casa2.position.set(-22.5, 0, -6.5);
+    casa2.rotation.y = 0.45;
+    escena.add(casa2);
+
+    /* Lugares cívicos: Quiosco EMSAY, 3 faroles reales, semáforo vivo, 3 bancas y ducha de playa */
+    const quiosco = crearLugarCivico('quiosco_emsay', { materialesEmisivos });
+    quiosco.position.set(-1.8, 0.12, -3.5);
+    escena.add(quiosco);
+
+    const posFaroles = [[-9.8, 4.4], [2.4, 4.4], [11.6, 4.4]];
+    for (const [fx, fz] of posFaroles) {
+      const f = crearLugarCivico('farol', { conLuz: true, materialesEmisivos, faroles });
+      f.position.set(fx, 0.08, fz);
+      escena.add(f);
+    }
+
+    const semaforo = crearLugarCivico('semaforo');
+    semaforo.position.set(-4.2, 0.08, 5.2);
+    escena.add(semaforo);
+
+    const posBancas = [[-7.2, -1.5, 0.2], [4.5, -1.6, -0.25], [8.8, 2.2, -Math.PI * 0.5]];
+    for (const [bx, bz, rot] of posBancas) {
+      const b = crearLugarCivico('banca');
+      b.position.set(bx, 0.12, bz);
+      b.rotation.y = rot;
+      escena.add(b);
+    }
+
+    const ducha = crearLugarCivico('ducha_playa');
+    ducha.position.set(10.5, 0.08, 17.5);
+    escena.add(ducha);
+
+    /* Todas las 6 especies de árboles de Orbe y el Valle */
+    const arboles = [
+      ['guayacan_amarillo', -13.5, 1.8, 1.12, 11],
+      ['guayacan_rosado', 9.2, -4.2, 1.10, 22],
+      ['saman_coposo', -16.8, -4.2, 1.12, 33],
+      ['mango_frondoso', 18.2, -2.0, 1.0, 44],
+      ['palmera_caribe', -9.0, 17.8, 1.05, 55],
+      ['palmera_caribe', 3.5, 18.4, 1.15, 66],
+      ['palmera_caribe', 15.8, 17.6, 0.98, 77],
+      ['pino_andino', -24.0, -17.5, 1.25, 88],
+      ['pino_andino', 23.0, -18.0, 1.22, 99]
+    ];
+    for (const [esp, ax, az, esc, sem] of arboles) {
+      const a = crearArbol(esp, { escala: esc, semilla: sem });
+      a.position.set(ax, 0, az);
+      escena.add(a);
+    }
+
+    /* Yerbas, flores tropicales y juncos animados con la brisa */
+    const puntosYerba = [];
+    const puntosFlores = [];
+    const puntosJuncos = [];
+    for (let i = 0; i < 140; i++) {
+      const ang = i * 2.39996;
+      const rad = 11.5 + (i % 19) * 1.1;
+      const x = Math.cos(ang) * rad;
+      const z = Math.sin(ang) * rad * 0.72 - 3;
+      if (z > 4.2 && z < 15.2) continue;
+      if (x > -18 && x < 8 && z > -18 && z < -9.5) continue;
+      puntosYerba.push([x, 0.02, z]);
+      if (i % 2 === 0) puntosFlores.push([x + 0.35, 0.02, z - 0.25]);
+    }
+    for (let i = 0; i < 42; i++) {
+      puntosJuncos.push([-24 + i * 1.18, 0.02, 21.1 + Math.sin(i * 0.8) * 0.5]);
+    }
+    const pradera = crearPraderaViva({ puntosYerba, puntosFlores, puntosJuncos, semilla: 31 });
+    escena.add(pradera.grupo);
+
+    /* Piscina de partículas vivas (1 solo draw call) */
+    const particulas = new PiscinaParticulas({ capacidad: 320, semilla: 42, alturaSuelo: () => 0.12 });
+    escena.add(particulas.malla);
+
+    /* Fauna reactiva (6 especies) */
+    const fauna = new FaunaViva({ semilla: 77, alturaSuelo: () => 0.12, particulas });
+    for (const [px, pz] of [[-4.2, 0.8], [-3.2, 1.4], [-2.5, 0.6], [1.2, 1.1], [2.0, 0.4]]) {
+      fauna.agregarPaloma({ x: px, z: pz });
+    }
+    fauna.agregarGaviota({ centroX: -2, centroZ: 18, altura: 11.5, radio: 15 });
+    fauna.agregarGaviota({ centroX: 6, centroZ: 20, altura: 13.0, radio: 12 });
+    fauna.agregarPerro({ x: -7.5, z: 4.5, color: '#C88D55' });
+    fauna.agregarGato({ x: 13.2, y: 5.2, z: -8.6, color: '#D68646' });
+    fauna.agregarPez({ x: -7.5, z: 25.5, nivelAgua: -0.05 });
+    fauna.agregarPez({ x: 4.5, z: 26.8, nivelAgua: -0.05 });
+    fauna.agregarGarza({ x: -13.5, z: 21.0 });
+    fauna.agregarGarza({ x: 12.2, z: 21.2 });
+    escena.add(fauna.raiz);
+
+    /* NPCs urbanos y su IA comportamental (14 vecinos + Repartidor Rival en patineta) */
+    const multitud = new MultitudUrbana({
+      semilla: 2026,
+      alturaSuelo: () => 0.12,
+      toldosRefugio: [[-15.1, -9.2], [-9.9, -9.2], [-0.1, -9.2], [5.1, -9.2]],
+      crucesSemaforo: [[-4.2, 6.2], [-4.2, 12.6]],
+      vitrinas: [[-15.1, -9.0], [-9.9, -9.0], [-0.1, -9.0], [5.1, -9.0]],
+      bancas: posBancas
+    });
+
+    const rutasBase = [
+      [[-14, 3.8], [12, 3.8], [12, -5.5], [-14, -5.5]],
+      [[10, 4.6], [-12, 4.6], [-12, -7.8], [10, -7.8]],
+      [[-4.2, 3.4], [-4.2, 14.4], [3.5, 14.4], [3.5, 3.4]],
+      [[-15.5, -8.5], [-8.5, -8.5], [1.5, -8.5], [6.5, -8.5]],
+      [[-8, 1.5], [6, 1.5], [6, -2.5], [-8, -2.5]],
+      [[-11, -2.2], [-5, 3.2], [4, 2.2], [8, -4.5]]
+    ];
+    for (let i = 0; i < 12; i++) {
+      const r = rutasBase[i % rutasBase.length];
+      const inicio = i % r.length;
+      const rotada = [...r.slice(inicio), ...r.slice(0, inicio)];
+      multitud.agregarPeaton({ ruta: rotada, velocidad: 1.3 + (i % 4) * 0.22, rol: i % 3 === 0 ? 'lector' : 'vecino' });
+    }
+    multitud.agregarPeaton({ ruta: [[-7.2, -1.5]], bancaIndice: 0, rol: 'descanso' });
+    multitud.agregarPeaton({ ruta: [[4.5, -1.6]], bancaIndice: 1, rol: 'descanso' });
+    escena.add(multitud.raiz);
+
+    const rival = new RivalEditorial({
+      ruta: [[-20, 8.2], [20, 8.2], [20, 11.4], [-20, 11.4]],
+      velocidadBase: 8.2,
+      alturaSuelo: () => 0.12
+    });
+    escena.add(rival.malla);
+
+    /* Repartidor protagonista de muestra recorriendo la avenida para activar saludos, esquives y fauna */
+    const repartidor = new THREE.Group();
+    const tablaRep = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.09, 1.15), new THREE.MeshLambertMaterial({ color: '#0E6378' }));
+    tablaRep.position.y = 0.16; repartidor.add(tablaRep);
+    const cuerpoRep = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.58, 0.24), new THREE.MeshLambertMaterial({ color: '#E76F51' }));
+    cuerpoRep.position.y = 0.85; cuerpoRep.castShadow = true; repartidor.add(cuerpoRep);
+    const cabezaRep = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.28, 0.28), new THREE.MeshLambertMaterial({ color: '#E0B089' }));
+    cabezaRep.position.y = 1.30; repartidor.add(cabezaRep);
+    const gorraRep = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.10, 0.34), new THREE.MeshLambertMaterial({ color: '#FFD166' }));
+    gorraRep.position.set(0, 1.44, 0.04); repartidor.add(gorraRep);
+    escena.add(repartidor);
+
+    let perfilActual = 'editorial_sol';
+    let luzSemaforo = 'verde';
+    let pausado = false;
+    let tiempo = 0;
+    let ultimo = performance.now();
+    let temporizadorAmbiente = 0;
+
+    function ajustarTamano() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const esBolsillo = FILTROS_AMBIENTE[perfilActual].pixelado;
+      renderer.setPixelRatio(esBolsillo ? 0.42 : Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(w, h, false);
+      camara.fov = w > h ? 46 : 56;
+      camara.aspect = w / Math.max(1, h);
+      camara.updateProjectionMatrix();
+    }
+
+    function aplicarPerfil(id) {
+      perfilActual = FILTROS_AMBIENTE[id] ? id : 'editorial_sol';
+      const p = aplicarFiltroEscena({
+        perfilId: perfilActual,
+        renderer,
+        escena,
+        sol,
+        hemi,
+        faroles,
+        materialesEmisivos,
+        estrellas,
+        canvas
+      });
+      document.getElementById('subtitulo').textContent = p.nombre + ' · Flora, arquitectura, fauna y vecinos activos';
+      for (const b of document.querySelectorAll('#botones-filtros button')) {
+        b.setAttribute('aria-pressed', b.dataset.filtro === perfilActual ? 'true' : 'false');
+      }
+      ajustarTamano();
+      if (p.noche >= 0.7) {
+        for (const [fx, fz] of posFaroles) {
+          particulas.emitir('luciernaga', fx, 3.8, fz, 4);
+        }
+      }
+    }
+
+    const btnSemaforo = document.getElementById('btn-semaforo');
+    function alternarSemaforo(forzar = null) {
+      luzSemaforo = forzar || (luzSemaforo === 'verde' ? 'rojo' : 'verde');
+      semaforo.userData.ajustarLuz(luzSemaforo);
+      btnSemaforo.textContent = 'Semáforo: ' + (luzSemaforo === 'verde' ? 'Verde' : 'Rojo');
+      btnSemaforo.className = luzSemaforo === 'verde' ? 'semaforo-verde' : 'semaforo-rojo';
+    }
+
+    for (const b of document.querySelectorAll('#botones-filtros button')) {
+      b.addEventListener('click', () => aplicarPerfil(b.dataset.filtro));
+    }
+    btnSemaforo.addEventListener('click', () => alternarSemaforo());
+    document.getElementById('btn-confeti').addEventListener('click', () => {
+      particulas.emitir('papel', -1.8, 2.8, -1.5, 28, { velocidad: 1.35 });
+      particulas.emitir('chispa', -1.8, 2.4, -1.5, 10, { velocidad: 1.1 });
+    });
+    const btnPausa = document.getElementById('btn-pausa');
+    btnPausa.addEventListener('click', () => {
+      pausado = !pausado;
+      btnPausa.setAttribute('aria-pressed', pausado ? 'true' : 'false');
+      btnPausa.textContent = pausado ? 'Reanudar' : 'Pausa';
+    });
+
+    window.addEventListener('resize', ajustarTamano);
+    aplicarPerfil('editorial_sol');
+    alternarSemaforo('verde');
+
+    /* Emisión inicial de pétalos y confeti suave para arrancar con escena viva */
+    particulas.emitir('petalo', -13.5, 4.8, 1.8, 14);
+    particulas.emitir('petalo', 9.2, 4.8, -4.2, 14);
+
+    const teleEl = document.getElementById('telemetria');
+    function avanzarSimulacion(dt) {
+      const p = FILTROS_AMBIENTE[perfilActual];
+      tiempo += dt;
+      temporizadorAmbiente += dt;
+
+      /* Agua viva del Río Mundo desplazándose suavemente */
+      banco.agua.offset.x = (tiempo * 0.07) % 1;
+      banco.agua.offset.y = Math.sin(tiempo * 0.4) * 0.04;
+
+      /* Repartidor recorriendo la plaza/avenida */
+      const angRep = tiempo * 0.42;
+      const rx = Math.cos(angRep) * 11.5;
+      const rz = 4.6 + Math.sin(angRep) * 5.2;
+      const vx = -Math.sin(angRep) * 11.5 * 0.42;
+      const vz = Math.cos(angRep) * 5.2 * 0.42;
+      const velRep = Math.hypot(vx, vz);
+      repartidor.position.set(rx, 0.12, rz);
+      repartidor.rotation.y = Math.atan2(vx, vz);
+
+      if (temporizadorAmbiente >= 0.45) {
+        temporizadorAmbiente = 0;
+        particulas.emitir('petalo', -13.5, 4.6, 1.8, 2);
+        particulas.emitir('petalo', 9.2, 4.6, -4.2, 2);
+        particulas.emitir('polvo', rx, 0.2, rz, 1, { velocidad: 0.45 });
+        if (p.lluvia > 0.35) {
+          particulas.emitir('gota', (Math.sin(tiempo * 3.1) * 14), 8.5, (Math.cos(tiempo * 2.3) * 10), 6, { velocidad: 0.25 });
+        }
+        if (p.noche >= 0.7) {
+          const idxF = Math.floor(tiempo) % posFaroles.length;
+          particulas.emitir('luciernaga', posFaroles[idxF][0], 3.9, posFaroles[idxF][1], 1);
+        }
+      }
+
+      pradera.paso(dt);
+      particulas.paso(dt, { vientoX: 0.55, vientoZ: 0.18 });
+      fauna.paso(dt, { x: rx, z: rz, velocidad: velRep, rumbo: repartidor.rotation.y });
+      multitud.paso(dt, { jugador: { x: rx, z: rz, velocidad: velRep }, lluvia: p.lluvia, hora: p.hora, luzSemaforo });
+      rival.paso(dt, { velocidadJugador: velRep, distanciaJugador: Math.hypot(rival.x - rx, rival.z - rz) });
+
+      /* Encuadre cinematográfico suave que muestra arquitectura, guayacanes, plaza, vecinos y río */
+      const angCam = Math.sin(tiempo * 0.14) * 0.26;
+      const esHorizontal = window.innerWidth > window.innerHeight;
+      const dist = esHorizontal ? 28.5 : 42.5;
+      camara.position.set(Math.sin(angCam) * dist, esHorizontal ? 13.5 : 18.8, 17.5 + Math.cos(angCam) * (dist * 0.56));
+      camara.lookAt(-1.6, 2.0, -2.5);
+    }
+
+    function cuadro(ahora) {
+      const dt = Math.min(0.05, Math.max(0.001, (ahora - ultimo) / 1000));
+      ultimo = ahora;
+      if (!pausado) {
+        avanzarSimulacion(dt);
+        const stN = multitud.estado();
+        const stF = fauna.estado();
+        const stP = particulas.estado();
+        teleEl.innerHTML =
+          `Vecinos: <b>${stN.total}</b>${stN.conParaguas ? ` (${stN.conParaguas} paraguas)` : ''}<br>` +
+          `Fauna: <b>${stF.total}</b><br>` +
+          `Partículas: <b>${stP.vivas}</b>`;
+      }
+      renderer.render(escena, camara);
+      requestAnimationFrame(cuadro);
+    }
+
+    /* Arranque con 2 segundos de simulación previa para que todo esté en movimiento real al abrir */
+    for (let k = 0; k < 40; k++) avanzarSimulacion(0.05);
+    requestAnimationFrame(cuadro);
+
+    /* Telemetría de solo lectura para pruebas automatizadas honestas */
+    window.VITRINA_VIVA = Object.freeze({
+      estado() {
+        return {
+          perfil: perfilActual,
+          semaforo: luzSemaforo,
+          pausado,
+          particulas: particulas.estado(),
+          fauna: fauna.estado(),
+          npcs: multitud.estado(),
+          rival: rival.estado(),
+          pradera: pradera.conteos
+        };
+      }
+    });
+  </script>
+</body>
+</html>

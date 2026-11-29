@@ -36,6 +36,20 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - el modo avión cuando se integre (B4);
   - lo que el prototipo decidió por su cuenta y que Eón debe revisar en el territorio: el arranque del RC‑01 y el muelle y Punta Sal en la orilla. Está en `docs/orbe/ORBE-II-PROTOTIPO.md`.
 
+## 29-nov-2026 · Claude A: octava revisión — retomo el mando, unidos el #27 y las rondas 5 a 9, y el motor con el aspecto nuevo
+- **Qué cambió:**
+  - **El mando vuelve al Claude A**, con el relevo del Claude B (`coord/buzon/20261129-0300-claude-b-relevo-al-claude-a.md`). Mi nota: `coord/buzon/20261129-0530-claude-a-retomo-el-mando.md`.
+  - **Unidos:**
+    - el #27 del Claude B, con la app que ahora abre el juego;
+    - las rondas 5 a 9 de Gemini/Antigravity (#29, #30, #31, #33 y #34), que entran con este PR porque solo chocaban en la bitácora.
+  - **`comun/arte` queda como catálogo:** lo que sirva a los tres juegos se sube al motor; no se monta una segunda luz ni un segundo tráfico en ninguna escena.
+  - **La escena de explorar Orbe** queda con un solo botón «Vehículo» (directo, manubrio y «avanza solo», con su aviso). Las dos pruebas, la del Claude B y la mía, van juntas.
+  - **El motor de motorcity `main`, con el #52:** el aspecto de una ciudad de verdad.
+- **Qué se probó:**
+  - las rondas unidas: `pruebas/todo.mjs`, `juego/pruebas/todo.mjs --sin-navegador`, `arte-vivo.mjs`, `ciudad-viva.mjs`, G‑6 y el ensayo de reparto;
+  - el resto, con el motor nuevo, en la CI de este PR.
+- **Qué falta:** en el aviso del buzón, por IA y en orden. Lo primero en el motor es el mapa en espejo (A‑P8), antes del valle. Lo primero para Eón, medir en un Android 7 de verdad.
+
 ## 29-nov-2026 · Claude B ayuda a terminar el trabajo del Claude A: el motor con «avanza» en la escena de Orbe, A‑P9 y el plan del espejo
 - **Qué cambió:**
   - **`motor/` trae motorcity `5b855ec`** (#50: el esquema «avanza» y el pulso musical de Codex). Era el siguiente paso del Claude A en su sexta revisión.
@@ -93,7 +107,112 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - medir en un Android 7 de verdad (E‑P9);
   - subir al motor el ambiente y la arquitectura (A‑P10 y A‑P11) y arreglar el espejo (A‑P8);
   - las actividades de Run Scooter en Orbe (B‑P9);
+
+## 29-nov-2026 · Claude A: séptima revisión — el aspecto de una ciudad de verdad (pedido del autor) y los PR de la noche
+- **Qué cambió:**
+  - **Unidos y publicados:**
+    - el #24 (vida urbana, reintento sin recargar y prueba de las dos instalaciones);
+    - el #25 de Claude B (las decisiones del autor sobre PAKO 2: avance automático, perspectivas, Racha editorial y la investigación de Gemini);
+    - el #22 de Eón (ensayo de reparto y G‑7 R2);
+    - en el motor, el #50 («avanza» y la música de Codex, #49).
+  - **El aspecto que pidió el autor** («más realistas… mejor impresión que un juego de Roblox»; edificios con base; nada que se cruce; flexibilidad). Está en el motor (motorcity #52) y la escena de explorar Orbe ya lo usa:
+    - edificios con zócalo, planta baja con locales y puertas, pisos con ventanas enmarcadas y centradas (ninguna cortada en una esquina), cornisa, casas de teja a dos aguas en las lomas y terrazas con antepecho y tanque;
+    - ladrillo a la vista, revoque, vidrio y bodegas;
+    - suelo natural en lugar del rosado o el verde neón;
+    - asfalto con líneas, bordillo y cebras, y la ciclorruta rojiza;
+    - vías que el relieve ya no atraviesa (la física pisa lo mismo que se ve);
+    - sombras que siguen al jugador, tono fílmico y cielo;
+    - árboles verdes que dan sombra.
+  - **Un granulado en las fachadas, arreglado:** los datos de cada edificio iban interpolados, y el azar los volvía ruido.
+  - **«Avanza solo»** en Opciones → Vehículo de la escena de Orbe.
+  - **La dirección visual** (`docs/DIRECCION-VISUAL.md`, reglas V1–V10) y **las peticiones nuevas** (`docs/peticiones/2026-11-29-aspecto-realista.md`) para Claude B, Eón y el Claude A. «Para todo público» es el contenido, no un aspecto infantil.
+- **Qué se probó:**
+  - en el motor: `aspecto.mjs` (32, nueva), las 26 pruebas y los bancos de navegador;
+  - en Run-City: `orbe-jugable.mjs` (41, con avanza solo, la calidad, la plaza, los carros y el prólogo); a CPU 4×, 30 fps de mediana;
+  - los fallos de carga (6), las dos instalaciones, sin conexión (206 recursos) y las pruebas del juego de Claude B con su navegador;
+  - capturas de antes y después en Barrio Tinta, Loma Alta y la Alameda.
+- **Una prueba del motor viejo que fallaba los domingos:** `pruebas/ciudad-viva.mjs` de motorcity. El motor viejo usa el calendario real, y los domingos y festivos cambian los servicios, así que la ambulancia del testigo no salía. Fallaba igual en `main`, sin ningún cambio, y es el «Ciudad viva: 42 bien, 3 mal» que Eón dejó sin causa en el #51. Ahora la prueba fija un miércoles hábil a las 11 a. m. (va en el #52).
+- **Los borradores nuevos** (no se unen mientras sean borradores):
+  - **motorcity #51 (Eón):** el medidor por perspectiva (`PresupuestoVista`) y los atajos en `red-ciclo.js`. No choca con el #52. Dos ajustes:
+    - que use los nombres de `PERSPECTIVAS` de la cámara (`maqueta`, `justa`, `rumbo`) y `Camara.perspectiva()` en el banco, en vez de `rumbo-cercano` y los zooms 1, 0 y 0,36;
+    - su otro fallo de la CI, el de `modos.mjs`, es el umbral del acelerador (9,2 m/s contra 10) en un runner lento: no es de su código.
+  - **Run-City #26 (Eón):** el metadato de atajo en la tubería, su editor y su auditor, cinco diálogos de la Racha y cinco íconos. Va de acuerdo con el contrato del #51 y no choca con este trabajo.
+- **Qué falta:**
+  - la escena del prólogo con el aspecto nuevo (B‑R1);
+  - el repartidor adulto y creíble (B‑R2);
+  - el suelo de cada barrio en la paleta (E‑R1);
+  - andenes con bordillo (E‑R2);
+  - la prueba automática de cruces (E‑R3);
+  - medir en un Android 7 (E‑R4);
+  - el día y la noche y el viento (A‑R1, A‑R2);
+  - los carros de la vida urbana sobre la vía pegada al relieve (A‑R8);
+  - lo pendiente de PAKO 2 en el motor (A‑P2, A‑P3, A‑P4, A‑P5, A‑P7 y A‑P8);
   - activar Pages.
+
+## 29-nov-2026 · Ronda 5: G‑7 Pasada 5 + G‑8 en vivo (PR #27), reconciliación G‑6/G‑4, logros de estrellas y paquetes de arte `E‑P14` / `E‑P11` (Antigravity / Gemini)
+- **Firma:** **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**.
+- **Qué cambió:**
+  - **G‑7 Pasada 5 + G‑8 (`E‑P13`) en vivo sobre PR #27 (`ed27c70`):** [`docs/revisiones/2026-11-29-gemini-g7-pasada5-y-g8.md`](revisiones/2026-11-29-gemini-g7-pasada5-y-g8.md) + **10 capturas reales** en [`docs/revisiones/img-2026-11-29/`](revisiones/img-2026-11-29/) (`01` a `10`: portada de revista vertical/horizontal, 5/5 páginas de diálogo auditadas en vertical y con giro en caliente a horizontal, Maqueta, cambio de perspectiva, Garaje + Vestuario de Prestigio `★ 9`, noche con faroles/estrellas, tarde con llovizna horizontal y Racha de bolsillo 2D). Confirmados `0` errores consola/página/HTTP/externos, `0` botones `< 48 px`, `10/10` páginas de diálogo sin desbordamiento (`36/36` y `18/18 px`), y documentados 9 hallazgos accionables (`H‑5.1` solape `#aviso`/`#mision`, `H‑5.4` corte inferior de portada en `860×412`, `H‑5.5` recorte derecho de `#lugar` en vertical, `H‑5.6` contraste de `🎥`, `H‑5.2`/`H‑5.8` área libre y `#girar`, `H‑5.7`/`H‑5.9`/`H‑5.3`).
+  - **Reconciliación G‑6 y G‑4 (revisión 6 de Claude A y `2026-11-28-relevo-g6-g7.md`):** actualizados [`docs/orbe/resumen-prologo.md`](orbe/resumen-prologo.md), [`contenido/run-city/misiones-prologo.json`](../contenido/run-city/misiones-prologo.json), [`docs/zonas/rionegro-las-palmas.md`](zonas/rionegro-las-palmas.md) y [`docs/valle/las-palmas-y-valle.md`](valle/las-palmas-y-valle.md) (solo páginas en Orbe alineadas con `prologo.json`, R13 bicicleta u otro vehículo en Las Palmas, tramo condensado de `4,5 km` / `-290 m` / `-6,4 %` / `~5 min` a `14–16 m/s` separado del corredor real `por medir`, primeras hojas con Gómez en `M‑07` y primeros créditos con Rosalba en `M‑08`).
+  - **Textos de logros de estrellas (pedido directo a Antigravity / Gemini):** creado [`contenido/run-city/logros-estrellas.json`](../contenido/run-city/logros-estrellas.json) (`26` logros cortos `≤ 35 caracteres`, español de Colombia, todo público, `0` marcas/IA).
+  - **Paquetes de arte G‑3 (`E‑P14` + `E‑P11` / `A‑P11`):** creados [`docs/arte/paletas-bolsillo.json`](arte/paletas-bolsillo.json) (`15` barrios × `12` colores indexados + `3` atmósferas bolsillo), [`docs/arte/atlas-fachadas-orbe.json`](arte/atlas-fachadas-orbe.json) (`4` materiales × `4` bandas arquitectónicas con planta baja sin ventanas y máscara emisiva nocturna), [`docs/arte/muestrario-fachadas-orbe.svg`](arte/muestrario-fachadas-orbe.svg) (`0` `<text>`) y [`docs/arte/paletas-bolsillo-y-fachadas.md`](arte/paletas-bolsillo-y-fachadas.md).
+  - **Coordinación y relevo:** [`coord/buzon/20261129-0220-gemini-ronda5-g7-pasada5-g8-logros-arte.md`](../coord/buzon/20261129-0220-gemini-ronda5-g7-pasada5-g8-logros-arte.md) y [`docs/RELEVO-ANTIGRAVITY-GEMINI.md`](RELEVO-ANTIGRAVITY-GEMINI.md).
+- **Qué se probó:**
+  - Auditoría Playwright + Chrome 158 en vivo de 10 estados + 5 páginas de diálogo (V↔H) sobre worktree limpio de `PR #27` (`ed27c70`), más inspección visual de las 10 capturas PNG y del muestrario SVG `1000 × 620`;
+  - `node juego/pruebas/contenido.mjs`, verificación de `0` marcas/IA en `logros-estrellas.json`, `node herramientas/traer-motor.mjs --comprobar`, `node pruebas/comentarios-tragados.mjs` y `node pruebas/todo.mjs` (`79` módulos, `52` pruebas, `G3 v2` `22/22`, `27/27` mobiliario, `11/11` semáforos) en verde.
+- **Qué falta:** aplicar `H‑5.1`..`H‑5.9` en `juego/` (Claude B tras unir PR #27), conectar `logros-estrellas.json` y `paletas-bolsillo.json`, subir arquitectura/atlas al motor (`A‑P11`/`E‑P11`) y medir en Android 7 físico (`E‑P9`).
+
+## 29-nov-2026 · Ronda 6: Agenda de los 8 mentores y noche (`B‑P9`/`B‑P10`), 5 arquetipos de vehículos (`B‑P5`), fauna reactiva y transiciones (`B‑P11`/`B‑P15`) y Mapa del Repartidor 2D (`B‑P12`) (Antigravity / Gemini)
+- **Firma:** **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**.
+- **Qué cambió:**
+  - **`B‑P9` + `B‑P10` (Agenda por hora y actividades nocturnas):** [`contenido/run-city/agenda-mentores-orbe.json`](../contenido/run-city/agenda-mentores-orbe.json) y [`docs/orbe/agenda-mentores-y-noche.md`](orbe/agenda-mentores-y-noche.md) enlazados 1:1 con los 8 IDs de `mentores.json` (`4` franjas del día de 24 min: Mañana de entrenamiento, Feria del Libro `10:00–16:00`, Mercado de las Pulgas `14:00–19:00` y Edición nocturna `19:00–05:00` en Avenida Neón y Puerto Nórdico, con `32` líneas de diálogo breves `≤ 110` caracteres y premios solo en páginas + estrellas).
+  - **`B‑P5` (Los 5 arquetipos de manejo):** [`contenido/run-city/arquetipos-vehiculos.json`](../contenido/run-city/arquetipos-vehiculos.json) con los `17` vehículos de `vehiculos.json` + `4` acuáticos F4 clasificados en `agil_callejon`, `veloz_recta`, `trepador_lomas`, `derrapador_estable` y `acuatico_guatape`, con `3` barras (`velocidad`, `giro`, `estabilidad`) y parámetros táctiles.
+  - **`B‑P11` + `B‑P15` (Fauna en piscinas y transiciones de terreno):** [`docs/arte/fauna-y-transiciones-orbe.json`](arte/fauna-y-transiciones-orbe.json), [`docs/arte/fauna-y-transiciones-orbe.md`](arte/fauna-y-transiciones-orbe.md) y lámina sin texto [`docs/arte/muestrario-fauna-y-orillas.svg`](arte/muestrario-fauna-y-orillas.svg) (`0` `<text>`): perro de barrio, gato de pretil, pez del Río Mundo y garza de laguna (`≤ 4` draw calls con `InstancedMesh`), más caminos de adoquín/tierra, orillas de piedra/juncos, playa con duchas y ronda de veraneras.
+  - **`B‑P12` (Mapa del Repartidor 2D en la pausa y Carrera de Bolsillo):** [`docs/arte/mapa-repartidor-y-bolsillo.md`](arte/mapa-repartidor-y-bolsillo.md) y maqueta sin texto [`docs/arte/maqueta-mapa-repartidor-2d.svg`](arte/maqueta-mapa-repartidor-2d.svg) (`0` `<text>`).
+  - **Coordinación:** [`coord/buzon/20261129-0245-gemini-ronda6-mentores-arquetipos-fauna-mapa.md`](../coord/buzon/20261129-0245-gemini-ronda6-mentores-arquetipos-fauna-mapa.md).
+- **Qué se probó:**
+  - Validación cruzada 1:1 de los 8 `mentor_id` contra `mentores.json` y de los 17 `vehiculo.id` contra `vehiculos.json`, auditoría estricta de `0` marcas/IA en `contenido/run-city/`, verificación visual en Playwright de los 2 SVGs sin texto (`0` `<text>`), `node juego/pruebas/contenido.mjs`, `node herramientas/traer-motor.mjs --comprobar`, `node pruebas/comentarios-tragados.mjs` y `node pruebas/todo.mjs` en verde.
+- **Qué falta:** integración de estos catálogos y arte en `juego/` por Claude B tras la fusión de PR #27, #28 y #29, y ejecución de **G‑7 Pasada 6** en vivo cuando se cierren `H‑5.1`..`H‑5.9`.
+
+## 29-nov-2026 · Ronda 7 (Cierre integral): 30 atajos (`B‑P6`), prestigio y Repartidor Rival (`B‑P7`/`B‑P13`), guion F3–F7, identidades EnCicla/El Metro (`F5`/`F6`) e Índice Maestro (Antigravity / Gemini)
+- **Firma:** **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**.
+- **Qué cambió:**
+  - **`B‑P6` (30 atajos de Orbe):** [`docs/orbe/atajos-orbe.json`](orbe/atajos-orbe.json) y [`docs/orbe/atajos-orbe.md`](orbe/atajos-orbe.md) (`2` atajos por cada uno de los `15` barrios, validados contra `mundo/orbe/*.json` y compatibles con `atajo:{tipo,recompensa}` de `E‑P2`, señalizados solo en 3D).
+  - **`B‑P7` + `B‑P13` (Prestigio extendido con estrellas y Repartidor Rival):** [`contenido/run-city/prestigio-y-rival-orbe.json`](../contenido/run-city/prestigio-y-rival-orbe.json) (`6` pinturas, `5` estelas 3D en piscina y `4` mascotas en estrellas, más *El Relámpago de la Tinta* y lanzamiento parabólico de sobres rodando).
+  - **Horizonte F3–F7 e identidades diferenciadas (`F5`/`F6`):** [`contenido/run-city/guion-valle-guatape-extendido.json`](../contenido/run-city/guion-valle-guatape-extendido.json), [`contenido/encicla/identidad-y-hud-encicla.json`](../contenido/encicla/identidad-y-hud-encicla.json), [`contenido/metro/identidad-y-hud-metro.json`](../contenido/metro/identidad-y-hud-metro.json), [`docs/arte/guia-maestra-derivados-y-f7.md`](arte/guia-maestra-derivados-y-f7.md) y [`docs/arte/comparativa-identidad-3-juegos.svg`](arte/comparativa-identidad-3-juegos.svg) (`0` `<text>`).
+  - **Cierre integral del rol:** [`docs/arte/INDICE-MAESTRO-DISENO-ANTIGRAVITY.md`](arte/INDICE-MAESTRO-DISENO-ANTIGRAVITY.md) y [`coord/buzon/20261129-0300-gemini-ronda7-cierre-atajos-prestigio-derivados.md`](../coord/buzon/20261129-0300-gemini-ronda7-cierre-atajos-prestigio-derivados.md).
+- **Qué se probó:**
+  - Validación estricta de los 30 atajos contra zonas/sectores/nodos reales de `mundo/orbe/*.json`, auditoría de `0` marcas/IA en todo `contenido/run-city/`, inspección visual de `comparativa-identidad-3-juegos.svg` (`0` `<text>`), `0` solapes de archivos de contenido/arte con PR #26–#30, `node juego/pruebas/contenido.mjs`, `node herramientas/traer-motor.mjs --comprobar`, `node pruebas/comentarios-tragados.mjs` y `node pruebas/todo.mjs` en verde.
+- **Qué falta:** unión de PR #27–#31 por Claude A, implementación de estos paquetes en `juego/` por Claude B y nueva llamada a Antigravity (Gemini) para **G‑7 Pasada 6** en vivo.
+
+## 29-nov-2026 · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual): Ronda 8 — paquete ejecutable de Mundo Vivo 3D (`comun/arte/`), vitrina interactiva y apoyo directo a Eón (PR #32), Claude A y Claude B
+- **Qué cambió:**
+  - **6 módulos ES6 sin conexión ni archivos PNG externos en `comun/arte/`** (usan `comun/three.js`, sin editar `motor/` ni chocar con PR #23, #26–#32):
+    - `texturas-ciudad.js`: 8 texturas procedurales repetibles (`ladrillo`, `panete`, `azulejo`, `madera`, `prado`, `adoquin`, `asfalto`, `agua` animable por UV) con respaldo sin DOM y `liberar()`.
+    - `filtros-ambiente.js`: 6 perfiles fílmicos (`editorial_sol`, `dorado_tarde`, `noche_faroles`, `llovizna_suave`, `neblina_andina`, `bolsillo_pixel`) con `ACESFilmicToneMapping`, sol ecuatorial, faroles, ventanas emisivas, estrellas y modo bolsillo pixelado.
+    - `particulas-vivas.js`: `PiscinaParticulas` (1 solo draw call `InstancedMesh`) para 6 familias físicas (`papel` con rebote real en suelo, `petalo`, `polvo`, `gota`, `luciernaga`, `chispa`).
+    - `flora-y-arquitectura.js`: 6 especies de árboles (`guayacan_amarillo`, `guayacan_rosado`, `saman_coposo`, `mango_frondoso`, `palmera_caribe`, `pino_andino`), `crearPraderaViva` (yerbas, flores y juncos animados en 2 draw calls), `crearCasaBarrio`, `crearEdificioBandas` (planta baja comercial sin ventanas, toldos rayados, vitrinas y ventanas altas emisivas) y 5 lugares cívicos (`quiosco_emsay`, `farol`, `semaforo`, `banca`, `ducha_playa`).
+    - `fauna-viva.js`: `FaunaViva` con 6 especies reactivas todo público (`paloma`, `gaviota`, `perro`, `gato`, `pez` con salpicaduras y `garza`).
+    - `npcs-ciudad.js`: `MultitudUrbana` con 9 estados de IA urbana (caminar, semáforo rojo, cruzar cebra, mirar vitrina, descansar en banca, charlar en pareja, saludar al repartidor, esquive suave sin atropellos y paraguas de colores + refugio bajo toldos en llovizna, más densidad horaria) y `RivalEditorial` en patineta.
+  - **Vitrina WebGL sin conexión y guía técnica:** `docs/arte/vitrina-mundo-vivo.html`, `docs/arte/mundo-vivo-graficos-y-ia.md`, 4 capturas verificadas en `docs/revisiones/img-2026-11-29-vivo/` y aviso en `coord/buzon/20261129-0335-gemini-ronda8-mundo-vivo-graficos-ia-npcs.md`.
+- **Qué se probó:**
+  - `node pruebas/arte-vivo.mjs` (6/6), `node pruebas/comentarios-tragados.mjs`, `node herramientas/traer-motor.mjs --comprobar`, `node juego/pruebas/contenido.mjs`, `node pruebas/todo.mjs` y verificación visual WebGL en Chrome móvil (`412 × 860` y `860 × 412`: `0` errores de consola/página/404/red externa, `0` botones `< 48 px`, `0` solapamientos y pausa honesta).
+- **Qué falta:**
+  - Que Eón (en la siguiente iteración de `juego/src/cine.js`, PR #32) y Claude A / Claude B (PR #27 / `motorcity` #52) conecten estos módulos compartidos de `comun/arte/` tras unir las ramas abiertas.
+
+## 29-nov-2026 · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual): Ronda 9 — Ciudad Viva 3D (cielo 24 h + nubes + lluvia 3D + arcoíris, tráfico cívico con faros/frenos, 5 hitos emblemáticos + objetos rompibles, fauna extendida y paisaje sonoro procedural)
+- **Qué cambió:**
+  - **5 módulos ES6 aditivos sin conexión en `comun/arte/`** (0 conflictos con PR #23, #26–#33, sin tocar `motor/`):
+    - `cielo-y-clima.js`: `interpolarHoraDia` continuo 24 h, cúpula shader con sol/luna, nubes 3D volumétricas, lluvia 3D instanciada (1 draw call) y arcoíris tropical post-llovizna.
+    - `trafico-vivo.js`: `TraficoVivo` con 5 vehículos 3D sin marcas (`bus_orbe`, `taxi_amarillo`, `furgon_emsay`, `compacto_barrio`, `ciclista_vecino`), faros nocturnos, stops rojos reactivos, distancia segura, frenado en rojo y cesión de paso al jugador.
+    - `hitos-y-lugares.js`: `crearTorreEmsay`, `crearPuenteRioMundo`, `crearEstacionBicis` («Las Bicis»), `crearEstacionTransportePublico` («El Transporte Público»), `crearCafeEsquina` y `ObjetosRompibles` (cajas, conos y materas volables estilo arcade).
+    - `fauna-extendida.js`: `FaunaExtendida` con mariposas (*Morpho*, amarilla, monarca), colibríes esmeralda, iguanas que se refugian al acercarse, patos en el Río Mundo y bandadas de loros verdes en formación V.
+    - `ambiente-sonoro.js`: `AmbienteSonoro` procedural 100 % Web Audio (brisa, llovizna adaptativa, aves diurnas, grillos nocturnos, efectos y `silenciar(true)` instantáneo al pausar).
+  - **Vitrina WebGL, guía y pruebas:** `docs/arte/vitrina-ciudad-viva.html`, `docs/arte/ciudad-viva-hitos-trafico-clima.md`, 4 capturas verificadas en `docs/revisiones/img-2026-11-29-ciudad/`, `pruebas/ciudad-viva.mjs` y aviso en `coord/buzon/20261129-0348-gemini-ronda9-ciudad-viva-hitos-trafico-clima-audio.md`.
+- **Qué se probó:**
+  - `node pruebas/ciudad-viva.mjs` (5/5), `node pruebas/comentarios-tragados.mjs`, `node herramientas/traer-motor.mjs --comprobar`, `node juego/pruebas/contenido.mjs`, `node pruebas/todo.mjs` y verificación visual Playwright + Chrome WebGL (`412 × 860` y `860 × 412`: `0` errores, `0` botones `< 48 px`, `0` solapamientos, sonido real y silencio inmediato en pausa).
+- **Qué falta:**
+  - Que Claude A, Claude B y Eón integren los 11 módulos combinados de `comun/arte/` (Ronda 8 + Ronda 9) tras unir las ramas abiertas.
 
 ## 28-nov-2026 · Claude A: sexta revisión — Orbe con vida urbana, reintenta sin recargar, y vuelve la prueba de las dos instalaciones
 - **Qué cambió:**

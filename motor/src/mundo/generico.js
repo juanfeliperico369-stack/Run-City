@@ -20,17 +20,28 @@ export function azarDe(texto) {
 }
 const entre = (r, [a, b]) => a + (b - a) * r();
 
-/** Los estilos de manzana. El juego dice cuál va en cada barrio (y puede traer los suyos). Medidas en metros. */
+/** Los estilos de manzana. El juego dice cuál va en cada barrio (y puede traer los suyos). Medidas en metros.
+ *  fachadas: el peso de cada fachada (render/fachadas.js: revoque, ladrillo, vidrio, casa, bodega); casas: la parte de los
+ *  edificios de 1 o 2 pisos que son casas con techo de teja a dos aguas. El ladrillo a la vista es el de las lomas y los
+ *  barrios de Medellín. */
 export const ESTILOS_GENERICOS = Object.freeze({
-  centro: Object.freeze({ frente: [11, 24], fondo: [13, 22], altura: [10, 44], torres: 0.22, hueco: [0.5, 2.5], llenar: 0.94, segundaFila: true, arboles: 14 }),
-  barrio: Object.freeze({ frente: [8, 15], fondo: [10, 16], altura: [6, 16], torres: 0.08, hueco: [1, 3.5], llenar: 0.88, segundaFila: true, arboles: 11 }),
-  puerto: Object.freeze({ frente: [18, 34], fondo: [16, 26], altura: [7, 13], torres: 0, hueco: [3, 8], llenar: 0.75, segundaFila: false, arboles: 22 }),
-  costa: Object.freeze({ frente: [9, 15], fondo: [9, 14], altura: [4, 9], torres: 0.04, hueco: [2.5, 7], llenar: 0.7, segundaFila: false, arboles: 9 }),
-  loma: Object.freeze({ frente: [8, 13], fondo: [8, 12], altura: [4, 10], torres: 0, hueco: [2, 6], llenar: 0.72, segundaFila: true, arboles: 10 }),
-  campo: Object.freeze({ frente: [9, 14], fondo: [9, 13], altura: [4, 7], torres: 0, hueco: [14, 34], llenar: 0.45, segundaFila: false, arboles: 8 }),
-  parque: Object.freeze({ frente: [10, 16], fondo: [10, 14], altura: [4, 8], torres: 0, hueco: [24, 50], llenar: 0.3, segundaFila: false, arboles: 6 }),
-  ninguno: Object.freeze({ frente: [10, 10], fondo: [10, 10], altura: [4, 4], torres: 0, hueco: [1, 1], llenar: 0, segundaFila: false, arboles: 0 }),
+  centro: Object.freeze({ frente: [11, 24], fondo: [13, 22], altura: [10, 44], torres: 0.22, hueco: [0.5, 2.5], llenar: 0.94, segundaFila: true, arboles: 14, fachadas: { revoque: 0.45, ladrillo: 0.25, vidrio: 0.3 }, casas: 0 }),
+  barrio: Object.freeze({ frente: [8, 15], fondo: [10, 16], altura: [6, 16], torres: 0.08, hueco: [1, 3.5], llenar: 0.88, segundaFila: true, arboles: 11, fachadas: { ladrillo: 0.65, revoque: 0.35 }, casas: 0.3 }),
+  puerto: Object.freeze({ frente: [18, 34], fondo: [16, 26], altura: [7, 13], torres: 0, hueco: [3, 8], llenar: 0.75, segundaFila: false, arboles: 22, fachadas: { bodega: 0.7, revoque: 0.2, ladrillo: 0.1 }, casas: 0 }),
+  costa: Object.freeze({ frente: [9, 15], fondo: [9, 14], altura: [4, 9], torres: 0.04, hueco: [2.5, 7], llenar: 0.7, segundaFila: false, arboles: 9, fachadas: { revoque: 0.8, ladrillo: 0.2 }, casas: 0.65 }),
+  loma: Object.freeze({ frente: [8, 13], fondo: [8, 12], altura: [4, 10], torres: 0, hueco: [2, 6], llenar: 0.72, segundaFila: true, arboles: 10, fachadas: { ladrillo: 0.7, revoque: 0.3 }, casas: 0.45 }),
+  campo: Object.freeze({ frente: [9, 14], fondo: [9, 13], altura: [4, 7], torres: 0, hueco: [14, 34], llenar: 0.45, segundaFila: false, arboles: 8, fachadas: { revoque: 0.5, ladrillo: 0.5 }, casas: 0.85 }),
+  parque: Object.freeze({ frente: [10, 16], fondo: [10, 14], altura: [4, 8], torres: 0, hueco: [24, 50], llenar: 0.3, segundaFila: false, arboles: 6, fachadas: { revoque: 0.6, ladrillo: 0.4 }, casas: 0.5 }),
+  ninguno: Object.freeze({ frente: [10, 10], fondo: [10, 10], altura: [4, 4], torres: 0, hueco: [1, 1], llenar: 0, segundaFila: false, arboles: 0, fachadas: { revoque: 1 }, casas: 0 }),
 });
+const fraccion = v => v - Math.floor(v);
+/** La fachada por sus pesos, con un número de 0 a 1 (sale del tono del edificio: no se piden más al azar, así las huellas
+ *  no cambian). */
+function elegirFachada(pesos = { revoque: 1 }, t) {
+  const lista = Object.entries(pesos).filter(([, w]) => w > 0), total = lista.reduce((a, [, w]) => a + w, 0) || 1;
+  let acc = 0; for (const [k, w] of lista) { acc += w / total; if (t < acc) return k; }
+  return lista.at(-1)?.[0] || 'revoque';
+}
 
 /* ---- geometría plana ---- */
 function distPuntoSeg(px, pz, ax, az, bx, bz) {
@@ -121,8 +132,14 @@ export function generarGenerico({ id, celda, tramos = [], objetos = [], altura =
     if (hmax - hmin > pendienteMax) return false;
     if (!libreDeVias(ps) || !libreDeObjetos(ps) || !libreDePuestos(ps, 0.6)) return false;
     const torre = r() < E.torres, h = torre ? entre(r, [E.altura[1] * 0.7, E.altura[1]]) : E.altura[0] + (E.altura[1] * 0.6 - E.altura[0]) * r() ** 1.6;
-    const alto = Math.max(3, Math.round(h / 3) * 3) + 0.6 + (hmax - hmin);   /* pisos de 3 m, el antepecho, y el zócalo de la ladera */
-    salida.objetos.push({ id: `gen_${id}_${salida.objetos.length}`, huella: ps.map(([x, z]) => [Math.round(x * 100) / 100, Math.round(z * 100) / 100]), base_m: Math.round((hmin - 0.3) * 100) / 100, altura_m: Math.round(alto * 100) / 100, tono, generico: true });
+    /* las medidas de la fachada (render/fachadas.js): la planta baja de 4 m desde el suelo más alto de la huella (en la
+       ladera de abajo queda el zócalo a la vista, como en las lomas), los pisos de 3 m y el remate (antepecho de 0,95 m, o
+       el alero de 0,4 m de las casas): ningún piso queda cortado */
+    const pisos = Math.max(1, Math.round(h / 3)), casa = !torre && pisos <= 2 && fraccion(tono * 13.7) < (E.casas || 0);
+    const fachada = casa ? 'casa' : torre && E.fachadas?.vidrio ? (fraccion(tono * 3.1) < 0.7 ? 'vidrio' : 'revoque') : elegirFachada(E.fachadas, fraccion(tono * 7.31));
+    const base = hmin - 0.3, tope = hmax + 4 + 3 * (pisos - 1) + (casa ? 0.4 : 0.95);
+    const r2 = v => Math.round(v * 100) / 100;
+    salida.objetos.push({ id: `gen_${id}_${salida.objetos.length}`, huella: ps.map(([x, z]) => [r2(x), r2(z)]), base_m: r2(base), altura_m: r2(tope - base), suelo_m: r2(hmax), pisos, fachada, techo: casa ? 'dos_aguas' : 'terraza', tono, generico: true });
     puestos.poner(caja(ps), ps);
     return true;
   }
