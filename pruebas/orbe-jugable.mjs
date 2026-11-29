@@ -147,6 +147,25 @@ try {
     ok(m.dentro === 0 && m.fuera === 0, `en ${m.cuadros} cuadros la cámara nunca quedó dentro de un edificio y el jugador siempre se vio`);
     await foto('orbe-3-rodando-412x860.png');
 
+    /* ---- «avanza solo» (Opciones → Vehículo): la bici avanza sola, una mitad de la pantalla gira y las dos frenan ---- */
+    await page.locator('#ajustes').tap();
+    for (let i = 0; i < 3 && (await E()).ajustes.esquemaVehiculo !== 'avanza'; i++) await page.locator('#oEsquema').tap();
+    ok((await E()).ajustes.esquemaVehiculo === 'avanza' && /avanza solo/.test(await page.locator('#oEsquema').textContent()), 'en Opciones, el vehículo pasa a «avanza solo»');
+    await page.locator('#cerrarOpciones').tap();
+    const a0 = await E();
+    await toque('touchStart', [[330, 560]]);   /* la mitad derecha gira (contra una pared, gira hasta salir) sin dejar de avanzar */
+    await esperar(([r, x, z]) => { const s = window.RUN_CITY_MOTOR.estado(); return s.velocidad > 2 && Math.abs(Math.atan2(Math.sin(s.rumbo - r), Math.cos(s.rumbo - r))) > 0.5 && Math.hypot(s.x - x, s.z - z) > 2; }, [a0.rumbo, a0.x, a0.z], 90000);
+    await toque('touchEnd', []);
+    ok(true, 'la mitad derecha de la pantalla hace girar la bici, que sigue avanzando');
+    const a1 = await E(); await esperar(([x, z]) => { const s = window.RUN_CITY_MOTOR.estado(); return Math.hypot(s.x - x, s.z - z) > 3 && s.velocidad > 2; }, [a1.x, a1.z], 90000);
+    ok(true, 'sin tocar nada, la bici avanza sola');
+    await toque('touchStart', [[330, 560], [70, 560]]);
+    await esperar(() => window.RUN_CITY_MOTOR.estado().velocidad < 0.1, undefined, 60000);
+    await toque('touchEnd', []);
+    ok(await page.evaluate(() => [...document.querySelectorAll('[data-palanca]')].every(e => e.hidden)), 'con un dedo en cada mitad frena hasta parar, y no se dibuja la palanca');
+    await page.locator('#ajustes').tap(); await page.locator('#oEsquema').tap(); await page.locator('#cerrarOpciones').tap();
+    await esperar(() => window.RUN_CITY_MOTOR.estado().ajustes.esquemaVehiculo === 'directo');
+
     /* ---- al girar el celular ---- */
     await page.setViewportSize({ width: 860, height: 412 });
     await page.waitForSelector('#aviso:not([hidden])');
