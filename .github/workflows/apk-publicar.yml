@@ -1,0 +1,64 @@
+name: Run City · el APK para descargar
+# Cuando main cambia (o a mano): arma lo que se publica (construir-orbe.mjs --publicar, el mismo juego de la web), construye el
+# APK y lo deja en una versión de GitHub. El enlace fijo para bajarlo desde el celular es:
+#   https://github.com/juanfeliperico369-stack/Run-City/releases/latest/download/RunCity.apk
+# La firma de depuración se guarda en la caché del flujo, para que cada APK nuevo se instale encima del anterior. El APK
+# firmado con la clave del titular sale de «Android · lanzamiento firmado manual».
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: apk-publicar
+  cancel-in-progress: false
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+          cache-dependency-path: herramientas/android/android/**/*.gradle*
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: La misma firma de depuración de una versión a otra
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: run-city-firma-depuracion-v1
+      - name: Construir el APK (reintento acotado solo si Maven responde 429)
+        shell: bash
+        run: |
+          "${ANDROID_HOME:?El runner no tiene Android SDK}/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
+          npm ci --prefix herramientas/android --no-audit --no-fund
+          for intento in 1 2 3; do
+            if bash herramientas/android/construir-debug.sh > "$RUNNER_TEMP/gradle.log" 2>&1; then cat "$RUNNER_TEMP/gradle.log"; break; fi
+            cat "$RUNNER_TEMP/gradle.log"
+            if [[ "$intento" == 3 ]] || ! grep -q '429.*Too Many Requests' "$RUNNER_TEMP/gradle.log"; then exit 1; fi
+            sleep $((intento * 25))
+          done
+          cp herramientas/android/android/app/build/outputs/apk/debug/app-debug.apk RunCity.apk
+          sha256sum RunCity.apk > RunCity.apk.sha256
+      - name: Publicar la versión con el APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          version="$(node -p "require('./VERSION.json').version")"; nombre="$(node -p "require('./VERSION.json').nombre")"
+          etiqueta="v${version}-${GITHUB_SHA::7}"
+          {
+            echo "**Run City ${version} · ${nombre}** (commit ${GITHUB_SHA::7})."
+            echo
+            echo "Para instalar en el celular: baja **RunCity.apk**, ábrelo y permite instalar desde esa fuente. Con Android 7, actualiza antes Android System WebView o Chrome."
+            echo
+            echo "Es el mismo juego de la web: la isla de Orbe y la llegada al Valle de Aburrá. Funciona sin conexión."
+          } > notas.md
+          gh release create "$etiqueta" RunCity.apk RunCity.apk.sha256 --target "$GITHUB_SHA" --title "Run City ${version} · ${nombre}" --notes-file notas.md --latest

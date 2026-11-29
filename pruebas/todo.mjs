@@ -27,6 +27,7 @@ const pasos = [
   [process.execPath, ['pruebas/atajos-orbe.mjs']],
   [process.execPath, ['pruebas/inventario-ciudad.mjs']],
   [process.execPath, ['pruebas/techos.mjs']],
+  [process.env.PYTHON || 'python3', ['-B', 'mundo/tuberia/valle/validar.py']],
 ];
 for (const [comando, args] of pasos) {
   const resultado = spawnSync(comando, args, { cwd, stdio: 'inherit' });

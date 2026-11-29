@@ -25,27 +25,37 @@ import { Vida } from './vida.js';
 import { TraficoPrincipal } from './trafico-principal.js';
 import { informePrueba, posicionEnIndice } from './diagnostico.js';
 import { Vegetacion } from './vegetacion.js';
+import { Valle } from './valle.js';
 import { vestuarioDe } from '../../comun/modelos/personaje.js';
 
 const $ = id => document.getElementById(id);
 const json = r => fetch(r).then(x => { if (!x.ok) throw new Error(r + ': ' + x.status); return x.json(); });
 const C = '../contenido/run-city/';
 
-/* En el paquete de publicación Orbe II es la isla principal. El repositorio sin armar conserva el acceso anterior para
-   desarrollo y comparación; ?mundo=orbe selecciona explícitamente la isla histórica. Cada mundo tiene su ranura.
-   La disponibilidad se comprueba con GET para que el trabajador de servicio pueda servirla sin conexión. No ocultar errores
-   de un paquete que debía contener Orbe II cambiando de isla o de guardado sin aviso. */
-const MUNDOS = { 'orbe-ii': { base: '../mundo/orbe/expansion-v2/ciudad/', nombre: 'República Insular de Orbe' } };
+/* Los mundos de Run City: la isla de Orbe y el Valle de Aburrá (F3: el mundo de 250 m, mundo/valle/ciudad/).
+   - La isla es la del paquete publicado (la web y el APK): Orbe II, la República Insular de Orbe (meta run-city-mundo). «Orbe»
+     es siempre esa isla; la de antes queda solo en el repositorio sin armar, para desarrollo.
+   - Un solo guardado: la isla y el valle comparten la ranura de la isla (el progreso es uno) y cada mundo guarda su lugar.
+   - Sin ?mundo=, se sigue en el mundo donde quedó el repartidor (después de un viaje se sigue allá).
+   La disponibilidad se comprueba con GET para que el trabajador de servicio pueda servirla sin conexión, y si el paquete no trae
+   un mundo, se dice: no se cambia de mundo ni de guardado sin aviso. */
+const MUNDOS = {
+  'orbe-ii': { base: '../mundo/orbe/expansion-v2/ciudad/', nombre: 'la República Insular de Orbe' },
+  valle: { base: '../mundo/valle/ciudad/', nombre: 'el Valle de Aburrá', campoPos: 'posValle', radio: [340, 440] }
+};
 async function elegirMundo() {
-  const pedido = new URLSearchParams(location.search).get('mundo');
-  const id = pedido || document.querySelector('meta[name="run-city-mundo"]')?.content || 'orbe';
-  if (id === 'orbe') { G.ranura(); return null; }
+  const isla = document.querySelector('meta[name="run-city-mundo"]')?.content || 'orbe', ranuraIsla = isla === 'orbe' ? '' : isla;
+  let id = new URLSearchParams(location.search).get('mundo');
+  if (!id) try { id = JSON.parse(localStorage.getItem(G.CLAVE + (ranuraIsla ? '.' + ranuraIsla : '')) || localStorage.getItem(G.CLAVE) || 'null')?.mundo; } catch (e) { id = null; }
+  if (!id || id === 'orbe') id = isla;
+  G.ranura(id === 'valle' ? ranuraIsla : id === 'orbe' ? '' : id);
+  if (id === 'orbe') return null;
   if (!MUNDOS[id]) throw Error('Mundo desconocido: ' + id);
   const r = await fetch(MUNDOS[id].base + 'indice.json');
-  if (!r.ok) throw Error('No se pudo cargar el índice de Orbe: ' + r.status);
+  if (!r.ok) throw Error('No se pudo cargar ' + MUNDOS[id].nombre + ': ' + r.status);
   const i = await r.json();
-  if (!Array.isArray(i.sectores) || i.sectores.length === 0 || !Array.isArray(i.limites)) throw Error('Índice de Orbe incompleto');
-  G.ranura(id); return id;
+  if (!Array.isArray(i.sectores) || i.sectores.length === 0 || !Array.isArray(i.limites)) throw Error('Falta parte de ' + MUNDOS[id].nombre);
+  return id;
 }
 
 async function iniciar() {
@@ -75,14 +85,22 @@ async function iniciar() {
   const camara3 = new THREE.PerspectiveCamera(46, 1, 0.5, 2200);
 
   hud.carga(mundoId ? 'Armando ' + MUNDOS[mundoId].nombre + '…' : 'Armando la isla de Orbe…', 0.3);
-  const mundo = new MundoOrbe({ escena, zonas, base: mundoId ? MUNDOS[mundoId].base : '../mundo/orbe/ciudad/', radio: calidad === 'baja' ? 620 : 820 });
+  /* el radio de carga: en el valle (F3) la ciudad real es mucho más densa que Orbe (hasta 1000 edificios por sector), así
+     que se carga menos lejos; la niebla tapa el borde */
+  const radioMundo = MUNDOS[mundoId]?.radio ? MUNDOS[mundoId].radio[calidad === 'baja' ? 0 : 1] : calidad === 'baja' ? 620 : 820;
+  const mundo = new MundoOrbe({ escena, zonas, base: mundoId ? MUNDOS[mundoId].base : '../mundo/orbe/ciudad/', radio: radioMundo });
   const indice = await mundo.iniciar();
   // Optativo hasta medir el presupuesto de Orbe II; no duplicar el ambiente por defecto.
   const cine = new Cine({ render, escena, mundo, calidad, activo: new URLSearchParams(location.search).get('cine') === '1' });
-  let inicio=posicionEnIndice(guardado.pos,indice)?guardado.pos:prologo.inicio.posicion;
-  await mundo.asegurar(inicio[0],inicio[1]);
-  if(mundo.agua(...inicio)&&!mundo.superficie(...inicio).puente){inicio=prologo.inicio.posicion;await mundo.asegurar(...inicio);}
-  inicio=mundo.resolver(inicio[0],inicio[1],.45,mundo.superficie(...inicio).h);
+  /* el valle: sin mar alrededor (el borde de la zona es tierra), sin el prólogo de Orbe y con su propio inicio (el Alto de Las Palmas) */
+  const enValle = indice.tipo === 'valle';
+  if (enValle && mundo.mar) mundo.mar.visible = false;
+  const campoPos = MUNDOS[mundoId]?.campoPos || 'pos';   // cada mundo guarda su lugar (pos en Orbe, posValle en el valle)
+  const inicioBase = enValle ? indice.inicio.posicion : prologo.inicio.posicion;
+  let inicio = posicionEnIndice(guardado[campoPos], indice) ? guardado[campoPos] : inicioBase;
+  await mundo.asegurar(inicio[0], inicio[1]);
+  if (mundo.agua(...inicio) && !mundo.superficie(...inicio).puente) { inicio = inicioBase; await mundo.asegurar(...inicio); }
+  inicio = mundo.resolver(inicio[0], inicio[1], .45, mundo.superficie(...inicio).h);
   /* el ambiente (el día y la noche, el tiempo y las luces de verdad) y la vida (palomas, gaviotas y partículas) */
   const ambiente = new Ambiente({ escena, sol, hemi, mundo, calidad, hora: guardado.hora, semilla: 7 });
   ambiente.camara = camara3; ambiente.ajustar(guardado.ajustes);
@@ -91,7 +109,7 @@ async function iniciar() {
   const parquesCerca = (x, z, r) => { const out = []; for (const sd of mundo.datos.values()) for (const h of sd.hitos) if (h.tipo === 'parque' && h.posicion && Math.hypot(h.posicion[0] - x, h.posicion[1] - z) < r) out.push(h); return out.sort((a, b) => Math.hypot(a.posicion[0] - x, a.posicion[1] - z) - Math.hypot(b.posicion[0] - x, b.posicion[1] - z)); };
   for (const h of parquesCerca(inicio[0], inicio[1], 700).slice(0, 4)) vida.bandada(h.posicion[0], h.posicion[1], 8);
   const costaCerca = (x, z) => { let m = null, d = Infinity; for (const c of indice.costa || []) { const k = Math.hypot(c[0] - x, c[1] - z); if (k < d) { d = k; m = c; } } return m ? { x: m[0], z: m[1], d } : null; };
-  { const c = costaCerca(inicio[0], inicio[1]); if (c) vida.gaviotasEn(c.x, c.z); }
+  if (!enValle) { const c = costaCerca(inicio[0], inicio[1]); if (c) vida.gaviotasEn(c.x, c.z); }
   /* cada 3 s: una bandada que quedó lejos se muda al parque más cercano sin palomas, y las gaviotas siguen la costa */
   let tVida = 0;
   const repartirVida = (x, z) => {
@@ -99,7 +117,7 @@ async function iniciar() {
       if (vida.bandadas.some(b => Math.hypot(b.x - h.posicion[0], b.z - h.posicion[1]) < 20)) continue;
       const lejos = vida.bandadas.find(b => Math.hypot(b.x - x, b.z - z) > 450); if (lejos) vida.moverBandada(lejos, h.posicion[0], h.posicion[1]); break;
     }
-    const g = vida.centroGaviotas, c = costaCerca(x, z); if (g && c && c.d < 500 && Math.hypot(g[0] - x, g[1] - z) > 320) vida.moverGaviotas(c.x, c.z);
+    const g = vida.centroGaviotas, c = enValle ? null : costaCerca(x, z); if (g && c && c.d < 500 && Math.hypot(g[0] - x, g[1] - z) > 320) vida.moverGaviotas(c.x, c.z);
   };
   hud.carga('Llamando a la editora de EMSAY…', 0.75);
 
@@ -124,6 +142,11 @@ async function iniciar() {
   const sonido = new Sonido(sonidos);
   sonido.activar(guardado.ajustes.sonido);
   const coleccionables = new Coleccionables({ escena, mundo, prologo, guardado });
+  /* F3: lo propio del valle (Las Bicis, El Transporte Público y el Señor Lugares), con el guion de la llegada de Gemini */
+  const [guionValle, acto1] = enValle ? await Promise.all([json(C + 'guion-valle-guatape-extendido.json').then(g => g.lineas || []).catch(() => []), json(C + 'acto1-llegada.json').catch(() => null)]) : [[], null];
+  const valle = enValle ? new Valle({ indice, guardado, hud, guion: guionValle, acto: acto1, ambiente, cicloviaCerca: (x, z, r) => mundo.ciclovíaCerca(x, z, r), alGuardar: () => G.guardar(guardado) }) : null;
+  /* las 3 monedas del valle (§ 14): Páginas, Hojas y Créditos; las estrellas son el prestigio de Orbe y se quedan allá */
+  if (enValle) { document.body.classList.add('en-valle'); for (const m of document.querySelectorAll('.moneda.hojas, .moneda.creditos')) m.hidden = false; document.querySelector('.moneda.estrellas').hidden = true; }
   const prologoJ = new Prologo({ prologo, guion, misiones, pistas, hud, guardado });
   const carrera = new Carrera({ escena, mundo, jugador, hud, sonido, camara });
   /* la Racha editorial (modo agregado, PAKO 2 como norte); ?semilla=N repite la misma partida */
@@ -171,8 +194,8 @@ async function iniciar() {
   const salirBolsillo = () => { if (!bolsillo) return; bolsillo = false; document.body.classList.remove('bolsillo'); render.setPixelRatio(resolucion.ratio); resolucion.limpia(); tam(); CORTE.uActivo.value = 1; };
 
   let pausado = true, enPortada = true, menosMovimiento = guardado.ajustes.menosMovimiento;
-  let guardadoOK=true;
-  const guardar=()=>{guardado.hora=Math.round(ambiente.hora*100)/100;guardado.vehiculo=jugador.id;guardado.pos=[Math.round(jugador.e.x*10)/10,Math.round(jugador.e.z*10)/10];const ok=G.guardar(guardado);if(!ok&&guardadoOK)hud.avisar('No se pudo guardar. Revisa el almacenamiento antes de cerrar.');guardadoOK=ok;return ok;};
+  let guardadoOK = true;
+  const guardar = () => { guardado.hora = Math.round(ambiente.hora * 100) / 100; guardado.vehiculo = jugador.id; guardado[campoPos] = [Math.round(jugador.e.x * 10) / 10, Math.round(jugador.e.z * 10) / 10]; const ok = G.guardar(guardado); if (!ok && guardadoOK) hud.avisar('No se pudo guardar. Revisa el almacenamiento antes de cerrar.'); guardadoOK = ok; return ok; };
   const tocarCamara = ({ giro = 0, inclinar = 0, zoom = 0, centrar = false, perspectiva = false }) => {
     if (centrar) { if (s5) camara.centrar(); else { camara.yaw = -jugador.e.rumbo; camara.pausaManualSeg = 0; if ('pitchOffset' in camara) camara.pitchOffset = 0; } return; }
     if (perspectiva) {
@@ -196,7 +219,7 @@ async function iniciar() {
   const abrirPausa = () => {
     pausar(true);
     const c = hud.pausa(() => pausar(false), () => hud.ajustes(guardado.ajustes, cambiarAjustes, abrirPausa), irPortada, s5 ? entrarPostal : null);
-    const bQA=document.createElement('button');bQA.id='z-diagnostico';bQA.className='b48';bQA.textContent='Informe de prueba';c.querySelector('.lista').append(bQA);bQA.onclick=()=>{hud.alCerrarPanel=null;abrirDiagnostico(abrirPausa);};
+    const bQA=document.createElement('button');bQA.id='z-diagnostico';bQA.className='b48';bQA.textContent='Reportar un problema';c.querySelector('.lista').append(bQA);bQA.onclick=()=>{hud.alCerrarPanel=null;abrirDiagnostico(abrirPausa);};
     if (racha.activa) {   /* terminar la racha a mitad: se pierde lo que no se aseguró */
       const b = document.createElement('button'); b.id = 'z-racha-fin'; b.className = 'b48'; b.textContent = 'Terminar la racha (se pierde lo no asegurado)';
       c.querySelector('.lista').append(b); b.onclick = () => { hud.alCerrarPanel = null; hud.cerrarPanel(); racha.terminar(); };
@@ -233,7 +256,39 @@ async function iniciar() {
   let ultimaCiclovia = null, tCiclovia = -9;
   const GRACIA_S = 1.0;
   const cicloviaAMano = () => mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5) || (tJuego - tCiclovia < GRACIA_S ? ultimaCiclovia : null);
-  const accion = () => { if (carrera.activa) carrera.salir('tú decidiste salir'); else { const c = cicloviaAMano(); if (c) carrera.entrar(c); } };
+  /* F3‑B2 · los viajes: en Orbe, el vuelo sale de la Terminal del Aeropuerto; en el valle, mientras el Motor del Valle no traiga
+     Rionegro, se llega y se vuelve en el bus del aeropuerto, que en Medellín sale del Centro, a dos cuadras del Parque Berrío. Se guarda
+     el lugar del mundo que se deja, el progreso sigue siendo uno y la página se vuelve a armar en el otro mundo */
+  /* las puertas: en Orbe, la terminal; en el valle, las del índice (el Alto de Las Palmas, donde deja el bus del aeropuerto, y
+     la parada de los buses al aeropuerto, junto al Parque Berrío), todas de vuelta a Orbe */
+  const puertas = enValle ? (indice.puertas || [{ posicion: indice.inicio.posicion }]).map(pu => ({ en: pu.posicion, nombre: pu.nombre, radio: 45, texto: '🚌 Volver a Orbe', destino: 'orbe', aviso: '🚌 Al aeropuerto de Rionegro y ✈ de vuelta a Orbe' }))
+    : [{ en: [2595, 880], nombre: 'Terminal del Aeropuerto de Orbe', radio: 55, texto: '✈ Volar al valle', destino: 'valle', aviso: '✈ Orbe → Rionegro · el vuelo de EMSAY · la bajada por Las Palmas' }];
+  const puertaCerca = () => carrera.activa ? null : puertas.find(pu => Math.hypot(jugador.e.x - pu.en[0], jugador.e.z - pu.en[1]) < pu.radio) || null;
+  let puerta = null;
+  const enPuerta = () => !!(puerta = puertaCerca());
+  const viajar = () => {
+    guardar(); guardado.mundo = puerta.destino; G.guardar(guardado); pausar(true); $('carga').hidden = false; hud.carga(puerta.aviso, 0.6);
+    const q = new URLSearchParams(location.search); q.set('mundo', puerta.destino);
+    setTimeout(() => { location.search = q.toString(); }, 1600);
+  };
+  /* El Transporte Público (F3): junto a una estación, el botón lleva a la siguiente de su línea; mientras tanto se carga el
+     lugar de llegada y el jugador queda en la calle, junto a la estación */
+  const estacionCerca = () => (valle && !carrera.activa ? valle.estacionCerca(jugador.e.x, jugador.e.z) : null);
+  let enMetro = false;
+  /* la taquilla de un transbordo (San Antonio: A, B y T): cada línea en sus dos sentidos; el viaje sale al elegir */
+  const taquilla = est => {
+    const ops = valle.opciones(est), cuerpo = hud.abrirPanel('🚇 ' + est.nombre + ' · ¿a dónde vas?', '<p class="d">El Transporte Público: elige la línea y el sentido.</p>' + ops.map((o, i) => `<button class="b48 viaje" data-op="${i}">${o.texto}</button>`).join(''));
+    for (const b of cuerpo.querySelectorAll('[data-op]')) b.onclick = () => { const o = ops[+b.dataset.op]; valle.elegir(o); hud.cerrarPanel(); tomarMetro(o.desde, o.hasta); };
+  };
+  const tomarMetro = async (est, elegido = null) => {
+    const dest = elegido || valle.siguiente(est, true); if (!dest || enMetro) return;
+    enMetro = true; pausar(true); $('carga').hidden = false; hud.carga('🚇 ' + est.nombre + ' → ' + dest.nombre, 0.5);
+    await mundo.asegurar(dest.posicion[0], dest.posicion[1]);
+    Object.assign(jugador.e, { x: dest.posicion[0], z: dest.posicion[1], y: mundo.superficie(dest.posicion[0], dest.posicion[1]).h, vy: 0, velocidad: 0, enSuelo: true });
+    if (s5) camara.colocar(jugador.e);
+    hud.listo(); pausar(false); enMetro = false; valle.llegarA(dest); guardar();
+  };
+  const accion = () => { if (enPuerta()) viajar(); else { const est = estacionCerca(); if (est) { if (valle.esTransbordo(est)) taquilla(est); else tomarMetro(est); } else if (carrera.activa) carrera.salir('tú decidiste salir'); else { const c = cicloviaAMano(); if (c) carrera.entrar(c); } } };
   entrada.alTecla = (k) => { if (postal) { if (k === 'KeyP' || k === 'Escape') salirPostal(); return; } if (k === 'KeyV') siguienteVehiculo(); if (k === 'KeyP' || k === 'Escape') { if (hud.panelAbierto) hud.cerrarPanel(); else if (!enPortada) abrirPausa(); } if (k === 'KeyR') accion(); if (k === 'KeyM') gps.abrir(); };
   Object.assign(hud, {});
   $('b-pausa').onclick = abrirPausa; $('b-camara').onclick = () => { tocarCamara({ centrar: true }); sonido.tocar('click'); }; $('b-vehiculo').onclick = () => { pausar(true); abrirGaraje(() => pausar(false)); };
@@ -242,10 +297,8 @@ async function iniciar() {
   $('postal-salir').onclick = salirPostal;
   /* la sugerencia de girar el celular: una vez por sesión, ya jugando y con los avisos del juego (antes se asomaba bajo la portada) */
   const sugerirGiro = () => { if (innerHeight > innerWidth && innerWidth < 500 && !sessionStorage.getItem('girar-visto')) { sessionStorage.setItem('girar-visto', '1'); hud.avisar('Gira el celular para ver más ciudad (o sigue así: la interfaz se acomoda)'); } };
-  const jugar = () => { enPortada = false; sugerirGiro(); $('portada').hidden = true; hud.mostrar(true); sonido.iniciar(); pausar(false); if (!guardado.prologoVisto) { prologoJ.empezar(); guardado.prologoVisto = true; G.guardar(guardado); } else prologoJ.retomar(); if (mundoId) hud.avisar('Orbe · descubre Brisamar, sus playas y las carreteras de la isla'); };
+  const jugar = () => { enPortada = false; sugerirGiro(); $('portada').hidden = true; hud.mostrar(true); sonido.iniciar(); pausar(false); if (enValle) valle.llegada();   /* el valle: la bienvenida del Señor Lugares en el Alto de Las Palmas */ else if (!guardado.prologoVisto) { prologoJ.empezar(); guardado.prologoVisto = true; G.guardar(guardado); } else prologoJ.retomar(); if (enValle) hud.avisar('El Valle de Aburrá: las calles, el relieve y los edificios de verdad'); else if (mundoId) hud.avisar('Orbe · descubre Brisamar, sus playas y las carreteras de la isla'); };
   $('p-jugar').onclick = jugar;
-  // El banco técnico sigue accesible con ?depurar; no es un segundo modo de juego.
-  if($('p-motor'))$('p-motor').hidden=!new URLSearchParams(location.search).has('depurar');
   $('p-carrera').onclick=()=>{jugar();const c=mundo.ciclovíaCerca(jugador.e.x,jugador.e.z,4.5);if(!c||!carrera.entrar(c))hud.avisar('Acércate a una ciclovía coral para correr. No necesitas cambiar de mundo.');};
   $('p-garaje').onclick = () => abrirGaraje(() => pintarPortada());
   $('p-racha').onclick = () => { jugar(); racha.iniciar(); };
@@ -256,13 +309,12 @@ async function iniciar() {
   const fallosQA=[];const registrar=e=>{fallosQA.push(String(e?.message||e||'Error').slice(0,250));if(fallosQA.length>8)fallosQA.shift();};
   addEventListener('error',e=>registrar(e.message));addEventListener('unhandledrejection',e=>registrar(e.reason));
   const abrirDiagnostico=alCerrar=>{
-    const c=hud.abrirPanel('Informe de prueba','<p>Datos locales del juego. Copia y comparte sólo si quieres reportar un problema.</p><textarea id="qa-informe" readonly rows="9" aria-label="Informe técnico" style="width:100%;font-size:12px;resize:vertical"></textarea><div class="lista"><button id="qa-copiar" class="b48">Copiar informe</button><button id="qa-reiniciar" class="b48">Guardar y reiniciar (aplica calidad)</button></div><p id="qa-aviso" role="status"></p>',alCerrar);
+    const c=hud.abrirPanel('Reportar un problema','<p>Datos locales del juego. Copia y comparte sólo si quieres reportar un problema.</p><textarea id="qa-informe" readonly rows="9" aria-label="Informe técnico" style="width:100%;font-size:12px;resize:vertical"></textarea><div class="lista"><button id="qa-copiar" class="b48">Copiar informe</button><button id="qa-reiniciar" class="b48">Guardar y reiniciar (aplica calidad)</button></div><p id="qa-aviso" role="status"></p>',alCerrar);
     const area=c.querySelector('#qa-informe');area.value=JSON.stringify(informePrueba({estado:window.RUN_CITY?.estado(),build,motor:motor.origen.commit,pantalla:{ancho:innerWidth,alto:innerHeight,dpr:devicePixelRatio||1},calidad:{activa:calidad,configurada:guardado.ajustes.calidad},fallos:fallosQA}),null,2);
     c.querySelector('#qa-copiar').onclick=async()=>{try{await navigator.clipboard.writeText(area.value);c.querySelector('#qa-aviso').textContent='Informe copiado.';}catch{area.focus();area.select();c.querySelector('#qa-aviso').textContent='Selecciona y copia el texto.';}};
     c.querySelector('#qa-reiniciar').onclick=()=>{if(guardar())location.reload();else c.querySelector('#qa-aviso').textContent='No se pudo guardar. No se reinició.';};
   };
   $('p-ajustes').onclick = () => hud.ajustes(guardado.ajustes, cambiarAjustes);
-  $('p-diagnostico').onclick=()=>abrirDiagnostico(null);
   lienzo.addEventListener('webglcontextlost',ev=>{ev.preventDefault();registrar('Contexto WebGL perdido');guardar();pausar(true);mostrarFallo('Se perdió el contexto gráfico. Se guardó la partida si el almacenamiento estaba disponible. Reinicia el juego.');});
   addEventListener('pagehide', guardar);
   document.addEventListener('visibilitychange', () => { if (document.hidden) { guardar(); if (!enPortada && !pausado) abrirPausa(); } });
@@ -316,8 +368,9 @@ async function iniciar() {
         /* los relojes (la racha y las misiones con tiempo) cuentan el tiempo del juego, el de la física: en un celular lento
            los cuadros se alargan, pero el reloj no corre más rápido que el repartidor */
         const dtJuego = Math.min(0.25, Math.max(0, tJuego - tDibujo)); tDibujo = tJuego; dtAmb = dtJuego;
+        if (valle) valle.cuadro(jugador.e, jugador.id, dtJuego, carrera.estado());
         if (racha.activa) racha.cuadro(dtJuego);
-        else prologoJ.cuadro(p, { sonido, dt: dtJuego, recompensa: n => { guardado.paginas += n; G.guardar(guardado); premio('mision-' + (guardado.prologo?.mision ?? 0), 3, 'Misión cumplida'); } });
+        else if (!enValle) prologoJ.cuadro(p, { sonido, dt: dtJuego, recompensa: n => { guardado.paginas += n; G.guardar(guardado); premio('mision-' + (guardado.prologo?.mision ?? 0), 3, 'Misión cumplida'); } });
         /* el polvo al frenar duro sobre ruedas */
         const v = jugador.e.velocidad; if (jugador.id !== 'foot' && jugador.e.enSuelo && v > 2.5 && vAntes - v > 0.18) vida.estallido('polvo', p.x, p.y, p.z, 1); vAntes = v;
         hud.lugar(mundo.barrioEn(p.x, p.z), jugador.e.rumbo);
@@ -325,7 +378,8 @@ async function iniciar() {
         const justo = !carrera.activa && mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5);
         if (justo) { ultimaCiclovia = justo; tCiclovia = tJuego; }
         const cerca = !carrera.activa && (justo || (tJuego - tCiclovia < GRACIA_S ? ultimaCiclovia : null));
-        hud.accion(carrera.activa ? '✕ Salir de la carrera' : cerca ? '➜ Seguir la ciclorruta' : null);
+        const est = enPuerta() ? null : estacionCerca();
+        hud.accion(carrera.activa ? '✕ Salir de la carrera' : puerta && enPuerta() ? puerta.texto : est ? valle.textoAccion(est) : cerca ? '➜ Seguir la ciclorruta' : null);
         sonido.rodar(v, jugador.perfil().pie, jugador.vehiculo.tipo);
       }
       ambiente.paso(dtAmb, mundo.zonaEn(p.x, p.z), { x: p.x, y: p.y, z: p.z, rumbo: jugador.e.rumbo, vehiculo: jugador.id }, Math.min(dtReal, 0.1));
@@ -358,10 +412,10 @@ async function iniciar() {
 
   /* para las pruebas honestas: el estado real del juego (nada se teletransporta desde aquí) */
   window.RUN_CITY = {
-    listo: true, motor: motor.origen, mundo: mundoId || 'orbe',
+    listo: true, motor: motor.origen, mundo: mundoId || 'orbe', valle: () => { if (!valle) return null; const est = estacionCerca(); return { ...valle.estado(), estacion: est?.nombre || null, linea: est?.linea || null, opciones: est ? valle.opciones(est).map(o => o.texto) : [] }; }, puerta: () => { const pu = puertaCerca() || puertas[0]; return pu ? { en: pu.en, nombre: pu.nombre, radio: pu.radio, destino: pu.destino, cerca: !!puertaCerca() } : null; },
     estado: () => ({
-      listo: true, mundo:mundoId||'orbe',build,calidad,guardadoOK,pausa: pausado, portada: enPortada, x: jugador.e.x, z: jugador.e.z, y: jugador.e.y, rumbo: jugador.e.rumbo, velocidad: jugador.e.velocidad, enSuelo: jugador.e.enSuelo,
-      vehiculo: jugador.id, paginas: guardado.paginas, perdidas: guardado.perdidas.length, pistas: guardado.pistas.length, pasos: bucle.pasos, fps, camara: { yaw: camara.yaw, zoom: camara.zoom, x: camara3.position.x, y: camara3.position.y, z: camara3.position.z, fov: camara3.fov },
+      listo: true, mundo: mundoId || 'orbe', build, calidad, guardadoOK, pausa: pausado, portada: enPortada, x: jugador.e.x, z: jugador.e.z, y: jugador.e.y, rumbo: jugador.e.rumbo, velocidad: jugador.e.velocidad, enSuelo: jugador.e.enSuelo,
+      vehiculo: jugador.id, paginas: guardado.paginas, hojas: guardado.hojas, creditos: guardado.creditos, perdidas: guardado.perdidas.length, pistas: guardado.pistas.length, pasos: bucle.pasos, fps, camara: { yaw: camara.yaw, zoom: camara.zoom, x: camara3.position.x, y: camara3.position.y, z: camara3.position.z, fov: camara3.fov },
       barrio: mundo.barrioEn(jugador.e.x, jugador.e.z)?.id || null, barrioNombre: mundo.barrioEn(jugador.e.x, jugador.e.z)?.nombre || null, sectores: [...mundo.sectores.keys()], triangulos: render.info.render.triangles, dibujos: render.info.render.calls,
       memoria: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, carrera: carrera.estado(), mision: prologoJ.estado(), tema: tema.aplicados, motor: motor.origen, manejo: guardado.ajustes.manejo || 'libre', auto: entrada.auto, mando: entrada.mandoConectado, postal, racha: racha.estado(), perspectiva: s5 ? camara.perspectivaActual : null, distanciaCamara: s5 ? (camara.estado().distancia || null) : null, fallos: bucle.fallos || 0, ultimoFallo: bucle.ultimoFallo ? String(bucle.ultimoFallo) : null, sonido: sonido.estado, cicloviaCerca: !!mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5), ambiente: ambiente.estado(), trafico:trafico.estado(), vida: vida.estado(), vegetacion: vegetacion.estado(), fachadas: [...mundo.sectores.values()].filter(g => g.userData.fachadas && g.userData.fachadas.visible).length, estrellas: guardado.estrellas, logros: guardado.logros.length, vestuario: { ...guardado.cos }, bolsillo, gps: gps.estado(), cine: cine.estado(), resolucion: resolucion.estado(), pixeles: render.getPixelRatio()
     }),

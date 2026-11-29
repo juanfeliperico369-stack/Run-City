@@ -104,6 +104,9 @@ body.manejo-avanza #zona-palanca { display: none; }
 /* en la carrera los diálogos suben para no tapar al corredor */
 body.en-carrera #dialogo { bottom: auto; top: calc(var(--seguro-arriba) + 128px); }
 body.en-carrera #mision { display: none; }
+#mision[hidden] { display: none; }   /* el panel de la misión se esconde de verdad al terminar (su display: flex le ganaba a hidden) */
+body.en-valle .moneda.hojas, body.en-valle .moneda.creditos { opacity: 1; }   /* en el valle ya se ganan (F3) */
+#panel .viaje { display: block; width: 100%; min-height: 48px; margin: 6px 0; text-align: left; }   /* la taquilla del transbordo (F3) */
 @media (prefers-reduced-motion: reduce) { .barra i { transition: none; } }
 
 /* ===================================================================================================================
@@ -174,7 +177,6 @@ button.icono { display: inline-flex; align-items: center; justify-content: cente
 .rojo { background: var(--rojo) !important; color: #faf8f5 !important; } .verde { background: var(--verde) !important; color: #faf8f5 !important; } .papel { background: var(--crema) !important; color: var(--tinta) !important; }
 .pie-portada { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
 #portada .nota { color: #333; margin: 0; text-align: left; font-size: 11px; line-height: 1.25; flex: 1; min-width: 0; }
-#p-diagnostico { flex: none; white-space: nowrap; font-size: 12.5px; padding: 0 12px; background: var(--papel); color: var(--tinta); }
 #portada .enlace { display: block; margin-top: 2px; min-height: 44px; line-height: 44px; text-align: center; color: var(--primario); font-weight: 800; font-size: 13px; }
 /* acostado: la cubierta a la izquierda y la hoja a la derecha */
 @media (orientation: landscape) and (max-height: 600px) {
@@ -182,7 +184,7 @@ button.icono { display: inline-flex; align-items: center; justify-content: cente
   .cubierta { left: 25%; width: min(400px, calc(46vw / var(--escala-ui, 1))); top: 50%; transform: translate(-50%, -50%); }
   #portada .hoja { width: min(400px, calc(48vw / var(--escala-ui, 1))); padding: 9px 10px; }
   /* en una pantalla baja la hoja se compacta para que quepa entera: sin el pie ni los datos sueltos, y con menos aire */
-  .pie-portada, #portada .nota, #portada .enlace, #p-diagnostico, .ficha-repartidor .datos { display: none; }
+  .pie-portada, #portada .nota, #portada .enlace, .ficha-repartidor .datos { display: none; }
   .ficha-repartidor { margin-top: 8px; padding: 5px 9px; } .ficha-repartidor .nivel { font-size: 34px; }
   #portada .primario { margin-top: 8px; min-height: 50px; font-size: 18px; }
   #portada .fila { margin-top: 8px; } #portada .fila button small { display: none; }

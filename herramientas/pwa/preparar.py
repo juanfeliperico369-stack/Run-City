@@ -11,6 +11,9 @@ from pathlib import Path
 LIMITE_ARCHIVO = 5_000_000
 LIMITE_TOTAL = 30_000_000
 LIMITE_CANTIDAD = 1000
+# el Valle de Aburrá es grande (cientos de sectores): se guarda en la caché al usarse, no al instalar. Su huella sí entra en la
+# versión, así que un valle nuevo trae una caché nueva
+BAJO_DEMANDA = ('mundo/valle/',)
 AQUI = Path(__file__).resolve().parent
 
 
@@ -37,7 +40,7 @@ def preparar(raiz):
     shutil.copyfile(AQUI / 'iniciar.js', raiz / 'pwa-iniciar.js')
     for tamano in (192, 512):
         (raiz / f'icono-{tamano}.png').write_bytes(icono(tamano))
-    manifiesto = {'name': 'Run City · Orbe', 'short_name': 'Run City', 'start_url': './juego/', 'scope': './',
+    manifiesto = {'name': 'Run City', 'short_name': 'Run City', 'start_url': './juego/', 'scope': './',
                   'lang': 'es-CO', 'display': 'fullscreen', 'background_color': '#102b3b', 'theme_color': '#102b3b',
                   'icons': [{'src': f'icono-{n}.png', 'sizes': f'{n}x{n}', 'type': 'image/png'} for n in (192, 512)]}
     (raiz / 'manifest.webmanifest').write_text(json.dumps(manifiesto, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
@@ -47,7 +50,7 @@ def preparar(raiz):
         if (raiz / directorio).is_dir():
             archivos.extend(p for p in (raiz / directorio).rglob('*') if p.is_file())
     archivos.sort(key=lambda p: p.relative_to(raiz).as_posix())
-    if len(archivos) > LIMITE_CANTIDAD:
+    if sum(1 for p in archivos if not p.relative_to(raiz).as_posix().startswith(BAJO_DEMANDA)) > LIMITE_CANTIDAD:
         raise ValueError('Demasiados archivos para la caché sin conexión')
     digest = hashlib.sha256((AQUI / 'sw-plantilla.js').read_bytes())
     total = 0
@@ -58,15 +61,17 @@ def preparar(raiz):
         contenido = p.read_bytes()
         if len(contenido) > LIMITE_ARCHIVO:
             raise ValueError(f'Archivo demasiado grande: {p}')
-        total += len(contenido)
         ruta = p.relative_to(raiz).as_posix()
-        rutas.append(ruta)
         digest.update(ruta.encode('utf-8') + b'\0' + hashlib.sha256(contenido).digest())
+        if ruta.startswith(BAJO_DEMANDA): continue
+        total += len(contenido)
+        rutas.append(ruta)
     if total > LIMITE_TOTAL:
         raise ValueError('Paquete demasiado grande para la caché sin conexión')
     version = digest.hexdigest()[:20]
     sw = (AQUI / 'sw-plantilla.js').read_text(encoding='utf-8')
-    sw = sw.replace('__VERSION__', json.dumps(version)).replace('__ARCHIVOS__', json.dumps(rutas, ensure_ascii=True))
+    sw = (sw.replace('__VERSION__', json.dumps(version)).replace('__ARCHIVOS__', json.dumps(rutas, ensure_ascii=True))
+          .replace('__BAJO_DEMANDA__', json.dumps(list(BAJO_DEMANDA))))
     (raiz / 'sw.js').write_text(sw, encoding='utf-8')
     print(f'PWA: {len(rutas)} archivos, {total} bytes, versión {version}')
 

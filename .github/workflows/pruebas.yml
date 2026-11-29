@@ -11,5 +11,7 @@ jobs:
         with: { node-version: 22 }
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
+      - name: Lo que necesita el validador del valle (mundo/tuberia/valle/validar.py)
+        run: pip install --quiet shapely numpy
       - name: "Copia del motor, comentarios y geometría de sectores"
         run: node pruebas/todo.mjs

@@ -24,8 +24,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Todas las pruebas de datos, motor y juego
-        run: node pruebas/todo.mjs
+      - name: Todas las pruebas de datos, motor y juego (con el validador del valle)
+        run: |
+          pip install --quiet shapely numpy
+          node pruebas/todo.mjs
       - name: Armar la isla
         run: node herramientas/construir-orbe.mjs build/orbe
       - name: Jugarla en Chromium móvil antes de publicar (y sin conexión, y con fallos de carga)
@@ -36,6 +38,10 @@ jobs:
           NODE_PATH="$RUNNER_TEMP/pw/node_modules" MC_CHROMIUM="$navegador" node pruebas/orbe-offline.mjs build/orbe
           NODE_PATH="$RUNNER_TEMP/pw/node_modules" MC_CHROMIUM="$navegador" node pruebas/orbe-dos-instalaciones.mjs build/orbe
           NODE_PATH="$RUNNER_TEMP/pw/node_modules" MC_CHROMIUM="$navegador" node pruebas/orbe-errores-navegador.mjs build/orbe
+      - name: Armar lo que se publica (un solo juego, sin la escena de pruebas del motor) y jugarlo
+        run: |
+          node herramientas/construir-orbe.mjs build/publicar --publicar
+          NODE_PATH="$RUNNER_TEMP/pw/node_modules" MC_CHROMIUM="$(command -v chromium || command -v google-chrome || command -v google-chrome-stable)" node pruebas/publicado.mjs build/publicar
       - name: Dejarla en gh-pages (un commit encima, sin forzar)
         run: |
           git config user.name "github-actions[bot]"
@@ -49,9 +55,9 @@ jobs:
             cd _paginas && git checkout -q --orphan gh-pages && git rm -rfq .
           fi
           find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
-          cp -r ../build/orbe/. .
+          cp -r ../build/publicar/. .
           rm -f .armado-por-construir-orbe && touch .nojekyll
           git add -A
           if git diff --cached --quiet; then echo "Nada nuevo que publicar"; exit 0; fi
-          git commit -q -m "Publicar Orbe desde main ${GITHUB_SHA::7}"
+          git commit -q -m "Publicar Run City desde main ${GITHUB_SHA::7}"
           git push origin gh-pages

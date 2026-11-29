@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "acto1",
+  "nombre": "Acto 1 · El recién llegado",
+  "fuente": "docs/PLAN-RUN-CITY.md, § 7 (acto 1), con el guion de la llegada (guion-valle-guatape-extendido.json)",
+  "nota": "El armazón jugable del acto 1 (F3‑B4) en el valle de la llegada (mundo/valle/llegada). El acto 1 completo, con sus misiones y su guion, lo escribe Gemini en acto1-valle.json (PR #49). La carrera usa las ciclorrutas reales del craqueo (el tipo 5 de vias.bin). Cada paso se cumple por el estado del juego, no por el orden: quien ya bajó al Centro no tiene que volver a subir. Los textos se pueden afinar sin tocar el código.",
+  "pasos": [
+    {
+      "id": "bajada",
+      "tipo": "bajar",
+      "escena": "mirador_valle_despeje",
+      "texto": "La bajada: rueda por Las Palmas hasta el mirador del valle"
+    },
+    {
+      "id": "las_bicis",
+      "tipo": "hojas",
+      "texto": "Las Bicis: rueda 100 m en bici y gana tu primera Hoja"
+    },
+    {
+      "id": "carrera",
+      "tipo": "carrera",
+      "metros": 50,
+      "texto": "La carrera de Las Bicis: corre 50 m por una ciclorruta del Centro"
+    },
+    {
+      "id": "transporte",
+      "tipo": "estacion",
+      "texto": "El Transporte Público: toma el Metro o el tranvía en una estación"
+    },
+    {
+      "id": "turismo",
+      "tipo": "estaciones",
+      "cantidad": 3,
+      "texto": "Conoce el Centro: llega en Metro o en tranvía a 3 estaciones distintas"
+    }
+  ],
+  "cierre": {
+    "personaje": "Señor Lugares",
+    "texto": "Ya sabes moverte por el valle: en bici con Las Bicis y en Metro o en tranvía con El Transporte Público. EMSAY abrirá pronto su sede aquí; mientras tanto, la ciudad es tuya."
+  }
+}
