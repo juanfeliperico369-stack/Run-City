@@ -3,8 +3,8 @@
    solo» y el Metro se toma con el botón, como una persona). Revisa:
    1. la llegada: quien vuela de Orbe arranca en el Alto de Las Palmas, en bici; el Señor Lugares lo recibe y, al rodar por Las
       Palmas hacia el mirador, gana Hojas de Las Bicis (la primera la celebra Gómez), y el acto 1 le pide la bajada;
-   2. el Centro: una partida guardada en la parada del bus del aeropuerto, junto al Hotel Nutibara, rueda hasta la estación
-      Parque Berrío, frena, toca «🚇 Metro a …» y sigue de estación en estación: un Crédito por viaje, Rosalba la primera vez, el
+   2. el Centro: una partida guardada en la parada de los buses al aeropuerto, a dos cuadras del Parque Berrío, rueda hasta la
+      estación Parque Berrío, frena, toca «🚇 Metro a …» y sigue de estación en estación: un Crédito por viaje, Rosalba la primera vez, el
       dato del Señor Lugares en cada llegada y, con tres estaciones, el acto 1 cumplido.
    Uso: node juego/pruebas/valle.mjs [carpeta-de-capturas] */
 import assert from 'node:assert/strict';
@@ -43,6 +43,7 @@ try {
     assert.ok(v0.vistos.includes('llegada_rionegro_eleccion'), 'el Señor Lugares da la bienvenida');
     assert.equal(await p.locator('#dialogo-quien').textContent(), 'Señor Lugares');
     assert.equal(v0.acto.id, 'bajada', 'el acto 1 empieza por la bajada');
+    await p.waitForFunction(()=>document.getElementById('mision-nombre').textContent==='Acto 1 · El recién llegado',null,{timeout:30000});
     assert.equal(await p.locator('#mision-nombre').textContent(), 'Acto 1 · El recién llegado');
     const bi = await p.locator('#billetera').boundingBox(), ad = await p.locator('#arriba-der').boundingBox();
     assert.ok(bi.x + bi.width <= ad.x, 'la billetera no queda bajo los botones de arriba (nada recortado)');
@@ -61,10 +62,10 @@ try {
     console.log(`✓ la llegada: el Señor Lugares en el Alto de Las Palmas y ${v1.hojas} Hojas de Las Bicis en ${t.recorrido} m por Las Palmas hacia el mirador (${Math.round(destino.h - e0.y)} m de desnivel, ${t.juego_s} s de juego, tope ${t.vmax} m/s; Gómez celebra la primera)`);
     await ctx.close();
   }
-  /* ---- 2. el Centro: de la parada del Nutibara a Parque Berrío y en Metro de estación en estación ---- */
+  /* ---- 2. el Centro: de la parada de los buses al aeropuerto a Parque Berrío y en Metro de estación en estación ---- */
   {
-    const nutibara = I.puertas.find(q => q.id === 'nutibara').posicion, berrio = I.estaciones.find(s => s.nombre === 'Parque Berrío');
-    const { ctx, p, cerrarPaneles, valle } = await pagina({ prologoVisto: true, mundo: 'valle', posValle: nutibara, vehiculo: 'bike', comprados: ['foot', 'bike'], valleVistos: ['llegada_rionegro_eleccion'], ajustes: AJUSTES }, '/juego/?mundo=valle');
+    const parada = I.puertas.find(q => q.id === 'parada_berrio').posicion, berrio = I.estaciones.find(s => s.nombre === 'Parque Berrío');
+    const { ctx, p, cerrarPaneles, valle } = await pagina({ prologoVisto: true, mundo: 'valle', posValle: parada, vehiculo: 'bike', comprados: ['foot', 'bike'], valleVistos: ['llegada_rionegro_eleccion'], ajustes: AJUSTES }, '/juego/?mundo=valle');
     const t = await conducir(p, cerrarPaneles, berrio.posicion, 22, null, 150000);
     await p.keyboard.down('KeyA'); await p.keyboard.down('KeyD');   // frena (en «Avanza solo», las dos)
     await p.waitForFunction(() => { const e = window.RUN_CITY.estado(); return e.velocidad < 0.3 && window.RUN_CITY.valle().estacion; }, null, { timeout: 30000 });
@@ -85,7 +86,7 @@ try {
     assert.equal(g.creditos, 3, 'los Créditos quedan guardados'); assert.equal(g.acto1.terminado, true, 'el acto 1 queda guardado');
     assert.equal(await p.locator('#mision').isVisible(), false, 'el panel del acto se esconde al cumplirlo');
     await foto(p, 'valle-04-acto-1');
-    console.log(`✓ el Centro: ${t.recorrido} m en bici de la parada del Nutibara a Parque Berrío, y en Metro a ${viajes.join(', ')}: ${v.creditos} Créditos de El Transporte Público (Rosalba celebra el primero), el dato del Señor Lugares en cada estación y el acto 1 cumplido (${v.acto.estaciones.join(', ')})`);
+    console.log(`✓ el Centro: ${t.recorrido} m en bici de la parada de los buses al aeropuerto a la estación Parque Berrío, y en Metro a ${viajes.join(', ')}: ${v.creditos} Créditos de El Transporte Público (Rosalba celebra el primero), el dato del Señor Lugares en cada estación y el acto 1 cumplido (${v.acto.estaciones.join(', ')})`);
     await ctx.close();
   }
   assert.deepEqual(errores, [], 'sin errores en la consola');

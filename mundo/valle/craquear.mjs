@@ -28,9 +28,9 @@ const ZONAS = {
     { tipo: 'corredor', ancho: 520, puntos: [[6.16972, -75.47939], [6.16009, -75.52363], [6.15575, -75.53242], [6.15392, -75.53840], [6.17103, -75.54622], [6.20187, -75.54412], [6.21155, -75.54654], [6.21566, -75.55212], [6.21754, -75.56441], [6.2290, -75.5672], [6.2373, -75.5683]] }
   ], puertas: [
     { id: 'alto_palmas', nombre: 'El Alto de Las Palmas · el bus del aeropuerto', lat: 6.15392, lon: -75.53840, nota: 'donde empieza la bajada: hasta aquí llega el bus del aeropuerto de Rionegro mientras el Motor del Valle no traiga Rionegro' },
-    { id: 'nutibara', nombre: 'La parada del Hotel Nutibara · el bus del aeropuerto', lat: 6.24985, lon: -75.57035, nota: 'en Medellín, los buses al aeropuerto salen del Centro, junto al Hotel Nutibara' }
+    { id: 'parada_berrio', nombre: 'La parada de los buses al aeropuerto · Parque Berrío', lat: 6.24985, lon: -75.57035, nota: 'en Medellín, los buses al aeropuerto de Rionegro salen del Centro, a dos cuadras del Parque Berrío' }
   ], inicio: 'alto_palmas', escenas: [{ id: 'mirador_valle_despeje', lat: 6.20187, lon: -75.54412, radio: 90, nota: 'en la bajada, donde se abre la vista del valle: el Señor Lugares avisa de las últimas curvas' }] },
-  centro: { nombre: 'El Centro', barrio: 'La Candelaria', partes: [{ tipo: 'caja', lat: 6.2508, lon: -75.5683, columnas: 6, filas: 6 }], puertas: [{ id: 'nutibara', nombre: 'La parada del Hotel Nutibara · el bus del aeropuerto', lat: 6.24985, lon: -75.57035 }], inicio: 'nutibara' }
+  centro: { nombre: 'El Centro', barrio: 'La Candelaria', partes: [{ tipo: 'caja', lat: 6.2508, lon: -75.5683, columnas: 6, filas: 6 }], puertas: [{ id: 'parada_berrio', nombre: 'La parada de los buses al aeropuerto · Parque Berrío', lat: 6.24985, lon: -75.57035 }], inicio: 'parada_berrio' }
 };
 const ZID = process.argv.slice(2).find(a => !a.startsWith('--') && ZONAS[a]) || 'llegada', Z = ZONAS[ZID];
 const DATOS = path.resolve(RAIZ, arg('--datos', '../BicicletasUno/src/data'));

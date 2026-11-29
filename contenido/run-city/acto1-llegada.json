@@ -3,7 +3,7 @@
   "id": "acto1",
   "nombre": "Acto 1 · El recién llegado",
   "fuente": "docs/PLAN-RUN-CITY.md, § 7 (acto 1), con el guion de la llegada (guion-valle-guatape-extendido.json)",
-  "nota": "El armazón del acto 1 (F3‑B4). Cada paso se cumple por el estado del juego, no por el orden: quien ya bajó al Centro no tiene que volver a subir. Los textos se pueden afinar sin tocar el código.",
+  "nota": "El armazón jugable del acto 1 (F3‑B4) en el valle de la llegada (mundo/valle/llegada). El acto 1 completo, con sus misiones y su guion, lo escribe Gemini en acto1-valle.json (PR #49). Cada paso se cumple por el estado del juego, no por el orden: quien ya bajó al Centro no tiene que volver a subir. Los textos se pueden afinar sin tocar el código.",
   "pasos": [
     { "id": "bajada", "tipo": "bajar", "escena": "mirador_valle_despeje", "texto": "La bajada: rueda por Las Palmas hasta el mirador del valle" },
     { "id": "las_bicis", "tipo": "hojas", "texto": "Las Bicis: rueda 100 m en bici y gana tu primera Hoja" },

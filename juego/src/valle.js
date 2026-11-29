@@ -6,7 +6,7 @@
      bien (§ 14). El primero lo celebra Rosalba (valle_ext_04);
    - el Señor Lugares (F3‑B4): en la llegada, al Alto de Las Palmas, presenta la bajada (valle_ext_01); en el mirador avisa de
      las últimas curvas (valle_ext_02); y al llegar a cada estación cuenta su dato (red_metro.json de El Metro).
-   - el acto 1, «el recién llegado» (F3‑B4, § 7 del plan): sus pasos vienen de contenido/run-city/acto1-valle.json y se
+   - el acto 1, «el recién llegado» (F3‑B4, § 7 del plan): sus pasos vienen de contenido/run-city/acto1-llegada.json y se
      cumplen por el estado del juego (la bajada, la primera Hoja, el primer viaje y tres estaciones), en el panel de la misión.
    Lo ya contado se guarda en guardado.valleVistos, para no repetirlo. Coordenadas del sector: [x, z] (z al norte). */
 import {distanciaRodada} from './vuelo-persistente.js';

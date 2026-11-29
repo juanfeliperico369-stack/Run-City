@@ -3,3 +3,6 @@ Ayuda a Claude B sobre su nueva entrega 4f6be74 (acto 1, monedas, Metro). El vue
 
 ## Corrección del origen de la prueba
 Run 46295043668: la unidad pasó; el viaje de navegador falló en el retorno al punto inicial. La fixture antigua [2575,868] cae dentro de la terminal real (huella [2560,820]–[2630,940]), no era una posición válida para el jugador. Se conserva la tolerancia de 2 m y se usa [2555,868], exterior y a 42 m de la puerta. La escena resuelve también la colisión de posiciones históricas antes de mostrar la portada y usa el inicio si el sector no existe o está en agua. La prueba ahora incluye coordenadas de ida/vuelta si falla. No se declara verde hasta repetirla.
+
+## Validación y nuevo relevo
+46295292660: unidad, ida/vuelta y fallo HTTP 503 pasaron; el Acto 1 falló porque leyó el texto del panel antes del cuadro que lo pinta. Esperar explícitamente el título visible, sin reducir la exigencia. Claude B actualizó 8b6af23 (acto1-llegada.json y parada_berrio); conservamos sus cambios en la integración. Firma Eón.
