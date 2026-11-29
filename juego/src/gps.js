@@ -10,7 +10,7 @@ export class GPS{
   if(this.red)return this.red;if(this.promesa)return this.promesa;
   this.promesa=(async()=>{const ss=[];for(let i=0;i<this.indice.sectores.length;i+=3){const lote=await Promise.all(this.indice.sectores.slice(i,i+3).map(async s=>{const r=await fetch(this.base+s.url);if(!r.ok)throw Error('Sector '+s.id);return r.json();}));ss.push(...lote);}return this.red=new RedGPS(ss);})().catch(e=>{this.promesa=null;throw e;});return this.promesa;
  }
- marcar(p,nombre='Destino del mapa'){this.destino={p,nombre};this.ruta=this.red.ruta(this.posicion(),p);this.activo=!!this.ruta;this.mensaje=this.ruta?'Ruta lista':'No hay conexión vial próxima';return this.activo;}
+ marcar(p,nombre='Destino del mapa'){this.tRecalculo=0;this.destino={p,nombre};this.ruta=this.red.ruta(this.posicion(),p);this.activo=!!this.ruta;this.mensaje=this.ruta?'Ruta lista':'No hay conexión vial próxima';return this.activo;}
  cancelar(){this.destino=null;this.ruta=null;this.activo=false;this.mini.hidden=true;this.mensaje='';}
  async abrir(){
   if(this.bloqueado?.()||this.hud.panelAbierto)return;
@@ -39,8 +39,8 @@ export class GPS{
  paso(dt,p,rumbo,visible){
   this.el.hidden=!visible;this.mini.hidden=!visible||!this.activo;if(!visible||!this.activo)return;
   if((this.reloj-=dt)>0)return;this.reloj=.5;
-  let g=progreso(this.ruta,p);
-  if(g.desvio>24){const nueva=this.red.ruta(p,this.destino.p);this.recalculos++;if(nueva){this.ruta=nueva;g=progreso(nueva,p);}else{this.mensaje='Vuelve a una calle';this.label.textContent=this.mensaje;return;}}
+  this.tRecalculo=Math.max(0,(this.tRecalculo??0)-.5);let g=progreso(this.ruta,p);
+  if(g.desvio>24&&((this.tRecalculo??0)<=0)){this.tRecalculo=2;const nueva=this.red.ruta(p,this.destino.p);this.recalculos++;if(nueva){this.ruta=nueva;g=progreso(nueva,p);}else{this.mensaje='Vuelve a una calle';this.label.textContent=this.mensaje;this.dibujar(this.mapaMini,p);return;}}
   if(dist(p,this.ruta.destino)<8){this.hud.avisar('GPS: llegaste al acceso de '+this.destino.nombre);this.cancelar();return;}
   const ang=Math.atan2(g.proximo[0]-p[0],g.proximo[1]-p[1]),dif=Math.atan2(Math.sin(ang-rumbo),Math.cos(ang-rumbo));
   this.mensaje=(g.desvio>10?'Vuelve a la ruta':Math.abs(dif)>2.3?'Da la vuelta':dif>.55?'Gira a la derecha':dif<-.55?'Gira a la izquierda':'Sigue recto')+' · '+Math.round(g.restante)+' m';

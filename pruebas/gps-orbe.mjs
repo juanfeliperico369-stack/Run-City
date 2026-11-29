@@ -6,3 +6,18 @@ r=g.ruta([20,0],[20,100]);assert.equal(r.metros,260);assert.deepEqual(r.destino,
 assert.equal(g.ruta([1000,1000],[20,0]),null);
 assert.equal(g.ruta([80,0],[20,0]).metros,60);
 console.log('GPS: rutas parciales, curva, desvío y red desconectada aprobados');
+
+import fs from 'node:fs';
+const root=new URL('../mundo/orbe/ciudad/',import.meta.url);
+const idx=JSON.parse(fs.readFileSync(new URL('indice.json',root),'utf8'));
+const mapa=new RedGPS(idx.sectores.map(s=>JSON.parse(fs.readFileSync(new URL(s.url,root),'utf8'))));
+let validas=0,distante=0;
+for(const h of mapa.hitos){
+ const r=mapa.ruta(idx.inicio.posicion,h.p);
+ if(!r)continue;
+ assert.ok(r.puntos.every(p=>p.length===2&&p.every(Number.isFinite)));
+ assert.ok(r.metros>=Math.hypot(r.puntos[0][0]-r.destino[0],r.puntos[0][1]-r.destino[1])-.01);
+ assert.ok(r.acceso_destino<=80);validas++;if(r.metros>1000)distante++;
+}
+assert.ok(validas>=10&&distante>=1,'Debe haber lugares conectados a más de 1 km');
+console.log('GPS-ORBE '+JSON.stringify({sectores:idx.sectores.length,tramos:mapa.tramos.length,hitos:mapa.hitos.length,accesibles:validas,distantes:distante}));
