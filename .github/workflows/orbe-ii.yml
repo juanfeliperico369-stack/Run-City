@@ -1,0 +1,16 @@
+name: Orbe II · contrato territorial
+on:
+  pull_request:
+    paths: ['mundo/orbe/expansion-v2/**','.github/workflows/orbe-ii.yml']
+  push:
+    branches: ['ia/eon/orbe-ii-republica-insular']
+permissions:
+  contents: read
+jobs:
+  territorio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: node mundo/orbe/expansion-v2/validar.mjs
