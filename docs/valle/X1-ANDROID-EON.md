@@ -1,0 +1,7 @@
+# E-F3-1/2/3 · Entrega Eón
+Base de integración Claude A #50, no se modifica su rama. 
+- E-F3-1: auditar el grafo ciclista real de los 88 sectores, con nivel, extremos, ancho y rasante, grado, componentes y longitud; se conserva la información descartada por el filtro del generador si se ejecuta con `--auditoria-ciclista /ruta/nueva.json`. No se modifica la red jugable ni se inventan enlaces entre fragmentos. Falta regenerar con las fuentes de Motor del Valle y validar los 6,37 km excluidos.
+- E-F3-2: selección determinista de 20 puntos ciclistas y 20 controles de Centro (hitos y cruces), consulta Overpass con bbox y comparador de una instantánea OSM fechada, con hash. El artefacto no contiene una comprobación OSM externa hasta proporcionar la respuesta. Cercanía no certifica identidad ni topología.
+- E-F3-3: API24 puede aprobar exclusivamente la prueba de aviso de incompatibilidad de capacidades, en modo avión y con reintento visible. API35 continúa exigiendo juego efectivo, pausa y reanudación. El error genérico de módulo/arranque sigue rojo. No se declara Android 7 jugable. 
+- E-F3-4: pendiente medir la escena común de Centro una vez incorporada #48 o equivalente.
+- #46 corredor de diseño ya validado en RCS1; es independiente de las coordenadas reales fijadas por Claude A. No mezclar directamente su índice de 500 m con los sectores reales de 250 m.

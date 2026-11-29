@@ -1,0 +1,28 @@
+name: F3 · X-1 y cotejo territorial
+on:
+  pull_request:
+    paths: ['mundo/tuberia/valle/**','mundo/valle/ciudad/**','.github/workflows/f3-x1.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  auditoria:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Auditar red real del Centro
+        run: |
+          python3 -B mundo/tuberia/valle/auditar_x1.py mundo/valle/ciudad "$RUNNER_TEMP/x1"
+          python3 -B - "$RUNNER_TEMP/x1/informe-x1.json" <<'PY'
+          import json,sys
+          x=json.load(open(sys.argv[1])); g=x['centro']
+          assert len(g['tramos'])==89 and 4250<g['longitud_m']<4320
+          assert len(x['puntos_ciclistas'])==len(x['puntos_control'])==20
+          assert len({p['id'] for p in x['puntos_ciclistas']})==20
+          assert isinstance(x['cotejo_osm'],str)
+          print('OK: evidencia del Centro, controles distintos; cotejo independiente aún pendiente')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: valle-x1-controles-y-grafo
+          path: ${{ runner.temp }}/x1

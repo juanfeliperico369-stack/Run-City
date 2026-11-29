@@ -197,7 +197,7 @@ def red_de_la_zona(tiras, caja):
     return piezas
 
 
-def armar_red(piezas, caja):
+def armar_red(piezas, caja, auditoria_ciclista=None):
     x0, z0, x1, z1 = caja
     clave = lambda x, z: (round(x, 2), round(z, 2))
     nodos, alturas, grado = {}, defaultdict(list), defaultdict(set)
@@ -230,6 +230,11 @@ def armar_red(piezas, caja):
     for tr in tramos:
         tr['desde'], tr['hasta'] = ids[tr['puntos'][0]], ids[tr['puntos'][-1]]
         nodos[tr['desde']]['grado'] += 1; nodos[tr['hasta']]['grado'] += 1
+    # X-1: conservar también componentes desconectados como evidencia, no inventar enlaces.
+    if auditoria_ciclista is not None:
+        cic = [tr for tr in tramos if TIPOS[tr['t'].k][0] == 'ciclovia']
+        usados_c = {tr[k] for tr in cic for k in ('desde', 'hasta')}
+        auditoria_ciclista.update({'fuente': FUENTE, 'caja_m': list(caja), 'nodos': [{**n, 'tipos': sorted(n['tipos'])} for k,n in nodos.items() if k in usados_c], 'tramos': [{'id': 'c-audit-'+str(i+1), 'desde':tr['desde'], 'hasta':tr['hasta'], 'puntos':[list(p) for p in tr['puntos']], 'ancho_m':float(tr['t'].ancho), 'nivel':int(tr['t'].capa), 'nombre':tr['t'].nombre, 'confianza':'clasificacion_motor_valle; ancho nominal o fuente oficial sin distincion por tramo'} for i,tr in enumerate(cic)]})
     # la red conectada más grande de cada tipo (lo que queda suelto sí se conecta, pero fuera de la rebanada)
     sueltos = {}
     for red in ('vial', 'ciclovia'):
@@ -368,11 +373,16 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--motor-valle', required=True); ap.add_argument('--zona', default='centro', choices=sorted(ZONAS))
     ap.add_argument('--salida', default='mundo/valle/ciudad')
+    ap.add_argument('--auditoria-ciclista', type=Path, help='JSON de todas las componentes antes del filtro; no se incorpora al juego')
     a = ap.parse_args(); caja = ZONAS[a.zona]; x0, z0, x1, z1 = caja
     sal = Path(a.salida); sal.mkdir(parents=True, exist_ok=True)
     relieve = Relieve(Path(a.motor_valle) / 'geo' / 'cache' / 'dem')
     tiras = tiras_de_la_zona(a.motor_valle, caja)
-    nodos, tramos, sueltos = armar_red(red_de_la_zona(tiras, caja), caja)
+    evidencia = {} if a.auditoria_ciclista else None
+    nodos, tramos, sueltos = armar_red(red_de_la_zona(tiras, caja), caja, evidencia)
+    if a.auditoria_ciclista:
+        with a.auditoria_ciclista.open('x', encoding='utf-8') as f:
+            json.dump(evidencia, f, ensure_ascii=False, indent=1, allow_nan=False)
     tiras0 = [t for t in tiras if t.capa == 0]; arbol = STRtree([t.linea for t in tiras0])
     suelo = Suelo(relieve, tiras0)
     objetos = soberania(huellas_de_la_zona(a.motor_valle, caja, suelo), tramos)
