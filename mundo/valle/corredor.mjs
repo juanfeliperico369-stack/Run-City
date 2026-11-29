@@ -37,7 +37,7 @@ export function generar(){
  const celda=(x,z)=>{const k=id(x,z);if(!map.has(k))map.set(k,{id:k,version:1,unidad:'m',origen:[Math.floor(x/size)*size,Math.floor(z/size)*size],tamano_m:size,nombre:'Corredor de Las Palmas',barrio:'Corredor de Oriente',zona:'zona_15',fuente,nodos:[],tramos:[],objetos:[],hitos:[],agua:[],relieve:null});return map.get(k);};
  // Banda vecina suficiente para cámara y terreno continuo a ambos lados.
  for(const p of r)for(const dx of [-250,0,250])for(const dz of [-250,0,250])celda(p.x+dx,p.z+dz);
- const nodos=r.map((p,i)=>({id:'f3-n'+i,posicion:xy(p),altura_m:round(p.y),cruce:i===0||i===90?'prioridad':'ninguno'}));
+ const nodos=r.map((p,i)=>({id:'f3-n'+i,posicion:xy(p),altura_m:round(p.y),cruce:'prioridad'}));
  for(const n of nodos)celda(...n.posicion).nodos.push(n);
  for(let i=1;i<nodos.length;i++){
   const a=nodos[i-1],b=nodos[i],puntos=[a.posicion,b.posicion],L=Math.hypot(b.posicion[0]-a.posicion[0],b.posicion[1]-a.posicion[1]),sector=celda(...a.posicion),pendiente=(b.altura_m-a.altura_m)/L;

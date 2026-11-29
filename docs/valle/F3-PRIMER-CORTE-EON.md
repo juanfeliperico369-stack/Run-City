@@ -11,3 +11,6 @@ Codex: adquirir trazado vial y DEM reales, cotejar licencias de cada capa; GeoMe
 Antigravity: arte y narrativa de terminal/miradores, validar escala y siluetas; #45 sigue F2, no duplicar interfaces.
 Eón: contratos, integración, auditoría de coordenadas/pendientes/monedas y aceptación. 
 F2: #45 corrige portada y GPS; sus pruebas de Android 24 y viaje al muelle fallaron (x~4640,z~3620); #42 A-P8 falla al entrar a Carrera de banco. Investigar bloqueo de tráfico y rutas tras cambio ciclista, no deshabilitar colisiones para aprobar. F3 no es excusa para ocultar esos fallos. 
+
+## Corrección del contrato v1
+CI inicial confirmó los ensayos JS, pero rechazó los nodos compartidos vial/ciclo sin prioridad explícita. Se marca prioridad en cada nodo de la red compartida, de acuerdo con el validador de sectores. Son juntas de datos cada 50 m, no una orden de colocar 91 señales físicas ni de fabricar cruces reales. La semántica visual definitiva se fijará al importar el trazado medido.

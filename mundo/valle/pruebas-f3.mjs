@@ -3,7 +3,7 @@ import {generar,muestra,cota,alturaTerreno} from './corredor.mjs';
 import {nuevoViaje,solicitarViaje,confirmarViaje,cancelarViaje,billetera} from '../../juego/src/viaje-valle.js';
 const a=generar(),b=generar();assert.deepEqual(a,b);
 assert.equal(a.ruta.length,91);assert.equal(cota(0),290);assert.equal(cota(4500),0);
-const nodos=new Map(a.sectores.flatMap(s=>s.nodos).map(n=>[n.id,n]));assert.equal(nodos.size,91);
+const nodos=new Map(a.sectores.flatMap(s=>s.nodos).map(n=>[n.id,n]));assert.equal(nodos.size,91);assert.ok([...nodos.values()].every(n=>n.cruce==='prioridad'),'Continuidad compartida señalizada según v1');
 const tramos=a.sectores.flatMap(s=>s.tramos);assert.equal(tramos.length,180);
 const largo=ts=>ts.reduce((v,t)=>v+Math.hypot(t.puntos[1][0]-t.puntos[0][0],t.puntos[1][1]-t.puntos[0][1]),0);
 for(const red of ['vial','ciclovia'])assert.ok(Math.abs(largo(tramos.filter(t=>t.red===red))-4500)<1);
