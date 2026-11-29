@@ -86,7 +86,7 @@ export class Valle {
     }
     if (s.tipo === 'estacion' || s.tipo === 'estaciones') {
       const ya = new Set(this.guardado.acto1.estaciones); let m = null, d = Infinity;
-      for (const t of this.estaciones) { const k = Math.hypot(e.x - t.posicion[0], e.z - t.posicion[1]); if (k < d && (s.tipo === 'estacion' || !ya.has(t.nombre) || k < 40)) { d = k; m = t; } }
+      for (const t of this.estaciones) { const k = Math.hypot(e.x - t.posicion[0], e.z - t.posicion[1]); if (k < d && (s.tipo === 'estacion' || !ya.has(t.nombre))) { d = k; m = t; } }   // la próxima que falta conocer (no la de aquí)
       return m ? m.posicion : null;
     }
     return null;
@@ -116,7 +116,7 @@ export class Valle {
     if (mover) this._sentido[est.linea] = paso;   // solo el viaje cambia el sentido (el texto del botón solo mira)
     return misma[i + paso];
   }
-  textoAccion(est) { if (this.esTransbordo(est)) return '🚇 ' + est.nombre + ' · elegir línea'; const s = this.siguiente(est); return s ? '🚇 ' + (est.linea === 'T' ? 'Tranvía' : 'Metro') + ' a ' + s.nombre : null; }
+  textoAccion(est) { if (this.esTransbordo(est)) return '🚇 Elegir línea';   /* el transbordo: la taquilla dice la estación */ const s = this.siguiente(est); return s ? '🚇 ' + (est.linea === 'T' ? 'Tranvía' : 'Metro') + ' a ' + s.nombre : null; }
   /* el viaje en el sistema: un Crédito, Rosalba la primera vez y el Señor Lugares con el dato de la estación de llegada */
   llegarA(est) {
     this.guardado.creditos = (this.guardado.creditos || 0) + 1;

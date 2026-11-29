@@ -98,7 +98,7 @@ try {
     let texto = await p.locator('#b-accion').textContent(); assert.equal(texto, '🚇 Metro a San Antonio');
     let v = await viajar(1); assert.equal(v.estacion, 'San Antonio'); assert.ok(v.vistos.includes('bienvenida_rosalba_creditos'), 'Rosalba celebra el primer Crédito');
     /* 2. San Antonio es transbordo (A, B y T): el botón abre la taquilla y se elige el tranvía hacia San José */
-    texto = await p.locator('#b-accion').textContent(); assert.equal(texto, '🚇 San Antonio · elegir línea');
+    texto = await p.locator('#b-accion').textContent(); assert.equal(texto, '🚇 Elegir línea');
     await p.locator('#b-accion').tap(); await p.waitForFunction(() => !document.getElementById('panel').hidden, null, { timeout: 10000 });
     const ops = await p.locator('#panel .viaje').allTextContents();
     for (const o of ['Línea A → Alpujarra', 'Línea A → Parque Berrío', 'Línea B → Cisneros', 'Tranvía → San José']) assert.ok(ops.includes(o), 'la taquilla ofrece ' + o + ': ' + ops.join(' · '));
