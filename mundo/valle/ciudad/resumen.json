@@ -45,12 +45,13 @@
    "km": 6.55
   }
  },
- "edificios": 14734,
+ "edificios": 28740,
  "altura_de": {
   "pisos": 190,
   "estimada": 14475,
   "medida": 61,
-  "ficha G-4": 8
+  "ficha G-4": 8,
+  "relleno": 14006
  },
  "hitos": {
   "torre_aguja": true,
@@ -105,6 +106,6 @@
   "parque_plazoleta_hospital_general": false
  },
  "rio": 1,
- "peso_max_kb": 75.4,
- "peso_total_kb": 7678.9
+ "peso_max_kb": 105.5,
+ "peso_total_kb": 11148.1
 }

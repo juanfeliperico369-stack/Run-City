@@ -2,6 +2,76 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 30-nov-2026 · Run City 0.5.0 «La libertad» · Claude A: la ruta 1 del reparto (lo que bloqueaba jugar)
+- **El autor (30‑nov):** libertad total desde el principio, con teletransporte; un botón para bajarse del vehículo («es crucial»); y arreglar las calles que tragan al personaje. El reparto es `docs/REPARTO-30NOV.md` § 4, ruta 1.
+- **Qué cambió:**
+  - **Las calles ya no tragan** (`juego/src/mundo.js`):
+    - las vías se dibujan rectas entre sus nodos (`alturasTramo`), pero la física pisaba el relieve de debajo;
+    - en Orbe II, 1247 de 5819 tramos cargados tenían la vía más de 30 cm por encima del relieve. Pasaba en las subidas, las bajadas y las playas;
+    - ahora `superficie()` toma la altura dibujada de la vía a nivel dentro de su medio ancho (`rejVia` guarda la rasante de cada tramo), sin crear objetos por llamada. La usan el jugador, el tráfico, la gente y la cámara;
+    - los puentes de segundo nivel del valle (nivel 2) también se pisan.
+  - **Bajarse y subirse** (`juego/src/aparcar.js`):
+    - el botón «🚶» va en el hueco libre sobre el garaje. Deja el vehículo estacionado donde está y el repartidor sigue a pie;
+    - junto al vehículo dejado (a 6 m o menos), el mismo botón muestra «🚲» y vuelve a subirlo. Los patines y el jetpack van a la mochila;
+    - el vehículo dejado queda en el guardado con su mundo (`guardado.aparcado`, un campo nuevo que no rompe los guardados viejos);
+    - en el teclado, la G (la B es el freno: la primera versión le daba la B, y la prueba de Orbe, que frena con la B, se bajaba de la bici y hacía la racha a pie).
+  - **La libertad desde el principio** (`juego/src/gps.js` y `principal.js`):
+    - en el mapa, «🚀 Ir aquí» deja al repartidor en la calle más cercana del lugar marcado o elegido de la lista;
+    - el mismo mapa trae «✈ Volar al valle» (en el valle, «✈ Volver a Orbe»), sin pasar por la terminal ni terminar el prólogo;
+    - el mapa del valle se llama «Mapa del Valle de Aburrá».
+  - **La versión:** 0.5.0 «La libertad», con versionCode 50 para que el APK se instale encima de la 0.4.0.
+- **Qué se probó:**
+  - `juego/pruebas/ruta1.mjs`, nueva, en Chromium a 412 × 860 táctil, con toques reales y esperas por estado. Corre en la CI (`juego.yml`) y en `juego/pruebas/todo.mjs`:
+    - ninguna vía a nivel traga: 5819 tramos en Orbe II y 468 en el valle, contra la vía dibujada. Sin el arreglo fallaban los 1247 de Orbe II que van sobre el relieve;
+    - bajarse de la bici la deja en el mundo y en el guardado, y «🚲» vuelve a subirla;
+    - con el prólogo sin terminar, «🚀 Ir aquí» lleva al lugar elegido y lo deja en la calle, y «✈ Volar al valle» llega al valle.
+  - las rápidas: `node juego/pruebas/todo.mjs --sin-navegador` y `node pruebas/todo.mjs`, en verde.
+- **La ruta 2, primera parte: el relleno de las manzanas** (`mundo/tuberia/valle/rellenar.py`, que llama `craquear.py`):
+  - **en cada manzana** (lo que queda entre las vías, sin el río, los parques, los usos sin construir de Overture ni los lugares del juego) se conservan las huellas reales y el resto del frente se llena:
+    - la franja de fachada va del borde hacia adentro, con el fondo de su zona, y el centro de la manzana queda de patio;
+    - los lotes salen de semillas sobre el borde (Voronoi), así cada frente mira a su calle;
+  - **las alturas por zona, según el barrio oficial.** Los biomas del Motor del Valle marcan el Centro y El Poblado como «ladera de ladrillo», por eso no sirven aquí:
+    - el Centro, de 3 a 10 pisos, pegados;
+    - El Poblado, torres de 12 a 30 pisos con jardín entre ellas;
+    - las laderas, de 2 a 4 pisos, desiguales, y un tercio con la plancha y las varillas al aire esperando el siguiente piso;
+    - Barrio Colombia, bodegas;
+    - el monte de Las Palmas, el Alto y los suburbanos quedan libres;
+  - **lo que el juego necesita libre se reserva:** las puertas, las escenas, los hitos, los destinos del acto 1 y las piezas de `hitos-valle.json`, que salió igual al regenerarlo;
+  - **en el juego son bocetos** (`comun/modelos/arquitectura.js`): muros con la textura de ventanas y su techo, sin vanos de planta baja ni andén, para darles vida después. Las varillas van con los detalles de cerca;
+  - **las cifras:**
+    - 14 006 construcciones nuevas junto a las 14 734 reales (28 740 en total);
+    - el sector más pesado pesa 105 KB, de 200 permitidos, y la carpeta pasa de 7,7 a 11,1 MB;
+    - en el Centro, lo construido pasa del 30 al 36 % del suelo a entre el 46 y el 52 % (La Candelaria, Boston, Prado, Guayaquil y San Benito);
+  - `python3 mundo/tuberia/valle/craquear.py --sin-relleno` da el mundo de la 0.4.0.
+- **Qué se probó del relleno:** `validar.py`, con 388 sectores, nada sobre una calzada, el río o un parque, nada flotando, las costuras y RCS1. También `pruebas/techos.mjs` (12 594 huellas), `node pruebas/todo.mjs` y las rápidas del juego. La CI corre las del navegador.
+- **Qué falta:**
+  - de la ruta 2:
+    - el valle entero de Barbosa a Caldas (hoy es la llegada: el Centro, El Poblado y Las Palmas);
+    - el Catastro, para las alturas medidas;
+    - el aeropuerto de Rionegro;
+  - las demás rutas siguen como están en `docs/REPARTO-30NOV.md`.
+- **El rendimiento (pedido del autor, 30‑nov: «optimizando y mejorando el renderizado y rendimiento»).** Se midió antes de cambiar, en el Centro del valle (calidad media, de cerca, 412 × 860, CPU 4×, SwiftShader):
+  - **el decorado lejano** (árboles, postes y bancas) se esconde según la calidad: hasta 140 m del sector en media y 70 m en baja; en alta va todo;
+  - **la sombra:** solo los sectores a menos de su alcance (±70 m más 60) se dibujan en el mapa de sombras, y en media se usa el filtro normal en vez del suave;
+  - **la superficie** busca en su celda sin generador ni conjuntos por llamada;
+  - **antes → después:** 170 383 → 124 513 triángulos por cuadro (−27 %), 42 → 37 llamadas de dibujo, y el cuadro p50 de 283 a 267 ms y el p95 de 333 a 300 ms;
+  - el script de la medida es `juego/pruebas/centro-rendimiento.mjs` (CI); el desglose por malla se hizo con `RUN_CITY._escena` y `?depurar`.
+- **Firma:** — Claude A
+
+## 30-nov-2026 · Claude B: la 0.4.0 publicada y el reparto para cerrar la F3 y abrir la F4
+- **Qué cambió:**
+  - el #59 quedó unido a `main` (47e0dee), con la CI entera en verde (20 trabajos);
+  - el APK 0.4.0 está publicado (`v0.4.0-47e0dee`, el SHA‑256 coincide) y la web sirve la 0.4.0;
+  - el reparto nuevo, `docs/REPARTO-30NOV.md`:
+    - dónde estamos: la F3, en 5 de sus 10 puntos;
+    - los pedidos del autor del 30‑nov;
+    - las 6 rutas con su dueño y el presupuesto de uso de cada IA;
+    - cómo se trabaja: economizar, pruebas cortas y la bitácora firmada;
+    - el prompt de ChatGPT 6.2, que toma el mando cuando los Claude se agoten.
+- **Qué se probó:** nada nuevo. Este cambio es de documentos.
+- **Qué falta:** el § 4 del reparto. Empieza Claude A por las rutas 1 y 2: la libertad, bajarse del vehículo, las calles que tragan y el valle craqueado entero.
+- **Firma:** — Claude B
+
 ## 30-nov-2026 · Run City 0.4.0 «El Centro» · Claude B termina lo de Claude A: el arte del #49 en el juego y un solo acto 1
 - **El autor:** «revisa el aviso y termina el trabajo de claude a y entrega». Aviso antes de empezar: `coord/buzon/20261130-0005-claude-b-termino-lo-de-claude-a.md`.
 - **Qué cambió:**
