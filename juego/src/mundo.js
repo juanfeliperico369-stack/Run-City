@@ -346,9 +346,15 @@ export class MundoOrbe {
   /* ---- carga por cercanía: pide los sectores que están a menos de «radio» y arma uno por cuadro (el más cercano primero) ---- */
   actualizar(x, zs, presupuestoMs = 9) {
     const t0 = performance.now();
-    const quiero = this.indice.sectores.map(s => ({ s, d: Math.hypot(s.x - x, s.z - zs) })).filter(o => o.d < this.radio + this.idx.tamano * 0.72)   /* el margen es la media diagonal del sector: 360 m en Orbe (500 m), 180 m en el valle (250 m) */.sort((a, b) => a.d - b.d);
-    // Primero el sector próximo y sus dependencias directas; sin cargar una cadena transitiva de toda la isla.
-    const solicitados = dependenciasDirectas(this.idx.porId, quiero.map(o=>o.s.id));
+    /* qué sectores se quieren (y de cuáles dependen): se recalcula cuando el jugador se movió más de 8 m o cambió el radio.
+       Antes se rehacía en cada cuadro recorriendo todo el índice (388 sectores en el valle) con un objeto por sector,
+       basura que en un celular termina en tirones del recolector de memoria */
+    if (!this._sel || this._sel.radio !== this.radio || Math.hypot(x - this._sel.x, zs - this._sel.z) > 8) {
+      const quiero = this.indice.sectores.map(s => ({ s, d: Math.hypot(s.x - x, s.z - zs) })).filter(o => o.d < this.radio + this.idx.tamano * 0.72)   /* el margen es la media diagonal del sector: 360 m en Orbe (500 m), 180 m en el valle (250 m) */.sort((a, b) => a.d - b.d);
+      // Primero el sector próximo y sus dependencias directas; sin cargar una cadena transitiva de toda la isla.
+      this._sel = { x, z: zs, radio: this.radio, quiero, solicitados: dependenciasDirectas(this.idx.porId, quiero.map(o=>o.s.id)) };
+    }
+    const { quiero, solicitados } = this._sel;
     for (const id of solicitados) if (!this.datos.has(id) && !this.pendientes.has(id) && this.pendientes.size < 3 && (this._reintentos.get(id)||0) <= t0) this._pedir(id).catch(()=>{ this._reintentos.set(id,performance.now()+8000); });
     for (const { s, d } of quiero) {
       const conDecorado = d < this.idx.tamano * 0.72 + 200;   /* el detalle hasta ~200 m del borde del sector (560 m en Orbe) */
