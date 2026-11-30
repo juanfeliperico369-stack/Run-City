@@ -42,6 +42,7 @@ export class Jugador {
     const v = this.vehiculo, pie = v.id === 'foot' || v.id === 'jetpack';
     const vmax = pie ? (this.correr ? v.mundo_abierto.velocidad_m_s.correr ?? 7 : v.mundo_abierto.velocidad_m_s.caminar ?? 3.5) : v.mundo_abierto.velocidad_m_s;
     /* las mejoras de la racha: la brisa de cola (más velocidad) y la goma pegajosa (más agarre) */
+    if (this.nadando) return { velocidadMax: (this.correr ? 2.4 : 1.7) * (this.extraVel || 1), pie: true, manejo: 2.4 };   /* nadando, más despacio */
     return { velocidadMax: (typeof vmax === 'number' ? vmax : (this.correr ? 7 : 3.5)) * (this.extraVel || 1), pie, manejo: (pie ? 3.2 : v.carrera.manejo) * (this.extraManejo || 1) };
   }
   /* un paso fijo de física. control: { mx, my (palanca −1..1), correr, saltar (pulso), freno }; yaw: el giro de la cámara */
@@ -85,7 +86,10 @@ export class Jugador {
     e.giro = (n.rumbo - e.rumbo) / dt; e.freno = freno ? Math.min(1, e.freno + dt * 6) : Math.max(0, e.freno - dt * 4);
     /* el agua no se pisa (salvo por un puente, o volando en el jetpack) */
     const enAire = !e.enSuelo && e.y > M.superficie(n.x, n.z, e.y).h + 1.5;
-    if (M.agua(n.x, n.z) && !M.superficie(n.x, n.z, e.y).puente && !(this.vehiculo.id === 'jetpack' && enAire)) { n.x = e.x; n.z = e.z; n.velocidad *= 0.3; e.chocando = 0.3; }
+    /* el agua: a pie se nada (pedido del autor del 30‑nov: «físicas del agua»); los vehículos no entran (salvo por un puente o volando en
+       el jetpack), y nadie nada mar adentro ni fuera del valle */
+    if (M.agua(n.x, n.z) && !M.superficie(n.x, n.z, e.y).puente && !(this.vehiculo.id === 'jetpack' && enAire)
+      && (this.vehiculo.id !== 'foot' || !(M.puedeNadar && M.puedeNadar(n.x, n.z)))) { n.x = e.x; n.z = e.z; n.velocidad *= 0.3; e.chocando = 0.3; }
     /* los edificios empujan (se desliza contra la pared) */
     let [rx, rz] = M.resolver(n.x, n.z, this.radio, e.y);
     if (this.bloqueaMovimiento?.(e, { ...e, x: rx, z: rz }, this.radio)) {
@@ -104,11 +108,13 @@ export class Jugador {
     e.x = rx; e.z = rz; e.velocidad = n.velocidad; e.rumbo = n.rumbo;
     e.chocando = Math.max(0, e.chocando - dt);
     /* lo vertical: suelo, salto con tiempo de coyote (0,12 s) y búfer (0,14 s), caída y jetpack (4 impulsos) */
-    const suelo = M.superficie(e.x, e.z, e.y).h;
+    let suelo = M.superficie(e.x, e.z, e.y).h;
+    this.nadando = this.vehiculo.id === 'foot' && !!M.nivelAgua && M.agua(e.x, e.z) && !M.superficie(e.x, e.z, e.y).puente;
+    if (this.nadando) { const nivel = M.nivelAgua(e.x, e.z) - 0.35; if (suelo < nivel) suelo = nivel; e.y = Math.max(e.y, suelo - 0.05); }
     this._coyote = e.enSuelo ? 0.12 : Math.max(0, (this._coyote || 0) - dt);
     this._bufSalto = control.saltar ? 0.14 : Math.max(0, (this._bufSalto || 0) - dt);
     if (this._bufSalto > 0) {
-      if (e.enSuelo || this._coyote > 0) {
+      if ((e.enSuelo || this._coyote > 0) && !this.nadando) {
         e.vy = SALTO * (this.vehiculo.carrera.salto || 1);
         e.enSuelo = false; this._coyote = 0; this._bufSalto = 0;
         this._escY = 1.09; this.alSaltar?.();
@@ -136,6 +142,8 @@ export class Jugador {
     raiz.position.set(x, y, -z);
     const inclinado = this.vehiculo.id !== 'foot' && this.vehiculo.id !== 'jetpack';
     raiz.rotation.set(inclinado ? -Math.atan(b.pendiente) : 0, -r, inclinado ? limitar(b.giro * b.velocidad * 0.035, -0.38, 0.38) : 0);
+    /* nadando: acostado boca abajo sobre el agua, la cabeza adelante */
+    if (this.nadando) { raiz.rotation.x = -1.35; raiz.position.y = y + 0.2; }
     if (this.menosMovimiento) { this._escY = 1; raiz.scale.set(1, 1, 1); }
     else {
       this._escY = 1 + ((this._escY ?? 1) - 1) * Math.exp(-Math.min(dt || 0.016, 0.05) * 14);

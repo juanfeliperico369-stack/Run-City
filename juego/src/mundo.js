@@ -231,6 +231,29 @@ export class MundoOrbe {
     }
     return { h, puente };
   }
+  /* la calle de carros a nivel más cercana a un punto, entre los sectores cargados: [x, z] sobre su eje, o null si no hay a menos
+     de r metros (el viaje del mapa, «🚀 Ir aquí», deja ahí al repartidor) */
+  calleCercana(x, zs, r = 300) {
+    let mejor = null, dm = r;
+    for (const s of this.datos.values()) {
+      const T = s.tamano_m || this.idx.tamano, ox = s.origen[0], oz = s.origen[1];
+      if (x < ox - dm || x > ox + T + dm || zs < oz - dm || zs > oz + T + dm) continue;
+      for (const t of s.tramos) {
+        if (t.red !== 'vial' || t.nivel || t.tipo === 'peatonal') continue;
+        for (let i = 1; i < t.puntos.length; i++) { const a = t.puntos[i - 1], b = t.puntos[i], q = distSeg([x, zs], a, b); if (q.d < dm) { dm = q.d; mejor = [a[0] + (b[0] - a[0]) * q.t, a[1] + (b[1] - a[1]) * q.t]; } }
+      }
+    }
+    return mejor;
+  }
+  /* nadar (pedido del autor del 30‑nov: «físicas del agua»): el nivel del agua (el mar a −0,05 m; un río o una laguna, sobre el relieve)
+     y dónde se puede: en el agua de la tierra cargada, y en el mar cerca de la costa (no hasta el horizonte; el valle no tiene mar) */
+  nivelAgua(x, zs) { return this.enIsla(x, zs) ? this.altura(x, zs) + 0.15 : -0.05; }
+  puedeNadar(x, zs) {
+    if (this.enIsla(x, zs)) return true;
+    if (this.conMar === false) return false;
+    for (const [dx, dz] of [[220, 0], [-220, 0], [0, 220], [0, -220]]) if (this.enIsla(x + dx, zs + dz)) return true;
+    return false;
+  }
   agua(x, zs) {
     if (!this.enIsla(x, zs)) return true;
     const s = this.datos.get(this.idSector(x, zs)); if (!s) return false;
