@@ -3,8 +3,7 @@
 > **Manda sobre `docs/REPARTO-30NOV.md` donde se crucen.** Lo escribió Claude A (el central) al cerrar el 30‑nov, por pedido del autor: «dame el informe de qué fase estamos, lo que falta, etc., y los prompts para que ChatGPT continúe y, mañana, el otro Claude, junto con los 5 repositorios».
 
 ## 1. Dónde estamos
-- **Publicado:** Run City **0.7.0 «Agua y cielo»** (el APK en `releases/latest/download/RunCity.apk` y la web).
-- **En el PR #64:** la **0.8.0 «La lancha»**. Su CI está en verde menos el recorrido largo, y se une cuando termine.
+- **Publicado:** Run City **0.8.0 «La lancha»**, en `main` (#64, con la CI entera en verde). El APK está en `releases/latest/download/RunCity.apk` y la web se publica sola.
 - **Las fases:**
 
 | Fase | Estado |
@@ -23,7 +22,7 @@
 | 0.5.0 «La libertad» | Bajarse y subirse del vehículo (🚶/🚲), las calles que ya no tragan al repartidor y el relleno de las manzanas del valle (14 006 construcciones por barrio). También 27 % menos de triángulos en el Centro |
 | 0.6.0 «El viaje» | El mapa de verdad (claro, con zoom, arrastre y toque) y la ciudad que se elige en el mapa. Además, viajar en avión o en barco viendo el viaje, «🚀 Ir aquí» y nadar |
 | 0.7.0 «Agua y cielo» | El agua con olas, el jetpack que vuela (sostener «saltar», 6 s de combustible) y el parapente (a pie, al caer más de 8 m) |
-| 0.8.0 «La lancha» (PR #64) | La lancha que se maneja (nadando, 🚤), la espuma de la orilla y el logo nuevo (el emblema, los íconos de Android y de la web, y la portada) |
+| 0.8.0 «La lancha» (#64) | La lancha que se maneja (nadando, 🚤), la espuma de la orilla y el logo nuevo (el emblema, los íconos de Android y de la web, y la portada) |
 
 ## 2. Lo que falta
 ### Para cerrar la F3
@@ -99,7 +98,7 @@ Lee primero, en orden:
 4. Run-City/docs/PLAN-RUN-CITY.md §§ 10 a 13.
 
 Lo primero:
-1. Revisa los PR abiertos: los de Eón y el #64 de la 0.8.0, si sigue abierto. Únelos solo después de leer el cambio y con la CI entera en verde. Al unir a main se publican solos el APK (releases/latest/download/RunCity.apk) y la web.
+1. Revisa los PR abiertos de Eón. Únelos solo después de leer el cambio y con la CI entera en verde. Al unir a main se publican solos el APK (releases/latest/download/RunCity.apk) y la web.
 2. Cierra la F3 con la ruta 2:
    a. el aeropuerto de Rionegro a escala real, con el parche docs/valle/motor-valle-corredores.patch (Motor del Valle 1.3.3, en BicicletasUno/motor-valle), y la llegada en avión ahí;
    b. el valle entero de Barbosa a Caldas en bocetos 3D, por sectores de 250 m, con mundo/tuberia/valle/craquear.py y rellenar.py (el relleno de las manzanas por barrio). Tienen que quedar en verde el validador (validar.py), el presupuesto de 45 llamadas de dibujo y los pesos de 200 KB o menos por sector. Luego regenera contenido/run-city/hitos-valle.json con herramientas/hitos-valle.mjs.
