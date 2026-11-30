@@ -29,7 +29,9 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - `juego/pruebas/acto1.mjs` (nueva) juega el acto entero por su lógica: las 4 misiones, la entrega que se pasa de tiempo, los premios una sola vez, la vuelta por guardar y cargar, la migración del guardado y los destinos fuera de los edificios. Encontró a Gómez a menos de 3 m de una pared, y la prueba del navegador encontró el guardado que perdía el acto; los dos se corrigieron;
   - `pruebas/valle-arte-f3.mjs` (la de Gemini) comprueba el acto único y entra a `pruebas/todo.mjs` junto con `hitos-valle.mjs --comprobar`;
   - `juego/pruebas/valle.mjs` en el navegador: la bajada; M‑07 de Gómez (la carrera, Las Bicis del Parque Berrío y el Metro con la taquilla); y M‑08 de Rosalba (San Antonio, la línea A a Parque Berrío y el Metro a Prado, con su premio);
-  - `juego/pruebas/centro-rendimiento.mjs` (baja, maqueta) con los hitos: 45 llamadas de dibujo en p95, justo en el límite.
+  - el presupuesto de dibujo del Centro: con los hitos en su propia malla, la medición local (baja, maqueta) daba 45 en p95, justo en el límite. Con los hitos dentro de la malla de los edificios, la CI pasa las cuatro combinaciones;
+  - `navegador.mjs` (Orbe entera) y `viajes.mjs` (Orbe → valle → Orbe) en verde;
+  - **la revisión visual** (de la lista de Claude A): 10 capturas a 412 × 860 y a 860 × 412 del Parque Berrío, la Plaza Botero, la Torre de la Aguja, la Catedral y San Antonio, en `docs/revisiones/2026-11-30-claude-b-centro-0-4-0.md`. Nada flota ni se encima, y el HUD cabe en las dos orientaciones. Quedan pendientes el viaducto de la línea A entre las estaciones y unas cajitas sueltas dentro de los parques, que vienen del craqueo.
 - **Qué falta (de la lista de Claude A):**
   - el aeropuerto de Rionegro (Motor del Valle 1.3.3 y datos externos);
   - el relleno de las manzanas (Catastro);
