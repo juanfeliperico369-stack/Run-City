@@ -207,13 +207,6 @@ export class MundoOrbe {
   /* la superficie donde se para el jugador: el terreno o el tablero de un puente (si viene por arriba) */
   superficie(x, zs, y = Infinity) {
     let h = this.altura(x, zs), puente = false;
-    /* las vías a ras se dibujan con su rasante (alturasTramo), que entre dos nodos puede quedar sobre el relieve: donde se
-       pisa la cinta, el suelo es la vía. Antes la física solo veía el relieve y la calle «tragaba» al personaje */
-    for (const v of this._cerca(this.rejVia, x, zs, 1)) {
-      if (v.rs === undefined) continue;
-      const { d, t } = distSeg([x, zs], v.a, v.b); if (d >= v.rs) continue;
-      const hv = v.ha + (v.hb - v.ha) * t; if (hv > h) h = hv;
-    }
     for (const p of this._cerca(this.rejPuente, x, zs)) {
       const { d, t } = distSeg([x, zs], p.a, p.b); if (d > p.r) continue;
       const hd = p.ha + (p.hb - p.ha) * t + 0.12;
@@ -391,7 +384,7 @@ export class MundoOrbe {
           const asfalto = mezclar(rgb('#4f555c'), rgb(zona.via[0]), 0.18);
           if (t.nivel === 1) decks.push({ t, p3 });
           cinta(out, p3, t.ancho_m, zona.via[1], 0.07);
-          for (let i = 1; i < t.puntos.length; i++) { const A = t.puntos[i - 1], Bv = t.puntos[i], rv = t.ancho_m / 2 + 0.5; this._agregar(this.rejVia, t.nivel === 1 ? { a: A, b: Bv, r: rv } : { a: A, b: Bv, r: rv, rs: t.ancho_m / 2, ha: p3[i - 1][1] + 0.1, hb: p3[i][1] + 0.1 }, Math.min(A[0], Bv[0]) - rv, Math.min(A[1], Bv[1]) - rv, Math.max(A[0], Bv[0]) + rv, Math.max(A[1], Bv[1]) + rv); }
+          for (let i = 1; i < t.puntos.length; i++) { const A = t.puntos[i - 1], Bv = t.puntos[i], rv = t.ancho_m / 2 + 0.5; this._agregar(this.rejVia, { a: A, b: Bv, r: rv }, Math.min(A[0], Bv[0]) - rv, Math.min(A[1], Bv[1]) - rv, Math.max(A[0], Bv[0]) + rv, Math.max(A[1], Bv[1]) + rv); }
           cinta(out, p3, t.calzada_m, asfalto, 0.1);
           if (t.tipo === 'avenida') {
             /* el separador no entra a los cruces: se recorta cerca de los nodos */
@@ -404,7 +397,7 @@ export class MundoOrbe {
         } else {
           if (t.nivel === 1) decks.push({ t, p3 });
           cinta(out, p3, t.ancho_m + 0.5, '#f7f3e9', 0.11); cinta(out, p3, t.ancho_m, '#e76f51', 0.125);
-          for (let i = 1; i < t.puntos.length; i++) { const A = t.puntos[i - 1], Bv = t.puntos[i], rv = t.ancho_m / 2 + 0.6; this._agregar(this.rejVia, t.nivel === 1 ? { a: A, b: Bv, r: rv } : { a: A, b: Bv, r: rv, rs: (t.ancho_m + 0.5) / 2, ha: p3[i - 1][1] + 0.125, hb: p3[i][1] + 0.125 }, Math.min(A[0], Bv[0]) - rv, Math.min(A[1], Bv[1]) - rv, Math.max(A[0], Bv[0]) + rv, Math.max(A[1], Bv[1]) + rv); }
+          for (let i = 1; i < t.puntos.length; i++) { const A = t.puntos[i - 1], Bv = t.puntos[i], rv = t.ancho_m / 2 + 0.6; this._agregar(this.rejVia, { a: A, b: Bv, r: rv }, Math.min(A[0], Bv[0]) - rv, Math.min(A[1], Bv[1]) - rv, Math.max(A[0], Bv[0]) + rv, Math.max(A[1], Bv[1]) + rv); }
           if (t.ancho_m > 3) this._discontinua(lineas, p3, '#f7f3e9', 0.13);
           for (let i = 1; i < t.puntos.length; i++) this._agregar(this.rejCiclo, { tramo: t, i, a: t.puntos[i - 1], b: t.puntos[i] }, Math.min(t.puntos[i - 1][0], t.puntos[i][0]) - 8, Math.min(t.puntos[i - 1][1], t.puntos[i][1]) - 8, Math.max(t.puntos[i - 1][0], t.puntos[i][0]) + 8, Math.max(t.puntos[i - 1][1], t.puntos[i][1]) + 8);
         }
