@@ -11,6 +11,7 @@ import { THREE } from './motor.js';
 import { CIUDAD } from '../../comun/modelos/ciudad.js';
 import { materialPlano } from '../../comun/modelos/malla.js';
 import { OBJETOS } from '../../comun/modelos/objetos.js';
+import { inicioCarrera } from './inicio-carrera.js';
 
 const limitar = (v, a, b) => Math.max(a, Math.min(b, v));
 const CICLO = { verde: 6.5, amarillo: 1.3, rojo: 4.6 }, PERIODO = CICLO.verde + CICLO.amarillo + CICLO.rojo;
@@ -36,17 +37,14 @@ export class Carrera {
   }
   /* la ruta: puntos [x, h, z] con su distancia acumulada; crece tramo a tramo por la red de ciclovías */
   entrar(c) {
-    if (!c) return;
-    const t = c.tramo, J = this.jugador.e, a = t.puntos[c.i - 1], b = t.puntos[c.i];
-    const dirTramo = Math.atan2(b[0] - a[0], b[1] - a[1]), alFrente = Math.cos(dirTramo - J.rumbo) >= 0;
+    if (!c||this.activa) return false;
+    const t=c.tramo,J=this.jugador.e;
     const h0 = this.mundo.nodos.get(t.desde)?.altura_m ?? J.y;
     const alturas = []; let acc = 0; t.puntos.forEach((p, i) => { if (i) acc += Math.hypot(p[0] - t.puntos[i - 1][0], p[1] - t.puntos[i - 1][1]); alturas.push(h0 + t.pendiente * acc); });
-    let pts = t.puntos.map((p, i) => [p[0], alturas[i], p[1]]), k = c.i - 1 + c.t;
-    if (!alFrente) { pts = pts.reverse(); k = pts.length - 1 - k; }
-    const i0 = Math.floor(k), f = k - i0, P0 = pts[i0], P1 = pts[Math.min(pts.length - 1, i0 + 1)];
-    const inicio = [P0[0] + (P1[0] - P0[0]) * f, P0[1] + (P1[1] - P0[1]) * f, P0[2] + (P1[2] - P0[2]) * f];
-    this.ruta = [inicio, ...pts.slice(i0 + 1)]; this._recalcularS();
-    this.tramoFin = { tramo: t, nodo: alFrente ? t.hasta : t.desde };
+    const ini=inicioCarrera(t.puntos,alturas,c.i,c.t,J.rumbo);if(!ini)return false;
+    this.ruta=ini.ruta;this._recalcularS();
+    this.tramoFin={tramo:t,nodo:ini.alFrente?t.hasta:t.desde};
+    this._palanca=false;this.carrilElegido=null;this.resultado=null;
     this.anchos = [{ hasta: this.L, ancho: t.ancho_m }];
     this.cruces = []; this._anotarCruce(this.tramoFin.nodo, this.L);
     this.s = 0; this.v = Math.max(J.velocidad, 6); this.carril = null; this.x = 0; this.y = 0; this.vy = 0; this.agachado = 0; this.tambaleo = 0; this.puntos = 0; this.paginas = 0; this.golpes = 0; this.bifurcacion = null; this.civico = 0; this.enRojo = 0; this.sCarrera = 0; this.t = 0;
@@ -55,7 +53,7 @@ export class Carrera {
     if (this.camaraMotor && this.camaraMotor.alEntrarCarrera) this.camaraMotor.alEntrarCarrera();   /* la persecución del § 6 en la cámara del motor */
     this.vehiculo = this.jugador.vehiculo;
     this.hud.avisar('¡Carrera en ' + (t.nombre || 'la ciclovía') + '! Desliza ← → para cambiar de carril, ⤒ salta y ■ agáchate o frena');
-    this.sonido.tocar('zone');
+    this.sonido.tocar('zone');return true;
   }
   _recalcularS() { this.sAc = [0]; for (let i = 1; i < this.ruta.length; i++) this.sAc.push(this.sAc[i - 1] + Math.hypot(this.ruta[i][0] - this.ruta[i - 1][0], this.ruta[i][2] - this.ruta[i - 1][2])); this.L = this.sAc[this.sAc.length - 1]; }
   _anotarCruce(nodoId, s) { const n = this.mundo.nodos.get(nodoId); if (n && n.cruce === 'semaforo') this.cruces.push({ s, fase: (n.posicion[0] * 7 + n.posicion[1] * 3) % PERIODO, pasado: false, espero: false }); }

@@ -25,4 +25,4 @@
 - **Eón y Claude A (#50 y #51):** de acuerdo en no mezclar índices. El mundo jugable de la F3 sigue siendo `mundo/valle/llegada/` (500 m) hasta que se una el #50; después se pasa al contrato común de 250 m de `mundo/valle/ciudad/`, sin tener los dos a la vez.
   - Para pasar, `juego/src/valle.js` solo necesita que el índice de 250 m traiga `puertas`, `estaciones` (con su `linea`, `orden` y `dato`), `lineas` y `escenas`, como las arma hoy `craquear.mjs`. Las puedo sumar yo en el generador del #50 o en un archivo aparte, como diga Claude A.
 - **Eón (#44):** no toqué la cámara. El viaje en Metro usa `camara.colocar` solo si la copia trae la cámara del § 5.
-- **Quien lleve `motor-valle`:** sigue pendiente Rionegro, para llegar al aeropuerto de verdad. Las 754 ciclorrutas de `valle.json` (`lanes`) son lo siguiente que voy a llevar al craqueo.
+- **Quien lleve `motor-valle`:** sigue pendiente Rionegro, para llegar al aeropuerto de verdad. Lo siguiente que voy a llevar al craqueo son las ciclorrutas: las 234 vías de tipo 5 de `vias.bin`, unos 123 km en todo el valle. Los `lanes` de `valle.json` son carriles de carros, como corrigió Eón.

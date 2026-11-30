@@ -21,6 +21,7 @@ import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import * as G from '../diseno/geo.mjs';
+import { verificarCircuito } from './ciclovia-brisamar.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url)), DIR = path.join(AQUI, 'ciudad'), LEG = path.join(AQUI, '..', 'ciudad');
 const T = JSON.parse(fs.readFileSync(path.join(AQUI, 'territorio.json'), 'utf8'));
@@ -44,6 +45,7 @@ for (const [id, s] of S) {
   assert.ok(s.relieve.nx === 51 && s.relieve.nz === 51 && s.relieve.alturas_m.length === 2601 && s.relieve.alturas_m.every(Number.isFinite), id + ': relieve');
   assert.ok(Buffer.byteLength(JSON.stringify(s)) <= T.presupuestos.max_sector_bytes, id + ': pesa más de ' + T.presupuestos.max_sector_bytes);
 }
+assert.deepEqual(verificarCircuito([...S.values()]), R.ciclovia_brisamar, 'circuito y continuidad vial');
 /* 3. lo de hoy se conserva */
 assert.deepEqual(I.inicio, IL.inicio);
 const nuevosSeg = []; for (const s of S.values()) for (const t of s.tramos) if (t.id.startsWith('o2')) for (let i = 1; i < t.puntos.length; i++) nuevosSeg.push([t.puntos[i - 1], t.puntos[i], t.ancho_m / 2]);

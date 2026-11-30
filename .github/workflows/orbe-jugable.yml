@@ -94,9 +94,17 @@ jobs:
           npm ci --prefix herramientas/android --no-audit --no-fund
       - name: Compilar APK debug
         run: bash herramientas/android/construir-debug.sh
+      - name: Identificar APK para pruebas físicas
+        run: |
+          mkdir -p "$RUNNER_TEMP/rc-android"
+          cp herramientas/android/android/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/rc-android/"
+          cp herramientas/android/www/VERSION.txt "$RUNNER_TEMP/rc-android/"
+          cp docs/orbe/PRUEBAS-FISICAS-F2.md "$RUNNER_TEMP/rc-android/"
+          cd "$RUNNER_TEMP/rc-android"
+          sha256sum app-debug.apk > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
           name: Run-City-Orbe-Android-debug
-          path: herramientas/android/android/app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ runner.temp }}/rc-android/
           retention-days: 30
           if-no-files-found: error

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Run City">
+  <!-- Run City · el emblema (30‑nov‑2026, Claude A): el valle entre montañas al atardecer, la ciudad al fondo y la vía que sube
+       serpenteando hasta el alfiler de la entrega. Original, sin marcas ni letras. Lo importante va en el 66 % del centro
+       (la zona segura del ícono adaptable de Android). Lo convierte a PNG herramientas/logo/generar.mjs -->
+  <defs>
+    <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0d3445"/><stop offset="0.55" stop-color="#1b5d6e"/><stop offset="1" stop-color="#2a7a7f"/>
+    </linearGradient>
+    <radialGradient id="sol" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffe3a1"/><stop offset="0.7" stop-color="#ffc35a"/><stop offset="1" stop-color="#ff9e3d"/>
+    </radialGradient>
+    <linearGradient id="via" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#fbf6e6"/><stop offset="1" stop-color="#efe6c9"/>
+    </linearGradient>
+    <clipPath id="marco"><rect width="512" height="512"/></clipPath>
+  </defs>
+  <g clip-path="url(#marco)">
+    <rect width="512" height="512" fill="url(#cielo)"/>
+    <circle cx="300" cy="214" r="92" fill="url(#sol)"/>
+    <!-- las montañas: atrás azulada, adelante verde -->
+    <path d="M0 300 L70 236 L118 262 L176 196 L232 248 L286 214 L338 262 L404 188 L462 236 L512 214 L512 512 L0 512 Z" fill="#1f6f78"/>
+    <path d="M0 352 L58 308 L120 334 L188 286 L250 326 L318 300 L382 334 L446 296 L512 330 L512 512 L0 512 Z" fill="#2e8f7f"/>
+    <!-- la ciudad en el fondo del valle, con sus ventanas encendidas -->
+    <path d="M150 352 h22 v-40 h18 v40 h10 v-62 h24 v62 h12 v-30 h20 v30 h14 v-48 h22 v48 h12 v-24 h18 v24 h16 v-56 h20 v56 h18 v32 h-226 Z" fill="#0b2a35"/>
+    <g fill="#ffd166">
+      <rect x="208" y="300" width="5" height="6"/><rect x="216" y="314" width="5" height="6"/><rect x="208" y="328" width="5" height="6"/>
+      <rect x="264" y="318" width="5" height="6"/><rect x="272" y="332" width="5" height="6"/><rect x="330" y="306" width="5" height="6"/>
+      <rect x="338" y="320" width="5" height="6"/><rect x="176" y="322" width="5" height="6"/>
+    </g>
+    <!-- el suelo del valle -->
+    <path d="M0 384 Q256 352 512 388 L512 512 L0 512 Z" fill="#3aa27f"/>
+    <!-- la vía: ancha abajo y angosta arriba, con su línea naranja al centro -->
+    <path d="M96 512 C150 456 250 470 262 430 C274 392 214 382 236 352 C250 334 292 330 300 318 L316 318 C314 336 270 344 262 360 C250 384 318 404 300 444 C284 482 214 488 186 512 Z" fill="url(#via)"/>
+    <path d="M141 512 C196 474 268 470 281 437 C292 404 236 386 252 360 C262 344 296 336 308 322" fill="none" stroke="#ff7a1a" stroke-width="6" stroke-linecap="round" stroke-dasharray="16 14"/>
+    <!-- el alfiler de la entrega, con sus líneas de velocidad -->
+    <g transform="translate(308 312)">
+      <path d="M0 0 C-10 -22 -38 -40 -38 -70 A38 38 0 1 1 38 -70 C38 -40 10 -22 0 0 Z" fill="#ff7a1a" stroke="#fff6e3" stroke-width="7"/>
+      <circle cx="0" cy="-70" r="15" fill="#fff6e3"/>
+    </g>
+    <g stroke="#fff6e3" stroke-width="9" stroke-linecap="round" opacity="0.9">
+      <line x1="196" y1="228" x2="244" y2="228"/><line x1="176" y1="252" x2="236" y2="252"/><line x1="204" y1="276" x2="240" y2="276"/>
+    </g>
+  </g>
+</svg>

@@ -7,15 +7,14 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const raiz = fileURLToPath(new URL('../..', import.meta.url));
-const pasos = ['contenido', 'modelos', 'arquitectura', 'indice', 'guardado-orbe-ii', 'arcade', 'orbe'].map(n => ['juego/pruebas/' + n + '.mjs']);
+const pasos = ['contenido', 'modelos', 'arquitectura', 'indice', 'registro-sectorial', 'camara-territorial', 'trafico-principal', 'diagnostico', 'inicio-carrera', 'guardado-orbe-ii', 'arcade', 'orbe', 'acto1'].map(n => ['juego/pruebas/' + n + '.mjs']);
 let hayNavegador = false;
 try { createRequire(import.meta.url).resolve('playwright'); hayNavegador = true; } catch (e) { /* sin Playwright: se salta la prueba del navegador y se dice */ }
 /* Orbe II (la expansión de Eón, prototipo de Claude B): el mundo armado es reproducible y cumple el plano */
 pasos.push(['mundo/orbe/expansion-v2/validar-mundo.mjs']);
-/* el valle (F3): la llegada (Las Palmas y el Centro) craqueada del Motor del Valle; sin los datos de BicicletasUno al lado,
-   valida lo guardado */
-pasos.push(['mundo/valle/validar.mjs', 'llegada']);
-if (hayNavegador && !process.argv.includes('--sin-navegador')) pasos.push(['juego/pruebas/navegador.mjs'], ['juego/pruebas/orbe-ii.mjs'], ['juego/pruebas/viajes.mjs'], ['juego/pruebas/valle.mjs']);
+/* el valle (F3): la llegada de 250 m (mundo/valle/ciudad) la valida mundo/tuberia/valle/validar.py (pruebas/todo.mjs y valle.yml);
+   aquí se juega en el navegador: los viajes y la partida del valle */
+if (hayNavegador && !process.argv.includes('--sin-navegador')) pasos.push(['juego/pruebas/navegador.mjs'], ['juego/pruebas/orbe-ii.mjs'], ['juego/pruebas/viajes.mjs'], ['juego/pruebas/valle.mjs'], ['juego/pruebas/ruta1.mjs'], ['juego/pruebas/cielo-agua.mjs']);
 else console.log('· la prueba del navegador se salta (' + (hayNavegador ? '--sin-navegador' : 'no está Playwright') + ')');
 pasos.unshift(['mundo/orbe/diseno/validar.mjs']);
 for (const args of pasos) {

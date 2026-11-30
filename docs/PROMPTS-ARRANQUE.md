@@ -13,6 +13,9 @@
 >
 > Todo por PR. Solo Claude A une a `main`, o Claude B si A no está.
 
+
+> **Vigente desde el 29‑nov‑2026 (noche):** quedan Claude A, Claude B y ChatGPT 6.2 (Eón). El reparto y el prompt de ChatGPT 6.2 están en **`docs/REPARTO-F3.md`**. Las secciones de Antigravity y Codex quedan como historia.
+
 ## Quién hace qué (todas las IA leen esta tabla antes de empezar)
 
 | # | IA | Rol | Sus carpetas o su entrega | No toca |

@@ -23,11 +23,17 @@ export class Sonido {
     s.connect(f); f.connect(g); g.connect(this.salida); s.start(); this.rodarG = g; this.rodarF = f;
   }
   activar(si) { this.activo = !!si; if (!this.ctx) return; this.salida.gain.setTargetAtTime(si ? 0.6 : 0, this.ctx.currentTime, 0.05); if (si && !document.hidden) this.ctx.resume().catch(() => {}); }
-  /* el sonido de rodar: v en m/s y el tipo de vehículo (a pie suena más suave) */
-  rodar(v, pie) {
+  /* el sonido de rodar: v en m/s, si va a pie y clase de vehículo (humano, motor, electrico, ruedas) */
+  rodar(v, pie, tipo = '') {
     if (!this.ctx || !this.rodarG) return;
-    const t = this.ctx.currentTime, k = Math.min(1, v / 12);
-    this.rodarG.gain.setTargetAtTime(pie ? k * 0.05 : k * 0.12, t, 0.1); this.rodarF.frequency.setTargetAtTime(300 + k * 1400, t, 0.1);
+    const t = this.ctx.currentTime, k = Math.min(1, Math.max(0, v) / 14);
+    const motor = tipo === 'motor' || tipo === 'pesado';
+    const baseHz = pie ? 420 : motor ? 185 : 320;
+    const rangoHz = pie ? 720 : motor ? 620 : 1450;
+    const vol = pie ? k * 0.045 : motor ? k * 0.14 : k * 0.115;
+    this.rodarF.Q.setTargetAtTime(motor ? 1.5 : 0.85, t, 0.12);
+    this.rodarG.gain.setTargetAtTime(vol, t, 0.09);
+    this.rodarF.frequency.setTargetAtTime(baseHz + k * rangoHz, t, 0.09);
   }
   tocar(nombre) {
     const c = this.ctx; if (!c || !this.activo || c.state !== 'running') return;

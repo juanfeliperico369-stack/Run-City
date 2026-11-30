@@ -55,12 +55,5 @@ button:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
 <div id="aviso" class="aviso" role="status" hidden><span id="avisoTexto"></span><div id="avisoBotones"><button id="avisoSi">Usar</button><button id="avisoNo">Así está bien</button></div></div>
 <div id="carga" role="status"><span id="cargaTexto">Cargando Orbe…</span><button id="reintentar" hidden>Reintentar</button></div>
 <div id="velo" hidden></div>
-<script type="module">
-  import { iniciar } from './orbe.js';
-  const datos = new URLSearchParams(location.search).get('datos') || '../../datos/orbe/';
-  iniciar({ datos: new URL(datos, location.href) }).catch(e => {
-    document.getElementById('carga').hidden = false; document.getElementById('cargaTexto').textContent = 'No se pudo cargar Orbe: ' + e.message;
-    const b = document.getElementById('reintentar'); b.hidden = false; b.onclick = () => location.reload(); console.error(e);
-  });
-</script>
+<script src="../../comun/compatibilidad.js" data-entrada="./arranque.js"></script>
 </body></html>

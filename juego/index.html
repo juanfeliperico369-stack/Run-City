@@ -2,7 +2,7 @@
 <html lang="es-CO">
 <head>
 <meta charset="utf-8">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e6378'/%3E%3Cpath d='M18 14h22l8 8v28H18z' fill='%23faf8f5'/%3E%3Cpath d='M40 14v8h8' fill='%23d0d7e2'/%3E%3Cpath d='M23 28h20M23 34h20M23 40h13' stroke='%230e6378' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='46' cy='48' r='7' fill='none' stroke='%23e76f51' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="icon" href="emblema.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#0e6378">
 <meta name="description" content="Run City: el nuevo Run Scooter en un mundo abierto 3D. Empieza en Orbe, la isla de EMSAY.">
@@ -20,9 +20,9 @@
     <span class="moneda hojas" title="Hojas (Las Bicis): llegan en el valle" hidden><i aria-hidden="true">❦</i><b id="m-hojas">0</b></span>
     <span class="moneda creditos" title="Créditos (El Transporte Público): llegan en el valle" hidden><i aria-hidden="true">◈</i><b id="m-creditos">0</b></span>
   </div>
-  <div id="lugar" aria-live="polite"><span id="barrio">Orbe</span><span id="rumbo">N</span></div>
+  <div id="lugar" aria-live="polite"><span id="barrio">Orbe</span><span id="rumbo">N</span><span id="vel-hud" hidden></span></div>
   <div id="arriba-der">
-    <button id="b-perspectiva" class="b48" aria-label="Cambiar la perspectiva de la cámara">🎥</button>
+    <button id="b-perspectiva" class="b48 icono" aria-label="Cambiar la perspectiva de la cámara"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="13" height="10" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg></button>
     <button id="b-camara" class="b48" aria-label="Centrar la cámara">◎</button>
     <button id="b-pausa" class="b48" aria-label="Pausa">❚❚</button>
   </div>
@@ -31,11 +31,12 @@
   <button id="b-accion" class="b48 accion" hidden>➜ Seguir la ciclorruta</button>
   <div id="zona-palanca"><div id="palanca"><div id="perilla"></div></div></div>
   <div id="botones">
+    <button id="b-bajarse" class="b48" aria-label="Bajarse del vehículo" hidden>🚶</button>
     <button id="b-saltar" class="b56" aria-label="Saltar">⤒</button>
     <button id="b-correr" class="b48" aria-label="Correr">»</button>
     <button id="b-freno" class="b48" aria-label="Frenar">■</button>
     <button id="b-vehiculo" class="b48" aria-label="Cambiar de vehículo">⚙</button>
-    <button id="b-auto" class="b48" aria-label="Avance automático" aria-pressed="false">⏩</button>
+    <button id="b-auto" class="b48 icono" aria-label="Avance automático" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M4 6l8 6-8 6V6zm9 0l8 6-8 6V6z"/></svg></button>
   </div>
   <div id="dialogo" hidden><b id="dialogo-quien"></b><p id="dialogo-texto"></p><button id="dialogo-seguir" class="b48">Seguir</button></div>
 </div>
@@ -46,12 +47,19 @@
   <!-- la portada es la edición de Orbe de la revista EMSAY (con la herencia de Run Scooter): la cabecera, el titular de la
        rotativa, la marca y el lema sobre la isla en vivo; abajo, la hoja con lo de hoy, la ficha del repartidor y los modos -->
   <div class="cubierta">
-    <header class="cabecera"><span class="sello">EMSAY</span><span class="edicion">Edición de Orbe · <span id="p-fecha"></span></span></header>
+    <header class="cabecera"><span class="sello">EMSAY</span><span class="edicion"><span>Edición de Orbe</span><span id="p-fecha"></span></span></header>
     <p class="antetitulo">La rotativa amaneció en blanco</p>
-    <svg class="marca" viewBox="0 0 400 112" role="img" aria-label="Run City">
-      <text class="marca-sombra" x="204" y="98" text-anchor="middle" textLength="380" lengthAdjust="spacingAndGlyphs">RUN CITY</text>
-      <text class="marca-letra" x="200" y="94" text-anchor="middle" textLength="380" lengthAdjust="spacingAndGlyphs">RUN CITY</text>
-    </svg>
+    <div class="marca-fila">
+      <img class="marca-emblema" src="emblema.svg" alt="" width="84" height="84">
+      <svg class="marca" viewBox="0 0 400 112" role="img" aria-label="Run City">
+        <defs><linearGradient id="g-marca" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb648"/><stop offset="1" stop-color="#ff6a1a"/></linearGradient></defs>
+        <g transform="skewX(-9) translate(14 0)">
+          <text class="marca-sombra" x="204" y="98" text-anchor="middle" textLength="370" lengthAdjust="spacingAndGlyphs">RUN CITY</text>
+          <text class="marca-letra" x="200" y="94" text-anchor="middle" textLength="370" lengthAdjust="spacingAndGlyphs" fill="url(#g-marca)">RUN CITY</text>
+        </g>
+        <g stroke="#ff7a1a" stroke-width="5" stroke-linecap="round"><line x1="6" y1="40" x2="40" y2="40"/><line x1="0" y1="56" x2="30" y2="56"/><line x1="10" y1="72" x2="36" y2="72"/></g>
+      </svg>
+    </div>
     <p class="lema">¡Las palabras se fueron a rodar!</p>
   </div>
   <div class="tarjeta hoja">
@@ -65,15 +73,16 @@
     </div>
     <button id="p-jugar" class="b56 primario">▶ Repartir</button>
     <div class="fila">
-      <button id="p-racha" class="b48 rojo"><span>⏱ Racha</span><small>Contra el cierre de edición</small></button>
-      <button id="p-carrera" class="b48 verde"><span>🚲 Carrera</span><small>Por la ciclovía real</small></button>
-      <button id="p-garaje" class="b48 papel"><span>🛴 Garaje</span><small>Los 17 vehículos</small></button>
-      <button id="p-historia" class="b48 papel"><span>📰 Historia</span><small>La ruta y las páginas</small></button>
-      <button id="p-bolsillo" class="b48 papel ancho"><span>▦ Racha de bolsillo</span><small>La misma racha en 2D y con píxeles</small></button>
+      <button id="p-racha" class="b48 rojo"><span class="et-ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>Racha</span><small>Contra el cierre de edición</small></button>
+      <button id="p-carrera" class="b48 verde"><span class="et-ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M5.5 17.5L10 9h4l4.5 8.5M10 9l-2-3m6 3h3"/></svg>Carrera</span><small>Por la ciclovía real</small></button>
+      <button id="p-garaje" class="b48 papel"><span class="et-ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-5.3 5.3a1.5 1.5 0 0 0 2.1 2.1l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.2 2.2-2.1-2.1 2.2-2.2z"/></svg>Garaje</span><small>Los 17 vehículos</small></button>
+      <button id="p-historia" class="b48 papel"><span class="et-ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2V5zm13 4h3v8a2 2 0 0 1-2 2h-1M8 9h5M8 13h5M8 16h3"/></svg>Historia</span><small>La ruta y las páginas</small></button>
+      <button id="p-bolsillo" class="b48 papel ancho"><span class="et-ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/></svg>Racha de bolsillo</span><small>La misma racha en 2D y con píxeles</small></button>
     </div>
     <button id="p-ajustes" class="b48 esquina" aria-label="Ajustes">⚙</button>
-    <p class="nota">Creado y dirigido por el autor, con asistencia de herramientas de IA.</p>
-    <a id="p-motor" class="enlace" href="orbe/">Ver la isla con tráfico (escena del motor) →</a>
+    <div class="pie-portada">
+      <p class="nota">Creado y dirigido por el autor, con asistencia de herramientas de IA.</p>
+    </div>
   </div>
 </div>
 
@@ -84,8 +93,8 @@
   </div>
 </div>
 
-<div id="carga" class="capa"><div class="tarjeta"><h1>Run City</h1><p id="carga-texto">Cargando Orbe…</p><div class="barra"><i id="carga-barra"></i></div></div></div>
+<div id="carga" class="capa"><div class="tarjeta"><h1>Run City</h1><p id="carga-texto">Cargando Orbe…</p><div class="barra"><i id="carga-barra"></i></div><button id="carga-reintentar" hidden class="b48">Reintentar</button></div></div>
 
-<script type="module" src="./src/principal.js"></script>
+<script src="../comun/compatibilidad.js" data-entrada="./src/principal.js"></script>
 </body>
 </html>

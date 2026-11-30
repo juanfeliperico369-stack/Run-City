@@ -1,0 +1,95 @@
+name: Android · prueba de Orbe en emulador
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'herramientas/android/**'
+      - 'herramientas/pwa/**'
+      - 'herramientas/construir-orbe.mjs'
+      - 'juego/**'
+      - 'motor/**'
+      - 'mundo/**'
+      - 'contenido/**'
+      - 'comun/**'
+      - 'docs/orbe/ambiente-v1.json'
+      - 'docs/arte/paletas-run-city.json'
+      - 'pruebas/orbe-android.mjs'
+      - '.github/workflows/android-emulador.yml'
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+          cache-dependency-path: herramientas/android/android/**/*.gradle*
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Preparar APK una sola vez (reintento acotado sólo HTTP 429)
+        shell: bash
+        run: |
+          "${ANDROID_HOME:?El runner no tiene Android SDK}/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
+          npm ci --prefix herramientas/android --no-audit --no-fund
+          for intento in 1 2 3; do
+            if bash herramientas/android/construir-debug.sh > "$RUNNER_TEMP/gradle-build.log" 2>&1; then cat "$RUNNER_TEMP/gradle-build.log"; break; fi
+            cat "$RUNNER_TEMP/gradle-build.log"
+            if [[ "$intento" == 3 ]] || ! grep -q '429.*Too Many Requests' "$RUNNER_TEMP/gradle-build.log"; then exit 1; fi
+            sleep $((intento * 25))
+          done
+          cd herramientas/android/android/app/build/outputs/apk/debug
+          test -s app-debug.apk
+          sha256sum app-debug.apk > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: orbe-apk-emulador
+          path: herramientas/android/android/app/build/outputs/apk/debug/
+          if-no-files-found: error
+  emulador:
+    needs: apk
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [24, 35]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/download-artifact@v4
+        with:
+          name: orbe-apk-emulador
+          path: apk-qa
+      - run: cd apk-qa && sha256sum -c SHA256SUMS.txt
+      - name: Habilitar aceleración del emulador
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Probar APK sin red en Android (API24 aviso o juego; API35 juego obligatorio)
+        env:
+          RC_API24_COMPAT: '1'
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: node pruebas/orbe-android.mjs emulator-5554 apk-qa/app-debug.apk "$RUNNER_TEMP/android-evidencia"
+      - name: Guardar evidencia del emulador
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Orbe-Android-API-${{ matrix.api }}
+          path: ${{ runner.temp }}/android-evidencia/
+          retention-days: 14
+          if-no-files-found: warn

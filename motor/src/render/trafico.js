@@ -102,9 +102,9 @@ export function apoyoVehiculo(a, suelo) {
 const altoDe = largo => Math.min(2.1, Math.max(1.35, largo * 0.34));
 
 export class CapaTrafico {
-  constructor({ tope = 128 } = {}) {
+  constructor({ tope = 128, marco = null } = {}) {
     if (!Number.isInteger(tope) || tope < 1 || tope > 2048) throw RangeError('Tope inválido');
-    this.tope = tope; this.raiz = new THREE.Group(); this.raiz.name = 'Trafico'; this.actores = []; this.cerrada = false;
+    this.marco = marco; this.tope = tope; this.raiz = new THREE.Group(); this.raiz.name = 'Trafico'; this.actores = []; this.cerrada = false;
     this.geometria = geometriaCarro(); this.material = materialCarro();
     const carros = new THREE.InstancedMesh(this.geometria, this.material, tope);
     carros.name = 'Carros'; carros.count = 0; carros.frustumCulled = false; carros.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -125,7 +125,9 @@ export class CapaTrafico {
     this.actores = seleccion.map(a => ({ ...a, ...apoyoVehiculo(a, suelo) }));
     const [carros] = this.lotes;
     for (const [i, a] of this.actores.entries()) {
-      this.m.compose(this.v.set(a.x, a.y, a.z), this.giro.setFromEuler(this.euler.set(-a.cabeceo, a.rumbo, 0, 'YXZ')), this.e.set(a.ancho_m / CARRO.ancho, altoDe(a.largo_m) / CARRO.alto, a.largo_m / CARRO.largo));
+      // Los actores y sus huellas siguen en datos; las matrices de instancia son de render, con escala positiva.
+      const p = this.marco ? this.marco.punto(a) : a, rumbo = this.marco ? this.marco.rumbo(a.rumbo) : a.rumbo;
+      this.m.compose(this.v.set(p.x, p.y, p.z), this.giro.setFromEuler(this.euler.set(-a.cabeceo, rumbo, 0, 'YXZ')), this.e.set(a.ancho_m / CARRO.ancho, altoDe(a.largo_m) / CARRO.alto, a.largo_m / CARRO.largo));
       carros.setMatrixAt(i, this.m);
       const hash = [...a.id].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 0);
       carros.setColorAt(i, this.color.set(COLORES[hash % COLORES.length]));

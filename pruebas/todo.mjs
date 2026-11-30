@@ -17,11 +17,22 @@ const pasos = [
   [process.env.PYTHON || 'python3', ['-B', '-m', 'unittest', 'discover', '-s', 'pruebas', '-p', 'test_tejido_orbe.py', '-v']],
   [process.env.PYTHON || 'python3', ['-B', '-m', 'unittest', 'discover', '-s', 'pruebas', '-p', 'test_g3_orbe.py', '-v']],
   [process.env.PYTHON || 'python3', ['-B', '-m', 'unittest', 'discover', '-s', 'pruebas', '-p', 'test_mobiliario_orbe.py', '-v']],
+  [process.env.PYTHON || 'python3', ['-B', '-m', 'unittest', 'discover', '-s', 'pruebas', '-p', 'test_auditar_red_ciclo.py', '-v']],
+  [process.env.PYTHON || 'python3', ['-B', '-m', 'unittest', 'discover', '-s', 'pruebas', '-p', 'test_cotejar_osm.py', '-v']],
+  [process.env.PYTHON || 'python3', ['-B', '-m', 'unittest', 'discover', '-s', 'pruebas', '-p', 'test_entrada_android.py', '-v']],
+  [process.execPath, ['pruebas/compatibilidad.mjs']],
   [process.execPath, ['pruebas/sintaxis-juego.mjs']],
   [process.execPath, ['pruebas/vehiculos-partida.mjs']],
   [process.execPath, ['pruebas/racha-catalogo.mjs']],
   [process.execPath, ['pruebas/atajos-orbe.mjs']],
   [process.execPath, ['pruebas/inventario-ciudad.mjs']],
+  [process.execPath, ['pruebas/techos.mjs']],
+  [process.env.PYTHON || 'python3', ['-B', 'mundo/tuberia/valle/validar.py']],
+  /* el valle (F3): el arte del #49 (los modelos, los mentores y el guion), dónde va cada modelo en el mundo de 250 m y el
+     acto 1 único, jugado entero por su lógica */
+  [process.execPath, ['pruebas/valle-arte-f3.mjs']],
+  [process.execPath, ['herramientas/hitos-valle.mjs', '--comprobar']],
+  [process.execPath, ['juego/pruebas/acto1.mjs']],
 ];
 for (const [comando, args] of pasos) {
   const resultado = spawnSync(comando, args, { cwd, stdio: 'inherit' });

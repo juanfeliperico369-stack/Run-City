@@ -1,0 +1,47 @@
+name: Android · lanzamiento firmado manual
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  firmar:
+    if: github.ref == 'refs/heads/main'
+    environment: android-release
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Instalar herramientas
+        run: |
+          "${ANDROID_HOME:?}/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
+          npm ci --prefix herramientas/android --no-audit --no-fund
+      - name: Firmar con clave del titular
+        env:
+          KEYSTORE_B64: ${{ secrets.RUN_CITY_KEYSTORE_B64 }}
+          RUN_CITY_KEY_ALIAS: ${{ secrets.RUN_CITY_KEY_ALIAS }}
+          RUN_CITY_STORE_PASSWORD: ${{ secrets.RUN_CITY_STORE_PASSWORD }}
+          RUN_CITY_KEY_PASSWORD: ${{ secrets.RUN_CITY_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_B64" || { echo 'Falta configurar el secreto del almacén de publicación' >&2; exit 1; }
+          umask 077
+          RUN_CITY_KEYSTORE="$(mktemp "$RUNNER_TEMP/runcity-XXXXXX.jks")"
+          export RUN_CITY_KEYSTORE
+          trap 'rm -f "$RUN_CITY_KEYSTORE"' EXIT
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUN_CITY_KEYSTORE"
+          unset KEYSTORE_B64
+          bash herramientas/android/construir-release.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Run-City-Orbe-release-firmada
+          path: herramientas/android/.generated/release/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14

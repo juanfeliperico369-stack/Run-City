@@ -31,4 +31,10 @@ ok(JSON.parse(mem.getItem('run-city.orbe')).v === 2, 'y queda en la versión 2')
 ok(p.escribir({ ...importada, x: 1500 }) && partida(ids, { almacenamiento: mem }).leer().x === 1500, 'guarda y vuelve a leer');
 for (const malo of [{ x: -1 }, { z: 2000 }, { vehiculo: 'nave' }, { distancia: -2 }, { cruces: 0.5 }, { rumbo: Infinity }]) ok(validarPartida({ ...importada, ...malo }, ids) === null, 'rechaza ' + JSON.stringify(malo));
 ok(!p.escribir({ ...importada, vehiculo: 'nave' }) && partida(ids, { almacenamiento: mem }).leer().x === 1500, 'lo inválido no pisa la partida buena');
+/* O2‑A1: los límites salen del índice del mundo (Orbe II mide 5500 × 4500 m); sin ellos, los de la isla de hoy */
+const enBrisamar = { ...importada, x: 4550, z: 3650 };
+ok(validarPartida(enBrisamar, ids) === null && validarPartida(enBrisamar, ids, [0, 0, 5500, 4500])?.x === 4550, 'con los límites de Orbe II vale una partida en Brisamar, y con los de hoy no');
+ok(validarPartida(importada, ids, 'malos') !== null && validarPartida(enBrisamar, ids, [0, 0, -1, 1]) === null, 'unos límites malos caen en los de la isla de hoy');
+const mem2 = new MemoriaLocal(), p2 = partida(ids, { almacenamiento: mem2, limites: [0, 0, 5500, 4500] });
+ok(p2.escribir(enBrisamar) && partida(ids, { almacenamiento: mem2, limites: [0, 0, 5500, 4500] }).leer().z === 3650, 'la partida de Orbe II se guarda y se lee con sus límites');
 console.log(`✓ el garaje y la partida de Orbe: ${n} pruebas`);

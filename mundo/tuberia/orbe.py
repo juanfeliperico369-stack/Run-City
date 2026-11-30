@@ -223,9 +223,13 @@ def validar(rutas):
         if len(visitados) != len(vecinos):
             errores.append(f'red {red} discontinua: {len(vecinos)-len(visitados)} nodos aislados del componente principal')
     # Cruces a nivel entre tramos no paralelos deben compartir un nodo extremo.
+    # (las cajas de los tramos descartan rápido los pares que no se pueden tocar: lo exigido es lo mismo, y con miles de
+    # tramos, como en el valle, la revisión pasa de horas a segundos)
+    cajas = [(min(p[0] for p in t['puntos']) - EPS, min(p[1] for p in t['puntos']) - EPS, max(p[0] for p in t['puntos']) + EPS, max(p[1] for p in t['puntos']) + EPS) for t in tramos]
+    lejos = lambda a, b, m=0: a[2] + m < b[0] or b[2] + m < a[0] or a[3] + m < b[1] or b[3] + m < a[1]
     for i, t in enumerate(tramos):
-        for u in tramos[i+1:]:
-            if t['nivel'] != u['nivel']:
+        for k, u in enumerate(tramos[i+1:], i + 1):
+            if t['nivel'] != u['nivel'] or lejos(cajas[i], cajas[k]):
                 continue
             for a, b in zip(t['puntos'], t['puntos'][1:]):
                 for c, d in zip(u['puntos'], u['puntos'][1:]):
@@ -249,8 +253,11 @@ def validar(rutas):
                             errores.append(f'{t["id"]} y {u["id"]}: cruce sin nodo compartido')
                         elif t['red'] != u['red'] and all(nodos[n]['cruce'] == 'ninguno' for n in validos):
                             errores.append(f'{t["id"]} y {u["id"]}: cruce sin señalización')
-    for t in tramos:
-        for o in objetos:
+    cajas_o = [(min(p[0] for p in o['huella']), min(p[1] for p in o['huella']), max(p[0] for p in o['huella']), max(p[1] for p in o['huella'])) for o in objetos]
+    for i, t in enumerate(tramos):
+        for k, o in enumerate(objetos):
+            if lejos(cajas[i], cajas_o[k], t['ancho_m'] / 2 + EPS):
+                continue
             if any(segmento_poligono(a,b,o['huella'],t['ancho_m']/2) for a,b in zip(t['puntos'],t['puntos'][1:])):
                 errores.append(f'{o["id"]} invade {t["id"]}')
     return errores

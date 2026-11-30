@@ -1,0 +1,29 @@
+name: GPS de Orbe II
+on:
+  pull_request:
+    paths: ['juego/src/gps*.js','juego/src/principal.js','juego/estilos.css','pruebas/gps-orbe.mjs','juego/pruebas/gps-ii-navegador.mjs','.github/workflows/orbe-ii-gps.yml']
+  push:
+    branches: ['ia/eon/orbe-ii-republica-insular']
+permissions:
+  contents: read
+jobs:
+  gps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: node pruebas/gps-orbe.mjs && node --check juego/src/gps.js && node --check juego/src/principal.js
+      - run: npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright@1.56.1
+      - name: Selección real de Brisamar y minimapa
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
+          export MC_CHROMIUM="$(command -v chromium || command -v google-chrome || command -v google-chrome-stable)"
+          node juego/pruebas/gps-ii-navegador.mjs capturas-gps
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gps-orbe-ii
+          path: capturas-gps/
+          retention-days: 14
