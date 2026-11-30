@@ -1,4 +1,4 @@
-Run City 0.3.0 (La llegada)
-Run-City=9f09aee
+Run City 0.4.0 (El Centro)
+Run-City=47e0dee
 motorcity=90adb4c
-armado=b55ff86f3767b1e99f86
+armado=61e42d4a6db669be794f
