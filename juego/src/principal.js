@@ -317,16 +317,22 @@ async function iniciar() {
      cercana del punto marcado, y el vuelo al otro mundo sale del mismo mapa, sin pasar por la terminal ni terminar el prólogo.
      Es del jugador: las pruebas se mueven con los controles */
   gps.titulo = enValle ? 'Mapa del Valle de Aburrá' : 'Mapa de Orbe';
-  gps.viaje = { texto: enValle ? '✈ Volver a Orbe' : '✈ Volar al valle', accion: () => { puerta = puertas.find(pu => pu.destino === (enValle ? 'orbe' : 'valle')) || puertas[0]; viajar(); } };
+  gps.viasCargadas = () => { const out = []; for (const s of mundo.datos.values()) for (const t of s.tramos) if (t.red === 'vial') out.push(t); return out; };
+  gps.rumbo = () => jugador.e.rumbo;
+  gps.viaje = { texto: enValle ? '✈ Volver a Orbe' : '✈ Ir al Valle de Aburrá', accion: () => { puerta = puertas.find(pu => pu.destino === (enValle ? 'orbe' : 'valle')) || puertas[0]; viajar(); } };
   gps.irAqui = async (p, nombre) => {
-    if (enMetro) return; enMetro = true; pausar(true); $('carga').hidden = false; hud.carga('🚀 ' + (nombre || 'Al punto del mapa'), 0.5);
+    if (enMetro) return; enMetro = true; pausar(true); $('carga').hidden = false; hud.carga('🚀 ' + (nombre || 'Al punto del mapa'), 0.5); let llego = false;
     try {
       await mundo.asegurar(p[0], p[1]);
-      const [x, z] = mundo.resolver(p[0], p[1], jugador.radio, mundo.superficie(p[0], p[1]).h);
-      Object.assign(jugador.e, { x, z, y: mundo.superficie(x, z).h, vy: 0, velocidad: 0, enSuelo: true }); jugador.prev = { ...jugador.e };
-      if (s5) camara.colocar(jugador.e);
+      const c = mundo.calleCercana(p[0], p[1], 300);   /* a la calle más cercana del punto: nunca dentro de un edificio ni en el agua */
+      if (c) {
+        const [x, z] = mundo.resolver(c[0], c[1], jugador.radio, mundo.superficie(c[0], c[1]).h);
+        Object.assign(jugador.e, { x, z, y: mundo.superficie(x, z).h, vy: 0, velocidad: 0, enSuelo: true }); jugador.prev = { ...jugador.e };
+        if (s5) camara.colocar(jugador.e);
+        llego = true;
+      }
     } finally { hud.listo(); pausar(false); enMetro = false; }
-    hud.avisar('🚀 ' + (mundo.barrioEn(jugador.e.x, jugador.e.z)?.nombre || nombre || 'Llegaste')); guardar();
+    hud.avisar(llego ? '🚀 ' + (mundo.barrioEn(jugador.e.x, jugador.e.z)?.nombre || nombre || 'Llegaste') : 'No hay una calle cerca de ese punto: marca otro en el mapa'); if (llego) guardar();
   };
   const accion = () => { if (enPuerta()) viajar(); else { const est = estacionCerca(); if (est) { if (valle.esTransbordo(est)) taquilla(est); else tomarMetro(est); } else if (carrera.activa) carrera.salir('tú decidiste salir'); else { const c = cicloviaAMano(); if (c) carrera.entrar(c); } } };
   entrada.alTecla = (k) => { if (postal) { if (k === 'KeyP' || k === 'Escape') salirPostal(); return; } if (k === 'KeyV') siguienteVehiculo(); if (k === 'KeyP' || k === 'Escape') { if (hud.panelAbierto) hud.cerrarPanel(); else if (!enPortada) abrirPausa(); } if (k === 'KeyR') accion(); if (k === 'KeyM') gps.abrir(); if (k === 'KeyG') bajarseOSubirse(); };   /* la G (la B es el freno) */

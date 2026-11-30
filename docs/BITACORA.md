@@ -2,6 +2,26 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 30-nov-2026 · Run City 0.5.1 · Claude A: el mapa de verdad
+- **El autor (30‑nov), tras probar la 0.5.0 en su celular:** «Aún el mapa no deja acercarse ni moverse, ni siquiera me deja teletransportarme ni cambiar de ciudad».
+- **Lo que pasaba** (reproducido a 412 × 860):
+  - el mapa esperaba la red de calles de todos los sectores antes de servir: 25 s en Orbe II y 58 s en el valle;
+  - mientras tanto no había lugares, no se podía marcar y «🚀 Ir aquí» seguía apagado;
+  - además era una imagen fija de toda la isla, de 347 × 233 px, sin acercar ni mover.
+- **Qué cambió** (`juego/src/gps.js`):
+  - **abre al instante** (0,3 a 0,6 s), centrado en el repartidor, con las calles que el juego ya cargó; la red completa llega después, de 12 sectores a la vez, para «Seguir ruta» y la lista;
+  - **se mueve y se acerca:** se arrastra con un dedo, se acerca pellizcando con dos, con + y −, o con la rueda; ◎ vuelve al repartidor;
+  - **un toque marca el punto**, y «🚀 Ir aquí» queda listo enseguida: `mundo.calleCercana()` deja al repartidor en la calle de carros más cercana, sin esperar la red;
+  - **cambiar de ciudad** va arriba: «✈ Ir al Valle de Aburrá» y «✈ Volver a Orbe»;
+  - la lista trae los barrios desde el principio y suma los lugares con calle cuando llega la red;
+  - tiene escala, brújula y nombres de barrio al acercarse.
+- **Qué se probó:**
+  - `juego/pruebas/ruta1.mjs` abre el mapa y toca + (se acerca), lo arrastra (se mueve), toca un punto, usa «🚀 Ir aquí» (deja al repartidor en la calle) y «✈ Ir al Valle de Aburrá»;
+  - `juego/pruebas/gps-ii-navegador.mjs` (lista, ruta de 5,3 km y navegación) y `pruebas/gps-orbe.mjs`, en verde;
+  - las rápidas, en verde.
+- **La versión:** 0.5.1, con versionCode 51.
+- **Firma:** — Claude A
+
 ## 30-nov-2026 · Run City 0.5.0 «La libertad» · Claude A: la ruta 1 del reparto (lo que bloqueaba jugar)
 - **El autor (30‑nov):** libertad total desde el principio, con teletransporte; un botón para bajarse del vehículo («es crucial»); y arreglar las calles que tragan al personaje. El reparto es `docs/REPARTO-30NOV.md` § 4, ruta 1.
 - **Qué cambió:**
