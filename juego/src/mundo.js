@@ -28,6 +28,27 @@ function azar(semilla) { let a = semilla >>> 0 || 1; return () => { a = a + 0x6D
 export const CORTE = { uCam: { value: new THREE.Vector3() }, uJug: { value: new THREE.Vector3() }, uRad: { value: 4.5 }, uActivo: { value: 1 } };
 /* cuánto es de noche (0 de día, 1 de noche): enciende las vitrinas y los apliques de las plantas bajas (ambiente.js) */
 export const NOCHE = { uNoche: { value: 0 } };
+/* el agua que se mueve (pedido del autor del 30‑nov: «no hay físicas del agua»): la normal ondula con tres trenes de olas en
+   coordenadas del mundo y el sol brilla sobre ellas (Phong); el color respira un poco. Sin vértices de más: el plano del mar sirve */
+export const AGUA = { uTiempo: { value: 0 } };
+function materialAgua(opciones) {
+  const m = new THREE.MeshPhongMaterial({ shininess: 80, specular: new THREE.Color('#bfe3ff'), ...opciones });
+  m.onBeforeCompile = sh => {
+    sh.uniforms.uTiempo = AGUA.uTiempo;
+    sh.vertexShader = 'varying vec3 vAguaMundo;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n\tvAguaMundo = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = 'uniform float uTiempo;\nvarying vec3 vAguaMundo;\n' + sh.fragmentShader
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+	{ vec2 p = vAguaMundo.xz; float t = uTiempo; vec2 g = vec2(0.0);
+	  g += vec2(0.8, 0.6) * cos(dot(p, vec2(0.8, 0.6)) * 0.32 + t * 1.2) * 0.22;
+	  g += vec2(-0.5, 0.86) * cos(dot(p, vec2(-0.5, 0.86)) * 0.71 + t * 1.8) * 0.13;
+	  g += vec2(0.2, -0.98) * cos(dot(p, vec2(0.2, -0.98)) * 1.6 + t * 2.6) * 0.07;
+	  normal = normalize(normal + (viewMatrix * vec4(g.x, 0.0, g.y, 0.0)).xyz); }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+	diffuseColor.rgb *= 0.9 + 0.14 * sin(vAguaMundo.x * 0.045 + uTiempo * 0.5) * sin(vAguaMundo.z * 0.038 - uTiempo * 0.4);`);
+  };
+  m.customProgramCacheKey = () => 'agua-olas' + (opciones.vertexColors ? '-vc' : '');
+  return m;
+}
 const GLSL_CORTE = `uniform vec3 uCam; uniform vec3 uJug; uniform float uRad; uniform float uActivo; varying vec3 vMundo;
 float corte(){ vec3 ab=uJug-uCam; float L2=max(dot(ab,ab),1e-3); float t=clamp(dot(vMundo-uCam,ab)/L2,0.0,1.0); float d=length(vMundo-(uCam+ab*t)); float r=mix(1.2,uRad,t); return uActivo*(1.0-smoothstep(r*0.75,r,d))*step(t,0.96)*step(0.03,t)*step(uJug.y+0.3,vMundo.y+2.5); }`;
 function conCorte(mat, fantasma, liso = false) {
@@ -148,13 +169,13 @@ export class MundoOrbe {
     this.mat = {
       terreno: materialSuelo(texturaSuelo()),
       via: new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
-      agua: new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.88, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
+      agua: materialAgua({ vertexColors: true, transparent: true, opacity: 0.88, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
       edificio: conCorte(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, map: fach.mapa, emissiveMap: fach.luz, emissive: new THREE.Color('#ffffff'), emissiveIntensity: 0.0 }), false, true),
       fantasma: conCorte(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, map: fach.mapa, transparent: true, depthWrite: false }), true, true),
       plano: conCorte(materialPlano({ emision: 0.3 }), false),
       planoFantasma: conCorte(Object.assign(materialPlano({ emision: 0.3 }), { transparent: true, depthWrite: false }), true)
     };
-    const mar = new THREE.Mesh(new THREE.PlaneGeometry(12000, 10000), new THREE.MeshLambertMaterial({ color: '#2f9fd1' }));
+    const mar = new THREE.Mesh(new THREE.PlaneGeometry(12000, 10000), materialAgua({ color: '#2b8fc6' }));
     mar.rotation.x = -Math.PI / 2; mar.position.set(1500, -0.05, -1000); mar.name = 'mar'; this.raiz.add(mar); this.mar = mar;
     this.rejObs = new Map(); this.rejCiclo = new Map(); this.rejPuente = new Map(); this.semaforos = []; this.aspas = [];
     this.decoradoHasta = Infinity; this.sombraHasta = Infinity;   /* los fija la calidad (principal.js) */
@@ -710,7 +731,7 @@ export class MundoOrbe {
     const m = new THREE.Mesh(geo, this.mat.plano); m.name = 'decorado'; m.castShadow = true; m.receiveShadow = false; return m;
   }
   /* animaciones baratas del mundo: las aspas de los molinos */
-  animar(dt) { for (const a of this.aspas) a.rotation.z += dt * 0.8; }
+  animar(dt) { for (const a of this.aspas) a.rotation.z += dt * 0.8; AGUA.uTiempo.value = (AGUA.uTiempo.value + dt) % 10000; }
   /* los faroles más cercanos a [x, z] (para las luces de verdad de la noche) */
   farolesCerca(x, zs, n = 3, r = 60) {
     const out = []; for (const f of this.faroles.values()) { const d = Math.hypot(f[0] - x, f[2] - zs); if (d < r) out.push([d, f]); }

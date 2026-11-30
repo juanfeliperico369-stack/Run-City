@@ -43,7 +43,8 @@ export class Jugador {
     const vmax = pie ? (this.correr ? v.mundo_abierto.velocidad_m_s.correr ?? 7 : v.mundo_abierto.velocidad_m_s.caminar ?? 3.5) : v.mundo_abierto.velocidad_m_s;
     /* las mejoras de la racha: la brisa de cola (más velocidad) y la goma pegajosa (más agarre) */
     if (this.nadando) return { velocidadMax: (this.correr ? 2.4 : 1.7) * (this.extraVel || 1), pie: true, manejo: 2.4 };   /* nadando, más despacio */
-    return { velocidadMax: (typeof vmax === 'number' ? vmax : (this.correr ? 7 : 3.5)) * (this.extraVel || 1), pie, manejo: (pie ? 3.2 : v.carrera.manejo) * (this.extraManejo || 1) };
+    const vuela = v.id === 'jetpack' && this.e && !this.e.enSuelo;   /* volando con el jetpack, más rápido */
+    return { velocidadMax: (typeof vmax === 'number' ? vmax : (this.correr ? 7 : 3.5)) * (this.extraVel || 1) * (vuela ? 1.8 : 1), pie, manejo: (pie ? 3.2 : v.carrera.manejo) * (this.extraManejo || 1) };
   }
   /* un paso fijo de física. control: { mx, my (palanca −1..1), correr, saltar (pulso), freno }; yaw: el giro de la cámara */
   paso(dt, control, yaw) {
@@ -126,6 +127,17 @@ export class Jugador {
     if (e.enSuelo) {
       if (suelo < e.y - 0.7) { e.enSuelo = false; e.vy = 0; }
       else e.y = suelo;
+    }
+    /* el jetpack vuela (pedido del autor del 30‑nov: «físicas del cielo»): sostener «saltar» empuja hacia arriba mientras haya
+       combustible (6 s, que se recarga en el suelo), hasta 120 m sobre el suelo; al soltar, baja planeando */
+    if (this.vehiculo.id === 'jetpack') {
+      if (this.combustible === undefined) this.combustible = 6;
+      if (e.enSuelo) this.combustible = Math.min(6, this.combustible + dt * 2);
+      if (this.sosteniendo && this.combustible > 0 && !this.nadando && e.y < suelo + 120) {
+        this.combustible = Math.max(0, this.combustible - dt);
+        if (e.enSuelo) { e.enSuelo = false; e.vy = Math.max(e.vy, 2.5); }
+        e.vy = Math.min(6, e.vy + 45 * dt);
+      }
     }
     if (!e.enSuelo) {
       const g = this.vehiculo.id === 'jetpack' && e.vy < 0 ? GRAVEDAD * 0.45 : GRAVEDAD;
