@@ -1,4 +1,4 @@
-Run City 0.5.0 (La libertad)
-Run-City=baaf9f3
+Run City 0.6.0 (El viaje)
+Run-City=0b28402
 motorcity=90adb4c
-armado=563f23da8f048bc2dc27
+armado=5ffe5d6f18ef8e6ea115
