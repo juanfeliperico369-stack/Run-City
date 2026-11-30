@@ -531,6 +531,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--motor-valle', required=True); ap.add_argument('--zona', default='llegada', choices=sorted(ZONAS))
     ap.add_argument('--salida', default='mundo/valle/ciudad')
+    ap.add_argument('--sin-relleno', action='store_true', help='sin el relleno de las manzanas (como la 0.4.0)')
     ap.add_argument('--datos', help='los datos del juego del Motor del Valle (por defecto, src/data al lado de motor-valle)')
     ap.add_argument('--auditoria-ciclista', type=Path, help='JSON de todas las componentes antes del filtro; no se incorpora al juego')
     a = ap.parse_args(); Z = ZONAS[a.zona]
@@ -576,6 +577,17 @@ def main():
     barrios, parques, fuente_barrios = barrios_y_parques(datos, zona, [h['posicion'] for h in hitos])
     parques_con_forma(parques, a.motor_valle, zona, objetos, tramos)
     hitos += parques
+    # la ruta 2 (30‑nov): el relleno de las manzanas, sin tocar lo real ni lo que el juego necesita libre (rellenar.py)
+    if not a.sin_relleno:
+        from rellenar import perfil_de_barrio, rellenar, reservas_del_juego, usos_sin_construir
+        marco = (LON0, LATS, KXM, KYM); arbol_b = STRtree([b['forma'] for b in barrios])
+        reservas = reservas_del_juego(Path(__file__).resolve().parents[3], hitos,
+                                      [(e['lat'], e['lon'], e['radio'] + 10) for e in Z['escenas']] + [(pu['lat'], pu['lon'], 15.0) for pu in Z['puertas']], marco)
+        relleno = rellenar(zona.forma, tramos, objetos, agua, parques, usos_sin_construir(a.motor_valle, zona.caja, marco), reservas,
+                           lambda x, z: perfil_de_barrio(next((barrios[int(i)]['nombre'] for i in arbol_b.query(Point(x, z), predicate='within')), None)),
+                           lambda t: t['t'].ancho + 2 * max(TIPOS[t['t'].k][2], t.get('anden', 0)))
+        print(f'el relleno de las manzanas: {len(relleno)} construcciones nuevas junto a {len(objetos)} huellas reales', file=sys.stderr)
+        objetos += relleno
     # repartir por sectores
     sid = zona.sid; celdas = sorted(zona.celdas, key=lambda c: (c[1], c[0]))   # de sur a norte y de occidente a oriente
     por = defaultdict(lambda: {'nodos': [], 'tramos': [], 'objetos': [], 'hitos': [], 'agua': []})

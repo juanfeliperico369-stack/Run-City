@@ -157,6 +157,7 @@ export class MundoOrbe {
     const mar = new THREE.Mesh(new THREE.PlaneGeometry(12000, 10000), new THREE.MeshLambertMaterial({ color: '#2f9fd1' }));
     mar.rotation.x = -Math.PI / 2; mar.position.set(1500, -0.05, -1000); mar.name = 'mar'; this.raiz.add(mar); this.mar = mar;
     this.rejObs = new Map(); this.rejCiclo = new Map(); this.rejPuente = new Map(); this.semaforos = []; this.aspas = [];
+    this.decoradoHasta = Infinity; this.sombraHasta = Infinity;   /* los fija la calidad (principal.js) */
     this.rejVia = new Map();    // los tramos de vía y de ciclovía con su medio ancho: donde no crece el pasto
     this.faroles = new Map();   // los postes de luz puestos [x, altura del suelo, z, giro]: el ambiente enciende los más cercanos de noche
     this.stats = { construidos: 0, triangulos: 0, ms: 0 };
@@ -204,11 +205,27 @@ export class MundoOrbe {
     const h = r.alturas_m, k = j * r.nx + i, ha = h[k], hb = h[k + 1], hc = h[k + r.nx], hd = h[k + r.nx + 1];
     return f + g <= 1 ? ha + (hb - ha) * f + (hc - ha) * g : hd + (hc - hd) * (1 - f) + (hb - hd) * (1 - g);
   }
-  /* la superficie donde se para el jugador: el terreno o el tablero de un puente (si viene por arriba) */
-  superficie(x, zs, y = Infinity) {
+  /* la superficie donde se para el jugador: el terreno, una vía a nivel o el tablero de un puente (si viene por arriba).
+     Las vías se dibujan rectas entre sus nodos (alturasTramo) y el relieve no siempre las sigue: en las subidas, las bajadas y
+     las playas la vía quedaba por encima del suelo de la física y «se tragaba» al jugador (pedido del autor, 30‑nov). Dentro del
+     medio ancho dibujado de una vía a nivel, el suelo es la vía si está más alta que el relieve. Como en el motor
+     (motor/src/mundo/superficie.js), con la altura de quien pisa (y) solo se sube a una vía que esté a 0,7 m o menos por
+     encima: así no lo levanta de golpe la rampa de un puente ni la cinta de otra vía más alta que se le encima. Sin objetos
+     por llamada: la usan el jugador, el tráfico, la gente y la cámara en cada cuadro. Con conVias = false da el relieve y los
+     puentes (la pendiente que frena o empuja al jugador: el borde de la cinta, de 0,2 a 0,5 m, no es una subida) */
+  superficie(x, zs, y = Infinity, conVias = true) {
     let h = this.altura(x, zs), puente = false;
-    for (const p of this._cerca(this.rejPuente, x, zs)) {
-      const { d, t } = distSeg([x, zs], p.a, p.b); if (d > p.r) continue;
+    const celda = Math.floor(x / 40) * 1000 + Math.floor(zs / 40), lv = conVias ? this.rejVia.get(celda) : null;
+    if (lv) for (let k = 0; k < lv.length; k++) {
+      const v = lv[k]; if (v.ha === null || v.ha === undefined) continue;
+      const dx = v.b[0] - v.a[0], dz = v.b[1] - v.a[1], l2 = dx * dx + dz * dz;
+      let t = l2 ? ((x - v.a[0]) * dx + (zs - v.a[1]) * dz) / l2 : 0; t = t < 0 ? 0 : t > 1 ? 1 : t;
+      const ex = x - v.a[0] - t * dx, ez = zs - v.a[1] - t * dz;
+      if (ex * ex + ez * ez <= v.rs * v.rs) { const hv = v.ha + (v.hb - v.ha) * t; if (hv > h && hv <= y + 0.7) h = hv; }
+    }
+    const lp = this.rejPuente.get(celda);
+    if (lp) for (let k = 0; k < lp.length; k++) {
+      const p = lp[k], { d, t } = distSeg([x, zs], p.a, p.b); if (d > p.r) continue;
       const hd = p.ha + (p.hb - p.ha) * t + 0.12;
       if (hd > h && y >= hd - 1.8) { h = hd; puente = true; }
     }
@@ -304,6 +321,11 @@ export class MundoOrbe {
       const d = this.idx.distanciaA(id, x, zs);
       if (g.userData.fachadas) g.userData.fachadas.visible = d < (this.denso ? 100 : 160);
       for (const f of g.userData.fantasmas || []) f.visible = d < (this.denso ? 80 : 130);
+      /* rendimiento (pedido del autor del 30‑nov): el decorado (árboles, postes, bancas) se esconde lejos según la calidad, y solo
+         los sectores cerca del jugador se dibujan en el mapa de sombras (la sombra cubre ±70 m: lo de más allá no la toca) */
+      if (g.userData.decoradoMalla) g.userData.decoradoMalla.visible = d < this.decoradoHasta;
+      const sombra = d < this.sombraHasta;
+      if (g.userData.sombra !== sombra) { for (const m of g.userData.proyectan || []) m.castShadow = sombra; g.userData.sombra = sombra; }
     }
     this.stats.ms = performance.now() - t0;
   }
@@ -382,9 +404,9 @@ export class MundoOrbe {
         const p3 = alturasTramo(t, n0.altura_m), m0 = t.puntos[Math.floor(t.puntos.length / 2)], zona = zonaDe(m0[0], m0[1]);
         if (t.red === 'vial') {
           const asfalto = mezclar(rgb('#4f555c'), rgb(zona.via[0]), 0.18);
-          if (t.nivel === 1) decks.push({ t, p3 });
+          if (t.nivel >= 1) decks.push({ t, p3 });
           cinta(out, p3, t.ancho_m, zona.via[1], 0.07);
-          for (let i = 1; i < t.puntos.length; i++) { const A = t.puntos[i - 1], Bv = t.puntos[i], rv = t.ancho_m / 2 + 0.5; this._agregar(this.rejVia, { a: A, b: Bv, r: rv }, Math.min(A[0], Bv[0]) - rv, Math.min(A[1], Bv[1]) - rv, Math.max(A[0], Bv[0]) + rv, Math.max(A[1], Bv[1]) + rv); }
+          for (let i = 1; i < t.puntos.length; i++) { const A = t.puntos[i - 1], Bv = t.puntos[i], rv = t.ancho_m / 2 + 0.5; this._agregar(this.rejVia, { a: A, b: Bv, r: rv, rs: t.ancho_m / 2, ha: t.nivel ? null : p3[i - 1][1] + 0.1, hb: p3[i][1] + 0.1 }, Math.min(A[0], Bv[0]) - rv, Math.min(A[1], Bv[1]) - rv, Math.max(A[0], Bv[0]) + rv, Math.max(A[1], Bv[1]) + rv); }
           cinta(out, p3, t.calzada_m, asfalto, 0.1);
           if (t.tipo === 'avenida') {
             /* el separador no entra a los cruces: se recorta cerca de los nodos */
@@ -395,9 +417,9 @@ export class MundoOrbe {
           else if (t.tipo !== 'glorieta' && t.tipo !== 'peatonal') this._discontinua(lineas, p3, t.tipo === 'carretera' ? '#ffd23a' : '#f4f1e6');
           for (const sx of [-1, 1]) cinta(lineas, p3, 0.14, '#f4f1e6', 0.115, sx * (t.calzada_m / 2 - 0.2));
         } else {
-          if (t.nivel === 1) decks.push({ t, p3 });
+          if (t.nivel >= 1) decks.push({ t, p3 });
           cinta(out, p3, t.ancho_m + 0.5, '#f7f3e9', 0.11); cinta(out, p3, t.ancho_m, '#e76f51', 0.125);
-          for (let i = 1; i < t.puntos.length; i++) { const A = t.puntos[i - 1], Bv = t.puntos[i], rv = t.ancho_m / 2 + 0.6; this._agregar(this.rejVia, { a: A, b: Bv, r: rv }, Math.min(A[0], Bv[0]) - rv, Math.min(A[1], Bv[1]) - rv, Math.max(A[0], Bv[0]) + rv, Math.max(A[1], Bv[1]) + rv); }
+          for (let i = 1; i < t.puntos.length; i++) { const A = t.puntos[i - 1], Bv = t.puntos[i], rv = t.ancho_m / 2 + 0.6; this._agregar(this.rejVia, { a: A, b: Bv, r: rv, rs: t.ancho_m / 2 + 0.25, ha: t.nivel ? null : p3[i - 1][1] + 0.125, hb: p3[i][1] + 0.125 }, Math.min(A[0], Bv[0]) - rv, Math.min(A[1], Bv[1]) - rv, Math.max(A[0], Bv[0]) + rv, Math.max(A[1], Bv[1]) + rv); }
           if (t.ancho_m > 3) this._discontinua(lineas, p3, '#f7f3e9', 0.13);
           for (let i = 1; i < t.puntos.length; i++) this._agregar(this.rejCiclo, { tramo: t, i, a: t.puntos[i - 1], b: t.puntos[i] }, Math.min(t.puntos[i - 1][0], t.puntos[i][0]) - 8, Math.min(t.puntos[i - 1][1], t.puntos[i][1]) - 8, Math.max(t.puntos[i - 1][0], t.puntos[i][0]) + 8, Math.max(t.puntos[i - 1][1], t.puntos[i][1]) + 8);
         }
@@ -483,10 +505,11 @@ export class MundoOrbe {
       if (D.pos.length) { const m = new THREE.Mesh(geoDe(D), this.mat.edificio); m.name = 'fachadas'; m.receiveShadow = true; m.visible = false; g.add(m); g.userData.fachadas = m; }
     }
     /* 5. lo genérico con semilla: árboles, postes, bancas, semáforos y la vegetación de cada barrio */
-    if (conDecorado) { const d = this._decorado(s); if (d) { g.add(d); } g.userData.decorado = true; }
+    if (conDecorado) { const d = this._decorado(s); if (d) { g.add(d); g.userData.decoradoMalla = d; } g.userData.decorado = true; }
     g.decorado = conDecorado;
     /* los fantasmas (lo que tapa al jugador, a 0,28) solo hacen falta cerca: el corte está entre la cámara y el jugador */
     g.userData.fantasmas = g.children.filter(c => c.material === this.mat.fantasma || c.material === this.mat.planoFantasma);
+    g.userData.proyectan = []; g.traverse(o => { if (o.isMesh && o.castShadow) g.userData.proyectan.push(o); }); g.userData.sombra = true;
     this.raiz.add(g); this.sectores.set(id,g);
     g.userData.obstaculos=s.objetos.length; this.nObs+=g.userData.obstaculos; this.revisionObs++;
     this.stats.construidos++;

@@ -1,9 +1,9 @@
 name: Run City · el juego en Orbe
 on:
   push:
-    paths: ['juego/**', 'comun/**', 'mundo/orbe/**', 'contenido/run-city/**', 'motor/**', '.github/workflows/juego.yml']
+    paths: ['juego/**', 'comun/**', 'mundo/orbe/**', 'mundo/valle/**', 'contenido/run-city/**', 'motor/**', '.github/workflows/juego.yml']
   pull_request:
-    paths: ['juego/**', 'comun/**', 'mundo/orbe/**', 'contenido/run-city/**', 'motor/**', '.github/workflows/juego.yml']
+    paths: ['juego/**', 'comun/**', 'mundo/orbe/**', 'mundo/valle/**', 'contenido/run-city/**', 'motor/**', '.github/workflows/juego.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -32,6 +32,8 @@ jobs:
           echo "MC_CHROMIUM=$navegador" >> "$GITHUB_ENV"
       - name: "Jugar Orbe con teclas y toques reales (412 × 860)"
         run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/navegador.mjs capturas
+      - name: "La ruta 1 (30‑nov): las calles no tragan, bajarse y subirse, y el viaje del mapa sin el prólogo"
+        run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/ruta1.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

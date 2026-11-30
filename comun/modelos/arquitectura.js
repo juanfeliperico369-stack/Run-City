@@ -56,6 +56,10 @@ export function armarEdificio(B, o, op, D = B) {
   let yMin = b - 0.5;
   for (let i = 0; i < n; i++) { const a = hp[i], c2 = hp[(i + 1) % n]; yMin = Math.min(yMin, suelo(a[0], a[1]) - 0.4, suelo((a[0] + c2[0]) / 2, (a[1] + c2[1]) / 2) - 0.4); }
   const casa = uso === 'casa' || (uso !== 'bodega' && H < 6.5), bodega = uso === 'bodega';
+  /* el relleno de las manzanas del valle (mundo/tuberia/valle/rellenar.py, 30‑nov): bocetos simples, solo muros con la textura de
+     ventanas y techo, sin vanos de planta baja ni andén (se les dará vida después). Las casas que crecen piso por piso dejan la
+     plancha y las varillas al aire (remate: varillas) */
+  const boceto = o.altura_fuente === 'relleno', varillas = o.remate === 'varillas';
   let H0 = bodega ? Math.min(H - 0.6, 5.5) : casa ? 3.1 : H >= 10 ? 4.2 : 3.4;
   if (!bodega && H - H0 < 2.4) H0 = H;                    // sin espacio para otro piso: la planta baja es todo el muro
   const yP = b + H0, plano = !casa, pretil = plano ? (bodega ? 0.55 : 0.9) : 0, yT = y1 - pretil;
@@ -125,7 +129,7 @@ export function armarEdificio(B, o, op, D = B) {
     }
     per += l;
     /* la planta baja: vanos por crujías de unos 5 m (ninguna ventana): locales, portones, garajes y muros */
-    const alto = yP - piso; if (alto < 2.6 || l < 2.4) continue;
+    const alto = yP - piso; if (boceto || alto < 2.6 || l < 2.4) continue;
     const nb = Math.max(1, Math.round(l / (bodega ? 7 : 5.2))), w = l / nb;
     T = D;
     for (let k = 0; k < nb; k++) {
@@ -186,7 +190,7 @@ export function armarEdificio(B, o, op, D = B) {
   /* --- el andén alrededor (1,3 m y 12 cm de alto, con su sardinel), sobre el terreno: el edificio se asienta en la acera
      y no clavado en el pasto (pedido del autor del 29‑nov: «los terrenos más creíbles en la conexión con las casas y los
      edificios»). Va con los detalles: se dibuja de cerca y no proyecta sombra --- */
-  if (op.anden) {
+  if (op.anden && !boceto) {
     T = D;
     const A = 1.3, alto = 0.12, col = op.anden, cara = mezclar(op.anden, [0, 0, 0], 0.2);
     const sc = p => [p[0], p[1], Zs(p[2])];
@@ -216,7 +220,14 @@ export function armarEdificio(B, o, op, D = B) {
     if (!bodega && azar() < 0.7) caja(cx + (azar() - 0.5) * 3, cz + (azar() - 0.5) * 3, 1.7, 1.7, yR, 1.4, C.tanque);
     if (!bodega && H >= 15) caja(cx - 2, cz + 1.5, 3, 2.6, yR, 2.6, mezclar(pared, [0, 0, 0], 0.12));
     T = B;
-  } else { T = B; tejado(); }
+  } else if (varillas) { T = B; tapa(hp, y1, mezclar(C.piedra, [0.6, 0.6, 0.58], 0.5)); }   // la plancha, sin tejado
+  else { T = B; tejado(); }
+  /* las varillas al aire en las esquinas, esperando el siguiente piso (con los detalles: se dibujan de cerca) */
+  if (varillas) {
+    T = D; const yV = plano ? y1 - pretil + 0.1 : y1;
+    for (const p of hp) { const dx = cx - p[0], dz = cz - p[1], L = Math.hypot(dx, dz) || 1, k = Math.min(0.35, L * 0.3) / L; caja(p[0] + dx * k, p[1] + dz * k, 0.07, 0.07, yV, 0.95, C.metalOscuro); }
+    T = B;
+  }
 
   /* una caja alineada con el norte (tanques y cuartos de máquinas) */
   function caja(x, z, ax, az, y0, al, col) {
