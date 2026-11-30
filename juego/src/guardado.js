@@ -12,7 +12,8 @@ export const BASE = Object.freeze({
   ajustes: { palanca: 'flotante', tamano: 116, opacidad: 0.82, zurdo: false, sonido: true, menosMovimiento: false, calidad: 'auto', seguirSola: false, manejo: 'libre', escalaUi: 1, sensibilidadCamara: 1, invertirCamara: false, autoAlSubir: false, perspectiva: 'maqueta', hora: 'ciclo', clima: 'cambia' },
   hora: 7.5,   // la hora de Orbe (el día sigue donde quedó)
   pos: null, creado: 0,
-  aparcado: { id: '', mundo: '', x: 0, z: 0, rumbo: 0 },   // el vehículo dejado al bajarse (id vacío: ninguno; mundo vacío: en la mochila)
+  aparcado: { id: '', mundo: '', x: 0, z: 0, rumbo: 0 },
+  viajeLlegada: false,   // el viaje del mapa a un punto de la otra ciudad: al llegar, a la calle más cercana de ese punto   // el vehículo dejado al bajarse (id vacío: ninguno; mundo vacío: en la mochila)
   mundo: 'orbe', posValle: null,   // F3: el mundo donde quedó (orbe o valle) y el lugar en el valle; el progreso es uno solo
   valleVistos: [],                 // F3: lo que ya contaron el Señor Lugares, Gómez y Rosalba en el valle
   /* F3: el acto 1 en el valle: su versión (v; el acto de otra versión vuelve a empezar), el paso, las estaciones visitadas,

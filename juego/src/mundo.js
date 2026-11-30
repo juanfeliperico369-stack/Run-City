@@ -242,6 +242,15 @@ export class MundoOrbe {
     }
     return mejor;
   }
+  /* nadar (pedido del autor del 30‑nov: «físicas del agua»): el nivel del agua (el mar a −0,05 m; un río o una laguna, sobre el relieve)
+     y dónde se puede: en el agua de la tierra cargada, y en el mar cerca de la costa (no hasta el horizonte; el valle no tiene mar) */
+  nivelAgua(x, zs) { return this.enIsla(x, zs) ? this.altura(x, zs) + 0.15 : -0.05; }
+  puedeNadar(x, zs) {
+    if (this.enIsla(x, zs)) return true;
+    if (this.conMar === false) return false;
+    for (const [dx, dz] of [[220, 0], [-220, 0], [0, 220], [0, -220]]) if (this.enIsla(x + dx, zs + dz)) return true;
+    return false;
+  }
   agua(x, zs) {
     if (!this.enIsla(x, zs)) return true;
     const s = this.datos.get(this.idSector(x, zs)); if (!s) return false;

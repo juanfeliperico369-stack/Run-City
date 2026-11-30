@@ -6,7 +6,8 @@
    2. Bajarse y subirse: en la bici, «🚶» la deja estacionada en el mundo y en el guardado y el repartidor sigue a pie; junto
       a ella, «🚲» lo vuelve a subir.
    3. La libertad desde el principio: sin el prólogo, el mapa abre al instante, + lo acerca, arrastrar lo mueve y un toque marca;
-      «🚀 Ir aquí» deja al repartidor en la calle más cercana, y «✈ Ir al Valle de Aburrá», arriba, lleva al valle.
+      «🚀 Ir aquí» deja al repartidor en la calle más cercana; en la pestaña del valle, un toque marca dónde llegar y «✈ En avión»
+      muestra el viaje y llega a la calle más cercana de ese punto.
    Uso: node juego/pruebas/ruta1.mjs */
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -55,7 +56,7 @@ try {
      instante, + acerca, arrastrar lo mueve y un toque marca; «🚀 Ir aquí» lleva a la calle más cercana de ese punto, sin esperar la red */
   const antes = await E(); assert.equal(antes.mision.terminado, false, 'el prólogo sigue abierto');
   await p.locator('#b-gps').tap();
-  await p.waitForFunction(() => !!document.getElementById('gps-mapa') && !!document.getElementById('gps-viaje') && !!window.RUN_CITY.estado().gps.vista, null, { timeout: 5000 });
+  await p.waitForFunction(() => !!document.getElementById('gps-mapa') && !!document.getElementById('gps-mundo-valle') && !!window.RUN_CITY.estado().gps.vista, null, { timeout: 5000 });
   const v0 = (await E()).gps.vista;
   await p.locator('#gps-mas').tap();
   const v1 = (await E()).gps.vista; assert.ok(v1.mpp < v0.mpp * 0.8, '«+» acerca el mapa: ' + JSON.stringify([v0, v1]));
@@ -70,14 +71,23 @@ try {
   await p.waitForFunction(d => { const e = window.RUN_CITY.estado(); return !e.pausa && Math.hypot(e.x - d[0], e.z - d[1]) < 300; }, destino, { timeout: 120000 });
   const e3 = await E(); assert.ok(Math.hypot(e3.x - antes.x, e3.z - antes.z) > 50, 'el viaje del mapa lo movió');
   assert.ok(await p.evaluate(() => { const M = window.RUN_CITY._mundo, e = window.RUN_CITY.estado(); return M.sueloEn(e.x, e.z).tipo === 'via'; }), 'lo deja en la calle');
-  /* 3b. el vuelo al valle desde el mapa, y en el valle las calles tampoco tragan */
+  /* 3b. la otra ciudad desde el mapa: la pestaña del valle muestra su mapa, un toque marca dónde llegar, «✈ En avión» muestra el
+     viaje (se puede saltar) y se llega a la calle más cercana de ese punto */
   await p.locator('#b-gps').tap();
-  await p.waitForFunction(() => document.getElementById('gps-viaje'), null, { timeout: 60000 });
-  assert.equal(await p.locator('#gps-viaje').textContent(), '✈ Ir al Valle de Aburrá');
-  await p.locator('#gps-viaje').tap();
+  await p.locator('#gps-mundo-valle').tap();
+  await p.waitForFunction(() => window.RUN_CITY.estado().gps.mundoVista === 'valle' && !document.getElementById('gps-viajes').hidden && !!window.RUN_CITY.estado().gps.vista, null, { timeout: 30000 });
+  const cajaV = await p.locator('#gps-mapa').boundingBox();
+  await p.locator('#gps-mapa').tap({ position: { x: cajaV.width * 0.5, y: cajaV.height * 0.5 } });
+  assert.ok((await E()).gps.destinoOtro?.mundo === 'valle', 'el toque marca dónde llegar en el valle');
+  await p.locator('#gps-lugar').selectOption({ label: 'Barrio · La Candelaria' });
+  const marcado = (await E()).gps.destinoOtro; assert.equal(marcado.nombre, 'La Candelaria', 'la lista también elige dónde llegar');
+  await p.locator('#gps-avion').tap();
+  await p.waitForFunction(() => !!document.getElementById('viaje'), null, { timeout: 10000 });
+  await p.locator('#viaje-saltar').tap();
   await p.waitForURL(/mundo=valle/, { timeout: 30000 }); await listo();
-  assert.equal((await E()).mundo, 'valle');
+  const ev = await E(); assert.equal(ev.mundo, 'valle');
+  assert.ok(Math.hypot(ev.x - marcado.p[0], ev.z - marcado.p[1]) < 450, 'llega cerca del punto elegido: ' + JSON.stringify([Math.round(ev.x), Math.round(ev.z), marcado.p]));
   const t2 = await sinTragar(); assert.ok(t2.n > 100, 'hay vías del valle cargadas'); assert.equal(t2.cuantos, 0, 'vías que tragan en el valle: ' + t2.malos.join('; '));
   assert.deepEqual(errores, [], 'sin errores');
-  console.log(`✓ la ruta 1: las calles no tragan (${t1.n} tramos en Orbe II, ${t1.arriba} con la vía sobre el relieve; ${t2.n} en el valle, ${t2.arriba} sobre el relieve), bajarse y subirse a la bici (dejada en el mundo y en el guardado), y sin el prólogo el mapa que se acerca, se arrastra y marca con un toque, «🚀 Ir aquí» y «✈ Ir al Valle de Aburrá»`);
+  console.log(`✓ la ruta 1: las calles no tragan (${t1.n} tramos en Orbe II, ${t1.arriba} con la vía sobre el relieve; ${t2.n} en el valle, ${t2.arriba} sobre el relieve), bajarse y subirse a la bici (dejada en el mundo y en el guardado), y sin el prólogo el mapa que se acerca, se arrastra y marca con un toque, «🚀 Ir aquí», y el viaje en avión al punto elegido del valle desde la pestaña de la ciudad`);
 } finally { await nav.close(); await srv.cerrar(); }

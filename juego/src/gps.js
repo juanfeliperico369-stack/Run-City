@@ -1,113 +1,154 @@
 import {RedGPS,progreso,instruccion,rutaRestante} from './gps-red.js';
-const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const ESCALAS=[10,20,50,100,200,500,1000,2000,5000];
+/* colores del mapa grande: un mapa de verdad, claro, como los de papel (pedido del autor del 30‑nov: «evita hacer el mapa por cuadrados,
+   haz un mapa de verdad, con un buen diseño») */
+const C={mar:['#a9d5ee','#8cc3e3'],tierra:'#efe9dc',orilla:'#9ccbe6',barrios:['#ece5d4','#e9e2cf','#eee8da','#e6dfcc'],barrioBorde:'rgba(140,126,100,0.28)',parque:'#c7e1b1',parqueBorde:'#a8cc8f',agua:'#8fc8ea',edificio:'#ddd4c4',edificioBorde:'#c6bba7',
+ local:['#cfc6b5','#ffffff'],avenida:['#dfac4d','#ffe39b'],carretera:['#d38c33','#fcc56f'],puente:['#8d939c','#ffffff'],ruta:['#ffffff','#2c7be5'],tinta:'#3d362c',halo:'rgba(255,253,246,0.92)'};
+const mismoMundo=(a,b)=>a===b;
+/* suaviza un polígono (Chaikin, dos pasadas): los barrios vienen de una rejilla de 80 m y se verían a escalones */
+const suave=pts=>{let p=pts;for(let k=0;k<2;k++){const q=[];for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];q.push([a[0]*0.75+b[0]*0.25,a[1]*0.75+b[1]*0.25],[a[0]*0.25+b[0]*0.75,a[1]*0.25+b[1]*0.75]);}p=q;}return p;};
+const barriosDe=ind=>(ind?.barrios||[]).filter(b=>b.poligono&&b.poligono.length>2).map((b,i)=>({id:b.id,nombre:b.nombre,poligono:suave(b.poligono),c:[b.poligono.reduce((s,p)=>s+p[0],0)/b.poligono.length,b.poligono.reduce((s,p)=>s+p[1],0)/b.poligono.length],tinte:i%4}));
 /* el GPS: el botón «Mapa», el mapa grande y el minimapa de navegación.
-   El mapa grande (pedido del autor del 30‑nov: «el mapa no deja acercarse ni moverse, ni teletransportarse ni cambiar de ciudad»):
-   - abre al instante, centrado en el repartidor, con las calles ya cargadas por el juego; la red completa (para «Seguir ruta» y la
-     lista de lugares con calle) llega después, sin bloquear nada;
-   - se mueve arrastrando con un dedo, se acerca pellizcando con dos (o con + y −, o la rueda del ratón) y ◎ vuelve al repartidor;
-   - un toque marca el punto; «🚀 Ir aquí» viaja a la calle más cercana de ese punto (lo resuelve el juego con irAqui);
-   - el viaje a la otra ciudad (viaje) va arriba, a la vista. */
+   El mapa grande (pedidos del autor del 30‑nov):
+   - abre al instante, centrado en el repartidor, con las calles que el juego ya cargó; la red completa llega después;
+   - se arrastra con un dedo, se acerca pellizcando, con + y − o la rueda; ◎ vuelve al repartidor; un toque marca;
+   - «🚀 Ir aquí» viaja a la calle más cercana del punto (irAqui);
+   - arriba se elige la ciudad (Orbe o el Valle de Aburrá): se ve su mapa, se toca a dónde llegar y se viaja «✈ en avión» o
+     «⛴ en barco», viendo el viaje (viajarA), sin ir antes al aeropuerto ni al puerto. */
 export class GPS{
- constructor({indice,base,hud,posicion,pausar}){
-  Object.assign(this,{indice,base,hud,posicion,pausar});this.red=null;this.destino=null;this.ruta=null;this.reloj=0;this.recalculos=0;this.mensaje='';this.activo=false;this.avance=null;this.guia=null;this.restante=null;this.vista=null;
+ constructor({indice,base,hud,posicion,pausar,mundos=null,mundoActual='aqui'}){
+  Object.assign(this,{indice,base,hud,posicion,pausar,mundos,mundoActual});this.red=null;this.destino=null;this.destinoOtro=null;this.ruta=null;this.reloj=0;this.recalculos=0;this.mensaje='';this.activo=false;this.avance=null;this.guia=null;this.restante=null;
+  this.porMundo=new Map();const W=this._datos(mundoActual);W.indice=indice;W.base=base;W.barrios=barriosDe(indice);this.barrios=W.barrios;this.mundoVista=mundoActual;
   const el=document.createElement('button');el.id='b-gps';el.className='b48';el.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span>Mapa</span>';el.setAttribute('aria-label','Abrir mapa y GPS');document.getElementById('hud').append(el);el.onclick=()=>this.abrir();
   this.el=el;const mini=document.createElement('div');mini.id='gps-mini';mini.hidden=true;mini.innerHTML='<canvas width="170" height="108" aria-label="Minimapa de navegación"></canvas><span></span>';document.getElementById('hud').append(mini);this.mini=mini;this.mapaMini=mini.querySelector('canvas');this.label=mini.querySelector('span');
-  /* los barrios del índice, con su centro, para dibujarlos y elegirlos sin esperar la red */
-  this.barrios=(indice.barrios||[]).filter(b=>b.poligono&&b.poligono.length>2).map(b=>({id:b.id,nombre:b.nombre,poligono:b.poligono,c:[b.poligono.reduce((s,p)=>s+p[0],0)/b.poligono.length,b.poligono.reduce((s,p)=>s+p[1],0)/b.poligono.length]}));
  }
- /* la red de calles de todos los sectores (12 a la vez): para las rutas y los lugares con calle */
- async cargar(){
-  if(this.red)return this.red;if(this.promesa)return this.promesa;
-  this.promesa=(async()=>{const ss=[],S=this.indice.sectores;for(let i=0;i<S.length;i+=12){const lote=await Promise.all(S.slice(i,i+12).map(async s=>{const r=await fetch(this.base+s.url);if(!r.ok)throw Error('Sector '+s.id);const d=await r.json();return {hitos:(d.hitos||[]).map(({id,nombre,posicion})=>({id,nombre,posicion})),tramos:(d.tramos||[]).filter(t=>t.red==='vial').map(({id,desde,hasta,puntos,red,nivel,sentido,oneway,ancho_m})=>({id,desde,hasta,puntos,red,nivel,sentido,oneway,ancho_m}))};}));ss.push(...lote);}return this.red=new RedGPS(ss);})().catch(e=>{this.promesa=null;throw e;});return this.promesa;
+ _datos(id){let W=this.porMundo.get(id);if(W)return W;const m=this.mundos?.find(m=>m.id===id);W={id,nombre:m?.nombre||'',icono:m?.icono||'',base:m?.base||null,indice:null,red:null,promesa:null,barrios:[],agua:[],parques:[],vista:null};this.porMundo.set(id,W);return W;}
+ async _indice(W){if(W.indice)return W.indice;const r=await fetch(W.base+'indice.json');if(!r.ok)throw Error('Índice de '+W.id);W.indice=await r.json();W.barrios=barriosDe(W.indice);return W.indice;}
+ /* la red de calles de todos los sectores de un mundo (12 a la vez): las rutas, los lugares con calle, el agua y los parques */
+ async cargar(W=this._datos(this.mundoActual)){
+  if(W.red)return W.red;if(W.promesa)return W.promesa;
+  W.promesa=(async()=>{const ind=await this._indice(W),ss=[],S=ind.sectores;for(let i=0;i<S.length;i+=12){const lote=await Promise.all(S.slice(i,i+12).map(async s=>{const r=await fetch(W.base+s.url);if(!r.ok)throw Error('Sector '+s.id);const d=await r.json();
+    for(const h of d.hitos||[])if(h.tipo==='parque'&&h.poligono)W.parques.push(h.poligono);
+    for(const a of d.agua||[]){if(a.tipo==='laguna'&&a.poligono)W.agua.push({poligono:a.poligono});else if(a.puntos)W.agua.push({puntos:a.puntos.map(p=>[p[0],p[1]]),ancho:a.ancho_m||Math.max(...a.puntos.map(p=>p[3]||0))||8});}
+    return {hitos:(d.hitos||[]).map(({id,nombre,posicion})=>({id,nombre,posicion})),tramos:(d.tramos||[]).filter(t=>t.red==='vial').map(({id,desde,hasta,puntos,red,nivel,sentido,oneway,ancho_m,tipo})=>({id,desde,hasta,puntos,red,nivel,sentido,oneway,ancho_m,tipo}))};}));ss.push(...lote);}
+   W.red=new RedGPS(ss);if(W.id===this.mundoActual)this.red=W.red;return W.red;})().catch(e=>{W.promesa=null;throw e;});return W.promesa;
  }
  marcar(p,nombre='Punto del mapa'){this.tRecalculo=0;this.entroRuta=false;this.avance=null;this.guia=null;this.destino={p,nombre};this._rutear();return this.activo;}
  _rutear(){if(!this.destino)return;this.ruta=this.red?this.red.ruta(this.posicion(),this.destino.p):null;this.activo=!!this.ruta;this.restante=this.ruta?this.ruta.metros:null;this.mensaje=this.ruta?'Ruta lista':this.red?'No hay conexión vial próxima':'Cargando la red de calles…';}
  cancelar(){this.destino=null;this.ruta=null;this.activo=false;this.avance=null;this.guia=null;this.restante=null;this.mini.hidden=true;this.mensaje='';}
  async abrir(){
   if(this.bloqueado?.()||this.hud.panelAbierto)return;
-  this.pausar(true);
-  const titulo=this.titulo||'Mapa de Orbe';
-  const panel=this.hud.abrirPanel(titulo,'<div class="lista">'
-   +(this.viaje?'<button id="gps-viaje" class="b48">'+this.viaje.texto+'</button>':'')
+  this.pausar(true);this.mundoVista=this.mundoActual;this.destinoOtro=null;
+  const varios=(this.mundos?.length||0)>1;
+  const panel=this.hud.abrirPanel('Mapa','<div class="lista">'
+   +(varios?'<div class="gps-mundos" role="tablist" aria-label="Elige la ciudad">'+this.mundos.map(m=>'<button role="tab" id="gps-mundo-'+m.id+'" class="b48" data-mundo="'+m.id+'">'+m.icono+' '+m.nombre+'</button>').join('')+'</div>':'')
    +'<p id="gps-estado"></p>'
-   +'<div id="gps-marco"><canvas id="gps-mapa" aria-label="'+titulo+': arrastra para moverte, pellizca para acercarte y toca para marcar"></canvas>'
+   +'<div id="gps-marco"><canvas id="gps-mapa" aria-label="Mapa: arrastra para moverte, pellizca para acercarte y toca para marcar"></canvas>'
    +'<div class="gps-zoom"><button id="gps-mas" class="b48" aria-label="Acercar">+</button><button id="gps-menos" class="b48" aria-label="Alejar">−</button><button id="gps-yo" class="b48" aria-label="Centrar en mí">◎</button></div></div>'
-   +'<label>Lugar <select id="gps-lugar"><option value="">Selecciona un lugar</option></select></label>'
+   +'<label>Lugar <select id="gps-lugar"></select></label>'
    +(this.irAqui?'<button id="gps-saltar" class="b56 primario" disabled>🚀 Ir aquí</button>':'')
-   +'<div class="gps-fila"><button id="gps-ir" class="b48" disabled>Seguir ruta</button><button id="gps-cancelar" class="b48">Quitar destino</button></div></div>',()=>this.pausar(false));
-  const $=s=>panel.querySelector(s),mapa=$('#gps-mapa'),estado=$('#gps-estado'),sel=$('#gps-lugar'),ir=$('#gps-ir'),saltar=$('#gps-saltar'),viaje=$('#gps-viaje');
-  if(viaje)viaje.onclick=()=>{this.hud.alCerrarPanel=null;this.hud.cerrarPanel();this.viaje.accion();};
-  /* la vista: centro en el mundo y metros por píxel de pantalla */
-  const dpr=Math.min(2,devicePixelRatio||1),L=this.indice.limites,yo=this.posicion();
-  if(!this.vista)this.vista={cx:yo[0],cz:yo[1],mpp:2.4};else{this.vista.cx=yo[0];this.vista.cz=yo[1];}
-  const V=this.vista,MIN=0.35,max=()=>Math.max((L[2]-L[0])/(mapa.clientWidth||300),(L[3]-L[1])/(mapa.clientHeight||200))*1.15;
-  this.vias=this.viasCargadas?.()||[];
-  const pintar=()=>{const r=mapa.getBoundingClientRect(),w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);if(w>0&&h>0&&(mapa.width!==w||mapa.height!==h)){mapa.width=w;mapa.height=h;}this.pintarMapa(mapa,V,dpr);};
-  const aMundo=(px,py)=>{const r=mapa.getBoundingClientRect();return [V.cx+(px-r.left-r.width/2)*V.mpp,V.cz-(py-r.top-r.height/2)*V.mpp];};
-  const zoom=(f,px,py)=>{const r=mapa.getBoundingClientRect();if(px===undefined){px=r.left+r.width/2;py=r.top+r.height/2;}const a=aMundo(px,py);V.mpp=Math.min(max(),Math.max(MIN,V.mpp*f));const b=aMundo(px,py);V.cx+=a[0]-b[0];V.cz+=a[1]-b[1];pintar();};
-  const actualizar=()=>{pintar();estado.textContent=this.destino?this.destino.nombre+(this.ruta?' · '+Math.round(this.ruta.metros)+' m por calles':this.red?' · sin ruta por calles: usa «Ir aquí»':''):'Arrastra para moverte, pellizca o usa + y − para acercarte, y toca un punto.';ir.disabled=!this.activo;if(saltar)saltar.disabled=!this.destino;};
+   +'<div class="gps-fila" id="gps-aqui"><button id="gps-ir" class="b48" disabled>Seguir ruta</button><button id="gps-cancelar" class="b48">Quitar destino</button></div>'
+   +(varios&&this.viajarA?'<div class="gps-fila" id="gps-viajes" hidden><button id="gps-avion" class="b56 primario">✈ En avión</button><button id="gps-barco" class="b56 primario">⛴ En barco</button></div>':'')
+   +'</div>',()=>this.pausar(false));
+  const $=s=>panel.querySelector(s),mapa=$('#gps-mapa'),estado=$('#gps-estado'),sel=$('#gps-lugar'),ir=$('#gps-ir'),saltar=$('#gps-saltar'),viajes=$('#gps-viajes'),aqui=$('#gps-aqui');
+  const dpr=Math.min(2,devicePixelRatio||1),MIN=0.35;
+  /* la vista de cada ciudad: la propia, centrada en el repartidor; la otra, entera (sus barrios se ven de una vez) */
+  const W=()=>this._datos(this.mundoVista),V=()=>{const w=W();if(!w.vista){if(mismoMundo(w.id,this.mundoActual)){const p=this.posicion();w.vista={cx:p[0],cz:p[1],mpp:2.4};}else{const L=w.indice.limites;w.vista={cx:(L[0]+L[2])/2,cz:(L[1]+L[3])/2,mpp:max()};}}return w.vista;};
+  const max=()=>{const L=W().indice.limites;return Math.max((L[2]-L[0])/(mapa.clientWidth||300),(L[3]-L[1])/(mapa.clientHeight||200))*1.15;};
+  { const w=this._datos(this.mundoActual),yo=this.posicion();if(w.vista){w.vista.cx=yo[0];w.vista.cz=yo[1];} }
+  this.capas=this.capasCargadas?.()||{vias:[],edificios:[],parques:[],agua:[]};
+  const pintar=()=>{if(!W().indice)return;const r=mapa.getBoundingClientRect(),w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);if(w>0&&h>0&&(mapa.width!==w||mapa.height!==h)){mapa.width=w;mapa.height=h;}this.pintarMapa(mapa,V(),dpr,W());};
+  const aMundo=(px,py)=>{const r=mapa.getBoundingClientRect(),v=V();return [v.cx+(px-r.left-r.width/2)*v.mpp,v.cz-(py-r.top-r.height/2)*v.mpp];};
+  const zoom=(f,px,py)=>{const r=mapa.getBoundingClientRect(),v=V();if(px===undefined){px=r.left+r.width/2;py=r.top+r.height/2;}const a=aMundo(px,py);v.mpp=Math.min(max(),Math.max(MIN,v.mpp*f));const b=aMundo(px,py);v.cx+=a[0]-b[0];v.cz+=a[1]-b[1];pintar();};
+  const aqui_=()=>mismoMundo(this.mundoVista,this.mundoActual);
+  const actualizar=()=>{
+   pintar();const w=W();
+   for(const b of panel.querySelectorAll('[data-mundo]')){const on=b.dataset.mundo===this.mundoVista;b.classList.toggle('activo',on);b.setAttribute('aria-selected',on?'true':'false');}
+   if(saltar)saltar.hidden=!aqui_();aqui.hidden=!aqui_();if(viajes)viajes.hidden=aqui_();
+   if(aqui_()){estado.textContent=this.destino?this.destino.nombre+(this.ruta?' · '+Math.round(this.ruta.metros)+' m por calles':this.red?' · sin ruta por calles: usa «Ir aquí»':''):'Arrastra para moverte, pellizca o usa + y − para acercarte, y toca un punto.';ir.disabled=!this.activo;if(saltar)saltar.disabled=!this.destino;}
+   else estado.textContent=(this.destinoOtro?'Llegas a '+this.destinoOtro.nombre:'Toca a dónde quieres llegar en '+w.nombre+', o viaja a la llegada')+': elige avión o barco y mira el viaje.';
+  };
+  /* la lista de lugares del mundo que se ve: los barrios ya; los lugares con calle cuando llega su red */
+  const llenar=()=>{const w=W();sel.innerHTML='';const op=(v,t)=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.append(o);};op('','Selecciona un lugar');
+   for(const b of [...w.barrios].sort((a,b)=>a.nombre.localeCompare(b.nombre,'es-CO')))if(!sel.querySelector('option[value="barrio:'+b.id+'"]'))op('barrio:'+b.id,'Barrio · '+b.nombre);
+   if(w.red){if(!w.conectados)w.conectados=w.red.hitos.filter(h=>{const c=w.red.cerca(h.p);return c&&c.m<=80;}).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es-CO'));for(const h of w.conectados)op(h.id,h.nombre);}};
+  sel.onchange=()=>{const v=sel.value,w=W();let h=null;if(v.startsWith('barrio:')){const b=w.barrios.find(b=>'barrio:'+b.id===v);if(b)h={p:b.c,nombre:b.nombre};}else{const x=w.red&&w.red.hitos.find(x=>x.id===v);if(x)h={p:x.p,nombre:x.nombre};}
+   if(!h)return;if(aqui_())this.marcar(h.p,h.nombre);else this.destinoOtro={mundo:w.id,p:h.p,nombre:h.nombre};const vv=V();vv.cx=h.p[0];vv.cz=h.p[1];actualizar();};
+  const traerRed=w=>{this.cargar(w).then(()=>{if(!mapa.isConnected)return;if(w.id===this.mundoActual)this._rutear();if(w.id===this.mundoVista){const val=sel.value;llenar();sel.value=val;if(aqui_()&&this.destino&&w.conectados){const act=w.conectados.find(h=>h.nombre===this.destino.nombre);if(act)sel.value=act.id;}}actualizar();}).catch(()=>{if(mapa.isConnected&&w.id===this.mundoVista)estado.textContent='La red de calles no cargó: el mapa y los viajes siguen sirviendo.';});};
+  const verMundo=async id=>{this.mundoVista=id;const w=W();try{await this._indice(w);}catch(e){estado.textContent='No se pudo abrir el mapa de '+w.nombre+'.';return;}if(!mapa.isConnected)return;llenar();actualizar();traerRed(w);};
+  for(const b of panel.querySelectorAll('[data-mundo]'))b.onclick=()=>verMundo(b.dataset.mundo);
   /* los gestos: un dedo mueve, dos acercan (alrededor del punto medio), un toque sin moverse marca */
   const dedos=new Map();let gesto=null;
-  const empezar=movio=>{gesto={inicio:[...dedos.values()].map(p=>({...p})),cx:V.cx,cz:V.cz,mpp:V.mpp,movio};};
+  const empezar=movio=>{const v=V();gesto={inicio:[...dedos.values()].map(p=>({...p})),cx:v.cx,cz:v.cz,mpp:v.mpp,movio};};
   mapa.onpointerdown=e=>{try{mapa.setPointerCapture(e.pointerId);}catch(err){}dedos.set(e.pointerId,{x:e.clientX,y:e.clientY});empezar(dedos.size>1);};
   mapa.onpointermove=e=>{
-   if(!dedos.has(e.pointerId)||!gesto)return;dedos.set(e.pointerId,{x:e.clientX,y:e.clientY});const ps=[...dedos.values()],r=mapa.getBoundingClientRect();
-   if(ps.length===1&&gesto.inicio.length===1){const dx=ps[0].x-gesto.inicio[0].x,dy=ps[0].y-gesto.inicio[0].y;if(Math.hypot(dx,dy)>7)gesto.movio=true;if(gesto.movio){V.cx=gesto.cx-dx*V.mpp;V.cz=gesto.cz+dy*V.mpp;pintar();}}
+   if(!dedos.has(e.pointerId)||!gesto)return;dedos.set(e.pointerId,{x:e.clientX,y:e.clientY});const ps=[...dedos.values()],r=mapa.getBoundingClientRect(),v=V();
+   if(ps.length===1&&gesto.inicio.length===1){const dx=ps[0].x-gesto.inicio[0].x,dy=ps[0].y-gesto.inicio[0].y;if(Math.hypot(dx,dy)>7)gesto.movio=true;if(gesto.movio){v.cx=gesto.cx-dx*v.mpp;v.cz=gesto.cz+dy*v.mpp;pintar();}}
    else if(ps.length>=2&&gesto.inicio.length>=2){
     const [a0,b0]=gesto.inicio,d0=Math.hypot(a0.x-b0.x,a0.y-b0.y)||1,d1=Math.hypot(ps[0].x-ps[1].x,ps[0].y-ps[1].y)||1,m0={x:(a0.x+b0.x)/2,y:(a0.y+b0.y)/2},m1={x:(ps[0].x+ps[1].x)/2,y:(ps[0].y+ps[1].y)/2};
     const wx=gesto.cx+(m0.x-r.left-r.width/2)*gesto.mpp,wz=gesto.cz-(m0.y-r.top-r.height/2)*gesto.mpp;
-    V.mpp=Math.min(max(),Math.max(MIN,gesto.mpp*d0/d1));V.cx=wx-(m1.x-r.left-r.width/2)*V.mpp;V.cz=wz+(m1.y-r.top-r.height/2)*V.mpp;gesto.movio=true;pintar();
+    v.mpp=Math.min(max(),Math.max(MIN,gesto.mpp*d0/d1));v.cx=wx-(m1.x-r.left-r.width/2)*v.mpp;v.cz=wz+(m1.y-r.top-r.height/2)*v.mpp;gesto.movio=true;pintar();
    }
   };
   const soltar=e=>{if(!dedos.has(e.pointerId))return;const era=gesto;dedos.delete(e.pointerId);
-   if(era&&!era.movio&&!dedos.size&&e.type==='pointerup'){this.marcar(aMundo(e.clientX,e.clientY));actualizar();}
+   if(era&&!era.movio&&!dedos.size&&e.type==='pointerup'){const p=aMundo(e.clientX,e.clientY);if(aqui_())this.marcar(p);else this.destinoOtro={mundo:this.mundoVista,p,nombre:'el punto marcado'};actualizar();}
    if(dedos.size)empezar(true);else gesto=null;};
   mapa.onpointerup=soltar;mapa.onpointercancel=soltar;
   mapa.onwheel=e=>{e.preventDefault();zoom(e.deltaY>0?1.25:0.8,e.clientX,e.clientY);};
   $('#gps-mas').onclick=()=>zoom(0.6);$('#gps-menos').onclick=()=>zoom(1/0.6);
-  $('#gps-yo').onclick=()=>{const p=this.posicion();V.cx=p[0];V.cz=p[1];pintar();};
-  /* la lista de lugares: los barrios ya; los lugares con calle cuando llega la red */
-  const opcion=(v,t)=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.append(o);};
-  for(const b of [...this.barrios].sort((a,b)=>a.nombre.localeCompare(b.nombre,'es-CO')))if(!sel.querySelector('option[value="barrio:'+b.id+'"]'))opcion('barrio:'+b.id,'Barrio · '+b.nombre);
-  sel.onchange=()=>{const v=sel.value;let h=null;if(v.startsWith('barrio:')){const b=this.barrios.find(b=>'barrio:'+b.id===v);if(b)h={p:b.c,nombre:b.nombre};}else{const x=this.red&&this.red.hitos.find(x=>x.id===v);if(x)h={p:x.p,nombre:x.nombre};}
-   if(h){this.marcar(h.p,h.nombre);V.cx=h.p[0];V.cz=h.p[1];actualizar();}};
+  $('#gps-yo').onclick=()=>{if(!aqui_()){verMundo(this.mundoActual);return;}const p=this.posicion(),v=V();v.cx=p[0];v.cz=p[1];pintar();};
   /* «🚀 Ir aquí»: el juego carga el lugar y deja al repartidor en la calle más cercana del punto (no espera la red) */
   if(saltar)saltar.onclick=()=>{if(!this.destino)return;const {p,nombre}=this.destino;this.cancelar();this.hud.alCerrarPanel=null;this.hud.cerrarPanel();this.irAqui(p,nombre);};
+  const viajar=modo=>{const w=W(),d=this.destinoOtro;this.hud.alCerrarPanel=null;this.hud.cerrarPanel();this.viajarA({mundo:w.id,punto:d?d.p:null,nombre:d?d.nombre:'',modo});};
+  if(viajes){$('#gps-avion').onclick=()=>viajar('avion');$('#gps-barco').onclick=()=>viajar('barco');}
   ir.onclick=()=>this.hud.cerrarPanel();$('#gps-cancelar').onclick=()=>{this.cancelar();actualizar();};
-  actualizar();requestAnimationFrame(()=>{if(mapa.isConnected)actualizar();});
-  try{await this.cargar();if(!mapa.isConnected)return;
-   if(!this._conectados)this._conectados=this.red.hitos.filter(h=>{const c=this.red.cerca(h.p);return c&&c.m<=80;}).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es-CO'));
-   for(const h of this._conectados)opcion(h.id,h.nombre);
-   if(this.destino){this._rutear();const act=this._conectados.find(h=>h.nombre===this.destino.nombre);if(act)sel.value=act.id;}
-   actualizar();
-  }catch(e){if(mapa.isConnected)estado.textContent='La red de calles no cargó: el mapa y «Ir aquí» siguen sirviendo.';}
+  llenar();actualizar();requestAnimationFrame(()=>{if(mapa.isConnected)actualizar();});
+  traerRed(this._datos(this.mundoActual));
  }
- /* el mapa grande con la vista V: el mar, la costa, los barrios, las calles, la ruta, el destino, el repartidor y la escala */
- pintarMapa(c,V,dpr){
+ /* el mapa grande del mundo W con la vista V: tierra y mar (o solo tierra en el valle), los barrios, los parques, el agua, los
+    edificios (de cerca), las calles por jerarquía, la ruta, el destino, el repartidor, los nombres, la brújula y la escala */
+ pintarMapa(c,V,dpr,W){
   const ctx=c.getContext('2d'),w=c.width,h=c.height,k=dpr/V.mpp,X=x=>w/2+(x-V.cx)*k,Y=z=>h/2-(z-V.cz)*k;
   const ancho=w/k,alto=h/k,x0=V.cx-ancho/2,x1=V.cx+ancho/2,z0=V.cz-alto/2,z1=V.cz+alto/2;
-  const ve=t=>{let b=t._caja;if(!b){b=t._caja=[Infinity,Infinity,-Infinity,-Infinity];for(const p of t.puntos){if(p[0]<b[0])b[0]=p[0];if(p[1]<b[1])b[1]=p[1];if(p[0]>b[2])b[2]=p[0];if(p[1]>b[3])b[3]=p[1];}}return b[2]>=x0&&b[0]<=x1&&b[3]>=z0&&b[1]<=z1;};
-  const trazo=(pts,color,grosor)=>{if(pts.length<2)return;ctx.beginPath();for(let i=0;i<pts.length;i++){const v=pts[i];i?ctx.lineTo(X(v[0]),Y(v[1])):ctx.moveTo(X(v[0]),Y(v[1]));}ctx.strokeStyle=color;ctx.lineWidth=grosor;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();};
-  const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,'#102636');g.addColorStop(1,'#18364a');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
-  const costa=this.indice.costa;
-  if(costa?.length){ctx.beginPath();costa.forEach((v,i)=>i?ctx.lineTo(X(v[0]),Y(v[1])):ctx.moveTo(X(v[0]),Y(v[1])));ctx.closePath();ctx.fillStyle='#3b5552';ctx.fill();ctx.strokeStyle='#7cb4bd';ctx.lineWidth=2*dpr;ctx.stroke();}
-  for(const b of this.barrios){ctx.beginPath();b.poligono.forEach((v,i)=>i?ctx.lineTo(X(v[0]),Y(v[1])):ctx.moveTo(X(v[0]),Y(v[1])));ctx.closePath();ctx.strokeStyle='rgba(208,226,214,0.22)';ctx.lineWidth=1*dpr;ctx.stroke();}
-  const tramos=this.red?this.red.tramos:this.vias||[];
-  for(const t of tramos){if(!ve(t))continue;const an=Math.min(9*dpr,Math.max(1.1*dpr,(t.ancho_m||7)*k*0.8));trazo(t.puntos,t.nivel>=1?'#d2e3e8':'#9fb3be',an);}
-  if(V.mpp<4){ctx.font='700 '+Math.round(11*dpr)+'px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
-   for(const b of this.barrios){const px=X(b.c[0]),py=Y(b.c[1]);if(px<0||px>w||py<0||py>h)continue;ctx.lineWidth=3*dpr;ctx.strokeStyle='rgba(15,24,34,0.85)';ctx.strokeText(b.nombre,px,py);ctx.fillStyle='#f3efe0';ctx.fillText(b.nombre,px,py);}}
-  if(this.ruta){const pts=this.ruta.puntos;trazo(pts,'#111c24',8*dpr);trazo(pts,'#ffcf57',4.6*dpr);trazo(pts,'#fff6d1',1.4*dpr);}
-  const dot=(v,col,r)=>{ctx.beginPath();ctx.arc(X(v[0]),Y(v[1]),r*dpr,0,Math.PI*2);ctx.fillStyle=col;ctx.fill();};
-  if(this.destino){const dp=this.ruta?.destino||this.destino.p;ctx.beginPath();ctx.arc(X(dp[0]),Y(dp[1]),11*dpr,0,Math.PI*2);ctx.strokeStyle='rgba(255,207,87,0.75)';ctx.lineWidth=2.5*dpr;ctx.stroke();dot(this.destino.p,'#f5e4aa',3.2);dot(dp,'#ffcf57',6);dot(dp,'#c4452b',2.6);}
-  const p=this.posicion();ctx.save();ctx.translate(X(p[0]),Y(p[1]));ctx.rotate(this.rumbo?.()||0);ctx.scale(dpr,dpr);
-  ctx.beginPath();ctx.arc(0,0,12,0,Math.PI*2);ctx.fillStyle='rgba(114,216,255,0.22)';ctx.fill();
-  ctx.beginPath();ctx.moveTo(0,-10);ctx.lineTo(-6,7);ctx.lineTo(0,3.5);ctx.lineTo(6,7);ctx.closePath();ctx.fillStyle='#72d8ff';ctx.fill();ctx.strokeStyle='#0d1f2b';ctx.lineWidth=1.8;ctx.stroke();ctx.restore();
+  const caja=(o,pts)=>{let b=o._caja;if(!b){b=o._caja=[Infinity,Infinity,-Infinity,-Infinity];for(const p of pts){if(p[0]<b[0])b[0]=p[0];if(p[1]<b[1])b[1]=p[1];if(p[0]>b[2])b[2]=p[0];if(p[1]>b[3])b[3]=p[1];}}return b[2]>=x0&&b[0]<=x1&&b[3]>=z0&&b[1]<=z1;};
+  const camino=(pts,cerrar)=>{ctx.beginPath();for(let i=0;i<pts.length;i++){const v=pts[i];i?ctx.lineTo(X(v[0]),Y(v[1])):ctx.moveTo(X(v[0]),Y(v[1]));}if(cerrar)ctx.closePath();};
+  const trazo=(pts,color,grosor)=>{if(pts.length<2)return;camino(pts,false);ctx.strokeStyle=color;ctx.lineWidth=grosor;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();};
+  const aqui=mismoMundo(W.id,this.mundoActual),valle=W.indice.tipo==='valle';
+  /* la tierra y el mar: el valle es todo tierra (su zona craqueada no se dibuja: no hay cuadros); Orbe es una isla con su costa */
+  if(valle){ctx.fillStyle=C.tierra;ctx.fillRect(0,0,w,h);}
+  else{const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,C.mar[0]);g.addColorStop(1,C.mar[1]);ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+   const costa=W.indice.costa;if(costa?.length){camino(costa,true);ctx.fillStyle=C.tierra;ctx.fill();ctx.strokeStyle=C.orilla;ctx.lineWidth=3*dpr;ctx.stroke();}}
+  for(const b of W.barrios){if(!caja(b,b.poligono))continue;camino(b.poligono,true);ctx.fillStyle=C.barrios[b.tinte];ctx.fill();ctx.strokeStyle=C.barrioBorde;ctx.lineWidth=1*dpr;ctx.stroke();}
+  const parques=W.red?W.parques:aqui?this.capas.parques:[];
+  for(const p of parques){if(!caja(p,p))continue;camino(p,true);ctx.fillStyle=C.parque;ctx.fill();ctx.strokeStyle=C.parqueBorde;ctx.lineWidth=1*dpr;ctx.stroke();}
+  const agua=W.red?W.agua:aqui?this.capas.agua:[];
+  for(const a of agua){if(a.poligono){if(!caja(a,a.poligono))continue;camino(a.poligono,true);ctx.fillStyle=C.agua;ctx.fill();}else if(caja(a,a.puntos))trazo(a.puntos,C.agua,Math.max(2*dpr,a.ancho*k));}
+  if(aqui&&V.mpp<1.6)for(const e of this.capas.edificios){if(!caja(e,e))continue;camino(e,true);ctx.fillStyle=C.edificio;ctx.fill();if(V.mpp<0.9){ctx.strokeStyle=C.edificioBorde;ctx.lineWidth=1*dpr;ctx.stroke();}}
+  /* las calles: primero los bordes y luego el relleno, de las locales a las carreteras; los puentes encima */
+  const tramos=(W.red?W.red.tramos:aqui?this.capas.vias:[]).filter(t=>caja(t,t.puntos));
+  const clase=t=>t.nivel>=1?'puente':t.tipo==='carretera'?'carretera':t.tipo==='avenida'?'avenida':'local';
+  const anchoDe=t=>Math.min(14*dpr,Math.max((clase(t)==='local'?1.3:2.2)*dpr,(t.ancho_m||7)*k));
+  for(const capa of ['local','avenida','carretera','puente']){const ts=tramos.filter(t=>clase(t)===capa);if(!ts.length)continue;const [borde,relleno]=C[capa];
+   for(const t of ts)trazo(t.puntos,borde,anchoDe(t)+2*dpr);for(const t of ts)trazo(t.puntos,relleno,anchoDe(t));}
+  if(aqui&&this.ruta){const pts=this.ruta.puntos;trazo(pts,C.ruta[0],8*dpr);trazo(pts,C.ruta[1],5*dpr);}
+  /* los nombres de los barrios (de lejos) */
+  if(V.mpp<6){ctx.font='700 '+Math.round(11*dpr)+'px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+   for(const b of W.barrios){const px=X(b.c[0]),py=Y(b.c[1]);if(px<0||px>w||py<0||py>h)continue;ctx.lineWidth=3.5*dpr;ctx.strokeStyle=C.halo;ctx.strokeText(b.nombre,px,py);ctx.fillStyle=C.tinta;ctx.fillText(b.nombre,px,py);}}
+  /* el destino: un alfiler rojo */
+  const alfiler=p=>{const px=X(p[0]),py=Y(p[1]);ctx.save();ctx.translate(px,py);ctx.scale(dpr,dpr);ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(-3,-7,-9,-10,-9,-17);ctx.arc(0,-17,9,Math.PI,0);ctx.bezierCurveTo(9,-10,3,-7,0,0);ctx.fillStyle='#d6402b';ctx.fill();ctx.strokeStyle='#ffffff';ctx.lineWidth=1.5;ctx.stroke();ctx.beginPath();ctx.arc(0,-17,3.4,0,Math.PI*2);ctx.fillStyle='#ffffff';ctx.fill();ctx.restore();};
+  if(aqui&&this.destino)alfiler(this.ruta?.destino||this.destino.p);
+  if(!aqui&&this.destinoOtro&&this.destinoOtro.mundo===W.id)alfiler(this.destinoOtro.p);
+  /* el repartidor: un punto azul con su cono de rumbo */
+  if(aqui){const p=this.posicion();ctx.save();ctx.translate(X(p[0]),Y(p[1]));ctx.scale(dpr,dpr);ctx.rotate(this.rumbo?.()||0);
+   ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,26,-Math.PI/2-0.5,-Math.PI/2+0.5);ctx.closePath();ctx.fillStyle='rgba(44,123,229,0.22)';ctx.fill();
+   ctx.beginPath();ctx.arc(0,0,8,0,Math.PI*2);ctx.fillStyle='#2c7be5';ctx.fill();ctx.strokeStyle='#ffffff';ctx.lineWidth=3;ctx.stroke();ctx.restore();}
+  /* mientras llegan las calles de la otra ciudad, se dice */
+  if(!aqui&&!W.red){ctx.font='700 '+Math.round(12*dpr)+'px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='top';ctx.lineWidth=4*dpr;ctx.strokeStyle=C.halo;ctx.strokeText('Cargando las calles…',w/2,12*dpr);ctx.fillStyle=C.tinta;ctx.fillText('Cargando las calles…',w/2,12*dpr);}
   /* la brújula y la escala */
-  const br=14*dpr,bx=22*dpr,by=22*dpr;ctx.beginPath();ctx.arc(bx,by,br,0,Math.PI*2);ctx.fillStyle='rgba(15,24,34,0.84)';ctx.fill();ctx.strokeStyle='#ffd166';ctx.lineWidth=1.5*dpr;ctx.stroke();
-  ctx.fillStyle='#faf8f5';ctx.font='900 '+Math.round(12*dpr)+'px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('N',bx,by+dpr);
-  const m=ESCALAS.find(e=>e*k>=70*dpr)||ESCALAS[ESCALAS.length-1],lx=12*dpr,ly=h-14*dpr;ctx.strokeStyle='#faf8f5';ctx.lineWidth=2.5*dpr;ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(lx+m*k,ly);ctx.stroke();
-  ctx.textAlign='left';ctx.textBaseline='bottom';ctx.font='700 '+Math.round(11*dpr)+'px system-ui,sans-serif';ctx.fillText(m>=1000?m/1000+' km':m+' m',lx,ly-4*dpr);ctx.textBaseline='alphabetic';
+  const br=14*dpr,bx=22*dpr,by=22*dpr;ctx.beginPath();ctx.arc(bx,by,br,0,Math.PI*2);ctx.fillStyle='rgba(255,253,246,0.92)';ctx.fill();ctx.strokeStyle=C.tinta;ctx.lineWidth=1.5*dpr;ctx.stroke();
+  ctx.fillStyle=C.tinta;ctx.font='900 '+Math.round(12*dpr)+'px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('N',bx,by+dpr);
+  const m=ESCALAS.find(e=>e*k>=70*dpr)||ESCALAS[ESCALAS.length-1],lx=12*dpr,ly=h-14*dpr;ctx.lineCap='butt';ctx.strokeStyle=C.halo;ctx.lineWidth=6*dpr;ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(lx+m*k,ly);ctx.stroke();ctx.strokeStyle=C.tinta;ctx.lineWidth=2.5*dpr;ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(lx+m*k,ly);ctx.stroke();
+  ctx.textAlign='left';ctx.textBaseline='bottom';ctx.font='700 '+Math.round(11*dpr)+'px system-ui,sans-serif';ctx.lineWidth=3*dpr;ctx.strokeStyle=C.halo;const et=m>=1000?m/1000+' km':m+' m';ctx.strokeText(et,lx,ly-5*dpr);ctx.fillStyle=C.tinta;ctx.fillText(et,lx,ly-5*dpr);ctx.textBaseline='alphabetic';
  }
  /* el minimapa de navegación (de cerca, centrado en el repartidor) */
  dibujar(canvas,p,full=false,rumbo=0,g=null){
@@ -117,7 +158,8 @@ export class GPS{
   const marGrad=ctx.createLinearGradient(0,0,0,h);marGrad.addColorStop(0,'#102636');marGrad.addColorStop(1,'#18364a');
   ctx.fillStyle=marGrad;ctx.fillRect(0,0,w,h);
   const costa=this.indice.costa;
-  if(costa?.length){ctx.beginPath();costa.forEach((v,i)=>i?ctx.lineTo(X(v[0]),Y(v[1])):ctx.moveTo(X(v[0]),Y(v[1])));ctx.closePath();ctx.fillStyle='#3b5552';ctx.fill();ctx.strokeStyle='#7cb4bd';ctx.lineWidth=3;ctx.stroke();}
+  if(costa?.length&&this.indice.tipo!=='valle'){ctx.beginPath();costa.forEach((v,i)=>i?ctx.lineTo(X(v[0]),Y(v[1])):ctx.moveTo(X(v[0]),Y(v[1])));ctx.closePath();ctx.fillStyle='#3b5552';ctx.fill();ctx.strokeStyle='#7cb4bd';ctx.lineWidth=3;ctx.stroke();}
+  else if(this.indice.tipo==='valle'){ctx.fillStyle='#3b5552';ctx.fillRect(0,0,w,h);}
   for(const t of this.red.tramos){if(!t.puntos.some(v=>Math.abs(v[0]-p[0])<160&&Math.abs(v[1]-p[1])<100))continue;trazo(t.puntos,t.nivel===1?'#d2e3e8':'#95aab5',t.nivel===1?3.2:2.2);}
   if(this.ruta){const pts=rutaRestante(this.ruta,g);trazo(pts,'#111c24',7.5);trazo(pts,'#ffcf57',4.2);trazo(pts,'#fff6d1',1.2);}
   const dot=(v,c,r)=>{ctx.beginPath();ctx.arc(X(v[0]),Y(v[1]),r,0,Math.PI*2);ctx.fillStyle=c;ctx.fill();};
@@ -144,5 +186,5 @@ export class GPS{
   this.mensaje=this.guia.texto+' · '+Math.round(g.restante)+' m de ruta';
   this.label.textContent=this.mensaje;this.dibujar(this.mapaMini,p,false,rumbo,g);
  }
- estado(){return {activo:this.activo,destino:this.destino?.nombre||null,punto:this.destino?this.destino.p:null,metros:this.ruta?Math.round(this.ruta.metros):null,restante:this.restante===null?null:Math.round(this.restante),guia:this.guia,recalculos:this.recalculos,mensaje:this.mensaje,vista:this.vista?{cx:Math.round(this.vista.cx),cz:Math.round(this.vista.cz),mpp:+this.vista.mpp.toFixed(2)}:null,red:!!this.red};}
+ estado(){const v=this._datos(this.mundoVista).vista;return {activo:this.activo,destino:this.destino?.nombre||null,punto:this.destino?this.destino.p:null,metros:this.ruta?Math.round(this.ruta.metros):null,restante:this.restante===null?null:Math.round(this.restante),guia:this.guia,recalculos:this.recalculos,mensaje:this.mensaje,mundoVista:this.mundoVista,destinoOtro:this.destinoOtro,vista:v?{cx:Math.round(v.cx),cz:Math.round(v.cz),mpp:+v.mpp.toFixed(2)}:null,red:!!this.red};}
 }

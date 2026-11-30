@@ -16,6 +16,7 @@ import { Hud } from './hud.js';
 import { Sonido } from './sonido.js';
 import { Coleccionables } from './coleccionables.js';
 import { Prologo } from './prologo.js';
+import { verViaje } from './viaje.js';
 import { Aparcar } from './aparcar.js';
 import { Carrera } from './carrera.js';
 import { Racha } from './racha.js';
@@ -105,10 +106,13 @@ async function iniciar() {
   /* el valle: sin mar alrededor (el borde de la zona es tierra), sin el prólogo de Orbe y con su propio inicio (el Alto de Las Palmas) */
   const enValle = indice.tipo === 'valle';
   if (enValle && mundo.mar) mundo.mar.visible = false;
+  mundo.conMar = !enValle;
   const campoPos = MUNDOS[mundoId]?.campoPos || 'pos';   // cada mundo guarda su lugar (pos en Orbe, posValle en el valle)
   const inicioBase = enValle ? indice.inicio.posicion : prologo.inicio.posicion;
   let inicio = posicionEnIndice(guardado[campoPos], indice) ? guardado[campoPos] : inicioBase;
   await mundo.asegurar(inicio[0], inicio[1]);
+  /* al llegar de un viaje del mapa a un punto elegido: a la calle más cercana de ese punto */
+  if (guardado.viajeLlegada) { const c = mundo.calleCercana(inicio[0], inicio[1], 400); if (c) inicio = c; guardado.viajeLlegada = false; }
   if (mundo.agua(...inicio) && !mundo.superficie(...inicio).puente) { inicio = inicioBase; await mundo.asegurar(...inicio); }
   inicio = mundo.resolver(inicio[0], inicio[1], .45, mundo.superficie(...inicio).h);
   /* el ambiente (el día y la noche, el tiempo y las luces de verdad) y la vida (palomas, gaviotas y partículas) */
@@ -236,7 +240,10 @@ async function iniciar() {
   const pausar = (si) => { pausado=si; if(si){bucle.pausar();sonido.rodar(0,true);entrada?.soltar();}else bucle.reanudar(); };
   /* el Modo Postal: la física quieta, sin interfaz; los dedos (o el ratón y la rueda) giran y acercan la cámara */
   let postal = false;
-  const gps = new GPS({indice,base:mundoId?MUNDOS[mundoId].base:'../mundo/orbe/ciudad/',hud,posicion:()=>[jugador.e.x,jugador.e.z],pausar});
+  /* las dos ciudades del mapa (pedido del autor del 30‑nov: «la opción directa de elegir la ciudad, en el mapa»): la isla del paquete y el valle */
+  const islaId = document.querySelector('meta[name="run-city-mundo"]')?.content || 'orbe', aquiId = enValle ? 'valle' : (mundoId || 'orbe');
+  const ciudades = [{ id: islaId, nombre: 'Orbe', icono: '🏝', base: islaId === 'orbe' ? '../mundo/orbe/ciudad/' : MUNDOS[islaId].base }, { id: 'valle', nombre: 'Valle de Aburrá', icono: '⛰', base: MUNDOS.valle.base }];
+  const gps = new GPS({indice,base:mundoId?MUNDOS[mundoId].base:'../mundo/orbe/ciudad/',hud,posicion:()=>[jugador.e.x,jugador.e.z],pausar,mundos:ciudades,mundoActual:aquiId===islaId||aquiId==='valle'?aquiId:islaId});
   gps.bloqueado=()=>enPortada||postal||bolsillo||carrera.activa||racha.activa||pausado;
   const entrarPostal = () => { postal = true; entrada.postal = true; hud.mostrar(false); document.body.classList.add('postal'); $('postal-salir').hidden = false; };
   const salirPostal = () => { postal = false; entrada.postal = false; $('postal-salir').hidden = true; document.body.classList.remove('postal'); hud.mostrar(true); abrirPausa(); };
@@ -316,10 +323,26 @@ async function iniciar() {
   /* la libertad desde el principio (pedido del autor del 30‑nov): en el mapa, «🚀 Ir aquí» deja al repartidor en la calle más
      cercana del punto marcado, y el vuelo al otro mundo sale del mismo mapa, sin pasar por la terminal ni terminar el prólogo.
      Es del jugador: las pruebas se mueven con los controles */
-  gps.titulo = enValle ? 'Mapa del Valle de Aburrá' : 'Mapa de Orbe';
-  gps.viasCargadas = () => { const out = []; for (const s of mundo.datos.values()) for (const t of s.tramos) if (t.red === 'vial') out.push(t); return out; };
+  /* lo que el juego ya cargó, para que el mapa abra al instante: calles, edificios, parques y agua */
+  gps.capasCargadas = () => { const c = { vias: [], edificios: [], parques: [], agua: [] };
+    for (const s of mundo.datos.values()) { for (const t of s.tramos) if (t.red === 'vial') c.vias.push(t); for (const o of s.objetos) c.edificios.push(o.huella);
+      for (const h of s.hitos) if (h.tipo === 'parque' && h.poligono) c.parques.push(h.poligono);
+      for (const a of s.agua) { if (a.tipo === 'laguna' && a.poligono) c.agua.push({ poligono: a.poligono }); else if (a.puntos) c.agua.push({ puntos: a.puntos.map(p => [p[0], p[1]]), ancho: a.ancho_m || Math.max(...a.puntos.map(p => p[3] || 0)) || 8 }); } }
+    return c; };
   gps.rumbo = () => jugador.e.rumbo;
-  gps.viaje = { texto: enValle ? '✈ Volver a Orbe' : '✈ Ir al Valle de Aburrá', accion: () => { puerta = puertas.find(pu => pu.destino === (enValle ? 'orbe' : 'valle')) || puertas[0]; viajar(); } };
+  /* el viaje a la otra ciudad desde el mapa: se ve el viaje (avión o barco) y se llega al punto elegido, o a la llegada de la ciudad */
+  gps.viajarA = async ({ mundo: destino, punto, nombre, modo }) => {
+    if (destino === aquiId) return;
+    guardar(); guardado.mundo = destino;
+    if (punto) { guardado[MUNDOS[destino]?.campoPos || 'pos'] = [Math.round(punto[0] * 10) / 10, Math.round(punto[1] * 10) / 10]; guardado.viajeLlegada = true; }
+    else if (destino === 'valle') guardado.posValle = null;
+    /* el guardado va también a la ranura de la ciudad de llegada (en el paquete es la misma: la isla y el valle comparten la suya) */
+    const ranuraDe = id => id === 'valle' ? (islaId === 'orbe' ? '' : islaId) : (id === 'orbe' ? '' : id);
+    G.ranura(ranuraDe(destino)); G.guardar(guardado); G.ranura(ranuraDe(aquiId)); G.guardar(guardado); pausar(true); sonido.rodar(0, true);
+    await verViaje({ modo, haciaValle: destino === 'valle', destino: nombre && nombre !== 'el punto marcado' ? nombre : '' });
+    $('carga').hidden = false; hud.carga((modo === 'barco' ? '⛴ ' : '✈ ') + 'Llegando a ' + (destino === 'valle' ? 'el Valle de Aburrá' : 'Orbe') + '…', 0.7);
+    const q = new URLSearchParams(location.search); q.set('mundo', destino); location.search = q.toString();
+  };
   gps.irAqui = async (p, nombre) => {
     if (enMetro) return; enMetro = true; pausar(true); $('carga').hidden = false; hud.carga('🚀 ' + (nombre || 'Al punto del mapa'), 0.5); let llego = false;
     try {
