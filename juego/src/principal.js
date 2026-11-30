@@ -77,7 +77,8 @@ async function iniciar() {
   const lienzo = $('lienzo');
   const render = new THREE.WebGLRenderer({ canvas: lienzo, antialias: calidad !== 'baja', powerPreference: 'high-performance' });
   render.setPixelRatio(Math.min(devicePixelRatio || 1, calidad === 'alta' ? 2 : calidad === 'media' ? 1.5 : 1));
-  render.shadowMap.enabled = calidad !== 'baja'; render.shadowMap.type = THREE.PCFSoftShadowMap;
+  /* la sombra suave (varias muestras por píxel) solo en alta; en media, el filtro normal (rendimiento, pedido del autor del 30‑nov) */
+  render.shadowMap.enabled = calidad !== 'baja'; render.shadowMap.type = calidad === 'alta' ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
   const escena = new THREE.Scene();
   const cielo = new THREE.Color('#5fb3c9'), horizonte = new THREE.Color('#e8e4c4');
   escena.background = cielo.clone(); escena.fog = new THREE.Fog(horizonte.clone(), 320, 980);
@@ -96,6 +97,8 @@ async function iniciar() {
   const [piezasValle, arteValle] = mundoId === 'valle' ? await Promise.all(['hitos-valle', 'arte-barrios-valle'].map(n => json(C + n + '.json').catch(() => null))) : [null, null];
   const arteBarrios = arteValle ? Object.fromEntries(Object.entries(arteValle.barrios_centro || {}).map(([n, b]) => [n, (arteValle.familias_arquitectonicas || {})[b.familia]]).filter(([, f]) => f && Array.isArray(f.fachadas) && f.fachadas.length)) : null;
   const mundo = new MundoOrbe({ escena, zonas, base: mundoId ? MUNDOS[mundoId].base : '../mundo/orbe/ciudad/', radio: radioMundo, piezas: piezasValle, arteBarrios });
+  /* el detalle lejano según la calidad: el decorado hasta 140 m del sector en media y 70 en baja (en alta, todo), y la sombra solo de los sectores a menos de su alcance */
+  mundo.decoradoHasta = calidad === 'alta' ? Infinity : calidad === 'media' ? 140 : 70; mundo.sombraHasta = lado + 60;
   const indice = await mundo.iniciar();
   // Optativo hasta medir el presupuesto de Orbe II; no duplicar el ambiente por defecto.
   const cine = new Cine({ render, escena, mundo, calidad, activo: new URLSearchParams(location.search).get('cine') === '1' });

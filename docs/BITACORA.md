@@ -50,6 +50,12 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
     - el Catastro, para las alturas medidas;
     - el aeropuerto de Rionegro;
   - las demás rutas siguen como están en `docs/REPARTO-30NOV.md`.
+- **El rendimiento (pedido del autor, 30‑nov: «optimizando y mejorando el renderizado y rendimiento»).** Se midió antes de cambiar, en el Centro del valle (calidad media, de cerca, 412 × 860, CPU 4×, SwiftShader):
+  - **el decorado lejano** (árboles, postes y bancas) se esconde según la calidad: hasta 140 m del sector en media y 70 m en baja; en alta va todo;
+  - **la sombra:** solo los sectores a menos de su alcance (±70 m más 60) se dibujan en el mapa de sombras, y en media se usa el filtro normal en vez del suave;
+  - **la superficie** busca en su celda sin generador ni conjuntos por llamada;
+  - **antes → después:** 170 383 → 124 513 triángulos por cuadro (−27 %), 42 → 37 llamadas de dibujo, y el cuadro p50 de 283 a 267 ms y el p95 de 333 a 300 ms;
+  - el script de la medida es `juego/pruebas/centro-rendimiento.mjs` (CI); el desglose por malla se hizo con `RUN_CITY._escena` y `?depurar`.
 - **Firma:** — Claude A
 
 ## 30-nov-2026 · Claude B: la 0.4.0 publicada y el reparto para cerrar la F3 y abrir la F4
