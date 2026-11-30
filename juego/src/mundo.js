@@ -207,10 +207,11 @@ export class MundoOrbe {
      medio ancho dibujado de una vía a nivel, el suelo es la vía si está más alta que el relieve. Como en el motor
      (motor/src/mundo/superficie.js), con la altura de quien pisa (y) solo se sube a una vía que esté a 0,7 m o menos por
      encima: así no lo levanta de golpe la rampa de un puente ni la cinta de otra vía más alta que se le encima. Sin objetos
-     por llamada: la usan el jugador, el tráfico, la gente y la cámara en cada cuadro */
-  superficie(x, zs, y = Infinity) {
+     por llamada: la usan el jugador, el tráfico, la gente y la cámara en cada cuadro. Con conVias = false da el relieve y los
+     puentes (la pendiente que frena o empuja al jugador: el borde de la cinta, de 0,2 a 0,5 m, no es una subida) */
+  superficie(x, zs, y = Infinity, conVias = true) {
     let h = this.altura(x, zs), puente = false;
-    for (const v of this._cerca(this.rejVia, x, zs)) {
+    if (conVias) for (const v of this._cerca(this.rejVia, x, zs)) {
       if (v.ha === null || v.ha === undefined) continue;
       const dx = v.b[0] - v.a[0], dz = v.b[1] - v.a[1], l2 = dx * dx + dz * dz;
       let t = l2 ? ((x - v.a[0]) * dx + (zs - v.a[1]) * dz) / l2 : 0; t = t < 0 ? 0 : t > 1 ? 1 : t;
