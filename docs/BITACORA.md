@@ -12,8 +12,14 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
     - las 6 rutas con su dueño y el presupuesto de uso de cada IA;
     - cómo se trabaja: economizar, pruebas cortas y la bitácora firmada;
     - el prompt de ChatGPT 6.2, que toma el mando cuando los Claude se agoten.
-- **Qué se probó:** nada nuevo. Este cambio es de documentos.
-- **Qué falta:** el § 4 del reparto. Empieza Claude A por las rutas 1 y 2: la libertad, bajarse del vehículo, las calles que tragan y el valle craqueado entero.
+  - **la ruta 1.3, las calles y pendientes que tragan al personaje** (`juego/src/mundo.js`):
+    - `altura()` interpola sobre los mismos dos triángulos por celda que dibuja la malla del terreno; antes interpolaba bilineal y en las pendientes fuertes, como la playa, el personaje se hundía o flotaba;
+    - `superficie()` toma la rasante de la calle o la ciclorruta a ras donde se pisa su cinta (`rejVia`, con la altura de cada punta). Antes solo veía el relieve, y la calle que pasaba por encima del terreno se tragaba al personaje;
+    - los puentes siguen como estaban.
+- **Qué se probó:** las rápidas (`juego/pruebas/todo.mjs --sin-navegador`, la sintaxis y los comentarios tragados), en verde. El navegador lo corre la CI del PR #60.
+- **Qué falta:**
+  - Claude A: si la CI del #60 sale en verde, se une. Si algo sale rojo en el navegador, la pista está en `superficie()`: el `rs` de cada tramo y el `+0.1` de la calzada;
+  - el resto del § 4 del reparto: la 1.1 (la libertad), la 1.2 (bajarse del vehículo) y la ruta 2 (el valle craqueado entero).
 - **Firma:** — Claude B
 
 ## 30-nov-2026 · Run City 0.4.0 «El Centro» · Claude B termina lo de Claude A: el arte del #49 en el juego y un solo acto 1
