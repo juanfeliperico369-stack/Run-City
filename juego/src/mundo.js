@@ -204,8 +204,10 @@ export class MundoOrbe {
   /* la superficie donde se para el jugador: el terreno, una vía a nivel o el tablero de un puente (si viene por arriba).
      Las vías se dibujan rectas entre sus nodos (alturasTramo) y el relieve no siempre las sigue: en las subidas, las bajadas y
      las playas la vía quedaba por encima del suelo de la física y «se tragaba» al jugador (pedido del autor, 30‑nov). Dentro del
-     medio ancho dibujado de una vía a nivel, el suelo es la vía si está más alta que el relieve. Sin objetos por llamada: la
-     usan el jugador, el tráfico, la gente y la cámara en cada cuadro */
+     medio ancho dibujado de una vía a nivel, el suelo es la vía si está más alta que el relieve. Como en el motor
+     (motor/src/mundo/superficie.js), con la altura de quien pisa (y) solo se sube a una vía que esté a 0,7 m o menos por
+     encima: así no lo levanta de golpe la rampa de un puente ni la cinta de otra vía más alta que se le encima. Sin objetos
+     por llamada: la usan el jugador, el tráfico, la gente y la cámara en cada cuadro */
   superficie(x, zs, y = Infinity) {
     let h = this.altura(x, zs), puente = false;
     for (const v of this._cerca(this.rejVia, x, zs)) {
@@ -213,7 +215,7 @@ export class MundoOrbe {
       const dx = v.b[0] - v.a[0], dz = v.b[1] - v.a[1], l2 = dx * dx + dz * dz;
       let t = l2 ? ((x - v.a[0]) * dx + (zs - v.a[1]) * dz) / l2 : 0; t = t < 0 ? 0 : t > 1 ? 1 : t;
       const ex = x - v.a[0] - t * dx, ez = zs - v.a[1] - t * dz;
-      if (ex * ex + ez * ez <= v.rs * v.rs) { const hv = v.ha + (v.hb - v.ha) * t; if (hv > h) h = hv; }
+      if (ex * ex + ez * ez <= v.rs * v.rs) { const hv = v.ha + (v.hb - v.ha) * t; if (hv > h && hv <= y + 0.7) h = hv; }
     }
     for (const p of this._cerca(this.rejPuente, x, zs)) {
       const { d, t } = distSeg([x, zs], p.a, p.b); if (d > p.r) continue;
