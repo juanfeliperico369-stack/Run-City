@@ -53,7 +53,7 @@
       "mision": "M-06",
       "tipo": "llegar",
       "lugar": "el Parque Berrío",
-      "donde": { "lat": 6.250005, "lon": -75.568133 },
+      "donde": { "lat": 6.250059, "lon": -75.568224 },
       "texto": "Baja al Centro: el Señor Lugares te espera en persona en el Parque Berrío"
     },
     {
@@ -103,7 +103,7 @@
       "mision": "M-08",
       "tipo": "llegar",
       "lugar": "la estación San Antonio",
-      "donde": { "lat": 6.246996, "lon": -75.570025 },
+      "donde": { "lat": 6.246942, "lon": -75.570043 },
       "texto": "Rosalba te espera en la estación San Antonio",
       "al_cumplir": ["valle_05", "valle_06", "f3_m08_01"]
     },
@@ -136,7 +136,7 @@
       "mision": "M-09",
       "tipo": "entregar",
       "lugar": "Rosalba, en la estación San Antonio",
-      "donde": { "lat": 6.246996, "lon": -75.570025 },
+      "donde": { "lat": 6.246942, "lon": -75.570043 },
       "radio_m": 20,
       "limite_s": 140,
       "volver_a": "entrega_gomez",

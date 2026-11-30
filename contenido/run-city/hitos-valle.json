@@ -138,8 +138,8 @@
    "nombre": "Plaza de las Esculturas",
    "sector": "V58_104",
    "centro": [
-    14553.2,
-    26205.1
+    14545.2,
+    26189.1
    ],
    "frente": [
     -0.9,
@@ -298,12 +298,12 @@
    "id": "senor_lugares",
    "donde": "el Parque Berrío, al pie de la bajada",
    "posicion": [
-    14592.5,
-    25985.4
+    14582.5,
+    25991.4
    ],
    "mira": [
-    0,
-    -1
+    0.857,
+    -0.514
    ]
   },
   {
@@ -322,12 +322,12 @@
    "id": "rosalba",
    "donde": "la estación San Antonio",
    "posicion": [
-    14383.2,
-    25652.7
+    14381.2,
+    25646.7
    ],
    "mira": [
-    0.928,
-    0.371
+    0.844,
+    0.537
    ]
   }
  ]

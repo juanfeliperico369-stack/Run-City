@@ -25,10 +25,12 @@ const idDe = (x, z) => 'V' + Math.floor(x / T) + '_' + Math.floor(z / T);
 for (const [id, s] of sectores) if (idDe(s.origen[0] + 1, s.origen[1] + 1) !== id) throw Error('El sector ' + id + ' no está donde dice su nombre');
 
 /* todo lo que se necesita de los sectores: edificios, calzadas (con su ancho) y parques o plazas */
-const edificios = [], calzadas = [], abiertos = [];
+const edificios = [], calzadas = [], vias = [], abiertos = [];
 for (const s of sectores.values()) {
   for (const o of s.objetos) edificios.push({ ...o, sector: s.id });
   for (const t of s.tramos) if (t.red === 'vial') for (let i = 1; i < t.puntos.length; i++) calzadas.push({ a: t.puntos[i - 1], b: t.puntos[i], medio: t.calzada_m / 2, nombre: t.nombre || '' });
+  /* todas las vías por donde se anda (calles, ciclorrutas y senderos): un sitio que se pueda alcanzar queda junto a una */
+  for (const t of s.tramos) for (let i = 1; i < t.puntos.length; i++) vias.push({ a: t.puntos[i - 1], b: t.puntos[i], medio: (t.calzada_m || t.ancho_m || 3) / 2 });
   for (const h of s.hitos || []) if (h.tipo !== 'edificio' && h.posicion) abiertos.push(h);
 }
 
@@ -86,11 +88,14 @@ function libre(c, u, ancho, fondo, holgura = 1) {
   return true;
 }
 /* el punto libre más cercano (en una rejilla de 2 m, hasta «radio» metros) */
-function cercaLibre(p, u, ancho, fondo, radio) {
+/* ¿el punto queda a menos de «max» metros del borde de una vía? (un patio cerrado entre edificios queda libre, pero no se
+   llega a él: el piloto de las pruebas se quedaba atascado a 34 m de Rosalba) */
+const junto = (p, max) => vias.some(k => Math.abs(k.a[0] - p[0]) < 150 && Math.abs(k.a[1] - p[1]) < 150 && aSegmento(p, k.a, k.b) - k.medio <= max);
+function cercaLibre(p, u, ancho, fondo, radio, alAndén = Infinity) {
   const cand = [];
   for (let dx = -radio; dx <= radio; dx += 2) for (let dz = -radio; dz <= radio; dz += 2) { const d = Math.hypot(dx, dz); if (d <= radio) cand.push([d, [p[0] + dx, p[1] + dz]]); }
   cand.sort((a, b) => a[0] - b[0]);
-  for (const [d, c] of cand) if (libre(c, u, ancho, fondo)) return { centro: c, movido: d };
+  for (const [d, c] of cand) if (junto(c, alAndén) && libre(c, u, ancho, fondo)) return { centro: c, movido: d };
   return null;
 }
 /* el eje de la calle más cercana (para alinear una estación de Las Bicis con el andén) */
@@ -126,7 +131,7 @@ for (const h of arte.hitos_centro) {
     const vecino = Object.values(objetos).map(x => ({ x, d: Math.hypot(x.centro[0] - h.valle_canonico_xz[0], x.centro[1] - h.valle_canonico_xz[1]) })).sort((a, b) => a.d - b.d)[0].x;
     u = [vecino.frente[1], -vecino.frente[0]]; radio = 90;
   } else { u = ejeCalle(h.valle_canonico_xz); radio = 70; }
-  const sitio = cercaLibre(h.valle_canonico_xz, u, ancho, fondo, radio);
+  const sitio = cercaLibre(h.valle_canonico_xz, u, ancho, fondo, radio, h.modelo === 'plaza_esculturas' ? 30 : fondo / 2 + 4);
   if (!sitio) { informe.push('sin sitio libre: ' + h.id); continue; }
   const id = idDe(...sitio.centro), frente = [-u[1], u[0]];
   const nueva = { id: h.id, modelo: h.modelo, nombre: h.nombre, sector: id, centro: sitio.centro.map(r1), frente: frente.map(r3), ancho, fondo };
@@ -162,7 +167,7 @@ const lugares = [
 ];
 const mentores = [];
 for (const l of lugares) {
-  const sitio = cercaLibre(l.desde, [1, 0], 6, 6, 40);   // 3 m libres alrededor: se llega sin rozar una pared
+  const sitio = cercaLibre(l.desde, [1, 0], 6, 6, 60, 8);   // 3 m libres alrededor y a 8 m o menos de una vía: se llega sin rozar una pared
   if (!sitio) { informe.push('sin sitio para ' + l.id); continue; }
   const mira = [l.junto[0] - sitio.centro[0], l.junto[1] - sitio.centro[1]], L = Math.hypot(...mira);
   mentores.push({ id: l.id, donde: l.donde, posicion: sitio.centro.map(r1), mira: L > 0.5 ? mira.map(v => r3(v / L)) : [0, -1] });

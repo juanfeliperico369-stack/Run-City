@@ -48,8 +48,18 @@ for (const s of A.pasos.filter(x => x.donde)) {
   assert.ok(S, s.id + ': el destino cae en un sector del valle');
   for (let dx = -3; dx <= 3; dx += 3) for (let dz = -3; dz <= 3; dz += 3) for (const o of S.objetos) assert.ok(!dentro([x + dx, z + dz], o.huella), s.id + ': el destino no queda dentro de un edificio (' + (o.nombre || o.id) + ')');
   if (JUNTO[s.id]) assert.ok(Math.hypot(x - JUNTO[s.id][0], z - JUNTO[s.id][1]) < 25, s.id + ': el destino queda junto a su pieza 3D');
+  /* y se puede llegar: a 10 m o menos del borde de una vía (un patio cerrado entre edificios no sirve de destino) */
+  let borde = Infinity;
+  for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
+    const V2 = sector(x + dx * I.tamano_m, z + dz * I.tamano_m); if (!V2) continue;
+    for (const t of V2.tramos) for (let i = 1; i < t.puntos.length; i++) {
+      const a = t.puntos[i - 1], b = t.puntos[i], ux = b[0] - a[0], uz = b[1] - a[1], L = ux * ux + uz * uz || 1, k = Math.max(0, Math.min(1, ((x - a[0]) * ux + (z - a[1]) * uz) / L));
+      borde = Math.min(borde, Math.hypot(x - a[0] - k * ux, z - a[1] - k * uz) - (t.calzada_m || t.ancho_m || 3) / 2);
+    }
+  }
+  assert.ok(borde <= 10, s.id + ': el destino queda a ' + Math.round(borde) + ' m de la vía más cercana (se pide 10 m o menos)');
 }
-console.log('✓ el contenido: ' + A.misiones.length + ' misiones y ' + A.pasos.length + ' pasos, ' + ids.size + ' líneas de guion, destinos fuera de los edificios y junto a sus piezas');
+console.log('✓ el contenido: ' + A.misiones.length + ' misiones y ' + A.pasos.length + ' pasos, ' + ids.size + ' líneas de guion, destinos fuera de los edificios, junto a una vía y junto a sus piezas');
 
 /* ---- 2. la lógica: el acto entero ---- */
 const hud = { dichos: [], avisos: [], panel: null, hablar(ls) { for (const l of ls) this.dichos.push(l.texto); }, avisar(t) { this.avisos.push(t); }, mision(m) { this.panel = m; } };
