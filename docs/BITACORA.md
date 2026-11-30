@@ -2,6 +2,43 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 30-nov-2026 · Run City 0.7.0 «Agua y cielo» · Claude A
+- **El autor:** «continúa». Siguen sus pedidos del 30‑nov: «no hay físicas del agua ni del cielo» y «los nuevos gráficos no están añadidos».
+- **Qué cambió:**
+  - **el agua que se mueve** (`juego/src/mundo.js`, `materialAgua`):
+    - el mar de Orbe y los ríos y lagunas son Phong, con la normal que ondula en tres trenes de olas en coordenadas del mundo, el brillo del sol y el color que respira;
+    - no lleva vértices de más: el plano del mar sirve;
+    - el reloj del agua corre en `mundo.animar`;
+  - **el cielo: el jetpack vuela** (`juego/src/jugador.js`):
+    - sostener «saltar» (el botón o la barra espaciadora) empuja hacia arriba mientras haya combustible: 6 s, que se recargan en el suelo, hasta 120 m sobre el suelo;
+    - al soltar baja planeando, y en el aire va 1,8 veces más rápido;
+    - se suma a nadar (0.6.0): el agua y el cielo ya se juegan;
+  - **el cielo: el parapente** (`juego/src/jugador.js`):
+    - a pie, como en San Félix: al caer más de 8 m (saltar desde un mirador, un puente o el borde de la bajada de Las Palmas) se abre el ala;
+    - el ala es naranja y blanca, en siete paneles en arco, con sus líneas;
+    - planea a 9 m/s, bajando 1,6 m/s, siempre hacia adelante, y la palanca gira;
+    - se cierra al tocar el suelo o el agua;
+    - no es un vehículo del catálogo (los 17 de Run Scooter siguen iguales): es el equipo del repartidor;
+    - comprobado a mano: soltado a 30 m, abre, planea y aterriza sin errores;
+  - **el #57 de Eón (los hitos 3D) no se unió:**
+    - cambia «Torre de la Aguja» por el nombre de la empresa, y la regla del autor deja los nombres de empresas solo referenciales;
+    - es anterior al relleno y a los nombres reales del Centro;
+    - la Torre de la Aguja ya tiene su modelo (#49);
+    - de los otros dos, el estadio queda fuera de la zona de la llegada;
+    - la nota va en el buzón.
+- **Qué se probó:**
+  - `juego/pruebas/cielo-agua.mjs`, nueva (en `juego.yml`):
+    - con la barra sostenida el jetpack sube más de 3 m gastando combustible, y al soltarla baja planeando hasta el suelo;
+    - el mar y 9 mallas de agua con olas, sin errores, y el sombreador compila;
+  - las rápidas, en verde.
+- **Qué falta:**
+  - los vehículos de aire (la avioneta y el parapente) y los barcos como vehículos;
+  - la espuma en la orilla;
+  - el logo y las animaciones;
+  - un #57 rehecho por Eón sobre `main` con la regla de los nombres.
+- **La versión:** 0.7.0 «Agua y cielo», con versionCode 70.
+- **Firma:** — Claude A
+
 ## 30-nov-2026 · Run City 0.6.0 «El viaje» · Claude A: el mapa de verdad, elegir la ciudad, viajar viendo el viaje y nadar
 - **El autor (30‑nov), tras probar la 0.5.0:**
   - «Aún el mapa no deja acercarse ni moverse, ni siquiera me deja teletransportarme ni cambiar de ciudad»;

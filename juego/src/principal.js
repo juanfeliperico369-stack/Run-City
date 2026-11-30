@@ -364,6 +364,11 @@ async function iniciar() {
   $('b-accion').onclick = accion;
   const bajarseOSubirse = () => { if (enPortada || postal || pausado || carrera.activa || racha.activa) return; const sube = jugador.id === 'foot'; if (!aparcar.alternar()) return; sonido.tocar('click'); hud.avisar(sube ? jugador.vehiculo.nombre + ' · de vuelta en marcha' : 'A pie · el vehículo queda aquí; vuelve a él para subirte'); guardar(); };
   $('b-bajarse').onclick = bajarseOSubirse;
+  /* sostener «saltar» (el botón o la barra espaciadora): el jetpack empuja mientras se sostiene */
+  { const b = $('b-saltar'), sostener = v => { jugador.sosteniendo = v; };
+    b.addEventListener('pointerdown', () => sostener(true)); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(ev, () => sostener(false));
+    addEventListener('keydown', e => { if (e.code === 'Space') sostener(true); }); addEventListener('keyup', e => { if (e.code === 'Space') sostener(false); });
+    addEventListener('blur', () => sostener(false)); }
   $('b-perspectiva').onclick = () => { tocarCamara({ perspectiva: true }); sonido.tocar('click'); };
   $('postal-salir').onclick = salirPostal;
   /* la sugerencia de girar el celular: una vez por sesión, ya jugando y con los avisos del juego (antes se asomaba bajo la portada) */

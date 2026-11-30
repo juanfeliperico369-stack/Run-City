@@ -34,6 +34,8 @@ jobs:
         run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/navegador.mjs capturas
       - name: "La ruta 1 (30‑nov): las calles no tragan, bajarse y subirse, y el viaje del mapa sin el prólogo"
         run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/ruta1.mjs
+      - name: "El cielo y el agua (30‑nov): el jetpack vuela sosteniendo saltar y el agua con olas"
+        run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/cielo-agua.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
