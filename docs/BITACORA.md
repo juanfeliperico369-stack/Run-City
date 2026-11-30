@@ -16,6 +16,8 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
     - `altura()` interpola sobre los mismos dos triángulos por celda que dibuja la malla del terreno; antes interpolaba bilineal y en las pendientes fuertes, como la playa, el personaje se hundía o flotaba;
     - `superficie()` toma la rasante de la calle o la ciclorruta a ras donde se pisa su cinta (`rejVia`, con la altura de cada punta). Antes solo veía el relieve, y la calle que pasaba por encima del terreno se tragaba al personaje;
     - los puentes siguen como estaban.
+    - **Después:** las calles quedaron en el #61 de Claude A, con el tope de 0,7 m. El #60 se queda con las pendientes (`altura()`);
+  - **la ruta 5, una pieza: el rastro del suelo** (`juego/src/vida.js`, `_rastro()`). Quien rueda o corre a más de 3 m/s por tierra, arena o pasto levanta un poco de lo que pisa, del color de ese suelo: tierra café, arena clara o pasto seco. En la vía, el andén y el agua, nada. Usa las mismas partículas del polvo, sin tocar `principal.js`;
 - **Qué se probó:** las rápidas (`juego/pruebas/todo.mjs --sin-navegador`, la sintaxis y los comentarios tragados), en verde. El navegador lo corre la CI del PR #60.
 - **Qué falta:**
   - Claude A: si la CI del #60 sale en verde, se une. Si algo sale rojo en el navegador, la pista está en `superficie()`: el `rs` de cada tramo y el `+0.1` de la calzada;
