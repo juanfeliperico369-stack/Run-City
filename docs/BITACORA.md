@@ -26,12 +26,30 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
     - bajarse de la bici la deja en el mundo y en el guardado, y «🚲» vuelve a subirla;
     - con el prólogo sin terminar, «🚀 Ir aquí» lleva al lugar elegido y lo deja en la calle, y «✈ Volar al valle» llega al valle.
   - las rápidas: `node juego/pruebas/todo.mjs --sin-navegador` y `node pruebas/todo.mjs`, en verde.
-- **Qué falta:** la ruta 2 del reparto:
-  - el relleno de las manzanas con el Catastro;
-  - las alturas por zona;
-  - todo el valle en bocetos 3D;
-  - el aeropuerto de Rionegro.
-  Las demás rutas siguen como están en `docs/REPARTO-30NOV.md`.
+- **La ruta 2, primera parte: el relleno de las manzanas** (`mundo/tuberia/valle/rellenar.py`, que llama `craquear.py`):
+  - **en cada manzana** (lo que queda entre las vías, sin el río, los parques, los usos sin construir de Overture ni los lugares del juego) se conservan las huellas reales y el resto del frente se llena:
+    - la franja de fachada va del borde hacia adentro, con el fondo de su zona, y el centro de la manzana queda de patio;
+    - los lotes salen de semillas sobre el borde (Voronoi), así cada frente mira a su calle;
+  - **las alturas por zona, según el barrio oficial.** Los biomas del Motor del Valle marcan el Centro y El Poblado como «ladera de ladrillo», por eso no sirven aquí:
+    - el Centro, de 3 a 10 pisos, pegados;
+    - El Poblado, torres de 12 a 30 pisos con jardín entre ellas;
+    - las laderas, de 2 a 4 pisos, desiguales, y un tercio con la plancha y las varillas al aire esperando el siguiente piso;
+    - Barrio Colombia, bodegas;
+    - el monte de Las Palmas, el Alto y los suburbanos quedan libres;
+  - **lo que el juego necesita libre se reserva:** las puertas, las escenas, los hitos, los destinos del acto 1 y las piezas de `hitos-valle.json`, que salió igual al regenerarlo;
+  - **en el juego son bocetos** (`comun/modelos/arquitectura.js`): muros con la textura de ventanas y su techo, sin vanos de planta baja ni andén, para darles vida después. Las varillas van con los detalles de cerca;
+  - **las cifras:**
+    - 14 006 construcciones nuevas junto a las 14 734 reales (28 740 en total);
+    - el sector más pesado pesa 105 KB, de 200 permitidos, y la carpeta pasa de 7,7 a 11,1 MB;
+    - en el Centro, lo construido pasa del 30 al 36 % del suelo a entre el 46 y el 52 % (La Candelaria, Boston, Prado, Guayaquil y San Benito);
+  - `python3 mundo/tuberia/valle/craquear.py --sin-relleno` da el mundo de la 0.4.0.
+- **Qué se probó del relleno:** `validar.py`, con 388 sectores, nada sobre una calzada, el río o un parque, nada flotando, las costuras y RCS1. También `pruebas/techos.mjs` (12 594 huellas), `node pruebas/todo.mjs` y las rápidas del juego. La CI corre las del navegador.
+- **Qué falta:**
+  - de la ruta 2:
+    - el valle entero de Barbosa a Caldas (hoy es la llegada: el Centro, El Poblado y Las Palmas);
+    - el Catastro, para las alturas medidas;
+    - el aeropuerto de Rionegro;
+  - las demás rutas siguen como están en `docs/REPARTO-30NOV.md`.
 - **Firma:** — Claude A
 
 ## 30-nov-2026 · Claude B: la 0.4.0 publicada y el reparto para cerrar la F3 y abrir la F4
