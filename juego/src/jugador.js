@@ -13,6 +13,17 @@ const angDif = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -
 const limitar = (v, a, b) => Math.max(a, Math.min(b, v));
 const RADIO = { foot: 0.35, jetpack: 0.4, quad: 0.38, inline: 0.38, skate: 0.42, long: 0.45, scooter: 0.45, uni: 0.4, euc: 0.4, bike: 0.55, ebike: 0.55, trike: 0.75, escooter: 0.45, moped: 0.6, moto: 0.65, auto: 1.05, camion: 1.25 };
 export const GRAVEDAD = 30, SALTO = 8.5;
+/* la lancha (pedido del autor del 30‑nov: «barcos como vehículos que se manejan»): casco blanco con su franja, la proa en cuña y el
+   asiento; el repartidor va de pie en el centro */
+function crearLancha(escena) {
+  const g = new THREE.Group(), blanco = new THREE.MeshLambertMaterial({ color: '#f4f1e8' }), azul = new THREE.MeshLambertMaterial({ color: '#1f6fa8' }), gris = new THREE.MeshLambertMaterial({ color: '#5b6168' });
+  const casco = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.55, 3.6), blanco); casco.position.set(0, 0.1, 0.3); g.add(casco);
+  const franja = new THREE.Mesh(new THREE.BoxGeometry(1.84, 0.14, 3.64), azul); franja.position.set(0, 0.22, 0.3); g.add(franja);
+  const proa = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.9, 1.4, 3, 1), blanco); proa.rotation.set(-Math.PI / 2, Math.PI / 6, 0); proa.scale.set(1, 1, 0.42); proa.position.set(0, 0.12, -2.1); g.add(proa);
+  const asiento = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.3, 0.5), gris); asiento.position.set(0, 0.45, 1.3); g.add(asiento);
+  const motor = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.7, 0.4), gris); motor.position.set(0, 0.35, 2.25); g.add(motor);
+  g.visible = false; escena.add(g); return g;
+}
 /* el ala del parapente: siete paneles en arco de 8,4 m, a franjas naranja y blanca, con sus líneas hasta la silla */
 function crearAla(escena) {
   const g = new THREE.Group(), naranja = new THREE.MeshLambertMaterial({ color: '#ff7a1a', side: THREE.DoubleSide }), blanco = new THREE.MeshLambertMaterial({ color: '#f6f1e4', side: THREE.DoubleSide });
@@ -57,6 +68,7 @@ export class Jugador {
     /* las mejoras de la racha: la brisa de cola (más velocidad) y la goma pegajosa (más agarre) */
     if (this.nadando) return { velocidadMax: (this.correr ? 2.4 : 1.7) * (this.extraVel || 1), pie: true, manejo: 2.4 };   /* nadando, más despacio */
     if (this.parapente) return { velocidadMax: 9 * (this.extraVel || 1), pie: true, manejo: 1.6 };   /* el parapente planea a 9 m/s */
+    if (this.lancha) return { velocidadMax: (this.correr ? 16 : 12) * (this.extraVel || 1), pie: false, manejo: 1.3 };   /* la lancha, por el agua */
     const vuela = v.id === 'jetpack' && this.e && !this.e.enSuelo;   /* volando con el jetpack, más rápido */
     return { velocidadMax: (typeof vmax === 'number' ? vmax : (this.correr ? 7 : 3.5)) * (this.extraVel || 1) * (vuela ? 1.8 : 1), pie, manejo: (pie ? 3.2 : v.carrera.manejo) * (this.extraManejo || 1) };
   }
@@ -106,6 +118,8 @@ export class Jugador {
        el jetpack), y nadie nada mar adentro ni fuera del valle */
     if (M.agua(n.x, n.z) && !M.superficie(n.x, n.z, e.y).puente && !(this.vehiculo.id === 'jetpack' && enAire)
       && (this.vehiculo.id !== 'foot' || !(M.puedeNadar && M.puedeNadar(n.x, n.z)))) { n.x = e.x; n.z = e.z; n.velocidad *= 0.3; e.chocando = 0.3; }
+    /* la lancha no sale del agua: en la orilla se detiene (para bajarse, 🚶) */
+    if (this.lancha && !(M.agua(n.x, n.z) && !M.superficie(n.x, n.z, e.y).puente)) { n.x = e.x; n.z = e.z; n.velocidad *= 0.2; e.chocando = 0.2; }
     /* los edificios empujan (se desliza contra la pared) */
     let [rx, rz] = M.resolver(n.x, n.z, this.radio, e.y);
     if (this.bloqueaMovimiento?.(e, { ...e, x: rx, z: rz }, this.radio)) {
@@ -125,8 +139,11 @@ export class Jugador {
     e.chocando = Math.max(0, e.chocando - dt);
     /* lo vertical: suelo, salto con tiempo de coyote (0,12 s) y búfer (0,14 s), caída y jetpack (4 impulsos) */
     let suelo = M.superficie(e.x, e.z, e.y).h;
-    this.nadando = this.vehiculo.id === 'foot' && !!M.nivelAgua && M.agua(e.x, e.z) && !M.superficie(e.x, e.z, e.y).puente;
+    const enAgua = !!M.nivelAgua && M.agua(e.x, e.z) && !M.superficie(e.x, e.z, e.y).puente;
+    if (this.lancha && (!enAgua || this.vehiculo.id !== 'foot')) this.lancha = false;
+    this.nadando = this.vehiculo.id === 'foot' && enAgua && !this.lancha;
     if (this.nadando) { const nivel = M.nivelAgua(e.x, e.z) - 0.35; if (suelo < nivel) suelo = nivel; e.y = Math.max(e.y, suelo - 0.05); }
+    if (this.lancha) { const nivel = M.nivelAgua(e.x, e.z) + 0.12; if (suelo < nivel) suelo = nivel; e.y = Math.max(e.y, suelo - 0.05); }
     this._coyote = e.enSuelo ? 0.12 : Math.max(0, (this._coyote || 0) - dt);
     this._bufSalto = control.saltar ? 0.14 : Math.max(0, (this._bufSalto || 0) - dt);
     if (this._bufSalto > 0) {
@@ -175,6 +192,8 @@ export class Jugador {
     raiz.rotation.set(inclinado ? -Math.atan(b.pendiente) : 0, -r, inclinado ? limitar(b.giro * b.velocidad * 0.035, -0.38, 0.38) : 0);
     /* el ala del parapente: arriba del repartidor, mirando a donde va */
     if (this.parapente || this.ala) { const a = this.ala || (this.ala = crearAla(this.escena)); a.visible = !!this.parapente; if (a.visible) { a.position.set(x, y, -z); a.rotation.set(0, -r, 0); } }
+    /* la lancha: el casco bajo el repartidor, mecido por las olas */
+    if (this.lancha || this.casco) { const c = this.casco || (this.casco = crearLancha(this.escena)); c.visible = !!this.lancha; if (c.visible) { const ola = Math.sin(b.tiempo * 2.1) * 0.06; c.position.set(x, y - 0.1 + ola, -z); c.rotation.set(Math.sin(b.tiempo * 1.7) * 0.03, -r, Math.sin(b.tiempo * 1.3) * 0.04); raiz.position.y = y + 0.25 + ola; } }
     /* nadando: acostado boca abajo sobre el agua, la cabeza adelante */
     if (this.nadando) { raiz.rotation.x = -1.35; raiz.position.y = y + 0.2; }
     if (this.menosMovimiento) { this._escY = 1; raiz.scale.set(1, 1, 1); }

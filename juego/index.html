@@ -2,7 +2,7 @@
 <html lang="es-CO">
 <head>
 <meta charset="utf-8">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e6378'/%3E%3Cpath d='M18 14h22l8 8v28H18z' fill='%23faf8f5'/%3E%3Cpath d='M40 14v8h8' fill='%23d0d7e2'/%3E%3Cpath d='M23 28h20M23 34h20M23 40h13' stroke='%230e6378' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='46' cy='48' r='7' fill='none' stroke='%23e76f51' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="icon" href="emblema.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#0e6378">
 <meta name="description" content="Run City: el nuevo Run Scooter en un mundo abierto 3D. Empieza en Orbe, la isla de EMSAY.">
@@ -49,10 +49,17 @@
   <div class="cubierta">
     <header class="cabecera"><span class="sello">EMSAY</span><span class="edicion"><span>Edición de Orbe</span><span id="p-fecha"></span></span></header>
     <p class="antetitulo">La rotativa amaneció en blanco</p>
-    <svg class="marca" viewBox="0 0 400 112" role="img" aria-label="Run City">
-      <text class="marca-sombra" x="204" y="98" text-anchor="middle" textLength="380" lengthAdjust="spacingAndGlyphs">RUN CITY</text>
-      <text class="marca-letra" x="200" y="94" text-anchor="middle" textLength="380" lengthAdjust="spacingAndGlyphs">RUN CITY</text>
-    </svg>
+    <div class="marca-fila">
+      <img class="marca-emblema" src="emblema.svg" alt="" width="84" height="84">
+      <svg class="marca" viewBox="0 0 400 112" role="img" aria-label="Run City">
+        <defs><linearGradient id="g-marca" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb648"/><stop offset="1" stop-color="#ff6a1a"/></linearGradient></defs>
+        <g transform="skewX(-9) translate(14 0)">
+          <text class="marca-sombra" x="204" y="98" text-anchor="middle" textLength="370" lengthAdjust="spacingAndGlyphs">RUN CITY</text>
+          <text class="marca-letra" x="200" y="94" text-anchor="middle" textLength="370" lengthAdjust="spacingAndGlyphs" fill="url(#g-marca)">RUN CITY</text>
+        </g>
+        <g stroke="#ff7a1a" stroke-width="5" stroke-linecap="round"><line x1="6" y1="40" x2="40" y2="40"/><line x1="0" y1="56" x2="30" y2="56"/><line x1="10" y1="72" x2="36" y2="72"/></g>
+      </svg>
+    </div>
     <p class="lema">¡Las palabras se fueron a rodar!</p>
   </div>
   <div class="tarjeta hoja">
