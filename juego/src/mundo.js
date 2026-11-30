@@ -192,6 +192,13 @@ export class MundoOrbe {
   }
   /* ---- consultas ---- */
   idSector(x, zs) { const e = this.idx && this.idx.sectorEn(x, zs); return e ? e.id : null; }
+  /* el barrio y la zona del jugador, que piden el HUD y el ambiente en cada cuadro: se recalculan cuando se movió más de
+     4 m. Antes eran dos recorridos de todos los polígonos de barrio (61 en el valle) por cuadro, aun estando quieto */
+  barrioJugador(x, zs) {
+    const c = this._bJ; if (c && Math.abs(c.x - x) < 4 && Math.abs(c.z - zs) < 4) return c.b;
+    const b = this.barrioEn(x, zs); this._bJ = { x, z: zs, b }; return b;
+  }
+  zonaJugador(x, zs) { const b = this.barrioJugador(x, zs); return this.zonas.zonas[b ? b.zona : 0]; }
   barrioEn(x, zs) { return this.barrios.find(b => dentro([x, zs], b.poligono)) || null; }
   zonaEn(x, zs) { const b = this.barrioEn(x, zs); return this.zonas.zonas[b ? b.zona : 0]; }
   /* en tierra: en Orbe, dentro de la costa; en el valle (F3), dentro de un sector del índice (el corredor de Las Palmas y el
