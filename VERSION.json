@@ -1,6 +1,6 @@
 {
- "version": "0.5.0",
- "nombre": "La libertad",
+ "version": "0.6.0",
+ "nombre": "El viaje",
  "fecha": "2026-11-30",
- "nota": "La versión de Run City: la leen el armado (herramientas/construir-orbe.mjs), la web y el APK (versionName en herramientas/android/android/app/build.gradle, que debe coincidir; el versionCode sube con cada versión para que el APK se instale encima del anterior). 0.3 = la llegada al Valle de Aburrá; 0.4 = el Centro con su arte (los hitos 3D, los mentores y las estaciones) y el acto 1 completo, uno solo; 0.5 = la libertad desde el principio (el viaje del mapa y el vuelo al valle sin el prólogo), bajarse y subirse del vehículo, y las calles que ya no tragan al repartidor."
+ "nota": "La versión de Run City: la leen el armado (herramientas/construir-orbe.mjs), la web y el APK (versionName en herramientas/android/android/app/build.gradle, que debe coincidir; el versionCode sube con cada versión para que el APK se instale encima del anterior). 0.3 = la llegada al Valle de Aburrá; 0.4 = el Centro con su arte (los hitos 3D, los mentores y las estaciones) y el acto 1 completo, uno solo; 0.5 = la libertad desde el principio (el viaje del mapa y el vuelo al valle sin el prólogo), bajarse y subirse del vehículo, y las calles que ya no tragan al repartidor; 0.6 = el mapa de verdad, elegir la ciudad en el mapa y viajar en avión o en barco viendo el viaje, y nadar."
 }

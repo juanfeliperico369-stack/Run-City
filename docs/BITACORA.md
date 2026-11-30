@@ -2,6 +2,41 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 30-nov-2026 · Run City 0.6.0 «El viaje» · Claude A: el mapa de verdad, elegir la ciudad, viajar viendo el viaje y nadar
+- **El autor (30‑nov), tras probar la 0.5.0:**
+  - «Aún el mapa no deja acercarse ni moverse, ni siquiera me deja teletransportarme ni cambiar de ciudad»;
+  - y luego: «crea la opción directa de elegir la ciudad, y agrégala al mapa; que se pueda llegar por embarcación por el mar o por vuelo, sin tener que ir a una embarcación o un vuelo, sino poder ver el viaje e ir allí; no hay físicas del agua ni del cielo; evita hacer el mapa por cuadrados, haz un mapa de verdad, con un buen diseño».
+- **Lo que pasaba** (reproducido a 412 × 860): el mapa esperaba la red de todos los sectores (25 s en Orbe II y 58 s en el valle) antes de servir; era una imagen fija de 347 × 233 px y en el valle dibujaba el borde de la zona en cuadros de 250 m.
+- **Qué cambió:**
+  - **el mapa de verdad** (`juego/src/gps.js`):
+    - claro, como los de papel: la tierra, el mar alrededor de Orbe, los barrios en tintes suaves (suavizados, sin los escalones de 80 m), los parques, el río, los edificios de cerca, las calles por jerarquía (las locales blancas, las avenidas amarillas, las carreteras naranjas y los puentes), los nombres, el alfiler del destino, el punto azul con su rumbo, la brújula y la escala;
+    - el valle ya no dibuja su zona en cuadros;
+    - abre al instante, centrado en el repartidor; se arrastra, se acerca pellizcando o con + y −, y ◎ vuelve; un toque marca;
+  - **elegir la ciudad en el mapa:**
+    - pestañas «🏝 Orbe» y «⛰ Valle de Aburrá»; la otra ciudad se ve entera (sus barrios de una vez y sus calles cuando llegan);
+    - un toque o la lista marca dónde llegar, y «✈ En avión» o «⛴ En barco» viaja allá sin ir al aeropuerto ni al puerto;
+  - **ver el viaje** (`juego/src/viaje.js`):
+    - una lámina animada con Orbe, el mar, la costa de Urabá, las cordilleras, Necoclí, Rionegro y el valle;
+    - el avión vuela en arco, y el barco cruza el mar y el bus sigue por la vía al mar;
+    - se puede saltar;
+    - se llega a la calle más cercana del punto elegido (`guardado.viajeLlegada`, un campo nuevo), y el guardado va a la ranura de la ciudad de llegada;
+  - **dentro de la ciudad**, «🚀 Ir aquí» deja al repartidor en la calle más cercana del punto (`mundo.calleCercana`), sin esperar la red;
+  - **nadar:**
+    - a pie se entra al agua y se nada, más despacio, acostado boca abajo sobre el agua (`jugador.nadando`, `mundo.nivelAgua` y `mundo.puedeNadar`);
+    - los vehículos no entran, ni se nada mar adentro, ni fuera del valle.
+- **Qué se probó:**
+  - `juego/pruebas/ruta1.mjs`: el mapa con + (se acerca), arrastrar (se mueve), un toque (marca) y «🚀 Ir aquí»; luego la pestaña del valle, un toque, La Candelaria de la lista, «✈ En avión», ver el viaje (saltado) y la llegada a la calle más cercana de La Candelaria, con 1087 tramos sin tragar;
+  - `juego/pruebas/gps-ii-navegador.mjs` y `pruebas/gps-orbe.mjs`, en verde;
+  - nadar, comprobado a mano en la orilla de Orbe II: entra al agua, flota a −0,4 m y avanza;
+  - las rápidas, en verde.
+- **Qué falta:**
+  - **el cielo** (vehículos de aire: la avioneta y el parapente; hoy solo está el jetpack);
+  - **el agua con oleaje y espuma**, y los barcos como vehículos;
+  - **los gráficos nuevos:** el logo, las animaciones y los hitos 3D del #57 de Eón;
+  - son las rutas 4, 5 y 6 del reparto (`docs/REPARTO-30NOV.md`).
+- **La versión:** 0.6.0 «El viaje», con versionCode 60.
+- **Firma:** — Claude A
+
 ## 30-nov-2026 · Run City 0.5.0 «La libertad» · Claude A: la ruta 1 del reparto (lo que bloqueaba jugar)
 - **El autor (30‑nov):** libertad total desde el principio, con teletransporte; un botón para bajarse del vehículo («es crucial»); y arreglar las calles que tragan al personaje. El reparto es `docs/REPARTO-30NOV.md` § 4, ruta 1.
 - **Qué cambió:**
