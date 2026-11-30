@@ -14,7 +14,7 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
     - el botón «🚶» va en el hueco libre sobre el garaje. Deja el vehículo estacionado donde está y el repartidor sigue a pie;
     - junto al vehículo dejado (a 6 m o menos), el mismo botón muestra «🚲» y vuelve a subirlo. Los patines y el jetpack van a la mochila;
     - el vehículo dejado queda en el guardado con su mundo (`guardado.aparcado`, un campo nuevo que no rompe los guardados viejos);
-    - en el teclado, la B.
+    - en el teclado, la G (la B es el freno: la primera versión le daba la B, y la prueba de Orbe, que frena con la B, se bajaba de la bici y hacía la racha a pie).
   - **La libertad desde el principio** (`juego/src/gps.js` y `principal.js`):
     - en el mapa, «🚀 Ir aquí» deja al repartidor en la calle más cercana del lugar marcado o elegido de la lista;
     - el mismo mapa trae «✈ Volar al valle» (en el valle, «✈ Volver a Orbe»), sin pasar por la terminal ni terminar el prólogo;
