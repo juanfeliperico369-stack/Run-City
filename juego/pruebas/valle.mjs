@@ -24,6 +24,8 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const AQUI = path.dirname(fileURLToPath(import.meta.url)), I = JSON.parse(fs.readFileSync(path.join(AQUI, '..', '..', 'mundo', 'valle', 'ciudad', 'indice.json'), 'utf8'));
 const ACTO = JSON.parse(fs.readFileSync(path.join(AQUI, '..', '..', 'contenido', 'run-city', 'acto1-llegada.json'), 'utf8'));
 const pasoDe = id => ACTO.pasos.findIndex(s => s.id === id);
+/* VALLE_PARTES=2,3 corre solo esas partes (por defecto, todas) */
+const PARTES = process.env.VALLE_PARTES ? new Set(process.env.VALLE_PARTES.split(',').map(Number)) : null, parte = n => !PARTES || PARTES.has(n);
 const capturas = process.argv[2] ? path.resolve(process.argv[2]) : null; if (capturas) fs.mkdirSync(capturas, { recursive: true });
 const srv = await servir(0), nav = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'], ...(process.env.MC_CHROMIUM ? { executablePath: process.env.MC_CHROMIUM } : {}) });
 const errores = [];
@@ -43,7 +45,7 @@ const foto = async (p, n) => { if (capturas) await p.screenshot({ path: path.joi
 const AJUSTES = { manejo: 'avanza', hora: 'dia', clima: 'despejado' };
 try {
   /* ---- 1. la llegada al Alto de Las Palmas y las primeras Hojas, cuesta abajo ---- */
-  {
+  if (parte(1)) {
     const { ctx, p, cerrarPaneles, valle } = await pagina({ prologoVisto: true, mundo: 'valle', vehiculo: 'bike', comprados: ['foot', 'bike'], ajustes: { ...AJUSTES, clima: 'cambia' } }, '/juego/?mundo=valle&depurar');   // el tiempo sin fijar: el Alto pone su neblina
     const v0 = await valle(), e0 = await p.evaluate(() => window.RUN_CITY.estado());
     assert.ok(Math.hypot(e0.x - I.inicio.posicion[0], e0.z - I.inicio.posicion[1]) < 3, 'arranca en el Alto de Las Palmas');
@@ -72,7 +74,7 @@ try {
   /* ---- 2. el Centro, la misión M-07 de Gómez («Estación por estación»), desde un guardado que ya cumplió la bajada (M-06):
      la primera Hoja, la carrera por una ciclorruta, la estación de Las Bicis del Parque Berrío y, de paso, el Metro de
      estación en estación con el transbordo en San Antonio (la taquilla: se elige el tranvía) ---- */
-  {
+  if (parte(2)) {
     const parada = I.puertas.find(q => q.id === 'parada_berrio').posicion, berrio = I.estaciones.find(s => s.nombre === 'Parque Berrío');
     const { ctx, p, cerrarPaneles, valle } = await pagina({ prologoVisto: true, mundo: 'valle', posValle: parada, vehiculo: 'bike', comprados: ['foot', 'bike'], paginas: 40, hojas: 5, valleVistos: ['llegada_rionegro_eleccion', 'mirador_valle_despeje'], acto1: { v: 2, paso: pasoDe('las_bicis'), estaciones: [], terminado: false, carrera: 0, empezadas: ['M-06'], misiones: ['M-06'] }, ajustes: AJUSTES }, '/juego/?mundo=valle');
     const frenar = async () => { await p.keyboard.down('KeyA'); await p.keyboard.down('KeyD'); await p.waitForFunction(() => window.RUN_CITY.estado().velocidad < 0.3, null, { timeout: 30000 }); };
@@ -144,7 +146,7 @@ try {
   /* ---- 3. la misión M-08 de Rosalba («Como relojito»), desde un guardado con M-06 y M-07 cumplidas: llegar a San Antonio,
      el primer viaje (en la taquilla, la línea A hacia Parque Berrío) y la llegada en Metro a Prado. Al cumplirla, Rosalba da
      sus Créditos y la Editora abre la última misión (M-09) ---- */
-  {
+  if (parte(3)) {
     const parada = I.puertas.find(q => q.id === 'parada_berrio').posicion, sa = I.estaciones.find(s => s.nombre === 'San Antonio' && s.linea === 'A');
     const { ctx, p, cerrarPaneles, valle } = await pagina({ prologoVisto: true, mundo: 'valle', posValle: parada, vehiculo: 'bike', comprados: ['foot', 'bike'], paginas: 85, hojas: 20, valleVistos: ['llegada_rionegro_eleccion', 'mirador_valle_despeje', 'bienvenida_gomez_hojas'], acto1: { v: 2, paso: pasoDe('san_antonio'), estaciones: [], terminado: false, carrera: 60, empezadas: ['M-06', 'M-07'], misiones: ['M-06', 'M-07'] }, ajustes: AJUSTES }, '/juego/?mundo=valle&depurar');
     const frenar = async () => { await p.keyboard.down('KeyA'); await p.keyboard.down('KeyD'); await p.waitForFunction(() => window.RUN_CITY.estado().velocidad < 0.3, null, { timeout: 30000 }); };
@@ -176,7 +178,8 @@ try {
     assert.equal(v.estacion, 'Prado'); assert.equal(v.acto.mision, 'M-09', 'la Editora abre la última misión');
     assert.equal(v.acto.id, 'entrega_gomez');
     assert.equal(v.creditos, 2 + 5, 'dos viajes y el premio de Rosalba (5 Créditos)');
-    assert.equal(g.creditos, 7); assert.equal(g.paginas, 85 + 55, 'las páginas del premio quedan guardadas');
+    assert.equal(g.creditos, 7);
+    assert.ok(g.paginas >= 85 + 55, 'las páginas del premio quedan guardadas (y las que recogió rodando): ' + g.paginas);
     assert.ok(g.acto1.misiones.includes('M-08'), 'M-08 queda cumplida en el guardado');
     await foto(p, 'valle-07-como-relojito');
     console.log(`✓ M-08 de Rosalba: ${t.recorrido} m hasta San Antonio, la taquilla (línea A) a Parque Berrío y el Metro a Prado; +5 Créditos y +55 páginas, y la Editora abre M-09`);
