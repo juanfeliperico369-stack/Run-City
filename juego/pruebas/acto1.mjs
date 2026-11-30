@@ -5,13 +5,15 @@
    2. la lógica: se juega el acto entero con la clase Valle del juego y un HUD de prueba, por el estado (posiciones, metros en
       bici, la carrera, los viajes en Metro). Incluye una entrega que se pasa de tiempo y vuelve a recoger el paquete, y los
       premios, que se dan una sola vez;
-   3. el guardado del acto viejo (la 0.3.0, de 5 pasos) pasa al nuevo sin perder monedas.
+   3. el acto a medias sobrevive a guardar y volver a cargar (guardado.js solo conserva los campos que su base conoce);
+   4. el guardado del acto viejo (la 0.3.0, de 5 pasos) pasa al nuevo sin perder monedas.
    (En el navegador lo juega juego/pruebas/valle.mjs, con los controles de verdad.) */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Valle } from '../src/valle.js';
+import { cargar, guardar } from '../src/guardado.js';
 
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const leer = r => JSON.parse(fs.readFileSync(path.join(RAIZ, r), 'utf8'));
@@ -111,7 +113,20 @@ for (let i = 0; i < 5; i++) cuadro(1);
 assert.deepEqual([g.paginas, g.hojas, g.creditos], [220, 26, 17], 'los premios se dan una sola vez');
 console.log('✓ la lógica: las 4 misiones, la entrega que se pasa de tiempo y vuelve a empezar, los viajes en Metro y los premios (' + g.paginas + ' ▤, ' + g.hojas + ' ❦, ' + g.creditos + ' ◈)');
 
-/* ---- 3. el guardado del acto viejo ---- */
+/* ---- 3. el guardado: el acto a medias sobrevive a guardar y volver a cargar (la mezcla con la base conserva cada campo) ---- */
+{
+  const almacen = new Map(), A2 = { getItem: k => almacen.get(k) ?? null, setItem: (k, v) => almacen.set(k, v) };
+  const medio = { paginas: 85, hojas: 16, creditos: 1, valleVistos: ['bienvenida_gomez_hojas'], acto1: { v: 2, paso: 9, estaciones: ['Parque Berrío'], terminado: false, carrera: 55, empezadas: ['M-06', 'M-07', 'M-08'], misiones: ['M-06', 'M-07'], ultima: 'Parque Berrío' } };
+  assert.ok(guardar(medio, A2));
+  const leido = cargar(A2);
+  assert.deepEqual(leido.acto1, medio.acto1, 'el acto 1 a medias vuelve igual al recargar: ' + JSON.stringify(leido.acto1));
+  const V3 = new Valle({ indice: I, guardado: leido, hud: { hablar() {}, avisar() {}, mision() {} }, guion: ext, lineas: [...guion, ...f3], acto: A });
+  assert.equal(V3.estado().acto.id, 'prado', 'tras recargar sigue en el mismo paso (no vuelve a empezar)');
+  assert.deepEqual(leido.acto1.misiones, ['M-06', 'M-07'], 'y no vuelve a dar los premios');
+}
+console.log('✓ el guardado: el acto a medias sobrevive a guardar y volver a cargar');
+
+/* ---- 4. el guardado del acto viejo ---- */
 const viejo = { paginas: 300, hojas: 12, creditos: 4, valleVistos: ['llegada_rionegro_eleccion', 'mirador_valle_despeje', 'bienvenida_gomez_hojas'], acto1: { paso: 5, estaciones: ['San Antonio', 'Parque Berrío', 'Prado'], terminado: true, carrera: 60 } };
 const V2 = new Valle({ indice: I, guardado: viejo, hud: { hablar() {}, avisar() {}, mision() {} }, guion: ext, lineas: [...guion, ...f3], acto: A });
 assert.equal(viejo.acto1.v, 2); assert.equal(viejo.acto1.terminado, false, 'el acto nuevo se juega');

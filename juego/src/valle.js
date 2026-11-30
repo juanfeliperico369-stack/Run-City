@@ -40,7 +40,7 @@ export class Valle {
     /* un acto con otra versión (el de 5 pasos de la 0.3.0) empieza de nuevo por el primer paso: lo ya hecho (la bajada, la
        primera Hoja, la carrera, los viajes) se vuelve a cumplir solo, por el estado. Las monedas no se tocan */
     const A = guardado.acto1, v = acto ? acto.version || 1 : null;
-    if (acto && A.v !== v) Object.assign(A, { v, paso: 0, terminado: false, empezadas: [], misiones: [], ultima: null });
+    if (acto && A.v !== v) Object.assign(A, { v, paso: 0, terminado: false, empezadas: [], misiones: [], ultima: '' });
     if (!Array.isArray(A.empezadas)) A.empezadas = [];
     if (!Array.isArray(A.misiones)) A.misiones = [];
   }
@@ -79,7 +79,7 @@ export class Valle {
   /* un paso que empieza: la entrega con reloj arranca su cuenta; la llegada en Metro a una estación olvida la llegada anterior */
   _activar(s) {
     this._activo = s ? s.id : null; this._reloj = s && s.limite_s ? s.limite_s : null;
-    if (s && s.tipo === 'estacion_destino') this.guardado.acto1.ultima = null;
+    if (s && s.tipo === 'estacion_destino') this.guardado.acto1.ultima = '';
   }
   /* el premio de una misión, una sola vez (queda en el guardado) */
   _premiar(m) {

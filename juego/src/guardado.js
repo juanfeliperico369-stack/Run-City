@@ -14,7 +14,10 @@ export const BASE = Object.freeze({
   pos: null, creado: 0,
   mundo: 'orbe', posValle: null,   // F3: el mundo donde quedó (orbe o valle) y el lugar en el valle; el progreso es uno solo
   valleVistos: [],                 // F3: lo que ya contaron el Señor Lugares, Gómez y Rosalba en el valle
-  acto1: { paso: 0, estaciones: [], terminado: false }   // F3: el acto 1 en el valle (el paso, las estaciones visitadas)
+  /* F3: el acto 1 en el valle: su versión (v; el acto de otra versión vuelve a empezar), el paso, las estaciones visitadas,
+     los metros de la carrera, las misiones empezadas y cumplidas (el premio se da una vez) y la última llegada en el sistema.
+     Todo campo del acto debe estar aquí: la mezcla solo conserva lo que la base conoce */
+  acto1: { v: 0, paso: 0, estaciones: [], terminado: false, carrera: 0, empezadas: [], misiones: [], ultima: '' }
 });
 function mezclar(base, dato) {
   if (Array.isArray(base)) return Array.isArray(dato) ? dato.slice(0, 500) : base.slice();
