@@ -333,7 +333,8 @@ export class MundoOrbe {
       const conDecorado = d < this.idx.tamano * 0.72 + 200;   /* el detalle hasta ~200 m del borde del sector (560 m en Orbe) */
       const hecho = this.sectores.get(s.id);
       if (this.datos.has(s.id) && nodosDisponibles(this.datos.get(s.id),this.nodos) && (!hecho || (conDecorado && !hecho.decorado))) {
-        this._construir(s.id, conDecorado);
+        if (hecho && conDecorado && !hecho.decorado) this._agregarDecorado(s.id, hecho);   // solo el detalle: el sector ya está armado
+        else this._construir(s.id, conDecorado);
         if (performance.now() - t0 > presupuestoMs) break;
       }
     }
@@ -381,6 +382,22 @@ export class MundoOrbe {
     this.aspas=this.aspas.filter(a=>a.parent!==g);
   }
   /* ---- armar un sector ---- */
+  /* el detalle (árboles, postes, bancas y vegetación) de un sector ya armado, cuando el jugador se acerca: se agrega a su
+     grupo, sin volver a armar el relieve, las vías ni los edificios. Antes se reconstruía el sector entero, así que cada
+     sector cercano se armaba dos veces y ese segundo armado era un tirón al avanzar. Lo que registra el detalle queda con
+     la marca del sector (para soltarlo con él), y lo que proyecta sombra entra a la lista que la enciende por distancia */
+  _agregarDecorado(id, g) {
+    const s = this.datos.get(id); if (!s) return;
+    this._sectorConstruyendo = id;
+    try {
+      const d = this._decorado(s);
+      if (d) {
+        g.add(d); g.userData.decoradoMalla = d;
+        d.traverse(o => { if (o.isMesh && o.castShadow) { o.castShadow = g.userData.sombra !== false; (g.userData.proyectan || (g.userData.proyectan = [])).push(o); } });
+      }
+      g.userData.decorado = true; g.decorado = true;
+    } finally { this._sectorConstruyendo = null; }
+  }
   _construir(id, conDecorado) {
     const t0 = performance.now(), s = this.datos.get(id);
     const viejo = this.sectores.get(id); if (viejo) this._liberar(id);
