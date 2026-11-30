@@ -76,10 +76,10 @@ async function iniciar() {
   const lienzo = $('lienzo');
   const render = new THREE.WebGLRenderer({ canvas: lienzo, antialias: calidad !== 'baja', powerPreference: 'high-performance' });
   render.setPixelRatio(Math.min(devicePixelRatio || 1, calidad === 'alta' ? 2 : calidad === 'media' ? 1.5 : 1));
-  /* las sombras (ruta 5 del reparto, la fluidez): las suaves (PCFSoft) leen muchas más muestras por píxel que las PCF y en un
-     celular se notan; quedan solo en la calidad alta. Y el mapa de sombras se recalcula un cuadro sí y otro no: ese paso
-     vuelve a dibujar todos los edificios, y como el sol sigue al jugador, un cuadro de atraso no se ve */
-  render.shadowMap.enabled = calidad !== 'baja'; render.shadowMap.type = calidad === 'alta' ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
+  /* las sombras (ruta 5 del reparto, la fluidez): el mapa de sombras se recalcula un cuadro sí y otro no. Ese paso vuelve a
+     dibujar todos los edificios, y como el sol sigue al jugador, un cuadro de atraso no se ve. (Las PCF en vez de las
+     suaves se probaron y el emulador de Android 15 falló: en WebGL2 usan sampler2DShadow. Siguen las suaves de siempre) */
+  render.shadowMap.enabled = calidad !== 'baja'; render.shadowMap.type = THREE.PCFSoftShadowMap;
   render.shadowMap.autoUpdate = false;
   { const dibujar = render.render.bind(render); let cuadroSombra = 0; render.render = (e, c) => { if (render.shadowMap.enabled && (cuadroSombra++ & 1) === 0) render.shadowMap.needsUpdate = true; dibujar(e, c); }; }
   const escena = new THREE.Scene();

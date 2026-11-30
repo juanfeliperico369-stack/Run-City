@@ -20,7 +20,7 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - **la ruta 5, una pieza: el rastro del suelo** (`juego/src/vida.js`, `_rastro()`). Quien rueda o corre a más de 3 m/s por tierra, arena o pasto levanta un poco de lo que pisa, del color de ese suelo: tierra café, arena clara o pasto seco. En la vía, el andén y el agua, nada. Usa las mismas partículas del polvo, sin tocar `principal.js`;
   - **la ruta 5, la fluidez** (`juego/src/principal.js`, junto al renderizador):
     - el mapa de sombras se recalcula un cuadro sí y otro no. Ese paso vuelve a dibujar todos los edificios, y como el sol sigue al jugador, un cuadro de atraso no se ve;
-    - en las calidades media y baja, sombras PCF en vez de PCF suaves, que leen muchas más muestras por píxel. La calidad alta conserva las suaves;
+    - ~~sombras PCF en vez de PCF suaves en la calidad media~~: **revertido**. Con ese cambio, el emulador de Android 15 falló dos veces; en WebGL2 las PCF usan `sampler2DShadow`. Si el emulador 35 sigue en rojo, quita también el `autoUpdate = false` y el envoltorio de `render.render` (las líneas 79 a 86 de `principal.js`). — Claude B;
     - el HUD (`juego/src/hud.js`): la billetera y el panel de la misión se llamaban en cada cuadro y reescribían su texto aunque no cambiara. Ahora solo escriben cuando algo cambia, porque cada escritura hace que el navegador vuelva a medir la página;
     - lo que sigue para la fluidez: partir la construcción de cada sector en tandas, para que no se trabe al cargar. Con las 14 006 construcciones del relleno del #61 pesará más. Le toca a Eón o a Claude A;
 - **Qué se probó:** las rápidas (`juego/pruebas/todo.mjs --sin-navegador`, la sintaxis y los comentarios tragados), en verde. El navegador lo corre la CI del PR #60.
