@@ -1,0 +1,334 @@
+{
+ "version": 1,
+ "descripcion": "Dónde van en el mundo de 250 m los modelos 3D del #49 (comun/modelos/hitos.js): los edificios reales que llevan modelo propio (por su id en el mundo), las piezas sueltas (la Plaza Botero, las estaciones de Las Bicis y las del Metro) y los mentores del acto 1. Lo genera herramientas/hitos-valle.mjs desde arte-barrios-valle.json y los sectores del mundo; no se edita a mano.",
+ "objetos": {
+  "e3de9e983153a4c": {
+   "modelo": "torre_aguja",
+   "nombre": "Torre de la Aguja",
+   "sector": "V59_103",
+   "centro": [
+    14822.3,
+    26004.9
+   ],
+   "frente": [
+    -0.869,
+    0.494
+   ],
+   "ancho": 42,
+   "fondo": 36.3,
+   "alto": 150
+  },
+  "e2e6e9cc36be241": {
+   "modelo": "palacio_cultura",
+   "nombre": "Palacio de la Cultura Rafael Uribe Uribe",
+   "sector": "V58_104",
+   "centro": [
+    14585.5,
+    26170.9
+   ],
+   "frente": [
+    -0.9,
+    0.436
+   ],
+   "ancho": 60.9,
+   "fondo": 51,
+   "alto": 24
+  },
+  "e73b318f1620f4b": {
+   "modelo": "museo_centro",
+   "nombre": "Museo de Antioquia",
+   "sector": "V57_104",
+   "centro": [
+    14486.2,
+    26248.9
+   ],
+   "frente": [
+    0.901,
+    -0.434
+   ],
+   "ancho": 78.1,
+   "fondo": 42.8,
+   "alto": 20
+  },
+  "eb185494c0d9a43": {
+   "modelo": "parque_berrio",
+   "nombre": "Basílica de La Candelaria",
+   "sector": "V58_103",
+   "centro": [
+    14675.8,
+    25979.9
+   ],
+   "frente": [
+    -0.438,
+    -0.899
+   ],
+   "ancho": 63.9,
+   "fondo": 24.9,
+   "alto": 16
+  },
+  "efb55bdfb62a340": {
+   "modelo": "catedral_bolivar",
+   "nombre": "Catedral Metropolitana",
+   "sector": "V60_105",
+   "centro": [
+    15058.7,
+    26428.5
+   ],
+   "frente": [
+    -0.519,
+    -0.855
+   ],
+   "ancho": 62.6,
+   "fondo": 97.7,
+   "alto": 30
+  },
+  "ec08c2c1f1a4440": {
+   "modelo": "galeria_carabobo",
+   "nombre": "Palacio Nacional",
+   "sector": "V57_103",
+   "centro": [
+    14343.1,
+    25876
+   ],
+   "frente": [
+    0.938,
+    -0.345
+   ],
+   "ancho": 81.7,
+   "fondo": 41.7,
+   "alto": 24
+  },
+  "e39589c03c6cd46": {
+   "modelo": "teatro_la_playa",
+   "nombre": "Teatro Pablo Tobón Uribe",
+   "sector": "V62_102",
+   "centro": [
+    15589.2,
+    25708.1
+   ],
+   "frente": [
+    -0.404,
+    -0.915
+   ],
+   "ancho": 60.1,
+   "fondo": 35,
+   "alto": 14
+  },
+  "ec8884188bad34c": {
+   "modelo": "casa_memoria",
+   "nombre": "Museo Casa de la Memoria",
+   "sector": "V63_102",
+   "centro": [
+    15882.5,
+    25535.4
+   ],
+   "frente": [
+    -0.895,
+    -0.447
+   ],
+   "ancho": 66,
+   "fondo": 29.4,
+   "alto": 12
+  }
+ },
+ "piezas": [
+  {
+   "id": "plaza_esculturas",
+   "modelo": "plaza_esculturas",
+   "nombre": "Plaza de las Esculturas",
+   "sector": "V58_104",
+   "centro": [
+    14553.2,
+    26205.1
+   ],
+   "frente": [
+    -0.9,
+    0.436
+   ],
+   "ancho": 48,
+   "fondo": 36
+  },
+  {
+   "id": "est_bicis_berrio",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Parque Berrío",
+   "sector": "V58_104",
+   "centro": [
+    14625.8,
+    26010
+   ],
+   "frente": [
+    0.417,
+    0.909
+   ],
+   "ancho": 16,
+   "fondo": 8
+  },
+  {
+   "id": "est_bicis_bolivar",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Parque Bolívar",
+   "sector": "V60_105",
+   "centro": [
+    15006,
+    26393.6
+   ],
+   "frente": [
+    0.844,
+    -0.537
+   ],
+   "ancho": 16,
+   "fondo": 8
+  },
+  {
+   "id": "est_bicis_playa",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Avenida La Playa",
+   "sector": "V62_102",
+   "centro": [
+    15602,
+    25742
+   ],
+   "frente": [
+    -0.446,
+    -0.895
+   ],
+   "ancho": 16,
+   "fondo": 8
+  },
+  {
+   "id": "metro_metro_a_8",
+   "modelo": "estacion_transporte",
+   "nombre": "Estación Prado",
+   "sector": "V59_106",
+   "centro": [
+    14811.8,
+    26738.6
+   ],
+   "frente": [
+    -0.328,
+    -0.945
+   ],
+   "ancho": 22,
+   "fondo": 42
+  },
+  {
+   "id": "metro_metro_a_9",
+   "modelo": "estacion_transporte",
+   "nombre": "Estación Parque Berrío",
+   "sector": "V58_103",
+   "centro": [
+    14540.2,
+    25957.7
+   ],
+   "frente": [
+    -0.354,
+    -0.935
+   ],
+   "ancho": 22,
+   "fondo": 42
+  },
+  {
+   "id": "metro_metro_a_10",
+   "modelo": "estacion_transporte",
+   "nombre": "Estación San Antonio",
+   "sector": "V57_102",
+   "centro": [
+    14403.2,
+    25660.7
+   ],
+   "frente": [
+    -0.372,
+    -0.928
+   ],
+   "ancho": 22,
+   "fondo": 42
+  },
+  {
+   "id": "metro_metro_a_11",
+   "modelo": "estacion_transporte",
+   "nombre": "Estación Alpujarra",
+   "sector": "V56_100",
+   "centro": [
+    14220.9,
+    25161.6
+   ],
+   "frente": [
+    -0.361,
+    -0.933
+   ],
+   "ancho": 22,
+   "fondo": 42
+  },
+  {
+   "id": "metro_metro_a_12",
+   "modelo": "estacion_transporte",
+   "nombre": "Estación Exposiciones",
+   "sector": "V56_98",
+   "centro": [
+    14035.7,
+    24711.4
+   ],
+   "frente": [
+    -0.38,
+    -0.925
+   ],
+   "ancho": 22,
+   "fondo": 42
+  },
+  {
+   "id": "metro_metro_b_1",
+   "modelo": "estacion_transporte",
+   "nombre": "Estación Cisneros",
+   "sector": "V55_103",
+   "centro": [
+    13858.6,
+    25878.1
+   ],
+   "frente": [
+    -0.929,
+    0.371
+   ],
+   "ancho": 22,
+   "fondo": 42
+  }
+ ],
+ "mentores": [
+  {
+   "id": "senor_lugares",
+   "donde": "el Parque Berrío, al pie de la bajada",
+   "posicion": [
+    14592.5,
+    25985.4
+   ],
+   "mira": [
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "gomez",
+   "donde": "la estación de Las Bicis del Parque Berrío",
+   "posicion": [
+    14612.7,
+    26014.4
+   ],
+   "mira": [
+    0.949,
+    -0.316
+   ]
+  },
+  {
+   "id": "rosalba",
+   "donde": "la estación San Antonio",
+   "posicion": [
+    14383.2,
+    25652.7
+   ],
+   "mira": [
+    0.928,
+    0.371
+   ]
+  }
+ ]
+}

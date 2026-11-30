@@ -133,8 +133,14 @@ const areaHuella = h => { let a = 0; for (let i = 0; i < h.length; i++) { const 
 const DESCARTE = () => ({ pos: [], nor: [], col: [], uv: [], liso: [] });   // los detalles que no se dibujan
 
 export class MundoOrbe {
-  constructor({ escena, zonas, base = '../mundo/orbe/ciudad/', radio = 820 } = {}) {
+  constructor({ escena, zonas, base = '../mundo/orbe/ciudad/', radio = 820, piezas = null, arteBarrios = null } = {}) {
     Object.assign(this, { escena, zonas, base, radio });
+    /* los colores de fachada y de techo de cada barrio del valle (G‑4 del #49: arte-barrios-valle.json, por el nombre del
+       barrio). Solo pintan los edificios: el cielo, la luz y la niebla siguen siendo los del valle */
+    this.arteBarrios = arteBarrios;
+    /* en el valle (F3), los modelos 3D del #49 en sus sitios reales (contenido/run-city/hitos-valle.json, lo calcula
+       herramientas/hitos-valle.mjs): los edificios con modelo propio, por su id, y las piezas sueltas de cada sector */
+    this.piezasValle = piezas && piezas.objetos ? piezas : null;
     this.raiz = new THREE.Group(); this.raiz.name = 'Orbe'; escena.add(this.raiz);
     this.sectores = new Map(); this.datos = new Map(); this.pendientes = new Set(); this.colaConstruir = [];
     this.nodos = new Map(); this.registro = new RegistroSectorial(); this.revisionObs = 0; this.nObs = 0; this._sectorConstruyendo = null; this._reintentos = new Map();
@@ -417,10 +423,11 @@ export class MundoOrbe {
       for (const o of s.objetos) {
         const caja = [Math.min(...o.huella.map(p => p[0])), Math.min(...o.huella.map(p => p[1])), Math.max(...o.huella.map(p => p[0])), Math.max(...o.huella.map(p => p[1]))];
         this._agregar(this.rejObs, { huella: o.huella, base: o.base_m, alto: o.altura_m, caja, id: o.id }, caja[0], caja[1], caja[2], caja[3]);
-        if (o.hito && (HITOS[o.id] || o.id.startsWith('molino') || o.id.startsWith('hangar'))) { especiales.push(o); continue; }
+        if (o.hito && (HITOS[o.id] || this.piezasValle?.objetos[o.id] || o.id.startsWith('molino') || o.id.startsWith('hangar'))) { especiales.push(o); continue; }
         /* el deco tropical de Brisamar (Orbe II, O2‑B3): pañete en tonos pastel de mar y de fruta, con la azotea clara */
-        const zona = zonaDe(...o.huella[0]), opciones = o.estilo === 'deco_tropical' ? PASTEL : [zona.escenario[3], zona.via[1], zona.escenario[2], zona.via[3]], tinte = rgb(opciones[hash(o.id) % opciones.length]);
-        const techo = o.estilo === 'deco_tropical' ? rgb('#efe9dc') : mezclar(rgb(zona.escenario[1]), [0.5, 0.5, 0.5], 0.3);
+        const b0 = this.barrioEn(...o.huella[0]), zona = this.zonas.zonas[b0 ? b0.zona : 0], arteB = b0 && this.arteBarrios ? this.arteBarrios[b0.nombre] : null;
+        const opciones = o.estilo === 'deco_tropical' ? PASTEL : arteB ? arteB.fachadas : [zona.escenario[3], zona.via[1], zona.escenario[2], zona.via[3]], tinte = rgb(opciones[hash(o.id) % opciones.length]);
+        const techo = o.estilo === 'deco_tropical' ? rgb('#efe9dc') : arteB ? rgb(arteB.techo) : mezclar(rgb(zona.escenario[1]), [0.5, 0.5, 0.5], 0.3);
         const suelo = (x, z) => (this.datos.has(this.idSector(x, z)) ? this.altura(x, z) : o.base_m);
         /* en la ciudad densa del valle (F3, hasta 1000 edificios por sector) los detalles (vanos, toldos, avisos, tanques) van
            solo en los edificios de 400 m² o más; los demás quedan con su volumen por bandas, que es lo que se ve de lejos */
@@ -437,7 +444,17 @@ export class MundoOrbe {
       if (D.pos.length) { const m = new THREE.Mesh(geoDe(D), this.mat.edificio); m.name = 'fachadas'; m.receiveShadow = true; m.visible = false; g.add(m); g.userData.fachadas = m; }
       /* los hitos con su propio modelo */
       const geoms = [];
+      /* un modelo del #49 en su sitio: el frente F (hacia dónde mira la entrada) define el giro; si el modelo queda más bajo
+         que el edificio real (la Torre de la Aguja mide 150 m en los datos y el modelo 125), se estira a lo alto */
+      const ponerModelo = (clave, c, F, ex, ez, base, alto = 0) => {
+        const geo = HITOS[clave](ex, ez).geometria({ paleta: zonaDe(c[0], c[1]).escenario }), H = geo.boundingBox ? geo.boundingBox.max.y : 0;
+        const sy = alto && H > 0 && alto > H * 1.15 ? alto / H : 1;
+        const mat = new THREE.Matrix4().makeRotationY(Math.atan2(-F[0], F[1])).scale(new THREE.Vector3(1, sy, 1)).setPosition(c[0], base, Zs(c[1]));
+        geoms.push(transformada(geo, mat));
+      };
       for (const o of especiales) {
+        const pv = this.piezasValle?.objetos[o.id];
+        if (pv && HITOS[pv.modelo]) { ponerModelo(pv.modelo, pv.centro, pv.frente, pv.ancho, pv.fondo, o.base_m, o.altura_m); continue; }
         const hp = o.huella, cx = hp.reduce((s2, p) => s2 + p[0], 0) / hp.length, cz = hp.reduce((s2, p) => s2 + p[1], 0) / hp.length;
         /* el frente del hito (hacia dónde mira su entrada) define el giro; ancho y fondo salen de la huella */
         const F = { sur: [0, -1], norte: [0, 1], este: [1, 0], oeste: [-1, 0] }[o.frente || 'sur'], P = [F[1], -F[0]];
@@ -448,6 +465,9 @@ export class MundoOrbe {
         geoms.push(transformada(modelo.geometria({ paleta: zonaDe(cx, cz).escenario }), mat));
         if (clave === 'molino') { const a = new THREE.Mesh(HITOS.aspas().geometria(), this.mat.plano); a.position.set(cx, o.base_m + o.altura_m + 0.6, Zs(cz) + 1.4); a.userData.gira = true; g.add(a); this.aspas.push(a); }
       }
+      /* las piezas sueltas del sector: las esculturas de la Plaza Botero y las estaciones de Las Bicis y del Metro (sin
+         choque: la plaza es plana, la estación de Las Bicis es un techo abierto y la del Metro va elevada sobre pilas) */
+      for (const p of this.piezasValle ? this.piezasValle.piezas : []) if (p.sector === id && HITOS[p.modelo]) ponerModelo(p.modelo, p.centro, p.frente, p.ancho, p.fondo, this.altura(p.centro[0], p.centro[1]));
       if (geoms.length) { const geo = unir(geoms), m = new THREE.Mesh(geo, this.mat.plano); m.name = 'hitos'; m.castShadow = true; g.add(m); const f = new THREE.Mesh(geo, this.mat.planoFantasma); f.userData.compartida = true; f.renderOrder = 2; g.add(f); }
     }
     /* 5. lo genérico con semilla: árboles, postes, bancas, semáforos y la vegetación de cada barrio */

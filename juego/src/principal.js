@@ -27,6 +27,8 @@ import { informePrueba, posicionEnIndice } from './diagnostico.js';
 import { Vegetacion } from './vegetacion.js';
 import { Valle } from './valle.js';
 import { vestuarioDe } from '../../comun/modelos/personaje.js';
+import { crearMentorValle } from '../../comun/modelos/mentores-valle.js';
+import { ICONOS_MONEDA } from '../../comun/ui/valle-hud.js';
 
 const $ = id => document.getElementById(id);
 const json = r => fetch(r).then(x => { if (!x.ok) throw new Error(r + ': ' + x.status); return x.json(); });
@@ -88,7 +90,11 @@ async function iniciar() {
   /* el radio de carga: en el valle (F3) la ciudad real es mucho más densa que Orbe (hasta 1000 edificios por sector), así
      que se carga menos lejos; la niebla tapa el borde */
   const radioMundo = MUNDOS[mundoId]?.radio ? MUNDOS[mundoId].radio[calidad === 'baja' ? 0 : 1] : calidad === 'baja' ? 620 : 820;
-  const mundo = new MundoOrbe({ escena, zonas, base: mundoId ? MUNDOS[mundoId].base : '../mundo/orbe/ciudad/', radio: radioMundo });
+  /* F3: el arte del #49 en el valle: los modelos 3D en sus sitios reales (hitos-valle.json) y los colores de fachada de cada
+     barrio (arte-barrios-valle.json), sin tocar el cielo */
+  const [piezasValle, arteValle] = mundoId === 'valle' ? await Promise.all(['hitos-valle', 'arte-barrios-valle'].map(n => json(C + n + '.json').catch(() => null))) : [null, null];
+  const arteBarrios = arteValle ? Object.fromEntries(Object.entries(arteValle.barrios_centro || {}).map(([n, b]) => [n, (arteValle.familias_arquitectonicas || {})[b.familia]]).filter(([, f]) => f && Array.isArray(f.fachadas) && f.fachadas.length)) : null;
+  const mundo = new MundoOrbe({ escena, zonas, base: mundoId ? MUNDOS[mundoId].base : '../mundo/orbe/ciudad/', radio: radioMundo, piezas: piezasValle, arteBarrios });
   const indice = await mundo.iniciar();
   // Optativo hasta medir el presupuesto de Orbe II; no duplicar el ambiente por defecto.
   const cine = new Cine({ render, escena, mundo, calidad, activo: new URLSearchParams(location.search).get('cine') === '1' });
@@ -143,8 +149,21 @@ async function iniciar() {
   sonido.activar(guardado.ajustes.sonido);
   const coleccionables = new Coleccionables({ escena, mundo, prologo, guardado });
   /* F3: lo propio del valle (Las Bicis, El Transporte Público y el Señor Lugares), con el guion de la llegada de Gemini */
-  const [guionValle, acto1] = enValle ? await Promise.all([json(C + 'guion-valle-guatape-extendido.json').then(g => g.lineas || []).catch(() => []), json(C + 'acto1-llegada.json').catch(() => null)]) : [[], null];
-  const valle = enValle ? new Valle({ indice, guardado, hud, guion: guionValle, acto: acto1, ambiente, cicloviaCerca: (x, z, r) => mundo.ciclovíaCerca(x, z, r), alGuardar: () => G.guardar(guardado) }) : null;
+  /* el acto 1 es uno solo (acto1-llegada.json): sus misiones hablan con las líneas de guion.json (palmas_, valle_) y las del
+     acto de Gemini (guion-acto1-valle.json, f3_) */
+  const [guionValle, guionActo, acto1] = enValle ? await Promise.all([json(C + 'guion-valle-guatape-extendido.json').then(g => g.lineas || []).catch(() => []), json(C + 'guion-acto1-valle.json').then(g => g.lineas || []).catch(() => []), json(C + 'acto1-llegada.json').catch(() => null)]) : [[], [], null];
+  const valle = enValle ? new Valle({ indice, guardado, hud, guion: guionValle, lineas: [...(Array.isArray(guion) ? guion : []), ...guionActo], acto: acto1, ambiente, cicloviaCerca: (x, z, r) => mundo.ciclovíaCerca(x, z, r), alGuardar: () => G.guardar(guardado) }) : null;
+  /* los tres mentores del acto 1 en 3D (#49), en su sitio (hitos-valle.json): Señor Lugares en el Alto, Gómez en Las Bicis
+     del Parque Berrío y Rosalba en San Antonio. Cada uno se pone sobre el suelo cuando llega su sector */
+  const mentoresValle = enValle && piezasValle ? (piezasValle.mentores || []).map(m => {
+    try {
+      const p = crearMentorValle(m.id); p.raiz.visible = false; p.raiz.rotation.y = -Math.atan2(m.mira[0], m.mira[1]); p.raiz.name = 'mentor:' + m.id;
+      p.posar({ rapidez: 0, fase: 0, tiempo: 0, enSuelo: true, dt: 0 }); escena.add(p.raiz); return { ...m, p, listo: false };
+    } catch (e) { console.warn('Mentor ' + m.id + ':', e.message); return null; }
+  }).filter(Boolean) : [];
+  const ponerMentores = () => { for (const m of mentoresValle) if (!m.listo && mundo.datos.has(mundo.idSector(m.posicion[0], m.posicion[1]))) { m.p.raiz.position.set(m.posicion[0], mundo.altura(m.posicion[0], m.posicion[1]), -m.posicion[1]); m.p.raiz.visible = true; m.listo = true; } };
+  /* los íconos de las monedas de Gemini (G‑F3‑2), los mismos en Orbe y en el valle */
+  for (const [k, svg] of Object.entries(ICONOS_MONEDA)) { const i = document.querySelector('.moneda.' + k + ' > i'); if (i) i.innerHTML = svg; }
   /* las 3 monedas del valle (§ 14): Páginas, Hojas y Créditos; las estrellas son el prestigio de Orbe y se quedan allá */
   if (enValle) { document.body.classList.add('en-valle'); for (const m of document.querySelectorAll('.moneda.hojas, .moneda.creditos')) m.hidden = false; document.querySelector('.moneda.estrellas').hidden = true; }
   const prologoJ = new Prologo({ prologo, guion, misiones, pistas, hud, guardado });
@@ -369,6 +388,7 @@ async function iniciar() {
            los cuadros se alargan, pero el reloj no corre más rápido que el repartidor */
         const dtJuego = Math.min(0.25, Math.max(0, tJuego - tDibujo)); tDibujo = tJuego; dtAmb = dtJuego;
         if (valle) valle.cuadro(jugador.e, jugador.id, dtJuego, carrera.estado());
+        if (mentoresValle.length) ponerMentores();
         if (racha.activa) racha.cuadro(dtJuego);
         else if (!enValle) prologoJ.cuadro(p, { sonido, dt: dtJuego, recompensa: n => { guardado.paginas += n; G.guardar(guardado); premio('mision-' + (guardado.prologo?.mision ?? 0), 3, 'Misión cumplida'); } });
         /* el polvo al frenar duro sobre ruedas */
@@ -412,7 +432,10 @@ async function iniciar() {
 
   /* para las pruebas honestas: el estado real del juego (nada se teletransporta desde aquí) */
   window.RUN_CITY = {
-    listo: true, motor: motor.origen, mundo: mundoId || 'orbe', valle: () => { if (!valle) return null; const est = estacionCerca(); return { ...valle.estado(), estacion: est?.nombre || null, linea: est?.linea || null, opciones: est ? valle.opciones(est).map(o => o.texto) : [] }; }, puerta: () => { const pu = puertaCerca() || puertas[0]; return pu ? { en: pu.en, nombre: pu.nombre, radio: pu.radio, destino: pu.destino, cerca: !!puertaCerca() } : null; },
+    listo: true, motor: motor.origen, mundo: mundoId || 'orbe',
+    /* el arte del #49 en el valle: los mentores puestos y los modelos de cada sector construido (para las pruebas) */
+    arteValle: () => enValle ? { mentores: mentoresValle.map(m => ({ id: m.id, visible: m.p.raiz.visible, posicion: m.posicion })), conHitos: [...mundo.sectores.entries()].filter(([, g]) => g.children.some(c => c.name === 'hitos')).map(([k]) => k) } : null,
+    valle: () => { if (!valle) return null; const est = estacionCerca(); return { ...valle.estado(), estacion: est?.nombre || null, linea: est?.linea || null, opciones: est ? valle.opciones(est).map(o => o.texto) : [] }; }, puerta: () => { const pu = puertaCerca() || puertas[0]; return pu ? { en: pu.en, nombre: pu.nombre, radio: pu.radio, destino: pu.destino, cerca: !!puertaCerca() } : null; },
     estado: () => ({
       listo: true, mundo: mundoId || 'orbe', build, calidad, guardadoOK, pausa: pausado, portada: enPortada, x: jugador.e.x, z: jugador.e.z, y: jugador.e.y, rumbo: jugador.e.rumbo, velocidad: jugador.e.velocidad, enSuelo: jugador.e.enSuelo,
       vehiculo: jugador.id, paginas: guardado.paginas, hojas: guardado.hojas, creditos: guardado.creditos, perdidas: guardado.perdidas.length, pistas: guardado.pistas.length, pasos: bucle.pasos, fps, camara: { yaw: camara.yaw, zoom: camara.zoom, x: camara3.position.x, y: camara3.position.y, z: camara3.position.z, fov: camara3.fov },

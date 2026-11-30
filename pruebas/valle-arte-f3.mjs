@@ -6,7 +6,7 @@
    3. La interfaz G-F3-2 (comun/ui/valle-hud.js): billetera dual Orbe (2 monedas) vs Valle (3 monedas), tarjetas de Las Bicis,
       El Transporte Público, Señor Lugares y Puente Aéreo (precondiciones de viaje-valle.js), cero marcas ajenas ni nombres de IA.
    4. Dirección de arte G-4/G-F3-1 (arte-barrios-valle.json): 26 barrios + calibración de alturas + 9/9 hitos con OBB Overture.
-   5. Guion y Acto 1 (acto1-valle.json + guion-acto1-valle.json): coordenadas canónicas V<col>_<fila> dentro de [13250..16000,
+   5. Guion y Acto 1 (el acto único, acto1-llegada.json, + guion-acto1-valle.json): coordenadas canónicas V<col>_<fila> dentro de [13250..16000,
       25000..27000], referencias 100 % válidas, 3 monedas otorgadas, longitud segura en móvil y 0 marcas/IA. */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -130,13 +130,16 @@ for (const h of [...arte.hitos_centro, ...arte.hitos_corredor_oriente]) {
 }
 console.log(`   ✓ 26 barrios + 9/9 hitos medidos Overture + calibración alturas + ${arte.hitos_corredor_oriente.length} hitos Oriente verificados`);
 
-/* 5. Guion y Acto 1 del Valle (G-F3-3) */
-console.log('5. Verificando contenido/run-city/acto1-valle.json y guion-acto1-valle.json…');
+/* 5. Guion y Acto 1 del Valle (G-F3-3). El acto 1 es uno solo: las misiones M-06 a M-09 de Gemini se unieron a
+   contenido/run-city/acto1-llegada.json (versión 2), que es el que juega el juego; la prueba a fondo de su lógica es
+   juego/pruebas/acto1.mjs. (Las 8 páginas perdidas y las 4 pistas con posición que traía acto1-valle.json quedan en la
+   historia de git, b8c7456, para cuando las páginas del valle entren al juego; los textos de las pistas siguen en el guion.) */
+console.log('5. Verificando contenido/run-city/acto1-llegada.json (el acto 1 único) y guion-acto1-valle.json…');
 const guionBase = leer('contenido/run-city/guion.json');
 const guionExt = leer('contenido/run-city/guion-valle-guatape-extendido.json');
 const guionF3 = leer('contenido/run-city/guion-acto1-valle.json');
-const acto1 = leer('contenido/run-city/acto1-valle.json');
-const paginas = leer('contenido/run-city/paginas.json');
+const acto1 = leer('contenido/run-city/acto1-llegada.json');
+const indiceValle = leer('mundo/valle/ciudad/indice.json');
 
 const idsGuion = new Set([
   ...guionBase.map(l => l.id),
@@ -149,42 +152,29 @@ for (const l of guionF3.lineas) {
   assert.ok(l.texto.length <= 160, `Línea demasiado larga para HUD móvil (${l.texto.length} > 160): ${l.id}`);
   sinProhibidos(`${l.personaje} ${l.texto}`, `guion-acto1-valle.${l.id}`);
 }
+assert.ok(!fs.existsSync(path.join(RAIZ, 'contenido/run-city/acto1-valle.json')), 'un solo acto 1: acto1-valle.json se unió a acto1-llegada.json');
 const enValleCanonico = p => Array.isArray(p) && p[0] >= 13250 && p[0] <= 16000 && p[1] >= 25000 && p[1] <= 27000;
 const comprobarIds = (lista, ctx) => { for (const id of lista || []) assert.ok(idsGuion.has(id), `ID de guion inexistente "${id}" en ${ctx}`); };
-comprobarIds(acto1.inicio_corredor_oriente.guion, 'inicio_corredor_oriente');
-comprobarIds(acto1.inicio_centro.guion, 'inicio_centro');
-assert.ok(enValleCanonico(acto1.inicio_centro.posicion_valle), 'inicio_centro.posicion_valle fuera del recorte Centro PR #50');
-comprobarIds(acto1.puentes_aereos.orbe_a_valle.escena_vuelo, 'vuelo_ida');
-comprobarIds(acto1.puentes_aereos.valle_a_orbe.escena_vuelo, 'vuelo_vuelta');
-
-let totPag = 0, totHoj = 0, totCred = 0, desbloqueaRegreso = false;
+const { origen, escala_m_por_grado: k } = indiceValle.marco;
+const aValle = d => [(d.lon - origen[0]) * k[0], (d.lat - origen[1]) * k[1]];
+assert.equal(acto1.version, 2, 'acto1-llegada.json es la versión 2 (el acto único)');
+assert.deepEqual(acto1.misiones.map(m => m.id), ['M-06', 'M-07', 'M-08', 'M-09'], 'las misiones M-06 a M-09 de Gemini');
+let totPag = 0, totHoj = 0, totCred = 0;
 for (const m of acto1.misiones) {
-  sinProhibidos(`${m.nombre} ${m.objetivo}`, `mision ${m.id}`);
-  comprobarIds(m.guion_inicio, `${m.id}.guion_inicio`);
-  comprobarIds(m.guion_fin, `${m.id}.guion_fin`);
-  for (const p of m.pasos) {
-    sinProhibidos(p.texto, `${m.id}.paso`);
-    comprobarIds(p.guion, `${m.id}.paso`);
-    if (p.destino) assert.ok(p.destino[0] >= 0 && p.destino[0] <= 3000 && p.destino[1] >= 0 && p.destino[1] <= 3000, `Destino PR #48 fuera de límites en ${m.id}`);
-    if (p.destino_valle) assert.ok(enValleCanonico(p.destino_valle), `destino_valle fuera de límites canónicos en ${m.id}`);
-  }
+  sinProhibidos(m.nombre, `mision ${m.id}`);
+  comprobarIds(m.al_empezar, `${m.id}.al_empezar`);
+  comprobarIds(m.al_terminar, `${m.id}.al_terminar`);
   totPag += m.premio.paginas || 0;
   totHoj += m.premio.hojas || 0;
   totCred += m.premio.creditos || 0;
-  if (m.desbloquea_regreso_orbe) desbloqueaRegreso = true;
+}
+for (const p of acto1.pasos) {
+  sinProhibidos(`${p.texto} ${p.lugar || ''}`, `paso ${p.id}`);
+  comprobarIds(p.al_cumplir, `paso ${p.id}`);
+  if (p.donde) assert.ok(enValleCanonico(aValle(p.donde)), `El destino de ${p.id} (lat/lon) cae fuera del Centro del valle`);
 }
 assert.ok(totPag > 0 && totHoj > 0 && totCred > 0, `El Acto 1 debe premiar las 3 monedas (P=${totPag}, H=${totHoj}, C=${totCred})`);
-assert.equal(desbloqueaRegreso, true, 'El cierre del Acto 1 debe desbloquear el regreso aéreo a Orbe');
-assert.equal(acto1.paginas_perdidas_valle.length, 8, 'Deben existir 8 páginas perdidas en el Valle (13..20)');
-for (const pg of acto1.paginas_perdidas_valle) {
-  assert.ok(pg.n >= 13 && pg.n <= paginas.paginas.length, `Página perdida fuera de rango: ${pg.n}`);
-  assert.ok(enValleCanonico(pg.posicion_valle), `Página ${pg.n} fuera del recorte canónico Centro`);
-  sinProhibidos(pg.donde, `pagina_perdida_${pg.n}`);
-}
-for (const ps of acto1.pistas_senor_lugares_valle) {
-  assert.ok(enValleCanonico(ps.posicion_valle), `Pista ${ps.id} fuera del recorte canónico Centro`);
-  comprobarIds(ps.guion, `pista_${ps.id}`);
-  sinProhibidos(ps.donde, `pista_${ps.id}`);
-}
-console.log(`   ✓ Acto 1 verificado: ${acto1.misiones.length} misiones, ${guionF3.lineas.length} líneas F3, premios (+${totPag}P, +${totHoj}H, +${totCred}C), coordenadas canónicas PR #50 y PR #48, 0 marcas/IA`);
+assert.ok(acto1.cierre && /Orbe/.test(acto1.cierre.texto), 'El cierre del Acto 1 dice cómo volver a Orbe');
+sinProhibidos(acto1.cierre.texto, 'cierre');
+console.log(`   ✓ Acto 1 verificado: ${acto1.misiones.length} misiones y ${acto1.pasos.length} pasos en un solo acto, ${guionF3.lineas.length} líneas F3, premios (+${totPag}P, +${totHoj}H, +${totCred}C), destinos en lat/lon dentro del Centro, 0 marcas/IA`);
 console.log('✓ pruebas/valle-arte-f3.mjs en verde');

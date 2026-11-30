@@ -18,8 +18,16 @@ const FLECHAS = ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'];
 const flecha = (dx, dz, rumbo) => { const r = Math.atan2(dx, dz) - rumbo; return FLECHAS[Math.round((((r % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI / 4)) % 8]; };
 
 export class Valle {
-  constructor({ indice, guardado, hud, guion = [], acto = null, ambiente = null, cicloviaCerca = null, alGuardar = () => {} }) {
+  constructor({ indice, guardado, hud, guion = [], lineas = [], acto = null, ambiente = null, cicloviaCerca = null, alGuardar = () => {} }) {
     Object.assign(this, { indice, guardado, hud, acto, ambiente, cicloviaCerca, alGuardar });
+    /* el guion por id (guion.json, guion-acto1-valle.json y el extendido): lo que dicen las misiones del acto al empezar,
+       en cada paso y al terminar */
+    this.lineasId = new Map([...guion, ...lineas].filter(l => l && l.id).map(l => [l.id, l]));
+    /* los destinos del acto van en lat/lon; el marco del índice los pasa a metros del valle (x al oriente, z al norte) */
+    const M = indice.marco;
+    this._xz = new Map();
+    if (acto && M) for (const s of acto.pasos || []) if (s.donde) this._xz.set(s.id, [(s.donde.lon - M.origen[0]) * M.escala_m_por_grado[0], (s.donde.lat - M.origen[1]) * M.escala_m_por_grado[1]]);
+    this._reloj = null; this._activo = null;
     this._carreraPrev = 0; this._destCiclo = null; this._tCiclo = 0;
     this.estaciones = indice.estaciones || [];
     this.lineas = indice.lineas || {};
@@ -29,6 +37,12 @@ export class Valle {
     if (!Array.isArray(guardado.valleVistos)) guardado.valleVistos = [];
     if (!guardado.acto1 || !Array.isArray(guardado.acto1.estaciones)) guardado.acto1 = { paso: 0, estaciones: [], terminado: false, carrera: 0 };
     if (!Number.isFinite(guardado.acto1.carrera)) guardado.acto1.carrera = 0;
+    /* un acto con otra versión (el de 5 pasos de la 0.3.0) empieza de nuevo por el primer paso: lo ya hecho (la bajada, la
+       primera Hoja, la carrera, los viajes) se vuelve a cumplir solo, por el estado. Las monedas no se tocan */
+    const A = guardado.acto1, v = acto ? acto.version || 1 : null;
+    if (acto && A.v !== v) Object.assign(A, { v, paso: 0, terminado: false, empezadas: [], misiones: [], ultima: null });
+    if (!Array.isArray(A.empezadas)) A.empezadas = [];
+    if (!Array.isArray(A.misiones)) A.misiones = [];
   }
   _visto(id) { return this.guardado.valleVistos.includes(id); }
   _marcar(id) { if (!this._visto(id)) { this.guardado.valleVistos.push(id); this.alGuardar(); } }
@@ -57,18 +71,55 @@ export class Valle {
        el tiempo en los ajustes, manda lo que eligió */
     const mirador = this.escenas.find(s => s.id === 'mirador_valle_despeje');
     if (this.ambiente && mirador) this.ambiente.climaLocal = !this.ambiente.climaFijo && e.z < mirador.posicion[1] - mirador.radio ? 'neblina' : null;
-    this._tCiclo -= dt; this._acto(e);
+    this._tCiclo -= dt; this._acto(e, dt);
   }
-  /* el acto 1: el paso de ahora en el panel de la misión, con la distancia y la flecha cuando tiene destino */
-  _acto(e) {
+  /* lo que dicen las líneas del guion con esos ids (las que no existen se saltan) */
+  _guion(ids) { const ls = (ids || []).map(id => this.lineasId.get(id)).filter(Boolean).map(l => ({ personaje: l.personaje, texto: l.texto })); if (ls.length) this.hud.hablar(ls); }
+  _mision(id) { return (this.acto.misiones || []).find(m => m.id === id) || null; }
+  /* un paso que empieza: la entrega con reloj arranca su cuenta; la llegada en Metro a una estación olvida la llegada anterior */
+  _activar(s) {
+    this._activo = s ? s.id : null; this._reloj = s && s.limite_s ? s.limite_s : null;
+    if (s && s.tipo === 'estacion_destino') this.guardado.acto1.ultima = null;
+  }
+  /* el premio de una misión, una sola vez (queda en el guardado) */
+  _premiar(m) {
+    const p = this.guardado.acto1; if (!m || p.misiones.includes(m.id)) return;
+    p.misiones.push(m.id);
+    const q = m.premio || {}, partes = [];
+    for (const [k, signo] of [['paginas', '▤'], ['hojas', '❦'], ['creditos', '◈']]) if (q[k] > 0) { this.guardado[k] = (this.guardado[k] || 0) + q[k]; partes.push('+' + q[k] + ' ' + signo); }
+    this.hud.avisar('★ ' + m.nombre + ' · cumplida' + (partes.length ? ' · ' + partes.join(' ') : ''));
+    this._guion(m.al_terminar);
+  }
+  /* el acto 1: el paso de ahora en el panel de la misión, con la distancia y la flecha cuando tiene destino. Las misiones
+     agrupan los pasos: al entrar a una se oye su comienzo; al salir, su final y su premio */
+  _acto(e, dt = 0) {
     const A = this.acto, p = this.guardado.acto1;
     if (!A || p.terminado) { this.hud.mision(null); return; }
     let s = A.pasos[p.paso];
-    while (s && this._cumplido(s, e)) { p.paso++; this.alGuardar(); s = A.pasos[p.paso]; if (s) this.hud.avisar('✓ Paso cumplido · ' + A.nombre); }
+    if (s && this._activo !== s.id) this._activar(s);
+    if (s && s.mision && !p.empezadas.includes(s.mision)) { p.empezadas.push(s.mision); this._guion(this._mision(s.mision)?.al_empezar); this.alGuardar(); }
+    /* la entrega con reloj: si se acaba, se vuelve a recoger el paquete */
+    if (s && this._reloj != null) {
+      this._reloj -= dt;
+      if (this._reloj <= 0 && !this._cumplido(s, e)) {
+        const i = A.pasos.findIndex(x => x.id === s.volver_a), atras = i >= 0 && i < p.paso ? i : Math.max(0, p.paso - 1);
+        this.hud.avisar('⌛ Se acabó el tiempo: vuelve a ' + (A.pasos[atras].lugar || 'empezar la entrega'));
+        p.paso = atras; this.alGuardar(); s = A.pasos[p.paso]; this._activar(s);
+      }
+    }
+    while (s && this._cumplido(s, e)) {
+      this._guion(s.al_cumplir);
+      const sig = A.pasos[p.paso + 1];
+      p.paso++;
+      if (s.mision && (!sig || sig.mision !== s.mision)) this._premiar(this._mision(s.mision));
+      else if (sig) this.hud.avisar('✓ ' + (s.lugar ? 'Llegaste a ' + s.lugar : 'Paso cumplido'));
+      this.alGuardar(); s = sig;
+      if (s) { this._activar(s); if (s.mision && !p.empezadas.includes(s.mision)) { p.empezadas.push(s.mision); this._guion(this._mision(s.mision)?.al_empezar); } }
+    }
     if (!s) { p.terminado = true; this.hud.mision(null); this.hud.avisar('★ ' + A.nombre + ' · cumplido'); if (A.cierre) this.hud.hablar([A.cierre]); this.alGuardar(); return; }
-    const d = this._destino(s, e);
-    this.hud.mision({ nombre: A.nombre, paso: s.cantidad ? s.texto + ' (' + Math.min(p.estaciones.length, s.cantidad) + '/' + s.cantidad + ')' : s.metros ? s.texto + ' (' + Math.min(p.carrera || 0, s.metros) + '/' + s.metros + ' m)' : s.texto,
-      dist: d ? Math.hypot(d[0] - e.x, d[1] - e.z) : null, flecha: d ? flecha(d[0] - e.x, d[1] - e.z, e.rumbo) : '' });
+    const d = this._destino(s, e), m = s.mision ? this._mision(s.mision) : null;
+    this.hud.mision({ nombre: m ? 'Acto 1 · ' + m.nombre : A.nombre, paso: s.cantidad ? s.texto + ' (' + Math.min(p.estaciones.length, s.cantidad) + '/' + s.cantidad + ')' : s.metros ? s.texto + ' (' + Math.min(p.carrera || 0, s.metros) + '/' + s.metros + ' m)' : s.texto,
+      dist: d ? Math.hypot(d[0] - e.x, d[1] - e.z) : null, flecha: d ? flecha(d[0] - e.x, d[1] - e.z, e.rumbo) : '', reloj: this._reloj != null ? Math.max(0, this._reloj) : null });
   }
   _cumplido(s, e) {
     if (s.tipo === 'bajar') { const m = this.escenas.find(x => x.id === s.escena); return this._visto(s.escena) || (!!m && e.z >= m.posicion[1]); }   // pasó el mirador: ya va abajo
@@ -76,9 +127,13 @@ export class Valle {
     if (s.tipo === 'estacion') return this._visto('bienvenida_rosalba_creditos');
     if (s.tipo === 'estaciones') return this.guardado.acto1.estaciones.length >= s.cantidad;
     if (s.tipo === 'carrera') return (this.guardado.acto1.carrera || 0) >= s.metros;
+    if (s.tipo === 'llegar' || s.tipo === 'entregar') { const d = this._xz.get(s.id); return !!d && Math.hypot(e.x - d[0], e.z - d[1]) < (s.radio_m || this.acto.radio_m || 30); }
+    if (s.tipo === 'estacion_destino') return this.guardado.acto1.ultima === s.estacion;
     return false;
   }
   _destino(s, e) {
+    if (s.tipo === 'llegar' || s.tipo === 'entregar') return this._xz.get(s.id) || null;
+    if (s.tipo === 'estacion_destino') { let m = null, d = Infinity; for (const t of this.estaciones) if (t.nombre === s.estacion) { const k = Math.hypot(e.x - t.posicion[0], e.z - t.posicion[1]); if (k < d) { d = k; m = t; } } return m ? m.posicion : null; }
     if (s.tipo === 'bajar') return this.escenas.find(x => x.id === s.escena)?.posicion || null;
     if (s.tipo === 'carrera') {   // la ciclorruta más cercana (se busca cada medio segundo: la rejilla de 40 m, hasta 400 m)
       if (this._tCiclo <= 0 && this.cicloviaCerca) { this._tCiclo = 0.5; const c = this.cicloviaCerca(e.x, e.z, 400); this._destCiclo = c ? c.tramo.puntos[Math.min(c.i, c.tramo.puntos.length - 1)] : null; }
@@ -121,6 +176,7 @@ export class Valle {
   llegarA(est) {
     this.guardado.creditos = (this.guardado.creditos || 0) + 1;
     if (!this.guardado.acto1.estaciones.includes(est.nombre)) this.guardado.acto1.estaciones.push(est.nombre);   // por nombre: San Antonio es una sola
+    this.guardado.acto1.ultima = est.nombre;   // la última llegada en el sistema (para «llega en Metro a Prado»)
     const linea = this.lineas[est.linea], dato = est.dato || (linea && linea.hechos.length ? linea.hechos[(est.orden || 0) % linea.hechos.length] : null);
     const delSeñor = dato ? { personaje: 'Señor Lugares', texto: est.nombre + ': ' + dato } : null;
     if (!this._decir('bienvenida_rosalba_creditos', delSeñor) && delSeñor) this.hud.hablar([delSeñor]);
@@ -130,6 +186,6 @@ export class Valle {
   estado() {
     const p = this.guardado.acto1, s = this.acto && this.acto.pasos[p.paso];
     return { estaciones: this.estaciones.length, hojas: this.guardado.hojas || 0, creditos: this.guardado.creditos || 0, metros: Math.round(this.metros), vistos: [...this.guardado.valleVistos],
-      acto: { paso: p.paso, id: s ? s.id : null, terminado: p.terminado, estaciones: [...p.estaciones], carrera: p.carrera || 0 }, neblina: this.ambiente ? this.ambiente.climaLocal === 'neblina' : null };
+      acto: { paso: p.paso, id: s ? s.id : null, mision: s ? s.mision || null : null, misiones: [...(p.misiones || [])], reloj: this._reloj != null ? Math.round(this._reloj) : null, destino: s ? this._xz.get(s.id) || null : null, terminado: p.terminado, estaciones: [...p.estaciones], carrera: p.carrera || 0 }, neblina: this.ambiente ? this.ambiente.climaLocal === 'neblina' : null };
   }
 }

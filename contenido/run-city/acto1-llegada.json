@@ -1,41 +1,160 @@
 {
-  "version": 1,
+  "version": 2,
   "id": "acto1",
   "nombre": "Acto 1 · El recién llegado",
-  "fuente": "docs/PLAN-RUN-CITY.md, § 7 (acto 1), con el guion de la llegada (guion-valle-guatape-extendido.json)",
-  "nota": "El armazón jugable del acto 1 (F3‑B4) en el valle de la llegada (mundo/valle/llegada). El acto 1 completo, con sus misiones y su guion, lo escribe Gemini en acto1-valle.json (PR #49). La carrera usa las ciclorrutas reales del craqueo (el tipo 5 de vias.bin). Cada paso se cumple por el estado del juego, no por el orden: quien ya bajó al Centro no tiene que volver a subir. Los textos se pueden afinar sin tocar el código.",
+  "fuente": "docs/PLAN-RUN-CITY.md, § 7 (acto 1). Un solo acto: las misiones M‑06 a M‑09 y el guion que escribió Gemini en el #49 (guion-acto1-valle.json y las líneas palmas_ y valle_ de guion.json), sobre el armazón que ya se jugaba (la bajada con su neblina, la primera Hoja, la carrera de Las Bicis por una ciclorruta y el Metro con la taquilla de San Antonio).",
+  "nota": "Cada paso se cumple por el estado del juego. Los destinos van en lat/lon (el juego los pasa a metros con el marco del índice del valle) y coinciden con las piezas de hitos-valle.json: las estaciones de Las Bicis y los mentores en 3D. «llegar» se cumple a menos de radio_m del destino. «entregar» es igual, pero con reloj si tiene limite_s: si se acaba, se vuelve al paso volver_a, que es donde se recoge el paquete. Los premios siguen la economía del juego: una Hoja por cada 100 m en bici y un Crédito por viaje, así que Gemini proponía cantidades de cientos y aquí son de decenas. Las páginas son las de Gemini. Los textos se pueden afinar sin tocar el código.",
+  "radio_m": 30,
+  "misiones": [
+    {
+      "id": "M-06",
+      "nombre": "La bajada por Las Palmas",
+      "mentor": "Señor Lugares",
+      "al_empezar": ["palmas_01"],
+      "al_terminar": ["palmas_06", "f3_cen_01"],
+      "premio": { "paginas": 40, "hojas": 5 }
+    },
+    {
+      "id": "M-07",
+      "nombre": "Estación por estación",
+      "mentor": "Gómez",
+      "al_empezar": ["valle_01", "valle_02"],
+      "al_terminar": ["valle_04", "f3_m07_03"],
+      "premio": { "paginas": 45, "hojas": 10 }
+    },
+    {
+      "id": "M-08",
+      "nombre": "Como relojito",
+      "mentor": "Rosalba",
+      "al_empezar": [],
+      "al_terminar": ["valle_08", "f3_m08_03"],
+      "premio": { "paginas": 55, "creditos": 5 }
+    },
+    {
+      "id": "M-09",
+      "nombre": "Doble pulso del valle",
+      "mentor": "Señor Lugares",
+      "al_empezar": ["valle_09", "f3_m09_01"],
+      "al_terminar": [],
+      "premio": { "paginas": 80, "hojas": 10, "creditos": 10 }
+    }
+  ],
   "pasos": [
     {
       "id": "bajada",
+      "mision": "M-06",
       "tipo": "bajar",
       "escena": "mirador_valle_despeje",
-      "texto": "La bajada: rueda por Las Palmas hasta el mirador del valle"
+      "texto": "Rueda por Las Palmas hasta la Gran Ventana del Valle, donde se abre la neblina",
+      "al_cumplir": ["f3_mir_03"]
+    },
+    {
+      "id": "centro",
+      "mision": "M-06",
+      "tipo": "llegar",
+      "lugar": "el Parque Berrío",
+      "donde": { "lat": 6.250005, "lon": -75.568133 },
+      "texto": "Baja al Centro: el Señor Lugares te espera en persona en el Parque Berrío"
     },
     {
       "id": "las_bicis",
+      "mision": "M-07",
       "tipo": "hojas",
-      "texto": "Las Bicis: rueda 100 m en bici y gana tu primera Hoja"
+      "texto": "Rueda 100 m en bici y gana tu primera Hoja de Las Bicis"
+    },
+    {
+      "id": "bicis_berrio",
+      "mision": "M-07",
+      "tipo": "llegar",
+      "lugar": "la estación de Las Bicis del Parque Berrío",
+      "donde": { "lat": 6.250227, "lon": -75.567832 },
+      "texto": "Activa tu pase en la estación de Las Bicis del Parque Berrío",
+      "al_cumplir": ["f3_m07_01"]
     },
     {
       "id": "carrera",
+      "mision": "M-07",
       "tipo": "carrera",
       "metros": 50,
       "texto": "La carrera de Las Bicis: corre 50 m por una ciclorruta del Centro"
     },
     {
-      "id": "transporte",
-      "tipo": "estacion",
-      "texto": "El Transporte Público: toma el Metro o el tranvía en una estación"
+      "id": "bicis_bolivar",
+      "mision": "M-07",
+      "tipo": "llegar",
+      "lugar": "la estación de Las Bicis del Parque Bolívar",
+      "donde": { "lat": 6.253696, "lon": -75.564397 },
+      "texto": "Pedalea hasta la estación de Las Bicis del Parque Bolívar, frente a la Catedral",
+      "al_cumplir": ["f3_cen_04"]
     },
     {
-      "id": "turismo",
-      "tipo": "estaciones",
-      "cantidad": 3,
-      "texto": "Conoce el Centro: llega en Metro o en tranvía a 3 estaciones distintas"
+      "id": "bicis_playa",
+      "mision": "M-07",
+      "tipo": "entregar",
+      "lugar": "la estación de Las Bicis de la avenida La Playa",
+      "donde": { "lat": 6.247803, "lon": -75.559011 },
+      "limite_s": 180,
+      "volver_a": "bicis_bolivar",
+      "texto": "Entrega la primera tanda de EMSAY en la estación de la avenida La Playa",
+      "al_cumplir": ["f3_m07_02"]
+    },
+    {
+      "id": "san_antonio",
+      "mision": "M-08",
+      "tipo": "llegar",
+      "lugar": "la estación San Antonio",
+      "donde": { "lat": 6.246996, "lon": -75.570025 },
+      "texto": "Rosalba te espera en la estación San Antonio",
+      "al_cumplir": ["valle_05", "valle_06", "f3_m08_01"]
+    },
+    {
+      "id": "transporte",
+      "mision": "M-08",
+      "tipo": "estacion",
+      "texto": "Toma el Metro o el tranvía: en San Antonio, la taquilla te deja elegir la línea"
+    },
+    {
+      "id": "prado",
+      "mision": "M-08",
+      "tipo": "estacion_destino",
+      "estacion": "Prado",
+      "texto": "Llega en Metro a la estación Prado, por el viaducto de la línea A",
+      "al_cumplir": ["f3_cen_05", "f3_m08_02"]
+    },
+    {
+      "id": "entrega_gomez",
+      "mision": "M-09",
+      "tipo": "entregar",
+      "lugar": "Gómez, en Las Bicis del Parque Berrío",
+      "donde": { "lat": 6.250267, "lon": -75.567951 },
+      "radio_m": 20,
+      "texto": "Entrega el primer lote de la edición a Gómez en el Parque Berrío",
+      "al_cumplir": ["f3_m09_02"]
+    },
+    {
+      "id": "entrega_rosalba",
+      "mision": "M-09",
+      "tipo": "entregar",
+      "lugar": "Rosalba, en la estación San Antonio",
+      "donde": { "lat": 6.246996, "lon": -75.570025 },
+      "radio_m": 20,
+      "limite_s": 140,
+      "volver_a": "entrega_gomez",
+      "texto": "Lleva la copia sellada a Rosalba en San Antonio antes de que salga el tren",
+      "al_cumplir": ["f3_m09_03"]
+    },
+    {
+      "id": "sede",
+      "mision": "M-09",
+      "tipo": "llegar",
+      "lugar": "la Torre de la Aguja",
+      "donde": { "lat": 6.250137, "lon": -75.566342 },
+      "texto": "Inaugura la sede de EMSAY frente a la Torre de la Aguja",
+      "al_cumplir": ["f3_cen_02", "f3_m09_04"]
     }
   ],
   "cierre": {
     "personaje": "Señor Lugares",
-    "texto": "Ya sabes moverte por el valle: en bici con Las Bicis y en Metro o en tranvía con El Transporte Público. EMSAY abrirá pronto su sede aquí; mientras tanto, la ciudad es tuya."
+    "texto": "Ya sabes moverte por el valle: en bici con Las Bicis y en Metro o en tranvía con El Transporte Público. La sede de EMSAY ya abrió frente a la Torre de la Aguja. Para volver a Orbe, el bus del aeropuerto sale de la parada del Parque Berrío."
   }
 }
