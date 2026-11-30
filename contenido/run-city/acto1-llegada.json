@@ -137,7 +137,6 @@
       "tipo": "entregar",
       "lugar": "Rosalba, en la estación San Antonio",
       "donde": { "lat": 6.246942, "lon": -75.570043 },
-      "radio_m": 20,
       "limite_s": 140,
       "volver_a": "entrega_gomez",
       "texto": "Lleva la copia sellada a Rosalba en San Antonio antes de que salga el tren",

@@ -146,13 +146,18 @@ try {
      sus Créditos y la Editora abre la última misión (M-09) ---- */
   {
     const parada = I.puertas.find(q => q.id === 'parada_berrio').posicion, sa = I.estaciones.find(s => s.nombre === 'San Antonio' && s.linea === 'A');
-    const { ctx, p, cerrarPaneles, valle } = await pagina({ prologoVisto: true, mundo: 'valle', posValle: parada, vehiculo: 'bike', comprados: ['foot', 'bike'], paginas: 85, hojas: 20, valleVistos: ['llegada_rionegro_eleccion', 'mirador_valle_despeje', 'bienvenida_gomez_hojas'], acto1: { v: 2, paso: pasoDe('san_antonio'), estaciones: [], terminado: false, carrera: 60, empezadas: ['M-06', 'M-07'], misiones: ['M-06', 'M-07'] }, ajustes: AJUSTES }, '/juego/?mundo=valle');
+    const { ctx, p, cerrarPaneles, valle } = await pagina({ prologoVisto: true, mundo: 'valle', posValle: parada, vehiculo: 'bike', comprados: ['foot', 'bike'], paginas: 85, hojas: 20, valleVistos: ['llegada_rionegro_eleccion', 'mirador_valle_despeje', 'bienvenida_gomez_hojas'], acto1: { v: 2, paso: pasoDe('san_antonio'), estaciones: [], terminado: false, carrera: 60, empezadas: ['M-06', 'M-07'], misiones: ['M-06', 'M-07'] }, ajustes: AJUSTES }, '/juego/?mundo=valle&depurar');
     const frenar = async () => { await p.keyboard.down('KeyA'); await p.keyboard.down('KeyD'); await p.waitForFunction(() => window.RUN_CITY.estado().velocidad < 0.3, null, { timeout: 30000 }); };
     const soltar = async () => { await p.keyboard.up('KeyA'); await p.keyboard.up('KeyD'); };
     await p.waitForFunction(() => window.RUN_CITY.valle().acto.id === 'san_antonio', null, { timeout: 30000 });
     assert.equal(await p.locator('#mision-nombre').textContent(), 'Acto 1 · Como relojito', 'el panel dice la misión M-08');
+    /* Rosalba espera en el andén, a 26 m de la estación. Como una persona que ve la flecha, se llega por la calle que pasa a su
+       lado (el punto de la calzada más cercano a ella): el piloto va derecho desde la última esquina de su ruta y no le da la
+       vuelta a una manzana */
     const meta = (await valle()).acto.destino;
-    const t = await conducir(p, cerrarPaneles, meta, 18, null, 150000);
+    const calle = await p.evaluate(M => { const m = window.RUN_CITY._mundo; let b = null; for (const s of m.datos.values()) for (const t of s.tramos) if (t.red === 'vial') for (let i = 1; i < t.puntos.length; i++) { const a = t.puntos[i - 1], c = t.puntos[i], ux = c[0] - a[0], uz = c[1] - a[1], L = ux * ux + uz * uz || 1, k = Math.max(0, Math.min(1, ((M[0] - a[0]) * ux + (M[1] - a[1]) * uz) / L)), q = [a[0] + k * ux, a[1] + k * uz], d = Math.hypot(q[0] - M[0], q[1] - M[1]); if (!b || d < b.d) b = { q, d, nombre: t.nombre }; } return b; }, meta);
+    assert.ok(calle && calle.d < 24, 'hay una calle junto a Rosalba: ' + JSON.stringify(calle));
+    const t = await conducir(p, cerrarPaneles, calle.q, 5, null, 150000);
     await p.waitForFunction(() => window.RUN_CITY.valle().acto.id === 'transporte', null, { timeout: 30000 });
     await p.waitForFunction(() => document.getElementById('dialogo-quien').textContent === 'Rosalba', null, { timeout: 15000 });   // Rosalba se presenta (valle_05)
     await foto(p, 'valle-06-rosalba');
