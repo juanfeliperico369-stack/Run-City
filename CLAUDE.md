@@ -1,5 +1,6 @@
 # Instrucciones para agentes (Claude, Codex, Gemini, Antigravity, Cursor…) · Run City
 
+> **El relevo vigente (1‑dic‑2026): `docs/RELEVO-1DIC.md`**: dónde estamos (la F3, cerca de cerrar), qué falta con su dueño, los 5 repositorios y los prompts de ChatGPT 6.2 y del Claude central de mañana. Manda sobre `docs/REPARTO-30NOV.md` donde se crucen.
 > **El reparto vigente (30‑nov‑2026): `docs/REPARTO-30NOV.md`**, con los pedidos del autor, las 6 rutas con su dueño y el prompt de ChatGPT 6.2.
 > **El plan que manda: `docs/PLAN-RUN-CITY.md`.** Run City es el juego central sin marcas: el nuevo Run Scooter, en un mundo abierto 3D del Valle de Aburrá, sobre el motor único **Motor City**. Sobre el mismo mundo van dos juegos derivados, **EnCicla** y **El Metro**, cada uno con su propia APK.
 > **Los relevos y prompts de cada IA:** `docs/RELEVOS.md` (Claude central, Run City, EnCicla, El Metro, Gemini, Codex y el respaldo si Claude no puede seguir).

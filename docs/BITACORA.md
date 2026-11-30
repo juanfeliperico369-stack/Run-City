@@ -2,6 +2,19 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 30-nov-2026 · Claude A: el relevo del 1‑dic
+- **El autor:** «dame el informe de qué fase estamos, lo que falta, etc., y los prompts para que ChatGPT continúe y, mañana, el otro Claude, junto con los 5 repositorios».
+- **Qué cambió:**
+  - `docs/RELEVO-1DIC.md`, el relevo vigente, con:
+    - el estado (la 0.8.0 en `main` y la F3 cerca de cerrar);
+    - lo hecho el 30‑nov (de la 0.4.0 a la 0.8.0);
+    - lo que falta, con su dueño;
+    - los 5 repositorios (Run-City, motorcity, BicicletasUno, MetroZero y RunRunZero);
+    - el prompt de ChatGPT 6.2 (Eón) y el del Claude central de mañana;
+  - la línea del relevo en `CLAUDE.md` y el aviso en el buzón.
+- **Qué falta:** lo que dice el relevo, § 2.
+- **Firma:** — Claude A
+
 ## 30-nov-2026 · Run City 0.8.0 «La lancha» · Claude A: la lancha, la espuma y el logo nuevo
 - **El autor:** «continúa». Siguen en la lista los barcos que se manejan y la espuma de la orilla.
 - **Qué cambió:**
