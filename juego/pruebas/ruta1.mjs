@@ -1,0 +1,76 @@
+#!/usr/bin/env node
+/* Run City · la ruta 1 del reparto del 30‑nov (lo que bloqueaba jugar), en el navegador: 412 × 860 táctil, toques reales y
+   esperas por estado.
+   1. Las calles no tragan: en cada vía a nivel cargada (Orbe II y el valle), el suelo que pisa el jugador no queda por debajo
+      de la vía dibujada (las subidas, las bajadas y las playas, donde la rasante pasa por encima del relieve).
+   2. Bajarse y subirse: en la bici, «🚶» la deja estacionada en el mundo y en el guardado y el repartidor sigue a pie; junto
+      a ella, «🚲» lo vuelve a subir.
+   3. La libertad desde el principio: sin el prólogo, en el mapa se marca un lugar y «🚀 Ir aquí» deja al repartidor en la calle
+      más cercana; el mismo mapa trae «✈ Volar al valle», que lleva al Valle de Aburrá.
+   Uso: node juego/pruebas/ruta1.mjs */
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { servir } from '../herramientas/servidor.mjs';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const srv = await servir(0), nav = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'], ...(process.env.MC_CHROMIUM ? { executablePath: process.env.MC_CHROMIUM } : {}) });
+const ctx = await nav.newContext({ viewport: { width: 412, height: 860 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 }), p = await ctx.newPage();
+const errores = []; p.on('pageerror', e => errores.push(String(e))); p.on('response', r => { if (r.status() >= 400 && !/favicon/.test(r.url())) errores.push(r.status() + ' ' + new URL(r.url()).pathname); });
+const CLAVE = 'runcity.v1.orbe-ii';
+await p.addInitScript(k => { if (!sessionStorage.getItem('s')) { sessionStorage.setItem('s', '1'); localStorage.clear(); localStorage.setItem(k, JSON.stringify({ prologoVisto: false, vehiculo: 'bike', comprados: ['foot', 'bike'], mundo: 'orbe-ii' })); } }, CLAVE);
+const E = () => p.evaluate(() => window.RUN_CITY.estado());
+const listo = async () => {
+  await p.waitForFunction(() => window.RUN_CITY && window.RUN_CITY.listo, null, { timeout: 180000 }); await p.locator('#p-jugar').tap();
+  await p.waitForFunction(() => { const e = window.RUN_CITY.estado(); return !e.portada && !e.pausa && e.sectores.length > 0; }, null, { timeout: 180000 });
+};
+/* el suelo bajo cada vía a nivel de los sectores cargados: nunca por debajo de la vía dibujada */
+const sinTragar = () => p.evaluate(() => {
+  const M = window.RUN_CITY._mundo; let n = 0, arriba = 0; const malos = [];
+  for (const s of M.datos.values()) for (const t of s.tramos) {
+    if (t.nivel || !M.sectores.has(s.id)) continue; const n0 = M.nodos.get(t.desde); if (!n0) continue;
+    let acc = 0;
+    for (let i = 1; i < t.puntos.length; i++) {
+      const a = t.puntos[i - 1], b = t.puntos[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2;
+      const via = n0.altura_m + t.pendiente * (acc + L / 2) + (t.red === 'vial' ? 0.1 : 0.125), h = M.superficie(x, z).h; acc += L; n++;
+      if (via - M.altura(x, z) > 0.3) arriba++;
+      if (h < via - 0.02) malos.push(t.id + ' ' + (via - h).toFixed(2) + ' m');
+    }
+  }
+  return { n, arriba, malos: malos.slice(0, 5), cuantos: malos.length };
+});
+try {
+  await p.goto(srv.url + '/juego/?mundo=orbe-ii&depurar'); await listo();
+  /* 1. Orbe II: las calles no tragan */
+  const t1 = await sinTragar(); assert.ok(t1.n > 100, 'hay vías cargadas para revisar'); assert.equal(t1.cuantos, 0, 'vías que tragan en Orbe II: ' + t1.malos.join('; '));
+  /* 2. bajarse y subirse */
+  await p.waitForFunction(() => { const b = document.getElementById('b-bajarse'); return b && !b.hidden && b.textContent === '🚶'; }, null, { timeout: 20000 });
+  const e0 = await E(); assert.equal(e0.vehiculo, 'bike');
+  await p.locator('#b-bajarse').tap();
+  await p.waitForFunction(() => { const e = window.RUN_CITY.estado(); return e.vehiculo === 'foot' && e.aparcado.enMundo; }, null, { timeout: 10000 });
+  const g1 = await p.evaluate(k => JSON.parse(localStorage.getItem(k)), CLAVE);
+  assert.equal(g1.aparcado.id, 'bike', 'la bici dejada va en el guardado'); assert.equal(g1.vehiculo, 'foot');
+  await p.waitForFunction(() => document.getElementById('b-bajarse').textContent === '🚲', null, { timeout: 5000 });
+  await p.locator('#b-bajarse').tap();
+  await p.waitForFunction(() => { const e = window.RUN_CITY.estado(); return e.vehiculo === 'bike' && !e.aparcado.id; }, null, { timeout: 10000 });
+  /* 3. «🚀 Ir aquí» desde el mapa, con el prólogo sin terminar */
+  const antes = await E(); assert.equal(antes.mision.terminado, false, 'el prólogo sigue abierto');
+  await p.locator('#b-gps').tap();
+  await p.waitForFunction(() => document.querySelectorAll('#gps-lugar option').length > 3, null, { timeout: 60000 });
+  const valor = await p.evaluate(() => [...document.querySelectorAll('#gps-lugar option')].map(o => o.value).filter(Boolean).pop());
+  await p.locator('#gps-lugar').selectOption(valor);
+  await p.waitForFunction(() => !document.getElementById('gps-saltar').disabled, null, { timeout: 10000 });
+  const destino = (await E()).gps.punto; assert.ok(destino, 'el lugar quedó marcado');
+  await p.locator('#gps-saltar').tap();
+  await p.waitForFunction(d => { const e = window.RUN_CITY.estado(); return !e.pausa && Math.hypot(e.x - d[0], e.z - d[1]) < 260; }, destino, { timeout: 120000 });
+  const e3 = await E(); assert.ok(Math.hypot(e3.x - antes.x, e3.z - antes.z) > 50, 'el viaje del mapa lo movió');
+  assert.ok(await p.evaluate(() => { const M = window.RUN_CITY._mundo, e = window.RUN_CITY.estado(); return M.sueloEn(e.x, e.z).tipo === 'via'; }), 'lo deja en la calle');
+  /* 3b. el vuelo al valle desde el mapa, y en el valle las calles tampoco tragan */
+  await p.locator('#b-gps').tap();
+  await p.waitForFunction(() => document.getElementById('gps-viaje'), null, { timeout: 60000 });
+  assert.equal(await p.locator('#gps-viaje').textContent(), '✈ Volar al valle');
+  await p.locator('#gps-viaje').tap();
+  await p.waitForURL(/mundo=valle/, { timeout: 30000 }); await listo();
+  assert.equal((await E()).mundo, 'valle');
+  const t2 = await sinTragar(); assert.ok(t2.n > 100, 'hay vías del valle cargadas'); assert.equal(t2.cuantos, 0, 'vías que tragan en el valle: ' + t2.malos.join('; '));
+  assert.deepEqual(errores, [], 'sin errores');
+  console.log(`✓ la ruta 1: las calles no tragan (${t1.n} tramos en Orbe II, ${t1.arriba} con la vía sobre el relieve; ${t2.n} en el valle, ${t2.arriba} sobre el relieve), bajarse y subirse a la bici (dejada en el mundo y en el guardado), y sin el prólogo «🚀 Ir aquí» y «✈ Volar al valle» desde el mapa`);
+} finally { await nav.close(); await srv.cerrar(); }

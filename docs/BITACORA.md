@@ -2,6 +2,38 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 30-nov-2026 · Run City 0.5.0 «La libertad» · Claude A: la ruta 1 del reparto (lo que bloqueaba jugar)
+- **El autor (30‑nov):** libertad total desde el principio, con teletransporte; un botón para bajarse del vehículo («es crucial»); y arreglar las calles que tragan al personaje. El reparto es `docs/REPARTO-30NOV.md` § 4, ruta 1.
+- **Qué cambió:**
+  - **Las calles ya no tragan** (`juego/src/mundo.js`):
+    - las vías se dibujan rectas entre sus nodos (`alturasTramo`), pero la física pisaba el relieve de debajo;
+    - en Orbe II, 1247 de 5819 tramos cargados tenían la vía más de 30 cm por encima del relieve. Pasaba en las subidas, las bajadas y las playas;
+    - ahora `superficie()` toma la altura dibujada de la vía a nivel dentro de su medio ancho (`rejVia` guarda la rasante de cada tramo), sin crear objetos por llamada. La usan el jugador, el tráfico, la gente y la cámara;
+    - los puentes de segundo nivel del valle (nivel 2) también se pisan.
+  - **Bajarse y subirse** (`juego/src/aparcar.js`):
+    - el botón «🚶» va en el hueco libre sobre el garaje. Deja el vehículo estacionado donde está y el repartidor sigue a pie;
+    - junto al vehículo dejado (a 6 m o menos), el mismo botón muestra «🚲» y vuelve a subirlo. Los patines y el jetpack van a la mochila;
+    - el vehículo dejado queda en el guardado con su mundo (`guardado.aparcado`, un campo nuevo que no rompe los guardados viejos);
+    - en el teclado, la B.
+  - **La libertad desde el principio** (`juego/src/gps.js` y `principal.js`):
+    - en el mapa, «🚀 Ir aquí» deja al repartidor en la calle más cercana del lugar marcado o elegido de la lista;
+    - el mismo mapa trae «✈ Volar al valle» (en el valle, «✈ Volver a Orbe»), sin pasar por la terminal ni terminar el prólogo;
+    - el mapa del valle se llama «Mapa del Valle de Aburrá».
+  - **La versión:** 0.5.0 «La libertad», con versionCode 50 para que el APK se instale encima de la 0.4.0.
+- **Qué se probó:**
+  - `juego/pruebas/ruta1.mjs`, nueva, en Chromium a 412 × 860 táctil, con toques reales y esperas por estado. Corre en la CI (`juego.yml`) y en `juego/pruebas/todo.mjs`:
+    - ninguna vía a nivel traga: 5819 tramos en Orbe II y 468 en el valle, contra la vía dibujada. Sin el arreglo fallaban los 1247 de Orbe II que van sobre el relieve;
+    - bajarse de la bici la deja en el mundo y en el guardado, y «🚲» vuelve a subirla;
+    - con el prólogo sin terminar, «🚀 Ir aquí» lleva al lugar elegido y lo deja en la calle, y «✈ Volar al valle» llega al valle.
+  - las rápidas: `node juego/pruebas/todo.mjs --sin-navegador` y `node pruebas/todo.mjs`, en verde.
+- **Qué falta:** la ruta 2 del reparto:
+  - el relleno de las manzanas con el Catastro;
+  - las alturas por zona;
+  - todo el valle en bocetos 3D;
+  - el aeropuerto de Rionegro.
+  Las demás rutas siguen como están en `docs/REPARTO-30NOV.md`.
+- **Firma:** — Claude A
+
 ## 30-nov-2026 · Claude B: la 0.4.0 publicada y el reparto para cerrar la F3 y abrir la F4
 - **Qué cambió:**
   - el #59 quedó unido a `main` (47e0dee), con la CI entera en verde (20 trabajos);

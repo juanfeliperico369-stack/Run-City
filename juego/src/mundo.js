@@ -201,9 +201,20 @@ export class MundoOrbe {
     const h = r.alturas_m, k = j * r.nx + i;
     return (h[k] * (1 - f) + h[k + 1] * f) * (1 - g) + (h[k + r.nx] * (1 - f) + h[k + r.nx + 1] * f) * g;
   }
-  /* la superficie donde se para el jugador: el terreno o el tablero de un puente (si viene por arriba) */
+  /* la superficie donde se para el jugador: el terreno, una vía a nivel o el tablero de un puente (si viene por arriba).
+     Las vías se dibujan rectas entre sus nodos (alturasTramo) y el relieve no siempre las sigue: en las subidas, las bajadas y
+     las playas la vía quedaba por encima del suelo de la física y «se tragaba» al jugador (pedido del autor, 30‑nov). Dentro del
+     medio ancho dibujado de una vía a nivel, el suelo es la vía si está más alta que el relieve. Sin objetos por llamada: la
+     usan el jugador, el tráfico, la gente y la cámara en cada cuadro */
   superficie(x, zs, y = Infinity) {
     let h = this.altura(x, zs), puente = false;
+    for (const v of this._cerca(this.rejVia, x, zs)) {
+      if (v.ha === null || v.ha === undefined) continue;
+      const dx = v.b[0] - v.a[0], dz = v.b[1] - v.a[1], l2 = dx * dx + dz * dz;
+      let t = l2 ? ((x - v.a[0]) * dx + (zs - v.a[1]) * dz) / l2 : 0; t = t < 0 ? 0 : t > 1 ? 1 : t;
+      const ex = x - v.a[0] - t * dx, ez = zs - v.a[1] - t * dz;
+      if (ex * ex + ez * ez <= v.rs * v.rs) { const hv = v.ha + (v.hb - v.ha) * t; if (hv > h) h = hv; }
+    }
     for (const p of this._cerca(this.rejPuente, x, zs)) {
       const { d, t } = distSeg([x, zs], p.a, p.b); if (d > p.r) continue;
       const hd = p.ha + (p.hb - p.ha) * t + 0.12;
@@ -379,9 +390,9 @@ export class MundoOrbe {
         const p3 = alturasTramo(t, n0.altura_m), m0 = t.puntos[Math.floor(t.puntos.length / 2)], zona = zonaDe(m0[0], m0[1]);
         if (t.red === 'vial') {
           const asfalto = mezclar(rgb('#4f555c'), rgb(zona.via[0]), 0.18);
-          if (t.nivel === 1) decks.push({ t, p3 });
+          if (t.nivel >= 1) decks.push({ t, p3 });
           cinta(out, p3, t.ancho_m, zona.via[1], 0.07);
-          for (let i = 1; i < t.puntos.length; i++) { const A = t.puntos[i - 1], Bv = t.puntos[i], rv = t.ancho_m / 2 + 0.5; this._agregar(this.rejVia, { a: A, b: Bv, r: rv }, Math.min(A[0], Bv[0]) - rv, Math.min(A[1], Bv[1]) - rv, Math.max(A[0], Bv[0]) + rv, Math.max(A[1], Bv[1]) + rv); }
+          for (let i = 1; i < t.puntos.length; i++) { const A = t.puntos[i - 1], Bv = t.puntos[i], rv = t.ancho_m / 2 + 0.5; this._agregar(this.rejVia, { a: A, b: Bv, r: rv, rs: t.ancho_m / 2, ha: t.nivel ? null : p3[i - 1][1] + 0.1, hb: p3[i][1] + 0.1 }, Math.min(A[0], Bv[0]) - rv, Math.min(A[1], Bv[1]) - rv, Math.max(A[0], Bv[0]) + rv, Math.max(A[1], Bv[1]) + rv); }
           cinta(out, p3, t.calzada_m, asfalto, 0.1);
           if (t.tipo === 'avenida') {
             /* el separador no entra a los cruces: se recorta cerca de los nodos */
@@ -392,9 +403,9 @@ export class MundoOrbe {
           else if (t.tipo !== 'glorieta' && t.tipo !== 'peatonal') this._discontinua(lineas, p3, t.tipo === 'carretera' ? '#ffd23a' : '#f4f1e6');
           for (const sx of [-1, 1]) cinta(lineas, p3, 0.14, '#f4f1e6', 0.115, sx * (t.calzada_m / 2 - 0.2));
         } else {
-          if (t.nivel === 1) decks.push({ t, p3 });
+          if (t.nivel >= 1) decks.push({ t, p3 });
           cinta(out, p3, t.ancho_m + 0.5, '#f7f3e9', 0.11); cinta(out, p3, t.ancho_m, '#e76f51', 0.125);
-          for (let i = 1; i < t.puntos.length; i++) { const A = t.puntos[i - 1], Bv = t.puntos[i], rv = t.ancho_m / 2 + 0.6; this._agregar(this.rejVia, { a: A, b: Bv, r: rv }, Math.min(A[0], Bv[0]) - rv, Math.min(A[1], Bv[1]) - rv, Math.max(A[0], Bv[0]) + rv, Math.max(A[1], Bv[1]) + rv); }
+          for (let i = 1; i < t.puntos.length; i++) { const A = t.puntos[i - 1], Bv = t.puntos[i], rv = t.ancho_m / 2 + 0.6; this._agregar(this.rejVia, { a: A, b: Bv, r: rv, rs: t.ancho_m / 2 + 0.25, ha: t.nivel ? null : p3[i - 1][1] + 0.125, hb: p3[i][1] + 0.125 }, Math.min(A[0], Bv[0]) - rv, Math.min(A[1], Bv[1]) - rv, Math.max(A[0], Bv[0]) + rv, Math.max(A[1], Bv[1]) + rv); }
           if (t.ancho_m > 3) this._discontinua(lineas, p3, '#f7f3e9', 0.13);
           for (let i = 1; i < t.puntos.length; i++) this._agregar(this.rejCiclo, { tramo: t, i, a: t.puntos[i - 1], b: t.puntos[i] }, Math.min(t.puntos[i - 1][0], t.puntos[i][0]) - 8, Math.min(t.puntos[i - 1][1], t.puntos[i][1]) - 8, Math.max(t.puntos[i - 1][0], t.puntos[i][0]) + 8, Math.max(t.puntos[i - 1][1], t.puntos[i][1]) + 8);
         }

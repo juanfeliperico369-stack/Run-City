@@ -16,15 +16,19 @@ export class GPS{
  async abrir(){
   if(this.bloqueado?.()||this.hud.panelAbierto)return;
   this.pausar(true);
-  const panel=this.hud.abrirPanel('Mapa de Orbe','<div class="lista"><p id="gps-estado">Cargando red de calles…</p><canvas id="gps-mapa" width="600" height="400" aria-label="Mapa de Orbe: toca para marcar destino"></canvas><label>Lugar <select id="gps-lugar"><option value="">Selecciona un lugar</option></select></label><button id="gps-ir" class="b56 primario" disabled>Seguir ruta</button><button id="gps-cancelar" class="b48">Quitar destino</button></div>',()=>this.pausar(false));
-  const mapa=panel.querySelector('#gps-mapa'),estado=panel.querySelector('#gps-estado'),sel=panel.querySelector('#gps-lugar'),ir=panel.querySelector('#gps-ir');
+  const titulo=this.titulo||'Mapa de Orbe',panel=this.hud.abrirPanel(titulo,'<div class="lista"><p id="gps-estado">Cargando red de calles…</p><canvas id="gps-mapa" width="600" height="400" aria-label="'+titulo+': toca para marcar destino"></canvas><label>Lugar <select id="gps-lugar"><option value="">Selecciona un lugar</option></select></label><button id="gps-ir" class="b56 primario" disabled>Seguir ruta</button>'+(this.irAqui?'<button id="gps-saltar" class="b48" disabled>🚀 Ir aquí</button>':'')+(this.viaje?'<button id="gps-viaje" class="b48">'+this.viaje.texto+'</button>':'')+'<button id="gps-cancelar" class="b48">Quitar destino</button></div>',()=>this.pausar(false));
+  const mapa=panel.querySelector('#gps-mapa'),estado=panel.querySelector('#gps-estado'),sel=panel.querySelector('#gps-lugar'),ir=panel.querySelector('#gps-ir'),saltar=panel.querySelector('#gps-saltar'),viaje=panel.querySelector('#gps-viaje');
+  /* el viaje del mapa (pedido del autor del 30‑nov: libertad desde el principio): volar al otro mundo sin pasar por la terminal */
+  if(viaje)viaje.onclick=()=>{this.hud.alCerrarPanel=null;this.hud.cerrarPanel();this.viaje.accion();};
   try{await this.cargar();if(!mapa.isConnected||!this.hud.panelAbierto)return;
    if(!this._conectados)this._conectados=this.red.hitos.filter(h=>{const c=this.red.cerca(h.p);return c&&c.m<=80;}).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es-CO'));
    for(const h of this._conectados){const o=document.createElement('option');o.value=h.id;o.textContent=h.nombre;sel.append(o);}
    if(this.destino){const act=this._conectados.find(h=>h.nombre===this.destino.nombre);if(act)sel.value=act.id;}
-   const actualizar=()=>{this.dibujar(mapa,this.posicion(),true);estado.textContent=this.ruta?this.destino.nombre+' · '+Math.round(this.ruta.metros)+' m por calles (acceso final '+Math.round(this.ruta.acceso_destino)+' m)':'Toca el mapa o elige un lugar. '+this.mensaje;ir.disabled=!this.activo;};
+   const actualizar=()=>{this.dibujar(mapa,this.posicion(),true);estado.textContent=this.ruta?this.destino.nombre+' · '+Math.round(this.ruta.metros)+' m por calles (acceso final '+Math.round(this.ruta.acceso_destino)+' m)':'Toca el mapa o elige un lugar. '+this.mensaje;ir.disabled=!this.activo;if(saltar)saltar.disabled=!this.destino;};
    sel.onchange=()=>{const h=this.red.hitos.find(h=>h.id===sel.value);if(h){this.marcar(h.p,h.nombre);actualizar();}};
    mapa.onclick=e=>{const r=mapa.getBoundingClientRect();const punto=proyeccionMapa(this.indice.limites,mapa.width,mapa.height).punto((e.clientX-r.left)/r.width*mapa.width,(e.clientY-r.top)/r.height*mapa.height);if(punto){this.marcar(punto);actualizar();}};
+   /* «🚀 Ir aquí»: el viaje rápido a la calle más cercana del punto marcado (lo hace el juego con irAqui; es del jugador) */
+   if(saltar)saltar.onclick=()=>{const c=this.destino&&this.red.cerca(this.destino.p);if(!c||c.m>250){estado.textContent='No hay una calle cerca de ese punto: marca otro.';return;}const nombre=this.destino.nombre;this.cancelar();this.hud.alCerrarPanel=null;this.hud.cerrarPanel();this.irAqui(c.q,nombre);};
    ir.onclick=()=>this.hud.cerrarPanel();panel.querySelector('#gps-cancelar').onclick=()=>{this.cancelar();actualizar();};actualizar();
   }catch(e){estado.textContent='No se pudo cargar el mapa. Cierra y vuelve a intentar.';}
  }
@@ -72,5 +76,5 @@ export class GPS{
   this.mensaje=this.guia.texto+' · '+Math.round(g.restante)+' m de ruta';
   this.label.textContent=this.mensaje;this.dibujar(this.mapaMini,p,false,rumbo,g);
  }
- estado(){return {activo:this.activo,destino:this.destino?.nombre||null,metros:this.ruta?Math.round(this.ruta.metros):null,restante:this.restante===null?null:Math.round(this.restante),guia:this.guia,recalculos:this.recalculos,mensaje:this.mensaje};}
+ estado(){return {activo:this.activo,destino:this.destino?.nombre||null,punto:this.destino?this.destino.p:null,metros:this.ruta?Math.round(this.ruta.metros):null,restante:this.restante===null?null:Math.round(this.restante),guia:this.guia,recalculos:this.recalculos,mensaje:this.mensaje};}
 }
