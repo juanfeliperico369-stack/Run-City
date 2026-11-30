@@ -2,6 +2,20 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 30-nov-2026 · Claude B: la 0.4.0 publicada y el reparto para cerrar la F3 y abrir la F4
+- **Qué cambió:**
+  - el #59 quedó unido a `main` (47e0dee), con la CI entera en verde (20 trabajos);
+  - el APK 0.4.0 está publicado (`v0.4.0-47e0dee`, el SHA‑256 coincide) y la web sirve la 0.4.0;
+  - el reparto nuevo, `docs/REPARTO-30NOV.md`:
+    - dónde estamos: la F3, en 5 de sus 10 puntos;
+    - los pedidos del autor del 30‑nov;
+    - las 6 rutas con su dueño y el presupuesto de uso de cada IA;
+    - cómo se trabaja: economizar, pruebas cortas y la bitácora firmada;
+    - el prompt de ChatGPT 6.2, que toma el mando cuando los Claude se agoten.
+- **Qué se probó:** nada nuevo. Este cambio es de documentos.
+- **Qué falta:** el § 4 del reparto. Empieza Claude A por las rutas 1 y 2: la libertad, bajarse del vehículo, las calles que tragan y el valle craqueado entero.
+- **Firma:** — Claude B
+
 ## 30-nov-2026 · Run City 0.4.0 «El Centro» · Claude B termina lo de Claude A: el arte del #49 en el juego y un solo acto 1
 - **El autor:** «revisa el aviso y termina el trabajo de claude a y entrega». Aviso antes de empezar: `coord/buzon/20261130-0005-claude-b-termino-lo-de-claude-a.md`.
 - **Qué cambió:**
