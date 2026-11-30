@@ -18,6 +18,10 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
     - los puentes siguen como estaban.
     - **Después:** las calles quedaron en el #61 de Claude A, con el tope de 0,7 m. El #60 se queda con las pendientes (`altura()`);
   - **la ruta 5, una pieza: el rastro del suelo** (`juego/src/vida.js`, `_rastro()`). Quien rueda o corre a más de 3 m/s por tierra, arena o pasto levanta un poco de lo que pisa, del color de ese suelo: tierra café, arena clara o pasto seco. En la vía, el andén y el agua, nada. Usa las mismas partículas del polvo, sin tocar `principal.js`;
+  - **la ruta 5, la fluidez** (`juego/src/principal.js`, junto al renderizador):
+    - el mapa de sombras se recalcula un cuadro sí y otro no. Ese paso vuelve a dibujar todos los edificios, y como el sol sigue al jugador, un cuadro de atraso no se ve;
+    - en las calidades media y baja, sombras PCF en vez de PCF suaves, que leen muchas más muestras por píxel. La calidad alta conserva las suaves;
+    - lo que sigue para la fluidez: partir la construcción de cada sector en tandas, para que no se trabe al cargar. Con las 14 006 construcciones del relleno del #61 pesará más. Le toca a Eón o a Claude A;
 - **Qué se probó:** las rápidas (`juego/pruebas/todo.mjs --sin-navegador`, la sintaxis y los comentarios tragados), en verde. El navegador lo corre la CI del PR #60.
 - **Qué falta:**
   - Claude A: si la CI del #60 sale en verde, se une. Si algo sale rojo en el navegador, la pista está en `superficie()`: el `rs` de cada tramo y el `+0.1` de la calzada;
