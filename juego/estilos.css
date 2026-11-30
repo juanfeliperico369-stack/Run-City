@@ -155,7 +155,11 @@ button.icono { display: inline-flex; align-items: center; justify-content: cente
 .antetitulo { margin: 10px 0 0; display: inline-block; background: rgba(243, 239, 224, .92); color: var(--tinta); padding: 3px 9px; font-weight: 900; font-size: 13.5px; text-transform: uppercase; letter-spacing: .03em; }
 .marca { display: block; width: 100%; height: auto; margin-top: 2px; }
 .marca text { font-family: "Arial Black", "Roboto Black", "Helvetica Neue", Impact, system-ui, sans-serif; font-weight: 900; font-size: 104px; }
-.marca-letra { fill: var(--primario); stroke: var(--papel); stroke-width: 4; paint-order: stroke; }
+.marca-letra { stroke: var(--tinta); stroke-width: 5; paint-order: stroke; }
+/* el logo (30‑nov): el emblema a la izquierda de la marca */
+.marca-fila { display: flex; align-items: center; gap: 8px; }
+.marca-fila .marca { flex: 1; min-width: 0; }
+.marca-emblema { width: 84px; height: 84px; flex: none; border-radius: 20px; box-shadow: 0 4px 0 var(--tinta); }
 .marca-sombra { fill: var(--tinta); }
 .lema { margin: 0; display: inline-block; background: rgba(243, 239, 224, .94); color: var(--rojo); padding: 2px 10px; font-style: italic; font-weight: 800; font-size: 16.5px; }
 #portada .hoja { width: min(420px, calc(94vw / var(--escala-ui, 1))); text-align: left; padding: 12px; }

@@ -39,7 +39,9 @@ def preparar(raiz):
     raiz = raiz.resolve()
     shutil.copyfile(AQUI / 'iniciar.js', raiz / 'pwa-iniciar.js')
     for tamano in (192, 512):
-        (raiz / f'icono-{tamano}.png').write_bytes(icono(tamano))
+        # el logo de Run City (arte/logo, herramientas/logo/generar.mjs); si no está, el dibujo de respaldo
+        hecho = AQUI.parents[1] / 'arte' / 'logo' / f'icono-{tamano}.png'
+        (raiz / f'icono-{tamano}.png').write_bytes(hecho.read_bytes() if hecho.exists() else icono(tamano))
     manifiesto = {'name': 'Run City', 'short_name': 'Run City', 'start_url': './juego/', 'scope': './',
                   'lang': 'es-CO', 'display': 'fullscreen', 'background_color': '#102b3b', 'theme_color': '#102b3b',
                   'icons': [{'src': f'icono-{n}.png', 'sizes': f'{n}x{n}', 'type': 'image/png'} for n in (192, 512)]}

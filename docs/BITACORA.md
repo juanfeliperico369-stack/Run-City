@@ -2,7 +2,7 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
-## 30-nov-2026 · Run City 0.8.0 «La lancha» · Claude A
+## 30-nov-2026 · Run City 0.8.0 «La lancha» · Claude A: la lancha, la espuma y el logo nuevo
 - **El autor:** «continúa». Siguen en la lista los barcos que se manejan y la espuma de la orilla.
 - **Qué cambió:**
   - **la lancha** (`juego/src/jugador.js` y `juego/src/aparcar.js`):
@@ -11,12 +11,16 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
     - en la orilla se detiene, porque no sale del agua, y 🚶 la deja para seguir nadando;
     - es equipo, como el parapente: el catálogo de los 17 vehículos sigue igual;
   - **la espuma de la orilla** (`materialSuelo` en `mundo.js`): la arena mojada junto al mar, entre −0,5 y +0,5 m del nivel del agua, lleva franjas blancas que suben y bajan con el reloj de las olas; el valle no tiene mar y no la muestra;
-  - los avisos del botón dicen lo que pasó: en la lancha, al agua, a pie o de vuelta en marcha.
+  - los avisos del botón dicen lo que pasó: en la lancha, al agua, a pie o de vuelta en marcha;
+  - **el logo nuevo** (pedido del autor: «un logo nuevo, más original y mejor estilizado»):
+    - el emblema `arte/logo/emblema.svg`: el valle entre montañas al atardecer, la ciudad con sus ventanas encendidas y la vía que sube serpenteando hasta el alfiler naranja de la entrega, con líneas de velocidad; original, sin letras ni marcas;
+    - `herramientas/logo/generar.mjs` lo convierte en los íconos de la web (`arte/logo/icono-192.png` e `icono-512.png`, que ahora copia `herramientas/pwa/preparar.py`) y en los 15 de Android (`ic_launcher`, `_round` y `_foreground` en cinco densidades);
+    - en la portada, el emblema va junto a la marca «RUN CITY» en letra gruesa inclinada, con degradado naranja y líneas de velocidad; también es el ícono de la pestaña.
 - **Qué se probó:**
   - comprobado a mano en la orilla norte de Orbe II: camina al mar y nada, toca 🚤 y va en la lancha a 47 km/h (16,9 m/s), sin errores;
   - la prueba automática de la lancha falta: llegar al agua con los controles desde el inicio es largo, y no se teletransporta en las pruebas;
   - las rápidas, en verde.
-- **Qué falta:** la avioneta, el logo y las animaciones (las rutas 5 y 6).
+- **Qué falta:** la avioneta y las animaciones (la ruta 5).
 - **La versión:** 0.8.0 «La lancha», con versionCode 80.
 - **Firma:** — Claude A
 
