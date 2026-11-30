@@ -33,6 +33,8 @@ export class Aparcar {
   oferta(bloqueado = false) {
     const j = this.jugador, a = this.guardado.aparcado;
     if (bloqueado) return null;
+    if (j.lancha) return 'bajarse';
+    if (j.nadando) return 'lancha';
     if (j.id !== 'foot') return 'bajarse';
     if (!a.id) return null;
     if (a.mundo === '') return 'subirse';
@@ -59,13 +61,19 @@ export class Aparcar {
     j.cambiarVehiculo(id); e.velocidad = 0;
     return true;
   }
-  alternar() { return this.jugador.id === 'foot' ? this.subirse() : this.bajarse(); }
+  alternar() {
+    const j = this.jugador, q = this.oferta();
+    /* la lancha (pedido del autor del 30‑nov): nadando, 🚤 sube a una; en ella, 🚶 baja al agua */
+    if (q === 'lancha') { j.lancha = true; j.e.velocidad = 0; return true; }
+    if (j.lancha) { j.lancha = false; j.e.velocidad = 0; return true; }
+    return j.id === 'foot' ? this.subirse() : this.bajarse();
+  }
   /* cada cuadro: el botón y el vehículo dejado apoyado en el suelo (sus sectores pueden llegar después de crearlo) */
   actualizar(bloqueado) {
     const q = this.oferta(bloqueado), b = this.boton;
     if (b) {
       b.hidden = !q;
-      if (q && b.dataset.oferta !== q) { b.dataset.oferta = q; b.textContent = q === 'bajarse' ? '🚶' : '🚲'; b.setAttribute('aria-label', q === 'bajarse' ? 'Bajarse del vehículo' : 'Subirse al vehículo'); }
+      if (q && b.dataset.oferta !== q) { b.dataset.oferta = q; b.textContent = q === 'bajarse' ? '🚶' : q === 'lancha' ? '🚤' : '🚲'; b.setAttribute('aria-label', q === 'bajarse' ? 'Bajarse' : q === 'lancha' ? 'Subirse a una lancha' : 'Subirse al vehículo'); }
     }
     const m = this.modelo, a = this.guardado.aparcado;
     if (m && this.mundo.datos.has(this.mundo.idSector(a.x, a.z))) m.raiz.position.y = this.mundo.superficie(a.x, a.z).h;

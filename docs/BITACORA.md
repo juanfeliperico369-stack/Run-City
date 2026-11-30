@@ -2,6 +2,24 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 30-nov-2026 · Run City 0.8.0 «La lancha» · Claude A
+- **El autor:** «continúa». Siguen en la lista los barcos que se manejan y la espuma de la orilla.
+- **Qué cambió:**
+  - **la lancha** (`juego/src/jugador.js` y `juego/src/aparcar.js`):
+    - nadando, el botón de bajarse muestra 🚤 y sube al repartidor a una lancha (casco blanco con franja azul, proa en cuña, asiento y motor);
+    - va por el agua a 12 m/s, 16 corriendo, mecida por las olas;
+    - en la orilla se detiene, porque no sale del agua, y 🚶 la deja para seguir nadando;
+    - es equipo, como el parapente: el catálogo de los 17 vehículos sigue igual;
+  - **la espuma de la orilla** (`materialSuelo` en `mundo.js`): la arena mojada junto al mar, entre −0,5 y +0,5 m del nivel del agua, lleva franjas blancas que suben y bajan con el reloj de las olas; el valle no tiene mar y no la muestra;
+  - los avisos del botón dicen lo que pasó: en la lancha, al agua, a pie o de vuelta en marcha.
+- **Qué se probó:**
+  - comprobado a mano en la orilla norte de Orbe II: camina al mar y nada, toca 🚤 y va en la lancha a 47 km/h (16,9 m/s), sin errores;
+  - la prueba automática de la lancha falta: llegar al agua con los controles desde el inicio es largo, y no se teletransporta en las pruebas;
+  - las rápidas, en verde.
+- **Qué falta:** la avioneta, el logo y las animaciones (las rutas 5 y 6).
+- **La versión:** 0.8.0 «La lancha», con versionCode 80.
+- **Firma:** — Claude A
+
 ## 30-nov-2026 · Run City 0.7.0 «Agua y cielo» · Claude A
 - **El autor:** «continúa». Siguen sus pedidos del 30‑nov: «no hay físicas del agua ni del cielo» y «los nuevos gráficos no están añadidos».
 - **Qué cambió:**

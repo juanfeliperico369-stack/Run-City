@@ -78,9 +78,9 @@ function conCorte(mat, fantasma, liso = false) {
 function materialSuelo(tex) {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true });
   m.onBeforeCompile = sh => {
-    sh.uniforms.uSuelo = { value: tex };
+    sh.uniforms.uSuelo = { value: tex }; sh.uniforms.uTiempoAgua = AGUA.uTiempo;
     sh.vertexShader = 'varying vec3 vSueloM;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n\tvSueloM = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-    sh.fragmentShader = 'uniform sampler2D uSuelo;\nvarying vec3 vSueloM;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+    sh.fragmentShader = 'uniform sampler2D uSuelo;\nuniform float uTiempoAgua;\nvarying vec3 vSueloM;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
 	vec4 d0 = texture2D(uSuelo, vSueloM.xz / 1.1 + vec2(0.13, 0.71));
 	vec4 d1 = texture2D(uSuelo, vSueloM.xz / 3.1);
 	vec4 d2 = texture2D(uSuelo, vSueloM.xz / 27.0 + vec2(0.37, 0.61));
@@ -90,7 +90,11 @@ function materialSuelo(tex) {
 	diffuseColor.rgb *= mix(grano, pasto, verde);
 	float flor = step(0.6, d1.a) * verde;
 	vec3 colFlor = d1.b < 0.34 ? vec3(1.0, 0.86, 0.32) : d1.b < 0.67 ? vec3(0.97, 0.96, 0.93) : vec3(0.86, 0.6, 0.95);
-	diffuseColor.rgb = mix(diffuseColor.rgb, colFlor, flor * 0.8);`);
+	diffuseColor.rgb = mix(diffuseColor.rgb, colFlor, flor * 0.8);
+	/* la espuma de la orilla (pedido del autor del 30‑nov): la arena mojada junto al mar, a franjas que suben y bajan con las olas */
+	float orilla = 1.0 - smoothstep(0.05, 0.55, abs(vSueloM.y + 0.05));
+	float bandas = 0.5 + 0.5 * sin(vSueloM.y * 18.0 - uTiempoAgua * 2.2 + d2.r * 6.0);
+	diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.97, 0.98, 1.0), orilla * (0.3 + 0.45 * bandas));`);
   };
   m.customProgramCacheKey = () => 'suelo-detalle';
   return m;

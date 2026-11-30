@@ -362,7 +362,8 @@ async function iniciar() {
   Object.assign(hud, {});
   $('b-pausa').onclick = abrirPausa; $('b-camara').onclick = () => { tocarCamara({ centrar: true }); sonido.tocar('click'); }; $('b-vehiculo').onclick = () => { pausar(true); abrirGaraje(() => pausar(false)); };
   $('b-accion').onclick = accion;
-  const bajarseOSubirse = () => { if (enPortada || postal || pausado || carrera.activa || racha.activa) return; const sube = jugador.id === 'foot'; if (!aparcar.alternar()) return; sonido.tocar('click'); hud.avisar(sube ? jugador.vehiculo.nombre + ' · de vuelta en marcha' : 'A pie · el vehículo queda aquí; vuelve a él para subirte'); guardar(); };
+  const bajarseOSubirse = () => { if (enPortada || postal || pausado || carrera.activa || racha.activa) return; const q = aparcar.oferta(), enLancha = !!jugador.lancha; if (!aparcar.alternar()) return; sonido.tocar('click');
+    hud.avisar(q === 'lancha' ? '🚤 En la lancha: por el agua y más rápido; 🚶 para bajarte' : enLancha ? 'Al agua: nadando' : q === 'subirse' ? jugador.vehiculo.nombre + ' · de vuelta en marcha' : 'A pie · el vehículo queda aquí; vuelve a él para subirte'); guardar(); };
   $('b-bajarse').onclick = bajarseOSubirse;
   /* sostener «saltar» (el botón o la barra espaciadora): el jetpack empuja mientras se sostiene */
   { const b = $('b-saltar'), sostener = v => { jugador.sosteniendo = v; };
