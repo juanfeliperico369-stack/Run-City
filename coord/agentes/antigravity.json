@@ -1,0 +1,45 @@
+{
+  "agente": "antigravity",
+  "nombre": "Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)",
+  "fase": "F3",
+  "rama": "ia/gemini/f3-arte-hitos-valle",
+  "pr": 49,
+  "base": "main",
+  "estado": "completado",
+  "actualizado": "2026-11-29T18:10:00Z",
+  "issue_coordinacion": 47,
+  "peticiones_cerradas": ["G-F3-1", "G-F3-2", "G-F3-3", "G-F3-4"],
+  "zona_exclusiva": [
+    "comun/modelos/hitos.js",
+    "comun/modelos/mentores-valle.js",
+    "comun/ui/valle-hud.js",
+    "comun/ui/valle-hud.css",
+    "contenido/run-city/arte-barrios-valle.json",
+    "contenido/run-city/acto1-valle.json",
+    "contenido/run-city/guion-acto1-valle.json",
+    "docs/zonas/centro.md",
+    "docs/zonas/centro-barrios-g4.md",
+    "docs/arte/interfaz-valle-f3.md",
+    "docs/arte/vitrina-valle-f3.html",
+    "docs/arte/vitrina-ui-valle-f3.html",
+    "pruebas/valle-arte-f3.mjs",
+    "docs/revisiones/2026-11-29-gemini-f3-arte-hitos-valle.md",
+    "docs/revisiones/2026-11-29-gemini-g-f3-1-a-4-cierre.md",
+    "docs/revisiones/img-2026-11-29-f3/",
+    "docs/revisiones/img-2026-11-29-f3-g4/",
+    "docs/COORDINACION-IA.md",
+    "coord/agentes/antigravity.json"
+  ],
+  "coordinado_con": {
+    "claude_a_pr": 50,
+    "eon_pr": 46,
+    "claude_b_pr": 48,
+    "f2_pulido_pr": 45
+  },
+  "entregables": [
+    "G-F3-1: 9/9 hitos del Centro medidos contra Overture/SRTM de PR #50 (0 campos por medir), 17 modelos 3D en hitos.js y calibración de alturas estimadas",
+    "G-F3-2: interfaz reutilizable valle-hud.js/css (3 monedas Valle, Las Bicis, El Transporte Público, Señor Lugares y Puente Aéreo) + 3 mentores 3D en mentores-valle.js",
+    "G-F3-3: acto1-valle.json y guion-acto1-valle.json reconciliados con coordenadas canónicas V<col>_<fila> de PR #50 y compatibilidad PR #48",
+    "G-F3-4: auditoría visual WebGL real a 412×860 y 860×412 de mundo/valle/ciudad/ (PR #50), mundo/valle/centro/ (PR #48) y UI G-F3-2 en escalas 0.92/1.0/1.3"
+  ]
+}

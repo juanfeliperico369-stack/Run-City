@@ -74,6 +74,10 @@ jobs:
           echo "MC_CHROMIUM=$navegador" >> "$GITHUB_ENV"
       - name: Paquete completo sin red, Brisamar y actualización PWA
         run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node pruebas/orbe-offline.mjs build-orbe
+      - name: Lo que se publica (la web y el APK) es un solo juego, con el valle
+        run: |
+          node herramientas/construir-orbe.mjs build-publicar --publicar
+          NODE_PATH="$RUNNER_TEMP/pw/node_modules" node pruebas/publicado.mjs build-publicar
       - uses: actions/upload-artifact@v4
         if: success()
         with:

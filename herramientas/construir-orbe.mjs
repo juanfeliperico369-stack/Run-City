@@ -7,12 +7,17 @@
      en RCS1 y JSON (empaquetar.py, que exige relieve y valida las costuras), más la red de ciclorrutas, el ambiente y las
      paletas de los barrios; cada sector debe pesar 200 KB o menos (plan § 13);
    - index.html (lleva a la isla), manifest.webmanifest y sw.js: se instala como app y se juega sin conexión.
-   Uso: node herramientas/construir-orbe.mjs [salida]   (por defecto build/orbe; la carpeta se rehace solo si la armó esta herramienta) */
+   - mundo/valle/ciudad/: el Valle de Aburrá (la llegada de la F3, 250 m); se guarda en la caché al usarse, no al instalar.
+   Con --publicar arma lo que se publica (la web y el APK): un solo juego, Run City, sin la escena de pruebas del motor
+   (juego/orbe/ y datos/orbe/), sin la isla de antes (mundo/orbe/ciudad) y sin vitrinas. Sin la opción arma además la escena
+   del motor, para las pruebas de la CI que la usan.
+   Uso: node herramientas/construir-orbe.mjs [salida] [--publicar]   (por defecto build/orbe; la carpeta se rehace solo si la armó esta herramienta) */
 import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os';
 import { spawnSync, execFileSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SALIDA = path.resolve(process.argv[2] || path.join(RAIZ, 'build', 'orbe')), MARCA = '.armado-por-construir-orbe';
+const ARGS = process.argv.slice(2), PUBLICAR = ARGS.includes('--publicar'), RUTA = ARGS.find(a => !a.startsWith('--'));
+const SALIDA = path.resolve(RUTA || path.join(RAIZ, 'build', 'orbe')), MARCA = '.armado-por-construir-orbe';
 const PY = process.env.PYTHON || 'python3';
 const fallar = m => { console.error('✗ ' + m); process.exit(1); };
 const correr = (cmd, args) => { const r = spawnSync(cmd, args, { cwd: RAIZ, encoding: 'utf8' }); if (r.status !== 0) fallar(`${cmd} ${args.join(' ')}\n${r.stdout}${r.stderr}`); return r.stdout; };
@@ -27,7 +32,9 @@ if (fs.existsSync(SALIDA)) {
   fs.rmSync(SALIDA, { recursive: true, force: true });
 }
 fs.mkdirSync(SALIDA, { recursive: true }); fs.writeFileSync(path.join(SALIDA, MARCA), 'herramientas/construir-orbe.mjs\n');
-/* 3. los datos de la isla */
+/* 3. los datos de la escena del motor (juego/orbe): solo en el armado de pruebas; lo publicado no la lleva */
+let indice = { sectores: [] };
+if (!PUBLICAR) {
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'orbe-'));
 try {
   correr(PY, ['-B', 'mundo/tuberia/preparar-escena-orbe.py', 'mundo/orbe', path.join(tmp, 'escena'), 'docs/orbe/ambiente-v1.json']);
@@ -37,7 +44,7 @@ try {
 const DATOS = path.join(SALIDA, 'datos', 'orbe');
 fs.copyFileSync(path.join(RAIZ, 'docs/orbe/ambiente-v1.json'), path.join(DATOS, 'ambiente.json'));
 fs.copyFileSync(path.join(RAIZ, 'docs/arte/paletas-run-city.json'), path.join(DATOS, 'paletas.json'));
-const indice = JSON.parse(fs.readFileSync(path.join(DATOS, 'indice.json'), 'utf8'));
+indice = JSON.parse(fs.readFileSync(path.join(DATOS, 'indice.json'), 'utf8'));
 console.log(correr(PY, ['-B','mundo/tuberia/mobiliario_orbe.py',DATOS,'docs/arte/plaza-rotativa-y-reconciliacion-g3.json',path.join(DATOS,'mobiliario.json')]).trim());
 const redCiclo = indice.sectores.map(c => { const s = JSON.parse(fs.readFileSync(path.join(DATOS, c.url), 'utf8')); return { nodos: s.nodos, tramos: s.tramos }; });
 fs.writeFileSync(path.join(DATOS, 'red-ciclo.json'), JSON.stringify(redCiclo));
@@ -61,11 +68,12 @@ fs.writeFileSync(path.join(DATOS, 'red-ciclo.json'), JSON.stringify(redCiclo));
 }
 const pesados = indice.sectores.filter(c => fs.statSync(path.join(DATOS, c.url)).size > 200 * 1024).map(c => c.id);
 if (pesados.length) fallar('sectores de más de 200 KB: ' + pesados.join(', '));
+}
 /* 4. el motor y el juego: la escena de Orbe (juego/orbe) y, si están, la escena de Claude B (juego/ con su src), lo que
    comparten (comun/), el contenido (contenido/) y la Orbe diseñada (mundo/orbe/ciudad). Las pruebas y herramientas no van. */
 copiar(path.join(RAIZ, 'motor'), path.join(SALIDA, 'motor'));
-copiar(path.join(RAIZ, 'juego'), path.join(SALIDA, 'juego'), r => !/^(pruebas|herramientas)\//.test(r) && !r.endsWith('.gitkeep'));
-for (const d of ['comun', 'contenido', path.join('mundo', 'orbe', 'ciudad')]) copiar(path.join(RAIZ, d), path.join(SALIDA, d), r => !r.endsWith('.gitkeep') && !r.endsWith('.md'));
+copiar(path.join(RAIZ, 'juego'), path.join(SALIDA, 'juego'), r => !/^(pruebas|herramientas)\//.test(r) && !r.endsWith('.gitkeep') && !(PUBLICAR && (/^orbe\//.test(r) || /^vitrina/.test(r) || r.endsWith('.md'))));
+for (const d of ['comun', 'contenido', ...(PUBLICAR ? [] : [path.join('mundo', 'orbe', 'ciudad')])]) copiar(path.join(RAIZ, d), path.join(SALIDA, d), r => !r.endsWith('.gitkeep') && !r.endsWith('.md'));
 /* 4b. Orbe II es el mundo principal del paquete. Sólo los datos reproducibles, sin fuentes ni pruebas.
    El índice histórico se conserva para abrir ?mundo=orbe y recuperar la versión anterior. */
 const EXP = path.join('mundo','orbe','expansion-v2','ciudad');
@@ -79,6 +87,18 @@ for (const url of esperados) {
   if (!fs.existsSync(f) || fs.statSync(f).size > 200000) fallar('Sector de Orbe II ausente o pesado: ' + url);
 }
 copiar(path.join(RAIZ, EXP), path.join(SALIDA, EXP), r => esperados.has(r));
+/* 4c. el Valle de Aburrá (la llegada de la F3, 250 m): el índice y sus sectores, cada uno de 200 KB o menos */
+const VAL = path.join('mundo', 'valle', 'ciudad');
+const valle = JSON.parse(fs.readFileSync(path.join(RAIZ, VAL, 'indice.json'), 'utf8'));
+if (valle.tipo !== 'valle' || !valle.sectores.length || !valle.puertas?.length) fallar('Índice del valle inesperado');
+const delValle = new Set(['indice.json', ...valle.sectores.map(s => s.url)]);
+for (const url of delValle) {
+  if (!/^[A-Za-z0-9_-]+[.]json$/.test(url)) fallar('Ruta de sector del valle inválida: ' + url);
+  const f = path.join(RAIZ, VAL, url);
+  if (!fs.existsSync(f) || fs.statSync(f).size > 200000) fallar('Sector del valle ausente o pesado: ' + url);
+}
+copiar(path.join(RAIZ, VAL), path.join(SALIDA, VAL), r => delValle.has(r));
+console.log('El valle incluido: ' + valle.sectores.length + ' sectores de ' + valle.tamano_m + ' m.');
 const principalHtml = path.join(SALIDA,'juego','index.html');
 fs.writeFileSync(principalHtml,fs.readFileSync(principalHtml,'utf8').replace('</head>','<meta name="run-city-mundo" content="orbe-ii">\n</head>'));
 console.log('Orbe II incluida: '+expandido.sectores.length+' sectores en el mundo principal.');
@@ -87,11 +107,15 @@ console.log('Orbe II incluida: '+expandido.sectores.length+' sectores en el mund
    la portada del juego y sus pruebas van a su dirección. Abajo, la versión armada, por si la redirección tarda. */
 let commit = 'desconocido'; try { commit = execFileSync('git', ['-C', RAIZ, 'rev-parse', '--short', 'HEAD']).toString().trim(); } catch { /* sin git */ }
 const motor = JSON.parse(fs.readFileSync(path.join(RAIZ, 'motor', 'VERSION.json'), 'utf8')).commit;
-fs.writeFileSync(principalHtml,fs.readFileSync(principalHtml,'utf8').replace('</head>', '<meta name="run-city-build" content="'+commit+'">\n</head>'));
+/* la versión de Run City (VERSION.json); el APK la lleva en su versionName, que debe coincidir */
+const RC = JSON.parse(fs.readFileSync(path.join(RAIZ, 'VERSION.json'), 'utf8'));
+const gradle = fs.readFileSync(path.join(RAIZ, 'herramientas', 'android', 'android', 'app', 'build.gradle'), 'utf8');
+if (!gradle.includes(`versionName "${RC.version}"`)) fallar(`la versión del APK (build.gradle) no es la de VERSION.json (${RC.version})`);
+fs.writeFileSync(principalHtml,fs.readFileSync(principalHtml,'utf8').replace('</head>', '<meta name="run-city-build" content="'+commit+'">\n<meta name="run-city-version" content="'+RC.version+'">\n</head>'));
 fs.writeFileSync(path.join(SALIDA, 'index.html'), `<!doctype html><html lang="es-CO"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Run City</title><link rel="icon" href="data:,"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0E6378">
 <meta http-equiv="refresh" content="0; url=juego/"><style>body{margin:0;display:grid;place-items:center;align-content:center;gap:12px;height:100vh;background:#0E6378;color:#FAF8F5;font:600 18px system-ui,sans-serif}a{color:#FFD166}small{color:#a9d3dc;font-weight:500;font-size:13px}</style></head>
-<body><a href="juego/">Entrar a Run City</a><small>Run-City ${commit} · motor ${motor}</small></body></html>\n`);
+<body><a href="juego/">Entrar a Run City</a><small>Run City ${RC.version} · ${RC.nombre} · ${commit}</small></body></html>\n`);
 /* 6. la instalación y el juego sin conexión (herramientas/pwa, de Codex): la página registra el trabajador de servicio
    (pwa-iniciar.js) antes de calcular la versión, porque la escena también va en la caché; preparar.py escribe el
    manifiesto con sus íconos, la lista exacta de archivos y sw.js, con su versión. */
@@ -101,6 +125,6 @@ for (const [pagina, raiz] of [[path.join(SALIDA, 'juego', 'orbe', 'index.html'),
 }
 const salidaPwa = correr(PY, ['-B', 'herramientas/pwa/preparar.py', SALIDA]);
 const version = salidaPwa.match(/versión ([a-f0-9]+)/)?.[1] || 'desconocida';
-fs.writeFileSync(path.join(SALIDA, 'VERSION.txt'), `Run-City=${commit}\nmotorcity=${motor}\narmado=${version}\n`);
+fs.writeFileSync(path.join(SALIDA, 'VERSION.txt'), `Run City ${RC.version} (${RC.nombre})\nRun-City=${commit}\nmotorcity=${motor}\narmado=${version}\n`);
 const archivos = listar(SALIDA).filter(f => path.basename(f) !== MARCA), bytes = archivos.reduce((s, f) => s + fs.statSync(f).size, 0);
-console.log(`✓ Orbe armada en ${path.relative(RAIZ, SALIDA) || SALIDA}: ${archivos.length} archivos, ${(bytes / 1048576).toFixed(2)} MB (motor ${motor}, ${indice.sectores.length} sectores, versión ${version})`);
+console.log(`✓ Run City armado${PUBLICAR ? ' para publicar' : ''} en ${path.relative(RAIZ, SALIDA) || SALIDA}: ${archivos.length} archivos, ${(bytes / 1048576).toFixed(2)} MB (motor ${motor}, Orbe II ${expandido.sectores.length} sectores, el valle ${valle.sectores.length}${PUBLICAR ? '' : ', escena del motor ' + indice.sectores.length}, versión ${version})`);

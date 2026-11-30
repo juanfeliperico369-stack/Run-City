@@ -41,6 +41,7 @@ body.hablando #mision-paso, body.hablando #mision-dist { display: none; }
 #b-correr { grid-column: 1; grid-row: 3; border-radius: 50%; }
 #b-freno { grid-column: 2; grid-row: 2; border-radius: 50%; }
 #b-vehiculo { grid-column: 1; grid-row: 2; border-radius: 50%; }
+#b-bajarse { grid-column: 1; grid-row: 1; border-radius: 50%; font-size: 22px; }   /* bajarse y subirse (30‑nov): el hueco libre sobre el garaje */
 /* el avance automático (como el arcade de persecución): arriba del freno; encendido se ve como «correr» */
 #b-auto { grid-column: 2; grid-row: 1; border-radius: 50%; }
 #b-auto.activo { background: var(--primario); border-color: var(--foco); }
@@ -104,6 +105,9 @@ body.manejo-avanza #zona-palanca { display: none; }
 /* en la carrera los diálogos suben para no tapar al corredor */
 body.en-carrera #dialogo { bottom: auto; top: calc(var(--seguro-arriba) + 128px); }
 body.en-carrera #mision { display: none; }
+#mision[hidden] { display: none; }   /* el panel de la misión se esconde de verdad al terminar (su display: flex le ganaba a hidden) */
+body.en-valle .moneda.hojas, body.en-valle .moneda.creditos { opacity: 1; }   /* en el valle ya se ganan (F3) */
+#panel .viaje { display: block; width: 100%; min-height: 48px; margin: 6px 0; text-align: left; }   /* la taquilla del transbordo (F3) */
 @media (prefers-reduced-motion: reduce) { .barra i { transition: none; } }
 
 /* ===================================================================================================================
@@ -151,7 +155,11 @@ button.icono { display: inline-flex; align-items: center; justify-content: cente
 .antetitulo { margin: 10px 0 0; display: inline-block; background: rgba(243, 239, 224, .92); color: var(--tinta); padding: 3px 9px; font-weight: 900; font-size: 13.5px; text-transform: uppercase; letter-spacing: .03em; }
 .marca { display: block; width: 100%; height: auto; margin-top: 2px; }
 .marca text { font-family: "Arial Black", "Roboto Black", "Helvetica Neue", Impact, system-ui, sans-serif; font-weight: 900; font-size: 104px; }
-.marca-letra { fill: var(--primario); stroke: var(--papel); stroke-width: 4; paint-order: stroke; }
+.marca-letra { stroke: var(--tinta); stroke-width: 5; paint-order: stroke; }
+/* el logo (30‑nov): el emblema a la izquierda de la marca */
+.marca-fila { display: flex; align-items: center; gap: 8px; }
+.marca-fila .marca { flex: 1; min-width: 0; }
+.marca-emblema { width: 84px; height: 84px; flex: none; border-radius: 20px; box-shadow: 0 4px 0 var(--tinta); }
 .marca-sombra { fill: var(--tinta); }
 .lema { margin: 0; display: inline-block; background: rgba(243, 239, 224, .94); color: var(--rojo); padding: 2px 10px; font-style: italic; font-weight: 800; font-size: 16.5px; }
 #portada .hoja { width: min(420px, calc(94vw / var(--escala-ui, 1))); text-align: left; padding: 12px; }
@@ -174,7 +182,6 @@ button.icono { display: inline-flex; align-items: center; justify-content: cente
 .rojo { background: var(--rojo) !important; color: #faf8f5 !important; } .verde { background: var(--verde) !important; color: #faf8f5 !important; } .papel { background: var(--crema) !important; color: var(--tinta) !important; }
 .pie-portada { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
 #portada .nota { color: #333; margin: 0; text-align: left; font-size: 11px; line-height: 1.25; flex: 1; min-width: 0; }
-#p-diagnostico { flex: none; white-space: nowrap; font-size: 12.5px; padding: 0 12px; background: var(--papel); color: var(--tinta); }
 #portada .enlace { display: block; margin-top: 2px; min-height: 44px; line-height: 44px; text-align: center; color: var(--primario); font-weight: 800; font-size: 13px; }
 /* acostado: la cubierta a la izquierda y la hoja a la derecha */
 @media (orientation: landscape) and (max-height: 600px) {
@@ -182,7 +189,7 @@ button.icono { display: inline-flex; align-items: center; justify-content: cente
   .cubierta { left: 25%; width: min(400px, calc(46vw / var(--escala-ui, 1))); top: 50%; transform: translate(-50%, -50%); }
   #portada .hoja { width: min(400px, calc(48vw / var(--escala-ui, 1))); padding: 9px 10px; }
   /* en una pantalla baja la hoja se compacta para que quepa entera: sin el pie ni los datos sueltos, y con menos aire */
-  .pie-portada, #portada .nota, #portada .enlace, #p-diagnostico, .ficha-repartidor .datos { display: none; }
+  .pie-portada, #portada .nota, #portada .enlace, .ficha-repartidor .datos { display: none; }
   .ficha-repartidor { margin-top: 8px; padding: 5px 9px; } .ficha-repartidor .nivel { font-size: 34px; }
   #portada .primario { margin-top: 8px; min-height: 50px; font-size: 18px; }
   #portada .fila { margin-top: 8px; } #portada .fila button small { display: none; }
@@ -222,7 +229,11 @@ body.bolsillo #b-perspectiva, body.bolsillo #b-camara { visibility: hidden; }
 #gps-mini { position: absolute; right: 10px; top: calc(var(--seguro-arriba) + 148px); width: 138px; background: rgba(15, 22, 32, .92); border: 2px solid var(--tinta); border-radius: 8px; box-shadow: 3px 3px 0 rgba(0, 0, 0, .55); overflow: hidden; pointer-events: none; font-size: 11px; padding: 4px; }
 #gps-mini canvas { width: 100%; height: auto; display: block; border-radius: 4px; }
 #gps-mini span { display: block; line-height: 1.25; min-height: 2.5em; padding-top: 3px; color: #ffe89e; font-weight: 700; font-variant-numeric: tabular-nums; }
-#gps-mapa { width: 100%; height: auto; display: block; touch-action: none; border-radius: 6px; border: 2px solid var(--tinta); box-shadow: 3px 3px 0 var(--tinta); cursor: crosshair; }
+#gps-marco { position: relative; }
+.gps-zoom { position: absolute; right: 8px; top: 8px; display: grid; gap: 6px; }
+.gps-zoom button { width: 48px; min-width: 48px; height: 48px; padding: 0; font-size: 24px; font-weight: 900; line-height: 1; background: rgba(15, 22, 32, .88); color: #faf8f5; }
+.gps-fila { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#gps-mapa { width: 100%; height: clamp(190px, 34vh, 340px); display: block; touch-action: none; border-radius: 6px; border: 2px solid var(--tinta); box-shadow: 3px 3px 0 var(--tinta); cursor: crosshair; }
 #gps-lugar { width: 100%; min-height: 44px; font: inherit; font-weight: 700; background: #fff; color: var(--tinta); border: 2px solid var(--tinta); border-radius: 6px; padding: 6px 10px; margin-top: 4px; }
 #gps-estado { margin: 0; line-height: 1.4; font-weight: 600; }
 #b-gps, #gps-mini { zoom: var(--escala-ui, 1); }
@@ -231,3 +242,17 @@ body.bolsillo #b-perspectiva, body.bolsillo #b-camara { visibility: hidden; }
   #gps-mini { top: calc(var(--seguro-arriba) + 102px); width: 118px; font-size: 10px; padding: 3px; }
   #gps-mini span { min-height: 2.1em; line-height: 1.18; padding-top: 2px; }
 }
+/* el mapa: las dos ciudades (pestañas) y los viajes en avión o barco (30‑nov) */
+.gps-mundos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.gps-mundos button { min-height: 48px; font-weight: 800; }
+.gps-mundos button.activo { background: var(--primario); border-color: var(--foco); color: #fff; }
+.gps-fila[hidden], #gps-saltar[hidden] { display: none; }
+/* ver el viaje (juego/src/viaje.js): la lámina animada a pantalla completa */
+#viaje { position: fixed; inset: 0; z-index: 60; background: #4f9ccc; }
+#viaje canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#viaje .viaje-texto { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); transform: translateX(-50%); width: min(560px, 92vw); background: rgba(15, 24, 34, .88); color: #faf8f5; border-radius: 14px; padding: 12px 16px; display: grid; gap: 4px; }
+#viaje .viaje-texto b { font-size: 18px; }
+#viaje .viaje-texto span { font-size: 14px; color: #d0d7e2; line-height: 1.35; }
+#viaje .viaje-texto i { display: block; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .18); overflow: hidden; margin-top: 4px; }
+#viaje .viaje-texto em { display: block; height: 100%; width: 0; background: #ffd166; }
+#viaje-saltar { position: absolute; right: 14px; top: calc(env(safe-area-inset-top, 0px) + 14px); }

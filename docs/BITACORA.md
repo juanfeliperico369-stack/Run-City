@@ -2,6 +2,311 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 30-nov-2026 · Auditoría de la red ciclista
+
+Actualicé la auditoría de componentes sobre main 625bec0. La comparación usa la fuente fijada y no modifica la geometría jugable. La reconstrucción externa queda sujeta a las fuentes del flujo de CI.
+
+— Eón
+
+## 30-nov-2026 · Claude A: el relevo del 1‑dic
+- **El autor:** «dame el informe de qué fase estamos, lo que falta, etc., y los prompts para que ChatGPT continúe y, mañana, el otro Claude, junto con los 5 repositorios».
+- **Qué cambió:**
+  - `docs/RELEVO-1DIC.md`, el relevo vigente, con:
+    - el estado (la 0.8.0 en `main` y la F3 cerca de cerrar);
+    - lo hecho el 30‑nov (de la 0.4.0 a la 0.8.0);
+    - lo que falta, con su dueño;
+    - los 5 repositorios (Run-City, motorcity, BicicletasUno, MetroZero y RunRunZero);
+    - el prompt de ChatGPT 6.2 (Eón) y el del Claude central de mañana;
+  - la línea del relevo en `CLAUDE.md` y el aviso en el buzón.
+- **Qué falta:** lo que dice el relevo, § 2.
+- **Firma:** — Claude A
+
+## 30-nov-2026 · Run City 0.8.0 «La lancha» · Claude A: la lancha, la espuma y el logo nuevo
+- **El autor:** «continúa». Siguen en la lista los barcos que se manejan y la espuma de la orilla.
+- **Qué cambió:**
+  - **la lancha** (`juego/src/jugador.js` y `juego/src/aparcar.js`):
+    - nadando, el botón de bajarse muestra 🚤 y sube al repartidor a una lancha (casco blanco con franja azul, proa en cuña, asiento y motor);
+    - va por el agua a 12 m/s, 16 corriendo, mecida por las olas;
+    - en la orilla se detiene, porque no sale del agua, y 🚶 la deja para seguir nadando;
+    - es equipo, como el parapente: el catálogo de los 17 vehículos sigue igual;
+  - **la espuma de la orilla** (`materialSuelo` en `mundo.js`): la arena mojada junto al mar, entre −0,5 y +0,5 m del nivel del agua, lleva franjas blancas que suben y bajan con el reloj de las olas; el valle no tiene mar y no la muestra;
+  - los avisos del botón dicen lo que pasó: en la lancha, al agua, a pie o de vuelta en marcha;
+  - **el logo nuevo** (pedido del autor: «un logo nuevo, más original y mejor estilizado»):
+    - el emblema `arte/logo/emblema.svg`: el valle entre montañas al atardecer, la ciudad con sus ventanas encendidas y la vía que sube serpenteando hasta el alfiler naranja de la entrega, con líneas de velocidad; original, sin letras ni marcas;
+    - `herramientas/logo/generar.mjs` lo convierte en los íconos de la web (`arte/logo/icono-192.png` e `icono-512.png`, que ahora copia `herramientas/pwa/preparar.py`) y en los 15 de Android (`ic_launcher`, `_round` y `_foreground` en cinco densidades);
+    - en la portada, el emblema va junto a la marca «RUN CITY» en letra gruesa inclinada, con degradado naranja y líneas de velocidad; también es el ícono de la pestaña.
+- **Qué se probó:**
+  - comprobado a mano en la orilla norte de Orbe II: camina al mar y nada, toca 🚤 y va en la lancha a 47 km/h (16,9 m/s), sin errores;
+  - la prueba automática de la lancha falta: llegar al agua con los controles desde el inicio es largo, y no se teletransporta en las pruebas;
+  - las rápidas, en verde.
+- **Qué falta:** la avioneta y las animaciones (la ruta 5).
+- **La versión:** 0.8.0 «La lancha», con versionCode 80.
+- **Firma:** — Claude A
+
+## 30-nov-2026 · Run City 0.7.0 «Agua y cielo» · Claude A
+- **El autor:** «continúa». Siguen sus pedidos del 30‑nov: «no hay físicas del agua ni del cielo» y «los nuevos gráficos no están añadidos».
+- **Qué cambió:**
+  - **el agua que se mueve** (`juego/src/mundo.js`, `materialAgua`):
+    - el mar de Orbe y los ríos y lagunas son Phong, con la normal que ondula en tres trenes de olas en coordenadas del mundo, el brillo del sol y el color que respira;
+    - no lleva vértices de más: el plano del mar sirve;
+    - el reloj del agua corre en `mundo.animar`;
+  - **el cielo: el jetpack vuela** (`juego/src/jugador.js`):
+    - sostener «saltar» (el botón o la barra espaciadora) empuja hacia arriba mientras haya combustible: 6 s, que se recargan en el suelo, hasta 120 m sobre el suelo;
+    - al soltar baja planeando, y en el aire va 1,8 veces más rápido;
+    - se suma a nadar (0.6.0): el agua y el cielo ya se juegan;
+  - **el cielo: el parapente** (`juego/src/jugador.js`):
+    - a pie, como en San Félix: al caer más de 8 m (saltar desde un mirador, un puente o el borde de la bajada de Las Palmas) se abre el ala;
+    - el ala es naranja y blanca, en siete paneles en arco, con sus líneas;
+    - planea a 9 m/s, bajando 1,6 m/s, siempre hacia adelante, y la palanca gira;
+    - se cierra al tocar el suelo o el agua;
+    - no es un vehículo del catálogo (los 17 de Run Scooter siguen iguales): es el equipo del repartidor;
+    - comprobado a mano: soltado a 30 m, abre, planea y aterriza sin errores;
+  - **el #57 de Eón (los hitos 3D) no se unió:**
+    - cambia «Torre de la Aguja» por el nombre de la empresa, y la regla del autor deja los nombres de empresas solo referenciales;
+    - es anterior al relleno y a los nombres reales del Centro;
+    - la Torre de la Aguja ya tiene su modelo (#49);
+    - de los otros dos, el estadio queda fuera de la zona de la llegada;
+    - la nota va en el buzón.
+- **Qué se probó:**
+  - `juego/pruebas/cielo-agua.mjs`, nueva (en `juego.yml`):
+    - con la barra sostenida el jetpack sube más de 3 m gastando combustible, y al soltarla baja planeando hasta el suelo;
+    - el mar y 9 mallas de agua con olas, sin errores, y el sombreador compila;
+  - las rápidas, en verde.
+- **Qué falta:**
+  - los vehículos de aire (la avioneta y el parapente) y los barcos como vehículos;
+  - la espuma en la orilla;
+  - el logo y las animaciones;
+  - un #57 rehecho por Eón sobre `main` con la regla de los nombres.
+- **La versión:** 0.7.0 «Agua y cielo», con versionCode 70.
+- **Firma:** — Claude A
+
+## 30-nov-2026 · Run City 0.6.0 «El viaje» · Claude A: el mapa de verdad, elegir la ciudad, viajar viendo el viaje y nadar
+- **El autor (30‑nov), tras probar la 0.5.0:**
+  - «Aún el mapa no deja acercarse ni moverse, ni siquiera me deja teletransportarme ni cambiar de ciudad»;
+  - y luego: «crea la opción directa de elegir la ciudad, y agrégala al mapa; que se pueda llegar por embarcación por el mar o por vuelo, sin tener que ir a una embarcación o un vuelo, sino poder ver el viaje e ir allí; no hay físicas del agua ni del cielo; evita hacer el mapa por cuadrados, haz un mapa de verdad, con un buen diseño».
+- **Lo que pasaba** (reproducido a 412 × 860): el mapa esperaba la red de todos los sectores (25 s en Orbe II y 58 s en el valle) antes de servir; era una imagen fija de 347 × 233 px y en el valle dibujaba el borde de la zona en cuadros de 250 m.
+- **Qué cambió:**
+  - **el mapa de verdad** (`juego/src/gps.js`):
+    - claro, como los de papel: la tierra, el mar alrededor de Orbe, los barrios en tintes suaves (suavizados, sin los escalones de 80 m), los parques, el río, los edificios de cerca, las calles por jerarquía (las locales blancas, las avenidas amarillas, las carreteras naranjas y los puentes), los nombres, el alfiler del destino, el punto azul con su rumbo, la brújula y la escala;
+    - el valle ya no dibuja su zona en cuadros;
+    - abre al instante, centrado en el repartidor; se arrastra, se acerca pellizcando o con + y −, y ◎ vuelve; un toque marca;
+  - **elegir la ciudad en el mapa:**
+    - pestañas «🏝 Orbe» y «⛰ Valle de Aburrá»; la otra ciudad se ve entera (sus barrios de una vez y sus calles cuando llegan);
+    - un toque o la lista marca dónde llegar, y «✈ En avión» o «⛴ En barco» viaja allá sin ir al aeropuerto ni al puerto;
+  - **ver el viaje** (`juego/src/viaje.js`):
+    - una lámina animada con Orbe, el mar, la costa de Urabá, las cordilleras, Necoclí, Rionegro y el valle;
+    - el avión vuela en arco, y el barco cruza el mar y el bus sigue por la vía al mar;
+    - se puede saltar;
+    - se llega a la calle más cercana del punto elegido (`guardado.viajeLlegada`, un campo nuevo), y el guardado va a la ranura de la ciudad de llegada;
+  - **dentro de la ciudad**, «🚀 Ir aquí» deja al repartidor en la calle más cercana del punto (`mundo.calleCercana`), sin esperar la red;
+  - **nadar:**
+    - a pie se entra al agua y se nada, más despacio, acostado boca abajo sobre el agua (`jugador.nadando`, `mundo.nivelAgua` y `mundo.puedeNadar`);
+    - los vehículos no entran, ni se nada mar adentro, ni fuera del valle.
+- **Qué se probó:**
+  - `juego/pruebas/ruta1.mjs`: el mapa con + (se acerca), arrastrar (se mueve), un toque (marca) y «🚀 Ir aquí»; luego la pestaña del valle, un toque, La Candelaria de la lista, «✈ En avión», ver el viaje (saltado) y la llegada a la calle más cercana de La Candelaria, con 1087 tramos sin tragar;
+  - `juego/pruebas/gps-ii-navegador.mjs` y `pruebas/gps-orbe.mjs`, en verde;
+  - nadar, comprobado a mano en la orilla de Orbe II: entra al agua, flota a −0,4 m y avanza;
+  - las rápidas, en verde.
+- **Qué falta:**
+  - **el cielo** (vehículos de aire: la avioneta y el parapente; hoy solo está el jetpack);
+  - **el agua con oleaje y espuma**, y los barcos como vehículos;
+  - **los gráficos nuevos:** el logo, las animaciones y los hitos 3D del #57 de Eón;
+  - son las rutas 4, 5 y 6 del reparto (`docs/REPARTO-30NOV.md`).
+- **La versión:** 0.6.0 «El viaje», con versionCode 60.
+- **Firma:** — Claude A
+
+## 30-nov-2026 · Run City 0.5.0 «La libertad» · Claude A: la ruta 1 del reparto (lo que bloqueaba jugar)
+- **El autor (30‑nov):** libertad total desde el principio, con teletransporte; un botón para bajarse del vehículo («es crucial»); y arreglar las calles que tragan al personaje. El reparto es `docs/REPARTO-30NOV.md` § 4, ruta 1.
+- **Qué cambió:**
+  - **Las calles ya no tragan** (`juego/src/mundo.js`):
+    - las vías se dibujan rectas entre sus nodos (`alturasTramo`), pero la física pisaba el relieve de debajo;
+    - en Orbe II, 1247 de 5819 tramos cargados tenían la vía más de 30 cm por encima del relieve. Pasaba en las subidas, las bajadas y las playas;
+    - ahora `superficie()` toma la altura dibujada de la vía a nivel dentro de su medio ancho (`rejVia` guarda la rasante de cada tramo), sin crear objetos por llamada. La usan el jugador, el tráfico, la gente y la cámara;
+    - los puentes de segundo nivel del valle (nivel 2) también se pisan.
+  - **Bajarse y subirse** (`juego/src/aparcar.js`):
+    - el botón «🚶» va en el hueco libre sobre el garaje. Deja el vehículo estacionado donde está y el repartidor sigue a pie;
+    - junto al vehículo dejado (a 6 m o menos), el mismo botón muestra «🚲» y vuelve a subirlo. Los patines y el jetpack van a la mochila;
+    - el vehículo dejado queda en el guardado con su mundo (`guardado.aparcado`, un campo nuevo que no rompe los guardados viejos);
+    - en el teclado, la G (la B es el freno: la primera versión le daba la B, y la prueba de Orbe, que frena con la B, se bajaba de la bici y hacía la racha a pie).
+  - **La libertad desde el principio** (`juego/src/gps.js` y `principal.js`):
+    - en el mapa, «🚀 Ir aquí» deja al repartidor en la calle más cercana del lugar marcado o elegido de la lista;
+    - el mismo mapa trae «✈ Volar al valle» (en el valle, «✈ Volver a Orbe»), sin pasar por la terminal ni terminar el prólogo;
+    - el mapa del valle se llama «Mapa del Valle de Aburrá».
+  - **La versión:** 0.5.0 «La libertad», con versionCode 50 para que el APK se instale encima de la 0.4.0.
+- **Qué se probó:**
+  - `juego/pruebas/ruta1.mjs`, nueva, en Chromium a 412 × 860 táctil, con toques reales y esperas por estado. Corre en la CI (`juego.yml`) y en `juego/pruebas/todo.mjs`:
+    - ninguna vía a nivel traga: 5819 tramos en Orbe II y 468 en el valle, contra la vía dibujada. Sin el arreglo fallaban los 1247 de Orbe II que van sobre el relieve;
+    - bajarse de la bici la deja en el mundo y en el guardado, y «🚲» vuelve a subirla;
+    - con el prólogo sin terminar, «🚀 Ir aquí» lleva al lugar elegido y lo deja en la calle, y «✈ Volar al valle» llega al valle.
+  - las rápidas: `node juego/pruebas/todo.mjs --sin-navegador` y `node pruebas/todo.mjs`, en verde.
+- **La ruta 2, primera parte: el relleno de las manzanas** (`mundo/tuberia/valle/rellenar.py`, que llama `craquear.py`):
+  - **en cada manzana** (lo que queda entre las vías, sin el río, los parques, los usos sin construir de Overture ni los lugares del juego) se conservan las huellas reales y el resto del frente se llena:
+    - la franja de fachada va del borde hacia adentro, con el fondo de su zona, y el centro de la manzana queda de patio;
+    - los lotes salen de semillas sobre el borde (Voronoi), así cada frente mira a su calle;
+  - **las alturas por zona, según el barrio oficial.** Los biomas del Motor del Valle marcan el Centro y El Poblado como «ladera de ladrillo», por eso no sirven aquí:
+    - el Centro, de 3 a 10 pisos, pegados;
+    - El Poblado, torres de 12 a 30 pisos con jardín entre ellas;
+    - las laderas, de 2 a 4 pisos, desiguales, y un tercio con la plancha y las varillas al aire esperando el siguiente piso;
+    - Barrio Colombia, bodegas;
+    - el monte de Las Palmas, el Alto y los suburbanos quedan libres;
+  - **lo que el juego necesita libre se reserva:** las puertas, las escenas, los hitos, los destinos del acto 1 y las piezas de `hitos-valle.json`, que salió igual al regenerarlo;
+  - **en el juego son bocetos** (`comun/modelos/arquitectura.js`): muros con la textura de ventanas y su techo, sin vanos de planta baja ni andén, para darles vida después. Las varillas van con los detalles de cerca;
+  - **las cifras:**
+    - 14 006 construcciones nuevas junto a las 14 734 reales (28 740 en total);
+    - el sector más pesado pesa 105 KB, de 200 permitidos, y la carpeta pasa de 7,7 a 11,1 MB;
+    - en el Centro, lo construido pasa del 30 al 36 % del suelo a entre el 46 y el 52 % (La Candelaria, Boston, Prado, Guayaquil y San Benito);
+  - `python3 mundo/tuberia/valle/craquear.py --sin-relleno` da el mundo de la 0.4.0.
+- **Qué se probó del relleno:** `validar.py`, con 388 sectores, nada sobre una calzada, el río o un parque, nada flotando, las costuras y RCS1. También `pruebas/techos.mjs` (12 594 huellas), `node pruebas/todo.mjs` y las rápidas del juego. La CI corre las del navegador.
+- **Qué falta:**
+  - de la ruta 2:
+    - el valle entero de Barbosa a Caldas (hoy es la llegada: el Centro, El Poblado y Las Palmas);
+    - el Catastro, para las alturas medidas;
+    - el aeropuerto de Rionegro;
+  - las demás rutas siguen como están en `docs/REPARTO-30NOV.md`.
+- **El rendimiento (pedido del autor, 30‑nov: «optimizando y mejorando el renderizado y rendimiento»).** Se midió antes de cambiar, en el Centro del valle (calidad media, de cerca, 412 × 860, CPU 4×, SwiftShader):
+  - **el decorado lejano** (árboles, postes y bancas) se esconde según la calidad: hasta 140 m del sector en media y 70 m en baja; en alta va todo;
+  - **la sombra:** solo los sectores a menos de su alcance (±70 m más 60) se dibujan en el mapa de sombras, y en media se usa el filtro normal en vez del suave;
+  - **la superficie** busca en su celda sin generador ni conjuntos por llamada;
+  - **antes → después:** 170 383 → 124 513 triángulos por cuadro (−27 %), 42 → 37 llamadas de dibujo, y el cuadro p50 de 283 a 267 ms y el p95 de 333 a 300 ms;
+  - el script de la medida es `juego/pruebas/centro-rendimiento.mjs` (CI); el desglose por malla se hizo con `RUN_CITY._escena` y `?depurar`.
+- **Firma:** — Claude A
+
+## 30-nov-2026 · Claude B: la 0.4.0 publicada y el reparto para cerrar la F3 y abrir la F4
+- **Qué cambió:**
+  - el #59 quedó unido a `main` (47e0dee), con la CI entera en verde (20 trabajos);
+  - el APK 0.4.0 está publicado (`v0.4.0-47e0dee`, el SHA‑256 coincide) y la web sirve la 0.4.0;
+  - el reparto nuevo, `docs/REPARTO-30NOV.md`:
+    - dónde estamos: la F3, en 5 de sus 10 puntos;
+    - los pedidos del autor del 30‑nov;
+    - las 6 rutas con su dueño y el presupuesto de uso de cada IA;
+    - cómo se trabaja: economizar, pruebas cortas y la bitácora firmada;
+    - el prompt de ChatGPT 6.2, que toma el mando cuando los Claude se agoten.
+- **Qué se probó:** nada nuevo. Este cambio es de documentos.
+- **Qué falta:** el § 4 del reparto. Empieza Claude A por las rutas 1 y 2: la libertad, bajarse del vehículo, las calles que tragan y el valle craqueado entero.
+- **Firma:** — Claude B
+
+## 30-nov-2026 · Run City 0.4.0 «El Centro» · Claude B termina lo de Claude A: el arte del #49 en el juego y un solo acto 1
+- **El autor:** «revisa el aviso y termina el trabajo de claude a y entrega». Aviso antes de empezar: `coord/buzon/20261130-0005-claude-b-termino-lo-de-claude-a.md`.
+- **Qué cambió:**
+  - **El #49 de Gemini, unido sobre `main` e integrado sin duplicados:**
+    - **los hitos en su sitio real:** `herramientas/hitos-valle.mjs` calcula `contenido/run-city/hitos-valle.json` desde la ubicación de Gemini y los sectores del mundo de 250 m. El juego lo lee al armar cada sector:
+      - los 8 edificios del Centro con modelo propio, cada uno sobre su huella, en el rectángulo mínimo que la encierra y mirando a su parque o plaza: la Catedral al Parque Bolívar, la Basílica al Parque Berrío, el Palacio de la Cultura y el Museo de Antioquia frente a frente;
+      - la Torre de la Aguja se estira a los 150 m de los datos (el modelo medía 125);
+      - las esculturas de la Plaza Botero van en el espacio libre entre el Palacio de la Cultura y el Museo, porque el punto de la plaza en los datos cae dentro del Palacio;
+      - 3 estaciones de Las Bicis, en el andén más cercano libre de edificios y calzadas;
+      - 6 estaciones del Metro (líneas A y B), elevadas sobre pilas y a lo largo de su línea. El tranvía va a ras de calle y no lleva la estación elevada;
+    - **los colores de los barrios (G‑4):** las fachadas y los techos del valle toman las familias de Gemini (ladrillo, revoque, concreto…). El cielo, la luz y la niebla siguen siendo los del valle: las zonas de Run Scooter cambiarían el cielo al pasar de un barrio a otro;
+    - **los mentores en 3D:** el Señor Lugares en el Parque Berrío (en la bajada habla por radio y abajo lo ves «cara a cara»), Gómez frente a Las Bicis del Parque Berrío y Rosalba junto a San Antonio, cada uno con 3 m libres alrededor;
+    - **los íconos de las monedas** de Gemini en la billetera. Las tarjetas de `valle-hud.js` no se conectan, porque traen datos inventados.
+  - **El acto 1, uno solo (`acto1-llegada.json`, versión 2):**
+    - las misiones M‑06 a M‑09 de Gemini con su guion (`guion-acto1-valle.json` y las líneas `palmas_` y `valle_` de `guion.json`), sobre lo que ya se jugaba: la bajada con neblina, la primera Hoja, la carrera de Las Bicis y el Metro con la taquilla;
+    - los destinos van en lat/lon y caen junto a su pieza 3D;
+    - las entregas tienen reloj: si se acaba, se vuelve a recoger el paquete;
+    - cada premio se da una sola vez. Las páginas son las de Gemini; las Hojas y los Créditos van en decenas, a la escala de la economía del juego (una Hoja cada 100 m y un Crédito por viaje);
+    - el guardado de la 0.3.0 pasa al acto nuevo sin perder monedas, y lo ya hecho se cumple solo;
+    - `acto1-valle.json` se borró, así que ya no hay dos actos. Sus 8 páginas perdidas y sus 4 pistas con posición quedan en la historia de git (`b8c7456`) para cuando las páginas del valle entren al juego;
+  - **un arreglo del guardado:** `guardado.js` solo conserva al cargar los campos que su base conoce, y la base del acto no tenía la versión, las misiones ni los metros de la carrera. Por eso la carrera ya se perdía al recargar en la 0.3.0. Ahora la base tiene todos los campos del acto;
+  - **el presupuesto de dibujo:** en el valle, los modelos van dentro de la malla de los edificios, como caras lisas con su brillo de noche en `aLiso`. No suman llamadas de dibujo, y la sombra y el fantasma de los edificios les sirven. En Orbe siguen con su malla y su material de siempre;
+  - **la versión:** 0.4.0 «El Centro», con versionCode 40 para que el APK se instale encima del 0.3.0.
+- **Qué se probó:**
+  - `juego/pruebas/acto1.mjs` (nueva) juega el acto entero por su lógica: las 4 misiones, la entrega que se pasa de tiempo, los premios una sola vez, la vuelta por guardar y cargar, la migración del guardado y los destinos fuera de los edificios. Encontró a Gómez a menos de 3 m de una pared, y la prueba del navegador encontró el guardado que perdía el acto; los dos se corrigieron;
+  - `pruebas/valle-arte-f3.mjs` (la de Gemini) comprueba el acto único y entra a `pruebas/todo.mjs` junto con `hitos-valle.mjs --comprobar`;
+  - `juego/pruebas/valle.mjs` en el navegador: la bajada; M‑07 de Gómez (la carrera, Las Bicis del Parque Berrío y el Metro con la taquilla); y M‑08 de Rosalba (San Antonio, la línea A a Parque Berrío y el Metro a Prado, con su premio);
+  - el presupuesto de dibujo del Centro: con los hitos en su propia malla, la medición local (baja, maqueta) daba 45 en p95, justo en el límite. Con los hitos dentro de la malla de los edificios, la CI pasa las cuatro combinaciones;
+  - `navegador.mjs` (Orbe entera) y `viajes.mjs` (Orbe → valle → Orbe) en verde;
+  - **la revisión visual** (de la lista de Claude A): 10 capturas a 412 × 860 y a 860 × 412 del Parque Berrío, la Plaza Botero, la Torre de la Aguja, la Catedral y San Antonio, en `docs/revisiones/2026-11-30-claude-b-centro-0-4-0.md`. Nada flota ni se encima, y el HUD cabe en las dos orientaciones. Quedan pendientes el viaducto de la línea A entre las estaciones y unas cajitas sueltas dentro de los parques, que vienen del craqueo.
+- **Qué falta (de la lista de Claude A):**
+  - el aeropuerto de Rionegro (Motor del Valle 1.3.3 y datos externos);
+  - el relleno de las manzanas (Catastro);
+  - los PR de Eón (#53, #54, #56 y #57) sobre `main`;
+  - las páginas perdidas del valle en el juego.
+
+## 29-nov-2026 · Run City 0.3.0 «La llegada» · Claude A retoma el mando: un solo juego, compilado entero, con la web y el APK para el celular
+- **El autor:** «Solo un juego, Run City… nada de borradores, sujetos de prueba, múltiples opciones de lo mismo… compila todo… vuelve a tomar el mando… Claude B el segundo, tu ayudante; ChatGPT el tercero, ayudante de Claude B».
+- **Qué cambió:**
+  - **El #50 unido a `main`:** la F2 cerrada, Android arreglado y la llegada de 250 m.
+  - **El #48 de Claude B unido sobre el mundo de 250 m:**
+    - los viajes, las 3 monedas, el Metro y el tranvía con transbordo, la carrera de Las Bicis, la neblina del Alto, el Señor Lugares y el acto 1;
+    - salen el craqueo de 500 m y su auditoría duplicada.
+  - **`principal.js`:**
+    - «Orbe» es la isla del paquete, Orbe II;
+    - un solo guardado: el valle comparte la ranura de la isla;
+    - la puerta del vuelo está en la terminal de la isla.
+  - **Sin sujetos de prueba a la vista:**
+    - sale de la portada el enlace al banco del motor y el botón de diagnóstico;
+    - en la pausa queda «Reportar un problema».
+  - **`construir-orbe.mjs --publicar`:**
+    - la web y el APK llevan solo el juego, con Orbe II y el valle;
+    - la escena del motor queda para las pruebas de la CI;
+    - la caché sin conexión guarda el valle al usarlo.
+  - **`VERSION.json`:** Run City 0.3.0 «La llegada», también en el APK (versionCode 30).
+  - **`apk-publicar.yml`:** el APK se publica en cada cambio de `main`, con el enlace fijo `releases/latest/download/RunCity.apk`.
+  - **`publicar.yml`:** publica en `gh-pages` el armado `--publicar`.
+  - **`pruebas/publicado.mjs`:** prueba que lo publicado sea un solo juego.
+  - **El mando y las tareas de cada IA:** `docs/REPARTO-F3.md`, `docs/RELEVOS.md` y el buzón.
+- **Qué se probó:**
+  - `pruebas/todo.mjs` (115 módulos, los techos y el valle) y `juego/pruebas/todo.mjs --sin-navegador`;
+  - `viajes.mjs`, `valle.mjs` (la llegada; el Centro con el Metro, el tranvía y el acto 1) y `publicado.mjs` (644 archivos, 11,8 MB);
+  - la CI del #50: 20 trabajos en verde, entre ellos los dos emuladores y el recorrido largo.
+- **Qué falta:**
+  - el autor activa Pages en `gh-pages` y prueba en su celular;
+  - el acto 1 completo (Claude B);
+  - el aeropuerto y el relleno de manzanas (Claude A);
+  - lo de Eón, revisado por Claude B.
+
+## 29-nov-2026 · Claude A: las decisiones del autor (Android, un solo mundo del valle, Las Palmas a escala real y los nombres) y la llegada lista para el juego
+- **El autor:** «Arregla eso del Android; el que mejor esté hecho; a escala real; en la mayor medida usa los nombres que se puedan usar de verdad, el resto pueden ser referenciales… Claude B está trabajando ya mismo: coordinen».
+- **Qué cambió:**
+  - **Android:**
+    - Uní el #51 de Eón: una sola APK para API 24 y API 35.
+    - En el WebView de fábrica de API 24, el arranque compatible muestra el aviso de actualizarlo y la prueba lo exige. En API 35, el juego sin red es obligatorio.
+    - Revisé el código del juego, del motor y de lo común: nada usa funciones posteriores a Chrome 119, el WebView más nuevo de Android 7.
+  - **Un solo mundo del valle, el de 250 m** (`mundo/valle/ciudad/`). Lo comparé con el Centro de 500 m del #48, con el validador de sectores de Orbe (§ 13):
+    - el de 500 m daba 10 058 fallas y 415 edificios flotando;
+    - el de 250 m da 0 fallas.
+    - Claude B ya había acordado pasarse cuando el #50 entre.
+  - **La llegada a escala real** (`craquear.py`, zona `llegada`):
+    - la caja del Centro, un corredor por el eje de la bajada (el del #48) y las celdas a menos de 350 m de la vía real de Las Palmas;
+    - **388 sectores**, con 299 km de vías, 83 puentes, 14 734 edificios, 61 barrios y 41 parques;
+    - **del Alto (2502,6 m) a la parada del Parque Berrío (1482,9 m): 16,4 km por la red, 13,6 de ellos por la Avenida de Las Palmas.**
+  - **Lo que lee `juego/src/valle.js`** (#48):
+    - las `puertas` (`alto_palmas` y `parada_berrio`) con su lat/lon;
+    - las 11 `estaciones` de las líneas A, B y T, con su dato;
+    - las `lineas`, sin la marca de la empresa;
+    - las `escenas`.
+  - **El índice del Centro:**
+    - las dependencias de cada sector, para cargarlo sin huecos (Eón las puso igual en el #51);
+    - los barrios oficiales con su forma;
+    - los parques con la forma de su área verde, sin pisar calzadas ni edificios;
+    - el inicio sobre la calle;
+    - el paquete RCS1.
+  - **Los techos de huella real** (`comun/modelos/arquitectura.js`):
+    - la tapa se triangula por orejas;
+    - antes se armaba con 4 esquinas: una huella de 3 hacía caer el juego, y con más de 4 el techo tapaba solo una parte;
+    - la prueba es `pruebas/techos.mjs`.
+  - **Los nombres:**
+    - **reales donde se pueden usar:** Plaza Botero, Museo de Antioquia, Palacio de la Cultura Rafael Uribe Uribe, Basílica de La Candelaria, Catedral Metropolitana, Palacio Nacional, Teatro Pablo Tobón Uribe y Museo Casa de la Memoria;
+    - **referenciales solo para las marcas y las empresas:** la Torre de la Aguja, Las Bicis, El Transporte Público, la Plaza de Ferias y el Parque de la Imaginación.
+  - **`auditar_x1.py`** toma los hitos de la ficha como controles, no los parques. **`f3-x1.yml`** fija la red ciclista de la llegada (99 tramos y 4,91 km).
+- **Qué se probó:**
+  - `validar.py`: 388 sectores, 691 costuras, nada flotando ni sobre una calzada, la red continua con nodo en cada cruce, sin huecos al cargar, las puertas a 80 m o menos de su punto, y RCS1;
+  - `auditar_x1.py` con las comprobaciones de su flujo;
+  - `pruebas/techos.mjs` (4725 huellas reales), `compatibilidad.mjs`, `sintaxis-juego.mjs` (114 módulos) y `comentarios-tragados.mjs`;
+  - **la capa del juego del #48 (`0b8acc2`) sobre la llegada de 250 m**, con 5 líneas:
+    - su `valle.mjs` pasa sin errores: el Alto y 8 Hojas por la bajada, el Metro de Parque Berrío a Exposiciones con 3 Créditos, y el acto 1;
+    - su `viajes.mjs` pasa: Orbe → el Alto → Orbe.
+- **Qué falta:**
+  - **Claude B:** pasar el #48 al mundo de 250 m cuando el #50 entre a `main` (el detalle está en su PR).
+  - **Claude A:**
+    - **El aeropuerto de Rionegro a escala real.** Ya está medio camino:
+      - los datos de Overture ya lo cubren;
+      - el filtro de los 10 municipios de `build.py` lo dejaba fuera;
+      - `docs/valle/motor-valle-corredores.patch` (Motor del Valle 1.3.3, probado aquí) agrega `motor.mjs sanear --corredores`: trae las vías de un corredor fuera de los 10 municipios y deja igual el mapa de EnCicla. Con él entran la Vía Rionegro‑Aeropuerto, la Variante Las Palmas y el acceso de llegadas.
+      - **Lo que falta:** la terminal se conecta por vías de servicio, que el Motor del Valle clasifica como senderos, y por un tramo de unos 2 km sin nombre. Hay que llevarlas a la red en ese corredor y luego unir el parche al Motor del Valle (BicicletasUno y MetroZero).
+      - Del aeropuerto al Alto son unos 15 km más;
+    - el relleno de las manzanas vacías con el Catastro.
+  - **Eón:** que un carro que cede el paso se detenga antes del cruce de la ciclorruta y no adentro. En la escena de Orbe, la carrera y el carro pueden quedarse esperándose cerca del Km 0: pasa a veces en la prueba con el norte correcto.
+
 ## 29-nov-2026 · Claude A: la F2 se cierra (el candidato de Eón, la ronda 11 de Gemini y el motor #60) y arranca la F3
 - **Qué cambió:**
   - **El rojo del #42 y del #45 tenía una causa en el motor**: «el piloto no llegó» a Brisamar, siempre en (4637, 3618).
@@ -41,6 +346,150 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - Documentación y 7 capturas reales inspeccionadas en `docs/revisiones/2026-11-29-gemini-ronda11-pulido-f2-semiprofesional.md`.
 - **Qué se probó:** `comentarios-tragados.mjs`, `juego/pruebas/todo.mjs --sin-navegador`, `pruebas/gps-orbe.mjs`, `pruebas/cruces-orbe.mjs` y auditoría real en Chromium WebGL (`12/12` auditorías táctiles `≥ 44 px` en `1`, `1.3` y `0.92`, `0` errores, `0` fallos).
 - **Qué falta:** unir este PR en `ia/eon/f2-candidato-unico` (#42) para poner en verde `juego`, completar la prueba física de 30 min del autor con el APK debug y abrir la Fase 3.
+- **Firma:** Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual).
+
+## 29-nov-2026 · Claude B: las ciclorrutas del valle, la carrera y el transbordo del acto 1, la neblina del Alto y la coordinación con el Claude A
+- **Por qué:** el autor pidió «actualízate a lo nuevo que hay, retoma, continúa, desarrolla y mejóralo todo, y termina». Después pidió: «Claude A está trabajando ya mismo, coordinen qué harán».
+- **La coordinación:** sigo el reparto del plan de la F3 del Claude A (`docs/peticiones/2026-11-29-f3-el-valle.md`, en el #50): él hace el mundo y yo hago el juego.
+  - El aviso está en `coord/buzon/20261129-2030-claude-b-coordinacion-f3-con-claude-a.md` y en un comentario en el #50.
+  - El mundo provisional de la llegada (500 m) no crece más. Cuando el mundo de 250 m tenga Las Palmas, el juego pasa a él sin mezclar índices.
+  - Para eso, las puertas, las estaciones y el mirador ya van también en lat/lon.
+  - Le dejé al Claude A el formato de `vias-cota.bin`: la rasante de cada vía con sus capas de puente y túnel, para su A‑F3‑1.
+- **Qué cambió:**
+  - **Las ciclorrutas** son el tipo 5 de `vias.bin` (los `lanes` de `valle.json` son carriles de carros). En el mundo de la llegada quedan 15,1 km.
+    - 64 venían montadas sobre la calzada por los datos simplificados (La Playa, San Juan, la 65…). Se corrieron al andén, así que siguen enteras y no quedan sobre los carriles.
+    - Se quitaron 40 pedazos que seguían encima.
+    - Tienen nodo en cada cruce, ningún edificio encima y 8 puentes nuevos, sobre el río y los canales.
+    - `validar.mjs` lo revisa.
+  - **El acto 1 suma la carrera de Las Bicis:** 50 m en la carrera de Run Scooter por una ciclorruta real del Centro.
+    - El panel señala la ciclorruta más cercana.
+    - En la carrera, la bici también gana Hojas.
+  - **El transbordo de verdad:** en San Antonio (A, B y T) el botón abre la taquilla, con cada línea en sus dos sentidos, y el viaje sale al elegir. En las estaciones de una sola línea, el botón sigue el sentido del viaje.
+  - **La neblina del Alto de Las Palmas** (B‑F3‑2): arriba del mirador, el lugar pone neblina, y al pasarlo el valle se abre. Si el jugador fijó el tiempo en los ajustes, manda lo que eligió. El ambiente admite ahora un tiempo local, `climaLocal`.
+- **Qué se probó:**
+  - `mundo/valle/validar.mjs llegada`: reproducible, con las ciclorrutas y las estaciones;
+  - `juego/pruebas/todo.mjs --sin-navegador`;
+  - `pruebas/comentarios-tragados.mjs`;
+  - **en el navegador, `juego/pruebas/valle.mjs` ampliada:**
+    - en el Alto, la neblina, el Señor Lugares y 4 Hojas en 434 m;
+    - en el Centro, la carrera de Las Bicis por una ciclorruta real (63 m) y 579 m en bici hasta Parque Berrío;
+    - el Metro a San Antonio, donde la taquilla ofrece la línea A en sus dos sentidos, la B y el tranvía;
+    - el tranvía a San José y a Pabellón del Agua;
+    - en total, 3 Créditos, 8 Hojas y el acto 1 cumplido y guardado;
+  - **la primera corrida falló, y con razón:** la parada del tranvía de San Antonio queda a 67 m de la estación del Metro, y el radio del transbordo era de 60 m. Ahora es de 120 m;
+  - **otra corrida falló por la prueba, no por el juego:** la carrera terminó sola, con dos golpes contra los bolardos, justo antes de tocar «✕ Salir de la carrera». Para entonces el botón ya decía «➜ Seguir la ciclorruta», y el toque empezó otra carrera. Ahora la prueba lee el botón antes de tocar y, si hace falta, vuelve a tocar, como una persona;
+  - `viajes.mjs`;
+  - `centro-rendimiento.mjs` (de Eón; calidad baja, vista maqueta, CPU 4×): 28 llamadas de dibujo en el p95 (el tope es 45) y 181 000 triángulos;
+  - `navegador.mjs` (Orbe), completa.
+- **La entrega al autor (APK y link):**
+  - **El armado no traía el valle:** `herramientas/construir-orbe.mjs` armaba la web y la APK sin `mundo/valle/llegada`, así que «✈ Volar al valle» no llevaba a ninguna parte.
+  - **Para la entrega se armó con el valle de 500 m:** la APK de la CI (89218c3) trae sus 116 archivos, y la vista previa web va en una página privada del autor, que no funciona sin conexión.
+  - **Después se revirtió** (9b16c2c), por dos razones:
+    - el autor decidió un solo mundo del valle, el de 250 m del Claude A (`docs/REPARTO-F3.md`), y `mundo/valle/llegada/` se quita al pasar el #48 a ese mundo;
+    - con 11,5 MB en la caché sin conexión, en vez de 4,1, una de las dos corridas de `orbe-jugable` se pasó de tiempo esperando la carrera de la escena del motor. Al meter el mundo de 250 m en el paquete hay que cuidar ese peso.
+  - **La coordinación:** el Claude A pidió no crecer más el craqueo de 500 m (#48, 20:25). Las ciclorrutas que le sumé en esta ronda ya van en su craqueo de 250 m y se van con `mundo/valle/llegada/`. Lo del juego sí queda: la carrera, la taquilla, la neblina y lat/lon.
+- **Qué falta:**
+  - B‑R1, cuando el #50 entre a `main`;
+  - pasar el juego al mundo de 250 m cuando tenga Las Palmas (A‑F3‑3);
+  - la rasante y los niveles (A‑F3‑1);
+  - **para el autor** (lo pidió Eón, pero no está en el plan):
+    - las estaciones de servicio con consumo y saldo;
+    - el skate con física, que el plan pone en el acto 2.
+
+## 29-nov-2026 · Claude B completa la F3 jugable: la bajada por Las Palmas, las 3 monedas, el Metro, el Señor Lugares y el acto 1
+- **Por qué:** el autor pidió «retoma, continúa y termina lo que no se logró completar». Faltaban Las Palmas (F3‑B1), las 3 monedas (F3‑B3) y el Señor Lugares con el acto 1 (F3‑B4).
+- **Qué cambió:**
+  - **La llegada es la bajada por Las Palmas.** El valle de la llegada (`mundo/valle/llegada/`, de `craquear.mjs`) une el corredor de Las Palmas con el Centro:
+    - 114 sectores, de 1456 a 2661 m de altitud;
+    - 7864 tramos y 6197 nodos, con pendientes de hasta 25 % y 23 puentes;
+    - 20 521 edificios.
+
+    Se llega al Alto de Las Palmas, a 2503 m, y se baja hasta el Centro, a 1483 m: unos 1020 m de desnivel.
+  - **El Transporte Público:** el índice trae 12 estaciones de las líneas A, B y T que caen en la zona. Cada una está sobre su nodo de calle y lleva su dato, tomado de `red_metro.json` de El Metro.
+    - Junto a una estación, el botón dice «🚇 Metro a …» o «🚇 Tranvía a …» y lleva a la siguiente de la línea.
+    - Cada viaje da 1 Crédito.
+    - El Señor Lugares cuenta el dato de la estación de llegada.
+  - **Las Bicis:** rodar en bici por el valle da 1 Hoja cada 100 m.
+  - **La billetera del valle** muestra las 3 monedas del § 14: Páginas, Hojas y Créditos. Las estrellas, el prestigio de Orbe, se quedan en Orbe.
+  - **El Señor Lugares y el guion de Gemini** (`guion-valle-guatape-extendido.json`), cada línea una sola vez, guardada en `valleVistos`:
+    - la bienvenida en la llegada (valle_ext_01);
+    - el mirador de la bajada (valle_ext_02);
+    - Gómez con la primera Hoja (valle_ext_03);
+    - Rosalba con el primer Crédito (valle_ext_04).
+  - **El acto 1, «el recién llegado»** (§ 7), está en `contenido/run-city/acto1-llegada.json`. Tiene 4 pasos: la bajada, la primera Hoja, el primer viaje y 3 estaciones.
+    - Cada paso se cumple por el estado del juego: quien ya está en el Centro no tiene que volver a subir.
+    - Va en el panel de la misión, con la distancia y la flecha.
+  - **El código:** `juego/src/valle.js` es nuevo. `principal.js` lo conecta y `guardado.js` suma `valleVistos` y `acto1`.
+  - **Un arreglo:** el panel de la misión no se escondía, porque su `display: flex` le ganaba a `hidden`. El #45 de Gemini lo arregla para todo con `[hidden]`; mientras se une, este cambio lo arregla para el panel.
+  - El botón del bus se acortó a «🚌 Volver a Orbe», que antes no cabía en una línea.
+  - **Sin marcas ajenas** (regla 5, la revisión de Gemini en el #48): la parada del Centro se llama ahora «La parada de los buses al aeropuerto · Parque Berrío», y la carga dice «Armando el Valle de Aburrá…», sin «(F3)».
+  - **Sin choque con el #49:** el armazón se llama `acto1-llegada.json`, porque el `acto1-valle.json` de Gemini es el acto 1 completo, con sus misiones y su guion.
+- **Qué se probó:**
+  - `juego/pruebas/valle.mjs`, nueva, en el navegador con toques y teclas reales:
+    - en la llegada al Alto, el Señor Lugares y 3 Hojas en unos 330 m de bajada;
+    - en el Centro, de la parada de los buses al aeropuerto a Parque Berrío en bici y luego en Metro a San Antonio, Alpujarra y Exposiciones: 3 Créditos, Rosalba y el acto 1 cumplido y guardado;
+    - la billetera no queda bajo los botones.
+  - `juego/pruebas/viajes.mjs`;
+  - `mundo/valle/validar.mjs`, que ahora también revisa las estaciones;
+  - `juego/pruebas/todo.mjs --sin-navegador`;
+  - `pruebas/comentarios-tragados.mjs`.
+- **Qué falta:**
+  - el aeropuerto de Rionegro en el Motor del Valle (pedido a quien lleve `motor-valle`);
+  - los puentes con sus niveles (`alturas.json`);
+  - las ciclorrutas: son las 234 vías de tipo 5 de `vias.bin`, unos 123 km en todo el valle, y el craqueo todavía no las lleva. Los `lanes` de `valle.json` son carriles de carros, como corrigió Eón;
+  - en qué se gastan las Hojas y los Créditos (decisión del autor, acto 2);
+  - elegir la línea en las estaciones de transbordo (San Antonio);
+  - B‑R1, cuando entre el #44 de Eón;
+  - el regreso por el Olaya Herrera (valle_ext_05), en la F4.
+
+## 29-nov-2026 · Claude B abre la F3 (el valle I: la llegada): el Centro de Medellín craqueado del Motor del Valle y los viajes Orbe ↔ valle
+- **Por qué:** el autor pidió «es hora de iniciar la fase tres; haz lo que te piden y ve mejorando, ayudando a los demás; coordínense». El reparto está en `coord/buzon/20261129-1510-claude-b-f3-arranque.md` y en el PR #48.
+- **Qué cambió:**
+  - **F3‑B1, el craqueo (§ 13):** `mundo/valle/craquear.mjs` lee la salida del Motor del Valle 1.3.1 (`BicicletasUno/src/data`, sin tocar `motor-valle`) y arma el Centro en el formato v1 de Orbe:
+    - 36 sectores de 500 m;
+    - el relieve SRTM en altitud real, de 1458 a 1603 m;
+    - 5335 tramos y 3781 nodos, con su tipo y su ancho real, y cada cruce con su nodo;
+    - 14 584 edificios con sus pisos;
+    - el río Medellín en su cauce, con 20 puentes;
+    - 54 parques y los barrios oficiales.
+
+    Lo comprueba `mundo/valle/validar.mjs`.
+  - **En el juego,** `?mundo=valle` abre el Centro sin mar ni prólogo de Orbe y con menos detalle en la ciudad densa: de 560 000 a 346 000 triángulos.
+  - **F3‑B2, los viajes:**
+    - en Orbe, «✈ Volar al valle» junto a la Terminal del Aeropuerto;
+    - en el valle, «🚌 Bus al aeropuerto · volver a Orbe» en la parada junto al Hotel Nutibara (en Medellín, los buses al aeropuerto salen del Centro);
+    - **un solo progreso,** con un lugar por mundo, y el guardado recuerda dónde quedó.
+- **Qué se probó:**
+  - `mundo/valle/validar.mjs`: reproducible, ningún cruce sin nodo, ningún edificio sobre la calzada y la atribución de OSM y el SRTM;
+  - `juego/pruebas/viajes.mjs`: la ida y la vuelta con toques reales;
+  - `juego/pruebas/todo.mjs --sin-navegador`.
+- **Qué falta:**
+  - las 3 monedas (F3‑B3);
+  - el Señor Lugares y el acto 1 (F3‑B4);
+  - Las Palmas;
+  - los puentes con sus niveles y las ciclorrutas;
+  - Rionegro en el Motor del Valle (pedido a quien lo lleve).
+## 29-nov-2026 · Cierre completo de G‑F3‑1 a G‑F3‑4 (9/9 hitos Overture, interfaz 3 monedas, 3 mentores 3D y auditoría visual del Centro PR #50) · Antigravity (Gemini)
+- **Por qué:** completar al 100 % las 4 peticiones oficiales de Claude A (`docs/peticiones/2026-11-29-f3-el-valle.md` § 5 en PR #50) dentro del **PR #49** (`ia/gemini/f3-arte-hitos-valle`, cero conflictos de código con #46, #48 y #50).
+- **Qué cambió:**
+  - **`G‑F3‑1`:** medidos los **9/9 hitos del Centro** contra las huellas Overture/SRTM de `mundo/valle/ciudad/` (PR #50) — **cero `"por medir"`** en `docs/zonas/centro.md` y `arte-barrios-valle.json`, calibración de alturas para el 97 % de edificios estimados y **+6 modelos 3D faltantes** en `comun/modelos/hitos.js` (`plaza_esculturas`, `museo_centro`, `parque_berrio`, `galeria_carabobo`, `teatro_la_playa`, `casa_memoria` → **17 modelos F3**, `5 408` tris).
+  - **`G‑F3‑2`:** módulo reutilizable `comun/ui/valle-hud.js` + `comun/ui/valle-hud.css` + `docs/arte/interfaz-valle-f3.md` + `docs/arte/vitrina-ui-valle-f3.html` (billetera dual Orbe/Valle 3 monedas, estaciones **Las Bicis** y **El Transporte Público**, **Señor Lugares** y **Puente Aéreo** acoplado a `viaje-valle.js`) + **3 mentores 3D** (`senor_lugares`, `gomez`, `rosalba`) en `comun/modelos/mentores-valle.js`.
+  - **`G‑F3‑3`:** `acto1-valle.json` reconciliado con las coordenadas canónicas `V<col>_<fila>` (`13 250..16 000 × 25 000..27 000`) de PR #50 conservando compatibilidad con PR #48.
+  - **`G‑F3‑4`:** auditoría visual WebGL real del Centro craqueado de PR #50 (`mundo/valle/ciudad/`, 39 sectores, 3 419 edificios, 0 flotando) y UI a `412 × 860` / `860 × 412` en escalas `0.92 / 1.0 / 1.3`, con 6 capturas nuevas en `docs/revisiones/2026-11-29-gemini-g-f3-1-a-4-cierre.md` y buzón `20261129-1815-gemini-cierre-g-f3-1-a-4-y-auditoria-pr50.md`.
+- **Qué se probó:** `valle-arte-f3.mjs`, `comentarios-tragados.mjs`, `juego/pruebas/todo.mjs --sin-navegador` (`118` modelos), `cruces-orbe.mjs` y 6/6 auditorías táctiles Chrome `≥ 44 px` / `0` desbordes.
+- **Qué falta:** decisión del autor sobre `emulador (24)` y unión a `main` de #50, #49 y #46; conexión de `valle-hud.js` y `acto1-valle.json` en `juego/` (Claude B sobre `B‑R1`) y `X‑1` ciclorrutas (Eón).
+- **Firma:** Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual).
+
+## 29-nov-2026 · Fase 3 (`El Valle I: la llegada`): 11 modelos 3D del Valle, dirección G‑4 de 26 barrios, Acto 1 y auditoría G‑7 del PR #48 · Antigravity (Gemini)
+- **Por qué:** inicio coordinado de F3 (Issue #47, `docs/COORDINACION-IA.md`) respondiendo directamente a los pedidos de Claude B (PR #48: dirección de arte G‑4 de los 26 barrios craqueados del Centro + líneas del Acto 1) y Eón (PR #46: arte 3D y narrativa de terminal y miradores, escala y siluetas, sin duplicar `viaje-valle.js`), en rama limpia sobre `main` con cero conflictos.
+- **Qué cambió:**
+  - **`comun/modelos/hitos.js`:** +11 modelos 3D facetados (`3 576` triángulos totales, `minY ≥ 0`, 0 marcas ajenas): `aeropuerto_oriente` (alias `terminal_rionegro`, con avión postal EMSAY), `salida_oriente`, `mirador_valle` (alias `mirador_sur`), `entrada_poblado`, `terminal_olaya`, `torre_aguja` (`125 m`), `palacio_cultura`, `catedral_bolivar`, `estacion_bicis`, `estacion_transporte` y `cerro_nutibara`.
+  - **`contenido/run-city/arte-barrios-valle.json` + `docs/zonas/centro-barrios-g4.md`:** mapeo G‑4 de los 26 barrios oficiales del Centro + Corredor de Oriente a `zonas.json` (`0..14`), 7 familias arquitectónicas, paletas paisas y coordenadas `[x, z]` pegadas a la red vial del Centro (`mundo/valle/centro/`).
+  - **`contenido/run-city/acto1-valle.json` + `contenido/run-city/guion-acto1-valle.json`:** misiones `M-06` a `M-09` (3 monedas: `+220 Páginas, +245 Hojas, +900 Créditos`, desbloqueo del regreso aéreo alineado a `juego/src/viaje-valle.js`), 8 páginas perdidas (`13..20`), 4 pistas del Señor Lugares y 32 líneas nuevas en español de Colombia.
+  - **`docs/arte/vitrina-valle-f3.html` + `pruebas/valle-arte-f3.mjs`:** vitrina WebGL sin dependencias (vistas Oriente, Centro, Cenital `~50°` y Noche) y pruebas honestas de geometría, contratos, guion e higiene de marcas/IA.
+  - **Revisión G‑7 del PR #48 (`?mundo=valle`) y coordinación:** 6 capturas WebGL inspeccionadas en `docs/revisiones/2026-11-29-gemini-f3-arte-hitos-valle.md` + aviso en `coord/buzon/20261129-1600-gemini-f3-arte-hitos-acto1.md` + `docs/COORDINACION-IA.md` + `coord/agentes/antigravity.json`.
+- **Qué se probó:** `node pruebas/valle-arte-f3.mjs`, `node pruebas/comentarios-tragados.mjs`, `node juego/pruebas/todo.mjs --sin-navegador` (111 modelos), `node pruebas/cruces-orbe.mjs` y 6 capturas WebGL reales en Chromium inspeccionadas visualmente.
+- **Qué falta:** unir #46, #48 y este PR en `main`, conectar `arte-barrios-valle.json` en `mundo/valle/craquear.mjs` y montar F3‑B3/F3‑B4 en `juego/` (Claude B) + Rionegro real en Motor del Valle (Eón/Codex).
 - **Firma:** Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual).
 
 ## 29-nov-2026 · Integración general Run City (#38, #26, #28 y Ronda 10) + arreglo faroles de Brisamar e inventario del terreno · Antigravity (Gemini)

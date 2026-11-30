@@ -10,9 +10,13 @@
    - cada sector pesa 200 KB o menos;
    - el norte en +z y el oriente en +x (la Catedral queda al norte de Parque Berrío y el Teatro de La Playa, al oriente);
    - los hitos de la ficha del Centro, con su huella real (menos la plaza).
+3. Lo que necesitan el juego y la escena para cargarlo como a Orbe:
+   - sin huecos al cargar: los nodos de los tramos de cada sector están en él o en sus dependencias del índice;
+   - `tipo: valle`, el inicio sobre el eje de una calle de carros a nivel, los barrios oficiales y la costa en el borde;
+   - el paquete binario RCS1 (mundo/tuberia/empaquetar.py, con el relieve exigido y sus costuras a 1 mm).
 Uso: python3 -B mundo/tuberia/valle/validar.py [mundo/valle/ciudad]
 """
-import glob, json, math, os, sys
+import glob, json, math, os, shutil, sys, tempfile
 from pathlib import Path
 
 import numpy as np
@@ -75,6 +79,17 @@ for s in S.values():
         hs = [altura(x, z) for x, z in o['huella']]; hs = [h for h in hs if h is not None]
         if hs and o['base_m'] > min(hs) + 0.5: flotan.append((o['id'], round(o['base_m'] - min(hs), 2)))
 ok(not sobre_via, f'{len(sobre_via)} edificios sobre una calzada o el río: {sobre_via[:5]}')
+# los parques que el juego viste (árboles, bancas y flores dentro de su polígono): ni sobre una calzada ni sobre un edificio
+huellas = [Polygon(o['huella']) for s in S.values() for o in s['objetos']]; arbol_h = STRtree(huellas); arbol_c = STRtree(calzadas)
+parques_malos = []
+for s in S.values():
+    for h in s['hitos']:
+        if h.get('tipo') != 'parque': continue
+        if 'poligono' not in h: parques_malos.append(h['id'] + ' sin polígono'); continue
+        f = shapely.make_valid(Polygon(h['poligono'])).buffer(-0.2)
+        pisa = sum(huellas[i].intersection(f).area for i in arbol_h.query(f, predicate='intersects')) + sum(calzadas[i].intersection(f).area for i in arbol_c.query(f, predicate='intersects'))
+        if pisa > 2.0: parques_malos.append(f'{h["id"]} pisa {pisa:.0f} m²')
+ok(not parques_malos, f'parques que el juego vestiría sobre una calzada o un edificio: {parques_malos[:5]}')
 ok(not flotan, f'{len(flotan)} edificios flotando: {flotan[:5]}')
 
 # el norte y el oriente, con los hitos de la ficha
@@ -86,8 +101,40 @@ if hitos:
     sin = [k for k, h in hitos.items() if h['tipo'] == 'edificio' and 'huella' not in h]
     ok(not sin, f'hitos sin huella: {sin}')
 
+# lo que necesitan el juego y la escena: el índice, sin huecos al cargar
+I = json.loads((carpeta / 'indice.json').read_text(encoding='utf-8')); cat = {e['id']: e for e in I['sectores']}
+ok(set(cat) == set(S), 'el índice no trae los mismos sectores que la carpeta')
+dueno = {n['id']: k for k, s in S.items() for n in s['nodos']}
+huecos = [f'{k}→{t["id"]}' for k, s in S.items() for t in s['tramos'] for e in ('desde', 'hasta') if dueno.get(t[e]) not in {k, *cat.get(k, {}).get('dependencias', [])}]
+ok(not huecos, f'{len(huecos)} tramos con un nodo fuera de su sector y de sus dependencias (se cargarían con huecos): {huecos[:5]}')
+ok(I.get('tipo') == 'valle' and I.get('tamano_m') == next(iter(S.values()))['tamano_m'], 'el índice sin tipo valle o con otro tamaño de sector')
+calles = [LineString(t['puntos']) for s in S.values() for t in s['tramos'] if t['red'] == 'vial' and t['nivel'] == 0 and t.get('tipo') != 'peatonal']
+p0 = shapely.Point(*I['inicio']['posicion']) if I.get('inicio') else None
+ok(p0 is not None and min(l.distance(p0) for l in calles) < 0.5, 'el inicio no está sobre una calle de carros a nivel')
+barrios = [Polygon(b['poligono']) for b in I.get('barrios', [])]
+sin_barrio = [k for k, s in S.items() if not any(b.contains(shapely.Point(s['origen'][0] + s['tamano_m'] / 2, s['origen'][1] + s['tamano_m'] / 2)) for b in barrios)]
+ok(barrios and len(sin_barrio) <= len(S) // 20, f'{len(sin_barrio)} sectores sin barrio en su centro: {sin_barrio[:5]}')
+costa = Polygon(I.get('costa') or [[0, 0]] * 3).buffer(0.01)
+fuera = [k for k, s in S.items() if not costa.contains(shapely.box(s['origen'][0], s['origen'][1], s['origen'][0] + s['tamano_m'], s['origen'][1] + s['tamano_m']))]
+ok(not fuera, f'{len(fuera)} sectores fuera de la costa (el juego toma lo de afuera como mar): {fuera[:5]}')
+# las puertas a Orbe y las estaciones, sobre una calle de carros a nivel; las escenas, dentro de la zona
+for pu in I.get('puertas', []) + I.get('estaciones', []):
+    ok(min(l.distance(shapely.Point(*pu['posicion'])) for l in calles) < 0.5, f'{pu["id"]} no está sobre una calle de carros a nivel')
+ok(not I.get('puertas') or I['inicio']['posicion'] in [pu['posicion'] for pu in I['puertas']], 'el inicio no es una de las puertas')
+LON0, LATS, KXM, KYM = I['marco']['origen'][0], I['marco']['origen'][1], *I['marco']['escala_m_por_grado']
+for pu in I.get('puertas', []):
+    if 'lat' in pu: ok(math.dist(pu['posicion'], ((pu['lon'] - LON0) * KXM, (pu['lat'] - LATS) * KYM)) <= 80, f'la puerta {pu["id"]} quedó a más de 80 m de su punto')
+for e in I.get('escenas', []): ok(costa.contains(shapely.Point(*e['posicion'])), f'la escena {e["id"]} queda fuera de la zona')
+# el paquete binario RCS1, con su propio validador (las costuras del relieve a 1 mm y 200 KB por sector)
+sys.path.insert(0, str(AQUI.parent)); from empaquetar import exportar   # noqa: E402
+with tempfile.TemporaryDirectory() as tmp:
+    entrada = Path(tmp) / 'entrada'; entrada.mkdir()
+    for p in [*rutas, carpeta / 'indice.json']: shutil.copy(p, entrada / p.name)
+    try: rcs1 = len(exportar(entrada, Path(tmp) / 'rcs1', exigir_relieve=True)['sectores'])
+    except Exception as e: rcs1 = 0; fallas.append(f'el paquete RCS1: {e}')
+
 if fallas:
     print('✗ el valle craqueado:\n  ' + '\n  '.join(fallas)); sys.exit(1)
 print(f'✓ el valle craqueado: {len(S)} sectores (el más pesado, {max(pesos.values()) // 1024} KB), {costuras} costuras iguales, '
       f'{edificios} edificios fuera de las calzadas y del río y apoyados en el suelo, la red continua y con nodo en cada cruce, '
-      f'el norte en +z y {len(hitos)} hitos de la ficha')
+      f'el norte en +z y {len(hitos)} hitos (la ficha y los parques); sin huecos al cargar, {len(barrios)} barrios, el inicio, {len(I.get("puertas", []))} puertas y {len(I.get("estaciones", []))} estaciones en la calle, y {rcs1} sectores en RCS1')

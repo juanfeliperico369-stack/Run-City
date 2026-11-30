@@ -26,6 +26,13 @@ const pasos = [
   [process.execPath, ['pruebas/racha-catalogo.mjs']],
   [process.execPath, ['pruebas/atajos-orbe.mjs']],
   [process.execPath, ['pruebas/inventario-ciudad.mjs']],
+  [process.execPath, ['pruebas/techos.mjs']],
+  [process.env.PYTHON || 'python3', ['-B', 'mundo/tuberia/valle/validar.py']],
+  /* el valle (F3): el arte del #49 (los modelos, los mentores y el guion), dónde va cada modelo en el mundo de 250 m y el
+     acto 1 único, jugado entero por su lógica */
+  [process.execPath, ['pruebas/valle-arte-f3.mjs']],
+  [process.execPath, ['herramientas/hitos-valle.mjs', '--comprobar']],
+  [process.execPath, ['juego/pruebas/acto1.mjs']],
 ];
 for (const [comando, args] of pasos) {
   const resultado = spawnSync(comando, args, { cwd, stdio: 'inherit' });

@@ -1,47 +1,111 @@
 {
- "zona": "centro",
+ "zona": "llegada",
  "caja": [
   13250,
-  25000,
-  16000,
+  14250,
+  19750,
   27000
  ],
- "sectores": 88,
- "nodos": 2043,
- "tramos_viales": 2649,
- "tramos_ciclovia": 89,
- "puentes": 42,
- "km_vial": 143.27,
- "km_ciclovia": 4.28,
+ "celdas": 388,
+ "sectores": 388,
+ "puertas": [
+  "alto_palmas",
+  "parada_berrio"
+ ],
+ "estaciones": [
+  "A Prado",
+  "A Parque Berrío",
+  "A San Antonio",
+  "A Alpujarra",
+  "A Exposiciones",
+  "B San Antonio",
+  "B Cisneros",
+  "T San Antonio",
+  "T San José",
+  "T Pabellón del Agua",
+  "T Bicentenario"
+ ],
+ "altitud_m": [
+  1445,
+  2614
+ ],
+ "nodos": 3781,
+ "tramos_viales": 4651,
+ "tramos_ciclovia": 99,
+ "puentes": 83,
+ "km_vial": 299.46,
+ "km_ciclovia": 4.91,
  "sueltos_fuera": {
   "vial": {
-   "tramos": 47,
-   "km": 3.22
+   "tramos": 224,
+   "km": 17.85
   },
   "ciclovia": {
-   "tramos": 111,
-   "km": 6.37
+   "tramos": 114,
+   "km": 6.55
   }
  },
- "edificios": 7502,
+ "edificios": 28740,
  "altura_de": {
-  "pisos": 170,
-  "estimada": 7270,
-  "medida": 54,
-  "ficha G-4": 8
+  "pisos": 190,
+  "estimada": 14475,
+  "medida": 61,
+  "ficha G-4": 8,
+  "relleno": 14006
  },
  "hitos": {
   "torre_aguja": true,
   "palacio_cultura": true,
-  "plaza_esculturas": false,
-  "museo_centro": true,
+  "plaza_botero": false,
+  "museo_antioquia": true,
   "parque_berrio": true,
   "catedral_bolivar": true,
-  "galeria_carabobo": true,
+  "palacio_nacional": true,
   "teatro_playa": true,
-  "casa_memoria": true
+  "casa_memoria": true,
+  "parque_area_de_recreacion_urbana_cerro_la_asomadera": false,
+  "parque_ecoparque_ecopalma": false,
+  "parque_la_asomadera": false,
+  "parque_parques_del_rio": false,
+  "parque_parque_de_san_antonio": false,
+  "parque_plazoleta_la_alpujarra": false,
+  "parque_parque_de_las_luces": false,
+  "parque_parque_suramericana": false,
+  "parque_parque_gabriel_garcia_marquez_telemedellin": false,
+  "parque_corredor_ecologico_lineal_la_iguana": false,
+  "parque_plaza_de_ferias": false,
+  "parque_parque_puntepiedra": false,
+  "parque_parque_bicentenario": false,
+  "parque_plaza_de_la_libertad": false,
+  "parque_parque_de_los_pies_descalzos": false,
+  "parque_parque_ecologico_quebrada_la_mansion": false,
+  "parque_parque_de_la_imaginacion": false,
+  "parque_parque_bolivar": false,
+  "parque_parque_cementerio_san_lorenzo": false,
+  "parque_ecoparque_punta_piedra_y_castellon_de_san_diego": false,
+  "parque_mirador_las_palmas": false,
+  "parque_plazoleta_estacion_prado": false,
+  "parque_parque_obrero": false,
+  "parque_parque_recreativo_minorista": false,
+  "parque_parque_de_boston": false,
+  "parque_plazoleta_suramericana": false,
+  "parque_parque_berrio": false,
+  "parque_san_lorenzo": false,
+  "parque_plazuela_francisco_antonio_zea": false,
+  "parque_parque_urb_finito": false,
+  "parque_parque_carlos_e_restrepo": false,
+  "parque_plazoleta_san_antonio": false,
+  "parque_plazuela_san_ignacio": false,
+  "parque_plazuela_nutibara": false,
+  "parque_plazoleta_la_veracruz": false,
+  "parque_plazoleta_pabellon_del_agua": false,
+  "parque_plazoleta_estacion_bicentenario": false,
+  "parque_jardin_del_teatro_pablo_tobon_uribe": false,
+  "parque_plazoleta_gorda_de_botero": false,
+  "parque_plazoleta_barrio_colon": false,
+  "parque_plazoleta_hospital_general": false
  },
  "rio": 1,
- "peso_max_kb": 74.2,
- "peso_total_kb": 3295.8
+ "peso_max_kb": 105.5,
+ "peso_total_kb": 11148.1
 }

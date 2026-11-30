@@ -3,6 +3,8 @@ const base = self.registration.scope;
 const PREFIJO = 'run-city-orbe-' + encodeURIComponent(new URL(base).pathname) + '-';
 const CACHE = PREFIJO + __VERSION__;
 const ARCHIVOS = __ARCHIVOS__;
+// lo que se guarda al usarse (el Valle de Aburrá): no va en la instalación, pero sí en la caché de esta versión cuando se pide
+const BAJO_DEMANDA = __BAJO_DEMANDA__;
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     try {
@@ -32,5 +34,11 @@ self.addEventListener('fetch', event => {
   if (url.pathname.endsWith('/')) url.pathname += 'index.html';
   if (event.request.mode === 'navigate') { url.search = ''; url.hash = ''; }
   const destino = url.href === event.request.url ? event.request : url.href;
-  event.respondWith((async () => (await (await caches.open(CACHE)).match(destino)) || fetch(event.request))());
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE), guardada = await cache.match(destino);
+    if (guardada) return guardada;
+    const respuesta = await fetch(event.request);
+    if (respuesta.ok && BAJO_DEMANDA.some(p => url.href.startsWith(new URL(p, base).href))) await cache.put(destino, respuesta.clone());
+    return respuesta;
+  })());
 });

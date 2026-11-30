@@ -1,0 +1,74 @@
+diff --git a/motor-valle/geo/build.py b/motor-valle/geo/build.py
+index 2b2e10d..bd3eb1e 100644
+--- a/motor-valle/geo/build.py
++++ b/motor-valle/geo/build.py
+@@ -619,6 +619,20 @@ for name, g in streams:   # quebradas (tipo 9): un hilo de agua con su retiro ve
+     pts = tcoords(g.coords)
+     if len(pts) >= 2: vias.append((9, name or '', '', 3, pts))
+ from shapely.ops import linemerge
++# 1.3.3 · LOS CORREDORES fuera de los 10 municipios, solo si se piden (CORREDORES=geo/corredores.json, `motor.mjs sanear
++# --corredores`): las vías que pasan por un corredor no se descartan aunque su mitad caiga fuera del Área Metropolitana. Así Run
++# City llega del aeropuerto de Rionegro a escala real. Sin la variable, el mapa de los juegos no cambia.
++CORR = None
++if os.environ.get('CORREDORES'):
++    from shapely.prepared import prep
++    piezas = []
++    for nombre_c, cor in json.load(open(os.environ['CORREDORES'], encoding='utf-8')).items():   # (c es la conexión de duckdb)
++        (x0, y1), (x1, y0) = T(cor['caja'][0], cor['caja'][1]), T(cor['caja'][2], cor['caja'][3])   # caja: lon0, lat0, lon1, lat1
++        caja_c = shapely.box(min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1)); rx = re.compile(cor['vias'])
++        guia = [LineString(pts).intersection(caja_c) for _, name, _, _, pts in vias if name and rx.search(name) and LineString(pts).intersects(caja_c)]
++        if guia: piezas.append(shapely.unary_union(guia).buffer(cor['ancho_m'] / TILE))
++        print('corredor', nombre_c, len(guia), 'vías guía')
++    if piezas: CORR = prep(shapely.unary_union(piezas))
+ grp = {}
+ for k, name, nom, wd, pts in vias: grp.setdefault((k, name, nom), []).append((LineString(pts), wd))
+ VIAS, VIAS_M = [], []
+@@ -630,7 +644,7 @@ for (k, name, nom), lw in grp.items():
+         keep = np.ones(len(q), bool); keep[1:] = np.any(np.diff(q, axis=0) != 0, axis=1); q = q[keep]
+         if len(q) < 2: continue
+         ix, iy = (int(v) for v in q[len(q) // 2] / VQ)
+-        if not (0 <= ix < MW and 0 <= iy < MH) or MUNI[iy, ix] == 0: continue
++        if not (0 <= ix < MW and 0 <= iy < MH) or (MUNI[iy, ix] == 0 and not (CORR is not None and CORR.contains(shapely.Point(ix, iy)))): continue
+         for a0 in range(0, len(q) - 1, 60000): VIAS.append((k, name, nom, wd, q[a0:a0 + 60001])); VIAS_M.append(np.asarray(g.coords) * TILE)   # el eje sin simplificar ni redondear, en metros (para geo/sanear.py y geo/rasante.py)
+ calles = sorted({n for _, n, _, _, _ in VIAS if n} | {n for _, _, n, _, _ in VIAS if n}); cidx = {n: i + 1 for i, n in enumerate(calles)}
+ vb = bytearray(struct.pack('<I', len(VIAS)))
+diff --git a/motor-valle/geo/corredores.json b/motor-valle/geo/corredores.json
+new file mode 100644
+index 0000000..261d52a
+--- /dev/null
++++ b/motor-valle/geo/corredores.json
+@@ -0,0 +1,13 @@
++{
++ "llegada_rionegro": {
++  "para": "Run City: la llegada a escala real, del aeropuerto José María Córdova (Rionegro) al Alto de Las Palmas, por la Vía Rionegro - Aeropuerto y la Variante Las Palmas. Solo con `motor.mjs sanear --corredores`; el mapa de Juega EnCicla y de El Metro no cambia.",
++  "caja": [
++   -75.545,
++   6.13,
++   -75.4,
++   6.19
++  ],
++  "vias": "Variante Las Palmas|Rionegro - Aeropuerto|Avenida de Las Palmas|Rotonda Las Palmas|Acceso Llegadas|Departures",
++  "ancho_m": 400
++ }
++}
+diff --git a/motor-valle/motor.mjs b/motor-valle/motor.mjs
+index b5d3f58..62e0d6d 100644
+--- a/motor-valle/motor.mjs
++++ b/motor-valle/motor.mjs
+@@ -5,6 +5,7 @@
+      node motor-valle/motor.mjs encicla                  casillas de 10 m → src/data de Juega EnCicla (y, saneadas, edificios.bin y vias-cota.bin)
+      node motor-valle/motor.mjs elmetro RUTA_A_ELMETRO    casillas de 20 m → RUTA/src/data/valle.js (formato v3 de El Metro) y la cota de sus vías
+      node motor-valle/motor.mjs sanear                   1.3: ley de soberanía vial (ninguna casa sobre la calle ni el agua), rasante y prueba exacta
++     node motor-valle/motor.mjs sanear --corredores      1.3.3: lo mismo, con las vías de los corredores de geo/corredores.json fuera de los 10 municipios (Run City)
+      node motor-valle/motor.mjs fuentes                  descarga o actualiza las fuentes (Overture/OSM, relieve y capas oficiales) → motor-valle/geo/cache
+      node motor-valle/motor.mjs version                  versión del motor y huella (sha1) de cada archivo de datos
+    Opciones: --prueba (deja la salida en motor-valle/salida/ sin tocar los juegos).
+@@ -39,7 +40,7 @@ function exportarElMetro(dir, destino) {
+ function sanear(mapa) {
+   if (!fs.existsSync(path.join(GEO, 'cache', 'huellas.parquet')) || !fs.existsSync(path.join(GEO, 'cache', 'agua_niveles.parquet'))) { console.error('✗ faltan fuentes de la 1.3 (huellas y agua_niveles): corre node motor-valle/motor.mjs fuentes'); process.exit(1); }
+   fs.mkdirSync(SAN, { recursive: true });
+-  if (!mapa) { mapa = path.join(SAN, 'mapa'); py('build.py', { TILE: '10', OUT: mapa, VIAS_M: path.join(SAN, 'vias_m.bin') }); }
++  if (!mapa) { mapa = path.join(SAN, 'mapa'); py('build.py', { TILE: '10', OUT: mapa, VIAS_M: path.join(SAN, 'vias_m.bin'), ...(args.includes('--corredores') ? { CORREDORES: path.join(GEO, 'corredores.json') } : {}) }); }   // 1.3.3: --corredores, las vías de geo/corredores.json fuera de los 10 municipios (Run City)
+   py('sanear.py', { MAPA: mapa, OUT: SAN });
+   py('rasante.py', { OUT: SAN });
+   py('pruebas/geometria.py', { OUT: SAN });

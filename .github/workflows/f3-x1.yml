@@ -17,7 +17,8 @@ jobs:
           python3 -B - "$RUNNER_TEMP/x1/informe-x1.json" <<'PY'
           import json,sys
           x=json.load(open(sys.argv[1])); g=x['centro']
-          assert len(g['tramos'])==89 and 4250<g['longitud_m']<4320
+          # la llegada (el Centro, El Poblado y Las Palmas hasta el Alto, a escala real): 99 tramos y 4,91 km de ciclorrutas
+          assert len(g['tramos'])==99 and 4880<g['longitud_m']<4940
           assert len(x['puntos_ciclistas'])==len(x['puntos_control'])==20
           assert len({p['id'] for p in x['puntos_ciclistas']})==20
           assert isinstance(x['cotejo_osm'],str)

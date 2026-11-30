@@ -28,6 +28,26 @@ const C = {
    tejado: proyecta sombra y tiene su fantasma); D, los detalles (cornisas, vanos, toldos, avisos, tanques: el juego los
    dibuja solo en los sectores cercanos, sin sombra propia). o: el objeto del sector (huella, base_m, altura_m, uso, id);
    op: { tinte, techo (colores 0–1), Zs (z del sector → z de la escena), azar (0–1), suelo(x, z) (altura del terreno) } */
+/* los triángulos de un polígono simple por recorte de orejas (sin librerías): una oreja es una esquina convexa cuyo triángulo
+   no encierra otra esquina. Si el polígono viene degenerado (esquinas repetidas o en línea), lo que quede va en abanico */
+export function orejas(pts) {
+  const n = pts.length, idx = [...Array(n).keys()], out = [];
+  let area = 0; for (let i = 0; i < n; i++) { const p = pts[i], q = pts[(i + 1) % n]; area += p[0] * q[1] - q[0] * p[1]; }
+  const s = area >= 0 ? 1 : -1, cruz = (a, b, c) => s * ((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]));
+  const mismo = (p, q) => Math.abs(p[0] - q[0]) < 1e-9 && Math.abs(p[1] - q[1]) < 1e-9;
+  const adentro = (p, a, b, c) => cruz(a, b, p) >= -1e-9 && cruz(b, c, p) >= -1e-9 && cruz(c, a, p) >= -1e-9;   // también en el borde: así no se monta
+  while (idx.length > 3) {
+    let hecho = false;
+    for (let k = 0; k < idx.length && !hecho; k++) {
+      const i0 = idx[(k + idx.length - 1) % idx.length], i1 = idx[k], i2 = idx[(k + 1) % idx.length], a = pts[i0], b = pts[i1], c = pts[i2];
+      if (cruz(a, b, c) > 1e-9 && !idx.some(j => j !== i0 && j !== i1 && j !== i2 && !mismo(pts[j], a) && !mismo(pts[j], b) && !mismo(pts[j], c) && adentro(pts[j], a, b, c))) { out.push([i0, i1, i2]); idx.splice(k, 1); hecho = true; }
+    }
+    if (!hecho) break;   // ninguna oreja: degenerado
+  }
+  for (let k = 1; k + 1 < idx.length; k++) out.push([idx[0], idx[k], idx[k + 1]]);
+  return out;
+}
+
 export function armarEdificio(B, o, op, D = B) {
   const { tinte, techo, Zs, azar, suelo } = op;
   const hp = o.huella, n = hp.length, b = o.base_m, H = o.altura_m, y1 = b + H, uso = o.uso || 'edificio';
@@ -36,6 +56,10 @@ export function armarEdificio(B, o, op, D = B) {
   let yMin = b - 0.5;
   for (let i = 0; i < n; i++) { const a = hp[i], c2 = hp[(i + 1) % n]; yMin = Math.min(yMin, suelo(a[0], a[1]) - 0.4, suelo((a[0] + c2[0]) / 2, (a[1] + c2[1]) / 2) - 0.4); }
   const casa = uso === 'casa' || (uso !== 'bodega' && H < 6.5), bodega = uso === 'bodega';
+  /* el relleno de las manzanas del valle (mundo/tuberia/valle/rellenar.py, 30‑nov): bocetos simples, solo muros con la textura de
+     ventanas y techo, sin vanos de planta baja ni andén (se les dará vida después). Las casas que crecen piso por piso dejan la
+     plancha y las varillas al aire (remate: varillas) */
+  const boceto = o.altura_fuente === 'relleno', varillas = o.remate === 'varillas';
   let H0 = bodega ? Math.min(H - 0.6, 5.5) : casa ? 3.1 : H >= 10 ? 4.2 : 3.4;
   if (!bodega && H - H0 < 2.4) H0 = H;                    // sin espacio para otro piso: la planta baja es todo el muro
   const yP = b + H0, plano = !casa, pretil = plano ? (bodega ? 0.55 : 0.9) : 0, yT = y1 - pretil;
@@ -53,8 +77,13 @@ export function armarEdificio(B, o, op, D = B) {
   };
   const quad = (p0, p1, p2, p3, nn, col, l = LISO, uvs = null) => { tri(p0, p1, p2, nn, col, l, uvs && [uvs[0], uvs[1], uvs[2]]); tri(p0, p2, p3, nn, col, l, uvs && [uvs[0], uvs[2], uvs[3]]); };
   const normalDe = (p, q, r) => { const ux = q[0] - p[0], uy = q[1] - p[1], uz = q[2] - p[2], vx = r[0] - p[0], vy = r[1] - p[1], vz = r[2] - p[2]; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const L = Math.hypot(nx, ny, nz) || 1; if (ny < 0) { nx = -nx; ny = -ny; nz = -nz; } return [nx / L, ny / L, nz / L]; };
-  /* un rectángulo horizontal (techos, tapas): cuatro puntos del sector a una altura */
-  const tapa = (pts, y, col) => { const P = pts.map(p => [p[0], y, Zs(p[1])]); quad(P[0], P[1], P[2], P[3], [0, 1, 0], col); };
+  /* una tapa horizontal (techos, azoteas) a una altura: el rectángulo, como siempre; las huellas reales del valle (de 3 a
+     decenas de esquinas), triangulada por orejas, para que el techo cubra toda la huella */
+  const tapa = (pts, y, col) => {
+    const P = pts.map(p => [p[0], y, Zs(p[1])]);
+    if (P.length === 4) quad(P[0], P[1], P[2], P[3], [0, 1, 0], col);
+    else for (const [i, j, k] of orejas(pts)) tri(P[i], P[j], P[k], [0, 1, 0], col);
+  };
   /* --- las fachadas, una por lado --- */
   let per = 0, puertaPuesta = false;
   const lados = [];
@@ -100,7 +129,7 @@ export function armarEdificio(B, o, op, D = B) {
     }
     per += l;
     /* la planta baja: vanos por crujías de unos 5 m (ninguna ventana): locales, portones, garajes y muros */
-    const alto = yP - piso; if (alto < 2.6 || l < 2.4) continue;
+    const alto = yP - piso; if (boceto || alto < 2.6 || l < 2.4) continue;
     const nb = Math.max(1, Math.round(l / (bodega ? 7 : 5.2))), w = l / nb;
     T = D;
     for (let k = 0; k < nb; k++) {
@@ -161,7 +190,7 @@ export function armarEdificio(B, o, op, D = B) {
   /* --- el andén alrededor (1,3 m y 12 cm de alto, con su sardinel), sobre el terreno: el edificio se asienta en la acera
      y no clavado en el pasto (pedido del autor del 29‑nov: «los terrenos más creíbles en la conexión con las casas y los
      edificios»). Va con los detalles: se dibuja de cerca y no proyecta sombra --- */
-  if (op.anden) {
+  if (op.anden && !boceto) {
     T = D;
     const A = 1.3, alto = 0.12, col = op.anden, cara = mezclar(op.anden, [0, 0, 0], 0.2);
     const sc = p => [p[0], p[1], Zs(p[2])];
@@ -191,7 +220,14 @@ export function armarEdificio(B, o, op, D = B) {
     if (!bodega && azar() < 0.7) caja(cx + (azar() - 0.5) * 3, cz + (azar() - 0.5) * 3, 1.7, 1.7, yR, 1.4, C.tanque);
     if (!bodega && H >= 15) caja(cx - 2, cz + 1.5, 3, 2.6, yR, 2.6, mezclar(pared, [0, 0, 0], 0.12));
     T = B;
-  } else { T = B; tejado(); }
+  } else if (varillas) { T = B; tapa(hp, y1, mezclar(C.piedra, [0.6, 0.6, 0.58], 0.5)); }   // la plancha, sin tejado
+  else { T = B; tejado(); }
+  /* las varillas al aire en las esquinas, esperando el siguiente piso (con los detalles: se dibujan de cerca) */
+  if (varillas) {
+    T = D; const yV = plano ? y1 - pretil + 0.1 : y1;
+    for (const p of hp) { const dx = cx - p[0], dz = cz - p[1], L = Math.hypot(dx, dz) || 1, k = Math.min(0.35, L * 0.3) / L; caja(p[0] + dx * k, p[1] + dz * k, 0.07, 0.07, yV, 0.95, C.metalOscuro); }
+    T = B;
+  }
 
   /* una caja alineada con el norte (tanques y cuartos de máquinas) */
   function caja(x, z, ax, az, y0, al, col) {
