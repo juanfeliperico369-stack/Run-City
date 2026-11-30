@@ -13,6 +13,19 @@ const angDif = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -
 const limitar = (v, a, b) => Math.max(a, Math.min(b, v));
 const RADIO = { foot: 0.35, jetpack: 0.4, quad: 0.38, inline: 0.38, skate: 0.42, long: 0.45, scooter: 0.45, uni: 0.4, euc: 0.4, bike: 0.55, ebike: 0.55, trike: 0.75, escooter: 0.45, moped: 0.6, moto: 0.65, auto: 1.05, camion: 1.25 };
 export const GRAVEDAD = 30, SALTO = 8.5;
+/* el ala del parapente: siete paneles en arco de 8,4 m, a franjas naranja y blanca, con sus líneas hasta la silla */
+function crearAla(escena) {
+  const g = new THREE.Group(), naranja = new THREE.MeshLambertMaterial({ color: '#ff7a1a', side: THREE.DoubleSide }), blanco = new THREE.MeshLambertMaterial({ color: '#f6f1e4', side: THREE.DoubleSide });
+  const R = 6.2, puntas = [];
+  for (let i = 0; i < 7; i++) {
+    const a = -0.75 + i * 0.25, p = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.12, 2.4), i % 2 ? blanco : naranja);
+    p.position.set(Math.sin(a) * R, 1.0 + Math.cos(a) * R, 0); p.rotation.z = -a; g.add(p);
+    if (i === 0 || i === 3 || i === 6) puntas.push(p.position);
+  }
+  const pts = []; for (const q of puntas) for (const dz of [-0.9, 0.9]) pts.push(0, 1.0, 0, q.x, q.y - 0.06, dz);
+  const lineas = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)), new THREE.LineBasicMaterial({ color: '#2b2f33' }));
+  g.add(lineas); g.visible = false; escena.add(g); return g;
+}
 
 export class Jugador {
   constructor({ escena, mundo, vehiculos, vestuario, x = 1350, z = 1085, rumbo = 0, pasoArcade = null }) {
@@ -43,6 +56,7 @@ export class Jugador {
     const vmax = pie ? (this.correr ? v.mundo_abierto.velocidad_m_s.correr ?? 7 : v.mundo_abierto.velocidad_m_s.caminar ?? 3.5) : v.mundo_abierto.velocidad_m_s;
     /* las mejoras de la racha: la brisa de cola (más velocidad) y la goma pegajosa (más agarre) */
     if (this.nadando) return { velocidadMax: (this.correr ? 2.4 : 1.7) * (this.extraVel || 1), pie: true, manejo: 2.4 };   /* nadando, más despacio */
+    if (this.parapente) return { velocidadMax: 9 * (this.extraVel || 1), pie: true, manejo: 1.6 };   /* el parapente planea a 9 m/s */
     const vuela = v.id === 'jetpack' && this.e && !this.e.enSuelo;   /* volando con el jetpack, más rápido */
     return { velocidadMax: (typeof vmax === 'number' ? vmax : (this.correr ? 7 : 3.5)) * (this.extraVel || 1) * (vuela ? 1.8 : 1), pie, manejo: (pie ? 3.2 : v.carrera.manejo) * (this.extraManejo || 1) };
   }
@@ -75,6 +89,7 @@ export class Jugador {
       if (!P.pie && Math.abs(err) > 1.9 && e.velocidad > 2.5) { freno = true; }
     }
     if (this.frenarAuto) { freno = true; avance = 0; }
+    if (this.parapente) { avance = Math.max(avance, 0.8); freno = false; }   /* el ala siempre va hacia adelante; la palanca gira */
     /* la pendiente del terreno en la dirección de avance: las subidas cuestan, las bajadas empujan */
     /* la pendiente, del relieve y los puentes: el escalón del borde de una vía no es una subida (la altura sí pisa la vía) */
     const h0 = M.superficie(e.x, e.z, e.y, false).h, h1 = M.superficie(e.x + Math.sin(e.rumbo) * 2, e.z + Math.cos(e.rumbo) * 2, e.y, false).h, pend = limitar((h1 - h0) / 2, -0.4, 0.4);
@@ -139,9 +154,13 @@ export class Jugador {
         e.vy = Math.min(6, e.vy + 45 * dt);
       }
     }
+    /* el parapente (pedido del autor del 30‑nov: «volar por el cielo»), como en San Félix: a pie, al caer más de 8 m (saltar desde un
+       mirador, un puente o el borde de la bajada) se abre el ala y se planea hacia adelante, bajando despacio, hasta el suelo o el agua */
+    if (this.vehiculo.id === 'foot' && !e.enSuelo && !this.nadando && !this.parapente && e.vy < -2 && e.y - suelo > 8) { this.parapente = true; this.alAbrirAla?.(); }
+    if (this.parapente && (e.enSuelo || this.vehiculo.id !== 'foot' || this.nadando)) this.parapente = false;
     if (!e.enSuelo) {
       const g = this.vehiculo.id === 'jetpack' && e.vy < 0 ? GRAVEDAD * 0.45 : GRAVEDAD;
-      e.vy -= g * dt; e.y += e.vy * dt;
+      e.vy -= g * dt; if (this.parapente) e.vy = Math.max(e.vy, -1.6); e.y += e.vy * dt;
       if (e.y <= suelo) { e.y = suelo; e.vy = 0; e.enSuelo = true; e.impulsos = 0; this._escY = 0.87; this.alCaer?.(); }
     }
     e.fase += e.velocidad * dt; e.tiempo += dt;
@@ -154,6 +173,8 @@ export class Jugador {
     raiz.position.set(x, y, -z);
     const inclinado = this.vehiculo.id !== 'foot' && this.vehiculo.id !== 'jetpack';
     raiz.rotation.set(inclinado ? -Math.atan(b.pendiente) : 0, -r, inclinado ? limitar(b.giro * b.velocidad * 0.035, -0.38, 0.38) : 0);
+    /* el ala del parapente: arriba del repartidor, mirando a donde va */
+    if (this.parapente || this.ala) { const a = this.ala || (this.ala = crearAla(this.escena)); a.visible = !!this.parapente; if (a.visible) { a.position.set(x, y, -z); a.rotation.set(0, -r, 0); } }
     /* nadando: acostado boca abajo sobre el agua, la cabeza adelante */
     if (this.nadando) { raiz.rotation.x = -1.35; raiz.position.y = y + 0.2; }
     if (this.menosMovimiento) { this._escY = 1; raiz.scale.set(1, 1, 1); }

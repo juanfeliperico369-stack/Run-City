@@ -13,6 +13,13 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
     - sostener «saltar» (el botón o la barra espaciadora) empuja hacia arriba mientras haya combustible: 6 s, que se recargan en el suelo, hasta 120 m sobre el suelo;
     - al soltar baja planeando, y en el aire va 1,8 veces más rápido;
     - se suma a nadar (0.6.0): el agua y el cielo ya se juegan;
+  - **el cielo: el parapente** (`juego/src/jugador.js`):
+    - a pie, como en San Félix: al caer más de 8 m (saltar desde un mirador, un puente o el borde de la bajada de Las Palmas) se abre el ala;
+    - el ala es naranja y blanca, en siete paneles en arco, con sus líneas;
+    - planea a 9 m/s, bajando 1,6 m/s, siempre hacia adelante, y la palanca gira;
+    - se cierra al tocar el suelo o el agua;
+    - no es un vehículo del catálogo (los 17 de Run Scooter siguen iguales): es el equipo del repartidor;
+    - comprobado a mano: soltado a 30 m, abre, planea y aterriza sin errores;
   - **el #57 de Eón (los hitos 3D) no se unió:**
     - cambia «Torre de la Aguja» por el nombre de la empresa, y la regla del autor deja los nombres de empresas solo referenciales;
     - es anterior al relleno y a los nombres reales del Centro;
