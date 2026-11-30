@@ -22,9 +22,11 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
     - cada premio se da una sola vez. Las páginas son las de Gemini; las Hojas y los Créditos van en decenas, a la escala de la economía del juego (una Hoja cada 100 m y un Crédito por viaje);
     - el guardado de la 0.3.0 pasa al acto nuevo sin perder monedas, y lo ya hecho se cumple solo;
     - `acto1-valle.json` se borró, así que ya no hay dos actos. Sus 8 páginas perdidas y sus 4 pistas con posición quedan en la historia de git (`b8c7456`) para cuando las páginas del valle entren al juego;
+  - **un arreglo del guardado:** `guardado.js` solo conserva al cargar los campos que su base conoce, y la base del acto no tenía la versión, las misiones ni los metros de la carrera. Por eso la carrera ya se perdía al recargar en la 0.3.0. Ahora la base tiene todos los campos del acto;
+  - **el presupuesto de dibujo:** en el valle, los modelos van dentro de la malla de los edificios, como caras lisas con su brillo de noche en `aLiso`. No suman llamadas de dibujo, y la sombra y el fantasma de los edificios les sirven. En Orbe siguen con su malla y su material de siempre;
   - **la versión:** 0.4.0 «El Centro», con versionCode 40 para que el APK se instale encima del 0.3.0.
 - **Qué se probó:**
-  - `juego/pruebas/acto1.mjs` (nueva) juega el acto entero por su lógica: las 4 misiones, la entrega que se pasa de tiempo, los premios una sola vez, la migración del guardado y los destinos fuera de los edificios. Encontró a Gómez a menos de 3 m de una pared y se corrigió;
+  - `juego/pruebas/acto1.mjs` (nueva) juega el acto entero por su lógica: las 4 misiones, la entrega que se pasa de tiempo, los premios una sola vez, la vuelta por guardar y cargar, la migración del guardado y los destinos fuera de los edificios. Encontró a Gómez a menos de 3 m de una pared, y la prueba del navegador encontró el guardado que perdía el acto; los dos se corrigieron;
   - `pruebas/valle-arte-f3.mjs` (la de Gemini) comprueba el acto único y entra a `pruebas/todo.mjs` junto con `hitos-valle.mjs --comprobar`;
   - `juego/pruebas/valle.mjs` en el navegador: la bajada; M‑07 de Gómez (la carrera, Las Bicis del Parque Berrío y el Metro con la taquilla); y M‑08 de Rosalba (San Antonio, la línea A a Parque Berrío y el Metro a Prado, con su premio);
   - `juego/pruebas/centro-rendimiento.mjs` (baja, maqueta) con los hitos: 45 llamadas de dibujo en p95, justo en el límite.
