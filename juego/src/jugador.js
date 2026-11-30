@@ -74,7 +74,8 @@ export class Jugador {
     }
     if (this.frenarAuto) { freno = true; avance = 0; }
     /* la pendiente del terreno en la dirección de avance: las subidas cuestan, las bajadas empujan */
-    const h0 = M.superficie(e.x, e.z, e.y).h, h1 = M.superficie(e.x + Math.sin(e.rumbo) * 2, e.z + Math.cos(e.rumbo) * 2, e.y).h, pend = limitar((h1 - h0) / 2, -0.4, 0.4);
+    /* la pendiente, del relieve y los puentes: el escalón del borde de una vía no es una subida (la altura sí pisa la vía) */
+    const h0 = M.superficie(e.x, e.z, e.y, false).h, h1 = M.superficie(e.x + Math.sin(e.rumbo) * 2, e.z + Math.cos(e.rumbo) * 2, e.y, false).h, pend = limitar((h1 - h0) / 2, -0.4, 0.4);
     e.pendiente = pend;
     const tipo = this.vehiculo.tipo, k = this.vehiculo.id === 'ebike' && pend > 0 ? 1 : tipo === 'humano' || P.pie ? limitar(1 - 2 * pend, 0.72, 1.3) : limitar(1 - pend, 0.86, 1.24);
     /* por encima del máximo (al soltar «correr» o al pasar de una bajada al plano) el paso del motor baja suave hacia la meta

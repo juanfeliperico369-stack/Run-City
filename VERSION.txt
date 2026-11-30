@@ -1,4 +1,4 @@
-Run City 0.4.0 (El Centro)
-Run-City=47e0dee
+Run City 0.5.0 (La libertad)
+Run-City=baaf9f3
 motorcity=90adb4c
-armado=61e42d4a6db669be794f
+armado=563f23da8f048bc2dc27

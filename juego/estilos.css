@@ -41,6 +41,7 @@ body.hablando #mision-paso, body.hablando #mision-dist { display: none; }
 #b-correr { grid-column: 1; grid-row: 3; border-radius: 50%; }
 #b-freno { grid-column: 2; grid-row: 2; border-radius: 50%; }
 #b-vehiculo { grid-column: 1; grid-row: 2; border-radius: 50%; }
+#b-bajarse { grid-column: 1; grid-row: 1; border-radius: 50%; font-size: 22px; }   /* bajarse y subirse (30‑nov): el hueco libre sobre el garaje */
 /* el avance automático (como el arcade de persecución): arriba del freno; encendido se ve como «correr» */
 #b-auto { grid-column: 2; grid-row: 1; border-radius: 50%; }
 #b-auto.activo { background: var(--primario); border-color: var(--foco); }
