@@ -1,6 +1,6 @@
 {
- "version": "0.3.0",
- "nombre": "La llegada",
- "fecha": "2026-11-29",
- "nota": "La versión de Run City: la leen el armado (herramientas/construir-orbe.mjs), la web y el APK (versionName en herramientas/android/android/app/build.gradle, que debe coincidir). 0.3 = la F3 en marcha: Orbe y la llegada al Valle de Aburrá."
+ "version": "0.4.0",
+ "nombre": "El Centro",
+ "fecha": "2026-11-30",
+ "nota": "La versión de Run City: la leen el armado (herramientas/construir-orbe.mjs), la web y el APK (versionName en herramientas/android/android/app/build.gradle, que debe coincidir; el versionCode sube con cada versión para que el APK se instale encima del anterior). 0.3 = la llegada al Valle de Aburrá; 0.4 = el Centro con su arte (los hitos 3D, los mentores y las estaciones) y el acto 1 completo, uno solo."
 }

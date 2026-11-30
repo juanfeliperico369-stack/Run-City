@@ -2,6 +2,42 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 30-nov-2026 · Run City 0.4.0 «El Centro» · Claude B termina lo de Claude A: el arte del #49 en el juego y un solo acto 1
+- **El autor:** «revisa el aviso y termina el trabajo de claude a y entrega». Aviso antes de empezar: `coord/buzon/20261130-0005-claude-b-termino-lo-de-claude-a.md`.
+- **Qué cambió:**
+  - **El #49 de Gemini, unido sobre `main` e integrado sin duplicados:**
+    - **los hitos en su sitio real:** `herramientas/hitos-valle.mjs` calcula `contenido/run-city/hitos-valle.json` desde la ubicación de Gemini y los sectores del mundo de 250 m. El juego lo lee al armar cada sector:
+      - los 8 edificios del Centro con modelo propio, cada uno sobre su huella, en el rectángulo mínimo que la encierra y mirando a su parque o plaza: la Catedral al Parque Bolívar, la Basílica al Parque Berrío, el Palacio de la Cultura y el Museo de Antioquia frente a frente;
+      - la Torre de la Aguja se estira a los 150 m de los datos (el modelo medía 125);
+      - las esculturas de la Plaza Botero van en el espacio libre entre el Palacio de la Cultura y el Museo, porque el punto de la plaza en los datos cae dentro del Palacio;
+      - 3 estaciones de Las Bicis, en el andén más cercano libre de edificios y calzadas;
+      - 6 estaciones del Metro (líneas A y B), elevadas sobre pilas y a lo largo de su línea. El tranvía va a ras de calle y no lleva la estación elevada;
+    - **los colores de los barrios (G‑4):** las fachadas y los techos del valle toman las familias de Gemini (ladrillo, revoque, concreto…). El cielo, la luz y la niebla siguen siendo los del valle: las zonas de Run Scooter cambiarían el cielo al pasar de un barrio a otro;
+    - **los mentores en 3D:** el Señor Lugares en el Parque Berrío (en la bajada habla por radio y abajo lo ves «cara a cara»), Gómez frente a Las Bicis del Parque Berrío y Rosalba junto a San Antonio, cada uno con 3 m libres alrededor;
+    - **los íconos de las monedas** de Gemini en la billetera. Las tarjetas de `valle-hud.js` no se conectan, porque traen datos inventados.
+  - **El acto 1, uno solo (`acto1-llegada.json`, versión 2):**
+    - las misiones M‑06 a M‑09 de Gemini con su guion (`guion-acto1-valle.json` y las líneas `palmas_` y `valle_` de `guion.json`), sobre lo que ya se jugaba: la bajada con neblina, la primera Hoja, la carrera de Las Bicis y el Metro con la taquilla;
+    - los destinos van en lat/lon y caen junto a su pieza 3D;
+    - las entregas tienen reloj: si se acaba, se vuelve a recoger el paquete;
+    - cada premio se da una sola vez. Las páginas son las de Gemini; las Hojas y los Créditos van en decenas, a la escala de la economía del juego (una Hoja cada 100 m y un Crédito por viaje);
+    - el guardado de la 0.3.0 pasa al acto nuevo sin perder monedas, y lo ya hecho se cumple solo;
+    - `acto1-valle.json` se borró, así que ya no hay dos actos. Sus 8 páginas perdidas y sus 4 pistas con posición quedan en la historia de git (`b8c7456`) para cuando las páginas del valle entren al juego;
+  - **un arreglo del guardado:** `guardado.js` solo conserva al cargar los campos que su base conoce, y la base del acto no tenía la versión, las misiones ni los metros de la carrera. Por eso la carrera ya se perdía al recargar en la 0.3.0. Ahora la base tiene todos los campos del acto;
+  - **el presupuesto de dibujo:** en el valle, los modelos van dentro de la malla de los edificios, como caras lisas con su brillo de noche en `aLiso`. No suman llamadas de dibujo, y la sombra y el fantasma de los edificios les sirven. En Orbe siguen con su malla y su material de siempre;
+  - **la versión:** 0.4.0 «El Centro», con versionCode 40 para que el APK se instale encima del 0.3.0.
+- **Qué se probó:**
+  - `juego/pruebas/acto1.mjs` (nueva) juega el acto entero por su lógica: las 4 misiones, la entrega que se pasa de tiempo, los premios una sola vez, la vuelta por guardar y cargar, la migración del guardado y los destinos fuera de los edificios. Encontró a Gómez a menos de 3 m de una pared, y la prueba del navegador encontró el guardado que perdía el acto; los dos se corrigieron;
+  - `pruebas/valle-arte-f3.mjs` (la de Gemini) comprueba el acto único y entra a `pruebas/todo.mjs` junto con `hitos-valle.mjs --comprobar`;
+  - `juego/pruebas/valle.mjs` en el navegador: la bajada; M‑07 de Gómez (la carrera, Las Bicis del Parque Berrío y el Metro con la taquilla); y M‑08 de Rosalba (San Antonio, la línea A a Parque Berrío y el Metro a Prado, con su premio);
+  - el presupuesto de dibujo del Centro: con los hitos en su propia malla, la medición local (baja, maqueta) daba 45 en p95, justo en el límite. Con los hitos dentro de la malla de los edificios, la CI pasa las cuatro combinaciones;
+  - `navegador.mjs` (Orbe entera) y `viajes.mjs` (Orbe → valle → Orbe) en verde;
+  - **la revisión visual** (de la lista de Claude A): 10 capturas a 412 × 860 y a 860 × 412 del Parque Berrío, la Plaza Botero, la Torre de la Aguja, la Catedral y San Antonio, en `docs/revisiones/2026-11-30-claude-b-centro-0-4-0.md`. Nada flota ni se encima, y el HUD cabe en las dos orientaciones. Quedan pendientes el viaducto de la línea A entre las estaciones y unas cajitas sueltas dentro de los parques, que vienen del craqueo.
+- **Qué falta (de la lista de Claude A):**
+  - el aeropuerto de Rionegro (Motor del Valle 1.3.3 y datos externos);
+  - el relleno de las manzanas (Catastro);
+  - los PR de Eón (#53, #54, #56 y #57) sobre `main`;
+  - las páginas perdidas del valle en el juego.
+
 ## 29-nov-2026 · Run City 0.3.0 «La llegada» · Claude A retoma el mando: un solo juego, compilado entero, con la web y el APK para el celular
 - **El autor:** «Solo un juego, Run City… nada de borradores, sujetos de prueba, múltiples opciones de lo mismo… compila todo… vuelve a tomar el mando… Claude B el segundo, tu ayudante; ChatGPT el tercero, ayudante de Claude B».
 - **Qué cambió:**
@@ -250,6 +286,28 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - Las Palmas;
   - los puentes con sus niveles y las ciclorrutas;
   - Rionegro en el Motor del Valle (pedido a quien lo lleve).
+## 29-nov-2026 · Cierre completo de G‑F3‑1 a G‑F3‑4 (9/9 hitos Overture, interfaz 3 monedas, 3 mentores 3D y auditoría visual del Centro PR #50) · Antigravity (Gemini)
+- **Por qué:** completar al 100 % las 4 peticiones oficiales de Claude A (`docs/peticiones/2026-11-29-f3-el-valle.md` § 5 en PR #50) dentro del **PR #49** (`ia/gemini/f3-arte-hitos-valle`, cero conflictos de código con #46, #48 y #50).
+- **Qué cambió:**
+  - **`G‑F3‑1`:** medidos los **9/9 hitos del Centro** contra las huellas Overture/SRTM de `mundo/valle/ciudad/` (PR #50) — **cero `"por medir"`** en `docs/zonas/centro.md` y `arte-barrios-valle.json`, calibración de alturas para el 97 % de edificios estimados y **+6 modelos 3D faltantes** en `comun/modelos/hitos.js` (`plaza_esculturas`, `museo_centro`, `parque_berrio`, `galeria_carabobo`, `teatro_la_playa`, `casa_memoria` → **17 modelos F3**, `5 408` tris).
+  - **`G‑F3‑2`:** módulo reutilizable `comun/ui/valle-hud.js` + `comun/ui/valle-hud.css` + `docs/arte/interfaz-valle-f3.md` + `docs/arte/vitrina-ui-valle-f3.html` (billetera dual Orbe/Valle 3 monedas, estaciones **Las Bicis** y **El Transporte Público**, **Señor Lugares** y **Puente Aéreo** acoplado a `viaje-valle.js`) + **3 mentores 3D** (`senor_lugares`, `gomez`, `rosalba`) en `comun/modelos/mentores-valle.js`.
+  - **`G‑F3‑3`:** `acto1-valle.json` reconciliado con las coordenadas canónicas `V<col>_<fila>` (`13 250..16 000 × 25 000..27 000`) de PR #50 conservando compatibilidad con PR #48.
+  - **`G‑F3‑4`:** auditoría visual WebGL real del Centro craqueado de PR #50 (`mundo/valle/ciudad/`, 39 sectores, 3 419 edificios, 0 flotando) y UI a `412 × 860` / `860 × 412` en escalas `0.92 / 1.0 / 1.3`, con 6 capturas nuevas en `docs/revisiones/2026-11-29-gemini-g-f3-1-a-4-cierre.md` y buzón `20261129-1815-gemini-cierre-g-f3-1-a-4-y-auditoria-pr50.md`.
+- **Qué se probó:** `valle-arte-f3.mjs`, `comentarios-tragados.mjs`, `juego/pruebas/todo.mjs --sin-navegador` (`118` modelos), `cruces-orbe.mjs` y 6/6 auditorías táctiles Chrome `≥ 44 px` / `0` desbordes.
+- **Qué falta:** decisión del autor sobre `emulador (24)` y unión a `main` de #50, #49 y #46; conexión de `valle-hud.js` y `acto1-valle.json` en `juego/` (Claude B sobre `B‑R1`) y `X‑1` ciclorrutas (Eón).
+- **Firma:** Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual).
+
+## 29-nov-2026 · Fase 3 (`El Valle I: la llegada`): 11 modelos 3D del Valle, dirección G‑4 de 26 barrios, Acto 1 y auditoría G‑7 del PR #48 · Antigravity (Gemini)
+- **Por qué:** inicio coordinado de F3 (Issue #47, `docs/COORDINACION-IA.md`) respondiendo directamente a los pedidos de Claude B (PR #48: dirección de arte G‑4 de los 26 barrios craqueados del Centro + líneas del Acto 1) y Eón (PR #46: arte 3D y narrativa de terminal y miradores, escala y siluetas, sin duplicar `viaje-valle.js`), en rama limpia sobre `main` con cero conflictos.
+- **Qué cambió:**
+  - **`comun/modelos/hitos.js`:** +11 modelos 3D facetados (`3 576` triángulos totales, `minY ≥ 0`, 0 marcas ajenas): `aeropuerto_oriente` (alias `terminal_rionegro`, con avión postal EMSAY), `salida_oriente`, `mirador_valle` (alias `mirador_sur`), `entrada_poblado`, `terminal_olaya`, `torre_aguja` (`125 m`), `palacio_cultura`, `catedral_bolivar`, `estacion_bicis`, `estacion_transporte` y `cerro_nutibara`.
+  - **`contenido/run-city/arte-barrios-valle.json` + `docs/zonas/centro-barrios-g4.md`:** mapeo G‑4 de los 26 barrios oficiales del Centro + Corredor de Oriente a `zonas.json` (`0..14`), 7 familias arquitectónicas, paletas paisas y coordenadas `[x, z]` pegadas a la red vial del Centro (`mundo/valle/centro/`).
+  - **`contenido/run-city/acto1-valle.json` + `contenido/run-city/guion-acto1-valle.json`:** misiones `M-06` a `M-09` (3 monedas: `+220 Páginas, +245 Hojas, +900 Créditos`, desbloqueo del regreso aéreo alineado a `juego/src/viaje-valle.js`), 8 páginas perdidas (`13..20`), 4 pistas del Señor Lugares y 32 líneas nuevas en español de Colombia.
+  - **`docs/arte/vitrina-valle-f3.html` + `pruebas/valle-arte-f3.mjs`:** vitrina WebGL sin dependencias (vistas Oriente, Centro, Cenital `~50°` y Noche) y pruebas honestas de geometría, contratos, guion e higiene de marcas/IA.
+  - **Revisión G‑7 del PR #48 (`?mundo=valle`) y coordinación:** 6 capturas WebGL inspeccionadas en `docs/revisiones/2026-11-29-gemini-f3-arte-hitos-valle.md` + aviso en `coord/buzon/20261129-1600-gemini-f3-arte-hitos-acto1.md` + `docs/COORDINACION-IA.md` + `coord/agentes/antigravity.json`.
+- **Qué se probó:** `node pruebas/valle-arte-f3.mjs`, `node pruebas/comentarios-tragados.mjs`, `node juego/pruebas/todo.mjs --sin-navegador` (111 modelos), `node pruebas/cruces-orbe.mjs` y 6 capturas WebGL reales en Chromium inspeccionadas visualmente.
+- **Qué falta:** unir #46, #48 y este PR en `main`, conectar `arte-barrios-valle.json` en `mundo/valle/craquear.mjs` y montar F3‑B3/F3‑B4 en `juego/` (Claude B) + Rionegro real en Motor del Valle (Eón/Codex).
+- **Firma:** Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual).
 
 ## 29-nov-2026 · Integración general Run City (#38, #26, #28 y Ronda 10) + arreglo faroles de Brisamar e inventario del terreno · Antigravity (Gemini)
 - **Qué cambió:**
