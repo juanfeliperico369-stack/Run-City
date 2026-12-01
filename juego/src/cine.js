@@ -1,6 +1,7 @@
 /* Orbe · dirección cinematográfica y vida ambiental de proximidad.
    No modifica economía, colisiones, objetivos, controles ni coordenadas de sectores.
    La capa se puede desactivar con ?cine=0; bolsillo conserva sus colores. */
+import { persona } from './procedural.js';
 import { THREE } from './motor.js';
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const suave=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t);};
@@ -54,8 +55,8 @@ function rutaSegura(m,a,b){
 }
 const tintes=['#ffffff','#e6d8c6','#bcccdc','#e8c9ad','#c5d9c4','#d9bac8'];
 export class Cine{
- constructor({render,escena,mundo,calidad='media',semilla=17,activo=true,gente=false}){
-  Object.assign(this,{render,escena,mundo,calidad,activo,gente});
+ constructor({render,escena,mundo,calidad='media',semilla=17,activo=true,gente=false,personalidades=null}){
+  Object.assign(this,{render,escena,mundo,calidad,activo,gente,P:personalidades});
   this.exposicionOriginal=render.toneMappingExposure;this.tonoOriginal=render.toneMapping;
   this.exposicion=1;this.cuenta={peatones:0,perros:0,reacciones:0,particulas:0};this.t=0;this.reloj=0;this.agentes=[];
   let s=semilla>>>0||1;this.azar=()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return(s>>>0)/4294967296;};
@@ -130,7 +131,7 @@ export class Cine{
     if(!dog&&this.agentes.filter(a=>!a.dog).length>=this.maxHuman)continue;
     const an=this.azar()*Math.PI*2,r=34+this.azar()*24,x=p.x+Math.cos(an)*r,z=p.z+Math.sin(an)*r;
     if(!seguro(this.mundo,x,z)||this.agentes.some(a=>Math.hypot(a.x-x,a.z-z)<1.4))continue;
-    this.agentes.push({x,z,dog,ang:an,t:1+this.azar()*3,meta:null,fase:this.azar()*6,huida:false,accion:'observa',y:null});
+    this.agentes.push({x,z,dog,ang:an,t:1+this.azar()*3,meta:null,fase:this.azar()*6,huida:false,accion:'observa',y:null,persona:!dog&&this.P?persona(Math.floor(this.azar()*4294967296),this.P):null});   /* 1‑dic: cada peatón con su personalidad */
   }
  }
  paso(dt,p,amb,{bolsillo=false,menosMovimiento=false}={}){
@@ -183,7 +184,9 @@ export class Cine{
   }
   attr.needsUpdate=true;this.motas.geometry.setDrawRange(0,n);this.cuenta.particulas=n;
  }
- estado(){return {...this.cuenta,activo:this.activo,gente:!!this.gente,exposicion:Math.round(this.exposicion*100)/100};}
+ /* la persona más cercana a p (a menos de r m), para que hable */
+ cercana(p,r){let m=null,d=r;for(const a of this.agentes)if(a.persona){const k=Math.hypot(a.x-p.x,a.z-p.z);if(k<d){d=k;m=a;}}return m;}
+ estado(){return {...this.cuenta,activo:this.activo,gente:!!this.gente,personas:this.agentes.filter(a=>a.persona).length,exposicion:Math.round(this.exposicion*100)/100};}
  cerrar(){
    if(!this.activo)return;
    this.render.toneMapping=this.tonoOriginal;this.render.toneMappingExposure=this.exposicionOriginal;

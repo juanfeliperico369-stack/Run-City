@@ -2,6 +2,22 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 1-dic-2026 · 0.9.1 «La ciudad que se hace sola» · el Claude central
+- **La idea del autor:** que lo genérico (fuera de las zonas que se diseñan fieles) se haga solo con reglas: la topografía, las alturas, los anchos y la cantidad de casas y edificios, con 20 diseños típicos y reconocibles según la comuna; y que la gente tenga vida propia, con 20 personalidades que se combinan.
+- **Qué cambió:**
+  - `contenido/run-city/tipologias-medellin.json`: 20 tipologías en 5 familias (el Centro, las laderas de ladrillo, las torres y lo residencial verde, lo cívico de concreto y lo industrial del río). Cada una trae sus pisos, su área, sus colores y su remate (azotea, teja o plancha con varillas).
+  - `juego/src/procedural.js` le pone a cada edificio genérico su tipología por la familia del barrio, sus pisos y su área, con un número fijo: la misma ciudad cada vez. **Respeta el craqueo:** la huella, la altura y el uso salen de `craquear.py` y `rellenar.py`, y la tipología solo decide cómo se ve. La física del techo usa el mismo remate.
+  - `contenido/run-city/personalidades-valle.json`: 20 arquetipos de la gente del valle, con sus oficios, rasgos, sueños, pasatiempos, rutina por horas y frases, y nombres paisas (sin personas reales, marcas ni equipos).
+  - `persona()` combina un arquetipo principal con uno o dos más: 600 de 600 salieron distintas en la prueba.
+  - Cada peatón del valle lleva su persona y, al pasar cerca, dice su frase: «💬 nombre, oficio: «…»».
+- **Qué se probó:**
+  - `juego/pruebas/procedural.mjs` (nueva, en `todo.mjs`): 20 tipologías en las 5 familias, el reparto usa las 20, una torre de 18 pisos sale torre y una casa de 2 pisos sale casa, la misma semilla da lo mismo, 600 personas distintas, la rutina por horas y sin marcas ni nombres de IA;
+  - en el navegador, en el Centro: 21 peatones, todos con persona, y 16 tipologías en los sectores cargados.
+- **Qué sigue:**
+  - llevar las tipologías al craqueo (`rellenar.py`), para que el frente, el fondo y los pisos de cada lote salgan de la tipología de su comuna;
+  - que la rutina mueva a la gente por la hora (al trabajo en la mañana, al parque en la tarde);
+  - más detalles por tipología: los balcones, las rejas y el local con su cortina.
+
 ## 1-dic-2026 · 0.9.0 «La ciudad con cuerpo» · el Claude central (al mando, con las tareas de Eón)
 - **El autor jugó la 0.8.0 y pidió:**
   - los edificios con física («quise aterrizar en un edificio … caí dentro de ellos»);
