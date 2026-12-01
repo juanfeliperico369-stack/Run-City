@@ -42,6 +42,7 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
     - el cuerpo claro con costillas, la ojiva en punta y su «ojo»;
     - sin el nombre de la empresa.
   - **El Palacio de la Cultura reconocible:** su fachada ajedrezada (una placa negra en cada casilla alterna de 3 × 3 m sobre el volumen blanco), en vez de las franjas.
+  - **El Palacio Nacional reconocible:** el modelo de su huella (`galeria_carabobo`) se veía desde el aire como un techo marrón con una caja encima. Ahora es el bloque crema de cinco pisos, con la arcada de la planta baja, filas de ventanas en las cuatro fachadas, la azotea clara y la gran claraboya del patio central.
   - **Más vida:** hasta 40 peatones (54 en calidad alta) y 16 carros, contra 10 y 6 de antes. La gente va en una malla instanciada, así que no suma llamadas de dibujo.
   - **El viaducto del Transporte Público:**
     - las seis estaciones elevadas que ya estaban flotaban sueltas, sin el viaducto que las une;
@@ -65,7 +66,6 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - **El relleno:** que las manzanas del Centro queden pegadas y alineadas a la calle (`rellenar.py`).
   - **Los otros hitos con su silueta real:**
     - la Catedral Metropolitana, de ladrillo y con dos torres;
-    - el Palacio Nacional, que hoy usa el modelo de la galería de Carabobo;
     - el Parque de las Luces y las estaciones con su techo curvo.
   - **Los PR de Eón** (en el buzón de hoy).
   - **La ruta 2:** el aeropuerto de Rionegro y el valle entero.

@@ -442,19 +442,37 @@ export const HITOS = {
   },
   basilica_candelaria(ancho = 64, fondo = 25) { return HITOS.parque_berrio(ancho, fondo); },
   galeria_carabobo(ancho = 82, fondo = 42) {
-    const m = new Malla(), crema = '#efe2c8', ocre = '#c88c52', teja = '#9e472d', arco = '#ffd88a';
-    /* Palacio neorrománico crema/ocre sobre Carabobo (OBB Overture 81,7 × 41,7 m, alto 24 m) */
-    m.caja(0, 11.5, 0, ancho, 23, fondo, crema);
-    m.caja(0, 23.6, 0, ancho + 1.4, 1.2, fondo + 1.4, teja);
-    m.caja(0, 12.2, 0, ancho + 0.5, 1.0, fondo + 0.5, ocre);
-    /* cuerpo central elevado y dos pisos de arcadas repetidas hacia Carabobo (-Z) */
-    m.caja(0, 25.4, 0, ancho * 0.36, 3.2, fondo * 0.48, ocre);
-    for (let i = -5; i <= 5; i++) {
-      m.caja(i * 6.8, 5.2, -fondo / 2 - 0.14, 3.6, 5.6, 0.24, arco, 0.55);
-      m.caja(i * 6.8, 16.8, -fondo / 2 - 0.14, 3.2, 5.2, 0.24, '#3a4957', 0.3);
+    /* el Palacio Nacional sobre Carabobo (1‑dic: que se reconozca): el bloque neorrománico crema de cinco pisos que ocupa la
+       manzana (la huella de Overture, 81,7 × 41,7 m, y 24 m de alto), con la arcada de la planta baja, filas de ventanas de arco en
+       las cuatro fachadas, la cornisa y, arriba, la azotea clara con la gran claraboya del patio central, que es como se ve desde el
+       aire. Las ventanas son cuadros planos (2 triángulos) para no pasar del presupuesto */
+    const m = new Malla(), crema = '#ecdfc4', ocre = '#c9a274', cornisa = '#d8c6a3', azotea = '#b9b4aa', vidrio = '#8fb3c4', vano = '#3a4957', arco = '#ffd88a';
+    const H = 24, hx = ancho / 2, hz = fondo / 2;
+    m.caja(0, H / 2, 0, ancho, H, fondo, crema);
+    m.caja(0, 6.1, 0, ancho + 0.4, 0.7, fondo + 0.4, ocre);            // la imposta sobre la arcada
+    m.caja(0, H + 0.4, 0, ancho + 1.2, 0.8, fondo + 1.2, cornisa);     // la cornisa
+    m.caja(0, H + 0.85, 0, ancho - 0.6, 0.1, fondo - 0.6, azotea);     // la azotea clara
+    m.caja(0, H + 1.6, 0, ancho * 0.46, 1.4, fondo * 0.5, vidrio, 0.12); // la claraboya del patio central
+    m.caja(0, H + 2.5, 0, ancho * 0.2, 0.6, fondo * 0.5, '#e6e9eb');   // su lomo
+    /* los vanos: un cuadro plano por ventana, a 5 cm de la fachada; la planta baja, arcos altos (de noche brillan las vitrinas) */
+    const ventana = (u, y, w, h, cara, color, em = 0) => {
+      const a = w / 2, b = h / 2;
+      if (cara === 'S') m.quad([u + a, y - b, -hz - 0.05], [u - a, y - b, -hz - 0.05], [u - a, y + b, -hz - 0.05], [u + a, y + b, -hz - 0.05], color, em);
+      else if (cara === 'N') m.quad([u - a, y - b, hz + 0.05], [u + a, y - b, hz + 0.05], [u + a, y + b, hz + 0.05], [u - a, y + b, hz + 0.05], color, em);
+      else if (cara === 'E') m.quad([hx + 0.05, y - b, u + a], [hx + 0.05, y - b, u - a], [hx + 0.05, y + b, u - a], [hx + 0.05, y + b, u + a], color, em);
+      else m.quad([-hx - 0.05, y - b, u - a], [-hx - 0.05, y - b, u + a], [-hx - 0.05, y + b, u + a], [-hx - 0.05, y + b, u - a], color, em);
+    };
+    for (const [cara, largo] of [['S', ancho], ['N', ancho], ['E', fondo], ['W', fondo]]) {
+      const n = Math.max(3, Math.floor(largo / 5.2)), paso = largo / n;
+      for (let k = 0; k < n; k++) {
+        const u = -largo / 2 + paso * (k + 0.5);
+        ventana(u, 3.1, paso * 0.62, 5.2, cara, arco, 0.55);             // la arcada de la planta baja
+        for (const y of [9.2, 13.0, 16.8, 20.6]) ventana(u, y, paso * 0.42, 2.3, cara, vano, 0.2);
+      }
     }
     return m;
   },
+
   teatro_la_playa(ancho = 60, fondo = 35) {
     const m = new Malla(), concreto = '#d8d4cc', ladrillo = '#b85c3e', marquesina = '#0e6378', luz = '#ffd88a';
     /* volumen moderno con marquesina saliente y plazoleta arbolada (OBB Overture 60,1 × 35,0 m, alto 14 m) */
