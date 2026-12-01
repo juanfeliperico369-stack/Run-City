@@ -475,7 +475,7 @@ async function iniciar() {
       if(!pausado)vida.paso(Math.min(dtReal,0.05),{x:p.x,z:p.z,velocidad:jugador.e.velocidad});
       if(!pausado)trenes.paso(Math.min(dtReal,0.05),{x:p.x,z:p.z});
       /* la gente con vida propia (1‑dic): al pasar cerca de alguien, dice su frase (cada persona una vez, y una cada 6 s) */
-      if(!pausado&&cine.cercana&&(saludo.t-=Math.min(dtReal,.1))<=0){saludo.t=.5;const q=cine.cercana({x:p.x,z:p.z},3.4);if(q&&!saludo.ya.has(q.persona.semilla)){saludo.ya.add(q.persona.semilla);saludo.t=6;hud.avisar('💬 '+q.persona.nombre+', '+q.persona.oficio+': «'+q.persona.frase+'»');}}
+      if(!pausado&&cine.cercana&&(saludo.t-=Math.min(dtReal,.1))<=0){saludo.t=.5;const q=cine.cercana({x:p.x,z:p.z},3.4);if(q&&!saludo.ya.has(q.persona.semilla)){saludo.ya.add(q.persona.semilla);saludo.t=6;hud.avisar('💬 '+q.persona.nombre+', '+q.persona.oficio+' ('+cine.haciendo(q.persona)+'): «'+q.persona.frase+'»');}}
       vegetacion.paso(Math.min(dtReal, 0.05), { x: p.x, z: p.z });
       if ((tVida -= Math.min(dtReal, 0.1)) <= 0) { tVida = 3; repartirVida(p.x, p.z); }
       if(!pausado)mundo.animar(Math.min(dtReal,.1));

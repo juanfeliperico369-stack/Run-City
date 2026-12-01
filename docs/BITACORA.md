@@ -2,6 +2,11 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 1-dic-2026 · La rutina de la gente y el relevo del 2‑dic · el Claude central
+- **La rutina por la hora:** `cine.js` (`_quienSale`). De noche, de las 21 a las 5, casi solo sale a la calle quien tiene algo tarde en su rutina: el artista que pinta, el hincha, el domiciliario o el turista que baila. Al hablar, cada persona cuenta qué está haciendo a esa hora: «💬 nombre, oficio (lo que hace): «…»».
+- **`docs/RELEVO-2DIC.md`:** la ruta 2 paso a paso (el aeropuerto de Rionegro con el parche del Motor del Valle 1.3.3 y el valle entero por tandas de comunas, con las tipologías en `rellenar.py`), lo demás de la F3 y el prompt del Claude central de mañana. `CLAUDE.md` lo apunta como el relevo vigente.
+- **Qué se probó:** `node juego/pruebas/todo.mjs --sin-navegador` en verde.
+
 ## 1-dic-2026 · 0.9.1 «La ciudad que se hace sola» · el Claude central
 - **La idea del autor:** que lo genérico (fuera de las zonas que se diseñan fieles) se haga solo con reglas: la topografía, las alturas, los anchos y la cantidad de casas y edificios, con 20 diseños típicos y reconocibles según la comuna; y que la gente tenga vida propia, con 20 personalidades que se combinan.
 - **Qué cambió:**
