@@ -41,6 +41,7 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
     - 175 m hasta la punta, como la real;
     - el cuerpo claro con costillas, la ojiva en punta y su «ojo»;
     - sin el nombre de la empresa.
+  - **El Palacio de la Cultura reconocible:** su fachada ajedrezada (una placa negra en cada casilla alterna de 3 × 3 m sobre el volumen blanco), en vez de las franjas.
   - **Más vida:** hasta 40 peatones (54 en calidad alta) y 16 carros, contra 10 y 6 de antes. La gente va en una malla instanciada, así que no suma llamadas de dibujo.
   - **El viaducto del Transporte Público:**
     - las seis estaciones elevadas que ya estaban flotaban sueltas, sin el viaducto que las une;
@@ -63,7 +64,6 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - **Las calles:** los anchos de los peatonales (Carabobo y Junín) y los andenes hasta las fachadas salen del craqueo (`craquear.py`).
   - **El relleno:** que las manzanas del Centro queden pegadas y alineadas a la calle (`rellenar.py`).
   - **Los otros hitos con su silueta real:**
-    - el Palacio de la Cultura, ajedrezado;
     - la Catedral Metropolitana, de ladrillo y con dos torres;
     - el Palacio Nacional, que hoy usa el modelo de la galería de Carabobo;
     - el Parque de las Luces y las estaciones con su techo curvo.

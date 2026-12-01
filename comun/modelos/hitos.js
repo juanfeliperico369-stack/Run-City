@@ -255,7 +255,14 @@ export const HITOS = {
   },
   palacio_cultura(ancho = 46, fondo = 34) {
     const m = new Malla(), negro = '#23282e', blanco = '#f3efe6', cupula = '#5c6670';
-    for (let i = 0; i < 7; i++) m.caja(0, 1.5 + i * 3, 0, ancho, 3, fondo, i % 2 ? negro : blanco);
+    /* el ajedrezado que lo hace reconocible (1‑dic): el volumen blanco y, en sus cuatro fachadas, una placa negra en cada casilla
+       alterna de 3 × 3 m (siete hileras hasta la cornisa) */
+    m.caja(0, 10.5, 0, ancho, 21, fondo, blanco);
+    for (let i = 0; i < 7; i++) {
+      const y = 1.5 + i * 3;
+      for (let x = -ancho / 2 + 1.5, j = 0; x < ancho / 2; x += 3, j++) if ((i + j) % 2) for (const sz of [-1, 1]) m.caja(x, y, sz * (fondo / 2 + 0.06), 3, 3, 0.12, negro);
+      for (let z = -fondo / 2 + 1.5, j = 0; z < fondo / 2; z += 3, j++) if ((i + j) % 2) for (const sx of [-1, 1]) m.caja(sx * (ancho / 2 + 0.06), y, z, 0.12, 3, 3, negro);
+    }
     /* arcos iluminados en fachada frontal (-Z) */
     for (let i = -3; i <= 3; i++) m.caja(i * 5.2, 4.5, -fondo / 2 - 0.15, 2.4, 4.2, 0.2, '#ffd88a', 0.72);
     m.caja(0, 22.6, 0, ancho + 1.2, 1.2, fondo + 1.2, negro);
