@@ -286,22 +286,44 @@ export const HITOS = {
     return m;
   },
   catedral_bolivar(ancho = 44, fondo = 58) {
-    const m = new Malla(), ladrillo = '#c15c3d', oscuro = '#9a4329', piedra = '#dfd6c7';
-    m.caja(0, 1.2, 0, ancho + 2, 2.4, fondo + 2, piedra);
-    m.caja(0, 11, 4, ancho * 0.72, 19, fondo * 0.78, ladrillo);
-    m.caja(0, 21, 4, ancho * 0.44, 5, fondo * 0.74, oscuro);
-    /* dos torres simétricas frontales de ladrillo paisa */
+    /* la Catedral Metropolitana frente al Parque Bolívar (1‑dic: que se reconozca): la gran basílica neorrománica de ladrillo, en
+       cruz latina (la huella de Overture, ~63 × 98 m): la nave alta con su techo a dos aguas, las naves laterales más bajas, el
+       crucero, la cúpula sobre el cruce con su tambor y su linterna, y la fachada hacia el parque (−Z) con dos torres de
+       campanario de ~60 m, su portada y su rosetón. Sin letreros */
+    const m = new Malla(), ladrillo = '#b8573a', oscuro = '#8f3f28', piedra = '#dcd2c2', techo = '#5d5e60', vano = '#2f2a28';
+    const L = fondo * 0.9, zF = -L / 2, nw = Math.min(ancho * 0.42, 24), hn = 24, aw = Math.min(ancho * 0.22, 12), ha = 13;
+    m.caja(0, 0.8, 0, ancho * 0.95, 1.6, L + 2, piedra);                                   // el zócalo de piedra
+    m.caja(0, hn / 2, 4, nw, hn, L - 8, ladrillo);                                          // la nave central
+    for (const sx of [-1, 1]) m.caja(sx * (nw / 2 + aw / 2), ha / 2, 6, aw, ha, L - 14, ladrillo);   // las naves laterales
+    /* los techos a dos aguas (un prisma: dos faldones y los dos hastiales) */
+    const dosAguas = (x0, x1, z0, z1, y, alto, col) => { const xm = (x0 + x1) / 2, yc = y + alto;
+      m.quad([x0, y, z0], [xm, yc, z0], [xm, yc, z1], [x0, y, z1], col); m.quad([xm, yc, z0], [x1, y, z0], [x1, y, z1], [xm, yc, z1], col);
+      m.tri([x0, y, z0], [x1, y, z0], [xm, yc, z0], ladrillo); m.tri([x1, y, z1], [x0, y, z1], [xm, yc, z1], ladrillo); };
+    dosAguas(-nw / 2 - 0.6, nw / 2 + 0.6, zF + 8, L / 2, hn, 7, techo);
+    for (const sx of [-1, 1]) m.caja(sx * (nw / 2 + aw / 2), ha + 0.4, 6, aw + 0.8, 0.8, L - 13, techo);
+    /* el crucero (a lo ancho, en la mitad de atrás) con su techo */
+    const zc = L * 0.18, cd = Math.min(fondo * 0.2, 18);
+    m.caja(0, hn / 2, zc, ancho * 0.94, hn, cd, ladrillo);
+    m.en(0, 0, zc, Math.PI / 2, 0, 0, 1, 1, 1, q => { const a = ancho * 0.47 + 0.6, b = cd / 2 + 0.6; q.quad([-b, hn, -a], [0, hn + 7, -a], [0, hn + 7, a], [-b, hn, a], techo); q.quad([0, hn + 7, -a], [b, hn, -a], [b, hn, a], [0, hn + 7, a], techo); });
+    /* la cúpula sobre el cruce: el tambor octogonal, la media naranja y la linterna */
+    m.cilindro(0, hn + 2, zc, 9, 9, 8, ladrillo);
+    m.domo(0, hn + 11, zc, 9.2, 8, 4, techo);
+    m.cilindro(0, hn + 19.5, zc, 1.8, 4, 8, piedra);
+    m.cilindro(0, hn + 23.5, zc, 2.1, 2.4, 8, techo, 0, 0.1);
+    /* la fachada al parque: las dos torres de campanario, la portada y el rosetón */
     for (const sx of [-1, 1]) {
-      const tx = sx * (ancho * 0.32), tz = -fondo * 0.34;
-      m.caja(tx, 16, tz, 11, 30, 11, ladrillo);
-      m.caja(tx, 25, tz - 5.6, 4.2, 5.5, 0.3, '#ffd88a', 0.65);
-      m.cilindro(tx, 31, tz, 6.2, 6.5, 4, oscuro, 0, 0.3);
+      const tx = sx * (nw / 2 + 4.5), tz = zF + 5.5;
+      m.caja(tx, 24, tz, 10, 48, 10, ladrillo);
+      m.caja(tx, 48.6, tz, 11, 1.2, 11, piedra);
+      for (const [fx, fz] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) m.caja(tx + fx * 5.06, 42, tz + fz * 5.06, fz ? 3.2 : 0.12, 6.5, fz ? 0.12 : 3.2, vano);   // el campanario
+      m.cilindro(tx, 49.2, tz, 6.2, 12, 8, oscuro, 0, 0.25);                                 // el chapitel
     }
-    /* portada central y rosetón */
-    m.caja(0, 8, -fondo * 0.36, 14, 14, 4, oscuro);
-    m.en(0, 15.5, -fondo * 0.39, 0, Math.PI / 2, 0, 1, 1, 1, q => q.cilindro(0, -0.2, 0, 3.2, 0.4, 12, '#ffe6a8', 0.85));
+    m.caja(0, 14, zF + 4.5, nw, 28, 9, ladrillo);                                            // el hastial de la fachada
+    m.caja(0, 6.5, zF - 0.1, 9, 12, 0.3, vano);                                              // la portada
+    m.en(0, 19, zF - 0.2, 0, Math.PI / 2, 0, 1, 1, 1, q => q.cilindro(0, -0.2, 0, 3.4, 0.4, 12, '#ffe6a8', 0.6));   // el rosetón
     return m;
   },
+
   estacion_bicis(ancho = 16, fondo = 8) {
     const m = new Malla(), azul = '#3a86ff', verde = '#52b788', acero = '#d9e2ec';
     m.caja(0, 0.15, 0, ancho, 0.3, fondo, '#c9d1d9');
