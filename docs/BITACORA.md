@@ -46,6 +46,12 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - **La Catedral Metropolitana reconocible:** la basílica de ladrillo en cruz latina, del tamaño de su huella (~63 × 98 m). Tiene la nave alta a dos aguas, las naves laterales, el crucero, la cúpula con su tambor y su linterna, y la fachada al Parque Bolívar con dos torres de campanario de ~60 m, la portada y el rosetón.
   - **El Parque de las Luces reconocible:** antes era pasto y árboles. Ahora es la plaza dura con su bosque de postes blancos de luz de 24 m, en una retícula de 7,5 m dentro del polígono de OpenStreetMap (la plaza real tiene unos 300), y su luz brilla de noche. Va dentro de la malla de los edificios.
   - **Más vida:** hasta 40 peatones (54 en calidad alta) y 16 carros, contra 10 y 6 de antes. La gente va en una malla instanciada, así que no suma llamadas de dibujo.
+  - **La gente del valle por defecto:**
+    - sin `?cine=1` no había ni un peatón en el juego normal: la gente vivía dentro de la capa de cine;
+    - ahora `cine.js` tiene el modo `gente` (los peatones, los perros y las motas, sin la luz, el cielo ni el grano de cine), encendido en el valle;
+    - `?cine=1` sigue encendiendo la capa entera y `?cine=0` la apaga;
+    - la capa entera por defecto se descartó: medido en el Centro (calidad media), la memoria subía a 138 MB;
+    - con solo la gente: 41 a 42 llamadas de dibujo (tope 45), y 92 MB en baja y 96 MB en media.
   - **El viaducto del Transporte Público:**
     - las seis estaciones elevadas que ya estaban flotaban sueltas, sin el viaducto que las une;
     - `herramientas/rieles-valle.mjs` trae los ejes de OpenStreetMap que tiene El Metro (`MetroZero/src/data/rieles.js`): la línea A (8,5 km en el valle), la B (1,7 km) y el tranvía de Ayacucho (4,1 km), en `mundo/valle/ciudad/rieles.json`. Es la misma proyección, comprobada (z = 49 205,43 − y), y las estaciones caen a 1–17 m del eje;
@@ -64,6 +70,7 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - `centro-rendimiento.mjs baja maqueta`: 37 llamadas de dibujo (el tope es 45), 131 894 triángulos (menos que en la 0.8.0: el viaducto suma lo que quitan los edificios de debajo) y 91 MB;
   - `gps-ii-navegador.mjs`, `cielo-agua.mjs`, `navegador.mjs` y `centro-rendimiento.mjs`: los resultados van en el PR.
 - **Qué falta (para la próxima sesión):**
+  - **`juego/pruebas/valle.mjs` falla también en `main`** (no viene de esta versión): el piloto del acto 1 se queda a 3,3 m del sexto punto, en [14460, 25809]. Hay que revisar ese punto contra los edificios o los carros.
   - **Las calles:** los anchos de los peatonales (Carabobo y Junín) y los andenes hasta las fachadas salen del craqueo (`craquear.py`).
   - **El relleno:** que las manzanas del Centro queden pegadas y alineadas a la calle (`rellenar.py`).
   - **Los otros hitos con su silueta real:**

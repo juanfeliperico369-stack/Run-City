@@ -103,7 +103,11 @@ async function iniciar() {
   mundo.decoradoHasta = calidad === 'alta' ? Infinity : calidad === 'media' ? 140 : 70; mundo.sombraHasta = lado + 60;
   const indice = await mundo.iniciar();
   // Optativo hasta medir el presupuesto de Orbe II; no duplicar el ambiente por defecto.
-  const cine = new Cine({ render, escena, mundo, calidad, activo: new URLSearchParams(location.search).get('cine') === '1' });
+  /* la gente del valle (pedido del autor del 1‑dic: «el juego sigue sin muchos NPCs y las ciudades ... casi vacías»; sin la capa de
+     cine no había peatones): en el valle andan los peatones y los perros por defecto, sin la luz ni el cielo de cine (que pesan:
+     medido, la memoria subía a 138 MB); ?cine=1 enciende la capa entera y ?cine=0 la apaga toda */
+  const pideCine = new URLSearchParams(location.search).get('cine');
+  const cine = new Cine({ render, escena, mundo, calidad, activo: pideCine === '1', gente: pideCine !== '0' && mundoId === 'valle' });
   /* el valle: sin mar alrededor (el borde de la zona es tierra), sin el prólogo de Orbe y con su propio inicio (el Alto de Las Palmas) */
   const enValle = indice.tipo === 'valle';
   if (enValle && mundo.mar) mundo.mar.visible = false;

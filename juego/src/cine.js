@@ -54,13 +54,14 @@ function rutaSegura(m,a,b){
 }
 const tintes=['#ffffff','#e6d8c6','#bcccdc','#e8c9ad','#c5d9c4','#d9bac8'];
 export class Cine{
- constructor({render,escena,mundo,calidad='media',semilla=17,activo=true}){
-  Object.assign(this,{render,escena,mundo,calidad,activo});
+ constructor({render,escena,mundo,calidad='media',semilla=17,activo=true,gente=false}){
+  Object.assign(this,{render,escena,mundo,calidad,activo,gente});
   this.exposicionOriginal=render.toneMappingExposure;this.tonoOriginal=render.toneMapping;
   this.exposicion=1;this.cuenta={peatones:0,perros:0,reacciones:0,particulas:0};this.t=0;this.reloj=0;this.agentes=[];
   let s=semilla>>>0||1;this.azar=()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return(s>>>0)/4294967296;};
   this._m=new THREE.Matrix4();this._o=new THREE.Object3D();
-  if(!activo)return;
+  if(!activo&&!gente)return;   /* gente: solo los peatones, los perros y las motas, sin la luz ni el cielo de cine (1‑dic: el valle con vida por defecto) */
+  if(activo){
   this.grano={value:0};this.via=mundo.mat.via;
   this.prevCompile=this.via.onBeforeCompile;this.prevKey=this.via.customProgramCacheKey;
   const u=this.grano,prev=this.prevCompile,prevKey=this.prevKey;
@@ -85,11 +86,14 @@ export class Cine{
     ctx.putImageData(pix,0,0);this.originalFach=tex;this.fach=new THREE.CanvasTexture(c);for(const k of ['wrapS','wrapT','magFilter','minFilter','anisotropy','colorSpace','generateMipmaps','flipY'])this.fach[k]=tex[k];this.fach.repeat.copy(tex.repeat);this.fach.offset.copy(tex.offset);this.fach.needsUpdate=true;
     this.matsFach=[mundo.mat.edificio,mundo.mat.fantasma].filter(m=>m?.map===tex);for(const m of this.matsFach)m.map=this.fach;
   }
-  if(calidad==='baja')return;
+  }
+  if(activo&&calidad==='baja')return;
+  if(activo){
   const cielomat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{cenit:{value:new THREE.Color()},horizonte:{value:new THREE.Color()},sol:{value:new THREE.Vector3()},brillo:{value:0},tiempo:{value:0},noche:{value:0}},
    vertexShader:'varying vec3 vCielo; void main(){vCielo=normalize(position);vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.0);gl_Position=p;gl_Position.z=gl_Position.w;}',
    fragmentShader:'varying vec3 vCielo;uniform vec3 cenit,horizonte,sol;uniform float brillo,tiempo,noche;float nh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float nn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(nh(i),nh(i+vec2(1,0)),f.x),mix(nh(i+vec2(0,1)),nh(i+vec2(1,1)),f.x),f.y);}void main(){vec3 d=normalize(vCielo);float h=pow(clamp(d.y,0.0,1.0),0.62);vec3 c=mix(horizonte,cenit,h);float g=pow(max(0.0,dot(d,sol)),16.0)*brillo;c+=vec3(0.20,0.095,0.03)*g;if(d.y>0.06){vec2 uv=d.xz/(d.y+0.28)*1.5+vec2(tiempo*0.008,tiempo*0.003);float nube=nn(uv)*0.65+nn(uv*2.3+4.1)*0.35;float banda=smoothstep(0.54,0.82,nube)*smoothstep(0.06,0.28,d.y)*(1.0-smoothstep(0.75,0.98,d.y));vec3 colNube=mix(vec3(0.97,0.95,0.91)+vec3(0.18,0.08,0.02)*brillo,vec3(0.16,0.22,0.32),noche);c=mix(c,colNube,banda*mix(0.32,0.16,noche));}gl_FragColor=vec4(c,1.0);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'});
   this.cielo=new THREE.Mesh(new THREE.SphereGeometry(1,24,12),cielomat);this.cielo.name='cielo-cinematografico';this.cielo.renderOrder=-10;this.cielo.frustumCulled=false;this.cielo.scale.setScalar(1600);escena.add(this.cielo);
+  }
   /* la ciudad con gente (pedido del autor del 1‑dic: «el juego sigue sin muchos NPCs y las ciudades ... casi vacías»): van en una
      sola malla instanciada, así que más gente no suma llamadas de dibujo */
   this.maxHuman=calidad==='alta'?54:calidad==='baja'?24:40;this.maxDog=calidad==='alta'?8:calidad==='baja'?3:5;
@@ -130,16 +134,16 @@ export class Cine{
   }
  }
  paso(dt,p,amb,{bolsillo=false,menosMovimiento=false}={}){
-  if(!this.activo)return;
+  if(!this.activo&&!this.gente)return;
   const f=perfilCine(amb.hora,amb.lluvia,amb.neblina),original=bolsillo||this.calidad==='baja';
-  this.render.toneMapping=original?this.tonoOriginal:THREE.ACESFilmicToneMapping;
+  if(this.activo){this.render.toneMapping=original?this.tonoOriginal:THREE.ACESFilmicToneMapping;
   this.exposicion+=(f.exposicion-this.exposicion)*Math.min(1,Math.max(dt,.016)*1.5);
   this.render.toneMappingExposure=original?this.exposicionOriginal:this.exposicion;
-  this.grano.value=original?0:f.grano;
+  this.grano.value=original?0:f.grano;}
   if(!this.human)return;
-  this.human.visible=this.dog.visible=this.cielo.visible=!bolsillo;
-  if(amb.camara){this.cielo.position.copy(amb.camara.position);this.cielo.scale.setScalar(Math.min(1600,amb.camara.far*.8));}
-  const u=this.cielo.material.uniforms;u.cenit.value.copy(this.escena.background);u.horizonte.value.copy(this.escena.fog.color);u.sol.value.set(amb.dir.x,amb.dir.y,-amb.dir.z);u.brillo.value=(1-f.noche)*(1-amb.nubes)*(.35+.65*f.dorado);u.tiempo.value=menosMovimiento?0:this.t;u.noche.value=f.noche;
+  this.human.visible=this.dog.visible=!bolsillo;if(this.cielo)this.cielo.visible=!bolsillo;
+  if(amb.camara&&this.cielo){this.cielo.position.copy(amb.camara.position);this.cielo.scale.setScalar(Math.min(1600,amb.camara.far*.8));}
+  if(this.cielo){const u=this.cielo.material.uniforms;u.cenit.value.copy(this.escena.background);u.horizonte.value.copy(this.escena.fog.color);u.sol.value.set(amb.dir.x,amb.dir.y,-amb.dir.z);u.brillo.value=(1-f.noche)*(1-amb.nubes)*(.35+.65*f.dorado);u.tiempo.value=menosMovimiento?0:this.t;u.noche.value=f.noche;}
   this.motas.visible=!bolsillo&&!menosMovimiento&&amb.lluvia<.25;
   this.motas.material.color.setHex(f.noche>.45?0xffd875:0xf6d894);this.motas.material.opacity=f.noche>.45?.55:.35;
   if(bolsillo)return;
@@ -179,7 +183,7 @@ export class Cine{
   }
   attr.needsUpdate=true;this.motas.geometry.setDrawRange(0,n);this.cuenta.particulas=n;
  }
- estado(){return {...this.cuenta,activo:this.activo,exposicion:Math.round(this.exposicion*100)/100};}
+ estado(){return {...this.cuenta,activo:this.activo,gente:!!this.gente,exposicion:Math.round(this.exposicion*100)/100};}
  cerrar(){
    if(!this.activo)return;
    this.render.toneMapping=this.tonoOriginal;this.render.toneMappingExposure=this.exposicionOriginal;
