@@ -90,7 +90,9 @@ export class Cine{
    vertexShader:'varying vec3 vCielo; void main(){vCielo=normalize(position);vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.0);gl_Position=p;gl_Position.z=gl_Position.w;}',
    fragmentShader:'varying vec3 vCielo;uniform vec3 cenit,horizonte,sol;uniform float brillo,tiempo,noche;float nh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float nn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(nh(i),nh(i+vec2(1,0)),f.x),mix(nh(i+vec2(0,1)),nh(i+vec2(1,1)),f.x),f.y);}void main(){vec3 d=normalize(vCielo);float h=pow(clamp(d.y,0.0,1.0),0.62);vec3 c=mix(horizonte,cenit,h);float g=pow(max(0.0,dot(d,sol)),16.0)*brillo;c+=vec3(0.20,0.095,0.03)*g;if(d.y>0.06){vec2 uv=d.xz/(d.y+0.28)*1.5+vec2(tiempo*0.008,tiempo*0.003);float nube=nn(uv)*0.65+nn(uv*2.3+4.1)*0.35;float banda=smoothstep(0.54,0.82,nube)*smoothstep(0.06,0.28,d.y)*(1.0-smoothstep(0.75,0.98,d.y));vec3 colNube=mix(vec3(0.97,0.95,0.91)+vec3(0.18,0.08,0.02)*brillo,vec3(0.16,0.22,0.32),noche);c=mix(c,colNube,banda*mix(0.32,0.16,noche));}gl_FragColor=vec4(c,1.0);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'});
   this.cielo=new THREE.Mesh(new THREE.SphereGeometry(1,24,12),cielomat);this.cielo.name='cielo-cinematografico';this.cielo.renderOrder=-10;this.cielo.frustumCulled=false;this.cielo.scale.setScalar(1600);escena.add(this.cielo);
-  this.maxHuman=calidad==='alta'?18:10;this.maxDog=calidad==='alta'?6:3;
+  /* la ciudad con gente (pedido del autor del 1‑dic: «el juego sigue sin muchos NPCs y las ciudades ... casi vacías»): van en una
+     sola malla instanciada, así que más gente no suma llamadas de dibujo */
+  this.maxHuman=calidad==='alta'?54:calidad==='baja'?24:40;this.maxDog=calidad==='alta'?8:calidad==='baja'?3:5;
   const mat=new THREE.MeshLambertMaterial({vertexColors:true});
   this.tAnim={value:0};const relojAnim=this.tAnim;
   mat.onBeforeCompile=sh=>{

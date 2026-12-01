@@ -1,11 +1,11 @@
 {
  "motor": "Motor City 6 (motor-v6)",
- "commit": "90adb4c",
- "traido": "2026-11-29T15:50:45.141Z",
+ "commit": "48b19c5",
+ "traido": "2026-12-01T14:26:33.008Z",
  "three": "0.170.0",
  "archivos": {
   "src/camara.js": "b74e988055a1f0905e135fdd93934c7b1fb0345172c0163157ff9880a3a06e38",
-  "src/camara/camara.js": "7db65dd2c35d13825f5b6f4f1cb7529ee399a2a236f68729273cd199ada1e5bd",
+  "src/camara/camara.js": "f774d91895ed8b303880f89d2e5c38477991df47dd7d28cdfe7df0b341b875f2",
   "src/camara/geometria.js": "fd9a8b710fee4a1bf9d65cfb53a9c3385c1e19ae90dd511530f8ecd5d4eb94ec",
   "src/camara/three.js": "c6d660a86b285bb007d9eff5849b9546286d4c0d8de7924c3b95f3682452a981",
   "src/entrada/controles.js": "182b5316d78402f0b9584be6a88dd58184f4579f0022c50833313208c36e880d",

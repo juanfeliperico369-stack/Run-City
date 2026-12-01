@@ -96,7 +96,7 @@ async function iniciar() {
   /* F3: el arte del #49 en el valle: los modelos 3D en sus sitios reales (hitos-valle.json) y los colores de fachada de cada
      barrio (arte-barrios-valle.json), sin tocar el cielo */
   const [piezasValle, arteValle] = mundoId === 'valle' ? await Promise.all(['hitos-valle', 'arte-barrios-valle'].map(n => json(C + n + '.json').catch(() => null))) : [null, null];
-  const arteBarrios = arteValle ? Object.fromEntries(Object.entries(arteValle.barrios_centro || {}).map(([n, b]) => [n, (arteValle.familias_arquitectonicas || {})[b.familia]]).filter(([, f]) => f && Array.isArray(f.fachadas) && f.fachadas.length)) : null;
+  const arteBarrios = arteValle ? Object.fromEntries(Object.entries(arteValle.barrios_centro || {}).map(([n, b]) => [n, (arteValle.familias_arquitectonicas || {})[b.familia] && { ...arteValle.familias_arquitectonicas[b.familia], id: b.familia }]).filter(([, f]) => f && Array.isArray(f.fachadas) && f.fachadas.length)) : null;
   const mundo = new MundoOrbe({ escena, zonas, base: mundoId ? MUNDOS[mundoId].base : '../mundo/orbe/ciudad/', radio: radioMundo, piezas: piezasValle, arteBarrios });
   /* el detalle lejano según la calidad: el decorado hasta 140 m del sector en media y 70 en baja (en alta, todo), y la sombra solo de los sectores a menos de su alcance */
   mundo.decoradoHasta = calidad === 'alta' ? Infinity : calidad === 'media' ? 140 : 70; mundo.sombraHasta = lado + 60;
@@ -142,11 +142,11 @@ async function iniciar() {
   const aparcar = new Aparcar({ escena, mundo, jugador, guardado, mundoId: mundoId || 'orbe', boton: $('b-bajarse') });
   const trafico=new TraficoPrincipal({motor:motor.Trafico,escena,mundo,calidad,activo:!!mundoId&&new URLSearchParams(location.search).get('trafico')!=='0'});
   jugador.bloqueaMovimiento=(a,b,r)=>trafico.bloquea(a,b,r);
-  const terreno = { getHeight: (x, z) => mundo.superficie(x, -z, 999).h, getNormal: (x, z) => { const e = 1.5, hx = terreno.getHeight(x + e, z) - terreno.getHeight(x - e, z), hz = terreno.getHeight(x, z + e) - terreno.getHeight(x, z - e); return new THREE.Vector3(-hx, 2 * e, -hz).normalize(); } };
+  const terreno = { getHeight: (x, z) => mundo.superficie(x, -z, 999, true, false).h, getNormal: (x, z) => { const e = 1.5, hx = terreno.getHeight(x + e, z) - terreno.getHeight(x - e, z), hz = terreno.getHeight(x, z + e) - terreno.getHeight(x, z - e); return new THREE.Vector3(-hx, 2 * e, -hz).normalize(); } };
   const colisiones = [];
   /* la cámara única del § 5 del motor (Claude A) si la copia la trae; si no, la anterior del motor o la provisional */
   const s5 = motor.CamaraSeccion5;
-  const camara = s5 ? new CamaraSeccion5({ ...s5, camara3, terreno: (x, z) => mundo.superficie(x, z, 999).h, aspecto: innerWidth / innerHeight })
+  const camara = s5 ? new CamaraSeccion5({ ...s5, camara3, terreno: (x, z) => mundo.superficie(x, z, 999, true, false).h, aspecto: innerWidth / innerHeight })
     : motor.Camara ? new motor.Camara(camara3, { terreno, colisiones }) : new CamaraProvisional(camara3, { terreno, colisiones });
   /* § 5: base cenital y panorámica, mirando al norte al empezar. En vertical (celular parado) se ve poco a los lados:
      la cámara se aleja y abre el lente para que se vea la calle completa (y se recomienda girar el celular) */
@@ -244,6 +244,8 @@ async function iniciar() {
   const islaId = document.querySelector('meta[name="run-city-mundo"]')?.content || 'orbe', aquiId = enValle ? 'valle' : (mundoId || 'orbe');
   const ciudades = [{ id: islaId, nombre: 'Orbe', icono: '🏝', base: islaId === 'orbe' ? '../mundo/orbe/ciudad/' : MUNDOS[islaId].base }, { id: 'valle', nombre: 'Valle de Aburrá', icono: '⛰', base: MUNDOS.valle.base }];
   const gps = new GPS({indice,base:mundoId?MUNDOS[mundoId].base:'../mundo/orbe/ciudad/',hud,posicion:()=>[jugador.e.x,jugador.e.z],pausar,mundos:ciudades,mundoActual:aquiId===islaId||aquiId==='valle'?aquiId:islaId});
+  /* el radar (1‑dic) dibuja las calles de los sectores que el mundo ya tiene cargados cerca del repartidor */
+  gps.fuenteRadar = p => { const out = gps._radarTramos || (gps._radarTramos = []); out.length = 0; for (const s of mundo.datos.values()) { const T = s.tamano_m || 250, o = s.origen; if (!o || p[0] < o[0] - 200 || p[0] > o[0] + T + 200 || p[1] < o[1] - 200 || p[1] > o[1] + T + 200) continue; const v = s._vial || (s._vial = (s.tramos || []).filter(t => t.red === 'vial')); for (let k = 0; k < v.length; k++) out.push(v[k]); } return out; };
   gps.bloqueado=()=>enPortada||postal||bolsillo||carrera.activa||racha.activa||pausado;
   const entrarPostal = () => { postal = true; entrada.postal = true; hud.mostrar(false); document.body.classList.add('postal'); $('postal-salir').hidden = false; };
   const salirPostal = () => { postal = false; entrada.postal = false; $('postal-salir').hidden = true; document.body.classList.remove('postal'); hud.mostrar(true); abrirPausa(); };
@@ -428,7 +430,7 @@ async function iniciar() {
         /* § 5 panorámica: la cámara del motor llega a 46 m como máximo; el juego alarga su brazo según el acercamiento
            (de lejos ≈ 85 m, a media ≈ 50 m, cerca ≈ tercera persona) hasta que llegue la cámara nueva del motor */
         const b = camara.blanco, k = (vertical() ? 1.7 : 1.9) - 0.9 * camara.zoom * camara.zoom;
-        if (b) { camara3.position.sub(b).multiplyScalar(k).add(b); const hT = mundo.superficie(camara3.position.x, -camara3.position.z, 999).h; if (camara3.position.y < hT + 3) camara3.position.y = hT + 3; camara3.lookAt(b); }
+        if (b) { camara3.position.sub(b).multiplyScalar(k).add(b); const hT = mundo.superficie(camara3.position.x, -camara3.position.z, 999, true, false).h; if (camara3.position.y < hT + 3) camara3.position.y = hT + 3; camara3.lookAt(b); }
       } else carrera.camara(dtReal);
       ajustarLente();
       if (menosMovimiento && !s5) { camara3.fov = Math.min(camara3.fov, vertical() ? 66 : 48); camara3.updateProjectionMatrix(); }
@@ -474,7 +476,7 @@ async function iniciar() {
         Object.assign(camara2d, { top: alto / 2, bottom: -alto / 2, left: -alto * asp / 2, right: alto * asp / 2 });
         camara2d.position.set(p.x, p.y + 150, -p.z); camara2d.lookAt(p.x, p.y, -p.z); camara2d.updateProjectionMatrix();
       }
-      gps.paso(Math.min(dtReal,.1),[p.x,p.z],jugador.e.rumbo,!enPortada&&!postal&&!bolsillo&&!carrera.activa&&!racha.activa,pausado);
+      gps.paso(Math.min(dtReal,.1),[p.x,p.z],jugador.e.rumbo,!enPortada&&!postal&&!bolsillo&&!carrera.activa&&!racha.activa,pausado,camara.yaw);
       cine.paso(dtAmb, { x:p.x, z:p.z, velocidad:jugador.e.velocidad }, ambiente, { bolsillo, menosMovimiento });
       render.render(escena, bolsillo ? camara2d : camara3);
       const contextoRes=pausado||enPortada||postal||bolsillo||document.hidden?null:(carrera.activa?'carrera':(s5?camara.perspectivaActual:'libre'));

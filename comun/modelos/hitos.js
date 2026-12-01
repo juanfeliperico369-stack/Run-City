@@ -228,22 +228,29 @@ export const HITOS = {
     return m;
   },
   torre_aguja(ancho = 34, fondo = 24) {
-    const m = new Malla(), crema = '#eae7df', vidrio = '#26343f', podio = '#c2bcb0', luz = '#ffe6a8';
-    m.caja(0, 5, 0, ancho, 10, fondo, podio);
-    m.caja(0, 10.4, 0, ancho + 0.8, 0.8, fondo + 0.8, '#46525c');
-    /* cuerpo vertical con costillas y franjas acristaladas (emisivo cálido de noche) */
-    const w = ancho * 0.72, d = fondo * 0.64;
-    m.caja(0, 48, 0, w, 76, d, crema);
-    for (let y = 16; y <= 80; y += 8) m.caja(0, y, 0, w + 0.3, 2.6, d + 0.3, y % 16 === 0 ? '#ffd88a' : vidrio, y % 16 === 0 ? 0.55 : 0.25);
-    /* corona triangular en aguja (estrechamiento progresivo de 86 m a 118 m) */
-    for (let i = 0; i < 6; i++) {
-      const k = 1 - i * 0.145;
-      m.caja(0, 88.5 + i * 4.8, 0, w * k, 4.9, d * (0.94 - i * 0.08), i === 5 ? '#f5f2ea' : crema);
+    /* la torre del Centro (1‑dic): 175 m hasta la punta y 36 pisos, como la real. El podio de 12 m; el cuerpo claro de 116 m
+       con costillas verticales y franjas de vidrio oscuro; arriba, la aguja: las dos caras anchas suben rectas hasta 138 m y
+       se cierran en ojiva hasta la punta a 175 m, con el «ojo» (la ranura que la nombra) entre 148 y 163 m. Sin letras ni marcas */
+    const m = new Malla(), crema = '#ece9e1', costilla = '#f8f6f0', vidrio = '#2a3946', podio = '#bdb6a8', luz = '#ffe6a8';
+    const W = Math.min(ancho * 0.8, 27), D = Math.min(fondo * 0.74, 17), y0 = 12, y1 = 128, yR = 138, yP = 175;
+    m.caja(0, y0 / 2, 0, ancho, y0, fondo, podio);
+    m.caja(0, y0 + 0.4, 0, ancho + 0.8, 0.8, fondo + 0.8, '#46525c');
+    m.caja(0, (y0 + y1) / 2, 0, W, y1 - y0, D, crema);
+    /* el vidrio de las caras anchas y las costillas encima (cada 2,4 m) */
+    for (const sz of [-1, 1]) {
+      m.caja(0, (y0 + y1) / 2, sz * (D / 2 + 0.06), W - 1.2, y1 - y0 - 2, 0.12, vidrio, 0.12);
+      for (let x = -W / 2 + 0.6; x <= W / 2 - 0.5; x += 2.4) m.caja(x, (y0 + y1) / 2, sz * (D / 2 + 0.3), 0.6, y1 - y0, 0.5, costilla);
     }
-    /* óculo («ojo de la aguja») y faro superior */
-    m.en(0, 102, 0, 0, Math.PI / 2, 0, 1, 1, 1, q => q.cilindro(0, -d * 0.45, 0, 3.6, d * 0.9, 12, '#72b5d8', 0.85));
-    m.cilindro(0, 115, 0, 0.45, 9, 6, '#46525c');
-    m.ico(0, 124.2, 0, 0.9, luz, 1);
+    for (const sx of [-1, 1]) for (let z = -D / 2 + 1.5; z <= D / 2 - 1.4; z += 3) m.caja(sx * (W / 2 + 0.25), (y0 + y1) / 2, z, 0.5, y1 - y0, 0.5, costilla);
+    /* la aguja: un prisma con las caras anchas en punta (rectas hasta yR y luego se cierran en yP), un poco más delgado */
+    const d = D * 0.8, perfil = [[-W / 2, y1], [-W / 2, yR], [-W * 0.36, yR + (yP - yR) * 0.5], [-W * 0.15, yR + (yP - yR) * 0.8], [0, yP], [W * 0.15, yR + (yP - yR) * 0.8], [W * 0.36, yR + (yP - yR) * 0.5], [W / 2, yR], [W / 2, y1]];   /* la ojiva: sube recta y se cierra en punta, como una aguja */
+    for (const sz of [-1, 1]) for (let i = 1; i < perfil.length - 2; i++) m.tri([perfil[0][0], perfil[0][1], sz * d / 2], [perfil[i][0], perfil[i][1], sz * d / 2], [perfil[i + 1][0], perfil[i + 1][1], sz * d / 2], crema);
+    for (let i = 0; i < perfil.length - 1; i++) { const a = perfil[i], b = perfil[i + 1]; m.quad([a[0], a[1], -d / 2], [b[0], b[1], -d / 2], [b[0], b[1], d / 2], [a[0], a[1], d / 2], crema); }
+    /* el ojo de la aguja, en las dos caras (de noche brilla un poco) y el pararrayos con su luz */
+    for (const sz of [-1, 1]) m.caja(0, 156, sz * (d / 2 + 0.05), W * 0.13, 15, 0.1, '#1d2730', 0.08);
+    for (const sz of [-1, 1]) m.caja(0, y1 + 0.5, sz * (D / 2 + 0.1), W + 0.4, 1, 0.3, '#d9d5cc');
+    m.cilindro(0, yP - 1, 0, 0.3, 7, 6, '#46525c');
+    m.ico(0, yP + 6.4, 0, 0.7, luz, 1);
     return m;
   },
   palacio_cultura(ancho = 46, fondo = 34) {

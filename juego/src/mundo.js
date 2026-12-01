@@ -18,6 +18,26 @@ import { indexarSectores } from './indice-sectores.js';
 import { RegistroSectorial, dependenciasDirectas, nodosDisponibles } from './registro-sectorial.js';
 
 const Zs = z => -z;
+/* el valle con la cara de Medellín (pedido del autor del 1‑dic): el ladrillo a la vista manda (casas de ladera, torres de El
+   Poblado y Laureles, campus); en el Centro se mezcla con el pañete claro, el concreto y la piedra de los edificios viejos; las
+   bodegas, claras. Las azoteas son de concreto gris (las casas bajas siguen con su tejado de barro). El suelo de lo construido es
+   andén y patio de cemento, no pasto: el pasto queda en los parques, los separadores, El Poblado y la montaña */
+const MEDELLIN = {
+  centro: ['#b4573a', '#c2673f', '#a64b31', '#e8dfcf', '#d6cbb6', '#a5a29b', '#cfc6b4', '#b9694a', '#e2d2b4', '#9f4a30'],
+  ladrillo: ['#a84f32', '#b55a38', '#9c4a2f', '#c0653f', '#8f452c', '#b45f3c', '#d8c9b2', '#a9a49a', '#ad5535', '#c46c45'],
+  torres: ['#a3543a', '#b2603f', '#94492f', '#c27049', '#e6ded0', '#9d5637', '#ab5a3b'],
+  concreto: ['#c9c6bd', '#b3b0a8', '#d9d4c8', '#a64b31', '#bdb6a8', '#e4e0d6'],
+  bodega: ['#cfcac0', '#b9b4aa', '#a8a49b', '#d6d0c4']
+};
+const AZOTEAS = ['#8f8b84', '#9a958c', '#7f7b75', '#a39e94', '#86817a'];
+const FAMILIA_MED = { comercio_candelaria: 'centro', patrimonial_prado: 'centro', civico_concreto: 'concreto', ladrillo_ladera: 'ladrillo', ribera_rio: 'ladrillo', campus_verde: 'ladrillo', montana_palmas: 'ladrillo' };
+const BARRIOS_VERDES = new Set(['El Poblado', 'Altos del Poblado', 'Castropol', 'El Tesoro', 'Lalinde', 'Las Lomas No.1', 'Las Lomas No.2', 'Los Naranjos', 'San Lucas', 'Villa Carlota', 'Manila', 'Astorga', 'La Florida', 'Patio Bonito', 'Los Balsos No.1', 'Los Balsos No.2', 'Santa María de Los Ángeles', 'Cerro Nutibara', 'Universidad Nacional', 'Las Palmas']);
+const PAVIMENTO = [0.66, 0.63, 0.59];
+/* dentro() sin arreglos de por medio (la usa la superficie en cada cuadro) */
+export function dentroXZ(x, z, pol) { let r = false; for (let i = 0, j = pol.length - 1; i < pol.length; j = i++) { const a = pol[i], b = pol[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) r = !r; } return r; }
+/* la altura que se pisa en lo alto de un edificio, con las mismas reglas de comun/modelos/arquitectura.js: la azotea queda dentro
+   del pretil (0,9 m; 0,55 m en las bodegas) y la casa con tejado se pisa en el alero */
+export function techoPisable(o) { const H = o.altura_m, uso = o.uso || 'edificio', hp = o.huella, area = Math.abs(hp.reduce((s, p, i) => { const q = hp[(i + 1) % hp.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2, casa = (uso === 'casa' || (uso !== 'bodega' && H < 6.5)) && area <= 350; return o.base_m + H - (casa ? 0 : uso === 'bodega' ? 0.55 : 0.9); }
 export function dentro(p, pol) { let r = false; for (let i = 0, j = pol.length - 1; i < pol.length; j = i++) { const a = pol[i], b = pol[j]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) r = !r; } return r; }
 export function distSeg(p, a, b) { const dx = b[0] - a[0], dz = b[1] - a[1], l2 = dx * dx + dz * dz; let t = l2 ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / l2 : 0; t = Math.max(0, Math.min(1, t)); return { d: Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dz), t }; }
 const mezclar = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
@@ -203,7 +223,10 @@ export class MundoOrbe {
   enIsla(x, zs) { return this.denso ? !!(this.idx && this.idx.sectorEn(x, zs)) : dentro([x, zs], this.indice.costa); }
   /* el color del suelo: en lo rural, la vegetación del barrio; en lo urbano, el suelo del barrio con un 25 % de su
      vegetación (grama entre los edificios, no un piso pintado) */
-  _colorSuelo(zona, b) { return b && !b.rural ? mezclar(rgb(zona.via[2]), rgb(zona.escenario[0]), 0.25) : rgb(zona.escenario[0]); }
+  _colorSuelo(zona, b) {
+    if (this.denso && b && !b.rural && !BARRIOS_VERDES.has(b.nombre)) return mezclar(PAVIMENTO, rgb(zona.via[1]), 0.18);
+    return b && !b.rural ? mezclar(rgb(zona.via[2]), rgb(zona.escenario[0]), 0.25) : rgb(zona.escenario[0]);
+  }
   /* qué hay en el suelo en [x, z]: 'agua', 'edificio', 'anden' (a menos de 1,5 m de un edificio), 'via', 'arena', 'roca',
      'pasto' o 'tierra' (con su color); lo usa la vegetación en 3D para saber dónde crece el pasto y dónde hay flores */
   sueloEn(x, zs) {
@@ -235,7 +258,7 @@ export class MundoOrbe {
      encima: así no lo levanta de golpe la rampa de un puente ni la cinta de otra vía más alta que se le encima. Sin objetos
      por llamada: la usan el jugador, el tráfico, la gente y la cámara en cada cuadro. Con conVias = false da el relieve y los
      puentes (la pendiente que frena o empuja al jugador: el borde de la cinta, de 0,2 a 0,5 m, no es una subida) */
-  superficie(x, zs, y = Infinity, conVias = true) {
+  superficie(x, zs, y = Infinity, conVias = true, conTechos = true) {
     let h = this.altura(x, zs), puente = false;
     const celda = Math.floor(x / 40) * 1000 + Math.floor(zs / 40), lv = conVias ? this.rejVia.get(celda) : null;
     if (lv) for (let k = 0; k < lv.length; k++) {
@@ -251,7 +274,19 @@ export class MundoOrbe {
       const hd = p.ha + (p.hb - p.ha) * t + 0.12;
       if (hd > h && y >= hd - 1.8) { h = hd; puente = true; }
     }
-    return { h, puente };
+    /* los techos se pisan (pedido del autor del 1‑dic: con el jetpack «quise aterrizar en un edificio para ver la ciudad»): si
+       quien pisa viene por arriba (o está a 1 m o menos del techo), el suelo es la azotea o el alero. Solo cuando ya va por
+       encima del terreno: el tráfico y la gente, a ras del piso, no pagan nada. Sin objetos por llamada */
+    let techo = false;
+    if (conTechos && y !== Infinity && y > h + 1.2) {
+      const lo = this.rejObs.get(celda);
+      if (lo) for (let k = 0; k < lo.length; k++) {
+        const o = lo[k], t = o.techo ?? o.base + o.alto, c = o.caja;
+        if (t <= h || y < t - 1 || x < c[0] || x > c[2] || zs < c[1] || zs > c[3] || !dentroXZ(x, zs, o.huella)) continue;
+        h = t; techo = true;
+      }
+    }
+    return { h, puente, techo };
   }
   /* la calle de carros a nivel más cercana a un punto, entre los sectores cargados: [x, z] sobre su eje, o null si no hay a menos
      de r metros (el viaje del mapa, «🚀 Ir aquí», deja ahí al repartidor) */
@@ -321,7 +356,7 @@ export class MundoOrbe {
   resolver(x, zs, r, y = 0) {
     let px = x, pz = zs;
     for (const o of this._cerca(this.rejObs, x, zs, r + 2)) {
-      if (y > o.base + o.alto - 0.3) continue;
+      if (y > (o.techo ?? o.base + o.alto) - 0.3) continue;
       const pol = o.huella; let dentroP = dentro([px, pz], pol), mejor = null;
       for (let i = 0; i < pol.length; i++) { const a = pol[i], b = pol[(i + 1) % pol.length], { d, t } = distSeg([px, pz], a, b); if (!mejor || d < mejor.d) mejor = { d, a, b, t }; }
       if (!dentroP && mejor.d >= r) continue;
@@ -414,11 +449,12 @@ export class MundoOrbe {
     {
       const r = s.relieve, pos = new Float32Array(r.nx * r.nz * 3), col = new Float32Array(r.nx * r.nz * 3), idx = [];
       const arena = rgb('#f0d9a0'), fondo = rgb('#c8b68a'), roca = rgb('#8a8f96'), nieve = rgb('#f4f7fa');
+      const parquesS = this.denso ? (s.hitos || []).filter(h => h.tipo === 'parque' && h.poligono).map(h => h.poligono) : [];
       for (let j = 0; j < r.nz; j++) for (let i = 0; i < r.nx; i++) {
         const k = j * r.nx + i, x = s.origen[0] + i * 10, zs = s.origen[1] + j * 10, h = r.alturas_m[k];
         pos.set([x, h, Zs(zs)], k * 3);
         const zona = zonaDe(x, zs), b = this.barrioEn(x, zs);
-        let c = this._colorSuelo(zona, b);
+        let c = this.denso && parquesS.some(pol => dentroXZ(x, zs, pol)) ? mezclar(rgb(zona.escenario[0]), [0.36, 0.55, 0.3], 0.35) : this._colorSuelo(zona, b);
         const hx = r.alturas_m[Math.min(k + 1, r.alturas_m.length - 1)] - h, hz = r.alturas_m[Math.min(k + r.nx, r.alturas_m.length - 1)] - h, pend = Math.hypot(hx, hz) / 10;
         if (pend > 0.35) c = mezclar(c, roca, Math.min(1, (pend - 0.35) * 2));
         if (zona.id === 'zona_14' && h > 55) c = mezclar(c, nieve, Math.min(1, (h - 55) / 15));
@@ -492,12 +528,17 @@ export class MundoOrbe {
       const especiales = [];
       for (const o of s.objetos) {
         const caja = [Math.min(...o.huella.map(p => p[0])), Math.min(...o.huella.map(p => p[1])), Math.max(...o.huella.map(p => p[0])), Math.max(...o.huella.map(p => p[1]))];
-        this._agregar(this.rejObs, { huella: o.huella, base: o.base_m, alto: o.altura_m, caja, id: o.id }, caja[0], caja[1], caja[2], caja[3]);
+        this._agregar(this.rejObs, { huella: o.huella, base: o.base_m, alto: o.altura_m, techo: techoPisable(o), caja, id: o.id }, caja[0], caja[1], caja[2], caja[3]);
         if (o.hito && (HITOS[o.id] || this.piezasValle?.objetos[o.id] || o.id.startsWith('molino') || o.id.startsWith('hangar'))) { especiales.push(o); continue; }
         /* el deco tropical de Brisamar (Orbe II, O2‑B3): pañete en tonos pastel de mar y de fruta, con la azotea clara */
         const b0 = this.barrioEn(...o.huella[0]), zona = this.zonas.zonas[b0 ? b0.zona : 0], arteB = b0 && this.arteBarrios ? this.arteBarrios[b0.nombre] : null;
-        const opciones = o.estilo === 'deco_tropical' ? PASTEL : arteB ? arteB.fachadas : [zona.escenario[3], zona.via[1], zona.escenario[2], zona.via[3]], tinte = rgb(opciones[hash(o.id) % opciones.length]);
-        const techo = o.estilo === 'deco_tropical' ? rgb('#efe9dc') : arteB ? rgb(arteB.techo) : mezclar(rgb(zona.escenario[1]), [0.5, 0.5, 0.5], 0.3);
+        const opciones = o.estilo === 'deco_tropical' ? PASTEL : arteB ? arteB.fachadas : [zona.escenario[3], zona.via[1], zona.escenario[2], zona.via[3]];
+        let tinte = rgb(opciones[hash(o.id) % opciones.length]);
+        let techo = o.estilo === 'deco_tropical' ? rgb('#efe9dc') : arteB ? rgb(arteB.techo) : mezclar(rgb(zona.escenario[1]), [0.5, 0.5, 0.5], 0.3);
+        if (this.denso) {
+          const fam = o.uso === 'bodega' ? 'bodega' : b0 && BARRIOS_VERDES.has(b0.nombre) ? 'torres' : (arteB && FAMILIA_MED[arteB.id]) || (b0 && b0.zona === 0 ? 'centro' : 'ladrillo');
+          const P = MEDELLIN[fam], hh = hash(o.id); tinte = rgb(P[hh % P.length]); techo = rgb(AZOTEAS[(hh >>> 5) % AZOTEAS.length]);
+        }
         const suelo = (x, z) => (this.datos.has(this.idSector(x, z)) ? this.altura(x, z) : o.base_m);
         /* en la ciudad densa del valle (F3, hasta 1000 edificios por sector) los detalles (vanos, toldos, avisos, tanques) van
            solo en los edificios de 400 m² o más; los demás quedan con su volumen por bandas, que es lo que se ve de lejos */

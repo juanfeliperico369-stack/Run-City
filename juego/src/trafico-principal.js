@@ -24,7 +24,7 @@ export function ampliarRedRecta(red,sectores){
 }
 export class TraficoPrincipal{
  constructor({motor,escena,mundo,calidad='media',activo=true}){
-  this.api=motor;this.mundo=mundo;this.activo=!!(activo&&motor);this.red={nodos:new Map(),carriles:new Map()};this.tope=calidad==='baja'?3:6;this.actual={actores:[],cruces:0};this.visual={visibles:0,lotes:0};this.cuenta=0;this.bloqueos=0;this.cargados=-1;this.t=0;this.proximo=0;this.fin=new Map();
+  this.api=motor;this.mundo=mundo;this.activo=!!(activo&&motor);this.red={nodos:new Map(),carriles:new Map()};this.tope=calidad==='baja'?8:16;/* 1‑dic: más carros en la calle (el autor: «las ciudades ... casi vacías») */this.actual={actores:[],cruces:0};this.visual={visibles:0,lotes:0};this.cuenta=0;this.bloqueos=0;this.cargados=-1;this.t=0;this.proximo=0;this.fin=new Map();
   if(this.activo){this.sim=new motor.RedTrafico(this.red,{maxActores:this.tope,limite:7});this.capa=new motor.CapaTrafico({tope:this.tope,marco:new motor.MarcoTerritorial({norteCorrecto:true})});escena.add(this.capa.raiz);}
  }
  cuerpo(p,radio=.45){return {x:p.x,y:p.y,z:p.z,radio,alto:radio>1?2.3:1.72};}
@@ -50,7 +50,7 @@ export class TraficoPrincipal{
   if(this.cargados!==this.mundo.datos.size){this.cargados=this.mundo.datos.size;ampliarRedRecta(this.red,[...this.mundo.datos.values()]);}
   for(const a of this.actual.actores)if(a.terminado){if(!this.fin.has(a.id))this.fin.set(a.id,this.t);if(this.t-this.fin.get(a.id)>2||Math.hypot(a.x-p.x,a.z-p.z)>180){this.sim.quitar(a.id);this.fin.delete(a.id);}}
   this.actual=this.sim.estado();
-  if(this.t>=this.proximo){this.proximo=this.t+1.5;if(this.actual.actores.length<this.tope)this._alta(p,radio);}
+  if(this.t>=this.proximo){this.proximo=this.t+(this.actual.actores.length<this.tope/2?.45:1.1);if(this.actual.actores.length<this.tope)this._alta(p,radio);}
   this.actual=this.api.pasoProtegidoJugador(this.sim,dt,this.cuerpo(p,radio),{verde:(id,a,c)=>{const n=this.red.nodos.get(id);if(n?.cruce!=='semaforo')return true;const fase=(this.t+(n.posicion[0]*7+n.posicion[1]*3)%12.4)%12.4;return fase<6.5;}});
  }
  dibujar(p,noche){
