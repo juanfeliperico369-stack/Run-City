@@ -1,0 +1,12 @@
+# Mandato de ejecución F3 — Eón
+El autor ordenó reconstruir Caldas–Barbosa y los dos aeropuertos, reutilizar datos de EnCicla, El Metro y Turno Cero, evitar arte genérico sin identidad y mantener fidelidad. Directiva completa en docs/valle/F3-DOCUMENTO-MAESTRO.md; contrato versionado en mundo/valle/contrato-territorial-f3.json.
+
+## Ronda inmediata: entregables verificables
+- Claude A: convertir el territorio municipal inventariado en sectores 250m canónicos, conservar máscara municipal, relieves, capas y soberanía vial; separar extensión Rionegro, nunca considerar el raster fuera de la AMVA como reconstrucción de aeropuerto. Manifestar la transformación de la rama #48 de 500m al marco absoluto de #50. B-R1 y paquete RCS1 sin duplicar escena.
+- Claude B: adoptar el marco y navegación de #50; unir #53 tras CI; viaje Orbe→terminal pública de Rionegro→Las Palmas→Medellín y retorno. Olaya: conexión urbana y zona pública, no simular procedimientos aeroportuarios reales. No duplicar narrativa del acto 1. 
+- Antigravity: dos kits hero diferenciados, JMC y Olaya, con referencias públicas exteriores, huella, volúmenes y ambiente; además 10 familias urbanas/rurales con 24 módulos fachada/cubierta, 16 edificios, 12 mobiliarios, 10 especies/variantes visuales de vegetación y 8 módulos infraestructura. Variantes deterministas, LOD, instancing; arte sin logos ajenos ni planos operativos. Cada asset: id, referencia/licencia, escala, anclaje, coste y captura. Usar materiales y tipologías locales sin cambiar huellas reales.
+- Codex: ejecutar inventario, convertir fuentes fijadas en 250m con streaming y lotes; fuentes oficiales de Oriente faltantes, registrar licencia, fecha y precisión; rutas y costuras; preservar el corredor Caldas–Barbosa. 
+- Eón: cotejo de geometría, auditoría de componentes y cobertura, integración y pruebas. #54 ya pasó: 89 tramos publicados coinciden; 6,370.683 m de 111 tramos excluidos, fuente completa 10,650.94 m. #55: 45 vías de tipo 5 en corredor real, 16,531.84 m de geometría candidata; no afirmar navegación sin niveles/cruces. #52: cuatro escenarios 29–33 draw calls P95. 
+- Autor: prueba física; F2 congelada en release/f2-qa-20261129. El recorrido largo de base pasó; repetición exacta de #51 continúa al registrar esta nota. No declarar main fusionado.
+
+Reglas de coordinación: PR independientes, sin force push a ramas ajenas, un dueño por archivo, avisos de dependencias y evidencia de cada SHA. Sin promesa de que agentes externos hayan aceptado la asignación. 

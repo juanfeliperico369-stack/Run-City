@@ -1,0 +1,505 @@
+{
+  "version": 1,
+  "fecha": "2026-11-29",
+  "politica": "Hitos obligatorios incluso fuera de zonas hero; alias neutros para establecimientos privados, Coltejer por nombre histórico explícito; no logos, patrocinio ni reproducción de señalética de marca. Universidades por nombre descriptivo y arquitectura pública; sin afirmar afiliación. Coordenadas de fichas previas requieren cotejo; pendientes sin punto inventado.",
+  "fuentes": {
+    "metro": "https://www.metrodemedellin.gov.co/usuarios/sistema-integrado/",
+    "encicla": "https://encicla.metropol.gov.co/sistema/",
+    "encicla_censo": "https://www.metropol.gov.co/Paginas/Noticias/con-mas-de-22-millones-de-viajes-y-156-estaciones-encicla-celebra-sus-15-anos.aspx",
+    "skate": "https://www.inder.gov.co/noticias/la-alcaldia-de-medellin-intervino-11-escenarios-de-skate-para-fortalecer-la-practica-deportiva-urbana/",
+    "agua": "https://www.metropol.gov.co/area-metropolitana/Pages/Agua/Sidebar/Redrio.aspx",
+    "quebradas": "https://www.metropol.gov.co/area-metropolitana/Pages/Agua/Sidebar/Plan_quebradas.aspx",
+    "rio_parque": "https://www.medellin.gov.co/es/proyectos/mantenimiento-del-espacio-publico-y-soterrado-de-parques-del-rio/",
+    "epm": "https://www.epm.com.co/institucional/puertas-abiertas-epm/",
+    "estadio": "https://www.medellin.gov.co/es/sala-de-prensa/noticias/finaliza-el-desmonte-de-la-cubierta-del-estadio-atanasio-girardot-y-se-prepara-licitacion-para-su-modernizacion/",
+    "coltejer": "https://www.medellin.gov.co/es/sala-de-prensa/noticias/el-edificio-coltejer-la-aguja-que-acaricia-las-nubes-de-medellin/",
+    "puentes": "https://www.medellin.gov.co/es/secretaria-infraestructura-fisica/que-hace/",
+    "oriente": "https://tuneloriente.com/quienes-somos/",
+    "combustible": "https://geo.upme.gov.co/server/rest/services/Capas_Hidrocarburos/estaciones_servicio/MapServer/6",
+    "udea": "https://www.udea.edu.co/",
+    "unal": "https://medellin.unal.edu.co/la-sede/campus-y-ubicacion",
+    "upb": "https://upb.edu.co/universidad/nuestro-campus/campus-medellin",
+    "eafit": "https://www.eafit.edu.co/campus",
+    "itm": "https://www.itm.edu.co/sedes/"
+  },
+  "alias": {
+    "edificio_epm": "Edificio Inteligente del Río",
+    "biblioteca_epm": "Biblioteca de las Luces",
+    "ruta_n": "Centro de Innovación del Norte",
+    "mamm": "Museo de Arte Moderno del Río"
+  },
+  "hero": [
+    "coltejer",
+    "edificio_epm",
+    "estadio_atanasio",
+    "alpujarra",
+    "palacio_cultura",
+    "plaza_botero",
+    "museo_antioquia",
+    "catedral_metropolitana",
+    "plaza_mayor",
+    "mamm",
+    "parque_explora",
+    "orquideorama",
+    "pueblito_paisa",
+    "pies_descalzos",
+    "parque_luces",
+    "teatro_metropolitano",
+    "edificio_carre",
+    "edificio_vasquez"
+  ],
+  "metro": {
+    "operativas": [
+      "A",
+      "B",
+      "T",
+      "H",
+      "J",
+      "K",
+      "L",
+      "M",
+      "P",
+      "1",
+      "2",
+      "O"
+    ],
+    "futuras_no_activar": [
+      "E",
+      "3"
+    ],
+    "estaciones_a": 21,
+    "estaciones_b": 7,
+    "regla": "cotejar inventario entero MetroZero y fuente oficial; incluir Madera y Santa Lucía; estaciones elevadas, a nivel, cables, conexiones y paradas según fuente. Sin teletransporte de línea a línea ni tren en carretera."
+  },
+  "encicla": {
+    "referencia_fecha": "2026-10-14",
+    "estaciones_referencia": 156,
+    "intercambios_referencia": 28,
+    "regla": "reusar catálogo del juego de bicicletas, cotejar individualmente ubicación, tipo y estado. El número de referencia no autoriza fabricar estaciones faltantes."
+  },
+  "agua": {
+    "eje": "Río Aburrá–Medellín Caldas–Barbosa",
+    "afluentes_prioritarios": [
+      "La Ayurá",
+      "La Doctora",
+      "La Iguaná",
+      "Santa Elena",
+      "La Presidenta",
+      "La García",
+      "La Miel",
+      "La López"
+    ],
+    "regla": "preservar cauce y red de drenaje; agua navegable sólo si diseño y fuente lo permiten; puentes, canales y túneles a su nivel real. No rellenar cauces ni dibujar agua sobre carreteras."
+  },
+  "pendientes": [
+    {
+      "id": "parques_del_rio",
+      "tipo": "parque",
+      "nombre": "Parques del Río",
+      "zona": "Centro",
+      "fuente": "rio_parque",
+      "estado": "requiere_geometria_y_cotejo",
+      "coordenadas": null,
+      "prioridad": "hero_o_hito_obligatorio"
+    },
+    {
+      "id": "museo_agua",
+      "tipo": "museo",
+      "nombre": "Museo del Agua",
+      "zona": "Parques del Río",
+      "fuente": "epm",
+      "estado": "requiere_geometria_y_cotejo",
+      "coordenadas": null,
+      "prioridad": "hero_o_hito_obligatorio"
+    },
+    {
+      "id": "puente_guayaquil",
+      "tipo": "puente",
+      "nombre": "Puente de Guayaquil",
+      "zona": "Centro",
+      "fuente": "puentes",
+      "estado": "requiere_geometria_y_cotejo",
+      "coordenadas": null,
+      "prioridad": "hero_o_hito_obligatorio"
+    },
+    {
+      "id": "puente_4_sur",
+      "tipo": "puente",
+      "nombre": "Puente de la calle 4 Sur",
+      "zona": "Poblado–Guayabal",
+      "fuente": "puentes",
+      "estado": "requiere_geometria_y_cotejo",
+      "coordenadas": null,
+      "prioridad": "hero_o_hito_obligatorio"
+    },
+    {
+      "id": "puente_madre_laura",
+      "tipo": "puente",
+      "nombre": "Puente Madre Laura",
+      "zona": "Castilla–Aranjuez",
+      "fuente": "puentes",
+      "estado": "requiere_geometria_y_cotejo",
+      "coordenadas": null,
+      "prioridad": "hero_o_hito_obligatorio"
+    },
+    {
+      "id": "puente_colombia",
+      "tipo": "puente",
+      "nombre": "Puente de Colombia",
+      "zona": "Medellín",
+      "fuente": "puentes",
+      "estado": "requiere_geometria_y_cotejo",
+      "coordenadas": null,
+      "prioridad": "hero_o_hito_obligatorio"
+    },
+    {
+      "id": "soterrado_rio",
+      "tipo": "tunel",
+      "nombre": "Soterrados de Parques del Río",
+      "zona": "Centro",
+      "fuente": "rio_parque",
+      "estado": "requiere_geometria_y_cotejo",
+      "coordenadas": null,
+      "prioridad": "hero_o_hito_obligatorio"
+    },
+    {
+      "id": "tunel_oriente",
+      "tipo": "tunel",
+      "nombre": "Túnel de Oriente",
+      "zona": "Medellín–Rionegro",
+      "fuente": "oriente",
+      "estado": "requiere_geometria_y_cotejo",
+      "coordenadas": null,
+      "prioridad": "hero_o_hito_obligatorio"
+    },
+    {
+      "id": "jmc",
+      "tipo": "aeropuerto",
+      "nombre": "Aeropuerto José María Córdova",
+      "zona": "Rionegro",
+      "fuente": null,
+      "estado": "requiere_geometria_y_cotejo",
+      "coordenadas": null,
+      "prioridad": "hero_o_hito_obligatorio"
+    },
+    {
+      "id": "olaya",
+      "tipo": "aeropuerto",
+      "nombre": "Aeropuerto Olaya Herrera",
+      "zona": "Medellín",
+      "fuente": null,
+      "estado": "requiere_geometria_y_cotejo",
+      "coordenadas": null,
+      "prioridad": "hero_o_hito_obligatorio"
+    },
+    {
+      "id": "udea",
+      "tipo": "universidad",
+      "nombre": "Universidad de Antioquia",
+      "zona": "Ciudad Universitaria",
+      "fuente": "udea",
+      "estado": "requiere_geometria_y_cotejo",
+      "coordenadas": null,
+      "prioridad": "hero_o_hito_obligatorio"
+    },
+    {
+      "id": "unal_volador",
+      "tipo": "universidad",
+      "nombre": "Universidad Nacional – El Volador",
+      "zona": "Medellín",
+      "fuente": "unal",
+      "estado": "requiere_geometria_y_cotejo",
+      "coordenadas": null,
+      "prioridad": "hero_o_hito_obligatorio"
+    },
+    {
+      "id": "unal_minas",
+      "tipo": "universidad",
+      "nombre": "Universidad Nacional – Facultad de Minas",
+      "zona": "Robledo",
+      "fuente": "unal",
+      "estado": "requiere_geometria_y_cotejo",
+      "coordenadas": null,
+      "prioridad": "hero_o_hito_obligatorio"
+    },
+    {
+      "id": "upb",
+      "tipo": "universidad",
+      "nombre": "Universidad Pontificia Bolivariana",
+      "zona": "Laureles",
+      "fuente": "upb",
+      "estado": "requiere_geometria_y_cotejo",
+      "coordenadas": null,
+      "prioridad": "hero_o_hito_obligatorio"
+    },
+    {
+      "id": "eafit",
+      "tipo": "universidad",
+      "nombre": "Universidad EAFIT",
+      "zona": "Aguacatala",
+      "fuente": "eafit",
+      "estado": "requiere_geometria_y_cotejo",
+      "coordenadas": null,
+      "prioridad": "hero_o_hito_obligatorio"
+    },
+    {
+      "id": "udem",
+      "tipo": "universidad",
+      "nombre": "Universidad de Medellín",
+      "zona": "Belén",
+      "fuente": null,
+      "estado": "requiere_geometria_y_cotejo",
+      "coordenadas": null,
+      "prioridad": "hero_o_hito_obligatorio"
+    },
+    {
+      "id": "itm_robledo",
+      "tipo": "universidad",
+      "nombre": "ITM Robledo",
+      "zona": "Robledo",
+      "fuente": "itm",
+      "estado": "requiere_geometria_y_cotejo",
+      "coordenadas": null,
+      "prioridad": "hero_o_hito_obligatorio"
+    },
+    {
+      "id": "skate_atanasio",
+      "tipo": "skatepark",
+      "nombre": "Pista del Estadio",
+      "zona": "Laureles–Estadio",
+      "fuente": "skate",
+      "estado": "requiere_geometria_y_cotejo",
+      "coordenadas": null,
+      "prioridad": "hero_o_hito_obligatorio"
+    },
+    {
+      "id": "skate_rio",
+      "tipo": "skatepark",
+      "nombre": "Pista de Ciudad del Río",
+      "zona": "Ciudad del Río",
+      "fuente": "skate",
+      "estado": "requiere_geometria_y_cotejo",
+      "coordenadas": null,
+      "prioridad": "hero_o_hito_obligatorio"
+    },
+    {
+      "id": "skate_floresta",
+      "tipo": "skatepark",
+      "nombre": "Pista La Floresta",
+      "zona": "La Floresta",
+      "fuente": "skate",
+      "estado": "requiere_geometria_y_cotejo",
+      "coordenadas": null,
+      "prioridad": "hero_o_hito_obligatorio"
+    },
+    {
+      "id": "skate_juanes",
+      "tipo": "skatepark",
+      "nombre": "Pista Juanes de la Paz",
+      "zona": "Norte",
+      "fuente": "skate",
+      "estado": "requiere_geometria_y_cotejo",
+      "coordenadas": null,
+      "prioridad": "hero_o_hito_obligatorio"
+    },
+    {
+      "id": "skate_castilla",
+      "tipo": "skatepark",
+      "nombre": "Pista de Castilla",
+      "zona": "Castilla",
+      "fuente": "skate",
+      "estado": "requiere_geometria_y_cotejo",
+      "coordenadas": null,
+      "prioridad": "hero_o_hito_obligatorio"
+    },
+    {
+      "id": "mall_tesoro",
+      "tipo": "comercial",
+      "nombre": "Mirador Comercial",
+      "zona": "El Poblado",
+      "fuente": null,
+      "estado": "requiere_geometria_y_cotejo",
+      "coordenadas": null,
+      "prioridad": "hero_o_hito_obligatorio"
+    },
+    {
+      "id": "mall_santafe",
+      "tipo": "comercial",
+      "nombre": "Galerías del Sur",
+      "zona": "El Poblado",
+      "fuente": null,
+      "estado": "requiere_geometria_y_cotejo",
+      "coordenadas": null,
+      "prioridad": "hero_o_hito_obligatorio"
+    },
+    {
+      "id": "mall_oviedo",
+      "tipo": "comercial",
+      "nombre": "Paseo de la Milla",
+      "zona": "El Poblado",
+      "fuente": null,
+      "estado": "requiere_geometria_y_cotejo",
+      "coordenadas": null,
+      "prioridad": "hero_o_hito_obligatorio"
+    },
+    {
+      "id": "mall_molinos",
+      "tipo": "comercial",
+      "nombre": "Galerías de Belén",
+      "zona": "Belén",
+      "fuente": null,
+      "estado": "requiere_geometria_y_cotejo",
+      "coordenadas": null,
+      "prioridad": "hero_o_hito_obligatorio"
+    },
+    {
+      "id": "mall_arkadia",
+      "tipo": "comercial",
+      "nombre": "Plaza Aeroparque",
+      "zona": "Guayabal",
+      "fuente": null,
+      "estado": "requiere_geometria_y_cotejo",
+      "coordenadas": null,
+      "prioridad": "hero_o_hito_obligatorio"
+    },
+    {
+      "id": "mall_florida",
+      "tipo": "comercial",
+      "nombre": "Galerías del Norte",
+      "zona": "Castilla",
+      "fuente": null,
+      "estado": "requiere_geometria_y_cotejo",
+      "coordenadas": null,
+      "prioridad": "hero_o_hito_obligatorio"
+    },
+    {
+      "id": "mall_mayorca",
+      "tipo": "comercial",
+      "nombre": "Centro Comercial del Sur",
+      "zona": "Sabaneta",
+      "fuente": null,
+      "estado": "requiere_geometria_y_cotejo",
+      "coordenadas": null,
+      "prioridad": "hero_o_hito_obligatorio"
+    },
+    {
+      "id": "mall_premium",
+      "tipo": "comercial",
+      "nombre": "Plaza de Industriales",
+      "zona": "Industriales",
+      "fuente": null,
+      "estado": "requiere_geometria_y_cotejo",
+      "coordenadas": null,
+      "prioridad": "hero_o_hito_obligatorio"
+    },
+    {
+      "id": "mall_viva",
+      "tipo": "comercial",
+      "nombre": "Galerías del Valle",
+      "zona": "Envigado",
+      "fuente": null,
+      "estado": "requiere_geometria_y_cotejo",
+      "coordenadas": null,
+      "prioridad": "hero_o_hito_obligatorio"
+    },
+    {
+      "id": "mall_puerta",
+      "tipo": "comercial",
+      "nombre": "Portal del Norte",
+      "zona": "Bello",
+      "fuente": null,
+      "estado": "requiere_geometria_y_cotejo",
+      "coordenadas": null,
+      "prioridad": "hero_o_hito_obligatorio"
+    },
+    {
+      "id": "torres_milla",
+      "tipo": "arquitectura",
+      "nombre": "Torres de la Milla",
+      "zona": "Poblado",
+      "fuente": null,
+      "estado": "requiere_geometria_y_cotejo",
+      "coordenadas": null,
+      "prioridad": "hero_o_hito_obligatorio"
+    },
+    {
+      "id": "torre_argos",
+      "tipo": "arquitectura",
+      "nombre": "Torre del Cemento",
+      "zona": "Medellín",
+      "fuente": null,
+      "estado": "requiere_geometria_y_cotejo",
+      "coordenadas": null,
+      "prioridad": "hero_o_hito_obligatorio"
+    },
+    {
+      "id": "torre_bancaria",
+      "tipo": "arquitectura",
+      "nombre": "Complejo Financiero del Río",
+      "zona": "Medellín",
+      "fuente": null,
+      "estado": "requiere_geometria_y_cotejo",
+      "coordenadas": null,
+      "prioridad": "hero_o_hito_obligatorio"
+    },
+    {
+      "id": "edificio_fabricato",
+      "tipo": "arquitectura",
+      "nombre": "Edificio Textil del Centro",
+      "zona": "Centro",
+      "fuente": null,
+      "estado": "requiere_geometria_y_cotejo",
+      "coordenadas": null,
+      "prioridad": "hero_o_hito_obligatorio"
+    },
+    {
+      "id": "edificio_constain",
+      "tipo": "arquitectura",
+      "nombre": "Edificio de Esquina del Centro",
+      "zona": "Centro",
+      "fuente": null,
+      "estado": "requiere_geometria_y_cotejo",
+      "coordenadas": null,
+      "prioridad": "hero_o_hito_obligatorio"
+    },
+    {
+      "id": "terminal_norte",
+      "tipo": "terminal",
+      "nombre": "Terminal del Norte",
+      "zona": "Caribe",
+      "fuente": null,
+      "estado": "requiere_geometria_y_cotejo",
+      "coordenadas": null,
+      "prioridad": "hero_o_hito_obligatorio"
+    },
+    {
+      "id": "terminal_sur",
+      "tipo": "terminal",
+      "nombre": "Terminal del Sur",
+      "zona": "Guayabal",
+      "fuente": null,
+      "estado": "requiere_geometria_y_cotejo",
+      "coordenadas": null,
+      "prioridad": "hero_o_hito_obligatorio"
+    }
+  ],
+  "combustible": {
+    "fuente": "combustible",
+    "estado": "pendiente consulta y licencia de capa",
+    "nombre_visible": "Estación de Servicio",
+    "regla": "Importar sólo ubicación pública y tipología; sin marca, datos de personas, inventarios de combustible ni detalles operativos. Distinguir combustible, recarga eléctrica y taller. Conectar acceso vial validado; consumo y coste jugable ficticios, interacción estacionado."
+  },
+  "biomas": {
+    "poblado": "torres residenciales/corporativas y vegetación de ladera; altura basada en datos; nunca sustituir casas reales por torres",
+    "castilla_aranjuez_alto": "vivienda escalonada de ladrillo y terrazas, escaleras, placas, cubiertas; distinguir subzonas y pendientes sin estereotipos",
+    "tejido_mixto": "mezcla casa/edificio, bloques medios, comercio barrial y árboles según huella/altura",
+    "industrial": "naves y talleres del eje del río",
+    "rural": "fincas, montaña, quebradas y centralidades municipales"
+  },
+  "iluminacion": {
+    "dia": "materiales diferenciados y relieve legible",
+    "ocaso": "luces progresivas, transición sin salto",
+    "noche": "emisión de ventanas por semilla, faroles instanciados, focos por distancia, río reflejos limitados, siluetas de ladera; no sombras dinámicas por cada ventana",
+    "qa": "captura misma cámara día/ocaso/noche; no saturar negro; medir draw calls P95 y triángulos"
+  }
+}

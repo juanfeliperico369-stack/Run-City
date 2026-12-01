@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "estado": "mandato de desarrollo; cobertura de fuentes no equivale a escenas 3D",
+  "fuente": {
+    "repositorio": "juanfeliperico369-stack/BicicletasUno",
+    "commit": "44337fb3ceac731d8eeeecd86f8702680040f7bb",
+    "carpeta": "src/data",
+    "motor_valle": "1.3.2",
+    "metro": {
+      "repositorio": "juanfeliperico369-stack/MetroZero",
+      "commit": "13eac8bf458afb6e3222181a076fb6521a5f99f3"
+    },
+    "turno_cero": {
+      "repositorio": "juanfeliperico369-stack/RunRunZero",
+      "commit": "aec61ec2a2d93f26c2db72281fff206f7875b16d"
+    },
+    "motor_city": {
+      "repositorio": "juanfeliperico369-stack/motorcity",
+      "commit": "90adb4ce7945c635a2beffc3448f55e33200af64"
+    }
+  },
+  "marco": {
+    "unidad": "m",
+    "x": "este",
+    "z": "norte",
+    "lon0": -75.7,
+    "latN": 6.46,
+    "latS": 6.015,
+    "sector_m": 250,
+    "nota": "Marco absoluto de #50, no el local 500m de #48. z=(lat-latS)*110574; no reflejar salvo render."
+  },
+  "municipios": [
+    "Caldas",
+    "La Estrella",
+    "Sabaneta",
+    "Itagüí",
+    "Envigado",
+    "Medellín",
+    "Bello",
+    "Copacabana",
+    "Girardota",
+    "Barbosa"
+  ],
+  "extension": [
+    {
+      "id": "rionegro",
+      "tipo": "aeropuerto_hero_y_corredor",
+      "nombre": "José María Córdova",
+      "estado": "pendiente adquisición de geometría pública externa y conexión",
+      "referencia": "https://eaip-colombia.atnaerocivil.gov.co/"
+    },
+    {
+      "id": "olaya",
+      "tipo": "aeropuerto_hero",
+      "nombre": "Olaya Herrera",
+      "municipio": "Medellín",
+      "estado": "pendiente detalle 3D y validación visual de huella pública",
+      "referencia": "https://eaip-colombia.atnaerocivil.gov.co/"
+    }
+  ],
+  "referencia_municipios": "https://datosabiertos.metropol.gov.co/",
+  "principios": [
+    "No fabricar geografía ni transformar carriles automotores en ciclovías",
+    "Relieve, vías, agua, huellas y tránsito comparten marco, procedencia y unidades",
+    "Identidad local por bioma y módulos; no duplicar edificio real ni inventar una fachada verificada",
+    "Aeropuertos: representación exterior pública, terminal y conexión urbana; evitar detalles operativos o de seguridad, interiores sensibles y simulación de procedimientos reales"
+  ],
+  "presupuestos": {
+    "sector_max_bytes": 200000,
+    "draw_calls_p95_objetivo": 45,
+    "fps_fisicos_objetivo": 30,
+    "ram_fisica_mb_objetivo": 150
+  },
+  "puertas": [
+    "inventario completo",
+    "cobertura y procedencia verificadas",
+    "conversión sectorial y RCS1",
+    "conectividad vial y relieve",
+    "arte con niveles LOD",
+    "aeropuertos y trayectos públicos",
+    "navegador y paquete offline",
+    "evaluación física del autor"
+  ]
+}

@@ -1,0 +1,29 @@
+name: F3 · hitos urbanos y movilidad
+on:
+  pull_request:
+    paths: ['mundo/valle/hitos-ampliacion-f3.json','mundo/tuberia/valle/inventario-hitos.py','.github/workflows/f3-hitos-valle.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  hitos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: juanfeliperico369-stack/BicicletasUno
+          ref: 44337fb3ceac731d8eeeecd86f8702680040f7bb
+          path: fuente-valle
+          persist-credentials: false
+          sparse-checkout: |
+            src/data
+            motor-city/docs/sitios
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python3 -B mundo/tuberia/valle/inventario-hitos.py fuente-valle mundo/valle/hitos-ampliacion-f3.json "$RUNNER_TEMP/hitos"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: valle-hitos-y-movilidad
+          path: ${{ runner.temp }}/hitos/
