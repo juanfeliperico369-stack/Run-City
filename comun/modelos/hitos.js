@@ -356,8 +356,15 @@ export const HITOS = {
     /* franja verde agua de El Transporte Público y cubierta geométrica */
     m.caja(0, 8.4, 0, ancho + 0.6, 0.65, fondo + 0.4, acento, 0.45);
     for (const sx of [-1, 1]) m.caja(sx * (ancho / 2 - 0.5), 10.6, 0, 0.35, 3.6, fondo - 2, vidrio, 0.55);
-    m.caja(0, 12.8, 0, ancho + 1.4, 0.7, fondo + 1.4, techo);
-    m.caja(0, 13.3, 0, ancho * 0.6, 0.5, fondo - 2, acento, 0.35);
+    /* la cubierta en bóveda (1‑dic: así se reconocen las estaciones elevadas del Transporte Público): un arco rebajado de 3 m de flecha
+       a lo ancho, a lo largo de todo el andén, hecho de cuadros planos (sus dos caras: se ve de arriba y desde el andén) */
+    const N = 8, R0 = 12.4, flecha = 3.2, a2 = (ancho + 1.4) / 2, l2 = (fondo + 1.4) / 2;
+    for (let i = 0; i < N; i++) {
+      const u0 = -1 + 2 * i / N, u1 = -1 + 2 * (i + 1) / N, x0 = u0 * a2, x1 = u1 * a2, y0 = R0 + flecha * (1 - u0 * u0), y1 = R0 + flecha * (1 - u1 * u1);
+      m.quad([x0, y0, -l2], [x1, y1, -l2], [x1, y1, l2], [x0, y0, l2], techo);
+      m.quad([x0, y0 - 0.15, l2], [x1, y1 - 0.15, l2], [x1, y1 - 0.15, -l2], [x0, y0 - 0.15, -l2], '#c9d0d4');
+    }
+    m.caja(0, R0 + flecha + 0.15, 0, 1.2, 0.3, fondo, acento, 0.35);   // la cumbrera, con la franja verde agua
     /* silueta estilizada de tren detenido en plataforma */
     m.caja(-ancho * 0.16, 9.7, 0, 3.0, 3.0, fondo * 0.72, WH, 0.35);
     m.caja(-ancho * 0.16, 10.1, 0, 3.1, 0.55, fondo * 0.72, acento, 0.55);
