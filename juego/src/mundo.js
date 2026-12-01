@@ -378,6 +378,25 @@ export class MundoOrbe {
     camino.unshift(pos.get(ini)); camino.push(b); return camino;
   }
   /* los edificios ya armados, una vez cada uno (los obstáculos de la cámara del motor); nObs cambia cuando llegan más */
+  /* el Parque de las Luces (pedido del autor del 1‑dic: lo reconocible): la plaza dura con su bosque de postes blancos de luz de
+     24 m, en una retícula de 7,5 m dentro del polígono de OpenStreetMap (unos 300 en la plaza real), con su luz arriba que brilla de
+     noche (aLiso.y). Dentro de la malla de los edificios: ninguna llamada de dibujo de más */
+  _bosqueDeLuces(B, pol) {
+    const poste = rgb('#e9edf0'), luz = rgb('#fff1c2'), xs = pol.map(p => p[0]), zs = pol.map(p => p[1]), PASO = 7.5, ALTO = 24, a = 0.2;
+    /* una cara vertical del poste; el orden de los vértices sigue a la normal (en coordenadas de escena, con el norte en −z) */
+    const cara = (x, z, y0, y1, nx, nz, col, brillo) => {
+      const ux = -nz * a, uz = nx * a, cx = x + nx * a, cz = z + nz * a, S = p => [p[0], p[1], Zs(p[2])], ns = [nx, 0, -nz];
+      const Q = [[cx - ux, y0, cz - uz], [cx + ux, y0, cz + uz], [cx + ux, y1, cz + uz], [cx - ux, y1, cz - uz]].map(S);
+      for (let [p, q, r] of [[Q[0], Q[1], Q[2]], [Q[0], Q[2], Q[3]]]) {
+        const e1 = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], e2 = [r[0] - p[0], r[1] - p[1], r[2] - p[2]];
+        if ((e1[1] * e2[2] - e1[2] * e2[1]) * ns[0] + (e1[2] * e2[0] - e1[0] * e2[2]) * ns[1] + (e1[0] * e2[1] - e1[1] * e2[0]) * ns[2] < 0) [q, r] = [r, q];
+        for (const v of [p, q, r]) { B.pos.push(v[0], v[1], v[2]); B.nor.push(ns[0], ns[1], ns[2]); B.col.push(col[0], col[1], col[2]); B.uv.push(0, 0); B.liso.push(1, brillo); } } };
+    for (let x = Math.min(...xs) + PASO / 2; x < Math.max(...xs); x += PASO) for (let z = Math.min(...zs) + PASO / 2; z < Math.max(...zs); z += PASO) {
+      if (!dentroXZ(x, z, pol)) continue;
+      const y = this.altura(x, z);
+      for (const [nx, nz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { cara(x, z, y, y + ALTO - 1.2, nx, nz, poste, 0); cara(x, z, y + ALTO - 1.2, y + ALTO, nx, nz, luz, 0.9); }
+    }
+  }
   /* el pedazo del viaducto (A y B) y de los rieles del tranvía (T) que cae en el cuadro [x0, x0 + T] × [z0, z0 + T] */
   _viaducto(B, x0, z0, T) {
     const C = c => rgb(c), losa = C('#b8bec4'), lado = C('#a3a9af'), baranda = C('#cfd4d8'), balasto = C('#5b5f63'), pila = C('#aeb4ba'), riel = C('#3b3f44');
@@ -522,7 +541,7 @@ export class MundoOrbe {
     {
       const r = s.relieve, pos = new Float32Array(r.nx * r.nz * 3), col = new Float32Array(r.nx * r.nz * 3), idx = [];
       const arena = rgb('#f0d9a0'), fondo = rgb('#c8b68a'), roca = rgb('#8a8f96'), nieve = rgb('#f4f7fa');
-      const parquesS = this.denso ? (s.hitos || []).filter(h => h.tipo === 'parque' && h.poligono).map(h => h.poligono) : [];
+      const parquesS = this.denso ? (s.hitos || []).filter(h => h.tipo === 'parque' && h.poligono && !/luces/i.test(h.id)).map(h => h.poligono) : [];   /* el Parque de las Luces es plaza dura */
       for (let j = 0; j < r.nz; j++) for (let i = 0; i < r.nx; i++) {
         const k = j * r.nx + i, x = s.origen[0] + i * 10, zs = s.origen[1] + j * 10, h = r.alturas_m[k];
         pos.set([x, h, Zs(zs)], k * 3);
@@ -659,6 +678,7 @@ export class MundoOrbe {
          choque: la plaza es plana, la estación de Las Bicis es un techo abierto y la del Metro va elevada sobre pilas) */
       for (const p of this.piezasValle ? this.piezasValle.piezas : []) if (p.sector === id && HITOS[p.modelo]) ponerModelo(p.modelo, p.centro, p.frente, p.ancho, p.fondo, this.altura(p.centro[0], p.centro[1]));
       if (this.rieles && this.denso) this._viaducto(B, SX0, SZ0, T0);
+      if (this.denso) for (const h of s.hitos || []) if (h.tipo === 'parque' && h.poligono && /luces/i.test(h.id)) this._bosqueDeLuces(B, h.poligono);
       if (geoms.length) { const geo = unir(geoms), m = new THREE.Mesh(geo, this.mat.plano); m.name = 'hitos'; m.castShadow = true; g.add(m); const f = new THREE.Mesh(geo, this.mat.planoFantasma); f.userData.compartida = true; f.renderOrder = 2; g.add(f); }
       const geoDe = A => { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(A.pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(A.nor, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(A.col, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(A.uv, 2)); geo.setAttribute('aLiso', new THREE.Float32BufferAttribute(A.liso, 2)); geo.computeBoundingSphere(); return geo; };
       if (B.pos.length) {
@@ -809,7 +829,7 @@ export class MundoOrbe {
       }
     }
     /* parques y plazas: árboles, bancas y la fuente */
-    for (const h of s.hitos) if (h.tipo === 'parque' && h.id !== 'playa' && h.id !== 'plaza_rotativa') {
+    for (const h of s.hitos) if (h.tipo === 'parque' && h.id !== 'playa' && h.id !== 'plaza_rotativa' && !/luces/i.test(h.id)) {
       const pol = h.poligono, xs = pol.map(p => p[0]), zs2 = pol.map(p => p[1]), zona = this.zonaEn(h.posicion[0], h.posicion[1]);
       for (let x = Math.min(...xs) + 6; x < Math.max(...xs) - 4; x += 13) for (let z = Math.min(...zs2) + 6; z < Math.max(...zs2) - 4; z += 13) {
         const px = x + (r() - 0.5) * 6, pz = z + (r() - 0.5) * 6; if (!dentro([px, pz], pol) || !libreDeVias(px, pz, 1) || this.agua(px, pz)) continue;
