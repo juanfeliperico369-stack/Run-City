@@ -18,6 +18,53 @@ import { indexarSectores } from './indice-sectores.js';
 import { RegistroSectorial, dependenciasDirectas, nodosDisponibles } from './registro-sectorial.js';
 
 const Zs = z => -z;
+/* el valle con la cara de Medellín (pedido del autor del 1‑dic): el ladrillo a la vista manda (casas de ladera, torres de El
+   Poblado y Laureles, campus); en el Centro se mezcla con el pañete claro, el concreto y la piedra de los edificios viejos; las
+   bodegas, claras. Las azoteas son de concreto gris (las casas bajas siguen con su tejado de barro). El suelo de lo construido es
+   andén y patio de cemento, no pasto: el pasto queda en los parques, los separadores, El Poblado y la montaña */
+const MEDELLIN = {
+  centro: ['#b4573a', '#c2673f', '#a64b31', '#e8dfcf', '#d6cbb6', '#a5a29b', '#cfc6b4', '#b9694a', '#e2d2b4', '#9f4a30'],
+  ladrillo: ['#a84f32', '#b55a38', '#9c4a2f', '#c0653f', '#8f452c', '#b45f3c', '#d8c9b2', '#a9a49a', '#ad5535', '#c46c45'],
+  torres: ['#a3543a', '#b2603f', '#94492f', '#c27049', '#e6ded0', '#9d5637', '#ab5a3b'],
+  concreto: ['#c9c6bd', '#b3b0a8', '#d9d4c8', '#a64b31', '#bdb6a8', '#e4e0d6'],
+  bodega: ['#cfcac0', '#b9b4aa', '#a8a49b', '#d6d0c4']
+};
+const AZOTEAS = ['#8f8b84', '#9a958c', '#7f7b75', '#a39e94', '#86817a'];
+const FAMILIA_MED = { comercio_candelaria: 'centro', patrimonial_prado: 'centro', civico_concreto: 'concreto', ladrillo_ladera: 'ladrillo', ribera_rio: 'ladrillo', campus_verde: 'ladrillo', montana_palmas: 'ladrillo' };
+const BARRIOS_VERDES = new Set(['El Poblado', 'Altos del Poblado', 'Castropol', 'El Tesoro', 'Lalinde', 'Las Lomas No.1', 'Las Lomas No.2', 'Los Naranjos', 'San Lucas', 'Villa Carlota', 'Manila', 'Astorga', 'La Florida', 'Patio Bonito', 'Los Balsos No.1', 'Los Balsos No.2', 'Santa María de Los Ángeles', 'Cerro Nutibara', 'Universidad Nacional', 'Las Palmas']);
+const PAVIMENTO = [0.66, 0.63, 0.59];
+/* el viaducto del Transporte Público (pedido del autor del 1‑dic: lo reconocible de Medellín): los ejes de OpenStreetMap que trae
+   herramientas/rieles-valle.mjs. Las líneas A y B van elevadas: el tablero arriba a 8,2 m del suelo (a la altura del andén de las
+   estaciones que ya estaban), de 9 m de ancho, con sus barandas, el balasto oscuro de las vías y una pila cada 32 m; el tranvía (T)
+   va a nivel, con sus dos rieles sobre la calle. Cada sector dibuja solo su pedazo (recortado a su cuadro, sin repetir) dentro de
+   la malla de los edificios: ninguna llamada de dibujo de más */
+const VIA_ALTO = 8.2, VIA_ANCHO = 9, VIA_GRUESO = 1.4, VIA_PILA = 32;
+function prepararRieles(R) {
+  const lineas = [];
+  for (const [id, tramos] of Object.entries(R.lineas || {})) for (const pts of tramos) {
+    if (pts.length < 2) continue;
+    /* la normal horizontal de cada punto, promediada con sus vecinos (el tablero no se abre en los quiebres) */
+    const nor = pts.map((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz) || 1; return [-dz / L, dx / L]; });
+    const pilas = []; let acum = 0, sig = VIA_PILA / 2;
+    for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]); while (sig <= acum + L) { const t = (sig - acum) / L; pilas.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, Math.atan2(b[0] - a[0], b[1] - a[1])]); sig += VIA_PILA; } acum += L; }
+    lineas.push({ id, elevada: (R.elevadas || ['A', 'B']).includes(id), pts, nor, pilas });
+  }
+  return lineas;
+}
+/* el pedazo de un segmento que cae dentro de un cuadro (Liang‑Barsky): [t0, t1] o null */
+function recorteCuadro(a, b, x0, z0, x1, z1) {
+  let t0 = 0, t1 = 1; const dx = b[0] - a[0], dz = b[1] - a[1];
+  for (const [p, q] of [[-dx, a[0] - x0], [dx, x1 - a[0]], [-dz, a[1] - z0], [dz, z1 - a[1]]]) {
+    if (p === 0) { if (q < 0) return null; continue; }
+    const r = q / p; if (p < 0) { if (r > t1) return null; if (r > t0) t0 = r; } else { if (r < t0) return null; if (r < t1) t1 = r; }
+  }
+  return t1 - t0 > 1e-6 ? [t0, t1] : null;
+}
+/* dentro() sin arreglos de por medio (la usa la superficie en cada cuadro) */
+export function dentroXZ(x, z, pol) { let r = false; for (let i = 0, j = pol.length - 1; i < pol.length; j = i++) { const a = pol[i], b = pol[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) r = !r; } return r; }
+/* la altura que se pisa en lo alto de un edificio, con las mismas reglas de comun/modelos/arquitectura.js: la azotea queda dentro
+   del pretil (0,9 m; 0,55 m en las bodegas) y la casa con tejado se pisa en el alero */
+export function techoPisable(o) { const H = o.altura_m, uso = o.uso || 'edificio', hp = o.huella, area = Math.abs(hp.reduce((s, p, i) => { const q = hp[(i + 1) % hp.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2, casa = (uso === 'casa' || (uso !== 'bodega' && H < 6.5)) && area <= 350; return o.base_m + H - (casa ? 0 : uso === 'bodega' ? 0.55 : 0.9); }
 export function dentro(p, pol) { let r = false; for (let i = 0, j = pol.length - 1; i < pol.length; j = i++) { const a = pol[i], b = pol[j]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) r = !r; } return r; }
 export function distSeg(p, a, b) { const dx = b[0] - a[0], dz = b[1] - a[1], l2 = dx * dx + dz * dz; let t = l2 ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / l2 : 0; t = Math.max(0, Math.min(1, t)); return { d: Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dz), t }; }
 const mezclar = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
@@ -192,6 +239,7 @@ export class MundoOrbe {
     this.barrios = this.indice.barrios || [];
     this.idx = indexarSectores(this.indice, this.indice.tamano_m || ANCHO_SECTOR);   // los sectores del índice, sin suponer 6 × 4 (Orbe II)
     this.denso = this.indice.tipo === 'valle';                 // la ciudad real del valle (F3): menos detalle por edificio
+    if (this.denso) { try { const rr = await fetch(this.base + 'rieles.json'); this.rieles = rr.ok ? prepararRieles(await rr.json()) : null; } catch { this.rieles = null; } }
     return this.indice;
   }
   /* ---- consultas ---- */
@@ -203,7 +251,10 @@ export class MundoOrbe {
   enIsla(x, zs) { return this.denso ? !!(this.idx && this.idx.sectorEn(x, zs)) : dentro([x, zs], this.indice.costa); }
   /* el color del suelo: en lo rural, la vegetación del barrio; en lo urbano, el suelo del barrio con un 25 % de su
      vegetación (grama entre los edificios, no un piso pintado) */
-  _colorSuelo(zona, b) { return b && !b.rural ? mezclar(rgb(zona.via[2]), rgb(zona.escenario[0]), 0.25) : rgb(zona.escenario[0]); }
+  _colorSuelo(zona, b) {
+    if (this.denso && b && !b.rural && !BARRIOS_VERDES.has(b.nombre)) return mezclar(PAVIMENTO, rgb(zona.via[1]), 0.18);
+    return b && !b.rural ? mezclar(rgb(zona.via[2]), rgb(zona.escenario[0]), 0.25) : rgb(zona.escenario[0]);
+  }
   /* qué hay en el suelo en [x, z]: 'agua', 'edificio', 'anden' (a menos de 1,5 m de un edificio), 'via', 'arena', 'roca',
      'pasto' o 'tierra' (con su color); lo usa la vegetación en 3D para saber dónde crece el pasto y dónde hay flores */
   sueloEn(x, zs) {
@@ -235,7 +286,7 @@ export class MundoOrbe {
      encima: así no lo levanta de golpe la rampa de un puente ni la cinta de otra vía más alta que se le encima. Sin objetos
      por llamada: la usan el jugador, el tráfico, la gente y la cámara en cada cuadro. Con conVias = false da el relieve y los
      puentes (la pendiente que frena o empuja al jugador: el borde de la cinta, de 0,2 a 0,5 m, no es una subida) */
-  superficie(x, zs, y = Infinity, conVias = true) {
+  superficie(x, zs, y = Infinity, conVias = true, conTechos = true) {
     let h = this.altura(x, zs), puente = false;
     const celda = Math.floor(x / 40) * 1000 + Math.floor(zs / 40), lv = conVias ? this.rejVia.get(celda) : null;
     if (lv) for (let k = 0; k < lv.length; k++) {
@@ -251,7 +302,19 @@ export class MundoOrbe {
       const hd = p.ha + (p.hb - p.ha) * t + 0.12;
       if (hd > h && y >= hd - 1.8) { h = hd; puente = true; }
     }
-    return { h, puente };
+    /* los techos se pisan (pedido del autor del 1‑dic: con el jetpack «quise aterrizar en un edificio para ver la ciudad»): si
+       quien pisa viene por arriba (o está a 1 m o menos del techo), el suelo es la azotea o el alero. Solo cuando ya va por
+       encima del terreno: el tráfico y la gente, a ras del piso, no pagan nada. Sin objetos por llamada */
+    let techo = false;
+    if (conTechos && y !== Infinity && y > h + 1.2) {
+      const lo = this.rejObs.get(celda);
+      if (lo) for (let k = 0; k < lo.length; k++) {
+        const o = lo[k], t = o.techo ?? o.base + o.alto, c = o.caja;
+        if (t <= h || y < t - 1 || x < c[0] || x > c[2] || zs < c[1] || zs > c[3] || !dentroXZ(x, zs, o.huella)) continue;
+        h = t; techo = true;
+      }
+    }
+    return { h, puente, techo };
   }
   /* la calle de carros a nivel más cercana a un punto, entre los sectores cargados: [x, z] sobre su eje, o null si no hay a menos
      de r metros (el viaje del mapa, «🚀 Ir aquí», deja ahí al repartidor) */
@@ -315,13 +378,77 @@ export class MundoOrbe {
     camino.unshift(pos.get(ini)); camino.push(b); return camino;
   }
   /* los edificios ya armados, una vez cada uno (los obstáculos de la cámara del motor); nObs cambia cuando llegan más */
+  /* el Parque de las Luces (pedido del autor del 1‑dic: lo reconocible): la plaza dura con su bosque de postes blancos de luz de
+     24 m, en una retícula de 7,5 m dentro del polígono de OpenStreetMap (unos 300 en la plaza real), con su luz arriba que brilla de
+     noche (aLiso.y). Dentro de la malla de los edificios: ninguna llamada de dibujo de más */
+  _bosqueDeLuces(B, pol) {
+    const poste = rgb('#e9edf0'), luz = rgb('#fff1c2'), xs = pol.map(p => p[0]), zs = pol.map(p => p[1]), PASO = 7.5, ALTO = 24, a = 0.2;
+    /* una cara vertical del poste; el orden de los vértices sigue a la normal (en coordenadas de escena, con el norte en −z) */
+    const cara = (x, z, y0, y1, nx, nz, col, brillo) => {
+      const ux = -nz * a, uz = nx * a, cx = x + nx * a, cz = z + nz * a, S = p => [p[0], p[1], Zs(p[2])], ns = [nx, 0, -nz];
+      const Q = [[cx - ux, y0, cz - uz], [cx + ux, y0, cz + uz], [cx + ux, y1, cz + uz], [cx - ux, y1, cz - uz]].map(S);
+      for (let [p, q, r] of [[Q[0], Q[1], Q[2]], [Q[0], Q[2], Q[3]]]) {
+        const e1 = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], e2 = [r[0] - p[0], r[1] - p[1], r[2] - p[2]];
+        if ((e1[1] * e2[2] - e1[2] * e2[1]) * ns[0] + (e1[2] * e2[0] - e1[0] * e2[2]) * ns[1] + (e1[0] * e2[1] - e1[1] * e2[0]) * ns[2] < 0) [q, r] = [r, q];
+        for (const v of [p, q, r]) { B.pos.push(v[0], v[1], v[2]); B.nor.push(ns[0], ns[1], ns[2]); B.col.push(col[0], col[1], col[2]); B.uv.push(0, 0); B.liso.push(1, brillo); } } };
+    for (let x = Math.min(...xs) + PASO / 2; x < Math.max(...xs); x += PASO) for (let z = Math.min(...zs) + PASO / 2; z < Math.max(...zs); z += PASO) {
+      if (!dentroXZ(x, z, pol)) continue;
+      const y = this.altura(x, z);
+      for (const [nx, nz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { cara(x, z, y, y + ALTO - 1.2, nx, nz, poste, 0); cara(x, z, y + ALTO - 1.2, y + ALTO, nx, nz, luz, 0.9); }
+    }
+  }
+  /* el pedazo del viaducto (A y B) y de los rieles del tranvía (T) que cae en el cuadro [x0, x0 + T] × [z0, z0 + T] */
+  _viaducto(B, x0, z0, T) {
+    const C = c => rgb(c), losa = C('#b8bec4'), lado = C('#a3a9af'), baranda = C('#cfd4d8'), balasto = C('#5b5f63'), pila = C('#aeb4ba'), riel = C('#3b3f44');
+    const adentro = (x, z) => [Math.min(x0 + T - 0.01, Math.max(x0 + 0.01, x)), Math.min(z0 + T - 0.01, Math.max(z0 + 0.01, z))];
+    const suelo = (x, z) => this.altura(...adentro(x, z));
+    /* un cuadrilátero (a, b, c, d) con su normal, en coordenadas de escena; el orden de los vértices sigue a la normal declarada (el
+       material es de dos caras y Three.js voltea la normal de la cara de atrás: una cara al revés se vería oscura) */
+    const quad = (a, b, c, d, n, col) => {
+      const S = p => [p[0], p[1], Zs(p[2])], ns = [n[0], n[1], -n[2]];
+      for (let [p, q, r] of [[a, b, c], [a, c, d]]) { p = S(p); q = S(q); r = S(r);
+        const ux = q[0] - p[0], uy = q[1] - p[1], uz = q[2] - p[2], vx = r[0] - p[0], vy = r[1] - p[1], vz = r[2] - p[2];
+        if ((uy * vz - uz * vy) * ns[0] + (uz * vx - ux * vz) * ns[1] + (ux * vy - uy * vx) * ns[2] < 0) [q, r] = [r, q];
+        for (const v of [p, q, r]) { B.pos.push(v[0], v[1], v[2]); B.nor.push(ns[0], ns[1], ns[2]); B.col.push(col[0], col[1], col[2]); B.uv.push(0, 0); B.liso.push(1, 0); } }
+    };
+    for (const L of this.rieles) for (let i = 1; i < L.pts.length; i++) {
+      const A = L.pts[i - 1], Bp = L.pts[i], r = recorteCuadro(A, Bp, x0, z0, x0 + T, z0 + T); if (!r) continue;
+      const lerp = (u, v, t) => [u[0] + (v[0] - u[0]) * t, u[1] + (v[1] - u[1]) * t];
+      const a = lerp(A, Bp, r[0]), b = lerp(A, Bp, r[1]), na0 = lerp(L.nor[i - 1], L.nor[i], r[0]), nb0 = lerp(L.nor[i - 1], L.nor[i], r[1]);
+      const nn = v => { const l = Math.hypot(v[0], v[1]) || 1; return [v[0] / l, v[1] / l]; }, na = nn(na0), nb = nn(nb0);
+      const P = (p, n, off, y) => [p[0] + n[0] * off, y, p[1] + n[1] * off];
+      if (!L.elevada) {   /* el tranvía: dos rieles a 0,72 m del eje, un poco sobre la calle */
+        const ya = suelo(...a) + 0.16, yb = suelo(...b) + 0.16;
+        for (const s of [-0.72, 0.72]) quad(P(a, na, s - 0.06, ya), P(b, nb, s - 0.06, yb), P(b, nb, s + 0.06, yb), P(a, na, s + 0.06, ya), [0, 1, 0], riel);
+        continue;
+      }
+      const ya = suelo(...a) + VIA_ALTO, yb = suelo(...b) + VIA_ALTO, w = VIA_ANCHO / 2, g = VIA_GRUESO;
+      /* el tablero se pisa (el jetpack o el parapente pueden posarse en él), como el de un puente: solo para quien viene por arriba */
+      this._agregar(this.rejPuente, { a, b, r: w - 0.3, ha: ya, hb: yb }, Math.min(a[0], b[0]) - w, Math.min(a[1], b[1]) - w, Math.max(a[0], b[0]) + w, Math.max(a[1], b[1]) + w);
+      /* el tablero: arriba, abajo y los dos cantos */
+      quad(P(a, na, -w, ya), P(b, nb, -w, yb), P(b, nb, w, yb), P(a, na, w, ya), [0, 1, 0], losa);
+      quad(P(a, na, -w, ya - g), P(a, na, w, ya - g), P(b, nb, w, yb - g), P(b, nb, -w, yb - g), [0, -1, 0], lado);
+      for (const s of [-1, 1]) quad(P(a, na, s * w, ya), P(b, nb, s * w, yb), P(b, nb, s * w, yb - g), P(a, na, s * w, ya - g), [s * na[0], 0, s * na[1]], lado);
+      /* el balasto de las dos vías y las barandas */
+      for (const s of [-1.9, 1.9]) quad(P(a, na, s - 1.2, ya + 0.04), P(b, nb, s - 1.2, yb + 0.04), P(b, nb, s + 1.2, yb + 0.04), P(a, na, s + 1.2, ya + 0.04), [0, 1, 0], balasto);
+      for (const s of [-1, 1]) { const o = s * (w - 0.15); quad(P(a, na, o, ya), P(b, nb, o, yb), P(b, nb, o, yb + 1.1), P(a, na, o, ya + 1.1), [s * na[0], 0, s * na[1]], baranda); }
+    }
+    /* las pilas del cuadro (cada una en un solo sector: no se repiten) */
+    for (const L of this.rieles) if (L.elevada) for (const [px, pz, giro] of L.pilas) {
+      if (px < x0 || px >= x0 + T || pz < z0 || pz >= z0 + T || this.agua(px, pz)) continue;
+      const y0 = suelo(px, pz) - 0.5, y1 = suelo(px, pz) + VIA_ALTO - VIA_GRUESO, ux = Math.sin(giro), uz = Math.cos(giro), vx = uz, vz = -ux, a1 = 0.9, a2 = 2.4;
+      const esq = [[-a1, -a2], [a1, -a2], [a1, a2], [-a1, a2]].map(([u, v]) => [px + ux * u + vx * v, pz + uz * u + vz * v]);
+      for (let k = 0; k < 4; k++) { const p = esq[k], q = esq[(k + 1) % 4], mx = (p[0] + q[0]) / 2 - px, mz = (p[1] + q[1]) / 2 - pz, l = Math.hypot(mx, mz) || 1;
+        quad([p[0], y0, p[1]], [q[0], y0, q[1]], [q[0], y1, q[1]], [p[0], y1, p[1]], [mx / l, 0, mz / l], pila); }
+    }
+  }
   edificios() { const vistos = new Set(), out = []; for (const l of this.rejObs.values()) for (const o of l) if (!vistos.has(o)) { vistos.add(o); out.push(o); } return out; }
   *_cerca(rej, x, zs, r = 0) { const vistos = new Set(); for (let i = Math.floor((x - r) / 40); i <= Math.floor((x + r) / 40); i++) for (let j = Math.floor((zs - r) / 40); j <= Math.floor((zs + r) / 40); j++) { const l = rej.get(i * 1000 + j); if (l) for (const o of l) if (!vistos.has(o)) { vistos.add(o); yield o; } } }
   /* empuja un círculo fuera de los edificios (deslizando contra la pared); devuelve la posición corregida */
   resolver(x, zs, r, y = 0) {
     let px = x, pz = zs;
     for (const o of this._cerca(this.rejObs, x, zs, r + 2)) {
-      if (y > o.base + o.alto - 0.3) continue;
+      if (y > (o.techo ?? o.base + o.alto) - 0.3) continue;
       const pol = o.huella; let dentroP = dentro([px, pz], pol), mejor = null;
       for (let i = 0; i < pol.length; i++) { const a = pol[i], b = pol[(i + 1) % pol.length], { d, t } = distSeg([px, pz], a, b); if (!mejor || d < mejor.d) mejor = { d, a, b, t }; }
       if (!dentroP && mejor.d >= r) continue;
@@ -414,11 +541,12 @@ export class MundoOrbe {
     {
       const r = s.relieve, pos = new Float32Array(r.nx * r.nz * 3), col = new Float32Array(r.nx * r.nz * 3), idx = [];
       const arena = rgb('#f0d9a0'), fondo = rgb('#c8b68a'), roca = rgb('#8a8f96'), nieve = rgb('#f4f7fa');
+      const parquesS = this.denso ? (s.hitos || []).filter(h => h.tipo === 'parque' && h.poligono && !/luces/i.test(h.id)).map(h => h.poligono) : [];   /* el Parque de las Luces es plaza dura */
       for (let j = 0; j < r.nz; j++) for (let i = 0; i < r.nx; i++) {
         const k = j * r.nx + i, x = s.origen[0] + i * 10, zs = s.origen[1] + j * 10, h = r.alturas_m[k];
         pos.set([x, h, Zs(zs)], k * 3);
         const zona = zonaDe(x, zs), b = this.barrioEn(x, zs);
-        let c = this._colorSuelo(zona, b);
+        let c = this.denso && parquesS.some(pol => dentroXZ(x, zs, pol)) ? mezclar(rgb(zona.escenario[0]), [0.36, 0.55, 0.3], 0.35) : this._colorSuelo(zona, b);
         const hx = r.alturas_m[Math.min(k + 1, r.alturas_m.length - 1)] - h, hz = r.alturas_m[Math.min(k + r.nx, r.alturas_m.length - 1)] - h, pend = Math.hypot(hx, hz) / 10;
         if (pend > 0.35) c = mezclar(c, roca, Math.min(1, (pend - 0.35) * 2));
         if (zona.id === 'zona_14' && h > 55) c = mezclar(c, nieve, Math.min(1, (h - 55) / 15));
@@ -490,14 +618,24 @@ export class MundoOrbe {
          ventanas, cornisa, pisos con ventanas, pretil o tejado; todo en una malla por sector */
       const B = { pos: [], nor: [], col: [], uv: [], liso: [] }, D = { pos: [], nor: [], col: [], uv: [], liso: [] };
       const especiales = [];
+      /* los ejes elevados que pasan por este sector (con 20 m de margen), para despejar lo que quedaba debajo del viaducto */
+      const T0 = s.tamano_m || this.idx.tamano, SX0 = s.origen[0], SZ0 = s.origen[1], ejes = [];
+      for (const L of this.rieles || []) if (L.elevada) for (let i = 1; i < L.pts.length; i++) { const a = L.pts[i - 1], b = L.pts[i]; if (recorteCuadro(a, b, SX0 - 20, SZ0 - 20, SX0 + T0 + 20, SZ0 + T0 + 20)) ejes.push([a, b]); }
+      const bajoViaducto = o => { if (!ejes.length || o.hito) return false; for (const [a, b] of ejes) { for (const p of o.huella) if (distSeg(p, a, b).d < VIA_ANCHO / 2 + 2) return true; const L = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let d = 0; d <= L; d += 4) { const t = d / L; if (dentroXZ(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, o.huella)) return true; } } return false; };
       for (const o of s.objetos) {
+        if (bajoViaducto(o)) continue;
         const caja = [Math.min(...o.huella.map(p => p[0])), Math.min(...o.huella.map(p => p[1])), Math.max(...o.huella.map(p => p[0])), Math.max(...o.huella.map(p => p[1]))];
-        this._agregar(this.rejObs, { huella: o.huella, base: o.base_m, alto: o.altura_m, caja, id: o.id }, caja[0], caja[1], caja[2], caja[3]);
+        this._agregar(this.rejObs, { huella: o.huella, base: o.base_m, alto: o.altura_m, techo: techoPisable(o), caja, id: o.id }, caja[0], caja[1], caja[2], caja[3]);
         if (o.hito && (HITOS[o.id] || this.piezasValle?.objetos[o.id] || o.id.startsWith('molino') || o.id.startsWith('hangar'))) { especiales.push(o); continue; }
         /* el deco tropical de Brisamar (Orbe II, O2‑B3): pañete en tonos pastel de mar y de fruta, con la azotea clara */
         const b0 = this.barrioEn(...o.huella[0]), zona = this.zonas.zonas[b0 ? b0.zona : 0], arteB = b0 && this.arteBarrios ? this.arteBarrios[b0.nombre] : null;
-        const opciones = o.estilo === 'deco_tropical' ? PASTEL : arteB ? arteB.fachadas : [zona.escenario[3], zona.via[1], zona.escenario[2], zona.via[3]], tinte = rgb(opciones[hash(o.id) % opciones.length]);
-        const techo = o.estilo === 'deco_tropical' ? rgb('#efe9dc') : arteB ? rgb(arteB.techo) : mezclar(rgb(zona.escenario[1]), [0.5, 0.5, 0.5], 0.3);
+        const opciones = o.estilo === 'deco_tropical' ? PASTEL : arteB ? arteB.fachadas : [zona.escenario[3], zona.via[1], zona.escenario[2], zona.via[3]];
+        let tinte = rgb(opciones[hash(o.id) % opciones.length]);
+        let techo = o.estilo === 'deco_tropical' ? rgb('#efe9dc') : arteB ? rgb(arteB.techo) : mezclar(rgb(zona.escenario[1]), [0.5, 0.5, 0.5], 0.3);
+        if (this.denso) {
+          const fam = o.uso === 'bodega' ? 'bodega' : b0 && BARRIOS_VERDES.has(b0.nombre) ? 'torres' : (arteB && FAMILIA_MED[arteB.id]) || (b0 && b0.zona === 0 ? 'centro' : 'ladrillo');
+          const P = MEDELLIN[fam], hh = hash(o.id); tinte = rgb(P[hh % P.length]); techo = rgb(AZOTEAS[(hh >>> 5) % AZOTEAS.length]);
+        }
         const suelo = (x, z) => (this.datos.has(this.idSector(x, z)) ? this.altura(x, z) : o.base_m);
         /* en la ciudad densa del valle (F3, hasta 1000 edificios por sector) los detalles (vanos, toldos, avisos, tanques) van
            solo en los edificios de 400 m² o más; los demás quedan con su volumen por bandas, que es lo que se ve de lejos */
@@ -538,7 +676,17 @@ export class MundoOrbe {
       }
       /* las piezas sueltas del sector: las esculturas de la Plaza Botero y las estaciones de Las Bicis y del Metro (sin
          choque: la plaza es plana, la estación de Las Bicis es un techo abierto y la del Metro va elevada sobre pilas) */
-      for (const p of this.piezasValle ? this.piezasValle.piezas : []) if (p.sector === id && HITOS[p.modelo]) ponerModelo(p.modelo, p.centro, p.frente, p.ancho, p.fondo, this.altura(p.centro[0], p.centro[1]));
+      for (const p of this.piezasValle ? this.piezasValle.piezas : []) if (p.sector === id && HITOS[p.modelo]) {
+        /* las estaciones elevadas se alinean y se centran sobre el viaducto más cercano (a menos de 40 m), con el andén a lo largo de
+           la vía: así el tablero entra por el andén y no de lado */
+        let c = p.centro, F = p.frente;
+        if (p.modelo === 'estacion_transporte' && this.rieles) { let mejor = null, d = 40;
+          for (const L of this.rieles) if (L.elevada) for (let i = 1; i < L.pts.length; i++) { const q = distSeg(p.centro, L.pts[i - 1], L.pts[i]); if (q.d < d) { d = q.d; mejor = { a: L.pts[i - 1], b: L.pts[i], t: q.t }; } }
+          if (mejor) { const dx = mejor.b[0] - mejor.a[0], dz = mejor.b[1] - mejor.a[1], l = Math.hypot(dx, dz) || 1; c = [mejor.a[0] + dx * mejor.t, mejor.a[1] + dz * mejor.t]; F = [dx / l, dz / l]; } }
+        ponerModelo(p.modelo, c, F, p.ancho, p.fondo, this.altura(c[0], c[1]));
+      }
+      if (this.rieles && this.denso) this._viaducto(B, SX0, SZ0, T0);
+      if (this.denso) for (const h of s.hitos || []) if (h.tipo === 'parque' && h.poligono && /luces/i.test(h.id)) this._bosqueDeLuces(B, h.poligono);
       if (geoms.length) { const geo = unir(geoms), m = new THREE.Mesh(geo, this.mat.plano); m.name = 'hitos'; m.castShadow = true; g.add(m); const f = new THREE.Mesh(geo, this.mat.planoFantasma); f.userData.compartida = true; f.renderOrder = 2; g.add(f); }
       const geoDe = A => { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(A.pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(A.nor, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(A.col, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(A.uv, 2)); geo.setAttribute('aLiso', new THREE.Float32BufferAttribute(A.liso, 2)); geo.computeBoundingSphere(); return geo; };
       if (B.pos.length) {
@@ -689,7 +837,7 @@ export class MundoOrbe {
       }
     }
     /* parques y plazas: árboles, bancas y la fuente */
-    for (const h of s.hitos) if (h.tipo === 'parque' && h.id !== 'playa' && h.id !== 'plaza_rotativa') {
+    for (const h of s.hitos) if (h.tipo === 'parque' && h.id !== 'playa' && h.id !== 'plaza_rotativa' && !/luces/i.test(h.id)) {
       const pol = h.poligono, xs = pol.map(p => p[0]), zs2 = pol.map(p => p[1]), zona = this.zonaEn(h.posicion[0], h.posicion[1]);
       for (let x = Math.min(...xs) + 6; x < Math.max(...xs) - 4; x += 13) for (let z = Math.min(...zs2) + 6; z < Math.max(...zs2) - 4; z += 13) {
         const px = x + (r() - 0.5) * 6, pz = z + (r() - 0.5) * 6; if (!dentro([px, pz], pol) || !libreDeVias(px, pz, 1) || this.agua(px, pz)) continue;

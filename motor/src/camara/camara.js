@@ -29,7 +29,7 @@ export const PERFIL_CAMARA = Object.freeze({
   fovHorizontal: 36 * G, fovMin: 40 * G, fovMax: 62 * G, fovCerca: 6 * G,
   adelantoSeg: 0.55, adelantoMax: 9, adelantoLado: 0.45, adelantoAtras: 0.15, tAdelanto: 0.35, tAltura: 0.15,
   rapidezMinima: 0.8, zonaMuerta: 12 * G, zonaQuieta: 1.5 * G, omega: 3.9, giroMax: 100 * G, omegaCarrera: 7,
-  esperaManual: 2.5, ajusteMax: 25 * G, inclinacionMin: 15 * G, inclinacionMax: 80 * G, tZoom: 0.12,
+  esperaManual: 2.5, ajusteMax: 30 * G, mirarArribaMax: 40 * G, inclinacionMin: 15 * G, inclinacionMax: 80 * G, tZoom: 0.12,
   margen: 0.9, margenSuelo: 1.4, subirMax: 22 * G, pasosSubida: 6, tEncoger: 0.06, tEstirar: 0.7, tBajar: 0.8, tapaCerca: 0.45,
   transicion: 0.8,
   velocidad: Object.freeze({ desde: 4, hasta: 14, distancia: 0.12, fov: 5 * G }),
@@ -57,7 +57,9 @@ export class Camara {
 
   /* ---------- a gusto del jugador ---------- */
   girar(d) { if (!Number.isFinite(d) || this.enCarrera) return; this.guinada += d; this.vGuinada = 0; this._tocada(); }
-  inclinar(d) { if (!Number.isFinite(d) || this.enCarrera) return; this.ajuste = limitar(this.ajuste + d, -this.p.ajusteMax, this.p.ajusteMax); this._tocada(); }
+  /* inclinar hacia abajo más allá de la inclinación mínima ya no topa: la mirada sube hacia el cielo (hasta mirarArribaMax),
+     con el ojo donde está (pedido del autor del 1‑dic: «poder mover más la cámara, o tener una mejor periferia para mirar el cielo») */
+  inclinar(d) { if (!Number.isFinite(d) || this.enCarrera) return; this.ajuste = limitar(this.ajuste + d, -(this.p.ajusteMax + (this.p.mirarArribaMax || 0) + 60 * G), this.p.ajusteMax); this._tocada(); }
   /** d > 0 acerca (pellizco abriendo, rueda hacia adelante) */
   acercar(d) { if (!Number.isFinite(d)) return; this.zoomObj = limitar(this.zoomObj + d, 0, 1); this._tocada(); }
   fijarZoom(z) { if (Number.isFinite(z)) this.zoomObj = limitar(z, 0, 1); }
@@ -142,6 +144,8 @@ export class Camara {
     const rap = obj.rapidez || 0, kv = this.menosMovimiento ? 0 : limitar((rap - P.velocidad.desde) / (P.velocidad.hasta - P.velocidad.desde), 0, 1);
     let distancia = mezclar(e.distancia * (1 + P.velocidad.distancia * kv), C.distancia, k);
     const inclinacionBase = limitar(mezclar(e.inclinacion + this.ajuste, C.inclinacion, k), P.inclinacionMin * (1 - k), P.inclinacionMax);
+    /* lo que se pidió por debajo de la inclinación mínima levanta la mirada (no en la carrera) */
+    const mirarArriba = limitar((P.inclinacionMin - (e.inclinacion + this.ajuste)) * (1 - k), 0, P.mirarArribaMax || 0);
     const altura = mezclar(e.altura, C.altura, k);
     const fov = mezclar(this.fovBase() + P.fovCerca * e.cercania + P.velocidad.fov * kv, C.fov, k);
     /* mira un poco adelante del rumbo (suavizado, para que un giro no dé un salto). Pero el jugador nunca sale de la
@@ -183,7 +187,11 @@ export class Camara {
       this.correcciones++;
     }
     if (this.terreno) { const h = this.terreno(ojo.x, ojo.z); if (Number.isFinite(h) && ojo.y < h + P.margenSuelo) ojo.y = h + P.margenSuelo; }
-    this.ojo = ojo; this.blanco = blanco; this.fov = fov; this.distancia = distancia * this.brazo; this.inclinacion = inclinacionBase + this.subida;
+    /* mirar al cielo: desde el mismo ojo, la mirada gira hacia arriba sobre el plano vertical del rumbo de la cámara */
+    let mira = blanco;
+    if (mirarArriba > 1e-4) { const dx = blanco.x - ojo.x, dy = blanco.y - ojo.y, dz = blanco.z - ojo.z, hz = Math.hypot(dx, dz) || 1e-6, L = Math.hypot(hz, dy), a = Math.atan2(dy, hz) + mirarArriba;
+      mira = { x: ojo.x + dx / hz * Math.cos(a) * L, y: ojo.y + Math.sin(a) * L, z: ojo.z + dz / hz * Math.cos(a) * L }; }
+    this.ojo = ojo; this.blanco = mira; this.fov = fov; this.distancia = distancia * this.brazo; this.inclinacion = inclinacionBase + this.subida; this.mirarArriba = mirarArriba;
     /* lo que tapa al jugador (de la cabeza al ojo): render/oclusion.js lo vuelve transparente */
     const ids = this.colisiones?.cruzan ? this.colisiones.cruzan(ojo, cabeza) : [];
     this.oclusion = { activa: ids.length > 0, ids, jugador: cabeza, ojo: { ...ojo }, radio: limitar(this.distancia * 0.09, 2.2, 6) };
@@ -219,7 +227,7 @@ export class Camara {
     return { ojo: m(a.ojo, b.ojo), blanco: m(a.blanco, b.blanco), fov: mezclar(a.fov, b.fov, alfa), oclusion: this.oclusion };
   }
   estado() {
-    return { guinada: this.guinada, zoom: this.zoom, zoomObj: this.zoomObj, ajuste: this.ajuste, espera: this.espera, alineando: this.alineando, carrera: this.carrera,
+    return { guinada: this.guinada, zoom: this.zoom, zoomObj: this.zoomObj, ajuste: this.ajuste, mirarArriba: this.mirarArriba || 0, espera: this.espera, alineando: this.alineando, carrera: this.carrera,
       distancia: this.distancia, inclinacion: this.inclinacion, fov: this.fov, brazo: this.brazo, subida: this.subida, oclusion: this.oclusion.activa, correcciones: this.correcciones };
   }
 }

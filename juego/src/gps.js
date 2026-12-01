@@ -20,7 +20,7 @@ export class GPS{
   Object.assign(this,{indice,base,hud,posicion,pausar,mundos,mundoActual});this.red=null;this.destino=null;this.destinoOtro=null;this.ruta=null;this.reloj=0;this.recalculos=0;this.mensaje='';this.activo=false;this.avance=null;this.guia=null;this.restante=null;
   this.porMundo=new Map();const W=this._datos(mundoActual);W.indice=indice;W.base=base;W.barrios=barriosDe(indice);this.barrios=W.barrios;this.mundoVista=mundoActual;
   const el=document.createElement('button');el.id='b-gps';el.className='b48';el.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span>Mapa</span>';el.setAttribute('aria-label','Abrir mapa y GPS');document.getElementById('hud').append(el);el.onclick=()=>this.abrir();
-  this.el=el;const mini=document.createElement('div');mini.id='gps-mini';mini.hidden=true;mini.innerHTML='<canvas width="170" height="108" aria-label="Minimapa de navegación"></canvas><span></span>';document.getElementById('hud').append(mini);this.mini=mini;this.mapaMini=mini.querySelector('canvas');this.label=mini.querySelector('span');
+  this.el=el;const mini=document.createElement('div');mini.id='gps-mini';mini.hidden=true;mini.innerHTML='<canvas width="150" height="150" aria-label="Radar: el mapa de las calles alrededor; tócalo para abrir el mapa"></canvas><span></span>';mini.onclick=()=>this.abrir();document.getElementById('hud').append(mini);this.mini=mini;this.mapaMini=mini.querySelector('canvas');this.label=mini.querySelector('span');
  }
  _datos(id){let W=this.porMundo.get(id);if(W)return W;const m=this.mundos?.find(m=>m.id===id);W={id,nombre:m?.nombre||'',icono:m?.icono||'',base:m?.base||null,indice:null,red:null,promesa:null,barrios:[],agua:[],parques:[],vista:null};this.porMundo.set(id,W);return W;}
  async _indice(W){if(W.indice)return W.indice;const r=await fetch(W.base+'indice.json');if(!r.ok)throw Error('Índice de '+W.id);W.indice=await r.json();W.barrios=barriosDe(W.indice);return W.indice;}
@@ -33,9 +33,9 @@ export class GPS{
     return {hitos:(d.hitos||[]).map(({id,nombre,posicion})=>({id,nombre,posicion})),tramos:(d.tramos||[]).filter(t=>t.red==='vial').map(({id,desde,hasta,puntos,red,nivel,sentido,oneway,ancho_m,tipo})=>({id,desde,hasta,puntos,red,nivel,sentido,oneway,ancho_m,tipo}))};}));ss.push(...lote);}
    W.red=new RedGPS(ss);if(W.id===this.mundoActual)this.red=W.red;return W.red;})().catch(e=>{W.promesa=null;throw e;});return W.promesa;
  }
- marcar(p,nombre='Punto del mapa'){this.tRecalculo=0;this.entroRuta=false;this.avance=null;this.guia=null;this.destino={p,nombre};this._rutear();return this.activo;}
+ marcar(p,nombre='Punto del mapa'){this.tRecalculo=0;this.entroRuta=false;this.avance=null;this.guia=null;this._g=null;this.destino={p,nombre};this._rutear();return this.activo;}
  _rutear(){if(!this.destino)return;this.ruta=this.red?this.red.ruta(this.posicion(),this.destino.p):null;this.activo=!!this.ruta;this.restante=this.ruta?this.ruta.metros:null;this.mensaje=this.ruta?'Ruta lista':this.red?'No hay conexión vial próxima':'Cargando la red de calles…';}
- cancelar(){this.destino=null;this.ruta=null;this.activo=false;this.avance=null;this.guia=null;this.restante=null;this.mini.hidden=true;this.mensaje='';}
+ cancelar(){this.destino=null;this.ruta=null;this.activo=false;this.avance=null;this.guia=null;this.restante=null;this._g=null;this.mini.classList.remove('con-ruta');this.mensaje='';}
  async abrir(){
   if(this.bloqueado?.()||this.hud.panelAbierto)return;
   this.pausar(true);this.mundoVista=this.mundoActual;this.destinoOtro=null;
@@ -151,28 +151,40 @@ export class GPS{
   ctx.textAlign='left';ctx.textBaseline='bottom';ctx.font='700 '+Math.round(11*dpr)+'px system-ui,sans-serif';ctx.lineWidth=3*dpr;ctx.strokeStyle=C.halo;const et=m>=1000?m/1000+' km':m+' m';ctx.strokeText(et,lx,ly-5*dpr);ctx.fillStyle=C.tinta;ctx.fillText(et,lx,ly-5*dpr);ctx.textBaseline='alphabetic';
  }
  /* el minimapa de navegación (de cerca, centrado en el repartidor) */
- dibujar(canvas,p,full=false,rumbo=0,g=null){
-  const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height,s=w/160;
-  const X=x=>(x-p[0])*s+w/2,Y=z=>h/2-(z-p[1])*s;
-  const trazo=(pts,color,grosor)=>{if(!pts.length)return;ctx.beginPath();for(let i=0;i<pts.length;i++){const v=pts[i];i?ctx.lineTo(X(v[0]),Y(v[1])):ctx.moveTo(X(v[0]),Y(v[1]));}ctx.strokeStyle=color;ctx.lineWidth=grosor;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();};
-  const marGrad=ctx.createLinearGradient(0,0,0,h);marGrad.addColorStop(0,'#102636');marGrad.addColorStop(1,'#18364a');
-  ctx.fillStyle=marGrad;ctx.fillRect(0,0,w,h);
-  const costa=this.indice.costa;
-  if(costa?.length&&this.indice.tipo!=='valle'){ctx.beginPath();costa.forEach((v,i)=>i?ctx.lineTo(X(v[0]),Y(v[1])):ctx.moveTo(X(v[0]),Y(v[1])));ctx.closePath();ctx.fillStyle='#3b5552';ctx.fill();ctx.strokeStyle='#7cb4bd';ctx.lineWidth=3;ctx.stroke();}
-  else if(this.indice.tipo==='valle'){ctx.fillStyle='#3b5552';ctx.fillRect(0,0,w,h);}
-  for(const t of this.red.tramos){if(!t.puntos.some(v=>Math.abs(v[0]-p[0])<160&&Math.abs(v[1]-p[1])<100))continue;trazo(t.puntos,t.nivel===1?'#d2e3e8':'#95aab5',t.nivel===1?3.2:2.2);}
-  if(this.ruta){const pts=rutaRestante(this.ruta,g);trazo(pts,'#111c24',7.5);trazo(pts,'#ffcf57',4.2);trazo(pts,'#fff6d1',1.2);}
-  const dot=(v,c,r)=>{ctx.beginPath();ctx.arc(X(v[0]),Y(v[1]),r,0,Math.PI*2);ctx.fillStyle=c;ctx.fill();};
-  if(this.destino){const dp=this.ruta?.destino||this.destino.p;ctx.beginPath();ctx.arc(X(dp[0]),Y(dp[1]),8,0,Math.PI*2);ctx.strokeStyle='rgba(255,207,87,0.6)';ctx.lineWidth=2;ctx.stroke();dot(this.destino.p,'#f5e4aa',3.2);dot(dp,'#ffcf57',5.5);dot(dp,'#c4452b',2.5);}
-  ctx.save();ctx.translate(X(p[0]),Y(p[1]));ctx.rotate(rumbo);
-  ctx.beginPath();ctx.arc(0,0,9,0,Math.PI*2);ctx.fillStyle='rgba(114,216,255,0.22)';ctx.fill();
+ dibujar(canvas,p,full=false,rumbo=0,g=null,yaw=null){
+  /* el radar (pedido del autor del 1‑dic: «como en GTA»): redondo, translúcido y girando con la cámara (arriba es hacia donde
+     mira), unos 240 m de lado a lado; las calles por jerarquía, la ruta que queda, el destino (con su flecha en el borde si
+     está lejos), el repartidor en el centro y la N que da la vuelta por el borde */
+  const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height,R=w/2,s=w/240,phi=yaw==null?rumbo:-yaw;
+  const fx=Math.sin(phi),fz=Math.cos(phi),rx=Math.cos(phi),rz=-Math.sin(phi);
+  const X=(x,z)=>R+((x-p[0])*rx+(z-p[1])*rz)*s,Y=(x,z)=>R-((x-p[0])*fx+(z-p[1])*fz)*s;
+  const trazo=(pts,color,grosor)=>{if(!pts.length)return;ctx.beginPath();for(let i=0;i<pts.length;i++){const v=pts[i];i?ctx.lineTo(X(v[0],v[1]),Y(v[0],v[1])):ctx.moveTo(X(v[0],v[1]),Y(v[0],v[1]));}ctx.strokeStyle=color;ctx.lineWidth=grosor;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();};
+  ctx.clearRect(0,0,w,h);ctx.save();ctx.beginPath();ctx.arc(R,R,R-1,0,Math.PI*2);ctx.clip();
+  ctx.fillStyle='rgba(12,22,30,0.42)';ctx.fillRect(0,0,w,h);
+  const alcance=R/s+20,cls=t=>t.nivel>=1?3:t.tipo==='carretera'?2:t.tipo==='avenida'?1:0;
+  const ANCHO=[2.4,3.6,4.2,3],COLOR=['rgba(236,232,222,0.62)','rgba(255,214,120,0.78)','rgba(255,190,96,0.85)','rgba(220,232,238,0.8)'];
+  const fuente=this.fuenteRadar?this.fuenteRadar(p):this.red?this.red.tramos:[];   /* las calles de los sectores ya cargados alrededor (sin bajar el valle entero) */
+  for(let c=0;c<4;c++)for(const t of fuente){
+   if(cls(t)!==c)continue;let b=t._bb;if(!b){b=t._bb=[Infinity,Infinity,-Infinity,-Infinity];for(const v of t.puntos){b[0]=Math.min(b[0],v[0]);b[1]=Math.min(b[1],v[1]);b[2]=Math.max(b[2],v[0]);b[3]=Math.max(b[3],v[1]);}}
+   if(b[2]<p[0]-alcance||b[0]>p[0]+alcance||b[3]<p[1]-alcance||b[1]>p[1]+alcance)continue;trazo(t.puntos,COLOR[c],ANCHO[c]);}
+  if(this.ruta){const pts=rutaRestante(this.ruta,g);trazo(pts,'rgba(10,20,30,0.75)',7);trazo(pts,'#ffcf57',4.2);trazo(pts,'#fff6d1',1.2);}
+  if(this.destino){const dp=this.ruta?.destino||this.destino.p,dx=X(dp[0],dp[1])-R,dy=Y(dp[0],dp[1])-R,d=Math.hypot(dx,dy);
+   if(d<R-10){ctx.beginPath();ctx.arc(R+dx,R+dy,6,0,Math.PI*2);ctx.fillStyle='#ffcf57';ctx.fill();ctx.beginPath();ctx.arc(R+dx,R+dy,2.6,0,Math.PI*2);ctx.fillStyle='#c4452b';ctx.fill();}
+   else{const ux=dx/d,uy=dy/d,ex=R+ux*(R-9),ey=R+uy*(R-9);ctx.save();ctx.translate(ex,ey);ctx.rotate(Math.atan2(uy,ux));ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(-5,-6);ctx.lineTo(-5,6);ctx.closePath();ctx.fillStyle='#ffcf57';ctx.fill();ctx.strokeStyle='#3d362c';ctx.lineWidth=1.5;ctx.stroke();ctx.restore();}}
+  ctx.restore();
+  /* el repartidor: la flecha apunta a su rumbo, relativo a la cámara */
+  const ax=Math.sin(rumbo)*rx+Math.cos(rumbo)*rz,ay=Math.sin(rumbo)*fx+Math.cos(rumbo)*fz;
+  ctx.save();ctx.translate(R,R);ctx.rotate(Math.atan2(ax,ay));ctx.beginPath();ctx.arc(0,0,10,0,Math.PI*2);ctx.fillStyle='rgba(114,216,255,0.25)';ctx.fill();
   ctx.beginPath();ctx.moveTo(0,-9);ctx.lineTo(-5.5,6.5);ctx.lineTo(0,3.2);ctx.lineTo(5.5,6.5);ctx.closePath();ctx.fillStyle='#72d8ff';ctx.fill();ctx.strokeStyle='#0d1f2b';ctx.lineWidth=1.8;ctx.stroke();ctx.restore();
-  const br=11,bx=16,by=16;
-  ctx.beginPath();ctx.arc(bx,by,br,0,Math.PI*2);ctx.fillStyle='rgba(15,24,34,0.84)';ctx.fill();ctx.strokeStyle='#ffd166';ctx.lineWidth=1.5;ctx.stroke();
-  ctx.fillStyle='#faf8f5';ctx.font='900 10px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('N',bx,by+1);ctx.textAlign='start';ctx.textBaseline='alphabetic';
+  /* el borde y la N, que da la vuelta según hacia dónde mira la cámara */
+  ctx.beginPath();ctx.arc(R,R,R-1.5,0,Math.PI*2);ctx.strokeStyle='rgba(250,248,245,0.55)';ctx.lineWidth=2;ctx.stroke();
+  const nx=R+(0*rx+1*rz)*(R-11),ny=R-(0*fx+1*fz)*(R-11);ctx.beginPath();ctx.arc(nx,ny,8.5,0,Math.PI*2);ctx.fillStyle='rgba(15,24,34,0.72)';ctx.fill();ctx.strokeStyle='#ffd166';ctx.lineWidth=1.4;ctx.stroke();
+  ctx.fillStyle='#faf8f5';ctx.font='900 10px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('N',nx,ny+0.5);ctx.textAlign='start';ctx.textBaseline='alphabetic';
  }
- paso(dt,p,rumbo,visible,pausado=false){
-  this.el.hidden=!visible;this.mini.hidden=!visible||!this.activo;if(!visible||!this.activo||pausado)return;
+ paso(dt,p,rumbo,visible,pausado=false,yaw=null){
+  this.el.hidden=!visible;this.mini.hidden=!visible;this.mini.classList.toggle('con-ruta',!!this.activo);if(!visible||pausado)return;
+  if((this.relojRadar=(this.relojRadar??0)-dt)<=0){this.relojRadar=1/12;this.dibujar(this.mapaMini,p,false,rumbo,this._g,yaw);}
+  if(!this.activo)return;
   if((this.reloj-=dt)>0)return;this.reloj=.5;
   this.tRecalculo=Math.max(0,(this.tRecalculo??0)-.5);let g=progreso(this.ruta,p,this.avance);
   // No recalcular una y otra vez cuando el jugador aún busca el acceso inicial.
@@ -184,7 +196,7 @@ export class GPS{
   this.avance=g.avance;this.restante=g.restante;this.guia=instruccion(this.ruta,p,rumbo,g);
   if(this.guia.tipo==='llegada'){this.hud.avisar('GPS: llegaste al acceso de '+this.destino.nombre);this.cancelar();return;}
   this.mensaje=this.guia.texto+' · '+Math.round(g.restante)+' m de ruta';
-  this.label.textContent=this.mensaje;this.dibujar(this.mapaMini,p,false,rumbo,g);
+  this.label.textContent=this.mensaje;this._g=g;
  }
  estado(){const v=this._datos(this.mundoVista).vista;return {activo:this.activo,destino:this.destino?.nombre||null,punto:this.destino?this.destino.p:null,metros:this.ruta?Math.round(this.ruta.metros):null,restante:this.restante===null?null:Math.round(this.restante),guia:this.guia,recalculos:this.recalculos,mensaje:this.mensaje,mundoVista:this.mundoVista,destinoOtro:this.destinoOtro,vista:v?{cx:Math.round(v.cx),cz:Math.round(v.cz),mpp:+v.mpp.toFixed(2)}:null,red:!!this.red};}
 }

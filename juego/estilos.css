@@ -256,3 +256,26 @@ body.bolsillo #b-perspectiva, body.bolsillo #b-camara { visibility: hidden; }
 #viaje .viaje-texto i { display: block; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .18); overflow: hidden; margin-top: 4px; }
 #viaje .viaje-texto em { display: block; height: 100%; width: 0; background: #ffd166; }
 #viaje-saltar { position: absolute; right: 14px; top: calc(env(safe-area-inset-top, 0px) + 14px); }
+
+/* ── 1‑dic‑2026 · el radar y la interfaz translúcida (el autor: «toda cosa presente en pantalla cuando se está jugando sea
+   translúcida, para no perder periferia de nada, ni que las notas o botones estorben a la vista»; «tener el mapa presente en
+   pantalla, como en GTA»). Solo lo del juego (#hud): las tarjetas y la portada, que pausan, siguen opacas ── */
+#gps-mini { right: 10px; top: calc(var(--seguro-arriba) + 60px); width: 124px; background: none; border: none; box-shadow: none; padding: 0; overflow: visible; pointer-events: auto; cursor: pointer; }
+#gps-mini canvas { width: 124px; height: 124px; border-radius: 50%; box-shadow: 0 2px 10px rgba(0, 0, 0, .28); }
+#gps-mini span { display: none; }
+#gps-mini.con-ruta span { display: block; position: absolute; right: calc(100% + 6px); bottom: 0; width: max-content; max-width: 46vw; min-height: 0; padding: 3px 8px; border-radius: 9px; background: rgba(15, 22, 32, .5); text-shadow: 0 1px 2px #000; pointer-events: none; }   /* a la izquierda del radar: nunca tapa el botón del mapa */
+#b-gps { top: calc(var(--seguro-arriba) + 190px); }
+@media (max-height: 700px), (max-width: 360px) {
+  #gps-mini { top: calc(var(--seguro-arriba) + 56px); width: 104px; } #gps-mini canvas { width: 104px; height: 104px; }
+  #b-gps { top: calc(var(--seguro-arriba) + 166px); }
+}
+#hud { --panel: rgba(18, 24, 34, .46); }
+#hud .moneda { background: rgba(243, 239, 224, .58); box-shadow: 2px 2px 0 rgba(17, 17, 17, .35); }
+#hud #mision { background: rgba(243, 239, 224, .62); box-shadow: 2px 2px 0 rgba(17, 17, 17, .3); }
+#hud #dialogo { background: rgba(243, 239, 224, .7); box-shadow: 3px 3px 0 rgba(17, 17, 17, .3); }
+#hud #lugar { background: rgba(17, 17, 17, .45); }
+#hud #aviso { background: rgba(18, 24, 34, .5); text-shadow: 0 1px 2px rgba(0, 0, 0, .8); }
+#hud #arriba-der button, #hud #botones button, #hud #b-gps { background-color: rgba(18, 24, 34, .4); box-shadow: 0 2px 6px rgba(0, 0, 0, .22); }
+#hud #b-saltar, #hud #b-accion, #hud .primario, #hud #b-auto.activo, #hud #b-correr.activo { opacity: .8; }
+#hud #perilla { background: rgba(250, 248, 245, .62); }
+#hud #palanca { background: rgba(18, 24, 34, .3); }
