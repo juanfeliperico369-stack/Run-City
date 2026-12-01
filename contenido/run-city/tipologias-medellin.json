@@ -1,0 +1,33 @@
+{
+ "version": 1,
+ "descripcion": "Las 20 tipologías de la arquitectura de Medellín para lo genérico del valle (pedido del autor del 1‑dic: «20 tipos de diseños típicos, reconocibles dependiendo de los estilos de cada comuna»). La huella, la altura y el uso de cada edificio los da el craqueo (mundo/tuberia/valle/craquear.py y rellenar.py): la tipología no los cambia, solo decide cómo se ve. Se elige sola por la familia del barrio, los pisos y el área, con pesos y el número fijo de cada edificio (la misma corrida, la misma ciudad). Sin marcas ni letreros.",
+ "familias": {
+  "centro": "El Centro tradicional y Prado: comercio, casonas republicanas y art déco",
+  "ladrillo": "Las laderas y los barrios populares: ladrillo a la vista, casas que crecen piso a piso, color",
+  "torres": "El Poblado, Laureles y lo residencial verde: torres de ladrillo y edificios con antejardín",
+  "concreto": "El eje cívico y las avenidas: lo institucional, los bloques grandes y el vidrio",
+  "bodega": "La franja industrial del río: bodegas, talleres y patios"
+ },
+ "tipologias": [
+  { "id": "comercial_centro", "nombre": "Edificio comercial del Centro", "familias": { "centro": 5, "concreto": 1 }, "pisos": [4, 10], "area": [150, 2500], "fachadas": ["#e8dfcf", "#d6cbb6", "#b4573a", "#cfc6b4", "#a5a29b"], "techo": "#8f8b84", "remate": "azotea" },
+  { "id": "casona_republicana", "nombre": "Casona republicana", "familias": { "centro": 3 }, "pisos": [1, 3], "area": [80, 600], "fachadas": ["#f2e9dc", "#e6d5b8", "#e9c9a1", "#d9e2d0", "#efd8c8"], "techo": "#b4532a", "remate": "teja" },
+  { "id": "art_deco", "nombre": "Edificio art déco", "familias": { "centro": 2 }, "pisos": [3, 7], "area": [150, 1500], "fachadas": ["#d8cbb0", "#c9bda5", "#e3d7bf", "#bfb3a0"], "techo": "#8a857d", "remate": "azotea" },
+  { "id": "pasaje_comercial", "nombre": "Pasaje comercial de colores", "familias": { "centro": 2, "ladrillo": 1 }, "pisos": [2, 4], "area": [60, 800], "fachadas": ["#e0a526", "#2d8a8a", "#c0392b", "#e8dfcf", "#6c8ebf"], "techo": "#8f8b84", "remate": "azotea" },
+  { "id": "casa_ladrillo_ladera", "nombre": "Casa de ladrillo de ladera", "familias": { "ladrillo": 6 }, "pisos": [1, 4], "area": [30, 300], "fachadas": ["#a84f32", "#b55a38", "#9c4a2f", "#c0653f", "#8f452c"], "techo": "#8a8680", "remate": "varillas" },
+  { "id": "casa_de_colores", "nombre": "Casa pintada de colores (como en las comunas del occidente)", "familias": { "ladrillo": 3 }, "pisos": [1, 4], "area": [30, 300], "fachadas": ["#e76f51", "#f4a261", "#2a9d8f", "#8ab17d", "#e9c46a", "#6c8ebf", "#d26a9f"], "techo": "#8a8680", "remate": "azotea" },
+  { "id": "bloque_interes_social", "nombre": "Bloque de vivienda de interés social", "familias": { "ladrillo": 2, "concreto": 1 }, "pisos": [4, 7], "area": [150, 1200], "fachadas": ["#b55a38", "#ad5535", "#c98a6a", "#d8c9b2"], "techo": "#8f8b84", "remate": "azotea" },
+  { "id": "casa_bahareque", "nombre": "Casa antigua de bahareque con teja", "familias": { "ladrillo": 1, "centro": 1 }, "pisos": [1, 2], "area": [50, 350], "fachadas": ["#f3efe6", "#efe7d6", "#f1e4cf"], "techo": "#b4532a", "remate": "teja" },
+  { "id": "casa_con_tienda", "nombre": "Casa con la tienda de barrio abajo", "familias": { "ladrillo": 4, "centro": 1 }, "pisos": [2, 3], "area": [40, 250], "fachadas": ["#c0653f", "#e9c46a", "#e8dfcf", "#b55a38", "#2d8a8a"], "techo": "#8a8680", "remate": "azotea" },
+  { "id": "apartamentos_ladrillo", "nombre": "Edificio de apartamentos de ladrillo (Laureles, Belén)", "familias": { "ladrillo": 3, "torres": 2 }, "pisos": [4, 9], "area": [150, 1500], "fachadas": ["#a3543a", "#b2603f", "#94492f", "#c27049"], "techo": "#8f8b84", "remate": "azotea" },
+  { "id": "torre_ladrillo", "nombre": "Torre de ladrillo con balcones", "familias": { "torres": 6 }, "pisos": [10, 35], "area": [250, 2500], "fachadas": ["#a3543a", "#b2603f", "#94492f", "#9d5637", "#ab5a3b"], "techo": "#8f8b84", "remate": "azotea" },
+  { "id": "torre_blanca", "nombre": "Torre blanca de balcones de vidrio", "familias": { "torres": 2, "concreto": 1 }, "pisos": [10, 30], "area": [250, 2500], "fachadas": ["#e6ded0", "#eef0ee", "#d9d4c8"], "techo": "#9a958c", "remate": "azotea" },
+  { "id": "edificio_antejardin", "nombre": "Edificio de cinco pisos con antejardín", "familias": { "torres": 3, "ladrillo": 1 }, "pisos": [3, 6], "area": [150, 1200], "fachadas": ["#b2603f", "#c27049", "#e6ded0", "#a3543a"], "techo": "#8f8b84", "remate": "azotea" },
+  { "id": "casa_quinta", "nombre": "Casa quinta con teja y jardín", "familias": { "torres": 2 }, "pisos": [1, 2], "area": [100, 700], "fachadas": ["#f2e9dc", "#e9dcc4", "#c27049"], "techo": "#b4532a", "remate": "teja" },
+  { "id": "institucional", "nombre": "Edificio institucional de concreto", "familias": { "concreto": 4 }, "pisos": [3, 14], "area": [300, 6000], "fachadas": ["#c9c6bd", "#b3b0a8", "#d9d4c8", "#bdb6a8"], "techo": "#86817a", "remate": "azotea" },
+  { "id": "bloque_grande", "nombre": "Bloque comercial grande", "familias": { "concreto": 2, "centro": 1 }, "pisos": [1, 5], "area": [1200, 20000], "fachadas": ["#e4e0d6", "#cfcac0", "#b9b4aa"], "techo": "#a39e94", "remate": "azotea" },
+  { "id": "oficinas_vidrio", "nombre": "Edificio de oficinas de vidrio", "familias": { "concreto": 2, "torres": 1 }, "pisos": [6, 30], "area": [300, 4000], "fachadas": ["#5d7f96", "#6f93a8", "#4f6e84"], "techo": "#8f8b84", "remate": "azotea" },
+  { "id": "bodega_zinc", "nombre": "Bodega de techo de zinc", "familias": { "bodega": 5 }, "pisos": [1, 3], "area": [200, 20000], "fachadas": ["#cfcac0", "#b9b4aa", "#a8a49b", "#d6d0c4"], "techo": "#b8bcc0", "remate": "azotea" },
+  { "id": "taller_porton", "nombre": "Taller con portón", "familias": { "bodega": 3, "ladrillo": 1 }, "pisos": [1, 2], "area": [60, 600], "fachadas": ["#a8a49b", "#b55a38", "#cfcac0", "#7d8a96"], "techo": "#a7abae", "remate": "azotea" },
+  { "id": "parqueadero", "nombre": "Parqueadero de varios pisos", "familias": { "bodega": 1, "concreto": 1, "centro": 1 }, "pisos": [2, 6], "area": [400, 5000], "fachadas": ["#bdb6a8", "#a5a29b", "#cfc6b4"], "techo": "#7f7b75", "remate": "azotea" }
+ ]
+}

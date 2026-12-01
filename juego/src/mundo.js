@@ -8,6 +8,7 @@
    - lo genérico con semilla (árboles, postes, bancas, semáforos, palmeras, pinos y cafetales): no se guarda, se genera.
    Lo que tapa al jugador se vuelve transparente (como en Chinatown Wars, plan § 5) con un corte en el sombreador.
    Coordenadas: los sectores usan [x, z] con z al norte; en la escena el norte es −Z (así el mapa no queda al revés). */
+import { tipologia } from './procedural.js';
 import { THREE } from './motor.js';
 import { Malla, materialPlano, unir, transformada, rgb } from '../../comun/modelos/malla.js';
 import { CIUDAD } from '../../comun/modelos/ciudad.js';
@@ -205,11 +206,11 @@ const areaHuella = h => { let a = 0; for (let i = 0; i < h.length; i++) { const 
 const DESCARTE = () => ({ pos: [], nor: [], col: [], uv: [], liso: [] });   // los detalles que no se dibujan
 
 export class MundoOrbe {
-  constructor({ escena, zonas, base = '../mundo/orbe/ciudad/', radio = 820, piezas = null, arteBarrios = null } = {}) {
+  constructor({ escena, zonas, base = '../mundo/orbe/ciudad/', radio = 820, piezas = null, arteBarrios = null, tipologias = null } = {}) {
     Object.assign(this, { escena, zonas, base, radio });
     /* los colores de fachada y de techo de cada barrio del valle (G‑4 del #49: arte-barrios-valle.json, por el nombre del
        barrio). Solo pintan los edificios: el cielo, la luz y la niebla siguen siendo los del valle */
-    this.arteBarrios = arteBarrios;
+    this.arteBarrios = arteBarrios; this.tipologias = tipologias;
     /* en el valle (F3), los modelos 3D del #49 en sus sitios reales (contenido/run-city/hitos-valle.json, lo calcula
        herramientas/hitos-valle.mjs): los edificios con modelo propio, por su id, y las piezas sueltas de cada sector */
     this.piezasValle = piezas && piezas.objetos ? piezas : null;
@@ -452,6 +453,18 @@ export class MundoOrbe {
         quad([p[0], y0, p[1]], [q[0], y0, q[1]], [q[0], y1, q[1]], [p[0], y1, p[1]], [mx / l, 0, mz / l], pila); }
     }
   }
+  /* la tipología de Medellín de un edificio genérico del valle (pedido del autor del 1‑dic: «20 tipos de diseños típicos, reconocibles
+     dependiendo de los estilos de cada comuna»): por la familia de su barrio, sus pisos y su área (procedural.js). La huella y la
+     altura son las del craqueo; la tipología decide el color, la azotea o la teja y, en las laderas, la plancha con varillas */
+  _aplicarTipologia(o) {
+    const b0 = this.barrioEn(...o.huella[0]), arteB = b0 && this.arteBarrios ? this.arteBarrios[b0.nombre] : null;
+    const fam = o.uso === 'bodega' ? 'bodega' : b0 && BARRIOS_VERDES.has(b0.nombre) ? 'torres' : (arteB && FAMILIA_MED[arteB.id]) || (b0 && b0.zona === 0 ? 'centro' : 'ladrillo');
+    const tp = tipologia(o, fam, this.tipologias, hash(o.id)); o.tipologia = tp ? tp.t.id : null; if (!tp) return;
+    o._fachada = tp.fachada; o._techo = tp.t.techo;
+    const A = Math.abs(o.huella.reduce((s, p, i) => { const q = o.huella[(i + 1) % o.huella.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
+    if (tp.t.remate === 'teja' && o.altura_m <= 9.5 && A <= 350 && o.uso !== 'bodega') o.uso = 'casa';
+    else if (tp.t.remate === 'varillas' && o.altura_fuente === 'relleno' && !o.remate && (hash(o.id) & 3) === 0) o.remate = 'varillas';
+  }
   edificios() { const vistos = new Set(), out = []; for (const l of this.rejObs.values()) for (const o of l) if (!vistos.has(o)) { vistos.add(o); out.push(o); } return out; }
   *_cerca(rej, x, zs, r = 0) { const vistos = new Set(); for (let i = Math.floor((x - r) / 40); i <= Math.floor((x + r) / 40); i++) for (let j = Math.floor((zs - r) / 40); j <= Math.floor((zs + r) / 40); j++) { const l = rej.get(i * 1000 + j); if (l) for (const o of l) if (!vistos.has(o)) { vistos.add(o); yield o; } } }
   /* empuja un círculo fuera de los edificios (deslizando contra la pared); devuelve la posición corregida */
@@ -657,6 +670,7 @@ export class MundoOrbe {
       const bajoViaducto = o => { if (!ejes.length || o.hito) return false; for (const [a, b] of ejes) { for (const p of o.huella) if (distSeg(p, a, b).d < VIA_ANCHO / 2 + 2) return true; const L = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let d = 0; d <= L; d += 4) { const t = d / L; if (dentroXZ(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, o.huella)) return true; } } return false; };
       for (const o of s.objetos) {
         if (bajoViaducto(o)) continue;
+        if (this.denso && this.tipologias && !o.hito && o.tipologia === undefined) this._aplicarTipologia(o);
         const caja = [Math.min(...o.huella.map(p => p[0])), Math.min(...o.huella.map(p => p[1])), Math.max(...o.huella.map(p => p[0])), Math.max(...o.huella.map(p => p[1]))];
         this._agregar(this.rejObs, { huella: o.huella, base: o.base_m, alto: o.altura_m, techo: techoPisable(o), caja, id: o.id }, caja[0], caja[1], caja[2], caja[3]);
         if (o.hito && (HITOS[o.id] || this.piezasValle?.objetos[o.id] || o.id.startsWith('molino') || o.id.startsWith('hangar'))) { especiales.push(o); continue; }
@@ -668,6 +682,7 @@ export class MundoOrbe {
         if (this.denso) {
           const fam = o.uso === 'bodega' ? 'bodega' : b0 && BARRIOS_VERDES.has(b0.nombre) ? 'torres' : (arteB && FAMILIA_MED[arteB.id]) || (b0 && b0.zona === 0 ? 'centro' : 'ladrillo');
           const P = MEDELLIN[fam], hh = hash(o.id); tinte = rgb(P[hh % P.length]); techo = rgb(AZOTEAS[(hh >>> 5) % AZOTEAS.length]);
+          if (o._fachada) { tinte = rgb(o._fachada); techo = rgb(o._techo); }   /* la tipología de Medellín (procedural.js) */
         }
         const suelo = (x, z) => (this.datos.has(this.idSector(x, z)) ? this.altura(x, z) : o.base_m);
         /* en la ciudad densa del valle (F3, hasta 1000 edificios por sector) los detalles (vanos, toldos, avisos, tanques) van
