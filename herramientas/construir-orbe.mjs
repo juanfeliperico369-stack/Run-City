@@ -91,7 +91,7 @@ copiar(path.join(RAIZ, EXP), path.join(SALIDA, EXP), r => esperados.has(r));
 const VAL = path.join('mundo', 'valle', 'ciudad');
 const valle = JSON.parse(fs.readFileSync(path.join(RAIZ, VAL, 'indice.json'), 'utf8'));
 if (valle.tipo !== 'valle' || !valle.sectores.length || !valle.puertas?.length) fallar('Índice del valle inesperado');
-const delValle = new Set(['indice.json', ...valle.sectores.map(s => s.url)]);
+const delValle = new Set(['indice.json', ...valle.sectores.map(s => s.url), ...(fs.existsSync(path.join(RAIZ, VAL, 'rieles.json')) ? ['rieles.json'] : [])]);   /* rieles.json: el viaducto y el tranvía (herramientas/rieles-valle.mjs) */
 for (const url of delValle) {
   if (!/^[A-Za-z0-9_-]+[.]json$/.test(url)) fallar('Ruta de sector del valle inválida: ' + url);
   const f = path.join(RAIZ, VAL, url);

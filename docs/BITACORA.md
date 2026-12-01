@@ -2,6 +2,83 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 1-dic-2026 · 0.9.0 «La ciudad con cuerpo» · el Claude central (al mando, con las tareas de Eón)
+- **El autor jugó la 0.8.0 y pidió:**
+  - los edificios con física («quise aterrizar en un edificio … caí dentro de ellos»);
+  - todo lo de la pantalla translúcido;
+  - el mapa siempre en pantalla, que guíe como en GTA;
+  - el mundo redondeado de sus capturas;
+  - poder mirar el cielo;
+  - las calles que no se vean cortadas;
+  - las casas y los edificios fieles a Medellín;
+  - los lugares reconocibles;
+  - más gente.
+- **Qué cambió:**
+  - **Los techos se pisan** (`juego/src/mundo.js`):
+    - cada edificio lleva su techo pisable (`techoPisable`): la azotea dentro del pretil, o el alero de la casa;
+    - `superficie()` lo da a quien viene por arriba, sin objetos por llamada;
+    - las paredes no empujan a quien está en el techo;
+    - la cámara no ve techos (`conTechos = false`).
+  - **El radar** (`juego/src/gps.js`):
+    - redondo, translúcido y siempre en pantalla;
+    - gira con la cámara, se redibuja 12 veces por segundo y toma las calles de los sectores ya cargados;
+    - muestra la ruta que queda y la flecha al destino si está lejos;
+    - tocarlo abre el mapa.
+  - **La interfaz translúcida** (`juego/estilos.css`): los botones, las monedas, la misión, el diálogo y los avisos se ven a través. Las tarjetas que pausan siguen opacas.
+  - **El mundo redondeado** (`juego/src/motor.js`):
+    - el trozo `project_vertex` baja cada vértice con el cuadrado de su distancia a la cámara (2 m a 100 m y 35 m a 400 m);
+    - la física, las sombras y los toques siguen en el mundo plano;
+    - se apaga en Ajustes y vale al volver a abrir el juego.
+  - **La cámara mira al cielo:** motorcity #61, traído con `traer-motor.mjs` (48b19c5). Inclinar por debajo del mínimo levanta la mirada hasta 40°.
+  - **El valle con la cara de Medellín** (`juego/src/mundo.js` y `comun/modelos/arquitectura.js`):
+    - el ladrillo a la vista manda: casas de ladera, torres de El Poblado y campus;
+    - el Centro mezcla ladrillo, pañete y concreto;
+    - las azoteas son de concreto gris;
+    - el suelo de lo construido es andén y patio de cemento, no pasto. Por eso calles como Carabobo, una cinta de 5,6 m dentro de un corredor de unos 25 m de pasto, se veían cortadas;
+    - el pasto queda en los parques, en El Poblado y en la montaña;
+    - los edificios bajos y grandes llevan azotea y no un tejado en pirámide gigante.
+  - **La Torre de la Aguja reconocible** (`comun/modelos/hitos.js`):
+    - 175 m hasta la punta, como la real;
+    - el cuerpo claro con costillas, la ojiva en punta y su «ojo»;
+    - sin el nombre de la empresa.
+  - **El Palacio de la Cultura reconocible:** su fachada ajedrezada (una placa negra en cada casilla alterna de 3 × 3 m sobre el volumen blanco), en vez de las franjas.
+  - **El Palacio Nacional reconocible:** el modelo de su huella (`galeria_carabobo`) se veía desde el aire como un techo marrón con una caja encima. Ahora es el bloque crema de cinco pisos, con la arcada de la planta baja, filas de ventanas en las cuatro fachadas, la azotea clara y la gran claraboya del patio central.
+  - **La Catedral Metropolitana reconocible:** la basílica de ladrillo en cruz latina, del tamaño de su huella (~63 × 98 m). Tiene la nave alta a dos aguas, las naves laterales, el crucero, la cúpula con su tambor y su linterna, y la fachada al Parque Bolívar con dos torres de campanario de ~60 m, la portada y el rosetón.
+  - **El Parque de las Luces reconocible:** antes era pasto y árboles. Ahora es la plaza dura con su bosque de postes blancos de luz de 24 m, en una retícula de 7,5 m dentro del polígono de OpenStreetMap (la plaza real tiene unos 300), y su luz brilla de noche. Va dentro de la malla de los edificios.
+  - **Más vida:** hasta 40 peatones (54 en calidad alta) y 16 carros, contra 10 y 6 de antes. La gente va en una malla instanciada, así que no suma llamadas de dibujo.
+  - **La gente del valle por defecto:**
+    - sin `?cine=1` no había ni un peatón en el juego normal: la gente vivía dentro de la capa de cine;
+    - ahora `cine.js` tiene el modo `gente` (los peatones, los perros y las motas, sin la luz, el cielo ni el grano de cine), encendido en el valle;
+    - `?cine=1` sigue encendiendo la capa entera y `?cine=0` la apaga;
+    - la capa entera por defecto se descartó: medido en el Centro (calidad media), la memoria subía a 138 MB;
+    - con solo la gente: 41 a 42 llamadas de dibujo (tope 45), y 92 MB en baja y 96 MB en media.
+  - **El viaducto del Transporte Público:**
+    - las seis estaciones elevadas que ya estaban flotaban sueltas, sin el viaducto que las une;
+    - `herramientas/rieles-valle.mjs` trae los ejes de OpenStreetMap que tiene El Metro (`MetroZero/src/data/rieles.js`): la línea A (8,5 km en el valle), la B (1,7 km) y el tranvía de Ayacucho (4,1 km), en `mundo/valle/ciudad/rieles.json`. Es la misma proyección, comprobada (z = 49 205,43 − y), y las estaciones caen a 1–17 m del eje;
+    - `mundo.js` dibuja el tablero a 8,2 m (la altura del andén de las estaciones), de 9 m de ancho, con barandas, el balasto de las dos vías y una pila cada 32 m (318 en total);
+    - cada sector dibuja solo su pedazo, dentro de la malla de los edificios;
+    - el tablero se pisa como el de un puente, y los edificios del relleno que quedaban debajo ya no se levantan;
+    - el tranvía lleva sus dos rieles sobre la calle.
+  - **Los trenes** (`juego/src/trenes.js`):
+    - tres coches blancos con la franja azul, en los dos sentidos y cada uno por su vía;
+    - paran en las estaciones;
+    - van en una sola malla instanciada (una llamada de dibujo).
+- **Qué se probó:**
+  - `node juego/pruebas/todo.mjs --sin-navegador` y `node pruebas/todo.mjs` en verde;
+  - `motorcity/motor-v6/tests/camara.mjs` con 53 pruebas;
+  - la prueba nueva **`juego/pruebas/techos.mjs`** (también en la CI): con teclas reales, el jetpack sube, va hacia un edificio, frena y aterriza en una azotea; el radar está en pantalla; el viaducto (A y B, 318 pilas) se pisa a 8,3 m;
+  - `centro-rendimiento.mjs baja maqueta`: 37 llamadas de dibujo (el tope es 45), 131 894 triángulos (menos que en la 0.8.0: el viaducto suma lo que quitan los edificios de debajo) y 91 MB;
+  - `gps-ii-navegador.mjs`, `cielo-agua.mjs`, `navegador.mjs` y `centro-rendimiento.mjs`: los resultados van en el PR.
+- **Qué falta (para la próxima sesión):**
+  - **`juego/pruebas/valle.mjs` falla también en `main`** (no viene de esta versión): el piloto del acto 1 se queda a 3,3 m del sexto punto, en [14460, 25809]. Hay que revisar ese punto contra los edificios o los carros.
+  - **Las calles:** los anchos de los peatonales (Carabobo y Junín) y los andenes hasta las fachadas salen del craqueo (`craquear.py`).
+  - **El relleno:** que las manzanas del Centro queden pegadas y alineadas a la calle (`rellenar.py`).
+  - **Los otros hitos con su silueta real:**
+    - las estaciones con su techo curvo y la Basílica de La Candelaria.
+  - **Los PR de Eón** (en el buzón de hoy).
+  - **La ruta 2:** el aeropuerto de Rionegro y el valle entero.
+  - **La prueba en el celular del autor.**
+
 ## 30-nov-2026 · Claude A: el relevo del 1‑dic
 - **El autor:** «dame el informe de qué fase estamos, lo que falta, etc., y los prompts para que ChatGPT continúe y, mañana, el otro Claude, junto con los 5 repositorios».
 - **Qué cambió:**

@@ -9,6 +9,19 @@ import { Bucle as BucleProvisional } from './provisional/bucle.js';
 
 export { THREE };
 
+/* el mundo redondeado (pedido del autor del 1‑dic, con sus capturas de referencia: «esta perspectiva donde el mundo se ve
+   redondeado»): cada vértice baja con el cuadrado de su distancia horizontal a la cámara (0,00022 m por m²: 2 m a 100 m,
+   9 m a 200 m y 35 m a 400 m), así la ciudad se curva como un planeta pequeño hacia el horizonte. Se hace en el trozo
+   project_vertex de Three.js, que comparten todos los materiales (también los que el juego remienda con onBeforeCompile).
+   Solo cambia dónde se dibuja: la física, las sombras (sus mapas y su consulta van sin curvar) y los toques siguen en el mundo
+   plano. Se apaga en Ajustes («Mundo redondeado») y vale al volver a abrir el juego (los sombreadores se compilan al arrancar). */
+export const MUNDO_CURVO = (() => { try { const ranura = new URLSearchParams(location.search).get('mundo') === 'orbe-ii' ? 'runcity.v1.orbe-ii' : 'runcity.v1'; const a = JSON.parse(localStorage.getItem(ranura) || localStorage.getItem('runcity.v1') || '{}').ajustes || {}; return a.mundoCurvo === false ? 0 : 0.00022; } catch { return 0.00022; } })();   /* la misma ranura del guardado (guardado.js: Orbe II guarda aparte) */
+{
+  const original = 'mvPosition = modelViewMatrix * mvPosition;';
+  if (MUNDO_CURVO > 0 && THREE.ShaderChunk.project_vertex.includes(original)) THREE.ShaderChunk.project_vertex = THREE.ShaderChunk.project_vertex.replace(original,
+    '#if !defined( DEPTH_PACKING ) && !defined( DISTANCE )\n\tvec4 rcMundo = modelMatrix * mvPosition; vec2 rcD = rcMundo.xz - cameraPosition.xz;\n\trcMundo.y -= ' + MUNDO_CURVO.toFixed(6) + ' * dot( rcD, rcD ); mvPosition = viewMatrix * rcMundo;\n#else\n\t' + original + '\n#endif');
+}
+
 /* la copia del motor dice qué archivos trae (motor/VERSION.json): solo se importa lo que existe (sin pedir rutas que no están) */
 async function versionDelMotor(){try{const r=await fetch(new URL('../../motor/VERSION.json',import.meta.url));if(r.ok)return await r.json();}catch{}return null;}
 async function intentar(hay, rutas) {

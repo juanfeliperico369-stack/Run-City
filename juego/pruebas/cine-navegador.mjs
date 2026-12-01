@@ -28,7 +28,7 @@ try{
     await esperar(n=>window.RUN_CITY.estado().pasos>=n+60,inicial.pasos);
     const e=await estado();
     assert.equal(e.fallos,0,e.ultimoFallo);assert.equal(e.cine.activo,activo);
-    assert.ok(e.cine.peatones<=10&&e.cine.perros<=3&&e.cine.particulas<=36);
+    assert.ok(e.cine.peatones<=54&&e.cine.perros<=8&&e.cine.particulas<=36);   /* 1‑dic: más gente en la calle (hasta 54 peatones y 8 perros en calidad alta) */
     if(activo){assert.ok(e.cine.peatones>0);assert.ok(e.cine.perros>=0);if(clima==='llovizna')assert.equal(e.cine.particulas,0);}
     else assert.equal(e.cine.peatones,0);
     const nombre=hora+'-'+clima+'-'+(activo?'cine':'base');

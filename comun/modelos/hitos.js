@@ -228,27 +228,49 @@ export const HITOS = {
     return m;
   },
   torre_aguja(ancho = 34, fondo = 24) {
-    const m = new Malla(), crema = '#eae7df', vidrio = '#26343f', podio = '#c2bcb0', luz = '#ffe6a8';
-    m.caja(0, 5, 0, ancho, 10, fondo, podio);
-    m.caja(0, 10.4, 0, ancho + 0.8, 0.8, fondo + 0.8, '#46525c');
-    /* cuerpo vertical con costillas y franjas acristaladas (emisivo cálido de noche) */
-    const w = ancho * 0.72, d = fondo * 0.64;
-    m.caja(0, 48, 0, w, 76, d, crema);
-    for (let y = 16; y <= 80; y += 8) m.caja(0, y, 0, w + 0.3, 2.6, d + 0.3, y % 16 === 0 ? '#ffd88a' : vidrio, y % 16 === 0 ? 0.55 : 0.25);
-    /* corona triangular en aguja (estrechamiento progresivo de 86 m a 118 m) */
-    for (let i = 0; i < 6; i++) {
-      const k = 1 - i * 0.145;
-      m.caja(0, 88.5 + i * 4.8, 0, w * k, 4.9, d * (0.94 - i * 0.08), i === 5 ? '#f5f2ea' : crema);
+    /* la torre del Centro (1‑dic): 175 m hasta la punta y 36 pisos, como la real. El podio de 12 m; el cuerpo claro de 116 m
+       con costillas verticales y franjas de vidrio oscuro; arriba, la aguja: las dos caras anchas suben rectas hasta 138 m y
+       se cierran en ojiva hasta la punta a 175 m, con el «ojo» (la ranura que la nombra) entre 148 y 163 m. Sin letras ni marcas */
+    const m = new Malla(), crema = '#ece9e1', costilla = '#f8f6f0', vidrio = '#2a3946', podio = '#bdb6a8', luz = '#ffe6a8';
+    const W = Math.min(ancho * 0.8, 27), D = Math.min(fondo * 0.74, 17), y0 = 12, y1 = 128, yR = 138, yP = 175;
+    m.caja(0, y0 / 2, 0, ancho, y0, fondo, podio);
+    m.caja(0, y0 + 0.4, 0, ancho + 0.8, 0.8, fondo + 0.8, '#46525c');
+    m.caja(0, (y0 + y1) / 2, 0, W, y1 - y0, D, crema);
+    /* el vidrio de las caras anchas y las costillas encima (cada 2,4 m) */
+    for (const sz of [-1, 1]) {
+      m.caja(0, (y0 + y1) / 2, sz * (D / 2 + 0.06), W - 1.2, y1 - y0 - 2, 0.12, vidrio, 0.12);
+      for (let x = -W / 2 + 0.6; x <= W / 2 - 0.5; x += 2.4) m.caja(x, (y0 + y1) / 2, sz * (D / 2 + 0.3), 0.6, y1 - y0, 0.5, costilla);
     }
-    /* óculo («ojo de la aguja») y faro superior */
-    m.en(0, 102, 0, 0, Math.PI / 2, 0, 1, 1, 1, q => q.cilindro(0, -d * 0.45, 0, 3.6, d * 0.9, 12, '#72b5d8', 0.85));
-    m.cilindro(0, 115, 0, 0.45, 9, 6, '#46525c');
-    m.ico(0, 124.2, 0, 0.9, luz, 1);
+    for (const sx of [-1, 1]) for (let z = -D / 2 + 1.5; z <= D / 2 - 1.4; z += 3) m.caja(sx * (W / 2 + 0.25), (y0 + y1) / 2, z, 0.5, y1 - y0, 0.5, costilla);
+    /* la aguja: un prisma con las caras anchas en punta (rectas hasta yR y luego se cierran en yP), un poco más delgado */
+    const d = D * 0.8, perfil = [[-W / 2, y1], [-W / 2, yR], [-W * 0.36, yR + (yP - yR) * 0.5], [-W * 0.15, yR + (yP - yR) * 0.8], [0, yP], [W * 0.15, yR + (yP - yR) * 0.8], [W * 0.36, yR + (yP - yR) * 0.5], [W / 2, yR], [W / 2, y1]];   /* la ojiva: sube recta y se cierra en punta, como una aguja */
+    for (const sz of [-1, 1]) for (let i = 1; i < perfil.length - 2; i++) m.tri([perfil[0][0], perfil[0][1], sz * d / 2], [perfil[i][0], perfil[i][1], sz * d / 2], [perfil[i + 1][0], perfil[i + 1][1], sz * d / 2], crema);
+    for (let i = 0; i < perfil.length - 1; i++) { const a = perfil[i], b = perfil[i + 1]; m.quad([a[0], a[1], -d / 2], [b[0], b[1], -d / 2], [b[0], b[1], d / 2], [a[0], a[1], d / 2], crema); }
+    /* el ojo de la aguja, en las dos caras (de noche brilla un poco) y el pararrayos con su luz */
+    for (const sz of [-1, 1]) m.caja(0, 156, sz * (d / 2 + 0.05), W * 0.13, 15, 0.1, '#1d2730', 0.08);
+    for (const sz of [-1, 1]) m.caja(0, y1 + 0.5, sz * (D / 2 + 0.1), W + 0.4, 1, 0.3, '#d9d5cc');
+    m.cilindro(0, yP - 1, 0, 0.3, 7, 6, '#46525c');
+    m.ico(0, yP + 6.4, 0, 0.7, luz, 1);
     return m;
   },
   palacio_cultura(ancho = 46, fondo = 34) {
     const m = new Malla(), negro = '#23282e', blanco = '#f3efe6', cupula = '#5c6670';
-    for (let i = 0; i < 7; i++) m.caja(0, 1.5 + i * 3, 0, ancho, 3, fondo, i % 2 ? negro : blanco);
+    /* el ajedrezado que lo hace reconocible (1‑dic): el volumen blanco y, en sus cuatro fachadas, una placa negra en cada casilla
+       alterna de 3 × 3 m (siete hileras hasta la cornisa) */
+    m.caja(0, 10.5, 0, ancho, 21, fondo, blanco);
+    /* cada casilla es un cuadro plano a 6 cm de la fachada (2 triángulos, no una caja de 12: el presupuesto del hito es de 1800) */
+    const h = 1.5, Zf = fondo / 2 + 0.06, Xf = ancho / 2 + 0.06;
+    for (let i = 0; i < 7; i++) {
+      const y = 1.5 + i * 3;
+      for (let x = -ancho / 2 + 1.5, j = 0; x < ancho / 2; x += 3, j++) if ((i + j) % 2) {
+        m.quad([x + h, y - h, -Zf], [x - h, y - h, -Zf], [x - h, y + h, -Zf], [x + h, y + h, -Zf], negro);
+        m.quad([x - h, y - h, Zf], [x + h, y - h, Zf], [x + h, y + h, Zf], [x - h, y + h, Zf], negro);
+      }
+      for (let z = -fondo / 2 + 1.5, j = 0; z < fondo / 2; z += 3, j++) if ((i + j) % 2) {
+        m.quad([Xf, y - h, z + h], [Xf, y - h, z - h], [Xf, y + h, z - h], [Xf, y + h, z + h], negro);
+        m.quad([-Xf, y - h, z - h], [-Xf, y - h, z + h], [-Xf, y + h, z + h], [-Xf, y + h, z - h], negro);
+      }
+    }
     /* arcos iluminados en fachada frontal (-Z) */
     for (let i = -3; i <= 3; i++) m.caja(i * 5.2, 4.5, -fondo / 2 - 0.15, 2.4, 4.2, 0.2, '#ffd88a', 0.72);
     m.caja(0, 22.6, 0, ancho + 1.2, 1.2, fondo + 1.2, negro);
@@ -264,22 +286,44 @@ export const HITOS = {
     return m;
   },
   catedral_bolivar(ancho = 44, fondo = 58) {
-    const m = new Malla(), ladrillo = '#c15c3d', oscuro = '#9a4329', piedra = '#dfd6c7';
-    m.caja(0, 1.2, 0, ancho + 2, 2.4, fondo + 2, piedra);
-    m.caja(0, 11, 4, ancho * 0.72, 19, fondo * 0.78, ladrillo);
-    m.caja(0, 21, 4, ancho * 0.44, 5, fondo * 0.74, oscuro);
-    /* dos torres simétricas frontales de ladrillo paisa */
+    /* la Catedral Metropolitana frente al Parque Bolívar (1‑dic: que se reconozca): la gran basílica neorrománica de ladrillo, en
+       cruz latina (la huella de Overture, ~63 × 98 m): la nave alta con su techo a dos aguas, las naves laterales más bajas, el
+       crucero, la cúpula sobre el cruce con su tambor y su linterna, y la fachada hacia el parque (−Z) con dos torres de
+       campanario de ~60 m, su portada y su rosetón. Sin letreros */
+    const m = new Malla(), ladrillo = '#b8573a', oscuro = '#8f3f28', piedra = '#dcd2c2', techo = '#5d5e60', vano = '#2f2a28';
+    const L = fondo * 0.9, zF = -L / 2, nw = Math.min(ancho * 0.42, 24), hn = 24, aw = Math.min(ancho * 0.22, 12), ha = 13;
+    m.caja(0, 0.8, 0, ancho * 0.95, 1.6, L + 2, piedra);                                   // el zócalo de piedra
+    m.caja(0, hn / 2, 4, nw, hn, L - 8, ladrillo);                                          // la nave central
+    for (const sx of [-1, 1]) m.caja(sx * (nw / 2 + aw / 2), ha / 2, 6, aw, ha, L - 14, ladrillo);   // las naves laterales
+    /* los techos a dos aguas (un prisma: dos faldones y los dos hastiales) */
+    const dosAguas = (x0, x1, z0, z1, y, alto, col) => { const xm = (x0 + x1) / 2, yc = y + alto;
+      m.quad([x0, y, z0], [xm, yc, z0], [xm, yc, z1], [x0, y, z1], col); m.quad([xm, yc, z0], [x1, y, z0], [x1, y, z1], [xm, yc, z1], col);
+      m.tri([x0, y, z0], [x1, y, z0], [xm, yc, z0], ladrillo); m.tri([x1, y, z1], [x0, y, z1], [xm, yc, z1], ladrillo); };
+    dosAguas(-nw / 2 - 0.6, nw / 2 + 0.6, zF + 8, L / 2, hn, 7, techo);
+    for (const sx of [-1, 1]) m.caja(sx * (nw / 2 + aw / 2), ha + 0.4, 6, aw + 0.8, 0.8, L - 13, techo);
+    /* el crucero (a lo ancho, en la mitad de atrás) con su techo */
+    const zc = L * 0.18, cd = Math.min(fondo * 0.2, 18);
+    m.caja(0, hn / 2, zc, ancho * 0.94, hn, cd, ladrillo);
+    m.en(0, 0, zc, Math.PI / 2, 0, 0, 1, 1, 1, q => { const a = ancho * 0.47 + 0.6, b = cd / 2 + 0.6; q.quad([-b, hn, -a], [0, hn + 7, -a], [0, hn + 7, a], [-b, hn, a], techo); q.quad([0, hn + 7, -a], [b, hn, -a], [b, hn, a], [0, hn + 7, a], techo); });
+    /* la cúpula sobre el cruce: el tambor octogonal, la media naranja y la linterna */
+    m.cilindro(0, hn + 2, zc, 9, 9, 8, ladrillo);
+    m.domo(0, hn + 11, zc, 9.2, 8, 4, techo);
+    m.cilindro(0, hn + 19.5, zc, 1.8, 4, 8, piedra);
+    m.cilindro(0, hn + 23.5, zc, 2.1, 2.4, 8, techo, 0, 0.1);
+    /* la fachada al parque: las dos torres de campanario, la portada y el rosetón */
     for (const sx of [-1, 1]) {
-      const tx = sx * (ancho * 0.32), tz = -fondo * 0.34;
-      m.caja(tx, 16, tz, 11, 30, 11, ladrillo);
-      m.caja(tx, 25, tz - 5.6, 4.2, 5.5, 0.3, '#ffd88a', 0.65);
-      m.cilindro(tx, 31, tz, 6.2, 6.5, 4, oscuro, 0, 0.3);
+      const tx = sx * (nw / 2 + 4.5), tz = zF + 5.5;
+      m.caja(tx, 24, tz, 10, 48, 10, ladrillo);
+      m.caja(tx, 48.6, tz, 11, 1.2, 11, piedra);
+      for (const [fx, fz] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) m.caja(tx + fx * 5.06, 42, tz + fz * 5.06, fz ? 3.2 : 0.12, 6.5, fz ? 0.12 : 3.2, vano);   // el campanario
+      m.cilindro(tx, 49.2, tz, 6.2, 12, 8, oscuro, 0, 0.25);                                 // el chapitel
     }
-    /* portada central y rosetón */
-    m.caja(0, 8, -fondo * 0.36, 14, 14, 4, oscuro);
-    m.en(0, 15.5, -fondo * 0.39, 0, Math.PI / 2, 0, 1, 1, 1, q => q.cilindro(0, -0.2, 0, 3.2, 0.4, 12, '#ffe6a8', 0.85));
+    m.caja(0, 14, zF + 4.5, nw, 28, 9, ladrillo);                                            // el hastial de la fachada
+    m.caja(0, 6.5, zF - 0.1, 9, 12, 0.3, vano);                                              // la portada
+    m.en(0, 19, zF - 0.2, 0, Math.PI / 2, 0, 1, 1, 1, q => q.cilindro(0, -0.2, 0, 3.4, 0.4, 12, '#ffe6a8', 0.6));   // el rosetón
     return m;
   },
+
   estacion_bicis(ancho = 16, fondo = 8) {
     const m = new Malla(), azul = '#3a86ff', verde = '#52b788', acero = '#d9e2ec';
     m.caja(0, 0.15, 0, ancho, 0.3, fondo, '#c9d1d9');
@@ -312,8 +356,15 @@ export const HITOS = {
     /* franja verde agua de El Transporte Público y cubierta geométrica */
     m.caja(0, 8.4, 0, ancho + 0.6, 0.65, fondo + 0.4, acento, 0.45);
     for (const sx of [-1, 1]) m.caja(sx * (ancho / 2 - 0.5), 10.6, 0, 0.35, 3.6, fondo - 2, vidrio, 0.55);
-    m.caja(0, 12.8, 0, ancho + 1.4, 0.7, fondo + 1.4, techo);
-    m.caja(0, 13.3, 0, ancho * 0.6, 0.5, fondo - 2, acento, 0.35);
+    /* la cubierta en bóveda (1‑dic: así se reconocen las estaciones elevadas del Transporte Público): un arco rebajado de 3 m de flecha
+       a lo ancho, a lo largo de todo el andén, hecho de cuadros planos (sus dos caras: se ve de arriba y desde el andén) */
+    const N = 8, R0 = 12.4, flecha = 3.2, a2 = (ancho + 1.4) / 2, l2 = (fondo + 1.4) / 2;
+    for (let i = 0; i < N; i++) {
+      const u0 = -1 + 2 * i / N, u1 = -1 + 2 * (i + 1) / N, x0 = u0 * a2, x1 = u1 * a2, y0 = R0 + flecha * (1 - u0 * u0), y1 = R0 + flecha * (1 - u1 * u1);
+      m.quad([x0, y0, -l2], [x1, y1, -l2], [x1, y1, l2], [x0, y0, l2], techo);
+      m.quad([x0, y0 - 0.15, l2], [x1, y1 - 0.15, l2], [x1, y1 - 0.15, -l2], [x0, y0 - 0.15, -l2], '#c9d0d4');
+    }
+    m.caja(0, R0 + flecha + 0.15, 0, 1.2, 0.3, fondo, acento, 0.35);   // la cumbrera, con la franja verde agua
     /* silueta estilizada de tren detenido en plataforma */
     m.caja(-ancho * 0.16, 9.7, 0, 3.0, 3.0, fondo * 0.72, WH, 0.35);
     m.caja(-ancho * 0.16, 10.1, 0, 3.1, 0.55, fondo * 0.72, acento, 0.55);
@@ -420,19 +471,37 @@ export const HITOS = {
   },
   basilica_candelaria(ancho = 64, fondo = 25) { return HITOS.parque_berrio(ancho, fondo); },
   galeria_carabobo(ancho = 82, fondo = 42) {
-    const m = new Malla(), crema = '#efe2c8', ocre = '#c88c52', teja = '#9e472d', arco = '#ffd88a';
-    /* Palacio neorrománico crema/ocre sobre Carabobo (OBB Overture 81,7 × 41,7 m, alto 24 m) */
-    m.caja(0, 11.5, 0, ancho, 23, fondo, crema);
-    m.caja(0, 23.6, 0, ancho + 1.4, 1.2, fondo + 1.4, teja);
-    m.caja(0, 12.2, 0, ancho + 0.5, 1.0, fondo + 0.5, ocre);
-    /* cuerpo central elevado y dos pisos de arcadas repetidas hacia Carabobo (-Z) */
-    m.caja(0, 25.4, 0, ancho * 0.36, 3.2, fondo * 0.48, ocre);
-    for (let i = -5; i <= 5; i++) {
-      m.caja(i * 6.8, 5.2, -fondo / 2 - 0.14, 3.6, 5.6, 0.24, arco, 0.55);
-      m.caja(i * 6.8, 16.8, -fondo / 2 - 0.14, 3.2, 5.2, 0.24, '#3a4957', 0.3);
+    /* el Palacio Nacional sobre Carabobo (1‑dic: que se reconozca): el bloque neorrománico crema de cinco pisos que ocupa la
+       manzana (la huella de Overture, 81,7 × 41,7 m, y 24 m de alto), con la arcada de la planta baja, filas de ventanas de arco en
+       las cuatro fachadas, la cornisa y, arriba, la azotea clara con la gran claraboya del patio central, que es como se ve desde el
+       aire. Las ventanas son cuadros planos (2 triángulos) para no pasar del presupuesto */
+    const m = new Malla(), crema = '#ecdfc4', ocre = '#c9a274', cornisa = '#d8c6a3', azotea = '#b9b4aa', vidrio = '#8fb3c4', vano = '#3a4957', arco = '#ffd88a';
+    const H = 24, hx = ancho / 2, hz = fondo / 2;
+    m.caja(0, H / 2, 0, ancho, H, fondo, crema);
+    m.caja(0, 6.1, 0, ancho + 0.4, 0.7, fondo + 0.4, ocre);            // la imposta sobre la arcada
+    m.caja(0, H + 0.4, 0, ancho + 1.2, 0.8, fondo + 1.2, cornisa);     // la cornisa
+    m.caja(0, H + 0.85, 0, ancho - 0.6, 0.1, fondo - 0.6, azotea);     // la azotea clara
+    m.caja(0, H + 1.6, 0, ancho * 0.46, 1.4, fondo * 0.5, vidrio, 0.12); // la claraboya del patio central
+    m.caja(0, H + 2.5, 0, ancho * 0.2, 0.6, fondo * 0.5, '#e6e9eb');   // su lomo
+    /* los vanos: un cuadro plano por ventana, a 5 cm de la fachada; la planta baja, arcos altos (de noche brillan las vitrinas) */
+    const ventana = (u, y, w, h, cara, color, em = 0) => {
+      const a = w / 2, b = h / 2;
+      if (cara === 'S') m.quad([u + a, y - b, -hz - 0.05], [u - a, y - b, -hz - 0.05], [u - a, y + b, -hz - 0.05], [u + a, y + b, -hz - 0.05], color, em);
+      else if (cara === 'N') m.quad([u - a, y - b, hz + 0.05], [u + a, y - b, hz + 0.05], [u + a, y + b, hz + 0.05], [u - a, y + b, hz + 0.05], color, em);
+      else if (cara === 'E') m.quad([hx + 0.05, y - b, u + a], [hx + 0.05, y - b, u - a], [hx + 0.05, y + b, u - a], [hx + 0.05, y + b, u + a], color, em);
+      else m.quad([-hx - 0.05, y - b, u - a], [-hx - 0.05, y - b, u + a], [-hx - 0.05, y + b, u + a], [-hx - 0.05, y + b, u - a], color, em);
+    };
+    for (const [cara, largo] of [['S', ancho], ['N', ancho], ['E', fondo], ['W', fondo]]) {
+      const n = Math.max(3, Math.floor(largo / 5.2)), paso = largo / n;
+      for (let k = 0; k < n; k++) {
+        const u = -largo / 2 + paso * (k + 0.5);
+        ventana(u, 3.1, paso * 0.62, 5.2, cara, arco, 0.55);             // la arcada de la planta baja
+        for (const y of [9.2, 13.0, 16.8, 20.6]) ventana(u, y, paso * 0.42, 2.3, cara, vano, 0.2);
+      }
     }
     return m;
   },
+
   teatro_la_playa(ancho = 60, fondo = 35) {
     const m = new Malla(), concreto = '#d8d4cc', ladrillo = '#b85c3e', marquesina = '#0e6378', luz = '#ffd88a';
     /* volumen moderno con marquesina saliente y plazoleta arbolada (OBB Overture 60,1 × 35,0 m, alto 14 m) */

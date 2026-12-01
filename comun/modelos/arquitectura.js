@@ -55,7 +55,10 @@ export function armarEdificio(B, o, op, D = B) {
   /* el piso más bajo bajo la huella (esquinas y mitades de los lados): ahí llega el cimiento */
   let yMin = b - 0.5;
   for (let i = 0; i < n; i++) { const a = hp[i], c2 = hp[(i + 1) % n]; yMin = Math.min(yMin, suelo(a[0], a[1]) - 0.4, suelo((a[0] + c2[0]) / 2, (a[1] + c2[1]) / 2) - 0.4); }
-  const casa = uso === 'casa' || (uso !== 'bodega' && H < 6.5), bodega = uso === 'bodega';
+  /* el tejado de barro a cuatro aguas es de las casas de verdad (de hasta 350 m²): un edificio bajo y grande (un local, un
+     mercado, un colegio) lleva azotea plana; con tejado salía como una pirámide gigante (1‑dic) */
+  const areaPlanta = Math.abs(hp.reduce((s, p, i) => { const q = hp[(i + 1) % n]; return s + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
+  const casa = (uso === 'casa' || (uso !== 'bodega' && H < 6.5)) && areaPlanta <= 350, bodega = uso === 'bodega';
   /* el relleno de las manzanas del valle (mundo/tuberia/valle/rellenar.py, 30‑nov): bocetos simples, solo muros con la textura de
      ventanas y techo, sin vanos de planta baja ni andén (se les dará vida después). Las casas que crecen piso por piso dejan la
      plancha y las varillas al aire (remate: varillas) */

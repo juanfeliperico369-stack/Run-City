@@ -36,6 +36,8 @@ jobs:
         run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/ruta1.mjs
       - name: "El cielo y el agua (30‑nov): el jetpack vuela sosteniendo saltar y el agua con olas"
         run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/cielo-agua.mjs
+      - name: Los techos se pisan y el radar está siempre (techos.mjs)
+        run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/techos.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
