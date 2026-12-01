@@ -42,6 +42,13 @@ TAM, PASO_RELIEVE = 250, 10                     # sectores de 250 m, relieve cad
 CAJA_CENTRO = (13250, 25000, 16000, 27000)   # del río (Parques del Río y la Alpujarra) al Parque Bicentenario; de Prado a San Antonio
 PARADA_BERRIO = {'id': 'parada_berrio', 'nombre': 'La parada de los buses al aeropuerto · Parque Berrío', 'lat': 6.24985, 'lon': -75.57035,
                  'nota': 'en Medellín, los buses al aeropuerto de Rionegro salen del Centro, a una cuadra del Parque Berrío'}
+# el aeropuerto José María Córdova (Rionegro) y su corredor hasta el Alto de Las Palmas (F3, ruta 2a, 1‑dic): la caja de la terminal y
+# la pista (alineada a 250 m, en metros del valle) y el eje aproximado del camino real (la vía Rionegro‑Aeropuerto y la Variante Las
+# Palmas, que el Motor del Valle 1.3.3 trae con `sanear --corredores`); las vías reales, con sus curvas, salen de las tiras
+CAJA_AEROPUERTO = (29750, 14750, 31250, 18750)
+EJE_AEROPUERTO = [(6.15392, -75.53840), (6.15200, -75.51500), (6.14900, -75.49000), (6.15050, -75.46500), (6.15600, -75.44500), (6.16200, -75.43000), (6.16650, -75.42750)]
+PUERTA_AEROPUERTO = {'id': 'aeropuerto_rionegro', 'nombre': 'El aeropuerto José María Córdova · la llegada en avión', 'lat': 6.16650, 'lon': -75.42750,
+                     'nota': 'donde aterriza el viaje en avión desde Orbe; de aquí se baja al valle por la Variante y la Avenida Las Palmas'}
 EJE_LLEGADA = [(6.15392, -75.53840), (6.17103, -75.54622), (6.20187, -75.54412), (6.21155, -75.54654), (6.21566, -75.55212),
                (6.21754, -75.56441), (6.2290, -75.5672), (6.2373, -75.5683)]   # el eje aproximado de la bajada, del Alto al Centro (el del #48)
 # las zonas: un conjunto de celdas de 250 m, de cajas (alineadas a 250 m: x0, z0, x1, z1) y corredores (las celdas a menos de
@@ -57,12 +64,20 @@ ZONAS = {
         ('corredor', 400, EJE_LLEGADA),
         ('via', 350, r'Las Palmas', EJE_LLEGADA, 1500)],   # y la vía real, con sus curvas: ningún pedazo queda suelto
         'puertas': [{'id': 'alto_palmas', 'nombre': 'El Alto de Las Palmas · el bus del aeropuerto', 'lat': 6.15392, 'lon': -75.53840,
-                     'nota': 'donde empieza la bajada: hasta aquí llega el bus del aeropuerto de Rionegro mientras el Motor del Valle no traiga Rionegro'},
+                     'nota': 'donde empieza la bajada: aquí espera el Señor Lugares a quien sube del aeropuerto de Rionegro'},
                     PARADA_BERRIO],
         'inicio': 'alto_palmas',
         'escenas': [{'id': 'mirador_valle_despeje', 'lat': 6.20187, 'lon': -75.54412, 'radio': 90,
                      'nota': 'en la bajada, donde se abre la vista del valle: el Señor Lugares avisa de las últimas curvas'}]},
 }
+# la llegada con el aeropuerto de Rionegro (F3, ruta 2a): la de siempre más la caja de la terminal y su corredor. Todavía no se usa:
+# con el Motor del Valle 1.3.3 (`sanear --corredores`) las vías del aeropuerto llegan, pero `armar_red` las descarta por sueltas
+# (39 tiras a menos de 2 km de la terminal y 0 tramos; con un corredor de 1,2 km tampoco): falta que el camino entre el Alto de Las
+# Palmas y la terminal quede continuo en `geo/corredores.json` (los nombres reales de cada tramo en OSM). Ver docs/RELEVO-2DIC.md § 2a
+ZONAS['llegada_aeropuerto'] = {**ZONAS['llegada'], 'nombre': 'la llegada con el aeropuerto de Rionegro', 'partes': ZONAS['llegada']['partes'] + [
+    ('caja', CAJA_AEROPUERTO), ('corredor', 1200, EJE_AEROPUERTO),
+    ('via', 350, r'Las Palmas|Aeropuerto|Rionegro|Llanogrande|Variante|Llegadas|Departures', EJE_AEROPUERTO, 2500)],
+    'puertas': ZONAS['llegada']['puertas'] + [PUERTA_AEROPUERTO]}
 NOMBRES_LINEA = {'A': 'Línea A', 'B': 'Línea B', 'T': 'Tranvía de Ayacucho (Línea T)'}   # sin la marca de la empresa (plan § 11.5)
 MARCAS = [('Metro de Medellín', 'El Transporte Público'), ('Metroplús', 'la línea de buses rápidos'), ('EnCicla', 'Las Bicis')]
 def sin_marcas(texto):
@@ -640,7 +655,9 @@ def main():
     for pu in Z['puertas']:
         x, z = de_latlon(pu['lat'], pu['lon'])
         if not zona.dentro(x, z): continue
-        (pos, h) = en_calle(x, z); puertas.append({'id': pu['id'], 'nombre': pu['nombre'], 'posicion': pos, 'altura_m': h, 'nota': pu['nota'],
+        (pos, h) = en_calle(x, z) or (None, None)
+        if pos is None: print('⚠ la puerta', pu['id'], 'no tiene una calle a menos de 5 km: se omite'); continue
+        puertas.append({'id': pu['id'], 'nombre': pu['nombre'], 'posicion': pos, 'altura_m': h, 'nota': pu['nota'],
                                                     'lat': pu['lat'], 'lon': pu['lon']})
         if math.dist(pos, (x, z)) > 80: print(f'⚠ la puerta {pu["id"]} quedó a {math.dist(pos, (x, z)):.0f} m de su punto: la calle de cerca no está en la red')
     p0 = next(pu for pu in puertas if pu['id'] == Z['inicio'])

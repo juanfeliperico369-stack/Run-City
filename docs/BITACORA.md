@@ -2,6 +2,18 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 1-dic-2026 · La ruta 2a: el aeropuerto de Rionegro, a medias (el Claude central)
+- **Hecho:**
+  - el Motor del Valle 1.3.3 en BicicletasUno (el parche de corredores) y `sanear --corredores`, con resultado «BIEN» y 0 fallos;
+  - la zona `llegada_aeropuerto` en `craquear.py`, aparte de la llegada de siempre, que no cambia;
+  - una puerta sin calle cerca ya no tumba el craqueo;
+  - el viaje en avión aterriza en el aeropuerto cuando el índice trae esa puerta.
+- **El diagnóstico:**
+  - las vías del aeropuerto llegan, pero la red las descarta por sueltas: 39 tiras cerca de la terminal salen como 0 tramos;
+  - falta que el camino del Alto a la terminal sea continuo en `corredores.json`, con los nombres reales de OSM;
+  - los pasos están en `docs/RELEVO-2DIC.md` § 2a.
+- **Los sectores del valle no cambiaron:** no se volvió a craquear.
+
 ## 1-dic-2026 · La rutina de la gente y el relevo del 2‑dic · el Claude central
 - **La rutina por la hora:** `cine.js` (`_quienSale`). De noche, de las 21 a las 5, casi solo sale a la calle quien tiene algo tarde en su rutina: el artista que pinta, el hincha, el domiciliario o el turista que baila. Al hablar, cada persona cuenta qué está haciendo a esa hora: «💬 nombre, oficio (lo que hace): «…»».
 - **`docs/RELEVO-2DIC.md`:** la ruta 2 paso a paso (el aeropuerto de Rionegro con el parche del Motor del Valle 1.3.3 y el valle entero por tandas de comunas, con las tipologías en `rellenar.py`), lo demás de la F3 y el prompt del Claude central de mañana. `CLAUDE.md` lo apunta como el relevo vigente.

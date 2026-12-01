@@ -113,7 +113,11 @@ async function iniciar() {
   if (enValle && mundo.mar) mundo.mar.visible = false;
   mundo.conMar = !enValle;
   const campoPos = MUNDOS[mundoId]?.campoPos || 'pos';   // cada mundo guarda su lugar (pos en Orbe, posValle en el valle)
-  const inicioBase = enValle ? indice.inicio.posicion : prologo.inicio.posicion;
+  /* la llegada en avión (F3, ruta 2a, 1‑dic): sin un punto elegido, el viaje en avión aterriza en el aeropuerto de Rionegro, si el
+     índice del valle lo trae; si no, en la llegada de siempre (el Alto de Las Palmas) */
+  const aeropuerto = enValle && guardado.llegarAvion ? (indice.puertas || []).find(p => p.id === 'aeropuerto_rionegro') : null;
+  if (enValle && guardado.llegarAvion) guardado.llegarAvion = false;
+  const inicioBase = enValle ? (aeropuerto ? aeropuerto.posicion : indice.inicio.posicion) : prologo.inicio.posicion;
   let inicio = posicionEnIndice(guardado[campoPos], indice) ? guardado[campoPos] : inicioBase;
   await mundo.asegurar(inicio[0], inicio[1]);
   /* al llegar de un viaje del mapa a un punto elegido: a la calle más cercana de ese punto */
@@ -344,7 +348,7 @@ async function iniciar() {
     if (destino === aquiId) return;
     guardar(); guardado.mundo = destino;
     if (punto) { guardado[MUNDOS[destino]?.campoPos || 'pos'] = [Math.round(punto[0] * 10) / 10, Math.round(punto[1] * 10) / 10]; guardado.viajeLlegada = true; }
-    else if (destino === 'valle') guardado.posValle = null;
+    else if (destino === 'valle') { guardado.posValle = null; guardado.llegarAvion = modo !== 'barco'; }   /* en avión se aterriza en el aeropuerto de Rionegro (F3, ruta 2a) */
     /* el guardado va también a la ranura de la ciudad de llegada (en el paquete es la misma: la isla y el valle comparten la suya) */
     const ranuraDe = id => id === 'valle' ? (islaId === 'orbe' ? '' : islaId) : (id === 'orbe' ? '' : id);
     G.ranura(ranuraDe(destino)); G.guardar(guardado); G.ranura(ranuraDe(aquiId)); G.guardar(guardado); pausar(true); sonido.rodar(0, true);

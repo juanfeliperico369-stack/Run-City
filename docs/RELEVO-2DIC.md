@@ -25,6 +25,16 @@
 4. Haz la versión 1.3.3 en `VERSION.json` y en `MOTOR.md`. Sincroniza a MetroZero (`sincronizar.mjs`). El mapa de los juegos no cambia sin la variable.
 5. En `Run-City/mundo/tuberia/valle/craquear.py`, suma a la zona `llegada` el corredor del aeropuerto. Luego mueve la puerta `alto_palmas` al aeropuerto real y cambia el viaje en avión (`juego/src/viaje.js`) para que aterrice ahí.
 
+> **Avance del 1‑dic (el Claude central):**
+> - **Hecho:**
+>   - el Motor del Valle 1.3.3 (el parche aplicado en BicicletasUno) y `sanear --corredores`, con resultado «BIEN»;
+>   - en `craquear.py`, la zona aparte `llegada_aeropuerto`: la llegada de siempre más la caja de la terminal (`CAJA_AEROPUERTO`), su corredor de 1,2 km y la puerta `aeropuerto_rionegro`;
+>   - en el juego, el viaje en avión sin punto elegido ya aterriza en esa puerta si el índice la trae; si no, en el Alto, como antes.
+> - **Lo que falta, y por qué:**
+>   - las vías del aeropuerto llegan, pero `armar_red` las descarta por sueltas: 39 tiras a menos de 2 km de la terminal salen como 0 tramos, y con un corredor de 1,2 km tampoco;
+>   - falta que el camino del Alto de Las Palmas a la terminal sea continuo. Lista los nombres OSM de las vías de tipo 2 y 3 entre x ≈ 17 900 y 30 000 en `salida/sanear/vias_m.bin`, súmalos a `vias` en `motor-valle/geo/corredores.json`, vuelve a sanear y craquea con `--zona llegada_aeropuerto`.
+> - **Ojo:** la salida local de `sanear` quedó hecha con `--corredores`.
+
 ### b. El valle entero, de Barbosa a Caldas, en bocetos 3D por sectores de 250 m
 1. **El plan ya está:** `docs/valle/F3-DOCUMENTO-MAESTRO.md` y `mundo/valle/contrato-territorial-f3.json`, los dos del #56 de Eón, ya unido.
 2. Haz el craqueo **por tandas de comunas**, no todo de una:
