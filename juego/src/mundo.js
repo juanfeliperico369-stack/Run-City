@@ -244,6 +244,13 @@ export class MundoOrbe {
   }
   /* ---- consultas ---- */
   idSector(x, zs) { const e = this.idx && this.idx.sectorEn(x, zs); return e ? e.id : null; }
+  /* el barrio y la zona del jugador, que piden el HUD y el ambiente en cada cuadro: se recalculan cuando se movió más de
+     4 m. Antes eran dos recorridos de todos los polígonos de barrio (61 en el valle) por cuadro, aun estando quieto */
+  barrioJugador(x, zs) {
+    const c = this._bJ; if (c && Math.abs(c.x - x) < 4 && Math.abs(c.z - zs) < 4) return c.b;
+    const b = this.barrioEn(x, zs); this._bJ = { x, z: zs, b }; return b;
+  }
+  zonaJugador(x, zs) { const b = this.barrioJugador(x, zs); return this.zonas.zonas[b ? b.zona : 0]; }
   barrioEn(x, zs) { return this.barrios.find(b => dentro([x, zs], b.poligono)) || null; }
   zonaEn(x, zs) { const b = this.barrioEn(x, zs); return this.zonas.zonas[b ? b.zona : 0]; }
   /* en tierra: en Orbe, dentro de la costa; en el valle (F3), dentro de un sector del índice (el corredor de Las Palmas y el
@@ -275,8 +282,11 @@ export class MundoOrbe {
     const s = this.datos.get(this.idSector(x, zs)); if (!s) return 0;
     const r = s.relieve, u = (x - s.origen[0]) / 10, v = (zs - s.origen[1]) / 10;
     const i = Math.max(0, Math.min(r.nx - 2, Math.floor(u))), j = Math.max(0, Math.min(r.nz - 2, Math.floor(v))), f = Math.min(1, Math.max(0, u - i)), g = Math.min(1, Math.max(0, v - j));
-    const h = r.alturas_m, k = j * r.nx + i;
-    return (h[k] * (1 - f) + h[k + 1] * f) * (1 - g) + (h[k + r.nx] * (1 - f) + h[k + r.nx + 1] * f) * g;
+    /* la misma superficie que dibuja la malla del terreno: cada celda son dos triángulos con la diagonal de (i+1, j) a
+       (i, j+1) (idx: a, b, c y b, d, c). Antes se interpolaba bilineal y, en las pendientes fuertes (la playa), el
+       personaje se hundía o flotaba frente a lo que se ve */
+    const h = r.alturas_m, k = j * r.nx + i, ha = h[k], hb = h[k + 1], hc = h[k + r.nx], hd = h[k + r.nx + 1];
+    return f + g <= 1 ? ha + (hb - ha) * f + (hc - ha) * g : hd + (hc - hd) * (1 - f) + (hb - hd) * (1 - g);
   }
   /* la superficie donde se para el jugador: el terreno, una vía a nivel o el tablero de un puente (si viene por arriba).
      Las vías se dibujan rectas entre sus nodos (alturasTramo) y el relieve no siempre las sigue: en las subidas, las bajadas y
@@ -474,15 +484,22 @@ export class MundoOrbe {
   /* ---- carga por cercanía: pide los sectores que están a menos de «radio» y arma uno por cuadro (el más cercano primero) ---- */
   actualizar(x, zs, presupuestoMs = 9) {
     const t0 = performance.now();
-    const quiero = this.indice.sectores.map(s => ({ s, d: Math.hypot(s.x - x, s.z - zs) })).filter(o => o.d < this.radio + this.idx.tamano * 0.72)   /* el margen es la media diagonal del sector: 360 m en Orbe (500 m), 180 m en el valle (250 m) */.sort((a, b) => a.d - b.d);
-    // Primero el sector próximo y sus dependencias directas; sin cargar una cadena transitiva de toda la isla.
-    const solicitados = dependenciasDirectas(this.idx.porId, quiero.map(o=>o.s.id));
+    /* qué sectores se quieren (y de cuáles dependen): se recalcula cuando el jugador se movió más de 8 m o cambió el radio.
+       Antes se rehacía en cada cuadro recorriendo todo el índice (388 sectores en el valle) con un objeto por sector,
+       basura que en un celular termina en tirones del recolector de memoria */
+    if (!this._sel || this._sel.radio !== this.radio || Math.hypot(x - this._sel.x, zs - this._sel.z) > 8) {
+      const quiero = this.indice.sectores.map(s => ({ s, d: Math.hypot(s.x - x, s.z - zs) })).filter(o => o.d < this.radio + this.idx.tamano * 0.72)   /* el margen es la media diagonal del sector: 360 m en Orbe (500 m), 180 m en el valle (250 m) */.sort((a, b) => a.d - b.d);
+      // Primero el sector próximo y sus dependencias directas; sin cargar una cadena transitiva de toda la isla.
+      this._sel = { x, z: zs, radio: this.radio, quiero, solicitados: dependenciasDirectas(this.idx.porId, quiero.map(o=>o.s.id)) };
+    }
+    const { quiero, solicitados } = this._sel;
     for (const id of solicitados) if (!this.datos.has(id) && !this.pendientes.has(id) && this.pendientes.size < 3 && (this._reintentos.get(id)||0) <= t0) this._pedir(id).catch(()=>{ this._reintentos.set(id,performance.now()+8000); });
     for (const { s, d } of quiero) {
       const conDecorado = d < this.idx.tamano * 0.72 + 200;   /* el detalle hasta ~200 m del borde del sector (560 m en Orbe) */
       const hecho = this.sectores.get(s.id);
       if (this.datos.has(s.id) && nodosDisponibles(this.datos.get(s.id),this.nodos) && (!hecho || (conDecorado && !hecho.decorado))) {
-        this._construir(s.id, conDecorado);
+        if (hecho && conDecorado && !hecho.decorado) this._agregarDecorado(s.id, hecho);   // solo el detalle: el sector ya está armado
+        else this._construir(s.id, conDecorado);
         if (performance.now() - t0 > presupuestoMs) break;
       }
     }
@@ -530,6 +547,22 @@ export class MundoOrbe {
     this.aspas=this.aspas.filter(a=>a.parent!==g);
   }
   /* ---- armar un sector ---- */
+  /* el detalle (árboles, postes, bancas y vegetación) de un sector ya armado, cuando el jugador se acerca: se agrega a su
+     grupo, sin volver a armar el relieve, las vías ni los edificios. Antes se reconstruía el sector entero, así que cada
+     sector cercano se armaba dos veces y ese segundo armado era un tirón al avanzar. Lo que registra el detalle queda con
+     la marca del sector (para soltarlo con él), y lo que proyecta sombra entra a la lista que la enciende por distancia */
+  _agregarDecorado(id, g) {
+    const s = this.datos.get(id); if (!s) return;
+    this._sectorConstruyendo = id;
+    try {
+      const d = this._decorado(s);
+      if (d) {
+        g.add(d); g.userData.decoradoMalla = d;
+        d.traverse(o => { if (o.isMesh && o.castShadow) { o.castShadow = g.userData.sombra !== false; (g.userData.proyectan || (g.userData.proyectan = [])).push(o); } });
+      }
+      g.userData.decorado = true; g.decorado = true;
+    } finally { this._sectorConstruyendo = null; }
+  }
   _construir(id, conDecorado) {
     const t0 = performance.now(), s = this.datos.get(id);
     const viejo = this.sectores.get(id); if (viejo) this._liberar(id);

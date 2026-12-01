@@ -252,8 +252,24 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
     - las 6 rutas con su dueño y el presupuesto de uso de cada IA;
     - cómo se trabaja: economizar, pruebas cortas y la bitácora firmada;
     - el prompt de ChatGPT 6.2, que toma el mando cuando los Claude se agoten.
-- **Qué se probó:** nada nuevo. Este cambio es de documentos.
-- **Qué falta:** el § 4 del reparto. Empieza Claude A por las rutas 1 y 2: la libertad, bajarse del vehículo, las calles que tragan y el valle craqueado entero.
+  - **la ruta 1.3, las calles y pendientes que tragan al personaje** (`juego/src/mundo.js`):
+    - `altura()` interpola sobre los mismos dos triángulos por celda que dibuja la malla del terreno; antes interpolaba bilineal y en las pendientes fuertes, como la playa, el personaje se hundía o flotaba;
+    - `superficie()` toma la rasante de la calle o la ciclorruta a ras donde se pisa su cinta (`rejVia`, con la altura de cada punta). Antes solo veía el relieve, y la calle que pasaba por encima del terreno se tragaba al personaje;
+    - los puentes siguen como estaban.
+    - **Después:** las calles quedaron en el #61 de Claude A, con el tope de 0,7 m. El #60 se queda con las pendientes (`altura()`);
+  - **la ruta 5, una pieza: el rastro del suelo** (`juego/src/vida.js`, `_rastro()`). Quien rueda o corre a más de 3 m/s por tierra, arena o pasto levanta un poco de lo que pisa, del color de ese suelo: tierra café, arena clara o pasto seco. En la vía, el andén y el agua, nada. Usa las mismas partículas del polvo, sin tocar `principal.js`;
+  - **la ruta 5, la fluidez** (`juego/src/principal.js`, junto al renderizador):
+    - el mapa de sombras se recalcula un cuadro sí y otro no. Ese paso vuelve a dibujar todos los edificios, y como el sol sigue al jugador, un cuadro de atraso no se ve;
+    - **las sombras, al final:** queda lo de Claude A en `main` (#61): PCF en la calidad media y las suaves solo en la alta. **Retiré mi recálculo de sombras cada dos cuadros.** Cada cambio por separado pasa el emulador de Android: las PCF solas en el #61 y el recálculo solo en `3af3bed`. Juntos, Android 15 falló dos veces. Para quien lo retome: la sospecha es `sampler2DShadow` (PCF en WebGL2) con `shadowMap.autoUpdate = false` en el GLES del emulador. — Claude B;
+    - el HUD (`juego/src/hud.js`): la billetera y el panel de la misión se llamaban en cada cuadro y reescribían su texto aunque no cambiara. Ahora solo escriben cuando algo cambia, porque cada escritura hace que el navegador vuelva a medir la página;
+    - **los sectores ya no se arman dos veces** (`mundo.js`, `_agregarDecorado()`). Al acercarse el jugador, el detalle (árboles, postes, bancas y vegetación) se agrega al sector que ya existe. Antes se reconstruía el sector entero, con su relieve, vías, edificios e hitos, y ese segundo armado era un tirón al avanzar;
+    - **la lista de sectores que se quieren** (`mundo.js`, `actualizar()`) se recalcula solo cuando el jugador avanzó más de 8 m o cambió el radio. Antes se rehacía en cada cuadro recorriendo todo el índice (388 sectores en el valle), con un objeto por sector: basura que el recolector de memoria del celular limpia a tirones;
+    - **el barrio y la zona del jugador** (`barrioJugador()` y `zonaJugador()` en `mundo.js`, usados por el HUD y el ambiente) se recalculan al moverse más de 4 m. Antes eran dos recorridos por cuadro de todos los polígonos de barrio;
+    - lo que sigue para la fluidez: partir la construcción de cada sector en tandas, para que no se trabe al cargar. Con las 14 006 construcciones del relleno del #61 pesará más. Le toca a Eón o a Claude A;
+- **Qué se probó:** las rápidas (`juego/pruebas/todo.mjs --sin-navegador`, la sintaxis y los comentarios tragados), en verde. El navegador lo corre la CI del PR #60.
+- **Qué falta:**
+  - Claude A: si la CI del #60 sale en verde, se une. Si algo sale rojo en el navegador, la pista está en `superficie()`: el `rs` de cada tramo y el `+0.1` de la calzada;
+  - el resto del § 4 del reparto: la 1.1 (la libertad), la 1.2 (bajarse del vehículo) y la ruta 2 (el valle craqueado entero).
 - **Firma:** — Claude B
 
 ## 30-nov-2026 · Run City 0.4.0 «El Centro» · Claude B termina lo de Claude A: el arte del #49 en el juego y un solo acto 1

@@ -92,7 +92,21 @@ export class Vida {
   _enEdificio(x, z) { for (const o of this.mundo._cerca(this.mundo.rejObs, x, z, 2)) { const h = o.huella; let r = false; for (let i = 0, j = h.length - 1; i < h.length; j = i++) if ((h[i][1] > z) !== (h[j][1] > z) && x < (h[j][0] - h[i][0]) * (z - h[i][1]) / (h[j][1] - h[i][1]) + h[i][0]) r = !r; if (r) return true; } return false; }
   _suelo(x, z) { return this.mundo.superficie(x, z, 999).h; }
   /* papelitos ('papel') o polvo ('polvo') en [x, y, z] del sector */
-  estallido(tipo, x, y, z, n = 12) {
+  /* el rastro del suelo (ruta 5 del reparto, con la idea de las nubes de nieve de Grand Mountain Adventure): quien rueda o
+     corre por tierra, arena o pasto levanta un poco de lo que pisa, del color de ese suelo. En la vía, el andén y el agua,
+     nada. Va cada ~1,2 m recorridos y solo desde 3 m/s, así que caminando no ensucia */
+  _rastro(dt, p) {
+    if (!p || !(p.velocidad > 3)) { this._acumRastro = 0; return; }
+    this._acumRastro = (this._acumRastro || 0) + p.velocidad * dt;
+    if (this._acumRastro < 1.2) return;
+    this._acumRastro = 0;
+    const s = this.mundo.sueloEn ? this.mundo.sueloEn(p.x, p.z) : null; if (!s) return;
+    const c = s.tipo === 'arena' ? [0.93, 0.85, 0.66] : s.tipo === 'tierra' ? (s.color || [0.62, 0.5, 0.36]).map(v => v * 0.85)
+      : s.tipo === 'pasto' ? [0.58, 0.55, 0.38] : null;
+    if (!c) return;
+    this.estallido('polvo', p.x, this._suelo(p.x, p.z), p.z, s.tipo === 'pasto' ? 1 : 2, c);
+  }
+  estallido(tipo, x, y, z, n = 12, color = null) {
     this.cuenta.estallidos++;
     let k = 0;
     for (let i = 0; i < N_PART && k < n; i++) {
@@ -100,7 +114,7 @@ export class Vida {
       const u = this.azar() * TAU, f = tipo === 'papel' ? 2.5 + this.azar() * 3.5 : 0.6 + this.azar() * 1.2;
       Object.assign(q, { tipo, x, y: y + (tipo === 'papel' ? 0.6 : 0.1), z, vx: Math.cos(u) * f, vz: Math.sin(u) * f, vy: tipo === 'papel' ? 4 + this.azar() * 3.5 : 0.6 + this.azar() * 0.8, giro: (this.azar() - 0.5) * 14, rot: this.azar() * TAU, vida: tipo === 'papel' ? 2.6 + this.azar() * 1.2 : 0.9 + this.azar() * 0.5, quieto: false });
       q.vida0 = q.vida;
-      const c = tipo === 'papel' ? (this.azar() < 0.25 ? [0.95, 0.83, 0.45] : [0.97, 0.95, 0.89]) : [0.78, 0.72, 0.62];
+      const c = color || (tipo === 'papel' ? (this.azar() < 0.25 ? [0.95, 0.83, 0.45] : [0.97, 0.95, 0.89]) : [0.78, 0.72, 0.62]);
       this.mPart.instanceColor.setXYZ(i, c[0], c[1], c[2]);
     }
     this.mPart.instanceColor.needsUpdate = true;
@@ -108,6 +122,7 @@ export class Vida {
   /* dt: segundos; p: el jugador (x, y, z del sector y su rapidez) */
   paso(dt, p) {
     dt = Math.min(dt, 0.05); this.T.value += dt;
+    this._rastro(dt, p);
     /* las palomas: se asustan si alguien pasa cerca (más lejos si va rápido) */
     for (let i = 0; i < this.palomas.length; i++) {
       const o = this.palomas[i], d = Math.hypot(o.x - p.x, o.z - p.z), umbral = o.miedo + Math.min(6, (p.velocidad || 0) * 0.6);
