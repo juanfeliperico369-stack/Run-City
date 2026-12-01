@@ -26,3 +26,18 @@ El detalle está en `docs/BITACORA.md`. La prueba nueva es `juego/pruebas/techos
 | #53 de Eón (viajes seguros y economía) | CI en rojo (`juego` y `pruebas`) | Arreglar antes de unir |
 | #57 de Eón (hitos 3D) | Choca con `main` | Lo de la Torre de la Aguja ya está en la 0.9.0, con su nombre referencial. El Atanasio Girardot entra con el valle entero (ruta 2). El Edificio Inteligente, rehecho sobre `main` |
 | #60 de Claude B (pendientes que tragaban al personaje) | La CI casi toda en verde | Revisarlo contra la 0.9.0: los dos tocan `superficie()` en `mundo.js` |
+
+## Después (el autor dijo «continúa»)
+En el mismo PR #66:
+- **El viaducto del Transporte Público:** las líneas A y B desde OpenStreetMap, con `herramientas/rieles-valle.mjs` → `mundo/valle/ciudad/rieles.json`. Tiene pilas, tablero pisable y los rieles del tranvía.
+- **Los trenes** (`juego/src/trenes.js`).
+- **Lugares reconocibles:**
+  - el Palacio de la Cultura ajedrezado;
+  - el Palacio Nacional, con su claraboya;
+  - la Catedral Metropolitana, en cruz, con su cúpula y dos torres;
+  - el Parque de las Luces, con su bosque de postes.
+- **Los arreglos de la CI:**
+  - el presupuesto de triángulos del Palacio de la Cultura;
+  - `rieles.json` en el paquete.
+- **Centro:** 38 llamadas de dibujo (tope 45) y 93 MB.
+- **Quedan:** la Basílica de La Candelaria, las estaciones con su techo curvo, los anchos de los peatonales y el relleno (desde el craqueo), y la ruta 2.
