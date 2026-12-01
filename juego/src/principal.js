@@ -96,9 +96,9 @@ async function iniciar() {
   const radioMundo = MUNDOS[mundoId]?.radio ? MUNDOS[mundoId].radio[calidad === 'baja' ? 0 : 1] : calidad === 'baja' ? 620 : 820;
   /* F3: el arte del #49 en el valle: los modelos 3D en sus sitios reales (hitos-valle.json) y los colores de fachada de cada
      barrio (arte-barrios-valle.json), sin tocar el cielo */
-  const [piezasValle, arteValle] = mundoId === 'valle' ? await Promise.all(['hitos-valle', 'arte-barrios-valle'].map(n => json(C + n + '.json').catch(() => null))) : [null, null];
+  const [piezasValle, arteValle, tipologias, personalidades] = mundoId === 'valle' ? await Promise.all(['hitos-valle', 'arte-barrios-valle', 'tipologias-medellin', 'personalidades-valle'].map(n => json(C + n + '.json').catch(() => null))) : [null, null, null, null];
   const arteBarrios = arteValle ? Object.fromEntries(Object.entries(arteValle.barrios_centro || {}).map(([n, b]) => [n, (arteValle.familias_arquitectonicas || {})[b.familia] && { ...arteValle.familias_arquitectonicas[b.familia], id: b.familia }]).filter(([, f]) => f && Array.isArray(f.fachadas) && f.fachadas.length)) : null;
-  const mundo = new MundoOrbe({ escena, zonas, base: mundoId ? MUNDOS[mundoId].base : '../mundo/orbe/ciudad/', radio: radioMundo, piezas: piezasValle, arteBarrios });
+  const mundo = new MundoOrbe({ escena, zonas, base: mundoId ? MUNDOS[mundoId].base : '../mundo/orbe/ciudad/', radio: radioMundo, piezas: piezasValle, arteBarrios, tipologias });
   /* el detalle lejano según la calidad: el decorado hasta 140 m del sector en media y 70 en baja (en alta, todo), y la sombra solo de los sectores a menos de su alcance */
   mundo.decoradoHasta = calidad === 'alta' ? Infinity : calidad === 'media' ? 140 : 70; mundo.sombraHasta = lado + 60;
   const indice = await mundo.iniciar();
@@ -107,7 +107,7 @@ async function iniciar() {
      cine no había peatones): en el valle andan los peatones y los perros por defecto, sin la luz ni el cielo de cine (que pesan:
      medido, la memoria subía a 138 MB); ?cine=1 enciende la capa entera y ?cine=0 la apaga toda */
   const pideCine = new URLSearchParams(location.search).get('cine');
-  const cine = new Cine({ render, escena, mundo, calidad, activo: pideCine === '1', gente: pideCine !== '0' && mundoId === 'valle' });
+  const cine = new Cine({ render, escena, mundo, calidad, activo: pideCine === '1', gente: pideCine !== '0' && mundoId === 'valle', personalidades });
   /* el valle: sin mar alrededor (el borde de la zona es tierra), sin el prólogo de Orbe y con su propio inicio (el Alto de Las Palmas) */
   const enValle = indice.tipo === 'valle';
   if (enValle && mundo.mar) mundo.mar.visible = false;
@@ -124,7 +124,8 @@ async function iniciar() {
   const ambiente = new Ambiente({ escena, sol, hemi, mundo, calidad, hora: guardado.hora, semilla: 7 });
   ambiente.camara = camara3; ambiente.ajustar(guardado.ajustes);
   const vida = new Vida({ escena, mundo, calidad });
-  const trenes = new Trenes({ escena, mundo });   /* 1‑dic: los trenes sobre el viaducto del valle (solo si el mundo trae rieles) */
+  const trenes = new Trenes({ escena, mundo });
+  const saludo = { t: 0, ya: new Set() };   /* las personas que ya saludaron */   /* 1‑dic: los trenes sobre el viaducto del valle (solo si el mundo trae rieles) */
   const vegetacion = new Vegetacion({ escena, mundo, calidad });   /* el pasto y las flores en 3D alrededor del repartidor */
   const parquesCerca = (x, z, r) => { const out = []; for (const sd of mundo.datos.values()) for (const h of sd.hitos) if (h.tipo === 'parque' && h.posicion && Math.hypot(h.posicion[0] - x, h.posicion[1] - z) < r) out.push(h); return out.sort((a, b) => Math.hypot(a.posicion[0] - x, a.posicion[1] - z) - Math.hypot(b.posicion[0] - x, b.posicion[1] - z)); };
   for (const h of parquesCerca(inicio[0], inicio[1], 700).slice(0, 4)) vida.bandada(h.posicion[0], h.posicion[1], 8);
@@ -473,6 +474,8 @@ async function iniciar() {
       trafico.dibujar(p,ambiente.noche);
       if(!pausado)vida.paso(Math.min(dtReal,0.05),{x:p.x,z:p.z,velocidad:jugador.e.velocidad});
       if(!pausado)trenes.paso(Math.min(dtReal,0.05),{x:p.x,z:p.z});
+      /* la gente con vida propia (1‑dic): al pasar cerca de alguien, dice su frase (cada persona una vez, y una cada 6 s) */
+      if(!pausado&&cine.cercana&&(saludo.t-=Math.min(dtReal,.1))<=0){saludo.t=.5;const q=cine.cercana({x:p.x,z:p.z},3.4);if(q&&!saludo.ya.has(q.persona.semilla)){saludo.ya.add(q.persona.semilla);saludo.t=6;hud.avisar('💬 '+q.persona.nombre+', '+q.persona.oficio+': «'+q.persona.frase+'»');}}
       vegetacion.paso(Math.min(dtReal, 0.05), { x: p.x, z: p.z });
       if ((tVida -= Math.min(dtReal, 0.1)) <= 0) { tVida = 3; repartirVida(p.x, p.z); }
       if(!pausado)mundo.animar(Math.min(dtReal,.1));

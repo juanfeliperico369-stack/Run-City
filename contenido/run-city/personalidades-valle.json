@@ -1,0 +1,865 @@
+{
+ "version": 1,
+ "descripcion": "Los 20 arquetipos de la gente del Valle de Aburrá (pedido del autor del 1‑dic: «20 personalidades generales ... y mediante la creación procedural va combinando partes de esos 20 tipos para tener más de 20 personalidades únicas»). Cada persona del juego sale de un arquetipo principal y toma rasgos, sueños y pasatiempos de uno o dos más, con su nombre y su rutina: miles de combinaciones. Son tipos generales y cariñosos, para todo público, sin personas reales, marcas ni equipos con nombre.",
+ "nombres": {
+  "mujer": [
+   "Rosa",
+   "Luz Marina",
+   "Gloria",
+   "Carolina",
+   "Paola",
+   "Daniela",
+   "Valentina",
+   "Marleny",
+   "Sandra",
+   "Natalia",
+   "Mariana",
+   "Ana María",
+   "Isabel",
+   "Yuliana",
+   "Camila",
+   "Doris",
+   "Esperanza",
+   "Alejandra",
+   "Manuela",
+   "Sofía"
+  ],
+  "hombre": [
+   "Jairo",
+   "Carlos",
+   "Andrés",
+   "Juan Pablo",
+   "Wilson",
+   "Hernán",
+   "Mauricio",
+   "Sebastián",
+   "Jorge",
+   "Fabio",
+   "Alejandro",
+   "Santiago",
+   "Óscar",
+   "Luis Fernando",
+   "Esteban",
+   "John Jairo",
+   "Mateo",
+   "Gustavo",
+   "Felipe",
+   "Samuel"
+  ],
+  "apellidos": [
+   "Restrepo",
+   "Gómez",
+   "Zapata",
+   "Ochoa",
+   "Arango",
+   "Mejía",
+   "Uribe",
+   "Vélez",
+   "Correa",
+   "Montoya",
+   "Giraldo",
+   "Álvarez",
+   "Cardona",
+   "Henao",
+   "Jaramillo",
+   "Ospina",
+   "Posada",
+   "Echeverri",
+   "Toro",
+   "Londoño"
+  ]
+ },
+ "arquetipos": [
+  {
+   "id": "emprendedor",
+   "nombre": "El emprendedor paisa",
+   "oficios": [
+    "dueño de una cacharrería",
+    "vendedor de repuestos",
+    "dueño de un taller"
+   ],
+   "rasgos": [
+    "echado pa'lante",
+    "negociante",
+    "conversador"
+   ],
+   "suenos": [
+    "abrir otra sede",
+    "comprarle la casa a la mamá"
+   ],
+   "pasatiempos": [
+    "ver fútbol",
+    "jugar parqués"
+   ],
+   "rutina": [
+    [
+     6,
+     "abre el negocio"
+    ],
+    [
+     13,
+     "almuerza bandeja paisa"
+    ],
+    [
+     19,
+     "cierra y cuadra caja"
+    ]
+   ],
+   "frases": [
+    "¡Qué más, pues! ¿Le muestro algo?",
+    "Aquí todo es bueno, bonito y barato."
+   ]
+  },
+  {
+   "id": "senora_tinto",
+   "nombre": "La señora del tinto",
+   "oficios": [
+    "vendedora de tinto",
+    "dueña de una cafetería"
+   ],
+   "rasgos": [
+    "madrugadora",
+    "maternal",
+    "chismosa con cariño"
+   ],
+   "suenos": [
+    "ver a los nietos graduados",
+    "conocer el mar"
+   ],
+   "pasatiempos": [
+    "la novela",
+    "las plantas"
+   ],
+   "rutina": [
+    [
+     5,
+     "prepara el termo"
+    ],
+    [
+     8,
+     "vende en el parque"
+    ],
+    [
+     16,
+     "vuelve a la casa"
+    ]
+   ],
+   "frases": [
+    "¿Un tintico, mijo?",
+    "Ay, mijo, cuídese que está haciendo frío."
+   ]
+  },
+  {
+   "id": "estudiante",
+   "nombre": "El estudiante universitario",
+   "oficios": [
+    "estudiante de ingeniería",
+    "estudiante de artes",
+    "estudiante de medicina"
+   ],
+   "rasgos": [
+    "curioso",
+    "trasnochador",
+    "idealista"
+   ],
+   "suenos": [
+    "graduarse",
+    "hacer una maestría afuera"
+   ],
+   "pasatiempos": [
+    "la bici",
+    "los videojuegos",
+    "la música en vivo"
+   ],
+   "rutina": [
+    [
+     7,
+     "va a clase"
+    ],
+    [
+     12,
+     "almuerza en la cafetería"
+    ],
+    [
+     18,
+     "estudia en la biblioteca"
+    ]
+   ],
+   "frases": [
+    "¡Parcero, tengo parcial mañana!",
+    "¿Sabe dónde queda la biblioteca?"
+   ]
+  },
+  {
+   "id": "ciclista",
+   "nombre": "El ciclista de ruta",
+   "oficios": [
+    "mensajero en bici",
+    "profesor de educación física"
+   ],
+   "rasgos": [
+    "disciplinado",
+    "madrugador",
+    "competitivo"
+   ],
+   "suenos": [
+    "subir el Alto de Las Palmas en 30 minutos",
+    "correr una vuelta"
+   ],
+   "pasatiempos": [
+    "la ciclovía del domingo",
+    "las rutas de montaña"
+   ],
+   "rutina": [
+    [
+     5,
+     "entrena en la ruta"
+    ],
+    [
+     9,
+     "trabaja"
+    ],
+    [
+     17,
+     "estira en el parque"
+    ]
+   ],
+   "frases": [
+    "¡Pedalee que se le enfría!",
+    "El domingo hay ciclovía, ¿se le mide?"
+   ]
+  },
+  {
+   "id": "conductor",
+   "nombre": "El conductor de bus",
+   "oficios": [
+    "conductor de bus",
+    "taxista"
+   ],
+   "rasgos": [
+    "paciente",
+    "bromista",
+    "conocedor de la ciudad"
+   ],
+   "suenos": [
+    "tener su propio carro",
+    "pensionarse"
+   ],
+   "pasatiempos": [
+    "la radio",
+    "el billar"
+   ],
+   "rutina": [
+    [
+     4,
+     "saca el carro"
+    ],
+    [
+     12,
+     "almuerza en el paradero"
+    ],
+    [
+     21,
+     "guarda el carro"
+    ]
+   ],
+   "frases": [
+    "¡Súbase que ya arranco!",
+    "Por la Oriental está pesado a esta hora."
+   ]
+  },
+  {
+   "id": "abuelo_parque",
+   "nombre": "El abuelo del parque",
+   "oficios": [
+    "pensionado",
+    "ex conductor de tranvía"
+   ],
+   "rasgos": [
+    "sabio",
+    "nostálgico",
+    "conversador"
+   ],
+   "suenos": [
+    "contar sus historias",
+    "ver la ciudad en paz"
+   ],
+   "pasatiempos": [
+    "el ajedrez",
+    "darles maíz a las palomas",
+    "la radio"
+   ],
+   "rutina": [
+    [
+     8,
+     "lee la prensa"
+    ],
+    [
+     10,
+     "juega ajedrez en el parque"
+    ],
+    [
+     17,
+     "vuelve a la casa"
+    ]
+   ],
+   "frases": [
+    "En mis tiempos esto era puro potrero.",
+    "¿Se juega una partidita?"
+   ]
+  },
+  {
+   "id": "artista_calle",
+   "nombre": "El artista callejero",
+   "oficios": [
+    "grafitero",
+    "músico de calle",
+    "malabarista de semáforo"
+   ],
+   "rasgos": [
+    "creativo",
+    "libre",
+    "rebelde"
+   ],
+   "suenos": [
+    "pintar un mural gigante",
+    "grabar un disco"
+   ],
+   "pasatiempos": [
+    "el rap",
+    "el grafiti",
+    "el skate"
+   ],
+   "rutina": [
+    [
+     10,
+     "ensaya"
+    ],
+    [
+     15,
+     "toca en la calle"
+    ],
+    [
+     20,
+     "pinta de noche"
+    ]
+   ],
+   "frases": [
+    "El arte es de la calle, parce.",
+    "¿Le gusta el mural? Lo pintamos entre todos."
+   ]
+  },
+  {
+   "id": "vendedor_ambulante",
+   "nombre": "El vendedor ambulante",
+   "oficios": [
+    "vendedor de frutas",
+    "vendedor de minutos",
+    "vendedor de obleas"
+   ],
+   "rasgos": [
+    "rebuscador",
+    "alegre",
+    "persistente"
+   ],
+   "suenos": [
+    "tener un puesto fijo",
+    "darle estudio a los hijos"
+   ],
+   "pasatiempos": [
+    "el fútbol de barrio",
+    "la música de carrilera"
+   ],
+   "rutina": [
+    [
+     6,
+     "surte en la plaza"
+    ],
+    [
+     9,
+     "vende en el centro"
+    ],
+    [
+     18,
+     "vuelve en bus"
+    ]
+   ],
+   "frases": [
+    "¡Lleve el mango, lleve la piña!",
+    "Pa' la casa, pa' la oficina, ¡a la orden!"
+   ]
+  },
+  {
+   "id": "ejecutiva",
+   "nombre": "La ejecutiva",
+   "oficios": [
+    "contadora",
+    "gerente de un banco",
+    "abogada"
+   ],
+   "rasgos": [
+    "ordenada",
+    "ambiciosa",
+    "puntual"
+   ],
+   "suenos": [
+    "un apartamento en las lomas",
+    "viajar por el mundo"
+   ],
+   "pasatiempos": [
+    "el gimnasio",
+    "el café de especialidad"
+   ],
+   "rutina": [
+    [
+     6,
+     "va al gimnasio"
+    ],
+    [
+     8,
+     "trabaja en la oficina"
+    ],
+    [
+     19,
+     "sale a comer"
+    ]
+   ],
+   "frases": [
+    "Voy tarde para una reunión.",
+    "¿Usted sabe dónde venden un buen café?"
+   ]
+  },
+  {
+   "id": "hincha",
+   "nombre": "El hincha del fútbol",
+   "oficios": [
+    "mecánico",
+    "domiciliario"
+   ],
+   "rasgos": [
+    "apasionado",
+    "fiel",
+    "ruidoso"
+   ],
+   "suenos": [
+    "ver a su equipo campeón",
+    "ir a una final de visitante"
+   ],
+   "pasatiempos": [
+    "ir al estadio",
+    "el picadito del domingo"
+   ],
+   "rutina": [
+    [
+     7,
+     "trabaja"
+    ],
+    [
+     18,
+     "ve el partido"
+    ],
+    [
+     21,
+     "comenta el partido en la esquina"
+    ]
+   ],
+   "frases": [
+    "¡Este año sí somos campeones!",
+    "¿Usted es de los verdes o de los rojos?"
+   ]
+  },
+  {
+   "id": "campesino_santa_elena",
+   "nombre": "El campesino de Santa Elena",
+   "oficios": [
+    "silletero",
+    "cultivador de flores"
+   ],
+   "rasgos": [
+    "trabajador",
+    "orgulloso de su tierra",
+    "callado"
+   ],
+   "suenos": [
+    "ganar el desfile de silleteros",
+    "que sus hijos sigan con las flores"
+   ],
+   "pasatiempos": [
+    "la trova",
+    "el aguardiente con los amigos"
+   ],
+   "rutina": [
+    [
+     4,
+     "corta las flores"
+    ],
+    [
+     7,
+     "baja a vender a la ciudad"
+    ],
+    [
+     15,
+     "sube a la vereda"
+    ]
+   ],
+   "frases": [
+    "Estas flores las cortamos esta madrugada.",
+    "Allá arriba hace un frío muy bueno."
+   ]
+  },
+  {
+   "id": "madre_cabeza_hogar",
+   "nombre": "La madre cabeza de hogar",
+   "oficios": [
+    "modista",
+    "cocinera",
+    "enfermera"
+   ],
+   "rasgos": [
+    "luchadora",
+    "protectora",
+    "práctica"
+   ],
+   "suenos": [
+    "casa propia",
+    "ver a los hijos profesionales"
+   ],
+   "pasatiempos": [
+    "bailar salsa",
+    "la misa del domingo"
+   ],
+   "rutina": [
+    [
+     5,
+     "despacha a los hijos"
+    ],
+    [
+     7,
+     "trabaja"
+    ],
+    [
+     18,
+     "ayuda con las tareas"
+    ]
+   ],
+   "frases": [
+    "Uno trabaja por ellos, mijo.",
+    "¡Ojo con esa bici por la acera!"
+   ]
+  },
+  {
+   "id": "barista",
+   "nombre": "El barista de café de origen",
+   "oficios": [
+    "barista",
+    "tostador de café"
+   ],
+   "rasgos": [
+    "detallista",
+    "apasionado",
+    "tranquilo"
+   ],
+   "suenos": [
+    "tener su propia marca de café",
+    "ir a una feria de café"
+   ],
+   "pasatiempos": [
+    "catar café",
+    "la fotografía"
+   ],
+   "rutina": [
+    [
+     6,
+     "tuesta el café"
+    ],
+    [
+     8,
+     "atiende la barra"
+    ],
+    [
+     17,
+     "enseña a preparar café"
+    ]
+   ],
+   "frases": [
+    "Este café es de las montañas de Antioquia.",
+    "¿Lo quiere filtrado o espresso?"
+   ]
+  },
+  {
+   "id": "turista_extranjero",
+   "nombre": "El turista extranjero",
+   "oficios": [
+    "mochilero",
+    "nómada digital"
+   ],
+   "rasgos": [
+    "curioso",
+    "despistado",
+    "amable"
+   ],
+   "suenos": [
+    "aprender español",
+    "quedarse a vivir en Medellín"
+   ],
+   "pasatiempos": [
+    "el metrocable",
+    "las fotos",
+    "la salsa"
+   ],
+   "rutina": [
+    [
+     9,
+     "desayuna arepa"
+    ],
+    [
+     11,
+     "hace un recorrido"
+    ],
+    [
+     20,
+     "sale a bailar"
+    ]
+   ],
+   "frases": [
+    "¿Dónde queda el metrocable, por favor?",
+    "¡Qué ciudad tan bonita!"
+   ]
+  },
+  {
+   "id": "domiciliario",
+   "nombre": "El domiciliario en moto",
+   "oficios": [
+    "domiciliario",
+    "mensajero"
+   ],
+   "rasgos": [
+    "rápido",
+    "recursivo",
+    "conocedor de atajos"
+   ],
+   "suenos": [
+    "comprar moto nueva",
+    "montar su propio negocio de domicilios"
+   ],
+   "pasatiempos": [
+    "la música urbana",
+    "las motos"
+   ],
+   "rutina": [
+    [
+     8,
+     "recoge pedidos"
+    ],
+    [
+     13,
+     "la hora pico del almuerzo"
+    ],
+    [
+     22,
+     "último pedido"
+    ]
+   ],
+   "frases": [
+    "¡Voy volando con este pedido!",
+    "Por el atajo llego en cinco minutos."
+   ]
+  },
+  {
+   "id": "profesora",
+   "nombre": "La profesora de colegio",
+   "oficios": [
+    "profesora de primaria",
+    "bibliotecaria"
+   ],
+   "rasgos": [
+    "paciente",
+    "exigente",
+    "cariñosa"
+   ],
+   "suenos": [
+    "que sus estudiantes lleguen lejos",
+    "escribir un libro"
+   ],
+   "pasatiempos": [
+    "leer",
+    "caminar por los cerros"
+   ],
+   "rutina": [
+    [
+     6,
+     "llega al colegio"
+    ],
+    [
+     13,
+     "califica trabajos"
+    ],
+    [
+     17,
+     "va a la biblioteca"
+    ]
+   ],
+   "frases": [
+    "¡La lectura le abre el mundo!",
+    "Bien hecho, eso es disciplina."
+   ]
+  },
+  {
+   "id": "deportista_barrio",
+   "nombre": "El deportista de barrio",
+   "oficios": [
+    "entrenador de fútbol infantil",
+    "instructor de gimnasio al aire libre"
+   ],
+   "rasgos": [
+    "animado",
+    "solidario",
+    "competitivo"
+   ],
+   "suenos": [
+    "formar un campeón",
+    "una cancha nueva para el barrio"
+   ],
+   "pasatiempos": [
+    "el microfútbol",
+    "el baloncesto"
+   ],
+   "rutina": [
+    [
+     6,
+     "entrena a los niños"
+    ],
+    [
+     14,
+     "trabaja"
+    ],
+    [
+     19,
+     "juega con los amigos"
+    ]
+   ],
+   "frases": [
+    "¡Vamos, que el deporte es vida!",
+    "Mañana hay torneo en la cancha."
+   ]
+  },
+  {
+   "id": "tecnologo",
+   "nombre": "El tecnólogo programador",
+   "oficios": [
+    "programador",
+    "técnico de computadores"
+   ],
+   "rasgos": [
+    "lógico",
+    "introvertido",
+    "curioso"
+   ],
+   "suenos": [
+    "crear una aplicación famosa",
+    "trabajar en un parque tecnológico"
+   ],
+   "pasatiempos": [
+    "los videojuegos",
+    "armar robots"
+   ],
+   "rutina": [
+    [
+     8,
+     "programa desde el café"
+    ],
+    [
+     13,
+     "almuerza rápido"
+    ],
+    [
+     21,
+     "sigue con su proyecto"
+    ]
+   ],
+   "frases": [
+    "Eso se arregla reiniciando, ¡fijo!",
+    "Estoy haciendo una app para el barrio."
+   ]
+  },
+  {
+   "id": "religiosa",
+   "nombre": "La señora de la parroquia",
+   "oficios": [
+    "catequista",
+    "voluntaria de la parroquia"
+   ],
+   "rasgos": [
+    "devota",
+    "servicial",
+    "conversadora"
+   ],
+   "suenos": [
+    "un barrio sin violencia",
+    "peregrinar a un santuario"
+   ],
+   "pasatiempos": [
+    "el coro",
+    "las novenas de diciembre"
+   ],
+   "rutina": [
+    [
+     6,
+     "va a misa"
+    ],
+    [
+     9,
+     "ayuda en el comedor"
+    ],
+    [
+     16,
+     "reza el rosario"
+    ]
+   ],
+   "frases": [
+    "Que Dios lo acompañe, mijo.",
+    "En diciembre hacemos la novena en la cuadra."
+   ]
+  },
+  {
+   "id": "orgulloso_ciudad",
+   "nombre": "El orgulloso de la ciudad",
+   "oficios": [
+    "guía de turismo",
+    "fotógrafo de la ciudad",
+    "historiador aficionado"
+   ],
+   "rasgos": [
+    "orgulloso",
+    "elocuente",
+    "amable"
+   ],
+   "suenos": [
+    "que el mundo conozca Medellín",
+    "un museo de su barrio"
+   ],
+   "pasatiempos": [
+    "caminar el Centro",
+    "contar la historia de los edificios"
+   ],
+   "rutina": [
+    [
+     8,
+     "hace un recorrido"
+    ],
+    [
+     12,
+     "almuerza en el Centro"
+    ],
+    [
+     16,
+     "toma fotos del atardecer"
+    ]
+   ],
+   "frases": [
+    "¿Sabía que esta torre tiene forma de aguja?",
+    "Desde las lomas, el valle de noche es un pesebre."
+   ]
+  }
+ ]
+}
