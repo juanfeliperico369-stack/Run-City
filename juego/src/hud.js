@@ -19,7 +19,12 @@ export class Hud {
     this.alCerrarPanel = null;
   }
   mostrar(si) { $('hud').hidden = !si; }
-  billetera(e) { $('m-paginas').textContent = fmt(e.paginas); $('m-estrellas').textContent = fmt(e.estrellas || 0); $('m-hojas').textContent = fmt(e.hojas); $('m-creditos').textContent = fmt(e.creditos); }
+  /* la billetera y el panel de la misión se llaman en cada cuadro: solo tocan la página cuando algo cambia (cada escritura
+     obliga al navegador a recalcular estilos y medidas, y en un celular eso se nota en la fluidez) */
+  billetera(e) {
+    const k = e.paginas + '|' + (e.estrellas || 0) + '|' + e.hojas + '|' + e.creditos; if (k === this._billetera) return; this._billetera = k;
+    $('m-paginas').textContent = fmt(e.paginas); $('m-estrellas').textContent = fmt(e.estrellas || 0); $('m-hojas').textContent = fmt(e.hojas); $('m-creditos').textContent = fmt(e.creditos);
+  }
   lugar(barrio, rumboRad) {
     const n = barrio ? barrio.nombre : 'Orbe';
     if (n !== this._barrio) { this._barrio = n; $('barrio').textContent = n; }
@@ -35,10 +40,12 @@ export class Hud {
   }
   accion(texto) { const b = $('b-accion'); if (!texto) { b.hidden = true; return; } if (b.textContent !== texto) b.textContent = texto; b.hidden = false; }
   mision(m) {
-    const el = $('mision'); if (!m) { el.hidden = true; return; } el.hidden = false;
-    $('mision-nombre').textContent = m.nombre; $('mision-paso').textContent = m.paso;
+    const el = $('mision'); if (!m) { if (!el.hidden) el.hidden = true; return; } if (el.hidden) el.hidden = false;
+    if (m.nombre !== this._mNombre) { this._mNombre = m.nombre; $('mision-nombre').textContent = m.nombre; }
+    if (m.paso !== this._mPaso) { this._mPaso = m.paso; $('mision-paso').textContent = m.paso; }
     const reloj = m.reloj != null ? ' · ⏱ ' + Math.floor(m.reloj / 60) + ':' + String(Math.floor(m.reloj % 60)).padStart(2, '0') : '';
-    $('mision-dist').textContent = (m.dist != null ? Math.round(m.dist) + ' m ' + (m.flecha || '') : '') + reloj;
+    const d = (m.dist != null ? Math.round(m.dist) + ' m ' + (m.flecha || '') : '') + reloj;
+    if (d !== this._mDist) { this._mDist = d; $('mision-dist').textContent = d; }
   }
   avisar(texto) { if (this.cola[this.cola.length - 1] !== texto && this.cola.length < 6) this.cola.push(texto); }
   /* diálogos del guion: { personaje, texto }. Caben en las líneas del diseño G‑5 (dialogo_max_lineas): si una línea es más
