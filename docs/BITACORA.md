@@ -42,10 +42,22 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
     - el cuerpo claro con costillas, la ojiva en punta y su «ojo»;
     - sin el nombre de la empresa.
   - **Más vida:** hasta 40 peatones (54 en calidad alta) y 16 carros, contra 10 y 6 de antes. La gente va en una malla instanciada, así que no suma llamadas de dibujo.
+  - **El viaducto del Transporte Público:**
+    - las seis estaciones elevadas que ya estaban flotaban sueltas, sin el viaducto que las une;
+    - `herramientas/rieles-valle.mjs` trae los ejes de OpenStreetMap que tiene El Metro (`MetroZero/src/data/rieles.js`): la línea A (8,5 km en el valle), la B (1,7 km) y el tranvía de Ayacucho (4,1 km), en `mundo/valle/ciudad/rieles.json`. Es la misma proyección, comprobada (z = 49 205,43 − y), y las estaciones caen a 1–17 m del eje;
+    - `mundo.js` dibuja el tablero a 8,2 m (la altura del andén de las estaciones), de 9 m de ancho, con barandas, el balasto de las dos vías y una pila cada 32 m (318 en total);
+    - cada sector dibuja solo su pedazo, dentro de la malla de los edificios;
+    - el tablero se pisa como el de un puente, y los edificios del relleno que quedaban debajo ya no se levantan;
+    - el tranvía lleva sus dos rieles sobre la calle.
+  - **Los trenes** (`juego/src/trenes.js`):
+    - tres coches blancos con la franja azul, en los dos sentidos y cada uno por su vía;
+    - paran en las estaciones;
+    - van en una sola malla instanciada (una llamada de dibujo).
 - **Qué se probó:**
   - `node juego/pruebas/todo.mjs --sin-navegador` y `node pruebas/todo.mjs` en verde;
   - `motorcity/motor-v6/tests/camara.mjs` con 53 pruebas;
-  - la prueba nueva **`juego/pruebas/techos.mjs`** (también en la CI): con teclas reales, el jetpack sube, va hacia un edificio, frena y aterriza en una azotea, y el radar está en pantalla;
+  - la prueba nueva **`juego/pruebas/techos.mjs`** (también en la CI): con teclas reales, el jetpack sube, va hacia un edificio, frena y aterriza en una azotea; el radar está en pantalla; el viaducto (A y B, 318 pilas) se pisa a 8,3 m;
+  - `centro-rendimiento.mjs baja maqueta`: 37 llamadas de dibujo (el tope es 45), 131 894 triángulos (menos que en la 0.8.0: el viaducto suma lo que quitan los edificios de debajo) y 91 MB;
   - `gps-ii-navegador.mjs`, `cielo-agua.mjs`, `navegador.mjs` y `centro-rendimiento.mjs`: los resultados van en el PR.
 - **Qué falta (para la próxima sesión):**
   - **Las calles:** los anchos de los peatonales (Carabobo y Junín) y los andenes hasta las fachadas salen del craqueo (`craquear.py`).
@@ -54,7 +66,7 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
     - el Palacio de la Cultura, ajedrezado;
     - la Catedral Metropolitana, de ladrillo y con dos torres;
     - el Palacio Nacional, que hoy usa el modelo de la galería de Carabobo;
-    - el Parque de las Luces y el viaducto con sus estaciones.
+    - el Parque de las Luces y las estaciones con su techo curvo.
   - **Los PR de Eón** (en el buzón de hoy).
   - **La ruta 2:** el aeropuerto de Rionegro y el valle entero.
   - **La prueba en el celular del autor.**

@@ -19,6 +19,11 @@ try {
   await p.waitForFunction(id => { const e = window.RUN_CITY.estado(); return !e.portada && !e.pausa && e.sectores.length > 3 && window.RUN_CITY._mundo.edificios().some(o => o.id === id); }, EDIFICIO, { timeout: 180000 });
   /* el radar, siempre en pantalla y dibujado */
   await p.waitForFunction(() => { const r = document.getElementById('gps-mini'); if (!r || r.hidden) return false; const c = r.querySelector('canvas'), d = c.getContext('2d').getImageData(c.width / 2, c.height / 2, 1, 1).data; return d[3] > 0; }, null, { timeout: 30000 });
+  /* el viaducto del Transporte Público (A y B, de OpenStreetMap): sus pilas y el tablero que se pisa a ~8,3 m sobre el suelo, cerca de Parque Berrío */
+  const via = await p.evaluate(() => { const M = window.RUN_CITY._mundo, L = (M.rieles || []).filter(l => l.elevada); let best = null, d = Infinity; for (const l of L) for (const q of l.pts) { const k = Math.hypot(q[0] - 14540, q[1] - 25957); if (k < d && M.datos.has(M.idSector(q[0], q[1]))) { d = k; best = q; } }
+    if (!best) return null; const h = M.altura(best[0], best[1]), s = M.superficie(best[0], best[1], h + 12); return { lineas: L.map(l => l.id), pilas: L.reduce((n, l) => n + l.pilas.length, 0), alto: s.h - h, puente: s.puente }; });
+  assert.ok(via && via.lineas.includes('A') && via.lineas.includes('B') && via.pilas > 100, 'el viaducto de las líneas A y B: ' + JSON.stringify(via));
+  assert.ok(via.puente && via.alto > 7.5 && via.alto < 9.5, 'el tablero del viaducto se pisa a unos 8,3 m: ' + JSON.stringify(via));
   const datos = await p.evaluate(id => { const R = window.RUN_CITY, o = R._mundo.edificios().find(b => b.id === id), J = R._jugador; return { veh: J.id, techo: o.techo, huella: o.huella, y: J.e.y }; }, EDIFICIO);
   assert.equal(datos.veh, 'jetpack'); assert.ok(datos.techo > datos.y + 8, 'el edificio es más alto que el repartidor');
   /* 1. subir por encima del techo, sosteniendo saltar */
@@ -46,5 +51,5 @@ try {
   assert.ok(fin.id, 'quedó sobre la huella de un edificio: ' + JSON.stringify(fin));
   assert.ok(Math.abs(fin.y - fin.techo) < 0.6 && fin.y > fin.base + 5, `quedó parado en la azotea (y ${fin.y.toFixed(2)} y techo ${fin.techo.toFixed(2)}), no adentro`);
   assert.deepEqual(errores, []);
-  console.log(`✓ los techos: con el jetpack sube, va hacia el edificio (${teclas.join('+')}), frena y aterriza en la azotea${fin.id === EDIFICIO ? '' : ' del vecino'} a ${(fin.y - datos.y).toFixed(1)} m sobre la calle; el radar está en pantalla`);
+  console.log(`✓ los techos: con el jetpack sube, va hacia el edificio (${teclas.join('+')}), frena y aterriza en la azotea${fin.id === EDIFICIO ? '' : ' del vecino'} a ${(fin.y - datos.y).toFixed(1)} m sobre la calle; el radar está en pantalla; el viaducto (${via.lineas.join(' y ')}, ${via.pilas} pilas) se pisa a ${via.alto.toFixed(1)} m`);
 } finally { await nav.close(); await srv.cerrar(); }
