@@ -1,7 +1,7 @@
 /* Orbe · dirección cinematográfica y vida ambiental de proximidad.
    No modifica economía, colisiones, objetivos, controles ni coordenadas de sectores.
    La capa se puede desactivar con ?cine=0; bolsillo conserva sus colores. */
-import { persona } from './procedural.js';
+import { persona, queHace } from './procedural.js';
 import { THREE } from './motor.js';
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const suave=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t);};
@@ -131,7 +131,7 @@ export class Cine{
     if(!dog&&this.agentes.filter(a=>!a.dog).length>=this.maxHuman)continue;
     const an=this.azar()*Math.PI*2,r=34+this.azar()*24,x=p.x+Math.cos(an)*r,z=p.z+Math.sin(an)*r;
     if(!seguro(this.mundo,x,z)||this.agentes.some(a=>Math.hypot(a.x-x,a.z-z)<1.4))continue;
-    this.agentes.push({x,z,dog,ang:an,t:1+this.azar()*3,meta:null,fase:this.azar()*6,huida:false,accion:'observa',y:null,persona:!dog&&this.P?persona(Math.floor(this.azar()*4294967296),this.P):null});   /* 1‑dic: cada peatón con su personalidad */
+    this.agentes.push({x,z,dog,ang:an,t:1+this.azar()*3,meta:null,fase:this.azar()*6,huida:false,accion:'observa',y:null,persona:!dog&&this.P?this._quienSale():null});   /* 1‑dic: cada peatón con su personalidad, según su rutina y la hora */
   }
  }
  paso(dt,p,amb,{bolsillo=false,menosMovimiento=false}={}){
@@ -149,6 +149,7 @@ export class Cine{
   this.motas.material.color.setHex(f.noche>.45?0xffd875:0xf6d894);this.motas.material.opacity=f.noche>.45?.55:.35;
   if(bolsillo)return;
   dt=clamp(dt,0,.05);this.t+=dt;this.tAnim.value=this.t;
+  this.hora=amb.hora;   /* la hora del juego: la rutina de cada persona decide si anda en la calle */
   if((this.reloj-=dt)<=0){this.reloj=1.5;this._poblar(p,f.noche,amb.lluvia);}
   let h=0,d=0;
   for(const a of this.agentes){
@@ -184,6 +185,12 @@ export class Cine{
   }
   attr.needsUpdate=true;this.motas.geometry.setDrawRange(0,n);this.cuenta.particulas=n;
  }
+ /* quién sale a la calle a esta hora (1‑dic: la gente con vida propia): de noche (de las 21 a las 5) casi solo anda quien tiene
+    algo que hacer tarde en su rutina (el artista que pinta, el hincha, el domiciliario, el turista que baila); los demás ya están
+    en la casa. Hasta 6 intentos; si nadie encaja, sale el último (la calle nunca queda vacía del todo) */
+ _quienSale(){let q=null;const h=this.hora??12,noche=h>=21||h<5;for(let k=0;k<6;k++){q=persona(Math.floor(this.azar()*4294967296),this.P);if(!noche||q.rutina[q.rutina.length-1].hora>=19)break;}return q;}
+ /* qué está haciendo ahora una persona (para que lo cuente al hablar) */
+ haciendo(q){return q?queHace(q,this.hora??12):null;}
  /* la persona más cercana a p (a menos de r m), para que hable */
  cercana(p,r){let m=null,d=r;for(const a of this.agentes)if(a.persona){const k=Math.hypot(a.x-p.x,a.z-p.z);if(k<d){d=k;m=a;}}return m;}
  estado(){return {...this.cuenta,activo:this.activo,gente:!!this.gente,personas:this.agentes.filter(a=>a.persona).length,exposicion:Math.round(this.exposicion*100)/100};}
