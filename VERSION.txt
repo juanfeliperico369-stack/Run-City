@@ -1,4 +1,4 @@
-Run City 0.10.0 (El aeropuerto de Rionegro)
-Run-City=d734aaf
+Run City 0.11.0 (El río y el Olaya Herrera)
+Run-City=1eb465a
 motorcity=48b19c5
-armado=726d166fa90861902ff4
+armado=d3e1155b33141b6d9f4a
