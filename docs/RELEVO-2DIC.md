@@ -3,6 +3,7 @@
 > **Manda sobre `docs/RELEVO-1DIC.md` donde se crucen.** Lo escribió el Claude central del 1‑dic. Ese día el autor jugó la 0.8.0 y pidió muchos arreglos (en la bitácora). Quedaron hechos y publicados en la 0.9.0 y la 0.9.1.
 
 ## 1. Dónde estamos
+- **Publicado el 2‑dic:** Run City **0.10.0 «El aeropuerto de Rionegro»** (`v0.10.0-d734aaf`). Va camino **0.11.0 «El río y el Olaya Herrera»** (PR #71): la tanda 1 del valle y las tipologías en el relleno. Antes:
 - **Publicado:** Run City **0.9.1 «La ciudad que se hace sola»**, en `releases/latest/download/RunCity.apk` y la web. Trae:
   - los techos que se pisan;
   - el radar con la ruta;
