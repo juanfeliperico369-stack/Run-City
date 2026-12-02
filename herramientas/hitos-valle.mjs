@@ -154,6 +154,19 @@ for (const e of metro.sort((a, b) => (a.linea === 'A' ? 0 : 1) - (b.linea === 'A
 informe.push(puestas.length + ' estaciones del Metro');
 
 /* 4. los mentores del acto 1, en un sitio libre junto a su lugar */
+/* 3. los aviones de la plataforma del aeropuerto de Rionegro (F3, ruta 2a), si el mundo la trae: dos en las posiciones frente a los
+   muelles de la terminal, con la nariz hacia ella (al occidente), y uno en el rodaje del sur, rumbo a la pista */
+const plataforma = [...sectores.values()].flatMap(s => s.tramos).filter(t => t.tipo === 'plataforma');
+const rodajes = [...sectores.values()].flatMap(s => s.tramos).filter(t => t.tipo === 'rodaje');
+if (plataforma.length) {
+  const xs = plataforma.flatMap(t => t.puntos.map(p => p[0])), zs = plataforma.flatMap(t => t.puntos.map(p => p[1])), medio = plataforma[0].calzada_m / 2;
+  const x0 = Math.min(...xs) - medio, z0 = Math.min(...zs), z1 = Math.max(...zs);
+  const sur = rodajes.length ? rodajes.reduce((a, t) => (Math.min(...t.puntos.map(p => p[1])) < Math.min(...a.puntos.map(p => p[1])) ? t : a)) : null;
+  const aviones = [[x0 + 24, z0 + (z1 - z0) * 0.36, [-1, 0]], [x0 + 24, z0 + (z1 - z0) * 0.62, [-1, 0]]];
+  if (sur) { const p0 = sur.puntos[0], p1 = sur.puntos[sur.puntos.length - 1]; aviones.push([p0[0] + (p1[0] - p0[0]) * 0.55, p0[1] + (p1[1] - p0[1]) * 0.55, [Math.sign(p1[0] - p0[0]) || 1, 0]]); }
+  aviones.forEach(([x, z, F], i) => { const p = { id: 'avion_' + (i + 1), modelo: 'avion_comercial', sector: idDe(x, z), centro: [r1(x), r1(z)], frente: F, ancho: 34, fondo: 38 };
+    piezas.push(p); ocupados.push(p); informe.push('Avión ' + (i + 1) + ' en la plataforma del aeropuerto, en ' + p.centro.join(', ')); });
+}
 const pieza = id => piezas.find(p => p.id === id), estacion = (n, l) => indice.estaciones.find(e => e.nombre === n && e.linea === l);
 /* el Señor Lugares habla por radio en la bajada y espera en persona al pie de ella, en el Parque Berrío (palmas_06: «por fin
    nos vemos cara a cara»); Gómez, delante de la estación de Las Bicis (no adentro): se busca desde 3 m frente a ella */

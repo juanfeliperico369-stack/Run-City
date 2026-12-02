@@ -306,15 +306,43 @@ async function iniciar() {
      el lugar del mundo que se deja, el progreso sigue siendo uno y la página se vuelve a armar en el otro mundo */
   /* las puertas: en Orbe, la terminal; en el valle, las del índice (el Alto de Las Palmas, donde deja el bus del aeropuerto, y
      la parada de los buses al aeropuerto, junto al Parque Berrío), todas de vuelta a Orbe */
-  const puertas = enValle ? (indice.puertas || [{ posicion: indice.inicio.posicion }]).map(pu => ({ en: pu.posicion, nombre: pu.nombre, radio: 45, texto: '🚌 Volver a Orbe', destino: 'orbe', aviso: '🚌 Al aeropuerto de Rionegro y ✈ de vuelta a Orbe' }))
+  /* con el aeropuerto de Rionegro en el mundo (F3, ruta 2a), las puertas son las paradas del bus del aeropuerto (Llegadas, el Alto de
+     Las Palmas y el Parque Berrío, como el de verdad, que baja por Las Palmas al Centro): el botón abre la taquilla del bus, que lleva
+     a otra parada o, desde Llegadas, al vuelo a Orbe. Sin el aeropuerto, cada puerta vuelve a Orbe como antes */
+  const conAeropuerto = enValle && (indice.puertas || []).some(pu => pu.id === 'aeropuerto_rionegro');
+  const puertas = enValle ? (indice.puertas || [{ posicion: indice.inicio.posicion }]).map(pu => ({ id: pu.id, en: pu.posicion, nombre: pu.nombre, radio: 45, destino: 'orbe',
+      texto: !conAeropuerto ? '🚌 Volver a Orbe' : pu.id === 'aeropuerto_rionegro' ? '✈ Volar · 🚌 Bus' : '🚌 Bus del aeropuerto',
+      aviso: pu.id === 'aeropuerto_rionegro' ? '✈ Rionegro → Orbe' : '🚌 Al aeropuerto de Rionegro y ✈ de vuelta a Orbe' }))
     : [{ en: [2595, 880], nombre: 'Terminal del Aeropuerto de Orbe', radio: 55, texto: '✈ Volar al valle', destino: 'valle', aviso: '✈ Orbe → Rionegro · el vuelo de EMSAY · la bajada por Las Palmas' }];
   const puertaCerca = () => carrera.activa ? null : puertas.find(pu => Math.hypot(jugador.e.x - pu.en[0], jugador.e.z - pu.en[1]) < pu.radio) || null;
   let puerta = null;
   const enPuerta = () => !!(puerta = puertaCerca());
   const viajar = () => {
+    if (conAeropuerto && !puerta.yaElegido) { taquillaBus(puerta); return; }
+    puerta.yaElegido = false;
+    /* el vuelo al valle aterriza en el aeropuerto de Rionegro (ruta 2a): el lugar guardado del valle se deja para el mapa */
+    if (puerta.destino === 'valle') { guardado.posValle = null; guardado.llegarAvion = true; }
     guardar(); guardado.mundo = puerta.destino; G.guardar(guardado); pausar(true); $('carga').hidden = false; hud.carga(puerta.aviso, 0.6);
     const q = new URLSearchParams(location.search); q.set('mundo', puerta.destino);
     setTimeout(() => { location.search = q.toString(); }, 1600);
+  };
+  /* la taquilla del bus del aeropuerto (ruta 2a): las otras paradas y el vuelo a Orbe. El viaje en bus es del juego, como el del Metro:
+     se carga el lugar de llegada y el repartidor queda en la calle, en la parada */
+  let enBus = false;
+  const taquillaBus = pu => {
+    const otras = puertas.filter(q => q !== pu), cuerpo = hud.abrirPanel('🚌 ' + pu.nombre.split(' · ')[0] + ' · ¿a dónde vas?',
+      '<p class="d">El bus del aeropuerto sube y baja por Las Palmas, del Centro a Rionegro.</p>' +
+      otras.map((q, i) => `<button class="b48 viaje" data-bus="${i}">🚌 ${q.nombre.split(' · ')[0]}</button>`).join('') +
+      `<button class="b48 viaje" data-destino="orbe">${pu.id === 'aeropuerto_rionegro' ? '✈ Volar a Orbe' : '🚌 ✈ Al aeropuerto y a Orbe'}</button>`);
+    for (const b of cuerpo.querySelectorAll('[data-bus]')) b.onclick = () => { hud.cerrarPanel(); tomarBus(pu, otras[+b.dataset.bus]); };
+    cuerpo.querySelector('[data-destino]').onclick = () => { hud.cerrarPanel(); puerta = pu; pu.yaElegido = true; viajar(); };
+  };
+  const tomarBus = async (desde, hasta) => {
+    if (enBus) return; enBus = true; pausar(true); $('carga').hidden = false; hud.carga('🚌 ' + desde.nombre.split(' · ')[0] + ' → ' + hasta.nombre.split(' · ')[0], 0.5);
+    await mundo.asegurar(hasta.en[0], hasta.en[1]);
+    Object.assign(jugador.e, { x: hasta.en[0], z: hasta.en[1], y: mundo.superficie(hasta.en[0], hasta.en[1]).h, vy: 0, velocidad: 0, enSuelo: true });
+    if (s5) camara.colocar(jugador.e);
+    hud.listo(); pausar(false); enBus = false; guardar(); hud.avisar('🚌 ' + hasta.nombre.split(' · ')[0]);
   };
   /* El Transporte Público (F3): junto a una estación, el botón lleva a la siguiente de su línea; mientras tanto se carga el
      lugar de llegada y el jugador queda en la calle, junto a la estación */
@@ -510,7 +538,7 @@ async function iniciar() {
     listo: true, motor: motor.origen, mundo: mundoId || 'orbe',
     /* el arte del #49 en el valle: los mentores puestos y los modelos de cada sector construido (para las pruebas) */
     arteValle: () => enValle ? { mentores: mentoresValle.map(m => ({ id: m.id, visible: m.p.raiz.visible, posicion: m.posicion })), conHitos: [...mundo.sectores.entries()].filter(([, g]) => g.userData.hitos > 0).map(([k, g]) => k + ':' + g.userData.hitos) } : null,
-    valle: () => { if (!valle) return null; const est = estacionCerca(); return { ...valle.estado(), estacion: est?.nombre || null, linea: est?.linea || null, opciones: est ? valle.opciones(est).map(o => o.texto) : [] }; }, puerta: () => { const pu = puertaCerca() || puertas[0]; return pu ? { en: pu.en, nombre: pu.nombre, radio: pu.radio, destino: pu.destino, cerca: !!puertaCerca() } : null; },
+    valle: () => { if (!valle) return null; const est = estacionCerca(); return { ...valle.estado(), estacion: est?.nombre || null, linea: est?.linea || null, opciones: est ? valle.opciones(est).map(o => o.texto) : [] }; }, puerta: () => { const pu = puertaCerca() || puertas[0]; return pu ? { id: pu.id || null, en: pu.en, nombre: pu.nombre, radio: pu.radio, destino: pu.destino, cerca: !!puertaCerca() } : null; },
     estado: () => ({
       listo: true, mundo: mundoId || 'orbe', build, calidad, guardadoOK, pausa: pausado, portada: enPortada, x: jugador.e.x, z: jugador.e.z, y: jugador.e.y, rumbo: jugador.e.rumbo, velocidad: jugador.e.velocidad, enSuelo: jugador.e.enSuelo,
       vehiculo: jugador.id, aparcado: aparcar.estado(), paginas: guardado.paginas, hojas: guardado.hojas, creditos: guardado.creditos, perdidas: guardado.perdidas.length, pistas: guardado.pistas.length, pasos: bucle.pasos, fps, camara: { yaw: camara.yaw, zoom: camara.zoom, x: camara3.position.x, y: camara3.position.y, z: camara3.position.z, fov: camara3.fov },

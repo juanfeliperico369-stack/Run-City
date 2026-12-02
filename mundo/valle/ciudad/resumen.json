@@ -1,16 +1,17 @@
 {
- "zona": "llegada",
+ "zona": "llegada_aeropuerto",
  "caja": [
   13250,
   14250,
-  19750,
+  30750,
   27000
  ],
- "celdas": 388,
- "sectores": 388,
+ "celdas": 674,
+ "sectores": 674,
  "puertas": [
   "alto_palmas",
-  "parada_berrio"
+  "parada_berrio",
+  "aeropuerto_rionegro"
  ],
  "estaciones": [
   "A Prado",
@@ -27,31 +28,31 @@
  ],
  "altitud_m": [
   1445,
-  2614
+  2674
  ],
- "nodos": 3781,
- "tramos_viales": 4651,
+ "nodos": 4423,
+ "tramos_viales": 5354,
  "tramos_ciclovia": 99,
- "puentes": 83,
- "km_vial": 299.46,
+ "puentes": 89,
+ "km_vial": 370.6,
  "km_ciclovia": 4.91,
  "sueltos_fuera": {
   "vial": {
-   "tramos": 224,
-   "km": 17.85
+   "tramos": 274,
+   "km": 23.02
   },
   "ciclovia": {
-   "tramos": 114,
-   "km": 6.55
+   "tramos": 117,
+   "km": 6.77
   }
  },
- "edificios": 28740,
+ "edificios": 32245,
  "altura_de": {
   "pisos": 190,
-  "estimada": 14475,
+  "estimada": 17564,
   "medida": 61,
-  "ficha G-4": 8,
-  "relleno": 14006
+  "ficha G-4": 9,
+  "relleno": 14421
  },
  "hitos": {
   "torre_aguja": true,
@@ -63,6 +64,7 @@
   "palacio_nacional": true,
   "teatro_playa": true,
   "casa_memoria": true,
+  "terminal_jmc": true,
   "parque_area_de_recreacion_urbana_cerro_la_asomadera": false,
   "parque_ecoparque_ecopalma": false,
   "parque_la_asomadera": false,
@@ -106,6 +108,6 @@
   "parque_plazoleta_hospital_general": false
  },
  "rio": 1,
- "peso_max_kb": 105.5,
- "peso_total_kb": 11148.1
+ "peso_max_kb": 105.1,
+ "peso_total_kb": 13965.5
 }

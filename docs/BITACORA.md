@@ -2,6 +2,41 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 1-dic-2026 · 0.10.0 «El aeropuerto de Rionegro» · el Claude central (la ruta 2a de la F3, cerrada)
+- **Lo que pidió el autor:** el aeropuerto de Rionegro a escala real y la llegada en avión ahí.
+- **Por qué las vías de la terminal salían sueltas:** faltaban 580 m de la Conexión Vial Aburrá ‑ Oriente entre las vías guía del corredor (`motor-valle/geo/corredores.json`). Con ella, la red del Alto de Las Palmas llega a Llegadas y Salidas: son 17,2 km por la Avenida de Las Palmas, la Variante Las Palmas y la Conexión Vial.
+- **Motor del Valle 1.3.3:** unido en BicicletasUno (#16) y copiado a MetroZero (#17). Sin `--corredores`, los mapas de EnCicla y de El Metro no cambian.
+- **El craqueo** (`craquear.py` y `aeropuerto.py`, nuevo):
+  - la zona `llegada_aeropuerto` reemplaza a la llegada en `mundo/valle/ciudad`: el eje real (el camino más corto por la red, simplificado a 90 m), un corredor de 300 m, las vías con sus curvas exactas y la caja de la terminal y la pista;
+  - lo que OSM no trae como vía (son superficies) sale de `aeropuerto.py` y se noda y aplana el suelo igual que una calle:
+    - la pista 18/36 con sus umbrales reales: 3 499 m × 45 m, con la cota ajustada al relieve (pendiente de 0,48 %);
+    - la plataforma frente a los muelles, de 190 × 540 m;
+    - dos calles de rodaje;
+    - la vía de servicio hasta el cruce de Llegadas y Salidas;
+  - el relieve se aplana bajo todo el ancho de las vías anchas (antes, solo hasta 14 m del eje), y el recorte de los edificios contra ellas usa más lados en los extremos redondeados (con 8 lados, un edificio recortado seguía tocando la plataforma);
+  - los lugares sin barrio oficial son rurales y no se rellenan de manzanas: el «Aeropuerto José María Córdova» y la zona rural de cada municipio (Envigado y Rionegro, de las divisiones del Motor del Valle);
+  - la terminal es un hito, con su huella real de OSM. Los hangares y los invernaderos son bodegas, y los invernaderos miden 4,5 m.
+  - El mundo pasa de 388 a 674 sectores y de 11,1 a 13,6 MB (el más pesado, de 105 KB).
+- **En el juego:**
+  - la pista con sus marcas: los bordes, el eje de 30 m con huecos de 20 m, las 12 franjas del umbral y la zona de toma de contacto;
+  - el rodaje y la plataforma de concreto, con sus líneas amarillas. Todo va en losas de 10 m, porque el mundo redondeado hundía bajo el relieve una cinta de 190 m con vértices solo en las esquinas;
+  - en el mapa y el radar, en gris y a su ancho;
+  - tres aviones de pasajeros genéricos, sin aerolínea ni logos: dos frente a los muelles y uno en el rodaje. Su fuselaje es sólido y se pisa con el jetpack;
+  - el vuelo desde Orbe aterriza en Llegadas. El guardado descartaba `llegarAvion` porque no estaba en su esquema; ahora está, con `false` por defecto;
+  - el bus del aeropuerto: Llegadas, el Alto de Las Palmas y el Parque Berrío son sus paradas, y su taquilla lleva a otra parada o al vuelo a Orbe;
+  - la neblina del Alto ya no cubre Rionegro;
+  - el decorado no pone árboles sobre las vías anchas de un sector vecino.
+- **Qué se probó:**
+  - `validar.py`: 674 sectores, 1 186 costuras, la red continua, 3 puertas y 11 estaciones en la calle;
+  - `todo.mjs --sin-navegador` en verde;
+  - `viajes.mjs`, reescrita con toques reales: Orbe → ✈ Llegadas → 🚌 el Alto → 🚌 ✈ Orbe;
+  - en el navegador, todas en verde: `techos.mjs` (el viaducto, con 318 pilas, se pisa a 8,3 m), `acto1.mjs`, `ruta1.mjs`, `cielo-agua.mjs`, `navegador.mjs`, `orbe-ii.mjs` y `centro-rendimiento.mjs` (media cercano y baja maqueta, dentro del presupuesto);
+  - **`valle.mjs` vuelve a pasar** (644 s): fallaba también en `main` porque el piloto del acto 1 se quedaba a 3,3 m del sexto punto, y con el recraqueo ese paso quedó libre;
+  - capturas de la plataforma, los aviones y el modelo visto desde arriba.
+- **Qué falta:**
+  - la ruta 2b (el valle entero por tandas);
+  - del aeropuerto, si el autor lo pide: la torre de control, las mangas, los números de la pista, sus luces de noche y un avión que despegue.
+
 ## 1-dic-2026 · La ruta 2a: el aeropuerto de Rionegro, a medias (el Claude central)
 - **Hecho:**
   - el Motor del Valle 1.3.3 en BicicletasUno (el parche de corredores) y `sanear --corredores`, con resultado «BIEN» y 0 fallos;

@@ -14,6 +14,7 @@ export const BASE = Object.freeze({
   pos: null, creado: 0,
   aparcado: { id: '', mundo: '', x: 0, z: 0, rumbo: 0 },
   viajeLlegada: false,   // el viaje del mapa a un punto de la otra ciudad: al llegar, a la calle más cercana de ese punto   // el vehículo dejado al bajarse (id vacío: ninguno; mundo vacío: en la mochila)
+  llegarAvion: false,   // ruta 2a: el vuelo al valle aterriza en el aeropuerto de Rionegro (se cumple al llegar y vuelve a false)
   mundo: 'orbe', posValle: null,   // F3: el mundo donde quedó (orbe o valle) y el lugar en el valle; el progreso es uno solo
   valleVistos: [],                 // F3: lo que ya contaron el Señor Lugares, Gómez y Rosalba en el valle
   /* F3: el acto 1 en el valle: su versión (v; el acto de otra versión vuelve a empezar), el paso, las estaciones visitadas,

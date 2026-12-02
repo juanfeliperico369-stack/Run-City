@@ -71,14 +71,14 @@
    "nombre": "Catedral Metropolitana",
    "sector": "V60_105",
    "centro": [
-    15058.7,
-    26428.5
+    15058.5,
+    26428.6
    ],
    "frente": [
     -0.519,
     -0.855
    ],
-   "ancho": 62.6,
+   "ancho": 62.1,
    "fondo": 97.7,
    "alto": 30
   },
@@ -154,8 +154,8 @@
    "nombre": "Estación Las Bicis · Parque Berrío",
    "sector": "V58_104",
    "centro": [
-    14625.8,
-    26010
+    14627.8,
+    26012
    ],
    "frente": [
     0.417,
@@ -291,6 +291,51 @@
    ],
    "ancho": 22,
    "fondo": 42
+  },
+  {
+   "id": "avion_1",
+   "modelo": "avion_comercial",
+   "sector": "V120_68",
+   "centro": [
+    30239,
+    17214.4
+   ],
+   "frente": [
+    -1,
+    0
+   ],
+   "ancho": 34,
+   "fondo": 38
+  },
+  {
+   "id": "avion_2",
+   "modelo": "avion_comercial",
+   "sector": "V120_69",
+   "centro": [
+    30239,
+    17354.8
+   ],
+   "frente": [
+    -1,
+    0
+   ],
+   "ancho": 34,
+   "fondo": 38
+  },
+  {
+   "id": "avion_3",
+   "modelo": "avion_comercial",
+   "sector": "V121_68",
+   "centro": [
+    30414.5,
+    17100
+   ],
+   "frente": [
+    1,
+    0
+   ],
+   "ancho": 34,
+   "fondo": 38
   }
  ],
  "mentores": [
@@ -310,12 +355,12 @@
    "id": "gomez",
    "donde": "la estación de Las Bicis del Parque Berrío",
    "posicion": [
-    14612.7,
+    14614.7,
     26014.4
    ],
    "mira": [
-    0.949,
-    -0.316
+    0.984,
+    -0.178
    ]
   },
   {
