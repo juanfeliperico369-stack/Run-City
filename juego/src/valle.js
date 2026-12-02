@@ -13,6 +13,7 @@
    - los transbordos (El Transporte Público): en una estación de varias líneas (San Antonio: A, B y T) se elige en la taquilla
      la línea y el sentido, como en el sistema de verdad; en las de una línea, el botón sigue el sentido del viaje.
    Lo ya contado se guarda en guardado.valleVistos, para no repetirlo. Coordenadas del sector: [x, z] (z al norte). */
+import { distanciaRodada } from './vuelo-persistente.js';
 const BICIS = new Set(['bike', 'ebike']);
 const FLECHAS = ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'];
 const flecha = (dx, dz, rumbo) => { const r = Math.atan2(dx, dz) - rumbo; return FLECHAS[Math.round((((r % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI / 4)) % 8]; };
@@ -33,7 +34,7 @@ export class Valle {
     this.lineas = indice.lineas || {};
     this.escenas = indice.escenas || [];
     this.lineasGuion = new Map(guion.map(l => [l.escena, l]));
-    this.metros = 0;   // lo rodado en bici desde la última Hoja
+    this.metros = 0; this.ultima = null;   // lo rodado en bici desde la última Hoja, medido por lo que de verdad se movió (§ 2c, de Eón)
     if (!Array.isArray(guardado.valleVistos)) guardado.valleVistos = [];
     if (!guardado.acto1 || !Array.isArray(guardado.acto1.estaciones)) guardado.acto1 = { paso: 0, estaciones: [], terminado: false, carrera: 0 };
     if (!Number.isFinite(guardado.acto1.carrera)) guardado.acto1.carrera = 0;
@@ -52,12 +53,15 @@ export class Valle {
   }
   /* al empezar a jugar en el valle: la bienvenida del Señor Lugares (una sola vez) */
   llegada() { this._decir('llegada_rionegro_eleccion'); }
+  /* después de un salto del jugador (el Metro, el bus o el viaje del mapa), lo rodado vuelve a medirse desde ahí */
+  reiniciarMedicion() { this.ultima = null; }
   /* cada cuadro: las Hojas por rodar en bici y el mirador de la bajada */
   cuadro(e, vehiculo, dt, carrera = null) {
     /* en la carrera (la ciclorruta de Run Scooter) cuenta lo que avanza la carrera; fuera de ella, lo que rueda la bici */
     let rodado = 0;
     if (carrera) { rodado = Math.max(0, carrera.distancia - this._carreraPrev); this._carreraPrev = carrera.distancia; this.guardado.acto1.carrera = Math.max(this.guardado.acto1.carrera || 0, Math.round(carrera.distancia)); }
-    else { this._carreraPrev = 0; if (e.enSuelo && e.velocidad > 0.5) rodado = e.velocidad * dt; }
+    else { this._carreraPrev = 0; rodado = distanciaRodada(this.ultima, { x: e.x, z: e.z, velocidad: e.velocidad, enSuelo: e.enSuelo, vehiculo }, dt); }
+    this.ultima = carrera ? null : { x: e.x, z: e.z, velocidad: e.velocidad, enSuelo: e.enSuelo, vehiculo };
     if (BICIS.has(vehiculo) && rodado > 0) {
       this.metros += rodado;
       while (this.metros >= 100) {
