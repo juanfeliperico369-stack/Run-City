@@ -2,6 +2,45 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 2-dic-2026 · 0.20.0 «El paseo en cable» · el Claude central (la ruta 2b, tanda 9, y lo que pidió el autor: «continúa y con más»)
+- **El paseo en cable** (`juego/src/paseo-cable.js`): tomar el cable ya no es un salto con la pantalla de carga, como el Metro. Es ir en la cabina viendo el valle desde arriba.
+  - La cabina del paseo va en el lazo de su línea, con el mismo horario de las demás. Mientras dura el paseo, ese horario corre más rápido para todas (a 25 m/s en la línea y a 5 m/s como mínimo junto a los andenes), así que ninguna se adelanta ni se queda. Un tramo dura de 20 s a 45 s.
+  - La vista va desde adentro, a 1,95 m bajo el cable, mirando adelante y un poco abajo, y entra suave desde la cámara del juego.
+  - El mundo se carga alrededor de la cabina, y el radar y el nombre del barrio la siguen.
+  - «⏭ Bajarse en …» lo termina antes. Al llegar, el repartidor queda en la calle de la estación, con su Crédito y el dato de la línea. Mientras tanto, los controles no mueven al repartidor, las páginas no se recogen desde el aire y la pausa detiene el paseo.
+- **Las líneas H y M** llegan con la tanda 9. Los cables quedan en cinco líneas: H, J, K, M y P (9,20 km, 53 vanos).
+- **Los cables ya no atraviesan edificios** (`herramientas/cables-valle.mjs`):
+  - el cable pasa a 5 m de los techos como mínimo en el corredor de las cabinas (subiendo torres o poniendo una nueva), además de a 10 m del suelo; hay torres que suben a 51 m en las laderas, como en el sistema de verdad;
+  - una torre que caía sobre una casa se corre por el vano hasta un sitio libre;
+  - los 30 edificios que ocupaban una estación o los primeros 30 m de su llegada van en `despejes`, y el juego no los dibuja ni choca con ellos, como con lo que queda bajo el viaducto;
+  - en las estaciones donde la línea gira (Las Torres, 55°), las cabinas siguen la esquina en inglete: antes el camino se devolvía por dentro de la curva y dos cabinas se tocaban.
+- **El Transporte Público en el mapa del GPS** (`gps.js`): las líneas A y B y el tranvía con su color, los cables a trazos y las estaciones, con sus nombres de cerca. `rieles-valle.mjs` trae los colores de la red de El Metro.
+- **La tanda 9 del valle** (`--zona valle_t9` = `valle_t8` + dos cajas):
+  - el centro oriente: las comunas 8 y 9 (Villa Hermosa y Buenos Aires), con la parte alta del norte de El Poblado;
+  - la franja que quedó sin craquear entre las cajas de las tandas 1, 6 y 7 (El Poblado alto y el oriente de Envigado).
+  - El mundo pasa a 3 797 sectores (147,1 MB en el formato 2; el valle comprimido, 30,5 MB), 556 373 edificios y 3 154 km de vías, con 37 estaciones en la calle.
+  - Suma 349 sectores y cambia 205. Algunos de los que cambian están hasta a 750 m de las cajas nuevas, por dos razones:
+    - el relleno va por manzanas, y las manzanas de las laderas que cruzaban el borde ahora se rellenan enteras;
+    - el relieve de la ciudad se interpola de las vías, y las vías nuevas lo ajustan un poco (las costuras siguen iguales).
+- **El tope del paquete RCS1:** dos sectores de Villa Hermosa, los más densos del valle, pasaban los 200 KB de JSON canónico que exige el paquete. `craquear.py` quita en esos sectores los lotes del relleno, del más chico al más grande. Si no alcanza, quita las construcciones reales más chicas, nunca un hito, hasta que quepa con 1 KB de margen: 56 en cada uno (`resumen.json`, `recortes_rcs1`). Los demás sectores no cambian.
+- **`validar.py`, siete veces más rápido** (de unos 35 min a unos 5 min con el valle urbano, y en la CI igual), sin cambiar lo que exige:
+  - buscaba el sector de cada vértice de cada edificio recorriendo los 3 448 sectores; ahora sale de su id;
+  - `orbe.py` comparaba todos los pares de tramos del valle en Python; ahora usa una rejilla de 50 m, como ya lo hacía con los edificios (87 s para el valle entero). Revisa lo mismo y en el mismo orden;
+  - comprobado sobre una copia exacta de la tanda 8: la misma línea de resultado, en 4 min 58 s. Las pruebas de `orbe.py` (`test_sectores`, `test_empaquetar`, `test_tejido_orbe`, `test_g3_orbe` y `test_mobiliario_orbe`) siguen en verde.
+- **Qué se probó:**
+  - `validar.py` en verde: 3 797 sectores, 7 329 costuras iguales, 381 hitos, 597 barrios y todo en RCS1;
+  - `hitos-valle.mjs --comprobar` al día; la X‑1 sigue en 730 tramos y 41,81 km;
+  - `pruebas/cables-valle.mjs`: los techos a 4,6 m como mínimo, 13 viajes en cable y 24 paseos en la cabina de 22 a 48 s, con la cabina que sale junto a su estación, avanza sin saltos y llega a la otra;
+  - **`juego/pruebas/cable.mjs`** (nueva, en el navegador, 412 × 860 táctil):
+    - de Andalucía a Popular, la vista va a 30 m del suelo y se cargan 22 sectores alrededor de la cabina;
+    - la llegada da su Crédito;
+    - a la vuelta, «⏭ Bajarse» lo termina antes;
+  - las capturas del paseo sobre la ladera de Popular y del mapa con las líneas en Acevedo.
+- **La línea L** sigue fuera: sale de Santo Domingo Savio hacia Arví, por fuera del valle craqueado.
+- **Lo que sigue:**
+  1. el norte: Girardota y Barbosa;
+  2. el sur: Caldas.
+
 ## 2-dic-2026 · 0.19.0 «Copacabana, La Estrella y los cables» · el Claude central (la ruta 2b, tanda 8, y los cables)
 - **La tanda 8 del valle**, ya en el formato 2 (`--zona valle_t8` = `valle_t7` + dos cajas):
   - **Copacabana:** de Machado y el oriente de Niquía al centro del pueblo, con El Noral, Las Canoas, Peñolcito, La Asunción y su parque principal;
@@ -37,8 +76,8 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 - **Lo que sigue:**
   1. la tanda 9: el centro oriente con los cables H y M, y la franja de El Poblado alto;
   2. el norte: Girardota y Barbosa;
-  3. el sur: Caldas;
-  4. el trazado de la línea A al sur de Ayurá.
+  3. el sur: Caldas.
+- **Una corrección:** el trazado de la línea A sí llega a La Estrella, y desde antes de la 0.16.0 (24,83 km, con el viaducto y la estación de Envigado a la vista sobre el río). La nota de la 0.17.0 se equivocaba: `rieles-valle.mjs` recorta a la caja de los límites del índice, que ya llegaba al sur por el corredor de Las Palmas, así que la tanda 7 no tenía cómo alargarlo.
 
 ## 2-dic-2026 · 0.18.0 «El valle liviano» · el Claude central (el formato 2 de los sectores, lo que pidió el autor)
 - **El pedido:** el autor aprobó el formato compacto de los sectores para que el APK y el repositorio no crezcan tanto con cada tanda.

@@ -119,6 +119,11 @@ ZONAS['valle_t7'] = {**ZONAS['valle_t6'], 'nombre': 'el valle, de Niquía a Saba
 # Estrella, al occidente de Sabaneta (dos cajas alineadas a 250 m: 18 × 13 y 10 × 15 celdas)
 CAJA_T8_COPACABANA, CAJA_T8_ESTRELLA = (18250, 35250, 22750, 38500), (5500, 13750, 8000, 17500)
 ZONAS['valle_t8'] = {**ZONAS['valle_t7'], 'nombre': 'el valle, de La Estrella a Copacabana', 'partes': ZONAS['valle_t7']['partes'] + [('caja', CAJA_T8_COPACABANA), ('caja', CAJA_T8_ESTRELLA)]}
+# la tanda 9 de la ruta 2b (2‑dic): el centro oriente, las comunas 8 y 9 (Villa Hermosa y Buenos Aires, con los cables H y M y
+# la parte alta del norte de El Poblado), y la franja que quedó sin craquear entre las cajas de las tandas 1, 6 y 7 (El Poblado
+# alto y el oriente de Envigado). Dos cajas alineadas a 250 m: 14 × 22 y 4 × 27 celdas
+CAJA_T9_ORIENTE, CAJA_T9_FRANJA = (16000, 21500, 19500, 27000), (15500, 14750, 16500, 21500)
+ZONAS['valle_t9'] = {**ZONAS['valle_t8'], 'nombre': 'el valle, de La Estrella a Copacabana con el centro oriente', 'partes': ZONAS['valle_t8']['partes'] + [('caja', CAJA_T9_ORIENTE), ('caja', CAJA_T9_FRANJA)]}
 NOMBRES_LINEA = {'A': 'Línea A', 'B': 'Línea B', 'T': 'Tranvía de Ayacucho (Línea T)'}   # sin la marca de la empresa (plan § 11.5)
 MARCAS = [('Metro de Medellín', 'El Transporte Público'), ('Metroplús', 'la línea de buses rápidos'), ('EnCicla', 'Las Bicis')]
 def sin_marcas(texto):
@@ -198,6 +203,8 @@ TIPOS = {1: ('vial', 'local', 1.3), 2: ('vial', 'avenida', 1.3), 3: ('vial', 'ca
          5: ('ciclovia', 'troncal', 0.3), 6: ('vial', 'peatonal', 0.3)}
 PRIORIDAD = {3: 6, 2: 5, 4: 4, 1: 3, 6: 2, 5: 1}   # si dos vías comparten un trozo, gana la mayor
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent)); import sector_formato   # noqa: E402  el formato 2 de los sectores (2‑dic)
+from empaquetar import json_canonico, LIMITE as LIMITE_RCS1   # noqa: E402  el tope del paquete RCS1 (200 KB de JSON canónico por sector)
+TOPE_RCS1 = LIMITE_RCS1 - 1000   # con 1 KB de margen
 from aeropuerto import TIPOS_AEROPUERTO, PRIORIDAD_AEROPUERTO   # noqa: E402  la pista, el rodaje y la plataforma (ruta 2a)
 TIPOS.update(TIPOS_AEROPUERTO); PRIORIDAD.update(PRIORIDAD_AEROPUERTO)
 FUENTE = ('Motor del Valle (BicicletasUno/motor-valle): © colaboradores de OpenStreetMap (ODbL), vía Overture Maps Foundation; '
@@ -888,7 +895,7 @@ def main():
               'inicio': {'posicion': p0['posicion'], 'rumbo_grados': 0, 'nota': p0['nombre'] + ': ' + p0['nota']},
               'puertas': puertas, 'estaciones': estaciones, 'lineas': lineas, 'escenas': escenas,
               'barrios': [{k: v for k, v in b.items() if k not in ('area', 'forma')} for b in barrios], 'sectores': []}
-    pesos = []
+    pesos = []; recortes = {}; recortados = defaultdict(int)
     for i, j in celdas:
             ox, oz = i * TAM, j * TAM; k = f'V{i}_{j}'; s = por[k]; celda = box(ox, oz, ox + TAM, oz + TAM)
             barrio = max(barrios, key=lambda b: (b['forma'].intersection(celda).area, b['id'])) if barrios else None
@@ -900,18 +907,33 @@ def main():
                       'fuente': FUENTE, 'nodos': s['nodos'], 'tramos': s['tramos'], 'objetos': s['objetos'], 'hitos': s['hitos'], 'agua': s['agua'],
                       'relieve': {'nx': n_r, 'nz': n_r, 'alturas_m': rejillas[k][2],
                                   'fuente': 'SRTM (NASA, AWS Terrain Tiles); en la ciudad, interpolado de la rasante del Motor del Valle (las vías van a ras de piso) e igualado a ella bajo las vías de la capa 0'}}
+            # el tope del paquete RCS1 (empaquetar.LIMITE: 200 KB de JSON canónico, en el formato 1): en las laderas más densas
+            # (en la tanda 9, dos sectores de Villa Hermosa) el relleno de las manzanas lo pasaba. Se quitan sus lotes, del más chico
+            # al más grande, y si no alcanza, las construcciones reales más chicas (nunca un hito), de a 8, hasta que quepa. Solo
+            # cambian los sectores que se pasaban
+            if len(json_canonico(sector)) > TOPE_RCS1:
+                area = lambda o: abs(Polygon(o['huella']).area)
+                relleno = lambda o: o.get('altura_fuente') == 'relleno'
+                orden = sorted((o for o in sector['objetos'] if relleno(o)), key=lambda o: (area(o), o['id'])) + sorted((o for o in sector['objetos'] if not relleno(o) and not o.get('hito')), key=lambda o: (area(o), o['id']))
+                quitar = set()
+                while orden and len(json_canonico({**sector, 'objetos': [o for o in sector['objetos'] if o['id'] not in quitar]})) > TOPE_RCS1:
+                    quitar.update(o['id'] for o in orden[:8]); orden = orden[8:]
+                for o in sector['objetos']:
+                    if o['id'] in quitar: recortados[o['altura_fuente']] += 1
+                sector['objetos'] = [o for o in sector['objetos'] if o['id'] not in quitar]; recortes[k] = len(quitar)
             texto = json.dumps(sector_formato.codificar(sector), ensure_ascii=False, separators=(',', ':'))   # formato 2: un 29 % menos comprimido
             (sal / f'{k}.json').write_text(texto, encoding='utf-8'); pesos.append(len(texto.encode('utf-8')))
             indice['sectores'].append({'id': k, 'x': ox + TAM / 2, 'z': oz + TAM / 2, 'url': f'{k}.json', 'dependencias': deps.get(k, [])})
     (sal / 'indice.json').write_text(json.dumps(sector_formato.compactar_indice(indice), ensure_ascii=False, separators=(',', ':')), encoding='utf-8')   # compacto: el juego lo baja al empezar
     alt = defaultdict(int)
     for o in objetos: alt[o['altura_fuente']] += 1
+    for f, n in recortados.items(): alt[f] -= n   # lo que se quitó por el tope del paquete
     resumen = {'zona': a.zona, 'caja': list(caja), 'celdas': len(celdas), 'sectores': len(pesos), 'puertas': [pu['id'] for pu in puertas],
                'estaciones': [e['linea'] + ' ' + e['nombre'] for e in estaciones], 'altitud_m': [round(min(min(r[2]) for r in rejillas.values())), round(max(max(r[2]) for r in rejillas.values()))], 'nodos': len(nodos), 'tramos_viales': sum(1 for t in tramos if TIPOS[t['t'].k][0] == 'vial'),
                'tramos_ciclovia': sum(1 for t in tramos if TIPOS[t['t'].k][0] == 'ciclovia'), 'puentes': sum(1 for t in tramos if t['t'].capa != 0),
                'km_vial': round(sum(LineString(t['puntos']).length for t in tramos if TIPOS[t['t'].k][0] == 'vial') / 1000, 2),
                'km_ciclovia': round(sum(LineString(t['puntos']).length for t in tramos if TIPOS[t['t'].k][0] == 'ciclovia') / 1000, 2),
-               'sueltos_fuera': sueltos, 'edificios': len(objetos), 'altura_de': dict(alt), 'hitos': {h['id']: ('huella' in h) for h in hitos},
+               'sueltos_fuera': sueltos, 'edificios': len(objetos) - sum(recortes.values()), 'recortes_rcs1': recortes, 'altura_de': dict(alt), 'hitos': {h['id']: ('huella' in h) for h in hitos},
                'rio': len(agua), 'peso_max_kb': round(max(pesos) / 1024, 1), 'peso_total_kb': round(sum(pesos) / 1024, 1)}
     (sal / 'resumen.json').write_text(json.dumps(resumen, ensure_ascii=False, indent=1), encoding='utf-8')
     print('VALLE', json.dumps(resumen, ensure_ascii=False))

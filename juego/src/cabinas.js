@@ -40,19 +40,23 @@ export function lazoDeLinea(L) {
   const A = L.apoyos; if (!A || A.length < 2) return null;
   const est = A.filter(a => a.estacion), crudo = [];
   const dir = (p, q) => { const d = Math.hypot(q.x - p.x, q.z - p.z) || 1; return [(q.x - p.x) / d, (q.z - p.z) / d]; };
-  /* la ida: cada vano por su cable izquierdo (el mismo corrimiento que dibuja mundo.js) */
-  for (let i = 0; i + 1 < A.length; i++) {
-    const [ux, uz] = dir(A[i], A[i + 1]), vx = -uz, vz = ux;
-    crudo.push([A[i].x + vx * LADO, A[i].cable, A[i].z + vz * LADO], [A[i + 1].x + vx * LADO, A[i + 1].cable, A[i + 1].z + vz * LADO]);
-  }
+  /* el punto del cable de un lado (lado = ±LADO, a la izquierda de la ida si es positivo) en el apoyo k: en los extremos, el
+     corrimiento del único vano; en un apoyo donde la línea gira, la esquina en inglete (donde se cruzan los dos corrimientos),
+     para que el camino no se devuelva por dentro de la curva (en Las Torres, la línea H gira 55° y dos cabinas se tocaban) */
+  const esquina = (k, lado) => {
+    const p = A[k], u1 = k > 0 ? dir(A[k - 1], p) : null, u2 = k + 1 < A.length ? dir(p, A[k + 1]) : null;
+    if (!u1 || !u2) { const [ux, uz] = u1 || u2; return [p.x - uz * lado, p.cable, p.z + ux * lado]; }
+    const v1 = [-u1[1], u1[0]], v2 = [-u2[1], u2[0]], c = v1[0] * v2[0] + v1[1] * v2[1];
+    if (c < -0.5) { const [ux, uz] = u2; return [p.x - uz * lado, p.cable, p.z + ux * lado]; }   // una vuelta casi en U: sin inglete
+    const f = lado / (1 + c); return [p.x + (v1[0] + v2[0]) * f, p.cable, p.z + (v1[1] + v2[1]) * f];
+  };
+  /* la ida: por el cable izquierdo de cada vano (el corrimiento que dibuja mundo.js), con las esquinas en inglete */
+  for (let k = 0; k < A.length; k++) crudo.push(esquina(k, LADO));
   /* la vuelta en la última estación: media vuelta por delante, de un cable al otro */
   const media = (c, ux, uz, desde) => { const vx = -uz, vz = ux; for (let k = 1; k < 8; k++) { const t = Math.PI * k / 8, s = desde * Math.cos(t); crudo.push([c.x + (vx * s + ux * Math.sin(t)) * LADO, c.cable, c.z + (vz * s + uz * Math.sin(t)) * LADO]); } };
   { const [ux, uz] = dir(A[A.length - 2], A[A.length - 1]); media(A[A.length - 1], ux, uz, 1); }
-  /* el regreso: los vanos al revés, por el otro cable (el izquierdo de quien regresa) */
-  for (let i = A.length - 2; i >= 0; i--) {
-    const [ux, uz] = dir(A[i], A[i + 1]), vx = -uz, vz = ux;
-    crudo.push([A[i + 1].x - vx * LADO, A[i + 1].cable, A[i + 1].z - vz * LADO], [A[i].x - vx * LADO, A[i].cable, A[i].z - vz * LADO]);
-  }
+  /* el regreso: los apoyos al revés, por el otro cable (el izquierdo de quien regresa) */
+  for (let k = A.length - 1; k >= 0; k--) crudo.push(esquina(k, -LADO));
   /* y la vuelta en la primera estación, por detrás, hasta el cable de la ida (el lazo se cierra en el primer punto) */
   { const [ux, uz] = dir(A[0], A[1]); media(A[0], -ux, -uz, 1); }
   /* cada PASO m, con la velocidad de cada pedazo: despacio junto a las estaciones y frenando en los FRENADA m de antes */
@@ -68,7 +72,7 @@ export function lazoDeLinea(L) {
   }
   { const p = pts[0], q = pts[pts.length - 1], l = Math.hypot(p[0] - q[0], p[2] - q[2]); largo.push(largo[largo.length - 1] + l); t.push(t[t.length - 1] + l / velEn((p[0] + q[0]) / 2, (p[2] + q[2]) / 2)); }
   let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity; for (const p of pts) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[2]); z1 = Math.max(z1, p[2]); }
-  return { id: L.id, color: L.color, pts, t, largo, vuelta: t[t.length - 1], caja: [x0, z0, x1, z1] };
+  return { id: L.id, color: L.color, apoyos: A, pts, t, largo, vuelta: t[t.length - 1], caja: [x0, z0, x1, z1] };
 }
 
 /* dónde va una cabina del lazo a los τ s de su vuelta: el punto, el rumbo (desde el norte, hacia el oriente) y la velocidad */
@@ -93,6 +97,9 @@ function puntoEnLargo(l, s) {
 export class Cabinas {
   constructor({ escena, mundo }) {
     this.mundo = mundo; this.cabinas = []; this.reloj = 0; this.listo = false; this.capacidad = 0;
+    /* el paseo en cable (paseo-cable.js): el horario corre más rápido mientras se va en una cabina (todas al mismo paso, así
+       que ninguna se adelanta ni se queda), y la cabina donde va el jugador no se dibuja (la vista es desde adentro) */
+    this.acelerar = 1; this.ocultar = null;
     this.escena = escena;
     this._m = new THREE.Matrix4(); this._q = new THREE.Quaternion(); this._e = new THREE.Euler(); this._v = new THREE.Vector3(); this._s = new THREE.Vector3(1, 1, 1); this._c = new THREE.Color();
   }
@@ -110,7 +117,7 @@ export class Cabinas {
   }
   paso(dt, p) {
     if (!this.listo) { if (!this.mundo.cables) return; this.listo = this._preparar(); if (!this.listo) { this.mundo.cables = null; return; } }
-    this.reloj += dt;
+    this.reloj += dt * this.acelerar;
     let n = 0;
     for (const l of this.lineas) {
       const [x0, z0, x1, z1] = l.caja;   // la línea entera lejos: ni se calcula
@@ -121,6 +128,7 @@ export class Cabinas {
         const q = enLazo(l, this.reloj + C.fase);
         if (Math.abs(q.x - p.x) > RADIO || Math.abs(q.z - p.z) > RADIO) continue;
         if (!this.mundo.sectores.has(this.mundo.idSector(q.x, q.z))) continue;   // el cable de ese sector todavía no está
+        const o = this.ocultar; if (o && Math.hypot(q.x - o.x, q.y - 2.5 - o.y, q.z - o.z) < 4) continue;   // la cabina del paseo
         /* la escena pone el norte en −z: el rumbo del valle gira la malla π − rumbo; se mece de lado, más cuanto más rápido va */
         this._v.set(q.x, q.y, -q.z); this._e.set(0, Math.PI - q.rumbo, 0.03 * Math.min(1, q.vel / VEL) * Math.sin(this.reloj * 1.3 + C.mece), 'XYZ');
         this._q.setFromEuler(this._e); this._m.compose(this._v, this._q, this._s);

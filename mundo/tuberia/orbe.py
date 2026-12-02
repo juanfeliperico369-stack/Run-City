@@ -229,8 +229,18 @@ def validar(rutas):
     # tramos, como en el valle, la revisión pasa de horas a segundos)
     cajas = [(min(p[0] for p in t['puntos']) - EPS, min(p[1] for p in t['puntos']) - EPS, max(p[0] for p in t['puntos']) + EPS, max(p[1] for p in t['puntos']) + EPS) for t in tramos]
     lejos = lambda a, b, m=0: a[2] + m < b[0] or b[2] + m < a[0] or a[3] + m < b[1] or b[3] + m < a[1]
+    # y una rejilla de 50 m con esas cajas: solo se comparan los pares que comparten una celda (los demás no se pueden tocar). Es
+    # la misma revisión, en el mismo orden (para cada tramo, los siguientes de menor a mayor); con el valle urbano (más de 50 000
+    # tramos), recorrer todos los pares en Python era casi toda la media hora de validar.py
+    CEL_T = 50.0; rej_t = {}
+    celdas_t = lambda b: [(ci, cj) for ci in range(int(b[0] // CEL_T), int(b[2] // CEL_T) + 1) for cj in range(int(b[1] // CEL_T), int(b[3] // CEL_T) + 1)]
+    for k, b in enumerate(cajas):
+        for c in celdas_t(b): rej_t.setdefault(c, []).append(k)
     for i, t in enumerate(tramos):
-        for k, u in enumerate(tramos[i+1:], i + 1):
+        cand = set()
+        for c in celdas_t(cajas[i]): cand.update(rej_t[c])
+        for k in sorted(k for k in cand if k > i):
+            u = tramos[k]
             if t['nivel'] != u['nivel'] or lejos(cajas[i], cajas[k]):
                 continue
             for a, b in zip(t['puntos'], t['puntos'][1:]):
