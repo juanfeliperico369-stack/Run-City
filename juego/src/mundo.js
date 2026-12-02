@@ -477,6 +477,14 @@ export class MundoOrbe {
   /* la tipología de Medellín de un edificio genérico del valle (pedido del autor del 1‑dic: «20 tipos de diseños típicos, reconocibles
      dependiendo de los estilos de cada comuna»): por la familia de su barrio, sus pisos y su área (procedural.js). La huella y la
      altura son las del craqueo; la tipología decide el color, la azotea o la teja y, en las laderas, la plancha con varillas */
+  /* el recinto de los aeropuertos (la pista ± 180 m, como en craquear.py): el suelo es pasto y ahí no anda la gente. Las pistas salen de
+     los datos ya cargados (se rehace la lista cuando llegan sectores nuevos) */
+  _pistasCargadas() {
+    if (this._pistasN !== this.datos.size) { this._pistasN = this.datos.size; this._pistas = [];
+      for (const s of this.datos.values()) for (const t of s.tramos) if (t.tipo === 'pista') for (let i = 1; i < t.puntos.length; i++) this._pistas.push([t.puntos[i - 1], t.puntos[i], t.ancho_m / 2 + 180]); }
+    return this._pistas;
+  }
+  enRecintoAeropuerto(x, zs) { for (const [a, b, r] of this._pistasCargadas()) if (distSeg([x, zs], a, b).d < r) return true; return false; }
   _aplicarTipologia(o) {
     const b0 = this.barrioEn(...o.huella[0]), arteB = b0 && this.arteBarrios ? this.arteBarrios[b0.nombre] : null;
     const fam = o.uso === 'bodega' ? 'bodega' : b0 && BARRIOS_VERDES.has(b0.nombre) ? 'torres' : (arteB && FAMILIA_MED[arteB.id]) || (b0 && b0.zona === 0 ? 'centro' : 'ladrillo');
@@ -617,6 +625,7 @@ export class MundoOrbe {
         pos.set([x, h, Zs(zs)], k * 3);
         const zona = zonaDe(x, zs), b = this.barrioEn(x, zs);
         let c = this.denso && parquesS.some(pol => dentroXZ(x, zs, pol)) ? mezclar(rgb(zona.escenario[0]), [0.36, 0.55, 0.3], 0.35) : this._colorSuelo(zona, b);
+        if (this.denso && this.enRecintoAeropuerto(x, zs)) c = mezclar(rgb(zona.escenario[0]), [0.42, 0.58, 0.32], 0.55);   /* el pasto del aeropuerto */
         const hx = r.alturas_m[Math.min(k + 1, r.alturas_m.length - 1)] - h, hz = r.alturas_m[Math.min(k + r.nx, r.alturas_m.length - 1)] - h, pend = Math.hypot(hx, hz) / 10;
         if (pend > 0.35) c = mezclar(c, roca, Math.min(1, (pend - 0.35) * 2));
         if (zona.id === 'zona_14' && h > 55) c = mezclar(c, nieve, Math.min(1, (h - 55) / 15));
