@@ -1,0 +1,22 @@
+# El valle urbano por tandas, el trabajo de Eón y la lámina del Craqueador · el Claude central (2‑dic)
+
+- **Publicadas o en camino, en este orden:**
+  - **0.12.0 «El norte del río»** (#73): la tanda 2, el río que se ve (en la 0.11.0 no se veía) y los ids estables;
+  - **0.12.1 «Los viajes seguros y el estadio» y 0.13.0 «Bello y Niquía»** (#74):
+    - el trabajo de Eón traído a mano: #53 los viajes, #54 la X‑1 y #57 el estadio, con la torre de 175 m;
+    - la tanda 3;
+  - **0.14.0 «El nororiente» y 0.15.0 «El occidente»** (#75);
+  - **0.16.0 «Belén y la Aguacatala»** (#76);
+  - **0.17.0 «Itagüí, Envigado y Sabaneta»** (#77, en la CI).
+- **El valle urbano ya está:** 3 064 sectores (165,9 MB) y 475 878 edificios, de Niquía a La Estrella, con las líneas A y B enteras y el tranvía.
+- **Motor City:** el Craqueador trae su lámina, con los seis planos de análisis en SVG y PNG (#64, unida).
+- **EnCicla y El Metro:** sus actualizaciones por escrito (`docs/ACTUALIZACION-2DIC.md`, unidas).
+- **Para el autor, antes de seguir:**
+  - el APK va en 37 MB con la 0.15.0 y crece unos 5 MB por tanda;
+  - `indice.json` va en 544 KB, con un tope de 1 MB;
+  - un formato de sector más compacto, o el índice partido por zonas, lo resolvería.
+- **Lo que falta del valle:**
+  - el norte: Copacabana, Girardota y Barbosa;
+  - el suroccidente: La Estrella y Caldas;
+  - los cables.
+- **Los PR #53, #54 y #57 de Eón siguen abiertos.** Su trabajo ya está en `main` por la #74, así que se pueden cerrar.
