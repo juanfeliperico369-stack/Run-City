@@ -99,6 +99,14 @@ ZONAS['valle_t2'] = {**ZONAS['valle_t1'], 'nombre': 'el valle, del Olaya Herrera
 # caja, alineada a 250 m: 16 × 24 celdas). La línea A llega a Niquía
 CAJA_T3 = (14250, 32000, 18250, 38000)
 ZONAS['valle_t3'] = {**ZONAS['valle_t2'], 'nombre': 'el valle, del Olaya Herrera a Niquía', 'partes': ZONAS['valle_t2']['partes'] + [('caja', CAJA_T3)]}
+# la tanda 4 de la ruta 2b (2‑dic): el nororiente, de Villa Hermosa a Santo Domingo, con Manrique, Aranjuez alto, Popular y Santa
+# Cruz, por donde sube el cable K (la caja, alineada a 250 m: 7 × 22 celdas, en la ladera oriental)
+CAJA_T4 = (16750, 26500, 18500, 32000)
+ZONAS['valle_t4'] = {**ZONAS['valle_t3'], 'nombre': 'el valle, del Olaya Herrera a Niquía y el nororiente', 'partes': ZONAS['valle_t3']['partes'] + [('caja', CAJA_T4)]}
+# la tanda 5 de la ruta 2b (2‑dic): el occidente, de La América y San Javier a Robledo y la Facultad de Minas, con Calasanz y el
+# 20 de Julio en la ladera (la caja, alineada a 250 m: 13 × 24 celdas; Belén va con el sur)
+CAJA_T5 = (8750, 25000, 12000, 31000)
+ZONAS['valle_t5'] = {**ZONAS['valle_t4'], 'nombre': 'el valle, del Olaya Herrera a Niquía, el nororiente y el occidente', 'partes': ZONAS['valle_t4']['partes'] + [('caja', CAJA_T5)]}
 NOMBRES_LINEA = {'A': 'Línea A', 'B': 'Línea B', 'T': 'Tranvía de Ayacucho (Línea T)'}   # sin la marca de la empresa (plan § 11.5)
 MARCAS = [('Metro de Medellín', 'El Transporte Público'), ('Metroplús', 'la línea de buses rápidos'), ('EnCicla', 'Las Bicis')]
 def sin_marcas(texto):
