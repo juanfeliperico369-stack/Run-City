@@ -7,7 +7,7 @@ export class RegistroSectorial {
     let rs=this.porSector.get(id);if(!rs)this.porSector.set(id,rs=new Map());
     let celdas=rs.get(rej);if(!celdas)rs.set(rej,celdas=new Map());
     for(let i=Math.floor(x0/this.celda);i<=Math.floor(x1/this.celda);i++)for(let j=Math.floor(z0/this.celda);j<=Math.floor(z1/this.celda);j++){
-      const k=i*1000+j;let l=rej.get(k);if(!l)rej.set(k,l=[]);let propios=celdas.get(k);if(!propios)celdas.set(k,propios=new Set());
+      const k=i*100000+j;let l=rej.get(k);if(!l)rej.set(k,l=[]);let propios=celdas.get(k);if(!propios)celdas.set(k,propios=new Set());
       if(!propios.has(obj)){propios.add(obj);l.push(obj);}
     }
   }

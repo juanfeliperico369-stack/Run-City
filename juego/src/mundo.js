@@ -257,8 +257,10 @@ export class MundoOrbe {
     this.faroles = new Map();   // los postes de luz puestos [x, altura del suelo, z, giro]: el ambiente enciende los más cercanos de noche
     this.stats = { construidos: 0, triangulos: 0, ms: 0 };
   }
-  async iniciar() {
-    const r = await fetch(this.base + 'indice.json'); if (!r.ok) throw Error('Índice de Orbe: '+r.status); this.indice = normalizarIndice(await r.json());
+  async iniciar(previo = null) {
+    /* el índice: el que ya bajó principal.js al elegir el mundo, o se baja aquí */
+    if (previo) this.indice = normalizarIndice(previo);
+    else { const r = await fetch(this.base + 'indice.json'); if (!r.ok) throw Error('Índice de Orbe: '+r.status); this.indice = normalizarIndice(await r.json()); }
     this.barrios = this.indice.barrios || [];
     this.idx = indexarSectores(this.indice, this.indice.tamano_m || ANCHO_SECTOR);   // los sectores del índice, sin suponer 6 × 4 (Orbe II)
     this.denso = this.indice.tipo === 'valle';                 // la ciudad real del valle (F3): menos detalle por edificio
@@ -276,7 +278,26 @@ export class MundoOrbe {
     const b = this.barrioEn(x, zs); this._bJ = { x, z: zs, b }; return b;
   }
   zonaJugador(x, zs) { const b = this.barrioJugador(x, zs); return this.zonas.zonas[b ? b.zona : 0]; }
-  barrioEn(x, zs) { return this.barrios.find(b => dentro([x, zs], b.poligono)) || null; }
+  /* el barrio en [x, z]: el primero de la lista que contiene el punto, como siempre, pero buscado en una rejilla de 250 m con la caja
+     de cada barrio (2‑dic). Antes se recorrían los ~600 barrios del valle con su polígono por cada edificio al armar un sector y
+     dos veces por cada brizna de pasto; la rejilla guarda los barrios en el orden de la lista, así que la respuesta es la misma */
+  barrioEn(x, zs) {
+    const R = this._rejB && this._rejB.lista === this.barrios ? this._rejB : this._armarRejB();
+    const c = R.celdas.get(Math.floor(x / 250) * 1048576 + Math.floor(zs / 250)); if (!c) return null;
+    for (const [b, k] of c) if (x >= k[0] && x <= k[2] && zs >= k[1] && zs <= k[3] && dentro([x, zs], b.poligono)) return b;
+    return null;
+  }
+  _armarRejB() {
+    const celdas = new Map();
+    for (const b of this.barrios) {
+      let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+      for (const p of b.poligono || []) { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < z0) z0 = p[1]; if (p[1] > z1) z1 = p[1]; }
+      if (!(x1 >= x0)) continue;
+      const k = [x0, z0, x1, z1];
+      for (let i = Math.floor(x0 / 250); i <= Math.floor(x1 / 250); i++) for (let j = Math.floor(z0 / 250); j <= Math.floor(z1 / 250); j++) { const id = i * 1048576 + j; let l = celdas.get(id); if (!l) celdas.set(id, l = []); l.push([b, k]); }
+    }
+    return (this._rejB = { lista: this.barrios, celdas });
+  }
   zonaEn(x, zs) { const b = this.barrioEn(x, zs); return this.zonas.zonas[b ? b.zona : 0]; }
   /* en tierra: en Orbe, dentro de la costa; en el valle (F3), dentro de un sector del índice (el corredor de Las Palmas y el
      Centro no son una isla: afuera no hay mapa) */
@@ -323,7 +344,7 @@ export class MundoOrbe {
      puentes (la pendiente que frena o empuja al jugador: el borde de la cinta, de 0,2 a 0,5 m, no es una subida) */
   superficie(x, zs, y = Infinity, conVias = true, conTechos = true) {
     let h = this.altura(x, zs), puente = false;
-    const celda = Math.floor(x / 40) * 1000 + Math.floor(zs / 40), lv = conVias ? this.rejVia.get(celda) : null;
+    const celda = Math.floor(x / 40) * 100000 + Math.floor(zs / 40), lv = conVias ? this.rejVia.get(celda) : null;
     if (lv) for (let k = 0; k < lv.length; k++) {
       const v = lv[k]; if (v.ha === null || v.ha === undefined) continue;
       const dx = v.b[0] - v.a[0], dz = v.b[1] - v.a[1], l2 = dx * dx + dz * dz;
@@ -383,7 +404,9 @@ export class MundoOrbe {
     }
     return false;
   }
-  _celda(x, zs) { return Math.floor(x / 40) * 1000 + Math.floor(zs / 40); }
+  /* la llave de una celda de 40 m de las rejillas (2‑dic: × 100 000; con × 1000, dos celdas chocaban al norte de los 40 km, donde
+     llegaría el valle con Girardota y Barbosa). La misma que usa registro-sectorial.js */
+  _celda(x, zs) { return Math.floor(x / 40) * 100000 + Math.floor(zs / 40); }
   _agregar(rej, obj, x0, z0, x1, z1) { this.registro.agregar(this._sectorConstruyendo, rej, obj, x0, z0, x1, z1); }
   /* la red vial cargada como grafo: los nodos (id → [x, z]) y, por nodo, sus tramos hacia los vecinos con sus puntos */
   grafoVial() {
@@ -555,7 +578,9 @@ export class MundoOrbe {
     else if (!dada && tp.t.remate === 'varillas' && o.altura_fuente === 'relleno' && !o.remate && (hash(o.id) & 3) === 0) o.remate = 'varillas';   // (las varillas del relleno ya las puso el craqueo)
   }
   edificios() { const vistos = new Set(), out = []; for (const l of this.rejObs.values()) for (const o of l) if (!vistos.has(o)) { vistos.add(o); out.push(o); } return out; }
-  *_cerca(rej, x, zs, r = 0) { const vistos = new Set(); for (let i = Math.floor((x - r) / 40); i <= Math.floor((x + r) / 40); i++) for (let j = Math.floor((zs - r) / 40); j <= Math.floor((zs + r) / 40); j++) { const l = rej.get(i * 1000 + j); if (l) for (const o of l) if (!vistos.has(o)) { vistos.add(o); yield o; } } }
+  /* los edificios armados a menos de r m de [x, z] (para la cámara: solo los de cerca) */
+  edificiosCerca(x, zs, r) { return [...this._cerca(this.rejObs, x, zs, r)]; }
+  *_cerca(rej, x, zs, r = 0) { const vistos = new Set(); for (let i = Math.floor((x - r) / 40); i <= Math.floor((x + r) / 40); i++) for (let j = Math.floor((zs - r) / 40); j <= Math.floor((zs + r) / 40); j++) { const l = rej.get(i * 100000 + j); if (l) for (const o of l) if (!vistos.has(o)) { vistos.add(o); yield o; } } }
   /* empuja un círculo fuera de los edificios (deslizando contra la pared); devuelve la posición corregida */
   resolver(x, zs, r, y = 0) {
     let px = x, pz = zs;
@@ -590,18 +615,21 @@ export class MundoOrbe {
        Antes se rehacía en cada cuadro recorriendo todo el índice (388 sectores en el valle) con un objeto por sector,
        basura que en un celular termina en tirones del recolector de memoria */
     if (!this._sel || this._sel.radio !== this.radio || Math.hypot(x - this._sel.x, zs - this._sel.z) > 8) {
-      const quiero = this.indice.sectores.map(s => ({ s, d: Math.hypot(s.x - x, s.z - zs) })).filter(o => o.d < this.radio + this.idx.tamano * 0.72)   /* el margen es la media diagonal del sector: 360 m en Orbe (500 m), 180 m en el valle (250 m) */.sort((a, b) => a.d - b.d);
+      const quiero = this.idx.cerca(x, zs, this.radio + this.idx.tamano * 0.72).map(s => ({ s, d: Math.hypot(s.x - x, s.z - zs) })).filter(o => o.d < this.radio + this.idx.tamano * 0.72)   /* el margen es la media diagonal del sector: 360 m en Orbe (500 m), 180 m en el valle (250 m) */.sort((a, b) => a.d - b.d);
       // Primero el sector próximo y sus dependencias directas; sin cargar una cadena transitiva de toda la isla.
-      this._sel = { x, z: zs, radio: this.radio, quiero, solicitados: dependenciasDirectas(this.idx.porId, quiero.map(o=>o.s.id)) };
+      this._sel = { x, z: zs, radio: this.radio, quiero, ids: new Set(quiero.map(o => o.s.id)), solicitados: dependenciasDirectas(this.idx.porId, quiero.map(o=>o.s.id)) };
     }
     const { quiero, solicitados } = this._sel;
     for (const id of solicitados) if (!this.datos.has(id) && !this.pendientes.has(id) && this.pendientes.size < 3 && (this._reintentos.get(id)||0) <= t0) this._pedir(id).catch(()=>{ this._reintentos.set(id,performance.now()+8000); });
-    for (const { s, d } of quiero) {
+    /* la obra a medias (2‑dic) sigue primero; si el jugador ya no la necesita, se suelta */
+    let sigue = true;
+    if (this._enObra) { if (!this._sel.ids.has(this._enObra.id)) this._abortarObra(); else sigue = this._avanzarObra(t0, presupuestoMs); }
+    if (sigue) for (const { s, d } of quiero) {
       const conDecorado = d < this.idx.tamano * 0.72 + 200;   /* el detalle hasta ~200 m del borde del sector (560 m en Orbe) */
       const hecho = this.sectores.get(s.id);
       if (this.datos.has(s.id) && nodosDisponibles(this.datos.get(s.id),this.nodos) && (!hecho || (conDecorado && !hecho.decorado))) {
         if (hecho && conDecorado && !hecho.decorado) this._agregarDecorado(s.id, hecho);   // solo el detalle: el sector ya está armado
-        else this._construir(s.id, conDecorado);
+        else { this._iniciarObra(s.id, conDecorado); if (!this._avanzarObra(t0, presupuestoMs)) break; }   // se arma en varios cuadros
         if (performance.now() - t0 > presupuestoMs) break;
       }
     }
@@ -622,7 +650,7 @@ export class MundoOrbe {
   }
   async asegurar(x, zs) {
     const id = this.idSector(x, zs);
-    const cerca = this.indice.sectores.filter(s => Math.hypot(s.x - x, s.z - zs) < 520).map(s => s.id);
+    const cerca = this.idx.cerca(x, zs, 520).map(s => s.id);
     const iniciales=[...new Set([id,...cerca].filter(Boolean))];
     await Promise.all(dependenciasDirectas(this.idx.porId,iniciales).map(k=>this._pedir(k)));
     for (const k of iniciales) if (!this.sectores.has(k)) {
@@ -665,10 +693,40 @@ export class MundoOrbe {
       g.userData.decorado = true; g.decorado = true;
     } finally { this._sectorConstruyendo = null; }
   }
+  /* armar un sector de una vez (asegurar, la llegada de un viaje o de un salto): si hay una obra a medias, primero se termina */
   _construir(id, conDecorado) {
+    if (this._enObra) this._terminarObra();
+    const it = this._obra(id, conDecorado); let r; do r = it.next(); while (!r.done); return r.value;
+  }
+  /* la obra de un sector (2‑dic): el mismo armado, pero se detiene (yield) cada ~6 ms de trabajo, entre edificios y entre sus
+     partes, para que actualizar() lo reparta en varios cuadros dentro de su presupuesto. Antes un sector denso del valle se armaba
+     de una vez: de 300 a 650 ms con la CPU 4× lenta, un tirón cada vez que entraba un sector. Mientras está detenida no deja
+     puesta la marca del sector (lo que se registre en ese rato no es suyo) */
+  _iniciarObra(id, conDecorado) { this._enObra = { id, g: null, gen: null }; this._enObra.gen = this._obra(id, conDecorado); }
+  _terminarObra() { const o = this._enObra; this._enObra = null; if (!o) return; let r; do r = o.gen.next(); while (!r.done); }
+  /* avanza la obra hasta terminarla (true) o hasta gastar el presupuesto del cuadro (false) */
+  _avanzarObra(t0, presupuestoMs) {
+    const o = this._enObra;
+    for (;;) {
+      let r; try { r = o.gen.next(); } catch (e) { this._enObra = null; throw e; }
+      if (r.done) { this._enObra = null; return true; }
+      if (performance.now() - t0 > presupuestoMs) return false;
+    }
+  }
+  /* una obra que ya no hace falta (el jugador se fue lejos): se suelta lo que alcanzó a registrar y a armar */
+  _abortarObra() {
+    const o = this._enObra; this._enObra = null; if (!o) return;
+    try { o.gen.return(); } catch { /* la obra ya se limpió */ }
+    this.registro.borrar(o.id); this.semaforos = this.semaforos.filter(x => x.sector !== o.id);
+    for (const [k, f] of this.faroles) if (f[4] === o.id) this.faroles.delete(k);
+    if (o.g) { this.aspas = this.aspas.filter(a => a.parent !== o.g); o.g.traverse(m => { if (m.isMesh && m.geometry && !m.userData.compartida) m.geometry.dispose(); }); }
+  }
+  *_obra(id, conDecorado) {
     const t0 = performance.now(), s = this.datos.get(id);
     const viejo = this.sectores.get(id); if (viejo) this._liberar(id);
     const g = new THREE.Group(); g.name = 'sector:' + id;
+    if (this._enObra && this._enObra.id === id) this._enObra.g = g;
+    let tPaso = performance.now();
     this._sectorConstruyendo=id;
     try {
     const zonaDe = (x, zs) => this.zonaEn(x, zs);
@@ -694,6 +752,7 @@ export class MundoOrbe {
       const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.setIndex(idx); geo.computeVertexNormals(); geo.computeBoundingSphere();
       const m = new THREE.Mesh(geo, this.mat.terreno); m.name = 'relieve'; m.receiveShadow = true; g.add(m);
     }
+    if (performance.now() - tPaso > 6) { this._sectorConstruyendo = null; yield; tPaso = performance.now(); this._sectorConstruyendo = id; }
     /* 2. el agua: el río (con su nivel y su ancho), los canales y las lagunas */
     {
       const out = nuevo();
@@ -704,6 +763,7 @@ export class MundoOrbe {
       }
       if (out.pos.length) { const m = new THREE.Mesh(geometriaDe(out), this.mat.agua); m.name = 'agua'; g.add(m); }
     }
+    if (performance.now() - tPaso > 6) { this._sectorConstruyendo = null; yield; tPaso = performance.now(); this._sectorConstruyendo = id; }
     /* 3. las vías */
     {
       const out = nuevo(), lineas = nuevo(), decks = [];
@@ -752,6 +812,7 @@ export class MundoOrbe {
       if (out.pos.length) { const m = new THREE.Mesh(geometriaDe(out), this.mat.via); m.name = 'vias'; m.receiveShadow = true; g.add(m); }
       this._puentes(g, decks);
     }
+    if (performance.now() - tPaso > 6) { this._sectorConstruyendo = null; yield; tPaso = performance.now(); this._sectorConstruyendo = id; }
     /* 4. los edificios (y sus fantasmas para cuando tapan al jugador) */
     {
       /* la arquitectura por bandas (comun/modelos/arquitectura.js): cimiento y zócalo hasta el terreno, planta baja sin
@@ -763,6 +824,7 @@ export class MundoOrbe {
       for (const L of this.rieles || []) if (L.elevada) for (let i = 1; i < L.pts.length; i++) { const a = L.pts[i - 1], b = L.pts[i]; if (recorteCuadro(a, b, SX0 - 20, SZ0 - 20, SX0 + T0 + 20, SZ0 + T0 + 20)) ejes.push([a, b]); }
       const bajoViaducto = o => { if (!ejes.length || o.hito) return false; for (const [a, b] of ejes) { for (const p of o.huella) if (distSeg(p, a, b).d < VIA_ANCHO / 2 + 2) return true; const L = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let d = 0; d <= L; d += 4) { const t = d / L; if (dentroXZ(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, o.huella)) return true; } } return false; };
       for (const o of s.objetos) {
+        if (performance.now() - tPaso > 6) { this._sectorConstruyendo = null; yield; tPaso = performance.now(); this._sectorConstruyendo = id; }
         if (bajoViaducto(o) || this.despejes?.has(o.id)) continue;   /* los despejes de los cables: lo que ocupaba una estación o su llegada */
         if (this.denso && this.tipologias && !o.hito && o._fachada === undefined) this._aplicarTipologia(o);
         const caja = [Math.min(...o.huella.map(p => p[0])), Math.min(...o.huella.map(p => p[1])), Math.max(...o.huella.map(p => p[0])), Math.max(...o.huella.map(p => p[1]))];
@@ -784,6 +846,7 @@ export class MundoOrbe {
         const ligero = this.denso && Math.abs(areaHuella(o.huella)) < 400;
         armarEdificio(B, o, { tinte, techo, Zs, azar: azar(hash(o.id) ^ 0x5bd1e995), suelo, anden: mezclar(rgb(zona.via[1]), [0.45, 0.45, 0.45], 0.14) }, ligero ? DESCARTE() : D);
       }
+      if (performance.now() - tPaso > 6) { this._sectorConstruyendo = null; yield; tPaso = performance.now(); this._sectorConstruyendo = id; }
       /* los hitos con su propio modelo */
       const geoms = [];
       /* en el valle (F3), los modelos van dentro de la malla de los edificios, como caras lisas (sin la textura de ventanas)
@@ -848,6 +911,7 @@ export class MundoOrbe {
       /* los detalles de las fachadas (vanos, toldos, cornisas, tanques): sin sombra propia y solo en los sectores cercanos */
       if (D.pos.length) { const m = new THREE.Mesh(geoDe(D), this.mat.edificio); m.name = 'fachadas'; m.receiveShadow = true; m.visible = false; g.add(m); g.userData.fachadas = m; }
     }
+    if (performance.now() - tPaso > 6) { this._sectorConstruyendo = null; yield; tPaso = performance.now(); this._sectorConstruyendo = id; }
     /* 5. lo genérico con semilla: árboles, postes, bancas, semáforos y la vegetación de cada barrio */
     if (conDecorado) { const d = this._decorado(s); if (d) { g.add(d); g.userData.decoradoMalla = d; } g.userData.decorado = true; }
     g.decorado = conDecorado;
