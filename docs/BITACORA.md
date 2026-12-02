@@ -2,6 +2,38 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 2-dic-2026 · 0.21.0 «El valle fluido y el paseo en Metro» · el Claude central (lo que pidió el autor: «ir optimizando y terminando de añadir otras cosas»)
+- **El valle fluido.** Antes de cambiar, se midió el juego en la ladera más densa (Villa Hermosa), con la CPU cuatro veces más lenta (412 × 860, SwiftShader) y un recorrido fijo:
+  - **qué pasaba:** armar un sector denso tardaba 300 ms la mitad de las veces y hasta 650 ms, y todo en un solo cuadro. El presupuesto de 9 ms solo se miraba entre sector y sector, así que cada sector que entraba daba un tirón;
+  - **los sectores se arman en varios cuadros** (`mundo.js`, `_obra`): el armado es el mismo, pero se detiene cada ~6 ms de trabajo y `actualizar()` lo sigue dentro de su presupuesto.
+    - Si el jugador se va lejos, la obra se suelta con lo que alcanzó a registrar.
+    - El armado de una vez (`asegurar`, al empezar y al llegar de un viaje) termina primero la obra a medias, y así no deja huecos.
+    - **Resultado:** el trabajo del mundo por cuadro quedó en 33 ms (p95) y 100 ms el peor (antes, de 390 a 436 y de 570 a 659 ms). En el mismo recorrido se dibujaron 379 cuadros en vez de unos 205.
+  - **el barrio de un punto, de 135 a 163 veces más rápido** (`barrioEn`): antes recorría los ~600 barrios con su polígono por cada edificio y dos veces por cada brizna de pasto. Ahora usa una rejilla de 250 m con la caja de cada barrio, en el mismo orden: da el mismo barrio en 108 556 puntos;
+  - **la cámara** rehacía sus obstáculos con todos los edificios armados (unos 12 000) cada vez que entraba o salía un sector. Ahora toma solo los de 160 m alrededor del jugador, porque la cámara nunca se aleja más de unos 85 m;
+  - **el índice:**
+    - `sectorEn` usa una llave numérica (antes armaba una cadena por cada vértice);
+    - `cerca(x, z, r)` reemplaza recorrer los 3 797 sectores cada 8 m; `indice.mjs` comprueba que dé lo mismo en 800 consultas;
+    - el índice se baja una sola vez (antes dos: 464 KB menos al empezar), y el juego queda listo en 9,5 s en vez de 10,5 s;
+  - **los triángulos de la arquitectura** salen sin arreglos de paso, iguales y en el mismo orden;
+  - **las llaves de las rejillas de 40 m** pasan de ×1000 a ×100 000: con ×1000, al norte de los 40 km dos celdas chocaban, justo donde llegaría el valle con Girardota y Barbosa.
+- **El paseo en Metro y en tranvía** (`juego/src/paseo-riel.js`): tomar el Metro o el tranvía ya no es un salto con la pantalla de carga, sino ir en el tren, como el cable.
+  - **El camino:** el eje de la línea, de la estación de salida a la de llegada, por la vía de su sentido.
+  - **La marcha:** arranca y frena con 2,5 m/s² y va a 30 m/s como mucho.
+  - **La vista:** va en la cabina, a 10,5 m del suelo sobre el viaducto y a 2,5 m en la calle con el tranvía. Los trenes que pasan junto a ella no se dibujan.
+  - **El resto, como el cable:** «⏭ Bajarse», la pausa que lo detiene, la llegada con su Crédito y la vista quieta mientras el repartidor llega a la estación.
+- **El Transporte Público en el radar:** las líneas con su color, los cables a trazos y las estaciones, como en el mapa del GPS, para ver dónde tomarlos mientras se camina.
+- **Qué se probó:**
+  - **`juego/pruebas/paseo-riel.mjs`** (nueva, sin navegador): 68 tramos de las líneas A, B y T, en los dos sentidos, de 22 a 83 s; ninguno salta ni retrocede ni pasa de 30 m/s, y con la pausa no avanza;
+  - **`juego/pruebas/metro.mjs`** (nueva, en el navegador): de Parque Berrío a San Antonio en el tren, con la vista a 10,5 m del suelo y la llegada con su Crédito. También va en `juego.yml`;
+  - en el navegador: `navegador`, `techos`, `orbe-ii` (con su presupuesto), `viajes`, `vuelo-fallo`, `cable`, `ruta1`, `cielo-agua`, los presupuestos del Centro (media y baja: 40 llamadas de dibujo y hasta 126 MB) y `valle`;
+  - `valle` ya espera a que termine el paseo de cada viaje en Metro y a que avance el paso del acto. La prueba se fiaba de que eso pasara en el mismo cuadro: con el salto de antes coincidía por suerte, y con el paseo dejó de coincidir;
+  - `registro-sectorial`, `indice`, `acto1` y `cables-valle`.
+- **Para tener en cuenta:**
+  - **la #80 se unió antes de que terminara su prueba larga** (`recorrido-largo`, que empezó tarde por la cola de la CI). El guion que espera la CI vio por un momento solo 4 de las 25 comprobaciones; las otras 23 estaban en verde.
+  - **El guion ya no une así:** recuerda cuántas comprobaciones llegó a ver, nunca une con menos y exige el mismo verde dos veces, con un minuto de diferencia.
+  - En `main`, el `apk-debug` de la #80 cayó por el 429 de Maven (la infraestructura, como otras veces) y se relanzó. La prueba larga de la #80 terminó en verde, y la 0.20.0 salió publicada (APK de 43,8 MB: las tandas 8 y 9 le sumaron unos 5,7 MB a los 38,0 de la 0.18.0).
+
 ## 2-dic-2026 · 0.20.0 «El paseo en cable» · el Claude central (la ruta 2b, tanda 9, y lo que pidió el autor: «continúa y con más»)
 - **El paseo en cable** (`juego/src/paseo-cable.js`): tomar el cable ya no es un salto con la pantalla de carga, como el Metro. Es ir en la cabina viendo el valle desde arriba.
   - La cabina del paseo va en el lazo de su línea, con el mismo horario de las demás. Mientras dura el paseo, ese horario corre más rápido para todas (a 25 m/s en la línea y a 5 m/s como mínimo junto a los andenes), así que ninguna se adelanta ni se queda. Un tramo dura de 20 s a 45 s.
