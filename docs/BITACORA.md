@@ -2,6 +2,34 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 2-dic-2026 · 0.17.0 «Itagüí, Envigado y Sabaneta» · el Claude central (la ruta 2b, tanda 7)
+- **La tanda 7 del valle**, el segundo tramo del sur (`--zona valle_t7` = `valle_t6` + `CAJA_T7`): Itagüí, Envigado y Sabaneta, de Ditaires a la Loma del Escobero.
+  - El mundo pasa de 2 614 a 3 064 sectores (165,9 MB; el más pesado, de 182 KB) y de 407 200 a 475 878 edificios, con 212 019 lotes que llevan su tipología.
+  - La línea A suma Envigado, Itagüí, Sabaneta y La Estrella.
+- **Con los ids estables:** suma sus 450 sectores (24,4 MB) y cambia solo los del borde.
+- **Qué se probó:**
+  - `validar.py` en verde: 3 064 sectores, 5 865 costuras iguales, 344 hitos, 554 barrios y todo en RCS1. Ya tarda más de 20 min;
+  - `hitos-valle.mjs --comprobar` al día (37 piezas);
+  - la X‑1 sigue en 730 tramos y 41,81 km.
+- **El mapa del GPS ya no baja el valle entero** (arreglo que cazó `ruta1.mjs` en la CI de esta versión):
+  - **Qué fallaba:** para dibujar las calles y trazar las rutas, el GPS bajaba y leía todos los sectores con sus edificios: 166 MB con el valle urbano. El hilo principal se llenaba, y el viaje desde el mapa no alcanzaba a responder al toque. En el celular, el mapa del valle se quedaba cargando.
+  - **Ahora:** `mundo/tuberia/valle/red_gps.py` arma `red-gps.json`, con solo lo que usa el GPS: 49 503 vías de carros (con los nodos por índice y los puntos al metro, como diferencias), 344 hitos con nombre, los parques y el agua.
+    - Pesa 2,3 MB, unas 70 veces menos;
+    - el índice lo nombra en `red_gps`, y `gps.js` lo desarma en los tramos de siempre (si no está, baja por sectores, como antes);
+    - `craquear.py` lo rehace al terminar;
+    - `validar.py` revisa que traiga las mismas vías que los sectores;
+    - el paquete lo incluye, por debajo del tope de 5 MB por archivo del modo sin conexión.
+  - **Qué se probó:**
+    - `ruta1.mjs`, incluido el viaje en avión desde la pestaña del valle en el mapa, y `gps-ii-navegador.mjs`;
+    - con la red desarmada en Node, las rutas del Parque Berrío a Niquía (11,1 km), a Sabaneta (12,8 km), a San Javier (5,5 km), a Santo Domingo (6,7 km) y al Olaya Herrera (5,2 km).
+- **Para tener en cuenta:**
+  - `indice.json` va en 544 KB, y el tope del paquete es 1 MB: con el valle entero puede pasarse, así que habrá que partirlo por zonas o compactarlo;
+  - los rieles de la línea A solo crecieron 0,24 km: el trazado de El Metro (`MetroZero/src/data/rieles.js`) no llega al sur del valle. Las estaciones sí están.
+- **Lo que sigue:**
+  1. el norte del valle: Copacabana, Girardota y Barbosa;
+  2. el suroccidente: La Estrella y Caldas;
+  3. los cables.
+
 ## 2-dic-2026 · 0.16.0 «Belén y la Aguacatala» · el Claude central (la ruta 2b, tanda 6)
 - **La tanda 6 del valle**, el primer tramo del sur (`--zona valle_t6` = `valle_t5` + dos cajas):
   - Belén, con Belén Rincón en la ladera;

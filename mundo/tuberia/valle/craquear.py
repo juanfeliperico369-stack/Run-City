@@ -111,6 +111,10 @@ ZONAS['valle_t5'] = {**ZONAS['valle_t4'], 'nombre': 'el valle, del Olaya Herrera
 # Aguacatala, Ayurá, Los Balsos y el norte de Envigado (dos cajas alineadas a 250 m: 10 × 18 y 28 × 8 celdas)
 CAJA_T6_BELEN, CAJA_T6_SUR = (8750, 20500, 11250, 25000), (9000, 18500, 16000, 20500)
 ZONAS['valle_t6'] = {**ZONAS['valle_t5'], 'nombre': 'el valle, de Niquía al norte de Envigado', 'partes': ZONAS['valle_t5']['partes'] + [('caja', CAJA_T6_BELEN), ('caja', CAJA_T6_SUR)]}
+# la tanda 7 de la ruta 2b (2‑dic): el segundo tramo del sur, con Itagüí, Envigado y Sabaneta, de Ditaires a la Loma del Escobero
+# (la caja, alineada a 250 m: 30 × 15 celdas). La línea A llega a Sabaneta
+CAJA_T7 = (8000, 14750, 15500, 18500)
+ZONAS['valle_t7'] = {**ZONAS['valle_t6'], 'nombre': 'el valle, de Niquía a Sabaneta', 'partes': ZONAS['valle_t6']['partes'] + [('caja', CAJA_T7)]}
 NOMBRES_LINEA = {'A': 'Línea A', 'B': 'Línea B', 'T': 'Tranvía de Ayacucho (Línea T)'}   # sin la marca de la empresa (plan § 11.5)
 MARCAS = [('Metro de Medellín', 'El Transporte Público'), ('Metroplús', 'la línea de buses rápidos'), ('EnCicla', 'Las Bicis')]
 def sin_marcas(texto):
@@ -906,6 +910,8 @@ def main():
                'rio': len(agua), 'peso_max_kb': round(max(pesos) / 1024, 1), 'peso_total_kb': round(sum(pesos) / 1024, 1)}
     (sal / 'resumen.json').write_text(json.dumps(resumen, ensure_ascii=False, indent=1), encoding='utf-8')
     print('VALLE', json.dumps(resumen, ensure_ascii=False))
+    import red_gps; r = red_gps.escribir(sal)   # la red del GPS en un solo archivo liviano (2‑dic): el mapa no baja los sectores enteros
+    print(f'la red del GPS: {len(r["vias"])} vías y {len(r["hitos"])} hitos en {red_gps.ARCHIVO}', file=sys.stderr)
 
 
 if __name__ == '__main__':

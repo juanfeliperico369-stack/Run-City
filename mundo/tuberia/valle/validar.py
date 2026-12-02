@@ -109,6 +109,12 @@ mal_id = [n['id'] for s in S.values() for n in s['nodos']
 ok(not mal_id, f'{len(mal_id)} nodos con un id que no sale de su posición: {mal_id[:5]}')
 desorden = [k for k, s in S.items() for lista in ('tramos', 'objetos') if [e['id'] for e in s[lista]] != sorted(e['id'] for e in s[lista])]
 ok(not desorden, f'{len(desorden)} sectores con sus tramos u objetos fuera de orden: {desorden[:5]}')
+# la red del GPS (red_gps.py, 2‑dic): el índice la nombra y trae las mismas vías de carros que los sectores
+I0 = json.loads((carpeta / 'indice.json').read_text(encoding='utf-8'))
+if I0.get('red_gps'):
+    RG = json.loads((carpeta / I0['red_gps']).read_text(encoding='utf-8')) if (carpeta / I0['red_gps']).exists() else {'vias': []}
+    viales = sum(1 for s in S.values() for t in s['tramos'] if t['red'] == 'vial' and len(t['puntos']) >= 2)
+    ok(len(RG['vias']) == viales, f'la red del GPS no está al día: {len(RG["vias"])} vías contra {viales} en los sectores (python3 mundo/tuberia/valle/red_gps.py)')
 
 # el norte y el oriente, con los hitos de la ficha
 hitos = {h['id']: h for s in S.values() for h in s['hitos']}
