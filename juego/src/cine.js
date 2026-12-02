@@ -43,6 +43,7 @@ function perro(){
 }
 function seguro(m,x,z){
  if(!m.datos.has(m.idSector(x,z)))return false;
+ if(m.enRecintoAeropuerto&&m.enRecintoAeropuerto(x,z))return false;   // nadie camina por el aeropuerto
  const s=m.sueloEn(x,z);
  if(!['pasto','tierra','anden','arena'].includes(s.tipo))return false;
  // sueloEn prioriza andén al borde de huella; comprobar volumen con un margen prudente.
