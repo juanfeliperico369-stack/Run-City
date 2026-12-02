@@ -33,4 +33,12 @@ assert.equal(real.porId.size, territorio.sectores.filter(c => c.estado !== 'mar'
 for (const c of territorio.sectores) assert.equal(real.sectorEn(c.origen[0] + 250, c.origen[1] + 250)?.id ?? null, c.estado === 'mar' ? null : c.id, c.id);
 for (let k = 0; k < 2000; k++) { const x = azar() * 3000, z = azar() * 2000; assert.equal(real.sectorEn(x, z)?.id, legado.sectorEn(x, z)?.id, 'lo de hoy sigue en su celda'); }
 assert.equal(real.sectorEn(4550, 3650).id, 'J-N4');
-console.log(`✓ índice de sectores: igual a la regla vieja en Orbe (5000 puntos); con una rejilla de 11 × 9 y con el Orbe II armado (${real.porId.size} celdas con tierra, Brisamar en J-N4, lo de hoy en su celda)`);
+/* cerca(x, z, r) (2‑dic): los mismos sectores que recorrer el índice entero, en Orbe II y en el valle (3 797 sectores de 250 m) */
+const valle = JSON.parse(fs.readFileSync(raiz + 'mundo/valle/ciudad/indice.json', 'utf8')), T = valle.tamano_m || 250;
+valle.sectores = valle.sectores.map(e => { const id = typeof e === 'string' ? e : e.id, m = /^V(\d+)_(\d+)$/.exec(id); return { id, x: (+m[1] + 0.5) * T, z: (+m[2] + 0.5) * T }; });
+let consultas = 0;
+for (const [ind, w] of [[real, 5500], [indexarSectores(valle), 31000]]) for (let k = 0; k < 400; k++) {
+  const x = azar() * w, z = azar() * (w * 1.3), r = 200 + azar() * 900, todos = [...ind.porId.values()].filter(s => Math.hypot(s.x - x, s.z - z) < r).map(s => s.id).sort();
+  assert.deepEqual(ind.cerca(x, z, r).map(s => s.id).sort(), todos, 'cerca() no da los mismos sectores'); consultas++;
+}
+console.log(`✓ índice de sectores: igual a la regla vieja en Orbe (5000 puntos); con una rejilla de 11 × 9 y con el Orbe II armado (${real.porId.size} celdas con tierra, Brisamar en J-N4, lo de hoy en su celda); cerca() igual al índice entero en ${consultas} consultas`);

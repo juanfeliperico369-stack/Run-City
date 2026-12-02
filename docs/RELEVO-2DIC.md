@@ -88,7 +88,7 @@
       - falta ubicar el Edificio Inteligente del Río, porque la huella de cerca no es la suya.
 
 ## 2½. Dónde quedó el 2‑dic (el Claude central, al cierre de la sesión)
-- **Publicadas:** de la 0.10.0 a la 0.19.0 «Copacabana, La Estrella y los cables» (la #79). La 0.18.0 trajo el formato 2 de los sectores: el APK bajó de 42,3 a 38,0 MB aun con la tanda 7. La 0.20.0 «El paseo en cable» va en la PR que sigue.
+- **Publicadas:** de la 0.10.0 a la 0.20.0 «El paseo en cable» (la #80). La 0.18.0 trajo el formato 2 de los sectores: el APK bajó de 42,3 a 38,0 MB aun con la tanda 7. La 0.21.0 «El valle fluido y el paseo en Metro» va en la PR que sigue.
 - **El valle urbano está entero:** 3 797 sectores (147,1 MB en el formato 2) y 556 373 edificios, de Copacabana a La Estrella, con el centro oriente, las líneas A y B, el tranvía y los cables H, J, K, M y P.
   - Las zonas `valle_t1` a `valle_t9` están en `craquear.py`, cada una sobre la anterior.
   - Para craquear de nuevo, la última: `--zona valle_t9`. Después, `node herramientas/rieles-valle.mjs` y `node herramientas/cables-valle.mjs` (con MetroZero al lado) y `python3 -B mundo/tuberia/valle/validar.py`, que ya tarda unos 5 min.
@@ -100,7 +100,9 @@
 - **Los cables (0.19.0 y 0.20.0):** las torres, las estaciones y las cabinas de las líneas H, J, K, M y P (`cables.json`, `juego/src/cabinas.js` y `pruebas/cables-valle.mjs`).
   - Se toman en la cabina, con la vista del valle desde arriba (`juego/src/paseo-cable.js` y `juego/pruebas/cable.mjs`).
   - No atraviesan edificios: lo que estorbaba en las estaciones va en los `despejes`.
-  - Se ven en el mapa del GPS, con el Metro y el tranvía.
+  - Se ven en el mapa del GPS y en el radar, con el Metro y el tranvía.
+- **El paseo en Metro y en tranvía (0.21.0):** se va en el tren por el viaducto o la calle (`juego/src/paseo-riel.js`, `juego/pruebas/paseo-riel.mjs` y `juego/pruebas/metro.mjs`).
+- **El valle fluido (0.21.0):** los sectores se arman en varios cuadros (`mundo.js`, `_obra`), sin los tirones de 300 a 650 ms con la CPU lenta. Antes de tocar el rendimiento, mide con la CPU 4× lenta en la ladera de Villa Hermosa (la bitácora dice cómo).
 - **Lo que sigue en la ruta 2b:**
   1. el norte: Girardota y Barbosa, río abajo desde Copacabana;
   2. el sur: Caldas.

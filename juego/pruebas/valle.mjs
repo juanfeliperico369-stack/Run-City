@@ -116,7 +116,8 @@ try {
     const viajar = async (k, boton) => {
       if (boton) { await p.locator('#panel .viaje', { hasText: boton }).tap(); }
       else await p.locator('#b-accion').tap();
-      await p.waitForFunction(n => { const e = window.RUN_CITY.estado(), v = window.RUN_CITY.valle(); return v.creditos >= n && !e.pausa; }, k, { timeout: 60000 });
+      /* el viaje es un paseo en el tren (2‑dic): se espera la llegada y que el paseo termine */
+      await p.waitForFunction(n => { const e = window.RUN_CITY.estado(), v = window.RUN_CITY.valle(); return v.creditos >= n && !e.pausa && !e.paseo?.activo; }, k, { timeout: 150000 });
       const v = await valle(); viajes.push(v.estacion); return v;
     };
     /* 1. Parque Berrío → San Antonio, con el botón (la línea A sigue su sentido) */
@@ -168,11 +169,13 @@ try {
     assert.equal(await p.locator('#b-accion').textContent(), '🚇 Elegir línea');
     await p.locator('#b-accion').tap(); await p.waitForFunction(() => !document.getElementById('panel').hidden, null, { timeout: 10000 });
     await p.locator('#panel .viaje', { hasText: 'Línea A → Parque Berrío' }).tap();
-    await p.waitForFunction(() => { const e = window.RUN_CITY.estado(), v = window.RUN_CITY.valle(); return v.creditos >= 1 && !e.pausa; }, null, { timeout: 60000 });
+    await p.waitForFunction(() => { const e = window.RUN_CITY.estado(), v = window.RUN_CITY.valle(); return v.creditos >= 1 && !e.pausa && !e.paseo?.activo; }, null, { timeout: 150000 });
+    /* el paso del acto avanza en el cuadro siguiente a la llegada (con el salto de antes coincidía por suerte): se espera por el estado */
+    await p.waitForFunction(() => window.RUN_CITY.valle().acto.id !== 'transporte', null, { timeout: 15000 });
     let v = await valle(); assert.equal(v.estacion, 'Parque Berrío'); assert.equal(v.acto.id, 'prado', 'el primer viaje cumple «toma el Metro»; sigue llegar a Prado');
     assert.equal(await p.locator('#b-accion').textContent(), '🚇 Metro a Prado', 'la línea A sigue hacia Prado');
     await p.locator('#b-accion').tap();
-    await p.waitForFunction(() => window.RUN_CITY.valle().acto.misiones.includes('M-08'), null, { timeout: 60000 });
+    await p.waitForFunction(() => window.RUN_CITY.valle().acto.misiones.includes('M-08'), null, { timeout: 150000 });
     await soltar();
     v = await valle(); const g = await p.evaluate(() => JSON.parse(localStorage.getItem('runcity.v1')));
     assert.equal(v.estacion, 'Prado'); assert.equal(v.acto.mision, 'M-09', 'la Editora abre la última misión');

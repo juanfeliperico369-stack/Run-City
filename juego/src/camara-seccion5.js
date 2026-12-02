@@ -29,11 +29,14 @@ export class CamaraSeccion5 {
     if (this.enCarrera) o.rumboVia = o.rumbo;
     return o;
   }
-  /* los obstáculos: los edificios ya armados del mundo, en coordenadas de escena; se rehacen solo cuando cambian */
-  obstaculosDe(mundo) {
-    const rev=mundo.revisionObs??mundo.nObs;
-    if (rev === this._rev) return; this._rev=rev; this.obst.limpiar();
-    for (const o of mundo.edificios()) this.obst.agregar({ id: o.id, huella: this.marco?o.huella:o.huella.map(([x,z])=>[x,-z]), base_m: o.base, altura_m: o.alto });
+  /* los obstáculos: los edificios ya armados a menos de 160 m del jugador (la cámara nunca se aleja más de unos 85 m), en
+     coordenadas de escena; se rehacen cuando el mundo cambia o el jugador se mueve 40 m. Antes entraban todos los edificios
+     armados (unos 12 000 en el valle denso) cada vez que se armaba o se soltaba un sector (2‑dic) */
+  obstaculosDe(mundo, e = null) {
+    const rev=mundo.revisionObs??mundo.nObs, cerca=!!(e&&mundo.edificiosCerca);
+    if (rev === this._rev && (!cerca || (this._oc && Math.hypot(e.x - this._oc.x, e.z - this._oc.z) < 40))) return;
+    this._rev=rev; this.obst.limpiar(); if (cerca) this._oc = { x: e.x, z: e.z };
+    for (const o of cerca ? mundo.edificiosCerca(e.x, e.z, 160) : mundo.edificios()) this.obst.agregar({ id: o.id, huella: this.marco?o.huella:o.huella.map(([x,z])=>[x,-z]), base_m: o.base, altura_m: o.alto });
   }
   set aspecto(a) { this.motor.aspecto = a; }
   paso(dt, e) {

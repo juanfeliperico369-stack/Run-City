@@ -20,6 +20,7 @@ export class GPS{
  constructor({indice,base,hud,posicion,pausar,mundos=null,mundoActual='aqui'}){
   Object.assign(this,{indice,base,hud,posicion,pausar,mundos,mundoActual});this.red=null;this.destino=null;this.destinoOtro=null;this.ruta=null;this.reloj=0;this.recalculos=0;this.mensaje='';this.activo=false;this.avance=null;this.guia=null;this.restante=null;
   this.porMundo=new Map();const W=this._datos(mundoActual);W.indice=indice;W.base=base;W.barrios=barriosDe(indice);this.barrios=W.barrios;this.mundoVista=mundoActual;
+  this._transporte(W).catch(()=>{});   /* en el valle, las líneas del Transporte Público para el radar y el mapa (dos archivos pequeños) */
   const el=document.createElement('button');el.id='b-gps';el.className='b48';el.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span>Mapa</span>';el.setAttribute('aria-label','Abrir mapa y GPS');document.getElementById('hud').append(el);el.onclick=()=>this.abrir();
   this.el=el;const mini=document.createElement('div');mini.id='gps-mini';mini.hidden=true;mini.innerHTML='<canvas width="150" height="150" aria-label="Radar: el mapa de las calles alrededor; tócalo para abrir el mapa"></canvas><span></span>';mini.onclick=()=>this.abrir();document.getElementById('hud').append(mini);this.mini=mini;this.mapaMini=mini.querySelector('canvas');this.label=mini.querySelector('span');
  }
@@ -190,6 +191,11 @@ for(let i=0;i<S.length;i+=12){const lote=await Promise.all(S.slice(i,i+12).map(a
   for(const c of ORDEN)for(const t of fuente){
    if(cls(t)!==c)continue;let b=t._bb;if(!b){b=t._bb=[Infinity,Infinity,-Infinity,-Infinity];for(const v of t.puntos){b[0]=Math.min(b[0],v[0]);b[1]=Math.min(b[1],v[1]);b[2]=Math.max(b[2],v[0]);b[3]=Math.max(b[3],v[1]);}}
    if(b[2]<p[0]-alcance||b[0]>p[0]+alcance||b[3]<p[1]-alcance||b[1]>p[1]+alcance)continue;trazo(t.puntos,COLOR[c],c===4?Math.max(2.4,Math.min(90,(t.ancho_m||20)*s)):ANCHO[c]);}
+  /* el Transporte Público (2‑dic): las líneas con su color (los cables a trazos) y las estaciones, para ver dónde tomarlos */
+  const TP=this.porMundo.get(this.mundoActual)?.transporte;
+  if(TP){for(const l of TP.lineas){let b=l._bbR;if(!b){b=l._bbR=[Infinity,Infinity,-Infinity,-Infinity];for(const v of l.pts){b[0]=Math.min(b[0],v[0]);b[1]=Math.min(b[1],v[1]);b[2]=Math.max(b[2],v[0]);b[3]=Math.max(b[3],v[1]);}}
+    if(b[2]<p[0]-alcance||b[0]>p[0]+alcance||b[3]<p[1]-alcance||b[1]>p[1]+alcance)continue;trazo(l.pts,'rgba(10,20,30,0.55)',l.cable?3.4:4.6);if(l.cable)ctx.setLineDash([4,3]);trazo(l.pts,l.color,l.cable?2:3);ctx.setLineDash([]);}
+   for(const e of TP.estaciones){const x=X(e.p[0],e.p[1]),y=Y(e.p[0],e.p[1]);if(Math.hypot(x-R,y-R)>R-4)continue;ctx.beginPath();ctx.arc(x,y,3.3,0,Math.PI*2);ctx.fillStyle='#ffffff';ctx.fill();ctx.lineWidth=1.7;ctx.strokeStyle=e.color;ctx.stroke();}}
   if(this.ruta){const pts=rutaRestante(this.ruta,g);trazo(pts,'rgba(10,20,30,0.75)',7);trazo(pts,'#ffcf57',4.2);trazo(pts,'#fff6d1',1.2);}
   if(this.destino){const dp=this.ruta?.destino||this.destino.p,dx=X(dp[0],dp[1])-R,dy=Y(dp[0],dp[1])-R,d=Math.hypot(dx,dy);
    if(d<R-10){ctx.beginPath();ctx.arc(R+dx,R+dy,6,0,Math.PI*2);ctx.fillStyle='#ffcf57';ctx.fill();ctx.beginPath();ctx.arc(R+dx,R+dy,2.6,0,Math.PI*2);ctx.fillStyle='#c4452b';ctx.fill();}

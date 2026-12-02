@@ -28,6 +28,7 @@ import { Vida } from './vida.js';
 import { Trenes } from './trenes.js';
 import { Cabinas } from './cabinas.js';
 import { PaseoCable } from './paseo-cable.js';
+import { PaseoRiel } from './paseo-riel.js';
 import { TraficoPrincipal } from './trafico-principal.js';
 import { informePrueba, posicionEnIndice } from './diagnostico.js';
 import { Vegetacion } from './vegetacion.js';
@@ -51,6 +52,8 @@ const MUNDOS = {
   'orbe-ii': { base: '../mundo/orbe/expansion-v2/ciudad/', nombre: 'la República Insular de Orbe' },
   valle: { base: '../mundo/valle/ciudad/', nombre: 'el Valle de Aburrá', campoPos: 'posValle', radio: [340, 440] }
 };
+/* el índice que elegirMundo ya bajó y revisó: el mundo lo usa sin volver a bajarlo (2‑dic: en el valle son 464 KB) */
+const PRECARGA = { base: null, indice: null };
 async function elegirMundo() {
   const isla = document.querySelector('meta[name="run-city-mundo"]')?.content || 'orbe', ranuraIsla = isla === 'orbe' ? '' : isla;
   let id = new URLSearchParams(location.search).get('mundo');
@@ -63,6 +66,7 @@ async function elegirMundo() {
   if (!r.ok) throw Error('No se pudo cargar ' + MUNDOS[id].nombre + ': ' + r.status);
   const i = await r.json();
   if (!Array.isArray(i.sectores) || i.sectores.length === 0 || !Array.isArray(i.limites)) throw Error('Falta parte de ' + MUNDOS[id].nombre);
+  PRECARGA.base = MUNDOS[id].base; PRECARGA.indice = i;
   return id;
 }
 
@@ -104,7 +108,8 @@ async function iniciar() {
   const mundo = new MundoOrbe({ escena, zonas, base: mundoId ? MUNDOS[mundoId].base : '../mundo/orbe/ciudad/', radio: radioMundo, piezas: piezasValle, arteBarrios, tipologias });
   /* el detalle lejano según la calidad: el decorado hasta 140 m del sector en media y 70 en baja (en alta, todo), y la sombra solo de los sectores a menos de su alcance */
   mundo.decoradoHasta = calidad === 'alta' ? Infinity : calidad === 'media' ? 140 : 70; mundo.sombraHasta = lado + 60;
-  const indice = await mundo.iniciar();
+  const previo = PRECARGA.base === mundo.base ? PRECARGA.indice : null; PRECARGA.indice = null;
+  const indice = await mundo.iniciar(previo);
   // Optativo hasta medir el presupuesto de Orbe II; no duplicar el ambiente por defecto.
   /* la gente del valle (pedido del autor del 1‑dic: «el juego sigue sin muchos NPCs y las ciudades ... casi vacías»; sin la capa de
      cine no había peatones): en el valle andan los peatones y los perros por defecto, sin la luz ni el cielo de cine (que pesan:
@@ -133,7 +138,8 @@ async function iniciar() {
   const vida = new Vida({ escena, mundo, calidad });
   const trenes = new Trenes({ escena, mundo });
   const cabinas = new Cabinas({ escena, mundo });   /* 2‑dic: las cabinas de los cables del valle (solo si el mundo trae cables.json) */
-  const paseo = new PaseoCable({ cabinas });   /* 2‑dic: tomar el cable es ir en la cabina, viendo el valle */
+  /* 2‑dic: tomar el cable es ir en la cabina, y el Metro o el tranvía, en el tren, viendo el valle; `paseo` es el que esté activo */
+  const paseoCable = new PaseoCable({ cabinas }), paseoRiel = new PaseoRiel({ mundo, trenes }); let paseo = paseoCable;
   const saludo = { t: 0, ya: new Set() };   /* las personas que ya saludaron */   /* 1‑dic: los trenes sobre el viaducto del valle (solo si el mundo trae rieles) */
   const vegetacion = new Vegetacion({ escena, mundo, calidad });   /* el pasto y las flores en 3D alrededor del repartidor */
   const parquesCerca = (x, z, r) => { const out = []; for (const sd of mundo.datos.values()) for (const h of sd.hitos) if (h.tipo === 'parque' && h.posicion && Math.hypot(h.posicion[0] - x, h.posicion[1] - z) < r) out.push(h); return out.sort((a, b) => Math.hypot(a.posicion[0] - x, a.posicion[1] - z) - Math.hypot(b.posicion[0] - x, b.posicion[1] - z)); };
@@ -387,9 +393,11 @@ async function iniciar() {
   };
   const tomarMetro = async (est, elegido = null) => {
     const dest = elegido || valle.siguiente(est); if (!dest || enMetro || viajando) return;
-    /* el cable (2‑dic): el paseo en la cabina hasta la estación siguiente; al llegar (o al bajarse), a la calle de la estación */
-    if (dest.cable && paseo.iniciar(est, dest, camara3)) {
-      enMetro = true; hud.avisar('🚡 ' + est.nombre + ' → ' + dest.nombre + ': disfruta la vista');
+    /* el paseo (2‑dic): en la cabina del cable o en el tren del Metro o del tranvía hasta la estación siguiente; al llegar (o al
+       bajarse), a la calle de la estación. Si no hay por dónde (una línea sin rieles en el valle), el salto de siempre */
+    const quien = dest.cable ? paseoCable : paseoRiel;
+    if (quien.iniciar(est, dest, camara3)) {
+      paseo = quien; enMetro = true; hud.avisar((dest.cable ? '🚡 ' : dest.linea === 'T' ? '🚋 ' : '🚇 ') + est.nombre + ' → ' + dest.nombre + ': disfruta la vista');
       paseo.alTerminar = async () => {
         let llego = false;
         try { let [x, z] = dest.posicion; await mundo.asegurar(x, z); const c = mundo.calleCercana(x, z, 150); if (c) [x, z] = c; llego = await saltar(x, z); }
@@ -513,12 +521,12 @@ async function iniciar() {
     dibujar(alfa, dtReal) {
       const ahora = performance.now();
       cuadros++; if (ahora - fpsT > 1000) { fps = cuadros * 1000 / (ahora - fpsT); cuadros = 0; fpsT = ahora; }
-      if (paseo.activo) paseo.paso(Math.min(dtReal, 0.25));
+      if (paseo.activo) paseo.paso(pausado ? 0 : Math.min(dtReal, 0.25));   /* con la pausa abierta, el paseo espera */
       const p = paseo.activo ? paseo.punto() : carrera.activa ? carrera.dibujar(alfa, dtReal) : jugador.dibujar(alfa, dtReal);
       if (++pasosCamara % 8 === 0) { colisiones.length = 0; colisiones.push(...mundo.cajasCerca(p.x, p.z, 60)); }
       /* en la portada la cámara gira despacio alrededor del Kilómetro Cero (una postal de fondo); en el Modo Postal, a mano */
       if (paseo.activo) paseo.camara(camara3);   /* en el cable: la vista desde la cabina */
-      else if (s5) { camara.obstaculosDe(mundo); if (enPortada) camara.orbitarManual(Math.min(dtReal, 0.05) * 0.08, 0); if (postal || enPortada) camara.paso(Math.min(dtReal, 0.05), jugador.e); camara.dibujar(alfa); }
+      else if (s5) { camara.obstaculosDe(mundo, jugador.e); if (enPortada) camara.orbitarManual(Math.min(dtReal, 0.05) * 0.08, 0); if (postal || enPortada) camara.paso(Math.min(dtReal, 0.05), jugador.e); camara.dibujar(alfa); }
       else if (!carrera.activa) {
         camara.actualizar(Math.min(dtReal, 0.05), jugador.objetivo(p));
         /* § 5 panorámica: la cámara del motor llega a 46 m como máximo; el juego alarga su brazo según el acercamiento

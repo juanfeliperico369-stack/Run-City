@@ -62,6 +62,8 @@ export class Trenes {
       }
       const c = this._en(l, T.s, 1.9 * T.sentido);
       if (Math.hypot(c.x - p.x, c.z - p.z) > RADIO) continue;
+      /* el paseo en Metro (paseo-riel.js): un tren que pasa junto a la cabina del paseo no se dibuja (iría por dentro de la vista) */
+      if (this.ocultar && Math.hypot(c.x - this.ocultar.x, c.z - this.ocultar.z) < 30 + COCHES * (COCHE + HUECO)) continue;
       for (let k = 0; k < COCHES; k++) {
         const sk = T.s - T.sentido * (k * (COCHE + HUECO)), q = this._en(l, sk, 1.9 * T.sentido);
         const y = this.mundo.altura(q.x, q.z); if (!y) continue;   // un sector sin cargar: ese coche no se dibuja

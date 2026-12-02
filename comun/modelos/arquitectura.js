@@ -73,10 +73,16 @@ export function armarEdificio(B, o, op, D = B) {
   let T = B;
   /* el orden de los vértices sigue a la normal declarada: el material es de dos caras y Three.js voltea la normal de la
      cara de atrás (una cara al revés se veía oscura, iluminada desde abajo con el color de rebote del suelo) */
+  /* (2‑dic) los tres vértices de una vez, sin arreglos de paso: antes cada triángulo armaba cuatro arreglos pequeños, y un sector
+     denso del valle tiene más de cien mil triángulos (la basura que deja hace tirones en el celular). Sale lo mismo, en el mismo orden */
   const tri = (p, q, r, nn, col, l = LISO, uvs = null) => {
     const ux = q[0] - p[0], uy = q[1] - p[1], uz = q[2] - p[2], vx = r[0] - p[0], vy = r[1] - p[1], vz = r[2] - p[2];
-    if ((uy * vz - uz * vy) * nn[0] + (uz * vx - ux * vz) * nn[1] + (ux * vy - uy * vx) * nn[2] < 0) { [q, r] = [r, q]; if (uvs) uvs = [uvs[0], uvs[2], uvs[1]]; }
-    for (let k = 0; k < 3; k++) { const v = [p, q, r][k]; T.pos.push(v[0], v[1], v[2]); T.nor.push(nn[0], nn[1], nn[2]); T.col.push(col[0], col[1], col[2]); T.uv.push(uvs ? uvs[k][0] : 0.01, uvs ? uvs[k][1] : 0.99); T.liso.push(l[0], l[1]); }
+    if ((uy * vz - uz * vy) * nn[0] + (uz * vx - ux * vz) * nn[1] + (ux * vy - uy * vx) * nn[2] < 0) { const t = q; q = r; r = t; if (uvs) uvs = [uvs[0], uvs[2], uvs[1]]; }
+    T.pos.push(p[0], p[1], p[2], q[0], q[1], q[2], r[0], r[1], r[2]);
+    T.nor.push(nn[0], nn[1], nn[2], nn[0], nn[1], nn[2], nn[0], nn[1], nn[2]);
+    T.col.push(col[0], col[1], col[2], col[0], col[1], col[2], col[0], col[1], col[2]);
+    if (uvs) T.uv.push(uvs[0][0], uvs[0][1], uvs[1][0], uvs[1][1], uvs[2][0], uvs[2][1]); else T.uv.push(0.01, 0.99, 0.01, 0.99, 0.01, 0.99);
+    T.liso.push(l[0], l[1], l[0], l[1], l[0], l[1]);
   };
   const quad = (p0, p1, p2, p3, nn, col, l = LISO, uvs = null) => { tri(p0, p1, p2, nn, col, l, uvs && [uvs[0], uvs[1], uvs[2]]); tri(p0, p2, p3, nn, col, l, uvs && [uvs[0], uvs[2], uvs[3]]); };
   const normalDe = (p, q, r) => { const ux = q[0] - p[0], uy = q[1] - p[1], uz = q[2] - p[2], vx = r[0] - p[0], vy = r[1] - p[1], vz = r[2] - p[2]; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const L = Math.hypot(nx, ny, nz) || 1; if (ny < 0) { nx = -nx; ny = -ny; nz = -nz; } return [nx / L, ny / L, nz / L]; };
