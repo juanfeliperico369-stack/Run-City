@@ -38,7 +38,8 @@ ok(len(rutas) > 0, 'no hay sectores')
 errores = validar(rutas)
 ok(not errores, 'el validador de sectores: ' + '; '.join(errores[:8]))
 
-S = {p.stem: json.loads(p.read_text(encoding='utf-8')) for p in rutas}
+from sector_formato import decodificar, normalizar_indice   # noqa: E402  el formato 2 (2‑dic)
+S = {p.stem: decodificar(json.loads(p.read_text(encoding='utf-8'))) for p in rutas}
 pesos = {k: p.stat().st_size for k, p in zip(S, rutas)}
 ok(max(pesos.values()) <= 200_000, f'un sector pasa de 200 KB: {max(pesos, key=pesos.get)} ({max(pesos.values())} B)')
 
@@ -126,7 +127,7 @@ if hitos:
     ok(not sin, f'hitos sin huella: {sin}')
 
 # lo que necesitan el juego y la escena: el índice, sin huecos al cargar
-I = json.loads((carpeta / 'indice.json').read_text(encoding='utf-8')); cat = {e['id']: e for e in I['sectores']}
+I = normalizar_indice(json.loads((carpeta / 'indice.json').read_text(encoding='utf-8'))); cat = {e['id']: e for e in I['sectores']}
 ok(set(cat) == set(S), 'el índice no trae los mismos sectores que la carpeta')
 dueno = {n['id']: k for k, s in S.items() for n in s['nodos']}
 huecos = [f'{k}→{t["id"]}' for k, s in S.items() for t in s['tramos'] for e in ('desde', 'hasta') if dueno.get(t[e]) not in {k, *cat.get(k, {}).get('dependencias', [])}]

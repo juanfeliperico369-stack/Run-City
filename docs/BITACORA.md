@@ -2,6 +2,30 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 2-dic-2026 · 0.18.0 «El valle liviano» · el Claude central (el formato 2 de los sectores, lo que pidió el autor)
+- **El pedido:** el autor aprobó el formato compacto de los sectores para que el APK y el repositorio no crezcan tanto con cada tanda.
+- **Antes de cambiar, se midió:** sobre 300 sectores al azar, quitar la procedencia repetida no ahorraba casi nada comprimido (99 %). Lo que pesa es la entropía de las coordenadas. Por eso el formato 2 guarda enteros relativos al sector y diferencias:
+  - **las huellas,** al decímetro (`huella_dm`). Las que no aguantan el redondeo van al centímetro (`huella_cm`): son 3 444 de 475 878, el 0,7 %, las que se cruzarían, repetirían un vértice, dejarían un lado degenerado para `orbe.py` o cambiarían de área. Ninguna se mueve más de 7 cm;
+  - **los puntos de las vías,** al centímetro y sin pérdida (`p_cm`): los extremos caen exactos en sus nodos, como exige `orbe.py` (1e‑8);
+  - **el relieve,** al centímetro y sin pérdida (`alturas_cm`): las costuras siguen iguales;
+  - **el índice compacto:** cada sector va como `{id, dependencias}`, y la url y el centro salen del id. Pasa de 545 a 409 KB, lejos del tope de 1 MB.
+- **Dónde:**
+  - `mundo/tuberia/sector_formato.py` (con `--convertir` y `--volver`) y su espejo `comun/sector-formato.js`;
+  - el sector sigue en `version: 1`, la del contrato de `orbe.py`, con la marca `formato: 2`;
+  - **lo escribe** `craquear.py`;
+  - **lo desarman al leer:** el juego (`mundo.js`), el GPS, `hitos-valle.mjs`, el armado, `validar.py`, `orbe.py`, `empaquetar.py`, `red_gps.py`, `auditar_x1.py` y las pruebas que leen sectores (`acto1.mjs` y `pruebas/techos.mjs`);
+  - los campos cambiaron de nombre a propósito: un lector que no lo desarme falla a la vista.
+- **El resultado** (el valle urbano, 3 064 sectores, convertido sin recraquear):
+  - **en crudo,** de 165,9 a 125,8 MB;
+  - **comprimido** (lo que pesan el APK, la web y git), de 36,3 a 25,9 MB, el 71 %;
+  - **el armado,** de 167,8 a 129,4 MB;
+  - la red del GPS sale idéntica, y los hitos se mueven 14 cm a lo más.
+- **Qué se probó:**
+  - el validador de sectores sin errores y `validar.py` en verde;
+  - `hitos-valle.mjs --comprobar`, `pruebas/techos.mjs` (199 010 huellas reales cubiertas), `test_sectores.py`, `test_empaquetar.py`, `valle-arte-f3.mjs`, `acto1.mjs` y `todo.mjs --sin-navegador`;
+  - en el navegador: `techos.mjs`, `ruta1.mjs` y `valle.mjs`.
+- **Lo que se corrigió en el camino:** las 3 444 huellas que no aguantan el decímetro. La primera vez se vio en `pruebas/techos.mjs`, un techo que no cubría su huella; luego en `orbe.py`, dos sectores con lados degenerados.
+
 ## 2-dic-2026 · 0.17.0 «Itagüí, Envigado y Sabaneta» · el Claude central (la ruta 2b, tanda 7)
 - **La tanda 7 del valle**, el segundo tramo del sur (`--zona valle_t7` = `valle_t6` + `CAJA_T7`): Itagüí, Envigado y Sabaneta, de Ditaires a la Loma del Escobero.
   - El mundo pasa de 2 614 a 3 064 sectores (165,9 MB; el más pesado, de 182 KB) y de 407 200 a 475 878 edificios, con 212 019 lotes que llevan su tipología.

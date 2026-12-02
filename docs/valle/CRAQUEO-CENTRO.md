@@ -26,6 +26,22 @@
    python3 -B mundo/tuberia/valle/validar.py
    ```
 
+## El formato de los sectores (formato 2, desde la 0.18.0)
+Los sectores del valle se escriben en el formato 2 (`mundo/tuberia/sector_formato.py` y su espejo `comun/sector-formato.js`). El sector sigue en `version: 1`, la del contrato de `orbe.py`, y lleva además `formato: 2`:
+- **las huellas** van en `huella_dm`: enteros en decímetros desde el origen del sector, el primer punto entero y los demás como diferencias. Las que no aguantan el decímetro (el 0,7 %: se cruzarían, repetirían un vértice o cambiarían de área) van en `huella_cm`, al centímetro;
+- **los puntos de las vías** van en `p_cm`, al centímetro y sin pérdida: los extremos caen exactos en sus nodos;
+- **el relieve** va en `alturas_cm`, la primera en centímetros y las demás como diferencias, sin pérdida: las costuras siguen iguales.
+
+**El índice compacto:** cada sector trae solo `{id, dependencias}`, y la url y el centro salen del id.
+
+Cada lector desarma el sector y el índice al leerlos y trabaja con la forma de siempre:
+- el juego (`mundo.js`) y el GPS;
+- `hitos-valle.mjs` y el armado;
+- `validar.py`, `orbe.py` y `empaquetar.py`;
+- `red_gps.py` y `auditar_x1.py`.
+
+**Por qué:** el valle urbano bajó de 165,9 a 125,8 MB en crudo, y comprimido (lo que pesan el APK y la web) a cerca del 71 %. Para pasar una carpeta, sin recraquear: `python3 mundo/tuberia/sector_formato.py --convertir <carpeta>` (y `--volver` para regresarla).
+
 ## La zona: un conjunto de celdas de 250 m
 - **La zona `llegada`** junta tres piezas:
   - la caja del Centro;

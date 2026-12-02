@@ -17,10 +17,11 @@ import { fileURLToPath } from 'node:url';
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const MUNDO = join(RAIZ, 'mundo/valle/ciudad/'), SALIDA = join(RAIZ, 'contenido/run-city/hitos-valle.json');
 const leer = f => JSON.parse(readFileSync(f, 'utf8'));
-const indice = leer(MUNDO + 'indice.json'), arte = leer(join(RAIZ, 'contenido/run-city/arte-barrios-valle.json'));
+import { decodificar, normalizarIndice } from '../comun/sector-formato.js';   // el valle en formato 2 (2‑dic)
+const indice = normalizarIndice(leer(MUNDO + 'indice.json')), arte = leer(join(RAIZ, 'contenido/run-city/arte-barrios-valle.json'));
 const T = indice.tamano_m;
 const sectores = new Map();
-for (const s of indice.sectores) { const f = MUNDO + s.id + '.json'; if (existsSync(f)) sectores.set(s.id, leer(f)); }
+for (const s of indice.sectores) { const f = MUNDO + s.id + '.json'; if (existsSync(f)) sectores.set(s.id, decodificar(leer(f))); }
 const idDe = (x, z) => 'V' + Math.floor(x / T) + '_' + Math.floor(z / T);
 for (const [id, s] of sectores) if (idDe(s.origen[0] + 1, s.origen[1] + 1) !== id) throw Error('El sector ' + id + ' no está donde dice su nombre');
 

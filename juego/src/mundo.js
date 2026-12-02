@@ -16,6 +16,7 @@ import { HITOS } from '../../comun/modelos/hitos.js';
 import { texturaFachada, texturaSuelo } from './texturas.js';
 import { armarEdificio } from '../../comun/modelos/arquitectura.js';
 import { indexarSectores } from './indice-sectores.js';
+import { decodificar, normalizarIndice } from '../../comun/sector-formato.js';   // el valle en formato 2 (2‑dic)
 import { RegistroSectorial, dependenciasDirectas, nodosDisponibles } from './registro-sectorial.js';
 
 const Zs = z => -z;
@@ -257,7 +258,7 @@ export class MundoOrbe {
     this.stats = { construidos: 0, triangulos: 0, ms: 0 };
   }
   async iniciar() {
-    const r = await fetch(this.base + 'indice.json'); if (!r.ok) throw Error('Índice de Orbe: '+r.status); this.indice = await r.json();
+    const r = await fetch(this.base + 'indice.json'); if (!r.ok) throw Error('Índice de Orbe: '+r.status); this.indice = normalizarIndice(await r.json());
     this.barrios = this.indice.barrios || [];
     this.idx = indexarSectores(this.indice, this.indice.tamano_m || ANCHO_SECTOR);   // los sectores del índice, sin suponer 6 × 4 (Orbe II)
     this.denso = this.indice.tipo === 'valle';                 // la ciudad real del valle (F3): menos detalle por edificio
@@ -579,7 +580,7 @@ export class MundoOrbe {
     this._promesas = this._promesas || {};
     this.pendientes.add(id);
     const url=this.idx.porId.get(id)?.url; if (!url) {this.pendientes.delete(id);return Promise.reject(Error('Sector desconocido: '+id));}
-    return (this._promesas[id] = fetch(this.base + url).then(r => {if(!r.ok)throw Error('Sector '+id+': '+r.status);return r.json();}).then(s => {if(s.id!==id||!Array.isArray(s.nodos)||!Array.isArray(s.tramos))throw Error('Sector inválido: '+id); this.datos.set(id,s); for(const n of s.nodos)this.nodos.set(n.id,n); this._reintentos.delete(id);return s;}).finally(()=>{this.pendientes.delete(id);delete this._promesas[id];}));
+    return (this._promesas[id] = fetch(this.base + url).then(r => {if(!r.ok)throw Error('Sector '+id+': '+r.status);return r.json();}).then(s => {s=decodificar(s);if(s.id!==id||!Array.isArray(s.nodos)||!Array.isArray(s.tramos))throw Error('Sector inválido: '+id); this.datos.set(id,s); for(const n of s.nodos)this.nodos.set(n.id,n); this._reintentos.delete(id);return s;}).finally(()=>{this.pendientes.delete(id);delete this._promesas[id];}));
   }
   _liberar(id) {
     const g = this.sectores.get(id); if (!g) return;

@@ -15,6 +15,9 @@ from pathlib import Path
 
 from shapely.geometry import LineString
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from sector_formato import decodificar   # noqa: E402  el formato 2 (2‑dic)
+
 ARCHIVO = 'red-gps.json'
 
 
@@ -31,7 +34,7 @@ def armar(carpeta):
         return out if len(out) >= 4 else out + [0, 0]   # al menos dos puntos: una vía de menos de 1 m sigue uniendo sus nodos
     crudas = []
     for f in sorted(carpeta.glob('V*.json')):
-        s = json.loads(f.read_text(encoding='utf-8'))
+        s = decodificar(json.loads(f.read_text(encoding='utf-8')))
         for t in s.get('tramos', []):
             if t.get('red') != 'vial' or t['id'] in vistos or len(t['puntos']) < 2: continue
             vistos.add(t['id']); crudas.append(t)

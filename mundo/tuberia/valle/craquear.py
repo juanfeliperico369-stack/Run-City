@@ -193,6 +193,7 @@ def pisos_estimados(ident, area, bioma):
 TIPOS = {1: ('vial', 'local', 1.3), 2: ('vial', 'avenida', 1.3), 3: ('vial', 'carretera', 1.3), 4: ('vial', 'local', 1.3),
          5: ('ciclovia', 'troncal', 0.3), 6: ('vial', 'peatonal', 0.3)}
 PRIORIDAD = {3: 6, 2: 5, 4: 4, 1: 3, 6: 2, 5: 1}   # si dos vías comparten un trozo, gana la mayor
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent)); import sector_formato   # noqa: E402  el formato 2 de los sectores (2‑dic)
 from aeropuerto import TIPOS_AEROPUERTO, PRIORIDAD_AEROPUERTO   # noqa: E402  la pista, el rodaje y la plataforma (ruta 2a)
 TIPOS.update(TIPOS_AEROPUERTO); PRIORIDAD.update(PRIORIDAD_AEROPUERTO)
 FUENTE = ('Motor del Valle (BicicletasUno/motor-valle): © colaboradores de OpenStreetMap (ODbL), vía Overture Maps Foundation; '
@@ -895,10 +896,10 @@ def main():
                       'fuente': FUENTE, 'nodos': s['nodos'], 'tramos': s['tramos'], 'objetos': s['objetos'], 'hitos': s['hitos'], 'agua': s['agua'],
                       'relieve': {'nx': n_r, 'nz': n_r, 'alturas_m': rejillas[k][2],
                                   'fuente': 'SRTM (NASA, AWS Terrain Tiles); en la ciudad, interpolado de la rasante del Motor del Valle (las vías van a ras de piso) e igualado a ella bajo las vías de la capa 0'}}
-            texto = json.dumps(sector, ensure_ascii=False, separators=(',', ':'))
+            texto = json.dumps(sector_formato.codificar(sector), ensure_ascii=False, separators=(',', ':'))   # formato 2: un 29 % menos comprimido
             (sal / f'{k}.json').write_text(texto, encoding='utf-8'); pesos.append(len(texto.encode('utf-8')))
             indice['sectores'].append({'id': k, 'x': ox + TAM / 2, 'z': oz + TAM / 2, 'url': f'{k}.json', 'dependencias': deps.get(k, [])})
-    (sal / 'indice.json').write_text(json.dumps(indice, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')   # compacto: el juego lo baja al empezar
+    (sal / 'indice.json').write_text(json.dumps(sector_formato.compactar_indice(indice), ensure_ascii=False, separators=(',', ':')), encoding='utf-8')   # compacto: el juego lo baja al empezar
     alt = defaultdict(int)
     for o in objetos: alt[o['altura_fuente']] += 1
     resumen = {'zona': a.zona, 'caja': list(caja), 'celdas': len(celdas), 'sectores': len(pesos), 'puertas': [pu['id'] for pu in puertas],
