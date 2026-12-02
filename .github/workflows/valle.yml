@@ -1,10 +1,10 @@
 name: F3 · el valle craqueado
 on:
   pull_request:
-    paths: ['mundo/valle/**','mundo/tuberia/valle/**','mundo/tuberia/orbe.py','.github/workflows/valle.yml']
+    paths: ['mundo/valle/**','mundo/tuberia/valle/**','mundo/tuberia/orbe.py','herramientas/cables-valle.mjs','pruebas/cables-valle.mjs','juego/src/cabinas.js','.github/workflows/valle.yml']
   push:
     branches: ['main']
-    paths: ['mundo/valle/**','mundo/tuberia/valle/**','mundo/tuberia/orbe.py','.github/workflows/valle.yml']
+    paths: ['mundo/valle/**','mundo/tuberia/valle/**','mundo/tuberia/orbe.py','herramientas/cables-valle.mjs','pruebas/cables-valle.mjs','juego/src/cabinas.js','.github/workflows/valle.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,7 +13,7 @@ jobs:
   # sobre el río, nada flotando, las costuras del relieve, el peso, el norte en +z y los hitos de la ficha del Centro
   centro:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -21,3 +21,5 @@ jobs:
       - run: pip install --quiet shapely numpy
       - name: El Centro (88 sectores de 250 m)
         run: python3 -B mundo/tuberia/valle/validar.py mundo/valle/ciudad
+      - name: Los cables del valle (las líneas, los vanos sobre el relieve y el lazo de las cabinas)
+        run: node pruebas/cables-valle.mjs
