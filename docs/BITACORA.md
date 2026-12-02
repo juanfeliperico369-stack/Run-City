@@ -2,6 +2,35 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 2-dic-2026 · § 2c: el trabajo de Eón (#54, #53 y #57), traído a mano · el Claude central
+- **De dónde sale:** los PR #53, #54 y #57 de Eón chocaban con `main` y no se puede subir a sus ramas, así que se traen a mano, con su autoría en los archivos.
+- **#54, la auditoría X‑1 de las componentes ciclistas** (de Eón): `mundo/tuberia/valle/comparar_x1.py`, `.github/workflows/f3-x1-fuentes.yml` y `docs/valle/X1-COMPONENTES-EON.md`, tal cual.
+  - Compara la red publicada con todas las componentes de la fuente antes del filtro, por la firma geométrica y no por los ids.
+  - En local, con el Centro reconstruido: ningún tramo publicado sin equivalente (4,28 km publicados de 10,65 km en la fuente).
+- **#53, los viajes que no dejan la partida a medias** (la idea y la primera versión son de Eón). Se adaptó al juego de hoy:
+  - **el vuelo a otro mundo** (la puerta y el viaje del mapa, `vuelo-persistente.js`):
+    - antes de salir, se comprueba que el destino esté, con GET, que el trabajador de servicio sirve sin conexión;
+    - se guarda el viaje pendiente, con el mundo de origen;
+    - al llegar, ya con el mundo armado, se confirma;
+    - si el destino no carga, la pantalla del fallo ofrece «Regresar al origen» y la partida queda intacta;
+    - si no responde antes de salir, no se sale y se avisa;
+    - la versión de Eón solo conocía «orbe» y «valle». Ahora sirve para cualquier isla del paquete (Orbe II), con su ranura, y un pendiente en un tercer mundo se descarta, para que nunca quede atascado;
+  - **el Metro y el bus del aeropuerto:** si el lugar de llegada no carga, el repartidor se queda donde estaba y el juego no queda en pausa (`saltar`), y el sentido del Metro solo avanza si se llegó;
+  - **las Hojas:** se cuentan por lo que de verdad rodó la bici (`distanciaRodada`), no por la velocidad, así que un bloqueo o un salto no dan Hojas;
+  - el guardado suma `vuelo` y `vueloSecuencia`. Un guardado viejo funciona igual.
+- **Qué se probó:**
+  - `vuelo-persistente.mjs` (nueva en `todo.mjs`): se confirma al llegar, se cancela al volver, se descarta en otro mundo y no se duplica;
+  - `vuelo-fallo.mjs` (nueva en `todo.mjs`, en el navegador y con toques), en sus dos casos:
+    - un HTTP 503 real después de salir, y «Regresar al origen» deja la partida intacta;
+    - un 503 antes de salir, y no se sale, se avisa y el juego no queda en pausa;
+  - `viajes.mjs` (Orbe → el aeropuerto de Rionegro → el bus al Alto → Orbe), que ahora comprueba que cada viaje quedó confirmado.
+- **#57, los modelos «hero» de Eón** (`comun/modelos/hitos-valle.js`):
+  - **el Estadio Atanasio Girardot**, en su variante histórica, va sobre su huella real de 193 × 214 m: es hito del craqueo (`HITOS_VALLE`), con su lugar en `arte-barrios-valle.json`, y `hitos-valle.mjs` le pone el modelo (ya son 9 edificios con modelo propio);
+  - **la Torre de la Aguja mide 175 m**, su altura oficial (Alcaldía de Medellín), y no 150. Sigue con el modelo de Gemini (#49) y con su nombre del juego: el #57 la cambiaba por «Edificio Coltejer», que es una marca;
+  - el Edificio Inteligente del Río y la torre alterna de 175 m quedan en el archivo, sin ubicar ni usar: la huella de cerca del Edificio Inteligente no tiene su tamaño, y la torre alterna se elige viéndola junto a la de Gemini;
+  - **gracias a los ids estables, recraquear el valle entero cambió solo los dos sectores tocados** (V48_106 y V59_103), más el resumen. En el juego, con `?depurar`, cada uno trae su modelo puesto.
+- **Falta, de Eón:** las animaciones, las partículas y la avioneta.
+
 ## 2-dic-2026 · 0.12.0 «El norte del río» · el Claude central (la ruta 2b, tanda 2; el río que se ve; los ids estables)
 - **La tanda 2 del valle** (`--zona valle_t2` = `valle_t1` + `CAJA_T2`): el norte del río, del Hospital y la Universidad a Acevedo, con Castilla, Aranjuez bajo, Moravia, el Parque Norte, el Jardín Botánico y Pilarica.
   - El mundo pasa de 1 004 a 1 384 sectores (67,9 MB; el más pesado, de 173 KB) y de 88 271 a 188 446 edificios: 109 590 reales y 78 856 de relleno, cada lote con su tipología.

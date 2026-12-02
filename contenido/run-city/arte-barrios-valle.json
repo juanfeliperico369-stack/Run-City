@@ -458,6 +458,19 @@
       "oclusion_transparente": false
     },
     {
+      "id": "estadio_atanasio",
+      "modelo": "estadio_atanasio",
+      "nombre": "Estadio Atanasio Girardot",
+      "barrio": "Estadio",
+      "sector_valle": "V48_106",
+      "latlon": [6.2565, -75.59],
+      "valle_canonico_xz": [12172.7, 26703.6],
+      "obb_overture_m": [197.0, 213.0],
+      "dimensiones_m": [197.0, 213.0, 44.0],
+      "oclusion_transparente": false,
+      "nota": "el modelo hero de Eón (#57, comun/modelos/hitos-valle.js), la variante histórica anterior a la modernización de 2026; lo ubicó el Claude central el 2-dic sobre su huella real"
+    },
+    {
       "id": "est_bicis_berrio",
       "modelo": "estacion_bicis",
       "nombre": "Estación Las Bicis · Parque Berrío",

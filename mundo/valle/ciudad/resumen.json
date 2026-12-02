@@ -58,10 +58,10 @@
  },
  "edificios": 188446,
  "altura_de": {
-  "estimada": 108617,
+  "estimada": 108616,
   "pisos": 799,
   "medida": 164,
-  "ficha G-4": 10,
+  "ficha G-4": 11,
   "relleno": 78856
  },
  "hitos": {
@@ -74,6 +74,7 @@
   "palacio_nacional": true,
   "teatro_playa": true,
   "casa_memoria": true,
+  "estadio_atanasio": true,
   "terminal_jmc": true,
   "terminal_eoh": true,
   "parque_cerro_el_volador": false,
@@ -96,7 +97,6 @@
   "parque_parques_del_rio": false,
   "parque_unidad_deportiva_de_castilla": false,
   "parque_parque_lineal_quebrada_la_quintana": false,
-  "parque_estadio_atanasio_girardot": false,
   "parque_parque_de_san_antonio": false,
   "parque_parque_lineal_quebrada_la_malpaso": false,
   "parque_plazoleta_la_alpujarra": false,
@@ -260,5 +260,5 @@
  },
  "rio": 60,
  "peso_max_kb": 172.6,
- "peso_total_kb": 66279.9
+ "peso_total_kb": 66280.7
 }

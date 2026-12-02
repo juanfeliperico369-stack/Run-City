@@ -81,7 +81,7 @@ ir(destino('centro'));
 assert.ok(V.estado().acto.misiones.includes('M-06') && g.paginas === 40 && g.hojas === 5, 'M-06 cumplida con su premio: ' + JSON.stringify([g.paginas, g.hojas]));
 assert.ok(dijo('palmas_06') && dijo('valle_01') && dijo('valle_02'), 'el Señor Lugares en persona y Gómez se presenta');
 assert.equal(paso(), 'las_bicis');
-e.velocidad = 8; for (let i = 0; i < 30; i++) cuadro(0.5, 'bike');   // 120 m en bici
+e.velocidad = 8; for (let i = 0; i < 150; i++) { e.z += i % 2 ? -0.8 : 0.8; cuadro(0.1, 'bike'); }   // 120 m en bici, rodando de verdad (ida y vuelta): las Hojas cuentan lo que se mueve (§ 2c)
 e.velocidad = 0; cuadro();
 assert.equal(paso(), 'bicis_berrio'); assert.equal(g.hojas, 6, 'la primera Hoja de Las Bicis');
 ir(destino('bicis_berrio')); assert.equal(paso(), 'carrera'); assert.ok(dijo('f3_m07_01'));

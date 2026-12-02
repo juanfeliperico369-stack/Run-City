@@ -16,7 +16,7 @@
    ],
    "ancho": 42,
    "fondo": 36.3,
-   "alto": 150
+   "alto": 175
   },
   "e2e6e9cc36be241": {
    "modelo": "palacio_cultura",
@@ -129,6 +129,22 @@
    "ancho": 66,
    "fondo": 29.4,
    "alto": 12
+  },
+  "e23410bbd5bfd4e": {
+   "modelo": "estadio_atanasio",
+   "nombre": "Estadio Atanasio Girardot",
+   "sector": "V48_106",
+   "centro": [
+    12156.9,
+    26736.9
+   ],
+   "frente": [
+    0.208,
+    -0.978
+   ],
+   "ancho": 193,
+   "fondo": 214,
+   "alto": 30
   }
  },
  "piezas": [

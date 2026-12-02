@@ -69,7 +69,17 @@
   - las animaciones de caminar, correr, montar y caer;
   - las partículas por suelo;
   - la avioneta;
-  - sus PR: el #53 en rojo; el #54 y el #57 chocan con `main` (la Torre de la Aguja ya está en la 0.9.0).
+  - **sus PR, traídos a mano por el Claude central el 2‑dic** (no se podían unir tal cual: chocaban con `main` y no se puede subir a sus ramas):
+    - **#54, la auditoría X‑1 de las componentes ciclistas:** `comparar_x1.py` y `f3-x1-fuentes.yml`, tal cual. Probada en local con la tanda 2: ningún tramo publicado sin equivalente en la fuente.
+    - **#53, los viajes que no dejan la partida a medias:** se adaptó al juego de hoy:
+      - el vuelo de la puerta y el del mapa, con las islas, las ranuras y el bus del aeropuerto;
+      - el Metro y el bus, que ya no se quedan en pausa si un sector no carga;
+      - las Hojas, por la distancia rodada de verdad;
+      - `vuelo-persistente.mjs` y `vuelo-fallo.mjs` van en `todo.mjs`.
+    - **#57, los modelos de Eón:**
+      - el Estadio Atanasio Girardot va sobre su huella real, con `hitos-valle.mjs`;
+      - la Torre de la Aguja mide 175 m, sigue con el modelo de Gemini y conserva su nombre del juego (el #57 lo cambiaba por una marca);
+      - falta ubicar el Edificio Inteligente del Río, porque la huella de cerca no es la suya.
 
 ## 3. El prompt para el Claude central de mañana
 ```

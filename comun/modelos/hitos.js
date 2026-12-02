@@ -5,6 +5,7 @@
    Cada uno se arma centrado en el origen: «ancho» va a lo largo de x, «fondo» a lo largo de z, y el frente mira a −z.
    Sin letreros con texto ajeno: lo único que se lee es EMSAY, la editorial del juego. */
 import { Malla } from './malla.js';
+import { atanasio, inteligenteRio } from './hitos-valle.js';
 import { vehiculo, C } from './vehiculos.js';
 
 const { DK, GR, WH } = C;
@@ -551,7 +552,11 @@ export const HITOS = {
     /* ventanal cálido de acceso hacia el Parque Bicentenario */
     m.caja(0, 3.8, -fondo * 0.29, ancho * 0.52, 4.4, 0.25, '#ffe6a8', 0.65);
     return m;
-  }
+  },
+  /* los modelos «hero» de Eón (#57, hitos-valle.js), anclados a su huella real con hitos-valle.mjs: el Estadio Atanasio Girardot
+     (variante histórica) y el Edificio Inteligente del Río (falta ubicarlo) */
+  estadio_atanasio: (ancho, fondo) => atanasio(ancho, fondo),
+  inteligente_rio: (ancho, fondo) => inteligenteRio(ancho, fondo)
 };
 
 
