@@ -21,10 +21,22 @@
    python3 -B mundo/tuberia/valle/craquear.py --motor-valle ../BicicletasUno/motor-valle            # la llegada; --zona centro, solo el Centro
    ```
    Escribe `mundo/valle/ciudad/`: los sectores `V<col>_<fila>.json`, `indice.json` y `resumen.json`.
-3. **La prueba** (también en la CI, `valle.yml`; tarda unos 6 segundos):
+3. **La prueba** (también en la CI, `valle.yml`; con el valle urbano tarda más de 20 min):
    ```sh
    python3 -B mundo/tuberia/valle/validar.py
    ```
+4. **Los rieles y los cables**, después de cada craqueo (traen de El Metro, `MetroZero` clonado al lado de Run-City, lo que va por
+   encima de las calles):
+   ```sh
+   node herramientas/rieles-valle.mjs     # el viaducto de las líneas A y B y el tranvía → rieles.json
+   node herramientas/cables-valle.mjs     # las líneas de cable con sus torres y estaciones → cables.json (desde la 0.19.0)
+   node pruebas/cables-valle.mjs          # los vanos sobre el relieve, el lazo de las cabinas y el viaje en cable
+   ```
+   `cables.json` trae de cada línea sus apoyos en orden (las estaciones y una torre cada 200 m como mucho) con el suelo y la cota
+   del cable: 12 m en las estaciones, 22 m en las torres y nunca a menos de 10 m del suelo en un vano (si no alcanza, se suben las
+   torres o se pone una nueva). Solo van las partes de estación a estación que caen en sectores craqueados. El juego dibuja las
+   torres, las estaciones y los cables dentro de la malla de cada sector (`mundo.js`), mueve las cabinas en una sola malla
+   instanciada (`juego/src/cabinas.js`) y deja tomar el cable como el Metro (`valle.js`).
 
 ## El formato de los sectores (formato 2, desde la 0.18.0)
 Los sectores del valle se escriben en el formato 2 (`mundo/tuberia/sector_formato.py` y su espejo `comun/sector-formato.js`). El sector sigue en `version: 1`, la del contrato de `orbe.py`, y lleva además `formato: 2`:
