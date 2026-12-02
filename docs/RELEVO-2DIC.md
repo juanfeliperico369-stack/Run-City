@@ -52,7 +52,7 @@
 > - la tanda 3 está hecha en la 0.13.0: Bello y Niquía (`--zona valle_t3`, 1 768 sectores y 87,5 MB; sumó 19,6 MB y solo cambió 34 sectores viejos);
 > - **las tandas que siguen:**
 >   - ~~el nororiente~~: hecho en la 0.14.0 (`valle_t4`, 1 922 sectores y 101,4 MB). Le falta el cable K;
->   - el occidente: Robledo, la América y San Javier;
+>   - ~~el occidente~~: hecho en la 0.15.0 (`valle_t5`, 2 210 sectores y 121,9 MB), con la línea B entera;
 >   - el sur: Itagüí, Envigado y Sabaneta.
 >
 >   Las zonas se suman en `ZONAS` sobre la anterior (`valle_t4 = valle_t3 + su caja`). Mide el peso antes de subirla.
@@ -86,6 +86,20 @@
       - el Estadio Atanasio Girardot va sobre su huella real, con `hitos-valle.mjs`;
       - la Torre de la Aguja mide 175 m, sigue con el modelo de Gemini y conserva su nombre del juego (el #57 lo cambiaba por una marca);
       - falta ubicar el Edificio Inteligente del Río, porque la huella de cerca no es la suya.
+
+## 2½. Dónde quedó el 2‑dic por la mañana (el Claude central)
+- **Publicadas:** 0.10.0, 0.11.0 y 0.12.0 «El norte del río» (el río que se ve y los ids estables).
+- **En PR, unas tras otras:**
+  - **#74:** 0.12.1 (el trabajo de Eón: los viajes seguros, la X‑1 y el estadio) y 0.13.0 «Bello y Niquía»;
+  - **la siguiente:** 0.14.0 «El nororiente» y 0.15.0 «El occidente».
+- **Motor City:** el Craqueador con su lámina (#64, unida).
+- **EnCicla y El Metro:** sus actualizaciones por escrito (`docs/ACTUALIZACION-2DIC.md`, unidas).
+- **Lo que sigue en la ruta 2b:**
+  1. el sur en dos tandas: Belén y Guayabal sur; luego Itagüí, Envigado y Sabaneta;
+  2. el norte del valle: Copacabana, Girardota y Barbosa;
+  3. el suroccidente: La Estrella y Caldas;
+  4. el cable K y los otros cables, como piezas aéreas.
+- **Antes de seguir creciendo, para el autor:** el APK va en 23 MB con la 0.12.0 y crece unos 4 a 6 MB por tanda. Un formato de sector más compacto (las coordenadas relativas al sector y la procedencia sin repetir) lo bajaría a la mitad. Es un cambio de formato, así que se le pregunta antes.
 
 ## 3. El prompt para el Claude central de mañana
 ```

@@ -2,6 +2,15 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 2-dic-2026 · 0.15.0 «El occidente» · el Claude central (la ruta 2b, tanda 5)
+- **La tanda 5 del valle** (`--zona valle_t5` = `valle_t4` + `CAJA_T5`): el occidente, de La América y San Javier a Robledo y la Facultad de Minas, con Calasanz y el 20 de Julio en la ladera. Belén queda para el sur.
+  - El mundo pasa de 1 922 a 2 210 sectores (121,9 MB; el más pesado, de 182 KB) y de 290 274 a 352 208 edificios, con 144 281 lotes que llevan su tipología.
+  - La línea B queda entera, con Santa Lucía y San Javier y 5,39 km de rieles.
+- **Con los ids estables:** suma sus 288 sectores (20,5 MB) y cambia solo los del borde.
+- **Qué se probó:**
+  - `validar.py` en verde: 2 210 sectores, 4 184 costuras iguales, 267 hitos, 320 barrios y todo en RCS1;
+  - `hitos-valle.mjs --comprobar` al día.
+
 ## 2-dic-2026 · 0.14.0 «El nororiente» · el Claude central (la ruta 2b, tanda 4)
 - **La tanda 4 del valle** (`--zona valle_t4` = `valle_t3` + `CAJA_T4`): el nororiente, en la ladera oriental de Villa Hermosa a Santo Domingo, con Manrique, Aranjuez alto, Popular y Santa Cruz.
   - El mundo pasa de 1 768 a 1 922 sectores (101,4 MB; el más pesado, de 182 KB) y de 244 992 a 290 274 edificios: 176 037 reales y 114 237 lotes con su tipología.

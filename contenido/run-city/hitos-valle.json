@@ -510,8 +510,40 @@
     26944.9
    ],
    "frente": [
-    -0.864,
-    0.503
+    -0.983,
+    0.184
+   ],
+   "ancho": 22,
+   "fondo": 42
+  },
+  {
+   "id": "metro_metro_b_5",
+   "modelo": "estacion_transporte",
+   "nombre": "Estación Santa Lucía",
+   "sector": "V41_106",
+   "centro": [
+    10388.4,
+    26703.1
+   ],
+   "frente": [
+    -0.992,
+    -0.124
+   ],
+   "ancho": 22,
+   "fondo": 42
+  },
+  {
+   "id": "metro_metro_b_6",
+   "modelo": "estacion_transporte",
+   "nombre": "Estación San Javier",
+   "sector": "V38_106",
+   "centro": [
+    9532.8,
+    26722.1
+   ],
+   "frente": [
+    -1,
+    0.022
    ],
    "ancho": 22,
    "fondo": 42
