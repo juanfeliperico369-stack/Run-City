@@ -17,8 +17,8 @@ jobs:
           python3 -B - "$RUNNER_TEMP/x1/informe-x1.json" <<'PY'
           import json,sys
           x=json.load(open(sys.argv[1])); g=x['centro']
-          # el valle con las tandas 1 a 8 de la ruta 2b (0.19.0: de Copacabana a La Estrella; las tandas 7 y 8 no suman
-          # ciclorrutas): 730 tramos y 41.81 km (con las tandas 1 y 2, 698 tramos y 40,23 km; con la 1, 688 y 39,85 km;
+          # el valle con las tandas 1 a 9 de la ruta 2b (0.20.0: de Copacabana a La Estrella, con el centro oriente; las tandas
+          # 7, 8 y 9 no suman ciclorrutas): 730 tramos y 41.81 km (con las tandas 1 y 2, 698 tramos y 40,23 km; con la 1, 688 y 39,85 km;
           # antes de las tandas, 99 tramos y 4,91 km)
           assert len(g['tramos'])==730 and 41761<g['longitud_m']<41861
           assert len(x['puntos_ciclistas'])==len(x['puntos_control'])==20
