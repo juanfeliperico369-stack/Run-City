@@ -170,6 +170,8 @@ try {
     await p.locator('#b-accion').tap(); await p.waitForFunction(() => !document.getElementById('panel').hidden, null, { timeout: 10000 });
     await p.locator('#panel .viaje', { hasText: 'Línea A → Parque Berrío' }).tap();
     await p.waitForFunction(() => { const e = window.RUN_CITY.estado(), v = window.RUN_CITY.valle(); return v.creditos >= 1 && !e.pausa && !e.paseo?.activo; }, null, { timeout: 150000 });
+    /* el paso del acto avanza en el cuadro siguiente a la llegada (con el salto de antes coincidía por suerte): se espera por el estado */
+    await p.waitForFunction(() => window.RUN_CITY.valle().acto.id !== 'transporte', null, { timeout: 15000 });
     let v = await valle(); assert.equal(v.estacion, 'Parque Berrío'); assert.equal(v.acto.id, 'prado', 'el primer viaje cumple «toma el Metro»; sigue llegar a Prado');
     assert.equal(await p.locator('#b-accion').textContent(), '🚇 Metro a Prado', 'la línea A sigue hacia Prado');
     await p.locator('#b-accion').tap();
