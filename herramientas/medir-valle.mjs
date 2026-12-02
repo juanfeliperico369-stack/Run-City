@@ -5,7 +5,7 @@
      por cuadro (mundo.actualizar: p50, p95 y el peor). Con la 0.21.0: p95 de 33 ms y el peor de 100 ms; antes de armar los
      sectores en varios cuadros, de 390 a 436 y de 570 a 659 ms;
    - memoria: un viaje de Niquía a La Estrella (22 km) en 40 pasos. Cuenta los datos de sectores que guarda el juego, sus nodos
-     y la memoria de JavaScript. Con la 0.21.0, entre 52 y 92 sectores y menos de 100 MB; antes crecía sin tope (542 sectores y
+     y la memoria de JavaScript. Con la 0.21.1, entre 52 y 102 sectores y menos de 110 MB; antes crecía sin tope (542 sectores y
      194 MB al final).
    Uso: node herramientas/medir-valle.mjs tirones|memoria */
 import { createRequire } from 'node:module';

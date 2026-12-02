@@ -1,0 +1,24 @@
+# Los cables, los paseos en Metro y en cable, el valle liviano y fluido · el Claude central (2‑dic, tarde y noche)
+
+- **Publicadas o en camino, en este orden:**
+  - **0.18.0 «El valle liviano»** (#78): el formato 2 de los sectores y el índice compacto. El APK bajó de 42,3 a 38,0 MB;
+  - **0.19.0 «Copacabana, La Estrella y los cables»** (#79): la tanda 8 y los cables J, K y P con sus torres, estaciones y cabinas, que se toman como el Metro;
+  - **0.20.0 «El paseo en cable»** (#80):
+    - la tanda 9 (el centro oriente y la franja de El Poblado alto), con los cables H y M;
+    - el paseo en la cabina, y los cables que ya no atraviesan edificios;
+    - el Transporte Público en el mapa del GPS;
+    - `validar.py`, siete veces más rápido;
+  - **0.21.0 «El valle fluido y el paseo en Metro»** (#81, publicada; APK de 43,8 MB): los sectores se arman en varios cuadros, sin los tirones de 300 a 650 ms con la CPU lenta, más el paseo en Metro y en tranvía y el radar con las líneas;
+  - **0.21.1** (la PR que sigue):
+    - la memoria acotada en los viajes largos (antes crecía sin tope: 194 MB tras 22 km). Lo que `asegurar()` está bajando y armando queda protegido: en el salto del bus, la primera versión soltaba el destino, y `viajes.mjs` lo cazó;
+    - la barra de carga que avanza;
+    - el GPS que lleva a las estaciones;
+    - `herramientas/medir-valle.mjs`.
+- **El valle:** 3 797 sectores, 556 373 edificios y 3 154 km de vías, de Copacabana a La Estrella. Las zonas van hasta `valle_t9` en `craquear.py`.
+- **Antes de tocar el rendimiento, medir:** `node herramientas/medir-valle.mjs tirones` (la ladera de Villa Hermosa con la CPU 4× lenta) y `... memoria` (el viaje de Niquía a La Estrella). La bitácora trae los números de antes y de ahora.
+- **EnCicla y El Metro:** sus adendas § 2.9 y § 2.10 de `docs/ACTUALIZACION-2DIC.md` (unidas): los cables, los paseos y cómo se quitaron los tirones.
+- **Para tener en cuenta:**
+  - la #80 se unió antes de que terminara su prueba larga (terminó en verde). El guion que espera la CI ya mira también las suites de cada flujo y exige el verde dos veces;
+  - el APK de la 0.20.0 pesa 43,8 MB;
+  - el autor pidió, por ahora, optimizar y terminar en vez de seguir craqueando: Girardota, Barbosa y Caldas quedan para después.
+- **Los PR #53, #54 y #57 de Eón siguen abiertos.** Su trabajo ya está en `main` (#74).
