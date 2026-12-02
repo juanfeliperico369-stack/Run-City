@@ -127,7 +127,8 @@ async function iniciar() {
   if (enValle && guardado.llegarAvion) guardado.llegarAvion = false;
   const inicioBase = enValle ? (aeropuerto ? aeropuerto.posicion : indice.inicio.posicion) : prologo.inicio.posicion;
   let inicio = posicionEnIndice(guardado[campoPos], indice) ? guardado[campoPos] : inicioBase;
-  await mundo.asegurar(inicio[0], inicio[1]);
+  const armando = (mundoId ? 'Armando ' + MUNDOS[mundoId].nombre : 'Armando la isla de Orbe') + '…';
+  await mundo.asegurar(inicio[0], inicio[1], f => hud.carga(armando, 0.3 + 0.4 * f));   /* la barra avanza con cada sector bajado y armado */
   /* al llegar de un viaje del mapa a un punto elegido: a la calle más cercana de ese punto */
   if (guardado.viajeLlegada) { const c = mundo.calleCercana(inicio[0], inicio[1], 400); if (c) inicio = c; guardado.viajeLlegada = false; }
   if (mundo.agua(...inicio) && !mundo.superficie(...inicio).puente) { inicio = inicioBase; await mundo.asegurar(...inicio); }
@@ -359,7 +360,9 @@ async function iniciar() {
      haya sector y suelo antes de moverlo; si algo falla, se queda donde estaba y el juego no se queda en pausa */
   const saltar = async (x, z) => {
     const id = mundo.idSector(x, z); if (!id) return false;
-    await mundo.asegurar(x, z); if (!mundo.datos.has(id)) return false;
+    /* con la pantalla de carga a la vista (el bus, «Ir aquí», el salto de siempre), la barra avanza con cada sector */
+    const texto = $('carga').hidden ? null : $('carga-texto').textContent;
+    await mundo.asegurar(x, z, texto == null ? null : f => hud.carga(texto, 0.5 + 0.5 * f)); if (!mundo.datos.has(id)) return false;
     const y = mundo.superficie(x, z).h; if (!Number.isFinite(y)) return false;
     Object.assign(jugador.e, { x, z, y, vy: 0, velocidad: 0, enSuelo: true }); jugador.prev = { ...jugador.e };
     if (s5) camara.colocar(jugador.e);
@@ -446,9 +449,9 @@ async function iniciar() {
     const q = new URLSearchParams(location.search); q.set('mundo', destino); location.search = q.toString();
   };
   gps.irAqui = async (p, nombre) => {
-    if (enMetro) return; enMetro = true; pausar(true); $('carga').hidden = false; hud.carga('🚀 ' + (nombre || 'Al punto del mapa'), 0.5); let llego = false;
+    if (enMetro) return; enMetro = true; pausar(true); $('carga').hidden = false; const texto = '🚀 ' + (nombre || 'Al punto del mapa'); hud.carga(texto, 0.5); let llego = false;
     try {
-      await mundo.asegurar(p[0], p[1]);
+      await mundo.asegurar(p[0], p[1], f => hud.carga(texto, 0.5 + 0.5 * f));   /* la barra avanza con cada sector */
       const c = mundo.calleCercana(p[0], p[1], 300);   /* a la calle más cercana del punto: nunca dentro de un edificio ni en el agua */
       if (c) {
         const [x, z] = mundo.resolver(c[0], c[1], jugador.radio, mundo.superficie(c[0], c[1]).h);

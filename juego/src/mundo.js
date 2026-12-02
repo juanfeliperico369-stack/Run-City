@@ -648,14 +648,21 @@ export class MundoOrbe {
     }
     this.stats.ms = performance.now() - t0;
   }
-  async asegurar(x, zs) {
+  /* los sectores alrededor de [x, z] (520 m), bajados y armados de una vez: al empezar y al llegar de un viaje, sin huecos. Con
+     alAvanzar (2‑dic), dice cuánto va (de 0 a 1, bajar y armar) y deja pintar la barra de carga entre sector y sector */
+  async asegurar(x, zs, alAvanzar = null) {
     const id = this.idSector(x, zs);
     const cerca = this.idx.cerca(x, zs, 520).map(s => s.id);
-    const iniciales=[...new Set([id,...cerca].filter(Boolean))];
-    await Promise.all(dependenciasDirectas(this.idx.porId,iniciales).map(k=>this._pedir(k)));
-    for (const k of iniciales) if (!this.sectores.has(k)) {
-      if (!nodosDisponibles(this.datos.get(k),this.nodos)) throw Error('Sector con nodos viales faltantes: '+k);
-      this._construir(k,true);
+    const iniciales=[...new Set([id,...cerca].filter(Boolean))], suyos = new Set(iniciales), total = iniciales.length * 2;
+    let listos = 0; const avisar = () => { if (alAvanzar) alAvanzar(Math.min(1, listos / total)); };
+    await Promise.all(dependenciasDirectas(this.idx.porId,iniciales).map(k=>this._pedir(k).then(r => { if (suyos.has(k)) { listos++; avisar(); } return r; })));
+    for (const k of iniciales) {
+      if (!this.sectores.has(k)) {
+        if (!nodosDisponibles(this.datos.get(k),this.nodos)) throw Error('Sector con nodos viales faltantes: '+k);
+        this._construir(k,true);
+        if (alAvanzar) await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));   // la barra se pinta
+      }
+      listos++; avisar();
     }
   }
   _pedir(id) {
