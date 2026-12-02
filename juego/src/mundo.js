@@ -238,7 +238,11 @@ export class MundoOrbe {
     this.piezasValle = piezas && piezas.objetos ? piezas : null;
     this.raiz = new THREE.Group(); this.raiz.name = 'Orbe'; escena.add(this.raiz);
     this.sectores = new Map(); this.datos = new Map(); this.pendientes = new Set(); this.colaConstruir = [];
-    this.nodos = new Map(); this.registro = new RegistroSectorial(); this.revisionObs = 0; this.nObs = 0; this._sectorConstruyendo = null; this._reintentos = new Map();
+    this.nodos = new Map(); this.registro = new RegistroSectorial(); this.revisionObs = 0; this.nObs = 0; this._sectorConstruyendo = null; this._reintentos = new Map(); this._purga = 0;
+    /* sube cada vez que entran o salen datos de sectores (2‑dic): el tráfico y la vegetación lo miran en vez de contar los sectores, que
+       ya no solo crecen (se sueltan los lejanos) */
+    this.revisionDatos = 0;
+    this._protegidos = new Map();   // los sectores que asegurar() está bajando y armando: no se sueltan aunque el jugador siga lejos
     const fach = texturaFachada();
     this.mat = {
       terreno: materialSuelo(texturaSuelo()),
@@ -634,6 +638,17 @@ export class MundoOrbe {
       }
     }
     for (const [id, g] of this.sectores) { const e = this.idx.porId.get(id); if (!e || Math.hypot(e.x - x, e.z - zs) > this.radio + this.idx.tamano * 1.4) this._liberar(id); }
+    /* la memoria (2‑dic): los datos de los sectores que quedaron lejos (a más de 1,5 km del radio, sin armar, sin pedir y sin obra) se
+       sueltan, con sus nodos; sus vecinos están igual de lejos, así que ningún sector armado pierde un nodo. Antes se quedaban todos
+       los visitados: tras 22 km de viaje por el valle, 542 sectores y 194 MB de memoria. Una vez cada 60 cuadros */
+    if (++this._purga % 60 === 0) {
+      const lejos = this.radio + 1500;
+      for (const [id, d] of this.datos) {
+        if (this.sectores.has(id) || this.pendientes.has(id) || this._enObra?.id === id || this._protegidos.has(id)) continue;
+        const e = this.idx.porId.get(id); if (e && Math.hypot(e.x - x, e.z - zs) <= lejos) continue;
+        this.datos.delete(id); this.revisionDatos++; for (const n of d.nodos) if (this.nodos.get(n.id) === n) this.nodos.delete(n.id);
+      }
+    }
     /* los detalles de las fachadas: solo en el sector del jugador y los que quedan a menos de 160 m de su borde; los
        fantasmas, a menos de 130 m (la cámara nunca está más lejos del jugador) */
     for (const [id, g] of this.sectores) {
@@ -648,15 +663,28 @@ export class MundoOrbe {
     }
     this.stats.ms = performance.now() - t0;
   }
-  async asegurar(x, zs) {
+  /* los sectores alrededor de [x, z] (520 m), bajados y armados de una vez: al empezar y al llegar de un viaje, sin huecos. Con
+     alAvanzar (2‑dic), dice cuánto va (de 0 a 1, bajar y armar) y deja pintar la barra de carga entre sector y sector */
+  async asegurar(x, zs, alAvanzar = null) {
     const id = this.idSector(x, zs);
     const cerca = this.idx.cerca(x, zs, 520).map(s => s.id);
-    const iniciales=[...new Set([id,...cerca].filter(Boolean))];
-    await Promise.all(dependenciasDirectas(this.idx.porId,iniciales).map(k=>this._pedir(k)));
-    for (const k of iniciales) if (!this.sectores.has(k)) {
-      if (!nodosDisponibles(this.datos.get(k),this.nodos)) throw Error('Sector con nodos viales faltantes: '+k);
-      this._construir(k,true);
-    }
+    const iniciales=[...new Set([id,...cerca].filter(Boolean))], suyos = new Set(iniciales), total = iniciales.length * 2;
+    let listos = 0; const avisar = () => { if (alAvanzar) alAvanzar(Math.min(1, listos / total)); };
+    /* mientras tanto el jugador sigue donde estaba (en un salto de 10 km, el bus del aeropuerto): sin esto, actualizar() soltaría lo que
+       se está bajando para el destino, por lejano, antes de armarlo */
+    const deps = dependenciasDirectas(this.idx.porId,iniciales);
+    for (const k of deps) this._protegidos.set(k, (this._protegidos.get(k) || 0) + 1);
+    try {
+      await Promise.all(deps.map(k=>this._pedir(k).then(r => { if (suyos.has(k)) { listos++; avisar(); } return r; })));
+      for (const k of iniciales) {
+        if (!this.sectores.has(k)) {
+          if (!nodosDisponibles(this.datos.get(k),this.nodos)) throw Error('Sector con nodos viales faltantes: '+k);
+          this._construir(k,true);
+          if (alAvanzar) await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));   // la barra se pinta
+        }
+        listos++; avisar();
+      }
+    } finally { for (const k of deps) { const n = (this._protegidos.get(k) || 1) - 1; if (n > 0) this._protegidos.set(k, n); else this._protegidos.delete(k); } }
   }
   _pedir(id) {
     if (this.datos.has(id)) return Promise.resolve(this.datos.get(id));
@@ -664,7 +692,7 @@ export class MundoOrbe {
     this._promesas = this._promesas || {};
     this.pendientes.add(id);
     const url=this.idx.porId.get(id)?.url; if (!url) {this.pendientes.delete(id);return Promise.reject(Error('Sector desconocido: '+id));}
-    return (this._promesas[id] = fetch(this.base + url).then(r => {if(!r.ok)throw Error('Sector '+id+': '+r.status);return r.json();}).then(s => {s=decodificar(s);if(s.id!==id||!Array.isArray(s.nodos)||!Array.isArray(s.tramos))throw Error('Sector inválido: '+id); this.datos.set(id,s); for(const n of s.nodos)this.nodos.set(n.id,n); this._reintentos.delete(id);return s;}).finally(()=>{this.pendientes.delete(id);delete this._promesas[id];}));
+    return (this._promesas[id] = fetch(this.base + url).then(r => {if(!r.ok)throw Error('Sector '+id+': '+r.status);return r.json();}).then(s => {s=decodificar(s);if(s.id!==id||!Array.isArray(s.nodos)||!Array.isArray(s.tramos))throw Error('Sector inválido: '+id); this.datos.set(id,s); this.revisionDatos++; for(const n of s.nodos)this.nodos.set(n.id,n); this._reintentos.delete(id);return s;}).finally(()=>{this.pendientes.delete(id);delete this._promesas[id];}));
   }
   _liberar(id) {
     const g = this.sectores.get(id); if (!g) return;

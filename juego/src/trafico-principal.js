@@ -47,7 +47,7 @@ export class TraficoPrincipal{
  paso(dt,p,radio=.45){
   if(!this.activo)return;
   this.t+=dt;
-  if(this.cargados!==this.mundo.datos.size){this.cargados=this.mundo.datos.size;ampliarRedRecta(this.red,[...this.mundo.datos.values()]);}
+  const rev=this.mundo.revisionDatos??this.mundo.datos.size;if(this.cargados!==rev){this.cargados=rev;ampliarRedRecta(this.red,[...this.mundo.datos.values()]);}   /* la revisión de los datos (2‑dic): los sectores lejanos ya se sueltan */
   for(const a of this.actual.actores)if(a.terminado){if(!this.fin.has(a.id))this.fin.set(a.id,this.t);if(this.t-this.fin.get(a.id)>2||Math.hypot(a.x-p.x,a.z-p.z)>180){this.sim.quitar(a.id);this.fin.delete(a.id);}}
   this.actual=this.sim.estado();
   if(this.t>=this.proximo){this.proximo=this.t+(this.actual.actores.length<this.tope/2?.45:1.1);if(this.actual.actores.length<this.tope)this._alta(p,radio);}
