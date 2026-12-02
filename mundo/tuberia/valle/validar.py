@@ -91,6 +91,11 @@ for s in S.values():
         if pisa > 2.0: parques_malos.append(f'{h["id"]} pisa {pisa:.0f} m²')
 ok(not parques_malos, f'parques que el juego vestiría sobre una calzada o un edificio: {parques_malos[:5]}')
 ok(not flotan, f'{len(flotan)} edificios flotando: {flotan[:5]}')
+# el relleno con las tipologías de Medellín (rellenar.py, ruta 2b): cada lote trae una tipología que existe, y sus pisos caben en ella
+TIPO = {t['id']: t for t in json.loads((AQUI.parents[2] / 'contenido' / 'run-city' / 'tipologias-medellin.json').read_text(encoding='utf-8'))['tipologias']}
+relleno = [o for s in S.values() for o in s['objetos'] if o.get('altura_fuente') == 'relleno']
+malos_t = [o['id'] for o in relleno if 'tipologia' in o and (o['tipologia'] not in TIPO or not TIPO[o['tipologia']]['pisos'][0] - 1 <= o['pisos'] <= TIPO[o['tipologia']]['pisos'][1])]
+ok(not malos_t, f'{len(malos_t)} lotes del relleno con una tipología que no existe o con pisos fuera de ella: {malos_t[:5]}')
 
 # el norte y el oriente, con los hitos de la ficha
 hitos = {h['id']: h for s in S.values() for h in s['hitos']}
@@ -135,6 +140,6 @@ with tempfile.TemporaryDirectory() as tmp:
 
 if fallas:
     print('✗ el valle craqueado:\n  ' + '\n  '.join(fallas)); sys.exit(1)
-print(f'✓ el valle craqueado: {len(S)} sectores (el más pesado, {max(pesos.values()) // 1024} KB), {costuras} costuras iguales, '
+print(f'✓ el valle craqueado: {len(S)} sectores (el más pesado, {max(pesos.values()) // 1024} KB), {costuras} costuras iguales, {sum(1 for o in relleno if "tipologia" in o)} lotes del relleno con su tipología, '
       f'{edificios} edificios fuera de las calzadas y del río y apoyados en el suelo, la red continua y con nodo en cada cruce, '
       f'el norte en +z y {len(hitos)} hitos (la ficha y los parques); sin huecos al cargar, {len(barrios)} barrios, el inicio, {len(I.get("puertas", []))} puertas y {len(I.get("estaciones", []))} estaciones en la calle, y {rcs1} sectores en RCS1')

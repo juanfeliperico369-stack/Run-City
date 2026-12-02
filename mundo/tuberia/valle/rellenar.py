@@ -14,6 +14,12 @@ conservan las huellas reales y el resto del frente se llena de construcciones, e
     - lo industrial, bodegas de 1 a 3 pisos;
   - nada va en la montaña rural ni en la costa, sobre una calzada con su andén, el río, un parque, una cancha, un colegio, o un
     lugar reservado del juego: las puertas, las escenas, los hitos, los destinos del acto 1 y las piezas de hitos-valle.json.
+Las tipologías de Medellín (contenido/run-city/tipologias-medellin.json, ruta 2b): cada lote toma una de la familia de su zona
+(el Centro → centro, la ladera → ladrillo, lo residencial verde → torres, lo industrial → bodega), elegida por su peso en esa
+familia y entre las que caben en las alturas de la zona. La tipología decide el frente del lote (su área entre el fondo, dentro
+del rango de la zona), el fondo (lo que necesita su área, hasta el de la zona) y los pisos (los suyos, dentro de los de la zona);
+el lote queda marcado con su `tipologia`, y el juego lo viste con ella (colores, teja o azotea, varillas). Las reglas del craqueo
+mandan: la zona pone el rango y la tipología escoge adentro.
 Todo es fijo por la posición (la misma corrida da los mismos bytes) y va marcado `altura_fuente: relleno`, para cambiarlo cuando
 llegue el Catastro. Lo usa craquear.py."""
 import base64, json, math, zlib
@@ -39,6 +45,34 @@ CENTRO = {'La Candelaria', 'Boston', 'Prado', 'Jesús Nazareno', 'El Chagualo', 
 POBLADO = {'El Poblado', 'Altos del Poblado', 'Castropol', 'El Tesoro', 'Lalinde', 'Las Lomas No.1', 'Las Lomas No.2', 'Los Naranjos', 'San Lucas', 'Villa Carlota'}
 INDUSTRIAL = {'Barrio Colombia'}
 RURAL = {'Alto de Las Palmas', 'Suburbano Chacaltaya', 'Suburbano Mirador del Poblado', 'El Peñasco', 'El Escudero'}
+FAMILIA = {'centro': 'centro', 'ladera_ladrillo': 'ladrillo', 'residencial_verde': 'torres', 'industrial_rio': 'bodega'}   # zona → familia de tipologías
+_TIPOLOGIAS = None
+
+
+def tipologias():
+    """las 20 tipologías de Medellín (contenido/run-city/tipologias-medellin.json), o [] si no están"""
+    global _TIPOLOGIAS
+    if _TIPOLOGIAS is None:
+        f = Path(__file__).resolve().parents[3] / 'contenido' / 'run-city' / 'tipologias-medellin.json'
+        _TIPOLOGIAS = json.loads(f.read_text(encoding='utf-8'))['tipologias'] if f.exists() else []
+    return _TIPOLOGIAS
+
+
+def tipologia_del_lote(zona, P, x, z):
+    """la tipología de un lote en (x, z) de esa zona: por su peso en la familia, entre las que caben en los pisos de la zona; con
+    su rango de pisos (el suyo dentro del de la zona), su frente y su fondo. None si no hay tipologías"""
+    fam = FAMILIA.get(zona); lo, hi = P['pisos']
+    cand = [t for t in tipologias() if fam and t['familias'].get(fam) and t['pisos'][0] <= hi and t['pisos'][1] >= lo]
+    if not cand: return None
+    r = azar(x, z, 5) * sum(t['familias'][fam] for t in cand)
+    for t in cand:
+        r -= t['familias'][fam]
+        if r < 0: break
+    f0, f1 = P['frente']; a0, a1 = t['area']
+    area = a0 + azar(x, z, 6) * (min(a1, f1 * P['fondo'] * 1.6) - a0) if a1 > a0 else a0
+    frente = min(f1, max(f0, area / P['fondo']))
+    fondo = min(P['fondo'], max(6.0, area / frente))
+    return {'t': t, 'pisos': (max(lo, t['pisos'][0]), min(hi, t['pisos'][1])), 'frente': frente, 'fondo': fondo}
 
 
 def perfil_de_barrio(nombre):
@@ -130,18 +164,24 @@ def rellenar(forma, tramos, objetos, agua, parques, usos_no, reservas, perfil_en
         if P is PERFIL['ladera_ladrillo'] and g.area > 30000 and sum(r.intersection(g).area for r in cerca) < 0.1 * g.area: continue
         semillas, s = [], 0.0
         while s < L:
-            q = borde.interpolate(s); f0, f1 = P['frente']; w = f0 + azar(q.x, q.y, 1) * (f1 - f0)
+            q = borde.interpolate(s); f0, f1 = P['frente']; tl = tipologia_del_lote(perfil_en(c0.x, c0.y), P, q.x, q.y)
+            w = tl['frente'] * (0.85 + 0.3 * azar(q.x, q.y, 1)) if tl else f0 + azar(q.x, q.y, 1) * (f1 - f0)   # el frente de su tipología
             semillas.append(borde.interpolate(min(L, s + w / 2))); s += w
         adentro = g.buffer(-P['fondo'])
         franja = g.difference(adentro) if not adentro.is_empty else g
-        celdas = list(shapely.voronoi_polygons(MultiPoint(semillas), extend_to=g.envelope.buffer(20)).geoms) if len(semillas) > 2 else [g]
+        celdas = list(shapely.voronoi_polygons(MultiPoint(semillas), extend_to=g.envelope.buffer(20), ordered=True).geoms) if len(semillas) > 2 else [g]   # en el orden de las semillas (la tipología de cada una)
         for k, celda in enumerate(celdas):
             lote = celda.intersection(franja)
             if ocupado is not None: lote = lote.difference(ocupado)
             for p in getattr(lote, 'geoms', [lote]):
                 if p.geom_type != 'Polygon' or p.area < 30 or p.interiors: continue
-                c = p.representative_point(); Q = PERFIL.get(perfil_en(c.x, c.y))
+                c = p.representative_point(); zq = perfil_en(c.x, c.y); Q = PERFIL.get(zq)
                 if not Q: continue
+                sm = semillas[k] if len(semillas) > 2 and k < len(semillas) else c
+                tl = tipologia_del_lote(zq, Q, sm.x, sm.y)
+                if tl and tl['fondo'] < Q['fondo'] - 0.5:   # el fondo de su tipología, desde la calle (el resto queda de patio)
+                    p = p.intersection(g.exterior.buffer(tl['fondo'], quad_segs=2)); p = max(getattr(p, 'geoms', [p]), key=lambda h: h.area) if not p.is_empty else p
+                    if p.is_empty or p.geom_type != 'Polygon' or p.area < 30: continue
                 if not Q['pegadas']:
                     if azar(c.x, c.y, 2) < 0.45: continue   # el jardín entre torres
                     p = p.buffer(-3.0, join_style='mitre')
@@ -161,14 +201,16 @@ def rellenar(forma, tramos, objetos, agua, parques, usos_no, reservas, perfil_en
                     if not q or v != q[-1]: q.append(v)
                 if len(q) > 1 and q[0] == q[-1]: q.pop()
                 if len(q) < 3 or not shapely.Polygon(q).is_valid or shapely.Polygon(q).area < 25: continue
-                lo, hi = Q['pisos']; r = azar(c.x, c.y, 3); pisos = min(hi, lo + int(r ** 1.6 * (hi - lo + 1)))
+                lo, hi = tl['pisos'] if tl else Q['pisos']; r = azar(c.x, c.y, 3); pisos = min(hi, lo + int(r ** 1.6 * (hi - lo + 1)))
                 alto = pisos * 3.0 + 1.0
                 uso = Q.get('uso') or ('casa' if alto <= 7.5 else 'edificio')
+                if tl and tl['t']['remate'] == 'teja' and alto <= 9.5 and shapely.Polygon(q).area <= 350 and not Q.get('uso'): uso = 'casa'
                 ident = f'r{round(c.x)}_{round(c.y)}'
                 while ident in usados: ident += 'b'
                 usados.add(ident)
                 o = {'id': ident, 'huella': [list(v) for v in q], 'altura_m': alto, 'base_m': 0.0, 'uso': uso, 'pisos': pisos,
                      'altura_fuente': 'relleno', 'origen_huella': 'relleno'}
-                if Q.get('varillas') and azar(c.x, c.y, 4) < Q['varillas']: o['remate'] = 'varillas'
+                if tl: o['tipologia'] = tl['t']['id']
+                if Q.get('varillas') and azar(c.x, c.y, 4) < Q['varillas'] and (not tl or tl['t']['remate'] != 'teja'): o['remate'] = 'varillas'
                 nuevos.append(o)
     return nuevos

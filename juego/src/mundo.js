@@ -480,11 +480,14 @@ export class MundoOrbe {
   _aplicarTipologia(o) {
     const b0 = this.barrioEn(...o.huella[0]), arteB = b0 && this.arteBarrios ? this.arteBarrios[b0.nombre] : null;
     const fam = o.uso === 'bodega' ? 'bodega' : b0 && BARRIOS_VERDES.has(b0.nombre) ? 'torres' : (arteB && FAMILIA_MED[arteB.id]) || (b0 && b0.zona === 0 ? 'centro' : 'ladrillo');
-    const tp = tipologia(o, fam, this.tipologias, hash(o.id)); o.tipologia = tp ? tp.t.id : null; if (!tp) return;
-    o._fachada = tp.fachada; o._techo = tp.t.techo;
+    /* el relleno ya trae su tipología del craqueo (rellenar.py, ruta 2b): se respeta y solo se escoge el color de su fachada */
+    const dada = typeof o.tipologia === 'string' ? this.tipologias.tipologias.find(t => t.id === o.tipologia) : null;
+    const tp = dada ? { t: dada, fachada: dada.fachadas[hash(o.id) % dada.fachadas.length] } : tipologia(o, fam, this.tipologias, hash(o.id));
+    o.tipologia = tp ? tp.t.id : null; o._fachada = tp ? tp.fachada : null; if (!tp) return;
+    o._techo = tp.t.techo;
     const A = Math.abs(o.huella.reduce((s, p, i) => { const q = o.huella[(i + 1) % o.huella.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
     if (tp.t.remate === 'teja' && o.altura_m <= 9.5 && A <= 350 && o.uso !== 'bodega') o.uso = 'casa';
-    else if (tp.t.remate === 'varillas' && o.altura_fuente === 'relleno' && !o.remate && (hash(o.id) & 3) === 0) o.remate = 'varillas';
+    else if (!dada && tp.t.remate === 'varillas' && o.altura_fuente === 'relleno' && !o.remate && (hash(o.id) & 3) === 0) o.remate = 'varillas';   // (las varillas del relleno ya las puso el craqueo)
   }
   edificios() { const vistos = new Set(), out = []; for (const l of this.rejObs.values()) for (const o of l) if (!vistos.has(o)) { vistos.add(o); out.push(o); } return out; }
   *_cerca(rej, x, zs, r = 0) { const vistos = new Set(); for (let i = Math.floor((x - r) / 40); i <= Math.floor((x + r) / 40); i++) for (let j = Math.floor((zs - r) / 40); j <= Math.floor((zs + r) / 40); j++) { const l = rej.get(i * 1000 + j); if (l) for (const o of l) if (!vistos.has(o)) { vistos.add(o); yield o; } } }
@@ -695,7 +698,7 @@ export class MundoOrbe {
       const bajoViaducto = o => { if (!ejes.length || o.hito) return false; for (const [a, b] of ejes) { for (const p of o.huella) if (distSeg(p, a, b).d < VIA_ANCHO / 2 + 2) return true; const L = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let d = 0; d <= L; d += 4) { const t = d / L; if (dentroXZ(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, o.huella)) return true; } } return false; };
       for (const o of s.objetos) {
         if (bajoViaducto(o)) continue;
-        if (this.denso && this.tipologias && !o.hito && o.tipologia === undefined) this._aplicarTipologia(o);
+        if (this.denso && this.tipologias && !o.hito && o._fachada === undefined) this._aplicarTipologia(o);
         const caja = [Math.min(...o.huella.map(p => p[0])), Math.min(...o.huella.map(p => p[1])), Math.max(...o.huella.map(p => p[0])), Math.max(...o.huella.map(p => p[1]))];
         this._agregar(this.rejObs, { huella: o.huella, base: o.base_m, alto: o.altura_m, techo: techoPisable(o), caja, id: o.id }, caja[0], caja[1], caja[2], caja[3]);
         if (o.hito && (HITOS[o.id] || this.piezasValle?.objetos[o.id] || o.id.startsWith('molino') || o.id.startsWith('hangar'))) { especiales.push(o); continue; }

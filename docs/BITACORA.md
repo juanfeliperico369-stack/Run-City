@@ -2,6 +2,21 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 2-dic-2026 · Las tipologías de Medellín en el relleno de las manzanas (ruta 2b, el primer paso) · el Claude central
+- **Lo que faltaba (relevo del 2‑dic, § 2b.4):** que `rellenar.py` sacara de la tipología de la comuna el frente, el fondo y los pisos de cada lote. Hasta la 0.10.0, el juego vestía cada edificio con su tipología, pero la geometría salía del perfil de la zona.
+- **Qué cambió:**
+  - en `rellenar.py`, cada lote toma una tipología de la familia de su zona: el Centro es `centro`, la ladera es `ladrillo`, lo residencial verde es `torres` y lo industrial es `bodega`;
+    - se elige por su peso en la familia, entre las que caben en las alturas de la zona;
+    - la tipología decide el frente del lote (su área entre el fondo, dentro del rango de la zona), el fondo (lo que necesita su área, desde la calle) y los pisos (los suyos, dentro de los de la zona);
+    - **las reglas del craqueo mandan:** la zona pone el rango y la tipología escoge adentro. Una casona del Centro sale de 3 pisos y no de 1, porque el Centro va de 3 a 10;
+  - el lote queda marcado con su `tipologia`, y el juego (`mundo.js`) lo viste con ella sin volver a escogerla: el color de la fachada, la teja o la azotea y las varillas que puso el craqueo;
+  - `validar.py` revisa que cada lote del relleno traiga una tipología que existe y que sus pisos quepan en ella.
+- **El reparto:** 13 459 lotes. Los que más salen son 3 426 comerciales del Centro, 2 036 casonas republicanas, 1 403 pasajes comerciales y 1 372 art déco. En la ladera, 1 115 casas con tienda y 786 casas de ladrillo; en lo residencial verde, 424 torres de ladrillo de 12 a 30 pisos.
+- **Qué se probó:**
+  - `validar.py` en verde: 674 sectores y 13 459 lotes con su tipología;
+  - `todo.mjs --sin-navegador`;
+  - en el navegador: techos, viajes y acto 1 (lo demás, en la CI de la PR).
+
 ## 1-dic-2026 · 0.10.0 «El aeropuerto de Rionegro» · el Claude central (la ruta 2a de la F3, cerrada)
 - **Lo que pidió el autor:** el aeropuerto de Rionegro a escala real y la llegada en avión ahí.
 - **Por qué las vías de la terminal salían sueltas:** faltaban 580 m de la Conexión Vial Aburrá ‑ Oriente entre las vías guía del corredor (`motor-valle/geo/corredores.json`). Con ella, la red del Alto de Las Palmas llega a Llegadas y Salidas: son 17,2 km por la Avenida de Las Palmas, la Variante Las Palmas y la Conexión Vial.
