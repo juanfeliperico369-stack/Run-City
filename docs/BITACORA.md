@@ -2,6 +2,23 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 2-dic-2026 · 0.17.0 «Itagüí, Envigado y Sabaneta» · el Claude central (la ruta 2b, tanda 7)
+- **La tanda 7 del valle**, el segundo tramo del sur (`--zona valle_t7` = `valle_t6` + `CAJA_T7`): Itagüí, Envigado y Sabaneta, de Ditaires a la Loma del Escobero.
+  - El mundo pasa de 2 614 a 3 064 sectores (165,9 MB; el más pesado, de 182 KB) y de 407 200 a 475 878 edificios, con 212 019 lotes que llevan su tipología.
+  - La línea A suma Envigado, Itagüí, Sabaneta y La Estrella.
+- **Con los ids estables:** suma sus 450 sectores (24,4 MB) y cambia solo los del borde.
+- **Qué se probó:**
+  - `validar.py` en verde: 3 064 sectores, 5 865 costuras iguales, 344 hitos, 554 barrios y todo en RCS1. Ya tarda más de 20 min;
+  - `hitos-valle.mjs --comprobar` al día (37 piezas);
+  - la X‑1 sigue en 730 tramos y 41,81 km.
+- **Para tener en cuenta:**
+  - `indice.json` va en 544 KB, y el tope del paquete es 1 MB: con el valle entero puede pasarse, así que habrá que partirlo por zonas o compactarlo;
+  - los rieles de la línea A solo crecieron 0,24 km: el trazado de El Metro (`MetroZero/src/data/rieles.js`) no llega al sur del valle. Las estaciones sí están.
+- **Lo que sigue:**
+  1. el norte del valle: Copacabana, Girardota y Barbosa;
+  2. el suroccidente: La Estrella y Caldas;
+  3. los cables.
+
 ## 2-dic-2026 · 0.16.0 «Belén y la Aguacatala» · el Claude central (la ruta 2b, tanda 6)
 - **La tanda 6 del valle**, el primer tramo del sur (`--zona valle_t6` = `valle_t5` + dos cajas):
   - Belén, con Belén Rincón en la ladera;

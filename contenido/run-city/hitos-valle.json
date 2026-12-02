@@ -478,8 +478,72 @@
     18934.8
    ],
    "frente": [
-    -0.473,
-    -0.881
+    -0.641,
+    -0.768
+   ],
+   "ancho": 22,
+   "fondo": 42
+  },
+  {
+   "id": "metro_metro_a_17",
+   "modelo": "estacion_transporte",
+   "nombre": "Estación Envigado",
+   "sector": "V45_70",
+   "centro": [
+    11349.2,
+    17651.7
+   ],
+   "frente": [
+    -0.658,
+    -0.753
+   ],
+   "ancho": 22,
+   "fondo": 42
+  },
+  {
+   "id": "metro_metro_a_18",
+   "modelo": "estacion_transporte",
+   "nombre": "Estación Itagüí",
+   "sector": "V41_65",
+   "centro": [
+    10344.1,
+    16286.7
+   ],
+   "frente": [
+    -0.743,
+    -0.669
+   ],
+   "ancho": 22,
+   "fondo": 42
+  },
+  {
+   "id": "metro_metro_a_19",
+   "modelo": "estacion_transporte",
+   "nombre": "Estación Sabaneta",
+   "sector": "V36_62",
+   "centro": [
+    9208.1,
+    15723.6
+   ],
+   "frente": [
+    -0.898,
+    -0.44
+   ],
+   "ancho": 22,
+   "fondo": 42
+  },
+  {
+   "id": "metro_metro_a_20",
+   "modelo": "estacion_transporte",
+   "nombre": "Estación La Estrella",
+   "sector": "V32_60",
+   "centro": [
+    8222.9,
+    15247.6
+   ],
+   "frente": [
+    -0.9,
+    -0.435
    ],
    "ancho": 22,
    "fondo": 42
