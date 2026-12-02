@@ -2,7 +2,7 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
-## 2-dic-2026 · § 2c: el trabajo de Eón (#54, #53 y #57), traído a mano · el Claude central
+## 2-dic-2026 · 0.12.1 «Los viajes seguros y el estadio» · § 2c: el trabajo de Eón (#54, #53 y #57), traído a mano · el Claude central
 - **De dónde sale:** los PR #53, #54 y #57 de Eón chocaban con `main` y no se puede subir a sus ramas, así que se traen a mano, con su autoría en los archivos.
 - **#54, la auditoría X‑1 de las componentes ciclistas** (de Eón): `mundo/tuberia/valle/comparar_x1.py`, `.github/workflows/f3-x1-fuentes.yml` y `docs/valle/X1-COMPONENTES-EON.md`, tal cual.
   - Compara la red publicada con todas las componentes de la fuente antes del filtro, por la firma geométrica y no por los ids.
