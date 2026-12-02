@@ -2,6 +2,40 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 2-dic-2026 · 0.12.0 «El norte del río» · el Claude central (la ruta 2b, tanda 2; el río que se ve; los ids estables)
+- **La tanda 2 del valle** (`--zona valle_t2` = `valle_t1` + `CAJA_T2`): el norte del río, del Hospital y la Universidad a Acevedo, con Castilla, Aranjuez bajo, Moravia, el Parque Norte, el Jardín Botánico y Pilarica.
+  - El mundo pasa de 1 004 a 1 384 sectores (67,9 MB; el más pesado, de 173 KB) y de 88 271 a 188 446 edificios: 109 590 reales y 78 856 de relleno, cada lote con su tipología.
+  - Hay 21 estaciones en la calle, con Hospital, Universidad, Caribe, Tricentenario y Acevedo en la línea A. Los rieles de la línea A llegan a 17,14 km.
+  - Las ciclorrutas: 698 tramos y 40,23 km (la X‑1 de `f3-x1.yml`, al día).
+  - **El peso, medido:** la tanda sumó 32,8 MB en crudo, unos 7 MB comprimida, y no los 20 MB del cálculo del relevo. El norte es muy denso: hasta 580 edificios en un sector de 250 m. El APK lleva el valle comprimido.
+- **El río se ve (arreglo de lo publicado en la 0.11.0):**
+  - **Qué fallaba:** el río entero, 12 km, iba en un solo sector, el de su punto medio. El juego solo carga los sectores a menos de 820 m, así que casi nunca se dibujaba, y nadar solo funcionaba en ese sector. Además, su agua iba 4 m bajo la orilla sin cauce cavado, o sea bajo el relieve.
+  - **Ahora** (`rio_del_valle` en `craquear.py`):
+    - se arma en todo el valle, sin depender de la zona;
+    - va de sur a norte, con un punto cada 10 m, cortado en el borde de cada sector (60 trozos en 60 sectores);
+    - su nivel sale de la mediana del relieve en unos 200 m, nunca sube río abajo y va 3 m bajo la orilla;
+    - el relieve se cava 1,5 m bajo el agua a menos de 16 m del eje, salvo bajo las calles;
+    - ninguna casa queda a menos de 17 m del eje: el validador revisa 16 m.
+  - Lo comprobé con capturas a 412 × 860 en Parques del Río y en Moravia: antes no había agua y ahora el río se ve, con el puente encima.
+- **Los ids estables (para que el repositorio no crezca de golpe):**
+  - **Antes:** sumar una tanda renumeraba los nodos y los tramos de todo el valle, y git reescribía los 1 004 sectores viejos solo por los ids. Además, el relleno de 447 sectores salía distinto: shapely entrega la misma manzana empezando en otro vértice cuando cambia el resto de la zona.
+  - **Ahora:**
+    - el id de cada nodo sale de su posición al centímetro, y el de cada tramo, de su punto medio;
+    - cada manzana y cada lote del relleno se ponen en una forma canónica antes de sembrar sus lotes (`rellenar.canonico`);
+    - cada sector guarda sus listas en orden por id.
+  - **La prueba:** craqueé la tanda 1 sola y la comparé con la tanda 2. 974 de los 1 004 sectores viejos salen iguales byte a byte.
+    - Los otros 30 son 21 del borde con la caja nueva, unos pocos cerca del borde (una calle nueva que conecta una manzana) y cinco puntos sueltos de relieve.
+    - Desde la próxima tanda, git solo suma los sectores nuevos y los del borde. Esta vez sí cambian todos los viejos, una sola vez, por el paso a los ids nuevos.
+  - `validar.py` revisa que cada nodo tenga el id de su posición y que cada sector traiga sus listas en orden.
+- **Qué se probó:**
+  - `validar.py` en verde: 1 384 sectores, costuras iguales, todo en RCS1;
+  - `hitos-valle.mjs --comprobar` al día (el relleno lee los hitos, así que se craqueó dos veces hasta el punto fijo);
+  - `auditar_x1.py`, `construir-orbe.mjs` (71,8 MB armado) y `todo.mjs --sin-navegador`, en verde;
+  - lo del navegador, en la CI de la PR.
+- **Lo que queda:**
+  - un formato de sector más compacto (coordenadas relativas al sector y sin repetir la procedencia en cada edificio), antes de la tanda 3, que suma otros 30 MB en crudo;
+  - la tanda 3 (Bello y Niquía) y el sur.
+
 ## 2-dic-2026 · 0.11.0 «El río y el Olaya Herrera» · el Claude central (la ruta 2b, tanda 1)
 - **La tanda 1 del valle entero** (`--zona valle_t1`): la llegada de siempre más el río y su valle al sur y al occidente del Centro, con la caja `CAJA_T1`. Va de Laureles y el estadio a Guayabal, con El Poblado bajo hasta la Aguacatala.
   - El mundo pasa de 674 a 1 004 sectores (36 MB; el más pesado, de 132 KB) y de 31 283 a 88 271 edificios: 45 709 reales y 42 562 de relleno.

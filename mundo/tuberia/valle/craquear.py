@@ -91,6 +91,10 @@ ZONAS['llegada_aeropuerto'] = {**ZONAS['llegada'], 'nombre': 'la llegada con el 
 # la tanda 1 de la ruta 2b: la llegada con el aeropuerto de Rionegro, más el río, Laureles, Guayabal y el Olaya Herrera
 ZONAS['valle_t1'] = {**ZONAS['llegada_aeropuerto'], 'nombre': 'la llegada, el río y el Olaya Herrera', 'aeropuertos': ['jmc', 'eoh'],
                      'partes': ZONAS['llegada_aeropuerto']['partes'] + [('caja', CAJA_T1)]}
+# la tanda 2 de la ruta 2b (2‑dic): el norte del río, del Hospital y la Universidad a Acevedo, con Castilla, Aranjuez bajo, Moravia,
+# el Parque Norte, el Jardín Botánico y Pilarica (la caja, alineada a 250 m: 19 × 20 celdas). Bello y Niquía quedan para la tanda 3
+CAJA_T2 = (12000, 27000, 16750, 32000)
+ZONAS['valle_t2'] = {**ZONAS['valle_t1'], 'nombre': 'el valle, del Olaya Herrera a Castilla', 'partes': ZONAS['valle_t1']['partes'] + [('caja', CAJA_T2)]}
 NOMBRES_LINEA = {'A': 'Línea A', 'B': 'Línea B', 'T': 'Tranvía de Ayacucho (Línea T)'}   # sin la marca de la empresa (plan § 11.5)
 MARCAS = [('Metro de Medellín', 'El Transporte Público'), ('Metroplús', 'la línea de buses rápidos'), ('EnCicla', 'Las Bicis')]
 def sin_marcas(texto):
@@ -225,10 +229,11 @@ def barrios_y_parques(datos, zona, hitos_ficha):
     return barrios, parques, M['src']
 
 
-def fuera_del_rio(objetos, agua, franja=10.0):
+def fuera_del_rio(objetos, agua, franja=None):
     """ninguna casa sobre el río: lo que entra en la franja de su eje (la misma de validar.py y del dibujo del juego) se recorta, y si
     queda muy chico, se quita. El Motor del Valle sanea contra el polígono del agua, que en algunos tramos es más angosto que el río del
     juego (tanda 1: un edificio de diez pisos junto al río metía 45 m² en la franja)"""
+    franja = RIO_FRANJA if franja is None else franja
     rio = [LineString([p[:2] for p in w['puntos']]).buffer(franja + 0.15) for w in agua if len(w['puntos']) > 1]
     if not rio: return objetos
     arbol = STRtree(rio); salida = []; recortados = quitados = 0
@@ -440,6 +445,24 @@ def red_de_la_zona(tiras, zona):
     return piezas
 
 
+# los ids de la red, estables (2‑dic, ruta 2b): salen de la posición al centímetro y no de un contador. Antes, sumar una tanda
+# renumeraba todos los nodos y tramos, y git reescribía los 1 004 sectores viejos solo por los ids
+B36 = '0123456789abcdefghijklmnopqrstuvwxyz'
+
+
+def _b36(n):
+    s = ''
+    while True:
+        n, r = divmod(n, 36); s = B36[r] + s
+        if not n: return s
+
+
+def id_posicion(pref, x, z):
+    cx, cz = int(round(x * 100)), int(round(z * 100))
+    assert 0 <= cx < 5_000_000 and 0 <= cz < 5_000_000, ('fuera del marco del valle', pref, x, z)   # de 0 a 50 km en x y en z
+    return pref + _b36(cx * 5_000_000 + cz)
+
+
 def armar_red(piezas, caja, auditoria_ciclista=None):
     x0, z0, x1, z1 = caja
     clave = lambda x, z: (round(x, 2), round(z, 2))
@@ -468,7 +491,7 @@ def armar_red(piezas, caja, auditoria_ciclista=None):
     # los nodos: la cota es el promedio de las vías que llegan (la rasante ya da una sola cota por nodo)
     ids = {}
     for e in sorted(alturas):
-        ids[e] = 'n' + str(len(ids) + 1)
+        ids[e] = id_posicion('n', *e)   # la posición ya viene al centímetro (clave): un id por nodo
         nodos[ids[e]] = {'id': ids[e], 'posicion': [e[0], e[1]], 'altura_m': round(float(np.mean(alturas[e])), 2), 'grado': 0, 'tipos': grado[e]}
     for tr in tramos:
         tr['desde'], tr['hasta'] = ids[tr['puntos'][0]], ids[tr['puntos'][-1]]
@@ -578,30 +601,77 @@ def soberania(objetos, tramos, holgura=0.08):
 
 
 # ---------------- el río (el cauce de Overture, como el agua de Orbe: puntos con su cota y su ancho) ----------------
-def rio_de_la_zona(mv, zona, relieve):
+# el río Medellín en el juego (2‑dic): el cauce, entre sus muros, mide de 20 a 30 m. El agua va RIO_HONDO bajo la orilla y el relieve
+# se cava hasta RIO_CAVA del eje, 1,5 m bajo el agua. Ninguna casa a menos de RIO_FRANJA del eje (fuera_del_rio y validar.py)
+RIO_ANCHO, RIO_HONDO, RIO_CAVA, RIO_FRANJA = 24.0, 3.0, 16.0, 17.0
+
+
+def rio_del_valle(mv, relieve):
+    """El río en todo el marco del valle, sin depender de la zona (antes se recortaba a la zona y se simplificaba después, así que
+    crecer la zona movía sus puntos, y el río entero, de 12 km, quedaba en un solo sector: el juego solo lo veía a menos de 820 m de
+    ese sector y su agua quedaba bajo el relieve). Cada línea va de sur a norte (río abajo), con un punto cada 10 m, y su nivel sale
+    del relieve SRTM: la mediana en unos 200 m, que nunca sube río abajo, suavizada, menos RIO_HONDO.
+    Devuelve [(línea, distancias a lo largo, niveles)]."""
+    from shapely.ops import linemerge
     t = pq.read_table(Path(mv) / 'geo' / 'cache' / 'water.parquet', columns=['class', 'name', 'wkt']).to_pylist()
-    marco = zona.forma; lineas = []
+    lineas = []
     for r in t:
         if (r['class'] or '') not in ('river', 'canal') or not any(n in (r['name'] or '') for n in ('Medell', 'Aburr')): continue
         g = shapely.from_wkt(r['wkt'])
         for h in getattr(g, 'geoms', [g]):
             if h.geom_type != 'LineString': continue
-            c = np.asarray(h.coords); x, z = (c[:, 0] - LON0) * KXM, (c[:, 1] - LATS) * KYM
-            k = LineString(np.column_stack([x, z])).intersection(marco)
-            lineas += [m for m in getattr(k, 'geoms', [k]) if m.geom_type == 'LineString' and m.length > 20]
+            c = np.asarray(h.coords); lineas.append(LineString(np.column_stack([(c[:, 0] - LON0) * KXM, (c[:, 1] - LATS) * KYM])))
+    if not lineas: return []
+    unidas = linemerge(lineas); rios = []
+    for l in sorted(getattr(unidas, 'geoms', [unidas]), key=lambda l: l.coords[0]):
+        if l.length < 20: continue
+        if l.coords[0][1] > l.coords[-1][1]: l = l.reverse()   # río abajo es hacia el norte (+z)
+        l = shapely.segmentize(l.simplify(4.0), 10.0); c = np.asarray(l.coords)
+        s = np.concatenate([[0.0], np.cumsum(np.hypot(np.diff(c[:, 0]), np.diff(c[:, 1])))])
+        h = relieve(c[:, 0], c[:, 1]); k = 10
+        h = np.array([np.median(h[max(0, i - k):i + k + 1]) for i in range(len(h))])
+        h = np.minimum.accumulate(h); w = 7
+        h = np.convolve(np.pad(h, w, mode='edge'), np.ones(2 * w + 1) / (2 * w + 1), mode='valid')
+        rios.append((l, s, h - RIO_HONDO))
+    return rios
+
+
+def rio_de_la_zona(rios, zona):
+    """los trozos del río en cada celda de la zona, cortados en el borde de la celda (cada sector trae el agua que pasa por él)"""
     agua = []
-    for i, l in enumerate(lineas):
-        l = l.simplify(4.0); c = np.asarray(l.coords)
-        y = relieve(c[:, 0], c[:, 1]) - 4.0   # el cauce, unos metros por debajo de la orilla
-        agua.append({'id': f'rio_medellin_{i + 1}', 'tipo': 'rio', 'nombre': 'Río Medellín',
-                     'puntos': [[round(float(a), 2), round(float(b), 2), round(float(h), 2), 30] for (a, b), h in zip(c, y)]})
+    for l, s, nivel in rios:
+        c = np.asarray(l.coords); celdas = set()
+        for x, z in c:
+            for di in (-1, 0, 1):
+                for dj in (-1, 0, 1): celdas.add((int(x // TAM) + di, int(z // TAM) + dj))
+        for i, j in sorted(celdas & set(zona.celdas)):
+            parte = l.intersection(box(i * TAM, j * TAM, (i + 1) * TAM, (j + 1) * TAM))
+            for m in getattr(parte, 'geoms', [parte]):
+                if m.geom_type != 'LineString' or m.length < 1.0: continue
+                q = np.asarray(m.coords); niv = np.interp([l.project(Point(x, z)) for x, z in q], s, nivel)
+                agua.append({'id': id_posicion('rio_', *q[0]), 'tipo': 'rio', 'nombre': 'Río Medellín', '_sector': f'V{i}_{j}',
+                             'puntos': [[round(float(x), 2), round(float(z), 2), round(float(h), 2), RIO_ANCHO] for (x, z), h in zip(q, niv)]})
     return agua
 
 
+def cauce_del_rio(rios):
+    """para cavar el relieve: los trozos de 10 m del eje, con su nivel, y una función que da los de cerca de un sector"""
+    segs = []
+    for l, s, nivel in rios:
+        c = np.asarray(l.coords)
+        for k in range(len(c) - 1): segs.append((c[k, 0], c[k, 1], c[k + 1, 0], c[k + 1, 1], nivel[k], nivel[k + 1]))
+    if not segs: return None
+    S = np.array(segs); arbol = STRtree([LineString([(a, b), (c, d)]) for a, b, c, d, _, _ in segs])
+    def cerca(ox, oz):
+        ii = arbol.query(box(ox - RIO_CAVA, oz - RIO_CAVA, ox + TAM + RIO_CAVA, oz + TAM + RIO_CAVA))
+        return S[np.sort(ii)] if len(ii) else None
+    return cerca
+
+
 # ---------------- el relieve de cada sector, igualado a la rasante bajo las vías de la capa 0 ----------------
-def relieve_sector(ox, oz, relieve, arbol, tiras0, anchas=None):
+def relieve_sector(ox, oz, relieve, arbol, tiras0, anchas=None, cauce=None):
     n = TAM // PASO_RELIEVE + 1; xs = ox + np.arange(n) * PASO_RELIEVE; zs = oz + np.arange(n) * PASO_RELIEVE
-    X, Zg = np.meshgrid(xs, zs); H = relieve(X.ravel(), Zg.ravel()).reshape(X.shape)
+    X, Zg = np.meshgrid(xs, zs); H = relieve(X.ravel(), Zg.ravel()).reshape(X.shape); bajo_via = np.zeros(X.shape, bool)
     for j in range(n):
         for i in range(n):
             p = Point(X[j, i], Zg[j, i]); mejor = None
@@ -613,6 +683,15 @@ def relieve_sector(ox, oz, relieve, arbol, tiras0, anchas=None):
             if mejor:
                 hv = mejor[1].altura(p.x, p.y); f = 1.0 if mejor[0] <= 1.0 else max(0.0, 1 - (mejor[0] - 1.0) / 5.0)
                 H[j, i] = hv * f + H[j, i] * (1 - f)
+                if f == 1.0: bajo_via[j, i] = True
+    # el cauce del río (2‑dic): los puntos a menos de RIO_CAVA del eje quedan 1,5 m bajo el agua, salvo bajo una calle
+    segs = cauce(ox, oz) if cauce else None
+    if segs is not None:
+        P = np.stack([X.ravel(), Zg.ravel()], 1); A, B = segs[:, 0:2], segs[:, 2:4]; AB = B - A; L2 = np.maximum((AB ** 2).sum(1), 1e-9)
+        tt = np.clip(((P[:, None, :] - A[None]) * AB[None]).sum(2) / L2[None], 0, 1); Q = A[None] + tt[..., None] * AB[None]
+        d = np.hypot(P[:, None, 0] - Q[..., 0], P[:, None, 1] - Q[..., 1]); k = d.argmin(1); r = np.arange(len(P))
+        nivel = segs[k, 4] + tt[r, k] * (segs[k, 5] - segs[k, 4]); cava = (d[r, k] <= RIO_CAVA) & ~bajo_via.ravel()
+        Hf = H.ravel(); Hf[cava] = np.minimum(Hf[cava], nivel[cava] - 1.5); H = Hf.reshape(H.shape)
     return [round(float(v), 2) for v in H.ravel()]
 
 
@@ -650,7 +729,7 @@ def main():
     anchas = (STRtree([tiras0[k].linea for k in anchas_i]), max(tiras0[k].ancho / 2 + TIPOS[tiras0[k].k][2] + 6 for k in anchas_i), anchas_i) if anchas_i else None
     suelo = Suelo(relieve, tiras0)
     objetos = soberania(huellas_de_la_zona(a.motor_valle, zona, suelo), tramos)
-    agua = rio_de_la_zona(a.motor_valle, zona, suelo)
+    rios = rio_del_valle(a.motor_valle, relieve); agua = rio_de_la_zona(rios, zona); cauce = cauce_del_rio(rios)
     objetos = fuera_del_rio(objetos, agua)
     # los hitos: la huella bajo la coordenada de la ficha, o la plaza
     hitos = []
@@ -695,14 +774,20 @@ def main():
         x, z = n['posicion']; t = n.pop('tipos'); g = n.pop('grado')
         n['cruce'] = 'cebra' if 5 in t and len(t) > 1 else ('ninguno' if g <= 2 else 'prioridad')
         por[sid(x, z)]['nodos'].append(n)
-    cuenta = defaultdict(int)
-    for tr in tramos:
+    # el id de cada tramo: su punto medio al centímetro (estable entre tandas); si dos tramos de la misma red lo comparten, se
+    # desempatan por sus puntos, sin depender del orden en que salieron
+    medios = [LineString(tr['puntos']).interpolate(0.5, normalized=True) for tr in tramos]
+    id_tr = [id_posicion('c' if TIPOS[tr['t'].k][0] == 'ciclovia' else 'v', m.x, m.y) for tr, m in zip(tramos, medios)]
+    repetidos = defaultdict(list)
+    for i, b in enumerate(id_tr): repetidos[b].append(i)
+    for b, ii in repetidos.items():
+        if len(ii) > 1:
+            for r, i in enumerate(sorted(ii, key=lambda i: tramos[i]['puntos']), 1): id_tr[i] = f'{b}_{r}'
+    for tr, m, ident in zip(tramos, medios, id_tr):
         t = tr['t']; red, tipo, anden = TIPOS[t.k]; q = tr['puntos']
         L = sum(math.dist(u, v) for u, v in zip(q, q[1:])); ha, hb = nodos[tr['desde']]['altura_m'], nodos[tr['hasta']]['altura_m']
-        pref = 'c' if red == 'ciclovia' else 'v'; cuenta[pref] += 1
-        m = LineString(q).interpolate(0.5, normalized=True)
         anden = tr.get('anden', anden)
-        d = {'id': f'{pref}{cuenta[pref]}', 'red': red, 'desde': tr['desde'], 'hasta': tr['hasta'], 'ancho_m': math.floor((t.ancho + 2 * anden) * 100) / 100,
+        d = {'id': ident, 'red': red, 'desde': tr['desde'], 'hasta': tr['hasta'], 'ancho_m': math.floor((t.ancho + 2 * anden) * 100) / 100,
              'pendiente': round((hb - ha) / L, 5), 'nivel': int(t.capa), 'puntos': [list(p) for p in q], 'tipo': tipo}
         if t.nombre: d['nombre'] = t.nombre
         if red == 'vial': d.update({'calzada_m': math.floor(t.ancho * 100) / 100, 'anden_m': anden, 'carriles': 0 if tipo == 'peatonal' else max(1, int(round(t.ancho / 3.3)))})
@@ -710,12 +795,11 @@ def main():
     for o in objetos:
         c = shapely.Polygon(o['huella']).representative_point(); por[sid(c.x, c.y)]['objetos'].append(o)
     for h in hitos: por[sid(*h['posicion'])]['hitos'].append(h)
-    for w in agua:
-        c = w['puntos'][len(w['puntos']) // 2]; por[sid(c[0], c[1])]['agua'].append(w)
+    for w in agua: por[w.pop('_sector')]['agua'].append(w)   # cada trozo del río, en la celda que lo cortó
     # el relieve de cada sector primero; la base de cada edificio es el punto más bajo de ese relieve bajo su huella
     rejillas = {}
     for i, j in celdas:
-            ox, oz = i * TAM, j * TAM; rejillas[f'V{i}_{j}'] = (ox, oz, relieve_sector(ox, oz, suelo, arbol, tiras0, anchas))
+            ox, oz = i * TAM, j * TAM; rejillas[f'V{i}_{j}'] = (ox, oz, relieve_sector(ox, oz, suelo, arbol, tiras0, anchas, cauce))
     n_r = TAM // PASO_RELIEVE + 1
     def altura_final(x, z):
         ox, oz, A = rejillas[sid(x, z)]; u = min(max((x - ox) / PASO_RELIEVE, 0), n_r - 1.000001); v = min(max((z - oz) / PASO_RELIEVE, 0), n_r - 1.000001)
@@ -782,6 +866,8 @@ def main():
             ox, oz = i * TAM, j * TAM; k = f'V{i}_{j}'; s = por[k]; celda = box(ox, oz, ox + TAM, oz + TAM)
             barrio = max(barrios, key=lambda b: (b['forma'].intersection(celda).area, b['id'])) if barrios else None
             barrio = barrio['nombre'] if barrio and barrio['forma'].intersects(celda) else Z['nombre']
+            # en un orden fijo (por id), para que un sector que no cambió quede igual byte a byte aunque la zona crezca
+            for clave_l in ('tramos', 'objetos', 'hitos', 'agua'): s[clave_l].sort(key=lambda e: (e['id'], json.dumps(e, sort_keys=True)))
             sector = {'id': k, 'version': 1, 'unidad': 'm', 'origen': [ox, oz], 'tamano_m': TAM, 'nombre': 'Valle de Aburrá',
                       'barrio': barrio, 'zona': 'zona_01',
                       'fuente': FUENTE, 'nodos': s['nodos'], 'tramos': s['tramos'], 'objetos': s['objetos'], 'hitos': s['hitos'], 'agua': s['agua'],
