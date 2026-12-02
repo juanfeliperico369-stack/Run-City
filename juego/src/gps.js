@@ -1,4 +1,5 @@
 import {RedGPS,progreso,instruccion,rutaRestante} from './gps-red.js';
+import {decodificar,normalizarIndice} from '../../comun/sector-formato.js';
 const ESCALAS=[10,20,50,100,200,500,1000,2000,5000];
 /* colores del mapa grande: un mapa de verdad, claro, como los de papel (pedido del autor del 30‑nov: «evita hacer el mapa por cuadrados,
    haz un mapa de verdad, con un buen diseño») */
@@ -23,7 +24,7 @@ export class GPS{
   this.el=el;const mini=document.createElement('div');mini.id='gps-mini';mini.hidden=true;mini.innerHTML='<canvas width="150" height="150" aria-label="Radar: el mapa de las calles alrededor; tócalo para abrir el mapa"></canvas><span></span>';mini.onclick=()=>this.abrir();document.getElementById('hud').append(mini);this.mini=mini;this.mapaMini=mini.querySelector('canvas');this.label=mini.querySelector('span');
  }
  _datos(id){let W=this.porMundo.get(id);if(W)return W;const m=this.mundos?.find(m=>m.id===id);W={id,nombre:m?.nombre||'',icono:m?.icono||'',base:m?.base||null,indice:null,red:null,promesa:null,barrios:[],agua:[],parques:[],vista:null};this.porMundo.set(id,W);return W;}
- async _indice(W){if(W.indice)return W.indice;const r=await fetch(W.base+'indice.json');if(!r.ok)throw Error('Índice de '+W.id);W.indice=await r.json();W.barrios=barriosDe(W.indice);return W.indice;}
+ async _indice(W){if(W.indice)return W.indice;const r=await fetch(W.base+'indice.json');if(!r.ok)throw Error('Índice de '+W.id);W.indice=normalizarIndice(await r.json());W.barrios=barriosDe(W.indice);return W.indice;}
  /* la red de calles de todos los sectores de un mundo (12 a la vez): las rutas, los lugares con calle, el agua y los parques */
  async cargar(W=this._datos(this.mundoActual)){
   if(W.red)return W.red;if(W.promesa)return W.promesa;
@@ -33,7 +34,7 @@ export class GPS{
    if(ind.red_gps){const r=await fetch(W.base+ind.red_gps);if(r.ok){const d=await r.json();const pts=(v,i)=>{const o=[[v[i],v[i+1]]];for(let k=i+2;k<v.length;k+=2)o.push([o[o.length-1][0]+v[k],o[o.length-1][1]+v[k+1]]);return o;};
     for(const p of d.parques||[])W.parques.push(pts(p,0));for(const a of d.agua||[])W.agua.push(a.poligono?{poligono:a.poligono}:{puntos:pts(a.p,0),ancho:a.a});
     W.red=new RedGPS([{hitos:(d.hitos||[]).map(([id,nombre,x,z])=>({id,nombre,posicion:[x,z]})),tramos:(d.vias||[]).map((v,i)=>({id:'g'+i,desde:'n'+v[0],hasta:'n'+v[1],nivel:v[2],ancho_m:v[3],tipo:d.tipos[v[4]],red:'vial',puntos:pts(v,5)}))}]);if(W.id===this.mundoActual)this.red=W.red;return W.red;}}
-for(let i=0;i<S.length;i+=12){const lote=await Promise.all(S.slice(i,i+12).map(async s=>{const r=await fetch(W.base+s.url);if(!r.ok)throw Error('Sector '+s.id);const d=await r.json();
+for(let i=0;i<S.length;i+=12){const lote=await Promise.all(S.slice(i,i+12).map(async s=>{const r=await fetch(W.base+s.url);if(!r.ok)throw Error('Sector '+s.id);const d=decodificar(await r.json());
     for(const h of d.hitos||[])if(h.tipo==='parque'&&h.poligono)W.parques.push(h.poligono);
     for(const a of d.agua||[]){if(a.tipo==='laguna'&&a.poligono)W.agua.push({poligono:a.poligono});else if(a.puntos)W.agua.push({puntos:a.puntos.map(p=>[p[0],p[1]]),ancho:a.ancho_m||Math.max(...a.puntos.map(p=>p[3]||0))||8});}
     return {hitos:(d.hitos||[]).map(({id,nombre,posicion})=>({id,nombre,posicion})),tramos:(d.tramos||[]).filter(t=>t.red==='vial').map(({id,desde,hasta,puntos,red,nivel,sentido,oneway,ancho_m,tipo})=>({id,desde,hasta,puntos,red,nivel,sentido,oneway,ancho_m,tipo}))};}));ss.push(...lote);}

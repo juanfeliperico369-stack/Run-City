@@ -14,6 +14,7 @@
    Uso: node herramientas/construir-orbe.mjs [salida] [--publicar]   (por defecto build/orbe; la carpeta se rehace solo si la armó esta herramienta) */
 import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os';
 import { spawnSync, execFileSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
+import { normalizarIndice } from '../comun/sector-formato.js';   // el índice compacto del valle (2‑dic)
 
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ARGS = process.argv.slice(2), PUBLICAR = ARGS.includes('--publicar'), RUTA = ARGS.find(a => !a.startsWith('--'));
@@ -89,7 +90,7 @@ for (const url of esperados) {
 copiar(path.join(RAIZ, EXP), path.join(SALIDA, EXP), r => esperados.has(r));
 /* 4c. el Valle de Aburrá (la llegada de la F3, 250 m): el índice y sus sectores, cada uno de 200 KB o menos */
 const VAL = path.join('mundo', 'valle', 'ciudad');
-const valle = JSON.parse(fs.readFileSync(path.join(RAIZ, VAL, 'indice.json'), 'utf8'));
+const valle = normalizarIndice(JSON.parse(fs.readFileSync(path.join(RAIZ, VAL, 'indice.json'), 'utf8')));
 if (valle.tipo !== 'valle' || !valle.sectores.length || !valle.puertas?.length) fallar('Índice del valle inesperado');
 const delValle = new Set(['indice.json', ...valle.sectores.map(s => s.url), ...(fs.existsSync(path.join(RAIZ, VAL, 'rieles.json')) ? ['rieles.json'] : []), ...(valle.red_gps ? [valle.red_gps] : [])]);   /* red-gps.json: la red del GPS (2‑dic) */   /* rieles.json: el viaducto y el tranvía (herramientas/rieles-valle.mjs) */
 for (const url of delValle) {

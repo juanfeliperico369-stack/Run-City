@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Valle } from '../src/valle.js';
+import { decodificar } from '../../comun/sector-formato.js';
 import { cargar, guardar } from '../src/guardado.js';
 
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -40,7 +41,7 @@ for (const m of A.misiones) for (const id of [...m.al_empezar, ...m.al_terminar]
 /* cada misión tiene pasos seguidos (las misiones no se intercalan) */
 assert.deepEqual([...new Set(A.pasos.map(s => s.mision))], [...misiones.keys()], 'los pasos van misión por misión');
 /* los destinos: dentro del valle, fuera de los edificios y junto a su pieza 3D */
-const sectores = new Map(); const sector = (x, z) => { const id = 'V' + Math.floor(x / I.tamano_m) + '_' + Math.floor(z / I.tamano_m); if (!sectores.has(id)) { const f = path.join(RAIZ, 'mundo/valle/ciudad', id + '.json'); sectores.set(id, fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null); } return sectores.get(id); };
+const sectores = new Map(); const sector = (x, z) => { const id = 'V' + Math.floor(x / I.tamano_m) + '_' + Math.floor(z / I.tamano_m); if (!sectores.has(id)) { const f = path.join(RAIZ, 'mundo/valle/ciudad', id + '.json'); sectores.set(id, fs.existsSync(f) ? decodificar(JSON.parse(fs.readFileSync(f, 'utf8'))) : null); } return sectores.get(id); };
 const pieza = id => H.piezas.find(p => p.id === id)?.centro, mentor = id => H.mentores.find(m => m.id === id)?.posicion;
 const JUNTO = { centro: mentor('senor_lugares'), bicis_berrio: pieza('est_bicis_berrio'), bicis_bolivar: pieza('est_bicis_bolivar'), bicis_playa: pieza('est_bicis_playa'), san_antonio: mentor('rosalba'), entrega_gomez: mentor('gomez'), entrega_rosalba: mentor('rosalba') };
 for (const s of A.pasos.filter(x => x.donde)) {

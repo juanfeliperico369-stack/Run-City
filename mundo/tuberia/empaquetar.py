@@ -11,6 +11,7 @@ import zlib
 from pathlib import Path
 
 from orbe import validar, objeto_json, finito
+from sector_formato import decodificar, normalizar_indice   # el valle en formato 2 (2‑dic)
 
 LIMITE = 200_000
 CABECERA = struct.Struct('<4sIII')
@@ -183,12 +184,12 @@ def exportar(entrada, salida, *, exigir_relieve=False):
         raise ValueError('geometría rechazada: ' + '; '.join(errores))
     sectores = {}
     for ruta in rutas:
-        s = leer_json(ruta.read_bytes())
+        s = decodificar(leer_json(ruta.read_bytes()))
         sid = s['id']
         if not ID.fullmatch(sid) or sid == 'indice':
             raise ValueError(f'ID no apto para archivo: {sid}')
         sectores[sid] = s
-    indice = leer_json((entrada / 'indice.json').read_bytes())
+    indice = normalizar_indice(leer_json((entrada / 'indice.json').read_bytes()))
     validar_indice(indice, sectores)
     validar_costuras(list(sectores.values()), exigir_relieve=exigir_relieve)
     if not salida.parent.is_dir():

@@ -107,7 +107,7 @@
   - `indice.json` va en 544 KB, con un tope de 1 MB;
   - `validar.py` ya tarda más de 20 min.
 
-  Un formato de sector más compacto (las coordenadas relativas al sector y la procedencia sin repetir) y el índice partido por zonas lo resuelven, pero cambian el formato: se le pregunta al autor antes.
+  **Resuelto en la 0.18.0** (el autor lo aprobó): el formato 2 de los sectores y el índice compacto. El valle quedó en el 71 % comprimido y el índice en 409 KB (`docs/valle/CRAQUEO-CENTRO.md`, «El formato de los sectores»).
 
 ## 3. El prompt para el Claude central de mañana
 ```

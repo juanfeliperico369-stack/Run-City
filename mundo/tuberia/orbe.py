@@ -5,6 +5,8 @@ import json
 import math
 from pathlib import Path
 
+from sector_formato import decodificar   # los sectores del valle en formato 2 (2‑dic): se desarman antes de validar
+
 LIMITE_BYTES = 200_000
 EPS = 1e-8
 MAX_MAGNITUD = 1_000_000_000
@@ -109,7 +111,7 @@ def validar(rutas):
             datos = ruta.read_bytes()
             if len(datos) > LIMITE_BYTES:
                 raise ValueError(f'excede {LIMITE_BYTES} bytes')
-            s = json.loads(datos, object_pairs_hook=objeto_json, parse_constant=lambda x: (_ for _ in ()).throw(ValueError(f'número inválido: {x}')))
+            s = decodificar(json.loads(datos, object_pairs_hook=objeto_json, parse_constant=lambda x: (_ for _ in ()).throw(ValueError(f'número inválido: {x}'))))
             if type(s['version']) is not int or s['version'] != 1 or s['unidad'] != 'm':
                 raise ValueError('se requiere versión 1 y unidad m')
             sid = identificador(s)

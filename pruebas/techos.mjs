@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { orejas } from '../comun/modelos/arquitectura.js';
+import { decodificar } from '../comun/sector-formato.js';   // el valle en formato 2 (2‑dic)
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const areaTris = (pts, tris) => tris.reduce((s, [a, b, c]) => s + Math.abs((pts[b][0] - pts[a][0]) * (pts[c][1] - pts[a][1]) - (pts[b][1] - pts[a][1]) * (pts[c][0] - pts[a][0])) / 2, 0);
@@ -28,7 +29,7 @@ for (const [nombre, pts] of Object.entries(FIGURAS)) assert.ok(cubre(pts), 'el t
 const carpeta = path.join(RAIZ, 'mundo', 'valle', 'ciudad');
 let reales = 0;
 if (fs.existsSync(carpeta)) for (const f of fs.readdirSync(carpeta).filter(f => /^V\d+_\d+\.json$/.test(f)))
-  for (const o of JSON.parse(fs.readFileSync(path.join(carpeta, f), 'utf8')).objetos) {
+  for (const o of decodificar(JSON.parse(fs.readFileSync(path.join(carpeta, f), 'utf8'))).objetos) {
     if (o.huella.length === 4) continue;
     reales++; assert.ok(cubre(o.huella), `el techo de ${o.id} (${f}) no cubre su huella`);
   }
