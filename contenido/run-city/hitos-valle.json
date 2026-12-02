@@ -197,6 +197,86 @@
    "fondo": 8
   },
   {
+   "id": "metro_metro_a_3",
+   "modelo": "estacion_transporte",
+   "nombre": "Estación Acevedo",
+   "sector": "V62_126",
+   "centro": [
+    15615.2,
+    31559.6
+   ],
+   "frente": [
+    -0.517,
+    -0.856
+   ],
+   "ancho": 22,
+   "fondo": 42
+  },
+  {
+   "id": "metro_metro_a_4",
+   "modelo": "estacion_transporte",
+   "nombre": "Estación Tricentenario",
+   "sector": "V59_121",
+   "centro": [
+    14955.2,
+    30465.6
+   ],
+   "frente": [
+    -0.428,
+    -0.904
+   ],
+   "ancho": 22,
+   "fondo": 42
+  },
+  {
+   "id": "metro_metro_a_5",
+   "modelo": "estacion_transporte",
+   "nombre": "Estación Caribe",
+   "sector": "V57_116",
+   "centro": [
+    14408.9,
+    29013
+   ],
+   "frente": [
+    -0.061,
+    -0.998
+   ],
+   "ancho": 22,
+   "fondo": 42
+  },
+  {
+   "id": "metro_metro_a_6",
+   "modelo": "estacion_transporte",
+   "nombre": "Estación Universidad",
+   "sector": "V59_112",
+   "centro": [
+    14813.7,
+    28131.7
+   ],
+   "frente": [
+    0.405,
+    -0.914
+   ],
+   "ancho": 22,
+   "fondo": 42
+  },
+  {
+   "id": "metro_metro_a_7",
+   "modelo": "estacion_transporte",
+   "nombre": "Estación Hospital",
+   "sector": "V60_109",
+   "centro": [
+    15091.8,
+    27469.6
+   ],
+   "frente": [
+    -0.001,
+    -1
+   ],
+   "ancho": 22,
+   "fondo": 42
+  },
+  {
    "id": "metro_metro_a_8",
    "modelo": "estacion_transporte",
    "nombre": "Estación Prado",
@@ -206,8 +286,8 @@
     26738.6
    ],
    "frente": [
-    -0.328,
-    -0.945
+    -0.343,
+    -0.939
    ],
    "ancho": 22,
    "fondo": 42

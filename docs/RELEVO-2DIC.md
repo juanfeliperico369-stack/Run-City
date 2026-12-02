@@ -3,7 +3,7 @@
 > **Manda sobre `docs/RELEVO-1DIC.md` donde se crucen.** Lo escribió el Claude central del 1‑dic. Ese día el autor jugó la 0.8.0 y pidió muchos arreglos (en la bitácora). Quedaron hechos y publicados en la 0.9.0 y la 0.9.1.
 
 ## 1. Dónde estamos
-- **Publicado el 2‑dic:** Run City **0.10.0 «El aeropuerto de Rionegro»** (`v0.10.0-d734aaf`). Va camino **0.11.0 «El río y el Olaya Herrera»** (PR #71): la tanda 1 del valle y las tipologías en el relleno. Antes:
+- **Publicado el 2‑dic:** Run City **0.10.0 «El aeropuerto de Rionegro»** (`v0.10.0-d734aaf`) y **0.11.0 «El río y el Olaya Herrera»** (`v0.11.0-1eb465a`): la tanda 1 del valle y las tipologías en el relleno. Va camino **0.12.0 «El norte del río»**: la tanda 2, el río que se ve (en la 0.11.0 no se veía) y los ids estables del craqueo. Antes:
 - **Publicado:** Run City **0.9.1 «La ciudad que se hace sola»**, en `releases/latest/download/RunCity.apk` y la web. Trae:
   - los techos que se pisan;
   - el radar con la ruta;
@@ -45,7 +45,11 @@
 > - la tanda 1 está hecha en la 0.11.0: el río, Laureles, Guayabal y El Poblado bajo, con el Olaya Herrera (`--zona valle_t1`, 1 004 sectores y 36 MB);
 > - las tipologías ya van en `rellenar.py` (el punto 4);
 > - el validador usa una rejilla y tarda minutos, no horas;
-> - **la tanda que sigue:** el norte del río, con Castilla, Bello y Niquía; luego, Itagüí, Envigado y Sabaneta. Cada tanda suma unos 300 a 400 sectores y unos 20 MB: hay que medir el peso antes de subirla. Las zonas se suman en `ZONAS` sobre la anterior (`valle_t2 = valle_t1 + su caja`).
+> - la tanda 2 está hecha en la 0.12.0: el norte del río hasta Acevedo, con Castilla, Aranjuez bajo, Moravia y la Universidad (`--zona valle_t2`, 1 384 sectores y 67,9 MB). **Pesó más de lo calculado:** 32,8 MB en crudo para 380 sectores, porque el norte es muy denso;
+> - **los ids del craqueo ya son estables** (la posición de cada nodo y el punto medio de cada tramo) y el relleno no depende del orden de los vértices: una tanda nueva deja iguales byte a byte el 97 % de los sectores viejos. Así git solo suma lo nuevo;
+> - **el río se arma en todo el valle**, se corta por sectores y cava su cauce. En la 0.11.0 no se veía;
+> - **antes de la tanda 3, conviene un formato de sector más compacto:** coordenadas relativas al sector y la procedencia sin repetir en cada edificio. Toca `craquear.py`, el lector de `mundo.js`, `gps.js`, `validar.py` y `empaquetar.py`, y debería bajar el peso a la mitad;
+> - **la tanda que sigue:** Bello y Niquía, con una caja hacia (14250, 32000, 18250, 37500); luego, Itagüí, Envigado y Sabaneta. Las zonas se suman en `ZONAS` sobre la anterior (`valle_t3 = valle_t2 + su caja`). Mide el peso antes de subirla.
 1. **El plan ya está:** `docs/valle/F3-DOCUMENTO-MAESTRO.md` y `mundo/valle/contrato-territorial-f3.json`, los dos del #56 de Eón, ya unido.
 2. Haz el craqueo **por tandas de comunas**, no todo de una:
    - `python3 mundo/tuberia/valle/craquear.py --motor-valle ../BicicletasUno/motor-valle --zona <tanda>`, después de agregar la tanda a `ZONAS`;

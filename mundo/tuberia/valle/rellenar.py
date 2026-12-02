@@ -139,6 +139,19 @@ def reservas_del_juego(raiz, hitos, escenas_y_puertas, marco):
     return out
 
 
+def canonico(g):
+    """el polígono con el borde exterior en sentido antihorario (los huecos, al revés) y cada anillo empezando en su vértice
+    menor. Los recortes de shapely pueden entregar la misma manzana empezando en otro vértice cuando cambia el resto de la zona,
+    y entonces los lotes (las semillas sobre el borde y la simplificación) salían distintos: con esto, una tanda nueva no cambia
+    las manzanas de las viejas (2‑dic, ruta 2b)"""
+    def anillo(coords, antihorario):
+        c = list(coords)[:-1]; n = len(c)
+        doble = sum(c[i][0] * c[(i + 1) % n][1] - c[(i + 1) % n][0] * c[i][1] for i in range(n))
+        if (doble > 0) != antihorario: c.reverse()
+        k = min(range(n), key=lambda i: c[i]); return c[k:] + c[:k]
+    return Polygon(anillo(g.exterior.coords, True), sorted((anillo(r.coords, False) for r in g.interiors), key=lambda r: r[0]))
+
+
 def rellenar(forma, tramos, objetos, agua, parques, usos_no, reservas, perfil_en, ancho_total):
     """las construcciones nuevas de las manzanas: [{id, huella, altura_m, base_m, uso, pisos, altura_fuente, origen_huella}]"""
     ocupa = [LineString(t['puntos']).buffer(ancho_total(t) / 2 + 0.8, quad_segs=3) for t in tramos]
@@ -154,7 +167,8 @@ def rellenar(forma, tramos, objetos, agua, parques, usos_no, reservas, perfil_en
     nuevos, usados = [], set()
     for g in getattr(libre, 'geoms', [libre]):
         if g.geom_type != 'Polygon' or g.area < 100: continue
-        cerca = [reales[i] for i in arbol.query(g, predicate='intersects')]
+        g = canonico(g)
+        cerca = [reales[i] for i in sorted(arbol.query(g, predicate='intersects'))]
         ocupado = shapely.union_all(cerca).buffer(0.5) if cerca else None
         borde = g.exterior.simplify(0.5); L = borde.length
         c0 = g.representative_point(); P = PERFIL.get(perfil_en(c0.x, c0.y))
@@ -188,6 +202,7 @@ def rellenar(forma, tramos, objetos, agua, parques, usos_no, reservas, perfil_en
                 else: p = p.buffer(-0.1, join_style='mitre')
                 p = getattr(p, 'geoms', [p])[0] if p.geom_type == 'MultiPolygon' else p
                 if p.is_empty or p.geom_type != 'Polygon': continue
+                p = canonico(p)
                 # simplificar sin salirse de la manzana (si no, una esquina puede quedar sobre el andén)
                 for tol in (0.35, 1.0):
                     if tol == 1.0 and len(p.exterior.coords) <= 13: break

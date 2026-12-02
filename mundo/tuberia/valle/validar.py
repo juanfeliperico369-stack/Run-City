@@ -68,7 +68,7 @@ for s in S.values():
     for t in s['tramos']:
         if t['nivel'] == 0 and t['red'] == 'vial' and t.get('tipo') != 'peatonal':
             calzadas.append(LineString(t['puntos']).buffer(max(0.5, t.get('calzada_m', t['ancho_m']) / 2 - 0.25), cap_style='flat'))
-    for w in s['agua']: rio.append(LineString([p[:2] for p in w['puntos']]).buffer(10))
+    for w in s['agua']: rio.append(LineString([p[:2] for p in w['puntos']]).buffer(16))   # el cauce (craquear.RIO_CAVA): ninguna casa en él
 arbol = STRtree(calzadas + rio); edificios = 0; sobre_via = []; flotan = []
 for s in S.values():
     for o in s['objetos']:
@@ -96,6 +96,19 @@ TIPO = {t['id']: t for t in json.loads((AQUI.parents[2] / 'contenido' / 'run-cit
 relleno = [o for s in S.values() for o in s['objetos'] if o.get('altura_fuente') == 'relleno']
 malos_t = [o['id'] for o in relleno if 'tipologia' in o and (o['tipologia'] not in TIPO or not TIPO[o['tipologia']]['pisos'][0] - 1 <= o['pisos'] <= TIPO[o['tipologia']]['pisos'][1])]
 ok(not malos_t, f'{len(malos_t)} lotes del relleno con una tipología que no existe o con pisos fuera de ella: {malos_t[:5]}')
+
+# los ids estables (2‑dic, ruta 2b): el de cada nodo sale de su posición al centímetro (craquear.id_posicion) y cada sector trae
+# sus tramos y sus objetos en orden por id. Así una tanda nueva no reescribe los sectores de las anteriores
+B36 = '0123456789abcdefghijklmnopqrstuvwxyz'
+def de_posicion(ident):
+    try: n = sum(B36.index(ch) * 36 ** i for i, ch in enumerate(reversed(ident[1:])))
+    except ValueError: return None
+    return divmod(n, 5_000_000)
+mal_id = [n['id'] for s in S.values() for n in s['nodos']
+          if not n['id'].startswith('n') or de_posicion(n['id']) != (round(n['posicion'][0] * 100), round(n['posicion'][1] * 100))]
+ok(not mal_id, f'{len(mal_id)} nodos con un id que no sale de su posición: {mal_id[:5]}')
+desorden = [k for k, s in S.items() for lista in ('tramos', 'objetos') if [e['id'] for e in s[lista]] != sorted(e['id'] for e in s[lista])]
+ok(not desorden, f'{len(desorden)} sectores con sus tramos u objetos fuera de orden: {desorden[:5]}')
 
 # el norte y el oriente, con los hitos de la ficha
 hitos = {h['id']: h for s in S.values() for h in s['hitos']}
