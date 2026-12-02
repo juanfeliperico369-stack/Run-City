@@ -16,6 +16,15 @@
 import { distanciaRodada } from './vuelo-persistente.js';
 const BICIS = new Set(['bike', 'ebike']);
 const FLECHAS = ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'];
+/* los cables del valle (2‑dic): lo que cuenta el Señor Lugares al llegar en cable, uno por línea (sin la marca de la empresa) */
+const HECHOS_CABLE = {
+  K: 'la línea K fue pionera en el mundo: abrió en 2004 como el primer cable aéreo integrado a un metro, y sube del valle a Santo Domingo Savio.',
+  J: 'la línea J sube de San Javier a La Aurora por la ladera occidental desde 2008.',
+  L: 'la línea L sale de Santo Domingo Savio hacia el Parque Arví, sobre el bosque, desde 2010.',
+  H: 'la línea H sube de Oriente a Villa Sierra desde 2016 y empalma con el tranvía.',
+  M: 'la línea M va de Miraflores a Trece de Noviembre desde 2019 y empalma con el tranvía.',
+  P: 'la línea P, de 2021, va de Acevedo a El Progreso por el noroccidente.'
+};
 const flecha = (dx, dz, rumbo) => { const r = Math.atan2(dx, dz) - rumbo; return FLECHAS[Math.round((((r % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI / 4)) % 8]; };
 
 export class Valle {
@@ -153,6 +162,20 @@ export class Valle {
     return null;
   }
   /* la estación más cercana a menos de 40 m, o null */
+  /* los cables (2‑dic, cables.json de herramientas/cables-valle.mjs): sus estaciones se suman a las del sistema, para tomarlos
+     como el Metro (un Crédito por viaje). Acevedo queda de transbordo con la línea A; el índice del valle no se toca */
+  sumarCables(cables) {
+    if (!Array.isArray(cables) || !cables.length) return;
+    const nuevas = [], orden = {};
+    for (const L of cables) {
+      if (!this.lineas[L.id]) this.lineas = { ...this.lineas, [L.id]: { nombre: 'Línea ' + L.id + ' (cable)', hechos: HECHOS_CABLE[L.id] ? [HECHOS_CABLE[L.id]] : [] } };
+      for (const a of L.apoyos || []) if (a.estacion) {
+        const k = orden[L.id] = (orden[L.id] ?? -1) + 1;
+        nuevas.push({ id: 'cable_' + L.id.toLowerCase() + '_' + k, nombre: a.estacion, linea: L.id, orden: k, posicion: [a.x, a.z], altura_m: a.suelo, cable: true });
+      }
+    }
+    this.estaciones = [...this.estaciones, ...nuevas];
+  }
   estacionCerca(x, z) { let m = null, d = 40; for (const s of this.estaciones) { const k = Math.hypot(x - s.posicion[0], z - s.posicion[1]); if (k < d) { d = k; m = s; } } return m; }
   /* la taquilla: los viajes que salen de aquí (cada línea de la estación, en los dos sentidos). Una estación de varias líneas
      (San Antonio) son varias entradas del índice con el mismo nombre, a menos de 120 m: en San Antonio la parada del tranvía
@@ -161,7 +184,7 @@ export class Valle {
     const aqui = this.estaciones.filter(s => s.nombre === est.nombre && Math.hypot(s.posicion[0] - est.posicion[0], s.posicion[1] - est.posicion[1]) < 120), out = [];
     for (const s of aqui) {
       const misma = this.estaciones.filter(t => t.linea === s.linea).sort((a, b) => a.orden - b.orden), i = misma.indexOf(s);
-      for (const paso of [1, -1]) { const d = misma[i + paso]; if (d) out.push({ desde: s, hasta: d, linea: s.linea, paso, texto: (s.linea === 'T' ? 'Tranvía' : 'Línea ' + s.linea) + ' → ' + d.nombre }); }
+      for (const paso of [1, -1]) { const d = misma[i + paso]; if (d) out.push({ desde: s, hasta: d, linea: s.linea, paso, texto: (s.linea === 'T' ? 'Tranvía' : (s.cable ? '🚡 ' : '') + 'Línea ' + s.linea) + ' → ' + d.nombre }); }
     }
     return out;
   }
@@ -177,7 +200,7 @@ export class Valle {
     if (mover) this._sentido[est.linea] = paso;   // solo el viaje cambia el sentido (el texto del botón solo mira)
     return misma[i + paso];
   }
-  textoAccion(est) { if (this.esTransbordo(est)) return '🚇 Elegir línea';   /* el transbordo: la taquilla dice la estación */ const s = this.siguiente(est); return s ? '🚇 ' + (est.linea === 'T' ? 'Tranvía' : 'Metro') + ' a ' + s.nombre : null; }
+  textoAccion(est) { if (this.esTransbordo(est)) return '🚇 Elegir línea';   /* el transbordo: la taquilla dice la estación */ const s = this.siguiente(est); return s ? (est.cable ? '🚡 Cable' : '🚇 ' + (est.linea === 'T' ? 'Tranvía' : 'Metro')) + ' a ' + s.nombre : null; }
   /* el viaje en el sistema: un Crédito, Rosalba la primera vez y el Señor Lugares con el dato de la estación de llegada */
   llegarA(est) {
     this.guardado.creditos = (this.guardado.creditos || 0) + 1;

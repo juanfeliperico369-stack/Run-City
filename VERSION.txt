@@ -1,4 +1,4 @@
-Run City 0.18.0 (El valle liviano)
-Run-City=c3c3812
+Run City 0.20.0 (El paseo en cable)
+Run-City=2195c83
 motorcity=48b19c5
-armado=0ec8c1254e34c513b45a
+armado=30e028732b8d38b8fe3a
