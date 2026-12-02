@@ -790,7 +790,7 @@ def main():
             texto = json.dumps(sector, ensure_ascii=False, separators=(',', ':'))
             (sal / f'{k}.json').write_text(texto, encoding='utf-8'); pesos.append(len(texto.encode('utf-8')))
             indice['sectores'].append({'id': k, 'x': ox + TAM / 2, 'z': oz + TAM / 2, 'url': f'{k}.json', 'dependencias': deps.get(k, [])})
-    (sal / 'indice.json').write_text(json.dumps(indice, ensure_ascii=False, indent=1), encoding='utf-8')
+    (sal / 'indice.json').write_text(json.dumps(indice, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')   # compacto: el juego lo baja al empezar
     alt = defaultdict(int)
     for o in objetos: alt[o['altura_fuente']] += 1
     resumen = {'zona': a.zona, 'caja': list(caja), 'celdas': len(celdas), 'sectores': len(pesos), 'puertas': [pu['id'] for pu in puertas],

@@ -95,7 +95,8 @@ const delValle = new Set(['indice.json', ...valle.sectores.map(s => s.url), ...(
 for (const url of delValle) {
   if (!/^[A-Za-z0-9_-]+[.]json$/.test(url)) fallar('Ruta de sector del valle inválida: ' + url);
   const f = path.join(RAIZ, VAL, url);
-  if (!fs.existsSync(f) || fs.statSync(f).size > 200000) fallar('Sector del valle ausente o pesado: ' + url);
+  /* 200 KB por sector; el índice (la lista de sectores y los barrios) crece con cada tanda del valle (ruta 2b): hasta 1 MB */
+  if (!fs.existsSync(f) || fs.statSync(f).size > (url === 'indice.json' ? 1000000 : 200000)) fallar('Sector del valle ausente o pesado: ' + url);
 }
 copiar(path.join(RAIZ, VAL), path.join(SALIDA, VAL), r => delValle.has(r));
 console.log('El valle incluido: ' + valle.sectores.length + ' sectores de ' + valle.tamano_m + ' m.');
