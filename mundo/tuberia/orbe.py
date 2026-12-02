@@ -254,9 +254,19 @@ def validar(rutas):
                         elif t['red'] != u['red'] and all(nodos[n]['cruce'] == 'ninguno' for n in validos):
                             errores.append(f'{t["id"]} y {u["id"]}: cruce sin señalización')
     cajas_o = [(min(p[0] for p in o['huella']), min(p[1] for p in o['huella']), max(p[0] for p in o['huella']), max(p[1] for p in o['huella'])) for o in objetos]
+    # los edificios cerca de cada tramo, con una rejilla de 50 m (la misma revisión exacta, en el mismo orden; con decenas de miles de
+    # edificios, como en el valle por tandas, comparar todos contra todos tardaba más de diez minutos)
+    CEL = 50.0; rej = {}
+    for k, b in enumerate(cajas_o):
+        for ci in range(int(b[0] // CEL), int(b[2] // CEL) + 1):
+            for cj in range(int(b[1] // CEL), int(b[3] // CEL) + 1): rej.setdefault((ci, cj), []).append(k)
     for i, t in enumerate(tramos):
-        for k, o in enumerate(objetos):
-            if lejos(cajas[i], cajas_o[k], t['ancho_m'] / 2 + EPS):
+        m = t['ancho_m'] / 2 + EPS; b = cajas[i]; cand = set()
+        for ci in range(int((b[0] - m) // CEL), int((b[2] + m) // CEL) + 1):
+            for cj in range(int((b[1] - m) // CEL), int((b[3] + m) // CEL) + 1): cand.update(rej.get((ci, cj), ()))
+        for k in sorted(cand):
+            o = objetos[k]
+            if lejos(cajas[i], cajas_o[k], m):
                 continue
             if any(segmento_poligono(a,b,o['huella'],t['ancho_m']/2) for a,b in zip(t['puntos'],t['puntos'][1:])):
                 errores.append(f'{o["id"]} invade {t["id"]}')

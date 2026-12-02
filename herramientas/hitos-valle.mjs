@@ -154,18 +154,22 @@ for (const e of metro.sort((a, b) => (a.linea === 'A' ? 0 : 1) - (b.linea === 'A
 informe.push(puestas.length + ' estaciones del Metro');
 
 /* 4. los mentores del acto 1, en un sitio libre junto a su lugar */
-/* 3. los aviones de la plataforma del aeropuerto de Rionegro (F3, ruta 2a), si el mundo la trae: dos en las posiciones frente a los
-   muelles de la terminal, con la nariz hacia ella (al occidente), y uno en el rodaje del sur, rumbo a la pista */
-const plataforma = [...sectores.values()].flatMap(s => s.tramos).filter(t => t.tipo === 'plataforma');
-const rodajes = [...sectores.values()].flatMap(s => s.tramos).filter(t => t.tipo === 'rodaje');
-if (plataforma.length) {
-  const xs = plataforma.flatMap(t => t.puntos.map(p => p[0])), zs = plataforma.flatMap(t => t.puntos.map(p => p[1])), medio = plataforma[0].calzada_m / 2;
-  const x0 = Math.min(...xs) - medio, z0 = Math.min(...zs), z1 = Math.max(...zs);
-  const sur = rodajes.length ? rodajes.reduce((a, t) => (Math.min(...t.puntos.map(p => p[1])) < Math.min(...a.puntos.map(p => p[1])) ? t : a)) : null;
-  const aviones = [[x0 + 24, z0 + (z1 - z0) * 0.36, [-1, 0]], [x0 + 24, z0 + (z1 - z0) * 0.62, [-1, 0]]];
-  if (sur) { const p0 = sur.puntos[0], p1 = sur.puntos[sur.puntos.length - 1]; aviones.push([p0[0] + (p1[0] - p0[0]) * 0.55, p0[1] + (p1[1] - p0[1]) * 0.55, [Math.sign(p1[0] - p0[0]) || 1, 0]]); }
-  aviones.forEach(([x, z, F], i) => { const p = { id: 'avion_' + (i + 1), modelo: 'avion_comercial', sector: idDe(x, z), centro: [r1(x), r1(z)], frente: F, ancho: 34, fondo: 38 };
-    piezas.push(p); ocupados.push(p); informe.push('Avión ' + (i + 1) + ' en la plataforma del aeropuerto, en ' + p.centro.join(', ')); });
+/* 3. los aviones de las plataformas de los aeropuertos (F3, ruta 2), si el mundo las trae: en cada una, dos frente a la terminal, con
+   la nariz hacia ella, y uno en su rodaje del sur, rumbo a la pista. Cada plataforma va con la terminal (hito) más cercana */
+const todos = [...sectores.values()].flatMap(s => s.tramos), terminales = [...sectores.values()].flatMap(s => s.hitos || []).filter(h => /^terminal_/.test(h.id));
+const porPlataforma = new Map(); for (const t of todos) if (t.tipo === 'plataforma') { if (!porPlataforma.has(t.nombre)) porPlataforma.set(t.nombre, []); porPlataforma.get(t.nombre).push(t); }
+let nAvion = 0;
+for (const [nombre, ts] of porPlataforma) {
+  const pts = ts.flatMap(t => t.puntos).sort((p, q) => p[1] - q[1]), a = pts[0], b = pts[pts.length - 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+  const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], medio = ts[0].calzada_m / 2, m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  const ter = terminales.reduce((x, h) => (!x || Math.hypot(h.posicion[0] - m[0], h.posicion[1] - m[1]) < Math.hypot(x.posicion[0] - m[0], x.posicion[1] - m[1]) ? h : x), null);
+  let nrm = [u[1], -u[0]]; if (ter && (ter.posicion[0] - m[0]) * nrm[0] + (ter.posicion[1] - m[1]) * nrm[1] < 0) nrm = [-nrm[0], -nrm[1]];   /* hacia la terminal */
+  const aviones = [0.36, 0.62].map(f => [a[0] + u[0] * f * L + nrm[0] * (medio - 24), a[1] + u[1] * f * L + nrm[1] * (medio - 24), nrm]);
+  const suyos = todos.filter(t => t.tipo === 'rodaje' && t.puntos.some(p => Math.hypot(p[0] - m[0], p[1] - m[1]) < L / 2 + 120));
+  const sur = suyos.length ? suyos.reduce((x, t) => (Math.min(...t.puntos.map(p => p[1])) < Math.min(...x.puntos.map(p => p[1])) ? t : x)) : null;
+  if (sur) { const p0 = sur.puntos[0], p1 = sur.puntos[sur.puntos.length - 1], l = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) || 1; aviones.push([p0[0] + (p1[0] - p0[0]) * 0.55, p0[1] + (p1[1] - p0[1]) * 0.55, [Math.round((p1[0] - p0[0]) / l * 1000) / 1000, Math.round((p1[1] - p0[1]) / l * 1000) / 1000]]); }
+  for (const [x, z, F] of aviones) { const p = { id: 'avion_' + ++nAvion, modelo: 'avion_comercial', sector: idDe(x, z), centro: [r1(x), r1(z)], frente: F.map(v => Math.round(v * 1000) / 1000), ancho: 34, fondo: 38 };
+    piezas.push(p); ocupados.push(p); informe.push('Avión ' + nAvion + ' en ' + nombre.toLowerCase() + ', en ' + p.centro.join(', ')); }
 }
 const pieza = id => piezas.find(p => p.id === id), estacion = (n, l) => indice.estaciones.find(e => e.nombre === n && e.linea === l);
 /* el Señor Lugares habla por radio en la bajada y espera en persona al pie de ella, en el Parque Berrío (palmas_06: «por fin

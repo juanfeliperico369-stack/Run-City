@@ -2,6 +2,23 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 2-dic-2026 · 0.11.0 «El río y el Olaya Herrera» · el Claude central (la ruta 2b, tanda 1)
+- **La tanda 1 del valle entero** (`--zona valle_t1`): la llegada de siempre más el río y su valle al sur y al occidente del Centro, con la caja `CAJA_T1`. Va de Laureles y el estadio a Guayabal, con El Poblado bajo hasta la Aguacatala.
+  - El mundo pasa de 674 a 1 004 sectores (36 MB; el más pesado, de 132 KB) y de 31 283 a 88 271 edificios: 45 709 reales y 42 562 de relleno.
+  - Los rieles crecen: la línea A llega a 11,34 km y la B a 3,89 km. Hay 16 estaciones en la calle.
+- **El aeropuerto Olaya Herrera** (la F3.2 del documento maestro), con `aeropuerto.py` generalizado:
+  - la pista 02/20 con sus umbrales reales (2 523 m × 38 m);
+  - la plataforma paralela a 148 m al oriente, frente a la terminal y sin tocar las dos barras de OSM que salen de ella;
+  - dos calles de rodaje y la vía de servicio hasta la Calle 8B;
+  - la terminal como hito y tres aviones;
+  - todavía no tiene puerta de viaje: la activa el autor cuando quiera.
+- **Tres arreglos que salieron al craquear la tanda:**
+  - **el recinto de cada aeropuerto** (la pista ± 180 m, la plataforma y el rodaje) no se rellena de manzanas. El relleno metía edificios falsos a lado y lado de la pista del Olaya; los reales quedan;
+  - **ninguna casa sobre el río:** se recorta lo que entra en la franja de 10 m de su eje, la misma del validador y del dibujo (`fuera_del_rio`). Un edificio de diez pisos junto al río metía 45 m²;
+  - **el validador, rápido:** la revisión de edificios contra vías usa una rejilla de 50 m (`orbe.py`). Es la misma revisión exacta: el mundo de 674 sectores pasa de 75 s a 30 s, y el de 1 004 tarda 1 min 47 s, cuando antes eran más de 11 min.
+- **Las tipologías en el relleno** van en esta misma versión (la entrada de abajo).
+- **Qué se probó:** `validar.py` en verde (1 004 sectores, 1 838 costuras, 42 562 lotes con su tipología, 115 hitos, 106 barrios, 3 puertas y 16 estaciones, todo en RCS1). Lo demás queda en la entrada de la PR.
+
 ## 2-dic-2026 · Las tipologías de Medellín en el relleno de las manzanas (ruta 2b, el primer paso) · el Claude central
 - **Lo que faltaba (relevo del 2‑dic, § 2b.4):** que `rellenar.py` sacara de la tipología de la comuna el frente, el fondo y los pisos de cada lote. Hasta la 0.10.0, el juego vestía cada edificio con su tipología, pero la geometría salía del perfil de la zona.
 - **Qué cambió:**
