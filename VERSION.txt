@@ -1,4 +1,4 @@
-Run City 0.17.0 (Itagüí, Envigado y Sabaneta)
-Run-City=4641d2c
+Run City 0.18.0 (El valle liviano)
+Run-City=c3c3812
 motorcity=48b19c5
-armado=277d94465e14f75ca2d7
+armado=0ec8c1254e34c513b45a
