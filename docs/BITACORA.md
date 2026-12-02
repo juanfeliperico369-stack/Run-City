@@ -2,6 +2,23 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 2-dic-2026 · 0.21.1 · la memoria en los viajes largos, la barra de carga y el GPS a las estaciones · el Claude central (sigue lo de optimizar y terminar)
+- **La memoria acotada** (`mundo.js`):
+  - **qué pasaba:** el juego soltaba las mallas de los sectores que quedaban lejos, pero guardaba sus datos para siempre. En un viaje de Niquía a La Estrella (22 km) llegó a 542 sectores y 194 MB de memoria de JavaScript, y en el celular un viaje largo en Metro o en cable podía terminar cerrando el juego;
+  - **ahora:** una vez cada 60 cuadros suelta los datos (y sus nodos) de los sectores a más de 1,5 km del radio que no están armados, ni pedidos, ni en obra. Sus vecinos están igual de lejos, así que ningún sector armado pierde un nodo;
+  - **en el mismo viaje:** entre 52 y 102 sectores y menos de 110 MB (en dos mediciones);
+  - **lo que se está asegurando no se suelta:** en un salto largo (el bus del aeropuerto baja más de 10 km), `asegurar()` baja y arma el destino mientras el repartidor sigue donde estaba, y la primera versión soltaba esos sectores por lejanos antes de armarlos. `viajes.mjs` lo cazó con un tiempo agotado. Ahora los sectores que `asegurar()` está trabajando quedan protegidos hasta que termina;
+  - **lo que contaba sectores:** el tráfico (`trafico-principal.js`) y la vegetación (`vegetacion.js`) se daban cuenta de los sectores nuevos por cuántos había, y eso solo servía mientras la cuenta crecía. Ahora miran `mundo.revisionDatos`, que sube con cada sector que entra o sale. Si no, un sector que sale y otro que entra en el mismo cuadro dejarían al nuevo sin carros ni parques.
+- **La barra de carga avanza** (`mundo.asegurar(x, z, alAvanzar)`): cuenta lo bajado y lo armado de los sectores de alrededor y deja pintar la barra entre sector y sector.
+  - Antes se quedaba quieta mientras se armaba el valle.
+  - Al empezar va de 30 % a 70 %; en «🚀 Ir aquí» y en los saltos con la pantalla de carga, de 50 % a 100 %.
+  - Los paseos no la usan, así que no esperan cuadros de más.
+- **El GPS lleva a las estaciones** (`gps.js`): en la lista de lugares del mapa están las del Metro, del tranvía y de los cables, una por nombre («Estación · Prado»). Al elegir una, el GPS traza la ruta por las calles hasta ella. `metro.mjs` lo prueba: 1 213 m de San Antonio a Prado.
+- **`herramientas/medir-valle.mjs`** (nueva): para medir antes y después de tocar el rendimiento, siempre con el mismo recorrido. No es una prueba: pone al repartidor a mano.
+  - `tirones`: la ladera de Villa Hermosa con la CPU 4× lenta, el trabajo del mundo por cuadro;
+  - `memoria`: el viaje de Niquía a La Estrella, los sectores guardados y la memoria.
+- **Qué se probó:** en el navegador, `valle`, `navegador`, `techos`, `orbe-ii`, `viajes`, `vuelo-fallo`, `cable`, `metro`, `ruta1`, `cielo-agua` y los presupuestos del Centro; además, la batería del juego sin navegador.
+
 ## 2-dic-2026 · 0.21.0 «El valle fluido y el paseo en Metro» · el Claude central (lo que pidió el autor: «ir optimizando y terminando de añadir otras cosas»)
 - **El valle fluido.** Antes de cambiar, se midió el juego en la ladera más densa (Villa Hermosa), con la CPU cuatro veces más lenta (412 × 860, SwiftShader) y un recorrido fijo:
   - **qué pasaba:** armar un sector denso tardaba 300 ms la mitad de las veces y hasta 650 ms, y todo en un solo cuadro. El presupuesto de 9 ms solo se miraba entre sector y sector, así que cada sector que entraba daba un tirón;

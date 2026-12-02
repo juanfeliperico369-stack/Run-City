@@ -98,7 +98,8 @@ export class Vegetacion {
     return out;
   }
   _parque(x, z) {
-    if (!this._parques || this._nDatos !== this.mundo.datos.size) { this._nDatos = this.mundo.datos.size; this._parques = []; for (const s of this.mundo.datos.values()) for (const h of s.hitos) if (h.tipo === 'parque' && h.poligono) this._parques.push(h.poligono); }
+    const rev = this.mundo.revisionDatos ?? this.mundo.datos.size;   /* la revisión de los datos (2‑dic): los sectores lejanos ya se sueltan */
+    if (!this._parques || this._nDatos !== rev) { this._nDatos = rev; this._parques = []; for (const s of this.mundo.datos.values()) for (const h of s.hitos) if (h.tipo === 'parque' && h.poligono) this._parques.push(h.poligono); }
     for (const pol of this._parques) { let d = false; for (let a = 0, b = pol.length - 1; a < pol.length; b = a++) if ((pol[a][1] > z) !== (pol[b][1] > z) && x < (pol[b][0] - pol[a][0]) * (z - pol[a][1]) / (pol[b][1] - pol[a][1]) + pol[a][0]) d = !d; if (d) return true; }
     return false;
   }

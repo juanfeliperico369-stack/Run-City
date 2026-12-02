@@ -2,7 +2,8 @@
 /* Run City · el paseo en Metro, en el navegador (prueba honesta, 412 × 860 táctil; espera por el estado del juego, no por tiempo):
    junto a la estación Parque Berrío de la línea A, el botón dice «🚇 Metro a San Antonio»; al tocarlo, el viaje es un paseo en el
    tren por el viaducto: la vista va en la cabina, a unos 10,5 m del suelo y sobre la línea, y avanza hacia San Antonio. Al llegar, el
-   repartidor queda en la calle de la estación, con un Crédito más. Sin errores de la página ni recursos que falten.
+   repartidor queda en la calle de la estación, con un Crédito más. Luego el GPS lleva hasta una estación («Estación · Prado» en la
+   lista de lugares del mapa), con su ruta por las calles. Sin errores de la página ni recursos que falten.
    Uso: node juego/pruebas/metro.mjs [carpeta-de-capturas] */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -51,7 +52,13 @@ try {
   assert.ok(Math.hypot(fin.e.x - sa.posicion[0], fin.e.z - sa.posicion[1]) < 160, 'quedó junto a San Antonio');
   assert.equal(fin.v.creditos, creditos0 + 1, 'un Crédito por el viaje');
   if (capturas) await p.screenshot({ path: path.join(capturas, 'metro-llegada.png') });
+  /* el GPS lleva a una estación: en el mapa, «Estación · Prado» como destino, con su ruta por las calles */
+  await p.locator('#b-gps').tap();
+  await p.waitForFunction(() => !!document.querySelector('#gps-lugar option[value="estacion:Prado"]'), null, { timeout: 60000 });
+  await p.locator('#gps-lugar').selectOption('estacion:Prado');
+  await p.waitForFunction(() => { const g = window.RUN_CITY.estado().gps; return g.destino === 'Estación Prado' && g.metros > 0; }, null, { timeout: 90000 });
+  const ruta = await p.evaluate(() => window.RUN_CITY.estado().gps.metros);
   await ctx.close();
   assert.deepEqual(errores, [], 'sin errores en la página');
-  console.log(`✓ el paseo en Metro: de Parque Berrío a San Antonio en el tren por el viaducto (la vista a ${medio.s.alto.toFixed(1)} m del suelo), la llegada con su Crédito`);
+  console.log(`✓ el paseo en Metro: de Parque Berrío a San Antonio en el tren por el viaducto (la vista a ${medio.s.alto.toFixed(1)} m del suelo), la llegada con su Crédito, y el GPS hasta la estación Prado (${ruta} m por las calles)`);
 } finally { await nav.close(); srv.cerrar(); }
