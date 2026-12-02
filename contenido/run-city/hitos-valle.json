@@ -446,8 +446,40 @@
     21840.7
    ],
    "frente": [
-    -0.138,
-    -0.99
+    -0.171,
+    -0.985
+   ],
+   "ancho": 22,
+   "fondo": 42
+  },
+  {
+   "id": "metro_metro_a_15",
+   "modelo": "estacion_transporte",
+   "nombre": "Estación Aguacatala",
+   "sector": "V52_78",
+   "centro": [
+    13080.3,
+    19726.6
+   ],
+   "frente": [
+    -0.283,
+    -0.959
+   ],
+   "ancho": 22,
+   "fondo": 42
+  },
+  {
+   "id": "metro_metro_a_16",
+   "modelo": "estacion_transporte",
+   "nombre": "Estación Ayurá",
+   "sector": "V50_75",
+   "centro": [
+    12655.7,
+    18934.8
+   ],
+   "frente": [
+    -0.473,
+    -0.881
    ],
    "ancho": 22,
    "fondo": 42
