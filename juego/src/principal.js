@@ -21,6 +21,7 @@ import { Aparcar } from './aparcar.js';
 import { Carrera } from './carrera.js';
 import { Racha } from './racha.js';
 import * as G from './guardado.js';
+import { pendiente, prepararVuelo, resolverVuelo } from './vuelo-persistente.js';
 import { aplicarTema } from './tema.js';
 import { Ambiente } from './ambiente.js';
 import { Vida } from './vida.js';
@@ -317,17 +318,42 @@ async function iniciar() {
   const puertaCerca = () => carrera.activa ? null : puertas.find(pu => Math.hypot(jugador.e.x - pu.en[0], jugador.e.z - pu.en[1]) < pu.radio) || null;
   let puerta = null;
   const enPuerta = () => !!(puerta = puertaCerca());
-  const viajar = () => {
+  /* el viaje a otro mundo, sin dejar la partida a medias (§ 2c, de Eón, #53): antes de salir se comprueba que el destino esté (con GET,
+     que el trabajador de servicio sirve sin conexión) y se guarda el viaje pendiente con el mundo de origen; al llegar se confirma
+     (resolverVuelo, más abajo) y, si el destino no carga, la pantalla del fallo ofrece «Regresar al origen» */
+  const mundoDe = id => (id === 'orbe' ? islaId : id), baseDe = id => (mundoDe(id) === 'orbe' ? '../mundo/orbe/ciudad/' : MUNDOS[mundoDe(id)]?.base);
+  let viajando = false;
+  const salirA = async (destino, preparar) => {
+    if (viajando) return false; viajando = true;
+    try {
+      const base = baseDe(destino); if (!base) throw Error('Ese destino no está en este paquete');
+      const r = await fetch(base + 'indice.json'); if (!r.ok) throw Error('El destino no responde (' + r.status + ')');
+      preparar();
+      if (!guardar() || !prepararVuelo(guardado, mundoDe(aquiId), mundoDe(destino), g => G.guardar(g))) throw Error('No se pudo guardar el viaje');
+      return true;
+    } catch (e) { viajando = false; hud.avisar('✈ ' + e.message + '. Tu partida sigue aquí.'); return false; }
+  };
+  const viajar = async () => {
     if (conAeropuerto && !puerta.yaElegido) { taquillaBus(puerta); return; }
-    puerta.yaElegido = false;
+    puerta.yaElegido = false; const pu = puerta;
     /* el vuelo al valle aterriza en el aeropuerto de Rionegro (ruta 2a): el lugar guardado del valle se deja para el mapa */
-    if (puerta.destino === 'valle') { guardado.posValle = null; guardado.llegarAvion = true; }
-    guardar(); guardado.mundo = puerta.destino; G.guardar(guardado); pausar(true); $('carga').hidden = false; hud.carga(puerta.aviso, 0.6);
-    const q = new URLSearchParams(location.search); q.set('mundo', puerta.destino);
+    if (!await salirA(pu.destino, () => { if (pu.destino === 'valle') { guardado.posValle = null; guardado.llegarAvion = true; } })) return;
+    pausar(true); $('carga').hidden = false; hud.carga(pu.aviso, 0.6);
+    const q = new URLSearchParams(location.search); q.set('mundo', pu.destino);
     setTimeout(() => { location.search = q.toString(); }, 1600);
   };
   /* la taquilla del bus del aeropuerto (ruta 2a): las otras paradas y el vuelo a Orbe. El viaje en bus es del juego, como el del Metro:
      se carga el lugar de llegada y el repartidor queda en la calle, en la parada */
+  /* el salto del repartidor a otro punto del mundo (el bus y el Metro, § 2c, de Eón): se carga el lugar de llegada y se comprueba que
+     haya sector y suelo antes de moverlo; si algo falla, se queda donde estaba y el juego no se queda en pausa */
+  const saltar = async (x, z) => {
+    const id = mundo.idSector(x, z); if (!id) return false;
+    await mundo.asegurar(x, z); if (!mundo.datos.has(id)) return false;
+    const y = mundo.superficie(x, z).h; if (!Number.isFinite(y)) return false;
+    Object.assign(jugador.e, { x, z, y, vy: 0, velocidad: 0, enSuelo: true }); jugador.prev = { ...jugador.e };
+    if (s5) camara.colocar(jugador.e);
+    valle?.reiniciarMedicion?.(); return true;
+  };
   let enBus = false;
   const taquillaBus = pu => {
     const otras = puertas.filter(q => q !== pu), cuerpo = hud.abrirPanel('🚌 ' + pu.nombre.split(' · ')[0] + ' · ¿a dónde vas?',
@@ -339,10 +365,11 @@ async function iniciar() {
   };
   const tomarBus = async (desde, hasta) => {
     if (enBus) return; enBus = true; pausar(true); $('carga').hidden = false; hud.carga('🚌 ' + desde.nombre.split(' · ')[0] + ' → ' + hasta.nombre.split(' · ')[0], 0.5);
-    await mundo.asegurar(hasta.en[0], hasta.en[1]);
-    Object.assign(jugador.e, { x: hasta.en[0], z: hasta.en[1], y: mundo.superficie(hasta.en[0], hasta.en[1]).h, vy: 0, velocidad: 0, enSuelo: true });
-    if (s5) camara.colocar(jugador.e);
-    hud.listo(); pausar(false); enBus = false; guardar(); hud.avisar('🚌 ' + hasta.nombre.split(' · ')[0]);
+    let llego = false;
+    try { llego = await saltar(hasta.en[0], hasta.en[1]); }
+    catch (e) { console.warn(e); }
+    finally { hud.listo(); pausar(false); enBus = false; }
+    if (llego) { guardar(); hud.avisar('🚌 ' + hasta.nombre.split(' · ')[0]); } else hud.avisar('🚌 El bus no pudo llegar: el lugar no cargó. Sigues en la parada.');
   };
   /* El Transporte Público (F3): junto a una estación, el botón lleva a la siguiente de su línea; mientras tanto se carga el
      lugar de llegada y el jugador queda en la calle, junto a la estación */
@@ -354,12 +381,15 @@ async function iniciar() {
     for (const b of cuerpo.querySelectorAll('[data-op]')) b.onclick = () => { const o = ops[+b.dataset.op]; valle.elegir(o); hud.cerrarPanel(); tomarMetro(o.desde, o.hasta); };
   };
   const tomarMetro = async (est, elegido = null) => {
-    const dest = elegido || valle.siguiente(est, true); if (!dest || enMetro) return;
+    const dest = elegido || valle.siguiente(est); if (!dest || enMetro || viajando) return;
     enMetro = true; pausar(true); $('carga').hidden = false; hud.carga('🚇 ' + est.nombre + ' → ' + dest.nombre, 0.5);
-    await mundo.asegurar(dest.posicion[0], dest.posicion[1]);
-    Object.assign(jugador.e, { x: dest.posicion[0], z: dest.posicion[1], y: mundo.superficie(dest.posicion[0], dest.posicion[1]).h, vy: 0, velocidad: 0, enSuelo: true });
-    if (s5) camara.colocar(jugador.e);
-    hud.listo(); pausar(false); enMetro = false; valle.llegarA(dest); guardar();
+    let llego = false;
+    try { llego = await saltar(dest.posicion[0], dest.posicion[1]); }
+    catch (e) { console.warn(e); }
+    finally { hud.listo(); pausar(false); enMetro = false; }
+    if (!llego) { hud.avisar('🚇 El viaje no pudo seguir: la estación no cargó. Sigues aquí.'); return; }
+    if (!elegido) valle.siguiente(est, true);
+    valle.llegarA(dest); guardar();
   };
   /* la libertad desde el principio (pedido del autor del 30‑nov): en el mapa, «🚀 Ir aquí» deja al repartidor en la calle más
      cercana del punto marcado, y el vuelo al otro mundo sale del mismo mapa, sin pasar por la terminal ni terminar el prólogo.
@@ -374,9 +404,10 @@ async function iniciar() {
   /* el viaje a la otra ciudad desde el mapa: se ve el viaje (avión o barco) y se llega al punto elegido, o a la llegada de la ciudad */
   gps.viajarA = async ({ mundo: destino, punto, nombre, modo }) => {
     if (destino === aquiId) return;
-    guardar(); guardado.mundo = destino;
-    if (punto) { guardado[MUNDOS[destino]?.campoPos || 'pos'] = [Math.round(punto[0] * 10) / 10, Math.round(punto[1] * 10) / 10]; guardado.viajeLlegada = true; }
-    else if (destino === 'valle') { guardado.posValle = null; guardado.llegarAvion = modo !== 'barco'; }   /* en avión se aterriza en el aeropuerto de Rionegro (F3, ruta 2a) */
+    if (!await salirA(destino, () => {
+      if (punto) { guardado[MUNDOS[destino]?.campoPos || 'pos'] = [Math.round(punto[0] * 10) / 10, Math.round(punto[1] * 10) / 10]; guardado.viajeLlegada = true; }
+      else if (destino === 'valle') { guardado.posValle = null; guardado.llegarAvion = modo !== 'barco'; }   /* en avión se aterriza en el aeropuerto de Rionegro (F3, ruta 2a) */
+    })) return;
     /* el guardado va también a la ranura de la ciudad de llegada (en el paquete es la misma: la isla y el valle comparten la suya) */
     const ranuraDe = id => id === 'valle' ? (islaId === 'orbe' ? '' : islaId) : (id === 'orbe' ? '' : id);
     G.ranura(ranuraDe(destino)); G.guardar(guardado); G.ranura(ranuraDe(aquiId)); G.guardar(guardado); pausar(true); sonido.rodar(0, true);
@@ -393,7 +424,7 @@ async function iniciar() {
         const [x, z] = mundo.resolver(c[0], c[1], jugador.radio, mundo.superficie(c[0], c[1]).h);
         Object.assign(jugador.e, { x, z, y: mundo.superficie(x, z).h, vy: 0, velocidad: 0, enSuelo: true }); jugador.prev = { ...jugador.e };
         if (s5) camara.colocar(jugador.e);
-        llego = true;
+        valle?.reiniciarMedicion?.(); llego = true;
       }
     } finally { hud.listo(); pausar(false); enMetro = false; }
     hud.avisar(llego ? '🚀 ' + (mundo.barrioEn(jugador.e.x, jugador.e.z)?.nombre || nombre || 'Llegaste') : 'No hay una calle cerca de ese punto: marca otro en el mapa'); if (llego) guardar();
@@ -529,6 +560,7 @@ async function iniciar() {
   jugador.alSaltar = () => sonido.tocar('jump'); jugador.alCaer = () => { sonido.tocar('land'); vida.estallido('polvo', jugador.e.x, jugador.e.y, jugador.e.z, 8); };
   function tam() { const w = innerWidth, h = innerHeight; render.setSize(w, h, false); camara3.aspect = w / h; camara3.updateProjectionMatrix(); if (s5) camara.aspecto = w / h; }
   addEventListener('resize', tam); tam();
+  if (resolverVuelo(guardado, mundoDe(aquiId), g => G.guardar(g)) === 'error') throw Error('No se pudo guardar la llegada');
   bucle.iniciar(); bucle.pausar();
   hud.carga('¡Listo!', 1); hud.listo();
   setInterval(() => { if (!pausado) guardar(); }, 10000);
@@ -554,4 +586,9 @@ async function iniciar() {
 }
 
 function mostrarFallo(texto){const c=$('carga'),t=$('carga-texto'),b=$('carga-reintentar');if(c)c.hidden=false;if(t)t.textContent=texto;if(b){b.hidden=false;b.onclick=()=>location.reload();}}
-iniciar().catch(e=>{console.error(e);mostrarFallo('No se pudo cargar Run City: '+e.message);});
+iniciar().catch(e=>{console.error(e);mostrarFallo('No se pudo cargar Run City: '+e.message);
+  /* § 2c (de Eón, #53): si el viaje a otro mundo quedó pendiente, se puede volver al origen con la partida intacta */
+  let v=null;try{v=pendiente(G.cargar());}catch(err){v=null;}
+  const t=document.querySelector('#carga .tarjeta');
+  if(v&&t&&!document.getElementById('vuelo-regresar')){const b=document.createElement('button');b.id='vuelo-regresar';b.className='b48';b.textContent='Regresar al origen';b.onclick=()=>{const q=new URLSearchParams(location.search);q.set('mundo',v.origen);location.search=q.toString();};t.append(b);}
+});

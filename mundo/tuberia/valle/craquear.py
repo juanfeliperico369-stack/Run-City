@@ -95,6 +95,10 @@ ZONAS['valle_t1'] = {**ZONAS['llegada_aeropuerto'], 'nombre': 'la llegada, el r�
 # el Parque Norte, el Jardín Botánico y Pilarica (la caja, alineada a 250 m: 19 × 20 celdas). Bello y Niquía quedan para la tanda 3
 CAJA_T2 = (12000, 27000, 16750, 32000)
 ZONAS['valle_t2'] = {**ZONAS['valle_t1'], 'nombre': 'el valle, del Olaya Herrera a Castilla', 'partes': ZONAS['valle_t1']['partes'] + [('caja', CAJA_T2)]}
+# la tanda 3 de la ruta 2b (2‑dic): Bello y Niquía, de Madera al norte de Niquía, con París, el centro de Bello y Fontidueño (la
+# caja, alineada a 250 m: 16 × 24 celdas). La línea A llega a Niquía
+CAJA_T3 = (14250, 32000, 18250, 38000)
+ZONAS['valle_t3'] = {**ZONAS['valle_t2'], 'nombre': 'el valle, del Olaya Herrera a Niquía', 'partes': ZONAS['valle_t2']['partes'] + [('caja', CAJA_T3)]}
 NOMBRES_LINEA = {'A': 'Línea A', 'B': 'Línea B', 'T': 'Tranvía de Ayacucho (Línea T)'}   # sin la marca de la empresa (plan § 11.5)
 MARCAS = [('Metro de Medellín', 'El Transporte Público'), ('Metroplús', 'la línea de buses rápidos'), ('EnCicla', 'Las Bicis')]
 def sin_marcas(texto):
@@ -143,7 +147,7 @@ class Zona:
 # los 9 hitos de la ficha del Centro (docs/zonas/centro.md, G-4), con su nombre limpio (sin marcas) y su coordenada verificada
 HITOS_CENTRO = [   # (id, nombre, tipo, lat, lon, alto de la ficha en m: «Alto MC4», de motorcity/docs/sitios/sitios.json). El nombre es el
     # real donde se puede usar (lugares y edificios públicos e históricos) y referencial solo para marcas y empresas (el autor, 29‑nov)
-    ('torre_aguja', 'Torre de la Aguja', 'edificio', 6.250136, -75.566060, 150),
+    ('torre_aguja', 'Torre de la Aguja', 'edificio', 6.250136, -75.566060, 175),   # 175 m: la altura oficial (Alcaldía de Medellín; § 2c, de Eón)
     ('palacio_cultura', 'Palacio de la Cultura Rafael Uribe Uribe', 'edificio', 6.251705, -75.568210, 24),
     ('plaza_botero', 'Plaza Botero', 'plaza', 6.251829, -75.568199, 0),
     ('museo_antioquia', 'Museo de Antioquia', 'edificio', 6.252403, -75.569144, 20),
@@ -153,6 +157,8 @@ HITOS_CENTRO = [   # (id, nombre, tipo, lat, lon, alto de la ficha en m: «Alto 
     ('teatro_playa', 'Teatro Pablo Tobón Uribe', 'edificio', 6.247459, -75.559109, 14),
     ('casa_memoria', 'Museo Casa de la Memoria', 'edificio', 6.245899, -75.556501, 12),
 ]
+# los hitos del valle fuera de la ficha del Centro (§ 2c): su huella real lleva el modelo de Eón (#57) con hitos-valle.mjs
+HITOS_VALLE = [('estadio_atanasio', 'Estadio Atanasio Girardot', 'edificio', 6.2565, -75.5900, 30)]
 BIOMAS = ['centro', 'ladera_ladrillo', 'residencial_verde', 'industrial_rio', 'rural_montana', 'costa']   # salida/sanear/biomas.json
 
 
@@ -734,10 +740,10 @@ def main():
     # los hitos: la huella bajo la coordenada de la ficha, o la plaza
     hitos = []
     arbol_o = STRtree([shapely.Polygon(o['huella']) for o in objetos])
-    for hid, nombre, tipo, lat, lon, alto_ficha in HITOS_CENTRO + [h for cual in Z.get('aeropuertos', []) for h in HITOS_AEROPUERTO[cual]]:
+    for hid, nombre, tipo, lat, lon, alto_ficha in HITOS_CENTRO + HITOS_VALLE + [h for cual in Z.get('aeropuertos', []) for h in HITOS_AEROPUERTO[cual]]:
             x, z = de_latlon(lat, lon)
             if not zona.dentro(x, z): continue
-            h = {'id': hid, 'nombre': nombre, 'tipo': tipo, 'posicion': [round(x, 1), round(z, 1)], 'fuente': 'docs/zonas/centro.md (G-4)' if not hid.startswith('terminal_') else 'la huella de OpenStreetMap (ruta 2)'}
+            h = {'id': hid, 'nombre': nombre, 'tipo': tipo, 'posicion': [round(x, 1), round(z, 1)], 'fuente': 'la huella de OpenStreetMap (ruta 2)' if hid.startswith('terminal_') else 'la huella de OpenStreetMap (§ 2c)' if any(hid == v[0] for v in HITOS_VALLE) else 'docs/zonas/centro.md (G-4)'}
             if tipo == 'edificio':
                 dentro = [objetos[i] for i in arbol_o.query(Point(x, z)) if shapely.Polygon(objetos[i]['huella']).contains(Point(x, z))]
                 if not dentro:

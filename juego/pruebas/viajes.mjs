@@ -37,6 +37,7 @@ await p.waitForURL(/mundo=orbe/, { timeout: 30000 }); await listo();
 const e3 = await estado(); assert.equal(e3.mundo, 'orbe'); assert.ok(Math.hypot(e3.x - e1.x, e3.z - e1.z) < 2, 'vuelve al mismo lugar de Orbe');
 const g = await p.evaluate(() => JSON.parse(localStorage.getItem('runcity.v1')));
 assert.equal(g.mundo, 'orbe'); assert.ok(Array.isArray(g.posValle), 'el valle guarda su lugar'); assert.equal(g.paginas, 21);
+assert.equal(g.vuelo.id, 0, 'cada viaje quedó confirmado al llegar (§ 2c): ' + JSON.stringify(g.vuelo)); assert.ok(g.vueloSecuencia >= 2, 'ida y vuelta: ' + g.vueloSecuencia);
 assert.deepEqual(errores, [], 'sin errores');
 console.log(`✓ los viajes (F3‑B2 y ruta 2a): Orbe → ✈ el aeropuerto de Rionegro (${e2.barrio}) → 🚌 el Alto de Las Palmas (${eAlto.barrio}) → 🚌 ✈ Orbe, con el progreso compartido (${e2.paginas} páginas y ${e2.estrellas} estrellas) y un lugar por mundo`);
 await nav.close(); await srv.cerrar();

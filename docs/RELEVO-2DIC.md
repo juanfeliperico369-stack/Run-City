@@ -49,7 +49,13 @@
 > - **los ids del craqueo ya son estables** (la posición de cada nodo y el punto medio de cada tramo) y el relleno no depende del orden de los vértices: una tanda nueva deja iguales byte a byte el 97 % de los sectores viejos. Así git solo suma lo nuevo;
 > - **el río se arma en todo el valle**, se corta por sectores y cava su cauce. En la 0.11.0 no se veía;
 > - **antes de la tanda 3, conviene un formato de sector más compacto:** coordenadas relativas al sector y la procedencia sin repetir en cada edificio. Toca `craquear.py`, el lector de `mundo.js`, `gps.js`, `validar.py` y `empaquetar.py`, y debería bajar el peso a la mitad;
-> - **la tanda que sigue:** Bello y Niquía, con una caja hacia (14250, 32000, 18250, 37500); luego, Itagüí, Envigado y Sabaneta. Las zonas se suman en `ZONAS` sobre la anterior (`valle_t3 = valle_t2 + su caja`). Mide el peso antes de subirla.
+> - la tanda 3 está hecha en la 0.13.0: Bello y Niquía (`--zona valle_t3`, 1 768 sectores y 87,5 MB; sumó 19,6 MB y solo cambió 34 sectores viejos);
+> - **las tandas que siguen:**
+>   - el nororiente: Manrique, Santa Cruz y Popular, con el cable K, en la caja hacia (16750, 27000, 19000, 32000);
+>   - el occidente: Robledo, la América y San Javier;
+>   - el sur: Itagüí, Envigado y Sabaneta.
+>
+>   Las zonas se suman en `ZONAS` sobre la anterior (`valle_t4 = valle_t3 + su caja`). Mide el peso antes de subirla.
 1. **El plan ya está:** `docs/valle/F3-DOCUMENTO-MAESTRO.md` y `mundo/valle/contrato-territorial-f3.json`, los dos del #56 de Eón, ya unido.
 2. Haz el craqueo **por tandas de comunas**, no todo de una:
    - `python3 mundo/tuberia/valle/craquear.py --motor-valle ../BicicletasUno/motor-valle --zona <tanda>`, después de agregar la tanda a `ZONAS`;
@@ -69,7 +75,17 @@
   - las animaciones de caminar, correr, montar y caer;
   - las partículas por suelo;
   - la avioneta;
-  - sus PR: el #53 en rojo; el #54 y el #57 chocan con `main` (la Torre de la Aguja ya está en la 0.9.0).
+  - **sus PR, traídos a mano por el Claude central el 2‑dic** (no se podían unir tal cual: chocaban con `main` y no se puede subir a sus ramas):
+    - **#54, la auditoría X‑1 de las componentes ciclistas:** `comparar_x1.py` y `f3-x1-fuentes.yml`, tal cual. Probada en local con la tanda 2: ningún tramo publicado sin equivalente en la fuente.
+    - **#53, los viajes que no dejan la partida a medias:** se adaptó al juego de hoy:
+      - el vuelo de la puerta y el del mapa, con las islas, las ranuras y el bus del aeropuerto;
+      - el Metro y el bus, que ya no se quedan en pausa si un sector no carga;
+      - las Hojas, por la distancia rodada de verdad;
+      - `vuelo-persistente.mjs` y `vuelo-fallo.mjs` van en `todo.mjs`.
+    - **#57, los modelos de Eón:**
+      - el Estadio Atanasio Girardot va sobre su huella real, con `hitos-valle.mjs`;
+      - la Torre de la Aguja mide 175 m, sigue con el modelo de Gemini y conserva su nombre del juego (el #57 lo cambiaba por una marca);
+      - falta ubicar el Edificio Inteligente del Río, porque la huella de cerca no es la suya.
 
 ## 3. El prompt para el Claude central de mañana
 ```
