@@ -87,19 +87,27 @@
       - la Torre de la Aguja mide 175 m, sigue con el modelo de Gemini y conserva su nombre del juego (el #57 lo cambiaba por una marca);
       - falta ubicar el Edificio Inteligente del Río, porque la huella de cerca no es la suya.
 
-## 2½. Dónde quedó el 2‑dic por la mañana (el Claude central)
-- **Publicadas:** 0.10.0, 0.11.0 y 0.12.0 «El norte del río» (el río que se ve y los ids estables).
-- **En PR, unas tras otras:**
-  - **#74:** 0.12.1 (el trabajo de Eón: los viajes seguros, la X‑1 y el estadio) y 0.13.0 «Bello y Niquía»;
-  - **la siguiente:** 0.14.0 «El nororiente» y 0.15.0 «El occidente».
-- **Motor City:** el Craqueador con su lámina (#64, unida).
-- **EnCicla y El Metro:** sus actualizaciones por escrito (`docs/ACTUALIZACION-2DIC.md`, unidas).
+## 2½. Dónde quedó el 2‑dic (el Claude central, al cierre de la sesión)
+- **Publicadas:** de la 0.10.0 a la 0.16.0 «Belén y la Aguacatala» (APK de 42,3 MB). La 0.17.0 «Itagüí, Envigado y Sabaneta» va en la PR #77.
+- **El valle urbano está entero:** 3 064 sectores (165,9 MB) y 475 878 edificios, de Niquía a La Estrella, con las líneas A y B y el tranvía.
+  - Las zonas `valle_t1` a `valle_t7` están en `craquear.py`, cada una sobre la anterior.
+  - Para craquear de nuevo, la última: `--zona valle_t7`.
+- **Los ids estables (0.12.0):** una tanda nueva solo suma sus sectores y toca el borde. `validar.py` lo exige.
+- **El río (0.12.0):** se arma en todo el valle, se corta por sectores y cava su cauce.
+- **El § 2c está hecho:** el trabajo de Eón (#53, #54 y #57) entró por la #74. Sus PR originales siguen abiertas y se pueden cerrar.
+- **Motor City:** el Craqueador trae su lámina (#64).
+- **EnCicla y El Metro:** sus actualizaciones por escrito, con la adenda de la tarde (BicicletasUno #17 y #18; MetroZero #18 y #19).
 - **Lo que sigue en la ruta 2b:**
-  1. el sur: ~~Belén y Guayabal sur~~ (hecho en la 0.16.0, `valle_t6`, 2 614 sectores y 141,5 MB); ~~luego Itagüí, Envigado y Sabaneta~~ (hecho en la 0.17.0, `valle_t7`, 3 064 sectores y 165,9 MB);
-  2. el norte del valle: Copacabana, Girardota y Barbosa;
-  3. el suroccidente: La Estrella y Caldas;
-  4. el cable K y los otros cables, como piezas aéreas.
-- **Antes de seguir creciendo, para el autor:** el APK va en 23 MB con la 0.12.0 y crece unos 4 a 6 MB por tanda. Un formato de sector más compacto (las coordenadas relativas al sector y la procedencia sin repetir) lo bajaría a la mitad. Es un cambio de formato, así que se le pregunta antes.
+  1. el norte del valle: Copacabana, Girardota y Barbosa, río abajo desde Niquía;
+  2. el suroccidente: La Estrella y Caldas;
+  3. los cables (K, J, L, H, M y P), como piezas aéreas con torres y cabinas, traídos de El Metro;
+  4. el trazado de la línea A al sur de Ayurá: las estaciones ya están, pero `MetroZero/src/data/rieles.js` no lo trae.
+- **Antes de seguir creciendo, para el autor:**
+  - el APK sube unos 5 MB por tanda (42,3 MB con la 0.16.0);
+  - `indice.json` va en 544 KB, con un tope de 1 MB;
+  - `validar.py` ya tarda más de 20 min.
+
+  Un formato de sector más compacto (las coordenadas relativas al sector y la procedencia sin repetir) y el índice partido por zonas lo resuelven, pero cambian el formato: se le pregunta al autor antes.
 
 ## 3. El prompt para el Claude central de mañana
 ```
