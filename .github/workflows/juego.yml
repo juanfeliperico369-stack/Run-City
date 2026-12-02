@@ -40,6 +40,8 @@ jobs:
         run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/techos.mjs
       - name: "El paseo en cable (2‑dic): de Andalucía a Popular en la cabina, la llegada con su Crédito y bajarse antes"
         run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/cable.mjs capturas
+      - name: "El paseo en Metro (2‑dic): de Parque Berrío a San Antonio en el tren por el viaducto, con su Crédito"
+        run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/metro.mjs capturas
       - uses: actions/upload-artifact@v4
         if: always()
         with:
