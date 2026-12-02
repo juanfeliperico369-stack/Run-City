@@ -40,6 +40,11 @@
 > - **Para craquear de nuevo:** `CORREDORES` no hace falta. Basta con `node motor-valle/motor.mjs sanear --corredores` en BicicletasUno y luego `python3 mundo/tuberia/valle/craquear.py --motor-valle ../BicicletasUno/motor-valle --zona llegada_aeropuerto`.
 
 ### b. El valle entero, de Barbosa a Caldas, en bocetos 3D por sectores de 250 m
+> **Avance del 2‑dic (el Claude central):**
+> - la tanda 1 está hecha en la 0.11.0: el río, Laureles, Guayabal y El Poblado bajo, con el Olaya Herrera (`--zona valle_t1`, 1 004 sectores y 36 MB);
+> - las tipologías ya van en `rellenar.py` (el punto 4);
+> - el validador usa una rejilla y tarda minutos, no horas;
+> - **la tanda que sigue:** el norte del río, con Castilla, Bello y Niquía; luego, Itagüí, Envigado y Sabaneta. Cada tanda suma unos 300 a 400 sectores y unos 20 MB: hay que medir el peso antes de subirla. Las zonas se suman en `ZONAS` sobre la anterior (`valle_t2 = valle_t1 + su caja`).
 1. **El plan ya está:** `docs/valle/F3-DOCUMENTO-MAESTRO.md` y `mundo/valle/contrato-territorial-f3.json`, los dos del #56 de Eón, ya unido.
 2. Haz el craqueo **por tandas de comunas**, no todo de una:
    - `python3 mundo/tuberia/valle/craquear.py --motor-valle ../BicicletasUno/motor-valle --zona <tanda>`, después de agregar la tanda a `ZONAS`;

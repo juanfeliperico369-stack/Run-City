@@ -270,8 +270,40 @@
     24711.4
    ],
    "frente": [
-    -0.38,
-    -0.925
+    -0.304,
+    -0.953
+   ],
+   "ancho": 22,
+   "fondo": 42
+  },
+  {
+   "id": "metro_metro_a_13",
+   "modelo": "estacion_transporte",
+   "nombre": "Estación Industriales",
+   "sector": "V55_95",
+   "centro": [
+    13788.2,
+    23807.9
+   ],
+   "frente": [
+    -0.179,
+    -0.984
+   ],
+   "ancho": 22,
+   "fondo": 42
+  },
+  {
+   "id": "metro_metro_a_14",
+   "modelo": "estacion_transporte",
+   "nombre": "Estación Poblado",
+   "sector": "V54_87",
+   "centro": [
+    13513.6,
+    21840.7
+   ],
+   "frente": [
+    -0.138,
+    -0.99
    ],
    "ancho": 22,
    "fondo": 42
@@ -286,8 +318,56 @@
     25878.1
    ],
    "frente": [
-    -0.929,
-    0.371
+    -0.909,
+    0.417
+   ],
+   "ancho": 22,
+   "fondo": 42
+  },
+  {
+   "id": "metro_metro_b_2",
+   "modelo": "estacion_transporte",
+   "nombre": "Estación Suramericana",
+   "sector": "V52_105",
+   "centro": [
+    13004.5,
+    26301.9
+   ],
+   "frente": [
+    -0.956,
+    0.292
+   ],
+   "ancho": 22,
+   "fondo": 42
+  },
+  {
+   "id": "metro_metro_b_3",
+   "modelo": "estacion_transporte",
+   "nombre": "Estación Estadio",
+   "sector": "V49_105",
+   "centro": [
+    12367.4,
+    26333.3
+   ],
+   "frente": [
+    -0.934,
+    0.356
+   ],
+   "ancho": 22,
+   "fondo": 42
+  },
+  {
+   "id": "metro_metro_b_4",
+   "modelo": "estacion_transporte",
+   "nombre": "Estación Floresta",
+   "sector": "V45_107",
+   "centro": [
+    11317.4,
+    26944.9
+   ],
+   "frente": [
+    -0.864,
+    0.503
    ],
    "ancho": 22,
    "fondo": 42
@@ -328,11 +408,56 @@
    "sector": "V121_68",
    "centro": [
     30414.5,
-    17100
+    17100.7
    ],
    "frente": [
     1,
-    0
+    0.007
+   ],
+   "ancho": 34,
+   "fondo": 38
+  },
+  {
+   "id": "avion_4",
+   "modelo": "avion_comercial",
+   "sector": "V48_89",
+   "centro": [
+    12229.9,
+    22451.7
+   ],
+   "frente": [
+    0.983,
+    -0.186
+   ],
+   "ancho": 34,
+   "fondo": 38
+  },
+  {
+   "id": "avion_5",
+   "modelo": "avion_comercial",
+   "sector": "V49_90",
+   "centro": [
+    12254.5,
+    22581.7
+   ],
+   "frente": [
+    0.983,
+    -0.186
+   ],
+   "ancho": 34,
+   "fondo": 38
+  },
+  {
+   "id": "avion_6",
+   "modelo": "avion_comercial",
+   "sector": "V48_89",
+   "centro": [
+    12126.1,
+    22362.6
+   ],
+   "frente": [
+    -0.983,
+    0.186
    ],
    "ancho": 34,
    "fondo": 38

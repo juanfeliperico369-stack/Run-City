@@ -55,7 +55,11 @@ EJE_AEROPUERTO = [(6.15391, -75.5384), (6.15337, -75.53274), (6.15796, -75.5252)
 PUERTA_AEROPUERTO = {'id': 'aeropuerto_rionegro', 'nombre': 'El aeropuerto José María Córdova · Llegadas', 'lat': 6.17062, 'lon': -75.42818,
                      'nota': 'donde aterriza el viaje en avión desde Orbe (en Llegadas, frente a la terminal); de aquí se baja al valle por la '
                              'Variante y la Avenida Las Palmas, o en el bus del aeropuerto hasta el Alto de Las Palmas o el Parque Berrío'}
-HITOS_AEROPUERTO = [('terminal_jmc', 'Terminal del aeropuerto José María Córdova', 'edificio', 6.171456, -75.427438, 18)]
+HITOS_AEROPUERTO = {'jmc': [('terminal_jmc', 'Terminal del aeropuerto José María Córdova', 'edificio', 6.171456, -75.427438, 18)],
+                    'eoh': [('terminal_eoh', 'Terminal del aeropuerto Olaya Herrera', 'edificio', 6.21894, -75.58686, 14)]}
+# la tanda 1 de la ruta 2b (el valle entero por tandas): el río y su valle al sur y al occidente del Centro, de Laureles y el estadio
+# a Guayabal, con el aeropuerto Olaya Herrera (F3.2 del documento maestro) y El Poblado bajo hasta la Aguacatala
+CAJA_T1 = (11250, 20500, 16000, 27000)
 EJE_LLEGADA = [(6.15392, -75.53840), (6.17103, -75.54622), (6.20187, -75.54412), (6.21155, -75.54654), (6.21566, -75.55212),
                (6.21754, -75.56441), (6.2290, -75.5672), (6.2373, -75.5683)]   # el eje aproximado de la bajada, del Alto al Centro (el del #48)
 # las zonas: un conjunto de celdas de 250 m, de cajas (alineadas a 250 m: x0, z0, x1, z1) y corredores (las celdas a menos de
@@ -80,10 +84,13 @@ ZONAS = {
 # la llegada con el aeropuerto de Rionegro (F3, ruta 2a): la de siempre más la caja de la terminal y la pista, el corredor de 300 m del
 # camino real y sus vías con las curvas exactas (los nombres de OSM de cada tramo). El hueco de 580 m que dejaba sueltas las vías de la
 # terminal era la Conexión Vial Aburrá - Oriente, que faltaba entre las guías de `geo/corredores.json` (Motor del Valle 1.3.3)
-ZONAS['llegada_aeropuerto'] = {**ZONAS['llegada'], 'nombre': 'la llegada con el aeropuerto de Rionegro', 'aeropuerto': True, 'partes': ZONAS['llegada']['partes'] + [
+ZONAS['llegada_aeropuerto'] = {**ZONAS['llegada'], 'nombre': 'la llegada con el aeropuerto de Rionegro', 'aeropuertos': ['jmc'], 'partes': ZONAS['llegada']['partes'] + [
     ('caja', CAJA_AEROPUERTO), ('corredor', 300, EJE_AEROPUERTO),
     ('via', 300, r'Avenida de Las Palmas|Rotonda Las Palmas|Variante Las Palmas|Conexión Vial Aburrá - Oriente|Acceso Llegadas|Departures', EJE_AEROPUERTO, 400)],
     'puertas': ZONAS['llegada']['puertas'] + [PUERTA_AEROPUERTO]}
+# la tanda 1 de la ruta 2b: la llegada con el aeropuerto de Rionegro, más el río, Laureles, Guayabal y el Olaya Herrera
+ZONAS['valle_t1'] = {**ZONAS['llegada_aeropuerto'], 'nombre': 'la llegada, el río y el Olaya Herrera', 'aeropuertos': ['jmc', 'eoh'],
+                     'partes': ZONAS['llegada_aeropuerto']['partes'] + [('caja', CAJA_T1)]}
 NOMBRES_LINEA = {'A': 'Línea A', 'B': 'Línea B', 'T': 'Tranvía de Ayacucho (Línea T)'}   # sin la marca de la empresa (plan § 11.5)
 MARCAS = [('Metro de Medellín', 'El Transporte Público'), ('Metroplús', 'la línea de buses rápidos'), ('EnCicla', 'Las Bicis')]
 def sin_marcas(texto):
@@ -216,6 +223,31 @@ def barrios_y_parques(datos, zona, hitos_ficha):
         parques.append({'id': 'parque_' + slug(nombre), 'nombre': nombre, 'tipo': 'parque', 'posicion': [round(x, 1), round(z, 1)],
                         'fuente': 'parques con nombre del Motor del Valle (OpenStreetMap y el espacio público de Catastro)'})
     return barrios, parques, M['src']
+
+
+def fuera_del_rio(objetos, agua, franja=10.0):
+    """ninguna casa sobre el río: lo que entra en la franja de su eje (la misma de validar.py y del dibujo del juego) se recorta, y si
+    queda muy chico, se quita. El Motor del Valle sanea contra el polígono del agua, que en algunos tramos es más angosto que el río del
+    juego (tanda 1: un edificio de diez pisos junto al río metía 45 m² en la franja)"""
+    rio = [LineString([p[:2] for p in w['puntos']]).buffer(franja + 0.15) for w in agua if len(w['puntos']) > 1]
+    if not rio: return objetos
+    arbol = STRtree(rio); salida = []; recortados = quitados = 0
+    for o in objetos:
+        pol = shapely.Polygon(o['huella']); toca = [rio[i] for i in arbol.query(pol, predicate='intersects')]
+        if not toca or o.get('hito'): salida.append(o); continue
+        resto = pol.difference(shapely.unary_union(toca))
+        if resto.geom_type == 'MultiPolygon': resto = max(resto.geoms, key=lambda g: g.area)
+        if resto.is_empty or resto.geom_type != 'Polygon' or resto.area < 12: quitados += 1; continue
+        q = []
+        for x, z in resto.exterior.coords[:-1]:
+            p = (round(x, 2), round(z, 2))
+            if not q or p != q[-1]: q.append(p)
+        if len(q) > 1 and q[0] == q[-1]: q.pop()
+        nuevo = shapely.Polygon(q) if len(q) >= 3 else None
+        if nuevo is None or not nuevo.is_valid or nuevo.area < 12: quitados += 1; continue
+        o['huella'] = [list(p) for p in q]; recortados += 1; salida.append(o)
+    if recortados or quitados: print(f'fuera del río: {recortados} huellas recortadas y {quitados} quitadas', file=sys.stderr)
+    return salida
 
 
 def lugares_fuera(mv, zona, barrios, propios):
@@ -602,9 +634,11 @@ def main():
     relieve = Relieve(Path(a.motor_valle) / 'geo' / 'cache' / 'dem')
     cerca = zona.forma.buffer(120)   # las vías de cerca también sirven para el suelo del borde
     tiras = [t for t in tiras_de_la_zona(a.motor_valle, caja) if t.linea.intersects(cerca)]
-    if Z.get('aeropuerto'):   # F3, ruta 2a: lo que OSM no trae como vía (aeropuerto.py)
+    recintos = []   # el recinto de cada aeropuerto: el relleno de las manzanas no construye ahí (los edificios reales sí quedan)
+    for cual in Z.get('aeropuertos', []):   # F3, ruta 2: lo que OSM no trae como vía en cada aeropuerto (aeropuerto.py)
         from aeropuerto import piezas as piezas_aeropuerto
-        extra, res = piezas_aeropuerto(Tira, de_latlon, relieve, tiras); tiras += extra
+        extra, res = piezas_aeropuerto(Tira, de_latlon, relieve, tiras, cual); tiras += extra
+        recintos += [t.linea.buffer(t.ancho / 2 + {10: 180.0, 11: 40.0, 12: 30.0}[t.k]) for t in extra if t.k in (10, 11, 12)]
         print('el aeropuerto:', json.dumps(res, ensure_ascii=False), file=sys.stderr)
     evidencia = {} if a.auditoria_ciclista else None
     nodos, tramos, sueltos = armar_red(red_de_la_zona(tiras, zona), caja, evidencia)
@@ -617,13 +651,14 @@ def main():
     suelo = Suelo(relieve, tiras0)
     objetos = soberania(huellas_de_la_zona(a.motor_valle, zona, suelo), tramos)
     agua = rio_de_la_zona(a.motor_valle, zona, suelo)
+    objetos = fuera_del_rio(objetos, agua)
     # los hitos: la huella bajo la coordenada de la ficha, o la plaza
     hitos = []
     arbol_o = STRtree([shapely.Polygon(o['huella']) for o in objetos])
-    for hid, nombre, tipo, lat, lon, alto_ficha in HITOS_CENTRO + (HITOS_AEROPUERTO if Z.get('aeropuerto') else []):
+    for hid, nombre, tipo, lat, lon, alto_ficha in HITOS_CENTRO + [h for cual in Z.get('aeropuertos', []) for h in HITOS_AEROPUERTO[cual]]:
             x, z = de_latlon(lat, lon)
             if not zona.dentro(x, z): continue
-            h = {'id': hid, 'nombre': nombre, 'tipo': tipo, 'posicion': [round(x, 1), round(z, 1)], 'fuente': 'docs/zonas/centro.md (G-4)' if hid != 'terminal_jmc' else 'la huella de OpenStreetMap (ruta 2a)'}
+            h = {'id': hid, 'nombre': nombre, 'tipo': tipo, 'posicion': [round(x, 1), round(z, 1)], 'fuente': 'docs/zonas/centro.md (G-4)' if not hid.startswith('terminal_') else 'la huella de OpenStreetMap (ruta 2)'}
             if tipo == 'edificio':
                 dentro = [objetos[i] for i in arbol_o.query(Point(x, z)) if shapely.Polygon(objetos[i]['huella']).contains(Point(x, z))]
                 if not dentro:
@@ -638,7 +673,7 @@ def main():
             hitos.append(h)
     # los barrios oficiales y los parques (para el nombre del lugar, las palomas y el arte por barrio)
     barrios, parques, fuente_barrios = barrios_y_parques(datos, zona, [h['posicion'] for h in hitos])
-    barrios = lugares_fuera(a.motor_valle, zona, barrios, [('Aeropuerto José María Córdova', box(*CAJA_AEROPUERTO))] if Z.get('aeropuerto') else [])
+    barrios = lugares_fuera(a.motor_valle, zona, barrios, [('Aeropuerto José María Córdova', box(*CAJA_AEROPUERTO))] if 'jmc' in Z.get('aeropuertos', []) else [])
     parques_con_forma(parques, a.motor_valle, zona, objetos, tramos)
     hitos += parques
     # la ruta 2 (30‑nov): el relleno de las manzanas, sin tocar lo real ni lo que el juego necesita libre (rellenar.py)
@@ -647,7 +682,7 @@ def main():
         marco = (LON0, LATS, KXM, KYM); arbol_b = STRtree([b['forma'] for b in barrios])
         reservas = reservas_del_juego(Path(__file__).resolve().parents[3], hitos,
                                       [(e['lat'], e['lon'], e['radio'] + 10) for e in Z['escenas']] + [(pu['lat'], pu['lon'], 15.0) for pu in Z['puertas']], marco)
-        relleno = rellenar(zona.forma, tramos, objetos, agua, parques, usos_sin_construir(a.motor_valle, zona.caja, marco), reservas,
+        relleno = rellenar(zona.forma, tramos, objetos, agua, parques, usos_sin_construir(a.motor_valle, zona.caja, marco) + recintos, reservas,
                            # los lugares rurales (el aeropuerto y la zona rural de cada municipio, ruta 2a) no se rellenan
                            lambda x, z: perfil_de_barrio(next((barrios[int(i)]['nombre'] for i in arbol_b.query(Point(x, z), predicate='within') if not barrios[int(i)].get('rural')), None)),
                            lambda t: t['t'].ancho + 2 * max(TIPOS[t['t'].k][2], t.get('anden', 0)))
@@ -755,7 +790,7 @@ def main():
             texto = json.dumps(sector, ensure_ascii=False, separators=(',', ':'))
             (sal / f'{k}.json').write_text(texto, encoding='utf-8'); pesos.append(len(texto.encode('utf-8')))
             indice['sectores'].append({'id': k, 'x': ox + TAM / 2, 'z': oz + TAM / 2, 'url': f'{k}.json', 'dependencias': deps.get(k, [])})
-    (sal / 'indice.json').write_text(json.dumps(indice, ensure_ascii=False, indent=1), encoding='utf-8')
+    (sal / 'indice.json').write_text(json.dumps(indice, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')   # compacto: el juego lo baja al empezar
     alt = defaultdict(int)
     for o in objetos: alt[o['altura_fuente']] += 1
     resumen = {'zona': a.zona, 'caja': list(caja), 'celdas': len(celdas), 'sectores': len(pesos), 'puertas': [pu['id'] for pu in puertas],
