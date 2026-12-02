@@ -115,6 +115,10 @@ ZONAS['valle_t6'] = {**ZONAS['valle_t5'], 'nombre': 'el valle, de Niquía al nor
 # (la caja, alineada a 250 m: 30 × 15 celdas). La línea A llega a Sabaneta
 CAJA_T7 = (8000, 14750, 15500, 18500)
 ZONAS['valle_t7'] = {**ZONAS['valle_t6'], 'nombre': 'el valle, de Niquía a Sabaneta', 'partes': ZONAS['valle_t6']['partes'] + [('caja', CAJA_T7)]}
+# la tanda 8 de la ruta 2b (2‑dic, ya en el formato 2): Copacabana, de Machado y el oriente de Niquía al centro del pueblo, y La
+# Estrella, al occidente de Sabaneta (dos cajas alineadas a 250 m: 18 × 13 y 10 × 15 celdas)
+CAJA_T8_COPACABANA, CAJA_T8_ESTRELLA = (18250, 35250, 22750, 38500), (5500, 13750, 8000, 17500)
+ZONAS['valle_t8'] = {**ZONAS['valle_t7'], 'nombre': 'el valle, de La Estrella a Copacabana', 'partes': ZONAS['valle_t7']['partes'] + [('caja', CAJA_T8_COPACABANA), ('caja', CAJA_T8_ESTRELLA)]}
 NOMBRES_LINEA = {'A': 'Línea A', 'B': 'Línea B', 'T': 'Tranvía de Ayacucho (Línea T)'}   # sin la marca de la empresa (plan § 11.5)
 MARCAS = [('Metro de Medellín', 'El Transporte Público'), ('Metroplús', 'la línea de buses rápidos'), ('EnCicla', 'Las Bicis')]
 def sin_marcas(texto):

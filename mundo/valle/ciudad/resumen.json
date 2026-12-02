@@ -1,13 +1,13 @@
 {
- "zona": "valle_t7",
+ "zona": "valle_t8",
  "caja": [
-  8000,
-  14250,
+  5500,
+  13750,
   30750,
-  38000
+  38500
  ],
- "celdas": 3064,
- "sectores": 3064,
+ "celdas": 3448,
+ "sectores": 3448,
  "puertas": [
   "alto_palmas",
   "parada_berrio",
@@ -48,32 +48,32 @@
   "T Bicentenario"
  ],
  "altitud_m": [
-  1405,
+  1376,
   2674
  ],
- "nodos": 39328,
- "tramos_viales": 49503,
+ "nodos": 42042,
+ "tramos_viales": 52695,
  "tramos_ciclovia": 730,
- "puentes": 473,
- "km_vial": 2762.69,
+ "puentes": 492,
+ "km_vial": 2963.83,
  "km_ciclovia": 41.81,
  "sueltos_fuera": {
   "vial": {
-   "tramos": 725,
-   "km": 53.01
+   "tramos": 760,
+   "km": 57.21
   },
   "ciclovia": {
-   "tramos": 907,
-   "km": 55.69
+   "tramos": 1016,
+   "km": 65.52
   }
  },
- "edificios": 475878,
+ "edificios": 508678,
  "altura_de": {
-  "estimada": 262133,
-  "pisos": 1474,
-  "medida": 241,
+  "estimada": 277932,
+  "pisos": 1515,
+  "medida": 242,
   "ficha G-4": 11,
-  "relleno": 212019
+  "relleno": 228978
  },
  "hitos": {
   "torre_aguja": true,
@@ -105,6 +105,8 @@
   "parque_parque_juan_pablo_ii": false,
   "parque_jardin_botanico": false,
   "parque_area_protegida_urbana_parque_lineal_ambiental_la_heliodora": false,
+  "parque_parque_ditaires": false,
+  "parque_jardines_de_la_fe": false,
   "parque_parque_ambiental_la_frontera": false,
   "parque_cerro_la_meseta": false,
   "parque_polideportivo_sur": false,
@@ -118,6 +120,7 @@
   "parque_la_asomadera": false,
   "parque_parque_de_borde_cerro_el_picacho": false,
   "parque_parques_del_rio": false,
+  "parque_polideportivo_idem": false,
   "parque_unidad_deportiva_de_castilla": false,
   "parque_parque_lineal_quebrada_la_quintana": false,
   "parque_unidad_deportiva_san_blas": false,
@@ -177,6 +180,7 @@
   "parque_parque_el_porvenir": false,
   "parque_unidad_deportiva_zona_norte": false,
   "parque_ecoparque_complex_2": false,
+  "parque_inderes": false,
   "parque_unidad_deportiva_la_floresta": false,
   "parque_parque_biblioteca_presbitero_jose_luis_arroyave_san_javier": false,
   "parque_parque_recreativo_pasivo_las_esmeraldas": false,
@@ -198,6 +202,7 @@
   "parque_corredor_ecologico_lineal_la_moreno": false,
   "parque_parque_lineal_quebrada_la_herrera": false,
   "parque_parque_publico": false,
+  "parque_parque_lineal_villa_nueva": false,
   "parque_parque_de_la_nubia": false,
   "parque_parque_cementerio_san_lorenzo": false,
   "parque_parque_la_84": false,
@@ -221,6 +226,7 @@
   "parque_parque_de_gratamira": false,
   "parque_parque_deportivo_la_maracana": false,
   "parque_parque_villa_del_campo": false,
+  "parque_parque_el_romeral": false,
   "parque_parque_de_la_republica": false,
   "parque_ciudad_don_bosco": false,
   "parque_velodromo_emilio_cochise_rodriguez": false,
@@ -244,6 +250,7 @@
   "parque_parque_belen_los_alpes": false,
   "parque_parque_deportivo_santa_lucia": false,
   "parque_parque_los_almendros": false,
+  "parque_parque_pitriza": false,
   "parque_zonas_verdes_parque_deportivo_el_raizal": false,
   "parque_plazoleta_terminal_de_transporte": false,
   "parque_plazoleta_estacion_prado": false,
@@ -263,6 +270,7 @@
   "parque_pista_de_bmx_tulio_ospina": false,
   "parque_parque_de_boston": false,
   "parque_cancha_mirador_1": false,
+  "parque_parque_la_estrella": false,
   "parque_parroquia_san_fernando": false,
   "parque_parque_la_floresta": false,
   "parque_corredor_verde_la_hueso": false,
@@ -318,6 +326,7 @@
   "parque_zonas_verdes_unidad_deportiva_brasilia": false,
   "parque_plazoleta_luis_fernando_barrientos": false,
   "parque_parque_urb_finito": false,
+  "parque_parque_san_juan_de_la_tasajera": false,
   "parque_parque_recreativo_trinidad": false,
   "parque_parque_urbanizacion_torre_laguna": false,
   "parque_campo": false,
@@ -341,6 +350,7 @@
   "parque_parque_carlos_e_restrepo": false,
   "parque_parque_palermo_1": false,
   "parque_parque_principal_de_la_chinca": false,
+  "parque_parque_principal_de_copacabana": false,
   "parque_parque_urbanizacion_quintas_del_plantio": false,
   "parque_parque_puerto_bello": false,
   "parque_parque_deportivo_el_rincon": false,
@@ -398,6 +408,7 @@
   "parque_los_mangos": false,
   "parque_plazoleta_juan_xxiii": false,
   "parque_parque_urbano_el_chingui": false,
+  "parque_parque_villa_mira": false,
   "parque_parque_de_las_terminalias": false,
   "parque_plazoleta_estacion_poblado": false,
   "parque_parque_iglesia_santa_teresita_del_nino_jesus": false,
@@ -421,7 +432,7 @@
   "parque_plazoleta_hospital_general": false,
   "parque_plazoleta_pablo_vi": false
  },
- "rio": 126,
+ "rio": 165,
  "peso_max_kb": 139.7,
- "peso_total_kb": 122829.6
+ "peso_total_kb": 131920.2
 }
