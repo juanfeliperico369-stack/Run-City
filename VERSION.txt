@@ -1,4 +1,4 @@
-Run City 0.11.0 (El río y el Olaya Herrera)
-Run-City=9f84693
+Run City 0.12.0 (El norte del río)
+Run-City=1158eff
 motorcity=48b19c5
-armado=7f5b3ea7ff535f92f7e1
+armado=66b9ed248ac8dddbb52d
