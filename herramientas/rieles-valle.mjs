@@ -35,7 +35,9 @@ for (const [id, plano] of Object.entries(RIELES)) {
   const utiles = tramos.filter(t => t.length > 1);
   if (utiles.length) lineas[id] = utiles;
 }
-const salida = { version: 1, fuente: 'MetroZero/src/data/rieles.js (OpenStreetMap, ODbL; eje entre los dos rieles)', conversion: 'x = x_ElMetro; z = ' + Z0.toFixed(2) + ' − y_ElMetro', elevadas: ['A', 'B'], a_nivel: ['T'], lineas };
+/* el color de cada línea (2‑dic: el mapa del GPS dibuja el Transporte Público), de la red de El Metro (src/data/red.js) */
+const colores = {}; try { const RED = JSON.parse(fs.readFileSync(path.join(METRO, 'src', 'data', 'red.js'), 'utf8').match(/const RED = (\{[\s\S]*\});?\s*$/)[1]); for (const l of RED.lines) if (lineas[l.id] && /^#[0-9A-Fa-f]{6}$/.test(l.color)) colores[l.id] = l.color; } catch { /* sin red.js, el mapa usa un gris */ }
+const salida = { version: 1, fuente: 'MetroZero/src/data/rieles.js (OpenStreetMap, ODbL; eje entre los dos rieles)', conversion: 'x = x_ElMetro; z = ' + Z0.toFixed(2) + ' − y_ElMetro', colores, elevadas: ['A', 'B'], a_nivel: ['T'], lineas };
 const destino = path.join(RAIZ, 'mundo/valle/ciudad/rieles.json');
 fs.writeFileSync(destino, JSON.stringify(salida) + '\n');
 const metros = t => t.reduce((s, p, i) => i ? s + Math.hypot(p[0] - t[i - 1][0], p[1] - t[i - 1][1]) : 0, 0);

@@ -25,10 +25,19 @@ export class GPS{
  }
  _datos(id){let W=this.porMundo.get(id);if(W)return W;const m=this.mundos?.find(m=>m.id===id);W={id,nombre:m?.nombre||'',icono:m?.icono||'',base:m?.base||null,indice:null,red:null,promesa:null,barrios:[],agua:[],parques:[],vista:null};this.porMundo.set(id,W);return W;}
  async _indice(W){if(W.indice)return W.indice;const r=await fetch(W.base+'indice.json');if(!r.ok)throw Error('Índice de '+W.id);W.indice=normalizarIndice(await r.json());W.barrios=barriosDe(W.indice);return W.indice;}
+ /* el Transporte Público en el mapa del valle (2‑dic): las líneas del Metro y del tranvía (rieles.json, con su color), los cables
+    (cables.json) y sus estaciones; si un archivo no está, el mapa sigue sin él */
+ async _transporte(W){if(W.transporte!==undefined||W.indice?.tipo!=='valle')return;W.transporte=null;
+  const leer=async f=>{try{const r=await fetch(W.base+f);return r.ok?await r.json():null;}catch{return null;}};
+  const [R,K]=await Promise.all([leer('rieles.json'),leer('cables.json')]),col=R?.colores||{},gris='#5a6470',lineas=[],estaciones=[];
+  for(const [id,ts] of Object.entries(R?.lineas||{}))for(const pts of ts)lineas.push({id,color:col[id]||gris,pts,cable:false});
+  for(const e of W.indice.estaciones||[])estaciones.push({nombre:e.nombre,p:e.posicion,color:col[e.linea]||gris});
+  for(const L of K?.lineas||[]){lineas.push({id:L.id,color:L.color||gris,pts:L.apoyos.map(a=>[a.x,a.z]),cable:true});for(const a of L.apoyos)if(a.estacion)estaciones.push({nombre:a.estacion,p:[a.x,a.z],color:L.color||gris});}
+  W.transporte={lineas,estaciones};}
  /* la red de calles de todos los sectores de un mundo (12 a la vez): las rutas, los lugares con calle, el agua y los parques */
  async cargar(W=this._datos(this.mundoActual)){
   if(W.red)return W.red;if(W.promesa)return W.promesa;
-  W.promesa=(async()=>{const ind=await this._indice(W),ss=[],S=ind.sectores;
+  W.promesa=(async()=>{const ind=await this._indice(W),ss=[],S=ind.sectores;await this._transporte(W);
    /* el valle (2‑dic): la red del GPS viene en un solo archivo liviano (red-gps.json, de mundo/tuberia/valle/red_gps.py), unas 20 veces
       más liviano que bajar los sectores enteros con sus edificios (166 MB con el valle urbano); si no está, se baja por sectores */
    if(ind.red_gps){const r=await fetch(W.base+ind.red_gps);if(r.ok){const d=await r.json();const pts=(v,i)=>{const o=[[v[i],v[i+1]]];for(let k=i+2;k<v.length;k+=2)o.push([o[o.length-1][0]+v[k],o[o.length-1][1]+v[k+1]]);return o;};
@@ -137,6 +146,12 @@ for(let i=0;i<S.length;i+=12){const lote=await Promise.all(S.slice(i,i+12).map(a
   const anchoDe=t=>clase(t)==='aeropuerto'?Math.max(2.2*dpr,(t.ancho_m||20)*k):Math.min(14*dpr,Math.max((clase(t)==='local'?1.3:2.2)*dpr,(t.ancho_m||7)*k));
   for(const capa of ['aeropuerto','local','avenida','carretera','puente']){const ts=tramos.filter(t=>clase(t)===capa);if(!ts.length)continue;const [borde,relleno]=C[capa];
    for(const t of ts)trazo(t.puntos,borde,anchoDe(t)+2*dpr);for(const t of ts)trazo(t.puntos,relleno,anchoDe(t));}
+  /* el Transporte Público: cada línea de su color sobre un halo (los cables, a trazos), las estaciones y sus nombres de cerca */
+  const T=W.transporte;
+  if(T){for(const l of T.lineas){if(!caja(l,l.pts))continue;const g=(l.cable?2.6:4)*dpr;trazo(l.pts,C.halo,g+2.5*dpr);if(l.cable)ctx.setLineDash([6*dpr,4*dpr]);trazo(l.pts,l.color,g);ctx.setLineDash([]);}
+   if(V.mpp<10){const r=(V.mpp<3?4.5:3)*dpr,ya=new Set();for(const e of T.estaciones){const px=X(e.p[0]),py=Y(e.p[1]);if(px<-20||px>w+20||py<-20||py>h+20)continue;
+     ctx.beginPath();ctx.arc(px,py,r,0,Math.PI*2);ctx.fillStyle='#ffffff';ctx.fill();ctx.lineWidth=2*dpr;ctx.strokeStyle=e.color;ctx.stroke();
+     if(V.mpp<2.5&&!ya.has(e.nombre)){ya.add(e.nombre);ctx.font='600 '+Math.round(10*dpr)+'px system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.lineWidth=3*dpr;ctx.strokeStyle=C.halo;ctx.strokeText(e.nombre,px+r+3*dpr,py);ctx.fillStyle=C.tinta;ctx.fillText(e.nombre,px+r+3*dpr,py);}}}}
   if(aqui&&this.ruta){const pts=this.ruta.puntos;trazo(pts,C.ruta[0],8*dpr);trazo(pts,C.ruta[1],5*dpr);}
   /* los nombres de los barrios (de lejos) */
   if(V.mpp<6){ctx.font='700 '+Math.round(11*dpr)+'px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
