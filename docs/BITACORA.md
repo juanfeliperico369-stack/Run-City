@@ -2,6 +2,44 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 2-dic-2026 · 0.19.0 «Copacabana, La Estrella y los cables» · el Claude central (la ruta 2b, tanda 8, y los cables)
+- **La tanda 8 del valle**, ya en el formato 2 (`--zona valle_t8` = `valle_t7` + dos cajas):
+  - **Copacabana:** de Machado y el oriente de Niquía al centro del pueblo, con El Noral, Las Canoas, Peñolcito, La Asunción y su parque principal;
+  - **La Estrella:** al occidente de Sabaneta, con Pueblo Viejo, La Bermejala, Ancón Sur y el Parque El Romeral, y la orilla de San Antonio de Prado.
+  - El mundo pasa de 3 064 a 3 448 sectores (131,9 MB en el formato 2; el más pesado, de 140 KB; el valle entero comprimido, 27,9 MB), de 475 878 a 508 678 edificios y de 2 763 a 2 964 km de vías.
+  - **Con los ids estables:** suma sus 384 sectores (33 011 edificios) y cambia 75 del borde.
+- **Los cables** (lo más reconocible de Medellín, que faltaba):
+  - **`herramientas/cables-valle.mjs`** trae de El Metro (`MetroZero/src/data/red.js`) las líneas de cable con sus estaciones y arma `mundo/valle/ciudad/cables.json`:
+    - los apoyos de cada línea, en orden: las estaciones y una torre cada 200 m como mucho;
+    - la cota del cable sobre el relieve del valle: 12 m en las estaciones, 22 m en las torres y nunca a menos de 10 m del suelo en un vano (si no alcanza, sube las torres o pone una nueva);
+    - solo las partes de estación a estación que caen en sectores craqueados: hoy la **J** (San Javier–La Aurora, 2,70 km), la **K** (Acevedo–Santo Domingo Savio, 2,04 km) y la **P** (Acevedo–Doce de Octubre, 2,00 km).
+  - **`mundo.js`** las dibuja dentro de la malla de cada sector, sin llamadas de dibujo de más: las torres que se adelgazan con su cruceta, las estaciones con sus columnas, el andén y el techo del color de la línea, y los dos cables.
+  - **`juego/src/cabinas.js`:** las cabinas, en UNA malla instanciada (319 en las tres líneas; se dibujan las de menos de 700 m).
+    - Cada línea es un lazo: van por un cable y vuelven por el otro, y dan la media vuelta en las estaciones de los extremos.
+    - Van a 5 m/s en la línea y a 0,4 m/s junto al andén, donde se juntan, como en el sistema de verdad.
+    - Cuelgan 3,6 m bajo el cable, con el piso a la altura del andén; se mecen un poco con la marcha y giran parejo.
+    - Son del color de su línea, sin letras ni logos.
+  - **Tomar el cable** (`valle.js`): junto a una estación, el botón dice «🚡 Cable a …» y lleva a la siguiente, como el Metro: un Crédito y el dato de la línea, que cuenta el Señor Lugares. Acevedo queda de transbordo con la línea A (la taquilla ofrece la A, la K y la P). El índice del valle no cambia.
+- **Qué se probó:**
+  - `validar.py` en verde: 3 448 sectores, 6 599 costuras iguales, 355 hitos, 578 barrios y todo en RCS1 (tarda unos 35 min aquí y unos 22 en la CI: el tope de `valle.yml` sube de 40 a 75 min);
+  - `hitos-valle.mjs --comprobar` al día (37 piezas);
+  - la X‑1 sigue en 730 tramos y 41,81 km (las tandas 7 y 8 no suman ciclorrutas);
+  - **`pruebas/cables-valle.mjs`** (nueva, en `pruebas/todo.mjs` y en `valle.yml`):
+    - cada línea va de estación a estación, sin vanos de más de 200 m;
+    - el cable no baja de 10 m sobre el relieve de verdad (medido cada 5 m con los sectores desarmados);
+    - el lazo de las cabinas es continuo, dos cabinas nunca se tocan y giran a menos de 30 °/s;
+    - 8 viajes en cable con su Crédito y su dato, y el transbordo de Acevedo;
+  - `acto1.mjs`, y vistas en el navegador del vano y de la estación Andalucía (las cabinas colgando y juntas en el andén).
+- **Para tener en cuenta:**
+  - el centro oriente (las comunas 8 y 9: Villa Hermosa y Buenos Aires) sigue sin craquear, y con él las líneas H y M;
+  - entre las cajas de las tandas 1, 6 y 7 quedó una franja sin craquear: 84 sectores de El Poblado alto y Envigado, de x 15 500 a 16 500 y de z 14 750 a 21 500;
+  - la línea L sale de Santo Domingo Savio hacia Arví, fuera del valle craqueado.
+- **Lo que sigue:**
+  1. la tanda 9: el centro oriente con los cables H y M, y la franja de El Poblado alto;
+  2. el norte: Girardota y Barbosa;
+  3. el sur: Caldas;
+  4. el trazado de la línea A al sur de Ayurá.
+
 ## 2-dic-2026 · 0.18.0 «El valle liviano» · el Claude central (el formato 2 de los sectores, lo que pidió el autor)
 - **El pedido:** el autor aprobó el formato compacto de los sectores para que el APK y el repositorio no crezcan tanto con cada tanda.
 - **Antes de cambiar, se midió:** sobre 300 sectores al azar, quitar la procedencia repetida no ahorraba casi nada comprimido (99 %). Lo que pesa es la entropía de las coordenadas. Por eso el formato 2 guarda enteros relativos al sector y diferencias:

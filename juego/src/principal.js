@@ -26,6 +26,7 @@ import { aplicarTema } from './tema.js';
 import { Ambiente } from './ambiente.js';
 import { Vida } from './vida.js';
 import { Trenes } from './trenes.js';
+import { Cabinas } from './cabinas.js';
 import { TraficoPrincipal } from './trafico-principal.js';
 import { informePrueba, posicionEnIndice } from './diagnostico.js';
 import { Vegetacion } from './vegetacion.js';
@@ -130,6 +131,7 @@ async function iniciar() {
   ambiente.camara = camara3; ambiente.ajustar(guardado.ajustes);
   const vida = new Vida({ escena, mundo, calidad });
   const trenes = new Trenes({ escena, mundo });
+  const cabinas = new Cabinas({ escena, mundo });   /* 2‑dic: las cabinas de los cables del valle (solo si el mundo trae cables.json) */
   const saludo = { t: 0, ya: new Set() };   /* las personas que ya saludaron */   /* 1‑dic: los trenes sobre el viaducto del valle (solo si el mundo trae rieles) */
   const vegetacion = new Vegetacion({ escena, mundo, calidad });   /* el pasto y las flores en 3D alrededor del repartidor */
   const parquesCerca = (x, z, r) => { const out = []; for (const sd of mundo.datos.values()) for (const h of sd.hitos) if (h.tipo === 'parque' && h.posicion && Math.hypot(h.posicion[0] - x, h.posicion[1] - z) < r) out.push(h); return out.sort((a, b) => Math.hypot(a.posicion[0] - x, a.posicion[1] - z) - Math.hypot(b.posicion[0] - x, b.posicion[1] - z)); };
@@ -175,6 +177,7 @@ async function iniciar() {
      acto de Gemini (guion-acto1-valle.json, f3_) */
   const [guionValle, guionActo, acto1] = enValle ? await Promise.all([json(C + 'guion-valle-guatape-extendido.json').then(g => g.lineas || []).catch(() => []), json(C + 'guion-acto1-valle.json').then(g => g.lineas || []).catch(() => []), json(C + 'acto1-llegada.json').catch(() => null)]) : [[], [], null];
   const valle = enValle ? new Valle({ indice, guardado, hud, guion: guionValle, lineas: [...(Array.isArray(guion) ? guion : []), ...guionActo], acto: acto1, ambiente, cicloviaCerca: (x, z, r) => mundo.ciclovíaCerca(x, z, r), alGuardar: () => G.guardar(guardado) }) : null;
+  if (valle && mundo.cables) valle.sumarCables(mundo.cables);   /* 2‑dic: los cables se toman como el Metro */
   /* los tres mentores del acto 1 en 3D (#49), en su sitio (hitos-valle.json): Señor Lugares en el Alto, Gómez en Las Bicis
      del Parque Berrío y Rosalba en San Antonio. Cada uno se pone sobre el suelo cuando llega su sector */
   const mentoresValle = enValle && piezasValle ? (piezasValle.mentores || []).map(m => {
@@ -382,9 +385,13 @@ async function iniciar() {
   };
   const tomarMetro = async (est, elegido = null) => {
     const dest = elegido || valle.siguiente(est); if (!dest || enMetro || viajando) return;
-    enMetro = true; pausar(true); $('carga').hidden = false; hud.carga('🚇 ' + est.nombre + ' → ' + dest.nombre, 0.5);
+    enMetro = true; pausar(true); $('carga').hidden = false; hud.carga((dest.cable ? '🚡 ' : '🚇 ') + est.nombre + ' → ' + dest.nombre, 0.5);
     let llego = false;
-    try { llego = await saltar(dest.posicion[0], dest.posicion[1]); }
+    try {
+      /* el cable deja en la calle más cercana a la estación (las de cable están en las laderas, entre las casas) */
+      let [x, z] = dest.posicion; if (dest.cable) { await mundo.asegurar(x, z); const c = mundo.calleCercana(x, z, 150); if (c) [x, z] = c; }
+      llego = await saltar(x, z);
+    }
     catch (e) { console.warn(e); }
     finally { hud.listo(); pausar(false); enMetro = false; }
     if (!llego) { hud.avisar('🚇 El viaje no pudo seguir: la estación no cargó. Sigues aquí.'); return; }
@@ -537,6 +544,7 @@ async function iniciar() {
       trafico.dibujar(p,ambiente.noche);
       if(!pausado)vida.paso(Math.min(dtReal,0.05),{x:p.x,z:p.z,velocidad:jugador.e.velocidad});
       if(!pausado)trenes.paso(Math.min(dtReal,0.05),{x:p.x,z:p.z});
+      if(!pausado)cabinas.paso(Math.min(dtReal,0.05),{x:p.x,z:p.z});
       /* la gente con vida propia (1‑dic): al pasar cerca de alguien, dice su frase (cada persona una vez, y una cada 6 s) */
       if(!pausado&&cine.cercana&&(saludo.t-=Math.min(dtReal,.1))<=0){saludo.t=.5;const q=cine.cercana({x:p.x,z:p.z},3.4);if(q&&!saludo.ya.has(q.persona.semilla)){saludo.ya.add(q.persona.semilla);saludo.t=6;hud.avisar('💬 '+q.persona.nombre+', '+q.persona.oficio+' ('+cine.haciendo(q.persona)+'): «'+q.persona.frase+'»');}}
       vegetacion.paso(Math.min(dtReal, 0.05), { x: p.x, z: p.z });
@@ -575,7 +583,7 @@ async function iniciar() {
       listo: true, mundo: mundoId || 'orbe', build, calidad, guardadoOK, pausa: pausado, portada: enPortada, x: jugador.e.x, z: jugador.e.z, y: jugador.e.y, rumbo: jugador.e.rumbo, velocidad: jugador.e.velocidad, enSuelo: jugador.e.enSuelo,
       vehiculo: jugador.id, aparcado: aparcar.estado(), paginas: guardado.paginas, hojas: guardado.hojas, creditos: guardado.creditos, perdidas: guardado.perdidas.length, pistas: guardado.pistas.length, pasos: bucle.pasos, fps, camara: { yaw: camara.yaw, zoom: camara.zoom, x: camara3.position.x, y: camara3.position.y, z: camara3.position.z, fov: camara3.fov },
       barrio: mundo.barrioEn(jugador.e.x, jugador.e.z)?.id || null, barrioNombre: mundo.barrioEn(jugador.e.x, jugador.e.z)?.nombre || null, sectores: [...mundo.sectores.keys()], triangulos: render.info.render.triangles, dibujos: render.info.render.calls,
-      trenes: trenes.estado(), memoria: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, carrera: carrera.estado(), mision: prologoJ.estado(), tema: tema.aplicados, motor: motor.origen, manejo: guardado.ajustes.manejo || 'libre', auto: entrada.auto, mando: entrada.mandoConectado, postal, racha: racha.estado(), perspectiva: s5 ? camara.perspectivaActual : null, distanciaCamara: s5 ? (camara.estado().distancia || null) : null, fallos: bucle.fallos || 0, ultimoFallo: bucle.ultimoFallo ? String(bucle.ultimoFallo) : null, sonido: sonido.estado, cicloviaCerca: !!mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5), ambiente: ambiente.estado(), trafico:trafico.estado(), vida: vida.estado(), vegetacion: vegetacion.estado(), fachadas: [...mundo.sectores.values()].filter(g => g.userData.fachadas && g.userData.fachadas.visible).length, estrellas: guardado.estrellas, logros: guardado.logros.length, vestuario: { ...guardado.cos }, bolsillo, gps: gps.estado(), cine: cine.estado(), resolucion: resolucion.estado(), pixeles: render.getPixelRatio()
+      trenes: trenes.estado(), cabinas: cabinas.estado(), memoria: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, carrera: carrera.estado(), mision: prologoJ.estado(), tema: tema.aplicados, motor: motor.origen, manejo: guardado.ajustes.manejo || 'libre', auto: entrada.auto, mando: entrada.mandoConectado, postal, racha: racha.estado(), perspectiva: s5 ? camara.perspectivaActual : null, distanciaCamara: s5 ? (camara.estado().distancia || null) : null, fallos: bucle.fallos || 0, ultimoFallo: bucle.ultimoFallo ? String(bucle.ultimoFallo) : null, sonido: sonido.estado, cicloviaCerca: !!mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5), ambiente: ambiente.estado(), trafico:trafico.estado(), vida: vida.estado(), vegetacion: vegetacion.estado(), fachadas: [...mundo.sectores.values()].filter(g => g.userData.fachadas && g.userData.fachadas.visible).length, estrellas: guardado.estrellas, logros: guardado.logros.length, vestuario: { ...guardado.cos }, bolsillo, gps: gps.estado(), cine: cine.estado(), resolucion: resolucion.estado(), pixeles: render.getPixelRatio()
     }),
     paginaMasCercana: () => coleccionables.masCercana(jugador.e),
     ...(new URLSearchParams(location.search).has('depurar') ? { _escena: escena, _mundo: mundo, _jugador: jugador, _render: render, _camara3: camara3 } : {}),

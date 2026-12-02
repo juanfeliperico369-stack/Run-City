@@ -88,19 +88,20 @@
       - falta ubicar el Edificio Inteligente del Río, porque la huella de cerca no es la suya.
 
 ## 2½. Dónde quedó el 2‑dic (el Claude central, al cierre de la sesión)
-- **Publicadas:** de la 0.10.0 a la 0.16.0 «Belén y la Aguacatala» (APK de 42,3 MB). La 0.17.0 «Itagüí, Envigado y Sabaneta» va en la PR #77.
-- **El valle urbano está entero:** 3 064 sectores (165,9 MB) y 475 878 edificios, de Niquía a La Estrella, con las líneas A y B y el tranvía.
-  - Las zonas `valle_t1` a `valle_t7` están en `craquear.py`, cada una sobre la anterior.
-  - Para craquear de nuevo, la última: `--zona valle_t7`.
+- **Publicadas:** de la 0.10.0 a la 0.18.0 «El valle liviano» (la #78: el formato 2 de los sectores; el APK bajó de 42,3 a 38,0 MB aun con la tanda 7). La 0.19.0 «Copacabana, La Estrella y los cables» va en la PR que sigue.
+- **El valle urbano está entero:** 3 448 sectores (131,9 MB en el formato 2) y 508 678 edificios, de Copacabana a La Estrella, con las líneas A y B, el tranvía y los cables J, K y P.
+  - Las zonas `valle_t1` a `valle_t8` están en `craquear.py`, cada una sobre la anterior.
+  - Para craquear de nuevo, la última: `--zona valle_t8`. Después, `node herramientas/rieles-valle.mjs` y `node herramientas/cables-valle.mjs` (con MetroZero al lado).
 - **Los ids estables (0.12.0):** una tanda nueva solo suma sus sectores y toca el borde. `validar.py` lo exige.
 - **El río (0.12.0):** se arma en todo el valle, se corta por sectores y cava su cauce.
 - **El § 2c está hecho:** el trabajo de Eón (#53, #54 y #57) entró por la #74. Sus PR originales siguen abiertas y se pueden cerrar.
 - **Motor City:** el Craqueador trae su lámina (#64).
 - **EnCicla y El Metro:** sus actualizaciones por escrito, con la adenda de la tarde (BicicletasUno #17 y #18; MetroZero #18 y #19).
+- **Los cables (0.19.0):** las torres, las estaciones y las cabinas de las líneas J, K y P, que se toman como el Metro (`cables.json`, `juego/src/cabinas.js` y `pruebas/cables-valle.mjs`).
 - **Lo que sigue en la ruta 2b:**
-  1. el norte del valle: Copacabana, Girardota y Barbosa, río abajo desde Niquía;
-  2. el suroccidente: La Estrella y Caldas;
-  3. los cables (K, J, L, H, M y P), como piezas aéreas con torres y cabinas, traídos de El Metro;
+  1. el centro oriente (las comunas 8 y 9: Villa Hermosa y Buenos Aires), con los cables H y M, y la franja sin craquear de El Poblado alto (x 15 500–16 500, z 14 750–21 500);
+  2. el norte: Girardota y Barbosa, río abajo desde Copacabana;
+  3. el sur: Caldas;
   4. el trazado de la línea A al sur de Ayurá: las estaciones ya están, pero `MetroZero/src/data/rieles.js` no lo trae.
 - **Antes de seguir creciendo, para el autor:**
   - el APK sube unos 5 MB por tanda (42,3 MB con la 0.16.0);

@@ -263,6 +263,8 @@ export class MundoOrbe {
     this.idx = indexarSectores(this.indice, this.indice.tamano_m || ANCHO_SECTOR);   // los sectores del índice, sin suponer 6 × 4 (Orbe II)
     this.denso = this.indice.tipo === 'valle';                 // la ciudad real del valle (F3): menos detalle por edificio
     if (this.denso) { try { const rr = await fetch(this.base + 'rieles.json'); this.rieles = rr.ok ? prepararRieles(await rr.json()) : null; } catch { this.rieles = null; } }
+    /* los cables (2‑dic, herramientas/cables-valle.mjs): las líneas con sus apoyos y las cotas ya calculadas */
+    if (this.denso) { try { const rc = await fetch(this.base + 'cables.json'); this.cables = rc.ok ? (await rc.json()).lineas || null : null; } catch { this.cables = null; } }
     return this.indice;
   }
   /* ---- consultas ---- */
@@ -428,6 +430,60 @@ export class MundoOrbe {
       if (!dentroXZ(x, z, pol)) continue;
       const y = this.altura(x, z);
       for (const [nx, nz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { cara(x, z, y, y + ALTO - 1.2, nx, nz, poste, 0); cara(x, z, y + ALTO - 1.2, y + ALTO, nx, nz, luz, 0.9); }
+    }
+  }
+  /* los cables del Transporte Público (2‑dic): en el cuadro [x0, x0 + T] × [z0, z0 + T], las torres y las estaciones que caen en él
+     y el pedazo de los dos cables de cada vano. Las cotas vienen de cables.json (herramientas/cables-valle.mjs), así que no se
+     consulta el relieve de otros sectores; como el viaducto, va dentro de la malla de los edificios, sin llamadas de dibujo de más */
+  _cables(B, x0, z0, T) {
+    const C = c => rgb(c), acero = C('#8d959c'), gris = C('#c9cdd1'), cable = C('#2b3035'), anden = C('#b7bcc1');
+    /* un cuadrilátero (a, b, c, d) con su normal, en coordenadas de escena; el orden de los vértices sigue a la normal declarada,
+       como en el viaducto (el material es de dos caras: una cara al revés se vería oscura) */
+    const quad = (a, b, c, d, n, col) => {
+      const S = p => [p[0], p[1], Zs(p[2])], ns = [n[0], n[1], -n[2]];
+      for (let [p, q, r] of [[a, b, c], [a, c, d]]) { p = S(p); q = S(q); r = S(r);
+        const ux = q[0] - p[0], uy = q[1] - p[1], uz = q[2] - p[2], vx = r[0] - p[0], vy = r[1] - p[1], vz = r[2] - p[2];
+        if ((uy * vz - uz * vy) * ns[0] + (uz * vx - ux * vz) * ns[1] + (ux * vy - uy * vx) * ns[2] < 0) [q, r] = [r, q];
+        for (const v of [p, q, r]) { B.pos.push(v[0], v[1], v[2]); B.nor.push(ns[0], ns[1], ns[2]); B.col.push(col[0], col[1], col[2]); B.uv.push(0, 0); B.liso.push(1, 0); } }
+    };
+    /* una caja orientada: centro (cx, cz), de y0 a y1, eje u a lo largo (ux, uz), medio largo a y medio ancho b (arriba a1 y b1,
+       para un fuste que se adelgaza); con sus cuatro lados y el techo */
+    const caja = (cx, cz, y0, y1, ux, uz, a, b, col, a1 = a, b1 = b) => {
+      const vx = -uz, vz = ux, P = (s, t, y, ta, tb) => [cx + ux * s * ta + vx * t * tb, y, cz + uz * s * ta + vz * t * tb];
+      for (const [s, t] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const n = s ? [ux * s, 0, uz * s] : [vx * t, 0, vz * t], [e0, e1] = s ? [[s, -1], [s, 1]] : [[-1, t], [1, t]];
+        quad(P(e0[0], e0[1], y0, a, b), P(e1[0], e1[1], y0, a, b), P(e1[0], e1[1], y1, a1, b1), P(e0[0], e0[1], y1, a1, b1), n, col);
+      }
+      quad(P(-1, -1, y1, a1, b1), P(1, -1, y1, a1, b1), P(1, 1, y1, a1, b1), P(-1, 1, y1, a1, b1), [0, 1, 0], col);
+    };
+    const adentro = (x, z) => x >= x0 && x < x0 + T && z >= z0 && z < z0 + T;
+    for (const L of this.cables) {
+      const A = L.apoyos, techo = C(L.color);
+      for (let i = 0; i < A.length; i++) {
+        const p = A[i], o = A[Math.max(0, i - 1)], q = A[Math.min(A.length - 1, i + 1)], l = Math.hypot(q.x - o.x, q.z - o.z) || 1, ux = (q.x - o.x) / l, uz = (q.z - o.z) / l;
+        if (adentro(p.x, p.z)) {
+          if (p.estacion) {   /* la estación: cuatro columnas, el andén a la altura de las cabinas y el techo del color de la línea */
+            for (const [s, t] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) caja(p.x + ux * 10 * s - uz * 6 * t, p.z + uz * 10 * s + ux * 6 * t, p.suelo - 0.5, p.cable + 3, ux, uz, 0.5, 0.5, gris);
+            caja(p.x, p.z, p.cable - 4.4, p.cable - 3.6, ux, uz, 11, 6.5, anden);
+            caja(p.x, p.z, p.cable + 3, p.cable + 3.8, ux, uz, 12, 7.5, techo);
+          } else {             /* la torre: un fuste que se adelgaza y la cruceta que lleva los dos cables */
+            caja(p.x, p.z, p.suelo - 0.5, p.cable + 0.6, ux, uz, 1.3, 1.3, acero, 0.55, 0.55);
+            caja(p.x, p.z, p.cable + 0.6, p.cable + 1.3, ux, uz, 0.5, 3.0, acero);
+          }
+        }
+        if (i + 1 >= A.length) continue;
+        /* los dos cables del vano (ida y vuelta, a 2,4 m del eje), en pedazos de 25 m como mucho: siguen la curva del mundo */
+        const d = Math.hypot(q.x - p.x, q.z - p.z) || 1, vx = -(q.z - p.z) / d, vz = (q.x - p.x) / d, n = Math.max(1, Math.ceil(d / 25));
+        for (const s of [-2.4, 2.4]) for (let k = 0; k < n; k++) {
+          const a = [p.x + (q.x - p.x) * k / n + vx * s, p.z + (q.z - p.z) * k / n + vz * s], b = [p.x + (q.x - p.x) * (k + 1) / n + vx * s, p.z + (q.z - p.z) * (k + 1) / n + vz * s];
+          const r = recorteCuadro(a, b, x0, z0, x0 + T, z0 + T); if (!r) continue;
+          const ya = p.cable + (q.cable - p.cable) * (k + r[0]) / n, yb = p.cable + (q.cable - p.cable) * (k + r[1]) / n;
+          const A2 = [a[0] + (b[0] - a[0]) * r[0], a[1] + (b[1] - a[1]) * r[0]], B2 = [a[0] + (b[0] - a[0]) * r[1], a[1] + (b[1] - a[1]) * r[1]];
+          const w = 0.09;   /* un cable de 18 cm: se ve de arriba y de lado */
+          quad([A2[0] - vx * w, ya, A2[1] - vz * w], [B2[0] - vx * w, yb, B2[1] - vz * w], [B2[0] + vx * w, yb, B2[1] + vz * w], [A2[0] + vx * w, ya, A2[1] + vz * w], [0, 1, 0], cable);
+          quad([A2[0], ya - w, A2[1]], [B2[0], yb - w, B2[1]], [B2[0], yb + w, B2[1]], [A2[0], ya + w, A2[1]], [vx, 0, vz], cable);
+        }
+      }
     }
   }
   /* el pedazo del viaducto (A y B) y de los rieles del tranvía (T) que cae en el cuadro [x0, x0 + T] × [z0, z0 + T] */
@@ -780,6 +836,7 @@ export class MundoOrbe {
         }
       }
       if (this.rieles && this.denso) this._viaducto(B, SX0, SZ0, T0);
+      if (this.cables && this.denso) this._cables(B, SX0, SZ0, T0);
       if (this.denso) for (const h of s.hitos || []) if (h.tipo === 'parque' && h.poligono && /luces/i.test(h.id)) this._bosqueDeLuces(B, h.poligono);
       if (geoms.length) { const geo = unir(geoms), m = new THREE.Mesh(geo, this.mat.plano); m.name = 'hitos'; m.castShadow = true; g.add(m); const f = new THREE.Mesh(geo, this.mat.planoFantasma); f.userData.compartida = true; f.renderOrder = 2; g.add(f); }
       const geoDe = A => { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(A.pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(A.nor, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(A.col, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(A.uv, 2)); geo.setAttribute('aLiso', new THREE.Float32BufferAttribute(A.liso, 2)); geo.computeBoundingSphere(); return geo; };
