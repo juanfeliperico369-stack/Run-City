@@ -468,7 +468,7 @@
       "obb_overture_m": [197.0, 213.0],
       "dimensiones_m": [197.0, 213.0, 44.0],
       "oclusion_transparente": false,
-      "nota": "el modelo hero de Eón (#57, comun/modelos/hitos-valle.js), la variante histórica anterior a la modernización de 2026; lo ubicó el Claude central el 2-dic sobre su huella real"
+      "nota": "el modelo hero del estadio (comun/modelos/hitos-valle.js), la variante histórica anterior a la modernización de 2026, sobre su huella real"
     },
     {
       "id": "est_bicis_berrio",
