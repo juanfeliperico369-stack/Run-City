@@ -910,6 +910,8 @@ def main():
                'rio': len(agua), 'peso_max_kb': round(max(pesos) / 1024, 1), 'peso_total_kb': round(sum(pesos) / 1024, 1)}
     (sal / 'resumen.json').write_text(json.dumps(resumen, ensure_ascii=False, indent=1), encoding='utf-8')
     print('VALLE', json.dumps(resumen, ensure_ascii=False))
+    import red_gps; r = red_gps.escribir(sal)   # la red del GPS en un solo archivo liviano (2‑dic): el mapa no baja los sectores enteros
+    print(f'la red del GPS: {len(r["vias"])} vías y {len(r["hitos"])} hitos en {red_gps.ARCHIVO}', file=sys.stderr)
 
 
 if __name__ == '__main__':
