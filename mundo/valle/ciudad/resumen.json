@@ -1,13 +1,13 @@
 {
- "zona": "valle_t3",
+ "zona": "valle_t4",
  "caja": [
   11250,
   14250,
   30750,
   38000
  ],
- "celdas": 1768,
- "sectores": 1768,
+ "celdas": 1922,
+ "sectores": 1922,
  "puertas": [
   "alto_palmas",
   "parada_berrio",
@@ -43,29 +43,29 @@
   1405,
   2674
  ],
- "nodos": 22308,
- "tramos_viales": 28321,
+ "nodos": 24164,
+ "tramos_viales": 30614,
  "tramos_ciclovia": 698,
- "puentes": 279,
- "km_vial": 1610.62,
+ "puentes": 300,
+ "km_vial": 1727.13,
  "km_ciclovia": 40.23,
  "sueltos_fuera": {
   "vial": {
-   "tramos": 400,
-   "km": 34.55
+   "tramos": 465,
+   "km": 37.47
   },
   "ciclovia": {
    "tramos": 464,
    "km": 31.5
   }
  },
- "edificios": 244992,
+ "edificios": 290274,
  "altura_de": {
-  "estimada": 139587,
-  "pisos": 830,
-  "medida": 179,
+  "estimada": 174757,
+  "pisos": 1083,
+  "medida": 186,
   "ficha G-4": 11,
-  "relleno": 104385
+  "relleno": 114237
  },
  "hitos": {
   "torre_aguja": true,
@@ -103,6 +103,7 @@
   "parque_parques_del_rio": false,
   "parque_unidad_deportiva_de_castilla": false,
   "parque_parque_lineal_quebrada_la_quintana": false,
+  "parque_unidad_deportiva_san_blas": false,
   "parque_parque_de_san_antonio": false,
   "parque_parque_lineal_quebrada_la_malpaso": false,
   "parque_plazoleta_la_alpujarra": false,
@@ -118,6 +119,7 @@
   "parque_parque_lineal_la_presidenta": false,
   "parque_parque_madera": false,
   "parque_parque_de_las_luces": false,
+  "parque_parque_ambiental_finca_montecarlo": false,
   "parque_parque_suramericana": false,
   "parque_estadio_cincuentenario": false,
   "parque_parque_gabriel_garcia_marquez_telemedellin": false,
@@ -136,21 +138,23 @@
   "parque_parque_de_la_vida": false,
   "parque_plaza_unidad_deportiva_atanasio_girardot": false,
   "parque_parque_de_la_bailarina_isabel_cristina_restrepo_cardenas": false,
+  "parque_ecoparque_golondrinas": false,
   "parque_seccion_escuela_alfredo_cock_arango": false,
   "parque_parque_puente_4_sur": false,
   "parque_parque_recreativo_pasivo_las_esmeraldas": false,
   "parque_parque_ecologico_quebrada_la_mansion": false,
   "parque_parque_de_los_deseos": false,
   "parque_ecoparque_cerro_el_picacho": false,
+  "parque_parque_de_la_imaginacion": false,
   "parque_parque": false,
   "parque_unidad_deportiva_andres_escobar": false,
   "parque_parque_ciudad_del_rio": false,
   "parque_plazoleta_central": false,
-  "parque_parque_de_la_imaginacion": false,
   "parque_estadio_universitario": false,
   "parque_parque_bolivar": false,
   "parque_parque_el_calvario": false,
   "parque_corredor_ecologico_lineal_la_moreno": false,
+  "parque_parque_lineal_quebrada_la_herrera": false,
   "parque_parque_cementerio_san_lorenzo": false,
   "parque_parque_de_las_cometas": false,
   "parque_ecoparque_punta_piedra_y_castellon_de_san_diego": false,
@@ -159,6 +163,7 @@
   "parque_parque_lineal_quebrada_la_bermejala": false,
   "parque_cementerio_san_andres": false,
   "parque_parque_pista_de_patinaje": false,
+  "parque_area_libre_parque_biblioteca_espana": false,
   "parque_ecoparque_la_ana_diaz_y_la_hueso": false,
   "parque_parque_recreativo_activo_bello_horizonte": false,
   "parque_parque_de_gratamira": false,
@@ -179,6 +184,7 @@
   "parque_parque_y_monumento_el_salvador": false,
   "parque_plaza_principal_tulio_ospina": false,
   "parque_parque_biblioteca_tomas_carrasquilla": false,
+  "parque_zonas_verdes_parque_deportivo_el_raizal": false,
   "parque_plazoleta_terminal_de_transporte": false,
   "parque_plazoleta_estacion_prado": false,
   "parque_parque_de_pilarica": false,
@@ -203,7 +209,9 @@
   "parque_parque_cristo_rey": false,
   "parque_ecoparque_el_chambul": false,
   "parque_parque_berrio": false,
+  "parque_parque_los_pinos_de_la_cruz": false,
   "parque_parque_de_prado_centro": false,
+  "parque_parque_gaitan": false,
   "parque_parque_los_colores": false,
   "parque_san_lorenzo": false,
   "parque_manzanares": false,
@@ -246,6 +254,7 @@
   "parque_plazuela_san_ignacio": false,
   "parque_parque_iglesia_san_agustin": false,
   "parque_plaza_gardel": false,
+  "parque_lectores_a_la_hamaca": false,
   "parque_parque_mayorca": false,
   "parque_pista_bicicletas": false,
   "parque_parque_diego_echavarria": false,
@@ -271,9 +280,11 @@
   "parque_parque_de_las_terminalias": false,
   "parque_plazoleta_estacion_poblado": false,
   "parque_parque_iglesia_santa_teresita_del_nino_jesus": false,
+  "parque_area_libre_uva_de_la_esperanza": false,
   "parque_parque_de_girardot": false,
   "parque_plazoleta_la_veracruz": false,
   "parque_plaza_talleres_robledo": false,
+  "parque_plazoleta_estacion_santo_domingo": false,
   "parque_plazoleta_punto_clave": false,
   "parque_plazoleta_pabellon_del_agua": false,
   "parque_plazoleta_estacion_bicentenario": false,
@@ -282,9 +293,10 @@
   "parque_plazoleta_gorda_de_botero": false,
   "parque_plazoleta_barrio_colon": false,
   "parque_plazoleta_cc_bosque_plaza": false,
-  "parque_plazoleta_hospital_general": false
+  "parque_plazoleta_hospital_general": false,
+  "parque_plazoleta_pablo_vi": false
  },
  "rio": 84,
- "peso_max_kb": 177.3,
- "peso_total_kb": 85426.2
+ "peso_max_kb": 177.8,
+ "peso_total_kb": 99034.1
 }

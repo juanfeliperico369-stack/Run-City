@@ -51,7 +51,7 @@
 > - **antes de la tanda 3, conviene un formato de sector más compacto:** coordenadas relativas al sector y la procedencia sin repetir en cada edificio. Toca `craquear.py`, el lector de `mundo.js`, `gps.js`, `validar.py` y `empaquetar.py`, y debería bajar el peso a la mitad;
 > - la tanda 3 está hecha en la 0.13.0: Bello y Niquía (`--zona valle_t3`, 1 768 sectores y 87,5 MB; sumó 19,6 MB y solo cambió 34 sectores viejos);
 > - **las tandas que siguen:**
->   - el nororiente: Manrique, Santa Cruz y Popular, con el cable K, en la caja hacia (16750, 27000, 19000, 32000);
+>   - ~~el nororiente~~: hecho en la 0.14.0 (`valle_t4`, 1 922 sectores y 101,4 MB). Le falta el cable K;
 >   - el occidente: Robledo, la América y San Javier;
 >   - el sur: Itagüí, Envigado y Sabaneta.
 >

@@ -2,6 +2,16 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 2-dic-2026 · 0.14.0 «El nororiente» · el Claude central (la ruta 2b, tanda 4)
+- **La tanda 4 del valle** (`--zona valle_t4` = `valle_t3` + `CAJA_T4`): el nororiente, en la ladera oriental de Villa Hermosa a Santo Domingo, con Manrique, Aranjuez alto, Popular y Santa Cruz.
+  - El mundo pasa de 1 768 a 1 922 sectores (101,4 MB; el más pesado, de 182 KB) y de 244 992 a 290 274 edificios: 176 037 reales y 114 237 lotes con su tipología.
+  - Es la zona más densa hasta ahora: en 154 sectores entran 45 000 edificios.
+- **Con los ids estables:** suma sus 154 sectores (14,0 MB) y cambia 48 de los viejos (el borde con las tandas 2 y 3, y unos barrios que la cruzan).
+- **Qué se probó:**
+  - `validar.py` en verde: 1 922 sectores, 3 618 costuras iguales, 227 hitos, 275 barrios y todo en RCS1;
+  - `hitos-valle.mjs --comprobar` al día.
+- **Falta:** el cable K (Acevedo → Andalucía → Popular → Santo Domingo). Los cables no van en `rieles-valle.mjs`: hay que traerlos de El Metro como piezas aéreas, con sus torres y sus cabinas.
+
 ## 2-dic-2026 · 0.13.0 «Bello y Niquía» · el Claude central (la ruta 2b, tanda 3)
 - **La tanda 3 del valle** (`--zona valle_t3` = `valle_t2` + `CAJA_T3`): Bello y Niquía, de Madera al norte de Niquía, con París, el centro de Bello y Fontidueño.
   - El mundo pasa de 1 384 a 1 768 sectores (87,5 MB; el más pesado, de 177 KB) y de 188 446 a 244 992 edificios: 140 607 reales y 104 385 lotes con su tipología.
