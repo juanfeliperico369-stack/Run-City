@@ -43,9 +43,15 @@ S = {p.stem: decodificar(json.loads(p.read_text(encoding='utf-8'))) for p in rut
 pesos = {k: p.stat().st_size for k, p in zip(S, rutas)}
 ok(max(pesos.values()) <= 200_000, f'un sector pasa de 200 KB: {max(pesos, key=pesos.get)} ({max(pesos.values())} B)')
 
-# el relieve de cada sector, para preguntar la altura en un punto (bilineal, como el motor)
+# el relieve de cada sector, para preguntar la altura en un punto (bilineal, como el motor). El sector sale de su id (V<col>_<fila>,
+# con el lado de 250 m) en vez de recorrerlos todos: con el valle urbano, ese recorrido por cada vértice de cada edificio era casi
+# toda la media hora que tardaba la prueba. En un borde sirve el vecino (las costuras son iguales); un sector con otro nombre se
+# busca como antes
+TAM = next(iter(S.values()))['tamano_m'] if S else 250
+otros = [s for k, s in S.items() if not k.startswith('V')]
 def altura(x, z):
-    for s in S.values():
+    for s in [S.get(f'V{int(x // TAM)}_{int(z // TAM)}'), S.get(f'V{int(x // TAM) - 1}_{int(z // TAM)}'), S.get(f'V{int(x // TAM)}_{int(z // TAM) - 1}'), S.get(f'V{int(x // TAM) - 1}_{int(z // TAM) - 1}'), *otros]:
+        if s is None: continue
         ox, oz = s['origen']; T = s['tamano_m']
         if ox <= x <= ox + T and oz <= z <= oz + T:
             r = s['relieve']; n, m = r['nx'], r['nz']; u = (x - ox) / T * (n - 1); v = (z - oz) / T * (m - 1)
@@ -70,13 +76,13 @@ for s in S.values():
         if t['nivel'] == 0 and t['red'] == 'vial' and t.get('tipo') != 'peatonal':
             calzadas.append(LineString(t['puntos']).buffer(max(0.5, t.get('calzada_m', t['ancho_m']) / 2 - 0.25), cap_style='flat'))
     for w in s['agua']: rio.append(LineString([p[:2] for p in w['puntos']]).buffer(16))   # el cauce (craquear.RIO_CAVA): ninguna casa en él
-arbol = STRtree(calzadas + rio); edificios = 0; sobre_via = []; flotan = []
+geoms = calzadas + rio; arbol = STRtree(geoms); edificios = 0; sobre_via = []; flotan = []
 for s in S.values():
     for o in s['objetos']:
         edificios += 1; pol = Polygon(o['huella']).buffer(-0.3)
         if pol.is_empty: continue
         for i in arbol.query(pol, predicate='intersects'):
-            if (calzadas + rio)[i].intersection(pol).area > 1.0: sobre_via.append(o['id']); break
+            if geoms[i].intersection(pol).area > 1.0: sobre_via.append(o['id']); break
         hs = [altura(x, z) for x, z in o['huella']]; hs = [h for h in hs if h is not None]
         if hs and o['base_m'] > min(hs) + 0.5: flotan.append((o['id'], round(o['base_m'] - min(hs), 2)))
 ok(not sobre_via, f'{len(sobre_via)} edificios sobre una calzada o el río: {sobre_via[:5]}')
