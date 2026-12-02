@@ -1,4 +1,4 @@
-Run City 0.13.0 (Bello y Niquía)
-Run-City=730e9a9
+Run City 0.15.0 (El occidente)
+Run-City=1bdec6c
 motorcity=48b19c5
-armado=ee12d9f886a6547caabe
+armado=6c5557e203836dd44331
