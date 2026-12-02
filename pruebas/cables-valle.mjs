@@ -3,7 +3,9 @@
    de las cabinas (juego/src/cabinas.js).
    - Cada línea es de cable (H, J, K, L, M o P), con su color, y va de estación a estación: no queda un cable colgando en el borde
      del valle craqueado.
-   - Ningún vano pasa de 200 m; las estaciones llevan el cable a 12 m del suelo y las torres a 22 m como mínimo.
+   - Ningún vano pasa de 230 m (200 m, más lo que se corre una torre para no caer sobre un edificio); las estaciones llevan el cable a 12 m del suelo y las torres a 22 m como mínimo.
+   - Ningún edificio que el juego dibuja queda a menos de 4,5 m del cable en el corredor de las cabinas (los que ocupaban una
+     estación o su llegada van en los despejes, y el juego no los dibuja).
    - El cable, recto entre dos apoyos, no baja de 10 m sobre el relieve del valle en ningún punto (medido cada 5 m con los sectores
      de verdad, desarmados del formato 2), así que el piso de las cabinas (3,55 m bajo el cable) va siempre a más de 6 m.
    - Las cabinas: el lazo es continuo (pedazos de 2 m como mucho), dos cabinas nunca se tocan (más de 3 m entre centros), giran
@@ -15,6 +17,7 @@ import fs from 'node:fs'; import path from 'node:path'; import assert from 'node
 import { decodificar, normalizarIndice } from '../comun/sector-formato.js';
 import { lazoDeLinea, enLazo } from '../juego/src/cabinas.js';
 import { Valle } from '../juego/src/valle.js';
+import { PaseoCable } from '../juego/src/paseo-cable.js';
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), MUNDO = path.join(RAIZ, 'mundo/valle/ciudad');
 const archivo = path.join(MUNDO, 'cables.json');
 assert.ok(fs.existsSync(archivo), 'falta mundo/valle/ciudad/cables.json (node herramientas/cables-valle.mjs)');
@@ -34,7 +37,20 @@ function suelo(x, z) {
   return A[j * n + i] * (1 - fu) * (1 - fv) + A[j * n + i + 1] * fu * (1 - fv) + A[(j + 1) * n + i] * (1 - fu) * fv + A[(j + 1) * n + i + 1] * fu * fv;
 }
 
-let vanos = 0, km = 0, peorHolgura = Infinity;
+/* los edificios que el juego dibuja (sin los despejes de cables.json) que contienen el punto, de su sector y de los vecinos */
+const despejes = new Set(C.despejes || []);
+assert.ok(Array.isArray(C.despejes) && C.despejes.length === despejes.size, 'los despejes, sin repetir');
+const dentro = (x, z, h) => { let c = false; for (let i = 0, j = h.length - 1; i < h.length; j = i++) { const [xi, zi] = h[i], [xj, zj] = h[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
+function edificiosEn(x, z) {
+  const out = [], vistos = new Set();
+  for (const [dx, dz] of [[0, 0], [-40, 0], [40, 0], [0, -40], [0, 40]]) {
+    const k = 'V' + Math.floor((x + dx) / T) + '_' + Math.floor((z + dz) / T); if (vistos.has(k)) continue; vistos.add(k);
+    const s = sector(k); if (!s) continue;
+    for (const o of s.objetos) if (!despejes.has(o.id) && dentro(x, z, o.huella)) out.push({ id: o.id, tope: o.base_m + o.altura_m });
+  }
+  return out;
+}
+let vanos = 0, km = 0, peorHolgura = Infinity, peorTecho = Infinity;
 for (const L of C.lineas) {
   assert.ok(['H', 'J', 'K', 'L', 'M', 'P'].includes(L.id), 'línea desconocida ' + L.id);
   assert.match(L.color, /^#[0-9A-Fa-f]{6}$/);
@@ -49,12 +65,24 @@ for (const L of C.lineas) {
   }
   for (let i = 0; i + 1 < A.length; i++) {
     const a = A[i], b = A[i + 1], d = Math.hypot(b.x - a.x, b.z - a.z); vanos++; km += d / 1000;
-    assert.ok(d <= 200.5, `un vano de la línea ${L.id} mide ${d.toFixed(1)} m`);
+    assert.ok(d <= 230.5, `un vano de la línea ${L.id} mide ${d.toFixed(1)} m`);
     const m = Math.max(2, Math.ceil(d / 5));
     for (let s = 1; s < m; s++) {
       const t = s / m, g = suelo(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t); if (g == null) continue;
       const h = a.cable + (b.cable - a.cable) * t - g; peorHolgura = Math.min(peorHolgura, h);
       assert.ok(h >= 9.5, `el cable de la línea ${L.id} pasa a ${h.toFixed(1)} m del suelo`);
+    }
+  }
+  /* los techos: en el corredor de las dos cabinas (3,4 m a cada lado del eje), ningún edificio que el juego dibuje llega a menos de
+     4,5 m del cable (la cabina cuelga 3,55 m), ni en los vanos ni en las llegadas a las estaciones (lo que estorbaba ahí se despeja) */
+  for (let i = 0; i + 1 < A.length; i++) {
+    const a = A[i], b = A[i + 1], d = Math.hypot(b.x - a.x, b.z - a.z), vx = -(b.z - a.z) / d, vz = (b.x - a.x) / d, m = Math.max(2, Math.ceil(d / 3));
+    for (let s = 0; s <= m; s++) {
+      const t = s / m, x = a.x + (b.x - a.x) * t, z = a.z + (b.z - a.z) * t, c = a.cable + (b.cable - a.cable) * t;
+      for (let w = -3.4; w <= 3.4; w += 1.7) for (const e of edificiosEn(x + vx * w, z + vz * w)) {
+        const h = c - e.tope; peorTecho = Math.min(peorTecho, h);
+        assert.ok(h >= 4.5, `el cable de la línea ${L.id} pasa a ${h.toFixed(1)} m del techo de ${e.id}`);
+      }
     }
   }
   /* las cabinas */
@@ -93,6 +121,28 @@ for (const L of C.lineas) {
     assert.ok(dicho.startsWith(inicio) && !/[A-Za-z]/.test(dicho[inicio.length] || ''), 'el Señor Lugares no cuenta el dato del cable: ' + dicho);
   }
 }
+/* el paseo en la cabina (paseo-cable.js), con el horario de las cabinas corriendo como en el juego: de cada estación a la
+   siguiente y de vuelta, sale por el cable de su sentido, avanza sin saltos, llega junto a la estación de destino y dura lo de
+   un viaje de juego (entre 8 s y 1 min de verdad) */
+const cab = { listo: true, reloj: 137.5, acelerar: 1, ocultar: null, lineas: C.lineas.map(lazoDeLinea) };
+let paseos = 0, durMin = Infinity, durMax = 0;
+for (const L of C.lineas) {
+  const E = V.estaciones.filter(e => e.cable && e.linea === L.id).sort((a, b) => a.orden - b.orden);
+  for (let k = 0; k + 1 < E.length; k++) for (const [a, b] of [[E[k], E[k + 1]], [E[k + 1], E[k]]]) {
+    const P = new PaseoCable({ cabinas: cab }); let llego = null; P.alTerminar = h => { llego = h; };
+    assert.ok(P.iniciar(a, b, { position: { x: 0, y: 0, z: 0 }, getWorldDirection: v => v.set(0, 0, -1) }), `no hay paseo de ${a.nombre} a ${b.nombre}`);
+    const ini = P.punto(); assert.ok(Math.hypot(ini.x - a.posicion[0], ini.z - a.posicion[1]) < 3.5, `el paseo de ${a.nombre} no sale de la estación`);
+    let t = 0, antes = ini, maxPaso = 0;
+    while (P.activo && !P.llegando && t < 600) { const dt = 1 / 30; cab.reloj += dt * cab.acelerar; P.paso(dt); t += dt; const q = P.punto(); maxPaso = Math.max(maxPaso, Math.hypot(q.x - antes.x, q.z - antes.z)); antes = q; }
+    await Promise.resolve(); await Promise.resolve();
+    assert.ok(!P.activo && llego === b, `el paseo de ${a.nombre} a ${b.nombre} no llegó`);
+    const fin = antes; assert.ok(Math.hypot(fin.x - b.posicion[0], fin.z - b.posicion[1]) < 3.5, `el paseo no termina junto a ${b.nombre}`);
+    assert.ok(maxPaso < 1.5, `la cabina salta ${maxPaso.toFixed(2)} m en un cuadro`);
+    assert.ok(t > 8 && t < 60, `el paseo de ${a.nombre} a ${b.nombre} dura ${t.toFixed(0)} s`);
+    assert.equal(cab.acelerar, 1); assert.equal(cab.ocultar, null);
+    paseos++; durMin = Math.min(durMin, t); durMax = Math.max(durMax, t);
+  }
+}
 const acevedo = V.estaciones.find(e => e.nombre === 'Acevedo' && e.linea === 'A');
 if (acevedo && C.lineas.some(l => l.apoyos[0].estacion === 'Acevedo')) assert.ok(V.esTransbordo(acevedo) && new Set(V.opciones(acevedo).map(o => o.linea)).has('A'), 'Acevedo no es transbordo');
-console.log(`✓ cables del valle: ${C.lineas.map(l => l.id).join(', ')}; ${vanos} vanos en ${km.toFixed(2)} km, el cable a ${peorHolgura.toFixed(1)} m del suelo como mínimo; las cabinas no se tocan y giran parejo; ${viajes} viajes en cable con su Crédito y su dato`);
+console.log(`✓ cables del valle: ${C.lineas.map(l => l.id).join(', ')}; ${vanos} vanos en ${km.toFixed(2)} km, el cable a ${peorHolgura.toFixed(1)} m del suelo y a ${peorTecho.toFixed(1)} m de los techos como mínimo (${despejes.size} edificios despejados); las cabinas no se tocan y giran parejo; ${viajes} viajes en cable con su Crédito y su dato; ${paseos} paseos en la cabina de ${durMin.toFixed(0)} a ${durMax.toFixed(0)} s`);

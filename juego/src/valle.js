@@ -18,7 +18,7 @@ const BICIS = new Set(['bike', 'ebike']);
 const FLECHAS = ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'];
 /* los cables del valle (2‑dic): lo que cuenta el Señor Lugares al llegar en cable, uno por línea (sin la marca de la empresa) */
 const HECHOS_CABLE = {
-  K: 'la línea K fue el primer cable del mundo hecho para el transporte público masivo: abrió en 2004 y sube del valle a Santo Domingo Savio.',
+  K: 'la línea K fue pionera en el mundo: abrió en 2004 como el primer cable aéreo integrado a un metro, y sube del valle a Santo Domingo Savio.',
   J: 'la línea J sube de San Javier a La Aurora por la ladera occidental desde 2008.',
   L: 'la línea L sale de Santo Domingo Savio hacia el Parque Arví, sobre el bosque, desde 2010.',
   H: 'la línea H sube de Oriente a Villa Sierra desde 2016 y empalma con el tranvía.',
