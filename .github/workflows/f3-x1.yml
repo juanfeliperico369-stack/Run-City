@@ -17,10 +17,10 @@ jobs:
           python3 -B - "$RUNNER_TEMP/x1/informe-x1.json" <<'PY'
           import json,sys
           x=json.load(open(sys.argv[1])); g=x['centro']
-          # la llegada con las tandas 1 y 2 de la ruta 2b (0.12.0: el río, Laureles, Guayabal, El Poblado bajo y el norte del río
-          # hasta Acevedo, además del Centro, El Poblado y Las Palmas hasta el Alto): 698 tramos y 40,23 km de ciclorrutas (con
-          # la tanda 1, 688 tramos y 39,85 km; antes de las tandas, 99 tramos y 4,91 km)
-          assert len(g['tramos'])==698 and 40180<g['longitud_m']<40280
+          # el valle con las tandas 1 a 6 de la ruta 2b (0.16.0: de Niquía al norte de Envigado, con el nororiente, el occidente y
+          # Belén): 730 tramos y 41.81 km de ciclorrutas (con las tandas 1 y 2, 698 tramos y 40,23 km; con la 1,
+          # 688 y 39,85 km; antes de las tandas, 99 tramos y 4,91 km)
+          assert len(g['tramos'])==730 and 41761<g['longitud_m']<41861
           assert len(x['puntos_ciclistas'])==len(x['puntos_control'])==20
           assert len({p['id'] for p in x['puntos_ciclistas']})==20
           assert isinstance(x['cotejo_osm'],str)
