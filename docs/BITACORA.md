@@ -2,6 +2,22 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 2-dic-2026 · 0.16.0 «Belén y la Aguacatala» · el Claude central (la ruta 2b, tanda 6)
+- **La tanda 6 del valle**, el primer tramo del sur (`--zona valle_t6` = `valle_t5` + dos cajas):
+  - Belén, con Belén Rincón en la ladera;
+  - la franja de Guayabal sur, la Aguacatala, Ayurá y Los Balsos, hasta el norte de Envigado.
+- **El mundo crece:**
+  - de 2 210 a 2 614 sectores (141,5 MB; el más pesado, de 182 KB);
+  - de 352 208 a 407 200 edificios, con 173 977 lotes que llevan su tipología;
+  - la línea A suma la Aguacatala y Ayurá, con 24,59 km de rieles;
+  - las ciclorrutas llegan a 730 tramos y 41,81 km (la X‑1 de `f3-x1.yml`, al día).
+- **Con los ids estables:** suma sus 404 sectores (19,7 MB) y cambia solo los del borde.
+- **Qué se probó:**
+  - `validar.py` en verde: 2 614 sectores, 4 984 costuras iguales, 312 hitos, 398 barrios y todo en RCS1;
+  - `hitos-valle.mjs --comprobar` al día;
+  - `auditar_x1.py`: 20 y 20 controles, sin índices incompletos.
+- **Lo que sigue del sur:** Itagüí, Envigado y Sabaneta, y luego La Estrella y Caldas.
+
 ## 2-dic-2026 · 0.15.0 «El occidente» · el Claude central (la ruta 2b, tanda 5)
 - **La tanda 5 del valle** (`--zona valle_t5` = `valle_t4` + `CAJA_T5`): el occidente, de La América y San Javier a Robledo y la Facultad de Minas, con Calasanz y el 20 de Julio en la ladera. Belén queda para el sur.
   - El mundo pasa de 1 922 a 2 210 sectores (121,9 MB; el más pesado, de 182 KB) y de 290 274 a 352 208 edificios, con 144 281 lotes que llevan su tipología.

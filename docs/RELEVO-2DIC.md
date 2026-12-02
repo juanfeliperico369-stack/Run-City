@@ -95,7 +95,7 @@
 - **Motor City:** el Craqueador con su lámina (#64, unida).
 - **EnCicla y El Metro:** sus actualizaciones por escrito (`docs/ACTUALIZACION-2DIC.md`, unidas).
 - **Lo que sigue en la ruta 2b:**
-  1. el sur en dos tandas: Belén y Guayabal sur; luego Itagüí, Envigado y Sabaneta;
+  1. el sur: ~~Belén y Guayabal sur~~ (hecho en la 0.16.0, `valle_t6`, 2 614 sectores y 141,5 MB); luego Itagüí, Envigado y Sabaneta;
   2. el norte del valle: Copacabana, Girardota y Barbosa;
   3. el suroccidente: La Estrella y Caldas;
   4. el cable K y los otros cables, como piezas aéreas.
