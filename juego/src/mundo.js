@@ -156,6 +156,27 @@ function triArriba(out, A, B, C, c) {
   for (const p of lista) { out.pos.push(p[0], p[1], -p[2]); out.col.push(c[0], c[1], c[2]); out.nor.push(0, 1, 0); }
 }
 /* una cinta (vía, andén, ciclovía, agua) sobre una polilínea 3D [x, y, zs]: devuelve triángulos con normal hacia arriba */
+/* el aeropuerto de Rionegro (F3, ruta 2a): la pista de asfalto oscuro, el rodaje y la plataforma de concreto, sin andén ni mobiliario */
+const AEROPUERTO = { pista: '#3a3e43', rodaje: '#474b50', plataforma: '#8b8f93' };
+/* la polilínea 3D [x, y, z] con un punto cada «paso» metros como mucho, y la losa: una cinta ancha partida en franjas de «paso»
+   metros. El mundo redondeado (motor.js) dobla cada vértice por su distancia a la cámara: una cinta de 190 m con vértices solo en
+   las esquinas se hundía bajo el relieve, que tiene uno cada 10 m. Así la pista y la plataforma se doblan igual que el suelo */
+function densa(p3, paso) {
+  const out = [p3[0]];
+  for (let i = 1; i < p3.length; i++) { const a = p3[i - 1], b = p3[i], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[2] - a[2]) / paso));
+    for (let k = 1; k <= n; k++) { const t = k / n; out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]); } }
+  return out;
+}
+function losa(out, p3, ancho, color, dy, paso = 10) {
+  const q = densa(p3, paso), n = Math.max(1, Math.ceil(ancho / paso)), w = ancho / n;
+  for (let k = 0; k < n; k++) cinta(out, q, w + 0.02, color, dy, -ancho / 2 + w * (k + 0.5));
+}
+/* el punto a s metros a lo largo de una polilínea 3D [x, y, z] (medidos en planta) */
+function enS(p3, s) {
+  for (let i = 1; i < p3.length; i++) { const a = p3[i - 1], b = p3[i], l = Math.hypot(b[0] - a[0], b[2] - a[2]);
+    if (s <= l || i === p3.length - 1) { const t = l ? Math.min(1, Math.max(0, s / l)) : 0; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; } s -= l; }
+  return p3[p3.length - 1];
+}
 function cinta(out, pts, ancho, color, dy, desplaz = 0) {
   const c = rgb(color), n = pts.length; if (n < 2) return;
   const L = [], R = [];
@@ -621,7 +642,11 @@ export class MundoOrbe {
       for (const t of s.tramos) {
         const n0 = this.nodos.get(t.desde); if (!n0) continue;
         const p3 = alturasTramo(t, n0.altura_m), m0 = t.puntos[Math.floor(t.puntos.length / 2)], zona = zonaDe(m0[0], m0[1]);
-        if (t.red === 'vial') {
+        if (t.red === 'vial' && AEROPUERTO[t.tipo]) {
+          for (let i = 1; i < t.puntos.length; i++) { const A = t.puntos[i - 1], Bv = t.puntos[i], rv = t.ancho_m / 2 + 0.5; this._agregar(this.rejVia, { a: A, b: Bv, r: rv, rs: t.ancho_m / 2, ha: p3[i - 1][1] + 0.1, hb: p3[i][1] + 0.1 }, Math.min(A[0], Bv[0]) - rv, Math.min(A[1], Bv[1]) - rv, Math.max(A[0], Bv[0]) + rv, Math.max(A[1], Bv[1]) + rv); }
+          losa(out, p3, t.calzada_m, AEROPUERTO[t.tipo], 0.1);
+          this._marcasAeropuerto(lineas, t, densa(p3, 10));
+        } else if (t.red === 'vial') {
           const asfalto = mezclar(rgb('#4f555c'), rgb(zona.via[0]), 0.18);
           if (t.nivel >= 1) decks.push({ t, p3 });
           cinta(out, p3, t.ancho_m, zona.via[1], 0.07);
@@ -647,7 +672,7 @@ export class MundoOrbe {
       for (const n of s.nodos) {
         const vs = s.tramos.filter(t => (t.desde === n.id || t.hasta === n.id) && t.red === 'vial'), todos = this._tramosDeNodo(n.id);
         const viales = todos.filter(t => t.red === 'vial');
-        if (viales.length >= 3) disco(out, n.posicion[0], n.altura_m + 0.112, n.posicion[1], Math.max(...viales.map(t => t.calzada_m)) / 2 + 0.6, mezclar(rgb('#4f555c'), rgb(zonaDe(...n.posicion).via[0]), 0.18), 14);
+        if (viales.length >= 3 && !viales.some(t => AEROPUERTO[t.tipo])) disco(out, n.posicion[0], n.altura_m + 0.112, n.posicion[1], Math.max(...viales.map(t => t.calzada_m)) / 2 + 0.6, mezclar(rgb('#4f555c'), rgb(zonaDe(...n.posicion).via[0]), 0.18), 14);
         if (n.cruce === 'cebra' || n.cruce === 'semaforo') this._cebras(lineas, n, viales);
         if (n.cruce === 'semaforo') this.semaforos.push({ n, sector: id });
         void vs;
@@ -731,7 +756,15 @@ export class MundoOrbe {
         if (p.modelo === 'estacion_transporte' && this.rieles) { let mejor = null, d = 40;
           for (const L of this.rieles) if (L.elevada) for (let i = 1; i < L.pts.length; i++) { const q = distSeg(p.centro, L.pts[i - 1], L.pts[i]); if (q.d < d) { d = q.d; mejor = { a: L.pts[i - 1], b: L.pts[i], t: q.t }; } }
           if (mejor) { const dx = mejor.b[0] - mejor.a[0], dz = mejor.b[1] - mejor.a[1], l = Math.hypot(dx, dz) || 1; c = [mejor.a[0] + dx * mejor.t, mejor.a[1] + dz * mejor.t]; F = [dx / l, dz / l]; } }
-        ponerModelo(p.modelo, c, F, p.ancho, p.fondo, this.altura(c[0], c[1]));
+        const base = this.altura(c[0], c[1]);
+        ponerModelo(p.modelo, c, F, p.ancho, p.fondo, base);
+        /* el avión (ruta 2a) es sólido: su fuselaje choca y se pisa (se aterriza encima con el jetpack) */
+        if (p.modelo === 'avion_comercial') {
+          const l = Math.hypot(F[0], F[1]) || 1, fx = F[0] / l, fz = F[1] / l, L2 = (p.fondo || 38) * 0.44, W2 = 2.1;
+          const huella = [[c[0] + fx * L2 - fz * W2, c[1] + fz * L2 + fx * W2], [c[0] + fx * L2 + fz * W2, c[1] + fz * L2 - fx * W2], [c[0] - fx * L2 + fz * W2, c[1] - fz * L2 - fx * W2], [c[0] - fx * L2 - fz * W2, c[1] - fz * L2 + fx * W2]];
+          const caja = [Math.min(...huella.map(q => q[0])), Math.min(...huella.map(q => q[1])), Math.max(...huella.map(q => q[0])), Math.max(...huella.map(q => q[1]))];
+          this._agregar(this.rejObs, { huella, base, alto: 5.4, techo: true, caja, id: p.id }, caja[0], caja[1], caja[2], caja[3]);
+        }
       }
       if (this.rieles && this.denso) this._viaducto(B, SX0, SZ0, T0);
       if (this.denso) for (const h of s.hitos || []) if (h.tipo === 'parque' && h.poligono && /luces/i.test(h.id)) this._bosqueDeLuces(B, h.poligono);
@@ -768,11 +801,26 @@ export class MundoOrbe {
     } finally { this._sectorConstruyendo=null; }
   }
   _tramosDeNodo(id) { const out = []; for (const s of this.datos.values()) for (const t of s.tramos) if (t.desde === id || t.hasta === id) out.push(t); return out; }
-  _discontinua(out, p3, color, dy = 0.118) {
+  _discontinua(out, p3, color, dy = 0.118, lleno = 3, hueco = 4, ancho = 0.14) {
     let acc = 0, on = true, tramo = [p3[0]];
     for (let i = 1; i < p3.length; i++) {
       const a = p3[i - 1], b = p3[i], l = Math.hypot(b[0] - a[0], b[2] - a[2]); let s = 0;
-      while (s < l) { const lim = (on ? 3 : 4) - acc, paso = Math.min(lim, l - s); s += paso; acc += paso; const t = s / l, q = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; if (on) tramo.push(q); if (acc >= (on ? 3 : 4) - 1e-6) { if (on && tramo.length > 1) cinta(out, tramo, 0.14, color, dy); on = !on; acc = 0; tramo = [q]; } }
+      while (s < l) { const lim = (on ? lleno : hueco) - acc, paso = Math.min(lim, l - s); s += paso; acc += paso; const t = s / l, q = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; if (on) tramo.push(q); if (acc >= (on ? lleno : hueco) - 1e-6) { if (on && tramo.length > 1) cinta(out, tramo, ancho, color, dy); on = !on; acc = 0; tramo = [q]; } }
+    }
+  }
+  /* las marcas del aeropuerto (como las de verdad, en blanco en la pista y en amarillo en el rodaje y la plataforma): en la pista,
+     los bordes, el eje discontinuo de 30 m con huecos de 20 m y, en cada cabecera (el extremo que no sigue en otro tramo), las
+     12 franjas del umbral y las dos barras de la zona de toma de contacto a 400 m */
+  _marcasAeropuerto(out, t, p3) {
+    const L = p3.slice(1).reduce((a, q, i) => a + Math.hypot(q[0] - p3[i][0], q[2] - p3[i][2]), 0);
+    if (t.tipo !== 'pista') { if (L > 1) cinta(out, p3, t.tipo === 'rodaje' ? 0.3 : 0.25, '#f2c230', 0.12); return; }
+    for (const sx of [-1, 1]) cinta(out, p3, 0.9, '#f2f0ea', 0.12, sx * (t.calzada_m / 2 - 1.2));
+    this._discontinua(out, p3, '#f2f0ea', 0.12, 30, 20, 0.9);
+    const cabeza = id => this._tramosDeNodo(id).length === 1, inv = p3.slice().reverse();
+    for (const [q, es] of [[p3, cabeza(t.desde)], [inv, cabeza(t.hasta)]]) {
+      if (!es) continue;
+      for (let k = 0; k < 6; k++) for (const sx of [-1, 1]) { const seg = densa([enS(q, 6), enS(q, 6 + 30)], 10); if (L > 40) cinta(out, seg, 1.8, '#f2f0ea', 0.125, sx * (3.2 + k * 3.3)); }
+      if (L > 460) for (const sx of [-1, 1]) cinta(out, densa([enS(q, 400), enS(q, 450)], 10), 9, '#f2f0ea', 0.125, sx * 7.5);
     }
   }
   _cebras(out, n, viales) {
@@ -851,13 +899,20 @@ export class MundoOrbe {
   _decorado(s) {
     const r = azar(hash(s.id) ^ 2811), geoms = [], cache = new Map();
     const modelo = (nombre, zona, arg) => { const k = nombre + ':' + zona.id + ':' + (arg ?? ''); let gg = cache.get(k); if (!gg) { const f = CIUDAD[nombre]; if (!f) return null; gg = f(arg).geometria({ paleta: zona.escenario }); cache.set(k, gg); } return gg; };
-    const libreDeVias = (x, zs, m) => { for (const t of s.tramos) for (let i = 1; i < t.puntos.length; i++) if (distSeg([x, zs], t.puntos[i - 1], t.puntos[i]).d < t.ancho_m / 2 + m) return false; return true; };
-    const libreDeCalzada = (x, zs, m) => { for (const t of s.tramos) { const mitad = t.red === 'vial' && Number.isFinite(t.calzada_m) ? t.calzada_m / 2 : t.ancho_m / 2; for (let i = 1; i < t.puntos.length; i++) if (distSeg([x, zs], t.puntos[i - 1], t.puntos[i]).d < mitad + m) return false; } return true; };
+    /* las vías anchas de los sectores vecinos que entran en este (la plataforma del aeropuerto mide 190 m y su eje cae en el sector
+       de al lado): lo de este sector se revisa con ellas también, para que ningún árbol ni banca quede encima */
+    const T1 = s.tamano_m || this.idx.tamano, anchas = [];
+    for (const d of this.datos.values()) if (d !== s) for (const t of d.tramos) if (t.ancho_m > 20) { const r = t.ancho_m / 2 + 2;
+      let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity; for (const q of t.puntos) { x0 = Math.min(x0, q[0]); z0 = Math.min(z0, q[1]); x1 = Math.max(x1, q[0]); z1 = Math.max(z1, q[1]); }
+      if (x1 > s.origen[0] - r && x0 < s.origen[0] + T1 + r && z1 > s.origen[1] - r && z0 < s.origen[1] + T1 + r) anchas.push(t); }
+    const propias = anchas.length ? [...s.tramos, ...anchas] : s.tramos;
+    const libreDeVias = (x, zs, m) => { for (const t of propias) for (let i = 1; i < t.puntos.length; i++) if (distSeg([x, zs], t.puntos[i - 1], t.puntos[i]).d < t.ancho_m / 2 + m) return false; return true; };
+    const libreDeCalzada = (x, zs, m) => { for (const t of propias) { const mitad = t.red === 'vial' && Number.isFinite(t.calzada_m) ? t.calzada_m / 2 : t.ancho_m / 2; for (let i = 1; i < t.puntos.length; i++) if (distSeg([x, zs], t.puntos[i - 1], t.puntos[i]).d < mitad + m) return false; } return true; };
     const poner = (nombre, x, zs, ry, zona, arg, k = 1) => { const gg = modelo(nombre, zona, arg); if (!gg) return; const h = this.superficie(x, zs, 0).h; if (nombre === 'poste') this.faroles.set(Math.round(x) + ',' + Math.round(zs), [x, h, zs, ry, s.id]); const M = new THREE.Matrix4().makeRotationY(ry).scale(new THREE.Vector3(k, k, k)).setPosition(x, h, Zs(zs)); geoms.push(transformada(gg, M)); };
     const elegir = lista => { let tot = 0; for (const it of lista) tot += it[1]; let v = r() * tot; for (const it of lista) { v -= it[1]; if (v <= 0) return it[0]; } return lista[0][0]; };
     /* a lo largo de las calles: árboles, postes y bancas del decorado del barrio, sobre el andén */
     for (const t of s.tramos) {
-      if (t.red !== 'vial' || t.nivel === 1 || t.tipo === 'glorieta') continue;
+      if (t.red !== 'vial' || t.nivel === 1 || t.tipo === 'glorieta' || AEROPUERTO[t.tipo]) continue;
       const pts = t.puntos, L = pts.slice(1).reduce((a, p, i) => a + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0); if (L < 24) continue;
       const m0 = pts[Math.floor(pts.length / 2)], zona = this.zonaEn(m0[0], m0[1]), b = this.barrioEn(m0[0], m0[1]);
       const cerca = (zona.decorado && zona.decorado.cerca || [['tree', 1]]).filter(([n]) => DECORADO[n]);

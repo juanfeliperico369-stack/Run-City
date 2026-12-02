@@ -42,13 +42,20 @@ TAM, PASO_RELIEVE = 250, 10                     # sectores de 250 m, relieve cad
 CAJA_CENTRO = (13250, 25000, 16000, 27000)   # del río (Parques del Río y la Alpujarra) al Parque Bicentenario; de Prado a San Antonio
 PARADA_BERRIO = {'id': 'parada_berrio', 'nombre': 'La parada de los buses al aeropuerto · Parque Berrío', 'lat': 6.24985, 'lon': -75.57035,
                  'nota': 'en Medellín, los buses al aeropuerto de Rionegro salen del Centro, a una cuadra del Parque Berrío'}
-# el aeropuerto José María Córdova (Rionegro) y su corredor hasta el Alto de Las Palmas (F3, ruta 2a, 1‑dic): la caja de la terminal y
-# la pista (alineada a 250 m, en metros del valle) y el eje aproximado del camino real (la vía Rionegro‑Aeropuerto y la Variante Las
-# Palmas, que el Motor del Valle 1.3.3 trae con `sanear --corredores`); las vías reales, con sus curvas, salen de las tiras
-CAJA_AEROPUERTO = (29750, 14750, 31250, 18750)
-EJE_AEROPUERTO = [(6.15392, -75.53840), (6.15200, -75.51500), (6.14900, -75.49000), (6.15050, -75.46500), (6.15600, -75.44500), (6.16200, -75.43000), (6.16650, -75.42750)]
-PUERTA_AEROPUERTO = {'id': 'aeropuerto_rionegro', 'nombre': 'El aeropuerto José María Córdova · la llegada en avión', 'lat': 6.16650, 'lon': -75.42750,
-                     'nota': 'donde aterriza el viaje en avión desde Orbe; de aquí se baja al valle por la Variante y la Avenida Las Palmas'}
+# el aeropuerto José María Córdova (Rionegro) y su camino hasta el Alto de Las Palmas (F3, ruta 2a, 1‑dic): la caja de la terminal y
+# la pista (alineada a 250 m, en metros del valle) y el eje del camino real: el más corto por la red del Motor del Valle 1.3.3
+# (`sanear --corredores`), del Alto a Llegadas, 17,2 km por la Avenida de Las Palmas, la Variante Las Palmas y la Conexión Vial
+# Aburrá - Oriente (simplificado a 90 m); las vías, con sus curvas exactas, salen de las tiras. La pista y la plataforma: aeropuerto.py
+CAJA_AEROPUERTO = (29750, 14750, 30750, 18500)
+EJE_AEROPUERTO = [(6.15391, -75.5384), (6.15337, -75.53274), (6.15796, -75.5252), (6.15943, -75.51631), (6.16327, -75.51429), (6.1596, -75.50617),
+                  (6.16305, -75.50262), (6.17028, -75.50109), (6.16997, -75.49824), (6.17249, -75.49777), (6.17475, -75.49452), (6.17395, -75.49208),
+                  (6.16874, -75.48819), (6.16769, -75.48532), (6.16956, -75.48335), (6.16942, -75.4797), (6.17489, -75.47547), (6.17136, -75.47228),
+                  (6.16779, -75.46385), (6.16306, -75.45957), (6.16395, -75.45407), (6.16881, -75.45454), (6.17167, -75.45146), (6.17717, -75.44849),
+                  (6.1788, -75.44402), (6.17745, -75.43779), (6.17138, -75.43187), (6.17124, -75.42877)]
+PUERTA_AEROPUERTO = {'id': 'aeropuerto_rionegro', 'nombre': 'El aeropuerto José María Córdova · Llegadas', 'lat': 6.17062, 'lon': -75.42818,
+                     'nota': 'donde aterriza el viaje en avión desde Orbe (en Llegadas, frente a la terminal); de aquí se baja al valle por la '
+                             'Variante y la Avenida Las Palmas, o en el bus del aeropuerto hasta el Alto de Las Palmas o el Parque Berrío'}
+HITOS_AEROPUERTO = [('terminal_jmc', 'Terminal del aeropuerto José María Córdova', 'edificio', 6.171456, -75.427438, 18)]
 EJE_LLEGADA = [(6.15392, -75.53840), (6.17103, -75.54622), (6.20187, -75.54412), (6.21155, -75.54654), (6.21566, -75.55212),
                (6.21754, -75.56441), (6.2290, -75.5672), (6.2373, -75.5683)]   # el eje aproximado de la bajada, del Alto al Centro (el del #48)
 # las zonas: un conjunto de celdas de 250 m, de cajas (alineadas a 250 m: x0, z0, x1, z1) y corredores (las celdas a menos de
@@ -70,13 +77,12 @@ ZONAS = {
         'escenas': [{'id': 'mirador_valle_despeje', 'lat': 6.20187, 'lon': -75.54412, 'radio': 90,
                      'nota': 'en la bajada, donde se abre la vista del valle: el Señor Lugares avisa de las últimas curvas'}]},
 }
-# la llegada con el aeropuerto de Rionegro (F3, ruta 2a): la de siempre más la caja de la terminal y su corredor. Todavía no se usa:
-# con el Motor del Valle 1.3.3 (`sanear --corredores`) las vías del aeropuerto llegan, pero `armar_red` las descarta por sueltas
-# (39 tiras a menos de 2 km de la terminal y 0 tramos; con un corredor de 1,2 km tampoco): falta que el camino entre el Alto de Las
-# Palmas y la terminal quede continuo en `geo/corredores.json` (los nombres reales de cada tramo en OSM). Ver docs/RELEVO-2DIC.md § 2a
-ZONAS['llegada_aeropuerto'] = {**ZONAS['llegada'], 'nombre': 'la llegada con el aeropuerto de Rionegro', 'partes': ZONAS['llegada']['partes'] + [
-    ('caja', CAJA_AEROPUERTO), ('corredor', 1200, EJE_AEROPUERTO),
-    ('via', 350, r'Las Palmas|Aeropuerto|Rionegro|Llanogrande|Variante|Llegadas|Departures', EJE_AEROPUERTO, 2500)],
+# la llegada con el aeropuerto de Rionegro (F3, ruta 2a): la de siempre más la caja de la terminal y la pista, el corredor de 300 m del
+# camino real y sus vías con las curvas exactas (los nombres de OSM de cada tramo). El hueco de 580 m que dejaba sueltas las vías de la
+# terminal era la Conexión Vial Aburrá - Oriente, que faltaba entre las guías de `geo/corredores.json` (Motor del Valle 1.3.3)
+ZONAS['llegada_aeropuerto'] = {**ZONAS['llegada'], 'nombre': 'la llegada con el aeropuerto de Rionegro', 'aeropuerto': True, 'partes': ZONAS['llegada']['partes'] + [
+    ('caja', CAJA_AEROPUERTO), ('corredor', 300, EJE_AEROPUERTO),
+    ('via', 300, r'Avenida de Las Palmas|Rotonda Las Palmas|Variante Las Palmas|Conexión Vial Aburrá - Oriente|Acceso Llegadas|Departures', EJE_AEROPUERTO, 400)],
     'puertas': ZONAS['llegada']['puertas'] + [PUERTA_AEROPUERTO]}
 NOMBRES_LINEA = {'A': 'Línea A', 'B': 'Línea B', 'T': 'Tranvía de Ayacucho (Línea T)'}   # sin la marca de la empresa (plan § 11.5)
 MARCAS = [('Metro de Medellín', 'El Transporte Público'), ('Metroplús', 'la línea de buses rápidos'), ('EnCicla', 'Las Bicis')]
@@ -154,6 +160,8 @@ def pisos_estimados(ident, area, bioma):
 TIPOS = {1: ('vial', 'local', 1.3), 2: ('vial', 'avenida', 1.3), 3: ('vial', 'carretera', 1.3), 4: ('vial', 'local', 1.3),
          5: ('ciclovia', 'troncal', 0.3), 6: ('vial', 'peatonal', 0.3)}
 PRIORIDAD = {3: 6, 2: 5, 4: 4, 1: 3, 6: 2, 5: 1}   # si dos vías comparten un trozo, gana la mayor
+from aeropuerto import TIPOS_AEROPUERTO, PRIORIDAD_AEROPUERTO   # noqa: E402  la pista, el rodaje y la plataforma (ruta 2a)
+TIPOS.update(TIPOS_AEROPUERTO); PRIORIDAD.update(PRIORIDAD_AEROPUERTO)
 FUENTE = ('Motor del Valle (BicicletasUno/motor-valle): © colaboradores de OpenStreetMap (ODbL), vía Overture Maps Foundation; '
           'relieve SRTM (NASA), AWS Terrain Tiles; huellas saneadas y rasante de la versión 1.3')
 
@@ -208,6 +216,35 @@ def barrios_y_parques(datos, zona, hitos_ficha):
         parques.append({'id': 'parque_' + slug(nombre), 'nombre': nombre, 'tipo': 'parque', 'posicion': [round(x, 1), round(z, 1)],
                         'fuente': 'parques con nombre del Motor del Valle (OpenStreetMap y el espacio público de Catastro)'})
     return barrios, parques, M['src']
+
+
+def lugares_fuera(mv, zona, barrios, propios):
+    """Lo de la zona que no cubre ningún barrio oficial (fuera de los 10 municipios, como Rionegro, o una vereda sin barrio en
+    valle.bin): primero sus lugares propios (el aeropuerto) y lo demás, la zona rural de su municipio (los «county» de Overture en
+    div.parquet del Motor del Valle). Todos rurales: el suelo, de vegetación; sin relleno de manzanas (rellenar.perfil_de_barrio)."""
+    resto = zona.forma.difference(shapely.unary_union([b['forma'] for b in barrios])) if barrios else zona.forma
+    nuevos = []
+    def poner(nombre, g):
+        partes = sorted((p for p in getattr(g, 'geoms', [g]) if p.geom_type == 'Polygon' and p.area > 2000), key=lambda p: -p.area)
+        for k, p in enumerate(partes):
+            p = shapely.Polygon(p.exterior).simplify(0.5)
+            nuevos.append({'id': 'b_' + slug(nombre) + (f'_{k + 1}' if k else ''), 'nombre': nombre, 'zona': 0, 'rural': True,
+                           'poligono': [[round(x, 1), round(z, 1)] for x, z in list(p.exterior.coords)[:-1]], 'area': p.area, 'forma': p})
+    for nombre, forma in propios:
+        poner(nombre, resto.intersection(forma)); resto = resto.difference(forma)
+    if resto.area > 2000:
+        x0, z0, x1, z1 = resto.bounds; lon0, lon1 = LON0 + x0 / KXM, LON0 + x1 / KXM; lat0, lat1 = LATS + z0 / KYM, LATS + z1 / KYM
+        for r in pq.read_table(Path(mv) / 'geo' / 'cache' / 'div.parquet').to_pylist():
+            if r['subtype'] != 'county' or r['class'] != 'land' or not r['name']: continue
+            g = shapely.from_wkt(r['wkt'])
+            if not g.intersects(box(lon0, lat0, lon1, lat1)): continue
+            g = shapely.transform(g, lambda c: np.column_stack(de_latlon(c[:, 1], c[:, 0]))).intersection(resto)
+            if g.is_empty: continue
+            poner(r['name'] + ' · zona rural', g); resto = resto.difference(g)
+    if nuevos: print('los lugares fuera de los barrios oficiales:', sorted({b['nombre'] for b in nuevos}), file=sys.stderr)
+    todos = barrios + nuevos
+    todos.sort(key=lambda b: (b['area'], b['id']))   # los pequeños primero: el juego toma el primero que contiene el punto
+    return todos
 
 
 def sin_huecos(p):
@@ -461,7 +498,8 @@ def huellas_de_la_zona(mv, zona, relieve):
         else: alto, fuente = pisos_estimados(r['id'], pol.area, r['bioma']) * 3.0 + 1.0, 'estimada'
         base = float(np.min(relieve(np.array([p[0] for p in q]), np.array([p[1] for p in q]))))
         cls = (r['class'] or '').lower()
-        uso = 'bodega' if cls in ('warehouse', 'industrial', 'manufacture') else ('casa' if alto <= 7.5 and cls in ('house', 'residential', 'detached', 'semidetached_house', '') else 'edificio')
+        if cls == 'greenhouse' and fuente == 'estimada': alto = 4.5   # los invernaderos del Oriente: bajos, aunque sean grandes
+        uso = 'bodega' if cls in ('warehouse', 'industrial', 'manufacture', 'hangar', 'greenhouse') else ('casa' if alto <= 7.5 and cls in ('house', 'residential', 'detached', 'semidetached_house', '') else 'edificio')
         ident = 'e' + r['id'].replace('-', '')[:14] + (f"_{r['parte']}" if r['parte'] else '')
         while ident in usados: ident += 'b'
         usados.add(ident)
@@ -478,7 +516,9 @@ def soberania(objetos, tramos, holgura=0.08):
       2. el andén de cada tramo es lo que hay de verdad hasta la fachada más cercana, hasta su ancho nominal (1,3 m en las
          calles de carros y 0,3 m en las peatonales y las ciclorrutas). Así no se borran casas reales en las calles angostas, y
          ningún edificio queda dentro del ancho del tramo (calzada y andenes)."""
-    calzadas = [LineString(tr['puntos']).buffer(tr['t'].ancho / 2 + holgura) for tr in tramos]
+    # el borde redondeado de cada extremo, con más lados en las vías anchas (la plataforma del aeropuerto mide 190 m: con 8 lados por
+    # cuarto de círculo, la cuerda quedaba 0,46 m adentro del radio y un edificio recortado seguía tocando)
+    calzadas = [LineString(tr['puntos']).buffer(tr['t'].ancho / 2 + holgura, quad_segs=max(8, math.ceil(tr['t'].ancho / 2))) for tr in tramos]
     arbol = STRtree(calzadas); salida = []; recortados = quitados = 0
     for o in objetos:
         pol = shapely.Polygon(o['huella']); toca = [calzadas[i] for i in arbol.query(pol, predicate='intersects')]
@@ -527,13 +567,15 @@ def rio_de_la_zona(mv, zona, relieve):
 
 
 # ---------------- el relieve de cada sector, igualado a la rasante bajo las vías de la capa 0 ----------------
-def relieve_sector(ox, oz, relieve, arbol, tiras0):
+def relieve_sector(ox, oz, relieve, arbol, tiras0, anchas=None):
     n = TAM // PASO_RELIEVE + 1; xs = ox + np.arange(n) * PASO_RELIEVE; zs = oz + np.arange(n) * PASO_RELIEVE
     X, Zg = np.meshgrid(xs, zs); H = relieve(X.ravel(), Zg.ravel()).reshape(X.shape)
     for j in range(n):
         for i in range(n):
             p = Point(X[j, i], Zg[j, i]); mejor = None
-            for k in arbol.query(p, predicate='dwithin', distance=14.0):
+            # las vías de más de 14 m del eje al borde del aplanado (la pista, la plataforma) se buscan aparte, con su ancho (ruta 2a)
+            extra = [ix for ix in anchas[0].query(p, predicate='dwithin', distance=anchas[1])] if anchas else []
+            for k in [*arbol.query(p, predicate='dwithin', distance=14.0), *[anchas[2][ix] for ix in extra]]:
                 t = tiras0[k]; d = t.linea.distance(p); borde = t.ancho / 2 + TIPOS[t.k][2]
                 if d <= borde + 6 and (mejor is None or d - borde < mejor[0]): mejor = (d - borde, t)
             if mejor:
@@ -560,22 +602,28 @@ def main():
     relieve = Relieve(Path(a.motor_valle) / 'geo' / 'cache' / 'dem')
     cerca = zona.forma.buffer(120)   # las vías de cerca también sirven para el suelo del borde
     tiras = [t for t in tiras_de_la_zona(a.motor_valle, caja) if t.linea.intersects(cerca)]
+    if Z.get('aeropuerto'):   # F3, ruta 2a: lo que OSM no trae como vía (aeropuerto.py)
+        from aeropuerto import piezas as piezas_aeropuerto
+        extra, res = piezas_aeropuerto(Tira, de_latlon, relieve, tiras); tiras += extra
+        print('el aeropuerto:', json.dumps(res, ensure_ascii=False), file=sys.stderr)
     evidencia = {} if a.auditoria_ciclista else None
     nodos, tramos, sueltos = armar_red(red_de_la_zona(tiras, zona), caja, evidencia)
     if a.auditoria_ciclista:
         with a.auditoria_ciclista.open('x', encoding='utf-8') as f:
             json.dump(evidencia, f, ensure_ascii=False, indent=1, allow_nan=False)
     tiras0 = [t for t in tiras if t.capa == 0]; arbol = STRtree([t.linea for t in tiras0])
+    anchas_i = [k for k, t in enumerate(tiras0) if t.ancho / 2 + TIPOS[t.k][2] + 6 > 14]
+    anchas = (STRtree([tiras0[k].linea for k in anchas_i]), max(tiras0[k].ancho / 2 + TIPOS[tiras0[k].k][2] + 6 for k in anchas_i), anchas_i) if anchas_i else None
     suelo = Suelo(relieve, tiras0)
     objetos = soberania(huellas_de_la_zona(a.motor_valle, zona, suelo), tramos)
     agua = rio_de_la_zona(a.motor_valle, zona, suelo)
     # los hitos: la huella bajo la coordenada de la ficha, o la plaza
     hitos = []
     arbol_o = STRtree([shapely.Polygon(o['huella']) for o in objetos])
-    for hid, nombre, tipo, lat, lon, alto_ficha in HITOS_CENTRO:
+    for hid, nombre, tipo, lat, lon, alto_ficha in HITOS_CENTRO + (HITOS_AEROPUERTO if Z.get('aeropuerto') else []):
             x, z = de_latlon(lat, lon)
             if not zona.dentro(x, z): continue
-            h = {'id': hid, 'nombre': nombre, 'tipo': tipo, 'posicion': [round(x, 1), round(z, 1)], 'fuente': 'docs/zonas/centro.md (G-4)'}
+            h = {'id': hid, 'nombre': nombre, 'tipo': tipo, 'posicion': [round(x, 1), round(z, 1)], 'fuente': 'docs/zonas/centro.md (G-4)' if hid != 'terminal_jmc' else 'la huella de OpenStreetMap (ruta 2a)'}
             if tipo == 'edificio':
                 dentro = [objetos[i] for i in arbol_o.query(Point(x, z)) if shapely.Polygon(objetos[i]['huella']).contains(Point(x, z))]
                 if not dentro:
@@ -590,6 +638,7 @@ def main():
             hitos.append(h)
     # los barrios oficiales y los parques (para el nombre del lugar, las palomas y el arte por barrio)
     barrios, parques, fuente_barrios = barrios_y_parques(datos, zona, [h['posicion'] for h in hitos])
+    barrios = lugares_fuera(a.motor_valle, zona, barrios, [('Aeropuerto José María Córdova', box(*CAJA_AEROPUERTO))] if Z.get('aeropuerto') else [])
     parques_con_forma(parques, a.motor_valle, zona, objetos, tramos)
     hitos += parques
     # la ruta 2 (30‑nov): el relleno de las manzanas, sin tocar lo real ni lo que el juego necesita libre (rellenar.py)
@@ -599,7 +648,8 @@ def main():
         reservas = reservas_del_juego(Path(__file__).resolve().parents[3], hitos,
                                       [(e['lat'], e['lon'], e['radio'] + 10) for e in Z['escenas']] + [(pu['lat'], pu['lon'], 15.0) for pu in Z['puertas']], marco)
         relleno = rellenar(zona.forma, tramos, objetos, agua, parques, usos_sin_construir(a.motor_valle, zona.caja, marco), reservas,
-                           lambda x, z: perfil_de_barrio(next((barrios[int(i)]['nombre'] for i in arbol_b.query(Point(x, z), predicate='within')), None)),
+                           # los lugares rurales (el aeropuerto y la zona rural de cada municipio, ruta 2a) no se rellenan
+                           lambda x, z: perfil_de_barrio(next((barrios[int(i)]['nombre'] for i in arbol_b.query(Point(x, z), predicate='within') if not barrios[int(i)].get('rural')), None)),
                            lambda t: t['t'].ancho + 2 * max(TIPOS[t['t'].k][2], t.get('anden', 0)))
         print(f'el relleno de las manzanas: {len(relleno)} construcciones nuevas junto a {len(objetos)} huellas reales', file=sys.stderr)
         objetos += relleno
@@ -630,7 +680,7 @@ def main():
     # el relieve de cada sector primero; la base de cada edificio es el punto más bajo de ese relieve bajo su huella
     rejillas = {}
     for i, j in celdas:
-            ox, oz = i * TAM, j * TAM; rejillas[f'V{i}_{j}'] = (ox, oz, relieve_sector(ox, oz, suelo, arbol, tiras0))
+            ox, oz = i * TAM, j * TAM; rejillas[f'V{i}_{j}'] = (ox, oz, relieve_sector(ox, oz, suelo, arbol, tiras0, anchas))
     n_r = TAM // PASO_RELIEVE + 1
     def altura_final(x, z):
         ox, oz, A = rejillas[sid(x, z)]; u = min(max((x - ox) / PASO_RELIEVE, 0), n_r - 1.000001); v = min(max((z - oz) / PASO_RELIEVE, 0), n_r - 1.000001)

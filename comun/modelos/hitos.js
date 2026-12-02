@@ -26,6 +26,27 @@ function letras(m, texto, x0, y, z, alto, col) {
 }
 
 export const HITOS = {
+  /* el avión de pasajeros (F3, ruta 2a): uno genérico de pasillo único, unos 38 m de largo y 34 de envergadura, sin aerolínea ni
+     logos (fuselaje blanco, panza gris, una franja y la cola teal). Centrado en el origen, la nariz hacia −z (el frente) */
+  avion_comercial(envergadura = 34, largo = 38) {
+    const m = new Malla(), k = largo / 38, F = 3.3 * k, R = 2 * k, BL = '#f4f5f2', PZ = '#b9bec4', AL = '#c9ced3', MO = '#8f969d';
+    m.en(0, F, -14 * k, 0, Math.PI / 2, 0, 1, 1, 1, q => q.cilindro(0, 0, 0, R, 28 * k, 12, BL, 0, R, false));          // el fuselaje
+    m.en(0, F, -14 * k, 0, -Math.PI / 2, 0, 1, 1, 1, q => q.cilindro(0, 0, 0, R, 5 * k, 12, BL, 0, 0.35 * k, true));      // la nariz
+    m.en(0, F + 0.4 * k, 14 * k, 0, Math.PI / 2, 0, 1, 1, 1, q => q.cilindro(0, -0.4 * k, 0, R, 6 * k, 12, BL, 0, 0.5 * k, true));   // la cola
+    m.caja(0, F - 1.35 * k, -1 * k, 2.6 * k, 0.9 * k, 26 * k, PZ);                                                            // la panza
+    for (const s of [-1, 1]) {
+      m.caja(s * 1.96 * k, F + 0.55 * k, -1.5 * k, 0.12, 0.38 * k, 25 * k, '#2b3540');                                     // las ventanillas
+      m.caja(s * 1.93 * k, F - 0.25 * k, -1 * k, 0.12, 0.42 * k, 30 * k, TEAL);                                            // la franja
+      m.en(s * 9.3 * k, F - 1.2 * k, 1.4 * k, s * -0.42, 0, s * 0.08, 1, 1, 1, q => q.caja(0, 0, 0, envergadura / 2 - 1.8 * k, 0.45 * k, 4.6 * k, AL));   // el ala
+      m.en(s * 5.9 * k, F - 2.1 * k, -2.2 * k, 0, Math.PI / 2, 0, 1, 1, 1, q => q.cilindro(0, 0, 0, 1.05 * k, 4.2 * k, 10, MO, 0, 0.95 * k, true));    // el motor
+      m.en(s * 3.4 * k, F + 0.6 * k, 16.4 * k, s * -0.5, 0, 0, 1, 1, 1, q => q.caja(0, 0, 0, 5.4 * k, 0.3 * k, 2.4 * k, AL));                         // el estabilizador
+      m.caja(s * 2.4 * k, 0.75 * k, 1.8 * k, 0.5, 1.5 * k, 0.9, DK);                                                       // el tren principal
+    }
+    m.en(0, F + 4.4 * k, 16.6 * k, 0, -0.55, 0, 1, 1, 1, q => q.caja(0, 0, 0, 0.35 * k, 6.2 * k, 3.6 * k, TEAL));            // la deriva
+    m.caja(0, F + 1.0 * k, -16.9 * k, 2.2 * k, 0.5 * k, 0.9 * k, '#2b3540');                                                 // la cabina
+    m.caja(0, 0.75 * k, -12 * k, 0.4, 1.5 * k, 0.6, DK);                                                                    // el tren de nariz
+    return m;
+  },
   sede_emsay(ancho = 85, fondo = 75) {
     const m = new Malla();
     m.caja(0, 6, 0, ancho, 12, fondo, CREMA); m.caja(0, 12.2, 0, ancho + 0.8, 0.6, fondo + 0.8, TEAL);

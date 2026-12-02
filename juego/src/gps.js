@@ -3,7 +3,7 @@ const ESCALAS=[10,20,50,100,200,500,1000,2000,5000];
 /* colores del mapa grande: un mapa de verdad, claro, como los de papel (pedido del autor del 30‑nov: «evita hacer el mapa por cuadrados,
    haz un mapa de verdad, con un buen diseño») */
 const C={mar:['#a9d5ee','#8cc3e3'],tierra:'#efe9dc',orilla:'#9ccbe6',barrios:['#ece5d4','#e9e2cf','#eee8da','#e6dfcc'],barrioBorde:'rgba(140,126,100,0.28)',parque:'#c7e1b1',parqueBorde:'#a8cc8f',agua:'#8fc8ea',edificio:'#ddd4c4',edificioBorde:'#c6bba7',
- local:['#cfc6b5','#ffffff'],avenida:['#dfac4d','#ffe39b'],carretera:['#d38c33','#fcc56f'],puente:['#8d939c','#ffffff'],ruta:['#ffffff','#2c7be5'],tinta:'#3d362c',halo:'rgba(255,253,246,0.92)'};
+ local:['#cfc6b5','#ffffff'],aeropuerto:['#7c828a','#aeb3b9'],avenida:['#dfac4d','#ffe39b'],carretera:['#d38c33','#fcc56f'],puente:['#8d939c','#ffffff'],ruta:['#ffffff','#2c7be5'],tinta:'#3d362c',halo:'rgba(255,253,246,0.92)'};
 const mismoMundo=(a,b)=>a===b;
 /* suaviza un polígono (Chaikin, dos pasadas): los barrios vienen de una rejilla de 80 m y se verían a escalones */
 const suave=pts=>{let p=pts;for(let k=0;k<2;k++){const q=[];for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];q.push([a[0]*0.75+b[0]*0.25,a[1]*0.75+b[1]*0.25],[a[0]*0.25+b[0]*0.75,a[1]*0.25+b[1]*0.75]);}p=q;}return p;};
@@ -126,9 +126,9 @@ export class GPS{
   if(aqui&&V.mpp<1.6)for(const e of this.capas.edificios){if(!caja(e,e))continue;camino(e,true);ctx.fillStyle=C.edificio;ctx.fill();if(V.mpp<0.9){ctx.strokeStyle=C.edificioBorde;ctx.lineWidth=1*dpr;ctx.stroke();}}
   /* las calles: primero los bordes y luego el relleno, de las locales a las carreteras; los puentes encima */
   const tramos=(W.red?W.red.tramos:aqui?this.capas.vias:[]).filter(t=>caja(t,t.puntos));
-  const clase=t=>t.nivel>=1?'puente':t.tipo==='carretera'?'carretera':t.tipo==='avenida'?'avenida':'local';
-  const anchoDe=t=>Math.min(14*dpr,Math.max((clase(t)==='local'?1.3:2.2)*dpr,(t.ancho_m||7)*k));
-  for(const capa of ['local','avenida','carretera','puente']){const ts=tramos.filter(t=>clase(t)===capa);if(!ts.length)continue;const [borde,relleno]=C[capa];
+  const clase=t=>t.nivel>=1?'puente':t.tipo==='pista'||t.tipo==='rodaje'||t.tipo==='plataforma'?'aeropuerto':t.tipo==='carretera'?'carretera':t.tipo==='avenida'?'avenida':'local';
+  const anchoDe=t=>clase(t)==='aeropuerto'?Math.max(2.2*dpr,(t.ancho_m||20)*k):Math.min(14*dpr,Math.max((clase(t)==='local'?1.3:2.2)*dpr,(t.ancho_m||7)*k));
+  for(const capa of ['aeropuerto','local','avenida','carretera','puente']){const ts=tramos.filter(t=>clase(t)===capa);if(!ts.length)continue;const [borde,relleno]=C[capa];
    for(const t of ts)trazo(t.puntos,borde,anchoDe(t)+2*dpr);for(const t of ts)trazo(t.puntos,relleno,anchoDe(t));}
   if(aqui&&this.ruta){const pts=this.ruta.puntos;trazo(pts,C.ruta[0],8*dpr);trazo(pts,C.ruta[1],5*dpr);}
   /* los nombres de los barrios (de lejos) */
@@ -161,12 +161,13 @@ export class GPS{
   const trazo=(pts,color,grosor)=>{if(!pts.length)return;ctx.beginPath();for(let i=0;i<pts.length;i++){const v=pts[i];i?ctx.lineTo(X(v[0],v[1]),Y(v[0],v[1])):ctx.moveTo(X(v[0],v[1]),Y(v[0],v[1]));}ctx.strokeStyle=color;ctx.lineWidth=grosor;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();};
   ctx.clearRect(0,0,w,h);ctx.save();ctx.beginPath();ctx.arc(R,R,R-1,0,Math.PI*2);ctx.clip();
   ctx.fillStyle='rgba(12,22,30,0.42)';ctx.fillRect(0,0,w,h);
-  const alcance=R/s+20,cls=t=>t.nivel>=1?3:t.tipo==='carretera'?2:t.tipo==='avenida'?1:0;
-  const ANCHO=[2.4,3.6,4.2,3],COLOR=['rgba(236,232,222,0.62)','rgba(255,214,120,0.78)','rgba(255,190,96,0.85)','rgba(220,232,238,0.8)'];
+  /* la pista, el rodaje y la plataforma del aeropuerto (ruta 2a): primero, en gris y a su ancho de verdad */
+  const alcance=R/s+20,cls=t=>t.nivel>=1?3:t.tipo==='pista'||t.tipo==='rodaje'||t.tipo==='plataforma'?4:t.tipo==='carretera'?2:t.tipo==='avenida'?1:0;
+  const ANCHO=[2.4,3.6,4.2,3],COLOR=['rgba(236,232,222,0.62)','rgba(255,214,120,0.78)','rgba(255,190,96,0.85)','rgba(220,232,238,0.8)','rgba(160,166,174,0.72)'],ORDEN=[4,0,1,2,3];
   const fuente=this.fuenteRadar?this.fuenteRadar(p):this.red?this.red.tramos:[];   /* las calles de los sectores ya cargados alrededor (sin bajar el valle entero) */
-  for(let c=0;c<4;c++)for(const t of fuente){
+  for(const c of ORDEN)for(const t of fuente){
    if(cls(t)!==c)continue;let b=t._bb;if(!b){b=t._bb=[Infinity,Infinity,-Infinity,-Infinity];for(const v of t.puntos){b[0]=Math.min(b[0],v[0]);b[1]=Math.min(b[1],v[1]);b[2]=Math.max(b[2],v[0]);b[3]=Math.max(b[3],v[1]);}}
-   if(b[2]<p[0]-alcance||b[0]>p[0]+alcance||b[3]<p[1]-alcance||b[1]>p[1]+alcance)continue;trazo(t.puntos,COLOR[c],ANCHO[c]);}
+   if(b[2]<p[0]-alcance||b[0]>p[0]+alcance||b[3]<p[1]-alcance||b[1]>p[1]+alcance)continue;trazo(t.puntos,COLOR[c],c===4?Math.max(2.4,Math.min(90,(t.ancho_m||20)*s)):ANCHO[c]);}
   if(this.ruta){const pts=rutaRestante(this.ruta,g);trazo(pts,'rgba(10,20,30,0.75)',7);trazo(pts,'#ffcf57',4.2);trazo(pts,'#fff6d1',1.2);}
   if(this.destino){const dp=this.ruta?.destino||this.destino.p,dx=X(dp[0],dp[1])-R,dy=Y(dp[0],dp[1])-R,d=Math.hypot(dx,dy);
    if(d<R-10){ctx.beginPath();ctx.arc(R+dx,R+dy,6,0,Math.PI*2);ctx.fillStyle='#ffcf57';ctx.fill();ctx.beginPath();ctx.arc(R+dx,R+dy,2.6,0,Math.PI*2);ctx.fillStyle='#c4452b';ctx.fill();}

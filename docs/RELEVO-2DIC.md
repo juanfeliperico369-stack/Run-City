@@ -15,7 +15,7 @@
   - la gente del valle con sus 20 personalidades combinables y su rutina por la hora;
   - las 20 tipologías de Medellín.
 - **El Metro 3.13.0 y EnCicla:** se quedan en la ciudad semi‑3D vectorial (la decisión del autor). La terminan sus IAs, con las vistas de cámara de Run City. En El Metro se eliminó el mundo 3D de Ciudad Libre.
-- **F3 · El valle I: la llegada** 🟡. La zona de la llegada (Centro, El Poblado y Las Palmas) está completa. **Falta la ruta 2.**
+- **F3 · El valle I: la llegada** 🟡. Está completa la zona de la llegada: el Centro, El Poblado y Las Palmas, y desde la 0.10.0 también el aeropuerto de Rionegro (ruta 2a). **Falta la ruta 2b**, el valle entero por tandas.
 
 ## 2. La ruta 2, paso a paso (el Claude central de mañana, con el otro Claude en la F4)
 ### a. El aeropuerto de Rionegro a escala real, y la llegada en avión ahí
@@ -25,15 +25,19 @@
 4. Haz la versión 1.3.3 en `VERSION.json` y en `MOTOR.md`. Sincroniza a MetroZero (`sincronizar.mjs`). El mapa de los juegos no cambia sin la variable.
 5. En `Run-City/mundo/tuberia/valle/craquear.py`, suma a la zona `llegada` el corredor del aeropuerto. Luego mueve la puerta `alto_palmas` al aeropuerto real y cambia el viaje en avión (`juego/src/viaje.js`) para que aterrice ahí.
 
-> **Avance del 1‑dic (el Claude central):**
-> - **Hecho:**
->   - el Motor del Valle 1.3.3 (el parche aplicado en BicicletasUno) y `sanear --corredores`, con resultado «BIEN»;
->   - en `craquear.py`, la zona aparte `llegada_aeropuerto`: la llegada de siempre más la caja de la terminal (`CAJA_AEROPUERTO`), su corredor de 1,2 km y la puerta `aeropuerto_rionegro`;
->   - en el juego, el viaje en avión sin punto elegido ya aterriza en esa puerta si el índice la trae; si no, en el Alto, como antes.
-> - **Lo que falta, y por qué:**
->   - las vías del aeropuerto llegan, pero `armar_red` las descarta por sueltas: 39 tiras a menos de 2 km de la terminal salen como 0 tramos, y con un corredor de 1,2 km tampoco;
->   - falta que el camino del Alto de Las Palmas a la terminal sea continuo. Lista los nombres OSM de las vías de tipo 2 y 3 entre x ≈ 17 900 y 30 000 en `salida/sanear/vias_m.bin`, súmalos a `vias` en `motor-valle/geo/corredores.json`, vuelve a sanear y craquea con `--zona llegada_aeropuerto`.
-> - **Ojo:** la salida local de `sanear` quedó hecha con `--corredores`.
+> **Hecho el 1‑dic (el Claude central): la ruta 2a está cerrada en la 0.10.0 «El aeropuerto de Rionegro».**
+> - **El hueco:** eran 580 m de la Conexión Vial Aburrá ‑ Oriente que faltaban entre las vías guía de `motor-valle/geo/corredores.json`. Con ella, la red del Alto llega a Llegadas y Salidas: 17,2 km por la Variante Las Palmas.
+> - **El Motor del Valle 1.3.3:** unido en BicicletasUno (#16) y copiado a MetroZero (#17). Sin `--corredores`, el mapa de EnCicla y de El Metro no cambia.
+> - **El craqueo:**
+>   - la zona `llegada_aeropuerto`, con el eje real, un corredor de 300 m y la caja de la terminal y la pista, es ahora la de `mundo/valle/ciudad`: 674 sectores;
+>   - la pista 18/36 con sus umbrales reales, la plataforma, el rodaje y la vía de servicio salen de `mundo/tuberia/valle/aeropuerto.py`;
+>   - el Aeropuerto y la zona rural de Envigado y de Rionegro son lugares rurales, sin relleno de manzanas.
+> - **En el juego:**
+>   - el vuelo desde Orbe aterriza en Llegadas;
+>   - el bus del aeropuerto une Llegadas, el Alto de Las Palmas y el Parque Berrío;
+>   - tres aviones genéricos, sólidos, están en la plataforma y el rodaje.
+> - **Lo que queda del aeropuerto, si el autor lo pide:** la torre de control, las mangas de los muelles, los números de la pista («18» y «36»), las luces de la pista de noche y un avión que despegue.
+> - **Para craquear de nuevo:** `CORREDORES` no hace falta. Basta con `node motor-valle/motor.mjs sanear --corredores` en BicicletasUno y luego `python3 mundo/tuberia/valle/craquear.py --motor-valle ../BicicletasUno/motor-valle --zona llegada_aeropuerto`.
 
 ### b. El valle entero, de Barbosa a Caldas, en bocetos 3D por sectores de 250 m
 1. **El plan ya está:** `docs/valle/F3-DOCUMENTO-MAESTRO.md` y `mundo/valle/contrato-territorial-f3.json`, los dos del #56 de Eón, ya unido.
@@ -50,7 +54,7 @@
 5. **Las calles peatonales:** al re‑craquear, que su ancho llegue hasta las fachadas. Hoy Carabobo es una cinta de 5,6 m dentro de un corredor de unos 25 m; el suelo pavimentado lo disimula.
 
 ### c. Lo demás de la F3
-- **La prueba `juego/pruebas/valle.mjs`** falla también en `main`: el piloto del acto 1 se queda a 3,3 m del sexto punto, en [14460, 25809]. Hay que revisar ese punto contra los edificios y los carros.
+- **La prueba `juego/pruebas/valle.mjs`** ✅ vuelve a pasar con el recraqueo de la 0.10.0 (644 s). Antes fallaba también en `main`: el piloto del acto 1 se quedaba a 3,3 m del sexto punto, en [14460, 25809].
 - **De la lista de Eón:**
   - las animaciones de caminar, correr, montar y caer;
   - las partículas por suelo;

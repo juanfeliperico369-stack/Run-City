@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-/* Run City · F3‑B2 · los viajes, en el navegador (prueba honesta, 412 × 860 táctil, toques reales). Un repartidor que guardó
-   junto a la Terminal del Aeropuerto de Orbe ve «✈ Volar al valle», lo toca y llega al Alto de Las Palmas, donde empieza la
-   bajada al valle (el bus del aeropuerto lo deja ahí); ahí ve «🚌 Volver a Orbe» (el bus al aeropuerto), lo toca y vuelve al
-   mismo lugar de Orbe. Revisa que el progreso (páginas y estrellas) sea uno solo, que cada mundo guarde su lugar y que el guardado
-   diga en qué mundo quedó. Uso: node juego/pruebas/viajes.mjs [captura.png] */
+/* Run City · F3‑B2 y ruta 2a · los viajes, en el navegador (prueba honesta, 412 × 860 táctil, toques reales). Un repartidor que
+   guardó junto a la Terminal del Aeropuerto de Orbe ve «✈ Volar al valle», lo toca y aterriza en el aeropuerto de Rionegro, en
+   Llegadas; ahí toca el botón de la parada, elige en la taquilla el bus al Alto de Las Palmas y llega a esa parada; desde el Alto
+   elige «🚌 ✈ Al aeropuerto y a Orbe» y vuelve al mismo lugar de Orbe. Revisa que el progreso (páginas y estrellas) sea uno solo,
+   que cada mundo guarde su lugar y que el guardado diga en qué mundo quedó. Uso: node juego/pruebas/viajes.mjs [captura.png] */
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { servir } from '../herramientas/servidor.mjs';
@@ -19,14 +19,24 @@ await p.waitForFunction(() => !document.getElementById('b-accion').hidden, null,
 const e1 = await estado(); assert.equal(e1.mundo, 'orbe'); assert.equal(e1.accion, '✈ Volar al valle');
 await p.locator('#b-accion').tap();
 await p.waitForURL(/mundo=valle/, { timeout: 30000 }); await listo();
-const e2 = await estado(); assert.equal(e2.mundo, 'valle'); assert.equal(e2.paginas, 21); assert.equal(e2.estrellas, 4); assert.ok(e2.puerta.cerca, 'llega a la parada del bus del aeropuerto');
+const e2 = await estado(); assert.equal(e2.mundo, 'valle'); assert.equal(e2.paginas, 21); assert.equal(e2.estrellas, 4);
+assert.ok(e2.puerta.cerca && e2.puerta.id === 'aeropuerto_rionegro', 'aterriza en el aeropuerto de Rionegro, en Llegadas: ' + JSON.stringify(e2.puerta));
 if (process.argv[2]) await p.screenshot({ path: process.argv[2] });
+/* el bus del aeropuerto: de Llegadas al Alto de Las Palmas (la taquilla, con toques) */
+await p.waitForFunction(() => !document.getElementById('b-accion').hidden, null, { timeout: 30000 });
+assert.equal((await estado()).accion, '✈ Volar · 🚌 Bus');
+await p.locator('#b-accion').tap();
+await p.locator('#panel [data-bus]', { hasText: 'Alto de Las Palmas' }).tap();
+await p.waitForFunction(() => { const pu = window.RUN_CITY.puerta(); return pu && pu.cerca && pu.id === 'alto_palmas' && document.getElementById('carga').hidden; }, null, { timeout: 60000 });
+const eAlto = await estado(); assert.equal(eAlto.mundo, 'valle'); assert.ok(Math.hypot(eAlto.x - e2.x, eAlto.z - e2.z) > 10000, 'el bus baja más de 10 km, de Rionegro al Alto');
+/* y del Alto, el bus al aeropuerto y el vuelo a Orbe */
 await p.waitForFunction(() => !document.getElementById('b-accion').hidden, null, { timeout: 30000 });
 await p.locator('#b-accion').tap();
+await p.locator('#panel [data-destino="orbe"]').tap();
 await p.waitForURL(/mundo=orbe/, { timeout: 30000 }); await listo();
 const e3 = await estado(); assert.equal(e3.mundo, 'orbe'); assert.ok(Math.hypot(e3.x - e1.x, e3.z - e1.z) < 2, 'vuelve al mismo lugar de Orbe');
 const g = await p.evaluate(() => JSON.parse(localStorage.getItem('runcity.v1')));
 assert.equal(g.mundo, 'orbe'); assert.ok(Array.isArray(g.posValle), 'el valle guarda su lugar'); assert.equal(g.paginas, 21);
 assert.deepEqual(errores, [], 'sin errores');
-console.log(`✓ los viajes (F3‑B2): Orbe → el valle (${e2.barrio}) → Orbe, con el progreso compartido (${e2.paginas} páginas y ${e2.estrellas} estrellas) y un lugar por mundo`);
+console.log(`✓ los viajes (F3‑B2 y ruta 2a): Orbe → ✈ el aeropuerto de Rionegro (${e2.barrio}) → 🚌 el Alto de Las Palmas (${eAlto.barrio}) → 🚌 ✈ Orbe, con el progreso compartido (${e2.paginas} páginas y ${e2.estrellas} estrellas) y un lugar por mundo`);
 await nav.close(); await srv.cerrar();

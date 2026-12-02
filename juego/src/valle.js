@@ -69,8 +69,10 @@ export class Valle {
     for (const s of this.escenas) if (!this._visto(s.id) && Math.hypot(e.x - s.posicion[0], e.z - s.posicion[1]) < s.radio) this._decir(s.id);
     /* la neblina del Alto: arriba del mirador (más al sur), neblina; pasado el mirador, el valle se abre. Si el jugador fijó
        el tiempo en los ajustes, manda lo que eligió */
-    const mirador = this.escenas.find(s => s.id === 'mirador_valle_despeje');
-    if (this.ambiente && mirador) this.ambiente.climaLocal = !this.ambiente.climaFijo && e.z < mirador.posicion[1] - mirador.radio ? 'neblina' : null;
+    /* (con el aeropuerto en el mundo, la neblina es solo la del Alto y su bajada, a menos de 1,2 km al oriente del Alto: Rionegro y la
+       Variante van despejados) */
+    const mirador = this.escenas.find(s => s.id === 'mirador_valle_despeje'), alto = (this.indice.puertas || []).find(p => p.id === 'alto_palmas');
+    if (this.ambiente && mirador) this.ambiente.climaLocal = !this.ambiente.climaFijo && e.z < mirador.posicion[1] - mirador.radio && (!alto || e.x < alto.posicion[0] + 1200) ? 'neblina' : null;
     this._tCiclo -= dt; this._acto(e, dt);
   }
   /* lo que dicen las líneas del guion con esos ids (las que no existen se saltan) */
