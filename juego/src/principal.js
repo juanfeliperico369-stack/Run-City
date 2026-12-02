@@ -248,7 +248,7 @@ async function iniciar() {
 
   let pausado = true, enPortada = true, menosMovimiento = guardado.ajustes.menosMovimiento;
   let guardadoOK = true;
-  const guardar = () => { guardado.hora = Math.round(ambiente.hora * 100) / 100; guardado.vehiculo = jugador.id; guardado[campoPos] = [Math.round(jugador.e.x * 10) / 10, Math.round(jugador.e.z * 10) / 10]; const ok = G.guardar(guardado); if (!ok && guardadoOK) hud.avisar('No se pudo guardar. Revisa el almacenamiento antes de cerrar.'); guardadoOK = ok; return ok; };
+  const guardar = () => { guardado.hora = Math.round(ambiente.hora * 100) / 100; guardado.vehiculo = jugador.avioneta ? (jugador._vehAntes || 'foot') : jugador.id; guardado[campoPos] = [Math.round(jugador.e.x * 10) / 10, Math.round(jugador.e.z * 10) / 10]; const ok = G.guardar(guardado); if (!ok && guardadoOK) hud.avisar('No se pudo guardar. Revisa el almacenamiento antes de cerrar.'); guardadoOK = ok; return ok; };
   const tocarCamara = ({ giro = 0, inclinar = 0, zoom = 0, centrar = false, perspectiva = false }) => {
     if (centrar) { if (s5) camara.centrar(); else { camara.yaw = -jugador.e.rumbo; camara.pausaManualSeg = 0; if ('pitchOffset' in camara) camara.pitchOffset = 0; } return; }
     if (perspectiva) {
@@ -260,7 +260,7 @@ async function iniciar() {
     if (zoom) camara.ajustarZoom(zoom);
   };
   const entrada = new Entrada({ lienzo, zonaPalanca: $('zona-palanca'), palanca: $('palanca'), perilla: $('perilla'), botones: { saltar: $('b-saltar'), correr: $('b-correr'), freno: $('b-freno'), auto: $('b-auto') }, ajustes: guardado.ajustes, alCamara: tocarCamara });
-  const siguienteVehiculo = () => { const lista = vehiculos.vehiculos.map(v => v.id), i = lista.indexOf(jugador.id); jugador.cambiarVehiculo(lista[(i + 1) % lista.length]); hud.avisar(jugador.vehiculo.nombre + ' · ' + jugador.vehiculo.ventaja); sonido.tocar('click'); guardar(); };
+  const siguienteVehiculo = () => { if (jugador.avioneta || jugador.caida?.activa) return; const lista = vehiculos.vehiculos.map(v => v.id), i = lista.indexOf(jugador.id); jugador.cambiarVehiculo(lista[(i + 1) % lista.length]); hud.avisar(jugador.vehiculo.nombre + ' · ' + jugador.vehiculo.ventaja); sonido.tocar('click'); guardar(); };
   const pausar = (si) => { pausado=si; if(si){bucle.pausar();sonido.rodar(0,true);entrada?.soltar();}else bucle.reanudar(); };
   /* el Modo Postal: la física quieta, sin interfaz; los dedos (o el ratón y la rueda) giran y acercan la cámara */
   let postal = false;
@@ -462,12 +462,16 @@ async function iniciar() {
     } finally { hud.listo(); pausar(false); enMetro = false; }
     hud.avisar(llego ? '🚀 ' + (mundo.barrioEn(jugador.e.x, jugador.e.z)?.nombre || nombre || 'Llegaste') : 'No hay una calle cerca de ese punto: marca otro en el mapa'); if (llego) guardar();
   };
-  const accion = () => { if (paseo.activo) { paseo.terminar(); return; } if (enPuerta()) viajar(); else { const est = estacionCerca(); if (est) { if (valle.esTransbordo(est)) taquilla(est); else tomarMetro(est); } else if (carrera.activa) carrera.salir('tú decidiste salir'); else { const c = cicloviaAMano(); if (c) carrera.entrar(c); } } };
+  /* la avioneta (2‑dic, ruta 4): en la pista de un aeropuerto del valle, a pie o rodando y en el suelo (no en el parapente, la lancha,
+     nadando ni en la racha) */
+  const pistaAMano = () => enValle && jugador.e.enSuelo && !jugador.parapente && !racha.activa && !carrera.activa && !jugador.lancha && !jugador.nadando && !jugador.avioneta && !jugador.caida?.activa ? mundo.pistaCerca(jugador.e.x, jugador.e.z, 12, jugador.e.rumbo) : null;
+  const dejarAvioneta = () => { const r = jugador.bajarAvioneta(); if (!r) hud.avisar('Frena primero: suelta la palanca y espera a que pare'); };
+  const accion = () => { if (paseo.activo) { paseo.terminar(); return; } if (jugador.avioneta) { dejarAvioneta(); return; } if (jugador.caida?.activa) return; if (enPuerta()) viajar(); else { const est = estacionCerca(); if (est) { if (valle.esTransbordo(est)) taquilla(est); else tomarMetro(est); } else if (carrera.activa) carrera.salir('tú decidiste salir'); else { const pista = pistaAMano(); if (pista) { jugador.subirAvioneta(pista.rumbo); return; } const c = cicloviaAMano(); if (c) carrera.entrar(c); } } };
   entrada.alTecla = (k) => { if (postal) { if (k === 'KeyP' || k === 'Escape') salirPostal(); return; } if (k === 'KeyV') siguienteVehiculo(); if (k === 'KeyP' || k === 'Escape') { if (hud.panelAbierto) hud.cerrarPanel(); else if (!enPortada) abrirPausa(); } if (k === 'KeyR') accion(); if (k === 'KeyM') gps.abrir(); if (k === 'KeyG') bajarseOSubirse(); };   /* la G (la B es el freno) */
   Object.assign(hud, {});
-  $('b-pausa').onclick = abrirPausa; $('b-camara').onclick = () => { tocarCamara({ centrar: true }); sonido.tocar('click'); }; $('b-vehiculo').onclick = () => { pausar(true); abrirGaraje(() => pausar(false)); };
+  $('b-pausa').onclick = abrirPausa; $('b-camara').onclick = () => { tocarCamara({ centrar: true }); sonido.tocar('click'); }; $('b-vehiculo').onclick = () => { if (jugador.avioneta) { hud.avisar('Primero baja de la avioneta'); return; } if (jugador.caida?.activa) return; pausar(true); abrirGaraje(() => pausar(false)); };
   $('b-accion').onclick = accion;
-  const bajarseOSubirse = () => { if (enPortada || postal || pausado || carrera.activa || racha.activa) return; const q = aparcar.oferta(), enLancha = !!jugador.lancha; if (!aparcar.alternar()) return; sonido.tocar('click');
+  const bajarseOSubirse = () => { if (enPortada || postal || pausado || carrera.activa || racha.activa || jugador.caida?.activa) return; if (jugador.avioneta) { dejarAvioneta(); return; } const q = aparcar.oferta(), enLancha = !!jugador.lancha; if (!aparcar.alternar()) return; sonido.tocar('click');
     hud.avisar(q === 'lancha' ? '🚤 En la lancha: por el agua y más rápido; 🚶 para bajarte' : enLancha ? 'Al agua: nadando' : q === 'subirse' ? jugador.vehiculo.nombre + ' · de vuelta en marcha' : 'A pie · el vehículo queda aquí; vuelve a él para subirte'); guardar(); };
   $('b-bajarse').onclick = bajarseOSubirse;
   /* sostener «saltar» (el botón o la barra espaciadora): el jetpack empuja mientras se sostiene */
@@ -564,13 +568,14 @@ async function iniciar() {
         if (justo) { ultimaCiclovia = justo; tCiclovia = tJuego; }
         const cerca = !carrera.activa && (justo || (tJuego - tCiclovia < GRACIA_S ? ultimaCiclovia : null));
         const est = enPuerta() ? null : estacionCerca();
-        aparcar.actualizar(carrera.activa || racha.activa);
-        hud.accion(paseo.activo ? (paseo.llegando ? null : '⏭ Bajarse en ' + paseo.P.hasta.nombre) : carrera.activa ? '✕ Salir de la carrera' : puerta && enPuerta() ? puerta.texto : est ? valle.textoAccion(est) : cerca ? '➜ Seguir la ciclorruta' : null);
-        sonido.rodar(v, jugador.perfil().pie, jugador.vehiculo.tipo);
+        aparcar.actualizar(carrera.activa || racha.activa || !!jugador.avioneta || !!jugador.caida?.activa);
+        const av = jugador.avioneta, pista = av ? null : pistaAMano();
+        hud.accion(paseo.activo ? (paseo.llegando ? null : '⏭ Bajarse en ' + paseo.P.hasta.nombre) : av ? (jugador.e.enSuelo ? (v <= 4 ? '🚶 Bajarse de la avioneta' : null) : '🪂 Saltar en parapente') : jugador.caida?.activa ? null : carrera.activa ? '✕ Salir de la carrera' : puerta && enPuerta() ? puerta.texto : est ? valle.textoAccion(est) : pista ? '✈ Avioneta' : cerca ? '➜ Seguir la ciclorruta' : null);
+        if (av) sonido.rodar(6 + v * 0.2, false, 'motor'); else sonido.rodar(v, jugador.perfil().pie, jugador.vehiculo.tipo);
       }
       ambiente.paso(dtAmb, mundo.zonaJugador(p.x, p.z), { x: p.x, y: p.y, z: p.z, rumbo: jugador.e.rumbo, vehiculo: jugador.id }, Math.min(dtReal, 0.1));
       trafico.dibujar(p,ambiente.noche);
-      if(!pausado)vida.paso(Math.min(dtReal,0.05),{x:p.x,z:p.z,velocidad:jugador.e.velocidad});
+      if(!pausado){const J=jugador,quieto=paseo.activo||carrera.activa;vida.paso(Math.min(dtReal,0.05),{x:p.x,y:p.y,z:p.z,velocidad:quieto?0:J.e.velocidad,rumbo:J.e.rumbo,enSuelo:J.e.enSuelo,nadando:!!J.nadando,lancha:!!J.lancha,avioneta:!!J.avioneta,vehiculo:J.id,motor:!quieto&&!J.avioneta&&!J.caida?.activa&&J.vehiculo.tipo==='motor'});}
       if(!pausado)trenes.paso(Math.min(dtReal,0.05),{x:p.x,z:p.z});
       if(!pausado)cabinas.paso(Math.min(dtReal,paseo.activo?0.25:0.05),{x:p.x,z:p.z});
       /* la gente con vida propia (1‑dic): al pasar cerca de alguien, dice su frase (cada persona una vez, y una cada 6 s) */
@@ -594,6 +599,26 @@ async function iniciar() {
     }
   });
   jugador.alSaltar = () => sonido.tocar('jump'); jugador.alCaer = () => { sonido.tocar('land'); vida.estallido('polvo', jugador.e.x, jugador.e.y, jugador.e.z, 8); };
+  /* la caída con el cuerpo suelto (2‑dic, ruta 5): nunca en la carrera, la racha, un paseo, la portada, la postal ni el bolsillo */
+  let avisoCaida = false, zoomAntesAvion = null;
+  jugador.puedeCaer = () => !carrera.activa && !racha.activa && !paseo.activo && !enPortada && !postal && !bolsillo;
+  jugador.alCaerse = tipo => { sonido.tocar(tipo === 'choque' ? 'crash' : 'stumble'); vida.estallido('polvo', jugador.e.x, jugador.e.y, jugador.e.z, tipo === 'voltereta' ? 6 : 12); if (!avisoCaida) { avisoCaida = true; hud.avisar('🤕 ¡Uy! Te caíste: ya te levantas'); } };
+  jugador.alLevantarse = () => vida.estallido('polvo', jugador.e.x, jugador.e.y, jugador.e.z, 4);
+  /* la avioneta (2‑dic, ruta 4): la cámara se aleja al subir y vuelve a como estaba al bajar */
+  const zoomCamara = z => { if (s5) camara.motor.fijarZoom(z); else camara.zoomObj = z; };
+  jugador.alAvioneta = (ev, pos) => {
+    const e = jugador.e;
+    if (ev === 'subir') { zoomAntesAvion = camara.zoomObj; zoomCamara(0.06); sonido.tocar('power'); hud.avisar('✈ La avioneta: empuja la palanca para rodar por la pista y sostén ⤒ para despegar'); guardar(); return; }
+    if (ev === 'despego') { sonido.tocar('jump2'); vida.estallido('polvo', e.x, e.y, e.z, 10); return; }
+    if (ev === 'aterrizo') { sonido.tocar('land'); vida.estallido('polvo', e.x, e.y, e.z, 12); hud.avisar('🛬 ¡Aterrizaste!'); return; }
+    if (zoomAntesAvion != null) { zoomCamara(zoomAntesAvion); zoomAntesAvion = null; }
+    if (ev === 'bajar') { sonido.tocar('click'); guardar(); return; }
+    const q = pos || e;
+    if (ev === 'agua') { sonido.tocar('smash'); vida.estallido('agua', q.x, mundo.nivelAgua(q.x, q.z), q.z, 24); hud.avisar('🌊 La avioneta cayó al agua: ¡a nadar!'); return; }
+    vida.estallido('humo', q.x, q.y + 1.2, q.z, 18);
+    if (ev === 'choco') { sonido.tocar('crash'); hud.avisar(e.y - mundo.superficie(e.x, e.z, e.y + 1).h > 8 ? '💥 La avioneta se estrelló: ¡saltaste en parapente!' : '💥 La avioneta se estrelló'); }
+    else { sonido.tocar('pEnd'); hud.avisar('🪂 ¡Saltaste en parapente!'); }
+  };
   function tam() { const w = innerWidth, h = innerHeight; render.setSize(w, h, false); camara3.aspect = w / h; camara3.updateProjectionMatrix(); if (s5) camara.aspecto = w / h; }
   addEventListener('resize', tam); tam();
   if (resolverVuelo(guardado, mundoDe(aquiId), g => G.guardar(g)) === 'error') throw Error('No se pudo guardar la llegada');
@@ -609,7 +634,7 @@ async function iniciar() {
     valle: () => { if (!valle) return null; const est = estacionCerca(); return { ...valle.estado(), estacion: est?.nombre || null, linea: est?.linea || null, opciones: est ? valle.opciones(est).map(o => o.texto) : [] }; }, puerta: () => { const pu = puertaCerca() || puertas[0]; return pu ? { id: pu.id || null, en: pu.en, nombre: pu.nombre, radio: pu.radio, destino: pu.destino, cerca: !!puertaCerca() } : null; },
     estado: () => ({
       listo: true, mundo: mundoId || 'orbe', build, calidad, guardadoOK, pausa: pausado, portada: enPortada, x: jugador.e.x, z: jugador.e.z, y: jugador.e.y, rumbo: jugador.e.rumbo, velocidad: jugador.e.velocidad, enSuelo: jugador.e.enSuelo,
-      vehiculo: jugador.id, aparcado: aparcar.estado(), paginas: guardado.paginas, hojas: guardado.hojas, creditos: guardado.creditos, perdidas: guardado.perdidas.length, pistas: guardado.pistas.length, pasos: bucle.pasos, fps, camara: { yaw: camara.yaw, zoom: camara.zoom, x: camara3.position.x, y: camara3.position.y, z: camara3.position.z, fov: camara3.fov },
+      vehiculo: jugador.id, aparcado: aparcar.estado(), caida: jugador.caida ? jugador.caida.estado() : { activa: false }, caidas: jugador.caidas || 0, avioneta: jugador.avioneta ? { ...jugador.avioneta, alto: +jugador.avioneta.alto.toFixed(1), combustible: +jugador.avioneta.combustible.toFixed(1) } : null, parapente: !!jugador.parapente, pistaCerca: !!pistaAMano(), paginas: guardado.paginas, hojas: guardado.hojas, creditos: guardado.creditos, perdidas: guardado.perdidas.length, pistas: guardado.pistas.length, pasos: bucle.pasos, fps, camara: { yaw: camara.yaw, zoom: camara.zoom, x: camara3.position.x, y: camara3.position.y, z: camara3.position.z, fov: camara3.fov },
       barrio: mundo.barrioEn(jugador.e.x, jugador.e.z)?.id || null, barrioNombre: mundo.barrioEn(jugador.e.x, jugador.e.z)?.nombre || null, sectores: [...mundo.sectores.keys()], triangulos: render.info.render.triangles, dibujos: render.info.render.calls,
       trenes: trenes.estado(), cabinas: cabinas.estado(), paseo: paseo.estado(), memoria: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, carrera: carrera.estado(), mision: prologoJ.estado(), tema: tema.aplicados, motor: motor.origen, manejo: guardado.ajustes.manejo || 'libre', auto: entrada.auto, mando: entrada.mandoConectado, postal, racha: racha.estado(), perspectiva: s5 ? camara.perspectivaActual : null, distanciaCamara: s5 ? (camara.estado().distancia || null) : null, fallos: bucle.fallos || 0, ultimoFallo: bucle.ultimoFallo ? String(bucle.ultimoFallo) : null, sonido: sonido.estado, cicloviaCerca: !!mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5), ambiente: ambiente.estado(), trafico:trafico.estado(), vida: vida.estado(), vegetacion: vegetacion.estado(), fachadas: [...mundo.sectores.values()].filter(g => g.userData.fachadas && g.userData.fachadas.visible).length, estrellas: guardado.estrellas, logros: guardado.logros.length, vestuario: { ...guardado.cos }, bolsillo, gps: gps.estado(), cine: cine.estado(), resolucion: resolucion.estado(), pixeles: render.getPixelRatio()
     }),

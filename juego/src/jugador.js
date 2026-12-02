@@ -4,10 +4,17 @@
    - Las velocidades salen de contenido/run-city/vehiculos.json: a pie 3,5 m/s caminando y 7 corriendo; la bici a 11 m/s y
      los demás con su multiplicador de Run Scooter. Las subidas frenan a los de fuerza; la eléctrica no siente la subida.
    - Choca con los edificios (se desliza por la pared), no se mete al agua (salvo por los puentes) y salta.
+   - Se cae (2‑dic, ruta 5): rodando, un choque de frente a más de 8 m/s o un aterrizaje duro lo tiran con el cuerpo suelto
+     (caida.js) y el vehículo se desliza aparte; a pie, el aterrizaje duro es una voltereta. Se levanta solo en un par de segundos.
+   - La avioneta (2‑dic, ruta 4): se toma en la pista de un aeropuerto (subirAvioneta) y vuela con el empuje y el planeo del
+     jetpack (avioneta.js); 🚶 la deja en tierra o salta en parapente desde el aire.
    Estado en coordenadas del mapa (x al este, z al norte); en la escena el norte es −Z. */
 import { THREE } from './motor.js';
 import { crearPersonaje } from '../../comun/modelos/personaje.js';
+import { GRANDES } from '../../comun/modelos/vehiculos.js';
 import { pasoArcade as pasoProvisional } from './provisional/arcade.js';
+import { Caida } from './caida.js';
+import { nuevaAvioneta, pasoAvioneta, crearAvioneta } from './avioneta.js';
 
 const angDif = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
 const limitar = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -72,9 +79,83 @@ export class Jugador {
     const vuela = v.id === 'jetpack' && this.e && !this.e.enSuelo;   /* volando con el jetpack, más rápido */
     return { velocidadMax: (typeof vmax === 'number' ? vmax : (this.correr ? 7 : 3.5)) * (this.extraVel || 1) * (vuela ? 1.8 : 1), pie, manejo: (pie ? 3.2 : v.carrera.manejo) * (this.extraManejo || 1) };
   }
+  /* rodando (y no en carro, camión, lancha ni avioneta): lo que se puede caer con el vehículo */
+  _ruedas() { return this.id !== 'foot' && this.id !== 'jetpack' && !GRANDES.has(this.id); }
+  _puedeCaer() { return !this.lancha && !this.nadando && !this.avioneta && !this.parapente && !GRANDES.has(this.id) && (this.puedeCaer ? this.puedeCaer() : true); }
+  /* la caída (caida.js): el cuerpo sale con su impulso y el vehículo queda aparte, deslizándose y volteado */
+  _caer(tipo) {
+    const e = this.e, v = e.velocidad, fx = Math.sin(e.rumbo), fz = Math.cos(e.rumbo);
+    const k = tipo === 'choque' ? -0.3 : tipo === 'aterrizaje' ? 0.75 : 0, adelante = tipo === 'voltereta' ? Math.max(2.5, v * 0.6) : v * k;
+    this.caida = this.caida || new Caida(((e.x * 7 + e.z * 13) | 0) >>> 0 || 1);
+    this.caida.iniciar({ x: e.x, y: e.y, z: e.z, vx: fx * adelante, vz: fz * adelante, vy: tipo === 'choque' ? 4.5 : tipo === 'aterrizaje' ? 2.5 : 1.5, rumbo: e.rumbo, alto: this.modelo.alturaCadera, tipo, menosMovimiento: this.menosMovimiento });
+    const mv = this.modelo.vehiculo;
+    if (mv) {
+      mv.visible = false;
+      const m = crearPersonaje({ vestuario: this.vestuario, vehiculo: this.id }); for (const h of m.vehiculo.parent.children) if (h !== m.vehiculo) h.visible = false;
+      m.raiz.rotation.order = 'YXZ'; this.escena.add(m.raiz);
+      this._suelto = { m, x: e.x, z: e.z, v: tipo === 'aterrizaje' ? v * 0.6 : 0, rumbo: e.rumbo, giro: 0, vuelco: 0, lado: (e.x * 3 + e.z) % 2 < 1 ? 1 : -1 };
+    }
+    e.velocidad = 0; e.vy = 0; this.caidas = (this.caidas || 0) + 1;
+    this.alCaerse?.(tipo);
+  }
+  _pasoCaida(dt) {
+    const C = this.caida, M = this.mundo, e = this.e, pie = this.id === 'foot';
+    if (Math.hypot(e.x - C.x, e.z - C.z) > 3) { C.activa = false; this._finCaida(); return; }   /* lo movieron (el GPS, un viaje): la caída se acaba */
+    const suelo = (x, z, y) => M.superficie(x, z, y).h;
+    const choca = (x0, z0, x1, z1) => (!pie && M.agua(x1, z1) && !M.superficie(x1, z1, C.y).puente) ? [x0, z0] : M.resolver(x1, z1, 0.3, C.y - 0.2);
+    C.paso(dt, suelo, choca);
+    if (pie && C.fase === 'vuelo' && M.agua(C.x, C.z) && !M.superficie(C.x, C.z, C.y).puente) C.activa = false;   /* al agua: a nadar */
+    const S = this._suelto;
+    if (S) {
+      S.v = Math.max(0, S.v - 9 * dt);
+      const nx = S.x + Math.sin(S.rumbo) * S.v * dt, nz = S.z + Math.cos(S.rumbo) * S.v * dt, [rx, rz] = M.resolver(nx, nz, 0.4, M.superficie(S.x, S.z).h);
+      if (!M.agua(rx, rz)) { S.x = rx; S.z = rz; } else S.v = 0;
+      S.vuelco = Math.min(1, S.vuelco + dt * 3); S.giro += S.v * dt * 0.15 * S.lado;
+    }
+    e.x = C.x; e.z = C.z; e.y = suelo(C.x, C.z, C.y); e.velocidad = Math.hypot(C.vx, C.vz); e.vy = 0; e.enSuelo = true; e.tiempo += dt;
+    if (!C.activa) this._finCaida();
+  }
+  _finCaida() {
+    const S = this._suelto; this.e.velocidad = 0;
+    if (S) { this.escena.remove(S.m.raiz); this._suelto = null; }
+    if (this.modelo.vehiculo) this.modelo.vehiculo.visible = true;
+    this.alLevantarse?.();
+  }
+  /* la avioneta: subir en la pista (rumbo: el de la pista), bajarse en tierra o saltar en parapente desde el aire */
+  subirAvioneta(rumbo = null) {
+    if (this.avioneta || this.lancha || this.nadando || this.parapente || !this.e.enSuelo || this.caida?.activa) return false;
+    this._vehAntes = this.id; if (this.id !== 'foot') this.cambiarVehiculo('foot');
+    this.avioneta = nuevaAvioneta(); this.parapente = false;
+    Object.assign(this.e, { rumbo: rumbo ?? this.e.rumbo, velocidad: 0, vy: 0, enSuelo: true }); this.prev = { ...this.e };
+    this.alAvioneta?.('subir'); return true;
+  }
+  bajarAvioneta() {
+    const A = this.avioneta, e = this.e; if (!A) return null;
+    if (!e.enSuelo) { this._dejarAvioneta(); e.vy = 3; e.velocidad = Math.min(e.velocidad, 9); this.alAvioneta?.('saltar'); return 'saltar'; }
+    if (e.velocidad > 4) return null;
+    this._dejarAvioneta();
+    const lx = e.x + Math.cos(e.rumbo) * 3.2, lz = e.z - Math.sin(e.rumbo) * 3.2, [x, z] = this.mundo.resolver(lx, lz, this.radio, e.y);
+    if (!this.mundo.agua(x, z)) { e.x = x; e.z = z; e.y = this.mundo.superficie(x, z, e.y + 1).h; }
+    e.velocidad = 0; this.prev = { ...e };
+    if (this._vehAntes && this._vehAntes !== 'foot' && this.catalogo.has(this._vehAntes)) this.cambiarVehiculo(this._vehAntes);
+    this.alAvioneta?.('bajar'); return 'bajar';
+  }
+  _dejarAvioneta() { this.avioneta = null; if (this.avion) this.avion.visible = false; this.modelo.raiz.visible = true; }
+  _pasoAvioneta(dt, control, yaw) {
+    const M = this.mundo, e = this.e;
+    const r = pasoAvioneta(this.avioneta, e, control, yaw, dt, M, !!this.sosteniendo);
+    if (r === 'choco' || r === 'agua') {
+      const x = e.x, y = e.y, z = e.z, bajo = this.avioneta.alto < 8; this._dejarAvioneta(); e.vy = r === 'choco' ? 4 : 0; e.enSuelo = false; e.velocidad = r === 'choco' ? 4 : 0;
+      this.alAvioneta?.(r, { x, y, z });
+      if (r === 'choco' && bajo && this._puedeCaer()) this._caer('voltereta');   /* cerca del suelo no alcanza a abrir el ala: rueda por el suelo */
+    } else if (r) this.alAvioneta?.(r);
+    e.tiempo += dt;
+  }
   /* un paso fijo de física. control: { mx, my (palanca −1..1), correr, saltar (pulso), freno }; yaw: el giro de la cámara */
   paso(dt, control, yaw) {
     const e = this.e, M = this.mundo; this.prev = { ...e };
+    if (this.caida?.activa) { this._pasoCaida(dt); return; }
+    if (this.avioneta) { this._pasoAvioneta(dt, control, yaw); return; }
     const manejo = control.manejo || 'libre';
     this.correr = !!control.correr || (manejo === 'libre' && Math.hypot(control.mx, control.my) > 0.96);
     const P = this.perfil(), mag = Math.min(1, Math.hypot(control.mx, control.my));
@@ -122,6 +203,8 @@ export class Jugador {
     if (this.lancha && !(M.agua(n.x, n.z) && !M.superficie(n.x, n.z, e.y).puente)) { n.x = e.x; n.z = e.z; n.velocidad *= 0.2; e.chocando = 0.2; }
     /* los edificios empujan (se desliza contra la pared) */
     let [rx, rz] = M.resolver(n.x, n.z, this.radio, e.y);
+    /* de frente contra la pared, rodando a más de 8 m/s: se cae (la pared lo devuelve a más de 6 m/s) */
+    if (this._ruedas() && e.velocidad > 8 && Math.hypot(rx - n.x, rz - n.z) / dt > 6 && this._puedeCaer()) { this._caer('choque'); return; }
     if (this.bloqueaMovimiento?.(e, { ...e, x: rx, z: rz }, this.radio)) {
       const paso = Math.hypot(rx - e.x, rz - e.z) || 0.2, dx = (rx - e.x) / paso, dz = (rz - e.z) / paso;
       /* desliza por el borde libre del carril sin atravesar jamás el volumen del vehículo */
@@ -178,16 +261,36 @@ export class Jugador {
     if (!e.enSuelo) {
       const g = this.vehiculo.id === 'jetpack' && e.vy < 0 ? GRAVEDAD * 0.45 : GRAVEDAD;
       e.vy -= g * dt; if (this.parapente) e.vy = Math.max(e.vy, -1.6); e.y += e.vy * dt;
-      if (e.y <= suelo) { e.y = suelo; e.vy = 0; e.enSuelo = true; e.impulsos = 0; this._escY = 0.87; this.alCaer?.(); }
+      if (e.y <= suelo) {
+        const vImpacto = e.vy; e.y = suelo; e.vy = 0; e.enSuelo = true; e.impulsos = 0; this._escY = 0.87; this.alCaer?.();
+        /* el aterrizaje duro (más de 17 m/s, unos 5 m de caída): rodando se cae; a pie, una voltereta (el jetpack frena solo) */
+        if (vImpacto < -17 && this.id !== 'jetpack' && this._puedeCaer()) { this._caer(this._ruedas() ? 'aterrizaje' : 'voltereta'); return; }
+      }
     }
     e.fase += e.velocidad * dt; e.tiempo += dt;
   }
   /* la posición dibujada (interpolada entre los dos últimos pasos fijos) */
   dibujar(alfa, dt) {
     const a = this.prev, b = this.e, m = (u, v) => u + (v - u) * alfa;
+    /* en la caída: el cuerpo suelto (la cadera en el origen del modelo) y el vehículo aparte, deslizándose y volteado */
+    if (this.caida?.activa) {
+      const P = this.caida.pose(alfa), raiz = this.modelo.raiz;
+      raiz.visible = true; raiz.position.set(P.x, P.y, -P.z); raiz.rotation.set(-P.cab, -P.rumbo, P.alabeo); raiz.scale.set(1, 1, 1);
+      this.modelo.posar({ suelto: P.suelto, dt });
+      const S = this._suelto;
+      if (S) { const v = S.vuelco * S.vuelco * (3 - 2 * S.vuelco); S.m.raiz.position.set(S.x, this.mundo.superficie(S.x, S.z).h + 0.18 * v, -S.z); S.m.raiz.rotation.set(0, -S.rumbo + S.giro, S.lado * 1.3 * v); }
+      if (this.ala) this.ala.visible = false;
+      return { x: P.x, y: b.y, z: P.z, rumbo: P.rumbo };
+    }
     const x = m(a.x, b.x), y = m(a.y, b.y), z = m(a.z, b.z), r = a.rumbo + angDif(a.rumbo, b.rumbo) * alfa;
     const raiz = this.modelo.raiz;
     raiz.position.set(x, y, -z);
+    /* la avioneta: el modelo con su cabeceo, su alabeo y la hélice; el repartidor va adentro */
+    raiz.visible = !this.avioneta;
+    if (this.avioneta || this.avion) {
+      const av = this.avion || (this.avion = crearAvioneta(this.escena)), A = this.avioneta; av.visible = !!A;
+      if (A) { av.rotation.order = 'YXZ'; av.position.set(x, y, -z); av.rotation.set(A.cabeceo, -r, A.alabeo); av.userData.helice.rotation.z = A.helice; }
+    }
     const inclinado = this.vehiculo.id !== 'foot' && this.vehiculo.id !== 'jetpack';
     raiz.rotation.set(inclinado ? -Math.atan(b.pendiente) : 0, -r, inclinado ? limitar(b.giro * b.velocidad * 0.035, -0.38, 0.38) : 0);
     /* el ala del parapente: arriba del repartidor, mirando a donde va */

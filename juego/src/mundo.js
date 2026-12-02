@@ -564,11 +564,26 @@ export class MundoOrbe {
   /* el recinto de los aeropuertos (la pista ± 180 m, como en craquear.py): el suelo es pasto y ahí no anda la gente. Las pistas salen de
      los datos ya cargados (se rehace la lista cuando llegan sectores nuevos) */
   _pistasCargadas() {
-    if (this._pistasN !== this.datos.size) { this._pistasN = this.datos.size; this._pistas = [];
-      for (const s of this.datos.values()) for (const t of s.tramos) if (t.tipo === 'pista') for (let i = 1; i < t.puntos.length; i++) this._pistas.push([t.puntos[i - 1], t.puntos[i], t.ancho_m / 2 + 180]); }
+    const rev = this.revisionDatos ?? this.datos.size;   /* la revisión de los datos (2‑dic): con los sectores que se sueltan, el tamaño no basta */
+    if (this._pistasN !== rev) { this._pistasN = rev; this._pistas = [];
+      for (const s of this.datos.values()) for (const t of s.tramos) if (t.tipo === 'pista') for (let i = 1; i < t.puntos.length; i++) this._pistas.push([t.puntos[i - 1], t.puntos[i], t.ancho_m / 2 + 180, t.ancho_m / 2]); }
     return this._pistas;
   }
   enRecintoAeropuerto(x, zs) { for (const [a, b, r] of this._pistasCargadas()) if (distSeg([x, zs], a, b).d < r) return true; return false; }
+  /* la pista más cercana (para tomar la avioneta, 2‑dic): el jugador sobre ella o a menos de r m de su borde. Devuelve el rumbo de
+     la pista hacia donde mira el jugador (rumbo: el de quien la pide) y cuánta pista le queda adelante */
+  pistaCerca(x, zs, r = 12, rumbo = 0) {
+    let mejor = null;
+    for (const [a, b, , semi] of this._pistasCargadas()) {
+      const q = distSeg([x, zs], a, b); if (q.d > semi + r || (mejor && q.d >= mejor.d)) continue;
+      let ru = Math.atan2(b[0] - a[0], b[1] - a[1]); const d = Math.abs(Math.atan2(Math.sin(ru - rumbo), Math.cos(ru - rumbo)));
+      if (d > Math.PI / 2) ru += Math.PI;
+      mejor = { d: q.d, rumbo: Math.atan2(Math.sin(ru), Math.cos(ru)), a, b };
+    }
+    return mejor;
+  }
+  /* si ya llegaron los datos del sector en x, zs (fuera del mundo no hay sector: cuenta como cargado) */
+  cargado(x, zs) { const id = this.idSector(x, zs); return !id || this.datos.has(id); }
   _aplicarTipologia(o) {
     const b0 = this.barrioEn(...o.huella[0]), arteB = b0 && this.arteBarrios ? this.arteBarrios[b0.nombre] : null;
     const fam = o.uso === 'bodega' ? 'bodega' : b0 && BARRIOS_VERDES.has(b0.nombre) ? 'torres' : (arteB && FAMILIA_MED[arteB.id]) || (b0 && b0.zona === 0 ? 'centro' : 'ladrillo');

@@ -10,7 +10,7 @@ permissions:
 jobs:
   juego:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -42,6 +42,8 @@ jobs:
         run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/cable.mjs capturas
       - name: "El paseo en Metro (2‑dic): de Parque Berrío a San Antonio en el tren por el viaducto, con su Crédito"
         run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/metro.mjs capturas
+      - name: "La avioneta y la caída (2‑dic): despegar y aterrizar en el Olaya Herrera, el parapente y la caída con el cuerpo suelto"
+        run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/avioneta-navegador.mjs capturas
       - uses: actions/upload-artifact@v4
         if: always()
         with:

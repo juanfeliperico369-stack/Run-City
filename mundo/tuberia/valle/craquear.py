@@ -124,6 +124,23 @@ ZONAS['valle_t8'] = {**ZONAS['valle_t7'], 'nombre': 'el valle, de La Estrella a 
 # alto y el oriente de Envigado). Dos cajas alineadas a 250 m: 14 × 22 y 4 × 27 celdas
 CAJA_T9_ORIENTE, CAJA_T9_FRANJA = (16000, 21500, 19500, 27000), (15500, 14750, 16500, 21500)
 ZONAS['valle_t9'] = {**ZONAS['valle_t8'], 'nombre': 'el valle, de La Estrella a Copacabana con el centro oriente', 'partes': ZONAS['valle_t8']['partes'] + [('caja', CAJA_T9_ORIENTE), ('caja', CAJA_T9_FRANJA)]}
+# la tanda 10 de la ruta 2b (2‑dic, el autor: «cerrar lo que falta» de la F3): el norte, río abajo desde Copacabana. Las cajas van
+# donde están las construcciones (contadas por celda en las huellas saneadas): el norte y el oriente de Copacabana, Girardota con
+# su autopista, Hatillo y el casco de Barbosa (alineadas a 250 m: 17 × 13, 33 × 16, 15 × 14, 22 × 14 y 13 × 13 celdas). De Hatillo
+# a Barbosa, la vía real «Hatillo - Barbosa» (las celdas a menos de 150 m de ella, buscada a 400 m de su eje). Suman 1 472 celdas
+CAJA_T10_COPA_ORIENTE, CAJA_T10_COPA_NORTE = (22750, 35250, 27000, 38500), (18750, 38500, 27000, 42500)
+CAJA_T10_GIRARDOTA, CAJA_T10_HATILLO, CAJA_T10_BARBOSA = (27000, 38500, 30750, 42000), (30750, 41750, 36250, 45250), (39250, 45000, 42500, 48250)
+EJE_HATILLO_BARBOSA = [(6.41132, -75.39401), (6.41113, -75.38713), (6.41365, -75.38332), (6.41276, -75.37547), (6.41462, -75.37324), (6.41494, -75.36682),
+                       (6.42, -75.36138), (6.42144, -75.35627), (6.42454, -75.35582), (6.42742, -75.35309), (6.43042, -75.34556), (6.44151, -75.3325)]
+ZONAS['valle_t10'] = {**ZONAS['valle_t9'], 'nombre': 'el valle, de La Estrella a Barbosa', 'partes': ZONAS['valle_t9']['partes'] + [
+    ('caja', CAJA_T10_COPA_ORIENTE), ('caja', CAJA_T10_COPA_NORTE), ('caja', CAJA_T10_GIRARDOTA), ('caja', CAJA_T10_HATILLO),
+    ('via', 150, r'^Hatillo - Barbosa$', EJE_HATILLO_BARBOSA, 400), ('caja', CAJA_T10_BARBOSA)]}
+# la tanda 11 (2‑dic): el sur. El borde de Sabaneta y La Estrella que quedó por fuera de las tandas 7 y 8, La Tablaza y Caldas, por
+# la Troncal de Occidente y la Carrera 50 (tres cajas alineadas a 250 m: 24 × 9, 14 × 10 y 15 × 13 celdas). Con ella, el valle
+# va de Barbosa a Caldas: 511 celdas más, 5 780 en total
+CAJA_T11_BORDE, CAJA_T11_TABLAZA, CAJA_T11_CALDAS = (5500, 12500, 11500, 14750), (5750, 10000, 9250, 12500), (5750, 6750, 9500, 10000)
+ZONAS['valle_t11'] = {**ZONAS['valle_t10'], 'nombre': 'el valle, de Caldas a Barbosa', 'partes': ZONAS['valle_t10']['partes'] + [
+    ('caja', CAJA_T11_BORDE), ('caja', CAJA_T11_TABLAZA), ('caja', CAJA_T11_CALDAS)]}
 NOMBRES_LINEA = {'A': 'Línea A', 'B': 'Línea B', 'T': 'Tranvía de Ayacucho (Línea T)'}   # sin la marca de la empresa (plan § 11.5)
 MARCAS = [('Metro de Medellín', 'El Transporte Público'), ('Metroplús', 'la línea de buses rápidos'), ('EnCicla', 'Las Bicis')]
 def sin_marcas(texto):

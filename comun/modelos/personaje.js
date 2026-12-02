@@ -140,10 +140,14 @@ export function pose(id, s) {
   const cr = s.agachado || 0, ph = s.fase || 0, t = s.tiempo || 0, v = s.rapidez || 0, enSuelo = s.enSuelo !== false, frena = !!s.frenando;
   let hy, hz = 0, yaw = 0, lean, feet = null, arms, splay = 0.04, twist = 0;
   if (id === 'foot' || id === 'jetpack') {
-    hy = 0.9 - 0.3 * cr; lean = 0.22 + 0.45 * cr; const run = clamp(v / 9, 0.12, 1), f = ph * 0.9;
+    /* el paso (ruta 5, 2‑dic): con s.paso (la fase que lleva posar), la cadencia de una persona: un ciclo de dos pasos cada
+       2,2 + 0,36·v metros (unos 2 pasos por segundo caminando a 3,5 m/s y 3 corriendo a 7), con la cadera que sube y baja dos
+       veces por ciclo y el cuerpo más inclinado cuanto más rápido. Quieto, respira */
+    const run = clamp(v / 9, 0.12, 1), f = s.paso ?? ph * 0.9;
+    hy = 0.9 - 0.3 * cr; lean = 0.08 + 0.18 * run + 0.45 * cr;
     if (!enSuelo) { feet = [[0.44, -0.2], [0.3, 0.22]]; arms = id === 'jetpack' ? [[0.35, 0.25], [0.35, -0.25]] : [[-0.5, 0.5], [-0.5, -0.5]]; }
-    else if (v < 0.15) { feet = [[0.04, -0.02], [0.04, 0.02]]; arms = [[0.05, 0.08], [0.05, -0.08]]; lean = 0.05 + 0.45 * cr; }
-    else { feet = [0, 1].map(i => { const a = f + i * Math.PI; return [0.08 + Math.max(0, -Math.cos(a)) * 0.3 * run, 0.36 * Math.sin(a) * run]; }); arms = [[0.85 * Math.sin(f) * run, 0.08], [-0.85 * Math.sin(f) * run, -0.08]]; twist = -0.14 * Math.sin(f) * run; }
+    else if (v < 0.15) { const r = Math.sin(t * 2.4); feet = [[0.04, -0.02], [0.04, 0.02]]; arms = [[0.05 + 0.04 * r, 0.08], [0.05 + 0.04 * r, -0.08]]; lean = 0.05 + 0.02 * r + 0.45 * cr; hy += 0.006 * r; }
+    else { feet = [0, 1].map(i => { const a = f + i * Math.PI; return [0.08 + Math.max(0, -Math.cos(a)) * 0.34 * run, 0.4 * Math.sin(a) * run]; }); arms = [[0.85 * Math.sin(f) * run, 0.08], [-0.85 * Math.sin(f) * run, -0.08]]; twist = -0.14 * Math.sin(f) * run; hy += 0.03 * run * Math.cos(2 * f) - 0.012 * run; }
   } else if (id === 'scooter') { hy = 0.98 - 0.34 * cr; hz = 0.02; lean = 0.18 + 0.5 * cr; const f = t * 7.5, lift = Math.max(0, Math.cos(f)) * 0.16; feet = [[0.19, -0.06], enSuelo && cr < 0.5 && !frena && v > 0.5 ? [0.07 + lift, 0.2 + 0.25 * Math.sin(f)] : [0.19, 0.2]]; arms = [[0.72 + 0.3 * cr, 0.05], [0.72 + 0.3 * cr, -0.05]]; }
   else if (id === 'escooter') { hy = 1.02 - 0.34 * cr; hz = 0.03; lean = 0.12 + 0.5 * cr; feet = [[0.255, -0.17], [0.255, 0.2]]; arms = [[0.7 + 0.3 * cr, 0.05], [0.7 + 0.3 * cr, -0.05]]; }
   else if (id === 'bike' || id === 'trike' || id === 'ebike') { hy = 1.03 - 0.08 * cr; hz = 0.12; lean = 0.55 + 0.3 * cr; const f = ph * 0.7; feet = [[0.36 - 0.17 * Math.cos(f) + 0.07, -0.02 + 0.17 * Math.sin(f)], [0.36 + 0.17 * Math.cos(f) + 0.07, -0.02 - 0.17 * Math.sin(f)]]; arms = [[1.0, 0.08], [1.0, -0.08]]; }
@@ -206,8 +210,14 @@ export function crearPersonaje({ vestuario = VESTUARIO_BASE, vehiculo: vid = 'fo
   if (GRANDES.has(vid)) cadera.visible = false;
   const L = PIERNA_RS * kc;
 
-  /* estado: { rapidez, fase, tiempo, agachado, enSuelo, frenando, freno, dt } */
+  /* estado: { rapidez, fase, tiempo, agachado, enSuelo, frenando, freno, dt, suelto }. A pie, la fase del paso se lleva aquí
+     (con dt): avanza según la rapidez y la cadencia, sin saltos cuando cambia la velocidad.
+     suelto (la caída, juego/src/caida.js): las articulaciones las pone la caída, con la cadera en el origen del modelo */
+  let paso = 0;
+  const alPie = vid === 'foot' || vid === 'jetpack';
   function posar(estado = {}) {
+    if (estado.suelto) { ponerSuelto(estado.suelto); return; }
+    if (alPie && estado.dt > 0 && estado.paso == null) { const v = estado.rapidez || 0; paso = (paso + estado.dt * v * Math.PI * 2 / (2.2 + 0.36 * v)) % (Math.PI * 200); estado.paso = paso; }
     const p = pose(vid, estado);
     cadera.position.set(0, p.hy, p.hz); cadera.rotation.y = p.yaw;
     for (let i = 0; i < 2; i++) {
@@ -223,8 +233,21 @@ export function crearPersonaje({ vestuario = VESTUARIO_BASE, vehiculo: vid = 'fo
     const dt = estado.dt || 0, vr = estado.rapidez || 0;
     for (const r of ruedas) r.malla.rotation.x -= vr * dt / Math.max(0.02, r.radio);
   }
+  /* el cuerpo suelto: S = { muslos: [a, b], rodillas: [a, b], brazos: [[x, z], [x, z]], torso, abre } (radianes) */
+  function ponerSuelto(S) {
+    cadera.position.set(0, 0, 0); cadera.rotation.y = 0;
+    for (let i = 0; i < 2; i++) {
+      const pi = piernas[i], rz = (i ? -1 : 1) * (S.abre ?? 0.12);
+      pi.muslo.rotation.set(S.muslos[i], 0, rz); pi.rodilla.rotation.set(S.rodillas[i], 0, 0);
+      if (pi.patin) pi.patin.userData.tobillo.rotation.set(-(S.muslos[i] + S.rodillas[i]), 0, -rz);
+      brazos[i].rotation.set(S.brazos[i][0], 0, S.brazos[i][1]);
+    }
+    torso.rotation.x = -S.torso; torso.rotation.y = 0;
+  }
   posar({});
-  return { raiz, posar, ruedas, id: vid, escalaVehiculo: kv, escalaCuerpo: ESCALA_CUERPO, vehiculo: mVeh };
+  /* la altura de la cadera de pie (o montado), en metros: de ahí se levanta el cuerpo después de una caída */
+  const alturaCadera = pose(vid, { rapidez: 0, enSuelo: true }).hy * kv;
+  return { raiz, posar, ruedas, id: vid, escalaVehiculo: kv, escalaCuerpo: ESCALA_CUERPO, vehiculo: mVeh, alturaCadera };
 }
 
 /* el vestuario de Run Scooter (cosmeticos.json → colores del cuerpo) */
