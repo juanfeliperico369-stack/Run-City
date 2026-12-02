@@ -213,6 +213,54 @@
    "fondo": 8
   },
   {
+   "id": "metro_metro_a_0",
+   "modelo": "estacion_transporte",
+   "nombre": "Estación Niquía",
+   "sector": "V69_142",
+   "centro": [
+    17275.6,
+    35745.6
+   ],
+   "frente": [
+    -0.816,
+    -0.578
+   ],
+   "ancho": 22,
+   "fondo": 42
+  },
+  {
+   "id": "metro_metro_a_1",
+   "modelo": "estacion_transporte",
+   "nombre": "Estación Bello",
+   "sector": "V64_139",
+   "centro": [
+    16158.1,
+    34954.5
+   ],
+   "frente": [
+    -0.462,
+    -0.887
+   ],
+   "ancho": 22,
+   "fondo": 42
+  },
+  {
+   "id": "metro_metro_a_2",
+   "modelo": "estacion_transporte",
+   "nombre": "Estación Madera",
+   "sector": "V63_133",
+   "centro": [
+    15986.8,
+    33274.1
+   ],
+   "frente": [
+    -0.158,
+    -0.987
+   ],
+   "ancho": 22,
+   "fondo": 42
+  },
+  {
    "id": "metro_metro_a_3",
    "modelo": "estacion_transporte",
    "nombre": "Estación Acevedo",
@@ -222,8 +270,8 @@
     31559.6
    ],
    "frente": [
-    -0.517,
-    -0.856
+    -0.345,
+    -0.939
    ],
    "ancho": 22,
    "fondo": 42

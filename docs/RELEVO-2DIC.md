@@ -49,7 +49,13 @@
 > - **los ids del craqueo ya son estables** (la posición de cada nodo y el punto medio de cada tramo) y el relleno no depende del orden de los vértices: una tanda nueva deja iguales byte a byte el 97 % de los sectores viejos. Así git solo suma lo nuevo;
 > - **el río se arma en todo el valle**, se corta por sectores y cava su cauce. En la 0.11.0 no se veía;
 > - **antes de la tanda 3, conviene un formato de sector más compacto:** coordenadas relativas al sector y la procedencia sin repetir en cada edificio. Toca `craquear.py`, el lector de `mundo.js`, `gps.js`, `validar.py` y `empaquetar.py`, y debería bajar el peso a la mitad;
-> - **la tanda que sigue:** Bello y Niquía, con una caja hacia (14250, 32000, 18250, 37500); luego, Itagüí, Envigado y Sabaneta. Las zonas se suman en `ZONAS` sobre la anterior (`valle_t3 = valle_t2 + su caja`). Mide el peso antes de subirla.
+> - la tanda 3 está hecha en la 0.13.0: Bello y Niquía (`--zona valle_t3`, 1 768 sectores y 87,5 MB; sumó 19,6 MB y solo cambió 34 sectores viejos);
+> - **las tandas que siguen:**
+>   - el nororiente: Manrique, Santa Cruz y Popular, con el cable K, en la caja hacia (16750, 27000, 19000, 32000);
+>   - el occidente: Robledo, la América y San Javier;
+>   - el sur: Itagüí, Envigado y Sabaneta.
+>
+>   Las zonas se suman en `ZONAS` sobre la anterior (`valle_t4 = valle_t3 + su caja`). Mide el peso antes de subirla.
 1. **El plan ya está:** `docs/valle/F3-DOCUMENTO-MAESTRO.md` y `mundo/valle/contrato-territorial-f3.json`, los dos del #56 de Eón, ya unido.
 2. Haz el craqueo **por tandas de comunas**, no todo de una:
    - `python3 mundo/tuberia/valle/craquear.py --motor-valle ../BicicletasUno/motor-valle --zona <tanda>`, después de agregar la tanda a `ZONAS`;

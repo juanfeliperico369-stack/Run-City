@@ -2,6 +2,23 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 2-dic-2026 · 0.13.0 «Bello y Niquía» · el Claude central (la ruta 2b, tanda 3)
+- **La tanda 3 del valle** (`--zona valle_t3` = `valle_t2` + `CAJA_T3`): Bello y Niquía, de Madera al norte de Niquía, con París, el centro de Bello y Fontidueño.
+  - El mundo pasa de 1 384 a 1 768 sectores (87,5 MB; el más pesado, de 177 KB) y de 188 446 a 244 992 edificios: 140 607 reales y 104 385 lotes con su tipología.
+  - La línea A suma Madera, Bello y Niquía, con 21,20 km de rieles. El río llega a Niquía, en 84 trozos.
+- **Los ids estables cumplen:** la tanda sumó sus 384 sectores nuevos y solo cambió 34 de los 1 384 viejos.
+  - Son los del borde con la caja nueva y unos barrios que la cruzan: su perfil se calcula con la parte nueva y cambia el relleno de sus manzanas.
+  - Antes, una tanda reescribía todos los sectores.
+- **El peso:** la tanda sumó 19,6 MB en crudo.
+- **Qué se probó:**
+  - `validar.py` en verde: 1 768 sectores, 3 313 costuras iguales, 215 hitos, todo en RCS1;
+  - `hitos-valle.mjs --comprobar` al día, en el punto fijo (29 piezas);
+  - la X‑1, sin cambios: 698 tramos y 40,23 km.
+- **Lo que queda de la ruta 2b:**
+  - el nororiente (Manrique, Santa Cruz y Popular, con el cable K);
+  - el occidente (Robledo, la América y San Javier);
+  - el sur (Itagüí, Envigado y Sabaneta).
+
 ## 2-dic-2026 · 0.12.1 «Los viajes seguros y el estadio» · § 2c: el trabajo de Eón (#54, #53 y #57), traído a mano · el Claude central
 - **De dónde sale:** los PR #53, #54 y #57 de Eón chocaban con `main` y no se puede subir a sus ramas, así que se traen a mano, con su autoría en los archivos.
 - **#54, la auditoría X‑1 de las componentes ciclistas** (de Eón): `mundo/tuberia/valle/comparar_x1.py`, `.github/workflows/f3-x1-fuentes.yml` y `docs/valle/X1-COMPONENTES-EON.md`, tal cual.

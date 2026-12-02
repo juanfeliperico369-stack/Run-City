@@ -95,6 +95,10 @@ ZONAS['valle_t1'] = {**ZONAS['llegada_aeropuerto'], 'nombre': 'la llegada, el r�
 # el Parque Norte, el Jardín Botánico y Pilarica (la caja, alineada a 250 m: 19 × 20 celdas). Bello y Niquía quedan para la tanda 3
 CAJA_T2 = (12000, 27000, 16750, 32000)
 ZONAS['valle_t2'] = {**ZONAS['valle_t1'], 'nombre': 'el valle, del Olaya Herrera a Castilla', 'partes': ZONAS['valle_t1']['partes'] + [('caja', CAJA_T2)]}
+# la tanda 3 de la ruta 2b (2‑dic): Bello y Niquía, de Madera al norte de Niquía, con París, el centro de Bello y Fontidueño (la
+# caja, alineada a 250 m: 16 × 24 celdas). La línea A llega a Niquía
+CAJA_T3 = (14250, 32000, 18250, 38000)
+ZONAS['valle_t3'] = {**ZONAS['valle_t2'], 'nombre': 'el valle, del Olaya Herrera a Niquía', 'partes': ZONAS['valle_t2']['partes'] + [('caja', CAJA_T3)]}
 NOMBRES_LINEA = {'A': 'Línea A', 'B': 'Línea B', 'T': 'Tranvía de Ayacucho (Línea T)'}   # sin la marca de la empresa (plan § 11.5)
 MARCAS = [('Metro de Medellín', 'El Transporte Público'), ('Metroplús', 'la línea de buses rápidos'), ('EnCicla', 'Las Bicis')]
 def sin_marcas(texto):
