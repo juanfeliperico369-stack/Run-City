@@ -44,12 +44,27 @@ export class TraficoPrincipal{
    try{this.sim.agregar({id:'orbe-carro-'+(this.cuenta+1),ruta,s:v.s});this.cuenta++;this.actual=this.sim.estado();return;}catch(e){if(!(e instanceof RangeError))throw e;}
   }
  }
+ _depurarRed() {
+  // Los carros conservan su itinerario y sus reservas hasta terminar el viaje.
+  const necesarios = new Set(this.actual.actores.flatMap(a => a.ruta));
+  for (const [id, carril] of this.red.carriles) {
+   if (!this.mundo.datos.has(carril.sector) && !necesarios.has(id)) this.red.carriles.delete(id);
+  }
+  const nodos = new Set();
+  for (const sector of this.mundo.datos.values()) for (const nodo of sector.nodos) nodos.add(nodo.id);
+  for (const carril of this.red.carriles.values()) {
+   nodos.add(carril.desde);
+   nodos.add(carril.hasta);
+  }
+  for (const id of this.red.nodos.keys()) if (!nodos.has(id)) this.red.nodos.delete(id);
+ }
  paso(dt,p,radio=.45){
   if(!this.activo)return;
   this.t+=dt;
-  const rev=this.mundo.revisionDatos??this.mundo.datos.size;if(this.cargados!==rev){this.cargados=rev;ampliarRedRecta(this.red,[...this.mundo.datos.values()]);}   /* la revisión de los datos (2‑dic): los sectores lejanos ya se sueltan */
-  for(const a of this.actual.actores)if(a.terminado){if(!this.fin.has(a.id))this.fin.set(a.id,this.t);if(this.t-this.fin.get(a.id)>2||Math.hypot(a.x-p.x,a.z-p.z)>180){this.sim.quitar(a.id);this.fin.delete(a.id);}}
+  const rev=this.mundo.revisionDatos??this.mundo.datos.size;let depurar=this.cargados!==rev;if(depurar){this.cargados=rev;ampliarRedRecta(this.red,[...this.mundo.datos.values()]);}   /* la revisión de los datos (2‑dic): los sectores lejanos ya se sueltan */
+  for(const a of this.actual.actores)if(a.terminado){if(!this.fin.has(a.id))this.fin.set(a.id,this.t);if(this.t-this.fin.get(a.id)>2||Math.hypot(a.x-p.x,a.z-p.z)>180){depurar=this.sim.quitar(a.id)||depurar;this.fin.delete(a.id);}}
   this.actual=this.sim.estado();
+  if(depurar)this._depurarRed();
   if(this.t>=this.proximo){this.proximo=this.t+(this.actual.actores.length<this.tope/2?.45:1.1);if(this.actual.actores.length<this.tope)this._alta(p,radio);}
   this.actual=this.api.pasoProtegidoJugador(this.sim,dt,this.cuerpo(p,radio),{verde:(id,a,c)=>{const n=this.red.nodos.get(id);if(n?.cruce!=='semaforo')return true;const fase=(this.t+(n.posicion[0]*7+n.posicion[1]*3)%12.4)%12.4;return fase<6.5;}});
  }
