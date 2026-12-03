@@ -39,7 +39,9 @@ export class TraficoPrincipal{
     const sig=cs.filter(c=>c.desde===ultimo.hasta&&c.tramo!==ultimo.tramo&&!ruta.includes(c.id)&&this.mundo.sectores.has(c.sector)).sort((a,b)=>(b.dx*b.sentido*ultimo.dx*ultimo.sentido+b.dz*b.sentido*ultimo.dz*ultimo.sentido)-(a.dx*a.sentido*ultimo.dx*ultimo.sentido+a.dz*a.sentido*ultimo.dz*ultimo.sentido)||a.id.localeCompare(b.id))[0];
     if(!sig)break;ruta.push(sig.id);metros+=sig.largo;ultimo=sig;
    }
-   if(ruta.length<2||metros<90)continue;
+   // Una vía larga también permite un recorrido real, aunque sus cruces
+   // vecinos no tengan carriles aptos para el tráfico.
+   if(metros<90)continue;
    if(this.actual.actores.some(a=>Math.hypot(a.x-v.q.x,a.z-v.q.z)<12)||Math.hypot(p.x-v.q.x,p.z-v.q.z)<radio+4)continue;
    try{this.sim.agregar({id:'orbe-carro-'+(this.cuenta+1),ruta,s:v.s});this.cuenta++;this.actual=this.sim.estado();return;}catch(e){if(!(e instanceof RangeError))throw e;}
   }
