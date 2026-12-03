@@ -1,0 +1,172 @@
+{
+  "version": 1,
+  "juego": "Run City",
+  "descripcion": "Fase 4 (§ 7 de docs/PLAN-RUN-CITY.md): Acto 2 «La vida en la ciudad» (M-10 a M-12) y Acto 3 «La Gran Vuelta al Valle» (M-13 y M-14), sobre las estaciones reales y los 3 797 sectores ya construidos del Valle de Aburrá. Español de Colombia, todo público, sin marcas ajenas.",
+  "radio_m": 35,
+  "actos": [
+    {
+      "version": 1,
+      "id": "acto2",
+      "nombre": "Acto 2 · La vida en la ciudad",
+      "cierre": {
+        "personaje": "Editora de EMSAY",
+        "texto": "¡Ya eres parte del pulso diario del valle! Con la sede nueva en marcha y tu equipo de seguridad al día, viene el reto grande: La Gran Vuelta al Valle."
+      },
+      "misiones": [
+        {
+          "id": "M-10",
+          "nombre": "Sede nueva de EMSAY",
+          "mentor": "Editora de EMSAY",
+          "al_empezar": ["f4_a2_01"],
+          "al_terminar": ["f4_a2_03"],
+          "premio": { "paginas": 60, "hojas": 10 }
+        },
+        {
+          "id": "M-11",
+          "nombre": "Ruedas seguras por el valle",
+          "mentor": "Gómez",
+          "al_empezar": ["f4_a2_04"],
+          "al_terminar": ["f4_a2_06"],
+          "premio": { "paginas": 70, "hojas": 15, "creditos": 5 }
+        },
+        {
+          "id": "M-12",
+          "nombre": "Del cable al pulso del barrio",
+          "mentor": "Rosalba",
+          "al_empezar": ["f4_a2_07"],
+          "al_terminar": ["f4_a2_09"],
+          "premio": { "paginas": 90, "creditos": 10 }
+        }
+      ],
+      "pasos": [
+        {
+          "id": "sede_rio",
+          "mision": "M-10",
+          "tipo": "llegar",
+          "lugar": "el Edificio Inteligente del Río",
+          "donde": { "lat": 6.245284, "lon": -75.577855 },
+          "texto": "Lleva la edición inaugural hasta el Edificio Inteligente del Río",
+          "al_cumplir": ["f4_a2_02"]
+        },
+        {
+          "id": "ruta_universidad",
+          "mision": "M-10",
+          "tipo": "estacion_destino",
+          "estacion": "Universidad",
+          "texto": "Llega a la estación Universidad para el reparto estudiantil"
+        },
+        {
+          "id": "primer_implemento",
+          "mision": "M-11",
+          "tipo": "implemento",
+          "cantidad": 1,
+          "texto": "Abre el Garaje y consigue tu primer implemento de seguridad con Hojas o Créditos",
+          "al_cumplir": ["f4_a2_05"]
+        },
+        {
+          "id": "carrera_valle",
+          "mision": "M-11",
+          "tipo": "carrera",
+          "metros": 150,
+          "texto": "Rueda 150 m por ciclorruta con tu equipo de seguridad"
+        },
+        {
+          "id": "visita_estadio",
+          "mision": "M-11",
+          "tipo": "llegar",
+          "lugar": "el Estadio Atanasio Girardot",
+          "donde": { "lat": 6.25677, "lon": -75.59028 },
+          "texto": "Llega hasta el Estadio Atanasio Girardot en Laureles"
+        },
+        {
+          "id": "viaje_cable",
+          "mision": "M-12",
+          "tipo": "cable",
+          "texto": "Sube a cualquier cable aéreo de El Transporte Público (líneas H, J, K, M o P)",
+          "al_cumplir": ["f4_a2_08"]
+        },
+        {
+          "id": "encargo_barrio",
+          "mision": "M-12",
+          "tipo": "encargo_vivo",
+          "cantidad": 1,
+          "texto": "Completa un encargo al paso de EMSAY (desde Pausa o la tecla E)"
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "id": "acto3",
+      "nombre": "Acto 3 · La Gran Vuelta al Valle",
+      "cierre": {
+        "personaje": "Señor Lugares",
+        "texto": "Recorriste el valle de punta a punta y te ganaste el título de Leyenda del Valle. Ahora las aguas y Guatapé te esperan con la flota acuática."
+      },
+      "misiones": [
+        {
+          "id": "M-13",
+          "nombre": "Escalafón norte y sur",
+          "mentor": "Señor Lugares",
+          "al_empezar": ["f4_a3_01"],
+          "al_terminar": ["f4_a3_03"],
+          "premio": { "paginas": 110, "hojas": 15, "creditos": 10 }
+        },
+        {
+          "id": "M-14",
+          "nombre": "La Gran Vuelta al Valle",
+          "mentor": "Señor Lugares",
+          "al_empezar": ["f4_a3_04"],
+          "al_terminar": ["f4_a3_06"],
+          "premio": { "paginas": 180, "hojas": 25, "creditos": 20 }
+        }
+      ],
+      "pasos": [
+        {
+          "id": "extremo_norte",
+          "mision": "M-13",
+          "tipo": "estacion_destino",
+          "estacion": "Niquía",
+          "texto": "Llega al extremo norte de la línea A en la estación Niquía",
+          "al_cumplir": ["f4_a3_02"]
+        },
+        {
+          "id": "extremo_sur",
+          "mision": "M-13",
+          "tipo": "estacion_destino",
+          "estacion": "La Estrella",
+          "texto": "Cruza todo el valle hasta el extremo sur en la estación La Estrella"
+        },
+        {
+          "id": "tramo_poblado",
+          "mision": "M-14",
+          "tipo": "estacion_destino",
+          "estacion": "Poblado",
+          "texto": "Gran Vuelta · Paso 1: pasa por la estación Poblado"
+        },
+        {
+          "id": "tramo_envigado",
+          "mision": "M-14",
+          "tipo": "estacion_destino",
+          "estacion": "Envigado",
+          "texto": "Gran Vuelta · Paso 2: continúa por la estación Envigado",
+          "al_cumplir": ["f4_a3_05"]
+        },
+        {
+          "id": "tramo_sabaneta",
+          "mision": "M-14",
+          "tipo": "estacion_destino",
+          "estacion": "Sabaneta",
+          "texto": "Gran Vuelta · Paso 3: pasa por la estación Sabaneta"
+        },
+        {
+          "id": "meta_berrio",
+          "mision": "M-14",
+          "tipo": "llegar",
+          "lugar": "el Parque Berrío",
+          "donde": { "lat": 6.250059, "lon": -75.568224 },
+          "texto": "Cierra la Gran Vuelta regresando al Parque Berrío frente a la sede de EMSAY"
+        }
+      ]
+    }
+  ]
+}

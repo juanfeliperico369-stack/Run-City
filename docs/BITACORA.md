@@ -2,6 +2,16 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 3-dic-2026 · 0.23.0 «Fase 4: Actos 2–3, seguridad vial y flota acuática» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
+- **Acto 2 («La vida en la ciudad», `M-10` a `M-12`) y Acto 3 («La Gran Vuelta al Valle», `M-13` y `M-14`) 100 % desde JSON (`contenido/run-city/actos-2-3-valle.json`, `guion-actos-2-3-valle.json`, `juego/src/valle.js`):**
+  - Al cerrar el Acto 1, `Valle` encadena automáticamente el **Acto 2** (Edificio Inteligente del Río → Universidad → primer implemento de seguridad → carrera por ciclorruta → Estadio Atanasio Girardot → viaje en cable aéreo → encargo al paso) y luego el **Acto 3** (Niquía → La Estrella → Gran Vuelta: Poblado → Envigado → Sabaneta → Parque Berrío). Cero ruptura con `acto1.mjs` ni guardados previos.
+- **Implementos de seguridad con efecto real (`contenido/run-city/implementos-seguridad.json`, `juego/src/jugador.js`, `encargos-vivos.js`, `hud.js`, `principal.js`):**
+  - Se compran con **Hojas (`❦`)** o **Créditos (`◈`)** en el Garaje (botones `≥ 48 px`, `0` desbordamiento): **Casco certificado EMSAY** (`casco_pro`, `15 ❦`: amortigua golpes/caídas a `0,45×`), **Chaleco reflectivo del valle** (`chaleco_reflectivo`, `10 ◈`: `+20 %` en encargos al paso) y **Luz delantera LED** (`luz_led`, `20 ❦`: haz frontal cálido de noche/lluvia + `+12 %` de agarre con lluvia).
+- **Flota acuática de F4 / Guatapé (`juego/src/jugador.js`, `hud.js`, sin tocar los 17 vehículos terrestres):** 4 embarcaciones facetadas seleccionables en el Garaje (**Lancha ligera EMSAY**, **Moto de agua del embalse**, **Kayak de travesía** con pala doble animada y **Bote de pedales zócalo** con toldo alto y rueda de paletas giratoria).
+- **Guardado versionado (`juego/src/guardado.js`):** migración limpia para `seguridad`, `acuatico`, `encargosHechos`, `cablesUsados`, `acto2` y `acto3`.
+- **Qué se probó:** nueva suite `juego/pruebas/fase4-valle.mjs` incorporada a `juego/pruebas/todo.mjs`, `todo.mjs --sin-navegador`, `comentarios-tragados.mjs`, `sintaxis-juego.mjs`, `compatibilidad.mjs`, `traer-motor.mjs --comprobar`, `valle-arte-f3.mjs` y verificación visual en Chromium WebGL (`412 × 860`) del Garaje, los 4 acuáticos y el haz LED (`0` errores; se corrigió la altura del toldo del bote de pedales a `2,44 m` tras la inspección visual).
+- **Qué falta:** unir PR #84 (`0.22.1` con #83 de Eón y #85 ya integrados) al cerrar su CI y luego este PR de F4 (`0.23.0`); siguiente hito: craqueo de la zona de Guatapé (embalse y La Piedra) cuando el autor lo apruebe. — **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**
+
 ## 3-dic-2026 · El tráfico cede el cruce · Eón
 
 - Se trajo el Motor City del PR #65, commit 8e8eec4, con `herramientas/traer-motor.mjs`.

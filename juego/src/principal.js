@@ -104,9 +104,10 @@ async function iniciar() {
   const radioMundo = MUNDOS[mundoId]?.radio ? MUNDOS[mundoId].radio[calidad === 'baja' ? 0 : 1] : calidad === 'baja' ? 620 : 820;
   /* F3: el arte del #49 en el valle: los modelos 3D en sus sitios reales (hitos-valle.json) y los colores de fachada de cada
      barrio (arte-barrios-valle.json), sin tocar el cielo */
-  const [piezasValle, arteValle, tipologias, personalidades, vidaCiudad] = await Promise.all([
+  const [piezasValle, arteValle, tipologias, personalidades, vidaCiudad, cfgSeguridad] = await Promise.all([
     ...(mundoId === 'valle' ? ['hitos-valle', 'arte-barrios-valle', 'tipologias-medellin', 'personalidades-valle'].map(n => json(C + n + '.json').catch(() => null)) : [null, null, null, null]),
-    json(C + 'vida-ciudad.json').catch(() => null)
+    json(C + 'vida-ciudad.json').catch(() => null),
+    json(C + 'implementos-seguridad.json').catch(() => null)
   ]);
   const barriosArte = arteValle ? { ...(arteValle.barrios_centro || {}), ...(arteValle.barrios_llegada_las_palmas || {}) } : null;
   const arteBarrios = barriosArte ? Object.fromEntries(Object.entries(barriosArte).map(([n, b]) => [n, (arteValle.familias_arquitectonicas || {})[b.familia] && { ...arteValle.familias_arquitectonicas[b.familia], id: b.familia }]).filter(([, f]) => f && Array.isArray(f.fachadas) && f.fachadas.length)) : null;
@@ -166,6 +167,8 @@ async function iniciar() {
   const vestuario = vestuarioDe(guardado.cos, cosmeticos);
   const jugador = new Jugador({ escena, mundo, vehiculos, vestuario, x: inicio[0], z: inicio[1], rumbo: (prologo.inicio.rumbo_grados || 0) * Math.PI / 180, pasoArcade: motor.pasoArcade });
   if (vehiculos.vehiculos.some(v => v.id === guardado.vehiculo)) jugador.cambiarVehiculo(guardado.vehiculo);
+  jugador.aplicarSeguridad(guardado.seguridad);
+  jugador.elegirAcuatico(guardado.acuatico || 'lancha');
   /* bajarse del vehículo y volver a subirse (pedido del autor del 30‑nov): el vehículo dejado queda en el mundo y en el guardado */
   const aparcar = new Aparcar({ escena, mundo, jugador, guardado, mundoId: mundoId || 'orbe', boton: $('b-bajarse') });
   const trafico=new TraficoPrincipal({motor:motor.Trafico,escena,mundo,calidad,activo:!!mundoId&&new URLSearchParams(location.search).get('trafico')!=='0'});
@@ -186,11 +189,15 @@ async function iniciar() {
   const sonido = new Sonido(sonidos);
   sonido.activar(guardado.ajustes.sonido);
   const coleccionables = new Coleccionables({ escena, mundo, prologo, guardado });
-  /* F3: lo propio del valle (Las Bicis, El Transporte Público y el Señor Lugares), con el guion de la llegada de Gemini */
-  /* el acto 1 es uno solo (acto1-llegada.json): sus misiones hablan con las líneas de guion.json (palmas_, valle_) y las del
-     acto de Gemini (guion-acto1-valle.json, f3_) */
-  const [guionValle, guionActo, acto1] = enValle ? await Promise.all([json(C + 'guion-valle-guatape-extendido.json').then(g => g.lineas || []).catch(() => []), json(C + 'guion-acto1-valle.json').then(g => g.lineas || []).catch(() => []), json(C + 'acto1-llegada.json').catch(() => null)]) : [[], [], null];
-  const valle = enValle ? new Valle({ indice, guardado, hud, guion: guionValle, lineas: [...(Array.isArray(guion) ? guion : []), ...guionActo], acto: acto1, ambiente, cicloviaCerca: (x, z, r) => mundo.ciclovíaCerca(x, z, r), alGuardar: () => G.guardar(guardado) }) : null;
+  /* F3/F4: lo propio del valle (Las Bicis, El Transporte Público, Señor Lugares y Actos 1, 2 y 3 desde JSON) */
+  const [guionValle, guionActo, acto1, actos23, guionActos23] = enValle ? await Promise.all([
+    json(C + 'guion-valle-guatape-extendido.json').then(g => g.lineas || []).catch(() => []),
+    json(C + 'guion-acto1-valle.json').then(g => g.lineas || []).catch(() => []),
+    json(C + 'acto1-llegada.json').catch(() => null),
+    json(C + 'actos-2-3-valle.json').catch(() => null),
+    json(C + 'guion-actos-2-3-valle.json').then(g => g.lineas || []).catch(() => [])
+  ]) : [[], [], null, null, []];
+  const valle = enValle ? new Valle({ indice, guardado, hud, guion: guionValle, lineas: [...(Array.isArray(guion) ? guion : []), ...guionActo, ...guionActos23], acto: acto1, actos: actos23?.actos || [], ambiente, cicloviaCerca: (x, z, r) => mundo.ciclovíaCerca(x, z, r), alGuardar: () => G.guardar(guardado) }) : null;
   if (valle && mundo.cables) valle.sumarCables(mundo.cables);   /* 2‑dic: los cables se toman como el Metro */
   /* los tres mentores del acto 1 en 3D (#49), en su sitio (hitos-valle.json): Señor Lugares en el Alto, Gómez en Las Bicis
      del Parque Berrío y Rosalba en San Antonio. Cada uno se pone sobre el suelo cuando llega su sector */
@@ -238,7 +245,33 @@ async function iniciar() {
     refrescar: () => vestuarioPrestigio()
   });
   const ponerVestido = it => { guardado.cos[it.cat] = it.id; jugador.vestir(vestuarioDe(guardado.cos, cosmeticos)); G.guardar(guardado); };
-  const abrirGaraje = alCerrar => { hud.garaje(vehiculos, { vehiculo: jugador.id }, id => { jugador.cambiarVehiculo(id); guardar(); }, vestuarioPrestigio()); hud.alCerrarPanel = alCerrar; };
+  const extrasGaraje = () => cfgSeguridad ? {
+    seguridad: {
+      items: cfgSeguridad.seguridad || [], hojas: guardado.hojas || 0, creditos: guardado.creditos || 0, comprados: guardado.seguridad || [],
+      alComprar: id => {
+        const it = (cfgSeguridad.seguridad || []).find(x => x.id === id);
+        if (!it || (guardado.seguridad || []).includes(id)) return false;
+        const mon = it.moneda === 'creditos' ? 'creditos' : 'hojas';
+        if ((guardado[mon] || 0) < it.precio) return false;
+        guardado[mon] -= it.precio;
+        if (!Array.isArray(guardado.seguridad)) guardado.seguridad = [];
+        guardado.seguridad.push(id);
+        jugador.aplicarSeguridad(guardado.seguridad);
+        hud.avisar('🛡 Equipaste ' + it.nombre); sonido.tocar('rank'); G.guardar(guardado); return true;
+      }
+    },
+    acuaticos: {
+      items: cfgSeguridad.acuaticos || [], actual: jugador.tipoAcuatico || guardado.acuatico || 'lancha',
+      alElegir: id => {
+        const it = (cfgSeguridad.acuaticos || []).find(x => x.id === id);
+        if (!it) return;
+        guardado.acuatico = id; jugador.elegirAcuatico(id);
+        hud.avisar('🚤 Flota acuática: ' + it.nombre); G.guardar(guardado);
+      }
+    },
+    refrescar: () => extrasGaraje()
+  } : null;
+  const abrirGaraje = alCerrar => { hud.garaje(vehiculos, { vehiculo: jugador.id }, id => { jugador.cambiarVehiculo(id); guardar(); }, vestuarioPrestigio(), extrasGaraje()); hud.alCerrarPanel = alCerrar; };
 
   /* la Racha de bolsillo: la misma racha en 2D (la vista cenital, con el norte arriba) y con píxeles. Pedido del autor del
      28‑nov: «en EnCicla y El Metro hay modos en los que todo cambia a 2D y hasta a píxeles; añádelo donde convenga para la
@@ -586,6 +619,8 @@ async function iniciar() {
         sonido.rodar(v, jugador.perfil().pie, jugador.vehiculo.tipo);
       }
       ambiente.paso(dtAmb, mundo.zonaJugador(p.x, p.z), { x: p.x, y: p.y, z: p.z, rumbo: jugador.e.rumbo, vehiculo: jugador.id }, Math.min(dtReal, 0.1));
+      jugador.oscuro = !!ambiente.noche;
+      jugador.lluvia = ambiente.clima === 'llovizna' || ambiente.clima === 'neblina';
       trafico.dibujar(p,ambiente.noche);
       if(!pausado){
         const ocup = carrera.activa || racha.activa || paseo.activo || (valle && !guardado.acto1?.terminado) || (!enValle && !guardado.prologo?.terminado);
@@ -631,7 +666,7 @@ async function iniciar() {
     valle: () => { if (!valle) return null; const est = estacionCerca(); return { ...valle.estado(), estacion: est?.nombre || null, linea: est?.linea || null, opciones: est ? valle.opciones(est).map(o => o.texto) : [] }; }, puerta: () => { const pu = puertaCerca() || puertas[0]; return pu ? { id: pu.id || null, en: pu.en, nombre: pu.nombre, radio: pu.radio, destino: pu.destino, cerca: !!puertaCerca() } : null; },
     estado: () => ({
       listo: true, mundo: mundoId || 'orbe', build, calidad, guardadoOK, pausa: pausado, portada: enPortada, x: jugador.e.x, z: jugador.e.z, y: jugador.e.y, rumbo: jugador.e.rumbo, velocidad: jugador.e.velocidad, enSuelo: jugador.e.enSuelo,
-      vehiculo: jugador.id, nadando: !!jugador.nadando, lancha: !!jugador.lancha, parapente: !!jugador.parapente, avioneta: !!jugador.avioneta, caida: +(jugador.e.caida || 0).toFixed(2), aparcado: aparcar.estado(), paginas: guardado.paginas, hojas: guardado.hojas, creditos: guardado.creditos, perdidas: guardado.perdidas.length, pistas: guardado.pistas.length, pasos: bucle.pasos, fps, camara: { yaw: camara.yaw, zoom: camara.zoom, x: camara3.position.x, y: camara3.position.y, z: camara3.position.z, fov: camara3.fov },
+      vehiculo: jugador.id, nadando: !!jugador.nadando, lancha: !!jugador.lancha, acuatico: jugador.lancha ? jugador.tipoAcuatico : null, flotaAcuatica: jugador.tipoAcuatico, seguridad: [...(guardado.seguridad || [])], parapente: !!jugador.parapente, avioneta: !!jugador.avioneta, caida: +(jugador.e.caida || 0).toFixed(2), aparcado: aparcar.estado(), paginas: guardado.paginas, hojas: guardado.hojas, creditos: guardado.creditos, perdidas: guardado.perdidas.length, pistas: guardado.pistas.length, pasos: bucle.pasos, fps, camara: { yaw: camara.yaw, zoom: camara.zoom, x: camara3.position.x, y: camara3.position.y, z: camara3.position.z, fov: camara3.fov },
       barrio: mundo.barrioEn(jugador.e.x, jugador.e.z)?.id || null, barrioNombre: mundo.barrioEn(jugador.e.x, jugador.e.z)?.nombre || null, sectores: [...mundo.sectores.keys()], triangulos: render.info.render.triangles, dibujos: render.info.render.calls,
       trenes: trenes.estado(), cabinas: cabinas.estado(), paseo: paseo.estado(), encargos: encargosVivos.estado(), memoria: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, carrera: carrera.estado(), mision: prologoJ.estado(), tema: tema.aplicados, motor: motor.origen, manejo: guardado.ajustes.manejo || 'libre', auto: entrada.auto, mando: entrada.mandoConectado, postal, racha: racha.estado(), perspectiva: s5 ? camara.perspectivaActual : null, distanciaCamara: s5 ? (camara.estado().distancia || null) : null, fallos: bucle.fallos || 0, ultimoFallo: bucle.ultimoFallo ? String(bucle.ultimoFallo) : null, sonido: sonido.estado, cicloviaCerca: !!mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5), ambiente: ambiente.estado(), trafico:trafico.estado(), vida: vida.estado(), vegetacion: vegetacion.estado(), fachadas: [...mundo.sectores.values()].filter(g => g.userData.fachadas && g.userData.fachadas.visible).length, estrellas: guardado.estrellas, logros: guardado.logros.length, vestuario: { ...guardado.cos }, bolsillo, gps: gps.estado(), cine: cine.estado(), resolucion: resolucion.estado(), pixeles: render.getPixelRatio()
     }),

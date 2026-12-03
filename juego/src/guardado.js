@@ -21,7 +21,11 @@ export const BASE = Object.freeze({
   /* F3: el acto 1 en el valle: su versión (v; el acto de otra versión vuelve a empezar), el paso, las estaciones visitadas,
      los metros de la carrera, las misiones empezadas y cumplidas (el premio se da una vez) y la última llegada en el sistema.
      Todo campo del acto debe estar aquí: la mezcla solo conserva lo que la base conoce */
-  acto1: { v: 0, paso: 0, estaciones: [], terminado: false, carrera: 0, empezadas: [], misiones: [], ultima: '' }
+  acto1: { v: 0, paso: 0, estaciones: [], terminado: false, carrera: 0, empezadas: [], misiones: [], ultima: '' },
+  /* F4: implementos de seguridad comprados con Hojas/Créditos, vehículo acuático elegido y Actos 2–3 en el valle */
+  seguridad: [], acuatico: 'lancha', encargosHechos: 0, cablesUsados: 0,
+  acto2: { v: 0, paso: 0, estaciones: [], terminado: false, carrera: 0, empezadas: [], misiones: [], ultima: '' },
+  acto3: { v: 0, paso: 0, estaciones: [], terminado: false, carrera: 0, empezadas: [], misiones: [], ultima: '' }
 });
 function mezclar(base, dato) {
   if (Array.isArray(base)) return Array.isArray(dato) ? dato.slice(0, 500) : base.slice();
