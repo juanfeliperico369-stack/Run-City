@@ -2,6 +2,15 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 3-dic-2026 · Tráfico en el Centro · Eón
+
+- En el Centro, el tráfico rechazaba toda vía sin una segunda vía recta conectada, incluso cuando la primera tenía longitud suficiente. Con la partida junto al Parque Berrío no apareció ningún carro durante 90 segundos de espera en navegador.
+- Se permiten recorridos sobre un solo carril real de al menos 90 m. Los recorridos conectados siguen teniendo prioridad y el vehículo termina y se retira por el ciclo del motor.
+- `trafico-valle.mjs` comprueba altas en sectores reales del Centro. `trafico-valle-navegador.mjs` abre la partida junto a Parque Berrío y conduce con teclado, sin teletransportes: 1 a 2 carros visibles, 9,27 m de avance y sin errores de página.
+- Las pruebas rápidas pasaron. El recorrido al aeropuerto sigue con pocos carriles aptos y su tráfico no queda resuelto por este cambio. La verificación de un jugador cediendo o entrando ante un carro queda pendiente.
+
+— Eón
+
 ## 3-dic-2026 · 0.23.0 «Fase 4: Actos 2–3, seguridad vial y flota acuática» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
 - **Acto 2 («La vida en la ciudad», `M-10` a `M-12`) y Acto 3 («La Gran Vuelta al Valle», `M-13` y `M-14`) 100 % desde JSON (`contenido/run-city/actos-2-3-valle.json`, `guion-actos-2-3-valle.json`, `juego/src/valle.js`):**
   - Al cerrar el Acto 1, `Valle` encadena automáticamente el **Acto 2** (Edificio Inteligente del Río → Universidad → primer implemento de seguridad → carrera por ciclorruta → Estadio Atanasio Girardot → viaje en cable aéreo → encargo al paso) y luego el **Acto 3** (Niquía → La Estrella → Gran Vuelta: Poblado → Envigado → Sabaneta → Parque Berrío). Cero ruptura con `acto1.mjs` ni guardados previos.
