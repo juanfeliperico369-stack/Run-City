@@ -9,8 +9,9 @@
    total. Nada se pinta en el suelo. Coordenadas del sector [x, z] con z al norte; la escena pone el norte en −z. */
 import { THREE } from './motor.js';
 
-const N_PALOMAS = 32, N_GAVIOTAS = 7, N_PART = 180;
+const N_PALOMAS = 32, N_GAVIOTAS = 7, N_PART = 240;
 const TAU = Math.PI * 2;
+const MOTORES_HUMO = new Set(['moped', 'moto', 'auto', 'camion']);
 
 /* un pájaro de pocas caras: cuerpo, cabeza, cola y dos alas (aAla = 1 en las alas: el sombreador las bate) */
 function geometriaAve(cuerpo, ala, pico) {
@@ -61,7 +62,7 @@ export class Vida {
     this.mPart.name = 'particulas'; this.mPart.frustumCulled = false; this.mPart.count = N_PART; escena.add(this.mPart);
     this.part = Array.from({ length: N_PART }, () => ({ vida: 0 }));
     for (let i = 0; i < N_PART; i++) { this._m.makeScale(0, 0, 0); this.mPart.setMatrixAt(i, this._m); }
-    this.cuenta = { estallidos: 0, rebotes: 0, vuelos: 0 };
+    this.cuenta = { estallidos: 0, rebotes: 0, vuelos: 0, salpicaduras: 0, humos: 0, huellas: 0 };
   }
   /* una bandada de n palomas alrededor de [x, z] (sobre el suelo firme: ni agua ni dentro de un edificio) */
   bandada(x, z, n = 8, radio = 5) {
@@ -91,35 +92,89 @@ export class Vida {
   }
   _enEdificio(x, z) { for (const o of this.mundo._cerca(this.mundo.rejObs, x, z, 2)) { const h = o.huella; let r = false; for (let i = 0, j = h.length - 1; i < h.length; j = i++) if ((h[i][1] > z) !== (h[j][1] > z) && x < (h[j][0] - h[i][0]) * (z - h[i][1]) / (h[j][1] - h[i][1]) + h[i][0]) r = !r; if (r) return true; } return false; }
   _suelo(x, z) { return this.mundo.superficie(x, z, 999).h; }
-  /* papelitos ('papel') o polvo ('polvo') en [x, y, z] del sector */
-  /* el rastro del suelo (ruta 5 del reparto, con la idea de las nubes de nieve de Grand Mountain Adventure): quien rueda o
-     corre por tierra, arena o pasto levanta un poco de lo que pisa, del color de ese suelo. En la vía, el andén y el agua,
-     nada. Va cada ~1,2 m recorridos y solo desde 3 m/s, así que caminando no ensucia */
+  /* partículas por suelo (Ruta 5, referencia Grand Mountain Adventure):
+     - tierra café en pasto y tierra, arena dorada en playas, con huellas que quedan en la arena/tierra y se borran suaves;
+     - salpicaduras blancas/aguamarina al nadar o llevar la lancha;
+     - humo ligero de escape en motos, carros, camiones y avioneta. */
   _rastro(dt, p) {
-    if (!p || !(p.velocidad > 3)) { this._acumRastro = 0; return; }
-    this._acumRastro = (this._acumRastro || 0) + p.velocidad * dt;
+    if (!p) return;
+    const v = p.velocidad || 0, rumbo = p.rumbo || 0;
+    /* 1. salpicaduras en el agua (nadando o en la lancha) */
+    if ((p.lancha && v > 1.2) || (p.nadando && v > 0.45)) {
+      this._acumAgua = (this._acumAgua || 0) + v * dt;
+      const paso = p.lancha ? 0.95 : 0.7;
+      if (this._acumAgua >= paso) {
+        this._acumAgua = 0;
+        const yAgua = this.mundo.nivelAgua ? this.mundo.nivelAgua(p.x, p.z) : (p.y ?? this._suelo(p.x, p.z));
+        const ax = p.x - Math.sin(rumbo) * (p.lancha ? 1.5 : 0.35), az = p.z - Math.cos(rumbo) * (p.lancha ? 1.5 : 0.35);
+        this.estallido('agua', ax, yAgua, az, p.lancha ? 3 : 2);
+      }
+    } else this._acumAgua = 0;
+    /* 2. humo de escape en vehículos de motor y avioneta */
+    if ((MOTORES_HUMO.has(p.vehiculo) || p.avioneta) && v > 1.2) {
+      this._acumHumo = (this._acumHumo || 0) + dt;
+      if (this._acumHumo >= 0.18) {
+        this._acumHumo = 0;
+        const dist = p.avioneta ? 2.2 : p.vehiculo === 'camion' ? 2.4 : p.vehiculo === 'auto' ? 1.9 : 0.95;
+        const hx = p.x - Math.sin(rumbo) * dist, hz = p.z - Math.cos(rumbo) * dist;
+        const hy = (p.y != null ? p.y : this._suelo(p.x, p.z)) + (p.avioneta ? 0.65 : 0.35);
+        this.estallido('humo', hx, hy, hz, 1);
+      }
+    } else this._acumHumo = 0;
+    /* 3. polvo y huellas en arena, tierra café y pasto */
+    if (p.enSuelo === false || p.nadando || p.lancha || !(v > 2.2)) { this._acumRastro = 0; this._acumHuella = 0; return; }
+    const s = this.mundo.sueloEn ? this.mundo.sueloEn(p.x, p.z) : null; if (!s) return;
+    if (s.tipo === 'arena' || s.tipo === 'tierra') {
+      this._acumHuella = (this._acumHuella || 0) + v * dt;
+      if (this._acumHuella >= 0.9) {
+        this._acumHuella = 0;
+        const colH = s.tipo === 'arena' ? [0.71, 0.61, 0.43] : [0.38, 0.25, 0.15];
+        this.estallido('huella', p.x, this._suelo(p.x, p.z) + 0.04, p.z, 1, colH, rumbo);
+      }
+    } else this._acumHuella = 0;
+    if (!(v > 3)) { this._acumRastro = 0; return; }
+    this._acumRastro = (this._acumRastro || 0) + v * dt;
     if (this._acumRastro < 1.2) return;
     this._acumRastro = 0;
-    const s = this.mundo.sueloEn ? this.mundo.sueloEn(p.x, p.z) : null; if (!s) return;
-    const c = s.tipo === 'arena' ? [0.93, 0.85, 0.66] : s.tipo === 'tierra' ? (s.color || [0.62, 0.5, 0.36]).map(v => v * 0.85)
-      : s.tipo === 'pasto' ? [0.58, 0.55, 0.38] : null;
+    const c = s.tipo === 'arena' ? [0.93, 0.84, 0.62] : s.tipo === 'tierra' ? [0.50, 0.34, 0.21]
+      : s.tipo === 'pasto' ? [0.46, 0.48, 0.28] : null;
     if (!c) return;
     this.estallido('polvo', p.x, this._suelo(p.x, p.z), p.z, s.tipo === 'pasto' ? 1 : 2, c);
   }
-  estallido(tipo, x, y, z, n = 12, color = null) {
+  estallido(tipo, x, y, z, n = 12, color = null, rumbo = 0) {
     this.cuenta.estallidos++;
+    if (tipo === 'agua') this.cuenta.salpicaduras++;
+    else if (tipo === 'humo') this.cuenta.humos++;
+    else if (tipo === 'huella') this.cuenta.huellas++;
     let k = 0;
     for (let i = 0; i < N_PART && k < n; i++) {
       const q = this.part[i]; if (q.vida > 0) continue; k++;
-      const u = this.azar() * TAU, f = tipo === 'papel' ? 2.5 + this.azar() * 3.5 : 0.6 + this.azar() * 1.2;
-      Object.assign(q, { tipo, x, y: y + (tipo === 'papel' ? 0.6 : 0.1), z, vx: Math.cos(u) * f, vz: Math.sin(u) * f, vy: tipo === 'papel' ? 4 + this.azar() * 3.5 : 0.6 + this.azar() * 0.8, giro: (this.azar() - 0.5) * 14, rot: this.azar() * TAU, vida: tipo === 'papel' ? 2.6 + this.azar() * 1.2 : 0.9 + this.azar() * 0.5, quieto: false });
-      q.vida0 = q.vida;
-      const c = color || (tipo === 'papel' ? (this.azar() < 0.25 ? [0.95, 0.83, 0.45] : [0.97, 0.95, 0.89]) : [0.78, 0.72, 0.62]);
+      const u = this.azar() * TAU;
+      if (tipo === 'huella') {
+        Object.assign(q, { tipo, x, y: y + 0.02, z, vx: 0, vz: 0, vy: 0, giro: 0, rot: -rumbo, vida: 3.4, vida0: 3.4, quieto: true });
+      } else if (tipo === 'agua') {
+        const f = 1.0 + this.azar() * 1.9;
+        Object.assign(q, { tipo, x, y: y + 0.12, z, vx: Math.cos(u) * f, vz: Math.sin(u) * f, vy: 1.8 + this.azar() * 2.0, giro: (this.azar() - 0.5) * 8, rot: u, vida: 0.55 + this.azar() * 0.3, quieto: false });
+        q.vida0 = q.vida;
+      } else if (tipo === 'humo') {
+        const f = 0.25 + this.azar() * 0.55;
+        Object.assign(q, { tipo, x, y, z, vx: Math.cos(u) * f, vz: Math.sin(u) * f, vy: 0.7 + this.azar() * 0.65, giro: (this.azar() - 0.5) * 3, rot: u, vida: 0.85 + this.azar() * 0.45, quieto: false });
+        q.vida0 = q.vida;
+      } else {
+        const f = tipo === 'papel' ? 2.5 + this.azar() * 3.5 : 0.6 + this.azar() * 1.2;
+        Object.assign(q, { tipo, x, y: y + (tipo === 'papel' ? 0.6 : 0.1), z, vx: Math.cos(u) * f, vz: Math.sin(u) * f, vy: tipo === 'papel' ? 4 + this.azar() * 3.5 : 0.6 + this.azar() * 0.8, giro: (this.azar() - 0.5) * 14, rot: this.azar() * TAU, vida: tipo === 'papel' ? 2.6 + this.azar() * 1.2 : 0.9 + this.azar() * 0.5, quieto: false });
+        q.vida0 = q.vida;
+      }
+      const c = color || (tipo === 'papel' ? (this.azar() < 0.25 ? [0.95, 0.83, 0.45] : [0.97, 0.95, 0.89])
+        : tipo === 'agua' ? (this.azar() < 0.35 ? [0.72, 0.93, 0.98] : [0.94, 0.98, 1.0])
+        : tipo === 'humo' ? [0.74, 0.76, 0.79]
+        : tipo === 'huella' ? [0.68, 0.58, 0.42]
+        : [0.78, 0.72, 0.62]);
       this.mPart.instanceColor.setXYZ(i, c[0], c[1], c[2]);
     }
     this.mPart.instanceColor.needsUpdate = true;
   }
-  /* dt: segundos; p: el jugador (x, y, z del sector y su rapidez) */
+  /* dt: segundos; p: el jugador (x, y, z del sector, rumbo, rapidez y modo) */
   paso(dt, p) {
     dt = Math.min(dt, 0.05); this.T.value += dt;
     this._rastro(dt, p);
@@ -164,13 +219,13 @@ export class Vida {
       this._m.compose(this._p, this._q, this._s); this.mGaviotas.setMatrixAt(i, this._m); this.vGaviotas.setXY(i, g.bate, g.fase);
     }
     if (this.gaviotas.length) { this.mGaviotas.instanceMatrix.needsUpdate = true; this.vGaviotas.needsUpdate = true; }
-    /* las partículas: el papel cae girando y rebota (pierde 62 % de la velocidad al tocar el suelo); el polvo sube y se abre */
+    /* las partículas: papel (rebota), agua (salpicadura en arco), humo (sube y se abre), huella (queda en el suelo) y polvo */
     let vivas = 0;
     for (let i = 0; i < N_PART; i++) {
       const q = this.part[i]; if (q.vida <= 0) continue;
       q.vida -= dt; vivas++;
       if (q.vida <= 0) { this._m.makeScale(0, 0, 0); this.mPart.setMatrixAt(i, this._m); continue; }
-      let esc = 1;
+      let sx = 1, sy = 1, sz = 1;
       if (q.tipo === 'papel') {
         if (!q.quieto) {
           q.vy -= 9.8 * dt; q.vx *= 1 - dt * 0.8; q.vz *= 1 - dt * 0.8; q.vy = Math.max(q.vy, -6);
@@ -178,14 +233,29 @@ export class Vida {
           const h = this._suelo(q.x, q.z) + 0.03;
           if (q.y < h) { q.y = h; if (Math.abs(q.vy) > 1.2) { q.vy = -q.vy * 0.38; q.vx *= 0.6; q.vz *= 0.6; q.giro *= 0.5; this.cuenta.rebotes++; } else { q.quieto = true; q.vy = 0; } }
         }
-        esc = Math.min(1, q.vida / 0.5);
+        const esc = Math.min(1, q.vida / 0.5); sx = sy = sz = esc;
         this._e.set(q.quieto ? -Math.PI / 2 : q.rot, q.rot * 0.7, q.quieto ? 0 : q.rot * 0.4);
+      } else if (q.tipo === 'huella') {
+        const esc = Math.min(1, q.vida / 0.9);
+        sx = 1.6 * esc; sy = 2.6 * esc; sz = esc;
+        this._e.set(-Math.PI / 2, 0, q.rot);
+      } else if (q.tipo === 'agua') {
+        q.vy -= 9.8 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; q.rot += q.giro * dt;
+        const t = 1 - q.vida / q.vida0, esc = (0.7 + t * 0.9) * (1 - t);
+        sx = esc * 1.4; sy = esc * 1.4; sz = esc;
+        this._e.set(q.rot * 0.4, q.rot, 0);
+      } else if (q.tipo === 'humo') {
+        q.vy += 0.25 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; q.vx *= 1 - dt * 1.5; q.vz *= 1 - dt * 1.5; q.rot += q.giro * dt;
+        const t = 1 - q.vida / q.vida0, esc = (0.9 + t * 2.8) * (1 - t);
+        sx = esc * 2.4; sy = esc * 2.2; sz = esc;
+        this._e.set(-Math.PI / 2, 0, q.rot);
       } else {
         q.vy -= 0.6 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; q.vx *= 1 - dt * 2; q.vz *= 1 - dt * 2;
-        const t = 1 - q.vida / q.vida0; esc = (0.8 + t * 2.4) * (1 - t);
+        const t = 1 - q.vida / q.vida0, esc = (0.8 + t * 2.4) * (1 - t);
+        sx = esc * 2.6; sy = esc * 2.0; sz = esc;
         this._e.set(-Math.PI / 2, 0, q.rot);
       }
-      this._q.setFromEuler(this._e); this._p.set(q.x, q.y, -q.z); this._s.set(esc * (q.tipo === 'polvo' ? 2.6 : 1), esc * (q.tipo === 'polvo' ? 2 : 1), esc);
+      this._q.setFromEuler(this._e); this._p.set(q.x, q.y, -q.z); this._s.set(sx, sy, sz);
       this._m.compose(this._p, this._q, this._s); this.mPart.setMatrixAt(i, this._m);
     }
     if (vivas || this._habia) this.mPart.instanceMatrix.needsUpdate = true;
