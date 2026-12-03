@@ -1,4 +1,4 @@
 Run City 0.22.1 (Cielo, sensación, vida y pistas del valle)
-Run-City=0cd207e
+Run-City=1cc98f6
 motorcity=48b19c5
-armado=2c742d157c7b79fb5e7a
+armado=906c9710924a861c61d6
