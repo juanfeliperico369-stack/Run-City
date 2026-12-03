@@ -803,7 +803,7 @@ export class MundoOrbe {
         if (t.red === 'vial' && AEROPUERTO[t.tipo]) {
           for (let i = 1; i < t.puntos.length; i++) { const A = t.puntos[i - 1], Bv = t.puntos[i], rv = t.ancho_m / 2 + 0.5; this._agregar(this.rejVia, { a: A, b: Bv, r: rv, rs: t.ancho_m / 2, ha: p3[i - 1][1] + 0.1, hb: p3[i][1] + 0.1 }, Math.min(A[0], Bv[0]) - rv, Math.min(A[1], Bv[1]) - rv, Math.max(A[0], Bv[0]) + rv, Math.max(A[1], Bv[1]) + rv); }
           losa(out, p3, t.calzada_m, AEROPUERTO[t.tipo], 0.1);
-          this._marcasAeropuerto(lineas, t, densa(p3, 10));
+          this._marcasAeropuerto(lineas, t, densa(p3, 10), s);
         } else if (t.red === 'vial') {
           const asfalto = mezclar(rgb('#4f555c'), rgb(zona.via[0]), 0.18);
           if (t.nivel >= 1) decks.push({ t, p3 });
@@ -972,17 +972,65 @@ export class MundoOrbe {
     }
   }
   /* las marcas del aeropuerto (como las de verdad, en blanco en la pista y en amarillo en el rodaje y la plataforma): en la pista,
-     los bordes, el eje discontinuo de 30 m con huecos de 20 m y, en cada cabecera (el extremo que no sigue en otro tramo), las
-     12 franjas del umbral y las dos barras de la zona de toma de contacto a 400 m */
-  _marcasAeropuerto(out, t, p3) {
+     los bordes, el eje discontinuo de 30 m con huecos de 20 m, las balizas de borde/umbral y, en cada cabecera (el extremo que
+     no sigue en otro tramo), las 12 franjas del umbral, el número de pista (18/36 en Rionegro, 02/20 en el Olaya Herrera) y
+     las dos barras de la zona de toma de contacto a 400 m */
+  _marcasAeropuerto(out, t, p3, s = null) {
     const L = p3.slice(1).reduce((a, q, i) => a + Math.hypot(q[0] - p3[i][0], q[2] - p3[i][2]), 0);
     if (t.tipo !== 'pista') { if (L > 1) cinta(out, p3, t.tipo === 'rodaje' ? 0.3 : 0.25, '#f2c230', 0.12); return; }
     for (const sx of [-1, 1]) cinta(out, p3, 0.9, '#f2f0ea', 0.12, sx * (t.calzada_m / 2 - 1.2));
-    this._discontinua(out, p3, '#f2f0ea', 0.12, 30, 20, 0.9);
-    const cabeza = id => this._tramosDeNodo(id).length === 1, inv = p3.slice().reverse();
-    for (const [q, es] of [[p3, cabeza(t.desde)], [inv, cabeza(t.hasta)]]) {
+    /* balizas de borde de pista cada 60 m (blanco en pista principal, ámbar en los 300 m finales) */
+    for (let s0 = 30; s0 < L - 20; s0 += 60) {
+      const col = (s0 < 300 || L - s0 < 300) ? '#ffd166' : '#fffef4';
+      const seg = [enS(p3, s0), enS(p3, Math.min(L, s0 + 1.5))];
+      for (const sx of [-1, 1]) cinta(out, seg, 1.3, col, 0.135, sx * (t.calzada_m / 2 - 0.35));
+    }
+    const SEG = {
+      top: [[-1, 1], [1, 1]], mid: [[-1, 0.5], [1, 0.5]], bot: [[-1, 0], [1, 0]],
+      tl: [[-1, 0.5], [-1, 1]], tr: [[1, 0.5], [1, 1]], bl: [[-1, 0], [-1, 0.5]], br: [[1, 0], [1, 0.5]],
+      c1: [[0, 0], [0, 1]], s1: [[-0.55, 0.82], [0, 1]]
+    };
+    const DIG = {
+      '0': ['top', 'bot', 'tl', 'tr', 'bl', 'br'], '1': ['c1', 's1'], '2': ['top', 'tr', 'mid', 'bl', 'bot'],
+      '3': ['top', 'tr', 'mid', 'br', 'bot'], '4': ['tl', 'mid', 'tr', 'br'], '5': ['top', 'tl', 'mid', 'br', 'bot'],
+      '6': ['top', 'tl', 'mid', 'bl', 'br', 'bot'], '7': ['top', 'tr', 'br'], '8': ['top', 'mid', 'bot', 'tl', 'tr', 'bl', 'br'],
+      '9': ['top', 'tl', 'tr', 'mid', 'br', 'bot']
+    };
+    const T = s?.tamano_m || 250, org = s?.origen;
+    const enBorde = p => org && (Math.abs(p[0] - org[0]) < 0.25 || Math.abs(p[0] - (org[0] + T)) < 0.25 || Math.abs(p[2] - org[1]) < 0.25 || Math.abs(p[2] - (org[1] + T)) < 0.25);
+    const cabeza = (id, p) => !enBorde(p) && this._tramosDeNodo(id).length === 1, inv = p3.slice().reverse();
+    const cab0 = cabeza(t.desde, p3[0]), cab1 = cabeza(t.hasta, inv[0]);
+    const compacto = L > 30 && L <= 65, margenEje = compacto ? 33 : 62;
+    /* el eje discontinuo arranca después del umbral y del número de pista (nunca atraviesa los dígitos) */
+    const eje = recorte(p3, cab0 ? margenEje : 0, cab1 ? Math.max(0, L - margenEje) : L);
+    if (eje.length > 1) this._discontinua(out, eje, '#f2f0ea', 0.12, 30, 20, 0.9);
+    const par = /(\d{2})\/(\d{2})/.exec(t.nombre || '');
+    for (const [q, es] of [[p3, cab0], [inv, cab1]]) {
       if (!es) continue;
-      for (let k = 0; k < 6; k++) for (const sx of [-1, 1]) { const seg = densa([enS(q, 6), enS(q, 6 + 30)], 10); if (L > 40) cinta(out, seg, 1.8, '#f2f0ea', 0.125, sx * (3.2 + k * 3.3)); }
+      /* luces verdes de umbral */
+      if (L > 10) for (const sx of [-1, 1]) cinta(out, [enS(q, 1.5), enS(q, 3.2)], 2.2, '#4ade80', 0.138, sx * (t.calzada_m / 2 - 3.5));
+      /* franjas del umbral (30 m estándar, o 12 m compactas si el sector de cabecera es corto como la cabecera 18) */
+      const uIni = compacto ? 4 : 6, uFin = compacto ? 16 : 36;
+      if (L > (compacto ? 28 : 40)) for (let k = 0; k < 6; k++) for (const sx of [-1, 1]) cinta(out, densa([enS(q, uIni), enS(q, uFin)], 10), 1.8, '#f2f0ea', 0.128, sx * (3.2 + k * 3.3));
+      /* número de pista (2 dígitos según rumbo real: 18/36 en Rionegro, 02/20 en Olaya Herrera) */
+      if (L > 30) {
+        const sNum = compacto ? 19 : 44, alto = compacto ? 9.5 : 11.0, ancho = compacto ? 2.3 : 2.7, sep = compacto ? 3.8 : 4.4;
+        const pA = enS(q, sNum), pB = enS(q, Math.min(L - 0.5, sNum + alto));
+        const dx = pB[0] - pA[0], dz = pB[2] - pA[2], dL = Math.hypot(dx, dz) || 1;
+        const fx = dx / dL, fz = dz / dL, rx = fz, rz = -fx;
+        const deg = (Math.atan2(fx, fz) * 180 / Math.PI + 360) % 360;
+        let txt;
+        if (par) {
+          const d1 = Math.abs(((+par[1] * 10 - deg + 540) % 360) - 180);
+          const d2 = Math.abs(((+par[2] * 10 - deg + 540) % 360) - 180);
+          txt = d1 <= d2 ? par[1] : par[2];
+        } else txt = String(Math.round(deg / 10) || 36).padStart(2, '0');
+        const pt = (cx, cz, u, v) => [cx + rx * (u * ancho) + fx * (v * alto), pA[1] + (pB[1] - pA[1]) * v, cz + rz * (u * ancho) + fz * (v * alto)];
+        for (let di = 0; di < 2; di++) {
+          const lat = (di === 0 ? -sep : sep), cx = pA[0] + rx * lat, cz = pA[2] + rz * lat;
+          for (const k of (DIG[txt[di]] || [])) { const [a, b] = SEG[k]; cinta(out, [pt(cx, cz, a[0], a[1]), pt(cx, cz, b[0], b[1])], 1.25, '#f2f0ea', 0.135); }
+        }
+      }
       if (L > 460) for (const sx of [-1, 1]) cinta(out, densa([enS(q, 400), enS(q, 450)], 10), 9, '#f2f0ea', 0.125, sx * 7.5);
     }
   }

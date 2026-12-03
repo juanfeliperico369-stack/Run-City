@@ -282,6 +282,16 @@ async function iniciar() {
   const abrirPausa = () => {
     pausar(true);
     const c = hud.pausa(() => pausar(false), () => hud.ajustes(guardado.ajustes, cambiarAjustes, abrirPausa), irPortada, s5 ? entrarPostal : null);
+    if (!carrera.activa && !racha.activa && !paseo.activo) {
+      const bE = document.createElement('button'); bE.id = 'z-encargo'; bE.className = 'b48';
+      bE.textContent = encargosVivos.activo ? '✕ Cancelar encargo · ' + encargosVivos.activo.ficha.titulo : '📦 Encargo al paso (EMSAY)';
+      c.querySelector('.lista').append(bE);
+      bE.onclick = () => {
+        hud.alCerrarPanel = null; hud.cerrarPanel(); pausar(false);
+        if (encargosVivos.activo) encargosVivos.cancelar('Encargo cancelado');
+        else if (!encargosVivos.iniciar(jugador.e)) hud.avisar('Acércate a una calle principal para tomar un encargo de EMSAY');
+      };
+    }
     const bQA=document.createElement('button');bQA.id='z-diagnostico';bQA.className='b48';bQA.textContent='Reportar un problema';c.querySelector('.lista').append(bQA);bQA.onclick=()=>{hud.alCerrarPanel=null;abrirDiagnostico(abrirPausa);};
     if (racha.activa) {   /* terminar la racha a mitad: se pierde lo que no se aseguró */
       const b = document.createElement('button'); b.id = 'z-racha-fin'; b.className = 'b48'; b.textContent = 'Terminar la racha (se pierde lo no asegurado)';

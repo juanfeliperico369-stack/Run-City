@@ -16,6 +16,8 @@ import { pose } from '../../comun/modelos/personaje.js';
 import { Jugador } from '../src/jugador.js';
 import { Aparcar } from '../src/aparcar.js';
 import { Vida } from '../src/vida.js';
+import { MundoOrbe } from '../src/mundo.js';
+import { decodificar } from '../../comun/sector-formato.js';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const vehiculos = JSON.parse(fs.readFileSync(path.join(RAIZ, 'contenido/run-city/vehiculos.json'), 'utf8'));
@@ -149,4 +151,34 @@ function mundoPrueba({ tipoSuelo = 'via', enAgua = false, enPista = false } = {}
   assert.ok(vida.estado().humos > 0, 'la moto suelta humo de escape');
 }
 
-console.log('✓ sensación y vuelo (Rutas 4 y 5): avioneta (despegue, combustible, planeo, hélice, salto en parapente), lancha, parapente, animaciones (caminar/correr/caer con cuerpo suelto) y partículas por suelo (arena, tierra, agua, humo y huellas)');
+/* 6. Pistas aéreas del valle (balizas, umbral verde, 18/36 y 02/20, sin falsas cabeceras en corte de sector) */
+{
+  const tieneVerde = out => {
+    for (let i = 0; i < out.col.length; i += 3) if (out.col[i] < 0.4 && out.col[i + 1] > 0.75 && out.col[i + 2] < 0.6) return true;
+    return false;
+  };
+  const probarSector = sid => {
+    const p = path.join(RAIZ, 'mundo/valle/ciudad', sid + '.json');
+    if (!fs.existsSync(p)) return null;
+    const s = decodificar(JSON.parse(fs.readFileSync(p, 'utf8')));
+    const t = s.tramos.find(x => x.tipo === 'pista');
+    const out = { pos: [], col: [], nor: [] };
+    const p3 = t.puntos.map(q => [q[0], 2100, q[1]]);
+    const fake = { _tramosDeNodo: () => [t], _discontinua: MundoOrbe.prototype._discontinua };
+    MundoOrbe.prototype._marcasAeropuerto.call(fake, out, t, p3, s);
+    return { out, verde: tieneVerde(out), verts: out.pos.length / 3 };
+  };
+  const cab36 = probarSector('V122_59'), cab18 = probarSector('V122_73'), medio = probarSector('V122_60');
+  const cab02 = probarSector('V47_85'), cab20 = probarSector('V49_95');
+  if (cab36 && cab18 && medio && cab02 && cab20) {
+    assert.ok(cab36.verde && cab36.verts > 300, 'cabecera 36 de Rionegro pinta umbral verde, franjas y número');
+    assert.ok(cab18.verde && cab18.verts > 200, 'cabecera 18 de Rionegro (34 m) pinta umbral compacto y número');
+    assert.ok(cab02.verde && cab02.verts > 300, 'cabecera 02 del Olaya Herrera pinta umbral verde y número');
+    assert.ok(cab20.verde && cab20.verts > 300, 'cabecera 20 del Olaya Herrera pinta umbral verde y número');
+    assert.equal(medio.verde, false, 'un tramo intermedio de pista cortado por sector no pinta falsa cabecera');
+  }
+  const srcP = fs.readFileSync(path.join(RAIZ, 'juego/src/principal.js'), 'utf8');
+  assert.ok(/bE\.id\s*=\s*'z-encargo'/.test(srcP) && /bE\.className\s*=\s*'b48'/.test(srcP), 'el menú de pausa expone el botón táctil #z-encargo de ≥48 px');
+}
+
+console.log('✓ sensación y vuelo (Rutas 4 y 5): avioneta (despegue, combustible, planeo, hélice, salto en parapente), lancha, parapente, animaciones (caminar/correr/caer con cuerpo suelto), partículas por suelo (arena, tierra, agua, humo y huellas) y marcas de pista aérea (18/36, 02/20)');
