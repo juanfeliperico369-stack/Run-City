@@ -2,6 +2,12 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## Verificación adicional · 3-dic · Eón
+
+- `juego/pruebas/trafico-principal.mjs` comprueba la reserva, la entrada tardía, la espera y la reanudación sobre un cruce del grafo de Orbe II. Es una prueba de simulación, sin controles de usuario.
+- El Centro se midió antes y después con 120 cuadros y avance por teclado, en baja/maqueta, CPU 4× y SwiftShader. Antes: 40 dibujos p95, 83 MB de heap, 416,6 ms p95. Después: 40 dibujos p95, 84 MB, 366,8 ms p95. Cada resultado procede de una sola ejecución; el entorno simulado no representa un celular físico.
+- Pendiente observar la interacción entre jugador y carro con controles reales. — Eón
+
 ## 3-dic-2026 · 0.23.0 «Fase 4: Actos 2–3, seguridad vial y flota acuática» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
 - **Acto 2 («La vida en la ciudad», `M-10` a `M-12`) y Acto 3 («La Gran Vuelta al Valle», `M-13` y `M-14`) 100 % desde JSON (`contenido/run-city/actos-2-3-valle.json`, `guion-actos-2-3-valle.json`, `juego/src/valle.js`):**
   - Al cerrar el Acto 1, `Valle` encadena automáticamente el **Acto 2** (Edificio Inteligente del Río → Universidad → primer implemento de seguridad → carrera por ciclorruta → Estadio Atanasio Girardot → viaje en cable aéreo → encargo al paso) y luego el **Acto 3** (Niquía → La Estrella → Gran Vuelta: Poblado → Envigado → Sabaneta → Parque Berrío). Cero ruptura con `acto1.mjs` ni guardados previos.
