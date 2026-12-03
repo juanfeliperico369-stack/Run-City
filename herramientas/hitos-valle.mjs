@@ -113,13 +113,15 @@ for (const h of arte.hitos_centro) {
   const p = h.valle_canonico_xz;
   let o = edificios.find(e => e.hito && dentro(p, e.huella));
   if (!o) o = edificios.filter(e => e.hito).map(e => ({ e, d: Math.hypot(...centroide(e.huella).map((v, i) => v - p[i])) })).filter(x => x.d < 25).sort((a, b) => a.d - b.d)[0]?.e;
+  if (!o) o = edificios.find(e => dentro(p, e.huella) && (e.altura_m || 0) >= 20);
   if (!o) { informe.push('sin huella: ' + h.id); continue; }
   const R = rectangulo(o.huella), [dA, dF] = h.dimensiones_m;
   /* si el modelo tiene la fachada en el lado largo (más ancho que hondo), su ancho va a lo largo del lado largo de la huella */
   const enLargo = dA >= dF, normal = enLargo ? R.v : R.u, ancho = enLargo ? R.w : R.d, fondo = enLargo ? R.d : R.w;
   const { frente, hacia } = frenteHacia(R.centro, normal);
-  objetos[o.id] = { modelo: h.modelo, nombre: o.nombre, sector: o.sector, centro: R.centro.map(r1), frente: frente.map(r3), ancho: r1(ancho), fondo: r1(fondo), alto: o.altura_m };
-  informe.push(o.nombre + ' → ' + h.modelo + ', mira hacia ' + hacia);
+  const nombreHito = o.nombre || h.nombre;
+  objetos[o.id] = { modelo: h.modelo, nombre: nombreHito, sector: o.sector, centro: R.centro.map(r1), frente: frente.map(r3), ancho: r1(ancho), fondo: r1(fondo), alto: o.altura_m };
+  informe.push(nombreHito + ' → ' + h.modelo + ', mira hacia ' + hacia);
 }
 
 /* 2. las piezas sueltas de Gemini: la Plaza Botero y las estaciones de Las Bicis */

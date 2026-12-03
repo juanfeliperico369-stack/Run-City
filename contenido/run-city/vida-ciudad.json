@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "descripcion": "Vida en la ciudad de Run City (Ruta 3): trabajadores de EMSAY, comercios locales sin marcas, situaciones cotidianas y encargos/retos al paso. Español de Colombia, todo público, cero marcas ajenas y cero nombres de IA.",
+  "trabajadores_emsay": [
+    {
+      "id": "mateo_rios",
+      "nombre": "Mateo Ríos",
+      "oficio": "repartidor de EMSAY",
+      "vehiculo": "bike",
+      "frases": [
+        "¿Un reto amistoso hasta la próxima esquina? El que entregue primero se queda con el bono editorial.",
+        "Qué buena cadencia llevas hoy; así da gusto rodar por la ciudad."
+      ]
+    },
+    {
+      "id": "valeria_orozco",
+      "nombre": "Valeria Orozco",
+      "oficio": "mensajera exprés de EMSAY",
+      "vehiculo": "escooter",
+      "frases": [
+        "Salió tiraje fresco de la edición de tarde; si me ganas al punto de entrega, las páginas son tuyas.",
+        "En hora pico la ciclorruta siempre gana, parcero."
+      ]
+    },
+    {
+      "id": "hernando_mejia",
+      "nombre": "Don Hernando Mejía",
+      "oficio": "repartidor veterano de EMSAY",
+      "vehiculo": "trike",
+      "frases": [
+        "Sin afán pero sin pausa: cada tienda del barrio espera su revista a tiempo.",
+        "Cuando llueve, frena un pasito antes de la esquina y sigues entero."
+      ]
+    },
+    {
+      "id": "camila_restrepo",
+      "nombre": "Camila Restrepo",
+      "oficio": "coordinadora de rutas de EMSAY",
+      "vehiculo": "ebike",
+      "frases": [
+        "En las lomas la bici eléctrica vuela, pero en bajada nadie te alcanza.",
+        "Tenemos un encargo urgente aquí cerca; te paso la dirección si tienes un minuto."
+      ]
+    },
+    {
+      "id": "julian_atehortua",
+      "nombre": "Julián Atehortúa",
+      "oficio": "repartidor sobre ruedas de EMSAY",
+      "vehiculo": "inline",
+      "frases": [
+        "En los parques el pavimento corre sabroso; ¡nos vemos en la siguiente estación!",
+        "Si encuentras una página perdida, guárdala bien que el Señor Lugares anda preguntando."
+      ]
+    },
+    {
+      "id": "sofia_cardona",
+      "nombre": "Sofía Cardona",
+      "oficio": "mensajera de barrio de EMSAY",
+      "vehiculo": "scooter",
+      "frases": [
+        "En la librería de la esquina dejaron un paquete para llevar con prioridad.",
+        "Nada como un tinto rápido antes de arrancar la ruta de la tarde."
+      ]
+    }
+  ],
+  "comercios_barrio": [
+    { "id": "panaderia_horno", "nombre": "Panadería El Horno del Barrio", "rubro": "panadería artesanal", "saludo": "Acaba de salir pandequeso caliente; ¡llévale este paquete a la esquina!" },
+    { "id": "cafe_ladera", "nombre": "Café de Origen La Ladera", "rubro": "cafetería local", "saludo": "Un pedido de revistas culturales para nuestros lectores del parque." },
+    { "id": "libreria_palabra", "nombre": "Librería Palabra Abierta", "rubro": "librería independiente", "saludo": "Nos faltan ejemplares de la edición nueva antes de cerrar." },
+    { "id": "taller_rueda", "nombre": "Taller de Bicis Rueda Firme", "rubro": "taller de bicicletas", "saludo": "Listos los repuestos; ¿nos ayudas a llevar este sobre por la ciclorruta?" },
+    { "id": "floristeria_silleta", "nombre": "Floristería Silleta Viva", "rubro": "floristería tradicional", "saludo": "Este ramo va con la edición de aniversario; cuídalo en las curvas." },
+    { "id": "fruteria_cosecha", "nombre": "Frutería La Cosecha", "rubro": "mercado de frutas", "saludo": "Entrega fresca de la mañana para el puesto del parque." },
+    { "id": "imprenta_parque", "nombre": "Imprenta del Parque", "rubro": "taller gráfico", "saludo": "Pruebas de color recién impresas para el equipo editorial de EMSAY." },
+    { "id": "papeleria_tinta", "nombre": "Papelería Tinta Clara", "rubro": "papelería de barrio", "saludo": "Un paquete liviano de cuadernos y ejemplares para la esquina." }
+  ],
+  "encargos_al_paso": [
+    {
+      "id": "enc_edicion_fresca",
+      "tipo": "entrega_expres",
+      "titulo": "Edición fresca de EMSAY",
+      "comercio": "imprenta_parque",
+      "colega": "camila_restrepo",
+      "distancia_m": [180, 360],
+      "tiempo_s": 55,
+      "premio": { "paginas": 25, "hojas": 4 },
+      "mensaje_inicio": "Camila (EMSAY): lleva las pruebas de imprenta al puesto cercano antes de que se acabe el tiempo.",
+      "mensaje_fin": "¡Entrega a tiempo! El equipo de EMSAY celebra tu ritmo."
+    },
+    {
+      "id": "enc_reto_mateo",
+      "tipo": "competencia",
+      "titulo": "Reto amistoso con Mateo",
+      "comercio": "taller_rueda",
+      "colega": "mateo_rios",
+      "distancia_m": [220, 420],
+      "tiempo_s": 50,
+      "premio": { "paginas": 35, "hojas": 6 },
+      "mensaje_inicio": "Mateo (EMSAY): ¡a ver quién llega primero a la esquina marcada! Sin atajos por los techos, ¿listo?",
+      "mensaje_fin": "¡Le ganaste el pique a Mateo! Bono de mensajería para tu bolsillo."
+    },
+    {
+      "id": "enc_cafe_lectores",
+      "tipo": "comercio",
+      "titulo": "Pedido de Café La Ladera",
+      "comercio": "cafe_ladera",
+      "colega": "sofia_cardona",
+      "distancia_m": [160, 320],
+      "tiempo_s": 60,
+      "premio": { "paginas": 20, "hojas": 3 },
+      "mensaje_inicio": "Sofía (EMSAY): el Café de Origen La Ladera espera sus revistas del día.",
+      "mensaje_fin": "Café servido y revistas entregadas. ¡Gracias por el apoyo!"
+    },
+    {
+      "id": "enc_reto_valeria",
+      "tipo": "competencia",
+      "titulo": "Pique exprés con Valeria",
+      "comercio": "libreria_palabra",
+      "colega": "valeria_orozco",
+      "distancia_m": [240, 440],
+      "tiempo_s": 52,
+      "premio": { "paginas": 40, "hojas": 6 },
+      "mensaje_inicio": "Valeria (EMSAY): te doy ventaja de dos segundos hasta la Librería Palabra Abierta. ¡Arranca!",
+      "mensaje_fin": "¡Tremenda velocidad! Valeria aplaude tu llegada limpia."
+    },
+    {
+      "id": "enc_flores_aniversario",
+      "tipo": "comercio",
+      "titulo": "Ramo y edición especial",
+      "comercio": "floristeria_silleta",
+      "colega": "hernando_mejia",
+      "distancia_m": [190, 350],
+      "tiempo_s": 65,
+      "premio": { "paginas": 30, "hojas": 5 },
+      "mensaje_inicio": "Don Hernando: lleva con cuidado este ramo de Silleta Viva y la edición especial.",
+      "mensaje_fin": "Llegó intacto y aromático. El barrio agradece tu cuidado."
+    },
+    {
+      "id": "enc_pan_manana",
+      "tipo": "entrega_expres",
+      "titulo": "Reparto de la esquina",
+      "comercio": "panaderia_horno",
+      "colega": "julian_atehortua",
+      "distancia_m": [150, 300],
+      "tiempo_s": 55,
+      "premio": { "paginas": 22, "hojas": 4 },
+      "mensaje_inicio": "Julián (EMSAY): la panadería del barrio necesita este lote antes de que se enfríe el horno.",
+      "mensaje_fin": "¡Justo a tiempo! Olor a pandequeso recién horneado y bono ganado."
+    }
+  ],
+  "situaciones": [
+    { "id": "sit_manana", "franja": "manana", "texto": "Aroma a café recién colado y pan caliente por la cuadra." },
+    { "id": "sit_ciclorruta", "franja": "dia", "texto": "Varios ciclistas del barrio aprovechan la ciclorruta despejada." },
+    { "id": "sit_reparto", "franja": "dia", "texto": "Un compañero de EMSAY saluda al pasar con su morral lleno de revistas." },
+    { "id": "sit_tarde", "franja": "tarde", "texto": "Luz dorada sobre las fachadas de ladrillo; salen las ediciones de la tarde." },
+    { "id": "sit_noche", "franja": "noche", "texto": "Las vitrinas de los comercios iluminan el andén mientras baja el tráfico." },
+    { "id": "sit_llovizna", "franja": "llovizna", "texto": "Llovizna suave de montaña: los andenes brillan y los vecinos sacan paraguas." }
+  ]
+}

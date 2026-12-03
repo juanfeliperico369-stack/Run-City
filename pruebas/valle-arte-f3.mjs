@@ -111,24 +111,35 @@ const arte = leer('contenido/run-city/arte-barrios-valle.json');
 const hexRx = /^#[0-9a-f]{6}$/i;
 assert.equal(arte.marco_valle_canonico.tamano_sector_m, 250, 'El marco canónico F3 usa sectores de 250 m');
 assert.ok(Object.keys(arte.calibracion_alturas_estimadas.microzonas).length >= 5, 'Falta calibración de alturas estimadas');
-for (const barrio of BARRIOS_CENTRO_OFICIALES) {
-  const b = arte.barrios_centro[barrio];
-  assert.ok(b, `Falta dirección de arte para barrio oficial del Centro: ${barrio}`);
-  assert.ok(Number.isInteger(b.zona_indice) && b.zona_indice >= 0 && b.zona_indice < zonas.zonas.length, `zona_indice inválido en ${barrio}`);
-  assert.equal(zonas.zonas[b.zona_indice].id, b.zona_id, `zona_id desalineado con zonas.json en ${barrio}`);
-  assert.ok(arte.familias_arquitectonicas[b.familia], `Familia arquitectónica desconocida en ${barrio}: ${b.familia}`);
-  for (const [clave, color] of Object.entries(b.paleta)) assert.ok(hexRx.test(color), `Color inválido ${clave}=${color} en ${barrio}`);
-  sinProhibidos(b.nota_visual, `arte-barrios-valle.barrios_centro[${barrio}]`);
-}
+const BARRIOS_LLEGADA_LAS_PALMAS = [
+  'Alto de Las Palmas', 'San Joaquin', 'El Escudero', 'El Peñasco', 'Suburbano Mirador del Poblado',
+  'Altos del Poblado', 'Las Lomas No.2', 'Las Lomas No.1', 'Castropol', 'Lalinde',
+  'Asomadera No. 3', 'Asomadera No. 2', 'Asomadera No. 1', 'San Diego', 'Barrio Colombia',
+  'Perpetuo Socorro', 'La Alpujarra', 'Naranjal', 'San Miguel', 'B. Cerro El Volador'
+];
+assert.ok(arte.perfil_dem_las_palmas && arte.perfil_dem_las_palmas.tramos_las_palmas >= 300, 'Falta perfil DEM real de Las Palmas');
+const validarBarrios = (mapa, lista, origen) => {
+  for (const barrio of lista) {
+    const b = mapa?.[barrio];
+    assert.ok(b, `Falta dirección de arte para barrio oficial (${origen}): ${barrio}`);
+    assert.ok(Number.isInteger(b.zona_indice) && b.zona_indice >= 0 && b.zona_indice < zonas.zonas.length, `zona_indice inválido en ${barrio}`);
+    assert.equal(zonas.zonas[b.zona_indice].id, b.zona_id, `zona_id desalineado con zonas.json en ${barrio}`);
+    assert.ok(arte.familias_arquitectonicas[b.familia], `Familia arquitectónica desconocida en ${barrio}: ${b.familia}`);
+    for (const [clave, color] of Object.entries(b.paleta)) assert.ok(hexRx.test(color), `Color inválido ${clave}=${color} en ${barrio}`);
+    sinProhibidos(b.nota_visual, `arte-barrios-valle.${origen}[${barrio}]`);
+  }
+};
+validarBarrios(arte.barrios_centro, BARRIOS_CENTRO_OFICIALES, 'barrios_centro');
+validarBarrios(arte.barrios_llegada_las_palmas, BARRIOS_LLEGADA_LAS_PALMAS, 'barrios_llegada_las_palmas');
 const idsHitosCentro = new Set(arte.hitos_centro.map(h => h.id));
-for (const req of ['torre_aguja', 'palacio_cultura', 'plaza_esculturas', 'museo_centro', 'parque_berrio', 'catedral_bolivar', 'galeria_carabobo', 'teatro_la_playa', 'casa_memoria']) {
-  assert.ok(idsHitosCentro.has(req), `Falta hito oficial del Centro en arte-barrios-valle.json: ${req}`);
+for (const req of ['torre_aguja', 'palacio_cultura', 'plaza_esculturas', 'museo_centro', 'parque_berrio', 'catedral_bolivar', 'galeria_carabobo', 'teatro_la_playa', 'casa_memoria', 'estadio_atanasio', 'inteligente_rio']) {
+  assert.ok(idsHitosCentro.has(req), `Falta hito oficial en arte-barrios-valle.json: ${req}`);
 }
 for (const h of [...arte.hitos_centro, ...arte.hitos_corredor_oriente]) {
   assert.equal(typeof HITOS[h.modelo], 'function', `Hito ${h.id} apunta a modelo inexistente: ${h.modelo}`);
   sinProhibidos(h.nombre + ' ' + (h.nota || ''), `hito ${h.id}`);
 }
-console.log(`   ✓ 26 barrios + 9/9 hitos medidos Overture + calibración alturas + ${arte.hitos_corredor_oriente.length} hitos Oriente verificados`);
+console.log(`   ✓ 46 barrios (26 Centro + 20 Las Palmas/Poblado) + 11 hitos medidos Overture + DEM Las Palmas + ${arte.hitos_corredor_oriente.length} hitos Oriente verificados`);
 
 /* 5. Guion y Acto 1 del Valle (G-F3-3). El acto 1 es uno solo: las misiones M-06 a M-09 de Gemini se unieron a
    contenido/run-city/acto1-llegada.json (versión 2), que es el que juega el juego; la prueba a fondo de su lógica es

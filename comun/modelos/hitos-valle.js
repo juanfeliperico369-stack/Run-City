@@ -1,8 +1,7 @@
 /* Run City · los modelos «hero» del valle (F3 § 2c: los hizo Eón, #57; el Claude central los trajo el 2‑dic). En metros, sin marcas
  * gráficas, con dos niveles de detalle (lod 0 y 1), anclados a una sola huella real:
  * - estadio_atanasio: el Estadio Atanasio Girardot, la variante histórica anterior a la modernización de 2026, sin interior;
- * - inteligente_rio: el Edificio Inteligente del Río (nombre del juego), una versión exterior interpretada. Falta ubicarlo: la huella
- *   de cerca no tiene el tamaño del edificio real;
+ * - inteligente_rio: el Edificio Inteligente del Río (nombre del juego), anclado a su huella real de 100 × 134 m en V54_101;
  * - torre_aguja_175: una versión alterna de la Torre de la Aguja (nombre del juego) con su altura oficial de 175 m y sus dos remates
  *   asimétricos. Sin usar todavía: el modelo que va es el de Gemini (#49, hitos.js); se elige uno viéndolos juntos.
  * Las proporciones son estilizadas, no un levantamiento de fachada. */

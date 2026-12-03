@@ -145,6 +145,22 @@
    "ancho": 193,
    "fondo": 214.1,
    "alto": 30
+  },
+  "ed310e8ea3c4f4b": {
+   "modelo": "inteligente_rio",
+   "nombre": "Edificio Inteligente del Río",
+   "sector": "V54_101",
+   "centro": [
+    13519.9,
+    25462.1
+   ],
+   "frente": [
+    -0.298,
+    -0.954
+   ],
+   "ancho": 74.4,
+   "fondo": 119.9,
+   "alto": 49
   }
  },
  "piezas": [

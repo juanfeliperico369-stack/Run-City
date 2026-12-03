@@ -23,7 +23,8 @@
 **Comandos:**
 - `node herramientas/traer-motor.mjs`: traer el motor;
 - `node herramientas/traer-motor.mjs --comprobar`: comprobar la copia;
-- `node pruebas/comentarios-tragados.mjs`.
+- `node pruebas/comentarios-tragados.mjs`;
+- `node ../motorcity/motor.mjs skills --integrar --agente <agente>` (Ruta 6: instala y verifica las skills del proyecto para `claude-code`, `codex`, `antigravity`, `gemini-cli` o `cursor`; sin internet usa `--sin-externas`).
 
 **Al terminar:**
 - tu entrada en `docs/BITACORA.md`;
