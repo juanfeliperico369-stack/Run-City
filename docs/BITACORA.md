@@ -2,6 +2,14 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 3-dic-2026 · APK de prueba de tráfico · Eón
+
+- Preparada la integración de #89 y #87 con la copia del motor de motorcity #65. Las pruebas rápidas pasaron.
+- La firma debug de la versión publicada no quedó guardada en la caché. El APK de prueba usa el identificador `com.runcity.orbe.prueba` y el nombre Run City Prueba para instalarse junto a la app existente, con almacenamiento propio.
+- Se identificó la compilación como 0.23.0 (código 230) por el contenido de F4 de main. Antes figuraba 0.22.1 en los metadatos. Esta rama es una prueba y queda por validar en Android.
+
+— Eón
+
 ## 3-dic-2026 · Tráfico en el Centro · Eón
 
 - En el Centro, el tráfico rechazaba toda vía sin una segunda vía recta conectada, incluso cuando la primera tenía longitud suficiente. Con la partida junto al Parque Berrío no apareció ningún carro durante 90 segundos de espera en navegador.

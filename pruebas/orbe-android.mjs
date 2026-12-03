@@ -86,12 +86,12 @@ try {
     await pausa(250);
   }
   adb(['install', '-r', resolve(apk)], { timeout: 120000 });
-  shell('am', 'force-stop', 'com.runcity.orbe');
-  shell('am', 'start', '-W', '-n', 'com.runcity.orbe/.MainActivity');
+  shell('am', 'force-stop', 'com.runcity.orbe.prueba');
+  shell('am', 'start', '-W', '-n', 'com.runcity.orbe.prueba/com.runcity.orbe.MainActivity');
   const limite = Date.now() + 45000;
   let pid;
   while (Date.now() < limite) {
-    const p = spawnSync(adbBin, ['-s', serial, 'shell', 'pidof', 'com.runcity.orbe'], { encoding: 'utf8', timeout: 5000 });
+    const p = spawnSync(adbBin, ['-s', serial, 'shell', 'pidof', 'com.runcity.orbe.prueba'], { encoding: 'utf8', timeout: 5000 });
     pid = p.status === 0 ? p.stdout.trim().split(/\s+/)[0] : '';
     if (/^\d+$/.test(pid) && shell('cat', '/proc/net/unix').includes(`@webview_devtools_remote_${pid}`)) break;
     pid = undefined;
