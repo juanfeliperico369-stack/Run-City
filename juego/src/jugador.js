@@ -13,15 +13,63 @@ const angDif = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -
 const limitar = (v, a, b) => Math.max(a, Math.min(b, v));
 const RADIO = { foot: 0.35, jetpack: 0.4, quad: 0.38, inline: 0.38, skate: 0.42, long: 0.45, scooter: 0.45, uni: 0.4, euc: 0.4, bike: 0.55, ebike: 0.55, trike: 0.75, escooter: 0.45, moped: 0.6, moto: 0.65, auto: 1.05, camion: 1.25 };
 export const GRAVEDAD = 30, SALTO = 8.5;
-/* la lancha (pedido del autor del 30‑nov: «barcos como vehículos que se manejan»): casco blanco con su franja, la proa en cuña y el
-   asiento; el repartidor va de pie en el centro */
-function crearLancha(escena) {
-  const g = new THREE.Group(), blanco = new THREE.MeshLambertMaterial({ color: '#f4f1e8' }), azul = new THREE.MeshLambertMaterial({ color: '#1f6fa8' }), gris = new THREE.MeshLambertMaterial({ color: '#5b6168' });
-  const casco = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.55, 3.6), blanco); casco.position.set(0, 0.1, 0.3); g.add(casco);
-  const franja = new THREE.Mesh(new THREE.BoxGeometry(1.84, 0.14, 3.64), azul); franja.position.set(0, 0.22, 0.3); g.add(franja);
-  const proa = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.9, 1.4, 3, 1), blanco); proa.rotation.set(-Math.PI / 2, Math.PI / 6, 0); proa.scale.set(1, 1, 0.42); proa.position.set(0, 0.12, -2.1); g.add(proa);
-  const asiento = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.3, 0.5), gris); asiento.position.set(0, 0.45, 1.3); g.add(asiento);
-  const motor = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.7, 0.4), gris); motor.position.set(0, 0.35, 2.25); g.add(motor);
+/* los 4 vehículos acuáticos (F4 / R13: agua y Guatapé, sin tocar el catálogo de 17 vehículos terrestres):
+   lancha ligera EMSAY, moto de agua, kayak de travesía y bote de pedales zócalo */
+export const ACUATICOS = Object.freeze({
+  lancha:    { vel: 16,   paseo: 12,   manejo: 1.3,  nombre: 'Lancha ligera EMSAY' },
+  moto_agua: { vel: 20,   paseo: 14.5, manejo: 1.85, nombre: 'Moto de agua del embalse' },
+  kayak:     { vel: 11.5, paseo: 8.5,  manejo: 1.65, nombre: 'Kayak de travesía' },
+  pedales:   { vel: 8.5,  paseo: 6.5,  manejo: 1.25, nombre: 'Bote de pedales zócalo' }
+});
+function crearAcuatico(escena, tipo = 'lancha') {
+  const g = new THREE.Group();
+  const blanco = new THREE.MeshLambertMaterial({ color: '#f4f1e8' }), azul = new THREE.MeshLambertMaterial({ color: '#1f6fa8' });
+  const coral = new THREE.MeshLambertMaterial({ color: '#e76f51' }), teal = new THREE.MeshLambertMaterial({ color: '#0e6378' });
+  const mostaza = new THREE.MeshLambertMaterial({ color: '#e9b949' }), gris = new THREE.MeshLambertMaterial({ color: '#5b6168' });
+  const verde = new THREE.MeshLambertMaterial({ color: '#2a9d8f' });
+  if (tipo === 'moto_agua') {
+    const casco = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.45, 2.7), coral); casco.position.set(0, 0.14, 0.15); g.add(casco);
+    const quilla = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.2, 2.8), blanco); quilla.position.set(0, -0.05, 0.1); g.add(quilla);
+    const proa = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.56, 1.0, 3, 1), teal); proa.rotation.set(-Math.PI / 2, Math.PI / 6, 0); proa.scale.set(1, 1, 0.46); proa.position.set(0, 0.15, -1.65); g.add(proa);
+    const sillin = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.34, 1.3), gris); sillin.position.set(0, 0.48, 0.35); g.add(sillin);
+    const manubrio = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.1, 0.14), gris); manubrio.position.set(0, 0.88, -0.58); g.add(manubrio);
+    const columna = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.48, 0.28), teal); columna.position.set(0, 0.62, -0.62); g.add(columna);
+  } else if (tipo === 'kayak') {
+    const casco = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.34, 3.2), mostaza); casco.position.set(0, 0.08, 0.0); g.add(casco);
+    const franja = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.09, 3.1), teal); franja.position.set(0, 0.16, 0.0); g.add(franja);
+    const proa = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.42, 1.15, 3, 1), mostaza); proa.rotation.set(-Math.PI / 2, Math.PI / 6, 0); proa.scale.set(1, 1, 0.45); proa.position.set(0, 0.09, -2.12); g.add(proa);
+    const popa = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.42, 1.0, 3, 1), mostaza); popa.rotation.set(Math.PI / 2, Math.PI / 6, 0); popa.scale.set(1, 1, 0.45); popa.position.set(0, 0.09, 2.05); g.add(popa);
+    const pala = new THREE.Group(); pala.position.set(0, 0.94, -0.28);
+    pala.add(new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.06, 0.06), gris));
+    for (const sx of [-1.18, 1.18]) { const hoja = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.22, 0.05), coral); hoja.position.set(sx, 0, 0); pala.add(hoja); }
+    g.add(pala); g.userData.pala = pala;
+  } else if (tipo === 'pedales') {
+    for (const sx of [-0.72, 0.72]) { const flo = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.42, 3.3), verde); flo.position.set(sx, 0.08, 0.15); g.add(flo); }
+    const cubierta = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.18, 2.6), blanco); cubierta.position.set(0, 0.34, 0.15); g.add(cubierta);
+    const zocalo = new THREE.Mesh(new THREE.BoxGeometry(2.08, 0.12, 2.62), coral); zocalo.position.set(0, 0.25, 0.15); g.add(zocalo);
+    const banco = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.32, 0.55), mostaza); banco.position.set(0, 0.55, 0.82); g.add(banco);
+    for (const sx of [-0.9, 0.9]) for (const sz of [-0.85, 1.15]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.02, 0.08), gris); p.position.set(sx, 1.4, sz); g.add(p); }
+    const toldo = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.1, 2.3), blanco); toldo.position.set(0, 2.44, 0.15); g.add(toldo);
+    const cenefa = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.14, 2.34), teal); cenefa.position.set(0, 2.38, 0.15); g.add(cenefa);
+    const rueda = new THREE.Group(); rueda.position.set(0, 0.15, 1.85);
+    for (let k = 0; k < 4; k++) { const a = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.52, 0.08), coral); a.rotation.x = k * Math.PI / 4; rueda.add(a); }
+    g.add(rueda); g.userData.rueda = rueda;
+  } else {
+    const casco = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.55, 3.6), blanco); casco.position.set(0, 0.1, 0.3); g.add(casco);
+    const franja = new THREE.Mesh(new THREE.BoxGeometry(1.84, 0.14, 3.64), azul); franja.position.set(0, 0.22, 0.3); g.add(franja);
+    const proa = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.9, 1.4, 3, 1), blanco); proa.rotation.set(-Math.PI / 2, Math.PI / 6, 0); proa.scale.set(1, 1, 0.42); proa.position.set(0, 0.12, -2.1); g.add(proa);
+    const asiento = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.3, 0.5), gris); asiento.position.set(0, 0.45, 1.3); g.add(asiento);
+    const motor = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.7, 0.4), gris); motor.position.set(0, 0.35, 2.25); g.add(motor);
+  }
+  g.visible = false; escena.add(g); return g;
+}
+/* luz delantera LED (implemento de seguridad F4): cono cálido translúcido que ilumina al frente de noche o con llovizna */
+function crearFaroLed(escena) {
+  const g = new THREE.Group();
+  const lente = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.14, 0.14), new THREE.MeshBasicMaterial({ color: '#fff6c2' }));
+  lente.position.set(0, 1.05, -0.55); g.add(lente);
+  const haz = new THREE.Mesh(new THREE.ConeGeometry(1.45, 6.2, 8, 1, true), new THREE.MeshBasicMaterial({ color: '#fff3b0', transparent: true, opacity: 0.18, depthWrite: false, side: THREE.DoubleSide }));
+  haz.rotation.x = Math.PI / 2; haz.position.set(0, 0.68, -3.65); g.add(haz);
   g.visible = false; escena.add(g); return g;
 }
 /* el ala del parapente: siete paneles en arco de 8,4 m, a franjas naranja y blanca, con sus líneas hasta la silla */
@@ -68,10 +116,14 @@ export class Jugador {
     this.e = { x, z, y: mundo.superficie(x, z).h, vy: 0, rumbo, velocidad: 0, enSuelo: true, fase: 0, tiempo: 0, impulsos: 0, freno: 0, giro: 0, chocando: 0, pendiente: 0, caida: 0 };
     this.prev = { ...this.e };
     this.correr = false;
+    this.tipoAcuatico = 'lancha';
+    this.seguridad = new Set();
     this.cambiarVehiculo('foot');
   }
   get id() { return this.vehiculo.id; }
   get radio() { return this.avioneta ? 1.35 : RADIO[this.id] || .45; }
+  elegirAcuatico(tipo) { if (ACUATICOS[tipo]) this.tipoAcuatico = tipo; }
+  aplicarSeguridad(lista = []) { this.seguridad = new Set(Array.isArray(lista) ? lista : []); }
   cambiarVehiculo(id) {
     const antes = this.vehiculo ? this.vehiculo.id : null; queueMicrotask(() => { if (antes && antes !== this.id) this.alCambiarVehiculo?.(antes, this.id); });
     const v = this.catalogo.get(id) || this.catalogo.get('foot');
@@ -92,9 +144,10 @@ export class Jugador {
     if (this.avioneta) return { velocidadMax: (this.correr ? 24 : 18) * (this.extraVel || 1), pie: false, manejo: 1.05 };   /* la avioneta postal, por el cielo */
     if (this.nadando) return { velocidadMax: (this.correr ? 2.4 : 1.7) * (this.extraVel || 1), pie: true, manejo: 2.4 };   /* nadando, más despacio */
     if (this.parapente) return { velocidadMax: 9 * (this.extraVel || 1), pie: true, manejo: 1.6 };   /* el parapente planea a 9 m/s */
-    if (this.lancha) return { velocidadMax: (this.correr ? 16 : 12) * (this.extraVel || 1), pie: false, manejo: 1.3 };   /* la lancha, por el agua */
+    if (this.lancha) { const aq = ACUATICOS[this.tipoAcuatico] || ACUATICOS.lancha; return { velocidadMax: (this.correr ? aq.vel : aq.paseo) * (this.extraVel || 1), pie: false, manejo: aq.manejo }; }   /* flota acuática (F4) */
     const vuela = v.id === 'jetpack' && this.e && !this.e.enSuelo;   /* volando con el jetpack, más rápido */
-    return { velocidadMax: (typeof vmax === 'number' ? vmax : (this.correr ? 7 : 3.5)) * (this.extraVel || 1) * (vuela ? 1.8 : 1), pie, manejo: (pie ? 3.2 : v.carrera.manejo) * (this.extraManejo || 1) };
+    const agarreLed = this.lluvia && this.seguridad?.has('luz_led') ? 1.12 : 1;
+    return { velocidadMax: (typeof vmax === 'number' ? vmax : (this.correr ? 7 : 3.5)) * (this.extraVel || 1) * (vuela ? 1.8 : 1), pie, manejo: (pie ? 3.2 : v.carrera.manejo) * (this.extraManejo || 1) * agarreLed };
   }
   /* un paso fijo de física. control: { mx, my (palanca −1..1), correr, saltar (pulso), freno }; yaw: el giro de la cámara */
   paso(dt, control, yaw) {
@@ -162,7 +215,8 @@ export class Jugador {
       else { rx = e.x; rz = e.z; n.velocidad = 0; e.chocando = 0.25; }
     }
     if (Math.hypot(rx - n.x, rz - n.z) > 0.002) { n.velocidad *= 0.9; e.chocando = 0.25; }
-    if (vPrev > 8.5 && e.chocando >= 0.24 && !this.avioneta && !this.lancha && !this.menosMovimiento) e.caida = Math.max(e.caida || 0, 0.85);
+    const fCaida = this.seguridad?.has('casco_pro') ? 0.45 : 1;
+    if (vPrev > 8.5 && e.chocando >= 0.24 && !this.avioneta && !this.lancha && !this.menosMovimiento) e.caida = Math.max(e.caida || 0, 0.85 * fCaida);
     e.x = rx; e.z = rz; e.velocidad = n.velocidad; e.rumbo = n.rumbo;
     e.chocando = Math.max(0, e.chocando - dt);
     /* lo vertical: suelo, salto con tiempo de coyote (0,12 s) y búfer (0,14 s), caída, jetpack y avioneta */
@@ -224,7 +278,7 @@ export class Jugador {
       if (e.y <= suelo) {
         const vyImp = e.vy;
         e.y = suelo; e.vy = 0; e.enSuelo = true; e.impulsos = 0; this._escY = 0.87;
-        if (vyImp < -14 && !this.parapente && !this.avioneta && !this.nadando && !this.lancha && !this.menosMovimiento) e.caida = 1;
+        if (vyImp < -14 && !this.parapente && !this.avioneta && !this.nadando && !this.lancha && !this.menosMovimiento) e.caida = fCaida;
         this.alCaer?.(Math.abs(vyImp));
       }
     }
@@ -253,8 +307,31 @@ export class Jugador {
         raiz.position.y = y + 0.42;
       }
     }
-    /* la lancha: el casco bajo el repartidor, mecido por las olas */
-    if (this.lancha || this.casco) { const c = this.casco || (this.casco = crearLancha(this.escena)); c.visible = !!this.lancha; if (c.visible) { const ola = Math.sin(b.tiempo * 2.1) * 0.06; c.position.set(x, y - 0.1 + ola, -z); c.rotation.set(Math.sin(b.tiempo * 1.7) * 0.03, -r, Math.sin(b.tiempo * 1.3) * 0.04); raiz.position.y = y + 0.25 + ola; } }
+    /* la flota acuática (F4): lancha, moto de agua, kayak (pala) o bote de pedales (rueda), mecidos por las olas */
+    if (this.lancha || this.embarcaciones) {
+      const mapa = this.embarcaciones || (this.embarcaciones = {});
+      const tipo = ACUATICOS[this.tipoAcuatico] ? this.tipoAcuatico : 'lancha';
+      if (this.lancha && !mapa[tipo]) mapa[tipo] = crearAcuatico(this.escena, tipo);
+      for (const [k, mesh] of Object.entries(mapa)) mesh.visible = !!this.lancha && k === tipo;
+      const c = mapa[tipo];
+      this.casco = c || null;
+      if (this.lancha && c) {
+        const ola = this.menosMovimiento ? 0 : Math.sin(b.tiempo * 2.1) * 0.06;
+        const bank = tipo === 'moto_agua' && !this.menosMovimiento ? limitar(-b.giro * 0.28, -0.35, 0.35) : (this.menosMovimiento ? 0 : Math.sin(b.tiempo * 1.3) * 0.04);
+        c.position.set(x, y - 0.1 + ola, -z);
+        c.rotation.set(this.menosMovimiento ? 0 : Math.sin(b.tiempo * 1.7) * 0.03, -r, bank);
+        if (c.userData.pala) c.userData.pala.rotation.set(Math.sin(b.fase * 0.9) * 0.35, Math.cos(b.fase * 0.9) * 0.45, Math.sin(b.fase * 0.9) * 0.3);
+        if (c.userData.rueda) c.userData.rueda.rotation.x -= (b.velocidad * 1.4) * (dt || 0.016);
+        raiz.position.y = y + (tipo === 'kayak' ? 0.05 : tipo === 'pedales' ? 0.48 : 0.25) + ola;
+      }
+    }
+    /* luz delantera LED (implemento de seguridad): se enciende de noche o bajo lluvia */
+    const verFaro = this.seguridad?.has('luz_led') && (this.oscuro || this.lluvia) && !this.nadando && !this.parapente;
+    if (verFaro || this.faroLed) {
+      const fl = this.faroLed || (this.faroLed = crearFaroLed(this.escena));
+      fl.visible = !!verFaro;
+      if (fl.visible) { fl.position.set(x, y, -z); fl.rotation.set(0, -r, 0); }
+    }
     /* nadando: acostado boca abajo sobre el agua, la cabeza adelante */
     if (this.nadando) { raiz.rotation.x = -1.35; raiz.position.y = y + 0.2; }
     if (this.menosMovimiento) { this._escY = 1; raiz.scale.set(1, 1, 1); }

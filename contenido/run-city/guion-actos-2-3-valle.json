@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "juego": "Run City",
+  "descripcion": "Borrador de guion para Acto 2 «La vida en la ciudad» y Acto 3 «La Gran Vuelta al Valle» (Fase 4, § 7 de docs/PLAN-RUN-CITY.md). Español de Colombia, todo público, sin marcas ajenas ni nombres de IA.",
+  "lineas": [
+    {
+      "id": "f4_a2_01",
+      "acto": "acto2",
+      "personaje": "Editora de EMSAY",
+      "texto": "¡Listo el primer paso en el valle! La sede nueva de EMSAY arranca entregas hoy: pasa por el Edificio Inteligente del Río y sube hacia la zona universitaria."
+    },
+    {
+      "id": "f4_a2_02",
+      "acto": "acto2",
+      "personaje": "Señor Lugares",
+      "texto": "Qué buena vista junto a los Pies Descalzos. De aquí en adelante, cada página que repartes en el valle escribe tu propia edición."
+    },
+    {
+      "id": "f4_a2_03",
+      "acto": "acto2",
+      "personaje": "Editora de EMSAY",
+      "texto": "¡Primera ronda de la sede cumplida! Los estudiantes ya tienen la edición fresca en la mano."
+    },
+    {
+      "id": "f4_a2_04",
+      "acto": "acto2",
+      "personaje": "Gómez",
+      "texto": "En el valle el tráfico y las lomas exigen cuidarse de verdad. Abre el Garaje y cambia tus Hojas o Créditos por un implemento de seguridad: aquí sí se nota la diferencia."
+    },
+    {
+      "id": "f4_a2_05",
+      "acto": "acto2",
+      "personaje": "Gómez",
+      "texto": "¡Así es! Bien equipado se rueda más tranquilo. Ahora estrena ese equipo por una ciclorruta y nos vemos por el Estadio."
+    },
+    {
+      "id": "f4_a2_06",
+      "acto": "acto2",
+      "personaje": "Gómez",
+      "texto": "Llegaste impecable al Estadio Atanasio Girardot. Ya sabes cómo se mueve el occidente sobre dos ruedas."
+    },
+    {
+      "id": "f4_a2_07",
+      "acto": "acto2",
+      "personaje": "Rosalba",
+      "texto": "Para conocer de verdad las laderas hay que verlas desde el aire. Tómate un cable aéreo de El Transporte Público y luego atiende un encargo al paso en los barrios."
+    },
+    {
+      "id": "f4_a2_08",
+      "acto": "acto2",
+      "personaje": "Rosalba",
+      "texto": "¡Qué panorámica la de las cabinas! Desde arriba se entiende por qué este valle parece un solo barrio gigante."
+    },
+    {
+      "id": "f4_a2_09",
+      "acto": "acto2",
+      "personaje": "Rosalba",
+      "texto": "Puntual en el aire y puntual en la calle. Ya tienes el ritmo completo de la ciudad."
+    },
+    {
+      "id": "f4_a3_01",
+      "acto": "acto3",
+      "personaje": "Señor Lugares",
+      "texto": "Llegó la hora de subir al escalafón mayor de EMSAY: conecta los dos extremos del valle, desde Niquía en el norte hasta La Estrella en el sur."
+    },
+    {
+      "id": "f4_a3_02",
+      "acto": "acto3",
+      "personaje": "Señor Lugares",
+      "texto": "Niquía marcada en tu libreta. Ahora pon rumbo al sur: el río y la línea A te llevan directo hasta La Estrella."
+    },
+    {
+      "id": "f4_a3_03",
+      "acto": "acto3",
+      "personaje": "Editora de EMSAY",
+      "texto": "¡De norte a sur sin perder el compás! Ya tienes el rango para correr la Gran Vuelta al Valle."
+    },
+    {
+      "id": "f4_a3_04",
+      "acto": "acto3",
+      "personaje": "Señor Lugares",
+      "texto": "La Gran Vuelta al Valle: Poblado, Envigado, Sabaneta y regreso triunfal al Parque Berrío. Ve en tu vehículo favorito o combinando el sistema."
+    },
+    {
+      "id": "f4_a3_05",
+      "acto": "acto3",
+      "personaje": "Gómez",
+      "texto": "Pasando por Envigado a buen ritmo. Sigue hasta Sabaneta y remata en el Centro, que ya casi cierras la vuelta."
+    },
+    {
+      "id": "f4_a3_06",
+      "acto": "acto3",
+      "personaje": "Editora de EMSAY",
+      "texto": "¡Gran Vuelta al Valle completada! Eres Leyenda del Valle. Cuando quieras cambiar el asfalto por el agua, la flota acuática ya está lista en tu Garaje."
+    }
+  ]
+}
