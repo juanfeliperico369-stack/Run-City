@@ -2,6 +2,15 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 3-dic-2026 · 0.22.1 «Encargos táctiles y pistas 18/36 · 02/20» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
+- **Acceso táctil a encargos al paso en móvil (`juego/src/principal.js`):** botón `#z-encargo` (`b48`, `48 px` de alto, `0` desbordamiento) dentro del menú de **Pausa** cuando el jugador está libre (fuera de carrera, racha o paseo), que inicia (`📦 Encargo al paso (EMSAY)`) o cancela (`✕ Cancelar encargo · <título>`) un encargo de la Ruta 3 con un solo toque y sin recargar el HUD de juego.
+- **Pistas aéreas realistas en Rionegro y Olaya Herrera (`juego/src/mundo.js`, `0` llamadas de dibujo extra):**
+  - números de cabecera pintados sobre el asfalto según el rumbo magnético real (`18`/`36` en Rionegro y `02`/`20` en el Olaya Herrera, con `Y` interpolado a la pendiente del terreno para que nunca se recorten en el Olaya y formato compacto en la cabecera norte `18` de `34 m` en `V122_73`);
+  - luces verdes de umbral (`#4ade80`) y balizas de borde cada `60 m` (blancas en pista principal, ámbar en los `300 m` finales);
+  - recorte del eje discontinuo fuera de las zonas de umbral y numeración (nunca atraviesa los dígitos) y guarda de borde de sector (`enBorde`) para evitar falsas cabeceras en los cortes de `250 m` entre sectores.
+- **Qué se probó:** `juego/pruebas/todo.mjs --sin-navegador` (incluyendo nuevas aserciones de `_marcasAeropuerto` sobre los sectores reales `V122_59`, `V122_73`, `V122_60`, `V47_85` y `V49_95` y de `#z-encargo` en `sensacion-y-vuelo.mjs`), `pruebas/comentarios-tragados.mjs`, `pruebas/sintaxis-juego.mjs`, `pruebas/compatibilidad.mjs`, `herramientas/traer-motor.mjs --comprobar` y verificación visual en Chromium WebGL (`412 × 860`) de las 4 cabeceras (`36`, `18`, `02`, `20`) y del botón táctil de Pausa (`0` errores de consola).
+- **Qué falta:** unión de PR #83 (Eón, `20/20` en verde), PR #84 (`0.22.0`, `22/23` en verde, cerrando `recorrido-largo`) y este PR apilado (`0.22.1`); siguiente bloque: F4 (Actos 2–3, Guatapé y vehículos acuáticos). — **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**
+
 ## 3-dic-2026 · 0.22.0 «Cielo, sensación y vida en el valle» · Antigravity (Gemini · retoma el trabajo de Claude y prepara coordinación con ChatGPT 6.2 / Eón)
 - **Edificio Inteligente del Río (`inteligente_rio`, § 2c de `RELEVO-2DIC.md`):** ubicado sobre su huella real (`ed310e8ea3c4f4b`, `100,3 × 133,7 m`, `49 m` de alto, en `V54_101`, orientado hacia el Parque de los Pies Descalzos) mediante `herramientas/hitos-valle.mjs` (`10 edificios, 37 piezas, 3 mentores`). En `juego/src/mundo.js`, se corrigió que `this.piezasValle?.objetos[o.id]` se dibuje aunque la huella Overture no traiga `o.hito = true`, y `_pistasCargadas()` ahora revisa `revisionDatos` en vez de `datos.size`.
 - **Ruta 4 · La avioneta jugable y pruebas de cielo/agua (`jugador.js`, `aparcar.js`, `principal.js`):**
