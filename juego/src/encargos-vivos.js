@@ -95,9 +95,13 @@ export class EncargosVivos {
     }
     if (dist <= 18) {
       const pr = a.ficha.premio || {}, partes = [];
+      const bono = this.guardado?.seguridad?.includes('chaleco_reflectivo') ? 1.2 : 1;
       if (this.guardado) {
-        if (pr.paginas > 0) { this.guardado.paginas = (this.guardado.paginas || 0) + pr.paginas; partes.push('+' + pr.paginas + ' ▤'); }
-        if (this.enValle && pr.hojas > 0) { this.guardado.hojas = (this.guardado.hojas || 0) + pr.hojas; partes.push('+' + pr.hojas + ' ❦'); }
+        const pags = pr.paginas > 0 ? Math.round(pr.paginas * bono) : 0;
+        const hojs = this.enValle && pr.hojas > 0 ? Math.round(pr.hojas * bono) : 0;
+        if (pags > 0) { this.guardado.paginas = (this.guardado.paginas || 0) + pags; partes.push('+' + pags + ' ▤'); }
+        if (hojs > 0) { this.guardado.hojas = (this.guardado.hojas || 0) + hojs; partes.push('+' + hojs + ' ❦'); }
+        this.guardado.encargosHechos = (this.guardado.encargosHechos || 0) + 1;
         this.alGuardar();
       }
       this.completados++; this._espera = 15;
