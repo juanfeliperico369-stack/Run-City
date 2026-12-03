@@ -2,6 +2,15 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 3-dic-2026 · El tráfico cede el cruce · Eón
+
+- Se trajo el Motor City del PR #65, commit 8e8eec4, con `herramientas/traer-motor.mjs`.
+- El tráfico espera antes de reservar una intersección si el jugador ocupa la trayectoria de entrada o salida; respeta las alturas y continúa cuando se despeja.
+- Las pruebas del motor cubren espera, reanudación y distinto nivel. El motor aportado debe revisarse y unirse antes de integrar este cambio al juego.
+- Pendiente medir el comportamiento en juego y comprobar con navegador y controles reales. Los resultados de CI pertenecen a esta rama y no certifican el celular físico.
+
+— Eón
+
 ## 3-dic-2026 · 0.22.1 «Encargos táctiles y pistas 18/36 · 02/20» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
 - **Acceso táctil a encargos al paso en móvil (`juego/src/principal.js`):** botón `#z-encargo` (`b48`, `48 px` de alto, `0` desbordamiento) dentro del menú de **Pausa** cuando el jugador está libre (fuera de carrera, racha o paseo), que inicia (`📦 Encargo al paso (EMSAY)`) o cancela (`✕ Cancelar encargo · <título>`) un encargo de la Ruta 3 con un solo toque y sin recargar el HUD de juego.
 - **Pistas aéreas realistas en Rionegro y Olaya Herrera (`juego/src/mundo.js`, `0` llamadas de dibujo extra):**
