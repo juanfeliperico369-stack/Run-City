@@ -253,7 +253,7 @@ export class MundoOrbe {
       plano: conCorte(materialPlano({ emision: 0.3 }), false),
       planoFantasma: conCorte(Object.assign(materialPlano({ emision: 0.3 }), { transparent: true, depthWrite: false }), true)
     };
-    const mar = new THREE.Mesh(new THREE.PlaneGeometry(12000, 10000, 48, 40), materialAgua({ color: '#2b8fc6' }));
+    const mar = new THREE.Mesh(new THREE.PlaneGeometry(12000, 10000), materialAgua({ color: '#2b8fc6' }));
     mar.rotation.x = -Math.PI / 2; mar.position.set(1500, -0.05, -1000); mar.name = 'mar'; this.raiz.add(mar); this.mar = mar;
     this.rejObs = new Map(); this.rejCiclo = new Map(); this.rejPuente = new Map(); this.semaforos = []; this.aspas = [];
     this.decoradoHasta = Infinity; this.sombraHasta = Infinity;   /* los fija la calidad (principal.js) */

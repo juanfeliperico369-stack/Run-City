@@ -130,7 +130,7 @@ async function iniciar() {
   /* el valle: sin mar alrededor (el borde de la zona es tierra), sin el prólogo de Orbe y con su propio inicio (el Alto de Las Palmas) */
   const enValle = indice.tipo === 'valle', enGuatape = indice.tipo === 'embalse';
   if (enValle && mundo.mar) mundo.mar.visible = false;
-  if (enGuatape && mundo.mar) mundo.mar.position.set(2400, -0.05, -1850);
+  if (enGuatape && mundo.mar) { mundo.mar.geometry.dispose(); mundo.mar.geometry = new THREE.PlaneGeometry(5200, 4200, 52, 42); mundo.mar.position.set(2500, -0.05, -2000); }
   mundo.conMar = !enValle;
   const campoPos = MUNDOS[mundoId]?.campoPos || 'pos';   // cada mundo guarda su lugar (pos en Orbe, posValle en el valle, posGuatape en Guatapé)
   /* la llegada en avión (F3, ruta 2a, 1‑dic): sin un punto elegido, el viaje en avión aterriza en el aeropuerto de Rionegro, si el
