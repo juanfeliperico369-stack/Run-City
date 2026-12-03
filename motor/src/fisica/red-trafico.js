@@ -39,6 +39,16 @@ export class RedTrafico {
      if(a.terminado||a.i===a.ruta.length-1||frente.get(a.carril)!==a||a.s<this._parada(c,a)-EPS){this.solicitudes.delete(a.id);continue;}
      if(!this.solicitudes.has(a.id))this.solicitudes.set(a.id,this.tick);
    }
+   // Una reserva puede quedar ocupada después de otorgarse. Mientras el
+   // centro del carro no haya entrado en la transición, vuelve a esperar.
+   for(const [n,r] of this.reservas){
+     if(r.fase!=='entrada')continue;
+     const a=this.actores.find(actor=>actor.id===r.actor),c=this.red.carriles.get(r.entrada),d=this.red.carriles.get(r.salida);
+     if(a&&a.s<=c.largo-c.transicion_m&&!libre(n,a,c,d)){
+       this.reservas.delete(n);
+       this.solicitudes.set(a.id,this.tick);
+     }
+   }
    const candidatos=this.actores.filter(a=>this.solicitudes.has(a.id)).sort((a,b)=>this.solicitudes.get(a.id)-this.solicitudes.get(b.id)||a.id.localeCompare(b.id));
    for(const a of candidatos){
      const c=this.red.carriles.get(a.carril),d=this.red.carriles.get(a.ruta[a.i+1]),n=c.hasta;

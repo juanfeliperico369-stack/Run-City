@@ -14,10 +14,10 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
 ## 3-dic-2026 · El tráfico cede el cruce · Eón
 
-- Se trajo el Motor City del PR #65, commit 0e925d0, con `herramientas/traer-motor.mjs`.
+- Se trajo el Motor City del PR #65, commit 32c5216, con `herramientas/traer-motor.mjs`.
 - El tráfico espera antes de reservar una intersección si el jugador ocupa la trayectoria de entrada o salida; respeta las alturas y continúa cuando se despeja.
 - Las pruebas del motor cubren espera, reanudación y distinto nivel. El motor aportado debe revisarse y unirse antes de integrar este cambio al juego.
-- Pendiente medir el comportamiento en juego y comprobar con navegador y controles reales. Los resultados de CI pertenecen a esta rama y no certifican el celular físico.
+- La reserva vuelve a comprobarse antes de la transición si el jugador entra después. La prueba determinista cubre esa secuencia y la reanudación. Un banco sintético de un carro esperando midió 0,040 ms por paso en este entorno. Pendiente medir el comportamiento en juego y comprobar con navegador y controles reales. Los resultados de CI pertenecen a esta rama y no certifican el celular físico.
 
 — Eón
 
