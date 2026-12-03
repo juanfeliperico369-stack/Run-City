@@ -16,6 +16,7 @@ import { normalizarIndice } from '../../comun/sector-formato.js';
 import { Jugador, ACUATICOS } from '../src/jugador.js';
 import { Valle } from '../src/valle.js';
 import { EncargosVivos } from '../src/encargos-vivos.js';
+import { HITOS } from '../../comun/modelos/hitos.js';
 import * as G from '../src/guardado.js';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -178,6 +179,30 @@ for (const A of actos23.actos) {
   assert.equal(g.cablesUsados, 0);
   assert.equal(g.acto2.terminado, false);
   assert.equal(g.acto3.terminado, false);
+  assert.equal(g.posGuatape, null);
 }
 
-console.log('✓ Fase 4 (Actos 2–3, seguridad y flota acuática): Acto 1→2→3 encadenados, 3 implementos con efecto real (casco_pro, chaleco_reflectivo, luz_led) y 4 vehículos acuáticos (lancha, moto_agua, kayak, pedales)');
+/* 6. Guatapé y la Piedra del Peñol (80 sectores formato 2, embalse navegable, hitos 3D y red GPS) */
+{
+  const gInd = normalizarIndice(leer('mundo/guatape/ciudad/indice.json'));
+  assert.equal(gInd.tipo, 'embalse', 'Guatapé es tipo embalse');
+  assert.equal(gInd.sectores.length, 80, 'Guatapé trae 80 sectores (10 × 8)');
+  assert.ok(gInd.puertas.length >= 2, 'Guatapé trae puertas de regreso');
+  const txtInd = JSON.stringify(gInd);
+  for (const rx of PROHIBIDOS) assert.ok(!rx.test(txtInd), `Texto prohibido en índice de Guatapé: ${rx}`);
+  for (const s of gInd.sectores) {
+    const f = path.join(RAIZ, 'mundo/guatape/ciudad', s.url);
+    assert.ok(fs.existsSync(f), `falta sector de Guatapé ${s.url}`);
+    assert.ok(fs.statSync(f).size <= 200000, `sector de Guatapé pesado: ${s.url}`);
+  }
+  const redGps = leer('mundo/guatape/ciudad/red-gps.json');
+  assert.equal(redGps.version, 1);
+  assert.ok(redGps.hitos.some(h => h[0] === 'piedra_penol') && redGps.hitos.some(h => h[0] === 'muelle_guatape'), 'red-gps de Guatapé incluye La Piedra del Peñol y el Malecón');
+  assert.ok(redGps.vias.length >= 200, `red-gps de Guatapé trae vías reales (${redGps.vias.length})`);
+  const gPiedra = HITOS.piedra_penol(128, 104).geometria();
+  const gMuelle = HITOS.muelle_guatape(28, 18).geometria();
+  assert.ok(gPiedra.attributes.position.count > 300 && gPiedra.boundingBox.max.y > 120, 'La Piedra del Peñol tiene silueta monumental > 120 m');
+  assert.ok(gMuelle.attributes.position.count > 100, 'Malecón y Muelle de Guatapé esculpido');
+}
+
+console.log('✓ Fase 4 (Actos 2–3, seguridad, flota acuática y Guatapé): Acto 1→2→3, 3 implementos con efecto real, 4 embarcaciones y Guatapé (80 sectores + Piedra del Peñol)');

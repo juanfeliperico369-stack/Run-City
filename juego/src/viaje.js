@@ -14,16 +14,16 @@ const BUS = [[652, 286], [690, 318], [726, 352], [752, 376], [782, 396], [812, 4
 const curva = (a, c, b, t) => [(1 - t) * (1 - t) * a[0] + 2 * (1 - t) * t * c[0] + t * t * b[0], (1 - t) * (1 - t) * a[1] + 2 * (1 - t) * t * c[1] + t * t * b[1]];
 const polilinea = (pts, t) => { const L = []; let tot = 0; for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); L.push(l); tot += l; } let d = t * tot; for (let i = 0; i < L.length; i++) { if (d <= L[i]) { const f = d / L[i]; return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f]; } d -= L[i]; } return pts[pts.length - 1]; };
 
-export function verViaje({ modo = 'avion', haciaValle = true, destino = '' } = {}) {
+export function verViaje({ modo = 'avion', haciaValle = true, destino = '', tituloDestino = '' } = {}) {
   return new Promise(resolve => {
     const capa = document.createElement('div'); capa.id = 'viaje'; capa.setAttribute('role', 'dialog'); capa.setAttribute('aria-label', 'El viaje');
     capa.innerHTML = '<canvas></canvas><div class="viaje-texto"><b></b><span></span><i><em></em></i></div><button class="b48" id="viaje-saltar">Saltar ▸</button>';
     document.body.append(capa);
     const c = capa.querySelector('canvas'), ctx = c.getContext('2d'), barra = capa.querySelector('em');
     const avion = modo !== 'barco', DUR = avion ? 6 : 7.5;
-    capa.querySelector('b').textContent = (avion ? '✈ ' : '⛴ ') + (haciaValle ? 'Orbe → Valle de Aburrá' : 'Valle de Aburrá → Orbe');
-    capa.querySelector('span').textContent = (avion ? (haciaValle ? 'En avión hasta el aeropuerto José María Córdova, en Rionegro' : 'En avión desde Rionegro hasta el aeropuerto de Orbe')
-      : (haciaValle ? 'En barco hasta Necoclí y en bus por la vía al mar hasta el valle' : 'En bus por la vía al mar hasta Necoclí y en barco hasta Orbe')) + (destino ? ' · llegas a ' + destino : '');
+    capa.querySelector('b').textContent = (avion ? '✈ ' : '⛴ ') + (tituloDestino || (haciaValle ? 'Orbe → Valle de Aburrá' : 'Valle de Aburrá → Orbe'));
+    capa.querySelector('span').textContent = (avion ? (haciaValle ? 'En avión hasta el oriente antioqueño y la pista de Rionegro' : 'En avión desde Rionegro hasta el aeropuerto de Orbe')
+      : (haciaValle ? 'En barco hasta Necoclí y por carretera hasta Antioquia' : 'Por carretera hasta Necoclí y en barco hasta Orbe')) + (destino ? ' · llegas a ' + destino : '');
     const dpr = Math.min(2, devicePixelRatio || 1);
     let fin = false, t0 = performance.now();
     const terminar = () => { if (fin) return; fin = true; capa.remove(); removeEventListener('resize', tam); resolve(); };

@@ -138,7 +138,7 @@ for(let i=0;i<S.length;i+=12){const lote=await Promise.all(S.slice(i,i+12).map(a
   if(valle){ctx.fillStyle=C.tierra;ctx.fillRect(0,0,w,h);}
   else{const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,C.mar[0]);g.addColorStop(1,C.mar[1]);ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
    const costa=W.indice.costa;if(costa?.length){camino(costa,true);ctx.fillStyle=C.tierra;ctx.fill();ctx.strokeStyle=C.orilla;ctx.lineWidth=3*dpr;ctx.stroke();}}
-  for(const b of W.barrios){if(!caja(b,b.poligono))continue;camino(b.poligono,true);ctx.fillStyle=C.barrios[b.tinte];ctx.fill();ctx.strokeStyle=C.barrioBorde;ctx.lineWidth=1*dpr;ctx.stroke();}
+  for(const b of W.barrios){if(!caja(b,b.poligono))continue;if(W.indice.tipo==='embalse'&&/^embalse_/.test(b.id))continue;camino(b.poligono,true);ctx.fillStyle=C.barrios[b.tinte];ctx.fill();ctx.strokeStyle=C.barrioBorde;ctx.lineWidth=1*dpr;ctx.stroke();}
   const parques=W.red?W.parques:aqui?this.capas.parques:[];
   for(const p of parques){if(!caja(p,p))continue;camino(p,true);ctx.fillStyle=C.parque;ctx.fill();ctx.strokeStyle=C.parqueBorde;ctx.lineWidth=1*dpr;ctx.stroke();}
   const agua=W.red?W.agua:aqui?this.capas.agua:[];
