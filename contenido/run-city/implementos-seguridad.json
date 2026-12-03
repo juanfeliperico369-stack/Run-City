@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "juego": "Run City",
+  "descripcion": "Fase 4 (§ 7 y R13 de docs/PLAN-RUN-CITY.md): implementos de seguridad que se compran con Hojas y Créditos y tienen efecto real en el juego, más los 4 vehículos acuáticos para el agua y Guatapé (sin tocar el catálogo de 17 vehículos terrestres de Run Scooter). Español de Colombia, todo público, sin marcas ajenas.",
+  "seguridad": [
+    {
+      "id": "casco_pro",
+      "nombre": "Casco certificado EMSAY",
+      "moneda": "hojas",
+      "precio": 15,
+      "color": "#0e6378",
+      "beneficio": "Amortigua golpes duros y reduce a menos de la mitad el tiempo de caída.",
+      "efecto": { "factorCaida": 0.45 }
+    },
+    {
+      "id": "chaleco_reflectivo",
+      "nombre": "Chaleco reflectivo del valle",
+      "moneda": "creditos",
+      "precio": 10,
+      "color": "#f4d35e",
+      "beneficio": "Aumenta la visibilidad vial y suma +20 % de premio en encargos al paso.",
+      "efecto": { "bonoEncargo": 1.2 }
+    },
+    {
+      "id": "luz_led",
+      "nombre": "Luz delantera LED",
+      "moneda": "hojas",
+      "precio": 20,
+      "color": "#fff3b0",
+      "beneficio": "Enciende haz frontal de noche o llovizna y da +12 % de agarre con lluvia.",
+      "efecto": { "faro": true, "agarreLluvia": 1.12 }
+    }
+  ],
+  "acuaticos": [
+    {
+      "id": "lancha",
+      "nombre": "Lancha ligera EMSAY",
+      "color": "#1f6fa8",
+      "velocidad_m_s": 16,
+      "velocidad_paseo_m_s": 12,
+      "manejo": 1.3,
+      "ventaja": "Equilibrada y estable para cruzar bahías y embalses."
+    },
+    {
+      "id": "moto_agua",
+      "nombre": "Moto de agua del embalse",
+      "color": "#e76f51",
+      "velocidad_m_s": 20,
+      "velocidad_paseo_m_s": 14.5,
+      "manejo": 1.85,
+      "ventaja": "Rápida y ágil en curvas cerradas entre boyas."
+    },
+    {
+      "id": "kayak",
+      "nombre": "Kayak de travesía",
+      "color": "#e9b949",
+      "velocidad_m_s": 11.5,
+      "velocidad_paseo_m_s": 8.5,
+      "manejo": 1.65,
+      "ventaja": "Silencioso y preciso para explorar calas y orillas."
+    },
+    {
+      "id": "pedales",
+      "nombre": "Bote de pedales zócalo",
+      "color": "#2a9d8f",
+      "velocidad_m_s": 8.5,
+      "velocidad_paseo_m_s": 6.5,
+      "manejo": 1.25,
+      "ventaja": "Paseo tranquilo con toldo para mirar el paisaje del agua."
+    }
+  ]
+}

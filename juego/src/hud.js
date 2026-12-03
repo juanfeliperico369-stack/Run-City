@@ -89,26 +89,44 @@ export class Hud {
   get panelAbierto() { return !$('panel').hidden; }
   /* vestuario (opcional): { items: [{ id, nombre, cat, color, precio }], estrellas, comprados, puestos, alComprar(id), alPoner(id) }:
      el vestuario de prestigio de Orbe, que se paga con estrellas (decisión del autor del 28‑nov) */
-  garaje(catalogo, estado, alElegir, vestuario = null) {
+  garaje(catalogo, estado, alElegir, vestuario = null, extras = null) {
     const CAT = { casco: 'casco', ropa: 'ropa', pintura: 'pintura', piel: 'piel', pelo: 'pelo' };
     const prest = vestuario && vestuario.items.length ? '<div class="prestigio"><h3>★ Vestuario de prestigio · tienes ' + fmt(vestuario.estrellas) + ' estrellas</h3><p class="d">Las estrellas se ganan con logros en Orbe (páginas perdidas, pistas, misiones, rachas y carreras) y solo se gastan aquí.</p><div class="lista">' + vestuario.items.map(it => {
       const tiene = vestuario.comprados.includes(it.id), puesto = vestuario.puestos.includes(it.id);
       const boton = puesto ? '<button class="b48" disabled>Puesto</button>' : tiene ? `<button class="b48" data-poner="${it.id}">Poner</button>` : `<button class="b48 primario" data-comprar="${it.id}"${vestuario.estrellas < it.precio ? ' disabled' : ''}>★ ${it.precio}</button>`;
       return `<div class="ficha"><span class="t"><i class="muestra" style="background:${esc(it.color || '#ccc')}"></i>${esc(it.nombre)}</span>${boton}<span class="d">${CAT[it.cat] || it.cat}${tiene ? ' · tuyo' : ''}</span></div>`;
     }).join('') + '</div></div>' : '';
-    const html = '<p class="d">Elige cómo recorrer Orbe. Todos los vehículos están disponibles para probar sus controles en esta edición; los precios en páginas son de referencia.</p><div class="lista">' + catalogo.vehiculos.map(v => {
+    const seg = extras?.seguridad && extras.seguridad.items?.length ? '<div class="prestigio"><h3>🛡 Implementos de seguridad · ' + fmt(extras.seguridad.hojas) + ' ❦ · ' + fmt(extras.seguridad.creditos) + ' ◈</h3><p class="d">Se compran con Hojas de Las Bicis o Créditos de El Transporte Público y funcionan de verdad al rodar.</p><div class="lista">' + extras.seguridad.items.map(it => {
+      const tiene = extras.seguridad.comprados.includes(it.id);
+      const saldo = it.moneda === 'creditos' ? extras.seguridad.creditos : extras.seguridad.hojas;
+      const signo = it.moneda === 'creditos' ? '◈' : '❦';
+      const boton = tiene ? '<button class="b48" disabled>✓ Equipado</button>' : `<button class="b48 primario" data-seg="${it.id}"${saldo < it.precio ? ' disabled' : ''}>${signo} ${it.precio}</button>`;
+      return `<div class="ficha${tiene ? ' actual' : ''}"><span class="t"><i class="muestra" style="background:${esc(it.color || '#0e6378')}"></i>${esc(it.nombre)}</span>${boton}<span class="d">${esc(it.beneficio)}</span></div>`;
+    }).join('') + '</div></div>' : '';
+    const acu = extras?.acuaticos && extras.acuaticos.items?.length ? '<div class="prestigio"><h3>🚤 Flota acuática · agua y Guatapé</h3><p class="d">Elige qué embarcación usarás al tocar 🚤 en el agua (sin cambiar tus 17 vehículos terrestres).</p><div class="lista">' + extras.acuaticos.items.map(it => {
+      const actual = extras.acuaticos.actual === it.id;
+      const vel = Math.round((it.velocidad_m_s || 12) * 3.6) + ' km/h';
+      return `<div class="ficha${actual ? ' actual' : ''}"><span class="t"><i class="muestra" style="background:${esc(it.color || '#1f6fa8')}"></i>${esc(it.nombre)}</span><button class="b48${actual ? ' primario' : ''}" data-aq="${it.id}">${actual ? 'En uso' : 'Elegir'}</button><span class="d">${esc(it.ventaja)} · ${vel}</span></div>`;
+    }).join('') + '</div></div>' : '';
+    const html = '<p class="d">Elige cómo recorrer la ciudad. Todos los vehículos están disponibles para probar sus controles en esta edición; los precios en páginas son de referencia.</p><div class="lista">' + catalogo.vehiculos.map(v => {
       const vel = typeof v.mundo_abierto.velocidad_m_s === 'number' ? Math.round(v.mundo_abierto.velocidad_m_s * 3.6) + ' km/h' : 'camina 13 · corre 25 km/h';
       /* las barras: la velocidad en el mundo abierto (sobre 25 m/s) y el manejo de la carrera (sobre 1,3) */
       const vm = typeof v.mundo_abierto.velocidad_m_s === 'number' ? v.mundo_abierto.velocidad_m_s : 7, pv = Math.round(100 * Math.min(1, vm / 25)), pm = Math.round(100 * Math.min(1, (v.carrera.manejo || 1) / 1.3));
       const actual = estado.vehiculo === v.id;
       return `<div class="ficha${actual ? ' actual' : ''}"><span class="t">${esc(v.nombre)}</span><button class="b48${actual ? ' primario' : ''}" data-v="${v.id}">${actual ? 'En uso' : 'Usar'}</button><span class="d">${esc(v.ventaja)} · ${vel} · ${v.precio ? fmt(v.precio) + ' páginas' : 'gratis'}</span><span class="barras-v">Velocidad<i style="--p:${pv}%"></i>Manejo<i style="--p:${pm}%"></i></span></div>`;
-    }).join('') + '</div>' + prest;
+    }).join('') + '</div>' + seg + acu + prest;
     const cuerpo = this.abrirPanel('Garaje · 17 vehículos', html);
     cuerpo.querySelectorAll('button[data-v]').forEach(b => b.addEventListener('click', () => { alElegir(b.dataset.v); this.cerrarPanel(); }));
+    const refrescarTodo = () => { const f = this.alCerrarPanel; this.alCerrarPanel = null; this.cerrarPanel(); this.garaje(catalogo, estado, alElegir, vestuario ? vestuario.refrescar() : null, extras ? extras.refrescar() : null); this.alCerrarPanel = f; };
     if (vestuario) {
-      const otraVez = () => { const f = this.alCerrarPanel; this.alCerrarPanel = null; this.cerrarPanel(); this.garaje(catalogo, estado, alElegir, vestuario.refrescar()); this.alCerrarPanel = f; };
-      cuerpo.querySelectorAll('button[data-comprar]').forEach(b => b.addEventListener('click', () => { if (vestuario.alComprar(b.dataset.comprar)) otraVez(); }));
-      cuerpo.querySelectorAll('button[data-poner]').forEach(b => b.addEventListener('click', () => { vestuario.alPoner(b.dataset.poner); otraVez(); }));
+      cuerpo.querySelectorAll('button[data-comprar]').forEach(b => b.addEventListener('click', () => { if (vestuario.alComprar(b.dataset.comprar)) refrescarTodo(); }));
+      cuerpo.querySelectorAll('button[data-poner]').forEach(b => b.addEventListener('click', () => { vestuario.alPoner(b.dataset.poner); refrescarTodo(); }));
+    }
+    if (extras?.seguridad) {
+      cuerpo.querySelectorAll('button[data-seg]').forEach(b => b.addEventListener('click', () => { if (extras.seguridad.alComprar(b.dataset.seg)) refrescarTodo(); }));
+    }
+    if (extras?.acuaticos) {
+      cuerpo.querySelectorAll('button[data-aq]').forEach(b => b.addEventListener('click', () => { extras.acuaticos.alElegir(b.dataset.aq); refrescarTodo(); }));
     }
   }
   /* la historia: el prólogo como la ruta de reparto (una línea de ciclovía con una parada por misión: hecha, en curso o

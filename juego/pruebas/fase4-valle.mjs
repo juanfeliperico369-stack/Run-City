@@ -1,0 +1,183 @@
+#!/usr/bin/env node
+/* Run City · prueba rápida (sin navegador) de la Fase 4 (§ 7 y R13 de docs/PLAN-RUN-CITY.md):
+   1. Contenido JSON (implementos-seguridad.json, actos-2-3-valle.json, guion-actos-2-3-valle.json): cero marcas ajenas,
+      cero nombres de IA, todas las líneas de guion y estaciones reales del valle existen.
+   2. Progresión completa Acto 1 -> Acto 2 -> Acto 3 en Valle (incluyendo pasos de implemento, cable y encargo al paso).
+   3. Efectos reales de los 3 implementos de seguridad (casco_pro amortigua caída, luz_led enciende faro y da +12 % agarre
+      con lluvia, chaleco_reflectivo suma +20 % en encargos al paso).
+   4. Los 4 vehículos acuáticos (lancha, moto_agua, kayak, pedales) con velocidades, modelos 3D exclusivos y animaciones.
+   5. Migración limpia de guardado viejo en guardado.js. */
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
+import * as THREE from '../../comun/three.js';
+import { normalizarIndice } from '../../comun/sector-formato.js';
+import { Jugador, ACUATICOS } from '../src/jugador.js';
+import { Valle } from '../src/valle.js';
+import { EncargosVivos } from '../src/encargos-vivos.js';
+import * as G from '../src/guardado.js';
+
+const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const leer = rel => JSON.parse(fs.readFileSync(path.join(RAIZ, rel), 'utf8'));
+
+const cfgSeg = leer('contenido/run-city/implementos-seguridad.json');
+const actos23 = leer('contenido/run-city/actos-2-3-valle.json');
+const guion23 = leer('contenido/run-city/guion-actos-2-3-valle.json');
+const acto1 = leer('contenido/run-city/acto1-llegada.json');
+const vehiculos = leer('contenido/run-city/vehiculos.json');
+const vidaCiudad = leer('contenido/run-city/vida-ciudad.json');
+const indice = normalizarIndice(leer('mundo/valle/ciudad/indice.json'));
+
+/* 1. Contenido limpio: cero marcas ajenas y cero nombres de IA */
+const PROHIBIDOS = [
+  /\bencicla\b/i, /\bmetro de medell[ií]n\b/i, /\bcoltejer\b/i, /\bbancolombia\b/i, /\b[eé]xito\b/i, /\brappi\b/i, /\buber\b/i,
+  /\bclaude\b/i, /\bgemini\b/i, /\bcodex\b/i, /\bantigravity\b/i, /\bopenai\b/i, /\banthropic\b/i, /\bchatgpt\b/i
+];
+for (const [nombre, obj] of [['implementos-seguridad', cfgSeg], ['actos-2-3-valle', actos23], ['guion-actos-2-3-valle', guion23]]) {
+  const txt = JSON.stringify(obj);
+  for (const rx of PROHIBIDOS) assert.ok(!rx.test(txt), `Texto prohibido en ${nombre}: ${rx}`);
+}
+assert.equal(vehiculos.vehiculos.length, 17, 'el catálogo de 17 vehículos terrestres sigue intacto');
+assert.equal(cfgSeg.seguridad.length, 3, '3 implementos de seguridad');
+assert.equal(cfgSeg.acuaticos.length, 4, '4 vehículos acuáticos');
+
+const idsGuion = new Set(guion23.lineas.map(l => l.id));
+const nombresEst = new Set((indice.estaciones || []).map(e => e.nombre));
+for (const A of actos23.actos) {
+  for (const m of A.misiones) {
+    for (const id of [...(m.al_empezar || []), ...(m.al_terminar || [])]) assert.ok(idsGuion.has(id), `falta línea ${id} en guion-actos-2-3-valle.json`);
+  }
+  for (const s of A.pasos) {
+    for (const id of (s.al_cumplir || [])) assert.ok(idsGuion.has(id), `falta línea ${id} en paso ${s.id}`);
+    if (s.tipo === 'estacion_destino') assert.ok(nombresEst.has(s.estacion), `estación inexistente en índice del valle: ${s.estacion}`);
+  }
+}
+
+/* 2. Progresión encadenada Acto 1 -> Acto 2 -> Acto 3 */
+{
+  const avisos = [], dialogos = [];
+  const hud = { avisar: t => avisos.push(t), hablar: ls => dialogos.push(...ls), mision: () => {} };
+  const guardado = G.cargar({ getItem: () => null, setItem: () => {} });
+  guardado.acto1.v = acto1.version; guardado.acto1.terminado = true; guardado.acto1.paso = acto1.pasos.length;
+  const valle = new Valle({ indice, guardado, hud, lineas: guion23.lineas, acto: acto1, actos: actos23.actos });
+  const estDe = nombre => valle.estaciones.find(e => e.nombre === nombre);
+  const M = indice.marco;
+  const aXZ = d => [(d.lon - M.origen[0]) * M.escala_m_por_grado[0], (d.lat - M.origen[1]) * M.escala_m_por_grado[1]];
+
+  /* Acto 2 arranca automáticamente tras terminar Acto 1 */
+  valle.cuadro({ x: 0, z: 0, rumbo: 0, velocidad: 0, enSuelo: true }, 'foot', 0.1);
+  assert.equal(valle.estado().acto.actoId, 'acto2', 'al terminar Acto 1 pasa al Acto 2');
+  assert.equal(valle.estado().acto.id, 'sede_rio');
+
+  /* M-10: llegar al Edificio Inteligente del Río y a la estación Universidad */
+  const [rx, rz] = aXZ(actos23.actos[0].pasos[0].donde);
+  valle.cuadro({ x: rx, z: rz, rumbo: 0, velocidad: 0, enSuelo: true }, 'foot', 0.1);
+  assert.equal(valle.estado().acto.id, 'ruta_universidad');
+  valle.llegarA(estDe('Universidad'));
+  valle.cuadro({ x: rx, z: rz, rumbo: 0, velocidad: 0, enSuelo: true }, 'foot', 0.1);
+  assert.equal(valle.estado().acto.id, 'primer_implemento');
+
+  /* M-11: equipar primer implemento, rodar 150 m en carrera y llegar al Estadio */
+  guardado.seguridad.push('casco_pro');
+  valle.cuadro({ x: rx, z: rz, rumbo: 0, velocidad: 0, enSuelo: true }, 'bike', 0.1);
+  assert.equal(valle.estado().acto.id, 'carrera_valle');
+  valle.cuadro({ x: rx, z: rz, rumbo: 0, velocidad: 10, enSuelo: true }, 'bike', 0.1, { distancia: 160 });
+  assert.equal(valle.estado().acto.id, 'visita_estadio');
+  const [ex, ez] = aXZ(actos23.actos[0].pasos[4].donde);
+  valle.cuadro({ x: ex, z: ez, rumbo: 0, velocidad: 0, enSuelo: true }, 'bike', 0.1);
+  assert.equal(valle.estado().acto.id, 'viaje_cable');
+
+  /* M-12: viaje en cable aéreo + encargo al paso */
+  valle.llegarA({ nombre: 'Santo Domingo', linea: 'K', orden: 3, cable: true, posicion: [0, 0] });
+  valle.cuadro({ x: ex, z: ez, rumbo: 0, velocidad: 0, enSuelo: true }, 'foot', 0.1);
+  assert.equal(valle.estado().acto.id, 'encargo_barrio');
+  guardado.encargosHechos = 1;
+  valle.cuadro({ x: ex, z: ez, rumbo: 0, velocidad: 0, enSuelo: true }, 'foot', 0.1);
+
+  /* Acto 2 completo -> transiciona automáticamente a Acto 3 */
+  assert.equal(guardado.acto2.terminado, true, 'Acto 2 completado');
+  assert.equal(valle.estado().acto.actoId, 'acto3', 'arranca Acto 3 automáticamente');
+  assert.equal(valle.estado().acto.id, 'extremo_norte');
+
+  /* Acto 3: Niquía -> La Estrella -> Poblado -> Envigado -> Sabaneta -> Parque Berrío */
+  for (const estNombre of ['Niquía', 'La Estrella', 'Poblado', 'Envigado', 'Sabaneta']) {
+    valle.llegarA(estDe(estNombre));
+    valle.cuadro({ x: ex, z: ez, rumbo: 0, velocidad: 0, enSuelo: true }, 'foot', 0.1);
+  }
+  assert.equal(valle.estado().acto.id, 'meta_berrio');
+  const [bx, bz] = aXZ(actos23.actos[1].pasos[5].donde);
+  valle.cuadro({ x: bx, z: bz, rumbo: 0, velocidad: 0, enSuelo: true }, 'foot', 0.1);
+  assert.equal(guardado.acto3.terminado, true, 'Acto 3 completado');
+  assert.deepEqual(valle.estado().actosTerminados, ['acto1', 'acto2', 'acto3']);
+  assert.ok(guardado.paginas >= 510 && guardado.hojas >= 65 && guardado.creditos >= 45, 'premios acumulados de Actos 2 y 3');
+}
+
+/* 3. Efectos reales de los 3 implementos de seguridad */
+{
+  const M = { datos: new Map(), rejObs: new Map(), idSector: () => 'S0', *_cerca() {}, superficie: () => ({ h: 0, puente: false }), agua: () => false, nivelAgua: () => 0, resolver: (x, z) => [x, z] };
+  /* casco_pro reduce caída dura a <= 0.45 */
+  const J1 = new Jugador({ escena: new THREE.Scene(), mundo: M, vehiculos, x: 0, z: 0, rumbo: 0 });
+  J1.cambiarVehiculo('bike'); J1.aplicarSeguridad(['casco_pro']);
+  J1.e.y = 14; J1.e.enSuelo = false; J1.e.vy = -16;
+  for (let i = 0; i < 60 && !J1.e.enSuelo; i++) J1.paso(1 / 60, { mx: 0, my: 0, correr: false, saltar: false, freno: false }, 0);
+  assert.ok(J1.e.caida > 0 && J1.e.caida <= 0.46, `casco_pro amortigua caída (${J1.e.caida.toFixed(2)})`);
+
+  /* luz_led da +12 % agarre en lluvia y enciende el haz de noche */
+  const manejoBase = J1.perfil().manejo;
+  J1.lluvia = true; J1.aplicarSeguridad(['luz_led']);
+  const manejoLed = J1.perfil().manejo;
+  assert.ok(manejoLed > manejoBase * 1.11, `luz_led mejora manejo bajo lluvia (${manejoLed.toFixed(2)} vs ${manejoBase.toFixed(2)})`);
+  J1.oscuro = true; J1.dibujar(1, 1 / 60);
+  assert.equal(J1.faroLed?.visible, true, 'luz_led enciende faro frontal de noche');
+  J1.oscuro = false; J1.lluvia = false; J1.dibujar(1, 1 / 60);
+  assert.equal(J1.faroLed?.visible, false, 'luz_led se apaga de día despejado');
+
+  /* chaleco_reflectivo da +20 % en encargos al paso y suma encargosHechos */
+  const nodos = new Map([['n1', { id: 'n1', posicion: [240, 0] }]]);
+  const mundoEnc = { nodos, agua: () => false, superficie: () => ({ h: 0 }) };
+  const gSin = { paginas: 0, hojas: 0, seguridad: [] }, gCon = { paginas: 0, hojas: 0, seguridad: ['chaleco_reflectivo'] };
+  const hudStub = { avisar: () => {}, hablar: () => {}, mision: () => {} };
+  const eSin = new EncargosVivos({ datos: vidaCiudad, escena: new THREE.Scene(), mundo: mundoEnc, hud: hudStub, guardado: gSin, enValle: true });
+  const eCon = new EncargosVivos({ datos: vidaCiudad, escena: new THREE.Scene(), mundo: mundoEnc, hud: hudStub, guardado: gCon, enValle: true });
+  const a1 = eSin.iniciar({ x: 0, z: 0 }); eSin.paso(0.1, { x: a1.destino[0], z: a1.destino[1], rumbo: 0 }, false);
+  const a2 = eCon.iniciar({ x: 0, z: 0 }); eCon.paso(0.1, { x: a2.destino[0], z: a2.destino[1], rumbo: 0 }, false);
+  assert.ok(gCon.paginas > gSin.paginas, `chaleco_reflectivo da bono en encargos (${gCon.paginas} > ${gSin.paginas})`);
+  assert.equal(gCon.encargosHechos, 1, 'incrementa encargosHechos al completar');
+}
+
+/* 4. Los 4 vehículos acuáticos (lancha, moto_agua, kayak, pedales) */
+{
+  const escena = new THREE.Scene();
+  const M = { datos: new Map(), rejObs: new Map(), idSector: () => 'S0', *_cerca() {}, superficie: () => ({ h: -2, puente: false }), agua: () => true, nivelAgua: () => 0, resolver: (x, z) => [x, z] };
+  const J = new Jugador({ escena, mundo: M, vehiculos, x: 0, z: 0, rumbo: 0 });
+  J.lancha = true; J.correr = true;
+  const vels = {};
+  for (const tipo of Object.keys(ACUATICOS)) {
+    J.elegirAcuatico(tipo);
+    vels[tipo] = J.perfil().velocidadMax;
+    J.e.velocidad = vels[tipo] * 0.7; J.e.fase += 1;
+    J.dibujar(1, 1 / 30);
+    const visibles = Object.entries(J.embarcaciones).filter(([, m]) => m.visible).map(([k]) => k);
+    assert.deepEqual(visibles, [tipo], `solo se muestra la embarcación activa (${tipo})`);
+  }
+  assert.ok(vels.moto_agua > vels.lancha && vels.lancha > vels.kayak && vels.kayak > vels.pedales, 'jerarquía real de velocidades acuáticas');
+  assert.ok(J.embarcaciones.kayak.userData.pala && J.embarcaciones.pedales.userData.rueda, 'kayak tiene pala animada y bote de pedales tiene rueda giratoria');
+  /* al bajarse, todas las embarcaciones quedan ocultas */
+  J.lancha = false; J.dibujar(1, 1 / 30);
+  assert.equal(Object.values(J.embarcaciones).some(m => m.visible), false, 'al salir del agua oculta todas las embarcaciones');
+}
+
+/* 5. Migración limpia de guardado viejo */
+{
+  const viejo = JSON.stringify({ v: 1, paginas: 120, hojas: 18, creditos: 9, acto1: { v: 2, paso: 13, terminado: true } });
+  const g = G.cargar({ getItem: () => viejo, setItem: () => {} });
+  assert.deepEqual(g.seguridad, []);
+  assert.equal(g.acuatico, 'lancha');
+  assert.equal(g.encargosHechos, 0);
+  assert.equal(g.cablesUsados, 0);
+  assert.equal(g.acto2.terminado, false);
+  assert.equal(g.acto3.terminado, false);
+}
+
+console.log('✓ Fase 4 (Actos 2–3, seguridad y flota acuática): Acto 1→2→3 encadenados, 3 implementos con efecto real (casco_pro, chaleco_reflectivo, luz_led) y 4 vehículos acuáticos (lancha, moto_agua, kayak, pedales)');
