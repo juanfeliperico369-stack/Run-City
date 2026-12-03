@@ -77,7 +77,25 @@ export function pasoProtegidoJugador(sim,dt,jugador,opciones={}){
  const previo=sim.estado();
  const ocupados=new Map(previo.actores.map(a=>{const b=cuerpoVehiculo(a);return [a.id,{antes:b,despues:b}];}));
  const anterior=opciones.autorizarPaso??(()=>true);
- return sim.paso(dt,{...opciones,autorizarPaso:(a,b,c)=>{
+ const libreAnterior=opciones.libre??(()=>true);
+ return sim.paso(dt,{...opciones,libre:(n,a,entrada,salida)=>{
+   if(!libreAnterior(n,a,entrada,salida))return false;
+   // Revisar el recorrido por el cruce antes de reservarlo. Se muestrea la
+   // transición para respetar la curva, el ancho del carro y las alturas.
+   const trayectos=[[entrada,sim._parada(entrada,a),entrada.largo],
+     [salida,0,sim._salida(salida,a)]];
+   for(const [c,inicio,fin] of trayectos){
+     const pasos=Math.max(1,Math.ceil((fin-inicio)/.5));
+     let anterior=cuerpoVehiculo({...a,...muestraVial(c,inicio)});
+     if(choqueRelativo(anterior,anterior,jugador,jugador))return false;
+     for(let i=1;i<=pasos;i++){
+       const siguiente=cuerpoVehiculo({...a,...muestraVial(c,inicio+(fin-inicio)*i/pasos)});
+       if(choqueRelativo(anterior,siguiente,jugador,jugador))return false;
+       anterior=siguiente;
+     }
+   }
+   return true;
+ },autorizarPaso:(a,b,c)=>{
    if(!anterior(a,b,c))return false;
    const p=cuerpoVehiculo({...a,...muestraVial(c,a.s)}),q=cuerpoVehiculo({...b,...muestraVial(c,b.s)});
    if(choqueRelativo(p,q,jugador,jugador))return false;
