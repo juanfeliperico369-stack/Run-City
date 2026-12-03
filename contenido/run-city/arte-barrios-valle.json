@@ -1,7 +1,7 @@
 {
   "version": 1,
   "fase": "F3",
-  "descripcion": "Dirección de arte G-4 por barrio del Valle de Aburrá (los 26 barrios oficiales del craqueo del Centro + Corredor de Oriente / Las Palmas), con mapeo directo a zonas.json, paletas paisas verificadas, familias de fachada, arbolado e hitos 3D de comun/modelos/hitos.js. Cero marcas ajenas.",
+  "descripcion": "Dirección de arte G-4 por barrio del Valle de Aburrá (46 barrios oficiales: los 26 del craqueo del Centro + los 20 de la bajada por Las Palmas, El Poblado, San Diego y El Volador), con mapeo directo a zonas.json, paletas paisas verificadas, 8 familias de fachada, perfil DEM de Las Palmas e hitos 3D de comun/modelos/hitos.js y comun/modelos/hitos-valle.js. Cero marcas ajenas.",
   "marco_valle_canonico": {
     "lon0": -75.70,
     "lat0": 6.015,
@@ -11,6 +11,21 @@
     "formato_id": "V<col>_<fila>",
     "limites_centro_m": [13250, 25000, 16000, 27000],
     "nota": "Convención oficial F3 (docs/peticiones/2026-11-29-f3-el-valle.md § 3, mundo/valle/ciudad/indice.json)."
+  },
+  "perfil_dem_las_palmas": {
+    "fuente": "Cotejo DEM SRTM / OSM sobre el corredor real de Las Palmas y el Motor del Valle (valle.bin).",
+    "tramos_las_palmas": 345,
+    "altitud_alto_m": 2523,
+    "altitud_cumbre_vial_m": 2606,
+    "altitud_san_diego_m": 1484,
+    "caida_real_m": 1039,
+    "pendiente_mediana_pct": 6.25,
+    "pendiente_p90_pct": 17.48,
+    "ancho_calzada_m_rango": [9.5, 24.5],
+    "sector_alto": "V77_66",
+    "sector_mirador": "V64_86",
+    "sector_castropol": "V59_91",
+    "sector_san_diego": "V57_97"
   },
   "calibracion_alturas_estimadas": {
     "nota": "Cotejo G-F3-1 para el 97 % de edificios con altura_fuente=estimada en mundo/valle/ciudad/ (7 270 de 7 502 edificios).",
@@ -84,6 +99,14 @@
       "detalles": "Bosque altoandino, taludes de roca granítica, miradores de madera y piedra con barandas coral/oro y neblina de altura.",
       "arboles": [["pino_patula", 5], ["eucalipto", 3], ["yarumo", 2]],
       "paso_mobiliario_m": 40
+    },
+    "ladera_poblado": {
+      "nombre": "Ladera verde de El Poblado y quebradas arboladas",
+      "fachadas": ["#c15c3d", "#efe8dc", "#cbd5de", "#92ab94"],
+      "techo": "#646c74",
+      "detalles": "Torres limpias de ladrillo ocre y vidrio entre jardines inclinados, quebradas densas y zócalos de cimentación profunda.",
+      "arboles": [["guayacan", 4], ["ceiba", 3], ["urapan", 3]],
+      "paso_mobiliario_m": 30
     }
   },
   "barrios_centro": {
@@ -268,6 +291,168 @@
       "familia": "montana_palmas",
       "paleta": { "ladrillo": "#b85d3b", "revoque": "#e9e4d8", "asfalto": "#2f343d", "anden": "#cfc9ba", "vegetacion": "#245c38", "acento_ui": "#e76f51", "luz_noche": "#ffd884" },
       "nota_visual": "Bajada arborizada de entrada desde el oriente; transición del bosque altoandino al ladrillo del Centro."
+    }
+  },
+  "barrios_llegada_las_palmas": {
+    "Alto de Las Palmas": {
+      "zona_indice": 14,
+      "zona_id": "zona_15",
+      "familia": "montana_palmas",
+      "altitud_m": [2478, 2565],
+      "paleta": { "ladrillo": "#8a5a36", "revoque": "#edf2f7", "asfalto": "#2d323b", "anden": "#cbc4b4", "vegetacion": "#1e4d2b", "acento_ui": "#e76f51", "luz_noche": "#ffd884" },
+      "nota_visual": "Cumbre fría y neblinosa del oriente; puerta alta de la bajada por Las Palmas hacia el valle."
+    },
+    "San Joaquin": {
+      "zona_indice": 14,
+      "zona_id": "zona_15",
+      "familia": "montana_palmas",
+      "altitud_m": [2241, 2569],
+      "paleta": { "ladrillo": "#8c5c38", "revoque": "#eaf0f4", "asfalto": "#2e333c", "anden": "#c9c2b2", "vegetacion": "#20512e", "acento_ui": "#e76f51", "luz_noche": "#ffda88" },
+      "nota_visual": "Vereda alta boscosa al sur del Alto de Las Palmas, con taludes de pino pátula y fincas dispersas."
+    },
+    "El Escudero": {
+      "zona_indice": 14,
+      "zona_id": "zona_15",
+      "familia": "montana_palmas",
+      "altitud_m": [2063, 2552],
+      "paleta": { "ladrillo": "#945f3a", "revoque": "#e9eef0", "asfalto": "#2f343d", "anden": "#c8c2b3", "vegetacion": "#225632", "acento_ui": "#e76f51", "luz_noche": "#ffd986" },
+      "nota_visual": "Curvas rápidas del descenso de montaña entre laderas boscosas y barrancos verdes."
+    },
+    "El Peñasco": {
+      "zona_indice": 14,
+      "zona_id": "zona_15",
+      "familia": "montana_palmas",
+      "altitud_m": [2315, 2535],
+      "paleta": { "ladrillo": "#8f5d39", "revoque": "#ebf0f3", "asfalto": "#2e333b", "anden": "#cac3b4", "vegetacion": "#1f502d", "acento_ui": "#e76f51", "luz_noche": "#ffd884" },
+      "nota_visual": "Tramo rocoso y despejado cerca de la cresta oriental antes de asomar sobre el valle."
+    },
+    "Suburbano Mirador del Poblado": {
+      "zona_indice": 14,
+      "zona_id": "zona_15",
+      "familia": "montana_palmas",
+      "altitud_m": [1743, 2031],
+      "paleta": { "ladrillo": "#a85f3c", "revoque": "#ede9e0", "asfalto": "#313640", "anden": "#d0cabd", "vegetacion": "#266037", "acento_ui": "#e76f51", "luz_noche": "#ffdd90" },
+      "nota_visual": "Balcón panorámico de Las Palmas donde se abre la neblina y aparece toda la cuenca de Medellín."
+    },
+    "Altos del Poblado": {
+      "zona_indice": 8,
+      "zona_id": "zona_09",
+      "familia": "ladera_poblado",
+      "altitud_m": [1709, 1907],
+      "paleta": { "ladrillo": "#b95f3e", "revoque": "#efe9dd", "asfalto": "#343942", "anden": "#d4cec2", "vegetacion": "#276839", "acento_ui": "#2e6b3a", "luz_noche": "#ffe29e" },
+      "nota_visual": "Ladera alta arborizada de El Poblado con conjuntos de ladrillo claro escalonados en la pendiente."
+    },
+    "Las Lomas No.2": {
+      "zona_indice": 8,
+      "zona_id": "zona_09",
+      "familia": "ladera_poblado",
+      "altitud_m": [1642, 1745],
+      "paleta": { "ladrillo": "#bc603f", "revoque": "#efe8dc", "asfalto": "#353a43", "anden": "#d5cfc3", "vegetacion": "#2a6e3c", "acento_ui": "#2e6b3a", "luz_noche": "#ffe3a0" },
+      "nota_visual": "Colina verde residencial con quebradas densas, torres de ladrillo limpio y vista hacia el sur."
+    },
+    "Las Lomas No.1": {
+      "zona_indice": 8,
+      "zona_id": "zona_09",
+      "familia": "ladera_poblado",
+      "altitud_m": [1588, 1670],
+      "paleta": { "ladrillo": "#be6140", "revoque": "#f0e9dd", "asfalto": "#363b44", "anden": "#d6d0c4", "vegetacion": "#2c733f", "acento_ui": "#2e6b3a", "luz_noche": "#ffe4a2" },
+      "nota_visual": "Transición entre las lomas altas y el corazón verde de El Poblado, con calles curvas sombreadas."
+    },
+    "Castropol": {
+      "zona_indice": 8,
+      "zona_id": "zona_09",
+      "familia": "ladera_poblado",
+      "altitud_m": [1503, 1652],
+      "paleta": { "ladrillo": "#c0603f", "revoque": "#eee7da", "asfalto": "#363b43", "anden": "#d7d0c3", "vegetacion": "#2d7541", "acento_ui": "#2e6b3a", "luz_noche": "#ffe19c" },
+      "nota_visual": "Empalme directo de la Avenida Las Palmas con El Poblado; torres modernas entre ceibas y jardines."
+    },
+    "Lalinde": {
+      "zona_indice": 8,
+      "zona_id": "zona_09",
+      "familia": "ladera_poblado",
+      "altitud_m": [1545, 1616],
+      "paleta": { "ladrillo": "#bd6241", "revoque": "#efe9dd", "asfalto": "#363b44", "anden": "#d6d0c4", "vegetacion": "#2f7844", "acento_ui": "#2e6b3a", "luz_noche": "#ffe3a1" },
+      "nota_visual": "Barrio tranquilo y arbolado entre Parque del Poblado y Las Palmas, con edificios de ladrillo ocre."
+    },
+    "Asomadera No. 3": {
+      "zona_indice": 1,
+      "zona_id": "zona_02",
+      "familia": "ladrillo_ladera",
+      "altitud_m": [1670, 1808],
+      "paleta": { "ladrillo": "#c25c3a", "revoque": "#ece0cc", "asfalto": "#373c44", "anden": "#d6cab7", "vegetacion": "#347b46", "acento_ui": "#c4452b", "luz_noche": "#ffd988" },
+      "nota_visual": "Borde oriental arbolado sobre la curva de Las Palmas, mezclando bosque y ladrillo de ladera."
+    },
+    "Asomadera No. 2": {
+      "zona_indice": 1,
+      "zona_id": "zona_02",
+      "familia": "ladrillo_ladera",
+      "altitud_m": [1594, 1761],
+      "paleta": { "ladrillo": "#c45e3c", "revoque": "#eee2ce", "asfalto": "#383d45", "anden": "#d7cbb8", "vegetacion": "#378049", "acento_ui": "#c4452b", "luz_noche": "#ffda8a" },
+      "nota_visual": "Cerro mirador intermedio de Las Palmas con taludes verdes y viviendas tradicionales de ladrillo."
+    },
+    "Asomadera No. 1": {
+      "zona_indice": 1,
+      "zona_id": "zona_02",
+      "familia": "ladrillo_ladera",
+      "altitud_m": [1578, 1712],
+      "paleta": { "ladrillo": "#c55f3d", "revoque": "#efe3cf", "asfalto": "#383d45", "anden": "#d8ccb9", "vegetacion": "#39834b", "acento_ui": "#c4452b", "luz_noche": "#ffdb8c" },
+      "nota_visual": "Descenso final hacia San Diego con vista abierta al Centro y a la Torre de la Aguja."
+    },
+    "San Diego": {
+      "zona_indice": 0,
+      "zona_id": "zona_01",
+      "familia": "comercio_candelaria",
+      "altitud_m": [1488, 1601],
+      "paleta": { "ladrillo": "#be6040", "revoque": "#ece3d2", "asfalto": "#373c44", "anden": "#d5ccb9", "vegetacion": "#3d864f", "acento_ui": "#0e6378", "luz_noche": "#ffde96" },
+      "nota_visual": "Glorieta y puerta sur del Centro donde la bajada de Las Palmas se vuelve ciudad plana."
+    },
+    "Barrio Colombia": {
+      "zona_indice": 2,
+      "zona_id": "zona_03",
+      "familia": "civico_concreto",
+      "altitud_m": [1480, 1503],
+      "paleta": { "ladrillo": "#b2674c", "revoque": "#dfe3e7", "asfalto": "#393e46", "anden": "#cfd3d8", "vegetacion": "#438756", "acento_ui": "#2a9d8f", "luz_noche": "#ffe19a" },
+      "nota_visual": "Manzanas amplias de bodegas renovadas y avenidas rectas junto al río hacia Ciudad del Río."
+    },
+    "Perpetuo Socorro": {
+      "zona_indice": 2,
+      "zona_id": "zona_03",
+      "familia": "civico_concreto",
+      "altitud_m": [1475, 1498],
+      "paleta": { "ladrillo": "#bd6344", "revoque": "#e4e0d8", "asfalto": "#383e46", "anden": "#d1d4d8", "vegetacion": "#418855", "acento_ui": "#2a9d8f", "luz_noche": "#ffe29e" },
+      "nota_visual": "Distrito creativo entre San Diego y Exposiciones: bodegas de ladrillo, talleres culturales y árboles nuevos."
+    },
+    "La Alpujarra": {
+      "zona_indice": 2,
+      "zona_id": "zona_03",
+      "familia": "civico_concreto",
+      "altitud_m": [1466, 1485],
+      "paleta": { "ladrillo": "#a66a52", "revoque": "#dde2e7", "asfalto": "#383e46", "anden": "#ced4da", "vegetacion": "#428856", "acento_ui": "#2a9d8f", "luz_noche": "#ffe6a8" },
+      "nota_visual": "Explanada cívica de torres gemelas claras, plazoleta central y enlace directo con el viaducto elevado."
+    },
+    "Naranjal": {
+      "zona_indice": 10,
+      "zona_id": "zona_11",
+      "familia": "ribera_rio",
+      "altitud_m": [1466, 1474],
+      "paleta": { "ladrillo": "#be6647", "revoque": "#eae5da", "asfalto": "#3a3f47", "anden": "#d3cfc5", "vegetacion": "#3c854e", "acento_ui": "#0e6378", "luz_noche": "#ffe19c" },
+      "nota_visual": "Sector plano en renovación frente a Parques del Río, con torres limpias y cruces amplios hacia la ribera."
+    },
+    "San Miguel": {
+      "zona_indice": 7,
+      "zona_id": "zona_08",
+      "familia": "ladrillo_ladera",
+      "altitud_m": [1508, 1585],
+      "paleta": { "ladrillo": "#c75d3b", "revoque": "#efe1c8", "asfalto": "#3a3f46", "anden": "#d8ccb7", "vegetacion": "#3f894d", "acento_ui": "#d9572b", "luz_noche": "#ffd882" },
+      "nota_visual": "Ladera residencial de ladrillo vivo al oriente de Prado, con manzanas apretadas mirando hacia el valle."
+    },
+    "B. Cerro El Volador": {
+      "zona_indice": 8,
+      "zona_id": "zona_09",
+      "familia": "campus_verde",
+      "altitud_m": [1470, 1588],
+      "paleta": { "ladrillo": "#be6345", "revoque": "#ece6da", "asfalto": "#3b4047", "anden": "#d3ccb9", "vegetacion": "#2b6f3d", "acento_ui": "#2e6b3a", "luz_noche": "#ffe3a0" },
+      "nota_visual": "Cerro tutelar verde al noroccidente del valle, reserva boscosa natural y mirador sobre la ciudad."
     }
   },
   "corredor_oriente": {
@@ -469,6 +654,19 @@
       "dimensiones_m": [197.0, 213.0, 44.0],
       "oclusion_transparente": false,
       "nota": "el modelo hero del estadio (comun/modelos/hitos-valle.js), la variante histórica anterior a la modernización de 2026, sobre su huella real"
+    },
+    {
+      "id": "inteligente_rio",
+      "modelo": "inteligente_rio",
+      "nombre": "Edificio Inteligente del Río",
+      "barrio": "La Alpujarra",
+      "sector_valle": "V54_101",
+      "latlon": [6.245284, -75.577855],
+      "valle_canonico_xz": [13525.0, 25464.0],
+      "obb_overture_m": [133.7, 100.3],
+      "dimensiones_m": [100.0, 134.0, 49.0],
+      "oclusion_transparente": true,
+      "nota": "el modelo hero del Edificio Inteligente del Río (comun/modelos/hitos-valle.js), anclado a su huella real ed310e8ea3c4f4b en V54_101"
     },
     {
       "id": "est_bicis_berrio",

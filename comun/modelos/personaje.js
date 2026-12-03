@@ -135,25 +135,84 @@ export function ik(dy, dz, L = PIERNA_RS) {
 }
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-/* la pose de Run Scooter para cada vehículo: alto y fondo de la cadera, giro, inclinación, pies y brazos */
+/* la pose articulada para cada vehículo y estado (Ruta 5: caminar, correr, montar, nadar, volar y caer con cuerpo suelto) */
 export function pose(id, s) {
   const cr = s.agachado || 0, ph = s.fase || 0, t = s.tiempo || 0, v = s.rapidez || 0, enSuelo = s.enSuelo !== false, frena = !!s.frenando;
-  let hy, hz = 0, yaw = 0, lean, feet = null, arms, splay = 0.04, twist = 0;
+  const giro = s.giro || 0, caida = clamp(s.caida || 0, 0, 1);
+  let hy, hz = 0, yaw = 0, lean, feet = null, arms, splay = 0.04, twist = 0, roll = 0;
+  if (caida > 0.01 && (id === 'foot' || id === 'jetpack')) {
+    /* caída con cuerpo suelto (referencia Grand Mountain Adventure): torso y extremidades rebotan sueltos al golpear */
+    const w = Math.sin(t * 16), c2 = Math.cos(t * 13);
+    hy = 0.52 + 0.38 * (1 - caida);
+    lean = 0.65 * caida + 0.22 * w * caida;
+    twist = 0.42 * c2 * caida;
+    roll = 0.45 * w * caida;
+    splay = 0.24 * caida;
+    feet = [[0.22 + 0.16 * w * caida, -0.22 * caida], [0.22 - 0.16 * w * caida, 0.26 * caida]];
+    arms = [[-0.9 * caida + 0.4 * c2, 0.75 * caida], [-0.9 * caida - 0.4 * c2, -0.75 * caida]];
+    return { hy, hz, yaw, lean, twist, roll, feet, arms, splay, de_pie: false };
+  }
   if (id === 'foot' || id === 'jetpack') {
-    hy = 0.9 - 0.3 * cr; lean = 0.22 + 0.45 * cr; const run = clamp(v / 9, 0.12, 1), f = ph * 0.9;
-    if (!enSuelo) { feet = [[0.44, -0.2], [0.3, 0.22]]; arms = id === 'jetpack' ? [[0.35, 0.25], [0.35, -0.25]] : [[-0.5, 0.5], [-0.5, -0.5]]; }
-    else if (v < 0.15) { feet = [[0.04, -0.02], [0.04, 0.02]]; arms = [[0.05, 0.08], [0.05, -0.08]]; lean = 0.05 + 0.45 * cr; }
-    else { feet = [0, 1].map(i => { const a = f + i * Math.PI; return [0.08 + Math.max(0, -Math.cos(a)) * 0.3 * run, 0.36 * Math.sin(a) * run]; }); arms = [[0.85 * Math.sin(f) * run, 0.08], [-0.85 * Math.sin(f) * run, -0.08]]; twist = -0.14 * Math.sin(f) * run; }
+    hy = 0.9 - 0.3 * cr; lean = 0.18 + 0.45 * cr;
+    if (s.avioneta) {
+      hy = 0.84; lean = 0.12;
+      feet = [[0.36, -0.22], [0.36, -0.22]];
+      arms = [[1.05, 0.14], [1.05, -0.14]];
+      twist = clamp(giro * 0.1, -0.18, 0.18);
+    } else if (s.lancha) {
+      hy = 0.9; lean = 0.16 + clamp(v * 0.01, 0, 0.14); splay = 0.18;
+      feet = [[0.06, -0.06], [0.06, 0.06]];
+      arms = [[0.88, 0.16], [0.88, -0.16]];
+      twist = clamp(giro * 0.12, -0.2, 0.2);
+    } else if (s.parapente) {
+      hy = 0.86; lean = -0.1; splay = 0.08;
+      feet = [[0.34, -0.18], [0.34, -0.18]];
+      arms = [[-2.35, 0.42], [-2.35, -0.42]];
+      roll = clamp(-giro * 0.16, -0.25, 0.25);
+    } else if (s.nadando) {
+      const f = t * 5.2; hy = 0.88; lean = 0.06; splay = 0.1;
+      feet = [[0.08 + 0.14 * Math.sin(f * 2), 0.12], [0.08 - 0.14 * Math.sin(f * 2), 0.12]];
+      arms = [[1.55 + 1.05 * Math.sin(f), 0.24], [1.55 - 1.05 * Math.sin(f), -0.24]];
+      twist = 0.2 * Math.sin(f);
+    } else if (!enSuelo) {
+      feet = [[0.44, -0.2], [0.3, 0.22]];
+      arms = id === 'jetpack' ? [[0.35, 0.25], [0.35, -0.25]] : [[-0.55, 0.55], [-0.55, -0.55]];
+      lean = 0.15;
+    } else if (v < 0.15) {
+      feet = [[0.04, -0.02], [0.04, 0.02]];
+      arms = [[0.05, 0.08], [0.05, -0.08]];
+      lean = 0.05 + 0.45 * cr;
+    } else if (v <= 4.6) {
+      /* caminar: zancada natural, tronco erguido y braceo relajado */
+      const walk = clamp(v / 3.8, 0.18, 1), f = ph * 1.15;
+      hy += Math.abs(Math.sin(f)) * 0.028 * walk;
+      lean = 0.08 * walk + 0.45 * cr;
+      feet = [0, 1].map(i => { const a = f + i * Math.PI; return [0.06 + Math.max(0, -Math.cos(a)) * 0.17 * walk, 0.27 * Math.sin(a) * walk]; });
+      arms = [[0.54 * Math.sin(f) * walk, 0.08], [-0.54 * Math.sin(f) * walk, -0.08]];
+      twist = -0.08 * Math.sin(f) * walk;
+    } else {
+      /* correr: inclinación atlética, rodillas altas y braceo enérgico */
+      const sprint = clamp((v - 4.2) / 3.2, 0, 1), f = ph * 0.92;
+      hy += Math.abs(Math.sin(f)) * (0.03 + 0.035 * sprint);
+      lean = 0.14 + 0.22 * sprint + 0.45 * cr;
+      feet = [0, 1].map(i => { const a = f + i * Math.PI; return [0.09 + Math.max(0, -Math.cos(a)) * (0.23 + 0.15 * sprint), (0.29 + 0.13 * sprint) * Math.sin(a)]; });
+      arms = [[(0.68 + 0.42 * sprint) * Math.sin(f), 0.1], [-(0.68 + 0.42 * sprint) * Math.sin(f), -0.1]];
+      twist = -(0.11 + 0.08 * sprint) * Math.sin(f);
+    }
   } else if (id === 'scooter') { hy = 0.98 - 0.34 * cr; hz = 0.02; lean = 0.18 + 0.5 * cr; const f = t * 7.5, lift = Math.max(0, Math.cos(f)) * 0.16; feet = [[0.19, -0.06], enSuelo && cr < 0.5 && !frena && v > 0.5 ? [0.07 + lift, 0.2 + 0.25 * Math.sin(f)] : [0.19, 0.2]]; arms = [[0.72 + 0.3 * cr, 0.05], [0.72 + 0.3 * cr, -0.05]]; }
   else if (id === 'escooter') { hy = 1.02 - 0.34 * cr; hz = 0.03; lean = 0.12 + 0.5 * cr; feet = [[0.255, -0.17], [0.255, 0.2]]; arms = [[0.7 + 0.3 * cr, 0.05], [0.7 + 0.3 * cr, -0.05]]; }
-  else if (id === 'bike' || id === 'trike' || id === 'ebike') { hy = 1.03 - 0.08 * cr; hz = 0.12; lean = 0.55 + 0.3 * cr; const f = ph * 0.7; feet = [[0.36 - 0.17 * Math.cos(f) + 0.07, -0.02 + 0.17 * Math.sin(f)], [0.36 + 0.17 * Math.cos(f) + 0.07, -0.02 - 0.17 * Math.sin(f)]]; arms = [[1.0, 0.08], [1.0, -0.08]]; }
+  else if (id === 'bike' || id === 'trike' || id === 'ebike') { hy = 1.03 - 0.08 * cr; hz = 0.12; lean = 0.55 + clamp((v - 8) * 0.03, 0, 0.18) + 0.3 * cr; const f = ph * 0.7; feet = [[0.36 - 0.17 * Math.cos(f) + 0.07, -0.02 + 0.17 * Math.sin(f)], [0.36 + 0.17 * Math.cos(f) + 0.07, -0.02 - 0.17 * Math.sin(f)]]; arms = [[1.0, 0.08], [1.0, -0.08]]; }
   else if (id === 'uni') { hy = 1.12 - 0.12 * cr; lean = 0.1 + 0.5 * cr; const f = ph * 1.2; feet = [[0.4 - 0.13 * Math.cos(f), 0.13 * Math.sin(f)], [0.4 + 0.13 * Math.cos(f), -0.13 * Math.sin(f)]]; arms = [[0.2, -0.9 + 0.15 * Math.sin(t * 5)], [0.2, 0.9 + 0.15 * Math.sin(t * 5)]]; splay = 0.1; }
-  else if (id === 'moped' || id === 'moto') { const mt = id === 'moto'; hy = (mt ? 0.94 : 0.88) - 0.1 * cr; hz = mt ? 0.2 : 0.28; lean = (mt ? 0.38 : 0.2) + 0.35 * cr; feet = mt ? [[0.4, -0.02], [0.4, -0.02]] : [[0.3, -0.12], [0.3, -0.12]]; arms = [[1.02, 0.1], [1.02, -0.1]]; splay = 0.16; }
+  else if (id === 'moped' || id === 'moto') { const mt = id === 'moto'; hy = (mt ? 0.94 : 0.88) - 0.1 * cr; hz = mt ? 0.2 : 0.28; lean = (mt ? 0.38 : 0.2) + clamp((v - 10) * 0.02, 0, 0.15) + 0.35 * cr; feet = mt ? [[0.4, -0.02], [0.4, -0.02]] : [[0.3, -0.12], [0.3, -0.12]]; arms = [[1.02, 0.1], [1.02, -0.1]]; splay = 0.16; }
   else if (id === 'euc') { hy = 1.02 - 0.34 * cr; lean = 0.1 + 0.5 * cr; feet = [[0.25, -0.02], [0.25, 0.02]]; arms = [[0.3, -0.6], [0.3, 0.6]]; splay = 0.12; }
   else if (id === 'skate' || id === 'long') { hy = 0.9 - 0.3 * cr; yaw = -1.35; lean = 0.15 + 0.4 * cr; arms = [[0.25, 0.95], [0.25, -0.95]]; }
   else { hy = (id === 'inline' ? 1.0 : 0.97) - 0.32 * cr; lean = 0.3 + 0.45 * cr; const f = t * (id === 'inline' ? 5.2 : 6.5) * (frena || v < 0.5 ? 0 : 1); feet = [[0.17 + Math.max(0, -Math.cos(f)) * 0.08, 0.22 * Math.sin(f)], [0.17 + Math.max(0, Math.cos(f)) * 0.08, -0.22 * Math.sin(f)]]; arms = [[0.45 * Math.sin(f), 0.15], [-0.45 * Math.sin(f), -0.15]]; splay = 0.1; }
+  if (id !== 'foot' && id !== 'jetpack') {
+    twist += clamp(giro * 0.12, -0.22, 0.22);
+    if (caida > 0.01) { roll = Math.sin(t * 14) * 0.32 * caida; lean += 0.25 * caida; }
+  }
   lean -= (s.freno || 0) * 0.28;
-  return { hy, hz, yaw, lean, twist, feet, arms, splay, de_pie: id === 'skate' || id === 'long' };
+  return { hy, hz, yaw, lean, twist, roll, feet, arms, splay, de_pie: id === 'skate' || id === 'long' };
 }
 
 const cacheGeo = new Map();
@@ -219,6 +278,7 @@ export function crearPersonaje({ vestuario = VESTUARIO_BASE, vehiculo: vid = 'fo
     }
     torso.rotation.x = -p.lean;
     torso.rotation.y = p.twist || 0;
+    torso.rotation.z = p.roll || 0;
     for (let i = 0; i < 2; i++) brazos[i].rotation.set(p.arms[i][0] + (p.de_pie ? 0 : p.lean * 0.6), 0, p.arms[i][1]);
     const dt = estado.dt || 0, vr = estado.rapidez || 0;
     for (const r of ruedas) r.malla.rotation.x -= vr * dt / Math.max(0.02, r.radio);
