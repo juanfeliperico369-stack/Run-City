@@ -119,7 +119,7 @@ export class Hud {
         const muestra = it.color || (it.colores && it.colores[0]) || '#ccc';
         return `<div class="ficha${puesto ? ' actual' : ''}"><span class="t"><i class="muestra" style="background:${esc(muestra)}"></i>${esc(it.nombre)}</span>${boton}<span class="d">${gratis ? 'Gratis' : tiene ? 'Tuyo' : fmt(it.precio) + ' páginas'}</span></div>`;
       }).join('');
-      return `<div class="prestigio"><h3>🧑‍🎨 Tu repartidor · ${fmt(P.paginas)} ▤</h3><p class="d">Personaliza piel, pelo, casco, ropa y pintura en vivo sobre tu personaje 3D.</p>${tabs}<div class="lista">${items}</div></div>`;
+      return `<div class="prestigio"><h3>🧑‍🎨 Tu repartidor · ${fmt(P.paginas)} ▤</h3><p class="d">Personaliza piel, pelo, casco, ropa y pintura en vivo sobre tu personaje 3D.</p><div class="lista">${tabs}${items}</div></div>`;
     })() : '';
     const html = '<p class="d">Elige cómo recorrer la ciudad. Todos los vehículos están disponibles para probar sus controles en esta edición; los precios en páginas son de referencia.</p><div class="lista">' + catalogo.vehiculos.map(v => {
       const vel = typeof v.mundo_abierto.velocidad_m_s === 'number' ? Math.round(v.mundo_abierto.velocidad_m_s * 3.6) + ' km/h' : 'camina 13 · corre 25 km/h';
