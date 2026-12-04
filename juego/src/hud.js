@@ -108,13 +108,26 @@ export class Hud {
       const vel = Math.round((it.velocidad_m_s || 12) * 3.6) + ' km/h';
       return `<div class="ficha${actual ? ' actual' : ''}"><span class="t"><i class="muestra" style="background:${esc(it.color || '#1f6fa8')}"></i>${esc(it.nombre)}</span><button class="b48${actual ? ' primario' : ''}" data-aq="${it.id}">${actual ? 'En uso' : 'Elegir'}</button><span class="d">${esc(it.ventaja)} · ${vel}</span></div>`;
     }).join('') + '</div></div>' : '';
+    const pers = extras?.personaje && extras.personaje.categorias?.length ? (() => {
+      const P = extras.personaje, cat = P.categorias.find(c => c.id === P.catActiva) || P.categorias[0];
+      const tabs = '<div class="tabs-cos">' + P.categorias.map(c => `<button class="b48${c.id === cat.id ? ' primario' : ''}" data-cos-tab="${c.id}">${esc(c.nombre)}</button>`).join('') + '</div>';
+      const items = cat.items.map(it => {
+        const puesto = P.puestos?.[cat.id] === it.id;
+        const gratis = !it.precio || it.precio <= 0;
+        const tiene = gratis || P.comprados.includes(it.id);
+        const boton = puesto ? '<button class="b48" disabled>Puesto</button>' : tiene ? `<button class="b48" data-cos-cat="${cat.id}" data-cos-id="${it.id}">Usar</button>` : `<button class="b48 primario" data-cos-cat="${cat.id}" data-cos-id="${it.id}"${P.paginas < it.precio ? ' disabled' : ''}>▤ ${fmt(it.precio)}</button>`;
+        const muestra = it.color || (it.colores && it.colores[0]) || '#ccc';
+        return `<div class="ficha${puesto ? ' actual' : ''}"><span class="t"><i class="muestra" style="background:${esc(muestra)}"></i>${esc(it.nombre)}</span>${boton}<span class="d">${gratis ? 'Gratis' : tiene ? 'Tuyo' : fmt(it.precio) + ' páginas'}</span></div>`;
+      }).join('');
+      return `<div class="prestigio"><h3>🧑‍🎨 Tu repartidor · ${fmt(P.paginas)} ▤</h3><p class="d">Personaliza piel, pelo, casco, ropa y pintura en vivo sobre tu personaje 3D.</p>${tabs}<div class="lista">${items}</div></div>`;
+    })() : '';
     const html = '<p class="d">Elige cómo recorrer la ciudad. Todos los vehículos están disponibles para probar sus controles en esta edición; los precios en páginas son de referencia.</p><div class="lista">' + catalogo.vehiculos.map(v => {
       const vel = typeof v.mundo_abierto.velocidad_m_s === 'number' ? Math.round(v.mundo_abierto.velocidad_m_s * 3.6) + ' km/h' : 'camina 13 · corre 25 km/h';
       /* las barras: la velocidad en el mundo abierto (sobre 25 m/s) y el manejo de la carrera (sobre 1,3) */
       const vm = typeof v.mundo_abierto.velocidad_m_s === 'number' ? v.mundo_abierto.velocidad_m_s : 7, pv = Math.round(100 * Math.min(1, vm / 25)), pm = Math.round(100 * Math.min(1, (v.carrera.manejo || 1) / 1.3));
       const actual = estado.vehiculo === v.id;
       return `<div class="ficha${actual ? ' actual' : ''}"><span class="t">${esc(v.nombre)}</span><button class="b48${actual ? ' primario' : ''}" data-v="${v.id}">${actual ? 'En uso' : 'Usar'}</button><span class="d">${esc(v.ventaja)} · ${vel} · ${v.precio ? fmt(v.precio) + ' páginas' : 'gratis'}</span><span class="barras-v">Velocidad<i style="--p:${pv}%"></i>Manejo<i style="--p:${pm}%"></i></span></div>`;
-    }).join('') + '</div>' + seg + acu + prest;
+    }).join('') + '</div>' + seg + acu + pers + prest;
     const cuerpo = this.abrirPanel('Garaje · 17 vehículos', html);
     cuerpo.querySelectorAll('button[data-v]').forEach(b => b.addEventListener('click', () => { alElegir(b.dataset.v); this.cerrarPanel(); }));
     const refrescarTodo = () => { const f = this.alCerrarPanel; this.alCerrarPanel = null; this.cerrarPanel(); this.garaje(catalogo, estado, alElegir, vestuario ? vestuario.refrescar() : null, extras ? extras.refrescar() : null); this.alCerrarPanel = f; };
@@ -128,17 +141,35 @@ export class Hud {
     if (extras?.acuaticos) {
       cuerpo.querySelectorAll('button[data-aq]').forEach(b => b.addEventListener('click', () => { extras.acuaticos.alElegir(b.dataset.aq); refrescarTodo(); }));
     }
+    if (extras?.personaje) {
+      cuerpo.querySelectorAll('button[data-cos-tab]').forEach(b => b.addEventListener('click', () => { extras.personaje.alTab(b.dataset.cosTab); refrescarTodo(); }));
+      cuerpo.querySelectorAll('button[data-cos-id]').forEach(b => b.addEventListener('click', () => { if (extras.personaje.alElegir(b.dataset.cosCat, b.dataset.cosId)) refrescarTodo(); }));
+    }
   }
-  /* la historia: el prólogo como la ruta de reparto (una línea de ciclovía con una parada por misión: hecha, en curso o
-     pendiente), las páginas perdidas encontradas y las pistas del Señor Lugares */
-  historia(paginas, prologo, estado, totalPistas = 7, ruta = []) {
+  /* la historia: el prólogo de Orbe, los 3 actos del Valle de Aburrá, las postales anfibias de Guatapé,
+     las páginas perdidas encontradas y las pistas del Señor Lugares */
+  historia(paginas, prologo, estado, totalPistas = 7, ruta = [], cronica = null) {
     const tomadas = new Set(estado.perdidas);
     const paradas = ruta.map(p => `<div class="parada ${p.estado}"><i aria-hidden="true"></i><span><b>${esc(p.id)} · ${esc(p.nombre)}</b><small>${esc(p.estado === 'hecha' ? 'Entregada' : p.objetivo || '')}</small></span></div>`).join('');
-    const html = (ruta.length ? `<p class="kicker">La ruta del prólogo</p><div class="ruta">${paradas}</div>` : '') +
+    const bloqueOrbe = (ruta.length ? `<p class="kicker">La ruta del prólogo · Orbe</p><div class="ruta">${paradas}</div>` : '') +
       `<p class="kicker">Páginas perdidas de EMSAY · ${tomadas.size} de ${paginas.paginas.length}</p><p class="d">En Orbe se esconden las primeras ${prologo.paginas_perdidas.length}.</p><div class="lista">` + prologo.paginas_perdidas.map(p => {
       const pg = paginas.paginas[p.n - 1];
       return tomadas.has(p.n) ? `<div class="ficha"><span class="t">${p.n}. ${esc(pg.titulo)}</span><span class="d">${esc(pg.texto)}</span></div>` : `<div class="ficha"><span class="t">${p.n}. ???</span><span class="d">Dicen que está en ${esc(p.donde)}.</span></div>`;
     }).join('') + `</div><p class="kicker">Pistas del Señor Lugares · ${estado.pistas.length} de ${totalPistas}</p>`;
+    const bloqueValle = cronica?.actosValle?.length ? cronica.actosValle.map(a => {
+      const ms = a.misiones.map(m => `<div class="parada ${m.estado}"><i aria-hidden="true"></i><span><b>${esc(m.id)} · ${esc(m.nombre)}</b><small>${esc(m.estado === 'hecha' ? 'Cumplida · ' + m.mentor : m.mentor + (m.detalle ? ' · ' + m.detalle : ''))}</small></span></div>`).join('');
+      return `<p class="kicker">${esc(a.titulo)}</p><div class="ruta">${ms}</div>`;
+    }).join('') : '';
+    const bloqueGuatape = cronica?.postalesGuatape?.length ? (() => {
+      const halladas = cronica.postalesGuatape.filter(p => p.hallada).length;
+      const tarjetas = cronica.postalesGuatape.map(p => p.hallada
+        ? `<div class="ficha actual"><span class="t">📮 ${esc(p.nombre)}</span><span class="d">${esc(p.texto)}</span></div>`
+        : `<div class="ficha"><span class="t">📮 ${esc(p.nombre)} · sin hallar</span><span class="d">Boya flotante en ${esc(p.lugar)} del embalse de Guatapé.</span></div>`).join('');
+      return `<p class="kicker">Postales anfibias de Guatapé · ${halladas} de ${cronica.postalesGuatape.length}</p><div class="lista">${tarjetas}</div>`;
+    })() : '';
+    const html = cronica?.prioridad === 'guatape' ? bloqueGuatape + bloqueValle + bloqueOrbe
+      : cronica?.prioridad === 'valle' ? bloqueValle + bloqueGuatape + bloqueOrbe
+      : bloqueOrbe + bloqueValle + bloqueGuatape;
     this.abrirPanel('Historia', html);
   }
   pagina(pg) { this.abrirPanel('Página perdida ' + pg.n + ' · ' + pg.seccion, `<h3>${esc(pg.titulo)}</h3><div class="pagina-texto">${esc(pg.texto)}</div>`); }

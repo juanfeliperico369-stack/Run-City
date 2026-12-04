@@ -34,7 +34,7 @@ import { informePrueba, posicionEnIndice } from './diagnostico.js';
 import { Vegetacion } from './vegetacion.js';
 import { Valle } from './valle.js';
 import { EncargosVivos } from './encargos-vivos.js';
-import { GuatapePostales } from './guatape-postales.js';
+import { GuatapePostales, POSTALES_GUATAPE } from './guatape-postales.js';
 import { vestuarioDe } from '../../comun/modelos/personaje.js';
 import { crearMentorValle } from '../../comun/modelos/mentores-valle.js';
 import { ICONOS_MONEDA } from '../../comun/ui/valle-hud.js';
@@ -117,7 +117,18 @@ async function iniciar() {
     'La Piedra del Peñol': { id: 'finca_oriente', fachadas: ['#f2ece0', '#e9dec8', '#d9cbb4'], techos: ['#a64a2e', '#944026'] }
   } : null;
   const arteBarrios = arteGuatape || (barriosArte ? Object.fromEntries(Object.entries(barriosArte).map(([n, b]) => [n, (arteValle.familias_arquitectonicas || {})[b.familia] && { ...arteValle.familias_arquitectonicas[b.familia], id: b.familia }]).filter(([, f]) => f && Array.isArray(f.fachadas) && f.fachadas.length)) : null);
-  const mundo = new MundoOrbe({ escena, zonas, base: mundoId ? MUNDOS[mundoId].base : '../mundo/orbe/ciudad/', radio: radioMundo, piezas: piezasValle, arteBarrios, tipologias });
+  const piezasActivas = mundoId === 'valle' && piezasValle ? {
+    ...piezasValle,
+    objetos: {
+      ...(piezasValle.objetos || {}),
+      ed96af110902048: { modelo: 'parque_ciencia', nombre: 'Parque de la Ciencia', sector: 'V59_113', centro: [14866.2, 28314.7], frente: [0, -1], ancho: 36, fondo: 36, alto: 19 }
+    },
+    piezas: [
+      ...(piezasValle.piezas || []),
+      { id: 'orquideorama_botanico', modelo: 'orquideorama', nombre: 'Orquideorama del Jardín Botánico', sector: 'V60_113', centro: [15103, 28258], frente: [0, -1], ancho: 46, fondo: 46 }
+    ]
+  } : piezasValle;
+  const mundo = new MundoOrbe({ escena, zonas, base: mundoId ? MUNDOS[mundoId].base : '../mundo/orbe/ciudad/', radio: radioMundo, piezas: piezasActivas, arteBarrios, tipologias });
   /* el detalle lejano según la calidad: el decorado hasta 140 m del sector en media y 70 en baja (en alta, todo), y la sombra solo de los sectores a menos de su alcance */
   mundo.decoradoHasta = calidad === 'alta' ? Infinity : calidad === 'media' ? 140 : 70; mundo.sombraHasta = lado + 60;
   const previo = PRECARGA.base === mundo.base ? PRECARGA.indice : null; PRECARGA.indice = null;
@@ -255,32 +266,63 @@ async function iniciar() {
     refrescar: () => vestuarioPrestigio()
   });
   const ponerVestido = it => { guardado.cos[it.cat] = it.id; jugador.vestir(vestuarioDe(guardado.cos, cosmeticos)); G.guardar(guardado); };
-  const extrasGaraje = () => cfgSeguridad ? {
-    seguridad: {
-      items: cfgSeguridad.seguridad || [], hojas: guardado.hojas || 0, creditos: guardado.creditos || 0, comprados: guardado.seguridad || [],
-      alComprar: id => {
-        const it = (cfgSeguridad.seguridad || []).find(x => x.id === id);
-        if (!it || (guardado.seguridad || []).includes(id)) return false;
-        const mon = it.moneda === 'creditos' ? 'creditos' : 'hojas';
-        if ((guardado[mon] || 0) < it.precio) return false;
-        guardado[mon] -= it.precio;
-        if (!Array.isArray(guardado.seguridad)) guardado.seguridad = [];
-        guardado.seguridad.push(id);
-        jugador.aplicarSeguridad(guardado.seguridad);
-        hud.avisar('🛡 Equipaste ' + it.nombre); sonido.tocar('rank'); G.guardar(guardado); return true;
+  let catPersonaje = 'piel';
+  const CAT_ETIQUETAS = [['piel', 'Piel'], ['pelo', 'Pelo'], ['casco', 'Casco'], ['ropa', 'Ropa'], ['pintura', 'Pintura']];
+  const extrasGaraje = () => ({
+    ...(cfgSeguridad ? {
+      seguridad: {
+        items: cfgSeguridad.seguridad || [], hojas: guardado.hojas || 0, creditos: guardado.creditos || 0, comprados: guardado.seguridad || [],
+        alComprar: id => {
+          const it = (cfgSeguridad.seguridad || []).find(x => x.id === id);
+          if (!it || (guardado.seguridad || []).includes(id)) return false;
+          const mon = it.moneda === 'creditos' ? 'creditos' : 'hojas';
+          if ((guardado[mon] || 0) < it.precio) return false;
+          guardado[mon] -= it.precio;
+          if (!Array.isArray(guardado.seguridad)) guardado.seguridad = [];
+          guardado.seguridad.push(id);
+          jugador.aplicarSeguridad(guardado.seguridad);
+          hud.avisar('🛡 Equipaste ' + it.nombre); sonido.tocar('rank'); G.guardar(guardado); return true;
+        }
+      },
+      acuaticos: {
+        items: cfgSeguridad.acuaticos || [], actual: jugador.tipoAcuatico || guardado.acuatico || 'lancha',
+        alElegir: id => {
+          const it = (cfgSeguridad.acuaticos || []).find(x => x.id === id);
+          if (!it) return;
+          guardado.acuatico = id; jugador.elegirAcuatico(id);
+          hud.avisar('🚤 Flota acuática: ' + it.nombre); G.guardar(guardado);
+        }
       }
-    },
-    acuaticos: {
-      items: cfgSeguridad.acuaticos || [], actual: jugador.tipoAcuatico || guardado.acuatico || 'lancha',
-      alElegir: id => {
-        const it = (cfgSeguridad.acuaticos || []).find(x => x.id === id);
-        if (!it) return;
-        guardado.acuatico = id; jugador.elegirAcuatico(id);
-        hud.avisar('🚤 Flota acuática: ' + it.nombre); G.guardar(guardado);
+    } : {}),
+    personaje: {
+      paginas: Math.round(guardado.paginas || 0),
+      catActiva: catPersonaje,
+      categorias: CAT_ETIQUETAS.map(([id, nombre]) => ({
+        id, nombre,
+        items: (cosmeticos.categorias[id] || []).filter(it => !it.precio_estrellas_rs && it.precio !== null)
+      })),
+      comprados: guardado.cosComprados,
+      puestos: { ...guardado.cos },
+      alTab: cat => { catPersonaje = cat; },
+      alElegir: (cat, id) => {
+        const it = (cosmeticos.categorias[cat] || []).find(x => x.id === id);
+        if (!it || it.precio_estrellas_rs || it.precio === null) return false;
+        const gratis = !it.precio || it.precio <= 0;
+        const tiene = gratis || guardado.cosComprados.includes(id);
+        if (!tiene) {
+          if ((guardado.paginas || 0) < it.precio) return false;
+          guardado.paginas -= it.precio;
+          guardado.cosComprados.push(id);
+          hud.avisar('🧑‍🎨 Estrenaste ' + it.nombre); sonido.tocar('rank');
+        } else {
+          hud.avisar('🧑‍🎨 Aspecto: ' + it.nombre); sonido.tocar('click');
+        }
+        ponerVestido({ cat, id });
+        return true;
       }
     },
     refrescar: () => extrasGaraje()
-  } : null;
+  });
   const abrirGaraje = alCerrar => { hud.garaje(vehiculos, { vehiculo: jugador.id }, id => { jugador.cambiarVehiculo(id); guardar(); }, vestuarioPrestigio(), extrasGaraje()); hud.alCerrarPanel = alCerrar; };
 
   /* la Racha de bolsillo: la misma racha en 2D (la vista cenital, con el norte arriba) y con píxeles. Pedido del autor del
@@ -329,6 +371,9 @@ async function iniciar() {
   const abrirPausa = () => {
     pausar(true);
     const c = hud.pausa(() => pausar(false), () => hud.ajustes(guardado.ajustes, cambiarAjustes, abrirPausa), irPortada, s5 ? entrarPostal : null);
+    const bH = document.createElement('button'); bH.id = 'z-historia'; bH.className = 'b48'; bH.textContent = '📖 Historia, Actos y Postales';
+    c.querySelector('.lista').append(bH);
+    bH.onclick = () => { hud.alCerrarPanel = null; abrirHistoria(() => pausar(false)); };
     if (!carrera.activa && !racha.activa && !paseo.activo) {
       const bE = document.createElement('button'); bE.id = 'z-encargo'; bE.className = 'b48';
       bE.textContent = encargosVivos.activo ? '✕ Cancelar encargo · ' + encargosVivos.activo.ficha.titulo : '📦 Encargo al paso (EMSAY)';
@@ -354,13 +399,21 @@ async function iniciar() {
   jugador.alCambiarVehiculo = alSubir;
   const cambiarAjustes = (a) => { if ('hora' in a || 'clima' in a) ambiente.ajustar({ hora: a.hora ?? guardado.ajustes.hora, clima: a.clima ?? guardado.ajustes.clima }); if ('escalaUi' in a) aplicarEscala(a.escalaUi); if (s5 && a.perspectiva && a.perspectiva !== guardado.ajustes.perspectiva) camara.perspectiva(a.perspectiva); if (a.manejo && a.manejo !== guardado.ajustes.manejo) hud.avisar(AVISO_MANEJO[a.manejo] || ''); Object.assign(guardado.ajustes, a); entrada.aplicarAjustes(a); sonido.activar(a.sonido); menosMovimiento = a.menosMovimiento; jugador.menosMovimiento = menosMovimiento; G.guardar(guardado); };
   jugador.menosMovimiento = menosMovimiento;
-  /* la portada con los datos de verdad: HOY (la misión o Orbe libre, y el barrio), el rango del repartidor por sus páginas,
+  /* la portada con los datos de verdad: HOY (la misión activa de Orbe, Valle o Guatapé, y el barrio), el rango del repartidor,
      el vehículo, las barras de páginas perdidas y pistas, y el récord de la racha */
   const RANGOS = [[0, 'Novato'], [100, 'Mensajero'], [300, 'Repartidor'], [700, 'Estrella de EMSAY'], [1500, 'Leyenda de Orbe']];
+  const hoyValle = () => {
+    const act = valle?.estado()?.acto;
+    if (!act) return 'Valle libre · recorre de Barbosa a Caldas';
+    if (act.terminado) return 'Valle libre · Leyenda del Valle';
+    const todos = [acto1, ...(actos23?.actos || [])].filter(Boolean);
+    const mis = todos.flatMap(a => a.misiones || []).find(m => m.id === act.mision);
+    return mis ? `${mis.id} · ${mis.nombre}` : 'Valle de Aburrá · en marcha';
+  };
   const pintarPortada = () => {
-    const e = prologoJ.estado(), b = mundo.barrioEn(jugador.e.x, jugador.e.z), barrio = b ? b.nombre : enGuatape ? 'Embalse de Guatapé' : 'Orbe';
+    const e = prologoJ.estado(), b = mundo.barrioEn(jugador.e.x, jugador.e.z), barrio = b ? b.nombre : enGuatape ? 'Embalse de Guatapé' : enValle ? 'Valle de Aburrá' : 'Orbe';
     $('p-fecha').textContent = new Date().toLocaleDateString('es-CO', { day: 'numeric', month: 'long' }) + ' · ' + ambiente.reloj;
-    $('p-hoy-t').textContent = enGuatape ? 'Guatapé libre · navega hacia la Piedra' : e.terminado || !e.mision ? 'Orbe libre · el valle espera' : e.mision + ' · ' + e.nombre;
+    $('p-hoy-t').textContent = enGuatape ? 'Guatapé libre · navega hacia la Piedra' : enValle ? hoyValle() : e.terminado || !e.mision ? 'Orbe libre · el valle espera' : e.mision + ' · ' + e.nombre;
     $('p-hoy-d').textContent = barrio;
     let n = 0; RANGOS.forEach(([min], i) => { if (guardado.paginas >= min) n = i; });
     $('p-nivel').textContent = String(n + 1); $('p-rango').textContent = RANGOS[n][1];
@@ -581,7 +634,33 @@ async function iniciar() {
   $('p-racha').onclick = () => { jugar(); racha.iniciar(); };
   $('p-bolsillo').onclick = () => { jugar(); racha.iniciar(); entrarBolsillo(); };
   const rutaPrologo = () => { const e = guardado.prologo || { mision: 0 }; return prologo.misiones.map((m, i) => ({ id: m.id, nombre: prologoJ.nombre(m), objetivo: prologoJ.fichas.get(m.id)?.objetivo, estado: e.terminado || i < e.mision ? 'hecha' : i === e.mision ? 'actual' : 'pendiente' })); };
-  $('p-historia').onclick = () => hud.historia(paginas, prologo, guardado, prologoJ.total, rutaPrologo());
+  const cronicaHistoria = () => {
+    const vistos = guardado.valleVistos || [];
+    const actActual = valle?.estado()?.acto || null;
+    const actosLista = [acto1 ? { id: 'acto1', nombre: 'Acto 1 · El recién llegado', ...acto1 } : null, ...(actos23?.actos || [])].filter(Boolean);
+    const actosValle = actosLista.map(a => {
+      const clave = a.id || 'acto1', prog = guardado[clave] || {};
+      const hechaAct = !!prog.terminado;
+      const misHechas = new Set(prog.misiones || []);
+      return {
+        id: clave,
+        titulo: a.nombre || clave,
+        misiones: (a.misiones || []).map(m => {
+          const estado = hechaAct || misHechas.has(m.id) ? 'hecha' : actActual && actActual.actoId === clave && actActual.mision === m.id ? 'actual' : 'pendiente';
+          const paso = (a.pasos || []).find(p => p.mision === m.id);
+          return { id: m.id, nombre: m.nombre, mentor: m.mentor || 'EMSAY', detalle: paso?.texto || '', estado };
+        })
+      };
+    });
+    const postalesGuatape = POSTALES_GUATAPE.map(b => {
+      const hallada = vistos.includes(b.clave);
+      const ln = guionValle.find(l => l.id === b.linea);
+      return { id: b.id, nombre: b.nombre, lugar: b.lugar, hallada, texto: ln ? `${ln.personaje}: «${ln.texto}»` : b.nombre };
+    });
+    return { prioridad: enGuatape ? 'guatape' : enValle ? 'valle' : 'orbe', actosValle, postalesGuatape };
+  };
+  const abrirHistoria = (alCerrar = null) => { hud.historia(paginas, prologo, guardado, prologoJ.total, rutaPrologo(), cronicaHistoria()); hud.alCerrarPanel = alCerrar; };
+  $('p-historia').onclick = () => abrirHistoria();
   const build=document.querySelector('meta[name="run-city-build"]')?.content||'desarrollo';
   const fallosQA=[];const registrar=e=>{fallosQA.push(String(e?.message||e||'Error').slice(0,250));if(fallosQA.length>8)fallosQA.shift();};
   addEventListener('error',e=>registrar(e.message));addEventListener('unhandledrejection',e=>registrar(e.reason));

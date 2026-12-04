@@ -606,7 +606,61 @@ export const HITOS = {
       m.cilindro(sx, 0.72, sz, 0.24, 0.65, 6, amarillo);
     }
     return m;
+  },
+
+  /* ---- Acto 2 · Corredor Universidad: Parque de la Ciencia y Orquideorama (sin marcas ajenas) ---- */
+  parque_ciencia(ancho = 38, fondo = 38) {
+    const m = new Malla();
+    const rojo = '#c92a2a', rojoOsc = '#9c1f1f', concreto = '#d6d2c8', pila = '#646b73', acuario = '#38bdf8', verde = '#3c8d4f';
+    /* plazoleta arbolada y espejo de agua */
+    m.caja(0, 0.3, 0, ancho + 6, 0.6, fondo + 6, concreto);
+    m.caja(-ancho * 0.34, 0.66, -fondo * 0.36, ancho * 0.28, 0.14, 5.2, verde);
+    m.caja(ancho * 0.34, 0.66, -fondo * 0.36, ancho * 0.28, 0.14, 5.2, acuario, 0.35);
+    /* 4 cajas rojas en voladizo sobre pilotes (silueta icónica del corredor norte de Medellín) */
+    const cajas = [
+      [-ancho * 0.24, -fondo * 0.18, ancho * 0.36, 9.2, fondo * 0.34, 5.2],
+      [ ancho * 0.22, -fondo * 0.12, ancho * 0.38, 10.6, fondo * 0.36, 6.2],
+      [-ancho * 0.18,  fondo * 0.20, ancho * 0.38, 9.8, fondo * 0.34, 5.6],
+      [ ancho * 0.24,  fondo * 0.22, ancho * 0.34, 8.6, fondo * 0.32, 4.8]
+    ];
+    for (const [cx, cz, w, h, d, elev] of cajas) {
+      for (const px of [-w * 0.32, w * 0.32]) for (const pz of [-d * 0.32, d * 0.32]) {
+        m.cilindro(cx + px, 0.5, cz + pz, 0.55, elev + 0.4, 6, pila);
+      }
+      m.caja(cx, elev + h / 2, cz, w, h, d, rojo);
+      m.caja(cx, elev + h + 0.3, cz, w * 0.96, 0.6, d * 0.96, rojoOsc);
+      m.caja(cx, elev + h * 0.45, cz - d / 2 - 0.08, w * 0.62, 1.3, 0.16, '#ffd88a', 0.7);
+    }
+    /* puente de conexión vidriado entre volúmenes */
+    m.caja(0, 9.6, 0, ancho * 0.42, 3.2, 4.8, '#2b6cb0', 0.4);
+    return m;
+  },
+  orquideorama(ancho = 46, fondo = 46) {
+    const m = new Malla();
+    const madera = '#b0723b', maderaOsc = '#7c4d24', hoja = '#2f855a', sendero = '#e2dccd', flor = '#f6ad55';
+    /* jardín base con sendero de piedra y jardineras */
+    m.caja(0, 0.25, 0, ancho, 0.5, fondo, hoja);
+    m.caja(0, 0.54, 0, ancho * 0.84, 0.14, fondo * 0.84, sendero);
+    /* 7 módulos hexagonales («flores de madera») entrelazados */
+    const R = Math.min(ancho, fondo) * 0.165;
+    const centros = [[0, 0]];
+    for (let k = 0; k < 6; k++) {
+      const a = k * Math.PI / 3;
+      centros.push([Math.cos(a) * R * 1.72, Math.sin(a) * R * 1.72]);
+    }
+    for (let i = 0; i < centros.length; i++) {
+      const [cx, cz] = centros[i], alto = i === 0 ? 14.5 : 12.2 + (i % 2) * 1.4;
+      /* tronco hueco de madera */
+      m.cilindro(cx, 0.5, cz, 1.65, alto - 2.6, 6, maderaOsc, 0, 1.15);
+      /* cáliz acampanado y cubierta hexagonal en celosía cálida */
+      m.cilindro(cx, alto - 2.4, cz, 1.5, 2.2, 6, madera, 0, R * 0.95);
+      m.cilindro(cx, alto - 0.3, cz, R * 0.98, 0.75, 6, maderaOsc, 0, R * 0.92);
+      /* anillo central luminoso (luz cenital del bosque) */
+      m.cilindro(cx, alto + 0.35, cz, R * 0.28, 0.35, 6, flor, 0.45);
+    }
+    return m;
   }
 };
+
 
 
