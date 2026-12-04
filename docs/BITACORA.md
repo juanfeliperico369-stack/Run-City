@@ -2,6 +2,15 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 4-dic-2026 · 0.23.0 «Vitrina de logros y estrellas de prestigio + disparadores vivos» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
+- **Vitrina de logros y estrellas (`juego/src/logros.js`, `hud.js`, `principal.js`):**
+  - Nuevo módulo puro `juego/src/logros.js` (`fichaLogro`, `logroDesbloqueado`, `resumenLogros`) conectado a los 26 logros en español de Colombia de `contenido/run-city/logros-estrellas.json`, reconociendo tanto los identificadores exactos como los patrones históricos guardados (`perdida-N`, `racha-record-N`, 12 páginas perdidas).
+  - Nueva sección **«★ Logros y estrellas de Orbe · X de 26 · tienes Y ★»** integrada dentro del panel **Historia** (tarjetas limpias en `.lista` con recompensa `★`, descripción y `frase_editorial` al desbloquear), para que el jugador sepa cómo ganar estrellas para el Vestuario de prestigio (Loro Domingo, Línea neón, Estrellas ✦).
+  - Conectados los 6 disparadores reales pendientes en `principal.js` (solo en Run City, sin afectar EnCicla ni El Metro): **`postal-fotografo-emsay`** (`Modo Postal`), **`palomas-plaza`** (al espantar bandadas rodando), **`perdidas-todas`** (`12/12` páginas perdidas), **`racha-bolsillo-asegurada`**, **`noche-faroles`** (entregas nocturnas) y **`tarde-llovizna`** (entregas con llovizna), usando además los títulos editoriales (`titulo_aviso`) de `logros-estrellas.json`.
+  - **Arreglo detectado en inspección visual:** las tarjetas de Postales anfibias de Guatapé en `Historia` mostraban `undefined` cuando el objeto no traía `lugar`; se corrigió con el nombre real de cada boya (`Cala Norte`, `Isla del Peñón`, `Cala Sur`) y respaldo seguro.
+- **Qué se probó:** nueva prueba honesta `juego/pruebas/vitrina-logros.mjs` registrada en `todo.mjs`, batería completa `todo.mjs --sin-navegador` (`132` módulos), `comentarios-tragados.mjs`, `sintaxis-juego.mjs`, `compatibilidad.mjs`, `traer-motor.mjs --comprobar`, `valle-arte-f3.mjs`, y **revisión visual en Chromium WebGL (`412 × 860`)** desbloqueando en vivo `Fotógrafo de EMSAY` al entrar a Modo Postal y auditando `Historia` + `Garaje` combinado (`0` violaciones de botones, `0` textos `undefined`, `0` errores).
+- **Qué falta:** cierre de CI en verde de PR #98, PR #100 y PR #101 para unir en orden a `main`. — **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**
+
 ## 4-dic-2026 · 0.23.0 «Compañeros 3D, estelas dinámicas y Skatepark de la 4 Sur» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
 - **Compañeros 3D que acompañan al repartidor (`juego/src/companero.js`, `guardado.js`, `hud.js`, `principal.js`):**
   - Reutiliza los modelos ya esculpidos en `comun/modelos/ciudad.js` (`CIUDAD.mascota`, 1 sola llamada de dibujo): **Perro Bache (`m1`)** trota contento al lado, **Gata Tinta (`m2`)** acompaña con paso ágil, y **Loro Domingo (`m3`, prestigio ★)** vuela a la altura del hombro incluso rodando o en embarcación.
