@@ -2,6 +2,15 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 4-dic-2026 · Mapa de Guatapé · Eón
+
+- El mapa de la propuesta #88 mostraba barrios como polígonos rectangulares y el embalse sin la forma del terreno. Ahora dibuja una máscara compacta de tierra de 20 m, derivada de la misma fuente MC4 que genera el mundo.
+- Se regenera `red-gps.json` con `herramientas/traer-guatape.mjs`. Los 80 sectores permanecen reproducibles y no cambiaron. La máscara agrega unos 7 KB al GPS.
+- `fase4-valle.mjs` comprueba tierra en el malecón y La Piedra y agua en el embalse. En Chromium táctil 412 × 860 se abrió el GPS, se comprobó tierra y agua y se viajó desde Orbe a Guatapé con los controles del juego, sin errores de página.
+- Las pruebas rápidas, comentarios y copia del motor pasaron. La mejora depende de la integración de Guatapé #88; las actividades de #91 son otra rama. Pendiente prueba física en celular y revisión de las costas desde varias escalas.
+
+— Eón
+
 ## 3-dic-2026 · 0.23.0 «Guatapé, la Piedra y los Actos 2–3» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
 - **Guatapé y la Piedra del Peñol integrados (`herramientas/traer-guatape.mjs`, `mundo/guatape/ciudad/`, `comun/modelos/hitos.js`, `juego/src/mundo.js`, `principal.js`, `gps.js`, `viaje.js`, `guardado.js`, `estilos.css`, `herramientas/construir-orbe.mjs`):**
   - Conversor determinista desde `../motorcity/datos/guatape/mundo.mc4` (`Overture + SRTM`): **80 sectores formato 2** (`V0_0`..`V9_7`, `500 m × 500 m`, `619 KB` total, máximo `49 KB/sector`), `474` tramos viales reales con pendiente calculada, `2 499` edificios con paleta de zócalos coloridos, `6,10 km²` de embalse navegable (`tipo: 'embalse'`) y `red-gps.json` liviana (`29 KB`).

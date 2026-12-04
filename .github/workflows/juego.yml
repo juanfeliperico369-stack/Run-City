@@ -32,6 +32,8 @@ jobs:
           echo "MC_CHROMIUM=$navegador" >> "$GITHUB_ENV"
       - name: "Jugar Orbe con teclas y toques reales (412 × 860)"
         run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/navegador.mjs capturas
+      - name: "El mapa de Guatapé distingue la tierra y el embalse"
+        run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/guatape-mapa.mjs
       - name: "El tráfico del Centro sobre vías cargadas"
         run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/trafico-valle-navegador.mjs
       - name: "La ruta 1 (30‑nov): las calles no tragan, bajarse y subirse, y el viaje del mapa sin el prólogo"
