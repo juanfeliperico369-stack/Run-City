@@ -74,7 +74,7 @@ if (pesados.length) fallar('sectores de más de 200 KB: ' + pesados.join(', '));
    comparten (comun/), el contenido (contenido/) y la Orbe diseñada (mundo/orbe/ciudad). Las pruebas y herramientas no van. */
 copiar(path.join(RAIZ, 'motor'), path.join(SALIDA, 'motor'));
 copiar(path.join(RAIZ, 'juego'), path.join(SALIDA, 'juego'), r => !/^(pruebas|herramientas)\//.test(r) && !r.endsWith('.gitkeep') && !(PUBLICAR && (/^orbe\//.test(r) || /^vitrina/.test(r) || r.endsWith('.md'))));
-for (const d of ['comun', 'contenido', ...(PUBLICAR ? [] : [path.join('mundo', 'orbe', 'ciudad')])]) copiar(path.join(RAIZ, d), path.join(SALIDA, d), r => !r.endsWith('.gitkeep') && !r.endsWith('.md'));
+for (const d of ['comun', 'contenido', 'ediciones', ...(PUBLICAR ? [] : [path.join('mundo', 'orbe', 'ciudad')])]) copiar(path.join(RAIZ, d), path.join(SALIDA, d), r => !r.endsWith('.gitkeep') && !r.endsWith('.md'));
 /* 4b. Orbe II es el mundo principal del paquete. Sólo los datos reproducibles, sin fuentes ni pruebas.
    El índice histórico se conserva para abrir ?mundo=orbe y recuperar la versión anterior. */
 const EXP = path.join('mundo','orbe','expansion-v2','ciudad');
