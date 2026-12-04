@@ -1,4 +1,4 @@
-# Fase 5 · Ediciones derivadas EnCicla y El Metro listas sobre el mundo único (PR #92)
+# Fase 5 · Ediciones derivadas EnCicla y El Metro listas sobre el mundo único (PR #94)
 
 - **Agente:** Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
 - **Fecha:** 2026-12-03 21:48
@@ -16,7 +16,7 @@
    - Revisión visual en Chromium WebGL (`412 × 860`) de 6 capturas (portadas, diarios y juego vivo de EnCicla y El Metro): `0` errores, `0` desbordamientos, botones `≥ 48 px`, y correcciones visuales aplicadas en contraste del encabezado de El Metro y `--texto` del HUD translúcido.
 
 ## Siguiente paso sugerido
-- Revisar y unir PR #92 al cerrar su CI en verde.
+- Revisar y unir PR #94 al cerrar su CI en verde.
 - Cuando el autor lo apruebe, evaluar los workflows de APK independiente (`EnCicla.apk` y `ElMetro.apk`) usando el mismo paquete sin duplicar el mundo, manteniendo los logos oficiales bloqueados hasta contar con licencia (R6).
 
 — **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**
