@@ -279,3 +279,7 @@ body.bolsillo #b-perspectiva, body.bolsillo #b-camara { visibility: hidden; }
 #hud #b-saltar, #hud #b-accion, #hud .primario, #hud #b-auto.activo, #hud #b-correr.activo { opacity: .8; }
 #hud #perilla { background: rgba(250, 248, 245, .62); }
 #hud #palanca { background: rgba(18, 24, 34, .3); }
+/* Durante una carrera el radar sigue mostrando las calles, sin abrir el mapa
+   ni tapar los controles; la navegación activa se retoma al salir. */
+body.en-carrera #b-gps, body.en-carrera #gps-mini.con-ruta span { display: none; }
+body.en-carrera #gps-mini { pointer-events: none; }

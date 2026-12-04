@@ -177,7 +177,7 @@ for(let i=0;i<S.length;i+=12){const lote=await Promise.all(S.slice(i,i+12).map(a
   ctx.textAlign='left';ctx.textBaseline='bottom';ctx.font='700 '+Math.round(11*dpr)+'px system-ui,sans-serif';ctx.lineWidth=3*dpr;ctx.strokeStyle=C.halo;const et=m>=1000?m/1000+' km':m+' m';ctx.strokeText(et,lx,ly-5*dpr);ctx.fillStyle=C.tinta;ctx.fillText(et,lx,ly-5*dpr);ctx.textBaseline='alphabetic';
  }
  /* el minimapa de navegación (de cerca, centrado en el repartidor) */
- dibujar(canvas,p,full=false,rumbo=0,g=null,yaw=null){
+ dibujar(canvas,p,full=false,rumbo=0,g=null,yaw=null,mostrarRuta=true){
   /* el radar (pedido del autor del 1‑dic: «como en GTA»): redondo, translúcido y girando con la cámara (arriba es hacia donde
      mira), unos 240 m de lado a lado; las calles por jerarquía, la ruta que queda, el destino (con su flecha en el borde si
      está lejos), el repartidor en el centro y la N que da la vuelta por el borde */
@@ -199,8 +199,8 @@ for(let i=0;i<S.length;i+=12){const lote=await Promise.all(S.slice(i,i+12).map(a
   if(TP){for(const l of TP.lineas){let b=l._bbR;if(!b){b=l._bbR=[Infinity,Infinity,-Infinity,-Infinity];for(const v of l.pts){b[0]=Math.min(b[0],v[0]);b[1]=Math.min(b[1],v[1]);b[2]=Math.max(b[2],v[0]);b[3]=Math.max(b[3],v[1]);}}
     if(b[2]<p[0]-alcance||b[0]>p[0]+alcance||b[3]<p[1]-alcance||b[1]>p[1]+alcance)continue;trazo(l.pts,'rgba(10,20,30,0.55)',l.cable?3.4:4.6);if(l.cable)ctx.setLineDash([4,3]);trazo(l.pts,l.color,l.cable?2:3);ctx.setLineDash([]);}
    for(const e of TP.estaciones){const x=X(e.p[0],e.p[1]),y=Y(e.p[0],e.p[1]);if(Math.hypot(x-R,y-R)>R-4)continue;ctx.beginPath();ctx.arc(x,y,3.3,0,Math.PI*2);ctx.fillStyle='#ffffff';ctx.fill();ctx.lineWidth=1.7;ctx.strokeStyle=e.color;ctx.stroke();}}
-  if(this.ruta){const pts=rutaRestante(this.ruta,g);trazo(pts,'rgba(10,20,30,0.75)',7);trazo(pts,'#ffcf57',4.2);trazo(pts,'#fff6d1',1.2);}
-  if(this.destino){const dp=this.ruta?.destino||this.destino.p,dx=X(dp[0],dp[1])-R,dy=Y(dp[0],dp[1])-R,d=Math.hypot(dx,dy);
+  if(mostrarRuta&&this.ruta){const pts=rutaRestante(this.ruta,g);trazo(pts,'rgba(10,20,30,0.75)',7);trazo(pts,'#ffcf57',4.2);trazo(pts,'#fff6d1',1.2);}
+  if(mostrarRuta&&this.destino){const dp=this.ruta?.destino||this.destino.p,dx=X(dp[0],dp[1])-R,dy=Y(dp[0],dp[1])-R,d=Math.hypot(dx,dy);
    if(d<R-10){ctx.beginPath();ctx.arc(R+dx,R+dy,6,0,Math.PI*2);ctx.fillStyle='#ffcf57';ctx.fill();ctx.beginPath();ctx.arc(R+dx,R+dy,2.6,0,Math.PI*2);ctx.fillStyle='#c4452b';ctx.fill();}
    else{const ux=dx/d,uy=dy/d,ex=R+ux*(R-9),ey=R+uy*(R-9);ctx.save();ctx.translate(ex,ey);ctx.rotate(Math.atan2(uy,ux));ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(-5,-6);ctx.lineTo(-5,6);ctx.closePath();ctx.fillStyle='#ffcf57';ctx.fill();ctx.strokeStyle='#3d362c';ctx.lineWidth=1.5;ctx.stroke();ctx.restore();}}
   ctx.restore();
@@ -213,10 +213,10 @@ for(let i=0;i<S.length;i+=12){const lote=await Promise.all(S.slice(i,i+12).map(a
   const nx=R+(0*rx+1*rz)*(R-11),ny=R-(0*fx+1*fz)*(R-11);ctx.beginPath();ctx.arc(nx,ny,8.5,0,Math.PI*2);ctx.fillStyle='rgba(15,24,34,0.72)';ctx.fill();ctx.strokeStyle='#ffd166';ctx.lineWidth=1.4;ctx.stroke();
   ctx.fillStyle='#faf8f5';ctx.font='900 10px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('N',nx,ny+0.5);ctx.textAlign='start';ctx.textBaseline='alphabetic';
  }
- paso(dt,p,rumbo,visible,pausado=false,yaw=null){
+ paso(dt,p,rumbo,visible,pausado=false,yaw=null,soloRadar=false){
   this.el.hidden=!visible;this.mini.hidden=!visible;this.mini.classList.toggle('con-ruta',!!this.activo);if(!visible||pausado)return;
-  if((this.relojRadar=(this.relojRadar??0)-dt)<=0){this.relojRadar=1/12;this.dibujar(this.mapaMini,p,false,rumbo,this._g,yaw);}
-  if(!this.activo)return;
+  if((this.relojRadar=(this.relojRadar??0)-dt)<=0){this.relojRadar=1/12;this.dibujar(this.mapaMini,p,false,rumbo,this._g,yaw,!soloRadar);}
+  if(!this.activo||soloRadar)return;
   if((this.reloj-=dt)>0)return;this.reloj=.5;
   this.tRecalculo=Math.max(0,(this.tRecalculo??0)-.5);let g=progreso(this.ruta,p,this.avance);
   // No recalcular una y otra vez cuando el jugador aún busca el acceso inicial.
