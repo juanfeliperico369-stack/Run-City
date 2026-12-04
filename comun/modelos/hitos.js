@@ -554,9 +554,59 @@ export const HITOS = {
     return m;
   },
   /* los modelos «hero» de Eón (#57, hitos-valle.js), anclados a su huella real con hitos-valle.mjs: el Estadio Atanasio Girardot
-     (variante histórica) y el Edificio Inteligente del Río (falta ubicarlo) */
+     (variante histórica) y el Edificio Inteligente del Río */
   estadio_atanasio: (ancho, fondo) => atanasio(ancho, fondo),
-  inteligente_rio: (ancho, fondo) => inteligenteRio(ancho, fondo)
+  inteligente_rio: (ancho, fondo) => inteligenteRio(ancho, fondo),
+
+  /* ---- Fase 4 · Guatapé y la Piedra del Peñol (R13, cero marcas ajenas) ---- */
+  piedra_penol(ancho = 128, fondo = 104) {
+    const m = new Malla();
+    const granito = '#4f5459', sombra = '#3e4348', claro = '#666c72', escalon = '#ebe6da', teja = '#c45b3a', crema = '#f3eee2';
+    const rx = ancho * 0.48, rz = fondo * 0.48;
+    /* faldón de roca hundido (-18..2 m) para anclarse sin rendija a la ladera empinada */
+    m.cilindro(0, -18, 0, rx * 1.12, 20, 10, '#353a3f', 0, rx);
+    m.cilindro(rx * 0.36, -18, rz * 0.14, rx * 0.48, 20, 8, '#353a3f', 0, rx * 0.42);
+    /* cuerpo monolítico escalonado en 5 anillos de granito facetado hasta 124 m sobre la colina base */
+    m.cilindro(0, 0, 0, rx, 28, 10, sombra, 0, rx * 0.88);
+    m.cilindro(0, 26, 0, rx * 0.89, 34, 10, granito, 0, rx * 0.76);
+    m.cilindro(0, 58, 0, rx * 0.77, 34, 10, claro, 0, rx * 0.62);
+    m.cilindro(0, 90, 0, rx * 0.63, 24, 10, granito, 0, rx * 0.48);
+    m.cilindro(0, 112, 0, rx * 0.49, 12, 10, claro, 0, rx * 0.36);
+    /* contrafuerte lateral asimétrico (hombro característico del peñón) */
+    m.cilindro(rx * 0.36, 0, rz * 0.14, rx * 0.42, 64, 8, sombra, 0, rx * 0.24);
+    /* grieta frontal con la famosa escalera en zigzag cosida a la piedra (675+ escalones estilizados) */
+    for (let k = 0; k < 14; k++) {
+      const t = k / 13, y = 10 + t * 106, r = rx * (0.94 - t * 0.52);
+      const sx = (k % 2 === 0 ? -1 : 1) * 5.2;
+      m.caja(sx * 0.5, y, -r - 0.6, 11.5, 1.4, 2.2, escalon);
+      m.caja(sx, y + 3.8, -r - 0.8, 3.2, 7.6, 2.4, teja);
+    }
+    /* torre mirador en la cumbre (124..142 m) */
+    m.caja(0, 126.5, 0, 18, 5, 14, crema);
+    m.caja(0, 132.5, 0, 12, 7, 10, crema);
+    m.caja(0, 137.0, 0, 13.6, 1.4, 11.6, teja);
+    m.caja(0, 139.2, 0, 8, 3.2, 8, '#72b5d8', 0.45);
+    m.caja(0, 141.3, 0, 9.2, 0.9, 9.2, TEAL);
+    return m;
+  },
+  muelle_guatape(ancho = 28, fondo = 18) {
+    const m = new Malla();
+    const crema = '#f3eee2', azul = '#1e5aa8', coral = '#e76f51', amarillo = '#f2c14e', madera = '#8b5a2b', teja = '#c45b3a';
+    /* plazoleta con zócalos coloridos frente al embalse */
+    m.caja(0, 0.4, 0, ancho, 0.8, fondo, '#cfc8bc');
+    m.caja(0, 3.0, -fondo * 0.28, ancho * 0.86, 4.4, 6.2, crema);
+    m.caja(0, 1.35, -fondo * 0.28 - 3.16, ancho * 0.86, 1.3, 0.16, azul);
+    m.caja(0, 1.35, -fondo * 0.28 + 3.16, ancho * 0.86, 1.3, 0.16, coral);
+    m.caja(0, 5.55, -fondo * 0.28, ancho * 0.92, 0.9, 7.4, teja);
+    letras(m, 'EMSAY', -7.2, 4.0, -fondo * 0.28 - 3.22, 1.5, amarillo);
+    /* embarcadero de madera saliendo hacia el agua con pilotes y bolardos */
+    m.caja(0, 0.55, fondo * 0.48, 7.5, 0.35, 14, madera);
+    for (const sx of [-3.3, 3.3]) for (const sz of [3.5, 8.5, 13.5]) {
+      m.cilindro(sx, -2.2, sz, 0.22, 3.3, 6, '#5c3b1e');
+      m.cilindro(sx, 0.72, sz, 0.24, 0.65, 6, amarillo);
+    }
+    return m;
+  }
 };
 
 

@@ -305,7 +305,7 @@ export class MundoOrbe {
   zonaEn(x, zs) { const b = this.barrioEn(x, zs); return this.zonas.zonas[b ? b.zona : 0]; }
   /* en tierra: en Orbe, dentro de la costa; en el valle (F3), dentro de un sector del índice (el corredor de Las Palmas y el
      Centro no son una isla: afuera no hay mapa) */
-  enIsla(x, zs) { return this.denso ? !!(this.idx && this.idx.sectorEn(x, zs)) : dentro([x, zs], this.indice.costa); }
+  enIsla(x, zs) { return (this.denso || this.indice?.tipo === 'embalse') ? !!(this.idx && this.idx.sectorEn(x, zs)) : dentro([x, zs], this.indice.costa); }
   /* el color del suelo: en lo rural, la vegetación del barrio; en lo urbano, el suelo del barrio con un 25 % de su
      vegetación (grama entre los edificios, no un piso pintado) */
   _colorSuelo(zona, b) {
@@ -330,7 +330,7 @@ export class MundoOrbe {
   /* altura del terreno (relieve del sector, interpolado) */
   altura(x, zs) {
     const s = this.datos.get(this.idSector(x, zs)); if (!s) return 0;
-    const r = s.relieve, u = (x - s.origen[0]) / 10, v = (zs - s.origen[1]) / 10;
+    const r = s.relieve, paso = (s.tamano_m || this.idx?.tamano || 500) / Math.max(1, r.nx - 1), u = (x - s.origen[0]) / paso, v = (zs - s.origen[1]) / paso;
     const i = Math.max(0, Math.min(r.nx - 2, Math.floor(u))), j = Math.max(0, Math.min(r.nz - 2, Math.floor(v))), f = Math.min(1, Math.max(0, u - i)), g = Math.min(1, Math.max(0, v - j));
     /* la misma superficie que dibuja la malla del terreno: cada celda son dos triángulos con la diagonal de (i+1, j) a
        (i, j+1) (idx: a, b, c y b, d, c). Antes se interpolaba bilineal y, en las pendientes fuertes (la playa), el
@@ -392,7 +392,7 @@ export class MundoOrbe {
   }
   /* nadar (pedido del autor del 30‑nov: «físicas del agua»): el nivel del agua (el mar a −0,05 m; un río o una laguna, sobre el relieve)
      y dónde se puede: en el agua de la tierra cargada, y en el mar cerca de la costa (no hasta el horizonte; el valle no tiene mar) */
-  nivelAgua(x, zs) { return this.enIsla(x, zs) ? this.altura(x, zs) + 0.15 : -0.05; }
+  nivelAgua(x, zs) { if (this.indice?.tipo === 'embalse') return -0.05; return this.enIsla(x, zs) ? this.altura(x, zs) + 0.15 : -0.05; }
   puedeNadar(x, zs) {
     if (this.enIsla(x, zs)) return true;
     if (this.conMar === false) return false;
@@ -401,6 +401,7 @@ export class MundoOrbe {
   }
   agua(x, zs) {
     if (!this.enIsla(x, zs)) return true;
+    if (this.indice?.tipo === 'embalse') return this.altura(x, zs) < -0.15;
     const s = this.datos.get(this.idSector(x, zs)); if (!s) return false;
     for (const w of s.agua) {
       if (w.tipo === 'laguna' && dentro([x, zs], w.poligono)) return true;
@@ -761,16 +762,16 @@ export class MundoOrbe {
     const zonaDe = (x, zs) => this.zonaEn(x, zs);
     /* 1. el relieve */
     {
-      const r = s.relieve, pos = new Float32Array(r.nx * r.nz * 3), col = new Float32Array(r.nx * r.nz * 3), idx = [];
+      const r = s.relieve, paso = (s.tamano_m || this.idx?.tamano || 500) / Math.max(1, r.nx - 1), pos = new Float32Array(r.nx * r.nz * 3), col = new Float32Array(r.nx * r.nz * 3), idx = [];
       const arena = rgb('#f0d9a0'), fondo = rgb('#c8b68a'), roca = rgb('#8a8f96'), nieve = rgb('#f4f7fa');
       const parquesS = this.denso ? (s.hitos || []).filter(h => h.tipo === 'parque' && h.poligono && !/luces/i.test(h.id)).map(h => h.poligono) : [];   /* el Parque de las Luces es plaza dura */
       for (let j = 0; j < r.nz; j++) for (let i = 0; i < r.nx; i++) {
-        const k = j * r.nx + i, x = s.origen[0] + i * 10, zs = s.origen[1] + j * 10, h = r.alturas_m[k];
+        const k = j * r.nx + i, x = s.origen[0] + i * paso, zs = s.origen[1] + j * paso, h = r.alturas_m[k];
         pos.set([x, h, Zs(zs)], k * 3);
         const zona = zonaDe(x, zs), b = this.barrioEn(x, zs);
         let c = this.denso && parquesS.some(pol => dentroXZ(x, zs, pol)) ? mezclar(rgb(zona.escenario[0]), [0.36, 0.55, 0.3], 0.35) : this._colorSuelo(zona, b);
         if (this.denso && this.enRecintoAeropuerto(x, zs)) c = mezclar(rgb(zona.escenario[0]), [0.42, 0.58, 0.32], 0.55);   /* el pasto del aeropuerto */
-        const hx = r.alturas_m[Math.min(k + 1, r.alturas_m.length - 1)] - h, hz = r.alturas_m[Math.min(k + r.nx, r.alturas_m.length - 1)] - h, pend = Math.hypot(hx, hz) / 10;
+        const hx = r.alturas_m[Math.min(k + 1, r.alturas_m.length - 1)] - h, hz = r.alturas_m[Math.min(k + r.nx, r.alturas_m.length - 1)] - h, pend = Math.hypot(hx, hz) / paso;
         if (pend > 0.35) c = mezclar(c, roca, Math.min(1, (pend - 0.35) * 2));
         if (zona.id === 'zona_14' && h > 55) c = mezclar(c, nieve, Math.min(1, (h - 55) / 15));
         if (h < 1.6) c = mezclar(c, arena, Math.min(1, (1.6 - h) / 1.2));
@@ -1161,8 +1162,8 @@ export class MundoOrbe {
     }
     /* el centro: donde arranca la aventura (G‑0 § 3.1 y la revisión G‑7, H‑2.3) */
     this._vestirCentro(s, poner, libreDeVias);
-    /* la playa: palmeras y sombrillas entre el Paseo del Malecón y el mar */
-    if (s.origen[1] === 0) for (let x = s.origen[0] + 8; x < s.origen[0] + (s.tamano_m || ANCHO_SECTOR); x += 16) for (const z of [175, 196]) {
+    /* la playa: palmeras y sombrillas entre el Paseo del Malecón y el mar (solo Orbe) */
+    if (s.origen[1] === 0 && !this.denso && this.indice?.tipo !== 'embalse') for (let x = s.origen[0] + 8; x < s.origen[0] + (s.tamano_m || ANCHO_SECTOR); x += 16) for (const z of [175, 196]) {
       const px = x + (r() - 0.5) * 8, pz = z + (r() - 0.5) * 8; if (!this.enIsla(px, pz) || this.agua(px, pz) || !libreDeVias(px, pz, 1.2) || this.altura(px, pz) < 0.4) continue;
       const zona = this.zonas.zonas[7]; poner(r() < 0.55 ? 'palmera' : 'sombrilla', px, pz, r() * 6.28, zona);
     }

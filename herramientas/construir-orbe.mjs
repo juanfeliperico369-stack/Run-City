@@ -101,6 +101,18 @@ for (const url of delValle) {
 }
 copiar(path.join(RAIZ, VAL), path.join(SALIDA, VAL), r => delValle.has(r));
 console.log('El valle incluido: ' + valle.sectores.length + ' sectores de ' + valle.tamano_m + ' m.');
+/* 4d. Guatapé y la Piedra del Peñol (F4 · R13): el embalse navegable, los zócalos y el monolito, cada sector de 200 KB o menos */
+const GUA = path.join('mundo', 'guatape', 'ciudad');
+const guatape = normalizarIndice(JSON.parse(fs.readFileSync(path.join(RAIZ, GUA, 'indice.json'), 'utf8')));
+if (guatape.tipo !== 'embalse' || !guatape.sectores.length || !guatape.puertas?.length) fallar('Índice de Guatapé inesperado');
+const deGuatape = new Set(['indice.json', ...guatape.sectores.map(s => s.url), ...(guatape.red_gps ? [guatape.red_gps] : [])]);
+for (const url of deGuatape) {
+  if (!/^[A-Za-z0-9_-]+[.]json$/.test(url)) fallar('Ruta de sector de Guatapé inválida: ' + url);
+  const f = path.join(RAIZ, GUA, url);
+  if (!fs.existsSync(f) || fs.statSync(f).size > (url === 'indice.json' ? 500000 : url === guatape.red_gps ? 2000000 : 200000)) fallar('Sector de Guatapé ausente o pesado: ' + url);
+}
+copiar(path.join(RAIZ, GUA), path.join(SALIDA, GUA), r => deGuatape.has(r));
+console.log('Guatapé incluido: ' + guatape.sectores.length + ' sectores de ' + guatape.tamano_m + ' m.');
 const principalHtml = path.join(SALIDA,'juego','index.html');
 fs.writeFileSync(principalHtml,fs.readFileSync(principalHtml,'utf8').replace('</head>','<meta name="run-city-mundo" content="orbe-ii">\n</head>'));
 console.log('Orbe II incluida: '+expandido.sectores.length+' sectores en el mundo principal.');
