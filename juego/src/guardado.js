@@ -5,7 +5,7 @@ export const CLAVE = 'runcity.v1';
 export const BASE = Object.freeze({
   v: 1, paginas: 0, hojas: 0, creditos: 0, vehiculo: 'foot', comprados: ['foot'],
   estrellas: 0, logros: [], cosComprados: [],   // las estrellas: el prestigio de Orbe (decisión del autor del 28-nov); los logros ya premiados
-  cos: { casco: 'h0', ropa: 'r0', pintura: 'p0', piel: 's0', pelo: 'k0' },
+  cos: { casco: 'h0', ropa: 'r0', pintura: 'p0', piel: 's0', pelo: 'k0', estela: 't0', mascota: 'm0' },
   perdidas: [], pistas: [], entregas: 0, distancia_m: 0,
   prologoVisto: false, prologo: { mision: 0, paso: 0, contador: 0, terminado: false },
   racha: { record: 0, partidas: 0, tutorial: false },

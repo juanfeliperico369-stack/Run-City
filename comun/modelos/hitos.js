@@ -606,7 +606,45 @@ export const HITOS = {
       m.cilindro(sx, 0.72, sz, 0.24, 0.65, 6, amarillo);
     }
     return m;
+  },
+
+  /* ---- Acto 2 (§ 7) · Skatepark 3D del Puente de la 4 Sur (sin marcas ajenas) ---- */
+  skatepark_4sur(ancho = 38, fondo = 28) {
+    const m = new Malla();
+    const losa = '#cfd4da', zocalo = '#9aa3ad', rampa = '#b8c0c8', coral = '#e76f51', teal = '#0e6378', amarillo = '#f2c14e', acero = '#495057', poste = '#343a40';
+    const dy = 1.45;
+    /* zócalo de cimentación hundido para absorber la pendiente completa del terreno + losa pulida */
+    m.caja(0, -0.35, 0, ancho + 0.6, 3.6, fondo + 0.6, zocalo);
+    m.caja(0, dy + 0.2, 0, ancho, 0.4, fondo, losa);
+    /* dos quarter-pipes opuestos en los extremos con coping metálico y muros de color urbano */
+    for (const sx of [-1, 1]) {
+      const bx = sx * (ancho * 0.42);
+      m.caja(bx, dy + 1.45, 0, 4.4, 2.5, fondo * 0.78, rampa);
+      m.caja(bx - sx * 2.5, dy + 0.95, 0, 2.2, 1.5, fondo * 0.76, losa);
+      m.caja(bx - sx * 3.8, dy + 0.52, 0, 1.6, 0.65, fondo * 0.74, rampa);
+      m.caja(bx + sx * 2.25, dy + 1.45, 0, 0.25, 2.5, fondo * 0.78, sx < 0 ? coral : teal);
+      m.caja(bx - sx * 2.15, dy + 2.74, 0, 0.22, 0.16, fondo * 0.78, acero);
+    }
+    /* funbox central con rampas de acceso y baranda metálica para grinds */
+    m.caja(0, dy + 0.95, -2.2, 7.6, 1.5, 5.2, rampa);
+    m.caja(-5.2, dy + 0.62, -2.2, 3.2, 0.85, 5.0, losa);
+    m.caja(5.2, dy + 0.62, -2.2, 3.2, 0.85, 5.0, losa);
+    m.caja(0, dy + 1.78, -2.2, 7.8, 0.16, 0.16, amarillo);
+    m.caja(-3.2, dy + 1.4, -2.2, 0.14, 0.75, 0.14, acero);
+    m.caja(3.2, dy + 1.4, -2.2, 0.14, 0.75, 0.14, acero);
+    /* cajón / ledge de trucos y grada de espectadores */
+    m.caja(0, dy + 0.68, 6.2, 9.2, 0.95, 2.4, teal);
+    m.caja(0, dy + 1.18, 5.05, 9.2, 0.12, 0.18, acero);
+    m.caja(0, dy + 0.65, 11.4, 14, 0.9, 2.2, coral);
+    /* 4 postes de luminaria nocturna en las esquinas */
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      const px = sx * (ancho * 0.45), pz = sz * (fondo * 0.44);
+      m.cilindro(px, dy + 0.4, pz, 0.22, 9.2, 6, poste);
+      m.caja(px - sx * 0.7, dy + 9.5, pz - sz * 0.5, 1.6, 0.35, 0.8, '#ffe6a8', 0.85);
+    }
+    return m;
   }
 };
+
 
 

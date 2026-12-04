@@ -62,7 +62,7 @@ export class Vida {
     this.mPart.name = 'particulas'; this.mPart.frustumCulled = false; this.mPart.count = N_PART; escena.add(this.mPart);
     this.part = Array.from({ length: N_PART }, () => ({ vida: 0 }));
     for (let i = 0; i < N_PART; i++) { this._m.makeScale(0, 0, 0); this.mPart.setMatrixAt(i, this._m); }
-    this.cuenta = { estallidos: 0, rebotes: 0, vuelos: 0, salpicaduras: 0, humos: 0, huellas: 0 };
+    this.cuenta = { estallidos: 0, rebotes: 0, vuelos: 0, salpicaduras: 0, humos: 0, huellas: 0, estelas: 0 };
   }
   /* una bandada de n palomas alrededor de [x, z] (sobre el suelo firme: ni agua ni dentro de un edificio) */
   bandada(x, z, n = 8, radio = 5) {
@@ -121,7 +121,27 @@ export class Vida {
         this.estallido('humo', hx, hy, hz, 1);
       }
     } else this._acumHumo = 0;
-    /* 3. polvo y huellas en arena, tierra café y pasto */
+    /* 3. estela cosmética equipada al moverse rápido (0 llamadas de dibujo extra, respeta menosMovimiento) */
+    if (p.estela && p.estela !== 't0' && !p.menosMovimiento && v > 2.2) {
+      this._acumEstela = (this._acumEstela || 0) + v * dt;
+      const pasoE = p.estela === 't3' ? 0.55 : 0.85;
+      if (this._acumEstela >= pasoE) {
+        this._acumEstela = 0;
+        const ex = p.x - Math.sin(rumbo) * 0.75, ez = p.z - Math.cos(rumbo) * 0.75;
+        const ey = (p.y != null ? p.y : this._suelo(p.x, p.z)) + 0.35;
+        if (p.estela === 't1') this.estallido('polvo', ex, ey - 0.2, ez, 2, [0.92, 0.82, 0.56]);
+        else if (p.estela === 't2') {
+          const cols = [[0.95, 0.35, 0.24], [0.16, 0.68, 0.84], [0.97, 0.78, 0.22], [0.22, 0.78, 0.48]];
+          this.estallido('papel', ex, ey, ez, 2, cols[Math.floor(this.azar() * cols.length)]);
+        } else if (p.estela === 't3') {
+          this.estallido('polvo', ex, ey, ez, 2, this.azar() < 0.5 ? [0.18, 0.92, 1.0] : [0.96, 0.28, 0.84]);
+        } else if (p.estela === 't4') {
+          this.estallido('papel', ex, ey + 0.15, ez, 2, [1.0, 0.88, 0.32]);
+        }
+        this.cuenta.estelas = (this.cuenta.estelas || 0) + 1;
+      }
+    } else this._acumEstela = 0;
+    /* 4. polvo y huellas en arena, tierra café y pasto */
     if (p.enSuelo === false || p.nadando || p.lancha || !(v > 2.2)) { this._acumRastro = 0; this._acumHuella = 0; return; }
     const s = this.mundo.sueloEn ? this.mundo.sueloEn(p.x, p.z) : null; if (!s) return;
     if (s.tipo === 'arena' || s.tipo === 'tierra') {

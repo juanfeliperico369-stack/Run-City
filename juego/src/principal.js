@@ -35,6 +35,7 @@ import { Vegetacion } from './vegetacion.js';
 import { Valle } from './valle.js';
 import { EncargosVivos } from './encargos-vivos.js';
 import { GuatapePostales } from './guatape-postales.js';
+import { Companero } from './companero.js';
 import { vestuarioDe } from '../../comun/modelos/personaje.js';
 import { crearMentorValle } from '../../comun/modelos/mentores-valle.js';
 import { ICONOS_MONEDA } from '../../comun/ui/valle-hud.js';
@@ -117,7 +118,14 @@ async function iniciar() {
     'La Piedra del Peñol': { id: 'finca_oriente', fachadas: ['#f2ece0', '#e9dec8', '#d9cbb4'], techos: ['#a64a2e', '#944026'] }
   } : null;
   const arteBarrios = arteGuatape || (barriosArte ? Object.fromEntries(Object.entries(barriosArte).map(([n, b]) => [n, (arteValle.familias_arquitectonicas || {})[b.familia] && { ...arteValle.familias_arquitectonicas[b.familia], id: b.familia }]).filter(([, f]) => f && Array.isArray(f.fachadas) && f.fachadas.length)) : null);
-  const mundo = new MundoOrbe({ escena, zonas, base: mundoId ? MUNDOS[mundoId].base : '../mundo/orbe/ciudad/', radio: radioMundo, piezas: piezasValle, arteBarrios, tipologias });
+  const piezasActivas = mundoId === 'valle' && piezasValle ? {
+    ...piezasValle,
+    piezas: [
+      ...(piezasValle.piezas || []),
+      { id: 'skatepark_4sur', modelo: 'skatepark_4sur', nombre: 'Skatepark de la 4 Sur', sector: 'V53_85', centro: [13320, 21390], frente: [0, -1], ancho: 38, fondo: 28 }
+    ]
+  } : piezasValle;
+  const mundo = new MundoOrbe({ escena, zonas, base: mundoId ? MUNDOS[mundoId].base : '../mundo/orbe/ciudad/', radio: radioMundo, piezas: piezasActivas, arteBarrios, tipologias });
   /* el detalle lejano según la calidad: el decorado hasta 140 m del sector en media y 70 en baja (en alta, todo), y la sombra solo de los sectores a menos de su alcance */
   mundo.decoradoHasta = calidad === 'alta' ? Infinity : calidad === 'media' ? 140 : 70; mundo.sombraHasta = lado + 60;
   const previo = PRECARGA.base === mundo.base ? PRECARGA.indice : null; PRECARGA.indice = null;
@@ -246,41 +254,67 @@ async function iniciar() {
     if (!repetible) guardado.logros.push(id);
     guardado.estrellas += n; hud.avisar('★ +' + n + ' · ' + motivo); G.guardar(guardado); return true;
   };
-  const CATS = ['casco', 'ropa', 'pintura', 'piel', 'pelo'];
+  const companero = new Companero({ escena, mundo, id: guardado.cos.mascota || 'm0' });
+  const COLOR_COS = { m0: '#d8d2c3', t0: '#d8d2c3', t1: '#e6c57a', t2: '#e85d3f', t3: '#26d9f2', t4: '#f7d147' };
+  const CATS = ['casco', 'ropa', 'pintura', 'piel', 'pelo', 'estela', 'mascota'];
   const vestuarioPrestigio = () => ({
-    items: CATS.flatMap(cat => (cosmeticos.categorias[cat] || []).filter(it => it.precio_estrellas_rs > 0).map(it => ({ id: it.id, nombre: it.nombre, cat, color: it.color || (it.colores && it.colores[0]) || '#cccccc', precio: it.precio_estrellas_rs }))),
+    items: CATS.flatMap(cat => (cosmeticos.categorias[cat] || []).filter(it => it.precio_estrellas_rs > 0).map(it => ({ id: it.id, nombre: it.nombre, cat, color: it.color || (it.colores && it.colores[0]) || COLOR_COS[it.id] || '#cccccc', precio: it.precio_estrellas_rs }))),
     estrellas: guardado.estrellas, comprados: guardado.cosComprados, puestos: CATS.map(c => guardado.cos[c]),
     alComprar: id => { const it = vestuarioPrestigio().items.find(x => x.id === id); if (!it || guardado.estrellas < it.precio || guardado.cosComprados.includes(id)) return false; guardado.estrellas -= it.precio; guardado.cosComprados.push(id); ponerVestido(it); hud.avisar('★ Estrenaste ' + it.nombre); sonido.tocar('rank'); return true; },
     alPoner: id => { const it = vestuarioPrestigio().items.find(x => x.id === id); if (it && guardado.cosComprados.includes(id)) ponerVestido(it); },
     refrescar: () => vestuarioPrestigio()
   });
-  const ponerVestido = it => { guardado.cos[it.cat] = it.id; jugador.vestir(vestuarioDe(guardado.cos, cosmeticos)); G.guardar(guardado); };
-  const extrasGaraje = () => cfgSeguridad ? {
-    seguridad: {
-      items: cfgSeguridad.seguridad || [], hojas: guardado.hojas || 0, creditos: guardado.creditos || 0, comprados: guardado.seguridad || [],
-      alComprar: id => {
-        const it = (cfgSeguridad.seguridad || []).find(x => x.id === id);
-        if (!it || (guardado.seguridad || []).includes(id)) return false;
-        const mon = it.moneda === 'creditos' ? 'creditos' : 'hojas';
-        if ((guardado[mon] || 0) < it.precio) return false;
-        guardado[mon] -= it.precio;
-        if (!Array.isArray(guardado.seguridad)) guardado.seguridad = [];
-        guardado.seguridad.push(id);
-        jugador.aplicarSeguridad(guardado.seguridad);
-        hud.avisar('🛡 Equipaste ' + it.nombre); sonido.tocar('rank'); G.guardar(guardado); return true;
+  const ponerVestido = it => { guardado.cos[it.cat] = it.id; if (it.cat === 'mascota') companero.set(it.id); else if (it.cat !== 'estela') jugador.vestir(vestuarioDe(guardado.cos, cosmeticos)); G.guardar(guardado); };
+  const extrasGaraje = () => ({
+    ...(cfgSeguridad ? {
+      seguridad: {
+        items: cfgSeguridad.seguridad || [], hojas: guardado.hojas || 0, creditos: guardado.creditos || 0, comprados: guardado.seguridad || [],
+        alComprar: id => {
+          const it = (cfgSeguridad.seguridad || []).find(x => x.id === id);
+          if (!it || (guardado.seguridad || []).includes(id)) return false;
+          const mon = it.moneda === 'creditos' ? 'creditos' : 'hojas';
+          if ((guardado[mon] || 0) < it.precio) return false;
+          guardado[mon] -= it.precio;
+          if (!Array.isArray(guardado.seguridad)) guardado.seguridad = [];
+          guardado.seguridad.push(id);
+          jugador.aplicarSeguridad(guardado.seguridad);
+          hud.avisar('🛡 Equipaste ' + it.nombre); sonido.tocar('rank'); G.guardar(guardado); return true;
+        }
+      },
+      acuaticos: {
+        items: cfgSeguridad.acuaticos || [], actual: jugador.tipoAcuatico || guardado.acuatico || 'lancha',
+        alElegir: id => {
+          const it = (cfgSeguridad.acuaticos || []).find(x => x.id === id);
+          if (!it) return;
+          guardado.acuatico = id; jugador.elegirAcuatico(id);
+          hud.avisar('🚤 Flota acuática: ' + it.nombre); G.guardar(guardado);
+        }
       }
-    },
-    acuaticos: {
-      items: cfgSeguridad.acuaticos || [], actual: jugador.tipoAcuatico || guardado.acuatico || 'lancha',
-      alElegir: id => {
-        const it = (cfgSeguridad.acuaticos || []).find(x => x.id === id);
-        if (!it) return;
-        guardado.acuatico = id; jugador.elegirAcuatico(id);
-        hud.avisar('🚤 Flota acuática: ' + it.nombre); G.guardar(guardado);
+    } : {}),
+    companeros: {
+      paginas: Math.round(guardado.paginas || 0),
+      items: ['mascota', 'estela'].flatMap(cat => (cosmeticos.categorias[cat] || []).filter(it => !it.precio_estrellas_rs && it.precio !== null).map(it => ({ id: it.id, nombre: it.nombre, cat, color: it.color || COLOR_COS[it.id] || '#c9935e', precio: it.precio }))),
+      comprados: guardado.cosComprados,
+      puestos: { ...guardado.cos },
+      alElegir: (cat, id) => {
+        const it = (cosmeticos.categorias[cat] || []).find(x => x.id === id);
+        if (!it || it.precio_estrellas_rs || it.precio === null) return false;
+        const gratis = !it.precio || it.precio <= 0;
+        const tiene = gratis || guardado.cosComprados.includes(id);
+        if (!tiene) {
+          if ((guardado.paginas || 0) < it.precio) return false;
+          guardado.paginas -= it.precio;
+          guardado.cosComprados.push(id);
+          hud.avisar((cat === 'mascota' ? '🐾 ' : '✨ ') + 'Estrenaste ' + it.nombre); sonido.tocar('rank');
+        } else {
+          hud.avisar((cat === 'mascota' ? '🐾 ' : '✨ ') + it.nombre); sonido.tocar('click');
+        }
+        ponerVestido({ cat, id });
+        return true;
       }
     },
     refrescar: () => extrasGaraje()
-  } : null;
+  });
   const abrirGaraje = alCerrar => { hud.garaje(vehiculos, { vehiculo: jugador.id }, id => { jugador.cambiarVehiculo(id); guardar(); }, vestuarioPrestigio(), extrasGaraje()); hud.alCerrarPanel = alCerrar; };
 
   /* la Racha de bolsillo: la misma racha en 2D (la vista cenital, con el norte arriba) y con píxeles. Pedido del autor del
@@ -672,7 +706,8 @@ async function iniciar() {
         const resEnc = encargosVivos.paso(Math.min(dtReal, 0.05), { x: p.x, z: p.z, rumbo: jugador.e.rumbo }, ocup);
         if (resEnc?.resultado === 'completado') { sonido.tocar('gift'); vida.estallido('papel', p.x, p.y, p.z, 16); }
         if (postalesGuatape) postalesGuatape.paso(Math.min(dtReal, 0.05), p);
-        vida.paso(Math.min(dtReal, 0.05), { x: p.x, y: p.y, z: p.z, rumbo: jugador.e.rumbo, velocidad: jugador.e.velocidad, vehiculo: jugador.id, enSuelo: jugador.e.enSuelo, nadando: jugador.nadando, lancha: jugador.lancha, avioneta: jugador.avioneta });
+        vida.paso(Math.min(dtReal, 0.05), { x: p.x, y: p.y, z: p.z, rumbo: jugador.e.rumbo, velocidad: jugador.e.velocidad, vehiculo: jugador.id, enSuelo: jugador.e.enSuelo, nadando: jugador.nadando, lancha: jugador.lancha, avioneta: jugador.avioneta, estela: guardado.cos.estela || 't0', menosMovimiento });
+        companero.paso(Math.min(dtReal, 0.05), { x: p.x, y: p.y, z: p.z, rumbo: jugador.e.rumbo, velocidad: jugador.e.velocidad, lancha: jugador.lancha }, menosMovimiento);
       }
       if(!pausado)trenes.paso(Math.min(dtReal,0.05),{x:p.x,z:p.z});
       if(!pausado)cabinas.paso(Math.min(dtReal,paseo.activo?0.25:0.05),{x:p.x,z:p.z});
@@ -714,7 +749,7 @@ async function iniciar() {
       listo: true, mundo: mundoId || 'orbe', build, calidad, guardadoOK, pausa: pausado, portada: enPortada, x: jugador.e.x, z: jugador.e.z, y: jugador.e.y, rumbo: jugador.e.rumbo, velocidad: jugador.e.velocidad, enSuelo: jugador.e.enSuelo,
       vehiculo: jugador.id, nadando: !!jugador.nadando, lancha: !!jugador.lancha, acuatico: jugador.lancha ? jugador.tipoAcuatico : null, flotaAcuatica: jugador.tipoAcuatico, seguridad: [...(guardado.seguridad || [])], parapente: !!jugador.parapente, avioneta: !!jugador.avioneta, caida: +(jugador.e.caida || 0).toFixed(2), aparcado: aparcar.estado(), paginas: guardado.paginas, hojas: guardado.hojas, creditos: guardado.creditos, perdidas: guardado.perdidas.length, pistas: guardado.pistas.length, pasos: bucle.pasos, fps, camara: { yaw: camara.yaw, zoom: camara.zoom, x: camara3.position.x, y: camara3.position.y, z: camara3.position.z, fov: camara3.fov },
       barrio: mundo.barrioEn(jugador.e.x, jugador.e.z)?.id || null, barrioNombre: mundo.barrioEn(jugador.e.x, jugador.e.z)?.nombre || null, sectores: [...mundo.sectores.keys()], triangulos: render.info.render.triangles, dibujos: render.info.render.calls,
-      trenes: trenes.estado(), cabinas: cabinas.estado(), paseo: paseo.estado(), encargos: encargosVivos.estado(), guatape: postalesGuatape ? postalesGuatape.estado(jugador.e) : null, memoria: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, carrera: carrera.estado(), mision: prologoJ.estado(), tema: tema.aplicados, motor: motor.origen, manejo: guardado.ajustes.manejo || 'libre', auto: entrada.auto, mando: entrada.mandoConectado, postal, racha: racha.estado(), perspectiva: s5 ? camara.perspectivaActual : null, distanciaCamara: s5 ? (camara.estado().distancia || null) : null, fallos: bucle.fallos || 0, ultimoFallo: bucle.ultimoFallo ? String(bucle.ultimoFallo) : null, sonido: sonido.estado, cicloviaCerca: !!mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5), ambiente: ambiente.estado(), trafico:trafico.estado(), vida: vida.estado(), vegetacion: vegetacion.estado(), fachadas: [...mundo.sectores.values()].filter(g => g.userData.fachadas && g.userData.fachadas.visible).length, estrellas: guardado.estrellas, logros: guardado.logros.length, vestuario: { ...guardado.cos }, bolsillo, gps: gps.estado(), cine: cine.estado(), resolucion: resolucion.estado(), pixeles: render.getPixelRatio()
+      trenes: trenes.estado(), cabinas: cabinas.estado(), paseo: paseo.estado(), encargos: encargosVivos.estado(), guatape: postalesGuatape ? postalesGuatape.estado(jugador.e) : null, companero: companero.estado(), memoria: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, carrera: carrera.estado(), mision: prologoJ.estado(), tema: tema.aplicados, motor: motor.origen, manejo: guardado.ajustes.manejo || 'libre', auto: entrada.auto, mando: entrada.mandoConectado, postal, racha: racha.estado(), perspectiva: s5 ? camara.perspectivaActual : null, distanciaCamara: s5 ? (camara.estado().distancia || null) : null, fallos: bucle.fallos || 0, ultimoFallo: bucle.ultimoFallo ? String(bucle.ultimoFallo) : null, sonido: sonido.estado, cicloviaCerca: !!mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5), ambiente: ambiente.estado(), trafico:trafico.estado(), vida: vida.estado(), vegetacion: vegetacion.estado(), fachadas: [...mundo.sectores.values()].filter(g => g.userData.fachadas && g.userData.fachadas.visible).length, estrellas: guardado.estrellas, logros: guardado.logros.length, vestuario: { ...guardado.cos }, bolsillo, gps: gps.estado(), cine: cine.estado(), resolucion: resolucion.estado(), pixeles: render.getPixelRatio()
     }),
     paginaMasCercana: () => coleccionables.masCercana(jugador.e),
     ...(new URLSearchParams(location.search).has('depurar') ? { _escena: escena, _mundo: mundo, _jugador: jugador, _render: render, _camara3: camara3 } : {}),
