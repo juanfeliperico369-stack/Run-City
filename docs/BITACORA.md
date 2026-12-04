@@ -2,6 +2,16 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 3-dic-2026 · 0.23.0 «Guatapé, la Piedra y los Actos 2–3» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
+- **Guatapé y la Piedra del Peñol integrados (`herramientas/traer-guatape.mjs`, `mundo/guatape/ciudad/`, `comun/modelos/hitos.js`, `juego/src/mundo.js`, `principal.js`, `gps.js`, `viaje.js`, `guardado.js`, `estilos.css`, `herramientas/construir-orbe.mjs`):**
+  - Conversor determinista desde `../motorcity/datos/guatape/mundo.mc4` (`Overture + SRTM`): **80 sectores formato 2** (`V0_0`..`V9_7`, `500 m × 500 m`, `619 KB` total, máximo `49 KB/sector`), `474` tramos viales reales con pendiente calculada, `2 499` edificios con paleta de zócalos coloridos, `6,10 km²` de embalse navegable (`tipo: 'embalse'`) y `red-gps.json` liviana (`29 KB`).
+  - Dos hitos esculpidos en 3D sin marcas ajenas: **`piedra_penol`** (monolito de granito de `142 m` con faldón hundido `-18 m`, escalera en zigzag y torre mirador) y **`muelle_guatape`** (plazoleta con zócalos azul/coral, rótulo `EMSAY` y embarcadero de madera saliendo hacia el agua).
+  - Mapa GPS con **3 pestañas de ciudad** (`🏝 Orbe`, `⛰ Valle de Aburrá`, `🚤 Guatapé`, botones de `51 px`, `0` desbordamiento horizontal), guardado compartido con `posGuatape`, diálogos de bienvenida (`guatape_ext_01`/`guatape_ext_02`), puertas de regreso al Valle y Orbe, y aviso dinámico por embarcación activa (`Lancha rápida`, `Moto de agua`, `Kayak`, `Bote de pedales`).
+  - **Corrección gráfica en `juego/src/principal.js` y `mundo.js`:** en Guatapé el plano del embalse usa una malla dedicada `5 200 × 4 200 m` subdividida en `52 × 42` (`100 m/celda`, sin alterar el plano de 2 triángulos de Orbe II), para seguir la curvatura del «mundo redondeado» sin hundirse bajo el fondo (`-2,5 m`); el paso del relieve se calcula dinámicamente como `tamano_m / (nx - 1)`.
+  - Empaquetado verificado en `construir-orbe.mjs` (`4d`) y subida oficial a **`0.23.0`** (`VERSION.json` y `build.gradle` con `versionCode 230`, `versionName "0.23.0"`).
+- **Qué se probó:** `juego/pruebas/todo.mjs --sin-navegador` (incluyendo `trafico-valle.mjs` de Eón #89 y la sección 6 de Guatapé en `fase4-valle.mjs`), `pruebas/comentarios-tragados.mjs`, `pruebas/sintaxis-juego.mjs`, `pruebas/compatibilidad.mjs`, `herramientas/traer-motor.mjs --comprobar`, `pruebas/valle-arte-f3.mjs`, `pruebas/vehiculos-partida.mjs`, armado completo `construir-orbe.mjs --publicar` (`4 162` archivos, `148,54 MB`), y **revisión visual en Chromium WebGL (`412 × 860`)** de las 4 escenas clave (Malecón + `EMSAY`, mapa GPS de 3 ciudades, moto de agua sobre el embalse azul y La Piedra del Peñol bajo cielo diurno, `0` errores de consola).
+- **Qué falta:** unión de PR #88 tras cierre de CI en verde (incluyendo `recorrido-largo` y emuladores Android 24/35) y pruebas físicas del APK `0.23.0`. — **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**
+
 ## 3-dic-2026 · Tráfico en el Centro · Eón
 
 - En el Centro, el tráfico rechazaba toda vía sin una segunda vía recta conectada, incluso cuando la primera tenía longitud suficiente. Con la partida junto al Parque Berrío no apareció ningún carro durante 90 segundos de espera en navegador.

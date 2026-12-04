@@ -243,8 +243,8 @@ body.bolsillo #b-perspectiva, body.bolsillo #b-camara { visibility: hidden; }
   #gps-mini span { min-height: 2.1em; line-height: 1.18; padding-top: 2px; }
 }
 /* el mapa: las dos ciudades (pestañas) y los viajes en avión o barco (30‑nov) */
-.gps-mundos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.gps-mundos button { min-height: 48px; font-weight: 800; }
+.gps-mundos { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 6px; }
+.gps-mundos button { min-height: 48px; font-weight: 800; font-size: 13px; padding: 6px 8px; }
 .gps-mundos button.activo { background: var(--primario); border-color: var(--foco); color: #fff; }
 .gps-fila[hidden], #gps-saltar[hidden] { display: none; }
 /* ver el viaje (juego/src/viaje.js): la lámina animada a pantalla completa */
