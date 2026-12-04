@@ -279,3 +279,27 @@ body.bolsillo #b-perspectiva, body.bolsillo #b-camara { visibility: hidden; }
 #hud #b-saltar, #hud #b-accion, #hud .primario, #hud #b-auto.activo, #hud #b-correr.activo { opacity: .8; }
 #hud #perilla { background: rgba(250, 248, 245, .62); }
 #hud #palanca { background: rgba(18, 24, 34, .3); }
+
+/* ── F5 · Ediciones derivadas (EnCicla y El Metro): identidad propia, moneda única y diario de oficios/capítulos ── */
+body.ed-encicla #portada .cubierta { background: linear-gradient(155deg, rgba(30, 136, 229, .92), rgba(46, 158, 91, .92)); border-color: #122620; }
+body.ed-encicla #portada .sello { background: #2E9E5B; color: #fff; }
+body.ed-encicla #portada .tarjeta.hoja { background: #F4FAF7; color: #122620; }
+body.ed-metro #portada .cubierta { background: linear-gradient(155deg, rgba(22, 32, 42, .96), rgba(0, 135, 90, .92)); border-color: #F2B705; color: #F5F8FA; }
+body.ed-metro #portada .sello { background: #F2B705; color: #121C24; }
+body.ed-metro #portada .edicion { background: #16202A; color: #F5F8FA; border-color: #F2B705; }
+body.ed-metro #portada .antetitulo { background: #16202A; color: #F2B705; }
+body.ed-metro #portada .lema { background: #16202A; color: #F5F8FA; }
+body.ed-metro #portada .tarjeta.hoja { background: #F2F5F8; color: #121C24; }
+.ed-lista { display: grid; gap: 10px; max-height: 54vh; overflow-y: auto; padding-right: 2px; }
+.ed-mision { border: 2px solid var(--tinta); border-radius: 10px; padding: 10px 12px; background: #fff; display: grid; gap: 5px; }
+.ed-mision.activa { border-color: var(--primario); box-shadow: 0 0 0 2px rgba(30, 136, 229, .2); }
+.ed-mision.hecha { opacity: .82; background: #eef6f1; }
+.ed-m-cab { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.ed-m-cab b { font-size: 14px; }
+.ed-m-cab span { font-weight: 800; font-size: 13px; color: var(--primario); white-space: nowrap; }
+.ed-mision small { color: var(--texto2); font-size: 12px; font-weight: 600; }
+.ed-mision p { margin: 0; font-size: 13px; line-height: 1.35; }
+.ed-m-acc { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px; margin-top: 4px; }
+.ed-m-acc button { min-height: 48px; font-size: 13px; font-weight: 800; }
+.ed-ok { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; font-weight: 800; color: #1d7a46; background: #dcf5e6; border-radius: 8px; padding: 0 10px; }
+
