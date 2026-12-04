@@ -16,6 +16,7 @@ import { normalizarIndice } from '../../comun/sector-formato.js';
 import { Jugador, ACUATICOS } from '../src/jugador.js';
 import { Valle } from '../src/valle.js';
 import { EncargosVivos } from '../src/encargos-vivos.js';
+import { GuatapePostales, POSTALES_GUATAPE } from '../src/guatape-postales.js';
 import { HITOS } from '../../comun/modelos/hitos.js';
 import * as G from '../src/guardado.js';
 
@@ -203,6 +204,34 @@ for (const A of actos23.actos) {
   const gMuelle = HITOS.muelle_guatape(28, 18).geometria();
   assert.ok(gPiedra.attributes.position.count > 300 && gPiedra.boundingBox.max.y > 120, 'La Piedra del Peñol tiene silueta monumental > 120 m');
   assert.ok(gMuelle.attributes.position.count > 100, 'Malecón y Muelle de Guatapé esculpido');
+
+  /* 7. Las 3 postales anfibias (easter eggs R13) en aguas abiertas del embalse */
+  const guionExt = leer('contenido/run-city/guion-valle-guatape-extendido.json');
+  const txtExt = JSON.stringify(guionExt);
+  for (const rx of PROHIBIDOS) assert.ok(!rx.test(txtExt), `Texto prohibido en guion-valle-guatape-extendido: ${rx}`);
+  const { decodificar } = await import('../../comun/sector-formato.js');
+  for (const p of POSTALES_GUATAPE) {
+    const [x, z] = p.posicion, i = Math.floor(x / 500), j = Math.floor(z / 500);
+    const s = decodificar(leer(`mundo/guatape/ciudad/V${i}_${j}.json`));
+    const r = s.relieve, paso = 500 / (r.nx - 1);
+    const u = Math.min(r.nx - 1, Math.max(0, Math.round((x - s.origen[0]) / paso)));
+    const v = Math.min(r.nz - 1, Math.max(0, Math.round((z - s.origen[1]) / paso)));
+    assert.ok(r.alturas_m[v * r.nx + u] < -1.5, `${p.id} debe flotar en aguas abiertas del embalse`);
+  }
+  const gP = G.cargar({ getItem: () => null, setItem: () => {} });
+  const dlgP = [], avP = [];
+  const postales = new GuatapePostales({ escena: new THREE.Scene(), guardado: gP, hud: { hablar: ls => dlgP.push(...ls), avisar: t => avP.push(t) }, guion: guionExt.lineas });
+  assert.equal(postales.estado().halladas, 0);
+  for (const p of POSTALES_GUATAPE) postales.paso(0.05, { x: p.posicion[0], z: p.posicion[1] });
+  assert.equal(postales.estado().halladas, 3, 'las 3 postales anfibias se descubren al acercarse');
+  assert.equal(dlgP.length, 3, 'cada postal dispara su diálogo sellado');
+  assert.equal(gP.paginas, 75, 'las 3 postales premian +75 Páginas');
+  /* al recargar con el mismo guardado, no se disparan de nuevo */
+  const dlgP2 = [];
+  const postales2 = new GuatapePostales({ escena: new THREE.Scene(), guardado: gP, hud: { hablar: ls => dlgP2.push(...ls), avisar: () => {} }, guion: guionExt.lineas });
+  for (const p of POSTALES_GUATAPE) postales2.paso(0.05, { x: p.posicion[0], z: p.posicion[1] });
+  assert.equal(postales2.estado().halladas, 3);
+  assert.equal(dlgP2.length, 0, 'las postales ya descubiertas persisten y no se repiten');
 }
 
-console.log('✓ Fase 4 (Actos 2–3, seguridad, flota acuática y Guatapé): Acto 1→2→3, 3 implementos con efecto real, 4 embarcaciones y Guatapé (80 sectores + Piedra del Peñol)');
+console.log('✓ Fase 4 (Actos 2–3, seguridad, flota acuática, Guatapé y postales R13): Acto 1→2→3, 3 implementos, 4 embarcaciones, 80 sectores + Piedra del Peñol y 3 buzones anfibios');

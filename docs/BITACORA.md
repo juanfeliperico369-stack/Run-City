@@ -2,6 +2,15 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 3-dic-2026 · 0.23.0 (cierre R13) «Buzones anfibios de Guatapé y salida desde Olaya Herrera» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
+- **Los 3 buzones postales anfibios del embalse de Guatapé (`juego/src/guatape-postales.js`, `principal.js`, R13 del plan):**
+  - Tres boyas postales esculpidas en 3D con mástil continuo, buzón azul/coral de EMSAY, sobre giratorio y baliza luminosa, flotando con vaivén en aguas abiertas reales (`h < -1,5 m`): **Cala Norte** (`[2840, 2520]`), **Isla del Peñón** (`[280, 760]`, junto a La Piedra) y **Cala Sur** (`[2400, 1400]`).
+  - Al acercarse en embarcación o nadando (`≤ 16 m`), disparan las 3 postales selladas de `guion-valle-guatape-extendido.json` (`guatape_ext_03`, `guatape_ext_04`, `guatape_ext_05`, anticipando *Turno Cero* y Manhattan), suman `+25 Páginas` cada una, estallan papelitos y persisten en `guardado.valleVistos` sin repetirse.
+- **Puerta de salida desde el Aeropuerto Olaya Herrera y conexión directa a Guatapé (`juego/src/principal.js`, R13):**
+  - Añadida en tiempo de ejecución (sin tocar `mundo/valle/ciudad/indice.json`) la puerta `aeropuerto_olaya` en la plataforma del Olaya Herrera (`[12235, 22500]`) y el botón `🚤 Ir a Guatapé y la Piedra del Peñol` en la taquilla de conexiones del Valle.
+- **Qué se probó:** sección 7 añadida a `juego/pruebas/fase4-valle.mjs` (aguas abiertas reales, diálogos, `+75 Páginas`, persistencia sin repetición), batería completa `todo.mjs --sin-navegador` (`129` módulos), `comentarios-tragados.mjs`, `sintaxis-juego.mjs`, `compatibilidad.mjs`, `traer-motor.mjs --comprobar` y revisión visual en Chromium WebGL (`412 × 860`) del buzón flotante en Cala Norte y su hallazgo con confeti (`0` errores; se alargó el mástil a `2,65 m` tras la inspección visual).
+- **Qué falta:** unir PR #88 al cerrar su CI y luego este PR #91 sobre `main`. — **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**
+
 ## 3-dic-2026 · 0.23.0 «Guatapé, la Piedra y los Actos 2–3» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
 - **Guatapé y la Piedra del Peñol integrados (`herramientas/traer-guatape.mjs`, `mundo/guatape/ciudad/`, `comun/modelos/hitos.js`, `juego/src/mundo.js`, `principal.js`, `gps.js`, `viaje.js`, `guardado.js`, `estilos.css`, `herramientas/construir-orbe.mjs`):**
   - Conversor determinista desde `../motorcity/datos/guatape/mundo.mc4` (`Overture + SRTM`): **80 sectores formato 2** (`V0_0`..`V9_7`, `500 m × 500 m`, `619 KB` total, máximo `49 KB/sector`), `474` tramos viales reales con pendiente calculada, `2 499` edificios con paleta de zócalos coloridos, `6,10 km²` de embalse navegable (`tipo: 'embalse'`) y `red-gps.json` liviana (`29 KB`).
