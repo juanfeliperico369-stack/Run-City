@@ -1,4 +1,4 @@
-Run City 0.22.1 (Cielo, sensación, vida y pistas del valle)
-Run-City=1cc98f6
+Run City 0.23.0 (Guatapé, la Piedra y los Actos 2–3)
+Run-City=d415537
 motorcity=48b19c5
-armado=906c9710924a861c61d6
+armado=7a04507f6cd32ea366f3
