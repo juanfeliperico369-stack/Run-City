@@ -302,4 +302,6 @@ body.ed-metro #portada .tarjeta.hoja { background: #F2F5F8; color: #121C24; }
 .ed-m-acc { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px; margin-top: 4px; }
 .ed-m-acc button { min-height: 48px; font-size: 13px; font-weight: 800; }
 .ed-ok { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; font-weight: 800; color: #1d7a46; background: #dcf5e6; border-radius: 8px; padding: 0 10px; }
+.ed-prog { color: var(--primario) !important; font-weight: 800 !important; }
+
 

@@ -77,8 +77,30 @@ export async function cargarDatosEdicion(cfg) {
   };
 }
 
+const METAS_EDICION = Object.freeze({
+  'E-01': { tipo: 'bici_m', meta: 120, etiqueta: 'm en bici' },
+  'E-02': { tipo: 'ciclovia_o_bici', metaCiclo: 150, metaBici: 350, etiqueta: 'm en ciclorruta' },
+  'E-03': { tipo: 'barrios', meta: 2, etiqueta: 'barrios en bici' },
+  'E-04': { tipo: 'bici_m', meta: 800, etiqueta: 'm en bici' },
+  'E-05': { tipo: 'barrios', meta: 3, etiqueta: 'barrios en bici' },
+  'E-06': { tipo: 'bici_m', meta: 1400, etiqueta: 'm en bici' },
+  'E-07': { tipo: 'ciclovia_o_bici', metaCiclo: 400, metaBici: 2000, etiqueta: 'm en ciclorruta' },
+  'E-08': { tipo: 'barrios', meta: 4, etiqueta: 'barrios en bici' },
+  'E-09': { tipo: 'bici_m', meta: 2800, etiqueta: 'm en bici' },
+  'E-10': { tipo: 'barrios', meta: 5, etiqueta: 'barrios en bici' },
+  'E-11': { tipo: 'bici_m', meta: 3600, etiqueta: 'm en bici' },
+  'T-01': { tipo: 'viajes', meta: 1, etiqueta: 'viaje en la red' },
+  'T-02': { tipo: 'estaciones', meta: 2, etiqueta: 'estaciones' },
+  'T-03': { tipo: 'viajes', meta: 2, etiqueta: 'viajes en la red' },
+  'T-04': { tipo: 'estaciones', meta: 3, etiqueta: 'estaciones' },
+  'T-05': { tipo: 'viajes', meta: 3, etiqueta: 'viajes en la red' },
+  'T-06': { tipo: 'estaciones', meta: 4, etiqueta: 'estaciones' },
+  'T-07': { tipo: 'viajes', meta: 5, etiqueta: 'viajes en la red' },
+  'T-08': { tipo: 'estaciones', meta: 6, etiqueta: 'estaciones' }
+});
+
 export class EdicionDerivada {
-  constructor({ datos, guardado, hud, alGuardar = null, doc = typeof document !== 'undefined' ? document : null } = {}) {
+  constructor({ datos, guardado, hud, alGuardar = null, alCompletar = null, doc = typeof document !== 'undefined' ? document : null } = {}) {
     this.cfg = datos.cfg;
     this.identidad = datos.identidad;
     this.misiones = datos.misiones || [];
@@ -86,13 +108,24 @@ export class EdicionDerivada {
     this.guardado = guardado;
     this.hud = hud;
     this.alGuardar = alGuardar;
+    this.alCompletar = alCompletar;
     this.doc = doc;
     if (!guardado.edicionProg || typeof guardado.edicionProg !== 'object') {
       guardado.edicionProg = { activa: this.misiones[0]?.id || null, hechas: [], bienvenidaVista: false };
     }
     this.prog = guardado.edicionProg;
     if (!Array.isArray(this.prog.hechas)) this.prog.hechas = [];
+    if (!this.prog.stats || typeof this.prog.stats !== 'object') {
+      this.prog.stats = { bici_m: 0, ciclovia_m: 0, viajes: 0, barrios: [], estaciones: [] };
+    }
+    const st = this.prog.stats;
+    if (!Array.isArray(st.barrios)) st.barrios = [];
+    if (!Array.isArray(st.estaciones)) st.estaciones = [];
+    st.bici_m = Number(st.bici_m) || 0;
+    st.ciclovia_m = Number(st.ciclovia_m) || 0;
+    st.viajes = Number(st.viajes) || 0;
     if (!this.prog.activa && this.misiones.length) this.prog.activa = this.misiones[0].id;
+    this._ultimoHud = '';
   }
 
   aplicarIdentidad() {
@@ -163,6 +196,91 @@ export class EdicionDerivada {
     return this.misiones.find(m => m.id === this.prog.activa) || this.misiones.find(m => !this.prog.hechas.includes(m.id)) || this.misiones[0] || null;
   }
 
+  progresoMision(m) {
+    if (!m) return null;
+    const regla = METAS_EDICION[m.id];
+    const st = this.prog.stats;
+    if (!regla) return { actual: 0, meta: 1, texto: '', cumplido: false };
+    if (regla.tipo === 'bici_m') {
+      const a = Math.round(st.bici_m);
+      return { actual: a, meta: regla.meta, texto: `${Math.min(a, regla.meta)}/${regla.meta} ${regla.etiqueta}`, cumplido: a >= regla.meta };
+    }
+    if (regla.tipo === 'ciclovia_o_bici') {
+      const c = Math.round(st.ciclovia_m), b = Math.round(st.bici_m);
+      const cumplido = c >= regla.metaCiclo || b >= regla.metaBici;
+      const texto = c > 0 ? `${Math.min(c, regla.metaCiclo)}/${regla.metaCiclo} ${regla.etiqueta}` : `${Math.min(b, regla.metaBici)}/${regla.metaBici} m en bici`;
+      return { actual: c > 0 ? c : b, meta: c > 0 ? regla.metaCiclo : regla.metaBici, texto, cumplido };
+    }
+    if (regla.tipo === 'barrios') {
+      const a = st.barrios.length;
+      return { actual: a, meta: regla.meta, texto: `${Math.min(a, regla.meta)}/${regla.meta} ${regla.etiqueta}`, cumplido: a >= regla.meta };
+    }
+    if (regla.tipo === 'viajes') {
+      const a = st.viajes;
+      return { actual: a, meta: regla.meta, texto: `${Math.min(a, regla.meta)}/${regla.meta} ${regla.etiqueta}`, cumplido: a >= regla.meta };
+    }
+    if (regla.tipo === 'estaciones') {
+      const a = st.estaciones.length;
+      return { actual: a, meta: regla.meta, texto: `${Math.min(a, regla.meta)}/${regla.meta} ${regla.etiqueta}`, cumplido: a >= regla.meta };
+    }
+    return { actual: 0, meta: 1, texto: '', cumplido: false };
+  }
+
+  _actualizarHudMision() {
+    const act = this.misionActiva();
+    if (!this.hud?.mision) return;
+    if (!act || this.prog.hechas.includes(act.id)) {
+      if (this._ultimoHud !== '') { this._ultimoHud = ''; this.hud.mision(null); }
+      return;
+    }
+    const pr = this.progresoMision(act);
+    const nombre = pr?.texto ? `${act.id} · ${act.nombre} (${pr.texto})` : `${act.id} · ${act.nombre}`;
+    const clave = nombre + '|' + act.objetivo;
+    if (clave !== this._ultimoHud) {
+      this._ultimoHud = clave;
+      this.hud.mision({ nombre, paso: act.objetivo });
+    }
+  }
+
+  cuadro({ dt = 0, vehiculo = 'foot', velocidad = 0, enCiclovia = false, barrio = null, estacion = null } = {}) {
+    if (dt <= 0) return false;
+    const st = this.prog.stats;
+    if (this.cfg.id === 'encicla') {
+      if (vehiculo === 'bike' && velocidad > 0.5) {
+        const d = velocidad * dt;
+        st.bici_m += d;
+        if (enCiclovia) st.ciclovia_m += d;
+        if (barrio && !st.barrios.includes(barrio)) st.barrios.push(barrio);
+      }
+    } else if (this.cfg.id === 'metro') {
+      if (estacion && !st.estaciones.includes(estacion)) st.estaciones.push(estacion);
+    }
+    const act = this.misionActiva();
+    if (act && !this.prog.hechas.includes(act.id)) {
+      const pr = this.progresoMision(act);
+      if (pr?.cumplido) {
+        this.completar(act.id, { auto: true });
+        return true;
+      }
+      this._actualizarHudMision();
+    }
+    return false;
+  }
+
+  registrarViaje(dest) {
+    const st = this.prog.stats;
+    st.viajes += 1;
+    if (dest?.nombre && !st.estaciones.includes(dest.nombre)) st.estaciones.push(dest.nombre);
+    this.alGuardar?.();
+    const act = this.misionActiva();
+    if (act && !this.prog.hechas.includes(act.id)) {
+      const pr = this.progresoMision(act);
+      if (pr?.cumplido) { this.completar(act.id, { auto: true }); return true; }
+      this._actualizarHudMision();
+    }
+    return false;
+  }
+
   alEntrar() {
     const { cfg } = this;
     if (!this.prog.bienvenidaVista) {
@@ -171,8 +289,8 @@ export class EdicionDerivada {
       this.prog.bienvenidaVista = true;
       this.alGuardar?.();
     }
-    const act = this.misionActiva();
-    if (act && this.hud?.mision) this.hud.mision({ nombre: act.id + ' · ' + act.nombre, paso: act.objetivo });
+    this._ultimoHud = '';
+    this._actualizarHudMision();
     this.hud?.avisar?.(cfg.avisoInicio);
   }
 
@@ -182,13 +300,14 @@ export class EdicionDerivada {
     this.prog.activa = m.id;
     const ls = (m.dialogos_ids || []).map(d => this.lineas.get(d)).filter(Boolean).map(l => ({ personaje: l.personaje, texto: l.texto }));
     if (ls.length && this.hud?.hablar) this.hud.hablar(ls);
-    if (this.hud?.mision) this.hud.mision({ nombre: m.id + ' · ' + m.nombre, paso: m.objetivo });
+    this._ultimoHud = '';
+    this._actualizarHudMision();
     this.hud?.avisar?.((this.cfg.id === 'encicla' ? '🚲 ' : '🚇 ') + m.id + ' · ' + m.nombre);
     this.alGuardar?.();
     return true;
   }
 
-  completar(id) {
+  completar(id, { auto = false } = {}) {
     const m = this.misiones.find(x => x.id === id);
     if (!m || this.prog.hechas.includes(m.id)) return false;
     this.prog.hechas.push(m.id);
@@ -196,8 +315,14 @@ export class EdicionDerivada {
     if (premio > 0) this.guardado[this.cfg.moneda] = (this.guardado[this.cfg.moneda] || 0) + premio;
     const sig = this.misiones.find(x => !this.prog.hechas.includes(x.id)) || null;
     this.prog.activa = sig ? sig.id : null;
-    if (this.hud?.mision) this.hud.mision(sig ? { nombre: sig.id + ' · ' + sig.nombre, paso: sig.objetivo } : null);
+    this._ultimoHud = '';
+    this._actualizarHudMision();
     this.hud?.avisar?.('✓ ' + m.id + ' cumplida · +' + premio + ' ' + this.cfg.monedaSimbolo);
+    this.alCompletar?.(m, { auto });
+    if (auto && sig) {
+      const ls = (sig.dialogos_ids || []).map(d => this.lineas.get(d)).filter(Boolean).map(l => ({ personaje: l.personaje, texto: l.texto }));
+      if (ls.length && this.hud?.hablar) this.hud.hablar(ls);
+    }
     this.alGuardar?.();
     return true;
   }
@@ -211,10 +336,12 @@ export class EdicionDerivada {
       const activa = this.prog.activa === m.id;
       const premio = Number(m.recompensas?.[cfg.moneda] || 0);
       const sub = m.oficio || m.modo_transporte || '';
+      const pr = !hecha ? this.progresoMision(m) : null;
       return `<div class="ed-mision${activa ? ' activa' : ''}${hecha ? ' hecha' : ''}">`
         + `<div class="ed-m-cab"><b>${m.id} · ${m.nombre}</b><span>${premio} ${cfg.monedaSimbolo}</span></div>`
         + `<small>${sub}${m.zonas?.length ? ' · ' + m.zonas.join(', ') : ''}</small>`
         + `<p>${m.objetivo}</p>`
+        + (pr?.texto ? `<small class="ed-prog">Meta en el valle: ${pr.texto}</small>` : '')
         + `<div class="ed-m-acc">`
         + `<button class="b48" data-ed-act="${m.id}">${activa ? '▶ Escuchar guía' : '▶ Activar'}</button>`
         + (hecha ? `<span class="ed-ok">✓ Cumplida</span>` : `<button class="b48 primario" data-ed-fin="${m.id}">✓ Completar (+${premio} ${cfg.monedaSimbolo})</button>`)
@@ -232,6 +359,7 @@ export class EdicionDerivada {
   }
 
   estado() {
+    const act = this.misionActiva();
     return {
       id: this.cfg.id,
       nombre: this.cfg.nombre,
@@ -240,7 +368,15 @@ export class EdicionDerivada {
       guia: this.cfg.guia,
       total: this.misiones.length,
       hechas: this.prog.hechas.length,
-      activa: this.prog.activa
+      activa: this.prog.activa,
+      progreso: act && !this.prog.hechas.includes(act.id) ? this.progresoMision(act)?.texto || null : null,
+      stats: {
+        bici_m: Math.round(this.prog.stats.bici_m),
+        ciclovia_m: Math.round(this.prog.stats.ciclovia_m),
+        viajes: this.prog.stats.viajes,
+        barrios: this.prog.stats.barrios.length,
+        estaciones: this.prog.stats.estaciones.length
+      }
     };
   }
 }

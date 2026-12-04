@@ -216,7 +216,7 @@ async function iniciar() {
   const valle = enValle ? new Valle({ indice, guardado, hud, guion: guionValle, lineas: [...(Array.isArray(guion) ? guion : []), ...guionActo, ...guionActos23], acto: acto1, actos: actos23?.actos || [], ambiente, cicloviaCerca: (x, z, r) => mundo.ciclovíaCerca(x, z, r), alGuardar: () => G.guardar(guardado) }) : null;
   if (valle && mundo.cables) valle.sumarCables(mundo.cables);   /* 2‑dic: los cables se toman como el Metro */
   const postalesGuatape = enGuatape ? new GuatapePostales({ escena, guardado, hud, guion: guionValle, alGuardar: () => G.guardar(guardado), alHallar: b => { sonido.tocar('gift'); vida.estallido('papel', b.posicion[0], 0.8, b.posicion[1], 24); } }) : null;
-  const edicion = datosEdicion ? new EdicionDerivada({ datos: datosEdicion, guardado, hud, alGuardar: () => G.guardar(guardado) }) : null;
+  const edicion = datosEdicion ? new EdicionDerivada({ datos: datosEdicion, guardado, hud, alGuardar: () => G.guardar(guardado), alCompletar: () => { sonido.tocar('gift'); vida.estallido('papel', jugador.e.x, jugador.e.y + 0.8, jugador.e.z, 24); } }) : null;
   /* los tres mentores del acto 1 en 3D (#49), en su sitio (hitos-valle.json): Señor Lugares en el Alto, Gómez en Las Bicis
      del Parque Berrío y Rosalba en San Antonio. Cada uno se pone sobre el suelo cuando llega su sector */
   const mentoresValle = enValle && piezasValle ? (piezasValle.mentores || []).map(m => {
@@ -483,7 +483,7 @@ async function iniciar() {
   let enMetro = false;
   /* la taquilla de un transbordo (San Antonio: A, B y T): cada línea en sus dos sentidos; el viaje sale al elegir */
   const taquilla = est => {
-    const ops = valle.opciones(est), cuerpo = hud.abrirPanel('🚇 ' + est.nombre + ' · ¿a dónde vas?', '<p class="d">El Transporte Público: elige la línea y el sentido.</p>' + ops.map((o, i) => `<button class="b48 viaje" data-op="${i}">${o.texto}</button>`).join(''));
+    const ops = valle.opciones(est), cuerpo = hud.abrirPanel('🚇 ' + est.nombre + ' · ¿a dónde vas?', '<p class="d">' + (edicion?.cfg.id === 'metro' ? 'El Metro' : 'El Transporte Público') + ': elige la línea y el sentido.</p>' + ops.map((o, i) => `<button class="b48 viaje" data-op="${i}">${o.texto}</button>`).join(''));
     for (const b of cuerpo.querySelectorAll('[data-op]')) b.onclick = () => { const o = ops[+b.dataset.op]; valle.elegir(o); hud.cerrarPanel(); tomarMetro(o.desde, o.hasta); };
   };
   const tomarMetro = async (est, elegido = null) => {
@@ -499,7 +499,7 @@ async function iniciar() {
         finally { enMetro = false; }
         if (!llego) { hud.avisar('🚡 La estación no cargó: sigues donde tomaste el cable.'); return; }
         if (!elegido) valle.siguiente(est, true);
-        valle.llegarA(dest); guardar();
+        valle.llegarA(dest); if (edicion) edicion.registrarViaje(dest); guardar();
       };
       return;
     }
@@ -514,7 +514,7 @@ async function iniciar() {
     finally { hud.listo(); pausar(false); enMetro = false; }
     if (!llego) { hud.avisar('🚇 El viaje no pudo seguir: la estación no cargó. Sigues aquí.'); return; }
     if (!elegido) valle.siguiente(est, true);
-    valle.llegarA(dest); guardar();
+    valle.llegarA(dest); if (edicion) edicion.registrarViaje(dest); guardar();
   };
   /* la libertad desde el principio (pedido del autor del 30‑nov): en el mapa, «🚀 Ir aquí» deja al repartidor en la calle más
      cercana del punto marcado, y el vuelo al otro mundo sale del mismo mapa, sin pasar por la terminal ni terminar el prólogo.
@@ -676,6 +676,7 @@ async function iniciar() {
         if (justo) { ultimaCiclovia = justo; tCiclovia = tJuego; }
         const cerca = !carrera.activa && (justo || (tJuego - tCiclovia < GRACIA_S ? ultimaCiclovia : null));
         const est = enPuerta() ? null : estacionCerca();
+        if (edicion) edicion.cuadro({ dt: dtJuego, vehiculo: jugador.id, velocidad: v, enCiclovia: !!justo || carrera.activa, barrio: mundo.barrioEn(p.x, p.z)?.id || null, estacion: est?.nombre || null });
         aparcar.actualizar(carrera.activa || racha.activa);
         hud.accion(paseo.activo ? (paseo.llegando ? null : '⏭ Bajarse en ' + paseo.P.hasta.nombre) : carrera.activa ? '✕ Salir de la carrera' : puerta && enPuerta() ? puerta.texto : est ? valle.textoAccion(est) : cerca ? '➜ Seguir la ciclorruta' : null);
         sonido.rodar(v, jugador.perfil().pie, jugador.vehiculo.tipo);

@@ -81,4 +81,55 @@ for (const t of pruebas) {
   assert.equal(ed2.estado().saldo, premio1);
 }
 
-console.log('✓ Fase 5 (Ediciones derivadas EnCicla y El Metro): 11 oficios EnCicla (Hojas · Gómez), 8 capítulos El Metro (Créditos · Rosalba), moneda única y portales listos');
+/* 4. Progresión real en el mundo 3D (sin completar a mano): rodar en bici en EnCicla y viajar en la red en El Metro */
+{
+  const gEnc = G.cargar({ getItem: () => null, setItem: () => {} });
+  let fiestas = 0;
+  const edEnc = new EdicionDerivada({
+    datos: { cfg: EDICIONES.encicla, identidad: leer('contenido/encicla/identidad-y-hud-encicla.json'), misiones: leer('contenido/encicla/misiones-encicla.json').misiones, guion: leer('contenido/encicla/guion.json') },
+    guardado: gEnc, hud: { hablar: () => {}, avisar: () => {}, mision: () => {} }, alCompletar: () => { fiestas++; }, doc: null
+  });
+  /* Caminar a pie no suma distancia ciclista */
+  edEnc.cuadro({ dt: 20, vehiculo: 'foot', velocidad: 5, enCiclovia: false, barrio: 'centro' });
+  assert.equal(edEnc.estado().stats.bici_m, 0, 'caminar no cuenta como rodada ciclista');
+  assert.equal(edEnc.estado().hechas, 0);
+  /* Rodar 130 m en bicicleta cumple automáticamente E-01 (+45 Hojas) */
+  const cumplioE01 = edEnc.cuadro({ dt: 13, vehiculo: 'bike', velocidad: 10, enCiclovia: true, barrio: 'centro' });
+  assert.equal(cumplioE01, true, 'rodar ≥ 120 m en bici completa E-01 automáticamente');
+  assert.equal(edEnc.estado().hechas, 1);
+  assert.equal(edEnc.estado().activa, 'E-02');
+  assert.equal(gEnc.hojas, 45);
+  assert.equal(fiestas, 1);
+}
+{
+  const gMet = G.cargar({ getItem: () => null, setItem: () => {} });
+  let fiestas = 0;
+  const edMet = new EdicionDerivada({
+    datos: { cfg: EDICIONES.metro, identidad: leer('contenido/metro/identidad-y-hud-metro.json'), misiones: leer('contenido/metro/misiones-metro.json').misiones, guion: leer('contenido/metro/guion.json') },
+    guardado: gMet, hud: { hablar: () => {}, avisar: () => {}, mision: () => {} }, alCompletar: () => { fiestas++; }, doc: null
+  });
+  edMet.cuadro({ dt: 1, vehiculo: 'foot', velocidad: 0, estacion: 'San Antonio' });
+  assert.equal(edMet.estado().stats.estaciones, 1);
+  /* Completar un viaje real en Metro cumple T-01 (+220 Créditos) y al llegar a la 2.ª estación cumple T-02 (+260 Créditos) */
+  assert.equal(edMet.registrarViaje({ nombre: 'Parque Berrío', linea: 'A' }), true, 'primer viaje en la red cumple T-01');
+  assert.equal(edMet.estado().hechas, 1);
+  assert.equal(gMet.creditos, 220);
+  assert.equal(edMet.cuadro({ dt: 1, vehiculo: 'foot', velocidad: 0, estacion: 'Parque Berrío' }), true, 'visitar 2 estaciones cumple T-02');
+  assert.equal(edMet.estado().hechas, 2);
+  assert.equal(gMet.creditos, 480);
+  assert.equal(fiestas, 2);
+}
+
+/* 5. Empaquetado APK independiente (EnCicla.apk / ElMetro.apk) sin alterar RunCity.apk */
+const gradle = fs.readFileSync(path.join(RAIZ, 'herramientas/android/android/app/build.gradle'), 'utf8');
+assert.ok(gradle.includes("project.findProperty('runCityAppId') ?: 'com.runcity.orbe'"), 'build.gradle conserva com.runcity.orbe por defecto');
+assert.ok(gradle.includes("project.findProperty('runCityAppName') ?: '@string/app_name'"), 'build.gradle conserva @string/app_name por defecto');
+const manifest = fs.readFileSync(path.join(RAIZ, 'herramientas/android/android/app/src/main/AndroidManifest.xml'), 'utf8');
+assert.ok(manifest.includes('android:label="${appLabel}"'), 'AndroidManifest usa marcador ${appLabel}');
+const shEd = fs.readFileSync(path.join(RAIZ, 'herramientas/android/construir-edicion.sh'), 'utf8');
+assert.ok(shEd.includes('com.runcity.encicla') && shEd.includes('com.runcity.elmetro'), 'construir-edicion.sh separa applicationId de EnCicla y El Metro');
+const wfApk = fs.readFileSync(path.join(RAIZ, '.github/workflows/apks-derivados.yml'), 'utf8');
+assert.ok(wfApk.includes('EnCicla.apk') && wfApk.includes('ElMetro.apk'), 'workflow apks-derivados.yml arma EnCicla.apk y ElMetro.apk');
+
+console.log('✓ Fase 5 (Ediciones derivadas EnCicla y El Metro): 11 oficios EnCicla (Hojas · Gómez), 8 capítulos El Metro (Créditos · Rosalba), progresión en vivo y APKs independientes listos');
+
