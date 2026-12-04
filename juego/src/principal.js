@@ -767,7 +767,7 @@ async function iniciar() {
         Object.assign(camara2d, { top: alto / 2, bottom: -alto / 2, left: -alto * asp / 2, right: alto * asp / 2 });
         camara2d.position.set(p.x, p.y + 150, -p.z); camara2d.lookAt(p.x, p.y, -p.z); camara2d.updateProjectionMatrix();
       }
-      gps.paso(Math.min(dtReal,.1),[p.x,p.z],paseo.activo&&paseo.q?paseo.q.rumbo:jugador.e.rumbo,!enPortada&&!postal&&!bolsillo&&!carrera.activa&&!racha.activa,pausado,camara.yaw);
+      gps.paso(Math.min(dtReal,.1),[p.x,p.z],paseo.activo&&paseo.q?paseo.q.rumbo:jugador.e.rumbo,!enPortada&&!postal&&!bolsillo&&!racha.activa,pausado,camara.yaw,carrera.activa);
       cine.paso(dtAmb, { x:p.x, z:p.z, velocidad:jugador.e.velocidad }, ambiente, { bolsillo, menosMovimiento });
       render.render(escena, bolsillo ? camara2d : camara3);
       const contextoRes=pausado||enPortada||postal||bolsillo||document.hidden?null:(carrera.activa?'carrera':(s5?camara.perspectivaActual:'libre'));

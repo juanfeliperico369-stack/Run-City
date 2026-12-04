@@ -15,6 +15,11 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 - **Qué se probó:** sección 8 añadida a `juego/pruebas/fase4-valle.mjs`, batería completa `todo.mjs --sin-navegador` (`125` modelos, `129` módulos), `valle-arte-f3.mjs`, `comentarios-tragados.mjs`, `sintaxis-juego.mjs`, `compatibilidad.mjs`, `traer-motor.mjs --comprobar` y **revisión visual en Chromium WebGL (`412 × 860`)** de 4 capturas (portada Valle, Historia Actos 1–3, Creador de personaje en Garaje, `parque_ciencia` y `orquideorama` en 3D; `0` desbordamiento, botones `≥ 48 px`, `0` errores).
 - **Qué falta:** cierre de CI en verde y unión a `main`. — **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**
 
+## 4-dic-2026 · 0.23.0 «Radar durante las carreras»
+- El radar permanece visible al correr por una ciclorruta, muestra las calles y no intercepta los controles; el botón de abrir el mapa se oculta mientras dura la carrera.
+- Una ruta del GPS queda suspendida durante la carrera y vuelve a actualizarse al salir, sin recalcularla por las ciclorrutas mientras se compite.
+- Se amplió la prueba jugable con teclas y toques para comprobar visibilidad, espacio del botón de salida y recuperación del mapa; revisar CI y en celular físico. — Eón
+
 ## 3-dic-2026 · 0.23.0 (cierre R13) «Buzones anfibios de Guatapé y salida desde Olaya Herrera» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
 - **Los 3 buzones postales anfibios del embalse de Guatapé (`juego/src/guatape-postales.js`, `principal.js`, R13 del plan):**
   - Tres boyas postales esculpidas en 3D con mástil continuo, buzón azul/coral de EMSAY, sobre giratorio y baliza luminosa, flotando con vaivén en aguas abiertas reales (`h < -1,5 m`): **Cala Norte** (`[2840, 2520]`), **Isla del Peñón** (`[280, 760]`, junto a La Piedra) y **Cala Sur** (`[2400, 1400]`).
