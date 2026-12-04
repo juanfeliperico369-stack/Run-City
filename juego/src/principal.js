@@ -84,10 +84,11 @@ async function iniciar() {
   hud.carga(edCfg ? 'Cargando ' + edCfg.nombre + '…' : 'Cargando el motor…', 0.05);
   const motor = await cargarMotor();
   hud.carga(edCfg ? 'Cargando el diario de ' + edCfg.nombre + '…' : 'Cargando el contenido de Run Scooter…', 0.15);
-  const [datosEdicion, zonas, vehiculos, cosmeticos, paginas, sonidos, prologo, guion, misiones, pistas, rachaCfg, logrosCat] = await Promise.all([
+  const [datosEdicion, zonas, vehiculos, cosmeticos, paginas, sonidos, prologo, guion, misiones, pistas, rachaCfg, logrosCat, prestigioCfg] = await Promise.all([
     edCfg ? cargarDatosEdicion(edCfg) : Promise.resolve(null),
     ...['zonas', 'vehiculos', 'cosmeticos', 'paginas', 'sonidos', 'prologo', 'guion', 'misiones-prologo', 'pistas-senor-lugares', 'racha-editorial'].map(n => json(C + n + '.json')),
-    json(C + 'logros-estrellas.json').catch(() => null)
+    json(C + 'logros-estrellas.json').catch(() => null),
+    json(C + 'prestigio-y-rival-orbe.json').catch(() => null)
   ]);
   /* los tokens de la interfaz (G‑5): si no cargan, quedan los de estilos.css, que son los mismos */
   const tema = aplicarTema(await json('../comun/ui/temas.json').catch(() => null));
@@ -250,7 +251,7 @@ async function iniciar() {
   const carrera = new Carrera({ escena, mundo, jugador, hud, sonido, camara });
   /* la Racha editorial (modo agregado, PAKO 2 como norte); ?semilla=N repite la misma partida */
   const semilla = Number(new URLSearchParams(location.search).get('semilla')) || Date.now();
-  const racha = new Racha({ escena, mundo, jugador, hud, sonido, guardado, coleccionables, config: rachaCfg, semilla, alPausa: si => pausar(si), alGuardar: () => G.guardar(guardado), alFiesta: n => {
+  const racha = new Racha({ escena, mundo, jugador, hud, sonido, guardado, coleccionables, config: rachaCfg, lanzamiento: prestigioCfg?.lanzamiento_entrega_rodando_b_p7 || null, semilla, alPausa: si => pausar(si), alGuardar: () => G.guardar(guardado), alFiesta: n => {
     vida.estallido('papel', jugador.e.x, jugador.e.y, jugador.e.z, n);
     const r = racha.resultado; if (n !== 40 || !r || !r.asegurada) return;   /* asegurada: la primera, las largas y el récord */
     premio('racha-asegurada', 1, 'Primera racha asegurada');
@@ -278,8 +279,12 @@ async function iniciar() {
   const companero = new Companero({ escena, mundo, id: guardado.cos.mascota || 'm0' });
   const COLOR_COS = { m0: '#d8d2c3', t0: '#d8d2c3', t1: '#e6c57a', t2: '#e85d3f', t3: '#26d9f2', t4: '#f7d147' };
   const CATS = ['casco', 'ropa', 'pintura', 'piel', 'pelo', 'estela', 'mascota'];
+  const estelasExtraPrest = (prestigioCfg?.estelas_prestigio_3d || []).map(it => ({ id: it.id, nombre: it.nombre, cat: 'estela', color: (it.colores && it.colores[0]) || '#f4a6c0', precio: it.precio_estrellas }));
   const vestuarioPrestigio = () => ({
-    items: CATS.flatMap(cat => (cosmeticos.categorias[cat] || []).filter(it => it.precio_estrellas_rs > 0).map(it => ({ id: it.id, nombre: it.nombre, cat, color: it.color || (it.colores && it.colores[0]) || COLOR_COS[it.id] || '#cccccc', precio: it.precio_estrellas_rs }))),
+    items: [
+      ...CATS.flatMap(cat => (cosmeticos.categorias[cat] || []).filter(it => it.precio_estrellas_rs > 0).map(it => ({ id: it.id, nombre: it.nombre, cat, color: it.color || (it.colores && it.colores[0]) || COLOR_COS[it.id] || '#cccccc', precio: it.precio_estrellas_rs }))),
+      ...estelasExtraPrest
+    ],
     estrellas: guardado.estrellas, comprados: guardado.cosComprados, puestos: CATS.map(c => guardado.cos[c]),
     alComprar: id => { const it = vestuarioPrestigio().items.find(x => x.id === id); if (!it || guardado.estrellas < it.precio || guardado.cosComprados.includes(id)) return false; guardado.estrellas -= it.precio; guardado.cosComprados.push(id); ponerVestido(it); hud.avisar('★ Estrenaste ' + it.nombre); sonido.tocar('rank'); return true; },
     alPoner: id => { const it = vestuarioPrestigio().items.find(x => x.id === id); if (it && guardado.cosComprados.includes(id)) ponerVestido(it); },
@@ -629,8 +634,8 @@ async function iniciar() {
     } finally { hud.listo(); pausar(false); enMetro = false; }
     hud.avisar(llego ? '🚀 ' + (mundo.barrioEn(jugador.e.x, jugador.e.z)?.nombre || nombre || 'Llegaste') : 'No hay una calle cerca de ese punto: marca otro en el mapa'); if (llego) guardar();
   };
-  const accion = () => { if (paseo.activo) { paseo.terminar(); return; } if (enPuerta()) viajar(); else { const est = estacionCerca(); if (est) { if (valle.esTransbordo(est)) taquilla(est); else tomarMetro(est); } else if (carrera.activa) carrera.salir('tú decidiste salir'); else { const c = cicloviaAMano(); if (c) carrera.entrar(c); } } };
-  entrada.alTecla = (k) => { if (postal) { if (k === 'KeyP' || k === 'Escape') salirPostal(); return; } if (k === 'KeyV') siguienteVehiculo(); if (k === 'KeyP' || k === 'Escape') { if (hud.panelAbierto) hud.cerrarPanel(); else if (!enPortada) abrirPausa(); } if (k === 'KeyR') accion(); if (k === 'KeyM') gps.abrir(); if (k === 'KeyG') bajarseOSubirse(); if (k === 'KeyE' && !edicion && !enPortada && !pausado && !carrera.activa && !racha.activa && !paseo.activo) { if (encargosVivos.activo) encargosVivos.cancelar('Encargo cancelado'); else if (!encargosVivos.iniciar(jugador.e)) hud.avisar('Acércate a una calle principal para tomar un encargo de EMSAY'); } };   /* G: bajarse/subirse, E: encargo al paso */
+  const accion = () => { if (paseo.activo) { paseo.terminar(); return; } if (racha.activa && racha.puedeLanzar()) { racha.lanzarSobre(); return; } if (enPuerta()) viajar(); else { const est = estacionCerca(); if (est) { if (valle.esTransbordo(est)) taquilla(est); else tomarMetro(est); } else if (carrera.activa) carrera.salir('tú decidiste salir'); else { const c = cicloviaAMano(); if (c) carrera.entrar(c); } } };
+  entrada.alTecla = (k) => { if (postal) { if (k === 'KeyP' || k === 'Escape') salirPostal(); return; } if (k === 'KeyV') siguienteVehiculo(); if (k === 'KeyP' || k === 'Escape') { if (hud.panelAbierto) hud.cerrarPanel(); else if (!enPortada) abrirPausa(); } if (k === 'KeyR') accion(); if (k === 'KeyM') gps.abrir(); if (k === 'KeyG') bajarseOSubirse(); if (k === 'KeyE' && racha.activa && racha.puedeLanzar()) { racha.lanzarSobre(); return; } if (k === 'KeyE' && !edicion && !enPortada && !pausado && !carrera.activa && !racha.activa && !paseo.activo) { if (encargosVivos.activo) encargosVivos.cancelar('Encargo cancelado'); else if (!encargosVivos.iniciar(jugador.e)) hud.avisar('Acércate a una calle principal para tomar un encargo de EMSAY'); } };   /* G: bajarse/subirse, E: encargo o lanzar sobre */
   Object.assign(hud, {});
   $('b-pausa').onclick = abrirPausa; $('b-camara').onclick = () => { tocarCamara({ centrar: true }); sonido.tocar('click'); }; $('b-vehiculo').onclick = () => { pausar(true); abrirGaraje(() => pausar(false)); };
   $('b-accion').onclick = accion;
@@ -779,7 +784,8 @@ async function iniciar() {
         const est = enPuerta() ? null : estacionCerca();
         if (edicion) edicion.cuadro({ dt: dtJuego, vehiculo: jugador.id, velocidad: v, enCiclovia: !!justo || carrera.activa, barrio: mundo.barrioEn(p.x, p.z)?.id || null, estacion: est?.nombre || null });
         aparcar.actualizar(carrera.activa || racha.activa);
-        hud.accion(paseo.activo ? (paseo.llegando ? null : '⏭ Bajarse en ' + paseo.P.hasta.nombre) : carrera.activa ? '✕ Salir de la carrera' : puerta && enPuerta() ? puerta.texto : est ? valle.textoAccion(est) : cerca ? '➜ Seguir la ciclorruta' : null);
+        const lanz = racha.activa ? racha.puedeLanzar() : null;
+        hud.accion(paseo.activo ? (paseo.llegando ? null : '⏭ Bajarse en ' + paseo.P.hasta.nombre) : lanz ? (lanz.tipo === 'entregar' ? '✉️ Lanzar sobre (+25 %)' : '✉️ Lanzar al buzón') : carrera.activa ? '✕ Salir de la carrera' : puerta && enPuerta() ? puerta.texto : est ? valle.textoAccion(est) : cerca ? '➜ Seguir la ciclorruta' : null);
         sonido.rodar(v, jugador.perfil().pie, jugador.vehiculo.tipo);
       }
       ambiente.paso(dtAmb, mundo.zonaJugador(p.x, p.z), { x: p.x, y: p.y, z: p.z, rumbo: jugador.e.rumbo, vehiculo: jugador.id }, Math.min(dtReal, 0.1));
