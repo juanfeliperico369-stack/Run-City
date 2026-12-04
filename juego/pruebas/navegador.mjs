@@ -205,12 +205,19 @@ try {
   await dentro('#b-accion');
   await p.locator('#b-accion').tap();
   await esperar(() => window.RUN_CITY.estado().carrera?.fase === 'carrera', undefined, 10000);
+  await esperar(() => { const r = document.querySelector('#gps-mini'); return r && !r.hidden && getComputedStyle(r).display !== 'none'; });
+  const radar = await p.locator('#gps-mini').boundingBox(), accion = await p.locator('#b-accion').boundingBox();
+  assert.ok(radar && accion, 'el radar y la salida están visibles durante la carrera');
+  assert.ok(radar.x + radar.width <= accion.x || accion.x + accion.width <= radar.x || radar.y + radar.height <= accion.y || accion.y + accion.height <= radar.y, 'el radar no tapa el botón de salida');
+  assert.equal(await p.locator('#gps-mini').evaluate(el => getComputedStyle(el).pointerEvents), 'none');
+  assert.equal(await p.locator('#b-gps').isVisible(), false, 'no se ofrece abrir el mapa durante la carrera');
   await esperar(() => window.RUN_CITY.estado().carrera?.distancia > 25, undefined, 60000);
   await foto('05-carrera');
   const enCarrera = await estado();
   assert.ok(enCarrera.carrera.carriles >= 1 && enCarrera.carrera.carriles <= 4, 'carriles según el ancho real: ' + enCarrera.carrera.carriles);
   await p.locator('#b-accion').tap();
   await esperar(() => window.RUN_CITY.estado().carrera === null, undefined, 10000);
+  await esperar(() => !document.querySelector('#gps-mini').hidden && getComputedStyle(document.querySelector('#b-gps')).display !== 'none');
   const fuera = await estado();
   /* el aviso del final de la carrera, como todo texto de la interfaz, se lee completo */
   const cortados = await p.evaluate(() => ['aviso', 'mision', 'dialogo-texto'].map(id => document.getElementById(id)).filter(el => el && el.getClientRects().length && el.scrollHeight > el.clientHeight + 1).map(el => el.id + ': «' + el.textContent + '»'));

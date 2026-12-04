@@ -7,6 +7,13 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 - En Chromium 412 × 860 con CPU simulada 4× y SwiftShader, desde la llegada y con teclas reales, aparecieron 35 peatones y 5 perros. En 60 cuadros quietos por caso, el p95 pasó de 29 a 32 llamadas de dibujo y de 216,8 a 233,3 ms por cuadro; la mediana pasó de 100,1 a 116,6 ms. Son muestras sintéticas limitadas, no FPS ni memoria de un celular físico.
 - La prueba recorre ambos modos sin capturas; verificó 9,74 m de movimiento y ningún error del bucle. Faltan medición en dispositivo, revisión visual de recorridos y más variedad de comportamientos. — Eón
 
+
+
+## 4-dic-2026 · 0.23.0 «Radar durante las carreras»
+- El radar permanece visible al correr por una ciclorruta, muestra las calles y no intercepta los controles; el botón de abrir el mapa se oculta mientras dura la carrera.
+- Una ruta del GPS queda suspendida durante la carrera y vuelve a actualizarse al salir, sin recalcularla por las ciclorrutas mientras se compite.
+- Se amplió la prueba jugable con teclas y toques para comprobar visibilidad, espacio del botón de salida y recuperación del mapa; revisar CI y en celular físico. — Eón
+
 ## 3-dic-2026 · 0.23.0 (cierre R13) «Buzones anfibios de Guatapé y salida desde Olaya Herrera» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
 - **Los 3 buzones postales anfibios del embalse de Guatapé (`juego/src/guatape-postales.js`, `principal.js`, R13 del plan):**
   - Tres boyas postales esculpidas en 3D con mástil continuo, buzón azul/coral de EMSAY, sobre giratorio y baliza luminosa, flotando con vaivén en aguas abiertas reales (`h < -1,5 m`): **Cala Norte** (`[2840, 2520]`), **Isla del Peñón** (`[280, 760]`, junto a La Piedra) y **Cala Sur** (`[2400, 1400]`).
