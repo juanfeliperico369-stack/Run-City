@@ -279,6 +279,10 @@ body.bolsillo #b-perspectiva, body.bolsillo #b-camara { visibility: hidden; }
 #hud #b-saltar, #hud #b-accion, #hud .primario, #hud #b-auto.activo, #hud #b-correr.activo { opacity: .8; }
 #hud #perilla { background: rgba(250, 248, 245, .62); }
 #hud #palanca { background: rgba(18, 24, 34, .3); }
+/* Durante una carrera el radar sigue mostrando las calles, sin abrir el mapa
+   ni tapar los controles; la navegación activa se retoma al salir. */
+body.en-carrera #b-gps, body.en-carrera #gps-mini.con-ruta span { display: none; }
+body.en-carrera #gps-mini { pointer-events: none; }
 
 /* ── F5 · Ediciones derivadas (EnCicla y El Metro): identidad propia, moneda única y diario de oficios/capítulos ── */
 body.ed-encicla #portada .cubierta { background: linear-gradient(155deg, rgba(30, 136, 229, .92), rgba(46, 158, 91, .92)); border-color: #122620; }
@@ -303,5 +307,3 @@ body.ed-metro #portada .tarjeta.hoja { background: #F2F5F8; color: #121C24; }
 .ed-m-acc button { min-height: 48px; font-size: 13px; font-weight: 800; }
 .ed-ok { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; font-weight: 800; color: #1d7a46; background: #dcf5e6; border-radius: 8px; padding: 0 10px; }
 .ed-prog { color: var(--primario) !important; font-weight: 800 !important; }
-
-
