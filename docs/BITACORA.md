@@ -2,6 +2,11 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 4-dic-2026 · 0.23.0 «Vida ambiental en Guatapé»
+- Se activaron peatones y perros ambientales en Guatapé con la misma capa ligera del Valle, sin encender por defecto los efectos cinematográficos. `?cine=0` sigue apagándolos.
+- En Chromium 412 × 860 con CPU simulada 4× y SwiftShader, desde la llegada y con teclas reales, aparecieron 35 peatones y 5 perros. En 60 cuadros quietos por caso, el p95 pasó de 29 a 32 llamadas de dibujo y de 216,8 a 233,3 ms por cuadro; la mediana pasó de 100,1 a 116,6 ms. Son muestras sintéticas limitadas, no FPS ni memoria de un celular físico.
+- La prueba recorre ambos modos sin capturas; verificó 9,74 m de movimiento y ningún error del bucle. Faltan medición en dispositivo, revisión visual de recorridos y más variedad de comportamientos. — Eón
+
 ## 3-dic-2026 · 0.23.0 (cierre R13) «Buzones anfibios de Guatapé y salida desde Olaya Herrera» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
 - **Los 3 buzones postales anfibios del embalse de Guatapé (`juego/src/guatape-postales.js`, `principal.js`, R13 del plan):**
   - Tres boyas postales esculpidas en 3D con mástil continuo, buzón azul/coral de EMSAY, sobre giratorio y baliza luminosa, flotando con vaivén en aguas abiertas reales (`h < -1,5 m`): **Cala Norte** (`[2840, 2520]`), **Isla del Peñón** (`[280, 760]`, junto a La Piedra) y **Cala Sur** (`[2400, 1400]`).
