@@ -2,6 +2,17 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 5-dic-2026 · sobre Run City 0.24.0 · Claude B: el relevo del 5‑dic (§ 2 «Claude B»)
+- **El autor:** «Eres Claude B, el segundo de Run City y ayudante de Claude A, el central […] Haz lo del § 2 «Claude B», en orden».
+- **1. La interfaz de lo nuevo, a 412 × 860 y a 860 × 412:**
+  - **qué se revisó**, con toques reales: la portada, el Garaje (el prestigio, el equipo de seguridad, la flota acuática, el repartidor, los compañeros y las estelas), la Historia (los logros y la agenda de los 8 mentores), el HUD con el encargo, el Mapa con sus pestañas (Orbe, Valle de Aburrá y Guatapé), la Pausa y el estudio de postales con sus 4 filtros. El rival habla por `#aviso`, que crece con su texto: no se recorta;
+  - **lo que se encontró y se arregló** (`juego/estilos.css`): en los paneles largos, el título y el ✕ se iban con el contenido al bajar, y había que volver a subir para cerrar (el Garaje y la Historia en las dos orientaciones; el Mapa y la Pausa en horizontal). Ahora el encabezado del panel queda fijo arriba (`.tarjeta.ancha > .cabeza`, `position: sticky`);
+  - **lo que estaba bien:** ningún botón de menos de 44 px, nada fuera de la pantalla ni texto recortado, y sin marcas ajenas ni nombres de IA;
+  - **la prueba que lo cuida:** `juego/pruebas/interfaz-nueva.mjs` (en `juego.yml` y en la lista del navegador de `juego/pruebas/todo.mjs`). Revisa los botones, lo que se sale, lo recortado, las palabras prohibidas, que el ✕ siga a la vista al bajar hasta el final y que la barra de postales quepa con cada filtro. Sin el arreglo da 6 hallazgos; con él, 0.
+- **Qué se probó:** `interfaz-nueva.mjs` en verde en las dos orientaciones, y `comentarios-tragados` en verde. No sube la versión: es un arreglo de estilo y una prueba, y la versión la sube Claude A al publicar.
+- **Qué falta:** las tareas 2 a 4 del § 2 (las pruebas de la lancha, el parapente y la avioneta; el plano de la F6 · Turno Cero, consultado antes con el autor; la revisión de lo de Eón y Gemini).
+- **Firma:** — Claude B
+
 ## 5-dic-2026 · Run City 0.24.0 «Todo en orden» · Claude A: todo nivelado, la optimización de Orbe II y el trabajo nuevo
 - **El autor:** «toma el mando absoluto, mira todo lo nuevo, pruébalo, corrígelo y mejóralo; optimiza y pule; al final quiero todo nivelado y en orden». Y luego: «prepara lo nuevo para que trabajes tú y Claude B».
 - **Qué cambió:**

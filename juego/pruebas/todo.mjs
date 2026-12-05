@@ -14,7 +14,7 @@ try { createRequire(import.meta.url).resolve('playwright'); hayNavegador = true;
 pasos.push(['mundo/orbe/expansion-v2/validar-mundo.mjs']);
 /* el valle (F3): la llegada de 250 m (mundo/valle/ciudad) la valida mundo/tuberia/valle/validar.py (pruebas/todo.mjs y valle.yml);
    aquí se juega en el navegador: los viajes y la partida del valle */
-if (hayNavegador && !process.argv.includes('--sin-navegador')) pasos.push(['juego/pruebas/navegador.mjs'], ['juego/pruebas/techos.mjs'], ['juego/pruebas/orbe-ii.mjs'], ['juego/pruebas/viajes.mjs'], ['juego/pruebas/vuelo-fallo.mjs'], ['juego/pruebas/valle.mjs'], ['juego/pruebas/ruta1.mjs'], ['juego/pruebas/cielo-agua.mjs'], ['juego/pruebas/cable.mjs'], ['juego/pruebas/metro.mjs']);
+if (hayNavegador && !process.argv.includes('--sin-navegador')) pasos.push(['juego/pruebas/navegador.mjs'], ['juego/pruebas/interfaz-nueva.mjs'], ['juego/pruebas/techos.mjs'], ['juego/pruebas/orbe-ii.mjs'], ['juego/pruebas/viajes.mjs'], ['juego/pruebas/vuelo-fallo.mjs'], ['juego/pruebas/valle.mjs'], ['juego/pruebas/ruta1.mjs'], ['juego/pruebas/cielo-agua.mjs'], ['juego/pruebas/cable.mjs'], ['juego/pruebas/metro.mjs']);
 else console.log('· la prueba del navegador se salta (' + (hayNavegador ? '--sin-navegador' : 'no está Playwright') + ')');
 pasos.unshift(['mundo/orbe/diseno/validar.mjs']);
 for (const args of pasos) {
