@@ -104,9 +104,39 @@ try {
   assert.ok(vuelo.comb < 12, 'la avioneta gasta combustible al subir');
   await foto('2-avioneta');
 
-  /* 3. el parapente: 🚶 en el aire, y baja despacio hasta aterrizar */
+  /* 3. el parapente: 🚶 en el aire, y baja despacio hasta aterrizar.
+     (5‑dic) El salto caía donde fuera, y la prueba fallaba a ratos:
+     - el rumbo del despegue cambia de una corrida a otra (hasta 45°, según cómo llega el piloto a la terminal);
+     - mientras se tomaba la foto, la avioneta seguía subiendo, y el ala planea unos 6 m por cada metro de altura.
+     Así, en la CI del #121 se saltó encima del techo de la terminal, a menos de 8 m, y el parapente no se abrió
+     (aparcar.js, alternar()). En otras corridas el ala fue hacia la torre de control y la rozó a más de 8,5 m/s, que cuenta
+     como golpe (jugador.js).
+     Ahora la avioneta vira al este con D o A, como el piloto, hacia el llano entre la terminal y el mar. Sostiene saltar solo
+     por debajo de 25 m. Se salta cuando hay más de 10 m libres debajo, con los techos, y el camino del ala está despejado hasta
+     donde puede llegar: sin agua y sin edificios a la altura de la bajada. Esa altura se toma más baja que la real (1 m por
+     cada 4) y se revisa con el resolver() del choque del juego */
+  const paraSaltar = () => p.evaluate(() => {
+    const J = window.RUN_CITY._jugador, M = window.RUN_CITY._mundo, { x, z, y, rumbo } = J.e, alto = y - M.superficie(x, z, Infinity, false).h;
+    let libre = y - M.superficie(x, z, y).h > 10;
+    for (let d = 2; libre && d <= alto / 0.15 + 15; d += 2) {
+      const px = x + Math.sin(rumbo) * d, pz = z + Math.cos(rumbo) * d, h = Math.max(M.superficie(px, pz, Infinity, false).h + 0.5, y - d / 4 - 1);
+      const [rx, rz] = M.resolver(px, pz, 1.5, h);
+      if (M.agua(px, pz) || rx !== px || rz !== pz) libre = false;
+    }
+    return { libre, alto: +alto.toFixed(1), rumbo: +rumbo.toFixed(2), x: Math.round(x), z: Math.round(z) };
+  });
+  const teclas = new Set(['Space']), ESTE = Math.PI / 2, t0 = Date.now();
+  const apretar = async q => { for (const k of [...teclas]) if (!q.includes(k)) { await p.keyboard.up(k); teclas.delete(k); } for (const k of q) if (!teclas.has(k)) { await p.keyboard.down(k); teclas.add(k); } };
+  let salto;
+  for (;;) {
+    salto = await paraSaltar(); const err = Math.atan2(Math.sin(ESTE - salto.rumbo), Math.cos(ESTE - salto.rumbo));
+    if (salto.libre && Math.abs(err) < 0.15) break;
+    assert.ok(Date.now() - t0 < 60000, 'la avioneta no encontró dónde saltar: ' + JSON.stringify(salto));
+    await apretar([...(salto.alto < 25 ? ['Space'] : []), ...(err > 0.08 ? ['KeyD'] : err < -0.08 ? ['KeyA'] : [])]);
+    await p.waitForTimeout(90);
+  }
+  await apretar([]);
   await p.locator('#b-bajarse').tap();
-  await p.keyboard.up('Space');
   await p.waitForFunction(() => window.RUN_CITY.estado().parapente === true, null, { timeout: 15000 });
   await foto('3-parapente');
   const bajada = await p.evaluate(() => new Promise(ok => {
@@ -125,5 +155,5 @@ try {
   assert.ok(bajada.golpe < 0.5, 'aterriza sin golpe');
   assert.deepEqual(errores, [], 'sin errores en la página');
   await ctx.close();
-  console.log(`✓ el agua y el aire, honestos en Orbe II: desde el Kilómetro Cero (${Math.round(inicio.x)}, ${Math.round(inicio.z)}), el mapa a Punta Sal, al mar caminando y la ${mar.acuatico} ${recorrido} m mar adentro (máx. ${travesia.vmax} m/s, a flote); el mapa a la terminal, por su frente caminando, la avioneta sube ${vuelo.alto.toFixed(1)} m (combustible ${vuelo.comb.toFixed(1)} s) y el parapente baja despacio (${bajada.peor.toFixed(2)} m/s) hasta aterrizar; sin errores`);
+  console.log(`✓ el agua y el aire, honestos en Orbe II: desde el Kilómetro Cero (${Math.round(inicio.x)}, ${Math.round(inicio.z)}), el mapa a Punta Sal, al mar caminando y la ${mar.acuatico} ${recorrido} m mar adentro (máx. ${travesia.vmax} m/s, a flote); el mapa a la terminal, por su frente caminando, la avioneta sube ${vuelo.alto.toFixed(1)} m (combustible ${vuelo.comb.toFixed(1)} s), vira al este y en (${salto.x}, ${salto.z}), a ${salto.alto} m del suelo, el parapente baja despacio (${bajada.peor.toFixed(2)} m/s) hasta aterrizar; sin errores`);
 } finally { await nav.close(); await srv.cerrar(); }
