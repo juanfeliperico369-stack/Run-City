@@ -70,6 +70,10 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 ## 4-dic-2026 · Informes de valor, derechos e historia
 - Se conservan los dos informes solicitados por el autor en `docs/informes/`. La actualización corrige expresamente las cifras especulativas del informe original y distingue los juegos originales de las ediciones compartidas.
 - Pendientes: verificar descargas y partidas, inventariar derechos y obtener costos y datos para una valoración defendible. — Eón
+## 5-dic-2026 · Integración del cruce sobre main actualizado
+- Se trae el motor del PR motorcity #65, commit `32c5216`, mediante `herramientas/traer-motor.mjs`; la copia y sus huellas se verificaron. La integración depende de la revisión y unión de ese PR del motor.
+- La batería rápida pasó, incluido un cruce del grafo de Orbe: reserva, entrada tardía del jugador, espera y reanudación. Es simulación determinista, no una prueba con controles ni una medición de FPS. Faltan CI, prueba jugable y celular físico. — Eón
+
 
 ## 5-dic-2026 · 0.23.0 «Agenda viva de los 8 Mentores de Orbe y logro #26 (Aprendiz de los ocho mentores)» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
 - **Los 8 mentores de Orbe en 3D y sus actividades jugables (`juego/src/agenda-mentores.js`, `guardado.js`, `logros.js`, `hud.js`, `estilos.css`, `principal.js`):**

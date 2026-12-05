@@ -17,3 +17,21 @@ for(let k=0;k<240;k++)e=pasoProtegidoJugador(sim,1/60,jugador);
 assert.ok(e.actores[0].s>s&&e.actores[0].s<s+12);assert.equal(e.cruces,0);
 for(let k=0;k<1800;k++)e=pasoProtegidoJugador(sim,1/60,{...jugador,x:jugador.x+1000});
 assert.ok(e.cruces>=1);console.log('✓ Tráfico de Orbe II: '+n+' carriles elegibles, bloqueo y cruce con física compartida.');
+
+// Cruce del grafo jugable de Orbe II: el jugador entra después de la reserva.
+const cruce = new RedTrafico(red);
+cruce.agregar({id:'cruce-real',ruta:[c.id,d.id],s:c.largo-c.transicion_m-2.1});
+const nodo = muestraVial(c,c.largo);
+const ocupado = {...nodo,radio:.45,alto:1.72};
+const libre = {...ocupado,x:ocupado.x+1000};
+for (let k=0;k<600;k++) {
+  e=pasoProtegidoJugador(cruce,1/60,libre);
+  if (e.reservas.length) break;
+}
+assert.equal(e.reservas.length,1,'el carro reserva el cruce libre de Orbe II');
+for (let k=0;k<300;k++) e=pasoProtegidoJugador(cruce,1/60,ocupado);
+assert.equal(e.cruces,0,'el carro espera cuando el jugador entra al cruce');
+assert.equal(e.reservas.length,0,'se libera la reserva mientras está ocupado');
+for (let k=0;k<1800;k++) e=pasoProtegidoJugador(cruce,1/60,libre);
+assert.ok(e.cruces>=1,'el carro retoma su ruta al despejar el cruce');
+console.log('✓ Cruce de Orbe II: entrada tardía, espera y reanudación');
