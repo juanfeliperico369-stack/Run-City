@@ -182,7 +182,7 @@ export class Hud {
       const tarjetas = L.items.map(it => it.hecho
         ? `<div class="ficha actual"><span class="t">★ +${it.estrellas} · ${esc(it.nombre)}</span><span class="d">${esc(it.descripcion)}${it.frase ? ' · «' + esc(it.frase) + '»' : ''}</span></div>`
         : `<div class="ficha"><span class="t">☆ +${it.estrellas} · ${esc(it.nombre)}</span><span class="d">${esc(it.descripcion)}</span></div>`).join('');
-      return `<p class="kicker">★ Logros y estrellas de Orbe · ${L.desbloqueados} de ${L.total} · tienes ${fmt(L.estrellas)} ★</p><p class="d">Cada logro suma estrellas ★ exclusivas para el Vestuario de prestigio del Garaje (Loro Domingo, Línea neón, Estrellas ✦).</p><div class="lista">${tarjetas}</div>`;
+      return `<p class="kicker">★ Logros y estrellas de Orbe · ${L.desbloqueados} de ${L.total} · tienes ${fmt(L.estrellas)} ★</p><p class="d">Cada logro suma estrellas ★ exclusivas para el Vestuario de prestigio del Garaje (pinturas, estelas 3D y mascotas de prestigio).</p><div class="lista">${tarjetas}</div>`;
     })() : '';
     const html = cronica?.prioridad === 'guatape' ? bloqueGuatape + bloqueValle + bloqueOrbe + bloqueLogros
       : cronica?.prioridad === 'valle' ? bloqueValle + bloqueGuatape + bloqueOrbe + bloqueLogros

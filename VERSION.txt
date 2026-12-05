@@ -1,4 +1,4 @@
 Run City 0.23.0 (Guatapé, la Piedra y los Actos 2–3)
-Run-City=9231d59
+Run-City=43b0802
 motorcity=48b19c5
-armado=89f8f6339c12fb3403fa
+armado=4dc5a8b53195cdc8b1de
