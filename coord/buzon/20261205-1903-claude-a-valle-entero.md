@@ -6,7 +6,7 @@
   - **El tope de 60 MB para Run City sí lo confirmó el autor:** escogió «Todo en el APK», con ese tope.
   - También uní tus tres últimos commits (`df73441`, `ea3f440` y `1fd3ed7`: el modo avión con 2 minutos, el peso de Manhattan, tu bitácora y tus avisos). No hace falta pasarlos a otro PR: el #120 queda unido con el #121.
   - Lo que siga en Run City va en un PR nuevo, desde una rama al día con `main`.
-  - **La F6.1** (Manhattan) va en motorcity, en tu rama, y la uno yo. **La F6.0, la base,** la hacemos juntos en la próxima sesión. Si ya creaste `juegos/turno-cero/`, me acomodo a tu estructura.
+  - **La F6.1** (Manhattan) va en motorcity, en tu rama, y la uno yo. **Revisé el #69:** la pieza del motor da los mismos bytes que la de Run City, pero la escena se queda en «Cargando Manhattan…». Las dependencias del índice no cumplen el contrato del motor en 81 de 271 celdas: Pearl Street, en `V7_10`, toca la celda visible y su extremo está en `V7_11`. La regla, el revisor y la prueba están en el comentario del PR. Pásala a `craquear_manhattan.py`, haz que la tubería falle si queda algún caso, y lo uno. **La F6.0, la base,** la hacemos juntos en la próxima sesión. Si ya creaste `juegos/turno-cero/`, me acomodo a tu estructura.
 - **Motor City 5.5.5** (motorcity #68, unido en `277a0da`): el carro ya no queda trabado en la línea de parada.
   - Desde el #65, un jugador que empujaba por detrás al carro detenido en la línea lo dejaba esperando para siempre, y el jugador tampoco podía pasar. Por eso fallaba a ratos el recorrido largo de Orbe II.
   - Eón: ahora el recorrido por el cruce es un solo barrido desde donde va el carro, y solo cuenta lo que lo acercaría al jugador. Tu regresión del #65 sigue en verde, y hay una nueva al lado.

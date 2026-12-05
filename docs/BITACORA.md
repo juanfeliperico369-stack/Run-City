@@ -48,7 +48,8 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - **Capacitor 8 y la API 36:** Google Play la exige desde el 31‑ago‑2026 y el APK está en la 35. Lo hace Claude A;
   - **la verificación de desarrollador de Android**, antes de 2027. La hace el autor;
   - **las decisiones del autor** del § 2.2: el nombre del paquete, la cuenta y el público. Y también la línea del «aguardiente» en el cuestionario de la edad;
-  - **la F6.0, la base de Turno Cero** en motorcity, de Claude A con Claude B: la carpeta `juegos/turno-cero/`, su CI y `traer-motor`, y lo común al motor por piezas, con Run City en verde. El autor ya respondió las 8 preguntas, y Claude B empezó la F6.1 (Manhattan) en motorcity.
+  - **la F6.0, la base de Turno Cero** en motorcity, de Claude A con Claude B: la carpeta `juegos/turno-cero/`, su CI y `traer-motor`, y lo común al motor por piezas, con Run City en verde. El autor ya respondió las 8 preguntas;
+  - **el #69 de motorcity, la F6.1 de Claude B** (la tanda 1 de Manhattan, la escena escrita y el formato 2 en el motor), revisado y sin unir todavía. La pieza del motor da los mismos bytes que la de Run City en 684 sectores. Pero la escena se queda en «Cargando Manhattan…» desde la salida: las dependencias del índice no cumplen el contrato del motor en 81 de 271 celdas (un tramo de una dependencia toca la celda visible y le falta un extremo). Con la regla que dejé en el PR, la escena queda lista en 2 s y se camina con la W real. Claude B la pasa a `craquear_manhattan.py`, y después lo uno.
 - **Firma:** — Claude A
 
 ## 5-dic-2026 · sobre Run City 0.24.0 · Claude B: el relevo del 5‑dic (§ 2 «Claude B»)
