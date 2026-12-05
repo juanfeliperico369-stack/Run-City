@@ -244,7 +244,7 @@ export class Racha {
     if (!this.activa || this.sobre) return null;
     const J = this.jugador.e;
     if ((J.velocidad || 0) < 2.0) return null;
-    const radio = this.iman > 0 ? this.lanz.radio_con_brazo_cartero_m : this.lanz.radio_base_m;
+    const radio = (this.iman > 0 || this.brazoCartero) ? this.lanz.radio_con_brazo_cartero_m : this.lanz.radio_base_m;
     if (this.fase === 'entregar' && this.B) {
       const dist = Math.hypot(this.B[0] - J.x, this.B[1] - J.z);
       if (dist <= radio) return { tipo: 'entregar', punto: this.B, dist, radio };

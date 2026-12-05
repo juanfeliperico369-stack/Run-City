@@ -2,6 +2,22 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 5-dic-2026 · 0.23.0 «Habilidades reales de los 8 Mentores de Orbe (física, doble salto, freno fino y Brazo de cartero)» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
+- **Integración limpia a `main` (`75e8ef9e`):** se fusionaron en orden sin conflictos **PR #107** (Repartidor Rival + 6 pinturas y 4 mascotas de prestigio) y **PR #109** (Agenda viva de los 8 Mentores + logro #26/26), ambos con 22/22 CI en verde.
+- **Las 8 habilidades jugables de `contenido/run-city/mentores.json` (`juego/src/agenda-mentores.js`, `jugador.js`, `racha.js`, `coleccionables.js`, `hud.js`, `principal.js`):**
+  - Nueva función pura `habilidadesDe(guardado, agenda, mentores)` y activación instantánea al completar cada actividad (`alHabilidad`) y al cargar la partida, sin alterar la física base cuando el jugador aún no las desbloquea (`arcade.mjs` idéntico).
+  - **Kiko Parkour (`parkour`):** doble salto real en el aire a pie y en vehículos de fuerza humana (`_saltosAire`, se reinicia al tocar suelo).
+  - **La Patinadora (`derrape`):** `+20 %` de agilidad de giro (`manejo`).
+  - **Doña Correo (`brazo`):** **Brazo de cartero** permanente en la Racha editorial (`radio_con_brazo_cartero_m = 10 m` sin necesitar la mejora *Imán*).
+  - **Entrenador Tito (`pulmon`):** `+10 %` de velocidad punta a pie y en vehículos de fuerza humana.
+  - **Maestra Freno (`freno`):** frenado controlado notablemente más corto (`freno fino`).
+  - **Ollie (`trucos`):** `+15 %` de impulso de salto (`bonoSalto`).
+  - **Don Gustavo (`ojo`):** imán permanente de páginas (`radioBase = 3,2 m` en `coleccionables.js`, compatible con el imán de `6 m` de Racha).
+  - **Capitana Cometa (`jetpack`):** entrega su Jetpack (`guardado.comprados`) y sube el tanque aéreo `+30 %` (`7,8 s` y recarga `2,6/s`).
+  - Las tarjetas de la Agenda en `Historia` muestran ahora cada habilidad (`🎓 Brazo de cartero`, `🎓 Parkour`, etc.) junto a su cuadro de color (`.ficha .muestra`), y `RUN_CITY.estado().habilidades` expone las habilidades activas.
+- **Qué se probó:** ampliada `juego/pruebas/agenda-mentores.mjs` validando los efectos reales de las 8 habilidades; `arcade.mjs`, `todo.mjs --sin-navegador` (`133` módulos), `comentarios-tragados.mjs`, `sintaxis-juego.mjs`, `compatibilidad.mjs`, `traer-motor.mjs --comprobar`, `valle-arte-f3.mjs` y **revisión visual en Chromium WebGL (`412 × 860`)** en `Historia` verificando los cuadros de color y las insignias `🎓` con `["brazo","parkour","pulmon"]` activos (`0` errores, `0` violaciones).
+- **Qué falta:** cierre de `recorrido-largo` en PR #112 y CI de este PR para unir en orden `#112 → este PR` a `main`. — **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**
+
 ## 5-dic-2026 · 0.23.0 «Hitos 3D de Acto 2 en el Valle: Edificio Inteligente del Río y Estadio Atanasio Girardot» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
 - **Edificio Inteligente del Río (`HITOS.edificio_rio`, M-10, `ed310e8ea3c4f4b` en sector real `V54_101`):**
   - Reemplaza el bloque genérico de Overture (`100 × 134 m`, `49 m` de alto) en La Alpujarra con 5 terrazas escalonadas de vidrio esmeralda/petróleo, aleros horizontales en piedra clara, franjas verdes, corona de atrio luminoso, espejo de agua turquesa hacia el río y cimentación profunda de `-10 m` (cero marcas ajenas).

@@ -66,7 +66,7 @@ export class Coleccionables {
       const dx = pg.x - p.x, dz = pg.z - p.z, d2 = dx * dx + dz * dz;
       if (d2 > 260 * 260) continue;
       if (pg.y === null) pg.y = this.mundo.superficie(pg.x, pg.z, 999).h + 1.0;
-      const R = Math.max(1.9, this.radioIman || 0);   /* el imán de páginas de la racha agranda el alcance */
+      const R = Math.max(1.9, this.radioBase || 0, this.radioIman || 0);   /* el imán de páginas (Ojo de editor o racha) agranda el alcance */
       if (d2 < R * R && Math.abs(pg.y - 1.0 - p.y) < 2.2) { pg.viva = false; pg.vuelve = 180; eventos.push({ tipo: 'pagina' }); continue; }
       if (n >= MAX) break;
       this.mx.compose(this.v.set(pg.x, pg.y + Math.sin(t * 3 + pg.x) * 0.12, -pg.z), this.q, this.k);

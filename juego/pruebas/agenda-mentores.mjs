@@ -10,7 +10,9 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import * as THREE from '../../comun/three.js';
-import { AgendaMentores, enHorario, eventoActual, resumenAgenda } from '../src/agenda-mentores.js';
+import { AgendaMentores, enHorario, eventoActual, resumenAgenda, habilidadesDe } from '../src/agenda-mentores.js';
+import { Jugador } from '../src/jugador.js';
+import { Racha } from '../src/racha.js';
 import { logroDesbloqueado, resumenLogros } from '../src/logros.js';
 import * as G from '../src/guardado.js';
 
@@ -147,6 +149,80 @@ const logrosCat = leer('contenido/run-city/logros-estrellas.json');
   const resAg = resumenAgenda(agenda, mentores, guardado, 12);
   assert.equal(resAg.completadas, 8);
   assert.equal(resAg.total, 8);
+  assert.equal(resAg.habilidades.length, 8, '8 habilidades activas al completar los 8 mentores');
+  const habs = habilidadesDe(guardado, agenda, mentores);
+  for (const id of ['brazo', 'ojo', 'parkour', 'trucos', 'pulmon', 'freno', 'derrape', 'jetpack']) {
+    assert.ok(habs.ids.includes(id), `habilidad ${id} desbloqueada`);
+  }
 }
 
-console.log('✓ Agenda viva de los 8 Mentores de Orbe y logro #26 en verde');
+/* 6. Efectos físicos y jugables reales de las 8 habilidades de los mentores */
+{
+  const vehiculos = leer('contenido/run-city/vehiculos.json');
+  const rachaCfg = leer('contenido/run-city/racha-editorial.json');
+  const prestigio = leer('contenido/run-city/prestigio-y-rival-orbe.json');
+  const M = { datos: new Map(), rejObs: new Map(), idSector: () => 'S0', *_cerca() {}, superficie: () => ({ h: 0, puente: false }), agua: () => false, nivelAgua: () => 0, resolver: (x, z) => [x, z] };
+
+  const J = new Jugador({ escena: new THREE.Scene(), mundo: M, vehiculos, x: 0, z: 0, rumbo: 0 });
+  J.cambiarVehiculo('bike');
+  const velBase = J.perfil().velocidadMax;
+  const manBase = J.perfil().manejo;
+
+  /* Derrape (+20 % manejo) y Pulmón de acero (+10 % velocidad en bici/a pie) */
+  J.aplicarHabilidades(['derrape', 'pulmon']);
+  assert.ok(J.perfil().manejo > manBase * 1.19, 'derrape aumenta manejo +20 %');
+  assert.ok(J.perfil().velocidadMax > velBase * 1.09, 'pulmon aumenta velocidad humana +10 %');
+
+  /* Freno fino: frena más rápido que la base */
+  const Jbase = new Jugador({ escena: new THREE.Scene(), mundo: M, vehiculos, x: 0, z: 0, rumbo: 0 });
+  Jbase.cambiarVehiculo('bike'); Jbase.e.velocidad = 10;
+  const Jfreno = new Jugador({ escena: new THREE.Scene(), mundo: M, vehiculos, x: 0, z: 0, rumbo: 0 });
+  Jfreno.cambiarVehiculo('bike'); Jfreno.aplicarHabilidades(['freno']); Jfreno.e.velocidad = 10;
+  for (let i = 0; i < 15; i++) {
+    Jbase.paso(1 / 60, { mx: 0, my: 0, freno: true }, 0);
+    Jfreno.paso(1 / 60, { mx: 0, my: 0, freno: true }, 0);
+  }
+  assert.ok(Jfreno.e.velocidad < Jbase.e.velocidad - 0.8, `freno fino detiene antes (${Jfreno.e.velocidad.toFixed(2)} < ${Jbase.e.velocidad.toFixed(2)})`);
+
+  /* Trucos de calle (+15 % salto) y Parkour (doble salto en el aire) */
+  const Jsalto = new Jugador({ escena: new THREE.Scene(), mundo: M, vehiculos, x: 0, z: 0, rumbo: 0 });
+  Jsalto.paso(1 / 60, { mx: 0, my: 0, saltar: true }, 0);
+  const vyBase = Jsalto.e.vy;
+  const Jpark = new Jugador({ escena: new THREE.Scene(), mundo: M, vehiculos, x: 0, z: 0, rumbo: 0 });
+  Jpark.aplicarHabilidades(['trucos', 'parkour']);
+  Jpark.paso(1 / 60, { mx: 0, my: 0, saltar: true }, 0);
+  assert.ok(Jpark.e.vy > vyBase * 1.14, 'trucos aumenta impulso de salto +15 %');
+  /* esperar a que pase el tiempo de coyote y disparar doble salto real en el aire */
+  for (let i = 0; i < 12; i++) Jpark.paso(1 / 60, { mx: 0, my: 0, saltar: false }, 0);
+  const vyAntesDoble = Jpark.e.vy;
+  Jpark.paso(1 / 60, { mx: 0, my: 0, saltar: true }, 0);
+  assert.ok(Jpark.e.vy > vyAntesDoble + 3, 'parkour permite doble salto real en el aire');
+
+  /* Jetpack de Cometa (+30 % combustible aéreo: 7,8 s) */
+  const Jjet = new Jugador({ escena: new THREE.Scene(), mundo: M, vehiculos, x: 0, z: 0, rumbo: 0 });
+  Jjet.aplicarHabilidades(['jetpack']);
+  Jjet.cambiarVehiculo('jetpack');
+  Jjet.paso(1 / 60, { mx: 0, my: 0 }, 0);
+  assert.ok(Jjet.combustible >= 7.7, `jetpack de Cometa sube tanque a 7,8 s (${Jjet.combustible})`);
+
+  /* Brazo de cartero (Doña Correo): lanzamiento rodando a 10 m permanente sin mejora Imán */
+  const nodos = new Map([['n0', { posicion: [0, 0], altura_m: 0 }], ['n1', { posicion: [120, 0], altura_m: 0 }]]);
+  const pos = new Map([...nodos.entries()].map(([k, v]) => [k, v.posicion]));
+  const ady = new Map([['n0', [{ v: 'n1', L: 120 }]], ['n1', [{ v: 'n0', L: 120 }]]]);
+  const racha = new Racha({
+    escena: new THREE.Scene(),
+    mundo: { nodos, grafoVial: () => ({ ady, pos }), superficie: () => ({ h: 0 }), agua: () => false },
+    jugador: { e: { x: 91.5, y: 0, z: 0, velocidad: 9 }, extraVel: 1, extraManejo: 1, perfil: () => ({ velocidadMax: 11 }) },
+    hud: { avisar: () => {}, hablar: () => {}, mision: () => {}, abrirPanel: () => ({ querySelectorAll: () => [], querySelector: () => ({ addEventListener: () => {} }) }), cerrarPanel: () => {} },
+    sonido: { tocar: () => {} },
+    guardado: { paginas: 0, racha: { record: 0, partidas: 0, tutorial: true } },
+    coleccionables: { radioIman: 0 },
+    config: rachaCfg, lanzamiento: prestigio.lanzamiento_entrega_rodando_b_p7
+  });
+  racha.iniciar(); racha.fase = 'entregar'; racha.B = [100, 0];
+  assert.equal(racha.puedeLanzar(), null, 'a 8,5 m sin Brazo de cartero ni imán está fuera de radio');
+  racha.brazoCartero = true;
+  assert.equal(racha.puedeLanzar()?.tipo, 'entregar', 'con Brazo de cartero permanente lanza desde 8,5 m (hasta 10 m)');
+}
+
+console.log('✓ Agenda viva de los 8 Mentores de Orbe, 8 habilidades reales y logro #26 en verde');

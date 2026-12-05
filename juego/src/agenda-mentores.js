@@ -25,6 +25,24 @@ export function eventoActual(agenda, hora = 8) {
   return evs.find(e => enHorario(hora, { inicio_h: e.hora_inicio, fin_h: e.hora_fin })) || evs[0] || null;
 }
 
+export function habilidadesDe(guardado, agenda, mentoresCat) {
+  const hechos = new Set(Array.isArray(guardado?.mentoresHechos) ? guardado.mentoresHechos : []);
+  const acts = agenda?.actividades_mentores || [];
+  const mapaM = new Map((mentoresCat?.mentores || []).map(m => [m.id, m]));
+  const ids = [];
+  const fichas = [];
+  for (const a of acts) {
+    if (!hechos.has(a.actividad_id)) continue;
+    const m = mapaM.get(a.mentor_id);
+    if (!m) continue;
+    const clave = m.ventaja || m.regala_vehiculo || null;
+    if (!clave || ids.includes(clave)) continue;
+    ids.push(clave);
+    fichas.push({ id: clave, mentorId: m.id, mentor: m.nombre, nombre: m.habilidad || clave, efecto: m.efecto || '', color: m.color || '#0e6378' });
+  }
+  return { ids, fichas };
+}
+
 export function resumenAgenda(agenda, mentoresCat, guardado, hora = 8) {
   const acts = agenda?.actividades_mentores || [];
   const hechos = new Set(Array.isArray(guardado?.mentoresHechos) ? guardado.mentoresHechos : []);
@@ -39,6 +57,9 @@ export function resumenAgenda(agenda, mentoresCat, guardado, hora = 8) {
       tipo: a.tipo,
       barrio: a.barrio || m?.barrio || 'Orbe',
       objetivo: a.objetivo || '',
+      habilidad: m?.habilidad || '',
+      efecto: m?.efecto || '',
+      claveHabilidad: m?.ventaja || m?.regala_vehiculo || null,
       horarioTexto: a.horario ? `${formatoHora(a.horario.inicio_h)} – ${formatoHora(a.horario.fin_h)}` : 'Todo el día',
       enHorario: enHorario(hora, a.horario),
       hecha: hechos.has(a.actividad_id),
@@ -54,13 +75,14 @@ export function resumenAgenda(agenda, mentoresCat, guardado, hora = 8) {
     eventoActivo: ev ? { id: ev.id, nombre: ev.nombre, barrios: ev.barrios || [], ambiente: ev.ambiente_sugerido || '' } : null,
     completadas: items.filter(i => i.hecha).length,
     total: items.length,
+    habilidades: habilidadesDe(guardado, agenda, mentoresCat).fichas,
     items
   };
 }
 
 export class AgendaMentores {
-  constructor({ escena, mundo, hud, sonido, guardado, agenda, mentores, alGuardar = () => {}, alFiesta = () => {}, alLogroCompleto = () => {} }) {
-    Object.assign(this, { escena, mundo, hud, sonido, guardado, agenda, mentores, alGuardar, alFiesta, alLogroCompleto });
+  constructor({ escena, mundo, hud, sonido, guardado, agenda, mentores, alGuardar = () => {}, alFiesta = () => {}, alLogroCompleto = () => {}, alHabilidad = () => {} }) {
+    Object.assign(this, { escena, mundo, hud, sonido, guardado, agenda, mentores, alGuardar, alFiesta, alLogroCompleto, alHabilidad });
     if (!Array.isArray(guardado.mentoresHechos)) guardado.mentoresHechos = [];
     this.nodos3d = [];
     this.activa = null;
@@ -309,6 +331,7 @@ export class AgendaMentores {
   }
 
   _completar() {
+    const nodo = this.activa.nodo;
     const act = this.activa.act;
     this._quitarAro();
     this._quitarFlecha();
@@ -319,20 +342,28 @@ export class AgendaMentores {
     const yaHecha = this.guardado.mentoresHechos.includes(act.actividad_id);
     this.guardado.paginas = (this.guardado.paginas || 0) + pag;
     let primeraVez = false;
+    let habilidadNueva = null;
     if (!yaHecha) {
       primeraVez = true;
       this.guardado.mentoresHechos.push(act.actividad_id);
       this.guardado.estrellas = (this.guardado.estrellas || 0) + est;
+      const m = nodo?.mentor;
+      const clave = m?.ventaja || m?.regala_vehiculo || null;
+      if (clave) {
+        habilidadNueva = { id: clave, nombre: m.habilidad || clave, efecto: m.efecto || '', mentor: m.nombre };
+        this.alHabilidad(habilidadNueva);
+      }
     }
     this.sonido?.tocar?.('rank');
     this.alFiesta(32);
     if (act.dialogos?.victoria && this.hud?.hablar) this.hud.hablar([{ personaje: act.nombre_mentor, texto: act.dialogos.victoria }]);
-    this.hud?.avisar?.(primeraVez ? `★ +${est} · +${pag} páginas · ${act.titulo}` : `+${pag} páginas · ${act.titulo}`);
+    const etHab = habilidadNueva ? ` · 🎓 ${habilidadNueva.nombre}` : '';
+    this.hud?.avisar?.(primeraVez ? `★ +${est} · +${pag} páginas${etHab}` : `+${pag} páginas · ${act.titulo}`);
     const totalActs = (this.agenda?.actividades_mentores || []).length || 8;
     const escuelaCompleta = this.guardado.mentoresHechos.length >= totalActs;
     if (escuelaCompleta) this.alLogroCompleto();
     this.alGuardar();
-    return { resultado: 'completada', actividadId: act.actividad_id, paginas: pag, estrella: primeraVez ? est : 0, escuelaCompleta };
+    return { resultado: 'completada', actividadId: act.actividad_id, paginas: pag, estrella: primeraVez ? est : 0, habilidad: habilidadNueva?.id || null, escuelaCompleta };
   }
 
   estado(hora = 8) {
