@@ -287,10 +287,14 @@ export function crearPersonaje({ vestuario = VESTUARIO_BASE, vehiculo: vid = 'fo
   return { raiz, posar, ruedas, id: vid, escalaVehiculo: kv, escalaCuerpo: ESCALA_CUERPO, vehiculo: mVeh };
 }
 
-/* el vestuario de Run Scooter (cosmeticos.json → colores del cuerpo) */
-export function vestuarioDe(cos, cosmeticos) {
+/* el vestuario de Run Scooter (cosmeticos.json + pinturas de prestigio de Orbe → colores del cuerpo) */
+export function vestuarioDe(cos, cosmeticos, extraPinturas = []) {
   const busca = (cat, id) => (cosmeticos.categorias[cat] || []).find(c => c.id === id) || cosmeticos.categorias[cat][0];
-  const casco = busca('casco', cos.casco), ropa = busca('ropa', cos.ropa), pint = busca('pintura', cos.pintura), piel = busca('piel', cos.piel), pelo = busca('pelo', cos.pelo);
+  const casco = busca('casco', cos.casco), ropa = busca('ropa', cos.ropa), piel = busca('piel', cos.piel), pelo = busca('pelo', cos.pelo);
+  const pintExtra = Array.isArray(extraPinturas) ? extraPinturas.find(p => p.id === cos.pintura) : null;
+  const pint = pintExtra
+    ? { color: (pintExtra.colores && pintExtra.colores[0]) || '#0e6378', especial: pintExtra.id === 'pint_neon_noche' || pintExtra.id === 'pint_cobre_reloj' }
+    : busca('pintura', cos.pintura);
   return { ...VESTUARIO_BASE, casco: casco.color, cascoEmisivo: casco.especial, camisa: ropa.colores[0], pantalon: ropa.colores[1], camisaEmisiva: ropa.especial, pintura: pint.color, pinturaEmisiva: pint.especial, piel: piel.color, pelo: pelo.pelo, colorPelo: pelo.color };
 }
 

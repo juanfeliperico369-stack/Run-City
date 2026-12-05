@@ -19,6 +19,7 @@ export function logroDesbloqueado(def, guardado) {
   if (def.id === 'perdida-patron') return (guardado.perdidas?.length || 0) > 0 || logros.some(x => String(x).startsWith('perdida-'));
   if (def.id === 'perdidas-todas') return (guardado.perdidas?.length || 0) >= 12;
   if (def.id === 'racha-record') return logros.some(x => String(x).startsWith('racha-record-'));
+  if (def.id === 'mentores-orbe-agenda') return (guardado.mentoresHechos?.length || 0) >= 8;
   return false;
 }
 
