@@ -2,6 +2,10 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 5-dic-2026 · Diagnóstico de huella en curvas
+- Se agrega `herramientas/diagnosticar-curvas.mjs` para muestrear, sin activar tráfico, las cuatro esquinas de un carro de 4,4 × 1,9 m sobre una aproximación de la calzada, usando Motor City #66 como fuente externa.
+- Con el commit `5d5d1d6`, se detectaron salidas en 2 de 3 polilíneas preparadas cerca de Berrío; 15 de 15 preparadas en Las Palmas y 8 de 8 en Rionegro no mostraron salida en este muestreo. Otras 9 se descartaron por geometría o longitud. Son filtros preliminares: no prueban edificios, cruces, bordes reales, pendiente ni seguridad continua. Las curvas no se activaron. — Eón
+
 ## 5-dic-2026 · 0.23.0 «Habilidades reales de los 8 Mentores de Orbe (física, doble salto, freno fino y Brazo de cartero)» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
 - **Integración limpia a `main` (`75e8ef9e`):** se fusionaron en orden sin conflictos **PR #107** (Repartidor Rival + 6 pinturas y 4 mascotas de prestigio) y **PR #109** (Agenda viva de los 8 Mentores + logro #26/26), ambos con 22/22 CI en verde.
 - **Las 8 habilidades jugables de `contenido/run-city/mentores.json` (`juego/src/agenda-mentores.js`, `jugador.js`, `racha.js`, `coleccionables.js`, `hud.js`, `principal.js`):**
