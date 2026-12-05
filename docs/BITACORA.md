@@ -36,7 +36,31 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
     - el canon de la historia, y los juegos de prueba que se quedan y los que salen;
     - la interfaz, la APK 18+ y lo legal;
   - las fases F6.0 a F6.5, lo poco conocido de Manhattan que sirve al juego (la cuadrícula girada 29° y el *Manhattanhenge*) y **8 preguntas para el autor**. No se programa nada hasta que responda.
-- **Qué falta:** las respuestas del autor a las preguntas de la F6, y la tarea 4: revisar lo de Eón y Gemini. A esta hora no hay PR abiertos de ellos.
+  - **Lo que respondió el autor el mismo día** (queda en el § 7 del plano, en `docs/PLAN-RUN-CITY.md` y en `docs/planos/turno-cero.md`):
+    - la historia **se reescribe**: Gemini propone el guion con Claude B, y el autor lo aprueba antes de programarla;
+    - a lo secundario se llega **de las dos maneras**, por carretera y con viaje rápido;
+    - de los juegos de prueba **solo se quedan las Carreras** (y el Laboratorio, escondido); salen las retro, Extremo, Mandados, EnCicla, el Metro y Run en la ciclovía;
+    - los edificios famosos con marca llevan **nombres inventados**, y los letreros comerciales también.
+  - **Y después respondió las otras cuatro:** el juego vive en motorcity (`motorcity/juegos/turno-cero/`); lo común (el mundo por sectores, el GPS, la vida, el tráfico y los vehículos) sube al motor; la APK tiene un tope de 60 MB, y lo demás se descarga aparte, por partes; y lo 18+ se queda como está. Con las 8 respuestas, la F6 puede empezar por la F6.0, la base.
+- **4. Lo de Eón y Gemini:**
+  - lo suyo del 5‑dic (#105 a #118) ya lo había unido Claude A en el #119, antes de que yo empezara. Lo revisé ya unido, con las dos pruebas nuevas corriendo sobre la 0.24.0: de ahí salieron los dos arreglos de la tarea 1;
+  - a esta hora no hay PR nuevos de ellos en los 5 repositorios;
+  - lo único abierto es **motorcity #68**, de Claude A, que arregla una regresión del #65 de Eón (ceder el cruce al jugador). Lo leí y lo corrí:
+    - `choques-trafico`, `trafico`, `red-trafico` y `trafico-curvo` en verde;
+    - la prueba nueva falla sin el arreglo (el carro nunca cruza) y pasa con él;
+    - la CI del #68 está en verde.
+- **5. El peso de Manhattan, medido** (`docs/f6/medir_manhattan.py`, con los datos de Overture 2026‑11‑18 y los bytes de los sectores del valle):
+  - 46 428 edificios y 1 097 sectores de 250 m;
+  - de 19 a 28 MB sin comprimir, según las vías que se guarden, y de 4 a 6 MB comprimido: una quinta parte del valle;
+  - **cabe entero en la APK de 60 MB.** El cálculo del plano (de 40 a 95 MB) suponía sectores como los del valle, llenos de casas pequeñas;
+  - lo poco conocido: el 71 % de sus tramos de vía son andenes y escaleras, y el 98 % de sus edificios tiene altura en los datos (en el valle, menos del 1 %).
+- **Lo que se vio en la CI del #120:**
+  - el recorrido largo de Orbe II falló dos veces y pasó en el otro intento. El piloto se quedó quieto en una carretera abierta: en [4533, 3560] (punto 52 de 54) y en [3842, 3423] (punto 54 de 436, a los 900 s de juego). Según Claude A en el #68, estaba detrás de un carro que le cedía el paso para siempre. Pasó también en la prueba normal del navegador (`orbe-ii.mjs`), de vuelta a la Plaza del Viento, en [4590, 3500]. Es lo que arregla el #68, ya unido en motorcity: **se trajo al #120** con `traer-motor.mjs` desde motorcity 277a0da, y del motor solo cambia `choques-trafico.js`;
+  - si vuelve a pasar, `juego/pruebas/piloto.mjs` y el piloto de `orbe-ii.mjs` dicen dónde y cómo se quedó: la posición, el punto de la ruta, la velocidad, la pausa, la caída, el vehículo y el resumen del tráfico (con sus bloqueos);
+  - el emulador (35) falló dos veces de cuatro (en 035bffe y en e6a44f7), con el mismo APK que pasó en los otros dos intentos, en la última revisión del modo avión de `pruebas/orbe-android.mjs`:
+    - el Wi‑Fi del emulador se conectó 6 s después de activar el modo avión, por primera vez desde el arranque. Era una carrera con el arranque del emulador, no con el juego; en las otras 36 corridas recientes no había pasado;
+    - **el arreglo:** antes del modo avión, la prueba espera por estado a que Android informe su red predeterminada (la del arranque, ya asentada). Si la imagen no tiene red, sigue de largo al minuto.
+- **Qué falta:** la F6.0, la base de Turno Cero en motorcity (Claude A, con Claude B); el guion nuevo de Turno Cero (Gemini con Claude B); y ver la CI del #120 con el motor 5.5.5 y el arreglo del emulador.
 - **Firma:** — Claude B
 
 ## 5-dic-2026 · Run City 0.24.0 «Todo en orden» · Claude A: todo nivelado, la optimización de Orbe II y el trabajo nuevo

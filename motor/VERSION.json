@@ -1,7 +1,7 @@
 {
  "motor": "Motor City 6 (motor-v6)",
- "commit": "f249cca",
- "traido": "2026-12-05T15:44:31.676Z",
+ "commit": "277a0da",
+ "traido": "2026-12-05T16:56:39.299Z",
  "three": "0.170.0",
  "archivos": {
   "src/camara.js": "b74e988055a1f0905e135fdd93934c7b1fb0345172c0163157ff9880a3a06e38",

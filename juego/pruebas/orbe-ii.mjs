@@ -156,7 +156,8 @@ async function conducir(p, cerrarPaneles, destino, radio, polilinea = null, limi
     }
     await apretar([]);
     const fin = await estado();
-    assert.ok(llego(fin), 'el piloto no llegó: ' + JSON.stringify({ x: Math.round(fin.x), z: Math.round(fin.z), destino, juego_s: Math.round((fin.pasos - paso0) / 60), punto: i + '/' + (ruta ? ruta.length : 0) }));
+    /* si no llega, el mensaje dice cómo quedó, como el de piloto.mjs (5‑dic: se trabó de vuelta a la Plaza del Viento) */
+    assert.ok(llego(fin), 'el piloto no llegó: ' + JSON.stringify({ x: Math.round(fin.x), z: Math.round(fin.z), destino, juego_s: Math.round((fin.pasos - paso0) / 60), punto: i + '/' + (ruta ? ruta.length : 0), vel: +(+fin.velocidad || 0).toFixed(1), vmax, pausa: fin.pausa, caida: fin.caida, vehiculo: fin.vehiculo, trafico: fin.trafico || null }));
     return { juego_s: Math.round((fin.pasos - paso0) / 60), pared_s: Math.round((Date.now() - t0) / 1000), recorrido: Math.round(recorrido), ruta: ruta ? ruta.length : 0, vmax: Math.round(vmax * 10) / 10, sectores: sectoresVistos.size };
 }
 
