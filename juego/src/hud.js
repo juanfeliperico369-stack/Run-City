@@ -189,8 +189,9 @@ export class Hud {
       const evTxt = A.eventoActivo ? `Ahora en Orbe: <b>${esc(A.eventoActivo.nombre)}</b> · ${esc(A.eventoActivo.barrios.join(', '))}.` : 'Encuentra a los 8 mentores en sus barrios de Orbe.';
       const tarjetas = A.items.map(it => {
         const badge = it.hecha ? '✓ Cumplida' : it.enHorario ? '● En horario' : it.horarioTexto;
+        const habTxt = it.habilidad ? ` · 🎓 ${it.habilidad}` : '';
         const boton = cronica.alGuiarMentor ? `<button class="b48${it.enHorario && !it.hecha ? ' primario' : ''}" data-mentor-guia="${esc(it.actividadId)}">🧭 Guiar</button>` : '';
-        return `<div class="ficha${it.hecha ? ' actual' : ''}"><span class="t"><i class="muestra" style="background:${esc(it.color)}"></i>${esc(it.nombreMentor)} · ${esc(it.titulo)}</span>${boton}<span class="d">${esc(it.barrio)} · ${esc(badge)} · +${it.paginas} ▤${it.hecha ? '' : ' · ★ +' + it.estrella}</span></div>`;
+        return `<div class="ficha${it.hecha ? ' actual' : ''}"><span class="t"><i class="muestra" style="background:${esc(it.color)}"></i>${esc(it.nombreMentor)} · ${esc(it.titulo)}</span>${boton}<span class="d">${esc(it.barrio)} · ${esc(badge)}${esc(habTxt)} · +${it.paginas} ▤${it.hecha ? '' : ' · ★ +' + it.estrella}</span></div>`;
       }).join('');
       return `<p class="kicker">🗓 Agenda de los 8 mentores · ${A.completadas} de ${A.total}</p><p class="d">${evTxt} Completa los 8 para ganar el logro ★ +2 «Aprendiz de los ocho mentores».</p><div class="lista">${tarjetas}</div>`;
     })() : '';

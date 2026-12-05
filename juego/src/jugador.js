@@ -118,12 +118,14 @@ export class Jugador {
     this.correr = false;
     this.tipoAcuatico = 'lancha';
     this.seguridad = new Set();
+    this.habilidades = new Set();
     this.cambiarVehiculo('foot');
   }
   get id() { return this.vehiculo.id; }
   get radio() { return this.avioneta ? 1.35 : RADIO[this.id] || .45; }
   elegirAcuatico(tipo) { if (ACUATICOS[tipo]) this.tipoAcuatico = tipo; }
   aplicarSeguridad(lista = []) { this.seguridad = new Set(Array.isArray(lista) ? lista : []); }
+  aplicarHabilidades(lista = []) { this.habilidades = new Set(Array.isArray(lista) ? lista : []); }
   cambiarVehiculo(id) {
     const antes = this.vehiculo ? this.vehiculo.id : null; queueMicrotask(() => { if (antes && antes !== this.id) this.alCambiarVehiculo?.(antes, this.id); });
     const v = this.catalogo.get(id) || this.catalogo.get('foot');
@@ -147,7 +149,9 @@ export class Jugador {
     if (this.lancha) { const aq = ACUATICOS[this.tipoAcuatico] || ACUATICOS.lancha; return { velocidadMax: (this.correr ? aq.vel : aq.paseo) * (this.extraVel || 1), pie: false, manejo: aq.manejo }; }   /* flota acuática (F4) */
     const vuela = v.id === 'jetpack' && this.e && !this.e.enSuelo;   /* volando con el jetpack, más rápido */
     const agarreLed = this.lluvia && this.seguridad?.has('luz_led') ? 1.12 : 1;
-    return { velocidadMax: (typeof vmax === 'number' ? vmax : (this.correr ? 7 : 3.5)) * (this.extraVel || 1) * (vuela ? 1.8 : 1), pie, manejo: (pie ? 3.2 : v.carrera.manejo) * (this.extraManejo || 1) * agarreLed };
+    const giroPati = this.habilidades?.has('derrape') ? 1.2 : 1;
+    const alientoTito = this.habilidades?.has('pulmon') && (pie || v.tipo === 'humano') ? 1.1 : 1;
+    return { velocidadMax: (typeof vmax === 'number' ? vmax : (this.correr ? 7 : 3.5)) * (this.extraVel || 1) * (vuela ? 1.8 : 1) * alientoTito, pie, manejo: (pie ? 3.2 : v.carrera.manejo) * (this.extraManejo || 1) * agarreLed * giroPati };
   }
   /* un paso fijo de física. control: { mx, my (palanca −1..1), correr, saltar (pulso), freno }; yaw: el giro de la cámara */
   paso(dt, control, yaw) {
@@ -191,6 +195,7 @@ export class Jugador {
        con la misma rampa (A‑P9, motorcity #53, unido con el #56): ya no hace falta el rodeo vTope que tenía el juego */
     const vmax = P.velocidadMax * k;
     const n = this.pasoArcade({ x: e.x, z: e.z, velocidad: Math.max(0, e.velocidad), rumbo: e.rumbo }, { avance, giro, freno }, dt, { velocidadMax: vmax, pie: P.pie, manejo: P.manejo });
+    if (freno && this.habilidades?.has('freno') && n.velocidad > 0) n.velocidad = Math.max(0, n.velocidad - Math.max(4.5, vmax * 0.65) * dt);
     e.giro = (n.rumbo - e.rumbo) / dt; e.freno = freno ? Math.min(1, e.freno + dt * 6) : Math.max(0, e.freno - dt * 4);
     /* el agua no se pisa (salvo por un puente, o volando en el jetpack o la avioneta) */
     const enAire = !e.enSuelo && e.y > M.superficie(n.x, n.z, e.y).h + 1.5;
@@ -228,16 +233,21 @@ export class Jugador {
     this.nadando = this.vehiculo.id === 'foot' && enAgua && !this.lancha && !this.avioneta;
     if (this.nadando) { const nivel = M.nivelAgua(e.x, e.z) - 0.35; if (suelo < nivel) suelo = nivel; e.y = Math.max(e.y, suelo - 0.05); }
     if (this.lancha) { const nivel = M.nivelAgua(e.x, e.z) + 0.12; if (suelo < nivel) suelo = nivel; e.y = Math.max(e.y, suelo - 0.05); }
+    if (e.enSuelo) this._saltosAire = 0;
     this._coyote = e.enSuelo ? 0.12 : Math.max(0, (this._coyote || 0) - dt);
     this._bufSalto = control.saltar ? 0.14 : Math.max(0, (this._bufSalto || 0) - dt);
+    const bonoSalto = this.habilidades?.has('trucos') ? 1.15 : 1;
     if (this._bufSalto > 0) {
       if ((e.enSuelo || this._coyote > 0) && !this.nadando && !this.avioneta) {
-        e.vy = SALTO * (this.vehiculo.carrera.salto || 1);
+        e.vy = SALTO * (this.vehiculo.carrera.salto || 1) * bonoSalto;
         e.enSuelo = false; this._coyote = 0; this._bufSalto = 0;
         this._escY = 1.09; this.alSaltar?.();
       } else if (control.saltar && this.vehiculo.id === 'jetpack' && e.impulsos < 4) {
         e.vy = 7.5; e.impulsos++; this._bufSalto = 0;
         this._escY = 1.07; this.alSaltar?.();
+      } else if (control.saltar && this.habilidades?.has('parkour') && (this._saltosAire || 0) < 1 && (this.vehiculo.id === 'foot' || this.vehiculo.tipo === 'humano') && !this.nadando && !this.avioneta) {
+        e.vy = SALTO * 0.92 * bonoSalto; this._saltosAire = 1; this._bufSalto = 0;
+        this._escY = 1.08; this.alSaltar?.();
       }
     }
     if (e.enSuelo) {
@@ -245,10 +255,12 @@ export class Jugador {
       else e.y = suelo;
     }
     /* el jetpack vuela (pedido del autor del 30‑nov: «físicas del cielo»): sostener «saltar» empuja hacia arriba mientras haya
-       combustible (6 s, que se recarga en el suelo), hasta 120 m sobre el suelo; al soltar, baja planeando */
+       combustible (6 s, o 7,8 s con Capitana Cometa), hasta 120 m sobre el suelo; al soltar, baja planeando */
     if (this.vehiculo.id === 'jetpack') {
-      if (this.combustible === undefined) this.combustible = 6;
-      if (e.enSuelo) this.combustible = Math.min(6, this.combustible + dt * 2);
+      const topeComb = this.habilidades?.has('jetpack') ? 7.8 : 6;
+      const recComb = this.habilidades?.has('jetpack') ? 2.6 : 2;
+      if (this.combustible === undefined) this.combustible = topeComb;
+      if (e.enSuelo) this.combustible = Math.min(topeComb, this.combustible + dt * recComb);
       if (this.sosteniendo && this.combustible > 0 && !this.nadando && e.y < suelo + 120) {
         this.combustible = Math.max(0, this.combustible - dt);
         if (e.enSuelo) { e.enSuelo = false; e.vy = Math.max(e.vy, 2.5); }
