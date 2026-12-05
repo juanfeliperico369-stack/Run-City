@@ -2,6 +2,14 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 5-dic-2026 · 0.23.0 «Hitos 3D del Valle: Pueblito Paisa (Cerro Nutibara) y Terminal Art-Deco del Aeropuerto Olaya Herrera» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
+- **Pueblito Paisa en la cima del Cerro Nutibara (`HITOS.pueblito_paisa`, `e393bfb66c53d44` en sector real `V53_97`):**
+  - Reemplaza el bloque genérico en la cumbre del Cerro Nutibara con una plaza empedrada colonial abrazada por muro profundo en piedra (`-10 m`), faroles de esquina, fuente central con espejo de agua turquesa, capilla antioqueña encalada con portada de madera, techo en teja de barro, campanario con campana dorada y cruz (`21 m`), y 6 casitas coloniales con zócalos y balcones en azul cobalto, rojo terracota y verde esmeralda (cero marcas ajenas).
+- **Terminal Art-Deco del Aeropuerto Olaya Herrera (`HITOS.terminal_olaya_artdeco`, `e3111dfec278a4a` en sector real `V49_90`):**
+  - Reemplaza el bloque genérico de `189,6 × 43,7 m` junto a la pista y puerta `aeropuerto_olaya` con la terminal aeronáutica Art-Deco en piedra marfil y crema (`176 × 42 m`, cimentación `-6 m`): pabellón central de doble altura con pilastras y ventanal corrido turquesa, alas aerodinámicas con marquesinas y remates semicirculares, torre de control octogonal acristalada con domo radar y baliza roja (`28+ m`), y manga de viento aeronáutica naranja y blanca (cero marcas ajenas). Se conservó intacto el alias F3 `HITOS.terminal_olaya` verificado por `valle-arte-f3.mjs`.
+- **Qué se probó:** ampliada `juego/pruebas/fase4-valle.mjs` validando geometría, cimentaciones hundidas y presencia de `e393bfb66c53d44` (`V53_97`) y `e3111dfec278a4a` (`V49_90`); `modelos.mjs` (`129` modelos), `todo.mjs --sin-navegador` (`134` módulos), `comentarios-tragados.mjs`, `sintaxis-juego.mjs`, `compatibilidad.mjs`, `traer-motor.mjs --comprobar`, `valle-arte-f3.mjs` y **revisión visual 3D en Chromium WebGL** de ambos hitos (`0` errores).
+- **Qué falta:** cierre de `recorrido-largo` en PR #115, cierre de CI en PR #116 y CI de este PR para unir en orden `#115 → #116 → este PR` a `main`. — **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**
+
 ## 5-dic-2026 · 0.23.0 «Equipamiento de seguridad 3D visible en el repartidor (casco certificado, chaleco reflectivo y foco LED)» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
 - **Integración limpia a `main` (`16fbd0dd`):** se fusionaron en orden sin conflictos **PR #112** (Hitos 3D Edificio Inteligente del Río y Estadio Atanasio Girardot) y **PR #114** (Habilidades reales de los 8 Mentores de Orbe), ambos con `22/22` CI en verde.
 - **Equipamiento de seguridad 3D visible (`comun/modelos/personaje.js`, `juego/src/jugador.js`):**

@@ -261,8 +261,16 @@ for (const A of actos23.actos) {
   assert.ok(gEstadio.attributes.position.count > 400 && gEstadio.boundingBox.min.y <= -7.5 && gEstadio.boundingBox.max.y >= 44, 'Estadio Atanasio Girardot esculpido con cimentación (-8 m), tribunas, cubierta y 4 torres de luz');
   const secRio = leer('mundo/valle/ciudad/V54_101.json');
   const secEst = leer('mundo/valle/ciudad/V48_106.json');
+  const secNut = leer('mundo/valle/ciudad/V53_97.json');
+  const secOla = leer('mundo/valle/ciudad/V49_90.json');
   assert.ok(secRio.objetos.some(o => o.id === 'ed310e8ea3c4f4b'), 'ed310e8ea3c4f4b presente en sector real V54_101');
   assert.ok(secEst.objetos.some(o => o.id === 'e23410bbd5bfd4e'), 'e23410bbd5bfd4e presente en sector real V48_106');
+  assert.ok(secNut.objetos.some(o => o.id === 'e393bfb66c53d44'), 'e393bfb66c53d44 presente en sector real V53_97');
+  assert.ok(secOla.objetos.some(o => o.id === 'e3111dfec278a4a'), 'e3111dfec278a4a presente en sector real V49_90');
+  const gPueblito = HITOS.pueblito_paisa(32, 32, 21).geometria();
+  const gOlaya = HITOS.terminal_olaya_artdeco(176, 42, 28).geometria();
+  assert.ok(gPueblito.attributes.position.count > 400 && gPueblito.boundingBox.min.y <= -9.5 && gPueblito.boundingBox.max.y >= 20, 'Pueblito Paisa esculpido con muro profundo (-10 m), capilla, campanario, fuente y casitas');
+  assert.ok(gOlaya.attributes.position.count > 350 && gOlaya.boundingBox.min.y <= -5.5 && gOlaya.boundingBox.max.y >= 28, 'Terminal Olaya Herrera esculpida con cimentación (-6 m), alas Art-Deco, torre de control y manga de viento');
   const cos = leer('contenido/run-city/cosmeticos.json');
   assert.equal(cos.categorias.piel.filter(x => x.precio === 0).length, 5, '5 tonos de piel gratuitos disponibles');
   assert.ok(cos.categorias.pelo.filter(x => x.precio === 0).length >= 2, 'peinados iniciales gratuitos disponibles');
@@ -270,9 +278,9 @@ for (const A of actos23.actos) {
   const v = vestuarioDe({ piel: 's3', pelo: 'k2', casco: 'h2', ropa: 'r7', pintura: 'p6' }, cos);
   assert.ok(v.piel && v.camisa && v.pintura, 'vestuarioDe resuelve todas las categorías del creador');
   const principalSrc = fs.readFileSync(path.join(RAIZ, 'juego/src/principal.js'), 'utf8');
-  assert.ok(principalSrc.includes('parque_ciencia') && principalSrc.includes('orquideorama') && principalSrc.includes('edificio_rio') && principalSrc.includes('estadio_atanasio'), 'principal.js activa los hitos 3D de Acto 2 (Universidad, Río y Estadio)');
+  assert.ok(principalSrc.includes('parque_ciencia') && principalSrc.includes('orquideorama') && principalSrc.includes('edificio_rio') && principalSrc.includes('estadio_atanasio') && principalSrc.includes('pueblito_paisa') && principalSrc.includes('terminal_olaya_artdeco'), 'principal.js activa los hitos 3D del Valle (Universidad, Río, Estadio, Pueblito Paisa y Olaya Herrera)');
   assert.ok(principalSrc.includes('cronicaHistoria') && principalSrc.includes('z-historia'), 'principal.js conecta crónica de Actos 1-3 + Guatapé en portada y pausa');
 }
 
-console.log('✓ Fase 4 (Actos 2–3, seguridad, flota acuática, Guatapé, postales R13, creador de personaje e hitos Universidad, Río y Estadio) en verde');
+console.log('✓ Fase 4 (Actos 2–3, seguridad 3D, flota acuática, Guatapé, postales R13, creador de personaje e hitos del Valle) en verde');
 

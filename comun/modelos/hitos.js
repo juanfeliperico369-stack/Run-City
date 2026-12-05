@@ -808,6 +808,123 @@ export const HITOS = {
       });
     }
     return m;
+  },
+
+  /* ---- Actos 2–3 · Pueblito Paisa en la cima del Cerro Nutibara (V53_97, sin marcas ajenas) ---- */
+  pueblito_paisa(ancho = 32, fondo = 32, alto = 21) {
+    const m = new Malla();
+    const piedra = '#8c8478', plaza = '#d7c8ae', muro = '#c4b79e', cal = '#f8f4ea', teja = '#b84a2e', tejaOsc = '#943a22';
+    const madera = '#5c3824', agua = '#2b9eb3', campana = '#d9a432', farol = '#ffe39e';
+    const zocalos = ['#1e5aa8', '#c4452b', '#2a7b4f'];
+    const yP = 2.4;
+    /* cimentación profunda de muro en piedra (-10 m) para abrazar la cumbre inclinada del Cerro Nutibara */
+    m.caja(0, -3.8, 0, ancho + 4, 12.4, fondo + 4, piedra);
+    m.caja(0, yP + 0.15, 0, ancho + 2, 0.35, fondo + 2, plaza);
+    /* murete perimetral colonial con 4 faroles de esquina */
+    for (const sx of [-1, 1]) {
+      m.caja(sx * (ancho * 0.5), yP + 0.75, 0, 0.9, 1.1, fondo, muro);
+      for (const sz of [-1, 1]) {
+        m.cilindro(sx * (ancho * 0.48), yP + 0.3, sz * (fondo * 0.48), 0.24, 3.2, 6, madera);
+        m.caja(sx * (ancho * 0.48), yP + 3.65, sz * (fondo * 0.48), 0.65, 0.75, 0.65, farol, 0.65);
+      }
+    }
+    /* fuente central colonial en piedra con espejo de agua turquesa */
+    m.cilindro(0, yP + 0.2, 2.2, 3.6, 0.85, 8, muro);
+    m.cilindro(0, yP + 0.95, 2.2, 3.1, 0.16, 8, agua, 0.22);
+    m.cilindro(0, yP + 0.9, 2.2, 0.65, 2.0, 8, piedra);
+    m.cilindro(0, yP + 2.7, 2.2, 1.45, 0.45, 8, muro);
+    /* capilla antioqueña encalada en el costado norte (-Z) con campanario y techo a dos aguas en teja de barro */
+    const zCap = -fondo * 0.28;
+    m.caja(0, yP + 3.4, zCap, 8.6, 6.8, 12.4, cal);
+    m.caja(0, yP + 0.65, zCap, 8.9, 1.3, 12.7, '#c4452b');
+    /* techo en teja escalonada */
+    for (let s = 0; s < 4; s++) {
+      m.caja(0, yP + 7.1 + s * 0.65, zCap, 9.6 - s * 2.0, 0.7, 13.0 - s * 0.4, s % 2 ? tejaOsc : teja);
+    }
+    /* torre campanario blanca central con portada de madera, rosetón vertical, campana dorada y aguja en teja */
+    const hTorre = Math.max(12.5, alto - yP - 5.5);
+    const zTorre = zCap + 4.75;
+    m.caja(0, yP + hTorre * 0.5, zTorre, 3.9, hTorre, 3.9, cal);
+    m.caja(0, yP + 2.2, zTorre + 1.98, 2.1, 4.0, 0.3, madera);
+    m.en(0, yP + 5.6, zTorre + 1.95, 0, Math.PI / 2, 0, 1, 1, 1, q => q.cilindro(0, 0, 0, 0.78, 0.24, 8, '#d4c3a3'));
+    m.caja(0, yP + hTorre + 1.4, zTorre, 3.4, 2.8, 3.4, cal);
+    m.caja(0, yP + hTorre + 1.35, zTorre, 2.0, 1.9, 3.6, '#262b30');
+    m.caja(0, yP + hTorre + 1.35, zTorre, 3.6, 1.9, 2.0, '#262b30');
+    m.cilindro(0, yP + hTorre + 0.95, zTorre, 0.55, 0.95, 7, campana, 0.32, 0.3);
+    m.cilindro(0, yP + hTorre + 2.85, zTorre, 2.25, 2.4, 4, teja, 0, 0.15);
+    m.caja(0, yP + hTorre + 5.85, zTorre, 0.28, 1.6, 0.28, cal, 0.25);
+    m.caja(0, yP + hTorre + 6.1, zTorre, 1.05, 0.26, 0.26, cal, 0.25);
+    /* casitas coloniales con zócalos y balcones de colores en los costados este y oeste */
+    for (const sx of [-1, 1]) {
+      for (let k = 0; k < 3; k++) {
+        const zc = -fondo * 0.18 + k * 7.4;
+        const colZ = zocalos[(k + (sx > 0 ? 1 : 0)) % zocalos.length];
+        const xc = sx * (ancho * 0.34);
+        m.caja(xc, yP + 2.6, zc, 6.2, 5.2, 6.6, cal);
+        m.caja(xc, yP + 0.7, zc, 6.45, 1.4, 6.8, colZ);
+        /* balcón de madera pintada hacia la plaza */
+        const xBal = xc - sx * 3.35;
+        m.caja(xBal, yP + 3.2, zc, 1.0, 1.1, 4.4, colZ);
+        m.caja(xBal, yP + 1.4, zc, 0.28, 2.4, 1.6, madera);
+        /* techo en teja de barro */
+        m.caja(xc, yP + 5.55, zc, 7.2, 0.75, 7.1, teja);
+        m.caja(xc, yP + 6.2, zc, 4.8, 0.7, 6.9, tejaOsc);
+      }
+    }
+    return m;
+  },
+
+  /* ---- Actos 2–3 · Terminal Art-Deco del Aeropuerto Olaya Herrera (V49_90, sin marcas ajenas) ---- */
+  terminal_olaya_artdeco(ancho = 176, fondo = 42, alto = 28) {
+    const m = new Malla();
+    const zocalo = '#8f959c', marfil = '#f4efe3', crema = '#e6decb', cornisa = '#d4cab4';
+    const vidrio = '#1e5f70', vidrioTorre = '#1d7874', metal = '#3a424a', luz = '#ffe9b8', baliza = '#e63946';
+    const y0 = 0.8;
+    /* plataforma de cimentación profunda (-6 m) alineada con la pista del Olaya Herrera */
+    m.caja(0, -2.6, 0, ancho + 6, 6.8, fondo + 6, zocalo);
+    /* cuerpo central Art-Deco de doble altura con cornisas horizontales y ventanal corrido */
+    const wCen = Math.min(58, ancho * 0.34), dCen = fondo * 0.82, hCen = 13.2;
+    m.caja(0, y0 + hCen * 0.5, 0, wCen, hCen, dCen, marfil);
+    m.caja(0, y0 + hCen + 0.45, 0, wCen + 2.4, 0.9, dCen + 2.4, cornisa);
+    m.caja(0, y0 + hCen * 0.52, -dCen * 0.5 - 0.18, wCen * 0.82, 5.4, 0.45, vidrio, 0.24);
+    m.caja(0, y0 + hCen * 0.52, dCen * 0.5 + 0.18, wCen * 0.82, 5.4, 0.45, vidrio, 0.24);
+    m.caja(0, y0 + 2.2, -dCen * 0.5 - 0.25, wCen * 0.72, 2.8, 0.4, luz, 0.32);
+    /* pilastras verticales Art-Deco en el pabellón central */
+    for (let i = -3; i <= 3; i++) {
+      const px = i * (wCen * 0.12);
+      m.caja(px, y0 + hCen * 0.52, -dCen * 0.5 - 0.42, 1.3, hCen * 0.92, 0.75, crema);
+      m.caja(px, y0 + hCen * 0.52, dCen * 0.5 + 0.42, 1.3, hCen * 0.92, 0.75, crema);
+    }
+    /* alas horizontales aerodinámicas (oriente y occidente) con marquesinas curvas y puertas de abordaje */
+    const wAla = (ancho - wCen) * 0.5 + 2, dAla = fondo * 0.60, hAla = 8.8;
+    for (const sx of [-1, 1]) {
+      const xa = sx * (wCen * 0.5 + wAla * 0.5 - 1);
+      m.caja(xa, y0 + hAla * 0.5, 0, wAla, hAla, dAla, marfil);
+      m.caja(xa, y0 + hAla + 0.35, 0, wAla + 2.0, 0.75, dAla + 2.4, cornisa);
+      /* marquesina aerodinámica de plataforma y franja de ventanales */
+      m.caja(xa, y0 + 4.4, -dAla * 0.5 - 1.8, wAla * 0.94, 0.55, 3.8, crema);
+      m.caja(xa, y0 + 6.3, -dAla * 0.5 - 0.15, wAla * 0.88, 2.3, 0.38, vidrio, 0.22);
+      m.caja(xa, y0 + 6.3, dAla * 0.5 + 0.15, wAla * 0.88, 2.3, 0.38, vidrio, 0.22);
+      /* remate semicircular Art-Deco en los extremos del terminal */
+      m.cilindro(sx * (ancho * 0.5 - 3.5), y0, 0, dAla * 0.48, hAla + 0.6, 10, crema);
+    }
+    /* torre de control octogonal Art-Deco central con cabina acristalada verde y domo radar */
+    const yTorre = y0 + hCen + 0.8;
+    const hFuste = Math.max(8.5, alto - yTorre - 5.5);
+    m.cilindro(0, yTorre, 0, 5.4, hFuste, 8, marfil, 0, 4.6);
+    m.cilindro(0, yTorre + hFuste - 0.3, 0, 6.8, 0.85, 8, cornisa);
+    m.cilindro(0, yTorre + hFuste + 0.5, 0, 5.8, 3.4, 8, vidrioTorre, 0.34, 6.3);
+    m.cilindro(0, yTorre + hFuste + 3.9, 0, 6.9, 0.75, 8, marfil);
+    m.domo(0, yTorre + hFuste + 4.65, 0, 2.4, 8, 2, '#faf8f5');
+    m.cilindro(0, yTorre + hFuste + 6.8, 0, 0.22, 2.6, 6, metal);
+    m.ico(0, yTorre + hFuste + 9.5, 0, 0.55, baliza, 0.95);
+    /* manga de viento aeronáutica naranja y blanca en el extremo de plataforma */
+    const xM = -ancho * 0.46, zM = -fondo * 0.42;
+    m.cilindro(xM, y0, zM, 0.22, 7.6, 6, metal);
+    for (let s = 0; s < 4; s++) {
+      m.caja(xM + 0.9 + s * 0.85, y0 + 7.2 - s * 0.12, zM, 0.82, 0.72 - s * 0.08, 0.72 - s * 0.08, s % 2 ? '#faf8f5' : '#e76f51', 0.25);
+    }
+    return m;
   }
 };
 
