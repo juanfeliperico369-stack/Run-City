@@ -2,6 +2,8 @@
 
 > **El plan que manda: `docs/PLAN-RUN-CITY.md`.** Run City es el juego central sin marcas: el nuevo Run Scooter, en un mundo abierto 3D del Valle de Aburrá, sobre el motor único **Motor City**. Sobre el mismo mundo van dos juegos derivados, **EnCicla** y **El Metro**, cada uno con su propia APK.
 > **Los relevos y prompts de cada IA:** `docs/RELEVOS.md` (Claude central, Run City, EnCicla, El Metro, Gemini, Codex y el respaldo si Claude no puede seguir).
+> **El relevo vigente (5‑dic‑2026): `docs/RELEVO-5DIC.md`.** Su § 0 trae Run City 0.25.0 «El valle entero» y su § 2, el trabajo de cada IA. Manda sobre los relevos anteriores donde se crucen.
+> **La F7 · Pulir y publicar: `docs/F7-PULIR-Y-PUBLICAR.md`**: la accesibilidad, la ficha de Google Play, la DNDA y quién hace qué (Eón: la firma del `.aab` y los 16 KB; Gemini: el ícono, el gráfico destacado y el video).
 
 **Reglas que no se negocian** (§ 11 del plan):
 1. **Nadie sube directo a `main`.** Se trabaja en ramas y con PR. Se une con las pruebas en verde y la revisión del Claude central.
