@@ -216,7 +216,7 @@ button.icono { display: inline-flex; align-items: center; justify-content: cente
 .moneda[hidden] { display: none !important; }
 .prestigio { border: 2px solid var(--tinta); background: var(--crema, #fbf6e6); padding: 10px; margin: 14px 0 2px; box-shadow: 3px 3px 0 var(--tinta); border-radius: 6px; }
 .prestigio h3 { margin: 0 0 4px; font-size: 15px; }
-.prestigio .muestra { display: inline-block; width: 14px; height: 14px; border: 1px solid var(--tinta); vertical-align: -2px; margin-right: 6px; border-radius: 2px; }
+.ficha .muestra, .prestigio .muestra { display: inline-block; width: 14px; height: 14px; border: 1px solid var(--tinta); vertical-align: -2px; margin-right: 6px; border-radius: 2px; }
 /* la fila de la Racha de bolsillo ocupa las dos columnas de la portada */
 .portada .fila .ancho, #portada .fila .ancho { grid-column: 1 / -1; }
 /* el modo de bolsillo: la escena se dibuja con pocos píxeles y se agranda sin suavizar (2D y píxeles, solo en este modo) */

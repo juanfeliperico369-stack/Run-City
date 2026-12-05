@@ -2,6 +2,16 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 5-dic-2026 · 0.23.0 «Agenda viva de los 8 Mentores de Orbe y logro #26 (Aprendiz de los ocho mentores)» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
+- **Los 8 mentores de Orbe en 3D y sus actividades jugables (`juego/src/agenda-mentores.js`, `guardado.js`, `logros.js`, `hud.js`, `estilos.css`, `principal.js`):**
+  - Montaje en 3D de los 8 mentores de `contenido/run-city/mentores.json` (`Doña Correo`, `Don Gustavo`, `Kiko Parkour`, `Ollie`, `Entrenador Tito`, `Maestra Freno`, `La Patinadora` y `Capitana Cometa`) en sus puntos reales de `agenda-mentores-orbe.json` con `vestuarioMentor()` (escala 1,72 m) y baliza de color por mentor.
+  - Horario vivo sobre el día de 24 min (`ambiente.hora`, incluido cruce de medianoche `19–5`): **Mañana de entrenamiento**, **Feria del Libro**, **Mercado de las Pulgas** y **Edición nocturna**.
+  - Actividades honestas al hablar con cada mentor (`🤝 Hablar con …` en `#b-accion` / `R`): rutas por nodos viales reales (`reparto`, `carrera_barrio`, `entrega_nocturna`) y conteo real de saltos (`saltos`: 4 para Kiko, 5 para Ollie) con aros de pie y flecha flotante (sin teletransportes ni marcas en el suelo), premiando `55–85` páginas + `★ 1` la primera vez (`guardado.mentoresHechos`).
+  - Al completar los 8 mentores se dispara automáticamente el logro #26/26 **`mentores-orbe-agenda`** (*«Aprendiz de los ocho mentores»*, `★ +2`), cerrando los 26/26 logros de `logros-estrellas.json` con disparadores reales.
+  - Nueva sección **«🗓 Agenda de los 8 mentores · X de 8»** en `Historia` con evento activo en vivo, estado `● En horario` / `✓ Cumplida`, muestras de color (`.ficha .muestra`, corregido tras inspección visual) y botón `48 px` **`🧭 Guiar`** dentro de `.lista` que enciende una flecha guía 3D sin teletransportar.
+- **Qué se probó:** nueva prueba honesta `juego/pruebas/agenda-mentores.mjs` en `todo.mjs`, batería completa `todo.mjs --sin-navegador` (`133` módulos), `comentarios-tragados.mjs`, `sintaxis-juego.mjs`, `compatibilidad.mjs`, `traer-motor.mjs --comprobar`, `valle-arte-f3.mjs` y **revisión visual en Chromium WebGL (`412 × 860`)** en `Historia` (`Feria del Libro` a las 12:00 p. m., 8 botones `🧭 Guiar`, `0` violaciones) y 3D con la flecha guía hacia Doña Correo (`8/8` mentores visibles, `0` errores).
+- **Qué falta:** cierre de CI en verde de PR #107 y PR #108 y unión ordenada a `main`. — **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**
+
 ## 5-dic-2026 · 0.23.0 «Repartidor Rival "El Relámpago de la Tinta" y catálogo completo de prestigio (6 pinturas y 4 mascotas 3D)» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
 - **Integración limpia a `main` (`9231d59d`):** se unieron en orden los 4 PRs de Run City con 22/22 CI en verde (`#98` → `#100` → `#101` → `#102`), quedando `Run City · el APK para descargar` y `Orbe · la isla jugable` en verde sobre `main`.
 - **Repartidor Rival «El Relámpago de la Tinta» (`juego/src/racha.js`, `principal.js`, `prestigio-y-rival-orbe.json`):**
