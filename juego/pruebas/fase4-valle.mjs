@@ -240,6 +240,14 @@ for (const A of actos23.actos) {
   const gOrq = HITOS.orquideorama(46, 46).geometria();
   assert.ok(gCiencia.attributes.position.count > 120 && gCiencia.boundingBox.min.y >= -0.05 && gCiencia.boundingBox.max.y >= 12, 'Parque de la Ciencia esculpido con 4 cajas elevadas');
   assert.ok(gOrq.attributes.position.count > 150 && gOrq.boundingBox.min.y >= -0.05 && gOrq.boundingBox.max.y >= 12, 'Orquideorama esculpido con 7 flores hexagonales');
+  const gRio = HITOS.edificio_rio(82, 106, 49).geometria();
+  const gEstadio = HITOS.estadio_atanasio(158, 196, 32).geometria();
+  assert.ok(gRio.attributes.position.count > 200 && gRio.boundingBox.min.y <= -9.5 && gRio.boundingBox.max.y >= 49, 'Edificio Inteligente del Río esculpido con cimentación profunda (-10 m) y terrazas hasta 49 m');
+  assert.ok(gEstadio.attributes.position.count > 400 && gEstadio.boundingBox.min.y <= -7.5 && gEstadio.boundingBox.max.y >= 44, 'Estadio Atanasio Girardot esculpido con cimentación (-8 m), tribunas, cubierta y 4 torres de luz');
+  const secRio = leer('mundo/valle/ciudad/V54_101.json');
+  const secEst = leer('mundo/valle/ciudad/V48_106.json');
+  assert.ok(secRio.objetos.some(o => o.id === 'ed310e8ea3c4f4b'), 'ed310e8ea3c4f4b presente en sector real V54_101');
+  assert.ok(secEst.objetos.some(o => o.id === 'e23410bbd5bfd4e'), 'e23410bbd5bfd4e presente en sector real V48_106');
   const cos = leer('contenido/run-city/cosmeticos.json');
   assert.equal(cos.categorias.piel.filter(x => x.precio === 0).length, 5, '5 tonos de piel gratuitos disponibles');
   assert.ok(cos.categorias.pelo.filter(x => x.precio === 0).length >= 2, 'peinados iniciales gratuitos disponibles');
@@ -247,9 +255,9 @@ for (const A of actos23.actos) {
   const v = vestuarioDe({ piel: 's3', pelo: 'k2', casco: 'h2', ropa: 'r7', pintura: 'p6' }, cos);
   assert.ok(v.piel && v.camisa && v.pintura, 'vestuarioDe resuelve todas las categorías del creador');
   const principalSrc = fs.readFileSync(path.join(RAIZ, 'juego/src/principal.js'), 'utf8');
-  assert.ok(principalSrc.includes('parque_ciencia') && principalSrc.includes('orquideorama'), 'principal.js activa los hitos 3D del corredor Universidad');
+  assert.ok(principalSrc.includes('parque_ciencia') && principalSrc.includes('orquideorama') && principalSrc.includes('edificio_rio') && principalSrc.includes('estadio_atanasio'), 'principal.js activa los hitos 3D de Acto 2 (Universidad, Río y Estadio)');
   assert.ok(principalSrc.includes('cronicaHistoria') && principalSrc.includes('z-historia'), 'principal.js conecta crónica de Actos 1-3 + Guatapé en portada y pausa');
 }
 
-console.log('✓ Fase 4 (Actos 2–3, seguridad, flota acuática, Guatapé, postales R13, creador de personaje e hitos Universidad) en verde');
+console.log('✓ Fase 4 (Actos 2–3, seguridad, flota acuática, Guatapé, postales R13, creador de personaje e hitos Universidad, Río y Estadio) en verde');
 
