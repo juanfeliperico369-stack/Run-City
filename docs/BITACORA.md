@@ -2,6 +2,19 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 3-dic-2026 · 0.23.0 (Run City) «Creador de personaje, Crónica de Actos 1–3 + Guatapé e hitos 3D del corredor Universidad» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
+- **Creador de personaje / vestuario completo de EMSAY en el Garaje (`juego/src/hud.js`, `principal.js`, `estilos.css`):**
+  - Nueva tarjeta interactiva **«Tu repartidor · aspecto y vestuario»** con 5 pestañas táctiles (`48 px`: `Piel`, `Pelo`, `Casco`, `Ropa`, `Pintura`) conectada directamente a `contenido/run-city/cosmeticos.json` y a `jugador.vestir(...)` en vivo.
+  - Desbloquea al instante los 5 tonos de piel gratuitos (`Canela`, `Miel`, `Marfil`, `Cacao`, `Ébano`) y peinados/prendas iniciales, y permite gastar **Páginas (`▤`)** en los más de 20 diseños adicionales (`Afro`, `Rubio corto`, `Tipologías`, `Sakura`, `Caribe`, `Cafetal`, `Negro mate`, `Verde menta`, etc.), conservando intacto el vestuario de prestigio (`★`) de Orbe.
+- **Crónica completa en `Historia` y portada real del Valle (`juego/src/hud.js`, `principal.js`):**
+  - En el Valle de Aburrá, la tarjeta `HOY` de la portada muestra ahora la misión activa real (`M-06 · La bajada por Las Palmas` hasta `M-14 · La Gran Vuelta al Valle`) en vez del prólogo de Orbe.
+  - El panel **Historia** (accesible también desde Pausa con `#z-historia`, `48 px`) muestra la línea completa de los **3 Actos del Valle (`M-06`–`M-14`)** con estado vivo (`hecha`/`actual`/`pendiente`) y las **3 Postales anfibias de Guatapé (`0/3` a `3/3`)** junto al prólogo y páginas perdidas de Orbe.
+- **Dos hitos 3D esculpidos para el corredor de Estación Universidad en Acto 2 (`comun/modelos/hitos.js`, `principal.js`, cero marcas ajenas):**
+  - **`parque_ciencia`** (`V59_113`, sobre la huella real `ed96af110902048`): 4 cajas rojas en voladizo sobre pilotes con puente vidriado y espejo de agua.
+  - **`orquideorama`** (`V60_113`, Jardín Botánico): 7 flores hexagonales de madera entrelazadas con tragaluces dorados sobre plazoleta botánica.
+- **Qué se probó:** sección 8 añadida a `juego/pruebas/fase4-valle.mjs`, batería completa `todo.mjs --sin-navegador` (`125` modelos, `129` módulos), `valle-arte-f3.mjs`, `comentarios-tragados.mjs`, `sintaxis-juego.mjs`, `compatibilidad.mjs`, `traer-motor.mjs --comprobar` y **revisión visual en Chromium WebGL (`412 × 860`)** de 4 capturas (portada Valle, Historia Actos 1–3, Creador de personaje en Garaje, `parque_ciencia` y `orquideorama` en 3D; `0` desbordamiento, botones `≥ 48 px`, `0` errores).
+- **Qué falta:** cierre de CI en verde y unión a `main`. — **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**
+
 ## 3-dic-2026 · 0.23.0 (Fase 5B · cierre F5) «Progresión viva en el Valle y APKs independientes de EnCicla y El Metro» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
 - **Progresión real en el mundo 3D para las ediciones derivadas (`juego/src/edicion.js`, `principal.js`, `estilos.css`):**
   - `EdicionDerivada.cuadro()` y `registrarViaje()` miden el juego real sin completar a mano: distancia pedaleada en bicicleta (`bici_m`, ignorando caminar a pie), distancia en ciclorruta (`ciclovia_m`), barrios recorridos en bici (`barrios`), viajes reales en Metro/Tranvía/Cable (`viajes`) y estaciones distintas visitadas (`estaciones`).
