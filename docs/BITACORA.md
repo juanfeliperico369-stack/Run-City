@@ -36,7 +36,24 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
     - el canon de la historia, y los juegos de prueba que se quedan y los que salen;
     - la interfaz, la APK 18+ y lo legal;
   - las fases F6.0 a F6.5, lo poco conocido de Manhattan que sirve al juego (la cuadrícula girada 29° y el *Manhattanhenge*) y **8 preguntas para el autor**. No se programa nada hasta que responda.
-- **Qué falta:** las respuestas del autor a las preguntas de la F6, y la tarea 4: revisar lo de Eón y Gemini. A esta hora no hay PR abiertos de ellos.
+  - **Lo que respondió el autor el mismo día** (queda en el § 7 del plano, en `docs/PLAN-RUN-CITY.md` y en `docs/planos/turno-cero.md`):
+    - la historia **se reescribe**: Gemini propone el guion con Claude B, y el autor lo aprueba antes de programarla;
+    - a lo secundario se llega **de las dos maneras**, por carretera y con viaje rápido;
+    - de los juegos de prueba **solo se quedan las Carreras** (y el Laboratorio, escondido); salen las retro, Extremo, Mandados, EnCicla, el Metro y Run en la ciclovía;
+    - los edificios famosos con marca llevan **nombres inventados**, y los letreros comerciales también.
+  - Siguen abiertas las preguntas 1 (dónde vive), 2 (lo común sube al motor), 6 (el peso de la APK) y 8 (lo 18+).
+- **4. Lo de Eón y Gemini:**
+  - lo suyo del 5‑dic (#105 a #118) ya lo había unido Claude A en el #119, antes de que yo empezara. Lo revisé ya unido, con las dos pruebas nuevas corriendo sobre la 0.24.0: de ahí salieron los dos arreglos de la tarea 1;
+  - a esta hora no hay PR nuevos de ellos en los 5 repositorios;
+  - lo único abierto es **motorcity #68**, de Claude A, que arregla una regresión del #65 de Eón (ceder el cruce al jugador). Lo leí y lo corrí:
+    - `choques-trafico`, `trafico`, `red-trafico` y `trafico-curvo` en verde;
+    - la prueba nueva falla sin el arreglo (el carro nunca cruza) y pasa con él;
+    - la CI del #68 está en verde.
+- **Lo que se vio en la CI del #120:**
+  - el recorrido largo de Orbe II falló dos veces y pasó en el otro intento. El piloto se quedó quieto en una carretera abierta: en [4533, 3560] (punto 52 de 54) y en [3842, 3423] (punto 54 de 436, a los 900 s de juego). Según Claude A en el #68, estaba detrás de un carro que le cedía el paso para siempre. Es justo lo que arregla el #68, que llega a Run City con `traer-motor.mjs` cuando Claude A lo una;
+  - si vuelve a pasar, `juego/pruebas/piloto.mjs` dice dónde y cómo se quedó: la posición, el punto de la ruta, la velocidad, la pausa, la caída, el vehículo y el resumen del tráfico (con sus bloqueos);
+  - el emulador (35) falló una vez en la revisión del modo avión de `pruebas/orbe-android.mjs`, que este PR no toca, y pasó en los otros dos intentos.
+- **Qué falta:** las preguntas 1, 2, 6 y 8 de la F6; el guion nuevo de Turno Cero (Gemini con Claude B); y que Claude A una el #68 y lo traiga a Run City.
 - **Firma:** — Claude B
 
 ## 5-dic-2026 · Run City 0.24.0 «Todo en orden» · Claude A: todo nivelado, la optimización de Orbe II y el trabajo nuevo

@@ -3,6 +3,12 @@
 > **De dónde sale:** `motorcity/juegos/getaway` (Turno Cero 5.5.2, 18+) y los juegos de prueba que viven dentro: Mandados, Carreras retro, Extremo, los modos de EnCicla y el Metro, y Run en la ciclovía.
 > **La decisión del autor** (R8): Run City es el puente. **Se tira cómo está construido Turno Cero** y se rehace sobre Motor City 6 con estos planos. Sus juegos de prueba se adaptan **junto con él**, no por aparte. **Turno Cero vive solo en `motorcity`** y nunca entra a los juegos de familia.
 
+> **Lo que decidió el autor el 5‑dic** (`docs/F6-TURNO-CERO.md`) manda sobre este plano donde se crucen:
+> - la historia se reescribe, con un guion que el autor aprueba antes;
+> - de los juegos de prueba solo se quedan las Carreras (y el Laboratorio, escondido): salen las retro, Extremo y Mandados;
+> - a lo secundario se llega por carretera y con viaje rápido;
+> - los edificios famosos con marca llevan nombres inventados.
+
 ## 1. Lo que se lleva (a revisar en F6 con el autor y sus referencias)
 - **El lugar central** (R14): **Manhattan.** El valle y sus alrededores, incluido Guatapé, son secundarios, y así se quedan.
 - **La premisa:** un *thriller* de conducción, espionaje y crimen organizado, 18+ y todo ficción, en un planeta donde se unen ciudades (Nueva York, Medellín y el valle, Guatapé).

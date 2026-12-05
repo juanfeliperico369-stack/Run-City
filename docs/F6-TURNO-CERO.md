@@ -1,6 +1,13 @@
 # F6 · Turno Cero sobre Motor City 6 · el plano de la fase
 
-> **Estado:** propuesta de Claude B (5‑dic‑2026), **sin código**. El relevo del 5‑dic pide abrir la F6 y consultarla con el autor antes de escribir código. Las preguntas están en el § 7: hasta que el autor responda, nada de esto se programa.
+> **Estado:** propuesta de Claude B (5‑dic‑2026), **sin código**. El relevo del 5‑dic pide abrir la F6 y consultarla con el autor antes de escribir código.
+> **Lo que respondió el autor el 5‑dic** (§ 7):
+> - **la historia se reescribe;**
+> - a lo secundario **se llega de las dos maneras** (por carretera y con viaje rápido);
+> - de los juegos de prueba **solo se quedan las Carreras** (y el Laboratorio, escondido para las pruebas);
+> - los edificios famosos con marca llevan **nombres inventados**.
+>
+> Faltan las preguntas 1, 2, 6 y 8. Hasta que las responda, nada de esto se programa.
 > **Fuentes:**
 > - `docs/PLAN-RUN-CITY.md` (R8, R11, R14 y la tabla de fases);
 > - `docs/planos/turno-cero.md` (la ingeniería inversa de Turno Cero 5.5.2);
@@ -60,27 +67,29 @@ Turno Cero se rehace desde cero sobre **Motor City 6**, con **Manhattan como lug
   4. el norte, hasta el puente George Washington.
 - **El peso:** son unos 59 km² de tierra, cerca de 950 sectores. Si se parecen a los del valle (unos 40 KB cada uno), serían de 40 a 95 MB sin comprimir. Se mide con la primera tanda antes de seguir: el peso de la APK es la **pregunta 6**.
 - **Lo secundario:** el valle y Guatapé se reutilizan de Run City (los mismos datos, como paquete bajo demanda) y no se craquean otra vez.
-- **Cómo se llega:** queda por decidir entre el planeta de carreteras largas de hoy o los viajes en avión de Run City (**pregunta 3**).
+- **Cómo se llega** (lo decidió el autor: **las dos cosas**):
+  - las carreteras largas «en medio de la nada», generadas, para quien quiera manejar;
+  - el viaje rápido, como en Run City (avión o barco, con su escena), para quien no.
 - **Lo que no cambia:** las calles y los barrios son reales; las personas, las empresas, las bandas y la policía son inventadas.
 
 ### 4.3 La historia y el juego
-- **El canon se conserva:** Mara Vega, los cinco actos y los tres finales. Se ajusta a Manhattan como centro: los actos I y II, y el regreso final, pasan allá (**pregunta 4**).
+- **La historia se reescribe** (lo decidió el autor). Antes de programarla se le propone un guion para que lo apruebe: las líneas generales, los personajes y los actos, con Manhattan como centro y el valle y Guatapé como secundarios. Lo escribe quien hace los guiones (Gemini), con Claude B. Del canon de hoy (Mara Vega, la Cámara de Rutas y Dirección Argo) se toma solo lo que el autor quiera conservar.
 - **El mundo abierto va primero y la historia se encuentra**, como pidió el autor en la 4.1: ▶ Jugar va directo a la calle, y los capítulos se marcan en el mapa.
 - **Los sistemas se rehacen sobre el motor**, como módulos con sus pruebas: la búsqueda de 0 a 5 y la persecución, el sigilo, los artefactos, el garaje, el rescate y la ciudad viva. Del 5.5.2 se toman las reglas y los números, no el código.
 
 ### 4.4 Los juegos de prueba, adaptados con él
 
-| Juego de prueba | Propuesta | Dónde |
+Lo decidió el autor (pregunta 5):
+
+| Juego de prueba | Decisión | Dónde |
 |---|---|---|
 | 🏁 Carreras (circuito y *sprint* por las calles, rivales que se adaptan) | **Se queda** | Manhattan (las avenidas largas) |
-| 🏎️ Carreras retro pseudo‑3D | **Se queda**, como modo propio | Su pista |
-| 🚵 Extremo (bajar en bici de montaña) | **Se queda** | El valle: Manhattan es casi plano (su punto natural más alto apenas pasa de 80 m) |
-| 📦 Mandados (entregas con reloj y daño del paquete) | **Se queda**, como los encargos de Turno Cero | Manhattan |
 | 🧪 Laboratorio (estilo, hora, clima y cualquier vehículo) | **Se queda**, escondido para las pruebas | Todo |
+| 🏎️ Carreras retro pseudo‑3D | **Sale** | — |
+| 🚵 Extremo (bajar en bici de montaña) | **Sale** | — |
+| 📦 Mandados (entregas con reloj y daño del paquete) | **Sale** | — |
 | 🚲 EnCicla y 🚇 Metro | **Salen**: desde la F5 tienen su propia APK, y un juego de familia no va dentro de uno 18+ | — |
 | Run en la ciclovía | **Sale**: Run City es su sucesor | — |
-
-La lista final es la **pregunta 5**.
 
 ### 4.5 La interfaz, las pruebas y la APK
 - **La interfaz:**
@@ -93,7 +102,7 @@ La lista final es la **pregunta 5**.
 
 ### 4.6 Lo legal
 - Las calles, los barrios, los puentes y los parques son reales.
-- Algunos edificios famosos tienen el nombre y hasta la silueta registrados como marca. Los juegos de mundo abierto suelen cambiarles el nombre. La propuesta es usar nombres inventados para los edificios con marca y para todo letrero comercial, salvo que haya licencia (**pregunta 7**).
+- Algunos edificios famosos tienen el nombre y hasta la silueta registrados como marca. **Lo decidió el autor:** como en los juegos de mundo abierto, llevan **nombres inventados**: el edificio se parece y el nombre es de ficción. Los letreros comerciales también son inventados.
 - Los datos de OSM van con su atribución (ODbL), como en el valle.
 
 ## 5. Las fases de la F6 (jugable al final de cada una)
@@ -103,9 +112,9 @@ La lista final es la **pregunta 5**.
 | **F6.0 · La base** | Las respuestas del autor; la carpeta, la CI y `traer-motor`; lo común subido al motor con Run City en verde; el aviso 18+ |
 | **F6.1 · Manhattan I** | La primera tanda craqueada (el Bajo Manhattan, Chelsea y Gansevoort), con su peso medido; manejar, caminar, el tráfico y la cámara única. **Muestra al autor** |
 | **F6.2 · Manhattan II** | Manhattan entero por tandas, los puentes como puertas, la búsqueda y la persecución |
-| **F6.3 · La historia I** | Los actos I y II en Manhattan, con sus decisiones, el sigilo y los artefactos |
-| **F6.4 · El planeta** | El viaje a lo secundario (el valle y Guatapé), los actos III a V y los tres finales |
-| **F6.5 · Los juegos de prueba** | Carreras, retro, Extremo, Mandados y Laboratorio, adaptados; Turno Cero 5.5.2 se retira. **Muestra al autor** |
+| **F6.3 · La historia I** | El guion nuevo, aprobado por el autor, y su primera parte en Manhattan, con el sigilo y los artefactos que conserve |
+| **F6.4 · El planeta** | Las carreteras largas y el viaje rápido a lo secundario (el valle y Guatapé), y el resto de la historia |
+| **F6.5 · Las Carreras y el cierre** | Las Carreras adaptadas y el Laboratorio escondido; Turno Cero 5.5.2 se retira. **Muestra al autor** |
 
 Al final de cada fase, como en las demás: web y APK, muestra al autor y lo aprendido en la bitácora.
 
@@ -123,23 +132,23 @@ Al final de cada fase, como en las demás: web y APK, muestra al autor y lo apre
   - **El sol:** si el ambiente usa el sol real, el *Manhattanhenge* sale solo en esas fechas, un *easter egg* honesto. La cámara y la brújula deben usar el norte real, no el de la cuadrícula.
   - **El GPS:** los 80 m de cuadra le permiten decir «a 12 cuadras».
   - **El tráfico y la policía:** la mayoría de las avenidas son de un solo sentido y alternan la dirección. El craqueo debe guardar el sentido de cada vía.
-  - **Extremo:** como la isla es casi plana, este juego de prueba se queda en el valle.
+  - **Las Carreras:** las avenidas largas y rectas, con calles transversales cada 80 m, sirven para los *sprints*. Como la isla es casi plana (su punto natural más alto apenas pasa de 80 m), las carreras no dependen de las cuestas.
 
-## 7. Las preguntas para el autor (antes de escribir código)
+## 7. Las preguntas para el autor (antes de escribir código) y lo que respondió el 5‑dic
 1. **¿Dónde vive Turno Cero 6?** En `motorcity/juegos/turno-cero/`, como dice el plano (recomendado), o en un repositorio propio como Run-City.
 2. **¿Lo común sube al motor?** El mundo por sectores, el GPS, la vida, el tráfico y los vehículos pasarían de Run City a `motor-v6`, para que los dos juegos los compartan (recomendado: es el motor único).
-3. **¿Cómo se llega a lo secundario?** Con el planeta de carreteras largas de hoy (la Ruta del Atlántico y las demás) o con viajes, como en Run City (avión y barco, con su escena).
-4. **¿La historia se conserva?** Mara Vega, los cinco actos y los tres finales, ajustados a Manhattan como centro (recomendado), o se reescribe.
-5. **¿Qué juegos de prueba se quedan?** La propuesta: Carreras, retro, Extremo, Mandados y Laboratorio. EnCicla, el Metro y Run en la ciclovía salen.
+3. **¿Cómo se llega a lo secundario?** ✅ **Las dos cosas:** las carreteras largas y el viaje rápido.
+4. **¿La historia se conserva?** ✅ **Se reescribe,** con un guion que el autor aprueba antes.
+5. **¿Qué juegos de prueba se quedan?** ✅ **Solo las Carreras** (y el Laboratorio, escondido). Salen las retro, Extremo, Mandados, EnCicla, el Metro y Run en la ciclovía.
 6. **¿Cuánto puede pesar la APK?** Manhattan entero, más lo secundario bajo demanda. Va de la mano de la pregunta de Claude A sobre el tope de 60 MB.
-7. **¿Los edificios famosos con marca registrada** llevan nombres inventados (recomendado) o se buscan licencias?
+7. **¿Los edificios famosos con marca registrada** llevan nombres inventados o se buscan licencias? ✅ **Nombres inventados.**
 8. **¿Algún cambio en lo 18+?** Las armas, las persecuciones, el lenguaje fuerte (que se puede suavizar) y la clasificación para adultos en la tienda.
 
 ## 8. Quién hace qué (propuesta, cuando el autor responda)
 - **Claude A:** las decisiones, la integración y la base. También subir lo común al motor (F6.0), con Claude B.
-- **Claude B:** el craqueo de Manhattan por tandas, las pruebas honestas y la historia en el juego.
+- **Claude B:** el craqueo de Manhattan por tandas, las pruebas honestas y, con el guion aprobado, la historia en el juego.
 - **Eón (ChatGPT):** el tráfico de un solo sentido, la persecución, la física y los diagnósticos.
-- **Gemini (Antigravity):** el arte, la interfaz 18+, los guiones de los actos y la revisión visual.
+- **Gemini (Antigravity):** el arte, la interfaz 18+, la propuesta del guion nuevo y la revisión visual.
 
 Todo va en ramas propias, con PR a `main`, aviso en el buzón y la unión a cargo de Claude A.
 
