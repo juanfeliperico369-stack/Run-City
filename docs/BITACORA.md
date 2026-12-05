@@ -2,6 +2,10 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 5-dic-2026 · Vida de Guatapé sobre las mejoras recientes
+- Se recupera la propuesta de peatones y perros y la optimización de seguridad sobre el main con vestuario, compañeros y logros; se conservan todas las pruebas recientes.
+- La CI del commit anterior del PR #99 terminó en verde; esta integración debe pasar sus propias pruebas y aún necesita revisión en celular físico. — Eón
+
 ## 4-dic-2026 · 0.23.0 «Lanzamiento de entrega rodando (B-P7) y 5 estelas de prestigio 3D» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
 - **Lanzamiento de entrega rodando en arco parabólico 3D (`juego/src/racha.js`, `principal.js`, `contenido/run-city/prestigio-y-rival-orbe.json`):**
   - Durante la **Racha editorial**, al pasar rodando (`velocidad ≥ 2 m/s`) a `≤ 6,5 m` (`10 m` con mejora *Imán / Brazo de Cartero*) del aro dorado de entrega o del buzón verde, el botón de acción (`#b-accion`, `R` o `E`) ofrece **`✉️ Lanzar sobre (+25 %)`** o **`✉️ Lanzar al buzón`**.
@@ -44,6 +48,15 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - **`orquideorama`** (`V60_113`, Jardín Botánico): 7 flores hexagonales de madera entrelazadas con tragaluces dorados sobre plazoleta botánica.
 - **Qué se probó:** sección 8 añadida a `juego/pruebas/fase4-valle.mjs`, batería completa `todo.mjs --sin-navegador` (`125` modelos, `129` módulos), `valle-arte-f3.mjs`, `comentarios-tragados.mjs`, `sintaxis-juego.mjs`, `compatibilidad.mjs`, `traer-motor.mjs --comprobar` y **revisión visual en Chromium WebGL (`412 × 860`)** de 4 capturas (portada Valle, Historia Actos 1–3, Creador de personaje en Garaje, `parque_ciencia` y `orquideorama` en 3D; `0` desbordamiento, botones `≥ 48 px`, `0` errores).
 - **Qué falta:** cierre de CI en verde y unión a `main`. — **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**
+## 4-dic-2026 · 0.23.0 «Vida de Guatapé y costo de peatones»
+- Se activaron peatones y perros ambientales en Guatapé sin encender el cielo ni la luz cinematográfica; `?cine=0` mantiene el apagado. La rama incorpora las ediciones de EnCicla y El Metro que entraron a main.
+- Las comprobaciones peatonales recorren las cajas existentes sin construir listas de objetos por cuadro; 12.000 puntos y bordes conservaron las decisiones de seguridad. En cinco ejecuciones sintéticas de 60.000 consultas, con 20 cajas por consulta, la mediana pasó de 67,9 a 34,2 ms; esto no mide FPS ni un dispositivo real.
+- En Chromium 412 × 860, CPU simulada 4× y SwiftShader, se probaron tres escenarios (60 cuadros quietos): sin gente p95 29 dibujos/200 ms; con la lógica anterior 32/200 ms; con la nueva 32/166,6 ms. En ambos casos con gente hubo 35 peatones y 5 perros, y el jugador se movió con teclas. Las muestras son pequeñas y variables; falta confirmar en teléfono físico y revisar los recorridos. — Eón
+
+## 4-dic-2026 · 0.23.0 «Vida ambiental en Guatapé»
+- Se activaron peatones y perros ambientales en Guatapé con la misma capa ligera del Valle, sin encender por defecto los efectos cinematográficos. `?cine=0` sigue apagándolos.
+- En Chromium 412 × 860 con CPU simulada 4× y SwiftShader, desde la llegada y con teclas reales, aparecieron 35 peatones y 5 perros. En 60 cuadros quietos por caso, el p95 pasó de 29 a 32 llamadas de dibujo y de 216,8 a 233,3 ms por cuadro; la mediana pasó de 100,1 a 116,6 ms. Son muestras sintéticas limitadas, no FPS ni memoria de un celular físico.
+- La prueba recorre ambos modos sin capturas; verificó 9,74 m de movimiento y ningún error del bucle. Faltan medición en dispositivo, revisión visual de recorridos y más variedad de comportamientos. — Eón
 
 ## 3-dic-2026 · 0.23.0 (Fase 5B · cierre F5) «Progresión viva en el Valle y APKs independientes de EnCicla y El Metro» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
 - **Progresión real en el mundo 3D para las ediciones derivadas (`juego/src/edicion.js`, `principal.js`, `estilos.css`):**
