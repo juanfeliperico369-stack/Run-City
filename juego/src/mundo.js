@@ -226,6 +226,8 @@ const DECORADO = { tree: 'arbol', pine: 'pino', bush: 'arbusto', lamp: 'poste', 
 const ANCHO_SECTOR = 500;
 const areaHuella = h => { let a = 0; for (let i = 0; i < h.length; i++) { const p = h[i], q = h[(i + 1) % h.length]; a += p[0] * q[1] - q[0] * p[1]; } return a / 2; };
 const DESCARTE = () => ({ pos: [], nor: [], col: [], uv: [], liso: [] });   // los detalles que no se dibujan
+/* el sumidero que no guarda nada (5‑dic, memoria): los detalles de fachada de un sector lejano ni se arman en arreglos */
+const NADA_ = { push() {} }, NADA = Object.freeze({ pos: NADA_, nor: NADA_, col: NADA_, uv: NADA_, liso: NADA_ });
 
 export class MundoOrbe {
   constructor({ escena, zonas, base = '../mundo/orbe/ciudad/', radio = 820, piezas = null, arteBarrios = null, tipologias = null } = {}) {
@@ -256,7 +258,7 @@ export class MundoOrbe {
     const mar = new THREE.Mesh(new THREE.PlaneGeometry(12000, 10000), materialAgua({ color: '#2b8fc6' }));
     mar.rotation.x = -Math.PI / 2; mar.position.set(1500, -0.05, -1000); mar.name = 'mar'; this.raiz.add(mar); this.mar = mar;
     this.rejObs = new Map(); this.rejCiclo = new Map(); this.rejPuente = new Map(); this.semaforos = []; this.aspas = [];
-    this.decoradoHasta = Infinity; this.sombraHasta = Infinity;   /* los fija la calidad (principal.js) */
+    this.decoradoHasta = Infinity; this.sombraHasta = Infinity; this.liberarDetalleHasta = 450; this.detalleExtra = 200;   /* los fija la calidad (principal.js) */
     this.rejVia = new Map();    // los tramos de vía y de ciclovía con su medio ancho: donde no crece el pasto
     this.faroles = new Map();   // los postes de luz puestos [x, altura del suelo, z, giro]: el ambiente enciende los más cercanos de noche
     this.stats = { construidos: 0, triangulos: 0, ms: 0 };
@@ -631,7 +633,7 @@ export class MundoOrbe {
     let sigue = true;
     if (this._enObra) { if (!this._sel.ids.has(this._enObra.id)) this._abortarObra(); else sigue = this._avanzarObra(t0, presupuestoMs); }
     if (sigue) for (const { s, d } of quiero) {
-      const conDecorado = d < this.idx.tamano * 0.72 + 200;   /* el detalle hasta ~200 m del borde del sector (560 m en Orbe) */
+      const conDecorado = d < this.idx.tamano * 0.72 + this.detalleExtra;   /* el alcance del detalle lo fija la calidad (5‑dic: memoria) */   /* el detalle hasta ~200 m del borde del sector (560 m en Orbe) */
       const hecho = this.sectores.get(s.id);
       if (this.datos.has(s.id) && nodosDisponibles(this.datos.get(s.id),this.nodos) && (!hecho || (conDecorado && !hecho.decorado))) {
         if (hecho && conDecorado && !hecho.decorado) this._agregarDecorado(s.id, hecho);   // solo el detalle: el sector ya está armado
@@ -655,11 +657,18 @@ export class MundoOrbe {
        fantasmas, a menos de 130 m (la cámara nunca está más lejos del jugador) */
     for (const [id, g] of this.sectores) {
       const d = this.idx.distanciaA(id, x, zs);
-      if (g.userData.fachadas) g.userData.fachadas.visible = d < (this.denso ? 100 : 160);
+      this._verTrozos(g.userData.fachadas, x, zs, d, this.denso ? 100 : 160);
       for (const f of g.userData.fantasmas || []) f.visible = d < (this.denso ? 80 : 130);
       /* rendimiento (pedido del autor del 30‑nov): el decorado (árboles, postes, bancas) se esconde lejos según la calidad, y solo
          los sectores cerca del jugador se dibujan en el mapa de sombras (la sombra cubre ±70 m: lo de más allá no la toca) */
-      if (g.userData.decoradoMalla) g.userData.decoradoMalla.visible = d < this.decoradoHasta;
+      this._verTrozos(g.userData.decoradoMalla, x, zs, d, this.decoradoHasta);
+      /* memoria (5‑dic): lejos, las fachadas de detalle y el decorado se sueltan (en Orbe II eran 58 de los 101 MB de mallas); si
+         el repartidor vuelve, el sector se arma otra vez con ellos (actualizar lo pide al ver g.decorado en falso) */
+      if (g.decorado && d > this.liberarDetalleHasta) {
+        for (const m of [...(g.userData.fachadas || []), g.userData.decoradoMalla]) if (m) { g.remove(m); m.traverse(o => o.geometry?.dispose()); }
+        g.userData.fachadas = null; g.userData.decoradoMalla = null; g.userData.proyectan = (g.userData.proyectan || []).filter(m => m.parent);
+        g.decorado = false; g.userData.decorado = false;
+      }
       const sombra = d < this.sombraHasta;
       if (g.userData.sombra !== sombra) { for (const m of g.userData.proyectan || []) m.castShadow = sombra; g.userData.sombra = sombra; }
     }
@@ -667,6 +676,13 @@ export class MundoOrbe {
   }
   /* los sectores alrededor de [x, z] (520 m), bajados y armados de una vez: al empezar y al llegar de un viaje, sin huecos. Con
      alAvanzar (2‑dic), dice cuánto va (de 0 a 1, bajar y armar) y deja pintar la barra de carga entre sector y sector */
+  /* la visibilidad de una malla, una lista o un grupo de cuadrantes: cada cuadrante por su distancia (userData.caja), y una malla sin
+     cuadrante por la del sector (d) */
+  _verTrozos(obj, x, zs, d, limite) {
+    if (!obj) return;
+    const lista = Array.isArray(obj) ? obj : obj.isGroup ? obj.children : [obj];
+    for (const m of lista) { const c = m.userData.caja; m.visible = (c ? Math.hypot(Math.max(c[0] - x, 0, x - c[2]), Math.max(c[1] - zs, 0, zs - c[3])) : d) < limite; }
+  }
   async asegurar(x, zs, alAvanzar = null) {
     const id = this.idSector(x, zs);
     const cerca = this.idx.cerca(x, zs, 520).map(s => s.id);
@@ -848,6 +864,10 @@ export class MundoOrbe {
       /* la arquitectura por bandas (comun/modelos/arquitectura.js): cimiento y zócalo hasta el terreno, planta baja sin
          ventanas, cornisa, pisos con ventanas, pretil o tejado; todo en una malla por sector */
       const B = { pos: [], nor: [], col: [], uv: [], liso: [] }, D = { pos: [], nor: [], col: [], uv: [], liso: [] };
+      /* rendimiento (5‑dic): en los sectores grandes (Orbe II, 500 m) el detalle de fachadas va en cuatro cuadrantes, cada uno con
+         su distancia, para no dibujarlo hasta 500 m lejos; en el valle (250 m) va entero, como antes */
+      const nT = (s.tamano_m || this.idx.tamano) > 300 ? 2 : 1, Ds = nT > 1 ? Array.from({ length: nT * nT }, () => ({ pos: [], nor: [], col: [], uv: [], liso: [] })) : [D];
+      const cuadrante = (x, zs) => { const T = s.tamano_m || this.idx.tamano; return Math.min(nT - 1, Math.max(0, Math.floor((x - s.origen[0]) / T * nT))) + nT * Math.min(nT - 1, Math.max(0, Math.floor((zs - s.origen[1]) / T * nT))); };
       const especiales = [];
       /* los ejes elevados que pasan por este sector (con 20 m de margen), para despejar lo que quedaba debajo del viaducto */
       const T0 = s.tamano_m || this.idx.tamano, SX0 = s.origen[0], SZ0 = s.origen[1], ejes = [];
@@ -874,7 +894,7 @@ export class MundoOrbe {
         /* en la ciudad densa del valle (F3, hasta 1000 edificios por sector) los detalles (vanos, toldos, avisos, tanques) van
            solo en los edificios de 400 m² o más; los demás quedan con su volumen por bandas, que es lo que se ve de lejos */
         const ligero = this.denso && Math.abs(areaHuella(o.huella)) < 400;
-        armarEdificio(B, o, { tinte, techo, Zs, azar: azar(hash(o.id) ^ 0x5bd1e995), suelo, anden: mezclar(rgb(zona.via[1]), [0.45, 0.45, 0.45], 0.14) }, ligero ? DESCARTE() : D);
+        armarEdificio(B, o, { tinte, techo, Zs, azar: azar(hash(o.id) ^ 0x5bd1e995), suelo, anden: mezclar(rgb(zona.via[1]), [0.45, 0.45, 0.45], 0.14) }, ligero || !conDecorado ? NADA : Ds[cuadrante((caja[0] + caja[2]) / 2, (caja[1] + caja[3]) / 2)]);
       }
       if (performance.now() - tPaso > 6) { this._sectorConstruyendo = null; yield; tPaso = performance.now(); this._sectorConstruyendo = id; }
       /* los hitos con su propio modelo */
@@ -939,7 +959,12 @@ export class MundoOrbe {
         const f = new THREE.Mesh(geo, this.mat.fantasma); f.name = 'edificios-fantasma'; f.userData.compartida = true; f.renderOrder = 2; g.add(f);
       }
       /* los detalles de las fachadas (vanos, toldos, cornisas, tanques): sin sombra propia y solo en los sectores cercanos */
-      if (D.pos.length) { const m = new THREE.Mesh(geoDe(D), this.mat.edificio); m.name = 'fachadas'; m.receiveShadow = true; m.visible = false; g.add(m); g.userData.fachadas = m; }
+      g.userData.fachadas = [];
+      Ds.forEach((Dk, k) => {
+        if (!Dk.pos.length) return;
+        const m = new THREE.Mesh(geoDe(Dk), this.mat.edificio); m.name = 'fachadas'; m.receiveShadow = true; m.visible = false; g.add(m); g.userData.fachadas.push(m);
+        if (nT > 1) { const T = s.tamano_m || this.idx.tamano, i = k % nT, j = Math.floor(k / nT); m.userData.caja = [s.origen[0] + i * T / nT, s.origen[1] + j * T / nT, s.origen[0] + (i + 1) * T / nT, s.origen[1] + (j + 1) * T / nT]; }
+      });
     }
     if (performance.now() - tPaso > 6) { this._sectorConstruyendo = null; yield; tPaso = performance.now(); this._sectorConstruyendo = id; }
     /* 5. lo genérico con semilla: árboles, postes, bancas, semáforos y la vegetación de cada barrio */
@@ -1110,6 +1135,9 @@ export class MundoOrbe {
   }
   _decorado(s) {
     const r = azar(hash(s.id) ^ 2811), geoms = [], cache = new Map();
+    /* en los sectores grandes, el decorado en cuatro cuadrantes, cada uno con su distancia (5‑dic, rendimiento) */
+    const T = s.tamano_m || this.idx.tamano, nT = T > 300 ? 2 : 1, trozos = Array.from({ length: nT * nT }, () => []);
+    const cuadrante = (x, zs) => Math.min(nT - 1, Math.max(0, Math.floor((x - s.origen[0]) / T * nT))) + nT * Math.min(nT - 1, Math.max(0, Math.floor((zs - s.origen[1]) / T * nT)));
     const modelo = (nombre, zona, arg) => { const k = nombre + ':' + zona.id + ':' + (arg ?? ''); let gg = cache.get(k); if (!gg) { const f = CIUDAD[nombre]; if (!f) return null; gg = f(arg).geometria({ paleta: zona.escenario }); cache.set(k, gg); } return gg; };
     /* las vías anchas de los sectores vecinos que entran en este (la plataforma del aeropuerto mide 190 m y su eje cae en el sector
        de al lado): lo de este sector se revisa con ellas también, para que ningún árbol ni banca quede encima */
@@ -1120,7 +1148,7 @@ export class MundoOrbe {
     const propias = anchas.length ? [...s.tramos, ...anchas] : s.tramos;
     const libreDeVias = (x, zs, m) => { for (const t of propias) for (let i = 1; i < t.puntos.length; i++) if (distSeg([x, zs], t.puntos[i - 1], t.puntos[i]).d < t.ancho_m / 2 + m) return false; return true; };
     const libreDeCalzada = (x, zs, m) => { for (const t of propias) { const mitad = t.red === 'vial' && Number.isFinite(t.calzada_m) ? t.calzada_m / 2 : t.ancho_m / 2; for (let i = 1; i < t.puntos.length; i++) if (distSeg([x, zs], t.puntos[i - 1], t.puntos[i]).d < mitad + m) return false; } return true; };
-    const poner = (nombre, x, zs, ry, zona, arg, k = 1) => { const gg = modelo(nombre, zona, arg); if (!gg) return; const h = this.superficie(x, zs, 0).h; if (nombre === 'poste') this.faroles.set(Math.round(x) + ',' + Math.round(zs), [x, h, zs, ry, s.id]); const M = new THREE.Matrix4().makeRotationY(ry).scale(new THREE.Vector3(k, k, k)).setPosition(x, h, Zs(zs)); geoms.push(transformada(gg, M)); };
+    const poner = (nombre, x, zs, ry, zona, arg, k = 1) => { const gg = modelo(nombre, zona, arg); if (!gg) return; const h = this.superficie(x, zs, 0).h; if (nombre === 'poste') this.faroles.set(Math.round(x) + ',' + Math.round(zs), [x, h, zs, ry, s.id]); const M = new THREE.Matrix4().makeRotationY(ry).scale(new THREE.Vector3(k, k, k)).setPosition(x, h, Zs(zs)); trozos[cuadrante(x, zs)].push(transformada(gg, M)); };
     const elegir = lista => { let tot = 0; for (const it of lista) tot += it[1]; let v = r() * tot; for (const it of lista) { v -= it[1]; if (v <= 0) return it[0]; } return lista[0][0]; };
     /* a lo largo de las calles: árboles, postes y bancas del decorado del barrio, sobre el andén */
     for (const t of s.tramos) {
@@ -1194,8 +1222,17 @@ export class MundoOrbe {
       if (nombre === 'valla' || nombre === 'poste' || nombre === 'banca') continue;
       poner(nombre, px, pz, r() * 6.28, zona, undefined, nombre === 'pino' ? 1.4 + r() * 1.2 : nombre === 'arbol' ? 1 + r() * 0.8 : 1);
     }
-    const geo = unir(geoms); if (!geo) return null;
-    const m = new THREE.Mesh(geo, this.mat.plano); m.name = 'decorado'; m.castShadow = true; m.receiveShadow = false; return m;
+    trozos[0].push(...geoms);
+    const mallas = [];
+    trozos.forEach((gs, k) => {
+      const geo = unir(gs); if (!geo) return;
+      const m = new THREE.Mesh(geo, this.mat.plano); m.name = 'decorado'; m.castShadow = true; m.receiveShadow = false;
+      if (nT > 1) { const i = k % nT, j = Math.floor(k / nT); m.userData.caja = [s.origen[0] + i * T / nT, s.origen[1] + j * T / nT, s.origen[0] + (i + 1) * T / nT, s.origen[1] + (j + 1) * T / nT]; }
+      mallas.push(m);
+    });
+    if (!mallas.length) return null;
+    if (mallas.length === 1 && nT === 1) return mallas[0];
+    const grupo = new THREE.Group(); grupo.name = 'decorado'; for (const m of mallas) grupo.add(m); return grupo;
   }
   /* animaciones baratas del mundo: las aspas de los molinos */
   animar(dt) { for (const a of this.aspas) a.rotation.z += dt * 0.8; AGUA.uTiempo.value = (AGUA.uTiempo.value + dt) % 10000; }

@@ -38,6 +38,7 @@ import { GuatapePostales, POSTALES_GUATAPE } from './guatape-postales.js';
 import { Companero } from './companero.js';
 import { fichaLogro, resumenLogros } from './logros.js';
 import { AgendaMentores, resumenAgenda, habilidadesDe } from './agenda-mentores.js';
+import { filtroPorId, siguienteFiltro, componerPostal } from './postal.js';
 import { detectarEdicion, cargarDatosEdicion, EdicionDerivada } from './edicion.js';
 import { vestuarioDe } from '../../comun/modelos/personaje.js';
 import { crearMentorValle } from '../../comun/modelos/mentores-valle.js';
@@ -136,7 +137,9 @@ async function iniciar() {
       ...(piezasValle.objetos || {}),
       ed96af110902048: { modelo: 'parque_ciencia', nombre: 'Parque de la Ciencia', sector: 'V59_113', centro: [14866.2, 28314.7], frente: [0, -1], ancho: 36, fondo: 36, alto: 19 },
       ed310e8ea3c4f4b: { modelo: 'edificio_rio', nombre: 'Edificio Inteligente del Río', sector: 'V54_101', centro: [13516.6, 25463.3], frente: [0, -1], ancho: 82, fondo: 106, alto: 49 },
-      e23410bbd5bfd4e: { modelo: 'estadio_atanasio', nombre: 'Estadio Atanasio Girardot', sector: 'V48_106', centro: [12156.5, 26736.4], frente: [0, -1], ancho: 158, fondo: 196, alto: 32 }
+      e23410bbd5bfd4e: { modelo: 'estadio_atanasio', nombre: 'Estadio Atanasio Girardot', sector: 'V48_106', centro: [12156.5, 26736.4], frente: [0, -1], ancho: 158, fondo: 196, alto: 32 },
+      e393bfb66c53d44: { modelo: 'pueblito_paisa', nombre: 'Pueblito Paisa · Cerro Nutibara', sector: 'V53_97', centro: [13290.2, 24448.1], frente: [0, -1], ancho: 32, fondo: 32, alto: 21 },
+      e3111dfec278a4a: { modelo: 'terminal_olaya_artdeco', nombre: 'Terminal Aérea Olaya Herrera', sector: 'V49_90', centro: [12379.8, 22599.6], frente: [0, -1], ancho: 176, fondo: 42, alto: 28 }
     },
     piezas: [
       ...(piezasValle.piezas || []),
@@ -147,14 +150,14 @@ async function iniciar() {
   const mundo = new MundoOrbe({ escena, zonas, base: mundoId ? MUNDOS[mundoId].base : '../mundo/orbe/ciudad/', radio: radioMundo, piezas: piezasActivas, arteBarrios, tipologias });
   /* el detalle lejano según la calidad: el decorado hasta 140 m del sector en media y 70 en baja (en alta, todo), y la sombra solo de los sectores a menos de su alcance */
   mundo.decoradoHasta = calidad === 'alta' ? Infinity : calidad === 'media' ? 140 : 70; mundo.sombraHasta = lado + 60;
+  mundo.detalleExtra = calidad === 'alta' ? 200 : calidad === 'media' ? 120 : 60;   /* el detalle de fachadas y el decorado se arman hasta ahí */
   const previo = PRECARGA.base === mundo.base ? PRECARGA.indice : null; PRECARGA.indice = null;
   const indice = await mundo.iniciar(previo);
   // Optativo hasta medir el presupuesto de Orbe II; no duplicar el ambiente por defecto.
-  /* la gente del valle (pedido del autor del 1‑dic: «el juego sigue sin muchos NPCs y las ciudades ... casi vacías»; sin la capa de
-     cine no había peatones): en el valle andan los peatones y los perros por defecto, sin la luz ni el cielo de cine (que pesan:
+  /* La gente del valle y Guatapé: peatones y perros sin la luz ni el cielo de cine (que pesan:
      medido, la memoria subía a 138 MB); ?cine=1 enciende la capa entera y ?cine=0 la apaga toda */
   const pideCine = new URLSearchParams(location.search).get('cine');
-  const cine = new Cine({ render, escena, mundo, calidad, activo: pideCine === '1', gente: pideCine !== '0' && mundoId === 'valle', personalidades });
+  const cine = new Cine({ render, escena, mundo, calidad, activo: pideCine === '1', gente: pideCine !== '0' && (mundoId === 'valle' || mundoId === 'guatape'), personalidades });
   /* el valle: sin mar alrededor (el borde de la zona es tierra), sin el prólogo de Orbe y con su propio inicio (el Alto de Las Palmas) */
   const enValle = indice.tipo === 'valle', enGuatape = indice.tipo === 'embalse';
   if (enValle && mundo.mar) mundo.mar.visible = false;
@@ -192,7 +195,9 @@ async function iniciar() {
   const repartirVida = (x, z) => {
     for (const h of parquesCerca(x, z, 260)) {
       if (vida.bandadas.some(b => Math.hypot(b.x - h.posicion[0], b.z - h.posicion[1]) < 20)) continue;
-      const lejos = vida.bandadas.find(b => Math.hypot(b.x - x, b.z - z) > 450); if (lejos) vida.moverBandada(lejos, h.posicion[0], h.posicion[1]); break;
+      const lejos = vida.bandadas.find(b => Math.hypot(b.x - x, b.z - z) > 450);
+      if (lejos) { if (vida.moverBandada(lejos, h.posicion[0], h.posicion[1])) break; }
+      else if (vida.palomas.length < 32 && vida.bandada(h.posicion[0], h.posicion[1], 8).n) break;
     }
     const g = vida.centroGaviotas, c = enValle ? null : costaCerca(x, z); if (g && c && c.d < 500 && Math.hypot(g[0] - x, g[1] - z) > 320) vida.moverGaviotas(c.x, c.z);
   };
@@ -407,7 +412,7 @@ async function iniciar() {
   const siguienteVehiculo = () => { const lista = vehiculos.vehiculos.map(v => v.id), i = lista.indexOf(jugador.id); jugador.cambiarVehiculo(lista[(i + 1) % lista.length]); hud.avisar(jugador.vehiculo.nombre + ' · ' + jugador.vehiculo.ventaja); sonido.tocar('click'); guardar(); };
   const pausar = (si) => { pausado=si; if(si){bucle.pausar();sonido.rodar(0,true);entrada?.soltar();}else bucle.reanudar(); };
   /* el Modo Postal: la física quieta, sin interfaz; los dedos (o el ratón y la rueda) giran y acercan la cámara */
-  let postal = false;
+  let postal = false, filtroPostal = 'natural';
   /* las tres ciudades del mapa (pedido del autor del 30‑nov + F4/R13): Orbe, el Valle de Aburrá y Guatapé */
   const islaId = document.querySelector('meta[name="run-city-mundo"]')?.content || 'orbe', aquiId = enValle ? 'valle' : enGuatape ? 'guatape' : (mundoId || 'orbe');
   const ciudades = [
@@ -419,8 +424,28 @@ async function iniciar() {
   /* el radar (1‑dic) dibuja las calles de los sectores que el mundo ya tiene cargados cerca del repartidor */
   gps.fuenteRadar = p => { const out = gps._radarTramos || (gps._radarTramos = []); out.length = 0; for (const s of mundo.datos.values()) { const T = s.tamano_m || 250, o = s.origen; if (!o || p[0] < o[0] - 200 || p[0] > o[0] + T + 200 || p[1] < o[1] - 200 || p[1] > o[1] + T + 200) continue; const v = s._vial || (s._vial = (s.tramos || []).filter(t => t.red === 'vial')); for (let k = 0; k < v.length; k++) out.push(v[k]); } return out; };
   gps.bloqueado=()=>enPortada||postal||bolsillo||carrera.activa||racha.activa||pausado;
-  const entrarPostal = () => { postal = true; entrada.postal = true; hud.mostrar(false); document.body.classList.add('postal'); $('postal-salir').hidden = false; if (!edicion) premio('postal-fotografo-emsay', 1, 'Fotógrafo de EMSAY'); };
-  const salirPostal = () => { postal = false; entrada.postal = false; $('postal-salir').hidden = true; document.body.classList.remove('postal'); hud.mostrar(true); abrirPausa(); };
+  const aplicarFiltroPostal = id => {
+    const fl = filtroPorId(id); filtroPostal = fl.id;
+    lienzo.style.filter = postal && fl.css !== 'none' ? fl.css : '';
+    const bf = $('postal-filtro'); if (bf) bf.textContent = '🎨 ' + fl.nombre;
+  };
+  const capturarPostal = () => {
+    if (!postal) return false;
+    try {
+      render.render(escena, bolsillo ? camara2d : camara3);
+      const barrio = mundo.barrioJugador(jugador.e.x, jugador.e.z)?.nombre || '';
+      const res = componerPostal({ origen: lienzo, barrio, mundoId: aquiId, filtroId: filtroPostal });
+      const url = res.lienzo.toDataURL('image/png');
+      const a = document.createElement('a'); a.href = url; a.download = res.nombre;
+      document.body.append(a); a.click(); a.remove();
+      sonido.tocar('click');
+      const bf = $('postal-foto');
+      if (bf) { bf.textContent = '✓ Guardada'; setTimeout(() => { if ($('postal-foto')) $('postal-foto').textContent = '📸 Guardar postal'; }, 1200); }
+      return true;
+    } catch (e) { registrar('Postal: ' + (e?.message || e)); return false; }
+  };
+  const entrarPostal = () => { postal = true; entrada.postal = true; hud.mostrar(false); document.body.classList.add('postal'); $('postal-salir').hidden = false; if ($('postal-barra')) $('postal-barra').hidden = false; aplicarFiltroPostal(filtroPostal); if (!edicion) premio('postal-fotografo-emsay', 1, 'Fotógrafo de EMSAY'); };
+  const salirPostal = () => { postal = false; entrada.postal = false; $('postal-salir').hidden = true; if ($('postal-barra')) $('postal-barra').hidden = true; lienzo.style.filter = ''; document.body.classList.remove('postal'); hud.mostrar(true); abrirPausa(); };
   /* Ajustes abiertos desde la pausa vuelven a la pausa al cerrarse (si no, el juego quedaba quieto y sin panel) */
   const abrirPausa = () => {
     pausar(true);
@@ -656,7 +681,7 @@ async function iniciar() {
     hud.avisar(llego ? '🚀 ' + (mundo.barrioEn(jugador.e.x, jugador.e.z)?.nombre || nombre || 'Llegaste') : 'No hay una calle cerca de ese punto: marca otro en el mapa'); if (llego) guardar();
   };
   const accion = () => { if (paseo.activo) { paseo.terminar(); return; } if (racha.activa && racha.puedeLanzar()) { racha.lanzarSobre(); return; } if (enPuerta()) viajar(); else { const est = estacionCerca(); if (est) { if (valle.esTransbordo(est)) taquilla(est); else tomarMetro(est); } else if (carrera.activa) carrera.salir('tú decidiste salir'); else { const men = !racha.activa && agendaMentores ? agendaMentores.mentorCerca(jugador.e) : null; if (men) { agendaMentores.iniciar(men.act.actividad_id, ambiente.hora); return; } const c = cicloviaAMano(); if (c) { agendaMentores?.cancelar(false); carrera.entrar(c); } } } };
-  entrada.alTecla = (k) => { if (postal) { if (k === 'KeyP' || k === 'Escape') salirPostal(); return; } if (k === 'KeyV') siguienteVehiculo(); if (k === 'KeyP' || k === 'Escape') { if (hud.panelAbierto) hud.cerrarPanel(); else if (!enPortada) abrirPausa(); } if (k === 'KeyR') accion(); if (k === 'KeyM') gps.abrir(); if (k === 'KeyG') bajarseOSubirse(); if (k === 'KeyE' && racha.activa && racha.puedeLanzar()) { racha.lanzarSobre(); return; } if (k === 'KeyE' && !edicion && !enPortada && !pausado && !carrera.activa && !racha.activa && !paseo.activo) { if (encargosVivos.activo) encargosVivos.cancelar('Encargo cancelado'); else if (!encargosVivos.iniciar(jugador.e)) hud.avisar('Acércate a una calle principal para tomar un encargo de EMSAY'); } };   /* G: bajarse/subirse, E: encargo o lanzar sobre */
+  entrada.alTecla = (k) => { if (postal) { if (k === 'KeyP' || k === 'Escape') salirPostal(); else if (k === 'KeyF') { aplicarFiltroPostal(siguienteFiltro(filtroPostal).id); sonido.tocar('click'); } else if (k === 'KeyC') capturarPostal(); return; } if (k === 'KeyV') siguienteVehiculo(); if (k === 'KeyP' || k === 'Escape') { if (hud.panelAbierto) hud.cerrarPanel(); else if (!enPortada) abrirPausa(); } if (k === 'KeyR') accion(); if (k === 'KeyM') gps.abrir(); if (k === 'KeyG') bajarseOSubirse(); if (k === 'KeyE' && racha.activa && racha.puedeLanzar()) { racha.lanzarSobre(); return; } if (k === 'KeyE' && !edicion && !enPortada && !pausado && !carrera.activa && !racha.activa && !paseo.activo) { if (encargosVivos.activo) encargosVivos.cancelar('Encargo cancelado'); else if (!encargosVivos.iniciar(jugador.e)) hud.avisar('Acércate a una calle principal para tomar un encargo de EMSAY'); } };   /* G: bajarse/subirse, E: encargo o lanzar sobre */
   Object.assign(hud, {});
   $('b-pausa').onclick = abrirPausa; $('b-camara').onclick = () => { tocarCamara({ centrar: true }); sonido.tocar('click'); }; $('b-vehiculo').onclick = () => { pausar(true); abrirGaraje(() => pausar(false)); };
   $('b-accion').onclick = accion;
@@ -671,6 +696,8 @@ async function iniciar() {
     addEventListener('blur', () => sostener(false)); }
   $('b-perspectiva').onclick = () => { tocarCamara({ perspectiva: true }); sonido.tocar('click'); };
   $('postal-salir').onclick = salirPostal;
+  if ($('postal-filtro')) $('postal-filtro').onclick = () => { aplicarFiltroPostal(siguienteFiltro(filtroPostal).id); sonido.tocar('click'); };
+  if ($('postal-foto')) $('postal-foto').onclick = capturarPostal;
   /* la sugerencia de girar el celular: una vez por sesión, ya jugando y con los avisos del juego (antes se asomaba bajo la portada) */
   const sugerirGiro = () => { if (innerHeight > innerWidth && innerWidth < 500 && !sessionStorage.getItem('girar-visto')) { sessionStorage.setItem('girar-visto', '1'); hud.avisar('Gira el celular para ver más ciudad (o sigue así: la interfaz se acomoda)'); } };
   const jugar = () => {
@@ -873,7 +900,7 @@ async function iniciar() {
       listo: true, mundo: mundoId || 'orbe', build, calidad, guardadoOK, pausa: pausado, portada: enPortada, x: jugador.e.x, z: jugador.e.z, y: jugador.e.y, rumbo: jugador.e.rumbo, velocidad: jugador.e.velocidad, enSuelo: jugador.e.enSuelo,
       vehiculo: jugador.id, nadando: !!jugador.nadando, lancha: !!jugador.lancha, acuatico: jugador.lancha ? jugador.tipoAcuatico : null, flotaAcuatica: jugador.tipoAcuatico, seguridad: [...(guardado.seguridad || [])], parapente: !!jugador.parapente, avioneta: !!jugador.avioneta, caida: +(jugador.e.caida || 0).toFixed(2), aparcado: aparcar.estado(), paginas: guardado.paginas, hojas: guardado.hojas, creditos: guardado.creditos, perdidas: guardado.perdidas.length, pistas: guardado.pistas.length, pasos: bucle.pasos, fps, camara: { yaw: camara.yaw, zoom: camara.zoom, x: camara3.position.x, y: camara3.position.y, z: camara3.position.z, fov: camara3.fov },
       barrio: mundo.barrioEn(jugador.e.x, jugador.e.z)?.id || null, barrioNombre: mundo.barrioEn(jugador.e.x, jugador.e.z)?.nombre || null, sectores: [...mundo.sectores.keys()], triangulos: render.info.render.triangles, dibujos: render.info.render.calls,
-      trenes: trenes.estado(), cabinas: cabinas.estado(), paseo: paseo.estado(), encargos: encargosVivos.estado(), guatape: postalesGuatape ? postalesGuatape.estado(jugador.e) : null, companero: companero.estado(), agendaMentores: agendaMentores ? agendaMentores.estado(ambiente.hora) : null, habilidades: [...jugador.habilidades], edicion: edicion ? edicion.estado() : null, memoria: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, carrera: carrera.estado(), mision: prologoJ.estado(), tema: tema.aplicados, motor: motor.origen, manejo: guardado.ajustes.manejo || 'libre', auto: entrada.auto, mando: entrada.mandoConectado, postal, racha: racha.estado(), perspectiva: s5 ? camara.perspectivaActual : null, distanciaCamara: s5 ? (camara.estado().distancia || null) : null, fallos: bucle.fallos || 0, ultimoFallo: bucle.ultimoFallo ? String(bucle.ultimoFallo) : null, sonido: sonido.estado, cicloviaCerca: !!mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5), ambiente: ambiente.estado(), trafico:trafico.estado(), vida: vida.estado(), vegetacion: vegetacion.estado(), fachadas: [...mundo.sectores.values()].filter(g => g.userData.fachadas && g.userData.fachadas.visible).length, estrellas: guardado.estrellas, logros: guardado.logros.length, vestuario: { ...guardado.cos }, bolsillo, gps: gps.estado(), cine: cine.estado(), resolucion: resolucion.estado(), pixeles: render.getPixelRatio()
+      trenes: trenes.estado(), cabinas: cabinas.estado(), paseo: paseo.estado(), encargos: encargosVivos.estado(), guatape: postalesGuatape ? postalesGuatape.estado(jugador.e) : null, companero: companero.estado(), agendaMentores: agendaMentores ? agendaMentores.estado(ambiente.hora) : null, habilidades: [...jugador.habilidades], edicion: edicion ? edicion.estado() : null, memoria: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, carrera: carrera.estado(), mision: prologoJ.estado(), tema: tema.aplicados, motor: motor.origen, manejo: guardado.ajustes.manejo || 'libre', auto: entrada.auto, mando: entrada.mandoConectado, postal, filtroPostal, racha: racha.estado(), perspectiva: s5 ? camara.perspectivaActual : null, distanciaCamara: s5 ? (camara.estado().distancia || null) : null, fallos: bucle.fallos || 0, ultimoFallo: bucle.ultimoFallo ? String(bucle.ultimoFallo) : null, sonido: sonido.estado, cicloviaCerca: !!mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5), ambiente: ambiente.estado(), trafico:trafico.estado(), vida: vida.estado(), vegetacion: vegetacion.estado(), fachadas: [...mundo.sectores.values()].filter(g => (g.userData.fachadas || []).some(m => m.visible)).length, estrellas: guardado.estrellas, logros: guardado.logros.length, vestuario: { ...guardado.cos }, bolsillo, gps: gps.estado(), cine: cine.estado(), resolucion: resolucion.estado(), pixeles: render.getPixelRatio()
     }),
     paginaMasCercana: () => coleccionables.masCercana(jugador.e),
     ...(new URLSearchParams(location.search).has('depurar') ? { _escena: escena, _mundo: mundo, _jugador: jugador, _render: render, _camara3: camara3 } : {}),
