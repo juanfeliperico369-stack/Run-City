@@ -184,10 +184,26 @@ export class Hud {
         : `<div class="ficha"><span class="t">☆ +${it.estrellas} · ${esc(it.nombre)}</span><span class="d">${esc(it.descripcion)}</span></div>`).join('');
       return `<p class="kicker">★ Logros y estrellas de Orbe · ${L.desbloqueados} de ${L.total} · tienes ${fmt(L.estrellas)} ★</p><p class="d">Cada logro suma estrellas ★ exclusivas para el Vestuario de prestigio del Garaje (pinturas, estelas 3D y mascotas de prestigio).</p><div class="lista">${tarjetas}</div>`;
     })() : '';
-    const html = cronica?.prioridad === 'guatape' ? bloqueGuatape + bloqueValle + bloqueOrbe + bloqueLogros
-      : cronica?.prioridad === 'valle' ? bloqueValle + bloqueGuatape + bloqueOrbe + bloqueLogros
-      : bloqueOrbe + bloqueLogros + bloqueValle + bloqueGuatape;
-    this.abrirPanel('Historia', html);
+    const bloqueAgenda = cronica?.agenda?.items?.length ? (() => {
+      const A = cronica.agenda;
+      const evTxt = A.eventoActivo ? `Ahora en Orbe: <b>${esc(A.eventoActivo.nombre)}</b> · ${esc(A.eventoActivo.barrios.join(', '))}.` : 'Encuentra a los 8 mentores en sus barrios de Orbe.';
+      const tarjetas = A.items.map(it => {
+        const badge = it.hecha ? '✓ Cumplida' : it.enHorario ? '● En horario' : it.horarioTexto;
+        const boton = cronica.alGuiarMentor ? `<button class="b48${it.enHorario && !it.hecha ? ' primario' : ''}" data-mentor-guia="${esc(it.actividadId)}">🧭 Guiar</button>` : '';
+        return `<div class="ficha${it.hecha ? ' actual' : ''}"><span class="t"><i class="muestra" style="background:${esc(it.color)}"></i>${esc(it.nombreMentor)} · ${esc(it.titulo)}</span>${boton}<span class="d">${esc(it.barrio)} · ${esc(badge)} · +${it.paginas} ▤${it.hecha ? '' : ' · ★ +' + it.estrella}</span></div>`;
+      }).join('');
+      return `<p class="kicker">🗓 Agenda de los 8 mentores · ${A.completadas} de ${A.total}</p><p class="d">${evTxt} Completa los 8 para ganar el logro ★ +2 «Aprendiz de los ocho mentores».</p><div class="lista">${tarjetas}</div>`;
+    })() : '';
+    const html = cronica?.prioridad === 'guatape' ? bloqueGuatape + bloqueValle + bloqueOrbe + bloqueAgenda + bloqueLogros
+      : cronica?.prioridad === 'valle' ? bloqueValle + bloqueGuatape + bloqueOrbe + bloqueAgenda + bloqueLogros
+      : bloqueOrbe + bloqueAgenda + bloqueLogros + bloqueValle + bloqueGuatape;
+    const c = this.abrirPanel('Historia', html);
+    if (cronica?.alGuiarMentor) {
+      c.querySelectorAll('button[data-mentor-guia]').forEach(b => b.addEventListener('click', () => {
+        this.cerrarPanel();
+        cronica.alGuiarMentor(b.dataset.mentorGuia);
+      }));
+    }
   }
   pagina(pg) { this.abrirPanel('Página perdida ' + pg.n + ' · ' + pg.seccion, `<h3>${esc(pg.titulo)}</h3><div class="pagina-texto">${esc(pg.texto)}</div>`); }
   ajustes(a, alCambiar, alCerrar = null) {
