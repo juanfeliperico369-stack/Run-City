@@ -2,49 +2,6 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
-## 4-dic-2026 · 0.23.0 «Lanzamiento de entrega rodando (B-P7) y 5 estelas de prestigio 3D» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
-- **Lanzamiento de entrega rodando en arco parabólico 3D (`juego/src/racha.js`, `principal.js`, `contenido/run-city/prestigio-y-rival-orbe.json`):**
-  - Durante la **Racha editorial**, al pasar rodando (`velocidad ≥ 2 m/s`) a `≤ 6,5 m` (`10 m` con mejora *Imán / Brazo de Cartero*) del aro dorado de entrega o del buzón verde, el botón de acción (`#b-accion`, `R` o `E`) ofrece **`✉️ Lanzar sobre (+25 %)`** o **`✉️ Lanzar al buzón`**.
-  - Un toque lanza un sobre 3D de EMSAY (papel crema y sello coral) en arco parabólico (`0,42 s`, `+2,4 m` de altura) sin frenar por completo, premiando **`¡Lanzamiento limpio!` (`×1,25` páginas)** al aterrizar o asegurando el buzón verde en marcha, con limpieza completa de mallas al terminar.
-- **5 estelas colombianas de prestigio 3D (`juego/src/vida.js`, `principal.js`):**
-  - Integradas desde `prestigio-y-rival-orbe.json` en `★ Vestuario de prestigio` del Garaje y en `Vida._rastro()` (**0 llamadas de dibujo extra**, respetando `menosMovimiento`): **Confeti de imprenta (`★ 5`)**, **Pétalos rosados (`★ 6`)**, **Lluvia de guayacán (`★ 6`)**, **Brisa del Malecón (`★ 7`)** y **Luciérnagas de noche (`★ 9`)**.
-- **Qué se probó:** nueva prueba honesta `juego/pruebas/lanzamiento-y-estelas.mjs` en `todo.mjs`, batería completa `todo.mjs --sin-navegador` (`132` módulos), `comentarios-tragados.mjs`, `sintaxis-juego.mjs`, `compatibilidad.mjs`, `traer-motor.mjs --comprobar`, `valle-arte-f3.mjs`, y **revisión visual en Chromium WebGL (`412 × 860`)** comprando `Pétalos rosados` en el Garaje (`0` violaciones) y rodando en Racha editorial a 16 km/h en Plaza de la Rotativa (`0` errores).
-- **Qué falta:** cierre de `recorrido-largo` en PR #98/#100 y unión ordenada a `main` (#98 → #100 → #101 → #102). — **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**
-
-## 4-dic-2026 · 0.23.0 «Vitrina de logros y estrellas de prestigio + disparadores vivos» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
-- **Vitrina de logros y estrellas (`juego/src/logros.js`, `hud.js`, `principal.js`):**
-  - Nuevo módulo puro `juego/src/logros.js` (`fichaLogro`, `logroDesbloqueado`, `resumenLogros`) conectado a los 26 logros en español de Colombia de `contenido/run-city/logros-estrellas.json`, reconociendo tanto los identificadores exactos como los patrones históricos guardados (`perdida-N`, `racha-record-N`, 12 páginas perdidas).
-  - Nueva sección **«★ Logros y estrellas de Orbe · X de 26 · tienes Y ★»** integrada dentro del panel **Historia** (tarjetas limpias en `.lista` con recompensa `★`, descripción y `frase_editorial` al desbloquear), para que el jugador sepa cómo ganar estrellas para el Vestuario de prestigio (Loro Domingo, Línea neón, Estrellas ✦).
-  - Conectados los 6 disparadores reales pendientes en `principal.js` (solo en Run City, sin afectar EnCicla ni El Metro): **`postal-fotografo-emsay`** (`Modo Postal`), **`palomas-plaza`** (al espantar bandadas rodando), **`perdidas-todas`** (`12/12` páginas perdidas), **`racha-bolsillo-asegurada`**, **`noche-faroles`** (entregas nocturnas) y **`tarde-llovizna`** (entregas con llovizna), usando además los títulos editoriales (`titulo_aviso`) de `logros-estrellas.json`.
-  - **Arreglo detectado en inspección visual:** las tarjetas de Postales anfibias de Guatapé en `Historia` mostraban `undefined` cuando el objeto no traía `lugar`; se corrigió con el nombre real de cada boya (`Cala Norte`, `Isla del Peñón`, `Cala Sur`) y respaldo seguro.
-- **Qué se probó:** nueva prueba honesta `juego/pruebas/vitrina-logros.mjs` registrada en `todo.mjs`, batería completa `todo.mjs --sin-navegador` (`132` módulos), `comentarios-tragados.mjs`, `sintaxis-juego.mjs`, `compatibilidad.mjs`, `traer-motor.mjs --comprobar`, `valle-arte-f3.mjs`, y **revisión visual en Chromium WebGL (`412 × 860`)** desbloqueando en vivo `Fotógrafo de EMSAY` al entrar a Modo Postal y auditando `Historia` + `Garaje` combinado (`0` violaciones de botones, `0` textos `undefined`, `0` errores).
-- **Qué falta:** cierre de CI en verde de PR #98, PR #100 y PR #101 para unir en orden a `main`. — **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**
-
-## 4-dic-2026 · 0.23.0 «Compañeros 3D, estelas dinámicas y Skatepark de la 4 Sur» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
-- **Compañeros 3D que acompañan al repartidor (`juego/src/companero.js`, `guardado.js`, `hud.js`, `principal.js`):**
-  - Reutiliza los modelos ya esculpidos en `comun/modelos/ciudad.js` (`CIUDAD.mascota`, 1 sola llamada de dibujo): **Perro Bache (`m1`)** trota contento al lado, **Gata Tinta (`m2`)** acompaña con paso ágil, y **Loro Domingo (`m3`, prestigio ★)** vuela a la altura del hombro incluso rodando o en embarcación.
-  - Seguimiento amortiguado sin teletransportes, soporte sobre cubierta en lancha/acuáticos y respeto estricto de `menosMovimiento`.
-  - Nueva sección `🐾 Compañeros y estelas` en el Garaje (con todos sus botones dentro de `.lista` y muestras de color diferenciadas para `Sin mascota`, `Perro Bache`, `Gata Tinta`, `Polvo` y `Confeti EMSAY`; los artículos de prestigio `m3`, `t3` y `t4` aparecen en `★ Vestuario de prestigio`).
-- **Estelas cosméticas dinámicas (`juego/src/vida.js`, `principal.js`):**
-  - `Vida._rastro()` emite estelas al rodar (`velocidad > 2,2 m/s`) reutilizando el `InstancedMesh` de partículas existente (**0 llamadas de dibujo extra**): **Polvo dorado (`t1`)**, **Confeti EMSAY multicolor (`t2`)**, **Línea neón cian/magenta (`t3`)** y **Estrellas doradas ✦ (`t4`)**, silenciándose automáticamente con `t0` o `menosMovimiento`.
-- **Hito 3D Skatepark de la 4 Sur (`comun/modelos/hitos.js`, `principal.js`):**
-  - Esculpido `HITOS.skatepark_4sur(38, 28)` sin marcas ajenas (zócalo de cimentación hundido de `3,6 m` para absorber la pendiente real de Campo Amor, losa pulida, dos *quarter-pipes* opuestos con *coping* metálico y acentos coral/teal, *funbox* central con baranda amarilla, *ledge*, grada y 4 postes de luminaria) en el sector real `V53_85` (`[13320, 21390]`).
-- **Qué se probó:** nueva prueba honesta `juego/pruebas/companeros-y-skatepark.mjs` registrada en `todo.mjs`, batería completa `todo.mjs --sin-navegador`, `comentarios-tragados.mjs`, `sintaxis-juego.mjs`, `compatibilidad.mjs`, `traer-motor.mjs --comprobar`, `valle-arte-f3.mjs`, y **revisión visual en Chromium WebGL (`412 × 860`)** de 3 escenas (Garaje con auditoría `0` violaciones, Perro Bache + Confeti EMSAY frente al Skatepark de la 4 Sur y Loro Domingo volando + Estrellas ✦ rodando a 27 km/h; `0` errores de consola; se ajustaron muestras de color y el zócalo de cimentación del Skatepark tras inspeccionar las capturas).
-- **Qué falta:** cierre de CI en verde del PR #100 y unión a `main`. — **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**
-
-## 3-dic-2026 · 0.23.0 (Run City) «Creador de personaje, Crónica de Actos 1–3 + Guatapé e hitos 3D del corredor Universidad» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
-- **Creador de personaje / vestuario completo de EMSAY en el Garaje (`juego/src/hud.js`, `principal.js`, `estilos.css`):**
-  - Nueva tarjeta interactiva **«Tu repartidor · aspecto y vestuario»** con 5 pestañas táctiles (`48 px`: `Piel`, `Pelo`, `Casco`, `Ropa`, `Pintura`) conectada directamente a `contenido/run-city/cosmeticos.json` y a `jugador.vestir(...)` en vivo.
-  - Desbloquea al instante los 5 tonos de piel gratuitos (`Canela`, `Miel`, `Marfil`, `Cacao`, `Ébano`) y peinados/prendas iniciales, y permite gastar **Páginas (`▤`)** en los más de 20 diseños adicionales (`Afro`, `Rubio corto`, `Tipologías`, `Sakura`, `Caribe`, `Cafetal`, `Negro mate`, `Verde menta`, etc.), conservando intacto el vestuario de prestigio (`★`) de Orbe.
-- **Crónica completa en `Historia` y portada real del Valle (`juego/src/hud.js`, `principal.js`):**
-  - En el Valle de Aburrá, la tarjeta `HOY` de la portada muestra ahora la misión activa real (`M-06 · La bajada por Las Palmas` hasta `M-14 · La Gran Vuelta al Valle`) en vez del prólogo de Orbe.
-  - El panel **Historia** (accesible también desde Pausa con `#z-historia`, `48 px`) muestra la línea completa de los **3 Actos del Valle (`M-06`–`M-14`)** con estado vivo (`hecha`/`actual`/`pendiente`) y las **3 Postales anfibias de Guatapé (`0/3` a `3/3`)** junto al prólogo y páginas perdidas de Orbe.
-- **Dos hitos 3D esculpidos para el corredor de Estación Universidad en Acto 2 (`comun/modelos/hitos.js`, `principal.js`, cero marcas ajenas):**
-  - **`parque_ciencia`** (`V59_113`, sobre la huella real `ed96af110902048`): 4 cajas rojas en voladizo sobre pilotes con puente vidriado y espejo de agua.
-  - **`orquideorama`** (`V60_113`, Jardín Botánico): 7 flores hexagonales de madera entrelazadas con tragaluces dorados sobre plazoleta botánica.
-- **Qué se probó:** sección 8 añadida a `juego/pruebas/fase4-valle.mjs`, batería completa `todo.mjs --sin-navegador` (`125` modelos, `129` módulos), `valle-arte-f3.mjs`, `comentarios-tragados.mjs`, `sintaxis-juego.mjs`, `compatibilidad.mjs`, `traer-motor.mjs --comprobar` y **revisión visual en Chromium WebGL (`412 × 860`)** de 4 capturas (portada Valle, Historia Actos 1–3, Creador de personaje en Garaje, `parque_ciencia` y `orquideorama` en 3D; `0` desbordamiento, botones `≥ 48 px`, `0` errores).
-- **Qué falta:** cierre de CI en verde y unión a `main`. — **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**
-
 ## 3-dic-2026 · 0.23.0 (Fase 5B · cierre F5) «Progresión viva en el Valle y APKs independientes de EnCicla y El Metro» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
 - **Progresión real en el mundo 3D para las ediciones derivadas (`juego/src/edicion.js`, `principal.js`, `estilos.css`):**
   - `EdicionDerivada.cuadro()` y `registrarViaje()` miden el juego real sin completar a mano: distancia pedaleada en bicicleta (`bici_m`, ignorando caminar a pie), distancia en ciclorruta (`ciclovia_m`), barrios recorridos en bici (`barrios`), viajes reales en Metro/Tranvía/Cable (`viajes`) y estaciones distintas visitadas (`estaciones`).
@@ -77,6 +34,14 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - Añadida en tiempo de ejecución (sin tocar `mundo/valle/ciudad/indice.json`) la puerta `aeropuerto_olaya` en la plataforma del Olaya Herrera (`[12235, 22500]`) y el botón `🚤 Ir a Guatapé y la Piedra del Peñol` en la taquilla de conexiones del Valle.
 - **Qué se probó:** sección 7 añadida a `juego/pruebas/fase4-valle.mjs` (aguas abiertas reales, diálogos, `+75 Páginas`, persistencia sin repetición), batería completa `todo.mjs --sin-navegador` (`129` módulos), `comentarios-tragados.mjs`, `sintaxis-juego.mjs`, `compatibilidad.mjs`, `traer-motor.mjs --comprobar` y revisión visual en Chromium WebGL (`412 × 860`) del buzón flotante en Cala Norte y su hallazgo con confeti (`0` errores; se alargó el mástil a `2,65 m` tras la inspección visual).
 - **Qué falta:** unir PR #88 al cerrar su CI y luego este PR #91 sobre `main`. — **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**
+## 4-dic-2026 · Mapa de Guatapé · Eón
+
+- El mapa de la propuesta #88 mostraba barrios como polígonos rectangulares y el embalse sin la forma del terreno. Ahora dibuja una máscara compacta de tierra de 20 m, derivada de la misma fuente MC4 que genera el mundo.
+- Se regenera `red-gps.json` con `herramientas/traer-guatape.mjs`. Los 80 sectores permanecen reproducibles y no cambiaron. La máscara agrega unos 7 KB al GPS.
+- `fase4-valle.mjs` comprueba tierra en el malecón y La Piedra y agua en el embalse. En Chromium táctil 412 × 860 se abrió el GPS, se comprobó tierra y agua y se viajó desde Orbe a Guatapé con los controles del juego, sin errores de página.
+- Las pruebas rápidas, comentarios y copia del motor pasaron. La mejora depende de la integración de Guatapé #88; las actividades de #91 son otra rama. Pendiente prueba física en celular y revisión de las costas desde varias escalas.
+
+— Eón
 
 ## 3-dic-2026 · 0.23.0 «Guatapé, la Piedra y los Actos 2–3» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
 - **Guatapé y la Piedra del Peñol integrados (`herramientas/traer-guatape.mjs`, `mundo/guatape/ciudad/`, `comun/modelos/hitos.js`, `juego/src/mundo.js`, `principal.js`, `gps.js`, `viaje.js`, `guardado.js`, `estilos.css`, `herramientas/construir-orbe.mjs`):**
