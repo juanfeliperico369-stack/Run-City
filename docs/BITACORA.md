@@ -2,6 +2,147 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 5-dic-2026 · Run City 0.25.0 «El valle entero» · Claude A: la F4 cerrada, la segunda pasada de rendimiento y la F7 preparada
+- **El autor:** el prompt de Claude A del relevo del 5‑dic, § 2 «Claude A», en orden. Sobre el peso del APK escogió «Todo en el APK», con el tope de 60 MB.
+- **1. Integrar sin dejar PR colgados:**
+  - **el #120 de Claude B**, unido en este PR: la interfaz de lo nuevo, la lista del mapa sin repetidos y las pruebas honestas de la lancha, la avioneta y el parapente. Se revisó y se corrió aquí. Después se volvió a unir con lo que subió más tarde: el piloto que dice cómo se quedó, la espera de la red en la prueba del emulador, el plano de la F6 con las 8 respuestas del autor y el mismo motor 5.5.5 (solo cambiaba la hora en `motor/VERSION.json`). Y una tercera vez, con sus últimos commits: el aviso del modo avión con 2 minutos en la prueba del emulador (24), el peso real de la tanda 1 de Manhattan en el plano de la F6, su bitácora y sus avisos;
+  - **su recorrido largo de Orbe II fallaba a ratos** («el piloto no llegó», dos de tres intentos), con un cambio que solo tocaba la interfaz y los documentos. La causa estaba en el motor. Desde el #65, el carro detenido en la línea de parada se revisaba quieto: si el jugador lo empujaba por detrás, el carro le cedía el paso para siempre, y el jugador tampoco podía pasar;
+  - **Motor City 5.5.5** (motorcity #68, unido en `277a0da`) lo arregla: un solo barrido desde donde va el carro, y solo cuenta lo que lo acercaría al jugador. La regresión nueva del motor falla sin el arreglo. Se trajo con `traer-motor.mjs`;
+  - **la prueba del parapente del #120 también fallaba a ratos** (`juego/pruebas/agua-y-aire.mjs`). En la CI de este PR el ala no se abrió: el rumbo del despegue cambia de una corrida a otra, y el salto cayó encima del techo de la terminal, a menos de 8 m. En otras corridas, el ala rozó la torre de control a más de 8,5 m/s, que cuenta como golpe. Ahora la avioneta vira al este con las mismas teclas del jugador, sube hasta unos 25 m y salta solo cuando el camino del ala hasta el suelo está despejado: sin agua y sin edificios, revisado con el mismo `resolver()` del choque del juego.
+- **2. La F4, cerrada con el valle rural:**
+  - las tandas 10 y 11 del craqueo: Girardota, Hatillo y Barbosa al norte; La Tablaza y Caldas al sur. El valle va de Caldas a Barbosa en **5780 sectores** (antes, 3797), todo dentro del APK;
+  - **la lección de las capas oficiales:** en un contenedor nuevo faltaban (las comunas, el ancho oficial de las vías y los barrios), y `build.py` seguía en silencio. El Centro perdía sus edificios altos: 3749 de 10 pisos o más bajaban a 3122. Se volvió a sanear con ellas. Ahora `craquear.py` se detiene antes de craquear si al saneado le falta el bioma «centro» (`comprobar_saneado`), y dice qué correr;
+  - de los 3797 sectores que ya había cambian 103 (3694 quedan iguales byte a byte). Los edificios altos quedan en 3748, y los que usan las pruebas no cambian;
+  - el validador pasa: 11 141 costuras iguales, 265 917 lotes de relleno con tipología, 624 109 edificios fuera de las vías y del río, 691 barrios, 3 puertas y 37 estaciones. Los rieles, los cables y los hitos se regeneraron y se comprobaron;
+  - `cables-valle.mjs` recorta exacto el corredor bajo el vano: 30 edificios despejados, y los cables van a 10 m del suelo y a 5,1 m o más de los techos;
+  - **el peso:** lo publicado pasa de 148,7 a 171,3 MB sin comprimir y de 32,3 a 38,9 MB comprimido. El APK queda en unos 49 MB (la 0.24.0 pesaba 42).
+- **3. La segunda pasada de rendimiento** (`juego/src/mundo.js` y `comun/modelos/arquitectura.js`):
+  - **las medianeras:** el lado de un edificio pegado a su vecino no se dibuja hasta la altura del vecino. En el valle es el 21,5 % del área de los muros;
+  - **lo de lejos va en dos bandas por lado** en vez de cuatro, y al acercarse `_obraDetalle` lo arma completo, por partes. De paso apareció un fallo viejo: un sector armado de lejos nunca recibía sus fachadas de detalle. Ahora las recibe, y lo cuida `juego/pruebas/fachadas-al-llegar.mjs`;
+  - **el arranque arma de lejos lo que está lejos** (`asegurar()`), con la misma regla del juego. Antes, los ~20 sectores a menos de 520 m nacían con todo el detalle. La revisión de Brisamar en `orbe-ii.mjs` ahora pide la regla (todo lo que está al alcance del detalle, vestido) en vez de una cuenta fija;
+  - **los fantasmas** van en una sola pasada y solo en los sectores que toca el tramo de la cámara al jugador. **Las estrellas** no se dibujan de día. **Un mentor** proyecta sombra solo si su sombra puede caer en cuadro;
+  - **medido antes y después** (Chromium sin GPU y CPU 4× lenta):
+
+    | | 0.24.0 | 0.25.0 |
+    |---|---|---|
+    | Centro (media, cercano): triángulos p95 | 146 602 | **100 587** (−31 %) |
+    | Centro: memoria (montón JS) | 118 MB | **89 MB** (−25 %) |
+    | Centro: llamadas de dibujo p95 | 41 | **37** |
+    | Orbe II al empezar: llamadas con las sombras | 78 (29 de sombra) | **58** (15 de sombra) |
+    | El valle: llamadas con las sombras | 62 | **58** |
+- **4. La F7, preparada:**
+  - **`docs/F7-PULIR-Y-PUBLICAR.md`:** lo urgente (la API 36, la verificación de desarrollador y la prueba cerrada de 12 personas durante 14 días), la accesibilidad (los huecos A‑1 a A‑10), la ficha de Google Play con sus textos, la DNDA, las pruebas con personas y quién hace qué;
+  - **los créditos y los datos**, plegados al final de los ajustes: la atribución de OpenStreetMap, Google, Microsoft, el relieve, las alcaldías y Three.js, y que no se recogen datos personales;
+  - **en motorcity** (#68), Run City y Motor City 6 entran al inventario de la DNDA (las obras 9, 10 y 11). Las huellas del 5‑dic se agregan con el APK publicado.
+- **La versión:** 0.25.0, con versionCode 250.
+- **Qué se probó:**
+  - **la batería entera, aquí en Chromium sin GPU** (16 de 16 en verde, sobre la rama con el #120 unido):
+    - `juego/pruebas/todo.mjs`, con 65 comprobaciones de datos, módulos y navegador. Entre ellas: Orbe II (Brisamar con la regla del detalle y la vuelta a la Plaza del Viento), la interfaz de lo nuevo a 412 × 860 y a 860 × 412, el agua y el aire, el valle, la Ruta 1, el cielo y el agua, el cable y el Metro;
+    - `fachadas-al-llegar`, `guatape-mapa`, `vida-guatape`, `trafico-valle`, `gps-ii`, `cine`, las dos de la resolución y `centro-rendimiento` (media y cercano; baja y maqueta);
+    - `pruebas/todo.mjs` (los datos, la copia del motor y el acto 1), `cables-valle`, `gps-orbe`, `traer-motor --comprobar` y `comentarios-tragados`;
+  - **el recorrido largo de Orbe II** (`orbe-ii.mjs --largo`), el que fallaba en el #120: la ida en 470 s de juego y la vuelta en 513 s, sin trabarse;
+  - **la prueba del parapente, corregida:** 6 de 6 corridas seguidas en verde. Saltó entre 24,7 y 27,6 m del suelo, y el ala bajó a 1,6 m/s y aterrizó sin golpe;
+  - **en motorcity:** `node motor.mjs prueba` (146 en verde), la regresión nueva de `choques-trafico` (falla sin el arreglo), `vida-urbana-navegador` 8 veces seguidas y la CI del #68 entera en verde;
+  - **lo último de Claude B,** después de unirlo: la sintaxis, los comentarios tragados y `traer-motor --comprobar` (277a0da). Solo cambia los mensajes del piloto, la prueba del emulador y los documentos; el resto lo corre la CI de este PR.
+- **Qué falta** (el § 5 de `docs/F7-PULIR-Y-PUBLICAR.md`):
+  - **Capacitor 8 y la API 36:** Google Play la exige desde el 31‑ago‑2026 y el APK está en la 35. Lo hace Claude A;
+  - **la verificación de desarrollador de Android**, antes de 2027. La hace el autor;
+  - **las decisiones del autor** del § 2.2: el nombre del paquete, la cuenta y el público. Y también la línea del «aguardiente» en el cuestionario de la edad;
+  - **la F6.0, la base de Turno Cero** en motorcity, de Claude A con Claude B: la carpeta `juegos/turno-cero/`, su CI y `traer-motor`, y lo común al motor por piezas, con Run City en verde. El autor ya respondió las 8 preguntas;
+  - **el #69 de motorcity, la F6.1 de Claude B** (la tanda 1 de Manhattan, la escena escrita y el formato 2 en el motor), revisado y sin unir todavía. La pieza del motor da los mismos bytes que la de Run City en 684 sectores. Pero la escena se queda en «Cargando Manhattan…» desde la salida: las dependencias del índice no cumplen el contrato del motor en 81 de 271 celdas (un tramo de una dependencia toca la celda visible y le falta un extremo). Con la regla que dejé en el PR, la escena queda lista en 2 s y se camina con la W real. Claude B la pasa a `craquear_manhattan.py`, y después lo uno.
+- **Firma:** — Claude A
+
+## 5-dic-2026 · sobre Run City 0.24.0 · Claude B: el relevo del 5‑dic (§ 2 «Claude B»)
+- **El autor:** «Eres Claude B, el segundo de Run City y ayudante de Claude A, el central […] Haz lo del § 2 «Claude B», en orden».
+- **1. La interfaz de lo nuevo, a 412 × 860 y a 860 × 412:**
+  - **qué se revisó**, con toques reales: la portada, el Garaje (el prestigio, el equipo de seguridad, la flota acuática, el repartidor, los compañeros y las estelas), la Historia (los logros y la agenda de los 8 mentores), el HUD con el encargo, el Mapa con sus pestañas (Orbe, Valle de Aburrá y Guatapé), la Pausa y el estudio de postales con sus 4 filtros. El rival habla por `#aviso`, que crece con su texto: no se recorta;
+  - **lo que se encontró y se arregló** (`juego/estilos.css`): en los paneles largos, el título y el ✕ se iban con el contenido al bajar, y había que volver a subir para cerrar (el Garaje y la Historia en las dos orientaciones; el Mapa y la Pausa en horizontal). Ahora el encabezado del panel queda fijo arriba (`.tarjeta.ancha > .cabeza`, `position: sticky`);
+  - **lo que estaba bien:** ningún botón de menos de 44 px, nada fuera de la pantalla ni texto recortado, y sin marcas ajenas ni nombres de IA;
+  - **la lista de lugares del mapa repetía nombres** (`juego/src/gps.js`, `llenar()`): en Orbe II, 90 barrios con solo 33 nombres (la Cordillera de la Bruma 9 veces, porque va partida en 9 sectores), 7 «Pista del Señor Lugares» iguales y 3 «Playa de la Brisa». Ahora los pedazos cercanos de un barrio (a menos de 800 m, en cadena) y los de un lugar (el mismo id sin su `__sector`) van en una sola opción, al pedazo del centro. Los lugares distintos que se llaman igual se distinguen: los lugares por su barrio y los barrios homónimos del valle (tres «El Rosario» a 18,9 km) con un número. Queda así: Orbe II pasa de 90 barrios a 33, el valle de 597 a 519, y no se pierde ningún lugar ni ninguna pista;
+  - **la prueba que lo cuida:** `juego/pruebas/interfaz-nueva.mjs`, en Orbe II, la isla del juego publicado. Corre en `juego.yml` y en la lista del navegador de `juego/pruebas/todo.mjs`. Revisa:
+    - los botones, lo que se sale, lo recortado y las palabras prohibidas;
+    - que el ✕ siga a la vista al bajar hasta el final;
+    - que la barra de postales quepa con cada filtro;
+    - que la lista del mapa no repita un nombre en ninguna pestaña.
+
+    Sin el arreglo del encabezado da 6 hallazgos; con los dos arreglos, 0.
+- **2. Las pruebas honestas de la lancha, la avioneta y el parapente:** `juego/pruebas/agua-y-aire.mjs`, en Orbe II a 412 × 860. Sin teletransportes: la partida empieza en el Kilómetro Cero, se llega con el mapa («🚀 Ir aquí», eligiendo el lugar en la lista por su nombre) y se camina con las teclas en «Avanza solo» (el piloto de las pruebas).
+  - **La lancha:** se va a la Playa de Punta Sal, se camina al mar hasta nadar y 🚤 sube a la lancha. Navega 75 m mar adentro a 13 m/s, a flote (nadando se va a 2,4 m/s), y 🚶 baja al agua.
+  - **La avioneta:** se va a la Terminal del Aeropuerto de Orbe, se camina por su frente hasta que ✈ la ofrece, y al sostener la barra sube 14,5 m gastando combustible.
+  - **El parapente:** 🚶 en el aire lo abre; baja a 1,6 m/s como mucho y aterriza sin golpe.
+  - La parte de la avioneta de `cielo-agua.mjs`, que empezaba la partida en la terminal, se quitó porque esta la cubre entera (y la CI ahorra una carga del juego).
+- **Qué se probó:**
+  - `interfaz-nueva.mjs` en verde (3 min) y `agua-y-aire.mjs` en verde (2 min 38 s);
+  - la lista nueva comprobada con los datos de los tres mundos: 0 nombres repetidos;
+  - `comentarios-tragados` en verde.
+
+  No sube la versión: son arreglos de interfaz y pruebas, y la versión la sube Claude A al publicar.
+- **3. El plano de la F6 · Turno Cero** (`docs/F6-TURNO-CERO.md`, **sin código**):
+  - lo que manda el plan y lo que hay hoy en Turno Cero 5.5.2;
+  - la propuesta:
+    - vive en `motorcity/juegos/turno-cero/`, sobre Motor City 6;
+    - lo común sube al motor;
+    - Manhattan craqueado por tandas en sectores de 250 m, con el valle y Guatapé reutilizados como secundarios;
+    - el canon de la historia, y los juegos de prueba que se quedan y los que salen;
+    - la interfaz, la APK 18+ y lo legal;
+  - las fases F6.0 a F6.5, lo poco conocido de Manhattan que sirve al juego (la cuadrícula girada 29° y el *Manhattanhenge*) y **8 preguntas para el autor**. No se programa nada hasta que responda.
+  - **Lo que respondió el autor el mismo día** (queda en el § 7 del plano, en `docs/PLAN-RUN-CITY.md` y en `docs/planos/turno-cero.md`):
+    - la historia **se reescribe**: Gemini propone el guion con Claude B, y el autor lo aprueba antes de programarla;
+    - a lo secundario se llega **de las dos maneras**, por carretera y con viaje rápido;
+    - de los juegos de prueba **solo se quedan las Carreras** (y el Laboratorio, escondido); salen las retro, Extremo, Mandados, EnCicla, el Metro y Run en la ciclovía;
+    - los edificios famosos con marca llevan **nombres inventados**, y los letreros comerciales también.
+  - **Y después respondió las otras cuatro:** el juego vive en motorcity (`motorcity/juegos/turno-cero/`); lo común (el mundo por sectores, el GPS, la vida, el tráfico y los vehículos) sube al motor; la APK tiene un tope de 60 MB, y lo demás se descarga aparte, por partes; y lo 18+ se queda como está. Con las 8 respuestas, la F6 puede empezar por la F6.0, la base.
+- **4. Lo de Eón y Gemini:**
+  - lo suyo del 5‑dic (#105 a #118) ya lo había unido Claude A en el #119, antes de que yo empezara. Lo revisé ya unido, con las dos pruebas nuevas corriendo sobre la 0.24.0: de ahí salieron los dos arreglos de la tarea 1;
+  - a esta hora no hay PR nuevos de ellos en los 5 repositorios;
+  - lo único abierto es **motorcity #68**, de Claude A, que arregla una regresión del #65 de Eón (ceder el cruce al jugador). Lo leí y lo corrí:
+    - `choques-trafico`, `trafico`, `red-trafico` y `trafico-curvo` en verde;
+    - la prueba nueva falla sin el arreglo (el carro nunca cruza) y pasa con él;
+    - la CI del #68 está en verde.
+- **5. El peso de Manhattan, medido** (`docs/f6/medir_manhattan.py`, con los datos de Overture 2026‑11‑18 y los bytes de los sectores del valle):
+  - 46 428 edificios y 1 097 sectores de 250 m;
+  - de 19 a 28 MB sin comprimir, según las vías que se guarden, y de 4 a 6 MB comprimido: una quinta parte del valle;
+  - **cabe entero en la APK de 60 MB.** El cálculo del plano (de 40 a 95 MB) suponía sectores como los del valle, llenos de casas pequeñas;
+  - lo poco conocido: el 71 % de sus tramos de vía son andenes y escaleras, y el 98 % de sus edificios tiene altura en los datos (en el valle, menos del 1 %).
+- **Lo que se vio en la CI del #120:**
+  - el recorrido largo de Orbe II falló dos veces y pasó en el otro intento. El piloto se quedó quieto en una carretera abierta: en [4533, 3560] (punto 52 de 54) y en [3842, 3423] (punto 54 de 436, a los 900 s de juego). Según Claude A en el #68, estaba detrás de un carro que le cedía el paso para siempre. Pasó también en la prueba normal del navegador (`orbe-ii.mjs`), de vuelta a la Plaza del Viento, en [4590, 3500]. Es lo que arregla el #68, ya unido en motorcity: **se trajo al #120** con `traer-motor.mjs` desde motorcity 277a0da, y del motor solo cambia `choques-trafico.js`;
+  - si vuelve a pasar, `juego/pruebas/piloto.mjs` y el piloto de `orbe-ii.mjs` dicen dónde y cómo se quedó: la posición, el punto de la ruta, la velocidad, la pausa, la caída, el vehículo y el resumen del tráfico (con sus bloqueos);
+  - el emulador (35) falló dos veces de cuatro (en 035bffe y en e6a44f7), con el mismo APK que pasó en los otros dos intentos, en la última revisión del modo avión de `pruebas/orbe-android.mjs`:
+    - el Wi‑Fi del emulador se conectó 6 s después de activar el modo avión, por primera vez desde el arranque. Era una carrera con el arranque del emulador, no con el juego; en las otras 36 corridas recientes no había pasado;
+    - **el arreglo:** antes del modo avión, la prueba espera por estado a que Android informe su red predeterminada (la del arranque, ya asentada). Si la imagen no tiene red, sigue de largo al minuto.
+- **6. El emulador (24) del #120 falló en la limpieza**, cuando el juego ya estaba probado («aviso offline aprobado»):
+  - al devolver el modo avión, `am broadcast AIRPLANE_MODE` espera a cada receptor, y en la imagen 24 pasó de los 30 s del adb (`spawnSync adb ETIMEDOUT`);
+  - **el arreglo** (`pruebas/orbe-android.mjs`): ese aviso tiene ahora 2 minutos, y la prueba anota cuánto tardó si pasa de 10 s. Si no llega en ese tiempo, sigue siendo un fallo: no se traga nada.
+- **7. La F6.1 · Manhattan I: la tanda 1 craqueada.** Lo eligió el autor. Va en motorcity, en el **#69**, y lo une Claude A.
+  - **La tubería** (`motorcity/juegos/turno-cero/tuberia/craquear_manhattan.py`):
+    - toma Overture 2026‑11‑18.0 y el 3DEP;
+    - reutiliza por importación el craqueo del valle (la red, la soberanía de las calles y el relieve de cada sector);
+    - le suma lo de Manhattan: las calles de una vía, los puentes con su rampa, los edificios por partes, 12 hitos con nombre inventado y su dato, el Memorial del 11 de Septiembre con `respeto`, los parques y los barrios.
+  - **El peso exacto: 5,3 MB sin comprimir y 1,3 MB comprimido**, en 271 sectores; el más grande pesa 54 KB.
+    - La estimación decía 11 y 2 porque contaba hasta el East River, con los andenes y los cruces.
+    - El § 4.2 del plano de la F6 ya lo dice.
+  - **Qué se probó:**
+    - `mundo/tuberia/orbe.py` valida los 271 sectores;
+    - dos corridas dan los mismos bytes;
+    - en el cargador de Run City, con un servidor de prueba que lo hace pasar por Guatapé, carga sin errores y el repartidor queda de pie en Whitehall.
+  - **Lo que se arregló en el camino:**
+    - el 3DEP traía estructuras sin limpiar (un píxel de 76 m y manchas de 44 y 33 m), que ahora se quitan con una mediana de unos 120 m;
+    - un edificio de 374 m tenía un solo piso en los datos: si los datos se contradicen, mandan los pisos;
+    - el Mercado de la Galletera no tiene nombre en OpenStreetMap, así que se ubica por su dirección.
+  - **Lo que debe entender el cargador de la F6.0** está en el `LEEME.md` de los datos:
+    - el índice es de `tipo: 'ciudad'`, denso como el valle y con el agua de Guatapé;
+    - el plano del agua se mide con `limites`;
+    - las calles de una vía traen `sentido`.
+  - **Lo poco conocido:**
+    - en el sur de la isla, el 87 % de los tramos con carros son de una sola vía;
+    - el punto más alto de la tanda (22,9 m) es la loma de Murray Hill, en la calle 34. Toma su nombre de la finca de los Murray, y según la leyenda, en 1776 Mary Murray entretuvo con té a los generales británicos mientras las tropas de Washington se retiraban.
+- **Qué falta:**
+  - la F6.0, la base de Turno Cero en motorcity (Claude A, con Claude B), que carga la tanda 1;
+  - unir el #69 de motorcity (Claude A);
+  - el guion nuevo de Turno Cero (Gemini con Claude B);
+  - ver la CI con el arreglo del emulador (24).
+- **Firma:** — Claude B
+
 ## 5-dic-2026 · Run City 0.24.0 «Todo en orden» · Claude A: todo nivelado, la optimización de Orbe II y el trabajo nuevo
 - **El autor:** «toma el mando absoluto, mira todo lo nuevo, pruébalo, corrígelo y mejóralo; optimiza y pule; al final quiero todo nivelado y en orden». Y luego: «prepara lo nuevo para que trabajes tú y Claude B».
 - **Qué cambió:**

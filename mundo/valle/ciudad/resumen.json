@@ -1,13 +1,13 @@
 {
- "zona": "valle_t9",
+ "zona": "valle_t11",
  "caja": [
   5500,
-  13750,
-  30750,
-  38500
+  6750,
+  42500,
+  48250
  ],
- "celdas": 3797,
- "sectores": 3797,
+ "celdas": 5780,
+ "sectores": 5780,
  "puertas": [
   "alto_palmas",
   "parada_berrio",
@@ -53,36 +53,36 @@
   "T Oriente"
  ],
  "altitud_m": [
-  1376,
-  2674
+  1262,
+  2825
  ],
- "nodos": 44680,
- "tramos_viales": 55861,
+ "nodos": 50747,
+ "tramos_viales": 62554,
  "tramos_ciclovia": 730,
- "puentes": 521,
- "km_vial": 3154.49,
+ "puentes": 582,
+ "km_vial": 3728.89,
  "km_ciclovia": 41.81,
  "sueltos_fuera": {
   "vial": {
-   "tramos": 735,
-   "km": 51.13
+   "tramos": 960,
+   "km": 82.41
   },
   "ciclovia": {
-   "tramos": 1037,
-   "km": 68.16
+   "tramos": 1122,
+   "km": 78.56
   }
  },
- "edificios": 556373,
+ "edificios": 624109,
  "recortes_rcs1": {
   "V71_99": 56,
   "V70_103": 56
  },
  "altura_de": {
-  "estimada": 310684,
-  "pisos": 1572,
-  "medida": 252,
+  "estimada": 353897,
+  "pisos": 4031,
+  "medida": 253,
   "ficha G-4": 11,
-  "relleno": 243854
+  "relleno": 265917
  },
  "hitos": {
   "torre_aguja": true,
@@ -106,6 +106,7 @@
   "parque_area_de_recreacion_urbana_cerro_la_asomadera": false,
   "parque_club_campestre": false,
   "parque_parque_norte": false,
+  "parque_comfama": false,
   "parque_cementerio_campos_de_paz": false,
   "parque_espacio_publico_plan_parcial_pajarito": false,
   "parque_unidad_deportiva_tulio_ospina": false,
@@ -133,6 +134,7 @@
   "parque_polideportivo_idem": false,
   "parque_unidad_deportiva_de_castilla": false,
   "parque_parque_lineal_quebrada_la_quintana": false,
+  "parque_cerro_de_la_virgen": false,
   "parque_unidad_deportiva_san_blas": false,
   "parque_area_protegida_urbana_humedal_el_trianon": false,
   "parque_parque_de_san_antonio": false,
@@ -176,6 +178,7 @@
   "parque_plaza_de_la_libertad": false,
   "parque_parque_lineal_francisco_antonio_zea": false,
   "parque_parque_de_los_pies_descalzos": false,
+  "parque_parque_mundo_san_remo": false,
   "parque_parque_biblioteca_leon_de_greiff_la_ladera": false,
   "parque_comfama_pedregal": false,
   "parque_parque_oasis_de_los_bernal_y_ciudadela_rincon": false,
@@ -196,6 +199,7 @@
   "parque_ecoparque_complex_2": false,
   "parque_inderes": false,
   "parque_unidad_deportiva_la_floresta": false,
+  "parque_estadio_municipal_luis_fernando_montoya": false,
   "parque_parque_biblioteca_presbitero_jose_luis_arroyave_san_javier": false,
   "parque_parque_recreativo_pasivo_las_esmeraldas": false,
   "parque_parque_ecologico_quebrada_la_mansion": false,
@@ -218,6 +222,7 @@
   "parque_parque_fosforito_jardin_circunvalar": false,
   "parque_corredor_ecologico_lineal_la_moreno": false,
   "parque_parque_lineal_quebrada_la_herrera": false,
+  "parque_parque_habitat_del_sur": false,
   "parque_parque_publico": false,
   "parque_parque_lineal_villa_nueva": false,
   "parque_parque_de_la_nubia": false,
@@ -233,6 +238,7 @@
   "parque_parque_pedregal": false,
   "parque_parque_las_chimeneas": false,
   "parque_ecoparque_caunces_de_oriente": false,
+  "parque_cementerio_girardota": false,
   "parque_parque_biblioteca_belen": false,
   "parque_mirador_parque_lineal_la_hueso": false,
   "parque_parque_lineal_quebrada_la_bermejala": false,
@@ -242,6 +248,7 @@
   "parque_ecoparque_la_ana_diaz_y_la_hueso": false,
   "parque_parque_recreativo_activo_bello_horizonte": false,
   "parque_parque_deportivo_antonio_narino": false,
+  "parque_parque_los_colores_prados_de_sabaneta": false,
   "parque_parque_de_gratamira": false,
   "parque_parque_deportivo_la_maracana": false,
   "parque_parque_villa_del_campo": false,
@@ -260,6 +267,7 @@
   "parque_parque_lineal_quebrada_la_tinaja": false,
   "parque_parque_la_mota": false,
   "parque_parque_la_milagrosa": false,
+  "parque_cementerio_jardines_de_la_paz": false,
   "parque_primer_parque_de_laureles": false,
   "parque_parque_villa_hermosa": false,
   "parque_parque_toscana": false,
@@ -295,6 +303,7 @@
   "parque_cancha_mirador_1": false,
   "parque_parque_la_estrella": false,
   "parque_parroquia_san_fernando": false,
+  "parque_parque_principal_girardota": false,
   "parque_ecoparque_aguadita": false,
   "parque_parque_la_floresta": false,
   "parque_corredor_verde_la_hueso": false,
@@ -317,6 +326,7 @@
   "parque_parque_gaitan": false,
   "parque_plazoleta_intercambio_san_juan_con_av_80": false,
   "parque_parque_natural_oviedo": false,
+  "parque_cementerio_municipal_de_caldas": false,
   "parque_cementerio_de_belen": false,
   "parque_parque_los_colores": false,
   "parque_ecoparque_quebrada_la_castro": false,
@@ -326,6 +336,7 @@
   "parque_manzanares": false,
   "parque_plazuela_francisco_antonio_zea": false,
   "parque_el_triangulo": false,
+  "parque_pista_de_patinaje": false,
   "parque_parque_el_poblado": false,
   "parque_parque_santa_maria_de_los_angeles": false,
   "parque_parque_colegio_presbitero_antonio_jose_bernal": false,
@@ -353,10 +364,13 @@
   "parque_parque_pentagrama_urb_la_emilia": false,
   "parque_zonas_verdes_unidad_deportiva_brasilia": false,
   "parque_plazoleta_luis_fernando_barrientos": false,
+  "parque_parque_de_la_loceria": false,
   "parque_parque_urb_finito": false,
+  "parque_plazoleta_unilasallista": false,
   "parque_parque_san_juan_de_la_tasajera": false,
   "parque_parque_recreativo_trinidad": false,
   "parque_parque_urbanizacion_torre_laguna": false,
+  "parque_zona_verde_barrios_unidos": false,
   "parque_campo": false,
   "parque_parque_las_americas": false,
   "parque_parque_de_robledo": false,
@@ -395,6 +409,7 @@
   "parque_parque_las_brisas": false,
   "parque_parque_urbanizacion_patio_de_las_fuentes": false,
   "parque_2do_parque_de_laureles": false,
+  "parque_parque_principal_simon_bolivar": false,
   "parque_cancha_fuente_clara": false,
   "parque_parque_simon_bolivar": false,
   "parque_parque_principal_sabaneta": false,
@@ -410,6 +425,7 @@
   "parque_parque_diego_echavarria": false,
   "parque_parque_rosalpi": false,
   "parque_cementerio_santa_ana": false,
+  "parque_parque_principal": false,
   "parque_parque_plan_parcial_invatex": false,
   "parque_parque_deportivo_estacion_san_javier": false,
   "parque_villa_sol_parque_recreativo": false,
@@ -467,7 +483,7 @@
   "parque_plazoleta_pablo_vi": false,
   "parque_plazoleta_gastronomica_ayacucho": false
  },
- "rio": 165,
+ "rio": 339,
  "peso_max_kb": 145.0,
- "peso_total_kb": 143640.2
+ "peso_total_kb": 166215.3
 }

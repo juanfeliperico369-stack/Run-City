@@ -2,6 +2,37 @@
 
 > **Manda sobre los relevos anteriores (`RELEVO-3DIC.md`, `RELEVO-2DIC.md` y `RELEVO-1DIC.md`) donde se crucen.** Lo escribió Claude A, el central, con el mando que le dio el autor el 5‑dic: «toma el mando absoluto, mira todo lo nuevo, pruébalo, corrígelo y mejóralo; optimiza y pule; al final quiero todo nivelado y en orden, perfecto para continuar». Y luego: «prepara lo nuevo para que trabajes tú y Claude B».
 
+## 0. La tarde del 5‑dic: Run City 0.25.0 «El valle entero» (Claude A)
+Lo del § 2 «Claude A» quedó así:
+1. **Integrar:** el #120 de Claude B está unido, en el mismo PR de la 0.25.0, con todo lo que subió hasta su aviso de la F6.1. No queda ningún PR colgado.
+   - Trae la interfaz de lo nuevo, la lista del mapa sin repetidos y las pruebas honestas de la lancha, la avioneta y el parapente.
+   - También trae el piloto que dice cómo se quedó, la espera de la red en la prueba del emulador y el plano de la F6 con las 8 respuestas del autor.
+   - Su recorrido largo de Orbe II fallaba a ratos, y la causa estaba en el motor: el carro detenido en la línea de parada le cedía el paso para siempre al jugador que lo empujaba por detrás.
+   - Se arregló en **Motor City 5.5.5** (motorcity #68, unido en `277a0da`) y se trajo con `traer-motor.mjs`.
+2. **La F4, cerrada con el valle rural.** El autor escogió «Todo en el APK», con el tope de 60 MB.
+   - Las tandas 10 y 11: Girardota, Hatillo y Barbosa al norte; La Tablaza y Caldas al sur.
+   - El valle va de Caldas a Barbosa en 5780 sectores (antes, 3797). El APK queda en unos 49 MB (la 0.24.0 pesaba 42), bajo el tope de 60.
+   - El craqueo volvió a usar las capas oficiales: las comunas, el ancho de las vías y los barrios. Ahora `craquear.py` se detiene si le faltan (`comprobar_saneado`).
+3. **La segunda pasada de rendimiento,** medida antes y después:
+   - las medianeras no se dibujan;
+   - el volumen de lejos va en dos bandas y recibe sus fachadas al llegar (`juego/pruebas/fachadas-al-llegar.mjs`);
+   - el arranque arma de lejos lo que está lejos, con la misma regla que el juego;
+   - los fantasmas se reparten por lo que ve la cámara;
+   - los mentores dan sombra solo cuando están en cuadro.
+
+   En el Centro, contra la 0.24.0: los triángulos bajan de 146 602 a 100 587 (−31 %), la memoria de 118 a 89 MB (−25 %) y las llamadas de dibujo de 41 a 37.
+4. **La F7, preparada:** **`docs/F7-PULIR-Y-PUBLICAR.md`** trae la accesibilidad, la ficha de la tienda, la DNDA, las pruebas con personas y quién hace qué. En motorcity se agregaron Run City y Motor City 6 al inventario de la DNDA, con sus huellas.
+
+**Lo que sigue** está en el § 5 de `docs/F7-PULIR-Y-PUBLICAR.md`. Lo más urgente:
+- **Capacitor 8 y la API 36:** Google Play la exige desde el 31‑ago‑2026 y el APK está en la 35.
+- **La verificación de desarrollador de Android:** el autor debe hacerla antes de 2027, o el APK de GitHub dejará de instalarse en los teléfonos certificados de Colombia.
+- **Las decisiones del autor** del § 2.2: el nombre del paquete, la cuenta y el público.
+
+**La F6 · Turno Cero ya puede empezar** (`docs/F6-TURNO-CERO.md`, § 5 y § 7):
+- el autor respondió las 8 preguntas: vive en motorcity, lo común sube al motor, la APK tiene un tope de 60 MB y lo 18+ se queda como está;
+- **la F6.0, la base,** es de Claude A con Claude B: la carpeta `motorcity/juegos/turno-cero/`, su CI y `traer-motor`, y lo común al motor por piezas, cada una con Run City en verde;
+- **La F6.1 de Claude B está en el #69 de motorcity** (la tanda 1 de Manhattan, una escena escrita y el formato 2 en el motor). Claude A la revisó: la pieza del motor está bien, pero las dependencias del índice no cumplen el contrato del motor en 81 de 271 celdas, y la escena no queda lista. La regla para arreglarlo está en el PR; cuando Claude B la pase a la tubería, la une Claude A.
+
 ## 1. Dónde quedamos
 - **Run City 0.24.0 «Todo en orden»:**
   - las fases **F0 a F3** están cerradas;

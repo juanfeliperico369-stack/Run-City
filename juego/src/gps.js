@@ -8,6 +8,20 @@ const C={mar:['#a9d5ee','#8cc3e3'],tierra:'#efe9dc',orilla:'#9ccbe6',barrios:['#
 const mismoMundo=(a,b)=>a===b;
 /* suaviza un polígono (Chaikin, dos pasadas): los barrios vienen de una rejilla de 80 m y se verían a escalones */
 const suave=pts=>{let p=pts;for(let k=0;k<2;k++){const q=[];for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];q.push([a[0]*0.75+b[0]*0.25,a[1]*0.75+b[1]*0.25],[a[0]*0.25+b[0]*0.75,a[1]*0.25+b[1]*0.75]);}p=q;}return p;};
+/* ¿el punto está dentro del polígono? (el rayo par‑impar) */
+const dentro=(p,pol)=>{let d=false;for(let i=0,j=pol.length-1;i<pol.length;j=i++){const [xi,zi]=pol[i],[xj,zj]=pol[j];if((zi>p[1])!==(zj>p[1])&&p[0]<(xj-xi)*(p[1]-zi)/(zj-zi)+xi)d=!d;}return d;};
+/* los pedazos de un mismo lugar: con la misma clave (el nombre, o el id sin su «__sector»), los que quedan a menos de «r»
+   metros uno de otro (en cadena) van juntos, y de cada grupo queda el pedazo más cercano a su promedio.
+   Devuelve [{nombre, rep}] en el orden del abecedario */
+const juntar=(cosas,pos,r,clave=c=>c.nombre)=>{const porClave=new Map(),out=[];for(const c of cosas){const k=clave(c),g=porClave.get(k);if(g)g.push(c);else porClave.set(k,[c]);}
+ for(const g of porClave.values()){const nombre=g[0].nombre,sin=new Set(g);for(const semilla of g){if(!sin.has(semilla))continue;sin.delete(semilla);const grupo=[semilla];
+  for(let i=0;i<grupo.length;i++){const a=pos(grupo[i]);for(const c of [...sin]){const b=pos(c);if(Math.hypot(a[0]-b[0],a[1]-b[1])<r){sin.delete(c);grupo.push(c);}}}
+  const mx=grupo.reduce((s,c)=>s+pos(c)[0],0)/grupo.length,mz=grupo.reduce((s,c)=>s+pos(c)[1],0)/grupo.length,d=c=>Math.hypot(pos(c)[0]-mx,pos(c)[1]-mz);
+  out.push({nombre,rep:grupo.reduce((a,c)=>d(c)<d(a)?c:a)});}}
+ return out.sort((a,b)=>a.nombre.localeCompare(b.nombre,'es-CO'));};
+/* los lugares distintos que se llaman igual: «· su barrio» (si lo tiene y los distingue) y si no, un número */
+const rotular=(lista,barrio)=>{const veces=new Map(),ya=new Set();for(const x of lista)veces.set(x.nombre,(veces.get(x.nombre)||0)+1);
+ return lista.map(x=>{let t=x.nombre;if(veces.get(t)>1){const b=barrio(x.rep);if(b&&b!==t&&!ya.has(t+' · '+b))t+=' · '+b;}let n=t,k=2;while(ya.has(n))n=t+' ('+(k++)+')';ya.add(n);return {nombre:n,rep:x.rep};});};
 const barriosDe=ind=>(ind?.barrios||[]).filter(b=>b.poligono&&b.poligono.length>2).map((b,i)=>({id:b.id,nombre:b.nombre,poligono:suave(b.poligono),c:[b.poligono.reduce((s,p)=>s+p[0],0)/b.poligono.length,b.poligono.reduce((s,p)=>s+p[1],0)/b.poligono.length],tinte:i%4}));
 /* el GPS: el botón «Mapa», el mapa grande y el minimapa de navegación.
    El mapa grande (pedidos del autor del 30‑nov):
@@ -91,12 +105,16 @@ for(let i=0;i<S.length;i+=12){const lote=await Promise.all(S.slice(i,i+12).map(a
    if(aqui_()){estado.textContent=this.destino?this.destino.nombre+(this.ruta?' · '+Math.round(this.ruta.metros)+' m por calles':this.red?' · sin ruta por calles: usa «Ir aquí»':''):'Arrastra para moverte, pellizca o usa + y − para acercarte, y toca un punto.';ir.disabled=!this.activo;if(saltar)saltar.disabled=!this.destino;}
    else estado.textContent=(this.destinoOtro?'Llegas a '+this.destinoOtro.nombre:'Toca a dónde quieres llegar en '+w.nombre+', o viaja a la llegada')+': elige avión o barco y mira el viaje.';
   };
-  /* la lista de lugares del mundo que se ve: los barrios ya; los lugares con calle cuando llega su red */
+  /* la lista de lugares del mundo que se ve: los barrios ya; los lugares con calle cuando llega su red.
+     (5‑dic) Sin nombres repetidos: en Orbe II un barrio va partido en varios sectores (la Cordillera de la Bruma en 9 pedazos)
+     y una playa en 3; los pedazos cercanos van en una sola opción, a su pedazo del centro. Los lugares distintos que se llaman
+     igual (los barrios homónimos del valle, las 7 «Pista del Señor Lugares») se distinguen por su barrio o por un número */
   const llenar=()=>{const w=W();sel.innerHTML='';const op=(v,t)=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.append(o);};op('','Selecciona un lugar');
-   for(const b of [...w.barrios].sort((a,b)=>a.nombre.localeCompare(b.nombre,'es-CO')))if(!sel.querySelector('option[value="barrio:'+b.id+'"]'))op('barrio:'+b.id,'Barrio · '+b.nombre);
+   for(const {nombre,rep} of rotular(juntar(w.barrios,b=>b.c,800),()=>''))op('barrio:'+rep.id,'Barrio · '+nombre);
    /* (2‑dic) las estaciones del Metro, del tranvía y de los cables, una por nombre: el GPS lleva hasta ellas */
    if(w.transporte){const ya=new Set();for(const e of [...w.transporte.estaciones].sort((a,b)=>a.nombre.localeCompare(b.nombre,'es-CO'))){if(ya.has(e.nombre))continue;ya.add(e.nombre);op('estacion:'+e.nombre,'Estación · '+e.nombre);}}
-   if(w.red){if(!w.conectados)w.conectados=w.red.hitos.filter(h=>{const c=w.red.cerca(h.p);return c&&c.m<=80;}).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es-CO'));for(const h of w.conectados)op(h.id,h.nombre);}};
+   if(w.red){if(!w.conectados)w.conectados=w.red.hitos.filter(h=>{const c=w.red.cerca(h.p);return c&&c.m<=80;}).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es-CO'));
+    for(const {nombre,rep} of rotular(juntar(w.conectados,h=>h.p,Infinity,h=>String(h.id).split('__')[0]),h=>w.barrios.find(b=>dentro(h.p,b.poligono))?.nombre||''))op(rep.id,nombre);}};
   sel.onchange=()=>{const v=sel.value,w=W();let h=null;if(v.startsWith('barrio:')){const b=w.barrios.find(b=>'barrio:'+b.id===v);if(b)h={p:b.c,nombre:b.nombre};}
    else if(v.startsWith('estacion:')){const e=w.transporte?.estaciones.find(e=>'estacion:'+e.nombre===v);if(e)h={p:e.p,nombre:'Estación '+e.nombre};}else{const x=w.red&&w.red.hitos.find(x=>x.id===v);if(x)h={p:x.p,nombre:x.nombre};}
    if(!h)return;if(aqui_())this.marcar(h.p,h.nombre);else this.destinoOtro={mundo:w.id,p:h.p,nombre:h.nombre};const vv=V();vv.cx=h.p[0];vv.cz=h.p[1];actualizar();};

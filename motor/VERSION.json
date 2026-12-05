@@ -1,7 +1,7 @@
 {
  "motor": "Motor City 6 (motor-v6)",
- "commit": "03528fb",
- "traido": "2026-12-05T09:07:09.096Z",
+ "commit": "277a0da",
+ "traido": "2026-12-05T16:56:39.299Z",
  "three": "0.170.0",
  "archivos": {
   "src/camara.js": "b74e988055a1f0905e135fdd93934c7b1fb0345172c0163157ff9880a3a06e38",
@@ -19,7 +19,7 @@
   "src/entrada/teclado.js": "c04f6c96c990e958384f32f0bd8a25a60c9b1a007fd7da50df0d7dfdfb9baf89",
   "src/fisica/arcade.js": "85e13a83dfb821ecfa7bf59aa7e139deaa61517fd549c065d80ee376d55f7ece",
   "src/fisica/carrera.js": "9e439c8123465d8aa07003bea1685bad288810f0910575341753396c8249accb",
-  "src/fisica/choques-trafico.js": "9fae71fb9d49c168ca597e8bb50c3697d9aa348960e3290c657d005c55ee741a",
+  "src/fisica/choques-trafico.js": "75e2fd568a835bc5cd0462b3f42c7e98f75464de2989aad036ea2a626159abd3",
   "src/fisica/huellas.js": "0e02785e9d350959e7406e1082898c70752e5a8c657bfd1fd02dd07e3739c337",
   "src/fisica/recorrido.js": "9f7c3dffcca0062a61e1761a263bf67eed622c441c6b4e6c7989c36bfe7e1493",
   "src/fisica/red-trafico.js": "c1edeb5ddd8840772e7f60fd19084579135bf9dc418a64972b8870e1edef2fca",
