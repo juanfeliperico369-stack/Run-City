@@ -78,6 +78,13 @@ try {
   red = { wifi, avion, api };
   shell('input', 'keyevent', 'KEYCODE_WAKEUP');
   shell('input', 'keyevent', '82');
+  // (5-dic) Primero se deja asentar la red del arranque. El emulador recién encendido conecta su Wi-Fi unos segundos
+  // después de terminar de arrancar. Si el modo avión llegaba antes, ese Wi-Fi se conectaba igual después (en el
+  // emulador 35 apareció 6 s después de activarlo) y la prueba fallaba al final, con el juego ya probado. Se espera
+  // por estado a que Android informe su red predeterminada; si la imagen no tiene red, se sigue al minuto.
+  const conRed = () => /active default network:\s*\d+/i.test(shell('dumpsys', 'connectivity'));
+  const limiteArranque = Date.now() + 60000;
+  while (avion === '0' && Date.now() < limiteArranque && !conRed()) await pausa(500);
   await cambiarAvion(true, api);
   shell('svc', 'wifi', 'disable');
   const limiteRed = Date.now() + 15000;

@@ -52,8 +52,10 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 - **Lo que se vio en la CI del #120:**
   - el recorrido largo de Orbe II falló dos veces y pasó en el otro intento. El piloto se quedó quieto en una carretera abierta: en [4533, 3560] (punto 52 de 54) y en [3842, 3423] (punto 54 de 436, a los 900 s de juego). Según Claude A en el #68, estaba detrás de un carro que le cedía el paso para siempre. Es justo lo que arregla el #68, que llega a Run City con `traer-motor.mjs` cuando Claude A lo una;
   - si vuelve a pasar, `juego/pruebas/piloto.mjs` dice dónde y cómo se quedó: la posición, el punto de la ruta, la velocidad, la pausa, la caída, el vehículo y el resumen del tráfico (con sus bloqueos);
-  - el emulador (35) falló una vez en la revisión del modo avión de `pruebas/orbe-android.mjs`, que este PR no toca, y pasó en los otros dos intentos.
-- **Qué falta:** las preguntas 1, 2, 6 y 8 de la F6; el guion nuevo de Turno Cero (Gemini con Claude B); y que Claude A una el #68 y lo traiga a Run City.
+  - el emulador (35) falló dos veces de cuatro (en 035bffe y en e6a44f7), con el mismo APK que pasó en los otros dos intentos, en la última revisión del modo avión de `pruebas/orbe-android.mjs`:
+    - el Wi‑Fi del emulador se conectó 6 s después de activar el modo avión, por primera vez desde el arranque. Era una carrera con el arranque del emulador, no con el juego; en las otras 36 corridas recientes no había pasado;
+    - **el arreglo:** antes del modo avión, la prueba espera por estado a que Android informe su red predeterminada (la del arranque, ya asentada). Si la imagen no tiene red, sigue de largo al minuto.
+- **Qué falta:** las preguntas 1, 2, 6 y 8 de la F6; el guion nuevo de Turno Cero (Gemini con Claude B); y traer a Run City el motor 5.5.5 (el #68, ya unido en motorcity), que trae Claude A.
 - **Firma:** — Claude B
 
 ## 5-dic-2026 · Run City 0.24.0 «Todo en orden» · Claude A: todo nivelado, la optimización de Orbe II y el trabajo nuevo
