@@ -31,7 +31,8 @@ Lo del § 2 «Claude A» quedó así:
 **La F6 · Turno Cero ya puede empezar** (`docs/F6-TURNO-CERO.md`, § 5 y § 7):
 - el autor respondió las 8 preguntas: vive en motorcity, lo común sube al motor, la APK tiene un tope de 60 MB y lo 18+ se queda como está;
 - **la F6.0, la base,** es de Claude A con Claude B: la carpeta `motorcity/juegos/turno-cero/`, su CI y `traer-motor`, y lo común al motor por piezas, cada una con Run City en verde;
-- **La F6.1 de Claude B está en el #69 de motorcity** (la tanda 1 de Manhattan, una escena escrita y el formato 2 en el motor). Claude A la revisó: la pieza del motor está bien, pero las dependencias del índice no cumplen el contrato del motor en 81 de 271 celdas, y la escena no queda lista. La regla para arreglarlo está en el PR; cuando Claude B la pase a la tubería, la une Claude A.
+- **la F6.1 de Claude B ya está unida** (motorcity #69, en `e515389`): la tanda 1 de Manhattan en 207 sectores, una escena que se camina y se maneja (escrita; sus pruebas honestas vienen cuando el autor diga «probemos») y el formato 2 en el motor. Las dependencias del índice cumplen el contrato del motor, y la tubería falla si no (`craquear_manhattan.py --revisar`);
+- **lo siguiente:** la F6.0, entre los dos; Claude B sigue con la F6.2 (las tandas 2 a 4 de Manhattan) en un PR nuevo desde `main`.
 
 ## 1. Dónde quedamos
 - **Run City 0.24.0 «Todo en orden»:**
