@@ -2,6 +2,30 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 5-dic-2026 · Run City 0.24.0 «Todo en orden» · Claude A: todo nivelado, la optimización de Orbe II y el trabajo nuevo
+- **El autor:** «toma el mando absoluto, mira todo lo nuevo, pruébalo, corrígelo y mejóralo; optimiza y pule; al final quiero todo nivelado y en orden». Y luego: «prepara lo nuevo para que trabajes tú y Claude B».
+- **Qué cambió:**
+  - **la integración en un solo PR:**
+    - de Gemini: el #115, el #116 y el #118 (las postales, el equipo de seguridad visible, y el Pueblito Paisa y la terminal);
+    - de Eón: el #105, el #106, el #108, el #110, el #111, el #113, el #93 y el #117;
+    - los choques se resolvieron en la bitácora, en la lista de `juego/pruebas/todo.mjs` (ahora con 32 pasos) y en `juego.yml`;
+  - **Motor City 5.5.4** (motorcity #67, que une el #65 y el #66 de Eón): el carro cede el cruce al jugador y los carriles son curvos. Se trajo con `traer-motor.mjs`;
+  - **la optimización de Orbe II** (`juego/src/mundo.js`):
+    - el detalle de fachada se arma solo cerca (con `NADA`, el sumidero que no guarda), y su alcance depende de la calidad (`mundo.detalleExtra`);
+    - el detalle y el decorado se sueltan pasados 450 m (`liberarDetalleHasta`) y se vuelven a armar al regresar;
+    - en los sectores de más de 300 m, las fachadas y el decorado van en cuatro cuadrantes (`_verTrozos`);
+    - la memoria jugando bajó de 132 a 70 MB y los triángulos dibujados de 279 000 a 162 000;
+  - **se cerraron por superados** el #92 y el #90 en Run-City, y el #22, el #36 y el #37 en motorcity;
+  - **`docs/RELEVO-5DIC.md`:** el estado, el trabajo nuevo de Claude A y de Claude B, y sus prompts;
+  - **la versión:** 0.24.0, con versionCode 240.
+- **Qué se probó:**
+  - las rápidas del juego y del repositorio, `comentarios-tragados` y la copia del motor, en verde;
+  - el humo en el navegador de Orbe II, el valle y Guatapé: sin errores, midiendo los cuadros, las llamadas, los triángulos y la memoria;
+  - el perfil: el 97 % del cuadro es dibujo, no JavaScript;
+  - la CI completa en los dos PR.
+- **Qué falta:** `docs/RELEVO-5DIC.md` § 2.
+- **Firma:** — Claude A
+
 ## 5-dic-2026 · 0.23.0 «Hitos 3D del Valle: Pueblito Paisa (Cerro Nutibara) y Terminal Art-Deco del Aeropuerto Olaya Herrera» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
 - **Pueblito Paisa en la cima del Cerro Nutibara (`HITOS.pueblito_paisa`, `e393bfb66c53d44` en sector real `V53_97`):**
   - Reemplaza el bloque genérico en la cumbre del Cerro Nutibara con una plaza empedrada colonial abrazada por muro profundo en piedra (`-10 m`), faroles de esquina, fuente central con espejo de agua turquesa, capilla antioqueña encalada con portada de madera, techo en teja de barro, campanario con campana dorada y cruz (`21 m`), y 6 casitas coloniales con zócalos y balcones en azul cobalto, rojo terracota y verde esmeralda (cero marcas ajenas).
