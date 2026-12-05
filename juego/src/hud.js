@@ -7,6 +7,22 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const fmt = n => Math.round(n).toLocaleString('es-CO');
 const RUMBOS = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
 
+/* los créditos y los datos (F7, 5‑dic): la atribución que piden las licencias de los datos y del código de terceros (la ODbL de
+   OpenStreetMap y de las huellas de Microsoft, la CC BY 4.0 de las de Google y la MIT de Three.js), y que no se recogen datos
+   personales. Va plegada al final de los ajustes (un <details> nativo: se abre con el dedo, con el teclado y con el lector de pantalla) */
+const CREDITOS = `<details class="creditos" id="a-creditos"><summary>Créditos y datos</summary>
+<p>Run City © 2026, una obra de su autor. Todos los derechos reservados.</p>
+<p>El Valle de Aburrá y Guatapé se arman con datos abiertos:</p>
+<ul>
+<li>El mapa: © colaboradores de OpenStreetMap (licencia ODbL), vía Overture Maps Foundation.</li>
+<li>Las huellas de los edificios: Google Open Buildings (CC BY 4.0) y Microsoft ML Building Footprints (ODbL), vía Overture Maps Foundation.</li>
+<li>El relieve: SRTM de la NASA (dominio público), vía AWS Terrain Tiles.</li>
+<li>Los barrios, la malla vial y el espacio público: datos abiertos de la Alcaldía de Medellín y de Itagüí, Envigado y Sabaneta.</li>
+</ul>
+<p>El mapa del juego es una base de datos derivada de OpenStreetMap y se comparte con la misma licencia ODbL.</p>
+<p>Los gráficos 3D usan Three.js (licencia MIT; Copyright 2010–2024 Three.js Authors).</p>
+<p>Run City no recoge datos personales: tu avance se guarda solo en este equipo.</p>
+</details>`;
 export class Hud {
   constructor({ alAccion = () => {}, alPausa = () => {}, alCamara = () => {}, alVehiculo = () => {} } = {}) {
     this.cola = []; this.avisoHasta = 0; this.dialogos = []; this.dialogoHasta = 0;
@@ -226,7 +242,7 @@ export class Hud {
       fila('hora', 'Hora del día', `<select id="a-hora"><option value="ciclo">Corre con el juego (un día = 24 min)</option><option value="manana">Siempre de mañana</option><option value="tarde">Siempre de tarde</option><option value="noche">Siempre de noche</option></select>`),
       fila('clima', 'El tiempo', `<select id="a-clima"><option value="cambia">Cambia (nubes, llovizna, neblina)</option><option value="despejado">Siempre despejado</option><option value="nublado">Nublado</option><option value="llovizna">Con llovizna</option><option value="neblina">Con neblina</option></select>`),
       fila('calidad', 'Calidad (al reiniciar)', `<select id="a-calidad"><option value="auto">Automática</option><option value="alta">Alta</option><option value="media">Media</option><option value="baja">Baja (celular modesto)</option></select>`)
-    ].join('');
+    ].join('') + CREDITOS;
     const c = this.abrirPanel('Ajustes', html, alCerrar);
     c.querySelector('#a-palanca').value = a.palanca; c.querySelector('#a-calidad').value = a.calidad; c.querySelector('#a-manejo').value = a.manejo || 'libre'; c.querySelector('#a-escala').value = String(a.escalaUi ?? 1); c.querySelector('#a-perspectiva').value = a.perspectiva || 'maqueta'; c.querySelector('#a-hora').value = a.hora || 'ciclo'; c.querySelector('#a-clima').value = a.clima || 'cambia';
     const leer = () => alCambiar({ hora: c.querySelector('#a-hora').value, clima: c.querySelector('#a-clima').value, escalaUi: +c.querySelector('#a-escala').value, sensibilidadCamara: +c.querySelector('#a-sensibilidad').value, invertirCamara: c.querySelector('#a-invertir').checked, perspectiva: c.querySelector('#a-perspectiva').value, autoAlSubir: c.querySelector('#a-autosubir').checked, manejo: c.querySelector('#a-manejo').value, palanca: c.querySelector('#a-palanca').value, tamano: +c.querySelector('#a-tamano').value, opacidad: +c.querySelector('#a-opacidad').value, zurdo: c.querySelector('#a-zurdo').checked, sonido: c.querySelector('#a-sonido').checked, menosMovimiento: c.querySelector('#a-menos').checked, mundoCurvo: c.querySelector('#a-curvo').checked, calidad: c.querySelector('#a-calidad').value });

@@ -1,4 +1,4 @@
-Run City 0.24.0 (Todo en orden)
-Run-City=ab10720
-motorcity=03528fb
-armado=d800f537f7044105d93f
+Run City 0.25.0 (El valle entero)
+Run-City=6176349
+motorcity=277a0da
+armado=6a8bbe28bf7e79d60c01

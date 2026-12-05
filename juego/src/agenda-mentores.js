@@ -247,8 +247,10 @@ export class AgendaMentores {
     if (avisar) this.hud?.avisar?.('Actividad del mentor cancelada');
   }
 
-  pasoPasivo(dt, pos, hora = 8, menosMovimiento = false) {
+  pasoPasivo(dt, pos, hora = 8, menosMovimiento = false, camara = null) {
     this.t += Math.min(Math.max(dt || 0, 0), 0.1);
+    /* lo que ve la cámara (del cuadro anterior), para encender la sombra de los mentores solo si su sombra puede caer en cuadro */
+    if (camara) { this._vista = this._vista || { m: new THREE.Matrix4(), f: new THREE.Frustum(), e: new THREE.Sphere(new THREE.Vector3(), 8) }; this._vista.m.multiplyMatrices(camara.projectionMatrix, camara.matrixWorldInverse); this._vista.f.setFromProjectionMatrix(this._vista.m); }
     for (const n of this.nodos3d) {
       const cargado = !this.mundo?.datos || !this.mundo?.idSector || this.mundo.datos.has(this.mundo.idSector(n.pos[0], n.pos[1]));
       if (cargado && !n.listo) {
@@ -263,8 +265,14 @@ export class AgendaMentores {
         n.baliza.position.y = 2.55 + (menosMovimiento ? 0 : Math.sin(this.t * 3 + n.pos[0]) * 0.1);
         n.baliza.scale.setScalar(vivo ? 1.05 : 0.78);
         if (pos) {
-          const dx = pos.x - n.pos[0], dz = pos.z - n.pos[1];
-          if (Math.hypot(dx, dz) < 22) n.g.rotation.y = -Math.atan2(dx, dz);
+          const dx = pos.x - n.pos[0], dz = pos.z - n.pos[1], d = Math.hypot(dx, dz);
+          if (d < 22) n.g.rotation.y = -Math.atan2(dx, dz);
+          /* rendimiento (5‑dic): el mentor proyecta sombra solo cerca del repartidor y si su sombra puede caer en cuadro (una esfera
+             de 8 m a su alrededor toca lo que ve la cámara). Son 7 mallas por mentor, y fuera de cuadro se dibujaban igual en el mapa
+             de sombras (que cubre ±70 m): en el inicio de Orbe II, dos mentores a 35 y 39 m eran 14 llamadas de dibujo de más */
+          let sombra = d < 40;
+          if (sombra && camara) { this._vista.e.center.set(n.g.position.x, n.g.position.y + 1, n.g.position.z); sombra = this._vista.f.intersectsSphere(this._vista.e); }
+          if (n.sombra !== sombra) { n.sombra = sombra; n.pj.raiz.traverse(o => { if (o.isMesh) o.castShadow = sombra; }); }
         }
       }
     }
