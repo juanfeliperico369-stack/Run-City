@@ -274,7 +274,16 @@ const gpsHitos = [
   ['muelle_guatape', 'Malecón y Muelle de Guatapé', 2915, 2284],
   ['parque_guatape', 'Parque Principal de Guatapé', 3065, 2025]
 ];
-const gpsTxt = JSON.stringify({ version: 1, tipos: gpsTipos, hitos: gpsHitos, vias: gpsVias, agua: [], parques: [] });
+// Máscara compacta de tierra a 20 m, orientada de norte a sur como el mapa.
+// Usa la misma fuente que determina el suelo del mundo jugable.
+const pasoMapa = 20, mapaAncho = Math.ceil(W_M / pasoMapa), mapaAlto = Math.ceil(H_M / pasoMapa);
+const mascara = Buffer.alloc(Math.ceil(mapaAncho * mapaAlto / 8));
+for (let fila = 0; fila < mapaAlto; fila++) for (let columna = 0; columna < mapaAncho; columna++) {
+  const x = (columna + 0.5) * pasoMapa, z = H_M - (fila + 0.5) * pasoMapa;
+  if (!esAgua(x, z)) { const i = fila * mapaAncho + columna; mascara[i >> 3] |= 1 << (i & 7); }
+}
+const terreno = { ancho: mapaAncho, alto: mapaAlto, paso_m: pasoMapa, norte_m: H_M, tierra: mascara.toString('base64') };
+const gpsTxt = JSON.stringify({ version: 1, tipos: gpsTipos, hitos: gpsHitos, vias: gpsVias, agua: [], parques: [], terreno });
 fs.writeFileSync(path.join(SALIDA, 'red-gps.json'), gpsTxt);
 
 console.log(`✓ Guatapé generado en mundo/guatape/ciudad/: ${listaIndice.length} sectores (${Math.round(bytesTot / 1024)} KB total, máx ${Math.round(maxBytes / 1024)} KB/sector), ${nTramos} tramos viales, ${nEd} edificios, 2 hitos (La Piedra del Peñol y Malecón), GPS ${Math.round(gpsTxt.length / 1024)} KB`);
