@@ -136,9 +136,35 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - **Lo poco conocido:**
     - en el sur de la isla, el 87 % de los tramos con carros son de una sola vía;
     - el punto más alto de la tanda (22,9 m) es la loma de Murray Hill, en la calle 34. Toma su nombre de la finca de los Murray, y según la leyenda, en 1776 Mary Murray entretuvo con té a los generales británicos mientras las tropas de Washington se retiraban.
+- **8. La primera escena jugable de Turno Cero en Manhattan, escrita y sin probar.**
+  - **El pedido del autor:** «Continúa desarrollando más el juego, creando puro código, después probamos».
+  - **Dónde está:** en motorcity, en el mismo **#69** (`34979fb`), carpeta `juegos/turno-cero/juego/`. Su `LEEME.md` dice cómo abrirla, los controles y lo que falta con su dueño.
+  - **Lo que tiene:**
+    - caminar y correr, y subirse a los carros estacionados y manejarlos (sedán, taxi, moto y furgón, sin marcas);
+    - la cámara única con el norte real (el Hudson al occidente), el agua y los choques con edificios, troncos y carros;
+    - el Memorial como zona de respeto;
+    - el GPS por `red-gps.json`, que cuenta cuadras de 80 m;
+    - el guardado versionado del motor;
+    - el aviso 18+ con el lenguaje fuerte o suave (decisión 8 del autor).
+  - **Lo que subió al motor (F6.0):** `motor-v6/src/mundo/sector-formato.js`, y el trabajador de los sectores ahora decodifica el formato 2 antes de validar. Run City no cambia, porque carga por su `MundoOrbe`, que ya decodificaba.
+  - **Qué se revisó** (sin navegador, como pidió el autor):
+    - la sintaxis y ESLint;
+    - el enlace de cada `import` en Node, el motor incluido;
+    - las ids de la página;
+    - `comentarios-tragados`;
+    - una pasada con los datos reales:
+      - 391 tramos y 702 árboles de parque en 33 sectores;
+      - la salida en Whitehall Street;
+      - 47 de 50 sitios para estacionar;
+      - la ruta al Ayuntamiento, de 1614 m («a 20 cuadras») en 4 ms.
+  - **Lo poco conocido que usa:**
+    - la ciudad exige el amarillo de los taxis con medallón desde 1967;
+    - el acueducto solo sube el agua unos seis pisos, y por eso los edificios altos guardan la suya en tanques de madera en la azotea.
 - **Qué falta:**
-  - la F6.0, la base de Turno Cero en motorcity (Claude A, con Claude B), que carga la tanda 1;
+  - **las pruebas honestas de la escena en el navegador** (Claude B), a 412 × 860 y a 860 × 412, cuando el autor diga «probemos»;
+  - la F6.0, la base de Turno Cero en motorcity (Claude A, con Claude B): la APK y lo que falta de lo común;
   - unir el #69 de motorcity (Claude A);
+  - el tráfico de un solo sentido (Eón) y el arte de la escena y de la interfaz 18+ (Gemini);
   - el guion nuevo de Turno Cero (Gemini con Claude B);
   - ver la CI con el arreglo del emulador (24).
 - **Firma:** — Claude B

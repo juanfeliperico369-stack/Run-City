@@ -125,7 +125,7 @@ Lo decidió el autor (pregunta 5):
 | Fase | Qué se entrega |
 |---|---|
 | **F6.0 · La base** | Las respuestas del autor (✅ las 8, el 5‑dic); la carpeta, la CI y `traer-motor`; lo común subido al motor con Run City en verde; el aviso 18+ |
-| **F6.1 · Manhattan I** | La primera tanda craqueada (el Bajo Manhattan, Chelsea y Gansevoort), con su peso medido; manejar, caminar, el tráfico y la cámara única. **Muestra al autor** |
+| **F6.1 · Manhattan I** | La primera tanda craqueada (el Bajo Manhattan, Chelsea y Gansevoort), con su peso medido; manejar, caminar, el tráfico y la cámara única. **Muestra al autor**. *5‑dic:* la tanda ✅ (1,3 MB comprimido) y la primera escena, escrita y sin probar, en el #69 de motorcity (`juegos/turno-cero/juego/`); faltan el tráfico y las pruebas en el navegador |
 | **F6.2 · Manhattan II** | Manhattan entero por tandas, los puentes como puertas, la búsqueda y la persecución |
 | **F6.3 · La historia I** | El guion nuevo, aprobado por el autor, y su primera parte en Manhattan, con el sigilo y los artefactos que conserve |
 | **F6.4 · El planeta** | Las carreteras largas y el viaje rápido a lo secundario (el valle y Guatapé), y el resto de la historia |
