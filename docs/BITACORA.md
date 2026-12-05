@@ -27,7 +27,16 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - `comentarios-tragados` en verde.
 
   No sube la versión: son arreglos de interfaz y pruebas, y la versión la sube Claude A al publicar.
-- **Qué falta:** las tareas 3 y 4 del § 2: el plano de la F6 · Turno Cero, consultado antes con el autor, y la revisión de lo de Eón y Gemini.
+- **3. El plano de la F6 · Turno Cero** (`docs/F6-TURNO-CERO.md`, **sin código**):
+  - lo que manda el plan y lo que hay hoy en Turno Cero 5.5.2;
+  - la propuesta:
+    - vive en `motorcity/juegos/turno-cero/`, sobre Motor City 6;
+    - lo común sube al motor;
+    - Manhattan craqueado por tandas en sectores de 250 m, con el valle y Guatapé reutilizados como secundarios;
+    - el canon de la historia, y los juegos de prueba que se quedan y los que salen;
+    - la interfaz, la APK 18+ y lo legal;
+  - las fases F6.0 a F6.5, lo poco conocido de Manhattan que sirve al juego (la cuadrícula girada 29° y el *Manhattanhenge*) y **8 preguntas para el autor**. No se programa nada hasta que responda.
+- **Qué falta:** las respuestas del autor a las preguntas de la F6, y la tarea 4: revisar lo de Eón y Gemini. A esta hora no hay PR abiertos de ellos.
 - **Firma:** — Claude B
 
 ## 5-dic-2026 · Run City 0.24.0 «Todo en orden» · Claude A: todo nivelado, la optimización de Orbe II y el trabajo nuevo
