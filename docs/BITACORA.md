@@ -2,6 +2,18 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 4-dic-2026 · 0.23.0 «Compañeros 3D, estelas dinámicas y Skatepark de la 4 Sur» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
+- **Compañeros 3D que acompañan al repartidor (`juego/src/companero.js`, `guardado.js`, `hud.js`, `principal.js`):**
+  - Reutiliza los modelos ya esculpidos en `comun/modelos/ciudad.js` (`CIUDAD.mascota`, 1 sola llamada de dibujo): **Perro Bache (`m1`)** trota contento al lado, **Gata Tinta (`m2`)** acompaña con paso ágil, y **Loro Domingo (`m3`, prestigio ★)** vuela a la altura del hombro incluso rodando o en embarcación.
+  - Seguimiento amortiguado sin teletransportes, soporte sobre cubierta en lancha/acuáticos y respeto estricto de `menosMovimiento`.
+  - Nueva sección `🐾 Compañeros y estelas` en el Garaje (con todos sus botones dentro de `.lista` y muestras de color diferenciadas para `Sin mascota`, `Perro Bache`, `Gata Tinta`, `Polvo` y `Confeti EMSAY`; los artículos de prestigio `m3`, `t3` y `t4` aparecen en `★ Vestuario de prestigio`).
+- **Estelas cosméticas dinámicas (`juego/src/vida.js`, `principal.js`):**
+  - `Vida._rastro()` emite estelas al rodar (`velocidad > 2,2 m/s`) reutilizando el `InstancedMesh` de partículas existente (**0 llamadas de dibujo extra**): **Polvo dorado (`t1`)**, **Confeti EMSAY multicolor (`t2`)**, **Línea neón cian/magenta (`t3`)** y **Estrellas doradas ✦ (`t4`)**, silenciándose automáticamente con `t0` o `menosMovimiento`.
+- **Hito 3D Skatepark de la 4 Sur (`comun/modelos/hitos.js`, `principal.js`):**
+  - Esculpido `HITOS.skatepark_4sur(38, 28)` sin marcas ajenas (zócalo de cimentación hundido de `3,6 m` para absorber la pendiente real de Campo Amor, losa pulida, dos *quarter-pipes* opuestos con *coping* metálico y acentos coral/teal, *funbox* central con baranda amarilla, *ledge*, grada y 4 postes de luminaria) en el sector real `V53_85` (`[13320, 21390]`).
+- **Qué se probó:** nueva prueba honesta `juego/pruebas/companeros-y-skatepark.mjs` registrada en `todo.mjs`, batería completa `todo.mjs --sin-navegador`, `comentarios-tragados.mjs`, `sintaxis-juego.mjs`, `compatibilidad.mjs`, `traer-motor.mjs --comprobar`, `valle-arte-f3.mjs`, y **revisión visual en Chromium WebGL (`412 × 860`)** de 3 escenas (Garaje con auditoría `0` violaciones, Perro Bache + Confeti EMSAY frente al Skatepark de la 4 Sur y Loro Domingo volando + Estrellas ✦ rodando a 27 km/h; `0` errores de consola; se ajustaron muestras de color y el zócalo de cimentación del Skatepark tras inspeccionar las capturas).
+- **Qué falta:** cierre de CI en verde del PR #100 y unión a `main`. — **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**
+
 ## 3-dic-2026 · 0.23.0 (Run City) «Creador de personaje, Crónica de Actos 1–3 + Guatapé e hitos 3D del corredor Universidad» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
 - **Creador de personaje / vestuario completo de EMSAY en el Garaje (`juego/src/hud.js`, `principal.js`, `estilos.css`):**
   - Nueva tarjeta interactiva **«Tu repartidor · aspecto y vestuario»** con 5 pestañas táctiles (`48 px`: `Piel`, `Pelo`, `Casco`, `Ropa`, `Pintura`) conectada directamente a `contenido/run-city/cosmeticos.json` y a `jugador.vestir(...)` en vivo.

@@ -90,7 +90,7 @@ export class Hud {
   /* vestuario (opcional): { items: [{ id, nombre, cat, color, precio }], estrellas, comprados, puestos, alComprar(id), alPoner(id) }:
      el vestuario de prestigio de Orbe, que se paga con estrellas (decisión del autor del 28‑nov) */
   garaje(catalogo, estado, alElegir, vestuario = null, extras = null) {
-    const CAT = { casco: 'casco', ropa: 'ropa', pintura: 'pintura', piel: 'piel', pelo: 'pelo' };
+    const CAT = { casco: 'casco', ropa: 'ropa', pintura: 'pintura', piel: 'piel', pelo: 'pelo', estela: 'estela', mascota: 'compañero' };
     const prest = vestuario && vestuario.items.length ? '<div class="prestigio"><h3>★ Vestuario de prestigio · tienes ' + fmt(vestuario.estrellas) + ' estrellas</h3><p class="d">Las estrellas se ganan con logros en Orbe (páginas perdidas, pistas, misiones, rachas y carreras) y solo se gastan aquí.</p><div class="lista">' + vestuario.items.map(it => {
       const tiene = vestuario.comprados.includes(it.id), puesto = vestuario.puestos.includes(it.id);
       const boton = puesto ? '<button class="b48" disabled>Puesto</button>' : tiene ? `<button class="b48" data-poner="${it.id}">Poner</button>` : `<button class="b48 primario" data-comprar="${it.id}"${vestuario.estrellas < it.precio ? ' disabled' : ''}>★ ${it.precio}</button>`;
@@ -121,13 +121,20 @@ export class Hud {
       }).join('');
       return `<div class="prestigio"><h3>🧑‍🎨 Tu repartidor · ${fmt(P.paginas)} ▤</h3><p class="d">Personaliza piel, pelo, casco, ropa y pintura en vivo sobre tu personaje 3D.</p><div class="lista">${tabs}${items}</div></div>`;
     })() : '';
+    const comp = extras?.companeros && extras.companeros.items?.length ? '<div class="prestigio"><h3>🐾 Compañeros y estelas · ' + fmt(extras.companeros.paginas) + ' ▤</h3><p class="d">Desbloquea compañeros 3D (Perro Bache, Gata Tinta) y estelas al rodar con tus páginas de EMSAY.</p><div class="lista">' + extras.companeros.items.map(it => {
+      const puesto = extras.companeros.puestos[it.cat] === it.id;
+      const gratis = !it.precio || it.precio <= 0;
+      const tiene = gratis || extras.companeros.comprados.includes(it.id);
+      const boton = puesto ? '<button class="b48" disabled>Puesto</button>' : tiene ? `<button class="b48" data-comp-cat="${it.cat}" data-comp-id="${it.id}">Usar</button>` : `<button class="b48 primario" data-comp-cat="${it.cat}" data-comp-id="${it.id}"${extras.companeros.paginas < it.precio ? ' disabled' : ''}>▤ ${fmt(it.precio)}</button>`;
+      return `<div class="ficha${puesto ? ' actual' : ''}"><span class="t"><i class="muestra" style="background:${esc(it.color || '#c9935e')}"></i>${esc(it.nombre)}</span>${boton}<span class="d">${CAT[it.cat] || it.cat}${gratis ? ' · gratis' : tiene ? ' · tuyo' : ' · ' + fmt(it.precio) + ' páginas'}</span></div>`;
+    }).join('') + '</div></div>' : '';
     const html = '<p class="d">Elige cómo recorrer la ciudad. Todos los vehículos están disponibles para probar sus controles en esta edición; los precios en páginas son de referencia.</p><div class="lista">' + catalogo.vehiculos.map(v => {
       const vel = typeof v.mundo_abierto.velocidad_m_s === 'number' ? Math.round(v.mundo_abierto.velocidad_m_s * 3.6) + ' km/h' : 'camina 13 · corre 25 km/h';
       /* las barras: la velocidad en el mundo abierto (sobre 25 m/s) y el manejo de la carrera (sobre 1,3) */
       const vm = typeof v.mundo_abierto.velocidad_m_s === 'number' ? v.mundo_abierto.velocidad_m_s : 7, pv = Math.round(100 * Math.min(1, vm / 25)), pm = Math.round(100 * Math.min(1, (v.carrera.manejo || 1) / 1.3));
       const actual = estado.vehiculo === v.id;
       return `<div class="ficha${actual ? ' actual' : ''}"><span class="t">${esc(v.nombre)}</span><button class="b48${actual ? ' primario' : ''}" data-v="${v.id}">${actual ? 'En uso' : 'Usar'}</button><span class="d">${esc(v.ventaja)} · ${vel} · ${v.precio ? fmt(v.precio) + ' páginas' : 'gratis'}</span><span class="barras-v">Velocidad<i style="--p:${pv}%"></i>Manejo<i style="--p:${pm}%"></i></span></div>`;
-    }).join('') + '</div>' + seg + acu + pers + prest;
+    }).join('') + '</div>' + seg + acu + pers + comp + prest;
     const cuerpo = this.abrirPanel('Garaje · 17 vehículos', html);
     cuerpo.querySelectorAll('button[data-v]').forEach(b => b.addEventListener('click', () => { alElegir(b.dataset.v); this.cerrarPanel(); }));
     const refrescarTodo = () => { const f = this.alCerrarPanel; this.alCerrarPanel = null; this.cerrarPanel(); this.garaje(catalogo, estado, alElegir, vestuario ? vestuario.refrescar() : null, extras ? extras.refrescar() : null); this.alCerrarPanel = f; };
@@ -144,6 +151,9 @@ export class Hud {
     if (extras?.personaje) {
       cuerpo.querySelectorAll('button[data-cos-tab]').forEach(b => b.addEventListener('click', () => { extras.personaje.alTab(b.dataset.cosTab); refrescarTodo(); }));
       cuerpo.querySelectorAll('button[data-cos-id]').forEach(b => b.addEventListener('click', () => { if (extras.personaje.alElegir(b.dataset.cosCat, b.dataset.cosId)) refrescarTodo(); }));
+    }
+    if (extras?.companeros) {
+      cuerpo.querySelectorAll('button[data-comp-id]').forEach(b => b.addEventListener('click', () => { if (extras.companeros.alElegir(b.dataset.compCat, b.dataset.compId)) refrescarTodo(); }));
     }
   }
   /* la historia: el prólogo de Orbe, los 3 actos del Valle de Aburrá, las postales anfibias de Guatapé,
