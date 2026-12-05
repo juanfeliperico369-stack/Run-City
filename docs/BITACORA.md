@@ -57,6 +57,14 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 - En un caso reproducido de 600 m, el punto fijo al 35 % quedaba a más de 185 m del jugador y se descartaba aunque la vía estuviera cerca. Ahora se buscan también posiciones a ambos lados de su proyección, en carriles visibles y fuera de las transiciones, conservando el anillo de 65–185 m.
 - La prueba determinista cubre ambos sentidos y un sector no visible; la batería rápida pasó. No confirma mayor tráfico en Las Palmas o Rionegro, donde faltan carriles aptos, ni reemplaza la prueba de navegador y en celular. — Eón
 
+## 5-dic-2026 · Palomas sobre el main actualizado
+- Se recupera el cambio de bandadas seguras sobre las novedades integradas de Gemini, conservando sus pruebas. Falta validar esta combinación en CI, recorridos y celular físico. — Eón
+
+## 4-dic-2026 · 0.23.0 «Palomas en espacios libres»
+- Las bandadas ya no se crean ni se trasladan a un último punto inválido cuando todos los intentos caen en agua o dentro de un edificio; si un parque no sirve se busca otro.
+- Al caminar evitan entrar en huellas de edificios y, al bajar de un vuelo, solo aterrizan en tierra libre y quedan apoyadas en ese punto.
+- Se agregaron pruebas deterministas de creación, mudanza, caminata y aterrizaje. Falta verificar el costo en un celular y la interacción visual con edificios altos durante el vuelo. — Eón
+
 ## 5-dic-2026 · 0.23.0 «Agenda viva de los 8 Mentores de Orbe y logro #26 (Aprendiz de los ocho mentores)» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
 - **Los 8 mentores de Orbe en 3D y sus actividades jugables (`juego/src/agenda-mentores.js`, `guardado.js`, `logros.js`, `hud.js`, `estilos.css`, `principal.js`):**
   - Montaje en 3D de los 8 mentores de `contenido/run-city/mentores.json` (`Doña Correo`, `Don Gustavo`, `Kiko Parkour`, `Ollie`, `Entrenador Tito`, `Maestra Freno`, `La Patinadora` y `Capitana Cometa`) en sus puntos reales de `agenda-mentores-orbe.json` con `vestuarioMentor()` (escala 1,72 m) y baliza de color por mentor.

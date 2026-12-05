@@ -64,24 +64,35 @@ export class Vida {
     for (let i = 0; i < N_PART; i++) { this._m.makeScale(0, 0, 0); this.mPart.setMatrixAt(i, this._m); }
     this.cuenta = { estallidos: 0, rebotes: 0, vuelos: 0, salpicaduras: 0, humos: 0, huellas: 0, estelas: 0 };
   }
+  /* Nunca aceptar el último intento si cayó en agua o dentro de un edificio. */
+  _sitioPaloma(x, z, radio) {
+    for (let k = 0; k < 12; k++) {
+      const px = x + (this.azar() - 0.5) * 2 * radio, pz = z + (this.azar() - 0.5) * 2 * radio;
+      if (!this.mundo.agua(px, pz) && !this._enEdificio(px, pz)) return [px, pz];
+    }
+    return null;
+  }
   /* una bandada de n palomas alrededor de [x, z] (sobre el suelo firme: ni agua ni dentro de un edificio) */
   bandada(x, z, n = 8, radio = 5) {
     const b = { x, z, n: 0, susto: 0 };
     for (let i = 0; i < n && this.palomas.length < N_PALOMAS; i++) {
-      let px = x, pz = z;
-      for (let k = 0; k < 6; k++) { px = x + (this.azar() - 0.5) * 2 * radio; pz = z + (this.azar() - 0.5) * 2 * radio; if (!this.mundo.agua(px, pz) && !this._enEdificio(px, pz)) break; }
+      const sitio = this._sitioPaloma(x, z, radio); if (!sitio) break;
+      const [px, pz] = sitio;
       this.palomas.push({ b, x: px, z: pz, y: 0, rumbo: this.azar() * TAU, estado: 'suelo', t: this.azar() * 3, vuelo: 0, fase: this.azar() * TAU, vx: 0, vz: 0, vy: 0, miedo: 3.5 + this.azar() * 4, ang: this.azar() * TAU });
       b.n++;
     }
-    this.bandadas.push(b); this.mPalomas.count = this.palomas.length; return b;
+    if (b.n) this.bandadas.push(b); this.mPalomas.count = this.palomas.length; return b;
   }
   /* una bandada que quedó lejos se muda a otra plaza (así hay palomas donde ande el repartidor) */
   moverBandada(b, x, z, radio = 5) {
+    const aves = this.palomas.filter(o => o.b === b), sitios = aves.map(() => this._sitioPaloma(x, z, radio));
+    if (sitios.some(s => !s)) return false;
     b.x = x; b.z = z;
-    for (const o of this.palomas) if (o.b === b) {
-      for (let k = 0; k < 6; k++) { o.x = x + (this.azar() - 0.5) * 2 * radio; o.z = z + (this.azar() - 0.5) * 2 * radio; if (!this.mundo.agua(o.x, o.z) && !this._enEdificio(o.x, o.z)) break; }
+    for (let i = 0; i < aves.length; i++) {
+      const o = aves[i]; [o.x, o.z] = sitios[i];
       o.estado = 'suelo'; o.vuelo = 0; o.y = this._suelo(o.x, o.z);
     }
+    return true;
   }
   get centroGaviotas() { const g = this.gaviotas; if (!g.length) return null; return [g.reduce((s, o) => s + o.cx, 0) / g.length, g.reduce((s, o) => s + o.cz, 0) / g.length]; }
   moverGaviotas(x, z) { for (const g of this.gaviotas) { g.cx = x + (this.azar() - 0.5) * 60; g.cz = z + (this.azar() - 0.5) * 60; } }
@@ -217,7 +228,10 @@ export class Vida {
         if (o.t <= 0) { o.rumbo += (this.azar() - 0.5) * 2.2; o.t = 0.6 + this.azar() * 2.4; }
         const paso = Math.sin(this.T.value * 5 + o.fase) > 0.3 ? 0.35 : 0;
         const nx = o.x + Math.sin(o.rumbo) * paso * dt, nz = o.z + Math.cos(o.rumbo) * paso * dt;
-        if (Math.hypot(nx - o.b.x, nz - o.b.z) < 7 && !this.mundo.agua(nx, nz)) { o.x = nx; o.z = nz; } else o.rumbo += Math.PI * 0.7;
+        if (paso > 0) {
+          if (Math.hypot(nx - o.b.x, nz - o.b.z) < 7 && !this.mundo.agua(nx, nz) && !this._enEdificio(nx, nz)) { o.x = nx; o.z = nz; }
+          else o.rumbo += Math.PI * 0.7;
+        }
         if (d < umbral) { o.estado = 'vuelo'; o.t = 5 + this.azar() * 5; const u = Math.atan2(o.x - p.x, o.z - p.z) + (this.azar() - 0.5); o.vx = Math.sin(u) * 6; o.vz = Math.cos(u) * 6; o.vy = 5 + this.azar() * 2; this.cuenta.vuelos++; }
         o.vuelo = Math.max(0, o.vuelo - dt * 3);
       } else {
@@ -230,7 +244,13 @@ export class Vida {
         o.vx += ((meta[0] - o.x) * 0.6 - o.vx) * dt * 1.5; o.vz += ((meta[1] - o.z) * 0.6 - o.vz) * dt * 1.5; o.vy += ((hMeta - o.y) * 1.2 - o.vy) * dt * 2;
         o.x += o.vx * dt; o.z += o.vz * dt; o.y += o.vy * dt;
         o.rumbo = Math.atan2(o.vx, o.vz);
-        if (bajar && o.y - hSuelo < 0.15) { o.estado = 'suelo'; o.y = hSuelo; o.t = 1 + this.azar() * 2; o.x = o.b.x + (o.x - o.b.x) * 0.5; o.z = o.b.z + (o.z - o.b.z) * 0.5; }
+        if (bajar) {
+          const sueloActual = this._suelo(o.x, o.z);
+          if (o.y - sueloActual < 0.15) {
+            if (!this.mundo.agua(o.x, o.z) && !this._enEdificio(o.x, o.z)) { o.estado = 'suelo'; o.y = sueloActual; o.t = 1 + this.azar() * 2; }
+            else { o.y = sueloActual + 0.2; o.vy = Math.max(o.vy, 1); }
+          }
+        }
       }
       this._p.set(o.x, o.y, -o.z); this._s.setScalar(1.05);
       /* la escena tiene el norte en −z: el rumbo del sector (0 = norte, + hacia el oriente) mira con −z */

@@ -195,7 +195,9 @@ async function iniciar() {
   const repartirVida = (x, z) => {
     for (const h of parquesCerca(x, z, 260)) {
       if (vida.bandadas.some(b => Math.hypot(b.x - h.posicion[0], b.z - h.posicion[1]) < 20)) continue;
-      const lejos = vida.bandadas.find(b => Math.hypot(b.x - x, b.z - z) > 450); if (lejos) vida.moverBandada(lejos, h.posicion[0], h.posicion[1]); break;
+      const lejos = vida.bandadas.find(b => Math.hypot(b.x - x, b.z - z) > 450);
+      if (lejos) { if (vida.moverBandada(lejos, h.posicion[0], h.posicion[1])) break; }
+      else if (vida.palomas.length < 32 && vida.bandada(h.posicion[0], h.posicion[1], 8).n) break;
     }
     const g = vida.centroGaviotas, c = enValle ? null : costaCerca(x, z); if (g && c && c.d < 500 && Math.hypot(g[0] - x, g[1] - z) > 320) vida.moverGaviotas(c.x, c.z);
   };
