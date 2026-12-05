@@ -2,6 +2,10 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 4-dic-2026 · Informes de valor, derechos e historia
+- Se conservan los dos informes solicitados por el autor en `docs/informes/`. La actualización corrige expresamente las cifras especulativas del informe original y distingue los juegos originales de las ediciones compartidas.
+- Pendientes: verificar descargas y partidas, inventariar derechos y obtener costos y datos para una valoración defendible. — Eón
+
 ## 4-dic-2026 · 0.23.0 «Lanzamiento de entrega rodando (B-P7) y 5 estelas de prestigio 3D» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
 - **Lanzamiento de entrega rodando en arco parabólico 3D (`juego/src/racha.js`, `principal.js`, `contenido/run-city/prestigio-y-rival-orbe.json`):**
   - Durante la **Racha editorial**, al pasar rodando (`velocidad ≥ 2 m/s`) a `≤ 6,5 m` (`10 m` con mejora *Imán / Brazo de Cartero*) del aro dorado de entrega o del buzón verde, el botón de acción (`#b-accion`, `R` o `E`) ofrece **`✉️ Lanzar sobre (+25 %)`** o **`✉️ Lanzar al buzón`**.
