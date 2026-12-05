@@ -38,10 +38,10 @@ export class TraficoPrincipal{
    // Conservar el punto histórico y probar ambos lados del jugador en vías largas.
    const proyeccion=(p.x-c.x)*c.dx+(p.z-c.z)*c.dz;
    const centro=c.sentido===1?proyeccion:c.largo-proyeccion;
-   const muestras=[c.largo*.35,centro-110,centro+110].map(s=>Math.max(min,Math.min(max,s)));
+   const muestras=[...new Set([c.largo*.35,centro-110,centro+110].map(s=>Math.max(min,Math.min(max,s))))];
    const candidatos=muestras.map(s=>{const q=api.muestraVial(c,s);return {c,s,q,d:Math.hypot(q.x-p.x,q.z-p.z)};}).filter(v=>v.d>=65&&v.d<=185).sort((a,b)=>a.d-b.d||a.s-b.s);
-   return candidatos.length?[candidatos[0]]:[];
-  }).sort((a,b)=>a.d-b.d||a.c.id.localeCompare(b.c.id));
+   return candidatos;
+  }).sort((a,b)=>a.d-b.d||a.c.id.localeCompare(b.c.id)||a.s-b.s);
   for(const v of posibles.slice(0,30)){
    const ruta=[v.c.id];let ultimo=v.c,metros=ultimo.largo;
    for(let i=0;i<3&&metros<220;i++){
