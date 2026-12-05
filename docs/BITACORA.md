@@ -2,6 +2,15 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 5-dic-2026 · 0.23.0 «Estudio de Postales EMSAY en Modo Postal (4 filtros editoriales y exportación PNG enmarcada)» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
+- **Estudio de Postales EMSAY (`juego/src/postal.js`, `juego/index.html`, `juego/estilos.css`, `juego/src/principal.js`):**
+  - 4 filtros editoriales en tiempo real sobre el lienzo WebGL en Modo Postal: **Natural**, **Prensa cálida**, **Archivo EMSAY** y **Luz de tarde**, con botón de `48 px` (`#postal-filtro`) y atajo de teclado `F`, que se limpian automáticamente al salir (`#postal-salir`, `P`/`Esc`).
+  - Exportación instantánea en PNG (`#postal-foto`, atajo `C`) mediante `componerPostal(...)` (canvas 2D sin librerías, render WebGL síncrono antes de capturar para evitar capturas en blanco): papel crema editorial `#f6f1e3`, marco de tinta `#1a212b`, sello turquesa **EMSAY**, cintillo `POSTAL ILUSTRADA · RUN CITY`, fotografía 3D con el filtro activo y pie con barrio, ciudad (sin repetirla si el barrio ya la incluye) y fecha en español de Colombia. Nombre de archivo limpio (`postal-emsay-<barrio>.png`), cero marcas ajenas y cero nombres de IA.
+  - Exposición de `filtroPostal` en `window.RUN_CITY.estado()`.
+- **Correcciones detectadas en auditoría visual en vivo (`412 × 860`):** se corrigió `--primario` en `#postal-barra button.primario`, se extrajo `.nombre` de `mundo.barrioJugador(...)`, se afinó el respiro de la cabecera `EMSAY` y se evitó duplicar `· Orbe` cuando el barrio ya dice `Centro de Orbe`.
+- **Qué se probó:** nueva prueba honesta `juego/pruebas/postal.mjs` registrada en `juego/pruebas/todo.mjs`; batería completa `todo.mjs --sin-navegador` (`134` módulos), `comentarios-tragados.mjs`, `sintaxis-juego.mjs`, `compatibilidad.mjs`, `traer-motor.mjs --comprobar`, `valle-arte-f3.mjs` y **revisión visual en Chromium WebGL (`412 × 860`)** de la barra de Modo Postal (`3/3` botones `>= 44 px`, `0` solapes, `0` recortes, `0` errores) y de la postal PNG exportada real (`postal-emsay-plaza-de-la-rotativa-centro-de-orbe.png`).
+- **Qué falta:** cierre de CI en verde de PR #112, PR #114 y este PR para unir en orden limpio a `main`. — **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**
+
 ## 5-dic-2026 · 0.23.0 «Habilidades reales de los 8 Mentores de Orbe (física, doble salto, freno fino y Brazo de cartero)» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
 - **Integración limpia a `main` (`75e8ef9e`):** se fusionaron en orden sin conflictos **PR #107** (Repartidor Rival + 6 pinturas y 4 mascotas de prestigio) y **PR #109** (Agenda viva de los 8 Mentores + logro #26/26), ambos con 22/22 CI en verde.
 - **Las 8 habilidades jugables de `contenido/run-city/mentores.json` (`juego/src/agenda-mentores.js`, `jugador.js`, `racha.js`, `coleccionables.js`, `hud.js`, `principal.js`):**
