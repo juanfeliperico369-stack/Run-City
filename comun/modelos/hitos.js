@@ -696,6 +696,118 @@ export const HITOS = {
       m.cilindro(cx, alto + 0.35, cz, R * 0.28, 0.35, 6, flor, 0.45);
     }
     return m;
+  },
+
+  /* ---- Acto 2 (M-10) · Edificio Inteligente del Río (sin marcas ajenas) ---- */
+  edificio_rio(ancho = 82, fondo = 106, alto = 49) {
+    const m = new Malla();
+    const granito = '#7a8086', plaza = '#d8d2c5', agua = '#3ba1bf', vidrio1 = '#2a7b84', vidrio2 = '#39939b', vidrio3 = '#4da9b1';
+    const piedra = '#dfd7c5', metal = '#2f3840', verde = '#3e8c4c', luz = '#ffe8a8';
+    /* zócalo de cimentación profundo (-10 m) para abrazar el talud del río + plazoleta y espejo de agua */
+    m.caja(0, -4.2, 0, ancho + 8, 11.6, fondo + 8, granito);
+    m.caja(0, 1.9, 0, ancho + 6, 0.8, fondo + 6, plaza);
+    m.caja(-ancho * 0.36, 2.38, 0, ancho * 0.24, 0.16, fondo * 0.84, agua, 0.25);
+    m.caja(ancho * 0.38, 2.45, -fondo * 0.28, ancho * 0.18, 0.35, fondo * 0.32, verde);
+    /* 5 terrazas escalonadas en vidrio esmeralda con aleros claros horizontales */
+    const niveles = [
+      { y0: 2.3, h: 10.5, w: ancho * 0.72, d: fondo * 0.80, ox: 4, col: vidrio1 },
+      { y0: 12.8, h: 9.8, w: ancho * 0.64, d: fondo * 0.70, ox: 6, col: vidrio2 },
+      { y0: 22.6, h: 9.4, w: ancho * 0.54, d: fondo * 0.58, ox: 8, col: vidrio2 },
+      { y0: 32.0, h: 8.6, w: ancho * 0.44, d: fondo * 0.46, ox: 9, col: vidrio3 },
+      { y0: 40.6, h: Math.max(6.4, alto - 40.6), w: ancho * 0.34, d: fondo * 0.34, ox: 10, col: vidrio3 }
+    ];
+    for (const nv of niveles) {
+      const ym = nv.y0 + nv.h / 2;
+      m.caja(nv.ox, ym, 0, nv.w, nv.h, nv.d, nv.col);
+      /* alero solar perimetral de piedra clara + franja verde en terraza */
+      m.caja(nv.ox, nv.y0 + nv.h - 0.35, 0, nv.w + 1.8, 0.7, nv.d + 1.8, piedra);
+      m.caja(nv.ox - nv.w * 0.44, nv.y0 + nv.h + 0.12, 0, 2.2, 0.24, nv.d * 0.86, verde);
+      /* costillas verticales oscuras */
+      for (const sx of [-0.36, 0, 0.36]) m.caja(nv.ox + sx * nv.w, ym, -nv.d / 2 - 0.18, 0.7, nv.h, 0.36, metal);
+    }
+    /* corona de atrio luminoso */
+    const top = niveles[niveles.length - 1];
+    const yTop = top.y0 + top.h;
+    m.caja(top.ox, yTop + 1.1, 0, top.w * 0.68, 2.2, top.d * 0.68, luz, 0.48);
+    m.caja(top.ox, yTop + 2.35, 0, top.w * 0.74, 0.35, top.d * 0.74, metal);
+    return m;
+  },
+
+  /* ---- Acto 2 (M-11) · Estadio Atanasio Girardot en Laureles (sin marcas ajenas) ---- */
+  estadio_atanasio(ancho = 158, fondo = 196, alto = 32) {
+    const m = new Malla();
+    const concreto = '#dfd7c6', costilla = '#c5bca9', zocalo = '#8e959c', techo = '#f3f0e8', acero = '#495057';
+    const grama1 = '#3c8d40', grama2 = '#49a04c', linea = '#f7f6f0';
+    const bandas = ['#0e6378', '#2e7d5a', '#c95d3c', '#e8b848'];
+    const yCampo = 6.8;
+    const rxOut = ancho * 0.49, rzOut = fondo * 0.49;
+    const rxIn = ancho * 0.29, rzIn = fondo * 0.31;
+    /* base ovalada de cimentación profunda (-8 m hasta yCampo) para garantizar cero pasto cortado por relieve */
+    m.en(0, -8, 0, 0, 0, 0, rxOut, 1, rzOut, q => q.cilindro(0, 0, 0, 1, yCampo + 8.0, 16, zocalo));
+    /* cancha verde a franjas + líneas reglamentarias y arcos */
+    const wPitch = ancho * 0.43, dPitch = fondo * 0.54;
+    const franjas = 8, df = dPitch / franjas;
+    for (let i = 0; i < franjas; i++) {
+      const zc = -dPitch / 2 + df * (i + 0.5);
+      m.caja(0, yCampo + 0.08, zc, wPitch, 0.18, df + 0.1, i % 2 ? grama1 : grama2);
+    }
+    /* líneas blancas: laterales, fondo, mediocampo, áreas y círculo central */
+    m.caja(0, yCampo + 0.22, 0, wPitch * 0.92, 0.08, 0.65, linea, 0.25);
+    for (const sx of [-1, 1]) m.caja(sx * wPitch * 0.46, yCampo + 0.22, 0, 0.65, 0.08, dPitch * 0.92, linea, 0.25);
+    for (const sz of [-1, 1]) {
+      m.caja(0, yCampo + 0.22, sz * dPitch * 0.46, wPitch * 0.92, 0.08, 0.65, linea, 0.25);
+      m.caja(0, yCampo + 0.22, sz * dPitch * 0.34, wPitch * 0.44, 0.08, 0.55, linea, 0.25);
+      /* arcos de fútbol */
+      m.caja(0, yCampo + 2.8, sz * dPitch * 0.47, 8.2, 0.35, 0.35, linea, 0.3);
+      for (const px of [-4.0, 4.0]) m.caja(px, yCampo + 1.45, sz * dPitch * 0.47, 0.35, 2.7, 0.35, linea, 0.3);
+    }
+    m.cilindro(0, yCampo + 0.18, 0, 8.5, 0.08, 14, linea, 0.25);
+    m.cilindro(0, yCampo + 0.21, 0, 7.6, 0.08, 14, grama1);
+    /* anillo de tribunas en 16 segmentos elípticos: pared exterior + 3 graderías interiores de color */
+    const segs = 16;
+    const hBowl = Math.max(20, alto - yCampo);
+    for (let i = 0; i < segs; i++) {
+      const a = (i / segs) * Math.PI * 2;
+      const ca = Math.cos(a), sa = Math.sin(a);
+      const segW = (Math.PI * 2 * Math.hypot(rxOut * sa, rzOut * ca)) / segs;
+      /* +Z local apunta hacia el centro de la cancha; −Z local hacia afuera */
+      const ry = Math.atan2(-ca * rzOut, -sa * rxOut);
+      /* muro exterior + costilla estructural */
+      m.en(ca * (rxOut - 3), yCampo, sa * (rzOut - 3), ry, 0, 0, 1, 1, 1, q => {
+        q.caja(0, hBowl * 0.5, 0, segW * 1.12, hBowl, 6.5, concreto);
+        q.caja(0, hBowl * 0.52, -3.5, 2.2, hBowl * 1.04, 1.4, costilla);
+      });
+      /* 3 gradas escalonadas hacia la cancha */
+      for (let t = 0; t < 3; t++) {
+        const f = 0.22 + t * 0.30;
+        const rx = rxIn + (rxOut - rxIn - 5) * f;
+        const rz = rzIn + (rzOut - rzIn - 5) * f;
+        const ht = 4.2 + t * 5.8;
+        const segT = (Math.PI * 2 * Math.hypot(rx * sa, rz * ca)) / segs;
+        m.en(ca * rx, yCampo, sa * rz, ry, 0, 0, 1, 1, 1, q => {
+          q.caja(0, ht * 0.5, 0, segT * 1.12, ht, 9.5, bandas[(i + t) % bandas.length]);
+        });
+      }
+      /* cubierta curva en voladizo sobre la tribuna occidental (costado oeste: cos(a) < -0.22) */
+      if (ca < -0.22) {
+        const rxC = rxOut - 10, rzC = rzOut - 10;
+        const segC = (Math.PI * 2 * Math.hypot(rxC * sa, rzC * ca)) / segs;
+        m.en(ca * rxC, yCampo + hBowl + 2.4, sa * rzC, ry, 0, 0, 1, 1, 1, q => {
+          q.caja(0, 0, 4.5, segC * 1.14, 1.4, 24, techo);
+          q.caja(0, -1.6, -5.5, 1.4, 3.8, 1.4, acero);
+        });
+      }
+    }
+    /* 4 torres luminarias monumentales en las esquinas diagonales */
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      const tx = sx * rxOut * 0.78, tz = sz * rzOut * 0.78;
+      m.cilindro(tx, yCampo, tz, 1.6, 38, 6, acero, 0, 1.0);
+      m.en(tx - sx * 2.2, yCampo + 38.5, tz - sz * 2.2, Math.atan2(-tx, -tz), 0, 0, 1, 1, 1, q => {
+        q.caja(0, 0, 0, 12.5, 5.2, 1.8, acero);
+        q.caja(0, 0, 1.0, 11.4, 4.2, 0.35, '#fff5d6', 0.95);
+      });
+    }
+    return m;
   }
 };
 
