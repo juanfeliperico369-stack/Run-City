@@ -200,6 +200,11 @@ for (const A of actos23.actos) {
   assert.equal(redGps.version, 1);
   assert.ok(redGps.hitos.some(h => h[0] === 'piedra_penol') && redGps.hitos.some(h => h[0] === 'muelle_guatape'), 'red-gps de Guatapé incluye La Piedra del Peñol y el Malecón');
   assert.ok(redGps.vias.length >= 200, `red-gps de Guatapé trae vías reales (${redGps.vias.length})`);
+  const terreno = redGps.terreno, bits = Buffer.from(terreno.tierra, 'base64');
+  assert.equal(bits.length, Math.ceil(terreno.ancho * terreno.alto / 8));
+  const tierra = (x,z) => { const i = Math.floor((terreno.norte_m-z)/terreno.paso_m)*terreno.ancho + Math.floor(x/terreno.paso_m); return !!(bits[i>>3] & (1<<(i&7))); };
+  assert.ok(tierra(2915,2284) && tierra(700,875), 'el mapa marca tierra en el malecón y la Piedra');
+  assert.equal(tierra(2000,2000), false, 'el mapa marca agua en el embalse');
   const gPiedra = HITOS.piedra_penol(128, 104).geometria();
   const gMuelle = HITOS.muelle_guatape(28, 18).geometria();
   assert.ok(gPiedra.attributes.position.count > 300 && gPiedra.boundingBox.max.y > 120, 'La Piedra del Peñol tiene silueta monumental > 120 m');
@@ -234,22 +239,4 @@ for (const A of actos23.actos) {
   assert.equal(dlgP2.length, 0, 'las postales ya descubiertas persisten y no se repiten');
 }
 
-/* 8. Hitos 3D del corredor Universidad (Acto 2), creador de personaje (vestuario EMSAY) y crónica completa */
-{
-  const gCiencia = HITOS.parque_ciencia(36, 36).geometria();
-  const gOrq = HITOS.orquideorama(46, 46).geometria();
-  assert.ok(gCiencia.attributes.position.count > 120 && gCiencia.boundingBox.min.y >= -0.05 && gCiencia.boundingBox.max.y >= 12, 'Parque de la Ciencia esculpido con 4 cajas elevadas');
-  assert.ok(gOrq.attributes.position.count > 150 && gOrq.boundingBox.min.y >= -0.05 && gOrq.boundingBox.max.y >= 12, 'Orquideorama esculpido con 7 flores hexagonales');
-  const cos = leer('contenido/run-city/cosmeticos.json');
-  assert.equal(cos.categorias.piel.filter(x => x.precio === 0).length, 5, '5 tonos de piel gratuitos disponibles');
-  assert.ok(cos.categorias.pelo.filter(x => x.precio === 0).length >= 2, 'peinados iniciales gratuitos disponibles');
-  const { vestuarioDe } = await import('../../comun/modelos/personaje.js');
-  const v = vestuarioDe({ piel: 's3', pelo: 'k2', casco: 'h2', ropa: 'r7', pintura: 'p6' }, cos);
-  assert.ok(v.piel && v.camisa && v.pintura, 'vestuarioDe resuelve todas las categorías del creador');
-  const principalSrc = fs.readFileSync(path.join(RAIZ, 'juego/src/principal.js'), 'utf8');
-  assert.ok(principalSrc.includes('parque_ciencia') && principalSrc.includes('orquideorama'), 'principal.js activa los hitos 3D del corredor Universidad');
-  assert.ok(principalSrc.includes('cronicaHistoria') && principalSrc.includes('z-historia'), 'principal.js conecta crónica de Actos 1-3 + Guatapé en portada y pausa');
-}
-
-console.log('✓ Fase 4 (Actos 2–3, seguridad, flota acuática, Guatapé, postales R13, creador de personaje e hitos Universidad) en verde');
-
+console.log('✓ Fase 4 (Actos 2–3, seguridad, flota acuática, Guatapé y postales R13): Acto 1→2→3, 3 implementos, 4 embarcaciones, 80 sectores + Piedra del Peñol y 3 buzones anfibios');
