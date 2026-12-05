@@ -2,6 +2,43 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 5-dic-2026 · sobre Run City 0.24.0 · Claude B: el relevo del 5‑dic (§ 2 «Claude B»)
+- **El autor:** «Eres Claude B, el segundo de Run City y ayudante de Claude A, el central […] Haz lo del § 2 «Claude B», en orden».
+- **1. La interfaz de lo nuevo, a 412 × 860 y a 860 × 412:**
+  - **qué se revisó**, con toques reales: la portada, el Garaje (el prestigio, el equipo de seguridad, la flota acuática, el repartidor, los compañeros y las estelas), la Historia (los logros y la agenda de los 8 mentores), el HUD con el encargo, el Mapa con sus pestañas (Orbe, Valle de Aburrá y Guatapé), la Pausa y el estudio de postales con sus 4 filtros. El rival habla por `#aviso`, que crece con su texto: no se recorta;
+  - **lo que se encontró y se arregló** (`juego/estilos.css`): en los paneles largos, el título y el ✕ se iban con el contenido al bajar, y había que volver a subir para cerrar (el Garaje y la Historia en las dos orientaciones; el Mapa y la Pausa en horizontal). Ahora el encabezado del panel queda fijo arriba (`.tarjeta.ancha > .cabeza`, `position: sticky`);
+  - **lo que estaba bien:** ningún botón de menos de 44 px, nada fuera de la pantalla ni texto recortado, y sin marcas ajenas ni nombres de IA;
+  - **la lista de lugares del mapa repetía nombres** (`juego/src/gps.js`, `llenar()`): en Orbe II, 90 barrios con solo 33 nombres (la Cordillera de la Bruma 9 veces, porque va partida en 9 sectores), 7 «Pista del Señor Lugares» iguales y 3 «Playa de la Brisa». Ahora los pedazos cercanos de un barrio (a menos de 800 m, en cadena) y los de un lugar (el mismo id sin su `__sector`) van en una sola opción, al pedazo del centro. Los lugares distintos que se llaman igual se distinguen: los lugares por su barrio y los barrios homónimos del valle (tres «El Rosario» a 18,9 km) con un número. Queda así: Orbe II pasa de 90 barrios a 33, el valle de 597 a 519, y no se pierde ningún lugar ni ninguna pista;
+  - **la prueba que lo cuida:** `juego/pruebas/interfaz-nueva.mjs`, en Orbe II, la isla del juego publicado. Corre en `juego.yml` y en la lista del navegador de `juego/pruebas/todo.mjs`. Revisa:
+    - los botones, lo que se sale, lo recortado y las palabras prohibidas;
+    - que el ✕ siga a la vista al bajar hasta el final;
+    - que la barra de postales quepa con cada filtro;
+    - que la lista del mapa no repita un nombre en ninguna pestaña.
+
+    Sin el arreglo del encabezado da 6 hallazgos; con los dos arreglos, 0.
+- **2. Las pruebas honestas de la lancha, la avioneta y el parapente:** `juego/pruebas/agua-y-aire.mjs`, en Orbe II a 412 × 860. Sin teletransportes: la partida empieza en el Kilómetro Cero, se llega con el mapa («🚀 Ir aquí», eligiendo el lugar en la lista por su nombre) y se camina con las teclas en «Avanza solo» (el piloto de las pruebas).
+  - **La lancha:** se va a la Playa de Punta Sal, se camina al mar hasta nadar y 🚤 sube a la lancha. Navega 75 m mar adentro a 13 m/s, a flote (nadando se va a 2,4 m/s), y 🚶 baja al agua.
+  - **La avioneta:** se va a la Terminal del Aeropuerto de Orbe, se camina por su frente hasta que ✈ la ofrece, y al sostener la barra sube 14,5 m gastando combustible.
+  - **El parapente:** 🚶 en el aire lo abre; baja a 1,6 m/s como mucho y aterriza sin golpe.
+  - La parte de la avioneta de `cielo-agua.mjs`, que empezaba la partida en la terminal, se quitó porque esta la cubre entera (y la CI ahorra una carga del juego).
+- **Qué se probó:**
+  - `interfaz-nueva.mjs` en verde (3 min) y `agua-y-aire.mjs` en verde (2 min 38 s);
+  - la lista nueva comprobada con los datos de los tres mundos: 0 nombres repetidos;
+  - `comentarios-tragados` en verde.
+
+  No sube la versión: son arreglos de interfaz y pruebas, y la versión la sube Claude A al publicar.
+- **3. El plano de la F6 · Turno Cero** (`docs/F6-TURNO-CERO.md`, **sin código**):
+  - lo que manda el plan y lo que hay hoy en Turno Cero 5.5.2;
+  - la propuesta:
+    - vive en `motorcity/juegos/turno-cero/`, sobre Motor City 6;
+    - lo común sube al motor;
+    - Manhattan craqueado por tandas en sectores de 250 m, con el valle y Guatapé reutilizados como secundarios;
+    - el canon de la historia, y los juegos de prueba que se quedan y los que salen;
+    - la interfaz, la APK 18+ y lo legal;
+  - las fases F6.0 a F6.5, lo poco conocido de Manhattan que sirve al juego (la cuadrícula girada 29° y el *Manhattanhenge*) y **8 preguntas para el autor**. No se programa nada hasta que responda.
+- **Qué falta:** las respuestas del autor a las preguntas de la F6, y la tarea 4: revisar lo de Eón y Gemini. A esta hora no hay PR abiertos de ellos.
+- **Firma:** — Claude B
+
 ## 5-dic-2026 · Run City 0.24.0 «Todo en orden» · Claude A: todo nivelado, la optimización de Orbe II y el trabajo nuevo
 - **El autor:** «toma el mando absoluto, mira todo lo nuevo, pruébalo, corrígelo y mejóralo; optimiza y pule; al final quiero todo nivelado y en orden». Y luego: «prepara lo nuevo para que trabajes tú y Claude B».
 - **Qué cambió:**

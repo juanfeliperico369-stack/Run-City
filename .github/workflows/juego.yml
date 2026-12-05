@@ -50,6 +50,10 @@ jobs:
         run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/cable.mjs capturas
       - name: "El paseo en Metro (2‑dic): de Parque Berrío a San Antonio en el tren por el viaducto, con su Crédito"
         run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/metro.mjs capturas
+      - name: "La interfaz de lo nuevo (5‑dic) a 412 × 860 y 860 × 412: botones de 44 px, nada recortado, el ✕ a la vista y el estudio de postales"
+        run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/interfaz-nueva.mjs
+      - name: "La lancha, la avioneta y el parapente (5‑dic), honestos: con el mapa y caminando con las teclas, sin teletransportes"
+        run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/agua-y-aire.mjs capturas
       - uses: actions/upload-artifact@v4
         if: always()
         with:
