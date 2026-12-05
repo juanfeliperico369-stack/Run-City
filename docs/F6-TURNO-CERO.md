@@ -1,13 +1,16 @@
 # F6 · Turno Cero sobre Motor City 6 · el plano de la fase
 
-> **Estado:** propuesta de Claude B (5‑dic‑2026), **sin código**. El relevo del 5‑dic pide abrir la F6 y consultarla con el autor antes de escribir código.
-> **Lo que respondió el autor el 5‑dic** (§ 7):
+> **Estado:** plano de Claude B (5‑dic‑2026), sin código todavía. El relevo del 5‑dic pedía abrir la F6 y consultarla con el autor antes de escribir código. **El autor respondió las 8 preguntas el mismo día** (§ 7):
 > - **la historia se reescribe;**
 > - a lo secundario **se llega de las dos maneras** (por carretera y con viaje rápido);
 > - de los juegos de prueba **solo se quedan las Carreras** (y el Laboratorio, escondido para las pruebas);
-> - los edificios famosos con marca llevan **nombres inventados**.
+> - los edificios famosos con marca llevan **nombres inventados**;
+> - el juego **vive en motorcity** (`motorcity/juegos/turno-cero/`);
+> - **lo común sube al motor** (`motor-v6`), para que Run City y Turno Cero lo compartan;
+> - la APK tiene un **tope de 60 MB**, y lo demás se descarga aparte, por partes;
+> - **lo 18+ se queda como está.**
 >
-> Faltan las preguntas 1, 2, 6 y 8. Hasta que las responda, nada de esto se programa.
+> Con eso, la F6 puede empezar por la F6.0, la base (§ 5).
 > **Fuentes:**
 > - `docs/PLAN-RUN-CITY.md` (R8, R11, R14 y la tabla de fases);
 > - `docs/planos/turno-cero.md` (la ingeniería inversa de Turno Cero 5.5.2);
@@ -50,14 +53,14 @@ Turno Cero se rehace desde cero sobre **Motor City 6**, con **Manhattan como lug
 
 ## 4. Lo que se propone
 ### 4.1 Dónde vive y con qué motor
-- **El juego:** en `motorcity/juegos/turno-cero/`, sobre `motorcity/motor-v6`. Turno Cero 5.5.2 queda tal cual hasta que el nuevo lo iguale, y después se retira (**pregunta 1**).
+- **El juego:** en `motorcity/juegos/turno-cero/`, sobre `motorcity/motor-v6`. Turno Cero 5.5.2 queda tal cual hasta que el nuevo lo iguale, y después se retira (lo decidió el autor: **en motorcity**).
 - **Lo común sube al motor antes de empezar.** Turno Cero necesita varias cosas que hoy viven en el juego de Run City (`Run-City/juego/src`):
   - el mundo por sectores del formato 2 y su liberación por distancia;
   - el GPS con «🚀 Ir aquí»;
   - la vida de la ciudad y el tráfico principal;
   - el jugador con sus vehículos (bajarse y subirse, la lancha y la avioneta).
 
-  La propuesta es subir esas piezas a `motor-v6/src` y que Run City y Turno Cero las traigan con `traer-motor.mjs`: un motor, no una copia por juego (R8). Ese paso cambia Run City, así que se hace con Claude A y con las pruebas de Run City en verde (**pregunta 2**).
+  La propuesta es subir esas piezas a `motor-v6/src` y que Run City y Turno Cero las traigan con `traer-motor.mjs`: un motor, no una copia por juego (R8). Ese paso cambia Run City, así que se hace con Claude A y con las pruebas de Run City en verde (lo decidió el autor: **sí, sube al motor**).
 
 ### 4.2 El mundo: Manhattan primero
 - **Manhattan con todo el detalle**, craqueado de datos abiertos (OSM y Overture, más el relieve) con la tubería del valle (`mundo/tuberia/valle/craquear.py` y `rellenar.py`), en sectores de 250 m del formato 2. Se craquea por tandas:
@@ -65,7 +68,7 @@ Turno Cero se rehace desde cero sobre **Motor City 6**, con **Manhattan como lug
   2. el Lower East Side y el East River (el acto II);
   3. Midtown;
   4. el norte, hasta el puente George Washington.
-- **El peso:** son unos 59 km² de tierra, cerca de 950 sectores. Si se parecen a los del valle (unos 40 KB cada uno), serían de 40 a 95 MB sin comprimir. Se mide con la primera tanda antes de seguir: el peso de la APK es la **pregunta 6**.
+- **El peso:** son unos 59 km² de tierra, cerca de 950 sectores. Si se parecen a los del valle (unos 40 KB cada uno), serían de 40 a 95 MB sin comprimir. Se mide con la primera tanda antes de seguir. **Lo decidió el autor:** la APK tiene un tope de 60 MB, y lo que no quepa se descarga dentro del juego, por partes, como el valle rural.
 - **Lo secundario:** el valle y Guatapé se reutilizan de Run City (los mismos datos, como paquete bajo demanda) y no se craquean otra vez.
 - **Cómo se llega** (lo decidió el autor: **las dos cosas**):
   - las carreteras largas «en medio de la nada», generadas, para quien quiera manejar;
@@ -98,7 +101,7 @@ Lo decidió el autor (pregunta 5):
   - el aviso 18+ al entrar y la opción de suavizar el lenguaje;
   - ningún nombre de IA a la vista.
 - **Las pruebas:** honestas, como las de Run City: sin teletransportes, esperando por estado, con toques y teclas reales, y con un presupuesto de llamadas de dibujo y de memoria por zona.
-- **La APK:** propia y con clasificación para adultos en la tienda; nunca se mezcla con las de familia.
+- **La APK:** propia, con clasificación para adultos en la tienda y un tope de 60 MB; nunca se mezcla con las de familia. **Lo 18+ se queda como está** (lo decidió el autor): las armas, las persecuciones y el lenguaje fuerte, con la opción de suavizarlo.
 
 ### 4.6 Lo legal
 - Las calles, los barrios, los puentes y los parques son reales.
@@ -109,7 +112,7 @@ Lo decidió el autor (pregunta 5):
 
 | Fase | Qué se entrega |
 |---|---|
-| **F6.0 · La base** | Las respuestas del autor; la carpeta, la CI y `traer-motor`; lo común subido al motor con Run City en verde; el aviso 18+ |
+| **F6.0 · La base** | Las respuestas del autor (✅ las 8, el 5‑dic); la carpeta, la CI y `traer-motor`; lo común subido al motor con Run City en verde; el aviso 18+ |
 | **F6.1 · Manhattan I** | La primera tanda craqueada (el Bajo Manhattan, Chelsea y Gansevoort), con su peso medido; manejar, caminar, el tráfico y la cámara única. **Muestra al autor** |
 | **F6.2 · Manhattan II** | Manhattan entero por tandas, los puentes como puertas, la búsqueda y la persecución |
 | **F6.3 · La historia I** | El guion nuevo, aprobado por el autor, y su primera parte en Manhattan, con el sigilo y los artefactos que conserve |
@@ -135,16 +138,16 @@ Al final de cada fase, como en las demás: web y APK, muestra al autor y lo apre
   - **Las Carreras:** las avenidas largas y rectas, con calles transversales cada 80 m, sirven para los *sprints*. Como la isla es casi plana (su punto natural más alto apenas pasa de 80 m), las carreras no dependen de las cuestas.
 
 ## 7. Las preguntas para el autor (antes de escribir código) y lo que respondió el 5‑dic
-1. **¿Dónde vive Turno Cero 6?** En `motorcity/juegos/turno-cero/`, como dice el plano (recomendado), o en un repositorio propio como Run-City.
-2. **¿Lo común sube al motor?** El mundo por sectores, el GPS, la vida, el tráfico y los vehículos pasarían de Run City a `motor-v6`, para que los dos juegos los compartan (recomendado: es el motor único).
+1. **¿Dónde vive Turno Cero 6?** ✅ **En motorcity,** en `motorcity/juegos/turno-cero/`.
+2. **¿Lo común sube al motor?** ✅ **Sí:** el mundo por sectores, el GPS, la vida, el tráfico y los vehículos pasan de Run City a `motor-v6`, y los dos juegos los comparten.
 3. **¿Cómo se llega a lo secundario?** ✅ **Las dos cosas:** las carreteras largas y el viaje rápido.
 4. **¿La historia se conserva?** ✅ **Se reescribe,** con un guion que el autor aprueba antes.
 5. **¿Qué juegos de prueba se quedan?** ✅ **Solo las Carreras** (y el Laboratorio, escondido). Salen las retro, Extremo, Mandados, EnCicla, el Metro y Run en la ciclovía.
-6. **¿Cuánto puede pesar la APK?** Manhattan entero, más lo secundario bajo demanda. Va de la mano de la pregunta de Claude A sobre el tope de 60 MB.
+6. **¿Cuánto puede pesar la APK?** ✅ **Un tope de 60 MB,** y lo demás se descarga aparte, por partes, dentro del juego.
 7. **¿Los edificios famosos con marca registrada** llevan nombres inventados o se buscan licencias? ✅ **Nombres inventados.**
-8. **¿Algún cambio en lo 18+?** Las armas, las persecuciones, el lenguaje fuerte (que se puede suavizar) y la clasificación para adultos en la tienda.
+8. **¿Algún cambio en lo 18+?** ✅ **Se queda como está:** las armas, las persecuciones, el lenguaje fuerte (que se puede suavizar) y la clasificación para adultos en la tienda.
 
-## 8. Quién hace qué (propuesta, cuando el autor responda)
+## 8. Quién hace qué (con las respuestas del autor)
 - **Claude A:** las decisiones, la integración y la base. También subir lo común al motor (F6.0), con Claude B.
 - **Claude B:** el craqueo de Manhattan por tandas, las pruebas honestas y, con el guion aprobado, la historia en el juego.
 - **Eón (ChatGPT):** el tráfico de un solo sentido, la persecución, la física y los diagnósticos.

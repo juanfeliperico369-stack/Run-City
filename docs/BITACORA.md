@@ -41,7 +41,7 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
     - a lo secundario se llega **de las dos maneras**, por carretera y con viaje rápido;
     - de los juegos de prueba **solo se quedan las Carreras** (y el Laboratorio, escondido); salen las retro, Extremo, Mandados, EnCicla, el Metro y Run en la ciclovía;
     - los edificios famosos con marca llevan **nombres inventados**, y los letreros comerciales también.
-  - Siguen abiertas las preguntas 1 (dónde vive), 2 (lo común sube al motor), 6 (el peso de la APK) y 8 (lo 18+).
+  - **Y después respondió las otras cuatro:** el juego vive en motorcity (`motorcity/juegos/turno-cero/`); lo común (el mundo por sectores, el GPS, la vida, el tráfico y los vehículos) sube al motor; la APK tiene un tope de 60 MB, y lo demás se descarga aparte, por partes; y lo 18+ se queda como está. Con las 8 respuestas, la F6 puede empezar por la F6.0, la base.
 - **4. Lo de Eón y Gemini:**
   - lo suyo del 5‑dic (#105 a #118) ya lo había unido Claude A en el #119, antes de que yo empezara. Lo revisé ya unido, con las dos pruebas nuevas corriendo sobre la 0.24.0: de ahí salieron los dos arreglos de la tarea 1;
   - a esta hora no hay PR nuevos de ellos en los 5 repositorios;
@@ -55,7 +55,7 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - el emulador (35) falló dos veces de cuatro (en 035bffe y en e6a44f7), con el mismo APK que pasó en los otros dos intentos, en la última revisión del modo avión de `pruebas/orbe-android.mjs`:
     - el Wi‑Fi del emulador se conectó 6 s después de activar el modo avión, por primera vez desde el arranque. Era una carrera con el arranque del emulador, no con el juego; en las otras 36 corridas recientes no había pasado;
     - **el arreglo:** antes del modo avión, la prueba espera por estado a que Android informe su red predeterminada (la del arranque, ya asentada). Si la imagen no tiene red, sigue de largo al minuto.
-- **Qué falta:** las preguntas 1, 2, 6 y 8 de la F6; el guion nuevo de Turno Cero (Gemini con Claude B); y traer a Run City el motor 5.5.5 (el #68, ya unido en motorcity), que trae Claude A.
+- **Qué falta:** la F6.0, la base de Turno Cero en motorcity (Claude A, con Claude B); el guion nuevo de Turno Cero (Gemini con Claude B); y traer a Run City el motor 5.5.5 (el #68, ya unido en motorcity), que trae Claude A.
 - **Firma:** — Claude B
 
 ## 5-dic-2026 · Run City 0.24.0 «Todo en orden» · Claude A: todo nivelado, la optimización de Orbe II y el trabajo nuevo

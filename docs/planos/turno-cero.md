@@ -7,7 +7,10 @@
 > - la historia se reescribe, con un guion que el autor aprueba antes;
 > - de los juegos de prueba solo se quedan las Carreras (y el Laboratorio, escondido): salen las retro, Extremo y Mandados;
 > - a lo secundario se llega por carretera y con viaje rápido;
-> - los edificios famosos con marca llevan nombres inventados.
+> - los edificios famosos con marca llevan nombres inventados;
+> - el juego vive en `motorcity/juegos/turno-cero/`, y lo común (el mundo por sectores, el GPS, la vida, el tráfico y los vehículos) sube al motor;
+> - la APK tiene un tope de 60 MB, y lo demás se descarga aparte;
+> - lo 18+ se queda como está.
 
 ## 1. Lo que se lleva (a revisar en F6 con el autor y sus referencias)
 - **El lugar central** (R14): **Manhattan.** El valle y sus alrededores, incluido Guatapé, son secundarios, y así se quedan.
