@@ -112,6 +112,7 @@ export class Ambiente {
     const cam = this.camara;
     if (cam) { this.estrellas.position.copy(cam.position); this.luna.position.set(cam.position.x + this.dir.x * 820, cam.position.y + this.dir.y * 820, cam.position.z - this.dir.z * 820); this.luna.lookAt(cam.position); }
     this.estrellas.material.opacity = Math.max(0, noche - this.nubes * 0.8) * 0.9;
+    this.estrellas.visible = this.estrellas.material.opacity > 0.01;   // de día no se dibujan (una llamada de dibujo menos)
     this.luna.material.opacity = arriba ? 0 : Math.max(0, noche - this.nubes * 0.6);
     /* las luces de verdad: los faroles cercanos y la farola del vehículo */
     if (this.faroles.length && p) {
