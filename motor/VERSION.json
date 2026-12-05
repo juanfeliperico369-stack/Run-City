@@ -1,7 +1,7 @@
 {
  "motor": "Motor City 6 (motor-v6)",
- "commit": "32c5216",
- "traido": "2026-12-05T05:56:25.370Z",
+ "commit": "03528fb",
+ "traido": "2026-12-05T09:07:09.096Z",
  "three": "0.170.0",
  "archivos": {
   "src/camara.js": "b74e988055a1f0905e135fdd93934c7b1fb0345172c0163157ff9880a3a06e38",
@@ -24,7 +24,8 @@
   "src/fisica/recorrido.js": "9f7c3dffcca0062a61e1761a263bf67eed622c441c6b4e6c7989c36bfe7e1493",
   "src/fisica/red-trafico.js": "c1edeb5ddd8840772e7f60fd19084579135bf9dc418a64972b8870e1edef2fca",
   "src/fisica/rutas-viales.js": "ea618c3704d2b088e0ecf2d710b5fcaf0dde5b6710ec9daa1dbecd661840345e",
-  "src/fisica/trafico.js": "db294544523efe7edda37efdccf9fd0b880d534df76940d3a7b3e0434404d57e",
+  "src/fisica/trafico.js": "595e116e849103a6be62c30c813b4491dfa6d6556cd471b6f08bd8f7158ff800",
+  "src/fisica/trayectoria-vial.js": "7c38a6fc4e8d919f4269fedcfde1e1fb9ba4ca77c34de7216202a950723a389c",
   "src/main.js": "72a5aeeb81f3655d02ccd29865bce7e65f9ffd94478d9e05d32da8f7e5eb6ab8",
   "src/mundo.js": "83105fdbbc4a6c01c50c0956a6641f20cc3d6aacb432dfd4733229fa900fe3d4",
   "src/mundo/ambiente.js": "edacc554f3452d76fd6a50a3d9a43cfb590445456b51172264f9ae95bdd88d90",

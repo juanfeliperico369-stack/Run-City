@@ -1,4 +1,5 @@
 /* Motor City: seguimiento vial, coordenadas SI. Sin cruces automáticos. */
+import { puntoEnTrayectoria } from './trayectoria-vial.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function crearCarrilesViales(sectores){
  const nodos=new Map(),tramos=new Map(),carriles=new Map();
@@ -21,6 +22,12 @@ export function crearCarrilesViales(sectores){
 export function muestraVial(c,s){
  if(!Number.isFinite(s)||s<0||s>c.largo)throw RangeError('Distancia vial inválida');
  const u=c.sentido===1?s:c.largo-s,t=clamp(Math.min(u,c.largo-u)/c.transicion_m,0,1),off=c.offset_m*t;
+ if(c.trayectoria){
+  if(Math.abs(c.trayectoria.largo-c.largo)>1e-6)throw RangeError('Longitud de trayectoria incompatible');
+  const muestra=v=>{const q=clamp(v,0,c.largo),f=clamp(Math.min(q,c.largo-q)/c.transicion_m,0,1);return puntoEnTrayectoria(c.trayectoria,q,c.offset_m*f);};
+  const p=muestra(u),d=Math.min(.05,c.largo/1000),a=muestra(u-d),b=muestra(u+d);
+  return {x:p.x,z:p.z,y:c.y0+(c.y1-c.y0)*u/c.largo+.035,rumbo:Math.atan2((b.x-a.x)*c.sentido,(b.z-a.z)*c.sentido),nivel:c.nivel};
+ }
  const deriv=u<c.transicion_m?c.offset_m/c.transicion_m:u>c.largo-c.transicion_m?-c.offset_m/c.transicion_m:0;
  return {x:c.x+c.dx*u-c.dz*off,z:c.z+c.dz*u+c.dx*off,y:c.y0+(c.y1-c.y0)*u/c.largo+.035,rumbo:Math.atan2((c.dx-c.dz*deriv)*c.sentido,(c.dz+c.dx*deriv)*c.sentido),nivel:c.nivel};
 }
