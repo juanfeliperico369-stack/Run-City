@@ -340,15 +340,39 @@ export const CIUDAD = {
     pato(0.5, 1, wt); pato(-0.15, 0.55, yl); pato(-0.7, 0.55, yl); return m;
   },
   pajaro() { const m = new Malla(), b = '#3a3f4a'; m.caja(0, 0, 0, 0.12, 0.1, 0.38, b); m.ico(0, 0.05, -0.22, 0.07, b); m.caja(0, 0.04, -0.3, 0.03, 0.03, 0.07, '#ffb02e'); m.caja(0, 0.02, 0.24, 0.16, 0.02, 0.12, b); for (const sx of [-1, 1]) m.tri([0, 0.02, -0.1], [sx * 0.5, 0.04, 0.06], [0, 0.02, 0.12], '#2d323c'); return m; },
-  mascota(k = 'm1', col = '#c9935e') {
+  mascota(k = 'm1', col = '#c9935e', acento = null) {
     const m = new Malla(), c = col, w = '#f4f1e6';
-    if (k === 'm1') {
+    if (k === 'm1' || k === 'mascota_perrito') {
+      const collar = acento || (k === 'mascota_perrito' ? '#e76f51' : '#c0191c');
       m.caja(0, 0.42, 0, 0.26, 0.24, 0.55, c); m.caja(0, 0.58, -0.36, 0.2, 0.2, 0.24, c); m.caja(0, 0.53, -0.5, 0.12, 0.09, 0.1, w); m.caja(0, 0.56, -0.56, 0.06, 0.05, 0.03, DK);
-      for (const sx of [-1, 1]) { m.caja(sx * 0.11, 0.66, -0.3, 0.05, 0.16, 0.09, '#7a4f2a'); m.caja(sx * 0.06, 0.62, -0.48, 0.03, 0.03, 0.02, DK); for (const z of [-0.18, 0.18]) m.caja(sx * 0.09, 0.15, z, 0.07, 0.3, 0.07, c); }
-      m.caja(0, 0.5, -0.12, 0.27, 0.05, 0.06, '#c0191c');
-    } else if (k === 'm2') {
+      for (const sx of [-1, 1]) { m.caja(sx * 0.11, 0.66, -0.3, 0.05, 0.16, 0.09, k === 'mascota_perrito' ? '#5b4636' : '#7a4f2a'); m.caja(sx * 0.06, 0.62, -0.48, 0.03, 0.03, 0.02, DK); for (const z of [-0.18, 0.18]) m.caja(sx * 0.09, 0.15, z, 0.07, 0.3, 0.07, c); }
+      m.caja(0, 0.5, -0.12, 0.27, 0.05, 0.06, collar);
+      if (k === 'mascota_perrito') m.tri([-0.1, 0.48, -0.16], [0.1, 0.48, -0.16], [0, 0.32, -0.22], collar);
+    } else if (k === 'm2' || k === 'mascota_gatico') {
       m.caja(0, 0.32, 0, 0.2, 0.2, 0.46, c); m.ico(0, 0.48, -0.3, 0.13, c);
-      for (const sx of [-1, 1]) { m.en(sx * 0.07, 0.6, -0.3, 0, 0, sx * -0.2, 1, 1, 1, q => q.cilindro(0, 0, 0, 0.05, 0.11, 4, c, 0, 0)); m.caja(sx * 0.05, 0.5, -0.42, 0.035, 0.03, 0.02, '#ffd23a', 1); for (const z of [-0.15, 0.15]) m.caja(sx * 0.07, 0.12, z, 0.05, 0.24, 0.05, c); }
+      for (const sx of [-1, 1]) { m.en(sx * 0.07, 0.6, -0.3, 0, 0, sx * -0.2, 1, 1, 1, q => q.cilindro(0, 0, 0, 0.05, 0.11, 4, c, 0, 0)); m.caja(sx * 0.05, 0.5, -0.42, 0.035, 0.03, 0.02, '#ffd23a', 1); for (const z of [-0.15, 0.15]) m.caja(sx * 0.07, 0.12, z, 0.05, 0.24, 0.05, k === 'mascota_gatico' ? '#faf6ee' : c); }
+      if (k === 'mascota_gatico') { m.caja(0, 0.31, -0.24, 0.15, 0.15, 0.04, '#faf6ee'); m.caja(0, 0.4, -0.16, 0.22, 0.04, 0.05, acento || '#0e6378'); }
+    } else if (k === 'mascota_paloma') {
+      const ala = acento || '#6f767d';
+      m.en(0, 0, 0, 0, 0, 0, 1.0, 0.85, 1.45, q => q.ico(0, 0, 0, 0.14, c));
+      m.ico(0, 0.15, -0.14, 0.085, c); m.caja(0, 0.13, -0.24, 0.04, 0.04, 0.07, '#ffd166', 0.3);
+      m.caja(0, 0.03, 0.22, 0.16, 0.025, 0.14, ala);
+      for (const sx of [-1, 1]) {
+        const a = [0, 0.04, -0.1], b = [sx * 0.44, 0.12, 0.04], d = [0, 0.04, 0.12];
+        m.tri(a, b, d, ala); m.tri(a, d, b, ala);
+        m.caja(sx * 0.04, 0.17, -0.2, 0.02, 0.02, 0.015, DK);
+      }
+    } else if (k === 'mascota_mariposa') {
+      const borde = acento || '#f4a261';
+      m.caja(0, 0, 0, 0.045, 0.05, 0.34, '#1a212b');
+      m.ico(0, 0.02, -0.19, 0.038, '#1a212b');
+      for (const sx of [-1, 1]) {
+        const a1 = [0, 0.02, -0.12], b1 = [sx * 0.44, 0.18, -0.18], c1 = [sx * 0.36, 0.1, 0.06];
+        const a2 = [0, 0.02, -0.02], b2 = [sx * 0.36, 0.1, 0.06], c2 = [sx * 0.26, 0.04, 0.22];
+        m.tri(a1, b1, c1, c, 0.35); m.tri(a1, c1, b1, c, 0.35);
+        m.tri(a2, b2, c2, borde, 0.35); m.tri(a2, c2, b2, borde, 0.35);
+        m.caja(sx * 0.03, 0.06, -0.25, 0.015, 0.015, 0.1, '#1a212b');
+      }
     } else {
       m.ico(0, 0, 0, 0.13, c, 0, 1.3); m.ico(0, 0.17, -0.06, 0.09, c); m.caja(0, 0.15, -0.16, 0.04, 0.05, 0.06, '#ffc23a'); m.caja(0, -0.2, 0.12, 0.07, 0.04, 0.22, '#c0191c'); for (const sx of [-1, 1]) m.caja(sx * 0.04, 0.2, -0.13, 0.025, 0.025, 0.01, DK);
     }
