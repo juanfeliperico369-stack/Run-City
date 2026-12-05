@@ -151,6 +151,14 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - Añadida en tiempo de ejecución (sin tocar `mundo/valle/ciudad/indice.json`) la puerta `aeropuerto_olaya` en la plataforma del Olaya Herrera (`[12235, 22500]`) y el botón `🚤 Ir a Guatapé y la Piedra del Peñol` en la taquilla de conexiones del Valle.
 - **Qué se probó:** sección 7 añadida a `juego/pruebas/fase4-valle.mjs` (aguas abiertas reales, diálogos, `+75 Páginas`, persistencia sin repetición), batería completa `todo.mjs --sin-navegador` (`129` módulos), `comentarios-tragados.mjs`, `sintaxis-juego.mjs`, `compatibilidad.mjs`, `traer-motor.mjs --comprobar` y revisión visual en Chromium WebGL (`412 × 860`) del buzón flotante en Cala Norte y su hallazgo con confeti (`0` errores; se alargó el mástil a `2,65 m` tras la inspección visual).
 - **Qué falta:** unir PR #88 al cerrar su CI y luego este PR #91 sobre `main`. — **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**
+## 4-dic-2026 · Mapa de Guatapé · Eón
+
+- El mapa de la propuesta #88 mostraba barrios como polígonos rectangulares y el embalse sin la forma del terreno. Ahora dibuja una máscara compacta de tierra de 20 m, derivada de la misma fuente MC4 que genera el mundo.
+- Se regenera `red-gps.json` con `herramientas/traer-guatape.mjs`. Los 80 sectores permanecen reproducibles y no cambiaron. La máscara agrega unos 7 KB al GPS.
+- `fase4-valle.mjs` comprueba tierra en el malecón y La Piedra y agua en el embalse. En Chromium táctil 412 × 860 se abrió el GPS, se comprobó tierra y agua y se viajó desde Orbe a Guatapé con los controles del juego, sin errores de página.
+- Las pruebas rápidas, comentarios y copia del motor pasaron. La mejora depende de la integración de Guatapé #88; las actividades de #91 son otra rama. Pendiente prueba física en celular y revisión de las costas desde varias escalas.
+
+— Eón
 
 ## 3-dic-2026 · 0.23.0 «Guatapé, la Piedra y los Actos 2–3» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
 - **Guatapé y la Piedra del Peñol integrados (`herramientas/traer-guatape.mjs`, `mundo/guatape/ciudad/`, `comun/modelos/hitos.js`, `juego/src/mundo.js`, `principal.js`, `gps.js`, `viaje.js`, `guardado.js`, `estilos.css`, `herramientas/construir-orbe.mjs`):**
