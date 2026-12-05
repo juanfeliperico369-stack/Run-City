@@ -80,17 +80,20 @@ export function pasoProtegidoJugador(sim,dt,jugador,opciones={}){
  const libreAnterior=opciones.libre??(()=>true);
  return sim.paso(dt,{...opciones,libre:(n,a,entrada,salida)=>{
    if(!libreAnterior(n,a,entrada,salida))return false;
-   // Revisar el recorrido por el cruce antes de reservarlo. Se muestrea la
-   // transición para respetar la curva, el ancho del carro y las alturas.
-   const trayectos=[[entrada,sim._parada(entrada,a),entrada.largo],
-     [salida,0,sim._salida(salida,a)]];
-   for(const [c,inicio,fin] of trayectos){
-     const pasos=Math.max(1,Math.ceil((fin-inicio)/.5));
-     let anterior=cuerpoVehiculo({...a,...muestraVial(c,inicio)});
-     if(choqueRelativo(anterior,anterior,jugador,jugador))return false;
-     for(let i=1;i<=pasos;i++){
+   /* Revisar el recorrido por el cruce antes de reservarlo: desde donde va el carro (o desde su línea de parada, si no ha
+      llegado) hasta que sale del cruce, en tramos de 0,5 m para respetar la curva, el giro en el nodo, el ancho del carro y las
+      alturas. Solo cuenta lo que lo acercaría al jugador (el barrido de choqueRelativo): un jugador pegado a su defensa de atrás
+      o a un lado, del que el carro se aleja, no lo detiene.
+      (5‑dic) Antes se revisaba el carro quieto en su línea de parada, y desde ella aunque ya la hubiera pasado. Así, si el jugador
+      lo empujaba por detrás, el carro le cedía el paso para siempre, y el jugador, detrás, tampoco podía avanzar. Así se quedaba
+      el piloto de Orbe II en el recorrido largo. */
+   let anterior=null;
+   for(const [c,inicio,fin] of [[entrada,Math.max(sim._parada(entrada,a),a.s),entrada.largo],[salida,0,sim._salida(salida,a)]]){
+     if(!(fin>inicio))continue;
+     const pasos=Math.ceil((fin-inicio)/.5);
+     for(let i=0;i<=pasos;i++){
        const siguiente=cuerpoVehiculo({...a,...muestraVial(c,inicio+(fin-inicio)*i/pasos)});
-       if(choqueRelativo(anterior,siguiente,jugador,jugador))return false;
+       if(anterior&&choqueRelativo(anterior,siguiente,jugador,jugador))return false;
        anterior=siguiente;
      }
    }

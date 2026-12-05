@@ -241,7 +241,7 @@ El contenido se pasa a JSON. El código no se copia: se rehace limpio sobre Moto
 | **F3 · El valle I: la llegada** | lo aprendido en Orbe, llevado al valle. **El aeropuerto de Rionegro y la bajada por Las Palmas.** El craqueo (§ 13) de las primeras zonas por donde llega el personaje (Las Palmas y el Centro). El Señor Lugares, Las Bicis, El Transporte Público y las 3 monedas. El acto 1. Los viajes de ida y vuelta a Orbe. |
 | **F4 · El valle II: todo el valle** | las 12 zonas y lo genérico de Barbosa a Caldas, libre; los actos 2 y 3. **Guatapé**, con sus vehículos acuáticos, y el Olaya Herrera. |
 | **F5 · EnCicla y El Metro** | las dos APK derivadas, hechas con lo aprendido |
-| **F6 · Turno Cero** | reconstruido sobre Motor City 6, con sus juegos de prueba adaptados, según sus referencias. **Manhattan es su lugar central;** el valle y sus alrededores son secundarios (R14). |
+| **F6 · Turno Cero** | reconstruido sobre Motor City 6, con sus juegos de prueba adaptados, según sus referencias. **Manhattan es su lugar central;** el valle y sus alrededores son secundarios (R14). El plano de la fase y lo que decidió el autor el 5‑dic: `docs/F6-TURNO-CERO.md`. |
 | **F7 · Pulir y publicar** | pruebas con personas, accesibilidad, tiendas y registro en la DNDA. Los *easter eggs* de Guatapé, para la secuela. |
 
 **Al final de cada fase:** web y APK para probar en el celular, una muestra al autor y lo aprendido anotado en la bitácora antes de pasar a la siguiente.
