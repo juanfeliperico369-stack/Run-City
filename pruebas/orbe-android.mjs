@@ -35,7 +35,12 @@ async function cambiarAvion(activar, api) {
       assert.equal(shell('id','-u'),'0','La imagen API antigua debe permitir adb root');
     }
     shell('settings','put','global','airplane_mode_on',activar?'1':'0');
-    shell('am','broadcast','-a','android.intent.action.AIRPLANE_MODE','--ez','state',activar?'true':'false');
+    // (5-dic) `am broadcast` espera a que cada receptor procese el aviso, y en la imagen 24, con la radio y el Wi-Fi volviendo,
+    // pasó de los 30 s del adb y la prueba falló al devolver el modo avión, con el juego ya probado. Se le dan 2 minutos y se
+    // anota si tarda: un aviso que no llega en ese tiempo sí es un fallo
+    const t0 = Date.now();
+    adb(['shell','am','broadcast','-a','android.intent.action.AIRPLANE_MODE','--ez','state',activar?'true':'false'], { timeout: 120000 });
+    if (Date.now() - t0 > 10000) console.log(`API ${api}: el aviso del modo avión tardó ${Math.round((Date.now() - t0) / 1000)} s`);
   }
   const limite = Date.now() + 10000;
   while (estado() !== (activar ? '1' : '0')) {

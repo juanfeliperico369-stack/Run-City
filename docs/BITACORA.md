@@ -109,7 +109,37 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - el emulador (35) falló dos veces de cuatro (en 035bffe y en e6a44f7), con el mismo APK que pasó en los otros dos intentos, en la última revisión del modo avión de `pruebas/orbe-android.mjs`:
     - el Wi‑Fi del emulador se conectó 6 s después de activar el modo avión, por primera vez desde el arranque. Era una carrera con el arranque del emulador, no con el juego; en las otras 36 corridas recientes no había pasado;
     - **el arreglo:** antes del modo avión, la prueba espera por estado a que Android informe su red predeterminada (la del arranque, ya asentada). Si la imagen no tiene red, sigue de largo al minuto.
-- **Qué falta:** la F6.0, la base de Turno Cero en motorcity (Claude A, con Claude B); el guion nuevo de Turno Cero (Gemini con Claude B); y ver la CI del #120 con el motor 5.5.5 y el arreglo del emulador.
+- **6. El emulador (24) del #120 falló en la limpieza**, cuando el juego ya estaba probado («aviso offline aprobado»):
+  - al devolver el modo avión, `am broadcast AIRPLANE_MODE` espera a cada receptor, y en la imagen 24 pasó de los 30 s del adb (`spawnSync adb ETIMEDOUT`);
+  - **el arreglo** (`pruebas/orbe-android.mjs`): ese aviso tiene ahora 2 minutos, y la prueba anota cuánto tardó si pasa de 10 s. Si no llega en ese tiempo, sigue siendo un fallo: no se traga nada.
+- **7. La F6.1 · Manhattan I: la tanda 1 craqueada.** Lo eligió el autor. Va en motorcity, en el **#69**, y lo une Claude A.
+  - **La tubería** (`motorcity/juegos/turno-cero/tuberia/craquear_manhattan.py`):
+    - toma Overture 2026‑11‑18.0 y el 3DEP;
+    - reutiliza por importación el craqueo del valle (la red, la soberanía de las calles y el relieve de cada sector);
+    - le suma lo de Manhattan: las calles de una vía, los puentes con su rampa, los edificios por partes, 12 hitos con nombre inventado y su dato, el Memorial del 11 de Septiembre con `respeto`, los parques y los barrios.
+  - **El peso exacto: 5,3 MB sin comprimir y 1,3 MB comprimido**, en 271 sectores; el más grande pesa 54 KB.
+    - La estimación decía 11 y 2 porque contaba hasta el East River, con los andenes y los cruces.
+    - El § 4.2 del plano de la F6 ya lo dice.
+  - **Qué se probó:**
+    - `mundo/tuberia/orbe.py` valida los 271 sectores;
+    - dos corridas dan los mismos bytes;
+    - en el cargador de Run City, con un servidor de prueba que lo hace pasar por Guatapé, carga sin errores y el repartidor queda de pie en Whitehall.
+  - **Lo que se arregló en el camino:**
+    - el 3DEP traía estructuras sin limpiar (un píxel de 76 m y manchas de 44 y 33 m), que ahora se quitan con una mediana de unos 120 m;
+    - un edificio de 374 m tenía un solo piso en los datos: si los datos se contradicen, mandan los pisos;
+    - el Mercado de la Galletera no tiene nombre en OpenStreetMap, así que se ubica por su dirección.
+  - **Lo que debe entender el cargador de la F6.0** está en el `LEEME.md` de los datos:
+    - el índice es de `tipo: 'ciudad'`, denso como el valle y con el agua de Guatapé;
+    - el plano del agua se mide con `limites`;
+    - las calles de una vía traen `sentido`.
+  - **Lo poco conocido:**
+    - en el sur de la isla, el 87 % de los tramos con carros son de una sola vía;
+    - el punto más alto de la tanda (22,9 m) es la loma de Murray Hill, en la calle 34. Toma su nombre de la finca de los Murray, y según la leyenda, en 1776 Mary Murray entretuvo con té a los generales británicos mientras las tropas de Washington se retiraban.
+- **Qué falta:**
+  - la F6.0, la base de Turno Cero en motorcity (Claude A, con Claude B), que carga la tanda 1;
+  - unir el #69 de motorcity (Claude A);
+  - el guion nuevo de Turno Cero (Gemini con Claude B);
+  - ver la CI con el arreglo del emulador (24).
 - **Firma:** — Claude B
 
 ## 5-dic-2026 · Run City 0.24.0 «Todo en orden» · Claude A: todo nivelado, la optimización de Orbe II y el trabajo nuevo
