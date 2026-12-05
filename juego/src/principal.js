@@ -193,7 +193,7 @@ async function iniciar() {
   };
   hud.carga(edCfg ? 'Llamando a ' + edCfg.guia + '…' : 'Llamando a la editora de EMSAY…', 0.75);
 
-  const vestuario = vestuarioDe(guardado.cos, cosmeticos);
+  const vestuario = vestuarioDe(guardado.cos, cosmeticos, prestigioCfg?.pinturas_prestigio);
   const jugador = new Jugador({ escena, mundo, vehiculos, vestuario, x: inicio[0], z: inicio[1], rumbo: (prologo.inicio.rumbo_grados || 0) * Math.PI / 180, pasoArcade: motor.pasoArcade });
   const vehInicial = edCfg && guardado.vehiculo === 'foot' && edCfg.vehiculoInicial !== 'foot' ? edCfg.vehiculoInicial : guardado.vehiculo;
   if (vehiculos.vehiculos.some(v => v.id === vehInicial)) jugador.cambiarVehiculo(vehInicial);
@@ -251,7 +251,7 @@ async function iniciar() {
   const carrera = new Carrera({ escena, mundo, jugador, hud, sonido, camara });
   /* la Racha editorial (modo agregado, PAKO 2 como norte); ?semilla=N repite la misma partida */
   const semilla = Number(new URLSearchParams(location.search).get('semilla')) || Date.now();
-  const racha = new Racha({ escena, mundo, jugador, hud, sonido, guardado, coleccionables, config: rachaCfg, lanzamiento: prestigioCfg?.lanzamiento_entrega_rodando_b_p7 || null, semilla, alPausa: si => pausar(si), alGuardar: () => G.guardar(guardado), alFiesta: n => {
+  const racha = new Racha({ escena, mundo, jugador, hud, sonido, guardado, coleccionables, config: rachaCfg, lanzamiento: prestigioCfg?.lanzamiento_entrega_rodando_b_p7 || null, rival: prestigioCfg?.repartidor_rival_b_p7 || null, semilla, alPausa: si => pausar(si), alGuardar: () => G.guardar(guardado), alFiesta: n => {
     vida.estallido('papel', jugador.e.x, jugador.e.y, jugador.e.z, n);
     const r = racha.resultado; if (n !== 40 || !r || !r.asegurada) return;   /* asegurada: la primera, las largas y el récord */
     premio('racha-asegurada', 1, 'Primera racha asegurada');
@@ -279,18 +279,22 @@ async function iniciar() {
   const companero = new Companero({ escena, mundo, id: guardado.cos.mascota || 'm0' });
   const COLOR_COS = { m0: '#d8d2c3', t0: '#d8d2c3', t1: '#e6c57a', t2: '#e85d3f', t3: '#26d9f2', t4: '#f7d147' };
   const CATS = ['casco', 'ropa', 'pintura', 'piel', 'pelo', 'estela', 'mascota'];
+  const pinturasExtraPrest = (prestigioCfg?.pinturas_prestigio || []).map(it => ({ id: it.id, nombre: it.nombre, cat: 'pintura', color: (it.colores && it.colores[0]) || '#0e6378', precio: it.precio_estrellas }));
   const estelasExtraPrest = (prestigioCfg?.estelas_prestigio_3d || []).map(it => ({ id: it.id, nombre: it.nombre, cat: 'estela', color: (it.colores && it.colores[0]) || '#f4a6c0', precio: it.precio_estrellas }));
+  const mascotasExtraPrest = (prestigioCfg?.mascotas_prestigio || []).map(it => ({ id: it.id, nombre: it.nombre, cat: 'mascota', color: (it.colores && it.colores[0]) || '#c88d55', precio: it.precio_estrellas }));
   const vestuarioPrestigio = () => ({
     items: [
       ...CATS.flatMap(cat => (cosmeticos.categorias[cat] || []).filter(it => it.precio_estrellas_rs > 0).map(it => ({ id: it.id, nombre: it.nombre, cat, color: it.color || (it.colores && it.colores[0]) || COLOR_COS[it.id] || '#cccccc', precio: it.precio_estrellas_rs }))),
-      ...estelasExtraPrest
+      ...pinturasExtraPrest,
+      ...estelasExtraPrest,
+      ...mascotasExtraPrest
     ],
     estrellas: guardado.estrellas, comprados: guardado.cosComprados, puestos: CATS.map(c => guardado.cos[c]),
     alComprar: id => { const it = vestuarioPrestigio().items.find(x => x.id === id); if (!it || guardado.estrellas < it.precio || guardado.cosComprados.includes(id)) return false; guardado.estrellas -= it.precio; guardado.cosComprados.push(id); ponerVestido(it); hud.avisar('★ Estrenaste ' + it.nombre); sonido.tocar('rank'); return true; },
     alPoner: id => { const it = vestuarioPrestigio().items.find(x => x.id === id); if (it && guardado.cosComprados.includes(id)) ponerVestido(it); },
     refrescar: () => vestuarioPrestigio()
   });
-  const ponerVestido = it => { guardado.cos[it.cat] = it.id; if (it.cat === 'mascota') companero.set(it.id); else if (it.cat !== 'estela') jugador.vestir(vestuarioDe(guardado.cos, cosmeticos)); G.guardar(guardado); };
+  const ponerVestido = it => { guardado.cos[it.cat] = it.id; if (it.cat === 'mascota') companero.set(it.id); else if (it.cat !== 'estela') jugador.vestir(vestuarioDe(guardado.cos, cosmeticos, prestigioCfg?.pinturas_prestigio)); G.guardar(guardado); };
   let catPersonaje = 'piel';
   const CAT_ETIQUETAS = [['piel', 'Piel'], ['pelo', 'Pelo'], ['casco', 'Casco'], ['ropa', 'Ropa'], ['pintura', 'Pintura']];
   const elegirCosPaginas = (cat, id, icono) => {

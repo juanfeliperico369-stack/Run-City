@@ -2,6 +2,18 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 5-dic-2026 · 0.23.0 «Repartidor Rival "El Relámpago de la Tinta" y catálogo completo de prestigio (6 pinturas y 4 mascotas 3D)» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
+- **Integración limpia a `main` (`9231d59d`):** se unieron en orden los 4 PRs de Run City con 22/22 CI en verde (`#98` → `#100` → `#101` → `#102`), quedando `Run City · el APK para descargar` y `Orbe · la isla jugable` en verde sobre `main`.
+- **Repartidor Rival «El Relámpago de la Tinta» (`juego/src/racha.js`, `principal.js`, `prestigio-y-rival-orbe.json`):**
+  - Aparece en la **Racha editorial** desde la 2.ª entrega (`aparicion_desde_entrega: 2`), conduciendo un patín eléctrico coral con chaqueta tinta y casco dorado (`crearPersonaje`, baliza dorada sobre la cabeza), siguiendo el grafo vial por Dijkstra (y tomando atajos en racha `×3`) a velocidad relativa `0,92–1,06×` sin chocar ni bloquear al jugador.
+  - Competencia deportiva con sus 4 diálogos en español de Colombia (`entrada`, `adelanta`, `pierde_entrega`, `gana_entrega`), aviso de distancia en el HUD (`⚡ Rival a XX m`), bono de **`+25 páginas` y `+4 s`** si entregas primero (incluso con lanzamiento rodando) y limpieza total de escena al cerrar cada entrega o racha.
+- **Catálogo completo de prestigio en Orbe (`comun/modelos/personaje.js`, `comun/modelos/ciudad.js`, `juego/src/companero.js`, `principal.js`, `hud.js`):**
+  - **6 pinturas de prestigio** en `★ Vestuario de prestigio` del Garaje y `vestuarioDe()`: **Tinta y Papel (`★ 4`)**, **Guayacán Dorado (`★ 5`)**, **Brisa de Sakura (`★ 6`)**, **Malecón Turquesa (`★ 7`)**, **Vitrinas de Neón (`★ 8`, acabado luminoso)** y **Reloj de EMSAY (`★ 10`, acabado luminoso)** sobre los 17 vehículos 3D.
+  - **4 mascotas de prestigio 3D** (1 llamada de dibujo, respeto a `menosMovimiento`): **Canelo de la Plaza (`★ 8`, pañoleta coral)**, **Michi de Azotea (`★ 9`, pecho crema y collar petróleo)**, **Mensajera del Km 0 (`★ 11`, órbita suave sobre el hombro)** y **Mariposa de la Sabana (`★ 14`, aleteo en ocho sobre tu estela)**.
+  - **Arreglo detectado en inspección visual:** las alas triangulares de `mascota_mariposa` y `mascota_paloma` perdían el ala derecha por *back-face culling* al espejar `sx = ±1`; se emitieron ambas caras para simetría perfecta desde cualquier ángulo.
+- **Qué se probó:** nueva prueba honesta `juego/pruebas/rival-y-prestigio.mjs` en `todo.mjs`, batería completa `todo.mjs --sin-navegador` (`132` módulos), `comentarios-tragados.mjs`, `sintaxis-juego.mjs`, `compatibilidad.mjs`, `traer-motor.mjs --comprobar`, `valle-arte-f3.mjs` y **revisión visual en Chromium WebGL (`412 × 860`)** en Garaje (`★ 60`, `0` violaciones) y 3D cercano verificando ambas alas doradas simétricas de `Mariposa de la Sabana` junto a la bici `Guayacán Dorado` (`0` errores).
+- **Qué falta:** cierre de CI en verde del PR #103 y siguiente frente de `agenda-mentores-orbe.json` (actividades de los 8 mentores + logro #26 `mentores-orbe-agenda`). — **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**
+
 ## 4-dic-2026 · 0.23.0 «Lanzamiento de entrega rodando (B-P7) y 5 estelas de prestigio 3D» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
 - **Lanzamiento de entrega rodando en arco parabólico 3D (`juego/src/racha.js`, `principal.js`, `contenido/run-city/prestigio-y-rival-orbe.json`):**
   - Durante la **Racha editorial**, al pasar rodando (`velocidad ≥ 2 m/s`) a `≤ 6,5 m` (`10 m` con mejora *Imán / Brazo de Cartero*) del aro dorado de entrega o del buzón verde, el botón de acción (`#b-accion`, `R` o `E`) ofrece **`✉️ Lanzar sobre (+25 %)`** o **`✉️ Lanzar al buzón`**.
