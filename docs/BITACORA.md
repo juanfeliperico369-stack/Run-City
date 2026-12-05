@@ -64,6 +64,9 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 - Las bandadas ya no se crean ni se trasladan a un último punto inválido cuando todos los intentos caen en agua o dentro de un edificio; si un parque no sirve se busca otro.
 - Al caminar evitan entrar en huellas de edificios y, al bajar de un vuelo, solo aterrizan en tierra libre y quedan apoyadas en ese punto.
 - Se agregaron pruebas deterministas de creación, mudanza, caminata y aterrizaje. Falta verificar el costo en un celular y la interacción visual con edificios altos durante el vuelo. — Eón
+## 4-dic-2026 · Informes de valor, derechos e historia
+- Se conservan los dos informes solicitados por el autor en `docs/informes/`. La actualización corrige expresamente las cifras especulativas del informe original y distingue los juegos originales de las ediciones compartidas.
+- Pendientes: verificar descargas y partidas, inventariar derechos y obtener costos y datos para una valoración defendible. — Eón
 
 ## 5-dic-2026 · 0.23.0 «Agenda viva de los 8 Mentores de Orbe y logro #26 (Aprendiz de los ocho mentores)» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
 - **Los 8 mentores de Orbe en 3D y sus actividades jugables (`juego/src/agenda-mentores.js`, `guardado.js`, `logros.js`, `hud.js`, `estilos.css`, `principal.js`):**
