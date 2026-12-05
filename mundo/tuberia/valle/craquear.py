@@ -124,6 +124,23 @@ ZONAS['valle_t8'] = {**ZONAS['valle_t7'], 'nombre': 'el valle, de La Estrella a 
 # alto y el oriente de Envigado). Dos cajas alineadas a 250 m: 14 × 22 y 4 × 27 celdas
 CAJA_T9_ORIENTE, CAJA_T9_FRANJA = (16000, 21500, 19500, 27000), (15500, 14750, 16500, 21500)
 ZONAS['valle_t9'] = {**ZONAS['valle_t8'], 'nombre': 'el valle, de La Estrella a Copacabana con el centro oriente', 'partes': ZONAS['valle_t8']['partes'] + [('caja', CAJA_T9_ORIENTE), ('caja', CAJA_T9_FRANJA)]}
+# la tanda 10 de la ruta 2b (2‑dic, el autor: «cerrar lo que falta» de la F3): el norte, río abajo desde Copacabana. Las cajas van
+# donde están las construcciones (contadas por celda en las huellas saneadas): el norte y el oriente de Copacabana, Girardota con
+# su autopista, Hatillo y el casco de Barbosa (alineadas a 250 m: 17 × 13, 33 × 16, 15 × 14, 22 × 14 y 13 × 13 celdas). De Hatillo
+# a Barbosa, la vía real «Hatillo - Barbosa» (las celdas a menos de 150 m de ella, buscada a 400 m de su eje). Suman 1 472 celdas
+CAJA_T10_COPA_ORIENTE, CAJA_T10_COPA_NORTE = (22750, 35250, 27000, 38500), (18750, 38500, 27000, 42500)
+CAJA_T10_GIRARDOTA, CAJA_T10_HATILLO, CAJA_T10_BARBOSA = (27000, 38500, 30750, 42000), (30750, 41750, 36250, 45250), (39250, 45000, 42500, 48250)
+EJE_HATILLO_BARBOSA = [(6.41132, -75.39401), (6.41113, -75.38713), (6.41365, -75.38332), (6.41276, -75.37547), (6.41462, -75.37324), (6.41494, -75.36682),
+                       (6.42, -75.36138), (6.42144, -75.35627), (6.42454, -75.35582), (6.42742, -75.35309), (6.43042, -75.34556), (6.44151, -75.3325)]
+ZONAS['valle_t10'] = {**ZONAS['valle_t9'], 'nombre': 'el valle, de La Estrella a Barbosa', 'partes': ZONAS['valle_t9']['partes'] + [
+    ('caja', CAJA_T10_COPA_ORIENTE), ('caja', CAJA_T10_COPA_NORTE), ('caja', CAJA_T10_GIRARDOTA), ('caja', CAJA_T10_HATILLO),
+    ('via', 150, r'^Hatillo - Barbosa$', EJE_HATILLO_BARBOSA, 400), ('caja', CAJA_T10_BARBOSA)]}
+# la tanda 11 (2‑dic): el sur. El borde de Sabaneta y La Estrella que quedó por fuera de las tandas 7 y 8, La Tablaza y Caldas, por
+# la Troncal de Occidente y la Carrera 50 (tres cajas alineadas a 250 m: 24 × 9, 14 × 10 y 15 × 13 celdas). Con ella, el valle
+# va de Barbosa a Caldas: 511 celdas más, 5 780 en total
+CAJA_T11_BORDE, CAJA_T11_TABLAZA, CAJA_T11_CALDAS = (5500, 12500, 11500, 14750), (5750, 10000, 9250, 12500), (5750, 6750, 9500, 10000)
+ZONAS['valle_t11'] = {**ZONAS['valle_t10'], 'nombre': 'el valle, de Caldas a Barbosa', 'partes': ZONAS['valle_t10']['partes'] + [
+    ('caja', CAJA_T11_BORDE), ('caja', CAJA_T11_TABLAZA), ('caja', CAJA_T11_CALDAS)]}
 NOMBRES_LINEA = {'A': 'Línea A', 'B': 'Línea B', 'T': 'Tranvía de Ayacucho (Línea T)'}   # sin la marca de la empresa (plan § 11.5)
 MARCAS = [('Metro de Medellín', 'El Transporte Público'), ('Metroplús', 'la línea de buses rápidos'), ('EnCicla', 'Las Bicis')]
 def sin_marcas(texto):
@@ -729,6 +746,20 @@ def relieve_sector(ox, oz, relieve, arbol, tiras0, anchas=None, cauce=None):
     return [round(float(v), 2) for v in H.ravel()]
 
 
+def comprobar_saneado(mv):
+    """El saneado tiene que venir con las capas oficiales (motor-valle/geo/cache/oficial, que baja geo/oficial.py). Sin ellas,
+    build.py sigue en silencio (ofi() devuelve []), y el saneado sale sin las comunas, sin el ancho oficial de las vías y sin los
+    barrios: el bioma «centro» (la comuna 10) queda en cero y los edificios altos del Centro se vuelven bajos. Pasó el 5‑dic en
+    un contenedor nuevo: 3749 edificios de 10 pisos o más bajaron a 3122. Aquí se corta antes de craquear."""
+    f = Path(mv) / 'salida' / 'sanear' / 'informe.json'
+    if not f.exists(): raise SystemExit(f'✗ no encuentro {f}: corre primero `node motor-valle/motor.mjs sanear --corredores` en BicicletasUno')
+    centro = (json.load(open(f, encoding='utf-8')).get('biomas') or {}).get('centro', 0)
+    if not centro:
+        raise SystemExit('✗ el saneado no tiene el bioma «centro»: le faltan las capas oficiales. En BicicletasUno corre '
+                         '`python3 motor-valle/geo/oficial.py` (o todas las fuentes, con `node motor-valle/motor.mjs fuentes`) '
+                         'y después `node motor-valle/motor.mjs sanear --corredores`')
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--motor-valle', required=True); ap.add_argument('--zona', default='llegada', choices=sorted(ZONAS))
@@ -737,6 +768,7 @@ def main():
     ap.add_argument('--datos', help='los datos del juego del Motor del Valle (por defecto, src/data al lado de motor-valle)')
     ap.add_argument('--auditoria-ciclista', type=Path, help='JSON de todas las componentes antes del filtro; no se incorpora al juego')
     a = ap.parse_args(); Z = ZONAS[a.zona]
+    comprobar_saneado(a.motor_valle)
     guia = None   # las vías que guían la zona (las partes «via»), de una caja amplia alrededor de sus ejes
     if any(pt[0] == 'via' for pt in Z['partes']):
         bx = shapely.unary_union([LineString([de_latlon(la, lo) for la, lo in pt[3]]).buffer(pt[4] + 500) for pt in Z['partes'] if pt[0] == 'via']).bounds
