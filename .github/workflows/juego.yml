@@ -44,6 +44,8 @@ jobs:
         run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/cielo-agua.mjs
       - name: Los techos se pisan y el radar está siempre (techos.mjs)
         run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/techos.mjs
+      - name: "Las fachadas al llegar (5‑dic): el sector armado de lejos recibe su detalle cuando el jetpack entra a su alcance"
+        run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/fachadas-al-llegar.mjs
       - name: "El paseo en cable (2‑dic): de Andalucía a Popular en la cabina, la llegada con su Crédito y bajarse antes"
         run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/cable.mjs capturas
       - name: "El paseo en Metro (2‑dic): de Parque Berrío a San Antonio en el tren por el viaducto, con su Crédito"

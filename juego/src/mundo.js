@@ -712,7 +712,11 @@ export class MundoOrbe {
       for (const k of iniciales) {
         if (!this.sectores.has(k)) {
           if (!nodosDisponibles(this.datos.get(k),this.nodos)) throw Error('Sector con nodos viales faltantes: '+k);
-          this._construir(k,true);
+          /* (5‑dic, segunda pasada) con la misma regla que actualizar(): con el detalle solo si queda al alcance; los de más lejos
+             nacen con el volumen en dos bandas y reciben su detalle al acercarse (_obraDetalle). Antes, al cargar, los ~20 sectores
+             a menos de 520 m se armaban todos con fachadas y decorado */
+          const e = this.idx.porId.get(k), d = e ? Math.hypot(e.x - x, e.z - zs) : 0;
+          this._construir(k, d < this.idx.tamano * 0.72 + this.detalleExtra);
           if (alAvanzar) await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));   // la barra se pinta
         }
         listos++; avisar();
