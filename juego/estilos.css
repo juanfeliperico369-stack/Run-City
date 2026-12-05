@@ -96,10 +96,14 @@ body.zurdo #botones { right: auto; left: 12px; }
 /* las tarjetas de mejora de la racha: grandes, con el nombre y el efecto a la vista */
 .mejora { display: grid; gap: 2px; width: 100%; text-align: left; padding: 10px 14px; }
 .mejora .t { font-weight: 800; font-size: 17px; } .mejora .d { color: var(--texto2); font-size: 13px; font-weight: 600; }
-/* el Modo Postal: sin interfaz; solo el botón para salir, arriba a la derecha */
+/* el Modo Postal: sin interfaz; botón para salir arriba y barra editorial abajo (filtro + guardar postal) */
 #postal-salir { position: absolute; right: 12px; top: var(--seguro-arriba); z-index: 5; background: var(--panel); font-weight: 700; }
+#postal-barra { position: absolute; left: 50%; bottom: max(16px, var(--seguro-abajo)); transform: translateX(-50%); z-index: 5; display: flex; gap: 10px; max-width: calc(100vw - 24px); }
+#postal-barra[hidden] { display: none; }
+#postal-barra button { background: var(--panel); font-weight: 700; white-space: nowrap; }
+#postal-barra button.primario { background: var(--primario); color: #faf8f5; }
 /* el tamaño de la interfaz (Ajustes): cada pieza se escala desde su esquina, sin bajar de 44 px (escala mínima 0,92) */
-#billetera, #lugar, #arriba-der, #mision, #aviso, #b-accion, #botones, #dialogo, .tarjeta, #postal-salir { zoom: var(--escala-ui, 1); }
+#billetera, #lugar, #arriba-der, #mision, #aviso, #b-accion, #botones, #dialogo, .tarjeta, #postal-salir, #postal-barra { zoom: var(--escala-ui, 1); }
 /* «Avanza solo»: no hay palanca; los dos lados de la pantalla son el manubrio */
 body.manejo-avanza #zona-palanca { display: none; }
 /* en la carrera los diálogos suben para no tapar al corredor */

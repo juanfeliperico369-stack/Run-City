@@ -124,7 +124,20 @@ export class Jugador {
   get id() { return this.vehiculo.id; }
   get radio() { return this.avioneta ? 1.35 : RADIO[this.id] || .45; }
   elegirAcuatico(tipo) { if (ACUATICOS[tipo]) this.tipoAcuatico = tipo; }
-  aplicarSeguridad(lista = []) { this.seguridad = new Set(Array.isArray(lista) ? lista : []); }
+  vestuarioEfectivo() {
+    return {
+      ...(this.vestuario || {}),
+      cascoCertificado: !!this.seguridad?.has('casco_pro'),
+      chalecoReflectivo: !!this.seguridad?.has('chaleco_reflectivo'),
+      luzLed: !!this.seguridad?.has('luz_led')
+    };
+  }
+  aplicarSeguridad(lista = []) {
+    const antes = [...(this.seguridad || [])].sort().join(',');
+    this.seguridad = new Set(Array.isArray(lista) ? lista : []);
+    const ahora = [...this.seguridad].sort().join(',');
+    if (this.modelo && antes !== ahora) this.cambiarVehiculo(this.id);
+  }
   aplicarHabilidades(lista = []) { this.habilidades = new Set(Array.isArray(lista) ? lista : []); }
   cambiarVehiculo(id) {
     const antes = this.vehiculo ? this.vehiculo.id : null; queueMicrotask(() => { if (antes && antes !== this.id) this.alCambiarVehiculo?.(antes, this.id); });
@@ -132,7 +145,7 @@ export class Jugador {
     if (this.modelo) this.escena.remove(this.modelo.raiz);
     if (v.id !== 'foot') { this.avioneta = false; this.lancha = false; this.parapente = false; }
     this.vehiculo = v;
-    this.modelo = crearPersonaje({ vestuario: this.vestuario, vehiculo: v.id });
+    this.modelo = crearPersonaje({ vestuario: this.vestuarioEfectivo(), vehiculo: v.id });
     this.modelo.raiz.rotation.order = 'YXZ';
     this.escena.add(this.modelo.raiz);
     this.e.velocidad = Math.min(this.e.velocidad, this.perfil().velocidadMax);
