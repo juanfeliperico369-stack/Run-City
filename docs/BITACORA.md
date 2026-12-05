@@ -2,6 +2,15 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 5-dic-2026 · 0.23.0 «Hitos 3D de Acto 2 en el Valle: Edificio Inteligente del Río y Estadio Atanasio Girardot» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
+- **Edificio Inteligente del Río (`HITOS.edificio_rio`, M-10, `ed310e8ea3c4f4b` en sector real `V54_101`):**
+  - Reemplaza el bloque genérico de Overture (`100 × 134 m`, `49 m` de alto) en La Alpujarra con 5 terrazas escalonadas de vidrio esmeralda/petróleo, aleros horizontales en piedra clara, franjas verdes, corona de atrio luminoso, espejo de agua turquesa hacia el río y cimentación profunda de `-10 m` (cero marcas ajenas).
+- **Estadio Atanasio Girardot (`HITOS.estadio_atanasio`, M-11, `e23410bbd5bfd4e` en sector real `V48_106`):**
+  - Reemplaza el bloque genérico (`196 × 213 m`, `30 m` de alto) en U.D. Atanasio Girardot / Laureles con un anillo elíptico de 16 segmentos en concreto claro y costillas estructurales, cimentación ovalada de `-8 m` con cancha elevada a `+6,8 m` sobre el relieve máximo del terreno (franjas verdes, líneas blancas reglamentarias y arcos), 3 graderías interiores de color, cubierta blanca en voladizo sobre la tribuna occidental y 4 torres luminarias monumentales de `46 m` con paneles LED cálidos (cero marcas ajenas).
+  - **Correcciones en revisión geométrica y visual WebGL (`412 × 860`):** se corrigió el orden de rotación de `Malla.en(x, y, z, ry, rx, rz)` para girar los segmentos en guiñada (`ry`) y se amplió el solape de los segmentos del óvalo (`1,12×`) tras inspeccionar la captura en vivo de `V48_106`.
+- **Qué se probó:** ampliada `juego/pruebas/fase4-valle.mjs` validando geometría, cimentaciones hundidas y presencia de `ed310e8ea3c4f4b` (`V54_101`) y `e23410bbd5bfd4e` (`V48_106`); `todo.mjs --sin-navegador` (`133` módulos, `127` modelos), `comentarios-tragados.mjs`, `sintaxis-juego.mjs`, `compatibilidad.mjs`, `traer-motor.mjs --comprobar`, `valle-arte-f3.mjs` y **capturas en vivo en Chromium WebGL (`412 × 860`)** en La Alpujarra y U.D. Atanasio Girardot (`V48_106:1`, `0` errores).
+- **Qué falta:** cierre de CI en verde de PR #107, PR #109 y este PR para unir en orden limpio a `main`. — **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**
+
 ## 5-dic-2026 · 0.23.0 «Agenda viva de los 8 Mentores de Orbe y logro #26 (Aprendiz de los ocho mentores)» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
 - **Los 8 mentores de Orbe en 3D y sus actividades jugables (`juego/src/agenda-mentores.js`, `guardado.js`, `logros.js`, `hud.js`, `estilos.css`, `principal.js`):**
   - Montaje en 3D de los 8 mentores de `contenido/run-city/mentores.json` (`Doña Correo`, `Don Gustavo`, `Kiko Parkour`, `Ollie`, `Entrenador Tito`, `Maestra Freno`, `La Patinadora` y `Capitana Cometa`) en sus puntos reales de `agenda-mentores-orbe.json` con `vestuarioMentor()` (escala 1,72 m) y baliza de color por mentor.
