@@ -47,3 +47,10 @@ const vuelta=muestraVial(inverso,alta.s);
 assert.ok(Math.hypot(vuelta.x-600,vuelta.z)>=65 && Math.hypot(vuelta.x-600,vuelta.z)<=185);
 prueba.mundo.sectores.clear();alta=undefined;prueba._alta({x:600,z:0},.45);
 assert.equal(alta,undefined,'No debe aparecer tráfico en sectores que no están visibles');
+
+// Si el primer punto está ocupado, buscar otra posición del mismo carril.
+prueba.mundo.sectores.set('real',{});prueba.red.carriles=new Map([[largo.id,largo]]);
+const ocupado=muestraVial(largo,210);prueba.actual={actores:[ocupado]};alta=undefined;
+prueba._alta({x:300,z:0},.45);
+assert.ok(alta,'Debe intentar otra posición si la primera está ocupada');
+const alternativo=muestraVial(largo,alta.s);assert.ok(Math.hypot(alternativo.x-ocupado.x,alternativo.z-ocupado.z)>=12);
