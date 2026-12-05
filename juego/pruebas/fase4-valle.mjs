@@ -200,6 +200,11 @@ for (const A of actos23.actos) {
   assert.equal(redGps.version, 1);
   assert.ok(redGps.hitos.some(h => h[0] === 'piedra_penol') && redGps.hitos.some(h => h[0] === 'muelle_guatape'), 'red-gps de Guatapé incluye La Piedra del Peñol y el Malecón');
   assert.ok(redGps.vias.length >= 200, `red-gps de Guatapé trae vías reales (${redGps.vias.length})`);
+  const terreno = redGps.terreno, bits = Buffer.from(terreno.tierra, 'base64');
+  assert.equal(bits.length, Math.ceil(terreno.ancho * terreno.alto / 8));
+  const tierra = (x,z) => { const i = Math.floor((terreno.norte_m-z)/terreno.paso_m)*terreno.ancho + Math.floor(x/terreno.paso_m); return !!(bits[i>>3] & (1<<(i&7))); };
+  assert.ok(tierra(2915,2284) && tierra(700,875), 'el mapa marca tierra en el malecón y la Piedra');
+  assert.equal(tierra(2000,2000), false, 'el mapa marca agua en el embalse');
   const gPiedra = HITOS.piedra_penol(128, 104).geometria();
   const gMuelle = HITOS.muelle_guatape(28, 18).geometria();
   assert.ok(gPiedra.attributes.position.count > 300 && gPiedra.boundingBox.max.y > 120, 'La Piedra del Peñol tiene silueta monumental > 120 m');
