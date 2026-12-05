@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-/* Run City · la interfaz de lo nuevo (relevo del 5‑dic, tarea 1 de Claude B), honesta, a 412 × 860 y a 860 × 412.
+/* Run City · la interfaz de lo nuevo (relevo del 5‑dic, tarea 1 de Claude B), honesta, a 412 × 860 y a 860 × 412, en Orbe II
+   (la isla del juego publicado).
    Abre con toques reales, como una persona:
    - la portada, el Garaje y la Historia;
    - en el juego, el Mapa y sus pestañas, y la Pausa.
@@ -9,7 +10,8 @@
    - que todo botón visible mida 44 px o más de alto y de ancho;
    - que nada se salga de la pantalla ni quede recortado a lo ancho (el texto que no cabe);
    - que no haya nombres de IA ni marcas ajenas en lo que ve el jugador;
-   - que al bajar hasta el final de un panel largo, el ✕ de cerrar siga a la vista.
+   - que al bajar hasta el final de un panel largo, el ✕ de cerrar siga a la vista;
+   - que la lista de lugares del mapa no repita un nombre (en Orbe II un barrio va partido en varios sectores).
    Uso: node juego/pruebas/interfaz-nueva.mjs [carpeta-de-capturas] */
 import assert from 'node:assert/strict';
 import path from 'node:path';
@@ -51,7 +53,7 @@ try {
     const ctx = await nav.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 }), p = await ctx.newPage();
     p.on('pageerror', e => errores.push(w + 'x' + h + ': ' + e));
     await p.addInitScript(g => { if (!sessionStorage.getItem('s')) { sessionStorage.setItem('s', '1'); localStorage.clear(); localStorage.setItem('runcity.v1', g); } }, JSON.stringify(GUARDADO));
-    await p.goto(srv.url + '/juego/');
+    await p.goto(srv.url + '/juego/?mundo=orbe-ii');
     await p.waitForFunction(() => window.RUN_CITY && window.RUN_CITY.listo, null, { timeout: 180000 });
     const mirar = async (nombre, sel) => {
       const r = await p.evaluate(revisar, sel);
@@ -85,7 +87,11 @@ try {
     /* las pestañas del mapa: cada ciudad */
     await p.locator('#b-gps').tap(); await p.waitForFunction(() => !document.getElementById('panel').hidden, null, { timeout: 15000 });
     const pestanas = await p.locator('#panel .gps-mundos button').count();
-    for (let i = 0; i < pestanas; i++) { await p.locator('#panel .gps-mundos button').nth(i).tap(); await p.waitForTimeout(300); await mirar('mapa-pestana-' + i, '#panel'); }
+    for (let i = 0; i < pestanas; i++) {
+      await p.locator('#panel .gps-mundos button').nth(i).tap(); await p.waitForTimeout(300); await mirar('mapa-pestana-' + i, '#panel');
+      const repetidos = await p.evaluate(() => { const t = [...document.querySelectorAll('#gps-lugar option')].map(o => o.textContent); return [...new Set(t.filter((x, j) => t.indexOf(x) !== j))]; });
+      for (const r of repetidos) hallazgos.push(`${w}x${h} · mapa-pestana-${i} · lugar repetido en la lista: «${r}»`);
+    }
     await p.locator('#panel-cerrar').tap(); await p.waitForFunction(() => document.getElementById('panel').hidden, null, { timeout: 15000 });
     await panel('#b-pausa', 'pausa');
     /* el estudio de postales: desde la pausa, con sus filtros; la barra cabe con el nombre más largo */
