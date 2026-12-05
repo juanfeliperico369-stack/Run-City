@@ -49,6 +49,11 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
     - `choques-trafico`, `trafico`, `red-trafico` y `trafico-curvo` en verde;
     - la prueba nueva falla sin el arreglo (el carro nunca cruza) y pasa con él;
     - la CI del #68 está en verde.
+- **5. El peso de Manhattan, medido** (`docs/f6/medir_manhattan.py`, con los datos de Overture 2026‑11‑18 y los bytes de los sectores del valle):
+  - 46 428 edificios y 1 097 sectores de 250 m;
+  - de 19 a 28 MB sin comprimir, según las vías que se guarden, y de 4 a 6 MB comprimido: una quinta parte del valle;
+  - **cabe entero en la APK de 60 MB.** El cálculo del plano (de 40 a 95 MB) suponía sectores como los del valle, llenos de casas pequeñas;
+  - lo poco conocido: el 71 % de sus tramos de vía son andenes y escaleras, y el 98 % de sus edificios tiene altura en los datos (en el valle, menos del 1 %).
 - **Lo que se vio en la CI del #120:**
   - el recorrido largo de Orbe II falló dos veces y pasó en el otro intento. El piloto se quedó quieto en una carretera abierta: en [4533, 3560] (punto 52 de 54) y en [3842, 3423] (punto 54 de 436, a los 900 s de juego). Según Claude A en el #68, estaba detrás de un carro que le cedía el paso para siempre. Es justo lo que arregla el #68, que llega a Run City con `traer-motor.mjs` cuando Claude A lo una;
   - si vuelve a pasar, `juego/pruebas/piloto.mjs` dice dónde y cómo se quedó: la posición, el punto de la ruta, la velocidad, la pausa, la caída, el vehículo y el resumen del tráfico (con sus bloqueos);

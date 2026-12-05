@@ -7,7 +7,7 @@
 > - los edificios famosos con marca llevan **nombres inventados**;
 > - el juego **vive en motorcity** (`motorcity/juegos/turno-cero/`);
 > - **lo común sube al motor** (`motor-v6`), para que Run City y Turno Cero lo compartan;
-> - la APK tiene un **tope de 60 MB**, y lo demás se descarga aparte, por partes;
+> - la APK tiene un **tope de 60 MB**, y lo demás se descarga aparte, por partes. Manhattan entero cabe: medido, pesa de 4 a 6 MB comprimido (§ 4.2);
 > - **lo 18+ se queda como está.**
 >
 > Con eso, la F6 puede empezar por la F6.0, la base (§ 5).
@@ -68,7 +68,12 @@ Turno Cero se rehace desde cero sobre **Motor City 6**, con **Manhattan como lug
   2. el Lower East Side y el East River (el acto II);
   3. Midtown;
   4. el norte, hasta el puente George Washington.
-- **El peso:** son unos 59 km² de tierra, cerca de 950 sectores. Si se parecen a los del valle (unos 40 KB cada uno), serían de 40 a 95 MB sin comprimir. Se mide con la primera tanda antes de seguir. **Lo decidió el autor:** la APK tiene un tope de 60 MB, y lo que no quepa se descarga dentro del juego, por partes, como el valle rural.
+- **El peso, medido el 5‑dic** con los datos de Overture (versión 2026‑11‑18) y los bytes de los sectores del valle. Se repite con `docs/f6/medir_manhattan.py`.
+  - Manhattan tiene 46 428 edificios y 1 097 sectores de 250 m con algo adentro.
+  - De sus 40 554 tramos de vía, el 71 % son andenes, cruces y escaleras; las vías de carros son unas 11 100.
+  - Pesaría unos 28 MB sin comprimir con todo, o unos 19 MB con las vías que usa el juego (las de carros, las ciclorrutas y las peatonales). Comprimido, de 4 a 6 MB: una quinta parte del valle, que tiene 147 MB en 3 800 sectores (unos 29 MB comprimido). La primera tanda pesa unos 11 MB sin comprimir y 2 MB comprimido.
+  - El cálculo de antes (de 40 a 95 MB) suponía sectores llenos de casas pequeñas, como los del valle. Manhattan tiene menos edificios (46 mil contra 556 mil), pero más grandes y con huellas más detalladas (11 vértices por edificio, contra 5 en el valle).
+  - **Lo decidió el autor:** la APK tiene un tope de 60 MB, y lo que no quepa se descarga dentro del juego, por partes, como el valle rural. **Manhattan entero cabe en la APK**; lo que se descarga aparte es lo secundario, el valle y Guatapé. El número exacto lo dará el craqueo de la primera tanda.
 - **Lo secundario:** el valle y Guatapé se reutilizan de Run City (los mismos datos, como paquete bajo demanda) y no se craquean otra vez.
 - **Cómo se llega** (lo decidió el autor: **las dos cosas**):
   - las carreteras largas «en medio de la nada», generadas, para quien quiera manejar;
@@ -131,9 +136,12 @@ Al final de cada fase, como en las demás: web y APK, muestra al autor y lo apre
   - La cuadrícula está **girada unos 29° respecto al norte**: el «norte» de Manhattan no es el norte real. Por eso, dos veces al año (hacia el 28‑30 de mayo y el 11‑13 de julio), el sol se pone justo al fondo de las calles transversales: es el *Manhattanhenge*.
   - Broadway sigue un antiguo camino de los lenapes.
   - Una cuadra de norte a sur mide unos 80 m: 20 calles son una milla.
+  - En los datos abiertos, el 98 % de los edificios de Manhattan tiene su altura (45 662 de 46 428). En el valle, menos del 1 %: las demás alturas son estimadas o de relleno.
+  - El más alto en los datos es Central Park Tower (472 m). El One World Trade Center, el más alto del país por su altura oficial (541 m con la aguja), sale con 417 m porque ahí se mide hasta la azotea. El Empire State, en cambio, sale con 443 m, con su antena.
 - **Para el juego:**
   - **El sol:** si el ambiente usa el sol real, el *Manhattanhenge* sale solo en esas fechas, un *easter egg* honesto. La cámara y la brújula deben usar el norte real, no el de la cuadrícula.
   - **El GPS:** los 80 m de cuadra le permiten decir «a 12 cuadras».
+  - **Los edificios:** las alturas reales salen de los datos. Las torres famosas se revisan a mano, porque unas se miden hasta la azotea y otras hasta la antena; además, llevan nombres inventados.
   - **El tráfico y la policía:** la mayoría de las avenidas son de un solo sentido y alternan la dirección. El craqueo debe guardar el sentido de cada vía.
   - **Las Carreras:** las avenidas largas y rectas, con calles transversales cada 80 m, sirven para los *sprints*. Como la isla es casi plana (su punto natural más alto apenas pasa de 80 m), las carreras no dependen de las cuestas.
 
@@ -156,7 +164,7 @@ Al final de cada fase, como en las demás: web y APK, muestra al autor y lo apre
 Todo va en ramas propias, con PR a `main`, aviso en el buzón y la unión a cargo de Claude A.
 
 ## 9. Riesgos
-- **El peso de Manhattan:** se mide con la primera tanda antes de craquear el resto.
+- **El peso de Manhattan:** la medida del 5‑dic da de 19 a 28 MB sin comprimir (de 4 a 6 MB comprimido), y cabe en la APK. El craqueo de la primera tanda lo confirma.
 - **Subir lo común al motor puede romper Run City:** se hace por piezas, cada una con la CI de Run City en verde.
 - **Los rascacielos:** muchos pisos y mucho vidrio piden un nivel de detalle a lo lejos (la segunda pasada de optimización de Claude A sirve aquí).
 - **La mezcla de públicos:** nada de Turno Cero entra a Run City, EnCicla ni El Metro, y al revés tampoco.
