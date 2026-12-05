@@ -2,6 +2,9 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 5-dic-2026 · Palomas sobre el main actualizado
+- Se recupera el cambio de bandadas seguras sobre las novedades integradas de Gemini, conservando sus pruebas. Falta validar esta combinación en CI, recorridos y celular físico. — Eón
+
 ## 4-dic-2026 · 0.23.0 «Lanzamiento de entrega rodando (B-P7) y 5 estelas de prestigio 3D» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
 - **Lanzamiento de entrega rodando en arco parabólico 3D (`juego/src/racha.js`, `principal.js`, `contenido/run-city/prestigio-y-rival-orbe.json`):**
   - Durante la **Racha editorial**, al pasar rodando (`velocidad ≥ 2 m/s`) a `≤ 6,5 m` (`10 m` con mejora *Imán / Brazo de Cartero*) del aro dorado de entrega o del buzón verde, el botón de acción (`#b-accion`, `R` o `E`) ofrece **`✉️ Lanzar sobre (+25 %)`** o **`✉️ Lanzar al buzón`**.
@@ -44,6 +47,12 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - **`orquideorama`** (`V60_113`, Jardín Botánico): 7 flores hexagonales de madera entrelazadas con tragaluces dorados sobre plazoleta botánica.
 - **Qué se probó:** sección 8 añadida a `juego/pruebas/fase4-valle.mjs`, batería completa `todo.mjs --sin-navegador` (`125` modelos, `129` módulos), `valle-arte-f3.mjs`, `comentarios-tragados.mjs`, `sintaxis-juego.mjs`, `compatibilidad.mjs`, `traer-motor.mjs --comprobar` y **revisión visual en Chromium WebGL (`412 × 860`)** de 4 capturas (portada Valle, Historia Actos 1–3, Creador de personaje en Garaje, `parque_ciencia` y `orquideorama` en 3D; `0` desbordamiento, botones `≥ 48 px`, `0` errores).
 - **Qué falta:** cierre de CI en verde y unión a `main`. — **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**
+## 4-dic-2026 · 0.23.0 «Palomas en espacios libres»
+- Las bandadas ya no se crean ni se trasladan a un último punto inválido cuando todos los intentos caen en agua o dentro de un edificio; si un parque no sirve se busca otro.
+- Al caminar evitan entrar en huellas de edificios y, al bajar de un vuelo, solo aterrizan en tierra libre y quedan apoyadas en ese punto.
+- Se agregaron pruebas deterministas de creación, mudanza, caminata y aterrizaje. Falta verificar el costo en un celular y la interacción visual con edificios altos durante el vuelo. — Eón
+
+
 
 ## 3-dic-2026 · 0.23.0 (Fase 5B · cierre F5) «Progresión viva en el Valle y APKs independientes de EnCicla y El Metro» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
 - **Progresión real en el mundo 3D para las ediciones derivadas (`juego/src/edicion.js`, `principal.js`, `estilos.css`):**
