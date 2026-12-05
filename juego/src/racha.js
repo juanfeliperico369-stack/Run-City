@@ -14,11 +14,21 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const X = m => '×' + String(m).replace('.', ',');
 const entregas = n => n + (n === 1 ? ' entrega' : ' entregas');
 
+const LANZ_BASE = Object.freeze({
+  radio_base_m: 6.5,
+  radio_con_brazo_cartero_m: 10.0,
+  duracion_vuelo_sobre_s: 0.42,
+  altura_arco_m: 2.4,
+  bono_entrega_en_movimiento: { etiqueta: '¡Lanzamiento limpio!', multiplicador_entrega: 1.25 }
+});
+
 export class Racha {
-  constructor({ escena, mundo, jugador, hud, sonido, guardado, coleccionables, config, semilla = Date.now(), alPausa = () => {}, alGuardar = () => {}, alFiesta = () => {} }) {
+  constructor({ escena, mundo, jugador, hud, sonido, guardado, coleccionables, config, lanzamiento = null, semilla = Date.now(), alPausa = () => {}, alGuardar = () => {}, alFiesta = () => {} }) {
     this.alFiesta = alFiesta;   // los papelitos que saltan (vida.js): recoger, entregar y asegurar
     Object.assign(this, { escena, mundo, jugador, hud, sonido, guardado, coleccionables, cfg: config, alPausa, alGuardar });
+    this.lanz = { ...LANZ_BASE, ...(lanzamiento || {}), bono_entrega_en_movimiento: { ...LANZ_BASE.bono_entrega_en_movimiento, ...(lanzamiento?.bono_entrega_en_movimiento || {}) } };
     this.r = azar(semilla); this.activa = false; this.fase = 'inactiva'; this.aros = {}; this.flechas = {};
+    this.sobre = null; this.lanzamientos = 0;
     if (!guardado.racha) guardado.racha = { record: 0, partidas: 0, tutorial: false };
     this.resultado = null;
   }
@@ -41,6 +51,12 @@ export class Racha {
   }
   _quitarAro(tipo) { const a = this.aros[tipo]; if (!a) return; this.escena.remove(a.g); a.g.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); delete this.aros[tipo]; }
   _quitarFlecha(tipo) { const f = this.flechas[tipo]; if (!f) return; this.escena.remove(f); f.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); delete this.flechas[tipo]; }
+  _quitarSobre() {
+    if (!this.sobre) return;
+    const g = this.sobre.g;
+    if (g) { this.escena.remove(g); g.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); }
+    this.sobre = null;
+  }
   _altura(p) { const n = this._nodoEn(p); return Number.isFinite(n?.altura_m) ? n.altura_m : this.mundo.superficie(p[0], p[1], 999).h; }
   _nodoEn(p) { for (const n of this.mundo.nodos.values()) if (Math.abs(n.posicion[0] - p[0]) < 0.01 && Math.abs(n.posicion[1] - p[1]) < 0.01) return n; return null; }
   /* ---- los puntos: un nodo vial a una distancia POR LAS CALLES entre min y max (Dijkstra sobre la red cargada). En línea
@@ -64,11 +80,57 @@ export class Racha {
     }
     return cand.length ? cand[Math.floor(this.r() * cand.length)] : mejor;
   }
+  /* ---- lanzamiento de entrega rodando (B-P7): arco parabólico 3D sin frenar por completo ---- */
+  puedeLanzar() {
+    if (!this.activa || this.sobre) return null;
+    const J = this.jugador.e;
+    if ((J.velocidad || 0) < 2.0) return null;
+    const radio = this.iman > 0 ? this.lanz.radio_con_brazo_cartero_m : this.lanz.radio_base_m;
+    if (this.fase === 'entregar' && this.B) {
+      const dist = Math.hypot(this.B[0] - J.x, this.B[1] - J.z);
+      if (dist <= radio) return { tipo: 'entregar', punto: this.B, dist, radio };
+    }
+    if (this.fase === 'recoger' && this.buzon) {
+      const dist = Math.hypot(this.buzon[0] - J.x, this.buzon[1] - J.z);
+      if (dist <= radio) return { tipo: 'buzon', punto: this.buzon, dist, radio };
+    }
+    return null;
+  }
+  lanzarSobre() {
+    const info = this.puedeLanzar();
+    if (!info) return false;
+    const J = this.jugador.e;
+    const g = new THREE.Group();
+    const papel = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.08, 0.44), new THREE.MeshLambertMaterial({ color: '#faf6ee' }));
+    const sello = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.1, 0.16), new THREE.MeshLambertMaterial({ color: '#e76f51' }));
+    g.add(papel, sello); g.name = 'racha-sobre';
+    const p0 = [J.x, (J.y || 0) + 1.25, J.z];
+    const p1 = [info.punto[0], this._altura(info.punto) + 2.4, info.punto[1]];
+    g.position.set(p0[0], p0[1], -p0[2]);
+    this.escena.add(g);
+    this.sobre = { g, tipo: info.tipo, p0, p1, t: 0, dur: this.lanz.duracion_vuelo_sobre_s || 0.42, arco: this.lanz.altura_arco_m || 2.4 };
+    this.sonido.tocar('coin');
+    return true;
+  }
+  _completarEntrega(limpio = false) {
+    this.entregas++;
+    const mult = limpio ? (this.lanz.bono_entrega_en_movimiento?.multiplicador_entrega || 1.25) : 1;
+    const g = Math.round(this.cfg.paginas_base * this.multiplicador * mult);
+    this.bote += g;
+    if (limpio) this.lanzamientos++;
+    const T = this.cfg.tiempo_por_entrega_s; this.reloj += T[Math.min(this.entregas - 1, T.length - 1)];
+    this.nivel = Math.min(this.nivel + 1, this.cfg.multiplicadores.length - 1);
+    this._quitarAro('entregar'); this.sonido.tocar('deliver'); this.alFiesta(30);
+    const et = limpio ? (this.lanz.bono_entrega_en_movimiento?.etiqueta || '¡Lanzamiento limpio!') : ('¡Entrega ' + this.entregas + '!');
+    this.hud.avisar(et + ' +' + g + ' páginas en juego');
+    this.fase = 'elegir'; this._elegir();
+  }
   /* ---- el ciclo ---- */
   iniciar() {
     if (this.activa) return;
+    this._quitarSobre();
     const J = this.jugador.e;
-    Object.assign(this, { activa: true, fase: 'recoger', reloj: this.cfg.reloj_inicial_s, nivel: 0, entregas: 0, bote: 0, golpes: 0, escudo: 0, iman: 0, resultado: null, buzon: null, vAntes: J.velocidad });
+    Object.assign(this, { activa: true, fase: 'recoger', reloj: this.cfg.reloj_inicial_s, nivel: 0, entregas: 0, bote: 0, golpes: 0, escudo: 0, iman: 0, lanzamientos: 0, resultado: null, buzon: null, vAntes: J.velocidad });
     this.A = this._punto([J.x, J.z], this.cfg.distancia_recogida_m); this.B = null;
     if (!this.A) { this.activa = false; this.fase = 'inactiva'; this.hud.avisar('No hay calles cerca para una racha'); return; }
     this._aro('recoger', this.A);
@@ -82,6 +144,21 @@ export class Racha {
     const J = this.jugador.e, aqui = [J.x, J.z], llega = q => q && Math.hypot(q[0] - J.x, q[1] - J.z) < this.cfg.radio_aro_m;
     /* el reloj de cierre de edición (no corre mientras se elige una mejora: el juego está en pausa) */
     this.reloj -= dt; if (this.iman > 0) { this.iman -= dt; if (this.iman <= 0) this.coleccionables.radioIman = 0; }
+    /* vuelo parabólico del sobre lanzado rodando */
+    if (this.sobre) {
+      const s = this.sobre; s.t += dt;
+      const u = Math.min(1, s.t / s.dur);
+      const x = s.p0[0] + (s.p1[0] - s.p0[0]) * u;
+      const z = s.p0[2] + (s.p1[2] - s.p0[2]) * u;
+      const y = s.p0[1] + (s.p1[1] - s.p0[1]) * u + 4 * u * (1 - u) * s.arco;
+      s.g.position.set(x, y, -z);
+      s.g.rotation.y += dt * 11; s.g.rotation.x = Math.sin(u * Math.PI) * 0.5;
+      if (u >= 1) {
+        const tipo = s.tipo; this._quitarSobre();
+        if (tipo === 'buzon') { this.lanzamientos++; return this._fin(true, 'asegurada'); }
+        if (tipo === 'entregar') { this._completarEntrega(true); return; }
+      }
+    }
     /* un golpe fuerte: la velocidad cae de golpe */
     if (this.vAntes - J.velocidad > this.cfg.golpe_fuerte_m_s) {
       this.golpes++;
@@ -90,17 +167,13 @@ export class Racha {
     }
     this.vAntes = J.velocidad;
     if (this.reloj <= 0) return this._fin(false, 'cierre');
-    if (this.fase === 'recoger' && llega(this.buzon)) return this._fin(true, 'asegurada');
+    if (this.fase === 'recoger' && !this.sobre && llega(this.buzon)) return this._fin(true, 'asegurada');
     if (this.fase === 'recoger' && llega(this.A)) {
       this.fase = 'entregar'; this._quitarAro('recoger'); this._quitarAro('buzon'); this._quitarFlecha('buzon'); this.buzon = null;
       this.B = this._punto(this.A, this.cfg.distancia_entrega_m, [aqui]); this._aro('entregar', this.B);
       this.hud.avisar('¡Lote recogido! Llévalo al aro dorado'); this.sonido.tocar('gift'); this.alFiesta(12);
-    } else if (this.fase === 'entregar' && llega(this.B)) {
-      this.entregas++; const g = Math.round(this.cfg.paginas_base * this.multiplicador); this.bote += g;
-      const T = this.cfg.tiempo_por_entrega_s; this.reloj += T[Math.min(this.entregas - 1, T.length - 1)];
-      this.nivel = Math.min(this.nivel + 1, this.cfg.multiplicadores.length - 1);
-      this._quitarAro('entregar'); this.sonido.tocar('deliver'); this.alFiesta(30); this.hud.avisar('¡Entrega ' + this.entregas + '! +' + g + ' páginas en juego');
-      this.fase = 'elegir'; this._elegir();
+    } else if (this.fase === 'entregar' && !this.sobre && llega(this.B)) {
+      this._completarEntrega(false);
     }
     this._dibujar(dt);
   }
@@ -131,12 +204,13 @@ export class Racha {
   }
   _fin(asegurada, motivo) {
     const J = this.jugador;
+    this._quitarSobre();
     for (const t of Object.keys(this.aros)) this._quitarAro(t);
     for (const t of Object.keys(this.flechas)) this._quitarFlecha(t);
     J.extraVel = 1; J.extraManejo = 1; this.coleccionables.radioIman = 0;
     const R = this.guardado.racha, ganado = asegurada ? this.bote : 0, record = asegurada && ganado > R.record;
     if (asegurada) { this.guardado.paginas += ganado; if (record) R.record = ganado; }
-    this.resultado = { asegurada, motivo, entregas: this.entregas, ganado, perdido: asegurada ? 0 : this.bote, record };
+    this.resultado = { asegurada, motivo, entregas: this.entregas, ganado, perdido: asegurada ? 0 : this.bote, record, lanzamientos: this.lanzamientos };
     this.activa = false; this.fase = 'fin'; this.hud.mision(null);
     this.sonido.tocar(asegurada ? 'rank' : 'dmiss'); if (asegurada) this.alFiesta(40); this.alGuardar();
     const titulo = asegurada ? (record ? '¡Racha asegurada · récord!' : '¡Racha asegurada!') : motivo === 'cierre' ? 'Cierre de edición' : 'Racha terminada';
@@ -165,6 +239,7 @@ export class Racha {
   }
   estado() {
     return { activa: this.activa, fase: this.fase, reloj: this.activa ? Math.round(this.reloj * 10) / 10 : null, multiplicador: this.activa ? this.multiplicador : null, entregas: this.entregas || 0, bote: this.bote || 0,
-      objetivo: this.fase === 'entregar' ? this.B : this.A, buzon: this.buzon || null, ofrecidas: this.ofrecidas || null, resultado: this.resultado, record: this.guardado.racha.record };
+      objetivo: this.fase === 'entregar' ? this.B : this.A, buzon: this.buzon || null, ofrecidas: this.ofrecidas || null, resultado: this.resultado, record: this.guardado.racha.record,
+      lanzamientos: this.lanzamientos || 0, sobreEnVuelo: !!this.sobre, puedeLanzar: !!this.puedeLanzar() };
   }
 }

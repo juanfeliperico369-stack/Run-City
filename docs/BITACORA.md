@@ -2,6 +2,15 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 4-dic-2026 · 0.23.0 «Lanzamiento de entrega rodando (B-P7) y 5 estelas de prestigio 3D» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
+- **Lanzamiento de entrega rodando en arco parabólico 3D (`juego/src/racha.js`, `principal.js`, `contenido/run-city/prestigio-y-rival-orbe.json`):**
+  - Durante la **Racha editorial**, al pasar rodando (`velocidad ≥ 2 m/s`) a `≤ 6,5 m` (`10 m` con mejora *Imán / Brazo de Cartero*) del aro dorado de entrega o del buzón verde, el botón de acción (`#b-accion`, `R` o `E`) ofrece **`✉️ Lanzar sobre (+25 %)`** o **`✉️ Lanzar al buzón`**.
+  - Un toque lanza un sobre 3D de EMSAY (papel crema y sello coral) en arco parabólico (`0,42 s`, `+2,4 m` de altura) sin frenar por completo, premiando **`¡Lanzamiento limpio!` (`×1,25` páginas)** al aterrizar o asegurando el buzón verde en marcha, con limpieza completa de mallas al terminar.
+- **5 estelas colombianas de prestigio 3D (`juego/src/vida.js`, `principal.js`):**
+  - Integradas desde `prestigio-y-rival-orbe.json` en `★ Vestuario de prestigio` del Garaje y en `Vida._rastro()` (**0 llamadas de dibujo extra**, respetando `menosMovimiento`): **Confeti de imprenta (`★ 5`)**, **Pétalos rosados (`★ 6`)**, **Lluvia de guayacán (`★ 6`)**, **Brisa del Malecón (`★ 7`)** y **Luciérnagas de noche (`★ 9`)**.
+- **Qué se probó:** nueva prueba honesta `juego/pruebas/lanzamiento-y-estelas.mjs` en `todo.mjs`, batería completa `todo.mjs --sin-navegador` (`132` módulos), `comentarios-tragados.mjs`, `sintaxis-juego.mjs`, `compatibilidad.mjs`, `traer-motor.mjs --comprobar`, `valle-arte-f3.mjs`, y **revisión visual en Chromium WebGL (`412 × 860`)** comprando `Pétalos rosados` en el Garaje (`0` violaciones) y rodando en Racha editorial a 16 km/h en Plaza de la Rotativa (`0` errores).
+- **Qué falta:** cierre de `recorrido-largo` en PR #98/#100 y unión ordenada a `main` (#98 → #100 → #101 → #102). — **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**
+
 ## 4-dic-2026 · 0.23.0 «Vitrina de logros y estrellas de prestigio + disparadores vivos» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
 - **Vitrina de logros y estrellas (`juego/src/logros.js`, `hud.js`, `principal.js`):**
   - Nuevo módulo puro `juego/src/logros.js` (`fichaLogro`, `logroDesbloqueado`, `resumenLogros`) conectado a los 26 logros en español de Colombia de `contenido/run-city/logros-estrellas.json`, reconociendo tanto los identificadores exactos como los patrones históricos guardados (`perdida-N`, `racha-record-N`, 12 páginas perdidas).
