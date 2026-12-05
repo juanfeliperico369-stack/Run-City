@@ -2,6 +2,10 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 5-dic-2026 · Integración del cruce sobre main actualizado
+- Se trae el motor del PR motorcity #65, commit `32c5216`, mediante `herramientas/traer-motor.mjs`; la copia y sus huellas se verificaron. La integración depende de la revisión y unión de ese PR del motor.
+- La batería rápida pasó, incluido un cruce del grafo de Orbe: reserva, entrada tardía del jugador, espera y reanudación. Es simulación determinista, no una prueba con controles ni una medición de FPS. Faltan CI, prueba jugable y celular físico. — Eón
+
 ## 4-dic-2026 · 0.23.0 «Lanzamiento de entrega rodando (B-P7) y 5 estelas de prestigio 3D» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
 - **Lanzamiento de entrega rodando en arco parabólico 3D (`juego/src/racha.js`, `principal.js`, `contenido/run-city/prestigio-y-rival-orbe.json`):**
   - Durante la **Racha editorial**, al pasar rodando (`velocidad ≥ 2 m/s`) a `≤ 6,5 m` (`10 m` con mejora *Imán / Brazo de Cartero*) del aro dorado de entrega o del buzón verde, el botón de acción (`#b-accion`, `R` o `E`) ofrece **`✉️ Lanzar sobre (+25 %)`** o **`✉️ Lanzar al buzón`**.
