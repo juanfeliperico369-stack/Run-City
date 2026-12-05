@@ -36,6 +36,7 @@ import { Valle } from './valle.js';
 import { EncargosVivos } from './encargos-vivos.js';
 import { GuatapePostales, POSTALES_GUATAPE } from './guatape-postales.js';
 import { Companero } from './companero.js';
+import { fichaLogro, resumenLogros } from './logros.js';
 import { detectarEdicion, cargarDatosEdicion, EdicionDerivada } from './edicion.js';
 import { vestuarioDe } from '../../comun/modelos/personaje.js';
 import { crearMentorValle } from '../../comun/modelos/mentores-valle.js';
@@ -83,9 +84,10 @@ async function iniciar() {
   hud.carga(edCfg ? 'Cargando ' + edCfg.nombre + '…' : 'Cargando el motor…', 0.05);
   const motor = await cargarMotor();
   hud.carga(edCfg ? 'Cargando el diario de ' + edCfg.nombre + '…' : 'Cargando el contenido de Run Scooter…', 0.15);
-  const [datosEdicion, zonas, vehiculos, cosmeticos, paginas, sonidos, prologo, guion, misiones, pistas, rachaCfg] = await Promise.all([
+  const [datosEdicion, zonas, vehiculos, cosmeticos, paginas, sonidos, prologo, guion, misiones, pistas, rachaCfg, logrosCat] = await Promise.all([
     edCfg ? cargarDatosEdicion(edCfg) : Promise.resolve(null),
-    ...['zonas', 'vehiculos', 'cosmeticos', 'paginas', 'sonidos', 'prologo', 'guion', 'misiones-prologo', 'pistas-senor-lugares', 'racha-editorial'].map(n => json(C + n + '.json'))
+    ...['zonas', 'vehiculos', 'cosmeticos', 'paginas', 'sonidos', 'prologo', 'guion', 'misiones-prologo', 'pistas-senor-lugares', 'racha-editorial'].map(n => json(C + n + '.json')),
+    json(C + 'logros-estrellas.json').catch(() => null)
   ]);
   /* los tokens de la interfaz (G‑5): si no cargan, quedan los de estilos.css, que son los mismos */
   const tema = aplicarTema(await json('../comun/ui/temas.json').catch(() => null));
@@ -252,6 +254,9 @@ async function iniciar() {
     vida.estallido('papel', jugador.e.x, jugador.e.y, jugador.e.z, n);
     const r = racha.resultado; if (n !== 40 || !r || !r.asegurada) return;   /* asegurada: la primera, las largas y el récord */
     premio('racha-asegurada', 1, 'Primera racha asegurada');
+    if (bolsillo) premio('racha-bolsillo-asegurada', 1, 'Pulso en 2D');
+    if (ambiente.noche > 0.5) premio('noche-faroles', 1, 'Edición nocturna');
+    if (ambiente.clima === 'llovizna') premio('tarde-llovizna', 1, 'Agua de tarde');
     if (r.entregas >= 3) premio('racha-larga', 1, 'Racha de ' + r.entregas + ' entregas', true);
     if (r.record) premio('racha-record-' + r.ganado, 2, 'Récord de racha');
   } });
@@ -266,7 +271,9 @@ async function iniciar() {
   const premio = (id, n, motivo, repetible = false) => {
     if (!repetible && guardado.logros.includes(id)) return false;
     if (!repetible) guardado.logros.push(id);
-    guardado.estrellas += n; hud.avisar('★ +' + n + ' · ' + motivo); G.guardar(guardado); return true;
+    const f = fichaLogro(logrosCat, id);
+    const et = f?.titulo_aviso || motivo;
+    guardado.estrellas += n; hud.avisar('★ +' + n + ' · ' + et); G.guardar(guardado); return true;
   };
   const companero = new Companero({ escena, mundo, id: guardado.cos.mascota || 'm0' });
   const COLOR_COS = { m0: '#d8d2c3', t0: '#d8d2c3', t1: '#e6c57a', t2: '#e85d3f', t3: '#26d9f2', t4: '#f7d147' };
@@ -386,7 +393,7 @@ async function iniciar() {
   /* el radar (1‑dic) dibuja las calles de los sectores que el mundo ya tiene cargados cerca del repartidor */
   gps.fuenteRadar = p => { const out = gps._radarTramos || (gps._radarTramos = []); out.length = 0; for (const s of mundo.datos.values()) { const T = s.tamano_m || 250, o = s.origen; if (!o || p[0] < o[0] - 200 || p[0] > o[0] + T + 200 || p[1] < o[1] - 200 || p[1] > o[1] + T + 200) continue; const v = s._vial || (s._vial = (s.tramos || []).filter(t => t.red === 'vial')); for (let k = 0; k < v.length; k++) out.push(v[k]); } return out; };
   gps.bloqueado=()=>enPortada||postal||bolsillo||carrera.activa||racha.activa||pausado;
-  const entrarPostal = () => { postal = true; entrada.postal = true; hud.mostrar(false); document.body.classList.add('postal'); $('postal-salir').hidden = false; };
+  const entrarPostal = () => { postal = true; entrada.postal = true; hud.mostrar(false); document.body.classList.add('postal'); $('postal-salir').hidden = false; if (!edicion) premio('postal-fotografo-emsay', 1, 'Fotógrafo de EMSAY'); };
   const salirPostal = () => { postal = false; entrada.postal = false; $('postal-salir').hidden = true; document.body.classList.remove('postal'); hud.mostrar(true); abrirPausa(); };
   /* Ajustes abiertos desde la pausa vuelven a la pausa al cerrarse (si no, el juego quedaba quieto y sin panel) */
   const abrirPausa = () => {
@@ -686,9 +693,10 @@ async function iniciar() {
     const postalesGuatape = POSTALES_GUATAPE.map(b => {
       const hallada = vistos.includes(b.clave);
       const ln = guionValle.find(l => l.id === b.linea);
-      return { id: b.id, nombre: b.nombre, lugar: b.lugar, hallada, texto: ln ? `${ln.personaje}: «${ln.texto}»` : b.nombre };
+      const lugar = b.lugar || (b.nombre && b.nombre.includes('·') ? b.nombre.split('·')[1].trim() : 'aguas abiertas');
+      return { id: b.id, nombre: b.nombre, lugar, hallada, texto: ln ? `${ln.personaje}: «${ln.texto}»` : b.nombre };
     });
-    return { prioridad: enGuatape ? 'guatape' : enValle ? 'valle' : 'orbe', actosValle, postalesGuatape };
+    return { prioridad: enGuatape ? 'guatape' : enValle ? 'valle' : 'orbe', actosValle, postalesGuatape, logros: resumenLogros(logrosCat, guardado) };
   };
   const abrirHistoria = (alCerrar = null) => { hud.historia(paginas, prologo, guardado, prologoJ.total, rutaPrologo(), cronicaHistoria()); hud.alCerrarPanel = alCerrar; };
   $('p-historia').onclick = () => { if (edicion) edicion.abrirDiario(() => pintarPortada(), () => { if (enPortada) jugar(); }); else abrirHistoria(); };
@@ -751,7 +759,7 @@ async function iniciar() {
         const evs = paseo.activo ? [] : coleccionables.actualizar(p, Math.min(dtReal, 0.1), tJuego);
         for (const ev of evs) {
           if (ev.tipo === 'pagina') { guardado.paginas++; stats.pagina++; sonido.tocar('coin'); prologoJ.alRecoger('paginas'); vida.estallido('papel', p.x, p.y, p.z, 8); }
-          else if (ev.tipo === 'perdida') { guardado.perdidas.push(ev.n); stats.perdidas++; sonido.tocar('clue'); vida.estallido('papel', p.x, p.y, p.z, 24); premio('perdida-' + ev.n, 1, 'Página perdida'); const pg = paginas.paginas[ev.n - 1]; hud.avisar('¡Página perdida ' + ev.n + '! «' + pg.titulo + '»'); pausar(true); hud.pagina({ ...pg, n: ev.n }); hud.alCerrarPanel = () => pausar(false); G.guardar(guardado); }
+          else if (ev.tipo === 'perdida') { guardado.perdidas.push(ev.n); stats.perdidas++; sonido.tocar('clue'); vida.estallido('papel', p.x, p.y, p.z, 24); premio('perdida-' + ev.n, 1, 'Página perdida'); if (guardado.perdidas.length >= prologo.paginas_perdidas.length) premio('perdidas-todas', 3, 'Edición de colección'); const pg = paginas.paginas[ev.n - 1]; hud.avisar('¡Página perdida ' + ev.n + '! «' + pg.titulo + '»'); pausar(true); hud.pagina({ ...pg, n: ev.n }); hud.alCerrarPanel = () => pausar(false); G.guardar(guardado); }
           else if (ev.tipo === 'pista') { guardado.pistas.push(ev.id); stats.pistas++; sonido.tocar('gift'); vida.estallido('papel', p.x, p.y, p.z, 14); premio('pista-' + ev.id, 2, 'Pista del Señor Lugares'); prologoJ.pista(ev.id); G.guardar(guardado); }
         }
         /* los relojes (la racha y las misiones con tiempo) cuentan el tiempo del juego, el de la física: en un celular lento
@@ -781,9 +789,16 @@ async function iniciar() {
       if(!pausado){
         const ocup = !!edicion || carrera.activa || racha.activa || paseo.activo || (valle && !guardado.acto1?.terminado) || (!enValle && !enGuatape && !guardado.prologo?.terminado);
         const resEnc = encargosVivos.paso(Math.min(dtReal, 0.05), { x: p.x, z: p.z, rumbo: jugador.e.rumbo }, ocup);
-        if (resEnc?.resultado === 'completado') { sonido.tocar('gift'); vida.estallido('papel', p.x, p.y, p.z, 16); }
+        if (resEnc?.resultado === 'completado') {
+          sonido.tocar('gift'); vida.estallido('papel', p.x, p.y, p.z, 16);
+          if (!edicion) {
+            if (ambiente.noche > 0.5) premio('noche-faroles', 1, 'Edición nocturna');
+            if (ambiente.clima === 'llovizna') premio('tarde-llovizna', 1, 'Agua de tarde');
+          }
+        }
         if (postalesGuatape) postalesGuatape.paso(Math.min(dtReal, 0.05), p);
         vida.paso(Math.min(dtReal, 0.05), { x: p.x, y: p.y, z: p.z, rumbo: jugador.e.rumbo, velocidad: jugador.e.velocidad, vehiculo: jugador.id, enSuelo: jugador.e.enSuelo, nadando: jugador.nadando, lancha: jugador.lancha, avioneta: jugador.avioneta, estela: guardado.cos.estela || 't0', menosMovimiento });
+        if (!edicion && !enPortada && vida.cuenta.vuelos > 0) premio('palomas-plaza', 1, 'Vuelo de mañana');
         companero.paso(Math.min(dtReal, 0.05), { x: p.x, y: p.y, z: p.z, rumbo: jugador.e.rumbo, velocidad: jugador.e.velocidad, lancha: jugador.lancha }, menosMovimiento);
       }
       if(!pausado)trenes.paso(Math.min(dtReal,0.05),{x:p.x,z:p.z});

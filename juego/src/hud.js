@@ -174,12 +174,19 @@ export class Hud {
       const halladas = cronica.postalesGuatape.filter(p => p.hallada).length;
       const tarjetas = cronica.postalesGuatape.map(p => p.hallada
         ? `<div class="ficha actual"><span class="t">📮 ${esc(p.nombre)}</span><span class="d">${esc(p.texto)}</span></div>`
-        : `<div class="ficha"><span class="t">📮 ${esc(p.nombre)} · sin hallar</span><span class="d">Boya flotante en ${esc(p.lugar)} del embalse de Guatapé.</span></div>`).join('');
+        : `<div class="ficha"><span class="t">📮 ${esc(p.nombre)} · sin hallar</span><span class="d">Boya flotante en ${esc(p.lugar || 'aguas abiertas')} del embalse de Guatapé.</span></div>`).join('');
       return `<p class="kicker">Postales anfibias de Guatapé · ${halladas} de ${cronica.postalesGuatape.length}</p><div class="lista">${tarjetas}</div>`;
     })() : '';
-    const html = cronica?.prioridad === 'guatape' ? bloqueGuatape + bloqueValle + bloqueOrbe
-      : cronica?.prioridad === 'valle' ? bloqueValle + bloqueGuatape + bloqueOrbe
-      : bloqueOrbe + bloqueValle + bloqueGuatape;
+    const bloqueLogros = cronica?.logros?.items?.length ? (() => {
+      const L = cronica.logros;
+      const tarjetas = L.items.map(it => it.hecho
+        ? `<div class="ficha actual"><span class="t">★ +${it.estrellas} · ${esc(it.nombre)}</span><span class="d">${esc(it.descripcion)}${it.frase ? ' · «' + esc(it.frase) + '»' : ''}</span></div>`
+        : `<div class="ficha"><span class="t">☆ +${it.estrellas} · ${esc(it.nombre)}</span><span class="d">${esc(it.descripcion)}</span></div>`).join('');
+      return `<p class="kicker">★ Logros y estrellas de Orbe · ${L.desbloqueados} de ${L.total} · tienes ${fmt(L.estrellas)} ★</p><p class="d">Cada logro suma estrellas ★ exclusivas para el Vestuario de prestigio del Garaje (Loro Domingo, Línea neón, Estrellas ✦).</p><div class="lista">${tarjetas}</div>`;
+    })() : '';
+    const html = cronica?.prioridad === 'guatape' ? bloqueGuatape + bloqueValle + bloqueOrbe + bloqueLogros
+      : cronica?.prioridad === 'valle' ? bloqueValle + bloqueGuatape + bloqueOrbe + bloqueLogros
+      : bloqueOrbe + bloqueLogros + bloqueValle + bloqueGuatape;
     this.abrirPanel('Historia', html);
   }
   pagina(pg) { this.abrirPanel('Página perdida ' + pg.n + ' · ' + pg.seccion, `<h3>${esc(pg.titulo)}</h3><div class="pagina-texto">${esc(pg.texto)}</div>`); }
