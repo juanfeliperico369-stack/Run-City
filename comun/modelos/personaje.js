@@ -15,7 +15,7 @@ export const ESCALA_CUERPO = ALTO_PERSONA / ALTO_RS;
 const PIERNA_RS = 0.42;
 const { DK, WH } = C;
 
-export const VESTUARIO_BASE = Object.freeze({ piel: '#c98e62', pelo: 'corto', colorPelo: '#1b1410', camisa: '#e8e4c4', pantalon: '#1b4459', casco: '#0e6378', pintura: '#0e6378', camisaEmisiva: false, cascoEmisivo: false, pinturaEmisiva: false, accesorio: null, bigote: false });
+export const VESTUARIO_BASE = Object.freeze({ piel: '#c98e62', pelo: 'corto', colorPelo: '#1b1410', camisa: '#e8e4c4', pantalon: '#1b4459', casco: '#0e6378', pintura: '#0e6378', camisaEmisiva: false, cascoEmisivo: false, pinturaEmisiva: false, accesorio: null, bigote: false, cascoCertificado: false, chalecoReflectivo: false, luzLed: false });
 
 /* modula el brillo de un color hexadecimal para pliegues de tela, costuras y sombras de ropa (regla V8) */
 function tono(hex, f) {
@@ -26,7 +26,7 @@ function tono(hex, f) {
 
 /* las piezas del cuerpo adulto articulado (V8: proporciones ~1:7,8, ropa con pliegues y extremidades torneadas; origen en la cadera) */
 function piezas(v) {
-  const sh = v.camisa, pa = v.pantalon, he = v.casco, se = v.camisaEmisiva ? 1 : 0, hE = v.cascoEmisivo ? 1 : 0, piel = v.piel, hc = v.colorPelo;
+  const sh = v.camisa, pa = v.pantalon, he = v.casco || (v.cascoCertificado ? '#0e6378' : null), se = v.camisaEmisiva ? 1 : 0, hE = v.cascoEmisivo ? 1 : 0, piel = v.piel, hc = v.colorPelo;
   const shOsc = tono(sh, 0.84), shCla = tono(sh, 1.07), paOsc = tono(pa, 0.84), pielOsc = tono(piel, 0.92), heOsc = he ? tono(he, 0.82) : DK;
   const t = new Malla();
 
@@ -46,6 +46,25 @@ function piezas(v) {
   t.caja(0, 0.43, -0.112, 0.21, 0.18, 0.02, shCla, se);
   t.en(0, 0.57, 0.01, 0, 0, 0, 1.06, 1, 0.88, m => m.cilindro(0, 0, 0, 0.086, 0.045, 8, shOsc, se, 0.074));
 
+  /* chaleco reflectivo del valle (implemento de seguridad F4: amarillo vial y bandas plateadas reflectivas sin solapes) */
+  if (v.chalecoReflectivo) {
+    t.en(0, 0.16, 0, 0, 0, 0, 1.24, 1, 0.80, m => m.cilindro(0, 0, 0, 0.148, 0.38, 8, '#f4d35e', 0.24, 0.188));
+    t.en(0, 0.15, 0, 0, 0, 0, 1.25, 1, 0.81, m => m.cilindro(0, 0, 0, 0.15, 0.028, 8, '#d4b032'));
+    t.caja(0, 0.355, -0.116, 0.245, 0.37, 0.036, '#f4d35e', 0.24);
+    t.caja(0, 0.355, -0.136, 0.022, 0.365, 0.014, '#2b333d');
+    for (const sx of [-1, 1]) {
+      t.en(sx * 0.152, 0.355, 0, 0, 0, sx * 0.09, 1, 1, 1, m => m.caja(0, 0, 0, 0.066, 0.385, 0.186, '#e5c142', 0.22));
+      t.en(sx * 0.154, 0.255, 0, 0, 0, sx * 0.09, 1, 1, 1, m => m.caja(0, 0, 0, 0.072, 0.038, 0.194, '#f7fafc', 0.82));
+      t.en(sx * 0.158, 0.355, 0, 0, 0, sx * 0.09, 1, 1, 1, m => m.caja(0, 0, 0, 0.072, 0.038, 0.194, '#f7fafc', 0.82));
+      t.caja(sx * 0.088, 0.455, -0.14, 0.036, 0.165, 0.014, '#f7fafc', 0.82);
+      t.caja(sx * 0.115, 0.555, 0.0, 0.058, 0.028, 0.185, '#f4d35e', 0.24);
+    }
+    t.en(0, 0.24, 0, 0, 0, 0, 1.27, 1, 0.83, m => m.cilindro(0, 0, 0, 0.156, 0.038, 8, '#f7fafc', 0.82, 0.162));
+    t.en(0, 0.34, 0, 0, 0, 0, 1.27, 1, 0.83, m => m.cilindro(0, 0, 0, 0.168, 0.038, 8, '#f7fafc', 0.82, 0.174));
+    t.caja(0, 0.255, -0.136, 0.255, 0.038, 0.016, '#f7fafc', 0.82);
+    t.caja(0, 0.355, -0.136, 0.255, 0.038, 0.016, '#f7fafc', 0.82);
+  }
+
   /* cuello y cabeza ovalada proporcionada (~13 % de la estatura: sin cabeza de esfera gigante) */
   t.cilindro(0, 0.59, -0.005, 0.054, 0.115, 7, pielOsc, 0, 0.049);
   t.en(0, 0.705, -0.01, 0, 0, 0, 0.86, 1, 0.92, m => m.cilindro(0, 0, 0, 0.068, 0.085, 8, pielOsc, 0, 0.106));
@@ -57,12 +76,28 @@ function piezas(v) {
     t.caja(sx * 0.042, 0.858, -0.11, 0.036, 0.012, 0.016, hc);
   }
 
-  /* casco urbano ventilado con visera curva (cuando el vestuario lleva casco) */
-  if (v.casco) {
+  /* casco urbano ventilado con visera curva (cuando el vestuario o el equipo de seguridad llevan casco) */
+  if (he) {
     t.en(0, 0.888, 0.008, 0, -0.07, 0, 0.98, 1.02, 1.1, m => m.domo(0, 0, 0, 0.146, 10, 3, he, hE));
     t.en(0, 0.892, -0.15, 0, 0.14, 0, 1, 1, 1, m => m.caja(0, 0, 0, 0.21, 0.022, 0.082, heOsc, hE));
     for (const sx of [-0.045, 0.045]) t.caja(sx, 0.975, -0.04, 0.022, 0.022, 0.11, DK);
     t.caja(0, 0.862, 0.132, 0.14, 0.036, 0.03, DK);
+    /* casco certificado EMSAY (implemento de seguridad F4): cresta reflectiva, reflejo trasero rojo y correas */
+    if (v.cascoCertificado) {
+      t.caja(0, 1.022, 0.005, 0.034, 0.026, 0.20, '#f4d35e', 0.55);
+      t.caja(0, 0.864, 0.154, 0.082, 0.026, 0.018, '#e63946', 0.88);
+      for (const sx of [-1, 1]) {
+        t.caja(sx * 0.142, 0.918, -0.005, 0.014, 0.022, 0.095, '#f7fafc', 0.65);
+        t.caja(sx * 0.106, 0.785, -0.018, 0.016, 0.125, 0.022, DK);
+      }
+    }
+  }
+
+  /* luz delantera LED 3D (implemento de seguridad F4): foco compacto en casco o arnés pectoral */
+  if (v.luzLed) {
+    const yL = he ? 0.922 : 0.445, zL = he ? -0.152 : -0.136;
+    t.caja(0, yL, zL, 0.058, 0.038, 0.046, '#1b2026');
+    t.caja(0, yL, zL - 0.024, 0.042, 0.024, 0.012, '#fff3b0', 0.98);
   }
 
   /* peinados adaptados a la cabeza adulta */

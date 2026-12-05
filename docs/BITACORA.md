@@ -2,6 +2,60 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 5-dic-2026 · Run City 0.24.0 «Todo en orden» · Claude A: todo nivelado, la optimización de Orbe II y el trabajo nuevo
+- **El autor:** «toma el mando absoluto, mira todo lo nuevo, pruébalo, corrígelo y mejóralo; optimiza y pule; al final quiero todo nivelado y en orden». Y luego: «prepara lo nuevo para que trabajes tú y Claude B».
+- **Qué cambió:**
+  - **la integración en un solo PR:**
+    - de Gemini: el #115, el #116 y el #118 (las postales, el equipo de seguridad visible, y el Pueblito Paisa y la terminal);
+    - de Eón: el #105, el #106, el #108, el #110, el #111, el #113, el #93 y el #117;
+    - los choques se resolvieron en la bitácora, en la lista de `juego/pruebas/todo.mjs` (ahora con 32 pasos) y en `juego.yml`;
+  - **Motor City 5.5.4** (motorcity #67, que une el #65 y el #66 de Eón): el carro cede el cruce al jugador y los carriles son curvos. Se trajo con `traer-motor.mjs`;
+  - **la optimización de Orbe II** (`juego/src/mundo.js`):
+    - el detalle de fachada se arma solo cerca (con `NADA`, el sumidero que no guarda), y su alcance depende de la calidad (`mundo.detalleExtra`);
+    - el detalle y el decorado se sueltan pasados 450 m (`liberarDetalleHasta`) y se vuelven a armar al regresar;
+    - en los sectores de más de 300 m, las fachadas y el decorado van en cuatro cuadrantes (`_verTrozos`);
+    - la memoria jugando bajó de 132 a 70 MB y los triángulos dibujados de 279 000 a 162 000;
+  - **se cerraron por superados** el #92 y el #90 en Run-City, y el #22, el #36 y el #37 en motorcity;
+  - **`docs/RELEVO-5DIC.md`:** el estado, el trabajo nuevo de Claude A y de Claude B, y sus prompts;
+  - **la versión:** 0.24.0, con versionCode 240.
+- **Qué se probó:**
+  - las rápidas del juego y del repositorio, `comentarios-tragados` y la copia del motor, en verde;
+  - el humo en el navegador de Orbe II, el valle y Guatapé: sin errores, midiendo los cuadros, las llamadas, los triángulos y la memoria;
+  - el perfil: el 97 % del cuadro es dibujo, no JavaScript;
+  - la CI completa en los dos PR.
+- **Qué falta:** `docs/RELEVO-5DIC.md` § 2.
+- **Firma:** — Claude A
+
+## 5-dic-2026 · 0.23.0 «Hitos 3D del Valle: Pueblito Paisa (Cerro Nutibara) y Terminal Art-Deco del Aeropuerto Olaya Herrera» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
+- **Pueblito Paisa en la cima del Cerro Nutibara (`HITOS.pueblito_paisa`, `e393bfb66c53d44` en sector real `V53_97`):**
+  - Reemplaza el bloque genérico en la cumbre del Cerro Nutibara con una plaza empedrada colonial abrazada por muro profundo en piedra (`-10 m`), faroles de esquina, fuente central con espejo de agua turquesa, capilla antioqueña encalada con portada de madera, techo en teja de barro, campanario con campana dorada y cruz (`21 m`), y 6 casitas coloniales con zócalos y balcones en azul cobalto, rojo terracota y verde esmeralda (cero marcas ajenas).
+- **Terminal Art-Deco del Aeropuerto Olaya Herrera (`HITOS.terminal_olaya_artdeco`, `e3111dfec278a4a` en sector real `V49_90`):**
+  - Reemplaza el bloque genérico de `189,6 × 43,7 m` junto a la pista y puerta `aeropuerto_olaya` con la terminal aeronáutica Art-Deco en piedra marfil y crema (`176 × 42 m`, cimentación `-6 m`): pabellón central de doble altura con pilastras y ventanal corrido turquesa, alas aerodinámicas con marquesinas y remates semicirculares, torre de control octogonal acristalada con domo radar y baliza roja (`28+ m`), y manga de viento aeronáutica naranja y blanca (cero marcas ajenas). Se conservó intacto el alias F3 `HITOS.terminal_olaya` verificado por `valle-arte-f3.mjs`.
+- **Qué se probó:** ampliada `juego/pruebas/fase4-valle.mjs` validando geometría, cimentaciones hundidas y presencia de `e393bfb66c53d44` (`V53_97`) y `e3111dfec278a4a` (`V49_90`); `modelos.mjs` (`129` modelos), `todo.mjs --sin-navegador` (`134` módulos), `comentarios-tragados.mjs`, `sintaxis-juego.mjs`, `compatibilidad.mjs`, `traer-motor.mjs --comprobar`, `valle-arte-f3.mjs` y **revisión visual 3D en Chromium WebGL** de ambos hitos (`0` errores).
+- **Qué falta:** cierre de `recorrido-largo` en PR #115, cierre de CI en PR #116 y CI de este PR para unir en orden `#115 → #116 → este PR` a `main`. — **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**
+
+## 5-dic-2026 · 0.23.0 «Equipamiento de seguridad 3D visible en el repartidor (casco certificado, chaleco reflectivo y foco LED)» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
+- **Integración limpia a `main` (`16fbd0dd`):** se fusionaron en orden sin conflictos **PR #112** (Hitos 3D Edificio Inteligente del Río y Estadio Atanasio Girardot) y **PR #114** (Habilidades reales de los 8 Mentores de Orbe), ambos con `22/22` CI en verde.
+- **Equipamiento de seguridad 3D visible (`comun/modelos/personaje.js`, `juego/src/jugador.js`):**
+  - **Chaleco reflectivo del valle (`chaleco_reflectivo`):** chaleco amarillo vial `#f4d35e` ceñido sobre el torso con dobladillo, cremallera central y doble banda reflectiva plateada `#f7fafc` (horizontal y en tirantes pectorales) sin tapar el morral EMSAY ni los brazos.
+  - **Casco certificado EMSAY (`casco_pro`):** agrega cresta aerodinámica reflectiva amarilla `#f4d35e`, reflejo LED rojo trasero `#e63946`, lengüetas reflectivas laterales y correas de sujeción (y renderiza el casco certificado `#0e6378` incluso si el cosmético activo era «Sin casco»).
+  - **Luz delantera LED (`luz_led`):** monta un foco 3D compacto (`#1b2026` + lente emisiva `#fff3b0`) en la frente del casco (o en el arnés pectoral si no lleva casco), visible de día y acompañado por el haz frontal de noche/lluvia.
+  - `Jugador.vestuarioEfectivo()` y `aplicarSeguridad()` reconstruyen el modelo en vivo al equipar o cambiar vehículo sin alterar la geometría base (`VESTUARIO_BASE` intacto: `1,72 m`, `4020` vértices).
+- **Qué se probó:** ampliada `juego/pruebas/fase4-valle.mjs` validando aumento real de vértices y el montaje sin casco; `modelos.mjs`, `todo.mjs --sin-navegador` (`134` módulos), `comentarios-tragados.mjs`, `sintaxis-juego.mjs`, `compatibilidad.mjs`, `traer-motor.mjs --comprobar`, `valle-arte-f3.mjs` y **revisión visual en primer plano 3D en Chromium WebGL (`412 × 860`, frente y espalda 3/4)** en bicicleta con los 3 implementos equipados (`0` errores).
+- **Qué falta:** cierre de `recorrido-largo` en PR #115 y CI de este PR para unir en orden `#115 → este PR` a `main`. — **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**
+
+## 5-dic-2026 · 0.23.0 «Estudio de Postales EMSAY en Modo Postal (4 filtros editoriales y exportación PNG enmarcada)» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
+- **Estudio de Postales EMSAY (`juego/src/postal.js`, `juego/index.html`, `juego/estilos.css`, `juego/src/principal.js`):**
+  - 4 filtros editoriales en tiempo real sobre el lienzo WebGL en Modo Postal: **Natural**, **Prensa cálida**, **Archivo EMSAY** y **Luz de tarde**, con botón de `48 px` (`#postal-filtro`) y atajo de teclado `F`, que se limpian automáticamente al salir (`#postal-salir`, `P`/`Esc`).
+  - Exportación instantánea en PNG (`#postal-foto`, atajo `C`) mediante `componerPostal(...)` (canvas 2D sin librerías, render WebGL síncrono antes de capturar para evitar capturas en blanco): papel crema editorial `#f6f1e3`, marco de tinta `#1a212b`, sello turquesa **EMSAY**, cintillo `POSTAL ILUSTRADA · RUN CITY`, fotografía 3D con el filtro activo y pie con barrio, ciudad (sin repetirla si el barrio ya la incluye) y fecha en español de Colombia. Nombre de archivo limpio (`postal-emsay-<barrio>.png`), cero marcas ajenas y cero nombres de IA.
+  - Exposición de `filtroPostal` en `window.RUN_CITY.estado()`.
+- **Correcciones detectadas en auditoría visual en vivo (`412 × 860`):** se corrigió `--primario` en `#postal-barra button.primario`, se extrajo `.nombre` de `mundo.barrioJugador(...)`, se afinó el respiro de la cabecera `EMSAY` y se evitó duplicar `· Orbe` cuando el barrio ya dice `Centro de Orbe`.
+- **Qué se probó:** nueva prueba honesta `juego/pruebas/postal.mjs` registrada en `juego/pruebas/todo.mjs`; batería completa `todo.mjs --sin-navegador` (`134` módulos), `comentarios-tragados.mjs`, `sintaxis-juego.mjs`, `compatibilidad.mjs`, `traer-motor.mjs --comprobar`, `valle-arte-f3.mjs` y **revisión visual en Chromium WebGL (`412 × 860`)** de la barra de Modo Postal (`3/3` botones `>= 44 px`, `0` solapes, `0` recortes, `0` errores) y de la postal PNG exportada real (`postal-emsay-plaza-de-la-rotativa-centro-de-orbe.png`).
+- **Qué falta:** cierre de CI en verde de PR #112, PR #114 y este PR para unir en orden limpio a `main`. — **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**
+## 5-dic-2026 · Diagnóstico de huella en curvas
+- Se agrega `herramientas/diagnosticar-curvas.mjs` para muestrear, sin activar tráfico, las cuatro esquinas de un carro de 4,4 × 1,9 m sobre una aproximación de la calzada, usando Motor City #66 como fuente externa.
+- Con el commit `5d5d1d6`, se detectaron salidas en 2 de 3 polilíneas preparadas cerca de Berrío; 15 de 15 preparadas en Las Palmas y 8 de 8 en Rionegro no mostraron salida en este muestreo. Otras 9 se descartaron por geometría o longitud. Son filtros preliminares: no prueban edificios, cruces, bordes reales, pendiente ni seguridad continua. Las curvas no se activaron. — Eón
+
 ## 5-dic-2026 · 0.23.0 «Habilidades reales de los 8 Mentores de Orbe (física, doble salto, freno fino y Brazo de cartero)» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
 - **Integración limpia a `main` (`75e8ef9e`):** se fusionaron en orden sin conflictos **PR #107** (Repartidor Rival + 6 pinturas y 4 mascotas de prestigio) y **PR #109** (Agenda viva de los 8 Mentores + logro #26/26), ambos con 22/22 CI en verde.
 - **Las 8 habilidades jugables de `contenido/run-city/mentores.json` (`juego/src/agenda-mentores.js`, `jugador.js`, `racha.js`, `coleccionables.js`, `hud.js`, `principal.js`):**
@@ -26,6 +80,38 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - **Correcciones en revisión geométrica y visual WebGL (`412 × 860`):** se corrigió el orden de rotación de `Malla.en(x, y, z, ry, rx, rz)` para girar los segmentos en guiñada (`ry`) y se amplió el solape de los segmentos del óvalo (`1,12×`) tras inspeccionar la captura en vivo de `V48_106`.
 - **Qué se probó:** ampliada `juego/pruebas/fase4-valle.mjs` validando geometría, cimentaciones hundidas y presencia de `ed310e8ea3c4f4b` (`V54_101`) y `e23410bbd5bfd4e` (`V48_106`); `todo.mjs --sin-navegador` (`133` módulos, `127` modelos), `comentarios-tragados.mjs`, `sintaxis-juego.mjs`, `compatibilidad.mjs`, `traer-motor.mjs --comprobar`, `valle-arte-f3.mjs` y **capturas en vivo en Chromium WebGL (`412 × 860`)** en La Alpujarra y U.D. Atanasio Girardot (`V48_106:1`, `0` errores).
 - **Qué falta:** cierre de CI en verde de PR #107, PR #109 y este PR para unir en orden limpio a `main`. — **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**
+## 5-dic-2026 · Aparición de tráfico en vías largas
+- En un caso reproducido de 600 m, el punto fijo al 35 % quedaba a más de 185 m del jugador y se descartaba aunque la vía estuviera cerca. Ahora se buscan también posiciones a ambos lados de su proyección, en carriles visibles y fuera de las transiciones, conservando el anillo de 65–185 m.
+- La prueba determinista cubre ambos sentidos y un sector no visible; la batería rápida pasó. No confirma mayor tráfico en Las Palmas o Rionegro, donde faltan carriles aptos, ni reemplaza la prueba de navegador y en celular. — Eón
+
+## 5-dic-2026 · Palomas sobre el main actualizado
+- Se recupera el cambio de bandadas seguras sobre las novedades integradas de Gemini, conservando sus pruebas. Falta validar esta combinación en CI, recorridos y celular físico. — Eón
+
+## 4-dic-2026 · 0.23.0 «Palomas en espacios libres»
+- Las bandadas ya no se crean ni se trasladan a un último punto inválido cuando todos los intentos caen en agua o dentro de un edificio; si un parque no sirve se busca otro.
+- Al caminar evitan entrar en huellas de edificios y, al bajar de un vuelo, solo aterrizan en tierra libre y quedan apoyadas en ese punto.
+- Se agregaron pruebas deterministas de creación, mudanza, caminata y aterrizaje. Falta verificar el costo en un celular y la interacción visual con edificios altos durante el vuelo. — Eón
+## 4-dic-2026 · Informes de valor, derechos e historia
+- Se conservan los dos informes solicitados por el autor en `docs/informes/`. La actualización corrige expresamente las cifras especulativas del informe original y distingue los juegos originales de las ediciones compartidas.
+- Pendientes: verificar descargas y partidas, inventariar derechos y obtener costos y datos para una valoración defendible. — Eón
+## 5-dic-2026 · Integración del cruce sobre main actualizado
+- Se trae el motor del PR motorcity #65, commit `32c5216`, mediante `herramientas/traer-motor.mjs`; la copia y sus huellas se verificaron. La integración depende de la revisión y unión de ese PR del motor.
+- La batería rápida pasó, incluido un cruce del grafo de Orbe: reserva, entrada tardía del jugador, espera y reanudación. Es simulación determinista, no una prueba con controles ni una medición de FPS. Faltan CI, prueba jugable y celular físico. — Eón
+
+
+## 5-dic-2026 · Vida de Guatapé sobre las mejoras recientes
+- Se recupera la propuesta de peatones y perros y la optimización de seguridad sobre el main con vestuario, compañeros y logros; se conservan todas las pruebas recientes.
+- La CI del commit anterior del PR #99 terminó en verde; esta integración debe pasar sus propias pruebas y aún necesita revisión en celular físico. — Eón
+
+## 4-dic-2026 · 0.23.0 «Vida de Guatapé y costo de peatones»
+- Se activaron peatones y perros ambientales en Guatapé sin encender el cielo ni la luz cinematográfica; `?cine=0` mantiene el apagado. La rama incorpora las ediciones de EnCicla y El Metro que entraron a main.
+- Las comprobaciones peatonales recorren las cajas existentes sin construir listas de objetos por cuadro; 12.000 puntos y bordes conservaron las decisiones de seguridad. En cinco ejecuciones sintéticas de 60.000 consultas, con 20 cajas por consulta, la mediana pasó de 67,9 a 34,2 ms; esto no mide FPS ni un dispositivo real.
+- En Chromium 412 × 860, CPU simulada 4× y SwiftShader, se probaron tres escenarios (60 cuadros quietos): sin gente p95 29 dibujos/200 ms; con la lógica anterior 32/200 ms; con la nueva 32/166,6 ms. En ambos casos con gente hubo 35 peatones y 5 perros, y el jugador se movió con teclas. Las muestras son pequeñas y variables; falta confirmar en teléfono físico y revisar los recorridos. — Eón
+
+## 4-dic-2026 · 0.23.0 «Vida ambiental en Guatapé»
+- Se activaron peatones y perros ambientales en Guatapé con la misma capa ligera del Valle, sin encender por defecto los efectos cinematográficos. `?cine=0` sigue apagándolos.
+- En Chromium 412 × 860 con CPU simulada 4× y SwiftShader, desde la llegada y con teclas reales, aparecieron 35 peatones y 5 perros. En 60 cuadros quietos por caso, el p95 pasó de 29 a 32 llamadas de dibujo y de 216,8 a 233,3 ms por cuadro; la mediana pasó de 100,1 a 116,6 ms. Son muestras sintéticas limitadas, no FPS ni memoria de un celular físico.
+- La prueba recorre ambos modos sin capturas; verificó 9,74 m de movimiento y ningún error del bucle. Faltan medición en dispositivo, revisión visual de recorridos y más variedad de comportamientos. — Eón
 
 ## 5-dic-2026 · 0.23.0 «Agenda viva de los 8 Mentores de Orbe y logro #26 (Aprendiz de los ocho mentores)» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
 - **Los 8 mentores de Orbe en 3D y sus actividades jugables (`juego/src/agenda-mentores.js`, `guardado.js`, `logros.js`, `hud.js`, `estilos.css`, `principal.js`):**
@@ -115,6 +201,11 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 - El radar permanece visible al correr por una ciclorruta, muestra las calles y no intercepta los controles; el botón de abrir el mapa se oculta mientras dura la carrera.
 - Una ruta del GPS queda suspendida durante la carrera y vuelve a actualizarse al salir, sin recalcularla por las ciclorrutas mientras se compite.
 - Se amplió la prueba jugable con teclas y toques para comprobar visibilidad, espacio del botón de salida y recuperación del mapa; revisar CI y en celular físico. — Eón
+## 4-dic-2026 · 0.23.0 «Diagnóstico del tráfico del Valle»
+- Se añadió `node juego/pruebas/diagnostico-trafico-valle.mjs`: reproduce 60 s de la simulación real en tres puertas con una ventana generosa de sectores; no sustituye una prueba jugable ni mide FPS.
+- Resultado en calidad baja: Parque Berrío, media de 4,44 carros y máximo 6; Alto de Las Palmas y aeropuerto de Rionegro, 0 altas. No implica que todos los carros sean visibles.
+- El tráfico actual admite solamente ciertas vías rectas de dos carriles. Faltan carriles curvos y más tipos de calzada seguros para dar vida a las otras zonas.
+- No se alteró la lógica de tráfico sin una solución comprobada; se conservó esta medición para comparar el siguiente cambio. — Eón
 
 ## 3-dic-2026 · 0.23.0 (cierre R13) «Buzones anfibios de Guatapé y salida desde Olaya Herrera» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
 - **Los 3 buzones postales anfibios del embalse de Guatapé (`juego/src/guatape-postales.js`, `principal.js`, R13 del plan):**
@@ -124,6 +215,14 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - Añadida en tiempo de ejecución (sin tocar `mundo/valle/ciudad/indice.json`) la puerta `aeropuerto_olaya` en la plataforma del Olaya Herrera (`[12235, 22500]`) y el botón `🚤 Ir a Guatapé y la Piedra del Peñol` en la taquilla de conexiones del Valle.
 - **Qué se probó:** sección 7 añadida a `juego/pruebas/fase4-valle.mjs` (aguas abiertas reales, diálogos, `+75 Páginas`, persistencia sin repetición), batería completa `todo.mjs --sin-navegador` (`129` módulos), `comentarios-tragados.mjs`, `sintaxis-juego.mjs`, `compatibilidad.mjs`, `traer-motor.mjs --comprobar` y revisión visual en Chromium WebGL (`412 × 860`) del buzón flotante en Cala Norte y su hallazgo con confeti (`0` errores; se alargó el mástil a `2,65 m` tras la inspección visual).
 - **Qué falta:** unir PR #88 al cerrar su CI y luego este PR #91 sobre `main`. — **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**
+## 4-dic-2026 · Mapa de Guatapé · Eón
+
+- El mapa de la propuesta #88 mostraba barrios como polígonos rectangulares y el embalse sin la forma del terreno. Ahora dibuja una máscara compacta de tierra de 20 m, derivada de la misma fuente MC4 que genera el mundo.
+- Se regenera `red-gps.json` con `herramientas/traer-guatape.mjs`. Los 80 sectores permanecen reproducibles y no cambiaron. La máscara agrega unos 7 KB al GPS.
+- `fase4-valle.mjs` comprueba tierra en el malecón y La Piedra y agua en el embalse. En Chromium táctil 412 × 860 se abrió el GPS, se comprobó tierra y agua y se viajó desde Orbe a Guatapé con los controles del juego, sin errores de página.
+- Las pruebas rápidas, comentarios y copia del motor pasaron. La mejora depende de la integración de Guatapé #88; las actividades de #91 son otra rama. Pendiente prueba física en celular y revisión de las costas desde varias escalas.
+
+— Eón
 
 ## 3-dic-2026 · 0.23.0 «Guatapé, la Piedra y los Actos 2–3» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
 - **Guatapé y la Piedra del Peñol integrados (`herramientas/traer-guatape.mjs`, `mundo/guatape/ciudad/`, `comun/modelos/hitos.js`, `juego/src/mundo.js`, `principal.js`, `gps.js`, `viaje.js`, `guardado.js`, `estilos.css`, `herramientas/construir-orbe.mjs`):**

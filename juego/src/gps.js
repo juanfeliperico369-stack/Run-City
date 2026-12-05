@@ -42,6 +42,12 @@ export class GPS{
    /* el valle (2‑dic): la red del GPS viene en un solo archivo liviano (red-gps.json, de mundo/tuberia/valle/red_gps.py), unas 20 veces
       más liviano que bajar los sectores enteros con sus edificios (166 MB con el valle urbano); si no está, se baja por sectores */
    if(ind.red_gps){const r=await fetch(W.base+ind.red_gps);if(r.ok){const d=await r.json();const pts=(v,i)=>{const o=[[v[i],v[i+1]]];for(let k=i+2;k<v.length;k+=2)o.push([o[o.length-1][0]+v[k],o[o.length-1][1]+v[k+1]]);return o;};
+    if(ind.tipo==='embalse'&&d.terreno){
+     const t=d.terreno,bytes=atob(t.tierra),c=document.createElement('canvas');c.width=t.ancho;c.height=t.alto;
+     const ctx=c.getContext('2d'),im=ctx.createImageData(t.ancho,t.alto);
+     for(let i=0;i<t.ancho*t.alto;i++){if(!(bytes.charCodeAt(i>>3)&(1<<(i&7))))continue;const j=i*4;im.data[j]=239;im.data[j+1]=233;im.data[j+2]=220;im.data[j+3]=255;}
+     ctx.putImageData(im,0,0);W.terreno={imagen:c,...t};
+    }
     for(const p of d.parques||[])W.parques.push(pts(p,0));for(const a of d.agua||[])W.agua.push(a.poligono?{poligono:a.poligono}:{puntos:pts(a.p,0),ancho:a.a});
     W.red=new RedGPS([{hitos:(d.hitos||[]).map(([id,nombre,x,z])=>({id,nombre,posicion:[x,z]})),tramos:(d.vias||[]).map((v,i)=>({id:'g'+i,desde:'n'+v[0],hasta:'n'+v[1],nivel:v[2],ancho_m:v[3],tipo:d.tipos[v[4]],red:'vial',puntos:pts(v,5)}))}]);if(W.id===this.mundoActual)this.red=W.red;return W.red;}}
 for(let i=0;i<S.length;i+=12){const lote=await Promise.all(S.slice(i,i+12).map(async s=>{const r=await fetch(W.base+s.url);if(!r.ok)throw Error('Sector '+s.id);const d=decodificar(await r.json());
@@ -137,8 +143,9 @@ for(let i=0;i<S.length;i+=12){const lote=await Promise.all(S.slice(i,i+12).map(a
   /* la tierra y el mar: el valle es todo tierra (su zona craqueada no se dibuja: no hay cuadros); Orbe es una isla con su costa */
   if(valle){ctx.fillStyle=C.tierra;ctx.fillRect(0,0,w,h);}
   else{const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,C.mar[0]);g.addColorStop(1,C.mar[1]);ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+   if(W.indice.tipo==='embalse'&&W.terreno){const t=W.terreno;ctx.save();ctx.imageSmoothingEnabled=true;ctx.drawImage(t.imagen,X(0),Y(t.norte_m),t.ancho*t.paso_m*k,t.alto*t.paso_m*k);ctx.restore();}
    const costa=W.indice.costa;if(costa?.length){camino(costa,true);ctx.fillStyle=C.tierra;ctx.fill();ctx.strokeStyle=C.orilla;ctx.lineWidth=3*dpr;ctx.stroke();}}
-  for(const b of W.barrios){if(!caja(b,b.poligono))continue;if(W.indice.tipo==='embalse'&&/^embalse_/.test(b.id))continue;camino(b.poligono,true);ctx.fillStyle=C.barrios[b.tinte];ctx.fill();ctx.strokeStyle=C.barrioBorde;ctx.lineWidth=1*dpr;ctx.stroke();}
+  for(const b of W.barrios){if(W.indice.tipo==='embalse'||!caja(b,b.poligono))continue;camino(b.poligono,true);ctx.fillStyle=C.barrios[b.tinte];ctx.fill();ctx.strokeStyle=C.barrioBorde;ctx.lineWidth=1*dpr;ctx.stroke();}
   const parques=W.red?W.parques:aqui?this.capas.parques:[];
   for(const p of parques){if(!caja(p,p))continue;camino(p,true);ctx.fillStyle=C.parque;ctx.fill();ctx.strokeStyle=C.parqueBorde;ctx.lineWidth=1*dpr;ctx.stroke();}
   const agua=W.red?W.agua:aqui?this.capas.agua:[];
