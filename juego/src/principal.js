@@ -153,11 +153,10 @@ async function iniciar() {
   const previo = PRECARGA.base === mundo.base ? PRECARGA.indice : null; PRECARGA.indice = null;
   const indice = await mundo.iniciar(previo);
   // Optativo hasta medir el presupuesto de Orbe II; no duplicar el ambiente por defecto.
-  /* la gente del valle (pedido del autor del 1‑dic: «el juego sigue sin muchos NPCs y las ciudades ... casi vacías»; sin la capa de
-     cine no había peatones): en el valle andan los peatones y los perros por defecto, sin la luz ni el cielo de cine (que pesan:
+  /* La gente del valle y Guatapé: peatones y perros sin la luz ni el cielo de cine (que pesan:
      medido, la memoria subía a 138 MB); ?cine=1 enciende la capa entera y ?cine=0 la apaga toda */
   const pideCine = new URLSearchParams(location.search).get('cine');
-  const cine = new Cine({ render, escena, mundo, calidad, activo: pideCine === '1', gente: pideCine !== '0' && mundoId === 'valle', personalidades });
+  const cine = new Cine({ render, escena, mundo, calidad, activo: pideCine === '1', gente: pideCine !== '0' && (mundoId === 'valle' || mundoId === 'guatape'), personalidades });
   /* el valle: sin mar alrededor (el borde de la zona es tierra), sin el prólogo de Orbe y con su propio inicio (el Alto de Las Palmas) */
   const enValle = indice.tipo === 'valle', enGuatape = indice.tipo === 'embalse';
   if (enValle && mundo.mar) mundo.mar.visible = false;

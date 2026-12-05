@@ -75,6 +75,20 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 - La batería rápida pasó, incluido un cruce del grafo de Orbe: reserva, entrada tardía del jugador, espera y reanudación. Es simulación determinista, no una prueba con controles ni una medición de FPS. Faltan CI, prueba jugable y celular físico. — Eón
 
 
+## 5-dic-2026 · Vida de Guatapé sobre las mejoras recientes
+- Se recupera la propuesta de peatones y perros y la optimización de seguridad sobre el main con vestuario, compañeros y logros; se conservan todas las pruebas recientes.
+- La CI del commit anterior del PR #99 terminó en verde; esta integración debe pasar sus propias pruebas y aún necesita revisión en celular físico. — Eón
+
+## 4-dic-2026 · 0.23.0 «Vida de Guatapé y costo de peatones»
+- Se activaron peatones y perros ambientales en Guatapé sin encender el cielo ni la luz cinematográfica; `?cine=0` mantiene el apagado. La rama incorpora las ediciones de EnCicla y El Metro que entraron a main.
+- Las comprobaciones peatonales recorren las cajas existentes sin construir listas de objetos por cuadro; 12.000 puntos y bordes conservaron las decisiones de seguridad. En cinco ejecuciones sintéticas de 60.000 consultas, con 20 cajas por consulta, la mediana pasó de 67,9 a 34,2 ms; esto no mide FPS ni un dispositivo real.
+- En Chromium 412 × 860, CPU simulada 4× y SwiftShader, se probaron tres escenarios (60 cuadros quietos): sin gente p95 29 dibujos/200 ms; con la lógica anterior 32/200 ms; con la nueva 32/166,6 ms. En ambos casos con gente hubo 35 peatones y 5 perros, y el jugador se movió con teclas. Las muestras son pequeñas y variables; falta confirmar en teléfono físico y revisar los recorridos. — Eón
+
+## 4-dic-2026 · 0.23.0 «Vida ambiental en Guatapé»
+- Se activaron peatones y perros ambientales en Guatapé con la misma capa ligera del Valle, sin encender por defecto los efectos cinematográficos. `?cine=0` sigue apagándolos.
+- En Chromium 412 × 860 con CPU simulada 4× y SwiftShader, desde la llegada y con teclas reales, aparecieron 35 peatones y 5 perros. En 60 cuadros quietos por caso, el p95 pasó de 29 a 32 llamadas de dibujo y de 216,8 a 233,3 ms por cuadro; la mediana pasó de 100,1 a 116,6 ms. Son muestras sintéticas limitadas, no FPS ni memoria de un celular físico.
+- La prueba recorre ambos modos sin capturas; verificó 9,74 m de movimiento y ningún error del bucle. Faltan medición en dispositivo, revisión visual de recorridos y más variedad de comportamientos. — Eón
+
 ## 5-dic-2026 · 0.23.0 «Agenda viva de los 8 Mentores de Orbe y logro #26 (Aprendiz de los ocho mentores)» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
 - **Los 8 mentores de Orbe en 3D y sus actividades jugables (`juego/src/agenda-mentores.js`, `guardado.js`, `logros.js`, `hud.js`, `estilos.css`, `principal.js`):**
   - Montaje en 3D de los 8 mentores de `contenido/run-city/mentores.json` (`Doña Correo`, `Don Gustavo`, `Kiko Parkour`, `Ollie`, `Entrenador Tito`, `Maestra Freno`, `La Patinadora` y `Capitana Cometa`) en sus puntos reales de `agenda-mentores-orbe.json` con `vestuarioMentor()` (escala 1,72 m) y baliza de color por mentor.
