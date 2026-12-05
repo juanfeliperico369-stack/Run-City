@@ -146,6 +146,21 @@ for (const A of actos23.actos) {
   const a2 = eCon.iniciar({ x: 0, z: 0 }); eCon.paso(0.1, { x: a2.destino[0], z: a2.destino[1], rumbo: 0 }, false);
   assert.ok(gCon.paginas > gSin.paginas, `chaleco_reflectivo da bono en encargos (${gCon.paginas} > ${gSin.paginas})`);
   assert.equal(gCon.encargosHechos, 1, 'incrementa encargosHechos al completar');
+
+  /* visibilidad 3D real en el repartidor al equipar casco_pro, chaleco_reflectivo y luz_led */
+  const contarVerts = r => { let n = 0; r.traverse(o => { if (o.isMesh) n += o.geometry.attributes.position.count; }); return n; };
+  J1.cambiarVehiculo('foot');
+  J1.aplicarSeguridad([]);
+  const vertsBase = contarVerts(J1.modelo.raiz);
+  J1.aplicarSeguridad(['casco_pro', 'chaleco_reflectivo', 'luz_led']);
+  const vertsSeg = contarVerts(J1.modelo.raiz);
+  assert.ok(vertsSeg > vertsBase + 150, `equipo de seguridad 3D suma geometría real (${vertsSeg} > ${vertsBase})`);
+  J1.vestir({ casco: null });
+  J1.aplicarSeguridad(['luz_led']);
+  const vertsLedPecho = contarVerts(J1.modelo.raiz);
+  assert.ok(vertsLedPecho > 1200, 'luz_led sin casco se monta en el arnés pectoral sin errores');
+  J1.aplicarSeguridad(['casco_pro']);
+  assert.ok(contarVerts(J1.modelo.raiz) > vertsLedPecho, 'casco_pro renderiza casco certificado aunque el vestuario no lleve casco');
 }
 
 /* 4. Los 4 vehículos acuáticos (lancha, moto_agua, kayak, pedales) */

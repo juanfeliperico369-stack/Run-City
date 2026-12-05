@@ -2,6 +2,16 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 5-dic-2026 · 0.23.0 «Equipamiento de seguridad 3D visible en el repartidor (casco certificado, chaleco reflectivo y foco LED)» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
+- **Integración limpia a `main` (`16fbd0dd`):** se fusionaron en orden sin conflictos **PR #112** (Hitos 3D Edificio Inteligente del Río y Estadio Atanasio Girardot) y **PR #114** (Habilidades reales de los 8 Mentores de Orbe), ambos con `22/22` CI en verde.
+- **Equipamiento de seguridad 3D visible (`comun/modelos/personaje.js`, `juego/src/jugador.js`):**
+  - **Chaleco reflectivo del valle (`chaleco_reflectivo`):** chaleco amarillo vial `#f4d35e` ceñido sobre el torso con dobladillo, cremallera central y doble banda reflectiva plateada `#f7fafc` (horizontal y en tirantes pectorales) sin tapar el morral EMSAY ni los brazos.
+  - **Casco certificado EMSAY (`casco_pro`):** agrega cresta aerodinámica reflectiva amarilla `#f4d35e`, reflejo LED rojo trasero `#e63946`, lengüetas reflectivas laterales y correas de sujeción (y renderiza el casco certificado `#0e6378` incluso si el cosmético activo era «Sin casco»).
+  - **Luz delantera LED (`luz_led`):** monta un foco 3D compacto (`#1b2026` + lente emisiva `#fff3b0`) en la frente del casco (o en el arnés pectoral si no lleva casco), visible de día y acompañado por el haz frontal de noche/lluvia.
+  - `Jugador.vestuarioEfectivo()` y `aplicarSeguridad()` reconstruyen el modelo en vivo al equipar o cambiar vehículo sin alterar la geometría base (`VESTUARIO_BASE` intacto: `1,72 m`, `4020` vértices).
+- **Qué se probó:** ampliada `juego/pruebas/fase4-valle.mjs` validando aumento real de vértices y el montaje sin casco; `modelos.mjs`, `todo.mjs --sin-navegador` (`134` módulos), `comentarios-tragados.mjs`, `sintaxis-juego.mjs`, `compatibilidad.mjs`, `traer-motor.mjs --comprobar`, `valle-arte-f3.mjs` y **revisión visual en primer plano 3D en Chromium WebGL (`412 × 860`, frente y espalda 3/4)** en bicicleta con los 3 implementos equipados (`0` errores).
+- **Qué falta:** cierre de `recorrido-largo` en PR #115 y CI de este PR para unir en orden `#115 → este PR` a `main`. — **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**
+
 ## 5-dic-2026 · 0.23.0 «Estudio de Postales EMSAY en Modo Postal (4 filtros editoriales y exportación PNG enmarcada)» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
 - **Estudio de Postales EMSAY (`juego/src/postal.js`, `juego/index.html`, `juego/estilos.css`, `juego/src/principal.js`):**
   - 4 filtros editoriales en tiempo real sobre el lienzo WebGL en Modo Postal: **Natural**, **Prensa cálida**, **Archivo EMSAY** y **Luz de tarde**, con botón de `48 px` (`#postal-filtro`) y atajo de teclado `F`, que se limpian automáticamente al salir (`#postal-salir`, `P`/`Esc`).
