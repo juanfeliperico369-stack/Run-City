@@ -2,6 +2,10 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 4-dic-2026 · Informes de valor, derechos e historia
+- Se conservan los dos informes solicitados por el autor en `docs/informes/`. La actualización corrige expresamente las cifras especulativas del informe original y distingue los juegos originales de las ediciones compartidas.
+- Pendientes: verificar descargas y partidas, inventariar derechos y obtener costos y datos para una valoración defendible. — Eón
+
 ## 3-dic-2026 · 0.23.0 (Fase 5B · cierre F5) «Progresión viva en el Valle y APKs independientes de EnCicla y El Metro» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
 - **Progresión real en el mundo 3D para las ediciones derivadas (`juego/src/edicion.js`, `principal.js`, `estilos.css`):**
   - `EdicionDerivada.cuadro()` y `registrarViaje()` miden el juego real sin completar a mano: distancia pedaleada en bicicleta (`bici_m`, ignorando caminar a pie), distancia en ciclorruta (`ciclovia_m`), barrios recorridos en bici (`barrios`), viajes reales en Metro/Tranvía/Cable (`viajes`) y estaciones distintas visitadas (`estaciones`).
