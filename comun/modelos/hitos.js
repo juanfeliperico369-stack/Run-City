@@ -606,7 +606,98 @@ export const HITOS = {
       m.cilindro(sx, 0.72, sz, 0.24, 0.65, 6, amarillo);
     }
     return m;
+  },
+
+  /* ---- Acto 2 (§ 7) · Skatepark 3D del Puente de la 4 Sur (sin marcas ajenas) ---- */
+  skatepark_4sur(ancho = 38, fondo = 28) {
+    const m = new Malla();
+    const losa = '#cfd4da', zocalo = '#9aa3ad', rampa = '#b8c0c8', coral = '#e76f51', teal = '#0e6378', amarillo = '#f2c14e', acero = '#495057', poste = '#343a40';
+    const dy = 1.45;
+    /* zócalo de cimentación hundido para absorber la pendiente completa del terreno + losa pulida */
+    m.caja(0, -0.35, 0, ancho + 0.6, 3.6, fondo + 0.6, zocalo);
+    m.caja(0, dy + 0.2, 0, ancho, 0.4, fondo, losa);
+    /* dos quarter-pipes opuestos en los extremos con coping metálico y muros de color urbano */
+    for (const sx of [-1, 1]) {
+      const bx = sx * (ancho * 0.42);
+      m.caja(bx, dy + 1.45, 0, 4.4, 2.5, fondo * 0.78, rampa);
+      m.caja(bx - sx * 2.5, dy + 0.95, 0, 2.2, 1.5, fondo * 0.76, losa);
+      m.caja(bx - sx * 3.8, dy + 0.52, 0, 1.6, 0.65, fondo * 0.74, rampa);
+      m.caja(bx + sx * 2.25, dy + 1.45, 0, 0.25, 2.5, fondo * 0.78, sx < 0 ? coral : teal);
+      m.caja(bx - sx * 2.15, dy + 2.74, 0, 0.22, 0.16, fondo * 0.78, acero);
+    }
+    /* funbox central con rampas de acceso y baranda metálica para grinds */
+    m.caja(0, dy + 0.95, -2.2, 7.6, 1.5, 5.2, rampa);
+    m.caja(-5.2, dy + 0.62, -2.2, 3.2, 0.85, 5.0, losa);
+    m.caja(5.2, dy + 0.62, -2.2, 3.2, 0.85, 5.0, losa);
+    m.caja(0, dy + 1.78, -2.2, 7.8, 0.16, 0.16, amarillo);
+    m.caja(-3.2, dy + 1.4, -2.2, 0.14, 0.75, 0.14, acero);
+    m.caja(3.2, dy + 1.4, -2.2, 0.14, 0.75, 0.14, acero);
+    /* cajón / ledge de trucos y grada de espectadores */
+    m.caja(0, dy + 0.68, 6.2, 9.2, 0.95, 2.4, teal);
+    m.caja(0, dy + 1.18, 5.05, 9.2, 0.12, 0.18, acero);
+    m.caja(0, dy + 0.65, 11.4, 14, 0.9, 2.2, coral);
+    /* 4 postes de luminaria nocturna en las esquinas */
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      const px = sx * (ancho * 0.45), pz = sz * (fondo * 0.44);
+      m.cilindro(px, dy + 0.4, pz, 0.22, 9.2, 6, poste);
+      m.caja(px - sx * 0.7, dy + 9.5, pz - sz * 0.5, 1.6, 0.35, 0.8, '#ffe6a8', 0.85);
+    }
+    return m;
+  },
+
+  /* ---- Acto 2 · Corredor Universidad: Parque de la Ciencia y Orquideorama (sin marcas ajenas) ---- */
+  parque_ciencia(ancho = 38, fondo = 38) {
+    const m = new Malla();
+    const rojo = '#c92a2a', rojoOsc = '#9c1f1f', concreto = '#d6d2c8', pila = '#646b73', acuario = '#38bdf8', verde = '#3c8d4f';
+    /* plazoleta arbolada y espejo de agua */
+    m.caja(0, 0.3, 0, ancho + 6, 0.6, fondo + 6, concreto);
+    m.caja(-ancho * 0.34, 0.66, -fondo * 0.36, ancho * 0.28, 0.14, 5.2, verde);
+    m.caja(ancho * 0.34, 0.66, -fondo * 0.36, ancho * 0.28, 0.14, 5.2, acuario, 0.35);
+    /* 4 cajas rojas en voladizo sobre pilotes (silueta icónica del corredor norte de Medellín) */
+    const cajas = [
+      [-ancho * 0.24, -fondo * 0.18, ancho * 0.36, 9.2, fondo * 0.34, 5.2],
+      [ ancho * 0.22, -fondo * 0.12, ancho * 0.38, 10.6, fondo * 0.36, 6.2],
+      [-ancho * 0.18,  fondo * 0.20, ancho * 0.38, 9.8, fondo * 0.34, 5.6],
+      [ ancho * 0.24,  fondo * 0.22, ancho * 0.34, 8.6, fondo * 0.32, 4.8]
+    ];
+    for (const [cx, cz, w, h, d, elev] of cajas) {
+      for (const px of [-w * 0.32, w * 0.32]) for (const pz of [-d * 0.32, d * 0.32]) {
+        m.cilindro(cx + px, 0.5, cz + pz, 0.55, elev + 0.4, 6, pila);
+      }
+      m.caja(cx, elev + h / 2, cz, w, h, d, rojo);
+      m.caja(cx, elev + h + 0.3, cz, w * 0.96, 0.6, d * 0.96, rojoOsc);
+      m.caja(cx, elev + h * 0.45, cz - d / 2 - 0.08, w * 0.62, 1.3, 0.16, '#ffd88a', 0.7);
+    }
+    /* puente de conexión vidriado entre volúmenes */
+    m.caja(0, 9.6, 0, ancho * 0.42, 3.2, 4.8, '#2b6cb0', 0.4);
+    return m;
+  },
+  orquideorama(ancho = 46, fondo = 46) {
+    const m = new Malla();
+    const madera = '#b0723b', maderaOsc = '#7c4d24', hoja = '#2f855a', sendero = '#e2dccd', flor = '#f6ad55';
+    /* jardín base con sendero de piedra y jardineras */
+    m.caja(0, 0.25, 0, ancho, 0.5, fondo, hoja);
+    m.caja(0, 0.54, 0, ancho * 0.84, 0.14, fondo * 0.84, sendero);
+    /* 7 módulos hexagonales («flores de madera») entrelazados */
+    const R = Math.min(ancho, fondo) * 0.165;
+    const centros = [[0, 0]];
+    for (let k = 0; k < 6; k++) {
+      const a = k * Math.PI / 3;
+      centros.push([Math.cos(a) * R * 1.72, Math.sin(a) * R * 1.72]);
+    }
+    for (let i = 0; i < centros.length; i++) {
+      const [cx, cz] = centros[i], alto = i === 0 ? 14.5 : 12.2 + (i % 2) * 1.4;
+      /* tronco hueco de madera */
+      m.cilindro(cx, 0.5, cz, 1.65, alto - 2.6, 6, maderaOsc, 0, 1.15);
+      /* cáliz acampanado y cubierta hexagonal en celosía cálida */
+      m.cilindro(cx, alto - 2.4, cz, 1.5, 2.2, 6, madera, 0, R * 0.95);
+      m.cilindro(cx, alto - 0.3, cz, R * 0.98, 0.75, 6, maderaOsc, 0, R * 0.92);
+      /* anillo central luminoso (luz cenital del bosque) */
+      m.cilindro(cx, alto + 0.35, cz, R * 0.28, 0.35, 6, flor, 0.45);
+    }
+    return m;
   }
 };
+
 
 
