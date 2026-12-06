@@ -30,7 +30,11 @@ export const BASE = Object.freeze({
      y el récord de cada modo. Hasta el 6‑dic no estaba en la base y la mezcla lo borraba al cargar: cada recarga empezaba las
      misiones de nuevo */
   edicionProg: { activa: '', hechas: [], bienvenidaVista: false, stats: { bici_m: 0, ciclovia_m: 0, viajes: 0, barrios: [], estaciones: [] },
-    modos: { maquinista: { turnos: 0, mejor: 0, paradas: 0, perfectas: 0 } } },
+    modos: { maquinista: { turnos: 0, mejor: 0, paradas: 0, perfectas: 0 },
+      /* los modos arcade de EnCicla (modos/encicla-arcade.js): los récords de cada uno, y lo abierto en el Apoyo */
+      prestamo: { turnos: 0, mejor: 0, renovaciones: 0, amonestaciones: 0, suspensiones: 0 },
+      palmas: { bajadas: 0, mejores: { alto: 0, mirador: 0, curvas: 0, poblado: 0 }, medallas: { alto: '', mirador: '', curvas: '', poblado: '' } },
+      apoyo: { turnos: 0, temporadas: 0, abiertas: [], zonas: [] } } },
   album: []   // 6‑dic: las vistas del valle ya contempladas (modos/perspectivas.js), en cualquier juego
 });
 function mezclar(base, dato) {
