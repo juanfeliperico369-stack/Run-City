@@ -2,6 +2,12 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 6-dic-2026 · Auxiliar de Eón: perfil cinemático experimental de curvas
+- Perfil sobre arco XZ, curvatura por ángulo de cuerdas y velocidad limitada por aceleración lateral 2,5 m/s² (provisional), más pasada longitudinal 2,2 m/s² y frenado 4 m/s². En ocho sentidos de las cuatro vías, los máximos de curvatura suben al refinar de 10 a 5 cm; radios aparentes de 0,065 a 0,463 m. No apto para circulación natural: falta continuidad tangencial y dinámica. No confundir límites impuestos por el modelo con validación física.
+- CLI `--dinamica`, pruebas aisladas V8 verdes. APK de `b5059dd` falló por HTTP 429 de Maven Central según log del job 146243547903; no se cambia Gradle ni se oculta fallo. Node/CI del nuevo SHA pendientes. No se modifica motor ni juego.
+
+— Auxiliar de Eón
+
 ## 6-dic-2026 · Auxiliar de Eón: suavizado experimental de curvas
 - 1024 configuraciones (256 por tramo): 225 sin salidas, solapes ni reserva invadida en muestreo original. Revisión de cuatro propuestas a 0,1 m detectó una salida en Berrío v2juzb83ly con radio 0,5 m; radio 1 m eliminó la detección. Las cuatro propuestas finales pasan el muestreo denso (7930 poses, 287500 pares comparados), sin certificar seguridad continua, obstáculos ni cruces.
 - CLI de ensayo `--suavizado` y `--verificar-suavizado`, regresiones aisladas V8 aprobadas. Se mantienen transiciones de posición originales; el ensayo modifica rumbo por diferencia central y no valida dinámica, altura ni velocidad. Node/CI y pruebas jugables pendientes; no se cambia motor ni se activa tráfico.

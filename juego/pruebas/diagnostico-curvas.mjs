@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {solapaHuella,ensayarTramo,ensayarIndependientes,muestraSuave,ensayarSuavizado} from '../../herramientas/ensayar-separacion-curvas.mjs';
+import {solapaHuella,ensayarTramo,ensayarIndependientes,muestraSuave,ensayarSuavizado,perfilDinamico} from '../../herramientas/ensayar-separacion-curvas.mjs';
 import {fileURLToPath} from 'node:url';
+import {prepararTrayectoriaVial} from '../../motor/src/fisica/trayectoria-vial.js';
 import {distanciaSegmento,huellaFuera,triangulosCinta,dentroCinta,huellaFueraCinta,distanciasCinta,errorAlturaFinal,compararHuella} from '../../herramientas/diagnosticar-curvas.mjs';
 assert.equal(distanciaSegmento(4,3,[0,0],[10,0]),3);
 assert.equal(distanciaSegmento(4,3,[0,0],[0,0]),5);
@@ -112,3 +113,16 @@ const sinRadio=ensayarSuavizado(tramoEnsayo,{config:[1,1,0,0]})[0];
 assert.equal(sinRadio.fuera,ensayoRecta[0].fuera);assert.equal(sinRadio.solapes,ensayoRecta[0].solapes);
 assert.throws(()=>ensayarSuavizado(tramoEnsayo,{config:[1,1,-1,0]}),RangeError);
 console.log('✓ Suavizado: recta, radio cero, muestreo denso y argumentos');
+
+const gDinamico=prepararTrayectoriaVial([[0,0],[40,0]]);
+const cDinamico={trayectoria:gDinamico,largo:40,sentido:1,offset_m:0,transicion_m:8,y0:0,y1:0,nivel:0};
+const pd=perfilDinamico(cDinamico,1);
+assert.ok(Math.abs(pd.arco-40)<1e-8);
+assert.ok(pd.k<1e-8);assert.equal(pd.minVcurva,8.33);
+assert.ok(pd.maxA<=2.2+1e-8&&pd.maxF<=4+1e-8&&pd.maxLat<=2.5+1e-8);
+assert.ok(pd.tiempo>40/8.33);
+const gGiro=prepararTrayectoriaVial([[0,0],[20,0],[20,20]]);
+const pc=perfilDinamico({...cDinamico,trayectoria:gGiro},1,{paso:.05});
+assert.ok(pc.k>0&&pc.minVcurva<8.33&&pc.maxLat<=2.5+1e-8);
+assert.throws(()=>perfilDinamico(cDinamico,1,{paso:0}),RangeError);
+console.log('✓ Perfil cinemático: arco, curvatura, límites y argumentos');

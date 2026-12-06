@@ -117,15 +117,60 @@ export function ensayarSuavizado(t,{denso=false,config=null}={}){
   }
   return result;
 }
+// Perfil cinemático experimental sobre distancia de arco XZ, no sobre
+// la estación del eje. Limita aceleración lateral y propaga límites de
+// aceleración y frenado longitudinal. No es un controlador del juego.
+export function perfilDinamico(c,r,{paso=.1,maxV=8.33,lat=2.5,ac=2.2,fr=4}={}){
+  if(![paso,maxV,lat,ac,fr,c.largo].every(v=>Number.isFinite(v)&&v>0)||paso<.001||Math.ceil(c.largo/paso)>50000)throw RangeError('Perfil inválido');
+  const n=Math.max(2,Math.ceil(c.largo/paso)),q=Array.from({length:n+1},(_,i)=>muestraSuave(c,c.largo*i/n,r));
+  const L=[0],K=Array(n+1).fill(0),V=Array(n+1).fill(maxV);
+  for(let i=1;i<=n;i++){
+    const d=Math.hypot(q[i].x-q[i-1].x,q[i].z-q[i-1].z);
+    if(!Number.isFinite(d)||d<1e-8)throw RangeError('Paso de arco degenerado');
+    L.push(L.at(-1)+d);
+  }
+  for(let i=1;i<n;i++){
+    const a=q[i-1],b=q[i],d=q[i+1],x=b.x-a.x,z=b.z-a.z,u=d.x-b.x,v=d.z-b.z;
+    const theta=Math.abs(Math.atan2(x*v-z*u,x*u+z*v));
+    K[i]=theta/((L[i+1]-L[i-1])/2);
+    V[i]=Math.min(maxV,Math.sqrt(lat/Math.max(K[i],1e-12)));
+  }
+  V[0]=V[n]=0;
+  for(let i=1;i<=n;i++)V[i]=Math.min(V[i],Math.sqrt(V[i-1]**2+2*ac*(L[i]-L[i-1])));
+  for(let i=n-1;i>=0;i--)V[i]=Math.min(V[i],Math.sqrt(V[i+1]**2+2*fr*(L[i+1]-L[i])));
+  let tiempo=0,maxA=0,maxF=0,maxLat=0,k=0,indiceK=0,minVcurva=maxV;
+  for(let i=0;i<=n;i++){
+    if(K[i]>k){k=K[i];indiceK=i;}
+    minVcurva=Math.min(minVcurva,Math.sqrt(lat/Math.max(K[i],1e-12)));
+    maxLat=Math.max(maxLat,K[i]*V[i]**2);
+    if(i){
+      const d=L[i]-L[i-1],a=(V[i]**2-V[i-1]**2)/(2*d);
+      maxA=Math.max(maxA,a);maxF=Math.max(maxF,-a);tiempo+=2*d/(V[i]+V[i-1]);
+    }
+  }
+  return {n:n+1,arco:L.at(-1),k,estacionK:c.largo*indiceK/n,radio:k?1/k:null,minVcurva,tiempo,maxA,maxF,maxLat};
+}
 function ejecutar(){
   const args=process.argv.slice(2);
-  if(args.length&&(args.length!==1||!['--independientes','--suavizado','--verificar-suavizado'].includes(args[0])))throw Error('Uso: node herramientas/ensayar-separacion-curvas.mjs [--independientes|--suavizado|--verificar-suavizado]');
+  if(args.length&&(args.length!==1||!['--independientes','--suavizado','--verificar-suavizado','--dinamica'].includes(args[0])))throw Error('Uso: node herramientas/ensayar-separacion-curvas.mjs [--independientes|--suavizado|--verificar-suavizado|--dinamica]');
   const targets=[['V57_102','v2juzb83ly'],['V57_103','v2jzzkt20r'],['V71_62','v35xs8fe78'],['V72_61','v37cyc60y1']];
   const base=fileURLToPath(new URL('../mundo/valle/ciudad/',import.meta.url));
   for(const [sector,id] of targets){
     const s=decodificar(JSON.parse(fs.readFileSync(path.join(base,sector+'.json'),'utf8')));
     const t=s.tramos.find(t=>t.id===id);
     if(!t)throw Error('Tramo no disponible: '+id);
+    if(args[0]==='--dinamica'){
+      const [a,b,ra,rb]=({v2juzb83ly:[1,1,1,1],v2jzzkt20r:[1.2,1,4,4],v35xs8fe78:[1,1,3,3],v37cyc60y1:[1,1,.5,.5]})[id];
+      const g=prepararTrayectoriaVial(t.puntos),tr=Math.min(10,g.largo*.2);
+      const rows=[1,-1].map(sentido=>{
+        const c={trayectoria:g,largo:g.largo,sentido,offset_m:-sentido*t.calzada_m/4,transicion_m:tr,y0:0,y1:0,nivel:0};
+        const base=perfilDinamico(c,0);
+        c.offset_m*=sentido===1?a:b;
+        const radio=sentido===1?ra:rb;
+        return {sentido,base,suave:perfilDinamico(c,radio),fino:perfilDinamico(c,radio,{paso:.05})};
+      });
+      console.log(JSON.stringify({sector,id,rows}));continue;
+    }
     console.log(JSON.stringify({sector,id,rows:args[0]==='--verificar-suavizado'?ensayarSuavizado(t,{denso:true,config:({v2juzb83ly:[1,1,1,1],v2jzzkt20r:[1.2,1,4,4],v35xs8fe78:[1,1,3,3],v37cyc60y1:[1,1,.5,.5]})[id]}):args[0]==='--suavizado'?ensayarSuavizado(t):args.length?ensayarIndependientes(t):ensayarTramo(t)}));
   }
   console.log('Muestreo discreto XZ, huellas de 4,4 × 1,9 m; pares potenciales, no choques observados. No incluye cruces ni seguridad continua.');

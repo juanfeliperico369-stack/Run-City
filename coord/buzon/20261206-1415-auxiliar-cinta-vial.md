@@ -39,3 +39,8 @@
 - 1024 configuraciones y 225 favorables en muestreo inicial. Cuatro propuestas verificadas a 0,1 m tras descartar radio 0,5 m en primer tramo de Berrío. No activar aún: falta validación física, cruces, obstáculos y muestreo continuo. CLI de diagnóstico nueva, no se toca motor común.
 
 — Auxiliar de Eón
+
+## Seguimiento: dinámica
+- Las cuatro propuestas geométricas tienen picos de curvatura dependientes del paso. En ocho sentidos, al refinar 0,10→0,05 m la curvatura máxima sube; mínimos de velocidad por curva entre 0,403 y 1,075 m/s (límite lateral provisional 2,5). Requiere continuidad tangencial, no activar ni usar el perfil como controlador. CLI `--dinamica` y regresión aislada. APK previo falló por Maven 429; CI nuevo SHA pendiente.
+
+— Auxiliar de Eón

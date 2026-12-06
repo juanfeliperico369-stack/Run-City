@@ -144,3 +144,20 @@ Se volvió a evaluar una propuesta por tramo cada 0,1 m y en los vértices ±0,0
 | Total | | | 7930 | 287500 | 0 | 0 | 0 |
 
 No se afirma cobertura continua ni seguridad de producción. Las poses son discretas, se excluyen las convergencias de extremos al comparar pares, y no se evalúan separadores, peatones, edificios, relieve, frenado ni velocidad. El contraejemplo detectado en Berrío demuestra la necesidad de pruebas adicionales. Los comandos reproducibles son `node herramientas/ensayar-separacion-curvas.mjs --suavizado` y `--verificar-suavizado`. Regresiones de recta, radio cero, muestreo denso y argumentos pasaron aisladas en V8; CLI Node y CI del nuevo SHA pendientes. No se modifica motor ni se activa tráfico.
+
+## Dinámica cinemática experimental
+
+Sobre las cuatro propuestas finales de `b5059dd902d6b08fc9c6ccdb85e80a6bdab142a5`, se muestrea todo el tramo (incluidas transiciones) con estaciones uniformes de separación máxima 0,10 o 0,05 m. La longitud de arco se aproxima por cuerdas XZ; la curvatura se estima por ángulo entre cuerdas dividido por su longitud media. El límite local es min(8,33 m/s, sqrt(2,5/curvatura)); 2,5 m/s² es una decisión provisional de diagnóstico, no un requisito autorizado. Se propagan límites de aceleración 2,2 y frenado 4 m/s² por distancia de arco, con velocidad nula en ambos extremos. No se ejecuta el sistema de tráfico ni se comprueba el vehículo real, pendiente, adherencia, suspensión, interacción o jerk. Los límites se cumplen por construcción en los nodos; no certifican dinámica continua.
+
+| Tramo / sentido | k base (0,10 m) | k suave (0,10 m) | k suave (0,05 m) | Radio aparente fino (m) | Límite mínimo por curva fino (m/s) | Tiempo estimado fino (s) |
+|---|---:|---:|---:|---:|---:|---:|
+| v2juzb83ly + | 2,401 | 1,365 | 2,162 | 0,463 | 1,075 | 17,27 |
+| v2juzb83ly − | 13,992 | 4,477 | 8,769 | 0,114 | 0,534 | 16,58 |
+| v2jzzkt20r + | 13,802 | 6,523 | 12,718 | 0,079 | 0,443 | 22,40 |
+| v2jzzkt20r − | 15,590 | 7,941 | 15,394 | 0,065 | 0,403 | 21,58 |
+| v35xs8fe78 + | 6,082 | 2,257 | 5,783 | 0,173 | 0,657 | 40,09 |
+| v35xs8fe78 − | 6,671 | 2,539 | 6,585 | 0,152 | 0,616 | 39,82 |
+| v37cyc60y1 + | 8,007 | 6,815 | 11,532 | 0,087 | 0,466 | 33,54 |
+| v37cyc60y1 − | 5,715 | 4,982 | 7,112 | 0,141 | 0,593 | 33,66 |
+
+La curvatura máxima aumenta al refinar en los ocho sentidos. Los valores son dependientes del paso y no representan radios físicos estables. La media ponderada con ventana variable no garantiza continuidad de tangente; los giros abruptos requieren una representación con continuidad tangencial y verificación de convergencia, además de repetir las pruebas de huella y separación. No basta reducir velocidad. Se añade CLI `node herramientas/ensayar-separacion-curvas.mjs --dinamica` y regresiones de recta, giro, arco y límites. Se ejecutaron fórmulas equivalentes y las nuevas regresiones puras en V8; CLI Node y CI pendientes. El job APK del commit previo falló por HTTP 429 al descargar dependencias de Maven Central (job 146243547903), sin evidencia de fallo de este algoritmo. No se cambia motor, juego ni versión.
