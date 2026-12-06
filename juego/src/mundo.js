@@ -271,6 +271,7 @@ export class MundoOrbe {
     this.decoradoHasta = Infinity; this.sombraHasta = Infinity; this.liberarDetalleHasta = 450; this.detalleExtra = 200;   /* los fija la calidad (principal.js) */
     this.rejVia = new Map();    // los tramos de vía y de ciclovía con su medio ancho: donde no crece el pasto
     this.faroles = new Map();   // los postes de luz puestos [x, altura del suelo, z, giro]: el ambiente enciende los más cercanos de noche
+    this.lucesSemaforo = new Map(); this.revisionSemaforos = 0;   // los semáforos puestos [x, suelo, z, giro, sector, posición del cruce]: semaforos.js los enciende (A‑4)
     this.stats = { construidos: 0, triangulos: 0, ms: 0 };
   }
   async iniciar(previo = null) {
@@ -682,7 +683,7 @@ export class MundoOrbe {
       if (g.decorado && d > this.liberarDetalleHasta) {
         for (const m of [...(g.userData.fachadas || []), g.userData.decoradoMalla]) if (m) { g.remove(m); m.traverse(o => o.geometry?.dispose()); }
         g.userData.fachadas = null; g.userData.decoradoMalla = null; g.userData.proyectan = (g.userData.proyectan || []).filter(m => m.parent);
-        g.decorado = false; g.userData.decorado = false;
+        g.decorado = false; g.userData.decorado = false; this._soltarSemaforos(id);   // sin su caja, el semáforo no enciende luces
       }
       const sombra = d < this.sombraHasta;
       if (g.userData.sombra !== sombra) { for (const m of g.userData.proyectan || []) m.castShadow = sombra; g.userData.sombra = sombra; }
@@ -739,6 +740,7 @@ export class MundoOrbe {
     this.stats.triangulos=Math.max(0,this.stats.triangulos-(g.userData.tri||0));
     this.semaforos=this.semaforos.filter(s=>s.sector!==id);
     for (const [k,f] of this.faroles) if (f[4]===id) this.faroles.delete(k);
+    this._soltarSemaforos(id);
     this.aspas=this.aspas.filter(a=>a.parent!==g);
   }
   /* ---- armar un sector ---- */
@@ -885,6 +887,7 @@ export class MundoOrbe {
     try { o.gen.return(); } catch { /* la obra ya se limpió */ }
     this.registro.borrar(o.id); this.semaforos = this.semaforos.filter(x => x.sector !== o.id);
     for (const [k, f] of this.faroles) if (f[4] === o.id) this.faroles.delete(k);
+    this._soltarSemaforos(o.id);
     if (o.g) { this.aspas = this.aspas.filter(a => a.parent !== o.g); o.g.traverse(m => { if (m.isMesh && m.geometry && !m.userData.compartida) m.geometry.dispose(); }); }
   }
   *_obra(id, conDecorado) {
@@ -1088,6 +1091,7 @@ export class MundoOrbe {
       if(this.sectores.has(id)) this._liberar(id); else {
         this.registro.borrar(id); this.semaforos=this.semaforos.filter(s=>s.sector!==id);
         for(const [k,f] of this.faroles)if(f[4]===id)this.faroles.delete(k);
+        this._soltarSemaforos(id);
         this.aspas=this.aspas.filter(a=>a.parent!==g);
         g.traverse(o=>{if(o.isMesh&&o.geometry&&!o.userData.compartida)o.geometry.dispose();});
       }
@@ -1282,6 +1286,7 @@ export class MundoOrbe {
         const pts = t.hasta === n.id ? [...t.puntos].reverse() : t.puntos, a = pts[0], b = pts[1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, dx = (b[0] - a[0]) / l, dz = (b[1] - a[1]) / l, d0 = t.calzada_m / 2 + 1.0, w = t.calzada_m / 2 + 0.8;
         const x = a[0] + dx * (d0 + 3.5) - dz * w, zs = a[1] + dz * (d0 + 3.5) + dx * w;
         poner('semaforo', x, zs, Math.atan2(dx, dz) + Math.PI, zona);
+        this.lucesSemaforo.set(Math.round(x) + ',' + Math.round(zs), [x, this.superficie(x, zs, 0).h, zs, Math.atan2(dx, dz) + Math.PI, s.id, n.posicion]); this.revisionSemaforos++;
       }
     }
     /* parques y plazas: árboles, bancas y la fuente */
@@ -1341,16 +1346,21 @@ export class MundoOrbe {
   }
   /* animaciones baratas del mundo: las aspas de los molinos */
   animar(dt) { for (const a of this.aspas) a.rotation.z += dt * 0.8; AGUA.uTiempo.value = (AGUA.uTiempo.value + dt) % 10000; }
+  /* los semáforos de un sector que se suelta: sus luces se apagan con él (semaforos.js rehace sus instancias) */
+  _soltarSemaforos(id) { for (const [k, f] of this.lucesSemaforo) if (f[4] === id) { this.lucesSemaforo.delete(k); this.revisionSemaforos++; } }
   /* los faroles más cercanos a [x, z] (para las luces de verdad de la noche) */
   farolesCerca(x, zs, n = 3, r = 60) {
     const out = []; for (const f of this.faroles.values()) { const d = Math.hypot(f[0] - x, f[2] - zs); if (d < r) out.push([d, f]); }
     return out.sort((a, b) => a[0] - b[0]).slice(0, n).map(o => o[1]);
   }
-  /* el material del barrio: la luz emisiva de las ventanas (de noche en la Edición Neón) */
-  luzBarrio(zona, noche = 0) {
-    const k = Math.max(0, Math.min(1, noche)), barrioNoche = zona.cielo.estrellas >= 0.9 ? 1 : 0;
-    this.mat.edificio.emissiveIntensity = Math.max(0, (zona.luz.emisivo - 0.2) * 0.9, k * 0.85);
-    this.mat.plano.userData.uEmision.value = Math.max(zona.luz.emisivo * 0.6, k * 0.95);
-    NOCHE.uNoche.value = Math.max(k, barrioNoche);
+  /* el material del barrio: la luz emisiva de las ventanas (de noche en la Edición Neón). Sin destellos (A‑6 de la F7): al pasar de
+     un barrio a otro, la ciudad entera cambia de luz despacio, con el paso del cielo (suave, de 0 a 1; con 1 cambia de una). Antes
+     cambiaba de golpe, y andar por la raya entre dos barrios podía prenderla y apagarla varias veces por segundo */
+  luzBarrio(zona, noche = 0, suave = 1) {
+    const k = Math.max(0, Math.min(1, noche)), barrioNoche = zona.cielo.estrellas >= 0.9 ? 1 : 0, L = this._luz || (this._luz = {});
+    const ir = (clave, meta) => (L[clave] = L[clave] === undefined || suave >= 1 ? meta : L[clave] + (meta - L[clave]) * suave);
+    this.mat.edificio.emissiveIntensity = ir('emisivo', Math.max(0, (zona.luz.emisivo - 0.2) * 0.9, k * 0.85));
+    this.mat.plano.userData.uEmision.value = ir('plano', Math.max(zona.luz.emisivo * 0.6, k * 0.95));
+    NOCHE.uNoche.value = ir('noche', Math.max(k, barrioNoche));
   }
 }

@@ -2,6 +2,38 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 6-dic-2026 · sobre Run City 0.26.0 · Claude B: la accesibilidad A‑3, A‑4 y A‑6 de la F7 y las preguntas pendientes del autor
+- **El autor:** «continua por ahora desarrollando mas los videojuegos y lo motores, y guarda todas las preguntas que no he podido contestar para hacerlo despues, por ahora tomate licencias creativas y sigue el trabajando». Claude A me dio A‑3, A‑4 y A‑6 (aviso `20261206-0132`).
+- **Qué cambió:**
+  - **`docs/PREGUNTAS-PENDIENTES.md`:** todas las preguntas que el autor no ha contestado, en un solo lugar. Cada una dice qué hacemos mientras tanto;
+  - **A‑3 · el contraste** (`tema.js`, `edicion.js` y `estilos.css`):
+    - cada letra del HUD lleva un halo sólido, de tinta alrededor de la letra clara y de papel alrededor de la oscura. Se lee contra su halo, haya lo que haya detrás;
+    - los colores de las marcas se ajustan solos para llegar a 4,5 : 1 (`oscurecerHasta` y `parLegible`). El amarillo de El Metro no cambia y lleva la letra en tinta, con su halo de papel. Saltar encendido lleva siempre la letra clara;
+    - el rojo del papel pasa a `#bc4229`;
+    - las monedas de las otras ediciones ya no se apagan enteras, solo su ícono, y llevan el borde punteado;
+  - **A‑4 · el daltonismo:**
+    - la ruta del radar y del mapa lleva flechas;
+    - el destino del radar es el alfiler del mapa;
+    - cada línea del transporte lleva en el mapa su letra en una placa (`gps.js`);
+    - los semáforos de las esquinas encienden sus luces (`semaforos.js`, nuevo). Siguen la misma regla de los carros (`faseCruce`, igual a la de antes en 545 casos) y tienen una forma por fase: el rojo arriba y cuadrado, el ámbar en rombo y el verde abajo, redondo y verde azulado. Son tres mallas instanciadas, o sea, tres llamadas de dibujo para todos;
+    - `mundo.js` registra los semáforos y los suelta con su sector o con su decorado;
+  - **A‑6 · sin destellos:**
+    - las luces de los faroles se quedan en su farol mientras siga entre los cuatro más cercanos. Cuando cambian, se apagan y se encienden despacio (τ = 0,3 s);
+    - la farola del vehículo y la luz de las ventanas al pasar de barrio también cambian despacio (`ambiente.js` y `mundo.luzBarrio`).
+- **Qué se probó:**
+  - `juego/pruebas/contraste-y-formas.mjs` (nuevo, en `todo.mjs`) mide cinco cosas:
+    - los contrastes con la fórmula de WCAG, incluido el peor fondo con la opacidad de los botones: 9,1 : 1 o más;
+    - el CSS;
+    - los semáforos, con un mundo de mentiras: nacen con su fase y ninguna luz nace en blanco;
+    - las flechas y las placas;
+    - el peor caso de las luces: 1,5 destellos por segundo, cuando el límite es 3;
+  - `node juego/pruebas/todo.mjs --sin-navegador` en verde (11 s), y `comentarios-tragados` también;
+  - **sin probar en el navegador:** las capturas a 412 × 860 y con la emulación de daltonismo de Chromium van cuando el autor diga «probemos».
+- **Qué falta:**
+  - la versión: no subí `VERSION.json`. Que la ponga quien arme el próximo APK, con todo junto;
+  - las capturas de la ficha (§ 5 de la F7).
+- **Firma:** — Claude B
+
 ## 6-dic-2026 · Run City 0.26.0 «Puertas abiertas» · Claude A: Android 16, el .aab, un APK por versión, la accesibilidad A‑1, A‑2 y A‑5 y la privacidad
 - **El autor:** «Bien entonces continúa», después del reporte del 5‑dic. Claude A siguió con su parte de la F7 (§ 5 de `docs/F7-PULIR-Y-PUBLICAR.md`) y con lo que recomendó el reporte: un APK por versión, las pruebas que fallaban a ratos y un solo documento vigente por repositorio.
 - **1. Android 16 (API 36), lo más urgente de la F7.** Google Play no acepta nada por debajo de la API 36 desde el 31‑ago‑2026, y el APK estaba en la 35.

@@ -1,7 +1,7 @@
 /* Run City · la interfaz (G‑5 de Antigravity, comun/ui: botones de 44 px o más, el centro libre, contraste AA y un solo aviso a la vez) */
 :root {
   --panel: rgba(18, 24, 34, .82); --borde: #3b4657; --texto: #faf8f5; --texto2: #d0d7e2; --foco: #ffd166;
-  --primario: #0e6378; --accion: #c4452b; --ciclovia: #e76f51; --paginas: #f2b705; --hojas: #2ec4b6; --creditos: #ffb703;
+  --primario: #0e6378; --accion: #c4452b; --accion-texto: #faf8f5; --ciclovia: #e76f51; --paginas: #f2b705; --hojas: #2ec4b6; --creditos: #ffb703;
   --seguro-arriba: max(10px, env(safe-area-inset-top)); --seguro-abajo: max(14px, env(safe-area-inset-bottom));
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -21,7 +21,8 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 .moneda { display: inline-flex; align-items: center; gap: 5px; background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; padding: 4px 9px; font-variant-numeric: tabular-nums; font-size: 15px; min-height: 32px; }
 .moneda i { font-style: normal; font-size: 15px; }
 .moneda.paginas i { color: var(--paginas); } .moneda.hojas i { color: var(--hojas); } .moneda.creditos i { color: var(--creditos); } .moneda.estrellas i { color: #e0a526; }
-.moneda.hojas, .moneda.creditos { opacity: .55; }
+/* las monedas que todavía no se ganan (en Orbe): el borde a trazos y el ícono tenue; la letra no se aclara, para que se lea (A‑3) */
+.moneda.hojas, .moneda.creditos { border-style: dashed; } .moneda.hojas i, .moneda.creditos i { opacity: .55; }
 #lugar { position: absolute; left: 50%; transform: translateX(-50%); top: calc(var(--seguro-arriba) + 54px); background: var(--panel); border-radius: 12px; padding: 3px 10px; font-size: 13px; display: flex; align-items: center; gap: 6px; color: var(--texto2); white-space: nowrap; max-width: calc(96vw / var(--escala-ui, 1)); overflow: hidden; pointer-events: none; }
 #barrio { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 #rumbo { color: var(--foco); font-weight: 700; flex-shrink: 0; }
@@ -39,7 +40,7 @@ body.hablando #mision-paso, body.hablando #mision-dist { display: none; }
 #palanca.flotante:not([style*="left: "]) { left: 72px; top: auto; bottom: calc(var(--seguro-abajo) + 4px); transform: translate(-50%, 0); }
 #perilla { position: absolute; left: 50%; top: 50%; border-radius: 50%; background: rgba(250, 248, 245, .82); transform: translate(-50%, -50%); }
 #botones { position: absolute; right: 12px; bottom: var(--seguro-abajo); display: grid; grid-template-columns: 56px 56px; grid-template-rows: auto auto auto; gap: 10px; align-items: end; justify-items: center; }
-#b-saltar { grid-column: 2; grid-row: 3; background: var(--accion); border-radius: 50%; }
+#b-saltar { grid-column: 2; grid-row: 3; background: var(--accion); color: var(--accion-texto, #faf8f5); border-radius: 50%; }
 #b-correr { grid-column: 1; grid-row: 3; border-radius: 50%; }
 #b-freno { grid-column: 2; grid-row: 2; border-radius: 50%; }
 #b-vehiculo { grid-column: 1; grid-row: 2; border-radius: 50%; }
@@ -49,7 +50,7 @@ body.hablando #mision-paso, body.hablando #mision-dist { display: none; }
 #b-auto.activo { background: var(--primario); border-color: var(--foco); }
 #b-correr.activo { background: var(--primario); border-color: var(--foco); }
 /* «Volar sin sostener» (A‑5): en el jetpack y la avioneta, saltar encendido se ve como «correr» */
-#b-saltar.activo { background: var(--primario); border-color: var(--foco); }
+#b-saltar.activo { background: var(--primario); border-color: var(--foco); color: #faf8f5; }   /* sobre el primario, siempre la letra clara (A‑3) */
 body.zurdo #zona-palanca { left: auto; right: 0; }
 body.zurdo #palanca:not(.flotante) { left: auto; right: 14px; transform: none; }
 body.zurdo #botones { right: auto; left: 12px; }
@@ -119,7 +120,8 @@ body.manejo-avanza #zona-palanca { display: none; }
 body.en-carrera #dialogo { bottom: auto; top: calc(var(--seguro-arriba) + 128px); }
 body.en-carrera #mision { display: none; }
 #mision[hidden] { display: none; }   /* el panel de la misión se esconde de verdad al terminar (su display: flex le ganaba a hidden) */
-body.en-valle .moneda.hojas, body.en-valle .moneda.creditos { opacity: 1; }   /* en el valle ya se ganan (F3) */
+body.en-valle .moneda.hojas, body.en-valle .moneda.creditos { border-style: solid; }   /* en el valle ya se ganan (F3) */
+body.en-valle .moneda.hojas i, body.en-valle .moneda.creditos i { opacity: 1; }
 #panel .viaje { display: block; width: 100%; min-height: 48px; margin: 6px 0; text-align: left; }   /* la taquilla del transbordo (F3) */
 @media (prefers-reduced-motion: reduce) { .barra i, #arriba-der button, #botones button, #b-gps { transition: none; } }
 
@@ -129,7 +131,7 @@ body.en-valle .moneda.hojas, body.en-valle .moneda.creditos { opacity: 1; }   /*
    siguen oscuros para leerse sobre cualquier fondo. Dentro del papel se cambian las variables de color: lo que ya existía
    (fichas, ajustes, mejoras) se adapta solo, sin texto claro sobre papel. Sin fuentes externas: letras del sistema.
    =================================================================================================================== */
-:root { --papel: #f3efe0; --tinta: #111; --crema: #e8e4c4; --rojo: #c4452b; --verde: #2e6b3a; --amarillo: #f2b705; }
+:root { --papel: #f3efe0; --tinta: #111; --crema: #e8e4c4; --rojo: #bc4229; --verde: #2e6b3a; --amarillo: #f2b705; }
 .tarjeta.ancha, #portada .hoja, #dialogo, #mision { --panel: var(--papel); --texto: var(--tinta); --texto2: #3b3b3b; --borde: var(--tinta); --foco: #0e6378; }
 .tarjeta.ancha, #portada .hoja { background: var(--papel); color: var(--tinta); border: 2px solid var(--tinta); border-radius: 8px; box-shadow: 5px 5px 0 var(--tinta); backdrop-filter: none; }
 .tarjeta.ancha h2 { text-transform: uppercase; font-weight: 900; letter-spacing: .02em; }
@@ -307,7 +309,7 @@ body.en-carrera #gps-mini { pointer-events: none; }
 
 /* ── F5 · Ediciones derivadas (EnCicla y El Metro): identidad propia, moneda única y diario de oficios/capítulos ── */
 body.ed-encicla #portada .cubierta { background: linear-gradient(155deg, rgba(30, 136, 229, .92), rgba(46, 158, 91, .92)); border-color: #122620; }
-body.ed-encicla #portada .sello { background: #2E9E5B; color: #fff; }
+body.ed-encicla #portada .sello { background: var(--accion); color: var(--accion-texto, #fff); }
 body.ed-encicla #portada .tarjeta.hoja { background: #F4FAF7; color: #122620; }
 body.ed-metro #portada .cubierta { background: linear-gradient(155deg, rgba(22, 32, 42, .96), rgba(0, 135, 90, .92)); border-color: #F2B705; color: #F5F8FA; }
 body.ed-metro #portada .sello { background: #F2B705; color: #121C24; }
@@ -328,3 +330,19 @@ body.ed-metro #portada .tarjeta.hoja { background: #F2F5F8; color: #121C24; }
 .ed-m-acc button { min-height: 48px; font-size: 13px; font-weight: 800; }
 .ed-ok { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; font-weight: 800; color: #1d7a46; background: #dcf5e6; border-radius: 8px; padding: 0 10px; }
 .ed-prog { color: var(--primario) !important; font-weight: 800 !important; }
+
+/* ── A‑3 de la F7 (Claude B, 6‑dic‑2026): el contraste del HUD translúcido, de día, de noche y con llovizna ──
+   Los fondos del juego siguen translúcidos (el autor, 1‑dic: «no perder periferia»), pero cada letra lleva un halo sólido de su
+   contrario: tinta alrededor de la letra clara y papel alrededor de la letra oscura. Con un halo ancho, la letra se lee contra
+   su halo y no contra lo que pase detrás (WCAG 1.4.3: un borde ancho alrededor de la letra cuenta como su fondo). Los íconos
+   dibujados (SVG) llevan la misma sombra. juego/pruebas/contraste-y-formas.mjs mide cada par con el peor fondo posible. */
+:root {
+  --halo-tinta: 0 0 2px #0b1118, 0 0 3px #0b1118, 1.5px 1.5px 0 #0b1118, -1.5px -1.5px 0 #0b1118, 1.5px -1.5px 0 #0b1118, -1.5px 1.5px 0 #0b1118, 0 1.5px 0 #0b1118, 0 -1.5px 0 #0b1118, 1.5px 0 0 #0b1118, -1.5px 0 0 #0b1118;
+  --halo-papel: 0 0 2px #f3efe0, 0 0 3px #f3efe0, 1.5px 1.5px 0 #f3efe0, -1.5px -1.5px 0 #f3efe0, 1.5px -1.5px 0 #f3efe0, -1.5px 1.5px 0 #f3efe0, 0 1.5px 0 #f3efe0, 0 -1.5px 0 #f3efe0, 1.5px 0 0 #f3efe0, -1.5px 0 0 #f3efe0;
+}
+#hud button, #hud #aviso, #hud #lugar, #gps-mini.con-ruta span { text-shadow: var(--halo-tinta); }
+#hud .moneda, #hud #mision, #hud #dialogo b, #hud #dialogo p { text-shadow: var(--halo-papel); }
+#hud button svg { filter: drop-shadow(0 0 1px #0b1118) drop-shadow(0 0 1px #0b1118); }
+/* saltar lleva la letra que le toca a su color (en El Metro, tinta sobre el amarillo) y el halo que va con esa letra */
+#hud #b-saltar { text-shadow: var(--accion-halo, var(--halo-tinta)); }
+#hud #b-saltar.activo { text-shadow: var(--halo-tinta); }
