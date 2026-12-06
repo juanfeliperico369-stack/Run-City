@@ -58,5 +58,59 @@
     "personaje": "Rosalba",
     "texto": "Hoy maneja usted la última vuelta, de Niquía a La Estrella, todo el valle de punta a punta. Yo me siento en la ventana con mi tinto, sabiendo que la red queda en buenas manos.",
     "escena": "metro_cap08_ultima_vuelta"
+  },
+  {
+    "id": "metro_maq_01",
+    "personaje": "Rosalba",
+    "texto": "Siéntese en la cabina, mija: P1 a P4 aceleran parejito, N deja rodar el tren y B1 a B5 frenan suave sin sacudir a los viajeros.",
+    "escena": "metro_maquinista_inicio"
+  },
+  {
+    "id": "metro_maq_02",
+    "personaje": "Rosalba",
+    "texto": "Ojo al límite de velocidad: ochenta en el viaducto y cincuenta en el tranvía. Si se pasa, entra el ATP y frena de emergencia.",
+    "escena": "metro_maquinista_atp"
+  },
+  {
+    "id": "metro_maq_03",
+    "personaje": "Rosalba",
+    "texto": "¡Qué parada tan fina! Clavadita en la marca del andén. Abra puertas, espere a que suba la gente y arrancamos a tiempo.",
+    "escena": "metro_maquinista_parada_perfecta"
+  },
+  {
+    "id": "metro_maq_04",
+    "personaje": "Rosalba",
+    "texto": "Uy, se nos pasó el andén y la estación quedó sin servicio. Tranquila: respire hondo y frene más temprano en la próxima.",
+    "escena": "metro_maquinista_pasada"
+  },
+  {
+    "id": "metro_maq_05",
+    "personaje": "Rosalba",
+    "texto": "Cuatro paradas cumplidas con puntualidad y comodidad. Así se mueve todo un valle sin afán ni sobresaltos: bien ganados esos créditos.",
+    "escena": "metro_maquinista_cierre"
+  },
+  {
+    "id": "metro_mir_01",
+    "personaje": "Rosalba",
+    "texto": "A veces hay que bajarse del afán y subir al cerro: desde aquí arriba se entiende cómo el río y las líneas abrazan todo el valle.",
+    "escena": "metro_miradores_inicio"
+  },
+  {
+    "id": "metro_mir_02",
+    "personaje": "Rosalba",
+    "texto": "Cambie la luz a la tarde o a la noche cuando quiera: a las seis el ladrillo de las laderas se vuelve oro y después se enciende todo Medellín.",
+    "escena": "metro_miradores_luz"
+  },
+  {
+    "id": "metro_mir_03",
+    "personaje": "Rosalba",
+    "texto": "Toque «Solo mirar» si quiere guardar silencio un ratico. Con doce segundos mirando cada vista ya le queda el recuerdo en su álbum.",
+    "escena": "metro_miradores_solo_mirar"
+  },
+  {
+    "id": "metro_mir_04",
+    "personaje": "Rosalba",
+    "texto": "¡Ya completó el álbum entero de miradores! Conoce el Valle de Aburrá desde el río, desde el aire y desde cada cerro tutelar.",
+    "escena": "metro_miradores_album_completo"
   }
 ]
