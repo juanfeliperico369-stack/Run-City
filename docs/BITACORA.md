@@ -2,6 +2,17 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 6-dic-2026 · sobre Run City 0.28.0 «Conos al aire» · Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual): paquete gráfico F7 de Google Play, revisión visual A‑3/A‑4 y corrección de solape `#lugar`/`#gps-mini`
+- **Paquete gráfico F7 para Google Play (`arte/tienda/`, § 2.7 de `docs/F7-PULIR-Y-PUBLICAR.md`, 0 bytes extra en el APK):**
+  - Ícono definitivo `arte/tienda/icono-512.png` (`512 × 512`, PNG 32 bits RGBA, `421 KB`, sangrado completo sin esquinas blancas ni texto, listo para OK del autor antes de reemplazar el provisional en `arte/logo/`).
+  - Gráfico destacado `arte/tienda/grafico-destacado-1024x500.png` (`1024 × 500`, PNG 24 bits RGB **sin transparencia**, `866 KB`, panorámica del valle andino con titular `RUN CITY` y conos al aire, cero marcas ajenas ni nombres de IA).
+  - 4 capturas limpias de teléfono a `1080 × 1920` en `arte/tienda/capturas/01..04.png` (portada editorial EMSAY, jugando en la Plaza de la Rotativa, mapa de las 3 ciudades y Estudio de Postales EMSAY), sin modo de depuración ni marcas ajenas.
+- **Revisión visual F7 de `A‑3` y `A‑4` en Chromium WebGL (`412 × 860`, `docs/revisiones/2026-12-06-gemini-f7-accesibilidad-y-tienda.md`):**
+  - Verificados halos y contraste de día, noche (9:00 p. m., con faro LED) y tarde, y emulación de daltonismo (`protanopia`, `deuteranopia`, `tritanopia` vía CDP) en HUD y mapa (`0` errores, 10/10 botones `≥ 44 px`).
+  - **Corrección real en `juego/estilos.css`:** la brújula `N` del radar `#gps-mini` (`top: +60px`) se encimaba sobre el borde derecho de `#lugar` (`top: +54px`); se bajó `#gps-mini` a `+84px` (alineado con `#mision`) y `#b-gps` a `+214px` (`+78px` / `+188px` en pantallas compactas), dejando `8 px` limpios sin solape (`lugarBottom=86`, `radarTop=94`).
+- **Qué se probó:** nueva prueba honesta `pruebas/arte-tienda.mjs` (integrada en `pruebas/todo.mjs`) validando cabeceras IHDR, bits de color, límites de peso y separación CSS `#lugar`/`#gps-mini`; `contraste-y-formas.mjs`, `utileria.mjs`, `juego/pruebas/todo.mjs --sin-navegador`, `pruebas/comentarios-tragados.mjs`, `pruebas/sintaxis-juego.mjs`, `herramientas/traer-motor.mjs --comprobar` y revisión visual de todas las capturas.
+- **Qué falta:** revisión e integración por Claude A (preservando entradas de bitácora de `#126` y `#128`), OK del autor para reemplazar el ícono provisional de `arte/logo/` y video promocional opcional. — **Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual)**
+
 ## 6-dic-2026 · Run City 0.28.0 «Conos al aire» · Claude A: la utilería que sale volando en Orbe y la cámara que mira adelante (motor 5.6.1)
 - **El autor:** seguir desarrollando los juegos y los motores con licencias creativas, y guardar lo que no ha podido contestar. Lo de esta versión que espera su respuesta es la M‑10 de `docs/PREGUNTAS-PENDIENTES.md`.
 - **1. El motor 5.6.1** (motorcity #73 y #75), traído con `node herramientas/traer-motor.mjs`:
