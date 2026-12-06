@@ -67,18 +67,28 @@ Turno Cero se rehace desde cero sobre **Motor City 6**, con **Manhattan como lug
   1. el Bajo Manhattan, Chelsea y Gansevoort (el acto I): de la Battery a la calle 34, y al oriente hasta el puente de Brooklyn, Chatham Square, el Bowery y la Tercera Avenida;
   2. el Lower East Side, el East Village y el East River (el acto II);
   3. Midtown;
-  4. el norte, hasta el puente George Washington.
+  4. el norte, hasta el puente George Washington;
+  5. Fort Tryon e Inwood, hasta la punta de la isla (*6‑dic:* se sumó para cerrar la isla; cada tanda suma a las anteriores, y la 5 es la isla entera).
 - **El peso, medido el 5‑dic** con los datos de Overture (versión 2026‑11‑18) y los bytes de los sectores del valle. Se repite con `docs/f6/medir_manhattan.py`.
   - Manhattan tiene 46 428 edificios y 1 097 sectores de 250 m con algo adentro.
   - De sus 40 554 tramos de vía, el 71 % son andenes, cruces y escaleras; las vías de carros son unas 11 100.
   - Pesaría unos 28 MB sin comprimir con todo, o unos 19 MB con las vías que usa el juego (las de carros, las ciclorrutas y las peatonales). Comprimido, de 4 a 6 MB: una quinta parte del valle, que tiene 147 MB en 3 800 sectores (unos 29 MB comprimido). La primera tanda, estimada así, pesaba unos 11 MB sin comprimir y 2 MB comprimido; craqueada, pesa la mitad (abajo).
   - El cálculo de antes (de 40 a 95 MB) suponía sectores llenos de casas pequeñas, como los del valle. Manhattan tiene menos edificios (46 mil contra 556 mil), pero más grandes y con huellas más detalladas (11 vértices por edificio, contra 5 en el valle).
-  - **Lo decidió el autor:** la APK tiene un tope de 60 MB, y lo que no quepa se descarga dentro del juego, por partes, como el valle rural. **Manhattan entero cabe en la APK**; lo que se descarga aparte es lo secundario, el valle y Guatapé. El craqueo de la primera tanda lo confirma.
+  - **Lo decidió el autor:** la APK tiene un tope de 60 MB, y lo que no quepa se descarga dentro del juego, por partes, como el valle rural. **Manhattan entero cabe en la APK**; lo que se descarga aparte es lo secundario, el valle y Guatapé. El craqueo de la isla entera lo confirma: 5,4 MB comprimido (abajo).
 - **La tanda 1, craqueada el 5‑dic (F6.1, Claude B).** Está en `motorcity/juegos/turno-cero/`: la tubería en `tuberia/craquear_manhattan.py` y los datos en `mundo/manhattan/`, con su `LEEME.md`.
-  - Son 271 sectores de 250 m, todos válidos con `mundo/tuberia/orbe.py`, y salen iguales byte a byte cada vez que se craquea.
-  - Traen 221,6 km de calles (el 87 % de los tramos con carros son de una sola vía), 711 semáforos, 8,7 km de ciclorrutas, 14 829 piezas de edificio con su altura (el 99 % medida), 241 parques, 27 barrios y 12 hitos con nombre inventado y su dato. El Memorial del 11 de Septiembre lleva `respeto`.
-  - **El peso exacto: 5,3 MB sin comprimir y 1,3 MB comprimido**, y el sector más grande pesa 54 KB. La estimación decía 11 y 2 porque contaba todo lo que queda al sur de la calle 34, de río a río, con el Lower East Side y el East Village (que pasan a la tanda 2), y también los andenes y los cruces.
-  - Por esa cuenta, la isla entera daría unos 5 MB comprimido, dentro de lo medido.
+  - Son 207 sectores de 250 m, todos válidos con `mundo/tuberia/orbe.py`, y salen iguales byte a byte cada vez que se craquea. Eran 271 antes de que el East River y la bahía dejaran de salir como tierra (la revisión del #69).
+  - Traen 221,6 km de calles (el 87 % de los tramos con carros son de una sola vía), 711 semáforos, 8,7 km de ciclorrutas, 14 829 piezas de edificio con su altura (el 99 % medida), 233 parques, 27 barrios y 12 hitos con nombre inventado y su dato. El Memorial del 11 de Septiembre lleva `respeto`.
+  - **El peso exacto: 5,1 MB sin comprimir y 1,3 MB comprimido**, y el sector más grande pesa 54 KB. La estimación decía 11 y 2 porque contaba todo lo que queda al sur de la calle 34, de río a río, con el Lower East Side y el East Village (que pasan a la tanda 2), y también los andenes y los cruces.
+- **La isla entera, craqueada el 6‑dic (F6.2, Claude B),** en el #71 de motorcity, con el `LEEME.md` de los datos al día:
+  - **1 045 sectores**, todos válidos con `orbe.py`, iguales byte a byte en dos corridas y con 0 casos del contrato de las dependencias (9 como máximo por celda);
+  - 998,9 km de calles (el 80 % de los tramos con carros, de una vía), 3 388 semáforos, 875 tramos elevados y 55 707 piezas de edificio, con el 99,3 % de las alturas medidas;
+  - 919 parques, 55 barrios, 37 hitos con nombre inventado y su dato, 11 lagos y 10 puertas;
+  - **el relieve** va de −10 a 80,1 m. En los parques del norte de la calle 59 se respeta como viene, porque allá las rocas y los riscos son de verdad;
+  - **los lagos** (el Reservorio, The Lake, el Harlem Meer…) van como lagunas en el `agua` de cada sector, en el formato de las de Orbe;
+  - **las puertas:** tres del viaje rápido (el barco, el helicóptero y el tren) y siete puentes, cada uno en su punta en la otra orilla. Allí el juego pone una valla de obra hasta que lleguen las carreteras largas (F6.4);
+  - **la Tumba de Grant** es el segundo lugar de respeto;
+  - **el peso: 21,0 MB sin comprimir y 5,4 MB comprimido**, dentro de lo medido (de 4 a 6). El sector más grande pesa 56 KB;
+  - de los 207 sectores de la tanda 1 cambian 36 (los bordes y las fuentes del Memorial); los otros 171 salen iguales.
   - Se probó en el cargador de Run City con un servidor de prueba que lo hace pasar por Guatapé, sin cambiar nada del juego: carga sin errores y el repartidor queda de pie en Whitehall.
   - **Para la F6.0 (Claude A):** el índice es de `tipo: 'ciudad'`, denso como el valle y con el agua de Guatapé (`agua_por_relieve`). El plano del agua se mide con `limites`, que son 4 × 7 km; el de Guatapé no alcanzaría. Las calles de una vía traen `sentido`. El `LEEME.md` lo dice punto por punto.
 - **Lo secundario:** el valle y Guatapé se reutilizan de Run City (los mismos datos, como paquete bajo demanda) y no se craquean otra vez.
@@ -126,7 +136,7 @@ Lo decidió el autor (pregunta 5):
 |---|---|
 | **F6.0 · La base** | Las respuestas del autor (✅ las 8, el 5‑dic); la carpeta, la CI y `traer-motor`; lo común subido al motor con Run City en verde; el aviso 18+ |
 | **F6.1 · Manhattan I** | La primera tanda craqueada (el Bajo Manhattan, Chelsea y Gansevoort), con su peso medido; manejar, caminar, el tráfico y la cámara única. **Muestra al autor**. *5‑dic:* la tanda ✅ (1,3 MB comprimido) y la primera escena, escrita y sin probar, en el #69 de motorcity (`juegos/turno-cero/juego/`); faltan el tráfico y las pruebas en el navegador |
-| **F6.2 · Manhattan II** | Manhattan entero por tandas, los puentes como puertas, la búsqueda y la persecución |
+| **F6.2 · Manhattan II** | Manhattan entero por tandas, los puentes como puertas, la búsqueda y la persecución. *6‑dic:* la isla entera ✅ (1 045 sectores, 5,4 MB comprimido), con 37 hitos, 11 lagos y los 7 puentes como puertas (una valla de obra en su punta), en el #71 de motorcity; la escena, escrita y sin probar. Faltan la búsqueda y la persecución (Eón) y las pruebas en el navegador |
 | **F6.3 · La historia I** | El guion nuevo, aprobado por el autor, y su primera parte en Manhattan, con el sigilo y los artefactos que conserve |
 | **F6.4 · El planeta** | Las carreteras largas y el viaje rápido a lo secundario (el valle y Guatapé), y el resto de la historia |
 | **F6.5 · Las Carreras y el cierre** | Las Carreras adaptadas y el Laboratorio escondido; Turno Cero 5.5.2 se retira. **Muestra al autor** |
@@ -144,6 +154,9 @@ Al final de cada fase, como en las demás: web y APK, muestra al autor y lo apre
   - Broadway sigue un antiguo camino de los lenapes.
   - Una cuadra de norte a sur mide unos 80 m: 20 calles son una milla.
   - En los datos abiertos, el 98 % de los edificios de Manhattan tiene su altura (45 662 de 46 428). En el valle, menos del 1 %: las demás alturas son estimadas o de relleno.
+  - El punto natural más alto de la isla es el **Bennett Park**, en Hudson Heights: 265 pies (80,8 m). El relieve del craqueo llega a 80,1 m a unos 90 m de él, sin que nadie lo pusiera a mano.
+  - **El Reservorio del Central Park** se construyó entre 1858 y 1862 para el agua de la ciudad, y dejó de usarse para eso en 1993. Su agua queda a 36,9 m, más de 30 m por encima del Harlem Meer, en la esquina norte del mismo parque.
+  - **East Harlem se llama El Barrio**, en español, por la comunidad puertorriqueña que llegó en el siglo XX. Así sale en el juego.
   - El más alto en los datos es Central Park Tower (472 m). El One World Trade Center, el más alto del país por su altura oficial (541 m con la aguja), sale con 417 m porque ahí se mide hasta la azotea. El Empire State, en cambio, sale con 443 m, con su antena.
 - **Para el juego:**
   - **El sol:** si el ambiente usa el sol real, el *Manhattanhenge* sale solo en esas fechas, un *easter egg* honesto. La cámara y la brújula deben usar el norte real, no el de la cuadrícula.
@@ -171,7 +184,7 @@ Al final de cada fase, como en las demás: web y APK, muestra al autor y lo apre
 Todo va en ramas propias, con PR a `main`, aviso en el buzón y la unión a cargo de Claude A.
 
 ## 9. Riesgos
-- **El peso de Manhattan:** la medida del 5‑dic da de 19 a 28 MB sin comprimir (de 4 a 6 MB comprimido), y cabe en la APK. El craqueo de la primera tanda lo confirma: pesa 1,3 MB comprimido.
+- **El peso de Manhattan:** la medida del 5‑dic da de 19 a 28 MB sin comprimir (de 4 a 6 MB comprimido), y cabe en la APK. El craqueo de la isla entera lo confirma: 21,0 MB sin comprimir y 5,4 MB comprimido.
 - **Subir lo común al motor puede romper Run City:** se hace por piezas, cada una con la CI de Run City en verde.
 - **Los rascacielos:** muchos pisos y mucho vidrio piden un nivel de detalle a lo lejos (la segunda pasada de optimización de Claude A sirve aquí).
 - **La mezcla de públicos:** nada de Turno Cero entra a Run City, EnCicla ni El Metro, y al revés tampoco.

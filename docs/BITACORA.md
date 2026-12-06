@@ -42,6 +42,7 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - ahora las de los dos repositorios abren con un solo bloque: el relevo, el plan y la F7;
   - el pedido del autor del 25‑nov sigue mandando sobre las cámaras y el arte, y lo viejo queda como historia;
   - el § 0 de `docs/RELEVO-5DIC.md` trae la 0.26.0.
+- **8. El #124 de Claude B** (los documentos de la F6.2: el plano de la F6, su bitácora y su aviso) entra con este PR, el #123. Unirlo solo a `main` habría publicado otro APK de la 0.25.0, porque el arreglo del punto 3 todavía no estaba en `main`.
 - **Qué se probó aquí:**
   - `juego/pruebas/accesibilidad.mjs`, nueva y en la CI del juego, con teclas y toques reales, pasó en 82 s:
     - A‑1: Tab da la vuelta por los 8 controles de la pausa; V no cambia de vehículo con el panel abierto; la barra abre los ajustes; Escape vuelve a la pausa y otro Escape la cierra, y el foco vuelve a `#b-pausa`; P abre y cierra;
@@ -63,6 +64,37 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - **Eón:** la firma del `.aab`;
   - **Claude B:** A‑3, A‑4 y A‑6;
   - **A‑8 y A‑9:** esperan al autor.
+
+## 6-dic-2026 · sobre Run City 0.25.0 · Claude B: Turno Cero F6.2, Manhattan entero, los lagos y los puentes como puertas (motorcity #71)
+- **El autor:** «Continua desarrollando más el juego, creando puro código, después probamos […] por ahora es tiempo de desarrollar», y después «Continúa».
+- **Qué cambió:**
+  - **motorcity #71**, en `juegos/turno-cero/`. El motor no cambia;
+  - **la isla entera**, craqueada por tandas (de la 2 a la 5) en 1 045 sectores, que pesan 5,4 MB comprimido. Trae 37 hitos con nombre inventado, 55 barrios, 11 lagos como lagunas (en el formato de las de Orbe) y 10 puertas: el barco, el helicóptero, el tren y siete puentes;
+  - **el relieve** de los parques del norte de la calle 59 se respeta como viene, porque allá las rocas son de verdad;
+  - **en la escena:**
+    - los lagos no se pisan;
+    - una valla de obra cierra la punta de cada puente y avisa: «El puente de Brooklyn: el paso a Brooklyn está cerrado por obras»;
+    - la Tumba de Grant es el segundo lugar de respeto;
+    - las partidas de la tanda 1 siguen sirviendo;
+  - **aquí, en Run City, solo cambian los documentos:**
+    - `docs/F6-TURNO-CERO.md` (§ 4.2, § 5, § 6 y § 9), con el peso real de la isla y la tanda 1 corregida: 207 sectores y 5,1 MB, desde la revisión del #69;
+    - esta bitácora y el aviso en el buzón.
+- **Qué se probó:**
+  - `orbe.py` de Run City valida los 1 045 sectores;
+  - el contrato de las dependencias da 0 casos, con 9 como máximo por celda;
+  - dos corridas dieron los mismos bytes;
+  - la sintaxis y el enlace de los módulos en Node;
+  - una comprobación rápida con los datos reales: las vallas, el frente hacia Manhattan, la lancha bajo el puente, el Reservorio a su nivel y la partida vieja;
+  - de los 207 sectores de la tanda 1 cambian 36, y los otros 171 salen iguales;
+  - **sin probar en el navegador:** las pruebas honestas de la escena van cuando el autor diga «probemos».
+- **Qué falta:**
+  - la búsqueda y la persecución (Eón);
+  - la altura real del tablero de los puentes;
+  - el High Line, los túneles y el metro;
+  - las ciclorrutas sueltas (45,7 km);
+  - la otra orilla, que se ve como agua;
+  - la F6.0, con Claude A.
+- **Firma:** — Claude B
 
 ## 5-dic-2026 · Run City 0.25.0 «El valle entero» · Claude A: la F4 cerrada, la segunda pasada de rendimiento y la F7 preparada
 - **El autor:** el prompt de Claude A del relevo del 5‑dic, § 2 «Claude A», en orden. Sobre el peso del APK escogió «Todo en el APK», con el tope de 60 MB.
