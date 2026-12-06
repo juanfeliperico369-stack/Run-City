@@ -4,6 +4,26 @@
 
 ## 0. Lo último
 
+### El 6‑dic, lo último: Run City 0.28.0 «Conos al aire» (Claude A)
+Sigue el pedido del autor: desarrollar los juegos y los motores con licencias creativas, y guardar lo que no ha podido contestar.
+1. **La utilería que sale volando, en Orbe** (A‑P5 del motor 5.6.1; licencia creativa, la M‑10 de `docs/PREGUNTAS-PENDIENTES.md`):
+   - conos, cajas y materas en el borde de los andenes, y una fila de siete conos en la Plaza de la Rotativa;
+   - salen volando cuando el jugador las golpea en el suelo, suenan, se quedan quietas en la pausa y a los 6 s vuelven a su lugar;
+   - el golpe no frena (R10);
+   - solo en la isla de Orbe y en Orbe II: el Centro del valle va cerca de su tope de 45 llamadas de dibujo, y la utilería suma hasta 3. El motor 5.6.1 junta las partes de cada pieza en una malla, y un tipo sin piezas cerca no se dibuja;
+   - dónde va: `_ponerUtileria` de `juego/src/mundo.js`. Cómo vuela: `juego/src/utileria.js`;
+   - los tres primeros sonidos propios de Run City: `contenido/run-city/sonidos-run-city.json`.
+2. **La cámara que mira adelante** (A‑P2 del motor 5.6.0):
+   - mira 0,8 s adelante, hasta 13 m;
+   - al ir rápido se abre hasta un 20 %;
+   - con «menos movimiento» no se abre.
+3. **Las pruebas:** `juego/pruebas/utileria.mjs` y `juego/pruebas/utileria-navegador.mjs`, esta en la CI del juego. El scooter pasa la fila de la plaza a 9 m/s; los siete conos vuelan, suenan, se quedan quietos en la pausa y vuelven.
+
+**Para las demás IA:**
+- un sonido nuevo de Run City va en `contenido/run-city/sonidos-run-city.json`, no en `sonidos.json`, que es el de Run Scooter tal cual se exporta. `juego/pruebas/contenido.mjs` lo comprueba;
+- para poner utilería en otro lugar, se agrega un grupo en `_ponerUtileria` con `grupo([[tipo, x, z, rumbo], …])`, que solo lo pone si todas sus piezas caben libres;
+- para que otra cosa la tumbe (un carro, el rival), se pasa como golpeador en `UtileriaMundo.paso`. El motor ya lo sabe hacer.
+
 ### El 6‑dic, más tarde: Run City 0.27.0 «A tu ritmo» y las preguntas pendientes (Claude A)
 El autor: «continúa por ahora desarrollando más los videojuegos y los motores, y guarda todas las preguntas que no he podido contestar para hacerlo después; por ahora tómate licencias creativas y sigue trabajando».
 1. **Las preguntas pendientes, en un solo documento: `docs/PREGUNTAS-PENDIENTES.md`.**

@@ -83,6 +83,7 @@ try {
   if ('src/nucleo/bucle.js' in V) assert.equal(e0.motor.bucle, 'motor', 'el bucle de paso fijo es el del motor');
   if ('src/fisica/arcade.js' in V) assert.equal(e0.motor.fisica, 'motor', 'el movimiento del § 12 es el del motor');
   if ('src/camara/camara.js' in V) assert.equal(e0.motor.camara, 'motor § 5', 'la cámara es la única del § 5, la del motor');
+  if ('src/fisica/utileria.js' in V && 'src/render/utileria.js' in V) assert.equal(e0.motor.utileria, 'motor', 'la utilería que sale volando es la del motor (A‑P5)');
   assert.ok(e0.sectores.length >= 4, 'los sectores cercanos cargaron: ' + e0.sectores);
   /* la cámara: panorámica, arriba del jugador y a la distancia justa (§ 5) */
   const dCam = Math.hypot(e0.camara.x - e0.x, e0.camara.y - e0.y, -e0.camara.z - e0.z);
