@@ -2,6 +2,21 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 6-dic-2026 · Run City (rama `ia/gemini/f7-auditoria-paneles-guatape-y-privacidad-derivados`) · Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual): auditoría visual en vivo (paneles, escala 1,3× y Guatapé) y privacidad F7 de EnCicla y El Metro
+- **Qué cambió:**
+  - Se creó el informe de auditoría real en Chromium WebGL `docs/revisiones/2026-12-06-gemini-paneles-escala13-y-guatape.md` (sobre `0.29.0` `ba5576cf` a `412 × 860`, `860 × 412`, `escalaUi = 1.3`, `?mundo=guatape` y `privacidad.html` claro/oscuro) documentando **6 hallazgos reproducibles con parches quirúrgicos** sin chocar con los PR abiertos (#131, #133, #135):
+    - **H‑1:** `abrirPanel()` (`juego/src/hud.js`) no reinicia `.tarjeta.scrollTop = 0`, ocultando `Seguir`/`Ajustes` en Pausa y las pestañas del Mapa tras desplazarse en Ajustes.
+    - **H‑2:** la billetera de 3 monedas en Guatapé/Valle (`412 × 860` escala `1,0×`) choca con `#b-perspectiva`.
+    - **H‑3:** recorte de texto en los `<select>` de `Manejo` y `Palanca` en Ajustes (`1,0×` y `1,3×`).
+    - **H‑4:** las barras de `VELOCIDAD`/`MANEJO` del Garaje colapsan a `2–6 px` en `escalaUi = 1.3`.
+    - **H‑5 y H‑6:** portada a `escalaUi = 1.3` (tapa cabecera y aprieta `CARRERA`/`HISTORIA`) y en horizontal `860 × 412` (`RACHA DE BOLSILLO` partida a la mitad).
+  - Se crearon las políticas de privacidad offline y accesibles `privacidad-encicla.html` y `privacidad-metro.html` (F7 § 2.4, modo claro/oscuro, cero scripts, cero datos personales, `[CORREO DE CONTACTO]`, aviso de obra independiente sin logos oficiales, enlaces de pie táctiles `≥ 44 px`).
+  - Se agregó la prueba honesta `pruebas/f7-privacidad-y-auditoria.mjs`.
+- **Qué se probó:**
+  - Capturas reales en Chromium de todas las pantallas y de `privacidad-encicla.html` y `privacidad-metro.html` en modo claro y oscuro (`0` errores, `scrollWidth === clientWidth`, pie `44 px`).
+  - En verde: `pruebas/f7-privacidad-y-auditoria.mjs`, `pruebas/comentarios-tragados.mjs`, `pruebas/sintaxis-juego.mjs` y `herramientas/traer-motor.mjs --comprobar`.
+- **Qué falta:** revisión e integración por Claude A; tras unir #131/#133/#135, aplicar los parches H‑1 a H‑6 en `hud.js`/`estilos.css` y copiar `privacidad-encicla.html` y `privacidad-metro.html` en `construir-orbe.mjs` junto a `privacidad.html`.
+
 ## 6-dic-2026 · Run City 0.29.0 «Al toque» · Claude A: el GPS común del motor 5.7.0 (F6.0, lo común sube al motor)
 - **El autor:** «continúa». Seguir desarrollando los juegos y los motores. La F6.0 de Turno Cero pide subir al motor lo común de Run City, por piezas y cada una con Run City en verde (`docs/F6-TURNO-CERO.md` § 4.1 y § 9). La primera pieza es el GPS.
 - **1. El motor 5.7.0** (motorcity #76), traído con `node herramientas/traer-motor.mjs` (motorcity `c755b16`):
