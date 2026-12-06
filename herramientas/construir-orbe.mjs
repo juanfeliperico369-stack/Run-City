@@ -130,6 +130,8 @@ fs.writeFileSync(path.join(SALIDA, 'index.html'), `<!doctype html><html lang="es
 <title>Run City</title><link rel="icon" href="data:,"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0E6378">
 <meta http-equiv="refresh" content="0; url=juego/"><style>body{margin:0;display:grid;place-items:center;align-content:center;gap:12px;height:100vh;background:#0E6378;color:#FAF8F5;font:600 18px system-ui,sans-serif}a{color:#FFD166}small{color:#a9d3dc;font-weight:500;font-size:13px}</style></head>
 <body><a href="juego/">Entrar a Run City</a><small>Run City ${RC.version} · ${RC.nombre} · ${commit}</small></body></html>\n`);
+/* la política de privacidad (F7 § 2.4), en la raíz: es el enlace que va en la ficha de Google Play */
+fs.copyFileSync(path.join(RAIZ, 'privacidad.html'), path.join(SALIDA, 'privacidad.html'));
 /* 6. la instalación y el juego sin conexión (herramientas/pwa, de Codex): la página registra el trabajador de servicio
    (pwa-iniciar.js) antes de calcular la versión, porque la escena también va en la caché; preparar.py escribe el
    manifiesto con sus íconos, la lista exacta de archivos y sw.js, con su versión. */
