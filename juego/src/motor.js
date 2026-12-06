@@ -8,6 +8,9 @@ import * as THREE from '../../motor/vendor/three.module.min.js';
 import { Bucle as BucleProvisional } from './provisional/bucle.js';
 
 export { THREE };
+/* el GPS común del motor (mundo/gps.js, motor 5.7.0, F6.0 «lo común sube al motor»): el mismo de Turno Cero. Antes vivía
+   aquí, en juego/src/gps-red.js; el del motor da las mismas rutas, punto por punto, y en el valle es unas 30 veces más rápido */
+export { RedGPS, progreso, instruccion, rutaRestante, puntosCompactos } from '../../motor/src/mundo/gps.js';
 
 /* el mundo redondeado (pedido del autor del 1‑dic, con sus capturas de referencia: «esta perspectiva donde el mundo se ve
    redondeado»): cada vértice baja con el cuadrado de su distancia horizontal a la cámara (0,00022 m por m²: 2 m a 100 m,

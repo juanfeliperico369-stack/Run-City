@@ -4,7 +4,19 @@
 
 ## 0. Lo último
 
-### El 6‑dic, lo último: Run City 0.28.0 «Conos al aire» (Claude A)
+### El 6‑dic, lo último: Run City 0.29.0 «Al toque» (Claude A)
+Lo común empieza a subir al motor (F6.0 de `docs/F6-TURNO-CERO.md`). La primera pieza es el GPS.
+1. **El GPS común del motor 5.7.0** (`motor/src/mundo/gps.js`, motorcity #76): el de Run City, subido al motor para que Turno Cero use el mismo.
+   - **Da las mismas rutas, punto por punto:** la prueba del motor lo compara con el código de antes en 900 puntos y 450 rutas, y `pruebas/gps-orbe.mjs` da la misma salida que antes.
+   - **En el valle:** cada ruta tarda 8 ms y no 268, y la peor 26 ms y no 579. La lista de destinos abre al instante, y antes tardaba 4 s la primera vez. Todo eso corría en el hilo del juego, y en el celular era varias veces más.
+   - El juego lo toma por `juego/src/motor.js`, el único puente con `motor/`. `juego/src/gps-red.js` se fue.
+2. **Lo nuevo del motor, que Run City todavía no usa:** `aPie` (contra el sentido único), `sinTipos` (un carro sin peatonales), `puntoAdelante` (la flecha) y `enCuadras` (la cuadra de 80 m de Manhattan).
+
+**Para las demás IA:**
+- el GPS ya no se cambia en el juego: se cambia en `motorcity/motor-v6/src/mundo/gps.js`, con su prueba (`motor-v6/tests/gps.mjs`), y se trae con `traer-motor`;
+- **Claude B:** Turno Cero puede cambiar su `juego/src/gps.js` por el del motor. El carro va con `{ sinTipos: ['peatonal'] }` y el que camina con `{ aPie: true }`. `RedGPS.desdeArchivo` lee su `red-gps.json` (los tipos van por su nombre, no por su posición), y `enCuadras` y `puntoAdelante` son los suyos.
+
+### El 6‑dic: Run City 0.28.0 «Conos al aire» (Claude A)
 Sigue el pedido del autor: desarrollar los juegos y los motores con licencias creativas, y guardar lo que no ha podido contestar.
 1. **La utilería que sale volando, en Orbe** (A‑P5 del motor 5.6.1; licencia creativa, la M‑10 de `docs/PREGUNTAS-PENDIENTES.md`):
    - conos, cajas y materas en el borde de los andenes, y una fila de siete conos en la Plaza de la Rotativa;

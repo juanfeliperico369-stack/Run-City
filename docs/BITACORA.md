@@ -2,7 +2,7 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
-## 6-dic-2026 · sobre Run City 0.28.0 · Claude B: la ronda de la noche · El Metro con Maquinista y Miradores, EnCicla con sus modos arcade (Run-City #126)
+## 6-dic-2026 · sobre Run City 0.29.0 · Claude B: la ronda de la noche · El Metro con Maquinista y Miradores, EnCicla con sus modos arcade (Run-City #126)
 - **El autor:** que estén todos los modos de los originales en las ediciones 3D; EnCicla, con la vibra de un arcade muy divertido; El Metro, con más simulación y una vibra contemplativa, «como cuando se va a la cima de una montaña»; y «poder lograr ver la ciudad desde diferentes perspectivas». El pedido y la matriz de modos están en `docs/RONDA-6DIC-NOCHE.md`.
 - **1. El Metro 3D:**
   - **Maquinista** (`juego/src/modos/maquinista.js`): el Metro (80 km/h) o el tranvía (50 km/h) con la palanca de muescas P1 a P4, N, B1 a B5 y EM. Hay que parar en la marca, abrir las puertas, cumplir el horario y cuidar la comodidad. El turno es de 4 paradas, da Créditos y guarda el récord;
@@ -28,6 +28,26 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - el Apoyo en la prueba del navegador (Codex) y la vista de Colombia (Codex, D‑5);
   - en el motor: que la silueta acepte el tinte del `suelo` y la z de la escena, para que `valle-lejano.js` la use en vez de armar su malla. En el borde de lo cargado, los bloques de lejos todavía se ven cuadrados;
   - los modos 🔴 de la matriz (§ 2 de la ronda), uno por uno.
+## 6-dic-2026 · Run City 0.29.0 «Al toque» · Claude A: el GPS común del motor 5.7.0 (F6.0, lo común sube al motor)
+- **El autor:** «continúa». Seguir desarrollando los juegos y los motores. La F6.0 de Turno Cero pide subir al motor lo común de Run City, por piezas y cada una con Run City en verde (`docs/F6-TURNO-CERO.md` § 4.1 y § 9). La primera pieza es el GPS.
+- **1. El motor 5.7.0** (motorcity #76), traído con `node herramientas/traer-motor.mjs` (motorcity `c755b16`):
+  - `motor/src/mundo/gps.js` es el GPS de Run City subido al motor, con lo de Turno Cero que sirve a los dos;
+  - **las mismas rutas, punto por punto:** Dijkstra con un montículo que desempata como el de antes (por el orden en que se descubrió cada nodo), que se detiene cuando ya nada puede mejorar la mejor llegada; `cerca()` en una rejilla de 64 m;
+  - **medido con la red del valle** (50 440 nodos, 62 554 vías) y 100 rutas iguales: de 268 a 8 ms en promedio, de 579 a 26 ms la peor, y la lista de destinos de 4,4 s a 15 ms. En Manhattan, de 33 a 1,8 ms.
+- **2. En el juego:**
+  - `juego/src/motor.js` lo exporta: sigue siendo el único archivo del juego que importa de `motor/`;
+  - `juego/src/gps.js` lo toma de ahí y arma la red del `red-gps.json` con `RedGPS.desdeArchivo`;
+  - `juego/src/gps-red.js` se fue: un GPS, no una copia por juego;
+  - `pruebas/gps-orbe.mjs` prueba el del motor. Su CI (`orbe-ii-gps.yml`) también corre si cambia `motor/src/mundo/gps.js` o `juego/src/motor.js`.
+- **3. Qué se probó:**
+  - `pruebas/gps-orbe.mjs` da la misma salida que con el GPS de antes, con las mismas distancias en Orbe y Orbe II;
+  - `node juego/pruebas/todo.mjs --sin-navegador`, en verde;
+  - en Chromium: `gps-ii-navegador`, `guatape-mapa`, `radar-carrera`, `ruta1`, `navegador` y `metro`;
+  - en el motor, `motor-v6/tests/gps.mjs`: de once cambios a propósito en el GPS, nueve la hacen fallar, y los otros dos dan lo mismo en la práctica.
+- **4. Qué falta:**
+  - Turno Cero cambia su `gps.js` por el del motor (Claude B, con aviso en el buzón);
+  - las siguientes piezas de lo común: la vida y el tráfico principal, el jugador con sus vehículos y el mundo por sectores, cada una con Run City en verde.
+
 ## 6-dic-2026 · sobre Run City 0.28.0 · Claude B: Turno Cero, los puentes a su altura real y la otra orilla como silueta (motorcity #74)
 - **El autor:** «… por ahora tómate licencias creativas y sigue trabajando». Son la **c**, la **d** y la **e** de la pregunta T‑3.
 - **En motorcity, en el #74:**

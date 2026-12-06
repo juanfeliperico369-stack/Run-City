@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* Run City · la Bajada de Las Palmas de EnCicla 3D (6‑dic, noche): el camino de la contrarreloj, calculado una sola vez.
-   - El camino lo da el GPS del juego (juego/src/gps-red.js) sobre la red de calles del valle (mundo/valle/ciudad/red-gps.json):
+   - El camino lo da el GPS común del motor (motor/src/mundo/gps.js, el que usa el juego desde la 0.29.0) sobre la red de calles
+     del valle (mundo/valle/ciudad/red-gps.json):
      del Alto de Las Palmas (la puerta alto_palmas del índice) al Mirador de Las Palmas, y de ahí al Parque El Poblado.
      Así no hay que calcularlo en el celular, y la prueba siempre ve la misma bajada.
    - La altura de cada punto sale del relieve de los sectores (la misma superficie que pisa el jugador, mundo.js), para que los
@@ -11,7 +12,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { RedGPS } from '../juego/src/gps-red.js';
+import { RedGPS } from '../motor/src/mundo/gps.js';
 import { decodificar, normalizarIndice } from '../comun/sector-formato.js';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -30,9 +31,7 @@ const TRAMOS = [
 ];
 
 /* 1) la red del GPS, igual que la arma gps.js con red-gps.json */
-const d = leer(MUNDO + 'red-gps.json');
-const pts = (v, i) => { const o = [[v[i], v[i + 1]]]; for (let k = i + 2; k < v.length; k += 2) o.push([o[o.length - 1][0] + v[k], o[o.length - 1][1] + v[k + 1]]); return o; };
-const red = new RedGPS([{ hitos: [], tramos: (d.vias || []).map((v, i) => ({ id: 'g' + i, desde: 'n' + v[0], hasta: 'n' + v[1], nivel: v[2], ancho_m: v[3], tipo: d.tipos[v[4]], red: 'vial', puntos: pts(v, 5) })) }]);
+const red = RedGPS.desdeArchivo(leer(MUNDO + 'red-gps.json'));
 const a = red.ruta(ALTO, MIRADOR), b = a && red.ruta(a.puntos[a.puntos.length - 1], POBLADO);
 if (!a || !b) throw Error('El GPS no encontró la bajada (¿cambió red-gps.json?)');
 const camino = [...a.puntos];
@@ -77,7 +76,7 @@ const tramos = TRAMOS.map((t, i) => {
 const sinAltura = puntos.filter(p => p[2] == null).length;
 const salida = {
   version: 1,
-  fuente: 'herramientas/bajada-palmas.mjs: el GPS del juego (juego/src/gps-red.js) sobre mundo/valle/ciudad/red-gps.json, y la altura del relieve de los sectores',
+  fuente: 'herramientas/bajada-palmas.mjs: el GPS común del motor (motor/src/mundo/gps.js) sobre mundo/valle/ciudad/red-gps.json, y la altura del relieve de los sectores',
   nota: 'La Bajada de Las Palmas de EnCicla 3D (juego/src/modos/encicla-arcade.js). Cada punto es [x, z, altura_m, metros desde el Alto]; z al norte.',
   metros: Math.round(total),
   tramos,
