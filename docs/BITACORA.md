@@ -2,6 +2,68 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 6-dic-2026 · Run City 0.26.0 «Puertas abiertas» · Claude A: Android 16, el .aab, un APK por versión, la accesibilidad A‑1, A‑2 y A‑5 y la privacidad
+- **El autor:** «Bien entonces continúa», después del reporte del 5‑dic. Claude A siguió con su parte de la F7 (§ 5 de `docs/F7-PULIR-Y-PUBLICAR.md`) y con lo que recomendó el reporte: un APK por versión, las pruebas que fallaban a ratos y un solo documento vigente por repositorio.
+- **1. Android 16 (API 36), lo más urgente de la F7.** Google Play no acepta nada por debajo de la API 36 desde el 31‑ago‑2026, y el APK estaba en la 35.
+  - Capacitor 8.6.3 (el `cli`, el `core` y el `android`), con `compileSdk` y `targetSdk` 36 y `minSdk` 24;
+  - el plugin de Gradle 8.13.0, Gradle 8.14.3 (con su huella) y JDK 21;
+  - `density` en `configChanges` y la sintaxis nueva de Groovy, como trae la plantilla de Capacitor 8;
+  - los cinco flujos de Android instalan la plataforma 36;
+  - en Android 16 el modo de borde a borde no se puede apagar. El juego ya usaba `viewport-fit=cover` y `env(safe-area-inset-*)`, y Capacitor 8 pasa los márgenes de las barras a la página (`SystemBars`);
+  - la prueba del emulador (`pruebas/orbe-android.mjs`) revisa ahora que ningún botón del HUD quede debajo de las barras del sistema. La matriz es Android 7, 15 y 16;
+  - aquí: `aapt2` dice `targetSdkVersion:'36'`, y el APK de depuración pesa 52,1 MB. En Chromium, con márgenes de 32 y 48 px y sin ellos, los 10 botones quedan adentro. En la CI, el emulador de Android 16 juega el APK en modo avión: «botones dentro de los bordes seguros».
+- **2. El `.aab` para Google Play:**
+  - «Android · prueba de Orbe en emulador» lo arma sin firmar (`bundleRelease`) y lo deja en el artefacto «Run-City-aab-sin-firmar», con su huella;
+  - falla si trae librerías nativas, así que cumple las páginas de memoria de 16 KB. Aquí pesó 45,1 MB, sin ninguna `.so`;
+  - la firma con la clave de subida sigue siendo de Eón (`construir-release.sh`).
+- **3. Un solo APK por versión** (`.github/workflows/apk-publicar.yml`):
+  - cada unión a `main` publicaba otro APK de la misma versión, con otra huella: la 0.23.0 salió diez veces y la 0.25.0 tres. Las huellas de la DNDA valen para uno solo;
+  - ahora el flujo mira primero si la versión ya tiene una release con `RunCity.apk`. Si la tiene, avisa y no arma nada. Se probó con la 0.25.0 y la 0.23.0, que ya lo tienen, y con la 0.26.0, que no;
+  - para un APK nuevo se sube la versión: `VERSION.json`, más el `versionName` y el `versionCode` (260) de `build.gradle`.
+- **4. La accesibilidad A‑1, A‑2 y A‑5 de la F7:**
+  - **A‑1, los paneles como diálogo** (`juego/src/hud.js`, `juego/index.html`):
+    - `#panel` tiene `role="dialog"`, `aria-modal` y `aria-labelledby`;
+    - al abrir, lo de atrás (el lienzo, el HUD, la portada) queda `inert`, para el teclado y para TalkBack;
+    - el foco entra al primer control, si se ve sin bajar, o al título de un texto largo, para que el lector empiece por arriba;
+    - Tab y Mayús+Tab dan la vuelta dentro del panel, y Escape o P lo cierran;
+    - al cerrar, el foco vuelve al botón que lo abrió, también cuando los ajustes vuelven a la pausa;
+    - el garaje se rehace sin cerrarse, así que no salta lo que se ve, y el foco vuelve al botón equivalente;
+  - **se arregló además un error de teclado:** la entrada del juego se comía la barra espaciadora (`preventDefault`) también dentro de los paneles, y con el teclado no se podían pulsar sus botones. Ahora la entrada y el jetpack no toman las teclas mientras hay un diálogo abierto;
+  - **A‑2:** con el guardado vacío, «Menos movimiento» empieza como lo pida el sistema (`prefers-reduced-motion`, en `juego/src/guardado.js`). Con «Menos movimiento», la cámara de la portada no gira. Los guardados que ya existen no cambian;
+  - **A‑5, volar sin sostener:**
+    - un ajuste nuevo, «Volar sin sostener», viene apagado: no cambia el juego de nadie que no lo encienda;
+    - encendido, un toque a saltar (o a la barra espaciadora) enciende el jetpack o la avioneta, y otro lo apaga. El botón lo muestra (`aria-pressed` y el borde amarillo);
+    - se apaga solo al acabarse el combustible o al dejar el vehículo. Así no vuelve a despegar al aterrizar.
+  - el foco del teclado se ve también en las listas, las casillas y los botones azules.
+- **5. La política de privacidad:** `privacidad.html`, en la raíz de la web, con el texto del § 2.4 de la F7. `construir-orbe.mjs` la copia, y `pruebas/publicado.mjs` revisa que esté y que no cargue nada de afuera. Le falta el correo de contacto: dice `[CORREO DE CONTACTO]` hasta que el autor lo ponga.
+- **6. En motorcity (#72):** la historieta, los anillos y la medición esperan por el tiempo del juego, como ciudad-viva y retos-semaforo. Con cuadros de 400 ms, la prueba vieja de anillos falla y la nueva pasa.
+- **7. Un solo documento vigente por repositorio:**
+  - las instrucciones de motorcity (`CLAUDE.md`, `AGENTS.md` y `GEMINI.md`) tenían cuatro avisos «vigente» que se contradecían;
+  - ahora las de los dos repositorios abren con un solo bloque: el relevo, el plan y la F7;
+  - el pedido del autor del 25‑nov sigue mandando sobre las cámaras y el arte, y lo viejo queda como historia;
+  - el § 0 de `docs/RELEVO-5DIC.md` trae la 0.26.0.
+- **Qué se probó aquí:**
+  - `juego/pruebas/accesibilidad.mjs`, nueva y en la CI del juego, con teclas y toques reales, pasó en 82 s:
+    - A‑1: Tab da la vuelta por los 8 controles de la pausa; V no cambia de vehículo con el panel abierto; la barra abre los ajustes; Escape vuelve a la pausa y otro Escape la cierra, y el foco vuelve a `#b-pausa`; P abre y cierra;
+    - A‑2: con `reduce`, la portada giró 0 rad, y sin la preferencia 0,36 rad;
+    - A‑5: un toque sube 6,2 m, y la barra también; el vuelo se apagó solo a 31,2 m, sin combustible, y no volvió a despegar;
+  - también pasaron, con el mismo cambio:
+    - la prueba del navegador y la de la interfaz a 412 × 860 y 860 × 412;
+    - el jetpack sostenido con la barra (`cielo-agua`);
+    - la lancha, la avioneta y el parapente (`agua-y-aire`);
+    - las del juego sin navegador;
+    - ningún comentario se traga código;
+  - lo publicado (`construir-orbe.mjs --publicar` y `pruebas/publicado.mjs`) es Run City 0.26.0, con `privacidad.html` en la raíz.
+- **Qué falta:**
+  - **el autor:**
+    - el correo de contacto en `privacidad.html`;
+    - probar el APK 0.26.0 en un teléfono con Android 16: el gesto de «atrás» predictivo y las tabletas, donde Android 16 ignora el bloqueo de orientación;
+    - las decisiones del § 2.2 de la F7;
+    - la verificación de desarrollador antes de 2027;
+  - **Eón:** la firma del `.aab`;
+  - **Claude B:** A‑3, A‑4 y A‑6;
+  - **A‑8 y A‑9:** esperan al autor.
+
 ## 5-dic-2026 · Run City 0.25.0 «El valle entero» · Claude A: la F4 cerrada, la segunda pasada de rendimiento y la F7 preparada
 - **El autor:** el prompt de Claude A del relevo del 5‑dic, § 2 «Claude A», en orden. Sobre el peso del APK escogió «Todo en el APK», con el tope de 60 MB.
 - **1. Integrar sin dejar PR colgados:**

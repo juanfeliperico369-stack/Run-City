@@ -2,7 +2,42 @@
 
 > **Manda sobre los relevos anteriores (`RELEVO-3DIC.md`, `RELEVO-2DIC.md` y `RELEVO-1DIC.md`) donde se crucen.** Lo escribió Claude A, el central, con el mando que le dio el autor el 5‑dic: «toma el mando absoluto, mira todo lo nuevo, pruébalo, corrígelo y mejóralo; optimiza y pule; al final quiero todo nivelado y en orden, perfecto para continuar». Y luego: «prepara lo nuevo para que trabajes tú y Claude B».
 
-## 0. La tarde del 5‑dic: Run City 0.25.0 «El valle entero» (Claude A)
+## 0. Lo último
+
+### El 6‑dic: Run City 0.26.0 «Puertas abiertas» (Claude A)
+El autor dijo «Bien entonces continúa» después del reporte del 5‑dic. Claude A siguió con su parte de la F7 (§ 5 de `docs/F7-PULIR-Y-PUBLICAR.md`) y con lo que había recomendado el reporte:
+1. **Android 16 (API 36), lo más urgente de la F7:**
+   - el APK pasó a Capacitor 8.6.3, con `compileSdk` y `targetSdk` 36, el plugin de Gradle 8.13.0, Gradle 8.14.3 y JDK 21;
+   - la CI lo juega en los emuladores de Android 7, 15 y 16. Además revisa que ningún botón quede debajo de las barras del sistema (`pruebas/orbe-android.mjs`), porque en Android 16 el modo de borde a borde no se puede apagar.
+2. **El `.aab` para Google Play:**
+   - la CI lo arma sin firmar, en el artefacto «Run-City-aab-sin-firmar»;
+   - comprueba que no traiga librerías nativas, así que cumple las páginas de 16 KB;
+   - la firma con la clave de subida es de Eón (`construir-release.sh`).
+3. **Un solo APK por versión** (`apk-publicar.yml`):
+   - si la versión ya tiene su `RunCity.apk`, no se arma otro. La 0.23.0 había salido diez veces y la 0.25.0 tres, cada una con otra huella;
+   - para un APK nuevo, se sube la versión.
+4. **La accesibilidad A‑1, A‑2 y A‑5**, con su prueba de teclas y toques reales (`juego/pruebas/accesibilidad.mjs`, en la CI del juego):
+   - **A‑1:** los paneles son un diálogo modal. Lo de atrás queda inerte, el foco entra al panel y vuelve al botón que lo abrió, Tab da la vuelta dentro y Escape o P lo cierran. También quedó arreglado que el juego se comía la barra espaciadora y con el teclado no se podían pulsar los botones del panel;
+   - **A‑2:** con el guardado vacío, «Menos movimiento» empieza como lo pida el sistema, y con «Menos movimiento» la cámara de la portada no gira;
+   - **A‑5:** el ajuste nuevo «Volar sin sostener», apagado de entrada. Encendido, un toque a saltar enciende el jetpack o la avioneta y otro lo apaga; se apaga solo al acabarse el combustible.
+5. **La política de privacidad en la web:** `privacidad.html`, en la raíz, con el texto del § 2.4 de la F7. Le falta el correo de contacto, que lo pone el autor.
+6. **En motorcity, las tres pruebas que fallaban a ratos** (la historieta, los anillos y la medición) ahora esperan por el tiempo del juego (motorcity #72).
+7. **Un solo documento vigente por repositorio:**
+   - las instrucciones de motorcity (`CLAUDE.md`, `AGENTS.md` y `GEMINI.md`) tenían cuatro avisos «vigente» que se contradecían. Ahora apuntan a este relevo, al plan y a la F7, y lo viejo queda como historia;
+   - el pedido del autor del 25‑nov sigue mandando sobre las cámaras y el arte;
+   - las de Run City quedaron igual de ordenadas.
+
+**Lo que sigue:**
+- **El autor:**
+  - poner el correo de contacto en `privacidad.html`;
+  - probar el APK 0.26.0 en un teléfono con Android 16: el gesto de «atrás» predictivo y las tabletas;
+  - las decisiones del § 2.2 de la F7;
+  - la verificación de desarrollador, antes de 2027.
+- **Eón:** la firma del `.aab` con la clave de subida.
+- **Claude B:** A‑3, A‑4 y A‑6 en su revisión de la interfaz, y la F6.2.
+- **Claude A:** la F6.0, con Claude B.
+
+### La tarde del 5‑dic: Run City 0.25.0 «El valle entero» (Claude A)
 Lo del § 2 «Claude A» quedó así:
 1. **Integrar:** el #120 de Claude B está unido, en el mismo PR de la 0.25.0, con todo lo que subió hasta su aviso de la F6.1. No queda ningún PR colgado.
    - Trae la interfaz de lo nuevo, la lista del mapa sin repetidos y las pruebas honestas de la lancha, la avioneta y el parapente.
@@ -24,7 +59,7 @@ Lo del § 2 «Claude A» quedó así:
 4. **La F7, preparada:** **`docs/F7-PULIR-Y-PUBLICAR.md`** trae la accesibilidad, la ficha de la tienda, la DNDA, las pruebas con personas y quién hace qué. En motorcity se agregaron Run City y Motor City 6 al inventario de la DNDA, con sus huellas.
 
 **Lo que sigue** está en el § 5 de `docs/F7-PULIR-Y-PUBLICAR.md`. Lo más urgente:
-- **Capacitor 8 y la API 36:** Google Play la exige desde el 31‑ago‑2026 y el APK está en la 35.
+- **Capacitor 8 y la API 36:** Google Play la exige desde el 31‑ago‑2026 y el APK estaba en la 35. **Hecho el 6‑dic, en la 0.26.0.**
 - **La verificación de desarrollador de Android:** el autor debe hacerla antes de 2027, o el APK de GitHub dejará de instalarse en los teléfonos certificados de Colombia.
 - **Las decisiones del autor** del § 2.2: el nombre del paquete, la cuenta y el público.
 
