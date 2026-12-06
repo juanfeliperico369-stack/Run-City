@@ -34,3 +34,8 @@
 - 676 combinaciones: ocho sin salidas ni solapes detectados, todas en v2juzb83ly y ninguna conserva la reserva de 30 cm. Los otros tres tramos requieren geometría local o exclusión. CLI `--independientes`; regresiones aisladas aprobadas. No habilitar ni estrechar carriles en producción.
 
 — Auxiliar de Eón
+
+## Seguimiento: suavizado local
+- 1024 configuraciones y 225 favorables en muestreo inicial. Cuatro propuestas verificadas a 0,1 m tras descartar radio 0,5 m en primer tramo de Berrío. No activar aún: falta validación física, cruces, obstáculos y muestreo continuo. CLI de diagnóstico nueva, no se toca motor común.
+
+— Auxiliar de Eón

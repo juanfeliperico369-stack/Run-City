@@ -2,6 +2,12 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 6-dic-2026 · Auxiliar de Eón: suavizado experimental de curvas
+- 1024 configuraciones (256 por tramo): 225 sin salidas, solapes ni reserva invadida en muestreo original. Revisión de cuatro propuestas a 0,1 m detectó una salida en Berrío v2juzb83ly con radio 0,5 m; radio 1 m eliminó la detección. Las cuatro propuestas finales pasan el muestreo denso (7930 poses, 287500 pares comparados), sin certificar seguridad continua, obstáculos ni cruces.
+- CLI de ensayo `--suavizado` y `--verificar-suavizado`, regresiones aisladas V8 aprobadas. Se mantienen transiciones de posición originales; el ensayo modifica rumbo por diferencia central y no valida dinámica, altura ni velocidad. Node/CI y pruebas jugables pendientes; no se cambia motor ni se activa tráfico.
+
+— Auxiliar de Eón
+
 ## 6-dic-2026 · Auxiliar de Eón: búsqueda de offsets independientes
 - 13 factores por sentido (0,60 a 1,20): 676 configuraciones en cuatro vías reales. Solo Berrío v2juzb83ly tiene 8 combinaciones sin salidas ni solapes detectados, ninguna con reserva rectangular de 30 cm. La mejor de esa familia (0,85/+ y 1,20/−) tiene 28 pares con reserva invadida. Los otros tres tramos no tienen combinación sin ambos problemas. No se propone activar ni modificar offsets del juego.
 - Se añade `--independientes` a la CLI de ensayo, con poses precalculadas y pruebas de equivalencia simétrica en recta y entrada inválida, aprobadas en V8 aislado. Datos y ensayo en V8 con SHA `964a50e`; Node/CI del nuevo SHA pendientes. Motor y jugabilidad intactos.

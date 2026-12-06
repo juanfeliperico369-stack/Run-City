@@ -118,3 +118,29 @@ Se ensayaron 13 factores de 0,60 a 1,20 en incrementos de 0,05, por sentido; 169
 Para el primer tramo las ocho combinaciones sin salida ni solape fueron (0,75/1,20), (0,80/1,10), (0,80/1,15), (0,80/1,20), (0,85/1,05), (0,85/1,10), (0,85/1,15), (0,85/1,20); todas invaden la reserva rectangular de 0,30 m en alguna pose. El mejor de esos casos tiene 28 pares con reserva invadida de 1629 comparados; no constituye autorización. Los factores son experimentales y discretos, no una optimización continua. No se valida choque temporal, separación en extremos, obstáculos ni dinámica. No hay prueba de que reducir velocidad elimine una invasión espacial.
 
 Se incorporó la CLI `node herramientas/ensayar-separacion-curvas.mjs --independientes` y la regresión de equivalencia con los factores simétricos (más validación de argumentos), aprobada en V8 aislado. Los resultados medidos usan las mismas fórmulas; la CLI nueva en Node y la CI quedan pendientes. La siguiente alternativa es corregir la geometría local de la trayectoria y repetir todos los criterios; no se cambia la física ni se activan curvas.
+
+## Suavizado experimental y verificación densa
+
+Se ensayó una media de cinco posiciones ponderadas 1:2:3:2:1 a distancias −r, −r/2, 0, r/2 y r respecto de la posición del motor. La ventana se reduce a cero dentro de la transición de cada extremo; se recalcula el rumbo con diferencia central de 5 cm. Se conserva el mapa y los offsets originales o sus factores. Es un ensayo XZ, no se valida velocidad física ni longitud de arco de la nueva trayectoria. Datos y funciones de `e51f561e996934e37033c719f0122b129ff236dc` en V8 con archivos en memoria.
+
+Por tramo: 5 factores (0,85, 0,95, 1, 1,05, 1,20), 8 radios (0, 0,5, 1, 2, 3, 4, 6, 8 m) con radio común y factores independientes, más 56 combinaciones con radios independientes y factores 1. Total 256 por tramo, 1024.
+
+| Tramo | Sin salida | Sin salida ni solape | Sin salida, solape ni reserva invadida |
+|---|---:|---:|---:|
+| v2juzb83ly | 157 | 132 | 75 |
+| v2jzzkt20r | 187 | 89 | 34 |
+| v35xs8fe78 | 51 | 39 | 25 |
+| v37cyc60y1 | 135 | 129 | 91 |
+| Total | 530 | 389 | 225 |
+
+Se volvió a evaluar una propuesta por tramo cada 0,1 m y en los vértices ±0,025 m. En v2juzb83ly el radio inicial de 0,5 m (offsets 1/1) dio una salida, pese a pasar el muestreo original. Se descartó; radios de 1, 2 y 4 m pasaron esa revisión. Se selecciona 1 m por ser el menor de esos tres. Resultados de las propuestas finales:
+
+| Tramo | Factores +/− | Radio ambos (m) | Poses | Pares comparados | Salidas | Solapes | Reserva invadida |
+|---|---|---:|---:|---:|---:|---:|---:|
+| v2juzb83ly | 1/1 | 1 | 924 | 27217 | 0 | 0 | 0 |
+| v2jzzkt20r | 1,20/1 | 4 | 1464 | 49502 | 0 | 0 | 0 |
+| v35xs8fe78 | 1/1 | 3 | 3256 | 126433 | 0 | 0 | 0 |
+| v37cyc60y1 | 1/1 | 0,5 | 2286 | 84348 | 0 | 0 | 0 |
+| Total | | | 7930 | 287500 | 0 | 0 | 0 |
+
+No se afirma cobertura continua ni seguridad de producción. Las poses son discretas, se excluyen las convergencias de extremos al comparar pares, y no se evalúan separadores, peatones, edificios, relieve, frenado ni velocidad. El contraejemplo detectado en Berrío demuestra la necesidad de pruebas adicionales. Los comandos reproducibles son `node herramientas/ensayar-separacion-curvas.mjs --suavizado` y `--verificar-suavizado`. Regresiones de recta, radio cero, muestreo denso y argumentos pasaron aisladas en V8; CLI Node y CI del nuevo SHA pendientes. No se modifica motor ni se activa tráfico.

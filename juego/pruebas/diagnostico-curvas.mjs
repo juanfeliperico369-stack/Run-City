@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {solapaHuella,ensayarTramo,ensayarIndependientes} from '../../herramientas/ensayar-separacion-curvas.mjs';
+import {solapaHuella,ensayarTramo,ensayarIndependientes,muestraSuave,ensayarSuavizado} from '../../herramientas/ensayar-separacion-curvas.mjs';
 import {fileURLToPath} from 'node:url';
 import {distanciaSegmento,huellaFuera,triangulosCinta,dentroCinta,huellaFueraCinta,distanciasCinta,errorAlturaFinal,compararHuella} from '../../herramientas/diagnosticar-curvas.mjs';
 assert.equal(distanciaSegmento(4,3,[0,0],[10,0]),3);
@@ -103,3 +103,12 @@ assert.equal(independientes.find(r=>r.a===1&&r.b===1).solapes,0);
 assert.throws(()=>ensayarIndependientes(tramoEnsayo,[]),RangeError);
 assert.throws(()=>ensayarIndependientes(tramoEnsayo,[1.21]),RangeError);
 console.log('✓ Carriles independientes: producto cartesiano y equivalencia simétrica');
+
+const suaveRecta=ensayarSuavizado(tramoEnsayo,{config:[1,1,1,1]})[0];
+assert.equal(suaveRecta.fuera,0);assert.equal(suaveRecta.solapes,0);assert.equal(suaveRecta.reserva,0);
+const suaveDenso=ensayarSuavizado(tramoEnsayo,{denso:true,config:[1,1,1,1]})[0];
+assert.ok(suaveDenso.n>suaveRecta.n);assert.equal(suaveDenso.fuera,0);
+const sinRadio=ensayarSuavizado(tramoEnsayo,{config:[1,1,0,0]})[0];
+assert.equal(sinRadio.fuera,ensayoRecta[0].fuera);assert.equal(sinRadio.solapes,ensayoRecta[0].solapes);
+assert.throws(()=>ensayarSuavizado(tramoEnsayo,{config:[1,1,-1,0]}),RangeError);
+console.log('✓ Suavizado: recta, radio cero, muestreo denso y argumentos');
