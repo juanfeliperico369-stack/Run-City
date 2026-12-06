@@ -1,7 +1,7 @@
 {
  "motor": "Motor City 6 (motor-v6)",
- "commit": "b6efdd9",
- "traido": "2026-12-06T10:36:47.523Z",
+ "commit": "c755b16",
+ "traido": "2026-12-06T19:11:39.314Z",
  "three": "0.170.0",
  "archivos": {
   "src/camara.js": "b74e988055a1f0905e135fdd93934c7b1fb0345172c0163157ff9880a3a06e38",
@@ -31,6 +31,7 @@
   "src/mundo.js": "83105fdbbc4a6c01c50c0956a6641f20cc3d6aacb432dfd4733229fa900fe3d4",
   "src/mundo/ambiente.js": "edacc554f3452d76fd6a50a3d9a43cfb590445456b51172264f9ae95bdd88d90",
   "src/mundo/generico.js": "bbce3f7aac7ba7ccf419b9b3ed7ac5fdf112fd5842a080e02cca47217c4556d2",
+  "src/mundo/gps.js": "51bebf3a88999f6e8085692fdf40b5b2c56e84a03581395419b51d799434b0b7",
   "src/mundo/marco-territorial.js": "ad535a9c937de781d08272d8fab6881d42928c77ce0ad9e194af78e4db0d0ed5",
   "src/mundo/red-ciclo.js": "4a842ef1bf2adb188da55b8b916c244b51f303dc3601c7e0d82506786cb0082e",
   "src/mundo/sector-formato.js": "454157d4358ae26f465fe1cd2988dbeedbf30da876bc791c84bff333791ded9a",
