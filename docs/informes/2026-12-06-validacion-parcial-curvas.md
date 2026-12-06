@@ -98,7 +98,7 @@ Se usaron los cuatro tramos identificados, extraídos por SHA `d61dc112e7cae7779
 | .85 | 4 | 244 |
 | .80 | 4 | 347 |
 | .75 | 2 | 553 |
-| .70 | 2 | 1049 |
+| .70 | 2 | 1053 |
 | .65 | 2 | 1718 |
 | .60 | 2 | 2820 |
 
