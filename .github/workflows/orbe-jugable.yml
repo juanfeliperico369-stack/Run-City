@@ -90,7 +90,7 @@ jobs:
         with: { python-version: '3.12' }
       - name: Instalar SDK y dependencias
         run: |
-          "${ANDROID_HOME:?El runner no tiene Android SDK}/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
+          "${ANDROID_HOME:?El runner no tiene Android SDK}/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;35.0.0'
           npm ci --prefix herramientas/android --no-audit --no-fund
       - name: Compilar APK debug
         run: bash herramientas/android/construir-debug.sh

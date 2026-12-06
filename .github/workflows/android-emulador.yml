@@ -36,7 +36,7 @@ jobs:
       - name: Preparar APK una sola vez (reintento acotado sólo HTTP 429)
         shell: bash
         run: |
-          "${ANDROID_HOME:?El runner no tiene Android SDK}/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
+          "${ANDROID_HOME:?El runner no tiene Android SDK}/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;35.0.0'
           npm ci --prefix herramientas/android --no-audit --no-fund
           for intento in 1 2 3; do
             if bash herramientas/android/construir-debug.sh > "$RUNNER_TEMP/gradle-build.log" 2>&1; then cat "$RUNNER_TEMP/gradle-build.log"; break; fi
@@ -47,10 +47,34 @@ jobs:
           cd herramientas/android/android/app/build/outputs/apk/debug
           test -s app-debug.apk
           sha256sum app-debug.apk > SHA256SUMS.txt
+      # (6-dic) El paquete que pide Google Play (.aab), armado del mismo proyecto ya sincronizado. Sale sin firmar: la firma
+      # con la clave de subida del titular va en «Android · lanzamiento firmado manual» (construir-release.sh). Sin
+      # librerías nativas (lib/*.so) cumple solo las páginas de memoria de 16 KB.
+      - name: Armar el .aab para Google Play (sin firmar)
+        shell: bash
+        run: |
+          cd herramientas/android/android
+          for intento in 1 2 3; do
+            if ./gradlew --no-daemon bundleRelease > "$RUNNER_TEMP/gradle-aab.log" 2>&1; then cat "$RUNNER_TEMP/gradle-aab.log"; break; fi
+            cat "$RUNNER_TEMP/gradle-aab.log"
+            if [[ "$intento" == 3 ]] || ! grep -q '429.*Too Many Requests' "$RUNNER_TEMP/gradle-aab.log"; then exit 1; fi
+            sleep $((intento * 25))
+          done
+          cd app/build/outputs/bundle/release
+          test -s app-release.aab
+          if unzip -Z1 app-release.aab | grep -E '(^|/)lib/[^/]+/[^/]+\.so$'; then echo '::error::El .aab trae librerías nativas: hay que comprobar las páginas de 16 KB' >&2; exit 1; fi
+          echo "El .aab no trae librerías nativas ($(du -h app-release.aab | cut -f1))."
+          sha256sum app-release.aab > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
           name: orbe-apk-emulador
           path: herramientas/android/android/app/build/outputs/apk/debug/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Run-City-aab-sin-firmar
+          path: herramientas/android/android/app/build/outputs/bundle/release/
+          retention-days: 14
           if-no-files-found: error
   emulador:
     needs: apk
@@ -58,7 +82,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [24, 35]
+        # 24 = Android 7, el mínimo; 35 = Android 15; 36 = Android 16, la API que exige Google Play desde el 31-ago-2026,
+        # donde el modo de borde a borde ya no se puede apagar
+        api: [24, 35, 36]
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -74,7 +100,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Probar APK sin red en Android (API24 aviso o juego; API35 juego obligatorio)
+      - name: Probar APK sin red en Android (API24 aviso o juego; API35 y API36 juego obligatorio)
         env:
           RC_API24_COMPAT: '1'
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d

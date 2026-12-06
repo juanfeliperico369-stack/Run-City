@@ -63,7 +63,7 @@ jobs:
         if: steps.version.outputs.publicar == 'si'
         shell: bash
         run: |
-          "${ANDROID_HOME:?El runner no tiene Android SDK}/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
+          "${ANDROID_HOME:?El runner no tiene Android SDK}/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;35.0.0'
           npm ci --prefix herramientas/android --no-audit --no-fund
           for intento in 1 2 3; do
             if bash herramientas/android/construir-debug.sh > "$RUNNER_TEMP/gradle.log" 2>&1; then cat "$RUNNER_TEMP/gradle.log"; break; fi
