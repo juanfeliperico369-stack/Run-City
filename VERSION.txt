@@ -1,4 +1,4 @@
-Run City 0.25.0 (El valle entero)
-Run-City=baf9930
+Run City 0.26.0 (Puertas abiertas)
+Run-City=9d8a7dc
 motorcity=277a0da
-armado=a828c357d6bae406c966
+armado=1a0aec69cf9fc5ee2b15

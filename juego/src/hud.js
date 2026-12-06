@@ -33,6 +33,10 @@ export class Hud {
     $('dialogo-seguir').addEventListener('click', () => this._siguienteDialogo());
     $('panel-cerrar').addEventListener('click', () => this.cerrarPanel());
     this.alCerrarPanel = null;
+    /* A‑1 (F7): el panel es un diálogo modal (role="dialog" y aria-modal en index.html). Mientras está abierto, lo de atrás
+       queda inerte (ni el teclado ni TalkBack llegan al juego), Tab da la vuelta dentro de él y Escape o P lo cierran */
+    this._origenFoco = null; this._inertes = []; this._cerrando = false; this._porEnfocar = false; this._focoPreferido = null;
+    document.addEventListener('keydown', e => this._teclaPanel(e), true);
   }
   mostrar(si) { $('hud').hidden = !si; }
   /* la billetera y el panel de la misión se llaman en cada cuadro: solo tocan la página cuando algo cambia (cada escritura
@@ -100,9 +104,78 @@ export class Hud {
     if (this.dialogoActivo && ahora > this.dialogoHasta) this._siguienteDialogo();
   }
   /* ---- paneles ---- */
-  abrirPanel(titulo, html, alCerrar = null) { $('panel-titulo').textContent = titulo; $('panel-cuerpo').innerHTML = html; $('panel').hidden = false; this.alCerrarPanel = alCerrar; return $('panel-cuerpo'); }
-  cerrarPanel() { $('panel').hidden = true; const f = this.alCerrarPanel; this.alCerrarPanel = null; if (f) f(); }
+  abrirPanel(titulo, html, alCerrar = null) {
+    const panel = $('panel');
+    /* el botón que lo abrió, para devolverle el foco al cerrar. Si un panel abre otro al cerrarse (los ajustes vuelven a la
+       pausa), se conserva el del primero */
+    if (panel.hidden && !this._cerrando) this._origenFoco = document.activeElement;
+    $('panel-titulo').textContent = titulo; $('panel-cuerpo').innerHTML = html; panel.hidden = false; this.alCerrarPanel = alCerrar;
+    this._modal(); this._enfocar();
+    return $('panel-cuerpo');
+  }
+  cerrarPanel() {
+    $('panel').hidden = true; const f = this.alCerrarPanel; this.alCerrarPanel = null;
+    this._cerrando = true;
+    try { if (f) f(); } finally { this._cerrando = false; }
+    /* si al cerrarse se abrió otro, el diálogo sigue; si no, el juego vuelve a ser de uno */
+    if ($('panel').hidden) this._soltar();
+  }
   get panelAbierto() { return !$('panel').hidden; }
+  /* ---- el diálogo (A‑1) ---- */
+  _enfocables() {
+    return [...$('panel').querySelectorAll('button, [href], input, select, textarea, summary, [tabindex]:not([tabindex="-1"])')]
+      .filter(el => !el.disabled && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden');
+  }
+  /* lo de atrás (el lienzo, el HUD, la portada…) queda inerte mientras el panel está abierto */
+  _modal() {
+    if (this._inertes.length) return;
+    for (const el of document.body.children) if (el.id !== 'panel' && el.tagName !== 'SCRIPT' && !el.inert) { el.inert = true; this._inertes.push(el); }
+  }
+  /* el foco entra al panel cuando el que lo abrió termina de llenarlo (la pausa le agrega botones después de abrirlo):
+     al botón equivalente si se rehízo (el garaje al comprar); si no, al primer control, si se ve sin bajar; si no se ve
+     (un texto largo, como una página perdida), al título, para que el lector de pantalla empiece por arriba */
+  _enfocar() {
+    if (this._porEnfocar) return; this._porEnfocar = true;
+    queueMicrotask(() => {
+      this._porEnfocar = false;
+      const panel = $('panel'), pref = this._focoPreferido; this._focoPreferido = null;
+      if (panel.hidden) return;
+      const lista = this._enfocables();
+      let el = pref ? lista.find(x => x.matches(pref)) : null;
+      if (!el) {
+        const tarjeta = panel.querySelector('.tarjeta').getBoundingClientRect(), cabeza = panel.querySelector('.cabeza').getBoundingClientRect();
+        const primero = lista.find(x => x !== $('panel-cerrar')), r = primero && primero.getBoundingClientRect();
+        el = r && r.top >= cabeza.bottom - 1 && r.bottom <= tarjeta.bottom + 1 ? primero : $('panel-titulo');
+      }
+      el.focus({ preventScroll: true });
+    });
+  }
+  /* el control con el foco, por sus atributos data-*, para volver a él cuando el panel se rehace */
+  _claveFoco() {
+    const a = document.activeElement; if (!a || !$('panel-cuerpo').contains(a)) return null;
+    const d = [...a.attributes].filter(x => x.name.startsWith('data-'));
+    return d.length ? a.tagName.toLowerCase() + d.map(x => `[${x.name}="${CSS.escape(x.value)}"]`).join('') : null;
+  }
+  _soltar() {
+    for (const el of this._inertes) el.inert = false; this._inertes = [];
+    const o = this._origenFoco; this._origenFoco = null;
+    if (o && o !== document.body && o.isConnected && !o.closest('[hidden], [inert]') && o.getClientRects().length) o.focus({ preventScroll: true });
+    else if ($('panel').contains(document.activeElement)) document.activeElement.blur();
+  }
+  /* en la fase de captura, antes que el teclado del juego: Escape y P cierran; Tab no se sale del panel */
+  _teclaPanel(e) {
+    if (!this.panelAbierto) return;
+    const t = e.target, escribe = !!t && (['INPUT', 'SELECT', 'TEXTAREA'].includes(t.tagName) || t.isContentEditable);
+    if (e.key === 'Escape' || (e.code === 'KeyP' && !escribe && !e.ctrlKey && !e.metaKey && !e.altKey)) {
+      e.preventDefault(); e.stopPropagation();
+      if (!e.repeat) this.cerrarPanel();
+      return;
+    }
+    if (e.key !== 'Tab') return;
+    const lista = this._enfocables(); if (!lista.length) return;
+    const a = document.activeElement, i = lista.indexOf(a), dentro = $('panel').contains(a);
+    if (e.shiftKey ? !dentro || i <= 0 : !dentro || i === lista.length - 1) { e.preventDefault(); (e.shiftKey ? lista[lista.length - 1] : lista[0]).focus(); }
+  }
   /* vestuario (opcional): { items: [{ id, nombre, cat, color, precio }], estrellas, comprados, puestos, alComprar(id), alPoner(id) }:
      el vestuario de prestigio de Orbe, que se paga con estrellas (decisión del autor del 28‑nov) */
   garaje(catalogo, estado, alElegir, vestuario = null, extras = null) {
@@ -153,7 +226,8 @@ export class Hud {
     }).join('') + '</div>' + seg + acu + pers + comp + prest;
     const cuerpo = this.abrirPanel('Garaje · 17 vehículos', html);
     cuerpo.querySelectorAll('button[data-v]').forEach(b => b.addEventListener('click', () => { alElegir(b.dataset.v); this.cerrarPanel(); }));
-    const refrescarTodo = () => { const f = this.alCerrarPanel; this.alCerrarPanel = null; this.cerrarPanel(); this.garaje(catalogo, estado, alElegir, vestuario ? vestuario.refrescar() : null, extras ? extras.refrescar() : null); this.alCerrarPanel = f; };
+    /* se rehace con el panel abierto: no se mueve lo que se ve, y el foco vuelve al botón equivalente (A‑1) */
+    const refrescarTodo = () => { const f = this.alCerrarPanel, foco = this._claveFoco(); this.garaje(catalogo, estado, alElegir, vestuario ? vestuario.refrescar() : null, extras ? extras.refrescar() : null); this.alCerrarPanel = f; this._focoPreferido = foco; };
     if (vestuario) {
       cuerpo.querySelectorAll('button[data-comprar]').forEach(b => b.addEventListener('click', () => { if (vestuario.alComprar(b.dataset.comprar)) refrescarTodo(); }));
       cuerpo.querySelectorAll('button[data-poner]').forEach(b => b.addEventListener('click', () => { vestuario.alPoner(b.dataset.poner); refrescarTodo(); }));
@@ -231,6 +305,7 @@ export class Hud {
       fila('tamano', 'Tamaño de la palanca', `<input id="a-tamano" type="range" min="96" max="160" step="4" value="${a.tamano}">`),
       fila('opacidad', 'Opacidad de la palanca', `<input id="a-opacidad" type="range" min="0.3" max="1" step="0.05" value="${a.opacidad}">`),
       fila('zurdo', 'Modo zurdo (palanca a la derecha)', `<input id="a-zurdo" type="checkbox" ${a.zurdo ? 'checked' : ''}>`),
+      fila('vuelo', 'Volar sin sostener: un toque a saltar enciende el jetpack o la avioneta y otro lo apaga', `<input id="a-vuelo" type="checkbox" ${a.vueloFijo ? 'checked' : ''}>`),
       fila('sonido', 'Sonido', `<input id="a-sonido" type="checkbox" ${a.sonido ? 'checked' : ''}>`),
       fila('menos', 'Menos movimiento (sin vaivén de cámara)', `<input id="a-menos" type="checkbox" ${a.menosMovimiento ? 'checked' : ''}>`),
       fila('curvo', 'Mundo redondeado (se aplica al volver a abrir el juego)', `<input id="a-curvo" type="checkbox" ${a.mundoCurvo !== false ? 'checked' : ''}>`),
@@ -245,7 +320,7 @@ export class Hud {
     ].join('') + CREDITOS;
     const c = this.abrirPanel('Ajustes', html, alCerrar);
     c.querySelector('#a-palanca').value = a.palanca; c.querySelector('#a-calidad').value = a.calidad; c.querySelector('#a-manejo').value = a.manejo || 'libre'; c.querySelector('#a-escala').value = String(a.escalaUi ?? 1); c.querySelector('#a-perspectiva').value = a.perspectiva || 'maqueta'; c.querySelector('#a-hora').value = a.hora || 'ciclo'; c.querySelector('#a-clima').value = a.clima || 'cambia';
-    const leer = () => alCambiar({ hora: c.querySelector('#a-hora').value, clima: c.querySelector('#a-clima').value, escalaUi: +c.querySelector('#a-escala').value, sensibilidadCamara: +c.querySelector('#a-sensibilidad').value, invertirCamara: c.querySelector('#a-invertir').checked, perspectiva: c.querySelector('#a-perspectiva').value, autoAlSubir: c.querySelector('#a-autosubir').checked, manejo: c.querySelector('#a-manejo').value, palanca: c.querySelector('#a-palanca').value, tamano: +c.querySelector('#a-tamano').value, opacidad: +c.querySelector('#a-opacidad').value, zurdo: c.querySelector('#a-zurdo').checked, sonido: c.querySelector('#a-sonido').checked, menosMovimiento: c.querySelector('#a-menos').checked, mundoCurvo: c.querySelector('#a-curvo').checked, calidad: c.querySelector('#a-calidad').value });
+    const leer = () => alCambiar({ hora: c.querySelector('#a-hora').value, clima: c.querySelector('#a-clima').value, escalaUi: +c.querySelector('#a-escala').value, sensibilidadCamara: +c.querySelector('#a-sensibilidad').value, invertirCamara: c.querySelector('#a-invertir').checked, perspectiva: c.querySelector('#a-perspectiva').value, autoAlSubir: c.querySelector('#a-autosubir').checked, manejo: c.querySelector('#a-manejo').value, palanca: c.querySelector('#a-palanca').value, tamano: +c.querySelector('#a-tamano').value, opacidad: +c.querySelector('#a-opacidad').value, zurdo: c.querySelector('#a-zurdo').checked, vueloFijo: c.querySelector('#a-vuelo').checked, sonido: c.querySelector('#a-sonido').checked, menosMovimiento: c.querySelector('#a-menos').checked, mundoCurvo: c.querySelector('#a-curvo').checked, calidad: c.querySelector('#a-calidad').value });
     c.querySelectorAll('select, input').forEach(el => el.addEventListener('change', leer));
   }
   pausa(alSeguir, alAjustes, alPortada, alPostal = null) {
