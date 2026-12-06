@@ -33,8 +33,8 @@ El autor dijo «Bien entonces continúa» después del reporte del 5‑dic. Clau
   - probar el APK 0.26.0 en un teléfono con Android 16: el gesto de «atrás» predictivo y las tabletas;
   - las decisiones del § 2.2 de la F7;
   - la verificación de desarrollador, antes de 2027.
-- **Eón:** la firma del `.aab` con la clave de subida.
-- **Claude B:** A‑3, A‑4 y A‑6 en su revisión de la interfaz, y la F6.2.
+- **Eón:** la firma del `.aab` con la clave de subida, y en Turno Cero la búsqueda y la persecución de la F6.2.
+- **Claude B:** A‑3, A‑4 y A‑6 en su revisión de la interfaz. Su F6.2, Manhattan entero, quedó unida el 6‑dic (motorcity #71, con sus documentos en el #124 de aquí).
 - **Claude A:** la F6.0, con Claude B.
 
 ### La tarde del 5‑dic: Run City 0.25.0 «El valle entero» (Claude A)
