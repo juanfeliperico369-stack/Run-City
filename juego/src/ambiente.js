@@ -17,6 +17,11 @@ export const HORAS = Object.freeze({ manana: 8, tarde: 16.5, noche: 21 });
 const NOCHE_ARRIBA = new THREE.Color('#0b1a33'), NOCHE_HOR = new THREE.Color('#1d3150'), CREP_ARRIBA = new THREE.Color('#7d6fb0'), CREP_HOR = new THREE.Color('#ff9d5c');
 const GRIS = new THREE.Color('#9aa3ab'), LUNA = new THREE.Color('#9fb6ff'), SOL_BAJO = new THREE.Color('#ffb070'), BLANCO = new THREE.Color('#ffffff');
 const suave = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+/* sin destellos (A‑6 de la F7): una luz va hacia su meta con un paso k de 0 a 1 (k = 1 − e^(−dt/τ)). Con τ de 0,3 s, cada
+   cambio de luz tarda cerca de un segundo (el 95 % en 0,9 s), y como las metas cambian a lo sumo cada 0,4 s, ninguna luz se
+   prende y se apaga más de 1,25 veces por segundo (WCAG 2.3.1 pone el límite en 3). Lo mide juego/pruebas/contraste-y-formas.mjs */
+export const acercar = (actual, meta, k) => actual + (meta - actual) * k;
+export const TAU_LUCES = 0.3;
 
 export class Ambiente {
   constructor({ escena, sol, hemi, mundo, calidad = 'media', hora = 7.5, semilla = 1 }) {
@@ -75,6 +80,21 @@ export class Ambiente {
     let acc = 0; for (const [c, w] of opciones) { acc += w; if (r <= acc) { this.clima = c; break; } }
     this.proxCambio = this.hora + 1 + this.azar() * 2;
   }
+  /* reparte las luces de verdad entre los faroles cercanos (cada 0,4 s). cerca trae un farol más que las luces: la luz cuyo farol
+     sigue entre ellos se queda con él (así, andar en el borde no la hace saltar de un farol a otro); la que lo perdió se apaga
+     donde está y luego pasa al más cercano que quede libre; la que estaba apagada va de una al suyo */
+  _repartirFaroles(cerca, n = this.faroles.length) {
+    const E = this._farEstado || (this._farEstado = this.faroles.map(() => ({ f: null, sale: false, siguiente: null, colocar: false })));
+    const tomados = new Set(), seQueda = new Set();
+    E.forEach((e, i) => { if (e.f && cerca.includes(e.f) && !tomados.has(e.f)) { tomados.add(e.f); seQueda.add(i); e.sale = false; e.siguiente = null; } });
+    const libres = cerca.slice(0, n).filter(f => !tomados.has(f));
+    E.forEach((e, i) => {
+      if (seQueda.has(i)) return;
+      const nuevo = libres.shift() || null;
+      if (!e.f) { e.f = nuevo; e.colocar = !!nuevo; }
+      else { e.sale = true; e.siguiente = nuevo; }
+    });
+  }
   /* dt: segundos de juego; zona: la del barrio (cielo, luz); p: el jugador en el sector (x, y, z, rumbo, vehículo) */
   /* dtVista: el tiempo real del cuadro (para suavizar la luz y la lluvia aunque el juego esté en pausa) */
   paso(dt, zona, p, dtVista = dt) {
@@ -107,26 +127,29 @@ export class Ambiente {
     const solMeta = (zona.luz.sol * 5.2) * (1 - n) * (1 - 0.55 * this.nubes) + 0.55 * n;
     this.sol.intensity += (solMeta - this.sol.intensity) * k;
     if (p) { this.sol.position.set(p.x + this.dir.x * 150, p.y + this.dir.y * 150, -p.z - this.dir.z * 150); this.sol.target.position.set(p.x, p.y, -p.z); }
-    this.mundo.luzBarrio(zona, n);
+    this.mundo.luzBarrio(zona, n, k);   // las ventanas cambian de barrio con el paso del cielo (A‑6)
     /* las estrellas y la luna siguen a la cámara (están "en el infinito") */
     const cam = this.camara;
     if (cam) { this.estrellas.position.copy(cam.position); this.luna.position.set(cam.position.x + this.dir.x * 820, cam.position.y + this.dir.y * 820, cam.position.z - this.dir.z * 820); this.luna.lookAt(cam.position); }
     this.estrellas.material.opacity = Math.max(0, noche - this.nubes * 0.8) * 0.9;
     this.estrellas.visible = this.estrellas.material.opacity > 0.01;   // de día no se dibujan (una llamada de dibujo menos)
     this.luna.material.opacity = arriba ? 0 : Math.max(0, noche - this.nubes * 0.6);
-    /* las luces de verdad: los faroles cercanos y la farola del vehículo */
+    /* las luces de verdad: los faroles cercanos y la farola del vehículo. Sin destellos (A‑6 de la F7): cada luz se queda en su
+       farol mientras siga entre los más cercanos, y la que cambia de farol se apaga despacio donde estaba y se enciende despacio en el nuevo.
+       Antes las tres se repartían de nuevo cada 0,4 s y podían saltar de un farol a otro de golpe */
     if (this.faroles.length && p) {
-      if (!this._tFar || (this._tFar -= dtVista) <= 0) { this._tFar = 0.4; this._cerca = this.mundo.farolesCerca(p.x, p.z, this.faroles.length); }
+      if (!this._tFar || (this._tFar -= dtVista) <= 0) { this._tFar = 0.4; this._repartirFaroles(this.mundo.farolesCerca(p.x, p.z, this.faroles.length + 1)); }
+      const kl = 1 - Math.exp(-dtVista / TAU_LUCES), E = this._farEstado;
       this.faroles.forEach((l, i) => {
-        const f = this._cerca && this._cerca[i];
-        if (!f) { l.intensity = 0; return; }
-        const c = Math.cos(f[3]), s = Math.sin(f[3]);
-        l.position.set(f[0] - 1.35 * c, f[1] + 3.85, -f[2] + 1.35 * s); l.intensity = 34 * n;
+        const e = E && E[i]; if (!e) { l.intensity = 0; return; }
+        if (e.sale && l.intensity < 0.5) { e.f = e.siguiente; e.siguiente = null; e.sale = false; e.colocar = !!e.f; }
+        if (e.colocar) { const f = e.f, c = Math.cos(f[3]), s = Math.sin(f[3]); l.position.set(f[0] - 1.35 * c, f[1] + 3.85, -f[2] + 1.35 * s); e.colocar = false; }
+        l.intensity = acercar(l.intensity, e.f && !e.sale ? 34 * n : 0, kl);
       });
       const r = p.rumbo || 0, fx = Math.sin(r), fz = Math.cos(r), sobre = p.vehiculo && p.vehiculo !== 'foot';
       this.farola.position.set(p.x + fx * 0.8, p.y + 1.3, -(p.z + fz * 0.8));
       this.farola.target.position.set(p.x + fx * 14, p.y, -(p.z + fz * 14));
-      this.farola.intensity = sobre ? 60 * n : 0;
+      this.farola.intensity = acercar(this.farola.intensity, sobre ? 60 * n : 0, kl);
     }
     /* la lluvia: cae alrededor de la cámara (la que se sale por abajo vuelve a empezar arriba) */
     if (this.gotas) {
