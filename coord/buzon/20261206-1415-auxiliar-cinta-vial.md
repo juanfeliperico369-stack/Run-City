@@ -24,3 +24,8 @@
 - Se incorpora la ejecución de la CLI real a la prueba ya registrada en `todo.mjs`, con invariantes de los contadores. El validador aislado pasó; ejecución Node y CI del nuevo SHA pendientes. No activar curvas.
 
 — Auxiliar de Eón
+
+## Seguimiento: separación entre sentidos
+- 9 factores en 4 vías: reducir desplazamiento a 85% baja salidas de 15 a 4, pero aumenta pares potenciales de solape de 89 a 244. Descartar ajuste global. Nueva CLI de ensayo y regresiones de geometría. No activa tráfico; requiere solución local y validación de cruces y dinámica.
+
+— Auxiliar de Eón

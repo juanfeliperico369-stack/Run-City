@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
+import {solapaHuella,ensayarTramo} from '../../herramientas/ensayar-separacion-curvas.mjs';
 import {fileURLToPath} from 'node:url';
 import {distanciaSegmento,huellaFuera,triangulosCinta,dentroCinta,huellaFueraCinta,distanciasCinta,errorAlturaFinal,compararHuella} from '../../herramientas/diagnosticar-curvas.mjs';
 assert.equal(distanciaSegmento(4,3,[0,0],[10,0]),3);
@@ -74,3 +75,18 @@ assert.equal(corrida.status,0,corrida.error?.message||corrida.stderr||'Falló el
 const resumenes=corrida.stdout.split(/\r?\n/).filter(l=>l.startsWith('{')).map(l=>JSON.parse(l));
 validarResumenes(resumenes);
 console.log('✓ Diagnóstico territorial CLI: '+resumenes.map(r=>r.puerta+': '+r.preparadas+' vías').join(', '));
+
+// Huellas en sentidos contrarios y margen de reserva.
+const p={x:0,z:0,rumbo:0},otro={x:2.1,z:0,rumbo:Math.PI};
+assert.equal(solapaHuella(p,otro),false);
+assert.equal(solapaHuella(p,otro,.3),true);
+assert.equal(solapaHuella(p,{...otro,x:1.8}),true);
+assert.equal(solapaHuella(p,{x:0,z:5,rumbo:0}),false);
+assert.equal(solapaHuella(p,{x:0,z:0,rumbo:Math.PI/2}),true);
+assert.equal(solapaHuella(p,{x:8,z:0,rumbo:Math.PI/2}),false);
+assert.equal(solapaHuella(p,{x:1.9,z:0,rumbo:0}),true,'contacto cuenta como potencial solape');
+assert.throws(()=>solapaHuella(p,otro,-1),RangeError);
+const ensayoRecta=ensayarTramo({puntos:[[0,0],[40,0]],calzada_m:7},[1,.5]);
+assert.equal(ensayoRecta[0].fuera,0);assert.equal(ensayoRecta[0].solapes,0);
+assert.equal(ensayoRecta[1].fuera,0);assert.ok(ensayoRecta[1].solapes>0);
+console.log('✓ Separación vial: contacto, reserva y estrechamiento en recta');

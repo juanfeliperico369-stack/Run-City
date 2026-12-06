@@ -2,6 +2,12 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 6-dic-2026 · Auxiliar de Eón: ensayo de desplazamiento lateral y separación de sentidos
+- Ensayados 9 factores de desplazamiento lateral en las cuatro vías problemáticas con la trayectoria real, huella 4,4 × 1,9 m y SAT de rectángulos en el interior de los tramos. A 85%: 4 posiciones fuera (antes 15), pero 244 pares potencialmente superpuestos (antes 89). Ningún factor elimina conjuntamente salidas y solapes; reducir el desplazamiento global no es solución. No se atribuyen choques reales a esos pares.
+- Nueva CLI `herramientas/ensayar-separacion-curvas.mjs` y pruebas de contacto, margen y recta aprobadas en V8 aislado. Ensayo real en V8 con datos y código de `d61dc11`; CLI Node y CI del nuevo SHA pendientes. No se toca motor ni tráfico; Claude A mantiene el traslado al motor común.
+
+— Auxiliar de Eón
+
 ## 6-dic-2026 · Auxiliar de Eón: completar la cobertura del diagnóstico original de curvas
 - Revisados por SHA `96edca6` los 66 sectores de las tres puertas (25 Berrío, 16 Las Palmas, 25 Rionegro), por lotes. Los 39 exteriores no tienen nuevos tramos que pasen el prefiltro ni ciclovías laterales; en los 27 centrales no faltó ningún nodo/altura de los tramos prefiltrados no excluidos por ciclovía. El resultado conserva 35 candidatos, 26 preparados, 9 descartados, 13 350 posiciones y 4 vías con salida en cinta. Comparación fina: 16 corredor, 15 cinta, 10 comunes; 5 solo cinta, 6 solo corredor.
 - Se añade a la prueba ya incluida en `juego/pruebas/todo.mjs` la ejecución real de la CLI con datos del repositorio, comprobando que las tres zonas tengan evidencia y que sus contadores sean coherentes, sin fijar cifras históricas. El validador aislado pasó en V8 con las salidas medidas y rechazó una mutación; no se ejecutó Node completo en este entorno. CI del nuevo SHA pendiente. No se modifica el tráfico ni el motor.

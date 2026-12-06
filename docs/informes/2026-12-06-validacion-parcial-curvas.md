@@ -85,3 +85,21 @@ Se volvió a ejecutar el núcleo de `96edca6` en los 27 centrales, con archivos 
 | Total | 13350 | 16 | 15 | 15 | 10 | 5 | 6 | 0 | 2 |
 
 Se añade una prueba de integración a `juego/pruebas/diagnostico-curvas.mjs`: ejecuta la CLI con el motor vendorizado y datos del repositorio, exige evidencia en las tres puertas y valida relaciones entre los contadores. No congela cifras históricas, porque corregir las vías o actualizar el territorio puede cambiarlas. El validador puro se ejecutó en V8 sobre los tres resultados reales y rechazó una inconsistencia introducida. La ejecución Node completa y la CI del nuevo commit siguen pendientes. Las cuatro vías detectadas siguen sin corregir y no se habilita tráfico curvo.
+
+## Ensayo de separación entre sentidos y desplazamiento lateral
+
+Se usaron los cuatro tramos identificados, extraídos por SHA `d61dc112e7cae7779396e9b12c9496e14208ead4`, con las funciones del motor vendorizado y del diagnóstico. Se ejecutó en V8 aislado, con datos en memoria. Se conservaron las transiciones originales, y se multiplicó el offset de cada carril por un factor de 1 a 0,6. Se contó la salida de la huella de 55 puntos y se compararon pares de poses de sentidos opuestos en el interior (excluidos extremos de transición), con distancia de centros <=5,5 m. SAT en cuatro ejes para huellas de 4,4 × 1,9 m. Contacto cuenta como posible solape; la reserva de 0,3 m infla cada rectángulo en 0,15 m por lado. No es una simulación temporal de coches ni probabilidad de choque. Las poses de altura se fijan a cero porque el ensayo solo usa XZ.
+
+| Factor | Posiciones fuera | Pares potencialmente solapados |
+|---:|---:|---:|
+| 1 | 15 | 89 |
+| .95 | 11 | 118 |
+| .90 | 9 | 157 |
+| .85 | 4 | 244 |
+| .80 | 4 | 347 |
+| .75 | 2 | 553 |
+| .70 | 2 | 1049 |
+| .65 | 2 | 1718 |
+| .60 | 2 | 2820 |
+
+El número de pares comparados cambia con el offset (prefiltro espacial); los totales son recuentos de configuraciones muestreadas, no porcentajes de seguridad. Ninguno de los nueve factores elimina ambos problemas; en tres tramos algún factor elimina salidas, pero en v35xs8fe78 quedan al menos dos. En el factor original ya hay pares potenciales de solape en dos tramos. La solución requiere una corrección geométrica local o exclusión de tramos hasta tener una política de tránsito validada, no un estrechamiento global. Se publica CLI reproducible (`node herramientas/ensayar-separacion-curvas.mjs`) y prueba de SAT en la batería existente. Los ensayos reales se ejecutaron con fórmulas equivalentes en V8; la CLI nueva aún no se ejecutó en Node. Las pruebas nuevas aisladas pasaron; CI pendiente. No se cambia la física ni se activan curvas.
