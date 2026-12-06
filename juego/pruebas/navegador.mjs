@@ -355,11 +355,12 @@ try {
   const cercana = e => e.vida.bandadas.slice().sort((a, b) => Math.hypot(a[0] - e.x, a[1] - e.z) - Math.hypot(b[0] - e.x, b[1] - e.z))[0];
   await conducirHasta(e => e.vida.vuelos > v0.vuelos, cercana, 120000);
   assert.ok((await estado()).vida.volando >= 1, 'las palomas salen volando cuando el repartidor pasa cerca');
-  /* terminar la racha vuelve a la cámara única en 3D, con todos sus píxeles */
+  /* terminar la racha vuelve a la cámara única en 3D, con todos sus píxeles: los que diga la resolución dinámica (6‑dic: viene
+     encendida con la calidad «Automática»), nunca los gruesos del bolsillo */
   await p.locator('#b-pausa').tap();
   await esperar(() => !!document.querySelector('#z-racha-fin'));
   await p.locator('#z-racha-fin').tap();
-  await esperar(() => { const e = window.RUN_CITY.estado(); return !e.racha.activa && !e.bolsillo && e.pixeles >= 1 && !document.body.classList.contains('bolsillo'); });
+  await esperar(() => { const e = window.RUN_CITY.estado(); return !e.racha.activa && !e.bolsillo && e.pixeles === e.resolucion.ratio && e.pixeles >= e.resolucion.base * 0.65 - 1e-9 && !document.body.classList.contains('bolsillo'); });
   for (let i = 0; i < 3 && await p.locator('#r-seguir').isVisible().catch(() => false); i++) { await p.locator('#r-seguir').tap(); await p.waitForTimeout(200); }
   /* el día corre con el juego y se detiene en la pausa; la llovizna se elige en Ajustes y cae */
   await p.locator('#b-pausa').tap();

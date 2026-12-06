@@ -400,7 +400,12 @@ async function iniciar() {
      cámara única en 3D. */
   const camara2d = new THREE.OrthographicCamera(-50, 50, 90, -90, 1, 1200); camara2d.up.set(0, 0, -1);
   const pixelNormal = render.getPixelRatio();
-  const resolucion = new ResolucionDinamica({base:pixelNormal,activo:new URLSearchParams(location.search).get('resolucion')==='auto'});
+  /* (6‑dic) la resolución dinámica viene encendida con la calidad «Automática», la de siempre. La pasada medida de rendimiento
+     (docs/informes/2026-12-06-rendimiento-valle.md) halló que el cuadro del valle lo frena el llenado de píxeles: con la mitad
+     de los píxeles, el cuadro baja de 550 a 300 ms en Bello y de 333 a 233 ms en el Centro (CPU 4×, 412 × 860). Si el jugador
+     elige Alta, Media o Baja, la resolución queda fija; ?resolucion=fija la apaga y ?resolucion=auto la prende siempre. */
+  const pideResolucion = new URLSearchParams(location.search).get('resolucion');
+  const resolucion = new ResolucionDinamica({base:pixelNormal,activo:pideResolucion==='auto'||(pideResolucion!=='fija'&&guardado.ajustes.calidad==='auto')});
   let bolsillo = false;
   const entrarBolsillo = () => { bolsillo = true; document.body.classList.add('bolsillo'); render.setPixelRatio(Math.max(0.2, 160 / Math.min(innerWidth, innerHeight))); tam(); CORTE.uActivo.value = 0; };
   const salirBolsillo = () => { if (!bolsillo) return; bolsillo = false; document.body.classList.remove('bolsillo'); render.setPixelRatio(resolucion.ratio); resolucion.limpia(); tam(); CORTE.uActivo.value = 1; };
