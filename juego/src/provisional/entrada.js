@@ -82,6 +82,8 @@ export class Entrada {
     /* teclado */
     addEventListener('keydown', e => {
       if (e.target && (['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)||e.target.isContentEditable)) return;
+      /* con un diálogo abierto (A‑1 de la F7), las teclas son suyas: Tab, Enter y la barra activan sus botones y no llegan al juego */
+      if (document.querySelector('[aria-modal="true"]:not([hidden])')) return;
       this.teclas.add(e.code);
       if (e.code === 'Space' && !e.repeat) { this._salto = true; e.preventDefault(); }
       if (e.code === 'KeyQ') this.alCamara({ giro: 0.25 }); if (e.code === 'KeyE') this.alCamara({ giro: -0.25 });

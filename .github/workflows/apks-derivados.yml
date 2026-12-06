@@ -47,7 +47,7 @@ jobs:
       - name: Preparar Android SDK y Capacitor
         shell: bash
         run: |
-          "${ANDROID_HOME:?El runner no tiene Android SDK}/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
+          "${ANDROID_HOME:?El runner no tiene Android SDK}/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;35.0.0'
           npm ci --prefix herramientas/android --no-audit --no-fund
       - name: Construir EnCicla.apk
         if: inputs.edicion == 'ambos' || inputs.edicion == 'encicla'

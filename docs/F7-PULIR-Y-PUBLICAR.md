@@ -5,13 +5,20 @@
 > Aquí está lo que hay, lo que falta y quién lo hace. Lo de Google Play se comprobó el 5‑dic‑2026 en las páginas oficiales, enlazadas al final. Esas reglas cambian cada año: vuelve a mirarlas antes de subir.
 >
 > **Datos personales:** donde dice `[TU NOMBRE COMPLETO]`, `[CÉDULA]` o `[CORREO DE CONTACTO]`, el autor los pone a mano el día del trámite. No van en el repositorio, que es público.
+>
+> **Hecho en la 0.26 «Puertas abiertas» (6‑dic, Claude A):**
+> - **Android 16:** Capacitor 8.6.3, con `compileSdk` y `targetSdk` 36. El emulador de Android 16 la juega en la CI y revisa que ningún botón quede debajo de las barras del sistema.
+> - **El `.aab`** se arma en la CI, sin firmar (artefacto «Run-City-aab-sin-firmar»), y se comprueba que no traiga librerías nativas.
+> - **Un solo APK por versión** en la release de GitHub.
+> - **A‑1, A‑2 y A‑5**, con su prueba `juego/pruebas/accesibilidad.mjs`.
+> - **`privacidad.html`** en la raíz de la web. Le falta el correo de contacto.
 
 ## 0. Lo urgente, en orden
 
 1. **Android 16 (API 36) para Google Play.**
    - Desde el **31‑ago‑2026**, Google Play no deja subir apps nuevas ni actualizaciones que apunten a menos de la API 36.
-   - Run City apunta a la **35**: Capacitor 7.6.11 con el plugin de Gradle 8.7.2.
-   - Capacitor solo admite la API que trae cada versión: la 7 trae la 35 y **la 8 trae la 36**. Hay que pasar a Capacitor 8 (§ 2.1).
+   - **Hecho en la 0.26:** Run City pasó a Capacitor 8.6.3 y apunta a la **36** (antes, Capacitor 7.6.11 y la 35).
+   - Capacitor solo admite la API que trae cada versión: la 7 trae la 35 y **la 8 trae la 36** (§ 2.1).
 2. **La verificación de desarrollador de Android, también para el APK por fuera de la tienda.**
    - Desde el 30‑sep‑2026, en Brasil, Indonesia, Singapur y Tailandia, un teléfono certificado solo instala apps registradas por un desarrollador verificado.
    - En **2027** llega al resto del mundo, Colombia incluida. Un medio dice que empieza en enero y se exige del todo el 1‑mar‑2027; esas dos fechas no salen de Google, compruébalas.
@@ -55,11 +62,11 @@
 
 | # | Qué | Por qué | Cómo se prueba |
 |---|---|---|---|
-| A‑1 | **Los paneles como diálogo:** `role="dialog"` y `aria-modal`. Al abrir, el foco entra al panel; al cerrar, vuelve al botón que lo abrió; Escape lo cierra. | Hoy `abrirPanel()` (`juego/src/hud.js`) solo quita el `hidden`, y el foco del teclado o de TalkBack se queda en el juego, detrás. | Playwright: Tab recorre solo el panel; Escape lo cierra y el foco vuelve. |
-| A‑2 | **Menos movimiento de entrada** si el sistema pide movimiento reducido (`prefers-reduced-motion`). | Hoy solo la barra de carga respeta esa preferencia. | Playwright con `reducedMotion: 'reduce'` y el guardado vacío. |
+| A‑1 ✓ 0.26 | **Los paneles como diálogo:** `role="dialog"` y `aria-modal`. Al abrir, el foco entra al panel; al cerrar, vuelve al botón que lo abrió; Escape lo cierra. | Hoy `abrirPanel()` (`juego/src/hud.js`) solo quita el `hidden`, y el foco del teclado o de TalkBack se queda en el juego, detrás. | Playwright: Tab recorre solo el panel; Escape lo cierra y el foco vuelve. |
+| A‑2 ✓ 0.26 | **Menos movimiento de entrada** si el sistema pide movimiento reducido (`prefers-reduced-motion`). | Hoy solo la barra de carga respeta esa preferencia. | Playwright con `reducedMotion: 'reduce'` y el guardado vacío. |
 | A‑3 | **El contraste del HUD translúcido**, de al menos 4,5 : 1 (WCAG AA), de día, de noche y con llovizna. | Desde la 0.9 la interfaz es translúcida, y el contraste depende de lo que haya detrás. | Contraste medido en capturas a 412 × 860 (skill `motor-city-diseno-ui`). |
 | A‑4 | **Daltonismo:** la ruta, el radar, los marcadores y los semáforos se distinguen también por la forma. | Cerca de 1 de cada 12 hombres no distingue bien algunos colores. | `Emulation.setEmulatedVisionDeficiency` de Chromium (protanopia, deuteranopia y tritanopia), con revisión de capturas. |
-| A‑5 | **El vuelo sin sostener:** «saltar» como interruptor en el jetpack. | Sostener un botón cansa la mano. | Teclas y toques reales. |
+| A‑5 ✓ 0.26 | **El vuelo sin sostener:** «saltar» como interruptor en el jetpack. | Sostener un botón cansa la mano. | Teclas y toques reales. |
 | A‑6 | **Sin destellos:** nada parpadea más de 3 veces por segundo, ni el clima, ni las luces, ni los efectos. | Fotosensibilidad (WCAG 2.3.1). | Revisión de los efectos y una prueba de los que cambian de brillo. |
 | A‑7 | **Los menús con TalkBack:** la portada, la pausa, los ajustes, el garaje y el mapa. | Que al menos los menús se recorran sin ver la pantalla. | A mano, en un teléfono. |
 | A‑8 | **Sin prisa:** un ajuste que quita el reloj de los encargos y de la carrera, o les da más tiempo. | Ayuda a quien tiene poca movilidad en las manos y a quien nunca ha jugado. | La prueba del encargo con el ajuste. **Cambia el juego: se le pregunta al autor.** |
@@ -67,7 +74,10 @@
 | A‑10 | **Remapear las teclas.** | Hay teclados distintos, y hay quien juega con una sola mano. | — |
 
 **Quién:**
-- A‑1, A‑2 y A‑5: Claude A.
+- A‑1, A‑2 y A‑5: Claude A. **Hechos en la 0.26** (`juego/pruebas/accesibilidad.mjs`):
+  - **A‑1:** el panel es un diálogo modal. Lo de atrás queda inerte, el foco entra al panel y vuelve al botón que lo abrió, Tab da la vuelta dentro y Escape o P lo cierran. Arregla además que la barra espaciadora no activara los botones del panel.
+  - **A‑2:** con el guardado vacío, «Menos movimiento» empieza como lo pida el sistema, y con «Menos movimiento» la cámara de la portada no gira.
+  - **A‑5:** un ajuste nuevo, «Volar sin sostener», viene apagado. Encendido, un toque a saltar enciende el jetpack o la avioneta y otro lo apaga. Se apaga solo al acabarse el combustible.
 - A‑3, A‑4 y A‑6: Claude B, dentro de su revisión de la interfaz.
 - A‑7: el autor, o quien tenga el teléfono.
 - A‑8 y A‑9: después de que diga el autor.
@@ -79,11 +89,11 @@
 
 | Requisito | Run City hoy | Qué hacer |
 |---|---|---|
-| **API 36 (Android 16)** para apps nuevas y actualizaciones, desde el 31‑ago‑2026 | API 35: Capacitor 7.6.11, plugin de Gradle 8.7.2 | Pasar a **Capacitor 8**: `compileSdk` y `targetSdk` 36, plugin de Gradle 8.13.0 y JDK 21. Después, probar en un teléfono con Android 16: los bordes de la pantalla (allí ya no hay forma de salirse del modo de borde a borde), el gesto de «atrás» predictivo (que cierre los paneles o abra la pausa) y las tabletas (Android 16 ignora ahí el bloqueo de orientación). |
-| **Android App Bundle** (`.aab`) firmado con la clave de subida; Google firma el APK (Play App Signing) | Solo el APK de depuración | El flujo `construir-release.sh` ya está previsto (`herramientas/android/README.md`). Falta que arme el `.aab` (`bundleRelease`) con la clave en los secretos del entorno `android-release`. |
-| **Páginas de memoria de 16 KB** en teléfonos de 64 bits | Cumple: el APK 0.24.0 no trae ninguna librería nativa (`lib/*.so`); se comprobó el 5‑dic | Volver a comprobarlo en el `.aab` después de pasar a Capacitor 8. |
+| **API 36 (Android 16)** para apps nuevas y actualizaciones, desde el 31‑ago‑2026 | **Cumple desde la 0.26:** Capacitor 8.6.3, `compileSdk` y `targetSdk` 36, plugin de Gradle 8.13.0 y JDK 21. El emulador de Android 16 la juega en la CI y revisa los bordes | Falta probar en un teléfono con Android 16: los bordes de la pantalla (allí ya no hay forma de salirse del modo de borde a borde), el gesto de «atrás» predictivo (que cierre los paneles o abra la pausa) y las tabletas (Android 16 ignora ahí el bloqueo de orientación). |
+| **Android App Bundle** (`.aab`) firmado con la clave de subida; Google firma el APK (Play App Signing) | La CI arma el `.aab` sin firmar desde la 0.26 (artefacto «Run-City-aab-sin-firmar» de «Android · prueba de Orbe en emulador») | Falta firmarlo con la clave de subida: `construir-release.sh` (`herramientas/android/README.md`), con la clave en los secretos del entorno `android-release`. |
+| **Páginas de memoria de 16 KB** en teléfonos de 64 bits | Cumple: ni el APK ni el `.aab` traen librerías nativas (`lib/*.so`). Desde la 0.26, la CI lo comprueba en cada `.aab` | — |
 | **Cuenta personal nueva:** prueba cerrada con 12 personas durante 14 días seguidos | — | La prueba con personas (§ 4). |
-| **Política de privacidad** con enlace público | No hay | Publicar `privacidad.html` (borrador en el § 2.4). |
+| **Política de privacidad** con enlace público | `privacidad.html` desde la 0.26, en la raíz de la web (el texto del § 2.4) | Poner el correo de contacto donde dice `[CORREO DE CONTACTO]`. |
 | **Seguridad de los datos** (formulario) | — | Las respuestas del § 2.5. |
 | **Clasificación por edades** (cuestionario IARC) | — | Las respuestas del § 2.6. |
 | **Correo de contacto público** | — | `[CORREO DE CONTACTO]`, uno que el autor quiera hacer público. |
@@ -264,9 +274,9 @@ La prueba cerrada de Google Play (12 personas, 14 días seguidos) es también la
 | Quién | Qué |
 |---|---|
 | **El autor** | Las decisiones del § 2.2. Abrir la cuenta de Play Console y verificarse. Crear la clave de subida. La frase del aguardiente (§ 2.6). A‑8 y A‑9. |
-| **Claude A** | Capacitor 8 y la API 36, con la CI armando el `.aab`. `privacidad.html` en la web. A‑1, A‑2 y A‑5. El inventario de la DNDA y las huellas (hecho el 5‑dic). |
+| **Claude A** | Hecho en la 0.26 (6‑dic): Capacitor 8 y la API 36, con la CI armando el `.aab`; `privacidad.html` en la web; A‑1, A‑2 y A‑5. El inventario de la DNDA y las huellas (hecho el 5‑dic). |
 | **Claude B** | A‑3, A‑4 y A‑6, dentro de su revisión de la interfaz. Las capturas de la ficha. |
-| **Eón** | La firma del `.aab` en `construir-release.sh`, y volver a comprobar los 16 KB en el `.aab`. |
+| **Eón** | La firma del `.aab` en `construir-release.sh`. Los 16 KB del `.aab` ya los comprueba la CI. |
 | **Gemini** | El ícono definitivo, el gráfico destacado y el video. |
 
 **Lo que no entra en la F7:** los *easter eggs* de Guatapé, que quedan para la secuela (plan, § 10).

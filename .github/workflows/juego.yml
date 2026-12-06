@@ -10,7 +10,8 @@ permissions:
 jobs:
   juego:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # (6-dic) 40: el trabajo ya tardaba de 15 a 21 minutos y ahora lleva también la prueba de accesibilidad
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -54,6 +55,8 @@ jobs:
         run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/interfaz-nueva.mjs
       - name: "La lancha, la avioneta y el parapente (5‑dic), honestos: con el mapa y caminando con las teclas, sin teletransportes"
         run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/agua-y-aire.mjs capturas
+      - name: "La accesibilidad de la F7 (6‑dic): los paneles como diálogo con el teclado, menos movimiento si el sistema lo pide y volar sin sostener"
+        run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/accesibilidad.mjs capturas
       - uses: actions/upload-artifact@v4
         if: always()
         with:

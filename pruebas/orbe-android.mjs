@@ -21,6 +21,21 @@ function adb(args, { binario = false, timeout = 30000 } = {}) {
 }
 const shell = (...args) => adb(['shell', ...args]);
 const pausa = ms => new Promise(r => setTimeout(r, ms));
+// Los bordes seguros que da el sistema (env(safe-area-inset-*), medidos con un div de prueba) y los botones visibles del
+// HUD que se salen de ellos
+const BORDES = `(() => {
+  const d = document.createElement('div');
+  d.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';
+  document.body.appendChild(d);
+  const c = getComputedStyle(d);
+  const seguro = { arriba: parseFloat(c.paddingTop) || 0, derecha: parseFloat(c.paddingRight) || 0, abajo: parseFloat(c.paddingBottom) || 0, izquierda: parseFloat(c.paddingLeft) || 0 };
+  d.remove();
+  const W = innerWidth, H = innerHeight;
+  const vistos = [...document.querySelectorAll('#hud button')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden' && !e.closest('[hidden]'); });
+  const fuera = vistos.map(e => { const r = e.getBoundingClientRect(); return { id: e.id || e.getAttribute('aria-label') || e.className, arriba: Math.round(r.top), abajo: Math.round(r.bottom), izq: Math.round(r.left), der: Math.round(r.right) }; })
+    .filter(r => r.arriba < seguro.arriba - 1 || r.abajo > H - seguro.abajo + 1 || r.izq < seguro.izquierda - 1 || r.der > W - seguro.derecha + 1);
+  return { seguro, W, H, botones: vistos.length, fuera };
+})()`;
 // Antes de Android 11 el servicio de conectividad no ofrece «airplane-mode» por shell.
 async function cambiarAvion(activar, api) {
   const estado = () => shell('settings', 'get', 'global', 'airplane_mode_on');
@@ -174,8 +189,17 @@ try {
   else assert.deepEqual(fin.carga.errores,[]);
   assert.equal(leer('airplane_mode_on'),'1');
   assert.match(shell('dumpsys','connectivity'),/active default network:\s*(none|null)/i);
-  writeFileSync(join(directorio,'resultado.json'),JSON.stringify({api,webview,principal,redSinConexion:true,inicial,pausado,quieto,fin},null,2));
-  console.log('OK: APK en modo avión, sin red predeterminada, WebView listo, pausa y reanudación');
+  // (6-dic) Con la API 36 el juego va de borde a borde (Android 16 ya no deja salirse). Ningún botón del HUD puede quedar
+  // debajo de la barra de estado ni de la de navegación: cada uno cabe entero dentro de env(safe-area-inset-*).
+  let bordes=null;
+  if(principal){
+    bordes=await cliente.evaluar(BORDES);
+    console.log('Bordes seguros: '+JSON.stringify(bordes.seguro)+' en '+bordes.W+'×'+bordes.H+', '+bordes.botones+' botones');
+    assert.ok(bordes.botones>0,'No hay botones visibles en el HUD');
+    assert.deepEqual(bordes.fuera,[],'Botones debajo de las barras del sistema');
+  }
+  writeFileSync(join(directorio,'resultado.json'),JSON.stringify({api,webview,principal,redSinConexion:true,inicial,pausado,quieto,fin,bordes},null,2));
+  console.log('OK: APK en modo avión, sin red predeterminada, WebView listo, pausa y reanudación, botones dentro de los bordes seguros');
   }
 } catch (e) {
   fallo = e;

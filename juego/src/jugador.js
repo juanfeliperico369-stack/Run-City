@@ -269,6 +269,8 @@ export class Jugador {
     }
     /* el jetpack vuela (pedido del autor del 30‑nov: «físicas del cielo»): sostener «saltar» empuja hacia arriba mientras haya
        combustible (6 s, o 7,8 s con Capitana Cometa), hasta 120 m sobre el suelo; al soltar, baja planeando */
+    /* A‑5 (F7): el vuelo encendido sin sostener se apaga al dejar el jetpack o la avioneta */
+    if (this.vueloFijo && this.sosteniendo && this.vehiculo.id !== 'jetpack' && !this.avioneta) this.sosteniendo = false;
     if (this.vehiculo.id === 'jetpack') {
       const topeComb = this.habilidades?.has('jetpack') ? 7.8 : 6;
       const recComb = this.habilidades?.has('jetpack') ? 2.6 : 2;
@@ -279,6 +281,8 @@ export class Jugador {
         if (e.enSuelo) { e.enSuelo = false; e.vy = Math.max(e.vy, 2.5); }
         e.vy = Math.min(6, e.vy + 45 * dt);
       }
+      /* sin sostener (A‑5), se apaga al acabarse el combustible, para no despegar otra vez al aterrizar */
+      if (this.vueloFijo && this.combustible <= 0) this.sosteniendo = false;
     }
     /* la avioneta (Ruta 4): mismo contrato de empuje (jugador.sosteniendo y jugador.combustible, hasta 12 s) y planeo suave */
     if (this.avioneta) {
@@ -289,6 +293,7 @@ export class Jugador {
         if (e.enSuelo) { e.enSuelo = false; e.vy = Math.max(e.vy, 3.2); e.velocidad = Math.max(e.velocidad, 9); }
         e.vy = Math.min(7.5, e.vy + 34 * dt);
       }
+      if (this.vueloFijo && this.combustible <= 0) this.sosteniendo = false;
     }
     /* el parapente (pedido del autor del 30‑nov: «volar por el cielo»), como en San Félix: a pie, al caer más de 8 m (saltar desde un
        mirador, un puente o el borde de la bajada) se abre el ala y se planea hacia adelante, bajando despacio, hasta el suelo o el agua */
