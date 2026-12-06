@@ -59,3 +59,8 @@
 - 264 configuraciones; 65 favorables iniciales. Dos propuestas a 5 cm sin incidencias detectadas, dos vías todavía excluidas. El centro sigue el spline y el rumbo se integra con restricción de eje trasero ideal, no un controlador de juego. Falta unión entre vías y obstáculos. CLI nueva; CI anterior 4/4 verde y Node territorial confirmado. No activar.
 
 — Auxiliar de Eón
+
+## Seguimiento: ajustes locales
+- 2700 configuraciones individuales en dos tramos; parejas adaptativas favorables a 5 cm en ambos. Cuatro candidatos experimentales totales, no autorizados. Índice espacial para búsqueda, CLI `--locales`, regresiones aisladas verdes. Falta unión de rumbo y cruces; no activar.
+
+— Auxiliar de Eón

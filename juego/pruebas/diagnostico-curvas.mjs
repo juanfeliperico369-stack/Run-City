@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {solapaHuella,ensayarTramo,ensayarIndependientes,muestraSuave,ensayarSuavizado,perfilDinamico,splineCarril,muestraSpline,evaluarSpline,giroProxy,evaluarGiro,seguirCentro,evaluarCentro} from '../../herramientas/ensayar-separacion-curvas.mjs';
+import {solapaHuella,ensayarTramo,ensayarIndependientes,muestraSuave,ensayarSuavizado,perfilDinamico,splineCarril,muestraSpline,evaluarSpline,giroProxy,evaluarGiro,seguirCentro,evaluarCentro,paresLocales,prepararLocal} from '../../herramientas/ensayar-separacion-curvas.mjs';
 import {fileURLToPath} from 'node:url';
 import {prepararTrayectoriaVial} from '../../motor/src/fisica/trayectoria-vial.js';
 import {distanciaSegmento,huellaFuera,triangulosCinta,dentroCinta,huellaFueraCinta,distanciasCinta,errorAlturaFinal,compararHuella} from '../../herramientas/diagnosticar-curvas.mjs';
@@ -169,3 +169,16 @@ assert.equal(centroRecta.fuera,0);assert.equal(centroRecta.solapes,0);assert.equ
 assert.equal(centroRecta.evaluado,true);
 assert.throws(()=>seguirCentro(splRecta,0),RangeError);
 console.log('✓ Centro y dirección: recta, refinamiento RK4, huella y argumentos');
+
+const localRecta=splineCarril(cDinamico,4,{centro:20,radio:8,amp:.5});
+for(const s of [0,40]){const q=muestraSpline(localRecta,s);assert.ok(Math.abs(q.x-s)<1e-8&&Math.abs(q.z)<1e-8);}
+assert.ok(Math.abs(muestraSpline(localRecta,20).z)>.49);
+assert.throws(()=>splineCarril(cDinamico,4,{centro:20,radio:0,amp:.5}),RangeError);
+const hA=[{x:-.1,z:0,rumbo:0},{x:0,z:10,rumbo:0}],hB=[{x:2.3,z:0,rumbo:0},{x:2.3,z:10,rumbo:0}];
+assert.equal(paresLocales(hA,hB).ok,true);
+assert.equal(paresLocales(hA,hB).pares,2);
+assert.equal(paresLocales(hA,[{x:.1,z:0,rumbo:0}]).ok,false);
+assert.equal(paresLocales(hA,[]).ok,false);
+const lp=prepararLocal(tramoEnsayo,1,{step:4,factor:1,local:{centro:20,radio:8,amp:0}},.1);
+assert.equal(lp.fuera,0);assert.ok(lp.max<35&&lp.retroceso===0);
+console.log('✓ Ajuste local: extremos, huella, índice espacial y argumentos');

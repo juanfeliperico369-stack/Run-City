@@ -221,3 +221,21 @@ Datos de `19dcad687f1481bde6e4cf4f62a7e51e839673a8`, V8 con archivos en memoria.
 | v37cyc60y1 | 10 | 25,71 | 0 | 320936 | 0 / 0 | 3,90 |
 
 En Berrío 1 hay alternativas sin salida inicial pero giro >35° (mejor observado 45,11°); en Las Palmas 1 el problema es la huella orientada, no solo el giro. Dos vías pasan los filtros muestreados, no quedan autorizadas. Falta regularidad continua, unión de rumbo, cruces, obstáculos y controlador real. CLI `--centro` y `--verificar-centro` reproducen los ensayos; regresiones nuevas aisladas en V8 aprobadas. La CI exacta de `19dcad687f1481bde6e4cf4f62a7e51e839673a8` concluyó 4/4 éxito; log del job 146252043498 confirma ejecución de la CLI territorial en Node (Berrío 3, Palmas 15, Rionegro 8) y regresiones de separación, perfil, spline y giro. CI del nuevo SHA pendiente. No se modifica motor ni juego.
+
+## Ajustes locales de nudos y búsqueda conjunta
+
+Se modifica solo cada muestra interior usada para construir el spline, desplazándola según normal derecha del rumbo original en amp·(1−u²)² si |u|<1, u=(s−centro)/radio; extremos y derivadas estimadas originales permanecen. No se modifica la calzada ni se cambia el modelo de bicicleta ideal. Para las dos vías pendientes: nueve pasos de nudos (4,5,6,7,8,9,10,12,14 m), tres factores (0,9,1,1,1), ocho amplitudes no nulas (±0,25/0,5/0,75/1 m) y tres radios (6,12,20 m), más amplitud cero sin repetir radios. 675 configuraciones individuales por sentido, 2700 total, muestreo 25 cm. Centros desde inicio de cada sentido: mitad de vía en Berrío, 101/65 m en Palmas. Se filtra individualmente por huella, avance y giro ≤35°. Las mejores 35 por ángulo (o menos disponibles) no dieron parejas compatibles en una primera búsqueda; minimizar ángulo por separado no garantiza separación. La búsqueda siguiente ordena por amplitud descendente, factor descendente, ángulo ascendente, y usa celdas de 5,5 m para revisar todos los pares potenciales dentro del radio en celdas vecinas. Se detiene en la primera pareja que pasa a 5 cm. No es optimización global ni se exploran todas las parejas.
+
+| Vía | Candidatos +/− | Parejas posibles | Examinadas hasta éxito | Pares densos sin invasión |
+|---|---:|---:|---:|---:|
+| v2juzb83ly | 252/33 | 8316 | 265 | 105441 |
+| v35xs8fe78 | 233/238 | 55454 | 477 | 524714 |
+
+| Vía/sentido | Paso de nudos (m) | Factor | Centro (m) | Radio (m) | Amplitud (m) | Giro máx (°) | Desvío final (°) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Berrío + | 8 | 0,9 | mitad | 6 | 0,25 | 23,47 | 0,54 |
+| Berrío − | 10 | 1 | mitad | 20 | −0,5 | 29,72 | 1,23 |
+| Palmas + | 10 | 0,9 | 101 | 6 | 1 | 15,75 | 0,61 |
+| Palmas − | 6 | 0,9 | 65 | 6 | 0,75 | 24,92 | 0,10 |
+
+Cero salidas, retrocesos o invasiones de reserva en las propuestas densas. La huella sigue siendo 4,4 × 1,9 m; la reserva rectangular de 0,3 m incluye la prueba de solape. Las incidencias entre extremos, obstáculos, altura, transiciones entre calles, dinámica temporal y seguridad continua siguen sin evaluarse. CLI `node herramientas/ensayar-separacion-curvas.mjs --locales` reproduce la segunda búsqueda; datos de `fe3b80806e74ecfc80e30d1db4c34e5572dba450` y fórmulas equivalentes en V8. Regresiones aisladas de ajuste local y celdas aprobadas. No se cambia el motor ni se activa tráfico. CI nueva pendiente.

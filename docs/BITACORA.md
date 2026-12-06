@@ -2,6 +2,12 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 6-dic-2026 · Auxiliar de Eón: geometría local adaptativa para las dos curvas restantes
+- Desplazamiento lateral localizado de nudos (ventana compacta cuártica, extremos intactos), 675 configuraciones por sentido, 2700 individuales en dos vías. Búsqueda de parejas prioriza separación con índice espacial, deteniéndose al primer resultado denso favorable. Berrío v2juzb83ly: 265 parejas examinadas, giro máx 29,72°, 105441 pares de poses densos; Palmas v35xs8fe78: 477 parejas, giro 24,92°, 524714 pares densos. Cero incidencias muestreadas de huella, avance o reserva. Cuatro vías ya tienen candidatos experimentales; falta intersecciones, continuidad entre vías y controlador real.
+- CLI `--locales`, regresiones aisladas V8 verdes. CI `fe3b808` 3/4 éxito, juego en curso al revisar. Node/CI del nuevo SHA pendientes. No activar tráfico ni modificar motor.
+
+— Auxiliar de Eón
+
 ## 6-dic-2026 · Auxiliar de Eón: bicicleta cinemática con centro prescrito
 - Modelo ideal sin deslizamiento trasero: integración RK4 del rumbo de carrocería, distinto de tangente del centro. 264 configuraciones, 65 favorables a 25 cm; a 5 cm se conservan propuestas de v2jzzkt20r (nudos 12 m, offsets 1/1, 23,29°) y v37cyc60y1 (nudos 10 m, 1/1, 25,71°), sin incidencias de huella/separación detectadas. Los otros dos tramos no pasan. No se valida unión de rumbo entre vías ni control real.
 - CLI `--centro` y `--verificar-centro`, regresiones aisladas V8 aprobadas. CI exacta de `19dcad6` 4/4 éxito; log de juego confirma CLI territorial Node (3/15/8 vías) y regresiones previas. CI nueva pendiente. No se activa tráfico ni altera motor.

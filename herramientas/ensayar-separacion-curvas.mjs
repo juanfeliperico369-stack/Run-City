@@ -154,9 +154,15 @@ export function perfilDinamico(c,r,{paso=.1,maxV=8.33,lat=2.5,ac=2.2,fr=4}={}){
 // Resuelve el sistema tridiagonal de segundas derivadas para x,z.
 // C2 en la estación, salvo posibles singularidades de la curva geométrica
 // si se anula la primera derivada: esas configuraciones se descartan.
-export function splineCarril(c,paso){
+export function splineCarril(c,paso,local=null){
   if(!Number.isFinite(paso)||paso<=0||!Number.isFinite(c.largo)||c.largo<=0||Math.ceil(c.largo/paso)>50000)throw RangeError('Spline inválido');
-  const n=Math.max(2,Math.ceil(c.largo/paso)),h=c.largo/n,p=Array.from({length:n+1},(_,i)=>muestraVial(c,Math.min(c.largo,i*h)));
+  if(local&&(![local.centro,local.radio,local.amp].every(Number.isFinite)||local.radio<=0||local.centro<0||local.centro>c.largo||Math.abs(local.amp)>1))throw RangeError('Ajuste local inválido');
+  const n=Math.max(2,Math.ceil(c.largo/paso)),h=c.largo/n,p=Array.from({length:n+1},(_,i)=>{
+    const s=Math.min(c.largo,i*h),q=muestraVial(c,s);
+    if(!local||i===0||i===n)return q;
+    const u=(s-local.centro)/local.radio,amp=Math.abs(u)<1?local.amp*(1-u*u)**2:0;
+    return {...q,x:q.x+Math.cos(q.rumbo)*amp,z:q.z-Math.sin(q.rumbo)*amp};
+  });
   const eps=Math.min(.001,h/10),p0=muestraVial(c,eps),pn=muestraVial(c,c.largo-eps);
   const solve=key=>{
     const y=p.map(q=>q[key]),a=Array(n+1).fill(1),b=Array(n+1).fill(4),d=Array(n+1).fill(1),v=Array(n+1).fill(0);
@@ -263,15 +269,70 @@ export function evaluarCentro(t,step,a,b,delta=.1,limite=35){
   }
   return {step,a,b,fuera:p.fuera+q.fuera,max:Math.max(p.max,q.max),final:Math.max(p.final,q.final),retroceso:p.retroceso+q.retroceso,solapes:evaluado?solapes:null,reserva:evaluado?reserva:null,pares,evaluado};
 }
+// Índice espacial de poses interiores. Celdas de 5,5 m: todo par
+// dentro del radio de prefiltro pertenece a la misma celda o a una vecina.
+export function paresLocales(a,b){
+  let pares=0;const bins=new Map(),key=(x,z)=>x+','+z;
+  for(const q of b){
+    const k=key(Math.floor(q.x/5.5),Math.floor(q.z/5.5));
+    if(!bins.has(k))bins.set(k,[]);bins.get(k).push(q);
+  }
+  for(const p of a){
+    const x=Math.floor(p.x/5.5),z=Math.floor(p.z/5.5);
+    for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const q of bins.get(key(x+i,z+j))||[]){
+      if(Math.hypot(p.x-q.x,p.z-q.z)>5.5)continue;
+      pares++;if(solapaHuella(p,q,.3))return {ok:false,pares};
+    }
+  }
+  return {ok:pares>0,pares};
+}
+export function prepararLocal(t,sentido,config,delta=.25){
+  const g=prepararTrayectoriaVial(t.puntos),tri=triangulosCinta(t.puntos,t.calzada_m),tr=Math.min(10,g.largo*.2);
+  const {step,factor,local}=config;
+  if(![1,-1].includes(sentido)||!Number.isFinite(factor)||factor<=0||g.largo<35)throw RangeError('Carril inválido');
+  const c={trayectoria:g,largo:g.largo,sentido,offset_m:-sentido*t.calzada_m/4*factor,transicion_m:tr,y0:0,y1:0,nivel:0};
+  const sp=splineCarril(c,step,local),r=seguirCentro(sp,delta);
+  return {step,factor,local,max:r.max,fuera:r.poses.filter(q=>q.s>=2.5&&q.s<=g.largo-2.5&&huellaFueraCinta(q,tri)).length,retroceso:r.retroceso,final:r.final,interior:r.poses.filter(q=>q.s>=tr&&q.s<=g.largo-tr)};
+}
+const aptoLocal=q=>!q.fuera&&!q.retroceso&&q.max<=35;
+const resumenLocal=({interior,...q})=>q;
+export function buscarLocales(t,centros){
+  const dirs=[];
+  for(const sentido of [1,-1]){
+    const centro=centros[sentido===1?0:1],good=[];let total=0;
+    for(const step of [4,5,6,7,8,9,10,12,14])for(const factor of [.9,1,1.1])for(const amp of [-1,-.75,-.5,-.25,0,.25,.5,.75,1])for(const radio of [6,12,20]){
+      if(!amp&&radio!==6)continue;
+      total++;
+      const q=prepararLocal(t,sentido,{step,factor,local:{centro,radio,amp}},.25);
+      if(aptoLocal(q))good.push(q);
+    }
+    good.sort((a,b)=>b.local.amp-a.local.amp||b.factor-a.factor||a.max-b.max);
+    dirs.push({good,total});
+  }
+  let tried=0,passed=0,dense=0,found=null;
+  outer:for(const a of dirs[0].good)for(const b of dirs[1].good){
+    tried++;if(!paresLocales(a.interior,b.interior).ok)continue;passed++;
+    const p=prepararLocal(t,1,a,.05),q=prepararLocal(t,-1,b,.05);dense++;
+    if(!aptoLocal(p)||!aptoLocal(q))continue;
+    const pair=paresLocales(p.interior,q.interior);if(!pair.ok)continue;
+    found={p:resumenLocal(p),q:resumenLocal(q),pares:pair.pares};break outer;
+  }
+  return {total:dirs.map(x=>x.total),good:dirs.map(x=>x.good.length),maxPairs:dirs[0].good.length*dirs[1].good.length,tried,passed,dense,found};
+}
 function ejecutar(){
   const args=process.argv.slice(2);
-  if(args.length&&(args.length!==1||!['--independientes','--suavizado','--verificar-suavizado','--dinamica','--spline','--verificar-spline','--giro','--centro','--verificar-centro'].includes(args[0])))throw Error('Uso: node herramientas/ensayar-separacion-curvas.mjs [--independientes|--suavizado|--verificar-suavizado|--dinamica|--spline|--verificar-spline|--giro|--centro|--verificar-centro]');
+  if(args.length&&(args.length!==1||!['--independientes','--suavizado','--verificar-suavizado','--dinamica','--spline','--verificar-spline','--giro','--centro','--verificar-centro','--locales'].includes(args[0])))throw Error('Uso: node herramientas/ensayar-separacion-curvas.mjs [--independientes|--suavizado|--verificar-suavizado|--dinamica|--spline|--verificar-spline|--giro|--centro|--verificar-centro|--locales]');
   const targets=[['V57_102','v2juzb83ly'],['V57_103','v2jzzkt20r'],['V71_62','v35xs8fe78'],['V72_61','v37cyc60y1']];
   const base=fileURLToPath(new URL('../mundo/valle/ciudad/',import.meta.url));
   for(const [sector,id] of targets){
     const s=decodificar(JSON.parse(fs.readFileSync(path.join(base,sector+'.json'),'utf8')));
     const t=s.tramos.find(t=>t.id===id);
     if(!t)throw Error('Tramo no disponible: '+id);
+    if(args[0]==='--locales'){
+      if(!['v2juzb83ly','v35xs8fe78'].includes(id))continue;
+      const mitad=prepararTrayectoriaVial(t.puntos).largo/2;
+      console.log(JSON.stringify({sector,id,...buscarLocales(t,id==='v2juzb83ly'?[mitad,mitad]:[101,65])}));continue;
+    }
     if(args[0]==='--centro'||args[0]==='--verificar-centro'){
       const rows=[];
       if(args[0]==='--verificar-centro'){
