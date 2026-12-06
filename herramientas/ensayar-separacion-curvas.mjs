@@ -195,15 +195,48 @@ export function evaluarSpline(t,step,a,b,delta=.25){
   for(const x of p.poses)for(const y of q.poses){if(Math.hypot(x.x-y.x,x.z-y.z)>5.5)continue;pares++;if(solapaHuella(x,y))solapes++;if(solapaHuella(x,y,.3))reserva++;}
   return {step,a,b,n:p.n+q.n,fuera:p.fuera+q.fuera,solapes,reserva,pares,k:Math.max(p.k,q.k),minSpeed:Math.min(p.minSpeed,q.minSpeed)};
 }
+// Proxy de dirección de bicicleta cinemática si k se interpretara como
+// curvatura del eje trasero. Nuestro spline sigue el centro del actor:
+// no es un cálculo exacto de Ackermann ni un controlador físico.
+export function giroProxy(k,batalla=2.6){
+  if(!(k>=0)||!Number.isFinite(batalla)||batalla<=0)throw RangeError('Giro inválido');
+  return Math.atan(batalla*k)*180/Math.PI;
+}
+export function evaluarGiro(t,step,delta=.05,{batalla=2.6,limite=35}={}){
+  if(!Number.isFinite(delta)||delta<=0||!Number.isFinite(limite)||limite<=0||limite>=90)throw RangeError('Muestreo o límite inválidos');
+  const g=prepararTrayectoriaVial(t.puntos),tr=Math.min(10,g.largo*.2),out=[];
+  if(g.largo<35||Math.ceil(g.largo/delta)>50000)throw RangeError('Tramo o muestreo inválido');
+  for(const sentido of [1,-1]){
+    const c={trayectoria:g,largo:g.largo,sentido,offset_m:-sentido*t.calzada_m/4,transicion_m:tr,y0:0,y1:0,nivel:0},sp=splineCarril(c,step);
+    const n=Math.ceil(g.largo/delta),ds=new Set(Array.from({length:n+1},(_,i)=>g.largo*i/n));
+    for(let i=1;i<sp.n;i++)ds.add(i*sp.h);
+    let max=0,sMax=0,interior=0,transicion=0,total=0,arco=0,arcoSobreLimite=0,prev=null;
+    for(const s of [...ds].sort((a,b)=>a-b)){
+      const q=muestraSpline(sp,s),ang=giroProxy(q.k,batalla);
+      if(ang>max){max=ang;sMax=s;}
+      const dentro=s>=tr&&s<=g.largo-tr;
+      if(ang>limite){if(dentro)interior++;else transicion++;}
+      total++;
+      if(prev){const d=Math.hypot(q.x-prev.x,q.z-prev.z);arco+=d;if(ang>limite||prev.ang>limite)arcoSobreLimite+=d;}
+      prev={...q,ang};
+    }
+    out.push({sentido,max,sMax,zona:sMax>=tr&&sMax<=g.largo-tr?'interior':'transicion',interior,transicion,total,arco,arcoSobreLimite});
+  }
+  return out;
+}
 function ejecutar(){
   const args=process.argv.slice(2);
-  if(args.length&&(args.length!==1||!['--independientes','--suavizado','--verificar-suavizado','--dinamica','--spline','--verificar-spline'].includes(args[0])))throw Error('Uso: node herramientas/ensayar-separacion-curvas.mjs [--independientes|--suavizado|--verificar-suavizado|--dinamica|--spline|--verificar-spline]');
+  if(args.length&&(args.length!==1||!['--independientes','--suavizado','--verificar-suavizado','--dinamica','--spline','--verificar-spline','--giro'].includes(args[0])))throw Error('Uso: node herramientas/ensayar-separacion-curvas.mjs [--independientes|--suavizado|--verificar-suavizado|--dinamica|--spline|--verificar-spline|--giro]');
   const targets=[['V57_102','v2juzb83ly'],['V57_103','v2jzzkt20r'],['V71_62','v35xs8fe78'],['V72_61','v37cyc60y1']];
   const base=fileURLToPath(new URL('../mundo/valle/ciudad/',import.meta.url));
   for(const [sector,id] of targets){
     const s=decodificar(JSON.parse(fs.readFileSync(path.join(base,sector+'.json'),'utf8')));
     const t=s.tramos.find(t=>t.id===id);
     if(!t)throw Error('Tramo no disponible: '+id);
+    if(args[0]==='--giro'){
+      const paso=({v2juzb83ly:5,v2jzzkt20r:8,v35xs8fe78:6,v37cyc60y1:10})[id];
+      console.log(JSON.stringify({sector,id,paso,batalla:2.6,limite:35,rows:evaluarGiro(t,paso)}));continue;
+    }
     if(args[0]==='--spline'||args[0]==='--verificar-spline'){
       const rows=[];
       if(args[0]==='--verificar-spline'){

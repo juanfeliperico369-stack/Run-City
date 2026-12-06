@@ -49,3 +49,8 @@
 - 216 configuraciones, 76 favorables; cuatro propuestas de offsets originales pasan a 5 cm (15 718 poses, 1 139 967 pares). Curvatura analítica máxima 0,826/0,305/0,317/0,210 m⁻¹; no es validación dinámica ni de intersecciones. CLI `--spline`/`--verificar-spline`; pruebas aisladas verdes. No activar aún. APK previo volvió a pasar en `88a7ded`.
 
 — Auxiliar de Eón
+
+## Seguimiento: giro de vehículos
+- Batalla visual 2,6 m del modelo de referencia, proxy de dirección y umbral provisional de 35°. Cinco sentidos superan el criterio; las incidencias son interiores, no de transición. Solo v37cyc60y1 pasa ambos sentidos. El spline sigue el centro, por lo que el proxy no es una simulación Ackermann; falta modelar ruedas y dirección efectiva. CLI `--giro`, regresiones aisladas aprobadas. No activar.
+
+— Auxiliar de Eón

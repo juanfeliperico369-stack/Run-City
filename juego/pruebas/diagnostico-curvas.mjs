@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {solapaHuella,ensayarTramo,ensayarIndependientes,muestraSuave,ensayarSuavizado,perfilDinamico,splineCarril,muestraSpline,evaluarSpline} from '../../herramientas/ensayar-separacion-curvas.mjs';
+import {solapaHuella,ensayarTramo,ensayarIndependientes,muestraSuave,ensayarSuavizado,perfilDinamico,splineCarril,muestraSpline,evaluarSpline,giroProxy,evaluarGiro} from '../../herramientas/ensayar-separacion-curvas.mjs';
 import {fileURLToPath} from 'node:url';
 import {prepararTrayectoriaVial} from '../../motor/src/fisica/trayectoria-vial.js';
 import {distanciaSegmento,huellaFuera,triangulosCinta,dentroCinta,huellaFueraCinta,distanciasCinta,errorAlturaFinal,compararHuella} from '../../herramientas/diagnosticar-curvas.mjs';
@@ -143,3 +143,17 @@ assert.equal(eSpline.fuera,0);assert.equal(eSpline.solapes,0);assert.equal(eSpli
 assert.throws(()=>splineCarril(cDinamico,0),RangeError);
 assert.throws(()=>muestraSpline(splRecta,41),RangeError);
 console.log('✓ Spline: recta, continuidad C2, huella y argumentos');
+
+assert.equal(giroProxy(0),0);
+assert.ok(Math.abs(giroProxy(1/2.6)-45)<1e-10);
+assert.equal(giroProxy(Infinity),90);
+assert.throws(()=>giroProxy(-1),RangeError);
+assert.throws(()=>giroProxy(1,0),RangeError);
+const giroRecta=evaluarGiro(tramoEnsayo,4,.1);
+assert.equal(giroRecta.length,2);
+for(const r of giroRecta){
+  assert.ok(r.max<35);assert.equal(r.interior,0);assert.equal(r.transicion,0);
+  assert.equal(r.arcoSobreLimite,0);
+}
+assert.throws(()=>evaluarGiro(tramoEnsayo,4,0),RangeError);
+console.log('✓ Giro proxy: batalla, recta, umbral y argumentos');

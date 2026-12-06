@@ -2,6 +2,11 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 6-dic-2026 · Auxiliar de Eón: cribado de giro de los splines
+- RedTrafico agrega autos de 4 × 1,8 m; CARRO del render sitúa ejes a ±1,3 m (batalla visual 2,6 m). Proxy atan(2,6*k), límite provisional 35°, no Ackermann exacto porque el spline sigue centro del actor. 16 526 muestras (ocho sentidos); cinco sentidos superan 35°, todos en interiores. Máximos por vía 65,02/38,43/39,49/28,60°. Solo v37cyc60y1 pasa ambos sentidos; no se autoriza circulación. CLI `--giro`, pruebas aisladas verdes. APK/Orbe de `e7af8ac` verdes, juego/pruebas pendientes al revisar; CI nuevo SHA pendiente. No se toca motor/producción.
+
+— Auxiliar de Eón
+
 ## 6-dic-2026 · Auxiliar de Eón: spline cúbico C2 experimental de carriles
 - Interpolación cúbica con derivadas estimadas en extremos y sistema tridiagonal por coordenada. 216 configuraciones; 76 sin incidencias geométricas muestreadas y con rapidez paramétrica >0,1. Cuatro propuestas con offsets originales pasan revisión a 5 cm y nudos: 15 718 poses, 1 139 967 pares, cero salidas/solapes/reserva invadida. Curvatura analítica máxima 0,826/0,305/0,317/0,210 m⁻¹ por tramo, estable frente al paso de 25 cm. El spline modifica la geometría de las transiciones interiores; no valida unión de cruces ni continuidad entre tramos.
 - CLI `--spline` y `--verificar-spline`, regresiones de recta, continuidad C2 y huella aprobadas en V8 aislado. Los jobs APK y Orbe de `88a7ded` pasaron; pruebas/juego aún en ejecución al revisar. CLI Node y CI del nuevo SHA pendientes. No se toca motor ni tráfico de producción.

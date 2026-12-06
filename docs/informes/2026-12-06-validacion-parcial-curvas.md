@@ -187,3 +187,22 @@ Se elige una propuesta favorable por tramo con offsets originales y se verifica 
 | Total | 15718 | 1139967 | | | |
 
 Cero incidencias detectadas de los tres tipos en las propuestas finales. El límite local de velocidad por curvatura con aceleración lateral provisional de 2,5 m/s² equivale a aproximadamente 6,26/10,30/10,11/12,43 km/h, respectivamente; no es un perfil longitudinal ni una medición jugable. La curvatura analítica muestreada es mucho más estable que la estimación por cuerdas del suavizado anterior, sin probar máximos continuos. El mínimo radio aparente del primer tramo sigue siendo pequeño (1,21 m), por lo que falta verificar giro vehicular y factibilidad dinámica. No se evalúan cruces, obstáculos, altura, aceleración combinada o control real. La CLI `--spline` y `--verificar-spline` reproduce los ensayos; regresiones aisladas de recta, continuidad C2 y huella pasaron en V8. Node y CI nuevos pendientes. No activar tráfico ni alterar el motor.
+
+## Cribado de dirección vehicular
+
+Fuentes internas de `e7af8ac5081e9a7b599f1db5045a3d28e8f0cf61`: `motor/src/fisica/red-trafico.js` (actor por defecto 4 × 1,8 m), `motor/src/render/trafico.js` (CARRO: largo 4, ejes a ±1,3 m, batalla visual 2,6 m), `juego/src/trafico-principal.js` (alta sin dimensiones alternativas, límite de simulación 7 m/s). No se encontró un límite físico de dirección en estas implementaciones. Se mantiene la huella conservadora de 4,4 × 1,9 m para la geometría.
+
+Se usa atan(batalla*k) como proxy de ángulo de una bicicleta cinemática si k correspondiera al eje trasero; en realidad el spline describe el centro del actor, por lo que no es un ángulo físico exacto ni una prueba de Ackermann. 35° es un umbral experimental, no una especificación del juego. Se muestrea a 5 cm máximos más nudos, deduplicados por igualdad numérica, con offsets originales. Se distingue interior de transiciones por la estación original. El arco sobre umbral suma cuerdas con al menos un extremo sobre 35°, no mide exactamente la longitud de la zona.
+
+| Tramo / sentido | Muestras | Máx proxy (°) | Estación desde inicio (m) | Zona pico | Muestras interiores >35° | En transición >35° | Arco aprox sobre umbral (m) |
+|---|---:|---:|---:|---|---:|---:|---:|
+| v2juzb83ly + | 1007 | 39,50 | 24,93 | interior | 21 | 0 | 1,21 |
+| v2juzb83ly − | 1007 | 65,02 | 25,08 | interior | 73 | 0 | 2,29 |
+| v2jzzkt20r + | 1565 | 34,05 | 30,03 | interior | 0 | 0 | 0 |
+| v2jzzkt20r − | 1565 | 38,43 | 47,88 | interior | 53 | 0 | 1,88 |
+| v35xs8fe78 + | 3357 | 36,26 | 101,07 | interior | 9 | 0 | 0,41 |
+| v35xs8fe78 − | 3357 | 39,49 | 65,40 | interior | 26 | 0 | 1,12 |
+| v37cyc60y1 + | 2334 | 23,12 | 9,30 | transición | 0 | 0 | 0 |
+| v37cyc60y1 − | 2334 | 28,60 | 106,51 | transición | 0 | 0 | 0 |
+
+Cinco de ocho sentidos superan el umbral; solo el último tramo pasa ambos sentidos. No se certifica aptitud continua, vehículo físico, cruces, colisiones o integración. La herramienta `node herramientas/ensayar-separacion-curvas.mjs --giro` reproduce el diagnóstico; regresiones puras de giro, recta y argumentos aprobadas en V8 aislado. Las mediciones se hicieron con fórmulas equivalentes y datos de `e7af8ac5081e9a7b599f1db5045a3d28e8f0cf61` en V8; Node y CI del nuevo commit pendientes. No se activa tráfico ni se altera el motor.
