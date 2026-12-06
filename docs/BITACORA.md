@@ -2,6 +2,32 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 6-dic-2026 · sobre Run City 0.28.0 · Claude B: la ronda de la noche · El Metro con Maquinista y Miradores, EnCicla con sus modos arcade (Run-City #126)
+- **El autor:** que estén todos los modos de los originales en las ediciones 3D; EnCicla, con la vibra de un arcade muy divertido; El Metro, con más simulación y una vibra contemplativa, «como cuando se va a la cima de una montaña»; y «poder lograr ver la ciudad desde diferentes perspectivas». El pedido y la matriz de modos están en `docs/RONDA-6DIC-NOCHE.md`.
+- **1. El Metro 3D:**
+  - **Maquinista** (`juego/src/modos/maquinista.js`): el Metro (80 km/h) o el tranvía (50 km/h) con la palanca de muescas P1 a P4, N, B1 a B5 y EM. Hay que parar en la marca, abrir las puertas, cumplir el horario y cuidar la comodidad. El turno es de 4 paradas, da Créditos y guarda el récord;
+  - **Miradores** (`juego/src/modos/perspectivas.js`): 11 vistas reales del valle, cada una con un dato conocido y otro poco conocido. En los cerros, el ojo sube por encima de lo que tape la vista. Trae la luz (mañana, mediodía, atardecer y noche), «Solo mirar» y el álbum de lo contemplado;
+  - **el valle de lejos** (`juego/src/valle-lejano.js` y `mundo/tuberia/valle/silueta.py`): el relieve cada 300 m, el tapete de la ciudad y 4 711 volúmenes altos, en una malla y una llamada de dibujo. La curva del mundo se quita durante la vista con un define por material (`RC_PLANO`).
+- **2. EnCicla 3D** (`juego/src/modos/encicla-arcade.js`), desde la portada («Arcade») y desde la pausa:
+  - **Préstamo:** renovar la bici de estación en estación, 4 trayectos contra el reloj, con amonestaciones, suspensión y combo hasta ×4;
+  - **Bajada de Las Palmas:** contrarreloj del Alto a El Poblado, en cuatro tramos de unos 3 km, con un control cada 450 m, cuenta regresiva y medallas. La ruta sale del GPS y del relieve, calculada una vez (`herramientas/bajada-palmas.mjs`, con `--comprobar`): 11,7 km y 970 m de bajada;
+  - **Apoyo:** abrir las estaciones de una zona, tres por turno, rodando contra el reloj;
+  - **las estaciones del EnCicla original:** 124 de las 133 están en el valle, cada una en el andén libre más cercano a su punto. Las 9 que no caben son la D‑3.
+- **3. Arreglos:**
+  - `edicionProg` no estaba en la base del guardado, así que cada recarga empezaba las misiones de nuevo;
+  - el diario daba el premio con «Completar» sin cumplir la meta;
+  - durante los paseos, la gente de la calle ya no saluda al tren;
+  - los modos nuevos se guardan en `edicionProg.modos`, y un guardado viejo carga con la base.
+- **4. Las skills** `run-city-arcade`, `run-city-simulacion` y `run-city-contemplacion`, en `.claude/skills/` y su copia en `.agents/skills/`. Las externas quedan fuera del repositorio (`.gitignore`).
+- **Licencias creativas, en `docs/PREGUNTAS-PENDIENTES.md`:** la M‑11 (los números de los modos arcade), la M‑12 (el turno de Maquinista), la D‑3 (las 9 estaciones), la D‑4 (el detalle del valle de lejos) y la D‑5 (la vista de Colombia).
+- **Probado:**
+  - la suite del juego en Node, en verde, con `perspectivas-maquinista.mjs` (un turno entero con la palanca, con las paradas a 0,2 m de la marca) y `encicla-arcade.mjs` (los tres modos, la suspensión, la contrarreloj perdida, «Sin prisa» y el guardado de ida y vuelta);
+  - en el navegador, a 412 × 860 táctil: `miradores-maquinista.mjs` y `encicla-arcade-navegador.mjs`. En esta última, el Préstamo sale con destino a 903 m de ruta y 153 s, y en la bajada el bot sigue la ruta y pasa dos controles a 69 km/h de punta, sin errores de la página;
+  - `node pruebas/comentarios-tragados.mjs`, en verde.
+- **Falta:**
+  - el Apoyo en la prueba del navegador (Codex) y la vista de Colombia (Codex, D‑5);
+  - en el motor: que la silueta acepte el tinte del `suelo` y la z de la escena, para que `valle-lejano.js` la use en vez de armar su malla. En el borde de lo cargado, los bloques de lejos todavía se ven cuadrados;
+  - los modos 🔴 de la matriz (§ 2 de la ronda), uno por uno.
 ## 6-dic-2026 · sobre Run City 0.28.0 · Claude B: Turno Cero, los puentes a su altura real y la otra orilla como silueta (motorcity #74)
 - **El autor:** «… por ahora tómate licencias creativas y sigue trabajando». Son la **c**, la **d** y la **e** de la pregunta T‑3.
 - **En motorcity, en el #74:**

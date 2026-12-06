@@ -2,6 +2,15 @@
 
 > Lo escribe Claude B el 6‑dic‑2026 por pedido del autor. Manda junto con el relevo vigente (`docs/RELEVO-5DIC.md`) y el plan (`docs/PLAN-RUN-CITY.md`). Si algo de aquí choca con el plan, manda el plan, y la duda va a `docs/PREGUNTAS-PENDIENTES.md`.
 
+> **Estado (6‑dic, 20:40 UTC), en el #126 de Run-City, rama `ccr-795baf8c-qbuawp`.** La parte de Claude B en los modos está hecha:
+> - **El Metro 3D:** el **Maquinista** (el Metro y el tranvía con la palanca de muescas) y los **Miradores** (11 vistas del valle, con la luz, «Solo mirar» y el álbum). El valle de lejos va como silueta en una llamada de dibujo;
+> - **EnCicla 3D:** los modos arcade **Préstamo**, **Bajada de Las Palmas** y **Apoyo**, con las estaciones del EnCicla original en el valle (124 de 133; las 9 que faltan están en la D‑3);
+> - **el guardado de las ediciones** ya no se pierde al recargar (`edicionProg` no estaba en la base);
+> - **las skills** `run-city-arcade`, `run-city-simulacion` y `run-city-contemplacion` (§ 4);
+> - lo provisional espera al autor en `docs/PREGUNTAS-PENDIENTES.md`: M‑11, M‑12 y D‑3 a D‑5.
+>
+> Sigue: el rendimiento y la fidelidad (§ 5 y § 6, Claude A con Codex), Turno Cero (§ 7) y los links (§ 9).
+
 ## 0. El pedido del autor (textual)
 
 > «Bien, entonces ahora el siguiente trabajo por ahora sería verificar que todos los modos de juego de EnCiCla y El Metro, estén presente en sus nuevas versiones 3D, pulir también detalles de diseño, posibles Bugs y errores, mejorar las interfaces sin cambiar lo que son desde las originales. Expandir un poquito más los modos de juego correspondientes, hacerlos más detallado, intuitivos,y divertidos, quiero que para EnCiCla se transmita una vibra de estar jugando un juego arcade muy divertido, y quiero lo mismo para El Metro pero con la condición de desarrollar más simulación (ya que recordemos que también es un simulador de tren y buses), pero creando una vibra unica que es la contemplación del panorama, El Metro debe sentirse como un juego visualmente recorfontante, como si fuera una experiencia el observar, como cuando se va a la sima de una montaña y se puede contemplar toda la ciudad. Necesito que busques plugins y skills que son relevantes con esto para hacer más preciso tu trabajo, recoge todo eso y guárdalo en los repositorios para que las otras IAs puedan tomarlos y automáticamente agregarlo a ellas. Lo sig6seria también hacer un trabajo arduo de optimización y mejora del renderizado y el rendimiento en general, nuevamente verificar que cosas como la topografía, los diseños gráficos, los dibujados y todo esto cuerdo, preciso y fiel, estuve viendo y aún hay muchos lugares que les falta muchos detalles y un mejor diseño más fiel a la realidad, como las estaciones del metro y también de EnCiCla, los lugares memorables de la ciudad, el estadio, especialmente las universidades que se quedan muy cortas, los parajes y skatings, las rutas de ciclovía, las calles, los edificios, todo en general merece un mejor detallado. Comparte este nuevo trabajo a Claude A para que cuando termine de hacer lo suyo continúe ayudándote. Todo lo mismo necesito para turno cero, requiero entonces al final que alguna de las dos IAs me entregué los links de la página de cada videojuego y cada apk. Colocaré a Chatgpt y Antigravity a trabajar de auxiliares con ustedes, así que coloca las cosas simples para ellos para agilizar el trabajo.»
@@ -31,18 +40,18 @@ Estados:
 
 | Modo original | Qué es en el original | En EnCicla 3D | Quién |
 |---|---|---|---|
-| Usuario (mundo libre y préstamo) | Sacar la bici, rodar y devolverla a tiempo, con amonestaciones y suspensión (`82-prestamo.js`) | 🟡 Se rueda libre y se suman Hojas. 🆕 **Préstamo**, con las estaciones del original | Claude B |
+| Usuario (mundo libre y préstamo) | Sacar la bici, rodar y devolverla a tiempo, con amonestaciones y suspensión (`82-prestamo.js`) | ✅ **Préstamo** (`modos/encicla-arcade.js`): 4 trayectos contra el reloj, con amonestaciones, suspensión y combo | Claude B |
 | Anfitrión | Atender a la gente en la estación (vista panorámica, arcade) | 🔴 | ChatGPT/Codex, sobre el marco de modos |
 | Mecánico | Rompecabezas de taller (vista lateral) | 🔴 Va como minijuego 2D encima del mundo, porque así era en el original (pedido del 25‑nov) | ChatGPT/Codex |
 | Bodega | Clasificar repuestos | 🔴 Va como minijuego 2D, igual que el Mecánico | ChatGPT/Codex |
-| Apoyo | Abrir las estaciones automáticas de una zona (estrategia cenital) | 🆕 **Apoyo**: abrirlas en orden contra el reloj, rodando | Claude B |
+| Apoyo | Abrir las estaciones automáticas de una zona (estrategia cenital) | ✅ **Apoyo**: abrirlas en orden contra el reloj, rodando, tres por turno | Claude B |
 | Técnico | Las estaciones se dañan y hay que repararlas | 🔴 Va sobre el Apoyo: la misma ruta, con daños | Claude B o Claude A |
 | Balance | Manejar el camión que reparte bicis | 🔴 Necesita el camión de Las Bicis | Claude A |
 | Monitoreo | La sala de control | 🔴 Va como panel 2D, como en el original | Antigravity hace el panel y Codex la lógica |
 | Supervisor | Todas las vistas en un turno | 🔴 Va al final, encadenando los demás | Después |
 | Ciclovía y circuito | Carreras en la ciclorruta | ✅ La carrera en la ciclovía (`carrera.js`) | — |
 | Domicilio | Entregas | ✅ La Racha (entregas rápidas) | — |
-| Palmas | La bajada de Las Palmas | 🆕 **Bajada de Las Palmas**, contrarreloj con puntos de control | Claude B |
+| Palmas | La bajada de Las Palmas | ✅ **Bajada de Las Palmas**: contrarreloj en cuatro tramos, con controles cada 450 m y medallas | Claude B |
 | Planeador | Volar | ✅ El parapente y la avioneta | — |
 | Guatapé | El paseo a Guatapé | ✅ Guatapé y sus postales | — |
 | Copa, despacho, roguelite, traffix, Moravia y monitoreo 911 | Los extras arcade | 🔴 | Siguientes rondas, uno por uno |
@@ -53,8 +62,8 @@ Estados:
 
 | Modo original | Qué es en el original | En El Metro 3D | Quién |
 |---|---|---|---|
-| Metro (conduce) | El metro y el tranvía, con vista panorámica y de cabina | 🟡 El paseo en tren lleva al pasajero solo. 🆕 **Maquinista**: conducir con la palanca de mando, abrir las puertas, frenar en la marca y cumplir el horario | Claude B |
-| Tranvía de Ayacucho | Conducir el tranvía | 🆕 Va dentro de **Maquinista**, en la línea T | Claude B |
+| Metro (conduce) | El metro y el tranvía, con vista panorámica y de cabina | ✅ **Maquinista** (`modos/maquinista.js`): conducir con la palanca de mando, abrir las puertas, frenar en la marca y cumplir el horario | Claude B |
+| Tranvía de Ayacucho | Conducir el tranvía | ✅ Va dentro de **Maquinista**, en la línea T, a 50 km/h | Claude B |
 | Al volante, Bus, Alimentadores y Metroplús | Manejar los buses | 🔴 Faltan las rutas de los buses en el mundo | Codex trae las rutas y Claude A o B hace el modo |
 | Ciudad Libre | El mundo libre | ✅ | — |
 | Puesto de Control (agujas) | El despacho de los trenes | 🔴 Va como panel 2D, como en el original | Codex |
@@ -63,8 +72,8 @@ Estados:
 | Metrocable · arma la línea | Armar el cable | 🔴 | Codex |
 | Metrocable · viaje | Ir en la cabina | ✅ `paseo-cable.js` | — |
 | La historia de Rosalba («La última vuelta») | La historia | 🟡 Los capítulos T‑01 a T‑08 con Rosalba | Antigravity, con las líneas nuevas |
-| Álbum | La colección | 🆕 El **álbum de los miradores**: la postal de cada mirador | Claude B |
-| La contemplación (pedido nuevo) | — | 🆕 **Miradores**: los miradores reales del valle, con la cámara que gira despacio, la interfaz que se apaga y un dato conocido y otro poco conocido | Claude B |
+| Álbum | La colección | ✅ El **álbum de los miradores**: lo contemplado se guarda | Claude B |
+| La contemplación (pedido nuevo) | — | ✅ **Miradores** (`modos/perspectivas.js`): 11 vistas reales del valle, con la cámara que gira despacio, la interfaz que se apaga y un dato conocido y otro poco conocido | Claude B |
 | Multijugador local, tienda, épocas y taller | — | 🔴 Siguientes rondas | — |
 
 ## 3. La vibra de cada juego (lo que mira la revisión)
@@ -156,8 +165,9 @@ Trabaja en una rama tuya, con PR a main; no unas tú. Avisa en coord/buzon/ ante
    polígono si lo hay, etiquetas y la fuente con su fecha. Sin logos ni marcas. Usa el marco del índice para pasarlos a x y z en metros
    (mundo/valle/ciudad/indice.json → marco).
 2) Mide el rendimiento del valle (§ 6 del documento) y deja los números en docs/informes/.
-3) Las pruebas en el navegador de los modos nuevos de las ediciones (juego/src/modos/), honestas: sin teletransportes y esperando
-   por estado, no por tiempo.
+3) Las pruebas en el navegador de los modos nuevos ya cubren el Préstamo, la Bajada de Las Palmas, el Maquinista y los Miradores
+   (juego/pruebas/encicla-arcade-navegador.mjs y miradores-maquinista.mjs). Súmale el Apoyo a la primera, honesta: sin
+   teletransportes, esperando por estado y no por tiempo, con la pausa y los controles de verdad.
 Informa en 5 a 10 líneas: qué hiciste, cómo lo probaste y qué falta.
 ```
 
@@ -167,10 +177,13 @@ Informa en 5 a 10 líneas: qué hiciste, cómo lo probaste y qué falta.
 Eres auxiliar en Run City (repositorio juanfeliperico369-stack/Run-City). Lee CLAUDE.md, docs/RONDA-6DIC-NOCHE.md y docs/RELEVO-5DIC.md § 0.
 Paso 0: node ../motorcity/motor.mjs skills --integrar --agente antigravity
 Trabaja en una rama tuya, con PR a main; no unas tú. Avisa en coord/buzon/ antes de empezar. Haz solo esto, en orden:
-1) contenido/metro/miradores.json: para cada mirador que ya está (búscalos en juego/src/modos/miradores.js), un dato conocido y uno
-   poco conocido, cortos, verificables, con su fuente. En español de Colombia y para todo público.
+1) Los datos de los miradores: las 11 vistas están en VISTAS, en juego/src/modos/perspectivas.js, y cada una ya trae un dato
+   conocido (`conocido`) y uno poco conocido (`pocos`). Verifica cada dato y deja su fuente en contenido/metro/miradores-fuentes.json
+   (id de la vista, el dato, la fuente y si es cierto). Si uno está mal, propón el cambio en el PR; no cambies el código.
+   En español de Colombia y para todo público.
 2) Las líneas de Rosalba (El Metro) y de Gómez (EnCicla) para los modos nuevos, en contenido/<edicion>/guion.json, con ids nuevos
    (metro_maq_*, metro_mir_*, encicla_pre_*, encicla_pal_*, encicla_apo_*). Sin cambiar las líneas que ya existen.
+   Los textos que dicen hoy los modos están en juego/src/modos/ y en abrirArcade y cerrarArcade de juego/src/principal.js.
 3) Las novedades del día de EnCicla (la lluvia, el día sin carro, el pico y placa, el partido en el Atanasio, la Feria de las Flores,
    la ciclovía y los alumbrados), en contenido/encicla/novedades.json: nombre, qué cambia en el juego y un aviso corto.
 4) La revisión de la interfaz de los modos nuevos a 412 × 860 y 860 × 412, con capturas: lo recortado, lo que se tapa y los botones
