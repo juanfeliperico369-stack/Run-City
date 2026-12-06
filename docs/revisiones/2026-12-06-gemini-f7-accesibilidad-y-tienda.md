@@ -17,10 +17,14 @@ Se ejecutó `Run City 0.28.0` en Chromium WebGL (`412 × 860`, calidad baja, sin
 | **A‑4 · Deuteranopia** | **Pasa** | Jerarquía de HUD, monedas con borde/ícono y radar completamente distinguibles. |
 | **A‑4 · Tritanopia** | **Pasa** | Contraste y formas de botones, radar y barra de misión intactos. |
 
-### Hallazgo real encontrado y corregido en esta revisión
+### Hallazgos reales encontrados y corregidos en esta revisión
 - **Solape de `#lugar` con la brújula `N` del radar `#gps-mini` a `412 × 860`:** `#lugar` iba en `top: calc(var(--seguro-arriba) + 54px)` (terminaba en `y = 86 px`) mientras `#gps-mini` arrancaba en `+ 60 px`, de modo que la placa circular `N` del radar tapaba la palabra `ORBE` y el rumbo `N` en el borde derecho de `#lugar`.
-- **Corrección (`juego/estilos.css`):** se bajó `#gps-mini` a `top: calc(var(--seguro-arriba) + 84px)` (alineado con `#mision` en `+ 86 px`, dejando `8 px` limpios entre `lugarBottom = 86` y `radarTop = 94`) y `#b-gps` a `+ 214 px` (en pantallas `≤ 700 px` de alto o `≤ 360 px` de ancho: `+ 78 px` y `+ 188 px`). Re-verificado en capturas de día, noche, tarde y `1080 × 1920` con `overlapLugarRadar: false`, y protegido en `pruebas/arte-tienda.mjs`.
-- **Observación menor registrada para seguimiento:** cuando aparece un aviso transitorio (`#aviso`, `top: +150px`) mientras la tarjeta de misión tiene 4 líneas, su borde superior roza levemente el pie de `#mision`; no bloquea botones ni controles y se deja anotado para la siguiente pasada de HUD.
+  - **Corrección (`juego/estilos.css`):** se bajó `#gps-mini` a `top: calc(var(--seguro-arriba) + 84px)` (alineado con `#mision` en `+ 86 px`, dejando `8 px` limpios entre `lugarBottom = 86` y `radarTop = 94`) y `#b-gps` a `+ 214 px` (en pantallas `≤ 700 px` de alto o `≤ 360 px` de ancho: `+ 78 px` y `+ 188 px`).
+- **Solape de `#b-gps` («Mapa») sobre `#botones` (`#b-auto`) en apaisado `860 × 412`:** en orientación horizontal (`max-height: 500px`), el bloque del radar en línea 289 pisaba la regla de apaisado y dejaba `#b-gps` (`y = 198..246`) encima del botón superior de `#botones` (`y = 226..398`, `83 × 20 px` de solape).
+  - **Corrección (`juego/estilos.css`):** se añadió `@media (orientation: landscape) and (max-height: 500px)` después del bloque del radar con `#gps-mini` en `top: +56px` (`96 × 96 px`) y `#b-gps` a su izquierda (`right: 114px; top: +64px`), dejando `64 px` libres sobre `#botones` y `0` solapes en `860 × 412`.
+- **Solape de `#billetera` con `#arriba-der` a escala «Muy grande» (`1.3×`) en `412 × 860`:** con `--escala-ui: 1.3`, la segunda moneda (`★`) invadía `19 px` el botón de cámara en `#arriba-der`.
+  - **Corrección (`juego/estilos.css`):** ajuste sutil de separación (`#billetera` `gap: 4px`, `.moneda` `padding: 4px 7px`, `#arriba-der` `gap: 6px`) y tope `#billetera { zoom: min(var(--escala-ui, 1), 1.15); }`, dejando `22 px` limpios incluso a escala `1.3×` (`0` solapes en retrato `1.0×`, retrato `1.3×` y apaisado `860 × 412`), protegido por `pruebas/arte-tienda.mjs`.
+- **Observación menor registrada para seguimiento:** cuando aparece un aviso transitorio (`#aviso`, `top: +150px`) mientras la tarjeta de misión tiene 4 líneas en retrato, su borde superior roza levemente el pie de `#mision`; no bloquea botones ni controles y se deja anotado para la siguiente pasada de HUD.
 
 ## 2. Paquete gráfico definitivo para Google Play (`arte/tienda/`, F7 § 2.7)
 

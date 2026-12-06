@@ -56,11 +56,13 @@ for (const nombre of capturas) {
   assert.ok(c.bytes > 20000 && c.bytes <= 2 * 1024 * 1024, `${nombre}: peso fuera de rango (${c.bytes} B)`);
 }
 
-/* 4. Verificación de separación entre #lugar y #gps-mini en estilos.css */
+/* 4. Verificación de separación de HUD (#lugar/#gps-mini en retrato, #b-gps/#botones en apaisado y #billetera a escala 1.3) */
 const css = fs.readFileSync(path.join(RAIZ, 'juego/estilos.css'), 'utf8');
 const mLugar = css.match(/#lugar\s*\{[^}]*top:\s*calc\(var\(--seguro-arriba\)\s*\+\s*(\d+)px\)/);
 const mRadar = css.match(/#gps-mini\s*\{\s*right:[^}]*top:\s*calc\(var\(--seguro-arriba\)\s*\+\s*(\d+)px\)/);
 assert.ok(mLugar && mRadar, 'Deben existir las reglas top de #lugar y #gps-mini en estilos.css');
 assert.ok(Number(mRadar[1]) - Number(mLugar[1]) >= 28, `#gps-mini (+${mRadar[1]}px) debe ir al menos 28 px debajo de #lugar (+${mLugar[1]}px) para evitar solape con la brújula N`);
+assert.ok(/@media \(orientation: landscape\) and \(max-height: 500px\)\s*\{\s*#gps-mini\s*\{[^}]*\}\s*#gps-mini canvas\s*\{[^}]*\}\s*#b-gps\s*\{\s*right:\s*114px;/.test(css), 'En apaisado (<= 500 px de alto) #b-gps debe ir a la izquierda del radar para no solapar #botones');
+assert.ok(/#billetera\s*\{\s*zoom:\s*min\(var\(--escala-ui,\s*1\),\s*1\.15\);/.test(css), '#billetera debe topar su zoom en 1.15 para no solapar #arriba-der en escala Muy grande (1.3)');
 
-console.log(`✓ arte-tienda (F7): ícono 512×512 RGBA (${Math.round(ico.bytes / 1024)} KB), destacado 1024×500 RGB sin alfa (${Math.round(dest.bytes / 1024)} KB), ${capturas.length} capturas 1080×1920 y HUD #lugar/#gps-mini sin solape`);
+console.log(`✓ arte-tienda (F7): ícono 512×512 RGBA (${Math.round(ico.bytes / 1024)} KB), destacado 1024×500 RGB sin alfa (${Math.round(dest.bytes / 1024)} KB), ${capturas.length} capturas 1080×1920 y HUD sin solapes (retrato, apaisado y escala 1.3)`);
