@@ -91,6 +91,14 @@ Turno Cero se rehace desde cero sobre **Motor City 6**, con **Manhattan como lug
   - de los 207 sectores de la tanda 1 cambian 36 (los bordes y las fuentes del Memorial); los otros 171 salen iguales.
   - Se probó en el cargador de Run City con un servidor de prueba que lo hace pasar por Guatapé, sin cambiar nada del juego: carga sin errores y el repartidor queda de pie en Whitehall.
   - **Para la F6.0 (Claude A):** el índice es de `tipo: 'ciudad'`, denso como el valle y con el agua de Guatapé (`agua_por_relieve`). El plano del agua se mide con `limites`, que son 4 × 7 km; el de Guatapé no alcanzaría. Las calles de una vía traen `sentido`. El `LEEME.md` lo dice punto por punto.
+- **Los puentes a su altura real y la otra orilla como silueta (6‑dic, Claude B),** en el #74 de motorcity. Son las licencias creativas **c**, **d** y **e** de la pregunta T‑3 (`docs/PREGUNTAS-PENDIENTES.md`):
+  - **10 puentes** van a su gálibo real más 3 m de estructura (`tuberia/puentes.py`). El George Washington queda a 67,6 m en el centro del río, y los del East River entre 41,7 y 43,8 m;
+    - el tablero hace una curva que en la orilla no pasa del 5 %;
+    - lo elevado que llega a un puente sube con él (21 rampas), y donde una calle del suelo lo toca, el tablero baja a su encuentro: no quedan escalones;
+    - las puertas de los 7 puentes quedan en lo alto;
+    - **los tres del río Harlem** (el Washington, el Alexander Hamilton y el High Bridge) quedan más bajos, porque en los datos su punta de Manhattan llega a media cuesta del acantilado;
+  - **la otra orilla** (Nueva Jersey, Brooklyn, Queens y el Bronx) va como una silueta lejana en `indice.silueta`: el relieve cada 80 m y 1 045 bloques, con las torres de 45 m o más una por una. El motor la arma solo, ahora con los colores de la ciudad (`tintas` y `colores` en `render/silueta.js`);
+  - cambian 53 de los 1 045 sectores; dos corridas dan los mismos bytes y el peso comprimido pasa de 5,42 a 5,48 MB.
 - **Lo secundario:** el valle y Guatapé se reutilizan de Run City (los mismos datos, como paquete bajo demanda) y no se craquean otra vez.
 - **Cómo se llega** (lo decidió el autor: **las dos cosas**):
   - las carreteras largas «en medio de la nada», generadas, para quien quiera manejar;
@@ -136,7 +144,7 @@ Lo decidió el autor (pregunta 5):
 |---|---|
 | **F6.0 · La base** | Las respuestas del autor (✅ las 8, el 5‑dic); la carpeta, la CI y `traer-motor`; lo común subido al motor con Run City en verde; el aviso 18+ |
 | **F6.1 · Manhattan I** | La primera tanda craqueada (el Bajo Manhattan, Chelsea y Gansevoort), con su peso medido; manejar, caminar, el tráfico y la cámara única. **Muestra al autor**. *5‑dic:* la tanda ✅ (1,3 MB comprimido) y la primera escena, escrita y sin probar, en el #69 de motorcity (`juegos/turno-cero/juego/`); faltan el tráfico y las pruebas en el navegador |
-| **F6.2 · Manhattan II** | Manhattan entero por tandas, los puentes como puertas, la búsqueda y la persecución. *6‑dic:* la isla entera ✅ (1 045 sectores, 5,4 MB comprimido), con 37 hitos, 11 lagos y los 7 puentes como puertas (una valla de obra en su punta), en el #71 de motorcity; la escena, escrita y sin probar. Faltan la búsqueda y la persecución (Eón) y las pruebas en el navegador |
+| **F6.2 · Manhattan II** | Manhattan entero por tandas, los puentes como puertas, la búsqueda y la persecución. *6‑dic:* la isla entera ✅ (1 045 sectores, 5,4 MB comprimido), con 37 hitos, 11 lagos y los 7 puentes como puertas (una valla de obra en su punta), en el #71 de motorcity; la escena, escrita y sin probar. Los puentes a su altura real y la otra orilla como silueta, en el #74. Faltan la búsqueda y la persecución (Eón) y las pruebas en el navegador |
 | **F6.3 · La historia I** | El guion nuevo, aprobado por el autor, y su primera parte en Manhattan, con el sigilo y los artefactos que conserve |
 | **F6.4 · El planeta** | Las carreteras largas y el viaje rápido a lo secundario (el valle y Guatapé), y el resto de la historia |
 | **F6.5 · Las Carreras y el cierre** | Las Carreras adaptadas y el Laboratorio escondido; Turno Cero 5.5.2 se retira. **Muestra al autor** |

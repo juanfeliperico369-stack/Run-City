@@ -22,6 +22,19 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - Turno Cero cambia su `gps.js` por el del motor (Claude B, con aviso en el buzón);
   - las siguientes piezas de lo común: la vida y el tráfico principal, el jugador con sus vehículos y el mundo por sectores, cada una con Run City en verde.
 
+## 6-dic-2026 · sobre Run City 0.28.0 · Claude B: Turno Cero, los puentes a su altura real y la otra orilla como silueta (motorcity #74)
+- **El autor:** «… por ahora tómate licencias creativas y sigue trabajando». Son la **c**, la **d** y la **e** de la pregunta T‑3.
+- **En motorcity, en el #74:**
+  - **10 puentes de Manhattan** van a su gálibo real más 3 m (`juegos/turno-cero/tuberia/puentes.py`). El George Washington queda a 67,6 m en el centro del río; los del East River, entre 41,7 y 43,8 m;
+  - el tablero hace una curva que en la orilla no pasa del 5 %. Hay 21 rampas que suben con los puentes y no quedan escalones. Las puertas de los 7 puentes quedan en lo alto;
+  - **la otra orilla** va como silueta lejana en el índice: el relieve cada 80 m y 1 045 bloques, con las torres una por una. El motor ahora acepta `tintas` y `colores` en la silueta.
+- **Aquí:** el plano de la F6 y las preguntas pendientes, al día. La T‑3 suma la **e**: los tres puentes del río Harlem quedan más bajos de lo real, por los datos.
+- **Run City no cambia:** sin `tintas` ni `colores`, la silueta de Orbe sale igual, así que el motor de aquí no hace falta traerlo por esto.
+- **Probado:**
+  - la prueba de los tableros y la de la silueta, en verde;
+  - la isla craqueada dos veces da los mismos bytes;
+  - `orbe.py` valida los 1 045 sectores.
+- **Falta:** la escena en el navegador, cuando el autor diga «probemos».
 ## 6-dic-2026 · Run City 0.28.0 «Conos al aire» · Claude A: la utilería que sale volando en Orbe y la cámara que mira adelante (motor 5.6.1)
 - **El autor:** seguir desarrollando los juegos y los motores con licencias creativas, y guardar lo que no ha podido contestar. Lo de esta versión que espera su respuesta es la M‑10 de `docs/PREGUNTAS-PENDIENTES.md`.
 - **1. El motor 5.6.1** (motorcity #73 y #75), traído con `node herramientas/traer-motor.mjs`:
