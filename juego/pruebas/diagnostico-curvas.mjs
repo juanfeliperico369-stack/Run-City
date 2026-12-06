@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {distanciaSegmento,huellaFuera} from '../../herramientas/diagnosticar-curvas.mjs';
+import {distanciaSegmento,huellaFuera,triangulosCinta,dentroCinta,huellaFueraCinta,distanciasCinta,errorAlturaFinal} from '../../herramientas/diagnosticar-curvas.mjs';
 assert.equal(distanciaSegmento(4,3,[0,0],[10,0]),3);
 assert.equal(distanciaSegmento(4,3,[0,0],[0,0]),5);
 const recta=[[0,0],[30,0]],q={x:15,z:0,rumbo:Math.PI/2};
@@ -7,3 +7,33 @@ assert.equal(huellaFuera(q,recta,6),false,'un carro centrado cabe en una calzada
 assert.equal(huellaFuera({...q,z:2.2},recta,6),true,'se detecta una esquina fuera de la calzada');
 assert.equal(huellaFuera(q,recta,1),true,'se rechaza una calzada más angosta que el vehículo');
 console.log('✓ Diagnóstico geométrico de huella: centrado, borde y ancho insuficiente');
+
+// La calzada dibujada acaba en un borde plano, no en una cápsula.
+const cinta=triangulosCinta(recta,6);
+assert.equal(cinta.length,2);
+assert.equal(dentroCinta(15,3,cinta),true);
+assert.equal(dentroCinta(15,3.01,cinta),false);
+assert.equal(dentroCinta(-.5,0,cinta),false);
+const extremo={x:1.7,z:0,rumbo:Math.PI/2};
+assert.equal(huellaFuera(extremo,recta,6),false,'el corredor redondo acepta la parte que sobresale');
+assert.equal(huellaFueraCinta(extremo,cinta),true,'la cinta detecta la salida por extremo plano');
+assert.equal(huellaFueraCinta(q,cinta),false);
+assert.equal(huellaFueraCinta({...q,z:2.2},cinta),true);
+assert.equal(dentroCinta(5,5,[[[0,0],[0,0],[0,0]]]),false,'triángulo degenerado no cubre el mundo');
+const curva=triangulosCinta([[0,0],[10,0],[10,10]],6);
+assert.equal(curva.length,4);
+assert.equal(dentroCinta(12.5,-2.5,curva),true,'el inglete exterior cubre más que el corredor redondo');
+assert.equal(dentroCinta(13.1,-3.1,curva),false);
+assert.equal(dentroCinta(5,5,curva),false);
+const g={largo:41,distancias:[0,11.23,41]};
+assert.ok(distanciasCinta(g,1).includes(11.23));
+assert.ok(distanciasCinta(g,-1).some(s=>Math.abs(s-29.77)<1e-8));
+for(const sentido of [1,-1]){
+  const ds=distanciasCinta(g,sentido);
+  assert.equal(ds[0],2.5);assert.equal(ds.at(-1),38.5);
+  assert.ok(ds.every((s,i)=>!i||s-ds[i-1]<=.5000001));
+}
+assert.equal(errorAlturaFinal(.1,40,100,104),0);
+assert.equal(errorAlturaFinal(.1,40,100,105),1);
+assert.equal(errorAlturaFinal(undefined,40,100,105),null);
+console.log('✓ Cinta vial: bordes planos, inglete, vértices y discrepancia vertical');

@@ -2,6 +2,13 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 6-dic-2026 · sobre Run City 0.28.0 · Auxiliar de Eón: cinta vial en el diagnóstico de curvas
+- Extiende #117 sin activar tráfico: conserva el indicador histórico del corredor circular y añade muestreo de la cinta XZ según los ingletes de `mundo.js`, 55 puntos por huella, cada 0,5 m y alrededor de los vértices, en ambos sentidos. Registra diferencias entre métodos y discrepancia de altura final respecto de la pendiente dibujada; 15 cm es un umbral de diagnóstico, no una certificación. Por defecto usa la copia del motor de Run City; conserva `--motorcity`.
+- Prueba aislada de las funciones puras en V8: pasó. Se agregan regresiones de borde plano, inglete, triángulo degenerado, muestras y altura. No se ejecutó la suite Node del repositorio, el barrido real del Valle, el navegador ni un teléfono; quedan pendientes. La aproximación replica la geometría de `cinta`, no extrae mallas ni valida cruces, edificios, separadores, terreno o cobertura continua. No cambia jugabilidad, motor ni versión.
+- Claude A: preservar las entradas de bitácora de los PR #126, #128 y #129 cuando se integren. Mantener curvas deshabilitadas.
+
+— Auxiliar de Eón
+
 ## 6-dic-2026 · Run City 0.28.0 «Conos al aire» · Claude A: la utilería que sale volando en Orbe y la cámara que mira adelante (motor 5.6.1)
 - **El autor:** seguir desarrollando los juegos y los motores con licencias creativas, y guardar lo que no ha podido contestar. Lo de esta versión que espera su respuesta es la M‑10 de `docs/PREGUNTAS-PENDIENTES.md`.
 - **1. El motor 5.6.1** (motorcity #73 y #75), traído con `node herramientas/traer-motor.mjs`:
