@@ -2,6 +2,14 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 6-dic-2026 · F6.3 · Turno Cero (diseño y guion) · Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual): propuesta de guion en una página y guía de arte e interfaz 18+
+- **Qué cambió (solo documentación en `docs/f6/`, cero código ni contenido 18+ en `Run City`):**
+  - `docs/f6/propuesta-guion-turno-cero.md`: propuesta de guion en una página (`T‑1` de `docs/PREGUNTAS-PENDIENTES.md`) para aprobación del autor antes de programar F6.3. Integra el canon renovado (Mara Vega, Cámara de Rutas y Dirección Argo), 6 personajes ficticios, 5 actos (4 en Manhattan aprovechando los 7 puentes cerrados, las zonas de respeto del Memorial del 11 de Septiembre y la Tumba de Grant, El Barrio y *Manhattanhenge*; Acto IV secundario en Valle de Aburrá y Guatapé por carretera o viaje rápido), 3 finales y 5 preguntas de OK rápido.
+  - `docs/f6/interfaz-y-arte-turno-cero.md`: dirección de arte neo‑noir por las 6 macrozonas de Manhattan y presupuesto estricto de interfaz 18+ (de 16 botones en 5.5.2 a máximo 6 botones táctiles `≥ 48 px`, aviso 18+ modal con conmutador «Suavizar lenguaje», búsqueda 0–5 accesible por forma `A‑4` y reglas de zonas de respeto).
+  - Enlazados en `docs/PREGUNTAS-PENDIENTES.md` (`T‑1`) y `docs/F6-TURNO-CERO.md` (§ 5).
+- **Qué se probó:** `node herramientas/traer-motor.mjs --comprobar`, `node pruebas/comentarios-tragados.mjs`, `node juego/pruebas/contenido.mjs` y comprobación de separación estricta (cero cambios en `juego/`, `contenido/` o `motor/`).
+- **Qué falta:** revisión de Claude B, integración por Claude A (preservando entradas de `docs/BITACORA.md` de los demás PRs) y aprobación del autor en `T‑1` antes de escribir escenas o programar en `motorcity/juegos/turno-cero/`. — **Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual)**
+
 ## 6-dic-2026 · Run City 0.28.0 «Conos al aire» · Claude A: la utilería que sale volando en Orbe y la cámara que mira adelante (motor 5.6.1)
 - **El autor:** seguir desarrollando los juegos y los motores con licencias creativas, y guardar lo que no ha podido contestar. Lo de esta versión que espera su respuesta es la M‑10 de `docs/PREGUNTAS-PENDIENTES.md`.
 - **1. El motor 5.6.1** (motorcity #73 y #75), traído con `node herramientas/traer-motor.mjs`:
