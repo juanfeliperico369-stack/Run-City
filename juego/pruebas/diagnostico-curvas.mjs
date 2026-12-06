@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import {distanciaSegmento,huellaFuera,triangulosCinta,dentroCinta,huellaFueraCinta,distanciasCinta,errorAlturaFinal,compararHuella} from '../../herramientas/diagnosticar-curvas.mjs';
 assert.equal(distanciaSegmento(4,3,[0,0],[10,0]),3);
 assert.equal(distanciaSegmento(4,3,[0,0],[0,0]),5);
@@ -47,3 +49,28 @@ assert.equal(h.corredor4,false);assert.equal(h.cinta4,true);assert.equal(h.cinta
 const interior=compararHuella(q,recta,6,islas);
 assert.equal(interior.corredor4,false);assert.equal(interior.cinta4,false);assert.equal(interior.cinta55,true);
 console.log('✓ Comparación en las mismas posiciones: geometría y hueco interior');
+
+// Ejecutar la CLI real con la copia del motor del repositorio y los sectores
+// disponibles. No fijar cifras históricas: el mundo puede corregirse o crecer.
+function validarResumenes(resumenes) {
+  assert.deepEqual(resumenes.map(r=>r.puerta),['parada_berrio','alto_palmas','aeropuerto_rionegro']);
+  for(const r of resumenes){
+    const f=r.comparacionFina;
+    assert.ok(r.preparadas>0&&r.muestrasCinta>0,'No hay evidencia territorial en '+r.puerta);
+    assert.equal(r.preseleccionadas,r.preparadas+r.descartadasGeometria);
+    assert.equal(r.preparadas,r.huellaFuera+r.sinSalidaDetectada);
+    assert.ok(r.huellaFueraCinta<=r.preparadas&&r.viasCorredorFino<=r.preparadas);
+    assert.ok(r.recuperadasPorDensidad<=r.viasCorredorFino);
+    assert.ok(f.corredor4<=r.muestrasCinta&&f.cinta55<=r.muestrasCinta);
+    assert.equal(f.cinta4,f.ambos4+f.soloCinta4);
+    assert.equal(f.corredor4,f.ambos4+f.soloCorredor4);
+    assert.equal(f.cinta55,f.cinta4+f.soloInteriorCinta);
+    assert.equal(r.huellaFueraCinta-r.huellaFuera,r.soloCinta-r.soloCorredor);
+  }
+}
+const cli=fileURLToPath(new URL('../../herramientas/diagnosticar-curvas.mjs',import.meta.url));
+const corrida=spawnSync(process.execPath,[cli],{encoding:'utf8',timeout:120000,maxBuffer:1024*1024});
+assert.equal(corrida.status,0,corrida.error?.message||corrida.stderr||'Falló el diagnóstico territorial');
+const resumenes=corrida.stdout.split(/\r?\n/).filter(l=>l.startsWith('{')).map(l=>JSON.parse(l));
+validarResumenes(resumenes);
+console.log('✓ Diagnóstico territorial CLI: '+resumenes.map(r=>r.puerta+': '+r.preparadas+' vías').join(', '));

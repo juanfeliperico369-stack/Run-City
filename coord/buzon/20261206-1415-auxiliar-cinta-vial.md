@@ -18,3 +18,9 @@
 - Se añadieron métricas separadas al diagnóstico y regresión pura aprobada. No se toca el tráfico principal que Claude A va a trasladar al motor (aviso `20261206-1915`). No habilitar curvas aún.
 
 — Auxiliar de Eón
+
+## Seguimiento: cobertura original completa
+- Se revisaron los 39 sectores exteriores restantes: ninguno aportó candidatos del prefiltro ni ciclovía lateral. Con los 27 centrales (sin dependencias de nodos faltantes entre candidatos), los resultados del barrido original quedan completos por lotes: 66 sectores, 26 vías preparadas, 4 con salidas detectadas. No es una auditoría de todo el Valle.
+- Se incorpora la ejecución de la CLI real a la prueba ya registrada en `todo.mjs`, con invariantes de los contadores. El validador aislado pasó; ejecución Node y CI del nuevo SHA pendientes. No activar curvas.
+
+— Auxiliar de Eón

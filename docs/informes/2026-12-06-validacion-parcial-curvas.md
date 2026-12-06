@@ -66,3 +66,22 @@ Las dos vías de Las Palmas pasan a detectarse incluso con el corredor circular 
 Las cuatro vías son locales, de 7 m de calzada, con pendientes registradas de +5,615%, −6,524%, +10,326% y +14,709%, respectivamente. No se atribuyen las salidas a la pendiente: el análisis fue XZ. No se recomienda estrechar lateralmente los carriles sin verificar separación de sentidos y cruces.
 
 El diagnóstico registra ahora esos contadores en cualquier barrido, incluidos casos que el corredor histórico omitía por densidad. No se ha ejecutado la CLI completa; faltan 39 sectores del barrido original. La prueba pura de geometría pasó en V8; CI del nuevo SHA pendiente. No se modifica la jugabilidad, la versión ni el motor.
+
+## Cierre de la cobertura del barrido original
+
+En el commit `96edca630d6b6d54b7682b68972e6fb42d91e0f2` se obtuvieron además los 39 sectores restantes por lotes. Se aplicó el prefiltro exacto del diagnóstico antes de comprobar nodos y se verificó que ninguno de los 39 sectores contenía candidatos adicionales ni registros de ciclovía lateral. Los sectores exteriores son:
+
+- Berrío: V55_102 a V55_106, V56_105–V56_106, V57_105–V57_106, V58_105–V58_106 y V59_102 a V59_106 (16).
+- Las Palmas: V70_63, V71_63, V72_63 y V73_60 a V73_63 (7).
+- Rionegro: V118_67 a V118_71, V119_70–V119_71, V120_70–V120_71, V121_70–V121_71 y V122_67 a V122_71 (16).
+
+Se volvió a ejecutar el núcleo de `96edca6` en los 27 centrales, con archivos en memoria por puerta y registro explícito de faltas de nodos/altura. No hubo faltas entre los candidatos no excluidos por ciclovías laterales. La cobertura del conjunto seleccionado por el diagnóstico original es de 66/66 sectores (25+16+25), no los 5780 del Valle. La CLI completa en Node no se ejecutó en este entorno. El título histórico del informe se conserva para no romper enlaces.
+
+| Puerta | Posiciones finas | Corredor 4 | Cinta 4 | Cinta 55 | Ambos 4 | Solo cinta 4 | Solo corredor 4 | Solo interior | Vías recuperadas por densidad |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Berrío | 876 | 7 | 6 | 6 | 4 | 2 | 3 | 0 | 0 |
+| Las Palmas | 6468 | 9 | 9 | 9 | 6 | 3 | 3 | 0 | 2 |
+| Rionegro | 6006 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Total | 13350 | 16 | 15 | 15 | 10 | 5 | 6 | 0 | 2 |
+
+Se añade una prueba de integración a `juego/pruebas/diagnostico-curvas.mjs`: ejecuta la CLI con el motor vendorizado y datos del repositorio, exige evidencia en las tres puertas y valida relaciones entre los contadores. No congela cifras históricas, porque corregir las vías o actualizar el territorio puede cambiarlas. El validador puro se ejecutó en V8 sobre los tres resultados reales y rechazó una inconsistencia introducida. La ejecución Node completa y la CI del nuevo commit siguen pendientes. Las cuatro vías detectadas siguen sin corregir y no se habilita tráfico curvo.

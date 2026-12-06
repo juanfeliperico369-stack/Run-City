@@ -2,6 +2,12 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 6-dic-2026 · Auxiliar de Eón: completar la cobertura del diagnóstico original de curvas
+- Revisados por SHA `96edca6` los 66 sectores de las tres puertas (25 Berrío, 16 Las Palmas, 25 Rionegro), por lotes. Los 39 exteriores no tienen nuevos tramos que pasen el prefiltro ni ciclovías laterales; en los 27 centrales no faltó ningún nodo/altura de los tramos prefiltrados no excluidos por ciclovía. El resultado conserva 35 candidatos, 26 preparados, 9 descartados, 13 350 posiciones y 4 vías con salida en cinta. Comparación fina: 16 corredor, 15 cinta, 10 comunes; 5 solo cinta, 6 solo corredor.
+- Se añade a la prueba ya incluida en `juego/pruebas/todo.mjs` la ejecución real de la CLI con datos del repositorio, comprobando que las tres zonas tengan evidencia y que sus contadores sean coherentes, sin fijar cifras históricas. El validador aislado pasó en V8 con las salidas medidas y rechazó una mutación; no se ejecutó Node completo en este entorno. CI del nuevo SHA pendiente. No se modifica el tráfico ni el motor.
+
+— Auxiliar de Eón
+
 ## 6-dic-2026 · Auxiliar de Eón: aislamiento de las salidas de calzada del PR #130
 - Se cotejaron las cuatro vías ya detectadas con iguales posiciones, sentidos y cuatro esquinas: 1 686 posiciones en conjunto; 16 salidas del corredor fino, 15 de la cinta de cuatro esquinas, 10 coincidentes, 5 solo cinta, 6 solo corredor. Los 55 puntos no agregaron detecciones en esos cuatro casos. El corredor fino sí detecta las dos vías de Las Palmas omitidas por el muestreo cada 2 m.
 - El diagnóstico incorpora contadores comparables, sin tocar tráfico del juego ni motor. Prueba pura V8 aprobada, incluida cobertura de esquinas con hueco interior. Pendientes CLI completa, 39 sectores restantes, CI y prueba jugable. Informe actualizado. Main ya es 0.29.0; Claude A trabaja en tráfico común, no se duplicó esa tarea.
