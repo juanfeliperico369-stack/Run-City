@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {solapaHuella,ensayarTramo,ensayarIndependientes,muestraSuave,ensayarSuavizado,perfilDinamico,splineCarril,muestraSpline,evaluarSpline,giroProxy,evaluarGiro} from '../../herramientas/ensayar-separacion-curvas.mjs';
+import {solapaHuella,ensayarTramo,ensayarIndependientes,muestraSuave,ensayarSuavizado,perfilDinamico,splineCarril,muestraSpline,evaluarSpline,giroProxy,evaluarGiro,seguirCentro,evaluarCentro} from '../../herramientas/ensayar-separacion-curvas.mjs';
 import {fileURLToPath} from 'node:url';
 import {prepararTrayectoriaVial} from '../../motor/src/fisica/trayectoria-vial.js';
 import {distanciaSegmento,huellaFuera,triangulosCinta,dentroCinta,huellaFueraCinta,distanciasCinta,errorAlturaFinal,compararHuella} from '../../herramientas/diagnosticar-curvas.mjs';
@@ -157,3 +157,15 @@ for(const r of giroRecta){
 }
 assert.throws(()=>evaluarGiro(tramoEnsayo,4,0),RangeError);
 console.log('✓ Giro proxy: batalla, recta, umbral y argumentos');
+
+const segRecta=seguirCentro(splRecta,.1);
+assert.ok(segRecta.max<1e-8&&segRecta.final<1e-8&&segRecta.retroceso===0);
+const segCurva=seguirCentro(splGiro,.05);
+assert.ok(segCurva.max>0&&Number.isFinite(segCurva.max));
+const segFino=seguirCentro(splGiro,.025);
+assert.ok(Math.abs(segFino.max-segCurva.max)<1);
+const centroRecta=evaluarCentro(tramoEnsayo,4,1,1,.1);
+assert.equal(centroRecta.fuera,0);assert.equal(centroRecta.solapes,0);assert.equal(centroRecta.reserva,0);
+assert.equal(centroRecta.evaluado,true);
+assert.throws(()=>seguirCentro(splRecta,0),RangeError);
+console.log('✓ Centro y dirección: recta, refinamiento RK4, huella y argumentos');

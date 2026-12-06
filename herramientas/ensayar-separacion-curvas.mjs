@@ -224,15 +224,64 @@ export function evaluarGiro(t,step,delta=.05,{batalla=2.6,limite=35}={}){
   }
   return out;
 }
+// Bicicleta cinemática ideal sin deslizamiento trasero, centro prescrito.
+// El centro está a media batalla del eje trasero. Se integra el rumbo
+// respecto a la estación del spline por RK4. No es el controlador real.
+export function seguirCentro(sp,delta=.1,batalla=2.6){
+  if(![sp.largo,delta,batalla].every(v=>Number.isFinite(v)&&v>0)||Math.ceil(sp.largo/delta)>50000)throw RangeError('Seguimiento inválido');
+  const n=Math.ceil(sp.largo/delta),h=sp.largo/n,a=batalla/2,poses=[];
+  let theta=muestraSpline(sp,0).rumbo,max=0,retroceso=0;
+  const f=(s,t)=>{const q=muestraSpline(sp,Math.min(sp.largo,Math.max(0,s)));return q.speed*Math.sin(q.rumbo-t)/a;};
+  for(let i=0;i<=n;i++){
+    const s=sp.largo*i/n,q=muestraSpline(sp,s),beta=Math.atan2(Math.sin(q.rumbo-theta),Math.cos(q.rumbo-theta));
+    const ang=Math.abs(Math.atan2(batalla*Math.sin(beta),a*Math.cos(beta)))*180/Math.PI;
+    max=Math.max(max,ang);if(Math.cos(beta)<=0||q.speed<.1)retroceso++;
+    poses.push({s,x:q.x,z:q.z,rumbo:theta,ang,beta});
+    if(i<n){
+      const k1=f(s,theta),k2=f(s+h/2,theta+h*k1/2),k3=f(s+h/2,theta+h*k2/2),k4=f(s+h,theta+h*k3);
+      theta+=h*(k1+2*k2+2*k3+k4)/6;
+    }
+  }
+  return {poses,max,retroceso,final:Math.abs(poses.at(-1).beta)*180/Math.PI};
+}
+export function evaluarCentro(t,step,a,b,delta=.1,limite=35){
+  const g=prepararTrayectoriaVial(t.puntos),tri=triangulosCinta(t.puntos,t.calzada_m),tr=Math.min(10,g.largo*.2);
+  if(g.largo<35||![a,b,limite].every(v=>Number.isFinite(v)&&v>0)||limite>=90)throw RangeError('Ensayo de centro inválido');
+  const preparar=(sentido,factor)=>{
+    const c={trayectoria:g,largo:g.largo,sentido,offset_m:-sentido*t.calzada_m/4*factor,transicion_m:tr,y0:0,y1:0,nivel:0},sp=splineCarril(c,step);
+    const r=seguirCentro(sp,delta);let fuera=0;
+    for(const q of r.poses)if(q.s>=2.5&&q.s<=g.largo-2.5&&huellaFueraCinta(q,tri))fuera++;
+    return {...r,fuera,interior:r.poses.filter(q=>q.s>=tr&&q.s<=g.largo-tr)};
+  };
+  const p=preparar(1,a),q=preparar(-1,b);let solapes=0,reserva=0,pares=0;
+  const evaluado=p.fuera+q.fuera===0&&Math.max(p.max,q.max)<=limite&&!p.retroceso&&!q.retroceso;
+  if(evaluado){
+    for(const x of p.interior)for(const y of q.interior){
+      if(Math.hypot(x.x-y.x,x.z-y.z)>5.5)continue;
+      pares++;if(solapaHuella(x,y))solapes++;if(solapaHuella(x,y,.3))reserva++;
+    }
+  }
+  return {step,a,b,fuera:p.fuera+q.fuera,max:Math.max(p.max,q.max),final:Math.max(p.final,q.final),retroceso:p.retroceso+q.retroceso,solapes:evaluado?solapes:null,reserva:evaluado?reserva:null,pares,evaluado};
+}
 function ejecutar(){
   const args=process.argv.slice(2);
-  if(args.length&&(args.length!==1||!['--independientes','--suavizado','--verificar-suavizado','--dinamica','--spline','--verificar-spline','--giro'].includes(args[0])))throw Error('Uso: node herramientas/ensayar-separacion-curvas.mjs [--independientes|--suavizado|--verificar-suavizado|--dinamica|--spline|--verificar-spline|--giro]');
+  if(args.length&&(args.length!==1||!['--independientes','--suavizado','--verificar-suavizado','--dinamica','--spline','--verificar-spline','--giro','--centro','--verificar-centro'].includes(args[0])))throw Error('Uso: node herramientas/ensayar-separacion-curvas.mjs [--independientes|--suavizado|--verificar-suavizado|--dinamica|--spline|--verificar-spline|--giro|--centro|--verificar-centro]');
   const targets=[['V57_102','v2juzb83ly'],['V57_103','v2jzzkt20r'],['V71_62','v35xs8fe78'],['V72_61','v37cyc60y1']];
   const base=fileURLToPath(new URL('../mundo/valle/ciudad/',import.meta.url));
   for(const [sector,id] of targets){
     const s=decodificar(JSON.parse(fs.readFileSync(path.join(base,sector+'.json'),'utf8')));
     const t=s.tramos.find(t=>t.id===id);
     if(!t)throw Error('Tramo no disponible: '+id);
+    if(args[0]==='--centro'||args[0]==='--verificar-centro'){
+      const rows=[];
+      if(args[0]==='--verificar-centro'){
+        const config=({v2juzb83ly:[5,1,1],v2jzzkt20r:[12,1,1],v35xs8fe78:[6,1,1],v37cyc60y1:[10,1,1]})[id];
+        rows.push(evaluarCentro(t,...config,.05));
+      }else{
+        for(const paso of [3,4,5,6,7,8,9,10,12,14,16])for(const [a,b] of [[1,1],[.9,1],[1,.9],[1.1,1],[1,1.1],[1.1,1.1]])rows.push(evaluarCentro(t,paso,a,b,.25));
+      }
+      console.log(JSON.stringify({sector,id,rows}));continue;
+    }
     if(args[0]==='--giro'){
       const paso=({v2juzb83ly:5,v2jzzkt20r:8,v35xs8fe78:6,v37cyc60y1:10})[id];
       console.log(JSON.stringify({sector,id,paso,batalla:2.6,limite:35,rows:evaluarGiro(t,paso)}));continue;

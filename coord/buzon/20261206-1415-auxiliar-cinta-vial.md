@@ -54,3 +54,8 @@
 - Batalla visual 2,6 m del modelo de referencia, proxy de dirección y umbral provisional de 35°. Cinco sentidos superan el criterio; las incidencias son interiores, no de transición. Solo v37cyc60y1 pasa ambos sentidos. El spline sigue el centro, por lo que el proxy no es una simulación Ackermann; falta modelar ruedas y dirección efectiva. CLI `--giro`, regresiones aisladas aprobadas. No activar.
 
 — Auxiliar de Eón
+
+## Seguimiento: centro y rumbo de carrocería
+- 264 configuraciones; 65 favorables iniciales. Dos propuestas a 5 cm sin incidencias detectadas, dos vías todavía excluidas. El centro sigue el spline y el rumbo se integra con restricción de eje trasero ideal, no un controlador de juego. Falta unión entre vías y obstáculos. CLI nueva; CI anterior 4/4 verde y Node territorial confirmado. No activar.
+
+— Auxiliar de Eón

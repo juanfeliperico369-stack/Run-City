@@ -206,3 +206,18 @@ Se usa atan(batalla*k) como proxy de ángulo de una bicicleta cinemática si k c
 | v37cyc60y1 − | 2334 | 28,60 | 106,51 | transición | 0 | 0 | 0 |
 
 Cinco de ocho sentidos superan el umbral; solo el último tramo pasa ambos sentidos. No se certifica aptitud continua, vehículo físico, cruces, colisiones o integración. La herramienta `node herramientas/ensayar-separacion-curvas.mjs --giro` reproduce el diagnóstico; regresiones puras de giro, recta y argumentos aprobadas en V8 aislado. Las mediciones se hicieron con fórmulas equivalentes y datos de `e7af8ac5081e9a7b599f1db5045a3d28e8f0cf61` en V8; Node y CI del nuevo commit pendientes. No se activa tráfico ni se altera el motor.
+
+## Bicicleta cinemática ideal con centro prescrito
+
+Con centro a distancia a=batalla/2=1,3 m delante del eje trasero, rumbo de carrocería θ y rumbo tangente φ, la restricción lateral del eje trasero da dθ/ds=|C'(s)| sin(φ−θ)/a, donde s es estación del spline, no arco. La dirección equivalente es atan2(batalla*sin(φ−θ),a*cos(φ−θ)). Se integra por RK4 con rumbo inicial igual a la tangente. Se rechazan muestras de avance longitudinal no positivo o rapidez paramétrica <0,1. Umbral experimental 35°, no especificación del juego. Huella conservadora 4,4 × 1,9 m orientada según θ, no φ. Sin deslizamiento, dinámica, velocidad, uniones entre vías ni colisión temporal; el desvío final de rumbo se informa, no se certifica.
+
+Datos de `19dcad687f1481bde6e4cf4f62a7e51e839673a8`, V8 con archivos en memoria. 11 separaciones de nudos (3,4,5,6,7,8,9,10,12,14,16 m) y 6 parejas de factores (1/1,0,9/1,1/0,9,1,1/1,1/1,1,1,1/1,1). 66 por vía, 264 total. Muestreo inicial a máximo 0,25 m; pares interiores solo se calculan si no hay salidas, giro excedido ni retroceso; null significa no evaluado. Favorables: 0/12/0/53, total 65. Se priorizan offsets originales para las propuestas finales, conservando nudos de 10 m en Las Palmas 2 para evitar el mayor error de rumbo final y contraejemplos densos de nudos 14 m.
+
+| Tramo | Nudos (m) | Giro máx (°) | Salidas a 5 cm | Pares comparados | Solapes / reserva | Desvío final máximo (°) |
+|---|---:|---:|---:|---:|---|---:|
+| v2juzb83ly | 5 | 57,10 | 44 | 0 | no evaluado | 0,19 |
+| v2jzzkt20r | 12 | 23,29 | 0 | 208578 | 0 / 0 | 0,73 |
+| v35xs8fe78 | 6 | 33,15 | 70 | 0 | no evaluado | 0,11 |
+| v37cyc60y1 | 10 | 25,71 | 0 | 320936 | 0 / 0 | 3,90 |
+
+En Berrío 1 hay alternativas sin salida inicial pero giro >35° (mejor observado 45,11°); en Las Palmas 1 el problema es la huella orientada, no solo el giro. Dos vías pasan los filtros muestreados, no quedan autorizadas. Falta regularidad continua, unión de rumbo, cruces, obstáculos y controlador real. CLI `--centro` y `--verificar-centro` reproducen los ensayos; regresiones nuevas aisladas en V8 aprobadas. La CI exacta de `19dcad687f1481bde6e4cf4f62a7e51e839673a8` concluyó 4/4 éxito; log del job 146252043498 confirma ejecución de la CLI territorial en Node (Berrío 3, Palmas 15, Rionegro 8) y regresiones de separación, perfil, spline y giro. CI del nuevo SHA pendiente. No se modifica motor ni juego.

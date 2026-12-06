@@ -2,6 +2,12 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 6-dic-2026 · Auxiliar de Eón: bicicleta cinemática con centro prescrito
+- Modelo ideal sin deslizamiento trasero: integración RK4 del rumbo de carrocería, distinto de tangente del centro. 264 configuraciones, 65 favorables a 25 cm; a 5 cm se conservan propuestas de v2jzzkt20r (nudos 12 m, offsets 1/1, 23,29°) y v37cyc60y1 (nudos 10 m, 1/1, 25,71°), sin incidencias de huella/separación detectadas. Los otros dos tramos no pasan. No se valida unión de rumbo entre vías ni control real.
+- CLI `--centro` y `--verificar-centro`, regresiones aisladas V8 aprobadas. CI exacta de `19dcad6` 4/4 éxito; log de juego confirma CLI territorial Node (3/15/8 vías) y regresiones previas. CI nueva pendiente. No se activa tráfico ni altera motor.
+
+— Auxiliar de Eón
+
 ## 6-dic-2026 · Auxiliar de Eón: cribado de giro de los splines
 - RedTrafico agrega autos de 4 × 1,8 m; CARRO del render sitúa ejes a ±1,3 m (batalla visual 2,6 m). Proxy atan(2,6*k), límite provisional 35°, no Ackermann exacto porque el spline sigue centro del actor. 16 526 muestras (ocho sentidos); cinco sentidos superan 35°, todos en interiores. Máximos por vía 65,02/38,43/39,49/28,60°. Solo v37cyc60y1 pasa ambos sentidos; no se autoriza circulación. CLI `--giro`, pruebas aisladas verdes. APK/Orbe de `e7af8ac` verdes, juego/pruebas pendientes al revisar; CI nuevo SHA pendiente. No se toca motor/producción.
 
