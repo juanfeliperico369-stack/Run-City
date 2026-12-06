@@ -1,0 +1,75 @@
+{
+ "version": 1,
+ "descripcion": "Los efectos propios de Run City (no vienen de Run Scooter, que exporta sonidos.json): se suman a los de Run Scooter al cargar, con las mismas capas sintetizadas con WebAudio. Los tres «golpe_» (0.28) suenan cuando la utilería liviana sale volando: el cono hueco de plástico, la caja de cartón y la matera de barro con su tierra.",
+ "efectos": {
+  "golpe_cono": [
+   {
+    "capa": "tono",
+    "hz": 520,
+    "inicio_s": 0,
+    "dura_s": 0.09,
+    "onda": "triangle",
+    "volumen": 0.09,
+    "hz_final": 240
+   },
+   {
+    "capa": "ruido",
+    "inicio_s": 0,
+    "dura_s": 0.12,
+    "volumen": 0.1,
+    "filtro": "bandpass",
+    "hz_filtro": 1800,
+    "q": 2
+   }
+  ],
+  "golpe_caja": [
+   {
+    "capa": "ruido",
+    "inicio_s": 0,
+    "dura_s": 0.16,
+    "volumen": 0.22,
+    "filtro": "lowpass",
+    "hz_filtro": 500,
+    "q": 0.8
+   },
+   {
+    "capa": "tono",
+    "hz": 140,
+    "inicio_s": 0,
+    "dura_s": 0.12,
+    "onda": "sine",
+    "volumen": 0.1,
+    "hz_final": 70
+   }
+  ],
+  "golpe_matera": [
+   {
+    "capa": "ruido",
+    "inicio_s": 0,
+    "dura_s": 0.22,
+    "volumen": 0.18,
+    "filtro": "bandpass",
+    "hz_filtro": 900,
+    "q": 1.4
+   },
+   {
+    "capa": "tono",
+    "hz": 330,
+    "inicio_s": 0,
+    "dura_s": 0.1,
+    "onda": "triangle",
+    "volumen": 0.07,
+    "hz_final": 180
+   },
+   {
+    "capa": "ruido",
+    "inicio_s": 0.04,
+    "dura_s": 0.25,
+    "volumen": 0.05,
+    "filtro": "highpass",
+    "hz_filtro": 3000,
+    "q": 0.7
+   }
+  ]
+ }
+}
