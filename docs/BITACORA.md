@@ -2,6 +2,12 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 6-dic-2026 · Auxiliar de Eón: búsqueda de offsets independientes
+- 13 factores por sentido (0,60 a 1,20): 676 configuraciones en cuatro vías reales. Solo Berrío v2juzb83ly tiene 8 combinaciones sin salidas ni solapes detectados, ninguna con reserva rectangular de 30 cm. La mejor de esa familia (0,85/+ y 1,20/−) tiene 28 pares con reserva invadida. Los otros tres tramos no tienen combinación sin ambos problemas. No se propone activar ni modificar offsets del juego.
+- Se añade `--independientes` a la CLI de ensayo, con poses precalculadas y pruebas de equivalencia simétrica en recta y entrada inválida, aprobadas en V8 aislado. Datos y ensayo en V8 con SHA `964a50e`; Node/CI del nuevo SHA pendientes. Motor y jugabilidad intactos.
+
+— Auxiliar de Eón
+
 ## 6-dic-2026 · Auxiliar de Eón: ensayo de desplazamiento lateral y separación de sentidos
 - Ensayados 9 factores de desplazamiento lateral en las cuatro vías problemáticas con la trayectoria real, huella 4,4 × 1,9 m y SAT de rectángulos en el interior de los tramos. A 85%: 4 posiciones fuera (antes 15), pero 244 pares potencialmente superpuestos (antes 89). Ningún factor elimina conjuntamente salidas y solapes; reducir el desplazamiento global no es solución. No se atribuyen choques reales a esos pares.
 - Nueva CLI `herramientas/ensayar-separacion-curvas.mjs` y pruebas de contacto, margen y recta aprobadas en V8 aislado. Ensayo real en V8 con datos y código de `d61dc11`; CLI Node y CI del nuevo SHA pendientes. No se toca motor ni tráfico; Claude A mantiene el traslado al motor común.

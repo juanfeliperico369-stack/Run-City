@@ -103,3 +103,18 @@ Se usaron los cuatro tramos identificados, extraídos por SHA `d61dc112e7cae7779
 | .60 | 2 | 2820 |
 
 El número de pares comparados cambia con el offset (prefiltro espacial); los totales son recuentos de configuraciones muestreadas, no porcentajes de seguridad. Ninguno de los nueve factores elimina ambos problemas; en tres tramos algún factor elimina salidas, pero en v35xs8fe78 quedan al menos dos. En el factor original ya hay pares potenciales de solape en dos tramos. La solución requiere una corrección geométrica local o exclusión de tramos hasta tener una política de tránsito validada, no un estrechamiento global. Se publica CLI reproducible (`node herramientas/ensayar-separacion-curvas.mjs`) y prueba de SAT en la batería existente. Los ensayos reales se ejecutaron con fórmulas equivalentes en V8; la CLI nueva aún no se ejecutó en Node. Las pruebas nuevas aisladas pasaron; CI pendiente. No se cambia la física ni se activan curvas.
+
+## Desplazamientos independientes por sentido
+
+Se ensayaron 13 factores de 0,60 a 1,20 en incrementos de 0,05, por sentido; 169 combinaciones por cada uno de los cuatro tramos, total 676. Se usaron las mismas funciones de `964a50e714b12f68f58aa60c81017c9bd85f5b50`, datos originales y huellas, en V8 con archivos en memoria. La transición y los filtros de pares se mantienen. Cada factor se aplica al offset original de su sentido, sin modificar la calzada.
+
+| Tramo | Sin salidas | Sin solapes | Sin ambas detecciones | Mejor pareja sin ambas (factores +/−) | Pares con reserva invadida |
+|---|---:|---:|---:|---|---:|
+| v2juzb83ly | 78 | 74 | 8 | 0,85 / 1,20 | 28 |
+| v2jzzkt20r | 91 | 0 | 0 | — | — |
+| v35xs8fe78 | 0 | 21 | 0 | — | — |
+| v37cyc60y1 | 48 | 76 | 0 | — | — |
+
+Para el primer tramo las ocho combinaciones sin salida ni solape fueron (0,75/1,20), (0,80/1,10), (0,80/1,15), (0,80/1,20), (0,85/1,05), (0,85/1,10), (0,85/1,15), (0,85/1,20); todas invaden la reserva rectangular de 0,30 m en alguna pose. El mejor de esos casos tiene 28 pares con reserva invadida de 1629 comparados; no constituye autorización. Los factores son experimentales y discretos, no una optimización continua. No se valida choque temporal, separación en extremos, obstáculos ni dinámica. No hay prueba de que reducir velocidad elimine una invasión espacial.
+
+Se incorporó la CLI `node herramientas/ensayar-separacion-curvas.mjs --independientes` y la regresión de equivalencia con los factores simétricos (más validación de argumentos), aprobada en V8 aislado. Los resultados medidos usan las mismas fórmulas; la CLI nueva en Node y la CI quedan pendientes. La siguiente alternativa es corregir la geometría local de la trayectoria y repetir todos los criterios; no se cambia la física ni se activan curvas.

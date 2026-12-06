@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {solapaHuella,ensayarTramo} from '../../herramientas/ensayar-separacion-curvas.mjs';
+import {solapaHuella,ensayarTramo,ensayarIndependientes} from '../../herramientas/ensayar-separacion-curvas.mjs';
 import {fileURLToPath} from 'node:url';
 import {distanciaSegmento,huellaFuera,triangulosCinta,dentroCinta,huellaFueraCinta,distanciasCinta,errorAlturaFinal,compararHuella} from '../../herramientas/diagnosticar-curvas.mjs';
 assert.equal(distanciaSegmento(4,3,[0,0],[10,0]),3);
@@ -90,3 +90,16 @@ const ensayoRecta=ensayarTramo({puntos:[[0,0],[40,0]],calzada_m:7},[1,.5]);
 assert.equal(ensayoRecta[0].fuera,0);assert.equal(ensayoRecta[0].solapes,0);
 assert.equal(ensayoRecta[1].fuera,0);assert.ok(ensayoRecta[1].solapes>0);
 console.log('✓ Separación vial: contacto, reserva y estrechamiento en recta');
+
+const tramoEnsayo={puntos:[[0,0],[40,0]],calzada_m:7};
+const independientes=ensayarIndependientes(tramoEnsayo,[.5,1]);
+assert.equal(independientes.length,4);
+for(const f of [.5,1]){
+  const sim=ensayarTramo(tramoEnsayo,[f])[0],ind=independientes.find(r=>r.a===f&&r.b===f);
+  assert.equal(ind.fuera,sim.fuera);assert.equal(ind.solapes,sim.solapes);assert.equal(ind.reserva,sim.conMargen);assert.equal(ind.pares,sim.pares);
+}
+assert.ok(independientes.find(r=>r.a===.5&&r.b===.5).solapes>0);
+assert.equal(independientes.find(r=>r.a===1&&r.b===1).solapes,0);
+assert.throws(()=>ensayarIndependientes(tramoEnsayo,[]),RangeError);
+assert.throws(()=>ensayarIndependientes(tramoEnsayo,[1.21]),RangeError);
+console.log('✓ Carriles independientes: producto cartesiano y equivalencia simétrica');

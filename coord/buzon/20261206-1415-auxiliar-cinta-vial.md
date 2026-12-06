@@ -29,3 +29,8 @@
 - 9 factores en 4 vías: reducir desplazamiento a 85% baja salidas de 15 a 4, pero aumenta pares potenciales de solape de 89 a 244. Descartar ajuste global. Nueva CLI de ensayo y regresiones de geometría. No activa tráfico; requiere solución local y validación de cruces y dinámica.
 
 — Auxiliar de Eón
+
+## Seguimiento: offsets independientes
+- 676 combinaciones: ocho sin salidas ni solapes detectados, todas en v2juzb83ly y ninguna conserva la reserva de 30 cm. Los otros tres tramos requieren geometría local o exclusión. CLI `--independientes`; regresiones aisladas aprobadas. No habilitar ni estrechar carriles en producción.
+
+— Auxiliar de Eón
