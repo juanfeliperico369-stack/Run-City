@@ -5,6 +5,7 @@
    - Usa una sola malla liviana (un faro vertical translúcido) que permanece oculta cuando no hay encargo activo: 0 llamadas de
      dibujo en reposo. Coordenadas del sector [x, z] (norte = +z; en escena = −z). */
 import { THREE } from './motor.js';
+import { plazo, alCambiarPlazo } from './tiempo.js';
 
 const FLECHAS = ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'];
 const flecha = (dx, dz, rumbo) => { const r = Math.atan2(dx, dz) - rumbo; return FLECHAS[Math.round((((r % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI / 4)) % 8]; };
@@ -12,6 +13,7 @@ const flecha = (dx, dz, rumbo) => { const r = Math.atan2(dx, dz) - rumbo; return
 export class EncargosVivos {
   constructor({ datos = null, escena = null, mundo, hud = null, guardado = null, enValle = false, alGuardar = () => {}, semilla = 11 } = {}) {
     Object.assign(this, { datos, escena, mundo, hud, guardado, enValle, alGuardar });
+    alCambiarPlazo(k => { if (this.activo) this.activo.reloj *= k; });   // A‑8, «Sin prisa»: el reloj en curso se estira
     this.catalogo = Array.isArray(datos?.encargos_al_paso) ? datos.encargos_al_paso : [];
     this.comercios = new Map((datos?.comercios_barrio || []).map(c => [c.id, c]));
     this.colegas = new Map((datos?.trabajadores_emsay || []).map(c => [c.id, c]));
@@ -60,7 +62,7 @@ export class EncargosVivos {
     this.activo = {
       ficha, colega, comercio,
       destino: [dest[0], dest[1]],
-      reloj: ficha.tiempo_s || 55,
+      reloj: plazo(ficha.tiempo_s || 55),
       distanciaInicial: Math.round(Math.hypot(dest[0] - p.x, dest[1] - p.z))
     };
     if (this.marca) {

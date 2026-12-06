@@ -46,14 +46,17 @@ export async function cargarMotor() {
   /* el movimiento arcade del § 12 (fisica/arcade.js): misma firma y mismas fórmulas que el provisional del juego */
   const arcade = await intentar(hay, ['../../motor/src/fisica/arcade.js']);
   const [vial,redT,choque,capa]=await Promise.all([intentar(hay,['../../motor/src/fisica/trafico.js']),intentar(hay,['../../motor/src/fisica/red-trafico.js']),intentar(hay,['../../motor/src/fisica/choques-trafico.js']),intentar(hay,['../../motor/src/render/trafico.js'])]);
+  /* la utilería liviana de PAKO 2 (A‑P5, motor 5.6.0): la física de los conos, cajas y materas y su dibujo por instancias */
+  const [fisU, capaU] = await Promise.all([intentar(hay, ['../../motor/src/fisica/utileria.js']), intentar(hay, ['../../motor/src/render/utileria.js'])]);
   return {
     Trafico: vial?.muestraVial&&redT?.RedTrafico&&choque?.pasoProtegidoJugador&&capa?.CapaTrafico&&marco5?.MarcoTerritorial?{muestraVial:vial.muestraVial,RedTrafico:redT.RedTrafico,pasoProtegidoJugador:choque.pasoProtegidoJugador,bloqueaJugador:choque.bloqueaJugador,CapaTrafico:capa.CapaTrafico,MarcoTerritorial:marco5.MarcoTerritorial}:null,
+    Utileria: fisU?.Utileria && capaU?.CapaUtileria ? { Utileria: fisU.Utileria, CapaUtileria: capaU.CapaUtileria } : null,
     Camara: (camara && camara.CamaraCenitalInteligente) || null,
     /* la cámara única del § 5, con lo que necesita para ponerse en Three.js y chocar con los edificios */
     CamaraSeccion5: camara5 && camara5.Camara && pose5 && pose5.aplicarPose && geo5 && geo5.Obstaculos ? { Camara: camara5.Camara, aplicarPose: pose5.aplicarPose, Obstaculos: geo5.Obstaculos, MarcoTerritorial: marco5?.MarcoTerritorial || null } : null,
     Bucle: (bucle && bucle.Bucle) || BucleProvisional,
     ESCALA: escala && escala.ESCALA,
     pasoArcade: (arcade && arcade.pasoArcade) || null,
-    origen: { camara: camara5 && pose5 && geo5 ? 'motor § 5' : camara ? 'motor' : 'provisional', bucle: bucle ? 'motor' : 'provisional', fisica: arcade && arcade.pasoArcade ? 'motor' : 'provisional', commit: version?.commit||null }
+    origen: { camara: camara5 && pose5 && geo5 ? 'motor § 5' : camara ? 'motor' : 'provisional', bucle: bucle ? 'motor' : 'provisional', utileria: fisU?.Utileria && capaU?.CapaUtileria ? 'motor' : 'sin utilería', fisica: arcade && arcade.pasoArcade ? 'motor' : 'provisional', commit: version?.commit||null }
   };
 }

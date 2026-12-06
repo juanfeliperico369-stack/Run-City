@@ -4,6 +4,34 @@ const activos = new Map();
 const LIMITE = 200000;
 const punto = p => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);
 const nombre = v => typeof v === 'string' && v.length > 0;
+/* El formato 2, el compacto (Turno Cero y Run City): huellas, vías y relieve en enteros relativos. Es la misma función
+ * que mundo/sector-formato.js; va copiada porque el trabajador no importa código (también corre como guion suelto en las
+ * pruebas). Si cambias una, cambia la otra. Un sector del formato 1 pasa sin cambios. */
+const desplano = (v, ox, oz, k) => {
+  const out = new Array(v.length / 2);
+  let x = v[0], z = v[1];
+  out[0] = [(ox * k + x) / k, (oz * k + z) / k];
+  for (let i = 2, j = 1; i < v.length; i += 2, j++) { x += v[i]; z += v[i + 1]; out[j] = [(ox * k + x) / k, (oz * k + z) / k]; }
+  return out;
+};
+function decodificar(s) {
+  if (!s || s.formato !== 2 || !punto(s.origen)) return s;
+  const [ox, oz] = s.origen;
+  for (const o of Array.isArray(s.objetos) ? s.objetos : []) {
+    if (Array.isArray(o?.huella_dm)) { o.huella = desplano(o.huella_dm, ox, oz, 10); delete o.huella_dm; }
+    else if (Array.isArray(o?.huella_cm)) { o.huella = desplano(o.huella_cm, ox, oz, 100); delete o.huella_cm; }
+  }
+  for (const t of Array.isArray(s.tramos) ? s.tramos : []) if (Array.isArray(t?.p_cm)) { t.puntos = desplano(t.p_cm, ox, oz, 100); delete t.p_cm; }
+  const R = s.relieve;
+  if (R && Array.isArray(R.alturas_cm)) {
+    const a = new Array(R.alturas_cm.length);
+    let v = 0;
+    for (let i = 0; i < a.length; i++) { v += R.alturas_cm[i]; a[i] = v / 100; }
+    R.alturas_m = a; delete R.alturas_cm;
+  }
+  delete s.formato;
+  return s;
+}
 function validar(s, id) {
   if (!s || typeof s !== 'object' || Array.isArray(s) || s.id !== id || s.version !== 1 || s.unidad !== 'm' ||
       !punto(s.origen) || !Number.isFinite(s.tamano_m) || s.tamano_m < 250 || s.tamano_m > 500 ||
@@ -81,7 +109,7 @@ self.addEventListener('message', async ({ data }) => {
     if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
     const bytes = await leer(respuesta, controller);
     const raw = binario ? await leerRCS1(bytes, controller) : bytes;
-    const sector = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(raw));
+    const sector = decodificar(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(raw)));
     validar(sector, id);
     self.postMessage({ id, token, sector, bytes: bytes.byteLength, formato: binario ? 'RCS1' : 'json' });
   } catch (error) {

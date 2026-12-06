@@ -69,8 +69,8 @@
 | A‑5 ✓ 0.26 | **El vuelo sin sostener:** «saltar» como interruptor en el jetpack. | Sostener un botón cansa la mano. | Teclas y toques reales. |
 | A‑6 ✓ 6‑dic | **Sin destellos:** nada parpadea más de 3 veces por segundo, ni el clima, ni las luces, ni los efectos. | Fotosensibilidad (WCAG 2.3.1). | Revisión de los efectos y una prueba de los que cambian de brillo. |
 | A‑7 | **Los menús con TalkBack:** la portada, la pausa, los ajustes, el garaje y el mapa. | Que al menos los menús se recorran sin ver la pantalla. | A mano, en un teléfono. |
-| A‑8 | **Sin prisa:** un ajuste que quita el reloj de los encargos y de la carrera, o les da más tiempo. | Ayuda a quien tiene poca movilidad en las manos y a quien nunca ha jugado. | La prueba del encargo con el ajuste. **Cambia el juego: se le pregunta al autor.** |
-| A‑9 | **«Leer en voz alta»** para las páginas perdidas y los diálogos, con la voz del teléfono (`speechSynthesis`, sin internet). | Ayuda a quien ve poco y a quien está aprendiendo a leer. | Se detecta la función y, si falta, el botón no aparece. **Se le pregunta al autor.** |
+| A‑8 ✓ 0.27 | **Sin prisa:** un ajuste que quita el reloj de los encargos y de la carrera, o les da más tiempo. | Ayuda a quien tiene poca movilidad en las manos y a quien nunca ha jugado. | La prueba del encargo con el ajuste. **Cambia el juego: se le pregunta al autor** (P‑8 de `docs/PREGUNTAS-PENDIENTES.md`; mientras tanto, apagado por defecto). |
+| A‑9 ✓ 0.27 | **«Leer en voz alta»** para las páginas perdidas y los diálogos, con la voz del teléfono (`speechSynthesis`, sin internet). | Ayuda a quien ve poco y a quien está aprendiendo a leer. | Se detecta la función y, si falta, el botón no aparece. **Se le pregunta al autor** (P‑9; mientras tanto, apagado por defecto). |
 | A‑10 | **Remapear las teclas.** | Hay teclados distintos, y hay quien juega con una sola mano. | — |
 
 **Quién:**
@@ -83,7 +83,9 @@
   - **A‑4:** la ruta del radar y del mapa lleva flechas en el sentido de la marcha. El destino del radar es el alfiler rojo del mapa, y cada línea del transporte lleva en el mapa su letra en una placa. Los semáforos de las esquinas encienden por fin sus luces, con la misma regla de los carros (`faseCruce`). Cada luz tiene su forma: el rojo arriba y cuadrado, el ámbar en medio y en rombo, y el verde abajo, redondo y verde azulado (tono 163°).
   - **A‑6:** las luces de los faroles se quedan en su farol y, cuando cambian, se apagan y se encienden despacio (τ = 0,3 s). Antes saltaban de golpe cada 0,4 s. La farola del vehículo y las ventanas al pasar de un barrio a otro también cambian despacio. El peor caso medido da 1,5 cambios por segundo (el límite es 3), y los semáforos cambian 3 veces cada 12,4 s.
 - A‑7: el autor, o quien tenga el teléfono.
-- A‑8 y A‑9: después de que diga el autor.
+- A‑8 y A‑9: Claude A, **hechos en la 0.27 como licencia creativa** mientras el autor contesta las preguntas P‑8 y P‑9 de `docs/PREGUNTAS-PENDIENTES.md`. Los dos vienen apagados, así que no cambian el juego de nadie que no los encienda (`juego/pruebas/sin-prisa-y-voz.mjs`):
+  - **A‑8, «Sin prisa»:** el doble de tiempo en todos los relojes (los encargos, la racha, los mentores, el prólogo y los actos del valle), con un solo factor en `juego/src/tiempo.js`. Al encenderlo o apagarlo, el reloj que va corriendo se estira o se encoge. El reloj sigue mostrando segundos de verdad.
+  - **A‑9, «Leer en voz alta»:** la voz del teléfono lee los diálogos, con quién habla, y las páginas perdidas (`juego/src/voz.js`). Escoge la voz de Colombia si la hay. El diálogo espera a que termine de leer; un panel abierto la calla, y al cerrarlo se lee otra vez la página. Cada página encontrada trae su botón «🔊 Leer». Si no hay voz en español, el ajuste y el botón no aparecen. La WebView de Android no trae voz, así que **en el APK no aparece**; leer allí pediría un complemento nativo.
 - A‑10: para después.
 
 ## 2. La ficha de la tienda (Google Play)
@@ -276,8 +278,8 @@ La prueba cerrada de Google Play (12 personas, 14 días seguidos) es también la
 
 | Quién | Qué |
 |---|---|
-| **El autor** | Las decisiones del § 2.2. Abrir la cuenta de Play Console y verificarse. Crear la clave de subida. La frase del aguardiente (§ 2.6). A‑8 y A‑9. |
-| **Claude A** | Hecho en la 0.26 (6‑dic): Capacitor 8 y la API 36, con la CI armando el `.aab`; `privacidad.html` en la web; A‑1, A‑2 y A‑5. El inventario de la DNDA y las huellas (hecho el 5‑dic). |
+| **El autor** | Las decisiones del § 2.2. Abrir la cuenta de Play Console y verificarse. Crear la clave de subida. La frase del aguardiente (§ 2.6). Contestar si A‑8 y A‑9 se quedan como están (P‑8 y P‑9 de `docs/PREGUNTAS-PENDIENTES.md`). |
+| **Claude A** | Hecho en la 0.26 (6‑dic): Capacitor 8 y la API 36, con la CI armando el `.aab`; `privacidad.html` en la web; A‑1, A‑2 y A‑5. Hecho en la 0.27: A‑8 y A‑9, como licencia creativa. El inventario de la DNDA y las huellas (5‑dic y 6‑dic). |
 | **Claude B** | Hecho en código el 6‑dic (PR #124): A‑3, A‑4 y A‑6; falta su revisión en capturas. Las capturas de la ficha. |
 | **Eón** | La firma del `.aab` en `construir-release.sh`. Los 16 KB del `.aab` ya los comprueba la CI. |
 | **Gemini** | El ícono definitivo, el gráfico destacado y el video. |

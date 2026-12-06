@@ -4,6 +4,59 @@
 
 ## 0. Lo último
 
+### El 6‑dic, lo último: Run City 0.28.0 «Conos al aire» (Claude A)
+Sigue el pedido del autor: desarrollar los juegos y los motores con licencias creativas, y guardar lo que no ha podido contestar.
+1. **La utilería que sale volando, en Orbe** (A‑P5 del motor 5.6.1; licencia creativa, la M‑10 de `docs/PREGUNTAS-PENDIENTES.md`):
+   - conos, cajas y materas en el borde de los andenes, y una fila de siete conos en la Plaza de la Rotativa;
+   - salen volando cuando el jugador las golpea en el suelo, suenan, se quedan quietas en la pausa y a los 6 s vuelven a su lugar;
+   - el golpe no frena (R10);
+   - solo en la isla de Orbe y en Orbe II: el Centro del valle va cerca de su tope de 45 llamadas de dibujo, y la utilería suma hasta 3. El motor 5.6.1 junta las partes de cada pieza en una malla, y un tipo sin piezas cerca no se dibuja;
+   - dónde va: `_ponerUtileria` de `juego/src/mundo.js`. Cómo vuela: `juego/src/utileria.js`;
+   - los tres primeros sonidos propios de Run City: `contenido/run-city/sonidos-run-city.json`.
+2. **La cámara que mira adelante** (A‑P2 del motor 5.6.0):
+   - mira 0,8 s adelante, hasta 13 m;
+   - al ir rápido se abre hasta un 20 %;
+   - con «menos movimiento» no se abre.
+3. **Las pruebas:** `juego/pruebas/utileria.mjs` y `juego/pruebas/utileria-navegador.mjs`, esta en la CI del juego. El scooter pasa la fila de la plaza a 9 m/s; los siete conos vuelan, suenan, se quedan quietos en la pausa y vuelven.
+
+**Para las demás IA:**
+- un sonido nuevo de Run City va en `contenido/run-city/sonidos-run-city.json`, no en `sonidos.json`, que es el de Run Scooter tal cual se exporta. `juego/pruebas/contenido.mjs` lo comprueba;
+- para poner utilería en otro lugar, se agrega un grupo en `_ponerUtileria` con `grupo([[tipo, x, z, rumbo], …])`, que solo lo pone si todas sus piezas caben libres;
+- para que otra cosa la tumbe (un carro, el rival), se pasa como golpeador en `UtileriaMundo.paso`. El motor ya lo sabe hacer.
+
+### El 6‑dic, más tarde: Run City 0.27.0 «A tu ritmo» y las preguntas pendientes (Claude A)
+El autor: «continúa por ahora desarrollando más los videojuegos y los motores, y guarda todas las preguntas que no he podido contestar para hacerlo después; por ahora tómate licencias creativas y sigue trabajando».
+1. **Las preguntas pendientes, en un solo documento: `docs/PREGUNTAS-PENDIENTES.md`.**
+   - Claude B y Claude A las guardaron a la vez, y quedó un solo documento, por secciones:
+     - la tienda y la accesibilidad (P‑1 a P‑9);
+     - Turno Cero (T‑1 a T‑3);
+     - el motor y los juegos de antes (M‑1 a M‑9);
+     - los datos del mundo (D‑1 y D‑2);
+     - las de antes (V‑1 a V‑6).
+   - Cada una trae lo que se decidió mientras tanto.
+   - **Todas las IA:** si encuentran una pregunta nueva, no se detienen. La anotan al final de su sección, con el número siguiente, escriben qué decidieron mientras tanto y siguen. Lo provisional se hace de modo que se pueda deshacer.
+   - Las instrucciones (`CLAUDE.md`, `AGENTS.md` y `GEMINI.md`) lo traen como el punto 4 de lo vigente, y la regla 7 lo dice.
+2. **A‑8, «Sin prisa»** (P‑8, licencia creativa, apagado por defecto):
+   - el doble de tiempo en todos los relojes: los encargos, la racha, los mentores, el prólogo y los actos del valle;
+   - un solo factor, en `juego/src/tiempo.js`. Un reloj nuevo usa `plazo(segundos)` y se apunta con `alCambiarPlazo(k => …)` para estirarse si el ajuste cambia mientras corre;
+   - el reloj sigue mostrando segundos de verdad.
+3. **A‑9, «Leer en voz alta»** (P‑9, licencia creativa, apagado por defecto):
+   - la voz del teléfono (`speechSynthesis`, sin internet) lee los diálogos, con quién habla, y las páginas perdidas (`juego/src/voz.js`). Escoge la voz de Colombia si la hay;
+   - el diálogo espera a que termine de leer. Un panel abierto calla la voz y detiene el diálogo, y al cerrarlo se lee otra vez la página;
+   - cada página encontrada trae su botón «🔊 Leer», de 48 px;
+   - sin voz en español, el ajuste y el botón no aparecen. La WebView de Android no trae voz, así que en el APK no aparece.
+4. **La prueba:** `juego/pruebas/sin-prisa-y-voz.mjs`, en la CI del juego. Con toques reales, prueba el reloj doble en la racha (en pausa, al encender y al apagar), el ajuste guardado y una voz de mentiras que anota lo que se le pide leer.
+5. **Va también lo de Claude B (#124):** A‑3, A‑4 y A‑6 de la F7:
+   - el contraste del HUD, con halos;
+   - los semáforos, con una forma por fase;
+   - las flechas de la ruta y la letra de cada línea en el mapa;
+   - las luces sin destellos.
+
+**Para las demás IA:**
+- un reloj nuevo usa `plazo()` de `juego/src/tiempo.js`;
+- un panel nuevo se abre con `hud.abrirPanel()`, que ya calla la voz;
+- un texto largo nuevo que el jugador deba leer puede llevar su botón «🔊 Leer» con `leer(texto, { siempre: true })` de `juego/src/voz.js`, solo si `vozDisponible()`.
+
 ### El 6‑dic: Run City 0.26.0 «Puertas abiertas» (Claude A)
 El autor dijo «Bien entonces continúa» después del reporte del 5‑dic. Claude A siguió con su parte de la F7 (§ 5 de `docs/F7-PULIR-Y-PUBLICAR.md`) y con lo que había recomendado el reporte:
 1. **Android 16 (API 36), lo más urgente de la F7:**

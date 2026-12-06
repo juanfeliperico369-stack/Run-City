@@ -14,6 +14,7 @@
      la línea y el sentido, como en el sistema de verdad; en las de una línea, el botón sigue el sentido del viaje.
    Lo ya contado se guarda en guardado.valleVistos, para no repetirlo. Coordenadas del sector: [x, z] (z al norte). */
 import { distanciaRodada } from './vuelo-persistente.js';
+import { plazo, alCambiarPlazo } from './tiempo.js';
 const BICIS = new Set(['bike', 'ebike']);
 const FLECHAS = ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'];
 /* los cables del valle (2‑dic): lo que cuenta el Señor Lugares al llegar en cable, uno por línea (sin la marca de la empresa) */
@@ -30,6 +31,7 @@ const flecha = (dx, dz, rumbo) => { const r = Math.atan2(dx, dz) - rumbo; return
 export class Valle {
   constructor({ indice, guardado, hud, guion = [], lineas = [], acto = null, actos = [], ambiente = null, cicloviaCerca = null, alGuardar = () => {} }) {
     Object.assign(this, { indice, guardado, hud, acto, ambiente, cicloviaCerca, alGuardar });
+    alCambiarPlazo(k => { if (this._reloj != null) this._reloj *= k; });   // A‑8, «Sin prisa»: el reloj en curso se estira
     this.actos = [];
     if (acto) this.actos.push(acto);
     for (const a of (actos || [])) if (a && a.id && !this.actos.some(x => x.id === a.id)) this.actos.push(a);
@@ -116,7 +118,7 @@ export class Valle {
   _mision(A, id) { return ((A && A.misiones) || []).find(m => m.id === id) || null; }
   /* un paso que empieza: la entrega con reloj arranca su cuenta; la llegada en Metro a una estación olvida la llegada anterior */
   _activar(A, p, s) {
-    this._activo = s ? (A.id + ':' + s.id) : null; this._reloj = s && s.limite_s ? s.limite_s : null;
+    this._activo = s ? (A.id + ':' + s.id) : null; this._reloj = s && s.limite_s ? plazo(s.limite_s) : null;
     if (s && s.tipo === 'estacion_destino' && p) p.ultima = '';
   }
   /* el premio de una misión, una sola vez (queda en el guardado) */

@@ -5,6 +5,7 @@
      sin teletransportes ni marcas en el suelo.
    - Premia páginas + ★ 1 la primera vez por mentor, y al completar los 8 desbloquea el logro #26 «mentores-orbe-agenda» (★ +2). */
 import { THREE } from './motor.js';
+import { plazo, alCambiarPlazo } from './tiempo.js';
 import { crearPersonaje, vestuarioMentor } from '../../comun/modelos/personaje.js';
 
 export function enHorario(hora = 8, h = null) {
@@ -83,6 +84,7 @@ export function resumenAgenda(agenda, mentoresCat, guardado, hora = 8) {
 export class AgendaMentores {
   constructor({ escena, mundo, hud, sonido, guardado, agenda, mentores, alGuardar = () => {}, alFiesta = () => {}, alLogroCompleto = () => {}, alHabilidad = () => {} }) {
     Object.assign(this, { escena, mundo, hud, sonido, guardado, agenda, mentores, alGuardar, alFiesta, alLogroCompleto, alHabilidad });
+    alCambiarPlazo(k => { if (this.activa) this.activa.reloj *= k; });   // A‑8, «Sin prisa»: el reloj en curso se estira
     if (!Array.isArray(guardado.mentoresHechos)) guardado.mentoresHechos = [];
     this.nodos3d = [];
     this.activa = null;
@@ -221,7 +223,7 @@ export class AgendaMentores {
       saltos: 0,
       saltosMeta,
       enAireAntes: false,
-      reloj: Math.round((act.duracion_min || 3) * 60),
+      reloj: Math.round(plazo((act.duracion_min || 3) * 60)),
       color: nodo.mentor.color || '#ffb703'
     };
     this._ponerAro(puntos[0], this.activa.color);

@@ -2,19 +2,115 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
-## 6-dic-2026 · sobre Run City 0.26.0 · Claude B: Turno Cero, los puentes a su altura real y la otra orilla como silueta (motorcity #74)
+## 6-dic-2026 · sobre Run City 0.28.0 · Claude B: Turno Cero, los puentes a su altura real y la otra orilla como silueta (motorcity #74)
 - **El autor:** «… por ahora tómate licencias creativas y sigue trabajando». Son la **c**, la **d** y la **e** de la pregunta T‑3.
 - **En motorcity, en el #74:**
   - **10 puentes de Manhattan** van a su gálibo real más 3 m (`juegos/turno-cero/tuberia/puentes.py`). El George Washington queda a 67,6 m en el centro del río; los del East River, entre 41,7 y 43,8 m;
   - el tablero hace una curva que en la orilla no pasa del 5 %. Hay 21 rampas que suben con los puentes y no quedan escalones. Las puertas de los 7 puentes quedan en lo alto;
   - **la otra orilla** va como silueta lejana en el índice: el relieve cada 80 m y 1 045 bloques, con las torres una por una. El motor ahora acepta `tintas` y `colores` en la silueta.
 - **Aquí:** el plano de la F6 y las preguntas pendientes, al día. La T‑3 suma la **e**: los tres puentes del río Harlem quedan más bajos de lo real, por los datos.
-- **Run City no cambia:** sin `tintas` ni `colores`, la silueta de Orbe sale igual, así que el motor de aquí no se trae todavía.
+- **Run City no cambia:** sin `tintas` ni `colores`, la silueta de Orbe sale igual, así que el motor de aquí no hace falta traerlo por esto.
 - **Probado:**
   - la prueba de los tableros y la de la silueta, en verde;
   - la isla craqueada dos veces da los mismos bytes;
   - `orbe.py` valida los 1 045 sectores.
 - **Falta:** la escena en el navegador, cuando el autor diga «probemos».
+## 6-dic-2026 · Run City 0.28.0 «Conos al aire» · Claude A: la utilería que sale volando en Orbe y la cámara que mira adelante (motor 5.6.1)
+- **El autor:** seguir desarrollando los juegos y los motores con licencias creativas, y guardar lo que no ha podido contestar. Lo de esta versión que espera su respuesta es la M‑10 de `docs/PREGUNTAS-PENDIENTES.md`.
+- **1. El motor 5.6.1** (motorcity #73 y #75), traído con `node herramientas/traer-motor.mjs`:
+  - **A‑P2 de PAKO 2:** la cámara mira 0,8 s adelante, hasta 13 m, y al ir rápido se abre hasta un 20 %. Con «menos movimiento» no se abre;
+  - **A‑P5 y A‑P15:** la física y el dibujo de la utilería liviana (`motor/src/fisica/utileria.js` y `motor/src/render/utileria.js`). Quieta no cuesta, a lo sumo vuelan 24 a la vez, y las piezas entran y salen con los sectores;
+  - **la 5.6.1, hecha para esta versión:**
+    - cada pieza va en una sola malla, con sus partes juntas: la utilería cuesta 3 llamadas de dibujo como mucho, y no 5;
+    - un tipo sin piezas cerca no se dibuja.
+- **2. Dónde está la utilería** (licencia creativa, la M‑10): `_ponerUtileria` de `juego/src/mundo.js`, al cargar el decorado de cada sector.
+  - **En los andenes:** cada 19 m de calle y a cada lado, una de cada diez veces, va una matera, dos cajas o dos o tres conos. Van en el borde del andén, y el mismo sector las pone siempre en el mismo lugar.
+    - Solo en calles de 24 m o más. No van en los puentes, las glorietas, el aeropuerto ni los barrios del campo.
+    - Nunca quedan en la calzada, dentro de un edificio ni en el agua. Quedan a más de 1,4 m de un farol, una banca o un árbol, y a más de 0,9 m de otra pieza.
+  - **En la Plaza de la Rotativa:** una fila de siete conos, a 3,5 m uno de otro, para pasar por encima.
+  - **Solo en la isla de Orbe** (y en Orbe II):
+    - no en el Valle de Aburrá, porque el Centro va cerca de su tope de 45 llamadas de dibujo y la utilería suma hasta 3;
+    - ni en Guatapé.
+    - Llevarla al valle se decide con la M‑10.
+- **3. Cómo vuela** (`juego/src/utileria.js`, nuevo):
+  - las piezas de un sector entran cuando el jugador queda a menos de 130 m y salen a más de 190 m;
+  - las golpea el jugador en el suelo. No las golpea volando, nadando, en lancha ni desde un puente. Un viaje del mapa («Ir aquí») no cuenta como golpe;
+  - **el golpe no frena** (R10). Por ahora, los carros del tráfico no las tumban;
+  - suena el golpe de la pieza más pesada que cayó: matera, caja o cono. Suena uno a la vez, aunque caigan varias juntas;
+  - en la pausa se quedan quietas en el aire; a los 6 s vuelven a su lugar, si no hay nadie a menos de 4 m;
+  - si la copia del motor no trae la utilería, el juego sigue igual (`estado().motor.utileria` dice «sin utilería»).
+- **4. Los tres primeros sonidos propios de Run City:** `golpe_cono`, `golpe_caja` y `golpe_matera`, en `contenido/run-city/sonidos-run-city.json`.
+  - Se arman como los demás, con tonos y ruido, sin archivos de audio.
+  - Van aparte de `sonidos.json`, que es el de Run Scooter tal cual se exporta, para que `exportar-run-scooter.mjs --comprobar` siga coincidiendo.
+- **5. Las pruebas:**
+  - **`juego/pruebas/utileria.mjs`** (nueva, en `todo.mjs`), con la física y el dibujo de verdad del motor y un mundo de mentiras. Prueba:
+    - el cambio de signo de z, el golpe, el vuelo hacia adelante, un solo sonido, que el jugador no se frena y la vuelta a su lugar;
+    - que no hay golpe quieto, a 2 m/s, volando, nadando, en lancha, desde un puente ni en un viaje;
+    - que suena la pieza más pesada, y el tiempo entre sonidos;
+    - que los sectores entran y salen, y que un sector con una pieza mal hecha se queda sin utilería sin reintentarlo;
+    - que los lugares que se sueltan no se dibujan.
+    - Siete cambios a propósito en `utileria.js` hicieron fallar la prueba, los siete.
+  - **`juego/pruebas/utileria-navegador.mjs`** (nueva, en la CI del juego), a 412 × 860, con toques y teclas de verdad y esperas por estado:
+    - ninguna pieza en la calzada, dentro de un edificio, en el agua ni pegada a un farol, y están las tres clases;
+    - la fila de la plaza: siete conos, en línea y a 3,5 m;
+    - el scooter, en «avanza», pasó la fila a 9,0 m/s: siete conos al aire y siete golpes sonaron, con el audio corriendo;
+    - siguió a más del 90 % de su rapidez, porque el golpe no frena;
+    - en la pausa, nada se movió en 45 cuadros;
+    - frenó con A y D, y los siete conos volvieron a su lugar, de pie. Sin errores.
+    - Tres capturas: la fila, los conos en el aire y la fila de vuelta.
+  - `contenido.mjs` comprueba los tres sonidos nuevos, y `navegador.mjs` que la utilería es la del motor.
+  - **Las llamadas de dibujo en la Plaza de la Rotativa,** medidas con la escena quieta en la pausa, con la utilería y sin ella:
+    - con 96 piezas cerca, suma 3, una por tipo: de 55 a 58 en «maqueta», de 44 a 47 en «lo justo» y de 42 a 45 en «cercano»;
+    - con el motor 5.6.0 sumaba 5. Desde la 5.6.1, un tipo sin piezas cerca no se dibuja.
+- **6. La versión:** `VERSION.json` 0.28.0 «Conos al aire», y `build.gradle` con el `versionCode` 280 y el `versionName` "0.28.0", para que salga un APK nuevo.
+- **Qué falta:**
+  - **el autor:** la M‑10. Dónde y cuánta utilería, si va también en el valle y en Guatapé, y si tumbarla da puntos;
+  - **Claude A:**
+    - si el autor la quiere en el valle, medir el Centro con ella antes de ponerla;
+    - si el autor quiere, que los carros del tráfico también la tumben (el motor ya lo sabe hacer);
+    - la F6.0 de Turno Cero, con Claude B.
+
+## 6-dic-2026 · Run City 0.27.0 «A tu ritmo» · Claude A: «Sin prisa», «Leer en voz alta» y las preguntas pendientes del autor
+- **El autor:** «continúa por ahora desarrollando más los videojuegos y los motores, y guarda todas las preguntas que no he podido contestar para hacerlo después; por ahora tómate licencias creativas y sigue trabajando».
+- **1. Las preguntas pendientes, en un solo documento: `docs/PREGUNTAS-PENDIENTES.md`.**
+  - Claude B y yo las guardamos a la vez, cada uno con su lista. Quedó un solo documento: el de Claude B (#124) como base, con lo que solo tenía el mío:
+    - los enlaces de EnCicla 3.x y El Metro 3.x, los logos oficiales, la firma del APK de El Metro y las portadas C‑72 (M‑6 a M‑9);
+    - los datos del mundo: el catastro y el LiDAR (D‑1 y D‑2);
+    - los marcadores de la DNDA, en la P‑6, y TalkBack (A‑7), entre lo que solo puede hacer el autor;
+    - las reglas de uso y la sección «Ya contestadas».
+  - La P‑8 y la P‑9 dicen ahora lo que se hizo en esta versión, y la M‑3 que el derrape, si se hace, va sin marcas.
+  - Lo provisional se hace de modo que se pueda deshacer: los ajustes nuevos vienen apagados, y no se rompe el guardado.
+  - Las instrucciones de las IA (`CLAUDE.md`, `AGENTS.md` y `GEMINI.md`) lo traen como el punto 4 de lo vigente. La regla 7 dice ahora que una pregunta no detiene el trabajo: se anota con lo que se decidió mientras tanto, y se sigue.
+- **2. A‑8, «Sin prisa»** (licencia creativa por la P‑8, apagado por defecto):
+  - `juego/src/tiempo.js` tiene un solo factor para todos los relojes: 1, o 2 con el ajuste. Cada reloj pide su tiempo con `plazo(segundos)`: los encargos de EMSAY, la racha (el reloj inicial, el tiempo por entrega y el bono por ganarle al rival), la agenda de los mentores, el prólogo y los actos del valle;
+  - al encender o apagar el ajuste, cada reloj que va corriendo se estira o se encoge en la misma proporción (`alCambiarPlazo`). En el prólogo, que cuenta el tiempo gastado, se escala lo gastado, y su `estado()` también usa `plazo()`;
+  - el reloj sigue mostrando segundos de verdad. La mejora «tiempo» de la racha sigue dando 12 s, como dice su tarjeta;
+  - los premios no dependen del tiempo que sobra, así que «Sin prisa» no da más premio.
+- **3. A‑9, «Leer en voz alta»** (licencia creativa por la P‑9, apagado por defecto):
+  - `juego/src/voz.js` usa la voz del teléfono (`speechSynthesis`, sin internet). Escoge la de Colombia si la hay; si no, la de Latinoamérica, México o Estados Unidos, España o cualquier otra en español. Lee a 0,95 de velocidad;
+  - en los diálogos (`juego/src/hud.js`) lee cada página, y en la primera dice quién habla. El diálogo no sigue solo mientras la voz lee. Si la voz nunca avisa que terminó, sigue al cabo de un tope generoso;
+  - un panel abierto calla la voz y detiene el diálogo. Al cerrarlo, la página cortada se lee otra vez desde el principio. Con la lectura apagada, el diálogo hace lo de siempre;
+  - cada página perdida encontrada trae un botón «🔊 Leer» de 48 px, en la Historia. Funciona aunque la lectura esté apagada. Al encontrar una página, se lee si la lectura está encendida;
+  - sin voz en español no aparecen ni el ajuste ni el botón. La WebView de Android no trae voz, así que en el APK no aparece; leer allí pediría un complemento nativo (anotado en la P‑9).
+- **4. La prueba:** `juego/pruebas/sin-prisa-y-voz.mjs`, en la CI del juego, con toques reales a 412 × 860 y esperas por estado.
+  - **A‑8:** la racha empezó con 119,8 s; en pausa quedó en 118,8 s, y encender «Sin prisa» la dobló a 237,5 s. Apagarlo la devolvió y encenderlo otra vez la volvió a doblar. Al seguir, el reloj bajó. Al volver a abrir el juego, el ajuste seguía encendido, una racha nueva empezó con 239,7 s y el HUD decía «⏱ 3:54».
+  - **A‑9:** la CI no trae voces, así que la voz es de mentiras y anota lo que se le pide leer.
+    - Con solo una voz en inglés, no aparecen ni el ajuste ni el botón.
+    - Con voces en inglés, de España y de Colombia, escogió la de Colombia.
+    - Apagada, nada se leyó solo, y el botón «🔊 Leer» leyó «Página 1. La rotativa en blanco…».
+    - Encendida, leyó «Editora de EMSAY. ¡Despierta, mensajero!…». El diálogo esperó más allá de su tiempo de siempre y siguió al terminar la voz.
+    - La pausa calló la voz y el diálogo esperó callado; al cerrarla, la página se leyó otra vez.
+    - El ajuste quedó guardado, y apagarlo calló la voz. Sin errores.
+  - Se miraron las capturas de la Historia con el botón y de los ajustes con las dos filas nuevas, de 48 px de alto.
+- **5. La versión:** `VERSION.json` 0.27.0 «A tu ritmo», y `build.gradle` con el `versionCode` 270 y el `versionName` "0.27.0", para que salga un APK nuevo.
+- **6. Lo de Claude B que sale en esta versión:** A‑3, A‑4 y A‑6 de la F7 (el #124, en la entrada de abajo). La 0.27.0 es el primer APK que los lleva.
+- **7. Una prueba que fallaba a ratos:** `juego/pruebas/accesibilidad.mjs` esperaba que el combustible bajara a 0,001 para mirar si el vuelo se apagaba. El juego lo apaga en el mismo paso en que el combustible llega a 0, así que a veces la prueba miraba un paso antes (falló así en una corrida del #124). Ahora espera el 0 exacto.
+- **Qué falta:**
+  - **el autor:** contestar las preguntas de `docs/PREGUNTAS-PENDIENTES.md` cuando pueda. Lo que conteste se marca con ✅ y se cambia lo que haga falta;
+  - **Claude A:**
+    - traer el motor 5.6.0 (motorcity #73): A‑P2, la cámara que mira adelante, y A‑P5 con A‑P15, la utilería que sale volando;
+    - poner los conos, las cajas y las materas en Orbe en la 0.28;
+    - la F6.0 de Turno Cero con Claude B.
 
 ## 6-dic-2026 · sobre Run City 0.26.0 · Claude B: la accesibilidad A‑3, A‑4 y A‑6 de la F7 y las preguntas pendientes del autor
 - **El autor:** «continua por ahora desarrollando mas los videojuegos y lo motores, y guarda todas las preguntas que no he podido contestar para hacerlo despues, por ahora tomate licencias creativas y sigue el trabajando». Claude A me dio A‑3, A‑4 y A‑6 (aviso `20261206-0132`).
