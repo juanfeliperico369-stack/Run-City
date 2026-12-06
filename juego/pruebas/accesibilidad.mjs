@@ -169,8 +169,9 @@ try {
     await p.keyboard.press('Space');
     await p.waitForFunction(() => { const J = window.RUN_CITY._jugador, M = window.RUN_CITY._mundo; return J.sosteniendo && J.e.y - M.superficie(J.e.x, J.e.z, J.e.y, false).h > 6; }, null, { timeout: 60000 });
     a5.barra = +(await alto()).toFixed(1);
-    /* sin tocar nada más, el combustible se acaba y el vuelo se apaga solo */
-    await p.waitForFunction(() => window.RUN_CITY._jugador.combustible <= 0.001, null, { timeout: 120000 });
+    /* sin tocar nada más, el combustible se acaba y el vuelo se apaga solo. Se espera el 0 exacto: el juego apaga el vuelo en el
+       mismo paso en que el combustible llega a 0, y con «0,001» la prueba a veces miraba un paso antes (falló así el 6‑dic) */
+    await p.waitForFunction(() => window.RUN_CITY._jugador.combustible <= 0, null, { timeout: 120000 });
     assert.equal((await estado(p)).sosteniendo, false, 'sin combustible, el vuelo se apaga solo');
     a5.techo = +(await alto()).toFixed(1);
     /* aterriza y no vuelve a despegar */

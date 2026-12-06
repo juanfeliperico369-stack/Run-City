@@ -7,6 +7,7 @@
    (limite_s) cuentan solo mientras no hay diálogo; si el tiempo se acaba, el paso vuelve a empezar, sin castigo.
    El avance se guarda (runcity.v1). Al final llega la noticia de la sede en el valle y el viaje a Rionegro
    (la escena del vuelo; la bajada por Las Palmas es la F3). En Orbe solo se ganan páginas (R5 y § 7). */
+import { plazo, alCambiarPlazo } from './tiempo.js';
 const FLECHAS = ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'];
 
 export class Prologo {
@@ -19,6 +20,7 @@ export class Prologo {
     this.dichas = new Set();
     if (!guardado.prologo) guardado.prologo = { mision: 0, paso: 0, contador: 0, terminado: false };
     this.p = guardado.prologo;
+    alCambiarPlazo(k => { if (this.p && this.p.t) this.p.t *= k; });   // A‑8, «Sin prisa»: lo que lleva se escala con el límite
   }
   get mision() { return this.prologo.misiones[this.p.mision] || null; }
   get paso() { const m = this.mision; return m ? m.pasos[this.p.paso] : null; }
@@ -64,8 +66,9 @@ export class Prologo {
     let dist = null, flecha = '', reloj = null;
     if (s.limite_s) {
       if (!this.hud.dialogoActivo) this.p.t = (this.p.t || 0) + dt;
-      reloj = Math.max(0, s.limite_s - (this.p.t || 0));
-      if (reloj <= 0) { this.p.t = 0; sonido.tocar('crash'); this.hud.avisar('Se acabó el tiempo: el reloj vuelve a empezar'); reloj = s.limite_s; }
+      const limite = plazo(s.limite_s);
+      reloj = Math.max(0, limite - (this.p.t || 0));
+      if (reloj <= 0) { this.p.t = 0; sonido.tocar('crash'); this.hud.avisar('Se acabó el tiempo: el reloj vuelve a empezar'); reloj = limite; }
     }
     if (s.destino) {
       const dx = s.destino[0] - pos.x, dz = s.destino[1] - pos.z; dist = Math.hypot(dx, dz);
@@ -78,5 +81,5 @@ export class Prologo {
     const v = this.prologo.viaje;
     this.hud.abrirPanel(v.titulo, v.escenas.map(t => `<p class="pagina-texto">${t}</p>`).join('') + `<p class="d">Sigue: ${v.sigue}. Mientras tanto, Orbe queda libre para recorrer.</p>`);
   }
-  estado() { const m = this.mision, s = this.paso; return { mision: m ? m.id : null, nombre: m ? this.nombre(m) : null, paso: this.p.paso, contador: this.p.contador, terminado: !!this.p.terminado, reloj: s && s.limite_s ? Math.max(0, s.limite_s - (this.p.t || 0)) : null }; }
+  estado() { const m = this.mision, s = this.paso; return { mision: m ? m.id : null, nombre: m ? this.nombre(m) : null, paso: this.p.paso, contador: this.p.contador, terminado: !!this.p.terminado, reloj: s && s.limite_s ? Math.max(0, plazo(s.limite_s) - (this.p.t || 0)) : null }; }
 }
