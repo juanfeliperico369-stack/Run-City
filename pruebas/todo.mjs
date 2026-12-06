@@ -35,6 +35,7 @@ const pasos = [
   /* los cables del valle (2‑dic): las líneas, sus vanos sobre el relieve y el lazo de las cabinas */
   [process.execPath, ['pruebas/cables-valle.mjs']],
   [process.execPath, ['juego/pruebas/acto1.mjs']],
+  [process.execPath, ['pruebas/arte-tienda.mjs']],
 ];
 for (const [comando, args] of pasos) {
   const resultado = spawnSync(comando, args, { cwd, stdio: 'inherit' });
