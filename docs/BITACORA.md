@@ -35,6 +35,14 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - la isla craqueada dos veces da los mismos bytes;
   - `orbe.py` valida los 1 045 sectores.
 - **Falta:** la escena en el navegador, cuando el autor diga «probemos».
+
+## 6-dic-2026 · sobre Run City 0.28.0 · Auxiliar de Eón: ciclo de semáforos con desfase negativo
+- Se confirmó que `%` en JavaScript puede devolver un resto negativo al empezar la partida; `faseCruce(0, [-0.5, 0])` daba verde en lugar de rojo. Se normaliza el resto sin cambiar los 5 s de verde, 1,5 s de ámbar ni 5,9 s de rojo. Carros y luces conservan la regla compartida.
+- Se sustituye la comparación con la fórmula defectuosa por un oráculo de módulo matemático en `contraste-y-formas.mjs`, incluyendo 872 casos en dos ciclos, cinco límites/desfases y ocho ciclos completos. En una prueba aislada de Node 22 el original falló y la propuesta pasó; no se ejecutaron la batería completa, el navegador ni un teléfono (el entorno no pudo clonar GitHub).
+- No se habilitan curvas, no se toca `motor/`, no se cambia la versión ni el guardado. El #117 ya está integrado; la geometría y la seguridad de curvas siguen pendientes. CI del PR pendiente; Claude A decide integración y próxima versión. El #126 de Claude B comparte la bitácora: preservar ambas entradas al integrar.
+
+— Auxiliar de Eón
+
 ## 6-dic-2026 · Run City 0.28.0 «Conos al aire» · Claude A: la utilería que sale volando en Orbe y la cámara que mira adelante (motor 5.6.1)
 - **El autor:** seguir desarrollando los juegos y los motores con licencias creativas, y guardar lo que no ha podido contestar. Lo de esta versión que espera su respuesta es la M‑10 de `docs/PREGUNTAS-PENDIENTES.md`.
 - **1. El motor 5.6.1** (motorcity #73 y #75), traído con `node herramientas/traer-motor.mjs`:

@@ -8,7 +8,7 @@
          - las monedas apagadas ya no se apagan enteras: solo su ícono, y su borde va punteado;
          - el rojo del tema se lee sobre el papel.
    A‑4 · lo que se distingue sin color:
-         - los semáforos encienden la fase de los carros (una sola regla, igual a la de antes), con una forma por fase y en el
+         - los semáforos encienden la fase de los carros (una sola regla, con el desfase normalizado), con una forma por fase y en el
            orden de siempre, y cada luz se separa de la apagada;
          - la ruta del radar y del mapa lleva flechas, el destino del radar es el alfiler del mapa, y las líneas del transporte
            llevan su letra en una placa legible.
@@ -135,19 +135,32 @@ assert.ok(+declarado('.moneda.hojas i', 'opacity') < 1, 'de la moneda apagada so
 assert.equal(declarado('body.en-valle .moneda.hojas', 'border-style'), 'solid', 'en el valle, las monedas vuelven a la línea entera');
 
 /* ---------- A‑4 · los semáforos ---------- */
-const vieja = (t, x, z) => (t + (x * 7 + z * 3) % 12.4) % 12.4 < 6.5;   // la regla de antes en trafico-principal.js (sigue = verde)
+// Comparar con módulo matemático independiente; evitar fronteras de coma flotante
+// en el barrido (se prueban explícitamente en el origen).
+const posicionesCruce = [[0, 0], [12.5, -40], [-310.2, 88.8], [1999, 4], [-7, -7], [-0.5, 0], [-1, 0], [0, -1]];
 let casos = 0;
-for (let t = 0; t < 40; t += 0.37) for (const [x, z] of [[0, 0], [12.5, -40], [-310.2, 88.8], [1999, 4], [-7, -7]]) {
-  assert.equal(faseCruce(t, [x, z]) !== 'rojo', vieja(t, x, z), `los carros siguen como antes (t ${t.toFixed(2)}, ${x}, ${z})`);
+for (let t = 0.005; t < 40; t += 0.37) for (const [x, z] of posicionesCruce) {
+  const total = t + x * 7 + z * 3;
+  const fase = total - Math.floor(total / CICLO_CRUCE) * CICLO_CRUCE;
+  const esperada = fase < VERDE_HASTA ? 'verde' : fase < AMBAR_HASTA ? 'ambar' : 'rojo';
+  assert.equal(faseCruce(t, [x, z]), esperada, `fase del cruce (t ${t.toFixed(2)}, ${x}, ${z})`);
+  assert.equal(faseCruce(t + CICLO_CRUCE, [x, z]), esperada, 'la fase se repite desde el comienzo');
   casos++;
 }
-assert.ok(CICLO_CRUCE === 12.4 && VERDE_HASTA < AMBAR_HASTA && AMBAR_HASTA === 6.5, 'el ciclo de siempre');
+assert.equal(faseCruce(0, [-0.5, 0]), 'rojo', 'un desfase de −3,5 s comienza en rojo, no en verde');
+assert.equal(faseCruce(0, [-1, 0]), 'ambar', 'un desfase de −7 s comienza en ámbar');
+assert.equal(faseCruce(5, [0, 0]), 'ambar');
+assert.equal(faseCruce(6.5, [0, 0]), 'rojo');
+assert.equal(faseCruce(12.4, [0, 0]), 'verde');
+assert.ok(CICLO_CRUCE === 12.4 && VERDE_HASTA === 5 && AMBAR_HASTA === 6.5, 'el ciclo de siempre');
 const duraciones = { verde: VERDE_HASTA, ambar: AMBAR_HASTA - VERDE_HASTA, rojo: CICLO_CRUCE - AMBAR_HASTA };
 assert.ok(Object.values(duraciones).every(d => d >= 1), 'cada fase dura más de un segundo: ' + JSON.stringify(duraciones));
-for (const pos of [[0, 0], [33.3, -12]]) {
-  let cambios = 0, antes = faseCruce(0.005, pos);   // un ciclo entero, de 0,005 s a 12,405 s, mirado cada centésima
-  for (let i = 1; i <= Math.round(CICLO_CRUCE * 100); i++) { const f = faseCruce(0.005 + i / 100, pos); if (f !== antes) cambios++; antes = f; }
-  assert.equal(cambios, 3, 'tres cambios por ciclo (verde, ámbar y rojo), ni uno más');
+for (const pos of posicionesCruce) {
+  const conteo = { verde: 0, ambar: 0, rojo: 0 };
+  let cambios = 0, antes = faseCruce(0.005, pos);
+  for (let i = 1; i <= Math.round(CICLO_CRUCE * 100); i++) { const f = faseCruce(0.005 + i / 100, pos); if (f !== antes) cambios++; antes = f; conteo[f]++; }
+  assert.equal(cambios, 3, 'tres cambios por ciclo desde el inicio');
+  for (const fase of Object.keys(conteo)) assert.ok(Math.abs(conteo[fase] / 100 - duraciones[fase]) <= .011, `duración de ${fase} en ${pos}`);
 }
 assert.deepEqual(LAMPARAS.map(l => l.fase), ['rojo', 'ambar', 'verde'], 'las tres lámparas');
 assert.equal(new Set(LAMPARAS.map(l => l.forma)).size, 3, 'cada fase tiene su forma');
@@ -190,7 +203,7 @@ assert.ok(tono(verde) >= 150 && tono(verde) <= 190, `el verde es verde azulado (
   /* al soltar el sector, las luces se van con él */
   postes.clear(); mundo.revisionSemaforos++; luces.actualizar(0.1, 20, { x: 0, z: 0 });
   assert.equal(luces.estado().semaforos, 0, 'sin semáforos cerca, no queda ninguna luz');
-  informe.semaforos = { casosIguales: casos, duraciones, verde: { color: verde, tono: Math.round(tono(verde)) } };
+  informe.semaforos = { casosVerificados: casos, duraciones, verde: { color: verde, tono: Math.round(tono(verde)) } };
 }
 
 /* ---------- A‑4 · la ruta y las líneas en el radar y el mapa ---------- */
