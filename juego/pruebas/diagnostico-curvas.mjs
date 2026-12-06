@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {solapaHuella,ensayarTramo,ensayarIndependientes,muestraSuave,ensayarSuavizado,perfilDinamico} from '../../herramientas/ensayar-separacion-curvas.mjs';
+import {solapaHuella,ensayarTramo,ensayarIndependientes,muestraSuave,ensayarSuavizado,perfilDinamico,splineCarril,muestraSpline,evaluarSpline} from '../../herramientas/ensayar-separacion-curvas.mjs';
 import {fileURLToPath} from 'node:url';
 import {prepararTrayectoriaVial} from '../../motor/src/fisica/trayectoria-vial.js';
 import {distanciaSegmento,huellaFuera,triangulosCinta,dentroCinta,huellaFueraCinta,distanciasCinta,errorAlturaFinal,compararHuella} from '../../herramientas/diagnosticar-curvas.mjs';
@@ -126,3 +126,20 @@ const pc=perfilDinamico({...cDinamico,trayectoria:gGiro},1,{paso:.05});
 assert.ok(pc.k>0&&pc.minVcurva<8.33&&pc.maxLat<=2.5+1e-8);
 assert.throws(()=>perfilDinamico(cDinamico,1,{paso:0}),RangeError);
 console.log('✓ Perfil cinemático: arco, curvatura, límites y argumentos');
+
+const splRecta=splineCarril(cDinamico,4);
+for(const s of [0,1,4,12.25,40]){
+  const q=muestraSpline(splRecta,s);
+  assert.ok(Math.abs(q.x-s)<1e-8&&Math.abs(q.z)<1e-8&&q.k<1e-8);
+  assert.ok(Math.abs(q.speed-1)<1e-8);
+}
+const splGiro=splineCarril({...cDinamico,trayectoria:gGiro},4);
+for(let i=1;i<splGiro.n;i++){
+  const s=i*splGiro.h,a=muestraSpline(splGiro,s-1e-6),b=muestraSpline(splGiro,s+1e-6);
+  for(const key of ['x','z','dx','dz','ddx','ddz'])assert.ok(Math.abs(a[key]-b[key])<1e-4,'Continuidad C2 '+key);
+}
+const eSpline=evaluarSpline(tramoEnsayo,4,1,1,.1);
+assert.equal(eSpline.fuera,0);assert.equal(eSpline.solapes,0);assert.equal(eSpline.reserva,0);
+assert.throws(()=>splineCarril(cDinamico,0),RangeError);
+assert.throws(()=>muestraSpline(splRecta,41),RangeError);
+console.log('✓ Spline: recta, continuidad C2, huella y argumentos');

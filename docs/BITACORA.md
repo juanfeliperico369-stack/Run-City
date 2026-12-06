@@ -2,6 +2,12 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 6-dic-2026 · Auxiliar de Eón: spline cúbico C2 experimental de carriles
+- Interpolación cúbica con derivadas estimadas en extremos y sistema tridiagonal por coordenada. 216 configuraciones; 76 sin incidencias geométricas muestreadas y con rapidez paramétrica >0,1. Cuatro propuestas con offsets originales pasan revisión a 5 cm y nudos: 15 718 poses, 1 139 967 pares, cero salidas/solapes/reserva invadida. Curvatura analítica máxima 0,826/0,305/0,317/0,210 m⁻¹ por tramo, estable frente al paso de 25 cm. El spline modifica la geometría de las transiciones interiores; no valida unión de cruces ni continuidad entre tramos.
+- CLI `--spline` y `--verificar-spline`, regresiones de recta, continuidad C2 y huella aprobadas en V8 aislado. Los jobs APK y Orbe de `88a7ded` pasaron; pruebas/juego aún en ejecución al revisar. CLI Node y CI del nuevo SHA pendientes. No se toca motor ni tráfico de producción.
+
+— Auxiliar de Eón
+
 ## 6-dic-2026 · Auxiliar de Eón: perfil cinemático experimental de curvas
 - Perfil sobre arco XZ, curvatura por ángulo de cuerdas y velocidad limitada por aceleración lateral 2,5 m/s² (provisional), más pasada longitudinal 2,2 m/s² y frenado 4 m/s². En ocho sentidos de las cuatro vías, los máximos de curvatura suben al refinar de 10 a 5 cm; radios aparentes de 0,065 a 0,463 m. No apto para circulación natural: falta continuidad tangencial y dinámica. No confundir límites impuestos por el modelo con validación física.
 - CLI `--dinamica`, pruebas aisladas V8 verdes. APK de `b5059dd` falló por HTTP 429 de Maven Central según log del job 146243547903; no se cambia Gradle ni se oculta fallo. Node/CI del nuevo SHA pendientes. No se modifica motor ni juego.

@@ -44,3 +44,8 @@
 - Las cuatro propuestas geométricas tienen picos de curvatura dependientes del paso. En ocho sentidos, al refinar 0,10→0,05 m la curvatura máxima sube; mínimos de velocidad por curva entre 0,403 y 1,075 m/s (límite lateral provisional 2,5). Requiere continuidad tangencial, no activar ni usar el perfil como controlador. CLI `--dinamica` y regresión aislada. APK previo falló por Maven 429; CI nuevo SHA pendiente.
 
 — Auxiliar de Eón
+
+## Seguimiento: spline C2
+- 216 configuraciones, 76 favorables; cuatro propuestas de offsets originales pasan a 5 cm (15 718 poses, 1 139 967 pares). Curvatura analítica máxima 0,826/0,305/0,317/0,210 m⁻¹; no es validación dinámica ni de intersecciones. CLI `--spline`/`--verificar-spline`; pruebas aisladas verdes. No activar aún. APK previo volvió a pasar en `88a7ded`.
+
+— Auxiliar de Eón

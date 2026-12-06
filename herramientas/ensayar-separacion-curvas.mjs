@@ -150,15 +150,70 @@ export function perfilDinamico(c,r,{paso=.1,maxV=8.33,lat=2.5,ac=2.2,fr=4}={}){
   }
   return {n:n+1,arco:L.at(-1),k,estacionK:c.largo*indiceK/n,radio:k?1/k:null,minVcurva,tiempo,maxA,maxF,maxLat};
 }
+// Spline cúbico sujeto a derivadas unilaterales estimadas en extremos.
+// Resuelve el sistema tridiagonal de segundas derivadas para x,z.
+// C2 en la estación, salvo posibles singularidades de la curva geométrica
+// si se anula la primera derivada: esas configuraciones se descartan.
+export function splineCarril(c,paso){
+  if(!Number.isFinite(paso)||paso<=0||!Number.isFinite(c.largo)||c.largo<=0||Math.ceil(c.largo/paso)>50000)throw RangeError('Spline inválido');
+  const n=Math.max(2,Math.ceil(c.largo/paso)),h=c.largo/n,p=Array.from({length:n+1},(_,i)=>muestraVial(c,Math.min(c.largo,i*h)));
+  const eps=Math.min(.001,h/10),p0=muestraVial(c,eps),pn=muestraVial(c,c.largo-eps);
+  const solve=key=>{
+    const y=p.map(q=>q[key]),a=Array(n+1).fill(1),b=Array(n+1).fill(4),d=Array(n+1).fill(1),v=Array(n+1).fill(0);
+    a[0]=0;b[0]=2;b[n]=2;d[n]=0;
+    v[0]=6*((y[1]-y[0])/h-(p0[key]-y[0])/eps)/h;
+    v[n]=6*((y[n]-pn[key])/eps-(y[n]-y[n-1])/h)/h;
+    for(let i=1;i<n;i++)v[i]=6*(y[i+1]-2*y[i]+y[i-1])/(h*h);
+    for(let i=1;i<=n;i++){const f=a[i]/b[i-1];b[i]-=f*d[i-1];v[i]-=f*v[i-1];}
+    const m=Array(n+1);m[n]=v[n]/b[n];for(let i=n-1;i>=0;i--)m[i]=(v[i]-d[i]*m[i+1])/b[i];
+    return {y,m};
+  };
+  return {n,h,largo:c.largo,x:solve('x'),z:solve('z')};
+}
+export function muestraSpline(g,s){
+  if(!Number.isFinite(s)||s<0||s>g.largo)throw RangeError('Estación inválida');
+  const i=Math.min(g.n-1,Math.floor(s/g.h)),u=(s-i*g.h)/g.h,v=1-u,h=g.h;
+  const calc=({y,m})=>({p:v*y[i]+u*y[i+1]+((v*v*v-v)*m[i]+(u*u*u-u)*m[i+1])*h*h/6,d:(y[i+1]-y[i])/h+((-3*v*v+1)*m[i]+(3*u*u-1)*m[i+1])*h/6,dd:v*m[i]+u*m[i+1]});
+  const x=calc(g.x),z=calc(g.z),speed=Math.hypot(x.d,z.d),k=speed>1e-12?Math.abs(x.d*z.dd-z.d*x.dd)/speed**3:Infinity;
+  return {x:x.p,z:z.p,rumbo:Math.atan2(x.d,z.d),k,speed,dx:x.d,dz:z.d,ddx:x.dd,ddz:z.dd};
+}
+export function evaluarSpline(t,step,a,b,delta=.25){
+  const g=prepararTrayectoriaVial(t.puntos),tri=triangulosCinta(t.puntos,t.calzada_m),tr=Math.min(10,g.largo*.2);
+  if(g.largo<35||![step,a,b,delta].every(v=>Number.isFinite(v)&&v>0)||Math.ceil(g.largo/delta)>50000)throw RangeError('Ensayo spline inválido');
+  const preparar=(sentido,factor)=>{
+    const c={trayectoria:g,largo:g.largo,sentido,offset_m:-sentido*t.calzada_m/4*factor,transicion_m:tr,y0:0,y1:0,nivel:0},sp=splineCarril(c,step);
+    const n=Math.ceil(g.largo/delta),poses=[],all=[];
+    for(let i=0;i<=n;i++){const s=g.largo*i/n,u=sentido===1?s:g.largo-s,q=muestraSpline(sp,s);all.push(q);if(u>=2.5&&u<=g.largo-2.5)poses.push([u,q]);}
+    // Los nudos también se evalúan. Los recuentos incluyen las repeticiones
+    // si una estación uniforme coincide exactamente con un nudo.
+    for(let i=1;i<sp.n;i++){const s=i*sp.h,u=sentido===1?s:g.largo-s,q=muestraSpline(sp,s);all.push(q);if(u>=2.5&&u<=g.largo-2.5)poses.push([u,q]);}
+    let k=0,minSpeed=Infinity;
+    for(const q of all){k=Math.max(k,q.k);minSpeed=Math.min(minSpeed,q.speed);}
+    return {n:poses.length,k,minSpeed,fuera:poses.filter(([,q])=>huellaFueraCinta(q,tri)).length,poses:poses.filter(([u])=>u>=tr&&u<=g.largo-tr).map(([,q])=>q)};
+  };
+  const p=preparar(1,a),q=preparar(-1,b);let solapes=0,reserva=0,pares=0;
+  for(const x of p.poses)for(const y of q.poses){if(Math.hypot(x.x-y.x,x.z-y.z)>5.5)continue;pares++;if(solapaHuella(x,y))solapes++;if(solapaHuella(x,y,.3))reserva++;}
+  return {step,a,b,n:p.n+q.n,fuera:p.fuera+q.fuera,solapes,reserva,pares,k:Math.max(p.k,q.k),minSpeed:Math.min(p.minSpeed,q.minSpeed)};
+}
 function ejecutar(){
   const args=process.argv.slice(2);
-  if(args.length&&(args.length!==1||!['--independientes','--suavizado','--verificar-suavizado','--dinamica'].includes(args[0])))throw Error('Uso: node herramientas/ensayar-separacion-curvas.mjs [--independientes|--suavizado|--verificar-suavizado|--dinamica]');
+  if(args.length&&(args.length!==1||!['--independientes','--suavizado','--verificar-suavizado','--dinamica','--spline','--verificar-spline'].includes(args[0])))throw Error('Uso: node herramientas/ensayar-separacion-curvas.mjs [--independientes|--suavizado|--verificar-suavizado|--dinamica|--spline|--verificar-spline]');
   const targets=[['V57_102','v2juzb83ly'],['V57_103','v2jzzkt20r'],['V71_62','v35xs8fe78'],['V72_61','v37cyc60y1']];
   const base=fileURLToPath(new URL('../mundo/valle/ciudad/',import.meta.url));
   for(const [sector,id] of targets){
     const s=decodificar(JSON.parse(fs.readFileSync(path.join(base,sector+'.json'),'utf8')));
     const t=s.tramos.find(t=>t.id===id);
     if(!t)throw Error('Tramo no disponible: '+id);
+    if(args[0]==='--spline'||args[0]==='--verificar-spline'){
+      const rows=[];
+      if(args[0]==='--verificar-spline'){
+        const paso=({v2juzb83ly:5,v2jzzkt20r:8,v35xs8fe78:6,v37cyc60y1:10})[id];
+        rows.push(evaluarSpline(t,paso,1,1,.05));
+      }else{
+        for(const paso of [.5,1,2,3,4,5,6,8,10])for(const [a,b] of [[1,1],[1.1,1],[1.2,1],[1,1.1],[1,1.2],[1.1,1.1]])rows.push(evaluarSpline(t,paso,a,b));
+      }
+      console.log(JSON.stringify({sector,id,rows}));continue;
+    }
     if(args[0]==='--dinamica'){
       const [a,b,ra,rb]=({v2juzb83ly:[1,1,1,1],v2jzzkt20r:[1.2,1,4,4],v35xs8fe78:[1,1,3,3],v37cyc60y1:[1,1,.5,.5]})[id];
       const g=prepararTrayectoriaVial(t.puntos),tr=Math.min(10,g.largo*.2);

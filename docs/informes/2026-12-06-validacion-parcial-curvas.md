@@ -161,3 +161,29 @@ Sobre las cuatro propuestas finales de `b5059dd902d6b08fc9c6ccdb85e80a6bdab142a5
 | v37cyc60y1 − | 5,715 | 4,982 | 7,112 | 0,141 | 0,593 | 33,66 |
 
 La curvatura máxima aumenta al refinar en los ocho sentidos. Los valores son dependientes del paso y no representan radios físicos estables. La media ponderada con ventana variable no garantiza continuidad de tangente; los giros abruptos requieren una representación con continuidad tangencial y verificación de convergencia, además de repetir las pruebas de huella y separación. No basta reducir velocidad. Se añade CLI `node herramientas/ensayar-separacion-curvas.mjs --dinamica` y regresiones de recta, giro, arco y límites. Se ejecutaron fórmulas equivalentes y las nuevas regresiones puras en V8; CLI Node y CI pendientes. El job APK del commit previo falló por HTTP 429 al descargar dependencias de Maven Central (job 146243547903), sin evidencia de fallo de este algoritmo. No se cambia motor, juego ni versión.
+
+## Spline cúbico C2 experimental
+
+Se interpolan muestras del carril original a estaciones uniformes (separación máxima solicitada), resolviendo un sistema tridiagonal de segundas derivadas por coordenada X/Z con derivadas unilaterales estimadas en extremos. La curva es C2 dentro de cada tramo; no garantiza unión C2 con otro tramo ni regularidad si la derivada se anula. El rumbo y la curvatura se obtienen analíticamente de las derivadas del spline. Se preservan posiciones extremas, no se afirma que toda la transición interior permanezca idéntica. El mapa no cambia. Datos y funciones de `88a7ded8e890cfdd1cc27da9f0abc845f51dabc5` en V8 con archivos en memoria.
+
+Se ensayaron nueve separaciones máximas de nudos (0,5, 1, 2, 3, 4, 5, 6, 8, 10 m) y seis parejas de factores (1/1, 1,1/1, 1,2/1, 1/1,1, 1/1,2, 1,1/1,1), 54 por tramo. Criterios: ninguna incidencia de huella, solape o reserva muestreada y rapidez paramétrica mínima >0,1 (umbral experimental; no es velocidad del coche).
+
+| Tramo | Configuraciones favorables | Nudos máximos propuesta (m) | Factores |
+|---|---:|---:|---|
+| v2juzb83ly | 15/54 | 5 | 1/1 |
+| v2jzzkt20r | 11/54 | 8 | 1/1 |
+| v35xs8fe78 | 5/54 | 6 | 1/1 |
+| v37cyc60y1 | 45/54 | 10 | 1/1 |
+| Total | 76/216 | | |
+
+Se elige una propuesta favorable por tramo con offsets originales y se verifica en estaciones a separación máxima 5 cm y nudos. Los pares se limitan a la región interior, con el mismo prefiltro espacial y reserva rectangular de 30 cm; los recuentos incluyen coincidencias entre nudos y muestras uniformes.
+
+| Tramo | Poses de huella | Pares comparados | Curvatura máx 25 cm (m⁻¹) | Curvatura máx 5 cm (m⁻¹) | Rapidez paramétrica mínima 5 cm |
+|---|---:|---:|---:|---:|---:|
+| v2juzb83ly | 1812 | 100633 | 0,820916 | 0,825619 | 0,562119 |
+| v2jzzkt20r | 2926 | 210374 | 0,305062 | 0,305211 | 0,691693 |
+| v35xs8fe78 | 6512 | 504941 | 0,316902 | 0,316902 | 0,854949 |
+| v37cyc60y1 | 4468 | 324019 | 0,209694 | 0,209694 | 0,784981 |
+| Total | 15718 | 1139967 | | | |
+
+Cero incidencias detectadas de los tres tipos en las propuestas finales. El límite local de velocidad por curvatura con aceleración lateral provisional de 2,5 m/s² equivale a aproximadamente 6,26/10,30/10,11/12,43 km/h, respectivamente; no es un perfil longitudinal ni una medición jugable. La curvatura analítica muestreada es mucho más estable que la estimación por cuerdas del suavizado anterior, sin probar máximos continuos. El mínimo radio aparente del primer tramo sigue siendo pequeño (1,21 m), por lo que falta verificar giro vehicular y factibilidad dinámica. No se evalúan cruces, obstáculos, altura, aceleración combinada o control real. La CLI `--spline` y `--verificar-spline` reproduce los ensayos; regresiones aisladas de recta, continuidad C2 y huella pasaron en V8. Node y CI nuevos pendientes. No activar tráfico ni alterar el motor.
