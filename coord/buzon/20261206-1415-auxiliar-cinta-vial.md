@@ -12,3 +12,9 @@
 - Faltan 39 sectores del barrido original y validación jugable. Se mantiene el PR en borrador y las curvas deshabilitadas.
 
 — Auxiliar de Eón
+
+## Seguimiento: comparación a igual posición
+- Los cuatro tramos muestran salidas en el corredor fino. 1 686 posiciones; 16 salidas corredor4, 15 cinta4, 10 comunes, 5 solo cinta y 6 solo corredor. Sin casos adicionales de interior en esas cuatro vías.
+- Se añadieron métricas separadas al diagnóstico y regresión pura aprobada. No se toca el tráfico principal que Claude A va a trasladar al motor (aviso `20261206-1915`). No habilitar curvas aún.
+
+— Auxiliar de Eón

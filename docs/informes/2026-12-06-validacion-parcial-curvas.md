@@ -44,3 +44,25 @@ El método nuevo difiere en geometría, densidad de muestreo y puntos de huella;
 4. Validar el comportamiento del tráfico en navegador con controles reales y medir rendimiento por separado, antes de proponer activación gradual.
 
 No se modificó el juego ni la versión de publicación.
+
+## Seguimiento: comparación a igualdad de posiciones (6-dic)
+
+Se evaluaron de nuevo los cuatro tramos anteriores mediante los datos originales del commit `c78f5bc830b1c6e5905f6ab06b23a9b0ec68d20b`, las funciones exactas de trayectoria y ambos modelos, con igual pose por comparación. No se reescribieron los datos.
+
+| Tramo / sector | Sentido | Posiciones | Corredor cada 2 m (salidas) | Corredor fino 4 | Cinta fina 4 | Cinta fina 55 | Ambos 4 | Solo cinta 4 | Solo corredor 4 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| v2juzb83ly / V57_102 | +1 | 103 | 1 | 2 | 3 | 3 | 2 | 1 | 0 |
+| v2juzb83ly / V57_102 | −1 | 103 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| v2jzzkt20r / V57_103 | +1 | 150 | 1 | 5 | 3 | 3 | 2 | 1 | 3 |
+| v2jzzkt20r / V57_103 | −1 | 150 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| v35xs8fe78 / V71_62 | +1 | 336 | 0 | 4 | 6 | 6 | 4 | 2 | 0 |
+| v35xs8fe78 / V71_62 | −1 | 336 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| v37cyc60y1 / V72_61 | +1 | 254 | 0 | 2 | 1 | 1 | 1 | 0 | 1 |
+| v37cyc60y1 / V72_61 | −1 | 254 | 0 | 3 | 2 | 2 | 1 | 1 | 2 |
+| **Total** | | **1686** | **2** | **16** | **15** | **15** | **10** | **5** | **6** |
+
+Las dos vías de Las Palmas pasan a detectarse incluso con el corredor circular al densificar el muestreo. La geometría también cambia el resultado a igual pose: 5 muestras son exclusivas de la cinta, 6 del corredor. En estas cuatro vías, las 55 muestras no agregan detecciones frente a cuatro esquinas; no significa que sean redundantes en otras geometrías. La prueba de hueco interior (dos islas) demuestra una diferencia posible.
+
+Las cuatro vías son locales, de 7 m de calzada, con pendientes registradas de +5,615%, −6,524%, +10,326% y +14,709%, respectivamente. No se atribuyen las salidas a la pendiente: el análisis fue XZ. No se recomienda estrechar lateralmente los carriles sin verificar separación de sentidos y cruces.
+
+El diagnóstico registra ahora esos contadores en cualquier barrido, incluidos casos que el corredor histórico omitía por densidad. No se ha ejecutado la CLI completa; faltan 39 sectores del barrido original. La prueba pura de geometría pasó en V8; CI del nuevo SHA pendiente. No se modifica la jugabilidad, la versión ni el motor.

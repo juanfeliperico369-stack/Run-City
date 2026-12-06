@@ -60,14 +60,20 @@ export function dentroCinta(x,z,triangulos) {
 }
 // Malla de puntos del rectángulo, incluidos su interior y sus bordes.
 // Es muestreo discreto, no una demostración de cobertura continua.
-export function huellaFueraCinta(q,triangulos) {
+export function huellaFueraCinta(q,triangulos,soloEsquinas=false) {
   if(![q.x,q.z,q.rumbo].every(Number.isFinite))return true;
   const fx=Math.sin(q.rumbo),fz=Math.cos(q.rumbo),rx=Math.cos(q.rumbo),rz=-Math.sin(q.rumbo);
-  for(let i=0;i<=10;i++)for(let j=0;j<=4;j++){
+  for(let i=0;i<=10;i+=soloEsquinas?10:1)for(let j=0;j<=4;j+=soloEsquinas?4:1){
     const a=-2.2+4.4*i/10,b=-.95+1.9*j/4;
     if(!dentroCinta(q.x+a*fx+b*rx,q.z+a*fz+b*rz,triangulos))return true;
   }
   return false;
+}
+// Comparar modelos sobre la misma posición y separar el aporte de densidad
+// temporal, forma de la calzada y puntos de la huella.
+export function compararHuella(q,puntos,ancho,triangulos) {
+  return {corredor4:huellaFuera(q,puntos,ancho),
+    cinta4:huellaFueraCinta(q,triangulos,true),cinta55:huellaFueraCinta(q,triangulos)};
 }
 export function distanciasCinta(g,sentido) {
   const a=2.5,b=g.largo-2.5,d=new Set([a,b]);
@@ -101,7 +107,7 @@ async function ejecutar() {
       const s=decodificar(JSON.parse(fs.readFileSync(path.join(base,f),'utf8')));sectores.push(s);for(const nd of s.nodos)nodos.set(nd.id,nd);
     }
     const exclusivos=new Set(sectores.flatMap(s=>s.tramos).filter(t=>t.red==='ciclovia'&&t.circulacion?.tipo==='lateral').map(t=>t.circulacion.vial));
-    const resumen={puerta:id,preseleccionadas:0,preparadas:0,descartadasGeometria:0,muestras:0,huellaFuera:0,sinSalidaDetectada:0,ejemplos:[],muestrasCinta:0,huellaFueraCinta:0,soloCinta:0,soloCorredor:0,alturaDesconocida:0,desfaseAlturaMayor15cm:0,ejemplosCinta:[],ejemplosAltura:[]};
+    const resumen={puerta:id,preseleccionadas:0,preparadas:0,descartadasGeometria:0,muestras:0,huellaFuera:0,sinSalidaDetectada:0,ejemplos:[],muestrasCinta:0,huellaFueraCinta:0,soloCinta:0,soloCorredor:0,alturaDesconocida:0,desfaseAlturaMayor15cm:0,ejemplosCinta:[],ejemplosAltura:[],comparacionFina:{corredor4:0,cinta4:0,cinta55:0,ambos4:0,soloCinta4:0,soloCorredor4:0,soloInteriorCinta:0},viasCorredorFino:0,recuperadasPorDensidad:0};
     for(const s of sectores)for(const t of s.tramos) {
       if(t.red!=='vial'||t.nivel!==0||t.carriles!==2||t.tipo==='peatonal'||t.tipo==='glorieta'||t.sentido||t.oneway||exclusivos.has(t.id)||!Number.isFinite(t.calzada_m)||t.calzada_m<5.2||t.puntos.length<3||!t.puntos.some(p=>Math.hypot(p[0]-x,p[1]-z)<250))continue;
       const a=nodos.get(t.desde),b=nodos.get(t.hasta);if(!a||!b||![a.altura_m,b.altura_m].every(Number.isFinite))continue;
@@ -109,15 +115,26 @@ async function ejecutar() {
       if(Math.hypot(primero[0]-a.posicion[0],primero[1]-a.posicion[1])>.05||Math.hypot(ultimo[0]-b.posicion[0],ultimo[1]-b.posicion[1])>.05)continue;
       resumen.preseleccionadas++;let g;try {g=prepararTrayectoriaVial(t.puntos);} catch(e) {if(!(e instanceof RangeError))throw e;resumen.descartadasGeometria++;continue;}
       if(g.largo<35){resumen.descartadasGeometria++;continue;}resumen.preparadas++;
-      let fuera=false,fueraCinta=false;
+      let fuera=false,fueraCinta=false,fueraCorredorFino=false;
       const tris=triangulosCinta(t.puntos,t.calzada_m),errorY=errorAlturaFinal(t.pendiente,g.largo,a.altura_m,b.altura_m);
       if(errorY===null)resumen.alturaDesconocida++;
       else if(errorY>.15){resumen.desfaseAlturaMayor15cm++;if(resumen.ejemplosAltura.length<5)resumen.ejemplosAltura.push({id:t.id,error_m:+errorY.toFixed(3)});}
       for(const sentido of [1,-1]) {
         const c={trayectoria:g,largo:g.largo,sentido,offset_m:-sentido*t.calzada_m/4,transicion_m:Math.min(10,g.largo*.2),y0:a.altura_m,y1:b.altura_m,nivel:0};
         for(let d=2.5;d<g.largo-2.5;d+=2) {const q=muestraVial(c,d);resumen.muestras++;if(huellaFuera(q,t.puntos,t.calzada_m))fuera=true;}
-        for(const d of distanciasCinta(g,sentido)){const q=muestraVial(c,d);resumen.muestrasCinta++;if(huellaFueraCinta(q,tris)){fueraCinta=true;if(resumen.ejemplosCinta.length<5&&!resumen.ejemplosCinta.some(e=>e.id===t.id))resumen.ejemplosCinta.push({id:t.id,sentido,s_m:+d.toFixed(2)});}}
+        for(const d of distanciasCinta(g,sentido)){
+          const q=muestraVial(c,d),h=compararHuella(q,t.puntos,t.calzada_m,tris),f=resumen.comparacionFina;
+          resumen.muestrasCinta++;
+          if(h.corredor4){f.corredor4++;fueraCorredorFino=true;}
+          if(h.cinta4)f.cinta4++;
+          if(h.cinta55){f.cinta55++;fueraCinta=true;if(resumen.ejemplosCinta.length<5&&!resumen.ejemplosCinta.some(e=>e.id===t.id))resumen.ejemplosCinta.push({id:t.id,sentido,s_m:+d.toFixed(2)});}
+          if(h.corredor4&&h.cinta4)f.ambos4++;
+          if(h.cinta4&&!h.corredor4)f.soloCinta4++;
+          if(h.corredor4&&!h.cinta4)f.soloCorredor4++;
+          if(h.cinta55&&!h.cinta4)f.soloInteriorCinta++;
+        }
       }
+      if(fueraCorredorFino){resumen.viasCorredorFino++;if(!fuera)resumen.recuperadasPorDensidad++;}
       if(fueraCinta)resumen.huellaFueraCinta++;
       if(fueraCinta&&!fuera)resumen.soloCinta++;
       if(fuera&&!fueraCinta)resumen.soloCorredor++;
@@ -125,6 +142,6 @@ async function ejecutar() {
     }
     console.log(JSON.stringify(resumen));
   }
-  console.log('Corredor histórico: 2 m y 4 esquinas. Cinta XZ: 0,5 m, entorno de vértices y 55 puntos por huella. soloCinta/soloCorredor comparan dos muestreos distintos; no aíslan la causa. Altura: diferencia al final entre pendiente de render y nodos, umbral de diagnóstico 0,15 m. Sin salida detectada NO certifica cobertura continua, obstáculos, separadores, cruces, terreno ni jugabilidad.');
+  console.log('Corredor histórico: 2 m y 4 esquinas. Cinta XZ: 0,5 m, entorno de vértices y 55 puntos por huella. soloCinta/soloCorredor comparan dos muestreos distintos. comparacionFina cuenta posiciones iguales (incluye ambos sentidos); recuperadasPorDensidad cuenta vías detectadas por el corredor fino pero no por el histórico. Altura: diferencia al final entre pendiente de render y nodos, umbral de diagnóstico 0,15 m. Sin salida detectada NO certifica cobertura continua, obstáculos, separadores, cruces, terreno ni jugabilidad.');
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)) ejecutar().catch(e=>{console.error(e.message);process.exitCode=1;});

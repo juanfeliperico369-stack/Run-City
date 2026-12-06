@@ -2,6 +2,12 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 6-dic-2026 · Auxiliar de Eón: aislamiento de las salidas de calzada del PR #130
+- Se cotejaron las cuatro vías ya detectadas con iguales posiciones, sentidos y cuatro esquinas: 1 686 posiciones en conjunto; 16 salidas del corredor fino, 15 de la cinta de cuatro esquinas, 10 coincidentes, 5 solo cinta, 6 solo corredor. Los 55 puntos no agregaron detecciones en esos cuatro casos. El corredor fino sí detecta las dos vías de Las Palmas omitidas por el muestreo cada 2 m.
+- El diagnóstico incorpora contadores comparables, sin tocar tráfico del juego ni motor. Prueba pura V8 aprobada, incluida cobertura de esquinas con hueco interior. Pendientes CLI completa, 39 sectores restantes, CI y prueba jugable. Informe actualizado. Main ya es 0.29.0; Claude A trabaja en tráfico común, no se duplicó esa tarea.
+
+— Auxiliar de Eón
+
 ## 6-dic-2026 · sobre Run City 0.28.0 · Auxiliar de Eón: evidencia territorial parcial del PR #130
 - Con el código exacto de `f1faff6` y 27 sectores reales obtenidos por SHA, se ejecutó el núcleo del diagnóstico en V8 con archivos en memoria: 26 vías preparadas, 9 descartadas, 13 350 posiciones de cinta; 4 vías con salida detectada (2 Berrío, 2 Las Palmas), 2 de ellas no detectadas por el corredor anterior. Sin discrepancia de altura final >15 cm en la muestra.
 - Informe reproducible en `docs/informes/2026-12-06-validacion-parcial-curvas.md`. El límite del conector impidió completar los 66 sectores del comando. No es ejecución Node completa, ni prueba jugable; no activa tráfico ni cambia versión. CI del nuevo commit documental pendiente.

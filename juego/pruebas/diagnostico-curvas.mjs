@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {distanciaSegmento,huellaFuera,triangulosCinta,dentroCinta,huellaFueraCinta,distanciasCinta,errorAlturaFinal} from '../../herramientas/diagnosticar-curvas.mjs';
+import {distanciaSegmento,huellaFuera,triangulosCinta,dentroCinta,huellaFueraCinta,distanciasCinta,errorAlturaFinal,compararHuella} from '../../herramientas/diagnosticar-curvas.mjs';
 assert.equal(distanciaSegmento(4,3,[0,0],[10,0]),3);
 assert.equal(distanciaSegmento(4,3,[0,0],[0,0]),5);
 const recta=[[0,0],[30,0]],q={x:15,z:0,rumbo:Math.PI/2};
@@ -37,3 +37,13 @@ assert.equal(errorAlturaFinal(.1,40,100,104),0);
 assert.equal(errorAlturaFinal(.1,40,100,105),1);
 assert.equal(errorAlturaFinal(undefined,40,100,105),null);
 console.log('✓ Cinta vial: bordes planos, inglete, vértices y discrepancia vertical');
+
+// Dos islas de asfalto cubren las cuatro esquinas, pero no el centro del carro.
+const islas=[...triangulosCinta([[12.6,0],[13,0]],6),...triangulosCinta([[17,0],[17.4,0]],6)];
+assert.equal(huellaFueraCinta(q,islas,true),false);
+assert.equal(huellaFueraCinta(q,islas),true);
+const h=compararHuella(extremo,recta,6,cinta);
+assert.equal(h.corredor4,false);assert.equal(h.cinta4,true);assert.equal(h.cinta55,true);
+const interior=compararHuella(q,recta,6,islas);
+assert.equal(interior.corredor4,false);assert.equal(interior.cinta4,false);assert.equal(interior.cinta55,true);
+console.log('✓ Comparación en las mismas posiciones: geometría y hueco interior');
