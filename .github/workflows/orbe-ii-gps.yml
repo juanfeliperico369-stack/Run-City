@@ -1,7 +1,7 @@
 name: GPS de Orbe II
 on:
   pull_request:
-    paths: ['juego/src/gps*.js','juego/src/principal.js','juego/estilos.css','pruebas/gps-orbe.mjs','juego/pruebas/gps-ii-navegador.mjs','.github/workflows/orbe-ii-gps.yml']
+    paths: ['juego/src/gps*.js','juego/src/motor.js','motor/src/mundo/gps.js','juego/src/principal.js','juego/estilos.css','pruebas/gps-orbe.mjs','juego/pruebas/gps-ii-navegador.mjs','.github/workflows/orbe-ii-gps.yml']
   push:
     branches: ['ia/eon/orbe-ii-republica-insular']
 permissions:

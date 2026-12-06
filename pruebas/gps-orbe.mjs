@@ -1,4 +1,4 @@
-import assert from 'node:assert/strict';import {RedGPS,progreso,instruccion,rutaRestante} from '../juego/src/gps-red.js';
+import assert from 'node:assert/strict';import {RedGPS,progreso,instruccion,rutaRestante} from '../motor/src/mundo/gps.js';   // el GPS común del motor (5.7.0), el que usa el juego por motor.js
 const t=(id,a,b,pts)=>({id,desde:a,hasta:b,puntos:pts,red:'vial'});
 const g=new RedGPS([{tramos:[t('ab','a','b',[[0,0],[100,0]]),t('bc','b','c',[[100,0],[100,100]]),t('cd','c','d',[[100,100],[0,100]]),t('xy','x','y',[[500,0],[600,0]])]}]);
 let r=g.ruta([20,3],[80,2]);assert.equal(r.metros,60);assert.deepEqual(r.puntos,[[20,0],[80,0]]);
