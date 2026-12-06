@@ -2,6 +2,7 @@
    la billetera de las 3 monedas arriba a la izquierda, la pausa y la cámara arriba a la derecha, el barrio y el rumbo arriba
    al centro, un solo aviso a la vez (cola, 2,2 s), el botón del contexto («➜ Seguir la ciclorruta»), los diálogos abajo sin
    tapar el centro, y los paneles: garaje, historia, ajustes, pausa y la página encontrada. */
+import { leer as leerEnVoz, callar as callarVoz, vozDisponible, lecturaActiva } from './voz.js';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const fmt = n => Math.round(n).toLocaleString('es-CO');
@@ -87,7 +88,7 @@ export class Hud {
     const el = $('dialogo');
     if (this.paginas && this.paginas.length) return this._mostrarPagina();
     const l = this.dialogos.shift();
-    if (!l) { el.hidden = true; this.dialogoActivo = false; this.paginas = null; document.body.classList.remove('hablando'); return; }
+    if (!l) { el.hidden = true; this.dialogoActivo = false; this.paginas = null; document.body.classList.remove('hablando'); this._callar(); this._pagina = null; this._cortada = false; return; }
     this.dialogoActivo = true; el.hidden = false; document.body.classList.add('hablando'); $('dialogo-quien').textContent = l.personaje;
     this.paginas = this._paginar(l.texto); this.nPaginas = this.paginas.length;
     this._mostrarPagina();
@@ -97,11 +98,36 @@ export class Hud {
     $('dialogo-texto').textContent = t;
     $('dialogo-seguir').textContent = this.nPaginas > 1 ? 'Seguir ' + i + '/' + this.nPaginas : 'Seguir';
     this.dialogoHasta = performance.now() + Math.max(3500, t.length * 60);
+    this._pagina = { t, i }; this._cortada = false;
+    this._leerPagina();
+  }
+  /* A‑9 («Leer en voz alta»): se lee la página del diálogo (con quién habla, en la primera) y el diálogo no sigue solo hasta
+     que la voz termine. Si la voz nunca avisa que terminó (pasa en algunos navegadores), sigue igual al cabo de un tope
+     generoso. Mientras haya un panel abierto (la pausa, una página, el mapa), el diálogo espera callado, y al cerrarlo se
+     lee la página otra vez desde el principio. Con la lectura apagada, nada de esto cambia el diálogo. */
+  _leerPagina() {
+    const cortada = this._cortada;
+    this._esperaVoz = false; this._cortada = false;
+    if (!this._pagina) return;
+    /* apagaron la lectura con la página cortada: el diálogo vuelve a seguir solo */
+    if (!lecturaActiva()) { if (cortada) this.dialogoHasta = Math.min(this.dialogoHasta, performance.now() + 1500); return; }
+    if (!$('panel').hidden) { this._cortada = true; return; }
+    const { t, i } = this._pagina;
+    const token = this._lectura = (this._lectura || 0) + 1, quien = $('dialogo-quien').textContent;
+    const dicho = (i === 1 && quien ? quien + '. ' : '') + t.replace(/\s…$/, '');
+    const alTerminar = () => { if (this._lectura === token && this._esperaVoz) { this._esperaVoz = false; this.dialogoHasta = performance.now() + 900; } };
+    if (leerEnVoz(dicho, { alTerminar })) { this._esperaVoz = true; this.dialogoHasta = performance.now() + Math.max(8000, dicho.length * 160); }
+  }
+  /* calla la voz. Si cortó una página del diálogo, queda pendiente: se lee otra vez al cerrar el panel */
+  _callar() {
+    callarVoz(); this._lectura = (this._lectura || 0) + 1;
+    if (this._esperaVoz) { this._esperaVoz = false; this._cortada = true; }
   }
   cuadro(ahora = performance.now()) {
     const el = $('aviso');
     if (ahora > this.avisoHasta) { const t = this.cola.shift(); if (t) { el.textContent = t; el.hidden = false; this.avisoHasta = ahora + 2200; } else el.hidden = true; }
-    if (this.dialogoActivo && ahora > this.dialogoHasta) this._siguienteDialogo();
+    /* con una página del diálogo cortada por un panel (A‑9), el diálogo espera a que se cierre */
+    if (this.dialogoActivo && ahora > this.dialogoHasta && !(this._cortada && !$('panel').hidden)) this._siguienteDialogo();
   }
   /* ---- paneles ---- */
   abrirPanel(titulo, html, alCerrar = null) {
@@ -109,16 +135,19 @@ export class Hud {
     /* el botón que lo abrió, para devolverle el foco al cerrar. Si un panel abre otro al cerrarse (los ajustes vuelven a la
        pausa), se conserva el del primero */
     if (panel.hidden && !this._cerrando) this._origenFoco = document.activeElement;
+    this._callar();
     $('panel-titulo').textContent = titulo; $('panel-cuerpo').innerHTML = html; panel.hidden = false; this.alCerrarPanel = alCerrar;
     this._modal(); this._enfocar();
     return $('panel-cuerpo');
   }
   cerrarPanel() {
+    this._callar();
     $('panel').hidden = true; const f = this.alCerrarPanel; this.alCerrarPanel = null;
     this._cerrando = true;
     try { if (f) f(); } finally { this._cerrando = false; }
-    /* si al cerrarse se abrió otro, el diálogo sigue; si no, el juego vuelve a ser de uno */
-    if ($('panel').hidden) this._soltar();
+    /* si al cerrarse se abrió otro, el diálogo sigue; si no, el juego vuelve a ser de uno y la página del diálogo que se
+       cortó se lee otra vez (A‑9) */
+    if ($('panel').hidden) { this._soltar(); if (this._cortada && this.dialogoActivo) this._leerPagina(); }
   }
   get panelAbierto() { return !$('panel').hidden; }
   /* ---- el diálogo (A‑1) ---- */
@@ -254,7 +283,8 @@ export class Hud {
     const bloqueOrbe = (ruta.length ? `<p class="kicker">La ruta del prólogo · Orbe</p><div class="ruta">${paradas}</div>` : '') +
       `<p class="kicker">Páginas perdidas de EMSAY · ${tomadas.size} de ${paginas.paginas.length}</p><p class="d">En Orbe se esconden las primeras ${prologo.paginas_perdidas.length}.</p><div class="lista">` + prologo.paginas_perdidas.map(p => {
       const pg = paginas.paginas[p.n - 1];
-      return tomadas.has(p.n) ? `<div class="ficha"><span class="t">${p.n}. ${esc(pg.titulo)}</span><span class="d">${esc(pg.texto)}</span></div>` : `<div class="ficha"><span class="t">${p.n}. ???</span><span class="d">Dicen que está en ${esc(p.donde)}.</span></div>`;
+      const boton = vozDisponible() ? `<button class="b48 leer" data-leer="${p.n}" aria-label="Leer en voz alta la página ${p.n}">🔊 Leer</button>` : '';
+      return tomadas.has(p.n) ? `<div class="ficha"><span class="t">${p.n}. ${esc(pg.titulo)}</span>${boton}<span class="d">${esc(pg.texto)}</span></div>` : `<div class="ficha"><span class="t">${p.n}. ???</span><span class="d">Dicen que está en ${esc(p.donde)}.</span></div>`;
     }).join('') + `</div><p class="kicker">Pistas del Señor Lugares · ${estado.pistas.length} de ${totalPistas}</p>`;
     const bloqueValle = cronica?.actosValle?.length ? cronica.actosValle.map(a => {
       const ms = a.misiones.map(m => `<div class="parada ${m.estado}"><i aria-hidden="true"></i><span><b>${esc(m.id)} · ${esc(m.nombre)}</b><small>${esc(m.estado === 'hecha' ? 'Cumplida · ' + m.mentor : m.mentor + (m.detalle ? ' · ' + m.detalle : ''))}</small></span></div>`).join('');
@@ -289,6 +319,10 @@ export class Hud {
       : cronica?.prioridad === 'valle' ? bloqueValle + bloqueGuatape + bloqueOrbe + bloqueAgenda + bloqueLogros
       : bloqueOrbe + bloqueAgenda + bloqueLogros + bloqueValle + bloqueGuatape;
     const c = this.abrirPanel('Historia', html);
+    /* A‑9: el botón «🔊 Leer» de cada página encontrada la lee con la voz del teléfono, aunque la lectura esté apagada */
+    c.querySelectorAll('button[data-leer]').forEach(b => b.addEventListener('click', () => {
+      const pg = paginas.paginas[+b.dataset.leer - 1]; if (pg) leerEnVoz(`Página ${b.dataset.leer}. ${pg.titulo}. ${pg.texto}`, { siempre: true });
+    }));
     if (cronica?.alGuiarMentor) {
       c.querySelectorAll('button[data-mentor-guia]').forEach(b => b.addEventListener('click', () => {
         this.cerrarPanel();
@@ -296,7 +330,7 @@ export class Hud {
       }));
     }
   }
-  pagina(pg) { this.abrirPanel('Página perdida ' + pg.n + ' · ' + pg.seccion, `<h3>${esc(pg.titulo)}</h3><div class="pagina-texto">${esc(pg.texto)}</div>`); }
+  pagina(pg) { this.abrirPanel('Página perdida ' + pg.n + ' · ' + pg.seccion, `<h3>${esc(pg.titulo)}</h3><div class="pagina-texto">${esc(pg.texto)}</div>`); leerEnVoz(pg.titulo + '. ' + pg.texto); }
   ajustes(a, alCambiar, alCerrar = null) {
     const fila = (id, etiqueta, control) => `<label class="ajuste" for="a-${id}"><span>${etiqueta}</span>${control}</label>`;
     const html = [
@@ -308,6 +342,8 @@ export class Hud {
       fila('vuelo', 'Volar sin sostener: un toque a saltar enciende el jetpack o la avioneta y otro lo apaga', `<input id="a-vuelo" type="checkbox" ${a.vueloFijo ? 'checked' : ''}>`),
       fila('sonido', 'Sonido', `<input id="a-sonido" type="checkbox" ${a.sonido ? 'checked' : ''}>`),
       fila('menos', 'Menos movimiento (sin vaivén de cámara)', `<input id="a-menos" type="checkbox" ${a.menosMovimiento ? 'checked' : ''}>`),
+      fila('prisa', 'Sin prisa: el doble de tiempo en los encargos, la racha y las misiones con reloj', `<input id="a-prisa" type="checkbox" ${a.sinPrisa ? 'checked' : ''}>`),
+      vozDisponible() ? fila('voz', 'Leer en voz alta los diálogos y las páginas, con la voz del teléfono', `<input id="a-voz" type="checkbox" ${a.leerEnVoz ? 'checked' : ''}>`) : '',
       fila('curvo', 'Mundo redondeado (se aplica al volver a abrir el juego)', `<input id="a-curvo" type="checkbox" ${a.mundoCurvo !== false ? 'checked' : ''}>`),
       fila('escala', 'Tamaño de la interfaz', `<select id="a-escala"><option value="0.92">Compacta</option><option value="1">Normal</option><option value="1.15">Grande</option><option value="1.3">Muy grande</option></select>`),
       fila('sensibilidad', 'Sensibilidad de la cámara', `<input id="a-sensibilidad" type="range" min="0.5" max="2" step="0.1" value="${a.sensibilidadCamara ?? 1}">`),
@@ -320,7 +356,7 @@ export class Hud {
     ].join('') + CREDITOS;
     const c = this.abrirPanel('Ajustes', html, alCerrar);
     c.querySelector('#a-palanca').value = a.palanca; c.querySelector('#a-calidad').value = a.calidad; c.querySelector('#a-manejo').value = a.manejo || 'libre'; c.querySelector('#a-escala').value = String(a.escalaUi ?? 1); c.querySelector('#a-perspectiva').value = a.perspectiva || 'maqueta'; c.querySelector('#a-hora').value = a.hora || 'ciclo'; c.querySelector('#a-clima').value = a.clima || 'cambia';
-    const leer = () => alCambiar({ hora: c.querySelector('#a-hora').value, clima: c.querySelector('#a-clima').value, escalaUi: +c.querySelector('#a-escala').value, sensibilidadCamara: +c.querySelector('#a-sensibilidad').value, invertirCamara: c.querySelector('#a-invertir').checked, perspectiva: c.querySelector('#a-perspectiva').value, autoAlSubir: c.querySelector('#a-autosubir').checked, manejo: c.querySelector('#a-manejo').value, palanca: c.querySelector('#a-palanca').value, tamano: +c.querySelector('#a-tamano').value, opacidad: +c.querySelector('#a-opacidad').value, zurdo: c.querySelector('#a-zurdo').checked, vueloFijo: c.querySelector('#a-vuelo').checked, sonido: c.querySelector('#a-sonido').checked, menosMovimiento: c.querySelector('#a-menos').checked, mundoCurvo: c.querySelector('#a-curvo').checked, calidad: c.querySelector('#a-calidad').value });
+    const leer = () => alCambiar({ hora: c.querySelector('#a-hora').value, clima: c.querySelector('#a-clima').value, escalaUi: +c.querySelector('#a-escala').value, sensibilidadCamara: +c.querySelector('#a-sensibilidad').value, invertirCamara: c.querySelector('#a-invertir').checked, perspectiva: c.querySelector('#a-perspectiva').value, autoAlSubir: c.querySelector('#a-autosubir').checked, manejo: c.querySelector('#a-manejo').value, palanca: c.querySelector('#a-palanca').value, tamano: +c.querySelector('#a-tamano').value, opacidad: +c.querySelector('#a-opacidad').value, zurdo: c.querySelector('#a-zurdo').checked, vueloFijo: c.querySelector('#a-vuelo').checked, sonido: c.querySelector('#a-sonido').checked, menosMovimiento: c.querySelector('#a-menos').checked, sinPrisa: c.querySelector('#a-prisa').checked, ...(c.querySelector('#a-voz') ? { leerEnVoz: c.querySelector('#a-voz').checked } : {}), mundoCurvo: c.querySelector('#a-curvo').checked, calidad: c.querySelector('#a-calidad').value });
     c.querySelectorAll('select, input').forEach(el => el.addEventListener('change', leer));
   }
   pausa(alSeguir, alAjustes, alPortada, alPostal = null) {

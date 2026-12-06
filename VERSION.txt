@@ -1,4 +1,4 @@
-Run City 0.26.0 (Puertas abiertas)
-Run-City=294a94c
+Run City 0.27.0 (A tu ritmo)
+Run-City=48d85a0
 motorcity=277a0da
-armado=1b9337ebd84de6be2464
+armado=452b2493efdc1c44e8d3
