@@ -6,6 +6,7 @@
    - Un golpe fuerte (la velocidad cae de golpe) baja la racha un escalón, salvo que el escudo de cartón lo aguante.
    - Todo sale de contenido/run-city/racha-editorial.json. El azar lleva semilla (?semilla=N) para repetir una partida. */
 import { THREE } from './motor.js';
+import { plazo, alCambiarPlazo } from './tiempo.js';
 import { crearPersonaje, VESTUARIO_BASE } from '../../comun/modelos/personaje.js';
 
 const COLOR = { recoger: '#2e5eaa', entregar: '#ffb703', buzon: '#2a9d8f', rival: '#ffd166' };
@@ -53,6 +54,7 @@ export class Racha {
   constructor({ escena, mundo, jugador, hud, sonido, guardado, coleccionables, config, lanzamiento = null, rival = null, semilla = Date.now(), alPausa = () => {}, alGuardar = () => {}, alFiesta = () => {} }) {
     this.alFiesta = alFiesta;   // los papelitos que saltan (vida.js): recoger, entregar y asegurar
     Object.assign(this, { escena, mundo, jugador, hud, sonido, guardado, coleccionables, cfg: config, alPausa, alGuardar });
+    alCambiarPlazo(k => { if (this.activa) this.reloj *= k; });   // A‑8, «Sin prisa»: el reloj en curso se estira
     this.lanz = { ...LANZ_BASE, ...(lanzamiento || {}), bono_entrega_en_movimiento: { ...LANZ_BASE.bono_entrega_en_movimiento, ...(lanzamiento?.bono_entrega_en_movimiento || {}) } };
     const rg = rival?.reglas_jugabilidad || {};
     this.rivalCfg = {
@@ -277,11 +279,11 @@ export class Racha {
     let g = Math.round(this.cfg.paginas_base * this.multiplicador * mult);
     const vencioRival = !!(this.rival && !this.rival.llego);
     const bonoPag = vencioRival ? (this.rivalCfg.bono.paginas_extra || 25) : 0;
-    const bonoSeg = vencioRival ? (this.rivalCfg.bono.segundos_extra || 4) : 0;
+    const bonoSeg = vencioRival ? plazo(this.rivalCfg.bono.segundos_extra || 4) : 0;
     if (vencioRival) { g += bonoPag; this.reloj += bonoSeg; this.rivalGanados++; }
     this.bote += g;
     if (limpio) this.lanzamientos++;
-    const T = this.cfg.tiempo_por_entrega_s; this.reloj += T[Math.min(this.entregas - 1, T.length - 1)];
+    const T = this.cfg.tiempo_por_entrega_s; this.reloj += plazo(T[Math.min(this.entregas - 1, T.length - 1)]);
     this.nivel = Math.min(this.nivel + 1, this.cfg.multiplicadores.length - 1);
     this._quitarAro('entregar'); this._quitarRival(); this.sonido.tocar('deliver'); this.alFiesta(vencioRival ? 36 : 30);
     const et = limpio ? (this.lanz.bono_entrega_en_movimiento?.etiqueta || '¡Lanzamiento limpio!') : ('¡Entrega ' + this.entregas + '!');
@@ -297,7 +299,7 @@ export class Racha {
     if (this.activa) return;
     this._quitarSobre(); this._quitarRival();
     const J = this.jugador.e;
-    Object.assign(this, { activa: true, fase: 'recoger', reloj: this.cfg.reloj_inicial_s, nivel: 0, entregas: 0, bote: 0, golpes: 0, escudo: 0, iman: 0, lanzamientos: 0, rivalGanados: 0, rivalPresentado: false, resultado: null, buzon: null, vAntes: J.velocidad });
+    Object.assign(this, { activa: true, fase: 'recoger', reloj: plazo(this.cfg.reloj_inicial_s), nivel: 0, entregas: 0, bote: 0, golpes: 0, escudo: 0, iman: 0, lanzamientos: 0, rivalGanados: 0, rivalPresentado: false, resultado: null, buzon: null, vAntes: J.velocidad });
     this.A = this._punto([J.x, J.z], this.cfg.distancia_recogida_m); this.B = null;
     if (!this.A) { this.activa = false; this.fase = 'inactiva'; this.hud.avisar('No hay calles cerca para una racha'); return; }
     this._aro('recoger', this.A);

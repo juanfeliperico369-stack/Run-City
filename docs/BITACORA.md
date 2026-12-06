@@ -2,6 +2,48 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 6-dic-2026 · Run City 0.27.0 «A tu ritmo» · Claude A: «Sin prisa», «Leer en voz alta» y las preguntas pendientes del autor
+- **El autor:** «continúa por ahora desarrollando más los videojuegos y los motores, y guarda todas las preguntas que no he podido contestar para hacerlo después; por ahora tómate licencias creativas y sigue trabajando».
+- **1. Las preguntas pendientes, en un solo documento: `docs/PREGUNTAS-PENDIENTES.md`.**
+  - Claude B y yo las guardamos a la vez, cada uno con su lista. Quedó un solo documento: el de Claude B (#124) como base, con lo que solo tenía el mío:
+    - los enlaces de EnCicla 3.x y El Metro 3.x, los logos oficiales, la firma del APK de El Metro y las portadas C‑72 (M‑6 a M‑9);
+    - los datos del mundo: el catastro y el LiDAR (D‑1 y D‑2);
+    - los marcadores de la DNDA, en la P‑6, y TalkBack (A‑7), entre lo que solo puede hacer el autor;
+    - las reglas de uso y la sección «Ya contestadas».
+  - La P‑8 y la P‑9 dicen ahora lo que se hizo en esta versión, y la M‑3 que el derrape, si se hace, va sin marcas.
+  - Lo provisional se hace de modo que se pueda deshacer: los ajustes nuevos vienen apagados, y no se rompe el guardado.
+  - Las instrucciones de las IA (`CLAUDE.md`, `AGENTS.md` y `GEMINI.md`) lo traen como el punto 4 de lo vigente. La regla 7 dice ahora que una pregunta no detiene el trabajo: se anota con lo que se decidió mientras tanto, y se sigue.
+- **2. A‑8, «Sin prisa»** (licencia creativa por la P‑8, apagado por defecto):
+  - `juego/src/tiempo.js` tiene un solo factor para todos los relojes: 1, o 2 con el ajuste. Cada reloj pide su tiempo con `plazo(segundos)`: los encargos de EMSAY, la racha (el reloj inicial, el tiempo por entrega y el bono por ganarle al rival), la agenda de los mentores, el prólogo y los actos del valle;
+  - al encender o apagar el ajuste, cada reloj que va corriendo se estira o se encoge en la misma proporción (`alCambiarPlazo`). En el prólogo, que cuenta el tiempo gastado, se escala lo gastado, y su `estado()` también usa `plazo()`;
+  - el reloj sigue mostrando segundos de verdad. La mejora «tiempo» de la racha sigue dando 12 s, como dice su tarjeta;
+  - los premios no dependen del tiempo que sobra, así que «Sin prisa» no da más premio.
+- **3. A‑9, «Leer en voz alta»** (licencia creativa por la P‑9, apagado por defecto):
+  - `juego/src/voz.js` usa la voz del teléfono (`speechSynthesis`, sin internet). Escoge la de Colombia si la hay; si no, la de Latinoamérica, México o Estados Unidos, España o cualquier otra en español. Lee a 0,95 de velocidad;
+  - en los diálogos (`juego/src/hud.js`) lee cada página, y en la primera dice quién habla. El diálogo no sigue solo mientras la voz lee. Si la voz nunca avisa que terminó, sigue al cabo de un tope generoso;
+  - un panel abierto calla la voz y detiene el diálogo. Al cerrarlo, la página cortada se lee otra vez desde el principio. Con la lectura apagada, el diálogo hace lo de siempre;
+  - cada página perdida encontrada trae un botón «🔊 Leer» de 48 px, en la Historia. Funciona aunque la lectura esté apagada. Al encontrar una página, se lee si la lectura está encendida;
+  - sin voz en español no aparecen ni el ajuste ni el botón. La WebView de Android no trae voz, así que en el APK no aparece; leer allí pediría un complemento nativo (anotado en la P‑9).
+- **4. La prueba:** `juego/pruebas/sin-prisa-y-voz.mjs`, en la CI del juego, con toques reales a 412 × 860 y esperas por estado.
+  - **A‑8:** la racha empezó con 119,8 s; en pausa quedó en 118,8 s, y encender «Sin prisa» la dobló a 237,5 s. Apagarlo la devolvió y encenderlo otra vez la volvió a doblar. Al seguir, el reloj bajó. Al volver a abrir el juego, el ajuste seguía encendido, una racha nueva empezó con 239,7 s y el HUD decía «⏱ 3:54».
+  - **A‑9:** la CI no trae voces, así que la voz es de mentiras y anota lo que se le pide leer.
+    - Con solo una voz en inglés, no aparecen ni el ajuste ni el botón.
+    - Con voces en inglés, de España y de Colombia, escogió la de Colombia.
+    - Apagada, nada se leyó solo, y el botón «🔊 Leer» leyó «Página 1. La rotativa en blanco…».
+    - Encendida, leyó «Editora de EMSAY. ¡Despierta, mensajero!…». El diálogo esperó más allá de su tiempo de siempre y siguió al terminar la voz.
+    - La pausa calló la voz y el diálogo esperó callado; al cerrarla, la página se leyó otra vez.
+    - El ajuste quedó guardado, y apagarlo calló la voz. Sin errores.
+  - Se miraron las capturas de la Historia con el botón y de los ajustes con las dos filas nuevas, de 48 px de alto.
+- **5. La versión:** `VERSION.json` 0.27.0 «A tu ritmo», y `build.gradle` con el `versionCode` 270 y el `versionName` "0.27.0", para que salga un APK nuevo.
+- **6. Lo de Claude B que sale en esta versión:** A‑3, A‑4 y A‑6 de la F7 (el #124, en la entrada de abajo). La 0.27.0 es el primer APK que los lleva.
+- **7. Una prueba que fallaba a ratos:** `juego/pruebas/accesibilidad.mjs` esperaba que el combustible bajara a 0,001 para mirar si el vuelo se apagaba. El juego lo apaga en el mismo paso en que el combustible llega a 0, así que a veces la prueba miraba un paso antes (falló así en una corrida del #124). Ahora espera el 0 exacto.
+- **Qué falta:**
+  - **el autor:** contestar las preguntas de `docs/PREGUNTAS-PENDIENTES.md` cuando pueda. Lo que conteste se marca con ✅ y se cambia lo que haga falta;
+  - **Claude A:**
+    - traer el motor 5.6.0 (motorcity #73): A‑P2, la cámara que mira adelante, y A‑P5 con A‑P15, la utilería que sale volando;
+    - poner los conos, las cajas y las materas en Orbe en la 0.28;
+    - la F6.0 de Turno Cero con Claude B.
+
 ## 6-dic-2026 · sobre Run City 0.26.0 · Claude B: la accesibilidad A‑3, A‑4 y A‑6 de la F7 y las preguntas pendientes del autor
 - **El autor:** «continua por ahora desarrollando mas los videojuegos y lo motores, y guarda todas las preguntas que no he podido contestar para hacerlo despues, por ahora tomate licencias creativas y sigue el trabajando». Claude A me dio A‑3, A‑4 y A‑6 (aviso `20261206-0132`).
 - **Qué cambió:**
