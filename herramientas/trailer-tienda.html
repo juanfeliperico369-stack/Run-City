@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estudio de Tráiler F7 · Run City, EnCicla y El Metro</title>
+<!-- Herramienta editorial F7 § 2.7 (0 bytes en APK): previsualiza y graba en WebM (1280x720, 30 fps) el tráiler promocional
+     para Google Play y YouTube sin librerías externas ni conexión a internet. Español de Colombia, sin marcas ajenas en Run City
+     y sin nombres de IA. -->
+<style>
+  :root { --papel: #f3efe0; --tinta: #11161d; --azul: #0e6378; --rojo: #bc4229; --amarillo: #f2b705; --verde: #26824b; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: #10181f; color: #f3efe0; font: 15px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; display: grid; place-items: center; padding: 16px; }
+  main { width: min(1040px, 100%); display: grid; gap: 12px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+  h1 { margin: 0; font-size: 20px; letter-spacing: .03em; text-transform: uppercase; }
+  .marco { position: relative; border: 3px solid #f3efe0; border-radius: 10px; overflow: hidden; background: #0c1a22; box-shadow: 0 12px 32px rgba(0, 0, 0, .45); }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+  .controles { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button { min-height: 48px; min-width: 48px; padding: 0 16px; border: 2px solid var(--tinta); border-radius: 8px; background: var(--papel); color: var(--tinta); font: 800 14px/1 system-ui, sans-serif; cursor: pointer; box-shadow: 3px 3px 0 #000; }
+  button.activo { background: var(--azul); color: #fff; }
+  button.grabar { background: var(--rojo); color: #fff; }
+  button:disabled { opacity: .6; cursor: default; }
+  button:focus-visible { outline: 3px solid var(--amarillo); outline-offset: 2px; }
+  .estado { margin-left: auto; font-size: 13px; color: #d0d7e2; font-variant-numeric: tabular-nums; }
+  .nota { margin: 0; font-size: 12.5px; color: #b9c6d2; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Estudio de Tráiler F7 · Google Play (1280 × 720)</h1>
+    <div class="controles" role="group" aria-label="Elegir juego">
+      <button id="ed-run" class="activo" data-ed="run_city">Run City (30 s)</button>
+      <button id="ed-enc" data-ed="encicla">EnCicla (20 s)</button>
+      <button id="ed-met" data-ed="metro">El Metro (20 s)</button>
+    </div>
+  </header>
+  <div class="marco">
+    <canvas id="lienzo" width="1280" height="720" aria-label="Vista previa del tráiler promocional"></canvas>
+  </div>
+  <div class="controles">
+    <button id="b-play">▶ Reproducir</button>
+    <button id="b-pausa">⏸ Pausa</button>
+    <button id="b-reinicio">↺ Reiniciar</button>
+    <button id="b-grabar" class="grabar">⏺ Grabar y descargar WebM</button>
+    <span class="estado" id="estado">Listo · 0.0 s / 30.0 s</span>
+  </div>
+  <p class="nota">Carga automáticamente las láminas de <code>arte/tienda/</code> cuando se abre desde un servidor local, con escenas editoriales vectoriales de respaldo. 0 bytes añadidos al APK.</p>
+</main>
+<script>
+(() => {
+  const W = 1280, H = 720;
+  const cv = document.getElementById('lienzo'), ctx = cv.getContext('2d');
+  const estadoEl = document.getElementById('estado');
+
+  const GUIONES = {
+    run_city: {
+      duracion: 30,
+      sello: 'EMSAY · EDICIÓN ABIERTA',
+      primario: '#0e6378', acento: '#f2b705', rojo: '#bc4229', cieloA: '#134e6f', cieloB: '#2ec4b6',
+      imagenes: ['../arte/tienda/grafico-destacado-1024x500.png', '../arte/tienda/capturas/01-portada-orbe.png', '../arte/tienda/capturas/02-rodando-orbe.png', '../arte/tienda/capturas/03-mapa-ciudades.png', '../arte/tienda/icono-512.png'],
+      escenas: [
+        { t0: 0, t1: 6, img: 0, titulo: 'RUN CITY', sub: 'Reparte por el Valle de Aburrá en 3D', chip: 'ORBE · VALLE · GUATAPÉ' },
+        { t0: 6, t1: 12, img: 2, titulo: 'CONOS AL AIRE', sub: '17 vehículos con manejo arcade al instante', chip: 'A PIE · BICI · MOTONETA · JETPACK' },
+        { t0: 12, t1: 18, img: 3, titulo: 'EL VALLE ENTERO', sub: 'Lomas reales, Las Bicis, El Transporte Público y 8 mentores', chip: 'DE CALDAS A BARBOSA' },
+        { t0: 18, t1: 24, img: 1, titulo: 'TIERRA, AGUA Y AIRE', sub: 'Embalse de Guatapé, logros, mascotas y postales', chip: 'MUNDO ABIERTO 3D' },
+        { t0: 24, t1: 30, img: 4, titulo: 'JUEGA A TU RITMO', sub: 'Gratis · Sin anuncios · Sin internet · Sin recoger datos', chip: 'DISPONIBLE EN ANDROID Y WEB' }
+      ]
+    },
+    encicla: {
+      duracion: 20,
+      sello: 'ENCICLA · VALLE DE ABURRÁ',
+      primario: '#186db7', acento: '#f2b705', rojo: '#26824b', cieloA: '#145896', cieloB: '#26824b',
+      imagenes: ['../arte/tienda/encicla/grafico-destacado-1024x500.png', '../arte/tienda/encicla/icono-512.png'],
+      escenas: [
+        { t0: 0, t1: 5, img: 0, titulo: 'ENCICLA 3D', sub: 'Pedalea limpio por el Valle de Aburrá', chip: 'CON LA GUÍA DE GÓMEZ' },
+        { t0: 5, t1: 11, img: 0, titulo: 'PRÉSTAMO Y LAS PALMAS', sub: 'Relevos contra el reloj y 970 m de bajada', chip: 'MODOS ARCADE EN EL VALLE' },
+        { t0: 11, t1: 16, img: 1, titulo: '11 OFICIOS Y NOVEDADES', sub: 'Día sin Carro, Ciclovía, Feria y Alumbrados', chip: 'SUMA HOJAS VERDES' },
+        { t0: 16, t1: 20, img: 1, titulo: 'SAL A RODAR', sub: 'Gratis · Sin anuncios · Sin internet · Sin datos', chip: 'ENCICLA · VALLE DE ABURRÁ' }
+      ]
+    },
+    metro: {
+      duracion: 20,
+      sello: 'EL METRO · VALLE DE ABURRÁ',
+      primario: '#007c53', acento: '#f2b705', rojo: '#16202a', cieloA: '#16202a', cieloB: '#007c53',
+      imagenes: ['../arte/tienda/metro/grafico-destacado-1024x500.png', '../arte/tienda/metro/icono-512.png'],
+      escenas: [
+        { t0: 0, t1: 5, img: 0, titulo: 'EL METRO 3D', sub: 'Líneas A, B, Tranvía T y cables aéreos', chip: 'CON LA GUÍA DE ROSALBA' },
+        { t0: 5, t1: 11, img: 0, titulo: 'MODO MAQUINISTA', sub: 'Palanca P1–P4, frenado preciso y Cultura Metro', chip: 'PUNTUALIDAD Y COMODIDAD' },
+        { t0: 11, t1: 16, img: 1, titulo: '11 MIRADORES REALES', sub: 'Contempla todo el valle del atardecer a la noche', chip: 'CERROS TUTELARES EN 3D' },
+        { t0: 16, t1: 20, img: 1, titulo: 'CONDUCE LA LÍNEA', sub: 'Gratis · Sin anuncios · Sin internet · Sin datos', chip: 'EL METRO · VALLE DE ABURRÁ' }
+      ]
+    }
+  };
+
+  let edActual = 'run_city', t = 0, corriendo = false, grabando = false, ultimo = 0, cacheImg = new Map();
+
+  function cargarImg(ruta) {
+    if (cacheImg.has(ruta)) return cacheImg.get(ruta);
+    const im = new Image();
+    im.onload = () => { if (!corriendo) dibujar(t); };
+    im.src = ruta;
+    cacheImg.set(ruta, im);
+    return im;
+  }
+
+  function precargar(g) { g.imagenes.forEach(cargarImg); }
+
+  function fondoRespaldo(g, p) {
+    const gr = ctx.createLinearGradient(0, 0, W, H);
+    gr.addColorStop(0, g.cieloA);
+    gr.addColorStop(1, g.cieloB);
+    ctx.fillStyle = gr;
+    ctx.fillRect(0, 0, W, H);
+    /* Silueta de montañas andinas en 3 planos */
+    const capas = [['rgba(12,26,34,0.28)', 440, 90], ['rgba(12,26,34,0.48)', 510, 70], ['rgba(12,26,34,0.72)', 590, 50]];
+    capas.forEach(([col, baseY, amp], idx) => {
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.moveTo(0, H);
+      for (let x = 0; x <= W; x += 64) {
+        const y = baseY - Math.sin((x + p * 120 * (idx + 1)) * 0.0045 + idx * 1.7) * amp - Math.cos(x * 0.009 + idx) * (amp * 0.35);
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(W, H);
+      ctx.closePath();
+      ctx.fill();
+    });
+  }
+
+  function dibujar(seg) {
+    const g = GUIONES[edActual];
+    const sc = g.escenas.find(e => seg >= e.t0 && seg < e.t1) || g.escenas[g.escenas.length - 1];
+    const dur = Math.max(0.1, sc.t1 - sc.t0);
+    const p = Math.min(1, Math.max(0, (seg - sc.t0) / dur));
+    const entra = Math.min(1, p / 0.14);
+    const sale = Math.min(1, (1 - p) / 0.12);
+    const alfa = Math.min(entra, sale);
+
+    fondoRespaldo(g, seg / g.duracion);
+
+    const ruta = g.imagenes[sc.img];
+    const im = ruta ? cargarImg(ruta) : null;
+    if (im && im.complete && im.naturalWidth > 0) {
+      ctx.save();
+      const esIcono = im.naturalWidth === im.naturalHeight;
+      if (esIcono) {
+        const tam = 320 + p * 22;
+        const ix = W - tam - 96, iy = (H - tam) / 2;
+        ctx.shadowColor = 'rgba(0,0,0,0.5)';
+        ctx.shadowBlur = 24;
+        ctx.drawImage(im, ix, iy, tam, tam);
+      } else {
+        const escala = Math.max(W / im.naturalWidth, H / im.naturalHeight) * (1.03 + p * 0.06);
+        const dw = im.naturalWidth * escala, dh = im.naturalHeight * escala;
+        ctx.globalAlpha = 0.88;
+        ctx.drawImage(im, (W - dw) / 2 - p * 18, (H - dh) / 2, dw, dh);
+      }
+      ctx.restore();
+    }
+
+    /* Degradado editorial inferior para legibilidad AA */
+    const vig = ctx.createLinearGradient(0, H * 0.42, 0, H);
+    vig.addColorStop(0, 'rgba(12, 22, 30, 0)');
+    vig.addColorStop(1, 'rgba(12, 22, 30, 0.88)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, W, H);
+
+    /* Cinta superior de edición */
+    ctx.save();
+    ctx.fillStyle = '#f3efe0';
+    ctx.strokeStyle = '#11161d';
+    ctx.lineWidth = 4;
+    ctx.fillRect(48, 36, 360, 44);
+    ctx.strokeRect(48, 36, 360, 44);
+    ctx.fillStyle = g.primario;
+    ctx.fillRect(48, 36, 18, 44);
+    ctx.fillStyle = '#11161d';
+    ctx.font = '900 18px system-ui, sans-serif';
+    ctx.fillText(g.sello, 80, 64);
+
+    /* Tarjeta editorial de título y subtítulo */
+    ctx.globalAlpha = alfa;
+    const tx = 56, ty = H - 178 + (1 - entra) * 24;
+    ctx.fillStyle = g.acento;
+    ctx.fillRect(tx, ty - 42, ctx.measureText(sc.chip).width + 38, 32);
+    ctx.fillStyle = '#11161d';
+    ctx.font = '900 16px system-ui, sans-serif';
+    ctx.fillText(sc.chip, tx + 14, ty - 20);
+
+    ctx.font = '900 66px "Arial Black", system-ui, sans-serif';
+    ctx.lineWidth = 10;
+    ctx.strokeStyle = '#11161d';
+    ctx.strokeText(sc.titulo, tx, ty + 44);
+    ctx.fillStyle = '#f3efe0';
+    ctx.fillText(sc.titulo, tx, ty + 44);
+
+    ctx.font = '700 28px system-ui, sans-serif';
+    ctx.lineWidth = 6;
+    ctx.strokeText(sc.sub, tx, ty + 90);
+    ctx.fillStyle = '#ffe89e';
+    ctx.fillText(sc.sub, tx, ty + 90);
+
+    /* Barra de progreso discreta */
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = 'rgba(243,239,224,0.22)';
+    ctx.fillRect(0, H - 8, W, 8);
+    ctx.fillStyle = g.acento;
+    ctx.fillRect(0, H - 8, W * (seg / g.duracion), 8);
+    ctx.restore();
+
+    estadoEl.textContent = `${grabando ? '⏺ Grabando' : corriendo ? '▶ En curso' : 'Listo'} · ${seg.toFixed(1)} s / ${g.duracion.toFixed(1)} s`;
+  }
+
+  function paso(ahora) {
+    if (!corriendo) return;
+    const dt = ultimo ? Math.min(0.05, (ahora - ultimo) / 1000) : 0;
+    ultimo = ahora;
+    t += dt;
+    const dur = GUIONES[edActual].duracion;
+    if (t >= dur) {
+      t = dur;
+      dibujar(t);
+      corriendo = false;
+      if (grabando && grabador && grabador.state === 'recording') grabador.stop();
+      return;
+    }
+    dibujar(t);
+    requestAnimationFrame(paso);
+  }
+
+  let grabador = null;
+  document.getElementById('b-play').onclick = () => {
+    if (t >= GUIONES[edActual].duracion) t = 0;
+    corriendo = true; ultimo = 0; requestAnimationFrame(paso);
+  };
+  document.getElementById('b-pausa').onclick = () => { corriendo = false; dibujar(t); };
+  document.getElementById('b-reinicio').onclick = () => { corriendo = false; t = 0; dibujar(0); };
+  document.getElementById('b-grabar').onclick = () => {
+    if (!cv.captureStream || typeof MediaRecorder === 'undefined') {
+      estadoEl.textContent = 'Este navegador no soporta MediaRecorder; abre en Chrome/Chromium.';
+      return;
+    }
+    const stream = cv.captureStream(30);
+    const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+    const trozos = [];
+    grabador = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 4500000 });
+    grabador.ondataavailable = e => { if (e.data.size > 0) trozos.push(e.data); };
+    grabador.onstop = () => {
+      grabando = false;
+      const blob = new Blob(trozos, { type: 'video/webm' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `trailer-${edActual}-f7.webm`;
+      a.click();
+      estadoEl.textContent = `✓ Descargado trailer-${edActual}-f7.webm (${Math.round(blob.size / 1024)} KB)`;
+    };
+    t = 0; grabando = true; corriendo = true; ultimo = 0;
+    grabador.start();
+    requestAnimationFrame(paso);
+  };
+  document.querySelectorAll('[data-ed]').forEach(b => {
+    b.onclick = () => {
+      corriendo = false; t = 0; edActual = b.dataset.ed;
+      document.querySelectorAll('[data-ed]').forEach(x => x.classList.toggle('activo', x === b));
+      precargar(GUIONES[edActual]);
+      dibujar(0);
+    };
+  });
+
+  precargar(GUIONES[edActual]);
+  dibujar(1.5);
+})();
+</script>
+</body>
+</html>
