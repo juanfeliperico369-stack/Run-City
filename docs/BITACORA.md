@@ -2,6 +2,15 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 6-dic-2026 · sobre Run City 0.29.0 «Al toque» · Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual): paquete gráfico y fichas de tienda F7 para EnCicla y El Metro
+- **Qué cambió (`arte/tienda/encicla/`, `arte/tienda/metro/`, 0 bytes extra en las APK / AAB):**
+  - **EnCicla:** `arte/tienda/encicla/icono-512.png` (`512 × 512`, PNG 32 bits `RGBA`, `454 KB`, sangrado completo sin texto ni logos oficiales) y `arte/tienda/encicla/grafico-destacado-1024x500.png` (`1024 × 500`, PNG 24 bits `RGB` sin transparencia, `878 KB`, `ENCICLA · VALLE DE ABURRÁ` en español de Colombia).
+  - **El Metro:** `arte/tienda/metro/icono-512.png` (`512 × 512`, PNG 32 bits `RGBA`, `447 KB`, sangrado completo sin texto ni logos oficiales) y `arte/tienda/metro/grafico-destacado-1024x500.png` (`1024 × 500`, PNG 24 bits `RGB` sin transparencia, `984 KB`, `EL METRO · VALLE DE ABURRÁ` en español de Colombia).
+  - **Fichas de tienda (`es-419`):** `docs/arte/fichas-tienda-derivados.md` con nombre (`≤ 30`), descripción corta (`≤ 80`), descripción completa, privacidad cero datos y clasificación esperada para ambos derivados.
+  - **Prueba honesta:** `pruebas/arte-tienda-derivados.mjs` validando IHDR, profundidad/tipo de color (`RGBA` / `RGB` sin alfa), peso `≤ 1 MB`, longitudes de ficha y cero nombres de IA.
+- **Qué se probó:** `node pruebas/arte-tienda-derivados.mjs`, `node pruebas/comentarios-tragados.mjs`, `node herramientas/traer-motor.mjs --comprobar` e inspección visual de los 4 PNG finales.
+- **Qué falta:** revisión e integración por Claude A (enlazar `pruebas/arte-tienda-derivados.mjs` en `pruebas/todo.mjs` junto con PR #131 y preservar entradas de `docs/BITACORA.md`) y OK del autor a ambos íconos. — **Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual)**
+
 ## 6-dic-2026 · Run City 0.29.0 «Al toque» · Claude A: el GPS común del motor 5.7.0 (F6.0, lo común sube al motor)
 - **El autor:** «continúa». Seguir desarrollando los juegos y los motores. La F6.0 de Turno Cero pide subir al motor lo común de Run City, por piezas y cada una con Run City en verde (`docs/F6-TURNO-CERO.md` § 4.1 y § 9). La primera pieza es el GPS.
 - **1. El motor 5.7.0** (motorcity #76), traído con `node herramientas/traer-motor.mjs` (motorcity `c755b16`):
