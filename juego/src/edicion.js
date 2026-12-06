@@ -133,7 +133,8 @@ export class EdicionDerivada {
     st.bici_m = Number(st.bici_m) || 0;
     st.ciclovia_m = Number(st.ciclovia_m) || 0;
     st.viajes = Number(st.viajes) || 0;
-    if (!this.prog.activa && this.misiones.length) this.prog.activa = this.misiones[0].id;
+    /* sin misión activa (la primera vez, o un guardado donde ya se cumplieron todas): la primera que falte, o ninguna */
+    if (!this.prog.activa && this.misiones.length) this.prog.activa = (this.misiones.find(m => !this.prog.hechas.includes(m.id)) || {}).id || null;
     this._ultimoHud = '';
   }
 
@@ -349,7 +350,9 @@ export class EdicionDerivada {
         + (pr?.texto ? `<small class="ed-prog">Meta en el valle: ${pr.texto}</small>` : '')
         + `<div class="ed-m-acc">`
         + `<button class="b48" data-ed-act="${m.id}">${activa ? '▶ Escuchar guía' : '▶ Activar'}</button>`
-        + (hecha ? `<span class="ed-ok">✓ Cumplida</span>` : `<button class="b48 primario" data-ed-fin="${m.id}">✓ Completar (+${premio} ${cfg.monedaSimbolo})</button>`)
+        /* 6‑dic: una misión con meta medible se cumple sola al llegar a la meta (cuadro y registrarViaje); el botón de
+           completar a mano daba el premio sin rodar ni viajar. Queda solo para las misiones sin meta medible */
+        + (hecha ? `<span class="ed-ok">✓ Cumplida</span>` : METAS_EDICION[m.id] ? `<span class="ed-sola">Se cumple sola al llegar a la meta (+${premio} ${cfg.monedaSimbolo})</span>` : `<button class="b48 primario" data-ed-fin="${m.id}">✓ Completar (+${premio} ${cfg.monedaSimbolo})</button>`)
         + `</div></div>`;
     }).join('');
     const html = `<p class="d">${cfg.edicion} · Saldo: <b>${saldo.toLocaleString('es-CO')} ${cfg.monedaSimbolo}</b> · ${this.prog.hechas.length}/${this.misiones.length} completadas.</p><div class="ed-lista">${filas}</div>`;

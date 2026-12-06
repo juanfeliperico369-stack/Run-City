@@ -31,6 +31,9 @@ import { Trenes } from './trenes.js';
 import { Cabinas } from './cabinas.js';
 import { PaseoCable } from './paseo-cable.js';
 import { PaseoRiel } from './paseo-riel.js';
+import { ValleLejano } from './valle-lejano.js';
+import { Perspectivas } from './modos/perspectivas.js';
+import { Maquinista } from './modos/maquinista.js';
 import { TraficoPrincipal } from './trafico-principal.js';
 import { UtileriaMundo } from './utileria.js';
 import { informePrueba, posicionEnIndice } from './diagnostico.js';
@@ -191,6 +194,11 @@ async function iniciar() {
   const cabinas = new Cabinas({ escena, mundo });   /* 2‑dic: las cabinas de los cables del valle (solo si el mundo trae cables.json) */
   /* 2‑dic: tomar el cable es ir en la cabina, y el Metro o el tranvía, en el tren, viendo el valle; `paseo` es el que esté activo */
   const paseoCable = new PaseoCable({ cabinas }), paseoRiel = new PaseoRiel({ mundo, trenes }); let paseo = paseoCable;
+  /* 6‑dic (noche), pedido del autor: «poder lograr ver la ciudad desde diferentes perspectivas». Los miradores, el aire y el valle
+     entero (modos/perspectivas.js), con el valle de lejos (valle-lejano.js), en cualquier juego del valle. Van en la misma
+     ranura `paseo`: el bucle los trata como al cable y al tren */
+  const valleLejano = enValle ? new ValleLejano({ escena, base: MUNDOS.valle.base }) : null;
+  const perspectivas = enValle ? new Perspectivas({ mundo, ambiente, hud, lejano: valleLejano, escena, camara3, corte: CORTE, lienzo, guardado, alGuardar: () => G.guardar(guardado) }) : null;
   const saludo = { t: 0, ya: new Set() };   /* las personas que ya saludaron */   /* 1‑dic: los trenes sobre el viaducto del valle (solo si el mundo trae rieles) */
   const vegetacion = new Vegetacion({ escena, mundo, calidad });   /* el pasto y las flores en 3D alrededor del repartidor */
   const parquesCerca = (x, z, r) => { const out = []; for (const sd of mundo.datos.values()) for (const h of sd.hitos) if (h.tipo === 'parque' && h.posicion && Math.hypot(h.posicion[0] - x, h.posicion[1] - z) < r) out.push(h); return out.sort((a, b) => Math.hypot(a.posicion[0] - x, a.posicion[1] - z) - Math.hypot(b.posicion[0] - x, b.posicion[1] - z)); };
@@ -253,6 +261,8 @@ async function iniciar() {
   if (valle && mundo.cables) valle.sumarCables(mundo.cables);   /* 2‑dic: los cables se toman como el Metro */
   const postalesGuatape = enGuatape ? new GuatapePostales({ escena, guardado, hud, guion: guionValle, alGuardar: () => G.guardar(guardado), alHallar: b => { sonido.tocar('gift'); vida.estallido('papel', b.posicion[0], 0.8, b.posicion[1], 24); } }) : null;
   const edicion = datosEdicion ? new EdicionDerivada({ datos: datosEdicion, guardado, hud, alGuardar: () => G.guardar(guardado), alCompletar: () => { sonido.tocar('gift'); vida.estallido('papel', jugador.e.x, jugador.e.y + 0.8, jugador.e.z, 24); } }) : null;
+  /* El Metro · Maquinista (6‑dic, noche): conducir el Metro o el tranvía de estación en estación (modos/maquinista.js) */
+  const maquinista = enValle && edicion?.cfg.id === 'metro' ? new Maquinista({ mundo, trenes, leer: () => entrada.leer(), hud, sonido }) : null;
   /* los tres mentores del acto 1 en 3D (#49), en su sitio (hitos-valle.json): Señor Lugares en el Alto, Gómez en Las Bicis
      del Parque Berrío y Rosalba en San Antonio. Cada uno se pone sobre el suelo cuando llega su sector */
   const mentoresValle = enValle && piezasValle ? (piezasValle.mentores || []).map(m => {
@@ -469,6 +479,11 @@ async function iniciar() {
       const bH = document.createElement('button'); bH.id = 'z-historia'; bH.className = 'b48'; bH.textContent = '📖 Historia, Actos y Postales';
       c.querySelector('.lista').append(bH);
       bH.onclick = () => { hud.alCerrarPanel = null; abrirHistoria(() => pausar(false)); };
+    }
+    /* 6‑dic: contemplar el valle (todos los juegos del valle) y el Maquinista (El Metro) */
+    if (!carrera.activa && !racha.activa && !paseo.activo) {
+      if (maquinista) { const b = document.createElement('button'); b.id = 'z-maquinista'; b.className = 'b48'; b.textContent = '🎛 Maquinista · conducir el Metro'; c.querySelector('.lista').append(b); b.onclick = () => { hud.alCerrarPanel = null; hud.cerrarPanel(); iniciarMaquinista(); }; }
+      if (perspectivas) { const b = document.createElement('button'); b.id = 'z-contemplar'; b.className = 'b48'; b.textContent = '🏔 Contemplar el valle'; c.querySelector('.lista').append(b); b.onclick = () => { hud.alCerrarPanel = null; hud.cerrarPanel(); contemplar(); }; }
     }
     if (!edicion && !carrera.activa && !racha.activa && !paseo.activo) {
       const bE = document.createElement('button'); bE.id = 'z-encargo'; bE.className = 'b48';
@@ -690,7 +705,52 @@ async function iniciar() {
     } finally { hud.listo(); pausar(false); enMetro = false; }
     hud.avisar(llego ? '🚀 ' + (mundo.barrioEn(jugador.e.x, jugador.e.z)?.nombre || nombre || 'Llegaste') : 'No hay una calle cerca de ese punto: marca otro en el mapa'); if (llego) guardar();
   };
-  const accion = () => { if (paseo.activo) { paseo.terminar(); return; } if (racha.activa && racha.puedeLanzar()) { racha.lanzarSobre(); return; } if (enPuerta()) viajar(); else { const est = estacionCerca(); if (est) { if (valle.esTransbordo(est)) taquilla(est); else tomarMetro(est); } else if (carrera.activa) carrera.salir('tú decidiste salir'); else { const men = !racha.activa && agendaMentores ? agendaMentores.mentorCerca(jugador.e) : null; if (men) { agendaMentores.iniciar(men.act.actividad_id, ambiente.hora); return; } const c = cicloviaAMano(); if (c) { agendaMentores?.cancelar(false); carrera.entrar(c); } } } };
+  /* 6‑dic (noche) · contemplar el valle (modos/perspectivas.js): desde la portada o la pausa. Al salir, la cámara vuelve al jugador */
+  const contemplar = async (id = null) => {
+    if (!perspectivas || paseo.activo || carrera.activa || racha.activa || enMetro) return false;
+    if (hud.panelAbierto) { hud.alCerrarPanel = null; hud.cerrarPanel(); }
+    if (enPortada) jugar(); else pausar(false);
+    agendaMentores?.cancelar(false);
+    if (!await perspectivas.iniciar(id)) return false;
+    paseo = perspectivas; perspectivas.alTerminar = () => { if (s5) camara.colocar(jugador.e); };
+    return true;
+  };
+  /* El Metro · Maquinista: el turno sale de la estación de Metro o de tranvía (con rieles) más cercana, hacia donde queden más
+     estaciones por delante. El mundo se carga primero allá, como al llegar en tren; al final, el jugador baja en la última */
+  const cerrarTurno = r => {
+    const M = guardado.edicionProg.modos.maquinista, perfectas = r.paradas.filter(p => p.nota >= 100).length, record = r.total > M.mejor;
+    M.turnos++; M.paradas += r.paradas.length; M.perfectas += perfectas; if (record) M.mejor = r.total;
+    guardado.creditos = (guardado.creditos || 0) + r.creditos; sonido.tocar(record ? 'gift' : 'coin');
+    for (const q of r.paradas) if (q.nota > 0) edicion?.registrarViaje({ nombre: q.estacion });
+    guardar(); pausar(true);
+    const filas = r.paradas.map(q => `<li><b>${q.estacion}</b> · ${q.nota ? q.distancia + ' m de la marca' : 'sin servicio'} · horario ${q.atraso > 0 ? '+' : ''}${q.atraso} s</li>`).join('');
+    hud.abrirPanel('🎛 Turno terminado · Línea ' + r.linea, `<p class="d">${record ? '🏆 ¡Nuevo récord! ' : ''}Nota del turno: <b>${r.total}</b> de 100 · +${r.creditos} Créditos</p><ul class="mq-paradas">${filas}</ul><p class="d">Precisión ${r.precision} · Puntualidad ${r.puntualidad} · Comodidad ${r.comodidad} · Mejor turno: ${M.mejor}</p>`, () => pausar(false));
+  };
+  const iniciarMaquinista = async () => {
+    if (!maquinista || !valle || paseo.activo || carrera.activa || racha.activa || enMetro) return false;
+    if (hud.panelAbierto) { hud.alCerrarPanel = null; hud.cerrarPanel(); }
+    const conRiel = q => !q.cable && (mundo.rieles || []).some(L => L.id === q.linea);
+    let est = null, d = Infinity;
+    for (const q of valle.estaciones) if (conRiel(q)) { const k = Math.hypot(q.posicion[0] - jugador.e.x, q.posicion[1] - jugador.e.z); if (k < d) { d = k; est = q; } }
+    if (enPortada) jugar();
+    if (!est) { hud.avisar('🚇 No hay una línea con rieles en esta parte del valle'); return false; }
+    const linea = valle.estaciones.filter(q => q.linea === est.linea && !q.cable).sort((a, b) => a.orden - b.orden), i = linea.indexOf(est), sentido = linea.length - 1 - i >= i ? 1 : -1;
+    const texto = '🎛 Al puesto de mando · ' + est.nombre;
+    enMetro = true; pausar(true); $('carga').hidden = false; hud.carga(texto, 0.4);
+    try { await mundo.asegurar(est.posicion[0], est.posicion[1], f => hud.carga(texto, 0.4 + 0.5 * f)); }
+    finally { hud.listo(); pausar(false); enMetro = false; }
+    if (!maquinista.iniciarTurno(linea, i, sentido, camara3, 4)) { hud.avisar('🚇 Desde ' + est.nombre + ' no hay vía: prueba desde otra estación'); return false; }
+    paseo = maquinista; enMetro = true;
+    maquinista.alTerminar = async hasta => {
+      let llego = false;
+      try { let [x, z] = hasta.posicion; await mundo.asegurar(x, z); const c = mundo.calleCercana(x, z, 150); if (c) [x, z] = c; llego = await saltar(x, z); }
+      finally { enMetro = false; }
+      if (llego) { valle.llegarA(hasta); guardar(); }
+      const r = maquinista.resultado; maquinista.resultado = null; if (r) cerrarTurno(r);
+    };
+    return true;
+  };
+  const accion = () => { if (paseo.activo) { if (paseo.accion) paseo.accion(); else paseo.terminar(); return; } if (racha.activa && racha.puedeLanzar()) { racha.lanzarSobre(); return; } if (enPuerta()) viajar(); else { const est = estacionCerca(); if (est) { if (valle.esTransbordo(est)) taquilla(est); else tomarMetro(est); } else if (carrera.activa) carrera.salir('tú decidiste salir'); else { const men = !racha.activa && agendaMentores ? agendaMentores.mentorCerca(jugador.e) : null; if (men) { agendaMentores.iniciar(men.act.actividad_id, ambiente.hora); return; } const c = cicloviaAMano(); if (c) { agendaMentores?.cancelar(false); carrera.entrar(c); } } } };
   entrada.alTecla = (k) => { if (postal) { if (k === 'KeyP' || k === 'Escape') salirPostal(); else if (k === 'KeyF') { aplicarFiltroPostal(siguienteFiltro(filtroPostal).id); sonido.tocar('click'); } else if (k === 'KeyC') capturarPostal(); return; } if (k === 'KeyV') siguienteVehiculo(); if (k === 'KeyP' || k === 'Escape') { if (hud.panelAbierto) hud.cerrarPanel(); else if (!enPortada) abrirPausa(); } if (k === 'KeyR') accion(); if (k === 'KeyM') gps.abrir(); if (k === 'KeyG') bajarseOSubirse(); if (k === 'KeyE' && racha.activa && racha.puedeLanzar()) { racha.lanzarSobre(); return; } if (k === 'KeyE' && !edicion && !enPortada && !pausado && !carrera.activa && !racha.activa && !paseo.activo) { if (encargosVivos.activo) encargosVivos.cancelar('Encargo cancelado'); else if (!encargosVivos.iniciar(jugador.e)) hud.avisar('Acércate a una calle principal para tomar un encargo de EMSAY'); } };   /* G: bajarse/subirse, E: encargo o lanzar sobre */
   Object.assign(hud, {});
   $('b-pausa').onclick = abrirPausa; $('b-camara').onclick = () => { tocarCamara({ centrar: true }); sonido.tocar('click'); }; $('b-vehiculo').onclick = () => { pausar(true); abrirGaraje(() => pausar(false)); };
@@ -738,6 +798,14 @@ async function iniciar() {
   $('p-garaje').onclick = () => abrirGaraje(() => pintarPortada());
   $('p-racha').onclick = () => { jugar(); agendaMentores?.cancelar(false); racha.iniciar(); };
   $('p-bolsillo').onclick = () => { jugar(); agendaMentores?.cancelar(false); racha.iniciar(); entrarBolsillo(); };
+  /* 6‑dic (noche): en la portada de El Metro, sus dos modos nuevos: el Maquinista y los Miradores (antes de la racha de bolsillo) */
+  if (maquinista || (perspectivas && edicion?.cfg.id === 'metro')) {
+    const fila = document.querySelector('#portada .fila'), antes = $('p-bolsillo');
+    const icono = d => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+    const nuevo = (id, d, titulo, sub, alClic) => { const b = document.createElement('button'); b.id = id; b.className = 'b48 papel'; b.innerHTML = `<span class="et-ico">${icono(d)}${titulo}</span><small>${sub}</small>`; b.onclick = alClic; fila.insertBefore(b, antes); };
+    if (maquinista) nuevo('p-maquinista', 'M4 17a8 8 0 0 1 16 0M12 17l4.5-5M12 17h.01', 'Maquinista', 'Conduce el Metro y el tranvía', () => iniciarMaquinista());
+    if (perspectivas) nuevo('p-contemplar', 'M2 20l6.5-11 4 6 3-4.5L22 20zM15.5 6.5h.01', 'Miradores', 'Contempla el valle', () => contemplar());
+  }
   const rutaPrologo = () => { const e = guardado.prologo || { mision: 0 }; return prologo.misiones.map((m, i) => ({ id: m.id, nombre: prologoJ.nombre(m), objetivo: prologoJ.fichas.get(m.id)?.objetivo, estado: e.terminado || i < e.mision ? 'hecha' : i === e.mision ? 'actual' : 'pendiente' })); };
   const cronicaHistoria = () => {
     const vistos = guardado.valleVistos || [];
@@ -857,7 +925,7 @@ async function iniciar() {
         if (edicion) edicion.cuadro({ dt: dtJuego, vehiculo: jugador.id, velocidad: v, enCiclovia: !!justo || carrera.activa, barrio: mundo.barrioEn(p.x, p.z)?.id || null, estacion: est?.nombre || null });
         aparcar.actualizar(carrera.activa || racha.activa);
         const lanz = racha.activa ? racha.puedeLanzar() : null;
-        hud.accion(paseo.activo ? (paseo.llegando ? null : '⏭ Bajarse en ' + paseo.P.hasta.nombre) : lanz ? (lanz.tipo === 'entregar' ? '✉️ Lanzar sobre (+25 %)' : '✉️ Lanzar al buzón') : carrera.activa ? '✕ Salir de la carrera' : puerta && enPuerta() ? puerta.texto : est ? valle.textoAccion(est) : menCerca ? '🤝 Hablar con ' + menCerca.act.nombre_mentor : cerca ? '➜ Seguir la ciclorruta' : null);
+        hud.accion(paseo.activo ? (paseo.llegando ? null : paseo.textoAccion !== undefined ? paseo.textoAccion : '⏭ Bajarse en ' + paseo.P.hasta.nombre) : lanz ? (lanz.tipo === 'entregar' ? '✉️ Lanzar sobre (+25 %)' : '✉️ Lanzar al buzón') : carrera.activa ? '✕ Salir de la carrera' : puerta && enPuerta() ? puerta.texto : est ? valle.textoAccion(est) : menCerca ? '🤝 Hablar con ' + menCerca.act.nombre_mentor : cerca ? '➜ Seguir la ciclorruta' : null);
         sonido.rodar(v, jugador.perfil().pie, jugador.vehiculo.tipo);
       }
       ambiente.paso(dtAmb, mundo.zonaJugador(p.x, p.z), { x: p.x, y: p.y, z: p.z, rumbo: jugador.e.rumbo, vehiculo: jugador.id }, Math.min(dtReal, 0.1));
@@ -884,7 +952,7 @@ async function iniciar() {
       if(!pausado)trenes.paso(Math.min(dtReal,0.05),{x:p.x,z:p.z});
       if(!pausado)cabinas.paso(Math.min(dtReal,paseo.activo?0.25:0.05),{x:p.x,z:p.z});
       /* la gente con vida propia (1‑dic): al pasar cerca de alguien, dice su frase (cada persona una vez, y una cada 6 s) */
-      if(!pausado&&cine.cercana&&(saludo.t-=Math.min(dtReal,.1))<=0){saludo.t=.5;const q=cine.cercana({x:p.x,z:p.z},3.4);if(q&&!saludo.ya.has(q.persona.semilla)){saludo.ya.add(q.persona.semilla);saludo.t=6;hud.avisar('💬 '+q.persona.nombre+', '+q.persona.oficio+' ('+cine.haciendo(q.persona)+'): «'+q.persona.frase+'»');}}
+      if(!pausado&&!paseo.activo&&cine.cercana&&(saludo.t-=Math.min(dtReal,.1))<=0){saludo.t=.5;const q=cine.cercana({x:p.x,z:p.z},3.4);if(q&&!saludo.ya.has(q.persona.semilla)){saludo.ya.add(q.persona.semilla);saludo.t=6;hud.avisar('💬 '+q.persona.nombre+', '+q.persona.oficio+' ('+cine.haciendo(q.persona)+'): «'+q.persona.frase+'»');}}
       vegetacion.paso(Math.min(dtReal, 0.05), { x: p.x, z: p.z });
       if ((tVida -= Math.min(dtReal, 0.1)) <= 0) { tVida = 3; repartirVida(p.x, p.z); }
       if(!pausado)mundo.animar(Math.min(dtReal,.1));
@@ -895,7 +963,7 @@ async function iniciar() {
         Object.assign(camara2d, { top: alto / 2, bottom: -alto / 2, left: -alto * asp / 2, right: alto * asp / 2 });
         camara2d.position.set(p.x, p.y + 150, -p.z); camara2d.lookAt(p.x, p.y, -p.z); camara2d.updateProjectionMatrix();
       }
-      gps.paso(Math.min(dtReal,.1),[p.x,p.z],paseo.activo&&paseo.q?paseo.q.rumbo:jugador.e.rumbo,!enPortada&&!postal&&!bolsillo&&!racha.activa,pausado,camara.yaw,carrera.activa);
+      gps.paso(Math.min(dtReal,.1),[p.x,p.z],paseo.activo&&paseo.q?paseo.q.rumbo:jugador.e.rumbo,!enPortada&&!postal&&!bolsillo&&!racha.activa&&!(paseo.activo&&paseo.contemplativo),pausado,camara.yaw,carrera.activa);
       cine.paso(dtAmb, { x:p.x, z:p.z, velocidad:jugador.e.velocidad }, ambiente, { bolsillo, menosMovimiento });
       render.render(escena, bolsillo ? camara2d : camara3);
       const contextoRes=pausado||enPortada||postal||bolsillo||document.hidden?null:(carrera.activa?'carrera':(s5?camara.perspectivaActual:'libre'));

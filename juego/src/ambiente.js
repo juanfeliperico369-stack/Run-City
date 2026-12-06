@@ -27,6 +27,7 @@ export class Ambiente {
   constructor({ escena, sol, hemi, mundo, calidad = 'media', hora = 7.5, semilla = 1 }) {
     Object.assign(this, { escena, sol, hemi, mundo, calidad });
     this.hora = hora; this.modo = 'ciclo'; this.climaFijo = false; this.minPorHora = 1;
+    this.alcance = 1;   /* 6‑dic: cuánto más lejos llega la vista (las perspectivas del valle la abren a 40: la niebla lejana ×40 y la cercana ×√40) */
     this.clima = 'despejado'; this.proxCambio = hora + 2; this.nubes = 0; this.lluvia = 0; this.neblina = 0;
     this.climaLocal = null;   // el tiempo que impone un lugar (la neblina del Alto de Las Palmas, F3); manda sobre el del día
     let a = semilla >>> 0 || 1; this.azar = () => { a = (a * 16807) % 2147483647; return a / 2147483647; };
@@ -118,7 +119,7 @@ export class Ambiente {
     const k = this._primero ? 1 : 1 - Math.exp(-dtVista * 1.2); this._primero = false;
     const E = this.escena;
     E.background.lerp(this.cielo, k); E.fog.color.lerp(this.hor, k);
-    const lejos = 980 - 420 * Math.max(this.neblina, this.lluvia * 0.55), cerca = 320 - 250 * this.neblina;
+    const al = this.alcance > 0 ? this.alcance : 1, lejos = (980 - 420 * Math.max(this.neblina, this.lluvia * 0.55)) * al, cerca = (320 - 250 * this.neblina) * Math.sqrt(al);
     E.fog.far += (lejos - E.fog.far) * k; E.fog.near += (cerca - E.fog.near) * k;
     this.hemi.color.lerp(this._c.copy(this.cielo).lerp(BLANCO, 0.6 - 0.3 * n), k);
     const hemiMeta = (0.9 + zona.luz.ambiente) * (0.38 + 0.62 * (1 - n)) * (1 - 0.12 * this.nubes);
