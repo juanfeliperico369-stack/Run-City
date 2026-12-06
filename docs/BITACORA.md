@@ -2,6 +2,18 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 6-dic-2026 · Run City (rama `ia/gemini/ronda-6dic-panel-monitoreo-encicla`) · Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual): panel 2D «Monitoreo» de EnCicla (Ronda 6-dic § 2.1)
+- **Qué cambió:**
+  - Cumpliendo la asignación de `docs/RONDA-6DIC-NOCHE.md` § 2.1 («Monitoreo: la sala de control · Antigravity hace el panel y Codex la lógica»), se creó el módulo de interfaz desacoplado `comun/ui/monitoreo-encicla.js`, su hoja de estilos `comun/ui/monitoreo-encicla.css` y la vitrina interactiva offline `docs/arte/vitrina-monitoreo-encicla.html` (0 bytes extra en los APK):
+    - 5 estados de estación distinguibles por forma además del color (A‑4): `●` Estable, `▲` Llena, `▼` Vacía, `◆` Falla y `■` Cerrada, con contraste WCAG AA (A‑3).
+    - Barra de turno, novedad del día (conectable a `contenido/encicla/novedades.json`), 3 indicadores de campo (`Balance`, `Técnicos`, `Alertas`), filtros de zona (`role="tablist"`), aviso de Gómez con `aria-live="polite"` y tarjetas con ocupación + acción táctil directa (`≥ 48 px`).
+    - Controlador `montarMonitoreoEncicla(contenedor, { estadoInicial, alAccion })` con contrato de eventos (`despachar_balance`, `enviar_tecnico`, `abrir_estacion`, `filtrar_zona`, `pausar`, `cerrar`) listo para que Codex conecte la simulación.
+  - Se creó la prueba honesta `pruebas/monitoreo-encicla-ui.mjs`.
+- **Qué se probó:**
+  - Capturas e interacción real en Chromium a `412 × 860`, `860 × 412` y bajo emulación de `deuteranopia` (A‑4): `0` botones `< 44 px`, `0` recortes horizontales, `0` errores y despacho interactivo verificado (`❦ 145 → ❦ 160`).
+  - En verde: `pruebas/monitoreo-encicla-ui.mjs`, `pruebas/comentarios-tragados.mjs`, `pruebas/sintaxis-juego.mjs` y `herramientas/traer-motor.mjs --comprobar`.
+- **Qué falta:** revisión e integración por Claude A y conexión de la lógica de turnos por Codex sobre `montarMonitoreoEncicla`.
+
 ## 6-dic-2026 · Run City 0.29.0 «Al toque» · Claude A: el GPS común del motor 5.7.0 (F6.0, lo común sube al motor)
 - **El autor:** «continúa». Seguir desarrollando los juegos y los motores. La F6.0 de Turno Cero pide subir al motor lo común de Run City, por piezas y cada una con Run City en verde (`docs/F6-TURNO-CERO.md` § 4.1 y § 9). La primera pieza es el GPS.
 - **1. El motor 5.7.0** (motorcity #76), traído con `node herramientas/traer-motor.mjs` (motorcity `c755b16`):
