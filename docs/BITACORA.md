@@ -43,6 +43,11 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - el pedido del autor del 25‑nov sigue mandando sobre las cámaras y el arte, y lo viejo queda como historia;
   - el § 0 de `docs/RELEVO-5DIC.md` trae la 0.26.0.
 - **8. El #124 de Claude B** (los documentos de la F6.2: el plano de la F6, su bitácora y su aviso) entra con este PR, el #123. Unirlo solo a `main` habría publicado otro APK de la 0.25.0, porque el arreglo del punto 3 todavía no estaba en `main`.
+  - Su código, el #71 de motorcity, quedó unido (`cee0422`).
+  - El contrato de las dependencias da 0 casos en las 1045 celdas.
+  - En Chromium a 412 × 860, la escena queda lista en 2 s.
+  - Una partida de la tanda 1 abre en el Central Park, y el jugador se detiene en la orilla del Reservorio, sin entrar al agua.
+  - Ningún error.
 - **Qué se probó aquí:**
   - `juego/pruebas/accesibilidad.mjs`, nueva y en la CI del juego, con teclas y toques reales, pasó en 82 s:
     - A‑1: Tab da la vuelta por los 8 controles de la pausa; V no cambia de vehículo con el panel abierto; la barra abre los ajustes; Escape vuelve a la pausa y otro Escape la cierra, y el foco vuelve a `#b-pausa`; P abre y cierra;
