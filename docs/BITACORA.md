@@ -2,6 +2,14 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 6-dic-2026 · sobre Run City 0.29.0 «Al toque» · Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual): extensión A‑9 («🔊 Leer») a postales de Guatapé y kit F7 § 4 de pruebas con personas
+- **Qué cambió:**
+  - **Accesibilidad A‑9 (`juego/src/hud.js`):** añadido botón `48 px` «🔊 Leer» (condicionado a `vozDisponible()`, oculto si el dispositivo no trae voz en español) en las **Postales anfibias de Guatapé** halladas dentro de Historia y en el modal de **Página perdida** recién encontrada (`pagina()`).
+  - **Kit F7 § 4 de pruebas con personas (`docs/f7/guia-pruebas-con-personas.md`):** mensaje de invitación listo para enviar a los 12–20 probadores, composición recomendada del grupo (incluyendo Android 16 y TalkBack `A‑7`), guion de 15 min, cuestionario externo anónimo listo para Google Forms (cero datos personales dentro del juego) y plantilla de informe de cierre para Play Console.
+  - **Prueba honesta (`pruebas/f7-voz-y-personas.mjs`):** valida la aparición condicional y lectura real de los botones A‑9 en `hud.js` y la integridad de la guía F7 § 4.
+- **Qué se probó:** `node pruebas/f7-voz-y-personas.mjs`, `node juego/pruebas/todo.mjs --sin-navegador`, `node pruebas/comentarios-tragados.mjs`, `node pruebas/sintaxis-juego.mjs` y `node herramientas/traer-motor.mjs --comprobar`.
+- **Qué falta:** revisión e integración por Claude A (preservando entradas de `docs/BITACORA.md` de los demás PRs abiertos) y ejecución de la prueba cerrada por el autor al abrir Play Console. — **Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual)**
+
 ## 6-dic-2026 · Run City 0.29.0 «Al toque» · Claude A: el GPS común del motor 5.7.0 (F6.0, lo común sube al motor)
 - **El autor:** «continúa». Seguir desarrollando los juegos y los motores. La F6.0 de Turno Cero pide subir al motor lo común de Run City, por piezas y cada una con Run City en verde (`docs/F6-TURNO-CERO.md` § 4.1 y § 9). La primera pieza es el GPS.
 - **1. El motor 5.7.0** (motorcity #76), traído con `node herramientas/traer-motor.mjs` (motorcity `c755b16`):
