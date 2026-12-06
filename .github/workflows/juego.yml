@@ -59,6 +59,8 @@ jobs:
         run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/accesibilidad.mjs capturas
       - name: "Sin prisa y leer en voz alta (A‑8 y A‑9 de la F7): el reloj doble de la racha y la voz del teléfono en los diálogos y las páginas"
         run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/sin-prisa-y-voz.mjs capturas
+      - name: "La utilería que sale volando (0.28): los conos de la Plaza de la Rotativa vuelan, suenan, se congelan en la pausa y vuelven"
+        run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/utileria-navegador.mjs capturas
       - uses: actions/upload-artifact@v4
         if: always()
         with:

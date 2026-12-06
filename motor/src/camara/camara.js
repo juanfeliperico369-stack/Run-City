@@ -13,7 +13,9 @@
      resorte no llegó, se corrige en el mismo paso. Lo que tapa al jugador se vuelve transparente (render/oclusion.js, con
      el dato pose().oclusion).
    - La carrera: pasa a la persecución de Run Scooter (RunRunZero/src/render.js:55-59) en 0,8 s y vuelve igual.
-   - Al ir rápido se abre un poco y mira más adelante; con menosMovimiento no.
+   - Al ir rápido se abre un poco y mira más adelante; con menosMovimiento no se abre. La anticipación de PAKO 2 (A‑P2):
+     en «lo justo» mira 0,8 s adelante (6 m a 8 m/s, unos 13 m a 16 m/s o más) y se abre hasta un 20 % entre 4 y 14 m/s,
+     y el jugador queda siempre arriba de los controles de la pantalla.
    Sin Three.js ni DOM: el adaptador es camara/three.js. Convención de rumbo de la física: 0 avanza hacia +z, π/2 hacia +x. */
 import { angDif, limitar, suave } from './geometria.js';
 
@@ -27,12 +29,12 @@ export const PERFIL_CAMARA = Object.freeze({
   /* persecución de Run Scooter: el ojo ~6,6 m detrás y ~3,4 m arriba, mirando 10 m adelante a 1,1 m, con 62° */
   carrera: Object.freeze({ distancia: 16.8, inclinacion: 8 * G, altura: 1.1, adelanto: 10, fov: 62 * G }),
   fovHorizontal: 36 * G, fovMin: 40 * G, fovMax: 62 * G, fovCerca: 6 * G,
-  adelantoSeg: 0.55, adelantoMax: 9, adelantoLado: 0.45, adelantoAtras: 0.15, tAdelanto: 0.35, tAltura: 0.15,
+  adelantoSeg: 0.8, adelantoMax: 13, adelantoLado: 0.45, adelantoAtras: 0.15, tAdelanto: 0.35, tAltura: 0.15,
   rapidezMinima: 0.8, zonaMuerta: 12 * G, zonaQuieta: 1.5 * G, omega: 3.9, giroMax: 100 * G, omegaCarrera: 7,
   esperaManual: 2.5, ajusteMax: 30 * G, mirarArribaMax: 40 * G, inclinacionMin: 15 * G, inclinacionMax: 80 * G, tZoom: 0.12,
   margen: 0.9, margenSuelo: 1.4, subirMax: 22 * G, pasosSubida: 6, tEncoger: 0.06, tEstirar: 0.7, tBajar: 0.8, tapaCerca: 0.45,
   transicion: 0.8,
-  velocidad: Object.freeze({ desde: 4, hasta: 14, distancia: 0.12, fov: 5 * G }),
+  velocidad: Object.freeze({ desde: 4, hasta: 14, distancia: 0.2, fov: 5 * G }),
 });
 
 const mezclar = (a, b, k) => a + (b - a) * k;
