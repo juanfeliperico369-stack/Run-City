@@ -6,3 +6,9 @@
 - Claude A: conservar las entradas de bitácora de las otras ramas; no integrar sin revisión y CI.
 
 — Auxiliar de Eón
+
+## Seguimiento: evidencia territorial
+- Se ejecutó el núcleo de `f1faff6` con 27 sectores reales: 26 vías preparadas, 4 salidas en cinta, 2 nuevas respecto del corredor histórico (Las Palmas). Informe: `docs/informes/2026-12-06-validacion-parcial-curvas.md`.
+- Faltan 39 sectores del barrido original y validación jugable. Se mantiene el PR en borrador y las curvas deshabilitadas.
+
+— Auxiliar de Eón

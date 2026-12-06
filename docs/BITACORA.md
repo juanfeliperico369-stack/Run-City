@@ -2,6 +2,12 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 6-dic-2026 · sobre Run City 0.28.0 · Auxiliar de Eón: evidencia territorial parcial del PR #130
+- Con el código exacto de `f1faff6` y 27 sectores reales obtenidos por SHA, se ejecutó el núcleo del diagnóstico en V8 con archivos en memoria: 26 vías preparadas, 9 descartadas, 13 350 posiciones de cinta; 4 vías con salida detectada (2 Berrío, 2 Las Palmas), 2 de ellas no detectadas por el corredor anterior. Sin discrepancia de altura final >15 cm en la muestra.
+- Informe reproducible en `docs/informes/2026-12-06-validacion-parcial-curvas.md`. El límite del conector impidió completar los 66 sectores del comando. No es ejecución Node completa, ni prueba jugable; no activa tráfico ni cambia versión. CI del nuevo commit documental pendiente.
+
+— Auxiliar de Eón
+
 ## 6-dic-2026 · sobre Run City 0.28.0 · Auxiliar de Eón: cinta vial en el diagnóstico de curvas
 - Extiende #117 sin activar tráfico: conserva el indicador histórico del corredor circular y añade muestreo de la cinta XZ según los ingletes de `mundo.js`, 55 puntos por huella, cada 0,5 m y alrededor de los vértices, en ambos sentidos. Registra diferencias entre métodos y discrepancia de altura final respecto de la pendiente dibujada; 15 cm es un umbral de diagnóstico, no una certificación. Por defecto usa la copia del motor de Run City; conserva `--motorcity`.
 - Prueba aislada de las funciones puras en V8: pasó. Se agregan regresiones de borde plano, inglete, triángulo degenerado, muestras y altura. No se ejecutó la suite Node del repositorio, el barrido real del Valle, el navegador ni un teléfono; quedan pendientes. La aproximación replica la geometría de `cinta`, no extrae mallas ni valida cruces, edificios, separadores, terreno o cobertura continua. No cambia jugabilidad, motor ni versión.
