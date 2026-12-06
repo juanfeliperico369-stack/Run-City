@@ -272,6 +272,7 @@ export class MundoOrbe {
     this.rejVia = new Map();    // los tramos de vía y de ciclovía con su medio ancho: donde no crece el pasto
     this.faroles = new Map();   // los postes de luz puestos [x, altura del suelo, z, giro]: el ambiente enciende los más cercanos de noche
     this.lucesSemaforo = new Map(); this.revisionSemaforos = 0;   // los semáforos puestos [x, suelo, z, giro, sector, posición del cruce]: semaforos.js los enciende (A‑4)
+    this.utileria = new Map(); this.revisionUtileria = 0;   // la utilería liviana de cada sector con decorado (0.28): utileria.js la hace volar
     this.stats = { construidos: 0, triangulos: 0, ms: 0 };
   }
   async iniciar(previo = null) {
@@ -683,7 +684,7 @@ export class MundoOrbe {
       if (g.decorado && d > this.liberarDetalleHasta) {
         for (const m of [...(g.userData.fachadas || []), g.userData.decoradoMalla]) if (m) { g.remove(m); m.traverse(o => o.geometry?.dispose()); }
         g.userData.fachadas = null; g.userData.decoradoMalla = null; g.userData.proyectan = (g.userData.proyectan || []).filter(m => m.parent);
-        g.decorado = false; g.userData.decorado = false; this._soltarSemaforos(id);   // sin su caja, el semáforo no enciende luces
+        g.decorado = false; g.userData.decorado = false; this._soltarSemaforos(id); this._soltarUtileria(id);   // sin su caja, el semáforo no enciende luces; sin su decorado, no hay utilería
       }
       const sombra = d < this.sombraHasta;
       if (g.userData.sombra !== sombra) { for (const m of g.userData.proyectan || []) m.castShadow = sombra; g.userData.sombra = sombra; }
@@ -740,7 +741,7 @@ export class MundoOrbe {
     this.stats.triangulos=Math.max(0,this.stats.triangulos-(g.userData.tri||0));
     this.semaforos=this.semaforos.filter(s=>s.sector!==id);
     for (const [k,f] of this.faroles) if (f[4]===id) this.faroles.delete(k);
-    this._soltarSemaforos(id);
+    this._soltarSemaforos(id); this._soltarUtileria(id);
     this.aspas=this.aspas.filter(a=>a.parent!==g);
   }
   /* ---- armar un sector ---- */
@@ -887,7 +888,7 @@ export class MundoOrbe {
     try { o.gen.return(); } catch { /* la obra ya se limpió */ }
     this.registro.borrar(o.id); this.semaforos = this.semaforos.filter(x => x.sector !== o.id);
     for (const [k, f] of this.faroles) if (f[4] === o.id) this.faroles.delete(k);
-    this._soltarSemaforos(o.id);
+    this._soltarSemaforos(o.id); this._soltarUtileria(o.id);
     if (o.g) { this.aspas = this.aspas.filter(a => a.parent !== o.g); o.g.traverse(m => { if (m.isMesh && m.geometry && !m.userData.compartida) m.geometry.dispose(); }); }
   }
   *_obra(id, conDecorado) {
@@ -1091,7 +1092,7 @@ export class MundoOrbe {
       if(this.sectores.has(id)) this._liberar(id); else {
         this.registro.borrar(id); this.semaforos=this.semaforos.filter(s=>s.sector!==id);
         for(const [k,f] of this.faroles)if(f[4]===id)this.faroles.delete(k);
-        this._soltarSemaforos(id);
+        this._soltarSemaforos(id); this._soltarUtileria(id);
         this.aspas=this.aspas.filter(a=>a.parent!==g);
         g.traverse(o=>{if(o.isMesh&&o.geometry&&!o.userData.compartida)o.geometry.dispose();});
       }
@@ -1257,7 +1258,8 @@ export class MundoOrbe {
     const propias = anchas.length ? [...s.tramos, ...anchas] : s.tramos;
     const libreDeVias = (x, zs, m) => { for (const t of propias) for (let i = 1; i < t.puntos.length; i++) if (distSeg([x, zs], t.puntos[i - 1], t.puntos[i]).d < t.ancho_m / 2 + m) return false; return true; };
     const libreDeCalzada = (x, zs, m) => { for (const t of propias) { const mitad = t.red === 'vial' && Number.isFinite(t.calzada_m) ? t.calzada_m / 2 : t.ancho_m / 2; for (let i = 1; i < t.puntos.length; i++) if (distSeg([x, zs], t.puntos[i - 1], t.puntos[i]).d < mitad + m) return false; } return true; };
-    const poner = (nombre, x, zs, ry, zona, arg, k = 1) => { const gg = modelo(nombre, zona, arg); if (!gg) return; const h = this.superficie(x, zs, 0).h; if (nombre === 'poste') this.faroles.set(Math.round(x) + ',' + Math.round(zs), [x, h, zs, ry, s.id]); const M = new THREE.Matrix4().makeRotationY(ry).scale(new THREE.Vector3(k, k, k)).setPosition(x, h, Zs(zs)); trozos[cuadrante(x, zs)].push(transformada(gg, M)); };
+    const puestos = [];   // dónde quedó cada mueble: la utilería no cae encima (0.28)
+    const poner = (nombre, x, zs, ry, zona, arg, k = 1) => { const gg = modelo(nombre, zona, arg); if (!gg) return; puestos.push([x, zs]); const h = this.superficie(x, zs, 0).h; if (nombre === 'poste') this.faroles.set(Math.round(x) + ',' + Math.round(zs), [x, h, zs, ry, s.id]); const M = new THREE.Matrix4().makeRotationY(ry).scale(new THREE.Vector3(k, k, k)).setPosition(x, h, Zs(zs)); trozos[cuadrante(x, zs)].push(transformada(gg, M)); };
     const elegir = lista => { let tot = 0; for (const it of lista) tot += it[1]; let v = r() * tot; for (const it of lista) { v -= it[1]; if (v <= 0) return it[0]; } return lista[0][0]; };
     /* a lo largo de las calles: árboles, postes y bancas del decorado del barrio, sobre el andén */
     for (const t of s.tramos) {
@@ -1332,6 +1334,7 @@ export class MundoOrbe {
       if (nombre === 'valla' || nombre === 'poste' || nombre === 'banca') continue;
       poner(nombre, px, pz, r() * 6.28, zona, undefined, nombre === 'pino' ? 1.4 + r() * 1.2 : nombre === 'arbol' ? 1 + r() * 0.8 : 1);
     }
+    this._ponerUtileria(s, puestos, libreDeCalzada);
     trozos[0].push(...geoms);
     const mallas = [];
     trozos.forEach((gs, k) => {
@@ -1348,6 +1351,52 @@ export class MundoOrbe {
   animar(dt) { for (const a of this.aspas) a.rotation.z += dt * 0.8; AGUA.uTiempo.value = (AGUA.uTiempo.value + dt) % 10000; }
   /* los semáforos de un sector que se suelta: sus luces se apagan con él (semaforos.js rehace sus instancias) */
   _soltarSemaforos(id) { for (const [k, f] of this.lucesSemaforo) if (f[4] === id) { this.lucesSemaforo.delete(k); this.revisionSemaforos++; } }
+  /* la utilería liviana (0.28, con la del motor: fisica/utileria.js, A‑P5): conos, cajas y materas que salen volando cuando el
+     jugador las golpea y vuelven a su lugar (utileria.js). Se reparte con su propio azar, para que el decorado de siempre no
+     cambie, y se salta lo que caería en la calzada, en un edificio, en el agua o encima de un mueble:
+     - en los andenes, a medio camino entre los muebles: una matera junto a la fachada, un par de cajas o dos o tres conos al
+       borde de la calzada (no en el campo ni en el aeropuerto);
+     - en la Plaza de la Rotativa, una fila de siete conos para pasar entre ellos (o tumbarlos), en el primer lado que esté libre.
+     Por ahora solo en la isla de Orbe (y Orbe II): el Centro del valle va cerca de su tope de 45 llamadas de dibujo, y la
+     utilería suma hasta 10 (licencia creativa, P‑10 de docs/PREGUNTAS-PENDIENTES.md). Sin piezas, sus mallas no se dibujan.
+     Cada pieza: { id, tipo, x, z (el del juego, al norte), rumbo, sector }. Se suelta con el decorado del sector. */
+  _ponerUtileria(s, puestos, libreDeCalzada) {
+    if (this.denso || this.indice?.tipo === 'embalse') return;
+    const r = azar(hash(s.id) ^ 0x7e57), lista = [];
+    const enEdificio = (x, zs) => [...this._cerca(this.rejObs, x, zs, 2)].some(o => dentro([x, zs], o.huella));
+    const libre = (x, zs, m = 0.6) => this.enIsla(x, zs) && !this.agua(x, zs) && libreDeCalzada(x, zs, m) && !enEdificio(x, zs) &&
+      !puestos.some(p => Math.abs(p[0] - x) < 1.4 && Math.abs(p[1] - zs) < 1.4 && Math.hypot(p[0] - x, p[1] - zs) < 1.4) && !lista.some(q => Math.hypot(q.x - x, q.z - zs) < 0.9);
+    const grupo = piezas => { if (!piezas.every(([, x, zs]) => libre(x, zs))) return 0; for (const [tipo, x, zs, rumbo] of piezas) lista.push({ id: s.id + ':u' + lista.length, tipo, x, z: zs, rumbo, sector: s.id }); return piezas.length; };
+    const plaza = s.hitos.find(h => h.id === 'plaza_rotativa' && h.poligono);
+    if (plaza) {
+      /* la fila: siete conos cada 3,5 m, de sur a norte, en el primer carril libre de la plaza (de oriente a occidente) */
+      const pol = plaza.poligono, xs = pol.map(p => p[0]), zs = pol.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs);
+      for (let x = x1 - 4; x > x0 + 4; x -= 1.5) {
+        const fila = Array.from({ length: 7 }, (_, i) => ['cono', x, z0 + 8 + i * 3.5, 0]);
+        if (fila.every(([, px, pz]) => dentro([px, pz], pol)) && grupo(fila)) break;
+      }
+    }
+    const prob = 0.1;
+    for (const t of s.tramos) {
+      if (t.red !== 'vial' || t.nivel === 1 || t.tipo === 'glorieta' || AEROPUERTO[t.tipo]) continue;
+      const pts = t.puntos, L = pts.slice(1).reduce((a, p, i) => a + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0); if (L < 24) continue;
+      const m0 = pts[Math.floor(pts.length / 2)], b = this.barrioEn(m0[0], m0[1]); if (b && b.rural) continue;
+      const paso = 19, mitad = Number.isFinite(t.calzada_m) ? t.calzada_m / 2 : t.ancho_m / 2, anden = Number.isFinite(t.anden_m) ? t.anden_m : 2;
+      for (let s0 = 10 + paso / 2; s0 < L - 10; s0 += paso) for (const lado of [1, -1]) {
+        if (r() >= prob) continue;
+        let acc = 0, i = 1; while (i < pts.length - 1 && acc + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]) < s0) { acc += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); i++; }
+        const a = pts[i - 1], bb = pts[i], l = Math.hypot(bb[0] - a[0], bb[1] - a[1]) || 1, f = Math.min(1, (s0 - acc) / l), dx = (bb[0] - a[0]) / l, dz = (bb[1] - a[1]) / l;
+        const cx = a[0] + (bb[0] - a[0]) * f, cz = a[1] + (bb[1] - a[1]) * f, en = off => [cx - dz * lado * off, cz + dx * lado * off];
+        /* el rumbo de la física (fisica/utileria.js): 0 mira a +z de Three.js, que es el sur del juego; la calle va por (dx, −dz) */
+        const largo = Math.atan2(dx, -dz), k = r();
+        if (k < 0.4) { const [x, zs] = en(mitad + Math.max(1.1, anden * 0.8)); grupo([['matera', x, zs, r() * 6.28]]); }
+        else if (k < 0.72) { const [x, zs] = en(mitad + Math.max(1, anden * 0.7)); grupo([['caja', x, zs, largo + (r() - 0.5) * 0.4], ['caja', x + dx * 0.85, zs + dz * 0.85, largo + (r() - 0.5) * 0.6]]); }
+        else { const [x, zs] = en(mitad + 0.75), n = r() < 0.5 ? 2 : 3; grupo(Array.from({ length: n }, (_, j) => ['cono', x + dx * j * 1.3, zs + dz * j * 1.3, 0])); }
+      }
+    }
+    if (lista.length) { this.utileria.set(s.id, lista); this.revisionUtileria++; }
+  }
+  _soltarUtileria(id) { if (this.utileria.delete(id)) this.revisionUtileria++; }
   /* los faroles más cercanos a [x, z] (para las luces de verdad de la noche) */
   farolesCerca(x, zs, n = 3, r = 60) {
     const out = []; for (const f of this.faroles.values()) { const d = Math.hypot(f[0] - x, f[2] - zs); if (d < r) out.push([d, f]); }

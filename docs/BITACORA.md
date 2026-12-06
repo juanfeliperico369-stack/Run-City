@@ -2,6 +2,61 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 6-dic-2026 · Run City 0.28.0 «Conos al aire» · Claude A: la utilería que sale volando en Orbe y la cámara que mira adelante (motor 5.6.1)
+- **El autor:** seguir desarrollando los juegos y los motores con licencias creativas, y guardar lo que no ha podido contestar. Lo de esta versión que espera su respuesta es la M‑10 de `docs/PREGUNTAS-PENDIENTES.md`.
+- **1. El motor 5.6.1** (motorcity #73 y #75), traído con `node herramientas/traer-motor.mjs`:
+  - **A‑P2 de PAKO 2:** la cámara mira 0,8 s adelante, hasta 13 m, y al ir rápido se abre hasta un 20 %. Con «menos movimiento» no se abre;
+  - **A‑P5 y A‑P15:** la física y el dibujo de la utilería liviana (`motor/src/fisica/utileria.js` y `motor/src/render/utileria.js`). Quieta no cuesta, a lo sumo vuelan 24 a la vez, y las piezas entran y salen con los sectores;
+  - **la 5.6.1, hecha para esta versión:**
+    - cada pieza va en una sola malla, con sus partes juntas: la utilería cuesta 3 llamadas de dibujo como mucho, y no 5;
+    - un tipo sin piezas cerca no se dibuja.
+- **2. Dónde está la utilería** (licencia creativa, la M‑10): `_ponerUtileria` de `juego/src/mundo.js`, al cargar el decorado de cada sector.
+  - **En los andenes:** cada 19 m de calle y a cada lado, una de cada diez veces, va una matera, dos cajas o dos o tres conos. Van en el borde del andén, y el mismo sector las pone siempre en el mismo lugar.
+    - Solo en calles de 24 m o más. No van en los puentes, las glorietas, el aeropuerto ni los barrios del campo.
+    - Nunca quedan en la calzada, dentro de un edificio ni en el agua. Quedan a más de 1,4 m de un farol, una banca o un árbol, y a más de 0,9 m de otra pieza.
+  - **En la Plaza de la Rotativa:** una fila de siete conos, a 3,5 m uno de otro, para pasar por encima.
+  - **Solo en la isla de Orbe** (y en Orbe II):
+    - no en el Valle de Aburrá, porque el Centro va cerca de su tope de 45 llamadas de dibujo y la utilería suma hasta 3;
+    - ni en Guatapé.
+    - Llevarla al valle se decide con la M‑10.
+- **3. Cómo vuela** (`juego/src/utileria.js`, nuevo):
+  - las piezas de un sector entran cuando el jugador queda a menos de 130 m y salen a más de 190 m;
+  - las golpea el jugador en el suelo. No las golpea volando, nadando, en lancha ni desde un puente. Un viaje del mapa («Ir aquí») no cuenta como golpe;
+  - **el golpe no frena** (R10). Por ahora, los carros del tráfico no las tumban;
+  - suena el golpe de la pieza más pesada que cayó: matera, caja o cono. Suena uno a la vez, aunque caigan varias juntas;
+  - en la pausa se quedan quietas en el aire; a los 6 s vuelven a su lugar, si no hay nadie a menos de 4 m;
+  - si la copia del motor no trae la utilería, el juego sigue igual (`estado().motor.utileria` dice «sin utilería»).
+- **4. Los tres primeros sonidos propios de Run City:** `golpe_cono`, `golpe_caja` y `golpe_matera`, en `contenido/run-city/sonidos-run-city.json`.
+  - Se arman como los demás, con tonos y ruido, sin archivos de audio.
+  - Van aparte de `sonidos.json`, que es el de Run Scooter tal cual se exporta, para que `exportar-run-scooter.mjs --comprobar` siga coincidiendo.
+- **5. Las pruebas:**
+  - **`juego/pruebas/utileria.mjs`** (nueva, en `todo.mjs`), con la física y el dibujo de verdad del motor y un mundo de mentiras. Prueba:
+    - el cambio de signo de z, el golpe, el vuelo hacia adelante, un solo sonido, que el jugador no se frena y la vuelta a su lugar;
+    - que no hay golpe quieto, a 2 m/s, volando, nadando, en lancha, desde un puente ni en un viaje;
+    - que suena la pieza más pesada, y el tiempo entre sonidos;
+    - que los sectores entran y salen, y que un sector con una pieza mal hecha se queda sin utilería sin reintentarlo;
+    - que los lugares que se sueltan no se dibujan.
+    - Siete cambios a propósito en `utileria.js` hicieron fallar la prueba, los siete.
+  - **`juego/pruebas/utileria-navegador.mjs`** (nueva, en la CI del juego), a 412 × 860, con toques y teclas de verdad y esperas por estado:
+    - ninguna pieza en la calzada, dentro de un edificio, en el agua ni pegada a un farol, y están las tres clases;
+    - la fila de la plaza: siete conos, en línea y a 3,5 m;
+    - el scooter, en «avanza», pasó la fila a 9,0 m/s: siete conos al aire y siete golpes sonaron, con el audio corriendo;
+    - siguió a más del 90 % de su rapidez, porque el golpe no frena;
+    - en la pausa, nada se movió en 45 cuadros;
+    - frenó con A y D, y los siete conos volvieron a su lugar, de pie. Sin errores.
+    - Tres capturas: la fila, los conos en el aire y la fila de vuelta.
+  - `contenido.mjs` comprueba los tres sonidos nuevos, y `navegador.mjs` que la utilería es la del motor.
+  - **Las llamadas de dibujo en la Plaza de la Rotativa,** medidas con la escena quieta en la pausa, con la utilería y sin ella:
+    - con 96 piezas cerca, suma 3, una por tipo: de 55 a 58 en «maqueta», de 44 a 47 en «lo justo» y de 42 a 45 en «cercano»;
+    - con el motor 5.6.0 sumaba 5. Desde la 5.6.1, un tipo sin piezas cerca no se dibuja.
+- **6. La versión:** `VERSION.json` 0.28.0 «Conos al aire», y `build.gradle` con el `versionCode` 280 y el `versionName` "0.28.0", para que salga un APK nuevo.
+- **Qué falta:**
+  - **el autor:** la M‑10. Dónde y cuánta utilería, si va también en el valle y en Guatapé, y si tumbarla da puntos;
+  - **Claude A:**
+    - si el autor la quiere en el valle, medir el Centro con ella antes de ponerla;
+    - si el autor quiere, que los carros del tráfico también la tumben (el motor ya lo sabe hacer);
+    - la F6.0 de Turno Cero, con Claude B.
+
 ## 6-dic-2026 · Run City 0.27.0 «A tu ritmo» · Claude A: «Sin prisa», «Leer en voz alta» y las preguntas pendientes del autor
 - **El autor:** «continúa por ahora desarrollando más los videojuegos y los motores, y guarda todas las preguntas que no he podido contestar para hacerlo después; por ahora tómate licencias creativas y sigue trabajando».
 - **1. Las preguntas pendientes, en un solo documento: `docs/PREGUNTAS-PENDIENTES.md`.**
