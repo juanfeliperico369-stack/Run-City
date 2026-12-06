@@ -22,6 +22,11 @@ export function ampliarRedRecta(red,sectores){
  }
  return red;
 }
+/* La fase de un semáforo, una sola para los carros y para las luces de las esquinas (semaforos.js, A‑4 de la F7):
+ * un ciclo de 12,4 s por cruce, desfasado por su posición; verde 5 s, ámbar 1,5 s y rojo 5,9 s. En el ámbar los carros
+ * todavía pasan, como en la calle: para ellos es verde mientras la fase vaya por debajo de 6,5 s (igual que antes). */
+export const CICLO_CRUCE=12.4,VERDE_HASTA=5,AMBAR_HASTA=6.5;
+export function faseCruce(t,posicion){const f=(t+(posicion[0]*7+posicion[1]*3)%CICLO_CRUCE)%CICLO_CRUCE;return f<VERDE_HASTA?'verde':f<AMBAR_HASTA?'ambar':'rojo';}
 export class TraficoPrincipal{
  constructor({motor,escena,mundo,calidad='media',activo=true}){
   this.api=motor;this.mundo=mundo;this.activo=!!(activo&&motor);this.red={nodos:new Map(),carriles:new Map()};this.tope=calidad==='baja'?8:16;/* 1‑dic: más carros en la calle (el autor: «las ciudades ... casi vacías») */this.actual={actores:[],cruces:0};this.visual={visibles:0,lotes:0};this.cuenta=0;this.bloqueos=0;this.cargados=-1;this.t=0;this.proximo=0;this.fin=new Map();
@@ -77,7 +82,7 @@ export class TraficoPrincipal{
   this.actual=this.sim.estado();
   if(depurar)this._depurarRed();
   if(this.t>=this.proximo){this.proximo=this.t+(this.actual.actores.length<this.tope/2?.45:1.1);if(this.actual.actores.length<this.tope)this._alta(p,radio);}
-  this.actual=this.api.pasoProtegidoJugador(this.sim,dt,this.cuerpo(p,radio),{verde:(id,a,c)=>{const n=this.red.nodos.get(id);if(n?.cruce!=='semaforo')return true;const fase=(this.t+(n.posicion[0]*7+n.posicion[1]*3)%12.4)%12.4;return fase<6.5;}});
+  this.actual=this.api.pasoProtegidoJugador(this.sim,dt,this.cuerpo(p,radio),{verde:(id,a,c)=>{const n=this.red.nodos.get(id);if(n?.cruce!=='semaforo')return true;return faseCruce(this.t,n.posicion)!=='rojo';}});
  }
  dibujar(p,noche){
   if(!this.activo)return;

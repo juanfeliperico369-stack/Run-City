@@ -1,11 +1,42 @@
 import {RedGPS,progreso,instruccion,rutaRestante} from './gps-red.js';
 import {decodificar,normalizarIndice} from '../../comun/sector-formato.js';
+import {contraste} from './tema.js';
 const ESCALAS=[10,20,50,100,200,500,1000,2000,5000];
 /* colores del mapa grande: un mapa de verdad, claro, como los de papel (pedido del autor del 30‑nov: «evita hacer el mapa por cuadrados,
    haz un mapa de verdad, con un buen diseño») */
 const C={mar:['#a9d5ee','#8cc3e3'],tierra:'#efe9dc',orilla:'#9ccbe6',barrios:['#ece5d4','#e9e2cf','#eee8da','#e6dfcc'],barrioBorde:'rgba(140,126,100,0.28)',parque:'#c7e1b1',parqueBorde:'#a8cc8f',agua:'#8fc8ea',edificio:'#ddd4c4',edificioBorde:'#c6bba7',
  local:['#cfc6b5','#ffffff'],aeropuerto:['#7c828a','#aeb3b9'],avenida:['#dfac4d','#ffe39b'],carretera:['#d38c33','#fcc56f'],puente:['#8d939c','#ffffff'],ruta:['#ffffff','#2c7be5'],tinta:'#3d362c',halo:'rgba(255,253,246,0.92)'};
 const mismoMundo=(a,b)=>a===b;
+/* ── A‑4 de la F7 (Claude B, 6‑dic‑2026): el mapa y el radar también por la forma, no solo por el color ──
+   - la ruta lleva flechas a lo largo: dicen hacia dónde ir y la separan de las avenidas, que también son amarillas;
+   - el destino es un alfiler en el mapa y en el radar (antes, en el radar, un punto amarillo con el centro rojo);
+   - cada línea del Transporte Público lleva su letra en el mapa (A, B, T, H, J, K, M y P), además de su color.
+   Las tres devuelven cuántas marcas dibujaron (para las pruebas). */
+export function flechasRuta(ctx,pts,proyectar,paso,tam,color,ancho,alto){
+ if(!pts||pts.length<2)return 0;let resto=paso*.5,a=proyectar(pts[0]),n=0;
+ ctx.save();ctx.lineJoin='round';ctx.lineCap='round';ctx.strokeStyle=color;ctx.lineWidth=Math.max(1,tam*.5);
+ for(let i=1;i<pts.length;i++){
+  const b=proyectar(pts[i]),dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);let s=resto;
+  for(;s<=l;s+=paso){const x=a[0]+dx*s/l,y=a[1]+dy*s/l;if(x<-tam||y<-tam||x>ancho+tam||y>alto+tam)continue;
+   const ux=dx/l,uy=dy/l;ctx.beginPath();ctx.moveTo(x-ux*tam*.55-uy*tam*.6,y-uy*tam*.55+ux*tam*.6);ctx.lineTo(x+ux*tam*.45,y+uy*tam*.45);ctx.lineTo(x-ux*tam*.55+uy*tam*.6,y-uy*tam*.55-ux*tam*.6);ctx.stroke();n++;}
+  resto=s-l;a=b;
+ }
+ ctx.restore();return n;
+}
+export function alfilerEn(ctx,px,py,k=1){ctx.save();ctx.translate(px,py);ctx.scale(k,k);ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(-3,-7,-9,-10,-9,-17);ctx.arc(0,-17,9,Math.PI,0);ctx.bezierCurveTo(9,-10,3,-7,0,0);ctx.fillStyle='#d6402b';ctx.fill();ctx.strokeStyle='#ffffff';ctx.lineWidth=1.5;ctx.stroke();ctx.beginPath();ctx.arc(0,-17,3.4,0,Math.PI*2);ctx.fillStyle='#ffffff';ctx.fill();ctx.restore();return 1;}
+export function placasLinea(ctx,pts,proyectar,letra,color,tam,paso,ancho,alto){
+ if(!pts||pts.length<2||!letra)return 0;let resto=paso*.35,a=proyectar(pts[0]),n=0;
+ const texto=contraste(color,'#ffffff')>=contraste(color,'#111111')?'#ffffff':'#111111';
+ for(let i=1;i<pts.length;i++){
+  const b=proyectar(pts[i]),dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);let s=resto;
+  for(;s<=l;s+=paso){const x=a[0]+dx*s/l,y=a[1]+dy*s/l;if(x<tam||y<tam||x>ancho-tam||y>alto-tam)continue;
+   ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x-tam/2,y-tam/2,tam,tam,tam*.25);else ctx.rect(x-tam/2,y-tam/2,tam,tam);
+   ctx.fillStyle=color;ctx.fill();ctx.lineWidth=Math.max(1,tam*.1);ctx.strokeStyle='#ffffff';ctx.stroke();
+   ctx.fillStyle=texto;ctx.font='900 '+Math.round(tam*.68)+'px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(letra,x,y+tam*.04);n++;}
+  resto=s-l;a=b;
+ }
+ return n;
+}
 /* suaviza un polígono (Chaikin, dos pasadas): los barrios vienen de una rejilla de 80 m y se verían a escalones */
 const suave=pts=>{let p=pts;for(let k=0;k<2;k++){const q=[];for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];q.push([a[0]*0.75+b[0]*0.25,a[1]*0.75+b[1]*0.25],[a[0]*0.25+b[0]*0.75,a[1]*0.25+b[1]*0.75]);}p=q;}return p;};
 /* ¿el punto está dentro del polígono? (el rayo par‑impar) */
@@ -181,12 +212,14 @@ for(let i=0;i<S.length;i+=12){const lote=await Promise.all(S.slice(i,i+12).map(a
    if(V.mpp<10){const r=(V.mpp<3?4.5:3)*dpr,ya=new Set();for(const e of T.estaciones){const px=X(e.p[0]),py=Y(e.p[1]);if(px<-20||px>w+20||py<-20||py>h+20)continue;
      ctx.beginPath();ctx.arc(px,py,r,0,Math.PI*2);ctx.fillStyle='#ffffff';ctx.fill();ctx.lineWidth=2*dpr;ctx.strokeStyle=e.color;ctx.stroke();
      if(V.mpp<2.5&&!ya.has(e.nombre)){ya.add(e.nombre);ctx.font='600 '+Math.round(10*dpr)+'px system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.lineWidth=3*dpr;ctx.strokeStyle=C.halo;ctx.strokeText(e.nombre,px+r+3*dpr,py);ctx.fillStyle=C.tinta;ctx.fillText(e.nombre,px+r+3*dpr,py);}}}}
-  if(aqui&&this.ruta){const pts=this.ruta.puntos;trazo(pts,C.ruta[0],8*dpr);trazo(pts,C.ruta[1],5*dpr);}
+  /* la letra de cada línea, cada tanto a lo largo (A‑4): para quien no distingue el naranja de la B del verde del tranvía */
+  if(T)for(const l of T.lineas){if(!caja(l,l.pts))continue;placasLinea(ctx,l.pts,v=>[X(v[0]),Y(v[1])],String(l.id||'').slice(0,2),l.color,15*dpr,240*dpr,w,h);}
+  if(aqui&&this.ruta){const pts=this.ruta.puntos;trazo(pts,C.ruta[0],8*dpr);trazo(pts,C.ruta[1],5*dpr);flechasRuta(ctx,pts,v=>[X(v[0]),Y(v[1])],34*dpr,3.6*dpr,'#ffffff',w,h);}
   /* los nombres de los barrios (de lejos) */
   if(V.mpp<6){ctx.font='700 '+Math.round(11*dpr)+'px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
    for(const b of W.barrios){const px=X(b.c[0]),py=Y(b.c[1]);if(px<0||px>w||py<0||py>h)continue;ctx.lineWidth=3.5*dpr;ctx.strokeStyle=C.halo;ctx.strokeText(b.nombre,px,py);ctx.fillStyle=C.tinta;ctx.fillText(b.nombre,px,py);}}
   /* el destino: un alfiler rojo */
-  const alfiler=p=>{const px=X(p[0]),py=Y(p[1]);ctx.save();ctx.translate(px,py);ctx.scale(dpr,dpr);ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(-3,-7,-9,-10,-9,-17);ctx.arc(0,-17,9,Math.PI,0);ctx.bezierCurveTo(9,-10,3,-7,0,0);ctx.fillStyle='#d6402b';ctx.fill();ctx.strokeStyle='#ffffff';ctx.lineWidth=1.5;ctx.stroke();ctx.beginPath();ctx.arc(0,-17,3.4,0,Math.PI*2);ctx.fillStyle='#ffffff';ctx.fill();ctx.restore();};
+  const alfiler=p=>alfilerEn(ctx,X(p[0]),Y(p[1]),dpr);
   if(aqui&&this.destino)alfiler(this.ruta?.destino||this.destino.p);
   if(!aqui&&this.destinoOtro&&this.destinoOtro.mundo===W.id)alfiler(this.destinoOtro.p);
   /* el repartidor: un punto azul con su cono de rumbo */
@@ -224,9 +257,9 @@ for(let i=0;i<S.length;i+=12){const lote=await Promise.all(S.slice(i,i+12).map(a
   if(TP){for(const l of TP.lineas){let b=l._bbR;if(!b){b=l._bbR=[Infinity,Infinity,-Infinity,-Infinity];for(const v of l.pts){b[0]=Math.min(b[0],v[0]);b[1]=Math.min(b[1],v[1]);b[2]=Math.max(b[2],v[0]);b[3]=Math.max(b[3],v[1]);}}
     if(b[2]<p[0]-alcance||b[0]>p[0]+alcance||b[3]<p[1]-alcance||b[1]>p[1]+alcance)continue;trazo(l.pts,'rgba(10,20,30,0.55)',l.cable?3.4:4.6);if(l.cable)ctx.setLineDash([4,3]);trazo(l.pts,l.color,l.cable?2:3);ctx.setLineDash([]);}
    for(const e of TP.estaciones){const x=X(e.p[0],e.p[1]),y=Y(e.p[0],e.p[1]);if(Math.hypot(x-R,y-R)>R-4)continue;ctx.beginPath();ctx.arc(x,y,3.3,0,Math.PI*2);ctx.fillStyle='#ffffff';ctx.fill();ctx.lineWidth=1.7;ctx.strokeStyle=e.color;ctx.stroke();}}
-  if(mostrarRuta&&this.ruta){const pts=rutaRestante(this.ruta,g);trazo(pts,'rgba(10,20,30,0.75)',7);trazo(pts,'#ffcf57',4.2);trazo(pts,'#fff6d1',1.2);}
+  if(mostrarRuta&&this.ruta){const pts=rutaRestante(this.ruta,g);trazo(pts,'rgba(10,20,30,0.75)',7);trazo(pts,'#ffcf57',4.2);flechasRuta(ctx,pts,v=>[X(v[0],v[1]),Y(v[0],v[1])],20,3.4,'#3d362c',w,h);}
   if(mostrarRuta&&this.destino){const dp=this.ruta?.destino||this.destino.p,dx=X(dp[0],dp[1])-R,dy=Y(dp[0],dp[1])-R,d=Math.hypot(dx,dy);
-   if(d<R-10){ctx.beginPath();ctx.arc(R+dx,R+dy,6,0,Math.PI*2);ctx.fillStyle='#ffcf57';ctx.fill();ctx.beginPath();ctx.arc(R+dx,R+dy,2.6,0,Math.PI*2);ctx.fillStyle='#c4452b';ctx.fill();}
+   if(d<R-10)alfilerEn(ctx,R+dx,R+dy,0.7);
    else{const ux=dx/d,uy=dy/d,ex=R+ux*(R-9),ey=R+uy*(R-9);ctx.save();ctx.translate(ex,ey);ctx.rotate(Math.atan2(uy,ux));ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(-5,-6);ctx.lineTo(-5,6);ctx.closePath();ctx.fillStyle='#ffcf57';ctx.fill();ctx.strokeStyle='#3d362c';ctx.lineWidth=1.5;ctx.stroke();ctx.restore();}}
   ctx.restore();
   /* el repartidor: la flecha apunta a su rumbo, relativo a la cámara */

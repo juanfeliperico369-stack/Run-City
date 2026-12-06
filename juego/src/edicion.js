@@ -3,6 +3,15 @@
    - EnCicla (?edicion=encicla): moneda única Hojas (❦), guía Gómez, 11 encargos/oficios (E-01..E-11), arranque en bici en Parque Berrío.
    - El Metro (?edicion=metro): moneda única Créditos (◈), guía Rosalba, 8 capítulos multimodales (T-01..T-08), arranque en San Antonio (A/B/T).
    - Ranura de guardado aislada ('encicla' / 'metro') para nunca mezclar ni pisar la partida de Run City. */
+import { CLARO, PAPEL, haloPara, oscurecerHasta, parLegible } from './tema.js';
+
+/* los colores de la marca en los botones, legibles (A‑3 de la F7, Claude B, 6‑dic‑2026): el azul de EnCicla y el verde de El Metro
+   se oscurecen lo justo para la letra clara y para leerse como letra sobre el papel; el amarillo de El Metro se queda y lleva
+   la letra en tinta. Lo prueba juego/pruebas/contraste-y-formas.mjs */
+export function coloresDeMarca(primario, accion) {
+  const a = parLegible(accion);
+  return { '--primario': oscurecerHasta(primario, [CLARO, PAPEL]), '--accion': a.fondo, '--accion-texto': a.texto, '--accion-halo': haloPara(a.texto) };
+}
 
 export const EDICIONES = Object.freeze({
   encicla: {
@@ -136,13 +145,9 @@ export class EdicionDerivada {
     doc.body.classList.add('ed-' + cfg.id);
     const r = doc.documentElement.style;
     const pal = identidad?.identidad_visual?.paleta || {};
-    if (cfg.id === 'encicla') {
-      r.setProperty('--primario', pal.primario || '#1E88E5');
-      r.setProperty('--accion', pal.secundario_hoja || '#2E9E5B');
-    } else if (cfg.id === 'metro') {
-      r.setProperty('--primario', pal.primario_linea || '#00875A');
-      r.setProperty('--accion', pal.acento_aviso || '#F2B705');
-    }
+    const marca = cfg.id === 'encicla' ? coloresDeMarca(pal.primario || '#1E88E5', pal.secundario_hoja || '#2E9E5B')
+      : cfg.id === 'metro' ? coloresDeMarca(pal.primario_linea || '#00875A', pal.acento_aviso || '#F2B705') : null;
+    if (marca) for (const [v, x] of Object.entries(marca)) r.setProperty(v, x);
     /* R5: en los juegos derivados existe UNA sola moneda (Hojas en EnCicla, Créditos en El Metro) */
     for (const m of doc.querySelectorAll('#billetera .moneda')) {
       m.hidden = !m.classList.contains(cfg.moneda);

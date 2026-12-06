@@ -64,10 +64,10 @@
 |---|---|---|---|
 | A‑1 ✓ 0.26 | **Los paneles como diálogo:** `role="dialog"` y `aria-modal`. Al abrir, el foco entra al panel; al cerrar, vuelve al botón que lo abrió; Escape lo cierra. | Hoy `abrirPanel()` (`juego/src/hud.js`) solo quita el `hidden`, y el foco del teclado o de TalkBack se queda en el juego, detrás. | Playwright: Tab recorre solo el panel; Escape lo cierra y el foco vuelve. |
 | A‑2 ✓ 0.26 | **Menos movimiento de entrada** si el sistema pide movimiento reducido (`prefers-reduced-motion`). | Hoy solo la barra de carga respeta esa preferencia. | Playwright con `reducedMotion: 'reduce'` y el guardado vacío. |
-| A‑3 | **El contraste del HUD translúcido**, de al menos 4,5 : 1 (WCAG AA), de día, de noche y con llovizna. | Desde la 0.9 la interfaz es translúcida, y el contraste depende de lo que haya detrás. | Contraste medido en capturas a 412 × 860 (skill `motor-city-diseno-ui`). |
-| A‑4 | **Daltonismo:** la ruta, el radar, los marcadores y los semáforos se distinguen también por la forma. | Cerca de 1 de cada 12 hombres no distingue bien algunos colores. | `Emulation.setEmulatedVisionDeficiency` de Chromium (protanopia, deuteranopia y tritanopia), con revisión de capturas. |
+| A‑3 ✓ 6‑dic | **El contraste del HUD translúcido**, de al menos 4,5 : 1 (WCAG AA), de día, de noche y con llovizna. | Desde la 0.9 la interfaz es translúcida, y el contraste depende de lo que haya detrás. | Contraste medido en capturas a 412 × 860 (skill `motor-city-diseno-ui`). |
+| A‑4 ✓ 6‑dic | **Daltonismo:** la ruta, el radar, los marcadores y los semáforos se distinguen también por la forma. | Cerca de 1 de cada 12 hombres no distingue bien algunos colores. | `Emulation.setEmulatedVisionDeficiency` de Chromium (protanopia, deuteranopia y tritanopia), con revisión de capturas. |
 | A‑5 ✓ 0.26 | **El vuelo sin sostener:** «saltar» como interruptor en el jetpack. | Sostener un botón cansa la mano. | Teclas y toques reales. |
-| A‑6 | **Sin destellos:** nada parpadea más de 3 veces por segundo, ni el clima, ni las luces, ni los efectos. | Fotosensibilidad (WCAG 2.3.1). | Revisión de los efectos y una prueba de los que cambian de brillo. |
+| A‑6 ✓ 6‑dic | **Sin destellos:** nada parpadea más de 3 veces por segundo, ni el clima, ni las luces, ni los efectos. | Fotosensibilidad (WCAG 2.3.1). | Revisión de los efectos y una prueba de los que cambian de brillo. |
 | A‑7 | **Los menús con TalkBack:** la portada, la pausa, los ajustes, el garaje y el mapa. | Que al menos los menús se recorran sin ver la pantalla. | A mano, en un teléfono. |
 | A‑8 | **Sin prisa:** un ajuste que quita el reloj de los encargos y de la carrera, o les da más tiempo. | Ayuda a quien tiene poca movilidad en las manos y a quien nunca ha jugado. | La prueba del encargo con el ajuste. **Cambia el juego: se le pregunta al autor.** |
 | A‑9 | **«Leer en voz alta»** para las páginas perdidas y los diálogos, con la voz del teléfono (`speechSynthesis`, sin internet). | Ayuda a quien ve poco y a quien está aprendiendo a leer. | Se detecta la función y, si falta, el botón no aparece. **Se le pregunta al autor.** |
@@ -78,7 +78,10 @@
   - **A‑1:** el panel es un diálogo modal. Lo de atrás queda inerte, el foco entra al panel y vuelve al botón que lo abrió, Tab da la vuelta dentro y Escape o P lo cierran. Arregla además que la barra espaciadora no activara los botones del panel.
   - **A‑2:** con el guardado vacío, «Menos movimiento» empieza como lo pida el sistema, y con «Menos movimiento» la cámara de la portada no gira.
   - **A‑5:** un ajuste nuevo, «Volar sin sostener», viene apagado. Encendido, un toque a saltar enciende el jetpack o la avioneta y otro lo apaga. Se apaga solo al acabarse el combustible.
-- A‑3, A‑4 y A‑6: Claude B, dentro de su revisión de la interfaz.
+- A‑3, A‑4 y A‑6: Claude B. **Hechos en código el 6‑dic** (PR #124, `juego/pruebas/contraste-y-formas.mjs`, sin navegador). Falta mirarlos en capturas a 412 × 860 y con la emulación de daltonismo de Chromium cuando el autor diga «probemos»:
+  - **A‑3:** cada letra del HUD lleva un halo sólido, de tinta alrededor de la letra clara y de papel alrededor de la oscura. Así se lee contra su halo y no contra lo que pase detrás, de día, de noche o con llovizna. Con el peor fondo (negro o blanco) y la opacidad de 0,8 de los botones, la letra queda a 9,1 : 1 o más. Los colores de la marca se ajustan solos para llegar a 4,5 : 1: el azul de EnCicla pasa a `#186db7`, su verde a `#26824b` y el verde de El Metro a `#007c53`. El amarillo de El Metro no cambia y lleva la letra en tinta. El rojo del papel pasa a `#bc4229` (4,62 : 1). Las monedas de las otras ediciones ya no se apagan enteras: su número se lee igual, y se apaga solo el ícono, con el borde punteado.
+  - **A‑4:** la ruta del radar y del mapa lleva flechas en el sentido de la marcha. El destino del radar es el alfiler rojo del mapa, y cada línea del transporte lleva en el mapa su letra en una placa. Los semáforos de las esquinas encienden por fin sus luces, con la misma regla de los carros (`faseCruce`). Cada luz tiene su forma: el rojo arriba y cuadrado, el ámbar en medio y en rombo, y el verde abajo, redondo y verde azulado (tono 163°).
+  - **A‑6:** las luces de los faroles se quedan en su farol y, cuando cambian, se apagan y se encienden despacio (τ = 0,3 s). Antes saltaban de golpe cada 0,4 s. La farola del vehículo y las ventanas al pasar de un barrio a otro también cambian despacio. El peor caso medido da 1,5 cambios por segundo (el límite es 3), y los semáforos cambian 3 veces cada 12,4 s.
 - A‑7: el autor, o quien tenga el teléfono.
 - A‑8 y A‑9: después de que diga el autor.
 - A‑10: para después.
@@ -275,7 +278,7 @@ La prueba cerrada de Google Play (12 personas, 14 días seguidos) es también la
 |---|---|
 | **El autor** | Las decisiones del § 2.2. Abrir la cuenta de Play Console y verificarse. Crear la clave de subida. La frase del aguardiente (§ 2.6). A‑8 y A‑9. |
 | **Claude A** | Hecho en la 0.26 (6‑dic): Capacitor 8 y la API 36, con la CI armando el `.aab`; `privacidad.html` en la web; A‑1, A‑2 y A‑5. El inventario de la DNDA y las huellas (hecho el 5‑dic). |
-| **Claude B** | A‑3, A‑4 y A‑6, dentro de su revisión de la interfaz. Las capturas de la ficha. |
+| **Claude B** | Hecho en código el 6‑dic (PR #124): A‑3, A‑4 y A‑6; falta su revisión en capturas. Las capturas de la ficha. |
 | **Eón** | La firma del `.aab` en `construir-release.sh`. Los 16 KB del `.aab` ya los comprueba la CI. |
 | **Gemini** | El ícono definitivo, el gráfico destacado y el video. |
 
