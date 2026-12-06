@@ -9,7 +9,7 @@ export const BASE = Object.freeze({
   perdidas: [], pistas: [], entregas: 0, distancia_m: 0,
   prologoVisto: false, prologo: { mision: 0, paso: 0, contador: 0, terminado: false },
   racha: { record: 0, partidas: 0, tutorial: false },
-  ajustes: { palanca: 'flotante', tamano: 116, opacidad: 0.82, zurdo: false, sonido: true, menosMovimiento: false, calidad: 'auto', seguirSola: false, manejo: 'libre', escalaUi: 1, sensibilidadCamara: 1, invertirCamara: false, autoAlSubir: false, perspectiva: 'maqueta', hora: 'ciclo', clima: 'cambia' },
+  ajustes: { palanca: 'flotante', tamano: 116, opacidad: 0.82, zurdo: false, vueloFijo: false, sonido: true, menosMovimiento: false, calidad: 'auto', seguirSola: false, manejo: 'libre', escalaUi: 1, sensibilidadCamara: 1, invertirCamara: false, autoAlSubir: false, perspectiva: 'maqueta', hora: 'ciclo', clima: 'cambia' },
   hora: 7.5,   // la hora de Orbe (el día sigue donde quedó)
   pos: null, creado: 0,
   aparcado: { id: '', mundo: '', x: 0, z: 0, rumbo: 0 },
@@ -39,10 +39,13 @@ function mezclar(base, dato) {
 let ranuraActual = '';
 export function ranura(nombre = '') { ranuraActual = nombre ? '.' + nombre : ''; return CLAVE + ranuraActual; }
 const clave = () => CLAVE + ranuraActual;
+function sistemaPideMenosMovimiento() { try { return !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches; } catch (err) { return false; } }
 export function cargar(almacen = globalThis.localStorage) {
   let dato = null;
   try { dato = JSON.parse(almacen.getItem(clave()) || (ranuraActual ? almacen.getItem(CLAVE) : null) || 'null'); } catch (e) { dato = null; }
   const e = mezclar(BASE, dato);
+  /* A‑2 (F7): mientras el guardado no diga nada, «Menos movimiento» empieza como lo pida el sistema (prefers-reduced-motion) */
+  if (typeof dato?.ajustes?.menosMovimiento !== 'boolean') e.ajustes.menosMovimiento = sistemaPideMenosMovimiento();
   if (!e.creado) e.creado = Date.now();
   if (!e.comprados.includes('foot')) e.comprados.unshift('foot');
   for (const k of ['paginas', 'hojas', 'creditos', 'estrellas']) e[k] = Math.max(0, Math.floor(e[k]));
