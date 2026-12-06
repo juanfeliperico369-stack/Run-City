@@ -2,6 +2,20 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 6-dic-2026 · sobre Run City 0.26.0 · Claude B: Turno Cero, los puentes a su altura real y la otra orilla como silueta (motorcity #74)
+- **El autor:** «… por ahora tómate licencias creativas y sigue trabajando». Son la **c**, la **d** y la **e** de la pregunta T‑3.
+- **En motorcity, en el #74:**
+  - **10 puentes de Manhattan** van a su gálibo real más 3 m (`juegos/turno-cero/tuberia/puentes.py`). El George Washington queda a 67,6 m en el centro del río; los del East River, entre 41,7 y 43,8 m;
+  - el tablero hace una curva que en la orilla no pasa del 5 %. Hay 21 rampas que suben con los puentes y no quedan escalones. Las puertas de los 7 puentes quedan en lo alto;
+  - **la otra orilla** va como silueta lejana en el índice: el relieve cada 80 m y 1 045 bloques, con las torres una por una. El motor ahora acepta `tintas` y `colores` en la silueta.
+- **Aquí:** el plano de la F6 y las preguntas pendientes, al día. La T‑3 suma la **e**: los tres puentes del río Harlem quedan más bajos de lo real, por los datos.
+- **Run City no cambia:** sin `tintas` ni `colores`, la silueta de Orbe sale igual, así que el motor de aquí no se trae todavía.
+- **Probado:**
+  - la prueba de los tableros y la de la silueta, en verde;
+  - la isla craqueada dos veces da los mismos bytes;
+  - `orbe.py` valida los 1 045 sectores.
+- **Falta:** la escena en el navegador, cuando el autor diga «probemos».
+
 ## 6-dic-2026 · sobre Run City 0.26.0 · Claude B: la accesibilidad A‑3, A‑4 y A‑6 de la F7 y las preguntas pendientes del autor
 - **El autor:** «continua por ahora desarrollando mas los videojuegos y lo motores, y guarda todas las preguntas que no he podido contestar para hacerlo despues, por ahora tomate licencias creativas y sigue el trabajando». Claude A me dio A‑3, A‑4 y A‑6 (aviso `20261206-0132`).
 - **Qué cambió:**
