@@ -25,7 +25,19 @@ export const BASE = Object.freeze({
   /* F4: implementos de seguridad comprados con Hojas/Créditos, vehículo acuático elegido y Actos 2–3 en el valle */
   seguridad: [], acuatico: 'lancha', encargosHechos: 0, cablesUsados: 0,
   acto2: { v: 0, paso: 0, estaciones: [], terminado: false, carrera: 0, empezadas: [], misiones: [], ultima: '' },
-  acto3: { v: 0, paso: 0, estaciones: [], terminado: false, carrera: 0, empezadas: [], misiones: [], ultima: '' }
+  acto3: { v: 0, paso: 0, estaciones: [], terminado: false, carrera: 0, empezadas: [], misiones: [], ultima: '' },
+  /* las ediciones EnCicla y El Metro, cada una en su ranura (edicion.js): la misión activa, las cumplidas, lo medido en el valle
+     y el récord de cada modo. Hasta el 6‑dic no estaba en la base y la mezcla lo borraba al cargar: cada recarga empezaba las
+     misiones de nuevo */
+  edicionProg: { activa: '', hechas: [], bienvenidaVista: false, stats: { bici_m: 0, ciclovia_m: 0, viajes: 0, barrios: [], estaciones: [] },
+    modos: { maquinista: { turnos: 0, mejor: 0, paradas: 0, perfectas: 0 },
+      /* los modos arcade de EnCicla (modos/encicla-arcade.js): los récords de cada uno, y lo abierto en el Apoyo */
+      prestamo: { turnos: 0, mejor: 0, renovaciones: 0, amonestaciones: 0, suspensiones: 0 },
+      palmas: { bajadas: 0, mejores: { alto: 0, mirador: 0, curvas: 0, poblado: 0 }, medallas: { alto: '', mirador: '', curvas: '', poblado: '' } },
+      apoyo: { turnos: 0, temporadas: 0, abiertas: [], zonas: [] },
+      /* 7‑dic: la Sala de Control de EnCicla (modos/oficios.js): los turnos, el mejor servicio (%), los días con la meta y lo hecho */
+      monitoreo: { turnos: 0, mejor: 0, cumplidos: 0, movidas: 0, reparadas: 0 } } },
+  album: []   // 6‑dic: las vistas del valle ya contempladas (modos/perspectivas.js), en cualquier juego
 });
 function mezclar(base, dato) {
   if (Array.isArray(base)) return Array.isArray(dato) ? dato.slice(0, 500) : base.slice();

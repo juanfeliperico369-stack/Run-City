@@ -35,6 +35,12 @@ for (const s of sectores.values()) {
   for (const h of s.hitos || []) if (h.tipo !== 'edificio' && h.posicion) abiertos.push(h);
 }
 
+/* la rejilla de 100 m (6‑dic): cada comprobación mira solo lo cercano. El filtro de distancia es el mismo de antes, así que da
+   lo mismo que recorrer todo el valle, pero sin tardar más de diez minutos con las 133 estaciones de bicis */
+const CELDA = 100, rejilla = (lista, punto) => { const m = new Map(); for (const o of lista) { const [x, z] = punto(o), k = Math.floor(x / CELDA) + ',' + Math.floor(z / CELDA); if (!m.has(k)) m.set(k, []); m.get(k).push(o); } return m; };
+const cercanos = (m, p, r) => { const out = []; for (let i = Math.floor((p[0] - r) / CELDA); i <= Math.floor((p[0] + r) / CELDA); i++) for (let j = Math.floor((p[1] - r) / CELDA); j <= Math.floor((p[1] + r) / CELDA); j++) { const l = m.get(i + ',' + j); if (l) for (const o of l) out.push(o); } return out; };
+const rEdificios = rejilla(edificios, o => o.huella[0]), rCalzadas = rejilla(calzadas, k => k.a), rVias = rejilla(vias, k => k.a);
+
 const r1 = v => Math.round(v * 10) / 10, r3 = v => Math.round(v * 1000) / 1000;
 const dentro = (p, poli) => { let c = false; for (let i = 0, j = poli.length - 1; i < poli.length; j = i++) { const a = poli[i], b = poli[j]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
 const aSegmento = (p, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], L = dx * dx + dz * dz || 1, k = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / L)); return Math.hypot(p[0] - a[0] - k * dx, p[1] - a[1] - k * dz); };
@@ -83,15 +89,15 @@ function libre(c, u, ancho, fondo, holgura = 1) {
   for (let a = -ancho / 2; a <= ancho / 2 + 1e-6; a += Math.min(3, ancho / 2)) for (let b = -fondo / 2; b <= fondo / 2 + 1e-6; b += Math.min(3, fondo / 2)) {
     const p = [c[0] + a * u[0] + b * v[0], c[1] + a * u[1] + b * v[1]];
     if (enPieza(p)) return false;
-    for (const o of edificios) if (Math.abs(o.huella[0][0] - p[0]) < 160 && Math.abs(o.huella[0][1] - p[1]) < 160 && dentro(p, o.huella)) return false;
-    for (const k of calzadas) if (Math.abs(k.a[0] - p[0]) < 120 && Math.abs(k.a[1] - p[1]) < 120 && aSegmento(p, k.a, k.b) < k.medio + holgura) return false;
+    for (const o of cercanos(rEdificios, p, 160)) if (Math.abs(o.huella[0][0] - p[0]) < 160 && Math.abs(o.huella[0][1] - p[1]) < 160 && dentro(p, o.huella)) return false;
+    for (const k of cercanos(rCalzadas, p, 120)) if (Math.abs(k.a[0] - p[0]) < 120 && Math.abs(k.a[1] - p[1]) < 120 && aSegmento(p, k.a, k.b) < k.medio + holgura) return false;
   }
   return true;
 }
 /* el punto libre más cercano (en una rejilla de 2 m, hasta «radio» metros) */
 /* ¿el punto queda a menos de «max» metros del borde de una vía? (un patio cerrado entre edificios queda libre, pero no se
    llega a él: el piloto de las pruebas se quedaba atascado a 34 m de Rosalba) */
-const junto = (p, max) => vias.some(k => Math.abs(k.a[0] - p[0]) < 150 && Math.abs(k.a[1] - p[1]) < 150 && aSegmento(p, k.a, k.b) - k.medio <= max);
+const junto = (p, max) => cercanos(rVias, p, 150).some(k => Math.abs(k.a[0] - p[0]) < 150 && Math.abs(k.a[1] - p[1]) < 150 && aSegmento(p, k.a, k.b) - k.medio <= max);
 function cercaLibre(p, u, ancho, fondo, radio, alAndén = Infinity) {
   const cand = [];
   for (let dx = -radio; dx <= radio; dx += 2) for (let dz = -radio; dz <= radio; dz += 2) { const d = Math.hypot(dx, dz); if (d <= radio) cand.push([d, [p[0] + dx, p[1] + dz]]); }
@@ -141,6 +147,24 @@ for (const h of arte.hitos_centro) {
   piezas.push(nueva); ocupados.push(nueva);
   informe.push(h.nombre + ' → ' + h.modelo + (sitio.movido > 0 ? ', movida ' + Math.round(sitio.movido) + ' m al espacio libre' : ''));
 }
+
+/* 2b. las estaciones de bicis del EnCicla original (contenido/encicla/estaciones-originales.json, ronda del 6‑dic): las 133 del
+   juego del autor, cada una en el andén libre más cercano a su punto, a lo largo de su calle. Si ya hay una a menos de 40 m (la
+   de Gemini en el Parque Berrío), se queda esa y se le suman los datos del original. La automática es más larga que la manual */
+const ORIG = leer(join(RAIZ, 'contenido/encicla/estaciones-originales.json')), MARCO = indice.marco;
+const aMundo = (lat, lon) => [(lon - MARCO.origen[0]) * MARCO.escala_m_por_grado[0], (lat - MARCO.origen[1]) * MARCO.escala_m_por_grado[1]];
+let nBicis = 0, movidas = 0, sinSitio = 0;
+for (const e of ORIG.estaciones) {
+  const p = aMundo(e.lat, e.lon), datos = { municipio: e.municipio, tipo: e.tipo, demanda: e.demanda, zona: e.zona, original: e.id };
+  const ya = piezas.find(q => q.modelo === 'estacion_bicis' && Math.hypot(q.centro[0] - p[0], q.centro[1] - p[1]) < 40);
+  if (ya) { Object.assign(ya, datos); continue; }
+  const [ancho, fondo] = e.tipo === 'automatica' ? [12, 3.5] : [8, 3], u = ejeCalle(p);   // el fondo real: la bici en su anclaje y el andén
+  const sitio = cercaLibre(p, u, ancho, fondo, 70, fondo / 2 + 4) || cercaLibre(p, u, ancho, fondo, 140, fondo / 2 + 6);
+  if (!sitio) { sinSitio++; informe.push('sin sitio libre: estación de bicis ' + e.id); continue; }
+  const nueva = { id: 'est_bicis_' + e.id, modelo: 'estacion_bicis', nombre: 'Estación Las Bicis · ' + e.nombre, sector: idDe(...sitio.centro), centro: sitio.centro.map(r1), frente: [-u[1], u[0]].map(r3), ancho, fondo, ...datos };
+  piezas.push(nueva); ocupados.push(nueva); nBicis++; if (sitio.movido > 12) movidas++;
+}
+informe.push(nBicis + ' estaciones de bicis del EnCicla original (' + movidas + ' movidas más de 12 m al andén libre, ' + sinSitio + ' sin sitio)');
 
 /* 3. las estaciones del Metro (líneas A y B), elevadas, a lo largo de su línea. San Antonio es una sola (A y B se cruzan
    ahí); manda la línea A, que es la que pasa por encima. El tranvía (T) va a ras de calle y no lleva esta estación elevada. */

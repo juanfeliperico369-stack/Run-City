@@ -1,0 +1,373 @@
+/* EnCicla · Modo «Monitoreo» (Sala de control 2D · Ronda 6-dic § 2.1)
+   Paleta fresca de día con contraste WCAG AA (A-3), lectura por forma además del color (A-4),
+   botones táctiles >= 48 px y adaptación limpia a 412×860 (vertical) y 860×412 (horizontal). */
+
+.mon-panel {
+  --mon-fondo: #eef7f3;
+  --mon-tarjeta: #ffffff;
+  --mon-tinta: #102019;
+  --mon-suave: #354c42;
+  --mon-borde: #162921;
+  --mon-azul: #186db7;
+  --mon-verde: #26824b;
+  --mon-coral: #b83c24;
+  --mon-ambar: #8a4b00;
+  --mon-gris: #424d57;
+  --mon-foco: #0e6378;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  background: var(--mon-fondo);
+  color: var(--mon-tinta);
+  font: 15px/1.35 system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.mon-panel *,
+.mon-panel *::before,
+.mon-panel *::after {
+  box-sizing: border-box;
+}
+
+.mon-panel button:focus-visible {
+  outline: 3px solid var(--mon-foco);
+  outline-offset: 2px;
+}
+
+/* Barra superior fija */
+.mon-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #10261e;
+  color: #f4faf7;
+  border-bottom: 3px solid var(--mon-verde);
+  flex-shrink: 0;
+}
+
+.mon-titulo-wrap {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.mon-titulo {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  line-height: 1.15;
+}
+
+.mon-sub {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: #cbe3d7;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mon-acciones-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.mon-btn-ico {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 2px solid #f4faf7;
+  border-radius: 10px;
+  background: #183a2e;
+  color: #ffffff;
+  font: 700 16px/1 inherit;
+  cursor: pointer;
+}
+
+.mon-btn-ico:hover {
+  background: #214e3e;
+}
+
+/* Cuerpo adaptable: columna en vertical, dos columnas en horizontal */
+.mon-cuerpo {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+}
+
+.mon-resumen {
+  padding: 10px 12px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-bottom: 1px solid #c6dcd1;
+  background: #e3f2eb;
+  flex-shrink: 0;
+}
+
+/* Franja de novedad del día y aviso de Gómez */
+.mon-novedad {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--mon-tarjeta);
+  border: 2px solid var(--mon-borde);
+  border-left: 6px solid var(--mon-azul);
+  font-size: 13.5px;
+}
+
+.mon-novedad strong {
+  color: var(--mon-azul);
+}
+
+.mon-hojas {
+  font-weight: 800;
+  color: var(--mon-verde);
+  white-space: nowrap;
+}
+
+/* 3 indicadores de recursos de campo */
+.mon-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mon-kpi {
+  background: var(--mon-tarjeta);
+  border: 2px solid var(--mon-borde);
+  border-radius: 10px;
+  padding: 6px 8px;
+  text-align: center;
+}
+
+.mon-kpi-n {
+  display: block;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.mon-kpi-etq {
+  display: block;
+  font-size: 12px;
+  color: var(--mon-suave);
+  margin-top: 2px;
+}
+
+.mon-kpi.alerta .mon-kpi-n {
+  color: var(--mon-coral);
+}
+
+/* Filtros por zona (tablist >= 48 px) */
+.mon-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mon-tab {
+  min-height: 48px;
+  min-width: 48px;
+  padding: 6px 11px;
+  border: 2px solid var(--mon-borde);
+  border-radius: 10px;
+  background: var(--mon-tarjeta);
+  color: var(--mon-tinta);
+  font: 700 13.5px/1.15 inherit;
+  cursor: pointer;
+}
+
+.mon-tab[aria-selected="true"] {
+  background: var(--mon-azul);
+  border-color: #0e4a7d;
+  color: #ffffff;
+}
+
+/* Lista desplazable de estaciones */
+.mon-lista-wrap {
+  overflow-y: auto;
+  padding: 10px 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mon-gomez {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 2px solid #9cc7b2;
+  font-size: 13.5px;
+  color: var(--mon-tinta);
+}
+
+.mon-gomez b {
+  color: var(--mon-verde);
+  margin-right: 4px;
+}
+
+.mon-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.mon-est {
+  background: var(--mon-tarjeta);
+  border: 2px solid var(--mon-borde);
+  border-radius: 12px;
+  padding: 10px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  box-shadow: 0 2px 0 rgba(16, 32, 25, 0.14);
+}
+
+.mon-est-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mon-est-nom {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.mon-est-zona {
+  display: block;
+  font-size: 12.5px;
+  color: var(--mon-suave);
+}
+
+/* Insignia de estado A-4 (forma geométrica + texto + contraste AA) */
+.mon-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #ffffff;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.mon-badge.ok { background: var(--mon-verde); }
+.mon-badge.llena { background: var(--mon-azul); }
+.mon-badge.vacia { background: var(--mon-coral); }
+.mon-badge.falla { background: var(--mon-ambar); }
+.mon-badge.cerrada { background: var(--mon-gris); }
+
+/* Barra de bicis / capacidad */
+.mon-ocup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.mon-barra-pista {
+  flex: 1 1 auto;
+  height: 12px;
+  border-radius: 999px;
+  background: #d8e7df;
+  border: 1px solid #86a797;
+  overflow: hidden;
+}
+
+.mon-barra-lleno {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--mon-verde);
+}
+
+.mon-est.vacia .mon-barra-lleno { background: var(--mon-coral); }
+.mon-est.llena .mon-barra-lleno { background: var(--mon-azul); }
+.mon-est.falla .mon-barra-lleno { background: var(--mon-ambar); }
+.mon-est.cerrada .mon-barra-lleno { background: var(--mon-gris); }
+
+.mon-est-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mon-btn {
+  flex: 1 1 140px;
+  min-height: 48px;
+  min-width: 48px;
+  padding: 8px 12px;
+  border: 2px solid var(--mon-borde);
+  border-radius: 10px;
+  background: #f4faf7;
+  color: var(--mon-tinta);
+  font: 800 14px/1.15 inherit;
+  cursor: pointer;
+}
+
+.mon-btn.primario {
+  background: var(--mon-azul);
+  border-color: #0e4a7d;
+  color: #ffffff;
+}
+
+.mon-btn.urgente {
+  background: var(--mon-coral);
+  border-color: #7d2515;
+  color: #ffffff;
+}
+
+.mon-btn.tecnico {
+  background: var(--mon-ambar);
+  border-color: #5c3200;
+  color: #ffffff;
+}
+
+.mon-btn.abrir {
+  background: var(--mon-verde);
+  border-color: #165430;
+  color: #ffffff;
+}
+
+.mon-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* Horizontal móvil (860×412) y pantallas anchas: dos columnas limpias sin recortes */
+@media (min-width: 720px) {
+  .mon-cuerpo {
+    grid-template-rows: 1fr;
+    grid-template-columns: 300px 1fr;
+  }
+
+  .mon-resumen {
+    border-bottom: 0;
+    border-right: 2px solid #b5d2c3;
+    overflow-y: auto;
+  }
+
+  .mon-grid {
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  }
+}

@@ -351,3 +351,47 @@ body.ed-metro #portada .tarjeta.hoja { background: #F2F5F8; color: #121C24; }
 /* saltar lleva la letra que le toca a su color (en El Metro, tinta sobre el amarillo) y el halo que va con esa letra */
 #hud #b-saltar { text-shadow: var(--accion-halo, var(--halo-tinta)); }
 #hud #b-saltar.activo { text-shadow: var(--halo-tinta); }
+/* 6‑dic (noche) · «Contemplar el valle» (modos/perspectivas.js): una tarjeta pequeña abajo; la vista queda libre. «Solo mirar»
+   pliega los datos y deja solo los botones (48 px) */
+body.contemplando #gps-mini, body.maquinista #gps-mini { display: none; }
+#contemplar { position: fixed; left: 50%; transform: translateX(-50%); bottom: var(--seguro-abajo); z-index: 5; width: min(560px, calc(100vw - 20px)); max-height: 44vh; overflow: auto; background: var(--panel); border: 1px solid var(--borde); border-radius: 14px; padding: 8px 12px; font-size: 14px; line-height: 1.35; }
+#contemplar[hidden] { display: none; }
+#contemplar .ct-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#contemplar h2 { font-size: 17px; margin: 0; min-width: 0; }
+#contemplar #ct-plegar { font-size: 14px; white-space: nowrap; }
+#contemplar .ct-datos p { margin: 4px 0; }
+#contemplar .ct-alto { color: var(--foco); font-weight: 700; }
+#contemplar .ct-album { color: var(--texto2); font-size: 13px; }
+#contemplar .ct-botones { display: grid; grid-template-columns: 48px 1fr 1fr auto; gap: 6px; margin-top: 6px; }
+#contemplar .ct-botones button { font-size: 15px; font-weight: 700; padding: 0 8px; white-space: nowrap; }
+#contemplar.plegada .ct-datos { display: none; }
+/* El Metro · el tablero del Maquinista (modos/maquinista.js): a la derecha, sobre los botones; la velocidad, la muesca de la
+   palanca (P1 a P4, N, B1 a B5 y EM), la marca del andén, el horario y los botones ▲ ▼ ⛔ ✕ */
+#tablero-maq { position: fixed; right: 10px; bottom: calc(var(--seguro-abajo) + 200px); z-index: 4; width: 214px; background: var(--panel); border: 1px solid var(--borde); border-radius: 14px; padding: 6px 8px; font-variant-numeric: tabular-nums; }
+#tablero-maq[hidden] { display: none; }
+#tablero-maq .tm-vel { display: inline-flex; align-items: baseline; gap: 6px; }
+#tablero-maq .tm-vel b { font-size: 30px; line-height: 1; }
+#tablero-maq .tm-vel small { font-size: 12px; color: var(--texto2); }
+#tablero-maq .tm-muesca { float: right; min-width: 46px; text-align: center; font-weight: 800; font-size: 18px; border-radius: 8px; padding: 2px 6px; background: #2b3442; }
+#tablero-maq .tm-muesca[data-tipo="p"] { background: #1d7a46; } #tablero-maq .tm-muesca[data-tipo="b"] { background: #9a4a12; }
+#tablero-maq .tm-datos { clear: both; display: grid; font-size: 12.5px; line-height: 1.3; margin: 4px 0; color: var(--texto2); }
+#tablero-maq .tm-botones { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+#tablero-maq .tm-botones button { min-width: 0; padding: 0; }
+#tablero-maq .peligro { background: #8f1d1d; }
+@media (orientation: landscape) and (max-height: 500px) {
+  #tablero-maq { bottom: auto; top: calc(var(--seguro-arriba) + 58px); }
+  #contemplar { width: min(620px, calc(100vw - 24px)); max-height: 52vh; }
+}
+/* las misiones de las ediciones que se cumplen solas al llegar a la meta (sin botón de completar a mano) */
+.ed-sola { display: inline-flex; align-items: center; min-height: 48px; font-size: 13px; font-weight: 800; color: var(--primario); }
+.mq-paradas { margin: 6px 0; padding-left: 18px; font-size: 14px; }
+.mq-paradas li { margin: 3px 0; }
+/* EnCicla · los modos arcade (6‑dic, noche, modos/encicla-arcade.js): el panel para elegir, los tramos de la bajada y el resultado */
+#panel .arcade-modo { display: grid; gap: 2px; padding: 10px 12px; }
+#panel .arcade-modo b { font-size: 16px; }
+#panel .arcade-modo small { display: block; line-height: 1.3; }
+#panel .arcade-modo .ar-rec { color: var(--primario); font-weight: 700; font-variant-numeric: tabular-nums; }
+#panel .ar-tramos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0 0 8px; }
+#panel .ar-tramos button { min-height: 44px; padding: 0 4px; font-variant-numeric: tabular-nums; }
+#panel .ar-botones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+#panel .ar-botones button { flex: 1 1 140px; min-height: 48px; }
