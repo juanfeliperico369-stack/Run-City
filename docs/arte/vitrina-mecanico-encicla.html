@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vitrina · Taller Mecánico 2D · EnCicla</title>
+<link rel="stylesheet" href="../../comun/ui/mecanico-encicla.css">
+<style>
+  html, body, #raiz { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #122820; }
+</style>
+</head>
+<body>
+<div id="raiz"></div>
+<script type="module">
+import {
+  HERRAMIENTAS_TALLER,
+  estadoDemoMecanico,
+  montarMecanicoEncicla
+} from '../../comun/ui/mecanico-encicla.js';
+
+const estado = estadoDemoMecanico();
+const raiz = document.getElementById('raiz');
+
+const panel = montarMecanicoEncicla(raiz, {
+  estadoInicial: estado,
+  alAccion(ev) {
+    if (ev.tipo === 'seleccionar_herramienta') {
+      estado.herramientaActiva = ev.herramientaId;
+      const h = HERRAMIENTAS_TALLER.find(x => x.id === ev.herramientaId);
+      estado.mensajeGomez = h ? `Herramienta lista: ${h.nombre}. Toca la pieza que corresponde.` : estado.mensajeGomez;
+      panel.actualizar(estado);
+      return;
+    }
+    if (ev.tipo === 'pausar') {
+      estado.pausado = !estado.pausado;
+      estado.mensajeGomez = estado.pausado ? 'Taller en pausa.' : '¡De vuelta al banco!';
+      panel.actualizar(estado);
+      return;
+    }
+    if (ev.tipo === 'cerrar') {
+      estado.mensajeGomez = 'Vista previa de Taller Mecánico: en el juego este botón vuelve al Valle de Aburrá.';
+      panel.actualizar(estado);
+      return;
+    }
+    if (ev.tipo === 'aplicar_en_pieza') {
+      const p = estado.piezas.find(x => x.id === ev.piezaId);
+      if (!p || p.estado === 'ok') return;
+      if (p.herramientaIdeal === ev.herramientaId) {
+        p.estado = 'ok';
+        p.detalle = 'Reparada y verificada';
+        estado.hojas += 5;
+        const rest = estado.piezas.filter(x => x.estado !== 'ok').length;
+        estado.mensajeGomez = rest === 0
+          ? '¡Bicicleta al cien! Entrégala para sumar +20 Hojas.'
+          : `¡Listo! ${p.nombre} quedó fina. Faltan ${rest} piezas.`;
+      } else {
+        const ideal = HERRAMIENTAS_TALLER.find(x => x.id === p.herramientaIdeal);
+        estado.mensajeGomez = `Esa herramienta no sirve para ${p.nombre}. Prueba con ${ideal ? ideal.nombre : 'otra'}.`;
+      }
+      panel.actualizar(estado);
+      return;
+    }
+    if (ev.tipo === 'siguiente_bici') {
+      estado.hojas += 20;
+      estado.racha += 1;
+      const fresh = estadoDemoMecanico();
+      estado.biciCodigo = `Bici #${104 + estado.racha}`;
+      estado.piezas = fresh.piezas;
+      estado.mensajeGomez = `¡Bici entregada! +20 Hojas. Ya entró ${estado.biciCodigo} al banco.`;
+      panel.actualizar(estado);
+    }
+  }
+});
+</script>
+</body>
+</html>

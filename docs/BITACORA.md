@@ -2,6 +2,18 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 6-dic-2026 · Run City (rama `ia/gemini/ronda-6dic-panel-mecanico-encicla`) · Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual): panel 2D «Mecánico» de EnCicla (vista lateral, Ronda 6-dic § 2.1)
+- **Qué cambió:**
+  - Siguiendo el patrón desacoplado de Monitoreo (#140) y Puesto de Control (#141), se creó la interfaz 2D del minijuego **EnCicla · Mecánico** (`docs/RONDA-6DIC-NOCHE.md` § 2.1: «Rompecabezas de taller en vista lateral · va como minijuego 2D encima del mundo»): `comun/ui/mecanico-encicla.js`, `comun/ui/mecanico-encicla.css` y la vitrina interactiva offline `docs/arte/vitrina-mecanico-encicla.html` (0 bytes extra en los APK):
+    - Plano vectorial SVG en vista lateral de bicicleta pública (sin logotipos ajenos ni recursos externos) con marcadores A‑4 sobre 5 piezas diagnosticables (`rueda_del`, `cadena`, `frenos`, `sillin`, `luces`).
+    - 3 estados distinguibles por forma y color WCAG AA (A‑3/A‑4): `●` Lista, `▲` Avería, `◆` Ajuste.
+    - 4 herramientas táctiles (`role="radiogroup"`, `≥ 48 px`), reloj de turno (compatible con A‑8 «Sin prisa»), racha, Hojas, avisos de Gómez (`aria-live="polite"`) y controlador `montarMecanicoEncicla(contenedor, { estadoInicial, alAccion })` listo para la lógica de Codex (`seleccionar_herramienta`, `aplicar_en_pieza`, `siguiente_bici`, `pausar`, `cerrar`).
+  - Se creó la prueba honesta `pruebas/mecanico-encicla-ui.mjs`.
+- **Qué se probó:**
+  - Capturas y partida completa real en Chromium a `412 × 860`, `860 × 412` y bajo `tritanopia` (A‑4): reparación de 3 piezas + entrega de bici (`❦ 120 → ❦ 155`), `0` botones `< 44 px`, `0` recortes horizontales y `0` errores.
+  - En verde: `pruebas/mecanico-encicla-ui.mjs`, `pruebas/comentarios-tragados.mjs`, `pruebas/sintaxis-juego.mjs` y `herramientas/traer-motor.mjs --comprobar`.
+- **Qué falta:** revisión e integración por Claude A y conexión del generador de turnos por Codex sobre `montarMecanicoEncicla`.
+
 ## 6-dic-2026 · Run City 0.29.0 «Al toque» · Claude A: el GPS común del motor 5.7.0 (F6.0, lo común sube al motor)
 - **El autor:** «continúa». Seguir desarrollando los juegos y los motores. La F6.0 de Turno Cero pide subir al motor lo común de Run City, por piezas y cada una con Run City en verde (`docs/F6-TURNO-CERO.md` § 4.1 y § 9). La primera pieza es el GPS.
 - **1. El motor 5.7.0** (motorcity #76), traído con `node herramientas/traer-motor.mjs` (motorcity `c755b16`):
