@@ -75,7 +75,7 @@ Lo peor son el Centro y Bello: los dos tienen edificios altos muy cerca de la c�
 - Baja los píxeles del 3D cuando el celular no alcanza y los vuelve a subir cuando sobra. Nunca toca el HUD: los botones y las letras se ven igual de nítidos.
 - Tiene memoria contra el vaivén: si sube y tiene que volver a bajar enseguida, espera más antes de intentar subir otra vez.
 - Se apaga con `?resolucion=fija` o escogiendo una calidad fija (baja, media o alta).
-- La pregunta para el autor es la M‑13 de `docs/PREGUNTAS-PENDIENTES.md`.
+- La pregunta para el autor es la M‑15 de `docs/PREGUNTAS-PENDIENTES.md`.
 
 ### 4.2 Los edificios por una cara
 
@@ -116,7 +116,7 @@ Lo peor son el Centro y Bello: los dos tienen edificios altos muy cerca de la c�
   - **V1 pierde:** duplicar los modelos cuesta más de lo que ahorra la cara de atrás (+18 a +20 % de cerca).
   - **V3 da lo mismo que V2 de cerca y un poco peor en la maqueta**, y cambia las sombras. **Se queda V2.**
   - V2 suma unos 15 000 triángulos en el Centro y 9 000 en Bello: las caras de atrás de lo abierto. No pesan, porque lo que frena es el llenado de píxeles.
-- **Lo que cambia a la vista:** por fuera, nada. Por el corte de la cámara (lo que tapa al jugador se corta), dentro del edificio ya no se ven sus paredes por dentro: se ve hacia el otro lado, donde está el jugador. La pregunta para el autor es la M‑14 de `docs/PREGUNTAS-PENDIENTES.md`; se devuelve en una línea.
+- **Lo que cambia a la vista:** por fuera, nada. Por el corte de la cámara (lo que tapa al jugador se corta), dentro del edificio ya no se ven sus paredes por dentro: se ve hacia el otro lado, donde está el jugador. La pregunta para el autor es la M‑16 de `docs/PREGUNTAS-PENDIENTES.md`; se devuelve en una línea.
 
 ### 4.3 El descarte del corte, solo donde corta, y la textura de la luz de las ventanas, solo cuando hay luz
 
