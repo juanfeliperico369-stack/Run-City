@@ -31,7 +31,9 @@ export function tablaRuta(g){
   };
   // Zona conflictiva de ±10 m en estación original y 2,5 m adicionales
   // de arco a cada lado para el centro del vehículo. No es certificado.
-  return {inicio:arco(12),fin:arco(g.largo-12),entrada:arco(g.nodo-10)-2.5,salida:arco(g.nodo+10)+2.5,pose};
+  let giroPorMetro=0;
+  for(let i=1;i<p.length;i++)giroPorMetro=Math.max(giroPorMetro,Math.abs(Math.atan2(Math.sin(p[i].rumbo-p[i-1].rumbo),Math.cos(p[i].rumbo-p[i-1].rumbo)))/(arc[i]-arc[i-1]));
+  return {giroPorMetro,inicio:arco(12),fin:arco(g.largo-12),entrada:arco(g.nodo-10)-2.5,salida:arco(g.nodo+10)+2.5,pose};
 }
 export function simular(rutas,{dt=.1,n=8,intervalo=1,bloqueos=[],maxT=600}={}){
   if(rutas.length!==2||!rutas.every(r=>[r.inicio,r.entrada,r.salida,r.fin].every(Number.isFinite)&&r.inicio<r.entrada&&r.entrada<r.salida&&r.salida<r.fin&&typeof r.pose==='function')||
@@ -95,12 +97,36 @@ export function avanzarFrenado(d,v,cap,dt,vmax=4,ac=2.2,fr=4){
   const moved=next===0&&v<fr*dt?stop:(v+next)*dt/2;
   return {d:d+moved,v:next,exceso:Math.max(0,moved-dist)};
 }
-export function simFisica(rutas,{dt=.1,n=8,intervalo=1,bloqueos=[],maxT=600}={}){
+// Certificado conservador de separación sobre la tabla interpolada.
+// Cada centro recorre a lo sumo media longitud del intervalo desde su
+// punto medio; el rumbo tiene cota de Lipschitz giroPorMetro. La suma
+// de desplazamiento y radio*variación angular acota cada punto de huella.
+// Se prueban todas las combinaciones de estaciones, no solo simultáneas.
+// 0=separado; 1=solape en una pareja de poses; 2=no resuelto.
+export function barridoReserva(ra,a0,a1,rb,b0,b1,depth=0){
+  if(![a0,a1,b0,b1,ra.giroPorMetro,rb.giroPorMetro].every(Number.isFinite)||
+     a1<a0||b1<b0||ra.giroPorMetro<0||rb.giroPorMetro<0)throw RangeError('Intervalo inválido');
+  const am=(a0+a1)/2,bm=(b0+b1)/2,p=ra.pose(am),q=rb.pose(bm);
+  const A=(a1-a0)/2,B=(b1-b0)/2,R=Math.hypot(2.35,1.1);
+  const ea=A*(1+R*ra.giroPorMetro),eb=B*(1+R*rb.giroPorMetro);
+  if(Math.hypot(p.x-q.x,p.z-q.z)>2*R+A+B+1e-8)return 0;
+  if(!solapaHuella(p,q,.3+2*Math.max(ea,eb)))return 0;
+  if(solapaHuella(p,q,.3))return 1;
+  if(depth>=6||Math.max(A,B)<.001)return 2;
+  const as=A>0?[[a0,am],[am,a1]]:[[a0,a1]],bs=B>0?[[b0,bm],[bm,b1]]:[[b0,b1]];
+  let uncertain=0;
+  for(const [x,y] of as)for(const [u,v] of bs){
+    const z=barridoReserva(ra,x,y,rb,u,v,depth+1);
+    if(z===1)return 1;uncertain=Math.max(uncertain,z);
+  }
+  return uncertain;
+}
+export function simFisica(rutas,{dt=.1,n=8,intervalo=1,bloqueos=[],maxT=600,barrido=false}={}){
   if(rutas.length!==2||!rutas.every(r=>[r.inicio,r.entrada,r.salida,r.fin].every(Number.isFinite)&&r.inicio<r.entrada&&r.entrada<r.salida&&r.salida<r.fin&&typeof r.pose==='function')||
     !Number.isFinite(dt)||dt<=0||dt>.1||!Number.isInteger(n)||n<1||n>100||!Number.isFinite(intervalo)||intervalo<0||!Number.isFinite(maxT)||maxT<=0||maxT/dt>100000||
     !bloqueos.every(b=>Array.isArray(b)&&b.length===2&&b.every(Number.isFinite)&&b[0]>=0&&b[1]>b[0]))throw RangeError('Escenario inválido');
   const activos=[],pendientes=Array.from({length:n*2},(_,i)=>({id:i,dir:i%2,arr:Math.floor(i/2)*intervalo})),orden=[],terminados=[];
-  let owner=null,tick=0,maxEspera=0,conflictos=0,intrusos=0,retencion=0,maxOcup=0,ultimo=0,excesos=0,maxA=0,maxF=0,minGap=Infinity;
+  let owner=null,tick=0,maxEspera=0,conflictos=0,intrusos=0,retencion=0,maxOcup=0,ultimo=0,excesos=0,maxA=0,maxF=0,minGap=Infinity,barridos=0,inciertos=0,positivos=0;
   const gap=6.4,eps=1e-6;
   for(;tick*dt<maxT&&(pendientes.length||activos.length);tick++){
     const t=tick*dt,blocked=bloqueos.some(([a,b])=>t>=a&&t<b);
@@ -122,7 +148,7 @@ export function simFisica(rutas,{dt=.1,n=8,intervalo=1,bloqueos=[],maxT=600}={})
     for(const dir of [0,1]){
       const route=rutas[dir],list=activos.filter(p=>p.dir===dir).sort((a,b)=>b.d-a.d);let front=Infinity;
       for(const p of list){
-        const before=p.d;let cap=Math.min(route.fin,front-gap);
+        const before=p.d;p.antes=before;let cap=Math.min(route.fin,front-gap);
         if(p.grant===null)cap=Math.min(cap,route.entrada);
         const braking=blocked&&p.id===owner&&p.d<route.salida-eps;
         if(braking)retencion++;
@@ -140,6 +166,10 @@ export function simFisica(rutas,{dt=.1,n=8,intervalo=1,bloqueos=[],maxT=600}={})
     for(let i=0;i<activos.length;i++)for(let j=i+1;j<activos.length;j++){
       const a=activos[i],b=activos[j],p=rutas[a.dir].pose(Math.min(a.d,rutas[a.dir].fin)),q=rutas[b.dir].pose(Math.min(b.d,rutas[b.dir].fin));
       if(Math.hypot(p.x-q.x,p.z-q.z)<=5.5&&solapaHuella(p,q,.3))conflictos++;
+      if(barrido){
+        const v=barridoReserva(rutas[a.dir],a.antes,a.d,rutas[b.dir],b.antes,b.d);
+        barridos++;if(v===1)positivos++;if(v===2)inciertos++;
+      }
     }
     for(let i=activos.length-1;i>=0;i--){
       const p=activos[i];
@@ -149,7 +179,7 @@ export function simFisica(rutas,{dt=.1,n=8,intervalo=1,bloqueos=[],maxT=600}={})
       }
     }
   }
-  return {dt,n,terminados:terminados.length,pendientes:pendientes.length,activos:activos.length,orden,conflictos,intrusos,maxOcup,maxEspera,retencion,tiempo:ultimo,excesos,maxA,maxF,minGap:Number.isFinite(minGap)?minGap:null};
+  return {dt,n,terminados:terminados.length,pendientes:pendientes.length,activos:activos.length,orden,conflictos,intrusos,maxOcup,maxEspera,retencion,tiempo:ultimo,excesos,maxA,maxF,minGap:Number.isFinite(minGap)?minGap:null,barridos,positivos,inciertos};
 }
 export function rutasBerrio(ss){
   const ts=ss.flatMap(s=>s.tramos),t1=ts.find(t=>t.id==='v2juzb83ly'),t2=ts.find(t=>t.id==='v2jzzkt20r');
@@ -165,9 +195,9 @@ function ejecutar(){
   const ss=['V57_102','V57_103'].map(id=>decodificar(JSON.parse(fs.readFileSync(path.join(base,id+'.json'),'utf8'))));
   const rutas=rutasBerrio(ss),bloqueos=[[0,12],[20,32],[65,78]];
   const args=process.argv.slice(2);
-  if(args.length>1||args.length&&args[0]!=='--fisica')throw RangeError('Uso: --fisica opcional');
+  if(args.length>1||args.length&&!['--fisica','--barrido'].includes(args[0]))throw RangeError('Uso: --fisica o --barrido opcional');
   const ensayo=args.length?simFisica:simular;
-  const rows=[{dt:.1,n:8},{dt:.05,n:8},{dt:.1,n:12,bloqueos},{dt:.05,n:12,bloqueos},{dt:.1,n:4,bloqueos:[[0,600]],maxT:120}].map(c=>ensayo(rutas,c));
+  const rows=[{dt:.1,n:8},{dt:.05,n:8},{dt:.1,n:12,bloqueos},{dt:.05,n:12,bloqueos},{dt:.1,n:4,bloqueos:[[0,600]],maxT:120}].map(c=>ensayo(rutas,{...c,barrido:args[0]==='--barrido'}));
   console.log(JSON.stringify({rutas:rutas.map(({pose,...r})=>r),rows},null,2));
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))ejecutar();

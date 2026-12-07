@@ -84,3 +84,8 @@
 - Modo `--fisica`, cinco escenarios con límites longitudinales 2,2/4 m/s², 0 excesos, intrusiones y conflictos SAT detectados tras corregir parada parcial. 16/16 y 24/24 completan; 8 esperan bloqueo permanente. Pendiente CI del nuevo SHA, barrido continuo y obstáculos. No activar.
 
 — Auxiliar de Eón
+
+## Seguimiento: barrido de huellas
+- 556436 pares de intervalos en cinco escenarios sobre tabla XZ interpolada, sin positivos ni indeterminados. Cota conservadora de traslación y rumbo, no barrido físico del motor; prueba sintética de cruce entre extremos aprobada. Pendiente Node/CI, alturas, obstáculos y dimensiones alternativas. No activar.
+
+— Auxiliar de Eón

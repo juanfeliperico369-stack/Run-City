@@ -1,4 +1,4 @@
-import {avanzarFrenado} from '../../herramientas/ensayar-reservas-curvas.mjs';
+import {avanzarFrenado,barridoReserva} from '../../herramientas/ensayar-reservas-curvas.mjs';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {construirUnion,seguirUnion,medirConflictos} from '../../herramientas/ensayar-conectores-curvas.mjs';
@@ -253,3 +253,24 @@ assert.ok(Math.abs(frenadaCorta.d-.005)<1e-10);assert.equal(frenadaCorta.v,0);
 assert.ok(frenadaCorta.exceso<1e-10);
 assert.ok(avanzarFrenado(0,4,.1,.1).exceso>0,'No ocultar frenado inviable');
 console.log('✓ Reservas curvas con frenado: 5 escenarios y parada parcial');
+
+const barridoA={giroPorMetro:0,pose:s=>({x:s,z:0,rumbo:Math.PI/2})};
+const barridoB={giroPorMetro:0,pose:s=>({x:0,z:s,rumbo:0})};
+// Cruce con extremos separados: el barrido debe descubrir el centro.
+assert.equal(barridoReserva(barridoA,-6,6,barridoB,-6,6),1);
+assert.equal(barridoReserva(barridoA,10,11,barridoB,-6,6),0);
+assert.equal(barridoReserva(barridoA,0,0,barridoB,0,0),1);
+assert.throws(()=>barridoReserva(barridoA,2,1,barridoB,0,1),RangeError);
+// Intervalo sin solape en el punto medio pero con posibilidad al extremo.
+const barridoC={giroPorMetro:0,pose:s=>({x:s,z:0,rumbo:0})};
+assert.equal(barridoReserva(barridoC,0,0,barridoC,2,4),1);
+const corridaBarrido=spawnSync(process.execPath,[cliReservas,'--barrido'],{encoding:'utf8',timeout:120000,maxBuffer:1024*1024});
+assert.equal(corridaBarrido.status,0,corridaBarrido.error?.message||corridaBarrido.stderr||'Falló barrido');
+const rb=JSON.parse(corridaBarrido.stdout).rows;
+assert.equal(rb.length,5);
+for(let i=0;i<rb.length;i++){
+  const r=rb[i];assert.ok(r.barridos>0);assert.equal(r.positivos,0);assert.equal(r.inciertos,0);
+  assert.equal(r.terminados,rf[i].terminados);assert.deepEqual(r.orden,rf[i].orden);
+  assert.equal(r.excesos,0);assert.equal(r.intrusos,0);
+}
+console.log('✓ Barrido conservador: 5 escenarios y cruce entre extremos');

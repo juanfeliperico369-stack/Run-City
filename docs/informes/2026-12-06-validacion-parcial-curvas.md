@@ -307,3 +307,18 @@ Se mantiene el mismo arbitraje y geometría; se sustituye el movimiento de veloc
 | Permanente | 0,10 | 0/8 | no completado | no concedido | 0/0/0 |
 
 Máximo un ocupante (ninguno en bloqueo permanente); separación conservadora longitudinal mínima 6,4 m, aceleración y desaceleración medias por paso dentro de límites. Orden de concesión idéntico entre pasos. Se ejecutó cálculo equivalente en V8 con datos del SHA `ddbf1848dcee4c92abe12db78bce0eb500510c25`; CLI `node herramientas/ensayar-reservas-curvas.mjs --fisica` y regresión territorial añadidas, Node/CI del nuevo SHA pendientes. Se añade regresión de parada parcial y caso físicamente inviable. No se certifica seguridad continua, dinámica lateral, frenado ante obstáculos reales, reacción, altura ni juego. No se altera motor ni producción.
+
+## Barrido conservador de huellas sobre tabla de arco
+
+Se analiza la interpolación lineal de centros y rumbo envuelto de la tabla usada por el simulador. Cada segmento tiene rapidez espacial unitaria por construcción del arco de cuerdas; la máxima pendiente absoluta de rumbo por metro es 0,163197 y 0,211096 rad/m según sentido. Para un intervalo de semilongitud h, la desviación de cualquier punto de la huella inflada respecto a la pose central queda acotada por h(1+R·K), con R=hypot(2,35,1,10) y K la cota de pendiente. Se descarta por discos y luego SAT con margen ampliado para contener ambas envolventes. Si no se logra descartar, se subdividen ambos intervalos en producto cartesiano; un solape de poses es positivo, y al límite de profundidad 6 o semilongitud <0,001 m un caso no separado se marca indeterminado. Se consideran incluso combinaciones no simultáneas: un positivo sería potencial, no accidente. No se ignora un caso indeterminado. La garantía de separación se restringe al modelo interpolado con sus cotas y precisión numérica; no abarca spline continuo original, terreno, alturas, obstáculos o física real.
+
+| Escenario | dt (s) | Pares de intervalos | Positivos | Indeterminados |
+|---|---:|---:|---:|---:|
+| Normal | 0,10 | 45853 | 0 | 0 |
+| Normal | 0,05 | 91894 | 0 | 0 |
+| Bloqueos temporales | 0,10 | 128704 | 0 | 0 |
+| Bloqueos temporales | 0,05 | 257997 | 0 | 0 |
+| Permanente | 0,10 | 31988 | 0 | 0 |
+| Total | | 556436 | 0 | 0 |
+
+Se ejecutó cálculo equivalente en V8 con datos de `5f1daaf0dd1d1af8aa81fba2dcdfc5c1ee3f3954`; los tiempos, órdenes, llegadas y exclusión mutua coinciden con el ensayo de frenado. CLI `node herramientas/ensayar-reservas-curvas.mjs --barrido` y regresión territorial Node añadidas. Regresiones sintéticas aisladas de separación, cruce con extremos separados, contacto estacionario y argumentos aprobadas. Node y CI del nuevo SHA pendientes. No se modifica motor ni juego; falta validar dimensiones alternativas, obstáculos, alturas, rendimiento y tránsito real.

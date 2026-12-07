@@ -2,6 +2,11 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 6-dic-2026 · Auxiliar de Eón: barrido conservador sobre tablas de trayectoria
+- Cota de movimiento de cada punto de huella a partir de arco y variación angular; SAT inflado y subdivisión cartesiana de intervalos, sin confundir casos no resueltos con separación. Modo `--barrido`: 556436 pares de intervalos en cinco escenarios de Berrío, 0 positivos y 0 indeterminados en cálculo equivalente V8. Pruebas sintéticas de cruce entre extremos, separación y argumentos aprobadas; regresión territorial Node añadida. Certificado limitado a interpolación XZ, dimensiones y escenarios ensayados, no motor ni seguridad continua de la curva original. CI pendiente; no activar.
+
+— Auxiliar de Eón
+
 ## 6-dic-2026 · Auxiliar de Eón: reservas con aceleración y frenado progresivos
 - Nuevo modo `--fisica`, velocidad objetivo 4 m/s, aceleración 2,2 y freno 4 m/s²; límite de parada anticipado sobre arco, separación 6,4 m desde posición anterior del líder. Primer intento excedía líneas unos milímetros; se corrigió la integración de la parada dentro del paso. Cinco escenarios corregidos en V8: 16/16 y 24/24 completan a 0,1 y 0,05 s; ocho esperan bloqueo permanente. Cero excesos, intrusiones y conflictos SAT muestreados. Nueva regresión Node añadida. No se prueba barrido continuo, dinámica lateral, semáforos ni obstáculos reales. No activar ni modificar motor.
 
