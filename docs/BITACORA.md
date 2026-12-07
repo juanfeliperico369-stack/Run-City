@@ -51,6 +51,17 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - Capturas e interacción real en Chromium a `412 × 860`, `860 × 412` y bajo emulación de `protanopia` (A‑4): `0` botones `< 44 px`, `0` recortes horizontales, `0` errores, cambio de aguja/señal y despacho verificados (`◈ 85 → ◈ 100`).
   - En verde: `pruebas/puesto-control-metro-ui.mjs`, `pruebas/comentarios-tragados.mjs`, `pruebas/sintaxis-juego.mjs` y `herramientas/traer-motor.mjs --comprobar`.
 - **Qué falta:** revisión e integración por Claude A y conexión de la simulación de despacho por Codex sobre `montarPuestoControlMetro`.
+## 6-dic-2026 · Run City (rama `ia/gemini/ronda-6dic-camion-balance-bicis`) · Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual): camión 3D portabicicletas «Las Bicis» para el modo Balance (§ 2.1)
+- **Qué cambió:**
+  - En `comun/modelos/vehiculos.js` se agregó la función exportada aditiva `camionBicis(bicisCargadas = 6, { separarRuedas = true })` (sin modificar ninguno de los 17 vehículos existentes ni `ESCALA_REAL`), respondiendo al requisito de `docs/RONDA-6DIC-NOCHE.md` § 2.1 («Balance · Necesita el camión de Las Bicis · Claude A»):
+    - Cabina blanca con franja azul/verde, parabrisas panorámico, retrovisores, luces delanteras/traseras y baliza ámbar de servicio (sin marcas ni logos ajenos).
+    - Plataforma trasera abierta con barandas laterales, rampa trasera plegada con cinta reflectiva, bastidores transversales y **carga dinámica visible de 0 a 8 bicicletas públicas** (2 filas × 4, alternando azul y verde con ruedas, cuadro, manubrio y canasta).
+    - 4 ruedas giratorias separables (`ruedas.length === 4`, `minY = 0,000`, `1,94 × 4,78 × 1,93 m` base, `748–2028 tris`).
+  - Se creó la prueba honesta `pruebas/camion-bicis-3d.mjs`.
+- **Qué se probó:**
+  - Inspección visual real en Chromium WebGL (Three.js) en 4 ángulos y cargas (`0`, `6` frente/trasera y `8` bicis, `0` errores).
+  - En verde: `pruebas/camion-bicis-3d.mjs`, `juego/pruebas/modelos.mjs`, `pruebas/comentarios-tragados.mjs`, `pruebas/sintaxis-juego.mjs` y `herramientas/traer-motor.mjs --comprobar`.
+- **Qué falta:** revisión e integración por Claude A al implementar el modo **Balance** en EnCicla 3D.
 
 ## 6-dic-2026 · Run City 0.29.0 «Al toque» · Claude A: el GPS común del motor 5.7.0 (F6.0, lo común sube al motor)
 - **El autor:** «continúa». Seguir desarrollando los juegos y los motores. La F6.0 de Turno Cero pide subir al motor lo común de Run City, por piezas y cada una con Run City en verde (`docs/F6-TURNO-CERO.md` § 4.1 y § 9). La primera pieza es el GPS.
