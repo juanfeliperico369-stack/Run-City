@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vitrina · Metrocable Arma la línea 2D · El Metro</title>
+<link rel="stylesheet" href="../../comun/ui/metrocable-linea-metro.css">
+<style>
+  html, body, #raiz { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #0e1d29; }
+</style>
+</head>
+<body>
+<div id="raiz"></div>
+<script type="module">
+import {
+  CORREDORES_METROCABLE,
+  estadoDemoMetrocable,
+  evaluarLineaMetrocable,
+  montarMetrocableLinea
+} from '../../comun/ui/metrocable-linea-metro.js';
+
+let estado = estadoDemoMetrocable(0);
+const raiz = document.getElementById('raiz');
+
+const panel = montarMetrocableLinea(raiz, {
+  estadoInicial: estado,
+  alAccion(ev) {
+    if (ev.tipo === 'pausar') {
+      estado.pausado = !estado.pausado;
+      estado.mensajeRosalba = estado.pausado ? 'Obra en pausa. Tómate un respiro y revisa el plano.' : 'Seguimos afinando la línea del Metrocable.';
+      panel.actualizar(estado);
+      return;
+    }
+    if (ev.tipo === 'cerrar') {
+      estado.mensajeRosalba = 'Vista previa de Metrocable: en el juego este botón regresa al Valle de Aburrá.';
+      panel.actualizar(estado);
+      return;
+    }
+    if (ev.tipo === 'seleccionar_tramo' && ev.tramoIndex >= 1 && ev.tramoIndex <= 4) {
+      estado.tramoSeleccionado = ev.tramoIndex;
+      estado.mensajeRosalba = `Tramo ${ev.tramoIndex} (${estado.notasTramo[ev.tramoIndex]}) seleccionado. Elige qué obra instalar ahí.`;
+      panel.actualizar(estado);
+      return;
+    }
+    if (ev.tipo === 'colocar_estructura' && ev.tramoIndex >= 1 && ev.tramoIndex <= 4) {
+      estado.tramos[ev.tramoIndex - 1] = ev.estructura === 'quitar' ? null : ev.estructura;
+      estado.pruebaEstado = 'diseno';
+      const rev = evaluarLineaMetrocable(estado);
+      estado.mensajeRosalba = rev.listaParaPrueba
+        ? '¡Esa traza quedó impecable! Ya puedes lanzar la prueba inaugural de cabinas.'
+        : rev.textoDiag;
+      panel.actualizar(estado);
+      return;
+    }
+    if (ev.tipo === 'ajustar_cabinas' && Number.isFinite(ev.delta)) {
+      estado.cabinas = Math.max(4, Math.min(16, estado.cabinas + ev.delta));
+      estado.pruebaEstado = 'diseno';
+      estado.mensajeRosalba = `Línea configurada con ${estado.cabinas} cabinas en circulación.`;
+      panel.actualizar(estado);
+      return;
+    }
+    if (ev.tipo === 'probar_linea') {
+      const rev = evaluarLineaMetrocable(estado);
+      if (!rev.listaParaPrueba) return;
+      estado.pruebaEstado = 'aprobada';
+      estado.creditos += 40;
+      estado.lineasAprobadas += 1;
+      estado.mensajeRosalba = `¡Prueba inaugural aprobada en ${estado.corredor}! Las cabinas suben suaves y sumaste +◈ 40.`;
+      panel.actualizar(estado);
+      return;
+    }
+    if (ev.tipo === 'siguiente_corredor') {
+      const sigIdx = (estado.corredorIdx + 1) % CORREDORES_METROCABLE.length;
+      const base = estadoDemoMetrocable(sigIdx);
+      estado = {
+        ...base,
+        creditos: estado.creditos,
+        lineasAprobadas: estado.lineasAprobadas,
+        mensajeRosalba: `Nuevo reto en ${base.corredor}: estudia la ladera antes de montar las pilonas.`
+      };
+      panel.actualizar(estado);
+    }
+  }
+});
+</script>
+</body>
+</html>
