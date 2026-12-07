@@ -79,3 +79,8 @@
 - 5 escenarios sobre Berrío, 16/16 y 24/24 terminan en ambas resoluciones; 8 esperan ante bloqueo permanente, sin intrusiones ni conflictos SAT detectados. Modelo de avance fijo, no controlador. Falta frenado real, colisión barrida, obstáculos, altura y validación en Motor City. CLI y prueba territorial Node añadidas; CI pendiente. No activar.
 
 — Auxiliar de Eón
+
+## Seguimiento: frenado progresivo
+- Modo `--fisica`, cinco escenarios con límites longitudinales 2,2/4 m/s², 0 excesos, intrusiones y conflictos SAT detectados tras corregir parada parcial. 16/16 y 24/24 completan; 8 esperan bloqueo permanente. Pendiente CI del nuevo SHA, barrido continuo y obstáculos. No activar.
+
+— Auxiliar de Eón

@@ -1,3 +1,4 @@
+import {avanzarFrenado} from '../../herramientas/ensayar-reservas-curvas.mjs';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {construirUnion,seguirUnion,medirConflictos} from '../../herramientas/ensayar-conectores-curvas.mjs';
@@ -233,3 +234,22 @@ assert.ok(rr[2].retencion>0&&rr[3].retencion>0);
 assert.deepEqual(rr[0].orden,rr[1].orden);assert.deepEqual(rr[2].orden,rr[3].orden);
 assert.equal(rr[4].terminados,0);assert.equal(rr[4].activos,8);assert.equal(rr[4].orden.length,0);
 console.log('✓ Reservas curvas: 5 escenarios territoriales, exclusión mutua y bloqueo');
+
+const corridaFisica=spawnSync(process.execPath,[cliReservas,'--fisica'],{encoding:'utf8',timeout:120000,maxBuffer:1024*1024});
+assert.equal(corridaFisica.status,0,corridaFisica.error?.message||corridaFisica.stderr||'Falló ensayo físico');
+const rf=JSON.parse(corridaFisica.stdout).rows;
+assert.equal(rf.length,5);
+for(const r of rf){
+  assert.equal(r.excesos,0);assert.equal(r.conflictos,0);assert.equal(r.intrusos,0);
+  assert.ok(r.maxOcup<=1&&r.maxA<=2.2+1e-8&&r.maxF<=4+1e-8);
+  assert.ok(r.minGap>=6.4-1e-8);
+}
+for(let i=0;i<4;i++)assert.equal(rf[i].terminados,rf[i].n*2);
+assert.equal(rf[4].activos,8);assert.equal(rf[4].terminados,0);
+assert.deepEqual(rf[0].orden,rf[1].orden);assert.deepEqual(rf[2].orden,rf[3].orden);
+assert.ok(rf[2].retencion>0&&rf[3].retencion>0);
+const frenadaCorta=avanzarFrenado(0,.2,.005,.1);
+assert.ok(Math.abs(frenadaCorta.d-.005)<1e-10);assert.equal(frenadaCorta.v,0);
+assert.ok(frenadaCorta.exceso<1e-10);
+assert.ok(avanzarFrenado(0,4,.1,.1).exceso>0,'No ocultar frenado inviable');
+console.log('✓ Reservas curvas con frenado: 5 escenarios y parada parcial');

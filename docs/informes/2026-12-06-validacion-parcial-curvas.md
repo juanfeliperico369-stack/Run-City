@@ -293,3 +293,17 @@ Avance fijo 4 m/s con detenciones instantáneas, sin acelerar o frenar físicame
 | Bloqueo permanente | 0,10 | 0/8 | no completado | no concedido | 0 | 0 / 0 |
 
 Máximo de ocupantes 1 en escenarios que avanzan, 0 en permanente. Orden de concesión idéntico al refinar en cada escenario finito. El tiempo de espera no incluye cola anterior a la línea ni solicitudes no concedidas; el bloqueo permanente conserva 8 activos. Recuentos SAT son pares por instante, no barridos ni accidentes observados. No se evalúan aceleración, frenado, prioridad semafórica real, obstáculos, altura, spawn externo, extremos ni tráfico general; no se garantiza ausencia de conflictos continuos. CLI `node herramientas/ensayar-reservas-curvas.mjs`, prueba territorial Node añadida a la suite. CI nueva pendiente. No se modifica Motor City ni el juego.
+
+## Reserva con aceleración y frenado progresivos
+
+Se mantiene el mismo arbitraje y geometría; se sustituye el movimiento de velocidad fija por integración longitudinal con objetivo 4 m/s, aceleración 2,2 y frenado 4 m/s². El paso trapezoidal más distancia de parada v²/(2freno) debe caber antes de la línea o posición anterior del líder menos 6,4 m. Si el coche se detiene antes de terminar dt, solo se integra el tiempo de frenado. Un límite repentino físicamente inviable se informa como exceso, no se recorta la posición. Los bloqueos son órdenes abstractas de frenado al dueño, no obstáculos físicos con posición ni reacción. La primera variante con trapecio completo al detenerse produjo excesos de hasta unos milímetros e intrusiones de estación; se corrigió antes de publicar.
+
+| Escenario | dt (s) | Completan | Tiempo (s) | Espera máx concedidos (s) | Excesos / intrusiones / SAT |
+|---|---:|---:|---:|---:|---|
+| Normal | 0,10 | 16/16 | 130,70 | 11,40 | 0/0/0 |
+| Normal | 0,05 | 16/16 | 130,25 | 11,40 | 0/0/0 |
+| Bloqueos temporales | 0,10 | 24/24 | 219,20 | 24,40 | 0/0/0 |
+| Bloqueos temporales | 0,05 | 24/24 | 218,60 | 24,40 | 0/0/0 |
+| Permanente | 0,10 | 0/8 | no completado | no concedido | 0/0/0 |
+
+Máximo un ocupante (ninguno en bloqueo permanente); separación conservadora longitudinal mínima 6,4 m, aceleración y desaceleración medias por paso dentro de límites. Orden de concesión idéntico entre pasos. Se ejecutó cálculo equivalente en V8 con datos del SHA `ddbf1848dcee4c92abe12db78bce0eb500510c25`; CLI `node herramientas/ensayar-reservas-curvas.mjs --fisica` y regresión territorial añadidas, Node/CI del nuevo SHA pendientes. Se añade regresión de parada parcial y caso físicamente inviable. No se certifica seguridad continua, dinámica lateral, frenado ante obstáculos reales, reacción, altura ni juego. No se altera motor ni producción.

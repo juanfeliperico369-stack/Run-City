@@ -84,6 +84,73 @@ export function simular(rutas,{dt=.1,n=8,intervalo=1,bloqueos=[],maxT=600}={}){
   }
   return {dt,n,terminados:terminados.length,pendientes:pendientes.length,activos:activos.length,orden,conflictos,intrusos,maxOcup,maxEspera,retencion,tiempo:ultimo};
 }
+// Límite de velocidad del próximo paso que deja distancia suficiente
+// para frenar incluso si el líder queda inmóvil. Si se detiene antes de
+// terminar dt, se integra solo hasta la parada (no durante todo dt).
+export function avanzarFrenado(d,v,cap,dt,vmax=4,ac=2.2,fr=4){
+  if(![d,v,cap,dt,vmax,ac,fr].every(Number.isFinite)||v<0||dt<=0||vmax<0||ac<=0||fr<=0)throw RangeError('Paso inválido');
+  const dist=Math.max(0,cap-d),stop=v*v/(2*fr);
+  const upper=Math.max(0,(-fr*dt+Math.sqrt(Math.max(0,(fr*dt)**2+8*fr*dist-4*fr*v*dt)))/2);
+  const target=Math.min(vmax,v+ac*dt,upper),next=Math.max(0,v-fr*dt,target);
+  const moved=next===0&&v<fr*dt?stop:(v+next)*dt/2;
+  return {d:d+moved,v:next,exceso:Math.max(0,moved-dist)};
+}
+export function simFisica(rutas,{dt=.1,n=8,intervalo=1,bloqueos=[],maxT=600}={}){
+  if(rutas.length!==2||!rutas.every(r=>[r.inicio,r.entrada,r.salida,r.fin].every(Number.isFinite)&&r.inicio<r.entrada&&r.entrada<r.salida&&r.salida<r.fin&&typeof r.pose==='function')||
+    !Number.isFinite(dt)||dt<=0||dt>.1||!Number.isInteger(n)||n<1||n>100||!Number.isFinite(intervalo)||intervalo<0||!Number.isFinite(maxT)||maxT<=0||maxT/dt>100000||
+    !bloqueos.every(b=>Array.isArray(b)&&b.length===2&&b.every(Number.isFinite)&&b[0]>=0&&b[1]>b[0]))throw RangeError('Escenario inválido');
+  const activos=[],pendientes=Array.from({length:n*2},(_,i)=>({id:i,dir:i%2,arr:Math.floor(i/2)*intervalo})),orden=[],terminados=[];
+  let owner=null,tick=0,maxEspera=0,conflictos=0,intrusos=0,retencion=0,maxOcup=0,ultimo=0,excesos=0,maxA=0,maxF=0,minGap=Infinity;
+  const gap=6.4,eps=1e-6;
+  for(;tick*dt<maxT&&(pendientes.length||activos.length);tick++){
+    const t=tick*dt,blocked=bloqueos.some(([a,b])=>t>=a&&t<b);
+    for(const dir of [0,1]){
+      const idx=pendientes.findIndex(p=>p.dir===dir&&p.arr<=t+eps);
+      if(idx>=0&&activos.every(p=>p.dir!==dir||p.d>=rutas[dir].inicio+gap-eps)){
+        const p=pendientes.splice(idx,1)[0];activos.push({...p,d:rutas[dir].inicio,v:0,llegada:null,grant:null});
+      }
+    }
+    if(owner!==null){
+      const p=activos.find(p=>p.id===owner);
+      if(!p)throw Error('Reserva huérfana');
+      if(p.d>=rutas[p.dir].salida-eps)owner=null;
+    }
+    if(owner===null&&!blocked){
+      const elig=activos.filter(p=>p.llegada!==null&&p.grant===null&&activos.every(q=>q.dir!==p.dir||q.d<=p.d||q.d>=rutas[p.dir].salida+gap-eps)).sort((a,b)=>a.llegada-b.llegada||a.id-b.id);
+      if(elig.length){const p=elig[0];owner=p.id;p.grant=t;orden.push(p.id);maxEspera=Math.max(maxEspera,t-p.llegada);}
+    }
+    for(const dir of [0,1]){
+      const route=rutas[dir],list=activos.filter(p=>p.dir===dir).sort((a,b)=>b.d-a.d);let front=Infinity;
+      for(const p of list){
+        const before=p.d;let cap=Math.min(route.fin,front-gap);
+        if(p.grant===null)cap=Math.min(cap,route.entrada);
+        const braking=blocked&&p.id===owner&&p.d<route.salida-eps;
+        if(braking)retencion++;
+        const old=p.v,step=avanzarFrenado(p.d,p.v,cap,dt,braking?0:4);
+        if(step.exceso>eps)excesos++;
+        p.d=step.d;p.v=step.v;maxA=Math.max(maxA,(p.v-old)/dt);maxF=Math.max(maxF,(old-p.v)/dt);
+        if(Number.isFinite(front))minGap=Math.min(minGap,front-p.d);
+        front=before;
+        if(p.grant===null&&p.llegada===null&&p.d>=route.entrada-eps&&p.v<eps)p.llegada=t+dt;
+      }
+    }
+    const inZone=activos.filter(p=>p.d>rutas[p.dir].entrada+eps&&p.d<rutas[p.dir].salida-eps);
+    maxOcup=Math.max(maxOcup,inZone.length);
+    intrusos+=inZone.filter(p=>p.id!==owner).length;
+    for(let i=0;i<activos.length;i++)for(let j=i+1;j<activos.length;j++){
+      const a=activos[i],b=activos[j],p=rutas[a.dir].pose(Math.min(a.d,rutas[a.dir].fin)),q=rutas[b.dir].pose(Math.min(b.d,rutas[b.dir].fin));
+      if(Math.hypot(p.x-q.x,p.z-q.z)<=5.5&&solapaHuella(p,q,.3))conflictos++;
+    }
+    for(let i=activos.length-1;i>=0;i--){
+      const p=activos[i];
+      if(p.d>=rutas[p.dir].fin-eps&&p.v<eps){
+        if(owner===p.id)throw Error('Salida con reserva');
+        terminados.push(p.id);activos.splice(i,1);ultimo=t+dt;
+      }
+    }
+  }
+  return {dt,n,terminados:terminados.length,pendientes:pendientes.length,activos:activos.length,orden,conflictos,intrusos,maxOcup,maxEspera,retencion,tiempo:ultimo,excesos,maxA,maxF,minGap:Number.isFinite(minGap)?minGap:null};
+}
 export function rutasBerrio(ss){
   const ts=ss.flatMap(s=>s.tramos),t1=ts.find(t=>t.id==='v2juzb83ly'),t2=ts.find(t=>t.id==='v2jzzkt20r');
   if(!t1||!t2||t2.hasta!==t1.desde)throw Error('Tramos no conectados');
@@ -97,7 +164,10 @@ function ejecutar(){
   const base=fileURLToPath(new URL('../mundo/valle/ciudad/',import.meta.url));
   const ss=['V57_102','V57_103'].map(id=>decodificar(JSON.parse(fs.readFileSync(path.join(base,id+'.json'),'utf8'))));
   const rutas=rutasBerrio(ss),bloqueos=[[0,12],[20,32],[65,78]];
-  const rows=[{dt:.1,n:8},{dt:.05,n:8},{dt:.1,n:12,bloqueos},{dt:.05,n:12,bloqueos},{dt:.1,n:4,bloqueos:[[0,600]],maxT:120}].map(c=>simular(rutas,c));
+  const args=process.argv.slice(2);
+  if(args.length>1||args.length&&args[0]!=='--fisica')throw RangeError('Uso: --fisica opcional');
+  const ensayo=args.length?simFisica:simular;
+  const rows=[{dt:.1,n:8},{dt:.05,n:8},{dt:.1,n:12,bloqueos},{dt:.05,n:12,bloqueos},{dt:.1,n:4,bloqueos:[[0,600]],maxT:120}].map(c=>ensayo(rutas,c));
   console.log(JSON.stringify({rutas:rutas.map(({pose,...r})=>r),rows},null,2));
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))ejecutar();

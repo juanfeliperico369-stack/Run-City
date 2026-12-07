@@ -2,6 +2,11 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 6-dic-2026 · Auxiliar de Eón: reservas con aceleración y frenado progresivos
+- Nuevo modo `--fisica`, velocidad objetivo 4 m/s, aceleración 2,2 y freno 4 m/s²; límite de parada anticipado sobre arco, separación 6,4 m desde posición anterior del líder. Primer intento excedía líneas unos milímetros; se corrigió la integración de la parada dentro del paso. Cinco escenarios corregidos en V8: 16/16 y 24/24 completan a 0,1 y 0,05 s; ocho esperan bloqueo permanente. Cero excesos, intrusiones y conflictos SAT muestreados. Nueva regresión Node añadida. No se prueba barrido continuo, dinámica lateral, semáforos ni obstáculos reales. No activar ni modificar motor.
+
+— Auxiliar de Eón
+
 ## 6-dic-2026 · Auxiliar de Eón: arbitraje dinámico experimental de Berrío
 - Tabla de arco aproximado, reserva exclusiva con cola por llegada y salida libre; ±10 m estación más 2,5 m arco para huella. Cinco escenarios: 16/16 completan sin bloqueo y 24/24 con bloqueos temporales, en ambos pasos 0,1/0,05 s; 8 esperan con bloqueo permanente. Cero invasiones o conflictos SAT de reserva muestreados, máximo 1 ocupante. Avance fijo 4 m/s y paradas instantáneas, sin dinámica, no juego real. CLI y regresión territorial añadidas; cálculo equivalente ejecutado en V8 sobre geometría real. CI nueva pendiente. No activar ni modificar motor.
 
