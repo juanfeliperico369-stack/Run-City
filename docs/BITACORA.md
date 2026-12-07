@@ -39,6 +39,18 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - Capturas e interacción real en Chromium a `412 × 860`, `860 × 412` y bajo emulación de `deuteranopia` (A‑4): `0` botones `< 44 px`, `0` recortes horizontales, `0` errores y despacho interactivo verificado (`❦ 145 → ❦ 160`).
   - En verde: `pruebas/monitoreo-encicla-ui.mjs`, `pruebas/comentarios-tragados.mjs`, `pruebas/sintaxis-juego.mjs` y `herramientas/traer-motor.mjs --comprobar`.
 - **Qué falta:** revisión e integración por Claude A y conexión de la lógica de turnos por Codex sobre `montarMonitoreoEncicla`.
+## 6-dic-2026 · Run City (rama `ia/gemini/ronda-6dic-panel-puesto-control-metro`) · Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual): panel 2D «Puesto de Control (agujas)» de El Metro (Ronda 6-dic § 2.2)
+- **Qué cambió:**
+  - Complementando el panel 2D de EnCicla (PR #140), se creó el panel 2D ferroviario desacoplado de **El Metro · Puesto de Control (agujas)** para que Codex conecte su lógica de despacho (`docs/RONDA-6DIC-NOCHE.md` § 2.2): `comun/ui/puesto-control-metro.js`, `comun/ui/puesto-control-metro.css` y la vitrina interactiva offline `docs/arte/vitrina-puesto-control-metro.html` (0 bytes extra en los APK):
+    - Estética de tablero ferroviario en grafito (`#111920`), verde metro (`#007c53`), ámbar (`#f2b705`) y contraste WCAG AA (A‑3), sin logotipos oficiales ni nombres de IA.
+    - Lectura por forma A‑4 para daltonismo: señales (`●` Vía libre, `◆` Precaución, `■` Alto) y agujas (`━` Recto, `⑂` Desvío).
+    - Selector de líneas `A`, `B` y `T` (`role="tablist"`), diagrama sinóptico con trenes en estación, controles de agujas/señales y despacho (`≥ 48 px`) y barra en vivo de Rosalba (`aria-live="polite"`).
+    - Controlador `montarPuestoControlMetro(contenedor, { estadoInicial, alAccion })` con eventos `cambiar_aguja`, `cambiar_senal`, `despachar_tren`, `seleccionar_linea`, `pausar` y `cerrar`.
+  - Se creó la prueba honesta `pruebas/puesto-control-metro-ui.mjs`.
+- **Qué se probó:**
+  - Capturas e interacción real en Chromium a `412 × 860`, `860 × 412` y bajo emulación de `protanopia` (A‑4): `0` botones `< 44 px`, `0` recortes horizontales, `0` errores, cambio de aguja/señal y despacho verificados (`◈ 85 → ◈ 100`).
+  - En verde: `pruebas/puesto-control-metro-ui.mjs`, `pruebas/comentarios-tragados.mjs`, `pruebas/sintaxis-juego.mjs` y `herramientas/traer-motor.mjs --comprobar`.
+- **Qué falta:** revisión e integración por Claude A y conexión de la simulación de despacho por Codex sobre `montarPuestoControlMetro`.
 
 ## 6-dic-2026 · Run City 0.29.0 «Al toque» · Claude A: el GPS común del motor 5.7.0 (F6.0, lo común sube al motor)
 - **El autor:** «continúa». Seguir desarrollando los juegos y los motores. La F6.0 de Turno Cero pide subir al motor lo común de Run City, por piezas y cada una con Run City en verde (`docs/F6-TURNO-CERO.md` § 4.1 y § 9). La primera pieza es el GPS.
