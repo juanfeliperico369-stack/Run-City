@@ -2,6 +2,11 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 7-dic-2026 · Auxiliar de Eón · tres zonas de empalmes del valle
+- Tres sectores centrales de puertas del índice y halos disjuntos: 27 sectores, 275 nodos y 366 tramos sumados por zona; 28 nodos centrales clasificados, 10 empalmes, 7 candidatos pendientes, 3 bajo relieve (Berrío 1, Palmas 2). Palmas n35lsl4w3s: −63,49 cm de margen y 98,71% enterrado. Rionegro 1 candidato. CLI --zonas, --pruebas ampliado y veto de halo incompleto; cálculo V8 sobre fuentes reales en cada zona y 4 regresiones puras de agregación/ausencia/contraejemplo. Node y CI nuevos pendientes. Sin tocar mundo ni motor.
+
+— Auxiliar de Eón
+
 ## 7-dic-2026 · Auxiliar de Eón · auditoría local de empalmes del valle
 - 9 sectores, 183 nodos y 258 tramos decodificados; 16 nodos en V57_103, 5 empalmes evaluados. Cuatro candidatos pendientes sin enterramiento/huellas ni falta de cobertura XZ detectados, Berrío permanece vetado por relieve. 11 nodos fuera de filtro (7 grado, 2 otras redes, 2 tipo/nivel). CLI por sector central con halo obligatorio, clasificación y regresión territorial en pruebas/todo.mjs. Cálculo exacto con fuentes recuperadas en V8, Node/CI nuevos pendientes. No es exhaustivo del valle ni autoriza modificaciones. Sin tocar motor/mundo.
 

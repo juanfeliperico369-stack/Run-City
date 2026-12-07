@@ -63,3 +63,24 @@ Se carga V57_103 y los ocho vecinos inmediatos (V56_102–V58_104); 183 nodos ú
 | n2k4segqu0 | 27,596 | 0,068990 | 9,819 | candidato pendiente |
 
 Los cuatro candidatos no presentan huellas intersectadas en los sectores cargados, enterramiento ni falta de cobertura física en planta en el ensayo. No se evalúan obstáculos procedurales, altura efectiva de física, visibilidad, líneas/andenes ni tráfico. No extrapolar a sectores sin halo o con dependencias territoriales no cargadas. La herramienta exige nueve archivos y no omite sectores ausentes; sectores periféricos necesitan política de cobertura explícita. Ejecutar `node herramientas/auditar-empalmes-valle.mjs V57_103` o `--pruebas`. Se ejecutó el cálculo de la auditoría sobre datos reales de `49269990ee0214e725621f80f9164af385e47978` en V8; la nueva regresión Node queda añadida al runner. CI nueva pendiente. No se modifica mapa ni motor.
+
+## Auditoría de las tres puertas del índice territorial
+
+Se usaron las posiciones reales de `indice.json`: parada_berrio V57_103, alto_palmas V71_61 y aeropuerto_rionegro V120_68. Nueve sectores por zona; los halos son disjuntos. Se ejecutó el cálculo de `cb630c919df7bf7a5a25036be8627debcec5a149` sobre cada conjunto en V8 (Berrío en la intervención previa), con comprobación de consistencia. Los números de nodos/tramos se suman por zona, sin deduplicación global. Solo se clasifican nodos interiores de los tres sectores centrales, no de los 27 sectores completos.
+
+| Zona | Nodos de contexto | Tramos de contexto | Nodos centrales | Empalmes | Candidatos pendientes | Bajo relieve | Fuera de filtro |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Berrío | 183 | 258 | 16 | 5 | 4 | 1 | 11 |
+| Alto de Las Palmas | 70 | 84 | 10 | 4 | 2 | 2 | 6 |
+| Aeropuerto Rionegro | 22 | 24 | 2 | 1 | 1 | 0 | 1 |
+| Total | 275 | 366 | 28 | 10 | 7 | 3 | 18 |
+
+| Nodo adicional | Área (m²) | Margen mínimo (cm) | Fracción enterrada | Estado |
+|---|---:|---:|---:|---|
+| n3594argq4 | 0,088212 | +1,619 | 0% | candidato pendiente |
+| n3594arkza | 0,000658 | −13,039 | 95,977% | bajo relieve |
+| n35bcfcls8 | 0,062517 | +10,102 | 0% | candidato pendiente |
+| n35lsl4w3s | 0,551626 | −63,494 | 98,708% | bajo relieve |
+| n5bewlqfvd | 0,060098 | +10,219 | 0% | candidato pendiente |
+
+Los dos contraejemplos de Palmas muestran que una elevación uniforme de unos centímetros no resuelve todos los casos. No se deduce que la carretera completa tenga ese desnivel: es la diferencia en el triángulo hipotético. Se amplía `node herramientas/auditar-empalmes-valle.mjs --pruebas` a las tres zonas y se añade `--zonas` para obtener JSON sin imponer los recuentos de regresión. Se exige halo completo y sin sectores duplicados también al llamar a la función. Cuatro comprobaciones puras de agregación, ausencia y alteración de contraejemplo aprobadas en V8 con fixtures; ejecución Node multizona del nuevo SHA pendiente. No incluye Bello, que no es puerta del índice, ni inventario total del valle. No se aplica reparación alguna, ni se cambia motor/mundo.

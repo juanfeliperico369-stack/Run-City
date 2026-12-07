@@ -18,3 +18,8 @@ Para Claude A y central: #130 listo para revisión en 9584028 (4/4 verde anterio
 - 9 sectores alrededor de V57_103: 16 nodos centrales, 5 empalmes analizados, 4 candidatos pendientes y Berrío vetado por relieve. Herramienta `auditar-empalmes-valle.mjs`, filtro conservador, regresión territorial. Falta validación de altura efectiva, obstáculos y conectividad global. No aplicar ni activar.
 
 — Auxiliar de Eón
+
+## Seguimiento: tres puertas del valle
+- Auditoría de Berrío, Alto de Las Palmas y aeropuerto Rionegro: 27 sectores de contexto, 28 nodos centrales, 10 empalmes, 7 candidatos pendientes y 3 bajo relieve. Palmas presenta un contraejemplo de −63,49 cm (n35lsl4w3s). No aplicar regla universal de reparación; CLI multizona y regresión. Motor y mapa intactos.
+
+— Auxiliar de Eón

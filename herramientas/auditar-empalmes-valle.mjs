@@ -10,6 +10,8 @@ import {evaluarEmpalme,medirTerrenoExacto,coberturaExtremos} from './diagnostica
 export function auditarZona(ss,centro){
   const central=ss.find(s=>s.id===centro);
   if(!central)throw Error('Sector central ausente');
+  const ids=idsHalo(centro),cargados=new Set(ss.map(s=>s.id));
+  if(ss.length!==9||cargados.size!==9||!ids.every(id=>cargados.has(id)))throw Error('Halo incompleto o duplicado');
   const nodos=new Map(),vias=new Map(),inc=new Map();
   for(const s of ss){
     for(const n of s.nodos){
@@ -64,16 +66,43 @@ export function comprobarZona(r){
   if(r.rows.some(x=>x.estado==='candidato_pendiente'&&(x.objetos||x.min<0||x.desnivel>.001)))throw Error('Candidato incoherente');
   return true;
 }
+// Regresiones de los tres sectores centrales, no autorización de parches.
+const zonas=[
+  {id:'parada_berrio',centro:'V57_103',nodos:16,empalmes:5,candidatos:4,bloqueados:1},
+  {id:'alto_palmas',centro:'V71_61',nodos:10,empalmes:4,candidatos:2,bloqueados:2},
+  {id:'aeropuerto_rionegro',centro:'V120_68',nodos:2,empalmes:1,candidatos:1,bloqueados:0}
+];
+export function comprobarTresZonas(resultados){
+  if(resultados.length!==zonas.length)throw Error('Faltan zonas');
+  for(const z of zonas){
+    const r=resultados.find(x=>x.centro===z.centro);
+    if(!r)throw Error('Zona ausente: '+z.id);
+    comprobarZona(r);
+    if(r.sectores!==9||r.nodosCentro!==z.nodos||r.rows.length!==z.empalmes||
+      (r.motivos.candidato_pendiente||0)!==z.candidatos||(r.motivos.bajo_relieve||0)!==z.bloqueados)
+      throw Error('Regresión territorial: '+z.id);
+  }
+  const berrio=resultados.find(x=>x.centro==='V57_103').rows.find(x=>x.id==='n2jwqnicbc');
+  const palmas=resultados.find(x=>x.centro==='V71_61').rows.find(x=>x.id==='n35lsl4w3s');
+  if(berrio?.estado!=='bajo_relieve'||palmas?.estado!=='bajo_relieve'||!(palmas.min<-.6&&palmas.fraccion>.98))throw Error('Contraejemplos de relieve');
+  return true;
+}
 function ejecutar(){
-  const args=process.argv.slice(2),test=args.length===1&&args[0]==='--pruebas';
-  if(args.length>1)throw Error('Uso: [V57_103 | --pruebas]');
-  const centro=test||!args.length?'V57_103':args[0],base=fileURLToPath(new URL('../mundo/valle/ciudad/',import.meta.url));
-  const ss=idsHalo(centro).map(id=>decodificar(JSON.parse(fs.readFileSync(path.join(base,id+'.json'),'utf8'))));
-  const r=auditarZona(ss,centro);comprobarZona(r);
-  if(test){
-    const b=r.rows.find(x=>x.id==='n2jwqnicbc');
-    if(r.sectores!==9||r.nodosCentro!==16||r.rows.length!==5||r.motivos.candidato_pendiente!==4||b?.estado!=='bajo_relieve')throw Error('Regresión territorial de Berrío');
-    console.log('✓ Auditoría de empalmes: nueve sectores, clasificación completa y veto Berrío');
-  }else console.log(JSON.stringify(r,null,2));
+  const args=process.argv.slice(2),test=args.length===1&&args[0]==='--pruebas',todas=args.length===1&&args[0]==='--zonas';
+  if(args.length>1)throw Error('Uso: [V57_103 | --zonas | --pruebas]');
+  const base=fileURLToPath(new URL('../mundo/valle/ciudad/',import.meta.url));
+  const cargar=centro=>{
+    const ss=idsHalo(centro).map(id=>decodificar(JSON.parse(fs.readFileSync(path.join(base,id+'.json'),'utf8'))));
+    const r=auditarZona(ss,centro);comprobarZona(r);return r;
+  };
+  if(test||todas){
+    const resultados=zonas.map(z=>cargar(z.centro));
+    if(test){
+      comprobarTresZonas(resultados);
+      let veto=false;try{auditarZona([{id:'V57_103'}],'V57_103');}catch(e){veto=e.message==='Halo incompleto o duplicado';}
+      if(!veto)throw Error('Falta veto de halo incompleto');
+      console.log('✓ Auditoría de empalmes: tres zonas, 27 sectores cargados y contraejemplos de relieve');
+    }else console.log(JSON.stringify(resultados,null,2));
+  }else console.log(JSON.stringify(cargar(args[0]||'V57_103'),null,2));
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))ejecutar();
