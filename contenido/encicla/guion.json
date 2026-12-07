@@ -64,5 +64,89 @@
     "personaje": "Don Rubén (Supervisor) y Gómez",
     "texto": "¡Llegaste a Supervisor en la Gran Rodada! Empezaste prestando una bici y hoy cuidas la operación de todo el Valle de Aburrá. ¡Qué orgullo, campeón!",
     "escena": "encicla_oficio_09_supervisor_cierre"
+  },
+  {
+    "id": "encicla_pre_01",
+    "personaje": "Gómez",
+    "texto": "¡Listo el préstamo, parce! Rueda rápido hasta la próxima estación antes de que se venza el reloj y encadena cuatro relevos al hilo.",
+    "escena": "encicla_prestamo_inicio"
+  },
+  {
+    "id": "encicla_pre_02",
+    "personaje": "Gómez",
+    "texto": "¡Eso es ritmo! Renovaste a tiempo y el combo sube: mientras más limpia la cadena, más Hojas te llevas en el turno.",
+    "escena": "encicla_prestamo_relevo"
+  },
+  {
+    "id": "encicla_pre_03",
+    "personaje": "Gómez",
+    "texto": "Ojo pues: esa tardanza suma amonestación. A la tercera se suspende el préstamo, así que mete pedal firme hacia la siguiente estación.",
+    "escena": "encicla_prestamo_amonestacion"
+  },
+  {
+    "id": "encicla_pre_04",
+    "personaje": "Gómez",
+    "texto": "Tres amonestaciones en el mismo turno: toca pausa corta y volver a intentarlo. ¡A la próxima llegas sobrado!",
+    "escena": "encicla_prestamo_suspension"
+  },
+  {
+    "id": "encicla_pre_05",
+    "personaje": "Gómez",
+    "texto": "¡Cuatro estaciones al hilo sin fallar! Eres un crack del préstamo rápido en el Valle de Aburrá.",
+    "escena": "encicla_prestamo_victoria"
+  },
+  {
+    "id": "encicla_pal_01",
+    "personaje": "Gómez",
+    "texto": "¡Bienvenidos al Alto de Las Palmas! Casi mil metros de bajada hasta El Poblado: cada punto de control te regala segundos vitales.",
+    "escena": "encicla_palmas_inicio"
+  },
+  {
+    "id": "encicla_pal_02",
+    "personaje": "Gómez",
+    "texto": "¡Pasa por el arco y suma tiempo! Traza bien la curva, suelta el freno en las rectas y no pierdas la línea.",
+    "escena": "encicla_palmas_control"
+  },
+  {
+    "id": "encicla_pal_03",
+    "personaje": "Gómez",
+    "texto": "¡Quedan pocos segundos! Aprieta el paso que el siguiente control ya se ve en la bajada.",
+    "escena": "encicla_palmas_aviso_tiempo"
+  },
+  {
+    "id": "encicla_pal_04",
+    "personaje": "Gómez",
+    "texto": "¡Bajaste como un rayo y te llevas medalla en Las Palmas! ¿Te animas con el siguiente tramo?",
+    "escena": "encicla_palmas_meta"
+  },
+  {
+    "id": "encicla_pal_05",
+    "personaje": "Gómez",
+    "texto": "Se acabó el reloj en la loma, pero ya conoces las curvas. Respira, ajusta el manubrio y vuelve a lanzarte.",
+    "escena": "encicla_palmas_tiempo_agotado"
+  },
+  {
+    "id": "encicla_apo_01",
+    "personaje": "Gómez",
+    "texto": "Turno de Apoyo en ruta: tenemos tres estaciones cerradas en esta zona. Ábrelas en el orden que mejor te rinda antes de que acabe el reloj.",
+    "escena": "encicla_apoyo_inicio"
+  },
+  {
+    "id": "encicla_apo_02",
+    "personaje": "Gómez",
+    "texto": "¡Primera estación abierta y operando! Sigue rodando hacia la siguiente que la gente ya está esperando bici.",
+    "escena": "encicla_apoyo_estacion_abierta"
+  },
+  {
+    "id": "encicla_apo_03",
+    "personaje": "Gómez",
+    "texto": "¡Turno de Apoyo cumplido! Dejaste las tres estaciones listas y tu avance en la zona ya quedó guardado.",
+    "escena": "encicla_apoyo_turno_completo"
+  },
+  {
+    "id": "encicla_apo_04",
+    "personaje": "Gómez",
+    "texto": "¡Zona abierta al ciento por ciento! Gracias a tu ronda, todo el sector arrancó con bicis disponibles desde temprano.",
+    "escena": "encicla_apoyo_zona_completa"
   }
 ]
