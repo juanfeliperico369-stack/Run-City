@@ -10,7 +10,9 @@
 - **En la realidad no se puede pulir ni publicar:**
   - **La F5 está mal hecha.** `ediciones/encicla/index.html` y `ediciones/metro/index.html` solo redirigen a `juego/?edicion=…&mundo=valle`: es Run City con otro tema, sin los modos ni los diseños de los originales y sin su logo.
   - **La F2, la F3 y la F4 tienen deuda.** En Orbe y en el valle fallan la forma del mapa, lo que se puede explorar, la topografía, la física, los dibujos, el rendimiento, el tráfico y la vida.
-- **Por eso se corrige la F5 y, a la vez, se cierra esa deuda.** La F5 no se rehace ni se reconstruye desde cero: se toman los juegos ya establecidos y solo se intercambia el mundo 2D por el 3D. La F6 (Turno Cero) y la F7 esperan.
+- **Por eso, primero se termina Run City:** se cierra la deuda de la F2 a la F4.
+- **Al final, con el mundo del valle ya terminado, se corrige la F5.** No se rehace ni se reconstruye desde cero: se toman los juegos ya establecidos y solo se intercambia su mundo 2D por el 3D.
+- La F6 (Turno Cero) y la F7 esperan.
 
 ## 1. Lo que dijo el autor
 
@@ -26,11 +28,16 @@
 
 > «Actualiza esas peticiones: Claude central ya se debe encargar de entregar los videojuegos definitivos.»
 
+> «Al fin. Pero ojo: eso se debe hacer al final, cuando al fin se haya completado en verdad Run City. Recuerda que ese mundo del valle es el que se va a exportar; entonces mejor esperar a que esté terminado, en vez de exportarlo como está y volver a tener que hacer los detalles. ¿Entendido?»
+
 > «Rehacer no. Simplemente deben tomar las versiones ya establecidas, tomar todo eso para otra versión y solamente cambiar el mundo 2D por el 3D, ya. No hace falta reconstruir desde cero: solo sería adaptar o concertar bien los modos de juego ya escritos con el mundo 3D. Solamente editar, exportar, intercambiar y pulir.»
 
 ## 2. Cómo se trabaja desde el 8‑dic
 
-1. **Se entregan los juegos definitivos, no prototipos.** El § 4 dice cuándo está terminado cada uno.
+1. **Se entregan los juegos definitivos, no prototipos, y en este orden:**
+   - primero, Run City terminado de verdad, con su mundo del valle;
+   - al final, EnCicla 3D y El Metro 3D, exportando ese mundo ya terminado (§ 3.8).
+   El § 4 dice cuándo está terminado cada uno.
 2. **Desarrollar y mejorar.** La revisión formal y la unión a `main` van **absolutamente al final**.
 3. **Lo de los demás se agrega YA, como base de trabajo** (§ 3.0). No se espera a aprobarlo.
 4. **No malgastar uso:**
@@ -53,48 +60,15 @@ Se unen con `git merge`, sin squash y sin reescribir la historia. Cuando chocan,
 | 1 | `ia/auxiliar/diagnostico-cinta-vial` (#130) | Auxiliar de Eón | Las curvas sobre la cinta vial y su altura: **la topografía** |
 | 2 | `ia/auxiliar/rasante-nodo-berrio` (#151) | Auxiliar de Eón | La rasante y la huella del nodo de Berrío: **la topografía** |
 | 3 | `ia/gemini/relevo-8dic-revision-visual-030` (#152) | Gemini Antigravity | La revisión visual de la 0.30.0 y sus arreglos: **los dibujos cortados** |
-| 4 | `ia/gemini/relevo-8dic-paraderos-bus-y-guiones-oficios` (#154) | Gemini Antigravity | Los paraderos 3D de bus, que también sirven para la vida (§ 3.4) |
+| 4 | `ia/gemini/relevo-8dic-paraderos-bus-y-guiones-oficios` (#154) | Gemini Antigravity | Los paraderos 3D de bus, que también sirven para la vida (§ 3.3) |
 | 5 | `ia/gemini/relevo-8dic-rutas-buses-metro` (#157) | Gemini Antigravity | Cinco rutas reales de buses y el simulador `ConducirBus`: **el tráfico** |
 | 6 | `ia/eon/metrocable-arma-linea` (#153) | Eón | Metrocable «Arma la línea». Choca con el «Arma el cable» del Claude B: queda uno solo |
 | 7 | `ia/gemini/relevo-8dic-simuladores-oficios-encicla` (#155) | Gemini Antigravity | Cuatro simuladores de oficios. Choca con el `8fe2535c` del Claude B: queda uno solo |
 | 8 | `ia/eon/apoyo-prueba-navegador` (#156) | Eón | La prueba del arranque y la pausa de Apoyo |
 
-La base es la rama del Claude B, `ccr-795baf8c-qbuawp` (#159). Ya trae `main` con la 0.31.0, los semáforos del valle y el escáner del § 3.2.
+La base es la rama del Claude B, `ccr-795baf8c-qbuawp` (#159). Ya trae `main` con la 0.31.0, los semáforos del valle y el escáner del § 3.1.
 
-### 3.1 EnCicla 3D y El Metro 3D: el juego original con el mundo 3D (editar, exportar, intercambiar y pulir)
-
-**Nada se rehace ni se reconstruye desde cero.** Se toma la versión establecida de cada juego, entera, y se exporta a otra versión, la 3D. Ahí se intercambia el mundo 2D vectorial por el mundo 3D del valle, y se conectan bien con él los modos de juego que ya están escritos. Después se pule. Los modos, las reglas, los menús y los diseños no se reescriben: se adaptan donde tocan el mundo.
-
-**Lo que pide el autor.** Los mismos diseños y modos de juego de los originales. Se cambia **solo** el mundo 2D vectorial por el mundo 3D, y se quita todo lo de Run City. Lo re‑adaptado dentro de Run City (la Sala de Control, el Puesto de Control, los rompecabezas y los oficios) **no es lo que pidió**.
-
-**Cómo hacerlo:**
-1. **Ubicar la costura de cada original:** Es decir: cómo dibuja su mundo, qué le piden sus modos al mapa (dibujar, convertir coordenadas, poner marcadores, vehículos y estaciones) y en qué coordenadas vive su lógica.
-   - **EnCicla** (`BicicletasUno/src/js/`):
-     - el mapa: `20-map.js`, `21-map-art.js`, `84-mapa-vivo.js`, `86-maqueta.js` y `99y-cenital.js`;
-     - sus intentos de 3D: `75-lugares3d.js`, `99d-mundo3d.js`, `99f-mundo3d-transporte.js` y `99o-mundo3d-camaras.js`;
-     - se compila con `node tools/build.js` y se prueba con `node tests/run.js`.
-   - **El Metro** (`MetroZero/src/js/`):
-     - el mapa: `10-map.js`, `18-mundo.js`, `24-iso.js` y `60-mapa.js`;
-     - el 3D: `22-gl.js` y `22a-gpt6-eon-3d-batch.js`;
-     - se compila con `node tools/build.mjs` y se prueba con `node tools/test.mjs 100`;
-     - su guardado es `elmetro.v1`.
-2. **`herramientas/traer-originales.mjs` en Run‑City**, como `traer-motor.mjs`:
-   - copia el código de cada original, desde un commit fijo, a `ediciones/encicla/` y `ediciones/metro/`;
-   - con `--comprobar`, para la CI.
-   - **Los originales no se tocan:** su versión 2D sigue igual.
-3. **Intercambiar el mundo: un puente 3D por juego.** El puente expone la misma interfaz que el mapa del original, así los modos ya escritos no cambian, pero dibuja con el mundo 3D del valle. Solo se edita lo que un modo necesite para casar con el 3D:
-   - usa `MundoOrbe` de `juego/src/mundo.js`, el motor y `mundo/valle/ciudad/`;
-   - lleva la cámara única del 25‑nov;
-   - convierte las coordenadas del original a las del valle con puntos conocidos (San Antonio, Parque Berrío), comprobados con una prueba.
-4. **Todo lo demás sale del original, tal cual:**
-   - la portada y **el logo**, los menús, los modos, los minijuegos 2D, los textos, los sonidos y su guardado propio;
-   - **nada de Run City:** ni EMSAY, ni Orbe, ni el prólogo, ni su HUD, ni su logo, ni «Las Bicis» o «El Transporte Público».
-   - **Sobre el logo:** si es el oficial de EnCicla o del Metro, la regla 5 de `CLAUDE.md` pide la licencia de sus dueños. Se anota en `docs/PREGUNTAS-PENDIENTES.md` y se usa el del original, como pidió el autor.
-5. **Las pruebas de cada original**, su bot y sus partidas, se corren sobre la edición 3D: cada modo arranca y termina.
-6. **Lo re‑adaptado no va en las ediciones.** Se queda en Run City solo si el autor lo quiere: se pregunta y no se borra.
-7. **`apks-derivados.yml`** arma las APK desde las ediciones nuevas. Son carpetas, como Run City, porque el valle no cabe en un solo HTML.
-
-### 3.2 La topografía falsa y la física: el escaneo del valle entero
+### 3.1 La topografía falsa y la física: el escaneo del valle entero
 
 `node herramientas/escanear-valle.mjs` mide los 5 780 sectores, las 62 554 vías (3 729 km) y 1,9 millones de puntos de vía en 5 s, con las mismas cuentas del juego. Escribe `mundo/valle/fidelidad/escaneo-fisica-topografia.json`, con los peores casos de cada tipo, sus coordenadas y los 60 sectores con más errores.
 
@@ -131,7 +105,7 @@ La base es la rama del Claude B, `ccr-795baf8c-qbuawp` (#159). Ya trae `main` co
 - **La meta:** el escaneo en cero, o cada caso justificado. Se corre después de cada craqueo.
 - **Lo mismo para Orbe:** el escáner lee el valle; falta darle el índice de Orbe.
 
-### 3.3 Los dibujos: bien hechos, sin cortes y con detalle
+### 3.2 Los dibujos: bien hechos, sin cortes y con detalle
 
 **Una pasada visual por zona**, con Playwright, a 412×860 y a 860×412. Se toma como lista de partida la de Gemini (#152). Cada dibujo malo queda con su captura y su arreglo.
 
@@ -150,7 +124,7 @@ La base es la rama del Claude B, `ccr-795baf8c-qbuawp` (#159). Ya trae `main` co
 
 Los modelos son de `comun/modelos/`, siempre con su respaldo procedural.
 
-### 3.4 La vida: el tráfico y la gente, como en Run Scooter
+### 3.3 La vida: el tráfico y la gente, como en Run Scooter
 
 **Hoy:**
 - `TraficoPrincipal` pone como mucho **8 carros con la calidad baja y 16 con las demás** (`this.tope` en `juego/src/trafico-principal.js`). Por eso las calles se ven vacías.
@@ -185,7 +159,7 @@ Los modelos son de `comun/modelos/`, siempre con su respaldo procedural.
 - cada parque con deportistas;
 - cada plaza y cada estación con sus puestos.
 
-### 3.5 Orbe con forma de isla, y todo explorable
+### 3.4 Orbe con forma de isla, y todo explorable
 
 **El problema.** Con Orbe II, el mapa quedó hecho de círculos pegados uno tras otro: no tiene forma de mapa ni de isla. Además, lo que no era ciudad no se podía explorar.
 
@@ -199,7 +173,7 @@ Los modelos son de `comun/modelos/`, siempre con su respaldo procedural.
   - un validador que compruebe que se puede llegar a pie o en vehículo a cada punto de la isla, sin vacíos.
 - **Desde Orbe se pasa al valle**, que es el destino del juego.
 
-### 3.6 El valle entero explorable
+### 3.5 El valle entero explorable
 
 Hoy el valle repite los problemas de Orbe, y más.
 
@@ -208,7 +182,7 @@ Hoy el valle repite los problemas de Orbe, y más.
 - Que el borde sean las montañas, nunca un vacío.
 - Cubrir lo genérico de Barbosa a Caldas, como dice la F4 del plan.
 
-### 3.7 El rendimiento
+### 3.6 El rendimiento
 
 **Medir primero, con la CPU 4×, en el Centro y en Bello.** El 6‑dic, en Bello, un cuadro tardaba 550 ms, y con la mitad de los píxeles bajaba a 300 ms: lo que frena es el llenado de píxeles.
 
@@ -220,9 +194,9 @@ Hoy el valle repite los problemas de Orbe, y más.
 - menos detalle de lejos;
 - decodificar los sectores en un trabajador.
 
-**La meta:** 30 cuadros por segundo o más en un Android de gama media (WebView 119), aun con la vida del § 3.4.
+**La meta:** 30 cuadros por segundo o más en un Android de gama media (WebView 119), aun con la vida del § 3.3.
 
-### 3.8 Los semáforos: el circuito de dos fases
+### 3.7 Los semáforos: el circuito de dos fases
 
 **Lo que ya está**, en el `380ce641`: el valle tiene 1 248 cruces con semáforo, y cada juego tiene su ciclo.
 
@@ -237,15 +211,50 @@ Hoy el valle repite los problemas de Orbe, y más.
 
 El detalle está en el § 2.1 de `docs/RELEVO-8DIC-PENDIENTES.md`.
 
+### 3.8 Al final, con Run City terminado: EnCicla 3D y El Metro 3D (editar, exportar, intercambiar y pulir)
+
+**Esto va al final, cuando Run City esté terminado de verdad (del § 3.1 al § 3.7).** El mundo del valle es lo que se exporta a las ediciones. Si se exporta como está hoy, habría que volver a hacer los detalles en cada edición. Por eso primero se termina el mundo en Run City y después se exporta una sola vez.
+
+**Nada se rehace ni se reconstruye desde cero.** Se toma la versión establecida de cada juego, entera, y se exporta a otra versión, la 3D. Ahí se intercambia el mundo 2D vectorial por el mundo 3D del valle, y se conectan bien con él los modos de juego que ya están escritos. Después se pule. Los modos, las reglas, los menús y los diseños no se reescriben: se adaptan donde tocan el mundo.
+
+**Lo que pide el autor.** Los mismos diseños y modos de juego de los originales. Se cambia **solo** el mundo 2D vectorial por el mundo 3D, y se quita todo lo de Run City. Lo re‑adaptado dentro de Run City (la Sala de Control, el Puesto de Control, los rompecabezas y los oficios) **no es lo que pidió**.
+
+**Cómo hacerlo:**
+1. **Ubicar la costura de cada original:** Es decir: cómo dibuja su mundo, qué le piden sus modos al mapa (dibujar, convertir coordenadas, poner marcadores, vehículos y estaciones) y en qué coordenadas vive su lógica.
+   - **EnCicla** (`BicicletasUno/src/js/`):
+     - el mapa: `20-map.js`, `21-map-art.js`, `84-mapa-vivo.js`, `86-maqueta.js` y `99y-cenital.js`;
+     - sus intentos de 3D: `75-lugares3d.js`, `99d-mundo3d.js`, `99f-mundo3d-transporte.js` y `99o-mundo3d-camaras.js`;
+     - se compila con `node tools/build.js` y se prueba con `node tests/run.js`.
+   - **El Metro** (`MetroZero/src/js/`):
+     - el mapa: `10-map.js`, `18-mundo.js`, `24-iso.js` y `60-mapa.js`;
+     - el 3D: `22-gl.js` y `22a-gpt6-eon-3d-batch.js`;
+     - se compila con `node tools/build.mjs` y se prueba con `node tools/test.mjs 100`;
+     - su guardado es `elmetro.v1`.
+2. **`herramientas/traer-originales.mjs` en Run‑City**, como `traer-motor.mjs`:
+   - copia el código de cada original, desde un commit fijo, a `ediciones/encicla/` y `ediciones/metro/`;
+   - con `--comprobar`, para la CI.
+   - **Los originales no se tocan:** su versión 2D sigue igual.
+3. **Intercambiar el mundo: un puente 3D por juego.** El puente expone la misma interfaz que el mapa del original, así los modos ya escritos no cambian, pero dibuja con el mundo 3D del valle. Solo se edita lo que un modo necesite para casar con el 3D:
+   - usa `MundoOrbe` de `juego/src/mundo.js`, el motor y `mundo/valle/ciudad/`;
+   - lleva la cámara única del 25‑nov;
+   - convierte las coordenadas del original a las del valle con puntos conocidos (San Antonio, Parque Berrío), comprobados con una prueba.
+4. **Todo lo demás sale del original, tal cual:**
+   - la portada y **el logo**, los menús, los modos, los minijuegos 2D, los textos, los sonidos y su guardado propio;
+   - **nada de Run City:** ni EMSAY, ni Orbe, ni el prólogo, ni su HUD, ni su logo, ni «Las Bicis» o «El Transporte Público».
+   - **Sobre el logo:** si es el oficial de EnCicla o del Metro, la regla 5 de `CLAUDE.md` pide la licencia de sus dueños. Se anota en `docs/PREGUNTAS-PENDIENTES.md` y se usa el del original, como pidió el autor.
+5. **Las pruebas de cada original**, su bot y sus partidas, se corren sobre la edición 3D: cada modo arranca y termina.
+6. **Lo re‑adaptado no va en las ediciones.** Se queda en Run City solo si el autor lo quiere: se pregunta y no se borra.
+7. **`apks-derivados.yml`** arma las APK desde las ediciones nuevas. Son carpetas, como Run City, porque el valle no cabe en un solo HTML.
+
 ## 4. Los videojuegos definitivos: cuándo está terminado cada uno, y lo último de todo
 
 **Run City (Orbe y el valle), EnCicla 3D y El Metro 3D** están terminados cuando cumplen todo esto, comprobado:
 1. **Arrancan sin errores**, en la web y en la APK (Android 7 o más, WebView 119), y cada modo arranca y termina.
 2. **EnCicla 3D y El Metro 3D** tienen todos los modos y los diseños de sus originales, con su logo, y nada de Run City.
 3. **Run City** tiene todo lo de Run Scooter: sus modos, su gente, sus kioscos y su deporte.
-4. **El escaneo del § 3.2**, del valle y de Orbe, está en cero o con cada caso justificado, y ningún vehículo se cae en el recorrido de prueba.
+4. **El escaneo del § 3.1**, del valle y de Orbe, está en cero o con cada caso justificado, y ningún vehículo se cae en el recorrido de prueba.
 5. **Orbe tiene forma de isla**, y Orbe y el valle se pueden explorar enteros.
-6. **La vida y el tráfico** llegan a las metas del § 3.4, y el juego va a 30 cuadros por segundo o más en gama media.
+6. **La vida y el tráfico** llegan a las metas del § 3.3, y el juego va a 30 cuadros por segundo o más en gama media.
 7. **El código está comprobado:** la sintaxis de cada archivo, cada `import` con su archivo y su `export`, y las pruebas rápidas en verde.
 
 Después va Turno Cero, con la misma vara.
@@ -262,13 +271,12 @@ Eres el Claude central de Run City (8‑dic) y te encargas de entregar los video
 la rama ccr-795baf8c-qbuawp y lee primero docs/PEDIDO-DEL-AUTOR-7DIC.md: manda sobre todo. Hazlo en su orden y con
 máxima eficacia:
 3.0) Une YA a tu rama las ramas de los demás (#130, #151 a #157), sin squash y sin duplicados.
-3.1) EnCicla 3D y El Metro 3D: NO se rehacen. Toma los juegos ya establecidos (BicicletasUno, MetroZero) enteros,
-     expórtalos a la versión 3D, intercambia solo el mundo 2D vectorial por el mundo 3D del valle, conecta bien sus
-     modos ya escritos con él y pule. Sin nada de Run City y con su logo.
-3.2) La topografía falsa y la física: arregla en el craqueo lo que halla node herramientas/escanear-valle.mjs, más
-     las barandas y la pendiente máxima por vehículo.
-3.3 a 3.8) Los dibujos; la vida y el tráfico de Run Scooter; Orbe con forma de isla y explorable; el valle
-     explorable; el rendimiento; los semáforos de dos fases.
+3.1 a 3.7) Termina Run City de verdad: la topografía falsa y la física (node herramientas/escanear-valle.mjs, las
+     barandas y la pendiente máxima por vehículo), los dibujos, la vida y el tráfico de Run Scooter, Orbe con forma de
+     isla y explorable, el valle explorable entero, el rendimiento y los semáforos de dos fases.
+3.8) AL FINAL, con el mundo del valle terminado: EnCicla 3D y El Metro 3D. No se rehacen: toma los juegos ya
+     establecidos (BicicletasUno, MetroZero) enteros, expórtalos a la versión 3D, intercambia solo su mundo 2D por el
+     mundo 3D terminado, conecta sus modos ya escritos y pule. Sin nada de Run City y con su logo.
 Lo que vale mientras trabajas: la sintaxis, que los imports casen y las pruebas rápidas. Revisar y aprobar PR, al
 final (§ 4). No gastes uso en documentos: código que se vea en el celular.
 ```
