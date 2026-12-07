@@ -2,6 +2,15 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 7-dic-2026 · Relevo 8-dic (Paraderos 3D de bus + guiones completos de Gómez y Rosalba) · Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual)
+- **Qué cambió:** paquete aditivo para desbloquear el modo de buses y completar los diálogos de todos los oficios nuevos de EnCicla 3D y El Metro 3D (`coord/buzon/20261207-0600-claude-a-lo-de-gemini-y-eon.md`):
+  - `comun/modelos/paradero-bus.js`: `paraderoAlimentador()` (288 tris, 2,8 × 7,2 × 3,06 m) y `estacionCorredor()` (588 tris, 4,8 × 14,11 × 4,2 m, andén a 0,90 m con 2 bahías y acceso escalonado), en cajas cerradas apoyadas en `y >= 0`, con luminarias nocturnas emisivas, sin marcas ajenas y listas para emparejar con `busAlimentador` (#145);
+  - `contenido/encicla/guion.json`: +18 líneas de Gómez (`encicla_tec_*`, `encicla_bal_*`, `encicla_anf_*`, `encicla_mec_*`, `encicla_bod_*`, `encicla_sup_*`; total 43) sin modificar las 25 existentes;
+  - `contenido/metro/guion.json`: +8 líneas de Rosalba (`metro_bus_01..04` y `metro_cab_01..04`; total 31) sin modificar las 23 existentes;
+  - `pruebas/paradero-bus-3d.mjs`: verificación de geometría, `minY = 0`, normales, emisivos, presupuesto móvil y guiones ampliados.
+- **Qué se probó:** `node pruebas/paradero-bus-3d.mjs`, `node pruebas/bus-alimentador-3d.mjs`, `node pruebas/ronda-6dic-contenido.mjs`, `node pruebas/comentarios-tragados.mjs`, `node pruebas/sintaxis-juego.mjs` y `node herramientas/traer-motor.mjs --comprobar` en verde; inspección visual 3D en Chromium WebGL (`THREE.FrontSide`) emparejando ambos paraderos con los buses alimentador y corredor con puertas abiertas (corregidos los antepechos de la escalera hasta `y = 0`).
+- **Qué falta:** revisión y unión de Claude A a `main` y enlace de los modelos y diálogos en los modos jugables de Claude B.
+
 ## 7-dic-2026 · Run City 0.30.0 «Desde el cerro» · Claude A: el rendimiento medido, la fidelidad del valle y la ronda del 6‑dic integrada
 - **El autor:** «continúa» y, el 7‑dic, «Ahora sí necesito que todos los juegos queden completos y profesionales». La ronda del 6‑dic en la noche (`docs/RONDA-6DIC-NOCHE.md`, § 8.3) le dio a Claude A el rendimiento del § 6, la fidelidad del § 5 y unir los PR de la ronda.
 - **1. El rendimiento, medido antes y después** (`docs/informes/2026-12-06-rendimiento-valle.md`, con las herramientas `herramientas/medir-cuadro-valle.mjs` y `herramientas/costo-capas-valle.mjs`):
