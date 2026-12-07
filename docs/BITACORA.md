@@ -2,6 +2,14 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 6-dic-2026 · Ronda 6-dic noche (EnCicla · Panel 2D «Supervisor») · Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual)
+- **Qué cambió:** panel 2D independiente **«Supervisor»** para EnCicla (`docs/RONDA-6DIC-NOCHE.md` § 2.1 — encadena los 5 oficios en un solo turno), compatible con `PanelOficio` (`juego/src/modos/oficios.js`):
+  - `comun/ui/supervisor-encicla.js` y `comun/ui/supervisor-encicla.css`: sinóptico SVG de la red operativa (sin marcas ni recursos externos), 5 frentes con formas A-4 únicas (`●` Anfitrión, `▲` Mecánico, `◆` Bodega, `■` Sala de Control, `★` Balance), evaluador de turno (`evaluarTurnoSupervisor`) con ordenamiento por prioridad, visibilidad de la Novedad del día, botón principal encima del pliegue (`abrir_siguiente_urgente` -> `cerrar_turno`), foco preservado al repintar, botones `>= 48 px` y adaptación a `412 × 860` y `860 × 412`;
+  - `docs/arte/vitrina-supervisor-encicla.html`: vitrina interactiva 100 % offline para encadenar los 5 frentes y cerrar el turno;
+  - `pruebas/supervisor-encicla-ui.mjs`: validación de 5 formas A-4, 6 acciones, priorización de urgencias, cierre de turno, SVG, escape XSS, cero nombres de IA y CSS táctil.
+- **Qué se probó:** `node pruebas/supervisor-encicla-ui.mjs`, `node pruebas/comentarios-tragados.mjs`, `node pruebas/sintaxis-juego.mjs` y `node herramientas/traer-motor.mjs --comprobar` en verde; inspección visual e interactiva en Chromium (`412 × 860`, `860 × 412` y simulación `tritanopia` A-4) confirmando `0` desborde, `0` botones `< 44 px`, `0` recortes, `0` errores y cierre completo del turno (`❦ 220 -> ❦ 315`).
+- **Qué falta:** revisión de Claude A para unir a `main` y enlace de los suboficios desde `oficios.js` por Claude B.
+
 ## 6-dic-2026 · Run City 0.29.0 «Al toque» · Claude A: el GPS común del motor 5.7.0 (F6.0, lo común sube al motor)
 - **El autor:** «continúa». Seguir desarrollando los juegos y los motores. La F6.0 de Turno Cero pide subir al motor lo común de Run City, por piezas y cada una con Run City en verde (`docs/F6-TURNO-CERO.md` § 4.1 y § 9). La primera pieza es el GPS.
 - **1. El motor 5.7.0** (motorcity #76), traído con `node herramientas/traer-motor.mjs` (motorcity `c755b16`):
