@@ -2,6 +2,12 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 7-dic-2026 · EnCicla 3D · Apoyo: prueba del inicio en el navegador — Eón
+- Una partida nueva empieza en Parque Berrío; la prueba entra a Apoyo con toques, sin alterar posición ni progreso, y comprueba que no hubo traslado.
+- Verifica estaciones, balizas, GPS y HUD, pedaleo con teclado, reloj, pausa, reanudación y salida, sin errores de página ni recursos ausentes. Se ejecutó en Chromium con pantalla táctil de 412 × 860.
+- Se agrega al flujo de pruebas del juego. Sigue pendiente recorrer y abrir todas las estaciones, verificar premio y persistencia de un turno completo con controles reales.
+- Las pruebas rápidas del juego pasaron. La prueba general y las verificaciones automáticas se informan en el PR.
+
 ## 7-dic-2026 · Run City 0.30.0 «Desde el cerro» · Claude A: el rendimiento medido, la fidelidad del valle y la ronda del 6‑dic integrada
 - **El autor:** «continúa» y, el 7‑dic, «Ahora sí necesito que todos los juegos queden completos y profesionales». La ronda del 6‑dic en la noche (`docs/RONDA-6DIC-NOCHE.md`, § 8.3) le dio a Claude A el rendimiento del § 6, la fidelidad del § 5 y unir los PR de la ronda.
 - **1. El rendimiento, medido antes y después** (`docs/informes/2026-12-06-rendimiento-valle.md`, con las herramientas `herramientas/medir-cuadro-valle.mjs` y `herramientas/costo-capas-valle.mjs`):
