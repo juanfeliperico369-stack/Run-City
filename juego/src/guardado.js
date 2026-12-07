@@ -39,7 +39,8 @@ export const BASE = Object.freeze({
       monitoreo: { turnos: 0, mejor: 0, cumplidos: 0, movidas: 0, reparadas: 0 },
       /* 7‑dic: el Puesto de Control de El Metro (modos/oficios.js): los turnos, la mejor puntualidad (%), los turnos con la meta,
          los trenes despachados y las rutas equivocadas */
-      puesto: { turnos: 0, mejor: 0, cumplidos: 0, despachos: 0, faltas: 0 } } },
+      puesto: { turnos: 0, mejor: 0, cumplidos: 0, despachos: 0, faltas: 0 },
+      metrocable: { completados: [] } } },
   album: []   // 6‑dic: las vistas del valle ya contempladas (modos/perspectivas.js), en cualquier juego
 });
 function mezclar(base, dato) {

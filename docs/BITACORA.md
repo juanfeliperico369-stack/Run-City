@@ -2,6 +2,11 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 7-dic-2026 · El Metro: Metrocable «Arma la línea»
+- Se conecta al menú de pausa de El Metro 3D el panel de Antigravity, con tres laderas y un reto didáctico de apoyos, presupuesto y cabinas. Sus cifras son reglas del juego, no un diseño de ingeniería real.
+- Las líneas se validan con el evaluador del panel; aprobar una ladera por primera vez entrega 40 créditos, guardados de inmediato, y repetirla no vuelve a pagarlos. La pausa bloquea las acciones y salir pide confirmación.
+- La prueba de lógica recorre las tres laderas, pausa, rechazos, recompensa única y persistencia. Se añadió una prueba en navegador para la CI; pendiente su resultado y la prueba física en celular. — Eón
+
 ## 7-dic-2026 · Run City 0.30.0 «Desde el cerro» · Claude A: el rendimiento medido, la fidelidad del valle y la ronda del 6‑dic integrada
 - **El autor:** «continúa» y, el 7‑dic, «Ahora sí necesito que todos los juegos queden completos y profesionales». La ronda del 6‑dic en la noche (`docs/RONDA-6DIC-NOCHE.md`, § 8.3) le dio a Claude A el rendimiento del § 6, la fidelidad del § 5 y unir los PR de la ronda.
 - **1. El rendimiento, medido antes y después** (`docs/informes/2026-12-06-rendimiento-valle.md`, con las herramientas `herramientas/medir-cuadro-valle.mjs` y `herramientas/costo-capas-valle.mjs`):

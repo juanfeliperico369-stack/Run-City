@@ -11,6 +11,8 @@
    - Salir a mitad pide confirmar (✕ dos veces) y no cuenta para el récord. */
 import { montarMonitoreoEncicla } from '../../../comun/ui/monitoreo-encicla.js';
 import { montarPuestoControlMetro } from '../../../comun/ui/puesto-control-metro.js';
+import { montarMetrocableLinea } from '../../../comun/ui/metrocable-linea-metro.js';
+import { LineaMetrocable } from './metrocable-linea.js';
 import { SalaControl, SALA, hhmm, efectoNovedad } from './sala-control.js';
 import { PuestoControl, PUESTO } from './puesto-control.js';
 import { estacionesBicis } from './encicla-arcade.js';
@@ -25,7 +27,7 @@ const ESTILO = `
 `;
 
 /* la llave del foco: el botón se reconoce por lo que hace, no por el nodo (el nodo cambia en cada pintada) */
-const llaveFoco = el => el?.dataset ? ['accion', 'estacion', 'zona', 'linea', 'aguja', 'tren'].map(k => el.dataset[k] || '').join('|') : '';
+const llaveFoco = el => el?.dataset ? ['accion', 'estacion', 'zona', 'linea', 'aguja', 'tren', 'tramo', 'tipo', 'delta'].map(k => el.dataset[k] || '').join('|') : '';
 const buscarFoco = (raiz, llave) => [...raiz.querySelectorAll('button')].find(b => llaveFoco(b) === llave) || null;
 
 export class PanelOficio {
@@ -288,4 +290,56 @@ export class PuestoMetro {
       linea: this.linea, pintadas: this.panel.pintadas, agujas: e.agujas, trenes: e.trenes, avisos: P.avisos(), sugerencia: P.sugerencia(),
       inicio: hhmm(PUESTO.inicio), fin: hhmm(PUESTO.fin) };
   }
+}
+
+/* El Metro · construcción didáctica del cable sobre el panel de Antigravity. */
+export class ConstruccionCableMetro {
+  constructor({ guardado, alGuardar = null, sonido = null, doc = globalThis.document } = {}) {
+    this.guardado = guardado; this.alGuardar = alGuardar; this.sonido = sonido;
+    this.panel = new PanelOficio({ doc }); this.activo = false; this.alTerminar = null; this.confirmarSalida = 0;
+    this.css = new URL('../../../comun/ui/metrocable-linea-metro.css', import.meta.url).href;
+  }
+  get registro() {
+    const M = this.guardado.edicionProg.modos;
+    if (!M.metrocable || typeof M.metrocable !== 'object') M.metrocable = { completados: [] };
+    if (!Array.isArray(M.metrocable.completados)) M.metrocable.completados = [];
+    return M.metrocable;
+  }
+  iniciar() {
+    if (this.activo) return false;
+    this.linea = new LineaMetrocable({ completados: this.registro.completados });
+    this.activo = true; this.confirmarSalida = 0;
+    this.panel.abrir({ etiqueta: 'Metrocable: arma la línea', css: [this.css], montar: montarMetrocableLinea,
+      estado: this.linea.vista(), alAccion: e => this.accion(e),
+      alTecla: e => { if (e.key === 'Escape') { this.accion({ tipo: 'cerrar' }); return true; }
+        if (e.code === 'KeyP' && !e.ctrlKey && !e.metaKey && !e.altKey) { this.accion({ tipo: 'pausar' }); return true; } return false; } });
+    return true;
+  }
+  accion(e) {
+    if (!this.activo || !e) return;
+    if (e.tipo === 'cerrar') {
+      if (this.confirmarSalida > 0) { this.terminar('salir'); return; }
+      this.confirmarSalida = 3; this.panel.pedir({ ...this.linea.vista(), confirmandoSalida: true, mensajeRosalba: 'Toca ✕ otra vez para salir. Conservas los créditos de las líneas aprobadas.' }, true); return;
+    }
+    this.confirmarSalida = 0; const antes = this.linea.ganados;
+    const cambio = this.linea.accion(e);
+    if (this.linea.ganados > antes) {
+      this.registro.completados = [...this.linea.completados];
+      this.guardado.creditos = (this.guardado.creditos || 0) + this.linea.ganados - antes; this.alGuardar?.();
+      this.sonido?.tocar?.('coin');
+    } else if (cambio) this.sonido?.tocar?.('click');
+    if (this.linea.terminado) { this.terminar('fin'); return; }
+    this.panel.pedir({ ...this.linea.vista(), confirmandoSalida: false }, true);
+  }
+  cuadro(dtReal, { pausado = false } = {}) {
+    if (!this.activo) return;
+    if (!pausado && this.confirmarSalida > 0 && (this.confirmarSalida -= Math.min(dtReal, .25)) <= 0) this.panel.pedir({ ...this.linea.vista(), confirmandoSalida: false });
+    this.panel.cuadro(Math.min(dtReal, .25));
+  }
+  terminar(motivo = 'salir') {
+    if (!this.activo) return;
+    const r = { motivo, inauguradas: this.linea.inauguradas, creditos: this.linea.ganados };
+    this.activo = false; this.panel.cerrar(); this.alGuardar?.(); this.alTerminar?.(r);
+  }
+  estado() { return this.activo ? { activo: true, corredor: this.linea.id, ...this.linea.vista() } : { activo: false, completados: [...this.registro.completados] }; }
 }
