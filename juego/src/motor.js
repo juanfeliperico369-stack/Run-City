@@ -79,6 +79,8 @@ export async function cargarMotor() {
     Bucle: (bucle && bucle.Bucle) || BucleProvisional,
     ESCALA: escala && escala.ESCALA,
     pasoArcade: (arcade && arcade.pasoArcade) || null,
-    origen: { camara: camara5 && pose5 && geo5 ? 'motor § 5' : camara ? 'motor' : 'provisional', bucle: bucle ? 'motor' : 'provisional', utileria: fisU?.Utileria && capaU?.CapaUtileria ? 'motor' : 'sin utilería', fisica: arcade && arcade.pasoArcade ? 'motor' : 'provisional', commit: version?.commit||null }
+    /* el choque que desliza (A‑P3, motor 5.8.0): sin él, el jugador choca como antes */
+    choquePared: (arcade && arcade.choquePared) || null,
+    origen: { camara: camara5 && pose5 && geo5 ? 'motor § 5' : camara ? 'motor' : 'provisional', bucle: bucle ? 'motor' : 'provisional', utileria: fisU?.Utileria && capaU?.CapaUtileria ? 'motor' : 'sin utilería', fisica: arcade && arcade.pasoArcade ? 'motor' : 'provisional', choque: arcade && arcade.choquePared ? 'motor' : 'el de antes', commit: version?.commit||null }
   };
 }
