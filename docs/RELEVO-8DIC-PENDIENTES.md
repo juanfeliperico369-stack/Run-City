@@ -1,5 +1,7 @@
 # Relevo para el Claude central del martes 8‑dic · lo pendiente, explícito
 
+> **Manda `docs/PEDIDO-DEL-AUTOR-7DIC.md`** (el autor, 7‑dic en la noche). Su orden reemplaza el de este archivo y su § 5 reemplaza el § 4 de aquí. Lo de los modos re‑adaptados (§ 2.4) no va en las ediciones.
+
 *Claude B, domingo 7‑dic‑2026 en la tarde, con el mando.*
 
 > **El autor, el 7‑dic:**
