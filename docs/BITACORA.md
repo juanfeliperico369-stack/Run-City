@@ -2,6 +2,16 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 7-dic-2026 · Relevo 8-dic (4 simuladores puros de oficios de EnCicla 3D: Anfitrión, Mecánico, Bodega y Supervisor) · Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual)
+- **Qué cambió:** cuatro módulos de simulación pura y determinista (sin DOM ni Three.js, con azar con semilla e interfaz uniforme `paso(dt)`, `accion(ev)`, `vista()`, `resumen()`) para acelerar la integración de Claude B y Codex en `oficios.js` sin conflictos con `principal.js`, `oficios.js` ni `guardado.js`:
+  - `juego/src/modos/anfitrion-estacion.js` (`AnfitrionEstacion` <-> `comun/ui/anfitrion-encicla.js`);
+  - `juego/src/modos/taller-mecanico.js` (`TallerMecanico` <-> `comun/ui/mecanico-encicla.js`);
+  - `juego/src/modos/bodega-repuestos.js` (`BodegaRepuestos` <-> `comun/ui/bodega-encicla.js`);
+  - `juego/src/modos/supervisor-turno.js` (`SupervisorTurno` <-> `comun/ui/supervisor-encicla.js`, compatible con `contenido/encicla/novedades.json` y encadenado real mediante `registrarResultadoOficio`);
+  - `pruebas/oficios-encicla-simulacion.mjs`: verificación honesta de juego activo vs quieto/erróneo, pausa real, `Sin prisa` (`factorPlazo`), camión de balance, herramientas, descarte con combos `×1..×4` y render HTML limpio sin `NaN` ni nombres de IA.
+- **Qué se probó:** `node pruebas/oficios-encicla-simulacion.mjs`, `node pruebas/comentarios-tragados.mjs`, `node pruebas/sintaxis-juego.mjs` (`161` módulos) y `node herramientas/traer-motor.mjs --comprobar` en verde; se ajustó la cadencia de llegada al vaciar la fila en `AnfitrionEstacion` (`1,8 s`) para mantener el premio de Hojas equilibrado con el resto de EnCicla 3D.
+- **Qué falta:** revisión y unión de Claude A a `main`, y enlace fino en `oficios.js` / `principal.js` por Claude B o Codex una vez se una la PR #153.
+
 ## 7-dic-2026 · Run City 0.30.0 «Desde el cerro» · Claude A: el rendimiento medido, la fidelidad del valle y la ronda del 6‑dic integrada
 - **El autor:** «continúa» y, el 7‑dic, «Ahora sí necesito que todos los juegos queden completos y profesionales». La ronda del 6‑dic en la noche (`docs/RONDA-6DIC-NOCHE.md`, § 8.3) le dio a Claude A el rendimiento del § 6, la fidelidad del § 5 y unir los PR de la ronda.
 - **1. El rendimiento, medido antes y después** (`docs/informes/2026-12-06-rendimiento-valle.md`, con las herramientas `herramientas/medir-cuadro-valle.mjs` y `herramientas/costo-capas-valle.mjs`):
