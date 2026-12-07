@@ -99,3 +99,40 @@ export function moverArcade(estado, mando, dt, perfil) {
   const r = rumbo + w * dt, media = (rumbo + r) / 2, d = (v0 + v) / 2 * dt;
   return { ...estado, x: x + Math.sin(media) * d, z: z + Math.cos(media) * d, rumbo: r, velocidad: v, w };
 }
+
+/* ===================================================================================================================
+   EL CHOQUE QUE DESLIZA (A‑P3 de Run City, de PAKO 2: Gemini § 1.3, debilidad 2, y § 3.1 B): «contra una pared a menos
+   de 60°, se conserva el 70 % de la velocidad a lo largo del borde, sin frenar en seco ni voltear».
+   El mundo ya saca el cuerpo de la pared (MundoSectores.resolver o el del juego). Esto decide qué pasa con la rapidez y el
+   rumbo, con solo tres puntos: de dónde salió el paso, adónde quiso llegar y dónde lo dejó la pared. El empujón de la pared
+   es su normal; el ángulo θ entre el avance y la pared sale de ahí (0° = paralelo, 90° = de frente).
+   - De refilón (θ < 60°): al tocarla se conserva al menos el 70 % (o cos θ, lo que avanza a lo largo del borde, si es más),
+     sin golpe ni caída; mientras se siga rozando no se cobra otra vez. El rumbo se alinea con el borde a `alinear` rad/s:
+     el cuerpo sigue de largo por la pared, como un carro que raspa la baranda, y la palanca manda otra vez al soltarla.
+   - De frente (θ ≥ 60°): queda lo que avanza a lo largo del borde (v·cos θ). Al tocarla, es un golpe si iba a más de
+     `golpe` m/s (el juego decide la caída); mientras se siga empujando, la rapidez no pasa de velocidadMax·cos θ, sin
+     acumular pérdidas: de frente a 90° se queda quieto, y a 70° se arrastra despacio por el borde.
+   Las coordenadas son las del paso (x, z), con el rumbo del motor: x += sen(rumbo)·d, z += cos(rumbo)·d.
+   =================================================================================================================== */
+export const CHOQUE_PARED = Object.freeze({ refilon: Math.PI / 3, conserva: 0.7, golpe: 8.5, alinear: 5, empujeMin: 0.002 });
+const finito2 = p => Array.isArray(p) && p.length >= 2 && Number.isFinite(p[0]) && Number.isFinite(p[1]);
+/** El choque contra una pared. Devuelve { tipo: 'libre' | 'roce' | 'frontal', velocidad, rumbo, angulo (rad), golpe }. */
+export function choquePared({ desde, quiso, quedo, velocidad, rumbo = 0, rozando = false, velocidadMax = Infinity, dt = 1 / 60 }, opciones = {}) {
+  const { refilon, conserva, golpe, alinear, empujeMin } = { ...CHOQUE_PARED, ...opciones };
+  if (!finito2(desde) || !finito2(quiso) || !finito2(quedo) || !Number.isFinite(velocidad) || velocidad < 0 || !Number.isFinite(rumbo)
+    || !(velocidadMax > 0) || !Number.isFinite(dt) || dt < 0) throw new RangeError('choquePared: datos inválidos');
+  const dx = quiso[0] - desde[0], dz = quiso[1] - desde[1], paso = Math.hypot(dx, dz);
+  const ex = quedo[0] - quiso[0], ez = quedo[1] - quiso[1], empuje = Math.hypot(ex, ez);
+  if (empuje <= empujeMin || paso < 1e-9) return { tipo: 'libre', velocidad, rumbo, angulo: 0, golpe: false };
+  const ux = dx / paso, uz = dz / paso, nx = ex / empuje, nz = ez / empuje;
+  const contra = limitar(-(ux * nx + uz * nz), 0, 1);           // sen θ: cuánto del avance va contra la pared
+  const theta = Math.asin(contra), cos = Math.cos(theta);
+  if (theta < refilon) {
+    /* lo que avanza a lo largo del borde, y el rumbo que lo sigue (u sin su parte contra la pared) */
+    const tx = ux + contra * nx, tz = uz + contra * nz, borde = Math.atan2(tx, tz);
+    const giro = limitar(angulo(rumbo, borde), -alinear * dt, alinear * dt);
+    return { tipo: 'roce', velocidad: rozando ? velocidad : velocidad * Math.max(conserva, cos), rumbo: rumbo + giro, angulo: theta, golpe: false };
+  }
+  const queda = rozando ? Math.min(velocidad, velocidadMax * cos) : velocidad * cos;
+  return { tipo: 'frontal', velocidad: queda, rumbo, angulo: theta, golpe: !rozando && velocidad > golpe };
+}

@@ -223,7 +223,7 @@ async function iniciar() {
   hud.carga(edCfg ? 'Llamando a ' + edCfg.guia + '…' : 'Llamando a la editora de EMSAY…', 0.75);
 
   const vestuario = vestuarioDe(guardado.cos, cosmeticos, prestigioCfg?.pinturas_prestigio);
-  const jugador = new Jugador({ escena, mundo, vehiculos, vestuario, x: inicio[0], z: inicio[1], rumbo: (prologo.inicio.rumbo_grados || 0) * Math.PI / 180, pasoArcade: motor.pasoArcade });
+  const jugador = new Jugador({ escena, mundo, vehiculos, vestuario, x: inicio[0], z: inicio[1], rumbo: (prologo.inicio.rumbo_grados || 0) * Math.PI / 180, pasoArcade: motor.pasoArcade, choquePared: motor.choquePared });
   const vehInicial = edCfg && guardado.vehiculo === 'foot' && edCfg.vehiculoInicial !== 'foot' ? edCfg.vehiculoInicial : guardado.vehiculo;
   if (vehiculos.vehiculos.some(v => v.id === vehInicial)) jugador.cambiarVehiculo(vehInicial);
   jugador.aplicarSeguridad(guardado.seguridad);
@@ -247,6 +247,7 @@ async function iniciar() {
   /* con la cámara del § 5, el lente lo decide el motor según la pantalla; con las anteriores, el juego lo abre en vertical */
   const ajustarLente = () => { if (!s5 && vertical()) { camara3.fov = Math.max(camara3.fov, 66); camara3.updateProjectionMatrix(); } };
   const sonido = new Sonido(sonidosPropios ? { ...sonidos, efectos: { ...sonidosPropios.efectos, ...sonidos.efectos } } : sonidos);   /* los de Run Scooter mandan si un nombre se repite */
+  jugador.alGolpe = () => sonido.tocar('stumble');   /* el golpe de frente contra una pared (A‑P3, motor 5.8.0) */
   /* la utilería liviana (0.28): conos, cajas y materas que salen volando al golpearlos (la física y el dibujo, del motor) */
   const utileria = new UtileriaMundo({ motor: motor.Utileria, escena, mundo, sonido });
   sonido.activar(guardado.ajustes.sonido);

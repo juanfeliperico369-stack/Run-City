@@ -1,8 +1,30 @@
-# Relevo del 8‑dic‑2026 · Run City 0.30.0 · para el Claude central del martes
+# Relevo del 8‑dic‑2026 · Run City 0.31.0 · para el Claude central del martes
 
 > **Manda sobre `RELEVO-5DIC.md` donde se crucen.** Lo escribió Claude A el 7‑dic, como pidió el autor el 6‑dic: «ve documentando también todos los trabajos (…) en un historial de lo que se ha hecho, para así determinar mis derechos (…). Todo esto y más cosas para que las tome Claude central el martes. Y obviamente seguir el trabajo de desarrollo hasta terminar con todas las fases, hacer optimización y ayudar en lo que está haciendo Claude B». El 7‑dic el autor pidió además: «Ahora sí necesito que todos los juegos queden completos y profesionales».
 
 ## 0. Lo último
+
+### El 7‑dic, más tarde: Run City 0.31.0 «De refilón» (Claude A)
+1. **El choque que desliza** (A‑P3 de PAKO 2), con el motor 5.8.0 (motorcity #78, `choquePared` en `motor-v6/src/fisica/arcade.js`):
+   - **de refilón** (menos de 60°), el jugador conserva el 70 % de la velocidad o más y sigue de largo por el borde, sin caerse. Antes, rozar una fachada en bici era frenar en seco y caerse;
+   - **en ruedas** el rumbo sigue el borde. **A pie no gira**, porque la cámara sigue el rumbo: contra una fachada daba la vuelta sola y la palanca quedaba al revés (lo encontró `juego/pruebas/navegador.mjs`);
+   - **de frente** (60° o más) queda lo que deje seguir más rápido: el arrastre del motor o el freno de la 0.30. Con el del motor solo, el piloto de `juego/pruebas/valle.mjs` se quedó una vez sin tiempo empujando una fachada casi de frente;
+   - **el golpe** (de frente, a más de 8,5 m/s) se oye y tumba al jugador, como antes;
+   - la prueba nueva es `juego/pruebas/choque-que-desliza.mjs`. El autor puede decidir lo que está en M‑17.
+2. **Los APK de EnCicla 3D y El Metro 3D salieron** (#150): release `v0.30.0-derivados-b3e484f`, con `EnCicla.apk` y `ElMetro.apk` y sus `.sha256`. Se lanzan otra vez con `apks-derivados.yml` (`edicion=ambos`, `publicar_release=true`) cuando cambie lo de las ediciones.
+3. **La web:** GitHub Pages publica `main` tal cual, no `gh-pages`, y la raíz mostraba el README. Desde la 0.31 un `index.html` en la raíz lleva al juego. `/juego/`, `/ediciones/encicla/` y `/ediciones/metro/` arrancan en Chromium sin errores. Pasar Pages a `gh-pages` es del autor (§ 1 de `docs/PREGUNTAS-PENDIENTES.md`): esa versión se instala como app y se juega sin conexión.
+4. **Los links del § 9 de la ronda, comprobados el 7‑dic** (cada página en Chromium, sin errores ni pedidos fallidos; cada APK con su descarga y su cabecera `PK`):
+
+   | Juego | Página | APK |
+   |---|---|---|
+   | Run City | https://juanfeliperico369-stack.github.io/Run-City/ | `RunCity.apk` de la última release |
+   | EnCicla 3D | https://juanfeliperico369-stack.github.io/Run-City/ediciones/encicla/ | `EnCicla.apk` de `v0.30.0-derivados-b3e484f` |
+   | El Metro 3D | https://juanfeliperico369-stack.github.io/Run-City/ediciones/metro/ | `ElMetro.apk` de `v0.30.0-derivados-b3e484f` |
+   | EnCicla (el original) | https://juanfeliperico369-stack.github.io/BicicletasUno/ | `JuegaEnCicla.apk` |
+   | El Metro (el original) | https://juanfeliperico369-stack.github.io/MetroZero/ | `el-metro.apk` |
+   | Turno Cero · Manhattan (F6, Claude B) | https://juanfeliperico369-stack.github.io/motorcity/juegos/turno-cero/juego/ | — (la de motorcity, `dist/juegos/getaway.html`, es la de antes, 18+) |
+
+5. **Limpieza:** `comun/modelos/hitos.js` tenía `estadio_atanasio` dos veces; la primera nunca se usaba. El estadio no cambia.
 
 ### El 7‑dic: Run City 0.30.0 «Desde el cerro» (Claude A)
 La ronda del 6‑dic en la noche (`docs/RONDA-6DIC-NOCHE.md`, § 8.3) le dio a Claude A el rendimiento medido (§ 6), la fidelidad del valle (§ 5) y unir los PR de la ronda. El 7‑dic el autor pidió: «Ahora sí necesito que todos los juegos queden completos y profesionales».
