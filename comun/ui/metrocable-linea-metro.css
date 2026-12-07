@@ -1,0 +1,441 @@
+/* El Metro · Modo 2D «Metrocable · Arma la línea» (Ronda 6-dic § 2.2)
+   Paleta de ingeniería y montaña del Valle de Aburrá con contraste WCAG AA (A-3),
+   formas A-4 únicas por estructura (▲ Pilona media, ◆ Pilona alta, ● Estación barrio, ■ Libre),
+   botones >= 48 px y adaptación limpia a 412×860 y 860×412 sin desborde horizontal. */
+
+.mc-panel {
+  --mc-fondo: #eef3f7;
+  --mc-mesa: #dfe9f1;
+  --mc-tarjeta: #ffffff;
+  --mc-tinta: #0e1d29;
+  --mc-suave: #354c5e;
+  --mc-borde: #152838;
+  --mc-verde: #1b7a4c;
+  --mc-azul: #185e96;
+  --mc-morado: #5e3b96;
+  --mc-ambar: #8c5000;
+  --mc-coral: #b33224;
+  --mc-foco: #0b6485;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  background: var(--mc-fondo);
+  color: var(--mc-tinta);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+  font-size: 15px;
+  line-height: 1.35;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.mc-panel *,
+.mc-panel *::before,
+.mc-panel *::after {
+  box-sizing: border-box;
+}
+
+.mc-panel button:focus-visible {
+  outline: 3px solid var(--mc-foco);
+  outline-offset: 2px;
+}
+
+/* Barra superior fija */
+.mc-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #0e1d29;
+  color: #f3f7fa;
+  border-bottom: 3px solid #28a768;
+  flex-shrink: 0;
+}
+
+.mc-tit-wrap {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.mc-tit {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  line-height: 1.15;
+}
+
+.mc-sub {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: #c5d9e8;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.mc-creditos {
+  color: #7ee3ad;
+  font-weight: 800;
+}
+
+.mc-top-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.mc-btn-ico {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 2px solid #f3f7fa;
+  border-radius: 10px;
+  background: #183247;
+  color: #ffffff;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* Cuerpo adaptable: vertical en 412×860, dos columnas en 860×412 */
+.mc-cuerpo {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+}
+
+/* Vista de perfil de ladera + métricas */
+.mc-escena {
+  min-width: 0;
+  padding: 10px 12px 8px;
+  background: var(--mc-mesa);
+  border-bottom: 2px solid #b6cada;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.mc-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mc-kpi {
+  background: var(--mc-tarjeta);
+  border: 2px solid var(--mc-borde);
+  border-radius: 10px;
+  padding: 5px 6px;
+  text-align: center;
+  min-width: 0;
+}
+
+.mc-kpi-n {
+  display: block;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.mc-kpi-n.ok { color: var(--mc-verde); }
+.mc-kpi-n.alerta { color: var(--mc-ambar); }
+.mc-kpi-n.fallo { color: var(--mc-coral); }
+
+.mc-kpi-etq {
+  display: block;
+  font-size: 11.5px;
+  color: var(--mc-suave);
+}
+
+.mc-perfil-wrap {
+  background: var(--mc-tarjeta);
+  border: 2px solid var(--mc-borde);
+  border-radius: 12px;
+  padding: 6px;
+}
+
+.mc-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 158px;
+}
+
+.mc-leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--mc-suave);
+  padding: 0 2px;
+}
+
+/* Panel scrollable de ingeniería y construcción */
+.mc-controles {
+  min-width: 0;
+  overflow-y: auto;
+  padding: 10px 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.mc-rosalba {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--mc-tarjeta);
+  border: 2px solid #8eb8cf;
+  font-size: 13.5px;
+}
+
+.mc-rosalba b {
+  color: var(--mc-verde);
+  margin-right: 4px;
+}
+
+.mc-acciones-principales {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.mc-btn-principal {
+  width: 100%;
+  min-height: 48px;
+  min-width: 48px;
+  padding: 10px 14px;
+  border: 2px solid #0e4a2d;
+  border-radius: 10px;
+  background: var(--mc-verde);
+  color: #ffffff;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 14.5px;
+  line-height: 1.15;
+  cursor: pointer;
+}
+
+.mc-btn-principal.siguiente {
+  background: var(--mc-azul);
+  border-color: #0d3a60;
+}
+
+.mc-btn-principal:disabled {
+  background: #5b6e7d;
+  border-color: #3d4d59;
+  color: #f3f7fa;
+  cursor: default;
+}
+
+.mc-sec-tit {
+  margin: 2px 0 0;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--mc-suave);
+}
+
+/* Selector de tramos 1..4 */
+.mc-tramos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mc-btn-tramo {
+  min-height: 48px;
+  min-width: 48px;
+  padding: 6px 4px;
+  border: 2px solid var(--mc-borde);
+  border-radius: 10px;
+  background: var(--mc-tarjeta);
+  color: var(--mc-tinta);
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 12.5px;
+  line-height: 1.15;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.mc-btn-tramo.activo {
+  background: #0e1d29;
+  color: #ffffff;
+  border-color: #28a768;
+  box-shadow: 0 0 0 2px rgba(40, 167, 104, 0.35);
+}
+
+.mc-tramo-forma {
+  font-size: 14px;
+  line-height: 1;
+}
+
+/* Tarjeta del tramo seleccionado + botones de obra */
+.mc-tarjeta {
+  background: var(--mc-tarjeta);
+  border: 2px solid var(--mc-borde);
+  border-radius: 12px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mc-tramo-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mc-tramo-nom {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 800;
+}
+
+.mc-terreno-chip {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #e2edf5;
+  color: #152838;
+}
+
+.mc-catalogo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mc-btn-obra {
+  min-height: 52px;
+  min-width: 48px;
+  padding: 7px 8px;
+  border: 2px solid var(--mc-borde);
+  border-radius: 10px;
+  background: #f5f9fc;
+  color: var(--mc-tinta);
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 13px;
+  line-height: 1.15;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+}
+
+.mc-btn-obra.pilona_media.actual { background: var(--mc-azul); border-color: #0d3a60; color: #ffffff; }
+.mc-btn-obra.pilona_alta.actual { background: var(--mc-morado); border-color: #3a2064; color: #ffffff; }
+.mc-btn-obra.estacion_intermedia.actual { background: var(--mc-verde); border-color: #0e4a2d; color: #ffffff; }
+.mc-btn-obra.quitar.actual { background: #384a59; border-color: #1a2630; color: #ffffff; }
+
+.mc-obra-sub {
+  font-size: 11.5px;
+  font-weight: 600;
+  opacity: 0.9;
+}
+
+/* Control de cabinas en línea */
+.mc-cabinas-fila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--mc-tarjeta);
+  border: 2px solid var(--mc-borde);
+  border-radius: 12px;
+  padding: 8px 10px;
+}
+
+.mc-cabinas-txt {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.mc-cabinas-txt strong {
+  display: block;
+  font-size: 14px;
+}
+
+.mc-cabinas-txt span {
+  display: block;
+  font-size: 12px;
+  color: var(--mc-suave);
+}
+
+.mc-cabinas-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.mc-btn-step {
+  min-width: 48px;
+  min-height: 48px;
+  border: 2px solid var(--mc-borde);
+  border-radius: 10px;
+  background: #0e1d29;
+  color: #ffffff;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.mc-btn-step:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.mc-diag {
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  border: 2px solid transparent;
+}
+
+.mc-diag.ok { background: #dff4e8; border-color: var(--mc-verde); color: #0e4a2d; }
+.mc-diag.alerta { background: #fdf0d8; border-color: var(--mc-ambar); color: #633800; }
+.mc-diag.fallo { background: #fbe2df; border-color: var(--mc-coral); color: #781d13; }
+
+/* Horizontal móvil (860×412) y pantallas anchas */
+@media (min-width: 720px) {
+  .mc-cuerpo {
+    grid-template-rows: 1fr;
+    grid-template-columns: 360px minmax(0, 1fr);
+  }
+
+  .mc-escena {
+    border-bottom: 0;
+    border-right: 2px solid #b6cada;
+    overflow-y: auto;
+  }
+}

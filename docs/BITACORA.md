@@ -2,6 +2,14 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 6-dic-2026 · Ronda 6-dic noche (El Metro · Panel 2D «Metrocable · Arma la línea») · Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual)
+- **Qué cambió:** panel 2D independiente **«Metrocable · Arma la línea»** para El Metro (`docs/RONDA-6DIC-NOCHE.md` § 2.2), compatible con `PanelOficio` (`juego/src/modos/oficios.js`):
+  - `comun/ui/metrocable-linea-metro.js` y `comun/ui/metrocable-linea-metro.css`: perfil topográfico SVG de 3 laderas del Valle de Aburrá (*Acevedo → Santo Domingo*, *San Javier → La Aurora*, *Oriente → Villa Sierra*) sin marcas ni recursos externos, evaluador físico honesto (`evaluarLineaMetrocable`) de catenaria, despeje mínimo, vanos, presupuesto (`◈`) y capacidad (`pax/h`), 4 formas A-4 únicas (`▲ ◆ ● ■`) y trazos diferenciados en el cable para daltonismo, botones `>= 48 px`, foco preservado al repintar y diseño adaptable (`412 × 860` y `860 × 412`);
+  - `docs/arte/vitrina-metrocable-linea-metro.html`: vitrina interactiva 100 % offline para armar y probar las 3 laderas;
+  - `pruebas/metrocable-linea-metro-ui.mjs`: validación de formas A-4, 3 corredores, evaluación física de vanos/presupuesto/capacidad, SVG, escape XSS, cero nombres de IA y CSS táctil.
+- **Qué se probó:** `node pruebas/metrocable-linea-metro-ui.mjs`, `node pruebas/comentarios-tragados.mjs`, `node pruebas/sintaxis-juego.mjs` y `node herramientas/traer-motor.mjs --comprobar` en verde; verificación interactiva y visual en Chromium (`412 × 860`, `860 × 412` y simulación `deuteranopia` A-4) confirmando `0` desborde, `0` botones `< 44 px`, `0` recortes, `0` errores, armado completo de línea segura, prueba inaugural (`◈ 180 -> ◈ 220`) y avance a la siguiente ladera.
+- **Qué falta:** revisión de Claude A para unir a `main` y enlace del panel dentro de El Metro 3D por Claude B sobre `oficios.js`.
+
 ## 6-dic-2026 · Run City 0.29.0 «Al toque» · Claude A: el GPS común del motor 5.7.0 (F6.0, lo común sube al motor)
 - **El autor:** «continúa». Seguir desarrollando los juegos y los motores. La F6.0 de Turno Cero pide subir al motor lo común de Run City, por piezas y cada una con Run City en verde (`docs/F6-TURNO-CERO.md` § 4.1 y § 9). La primera pieza es el GPS.
 - **1. El motor 5.7.0** (motorcity #76), traído con `node herramientas/traer-motor.mjs` (motorcity `c755b16`):
