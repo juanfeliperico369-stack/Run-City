@@ -24,6 +24,9 @@ esac
 raiz="$(cd "$(dirname "$0")/../.." && pwd)"
 aqui="$raiz/herramientas/android"
 salida="${2:-$raiz/$salida_def}"
+# (7-dic) una salida relativa es relativa a donde se llamó el script, no a herramientas/android/android, adonde el script se
+# mueve antes de copiar: sin esto, apks-derivados.yml no encontraba EnCicla.apk en la raíz (su primera corrida falló así)
+case "$salida" in /*) ;; *) salida="$PWD/$salida" ;; esac
 test -d "$aqui/node_modules/@capacitor/android" || { echo 'Ejecuta npm ci en herramientas/android' >&2; exit 1; }
 test -n "${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}" || { echo 'Configura ANDROID_HOME o ANDROID_SDK_ROOT' >&2; exit 1; }
 
