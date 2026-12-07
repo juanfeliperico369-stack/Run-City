@@ -4,6 +4,7 @@
    - campus_universidad (campus públicos sin logos)
    - coliseo_deportivo (unidad deportiva y coliseo cubierto sin logos)
    - estacion_metro_arco (andén largo, cubierta abovedada curva y escaleras laterales, misma convención de ejes que estacion_transporte)
+   - estadio_abierto (Claude A, 6‑dic: el estadio de municipio o de barrio, a escala real, con la cancha de 105 × 68 m si cabe)
    Verifica: malla no vacía, vértices y normales finitos, anclaje minY >= -0,05, presupuesto móvil de triángulos,
    proporciones a escala real y que la geometría Three.js se construya sin NaN. */
 import assert from 'node:assert/strict';
@@ -13,10 +14,11 @@ const MODELOS_FIDELIDAD = [
   { id: 'mirador_cerro', minTris: 120, maxTris: 1200, minAncho: 15, minFondo: 16, minAlto: 4.0 },
   { id: 'campus_universidad', minTris: 180, maxTris: 1200, minAncho: 44, minFondo: 30, minAlto: 12.0 },
   { id: 'coliseo_deportivo', minTris: 250, maxTris: 1600, minAncho: 60, minFondo: 46, minAlto: 17.0 },
-  { id: 'estacion_metro_arco', minTris: 250, maxTris: 2200, minAncho: 26, minFondo: 74, minAlto: 15.0 }
+  { id: 'estacion_metro_arco', minTris: 250, maxTris: 2200, minAncho: 26, minFondo: 74, minAlto: 15.0 },
+  { id: 'estadio_abierto', minTris: 200, maxTris: 1200, minAncho: 90, minFondo: 64, minAlto: 25.0 }
 ];
 
-console.log('Verificando los 4 modelos 3D de fidelidad del Valle (Ronda 6-dic · § 5)…');
+console.log(`Verificando los ${MODELOS_FIDELIDAD.length} modelos 3D de fidelidad del Valle (Ronda 6-dic · § 5)…`);
 
 for (const spec of MODELOS_FIDELIDAD) {
   assert.equal(typeof HITOS[spec.id], 'function', `Falta HITOS.${spec.id}`);
@@ -68,4 +70,4 @@ assert.ok(
   `estacion_metro_arco debe tener un andén significativamente más largo que estacion_transporte (${rangoZ(estArco).toFixed(1)} vs ${rangoZ(estBase).toFixed(1)} m)`
 );
 console.log(`  ✓ estacion_metro_arco respeta el eje Z del viaducto (${rangoZ(estArco).toFixed(1)} m frente a ${rangoZ(estBase).toFixed(1)} m de estacion_transporte)`);
-console.log('OK · 4 modelos 3D de fidelidad del Valle validados.');
+console.log(`OK · ${MODELOS_FIDELIDAD.length} modelos 3D de fidelidad del Valle validados.`);

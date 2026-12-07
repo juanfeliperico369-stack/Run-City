@@ -9,6 +9,8 @@
      ni calzadas. Son las esculturas de la Plaza Botero: el punto de la plaza en los datos cae dentro del Palacio de la
      Cultura. También van las estaciones de Las Bicis y las del Metro, elevadas sobre la calle y a lo largo de su línea;
    - «mentores»: dónde esperan Señor Lugares, Gómez y Rosalba en el acto 1.
+   - y, en «piezas», los lugares de la fidelidad (6‑dic, § 5 de docs/RONDA-6DIC-NOCHE.md): los miradores de los cerros y de los
+     barrios, los skateparks, los campus y los estadios de mundo/valle/fidelidad/lugares.json, cada uno con su fuente.
    Uso: node herramientas/hitos-valle.mjs [--comprobar]   (con --comprobar no escribe: falla si el archivo no está al día) */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -98,12 +100,22 @@ function libre(c, u, ancho, fondo, holgura = 1) {
 /* ¿el punto queda a menos de «max» metros del borde de una vía? (un patio cerrado entre edificios queda libre, pero no se
    llega a él: el piloto de las pruebas se quedaba atascado a 34 m de Rosalba) */
 const junto = (p, max) => cercanos(rVias, p, 150).some(k => Math.abs(k.a[0] - p[0]) < 150 && Math.abs(k.a[1] - p[1]) < 150 && aSegmento(p, k.a, k.b) - k.medio <= max);
-function cercaLibre(p, u, ancho, fondo, radio, alAndén = Infinity) {
+/* (7‑dic) «desnivel» (opcional): cuánto sube y baja el suelo bajo la huella en un sitio. Con él vale el sitio libre más cercano con
+   «parejo» metros de desnivel o menos y, si no hay ninguno, el más parejo de todos */
+function elegir(cand, alAndén, u, ancho, fondo, desnivel, parejo) {
+  let mejor = null;
+  for (const [d, c] of cand) if (junto(c, alAndén) && libre(c, u, ancho, fondo)) {
+    if (!desnivel) return { centro: c, movido: d };
+    const dn = desnivel(c); if (dn <= parejo) return { centro: c, movido: d };
+    if (dn < (mejor ? mejor.dn : Infinity)) mejor = { centro: c, movido: d, dn };
+  }
+  return mejor && { centro: mejor.centro, movido: mejor.movido };
+}
+function cercaLibre(p, u, ancho, fondo, radio, alAndén = Infinity, desnivel = null, parejo = Infinity) {
   const cand = [];
   for (let dx = -radio; dx <= radio; dx += 2) for (let dz = -radio; dz <= radio; dz += 2) { const d = Math.hypot(dx, dz); if (d <= radio) cand.push([d, [p[0] + dx, p[1] + dz]]); }
   cand.sort((a, b) => a[0] - b[0]);
-  for (const [d, c] of cand) if (junto(c, alAndén) && libre(c, u, ancho, fondo)) return { centro: c, movido: d };
-  return null;
+  return elegir(cand, alAndén, u, ancho, fondo, desnivel, parejo);
 }
 /* el eje de la calle más cercana (para alinear una estación de Las Bicis con el andén) */
 function ejeCalle(p) {
@@ -215,6 +227,130 @@ for (const l of lugares) {
   if (!sitio) { informe.push('sin sitio para ' + l.id); continue; }
   const mira = [l.junto[0] - sitio.centro[0], l.junto[1] - sitio.centro[1]], L = Math.hypot(...mira);
   mentores.push({ id: l.id, donde: l.donde, posicion: sitio.centro.map(r1), mira: L > 0.5 ? mira.map(v => r3(v / L)) : [0, -1] });
+}
+
+/* 5. la fidelidad (ronda del 6‑dic, § 5): los lugares de mundo/valle/fidelidad/lugares.json, que salen de los datos abiertos con su
+   fuente (OpenStreetMap por Overture, ODbL; y Overture Places, CDLA Permissive 2.0). Cada uno en el espacio libre más cercano, sin
+   pisar edificios, calzadas, otra pieza ni a los mentores, y cerca de una vía (se llega a él):
+   - el mirador de cada cerro tutelar (mirador_cerro, de Gemini, #138), en lo más alto de su polígono (el relieve de los sectores),
+     mirando hacia donde baja la ladera; si en la cima no hay una vía cerca, en el mismo cerro, lo más cerca de la cima que se pueda. El Nutibara ya tiene el Pueblito Paisa; Las Palmas, la Gran Ventana del Valle y el Segundo
+     Mirador del acto 1;
+   - los miradores de los barrios (mirador_valle), mirando hacia donde baja la ladera;
+   - los skateparks, con la losa a ras del suelo (el modelo de la 4 Sur se hizo para una ladera y lleva su zócalo);
+   - los campus de 1,5 ha o más (campus_universidad, de Gemini, #138), dentro de su polígono, con la entrada hacia la calle;
+   - los estadios abiertos (estadio_abierto), del tamaño del rectángulo que encierra su polígono, si cabe libre; si no, un poco
+     más pequeño. Si no cabe ni al 70 %, el informe dice cuántos edificios de los datos hay dentro de su polígono: casi siempre son
+     sus tribunas, y el estadio ya está. El Atanasio Girardot ya tiene su modelo; el velódromo y las pistas de BMX y de patinaje no son estadios.
+   Los nombres son descriptivos, sin marcas (la política de hitos-ampliacion-f3.json y la D‑6 de docs/PREGUNTAS-PENDIENTES.md): el
+   tipo y el barrio del sector («Mirador · Villatina»), salvo los cerros tutelares, que se llaman por su nombre; el del dato (que a
+   veces es el de un negocio o viene mal escrito) queda en «dato», como referencia.
+   La base va en la pieza (base_m). La de los miradores es el punto más bajo de su huella, para que nada quede flotando en la ladera.
+   El estadio, los campus y los skateparks se apoyan en lo más alto, con un zócalo de piedra por el lado bajo (zocalo_m), y antes
+   buscan cerca un sitio parejo (7‑dic). */
+const FIDELIDAD = join(RAIZ, 'mundo/valle/fidelidad/lugares.json');
+if (existsSync(FIDELIDAD)) {
+  const fid = leer(FIDELIDAD);
+  for (const m of mentores) ocupados.push({ centro: m.posicion, frente: [0, 1], ancho: 6, fondo: 6 });
+  /* la altura del terreno como la del juego (mundo.js, altura()): dos triángulos por celda, con la diagonal de (i+1, j) a (i, j+1) */
+  const altura = (x, z) => {
+    const s = sectores.get(idDe(x, z)); if (!s || !s.relieve?.alturas_m) return null;
+    const r = s.relieve, paso = (s.tamano_m || T) / Math.max(1, r.nx - 1), u = (x - s.origen[0]) / paso, v = (z - s.origen[1]) / paso;
+    const i = Math.max(0, Math.min(r.nx - 2, Math.floor(u))), j = Math.max(0, Math.min(r.nz - 2, Math.floor(v))), f = Math.min(1, Math.max(0, u - i)), g = Math.min(1, Math.max(0, v - j));
+    const h = r.alturas_m, k = j * r.nx + i, ha = h[k], hb = h[k + 1], hc = h[k + r.nx], hd = h[k + r.nx + 1];
+    return f + g <= 1 ? ha + (hb - ha) * f + (hc - ha) * g : hd + (hc - hd) * (1 - f) + (hb - hd) * (1 - g);
+  };
+  /* hacia dónde baja la ladera (en un radio de 30 m); en lo plano, hacia el sur */
+  const bajada = p => { const h0 = altura(...p) ?? 0; let mejor = [0, -1], caida = 0.5;
+    for (let a = 0; a < 16; a++) { const d = [Math.cos(a * Math.PI / 8), Math.sin(a * Math.PI / 8)], h = altura(p[0] + d[0] * 30, p[1] + d[1] * 30); if (h !== null && h0 - h > caida) { caida = h0 - h; mejor = d; } }
+    return mejor.map(r3); };
+  /* lo más alto dentro de un polígono, en una rejilla de 5 m */
+  const cima = pol => { const xs = pol.map(q => q[0]), zs = pol.map(q => q[1]); let m = null;
+    for (let x = Math.min(...xs); x <= Math.max(...xs); x += 5) for (let z = Math.min(...zs); z <= Math.max(...zs); z += 5) { if (!dentro([x, z], pol)) continue; const h = altura(x, z); if (h !== null && (!m || h > m.h)) m = { h, p: [x, z] }; }
+    return m ? m.p : null; };
+  /* la base: el punto más bajo de la huella (las cuatro esquinas y el centro) */
+  const baseDe = (c, F, ancho, fondo) => { const e = [F[1], -F[0]], hs = [];
+    for (const [a, b] of [[0, 0], [-1, -1], [1, -1], [1, 1], [-1, 1]]) { const h = altura(c[0] + e[0] * a * ancho / 2 + F[0] * b * fondo / 2, c[1] + e[1] * a * ancho / 2 + F[1] * b * fondo / 2); if (h !== null) hs.push(h); }
+    return hs.length ? Math.min(...hs) : null; };
+  /* (7‑dic) lo más bajo y lo más alto del suelo bajo toda la huella, en una rejilla de 8 m o menos con los bordes y las esquinas */
+  const nivelDe = (c, F, ancho, fondo) => { const e = [F[1], -F[0]], na = Math.max(2, Math.ceil(ancho / 8)), nf = Math.max(2, Math.ceil(fondo / 8)); let min = Infinity, max = -Infinity;
+    for (let i = 0; i <= na; i++) for (let j = 0; j <= nf; j++) { const a = i / na - 0.5, b = j / nf - 0.5, h = altura(c[0] + e[0] * a * ancho + F[0] * b * fondo, c[1] + e[1] * a * ancho + F[1] * b * fondo); if (h === null) return null; if (h < min) min = h; if (h > max) max = h; }
+    return { min, max }; };
+  /* el nombre descriptivo: el barrio del sector (o el de un vecino, si el del sector lleva el nombre de la institución) */
+  const MARCA = /universi|polit[eé]cnic|tecnol[oó]gic|\bSENA\b|\bITM\b|\bEIA\b|\bCES\b|colegio mayor|pascual bravo|ceip|minuto|lasall|adventista|bolivariana|eafit|luis amig|estadio|\bu\.\s*d\.|unidad deportiva|facultad|nacional/i;
+  const barrioDe = p => {
+    const [i, j] = idDe(...p).slice(1).split('_').map(Number);
+    for (const [di, dj] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) { const b = sectores.get('V' + (i + di) + '_' + (j + dj))?.barrio; if (b && !MARCA.test(b)) return b.replace(/^B\.\s*/, ''); }
+    return null;
+  };
+  /* cuántos edificios de los datos tienen su centro dentro de un polígono */
+  const edificiosDentro = pol => { const xs = pol.map(q => q[0]), zs = pol.map(q => q[1]), c = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...zs) + Math.max(...zs)) / 2];
+    return cercanos(rEdificios, c, Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)) / 2 + 160).filter(o => dentro(centroide(o.huella), pol)).length; };
+  /* el sitio libre más cercano dentro de un polígono (el campus queda en su lote, no en el del vecino) */
+  const libreDentro = (pol, p, u, ancho, fondo, radio, alAndén, desnivel = null, parejo = Infinity) => { const cand = [];
+    for (let dx = -radio; dx <= radio; dx += 2) for (let dz = -radio; dz <= radio; dz += 2) { const d = Math.hypot(dx, dz), c = [p[0] + dx, p[1] + dz]; if (d <= radio && dentro(c, pol)) cand.push([d, c]); }
+    cand.sort((a, b) => a[0] - b[0]);
+    return elegir(cand, alAndén, u, ancho, fondo, desnivel, parejo); };
+  let nFid = 0;
+  const cita = f => f ? f.dataset + ' ' + f.release + ' · ' + f.origen + ' · ' + f.licencia + ' · ' + f.atribucion : 'datos abiertos';
+  /* «callado»: un intento que no es el último no escribe «sin sitio libre» en el informe. «reorientar»: el frente se vuelve a
+     calcular en el sitio hallado (el mirador que bajó de la cima mira hacia donde baja la ladera allí), si el modelo cabe así.
+     (7‑dic) «parejo»: vale el sitio más cercano donde el suelo bajo la huella no sube ni baja más de tantos metros; si no lo hay, el
+     más parejo. «zocalo»: la pieza se apoya
+     en lo más alto de su huella (no en lo más bajo, donde la ladera tapaba el estadio, que es bajo) y el juego le pone debajo un zócalo
+     de piedra hasta 30 cm bajo lo más bajo (zocalo_m, desde la base de la pieza hacia abajo) */
+  const poner = (l, modelo, nombre, desde, F, ancho, fondo, radio, hundir = 0, alAndén = 25, pol = null, { callado = false, reorientar = null, parejo = Infinity, zocalo = false } = {}) => {
+    const desnivel = Number.isFinite(parejo) ? c => { const n = nivelDe(c, F, ancho, fondo); return n ? n.max - n.min : Infinity; } : null;
+    const u = [-F[1], F[0]], sitio = pol ? libreDentro(pol, desde, u, ancho, fondo, radio, alAndén, desnivel, parejo) : cercaLibre(desde, u, ancho, fondo, radio, alAndén, desnivel, parejo);
+    if (!sitio) { if (!callado) informe.push('sin sitio libre: ' + l.nombre); return false; }
+    if (reorientar) { const F2 = reorientar(sitio.centro); if (libre(sitio.centro, [-F2[1], F2[0]], ancho, fondo)) F = F2; }
+    let base, bajo = 0;
+    if (zocalo) { const n = nivelDe(sitio.centro, F, ancho, fondo); if (n === null) { informe.push('sin relieve: ' + l.nombre); return false; } base = n.max + 0.05 - hundir; bajo = base - (n.min - 0.3); }
+    else { base = baseDe(sitio.centro, F, ancho, fondo); if (base === null) { informe.push('sin relieve: ' + l.nombre); return false; } base -= hundir; }
+    const p = { id: 'fidelidad_' + l.tipo + '_' + String(++nFid).padStart(2, '0'), modelo, nombre, sector: idDe(...sitio.centro), centro: sitio.centro.map(r1), frente: F, ancho: r1(ancho), fondo: r1(fondo), base_m: r1(base), ...(bajo >= 0.3 ? { zocalo_m: r1(bajo) } : {}), fuente: cita(fid.fuentes[l.fuente === 'landuse' ? 'landuse' : 'places']), dato: l.nombre_dato || l.nombre };
+    piezas.push(p); ocupados.push(p);
+    informe.push(nombre + ' → ' + modelo + (sitio.movido > 0 ? ', movido ' + Math.round(sitio.movido) + ' m al espacio libre' : '') + (p.zocalo_m ? ', zócalo de ' + p.zocalo_m + ' m' : ''));
+    return true;
+  };
+  const cuenta = {};
+  for (const l of fid.lugares) {
+    if (!sectores.has(idDe(l.x, l.z))) continue;   // el sector no está en el mundo
+    const antes = nFid;
+    if (l.tipo === 'mirador') {
+      if (/nutibara/i.test(l.nombre) || /las palmas/i.test(l.nombre)) continue;
+      const desde = (l.cerro_tutelar && l.poligono && cima(l.poligono)) || [l.x, l.z];
+      if (l.cerro_tutelar) {
+        /* en la cima, junto a una vía. Si no se puede, en el mismo cerro (dentro de su polígono, si lo trae), hasta 250 m de la cima
+           y a menos de 150 m de una vía o un sendero: El Volador, La Asomadera, El Picacho y Las Tres Cruces son parques o lomas
+           sin calle cerca de la cima. Y si tampoco, en la cima, aunque a ella se llegue caminando por el monte */
+        const nombre = 'Mirador del ' + l.nombre, F = bajada(desde);
+        poner(l, 'mirador_cerro', nombre, desde, F, 18, 18, 60, 0, 25, null, { callado: true })
+          || poner(l, 'mirador_cerro', nombre, desde, F, 18, 18, 250, 0, 150, l.poligono || null, { callado: true, reorientar: bajada })
+          || poner(l, 'mirador_cerro', nombre, desde, F, 18, 18, 60, 0, Infinity);
+      }
+      else { const barrio = barrioDe(desde); poner(l, 'mirador_valle', 'Mirador' + (barrio ? ' · ' + barrio : ''), desde, bajada(desde), 16, 9, 60); }
+    } else if (l.tipo === 'skatepark') {
+      /* el de la 4 Sur ya está (la pieza del acto 2, en principal.js; los datos lo ponen unos 480 m al sur, bajo el puente: se
+         anotó en las preguntas pendientes), y un patinódromo es una pista de patinaje, no un skatepark */
+      if (/cuatro sur|4 sur/i.test(l.nombre) || /patin[oó]dromo/i.test(l.nombre)) continue;
+      const u = ejeCalle([l.x, l.z]);
+      const barrio = barrioDe([l.x, l.z]);
+      /* (7‑dic) en lo parejo, si lo hay cerca: el skatepark trae su propio zócalo, de 2 m bajo la losa */
+      poner(l, 'skatepark_4sur', 'Skatepark' + (barrio ? ' · ' + barrio : ''), [l.x, l.z], [-u[1], u[0]].map(r3), 28, 20, 60, 1.8, 25, null, { parejo: 3, zocalo: true });
+    } else if (l.tipo === 'universidad') {
+      if (!l.poligono || (l.area_m2 || 0) < 15000) continue;
+      const R = rectangulo(l.poligono), { frente } = frenteHacia(R.centro, R.v), barrio = barrioDe(R.centro);
+      poner(l, 'campus_universidad', 'Campus universitario' + (barrio ? ' · ' + barrio : ''), R.centro, frente.map(r3), 48, 32, 160, 0, 40, l.poligono, { parejo: 6, zocalo: true });
+    } else if (l.tipo === 'estadio') {
+      if (!l.poligono || /atanasio/i.test(l.nombre) || /vel[oó]dromo|bmx|patinaje/i.test(l.nombre)) continue;
+      const R = rectangulo(l.poligono), { frente } = frenteHacia(R.centro, R.v), barrio = barrioDe(R.centro), nombre = 'Estadio' + (barrio ? ' · ' + barrio : '');
+      /* del tamaño real si cabe libre (las tribunas de algunos están en los datos como edificios); si no, un poco más pequeño */
+      let puesto = false;
+      for (const k of [1, 0.85, 0.7]) if ((puesto = poner(l, 'estadio_abierto', nombre, R.centro, frente.map(r3), Math.max(90, R.w * k), Math.max(64, R.d * k), 30, 0, 60, null, { callado: true, parejo: 6, zocalo: true }))) break;
+      if (!puesto) informe.push('sin sitio libre: ' + l.nombre + ' (' + edificiosDentro(l.poligono) + ' edificios de los datos dentro de su polígono)');
+    }
+    if (nFid > antes) cuenta[l.tipo] = (cuenta[l.tipo] || 0) + 1;
+  }
+  informe.push(nFid + ' piezas de la fidelidad (de ' + fid.lugares.length + ' lugares): ' + Object.entries(cuenta).map(([k, v]) => v + ' ' + k).join(', '));
 }
 
 const salida = {

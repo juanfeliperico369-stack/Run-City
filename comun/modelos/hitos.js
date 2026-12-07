@@ -5,7 +5,7 @@
    Cada uno se arma centrado en el origen: «ancho» va a lo largo de x, «fondo» a lo largo de z, y el frente mira a −z.
    Sin letreros con texto ajeno: lo único que se lee es EMSAY, la editorial del juego. */
 import { Malla } from './malla.js';
-import { atanasio, inteligenteRio } from './hitos-valle.js';
+import { atanasio, inteligenteRio, estadioAbierto } from './hitos-valle.js';
 import { vehiculo, C } from './vehiculos.js';
 
 const { DK, GR, WH } = C;
@@ -557,6 +557,8 @@ export const HITOS = {
      (variante histórica) y el Edificio Inteligente del Río */
   estadio_atanasio: (ancho, fondo) => atanasio(ancho, fondo),
   inteligente_rio: (ancho, fondo) => inteligenteRio(ancho, fondo),
+  /* 6‑dic (Claude A): el estadio abierto de municipio o de barrio, a escala real, para la fidelidad del valle (herramientas/hitos-valle.mjs) */
+  estadio_abierto: (ancho, fondo) => estadioAbierto(ancho, fondo),
 
   /* ---- Fase 4 · Guatapé y la Piedra del Peñol (R13, cero marcas ajenas) ---- */
   piedra_penol(ancho = 128, fondo = 104) {

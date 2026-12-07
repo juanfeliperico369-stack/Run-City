@@ -3337,6 +3337,751 @@
    ],
    "ancho": 34,
    "fondo": 38
+  },
+  {
+   "id": "fidelidad_estadio_01",
+   "modelo": "estadio_abierto",
+   "nombre": "Estadio · Niquía",
+   "sector": "V68_141",
+   "centro": [
+    17035.7,
+    35355.5
+   ],
+   "frente": [
+    -1,
+    0.005
+   ],
+   "ancho": 152.6,
+   "fondo": 109.1,
+   "base_m": 1427.7,
+   "zocalo_m": 16.6,
+   "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
+   "dato": "Tulio Ospina"
+  },
+  {
+   "id": "fidelidad_mirador_02",
+   "modelo": "mirador_cerro",
+   "nombre": "Mirador del Cerro de La Virgen",
+   "sector": "V164_186",
+   "centro": [
+    41162.7,
+    46689.2
+   ],
+   "frente": [
+    0,
+    1
+   ],
+   "ancho": 18,
+   "fondo": 18,
+   "base_m": 1332.3,
+   "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
+   "dato": "Cerro de La Virgen"
+  },
+  {
+   "id": "fidelidad_mirador_03",
+   "modelo": "mirador_cerro",
+   "nombre": "Mirador del Cerro de las Tres Cruces",
+   "sector": "V41_92",
+   "centro": [
+    10358.9,
+    23166.3
+   ],
+   "frente": [
+    0.707,
+    0.707
+   ],
+   "ancho": 18,
+   "fondo": 18,
+   "base_m": 1546.1,
+   "fuente": "Overture Maps · places/place 2026-10-21.0 · Overture Places · CDLA Permissive 2.0 · Overture Maps Foundation",
+   "dato": "El Morro De Las Tres Cruces"
+  },
+  {
+   "id": "fidelidad_mirador_04",
+   "modelo": "mirador_cerro",
+   "nombre": "Mirador del Cerro El Picacho",
+   "sector": "V49_127",
+   "centro": [
+    12386.6,
+    31908
+   ],
+   "frente": [
+    0.383,
+    -0.924
+   ],
+   "ancho": 18,
+   "fondo": 18,
+   "base_m": 2039.3,
+   "fuente": "Overture Maps · places/place 2026-10-21.0 · Overture Places · CDLA Permissive 2.0 · Overture Maps Foundation",
+   "dato": "Cerro El Picacho"
+  },
+  {
+   "id": "fidelidad_mirador_05",
+   "modelo": "mirador_cerro",
+   "nombre": "Mirador del Cerro El Volador",
+   "sector": "V51_111",
+   "centro": [
+    12828.1,
+    27861.6
+   ],
+   "frente": [
+    -0.707,
+    0.707
+   ],
+   "ancho": 18,
+   "fondo": 18,
+   "base_m": 1589.5,
+   "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
+   "dato": "Cerro el Volador"
+  },
+  {
+   "id": "fidelidad_mirador_06",
+   "modelo": "mirador_cerro",
+   "nombre": "Mirador del Cerro La Asomadera",
+   "sector": "V60_98",
+   "centro": [
+    15049.2,
+    24589.2
+   ],
+   "frente": [
+    0.924,
+    -0.383
+   ],
+   "ancho": 18,
+   "fondo": 18,
+   "base_m": 1613.3,
+   "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
+   "dato": "La Asomadera"
+  },
+  {
+   "id": "fidelidad_mirador_07",
+   "modelo": "mirador_cerro",
+   "nombre": "Mirador del Cerro Pan de Azúcar",
+   "sector": "V72_102",
+   "centro": [
+    18225.2,
+    25667.9
+   ],
+   "frente": [
+    -0.707,
+    -0.707
+   ],
+   "ancho": 18,
+   "fondo": 18,
+   "base_m": 2113.9,
+   "fuente": "Overture Maps · places/place 2026-10-21.0 · Overture Places · CDLA Permissive 2.0 · Overture Maps Foundation",
+   "dato": "Cerro Pan de Azúcar"
+  },
+  {
+   "id": "fidelidad_mirador_08",
+   "modelo": "mirador_valle",
+   "nombre": "Mirador · Caldas",
+   "sector": "V31_35",
+   "centro": [
+    7811.3,
+    8833.1
+   ],
+   "frente": [
+    0.383,
+    -0.924
+   ],
+   "ancho": 16,
+   "fondo": 9,
+   "base_m": 1760.9,
+   "fuente": "Overture Maps · places/place 2026-10-21.0 · Overture Places · CDLA Permissive 2.0 · Overture Maps Foundation",
+   "dato": "Mirador Angelopolis"
+  },
+  {
+   "id": "fidelidad_mirador_09",
+   "modelo": "mirador_valle",
+   "nombre": "Mirador · La Salle",
+   "sector": "V65_118",
+   "centro": [
+    16266,
+    29746.6
+   ],
+   "frente": [
+    -0.707,
+    0.707
+   ],
+   "ancho": 16,
+   "fondo": 9,
+   "base_m": 1603.4,
+   "fuente": "Overture Maps · places/place 2026-10-21.0 · Overture Places · CDLA Permissive 2.0 · Overture Maps Foundation",
+   "dato": "Mirador Berlin"
+  },
+  {
+   "id": "fidelidad_mirador_10",
+   "modelo": "mirador_valle",
+   "nombre": "Mirador · Las Antillas",
+   "sector": "V49_61",
+   "centro": [
+    12397.6,
+    15283.8
+   ],
+   "frente": [
+    -0.383,
+    0.924
+   ],
+   "ancho": 16,
+   "fondo": 9,
+   "base_m": 1725.6,
+   "fuente": "Overture Maps · places/place 2026-10-21.0 · Overture Places · CDLA Permissive 2.0 · Overture Maps Foundation",
+   "dato": "Mirador De Las Antillas"
+  },
+  {
+   "id": "fidelidad_mirador_11",
+   "modelo": "mirador_valle",
+   "nombre": "Mirador · Santa Inés",
+   "sector": "V66_114",
+   "centro": [
+    16690.2,
+    28724
+   ],
+   "frente": [
+    -0.924,
+    0.383
+   ],
+   "ancho": 16,
+   "fondo": 9,
+   "base_m": 1672.6,
+   "fuente": "Overture Maps · places/place 2026-10-21.0 · Overture Places · CDLA Permissive 2.0 · Overture Maps Foundation",
+   "dato": "Mirador De San Blas,manrique"
+  },
+  {
+   "id": "fidelidad_mirador_12",
+   "modelo": "mirador_valle",
+   "nombre": "Mirador · Mesa",
+   "sector": "V60_143",
+   "centro": [
+    15188.2,
+    35763.8
+   ],
+   "frente": [
+    0.924,
+    0.383
+   ],
+   "ancho": 16,
+   "fondo": 9,
+   "base_m": 1482.2,
+   "fuente": "Overture Maps · places/place 2026-10-21.0 · Overture Places · CDLA Permissive 2.0 · Overture Maps Foundation",
+   "dato": "Mirador La China"
+  },
+  {
+   "id": "fidelidad_mirador_13",
+   "modelo": "mirador_valle",
+   "nombre": "Mirador · Altos de Niquía",
+   "sector": "V62_146",
+   "centro": [
+    15626.5,
+    36744.7
+   ],
+   "frente": [
+    0,
+    -1
+   ],
+   "ancho": 16,
+   "fondo": 9,
+   "base_m": 1507.2,
+   "fuente": "Overture Maps · places/place 2026-10-21.0 · Overture Places · CDLA Permissive 2.0 · Overture Maps Foundation",
+   "dato": "Parque Del Mirador Bello"
+  },
+  {
+   "id": "fidelidad_skatepark_14",
+   "modelo": "skatepark_4sur",
+   "nombre": "Skatepark · Villa Carlota",
+   "sector": "V56_91",
+   "centro": [
+    14023.7,
+    22850.1
+   ],
+   "frente": [
+    -0.092,
+    -0.996
+   ],
+   "ancho": 28,
+   "fondo": 20,
+   "base_m": 1487.1,
+   "fuente": "Overture Maps · places/place 2026-10-21.0 · Overture Places · CDLA Permissive 2.0 · Overture Maps Foundation",
+   "dato": "Bowl Ciudad Del Río"
+  },
+  {
+   "id": "fidelidad_skatepark_15",
+   "modelo": "skatepark_4sur",
+   "nombre": "Skatepark · Centro",
+   "sector": "V40_69",
+   "centro": [
+    10059.2,
+    17400.6
+   ],
+   "frente": [
+    -0.903,
+    -0.43
+   ],
+   "ancho": 28,
+   "fondo": 20,
+   "base_m": 1562.5,
+   "fuente": "Overture Maps · places/place 2026-10-21.0 · Overture Places · CDLA Permissive 2.0 · Overture Maps Foundation",
+   "dato": "Paque Itagüí"
+  },
+  {
+   "id": "fidelidad_skatepark_16",
+   "modelo": "skatepark_4sur",
+   "nombre": "Skatepark · Las Esmeraldas",
+   "sector": "V63_116",
+   "centro": [
+    15762.8,
+    29118.4
+   ],
+   "frente": [
+    -0.985,
+    0.175
+   ],
+   "ancho": 28,
+   "fondo": 20,
+   "base_m": 1532.4,
+   "zocalo_m": 4.4,
+   "fuente": "Overture Maps · places/place 2026-10-21.0 · Overture Places · CDLA Permissive 2.0 · Overture Maps Foundation",
+   "dato": "Skate Park La Piñuela"
+  },
+  {
+   "id": "fidelidad_skatepark_17",
+   "modelo": "skatepark_4sur",
+   "nombre": "Skatepark · Castilla",
+   "sector": "V57_120",
+   "centro": [
+    14386.5,
+    30214.9
+   ],
+   "frente": [
+    -0.194,
+    0.981
+   ],
+   "ancho": 28,
+   "fondo": 20,
+   "base_m": 1495.3,
+   "zocalo_m": 1.5,
+   "fuente": "Overture Maps · places/place 2026-10-21.0 · Overture Places · CDLA Permissive 2.0 · Overture Maps Foundation",
+   "dato": "Skatepark de la 65"
+  },
+  {
+   "id": "fidelidad_skatepark_18",
+   "modelo": "skatepark_4sur",
+   "nombre": "Skatepark · Niquía",
+   "sector": "V68_141",
+   "centro": [
+    17066.2,
+    35487.1
+   ],
+   "frente": [
+    1,
+    -0.001
+   ],
+   "ancho": 28,
+   "fondo": 20,
+   "base_m": 1426,
+   "zocalo_m": 0.9,
+   "fuente": "Overture Maps · places/place 2026-10-21.0 · Overture Places · CDLA Permissive 2.0 · Overture Maps Foundation",
+   "dato": "Skatepark de Niquia"
+  },
+  {
+   "id": "fidelidad_skatepark_19",
+   "modelo": "skatepark_4sur",
+   "nombre": "Skatepark · Florida Nueva",
+   "sector": "V49_105",
+   "centro": [
+    12341.1,
+    26472.4
+   ],
+   "frente": [
+    0.843,
+    -0.538
+   ],
+   "ancho": 28,
+   "fondo": 20,
+   "base_m": 1483.3,
+   "fuente": "Overture Maps · places/place 2026-10-21.0 · Overture Places · CDLA Permissive 2.0 · Overture Maps Foundation",
+   "dato": "Skatepark Estadio"
+  },
+  {
+   "id": "fidelidad_skatepark_20",
+   "modelo": "skatepark_4sur",
+   "nombre": "Skatepark · El Poblado",
+   "sector": "V57_85",
+   "centro": [
+    14404.9,
+    21470.8
+   ],
+   "frente": [
+    -0.93,
+    0.368
+   ],
+   "ancho": 28,
+   "fondo": 20,
+   "base_m": 1538,
+   "zocalo_m": 2.2,
+   "fuente": "Overture Maps · places/place 2026-10-21.0 · Overture Places · CDLA Permissive 2.0 · Overture Maps Foundation",
+   "dato": "Skatepark Medellin Contemporary"
+  },
+  {
+   "id": "fidelidad_universidad_21",
+   "modelo": "campus_universidad",
+   "nombre": "Campus universitario · La Castellana",
+   "sector": "V40_99",
+   "centro": [
+    10014.6,
+    24977.2
+   ],
+   "frente": [
+    0.99,
+    -0.141
+   ],
+   "ancho": 48,
+   "fondo": 32,
+   "base_m": 1562.4,
+   "zocalo_m": 6.3,
+   "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
+   "dato": "Corporación Universitaria Adventista de Colombia"
+  },
+  {
+   "id": "fidelidad_universidad_22",
+   "modelo": "campus_universidad",
+   "nombre": "Campus universitario · Playón de Los Comuneros",
+   "sector": "V64_131",
+   "centro": [
+    16007.7,
+    32792.2
+   ],
+   "frente": [
+    0.791,
+    -0.612
+   ],
+   "ancho": 48,
+   "fondo": 32,
+   "base_m": 1446.7,
+   "zocalo_m": 6.3,
+   "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
+   "dato": "Corporación Universitaria Minuto de Dios"
+  },
+  {
+   "id": "fidelidad_universidad_23",
+   "modelo": "campus_universidad",
+   "nombre": "Campus universitario · Envigado · zona rural",
+   "sector": "V80_62",
+   "centro": [
+    20193.8,
+    15730.7
+   ],
+   "frente": [
+    0.004,
+    1
+   ],
+   "ancho": 48,
+   "fondo": 32,
+   "base_m": 2553.6,
+   "zocalo_m": 5.2,
+   "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
+   "dato": "Escuela de Ingeniería de Antioquia"
+  },
+  {
+   "id": "fidelidad_universidad_24",
+   "modelo": "campus_universidad",
+   "nombre": "Campus universitario · Villa Flora",
+   "sector": "V48_115",
+   "centro": [
+    12167.7,
+    28830.3
+   ],
+   "frente": [
+    0.199,
+    -0.98
+   ],
+   "ancho": 48,
+   "fondo": 32,
+   "base_m": 1554.4,
+   "zocalo_m": 7.6,
+   "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
+   "dato": "Facultad de Minas - Universidad Nacional de Colombia"
+  },
+  {
+   "id": "fidelidad_universidad_25",
+   "modelo": "campus_universidad",
+   "nombre": "Campus universitario · San Germán",
+   "sector": "V48_114",
+   "centro": [
+    12004.2,
+    28515.6
+   ],
+   "frente": [
+    0.332,
+    0.943
+   ],
+   "ancho": 48,
+   "fondo": 32,
+   "base_m": 1532.5,
+   "zocalo_m": 10.5,
+   "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
+   "dato": "Institución Universitaria Colegio Mayor de Antioquia"
+  },
+  {
+   "id": "fidelidad_universidad_26",
+   "modelo": "campus_universidad",
+   "nombre": "Campus universitario · San Jose",
+   "sector": "V52_64",
+   "centro": [
+    13220,
+    16014.6
+   ],
+   "frente": [
+    0.949,
+    0.315
+   ],
+   "ancho": 48,
+   "fondo": 32,
+   "base_m": 1615.8,
+   "zocalo_m": 5.9,
+   "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
+   "dato": "Institución Universitaria de Envigado"
+  },
+  {
+   "id": "fidelidad_universidad_27",
+   "modelo": "campus_universidad",
+   "nombre": "Campus universitario · Sucre",
+   "sector": "V65_102",
+   "centro": [
+    16487.1,
+    25510.8
+   ],
+   "frente": [
+    0.195,
+    0.981
+   ],
+   "ancho": 48,
+   "fondo": 32,
+   "base_m": 1578.9,
+   "zocalo_m": 6.1,
+   "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
+   "dato": "Institución Universitaria ITM - Campus Fraternidad"
+  },
+  {
+   "id": "fidelidad_universidad_28",
+   "modelo": "campus_universidad",
+   "nombre": "Campus universitario · Patio Bonito",
+   "sector": "V54_86",
+   "centro": [
+    13555.4,
+    21614.3
+   ],
+   "frente": [
+    -0.995,
+    0.103
+   ],
+   "ancho": 48,
+   "fondo": 32,
+   "base_m": 1494.4,
+   "zocalo_m": 3,
+   "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
+   "dato": "Politécnico Jaime Isaza Cadavid"
+  },
+  {
+   "id": "fidelidad_universidad_29",
+   "modelo": "campus_universidad",
+   "nombre": "Campus universitario · Tejelo",
+   "sector": "V57_126",
+   "centro": [
+    14498,
+    31738.6
+   ],
+   "frente": [
+    -0.963,
+    0.269
+   ],
+   "ancho": 48,
+   "fondo": 32,
+   "base_m": 1596.6,
+   "zocalo_m": 4.8,
+   "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
+   "dato": "SENA (Complejo Norte)"
+  },
+  {
+   "id": "fidelidad_universidad_30",
+   "modelo": "campus_universidad",
+   "nombre": "Campus universitario · Terranova",
+   "sector": "V41_73",
+   "centro": [
+    10385.5,
+    18343
+   ],
+   "frente": [
+    -0.124,
+    0.992
+   ],
+   "ancho": 48,
+   "fondo": 32,
+   "base_m": 1605.8,
+   "zocalo_m": 3.2,
+   "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
+   "dato": "SENA Calatrava"
+  },
+  {
+   "id": "fidelidad_universidad_31",
+   "modelo": "campus_universidad",
+   "nombre": "Campus universitario · San Benito",
+   "sector": "V55_106",
+   "centro": [
+    13790.5,
+    26603.4
+   ],
+   "frente": [
+    0.874,
+    -0.487
+   ],
+   "ancho": 48,
+   "fondo": 32,
+   "base_m": 1471.5,
+   "zocalo_m": 2.1,
+   "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
+   "dato": "SENA Seccional Antioquia"
+  },
+  {
+   "id": "fidelidad_universidad_32",
+   "modelo": "campus_universidad",
+   "nombre": "Campus universitario · Altamira",
+   "sector": "V51_116",
+   "centro": [
+    12925,
+    29230.9
+   ],
+   "frente": [
+    -0.725,
+    0.689
+   ],
+   "ancho": 48,
+   "fondo": 32,
+   "base_m": 1568.9,
+   "zocalo_m": 4.6,
+   "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
+   "dato": "Tecnológico de Antioquia"
+  },
+  {
+   "id": "fidelidad_universidad_33",
+   "modelo": "campus_universidad",
+   "nombre": "Campus universitario · Vereda La Aguacatala",
+   "sector": "V26_37",
+   "centro": [
+    6713.7,
+    9448.5
+   ],
+   "frente": [
+    0.472,
+    0.881
+   ],
+   "ancho": 48,
+   "fondo": 32,
+   "base_m": 1790.6,
+   "zocalo_m": 6.2,
+   "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
+   "dato": "Unilasallista Corporación Universitaria"
+  },
+  {
+   "id": "fidelidad_universidad_34",
+   "modelo": "campus_universidad",
+   "nombre": "Campus universitario · Carlos E. Restrepo",
+   "sector": "V51_108",
+   "centro": [
+    12897.3,
+    27083.2
+   ],
+   "frente": [
+    0.832,
+    -0.554
+   ],
+   "ancho": 48,
+   "fondo": 32,
+   "base_m": 1473.6,
+   "zocalo_m": 6.3,
+   "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
+   "dato": "Universidad Católica Luis amigo"
+  },
+  {
+   "id": "fidelidad_universidad_35",
+   "modelo": "campus_universidad",
+   "nombre": "Campus universitario · Aguas Frias",
+   "sector": "V38_95",
+   "centro": [
+    9689.4,
+    23761.8
+   ],
+   "frente": [
+    -0.3,
+    0.954
+   ],
+   "ancho": 48,
+   "fondo": 32,
+   "base_m": 1568,
+   "zocalo_m": 2,
+   "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
+   "dato": "Universidad de Medellín"
+  },
+  {
+   "id": "fidelidad_universidad_36",
+   "modelo": "campus_universidad",
+   "nombre": "Campus universitario · La Aguacatala",
+   "sector": "V54_81",
+   "centro": [
+    13500.1,
+    20452
+   ],
+   "frente": [
+    -0.979,
+    0.203
+   ],
+   "ancho": 48,
+   "fondo": 32,
+   "base_m": 1511.7,
+   "zocalo_m": 5.3,
+   "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
+   "dato": "Universidad EAFIT"
+  },
+  {
+   "id": "fidelidad_universidad_37",
+   "modelo": "campus_universidad",
+   "nombre": "Campus universitario · Cerro El Volador",
+   "sector": "V53_109",
+   "centro": [
+    13454.3,
+    27470
+   ],
+   "frente": [
+    -1,
+    -0.027
+   ],
+   "ancho": 48,
+   "fondo": 32,
+   "base_m": 1471.7,
+   "zocalo_m": 5.8,
+   "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
+   "dato": "Universidad Nacional de Colombia"
+  },
+  {
+   "id": "fidelidad_universidad_38",
+   "modelo": "campus_universidad",
+   "nombre": "Campus universitario · Laureles",
+   "sector": "V49_101",
+   "centro": [
+    12316.3,
+    25302.3
+   ],
+   "frente": [
+    -0.699,
+    0.715
+   ],
+   "ancho": 48,
+   "fondo": 32,
+   "base_m": 1488.8,
+   "zocalo_m": 6.3,
+   "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
+   "dato": "Universidad Pontificia Bolivariana"
   }
  ],
  "mentores": [
