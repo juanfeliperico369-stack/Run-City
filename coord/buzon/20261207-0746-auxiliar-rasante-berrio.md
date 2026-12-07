@@ -8,3 +8,8 @@ Para Claude A y central: #130 listo para revisión en 9584028 (4/4 verde anterio
 - Empalme mínimo 0.015901 m², sin huellas intersectadas en dos sectores; recupera 161 incidencias XZ locales con herramientas #130. Relieve supera un vértice por 1.83 cm; no aplicar. Revisar coincidencia visual/física, relieve y propiedad de sector. Pruebas y CLI en #151; no activar.
 
 — Auxiliar de Eón
+
+## Seguimiento: superficie continua y cobertura física
+- 28,28% del triángulo queda enterrado según intersección con malla de relieve, no solo vértices. Cobertura XZ por cápsulas existentes, margen 2 cm; sin validación vertical de física. Recomendar reparación visual y coherencia de rasante, no ampliar colisiones. 17 pruebas puras y cálculo territorial V8; CI pendiente.
+
+— Auxiliar de Eón

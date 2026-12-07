@@ -82,6 +82,75 @@ export function evaluarEmpalme(ss,a,b,nodos,nodo){
   // pero no para aprobar cobertura completa de cualquier triángulo.
   return {...e,objetos,terreno,margenMinimo,estado:objetos.length||margenMinimo<0?'requiere_corregir_superficie':'candidato_pendiente'};
 }
+// Intersección de polígonos convexos mediante semiplanos; las alturas
+// del terreno y del empalme son afines en cada pieza de intersección.
+const areaPol=p=>{
+  let a=0;for(let i=1;i<p.length-1;i++)a+=cruz(p[0],p[i],p[i+1]);
+  return Math.abs(a)/2;
+};
+function cortarSigno(p,f){
+  const out=[];
+  for(let j=0;j<p.length;j++){
+    const u=p[j],v=p[(j+1)%p.length],du=f(u),dv=f(v);
+    if(du>=0)out.push(u);
+    if((du>=0)!==(dv>=0)){
+      const t=du/(du-dv);
+      out.push([u[0]+t*(v[0]-u[0]),u[1]+t*(v[1]-u[1])]);
+    }
+  }
+  return out;
+}
+function cortarConvexo(p,tri){
+  let out=p;const sign=Math.sign(cruz(...tri));
+  for(let i=0;i<3;i++)out=cortarSigno(out,q=>sign*cruz(tri[i],tri[(i+1)%3],q));
+  return out;
+}
+function planoY(p,tri,h){
+  const den=cruz(...tri),u=cruz(tri[0],p,tri[2])/den,v=cruz(tri[0],tri[1],p)/den;
+  return h[0]+u*(h[1]-h[0])+v*(h[2]-h[0]);
+}
+export function medirTerrenoExacto(ss,e){
+  if(!e||e.vertices?.length!==3||e.alturas?.length!==3||!e.alturas.every(Number.isFinite)||!(areaPol(e.vertices)>1e-12))throw RangeError('Empalme degenerado');
+  let area=0,bajo=0,min=Infinity,max=-Infinity,piezas=0;
+  const detalles=[],xs=e.vertices.map(p=>p[0]),zs=e.vertices.map(p=>p[1]);
+  const [x0,x1,z0,z1]=[Math.min(...xs),Math.max(...xs),Math.min(...zs),Math.max(...zs)];
+  for(const s of ss){
+    const r=s.relieve,paso=s.tamano_m/(r.nx-1);
+    if(!(paso>0)||r.nx!==r.nz||r.alturas_m.length!==r.nx*r.nz)throw RangeError('Malla inválida');
+    for(let j=0;j<r.nz-1;j++)for(let i=0;i<r.nx-1;i++){
+      const x=s.origen[0]+i*paso,z=s.origen[1]+j*paso,k=j*r.nx+i;
+      if(x>x1||x+paso<x0||z>z1||z+paso<z0)continue;
+      const a=[x,z],b=[x+paso,z],c=[x,z+paso],d=[x+paso,z+paso],h=r.alturas_m;
+      for(const [t,y] of [[[a,b,c],[h[k],h[k+1],h[k+r.nx]]],[[b,d,c],[h[k+1],h[k+r.nx+1],h[k+r.nx]]]]){
+        if(!y.every(Number.isFinite))throw RangeError('Altura inválida');
+        const p=cortarConvexo(e.vertices,t),ar=areaPol(p);
+        if(ar<1e-12)continue;
+        area+=ar;piezas++;
+        const f=q=>planoY(q,e.vertices,e.alturas)-planoY(q,t,y),vals=p.map(f);
+        min=Math.min(min,...vals);max=Math.max(max,...vals);
+        const buried=areaPol(cortarSigno(p,q=>-f(q)));
+        // Un plano exactamente coincidente no se cuenta como enterrado.
+        const realBajo=Math.min(...vals)<0?buried:0;
+        bajo+=realBajo;
+        detalles.push({sector:s.id,i,j,area:ar,bajo:realBajo,min:Math.min(...vals),max:Math.max(...vals)});
+      }
+    }
+  }
+  const areaEsperada=areaPol(e.vertices),error=Math.abs(area-areaEsperada);
+  return {area,areaEsperada,error,coberturaCompleta:error<=Math.max(1e-10,areaEsperada*1e-7),bajo,fraccionBajo:bajo/areaEsperada,min:Number.isFinite(min)?min:null,max:Number.isFinite(max)?max:null,piezas,detalles};
+}
+// La cápsula usada por Mundo.superficie contiene el disco de cada
+// extremo. Todo el triángulo queda en ese disco si sus tres vértices
+// están dentro: convexidad, no muestreo. Solo cobertura XZ; no altura.
+export function coberturaExtremos(e,ts,nodo){
+  const p=e.vertices[0],dist=Math.max(...e.vertices.map(v=>Math.hypot(v[0]-p[0],v[1]-p[1])));
+  return ts.map(t=>{
+    const q=t.desde===nodo?t.puntos[0]:t.hasta===nodo?t.puntos.at(-1):null;
+    if(!q||q[0]!==p[0]||q[1]!==p[1]||t.nivel!==0||t.red!=='vial'||!Number.isFinite(t.ancho_m)||t.ancho_m<=0)throw RangeError('Corredor incompatible');
+    const radio=t.ancho_m/2;
+    return {id:t.id,radio,margen:radio-dist,cubreXZ:radio>=dist};
+  });
+}
 export function diagnosticar(ss){
   const nodos=new Map(ss.flatMap(s=>s.nodos.map(n=>[n.id,n]))),ts=ss.flatMap(s=>s.tramos);
   const a=ts.find(t=>t.id==='v2juzb83ly'),b=ts.find(t=>t.id==='v2jzzkt20r');
@@ -90,7 +159,9 @@ export function diagnosticar(ss){
   const radio=Math.max(a.calzada_m,b.calzada_m)/2+.6,p=n.posicion;
   const poly=Array.from({length:14},(_,i)=>[p[0]+radio*Math.cos(i*2*Math.PI/14),p[1]+radio*Math.sin(i*2*Math.PI/14)]);
   const edificios=ss.flatMap(s=>s.objetos.filter(o=>o.uso==='edificio'&&o.huella?.length>=3&&intersectan(poly,o.huella)).map(o=>({id:o.id,base:o.base_m,altura:o.altura_m,sector:s.id})));
-  return {nodo:n.id,radio,empalme:evaluarEmpalme(ss,a,b,nodos,n.id),rasantes:[rasante(a,nodos,n.id,radio),rasante(b,nodos,n.id,radio)],edificios,estado:edificios.length?'descartar_disco_plano':'pendiente_revision_3d'};
+  const empalme=evaluarEmpalme(ss,a,b,nodos,n.id);
+  const comparacion=empalme.vertices?{terreno:medirTerrenoExacto(ss,empalme),fisicaXZ:coberturaExtremos(empalme,[a,b],n.id)}:null;
+  return {nodo:n.id,radio,empalme,comparacion,rasantes:[rasante(a,nodos,n.id,radio),rasante(b,nodos,n.id,radio)],edificios,estado:edificios.length?'descartar_disco_plano':'pendiente_revision_3d'};
 }
 export function pruebas(){
   const ok=(v,m)=>{if(!v)throw Error(m)};
@@ -114,7 +185,19 @@ export function pruebas(){
   const s={origen:[0,0],tamano_m:10,relieve:{nx:2,nz:2,alturas_m:[0,10,20,40]}};
   ok(Math.abs(alturaRelieve(s,2,3)-8)<1e-9,'Relieve triángulo inferior');
   ok(Math.abs(alturaRelieve(s,8,8)-30)<1e-9,'Relieve triángulo superior');
-  return 11;
+  const sueloPlano={origen:[0,0],tamano_m:10,relieve:{nx:2,nz:2,alturas_m:[0,0,0,0]}};
+  const tr={vertices:[[1,1],[3,1],[1,3]],alturas:[-1,1,1]};
+  const m=medirTerrenoExacto([sueloPlano],tr);
+  ok(m.coberturaCompleta&&Math.abs(m.area-2)<1e-9,'Cobertura de triángulo');
+  ok(Math.abs(m.bajo-.5)<1e-9&&Math.abs(m.min+1)<1e-9&&Math.abs(m.max-1)<1e-9,'Área enterrada exacta');
+  const multi=medirTerrenoExacto([sueloPlano],{vertices:[[2,2],[9,2],[2,9]],alturas:[1,1,1]});
+  ok(multi.coberturaCompleta&&multi.piezas===2&&multi.bajo===0,'Cruce de diagonal');
+  ok(!medirTerrenoExacto([] ,tr).coberturaCompleta,'Sin sector no certifica');
+  const igual=medirTerrenoExacto([sueloPlano],{...tr,alturas:[0,0,0]});
+  ok(igual.bajo===0,'Coincidencia no enterrada');
+  const caps=coberturaExtremos(e,[{...a2,ancho_m:7.04},{...b2,ancho_m:6}],'n');
+  ok(caps[0].cubreXZ&&!caps[1].cubreXZ,'Cobertura por disco de extremo');
+  return 17;
 }
 function ejecutar(){
   const args=process.argv.slice(2);
@@ -126,7 +209,9 @@ function ejecutar(){
   if(test){
     const n=pruebas();
     if(r.empalme.estado!=='requiere_corregir_superficie'||r.empalme.objetos.length!==0||!(r.empalme.area>0&&r.empalme.area<.02)||!(r.empalme.margenMinimo<0))throw Error('Regresión territorial Berrío');
-    console.log('✓ '+n+' pruebas de rasante, empalme y relieve; regresión territorial Berrío');
+    const c=r.comparacion;
+    if(!c.terreno.coberturaCompleta||c.terreno.fraccionBajo<.28||c.terreno.fraccionBajo>.29||!c.fisicaXZ.every(x=>x.cubreXZ))throw Error('Regresión de superficie y física');
+    console.log('✓ '+n+' pruebas de rasante, empalme, relieve y cobertura física XZ; regresión territorial Berrío');
   }else console.log(JSON.stringify(r,null,2));
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))ejecutar();

@@ -23,3 +23,20 @@ Ensayo cruzado en V8 usando fuentes reales de #130 `95840282801f7a524299f151a791
 La interpolación triangular de `Mundo.altura` aplicada en los vértices (ambos sectores en el borde compartido) arroja margen mínimo -1.832 cm respecto al terreno. Por lo tanto, aunque el parche sea mínimo y no invada edificios en XZ, un extremo queda bajo el relieve. No se afirma cobertura de toda la superficie ni coincidencia de física y render; el terreno es un contraejemplo suficiente. La solución debe coordinar la rasante y el relieve existente, sin elevar arbitrariamente toda la calzada, y comprobar la malla, rejVia, obstáculos procedurales y propiedad del sector. No se aplica el parche ni se habilitan curvas.
 
 11 pruebas puras y cálculo territorial del código publicado ejecutados en V8; el comando `node herramientas/diagnosticar-rasante-berrio.mjs --pruebas` pasa a `pruebas/todo.mjs` y añade una regresión del contraejemplo territorial. Node/CI nueva pendientes. No se modifica motor ni mundo.
+
+## Intersección continua con el relieve y cobertura física en planta
+
+Se recorta el triángulo de empalme por los semiplanos de cada triángulo de relieve, usando la diagonal exacta del renderizador. En cada pieza, la diferencia de alturas es afín; extremos en vértices y área bajo el terreno por recorte con la línea de diferencia cero. La suma de áreas debe coincidir con el área del empalme dentro de tolerancia. No es muestreo de puntos ni se usan alturas bilineales. La aritmética es de coma flotante, no predicados exactos simbólicos.
+
+| Magnitud | Resultado |
+|---|---:|
+| Área cubierta | 0,0159006305 m² |
+| Área bajo terreno | 0,0044964857 m² |
+| Fracción enterrada | 28.2787 % |
+| Margen vertical mínimo | −0,018318872 m |
+| Margen vertical máximo | +0,097819799 m |
+| Piezas de relieve | 1 (V57_102, celda 15/24) |
+
+En `Mundo.superficie`, los segmentos viales usan distancia al segmento con proyección acotada al extremo y radio `rs=t.ancho_m/2` (no el ancho de calzada). Las dos vías del nodo tienen radio 3,52 m; los tres vértices del empalme están a ≤3,50 m del extremo compartido. Por convexidad de cada disco, todo el triángulo está dentro de ambos discos de extremo, con margen radial de 0,02 m. Es solo cobertura XZ geométrica, condicionada a que los segmentos estén cargados e indexados. La altura de física depende además del máximo terreno/vía y del umbral de 0,7 m del actor; no se afirma coincidencia de altura, ni ausencia de obstáculos. Por tanto no hay justificación aquí para ensanchar la cápsula física: primero resolver la visualización y coordinar la rasante. Un parche aislado elevado para sobresalir crearía una diferencia con las tapas originales; no se adopta. No cambiar datos del mapa, motor ni producción.
+
+17 pruebas puras (11 anteriores y 6 nuevas) y ejecución exacta territorial aprobadas en V8. La regresión territorial del comando --pruebas ahora comprueba cobertura y contraejemplo de enterramiento; ya estaba incorporada en pruebas/todo.mjs. CI del nuevo SHA pendiente. Próximo: auditar la superficie de apoyo efectiva y proponer empalme visual coherente, limitado y reversible.

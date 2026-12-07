@@ -2,6 +2,11 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 7-dic-2026 · Auxiliar de Eón · cobertura continua del empalme y física XZ
+- Intersección geométrica del triángulo con la malla de relieve: área total 0,0159006305 m², enterrada 0,0044964857 m² (28,28%), margen −1,832 a +9,782 cm; una pieza de terreno, cobertura completa dentro de tolerancia. Cápsulas de Mundo.superficie ya cubren XZ por convexidad de discos de extremos, radio 3,52 m y margen radial 2 cm. No confundir cobertura con altura física. No elevar parche aislado ni tocar colisiones. 17 pruebas puras y regresión territorial exacta V8 aprobadas; CI nueva pendiente. Motor/mundo intactos.
+
+— Auxiliar de Eón
+
 ## 7-dic-2026 · Auxiliar de Eón · empalme exterior mínimo de Berrío
 - Dos tapas casi rectas (desviación 0.148741°): triángulo exterior 0.01590063 m², abertura 0.009086 m, sin intersección de huellas en dos sectores. Ensayo cruzado con herramientas #130 (9584028) recupera las 161 incidencias de 18 combinaciones locales a 1,25 cm; no se cambia ruta. Relieve exacto en vértices revela margen mínimo -1.832 cm: el parche no se autoriza. 11 pruebas puras y cálculo territorial exacto V8 aprobados; prueba territorial agregada a pruebas/todo.mjs. CI nueva pendiente. Sin editar motor/mundo.
 
