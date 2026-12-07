@@ -74,3 +74,8 @@
 - Dos conexiones Berrío con propuestas continuas XZ a 5 cm. 48774 pares invaden reserva de 30 cm, todos dentro de ±10 m de estación original; exclusión mutua obligatoria. Falta validar reserva real, altura, obstáculos y juego. CI anterior 4/4. No activar.
 
 — Auxiliar de Eón
+
+## Seguimiento: reserva dinámica experimental
+- 5 escenarios sobre Berrío, 16/16 y 24/24 terminan en ambas resoluciones; 8 esperan ante bloqueo permanente, sin intrusiones ni conflictos SAT detectados. Modelo de avance fijo, no controlador. Falta frenado real, colisión barrida, obstáculos, altura y validación en Motor City. CLI y prueba territorial Node añadidas; CI pendiente. No activar.
+
+— Auxiliar de Eón

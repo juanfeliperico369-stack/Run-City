@@ -277,3 +277,19 @@ Se interpolan posición y derivadas primera y segunda de los splines candidatos 
 Se compararon todos los pares de poses con centros a ≤5,5 m en recorridos opuestos, excluyendo 12 m en extremos externos de cada ruta. SAT con reserva rectangular 30 cm: 388631 pares próximos, 48774 invasiones; máxima distancia de cualquiera de las dos estaciones al nodo entre esos pares 8,2223 m. Ninguna invasión detectada con alguna estación fuera de ±10 m del nodo. No es radio XZ ni longitud de arco; no prueba seguridad continua ni colisión temporal. Debe adquirirse reserva antes del conector y liberarse después del paso de la huella completa; comprobar bloqueos dinámicos. No se prueban altura, obstáculos, control temporal ni extremos externos.
 
 CLI `node herramientas/ensayar-conectores-curvas.mjs`. Cálculo exacto publicado ejecutado en V8 con datos reales, regresiones de continuidad C2, avance y contabilización de conflictos aprobadas. La primera regresión sintética usaba longitud 40 en una trayectoria de longitud distinta y fue corregida para usar la longitud real antes de publicar. CI anterior cffd052 4/4 verde; log juego 146306353338 confirma diagnóstico territorial Node. Node y CI de nuevo SHA pendientes. No se activa tráfico.
+
+## Arbitraje temporal experimental del nodo de Berrío
+
+Se precalculan las poses del conector cada ≤0,05 m de estación y se acumula longitud de cuerdas XZ como arco aproximado. Se interpola posición y rumbo (diferencia angular envuelta) en función de ese arco. Zona reservada: ±10 m de estación original, ampliada en 2,5 m de arco por cada extremo para el centro. Se admiten actores desde estación 12 m hasta estación final −12 m, separación longitudinal 6,4 m, huella de 4,4 × 1,9 m más reserva rectangular de 30 cm. Entrada en cola por llegada a línea de espera y desempate por ID; solo se concede al candidato con salida libre, sin bloqueo y sin dueño. Se conserva dueño durante bloqueo dentro de reserva y se libera al superar el límite. Se controla exclusión en cada paso y se comprueba SAT en todos los pares próximos, incluso del mismo sentido.
+
+Avance fijo 4 m/s con detenciones instantáneas, sin acelerar o frenar físicamente. Llegadas nominales cada 1 s por sentido, sujetas a espacio en el inicio. Bloqueos temporales [0,12), [20,32), [65,78) s; permanente [0,600) con horizonte 120 s. Cálculo equivalente en V8 con datos y funciones de `063ded77e96facc48ea0ab8bb810328a848a8761`.
+
+| Escenario | Paso (s) | Terminados | Tiempo último destino (s) | Espera máxima en línea hasta concesión (s) | Tiempo de retención (s) | Conflictos SAT / intrusiones |
+|---|---:|---:|---:|---:|---:|---|
+| Normal | 0,10 | 16/16 | 115,2 | 12,4 | 0 | 0 / 0 |
+| Normal | 0,05 | 16/16 | 114,8 | 12,35 | 0 | 0 / 0 |
+| Bloqueos temporales | 0,10 | 24/24 | 196,1 | 24,1 | 25 | 0 / 0 |
+| Bloqueos temporales | 0,05 | 24/24 | 195,5 | 24,05 | 25 | 0 / 0 |
+| Bloqueo permanente | 0,10 | 0/8 | no completado | no concedido | 0 | 0 / 0 |
+
+Máximo de ocupantes 1 en escenarios que avanzan, 0 en permanente. Orden de concesión idéntico al refinar en cada escenario finito. El tiempo de espera no incluye cola anterior a la línea ni solicitudes no concedidas; el bloqueo permanente conserva 8 activos. Recuentos SAT son pares por instante, no barridos ni accidentes observados. No se evalúan aceleración, frenado, prioridad semafórica real, obstáculos, altura, spawn externo, extremos ni tráfico general; no se garantiza ausencia de conflictos continuos. CLI `node herramientas/ensayar-reservas-curvas.mjs`, prueba territorial Node añadida a la suite. CI nueva pendiente. No se modifica Motor City ni el juego.

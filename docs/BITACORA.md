@@ -2,6 +2,11 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 6-dic-2026 · Auxiliar de Eón: arbitraje dinámico experimental de Berrío
+- Tabla de arco aproximado, reserva exclusiva con cola por llegada y salida libre; ±10 m estación más 2,5 m arco para huella. Cinco escenarios: 16/16 completan sin bloqueo y 24/24 con bloqueos temporales, en ambos pasos 0,1/0,05 s; 8 esperan con bloqueo permanente. Cero invasiones o conflictos SAT de reserva muestreados, máximo 1 ocupante. Avance fijo 4 m/s y paradas instantáneas, sin dinámica, no juego real. CLI y regresión territorial añadidas; cálculo equivalente ejecutado en V8 sobre geometría real. CI nueva pendiente. No activar ni modificar motor.
+
+— Auxiliar de Eón
+
 ## 6-dic-2026 · Auxiliar de Eón: conectores C2 y conflictos de nodo
 - Berrío: 200 recortes, 166 favorables iniciales. Propuestas 10/10 m y 2/2 m, giro 23,47°/29,72°, sin salidas ni retrocesos a 5 cm. 388631 pares próximos, 48774 invasiones de reserva rectangular; todas dentro de ±10 m de estación original de ambos recorridos. Exclusión mutua indispensable, no probada en motor.
 - CLI `herramientas/ensayar-conectores-curvas.mjs`, regresiones y ejecución exacta en V8 con sectores reales aprobadas. CI anterior cffd052 4/4 verde, log Node confirma diagnóstico territorial 7 nodos. CI nueva pendiente. No alterar motor ni activar tráfico.

@@ -221,3 +221,15 @@ const conflictosSint=medirConflictos(conector,conector,1);
 assert.ok(conflictosSint.conflicts>0&&conflictosSint.rows[0].fuera>0);
 for(const f of conflictosSint.rows)assert.equal(f.fuera+f.ambosDentro,conflictosSint.conflicts);
 console.log('✓ Conectores C2: continuidad, seguimiento y contabilización de conflictos');
+
+const cliReservas=fileURLToPath(new URL('../../herramientas/ensayar-reservas-curvas.mjs',import.meta.url));
+const corridaReservas=spawnSync(process.execPath,[cliReservas],{encoding:'utf8',timeout:120000,maxBuffer:1024*1024});
+assert.equal(corridaReservas.status,0,corridaReservas.error?.message||corridaReservas.stderr||'Falló ensayo de reservas');
+const rr=JSON.parse(corridaReservas.stdout).rows;
+assert.equal(rr.length,5);
+for(const r of rr){assert.equal(r.conflictos,0);assert.equal(r.intrusos,0);assert.ok(r.maxOcup<=1);}
+for(let i=0;i<4;i++){assert.equal(rr[i].terminados,rr[i].n*2);assert.equal(new Set(rr[i].orden).size,rr[i].n*2);}
+assert.ok(rr[2].retencion>0&&rr[3].retencion>0);
+assert.deepEqual(rr[0].orden,rr[1].orden);assert.deepEqual(rr[2].orden,rr[3].orden);
+assert.equal(rr[4].terminados,0);assert.equal(rr[4].activos,8);assert.equal(rr[4].orden.length,0);
+console.log('✓ Reservas curvas: 5 escenarios territoriales, exclusión mutua y bloqueo');
