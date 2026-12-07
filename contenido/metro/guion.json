@@ -112,5 +112,29 @@
     "personaje": "Rosalba",
     "texto": "¡Ya completó el álbum entero de miradores! Conoce el Valle de Aburrá desde el río, desde el aire y desde cada cerro tutelar.",
     "escena": "metro_miradores_album_completo"
+  },
+  {
+    "id": "metro_pc_01",
+    "personaje": "Rosalba",
+    "texto": "Hoy no va en la cabina: va en el Puesto de Control, donde se ve toda la red. A las cuatro y media salen los trenes del patio; despáchelos a su hora y deje que el enclavamiento haga lo suyo, que una aguja nunca se mueve con un tren encima.",
+    "escena": "metro_puesto_inicio"
+  },
+  {
+    "id": "metro_pc_02",
+    "personaje": "Rosalba",
+    "texto": "A las seis empieza la hora pico y salen los refuerzos. A las nueve y cuarto vuelven al patio: aguja en Desvío y señal abierta justo cuando sean los próximos en llegar, ni un tren antes.",
+    "escena": "metro_puesto_refuerzos"
+  },
+  {
+    "id": "metro_pc_03",
+    "personaje": "Rosalba",
+    "texto": "Seis horas de operación y la gente llegó a tiempo al trabajo y al colegio. Eso no sale en el periódico, pero así se cuida un valle.",
+    "escena": "metro_puesto_cierre"
+  },
+  {
+    "id": "metro_pc_04",
+    "personaje": "Rosalba",
+    "texto": "Con calma: tres trenes en servicio terminaron en el patio y el supervisor tomó el turno. Antes de abrir la señal hacia el patio, mire bien quién es el próximo en llegar.",
+    "escena": "metro_puesto_relevo"
   }
 ]

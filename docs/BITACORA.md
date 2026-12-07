@@ -2,6 +2,58 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 7-dic-2026 · sobre Run City 0.29.0 · Claude B: «todos los juegos completos y profesionales» · la Sala de Control de EnCicla y el Puesto de Control de El Metro (Run-City #126)
+- **El autor (7‑dic):** «Ahora sí necesito que todos los juegos queden completos y profesionales», y después «continúa». Tomé lo 🔴 de la matriz (`docs/RONDA-6DIC-NOCHE.md` § 2) que la ronda le había dado a Codex y que no llegó (aviso en `coord/buzon/20261207-0011-claude-b-completos-y-profesionales.md`).
+- **1. EnCicla 3D · la Sala de Control** (el «Monitoreo» del original), sobre el panel de Antigravity (`comun/ui/monitoreo-encicla.js`):
+  - la simulación es `juego/src/modos/sala-control.js`, un módulo puro: un día de 5:30 a 22:00 en 4 minutos, con 16 estaciones reales del valle (4 por zona). La gente sale de los barrios en la mañana y de los trabajos y las universidades en la tarde;
+  - las órdenes son las del panel: balance con 2 camiones, técnicos para las fallas y abrir las cerradas. La meta es el 75 % de servicio;
+  - la novedad del día (`contenido/encicla/novedades.json`, de Antigravity) cambia la demanda, una por día y la misma para todos;
+  - se abre desde «Arcade», con la ficha de Cata y la novedad. Al cerrar el día salen las hojas, el récord y «↻ Otro turno».
+- **2. El Metro 3D · el Puesto de Control** (el «Despacho» y «Un día de operación» del original), sobre el panel de Antigravity (`comun/ui/puesto-control-metro.js`):
+  - la simulación es `juego/src/modos/puesto-control.js`, un módulo puro. Es el turno de la mañana, de 4:30 a 10:30, en 6 minutos (cada segundo es un minuto). La A, la B y el tranvía tienen cada una su patio, su aguja y su señal;
+  - la flota sale a su hora, los refuerzos salen a las 6:00 y vuelven desde las 9:15, y dos trenes reportan una falla y se cambian por el de reserva;
+  - el enclavamiento es de verdad:
+    - la aguja no se mueve con un tren encima;
+    - despachar arma la ruta de salida;
+    - después de cada tren, la aguja vuelve sola a Recto;
+    - el ATP deja 2 minutos entre trenes;
+  - el error es la ruta equivocada, y a la tercera llega el relevo;
+  - la meta es el 90 % de puntualidad. Si falta un tren, la gente se acumula en los andenes y la línea se atrasa;
+  - se abre desde la portada (junto a la racha de bolsillo, para que la hoja no crezca) y desde la pausa. Rosalba lo cuenta antes y lo comenta al final, con 4 líneas nuevas en `contenido/metro/guion.json` (`metro_pc_01` a `_04`);
+  - **un arreglo:** un tren que caía justo en la aguja por redondeo no la tomaba, y el de la falla no entraba nunca al patio. Lo encontró el ajuste de dificultad y ahora lo cubre la prueba.
+- **3. El anfitrión común** (`juego/src/modos/oficios.js`): pone el panel 2D encima del valle, que queda inerte detrás y no se dibuja, para gastar menos batería. Además:
+  - pinta 4 veces por segundo y nunca con el dedo abajo;
+  - conserva el desplazamiento y el foco;
+  - Escape y P funcionan, y en el Puesto el 1, el 2 y el 3 cambian de línea;
+  - salir pide ✕ dos veces;
+  - respeta «Sin prisa».
+- **Al panel de Antigravity del Puesto** le añadí dos cosas, sin quitar nada:
+  - el botón de un tren que no está listo dice lo que hace el tren («🕓 Sale 04:43», «🔴 Detenido», «→ Patio · aguja en 3 min»);
+  - la pestaña de otra línea que pide atención lleva una marca fija en ámbar, sin parpadeo, que también se dice en voz alta.
+- **El guardado:** `edicionProg.modos.monitoreo` y `edicionProg.modos.puesto` están en la base, así que un guardado de antes los recibe en ceros.
+- **Licencias creativas, en `docs/PREGUNTAS-PENDIENTES.md`:** la M‑13 (la Sala) y la M‑14 (el Puesto).
+- **Probado:**
+  - `juego/pruebas/sala-control.mjs` y `juego/pruebas/puesto-control.mjs`, en la suite del juego. Prueban días y turnos enteros con el reloj de verdad, en pasos de 0,1 s y sin saltos, y con jugadores de prueba de varias cadencias. En el Puesto, la puntualidad media (3 semillas) por cada cuánto se toca el panel es:
+
+    | Cada | Puntualidad |
+    |---|---|
+    | 2 s | 97,6 % |
+    | 4 s | 94,4 % |
+    | 5 s | 84,6 % |
+    | 8 s | 28,4 % |
+    | Nunca | 0 % |
+  - en el navegador, a 412 × 860 táctil y 860 × 412: `sala-control-navegador.mjs` y `puesto-control-navegador.mjs`, sin errores de la página:
+    - botones de 44 px o más y nada recortado;
+    - la pausa probada por cuadros dibujados;
+    - un día y un turno enteros con toques reales, con lo ganado en la billetera y el récord en el guardado;
+  - las pruebas de Antigravity de sus dos paneles (`pruebas/monitoreo-encicla-ui.mjs` y `pruebas/puesto-control-metro-ui.mjs`), `pruebas/sintaxis-juego.mjs` y `pruebas/comentarios-tragados.mjs`, en verde.
+- **Falta (lo que sigue en mi lista):**
+  - EnCicla: Técnico y Balance en el mundo, con el camión de Antigravity;
+  - El Metro: los buses;
+  - EnCicla: Anfitrión, Mecánico (el panel de Antigravity llegó en `ia/gemini/ronda-6dic-panel-mecanico-encicla`), Bodega y Supervisor;
+  - Turno Cero: el GPS común;
+  - al final, los links.
+
 ## 6-dic-2026 · sobre Run City 0.29.0 · Claude B: la ronda de la noche · El Metro con Maquinista y Miradores, EnCicla con sus modos arcade (Run-City #126)
 - **El autor:** que estén todos los modos de los originales en las ediciones 3D; EnCicla, con la vibra de un arcade muy divertido; El Metro, con más simulación y una vibra contemplativa, «como cuando se va a la cima de una montaña»; y «poder lograr ver la ciudad desde diferentes perspectivas». El pedido y la matriz de modos están en `docs/RONDA-6DIC-NOCHE.md`.
 - **1. El Metro 3D:**

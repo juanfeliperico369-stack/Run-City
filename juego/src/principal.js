@@ -35,7 +35,8 @@ import { ValleLejano } from './valle-lejano.js';
 import { Perspectivas } from './modos/perspectivas.js';
 import { Maquinista } from './modos/maquinista.js';
 import { EnCiclaArcade, MODOS_ARCADE, MEDALLA, PRESTAMO } from './modos/encicla-arcade.js';
-import { SalaEncicla } from './modos/oficios.js';
+import { SalaEncicla, PuestoMetro } from './modos/oficios.js';
+import { PUESTO } from './modos/puesto-control.js';
 import { SALA, hhmm } from './modos/sala-control.js';
 import { TraficoPrincipal } from './trafico-principal.js';
 import { UtileriaMundo } from './utileria.js';
@@ -455,7 +456,9 @@ async function iniciar() {
   const arcade = enValle && edicion?.cfg.id === 'encicla' ? new EnCiclaArcade({ escena, mundo, gps, hud, sonido, vida, guardado, alGuardar: () => G.guardar(guardado), jugador, piezas: piezasValle?.piezas || [], cargarJson: json }) : null;
   /* EnCicla · la Sala de Control (7‑dic, el «Monitoreo» del original): un día de servicio en un panel sobre el valle (modos/oficios.js) */
   const sala = arcade ? new SalaEncicla({ hud, sonido, guardado, alGuardar: () => G.guardar(guardado), piezas: piezasValle?.piezas || [], cargarJson: json }) : null;
-  gps.bloqueado=()=>enPortada||postal||bolsillo||carrera.activa||racha.activa||!!arcade?.activo||!!sala?.activo||pausado;
+  /* El Metro · el Puesto de Control (7‑dic, el «Despacho» y «Un día de operación» del original): el turno de la mañana en un panel */
+  const puesto = maquinista ? new PuestoMetro({ hud, sonido, guardado, alGuardar: () => G.guardar(guardado) }) : null;
+  gps.bloqueado=()=>enPortada||postal||bolsillo||carrera.activa||racha.activa||!!arcade?.activo||!!sala?.activo||!!puesto?.activo||pausado;
   const aplicarFiltroPostal = id => {
     const fl = filtroPorId(id); filtroPostal = fl.id;
     lienzo.style.filter = postal && fl.css !== 'none' ? fl.css : '';
@@ -499,9 +502,13 @@ async function iniciar() {
     } else if (sala?.activo) {   /* dejar el turno de la Sala a mitad: tampoco cuenta */
       const b = document.createElement('button'); b.id = 'z-sala-fin'; b.className = 'b48'; b.textContent = '✕ Dejar el turno de la Sala (no cuenta el récord)'; c.querySelector('.lista').append(b);
       b.onclick = () => { hud.alCerrarPanel = null; hud.cerrarPanel(); pausar(false); sala.terminar('salir'); };
+    } else if (puesto?.activo) {   /* dejar el turno del Puesto a mitad: tampoco cuenta */
+      const b = document.createElement('button'); b.id = 'z-puesto-fin'; b.className = 'b48'; b.textContent = '✕ Dejar el turno del Puesto (no cuenta el récord)'; c.querySelector('.lista').append(b);
+      b.onclick = () => { hud.alCerrarPanel = null; hud.cerrarPanel(); pausar(false); puesto.terminar('salir'); };
     } else if (arcade && !carrera.activa && !racha.activa && !paseo.activo) { const b = document.createElement('button'); b.id = 'z-arcade'; b.className = 'b48'; b.textContent = '🚲 Arcade · Préstamo, Palmas, Apoyo y Sala'; c.querySelector('.lista').append(b); b.onclick = () => { hud.alCerrarPanel = null; abrirArcade(() => pausar(false)); }; }
-    if (!carrera.activa && !racha.activa && !paseo.activo && !arcade?.activo && !sala?.activo) {
+    if (!carrera.activa && !racha.activa && !paseo.activo && !arcade?.activo && !sala?.activo && !puesto?.activo) {
       if (maquinista) { const b = document.createElement('button'); b.id = 'z-maquinista'; b.className = 'b48'; b.textContent = '🎛 Maquinista · conducir el Metro'; c.querySelector('.lista').append(b); b.onclick = () => { hud.alCerrarPanel = null; hud.cerrarPanel(); iniciarMaquinista(); }; }
+      if (puesto) { const b = document.createElement('button'); b.id = 'z-puesto'; b.className = 'b48'; b.textContent = '🚦 Puesto de Control · agujas y despacho'; c.querySelector('.lista').append(b); b.onclick = () => { hud.alCerrarPanel = null; abrirPuesto(() => pausar(false)); }; }
       if (perspectivas) { const b = document.createElement('button'); b.id = 'z-contemplar'; b.className = 'b48'; b.textContent = '🏔 Contemplar el valle'; c.querySelector('.lista').append(b); b.onclick = () => { hud.alCerrarPanel = null; hud.cerrarPanel(); contemplar(); }; }
     }
     if (!edicion && !carrera.activa && !racha.activa && !paseo.activo) {
@@ -554,7 +561,7 @@ async function iniciar() {
     $('p-paginas').textContent = Math.round(guardado.paginas).toLocaleString('es-CO'); $('p-record').textContent = String(guardado.racha?.record || 0); $('p-estrellas').textContent = String(guardado.estrellas);
   };
   pintarPortada();
-  const irPortada = () => { if (arcade?.activo) arcade.terminar('salir'); if (sala?.activo) sala.terminar('salir'); salirBolsillo(); guardar(); enPortada = true; pausar(true); hud.mostrar(false); pintarPortada(); $('portada').hidden = false; };
+  const irPortada = () => { if (arcade?.activo) arcade.terminar('salir'); if (sala?.activo) sala.terminar('salir'); if (puesto?.activo) puesto.terminar('salir'); salirBolsillo(); guardar(); enPortada = true; pausar(true); hud.mostrar(false); pintarPortada(); $('portada').hidden = false; };
   /* «➜ Seguir la ciclorruta» sigue a mano 1 s después de pasar por el borde (el «coyote time» de los juegos de plataformas):
      quien va rápido y toca un instante tarde igual entra, desde el último punto en que estuvo cerca */
   let ultimaCiclovia = null, tCiclovia = -9;
@@ -782,7 +789,7 @@ async function iniciar() {
         + fila('prestamo', M.prestamo.turnos ? `Récord: ${M.prestamo.mejor} ❦ · ${M.prestamo.renovaciones} renovaciones` : `${PRESTAMO.tramos} préstamos por turno · sin jugar todavía`)
         + fila('palmas', (sig ? 'Sigue: ' + sig.nombre : 'Cuatro tramos de unos 3 km') + ' · Medallas: ' + medallas, tramos)
         + fila('apoyo', M.apoyo.abiertas.length ? `${M.apoyo.abiertas.length} estaciones abiertas · ${M.apoyo.zonas.length} zonas completas` : 'Tres estaciones por turno · sin jugar todavía')
-        + (sala ? `<button class="b48 viaje arcade-modo" data-sala><b>🖥 Sala de Control</b><small>Un día de servicio en 4 minutos: balance, técnicos y estaciones</small><small class="ar-rec">${sala.registro.turnos ? `Récord: ${sala.registro.mejor} % de servicio · ${sala.registro.cumplidos} de ${sala.registro.turnos} con la meta` : `Meta: ${SALA.objetivo} % de servicio · sin jugar todavía`}</small></button>` : ''), alCerrar);
+        + (sala ? `<button class="b48 viaje arcade-modo" data-sala><b>🖥 Sala de Control</b><small>Un día de servicio en 4 minutos: balance, técnicos y estaciones</small><small class="ar-rec">${sala.registro.turnos ? `Récord: ${pct(sala.registro.mejor)} de servicio · ${sala.registro.cumplidos} de ${sala.registro.turnos} con la meta` : `Meta: ${pct(SALA.objetivo)} de servicio · sin jugar todavía`}</small></button>` : ''), alCerrar);
       for (const b of cuerpo.querySelectorAll('[data-arcade]')) b.onclick = () => { hud.alCerrarPanel = null; hud.cerrarPanel(); iniciarArcade(b.dataset.arcade); };
       const bS = cuerpo.querySelector('[data-sala]'); if (bS) bS.onclick = () => { hud.alCerrarPanel = null; abrirSala(alCerrar); };
       for (const b of cuerpo.querySelectorAll('[data-tramo]')) b.onclick = () => { hud.alCerrarPanel = null; hud.cerrarPanel(); iniciarArcade('palmas', { tramo: b.dataset.tramo }); };
@@ -848,14 +855,16 @@ async function iniciar() {
   };
   /* EnCicla · la Sala de Control (7‑dic). Antes del turno: Cata cuenta la sala, la novedad del día y la meta. El turno corre
      en el panel (modos/oficios.js); al final, la cifra, el récord y «otro turno» a un toque */
+  /* un porcentaje como se escribe aquí: con coma decimal y el % pegado con un espacio que no se parte («97,5 %») */
+  const pct = v => Number(v || 0).toLocaleString('es-CO', { maximumFractionDigits: 1 }) + '\u00a0%';
   const abrirSala = async (alCerrar = null) => {
     if (!sala) return;
     await sala.preparar();
     const nov = sala.novedadHoy(), R = sala.registro, l = edicion?.lineas.get('encicla_10'), esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
     const html = (l ? `<p class="d"><b>${esc(l.personaje)}:</b> «${esc(l.texto)}»</p>` : '')
-      + `<p class="d">Un día de servicio, de las ${hhmm(SALA.inicio)} a las ${hhmm(SALA.cierre)}, en unos 4 minutos: ${SALA.porZona * 4} estaciones del valle, ${SALA.camiones} camiones de balance y ${SALA.tecnicos} técnicos. Despacha antes de que una estación quede vacía o llena. <b>Meta: ${SALA.objetivo} % de servicio.</b></p>`
+      + `<p class="d">Un día de servicio, de las ${hhmm(SALA.inicio)} a las ${hhmm(SALA.cierre)}, en unos 4 minutos: ${SALA.porZona * 4} estaciones del valle, ${SALA.camiones} camiones de balance y ${SALA.tecnicos} técnicos. Despacha antes de que una estación quede vacía o llena. <b>Meta: ${pct(SALA.objetivo)} de servicio.</b></p>`
       + (nov ? `<p class="d"><b>${esc(nov.icono)} Novedad del día: ${esc(nov.nombre)}</b> · ${esc(sala.textoNovedad(nov))}${nov.que_cambia?.bono_hojas_pct ? ` · +${nov.que_cambia.bono_hojas_pct} % de hojas al cerrar el día` : ''}.</p>` : '')
-      + `<p class="d">${R.turnos ? `Tu mejor turno: ${R.mejor} % · ${R.cumplidos} de ${R.turnos} con la meta` : 'Primer turno en la sala.'}</p>`
+      + `<p class="d">${R.turnos ? `Tu mejor turno: ${pct(R.mejor)} · ${R.cumplidos} de ${R.turnos} con la meta` : 'Primer turno en la sala.'}</p>`
       + '<div class="ar-botones"><button class="b48 primario" data-empezar>▶ Empezar el turno</button></div>';
     const cuerpo = hud.abrirPanel('🖥 Sala de Control', html, alCerrar);
     cuerpo.querySelector('[data-empezar]').onclick = () => { hud.alCerrarPanel = null; hud.cerrarPanel(); iniciarSala(); };
@@ -876,23 +885,67 @@ async function iniciar() {
     guardar();
     if (!r || r.motivo === 'salir') { hud.avisar('🖥 Dejaste el turno de la Sala'); return; }
     sonido.tocar(r.cumplio ? 'rank' : 'warn');
-    const titulo = (r.cumplio ? '🖥 Día cumplido · ' : '🖥 Día cerrado · ') + r.servicio + ' % de servicio';
+    const titulo = (r.cumplio ? '🖥 Día cumplido · ' : '🖥 Día cerrado · ') + pct(r.servicio) + ' de servicio';
     const consejo = r.cumplio ? '' : '<p class="d">En la mañana se vacían las estaciones de los barrios y se llenan las de los trabajos y las universidades; en la tarde, al revés. Lleva bicis antes del pico, no después.</p>';
-    const html = `<p class="d">${r.record ? '🏆 ¡Nuevo récord! ' : ''}Servicio <b>${r.servicio} %</b> (meta ${r.objetivo} %) · <b>+${r.hojas} ❦</b>${r.bono ? ` (con ${r.bono} de bono)` : ''}${r.pct ? ` · +${r.pct} % por ${r.novedad}` : ''}</p>`
+    const html = `<p class="d">${r.record ? '🏆 ¡Nuevo récord! ' : ''}Servicio <b>${pct(r.servicio)}</b> (meta ${pct(r.objetivo)}) · <b>+${r.hojas} ❦</b>${r.bono ? ` (con ${r.bono} de bono)` : ''}${r.pct ? ` · +${r.pct} % por ${r.novedad}` : ''}</p>`
       + `<p class="d">${r.movidas} bicis movidas · ${r.reparadas} reparadas · ${r.abiertas} abiertas · ${r.viajes} viajes en el día</p>`
-      + `<p class="d">${r.sinBici} personas se quedaron sin bici y ${r.sinAnclaje} sin anclaje para devolverla. Récord: ${r.mejor} %</p>` + consejo
+      + `<p class="d">${r.sinBici} personas se quedaron sin bici y ${r.sinAnclaje} sin anclaje para devolverla. Récord: ${pct(r.mejor)}</p>` + consejo
       + '<div class="ar-botones"><button class="b48 primario" data-otra>↻ Otro turno</button><button class="b48" data-seguir>Seguir rodando</button></div>';
     pausar(true);
     const cuerpo = hud.abrirPanel(titulo, html, () => pausar(false));
     cuerpo.querySelector('[data-otra]').onclick = () => { hud.alCerrarPanel = null; hud.cerrarPanel(); iniciarSala(); };
     cuerpo.querySelector('[data-seguir]').onclick = () => hud.cerrarPanel();
   };
-  const accion = () => { if (paseo.activo) { if (paseo.accion) paseo.accion(); else paseo.terminar(); return; } if (arcade?.activo || sala?.activo) return; if (racha.activa && racha.puedeLanzar()) { racha.lanzarSobre(); return; } if (enPuerta()) viajar(); else { const est = estacionCerca(); if (est) { if (valle.esTransbordo(est)) taquilla(est); else tomarMetro(est); } else if (carrera.activa) carrera.salir('tú decidiste salir'); else { const men = !racha.activa && agendaMentores ? agendaMentores.mentorCerca(jugador.e) : null; if (men) { agendaMentores.iniciar(men.act.actividad_id, ambiente.hora); return; } const c = cicloviaAMano(); if (c) { agendaMentores?.cancelar(false); carrera.entrar(c); } } } };
+  /* El Metro · el Puesto de Control (7‑dic). Antes del turno: Rosalba cuenta el puesto, el enclavamiento y la meta. El turno corre
+     en el panel (modos/oficios.js); al final, la puntualidad, el récord y «otro turno» a un toque */
+  const escHtml = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const dichoRosalba = id => { const l = edicion?.lineas.get(id); return l ? `<p class="d"><b>${escHtml(l.personaje)}:</b> «${escHtml(l.texto)}»</p>` : ''; };
+  const abrirPuesto = (alCerrar = null) => {
+    if (!puesto) return;
+    const R = puesto.registro;
+    const html = dichoRosalba('metro_pc_01')
+      + `<p class="d">El turno de la mañana, de las ${hhmm(PUESTO.inicio)} a las ${hhmm(PUESTO.fin)}, en 6 minutos: cada segundo es un minuto. La línea A, la B y el tranvía, cada una con su patio, su aguja y su señal.</p>`
+      + '<p class="d">▶ <b>Despachar</b> saca el tren del patio: el puesto pone la aguja en Desvío y los trenes de la línea esperan en la señal. Después de cada tren, la aguja vuelve sola a Recto y la señal a Vía libre.</p>'
+      + '<p class="d">⑂ <b>Guardar un tren</b> (un refuerzo cuando pasa la hora pico, o uno que reporte una falla): aguja en Desvío y señal abierta cuando sea el próximo en llegar. Si entra al patio uno en servicio, es una ruta equivocada; a la tercera, el supervisor toma el turno.</p>'
+      + `<p class="d"><b>Meta: ${pct(PUESTO.objetivo)} de puntualidad.</b> ${R.turnos ? `Tu mejor turno: ${pct(R.mejor)} · ${R.cumplidos} de ${R.turnos} con la meta` : 'Primer turno en el puesto.'}</p>`
+      + '<div class="ar-botones"><button class="b48 primario" data-empezar>▶ Empezar el turno</button></div>';
+    const cuerpo = hud.abrirPanel('🚦 Puesto de Control', html, alCerrar);
+    cuerpo.querySelector('[data-empezar]').onclick = () => { hud.alCerrarPanel = null; hud.cerrarPanel(); iniciarPuesto(); };
+  };
+  const iniciarPuesto = () => {
+    if (!puesto || puesto.activo || paseo.activo || carrera.activa || racha.activa || enMetro) return false;
+    if (hud.panelAbierto) { hud.alCerrarPanel = null; hud.cerrarPanel(); }
+    if (enPortada) jugar(); else pausar(false);
+    agendaMentores?.cancelar(false);
+    /* ?puesto_s=40: un turno más corto de verdad, para la prueba en el navegador (el turno corre igual, minuto a minuto) */
+    const corto = Number(new URLSearchParams(location.search).get('puesto_s')) || 0;
+    if (!puesto.iniciar({ real_s: corto >= 20 ? Math.min(600, corto) : undefined })) return false;
+    puesto.alTerminar = cerrarPuesto;
+    return true;
+  };
+  const cerrarPuesto = r => {
+    if (edicion) edicion._ultimoHud = '';
+    guardar();
+    if (!r || r.motivo === 'salir') { hud.avisar('🚦 Dejaste el turno del Puesto de Control'); return; }
+    sonido.tocar(r.cumplio ? 'rank' : 'warn');
+    const relevo = r.motivo === 'relevo', mon = edicion?.cfg.monedaSimbolo || '◈';
+    const titulo = relevo ? '🚦 Relevo · el supervisor tomó el turno' : (r.cumplio ? '🚦 Turno cumplido · ' : '🚦 Turno cerrado · ') + pct(r.puntualidad) + ' de puntualidad';
+    const html = `<p class="d">${r.record ? '🏆 ¡Nuevo récord! ' : ''}Puntualidad <b>${pct(r.puntualidad)}</b> (meta ${pct(r.objetivo)}) · <b>+${r.creditos} ${mon}</b>${r.bono ? ` (con ${r.bono} de bono)` : ''}</p>`
+      + `<p class="d">${r.despachos} trenes despachados · ${r.puntuales} de ${r.llegadas} llegadas a tiempo · ${r.guardados} de ${r.refuerzos} refuerzos de vuelta al patio · ${r.fallasAtendidas} de ${r.fallas} fallas atendidas${r.faltas ? ` · ${r.faltas} ${r.faltas === 1 ? 'ruta equivocada' : 'rutas equivocadas'}` : ''}</p>`
+      + dichoRosalba(relevo ? 'metro_pc_04' : r.cumplio ? 'metro_pc_03' : 'metro_pc_02')
+      + `<p class="d">Récord: ${pct(r.mejor)} de puntualidad</p>`
+      + '<div class="ar-botones"><button class="b48 primario" data-otra>↻ Otro turno</button><button class="b48" data-seguir>Seguir en el valle</button></div>';
+    pausar(true);
+    const cuerpo = hud.abrirPanel(titulo, html, () => pausar(false));
+    cuerpo.querySelector('[data-otra]').onclick = () => { hud.alCerrarPanel = null; hud.cerrarPanel(); iniciarPuesto(); };
+    cuerpo.querySelector('[data-seguir]').onclick = () => hud.cerrarPanel();
+  };
+  const accion = () => { if (paseo.activo) { if (paseo.accion) paseo.accion(); else paseo.terminar(); return; } if (arcade?.activo || sala?.activo || puesto?.activo) return; if (racha.activa && racha.puedeLanzar()) { racha.lanzarSobre(); return; } if (enPuerta()) viajar(); else { const est = estacionCerca(); if (est) { if (valle.esTransbordo(est)) taquilla(est); else tomarMetro(est); } else if (carrera.activa) carrera.salir('tú decidiste salir'); else { const men = !racha.activa && agendaMentores ? agendaMentores.mentorCerca(jugador.e) : null; if (men) { agendaMentores.iniciar(men.act.actividad_id, ambiente.hora); return; } const c = cicloviaAMano(); if (c) { agendaMentores?.cancelar(false); carrera.entrar(c); } } } };
   entrada.alTecla = (k) => { if (postal) { if (k === 'KeyP' || k === 'Escape') salirPostal(); else if (k === 'KeyF') { aplicarFiltroPostal(siguienteFiltro(filtroPostal).id); sonido.tocar('click'); } else if (k === 'KeyC') capturarPostal(); return; } if (k === 'KeyV') siguienteVehiculo(); if (k === 'KeyP' || k === 'Escape') { if (hud.panelAbierto) hud.cerrarPanel(); else if (!enPortada) abrirPausa(); } if (k === 'KeyR') accion(); if (k === 'KeyM') gps.abrir(); if (k === 'KeyG') bajarseOSubirse(); if (k === 'KeyE' && racha.activa && racha.puedeLanzar()) { racha.lanzarSobre(); return; } if (k === 'KeyE' && !edicion && !enPortada && !pausado && !carrera.activa && !racha.activa && !paseo.activo) { if (encargosVivos.activo) encargosVivos.cancelar('Encargo cancelado'); else if (!encargosVivos.iniciar(jugador.e)) hud.avisar('Acércate a una calle principal para tomar un encargo de EMSAY'); } };   /* G: bajarse/subirse, E: encargo o lanzar sobre */
   Object.assign(hud, {});
   $('b-pausa').onclick = abrirPausa; $('b-camara').onclick = () => { tocarCamara({ centrar: true }); sonido.tocar('click'); }; $('b-vehiculo').onclick = () => { pausar(true); abrirGaraje(() => pausar(false)); };
   $('b-accion').onclick = accion;
-  const bajarseOSubirse = () => { if (enPortada || postal || pausado || carrera.activa || racha.activa || arcade?.activo || sala?.activo) return; const q = aparcar.oferta(), enLancha = !!jugador.lancha, enAvioneta = !!jugador.avioneta; if (!aparcar.alternar()) return; sonido.tocar('click');
+  const bajarseOSubirse = () => { if (enPortada || postal || pausado || carrera.activa || racha.activa || arcade?.activo || sala?.activo || puesto?.activo) return; const q = aparcar.oferta(), enLancha = !!jugador.lancha, enAvioneta = !!jugador.avioneta; if (!aparcar.alternar()) return; sonido.tocar('click');
     const nomAcua = { lancha: 'Lancha rápida', moto_agua: 'Moto de agua', kayak: 'Kayak', pedales: 'Bote de pedales' }[jugador.tipoAcuatico] || 'Lancha rápida';
     hud.avisar(q === 'lancha' ? '🚤 ' + nomAcua + ': por el agua y a tu ritmo; 🚶 para bajarte' : enLancha ? 'Al agua: nadando' : q === 'avioneta' ? (jugador.vueloFijo ? '✈ En la avioneta: toca saltar para despegar y otra vez para planear; 🚶 para bajarte' : '✈ En la avioneta: sostén saltar para despegar; 🚶 para bajarte') : enAvioneta ? (jugador.parapente ? '🪂 Saltaste en parapente' : 'A pie · avioneta estacionada') : q === 'subirse' ? jugador.vehiculo.nombre + ' · de vuelta en marcha' : 'A pie · el vehículo queda aquí; vuelve a él para subirte'); guardar(); };
   $('b-bajarse').onclick = bajarseOSubirse;
@@ -942,6 +995,8 @@ async function iniciar() {
     const nuevo = (id, d, titulo, sub, alClic) => { const b = document.createElement('button'); b.id = id; b.className = 'b48 papel'; b.innerHTML = `<span class="et-ico">${icono(d)}${titulo}</span><small>${sub}</small>`; b.onclick = alClic; fila.insertBefore(b, antes); };
     if (maquinista) nuevo('p-maquinista', 'M4 17a8 8 0 0 1 16 0M12 17l4.5-5M12 17h.01', 'Maquinista', 'Conduce el Metro y el tranvía', () => iniciarMaquinista());
     if (perspectivas) nuevo('p-contemplar', 'M2 20l6.5-11 4 6 3-4.5L22 20zM15.5 6.5h.01', 'Miradores', 'Contempla el valle', () => contemplar());
+    /* 7‑dic: el Puesto de Control, al lado de la racha de bolsillo (que deja de ocupar la fila entera: la hoja no crece) */
+    if (puesto) { nuevo('p-puesto', 'M9 2h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM12 18v4M12 6h.01M12 10h.01M12 14h.01', 'Puesto de Control', 'Agujas, señales y despacho', () => abrirPuesto()); $('p-bolsillo')?.classList.remove('ancho'); }
   }
   if (arcade) {
     const b = document.createElement('button'); b.id = 'p-arcade'; b.className = 'b48 papel ancho';
@@ -1003,7 +1058,7 @@ async function iniciar() {
   const bucle = new motor.Bucle({
     actualizar(dt) {
       tJuego += dt;
-      const ctrl = hud.panelAbierto || paseo.activo || arcade?.congelado || sala?.activo ? { mx: 0, my: 0, correr: false, freno: false, saltar: false } : entrada.leer();
+      const ctrl = hud.panelAbierto || paseo.activo || arcade?.congelado || sala?.activo || puesto?.activo ? { mx: 0, my: 0, correr: false, freno: false, saltar: false } : entrada.leer();
       /* el marco de la palanca se fija mientras se empuja (si no, al ir hacia la cámara se gira en círculos con ella) */
       const mag = Math.hypot(ctrl.mx, ctrl.my), dir = Math.atan2(ctrl.mx, ctrl.my);
       if (mag < 0.12 || refYaw === null || Math.abs(Math.atan2(Math.sin(dir - refDir), Math.cos(dir - refDir))) > 0.7) { refYaw = bolsillo ? 0 : camara.yaw; refDir = dir; }
@@ -1019,6 +1074,7 @@ async function iniciar() {
       cuadros++; if (ahora - fpsT > 1000) { fps = cuadros * 1000 / (ahora - fpsT); cuadros = 0; fpsT = ahora; }
       if (paseo.activo) paseo.paso(pausado ? 0 : Math.min(dtReal, 0.25));   /* con la pausa abierta, el paseo espera */
       if (sala?.activo) sala.cuadro(dtReal, { pausado });   /* la Sala de Control: su turno corre con el reloj de verdad */
+      if (puesto?.activo) puesto.cuadro(dtReal, { pausado });   /* y el Puesto de Control de El Metro, igual */
       const p = paseo.activo ? paseo.punto() : carrera.activa ? carrera.dibujar(alfa, dtReal) : jugador.dibujar(alfa, dtReal);
       if (++pasosCamara % 8 === 0) { colisiones.length = 0; colisiones.push(...mundo.cajasCerca(p.x, p.z, 60)); }
       /* en la portada la cámara gira despacio alrededor del Kilómetro Cero (una postal de fondo), salvo con «Menos movimiento»
@@ -1109,9 +1165,9 @@ async function iniciar() {
       }
       gps.paso(Math.min(dtReal,.1),[p.x,p.z],paseo.activo&&paseo.q?paseo.q.rumbo:jugador.e.rumbo,!enPortada&&!postal&&!bolsillo&&!racha.activa&&!(paseo.activo&&paseo.contemplativo),pausado,camara.yaw,carrera.activa);
       cine.paso(dtAmb, { x:p.x, z:p.z, velocidad:jugador.e.velocidad }, ambiente, { bolsillo, menosMovimiento });
-      /* con la Sala de Control abierta, el panel tapa el valle: no se dibuja (menos batería en el celular) */
-      if (!sala?.activo) render.render(escena, bolsillo ? camara2d : camara3);
-      const contextoRes=pausado||enPortada||postal||bolsillo||document.hidden||sala?.activo?null:(carrera.activa?'carrera':(s5?camara.perspectivaActual:'libre'));
+      /* con la Sala o el Puesto de Control abiertos, el panel tapa el valle: no se dibuja (menos batería en el celular) */
+      if (!sala?.activo && !puesto?.activo) render.render(escena, bolsillo ? camara2d : camara3);
+      const contextoRes=pausado||enPortada||postal||bolsillo||document.hidden||sala?.activo||puesto?.activo?null:(carrera.activa?'carrera':(s5?camara.perspectivaActual:'libre'));
       const ratioNuevo=resolucion.cuadro(performance.now(),contextoRes);
       if(ratioNuevo!==null)render.setPixelRatio(ratioNuevo);
     }
@@ -1134,7 +1190,7 @@ async function iniciar() {
       listo: true, mundo: mundoId || 'orbe', build, calidad, guardadoOK, pausa: pausado, portada: enPortada, menosMovimiento, vueloFijo: !!jugador.vueloFijo, sosteniendo: !!jugador.sosteniendo, sinPrisa: factorPlazo() > 1, factorPlazo: factorPlazo(), leerEnVoz: lecturaActiva(), vozDisponible: vozDisponible(), combustible: jugador.combustible === undefined ? null : +jugador.combustible.toFixed(2), x: jugador.e.x, z: jugador.e.z, y: jugador.e.y, rumbo: jugador.e.rumbo, velocidad: jugador.e.velocidad, enSuelo: jugador.e.enSuelo,
       vehiculo: jugador.id, nadando: !!jugador.nadando, lancha: !!jugador.lancha, acuatico: jugador.lancha ? jugador.tipoAcuatico : null, flotaAcuatica: jugador.tipoAcuatico, seguridad: [...(guardado.seguridad || [])], parapente: !!jugador.parapente, avioneta: !!jugador.avioneta, caida: +(jugador.e.caida || 0).toFixed(2), aparcado: aparcar.estado(), paginas: guardado.paginas, hojas: guardado.hojas, creditos: guardado.creditos, perdidas: guardado.perdidas.length, pistas: guardado.pistas.length, pasos: bucle.pasos, fps, camara: { yaw: camara.yaw, zoom: camara.zoom, x: camara3.position.x, y: camara3.position.y, z: camara3.position.z, fov: camara3.fov },
       barrio: mundo.barrioEn(jugador.e.x, jugador.e.z)?.id || null, barrioNombre: mundo.barrioEn(jugador.e.x, jugador.e.z)?.nombre || null, sectores: [...mundo.sectores.keys()], triangulos: render.info.render.triangles, dibujos: render.info.render.calls,
-      trenes: trenes.estado(), cabinas: cabinas.estado(), paseo: paseo.estado(), arcade: arcade ? arcade.estado() : null, sala: sala ? sala.estado() : null, encargos: encargosVivos.estado(), guatape: postalesGuatape ? postalesGuatape.estado(jugador.e) : null, companero: companero.estado(), agendaMentores: agendaMentores ? agendaMentores.estado(ambiente.hora) : null, habilidades: [...jugador.habilidades], edicion: edicion ? edicion.estado() : null, memoria: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, carrera: carrera.estado(), mision: prologoJ.estado(), tema: tema.aplicados, motor: motor.origen, manejo: guardado.ajustes.manejo || 'libre', auto: entrada.auto, mando: entrada.mandoConectado, postal, filtroPostal, racha: racha.estado(), perspectiva: s5 ? camara.perspectivaActual : null, distanciaCamara: s5 ? (camara.estado().distancia || null) : null, fallos: bucle.fallos || 0, ultimoFallo: bucle.ultimoFallo ? String(bucle.ultimoFallo) : null, sonido: sonido.estado, cicloviaCerca: !!mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5), ambiente: ambiente.estado(), trafico:trafico.estado(),semaforos:semaforos.estado(), utileria: utileria.estado(), vida: vida.estado(), vegetacion: vegetacion.estado(), fachadas: [...mundo.sectores.values()].filter(g => (g.userData.fachadas || []).some(m => m.visible)).length, estrellas: guardado.estrellas, logros: guardado.logros.length, vestuario: { ...guardado.cos }, bolsillo, gps: gps.estado(), cine: cine.estado(), resolucion: resolucion.estado(), pixeles: render.getPixelRatio()
+      trenes: trenes.estado(), cabinas: cabinas.estado(), paseo: paseo.estado(), arcade: arcade ? arcade.estado() : null, sala: sala ? sala.estado() : null, puesto: puesto ? puesto.estado() : null, encargos: encargosVivos.estado(), guatape: postalesGuatape ? postalesGuatape.estado(jugador.e) : null, companero: companero.estado(), agendaMentores: agendaMentores ? agendaMentores.estado(ambiente.hora) : null, habilidades: [...jugador.habilidades], edicion: edicion ? edicion.estado() : null, memoria: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, carrera: carrera.estado(), mision: prologoJ.estado(), tema: tema.aplicados, motor: motor.origen, manejo: guardado.ajustes.manejo || 'libre', auto: entrada.auto, mando: entrada.mandoConectado, postal, filtroPostal, racha: racha.estado(), perspectiva: s5 ? camara.perspectivaActual : null, distanciaCamara: s5 ? (camara.estado().distancia || null) : null, fallos: bucle.fallos || 0, ultimoFallo: bucle.ultimoFallo ? String(bucle.ultimoFallo) : null, sonido: sonido.estado, cicloviaCerca: !!mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5), ambiente: ambiente.estado(), trafico:trafico.estado(),semaforos:semaforos.estado(), utileria: utileria.estado(), vida: vida.estado(), vegetacion: vegetacion.estado(), fachadas: [...mundo.sectores.values()].filter(g => (g.userData.fachadas || []).some(m => m.visible)).length, estrellas: guardado.estrellas, logros: guardado.logros.length, vestuario: { ...guardado.cos }, bolsillo, gps: gps.estado(), cine: cine.estado(), resolucion: resolucion.estado(), pixeles: render.getPixelRatio()
     }),
     paginaMasCercana: () => coleccionables.masCercana(jugador.e),
     ...(new URLSearchParams(location.search).has('depurar') ? { _escena: escena, _mundo: mundo, _jugador: jugador, _render: render, _camara3: camara3, _utileria: utileria } : {}),
