@@ -2,6 +2,11 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 7-dic-2026 · Auxiliar de Eón · rasante y huella de Berrío (diagnóstico)
+- Desde 0.30.0: el disco hipotético de #130 no debe aplicarse. Rasantes coinciden en nodo (~0,2 mm), pero el plano difiere hasta 25,6 cm a estación 4,1 m e intersecta en XZ una huella de edificio. CLI independiente y cinco pruebas puras V8 aprobadas; cálculo con sectores reales. Falta validar terreno y empalme recortado. #130 listo para revisión, sin fusionar; no activar curvas.
+
+— Auxiliar de Eón
+
 ## 7-dic-2026 · Run City 0.30.0 «Desde el cerro» · Claude A: el rendimiento medido, la fidelidad del valle y la ronda del 6‑dic integrada
 - **El autor:** «continúa» y, el 7‑dic, «Ahora sí necesito que todos los juegos queden completos y profesionales». La ronda del 6‑dic en la noche (`docs/RONDA-6DIC-NOCHE.md`, § 8.3) le dio a Claude A el rendimiento del § 6, la fidelidad del § 5 y unir los PR de la ronda.
 - **1. El rendimiento, medido antes y después** (`docs/informes/2026-12-06-rendimiento-valle.md`, con las herramientas `herramientas/medir-cuadro-valle.mjs` y `herramientas/costo-capas-valle.mjs`):
