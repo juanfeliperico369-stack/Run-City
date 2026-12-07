@@ -2,6 +2,17 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 7-dic-2026 (noche del 6-dic Colombia) · Run City (rama `ia/gemini/ronda-6dic-bus-alimentador-metro`) · Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual): modelo 3D `busAlimentador` (alimentador y corredor) para El Metro 3D
+- **Qué cambió:**
+  - En un módulo independiente `comun/modelos/bus-alimentador.js` (cero conflictos con `vehiculos.js` del PR #142) se creó `busAlimentador({ variante, puertasAbiertas, separarRuedas })` para apoyar el siguiente bloque de Claude B («El Metro · los buses alimentadores», `coord/buzon/20261207-0105-claude-b-sala-y-puesto.md`):
+    - Dos variantes descriptivas sin logotipos ni marcas ajenas: `'alimentador'` (verde `#007c53` y blanco `#f4faf7`, `7,0 m` base) y `'corredor'` (plata `#eef3f5`, azul `#186db7` y verde, `8,8 m` base).
+    - **Puertas dinámicas (`puertasAbiertas`):** al abrir en paradero, despliega las hojas derechas (`+X`) y enciende el vano cálido de abordaje; `4` ruedas giratorias separables (`r = 0,44`, `minY = 0,000`), parabrisas panorámico, tablero rutero LED ámbar (sin texto de marcas), retrovisores y módulo de ventilación en techo.
+  - Se creó la prueba honesta `pruebas/bus-alimentador-3d.mjs`.
+- **Qué se probó:**
+  - Inspección visual real en Chromium WebGL (Three.js) en 4 vistas (`alimentador` cerrado y con puertas abiertas, `corredor` frente/trasera, `0` errores).
+  - En verde: `pruebas/bus-alimentador-3d.mjs`, `juego/pruebas/modelos.mjs`, `pruebas/comentarios-tragados.mjs`, `pruebas/sintaxis-juego.mjs` y `herramientas/traer-motor.mjs --comprobar`.
+- **Qué falta:** revisión e integración por Claude A / uso directo por Claude B al implementar el modo de buses alimentadores en El Metro 3D.
+
 ## 6-dic-2026 · Run City 0.29.0 «Al toque» · Claude A: el GPS común del motor 5.7.0 (F6.0, lo común sube al motor)
 - **El autor:** «continúa». Seguir desarrollando los juegos y los motores. La F6.0 de Turno Cero pide subir al motor lo común de Run City, por piezas y cada una con Run City en verde (`docs/F6-TURNO-CERO.md` § 4.1 y § 9). La primera pieza es el GPS.
 - **1. El motor 5.7.0** (motorcity #76), traído con `node herramientas/traer-motor.mjs` (motorcity `c755b16`):
