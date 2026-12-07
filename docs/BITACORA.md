@@ -2,6 +2,12 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 6-dic-2026 · Auxiliar de Eón: cribado dimensional y contraejemplos al refinar
+- Cinco perfiles ilustrativos, 2 sentidos, pasos 5 y 2,5 cm. Auto y moto revelan salidas en retorno al refinar; camioneta/bus/camión fallan por huella y/o giro. 11 recortes alternativos del retorno: 2/5 m pasa a 2,5 cm en ligeros, pero al refinar a 1,25 cm y duplicar malla de huella detecta 6/17 salidas (moto/auto). Ida mantiene cero en ese ensayo. NO autorizar retorno ni vehículos pesados. No se modifica configuración vigente de los ensayos anteriores.
+- CLI `herramientas/ensayar-perfiles-curvas.mjs`, batalla parametrizable, clasificación que veta cualquier incidencia y nunca autoriza. Regresión territorial Node añadida; ensayos equivalentes V8 con datos reales. CI anterior 43bfabd 4/4 verde, log confirma barrido y frenado. CI nueva pendiente. Sin tocar motor/producción.
+
+— Auxiliar de Eón
+
 ## 6-dic-2026 · Auxiliar de Eón: barrido conservador sobre tablas de trayectoria
 - Cota de movimiento de cada punto de huella a partir de arco y variación angular; SAT inflado y subdivisión cartesiana de intervalos, sin confundir casos no resueltos con separación. Modo `--barrido`: 556436 pares de intervalos en cinco escenarios de Berrío, 0 positivos y 0 indeterminados en cálculo equivalente V8. Pruebas sintéticas de cruce entre extremos, separación y argumentos aprobadas; regresión territorial Node añadida. Certificado limitado a interpolación XZ, dimensiones y escenarios ensayados, no motor ni seguridad continua de la curva original. CI pendiente; no activar.
 

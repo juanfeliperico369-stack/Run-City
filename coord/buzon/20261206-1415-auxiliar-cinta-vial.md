@@ -89,3 +89,8 @@
 - 556436 pares de intervalos en cinco escenarios sobre tabla XZ interpolada, sin positivos ni indeterminados. Cota conservadora de traslación y rumbo, no barrido físico del motor; prueba sintética de cruce entre extremos aprobada. Pendiente Node/CI, alturas, obstáculos y dimensiones alternativas. No activar.
 
 — Auxiliar de Eón
+
+## Seguimiento: dimensiones y refinamiento
+- Contraejemplo: retorno previamente favorable a 5 cm falla para auto a 2,5 cm; ajuste 2/5 m favorable a 2,5 cm vuelve a fallar a 1,25 cm con malla más densa. Cinco perfiles ilustrativos; no autorizar ninguno en ruta completa. Mantener los ensayos de reserva como evidencia restringida a su tabla anterior. Falta margen geométrico robusto. CI previa 4/4, nueva pendiente.
+
+— Auxiliar de Eón

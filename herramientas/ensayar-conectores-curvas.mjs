@@ -26,13 +26,13 @@ export function construirUnion(a,b,cutA,cutB){
     return {x:px,z:pz,dx,dz,ddx,ddz,speed,rumbo:Math.atan2(dx,dz),k:speed>1e-12?Math.abs(dx*ddz-dz*ddx)/speed**3:Infinity};
   }};
 }
-export function seguirUnion(g,delta=.25){
-  if(!Number.isFinite(delta)||delta<=0||Math.ceil(g.largo/delta)>50000)throw RangeError('Muestreo inválido');
-  const n=Math.ceil(g.largo/delta),h=g.largo/n,a=1.3;
+export function seguirUnion(g,delta=.25,batalla=2.6){
+  if(!Number.isFinite(delta)||delta<=0||!Number.isFinite(batalla)||batalla<=0||Math.ceil(g.largo/delta)>50000)throw RangeError('Muestreo inválido');
+  const n=Math.ceil(g.largo/delta),h=g.largo/n,a=batalla/2;
   let theta=g.muestra(0).rumbo,max=0,retroceso=0;const poses=[];
   const f=(s,t)=>{const q=g.muestra(Math.min(g.largo,Math.max(0,s)));return q.speed*Math.sin(q.rumbo-t)/a;};
   for(let i=0;i<=n;i++){
-    const s=g.largo*i/n,q=g.muestra(s),beta=Math.atan2(Math.sin(q.rumbo-theta),Math.cos(q.rumbo-theta)),ang=Math.abs(Math.atan2(2.6*Math.sin(beta),a*Math.cos(beta)))*180/Math.PI;
+    const s=g.largo*i/n,q=g.muestra(s),beta=Math.atan2(Math.sin(q.rumbo-theta),Math.cos(q.rumbo-theta)),ang=Math.abs(Math.atan2(batalla*Math.sin(beta),a*Math.cos(beta)))*180/Math.PI;
     max=Math.max(max,ang);if(Math.cos(beta)<=0||q.speed<.1)retroceso++;
     poses.push({s,x:q.x,z:q.z,rumbo:theta,ang});
     if(i<n){const k1=f(s,theta),k2=f(s+h/2,theta+h*k1/2),k3=f(s+h/2,theta+h*k2/2),k4=f(s+h,theta+h*k3);theta+=h*(k1+2*k2+2*k3+k4)/6;}

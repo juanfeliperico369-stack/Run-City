@@ -1,3 +1,4 @@
+import {huellaPerfil,clasificarPerfil} from '../../herramientas/ensayar-perfiles-curvas.mjs';
 import {avanzarFrenado,barridoReserva} from '../../herramientas/ensayar-reservas-curvas.mjs';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
@@ -274,3 +275,24 @@ for(let i=0;i<rb.length;i++){
   assert.equal(r.excesos,0);assert.equal(r.intrusos,0);
 }
 console.log('✓ Barrido conservador: 5 escenarios y cruce entre extremos');
+
+const pPerfil={largo:4.4,ancho:1.9,batalla:2.6};
+const triPerfil=triangulosCinta([[0,0],[40,0]],7);
+assert.equal(huellaPerfil({x:20,z:0,rumbo:Math.PI/2},triPerfil,pPerfil),false);
+assert.equal(huellaPerfil({x:20,z:0,rumbo:Math.PI/2},triPerfil,{largo:4.4,ancho:8,batalla:2.6}),true);
+assert.throws(()=>huellaPerfil({x:20,z:0,rumbo:0},triPerfil,{...pPerfil,batalla:5}),RangeError);
+assert.equal(clasificarPerfil([{fuera:0,retroceso:0,max:20}]),'candidato_pendiente');
+assert.equal(clasificarPerfil([{fuera:0,retroceso:0,max:20},{fuera:1,retroceso:0,max:20}]),'rechazado_en_ensayo');
+assert.equal(clasificarPerfil([{fuera:0,retroceso:0,max:36}]),'rechazado_en_ensayo');
+assert.throws(()=>seguirUnion(conector,.1,0),RangeError);
+const cliPerfiles=fileURLToPath(new URL('../../herramientas/ensayar-perfiles-curvas.mjs',import.meta.url));
+const corridaPerfiles=spawnSync(process.execPath,[cliPerfiles],{encoding:'utf8',timeout:120000,maxBuffer:1024*1024});
+assert.equal(corridaPerfiles.status,0,corridaPerfiles.error?.message||corridaPerfiles.stderr||'Falló cribado dimensional');
+const rp=JSON.parse(corridaPerfiles.stdout);
+assert.equal(rp.perfiles.length,5);assert.equal(rp.ajustes.length,11);assert.equal(rp.refinado.length,4);
+for(const p of rp.perfiles){
+  assert.equal(p.rows.length,2);
+  assert.equal(p.estado,clasificarPerfil(p.rows.flatMap(r=>[r.coarse,r.fine])));
+  for(const r of p.rows)assert.ok(r.fine.poses>r.coarse.poses);
+}
+console.log('✓ Perfiles curvas: cribado dimensional, refinamiento y veto ante incidencias');

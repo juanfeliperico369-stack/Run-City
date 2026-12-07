@@ -322,3 +322,21 @@ Se analiza la interpolación lineal de centros y rumbo envuelto de la tabla usad
 | Total | | 556436 | 0 | 0 |
 
 Se ejecutó cálculo equivalente en V8 con datos de `5f1daaf0dd1d1af8aa81fba2dcdfc5c1ee3f3954`; los tiempos, órdenes, llegadas y exclusión mutua coinciden con el ensayo de frenado. CLI `node herramientas/ensayar-reservas-curvas.mjs --barrido` y regresión territorial Node añadidas. Regresiones sintéticas aisladas de separación, cruce con extremos separados, contacto estacionario y argumentos aprobadas. Node y CI del nuevo SHA pendientes. No se modifica motor ni juego; falta validar dimensiones alternativas, obstáculos, alturas, rendimiento y tránsito real.
+
+## Cribado dimensional de cinco perfiles y contraejemplos de refinamiento
+
+Perfiles experimentales (no catálogo): moto 2,2×0,85 m batalla 1,45; auto 4,4×1,9 m batalla 2,6; camioneta 4,8×2 m batalla 2,85; bus 10,5×2,5 m batalla 5,5; camión 8×2,5 m batalla 4,5. Bicicleta cinemática ideal con batalla parametrizable, sin inclinación de moto, ruedas múltiples, articulación ni dinámica real. Se usan los conectores de Berrío anteriores (ida recorte 10/10 m, retorno 2/2 m), solo zona entre estación 12 y final menos 12 m; giro medido en ruta completa. Malla de huella al menos 11×5 puntos, separación longitudinal ≤0,44 m, lateral ≤0,475 m; sin demostrar cobertura continua. Datos de `43bfabdc2cdfbdb3e7208b3ba4c5af1935928cbb`, cálculo equivalente en V8.
+
+| Perfil | Salidas ida / regreso a 5 cm | Salidas ida / regreso a 2,5 cm | Giro máximo (°) |
+|---|---|---|---:|
+| Moto | 0 / 1 | 0 / 1 | 18,074 |
+| Auto | 0 / 0 | 0 / 4 | 29,716 |
+| Camioneta | 31 / 16 | 62 / 32 | 31,891 |
+| Bus | 549 / 288 | 1098 / 576 | 48,704 |
+| Camión | 365 / 196 | 730 / 392 | 43,506 |
+
+2071 poses interiores por sentido a 5 cm, 4143 a 2,5 cm. Sin retroceso detectado. El retorno original queda rechazado incluso para auto: la conclusión geométrica favorable previa se restringía al muestreo más grueso. Esto no invalida los recuentos de exclusión mutua sobre las tablas interpoladas anteriores, pero sí impide usarlos para autorizar la circulación. Los perfiles pesados requieren geometría propia y no se permiten por el diagnóstico actual.
+
+Se exploraron 11 recortes alternativos del retorno para moto/auto a 2,5 cm: 2/3, 2/5, 2/6, 2/8, 3/3, 4/4, 5/5, 6/6, 8/8, 10/10, 12/12 m. Solo 2/5 obtuvo cero salidas en ambos perfiles. Al refinar simultáneamente a 1,25 cm y malla ≥21×9, 8286 poses interiores por sentido/perfil, se detectaron 6 salidas de moto (primera estación 48,7586) y 17 de auto (47,9212) en ese retorno alternativo; ida 10/10 permaneció sin incidencias detectadas en ambos ligeros. No se puede separar el efecto temporal de la malla en esta última comparación. No se sustituye el retorno de los ensayos de reservas por el alternativo. No se declaran trayectorias autorizadas; buscar margen geométrico positivo, cobertura continua y volver a comprobar colisiones con dimensiones mixtas.
+
+CLI `node herramientas/ensayar-perfiles-curvas.mjs`; clasificación `rechazado_en_ensayo` si algún muestreo detecta salida, retroceso o giro >35°; en otro caso `candidato_pendiente` (no autorizado). Se añade regresión sintética y territorial a Node, pendiente de CI. La CI del SHA anterior 43bfabd completó 4/4 y el log juego 146372428158 confirma frenado y barrido. No se cambia motor ni juego.
