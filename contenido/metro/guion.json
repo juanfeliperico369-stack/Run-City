@@ -136,5 +136,53 @@
     "personaje": "Rosalba",
     "texto": "Con calma: tres trenes en servicio terminaron en el patio y el supervisor tomó el turno. Antes de abrir la señal hacia el patio, mire bien quién es el próximo en llegar.",
     "escena": "metro_puesto_relevo"
+  },
+  {
+    "id": "metro_bus_01",
+    "personaje": "Rosalba",
+    "texto": "Hoy tomas el volante de la ruta alimentadora. Acércate despacio a cada paradero, alinea las puertas con la franja amarilla y conecta el barrio con la estación.",
+    "escena": "metro_bus_inicio"
+  },
+  {
+    "id": "metro_bus_02",
+    "personaje": "Rosalba",
+    "texto": "Parada serena y puertas a tiempo: recuerda que atrás viajan niños, abuelos y gente que va estudiando. La suavidad al frenar también es puntualidad.",
+    "escena": "metro_bus_parada"
+  },
+  {
+    "id": "metro_bus_03",
+    "personaje": "Rosalba",
+    "texto": "En el corredor exclusivo la estación va elevada: entra parejo, detén el bus frente a las bahías de abordaje y espera a que cierren las puertas antes de arrancar.",
+    "escena": "metro_bus_corredor"
+  },
+  {
+    "id": "metro_bus_04",
+    "personaje": "Rosalba",
+    "texto": "Excelente recorrido, conductor. Cada enlace limpio entre las laderas y las estaciones hace que todo el valle se mueva como un solo sistema.",
+    "escena": "metro_bus_cierre"
+  },
+  {
+    "id": "metro_cab_01",
+    "personaje": "Rosalba",
+    "texto": "Vamos a trazar una línea de cable sobre la ladera. Estudia el perfil del terreno antes de levantar pilonas: el cable debe pasar siempre con despeje seguro.",
+    "escena": "metro_metrocable_inicio"
+  },
+  {
+    "id": "metro_cab_02",
+    "personaje": "Rosalba",
+    "texto": "Ojo con ese vano tan largo: si el cable cuelga demasiado sobre la cresta, necesita una pilona más alta o un apoyo intermedio para vencer el viento.",
+    "escena": "metro_metrocable_alerta"
+  },
+  {
+    "id": "metro_cab_03",
+    "personaje": "Rosalba",
+    "texto": "Una estación de barrio en media ladera cuesta un poco más, pero acerca el transporte a cientos de familias y mejora la capacidad por hora.",
+    "escena": "metro_metrocable_estacion"
+  },
+  {
+    "id": "metro_cab_04",
+    "personaje": "Rosalba",
+    "texto": "¡Prueba inaugural aprobada! Ver esas cabinas subir silenciosas sobre la montaña es una de las postales más bonitas de este valle.",
+    "escena": "metro_metrocable_cierre"
   }
 ]

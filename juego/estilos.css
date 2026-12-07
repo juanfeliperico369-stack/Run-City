@@ -31,7 +31,7 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 #mision-dist { color: var(--foco); font-variant-numeric: tabular-nums; }
 /* mientras un personaje habla, el objetivo queda en su nombre (el diálogo ya lo está explicando) y no le quita espacio a la calle */
 body.hablando #mision-paso, body.hablando #mision-dist { display: none; }
-#aviso { position: absolute; left: 50%; transform: translateX(-50%); top: calc(var(--seguro-arriba) + 150px); background: var(--panel); border-radius: 12px; padding: 8px 14px; max-width: calc(86vw / var(--escala-ui, 1)); text-align: center; pointer-events: none; }  /* crece con su texto: nada recortado */
+#aviso { position: absolute; left: 50%; transform: translateX(-50%); top: calc(var(--seguro-arriba) + 276px); background: var(--panel); border-radius: 12px; padding: 8px 14px; max-width: calc(86vw / var(--escala-ui, 1)); text-align: center; pointer-events: none; }  /* debajo del radar y Mapa en vertical; crece con su texto */
 #b-accion { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--seguro-abajo) + 140px); background: var(--ciclovia); border-color: #f7f3e9; font-weight: 700; }
 #zona-palanca { position: absolute; left: 0; bottom: 0; width: 46vw; height: 42vh; }
 #palanca { position: absolute; left: calc(14px + 58px); bottom: calc(var(--seguro-abajo) + 4px); transform: translate(-50%, 0); border-radius: 50%; background: rgba(18, 24, 34, .45); border: 2px solid rgba(250, 248, 245, .45); pointer-events: none; }
@@ -360,18 +360,19 @@ body.contemplando #gps-mini, body.maquinista #gps-mini { display: none; }
    avance automático, el cambio de vehículo, correr y saltar, que no aplican en la cabina. Quedan la palanca, el tablero, el freno
    (frena a fondo), la acción (las puertas), la pausa y la cámara */
 body.maquinista #mision, body.maquinista #b-gps, body.maquinista #b-auto, body.maquinista #b-vehiculo, body.maquinista #b-correr, body.maquinista #b-saltar { display: none; }
-#contemplar { position: fixed; left: 50%; transform: translateX(-50%); bottom: var(--seguro-abajo); z-index: 5; width: min(560px, calc(100vw - 20px)); max-height: 44vh; overflow: auto; background: var(--panel); border: 1px solid var(--borde); border-radius: 14px; padding: 8px 12px; font-size: 14px; line-height: 1.35; }
+#contemplar { position: fixed; left: 50%; transform: translateX(-50%); bottom: var(--seguro-abajo); z-index: 5; width: min(560px, calc(100vw - 20px)); max-height: 46vh; overflow: hidden; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--borde); border-radius: 14px; padding: 8px 12px; font-size: 14px; line-height: 1.35; }
 #contemplar[hidden] { display: none; }
-#contemplar .ct-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#contemplar .ct-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; }
 #contemplar h2 { font-size: 17px; margin: 0; min-width: 0; }
 #contemplar #ct-plegar { font-size: 14px; white-space: nowrap; }
+#contemplar .ct-datos { overflow-y: auto; flex: 1 1 auto; min-height: 0; }
 #contemplar .ct-datos p { margin: 4px 0; }
 #contemplar .ct-alto { color: var(--foco); font-weight: 700; }
 #contemplar .ct-album { color: var(--texto2); font-size: 13px; }
-#contemplar .ct-botones { display: grid; grid-template-columns: 48px 1fr 1fr auto; gap: 6px; margin-top: 6px; }
+#contemplar .ct-botones { display: grid; grid-template-columns: 48px 1fr 1fr auto; gap: 6px; margin-top: 6px; flex-shrink: 0; }
 #contemplar .ct-botones button { font-size: 15px; font-weight: 700; padding: 0 8px; white-space: nowrap; }
-/* en pantallas angostas (U‑2), los cuatro botones van de a dos para que ninguno recorte su texto */
-@media (max-width: 400px) { #contemplar .ct-botones { grid-template-columns: repeat(2, 1fr); } }
+/* en pantallas angostas (hasta 440 px, incluido 412×860), los cuatro botones van de a dos para que ninguno recorte su texto */
+@media (max-width: 440px) { #contemplar .ct-botones { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 #contemplar #ct-leer { font-size: 18px; min-width: 48px; padding: 0 6px; margin-left: auto; }
 #contemplar.plegada .ct-datos { display: none; }
 /* El Metro · el tablero del Maquinista (modos/maquinista.js): a la derecha, sobre los botones y sobre la acción (también con la
@@ -390,7 +391,7 @@ body.maquinista #mision, body.maquinista #b-gps, body.maquinista #b-auto, body.m
 #tablero-maq .peligro { background: #8f1d1d; }
 @media (orientation: landscape) and (max-height: 500px) {
   #tablero-maq { bottom: auto; top: calc(var(--seguro-arriba) + 58px * var(--escala-ui, 1)); }   /* debajo de la barra de arriba, también al 130 % */
-  #contemplar { width: min(620px, calc(100vw - 24px)); max-height: 52vh; }
+  #contemplar { width: min(640px, calc(100vw - 24px)); max-height: 58vh; }
 }
 /* las misiones de las ediciones que se cumplen solas al llegar a la meta (sin botón de completar a mano) */
 .ed-sola { display: inline-flex; align-items: center; min-height: 48px; font-size: 13px; font-weight: 800; color: var(--primario); }
