@@ -1,4 +1,4 @@
-Run City 0.30.0 (Desde el cerro)
-Run-City=b3e484f
-motorcity=ff9d0c5
-armado=e3b2806d4d066491cd5a
+Run City 0.31.0 (De refilón)
+Run-City=c04c689
+motorcity=62699c8
+armado=f94bc3169eba6c78aea4
