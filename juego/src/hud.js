@@ -68,7 +68,48 @@ export class Hud {
     const d = (m.dist != null ? Math.round(m.dist) + ' m ' + (m.flecha || '') : '') + reloj;
     if (d !== this._mDist) { this._mDist = d; $('mision-dist').textContent = d; }
   }
-  avisar(texto) { if (this.cola[this.cola.length - 1] !== texto && this.cola.length < 6) this.cola.push(texto); }
+  /* { ya: true } es la respuesta a un toque del jugador: sale en el cuadro siguiente, delante de los avisos que esperaban
+     en la fila, para que el botón no parezca muerto */
+  avisar(texto, { ya = false } = {}) {
+    if (ya) { this.cola = [texto, ...this.cola.filter(t => t !== texto)].slice(0, 6); this.avisoHasta = 0; return; }
+    if (this.cola[this.cola.length - 1] !== texto && this.cola.length < 6) this.cola.push(texto);
+  }
+  /* 7‑dic (Claude B): arriba, en el celular parado, nada se tapa. La tarjeta de la misión crece hacia abajo con los nombres
+     largos («Lleva 2 a Museo de Antioquia» ocupa dos líneas); el letrero del GPS va a la izquierda del radar, a la altura de su
+     borde de abajo; el aviso va al centro, más abajo, y el botón del mapa debajo del radar. Se cruzaban. Ahora, medido en la
+     pantalla de verdad:
+     - si la tarjeta alcanza el letrero, el letrero baja lo justo (--letrero-baja);
+     - el aviso va debajo de todo lo que tenga encima en su columna (el letrero del lugar, la tarjeta, el letrero, el radar y,
+       con la interfaz grande, el botón del mapa): --aviso-arriba, y estilos.css nunca lo sube de su sitio de siempre. La
+       columna es la mitad del centro de la pantalla, lo más ancho que puede ser el aviso (left: 50%), así que todos los avisos
+       salen a la misma altura. En el celular acostado el aviso va arriba al centro y, al 100 %, nada cae en su columna; con
+       la interfaz grande, la tarjeta y el botón del mapa sí, y el aviso baja.
+     ResizeObserver avisa solo cuando algo cambia de tamaño, así que no se mide nada en el bucle. Las medidas de
+     getBoundingClientRect son de la pantalla; el letrero y el aviso van con zoom (--escala-ui), por eso se divide por la escala */
+  vigilarLetrero(letrero) {
+    if (!letrero || typeof ResizeObserver !== 'function') return;
+    const mision = $('mision'), raiz = document.documentElement;
+    const caja = el => { if (!el || el.hidden || !el.offsetParent) return null; const r = el.getBoundingClientRect(); return r.width && r.height ? r : null; };
+    let baja = 0, aviso = 0;
+    const acomodar = () => {
+      const z = parseFloat(raiz.style.getPropertyValue('--escala-ui')) || 1, m = caja(mision), l = caja(letrero);
+      let nueva = 0, abajo = 0;
+      if (m && l) {
+        const arriba = l.top - baja * z;   // donde iría el letrero sin bajar
+        if (m.right > l.left && m.left < l.right && m.bottom + 4 * z > arriba) nueva = Math.ceil((m.bottom + 4 * z - arriba) / z);
+      }
+      const W = innerWidth, izq = W / 4 + 2, der = W * 3 / 4 - 2, radar = document.getElementById('gps-mini');
+      const encima = [caja($('lugar')), m, l && { left: l.left, right: l.right, bottom: l.bottom + (nueva - baja) * z }, caja(radar?.querySelector('canvas')), caja(document.getElementById('b-gps'))];
+      for (const r of encima) if (r && r.left < der && r.right > izq) abajo = Math.max(abajo, r.bottom + 8 * z);
+      const nuevoAviso = abajo ? Math.ceil(abajo / z) : 0;
+      if (nueva !== baja) { baja = nueva; raiz.style.setProperty('--letrero-baja', baja + 'px'); }
+      if (nuevoAviso !== aviso) { aviso = nuevoAviso; if (aviso) raiz.style.setProperty('--aviso-arriba', aviso + 'px'); else raiz.style.removeProperty('--aviso-arriba'); }
+    };
+    this._vigia = new ResizeObserver(acomodar);
+    this._vigia.observe(mision); this._vigia.observe(letrero);
+    const radar = document.getElementById('gps-mini'); if (radar) this._vigia.observe(radar);
+    addEventListener('resize', acomodar);
+  }
   /* diálogos del guion: { personaje, texto }. Caben en las líneas del diseño G‑5 (dialogo_max_lineas): si una línea es más
      larga, se parte en páginas por palabras (nada queda recortado ni escondido). Siguen solas o con «Seguir»; el juego no se detiene. */
   hablar(lineas) { for (const l of lineas) if (l) this.dialogos.push(l); if (!this.dialogoActivo) this._siguienteDialogo(); }

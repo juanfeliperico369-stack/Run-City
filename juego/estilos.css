@@ -405,3 +405,27 @@ body.maquinista #mision, body.maquinista #b-gps, body.maquinista #b-auto, body.m
 #panel .ar-tramos button { min-height: 48px; padding: 0 4px; font-variant-numeric: tabular-nums; }
 #panel .ar-botones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 #panel .ar-botones button { flex: 1 1 140px; min-height: 48px; }
+/* 7‑dic · el minijuego de la reparación del Técnico (modos/encicla-campo.js): botones grandes con forma y color sobre tinta,
+   sin destellos (A‑6). Encendido, escogido y conectado se ven por el fondo y se dicen en la etiqueta del botón */
+#panel .rep-ayuda { font-weight: 800; min-height: 1.4em; }
+#panel .rep-botones { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0; }
+#panel .rep-cables { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 8px 0; }
+#panel .rep-cables > div { display: grid; gap: 8px; }
+#panel .rep-lado { margin: 0; text-align: center; font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
+#panel .rep-b { min-height: 56px; padding: 0; font-size: 28px; line-height: 1; background: #111; color: var(--rep); }
+#panel .rep-b.encendido, #panel .rep-b.escogido, #panel .rep-b.conectado { background: var(--rep); color: #111; }
+#panel .rep-b.escogido { outline: 3px solid var(--tinta); outline-offset: 2px; }
+#panel .rep-b.apagado { background: #2a2f35; color: #c9d1d8; }
+#panel .rep-b.espera { opacity: .8; }
+#panel .rep-b[aria-disabled="true"] { cursor: default; }
+#panel .rep-prog { text-align: center; letter-spacing: 6px; font-size: 18px; margin: 4px 0 0; color: var(--primario); }
+/* 7‑dic (Claude B): arriba nada se tapa. Con una ruta en el GPS, su letrero va a la izquierda del radar y la tarjeta de la misión
+   crece hacia abajo; el aviso va al centro. Hud.vigilarLetrero (hud.js) mide la pantalla: baja el letrero lo justo si la tarjeta
+   lo alcanza (--letrero-baja) y pone el aviso debajo de lo que tenga encima en su columna (--aviso-arriba), nunca más arriba de
+   su sitio de siempre. Sin la medida, con ruta el aviso va debajo del radar (84 + 124 px) */
+#gps-mini.con-ruta span { transform: translateY(var(--letrero-baja, 0px)); max-width: min(46vw, calc(100vw / var(--escala-ui, 1) - 150px)); }   /* con la interfaz grande no se sale por la izquierda */
+@media (orientation: portrait), (min-height: 501px) {
+  #hud #aviso { top: max(calc(var(--seguro-arriba) + 150px), var(--aviso-arriba, 0px)); }
+  #hud:has(#gps-mini.con-ruta) #aviso { top: max(calc(var(--seguro-arriba) + 216px), var(--aviso-arriba, 0px)); }
+}
+@media (orientation: landscape) and (max-height: 500px) { #hud #aviso { top: max(calc(var(--seguro-arriba) + 36px), var(--aviso-arriba, 0px)); } }

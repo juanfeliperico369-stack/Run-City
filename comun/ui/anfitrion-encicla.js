@@ -3,7 +3,10 @@
    - Vista panorámica SVG de la estación con anclajes libres/ocupados (cero logotipos ni recursos externos).
    - 4 tipos de solicitud con formas A-4 únicas: ● Préstamo, ▲ Devolución, ◆ Ruta / mapa, ■ Falla.
    - Contrato limpio de eventos: entregar_bici, recibir_bici, orientar_usuario, revisar_bici, pedir_balance,
-     pausar y cerrar. */
+     pausar y cerrar.
+   - Aditivo (7‑dic, Claude B, la revisión de la tarjeta del original): si la persona trae `tarjeta` ({ numero, activa, motivo }),
+     se muestra con ✓ o ✕ y aparece «✋ Negar con amabilidad» (negar_prestamo). Con `camionSeg`, el botón de balance dice cuánto
+     falta para que llegue el camión. Sin esos campos, el panel queda igual que antes. */
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const num = (v, d = 0) => (Number.isFinite(Number(v)) ? Math.max(0, Math.round(Number(v))) : d);
@@ -21,6 +24,7 @@ export const ACCIONES_ANFITRION = Object.freeze([
   'orientar_usuario',
   'revisar_bici',
   'pedir_balance',
+  'negar_prestamo',
   'pausar',
   'cerrar'
 ]);
@@ -72,6 +76,12 @@ export function estadoDemoAnfitrion() {
   };
 }
 
+/* la tarjeta de quien pide prestado (aditivo): ✓ activa o ✕ con la sanción, para que el color no sea lo único que avise (A‑4) */
+function tarjetaHtml(u) {
+  const t = u?.tarjeta; if (!t) return '';
+  return `<p class="anf-tarjeta ${t.activa ? 'activa' : 'sancion'}">🪪 Tarjeta ${esc(t.numero)} · ${t.activa ? '✓ Activa' : '✕ ' + esc(t.motivo || 'Con sanción')}</p>`;
+}
+
 export function htmlPanelAnfitrion(estadoEntrada = {}) {
   const e = { ...estadoDemoAnfitrion(), ...estadoEntrada };
   const cap = Math.max(1, num(e.capacidad, 12));
@@ -107,11 +117,16 @@ export function htmlPanelAnfitrion(estadoEntrada = {}) {
         <span class="anf-pac-pista" aria-hidden="true"><i class="anf-pac-lleno ${clasePac}" style="width:${pac}%"></i></span>
         <span>${pac}%</span>
       </div>
+      ${tarjetaHtml(u)}
       <button type="button" class="anf-btn ${esc(meta.id)}" data-accion="${esc(meta.accion)}" data-usuario="${esc(u.id)}"${bloqueado ? ' disabled' : ''}>${esc(textoBtn)}</button>
+      ${u.tarjeta && meta.id === 'prestamo' ? `<button type="button" class="anf-btn negar" data-accion="negar_prestamo" data-usuario="${esc(u.id)}">✋ Negar con amabilidad</button>` : ''}
     </article>`;
   }).join('') || '<p class="anf-gomez">Estación despejada por ahora. Espera al siguiente grupo de ciclistas.</p>';
 
-  const botonBalance = necesitaBalance
+  const camion = e.camionSeg != null && Number.isFinite(Number(e.camionSeg));
+  const botonBalance = camion
+    ? `<p class="anf-camion" role="status">🚚 El camión de balance llega en ${num(e.camionSeg)} s</p>`
+    : necesitaBalance
     ? `<button type="button" class="anf-btn-balance" data-accion="pedir_balance">${bicis === 0 ? '☎ Pedir bicis al camión de balance' : '☎ Pedir retiro de bicis (balance)'}</button>`
     : '';
 

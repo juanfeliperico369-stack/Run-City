@@ -3,7 +3,10 @@
    - la Sala de Control de EnCicla: el «Monitoreo» del original, con el panel de comun/ui/monitoreo-encicla.js y la simulación
      de modos/sala-control.js;
    - el Puesto de Control de El Metro: el «Despacho» y «Un día de operación» del original, con el panel de
-     comun/ui/puesto-control-metro.js y la simulación de modos/puesto-control.js.
+     comun/ui/puesto-control-metro.js y la simulación de modos/puesto-control.js;
+   - los oficios de turno corto de EnCicla (OficioEncicla, con su ficha en OFICIOS_PANEL): el Mecánico (el taller), la Bodega
+     (clasificar repuestos) y el Anfitrión (atender la estación), con los paneles de Antigravity de comun/ui/ y la lógica de
+     modos/taller-mecanico.js, modos/bodega.js y modos/anfitrion.js.
    - El panel cubre la pantalla (z 5, antes de #panel: el resultado y la pausa quedan encima). El mundo queda quieto debajo.
    - El turno corre con el reloj real del juego: la pausa del juego lo detiene, y el panel tiene su propia pausa.
    - El panel de Gemini se vuelve a pintar entero (innerHTML). Por eso aquí se pinta 4 veces por segundo y nunca con el dedo
@@ -13,7 +16,13 @@ import { montarMonitoreoEncicla } from '../../../comun/ui/monitoreo-encicla.js';
 import { montarPuestoControlMetro } from '../../../comun/ui/puesto-control-metro.js';
 import { SalaControl, SALA, hhmm, efectoNovedad } from './sala-control.js';
 import { PuestoControl, PUESTO } from './puesto-control.js';
-import { estacionesBicis } from './encicla-arcade.js';
+import { estacionesBicis, cercana } from './encicla-arcade.js';
+import { montarMecanicoEncicla } from '../../../comun/ui/mecanico-encicla.js';
+import { montarBodegaEncicla } from '../../../comun/ui/bodega-encicla.js';
+import { montarAnfitrionEncicla } from '../../../comun/ui/anfitrion-encicla.js';
+import { TallerMecanico, MECANICO } from './taller-mecanico.js';
+import { Bodega, BODEGA } from './bodega.js';
+import { Anfitrion, ANFITRION } from './anfitrion.js';
 import { factorPlazo, alCambiarPlazo } from '../tiempo.js';
 
 const ESTILO = `
@@ -25,7 +34,8 @@ const ESTILO = `
 `;
 
 /* la llave del foco: el botón se reconoce por lo que hace, no por el nodo (el nodo cambia en cada pintada) */
-const llaveFoco = el => el?.dataset ? ['accion', 'estacion', 'zona', 'linea', 'aguja', 'tren'].map(k => el.dataset[k] || '').join('|') : '';
+const LLAVES = ['accion', 'estacion', 'zona', 'linea', 'aguja', 'tren', 'herramienta', 'pieza', 'caja', 'repuesto', 'usuario', 'oficio'];
+const llaveFoco = el => el?.dataset ? LLAVES.map(k => el.dataset[k] || '').join('|') : '';
 const buscarFoco = (raiz, llave) => [...raiz.querySelectorAll('button')].find(b => llaveFoco(b) === llave) || null;
 
 export class PanelOficio {
@@ -39,11 +49,17 @@ export class PanelOficio {
     if (!d.getElementById('oficio-estilo')) { const s = d.createElement('style'); s.id = 'oficio-estilo'; s.textContent = ESTILO; d.head.append(s); }
     for (const href of css) if (!d.querySelector(`link[data-oficio="${href}"]`)) { const l = d.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.dataset.oficio = href; d.head.append(l); }
     if (this.el) return;
-    this.el = d.createElement('div'); this.el.id = 'oficio'; this.el.className = 'oficio'; this.el.hidden = true;
-    this.el.setAttribute('role', 'dialog'); this.el.setAttribute('aria-modal', 'true');
-    this.cuerpo = d.createElement('div'); this.cuerpo.className = 'oficio-cuerpo'; this.el.append(this.cuerpo);
-    const panel = d.getElementById('panel');
-    if (panel?.parentNode) panel.parentNode.insertBefore(this.el, panel); else d.body.append(this.el);
+    /* un solo #oficio en la página: la Sala y los oficios de turno corto lo comparten (solo hay un turno a la vez). Antes cada
+       uno creaba el suyo, con el mismo id, y el que se abría dejaba a los otros inertes debajo */
+    const ya = d.getElementById('oficio');
+    if (ya) { this.el = ya; this.cuerpo = ya.querySelector('.oficio-cuerpo'); }
+    else {
+      this.el = d.createElement('div'); this.el.id = 'oficio'; this.el.className = 'oficio'; this.el.hidden = true;
+      this.el.setAttribute('role', 'dialog'); this.el.setAttribute('aria-modal', 'true');
+      this.cuerpo = d.createElement('div'); this.cuerpo.className = 'oficio-cuerpo'; this.el.append(this.cuerpo);
+      const panel = d.getElementById('panel');
+      if (panel?.parentNode) panel.parentNode.insertBefore(this.el, panel); else d.body.append(this.el);
+    }
     /* el dedo abajo: no se repinta hasta un momento después de soltar (el clic llega después del pointerup) */
     this.el.addEventListener('pointerdown', () => { this.abajo = true; });
     const soltar = () => { if (this.abajo) { this.abajo = false; this.gracia = 0.12; } };
@@ -67,6 +83,10 @@ export class PanelOficio {
   }
   /* pide pintar: se junta con lo pendiente y sale en el próximo turno de pintada (o ya, si `ya`) */
   pedir(parcial, ya = false) { this.pendiente = { ...(this.pendiente || {}), ...parcial }; if (ya) this.t = this.cadaS; }
+  /* lo que tocó la persona ya llegó (el clic llega después del pointerup, y la tecla no tiene dedo): se pinta en el acto. Con
+     la gracia, quien tocaba seguido dejaba el panel con el estado de antes, y el toque siguiente salía con él (en el taller,
+     la herramienta vieja) */
+  ahora(parcial) { if (!this.activo) return; this.pedir(parcial); this.gracia = 0; this.abajo = false; this.t = 0; this._pintar(); }
   cuadro(dtReal) {
     if (!this.activo) return;
     if (this.gracia > 0) { this.gracia -= dtReal; return; }
@@ -287,5 +307,149 @@ export class PuestoMetro {
       despachos: P.despachos, llegadas: P.llegadas, faltas: P.faltas, fallas: P.fallasTotal, fallasAtendidas: P.fallasAtendidas, ordenes: P.ordenes,
       linea: this.linea, pintadas: this.panel.pintadas, agujas: e.agujas, trenes: e.trenes, avisos: P.avisos(), sugerencia: P.sugerencia(),
       inicio: hhmm(PUESTO.inicio), fin: hhmm(PUESTO.fin) };
+  }
+}
+
+/* EnCicla · los oficios de turno corto en panel (7‑dic): el Mecánico, la Bodega y el Anfitrión. Cada ficha dice qué lógica y qué
+   panel usa, lo que se guarda, las teclas, los sonidos y los textos de antes y después del turno (principal.js los muestra).
+   Las tres lógicas comparten la forma: accion(ev) y paso(dt) devuelven lo que pasó ({ tipo }), vista() es el estado del panel,
+   escalar(k) estira el turno con «Sin prisa» y terminar(motivo) da el resultado, con las hojas, las metas y cumplio. */
+const herr = herramientaId => ({ tipo: 'seleccionar_herramienta', herramientaId });
+const caja = cajaId => ({ tipo: 'clasificar_en_caja', cajaId });
+export const OFICIOS_PANEL = Object.freeze({
+  mecanico: Object.freeze({
+    id: 'mecanico', icono: '🔧', nombre: 'Mecánico', etiqueta: 'Taller del Mecánico de EnCicla', css: 'mecanico-encicla.css', montar: montarMecanicoEncicla, Clase: TallerMecanico,
+    registro0: { reparadas: 0, perfectas: 0 }, sumar: (R, r) => { R.reparadas += r.reparadas; R.perfectas += r.perfectas; },
+    opciones: h => ({ estaciones: h.estaciones.map(q => q.nombre).filter(Boolean) }),
+    /* 1 a 4: las herramientas, en el orden del panel */
+    teclas: { Digit1: herr('parche'), Digit2: herr('llave'), Digit3: herr('aceite'), Digit4: herr('probador') },
+    /* el botón de la pieza no trae herramienta: el panel le pone la que tenía pintada. La que vale es la última que se escogió
+       (la del turno), aunque el panel no se haya alcanzado a pintar */
+    evento: ev => ev.tipo === 'aplicar_en_pieza' ? { ...ev, herramientaId: null } : ev,
+    sonidos: { reparada: 'click', lista: 'combo', entregada: 'deliver', error: 'dmiss', herramienta: 'click', pausa: 'click', pendiente: 'warn' },
+    salir: 'Toca ✕ otra vez para dejar el taller. Si sales ahora, no cuenta para el récord.',
+    menu: 'Repara las bicis del banco con la herramienta justa',
+    intro: () => `Un turno de ${MECANICO.dur_s / 60} minutos en el taller. Llegan bicis de las estaciones con ${MECANICO.fallas[0]} o ${MECANICO.fallas[1]} piezas malas, y cada una espera ${MECANICO.porBici_s} s en el banco. Escoge la herramienta y tócala en la pieza marcada: la equivocada quita ${MECANICO.castigo_s} s. <b>Metas: ${MECANICO.meta} bicis, máximo ${MECANICO.maxErrores} herramientas equivocadas y ${MECANICO.perfectas} bicis perfectas.</b>`,
+    resumen: r => `${r.reparadas} ${r.reparadas === 1 ? 'bici reparada' : 'bicis reparadas'} · ${r.perfectas} ${r.perfectas === 1 ? 'perfecta' : 'perfectas'} · ${r.errores} ${r.errores === 1 ? 'herramienta equivocada' : 'herramientas equivocadas'} · ${r.pendientes} ${r.pendientes === 1 ? 'pendiente' : 'pendientes'}`,
+    consejo: r => r.pendientes > 2 ? 'Entrega la bici apenas quede lista: mientras está en el banco no llega la siguiente.' : r.errores > MECANICO.maxErrores ? 'La rueda va con 🩹, los frenos y el sillín con 🔧, la cadena con 💧 y las luces con ⚡. Con el teclado: 1, 2, 3 y 4.' : '',
+    record: R => R.turnos ? `Récord: ${R.mejor} ❦ · ${R.reparadas} bicis reparadas` : `${MECANICO.meta} bicis por turno · sin jugar todavía`
+  }),
+  bodega: Object.freeze({
+    id: 'bodega', icono: '📦', nombre: 'Bodega', etiqueta: 'Bodega de repuestos de EnCicla', css: 'bodega-encicla.css', montar: montarBodegaEncicla, Clase: Bodega,
+    registro0: { clasificadas: 0, camiones: 0 }, sumar: (R, r) => { R.clasificadas += r.ok; R.camiones += r.camiones; },
+    opciones: () => ({}),
+    /* 1 a 4: los estantes, en el orden del panel; X, 0 o Supr: a reciclaje */
+    teclas: { Digit1: caja('rodaje'), Digit2: caja('transmision'), Digit3: caja('frenos'), Digit4: caja('electrico'),
+      KeyX: { tipo: 'descartar_pieza' }, Digit0: { tipo: 'descartar_pieza' }, Delete: { tipo: 'descartar_pieza' } },
+    sonidos: { acierto: 'coin', error: 'dmiss', caida: 'warn', pausa: 'click', camion: 'deliver' },
+    salir: 'Toca ✕ otra vez para dejar la bodega. Si sales ahora, no cuenta para el récord.',
+    menu: 'Clasifica los repuestos de la banda antes de que se caigan',
+    intro: () => `Un turno de ${BODEGA.dur_s / 60} minutos en la bodega. La banda trae repuestos cada vez más rápido: toca su estante, y si viene dañado, mándalo a reciclaje (✕). Si tardas, se cae. Con ${BODEGA.comboX2} seguidos, cada uno vale el doble. <b>Metas: ${BODEGA.meta} piezas, ${BODEGA.precision} % de precisión y un camión de reparto lleno (${BODEGA.camion} repuestos buenos).</b>`,
+    resumen: r => `${r.ok} ${r.ok === 1 ? 'pieza clasificada' : 'piezas clasificadas'} · ${r.precision} % de precisión · ${r.camiones} ${r.camiones === 1 ? 'camión' : 'camiones'} · ${r.caidas} ${r.caidas === 1 ? 'caída' : 'caídas'}`,
+    consejo: r => r.caidas > r.errores && r.caidas > 4 ? 'Al final la banda va más rápido: mira la siguiente pieza en la fila mientras clasificas la de ahora. Con el teclado: 1 a 4 y X.' : r.precision < BODEGA.precision ? 'Lo dañado se ve rojo y dice «No apto»: va a reciclaje, aunque sea de un estante.' : '',
+    record: R => R.turnos ? `Récord: ${R.mejor} ❦ · ${R.clasificadas} piezas clasificadas` : `${BODEGA.meta} piezas por turno · sin jugar todavía`
+  }),
+  anfitrion: Object.freeze({
+    id: 'anfitrion', icono: '🙋', nombre: 'Anfitrión', etiqueta: 'Anfitrión de la estación de EnCicla', css: 'anfitrion-encicla.css', montar: montarAnfitrionEncicla, Clase: Anfitrion,
+    registro0: { atendidos: 0, enojados: 0 }, sumar: (R, r) => { R.atendidos += r.atendidos; R.enojados += r.enojados; },
+    /* la estación más cercana al jugador: allí se atiende */
+    opciones: (h, { cerca } = {}) => ({ estacion: (cerca && cercana(h.estaciones, cerca)?.estacion.nombre) || h.estaciones[0]?.nombre || 'Parque Berrío' }),
+    teclas: {},
+    sonidos: { bien: 'coin', error: 'dmiss', enojado: 'warn', camion: 'deliver', balance: 'click', pausa: 'click' },
+    salir: 'Toca ✕ otra vez para dejar la estación. Si sales ahora, no cuenta para el récord.',
+    menu: 'Atiende la fila de la estación: préstamos, devoluciones y dudas',
+    intro: () => `Un turno de ${ANFITRION.dur_s / 60} minutos en la estación más cercana. Llega gente a prestar, a devolver, a que le revisen la bici o a preguntar. Atiende primero a quien tenga menos paciencia, y revisa la tarjeta antes de prestar: con una sanción, se niega con amabilidad. Si se acaban las bicis o los anclajes, pide el camión de balance. <b>Metas: ${ANFITRION.meta} personas, máximo ${ANFITRION.maxErrores} errores y ${ANFITRION.servicio} % de servicio.</b>`,
+    resumen: r => `${r.atendidos} ${r.atendidos === 1 ? 'persona atendida' : 'personas atendidas'} · ${r.servicio} % de servicio · ${r.enojados} ${r.enojados === 1 ? 'se fue enojada' : 'se fueron enojadas'} · ${r.errores} ${r.errores === 1 ? 'error' : 'errores'}`,
+    consejo: r => r.enojados > 2 ? 'La fila va ordenada por paciencia: la de arriba es la que primero se va.' : r.errores > ANFITRION.maxErrores ? 'Antes de entregar, mira la tarjeta: ✓ Activa se presta; con ✕, «Negar con amabilidad».' : '',
+    record: R => R.turnos ? `Récord: ${R.mejor} ❦ · ${R.atendidos} personas atendidas` : `${ANFITRION.meta} personas por turno · sin jugar todavía`
+  })
+});
+
+export class OficioEncicla {
+  constructor(id, { hud = null, sonido = null, guardado, alGuardar = null, piezas = [], cargarJson = null, novedades = null, doc = globalThis.document } = {}) {
+    this.ficha = OFICIOS_PANEL[id]; if (!this.ficha) throw new Error('Oficio desconocido: ' + id);
+    this.id = id; this.hud = hud; this.sonido = sonido; this.guardado = guardado; this.alGuardar = alGuardar; this.cargarJson = cargarJson; this.novedades = novedades;
+    this.estaciones = estacionesBicis(piezas);
+    this.panel = new PanelOficio({ doc });
+    this.juego = null; this.activo = false; this.confirmarSalida = 0; this.alTerminar = null; this.resultado = null;
+    this.css = new URL('../../../comun/ui/' + this.ficha.css, import.meta.url).href;
+  }
+  get registro() {
+    const M = this.guardado.edicionProg.modos;
+    if (!M[this.id] || typeof M[this.id] !== 'object') M[this.id] = { turnos: 0, mejor: 0, cumplidos: 0, ...this.ficha.registro0 };
+    return M[this.id];
+  }
+  async preparar() {
+    if (this.novedades || !this.cargarJson) return;
+    try { const d = await this.cargarJson('../contenido/encicla/novedades.json'); this.novedades = Array.isArray(d?.novedades) ? d.novedades : []; }
+    catch (e) { this.novedades = []; }
+  }
+  novedadHoy() { return novedadDelDia(this.novedades || []); }
+  /* cerca: [x, z] del jugador (el Anfitrión atiende la estación más cercana). dur_s: un turno más corto, para la prueba en el
+     navegador (la paciencia y lo que paga no cambian) */
+  iniciar({ semilla = (Date.now() >>> 0) || 1, dur_s = null, cerca = null, novedad = this.novedadHoy() } = {}) {
+    if (this.activo) return false;
+    const F = this.ficha;
+    this.juego = new F.Clase({ semilla, dur_s, novedad, ...F.opciones(this, { cerca }) });
+    this.activo = true; this.confirmarSalida = 0; this.resultado = null;
+    /* «Sin prisa» (A‑8): el turno dura el doble de verdad; si se cambia a mitad, el reloj se estira o se encoge */
+    if (factorPlazo() > 1) this.juego.escalar(factorPlazo());
+    this._borrarPlazo = alCambiarPlazo(k => this.juego?.escalar(k));
+    this.panel.abrir({
+      etiqueta: F.etiqueta, css: [this.css], montar: F.montar, estado: this._vista(), alAccion: ev => this.accion(ev),
+      alTecla: e => {
+        if (e.key === 'Escape') { this.accion({ tipo: 'cerrar' }); return true; }
+        if (e.ctrlKey || e.metaKey || e.altKey) return false;
+        if (e.code === 'KeyP') { this.accion({ tipo: 'pausar' }); return true; }
+        const ev = F.teclas[e.code]; if (ev) { this.accion({ ...ev }); return true; }
+        return false;
+      }
+    });
+    return true;
+  }
+  _vista() { const v = this.juego.vista(); if (this.confirmarSalida > 0) v.mensajeGomez = this.ficha.salir; return v; }
+  _sonar(r) { const s = r && (r.camion === true ? this.ficha.sonidos.camion : this.ficha.sonidos[r.tipo]); if (s) this.sonido?.tocar?.(s); }
+  accion(ev) {
+    if (!this.activo || !ev) return;
+    if (ev.tipo === 'cerrar') {
+      if (this.confirmarSalida > 0) { this.terminar('salir'); return; }
+      this.confirmarSalida = 3; this.panel.ahora(this._vista()); return;
+    }
+    const r = this.juego.accion(this.ficha.evento ? this.ficha.evento(ev) : ev);
+    this._sonar(r);
+    if (this.juego.terminado) { this._cerrar(this.juego.resultado); return; }
+    this.panel.ahora(this._vista());
+  }
+  /* dtReal: segundos de verdad del cuadro; con la pausa del juego, el turno no corre */
+  cuadro(dtReal, { pausado = false } = {}) {
+    if (!this.activo) return;
+    const dt = pausado ? 0 : Math.min(dtReal, 0.25);
+    if (this.confirmarSalida > 0 && (this.confirmarSalida -= dt) <= 0) { this.confirmarSalida = 0; this.panel.pedir(this._vista()); }
+    const ev = this.juego.paso(dt);
+    this._sonar(ev);
+    if (this.juego.terminado) { this._cerrar(this.juego.resultado); return; }
+    /* lo que pasa solo (una bici que se va, una pieza que se cae, alguien que se va enojado) se pinta ya */
+    if (dt > 0) this.panel.pedir(this._vista(), !!ev);
+    this.panel.cuadro(Math.min(dtReal, 0.25));
+  }
+  terminar(motivo = 'salir') { if (!this.activo) return null; const r = this.juego.terminar(motivo); this._cerrar(r); return r; }
+  _cerrar(r) {
+    if (!this.activo) return;
+    this.activo = false; this.panel.cerrar(); this._borrarPlazo?.(); this._borrarPlazo = null;
+    if (r && r.motivo !== 'salir') {
+      const R = this.registro; R.turnos++; this.ficha.sumar(R, r);
+      if (r.cumplio) R.cumplidos++;
+      r.record = r.hojas > R.mejor; if (r.record) R.mejor = r.hojas; r.mejor = R.mejor;
+      this.guardado.hojas = (this.guardado.hojas || 0) + r.hojas;
+    }
+    if (r) r.oficio = this.id;
+    this.resultado = r; this.alGuardar?.();
+    const cb = this.alTerminar; if (cb) cb(r);
+  }
+  estado() {
+    if (!this.activo) return { activo: false, turnos: this.registro.turnos, mejor: this.registro.mejor, resultado: this.resultado || null };
+    const J = this.juego;
+    return { activo: true, oficio: this.id, reloj: Math.round(J.reloj * 10) / 10, hojas: J.hojas, pausado: J.pausado, racha: J.racha,
+      pintadas: this.panel.pintadas, metas: J.metas().map(m => ({ ok: m.ok, valor: m.valor })), vista: J.vista() };
   }
 }

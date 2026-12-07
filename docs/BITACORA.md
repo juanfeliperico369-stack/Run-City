@@ -2,6 +2,35 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 7-dic-2026 · sobre Run City 0.30.0 · Claude B: el Técnico y el Balance de EnCicla 3D, la «operación de campo» del original
+- **El autor:** «Ahora sí necesito que todos los juegos queden completos y profesionales». Siguen los modos 🔴 de la matriz de EnCicla 3D (§ 2.1 de `docs/RONDA-6DIC-NOCHE.md`).
+- **1. Técnico** (`juego/src/modos/encicla-campo.js`, puro, y su parte en `encicla-arcade.js`):
+  - un turno de 3 fallas en una zona de verdad del valle, con dos vivas a la vez. Cada una tiene su plazo, calculado con la ruta;
+  - se llega en la bici y se repara con uno de los tres minijuegos del original, en el panel del juego y con botones de 48 px que se distinguen por la forma (A‑4):
+    - el tótem: mirar la secuencia y repetirla, sin destellos (A‑6);
+    - las luces de los anclajes: cambiar los LED apagados;
+    - el celular: cada cable en su puerto;
+  - hay combo hasta ×3, el tiempo medio de respuesta y +20 Hojas por un turno sin vencidas. Una vencida sigue ahí y vale la mitad. A la tercera llega el relevo, como la suspensión del Préstamo;
+  - con ✕ la falla queda para después: se sale del aro y se vuelve a entrar. Si hay otro panel abierto, la reparación espera a que se cierre.
+- **2. Balance:**
+  - 3 órdenes por turno: retirar bicis de las estaciones llenas y llevarlas a las vacías;
+  - se maneja el camión de Las Bicis de Antigravity (`camionBicis`, #142). Reemplaza al camión del jugador mientras dura el modo, muestra las bicis que lleva (de 0 a 8) y sus ruedas giran;
+  - al cargar o descargar el camión se queda quieto, una bici cada 0,35 s;
+  - el GPS escoge la orden que se cumple entera con la carga de ahora;
+  - al terminar vuelve el vehículo de antes. En medio del modo, el garaje y la tecla V no cambian de vehículo, y el guardado conserva el de antes.
+- **3. La zona del turno:** una estación cercana y sus vecinas a menos de 900 m, hasta 5 en el Técnico y 6 en el Balance. Antes se pedían todas, y desde Bello, Copacabana o Caldas la zona quedaba en el centro de Medellín, a 7 a 33 km. Ahora, donde las estaciones están regadas, bastan 3 del mismo municipio. Desde 122 de las 126 estaciones la zona queda a menos de 2 km.
+- **4. La interfaz:** con una ruta en el GPS, el aviso baja un poco en el celular parado para no tapar el letrero del GPS, que va junto al radar (`estilos.css`).
+- **Licencia creativa:** la M‑17 de `docs/PREGUNTAS-PENDIENTES.md`. Trae los números, las 3 tareas en vez de las 4 fallas del original, el cambio de la operatividad por la respuesta media y la duración de unos 3,5 a 5 minutos.
+- **Probado:**
+  - `juego/pruebas/encicla-campo.mjs`, en la suite del juego. Revisa:
+    - la zona desde las 126 estaciones;
+    - los tres minijuegos con sus errores y su HTML;
+    - turnos enteros con un técnico de prueba que rueda de verdad. A 10 m/s son impecables con combo ×3; a 4 m/s hay 18 vencidas en 10 turnos (0 con «Sin prisa»); quieto, el relevo llega a los 363 s;
+    - en `EnCiclaArcade`: el panel, ✕, el otro panel, el camión con el modelo que se rehace y el guardado;
+  - `encicla-arcade.mjs`, `comentarios-tragados.mjs` y `sintaxis-juego.mjs` (152 módulos), en verde;
+  - en el navegador: RESULTADO-NAVEGADOR.
+- **Falta:** el Anfitrión, el Mecánico (con el panel de Antigravity), la Bodega y el Supervisor de EnCicla; las novedades del día en el mundo; los buses alimentadores de El Metro.
+
 ## 7-dic-2026 · Run City 0.30.0 «Desde el cerro» · Claude A: el rendimiento medido, la fidelidad del valle y la ronda del 6‑dic integrada
 - **El autor:** «continúa» y, el 7‑dic, «Ahora sí necesito que todos los juegos queden completos y profesionales». La ronda del 6‑dic en la noche (`docs/RONDA-6DIC-NOCHE.md`, § 8.3) le dio a Claude A el rendimiento del § 6, la fidelidad del § 5 y unir los PR de la ronda.
 - **1. El rendimiento, medido antes y después** (`docs/informes/2026-12-06-rendimiento-valle.md`, con las herramientas `herramientas/medir-cuadro-valle.mjs` y `herramientas/costo-capas-valle.mjs`):

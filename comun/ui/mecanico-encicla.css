@@ -298,6 +298,23 @@
   cursor: default;
 }
 
+/* en el juego (Claude B, 7‑dic): el lugar del botón de entrega mientras faltan piezas, y la bici que ya casi se va */
+.mec-btn.siguiente.espera {
+  background: #dfe9e3;
+  border-style: dashed;
+  color: var(--mec-suave);
+  opacity: 1;
+}
+
+.mec-reloj.apurada {
+  background: var(--mec-coral);
+}
+
+.mec-turno {
+  font-weight: 800;
+  color: #ffffff;
+}
+
 /* Horizontal móvil (860×412) y pantallas anchas: banco de bici a la izquierda, herramientas y piezas a la derecha */
 @media (min-width: 720px) {
   .mec-cuerpo {
