@@ -30,6 +30,31 @@ try {
   assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('runcity.v1.metro')).edicionProg.modos.metrocable.completados),['nororiental']);
   await p.locator('#oficio [data-accion="cerrar"]').tap();await p.waitForFunction(()=>document.querySelector('#oficio .mc-rosalba')?.textContent.includes('Toca ✕ otra vez'));
   await p.locator('#oficio [data-accion="cerrar"]').tap();await p.waitForFunction(()=>!window.RUN_CITY.estado().cableConstruccion.activo);
-  assert.equal(await p.evaluate(()=>document.getElementById('hud').inert),false,'al salir vuelven los controles');assert.deepEqual(errores,[]);
-  console.log('✓ Metrocable en El Metro: acceso, pausa, construcción, premio guardado y salida con toques');
+  assert.equal(await p.evaluate(()=>document.getElementById('hud').inert),false,'al salir vuelven los controles');
+  // Recargar la aplicación con el guardado real; repetir no paga otra vez.
+  await p.reload(); await p.waitForFunction(()=>window.RUN_CITY?.listo,null,{timeout:180000});
+  await p.locator('#p-jugar').tap(); await p.waitForFunction(()=>!window.RUN_CITY.estado().portada&&!window.RUN_CITY.estado().pausa,null,{timeout:120000});
+  await p.locator('#b-pausa').tap(); await p.locator('#z-arma-cable').tap(); await p.locator('#panel [data-empezar]').tap();
+  await p.waitForFunction(()=>window.RUN_CITY.estado().cableConstruccion?.activo,null,{timeout:30000});
+  await p.waitForFunction(()=>[...document.querySelectorAll('link[data-oficio]')].some(l=>l.href.includes('metrocable-linea-metro.css')&&l.sheet));
+  assert.equal(await p.evaluate(()=>window.RUN_CITY.estado().cableConstruccion.premioDisponible),false,'el premio sigue registrado tras recargar');
+  const armar=async (obras,cabinas)=>{
+    for(const [n,tipo] of obras){
+      await p.locator(`#oficio [data-accion="seleccionar_tramo"][data-tramo="${n}"]`).tap();
+      await p.waitForFunction(n=>window.RUN_CITY.estado().cableConstruccion.tramoSeleccionado===n,n);
+      await p.locator(`#oficio [data-accion="colocar_estructura"][data-tramo="${n}"][data-tipo="${tipo}"]`).tap();
+      await p.waitForFunction(([n,tipo])=>window.RUN_CITY.estado().cableConstruccion.tramos[n-1]===tipo,[n,tipo]);
+    }
+    for(let n=8;n<cabinas;n+=2){await p.locator('#oficio [data-accion="ajustar_cabinas"][data-delta="2"]').tap();await p.waitForFunction(n=>window.RUN_CITY.estado().cableConstruccion.cabinas===n,n+2);}
+    await p.locator('#oficio [data-accion="probar_linea"]').tap(); await p.waitForFunction(()=>window.RUN_CITY.estado().cableConstruccion.pruebaEstado==='aprobada');
+  };
+  await armar([[2,'pilona_alta'],[4,'pilona_alta']],10);assert.equal(await p.evaluate(()=>window.RUN_CITY.estado().creditos),40,'repetir no duplica créditos');
+  await p.locator('#oficio [data-accion="siguiente_corredor"]').tap(); await p.waitForFunction(()=>window.RUN_CITY.estado().cableConstruccion.corredorIdx===1);
+  await armar([[1,'pilona_media'],[3,'pilona_media'],[4,'pilona_media']],14);assert.equal(await p.evaluate(()=>window.RUN_CITY.estado().creditos),80);
+  await p.locator('#oficio [data-accion="siguiente_corredor"]').tap(); await p.waitForFunction(()=>window.RUN_CITY.estado().cableConstruccion.corredorIdx===2);
+  await armar([[2,'pilona_media'],[4,'pilona_media']],12);assert.equal(await p.evaluate(()=>window.RUN_CITY.estado().creditos),120);
+  await p.locator('#oficio [data-accion="siguiente_corredor"]').tap(); await p.waitForFunction(()=>!window.RUN_CITY.estado().cableConstruccion.activo);
+  assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('runcity.v1.metro')).edicionProg.modos.metrocable.completados),['nororiental','occidente','centro_oriente']);
+  assert.deepEqual(errores,[]);
+  console.log('✓ Metrocable en El Metro: tres laderas, pausa, recarga y premios únicos con toques');
 } finally {if(nav)await nav.close();await srv.cerrar();}
