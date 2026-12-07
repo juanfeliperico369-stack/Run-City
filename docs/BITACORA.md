@@ -2,6 +2,90 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 7-dic-2026 · sobre Run City 0.31.0 · Claude B, con el mando: los semáforos del valle con un ciclo por juego, el #158 unido y el relevo explícito
+- **El autor:** «¿adaptaste todos los semáforos de la ciudad y el valle? Son esenciales, cada juego debe tenerlo con su propio circuito de funcionamiento». También: «termina lo que hacía Claude A», «toma el mando» y «deja por explícito esas cosas pendientes».
+- **La respuesta:** no estaban. Solo Orbe tenía semáforos (85 cruces), con un solo ciclo para todos.
+- **1. El valle, con 1 248 cruces con semáforo** en 408 sectores:
+  - `herramientas/semaforos-valle.mjs` los escribe en `mundo/valle/ciudad/semaforos.json` (21 KB), con la regla de las dos avenidas de nombre distinto (M‑19);
+  - `mundo.js` los marca al cargar cada sector, y de ahí salen solos los postes, la cebra, las luces y los carros que frenan;
+  - el empaquetador ya lleva el archivo.
+- **2. Un ciclo por juego** (`CICLOS_CRUCE`), escogido con la edición:
+  - Run City: 12,4 s, el de siempre;
+  - EnCicla 3D: 11 s, con un rojo de 4 s (R10);
+  - El Metro 3D: 20 s, con un ámbar de 3 s.
+- **3. El #158 de Claude A, unido** (`c04c689`, con las 19 pruebas de la CI en verde). Ya salió la release `v0.31.0-c04c689` con el `RunCity.apk`, y se lanzó `apks-derivados.yml` para EnCicla y El Metro.
+- **4. Main traído a la rama del #159.**
+  - En `todo.mjs` quedan las pruebas de los dos.
+  - La M‑17 de Claude A (el choque) se quedó con su número. El Técnico y el Balance pasaron a la M‑18, y entraron la M‑19 (los semáforos) y la M‑20 (los rompecabezas).
+- **5. El relevo, explícito:** `docs/RELEVO-8DIC-PENDIENTES.md`, con los links, lo que falta en orden y el prompt de mañana.
+- **Se probó**, en verde:
+  - `semaforos-ciclos.mjs`, que es nueva y falla si se quita el marcado;
+  - `choque-que-desliza`, `contraste-y-formas`, `trafico-principal`, `trafico-valle`, `fase4-valle`, `cruces-orbe` y `comentarios-tragados`;
+  - el empaquetador entero.
+- **Falta:**
+  - las corridas en Chromium del #159: `rompecabezas-navegador` nunca se ha visto entera;
+  - las dos fases por cruce;
+  - `carrera.js` con el ciclo del juego;
+  - la fase de las bicis y la prioridad del Metroplús;
+  - Turno Cero;
+  - la lista oficial de Medellín.
+- **Firma:** — Claude B
+
+## 7-dic-2026 · Run City 0.31.0 «De refilón» · Claude A: el choque que desliza (A‑P3), los APK de las ediciones y la web
+- **El autor:** «continúa» (7‑dic). Lo de Claude A en el relevo (`docs/RELEVO-8DIC.md`, § 2): unir lo de la ronda sin dejar nada colgado, entregar comprobados los links del § 9 de `docs/RONDA-6DIC-NOCHE.md` y seguir con lo que queda de PAKO 2 en el motor.
+- **1. El choque que desliza** (A‑P3 de PAKO 2), con el motor 5.8.0 (motorcity #78; `choquePared` en `motor-v6/src/fisica/arcade.js`, con sus pruebas y el reporte `motorcity/reportes/2026-12-07-el-choque-que-desliza.md`):
+  - **antes:** cada cuadro contra una pared quitaba el 10 % de la rapidez, y cualquier roce a más de 8,5 m/s tumbaba al jugador. Una bici que rozaba una fachada a 30° seguía al segundo a 1,2 m/s, y se caía;
+  - **ahora, de refilón** (menos de 60°), conserva el 70 % de la velocidad o más y sigue de largo por el borde, sin caerse. A 30° sigue a 11 m/s y avanza 10,7 m por el borde en un segundo;
+  - **en ruedas** el rumbo sigue el borde, como un carro que raspa la baranda. **A pie no gira** (`alinear: 0`):
+    - la cámara sigue el rumbo, y contra una fachada daba la vuelta sola;
+    - con eso la palanca quedaba al revés, y la persona se metía en un rincón;
+    - lo encontró `juego/pruebas/navegador.mjs`, que se trabó en el paso de la palanca táctil. Se vio paso a paso con una sonda;
+  - **de frente** (60° o más) queda lo que deje seguir más rápido: el arrastre del motor (v·cos θ) o el freno de la 0.30 (el 10 % por cuadro). Cada uno solo se queda corto en un lado. Medido con un tope de 12,5 m/s, la rapidez por el borde:
+
+    | Ángulo | El arrastre del motor | El freno de la 0.30 | La 0.31 |
+    |---|---|---|---|
+    | 70° | 1,48 m/s | 0,38 | 1,48 |
+    | 80° | 0,39 | 0,19 | 0,39 |
+    | 87° | 0,037 | 0,058 | 0,058 |
+
+    Con el arrastre del motor solo, el piloto de `juego/pruebas/valle.mjs` se quedó una vez sin tiempo camino a Rosalba. Se reprodujo en tres corridas en paralelo, con el recorrido anotado: el piloto apunta a un punto que queda detrás de un edificio y empuja la fachada a unos 87°. En una de ellas se arrastró 37 s antes de salir. La prueba no se tocó;
+  - **el golpe:** de frente y a más de 8,5 m/s, una vez, se oye (el «stumble» de Run Scooter) y tumba al jugador, como antes. El roce no suena, para no repetirse mientras desliza;
+  - los carros del tráfico siguen con su propio choque;
+  - lo que el autor puede decidir está en M‑17 de `docs/PREGUNTAS-PENDIENTES.md`.
+- **2. Los APK de EnCicla 3D y El Metro 3D salieron** (#150). `herramientas/android/construir-edicion.sh` dejaba el APK donde `apks-derivados.yml` no lo buscaba. Con el arreglo salió la release `v0.30.0-derivados-b3e484f`:
+  - `EnCicla.apk` y `ElMetro.apk`, de 52 503 785 bytes cada uno, con su `.sha256`;
+  - las huellas son distintas: son dos APK.
+- **3. La web y los links del § 9:**
+  - **GitHub Pages publica `main` tal cual, no `gh-pages`:** la raíz mostraba el README y no el juego. `/juego/` y las dos ediciones sí arrancaban;
+  - **un `index.html` en la raíz** lleva ahora al juego, como la raíz que arma `herramientas/construir-orbe.mjs` para `gh-pages`. Trae EnCicla y El Metro como botones de 44 px o más;
+  - **elegir `gh-pages` en Settings → Pages es del autor.** Está anotado en el § 1 de `docs/PREGUNTAS-PENDIENTES.md` y en el README. Esa es la versión que se instala como app y se juega sin conexión;
+  - **los links comprobados**, cada página en Chromium sin errores ni pedidos fallidos y cada APK con su descarga y su cabecera `PK`:
+    - Run City;
+    - EnCicla 3D y El Metro 3D;
+    - EnCicla y El Metro originales;
+    - Turno Cero · Manhattan, en `motorcity/juegos/turno-cero/juego/`.
+
+    La tabla está en el § 0 de `docs/RELEVO-8DIC.md`.
+- **4. Limpieza:** `comun/modelos/hitos.js` tenía `estadio_atanasio` dos veces, y la primera nunca se usaba. Se quitó, con su import. El estadio no cambia, y las pruebas de los modelos siguen en verde.
+- **5. La versión:** 0.31.0 «De refilón», con el versionCode 310 y el motor de motorcity `62699c8` (Motor City 5.8.0).
+- **Se probó:**
+  - `juego/pruebas/choque-que-desliza.mjs` (nueva, en `juego/pruebas/todo.mjs`), con el jugador de verdad y una pared:
+    - de refilón no se cae y sigue de largo;
+    - a pie no gira;
+    - de frente es un golpe que suena una vez;
+    - de frente nunca queda peor que en la 0.30, a 70°, 80°, 87° y 90°;
+    - en un rincón, girando hacia cualquier lado, sale;
+    - sin el choque del motor, choca como antes;
+  - `node juego/pruebas/todo.mjs` con el navegador, en verde: 86 pruebas, del contenido a El Metro en Chromium, a 412 × 860, con toques y teclas reales y sin teletransportes. Entre ellas `navegador.mjs` y `valle.mjs`, que se habían trabado;
+  - `node pruebas/todo.mjs` (la copia del motor, los datos y los módulos) y `node pruebas/comentarios-tragados.mjs`, en verde;
+  - las 33 pruebas de componentes de `motor-v6` en motorcity (con `fisica.mjs`, que prueba `choquePared` a 10°, 30°, 50°, 59°, 61°, 70° y 90°), en verde en la CI del #78;
+  - en Chromium, publicadas: `/juego/`, `/ediciones/encicla/`, `/ediciones/metro/` y Turno Cero · Manhattan arrancan sin errores ni pedidos fallidos.
+- **Qué falta:**
+  - que el autor elija `gh-pages` para la web (§ 1 de las preguntas) y conteste M‑17;
+  - de PAKO 2 en el motor: A‑P4 (el derrape, sin marcas de llanta por la decisión M‑3) y A‑P7 (la música por capas);
+  - el historial de la obra al día con la 0.31 y el motor 5.8.0, en motorcity (`docs/propiedad-intelectual/`), con las huellas del 7‑dic.
+- **Firma:** — Claude A
+
 ## 7-dic-2026 · sobre Run City 0.30.0 · Claude B: el Técnico y el Balance de EnCicla 3D, la «operación de campo» del original
 - **El autor:** «Ahora sí necesito que todos los juegos queden completos y profesionales». Siguen los modos 🔴 de la matriz de EnCicla 3D (§ 2.1 de `docs/RONDA-6DIC-NOCHE.md`).
 - **1. Técnico** (`juego/src/modos/encicla-campo.js`, puro, y su parte en `encicla-arcade.js`):
@@ -20,7 +104,7 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - al terminar vuelve el vehículo de antes. En medio del modo, el garaje y la tecla V no cambian de vehículo, y el guardado conserva el de antes.
 - **3. La zona del turno:** una estación cercana y sus vecinas a menos de 900 m, hasta 5 en el Técnico y 6 en el Balance. Antes se pedían todas, y desde Bello, Copacabana o Caldas la zona quedaba en el centro de Medellín, a 7 a 33 km. Ahora, donde las estaciones están regadas, bastan 3 del mismo municipio. Desde 122 de las 126 estaciones la zona queda a menos de 2 km.
 - **4. La interfaz:** con una ruta en el GPS, el aviso baja un poco en el celular parado para no tapar el letrero del GPS, que va junto al radar (`estilos.css`).
-- **Licencia creativa:** la M‑17 de `docs/PREGUNTAS-PENDIENTES.md`. Trae los números, las 3 tareas en vez de las 4 fallas del original, el cambio de la operatividad por la respuesta media y la duración de unos 3,5 a 5 minutos.
+- **Licencia creativa:** la M‑18 de `docs/PREGUNTAS-PENDIENTES.md`. Trae los números, las 3 tareas en vez de las 4 fallas del original, el cambio de la operatividad por la respuesta media y la duración de unos 3,5 a 5 minutos.
 - **Probado:**
   - `juego/pruebas/encicla-campo.mjs`, en la suite del juego. Revisa:
     - la zona desde las 126 estaciones;

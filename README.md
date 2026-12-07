@@ -10,7 +10,9 @@
 
 ## Cómo jugar Orbe (F1)
 
-- **En el celular:** https://juanfeliperico369-stack.github.io/Run-City/ (se publica sola desde `main` cuando todo está en verde; Pages se activa una vez en *Settings → Pages → Deploy from a branch → `gh-pages`*). Se puede instalar como app y jugar sin conexión.
+- **En el celular:** https://juanfeliperico369-stack.github.io/Run-City/ (abre el juego; las ediciones están en `ediciones/encicla/` y `ediciones/metro/`).
+  - Hoy GitHub Pages publica `main` tal cual, y el `index.html` de la raíz lleva a `juego/`.
+  - Con *Settings → Pages → Deploy from a branch → `gh-pages`* se publica la versión armada, que `publicar.yml` deja en esa rama cuando todo está en verde. Esa se puede instalar como app y jugar sin conexión.
 - **En el computador:** `node herramientas/construir-orbe.mjs` y luego `python3 -m http.server 8080 -d build/orbe`; abre http://localhost:8080/.
 - **Controles:** la palanca aparece donde pones el pulgar (o fija, en ⚙); dos dedos giran, inclinan y acercan la cámara; ◎ la centra; 🚲 abre el garaje; «➜ Seguir la ciclorruta» entra a la carrera. En el teclado: WASD o flechas, Mayús corre, Q/E giran la cámara, Z/X acercan, C centra, V cambia de vehículo, R la carrera, P pausa.
 - **Pruebas:** `node pruebas/todo.mjs` (datos, motor y juego) y `node pruebas/orbe-jugable.mjs` (la isla en Chromium móvil, con toques reales).

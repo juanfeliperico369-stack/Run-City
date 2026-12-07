@@ -5,7 +5,7 @@
    Cada uno se arma centrado en el origen: «ancho» va a lo largo de x, «fondo» a lo largo de z, y el frente mira a −z.
    Sin letreros con texto ajeno: lo único que se lee es EMSAY, la editorial del juego. */
 import { Malla } from './malla.js';
-import { atanasio, inteligenteRio, estadioAbierto } from './hitos-valle.js';
+import { inteligenteRio, estadioAbierto } from './hitos-valle.js';
 import { vehiculo, C } from './vehiculos.js';
 
 const { DK, GR, WH } = C;
@@ -553,9 +553,9 @@ export const HITOS = {
     m.caja(0, 3.8, -fondo * 0.29, ancho * 0.52, 4.4, 0.25, '#ffe6a8', 0.65);
     return m;
   },
-  /* los modelos «hero» de Eón (#57, hitos-valle.js), anclados a su huella real con hitos-valle.mjs: el Estadio Atanasio Girardot
-     (variante histórica) y el Edificio Inteligente del Río */
-  estadio_atanasio: (ancho, fondo) => atanasio(ancho, fondo),
+  /* los modelos «hero» de Eón (#57, hitos-valle.js), anclados a su huella real con hitos-valle.mjs: el Edificio Inteligente del Río.
+     (7‑dic) El Estadio Atanasio Girardot de Eón (la variante histórica, `atanasio` de hitos-valle.js) estaba aquí también, pero en un
+     objeto la última clave manda: siempre se dibujó el del acto 2 (`estadio_atanasio`, más abajo). Se quita la línea que no se usaba */
   inteligente_rio: (ancho, fondo) => inteligenteRio(ancho, fondo),
   /* 6‑dic (Claude A): el estadio abierto de municipio o de barrio, a escala real, para la fidelidad del valle (herramientas/hitos-valle.mjs) */
   estadio_abierto: (ancho, fondo) => estadioAbierto(ancho, fondo),

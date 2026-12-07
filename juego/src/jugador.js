@@ -109,11 +109,13 @@ function crearAvioneta(escena) {
 }
 
 export class Jugador {
-  constructor({ escena, mundo, vehiculos, vestuario, x = 1350, z = 1085, rumbo = 0, pasoArcade = null }) {
+  constructor({ escena, mundo, vehiculos, vestuario, x = 1350, z = 1085, rumbo = 0, pasoArcade = null, choquePared = null }) {
     Object.assign(this, { escena, mundo, vestuario });
     this.pasoArcade = pasoArcade || pasoProvisional;   /* el del motor (fisica/arcade.js) o el provisional, con la misma firma */
+    /* el choque que desliza del motor 5.8.0 (A‑P3, fisica/arcade.js). Si la copia del motor no lo trae, el choque de antes */
+    this.choquePared = choquePared;
     this.catalogo = new Map(vehiculos.vehiculos.map(v => [v.id, v]));
-    this.e = { x, z, y: mundo.superficie(x, z).h, vy: 0, rumbo, velocidad: 0, enSuelo: true, fase: 0, tiempo: 0, impulsos: 0, freno: 0, giro: 0, chocando: 0, pendiente: 0, caida: 0 };
+    this.e = { x, z, y: mundo.superficie(x, z).h, vy: 0, rumbo, velocidad: 0, enSuelo: true, fase: 0, tiempo: 0, impulsos: 0, freno: 0, giro: 0, chocando: 0, roce: 0, pendiente: 0, caida: 0 };
     this.prev = { ...this.e };
     this.correr = false;
     this.tipoAcuatico = 'lancha';
@@ -219,8 +221,9 @@ export class Jugador {
     /* la lancha no sale del agua: en la orilla se detiene (para bajarse, 🚶) */
     if (this.lancha && !(M.agua(n.x, n.z) && !M.superficie(n.x, n.z, e.y).puente)) { n.x = e.x; n.z = e.z; n.velocidad *= 0.2; e.chocando = 0.2; }
     /* los edificios empujan (se desliza contra la pared) */
-    let [rx, rz] = M.resolver(n.x, n.z, this.radio, e.y);
+    let [rx, rz] = M.resolver(n.x, n.z, this.radio, e.y), contraCarro = false;
     if (this.bloqueaMovimiento?.(e, { ...e, x: rx, z: rz }, this.radio)) {
+      contraCarro = true;
       const paso = Math.hypot(rx - e.x, rz - e.z) || 0.2, dx = (rx - e.x) / paso, dz = (rz - e.z) / paso;
       /* desliza por el borde libre del carril sin atravesar jamás el volumen del vehículo */
       let libre = null;
@@ -232,7 +235,22 @@ export class Jugador {
       if (libre) { [rx, rz] = libre; n.velocidad *= 0.85; e.chocando = 0.15; }
       else { rx = e.x; rz = e.z; n.velocidad = 0; e.chocando = 0.25; }
     }
-    if (Math.hypot(rx - n.x, rz - n.z) > 0.002) { n.velocidad *= 0.9; e.chocando = 0.25; }
+    if (!contraCarro && this.choquePared) {
+      /* el choque que desliza (A‑P3 del motor 5.8.0): de refilón (menos de 60°) se conserva el 70 % o más y se sigue de largo, sin
+         caerse. Antes, cada cuadro contra la pared quitaba el 10 % y cualquier roce a más de 8,5 m/s tumbaba al jugador. En ruedas el
+         rumbo sigue el borde, como un carro que raspa la baranda; a pie no (alinear: 0): la persona se desliza mirando adonde va, y la
+         cámara, que sigue el rumbo, no gira sola contra una pared.
+         De frente (60° o más) queda lo que deje seguir más rápido: el arrastre del motor (v·cos θ) o el freno de la 0.30 (el 10 % por
+         cuadro). Con el del motor solo, quien empuja la pared casi de frente se arrastraba por el borde más despacio que antes (a 87°,
+         0,037 m/s y no 0,058: el piloto de las pruebas del valle se quedó una vez sin tiempo contra una fachada); con el de antes solo,
+         a 70° se arrastraba a 0,38 m/s y no a 1,48. A más de 8,5 m/s es un golpe: se oye una vez y tumba al jugador. Los carros del
+         tráfico siguen con su propio choque */
+      const ch = this.choquePared({ desde: [e.x, e.z], quiso: [n.x, n.z], quedo: [rx, rz], velocidad: n.velocidad, rumbo: n.rumbo, rozando: (e.roce || 0) > 0, velocidadMax: vmax, dt }, P.pie ? { alinear: 0 } : undefined);
+      if (ch.tipo === 'libre') e.roce = Math.max(0, (e.roce || 0) - dt);
+      else if (ch.tipo === 'roce') { n.velocidad = ch.velocidad; n.rumbo = ch.rumbo; e.roce = 0.15; e.chocando = Math.max(e.chocando, 0.1); }
+      else { n.velocidad = Math.max(ch.velocidad, n.velocidad * 0.9); e.roce = 0.15; e.chocando = ch.golpe ? 0.25 : Math.max(e.chocando, 0.1); }
+      if (ch.golpe) this.alGolpe?.(vPrev);   /* el golpe se oye (principal.js); el roce no, para no repetirse mientras desliza */
+    } else if (Math.hypot(rx - n.x, rz - n.z) > 0.002) { n.velocidad *= 0.9; e.chocando = 0.25; }
     const fCaida = this.seguridad?.has('casco_pro') ? 0.45 : 1;
     if (vPrev > 8.5 && e.chocando >= 0.24 && !this.avioneta && !this.lancha && !this.menosMovimiento) e.caida = Math.max(e.caida || 0, 0.85 * fCaida);
     e.x = rx; e.z = rz; e.velocidad = n.velocidad; e.rumbo = n.rumbo;
