@@ -137,6 +137,9 @@ export function armarEdificio(B, o, op, D = B) {
       if (yT - yP > 0.4) pisos(yP, yT);
       if (plano) banda(yT, y1, pretilC);                               // el pretil
     }
+    /* (6‑dic) la cara de adentro del pretil, en el volumen: el material del volumen es de una cara y, sin ella, desde arriba se veía
+       la calle por detrás del pretil del fondo (de cerca la tapa la de los detalles, 25 cm más adentro) */
+    if (plano && y1 > ciega + 0.01) quad(P(0, Math.max(yT, ciega)), P(l, Math.max(yT, ciega)), P(l, y1), P(0, y1), [-N[0], 0, -N[2]], pretilC);
     /* la cornisa: sobresale 0,22 m, con su tapa y su vientre (se ve desde la calle) */
     if (H - H0 > 1.2 && yP + 0.32 > ciega) {
       const d = 0.22, h = 0.32, u0 = -d, u1 = l + d;
@@ -286,9 +289,10 @@ export function armarEdificio(B, o, op, D = B) {
         /* el faldón largo: un trapecio hasta la cumbrera (cada punta de la cumbrera, del lado de su esquina) */
         const dA = (r) => Math.hypot(r[0] - A[0], r[2] - A[2]), RA = dA(R1) < dA(R2) ? R1 : R2, RB = RA === R1 ? R2 : R1;
         const nn = normalDe(A, Bq, RB); quad(A, Bq, RB, RA, nn, col);
+        quad(A, Bq, RB, RA, [-nn[0], -nn[1], -nn[2]], col);   // (6‑dic) por debajo: el alero se ve desde la calle y el volumen es de una cara
       } else {
-        const dM = (r) => Math.hypot(r[0] - (A[0] + Bq[0]) / 2, r[2] - (A[2] + Bq[2]) / 2), R = dM(R1) < dM(R2) ? R1 : R2;
-        tri(A, Bq, R, normalDe(A, Bq, R), col);
+        const dM = (r) => Math.hypot(r[0] - (A[0] + Bq[0]) / 2, r[2] - (A[2] + Bq[2]) / 2), R = dM(R1) < dM(R2) ? R1 : R2, nn = normalDe(A, Bq, R);
+        tri(A, Bq, R, nn, col); tri(A, Bq, R, [-nn[0], -nn[1], -nn[2]], col);
       }
     }
   }

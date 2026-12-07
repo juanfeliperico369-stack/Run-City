@@ -18,11 +18,30 @@ export { RedGPS, progreso, instruccion, rutaRestante, puntosCompactos } from '..
    project_vertex de Three.js, que comparten todos los materiales (también los que el juego remienda con onBeforeCompile).
    Solo cambia dónde se dibuja: la física, las sombras (sus mapas y su consulta van sin curvar) y los toques siguen en el mundo
    plano. Se apaga en Ajustes («Mundo redondeado») y vale al volver a abrir el juego (los sombreadores se compilan al arrancar). */
-export const MUNDO_CURVO = (() => { try { const ranura = new URLSearchParams(location.search).get('mundo') === 'orbe-ii' ? 'runcity.v1.orbe-ii' : 'runcity.v1'; const a = JSON.parse(localStorage.getItem(ranura) || localStorage.getItem('runcity.v1') || '{}').ajustes || {}; return a.mundoCurvo === false ? 0 : 0.00022; } catch { return 0.00022; } })();   /* la misma ranura del guardado (guardado.js: Orbe II guarda aparte) */
+export const MUNDO_CURVO = (() => { try { const q = new URLSearchParams(location.search), ed = (q.get('edicion') || document.querySelector('meta[name="run-city-edicion"]')?.content || '').toLowerCase().trim(), ranura = ed === 'encicla' || ed === 'metro' ? 'runcity.v1.' + ed : q.get('mundo') === 'orbe-ii' ? 'runcity.v1.orbe-ii' : 'runcity.v1'; const a = JSON.parse(localStorage.getItem(ranura) || localStorage.getItem('runcity.v1') || '{}').ajustes || {}; return a.mundoCurvo === false ? 0 : 0.00022; } catch { return 0.00022; } })();   /* la misma ranura del guardado (guardado.js: Orbe II, EnCicla y El Metro guardan aparte; antes las ediciones leían la de Run City) */
 {
   const original = 'mvPosition = modelViewMatrix * mvPosition;';
   if (MUNDO_CURVO > 0 && THREE.ShaderChunk.project_vertex.includes(original)) THREE.ShaderChunk.project_vertex = THREE.ShaderChunk.project_vertex.replace(original,
-    '#if !defined( DEPTH_PACKING ) && !defined( DISTANCE )\n\tvec4 rcMundo = modelMatrix * mvPosition; vec2 rcD = rcMundo.xz - cameraPosition.xz;\n\trcMundo.y -= ' + MUNDO_CURVO.toFixed(6) + ' * dot( rcD, rcD ); mvPosition = viewMatrix * rcMundo;\n#else\n\t' + original + '\n#endif');
+    '#if !defined( DEPTH_PACKING ) && !defined( DISTANCE ) && !defined( RC_PLANO )\n\tvec4 rcMundo = modelMatrix * mvPosition; vec2 rcD = rcMundo.xz - cameraPosition.xz;\n\trcMundo.y -= ' + MUNDO_CURVO.toFixed(6) + ' * dot( rcD, rcD ); mvPosition = viewMatrix * rcMundo;\n#else\n\t' + original + '\n#endif');
+}
+/* quitar y devolver la curva (6‑dic, las perspectivas de El Metro): desde 450 m de alto, la curva hundiría las montañas lejanas
+   kilómetros bajo el horizonte. Se hace con un `define` en cada material (RC_PLANO): Three guarda cada programa con una clave que
+   incluye los define, así que el material se compila sin la curva la primera vez y, al volver, usa otra vez su programa de antes,
+   sin compilar. Cambiar el trozo del sombreador no bastaría: la clave sería la misma y Three reusaría el programa curvo.
+   Devuelve cuántos materiales cambiaron (los nuevos que aparezcan después se marcan llamando otra vez). Sin la curva en
+   Ajustes, no hace nada. */
+export function planoEn(escena, si) {
+  if (!(MUNDO_CURVO > 0) || !escena) return 0;
+  let n = 0;
+  escena.traverse(o => {
+    if (!o.material) return;
+    for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+      const tiene = !!m.defines && 'RC_PLANO' in m.defines; if (tiene === !!si) continue;
+      if (si) (m.defines || (m.defines = {})).RC_PLANO = ''; else delete m.defines.RC_PLANO;
+      m.needsUpdate = true; n++;
+    }
+  });
+  return n;
 }
 
 /* la copia del motor dice qué archivos trae (motor/VERSION.json): solo se importa lo que existe (sin pedir rutas que no están) */

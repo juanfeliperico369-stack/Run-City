@@ -1,4 +1,4 @@
-Run City 0.29.0 (Al toque)
-Run-City=ba5576c
-motorcity=c755b16
-armado=f4be255491a0bc586f2c
+Run City 0.30.0 (Desde el cerro)
+Run-City=5715f5c
+motorcity=ff9d0c5
+armado=3cbf6a2f159d47574339

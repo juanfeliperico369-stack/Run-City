@@ -1,0 +1,317 @@
+/* EnCicla · Minijuego 2D «Mecánico» (Rompecabezas de taller · vista lateral · Ronda 6-dic § 2.1)
+   Estética de banco de taller limpio con contraste WCAG AA (A-3), marcas de avería por forma (A-4),
+   botones táctiles >= 48 px y adaptación a 412×860 (vertical) y 860×412 (horizontal). Sin recursos externos. */
+
+.mec-panel {
+  --mec-fondo: #f3f7f4;
+  --mec-tarjeta: #ffffff;
+  --mec-banco: #e4efe9;
+  --mec-tinta: #11201a;
+  --mec-suave: #354c42;
+  --mec-borde: #162921;
+  --mec-azul: #186db7;
+  --mec-verde: #26824b;
+  --mec-coral: #b83c24;
+  --mec-ambar: #8a4b00;
+  --mec-foco: #0e6378;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  background: var(--mec-fondo);
+  color: var(--mec-tinta);
+  font: 15px/1.35 system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.mec-panel *,
+.mec-panel *::before,
+.mec-panel *::after {
+  box-sizing: border-box;
+}
+
+.mec-panel button:focus-visible {
+  outline: 3px solid var(--mec-foco);
+  outline-offset: 2px;
+}
+
+/* Barra superior fija */
+.mec-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #122820;
+  color: #f4faf7;
+  border-bottom: 3px solid var(--mec-azul);
+  flex-shrink: 0;
+}
+
+.mec-tit-wrap {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.mec-tit {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  line-height: 1.15;
+}
+
+.mec-sub {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: #cbe3d7;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.mec-hojas {
+  color: #7ee3a8;
+  font-weight: 800;
+}
+
+.mec-top-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.mec-btn-ico {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 2px solid #f4faf7;
+  border-radius: 10px;
+  background: #1a3b2f;
+  color: #ffffff;
+  font: 800 16px/1 inherit;
+  cursor: pointer;
+}
+
+/* Cuerpo adaptable: vertical en móvil, dos columnas en 860×412 */
+.mec-cuerpo {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+}
+
+/* Zona del plano lateral de la bicicleta */
+.mec-taller {
+  padding: 10px 12px 8px;
+  background: var(--mec-banco);
+  border-bottom: 2px solid #bed6c9;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.mec-ficha-bici {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.mec-reloj {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #122820;
+  color: #ffffff;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.mec-plano-wrap {
+  background: var(--mec-tarjeta);
+  border: 2px solid var(--mec-borde);
+  border-radius: 12px;
+  padding: 8px;
+}
+
+.mec-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 185px;
+}
+
+.mec-gomez {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--mec-tarjeta);
+  border: 2px solid #96c3ae;
+  font-size: 13.5px;
+}
+
+.mec-gomez b {
+  color: var(--mec-verde);
+  margin-right: 4px;
+}
+
+/* Zona interactiva desplazable: herramientas + lista de piezas */
+.mec-controles {
+  overflow-y: auto;
+  padding: 10px 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mec-sec-tit {
+  margin: 0 0 6px;
+  font-size: 12.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--mec-suave);
+}
+
+/* Herramientas (radiogroup >= 48 px) */
+.mec-herramientas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mec-herr {
+  min-height: 48px;
+  min-width: 48px;
+  padding: 8px 10px;
+  border: 2px solid var(--mec-borde);
+  border-radius: 10px;
+  background: var(--mec-tarjeta);
+  color: var(--mec-tinta);
+  font: 800 13.5px/1.15 inherit;
+  cursor: pointer;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mec-herr[aria-checked="true"] {
+  background: var(--mec-azul);
+  border-color: #0e4a7d;
+  color: #ffffff;
+}
+
+/* Lista de piezas por diagnosticar / reparar */
+.mec-piezas {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 7px;
+}
+
+.mec-pieza {
+  background: var(--mec-tarjeta);
+  border: 2px solid var(--mec-borde);
+  border-radius: 11px;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mec-pieza-info {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.mec-pieza-nom {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 800;
+}
+
+.mec-pieza-det {
+  display: block;
+  font-size: 12.5px;
+  color: var(--mec-suave);
+}
+
+.mec-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #ffffff;
+  margin-top: 3px;
+}
+
+.mec-badge.ok { background: var(--mec-verde); }
+.mec-badge.averia { background: var(--mec-coral); }
+.mec-badge.desgaste { background: var(--mec-ambar); }
+
+.mec-btn {
+  min-height: 48px;
+  min-width: 108px;
+  padding: 8px 12px;
+  border: 2px solid var(--mec-borde);
+  border-radius: 10px;
+  background: #f4faf7;
+  color: var(--mec-tinta);
+  font: 800 13.5px/1.15 inherit;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.mec-btn.reparar {
+  background: var(--mec-coral);
+  border-color: #7d2515;
+  color: #ffffff;
+}
+
+.mec-btn.ajustar {
+  background: var(--mec-ambar);
+  border-color: #5c3200;
+  color: #ffffff;
+}
+
+.mec-btn.siguiente {
+  width: 100%;
+  background: var(--mec-verde);
+  border-color: #165430;
+  color: #ffffff;
+  font-size: 15px;
+}
+
+.mec-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* Horizontal móvil (860×412) y pantallas anchas: banco de bici a la izquierda, herramientas y piezas a la derecha */
+@media (min-width: 720px) {
+  .mec-cuerpo {
+    grid-template-rows: 1fr;
+    grid-template-columns: 360px 1fr;
+  }
+
+  .mec-taller {
+    border-bottom: 0;
+    border-right: 2px solid #bed6c9;
+    overflow-y: auto;
+  }
+
+  .mec-svg {
+    max-height: 210px;
+  }
+}
