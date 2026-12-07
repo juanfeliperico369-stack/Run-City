@@ -100,8 +100,14 @@ function materialAgua(opciones) {
 }
 const GLSL_CORTE = `uniform vec3 uCam; uniform vec3 uJug; uniform float uRad; uniform float uActivo; varying vec3 vMundo;
 float corte(){ vec3 ab=uJug-uCam; float L2=max(dot(ab,ab),1e-3); float t=clamp(dot(vMundo-uCam,ab)/L2,0.0,1.0); float d=length(vMundo-(uCam+ab*t)); float r=mix(1.2,uRad,t); return uActivo*(1.0-smoothstep(r*0.75,r,d))*step(t,0.96)*step(0.03,t)*step(uJug.y+0.3,vMundo.y+2.5); }`;
-function conCorte(mat, fantasma, liso = false) {
-  mat.onBeforeCompile = (sh) => {
+/* el corte (lo que tapa al jugador se corta). Con «descarte» en falso, el mismo material sin el «discard» (6‑dic, la pasada de
+   rendimiento: con un «discard» en el sombreador, la prueba de profundidad temprana no sirve, y cada píxel tapado se pinta igual). Lo
+   que el material ya traía en onBeforeCompile se conserva: antes se perdía, y lo que se arma con materialPlano (los hitos, los puentes
+   y el decorado) no tenía su luz propia (las ventanas y los focos que brillan de noche) */
+function conCorte(mat, fantasma, liso = false, descarte = true) {
+  const previo = mat.onBeforeCompile, clavePrevia = mat.customProgramCacheKey === THREE.Material.prototype.customProgramCacheKey ? '' : mat.customProgramCacheKey() + '|';
+  mat.onBeforeCompile = (sh, rr) => {
+    previo.call(mat, sh, rr);
     Object.assign(sh.uniforms, CORTE, NOCHE);
     /* las caras lisas de la arquitectura (zócalo, planta baja, cornisa, toldos, tejados) no toman la textura de ventanas, y
        las vitrinas y los apliques brillan de noche (atributo aLiso de comun/modelos/arquitectura.js) */
@@ -113,10 +119,10 @@ function conCorte(mat, fantasma, liso = false) {
     }
     sh.vertexShader = 'varying vec3 vMundo;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n\tvMundo = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     if (!sh.vertexShader.includes('vMundo = (')) sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n\tvMundo = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-    sh.fragmentShader = GLSL_CORTE + '\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', fantasma ? '#include <clipping_planes_fragment>\n\tif (corte() < 0.5) discard;' : '#include <clipping_planes_fragment>\n\tif (corte() > 0.5) discard;');
+    if (fantasma || descarte) sh.fragmentShader = GLSL_CORTE + '\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', fantasma ? '#include <clipping_planes_fragment>\n\tif (corte() < 0.5) discard;' : '#include <clipping_planes_fragment>\n\tif (corte() > 0.5) discard;');
     if (fantasma) sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\n\tgl_FragColor.a = 0.28;');
   };
-  mat.customProgramCacheKey = () => (fantasma ? 'corte-fantasma' : 'corte') + (mat.map ? '-mapa' : '') + (liso ? '-liso' : '');
+  mat.customProgramCacheKey = () => clavePrevia + (fantasma ? 'corte-fantasma' : descarte ? 'corte' : 'lejos') + (mat.map ? '-mapa' : '') + (liso ? '-liso' : '');
   return mat;
 }
 
@@ -254,17 +260,39 @@ export class MundoOrbe {
     this.revisionDatos = 0;
     this._protegidos = new Map();   // los sectores que asegurar() está bajando y armando: no se sueltan aunque el jugador siga lejos
     const fach = texturaFachada();
+    /* el material de las fachadas: con la textura de las ventanas y su luz (de noche), y con o sin el descarte del corte */
+    const fachadaCon = (side, descarte) => conCorte(new THREE.MeshLambertMaterial({ vertexColors: true, side, ...(side === THREE.FrontSide ? { shadowSide: THREE.DoubleSide } : {}), map: fach.mapa, emissiveMap: fach.luz, emissive: new THREE.Color('#ffffff'), emissiveIntensity: 0.0 }), false, true, descarte);
     this.mat = {
       terreno: materialSuelo(texturaSuelo()),
       via: new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
       agua: materialAgua({ vertexColors: true, transparent: true, opacity: 0.88, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
-      edificio: conCorte(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, map: fach.mapa, emissiveMap: fach.luz, emissive: new THREE.Color('#ffffff'), emissiveIntensity: 0.0 }), false, true),
+      edificio: fachadaCon(THREE.DoubleSide, true),
+      /* (6‑dic) el volumen de los edificios, de una cara. La pasada medida de rendimiento (docs/informes/2026-12-06-rendimiento-
+         valle.md) halló que el valle lo frena el llenado de píxeles, y con dos caras se pintaban también las de atrás de cada
+         volumen: de cerca, el cuadro bajó un 11 % en el Centro y un 16 % en Bello, y desde la maqueta quedó igual (CPU 4×, medido
+         alternando). El orden de los vértices ya sigue a la normal (arquitectura.js y malla.js); lo que se ve por los dos lados
+         lleva su cara de atrás en la geometría, y solo eso (el alero del tejado, el pretil, las barandas del viaducto, los cables y
+         lo abierto de los modelos de los hitos: anexarLiso). La sombra sigue de dos caras, como antes. Las fachadas de detalle
+         siguen con el material de dos caras */
+      volumen: fachadaCon(THREE.FrontSide, true),
       /* (5‑dic) en una sola pasada: Three.js dibuja dos veces (atrás y adelante) lo transparente de dos caras, y el fantasma solo
          pinta a 0,28 dentro del corte; eran dos llamadas por sector con todos sus triángulos */
       fantasma: conCorte(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, map: fach.mapa, transparent: true, depthWrite: false, forceSinglePass: true }), true, true),
       plano: conCorte(materialPlano({ emision: 0.3 }), false),
-      planoFantasma: conCorte(Object.assign(materialPlano({ emision: 0.3 }), { transparent: true, depthWrite: false, forceSinglePass: true }), true)
+      planoFantasma: conCorte(Object.assign(materialPlano({ emision: 0.3 }), { transparent: true, depthWrite: false, forceSinglePass: true }), true),
+      /* (6‑dic) los mismos, sin el descarte del corte, para los sectores que no toca la caja de la cámara al jugador: allí el corte
+         nunca corta (actualizar() los cambia; ver _materialCorte). Comparten las texturas y la luz con los de arriba */
+      edificioLejos: fachadaCon(THREE.DoubleSide, false),
+      volumenLejos: fachadaCon(THREE.FrontSide, false),
+      planoLejos: conCorte(materialPlano({ emision: 0.3 }), false, false, false)
     };
+    this.mat.planoLejos.userData.uEmision = this.mat.plano.userData.uEmision;
+    this.mat.planoFantasma.userData.uEmision = this.mat.plano.userData.uEmision;
+    /* de cerca o de lejos, el mismo material con o sin el descarte (la llave es el de cerca) */
+    this._lejosDe = new Map([[this.mat.edificio, this.mat.edificioLejos], [this.mat.volumen, this.mat.volumenLejos], [this.mat.plano, this.mat.planoLejos]]);
+    this._cercaDe = new Map([...this._lejosDe].map(([c, l]) => [l, c]));
+    /* la textura de la luz de las ventanas: de día su intensidad vale 0, y sin el mapa el sombreador no la lee (luzBarrio) */
+    this.mapaLuz = fach.luz;
     const mar = new THREE.Mesh(new THREE.PlaneGeometry(12000, 10000), materialAgua({ color: '#2b8fc6' }));
     mar.rotation.x = -Math.PI / 2; mar.position.set(1500, -0.05, -1000); mar.name = 'mar'; this.raiz.add(mar); this.mar = mar;
     this.rejObs = new Map(); this.rejCiclo = new Map(); this.rejPuente = new Map(); this.semaforos = []; this.aspas = [];
@@ -472,6 +500,10 @@ export class MundoOrbe {
       if (!dentroXZ(x, z, pol)) continue;
       const y = this.altura(x, z);
       for (const [nx, nz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { cara(x, z, y, y + ALTO - 1.2, nx, nz, poste, 0); cara(x, z, y + ALTO - 1.2, y + ALTO, nx, nz, luz, 0.9); }
+      /* (6‑dic) la tapa de arriba: el volumen es de una cara y desde arriba el poste se veía hueco */
+      const yt = y + ALTO, zc = Zs(z);
+      for (const [p, q, r] of [[[x - a, yt, zc - a], [x - a, yt, zc + a], [x + a, yt, zc + a]], [[x - a, yt, zc - a], [x + a, yt, zc + a], [x + a, yt, zc - a]]])
+        for (const v of [p, q, r]) { B.pos.push(v[0], v[1], v[2]); B.nor.push(0, 1, 0); B.col.push(luz[0], luz[1], luz[2]); B.uv.push(0, 0); B.liso.push(1, 0.9); }
     }
   }
   /* los cables del Transporte Público (2‑dic): en el cuadro [x0, x0 + T] × [z0, z0 + T], las torres y las estaciones que caen en él
@@ -497,6 +529,7 @@ export class MundoOrbe {
         quad(P(e0[0], e0[1], y0, a, b), P(e1[0], e1[1], y0, a, b), P(e1[0], e1[1], y1, a1, b1), P(e0[0], e0[1], y1, a1, b1), n, col);
       }
       quad(P(-1, -1, y1, a1, b1), P(1, -1, y1, a1, b1), P(1, 1, y1, a1, b1), P(-1, 1, y1, a1, b1), [0, 1, 0], col);
+      quad(P(-1, -1, y0, a, b), P(1, -1, y0, a, b), P(1, 1, y0, a, b), P(-1, 1, y0, a, b), [0, -1, 0], col);   // (6‑dic) el fondo: el volumen es de una cara
     };
     const adentro = (x, z) => x >= x0 && x < x0 + T && z >= z0 && z < z0 + T;
     for (const L of this.cables) {
@@ -522,8 +555,10 @@ export class MundoOrbe {
           const ya = p.cable + (q.cable - p.cable) * (k + r[0]) / n, yb = p.cable + (q.cable - p.cable) * (k + r[1]) / n;
           const A2 = [a[0] + (b[0] - a[0]) * r[0], a[1] + (b[1] - a[1]) * r[0]], B2 = [a[0] + (b[0] - a[0]) * r[1], a[1] + (b[1] - a[1]) * r[1]];
           const w = 0.09;   /* un cable de 18 cm: se ve de arriba y de lado */
-          quad([A2[0] - vx * w, ya, A2[1] - vz * w], [B2[0] - vx * w, yb, B2[1] - vz * w], [B2[0] + vx * w, yb, B2[1] + vz * w], [A2[0] + vx * w, ya, A2[1] + vz * w], [0, 1, 0], cable);
-          quad([A2[0], ya - w, A2[1]], [B2[0], yb - w, B2[1]], [B2[0], yb + w, B2[1]], [A2[0], ya + w, A2[1]], [vx, 0, vz], cable);
+          for (const k of [1, -1]) {   /* (6‑dic) de las dos caras: el volumen es de una cara */
+            quad([A2[0] - vx * w, ya, A2[1] - vz * w], [B2[0] - vx * w, yb, B2[1] - vz * w], [B2[0] + vx * w, yb, B2[1] + vz * w], [A2[0] + vx * w, ya, A2[1] + vz * w], [0, k, 0], cable);
+            quad([A2[0], ya - w, A2[1]], [B2[0], yb - w, B2[1]], [B2[0], yb + w, B2[1]], [A2[0], ya + w, A2[1]], [k * vx, 0, k * vz], cable);
+          }
         }
       }
     }
@@ -562,7 +597,8 @@ export class MundoOrbe {
       for (const s of [-1, 1]) quad(P(a, na, s * w, ya), P(b, nb, s * w, yb), P(b, nb, s * w, yb - g), P(a, na, s * w, ya - g), [s * na[0], 0, s * na[1]], lado);
       /* el balasto de las dos vías y las barandas */
       for (const s of [-1.9, 1.9]) quad(P(a, na, s - 1.2, ya + 0.04), P(b, nb, s - 1.2, yb + 0.04), P(b, nb, s + 1.2, yb + 0.04), P(a, na, s + 1.2, ya + 0.04), [0, 1, 0], balasto);
-      for (const s of [-1, 1]) { const o = s * (w - 0.15); quad(P(a, na, o, ya), P(b, nb, o, yb), P(b, nb, o, yb + 1.1), P(a, na, o, ya + 1.1), [s * na[0], 0, s * na[1]], baranda); }
+      /* (6‑dic) las barandas, de las dos caras: el volumen es de una cara y se ven desde el tablero y desde el otro lado */
+      for (const s of [-1, 1]) for (const k of [1, -1]) { const o = s * (w - 0.15); quad(P(a, na, o, ya), P(b, nb, o, yb), P(b, nb, o, yb + 1.1), P(a, na, o, ya + 1.1), [k * s * na[0], 0, k * s * na[1]], baranda); }
     }
     /* las pilas del cuadro (cada una en un solo sector: no se repiten) */
     for (const L of this.rieles) if (L.elevada) for (const [px, pz, giro] of L.pilas) {
@@ -676,6 +712,10 @@ export class MundoOrbe {
       this._verTrozos(g.userData.fachadas, x, zs, d, this.denso ? 100 : 160);
       const conFantasma = corteActivo && !!e && e.x + mitad > fx0 && e.x - mitad < fx1 && e.z + mitad > fz0 && e.z - mitad < fz1;
       for (const f of g.userData.fantasmas || []) f.visible = conFantasma;
+      /* el descarte del corte, solo donde puede cortar (6‑dic): en los demás sectores, los materiales sin «discard». Con lo que
+         sobresale del sector (su caja de verdad), porque un estadio o un campus grande en su borde también puede tapar al jugador */
+      const cj = g.userData.caja, corta = conFantasma || (corteActivo && !!cj && cj[2] > fx0 && cj[0] < fx1 && cj[3] > fz0 && cj[1] < fz1);
+      if (g.userData.cerca !== corta || g.userData.nHijos !== g.children.length) this._materialCorte(g, corta);
       /* rendimiento (pedido del autor del 30‑nov): el decorado (árboles, postes, bancas) se esconde lejos según la calidad, y solo
          los sectores cerca del jugador se dibujan en el mapa de sombras (la sombra cubre ±70 m: lo de más allá no la toca) */
       this._verTrozos(g.userData.decoradoMalla, x, zs, d, this.decoradoHasta);
@@ -1017,9 +1057,32 @@ export class MundoOrbe {
       /* en el valle (F3), los modelos van dentro de la malla de los edificios, como caras lisas (sin la textura de ventanas)
          y con su brillo de noche en aLiso.y: ninguna llamada de dibujo de más (el Centro tiene 45 de presupuesto), y el
          fantasma y la sombra de los edificios les sirven también. En Orbe siguen en su malla, con el material de Run Scooter */
-      const anexarLiso = (A, g) => {
+      /* (6‑dic) el volumen es de una cara y los modelos se hicieron para dos (materialPlano). Lo cerrado (una caja, un cilindro con
+         tapas: el 96 % de sus triángulos) nunca muestra la espalda por fuera; lo abierto (un aviso, un techo de una lámina) va
+         también al revés, con la normal volteada, como hacía Three.js con la cara de atrás. Desde ningún lado se dibujan los dos a
+         la vez. `ab` dice qué triángulos están abiertos (abiertosDe); sin él, todos llevan su cara de atrás */
+      const anexarLiso = (A, g, ab = null) => {
         const P = g.attributes.position.array, N = g.attributes.normal.array, C = g.attributes.color.array, E = g.attributes.emisivo ? g.attributes.emisivo.array : null;
-        for (let i = 0, n = P.length / 3; i < n; i++) { A.pos.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); A.nor.push(N[i * 3], N[i * 3 + 1], N[i * 3 + 2]); A.col.push(C[i * 3], C[i * 3 + 1], C[i * 3 + 2]); A.uv.push(0, 0); A.liso.push(1, E ? Math.min(1, E[i]) : 0); }
+        const poner = (i, s) => { A.pos.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); A.nor.push(s * N[i * 3], s * N[i * 3 + 1], s * N[i * 3 + 2]); A.col.push(C[i * 3], C[i * 3 + 1], C[i * 3 + 2]); A.uv.push(0, 0); A.liso.push(1, E ? Math.min(1, E[i]) : 0); };
+        if (ab && ab.length !== Math.floor(P.length / 9)) ab = null;   // otro modelo con la misma clave: todos con su cara de atrás
+        for (let i = 0, t = 0, n = P.length / 3; i + 2 < n; i += 3, t++) { poner(i, 1); poner(i + 1, 1); poner(i + 2, 1); if (!ab || ab[t]) { poner(i, -1); poner(i + 2, -1); poner(i + 1, -1); } }
+      };
+      /* qué triángulos de un modelo están abiertos: el que comparte sus tres lados, al revés, con otros es de un sólido cerrado. Se
+         mira en el modelo antes de girarlo, con los mismos bits de cada vértice (dos esquinas iguales salen de la misma cuenta en
+         malla.js; si no coinciden, el triángulo cuenta como abierto y lleva su cara de atrás, que es lo seguro). Se guarda por
+         modelo y medidas: las 133 estaciones de Las Bicis tienen dos */
+      const abiertosDe = (clave, geo) => {
+        const memo = this._abiertos || (this._abiertos = new Map());
+        let ab = memo.get(clave); if (ab !== undefined) return ab;
+        const P = geo.attributes.position.array;
+        if (!(P instanceof Float32Array)) { memo.set(clave, null); return null; }
+        const U = new Uint32Array(P.buffer, P.byteOffset, P.length), n = P.length / 3, ids = new Map(), id = new Int32Array(n);
+        for (let i = 0; i < n; i++) { const k = U[i * 3] + ',' + U[i * 3 + 1] + ',' + U[i * 3 + 2]; let v = ids.get(k); if (v === undefined) ids.set(k, v = ids.size); id[i] = v; }
+        const m = ids.size, L = new Set();
+        for (let i = 0; i + 2 < n; i += 3) L.add(id[i] * m + id[i + 1]).add(id[i + 1] * m + id[i + 2]).add(id[i + 2] * m + id[i]);
+        ab = new Uint8Array(Math.floor(n / 3));
+        for (let i = 0, t = 0; i + 2 < n; i += 3, t++) ab[t] = L.has(id[i + 1] * m + id[i]) && L.has(id[i + 2] * m + id[i + 1]) && L.has(id[i] * m + id[i + 2]) ? 0 : 1;
+        memo.set(clave, ab); return ab;
       };
       /* un modelo del #49 en su sitio: el frente F (hacia dónde mira la entrada) define el giro; si el modelo queda más bajo
          que el edificio real (la Torre de la Aguja mide 150 m en los datos y el modelo 125), se estira a lo alto */
@@ -1028,7 +1091,7 @@ export class MundoOrbe {
         const sy = alto && H > 0 && alto > H * 1.15 ? alto / H : 1;
         const mat = new THREE.Matrix4().makeRotationY(Math.atan2(-F[0], F[1])).scale(new THREE.Vector3(1, sy, 1)).setPosition(c[0], base, Zs(c[1]));
         const t = transformada(geo, mat);
-        if (this.denso) anexarLiso(B, t); else geoms.push(t);
+        if (this.denso) anexarLiso(B, t, abiertosDe(clave + '|' + ex + '|' + ez, geo)); else geoms.push(t);
         g.userData.hitos = (g.userData.hitos || 0) + 1;   // cuántos modelos propios tiene el sector (para las pruebas)
       };
       for (const o of especiales) {
@@ -1070,7 +1133,7 @@ export class MundoOrbe {
       const geoDe = geometriaArq;
       if (B.pos.length) {
         const geo = geoDe(B);
-        const m = new THREE.Mesh(geo, this.mat.edificio); m.name = 'edificios'; m.castShadow = true; m.receiveShadow = true; g.add(m);
+        const m = new THREE.Mesh(geo, this.mat.volumen); m.name = 'edificios'; m.castShadow = true; m.receiveShadow = true; g.add(m);
         const f = new THREE.Mesh(geo, this.mat.fantasma); f.name = 'edificios-fantasma'; f.userData.compartida = true; f.renderOrder = 2; g.add(f);
       }
       this._ponerFachadas(g, s, Ds, nT);
@@ -1082,6 +1145,9 @@ export class MundoOrbe {
     /* los fantasmas (lo que tapa al jugador, a 0,28) solo hacen falta cerca: el corte está entre la cámara y el jugador */
     g.userData.fantasmas = g.children.filter(c => c.material === this.mat.fantasma || c.material === this.mat.planoFantasma);
     g.userData.proyectan = []; g.traverse(o => { if (o.isMesh && o.castShadow) g.userData.proyectan.push(o); }); g.userData.sombra = true;
+    /* lo que ocupa el sector de verdad, en [x0, z0, x1, z1] del valle (la z al revés que en Three.js): con lo que sobresale */
+    const bb = new THREE.Box3().setFromObject(g);
+    if (!bb.isEmpty()) g.userData.caja = [bb.min.x, -bb.max.z, bb.max.x, -bb.min.z];
     this.raiz.add(g); this.sectores.set(id,g);
     g.userData.obstaculos=s.objetos.length; this.nObs+=g.userData.obstaculos; this.revisionObs++;
     this.stats.construidos++;
@@ -1358,7 +1424,7 @@ export class MundoOrbe {
        borde de la calzada (no en el campo ni en el aeropuerto);
      - en la Plaza de la Rotativa, una fila de siete conos para pasar entre ellos (o tumbarlos), en el primer lado que esté libre.
      Por ahora solo en la isla de Orbe (y Orbe II): el Centro del valle va cerca de su tope de 45 llamadas de dibujo, y la
-     utilería suma hasta 10 (licencia creativa, P‑10 de docs/PREGUNTAS-PENDIENTES.md). Sin piezas, sus mallas no se dibujan.
+     utilería suma hasta 10 (licencia creativa, M‑10 de docs/PREGUNTAS-PENDIENTES.md). Sin piezas, sus mallas no se dibujan.
      Cada pieza: { id, tipo, x, z (el del juego, al norte), rumbo, sector }. Se suelta con el decorado del sector. */
   _ponerUtileria(s, puestos, libreDeCalzada) {
     if (this.denso || this.indice?.tipo === 'embalse') return;
@@ -1402,13 +1468,30 @@ export class MundoOrbe {
     const out = []; for (const f of this.faroles.values()) { const d = Math.hypot(f[0] - x, f[2] - zs); if (d < r) out.push([d, f]); }
     return out.sort((a, b) => a[0] - b[0]).slice(0, n).map(o => o[1]);
   }
+  /* (6‑dic) los materiales de un sector, con o sin el descarte del corte. Con un «discard» en el sombreador, la GPU no puede
+     descartar antes de pintar lo que queda tapado, y se paga el píxel entero; solo hace falta cerca del tramo de la cámara al
+     jugador. Las mallas se cambian solo cuando el sector entra o sale de esa caja, o cuando le llegan mallas nuevas (las fachadas
+     de detalle y el decorado se sueltan y se vuelven a armar) */
+  _materialCorte(g, cerca) {
+    const par = cerca ? this._cercaDe : this._lejosDe;
+    g.traverse(o => { if (o.isMesh) { const m = par.get(o.material); if (m) o.material = m; } });
+    g.userData.cerca = cerca; g.userData.nHijos = g.children.length;
+  }
   /* el material del barrio: la luz emisiva de las ventanas (de noche en la Edición Neón). Sin destellos (A‑6 de la F7): al pasar de
      un barrio a otro, la ciudad entera cambia de luz despacio, con el paso del cielo (suave, de 0 a 1; con 1 cambia de una). Antes
      cambiaba de golpe, y andar por la raya entre dos barrios podía prenderla y apagarla varias veces por segundo */
   luzBarrio(zona, noche = 0, suave = 1) {
     const k = Math.max(0, Math.min(1, noche)), barrioNoche = zona.cielo.estrellas >= 0.9 ? 1 : 0, L = this._luz || (this._luz = {});
     const ir = (clave, meta) => (L[clave] = L[clave] === undefined || suave >= 1 ? meta : L[clave] + (meta - L[clave]) * suave);
-    this.mat.edificio.emissiveIntensity = ir('emisivo', Math.max(0, (zona.luz.emisivo - 0.2) * 0.9, k * 0.85));
+    /* de día, en 5 de las 15 zonas del valle (Bello entre ellas), la luz de las ventanas vale 0; en las demás queda un brillo leve.
+       Cuando vale 0, sin el mapa emisivo el sombreador no lo lee (6‑dic: −13 % del cuadro en Bello, de cerca). Se quita y se pone cuando la
+       luz cruza el cero; three.js guarda los dos programas, así que solo compila la primera vez */
+    const emisivo = ir('emisivo', Math.max(0, (zona.luz.emisivo - 0.2) * 0.9, k * 0.85)), conLuz = emisivo > 0.002;
+    for (const m of [this.mat.edificio, this.mat.volumen, this.mat.edificioLejos, this.mat.volumenLejos]) {
+      if (!m) continue;
+      m.emissiveIntensity = emisivo;
+      if (this.mapaLuz && (m.emissiveMap === this.mapaLuz) !== conLuz) { m.emissiveMap = conLuz ? this.mapaLuz : null; m.needsUpdate = true; }
+    }
     this.mat.plano.userData.uEmision.value = ir('plano', Math.max(zona.luz.emisivo * 0.6, k * 0.95));
     NOCHE.uNoche.value = ir('noche', Math.max(k, barrioNoche));
   }

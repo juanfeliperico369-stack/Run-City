@@ -91,7 +91,7 @@ export class Cine{
       }
     }
     ctx.putImageData(pix,0,0);this.originalFach=tex;this.fach=new THREE.CanvasTexture(c);for(const k of ['wrapS','wrapT','magFilter','minFilter','anisotropy','colorSpace','generateMipmaps','flipY'])this.fach[k]=tex[k];this.fach.repeat.copy(tex.repeat);this.fach.offset.copy(tex.offset);this.fach.needsUpdate=true;
-    this.matsFach=[mundo.mat.edificio,mundo.mat.fantasma].filter(m=>m?.map===tex);for(const m of this.matsFach)m.map=this.fach;
+    this.matsFach=[mundo.mat.edificio,mundo.mat.volumen,mundo.mat.fantasma,mundo.mat.edificioLejos,mundo.mat.volumenLejos].filter(m=>m?.map===tex);for(const m of this.matsFach)m.map=this.fach;
   }
   }
   if(activo&&calidad==='baja')return;
