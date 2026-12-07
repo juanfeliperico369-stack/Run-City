@@ -16,6 +16,7 @@ try {
   await p.locator('#p-jugar').tap(); await p.waitForFunction(()=>!window.RUN_CITY.estado().portada&&!window.RUN_CITY.estado().pausa,null,{timeout:120000});
   await p.locator('#b-pausa').tap(); await p.locator('#z-arma-cable').tap(); await p.locator('#panel [data-empezar]').tap();
   await p.waitForFunction(()=>window.RUN_CITY.estado().cableConstruccion?.activo,null,{timeout:30000});
+  await p.waitForFunction(()=>[...document.querySelectorAll('link[data-oficio]')].some(l=>l.href.includes('metrocable-linea-metro.css')&&l.sheet),null,{timeout:15000});
   const medir=()=>p.evaluate(()=>{const W=innerWidth,malos=[];for(const b of document.querySelectorAll('#oficio button')){const r=b.getBoundingClientRect();if(r.width&&r.height&&(r.width<44||r.height<44||r.left<-.5||r.right>W+.5))malos.push(b.textContent.trim());}const e=document.querySelector('#oficio .mc-panel');if(!e||e.scrollWidth>W+1)malos.push('desborde');return malos;});
   assert.deepEqual(await medir(),[],'controles visibles y táctiles en vertical');
   await p.setViewportSize({width:860,height:412}); assert.deepEqual(await medir(),[],'controles visibles y táctiles en horizontal'); await p.setViewportSize({width:412,height:860});
