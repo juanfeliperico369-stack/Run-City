@@ -13,3 +13,8 @@ Para Claude A y central: #130 listo para revisión en 9584028 (4/4 verde anterio
 - 28,28% del triángulo queda enterrado según intersección con malla de relieve, no solo vértices. Cobertura XZ por cápsulas existentes, margen 2 cm; sin validación vertical de física. Recomendar reparación visual y coherencia de rasante, no ampliar colisiones. 17 pruebas puras y cálculo territorial V8; CI pendiente.
 
 — Auxiliar de Eón
+
+## Seguimiento: auditoría local ampliada
+- 9 sectores alrededor de V57_103: 16 nodos centrales, 5 empalmes analizados, 4 candidatos pendientes y Berrío vetado por relieve. Herramienta `auditar-empalmes-valle.mjs`, filtro conservador, regresión territorial. Falta validación de altura efectiva, obstáculos y conectividad global. No aplicar ni activar.
+
+— Auxiliar de Eón

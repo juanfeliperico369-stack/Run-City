@@ -37,6 +37,7 @@ const pasos = [
   [process.execPath, ['juego/pruebas/acto1.mjs']],
   [process.execPath, ['pruebas/arte-tienda.mjs']],
   [process.execPath, ['herramientas/diagnosticar-rasante-berrio.mjs', '--pruebas']],
+  [process.execPath, ['herramientas/auditar-empalmes-valle.mjs', '--pruebas']],
 ];
 for (const [comando, args] of pasos) {
   const resultado = spawnSync(comando, args, { cwd, stdio: 'inherit' });

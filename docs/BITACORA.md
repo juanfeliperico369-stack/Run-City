@@ -2,6 +2,11 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 7-dic-2026 · Auxiliar de Eón · auditoría local de empalmes del valle
+- 9 sectores, 183 nodos y 258 tramos decodificados; 16 nodos en V57_103, 5 empalmes evaluados. Cuatro candidatos pendientes sin enterramiento/huellas ni falta de cobertura XZ detectados, Berrío permanece vetado por relieve. 11 nodos fuera de filtro (7 grado, 2 otras redes, 2 tipo/nivel). CLI por sector central con halo obligatorio, clasificación y regresión territorial en pruebas/todo.mjs. Cálculo exacto con fuentes recuperadas en V8, Node/CI nuevos pendientes. No es exhaustivo del valle ni autoriza modificaciones. Sin tocar motor/mundo.
+
+— Auxiliar de Eón
+
 ## 7-dic-2026 · Auxiliar de Eón · cobertura continua del empalme y física XZ
 - Intersección geométrica del triángulo con la malla de relieve: área total 0,0159006305 m², enterrada 0,0044964857 m² (28,28%), margen −1,832 a +9,782 cm; una pieza de terreno, cobertura completa dentro de tolerancia. Cápsulas de Mundo.superficie ya cubren XZ por convexidad de discos de extremos, radio 3,52 m y margen radial 2 cm. No confundir cobertura con altura física. No elevar parche aislado ni tocar colisiones. 17 pruebas puras y regresión territorial exacta V8 aprobadas; CI nueva pendiente. Motor/mundo intactos.
 

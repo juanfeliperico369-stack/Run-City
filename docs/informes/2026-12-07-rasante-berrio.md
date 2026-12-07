@@ -40,3 +40,26 @@ Se recorta el triángulo de empalme por los semiplanos de cada triángulo de rel
 En `Mundo.superficie`, los segmentos viales usan distancia al segmento con proyección acotada al extremo y radio `rs=t.ancho_m/2` (no el ancho de calzada). Las dos vías del nodo tienen radio 3,52 m; los tres vértices del empalme están a ≤3,50 m del extremo compartido. Por convexidad de cada disco, todo el triángulo está dentro de ambos discos de extremo, con margen radial de 0,02 m. Es solo cobertura XZ geométrica, condicionada a que los segmentos estén cargados e indexados. La altura de física depende además del máximo terreno/vía y del umbral de 0,7 m del actor; no se afirma coincidencia de altura, ni ausencia de obstáculos. Por tanto no hay justificación aquí para ensanchar la cápsula física: primero resolver la visualización y coordinar la rasante. Un parche aislado elevado para sobresalir crearía una diferencia con las tapas originales; no se adopta. No cambiar datos del mapa, motor ni producción.
 
 17 pruebas puras (11 anteriores y 6 nuevas) y ejecución exacta territorial aprobadas en V8. La regresión territorial del comando --pruebas ahora comprueba cobertura y contraejemplo de enterramiento; ya estaba incorporada en pruebas/todo.mjs. CI del nuevo SHA pendiente. Próximo: auditar la superficie de apoyo efectiva y proponer empalme visual coherente, limitado y reversible.
+
+## Generalización del diagnóstico a un sector con halo
+
+Se carga V57_103 y los ocho vecinos inmediatos (V56_102–V58_104); 183 nodos únicos y 258 tramos únicos, sin duplicados incompatibles. Se cuentan solo los nodos cuyas coordenadas están dentro del sector central, con límites inferiores inclusivos y superiores exclusivos. Se construye índice de incidencia de los tramos cargados (no prueba exhaustiva de incidencia de todo el mapa). Filtro conservador: dos vías y ninguna otra red incidente, cruce ninguno, nivel 0, tipo local/avenida/carretera, igual ancho de calzada, extremos cargados y coincidentes, desviación ≤15°. Se comprueba relieve, huellas de objetos, cobertura física XZ y desnivel nodal ≤1 mm (umbral diagnóstico elegido). Se clasifica por primera incidencia encontrada; no es autorización.
+
+| Clasificación | Nodos |
+|---|---:|
+| Grado vial distinto de 2 | 7 |
+| Otras redes | 2 |
+| Tipo o nivel excluido | 2 |
+| Bajo relieve | 1 |
+| Candidato pendiente | 4 |
+| Total | 16 |
+
+| Nodo | Abertura (mm) | Área (m²) | Margen mínimo de relieve (cm) | Estado |
+|---|---:|---:|---:|---|
+| n2ix6ikqmf | 0,812 | 0,001927 | 9,737 | candidato pendiente |
+| n2ix6ikskk | 6,593 | 0,011537 | 8,779 | candidato pendiente |
+| n2ix6il0qu | 0,147 | 0,000405 | 7,040 | candidato pendiente |
+| n2jwqnicbc | 9,086 | 0,015901 | −1,832 | bajo relieve |
+| n2k4segqu0 | 27,596 | 0,068990 | 9,819 | candidato pendiente |
+
+Los cuatro candidatos no presentan huellas intersectadas en los sectores cargados, enterramiento ni falta de cobertura física en planta en el ensayo. No se evalúan obstáculos procedurales, altura efectiva de física, visibilidad, líneas/andenes ni tráfico. No extrapolar a sectores sin halo o con dependencias territoriales no cargadas. La herramienta exige nueve archivos y no omite sectores ausentes; sectores periféricos necesitan política de cobertura explícita. Ejecutar `node herramientas/auditar-empalmes-valle.mjs V57_103` o `--pruebas`. Se ejecutó el cálculo de la auditoría sobre datos reales de `49269990ee0214e725621f80f9164af385e47978` en V8; la nueva regresión Node queda añadida al runner. CI nueva pendiente. No se modifica mapa ni motor.
