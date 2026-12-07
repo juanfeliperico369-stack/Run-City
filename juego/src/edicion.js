@@ -4,6 +4,29 @@
    - El Metro (?edicion=metro): moneda única Créditos (◈), guía Rosalba, 8 capítulos multimodales (T-01..T-08), arranque en San Antonio (A/B/T).
    - Ranura de guardado aislada ('encicla' / 'metro') para nunca mezclar ni pisar la partida de Run City. */
 import { CLARO, PAPEL, haloPara, oscurecerHasta, parLegible } from './tema.js';
+import { leer as leerEnVoz, vozDisponible } from './voz.js';
+
+/* nombres legibles en español de Colombia para las zonas del valle (nunca mostrar slugs técnicos con guiones al jugador) */
+export const ZONAS_ETIQUETA = Object.freeze({
+  'atanasio-girardot': 'Estadio Atanasio Girardot',
+  'centro': 'Centro',
+  'cerro-nutibara': 'Cerro Nutibara',
+  'ciudad-del-rio': 'Ciudad del Río',
+  'comuna-13': 'Comuna 13',
+  'distrito-norte': 'Distrito Norte',
+  'eje-civico': 'Eje Cívico',
+  'parques-del-rio': 'Parques del Río',
+  'poblado': 'El Poblado',
+  'puente-4-sur': 'Puente de la 4 Sur',
+  'santo-domingo': 'Santo Domingo',
+  'tranvia-ayacucho': 'Tranvía de Ayacucho'
+});
+
+export function etiquetaZona(slug) {
+  if (!slug) return '';
+  if (ZONAS_ETIQUETA[slug]) return ZONAS_ETIQUETA[slug];
+  return String(slug).replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+}
 
 /* los colores de la marca en los botones, legibles (A‑3 de la F7, Claude B, 6‑dic‑2026): el azul de EnCicla y el verde de El Metro
    se oscurecen lo justo para la letra clara y para leerse como letra sobre el papel; el amarillo de El Metro se queda y lleva
@@ -337,19 +360,23 @@ export class EdicionDerivada {
     if (!this.hud?.abrirPanel) return null;
     const { cfg } = this;
     const saldo = Math.round(this.guardado[cfg.moneda] || 0);
+    const conVoz = vozDisponible();
     const filas = this.misiones.map(m => {
       const hecha = this.prog.hechas.includes(m.id);
       const activa = this.prog.activa === m.id;
       const premio = Number(m.recompensas?.[cfg.moneda] || 0);
       const sub = m.oficio || m.modo_transporte || '';
+      const zonasTxt = m.zonas?.length ? m.zonas.map(etiquetaZona).join(', ') : '';
       const pr = !hecha ? this.progresoMision(m) : null;
+      const btnLeer = conVoz ? `<button class="b48" data-ed-leer="${m.id}" aria-label="Leer en voz alta ${m.id} ${m.nombre}">🔊 Leer</button>` : '';
       return `<div class="ed-mision${activa ? ' activa' : ''}${hecha ? ' hecha' : ''}">`
         + `<div class="ed-m-cab"><b>${m.id} · ${m.nombre}</b><span>${premio} ${cfg.monedaSimbolo}</span></div>`
-        + `<small>${sub}${m.zonas?.length ? ' · ' + m.zonas.join(', ') : ''}</small>`
+        + `<small>${sub}${zonasTxt ? ' · ' + zonasTxt : ''}</small>`
         + `<p>${m.objetivo}</p>`
         + (pr?.texto ? `<small class="ed-prog">Meta en el valle: ${pr.texto}</small>` : '')
         + `<div class="ed-m-acc">`
         + `<button class="b48" data-ed-act="${m.id}">${activa ? '▶ Escuchar guía' : '▶ Activar'}</button>`
+        + btnLeer
         /* 6‑dic: una misión con meta medible se cumple sola al llegar a la meta (cuadro y registrarViaje); el botón de
            completar a mano daba el premio sin rodar ni viajar. Queda solo para las misiones sin meta medible */
         + (hecha ? `<span class="ed-ok">✓ Cumplida</span>` : METAS_EDICION[m.id] ? `<span class="ed-sola">Se cumple sola al llegar a la meta (+${premio} ${cfg.monedaSimbolo})</span>` : `<button class="b48 primario" data-ed-fin="${m.id}">✓ Completar (+${premio} ${cfg.monedaSimbolo})</button>`)
@@ -359,6 +386,12 @@ export class EdicionDerivada {
     const cuerpo = this.hud.abrirPanel(cfg.historiaTitulo + ' · ' + cfg.nombre, html, alCerrar);
     for (const b of cuerpo.querySelectorAll('[data-ed-act]')) {
       b.onclick = () => { this.hud.alCerrarPanel = null; this.hud.cerrarPanel(); (alActivar || alCerrar)?.(); this.activar(b.dataset.edAct); };
+    }
+    for (const b of cuerpo.querySelectorAll('[data-ed-leer]')) {
+      b.onclick = () => {
+        const m = this.misiones.find(x => x.id === b.dataset.edLeer);
+        if (m) leerEnVoz(`${m.id}. ${m.nombre}. ${m.objetivo}`, { siempre: true });
+      };
     }
     for (const b of cuerpo.querySelectorAll('[data-ed-fin]')) {
       b.onclick = () => { this.completar(b.dataset.edFin); this.abrirDiario(alCerrar, alActivar); };
