@@ -24,9 +24,10 @@ export function ampliarRedRecta(red,sectores){
 }
 /* La fase de un semáforo, una sola para los carros y para las luces de las esquinas (semaforos.js, A‑4 de la F7):
  * un ciclo de 12,4 s por cruce, desfasado por su posición; verde 5 s, ámbar 1,5 s y rojo 5,9 s. En el ámbar los carros
- * todavía pasan, como en la calle: para ellos es verde mientras la fase vaya por debajo de 6,5 s (igual que antes). */
+ * todavía pasan, como en la calle: para ellos es verde mientras la fase vaya por debajo de 6,5 s. */
 export const CICLO_CRUCE=12.4,VERDE_HASTA=5,AMBAR_HASTA=6.5;
-export function faseCruce(t,posicion){const f=(t+(posicion[0]*7+posicion[1]*3)%CICLO_CRUCE)%CICLO_CRUCE;return f<VERDE_HASTA?'verde':f<AMBAR_HASTA?'ambar':'rojo';}
+// En JS % conserva el signo: normalizar solo los restos negativos evita un verde inicial espurio.
+export function faseCruce(t,posicion){let f=(t+(posicion[0]*7+posicion[1]*3)%CICLO_CRUCE)%CICLO_CRUCE;if(f<0)f+=CICLO_CRUCE;return f<VERDE_HASTA?'verde':f<AMBAR_HASTA?'ambar':'rojo';}
 export class TraficoPrincipal{
  constructor({motor,escena,mundo,calidad='media',activo=true}){
   this.api=motor;this.mundo=mundo;this.activo=!!(activo&&motor);this.red={nodos:new Map(),carriles:new Map()};this.tope=calidad==='baja'?8:16;/* 1‑dic: más carros en la calle (el autor: «las ciudades ... casi vacías») */this.actual={actores:[],cruces:0};this.visual={visibles:0,lotes:0};this.cuenta=0;this.bloqueos=0;this.cargados=-1;this.t=0;this.proximo=0;this.fin=new Map();

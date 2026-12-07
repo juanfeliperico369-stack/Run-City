@@ -194,7 +194,12 @@
     0.909
    ],
    "ancho": 16,
-   "fondo": 8
+   "fondo": 8,
+   "municipio": "Medellín",
+   "tipo": "manual",
+   "demanda": "work",
+   "zona": null,
+   "original": "berrio"
   },
   {
    "id": "est_bicis_bolivar",
@@ -227,6 +232,2589 @@
    ],
    "ancho": 16,
    "fondo": 8
+  },
+  {
+   "id": "est_bicis_barbosa1",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Parque de Barbosa",
+   "sector": "V162_187",
+   "centro": [
+    40529.9,
+    46818.8
+   ],
+   "frente": [
+    -0.741,
+    0.672
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Barbosa",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": null,
+   "original": "barbosa1"
+  },
+  {
+   "id": "est_bicis_barbosa2",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Barbosa Norte",
+   "sector": "V164_189",
+   "centro": [
+    41052.6,
+    47307.7
+   ],
+   "frente": [
+    -0.981,
+    0.194
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Barbosa",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": null,
+   "original": "barbosa2"
+  },
+  {
+   "id": "est_bicis_girardota1",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Parque de Girardota",
+   "sector": "V112_160",
+   "centro": [
+    28055.2,
+    40079.8
+   ],
+   "frente": [
+    0.633,
+    -0.774
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Girardota",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": null,
+   "original": "girardota1"
+  },
+  {
+   "id": "est_bicis_girardota2",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Girardota Centro",
+   "sector": "V113_160",
+   "centro": [
+    28397.9,
+    40245.5
+   ],
+   "frente": [
+    0.126,
+    0.992
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Girardota",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": null,
+   "original": "girardota2"
+  },
+  {
+   "id": "est_bicis_girardota3",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Girardota Sur",
+   "sector": "V111_157",
+   "centro": [
+    27777.9,
+    39474.9
+   ],
+   "frente": [
+    -0.783,
+    0.622
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Girardota",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": null,
+   "original": "girardota3"
+  },
+  {
+   "id": "est_bicis_copa1",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Parque de Copacabana",
+   "sector": "V84_147",
+   "centro": [
+    21001.6,
+    36823.1
+   ],
+   "frente": [
+    0.949,
+    -0.314
+   ],
+   "ancho": 8,
+   "fondo": 3,
+   "municipio": "Copacabana",
+   "tipo": "manual",
+   "demanda": "res",
+   "zona": null,
+   "original": "copa1"
+  },
+  {
+   "id": "est_bicis_copa2",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Copacabana Norte",
+   "sector": "V85_149",
+   "centro": [
+    21384.2,
+    37356
+   ],
+   "frente": [
+    -0.993,
+    -0.116
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Copacabana",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": null,
+   "original": "copa2"
+  },
+  {
+   "id": "est_bicis_copa3",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Copacabana Calle 50",
+   "sector": "V82_145",
+   "centro": [
+    20659.6,
+    36413.4
+   ],
+   "frente": [
+    -0.333,
+    0.943
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Copacabana",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": null,
+   "original": "copa3"
+  },
+  {
+   "id": "est_bicis_niquia",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Ciudad Niquía",
+   "sector": "V69_143",
+   "centro": [
+    17498.4,
+    35798
+   ],
+   "frente": [
+    0.259,
+    -0.966
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Bello",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": "bello",
+   "original": "niquia"
+  },
+  {
+   "id": "est_bicis_hermosa",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Hermosa Provincia",
+   "sector": "V68_146",
+   "centro": [
+    17162.5,
+    36560
+   ],
+   "frente": [
+    0.481,
+    -0.877
+   ],
+   "ancho": 8,
+   "fondo": 3,
+   "municipio": "Bello",
+   "tipo": "manual",
+   "demanda": "res",
+   "zona": null,
+   "original": "hermosa"
+  },
+  {
+   "id": "est_bicis_hospbello",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Marco Fidel Suárez",
+   "sector": "V61_143",
+   "centro": [
+    15369.9,
+    35958.6
+   ],
+   "frente": [
+    -0.967,
+    0.254
+   ],
+   "ancho": 8,
+   "fondo": 3,
+   "municipio": "Bello",
+   "tipo": "manual",
+   "demanda": "mix",
+   "zona": null,
+   "original": "hospbello"
+  },
+  {
+   "id": "est_bicis_bello",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Parque de Bello",
+   "sector": "V63_142",
+   "centro": [
+    15896.5,
+    35545.5
+   ],
+   "frente": [
+    -0.991,
+    -0.136
+   ],
+   "ancho": 8,
+   "fondo": 3,
+   "municipio": "Bello",
+   "tipo": "manual",
+   "demanda": "res",
+   "zona": null,
+   "original": "bello"
+  },
+  {
+   "id": "est_bicis_bellocentro",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Bello Centro",
+   "sector": "V62_140",
+   "centro": [
+    15576.5,
+    35155.8
+   ],
+   "frente": [
+    -0.143,
+    0.99
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Bello",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": "bello",
+   "original": "bellocentro"
+  },
+  {
+   "id": "est_bicis_calle44",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Calle 44 · Bello",
+   "sector": "V62_135",
+   "centro": [
+    15664.5,
+    33904.9
+   ],
+   "frente": [
+    0.089,
+    -0.996
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Bello",
+   "tipo": "automatica",
+   "demanda": "mix",
+   "zona": "bello",
+   "original": "calle44"
+  },
+  {
+   "id": "est_bicis_madera",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Madera",
+   "sector": "V64_133",
+   "centro": [
+    16199.8,
+    33338.1
+   ],
+   "frente": [
+    -0.982,
+    -0.191
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Bello",
+   "tipo": "automatica",
+   "demanda": "mix",
+   "zona": "bello",
+   "original": "madera"
+  },
+  {
+   "id": "est_bicis_juanes",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Parque Juanes de la Paz",
+   "sector": "V57_124",
+   "centro": [
+    14405.9,
+    31023.3
+   ],
+   "frente": [
+    -0.967,
+    0.256
+   ],
+   "ancho": 8,
+   "fondo": 3,
+   "municipio": "Medellín",
+   "tipo": "manual",
+   "demanda": "res",
+   "zona": null,
+   "original": "juanes"
+  },
+  {
+   "id": "est_bicis_calle80",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Calle 80",
+   "sector": "V56_118",
+   "centro": [
+    14008.6,
+    29631.8
+   ],
+   "frente": [
+    0.975,
+    0.223
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Medellín",
+   "tipo": "automatica",
+   "demanda": "mix",
+   "zona": null,
+   "original": "calle80"
+  },
+  {
+   "id": "est_bicis_pilarica",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Pilarica",
+   "sector": "V51_117",
+   "centro": [
+    12785.3,
+    29357.4
+   ],
+   "frente": [
+    -0.903,
+    -0.431
+   ],
+   "ancho": 8,
+   "fondo": 3,
+   "municipio": "Medellín",
+   "tipo": "manual",
+   "demanda": "res",
+   "zona": null,
+   "original": "pilarica"
+  },
+  {
+   "id": "est_bicis_robledo",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Robledo",
+   "sector": "V46_116",
+   "centro": [
+    11543.4,
+    29193
+   ],
+   "frente": [
+    -0.433,
+    0.901
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Medellín",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": null,
+   "original": "robledo"
+  },
+  {
+   "id": "est_bicis_pascualbravo",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Pascual Bravo",
+   "sector": "V49_115",
+   "centro": [
+    12352,
+    28993.7
+   ],
+   "frente": [
+    0.512,
+    -0.859
+   ],
+   "ancho": 8,
+   "fondo": 3,
+   "municipio": "Medellín",
+   "tipo": "manual",
+   "demanda": "uni",
+   "zona": null,
+   "original": "pascualbravo"
+  },
+  {
+   "id": "est_bicis_pablotobon",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Hospital Pablo Tobón Uribe",
+   "sector": "V54_117",
+   "centro": [
+    13532.1,
+    29370.5
+   ],
+   "frente": [
+    -0.857,
+    0.515
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Medellín",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": null,
+   "original": "pablotobon"
+  },
+  {
+   "id": "est_bicis_unal",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Universidad Nacional",
+   "sector": "V55_109",
+   "centro": [
+    13809.3,
+    27373.1
+   ],
+   "frente": [
+    0.997,
+    0.071
+   ],
+   "ancho": 8,
+   "fondo": 3,
+   "municipio": "Medellín",
+   "tipo": "manual",
+   "demanda": "uni",
+   "zona": null,
+   "original": "unal"
+  },
+  {
+   "id": "est_bicis_terminalN",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Terminal del Norte",
+   "sector": "V57_116",
+   "centro": [
+    14435.3,
+    29246.8
+   ],
+   "frente": [
+    0.976,
+    -0.218
+   ],
+   "ancho": 8,
+   "fondo": 3,
+   "municipio": "Medellín",
+   "tipo": "manual",
+   "demanda": "mix",
+   "zona": null,
+   "original": "terminalN"
+  },
+  {
+   "id": "est_bicis_moravia",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Moravia",
+   "sector": "V59_115",
+   "centro": [
+    14893.9,
+    28855.8
+   ],
+   "frente": [
+    -0.246,
+    0.969
+   ],
+   "ancho": 8,
+   "fondo": 3,
+   "municipio": "Medellín",
+   "tipo": "manual",
+   "demanda": "res",
+   "zona": null,
+   "original": "moravia"
+  },
+  {
+   "id": "est_bicis_aranjuez",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Aranjuez",
+   "sector": "V63_118",
+   "centro": [
+    15977.2,
+    29643.8
+   ],
+   "frente": [
+    -0.999,
+    0.035
+   ],
+   "ancho": 8,
+   "fondo": 3,
+   "municipio": "Medellín",
+   "tipo": "manual",
+   "demanda": "res",
+   "zona": null,
+   "original": "aranjuez"
+  },
+  {
+   "id": "est_bicis_botanico",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Jardín Botánico",
+   "sector": "V60_113",
+   "centro": [
+    15219.9,
+    28439.6
+   ],
+   "frente": [
+    -0.959,
+    -0.284
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Medellín",
+   "tipo": "automatica",
+   "demanda": "mix",
+   "zona": null,
+   "original": "botanico"
+  },
+  {
+   "id": "est_bicis_universidad",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Estación Universidad",
+   "sector": "V59_112",
+   "centro": [
+    14867.2,
+    28101.8
+   ],
+   "frente": [
+    0.314,
+    0.949
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Medellín",
+   "tipo": "automatica",
+   "demanda": "mix",
+   "zona": null,
+   "original": "universidad"
+  },
+  {
+   "id": "est_bicis_campovaldes",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Campo Valdés",
+   "sector": "V65_116",
+   "centro": [
+    16339.2,
+    29241.5
+   ],
+   "frente": [
+    -0.994,
+    0.108
+   ],
+   "ancho": 8,
+   "fondo": 3,
+   "municipio": "Medellín",
+   "tipo": "manual",
+   "demanda": "res",
+   "zona": null,
+   "original": "campovaldes"
+  },
+  {
+   "id": "est_bicis_udea",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Universidad de Antioquia",
+   "sector": "V57_110",
+   "centro": [
+    14492.6,
+    27625.5
+   ],
+   "frente": [
+    -0.156,
+    -0.988
+   ],
+   "ancho": 8,
+   "fondo": 3,
+   "municipio": "Medellín",
+   "tipo": "manual",
+   "demanda": "uni",
+   "zona": null,
+   "original": "udea"
+  },
+  {
+   "id": "est_bicis_manrique",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Manrique",
+   "sector": "V66_114",
+   "centro": [
+    16639.1,
+    28520.1
+   ],
+   "frente": [
+    -0.18,
+    -0.984
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Medellín",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": null,
+   "original": "manrique"
+  },
+  {
+   "id": "est_bicis_prado",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Prado",
+   "sector": "V60_107",
+   "centro": [
+    15055.9,
+    26860.2
+   ],
+   "frente": [
+    0.85,
+    -0.527
+   ],
+   "ancho": 8,
+   "fondo": 3,
+   "municipio": "Medellín",
+   "tipo": "manual",
+   "demanda": "res",
+   "zona": null,
+   "original": "prado"
+  },
+  {
+   "id": "est_bicis_botero",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Museo de Antioquia",
+   "sector": "V57_105",
+   "centro": [
+    14387.3,
+    26314.6
+   ],
+   "frente": [
+    0.286,
+    -0.958
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Medellín",
+   "tipo": "automatica",
+   "demanda": "work",
+   "zona": "carabobo",
+   "original": "botero"
+  },
+  {
+   "id": "est_bicis_bombona",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Bomboná",
+   "sector": "V62_102",
+   "centro": [
+    15514.5,
+    25729.6
+   ],
+   "frente": [
+    0.759,
+    -0.651
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Medellín",
+   "tipo": "automatica",
+   "demanda": "mix",
+   "zona": null,
+   "original": "bombona"
+  },
+  {
+   "id": "est_bicis_junin",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Junín",
+   "sector": "V59_102",
+   "centro": [
+    14882.7,
+    25715.2
+   ],
+   "frente": [
+    -0.784,
+    0.621
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Medellín",
+   "tipo": "automatica",
+   "demanda": "work",
+   "zona": "carabobo",
+   "original": "junin"
+  },
+  {
+   "id": "est_bicis_sanantonio",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · San Antonio",
+   "sector": "V57_102",
+   "centro": [
+    14362.6,
+    25583.9
+   ],
+   "frente": [
+    -0.928,
+    0.373
+   ],
+   "ancho": 8,
+   "fondo": 3,
+   "municipio": "Medellín",
+   "tipo": "manual",
+   "demanda": "work",
+   "zona": null,
+   "original": "sanantonio"
+  },
+  {
+   "id": "est_bicis_sanignacio",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · San Ignacio",
+   "sector": "V59_102",
+   "centro": [
+    14987.9,
+    25530
+   ],
+   "frente": [
+    0.897,
+    -0.443
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Medellín",
+   "tipo": "automatica",
+   "demanda": "work",
+   "zona": null,
+   "original": "sanignacio"
+  },
+  {
+   "id": "est_bicis_cisneros",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Plaza Cisneros",
+   "sector": "V56_102",
+   "centro": [
+    14075.9,
+    25615.9
+   ],
+   "frente": [
+    0.34,
+    0.941
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Medellín",
+   "tipo": "automatica",
+   "demanda": "work",
+   "zona": "amva",
+   "original": "cisneros"
+  },
+  {
+   "id": "est_bicis_plazamayor",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Plaza Mayor",
+   "sector": "V54_100",
+   "centro": [
+    13635.4,
+    25242
+   ],
+   "frente": [
+    -0.973,
+    0.233
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Medellín",
+   "tipo": "automatica",
+   "demanda": "work",
+   "zona": "amva",
+   "original": "plazamayor"
+  },
+  {
+   "id": "est_bicis_ayacucho",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Ayacucho",
+   "sector": "V62_102",
+   "centro": [
+    15709.9,
+    25518.5
+   ],
+   "frente": [
+    -0.488,
+    -0.873
+   ],
+   "ancho": 8,
+   "fondo": 3,
+   "municipio": "Medellín",
+   "tipo": "manual",
+   "demanda": "res",
+   "zona": null,
+   "original": "ayacucho"
+  },
+  {
+   "id": "est_bicis_alpujarra",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · La Alpujarra",
+   "sector": "V56_100",
+   "centro": [
+    14010.6,
+    25089.6
+   ],
+   "frente": [
+    -0.035,
+    -0.999
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Medellín",
+   "tipo": "automatica",
+   "demanda": "work",
+   "zona": "amva",
+   "original": "alpujarra"
+  },
+  {
+   "id": "est_bicis_sandiego",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · San Diego",
+   "sector": "V59_97",
+   "centro": [
+    14887.2,
+    24438.9
+   ],
+   "frente": [
+    -0.932,
+    0.361
+   ],
+   "ancho": 8,
+   "fondo": 3,
+   "municipio": "Medellín",
+   "tipo": "manual",
+   "demanda": "mix",
+   "zona": null,
+   "original": "sandiego"
+  },
+  {
+   "id": "est_bicis_parquesrio",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Parques del Río",
+   "sector": "V53_99",
+   "centro": [
+    13466,
+    24873.2
+   ],
+   "frente": [
+    0.202,
+    -0.979
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Medellín",
+   "tipo": "automatica",
+   "demanda": "mix",
+   "zona": "amva",
+   "original": "parquesrio"
+  },
+  {
+   "id": "est_bicis_exposiciones",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Exposiciones",
+   "sector": "V55_99",
+   "centro": [
+    13792.8,
+    24779.3
+   ],
+   "frente": [
+    0.949,
+    -0.314
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Medellín",
+   "tipo": "automatica",
+   "demanda": "work",
+   "zona": "amva",
+   "original": "exposiciones"
+  },
+  {
+   "id": "est_bicis_industriales",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Industriales",
+   "sector": "V55_95",
+   "centro": [
+    13909,
+    23832.7
+   ],
+   "frente": [
+    -0.854,
+    0.521
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Medellín",
+   "tipo": "automatica",
+   "demanda": "work",
+   "zona": "vegas",
+   "original": "industriales"
+  },
+  {
+   "id": "est_bicis_amva",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Área Metropolitana",
+   "sector": "V57_99",
+   "centro": [
+    14350.6,
+    24870.4
+   ],
+   "frente": [
+    0.924,
+    -0.382
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Medellín",
+   "tipo": "automatica",
+   "demanda": "work",
+   "zona": "amva",
+   "original": "amva"
+  },
+  {
+   "id": "est_bicis_sanjuan",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Avenida San Juan",
+   "sector": "V53_101",
+   "centro": [
+    13293.3,
+    25382.7
+   ],
+   "frente": [
+    0.889,
+    0.458
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Medellín",
+   "tipo": "automatica",
+   "demanda": "mix",
+   "zona": "amva",
+   "original": "sanjuan"
+  },
+  {
+   "id": "est_bicis_carlose",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Carlos E. Restrepo",
+   "sector": "V53_108",
+   "centro": [
+    13293.3,
+    27130.6
+   ],
+   "frente": [
+    0.974,
+    -0.227
+   ],
+   "ancho": 8,
+   "fondo": 3,
+   "municipio": "Medellín",
+   "tipo": "manual",
+   "demanda": "uni",
+   "zona": null,
+   "original": "carlose"
+  },
+  {
+   "id": "est_bicis_estadio",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Estadio",
+   "sector": "V49_105",
+   "centro": [
+    12400,
+    26482.5
+   ],
+   "frente": [
+    0.997,
+    -0.073
+   ],
+   "ancho": 8,
+   "fondo": 3,
+   "municipio": "Medellín",
+   "tipo": "manual",
+   "demanda": "mix",
+   "zona": null,
+   "original": "estadio"
+  },
+  {
+   "id": "est_bicis_calasanz",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Calasanz",
+   "sector": "V44_109",
+   "centro": [
+    11066.1,
+    27313.8
+   ],
+   "frente": [
+    -0.248,
+    -0.969
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Medellín",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": "laureles",
+   "original": "calasanz"
+  },
+  {
+   "id": "est_bicis_upb",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · UPB",
+   "sector": "V48_101",
+   "centro": [
+    12228,
+    25363.4
+   ],
+   "frente": [
+    -0.023,
+    1
+   ],
+   "ancho": 8,
+   "fondo": 3,
+   "municipio": "Medellín",
+   "tipo": "manual",
+   "demanda": "uni",
+   "zona": null,
+   "original": "upb"
+  },
+  {
+   "id": "est_bicis_unidad",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Unidad Deportiva",
+   "sector": "V47_107",
+   "centro": [
+    11864.1,
+    26986.8
+   ],
+   "frente": [
+    -0.892,
+    0.451
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Medellín",
+   "tipo": "automatica",
+   "demanda": "mix",
+   "zona": null,
+   "original": "unidad"
+  },
+  {
+   "id": "est_bicis_floresta",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Floresta",
+   "sector": "V45_107",
+   "centro": [
+    11397,
+    26889.8
+   ],
+   "frente": [
+    -0.233,
+    -0.973
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Medellín",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": "laureles",
+   "original": "floresta"
+  },
+  {
+   "id": "est_bicis_sanjavier",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · San Javier",
+   "sector": "V38_106",
+   "centro": [
+    9682.8,
+    26573
+   ],
+   "frente": [
+    0.489,
+    0.872
+   ],
+   "ancho": 8,
+   "fondo": 3,
+   "municipio": "Medellín",
+   "tipo": "manual",
+   "demanda": "res",
+   "zona": null,
+   "original": "sanjavier"
+  },
+  {
+   "id": "est_bicis_suramericana",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Suramericana",
+   "sector": "V52_105",
+   "centro": [
+    13111.3,
+    26312.6
+   ],
+   "frente": [
+    -0.424,
+    -0.906
+   ],
+   "ancho": 8,
+   "fondo": 3,
+   "municipio": "Medellín",
+   "tipo": "manual",
+   "demanda": "work",
+   "zona": null,
+   "original": "suramericana"
+  },
+  {
+   "id": "est_bicis_laureles2",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Segundo Parque de Laureles",
+   "sector": "V46_100",
+   "centro": [
+    11610.7,
+    25136.9
+   ],
+   "frente": [
+    -0.802,
+    -0.597
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Medellín",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": "laureles",
+   "original": "laureles2"
+  },
+  {
+   "id": "est_bicis_laureles",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Primer Parque de Laureles",
+   "sector": "V48_103",
+   "centro": [
+    12008.7,
+    25762.5
+   ],
+   "frente": [
+    -0.991,
+    0.137
+   ],
+   "ancho": 8,
+   "fondo": 3,
+   "municipio": "Medellín",
+   "tipo": "manual",
+   "demanda": "res",
+   "zona": null,
+   "original": "laureles"
+  },
+  {
+   "id": "est_bicis_av33",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Avenida 33",
+   "sector": "V48_98",
+   "centro": [
+    12216.7,
+    24692
+   ],
+   "frente": [
+    -1,
+    -0.019
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Medellín",
+   "tipo": "automatica",
+   "demanda": "mix",
+   "zona": null,
+   "original": "av33"
+  },
+  {
+   "id": "est_bicis_rosales",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Rosales",
+   "sector": "V42_98",
+   "centro": [
+    10512.8,
+    24545.4
+   ],
+   "frente": [
+    -0.344,
+    0.939
+   ],
+   "ancho": 8,
+   "fondo": 3,
+   "municipio": "Medellín",
+   "tipo": "manual",
+   "demanda": "res",
+   "zona": null,
+   "original": "rosales"
+  },
+  {
+   "id": "est_bicis_belen",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Parque de Belén",
+   "sector": "V42_95",
+   "centro": [
+    10597.5,
+    23932
+   ],
+   "frente": [
+    0.029,
+    -1
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Medellín",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": null,
+   "original": "belen"
+  },
+  {
+   "id": "est_bicis_belen2",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Belén Las Playas",
+   "sector": "V44_92",
+   "centro": [
+    11241.4,
+    23228.5
+   ],
+   "frente": [
+    -0.315,
+    -0.949
+   ],
+   "ancho": 8,
+   "fondo": 3,
+   "municipio": "Medellín",
+   "tipo": "manual",
+   "demanda": "res",
+   "zona": null,
+   "original": "belen2"
+  },
+  {
+   "id": "est_bicis_aeropuerto",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Olaya Herrera",
+   "sector": "V49_92",
+   "centro": [
+    12464.7,
+    23002.7
+   ],
+   "frente": [
+    0.245,
+    0.97
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Medellín",
+   "tipo": "automatica",
+   "demanda": "mix",
+   "zona": "aeropuerto",
+   "original": "aeropuerto"
+  },
+  {
+   "id": "est_bicis_terminalS",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Terminal del Sur",
+   "sector": "V50_88",
+   "centro": [
+    12511.4,
+    22162.8
+   ],
+   "frente": [
+    -0.178,
+    -0.984
+   ],
+   "ancho": 8,
+   "fondo": 3,
+   "municipio": "Medellín",
+   "tipo": "manual",
+   "demanda": "mix",
+   "zona": null,
+   "original": "terminalS"
+  },
+  {
+   "id": "est_bicis_guayabal",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Guayabal",
+   "sector": "V49_84",
+   "centro": [
+    12442,
+    21137.6
+   ],
+   "frente": [
+    0.402,
+    0.915
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Medellín",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": "aeropuerto",
+   "original": "guayabal"
+  },
+  {
+   "id": "est_bicis_cristorey",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Cristo Rey",
+   "sector": "V47_81",
+   "centro": [
+    11949.4,
+    20377.6
+   ],
+   "frente": [
+    0.343,
+    0.939
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Medellín",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": null,
+   "original": "cristorey"
+  },
+  {
+   "id": "est_bicis_ciudadrio",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Ciudad del Río",
+   "sector": "V55_91",
+   "centro": [
+    13832.6,
+    22892.8
+   ],
+   "frente": [
+    0.098,
+    0.995
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Medellín",
+   "tipo": "automatica",
+   "demanda": "work",
+   "zona": "poblado",
+   "original": "ciudadrio"
+  },
+  {
+   "id": "est_bicis_castropol",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Castropol",
+   "sector": "V57_88",
+   "centro": [
+    14407.9,
+    22114.8
+   ],
+   "frente": [
+    1,
+    -0.03
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Medellín",
+   "tipo": "automatica",
+   "demanda": "mix",
+   "zona": "poblado",
+   "original": "castropol"
+  },
+  {
+   "id": "est_bicis_poblado",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Parque del Poblado",
+   "sector": "V56_85",
+   "centro": [
+    14201.8,
+    21480.5
+   ],
+   "frente": [
+    0.345,
+    0.939
+   ],
+   "ancho": 8,
+   "fondo": 3,
+   "municipio": "Medellín",
+   "tipo": "manual",
+   "demanda": "work",
+   "zona": null,
+   "original": "poblado"
+  },
+  {
+   "id": "est_bicis_calle10",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Calle 10",
+   "sector": "V55_85",
+   "centro": [
+    13944,
+    21434.8
+   ],
+   "frente": [
+    0.978,
+    0.211
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Medellín",
+   "tipo": "automatica",
+   "demanda": "work",
+   "zona": "poblado",
+   "original": "calle10"
+  },
+  {
+   "id": "est_bicis_lleras",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Parque Lleras",
+   "sector": "V59_86",
+   "centro": [
+    14782.4,
+    21512.6
+   ],
+   "frente": [
+    -0.933,
+    0.36
+   ],
+   "ancho": 8,
+   "fondo": 3,
+   "municipio": "Medellín",
+   "tipo": "manual",
+   "demanda": "mix",
+   "zona": null,
+   "original": "lleras"
+  },
+  {
+   "id": "est_bicis_manila",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Manila",
+   "sector": "V57_83",
+   "centro": [
+    14343.9,
+    20846.5
+   ],
+   "frente": [
+    0.948,
+    -0.32
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Medellín",
+   "tipo": "automatica",
+   "demanda": "mix",
+   "zona": "poblado",
+   "original": "manila"
+  },
+  {
+   "id": "est_bicis_provenza",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Provenza",
+   "sector": "V59_85",
+   "centro": [
+    14933.2,
+    21283.5
+   ],
+   "frente": [
+    -0.52,
+    0.854
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Medellín",
+   "tipo": "automatica",
+   "demanda": "mix",
+   "zona": "poblado",
+   "original": "provenza"
+  },
+  {
+   "id": "est_bicis_oviedo",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Oviedo",
+   "sector": "V55_81",
+   "centro": [
+    13929.9,
+    20307.6
+   ],
+   "frente": [
+    0.823,
+    -0.568
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Medellín",
+   "tipo": "automatica",
+   "demanda": "mix",
+   "zona": "poblado",
+   "original": "oviedo"
+  },
+  {
+   "id": "est_bicis_santafe",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Santafé",
+   "sector": "V55_79",
+   "centro": [
+    13926,
+    19963.2
+   ],
+   "frente": [
+    -0.991,
+    0.131
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Medellín",
+   "tipo": "automatica",
+   "demanda": "mix",
+   "zona": "poblado",
+   "original": "santafe"
+  },
+  {
+   "id": "est_bicis_monterrey",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Monterrey",
+   "sector": "V54_88",
+   "centro": [
+    13706.6,
+    22233.4
+   ],
+   "frente": [
+    0.994,
+    -0.112
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Medellín",
+   "tipo": "automatica",
+   "demanda": "work",
+   "zona": "vegas",
+   "original": "monterrey"
+  },
+  {
+   "id": "est_bicis_santamaria",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Santa María de los Ángeles",
+   "sector": "V55_83",
+   "centro": [
+    13753.3,
+    20828.5
+   ],
+   "frente": [
+    0.436,
+    0.9
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Medellín",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": "vegas",
+   "original": "santamaria"
+  },
+  {
+   "id": "est_bicis_lasvegas",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Avenida Las Vegas",
+   "sector": "V55_81",
+   "centro": [
+    13756,
+    20476.2
+   ],
+   "frente": [
+    -0.918,
+    0.398
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Medellín",
+   "tipo": "automatica",
+   "demanda": "mix",
+   "zona": "vegas",
+   "original": "lasvegas"
+  },
+  {
+   "id": "est_bicis_eafit",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · EAFIT",
+   "sector": "V53_81",
+   "centro": [
+    13340.6,
+    20400.9
+   ],
+   "frente": [
+    -0.979,
+    0.205
+   ],
+   "ancho": 8,
+   "fondo": 3,
+   "municipio": "Medellín",
+   "tipo": "manual",
+   "demanda": "uni",
+   "zona": null,
+   "original": "eafit"
+  },
+  {
+   "id": "est_bicis_aguacatala",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Aguacatala",
+   "sector": "V52_78",
+   "centro": [
+    13182,
+    19669.5
+   ],
+   "frente": [
+    0.453,
+    0.891
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Medellín",
+   "tipo": "automatica",
+   "demanda": "mix",
+   "zona": "vegas",
+   "original": "aguacatala"
+  },
+  {
+   "id": "est_bicis_ayura",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Ayurá",
+   "sector": "V51_76",
+   "centro": [
+    12753.3,
+    19016.7
+   ],
+   "frente": [
+    -0.576,
+    0.817
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Envigado",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": "envigado",
+   "original": "ayura"
+  },
+  {
+   "id": "est_bicis_jardines",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Jardines",
+   "sector": "V53_74",
+   "centro": [
+    13496.6,
+    18620.4
+   ],
+   "frente": [
+    -0.523,
+    -0.852
+   ],
+   "ancho": 8,
+   "fondo": 3,
+   "municipio": "Envigado",
+   "tipo": "manual",
+   "demanda": "res",
+   "zona": null,
+   "original": "jardines"
+  },
+  {
+   "id": "est_bicis_sanmarcos",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · San Marcos",
+   "sector": "V56_72",
+   "centro": [
+    14186.6,
+    18210.7
+   ],
+   "frente": [
+    0.28,
+    0.96
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Envigado",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": "envigado",
+   "original": "sanmarcos"
+  },
+  {
+   "id": "est_bicis_zona2",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Zona 2",
+   "sector": "V54_71",
+   "centro": [
+    13680,
+    17917
+   ],
+   "frente": [
+    -0.819,
+    -0.574
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Envigado",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": "envigado",
+   "original": "zona2"
+  },
+  {
+   "id": "est_bicis_alcala",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Alcalá",
+   "sector": "V50_70",
+   "centro": [
+    12657.4,
+    17539.3
+   ],
+   "frente": [
+    -0.934,
+    0.356
+   ],
+   "ancho": 8,
+   "fondo": 3,
+   "municipio": "Envigado",
+   "tipo": "manual",
+   "demanda": "res",
+   "zona": null,
+   "original": "alcala"
+  },
+  {
+   "id": "est_bicis_magnolia",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · La Magnolia",
+   "sector": "V56_69",
+   "centro": [
+    14222.6,
+    17408.1
+   ],
+   "frente": [
+    -0.397,
+    -0.918
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Envigado",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": "envigado",
+   "original": "magnolia"
+  },
+  {
+   "id": "est_bicis_envigadoM",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Estación Envigado",
+   "sector": "V46_70",
+   "centro": [
+    11664.7,
+    17749.1
+   ],
+   "frente": [
+    -0.994,
+    0.106
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Envigado",
+   "tipo": "automatica",
+   "demanda": "mix",
+   "zona": "envigado",
+   "original": "envigadoM"
+  },
+  {
+   "id": "est_bicis_envigado",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Parque de Envigado",
+   "sector": "V49_69",
+   "centro": [
+    12362,
+    17428.1
+   ],
+   "frente": [
+    -0.518,
+    -0.855
+   ],
+   "ancho": 8,
+   "fondo": 3,
+   "municipio": "Envigado",
+   "tipo": "manual",
+   "demanda": "res",
+   "zona": null,
+   "original": "envigado"
+  },
+  {
+   "id": "est_bicis_milan",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Milán-Vallejuelos",
+   "sector": "V52_67",
+   "centro": [
+    13191.3,
+    16925.8
+   ],
+   "frente": [
+    -0.336,
+    -0.942
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Envigado",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": "envigado",
+   "original": "milan"
+  },
+  {
+   "id": "est_bicis_mesa",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · La Mesa",
+   "sector": "V55_65",
+   "centro": [
+    13770,
+    16481.5
+   ],
+   "frente": [
+    0.935,
+    0.354
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Envigado",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": "envigado",
+   "original": "mesa"
+  },
+  {
+   "id": "est_bicis_otraparte",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Otraparte",
+   "sector": "V52_68",
+   "centro": [
+    13014.7,
+    17093.7
+   ],
+   "frente": [
+    -0.721,
+    -0.693
+   ],
+   "ancho": 8,
+   "fondo": 3,
+   "municipio": "Envigado",
+   "tipo": "manual",
+   "demanda": "res",
+   "zona": null,
+   "original": "otraparte"
+  },
+  {
+   "id": "est_bicis_portal",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · El Portal",
+   "sector": "V49_75",
+   "centro": [
+    12438.7,
+    18753
+   ],
+   "frente": [
+    -0.7,
+    0.714
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Envigado",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": "envigado",
+   "original": "portal"
+  },
+  {
+   "id": "est_bicis_lapaz",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · La Paz",
+   "sector": "V48_72",
+   "centro": [
+    12004.7,
+    18136.1
+   ],
+   "frente": [
+    -0.85,
+    0.527
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Envigado",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": "envigado",
+   "original": "lapaz"
+  },
+  {
+   "id": "est_bicis_zuniga",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Bosques de Zúñiga",
+   "sector": "V54_77",
+   "centro": [
+    13744,
+    19269.9
+   ],
+   "frente": [
+    -0.915,
+    0.404
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Envigado",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": "envigado",
+   "original": "zuniga"
+  },
+  {
+   "id": "est_bicis_villagrande",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Villagrande",
+   "sector": "V48_65",
+   "centro": [
+    12001.4,
+    16495.5
+   ],
+   "frente": [
+    0.776,
+    -0.631
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Envigado",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": "envigado",
+   "original": "villagrande"
+  },
+  {
+   "id": "est_bicis_obrero",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Barrio Obrero",
+   "sector": "V51_66",
+   "centro": [
+    12784,
+    16696
+   ],
+   "frente": [
+    -0.842,
+    0.54
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Envigado",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": "envigado",
+   "original": "obrero"
+  },
+  {
+   "id": "est_bicis_antillas",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Las Antillas",
+   "sector": "V53_64",
+   "centro": [
+    13317.3,
+    16055.2
+   ],
+   "frente": [
+    0.215,
+    -0.977
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Envigado",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": "envigado",
+   "original": "antillas"
+  },
+  {
+   "id": "est_bicis_artista",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Parque del Artista",
+   "sector": "V40_72",
+   "centro": [
+    10152.8,
+    18133.6
+   ],
+   "frente": [
+    0.67,
+    0.742
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Itagüí",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": "itagui",
+   "original": "artista"
+  },
+  {
+   "id": "est_bicis_simonbolivar",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Parque Simón Bolívar",
+   "sector": "V44_70",
+   "centro": [
+    11162.1,
+    17623.3
+   ],
+   "frente": [
+    0.589,
+    -0.808
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Itagüí",
+   "tipo": "automatica",
+   "demanda": "mix",
+   "zona": "itagui",
+   "original": "simonbolivar"
+  },
+  {
+   "id": "est_bicis_fatima",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Fátima",
+   "sector": "V38_72",
+   "centro": [
+    9528.2,
+    18234.7
+   ],
+   "frente": [
+    -0.384,
+    0.923
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Itagüí",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": "itagui",
+   "original": "fatima"
+  },
+  {
+   "id": "est_bicis_itagui",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Parque Principal de Itagüí",
+   "sector": "V39_69",
+   "centro": [
+    9842.8,
+    17257.5
+   ],
+   "frente": [
+    -0.982,
+    -0.188
+   ],
+   "ancho": 8,
+   "fondo": 3,
+   "municipio": "Itagüí",
+   "tipo": "manual",
+   "demanda": "res",
+   "zona": null,
+   "original": "itagui"
+  },
+  {
+   "id": "est_bicis_santacruz",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Santa Cruz",
+   "sector": "V41_67",
+   "centro": [
+    10402.8,
+    16933.8
+   ],
+   "frente": [
+    0.582,
+    -0.813
+   ],
+   "ancho": 8,
+   "fondo": 3,
+   "municipio": "Itagüí",
+   "tipo": "manual",
+   "demanda": "res",
+   "zona": null,
+   "original": "santacruz"
+  },
+  {
+   "id": "est_bicis_sanpio",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · San Pío X",
+   "sector": "V35_70",
+   "centro": [
+    8832.9,
+    17732.4
+   ],
+   "frente": [
+    -0.185,
+    -0.983
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Itagüí",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": "itagui",
+   "original": "sanpio"
+  },
+  {
+   "id": "est_bicis_ferrara",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Ferrara",
+   "sector": "V44_74",
+   "centro": [
+    11116.1,
+    18709
+   ],
+   "frente": [
+    0.516,
+    0.857
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Itagüí",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": "itagui",
+   "original": "ferrara"
+  },
+  {
+   "id": "est_bicis_moda",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Centro de la Moda",
+   "sector": "V42_63",
+   "centro": [
+    10724.1,
+    15917.2
+   ],
+   "frente": [
+    -0.289,
+    0.957
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Itagüí",
+   "tipo": "automatica",
+   "demanda": "work",
+   "zona": "itagui",
+   "original": "moda"
+  },
+  {
+   "id": "est_bicis_callelarga",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Calle Larga",
+   "sector": "V34_59",
+   "centro": [
+    8720.9,
+    14949.5
+   ],
+   "frente": [
+    0.686,
+    0.728
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Sabaneta",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": "sabaneta",
+   "original": "callelarga"
+  },
+  {
+   "id": "est_bicis_sabaneta",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Parque de Sabaneta",
+   "sector": "V37_60",
+   "centro": [
+    9372.2,
+    15118.6
+   ],
+   "frente": [
+    0.663,
+    -0.749
+   ],
+   "ancho": 8,
+   "fondo": 3,
+   "municipio": "Sabaneta",
+   "tipo": "manual",
+   "demanda": "res",
+   "zona": null,
+   "original": "sabaneta"
+  },
+  {
+   "id": "est_bicis_sabvegas",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Sabaneta Las Vegas",
+   "sector": "V40_62",
+   "centro": [
+    10090.8,
+    15606.9
+   ],
+   "frente": [
+    -0.676,
+    -0.737
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Sabaneta",
+   "tipo": "automatica",
+   "demanda": "mix",
+   "zona": "sabaneta",
+   "original": "sabvegas"
+  },
+  {
+   "id": "est_bicis_ancon",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Ancón Sur",
+   "sector": "V32_57",
+   "centro": [
+    8188.9,
+    14485.2
+   ],
+   "frente": [
+    0.201,
+    -0.98
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Sabaneta",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": "sabaneta",
+   "original": "ancon"
+  },
+  {
+   "id": "est_bicis_avesmaria",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Aves María",
+   "sector": "V38_58",
+   "centro": [
+    9728.2,
+    14561.8
+   ],
+   "frente": [
+    0.368,
+    0.93
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Sabaneta",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": "sabaneta",
+   "original": "avesmaria"
+  },
+  {
+   "id": "est_bicis_mayorca",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Mayorca",
+   "sector": "V41_64",
+   "centro": [
+    10378.1,
+    16017.2
+   ],
+   "frente": [
+    -0.578,
+    0.816
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Sabaneta",
+   "tipo": "automatica",
+   "demanda": "mix",
+   "zona": "sabaneta",
+   "original": "mayorca"
+  },
+  {
+   "id": "est_bicis_prados",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Prados de Sabaneta",
+   "sector": "V39_61",
+   "centro": [
+    9935.5,
+    15310.5
+   ],
+   "frente": [
+    -0.804,
+    0.594
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Sabaneta",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": "sabaneta",
+   "original": "prados"
+  },
+  {
+   "id": "est_bicis_lomitas",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Las Lomitas",
+   "sector": "V40_57",
+   "centro": [
+    10178.8,
+    14264
+   ],
+   "frente": [
+    -0.924,
+    -0.383
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Sabaneta",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": "sabaneta",
+   "original": "lomitas"
+  },
+  {
+   "id": "est_bicis_restrepo",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Restrepo Naranjo",
+   "sector": "V33_59",
+   "centro": [
+    8474.9,
+    14764.9
+   ],
+   "frente": [
+    -0.641,
+    0.767
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Sabaneta",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": "sabaneta",
+   "original": "restrepo"
+  },
+  {
+   "id": "est_bicis_entreamigos",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Entreamigos",
+   "sector": "V34_61",
+   "centro": [
+    8552.2,
+    15457.1
+   ],
+   "frente": [
+    -0.528,
+    0.849
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Sabaneta",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": "sabaneta",
+   "original": "entreamigos"
+  },
+  {
+   "id": "est_bicis_doctora",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · La Doctora",
+   "sector": "V39_54",
+   "centro": [
+    9840.8,
+    13665.2
+   ],
+   "frente": [
+    0.309,
+    0.951
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Sabaneta",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": "sabaneta",
+   "original": "doctora"
+  },
+  {
+   "id": "est_bicis_yarumito",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Yarumito",
+   "sector": "V26_64",
+   "centro": [
+    6639.7,
+    16049.2
+   ],
+   "frente": [
+    -0.008,
+    1
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "La Estrella",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": null,
+   "original": "yarumito"
+  },
+  {
+   "id": "est_bicis_estrella",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Parque de La Estrella",
+   "sector": "V25_62",
+   "centro": [
+    6363,
+    15651.5
+   ],
+   "frente": [
+    0.302,
+    0.953
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "La Estrella",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": null,
+   "original": "estrella"
+  },
+  {
+   "id": "est_bicis_hinfantil",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Hospital Infantil",
+   "sector": "V62_113",
+   "centro": [
+    15558.7,
+    28429.3
+   ],
+   "frente": [
+    0.987,
+    -0.163
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Medellín",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": null,
+   "original": "hinfantil"
+  },
+  {
+   "id": "est_bicis_sancayetano",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · San Cayetano",
+   "sector": "V32_60",
+   "centro": [
+    8104.4,
+    15244.2
+   ],
+   "frente": [
+    0.403,
+    -0.915
+   ],
+   "ancho": 8,
+   "fondo": 3,
+   "municipio": "Sabaneta",
+   "tipo": "manual",
+   "demanda": "mix",
+   "zona": null,
+   "original": "sancayetano"
+  },
+  {
+   "id": "est_bicis_quintas",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Quintas de la Quinta",
+   "sector": "V25_60",
+   "centro": [
+    6380.3,
+    15046.6
+   ],
+   "frente": [
+    -0.353,
+    -0.936
+   ],
+   "ancho": 8,
+   "fondo": 3,
+   "municipio": "La Estrella",
+   "tipo": "manual",
+   "demanda": "res",
+   "zona": null,
+   "original": "quintas"
+  },
+  {
+   "id": "est_bicis_tablaza",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · La Tablaza",
+   "sector": "V28_51",
+   "centro": [
+    7155,
+    12834
+   ],
+   "frente": [
+    -0.018,
+    1
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "La Estrella",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": null,
+   "original": "tablaza"
+  },
+  {
+   "id": "est_bicis_caldas",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Parque de Caldas",
+   "sector": "V28_33",
+   "centro": [
+    7001,
+    8282.3
+   ],
+   "frente": [
+    -0.024,
+    1
+   ],
+   "ancho": 8,
+   "fondo": 3,
+   "municipio": "Caldas",
+   "tipo": "manual",
+   "demanda": "res",
+   "zona": null,
+   "original": "caldas"
+  },
+  {
+   "id": "est_bicis_caldas2",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Caldas Centro",
+   "sector": "V29_35",
+   "centro": [
+    7387.6,
+    8809.9
+   ],
+   "frente": [
+    0.999,
+    0.05
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Caldas",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": null,
+   "original": "caldas2"
+  },
+  {
+   "id": "est_bicis_caldas3",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Caldas Sur",
+   "sector": "V27_31",
+   "centro": [
+    6993.6,
+    7832.8
+   ],
+   "frente": [
+    -0.844,
+    0.536
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Caldas",
+   "tipo": "automatica",
+   "demanda": "res",
+   "zona": null,
+   "original": "caldas3"
   },
   {
    "id": "metro_metro_a_0",
@@ -749,6 +3337,751 @@
    ],
    "ancho": 34,
    "fondo": 38
+  },
+  {
+   "id": "fidelidad_estadio_01",
+   "modelo": "estadio_abierto",
+   "nombre": "Estadio · Niquía",
+   "sector": "V68_141",
+   "centro": [
+    17035.7,
+    35355.5
+   ],
+   "frente": [
+    -1,
+    0.005
+   ],
+   "ancho": 152.6,
+   "fondo": 109.1,
+   "base_m": 1427.7,
+   "zocalo_m": 16.6,
+   "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
+   "dato": "Tulio Ospina"
+  },
+  {
+   "id": "fidelidad_mirador_02",
+   "modelo": "mirador_cerro",
+   "nombre": "Mirador del Cerro de La Virgen",
+   "sector": "V164_186",
+   "centro": [
+    41162.7,
+    46689.2
+   ],
+   "frente": [
+    0,
+    1
+   ],
+   "ancho": 18,
+   "fondo": 18,
+   "base_m": 1332.3,
+   "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
+   "dato": "Cerro de La Virgen"
+  },
+  {
+   "id": "fidelidad_mirador_03",
+   "modelo": "mirador_cerro",
+   "nombre": "Mirador del Cerro de las Tres Cruces",
+   "sector": "V41_92",
+   "centro": [
+    10358.9,
+    23166.3
+   ],
+   "frente": [
+    0.707,
+    0.707
+   ],
+   "ancho": 18,
+   "fondo": 18,
+   "base_m": 1546.1,
+   "fuente": "Overture Maps · places/place 2026-10-21.0 · Overture Places · CDLA Permissive 2.0 · Overture Maps Foundation",
+   "dato": "El Morro De Las Tres Cruces"
+  },
+  {
+   "id": "fidelidad_mirador_04",
+   "modelo": "mirador_cerro",
+   "nombre": "Mirador del Cerro El Picacho",
+   "sector": "V49_127",
+   "centro": [
+    12386.6,
+    31908
+   ],
+   "frente": [
+    0.383,
+    -0.924
+   ],
+   "ancho": 18,
+   "fondo": 18,
+   "base_m": 2039.3,
+   "fuente": "Overture Maps · places/place 2026-10-21.0 · Overture Places · CDLA Permissive 2.0 · Overture Maps Foundation",
+   "dato": "Cerro El Picacho"
+  },
+  {
+   "id": "fidelidad_mirador_05",
+   "modelo": "mirador_cerro",
+   "nombre": "Mirador del Cerro El Volador",
+   "sector": "V51_111",
+   "centro": [
+    12828.1,
+    27861.6
+   ],
+   "frente": [
+    -0.707,
+    0.707
+   ],
+   "ancho": 18,
+   "fondo": 18,
+   "base_m": 1589.5,
+   "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
+   "dato": "Cerro el Volador"
+  },
+  {
+   "id": "fidelidad_mirador_06",
+   "modelo": "mirador_cerro",
+   "nombre": "Mirador del Cerro La Asomadera",
+   "sector": "V60_98",
+   "centro": [
+    15049.2,
+    24589.2
+   ],
+   "frente": [
+    0.924,
+    -0.383
+   ],
+   "ancho": 18,
+   "fondo": 18,
+   "base_m": 1613.3,
+   "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
+   "dato": "La Asomadera"
+  },
+  {
+   "id": "fidelidad_mirador_07",
+   "modelo": "mirador_cerro",
+   "nombre": "Mirador del Cerro Pan de Azúcar",
+   "sector": "V72_102",
+   "centro": [
+    18225.2,
+    25667.9
+   ],
+   "frente": [
+    -0.707,
+    -0.707
+   ],
+   "ancho": 18,
+   "fondo": 18,
+   "base_m": 2113.9,
+   "fuente": "Overture Maps · places/place 2026-10-21.0 · Overture Places · CDLA Permissive 2.0 · Overture Maps Foundation",
+   "dato": "Cerro Pan de Azúcar"
+  },
+  {
+   "id": "fidelidad_mirador_08",
+   "modelo": "mirador_valle",
+   "nombre": "Mirador · Caldas",
+   "sector": "V31_35",
+   "centro": [
+    7811.3,
+    8833.1
+   ],
+   "frente": [
+    0.383,
+    -0.924
+   ],
+   "ancho": 16,
+   "fondo": 9,
+   "base_m": 1760.9,
+   "fuente": "Overture Maps · places/place 2026-10-21.0 · Overture Places · CDLA Permissive 2.0 · Overture Maps Foundation",
+   "dato": "Mirador Angelopolis"
+  },
+  {
+   "id": "fidelidad_mirador_09",
+   "modelo": "mirador_valle",
+   "nombre": "Mirador · La Salle",
+   "sector": "V65_118",
+   "centro": [
+    16266,
+    29746.6
+   ],
+   "frente": [
+    -0.707,
+    0.707
+   ],
+   "ancho": 16,
+   "fondo": 9,
+   "base_m": 1603.4,
+   "fuente": "Overture Maps · places/place 2026-10-21.0 · Overture Places · CDLA Permissive 2.0 · Overture Maps Foundation",
+   "dato": "Mirador Berlin"
+  },
+  {
+   "id": "fidelidad_mirador_10",
+   "modelo": "mirador_valle",
+   "nombre": "Mirador · Las Antillas",
+   "sector": "V49_61",
+   "centro": [
+    12397.6,
+    15283.8
+   ],
+   "frente": [
+    -0.383,
+    0.924
+   ],
+   "ancho": 16,
+   "fondo": 9,
+   "base_m": 1725.6,
+   "fuente": "Overture Maps · places/place 2026-10-21.0 · Overture Places · CDLA Permissive 2.0 · Overture Maps Foundation",
+   "dato": "Mirador De Las Antillas"
+  },
+  {
+   "id": "fidelidad_mirador_11",
+   "modelo": "mirador_valle",
+   "nombre": "Mirador · Santa Inés",
+   "sector": "V66_114",
+   "centro": [
+    16690.2,
+    28724
+   ],
+   "frente": [
+    -0.924,
+    0.383
+   ],
+   "ancho": 16,
+   "fondo": 9,
+   "base_m": 1672.6,
+   "fuente": "Overture Maps · places/place 2026-10-21.0 · Overture Places · CDLA Permissive 2.0 · Overture Maps Foundation",
+   "dato": "Mirador De San Blas,manrique"
+  },
+  {
+   "id": "fidelidad_mirador_12",
+   "modelo": "mirador_valle",
+   "nombre": "Mirador · Mesa",
+   "sector": "V60_143",
+   "centro": [
+    15188.2,
+    35763.8
+   ],
+   "frente": [
+    0.924,
+    0.383
+   ],
+   "ancho": 16,
+   "fondo": 9,
+   "base_m": 1482.2,
+   "fuente": "Overture Maps · places/place 2026-10-21.0 · Overture Places · CDLA Permissive 2.0 · Overture Maps Foundation",
+   "dato": "Mirador La China"
+  },
+  {
+   "id": "fidelidad_mirador_13",
+   "modelo": "mirador_valle",
+   "nombre": "Mirador · Altos de Niquía",
+   "sector": "V62_146",
+   "centro": [
+    15626.5,
+    36744.7
+   ],
+   "frente": [
+    0,
+    -1
+   ],
+   "ancho": 16,
+   "fondo": 9,
+   "base_m": 1507.2,
+   "fuente": "Overture Maps · places/place 2026-10-21.0 · Overture Places · CDLA Permissive 2.0 · Overture Maps Foundation",
+   "dato": "Parque Del Mirador Bello"
+  },
+  {
+   "id": "fidelidad_skatepark_14",
+   "modelo": "skatepark_4sur",
+   "nombre": "Skatepark · Villa Carlota",
+   "sector": "V56_91",
+   "centro": [
+    14023.7,
+    22850.1
+   ],
+   "frente": [
+    -0.092,
+    -0.996
+   ],
+   "ancho": 28,
+   "fondo": 20,
+   "base_m": 1487.1,
+   "fuente": "Overture Maps · places/place 2026-10-21.0 · Overture Places · CDLA Permissive 2.0 · Overture Maps Foundation",
+   "dato": "Bowl Ciudad Del Río"
+  },
+  {
+   "id": "fidelidad_skatepark_15",
+   "modelo": "skatepark_4sur",
+   "nombre": "Skatepark · Centro",
+   "sector": "V40_69",
+   "centro": [
+    10059.2,
+    17400.6
+   ],
+   "frente": [
+    -0.903,
+    -0.43
+   ],
+   "ancho": 28,
+   "fondo": 20,
+   "base_m": 1562.5,
+   "fuente": "Overture Maps · places/place 2026-10-21.0 · Overture Places · CDLA Permissive 2.0 · Overture Maps Foundation",
+   "dato": "Paque Itagüí"
+  },
+  {
+   "id": "fidelidad_skatepark_16",
+   "modelo": "skatepark_4sur",
+   "nombre": "Skatepark · Las Esmeraldas",
+   "sector": "V63_116",
+   "centro": [
+    15762.8,
+    29118.4
+   ],
+   "frente": [
+    -0.985,
+    0.175
+   ],
+   "ancho": 28,
+   "fondo": 20,
+   "base_m": 1532.4,
+   "zocalo_m": 4.4,
+   "fuente": "Overture Maps · places/place 2026-10-21.0 · Overture Places · CDLA Permissive 2.0 · Overture Maps Foundation",
+   "dato": "Skate Park La Piñuela"
+  },
+  {
+   "id": "fidelidad_skatepark_17",
+   "modelo": "skatepark_4sur",
+   "nombre": "Skatepark · Castilla",
+   "sector": "V57_120",
+   "centro": [
+    14386.5,
+    30214.9
+   ],
+   "frente": [
+    -0.194,
+    0.981
+   ],
+   "ancho": 28,
+   "fondo": 20,
+   "base_m": 1495.3,
+   "zocalo_m": 1.5,
+   "fuente": "Overture Maps · places/place 2026-10-21.0 · Overture Places · CDLA Permissive 2.0 · Overture Maps Foundation",
+   "dato": "Skatepark de la 65"
+  },
+  {
+   "id": "fidelidad_skatepark_18",
+   "modelo": "skatepark_4sur",
+   "nombre": "Skatepark · Niquía",
+   "sector": "V68_141",
+   "centro": [
+    17066.2,
+    35487.1
+   ],
+   "frente": [
+    1,
+    -0.001
+   ],
+   "ancho": 28,
+   "fondo": 20,
+   "base_m": 1426,
+   "zocalo_m": 0.9,
+   "fuente": "Overture Maps · places/place 2026-10-21.0 · Overture Places · CDLA Permissive 2.0 · Overture Maps Foundation",
+   "dato": "Skatepark de Niquia"
+  },
+  {
+   "id": "fidelidad_skatepark_19",
+   "modelo": "skatepark_4sur",
+   "nombre": "Skatepark · Florida Nueva",
+   "sector": "V49_105",
+   "centro": [
+    12341.1,
+    26472.4
+   ],
+   "frente": [
+    0.843,
+    -0.538
+   ],
+   "ancho": 28,
+   "fondo": 20,
+   "base_m": 1483.3,
+   "fuente": "Overture Maps · places/place 2026-10-21.0 · Overture Places · CDLA Permissive 2.0 · Overture Maps Foundation",
+   "dato": "Skatepark Estadio"
+  },
+  {
+   "id": "fidelidad_skatepark_20",
+   "modelo": "skatepark_4sur",
+   "nombre": "Skatepark · El Poblado",
+   "sector": "V57_85",
+   "centro": [
+    14404.9,
+    21470.8
+   ],
+   "frente": [
+    -0.93,
+    0.368
+   ],
+   "ancho": 28,
+   "fondo": 20,
+   "base_m": 1538,
+   "zocalo_m": 2.2,
+   "fuente": "Overture Maps · places/place 2026-10-21.0 · Overture Places · CDLA Permissive 2.0 · Overture Maps Foundation",
+   "dato": "Skatepark Medellin Contemporary"
+  },
+  {
+   "id": "fidelidad_universidad_21",
+   "modelo": "campus_universidad",
+   "nombre": "Campus universitario · La Castellana",
+   "sector": "V40_99",
+   "centro": [
+    10014.6,
+    24977.2
+   ],
+   "frente": [
+    0.99,
+    -0.141
+   ],
+   "ancho": 48,
+   "fondo": 32,
+   "base_m": 1562.4,
+   "zocalo_m": 6.3,
+   "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
+   "dato": "Corporación Universitaria Adventista de Colombia"
+  },
+  {
+   "id": "fidelidad_universidad_22",
+   "modelo": "campus_universidad",
+   "nombre": "Campus universitario · Playón de Los Comuneros",
+   "sector": "V64_131",
+   "centro": [
+    16007.7,
+    32792.2
+   ],
+   "frente": [
+    0.791,
+    -0.612
+   ],
+   "ancho": 48,
+   "fondo": 32,
+   "base_m": 1446.7,
+   "zocalo_m": 6.3,
+   "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
+   "dato": "Corporación Universitaria Minuto de Dios"
+  },
+  {
+   "id": "fidelidad_universidad_23",
+   "modelo": "campus_universidad",
+   "nombre": "Campus universitario · Envigado · zona rural",
+   "sector": "V80_62",
+   "centro": [
+    20193.8,
+    15730.7
+   ],
+   "frente": [
+    0.004,
+    1
+   ],
+   "ancho": 48,
+   "fondo": 32,
+   "base_m": 2553.6,
+   "zocalo_m": 5.2,
+   "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
+   "dato": "Escuela de Ingeniería de Antioquia"
+  },
+  {
+   "id": "fidelidad_universidad_24",
+   "modelo": "campus_universidad",
+   "nombre": "Campus universitario · Villa Flora",
+   "sector": "V48_115",
+   "centro": [
+    12167.7,
+    28830.3
+   ],
+   "frente": [
+    0.199,
+    -0.98
+   ],
+   "ancho": 48,
+   "fondo": 32,
+   "base_m": 1554.4,
+   "zocalo_m": 7.6,
+   "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
+   "dato": "Facultad de Minas - Universidad Nacional de Colombia"
+  },
+  {
+   "id": "fidelidad_universidad_25",
+   "modelo": "campus_universidad",
+   "nombre": "Campus universitario · San Germán",
+   "sector": "V48_114",
+   "centro": [
+    12004.2,
+    28515.6
+   ],
+   "frente": [
+    0.332,
+    0.943
+   ],
+   "ancho": 48,
+   "fondo": 32,
+   "base_m": 1532.5,
+   "zocalo_m": 10.5,
+   "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
+   "dato": "Institución Universitaria Colegio Mayor de Antioquia"
+  },
+  {
+   "id": "fidelidad_universidad_26",
+   "modelo": "campus_universidad",
+   "nombre": "Campus universitario · San Jose",
+   "sector": "V52_64",
+   "centro": [
+    13220,
+    16014.6
+   ],
+   "frente": [
+    0.949,
+    0.315
+   ],
+   "ancho": 48,
+   "fondo": 32,
+   "base_m": 1615.8,
+   "zocalo_m": 5.9,
+   "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
+   "dato": "Institución Universitaria de Envigado"
+  },
+  {
+   "id": "fidelidad_universidad_27",
+   "modelo": "campus_universidad",
+   "nombre": "Campus universitario · Sucre",
+   "sector": "V65_102",
+   "centro": [
+    16487.1,
+    25510.8
+   ],
+   "frente": [
+    0.195,
+    0.981
+   ],
+   "ancho": 48,
+   "fondo": 32,
+   "base_m": 1578.9,
+   "zocalo_m": 6.1,
+   "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
+   "dato": "Institución Universitaria ITM - Campus Fraternidad"
+  },
+  {
+   "id": "fidelidad_universidad_28",
+   "modelo": "campus_universidad",
+   "nombre": "Campus universitario · Patio Bonito",
+   "sector": "V54_86",
+   "centro": [
+    13555.4,
+    21614.3
+   ],
+   "frente": [
+    -0.995,
+    0.103
+   ],
+   "ancho": 48,
+   "fondo": 32,
+   "base_m": 1494.4,
+   "zocalo_m": 3,
+   "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
+   "dato": "Politécnico Jaime Isaza Cadavid"
+  },
+  {
+   "id": "fidelidad_universidad_29",
+   "modelo": "campus_universidad",
+   "nombre": "Campus universitario · Tejelo",
+   "sector": "V57_126",
+   "centro": [
+    14498,
+    31738.6
+   ],
+   "frente": [
+    -0.963,
+    0.269
+   ],
+   "ancho": 48,
+   "fondo": 32,
+   "base_m": 1596.6,
+   "zocalo_m": 4.8,
+   "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
+   "dato": "SENA (Complejo Norte)"
+  },
+  {
+   "id": "fidelidad_universidad_30",
+   "modelo": "campus_universidad",
+   "nombre": "Campus universitario · Terranova",
+   "sector": "V41_73",
+   "centro": [
+    10385.5,
+    18343
+   ],
+   "frente": [
+    -0.124,
+    0.992
+   ],
+   "ancho": 48,
+   "fondo": 32,
+   "base_m": 1605.8,
+   "zocalo_m": 3.2,
+   "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
+   "dato": "SENA Calatrava"
+  },
+  {
+   "id": "fidelidad_universidad_31",
+   "modelo": "campus_universidad",
+   "nombre": "Campus universitario · San Benito",
+   "sector": "V55_106",
+   "centro": [
+    13790.5,
+    26603.4
+   ],
+   "frente": [
+    0.874,
+    -0.487
+   ],
+   "ancho": 48,
+   "fondo": 32,
+   "base_m": 1471.5,
+   "zocalo_m": 2.1,
+   "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
+   "dato": "SENA Seccional Antioquia"
+  },
+  {
+   "id": "fidelidad_universidad_32",
+   "modelo": "campus_universidad",
+   "nombre": "Campus universitario · Altamira",
+   "sector": "V51_116",
+   "centro": [
+    12925,
+    29230.9
+   ],
+   "frente": [
+    -0.725,
+    0.689
+   ],
+   "ancho": 48,
+   "fondo": 32,
+   "base_m": 1568.9,
+   "zocalo_m": 4.6,
+   "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
+   "dato": "Tecnológico de Antioquia"
+  },
+  {
+   "id": "fidelidad_universidad_33",
+   "modelo": "campus_universidad",
+   "nombre": "Campus universitario · Vereda La Aguacatala",
+   "sector": "V26_37",
+   "centro": [
+    6713.7,
+    9448.5
+   ],
+   "frente": [
+    0.472,
+    0.881
+   ],
+   "ancho": 48,
+   "fondo": 32,
+   "base_m": 1790.6,
+   "zocalo_m": 6.2,
+   "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
+   "dato": "Unilasallista Corporación Universitaria"
+  },
+  {
+   "id": "fidelidad_universidad_34",
+   "modelo": "campus_universidad",
+   "nombre": "Campus universitario · Carlos E. Restrepo",
+   "sector": "V51_108",
+   "centro": [
+    12897.3,
+    27083.2
+   ],
+   "frente": [
+    0.832,
+    -0.554
+   ],
+   "ancho": 48,
+   "fondo": 32,
+   "base_m": 1473.6,
+   "zocalo_m": 6.3,
+   "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
+   "dato": "Universidad Católica Luis amigo"
+  },
+  {
+   "id": "fidelidad_universidad_35",
+   "modelo": "campus_universidad",
+   "nombre": "Campus universitario · Aguas Frias",
+   "sector": "V38_95",
+   "centro": [
+    9689.4,
+    23761.8
+   ],
+   "frente": [
+    -0.3,
+    0.954
+   ],
+   "ancho": 48,
+   "fondo": 32,
+   "base_m": 1568,
+   "zocalo_m": 2,
+   "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
+   "dato": "Universidad de Medellín"
+  },
+  {
+   "id": "fidelidad_universidad_36",
+   "modelo": "campus_universidad",
+   "nombre": "Campus universitario · La Aguacatala",
+   "sector": "V54_81",
+   "centro": [
+    13500.1,
+    20452
+   ],
+   "frente": [
+    -0.979,
+    0.203
+   ],
+   "ancho": 48,
+   "fondo": 32,
+   "base_m": 1511.7,
+   "zocalo_m": 5.3,
+   "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
+   "dato": "Universidad EAFIT"
+  },
+  {
+   "id": "fidelidad_universidad_37",
+   "modelo": "campus_universidad",
+   "nombre": "Campus universitario · Cerro El Volador",
+   "sector": "V53_109",
+   "centro": [
+    13454.3,
+    27470
+   ],
+   "frente": [
+    -1,
+    -0.027
+   ],
+   "ancho": 48,
+   "fondo": 32,
+   "base_m": 1471.7,
+   "zocalo_m": 5.8,
+   "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
+   "dato": "Universidad Nacional de Colombia"
+  },
+  {
+   "id": "fidelidad_universidad_38",
+   "modelo": "campus_universidad",
+   "nombre": "Campus universitario · Laureles",
+   "sector": "V49_101",
+   "centro": [
+    12316.3,
+    25302.3
+   ],
+   "frente": [
+    -0.699,
+    0.715
+   ],
+   "ancho": 48,
+   "fondo": 32,
+   "base_m": 1488.8,
+   "zocalo_m": 6.3,
+   "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
+   "dato": "Universidad Pontificia Bolivariana"
   }
  ],
  "mentores": [

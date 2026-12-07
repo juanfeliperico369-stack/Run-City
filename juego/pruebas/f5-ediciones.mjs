@@ -10,8 +10,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
-import { EDICIONES, detectarEdicion, EdicionDerivada } from '../src/edicion.js';
+import { EDICIONES, detectarEdicion, EdicionDerivada, etiquetaZona } from '../src/edicion.js';
 import * as G from '../src/guardado.js';
+import { iniciarVoz } from '../src/voz.js';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const leer = rel => JSON.parse(fs.readFileSync(path.join(RAIZ, rel), 'utf8'));
@@ -131,5 +132,50 @@ assert.ok(shEd.includes('com.runcity.encicla') && shEd.includes('com.runcity.elm
 const wfApk = fs.readFileSync(path.join(RAIZ, '.github/workflows/apks-derivados.yml'), 'utf8');
 assert.ok(wfApk.includes('EnCicla.apk') && wfApk.includes('ElMetro.apk'), 'workflow apks-derivados.yml arma EnCicla.apk y ElMetro.apk');
 
-console.log('✓ Fase 5 (Ediciones derivadas EnCicla y El Metro): 11 oficios EnCicla (Hojas · Gómez), 8 capítulos El Metro (Créditos · Rosalba), progresión en vivo y APKs independientes listos');
+/* 6. Pulido visual y accesibilidad F7 (nombres legibles de zonas sin slugs con guion y botón A-9 «🔊 Leer» solo si hay voz) */
+for (const t of pruebas) {
+  const misionesDoc = leer(`contenido/${t.id}/${t.fMis}`);
+  for (const m of misionesDoc.misiones) {
+    for (const z of m.zonas || []) {
+      const et = etiquetaZona(z);
+      assert.ok(et && !/[a-z]-[a-z]/.test(et), `${t.id}/${m.id}: zona «${z}» no debe quedar con guion técnico («${et}»)`);
+    }
+  }
+  const g = G.cargar({ getItem: () => null, setItem: () => {} });
+  let ultimoHtml = '';
+  const hudMock = {
+    abrirPanel: (_titulo, html) => { ultimoHtml = html; return { querySelectorAll: () => [] }; },
+    cerrarPanel: () => {}, hablar: () => {}, avisar: () => {}, mision: () => {}
+  };
+  const ed = new EdicionDerivada({
+    datos: { cfg: EDICIONES[t.id], identidad: leer(`contenido/${t.id}/${t.fId}`), misiones: misionesDoc.misiones, guion: leer(`contenido/${t.id}/guion.json`) },
+    guardado: g, hud: hudMock, doc: null
+  });
+  ed.abrirDiario();
+  assert.ok(!ultimoHtml.includes('eje-civico') && !ultimoHtml.includes('atanasio-girardot') && !ultimoHtml.includes('parques-del-rio'), `${t.id}: el diario no muestra slugs técnicos`);
+  assert.ok(ultimoHtml.includes('Eje Cívico'), `${t.id}: el diario muestra nombres en español de Colombia`);
+  assert.ok(!ultimoHtml.includes('data-ed-leer='), `${t.id}: sin voz disponible, el botón 🔊 Leer no aparece (A-9)`);
+}
+/* Con una voz en español simulada, el diario ofrece el botón b48 «🔊 Leer» (A-9) */
+const prevSynth = globalThis.speechSynthesis, prevUtt = globalThis.SpeechSynthesisUtterance;
+try {
+  globalThis.speechSynthesis = { getVoices: () => [{ lang: 'es-CO', name: 'Colombia' }], speak() {}, cancel() {} };
+  globalThis.SpeechSynthesisUtterance = function U(t) { this.text = t; };
+  iniciarVoz();
+  let htmlConVoz = '';
+  const edVoz = new EdicionDerivada({
+    datos: { cfg: EDICIONES.encicla, identidad: leer('contenido/encicla/identidad-y-hud-encicla.json'), misiones: leer('contenido/encicla/misiones-encicla.json').misiones, guion: leer('contenido/encicla/guion.json') },
+    guardado: G.cargar({ getItem: () => null, setItem: () => {} }),
+    hud: { abrirPanel: (_t, h) => { htmlConVoz = h; return { querySelectorAll: () => [] }; } },
+    doc: null
+  });
+  edVoz.abrirDiario();
+  assert.ok(htmlConVoz.includes('data-ed-leer="E-01"') && htmlConVoz.includes('🔊 Leer'), 'con voz en español, el diario incluye el botón 🔊 Leer (A-9)');
+} finally {
+  if (prevSynth === undefined) delete globalThis.speechSynthesis; else globalThis.speechSynthesis = prevSynth;
+  if (prevUtt === undefined) delete globalThis.SpeechSynthesisUtterance; else globalThis.SpeechSynthesisUtterance = prevUtt;
+  iniciarVoz();
+}
+
+console.log('✓ Fase 5 (Ediciones derivadas EnCicla y El Metro): 11 oficios EnCicla (Hojas · Gómez), 8 capítulos El Metro (Créditos · Rosalba), zonas legibles, A-9 voz y APKs independientes listos');
 

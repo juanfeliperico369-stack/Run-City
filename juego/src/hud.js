@@ -292,9 +292,12 @@ export class Hud {
     }).join('') : '';
     const bloqueGuatape = cronica?.postalesGuatape?.length ? (() => {
       const halladas = cronica.postalesGuatape.filter(p => p.hallada).length;
-      const tarjetas = cronica.postalesGuatape.map(p => p.hallada
-        ? `<div class="ficha actual"><span class="t">📮 ${esc(p.nombre)}</span><span class="d">${esc(p.texto)}</span></div>`
-        : `<div class="ficha"><span class="t">📮 ${esc(p.nombre)} · sin hallar</span><span class="d">Boya flotante en ${esc(p.lugar || 'aguas abiertas')} del embalse de Guatapé.</span></div>`).join('');
+      const tarjetas = cronica.postalesGuatape.map((p, i) => {
+        const btn = p.hallada && vozDisponible() ? `<button class="b48 leer" data-leer-postal="${i}" aria-label="Leer en voz alta la postal ${esc(p.nombre)}">🔊 Leer</button>` : '';
+        return p.hallada
+          ? `<div class="ficha actual"><span class="t">📮 ${esc(p.nombre)}</span>${btn}<span class="d">${esc(p.texto)}</span></div>`
+          : `<div class="ficha"><span class="t">📮 ${esc(p.nombre)} · sin hallar</span><span class="d">Boya flotante en ${esc(p.lugar || 'aguas abiertas')} del embalse de Guatapé.</span></div>`;
+      }).join('');
       return `<p class="kicker">Postales anfibias de Guatapé · ${halladas} de ${cronica.postalesGuatape.length}</p><div class="lista">${tarjetas}</div>`;
     })() : '';
     const bloqueLogros = cronica?.logros?.items?.length ? (() => {
@@ -319,9 +322,12 @@ export class Hud {
       : cronica?.prioridad === 'valle' ? bloqueValle + bloqueGuatape + bloqueOrbe + bloqueAgenda + bloqueLogros
       : bloqueOrbe + bloqueAgenda + bloqueLogros + bloqueValle + bloqueGuatape;
     const c = this.abrirPanel('Historia', html);
-    /* A‑9: el botón «🔊 Leer» de cada página encontrada la lee con la voz del teléfono, aunque la lectura esté apagada */
+    /* A‑9: el botón «🔊 Leer» de cada página o postal encontrada la lee con la voz del teléfono, aunque la lectura esté apagada */
     c.querySelectorAll('button[data-leer]').forEach(b => b.addEventListener('click', () => {
       const pg = paginas.paginas[+b.dataset.leer - 1]; if (pg) leerEnVoz(`Página ${b.dataset.leer}. ${pg.titulo}. ${pg.texto}`, { siempre: true });
+    }));
+    c.querySelectorAll('button[data-leer-postal]').forEach(b => b.addEventListener('click', () => {
+      const p = cronica?.postalesGuatape?.[+b.dataset.leerPostal]; if (p) leerEnVoz(`${p.nombre}. ${p.texto}`, { siempre: true });
     }));
     if (cronica?.alGuiarMentor) {
       c.querySelectorAll('button[data-mentor-guia]').forEach(b => b.addEventListener('click', () => {
@@ -330,7 +336,12 @@ export class Hud {
       }));
     }
   }
-  pagina(pg) { this.abrirPanel('Página perdida ' + pg.n + ' · ' + pg.seccion, `<h3>${esc(pg.titulo)}</h3><div class="pagina-texto">${esc(pg.texto)}</div>`); leerEnVoz(pg.titulo + '. ' + pg.texto); }
+  pagina(pg) {
+    const btn = vozDisponible() ? `<p><button class="b48 leer" data-leer-pag="1" aria-label="Leer en voz alta la página ${pg.n}">🔊 Leer</button></p>` : '';
+    const c = this.abrirPanel('Página perdida ' + pg.n + ' · ' + pg.seccion, `<h3>${esc(pg.titulo)}</h3><div class="pagina-texto">${esc(pg.texto)}</div>${btn}`);
+    c.querySelector('button[data-leer-pag]')?.addEventListener('click', () => leerEnVoz(`Página ${pg.n}. ${pg.titulo}. ${pg.texto}`, { siempre: true }));
+    leerEnVoz(pg.titulo + '. ' + pg.texto);
+  }
   ajustes(a, alCambiar, alCerrar = null) {
     const fila = (id, etiqueta, control) => `<label class="ajuste" for="a-${id}"><span>${etiqueta}</span>${control}</label>`;
     const html = [

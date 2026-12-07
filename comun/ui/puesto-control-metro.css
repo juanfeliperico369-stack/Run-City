@@ -1,0 +1,425 @@
+/* El Metro · Modo «Puesto de Control (agujas)» (Panel 2D · Ronda 6-dic § 2.2)
+   Estética de tablero ferroviario en grafito con verde metro (#007c53), ámbar de señal (#f2b705),
+   contraste WCAG AA (A-3), formas distintas para daltonismo (A-4), botones >= 48 px y diseño
+   limpio en 412×860 (vertical) y 860×412 (horizontal). Sin recursos externos ni logotipos oficiales. */
+
+.pc-panel {
+  --pc-fondo: #111920;
+  --pc-superficie: #18232d;
+  --pc-tarjeta: #1d2b36;
+  --pc-tinta: #f2f5f3;
+  --pc-suave: #b8c7c1;
+  --pc-borde: #324655;
+  --pc-verde: #007c53;
+  --pc-verde-claro: #47d19f;
+  --pc-ambar: #f2b705;
+  --pc-rojo: #c9362b;
+  --pc-azul: #186db7;
+  --pc-foco: #f2b705;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  background: var(--pc-fondo);
+  color: var(--pc-tinta);
+  font: 15px/1.35 system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.pc-panel *,
+.pc-panel *::before,
+.pc-panel *::after {
+  box-sizing: border-box;
+}
+
+.pc-panel button:focus-visible {
+  outline: 3px solid var(--pc-foco);
+  outline-offset: 2px;
+}
+
+/* Barra superior fija */
+.pc-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #0c1318;
+  border-bottom: 3px solid var(--pc-verde);
+  flex-shrink: 0;
+}
+
+.pc-titulo-wrap {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.pc-titulo {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  line-height: 1.15;
+}
+
+.pc-sub {
+  margin: 3px 0 0;
+  font-size: 13px;
+  color: var(--pc-suave);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.pc-creditos {
+  color: var(--pc-ambar);
+  font-weight: 800;
+}
+
+.pc-acciones-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.pc-btn-ico {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 2px solid #597284;
+  border-radius: 10px;
+  background: #1b2833;
+  color: #ffffff;
+  font: 800 16px/1 inherit;
+  cursor: pointer;
+}
+
+.pc-btn-ico:hover {
+  background: #243645;
+}
+
+/* Cuerpo adaptable: vertical en móvil, dos columnas en 860×412 */
+.pc-cuerpo {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+}
+
+.pc-lateral {
+  padding: 10px 12px 8px;
+  background: var(--pc-superficie);
+  border-bottom: 2px solid var(--pc-borde);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Pestañas de línea A / B / T (>= 48 px) */
+.pc-lineas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pc-tab {
+  min-height: 48px;
+  min-width: 48px;
+  padding: 6px 12px;
+  border: 2px solid var(--pc-borde);
+  border-radius: 10px;
+  background: var(--pc-tarjeta);
+  color: var(--pc-tinta);
+  font: 800 13.5px/1.15 inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pc-tab-placa {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 900;
+  color: #ffffff;
+  background: var(--pc-azul);
+}
+
+.pc-tab-placa.B { background: #c45b12; }
+.pc-tab-placa.T { background: var(--pc-verde); }
+
+.pc-tab[aria-selected="true"] {
+  background: var(--pc-verde);
+  border-color: var(--pc-verde-claro);
+  color: #ffffff;
+}
+
+/* 7‑dic (Claude B, aditivo): la pestaña de otra línea que pide atención. Marca fija en ámbar, sin parpadeo (A‑6) */
+.pc-tab.aviso { border-color: var(--pc-ambar); }
+.pc-tab-aviso {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: var(--pc-ambar);
+  color: #111111;
+  font-weight: 900;
+  font-size: 13px;
+  line-height: 1;
+}
+
+/* Indicadores operativos */
+.pc-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.pc-kpi {
+  background: var(--pc-tarjeta);
+  border: 1.5px solid var(--pc-borde);
+  border-radius: 10px;
+  padding: 6px 8px;
+  text-align: center;
+}
+
+.pc-kpi-n {
+  display: block;
+  font-size: 17px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.pc-kpi-etq {
+  display: block;
+  font-size: 12px;
+  color: var(--pc-suave);
+}
+
+.pc-kpi.ok .pc-kpi-n { color: var(--pc-verde-claro); }
+.pc-kpi.aviso .pc-kpi-n { color: var(--pc-ambar); }
+
+/* Franja de Rosalba (aria-live) */
+.pc-rosalba {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #14222b;
+  border: 1.5px solid var(--pc-verde);
+  font-size: 13.5px;
+  color: var(--pc-tinta);
+}
+
+.pc-rosalba b {
+  color: var(--pc-ambar);
+  margin-right: 4px;
+}
+
+/* Área principal desplazable: sinóptico + agujas + trenes */
+.pc-principal {
+  overflow-y: auto;
+  padding: 10px 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Esquema sinóptico de vía con estaciones y trenes */
+.pc-sinoptico {
+  background: #0d151b;
+  border: 2px solid var(--pc-borde);
+  border-radius: 12px;
+  padding: 10px;
+}
+
+.pc-sec-tit {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--pc-suave);
+}
+
+.pc-via {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: start;
+  gap: 2px;
+  position: relative;
+  padding: 8px 0 4px;
+}
+
+.pc-via::before {
+  content: '';
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 19px;
+  height: 4px;
+  background: #3d576b;
+  border-radius: 2px;
+}
+
+.pc-nodo {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  text-align: center;
+  gap: 4px;
+}
+
+.pc-punto {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--pc-tarjeta);
+  border: 3px solid var(--pc-verde-claro);
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 900;
+  color: #111111;
+}
+
+.pc-nodo.ocupado .pc-punto {
+  background: var(--pc-ambar);
+  border-color: #ffffff;
+}
+
+.pc-nodo-nom {
+  font-size: 11px;
+  color: var(--pc-tinta);
+  line-height: 1.15;
+  overflow-wrap: break-word;
+  max-width: 100%;
+}
+
+/* Rejillas de agujas y trenes */
+.pc-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.pc-card {
+  background: var(--pc-tarjeta);
+  border: 2px solid var(--pc-borde);
+  border-radius: 12px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pc-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pc-card-nom {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.pc-card-det {
+  display: block;
+  font-size: 12.5px;
+  color: var(--pc-suave);
+}
+
+/* Insignias A-4 por forma + contraste WCAG AA */
+.pc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.pc-badge.verde { background: var(--pc-verde); color: #ffffff; }
+.pc-badge.ambar { background: var(--pc-ambar); color: #111111; }
+.pc-badge.rojo { background: var(--pc-rojo); color: #ffffff; }
+.pc-badge.recto { background: #1f5c47; color: #ffffff; }
+.pc-badge.desvio { background: var(--pc-azul); color: #ffffff; }
+
+.pc-fila-btn {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pc-btn {
+  flex: 1 1 130px;
+  min-height: 48px;
+  min-width: 48px;
+  padding: 8px 12px;
+  border: 2px solid #597284;
+  border-radius: 10px;
+  background: #243645;
+  color: #ffffff;
+  font: 800 13.5px/1.15 inherit;
+  cursor: pointer;
+}
+
+.pc-btn.verde {
+  background: var(--pc-verde);
+  border-color: var(--pc-verde-claro);
+  color: #ffffff;
+}
+
+.pc-btn.ambar {
+  background: var(--pc-ambar);
+  border-color: #9e7500;
+  color: #111111;
+}
+
+.pc-btn.azul {
+  background: var(--pc-azul);
+  border-color: #6bb2ed;
+  color: #ffffff;
+}
+
+.pc-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* Horizontal móvil (860×412) y pantallas anchas: dos columnas limpias */
+@media (min-width: 720px) {
+  .pc-cuerpo {
+    grid-template-rows: 1fr;
+    grid-template-columns: 295px 1fr;
+  }
+
+  .pc-lateral {
+    border-bottom: 0;
+    border-right: 2px solid var(--pc-borde);
+    overflow-y: auto;
+  }
+
+  .pc-grid {
+    grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+  }
+}

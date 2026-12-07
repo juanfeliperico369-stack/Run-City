@@ -1,7 +1,7 @@
 {
  "motor": "Motor City 6 (motor-v6)",
- "commit": "c755b16",
- "traido": "2026-12-06T19:11:39.314Z",
+ "commit": "ff9d0c5",
+ "traido": "2026-12-07T00:36:31.056Z",
  "three": "0.170.0",
  "archivos": {
   "src/camara.js": "b74e988055a1f0905e135fdd93934c7b1fb0345172c0163157ff9880a3a06e38",
@@ -53,7 +53,7 @@
   "src/render/mobiliario.js": "14aa6cefa0307e898738c329c976cf3521359f50cee0bcd63146130767ddd2cd",
   "src/render/oclusion.js": "3a63f86bc752afc6c567832775c7d8c7099441711de566ef3cac59547ee14435",
   "src/render/semaforos.js": "43c19f993ee1a5d9a5a2c52c1cfe8a971d5c4d0fbd8f85b113dd118d0eaa7032",
-  "src/render/silueta.js": "a80922047e42dc9080365f206743c8cc36212cc33abcabb68d06b46166ca7212",
+  "src/render/silueta.js": "d85b466d3097c83c79ccde664a8b766fee54c8f68fcd4bda11f05f8aa7211725",
   "src/render/three.js": "81ffa9162c41b94ca426f66cddeef342bbea9ebbf2147aac815fdeb689290fa4",
   "src/render/trafico.js": "f9cc0b9c6ddcfc9070c402d2fab35dc5032231979af2361a7bfa8becfd63f358",
   "src/render/utileria.js": "f75b70bd1f173518a70c94537ad6fd4f4eb1c5b82c58cb370607b7f77cacd8c1",

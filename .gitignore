@@ -1,3 +1,27 @@
 build/
 __pycache__/
 *.pyc
+# skills externas que instala cada IA (node motor.mjs skills --integrar): no se suben
+.agents/skills/hallmark
+.claude/skills/hallmark
+.agents/skills/modern-web-guidance
+.claude/skills/modern-web-guidance
+.agents/skills/find-skills
+.claude/skills/find-skills
+.agents/skills/hyperframes
+.claude/skills/hyperframes
+.agents/skills/game-feel
+.claude/skills/game-feel
+.agents/skills/level-design
+.claude/skills/level-design
+.agents/skills/game-ui-ux
+.claude/skills/game-ui-ux
+.agents/skills/camera-systems
+.claude/skills/camera-systems
+.agents/skills/audio-design
+.claude/skills/audio-design
+.agents/skills/three-best-practices
+.claude/skills/three-best-practices
+skills-lock.json
+.skill-lock.json
+.hallmark/

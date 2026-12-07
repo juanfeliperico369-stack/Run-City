@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vitrina · Puesto de Control (Agujas) · El Metro</title>
+<link rel="stylesheet" href="../../comun/ui/puesto-control-metro.css">
+<style>
+  html, body, #raiz { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #0c1318; }
+</style>
+</head>
+<body>
+<div id="raiz"></div>
+<script type="module">
+import {
+  ASPECTOS_SENAL,
+  POSICIONES_AGUJA,
+  estadoDemoPuestoControl,
+  montarPuestoControlMetro
+} from '../../comun/ui/puesto-control-metro.js';
+
+const estado = estadoDemoPuestoControl();
+const raiz = document.getElementById('raiz');
+
+const panel = montarPuestoControlMetro(raiz, {
+  estadoInicial: estado,
+  alAccion(ev) {
+    if (ev.tipo === 'seleccionar_linea') {
+      estado.lineaActiva = ev.lineaId;
+      estado.mensajeRosalba = `Supervisando Línea ${ev.lineaId}. Revisa las agujas antes de despachar.`;
+      panel.actualizar(estado);
+      return;
+    }
+    if (ev.tipo === 'pausar') {
+      estado.pausado = !estado.pausado;
+      estado.mensajeRosalba = estado.pausado
+        ? 'Operación en pausa. Todas las señales quedan sostenidas.'
+        : 'Operación reanudada en horario normal.';
+      panel.actualizar(estado);
+      return;
+    }
+    if (ev.tipo === 'cerrar') {
+      estado.mensajeRosalba = 'Vista previa de Puesto de Control: en el juego este botón regresa al Valle de Aburrá.';
+      panel.actualizar(estado);
+      return;
+    }
+    if (ev.tipo === 'cambiar_aguja') {
+      const ag = estado.agujas.find(x => x.id === ev.agujaId);
+      if (ag) {
+        ag.posicion = POSICIONES_AGUJA[ag.posicion].siguiente;
+        estado.mensajeRosalba = `${ag.nombre} pasó a posición ${POSICIONES_AGUJA[ag.posicion].etiqueta.toLowerCase()}.`;
+        panel.actualizar(estado);
+      }
+      return;
+    }
+    if (ev.tipo === 'cambiar_senal') {
+      const ag = estado.agujas.find(x => x.id === ev.agujaId);
+      if (ag) {
+        ag.senal = ASPECTOS_SENAL[ag.senal].siguiente;
+        estado.mensajeRosalba = `Señal de ${ag.nombre} en ${ASPECTOS_SENAL[ag.senal].etiqueta}.`;
+        panel.actualizar(estado);
+      }
+      return;
+    }
+    if (ev.tipo === 'despachar_tren') {
+      const tr = estado.trenes.find(x => x.id === ev.trenId);
+      if (tr && tr.estado === 'listo') {
+        tr.estado = 'en_via';
+        estado.despachos += 1;
+        estado.creditos += 15;
+        estado.mensajeRosalba = `Tren ${tr.id} despachado a tiempo hacia ${tr.destino}. +15 Créditos.`;
+        panel.actualizar(estado);
+      }
+    }
+  }
+});
+</script>
+</body>
+</html>

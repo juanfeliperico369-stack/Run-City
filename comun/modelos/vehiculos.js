@@ -205,3 +205,92 @@ export function camionDescargando(v) {
   m.caja(0, 0.28, 7.0, 1.9, 0.12, 0.2, DK);
   return m;
 }
+
+/* ---- Ronda 6-dic (§ 2.1 · modo Balance): camión portabicicletas de Las Bicis (0..8 bicis visibles en la plataforma,
+   ruedas aparte para girar con Δθ = v·dt/r, frente hacia −Z, apoyado en y = 0, sin logotipos ni marcas ajenas) ---- */
+export function camionBicis(bicisCargadas = 6, { separarRuedas = true } = {}) {
+  const m = new Malla({ separarRuedas });
+  const { w, glass, lite, red } = C;
+  const blanco = '#f4faf7', azul = '#186db7', verde = '#26824b', plataforma = '#3a434a';
+  const acero = '#7c868e', ambar = '#f2b705', sillin = '#22262b';
+  const nBicis = Math.max(0, Math.min(8, Math.round(Number(bicisCargadas) || 0)));
+
+  /* chasis, defensas y 4 ruedas con cubo (mismo apoyo y = 0 que camion) */
+  m.caja(0, 0.34, 0.1, 1.32, 0.18, 4.45, DK);
+  m.caja(0, 0.34, -2.26, 1.56, 0.16, 0.12, DK);
+  m.caja(0, 0.32, 2.38, 1.56, 0.14, 0.12, DK);
+  for (const sx of [-1, 1]) {
+    for (const z of [-1.52, 1.48]) {
+      rueda(m, sx * 0.64, 0.34, z, 0.34, 0.22, w, 10, hub(0.14, 0.24, 6));
+    }
+    m.caja(sx * 0.54, 0.56, -2.28, 0.28, 0.14, 0.04, lite, 1);
+    m.caja(sx * 0.58, 0.54, 2.40, 0.22, 0.14, 0.04, red, 1);
+  }
+
+  /* cabina blanca con franja azul/verde, panorámico, espejos y baliza ámbar de servicio */
+  m.caja(0, 1.04, -1.58, 1.52, 1.32, 1.32, blanco);
+  m.caja(0, 0.72, -1.58, 1.55, 0.22, 1.35, azul);
+  m.caja(0, 0.56, -1.58, 1.55, 0.10, 1.35, verde);
+  m.caja(0, 1.72, -1.58, 1.42, 0.06, 1.22, blanco);
+  m.caja(0, 1.36, -2.25, 1.32, 0.48, 0.03, glass, 0.35);
+  for (const sx of [-1, 1]) {
+    m.caja(sx * 0.77, 1.36, -1.66, 0.03, 0.44, 0.78, glass, 0.35);
+    /* espejo retrovisor */
+    m.caja(sx * 0.88, 1.34, -2.02, 0.16, 0.05, 0.05, DK);
+    m.caja(sx * 0.94, 1.28, -2.02, 0.06, 0.24, 0.10, DK);
+  }
+  /* barra de baliza ámbar de operación en vía */
+  m.caja(0, 1.80, -1.58, 0.72, 0.08, 0.18, DK);
+  m.caja(0, 1.88, -1.58, 0.58, 0.10, 0.14, ambar, 0.85);
+
+  /* plataforma trasera abierta con barandas laterales, rampa trasera plegada y rieles portabicis */
+  const yPlat = 0.76, zPlat = 0.74, lPlat = 3.24, wPlat = 1.56;
+  m.caja(0, yPlat, zPlat, wPlat, 0.14, lPlat, plataforma);
+  /* baranda protectora trasera contra cabina */
+  m.caja(0, yPlat + 0.58, zPlat - lPlat * 0.5 + 0.05, wPlat - 0.08, 1.02, 0.08, azul);
+  m.caja(0, yPlat + 0.88, zPlat - lPlat * 0.5 + 0.05, wPlat - 0.04, 0.16, 0.10, verde);
+  /* barandas laterales bajas con parales y franja verde/azul */
+  for (const sx of [-1, 1]) {
+    const xb = sx * (wPlat * 0.5 - 0.04);
+    m.caja(xb, yPlat + 0.24, zPlat, 0.07, 0.34, lPlat, azul);
+    m.caja(xb, yPlat + 0.52, zPlat, 0.06, 0.07, lPlat, verde);
+    for (const zp of [-0.65, 0.28, 1.22, 2.24]) {
+      m.caja(xb, yPlat + 0.32, zp, 0.08, 0.50, 0.08, acero);
+    }
+  }
+  /* rampa de carga plegada en la compuerta trasera (+Z) */
+  m.caja(0, yPlat + 0.32, zPlat + lPlat * 0.5 + 0.04, wPlat - 0.16, 0.56, 0.07, acero);
+  m.caja(0, yPlat + 0.32, zPlat + lPlat * 0.5 + 0.08, wPlat - 0.36, 0.10, 0.03, ambar, 0.35);
+
+  /* rieles transversales del bastidor portabicis */
+  const zFilas = [-0.42, 0.34, 1.10, 1.86];
+  for (const zf of zFilas) {
+    m.caja(0, yPlat + 0.09, zf, wPlat - 0.22, 0.05, 0.09, acero);
+  }
+
+  /* bicicletas públicas estilizadas cargadas en la plataforma (2 columnas × hasta 4 filas = 8 bicis) */
+  for (let i = 0; i < nBicis; i++) {
+    const fila = Math.floor(i / 2);
+    const col = i % 2 === 0 ? -1 : 1;
+    const bx = col * 0.34;
+    const bz = zFilas[fila];
+    const by = yPlat + 0.12;
+    const colCuadro = i % 2 === 0 ? azul : verde;
+    /* bici orientada transversal/compacta para caber en la plataforma (ruedas + cuadro + manubrio + canasta) */
+    m.en(bx, by, bz, col * 0.14, 0, 0, 0.72, 0.72, 0.72, q => {
+      for (const rz of [-0.42, 0.42]) {
+        q.en(0, 0.30, rz, 0, 0, Math.PI / 2, 1, 1, 1, r => r.cilindro(0, -0.03, 0, 0.28, 0.06, 8, w));
+      }
+      q.barra(0, 0.32, 0.0, 0.82, -0.34, 0.06, colCuadro);
+      q.barra(0, 0.32, 0.0, 0.78, 0.12, 0.055, colCuadro);
+      q.barra(0, 0.32, 0.0, 0.30, 0.42, 0.045, colCuadro);
+      q.barra(0, 0.76, 0.12, 0.30, 0.42, 0.045, colCuadro);
+      q.barra(0, 0.82, -0.34, 0.30, -0.42, 0.05, acero);
+      q.caja(0, 0.84, 0.14, 0.14, 0.05, 0.22, sillin);
+      q.caja(0, 0.92, -0.36, 0.46, 0.04, 0.04, sillin);
+      q.caja(0, 0.78, -0.52, 0.26, 0.18, 0.20, acero);
+    });
+  }
+  return m;
+}
+

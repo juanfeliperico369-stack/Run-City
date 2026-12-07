@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vitrina · Supervisor de Turno 2D · EnCicla</title>
+<link rel="stylesheet" href="../../comun/ui/supervisor-encicla.css">
+<style>
+  html, body, #raiz { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #0f251c; }
+</style>
+</head>
+<body>
+<div id="raiz"></div>
+<script type="module">
+import {
+  estadoDemoSupervisor,
+  evaluarTurnoSupervisor,
+  montarSupervisorEncicla
+} from '../../comun/ui/supervisor-encicla.js';
+
+const NOVEDADES = [
+  { jornada: 'Turno de la tarde · 14:00', novedad: 'Lluvia suave en el centro: refuerza el taller de frenos y guayas.' },
+  { jornada: 'Turno vespertino · 17:30', novedad: 'Partido en el Atanasio: alista balance y anfitriones en Estadio.' }
+];
+let turnoIdx = 0;
+let estado = estadoDemoSupervisor();
+const raiz = document.getElementById('raiz');
+
+const panel = montarSupervisorEncicla(raiz, {
+  estadoInicial: estado,
+  alAccion(ev) {
+    if (ev.tipo === 'pausar') {
+      estado.pausado = !estado.pausado;
+      estado.mensajeGomez = estado.pausado ? 'Turno de Supervisor en pausa.' : 'Seguimos coordinando los 5 frentes de EnCicla.';
+      panel.actualizar(estado);
+      return;
+    }
+    if (ev.tipo === 'cerrar') {
+      estado.mensajeGomez = 'Vista previa de Supervisor: en el juego este botón regresa al Valle de Aburrá.';
+      panel.actualizar(estado);
+      return;
+    }
+    if ((ev.tipo === 'abrir_oficio' || ev.tipo === 'abrir_siguiente_urgente') && ev.oficioId && estado.frentes[ev.oficioId]) {
+      const f = estado.frentes[ev.oficioId];
+      estado.frentes[ev.oficioId] = {
+        saludPct: 92,
+        detalle: 'Frente atendido y estabilizado en este turno.',
+        cumplido: true
+      };
+      estado.hojas += 15;
+      const rev = evaluarTurnoSupervisor(estado);
+      estado.mensajeGomez = rev.turnoListoParaCierre
+        ? '¡Todos los frentes están en orden! Ya puedes cerrar el turno y cobrar el bono de Supervisor.'
+        : `¡Excelente gestión en ${ev.oficioId}! Sumaste +15 Hojas. Quedan ${rev.totalFrentes - rev.cumplidos} frente(s) por estabilizar.`;
+      panel.actualizar(estado);
+      return;
+    }
+    if (ev.tipo === 'cerrar_turno') {
+      estado.turnoCerrado = true;
+      estado.turnosCompletados += 1;
+      estado.hojas += 50;
+      estado.mensajeGomez = '¡Turno de Supervisor cerrado con honores! Sumaste +50 Hojas para todo el sistema.';
+      panel.actualizar(estado);
+      return;
+    }
+    if (ev.tipo === 'nuevo_turno') {
+      const sig = NOVEDADES[turnoIdx % NOVEDADES.length];
+      turnoIdx += 1;
+      const base = estadoDemoSupervisor();
+      estado = {
+        ...base,
+        jornada: sig.jornada,
+        novedadDia: sig.novedad,
+        hojas: estado.hojas,
+        turnosCompletados: estado.turnosCompletados,
+        mensajeGomez: 'Nuevo turno en marcha. Revisa la novedad del día y ataca primero lo urgente.'
+      };
+      panel.actualizar(estado);
+    }
+  }
+});
+</script>
+</body>
+</html>
