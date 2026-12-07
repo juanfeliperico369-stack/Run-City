@@ -21,6 +21,7 @@
      trae accion y textoAccion: el botón de acción pasa a la vista siguiente.
    - El álbum: cada vista que se contempla 12 s o más queda en guardado.album (guardado.js), en cualquier juego del valle. */
 import { THREE, planoEn } from '../motor.js';
+import { leer as leerEnVoz, vozDisponible, callar } from '../voz.js';
 
 const BERRIO = [14627.8, 26012];   // el corazón del Centro (la estación de Las Bicis del Parque Berrío, hitos-valle.json)
 const LUCES = [['🌅 Atardecer', 17.7], ['🌃 Noche', 20.6], ['🌄 Mañana', 7.2], ['☀️ Mediodía', 12]];
@@ -31,7 +32,7 @@ const r = g => g * Math.PI / 180;
 export const VISTAS = Object.freeze([
   { id: 'valle', tipo: 'valle', nombre: 'Todo el Valle de Aburrá', desde: [9800, 6500], hasta: [12600, 14000], alto: 2300, mira: [24000, 38000], adelante: 6500,
     sabido: 'El valle mide unos 60 km de largo, de Caldas a Barbosa, y lo recorre el río Medellín, que aquí también se llama Aburrá.',
-    pocos: 'Diez municipios comparten el valle, pero Envigado es el único que no hace parte del Área Metropolitana, que fue la primera de Colombia (1980).' },
+    pocos: 'Su Área Metropolitana fue la primera de Colombia (1980). Envigado quedó por fuera en 1983 y volvió en 2016, por consulta popular: hoy son diez municipios.' },
   { id: 'aire-centro', tipo: 'aire', nombre: 'Desde el aire · el Centro', desde: [11600, 25300], hasta: [13400, 25700], alto: 430, adelante: 1500,
     sabido: 'El Parque Berrío es el corazón del Centro; junto a él pasa el viaducto de la Línea A.',
     pocos: 'Desde arriba, Medellín es de color ladrillo: casi todas las casas de las laderas muestran el ladrillo sin pañetar.' },
@@ -43,7 +44,7 @@ export const VISTAS = Object.freeze([
     pocos: 'El Poblado de San Lorenzo, de 1616, es el origen de la ciudad: fue el primer poblado antes de la Villa de la Candelaria.' },
   { id: 'nutibara', tipo: 'cerro', nombre: 'Cerro Nutibara', cima: [13265, 24386], mira: BERRIO,
     sabido: 'En su cima está el Pueblito Paisa, una réplica de un pueblo antioqueño de antes.',
-    pocos: 'Lleva el nombre del cacique Nutibara, que gobernaba estas tierras antes de la llegada de los españoles.' },
+    pocos: 'Honra al cacique Nutibara, que gobernaba en el occidente antioqueño y no en este valle. Y el Pueblito Paisa se armó con materiales del viejo El Peñol, hoy bajo el embalse.' },
   { id: 'volador', tipo: 'cerro', nombre: 'Cerro El Volador', cima: [12948, 27816], mira: BERRIO,
     sabido: 'Es uno de los siete cerros tutelares de Medellín y uno de sus parques naturales más grandes.',
     pocos: 'Es un sitio arqueológico: allí se han hallado tumbas y objetos de los pueblos que vivieron en el valle antes de la Conquista.' },
@@ -88,7 +89,7 @@ export class Perspectivas {
     for (const [ev, f] of [['pointerdown', this._al.abajo], ['pointermove', this._al.mueve], ['pointerup', this._al.arriba], ['pointercancel', this._al.arriba]]) this.lienzo.addEventListener(ev, f);
     return true;
   }
-  _abrir() { this.t = 0; this.giro = 0; this.inclina = 0; this._visto = false; this._tOjo = 0; this._yCerro = null; this._ubicar(0); this._pintar(); }
+  _abrir() { callar(); this.t = 0; this.giro = 0; this.inclina = 0; this._visto = false; this._tOjo = 0; this._yCerro = null; this._ubicar(0); this._pintar(); }
   /* la altura del ojo en un cerro: 6 m sobre la cima, o 4 m sobre lo que tape la vista (los techos cercanos y el relieve de adelante) */
   _alturaOjo(V, rumbo) {
     const [x, z] = V.cima; let y = this._suelo(x, z) + 6;
@@ -170,17 +171,20 @@ export class Perspectivas {
   /* la tarjeta: el nombre, los dos datos, la altura sobre el Parque Berrío y los botones (48 px) */
   _tarjeta(si) {
     let t = this.doc.getElementById('contemplar');
-    if (!si) { if (t) t.hidden = true; return; }
+    if (!si) { if (t) { t.hidden = true; callar(); } return; }
     if (!t) {
       t = this.doc.createElement('section'); t.id = 'contemplar'; t.setAttribute('aria-live', 'polite');
       /* «Solo mirar» pliega los datos y deja solo los botones: la vista queda casi libre */
-      t.innerHTML = '<div class="ct-cab"><h2 id="ct-nombre"></h2><button class="b48" id="ct-plegar" aria-expanded="true">Solo mirar</button></div><div class="ct-datos"><p class="ct-alto" id="ct-alto"></p><p><b>Lo que se sabe:</b> <span id="ct-sabido"></span></p><p><b>Lo que pocos saben:</b> <span id="ct-pocos"></span></p><p class="ct-album" id="ct-album"></p></div>'
+      t.innerHTML = '<div class="ct-cab"><h2 id="ct-nombre"></h2><button class="b48" id="ct-leer" aria-label="Leer en voz alta" hidden>🔊</button><button class="b48" id="ct-plegar" aria-expanded="true">Solo mirar</button></div><div class="ct-datos"><p class="ct-alto" id="ct-alto"></p><p><b>Lo que se sabe:</b> <span id="ct-sabido"></span></p><p><b>Lo que pocos saben:</b> <span id="ct-pocos"></span></p><p class="ct-album" id="ct-album"></p></div>'
         + '<div class="ct-botones"><button class="b48" id="ct-ant" aria-label="Vista anterior">◀</button><button class="b48" id="ct-sig">Siguiente ▶</button><button class="b48" id="ct-luz">🌅 Atardecer</button><button class="b48" id="ct-salir">✕ Salir</button></div>';
       this.doc.body.append(t);
       t.querySelector('#ct-ant').onclick = () => this.anterior(); t.querySelector('#ct-sig').onclick = () => this.accion();
       t.querySelector('#ct-luz').onclick = () => this.cambiarLuz(); t.querySelector('#ct-salir').onclick = () => this.terminar();
+      /* «🔊» (A‑9, U‑5 de la revisión del 6‑dic): lee el nombre y los dos datos; solo se ve si el equipo tiene voz */
+      t.querySelector('#ct-leer').onclick = () => { const V = this.vista; leerEnVoz(V.nombre + '. Lo que se sabe: ' + V.sabido + ' Lo que pocos saben: ' + V.pocos, { siempre: true }); };
       t.querySelector('#ct-plegar').onclick = e => { const pl = t.classList.toggle('plegada'); e.currentTarget.setAttribute('aria-expanded', String(!pl)); e.currentTarget.textContent = pl ? 'Ver datos' : 'Solo mirar'; };
     }
+    t.querySelector('#ct-leer').hidden = !vozDisponible();
     t.hidden = false;
   }
   _pintar() {

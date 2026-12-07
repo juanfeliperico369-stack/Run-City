@@ -30,12 +30,27 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
     - 8 lugares sin sitio libre (2 miradores, 3 skateparks y 3 campus);
   - **las pruebas:** `pruebas/hitos-fidelidad-valle.mjs` (los modelos a escala, el presupuesto de triángulos y que ninguno se hunda bajo su base) y `node herramientas/hitos-valle.mjs --comprobar`.
 - **3. Lo que se unió** (en la rama de Claude A y un solo PR):
-  - **el #126 de Claude B, entero** (hasta `ad3f786`): Maquinista, Miradores y el Puesto de Control en El Metro 3D; Préstamo, Bajada de Las Palmas, Apoyo y la Sala de Control en EnCicla 3D (`juego/src/modos/oficios.js`, `sala-control.js` y `puesto-control.js`); el valle de lejos; y las 124 estaciones del EnCicla original. Lo que Claude B suba después llega en un PR nuevo;
+  - **el #126 de Claude B, entero** (hasta `496b5c7`, la silueta en el paquete): Maquinista, Miradores y el Puesto de Control en El Metro 3D; Préstamo, Bajada de Las Palmas, Apoyo y la Sala de Control en EnCicla 3D (`juego/src/modos/oficios.js`, `sala-control.js` y `puesto-control.js`); el valle de lejos; y las 124 estaciones del EnCicla original. Lo que Claude B suba después llega en un PR nuevo;
   - **de Gemini:** #131 y #134 (el arte de la tienda), #132 (la propuesta de guion de Turno Cero), #133 (el pulido de las ediciones y 🔊 Leer en sus misiones), #135 (🔊 Leer en las postales de Guatapé y el kit de pruebas con personas), #136 (las fuentes de los miradores, los guiones de los modos nuevos y las novedades de EnCicla), #137 (el tráiler), #138 (los modelos de la fidelidad), #139 (la auditoría de los paneles y la privacidad de las ediciones), #140 y #141 (los paneles de Monitoreo y del Puesto de Control), #142 (el camión de Las Bicis), #143 (el panel del Mecánico), #144 (el de la Bodega), #145 (el bus alimentador), #146 (el panel del Anfitrión), #147 (Metrocable · Arma la línea) y #148 (el panel del Supervisor). Los paneles del #143 al #148 están probados, pero todavía sin la lógica del juego: esa la pone Claude B;
   - **del Auxiliar de Eón:** #128 (el ciclo inicial de los semáforos con desfase negativo). El #130 es un borrador y no se unió;
   - **el choque de `juego/src/edicion.js`** (#133 contra el #126): quedan las dos cosas, el botón 🔊 Leer de Gemini y la regla de Claude B de que una misión con meta medible se cumple sola.
 - **4. El motor 5.7.1** (motorcity #77): la silueta con los colores de su ciudad, de Claude B. Run City no cambia: sin `tintas` ni `colores`, su silueta sale igual. `node herramientas/traer-motor.mjs --comprobar`, en verde.
 - **5. La versión:** 0.30.0 «Desde el cerro», con el versionCode 300.
+- **6. Lo que revisaron Gemini y el Auxiliar de Eón, ya en el juego** (el autor, 7‑dic: «ten en cuenta lo que hicieron chat gpt y antigravity»):
+  - **los dos datos de los Miradores que Gemini marcó** (#136, `contenido/metro/miradores-fuentes.json`), comprobados otra vez antes de cambiarlos:
+    - Envigado quedó por fuera del Área Metropolitana en 1983 y volvió en 2016, por consulta popular (la Registraduría y la prensa de julio de 2016);
+    - el cacique Nutibara gobernaba en el occidente antioqueño y no en el valle, y el Pueblito Paisa (1978) se armó con materiales del viejo El Peñol;
+    - el dato de las Tres Cruces queda como estaba: es cierto, y la propuesta todavía no tiene una fuente primaria;
+    - `pruebas/ronda-6dic-contenido.mjs` comprueba ahora que el texto corregido está en el juego y el viejo ya no;
+  - **los hallazgos de interfaz U‑1 a U‑5** de su revisión (`docs/revisiones/2026-12-06-gemini-ronda-noche-modos.md`). Se midieron antes y después en Chromium, a 412 × 860, 360 × 740, 860 × 412 y 740 × 360, con la interfaz al 100 y al 130 %:
+    - U‑1: el tablero del Maquinista tapaba el «Mapa» y el avance automático, y al 130 % también la pausa, la cámara, el freno y la misión. En la cabina se apartan la misión, el «Mapa», el avance automático, el cambio de vehículo, correr y saltar, como en las carreras. El tablero se corre con la escala de la interfaz para no tapar la barra de arriba ni el botón de las puertas. Antes había choques en 5 de las 8 medidas; después, en ninguna;
+    - U‑2: a 360 px, «Siguiente ▶» y «🌅 Atardecer» recortaban su texto. En pantallas angostas, los cuatro botones van de a dos;
+    - U‑3: los botones del tablero pasan de 46 a 49 px, y la muesca gana contraste;
+    - U‑4: los tramos de la Bajada de Las Palmas pasan de 44 a 48 px, como los demás botones;
+    - U‑5: «🔊» en la tarjeta de los Miradores lee el nombre y los dos datos (A‑9). Solo se ve si el equipo tiene voz, y se calla al cambiar de vista o al salir;
+  - **la silueta en el paquete:** Gemini avisó en el #126 que `herramientas/construir-orbe.mjs` rechazaba la silueta del valle (0,4 MB), y por eso la CI del #149 estaba en rojo. Claude B le dio su propio tope, de 512 KB, y se unió su commit;
+  - **del Auxiliar de Eón:** el #128 ya estaba unido. El #130 (el diagnóstico de las curvas sobre la cinta vial y su altura) sigue en borrador y se revisa cuando salga de borrador;
+  - **queda para Claude B** (su aviso del 7‑dic, `coord/buzon/20261207-0536-claude-b-ci-silueta.md`): las líneas de Gómez y Rosalba que escribió Gemini para el Préstamo, Las Palmas, el Apoyo, el Maquinista y los Miradores.
 - **Se probó:**
   - `node juego/pruebas/todo.mjs` con el navegador, en verde: 84 pruebas, del contenido a El Metro en Chromium, a 412 × 860, con toques y teclas reales y sin teletransportes;
   - lo último de Claude B (el Puesto de Control) se probó encima, en otra copia con el mismo código:
@@ -43,13 +58,14 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
     - en Chromium, `puesto-control-navegador.mjs` (un turno entero con 99,1 % de puntualidad), `sala-control-navegador.mjs` (un día entero con 87,9 % de servicio) e `interfaz-nueva.mjs`;
   - las pruebas nuevas: `pruebas/hitos-fidelidad-valle.mjs` y las de los paneles y modelos de Gemini, del #144 al #148;
   - las capturas del estadio, de dos campus y de un skatepark, de cerca y desde la maqueta;
-  - la prueba de humo de los materiales lejanos: de día en Bello, 3 de 26 mallas con el descarte y ninguna que lea el mapa emisivo; de noche, 24 lo leen.
+  - la prueba de humo de los materiales lejanos: de día en Bello, 3 de 26 mallas con el descarte y ninguna que lea el mapa emisivo; de noche, 24 lo leen;
+  - lo de Gemini: una sonda que mide los choques de la interfaz en las 8 medidas, antes y después; en Chromium, `miradores-maquinista.mjs`, `encicla-arcade-navegador.mjs` e `interfaz-nueva.mjs`; `pruebas/ronda-6dic-contenido.mjs`; y el paquete entero con `node herramientas/construir-orbe.mjs` (6279 archivos, 174,5 MB, con la silueta).
 - **Falta** (en `docs/RELEVO-8DIC.md`, § 2):
   - los APK de EnCicla 3D y El Metro 3D (`apks-derivados.yml`), que Claude A lanza al unir la 0.30.0;
   - la tercera pasada de rendimiento: la sombra a saltos, medida, y el disco del fantasma en la estación Madera de Bello;
   - explanar el terreno bajo las piezas grandes, si el autor lo prefiere al zócalo (D‑11);
   - las estaciones del Metro con el modelo de arco de Gemini, y el coliseo (D‑10);
-  - de Claude B: los modos 🔴 que tomó el 7‑dic y Turno Cero.
+  - de Claude B: los modos 🔴 que tomó el 7‑dic (Técnico y Balance, el Mecánico, la Bodega, el Anfitrión y el Supervisor, y los buses), las líneas de Gómez y Rosalba en los modos nuevos, y Turno Cero.
 - **Firma:** — Claude A
 
 ## 7-dic-2026 · sobre Run City 0.29.0 · Claude B: «todos los juegos completos y profesionales» · la Sala de Control de EnCicla y el Puesto de Control de El Metro (Run-City #126)

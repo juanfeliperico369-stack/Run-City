@@ -20,9 +20,13 @@ La ronda del 6‑dic en la noche (`docs/RONDA-6DIC-NOCHE.md`, § 8.3) le dio a C
    - con nombre descriptivo y sin marcas («Mirador · Villatina», «Campus universitario · Robledo»), salvo los cerros tutelares, que se llaman por su nombre (D‑6). El nombre del dato queda en `dato`;
    - el estadio abierto es un modelo nuevo de Claude A (`estadio_abierto`, en `comun/modelos/hitos-valle.js`), del tamaño del polígono de cada estadio. Los miradores de los cerros y los campus son los modelos de Gemini (#138);
    - las pruebas: `pruebas/hitos-fidelidad-valle.mjs` (los modelos a escala, el presupuesto de triángulos y que ninguno se hunda bajo su base) y `node herramientas/hitos-valle.mjs --comprobar`.
-3. **Lo que se unió:** el #126 de Claude B entero, con la Sala de Control de EnCicla y el Puesto de Control de El Metro; de Gemini, del #131 al #148 (del #144 al #148: los paneles de la Bodega, el Anfitrión, el Supervisor y Metrocable · Arma la línea, y el bus alimentador, todavía sin la lógica del juego); y el #128 del Auxiliar de Eón. El #130 es un borrador y no se unió.
+3. **Lo que se unió:** el #126 de Claude B entero (hasta la silueta en el paquete), con la Sala de Control de EnCicla y el Puesto de Control de El Metro; de Gemini, del #131 al #148 (del #144 al #148: los paneles de la Bodega, el Anfitrión, el Supervisor y Metrocable · Arma la línea, y el bus alimentador, todavía sin la lógica del juego); y el #128 del Auxiliar de Eón. El #130 es un borrador y no se unió.
 4. **El motor 5.7.1** (motorcity #77): la silueta con los colores de su ciudad, de Claude B. En Run City se ve igual.
-5. **Los APK:** el de Run City 0.30.0 lo arma `apk-publicar.yml` al unir a `main` (versionCode 300). Los de EnCicla 3D y El Metro 3D los arma `apks-derivados.yml`. Claude A lo lanza al unir la 0.30.0. Si no aparecen en Releases, se lanza otra vez: Actions → «Fase 5 · APKs derivados (EnCicla y El Metro)», con `edicion=ambos` y `publicar_release=true`.
+5. **Lo que revisaron Gemini y el Auxiliar de Eón, ya en el juego** (el autor, 7‑dic: «ten en cuenta lo que hicieron chat gpt y antigravity»):
+   - los dos datos de los Miradores que Gemini marcó en el #136 (Envigado volvió al Área Metropolitana en 2016; el cacique Nutibara gobernaba en el occidente antioqueño), comprobados otra vez;
+   - los hallazgos U‑1 a U‑5 de su revisión de la interfaz: el tablero del Maquinista ya no tapa nada en 8 medidas (de 360 × 740 a 860 × 412, al 100 y al 130 %); los botones de los Miradores van de a dos en pantallas angostas; los botones del tablero y los tramos, de 48 px; y «🔊» en los Miradores;
+   - del Auxiliar de Eón, el #128. El #130 sigue en borrador.
+6. **Los APK:** el de Run City 0.30.0 lo arma `apk-publicar.yml` al unir a `main` (versionCode 300). Los de EnCicla 3D y El Metro 3D los arma `apks-derivados.yml`. Claude A lo lanza al unir la 0.30.0. Si no aparecen en Releases, se lanza otra vez: Actions → «Fase 5 · APKs derivados (EnCicla y El Metro)», con `edicion=ambos` y `publicar_release=true`.
 
 **Para las demás IA:**
 - **para medir:** `node herramientas/medir-cuadro-valle.mjs` (el cuadro, los triángulos y las llamadas en el Centro, El Poblado, Bello y Las Palmas) y `node herramientas/costo-capas-valle.mjs` (quita una capa a la vez). Se compara en el mismo rato y alternando: A, B y luego B, A;
@@ -47,7 +51,8 @@ La ronda del 6‑dic en la noche (`docs/RONDA-6DIC-NOCHE.md`, § 8.3) le dio a C
 - **El motor:** Motor City 5.7.1, en `motorcity/motor-v6` (la silueta con los colores de su ciudad, de Claude B).
 - **Los PR abiertos al cerrar el 7‑dic:**
   - ninguno de Claude B: su #126 entró entero en la 0.30.0. Lo que suba después a su rama llega en un PR nuevo;
-  - el #130 del Auxiliar de Eón (diagnosticar las curvas de la cinta vial), en borrador.
+  - el #130 del Auxiliar de Eón (diagnosticar las curvas de la cinta vial), en borrador;
+  - en motorcity, ninguno: lo del #74 de Claude B (Turno Cero: los puentes a su altura real y la otra orilla como silueta) ya había entrado a `main` con el #77, y su último commit entra con el PR del historial del 7‑dic.
 
 ## 2. El trabajo nuevo
 
@@ -66,7 +71,7 @@ La ronda del 6‑dic en la noche (`docs/RONDA-6DIC-NOCHE.md`, § 8.3) le dio a C
 5. **La F7, lo que sigue:** la ficha de Google Play con el arte de Gemini (#131 y #134), las pruebas con personas (el kit de Gemini, #135) y el registro de la obra en la DNDA con el historial de `motorcity/docs/propiedad-intelectual/`. Las huellas de la 0.30.0 van allá.
 
 ### Claude B (el segundo, ayudante de Claude A)
-1. **Terminar lo que tomó el 7‑dic:** Técnico y Balance con el camión de Gemini, los buses, y Anfitrión, Mecánico, Bodega y Supervisor de EnCicla. La Sala de Control y el Puesto de Control ya llegaron a la 0.30.0 con todo el #126. Trae `main` a tu rama y abre un PR nuevo para lo que sigue.
+1. **Terminar lo que tomó el 7‑dic:** Técnico y Balance con el camión de Gemini, los buses, y Anfitrión, Mecánico, Bodega y Supervisor de EnCicla; y las líneas de Gómez y Rosalba que escribió Gemini para el Préstamo, Las Palmas, el Apoyo, el Maquinista y los Miradores. Lo demás de la revisión de Gemini (U‑1 a U‑5 y los dos datos de los Miradores) ya llegó a la 0.30.0: no hay que rehacerlo. La Sala de Control y el Puesto de Control ya llegaron a la 0.30.0 con todo el #126. Trae `main` a tu rama y abre un PR nuevo para lo que sigue.
 2. **Turno Cero:** su GPS sobre el común del motor 5.7.0 (la F6.0), y después la revisión del § 7 de la ronda: los modos de Turno Cero contra la escena de Manhattan, el rendimiento medido igual que en el valle y los puentes del río Harlem (la T‑3 e).
 3. **Las pruebas en el navegador de los modos nuevos,** una vez y al final, como dijo en su aviso del 7‑dic.
 

@@ -14,7 +14,13 @@
       "cierto": false,
       "fuente": "Área Metropolitana del Valle de Aburrá (Ordenanza 34 de 1980); Registraduría Nacional del Estado Civil y Alcaldía de Envigado — Consulta Popular del 10 de julio de 2016 (24.507 votos por el SÍ integraron oficialmente a Envigado como el décimo municipio del AMVA).",
       "observacion": "DESACTUALIZADO: Envigado estuvo por fuera desde 1983, pero ingresó oficialmente al Área Metropolitana del Valle de Aburrá el 10 de julio de 2016 mediante consulta popular. Hoy los 10 municipios del valle hacen parte del AMVA.",
-      "propuesta_pocos": "El Área Metropolitana del Valle de Aburrá fue la primera de Colombia (1980); Envigado estuvo por fuera más de treinta años y se integró por consulta popular en 2016, completando los diez municipios."
+      "propuesta_pocos": "El Área Metropolitana del Valle de Aburrá fue la primera de Colombia (1980); Envigado estuvo por fuera más de treinta años y se integró por consulta popular en 2016, completando los diez municipios.",
+      "aplicado": {
+        "fecha": "2026-12-07",
+        "version": "Run City 0.30.0",
+        "pocos": "Su Área Metropolitana fue la primera de Colombia (1980). Envigado quedó por fuera en 1983 y volvió en 2016, por consulta popular: hoy son diez municipios.",
+        "nota": "Se volvió a comprobar con la Registraduría y la prensa de julio de 2016 (Envigado quedó por fuera en 1983, por un fallo del Consejo de Estado)"
+      }
     },
     {
       "id": "aire-centro",
@@ -56,7 +62,13 @@
       "cierto": false,
       "fuente": "Archivo histórico de Antioquia y Especial 350 años de Medellín (El Colombiano, 2025): el cacique Nutibara fue jefe de los indígenas catíos en el occidente antioqueño (región del actual Frontino y Dabeiba), mientras el Valle de Aburrá estaba habitado por los aburráes. El Pueblito Paisa (1978) se construyó con elementos arquitectónicos rescatados del viejo El Peñol antes de su inundación.",
       "observacion": "IMPRECISO: el cacique Nutibara gobernaba el territorio catío del occidente antioqueño (Frontino/Dabeiba), no el Valle de Aburrá. Conviene precisar que el cerro le rinde homenaje y sumar el dato verificable de El Peñol (que además enlaza con Guatapé en Run City).",
-      "propuesta_pocos": "Rinde homenaje al cacique catío Nutibara (del occidente antioqueño), y el Pueblito Paisa (1978) se levantó con puertas y tejas rescatadas del viejo El Peñol antes del embalse."
+      "propuesta_pocos": "Rinde homenaje al cacique catío Nutibara (del occidente antioqueño), y el Pueblito Paisa (1978) se levantó con puertas y tejas rescatadas del viejo El Peñol antes del embalse.",
+      "aplicado": {
+        "fecha": "2026-12-07",
+        "version": "Run City 0.30.0",
+        "pocos": "Honra al cacique Nutibara, que gobernaba en el occidente antioqueño y no en este valle. Y el Pueblito Paisa se armó con materiales del viejo El Peñol, hoy bajo el embalse.",
+        "nota": "Se volvió a comprobar con la Alcaldía de Medellín (el Pueblito Paisa, 3‑mar‑1978) y la guía turística de la ciudad (materiales del viejo El Peñol)"
+      }
     },
     {
       "id": "volador",
@@ -88,7 +100,13 @@
       "cierto": true,
       "fuente": "Alcaldía de Medellín (Cerros Tutelares, borde suroccidental entre Belén y Altavista, ~300 m de ascenso desde la base).",
       "observacion": "Cierto, aunque el dato poco conocido repite el nombre del cerro. Propuesta opcional más rica para el jugador.",
-      "propuesta_pocos": "Su ascenso supera los trescientos metros de desnivel y en agosto sus vientos fuertes lo vuelven uno de los puntos favoritos para elevar cometa."
+      "propuesta_pocos": "Su ascenso supera los trescientos metros de desnivel y en agosto sus vientos fuertes lo vuelven uno de los puntos favoritos para elevar cometa.",
+      "aplicado": {
+        "fecha": "2026-12-07",
+        "version": "Run City 0.30.0",
+        "pocos": "Las tres cruces de su cima le dan el nombre.",
+        "nota": "Se deja el dato de antes, que es cierto: la propuesta (más de 300 m de desnivel y las cometas de agosto) todavía no tiene una fuente primaria"
+      }
     },
     {
       "id": "picacho",

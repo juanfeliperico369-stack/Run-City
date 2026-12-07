@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* Run City · prueba honesta de la entrega auxiliar de la Ronda 6-dic (noche) (§ 8.2 de docs/RONDA-6DIC-NOCHE.md):
-   1. contenido/metro/miradores-fuentes.json: 11 vistas con id, datos, fuente y verificación (marca los 2 datos a corregir).
+   1. contenido/metro/miradores-fuentes.json: 11 vistas con id, datos, fuente y verificación (marca los 2 datos a corregir), y
+      cada corrección ya está en el juego (juego/src/modos/perspectivas.js).
    2. contenido/metro/guion.json: conserva metro_01..metro_10 intactos y suma metro_maq_* y metro_mir_*.
    3. contenido/encicla/guion.json: conserva encicla_01..encicla_11 intactos y suma encicla_pre_*, encicla_pal_* y encicla_apo_*.
    4. contenido/encicla/novedades.json: las 7 novedades del día con nombre, qué cambia y aviso corto.
@@ -26,6 +27,13 @@ for (const v of mir.vistas) {
 }
 assert.equal(mir.vistas.find(v => v.id === 'valle').cierto, false, 'valle debe señalar el ingreso de Envigado en 2016');
 assert.equal(mir.vistas.find(v => v.id === 'nutibara').cierto, false, 'nutibara debe señalar el origen catío del cacique');
+/* lo corregido en el juego (7‑dic, Run City 0.30.0): el texto aplicado está en VISTAS y el dato viejo de las vistas inciertas ya no */
+const persp = fs.readFileSync(path.join(RAIZ, 'juego/src/modos/perspectivas.js'), 'utf8');
+for (const v of mir.vistas.filter(v => v.aplicado)) {
+  assert.ok(persp.includes("pocos: '" + v.aplicado.pocos + "'"), `el texto aplicado de ${v.id} está en perspectivas.js`);
+  if (!v.cierto) assert.ok(!persp.includes(v.dato_pocos), `el dato viejo de ${v.id} ya no está en perspectivas.js`);
+}
+assert.ok(mir.vistas.filter(v => !v.cierto).every(v => v.aplicado), 'cada dato incierto ya se corrigió en el juego');
 
 /* 2. Guion de El Metro (conserva metro_01..10 y suma metro_maq_* y metro_mir_*) */
 const gMet = leer('contenido/metro/guion.json');
