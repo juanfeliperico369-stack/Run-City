@@ -68,9 +68,11 @@ export function htmlPanelPuestoControl(estadoEntrada = {}) {
   const ocupadas = new Set(trenes.map(t => t.estacion));
   const retenidos = (Array.isArray(e.agujas) ? e.agujas : []).filter(a => a.senal === 'rojo').length;
 
+  /* 7‑dic (Claude B, aditivo): e.avisos[linea] marca la pestaña de otra línea que pide atención (un tren listo, uno detenido, uno
+     que va para el patio): una marca fija, sin parpadeo (A‑6), y dicha en voz alta */
   const tabsHtml = LINEAS_CONTROL.map(l => {
-    const sel = l.id === lineaObj.id;
-    return `<button type="button" role="tab" class="pc-tab" aria-selected="${sel ? 'true' : 'false'}" data-accion="seleccionar_linea" data-linea="${esc(l.id)}"><span class="pc-tab-placa ${esc(l.placa)}" aria-hidden="true">${esc(l.placa)}</span><span>${esc(l.nombre)}</span></button>`;
+    const sel = l.id === lineaObj.id, aviso = !sel && !!(e.avisos && e.avisos[l.id]);
+    return `<button type="button" role="tab" class="pc-tab${aviso ? ' aviso' : ''}" aria-selected="${sel ? 'true' : 'false'}"${aviso ? ` aria-label="${esc(l.nombre)} · pide atención"` : ''} data-accion="seleccionar_linea" data-linea="${esc(l.id)}"><span class="pc-tab-placa ${esc(l.placa)}" aria-hidden="true">${esc(l.placa)}</span><span>${esc(l.nombre)}</span>${aviso ? '<span class="pc-tab-aviso" aria-hidden="true">!</span>' : ''}</button>`;
   }).join('');
 
   const nodosHtml = lineaObj.estaciones.map(est => {
@@ -112,7 +114,7 @@ export function htmlPanelPuestoControl(estadoEntrada = {}) {
         <span class="pc-badge ${badgeClase}">${esc(badgeTxt)}</span>
       </div>
       <div class="pc-fila-btn">
-        <button type="button" class="pc-btn ${listo ? 'verde' : ''}" data-accion="despachar_tren" data-tren="${esc(tr.id)}"${listo ? '' : ' disabled'}>${listo ? '▶ Despachar tren' : '● En marcha'}</button>
+        <button type="button" class="pc-btn ${listo ? 'verde' : ''}" data-accion="despachar_tren" data-tren="${esc(tr.id)}"${listo ? '' : ' disabled'}>${listo ? '▶ Despachar tren' : esc(tr.textoEstado || '● En marcha')}</button>
       </div>
     </article>`;
   }).join('') || '<p class="pc-rosalba">No hay trenes en plataforma en esta línea.</p>';

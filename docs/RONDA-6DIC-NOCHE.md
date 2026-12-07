@@ -49,7 +49,7 @@ Estados:
 | Apoyo | Abrir las estaciones automáticas de una zona (estrategia cenital) | ✅ **Apoyo**: abrirlas en orden contra el reloj, rodando, tres por turno | Claude B |
 | Técnico | Las estaciones se dañan y hay que repararlas | 🔴 Va sobre el Apoyo: la misma ruta, con daños | Claude B o Claude A |
 | Balance | Manejar el camión que reparte bicis | 🔴 Necesita el camión de Las Bicis | Claude A |
-| Monitoreo | La sala de control | 🔴 Va como panel 2D, como en el original | Antigravity hace el panel y Codex la lógica |
+| Monitoreo | La sala de control | ✅ **Sala de Control** (7‑dic, `modos/sala-control.js` y `modos/oficios.js`): un día de servicio de 5:30 a 22:00 en 4 minutos, con 16 estaciones reales del valle, balance, técnicos y la novedad del día, sobre el panel de Antigravity. La lógica la hizo Claude B, porque Codex no la entregó | Antigravity (panel) y Claude B (lógica) |
 | Supervisor | Todas las vistas en un turno | 🔴 Va al final, encadenando los demás | Después |
 | Ciclovía y circuito | Carreras en la ciclorruta | ✅ La carrera en la ciclovía (`carrera.js`) | — |
 | Domicilio | Entregas | ✅ La Racha (entregas rápidas) | — |
@@ -57,7 +57,7 @@ Estados:
 | Planeador | Volar | ✅ El parapente y la avioneta | — |
 | Guatapé | El paseo a Guatapé | ✅ Guatapé y sus postales | — |
 | Copa, despacho, roguelite, traffix, Moravia y monitoreo 911 | Los extras arcade | 🔴 | Siguientes rondas, uno por uno |
-| Novedades del día | La lluvia, el día sin carro, el pico y placa, el partido, la Feria de las Flores, la ciclovía y los alumbrados | 🟡 El clima y la hora existen. Faltan los días especiales | Antigravity hace el JSON y Claude B el gancho |
+| Novedades del día | La lluvia, el día sin carro, el pico y placa, el partido, la Feria de las Flores, la ciclovía y los alumbrados | 🟡 Las 7 novedades de Antigravity (`contenido/encicla/novedades.json`) ya cambian la **Sala de Control**, una por día. Falta que cambien el mundo (el clima, el tráfico y la gente) | Antigravity (JSON) y Claude B (gancho) |
 | Multijugador 1 contra 1 | Jugar contra otro con un código | 🔴 Queda anotado, fuera de esta ronda | — |
 
 ### 2.2 El Metro (MetroZero 3.13.0) contra El Metro 3D
@@ -68,9 +68,9 @@ Estados:
 | Tranvía de Ayacucho | Conducir el tranvía | ✅ Va dentro de **Maquinista**, en la línea T, a 50 km/h | Claude B |
 | Al volante, Bus, Alimentadores y Metroplús | Manejar los buses | 🔴 Faltan las rutas de los buses en el mundo | Codex trae las rutas y Claude A o B hace el modo |
 | Ciudad Libre | El mundo libre | ✅ | — |
-| Puesto de Control (agujas) | El despacho de los trenes | 🔴 Va como panel 2D, como en el original | Codex |
+| Puesto de Control (agujas) | El despacho de los trenes | ✅ **Puesto de Control** (7‑dic, `modos/puesto-control.js` y `modos/oficios.js`): las líneas A, B y T, cada una con su patio, su aguja y su señal, con enclavamiento de verdad; sobre el panel de Antigravity. La lógica la hizo Claude B, porque Codex no la entregó | Antigravity (panel) y Claude B (lógica) |
 | Ciclovías (carrera sin fin) | La carrera | ✅ `carrera.js` | — |
-| Un día de operación | De las 4:30 a. m. a las 11 p. m. | 🟡 Los trenes ya corren (`trenes.js`). Falta el día con su horario | Claude B, en la ronda siguiente |
+| Un día de operación | De las 4:30 a. m. a las 11 p. m. | ✅ Va dentro del **Puesto de Control**: el turno de la mañana, de 4:30 a 10:30 en 6 minutos, con la hora pico, los refuerzos, dos fallas y la meta del 90 % de puntualidad. La tarde y la noche quedan para otra ronda | Claude B |
 | Metrocable · arma la línea | Armar el cable | 🔴 | Codex |
 | Metrocable · viaje | Ir en la cabina | ✅ `paseo-cable.js` | — |
 | La historia de Rosalba («La última vuelta») | La historia | 🟡 Los capítulos T‑01 a T‑08 con Rosalba | Antigravity, con las líneas nuevas |

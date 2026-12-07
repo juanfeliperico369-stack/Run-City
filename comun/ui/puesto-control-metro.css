@@ -163,6 +163,22 @@
   color: #ffffff;
 }
 
+/* 7‑dic (Claude B, aditivo): la pestaña de otra línea que pide atención. Marca fija en ámbar, sin parpadeo (A‑6) */
+.pc-tab.aviso { border-color: var(--pc-ambar); }
+.pc-tab-aviso {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: var(--pc-ambar);
+  color: #111111;
+  font-weight: 900;
+  font-size: 13px;
+  line-height: 1;
+}
+
 /* Indicadores operativos */
 .pc-kpis {
   display: grid;

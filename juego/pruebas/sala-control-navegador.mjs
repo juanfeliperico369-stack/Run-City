@@ -60,7 +60,7 @@ try {
   await p.locator('#panel [data-sala]').tap();
   await p.waitForSelector('#panel [data-empezar]', { timeout: 20000 });
   const ficha = await p.locator('#panel').textContent();
-  assert.match(ficha, /Cata/, 'Cata cuenta la sala'); assert.match(ficha, /Meta: 75 %/, 'la meta'); assert.match(ficha, /Novedad del día/, 'la novedad del día');
+  assert.match(ficha, /Cata/, 'Cata cuenta la sala'); assert.match(ficha, /Meta: 75\s%/, 'la meta'); assert.match(ficha, /Novedad del día/, 'la novedad del día');
   await foto(p, '1-ficha');
   await p.locator('#panel [data-empezar]').tap();
   await p.waitForFunction(() => window.RUN_CITY.estado().sala?.activo, null, { timeout: 30000 });

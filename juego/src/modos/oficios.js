@@ -1,14 +1,18 @@
 /* Run City · los oficios en panel (7‑dic, Claude B, pedido del autor «todos los juegos completos y profesionales»).
-   El anfitrión que pone un panel 2D de comun/ui/ encima del valle: hoy la Sala de Control de EnCicla (el «Monitoreo» del
-   original, con el panel de comun/ui/monitoreo-encicla.js y la simulación de modos/sala-control.js); mañana el Puesto de
-   Control de El Metro, con el mismo anfitrión.
+   El anfitrión que pone un panel 2D de comun/ui/ encima del valle:
+   - la Sala de Control de EnCicla: el «Monitoreo» del original, con el panel de comun/ui/monitoreo-encicla.js y la simulación
+     de modos/sala-control.js;
+   - el Puesto de Control de El Metro: el «Despacho» y «Un día de operación» del original, con el panel de
+     comun/ui/puesto-control-metro.js y la simulación de modos/puesto-control.js.
    - El panel cubre la pantalla (z 5, antes de #panel: el resultado y la pausa quedan encima). El mundo queda quieto debajo.
    - El turno corre con el reloj real del juego: la pausa del juego lo detiene, y el panel tiene su propia pausa.
    - El panel de Gemini se vuelve a pintar entero (innerHTML). Por eso aquí se pinta 4 veces por segundo y nunca con el dedo
      abajo (si no, el botón que se toca desaparece antes del clic), y se conservan el desplazamiento de cada lista y el foco.
    - Salir a mitad pide confirmar (✕ dos veces) y no cuenta para el récord. */
 import { montarMonitoreoEncicla } from '../../../comun/ui/monitoreo-encicla.js';
+import { montarPuestoControlMetro } from '../../../comun/ui/puesto-control-metro.js';
 import { SalaControl, SALA, hhmm, efectoNovedad } from './sala-control.js';
+import { PuestoControl, PUESTO } from './puesto-control.js';
 import { estacionesBicis } from './encicla-arcade.js';
 import { factorPlazo, alCambiarPlazo } from '../tiempo.js';
 
@@ -185,5 +189,103 @@ export class SalaEncicla {
       alertas: v.estaciones.filter(s => s.estado !== 'ok').length, cerradas: v.estaciones.filter(s => s.estado === 'cerrada').length,
       ordenes: this.sala.ordenes, abiertas: this.sala.abiertas, movidas: this.sala.movidas, camionesLibres: v.camionesLibres, tecnicosLibres: v.tecnicosLibres, zona: this.zona,
       pintadas: this.panel.pintadas, novedad: this.sala.novedad?.id || null, inicio: hhmm(SALA.inicio), cierre: hhmm(SALA.cierre) };
+  }
+}
+
+/* El Metro · el Puesto de Control en el juego: el turno de la mañana, el panel y lo que se guarda */
+const SALIR_PUESTO = 'Toca ✕ otra vez para dejar el turno. Si sales ahora, no cuenta para el récord.';
+export class PuestoMetro {
+  constructor({ hud, sonido = null, guardado, alGuardar = null, doc = globalThis.document } = {}) {
+    this.hud = hud; this.sonido = sonido; this.guardado = guardado; this.alGuardar = alGuardar;
+    this.panel = new PanelOficio({ doc });
+    this.puesto = null; this.activo = false; this.linea = 'A'; this.confirmarSalida = 0; this.alTerminar = null; this.resultado = null;
+    this.css = new URL('../../../comun/ui/puesto-control-metro.css', import.meta.url).href;
+  }
+  get registro() {
+    const M = this.guardado.edicionProg.modos;
+    if (!M.puesto || typeof M.puesto !== 'object') M.puesto = { turnos: 0, mejor: 0, cumplidos: 0, despachos: 0, faltas: 0 };
+    return M.puesto;
+  }
+  iniciar({ semilla = (Date.now() >>> 0) || 1, real_s = PUESTO.real_s } = {}) {
+    if (this.activo) return false;
+    this.puesto = new PuestoControl({ semilla, real_s });
+    this.activo = true; this.linea = 'A'; this.confirmarSalida = 0; this.resultado = null;
+    this._faltas = 0; this._fallas = 0; this._creditos = 0;
+    /* «Sin prisa» (A‑8): el turno dura el doble de verdad; si se cambia a mitad, el reloj se estira o se encoge */
+    if (factorPlazo() > 1) this.puesto.escalar(factorPlazo());
+    this._borrarPlazo = alCambiarPlazo(k => this.puesto?.escalar(k));
+    this.panel.abrir({
+      etiqueta: 'Puesto de Control de El Metro', css: [this.css], montar: montarPuestoControlMetro,
+      estado: this._vista(), alAccion: ev => this.accion(ev),
+      alTecla: e => {
+        if (e.key === 'Escape') { this.accion({ tipo: 'cerrar' }); return true; }
+        if (e.ctrlKey || e.metaKey || e.altKey) return false;
+        if (e.code === 'KeyP') { this.accion({ tipo: 'pausar' }); return true; }
+        const n = ['Digit1', 'Digit2', 'Digit3'].indexOf(e.code);   /* 1, 2 y 3: las pestañas de la A, la B y el tranvía */
+        if (n >= 0) { this.accion({ tipo: 'seleccionar_linea', lineaId: ['A', 'B', 'T'][n] }); return true; }
+        return false;
+      }
+    });
+    return true;
+  }
+  _vista() {
+    const v = { ...this.puesto.vista(), lineaActiva: this.linea };
+    if (this.confirmarSalida > 0) v.mensajeRosalba = SALIR_PUESTO;
+    return v;
+  }
+  accion(ev) {
+    if (!this.activo || !ev) return;
+    if (ev.tipo === 'cerrar') {
+      if (this.confirmarSalida > 0) { this.terminar('salir'); return; }
+      this.confirmarSalida = 3; this.panel.pedir(this._vista(), true); return;
+    }
+    if (ev.tipo === 'seleccionar_linea') {
+      if (this.puesto.lineas[ev.lineaId]) this.linea = ev.lineaId;
+      this.sonido?.tocar?.('click'); this.panel.pedir(this._vista(), true); return;
+    }
+    this.puesto.accion(ev);
+    this.sonido?.tocar?.('click');
+    this._sonidos();
+    this.panel.pedir(this._vista(), true);
+  }
+  /* lo que suena solo: los créditos que entran, la falla que llega y la ruta equivocada */
+  _sonidos() {
+    const P = this.puesto;
+    if (P.faltas > this._faltas || P.fallasTotal > this._fallas) this.sonido?.tocar?.('warn');
+    else if (P.creditos > this._creditos) this.sonido?.tocar?.('coin');
+    this._faltas = P.faltas; this._fallas = P.fallasTotal; this._creditos = P.creditos;
+  }
+  /* dtReal: segundos de verdad del cuadro; con la pausa del juego, el turno no corre */
+  cuadro(dtReal, { pausado = false } = {}) {
+    if (!this.activo) return;
+    const dt = pausado ? 0 : Math.min(dtReal, 0.25);
+    if (this.confirmarSalida > 0 && (this.confirmarSalida -= dt) <= 0) { this.confirmarSalida = 0; this.panel.pedir(this._vista()); }
+    this.puesto.paso(dt);
+    this._sonidos();
+    if (this.puesto.terminado) { this._cerrar(this.puesto.resultado); return; }
+    if (dt > 0) this.panel.pedir(this._vista());
+    this.panel.cuadro(Math.min(dtReal, 0.25));
+  }
+  terminar(motivo = 'salir') { if (!this.activo) return null; const r = this.puesto.terminar(motivo); this._cerrar(r); return r; }
+  _cerrar(r) {
+    if (!this.activo) return;
+    this.activo = false; this.panel.cerrar(); this._borrarPlazo?.(); this._borrarPlazo = null;
+    if (r && r.motivo !== 'salir') {
+      /* el turno entero cuenta para el récord; el relevo (tres rutas equivocadas) cuenta el turno y lo ganado, no el récord */
+      const R = this.registro; R.turnos++; R.despachos += r.despachos; R.faltas += r.faltas;
+      if (r.cumplio) R.cumplidos++;
+      r.record = r.motivo === 'fin' && r.puntualidad > R.mejor; if (r.record) R.mejor = r.puntualidad; r.mejor = R.mejor;
+      this.guardado.creditos = (this.guardado.creditos || 0) + r.creditos;
+    }
+    this.resultado = r; this.alGuardar?.();
+    const cb = this.alTerminar; if (cb) cb(r);
+  }
+  estado() {
+    if (!this.activo) return { activo: false, turnos: this.registro.turnos, mejor: this.registro.mejor, resultado: this.resultado || null };
+    const P = this.puesto, e = P.estado();
+    return { activo: true, hora: e.hora, reloj: Math.round(P.reloj), puntualidad: e.puntualidad, creditos: e.creditos, pausado: P.pausado,
+      despachos: P.despachos, llegadas: P.llegadas, faltas: P.faltas, fallas: P.fallasTotal, fallasAtendidas: P.fallasAtendidas, ordenes: P.ordenes,
+      linea: this.linea, pintadas: this.panel.pintadas, agujas: e.agujas, trenes: e.trenes, avisos: P.avisos(), sugerencia: P.sugerencia(),
+      inicio: hhmm(PUESTO.inicio), fin: hhmm(PUESTO.fin) };
   }
 }
