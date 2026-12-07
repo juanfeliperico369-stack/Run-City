@@ -244,8 +244,11 @@ function geometriaArq(A) {
 }
 
 export class MundoOrbe {
-  constructor({ escena, zonas, base = '../mundo/orbe/ciudad/', radio = 820, piezas = null, arteBarrios = null, tipologias = null } = {}) {
+  constructor({ escena, zonas, base = '../mundo/orbe/ciudad/', radio = 820, piezas = null, arteBarrios = null, tipologias = null, semaforos = null } = {}) {
     Object.assign(this, { escena, zonas, base, radio });
+    /* 7‑dic: los cruces con semáforo que el craqueo no trae (el valle), de herramientas/semaforos-valle.mjs. Se marcan «semaforo» al
+       cargar cada sector, antes de que nadie los lea: el poste, la cebra, las luces y los carros salen solos, como en Orbe */
+    this.urlSemaforos = semaforos; this.semaforosExtra = null;
     /* los colores de fachada y de techo de cada barrio del valle (G‑4 del #49: arte-barrios-valle.json, por el nombre del
        barrio). Solo pintan los edificios: el cielo, la luz y la niebla siguen siendo los del valle */
     this.arteBarrios = arteBarrios; this.tipologias = tipologias;
@@ -310,6 +313,7 @@ export class MundoOrbe {
     this.barrios = this.indice.barrios || [];
     this.idx = indexarSectores(this.indice, this.indice.tamano_m || ANCHO_SECTOR);   // los sectores del índice, sin suponer 6 × 4 (Orbe II)
     this.denso = this.indice.tipo === 'valle';                 // la ciudad real del valle (F3): menos detalle por edificio
+    if (this.urlSemaforos) { try { const rs = await fetch(this.base + this.urlSemaforos); if (rs.ok) this.semaforosExtra = new Map(Object.entries((await rs.json()).sectores || {}).map(([k, L]) => [k, new Set(L)])); } catch { this.semaforosExtra = null; } }
     if (this.denso) { try { const rr = await fetch(this.base + 'rieles.json'); this.rieles = rr.ok ? prepararRieles(await rr.json()) : null; } catch { this.rieles = null; } }
     /* los cables (2‑dic, herramientas/cables-valle.mjs): las líneas con sus apoyos y las cotas ya calculadas */
     if (this.denso) { try { const rc = await fetch(this.base + 'cables.json'), cj = rc.ok ? await rc.json() : null; this.cables = cj?.lineas || null; this.despejes = new Set(cj?.despejes || []); } catch { this.cables = null; } }
@@ -771,7 +775,7 @@ export class MundoOrbe {
     this._promesas = this._promesas || {};
     this.pendientes.add(id);
     const url=this.idx.porId.get(id)?.url; if (!url) {this.pendientes.delete(id);return Promise.reject(Error('Sector desconocido: '+id));}
-    return (this._promesas[id] = fetch(this.base + url).then(r => {if(!r.ok)throw Error('Sector '+id+': '+r.status);return r.json();}).then(s => {s=decodificar(s);if(s.id!==id||!Array.isArray(s.nodos)||!Array.isArray(s.tramos))throw Error('Sector inválido: '+id); this.datos.set(id,s); this.revisionDatos++; for(const n of s.nodos)this.nodos.set(n.id,n); this._reintentos.delete(id);return s;}).finally(()=>{this.pendientes.delete(id);delete this._promesas[id];}));
+    return (this._promesas[id] = fetch(this.base + url).then(r => {if(!r.ok)throw Error('Sector '+id+': '+r.status);return r.json();}).then(s => {s=decodificar(s);if(s.id!==id||!Array.isArray(s.nodos)||!Array.isArray(s.tramos))throw Error('Sector inválido: '+id); const sem=this.semaforosExtra?.get(id); if(sem)for(const n of s.nodos)if(sem.has(n.id))n.cruce='semaforo'; this.datos.set(id,s); this.revisionDatos++; for(const n of s.nodos)this.nodos.set(n.id,n); this._reintentos.delete(id);return s;}).finally(()=>{this.pendientes.delete(id);delete this._promesas[id];}));
   }
   _liberar(id) {
     const g = this.sectores.get(id); if (!g) return;

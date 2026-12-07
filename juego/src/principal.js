@@ -38,7 +38,7 @@ import { EnCiclaArcade, MODOS_ARCADE, MEDALLA, PRESTAMO, TECNICO, BALANCE } from
 import { SalaEncicla, PuestoMetro, OficioEncicla, OFICIOS_PANEL, ROMPECABEZAS } from './modos/oficios.js';
 import { PUESTO } from './modos/puesto-control.js';
 import { SALA, hhmm } from './modos/sala-control.js';
-import { TraficoPrincipal } from './trafico-principal.js';
+import { TraficoPrincipal, usarCicloCruce } from './trafico-principal.js';
 import { UtileriaMundo } from './utileria.js';
 import { informePrueba, posicionEnIndice } from './diagnostico.js';
 import { Vegetacion } from './vegetacion.js';
@@ -68,7 +68,7 @@ const C = '../contenido/run-city/';
    un mundo, se dice: no se cambia de mundo ni de guardado sin aviso. */
 const MUNDOS = {
   'orbe-ii': { base: '../mundo/orbe/expansion-v2/ciudad/', nombre: 'la República Insular de Orbe' },
-  valle: { base: '../mundo/valle/ciudad/', nombre: 'el Valle de Aburrá', campoPos: 'posValle', radio: [340, 440] },
+  valle: { base: '../mundo/valle/ciudad/', nombre: 'el Valle de Aburrá', campoPos: 'posValle', radio: [340, 440], semaforos: 'semaforos.json' },
   guatape: { base: '../mundo/guatape/ciudad/', nombre: 'Guatapé y la Piedra del Peñol', campoPos: 'posGuatape', radio: [520, 620] }
 };
 /* el índice que elegirMundo ya bajó y revisó: el mundo lo usa sin volver a bajarlo (2‑dic: en el valle son 464 KB) */
@@ -92,6 +92,7 @@ async function elegirMundo(edCfg = null) {
 
 async function iniciar() {
   const edCfg = detectarEdicion();
+  usarCicloCruce(edCfg?.id || 'run-city');   // 7‑dic: cada juego con el ciclo de sus semáforos (trafico-principal.js)
   const mundoId = await elegirMundo(edCfg);
   const hud = new Hud({});
   hud.carga(edCfg ? 'Cargando ' + edCfg.nombre + '…' : 'Cargando el motor…', 0.05);
@@ -161,7 +162,7 @@ async function iniciar() {
       { id: 'skatepark_4sur', modelo: 'skatepark_4sur', nombre: 'Skatepark de la 4 Sur', sector: 'V53_85', centro: [13320, 21390], frente: [0, -1], ancho: 38, fondo: 28 }
     ]
   } : piezasValle;
-  const mundo = new MundoOrbe({ escena, zonas, base: mundoId ? MUNDOS[mundoId].base : '../mundo/orbe/ciudad/', radio: radioMundo, piezas: piezasActivas, arteBarrios, tipologias });
+  const mundo = new MundoOrbe({ escena, zonas, base: mundoId ? MUNDOS[mundoId].base : '../mundo/orbe/ciudad/', radio: radioMundo, piezas: piezasActivas, arteBarrios, tipologias, semaforos: mundoId ? MUNDOS[mundoId].semaforos || null : null });
   /* el detalle lejano según la calidad: el decorado hasta 140 m del sector en media y 70 en baja (en alta, todo), y la sombra solo de los sectores a menos de su alcance */
   mundo.decoradoHasta = calidad === 'alta' ? Infinity : calidad === 'media' ? 140 : 70; mundo.sombraHasta = lado + 60;
   mundo.detalleExtra = calidad === 'alta' ? 200 : calidad === 'media' ? 120 : 60;   /* el detalle de fachadas y el decorado se arman hasta ahí */
