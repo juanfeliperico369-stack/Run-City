@@ -3,6 +3,11 @@
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
 
+
+## 7-dic-2026 · Reservar la huella del estadio — Eón
+- Se evita generar árboles, bancas y otras piezas del parque dentro de la huella del estadio abierto, con un margen de 3 m, incluso en sectores vecinos. No cambia las físicas ni elimina mobiliario ya dibujado por otras capas.
+- Pasan las pruebas rápidas, sintaxis e importaciones y la geometría de la huella real y girada. La comprobación visual del estadio y las pruebas restantes quedan documentadas en el PR. — Eón
+
 ## 7-dic-2026 · Integración del relevo — Eón
 - Base Claude B 576ed66a: integrados en rama de trabajo #130, #151, #152, #154, #157 y #156, preservando sus aportes. Pruebas rápidas sin navegador en verde.
 - #153 produce conflictos en guardado, oficios, principal y pruebas; se abortó su unión. #155 sigue pendiente por duplicidad con Claude B. No se ha probado integración en navegador ni se ha unido a main. — Eón

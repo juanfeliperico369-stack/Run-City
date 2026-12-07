@@ -18,6 +18,7 @@ import { armarEdificio } from '../../comun/modelos/arquitectura.js';
 import { indexarSectores } from './indice-sectores.js';
 import { decodificar, normalizarIndice } from '../../comun/sector-formato.js';   // el valle en formato 2 (2‑dic)
 import { RegistroSectorial, dependenciasDirectas, nodosDisponibles } from './registro-sectorial.js';
+import { dentroEstadio } from './huellas-estadios.js';
 
 const Zs = z => -z;
 /* el valle con la cara de Medellín (pedido del autor del 1‑dic): el ladrillo a la vista manda (casas de ladera, torres de El
@@ -1370,11 +1371,13 @@ export class MundoOrbe {
         this.lucesSemaforo.set(Math.round(x) + ',' + Math.round(zs), [x, this.superficie(x, zs, 0).h, zs, Math.atan2(dx, dz) + Math.PI, s.id, n.posicion]); this.revisionSemaforos++;
       }
     }
+    /* Incluye piezas de sectores vecinos: una cancha puede cruzar el límite del sector. */
+    const estadios = (this.piezasValle?.piezas || []).filter(p => p.modelo === 'estadio_abierto');
     /* parques y plazas: árboles, bancas y la fuente */
     for (const h of s.hitos) if (h.tipo === 'parque' && h.id !== 'playa' && h.id !== 'plaza_rotativa' && !/luces/i.test(h.id)) {
       const pol = h.poligono, xs = pol.map(p => p[0]), zs2 = pol.map(p => p[1]), zona = this.zonaEn(h.posicion[0], h.posicion[1]);
       for (let x = Math.min(...xs) + 6; x < Math.max(...xs) - 4; x += 13) for (let z = Math.min(...zs2) + 6; z < Math.max(...zs2) - 4; z += 13) {
-        const px = x + (r() - 0.5) * 6, pz = z + (r() - 0.5) * 6; if (!dentro([px, pz], pol) || !libreDeVias(px, pz, 1) || this.agua(px, pz)) continue;
+        const px = x + (r() - 0.5) * 6, pz = z + (r() - 0.5) * 6; if (!dentro([px, pz], pol) || !libreDeVias(px, pz, 1) || this.agua(px, pz) || dentroEstadio(px, pz, estadios, 3)) continue;
         const k = r(); poner(k < 0.62 ? (zona.id === 'zona_08' ? 'palmera' : 'arbol') : k < 0.8 ? 'banca' : k < 0.9 ? 'flores' : 'arbusto', px, pz, r() * 6.28, zona);
       }
       if (h.id === 'plaza_rotativa' || h.id === 'mercado_pulgas') poner('fuente', h.posicion[0], h.posicion[1], 0, zona);
