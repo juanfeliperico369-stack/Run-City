@@ -99,6 +99,18 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - Capturas reales en Chromium de todas las pantallas y de `privacidad-encicla.html` y `privacidad-metro.html` en modo claro y oscuro (`0` errores, `scrollWidth === clientWidth`, pie `44 px`).
   - En verde: `pruebas/f7-privacidad-y-auditoria.mjs`, `pruebas/comentarios-tragados.mjs`, `pruebas/sintaxis-juego.mjs` y `herramientas/traer-motor.mjs --comprobar`.
 - **Qué falta:** revisión e integración por Claude A; tras unir #131/#133/#135, aplicar los parches H‑1 a H‑6 en `hud.js`/`estilos.css` y copiar `privacidad-encicla.html` y `privacidad-metro.html` en `construir-orbe.mjs` junto a `privacidad.html`.
+## 6-dic-2026 · Run City (rama `ia/gemini/ronda-6dic-modelos-fidelidad-valle`) · Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual): 4 modelos 3D de fidelidad del Valle (§ 5)
+- **Qué cambió:**
+  - En `comun/modelos/hitos.js` se agregaron 4 entradas aditivas al final de `HITOS` (sin modificar ninguna clave F3/F4 existente ni logos de terceros), respondiendo al inventario de `docs/RONDA-6DIC-NOCHE.md` § 5:
+    1. `HITOS.mirador_cerro` (1044 tris · 17,6 × 19,6 × 4,8 m): terraza octagonal en piedra, baranda perimetral continua en acero/madera, balcón panorámico hacia `−Z` con mesa de orientación y binoculares, pérgola sombreada con 2 bancas y 2 faroles (para los 7 cerros tutelares).
+    2. `HITOS.campus_universidad` (732 tris · 50,0 × 36,2 × 13,1 m): pabellón universitario público en ladrillo a la vista y concreto, puente académico central con claraboyas en diente de sierra, pórtico sombreado, jardineras y 6 cicloparqueaderos (sin logos).
+    3. `HITOS.coliseo_deportivo` (1276 tris · 67,0 × 56,2 × 20,5 m): coliseo cubierto multi-deportivo con cubierta parabólica abovedada, costillas estructurales tangentes, contrafuertes perimetrales, vestíbulo acristalado y 4 mástiles nocturnos (sin logos).
+    4. `HITOS.estacion_metro_arco` (1780 tris · 34,0 × 77,8 × 16,7 m): estación elevada de El Transporte Público respetando la convención de ejes de `estacion_transporte` (andén largo a lo largo de `Z`), con cubierta curva abovedada, 5 costillas tangentes, franja táctil amarilla, mezanine central y 2 módulos simétricos de escaleras laterales cubiertas hasta nivel de calle (`minY = 0,00`).
+  - Se creó la prueba honesta `pruebas/hitos-fidelidad-valle.mjs` (geometría Three.js, vértices/normales finitos, `minY >= -0,05`, presupuesto móvil y convención de ejes con `estacion_transporte`).
+- **Qué se probó:**
+  - Inspección visual real en Chromium WebGL (Three.js) con capturas **de cerca** y **de lejos** de los 4 modelos (0 errores); en la primera pasada se detectaron y corrigieron: ménsula inferior de `mirador_cerro` (`minY = 0,00`), pasamanos continuo perimetral, normales exteriores (`+Y`) en las bóvedas y ángulo tangente de las costillas en `coliseo_deportivo` y `estacion_metro_arco`.
+  - En verde: `pruebas/hitos-fidelidad-valle.mjs`, `pruebas/valle-arte-f3.mjs`, `juego/pruebas/todo.mjs --sin-navegador`, `pruebas/comentarios-tragados.mjs`, `pruebas/sintaxis-juego.mjs` y `herramientas/traer-motor.mjs --comprobar`.
+- **Qué falta:** revisión e integración por Claude A cuando Codex entregue `mundo/valle/fidelidad/` para conectar estas 4 piezas en la tubería del valle (sin tocar `juego/src/mundo.js` desde esta rama para respetar la exclusión F6.0).
 
 ## 6-dic-2026 · Run City 0.29.0 «Al toque» · Claude A: el GPS común del motor 5.7.0 (F6.0, lo común sube al motor)
 - **El autor:** «continúa». Seguir desarrollando los juegos y los motores. La F6.0 de Turno Cero pide subir al motor lo común de Run City, por piezas y cada una con Run City en verde (`docs/F6-TURNO-CERO.md` § 4.1 y § 9). La primera pieza es el GPS.
