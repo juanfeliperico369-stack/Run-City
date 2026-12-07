@@ -41,7 +41,7 @@ const reloj = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStar
 export const nombreEstacion = n => String(n || '').replace(/^Estación Las Bicis · /, '').replace(/^Estación /, '');
 export function estacionesBicis(piezas) {
   return (piezas || []).filter(p => p.modelo === 'estacion_bicis' && Array.isArray(p.centro))
-    .map(p => ({ id: p.id, nombre: nombreEstacion(p.nombre), p: p.centro, zona: p.zona || null, municipio: p.municipio || '' }));
+    .map(p => ({ id: p.id, nombre: nombreEstacion(p.nombre), p: p.centro, zona: p.zona || null, municipio: p.municipio || '', demanda: p.demanda || 'mix', tipo: p.tipo || 'manual' }));
 }
 export function cercana(estaciones, p, evitar = null) {
   let m = null, d = Infinity;

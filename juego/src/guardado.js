@@ -34,7 +34,9 @@ export const BASE = Object.freeze({
       /* los modos arcade de EnCicla (modos/encicla-arcade.js): los récords de cada uno, y lo abierto en el Apoyo */
       prestamo: { turnos: 0, mejor: 0, renovaciones: 0, amonestaciones: 0, suspensiones: 0 },
       palmas: { bajadas: 0, mejores: { alto: 0, mirador: 0, curvas: 0, poblado: 0 }, medallas: { alto: '', mirador: '', curvas: '', poblado: '' } },
-      apoyo: { turnos: 0, temporadas: 0, abiertas: [], zonas: [] } } },
+      apoyo: { turnos: 0, temporadas: 0, abiertas: [], zonas: [] },
+      /* 7‑dic: la Sala de Control de EnCicla (modos/oficios.js): los turnos, el mejor servicio (%), los días con la meta y lo hecho */
+      monitoreo: { turnos: 0, mejor: 0, cumplidos: 0, movidas: 0, reparadas: 0 } } },
   album: []   // 6‑dic: las vistas del valle ya contempladas (modos/perspectivas.js), en cualquier juego
 });
 function mezclar(base, dato) {
