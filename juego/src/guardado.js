@@ -49,7 +49,20 @@ export const BASE = Object.freeze({
          llenos) y el Anfitrión (personas atendidas y las que se fueron enojadas) */
       mecanico: { turnos: 0, mejor: 0, cumplidos: 0, reparadas: 0, perfectas: 0 },
       bodega: { turnos: 0, mejor: 0, cumplidos: 0, clasificadas: 0, camiones: 0 },
-      anfitrion: { turnos: 0, mejor: 0, cumplidos: 0, atendidos: 0, enojados: 0 } } },
+      anfitrion: { turnos: 0, mejor: 0, cumplidos: 0, atendidos: 0, enojados: 0 },
+      /* 7‑dic: los rompecabezas de los juegos originales (modos/rompecabezas.js, ROMPECABEZAS de modos/oficios.js): los turnos, el
+         mejor (❦ en EnCicla, ◈ en El Metro), los turnos con la meta principal y lo hecho. EnCicla: el Circuito LED, el Tótem
+         Óptico, Moravia, el Semaforero, el Despacho, la Línea A y el Roguelite; El Metro: el Metroplús, el Reparto y el cable */
+      circuito: { turnos: 0, mejor: 0, cumplidos: 0, resueltos: 0 },
+      laser: { turnos: 0, mejor: 0, cumplidos: 0, resueltos: 0 },
+      moravia: { turnos: 0, mejor: 0, cumplidos: 0, resueltos: 0 },
+      semaforero: { turnos: 0, mejor: 0, cumplidos: 0, vehiculos: 0, choques: 0 },
+      despacho: { turnos: 0, mejor: 0, cumplidos: 0, entregas: 0 },
+      lineaA: { turnos: 0, mejor: 0, cumplidos: 0, trenes: 0 },
+      roguelite: { turnos: 0, mejor: 0, cumplidos: 0, rondas: 0 },
+      metroplus: { turnos: 0, mejor: 0, cumplidos: 0, buses: 0, choques: 0 },
+      reparto: { turnos: 0, mejor: 0, cumplidos: 0, trenes: 0 },
+      cable: { turnos: 0, mejor: 0, cumplidos: 0, resueltos: 0 } } },
   album: []   // 6‑dic: las vistas del valle ya contempladas (modos/perspectivas.js), en cualquier juego
 });
 function mezclar(base, dato) {

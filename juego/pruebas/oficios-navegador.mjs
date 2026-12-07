@@ -3,7 +3,7 @@
    sobre el panel de Antigravity. Prueba honesta, 412 × 860 táctil, que espera por el estado del juego y no por tiempo. Con
    ?oficio_s=30 el turno dura 30 s de verdad: corre igual, solo que más corto (los turnos enteros los prueban sin navegador
    taller-mecanico.mjs, bodega.mjs y anfitrion.mjs).
-   1. La portada cuenta los nueve modos de «Arcade», y el menú trae una fila por oficio con su récord.
+   1. La portada cuenta los dieciséis modos de «Arcade», y el menú trae una fila por oficio con su récord.
    2. Por cada oficio, desde «Arcade»:
       - la ficha con lo que se hace y las tres metas, y «▶ Empezar el turno»;
       - el panel cubre el valle: el estilo cargado, botones de 44 px o más, nada recortado ni de lado, el valle inerte detrás y
@@ -105,7 +105,7 @@ try {
 
   /* ---- 1. la portada y el menú ---- */
   const unSolo = async () => assert.equal(await p.evaluate(() => document.querySelectorAll('#oficio').length), 1, 'un solo #oficio en la página');
-  assert.match(await p.locator('#p-arcade').textContent(), /Sala de Control y 6 más/, 'la portada cuenta los nueve modos de «Arcade»');
+  assert.match(await p.locator('#p-arcade').textContent(), /Sala de Control y 13 más/, 'la portada cuenta los dieciséis modos de «Arcade» (con los siete rompecabezas del original)');
   await p.locator('#p-arcade').tap();
   await p.waitForSelector('#panel [data-oficio-panel]', { timeout: 20000 });
   const filas = await p.evaluate(() => [...document.querySelectorAll('#panel [data-oficio-panel]')].map(b => ({ id: b.dataset.oficioPanel, texto: b.textContent, alto: b.getBoundingClientRect().height })));
@@ -114,7 +114,7 @@ try {
   await foto(p, '1-menu');
   await p.locator('#panel-cerrar').tap();
   await p.waitForFunction(() => document.getElementById('panel').hidden, null, { timeout: 10000 });
-  console.log('✓ la portada cuenta los nueve modos de «Arcade», y el menú trae el Mecánico, la Bodega y el Anfitrión');
+  console.log('✓ la portada cuenta los dieciséis modos de «Arcade», y el menú trae el Mecánico, la Bodega y el Anfitrión');
 
   /* ---- 3 (primero). En el taller, «✕» dos veces deja el turno sin récord ---- */
   {

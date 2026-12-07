@@ -11,7 +11,9 @@
    - El turno corre con el reloj real del juego: la pausa del juego lo detiene, y el panel tiene su propia pausa.
    - El panel de Gemini se vuelve a pintar entero (innerHTML). Por eso aquí se pinta 4 veces por segundo y nunca con el dedo
      abajo (si no, el botón que se toca desaparece antes del clic), y se conservan el desplazamiento de cada lista y el foco.
-   - Salir a mitad pide confirmar (✕ dos veces) y no cuenta para el récord. */
+   - Salir a mitad pide confirmar (✕ dos veces) y no cuenta para el récord.
+   - Los rompecabezas de los juegos originales (ROMPECABEZAS, 7‑dic): los de EnCicla en «Arcade» y los de El Metro en su propio
+     «Arcade», con la lógica de modos/rompecabezas.js y el panel de modos/panel-rompecabezas.js. Son fichas de OficioEncicla. */
 import { montarMonitoreoEncicla } from '../../../comun/ui/monitoreo-encicla.js';
 import { montarPuestoControlMetro } from '../../../comun/ui/puesto-control-metro.js';
 import { SalaControl, SALA, hhmm, efectoNovedad } from './sala-control.js';
@@ -24,6 +26,8 @@ import { TallerMecanico, MECANICO } from './taller-mecanico.js';
 import { Bodega, BODEGA } from './bodega.js';
 import { Anfitrion, ANFITRION } from './anfitrion.js';
 import { factorPlazo, alCambiarPlazo } from '../tiempo.js';
+import { TurnoRompecabezas, MODOS_ROMPECABEZAS } from './rompecabezas.js';
+import { montarRompecabezas } from './panel-rompecabezas.js';
 
 const ESTILO = `
 .oficio { position: fixed; inset: 0; z-index: 5; display: flex; background: #0b1712;
@@ -68,7 +72,8 @@ export class PanelOficio {
     this.el.addEventListener('keydown', e => { if (!e.repeat && this.alTecla?.(e)) { e.preventDefault(); e.stopPropagation(); } });
   }
   /* montar(contenedor, { estadoInicial, alAccion }) → { actualizar(parcial), destruir() }: el contrato de los paneles de comun/ui */
-  abrir({ etiqueta = 'Oficio', css = [], montar, estado, alAccion, alTecla = null }) {
+  /* foco: dónde empieza el teclado (por defecto, el primer botón; en los rompecabezas, el tablero) */
+  abrir({ etiqueta = 'Oficio', css = [], montar, estado, alAccion, alTecla = null, foco = null }) {
     this._preparar(css);
     this.el.setAttribute('aria-label', etiqueta); this.alTecla = alTecla;
     this.el.hidden = false; this.activo = true; this.pendiente = null; this.t = 0; this.abajo = false; this.gracia = 0;
@@ -79,7 +84,7 @@ export class PanelOficio {
     this._inertes = [];
     for (const el of this.doc.body.children) if (el !== this.el && !['panel', 'carga', 'viaje'].includes(el.id) && !['SCRIPT', 'STYLE', 'LINK'].includes(el.tagName) && !el.inert) { el.inert = true; this._inertes.push(el); }
     /* el foco entra al panel (teclado y lectores de pantalla): el primer botón de la barra */
-    try { this.cuerpo.querySelector('button')?.focus({ preventScroll: true }); } catch (e) { /* sin foco no pasa nada */ }
+    try { ((foco && this.cuerpo.querySelector(foco)) || this.cuerpo.querySelector('button'))?.focus({ preventScroll: true }); } catch (e) { /* sin foco no pasa nada */ }
   }
   /* pide pintar: se junta con lo pendiente y sale en el próximo turno de pintada (o ya, si `ya`) */
   pedir(parcial, ya = false) { this.pendiente = { ...(this.pendiente || {}), ...parcial }; if (ya) this.t = this.cadaS; }
@@ -100,7 +105,8 @@ export class PanelOficio {
     const rollos = [...raiz.querySelectorAll('[class]')].filter(e => e.scrollTop > 0 || e.scrollLeft > 0).map(e => [e.className, e.scrollTop, e.scrollLeft]);
     this.ctrl.actualizar(p); this.pintadas++;
     for (const [c, top, izq] of rollos) { const e = raiz.getElementsByClassName(c.split(' ')[0])[0]; if (e) { e.scrollTop = top; e.scrollLeft = izq; } }
-    if (llave !== null) { const b = buscarFoco(raiz, llave); try { (b && !b.disabled ? b : raiz.querySelector('button'))?.focus({ preventScroll: true }); } catch (e) { /* nada */ } }
+    /* el foco se busca solo si se perdió: un panel que conserva sus nodos (el de los rompecabezas) lo deja donde estaba */
+    if (llave !== null && !raiz.contains(this.doc.activeElement)) { const b = buscarFoco(raiz, llave); try { (b && !b.disabled ? b : raiz.querySelector('button'))?.focus({ preventScroll: true }); } catch (e) { /* nada */ } }
   }
   cerrar() {
     if (!this.activo) return;
@@ -365,14 +371,45 @@ export const OFICIOS_PANEL = Object.freeze({
   })
 });
 
+/* 7‑dic · los rompecabezas de los juegos originales: una ficha por modo, sacada de MODOS_ROMPECABEZAS. Los de El Metro pagan en
+   créditos (◈) y los de EnCicla en hojas (❦). El teclado: flechas (o W A S D) para el cursor o la bola, Enter o espacio para
+   girar (sobre un botón, el botón), y 1 a 9 para los cruces, los desvíos, la calle y la avenida o la mejora */
+const FLECHAS = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3, KeyW: 0, KeyD: 1, KeyS: 2, KeyA: 3 };
+const teclasRompecabezas = e => {
+  if (e.code in FLECHAS) return { tipo: 'mover', d: FLECHAS[e.code] };
+  if ((e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'Space') && e.target?.tagName !== 'BUTTON') return { tipo: 'activar' };
+  const n = /^(?:Digit|Numpad)([1-9])$/.exec(e.code); return n ? { tipo: 'numero', n: Number(n[1]) - 1 } : null;
+};
+const SONIDOS_ROMPECABEZAS = { giro: 'click', semaforo: 'click', rueda: 'click', pausa: 'click', aguja: 'lane', impulso: 'power', resuelto: 'combo', etapa: 'combo',
+  paso: 'coin', entrega: 'coin', bus: 'coin', parada: 'coin', tren: 'deliver', choque: 'crash', error: 'dmiss', sinDestino: 'dmiss', trancon: 'warn', tiempo: 'warn', mejora: 'gift' };
+/* lo que cuenta el récord de cada uno en el menú: [campo del guardado, uno, varios, lo que trae un turno] */
+const RECORD_ROMPECABEZAS = {
+  circuito: ['resueltos', 'circuito cerrado', 'circuitos cerrados', '3 tótems por turno'], laser: ['resueltos', 'tótem energizado', 'tótems energizados', '3 tótems por turno'],
+  moravia: ['resueltos', 'jardín', 'jardines', '3 jardines por turno'], semaforero: ['vehiculos', 'vehículo', 'vehículos', '3 cruces por turno'],
+  despacho: ['entregas', 'entrega', 'entregas', '3 turnos de banda'], lineaA: ['trenes', 'tren despachado', 'trenes despachados', '3 tramos de la línea'],
+  roguelite: ['rondas', 'ronda superada', 'rondas superadas', '5 rondas con una vida'], metroplus: ['buses', 'bus del Metroplús', 'buses del Metroplús', '3 avenidas por turno'],
+  reparto: ['trenes', 'tren lleno', 'trenes llenos', '3 barrios por turno'], cable: ['resueltos', 'tramo en servicio', 'tramos en servicio', '3 tramos por turno']
+};
+export const ROMPECABEZAS = Object.freeze(Object.fromEntries(Object.entries(MODOS_ROMPECABEZAS).map(([id, M]) => {
+  const metro = M.edicion === 'metro', sim = metro ? '◈' : '❦', [campo, uno, varios, turno] = RECORD_ROMPECABEZAS[id] || ['turnos', 'turno', 'turnos', ''];
+  return [id, Object.freeze({
+    id, edicion: M.edicion, icono: M.icono, nombre: M.nombre, etiqueta: M.nombre + (metro ? ' · El Metro' : ' · EnCicla'), css: null, montar: montarRompecabezas, Clase: TurnoRompecabezas,
+    foco: '.rz-lienzo', moneda: metro ? 'creditos' : 'hojas', simbolo: sim, seguir: metro ? 'Seguir en el valle' : 'Seguir rodando',
+    registro0: M.registro0, sumar: M.sumar, opciones: () => ({ modo: id }), teclas: teclasRompecabezas, sonidos: SONIDOS_ROMPECABEZAS,
+    salir: 'Toca ✕ otra vez para dejar ' + M.lugar + '. Si sales ahora, no cuenta para el récord.', dejar: 'Dejaste ' + M.lugar,
+    menu: M.menu, intro: () => M.intro, primera: 'Primera vez en ' + M.lugar + '.', resumen: M.resumen, consejo: M.consejo,
+    record: R => R.turnos ? `Récord: ${R.mejor} ${sim} · ${R[campo] || 0} ${(R[campo] || 0) === 1 ? uno : varios}` : `${turno} · sin jugar todavía`
+  })];
+})));
+
 export class OficioEncicla {
   constructor(id, { hud = null, sonido = null, guardado, alGuardar = null, piezas = [], cargarJson = null, novedades = null, doc = globalThis.document } = {}) {
-    this.ficha = OFICIOS_PANEL[id]; if (!this.ficha) throw new Error('Oficio desconocido: ' + id);
+    this.ficha = OFICIOS_PANEL[id] || ROMPECABEZAS[id]; if (!this.ficha) throw new Error('Oficio desconocido: ' + id);
     this.id = id; this.hud = hud; this.sonido = sonido; this.guardado = guardado; this.alGuardar = alGuardar; this.cargarJson = cargarJson; this.novedades = novedades;
     this.estaciones = estacionesBicis(piezas);
     this.panel = new PanelOficio({ doc });
     this.juego = null; this.activo = false; this.confirmarSalida = 0; this.alTerminar = null; this.resultado = null;
-    this.css = new URL('../../../comun/ui/' + this.ficha.css, import.meta.url).href;
+    this.css = this.ficha.css ? new URL('../../../comun/ui/' + this.ficha.css, import.meta.url).href : null;   // el de los rompecabezas trae su estilo
   }
   get registro() {
     const M = this.guardado.edicionProg.modos;
@@ -396,12 +433,12 @@ export class OficioEncicla {
     if (factorPlazo() > 1) this.juego.escalar(factorPlazo());
     this._borrarPlazo = alCambiarPlazo(k => this.juego?.escalar(k));
     this.panel.abrir({
-      etiqueta: F.etiqueta, css: [this.css], montar: F.montar, estado: this._vista(), alAccion: ev => this.accion(ev),
+      etiqueta: F.etiqueta, css: this.css ? [this.css] : [], montar: F.montar, estado: this._vista(), alAccion: ev => this.accion(ev), foco: F.foco || null,
       alTecla: e => {
         if (e.key === 'Escape') { this.accion({ tipo: 'cerrar' }); return true; }
         if (e.ctrlKey || e.metaKey || e.altKey) return false;
         if (e.code === 'KeyP') { this.accion({ tipo: 'pausar' }); return true; }
-        const ev = F.teclas[e.code]; if (ev) { this.accion({ ...ev }); return true; }
+        const ev = typeof F.teclas === 'function' ? F.teclas(e) : F.teclas[e.code]; if (ev) { this.accion({ ...ev }); return true; }
         return false;
       }
     });
@@ -440,7 +477,7 @@ export class OficioEncicla {
       const R = this.registro; R.turnos++; this.ficha.sumar(R, r);
       if (r.cumplio) R.cumplidos++;
       r.record = r.hojas > R.mejor; if (r.record) R.mejor = r.hojas; r.mejor = R.mejor;
-      this.guardado.hojas = (this.guardado.hojas || 0) + r.hojas;
+      const mon = this.ficha.moneda || 'hojas'; this.guardado[mon] = (this.guardado[mon] || 0) + r.hojas;   // ◈ en El Metro
     }
     if (r) r.oficio = this.id;
     this.resultado = r; this.alGuardar?.();
@@ -448,8 +485,8 @@ export class OficioEncicla {
   }
   estado() {
     if (!this.activo) return { activo: false, turnos: this.registro.turnos, mejor: this.registro.mejor, resultado: this.resultado || null };
-    const J = this.juego;
+    const J = this.juego, { ver, ...vista } = J.vista();   // `ver` (el turno vivo del lienzo) no sale del juego
     return { activo: true, oficio: this.id, reloj: Math.round(J.reloj * 10) / 10, hojas: J.hojas, pausado: J.pausado, racha: J.racha,
-      pintadas: this.panel.pintadas, metas: J.metas().map(m => ({ ok: m.ok, valor: m.valor })), vista: J.vista() };
+      pintadas: this.panel.pintadas, metas: J.metas().map(m => ({ ok: m.ok, valor: m.valor })), vista, tablero: J.tablero?.() ?? null };
   }
 }

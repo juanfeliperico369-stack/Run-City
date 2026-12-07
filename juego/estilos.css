@@ -401,6 +401,9 @@ body.maquinista #mision, body.maquinista #b-gps, body.maquinista #b-auto, body.m
 #panel .arcade-modo b { font-size: 16px; }
 #panel .arcade-modo small { display: block; line-height: 1.3; }
 #panel .arcade-modo .ar-rec { color: var(--primario); font-weight: 700; font-variant-numeric: tabular-nums; }
+/* 7‑dic: los grupos del menú de «Arcade» (en el valle, los oficios y los rompecabezas de los juegos originales) */
+#panel .ar-grupo { margin: 16px 2px 6px; padding-bottom: 3px; border-bottom: 2px solid currentColor; font-size: 13px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; }
+#panel .ar-grupo:first-of-type { margin-top: 8px; }
 #panel .ar-tramos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0 0 8px; }
 #panel .ar-tramos button { min-height: 48px; padding: 0 4px; font-variant-numeric: tabular-nums; }
 #panel .ar-botones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }

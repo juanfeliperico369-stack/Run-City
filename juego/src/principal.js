@@ -35,7 +35,7 @@ import { ValleLejano } from './valle-lejano.js';
 import { Perspectivas } from './modos/perspectivas.js';
 import { Maquinista } from './modos/maquinista.js';
 import { EnCiclaArcade, MODOS_ARCADE, MEDALLA, PRESTAMO, TECNICO, BALANCE } from './modos/encicla-arcade.js';
-import { SalaEncicla, PuestoMetro, OficioEncicla, OFICIOS_PANEL } from './modos/oficios.js';
+import { SalaEncicla, PuestoMetro, OficioEncicla, OFICIOS_PANEL, ROMPECABEZAS } from './modos/oficios.js';
 import { PUESTO } from './modos/puesto-control.js';
 import { SALA, hhmm } from './modos/sala-control.js';
 import { TraficoPrincipal } from './trafico-principal.js';
@@ -459,10 +459,16 @@ async function iniciar() {
   const sala = arcade ? new SalaEncicla({ hud, sonido, guardado, alGuardar: () => G.guardar(guardado), piezas: piezasValle?.piezas || [], cargarJson: json }) : null;
   /* El Metro · el Puesto de Control (7‑dic, el «Despacho» y «Un día de operación» del original): el turno de la mañana en un panel */
   const puesto = maquinista ? new PuestoMetro({ hud, sonido, guardado, alGuardar: () => G.guardar(guardado) }) : null;
-  /* EnCicla · los oficios de turno corto (7‑dic): el Mecánico, la Bodega y el Anfitrión, en los paneles de Antigravity */
-  const oficios = arcade ? Object.fromEntries(Object.keys(OFICIOS_PANEL).map(id => [id, new OficioEncicla(id, { hud, sonido, guardado, alGuardar: () => G.guardar(guardado), piezas: piezasValle?.piezas || [], cargarJson: json })])) : {};
+  /* EnCicla · los oficios de turno corto (7‑dic): el Mecánico, la Bodega y el Anfitrión, en los paneles de Antigravity; y los
+     rompecabezas del EnCicla original (el Circuito LED, el Tótem Óptico, Moravia, el Semaforero, el Despacho, la Línea A y el
+     Roguelite). El Metro · los retos de su «Arcade» original: los Semáforos del Metroplús, el Reparto y Arma el cable. Los
+     rompecabezas son de modos/rompecabezas.js; los de El Metro pagan en créditos y no tienen la novedad del día de EnCicla */
+  const rompecabezasDe = ed => Object.keys(ROMPECABEZAS).filter(id => ROMPECABEZAS[id].edicion === ed);
+  const idsOficios = arcade ? [...Object.keys(OFICIOS_PANEL), ...rompecabezasDe('encicla')] : maquinista ? rompecabezasDe('metro') : [];
+  const oficios = Object.fromEntries(idsOficios.map(id => [id, new OficioEncicla(id, { hud, sonido, guardado, alGuardar: () => G.guardar(guardado), piezas: piezasValle?.piezas || [], cargarJson: json, ...(arcade ? {} : { novedades: [] }) })]));
   const oficioActivo = () => Object.values(oficios).find(o => o.activo) || null;
-  /* un oficio en panel (la Sala, el Puesto, el Mecánico, la Bodega o el Anfitrión) cubre el valle: el mundo no se mueve ni se dibuja */
+  /* un oficio en panel (la Sala, el Puesto, el Mecánico, la Bodega, el Anfitrión o un rompecabezas) cubre el valle: el mundo no se
+     mueve ni se dibuja */
   const enOficio = () => !!(sala?.activo || puesto?.activo || oficioActivo());
   gps.bloqueado=()=>enPortada||postal||bolsillo||carrera.activa||racha.activa||!!arcade?.activo||enOficio()||pausado;
   const aplicarFiltroPostal = id => {
@@ -514,10 +520,11 @@ async function iniciar() {
     } else if (puesto?.activo) {   /* dejar el turno del Puesto a mitad: tampoco cuenta */
       const b = document.createElement('button'); b.id = 'z-puesto-fin'; b.className = 'b48'; b.textContent = '✕ Dejar el turno del Puesto (no cuenta el récord)'; c.querySelector('.lista').append(b);
       b.onclick = () => { hud.alCerrarPanel = null; hud.cerrarPanel(); pausar(false); puesto.terminar('salir'); };
-    } else if (arcade && !carrera.activa && !racha.activa && !paseo.activo) { const b = document.createElement('button'); b.id = 'z-arcade'; b.className = 'b48'; b.textContent = '🚲 Arcade · Préstamo, Palmas, Técnico, Balance, Sala…'; c.querySelector('.lista').append(b); b.onclick = () => { hud.alCerrarPanel = null; abrirArcade(() => pausar(false)); }; }
+    } else if (arcade && !carrera.activa && !racha.activa && !paseo.activo) { const b = document.createElement('button'); b.id = 'z-arcade'; b.className = 'b48'; b.textContent = '🚲 Arcade · Préstamo, Palmas, oficios y rompecabezas'; c.querySelector('.lista').append(b); b.onclick = () => { hud.alCerrarPanel = null; abrirArcade(() => pausar(false)); }; }
     if (!carrera.activa && !racha.activa && !paseo.activo && !arcade?.activo && !enOficio()) {
       if (maquinista) { const b = document.createElement('button'); b.id = 'z-maquinista'; b.className = 'b48'; b.textContent = '🎛 Maquinista · conducir el Metro'; c.querySelector('.lista').append(b); b.onclick = () => { hud.alCerrarPanel = null; hud.cerrarPanel(); iniciarMaquinista(); }; }
       if (puesto) { const b = document.createElement('button'); b.id = 'z-puesto'; b.className = 'b48'; b.textContent = '🚦 Puesto de Control · agujas y despacho'; c.querySelector('.lista').append(b); b.onclick = () => { hud.alCerrarPanel = null; abrirPuesto(() => pausar(false)); }; }
+      if (!arcade && Object.keys(oficios).length) { const b = document.createElement('button'); b.id = 'z-arcade-metro'; b.className = 'b48'; b.textContent = '🚇 Arcade · Metroplús, reparto y cable'; c.querySelector('.lista').append(b); b.onclick = () => { hud.alCerrarPanel = null; abrirArcadeMetro(() => pausar(false)); }; }
       if (perspectivas) { const b = document.createElement('button'); b.id = 'z-contemplar'; b.className = 'b48'; b.textContent = '🏔 Contemplar el valle'; c.querySelector('.lista').append(b); b.onclick = () => { hud.alCerrarPanel = null; hud.cerrarPanel(); contemplar(); }; }
     }
     if (!edicion && !carrera.activa && !racha.activa && !paseo.activo) {
@@ -785,6 +792,8 @@ async function iniciar() {
     };
     return true;
   };
+  /* la fila de un oficio en panel o de un rompecabezas en el menú de «Arcade», con su récord */
+  const filaOficio = (o, atributo) => `<button class="b48 viaje arcade-modo" ${atributo}="${o.id}"><b>${o.ficha.icono} ${o.ficha.nombre}</b><small>${o.ficha.menu}</small><small class="ar-rec">${o.ficha.record(o.registro)}</small></button>`;
   /* EnCicla · los modos arcade (6‑dic, noche, modos/encicla-arcade.js). El panel para elegir, desde la portada o la pausa, con el
      récord de cada uno. La bajada se juega por tramos, y cada tramo se puede repetir por una medalla mejor */
   const abrirArcade = (alCerrar = null) => {
@@ -794,17 +803,22 @@ async function iniciar() {
       const medallas = Object.values(P.medallas).filter(Boolean).map(m => MEDALLA[m].split(' ')[0]).join('') || 'ninguna todavía';
       const fila = (id, extra, mas = '') => { const m = MODOS_ARCADE[id]; return `<button class="b48 viaje arcade-modo" data-arcade="${id}"><b>${m.icono} ${m.titulo}</b><small>${m.sub}</small><small class="ar-rec">${extra}</small></button>${mas}`; };
       const tramos = arcade.bajada ? `<div class="ar-tramos" role="group" aria-label="Elegir el tramo de la bajada">${arcade.bajada.tramos.map((t, i) => `<button class="b48" data-tramo="${t.id}" aria-label="Tramo ${i + 1}: ${t.nombre}">${i + 1}${P.medallas[t.id] ? ' ' + MEDALLA[P.medallas[t.id]].split(' ')[0] : ''}</button>`).join('')}</div>` : '';
-      const cuerpo = hud.abrirPanel('🚲 EnCicla arcade', '<p class="d">Partidas cortas: llega a tiempo, encadena y supera tu récord.</p>'
+      const cuerpo = hud.abrirPanel('🚲 EnCicla arcade', '<p class="d">Partidas cortas: llega a tiempo, encadena y supera tu récord.</p><h3 class="ar-grupo">En el valle</h3>'
         + fila('prestamo', M.prestamo.turnos ? `Récord: ${M.prestamo.mejor} ❦ · ${M.prestamo.renovaciones} renovaciones` : `${PRESTAMO.tramos} préstamos por turno · sin jugar todavía`)
         + fila('palmas', (sig ? 'Sigue: ' + sig.nombre : 'Cuatro tramos de unos 3 km') + ' · Medallas: ' + medallas, tramos)
         + fila('apoyo', M.apoyo.abiertas.length ? `${M.apoyo.abiertas.length} estaciones abiertas · ${M.apoyo.zonas.length} zonas completas` : 'Tres estaciones por turno · sin jugar todavía')
         + fila('tecnico', M.tecnico.turnos ? `Récord: ${M.tecnico.mejor} ❦ · ${M.tecnico.reparadas} fallas reparadas` : `${TECNICO.fallas} fallas por turno, con su minijuego · sin jugar todavía`)
         + fila('balance', M.balance.turnos ? `Récord: ${M.balance.mejor} ❦ · ${M.balance.bicis} bicis movidas` : `${BALANCE.ordenes} órdenes por turno, en el camión · sin jugar todavía`)
+        + '<h3 class="ar-grupo">Oficios</h3>'
         + (sala ? `<button class="b48 viaje arcade-modo" data-sala><b>🖥 Sala de Control</b><small>Un día de servicio en 4 minutos: balance, técnicos y estaciones</small><small class="ar-rec">${sala.registro.turnos ? `Récord: ${pct(sala.registro.mejor)} de servicio · ${sala.registro.cumplidos} de ${sala.registro.turnos} con la meta` : `Meta: ${pct(SALA.objetivo)} de servicio · sin jugar todavía`}</small></button>` : '')
-        + Object.values(oficios).map(o => `<button class="b48 viaje arcade-modo" data-oficio-panel="${o.id}"><b>${o.ficha.icono} ${o.ficha.nombre}</b><small>${o.ficha.menu}</small><small class="ar-rec">${o.ficha.record(o.registro)}</small></button>`).join(''), alCerrar);
+        + Object.values(oficios).filter(o => OFICIOS_PANEL[o.id]).map(o => filaOficio(o, 'data-oficio-panel')).join('')
+        /* 7‑dic: los rompecabezas del EnCicla original, cada uno en su tablero */
+        + '<h3 class="ar-grupo">Estrategia y rompecabezas</h3><p class="d">Los retos del EnCicla original: circuitos, espejos, jardines, semáforos y desvíos.</p>'
+        + Object.values(oficios).filter(o => ROMPECABEZAS[o.id]).map(o => filaOficio(o, 'data-reto')).join(''), alCerrar);
       for (const b of cuerpo.querySelectorAll('[data-arcade]')) b.onclick = () => { hud.alCerrarPanel = null; hud.cerrarPanel(); iniciarArcade(b.dataset.arcade); };
       const bS = cuerpo.querySelector('[data-sala]'); if (bS) bS.onclick = () => { hud.alCerrarPanel = null; abrirSala(alCerrar); };
       for (const b of cuerpo.querySelectorAll('[data-oficio-panel]')) b.onclick = () => { hud.alCerrarPanel = null; abrirOficio(b.dataset.oficioPanel, alCerrar); };
+      for (const b of cuerpo.querySelectorAll('[data-reto]')) b.onclick = () => { hud.alCerrarPanel = null; abrirOficio(b.dataset.reto, alCerrar); };
       for (const b of cuerpo.querySelectorAll('[data-tramo]')) b.onclick = () => { hud.alCerrarPanel = null; hud.cerrarPanel(); iniciarArcade('palmas', { tramo: b.dataset.tramo }); };
       return cuerpo;
     };
@@ -924,10 +938,10 @@ async function iniciar() {
   const abrirOficio = async (id, alCerrar = null) => {
     const o = oficios[id]; if (!o) return;
     await o.preparar();
-    const F = o.ficha, nov = o.novedadHoy(), R = o.registro;
+    const F = o.ficha, nov = o.novedadHoy(), R = o.registro, sim = F.simbolo || '❦';
     const html = `<p class="d">${F.intro()}</p>`
       + (nov?.que_cambia?.bono_hojas_pct ? `<p class="d"><b>${escHtml(nov.icono)} Novedad del día: ${escHtml(nov.nombre)}</b> · +${nov.que_cambia.bono_hojas_pct} % de hojas al cerrar el turno.</p>` : '')
-      + `<p class="d">${R.turnos ? `Tu mejor turno: ${R.mejor} ❦ · ${R.cumplidos} de ${R.turnos} con la meta` : 'Primer turno de ' + escHtml(F.nombre.toLowerCase()) + '.'}</p>`
+      + `<p class="d">${R.turnos ? `Tu mejor turno: ${R.mejor} ${sim} · ${R.cumplidos} de ${R.turnos} con la meta` : F.primera ? escHtml(F.primera) : 'Primer turno de ' + escHtml(F.nombre.toLowerCase()) + '.'}</p>`
       + '<div class="ar-botones"><button class="b48 primario" data-empezar>▶ Empezar el turno</button></div>';
     const cuerpo = hud.abrirPanel(F.icono + ' ' + F.nombre, html, alCerrar);
     cuerpo.querySelector('[data-empezar]').onclick = () => { hud.alCerrarPanel = null; hud.cerrarPanel(); iniciarOficio(id); };
@@ -948,16 +962,16 @@ async function iniciar() {
     if (edicion) edicion._ultimoHud = '';
     guardar();
     const o = r?.oficio && oficios[r.oficio]; if (!o) return;
-    const F = o.ficha;
-    if (r.motivo === 'salir') { hud.avisar(F.icono + ' Dejaste el turno de ' + F.nombre.toLowerCase()); return; }
+    const F = o.ficha, sim = F.simbolo || '❦';
+    if (r.motivo === 'salir') { hud.avisar(F.icono + ' ' + (F.dejar || 'Dejaste el turno de ' + F.nombre.toLowerCase())); return; }
     const todas = r.metas.every(m => m.ok);
     sonido.tocar(todas ? 'rank' : r.cumplio ? 'gift' : 'warn');
     const titulo = F.icono + ' ' + F.nombre + (todas ? ' · ¡las tres metas!' : r.cumplio ? ' · turno cumplido' : ' · turno cerrado');
     const metas = '<ul class="d">' + r.metas.map(m => `<li>${m.ok ? '✓' : '✗'} ${escHtml(m.texto)} · <b>${escHtml(m.valor)}</b></li>`).join('') + '</ul>';
     const consejo = F.consejo(r);
-    const html = `<p class="d">${r.record ? '🏆 ¡Nuevo récord! ' : ''}<b>+${r.hojas} ❦</b>${r.bono ? ` (con ${r.bono} de bono)` : ''}${r.pct ? ` · +${r.pct} % por ${escHtml(r.novedad)}` : ''} · ${F.resumen(r)}</p>`
-      + metas + (consejo ? `<p class="d">${consejo}</p>` : '') + `<p class="d">Récord: ${r.mejor} ❦ · mejor racha: ${r.mejorRacha}</p>`
-      + '<div class="ar-botones"><button class="b48 primario" data-otra>↻ Otro turno</button><button class="b48" data-seguir>Seguir rodando</button></div>';
+    const html = `<p class="d">${r.record ? '🏆 ¡Nuevo récord! ' : ''}<b>+${r.hojas} ${sim}</b>${r.bono ? ` (con ${r.bono} de bono)` : ''}${r.pct ? ` · +${r.pct} % por ${escHtml(r.novedad)}` : ''} · ${F.resumen(r)}</p>`
+      + metas + (consejo ? `<p class="d">${consejo}</p>` : '') + `<p class="d">Récord: ${r.mejor} ${sim} · mejor racha: ${r.mejorRacha}</p>`
+      + `<div class="ar-botones"><button class="b48 primario" data-otra>↻ Otro turno</button><button class="b48" data-seguir>${F.seguir || 'Seguir rodando'}</button></div>`;
     pausar(true);
     const cuerpo = hud.abrirPanel(titulo, html, () => pausar(false));
     cuerpo.querySelector('[data-otra]').onclick = () => { hud.alCerrarPanel = null; hud.cerrarPanel(); iniciarOficio(r.oficio); };
@@ -975,9 +989,11 @@ async function iniciar() {
       + '<p class="d">▶ <b>Despachar</b> saca el tren del patio: el puesto pone la aguja en Desvío y los trenes de la línea esperan en la señal. Después de cada tren, la aguja vuelve sola a Recto y la señal a Vía libre.</p>'
       + '<p class="d">⑂ <b>Guardar un tren</b> (un refuerzo cuando pasa la hora pico, o uno que reporte una falla): aguja en Desvío y señal abierta cuando sea el próximo en llegar. Si entra al patio uno en servicio, es una ruta equivocada; a la tercera, el supervisor toma el turno.</p>'
       + `<p class="d"><b>Meta: ${pct(PUESTO.objetivo)} de puntualidad.</b> ${R.turnos ? `Tu mejor turno: ${pct(R.mejor)} · ${R.cumplidos} de ${R.turnos} con la meta` : 'Primer turno en el puesto.'}</p>`
-      + '<div class="ar-botones"><button class="b48 primario" data-empezar>▶ Empezar el turno</button></div>';
+      + `<div class="ar-botones"><button class="b48 primario" data-empezar>▶ Empezar el turno</button>${Object.keys(oficios).length ? '<button class="b48" data-arcade-metro>🚇 Más retos del Arcade</button>' : ''}</div>`;
     const cuerpo = hud.abrirPanel('🚦 Puesto de Control', html, alCerrar);
     cuerpo.querySelector('[data-empezar]').onclick = () => { hud.alCerrarPanel = null; hud.cerrarPanel(); iniciarPuesto(); };
+    /* 7‑dic: en el original, el Despacho estaba en Extras › Arcade con los demás retos: desde aquí se llega a ellos */
+    const bA = cuerpo.querySelector('[data-arcade-metro]'); if (bA) bA.onclick = () => { hud.alCerrarPanel = null; abrirArcadeMetro(alCerrar); };
   };
   const iniciarPuesto = () => {
     if (!puesto || puesto.activo || paseo.activo || carrera.activa || racha.activa || enMetro) return false;
@@ -1006,6 +1022,17 @@ async function iniciar() {
     const cuerpo = hud.abrirPanel(titulo, html, () => pausar(false));
     cuerpo.querySelector('[data-otra]').onclick = () => { hud.alCerrarPanel = null; hud.cerrarPanel(); iniciarPuesto(); };
     cuerpo.querySelector('[data-seguir]').onclick = () => hud.cerrarPanel();
+  };
+  /* El Metro · su «Arcade» (7‑dic), como el del original en Extras: «Retos cortos para jugar en familia». El Despacho es el Puesto
+     de Control; los Semáforos del Metroplús, el Reparto y Arma el cable son rompecabezas (modos/rompecabezas.js) */
+  const abrirArcadeMetro = (alCerrar = null) => {
+    const retos = Object.values(oficios).filter(o => ROMPECABEZAS[o.id]?.edicion === 'metro'); if (!retos.length) return;
+    const R = puesto?.registro;
+    const cuerpo = hud.abrirPanel('🚇 El Metro arcade', '<p class="d">Retos cortos para jugar en familia, como en El Metro original. Lo que ganas son créditos.</p>'
+      + (puesto ? `<button class="b48 viaje arcade-modo" data-puesto><b>🚦 Puesto de Control</b><small>El despacho: agujas, señales y el turno de la mañana</small><small class="ar-rec">${R.turnos ? `Récord: ${pct(R.mejor)} de puntualidad` : `Meta: ${pct(PUESTO.objetivo)} de puntualidad · sin jugar todavía`}</small></button>` : '')
+      + retos.map(o => filaOficio(o, 'data-reto')).join(''), alCerrar);
+    const bP = cuerpo.querySelector('[data-puesto]'); if (bP) bP.onclick = () => { hud.alCerrarPanel = null; abrirPuesto(alCerrar); };
+    for (const b of cuerpo.querySelectorAll('[data-reto]')) b.onclick = () => { hud.alCerrarPanel = null; abrirOficio(b.dataset.reto, alCerrar); };
   };
   const accion = () => { if (paseo.activo) { if (paseo.accion) paseo.accion(); else paseo.terminar(); return; } if (arcade?.activo || enOficio()) return; if (racha.activa && racha.puedeLanzar()) { racha.lanzarSobre(); return; } if (enPuerta()) viajar(); else { const est = estacionCerca(); if (est) { if (valle.esTransbordo(est)) taquilla(est); else tomarMetro(est); } else if (carrera.activa) carrera.salir('tú decidiste salir'); else { const men = !racha.activa && agendaMentores ? agendaMentores.mentorCerca(jugador.e) : null; if (men) { agendaMentores.iniciar(men.act.actividad_id, ambiente.hora); return; } const c = cicloviaAMano(); if (c) { agendaMentores?.cancelar(false); carrera.entrar(c); } } } };
   entrada.alTecla = (k) => { if (postal) { if (k === 'KeyP' || k === 'Escape') salirPostal(); else if (k === 'KeyF') { aplicarFiltroPostal(siguienteFiltro(filtroPostal).id); sonido.tocar('click'); } else if (k === 'KeyC') capturarPostal(); return; } if (k === 'KeyV') siguienteVehiculo(); if (k === 'KeyP' || k === 'Escape') { if (hud.panelAbierto) hud.cerrarPanel(); else if (!enPortada) abrirPausa(); } if (k === 'KeyR') accion(); if (k === 'KeyM') gps.abrir(); if (k === 'KeyG') bajarseOSubirse(); if (k === 'KeyE' && racha.activa && racha.puedeLanzar()) { racha.lanzarSobre(); return; } if (k === 'KeyE' && !edicion && !enPortada && !pausado && !carrera.activa && !racha.activa && !paseo.activo) { if (encargosVivos.activo) encargosVivos.cancelar('Encargo cancelado'); else if (!encargosVivos.iniciar(jugador.e)) hud.avisar('Acércate a una calle principal para tomar un encargo de EMSAY'); } };   /* G: bajarse/subirse, E: encargo o lanzar sobre */
@@ -1063,10 +1090,11 @@ async function iniciar() {
     if (maquinista) nuevo('p-maquinista', 'M4 17a8 8 0 0 1 16 0M12 17l4.5-5M12 17h.01', 'Maquinista', 'Conduce el Metro y el tranvía', () => iniciarMaquinista());
     if (perspectivas) nuevo('p-contemplar', 'M2 20l6.5-11 4 6 3-4.5L22 20zM15.5 6.5h.01', 'Miradores', 'Contempla el valle', () => contemplar());
     /* 7‑dic: el Puesto de Control, al lado de la racha de bolsillo (que deja de ocupar la fila entera: la hoja no crece) */
-    if (puesto) { nuevo('p-puesto', 'M9 2h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM12 18v4M12 6h.01M12 10h.01M12 14h.01', 'Puesto de Control', 'Agujas, señales y despacho', () => abrirPuesto()); $('p-bolsillo')?.classList.remove('ancho'); }
+    if (puesto) { nuevo('p-puesto', 'M9 2h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM12 18v4M12 6h.01M12 10h.01M12 14h.01', 'Puesto de Control', 'Despacho, agujas y el Arcade', () => abrirPuesto()); $('p-bolsillo')?.classList.remove('ancho'); }
   }
   if (arcade) {
-    /* 7‑dic: ya son nueve modos (los cinco del mundo, la Sala y los tres oficios): se nombran los de siempre y se cuentan los demás */
+    /* 7‑dic: ya son dieciséis modos (los cinco del mundo, la Sala, los tres oficios y los siete rompecabezas del original): se nombran
+       los de siempre y se cuentan los demás */
     const nArcade = Object.keys(MODOS_ARCADE).length + (sala ? 1 : 0) + Object.keys(oficios).length;
     const subArcade = sala ? `Préstamo, Palmas, Sala de Control y ${nArcade - 3} más` : `Préstamo, Palmas y ${nArcade - 2} más`;
     const b = document.createElement('button'); b.id = 'p-arcade'; b.className = 'b48 papel ancho';
@@ -1261,7 +1289,7 @@ async function iniciar() {
       listo: true, mundo: mundoId || 'orbe', build, calidad, guardadoOK, pausa: pausado, portada: enPortada, menosMovimiento, vueloFijo: !!jugador.vueloFijo, sosteniendo: !!jugador.sosteniendo, sinPrisa: factorPlazo() > 1, factorPlazo: factorPlazo(), leerEnVoz: lecturaActiva(), vozDisponible: vozDisponible(), combustible: jugador.combustible === undefined ? null : +jugador.combustible.toFixed(2), x: jugador.e.x, z: jugador.e.z, y: jugador.e.y, rumbo: jugador.e.rumbo, velocidad: jugador.e.velocidad, enSuelo: jugador.e.enSuelo,
       vehiculo: jugador.id, nadando: !!jugador.nadando, lancha: !!jugador.lancha, acuatico: jugador.lancha ? jugador.tipoAcuatico : null, flotaAcuatica: jugador.tipoAcuatico, seguridad: [...(guardado.seguridad || [])], parapente: !!jugador.parapente, avioneta: !!jugador.avioneta, caida: +(jugador.e.caida || 0).toFixed(2), aparcado: aparcar.estado(), paginas: guardado.paginas, hojas: guardado.hojas, creditos: guardado.creditos, perdidas: guardado.perdidas.length, pistas: guardado.pistas.length, pasos: bucle.pasos, fps, camara: { yaw: camara.yaw, zoom: camara.zoom, x: camara3.position.x, y: camara3.position.y, z: camara3.position.z, fov: camara3.fov },
       barrio: mundo.barrioEn(jugador.e.x, jugador.e.z)?.id || null, barrioNombre: mundo.barrioEn(jugador.e.x, jugador.e.z)?.nombre || null, sectores: [...mundo.sectores.keys()], triangulos: render.info.render.triangles, dibujos: render.info.render.calls,
-      trenes: trenes.estado(), cabinas: cabinas.estado(), paseo: paseo.estado(), arcade: arcade ? arcade.estado() : null, sala: sala ? sala.estado() : null, puesto: puesto ? puesto.estado() : null, oficios: arcade ? Object.fromEntries(Object.entries(oficios).map(([k, o]) => [k, o.estado()])) : null, encargos: encargosVivos.estado(), guatape: postalesGuatape ? postalesGuatape.estado(jugador.e) : null, companero: companero.estado(), agendaMentores: agendaMentores ? agendaMentores.estado(ambiente.hora) : null, habilidades: [...jugador.habilidades], edicion: edicion ? edicion.estado() : null, memoria: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, carrera: carrera.estado(), mision: prologoJ.estado(), tema: tema.aplicados, motor: motor.origen, manejo: guardado.ajustes.manejo || 'libre', auto: entrada.auto, mando: entrada.mandoConectado, postal, filtroPostal, racha: racha.estado(), perspectiva: s5 ? camara.perspectivaActual : null, distanciaCamara: s5 ? (camara.estado().distancia || null) : null, fallos: bucle.fallos || 0, ultimoFallo: bucle.ultimoFallo ? String(bucle.ultimoFallo) : null, sonido: sonido.estado, cicloviaCerca: !!mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5), ambiente: ambiente.estado(), trafico:trafico.estado(),semaforos:semaforos.estado(), utileria: utileria.estado(), vida: vida.estado(), vegetacion: vegetacion.estado(), fachadas: [...mundo.sectores.values()].filter(g => (g.userData.fachadas || []).some(m => m.visible)).length, estrellas: guardado.estrellas, logros: guardado.logros.length, vestuario: { ...guardado.cos }, bolsillo, gps: gps.estado(), cine: cine.estado(), resolucion: resolucion.estado(), pixeles: render.getPixelRatio()
+      trenes: trenes.estado(), cabinas: cabinas.estado(), paseo: paseo.estado(), arcade: arcade ? arcade.estado() : null, sala: sala ? sala.estado() : null, puesto: puesto ? puesto.estado() : null, oficios: Object.keys(oficios).length ? Object.fromEntries(Object.entries(oficios).map(([k, o]) => [k, o.estado()])) : null, encargos: encargosVivos.estado(), guatape: postalesGuatape ? postalesGuatape.estado(jugador.e) : null, companero: companero.estado(), agendaMentores: agendaMentores ? agendaMentores.estado(ambiente.hora) : null, habilidades: [...jugador.habilidades], edicion: edicion ? edicion.estado() : null, memoria: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, carrera: carrera.estado(), mision: prologoJ.estado(), tema: tema.aplicados, motor: motor.origen, manejo: guardado.ajustes.manejo || 'libre', auto: entrada.auto, mando: entrada.mandoConectado, postal, filtroPostal, racha: racha.estado(), perspectiva: s5 ? camara.perspectivaActual : null, distanciaCamara: s5 ? (camara.estado().distancia || null) : null, fallos: bucle.fallos || 0, ultimoFallo: bucle.ultimoFallo ? String(bucle.ultimoFallo) : null, sonido: sonido.estado, cicloviaCerca: !!mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5), ambiente: ambiente.estado(), trafico:trafico.estado(),semaforos:semaforos.estado(), utileria: utileria.estado(), vida: vida.estado(), vegetacion: vegetacion.estado(), fachadas: [...mundo.sectores.values()].filter(g => (g.userData.fachadas || []).some(m => m.visible)).length, estrellas: guardado.estrellas, logros: guardado.logros.length, vestuario: { ...guardado.cos }, bolsillo, gps: gps.estado(), cine: cine.estado(), resolucion: resolucion.estado(), pixeles: render.getPixelRatio()
     }),
     paginaMasCercana: () => coleccionables.masCercana(jugador.e),
     ...(new URLSearchParams(location.search).has('depurar') ? { _escena: escena, _mundo: mundo, _jugador: jugador, _render: render, _camara3: camara3, _utileria: utileria } : {}),
