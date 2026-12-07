@@ -96,8 +96,11 @@ const delValle = new Set(['indice.json', ...valle.sectores.map(s => s.url), ...[
 for (const url of delValle) {
   if (!/^[A-Za-z0-9_-]+[.]json$/.test(url)) fallar('Ruta de sector del valle inválida: ' + url);
   const f = path.join(RAIZ, VAL, url);
-  /* 200 KB por sector; el índice (la lista de sectores y los barrios) crece con cada tanda del valle (ruta 2b): hasta 1 MB */
-  if (!fs.existsSync(f) || fs.statSync(f).size > (url === 'indice.json' ? 1000000 : url === valle.red_gps ? 16000000 : 200000)) fallar('Sector del valle ausente o pesado: ' + url);
+  /* 200 KB por sector; el índice (la lista de sectores y los barrios) crece con cada tanda del valle (ruta 2b): hasta 1 MB.
+     La silueta (el valle de lejos de las perspectivas, con los colores de su ciudad) es un archivo de todo el valle y se baja una
+     sola vez, cuando hace falta (juego/src/valle-lejano.js): pesa 0,4 MB (unos 120 KB comprimida), con tope de 512 KB */
+  const tope = url === 'indice.json' ? 1000000 : url === valle.red_gps ? 16000000 : url === 'silueta.json' ? 512 * 1024 : 200000;
+  if (!fs.existsSync(f) || fs.statSync(f).size > tope) fallar('Sector del valle ausente o pesado: ' + url);
 }
 copiar(path.join(RAIZ, VAL), path.join(SALIDA, VAL), r => delValle.has(r));
 console.log('El valle incluido: ' + valle.sectores.length + ' sectores de ' + valle.tamano_m + ' m.');
