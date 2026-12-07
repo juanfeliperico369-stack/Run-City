@@ -35,3 +35,7 @@ M.accion({tipo:'probar_linea'}); assert.equal(estado.creditos,40); M.terminar('s
 assert.equal(M.iniciar(),true); for(const idx of [2,4]) { M.accion({tipo:'seleccionar_tramo',tramoIndex:idx}); M.accion({tipo:'colocar_estructura',tramoIndex:idx,estructura:'pilona_alta'}); }
 M.accion({tipo:'ajustar_cabinas',delta:2}); M.accion({tipo:'probar_linea'}); assert.equal(estado.creditos,40);
 console.log('✓ Premio guardado una vez al completar y conservado al salir y repetir');
+// Una holgura calculada de 7,98 m no cumple el mínimo de 8 m, aunque redondee a 8.
+const casi = evaluarLineaMetrocable({ ...new LineaMetrocable().vista(), tramos: [null,'pilona_alta',null,'estacion_intermedia'], cabinas:16 });
+assert.equal(casi.listaParaPrueba,false,'no aprobar un despeje menor al mínimo por redondeo');
+assert.ok(casi.despejeMinM < 8, 'la cifra visible no debe prometer 8 m si no se cumplen');

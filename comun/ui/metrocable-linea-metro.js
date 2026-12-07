@@ -167,9 +167,10 @@ export function evaluarLineaMetrocable(estadoEntrada = {}) {
       if (holgura < despejeVano) despejeVano = holgura;
     }
 
-    const despejeRed = Math.round(despejeVano);
+    // Mostrar por debajo y decidir con el valor real: 7,98 m no alcanza 8 m.
+    const despejeRed = Math.floor(despejeVano);
     if (despejeRed < despejeMinM) despejeMinM = despejeRed;
-    const estadoVano = despejeRed < 8 ? 'roce' : salto >= 3 ? 'largo' : 'seguro';
+    const estadoVano = despejeVano < 8 ? 'roce' : salto >= 3 ? 'largo' : 'seguro';
     if (estadoVano === 'roce') tieneRoce = true;
     if (estadoVano === 'largo') tieneVanoLargo = true;
 
