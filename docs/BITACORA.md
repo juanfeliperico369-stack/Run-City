@@ -4,6 +4,11 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
 
 
+
+## 7-dic-2026 · Suelo de la cancha elevada — Eón
+- La superficie reconoce el césped de estadios abiertos cargados al aterrizar desde arriba. Se usa la forma y altura del modelo, sin levantar al jugador desde el terreno inferior.
+- La regresión con la posición real comprueba altura, límites, sector descargado y consulta sin techos; las pruebas rápidas y la sintaxis pasaron. Quedan la inspección visual, el acceso a pie y las colisiones del zócalo. Estado de CI y navegador en el PR. — Eón
+
 ## 7-dic-2026 · Reservar la huella del estadio — Eón
 - Se evita generar árboles, bancas y otras piezas del parque dentro de la huella del estadio abierto, con un margen de 3 m, incluso en sectores vecinos. No cambia las físicas ni elimina mobiliario ya dibujado por otras capas.
 - Pasan las pruebas rápidas, sintaxis e importaciones y la geometría de la huella real y girada. La comprobación visual del estadio y las pruebas restantes quedan documentadas en el PR. — Eón

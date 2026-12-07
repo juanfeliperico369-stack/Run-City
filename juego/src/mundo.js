@@ -18,7 +18,7 @@ import { armarEdificio } from '../../comun/modelos/arquitectura.js';
 import { indexarSectores } from './indice-sectores.js';
 import { decodificar, normalizarIndice } from '../../comun/sector-formato.js';   // el valle en formato 2 (2‑dic)
 import { RegistroSectorial, dependenciasDirectas, nodosDisponibles } from './registro-sectorial.js';
-import { dentroEstadio } from './huellas-estadios.js';
+import { dentroEstadio, dentroCancha } from './huellas-estadios.js';
 
 const Zs = z => -z;
 /* el valle con la cara de Medellín (pedido del autor del 1‑dic): el ladrillo a la vista manda (casas de ladera, torres de El
@@ -256,6 +256,7 @@ export class MundoOrbe {
     /* en el valle (F3), los modelos 3D del #49 en sus sitios reales (contenido/run-city/hitos-valle.json, lo calcula
        herramientas/hitos-valle.mjs): los edificios con modelo propio, por su id, y las piezas sueltas de cada sector */
     this.piezasValle = piezas && piezas.objetos ? piezas : null;
+    this.estadiosValle = (this.piezasValle?.piezas || []).filter(p => p.modelo === 'estadio_abierto');
     this.raiz = new THREE.Group(); this.raiz.name = 'Orbe'; escena.add(this.raiz);
     this.sectores = new Map(); this.datos = new Map(); this.pendientes = new Set(); this.colaConstruir = [];
     this.nodos = new Map(); this.registro = new RegistroSectorial(); this.revisionObs = 0; this.nObs = 0; this._sectorConstruyendo = null; this._reintentos = new Map(); this._purga = 0;
@@ -420,6 +421,12 @@ export class MundoOrbe {
         if (t <= h || y < t - 1 || x < c[0] || x > c[2] || zs < c[1] || zs > c[3] || !dentroXZ(x, zs, o.huella)) continue;
         h = t; techo = true;
       }
+    }
+    /* La cancha elevada se pisa desde arriba; desde debajo no levanta al jugador de golpe. */
+    if (conTechos && y !== Infinity && this.estadiosValle) for (const p of this.estadiosValle) {
+      if (!Number.isFinite(p.base_m) || !this.datos.has(p.sector)) continue;
+      const t = p.base_m + .2;
+      if (t > h && y >= t - 1 && dentroCancha(x, zs, p)) { h = t; techo = true; }
     }
     return { h, puente, techo };
   }
