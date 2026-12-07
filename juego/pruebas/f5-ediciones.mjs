@@ -129,6 +129,7 @@ const manifest = fs.readFileSync(path.join(RAIZ, 'herramientas/android/android/a
 assert.ok(manifest.includes('android:label="${appLabel}"'), 'AndroidManifest usa marcador ${appLabel}');
 const shEd = fs.readFileSync(path.join(RAIZ, 'herramientas/android/construir-edicion.sh'), 'utf8');
 assert.ok(shEd.includes('com.runcity.encicla') && shEd.includes('com.runcity.elmetro'), 'construir-edicion.sh separa applicationId de EnCicla y El Metro');
+assert.ok(shEd.includes('salida="$PWD/$salida"'), 'construir-edicion.sh resuelve una salida relativa desde donde se llamó (apks-derivados.yml busca los APK en la raíz)');
 const wfApk = fs.readFileSync(path.join(RAIZ, '.github/workflows/apks-derivados.yml'), 'utf8');
 assert.ok(wfApk.includes('EnCicla.apk') && wfApk.includes('ElMetro.apk'), 'workflow apks-derivados.yml arma EnCicla.apk y ElMetro.apk');
 
