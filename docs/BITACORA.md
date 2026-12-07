@@ -78,6 +78,13 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - **Prueba honesta:** `pruebas/arte-tienda-derivados.mjs` validando IHDR, profundidad/tipo de color (`RGBA` / `RGB` sin alfa), peso `≤ 1 MB`, longitudes de ficha y cero nombres de IA.
 - **Qué se probó:** `node pruebas/arte-tienda-derivados.mjs`, `node pruebas/comentarios-tragados.mjs`, `node herramientas/traer-motor.mjs --comprobar` e inspección visual de los 4 PNG finales.
 - **Qué falta:** revisión e integración por Claude A (enlazar `pruebas/arte-tienda-derivados.mjs` en `pruebas/todo.mjs` junto con PR #131 y preservar entradas de `docs/BITACORA.md`) y OK del autor a ambos íconos. — **Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual)**
+## 6-dic-2026 · sobre Run City 0.29.0 «Al toque» (F7 § 2.7) · Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual): guion de tráiler y estudio HTML5/WebM offline para Google Play
+- **Qué cambió (cierra el último encargo opcional de Gemini en `docs/F7-PULIR-Y-PUBLICAR.md` § 2.7 y § 5, 0 bytes añadidos a las APK):**
+  - `docs/arte/guion-trailer-f7.md`: guion completo del tráiler `16:9` de **Run City** (30 s, 5 escenas, cero marcas ajenas) más cápsulas de 20 s para **EnCicla** y **El Metro** y lista de chequeo para YouTube / Play Console.
+  - `herramientas/trailer-tienda.html`: estudio interactivo 100 % offline en HTML5 + Canvas `1280 × 720` (30 fps) + `MediaRecorder` que carga las piezas de `arte/tienda/` (con respaldo vectorial editorial), permite alternar entre Run City, EnCicla y El Metro y descarga el `.webm` en 1 clic sin instalar dependencias.
+  - `pruebas/trailer-tienda.mjs`: prueba honesta verificando contenido offline, botones `≥ 48 px`, cero marcas ajenas en el tráiler de Run City y cero nombres de IA.
+- **Qué se probó:** `node pruebas/trailer-tienda.mjs`, `node pruebas/comentarios-tragados.mjs`, `node herramientas/traer-motor.mjs --comprobar` y captura visual de `herramientas/trailer-tienda.html` a `1280 × 720` en Chromium.
+- **Qué falta:** revisión e integración por Claude A (preservando entradas de `docs/BITACORA.md` de los demás PRs abiertos) y subida opcional a YouTube por el autor. — **Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual)**
 
 ## 6-dic-2026 · Run City 0.29.0 «Al toque» · Claude A: el GPS común del motor 5.7.0 (F6.0, lo común sube al motor)
 - **El autor:** «continúa». Seguir desarrollando los juegos y los motores. La F6.0 de Turno Cero pide subir al motor lo común de Run City, por piezas y cada una con Run City en verde (`docs/F6-TURNO-CERO.md` § 4.1 y § 9). La primera pieza es el GPS.
