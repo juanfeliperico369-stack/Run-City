@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
+import {medirUnion,conexionesCandidatas} from '../../herramientas/diagnosticar-uniones-curvas.mjs';
 import {solapaHuella,ensayarTramo,ensayarIndependientes,muestraSuave,ensayarSuavizado,perfilDinamico,splineCarril,muestraSpline,evaluarSpline,giroProxy,evaluarGiro,seguirCentro,evaluarCentro,paresLocales,prepararLocal} from '../../herramientas/ensayar-separacion-curvas.mjs';
 import {fileURLToPath} from 'node:url';
 import {prepararTrayectoriaVial} from '../../motor/src/fisica/trayectoria-vial.js';
@@ -182,3 +183,24 @@ assert.equal(paresLocales(hA,[]).ok,false);
 const lp=prepararLocal(tramoEnsayo,1,{step:4,factor:1,local:{centro:20,radio:8,amp:0}},.1);
 assert.equal(lp.fuera,0);assert.ok(lp.max<35&&lp.retroceso===0);
 console.log('✓ Ajuste local: extremos, huella, índice espacial y argumentos');
+
+const unionA={id:'a',tramo:'a',tipo:'experimental',desde:'x',hasta:'n',end:{x:0,z:0,rumbo:179*Math.PI/180},yFinal:2};
+const unionB={id:'b',tramo:'b',tipo:'recta',desde:'n',hasta:'z',start:{x:0,z:0,rumbo:-179*Math.PI/180},yInicial:2};
+const union=medirUnion(unionA,unionB);
+assert.ok(Math.abs(union.angulo-2)<1e-8);assert.equal(union.gap,0);assert.equal(union.dy,0);
+assert.equal(medirUnion(unionA,{...unionB,start:{x:3,z:4,rumbo:0},yInicial:3}).gap,5);
+assert.throws(()=>medirUnion(unionA,{...unionB,desde:'otro'}),RangeError);
+assert.equal(conexionesCandidatas([unionA,unionB],['n','sin-salida'])[0].pairs.length,1);
+assert.equal(conexionesCandidatas([unionA,{...unionB,tramo:'a'}],['n'])[0].pairs.length,0);
+assert.equal(conexionesCandidatas([{...unionA,tipo:'recta'},unionB],['n'])[0].pairs.length,0);
+const cliUniones=fileURLToPath(new URL('../../herramientas/diagnosticar-uniones-curvas.mjs',import.meta.url));
+const corridaUniones=spawnSync(process.execPath,[cliUniones],{encoding:'utf8',timeout:120000,maxBuffer:1024*1024});
+assert.equal(corridaUniones.status,0,corridaUniones.error?.message||corridaUniones.stderr||'Falló diagnóstico de uniones');
+const resultadoUniones=JSON.parse(corridaUniones.stdout);
+assert.equal(resultadoUniones.experimental,8);
+assert.ok(resultadoUniones.out.length>0);
+for(const n of resultadoUniones.out)for(const p of n.pairs){
+  assert.ok(Number.isFinite(p.angulo)&&p.angulo>=0&&p.angulo<=180+1e-8);
+  assert.ok(Number.isFinite(p.gap)&&Number.isFinite(p.dy));
+}
+console.log('✓ Uniones de curvas: CLI territorial, '+resultadoUniones.out.length+' nodos');

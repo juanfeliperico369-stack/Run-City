@@ -239,3 +239,28 @@ Se modifica solo cada muestra interior usada para construir el spline, desplazá
 | Palmas − | 6 | 0,9 | 65 | 6 | 0,75 | 24,92 | 0,10 |
 
 Cero salidas, retrocesos o invasiones de reserva en las propuestas densas. La huella sigue siendo 4,4 × 1,9 m; la reserva rectangular de 0,3 m incluye la prueba de solape. Las incidencias entre extremos, obstáculos, altura, transiciones entre calles, dinámica temporal y seguridad continua siguen sin evaluarse. CLI `node herramientas/ensayar-separacion-curvas.mjs --locales` reproduce la segunda búsqueda; datos de `fe3b80806e74ecfc80e30d1db4c34e5572dba450` y fórmulas equivalentes en V8. Regresiones aisladas de ajuste local y celdas aprobadas. No se cambia el motor ni se activa tráfico. CI nueva pendiente.
+
+## Conectividad real y rumbo entre calles
+
+Se revisaron 12 sectores por SHA `a8375fd568b42f0ea9180d41e829758c88bd047a`: V57_102, V57_103, V71_62, V72_61, V72_62, V56_102, V56_103, V58_102, V58_103, V71_61, V73_61, V73_62. Se ejecutó el adaptador `ampliarRedRecta` exacto en V8, con datos decodificados; produjo 18 carriles rectos. Se añadieron solo al análisis los ocho sentidos de los cuatro candidatos previos. Se evaluaron pares entrada/salida con nodo común, sin retornos al mismo tramo y excluyendo pares exclusivamente rectos. No es una revisión exhaustiva de todo el mapa. Altura comparada es la altura nodal de ambos extremos, no la superficie renderizada.
+
+| Nodo | Tipo | Vecinos viales (longitudes aprox m, excluyendo los candidatos) | Transiciones elegibles |
+|---|---|---|---:|
+| n2jwqnicbc | ninguno | ninguno adicional; dos candidatos | 2 |
+| n2k07rih4f | cebra | v2k0uf6bta 5,8 | 0 |
+| n2k71xnu1e | cebra | v2k7miwi4e 5,2 | 0 |
+| n35sekla9p | prioridad | v35pwfstfb 56,3; v35svcw86e 28,9 | 0 |
+| n35ocsdjm8 | prioridad | v35lexzc8p 26,3; v35owgvdsk 9,1 | 0 |
+| n370y71fh6 | prioridad | v36xquaz84 28,3; v37gh6op2a 139,5 | 0 |
+| n37ho6nv1s | ninguno | v37ur3y1w8 355,3 | 0 |
+
+Todos los vecinos enumerados quedaron fuera del adaptador actual; en los de longitud <35 m la longitud por sí sola basta para excluirlos, no se adjudica motivo exacto a los demás. El nodo n2jwqnicbc, frontera entre sectores, tiene estas dos transiciones candidatas:
+
+| Entrada | Salida | Salto de rumbo (°) | Gap XZ (m) | Diferencia nodal (m) |
+|---|---|---:|---:|---:|
+| v2juzb83ly:-1 | v2jzzkt20r:-1 | 20,957 | 0 | 0 |
+| v2jzzkt20r:1 | v2juzb83ly:1 | 19,197 | 0 | 0 |
+
+`RedTrafico.paso` transfiere actor a estación cero y velocidad cero en nodo, pero `estado` muestrea directamente el nuevo carril, sin interpolación de rumbo; la reserva exclusiva no resuelve el salto de orientación. `pasoProtegidoJugador` tiene una exención para interiores del mismo tramo, explícitamente justificada por bandas rectas disjuntas. Antes de curvas debe limitarse a geometría certificada o evaluarse el barrido; no se altera aquí por coordinación con Claude A. También se requiere revisar la conectividad de calles cortas y permisos de cebra, superficie, obstáculos y reservas antes de ampliar rutas. No activar candidatos.
+
+Se añade CLI `node herramientas/diagnosticar-uniones-curvas.mjs`, con regresiones puras de unión angular (envoltura ±180°), posición, nodos y exclusión de retornos, aprobadas en V8; la ejecución real de la CLI queda incluida en la suite Node y pendiente de CI del nuevo SHA. Orbe del commit anterior falló con TimeoutError según job 146297326640; no se determinó causalidad. APK y pruebas pasaron, juego en curso al revisar. No se cambian mapa, motor ni producción.

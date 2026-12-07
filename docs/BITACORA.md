@@ -2,6 +2,12 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 6-dic-2026 · Auxiliar de Eón: conectividad y discontinuidad de rumbo
+- Auditoría 12 sectores, 18 carriles rectos del adaptador vigente y 8 candidatos experimentales. 7 nodos, solo 2 transiciones dirigidas entre candidatos (mismo nodo de Berrío), ninguna con rectos habilitados; saltos de rumbo 20,957° y 19,197° con gap XZ y altura nodal cero. Los vecinos restantes no pasan el filtro actual, varios por longitud <35 m. No incorporar curvas aisladas como rutas completas ni saltar rumbo en el nodo.
+- CLI `herramientas/diagnosticar-uniones-curvas.mjs`, regresiones puras aisladas V8 aprobadas y prueba CLI Node añadida a suite. Se detecta además exención de colisión entre interiores de mismo tramo pensada para rectas, que debe revisarse en motor antes de curvas. CI anterior Orbe falló TimeoutError (job 146297326640), sin atribuir causa; APK/pruebas verdes, juego pendiente al revisar. Nuevo SHA pendiente. No tocar motor ni producción.
+
+— Auxiliar de Eón
+
 ## 6-dic-2026 · Auxiliar de Eón: geometría local adaptativa para las dos curvas restantes
 - Desplazamiento lateral localizado de nudos (ventana compacta cuártica, extremos intactos), 675 configuraciones por sentido, 2700 individuales en dos vías. Búsqueda de parejas prioriza separación con índice espacial, deteniéndose al primer resultado denso favorable. Berrío v2juzb83ly: 265 parejas examinadas, giro máx 29,72°, 105441 pares de poses densos; Palmas v35xs8fe78: 477 parejas, giro 24,92°, 524714 pares densos. Cero incidencias muestreadas de huella, avance o reserva. Cuatro vías ya tienen candidatos experimentales; falta intersecciones, continuidad entre vías y controlador real.
 - CLI `--locales`, regresiones aisladas V8 verdes. CI `fe3b808` 3/4 éxito, juego en curso al revisar. Node/CI del nuevo SHA pendientes. No activar tráfico ni modificar motor.
