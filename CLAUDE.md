@@ -1,6 +1,7 @@
 # Instrucciones para agentes (Claude, Codex, Gemini, Antigravity, Cursor…) · Run City
 
 > **Lo vigente (7‑dic‑2026), en este orden:**
+> 0. **Lo último: `docs/RELEVO-8DIC-PENDIENTES.md`.** El 7‑dic en la tarde el autor le dio el mando al Claude B. Ahí está todo lo pendiente, explícito y en orden: los semáforos del valle y un ciclo por juego (pedido del autor), unir el #158 y el PR del Claude B, los PR de Gemini y Eón, los modos iguales que faltan, y los links y APK de hoy. Donde choque con el § 2 del relevo de abajo, manda este.
 > 1. **El relevo: `docs/RELEVO-8DIC.md`**, para el Claude central del martes 8‑dic. Su § 0 trae lo último: Run City 0.30.0 «Desde el cerro» (la fidelidad del valle por la tubería, la pasada medida de rendimiento y la ronda del 6‑dic unida). Su § 2 trae el trabajo de cada IA, con sus prompts. Manda sobre los relevos anteriores.
 > 2. **La ronda del 6‑dic en la noche: `docs/RONDA-6DIC-NOCHE.md`.** La matriz de los modos de los juegos originales contra las ediciones 3D, la vibra de cada juego y los links que se le entregan al autor (§ 9).
 > 3. **El plan que manda: `docs/PLAN-RUN-CITY.md`.** Run City es el juego central sin marcas: el nuevo Run Scooter, en un mundo abierto 3D del Valle de Aburrá, sobre el motor único **Motor City**. Sobre el mismo mundo van dos juegos derivados, **EnCicla** y **El Metro**, cada uno con su propia APK.
