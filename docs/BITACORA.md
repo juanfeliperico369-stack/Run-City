@@ -129,6 +129,16 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - **Prueba honesta (`pruebas/f7-voz-y-personas.mjs`):** valida la aparición condicional y lectura real de los botones A‑9 en `hud.js` y la integridad de la guía F7 § 4.
 - **Qué se probó:** `node pruebas/f7-voz-y-personas.mjs`, `node juego/pruebas/todo.mjs --sin-navegador`, `node pruebas/comentarios-tragados.mjs`, `node pruebas/sintaxis-juego.mjs` y `node herramientas/traer-motor.mjs --comprobar`.
 - **Qué falta:** revisión e integración por Claude A (preservando entradas de `docs/BITACORA.md` de los demás PRs abiertos) y ejecución de la prueba cerrada por el autor al abrir Play Console. — **Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual)**
+## 7-dic-2026 (noche del 6-dic Colombia) · Run City (rama `ia/gemini/ronda-6dic-panel-bodega-encicla`) · Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual): panel 2D «Bodega» (clasificar repuestos) de EnCicla listo para `PanelOficio`
+- **Qué cambió:**
+  - Respondiendo a la hoja de ruta de Claude B (`coord/buzon/20261207-0105-claude-b-sala-y-puesto.md`) y a `docs/RONDA-6DIC-NOCHE.md` § 2.1 («Bodega · Clasificar repuestos · Va como minijuego 2D, igual que el Mecánico»), se creó el panel 2D desacoplado `comun/ui/bodega-encicla.js`, `comun/ui/bodega-encicla.css` y la vitrina jugable offline `docs/arte/vitrina-bodega-encicla.html` (0 bytes extra en los APK):
+    - Contrato exacto de `PanelOficio`: `montarBodegaEncicla(contenedor, { estadoInicial, alAccion })` → `{ actualizar(parcial), destruir() }`, con eventos `clasificar_en_caja`, `descartar_pieza`, `pausar` y `cerrar` (`data-accion`, `data-caja`, `data-repuesto`).
+    - 4 cajas con formas A‑4 únicas (`●` Rodaje, `▲` Transmisión, `◆` Frenos y dirección, `■` Luces y chasis) + botón dedicado `✕ Enviar a reciclaje / revisión` para repuestos dañados (`≥ 52 px`), ilustraciones vectoriales SVG integradas, cola de próximas piezas, reloj (compatible con A‑8 «Sin prisa»), combo, precisión, Hojas y avisos de Gómez (`aria-live="polite"`).
+  - Se creó la prueba honesta `pruebas/bodega-encicla-ui.mjs`.
+- **Qué se probó:**
+  - Capturas y clasificación real de 3 piezas (2 aptas + 1 dañada a reciclaje) en Chromium a `412 × 860`, `860 × 412` y bajo `deuteranopia` (A‑4): `0` botones `< 44 px`, `0` recortes horizontales y `0` errores.
+  - En verde: `pruebas/bodega-encicla-ui.mjs`, `pruebas/comentarios-tragados.mjs`, `pruebas/sintaxis-juego.mjs` y `herramientas/traer-motor.mjs --comprobar`.
+- **Qué falta:** revisión e integración por Claude A / conexión en `juego/src/modos/oficios.js` por Claude B junto con el Mecánico (#143).
 
 ## 6-dic-2026 · Run City 0.29.0 «Al toque» · Claude A: el GPS común del motor 5.7.0 (F6.0, lo común sube al motor)
 - **El autor:** «continúa». Seguir desarrollando los juegos y los motores. La F6.0 de Turno Cero pide subir al motor lo común de Run City, por piezas y cada una con Run City en verde (`docs/F6-TURNO-CERO.md` § 4.1 y § 9). La primera pieza es el GPS.
