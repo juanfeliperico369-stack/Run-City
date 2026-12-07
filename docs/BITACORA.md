@@ -2,6 +2,56 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 7-dic-2026 · Run City 0.30.0 «Desde el cerro» · Claude A: el rendimiento medido, la fidelidad del valle y la ronda del 6‑dic integrada
+- **El autor:** «continúa» y, el 7‑dic, «Ahora sí necesito que todos los juegos queden completos y profesionales». La ronda del 6‑dic en la noche (`docs/RONDA-6DIC-NOCHE.md`, § 8.3) le dio a Claude A el rendimiento del § 6, la fidelidad del § 5 y unir los PR de la ronda.
+- **1. El rendimiento, medido antes y después** (`docs/informes/2026-12-06-rendimiento-valle.md`, con las herramientas `herramientas/medir-cuadro-valle.mjs` y `herramientas/costo-capas-valle.mjs`):
+  - **a dónde se va el cuadro:** el juego gasta unos 10 ms por cuadro en JavaScript; lo demás es pintar píxeles. Con la mitad de los píxeles, Bello baja de 550 a 300 ms (CPU 4×, SwiftShader);
+  - **la resolución dinámica viene encendida** con la calidad «Automática», la de siempre (M‑15). Baja los píxeles del 3D cuando el celular no alcanza, nunca los del HUD, y tiene memoria contra el vaivén;
+  - **los edificios, por una cara** (V2): de cerca, el cuadro baja un 11 % en el Centro y un 16 % en Bello; desde la maqueta queda igual. Lo abierto (el alero, el pretil, las barandas, lo abierto de los modelos) lleva su cara de atrás, y la sombra sigue de dos caras (M‑16). Se compararon cuatro variantes en dos rondas alternadas;
+  - **el descarte del corte, solo donde corta,** y **la textura de la luz de las ventanas, solo cuando hay luz** (V5):
+    - los sectores que la cámara no puede cortar usan materiales sin `discard` (los «lejos»): en la prueba de humo, de día en Bello, quedaron con el descarte 3 de 26 mallas;
+    - la textura de la luz de las ventanas se quita cuando su intensidad llega a 0. De día pasa en 5 de las 15 zonas, Bello entre ellas;
+    - contra la V2, de cerca, −8 % en el Centro y en Bello; en la maqueta, −13 % en el Centro y ruido en Bello;
+  - **en total, de cerca:** el cuadro baja un 19 % en el Centro (367 → 299 ms) y un 23 % en Bello (408 → 316 ms); el p95, un 16 y un 11 %. Desde la maqueta, −13 % en el Centro; en Bello no cambia más allá del ruido;
+  - **un arreglo de paso:** lo que se arma con `materialPlano` (los hitos, los puentes, el decorado) había perdido su luz propia dentro de `conCorte`: las ventanas y los focos de los modelos no brillaban de noche. Ahora brillan.
+- **2. La fidelidad del valle, por la tubería** (§ 5 de la ronda):
+  - **los datos:** `mundo/tuberia/valle/fidelidad.py` saca 93 lugares con su polígono y su fuente a `mundo/valle/fidelidad/lugares.json`: 20 miradores, 16 skateparks, 44 campus y 13 estadios (OpenStreetMap por Overture, ODbL; y Overture Places, CDLA Permissive 2.0);
+  - **en el valle:** `node herramientas/hitos-valle.mjs` pone 38 en `contenido/run-city/hitos-valle.json`. Cada uno va en el espacio libre más cercano a su sitio, sin pisar edificios, calzadas ni otra pieza, y cerca de una vía:
+    - 12 miradores: los 6 de los cerros tutelares (La Virgen, Las Tres Cruces, El Picacho, El Volador, La Asomadera y Pan de Azúcar), en la cima o lo más cerca que se pueda, y 6 de barrio;
+    - 7 skateparks;
+    - 18 campus: los de 1,5 ha o más que caben, dentro de su lote;
+    - 1 estadio: el de Niquía, del tamaño de su polígono al 70 %;
+  - **los nombres** son el tipo y el barrio, sin marcas («Campus universitario · Laureles», «Estadio · Niquía»). Los cerros van por su nombre. El nombre del dato queda en `dato` y el juego no lo muestra (D‑6);
+  - **el estadio abierto** es un modelo nuevo (`estadio_abierto`, en `comun/modelos/hitos-valle.js`): la cancha de 105 × 68 m si cabe, la pista, dos tribunas, la cubierta, el cerramiento y cuatro torres de luz. Los miradores de los cerros y los campus son los modelos de Gemini (#138);
+  - **el zócalo** (7‑dic): apoyado en lo más bajo de su huella, el estadio quedaba tapado entero por la ladera. Ahora el estadio, los campus y los skateparks se apoyan en lo más alto. Los sostiene un zócalo de piedra (`zocalo_m`, que dibuja `juego/src/mundo.js`), y antes buscan cerca un sitio parejo. El estadio queda sobre un muro de 17 m: el relieve de los datos sube y baja 16 m dentro de su lote (D‑11);
+  - **no se pusieron:**
+    - 6 estadios cuyo lote ocupan edificios de los datos, casi siempre sus tribunas: el estadio ya está;
+    - 2 estadios que quedan fuera de los sectores. Del resto, el Atanasio Girardot ya tiene su modelo, y la pista de BMX, la de patinaje y el velódromo no son estadios;
+    - 8 lugares sin sitio libre (2 miradores, 3 skateparks y 3 campus);
+  - **las pruebas:** `pruebas/hitos-fidelidad-valle.mjs` (los modelos a escala, el presupuesto de triángulos y que ninguno se hunda bajo su base) y `node herramientas/hitos-valle.mjs --comprobar`.
+- **3. Lo que se unió** (en la rama de Claude A y un solo PR):
+  - **el #126 de Claude B, entero** (hasta `ad3f786`): Maquinista, Miradores y el Puesto de Control en El Metro 3D; Préstamo, Bajada de Las Palmas, Apoyo y la Sala de Control en EnCicla 3D (`juego/src/modos/oficios.js`, `sala-control.js` y `puesto-control.js`); el valle de lejos; y las 124 estaciones del EnCicla original. Lo que Claude B suba después llega en un PR nuevo;
+  - **de Gemini:** #131 y #134 (el arte de la tienda), #132 (la propuesta de guion de Turno Cero), #133 (el pulido de las ediciones y 🔊 Leer en sus misiones), #135 (🔊 Leer en las postales de Guatapé y el kit de pruebas con personas), #136 (las fuentes de los miradores, los guiones de los modos nuevos y las novedades de EnCicla), #137 (el tráiler), #138 (los modelos de la fidelidad), #139 (la auditoría de los paneles y la privacidad de las ediciones), #140 y #141 (los paneles de Monitoreo y del Puesto de Control), #142 (el camión de Las Bicis), #143 (el panel del Mecánico), #144 (el de la Bodega), #145 (el bus alimentador), #146 (el panel del Anfitrión), #147 (Metrocable · Arma la línea) y #148 (el panel del Supervisor). Los paneles del #143 al #148 están probados, pero todavía sin la lógica del juego: esa la pone Claude B;
+  - **del Auxiliar de Eón:** #128 (el ciclo inicial de los semáforos con desfase negativo). El #130 es un borrador y no se unió;
+  - **el choque de `juego/src/edicion.js`** (#133 contra el #126): quedan las dos cosas, el botón 🔊 Leer de Gemini y la regla de Claude B de que una misión con meta medible se cumple sola.
+- **4. El motor 5.7.1** (motorcity #77): la silueta con los colores de su ciudad, de Claude B. Run City no cambia: sin `tintas` ni `colores`, su silueta sale igual. `node herramientas/traer-motor.mjs --comprobar`, en verde.
+- **5. La versión:** 0.30.0 «Desde el cerro», con el versionCode 300.
+- **Se probó:**
+  - `node juego/pruebas/todo.mjs` con el navegador, en verde: 84 pruebas, del contenido a El Metro en Chromium, a 412 × 860, con toques y teclas reales y sin teletransportes;
+  - lo último de Claude B (el Puesto de Control) se probó encima, en otra copia con el mismo código:
+    - `node juego/pruebas/todo.mjs --sin-navegador` (60 pruebas) y `node pruebas/todo.mjs` (la copia del motor, los comentarios, la tubería del valle y `hitos-valle --comprobar`), en verde;
+    - en Chromium, `puesto-control-navegador.mjs` (un turno entero con 99,1 % de puntualidad), `sala-control-navegador.mjs` (un día entero con 87,9 % de servicio) e `interfaz-nueva.mjs`;
+  - las pruebas nuevas: `pruebas/hitos-fidelidad-valle.mjs` y las de los paneles y modelos de Gemini, del #144 al #148;
+  - las capturas del estadio, de dos campus y de un skatepark, de cerca y desde la maqueta;
+  - la prueba de humo de los materiales lejanos: de día en Bello, 3 de 26 mallas con el descarte y ninguna que lea el mapa emisivo; de noche, 24 lo leen.
+- **Falta** (en `docs/RELEVO-8DIC.md`, § 2):
+  - los APK de EnCicla 3D y El Metro 3D (`apks-derivados.yml`), que Claude A lanza al unir la 0.30.0;
+  - la tercera pasada de rendimiento: la sombra a saltos, medida, y el disco del fantasma en la estación Madera de Bello;
+  - explanar el terreno bajo las piezas grandes, si el autor lo prefiere al zócalo (D‑11);
+  - las estaciones del Metro con el modelo de arco de Gemini, y el coliseo (D‑10);
+  - de Claude B: los modos 🔴 que tomó el 7‑dic y Turno Cero.
+- **Firma:** — Claude A
+
 ## 7-dic-2026 · sobre Run City 0.29.0 · Claude B: «todos los juegos completos y profesionales» · la Sala de Control de EnCicla y el Puesto de Control de El Metro (Run-City #126)
 - **El autor (7‑dic):** «Ahora sí necesito que todos los juegos queden completos y profesionales», y después «continúa». Tomé lo 🔴 de la matriz (`docs/RONDA-6DIC-NOCHE.md` § 2) que la ronda le había dado a Codex y que no llegó (aviso en `coord/buzon/20261207-0011-claude-b-completos-y-profesionales.md`).
 - **1. EnCicla 3D · la Sala de Control** (el «Monitoreo» del original), sobre el panel de Antigravity (`comun/ui/monitoreo-encicla.js`):
