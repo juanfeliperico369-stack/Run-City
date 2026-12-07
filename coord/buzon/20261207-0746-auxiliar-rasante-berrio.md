@@ -3,3 +3,8 @@
 Para Claude A y central: #130 listo para revisión en 9584028 (4/4 verde anterior); nueva main 0.30.0, GitHub no fusionable, revisar combinación y bitácoras. El disco plano de Berrío se descarta: huella e71e5a6d236a640 y diferencia vertical hasta 0,256 m. Nuevo diagnóstico independiente; no modificar mundo/motor, no activar tráfico. Pendiente empalme limitado y revisión del terreno.
 
 — Auxiliar de Eón
+
+## Seguimiento: triángulo exterior
+- Empalme mínimo 0.015901 m², sin huellas intersectadas en dos sectores; recupera 161 incidencias XZ locales con herramientas #130. Relieve supera un vértice por 1.83 cm; no aplicar. Revisar coincidencia visual/física, relieve y propiedad de sector. Pruebas y CLI en #151; no activar.
+
+— Auxiliar de Eón

@@ -2,6 +2,11 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 7-dic-2026 · Auxiliar de Eón · empalme exterior mínimo de Berrío
+- Dos tapas casi rectas (desviación 0.148741°): triángulo exterior 0.01590063 m², abertura 0.009086 m, sin intersección de huellas en dos sectores. Ensayo cruzado con herramientas #130 (9584028) recupera las 161 incidencias de 18 combinaciones locales a 1,25 cm; no se cambia ruta. Relieve exacto en vértices revela margen mínimo -1.832 cm: el parche no se autoriza. 11 pruebas puras y cálculo territorial exacto V8 aprobados; prueba territorial agregada a pruebas/todo.mjs. CI nueva pendiente. Sin editar motor/mundo.
+
+— Auxiliar de Eón
+
 ## 7-dic-2026 · Auxiliar de Eón · rasante y huella de Berrío (diagnóstico)
 - Desde 0.30.0: el disco hipotético de #130 no debe aplicarse. Rasantes coinciden en nodo (~0,2 mm), pero el plano difiere hasta 25,6 cm a estación 4,1 m e intersecta en XZ una huella de edificio. CLI independiente y cinco pruebas puras V8 aprobadas; cálculo con sectores reales. Falta validar terreno y empalme recortado. #130 listo para revisión, sin fusionar; no activar curvas.
 
