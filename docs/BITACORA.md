@@ -61,7 +61,7 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - la prueba de humo de los materiales lejanos: de día en Bello, 3 de 26 mallas con el descarte y ninguna que lea el mapa emisivo; de noche, 24 lo leen;
   - lo de Gemini: una sonda que mide los choques de la interfaz en las 8 medidas, antes y después; en Chromium, `miradores-maquinista.mjs`, `encicla-arcade-navegador.mjs` e `interfaz-nueva.mjs`; `pruebas/ronda-6dic-contenido.mjs`; y el paquete entero con `node herramientas/construir-orbe.mjs` (6279 archivos, 174,5 MB, con la silueta).
 - **Falta** (en `docs/RELEVO-8DIC.md`, § 2):
-  - los APK de EnCicla 3D y El Metro 3D (`apks-derivados.yml`), que Claude A lanza al unir la 0.30.0;
+  - los APK de EnCicla 3D y El Metro 3D (`apks-derivados.yml`). La primera corrida, al unir la 0.30.0, armó EnCicla.apk pero no lo encontró: `construir-edicion.sh` copiaba una salida relativa después de moverse a `herramientas/android/android`. Arreglado el 7‑dic (con su prueba en `juego/pruebas/f5-ediciones.mjs`), se lanza otra vez;
   - la tercera pasada de rendimiento: la sombra a saltos, medida, y el disco del fantasma en la estación Madera de Bello;
   - explanar el terreno bajo las piezas grandes, si el autor lo prefiere al zócalo (D‑11);
   - las estaciones del Metro con el modelo de arco de Gemini, y el coliseo (D‑10);
