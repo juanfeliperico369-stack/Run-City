@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vitrina · Anfitrión de Estación 2D · EnCicla</title>
+<link rel="stylesheet" href="../../comun/ui/anfitrion-encicla.css">
+<style>
+  html, body, #raiz { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #10261e; }
+</style>
+</head>
+<body>
+<div id="raiz"></div>
+<script type="module">
+import { estadoDemoAnfitrion, montarAnfitrionEncicla } from '../../comun/ui/anfitrion-encicla.js';
+
+const EXTRA = [
+  { id: 'u-04', nombre: 'Valeria M.', tipo: 'revision', frase: 'Esta bici tiene el freno trasero suelto, mejor revisarla.', pacienciaPct: 64 },
+  { id: 'u-05', nombre: 'Andrés G.', tipo: 'prestamo', frase: '¿Me prestas una bici para bajar al Centro?', pacienciaPct: 82 }
+];
+let idx = 0;
+const estado = estadoDemoAnfitrion();
+const raiz = document.getElementById('raiz');
+
+const panel = montarAnfitrionEncicla(raiz, {
+  estadoInicial: estado,
+  alAccion(ev) {
+    if (ev.tipo === 'pausar') {
+      estado.pausado = !estado.pausado;
+      estado.mensajeGomez = estado.pausado ? 'Turno en pausa.' : '¡Volvemos a atender la estación!';
+      panel.actualizar(estado);
+      return;
+    }
+    if (ev.tipo === 'cerrar') {
+      estado.mensajeGomez = 'Vista previa de Anfitrión: en el juego este botón regresa al Valle de Aburrá.';
+      panel.actualizar(estado);
+      return;
+    }
+    if (ev.tipo === 'pedir_balance') {
+      estado.bicis = Math.round(estado.capacidad / 2);
+      estado.mensajeGomez = '¡Camión de balance en punto! Anclajes equilibrados al 50 %.';
+      panel.actualizar(estado);
+      return;
+    }
+    const pos = estado.fila.findIndex(u => u.id === ev.usuarioId);
+    if (pos < 0) return;
+    const u = estado.fila.splice(pos, 1)[0];
+    if (ev.tipo === 'entregar_bici') estado.bicis = Math.max(0, estado.bicis - 1);
+    if (ev.tipo === 'recibir_bici') estado.bicis = Math.min(estado.capacidad, estado.bicis + 1);
+    estado.atendidos += 1;
+    estado.hojas += 10;
+    estado.mensajeGomez = `¡Excelente trato! Atendiste a ${u.nombre} y sumaste +10 Hojas.`;
+    const sig = EXTRA[idx % EXTRA.length];
+    idx += 1;
+    estado.fila.push({ ...sig, id: `${sig.id}-${idx}` });
+    panel.actualizar(estado);
+  }
+});
+</script>
+</body>
+</html>

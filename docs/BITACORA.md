@@ -149,6 +149,13 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - Inspección visual real en Chromium WebGL (Three.js) en 4 vistas (`alimentador` cerrado y con puertas abiertas, `corredor` frente/trasera, `0` errores).
   - En verde: `pruebas/bus-alimentador-3d.mjs`, `juego/pruebas/modelos.mjs`, `pruebas/comentarios-tragados.mjs`, `pruebas/sintaxis-juego.mjs` y `herramientas/traer-motor.mjs --comprobar`.
 - **Qué falta:** revisión e integración por Claude A / uso directo por Claude B al implementar el modo de buses alimentadores en El Metro 3D.
+## 6-dic-2026 · Ronda 6-dic noche (EnCicla · Panel 2D «Anfitrión») · Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual)
+- **Qué cambió:** panel 2D independiente de **Anfitrión de Estación** para EnCicla (`docs/RONDA-6DIC-NOCHE.md` § 2.1), compatible con `PanelOficio` (`juego/src/modos/oficios.js`):
+  - `comun/ui/anfitrion-encicla.js` y `comun/ui/anfitrion-encicla.css`: vista panorámica SVG de la estación con anclajes dinámicos (sin marcas ajenas ni recursos externos), 4 tipos de solicitud con formas A-4 únicas (`●` préstamo, `▲` devolución, `◆` ruta, `■` falla), bloqueo automático con aviso de `pedir_balance` cuando la estación queda vacía o llena, botones `>= 48 px`, contraste WCAG AA (A-3), foco preservado al repintar y diseño adaptable (`412 × 860` vertical y `860 × 412` horizontal);
+  - `docs/arte/vitrina-anfitrion-encicla.html`: vitrina interactiva 100 % offline para revisar flujo de atención y accesibilidad;
+  - `pruebas/anfitrion-encicla-ui.mjs`: validación de formas A-4, 7 acciones, render panorámico, control vacía/llena, escape XSS, cero nombres de IA y CSS táctil.
+- **Qué se probó:** `node pruebas/anfitrion-encicla-ui.mjs`, `node pruebas/comentarios-tragados.mjs`, `node pruebas/sintaxis-juego.mjs` y `node herramientas/traer-motor.mjs --comprobar` en verde; inspección visual real en Chromium (`412 × 860`, `860 × 412` y simulación `protanopia` A-4) confirmando `0` desborde, `0` botones `< 44 px`, `0` recortes, `0` errores, atención interactiva (`❦ 110 -> ❦ 140`, `Atendidos 5 -> 8`) y corrección visual de separación de columnas SVG y peso tipográfico negrita (`800`) en botones.
+- **Qué falta:** revisión de Claude A para unir a `main` y enlace del panel dentro del modo jugable «Anfitrión» por Claude B sobre `oficios.js`.
 
 ## 6-dic-2026 · Run City 0.29.0 «Al toque» · Claude A: el GPS común del motor 5.7.0 (F6.0, lo común sube al motor)
 - **El autor:** «continúa». Seguir desarrollando los juegos y los motores. La F6.0 de Turno Cero pide subir al motor lo común de Run City, por piezas y cada una con Run City en verde (`docs/F6-TURNO-CERO.md` § 4.1 y § 9). La primera pieza es el GPS.
