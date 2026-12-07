@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
+import {construirUnion,seguirUnion,medirConflictos} from '../../herramientas/ensayar-conectores-curvas.mjs';
 import {medirUnion,conexionesCandidatas} from '../../herramientas/diagnosticar-uniones-curvas.mjs';
 import {solapaHuella,ensayarTramo,ensayarIndependientes,muestraSuave,ensayarSuavizado,perfilDinamico,splineCarril,muestraSpline,evaluarSpline,giroProxy,evaluarGiro,seguirCentro,evaluarCentro,paresLocales,prepararLocal} from '../../herramientas/ensayar-separacion-curvas.mjs';
 import {fileURLToPath} from 'node:url';
@@ -204,3 +205,19 @@ for(const n of resultadoUniones.out)for(const p of n.pairs){
   assert.ok(Number.isFinite(p.gap)&&Number.isFinite(p.dy));
 }
 console.log('✓ Uniones de curvas: CLI territorial, '+resultadoUniones.out.length+' nodos');
+
+const gSiguiente=prepararTrayectoriaVial([[40,0],[60,0],[80,10]]);
+const cSiguiente={...cDinamico,trayectoria:gSiguiente,largo:gSiguiente.largo};
+const spSiguiente=splineCarril(cSiguiente,4);
+const conector=construirUnion(splRecta,spSiguiente,6,8);
+for(const s of [conector.start,conector.end]){
+  const a=conector.muestra(s-1e-6),b=conector.muestra(s+1e-6);
+  for(const k of ['x','z','dx','dz','ddx','ddz'])assert.ok(Math.abs(a[k]-b[k])<1e-4,'Continuidad C2 conector '+k);
+}
+assert.equal(seguirUnion(conector,.1).retroceso,0);
+assert.throws(()=>construirUnion(splRecta,spSiguiente,0,8),RangeError);
+assert.throws(()=>conector.muestra(-1),RangeError);
+const conflictosSint=medirConflictos(conector,conector,1);
+assert.ok(conflictosSint.conflicts>0&&conflictosSint.rows[0].fuera>0);
+for(const f of conflictosSint.rows)assert.equal(f.fuera+f.ambosDentro,conflictosSint.conflicts);
+console.log('✓ Conectores C2: continuidad, seguimiento y contabilización de conflictos');

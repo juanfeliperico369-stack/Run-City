@@ -69,3 +69,8 @@
 - 7 nodos de 4 vías candidatas; solo dos transiciones dirigidas entre ellas y ninguna con rectos del adaptador en 12 sectores. Berrío comparte posición/altura nodal, pero salto de rumbo 19–21°. No habilitar: falta conector de giro, comprobar vías cortas y revisar exención de colisión de mismo tramo en motor. CLI territorial y regresiones aisladas; CI nueva pendiente. Orbe anterior TimeoutError, causa no determinada.
 
 — Auxiliar de Eón
+
+## Seguimiento: conectores C2
+- Dos conexiones Berrío con propuestas continuas XZ a 5 cm. 48774 pares invaden reserva de 30 cm, todos dentro de ±10 m de estación original; exclusión mutua obligatoria. Falta validar reserva real, altura, obstáculos y juego. CI anterior 4/4. No activar.
+
+— Auxiliar de Eón

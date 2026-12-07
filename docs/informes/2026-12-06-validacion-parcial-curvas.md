@@ -264,3 +264,16 @@ Todos los vecinos enumerados quedaron fuera del adaptador actual; en los de long
 `RedTrafico.paso` transfiere actor a estación cero y velocidad cero en nodo, pero `estado` muestrea directamente el nuevo carril, sin interpolación de rumbo; la reserva exclusiva no resuelve el salto de orientación. `pasoProtegidoJugador` tiene una exención para interiores del mismo tramo, explícitamente justificada por bandas rectas disjuntas. Antes de curvas debe limitarse a geometría certificada o evaluarse el barrido; no se altera aquí por coordinación con Claude A. También se requiere revisar la conectividad de calles cortas y permisos de cebra, superficie, obstáculos y reservas antes de ampliar rutas. No activar candidatos.
 
 Se añade CLI `node herramientas/diagnosticar-uniones-curvas.mjs`, con regresiones puras de unión angular (envoltura ±180°), posición, nodos y exclusión de retornos, aprobadas en V8; la ejecución real de la CLI queda incluida en la suite Node y pendiente de CI del nuevo SHA. Orbe del commit anterior falló con TimeoutError según job 146297326640; no se determinó causalidad. APK y pruebas pasaron, juego en curso al revisar. No se cambian mapa, motor ni producción.
+
+## Conector quíntico C2 y exclusión mutua del nodo de Berrío
+
+Se interpolan posición y derivadas primera y segunda de los splines candidatos en los puntos de recorte, con un polinomio de grado cinco por coordenada X/Z. Rumbo de carrocería integrado por RK4 en la ruta completa sin reinicio en nodo. Datos de `cffd0529f74db36ce391dd9857a1c8c4cf7b6018`. Diez recortes por lado (2,3,4,5,6,7,8,9,10,12 m), 100 por sentido, 25 cm de estación; huella 4,4 × 1,9 m sobre la unión de las cintas, excluyendo 2,5 m en extremos externos. Filtro: cero salidas, cero retrocesos, giro ≤35°.
+
+| Sentido | Favorables iniciales | Recortes (m) | Poses a 5 cm | Giro máximo | Salidas | Retrocesos |
+|---|---:|---|---:|---:|---:|---:|
+| + | 91/100 | 10/10 | 2553 | 23,4708° | 0 | 0 |
+| − | 75/100 | 2/2 | 2553 | 29,7163° | 0 | 0 |
+
+Se compararon todos los pares de poses con centros a ≤5,5 m en recorridos opuestos, excluyendo 12 m en extremos externos de cada ruta. SAT con reserva rectangular 30 cm: 388631 pares próximos, 48774 invasiones; máxima distancia de cualquiera de las dos estaciones al nodo entre esos pares 8,2223 m. Ninguna invasión detectada con alguna estación fuera de ±10 m del nodo. No es radio XZ ni longitud de arco; no prueba seguridad continua ni colisión temporal. Debe adquirirse reserva antes del conector y liberarse después del paso de la huella completa; comprobar bloqueos dinámicos. No se prueban altura, obstáculos, control temporal ni extremos externos.
+
+CLI `node herramientas/ensayar-conectores-curvas.mjs`. Cálculo exacto publicado ejecutado en V8 con datos reales, regresiones de continuidad C2, avance y contabilización de conflictos aprobadas. La primera regresión sintética usaba longitud 40 en una trayectoria de longitud distinta y fue corregida para usar la longitud real antes de publicar. CI anterior cffd052 4/4 verde; log juego 146306353338 confirma diagnóstico territorial Node. Node y CI de nuevo SHA pendientes. No se activa tráfico.

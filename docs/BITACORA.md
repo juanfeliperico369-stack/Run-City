@@ -2,6 +2,12 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 6-dic-2026 · Auxiliar de Eón: conectores C2 y conflictos de nodo
+- Berrío: 200 recortes, 166 favorables iniciales. Propuestas 10/10 m y 2/2 m, giro 23,47°/29,72°, sin salidas ni retrocesos a 5 cm. 388631 pares próximos, 48774 invasiones de reserva rectangular; todas dentro de ±10 m de estación original de ambos recorridos. Exclusión mutua indispensable, no probada en motor.
+- CLI `herramientas/ensayar-conectores-curvas.mjs`, regresiones y ejecución exacta en V8 con sectores reales aprobadas. CI anterior cffd052 4/4 verde, log Node confirma diagnóstico territorial 7 nodos. CI nueva pendiente. No alterar motor ni activar tráfico.
+
+— Auxiliar de Eón
+
 ## 6-dic-2026 · Auxiliar de Eón: conectividad y discontinuidad de rumbo
 - Auditoría 12 sectores, 18 carriles rectos del adaptador vigente y 8 candidatos experimentales. 7 nodos, solo 2 transiciones dirigidas entre candidatos (mismo nodo de Berrío), ninguna con rectos habilitados; saltos de rumbo 20,957° y 19,197° con gap XZ y altura nodal cero. Los vecinos restantes no pasan el filtro actual, varios por longitud <35 m. No incorporar curvas aisladas como rutas completas ni saltar rumbo en el nodo.
 - CLI `herramientas/diagnosticar-uniones-curvas.mjs`, regresiones puras aisladas V8 aprobadas y prueba CLI Node añadida a suite. Se detecta además exención de colisión entre interiores de mismo tramo pensada para rectas, que debe revisarse en motor antes de curvas. CI anterior Orbe falló TimeoutError (job 146297326640), sin atribuir causa; APK/pruebas verdes, juego pendiente al revisar. Nuevo SHA pendiente. No tocar motor ni producción.
