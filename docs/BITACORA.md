@@ -2,6 +2,11 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 6-dic-2026 · Auxiliar de Eón: discontinuidad de superficie en nodo de dos vías
+- El renderizador de mundo añade disco de asfalto a nodos con ≥3 vías, no al nodo de dos tramos de Berrío n2jwqnicbc. Contrafactual XZ con disco de 14 lados y radio 4,1 m (regla de cruces existente), sin cambiar el mapa. 18 combinaciones (3 conectores/sentidos × 2 perfiles × 3 márgenes), 960 poses cada una a 1,25 cm dentro de ±6 m de estación: 161 incidencias acumuladas originales, cero restantes con parche. Márgenes 0/0,10/0,20 m por lado, malla ajustada a dimensiones; no son recuentos anidados ni accidentes. No prueba altura, andenes, obstáculos ni toda la ruta. CLI y regresión Node añadidas; cálculo equivalente V8 con datos reales. CI anterior 3c20152 4/4 verde; CI nueva pendiente. No aplicar parche ni activar tráfico.
+
+— Auxiliar de Eón
+
 ## 6-dic-2026 · Auxiliar de Eón: cribado dimensional y contraejemplos al refinar
 - Cinco perfiles ilustrativos, 2 sentidos, pasos 5 y 2,5 cm. Auto y moto revelan salidas en retorno al refinar; camioneta/bus/camión fallan por huella y/o giro. 11 recortes alternativos del retorno: 2/5 m pasa a 2,5 cm en ligeros, pero al refinar a 1,25 cm y duplicar malla de huella detecta 6/17 salidas (moto/auto). Ida mantiene cero en ese ensayo. NO autorizar retorno ni vehículos pesados. No se modifica configuración vigente de los ensayos anteriores.
 - CLI `herramientas/ensayar-perfiles-curvas.mjs`, batalla parametrizable, clasificación que veta cualquier incidencia y nunca autoriza. Regresión territorial Node añadida; ensayos equivalentes V8 con datos reales. CI anterior 43bfabd 4/4 verde, log confirma barrido y frenado. CI nueva pendiente. Sin tocar motor/producción.

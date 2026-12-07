@@ -340,3 +340,20 @@ Perfiles experimentales (no catálogo): moto 2,2×0,85 m batalla 1,45; auto 4,4�
 Se exploraron 11 recortes alternativos del retorno para moto/auto a 2,5 cm: 2/3, 2/5, 2/6, 2/8, 3/3, 4/4, 5/5, 6/6, 8/8, 10/10, 12/12 m. Solo 2/5 obtuvo cero salidas en ambos perfiles. Al refinar simultáneamente a 1,25 cm y malla ≥21×9, 8286 poses interiores por sentido/perfil, se detectaron 6 salidas de moto (primera estación 48,7586) y 17 de auto (47,9212) en ese retorno alternativo; ida 10/10 permaneció sin incidencias detectadas en ambos ligeros. No se puede separar el efecto temporal de la malla en esta última comparación. No se sustituye el retorno de los ensayos de reservas por el alternativo. No se declaran trayectorias autorizadas; buscar margen geométrico positivo, cobertura continua y volver a comprobar colisiones con dimensiones mixtas.
 
 CLI `node herramientas/ensayar-perfiles-curvas.mjs`; clasificación `rechazado_en_ensayo` si algún muestreo detecta salida, retroceso o giro >35°; en otro caso `candidato_pendiente` (no autorizado). Se añade regresión sintética y territorial a Node, pendiente de CI. La CI del SHA anterior 43bfabd completó 4/4 y el log juego 146372428158 confirma frenado y barrido. No se cambia motor ni juego.
+
+## Contrafactual de superficie de unión en nodo de dos vías
+
+En `juego/src/mundo.js` se dibuja un disco de asfalto de 14 lados y radio max(calzada_m)/2+0,6 cuando hay al menos tres vías no aeroportuarias. El nodo compartido n2jwqnicbc ([14404,81;25750]) tiene dos vías identificadas en los dos sectores auditados V57_102 y V57_103; las cintas terminan con bordes planos. Se ensaya un disco hipotético con esa misma regla de radio (4,1 m para 7 m de calzada), añadido únicamente a la unión XZ del diagnóstico. No se modifica el renderizador, la red, el mapa ni los datos de producción. El disco no es una recomendación de ampliación física sin revisar contexto.
+
+Se usan las tres configuraciones anteriores de ida (10/10), regreso (2/2) y regreso alternativo (2/5), moto/auto, y se inflan largo/ancho por 2m con margen m=0/0,10/0,20 m por lado. Malla densidad 2 de huella, paso máximo de estación 1,25 cm, 960 poses por combinación en ±6 m de estación alrededor del nodo. 18 combinaciones, 17 280 poses totales contabilizadas con repetición. Cálculo equivalente en V8 sobre datos de `3c2015237068afe7ae789d5c75c4f7de86338d60`.
+
+| Trayectoria | Perfil | Incidencias originales m=0 / 0,10 / 0,20 | Restantes con disco |
+|---|---|---|---|
+| Ida 10/10 | Moto | 0 / 0 / 0 | 0 / 0 / 0 |
+| Ida 10/10 | Auto | 0 / 0 / 1 | 0 / 0 / 0 |
+| Regreso 2/2 | Moto | 10 / 6 / 10 | 0 / 0 / 0 |
+| Regreso 2/2 | Auto | 15 / 16 / 20 | 0 / 0 / 0 |
+| Regreso 2/5 | Moto | 6 / 15 / 7 | 0 / 0 / 0 |
+| Regreso 2/5 | Auto | 17 / 17 / 21 | 0 / 0 / 0 |
+
+Total 161 incidencias originales (recuento acumulado de poses por escenario, no posiciones únicas), cero restantes. Las incidencias originales se concentran aproximadamente entre −2,584 y +2,541 m de estación respecto del nodo. El número de puntos de huella y sus posiciones cambian al inflar dimensiones; por eso los conteos pueden no ser monótonos, y no certifican margen continuo. Se apoya la hipótesis de discontinuidad de superficie XZ, no se prueba que todo el espacio añadido sea transitable. Revisar alturas, pendientes, drenaje/andenes, ciclovías, obstáculos y propiedad del sector antes de proponer cambios visuales; verificar cobertura continua y ruta completa, barridos, reservas y controlador con superficie final. No extrapolar a vehículos pesados. CLI `node herramientas/diagnosticar-superficie-nodo.mjs`, regresión sintética/territorial añadida, pendiente ejecución Node. CI anterior `3c20152` 4/4 éxito. Primer barrido más amplio agotó tiempo de ejecución; se redujo a ventana local de ±6 m sin afirmar validación de toda la ruta. No activar.

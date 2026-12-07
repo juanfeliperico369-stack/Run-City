@@ -1,3 +1,4 @@
+import {discoHipotetico,medirSuperficieLocal} from '../../herramientas/diagnosticar-superficie-nodo.mjs';
 import {huellaPerfil,clasificarPerfil} from '../../herramientas/ensayar-perfiles-curvas.mjs';
 import {avanzarFrenado,barridoReserva} from '../../herramientas/ensayar-reservas-curvas.mjs';
 import assert from 'node:assert/strict';
@@ -296,3 +297,26 @@ for(const p of rp.perfiles){
   for(const r of p.rows)assert.ok(r.fine.poses>r.coarse.poses);
 }
 console.log('✓ Perfiles curvas: cribado dimensional, refinamiento y veto ante incidencias');
+
+const parcheSint=discoHipotetico([0,0],4.1);
+assert.equal(parcheSint.length,14);
+assert.throws(()=>discoHipotetico([0,0],0),RangeError);
+const perfilSint={largo:2,ancho:1,batalla:1};
+const qSint={x:0,z:0,rumbo:0,s:0};
+const faltaSuperficie=medirSuperficieLocal([qSint],[],parcheSint,perfilSint,.2,0);
+assert.equal(faltaSuperficie.original,1);assert.equal(faltaSuperficie.parche,0);assert.equal(faltaSuperficie.soloParche,1);
+const sinParche=medirSuperficieLocal([qSint],[],[],perfilSint,.2,0);
+assert.equal(sinParche.parche,1);assert.equal(sinParche.soloParche,0);
+assert.throws(()=>medirSuperficieLocal([qSint],[],[],perfilSint,-1,0),RangeError);
+const cliSuperficie=fileURLToPath(new URL('../../herramientas/diagnosticar-superficie-nodo.mjs',import.meta.url));
+const corridaSuperficie=spawnSync(process.execPath,[cliSuperficie],{encoding:'utf8',timeout:120000,maxBuffer:1024*1024});
+assert.equal(corridaSuperficie.status,0,corridaSuperficie.error?.message||corridaSuperficie.stderr||'Falló diagnóstico de superficie');
+const superficieNodo=JSON.parse(corridaSuperficie.stdout);
+assert.equal(superficieNodo.out.length,18);
+assert.ok(superficieNodo.vecinos.length>=2);
+assert.ok(superficieNodo.out.some(r=>r.original>0));
+for(const r of superficieNodo.out){
+  assert.ok(r.n>0&&r.original<=r.n);
+  assert.equal(r.original,r.parche+r.soloParche);
+}
+console.log('✓ Superficie nodo: contrafactual, 18 escenarios y recuentos');
