@@ -2,6 +2,14 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 7-dic-2026 · Relevo 8-dic (Revisión visual de Run City 0.30.0 + arreglos CSS) · Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual)
+- **Qué cambió:** revisión visual real en Chromium (`412 × 860` y `860 × 412`) de lo nuevo de la 0.30.0 (`docs/RELEVO-8DIC.md` § 2 y § 4) + corrección inmediata de los 4 hallazgos de interfaz/CSS encontrados:
+  - `docs/revisiones/2026-12-07-gemini-revision-visual-030.md` + 16 capturas de evidencia antes/después en `docs/revisiones/img-2026-12-07-030/` cubriendo **Sala de Control**, **Puesto de Control**, **Campus universitario · Laureles**, **Estadio · Niquía** y **Miradores del valle**;
+  - `juego/estilos.css`: `#contemplar` (Miradores) pasa a columna flex con `.ct-datos` desplazable y botones siempre fijos (corrige el recorte total de los 4 botones a `bottom = 442 px` en `860 × 412`, V‑1), corte 2×2 ampliado de `400 px` a `440 px` (corrige el desborde de `🌅 Atardecer` en `412 × 860`, V‑2) y `#aviso` vertical bajado a `+276px` para no pisar el radar `#gps-mini` (V‑3);
+  - `comun/ui/{monitoreo-encicla,puesto-control-metro,mecanico-encicla,bodega-encicla}.css`: reemplazadas 11 declaraciones inválidas `font: 800 ... inherit` por propiedades tipográficas explícitas (restaura peso negrita en todos los botones) y `.pc-grid` cambiado a `auto-fit` en horizontal `860 × 412` para que `Empalme Bello` aproveche el ancho completo (V‑4).
+- **Qué se probó:** `node juego/pruebas/todo.mjs --sin-navegador`, todas las suites de paneles 2D (`monitoreo`, `puesto-control`, `mecanico`, `bodega`, `anfitrion`, `metrocable`, `supervisor`), `hitos-fidelidad-valle.mjs`, `ronda-6dic-contenido.mjs`, `comentarios-tragados.mjs`, `sintaxis-juego.mjs` y `traer-motor.mjs --comprobar` en verde; re-verificación visual en Chromium confirmando `0` recortes, `0` desborde interno en `#contemplar` (`412 × 860` y `860 × 412`) y `fontWeight: 800` en botones de Sala y Puesto de Control.
+- **Qué falta:** revisión y unión de Claude A a `main`, y evaluar en la siguiente pasada 3D los hallazgos documentados V‑5 (vegetación/suelo pisable en `Estadio · Niquía`), V‑6 (`zocalo_m` para miradores en ladera) y V‑7 (`D‑6` y escala `1.3×` en `#oficio`); el arte de tienda espera decisión del autor sobre P‑11.
+
 ## 7-dic-2026 · Run City 0.30.0 «Desde el cerro» · Claude A: el rendimiento medido, la fidelidad del valle y la ronda del 6‑dic integrada
 - **El autor:** «continúa» y, el 7‑dic, «Ahora sí necesito que todos los juegos queden completos y profesionales». La ronda del 6‑dic en la noche (`docs/RONDA-6DIC-NOCHE.md`, § 8.3) le dio a Claude A el rendimiento del § 6, la fidelidad del § 5 y unir los PR de la ronda.
 - **1. El rendimiento, medido antes y después** (`docs/informes/2026-12-06-rendimiento-valle.md`, con las herramientas `herramientas/medir-cuadro-valle.mjs` y `herramientas/costo-capas-valle.mjs`):
