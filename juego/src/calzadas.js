@@ -7,7 +7,16 @@
 /* la distancia en planta de p a un segmento [a, b] y el parámetro t (0 en a, 1 en b) del punto más cercano */
 export function distSeg(p, a, b) { const dx = b[0] - a[0], dz = b[1] - a[1], l2 = dx * dx + dz * dz; let t = l2 ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / l2 : 0; t = Math.max(0, Math.min(1, t)); return { d: Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dz), t }; }
 /* la polilínea 3D de un tramo: la rasante recta desde la altura de su primer nodo, con su pendiente */
-export function alturasTramo(t, h0) { const pts = t.puntos; let acc = 0; const out = [[pts[0][0], h0, pts[0][1]]]; for (let i = 1; i < pts.length; i++) { acc += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); out.push([pts[i][0], h0 + t.pendiente * acc, pts[i][1]]); } return out; }
+/* los puntos 3D de un tramo desde la altura h0 de su nodo inicial. Con la cota de cada punto (tramos[].alturas, del craqueo desde
+   el 8‑dic) la vía sube y baja con la rasante; sin ella (Orbe y los sectores de antes), recta con su pendiente. reves: de su nodo
+   final al inicial (h0 es entonces la del final) */
+export function alturasTramo(t, h0, reves = false) {
+  const pts = reves ? [...t.puntos].reverse() : t.puntos, A = t.alturas;
+  if (A && A.length === pts.length) { const B = reves ? [...A].reverse() : A, d = h0 - B[0]; return pts.map((p, i) => [p[0], B[i] + d, p[1]]); }
+  const s = reves ? -1 : 1; let acc = 0; const out = [[pts[0][0], h0, pts[0][1]]];
+  for (let i = 1; i < pts.length; i++) { acc += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); out.push([pts[i][0], h0 + s * t.pendiente * acc, pts[i][1]]); }
+  return out;
+}
 /* el punto a s metros a lo largo de una polilínea 3D [x, y, z] (medidos en planta) */
 export function enS(p3, s) {
   for (let i = 1; i < p3.length; i++) { const a = p3[i - 1], b = p3[i], l = Math.hypot(b[0] - a[0], b[2] - a[2]);

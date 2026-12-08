@@ -120,11 +120,13 @@ function crearAvioneta(escena) {
 }
 
 export class Jugador {
-  constructor({ escena, mundo, vehiculos, vestuario, x = 1350, z = 1085, rumbo = 0, pasoArcade = null, choquePared = null }) {
+  constructor({ escena, mundo, vehiculos, vestuario, x = 1350, z = 1085, rumbo = 0, pasoArcade = null, choquePared = null, seguridadSuelo = null }) {
     Object.assign(this, { escena, mundo, vestuario });
     this.pasoArcade = pasoArcade || pasoProvisional;   /* el del motor (fisica/arcade.js) o el provisional, con la misma firma */
     /* el choque que desliza del motor 5.8.0 (A‑P3, fisica/arcade.js). Si la copia del motor no lo trae, el choque de antes */
     this.choquePared = choquePared;
+    /* la red de seguridad del suelo (motor 5.9.0): el muro de pendiente y el último punto seguro de la vía */
+    this.seguridadSuelo = seguridadSuelo; this.puntoSeguro = seguridadSuelo ? new seguridadSuelo.PuntoSeguro() : null;
     this.catalogo = new Map(vehiculos.vehiculos.map(v => [v.id, v]));
     this.e = { x, z, y: mundo.superficie(x, z).h, vy: 0, rumbo, velocidad: 0, enSuelo: true, fase: 0, tiempo: 0, impulsos: 0, freno: 0, giro: 0, chocando: 0, roce: 0, pendiente: 0, caida: 0 };
     this.prev = { ...this.e };
@@ -270,6 +272,14 @@ export class Jugador {
       if (libre) { [rx, rz] = libre; n.velocidad *= 0.85; e.chocando = 0.15; }
       else { rx = e.x; rz = e.z; n.velocidad = 0; e.giro *= 0.5; e.chocando = 0.25; }
     }
+    /* la red de seguridad del suelo (motor 5.9.0, § 3.1 del pedido del autor del 7‑dic): fuera de la vía, el suelo más empinado
+       que el tope del vehículo (a pie 90 %, en bici 40 %, en carro 45 %) es una pared que desliza con el choque de abajo, y un
+       sector que no ha llegado también: nunca una rampa al vacío. En el aire, nadando, en la lancha o volando no cuenta */
+    const SS = this.seguridadSuelo;
+    if (SS && e.enSuelo && M.sueloSeguridad && !this.avioneta && !this.lancha && !this.parapente && !this.nadando) {
+      const m = SS.muroDePendiente({ desde: [e.x, e.z], quiso: [rx, rz], suelo: (x, z) => M.sueloSeguridad(x, z, e.y), limite: SS.pendienteMaxima(this.vehiculo.id) });
+      if (m.muro) { rx = m.quedo[0]; rz = m.quedo[1]; e.muroSuelo = 0.2; } else e.muroSuelo = Math.max(0, (e.muroSuelo || 0) - dt);
+    }
     if (!contraCarro && this.choquePared) {
       /* el choque que desliza (A‑P3 del motor 5.8.0): de refilón (menos de 60°) se conserva el 70 % o más y se sigue de largo, sin
          caerse. Antes, cada cuadro contra la pared quitaba el 10 % y cualquier roce a más de 8,5 m/s tumbaba al jugador. En ruedas el
@@ -384,6 +394,17 @@ export class Jugador {
     /* la fase de las ruedas (y de los pedales del monociclo, que van fijos a la rueda) es la distancia; la de los pedales de la
        bici, solo mientras pedalea: en bajada, frenando o dejándose ir, los pies quietos */
     e.fase += e.velocidad * dt; if (e.empuja) e.fasePedal = (e.fasePedal || 0) + e.velocidad * dt; e.tiempo += dt;
+    /* el último punto seguro de la vía (motor 5.9.0): se guarda en la vía y en el suelo; si fuera de la vía empuja 3 s sin avanzar (un
+       hoyo entre taludes) o cae 25 m bajo la vía, vuelve a ella, a 3 m o más de donde se atascó, quieto y mirando como iba */
+    const PS = this.puntoSeguro;
+    if (PS && !this.avioneta && !this.lancha && !this.parapente) {
+      const s = M.sueloSeguridad ? M.sueloSeguridad(e.x, e.z, e.y) : null, enVia = !!(s && s.via);
+      PS.anotar(e, { seguro: e.enSuelo && enVia && !this.nadando, empuja: avance > 0.3 && !freno && !enVia, dt });
+      if (!this.nadando && PS.atascado(e)) {
+        const p = PS.ultimo([e.x, e.z]);
+        if (p) { e.x = p.x; e.z = p.z; e.y = p.y; e.vy = 0; e.velocidad = 0; e.rumbo = p.rumbo; e.enSuelo = true; e.giro = 0; this._hS = null; this.prev = { ...e }; PS.reiniciar(); this.vueltasVia = (this.vueltasVia || 0) + 1; this.alVolverVia?.(); }
+      }
+    }
   }
   /* la posición dibujada (interpolada entre los dos últimos pasos fijos) */
   dibujar(alfa, dt) {

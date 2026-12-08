@@ -19,6 +19,7 @@ import { armarEdificio } from '../../comun/modelos/arquitectura.js';
 import { indexarSectores } from './indice-sectores.js';
 import { decodificar, normalizarIndice } from '../../comun/sector-formato.js';   // el valle en formato 2 (2‑dic)
 import { RegistroSectorial, dependenciasDirectas, nodosDisponibles } from './registro-sectorial.js';
+import { bordesDeVia, rejillaPisable, enOtraPisable } from './bordes.js';   // las barandas y los muros de contención (8‑dic, § 3.1)
 
 const Zs = z => -z;
 /* el valle con la cara de Medellín (pedido del autor del 1‑dic): el ladrillo a la vista manda (casas de ladera, torres de El
@@ -113,17 +114,21 @@ function conCorte(mat, fantasma, liso = false, descarte = true) {
     /* las caras lisas de la arquitectura (zócalo, planta baja, cornisa, toldos, tejados) no toman la textura de ventanas, y
        las vitrinas y los apliques brillan de noche (atributo aLiso de comun/modelos/arquitectura.js) */
     if (liso) {
-      sh.vertexShader = 'attribute vec2 aLiso;\nvarying vec2 vLiso;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n\tvLiso = aLiso;');
-      sh.fragmentShader = 'varying vec2 vLiso;\nuniform float uNoche;\n' + sh.fragmentShader
+      sh.vertexShader = 'attribute vec2 aLiso;\nattribute float aTapa;\nvarying vec2 vLiso;\nvarying float vTapa;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n\tvLiso = aLiso; vTapa = aTapa;');
+      sh.fragmentShader = 'varying vec2 vLiso;\nvarying float vTapa;\nuniform float uNoche;\n' + sh.fragmentShader
         .replace('#include <map_fragment>', '#ifdef USE_MAP\n\tvec4 sampledDiffuseColor = texture2D( map, vMapUv );\n\tdiffuseColor *= mix( sampledDiffuseColor, vec4( 1.0 ), vLiso.x );\n#endif')
         .replace('#include <emissivemap_fragment>', '#ifdef USE_EMISSIVEMAP\n\tvec4 emissiveColor = texture2D( emissiveMap, vEmissiveMapUv );\n\ttotalEmissiveRadiance *= emissiveColor.rgb * ( 1.0 - vLiso.x );\n#endif\n\ttotalEmissiveRadiance += vLiso.y * uNoche * vec3( 0.86, 0.6, 0.34 );');
     }
     sh.vertexShader = 'varying vec3 vMundo;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n\tvMundo = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     if (!sh.vertexShader.includes('vMundo = (')) sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n\tvMundo = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-    if (fantasma || descarte) sh.fragmentShader = GLSL_CORTE + '\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', fantasma ? '#include <clipping_planes_fragment>\n\tif (corte() < 0.5) discard;' : '#include <clipping_planes_fragment>\n\tif (corte() > 0.5) discard;');
-    if (fantasma) sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\n\tgl_FragColor.a = 0.28;');
+    /* (8‑dic, pedido del autor) en la arquitectura, lo que tapa se oculta entero: aTapa vale 1 en el edificio que tapa (lo marca
+       tapar()), 0,5 en uno que se ve y 0 en lo que no es de ningún edificio (el viaducto, los cables, las piezas), que sigue con el
+       cono de antes. El fantasma deja del edificio oculto una silueta tenue (0,16) */
+    const oculto = liso ? '(vTapa > 0.75 || (vTapa < 0.25 && corte() > 0.5))' : '(corte() > 0.5)';
+    if (fantasma || descarte) sh.fragmentShader = GLSL_CORTE + '\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n\tif (' + (fantasma ? '!' : '') + oculto + ') discard;');
+    if (fantasma) sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\n\tgl_FragColor.a = ' + (liso ? 'vTapa > 0.75 ? 0.16 : 0.28' : '0.28') + ';');
   };
-  mat.customProgramCacheKey = () => clavePrevia + (fantasma ? 'corte-fantasma' : descarte ? 'corte' : 'lejos') + (mat.map ? '-mapa' : '') + (liso ? '-liso' : '');
+  mat.customProgramCacheKey = () => clavePrevia + (fantasma ? 'corte-fantasma' : descarte ? 'corte' : 'lejos') + (mat.map ? '-mapa' : '') + (liso ? '-liso-tapa' : '');
   return mat;
 }
 
@@ -230,12 +235,22 @@ const DESCARTE = () => ({ pos: [], nor: [], col: [], uv: [], liso: [] });   // l
 /* el sumidero que no guarda nada (5‑dic, memoria): los detalles de fachada de un sector lejano ni se arman en arreglos */
 const NADA_ = { push() {} }, NADA = Object.freeze({ pos: NADA_, nor: NADA_, col: NADA_, uv: NADA_, liso: NADA_ });
 const nuevoBufer = () => ({ pos: [], nor: [], col: [], uv: [], liso: [] });
-/* la geometría de un búfer de arquitectura (comun/modelos/arquitectura.js): posición, normal, color, uv y aLiso */
+/* (8‑dic) de quién es cada vértice: los rangos de cada edificio en su búfer (A.dueños: [v0, v1, id]). geometriaArq los pasa a la
+   geometría (userData.dueños: id → [[v0, v1]…]) y al atributo aTapa (0 sin dueño, 0,5 visible, 1 oculto: ver conCorte y tapar) */
+const TAPA_VE = 128, TAPA_OCULTO = 255;
+function marcarDueño(A, id, v0) { if (A === NADA || !id) return; const v1 = A.pos.length / 3; if (v1 > v0) (A.dueños || (A.dueños = [])).push([v0, v1, id]); }
+/* la geometría de un búfer de arquitectura (comun/modelos/arquitectura.js): posición, normal, color, uv, aLiso y aTapa */
 function geometriaArq(A) {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(A.pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(A.nor, 3));
   geo.setAttribute('color', new THREE.Float32BufferAttribute(A.col, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(A.uv, 2));
-  geo.setAttribute('aLiso', new THREE.Float32BufferAttribute(A.liso, 2)); geo.computeBoundingSphere(); return geo;
+  geo.setAttribute('aLiso', new THREE.Float32BufferAttribute(A.liso, 2));
+  if (A.dueños && A.dueños.length) {
+    const t = new Uint8Array(A.pos.length / 3), d = new Map();
+    for (const [v0, v1, id] of A.dueños) { t.fill(TAPA_VE, v0, v1); let l = d.get(id); if (!l) d.set(id, l = []); l.push([v0, v1]); }
+    geo.setAttribute('aTapa', new THREE.BufferAttribute(t, 1, true)); geo.userData.dueños = d;
+  }
+  geo.computeBoundingSphere(); return geo;
 }
 
 export class MundoOrbe {
@@ -297,6 +312,8 @@ export class MundoOrbe {
     this.rejObs = new Map(); this.rejCiclo = new Map(); this.rejPuente = new Map(); this.semaforos = []; this.aspas = [];
     this.decoradoHasta = Infinity; this.sombraHasta = Infinity; this.liberarDetalleHasta = 450; this.detalleExtra = 200;   /* los fija la calidad (principal.js) */
     this.rejVia = new Map();    // los tramos de vía y de ciclovía con su medio ancho: donde no crece el pasto
+    this.rejBaranda = new Map();   // las barandas de los bordes con caída (bordes.js): chocan como una pared baja
+    this._tapados = new Set(); this._tapaCuadro = 0; this._tapaSucio = false;   // los edificios que tapan la vista (tapar)
     this.faroles = new Map();   // los postes de luz puestos [x, altura del suelo, z, giro]: el ambiente enciende los más cercanos de noche
     this.lucesSemaforo = new Map(); this.revisionSemaforos = 0;   // los semáforos puestos [x, suelo, z, giro, sector, posición del cruce]: semaforos.js los enciende (A‑4)
     this.utileria = new Map(); this.revisionUtileria = 0;   // la utilería liviana de cada sector con decorado (0.28): utileria.js la hace volar
@@ -370,8 +387,9 @@ export class MundoOrbe {
     return { tipo: c[1] - Math.max(c[0], c[2]) > 0.03 ? 'pasto' : 'tierra', color: c, rural: !b || !!b.rural };
   }
   /* altura del terreno (relieve del sector, interpolado) */
-  altura(x, zs) {
-    const s = this.datos.get(this.idSector(x, zs)); if (!s) return 0;
+  altura(x, zs) { const s = this.datos.get(this.idSector(x, zs)); return s ? this._alturaEn(s, x, zs) : 0; }
+  /* la altura del relieve de un sector dado (fuera de él, la de su borde más cercano) */
+  _alturaEn(s, x, zs) {
     const r = s.relieve, paso = (s.tamano_m || this.idx?.tamano || 500) / Math.max(1, r.nx - 1), u = (x - s.origen[0]) / paso, v = (zs - s.origen[1]) / paso;
     const i = Math.max(0, Math.min(r.nx - 2, Math.floor(u))), j = Math.max(0, Math.min(r.nz - 2, Math.floor(v))), f = Math.min(1, Math.max(0, u - i)), g = Math.min(1, Math.max(0, v - j));
     /* la misma superficie que dibuja la malla del terreno: cada celda son dos triángulos con la diagonal de (i+1, j) a
@@ -417,6 +435,21 @@ export class MundoOrbe {
       }
     }
     return { h, puente, techo };
+  }
+  /* el suelo para la red de seguridad del motor (fisica/seguridad.js, 8‑dic, § 3.1 del pedido del autor): el relieve con los puentes
+     (sin las cintas de las vías: su borde, de 0,2 a 0,5 m, no es una pendiente) y si el punto está en una vía, con su andén, o en un
+     puente. null si su sector existe pero no ha llegado: ahí no se entra (el relieve de un sector sin cargar valía 0, y el jugador
+     caía al vacío). Sin objetos de más: una sonda son cinco llamadas por paso */
+  sueloSeguridad(x, zs, y = Infinity) {
+    const id = this.idSector(x, zs); if (id && !this.datos.has(id)) return null;
+    const s = this.superficie(x, zs, y, false, false); let via = s.puente;
+    const lv = via ? null : this.rejVia.get(Math.floor(x / 40) * 100000 + Math.floor(zs / 40));
+    if (lv) for (let k = 0; k < lv.length && !via; k++) {
+      const v = lv[k], dx = v.b[0] - v.a[0], dz = v.b[1] - v.a[1], l2 = dx * dx + dz * dz;
+      let t = l2 ? ((x - v.a[0]) * dx + (zs - v.a[1]) * dz) / l2 : 0; t = t < 0 ? 0 : t > 1 ? 1 : t;
+      const ex = x - v.a[0] - t * dx, ez = zs - v.a[1] - t * dz; if (ex * ex + ez * ez <= v.rs * v.rs) via = true;
+    }
+    return { h: s.h, via };
   }
   /* la calle de carros a nivel más cercana a un punto, entre los sectores cargados: [x, z] sobre su eje, o null si no hay a menos
      de r metros (el viaje del mapa, «🚀 Ir aquí», deja ahí al repartidor) */
@@ -664,7 +697,92 @@ export class MundoOrbe {
       if (dentroP) { nx = -nx; nz = -nz; }
       px = qx + nx * (r + 0.01); pz = qz + nz * (r + 0.01);
     }
+    /* las barandas de los bordes con caída: una pared baja (0,85 m) que empuja hacia la vía; por encima de ella, saltando o
+       volando, no cuenta, ni para quien va muy por debajo */
+    for (const b of this._cerca(this.rejBaranda, px, pz, r + 1)) {
+      const q = distSeg([px, pz], b.a, b.b); if (q.d >= r + 0.06) continue;
+      const hb = b.ha + (b.hb - b.ha) * q.t; if (y > hb + 0.85 || y < hb - 2.5) continue;
+      const qx = b.a[0] + (b.b[0] - b.a[0]) * q.t, qz = b.a[1] + (b.b[1] - b.a[1]) * q.t;
+      let nx = px - qx, nz = pz - qz, l = Math.hypot(nx, nz);
+      if (l < 1e-4) { nx = b.n[0]; nz = b.n[1]; l = 1; }
+      px = qx + nx / l * (r + 0.06); pz = qz + nz / l * (r + 0.06);
+    }
     return [px, pz];
+  }
+  /* lo que tapa la vista se oculta entero (pedido del autor, 8‑dic: «en vez de desvanecer una parte en el círculo, se vuelva todo el
+     edificio o cosa que obstruya la vista en invisible»). Cuatro rayos van de la cámara al jugador (a la cabeza, a los pies y a los
+     dos hombros), con una muestra cada 0,8 m; el edificio que corta alguno, por su huella y su altura, se oculta entero y deja una
+     silueta tenue (aTapa, en conCorte). También el edificio donde está el jugador (un interior). cam y jug van en coordenadas de
+     escena. Se recalcula cada dos cuadros */
+  tapar(cam, jug) {
+    if (++this._tapaCuadro % 2 && !this._tapaSucio) return;
+    const nuevos = new Set(), cx = cam.x, cy = cam.y, cz = -cam.z, px = jug.x, py = jug.y, pz = -jug.z;
+    const tope = o => Math.max(o.base + o.alto, typeof o.techo === 'number' ? o.techo : -Infinity);
+    if (CORTE.uActivo.value > 0.5 && Math.hypot(px - cx, py - cy, pz - cz) > 1) {
+      const h = Math.hypot(px - cx, pz - cz) || 1, sx = -(pz - cz) / h * 0.9, sz = (px - cx) / h * 0.9;
+      for (const [bx, by, bz] of [[px, py, pz], [px, py - 0.8, pz], [px + sx, py - 0.4, pz + sz], [px - sx, py - 0.4, pz - sz]]) {
+        const n = Math.ceil(Math.hypot(bx - cx, by - cy, bz - cz) / 0.8);
+        let celda = null, lista = null;
+        for (let k = 1; k < n; k++) {
+          const t = k / n; if (t > 0.97) break;
+          const x = cx + (bx - cx) * t, y = cy + (by - cy) * t, z = cz + (bz - cz) * t, c = Math.floor(x / 40) * 100000 + Math.floor(z / 40);
+          if (c !== celda) { celda = c; lista = this.rejObs.get(c); }
+          if (lista) for (const o of lista) {
+            const cj = o.caja; if (nuevos.has(o) || x < cj[0] || x > cj[2] || z < cj[1] || z > cj[3] || y > tope(o) + 0.3 || y < o.base - 1) continue;
+            if (dentroXZ(x, z, o.huella)) nuevos.add(o);
+          }
+        }
+      }
+      for (const o of this._cerca(this.rejObs, px, pz, 0)) if (py - 1 < tope(o) && py + 1 > o.base && dentroXZ(px, pz, o.huella)) nuevos.add(o);
+    }
+    for (const o of this._tapados) if (!nuevos.has(o)) this._marcarTapa(o, TAPA_VE);
+    for (const o of nuevos) if (this._tapaSucio || !this._tapados.has(o)) this._marcarTapa(o, TAPA_OCULTO);
+    this._tapados = nuevos; this._tapaSucio = false;
+  }
+  /* marca un edificio (de rejObs) en las geometrías de su sector: el volumen (y su fantasma, que la comparte) y sus fachadas */
+  _marcarTapa(o, v) {
+    const g = o.sector && this.sectores.get(o.sector); if (!g) return;
+    for (const m of g.children) {
+      const geo = m.geometry, r = geo?.userData?.dueños?.get(o.id), a = geo?.attributes?.aTapa; if (!r || !a || a.array[r[0][0]] === v) continue;
+      for (const [v0, v1] of r) a.array.fill(v, v0, v1);
+      a.needsUpdate = true;
+    }
+  }
+  /* las barandas y los muros de contención de las vías a nivel (bordes.js, § 3.1 del pedido del autor del 7‑dic): una vez por
+     sector, cuando se arma su detalle, con los vecinos ya cargados. Una sonda en un sector que no ha llegado deja ese lado abierto:
+     nunca una baranda atravesada en la boca de una calle que todavía no se conoce. Quedan en el sector hasta que se suelta */
+  _bordes(s, g) {
+    if (g.userData.bordes) return; g.userData.bordes = true;
+    const G = rejillaPisable(this._calzadasDe(s)), mm = new Malla();
+    const alt = (x, zs) => { const id = this.idSector(x, zs); if (id && !this.datos.has(id)) return null; return this._alturaEn(id ? this.datos.get(id) : s, x, zs); };
+    let barandas = 0, muros = 0;
+    for (const t of s.tramos) {
+      if (t.red !== 'vial' || AEROPUERTO[t.tipo] || t.nivel || t.puntos.length < 2) continue;
+      const n0 = this.nodos.get(t.desde); if (!n0) continue;
+      const b = bordesDeVia(t.puntos, alturasTramo(t, n0.altura_m), t.ancho_m / 2, alt, (x, zs, y) => enOtraPisable(G, x, zs, y, t));
+      /* el muro: concreto, de la cinta de la vía al relieve (un poco enterrado) */
+      for (const w of b.muros) for (let i = 1; i < w.puntos.length; i++) {
+        const a = w.puntos[i - 1], c = w.puntos[i];
+        mm.quad([a[0], a[1], -a[2]], [c[0], c[1], -c[2]], [c[0], c[3], -c[2]], [a[0], a[3], -a[2]], '#9d968b');
+        muros += Math.hypot(c[0] - a[0], c[2] - a[2]);
+      }
+      /* la baranda: la defensa metálica, una banda de 0,3 m con su borde de arriba a 0,85 m del andén, y un poste cada 2,5 m */
+      for (const { lado, puntos: q } of b.barandas) {
+        const sobre = q.map(p => [p[0], p[1] + 0.07, p[2]]);
+        tablero(mm, sobre, 0.08, 0.85, 0.3, '#c9cfd6');
+        const L = largo(sobre);
+        for (let d = 0; d <= L + 0.01; d += L / Math.max(1, Math.round(L / 2.5))) { const p = enS(sobre, d); mm.caja(p[0], p[1] + 0.4, -p[2], 0.09, 0.8, 0.09, '#7b838c'); }
+        for (let i = 1; i < q.length; i++) {
+          const A = [q[i - 1][0], q[i - 1][2]], B = [q[i][0], q[i][2]], dx = B[0] - A[0], dz = B[1] - A[1], l = Math.hypot(dx, dz); if (!l) continue;
+          /* hacia la vía: al lado contrario de la baranda (lado 1 va a la izquierda de la marcha, en (−dz, dx)) */
+          const n = [lado * dz / l, -lado * dx / l];
+          this._agregar(this.rejBaranda, { a: A, b: B, ha: q[i - 1][1] + 0.07, hb: q[i][1] + 0.07, n }, Math.min(A[0], B[0]) - 1, Math.min(A[1], B[1]) - 1, Math.max(A[0], B[0]) + 1, Math.max(A[1], B[1]) + 1);
+          barandas += l;
+        }
+      }
+    }
+    this.stats.barandas_m = (this.stats.barandas_m || 0) + barandas; this.stats.muros_m = (this.stats.muros_m || 0) + muros;
+    if (mm.v.length) { const m = new THREE.Mesh(mm.geometria(), this.mat.plano); m.name = 'bordes'; m.receiveShadow = true; g.add(m); }
   }
   /* las cajas de los edificios cercanos, en coordenadas de escena (para el brazo de la cámara del motor) */
   cajasCerca(x, zs, r = 70) {
@@ -886,7 +1004,9 @@ export class MundoOrbe {
       if (!dibuja(o)) continue;
       const ligero = this.denso && Math.abs(areaHuella(o.huella)) < 400;
       let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity; for (const p of o.huella) { x0 = Math.min(x0, p[0]); z0 = Math.min(z0, p[1]); x1 = Math.max(x1, p[0]); z1 = Math.max(z1, p[1]); }
-      armarEdificio(B, o, { ...this._opcionesEdificio(o), ciegas: ciegas.get(o.id) }, ligero ? NADA : Ds[cuadrante((x0 + x1) / 2, (z0 + z1) / 2)]);
+      const Dq = ligero ? NADA : Ds[cuadrante((x0 + x1) / 2, (z0 + z1) / 2)], b0 = B === NADA ? 0 : B.pos.length / 3, d0 = Dq === NADA ? 0 : Dq.pos.length / 3;
+      armarEdificio(B, o, { ...this._opcionesEdificio(o), ciegas: ciegas.get(o.id) }, Dq);
+      marcarDueño(B, o.id, b0); marcarDueño(Dq, o.id, d0);
     }
     yield;
     if (this.sectores.get(id) !== g) return;   // el sector se soltó mientras tanto
@@ -897,14 +1017,18 @@ export class MundoOrbe {
         const viejo = m.geometry, n = viejo.attributes.position.count, ini = Math.min(n, g.userData.inicioExtras ?? n), inicio = B.pos.length / 3;
         const copiar = (nombre, k, A) => { const a = viejo.attributes[nombre].array; for (let i = ini * k; i < n * k; i++) A.push(a[i]); };
         copiar('position', 3, B.pos); copiar('normal', 3, B.nor); copiar('color', 3, B.col); copiar('uv', 2, B.uv); copiar('aLiso', 2, B.liso);
+        /* los dueños de lo copiado (los modelos de los hitos), corridos a su nuevo lugar */
+        for (const [dueño, rs] of viejo.userData.dueños || []) for (const [v0, v1] of rs) if (v0 >= ini) (B.dueños || (B.dueños = [])).push([v0 - ini + inicio, v1 - ini + inicio, dueño]);
         const nuevo = geometriaArq(B); for (const c of g.children) if (c.geometry === viejo) c.geometry = nuevo;
         viejo.dispose(); g.userData.inicioExtras = inicio;
       }
       g.userData.lejano = false;
     }
     this._ponerFachadas(g, s, Ds, nT);
+    this._tapaSucio = true;   // geometrías nuevas: lo que estaba oculto se vuelve a marcar
     this._sectorConstruyendo = id;
     try {
+      this._bordes(s, g);
       const d = this._decorado(s);
       if (d) {
         g.add(d); g.userData.decoradoMalla = d;
@@ -1050,13 +1174,15 @@ export class MundoOrbe {
         if (bajoViaducto(o) || this.despejes?.has(o.id)) continue;   /* los despejes de los cables: lo que ocupaba una estación o su llegada */
         if (this.denso && this.tipologias && !o.hito && o._fachada === undefined) this._aplicarTipologia(o);
         const caja = [Math.min(...o.huella.map(p => p[0])), Math.min(...o.huella.map(p => p[1])), Math.max(...o.huella.map(p => p[0])), Math.max(...o.huella.map(p => p[1]))];
-        this._agregar(this.rejObs, { huella: o.huella, base: o.base_m, alto: o.altura_m, techo: techoPisable(o), caja, id: o.id }, caja[0], caja[1], caja[2], caja[3]);
+        this._agregar(this.rejObs, { huella: o.huella, base: o.base_m, alto: o.altura_m, techo: techoPisable(o), caja, id: o.id, sector: id }, caja[0], caja[1], caja[2], caja[3]);
         if (this._esEspecial(o)) { especiales.push(o); continue; }
         /* en la ciudad densa del valle (F3, hasta 1000 edificios por sector) los detalles (vanos, toldos, avisos, tanques) van
            solo en los edificios de 400 m² o más; los demás quedan con su volumen por bandas, que es lo que se ve de lejos */
         const ligero = this.denso && Math.abs(areaHuella(o.huella)) < 400;
         /* de lejos (sin el detalle), el volumen va en dos bandas por lado; al acercarse, _obraDetalle lo arma completo */
-        armarEdificio(B, o, { ...this._opcionesEdificio(o), ciegas: ciegas.get(o.id), lejano: !conDecorado }, ligero || !conDecorado ? NADA : Ds[cuadrante((caja[0] + caja[2]) / 2, (caja[1] + caja[3]) / 2)]);
+        const Dq = ligero || !conDecorado ? NADA : Ds[cuadrante((caja[0] + caja[2]) / 2, (caja[1] + caja[3]) / 2)], b0 = B.pos.length / 3, d0 = Dq === NADA ? 0 : Dq.pos.length / 3;
+        armarEdificio(B, o, { ...this._opcionesEdificio(o), ciegas: ciegas.get(o.id), lejano: !conDecorado }, Dq);
+        marcarDueño(B, o.id, b0); marcarDueño(Dq, o.id, d0);
       }
       /* lo que sigue en B (los modelos de los hitos del valle, el viaducto y los cables) se copia tal cual si el sector se vuelve a armar de cerca */
       g.userData.inicioExtras = B.pos.length / 3; g.userData.lejano = !conDecorado;
@@ -1095,17 +1221,17 @@ export class MundoOrbe {
       };
       /* un modelo del #49 en su sitio: el frente F (hacia dónde mira la entrada) define el giro; si el modelo queda más bajo
          que el edificio real (la Torre de la Aguja mide 150 m en los datos y el modelo 125), se estira a lo alto */
-      const ponerModelo = (clave, c, F, ex, ez, base, alto = 0) => {
+      const ponerModelo = (clave, c, F, ex, ez, base, alto = 0, dueño = null) => {
         const geo = HITOS[clave](ex, ez).geometria({ paleta: zonaDe(c[0], c[1]).escenario }), H = geo.boundingBox ? geo.boundingBox.max.y : 0;
         const sy = alto && H > 0 && alto > H * 1.15 ? alto / H : 1;
         const mat = new THREE.Matrix4().makeRotationY(Math.atan2(-F[0], F[1])).scale(new THREE.Vector3(1, sy, 1)).setPosition(c[0], base, Zs(c[1]));
         const t = transformada(geo, mat);
-        if (this.denso) anexarLiso(B, t, abiertosDe(clave + '|' + ex + '|' + ez, geo)); else geoms.push(t);
+        if (this.denso) { const b0 = B.pos.length / 3; anexarLiso(B, t, abiertosDe(clave + '|' + ex + '|' + ez, geo)); marcarDueño(B, dueño, b0); } else geoms.push(t);
         g.userData.hitos = (g.userData.hitos || 0) + 1;   // cuántos modelos propios tiene el sector (para las pruebas)
       };
       for (const o of especiales) {
         const pv = this.piezasValle?.objetos[o.id];
-        if (pv && HITOS[pv.modelo]) { ponerModelo(pv.modelo, pv.centro, pv.frente, pv.ancho, pv.fondo, o.base_m, o.altura_m); continue; }
+        if (pv && HITOS[pv.modelo]) { ponerModelo(pv.modelo, pv.centro, pv.frente, pv.ancho, pv.fondo, o.base_m, o.altura_m, o.id); continue; }
         const hp = o.huella, cx = hp.reduce((s2, p) => s2 + p[0], 0) / hp.length, cz = hp.reduce((s2, p) => s2 + p[1], 0) / hp.length;
         /* el frente del hito (hacia dónde mira su entrada) define el giro; ancho y fondo salen de la huella */
         const F = { sur: [0, -1], norte: [0, 1], este: [1, 0], oeste: [-1, 0] }[o.frente || 'sur'], P = [F[1], -F[0]];
@@ -1158,7 +1284,7 @@ export class MundoOrbe {
     }
     if (performance.now() - tPaso > 6) { this._sectorConstruyendo = null; yield; tPaso = performance.now(); this._sectorConstruyendo = id; }
     /* 5. lo genérico con semilla: árboles, postes, bancas, semáforos y la vegetación de cada barrio */
-    if (conDecorado) { const d = this._decorado(s); if (d) { g.add(d); g.userData.decoradoMalla = d; } g.userData.decorado = true; }
+    if (conDecorado) { this._bordes(s, g); const d = this._decorado(s); if (d) { g.add(d); g.userData.decoradoMalla = d; } g.userData.decorado = true; }
     g.decorado = conDecorado;
     /* los fantasmas (lo que tapa al jugador, a 0,28) solo hacen falta cerca: el corte está entre la cámara y el jugador */
     g.userData.fantasmas = g.children.filter(c => c.material === this.mat.fantasma || c.material === this.mat.planoFantasma);

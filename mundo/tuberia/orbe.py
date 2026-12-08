@@ -205,6 +205,13 @@ def validar(rutas):
             longitud = sum(math.dist(x, y) for x, y in zip(t['puntos'], t['puntos'][1:]))
             if abs((b['altura_m'] - a['altura_m']) / longitud - t['pendiente']) > 0.001:
                 errores.append(f'{t["id"]}: pendiente no coincide con alturas y longitud')
+            # opcional (8‑dic): la cota de cada punto (la rasante del valle); las puntas son las de los nodos
+            if 'alturas' in t:
+                h = t['alturas']
+                if not isinstance(h, list) or len(h) != len(t['puntos']) or any(not isinstance(v, (int, float)) or isinstance(v, bool) or not math.isfinite(v) for v in h):
+                    errores.append(f'{t["id"]}: alturas debe tener un número por punto')
+                elif abs(h[0] - a['altura_m']) > 0.011 or abs(h[-1] - b['altura_m']) > 0.011:
+                    errores.append(f'{t["id"]}: alturas no empieza y termina en la altura de sus nodos')
             por_red[t['red']].append(t)
         except (KeyError, TypeError):
             errores.append(f'{t["id"]}: nodo de extremo inexistente')

@@ -4,14 +4,15 @@
    El límite es en tiempo del juego (los pasos de 60 Hz), con el reloj de la pared solo como tope (3 veces). */
 import assert from 'node:assert/strict';
 
-export async function conducir(p, cerrarPaneles, destino, radio, polilinea = null, limite = 240000) {
+/* alPaso(e): opcional, ve cada estado leído (la prueba de las vías empinadas cuenta con él los saltos y las caídas) */
+export async function conducir(p, cerrarPaneles, destino, radio, polilinea = null, limite = 240000, { alPaso = null } = {}) {
   const estado = () => p.evaluate(() => window.RUN_CITY.estado());
   const t0 = Date.now(), paso0 = (await estado()).pasos, abajo = new Set(), dif = (a, c) => Math.atan2(Math.sin(a - c), Math.cos(a - c));
   let ruta = polilinea, i = 0, recorrido = 0, antes = null, vmax = 0;
   const apretar = async teclas => { for (const k of [...abajo]) if (!teclas.includes(k)) { await p.keyboard.up(k); abajo.delete(k); } for (const k of teclas) if (!abajo.has(k)) { await p.keyboard.down(k); abajo.add(k); } };
   const llego = e => Math.hypot(e.x - destino[0], e.z - destino[1]) < radio;
   while (Date.now() - t0 < limite * 3) {
-    const e = await estado(); if (antes) recorrido += Math.hypot(e.x - antes.x, e.z - antes.z); antes = e; vmax = Math.max(vmax, e.velocidad);
+    const e = await estado(); if (antes) recorrido += Math.hypot(e.x - antes.x, e.z - antes.z); alPaso?.(e, antes); antes = e; vmax = Math.max(vmax, e.velocidad);
     if (llego(e) || (e.pasos - paso0) / 60 > limite / 1000) break;
     if (e.pausa) { await apretar([]); await cerrarPaneles(); continue; }
     if (!ruta) { ruta = await p.evaluate(([x, z]) => window.RUN_CITY.ruta(x, z), destino); i = 0; if (!ruta) { await p.waitForTimeout(200); continue; } }

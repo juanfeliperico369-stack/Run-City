@@ -12,6 +12,7 @@ import { CIUDAD } from '../../comun/modelos/ciudad.js';
 import { materialPlano } from '../../comun/modelos/malla.js';
 import { OBJETOS } from '../../comun/modelos/objetos.js';
 import { inicioCarrera } from './inicio-carrera.js';
+import { alturasTramo } from './calzadas.js';   /* la cota de cada punto de la vía (8‑dic) */
 
 const limitar = (v, a, b) => Math.max(a, Math.min(b, v));
 const CICLO = { verde: 6.5, amarillo: 1.3, rojo: 4.6 }, PERIODO = CICLO.verde + CICLO.amarillo + CICLO.rojo;
@@ -40,7 +41,7 @@ export class Carrera {
     if (!c||this.activa) return false;
     const t=c.tramo,J=this.jugador.e;
     const h0 = this.mundo.nodos.get(t.desde)?.altura_m ?? J.y;
-    const alturas = []; let acc = 0; t.puntos.forEach((p, i) => { if (i) acc += Math.hypot(p[0] - t.puntos[i - 1][0], p[1] - t.puntos[i - 1][1]); alturas.push(h0 + t.pendiente * acc); });
+    const alturas = alturasTramo(t, h0).map(p => p[1]);   /* con la cota de cada punto (8‑dic), como la dibuja el mundo */
     const ini=inicioCarrera(t.puntos,alturas,c.i,c.t,J.rumbo);if(!ini)return false;
     this.ruta=ini.ruta;this._recalcularS();
     this.tramoFin={tramo:t,nodo:ini.alFrente?t.hasta:t.desde};
@@ -70,8 +71,8 @@ export class Carrera {
       this.hud.avisar(lado < 0 ? 'Bifurcación: tomaste a la izquierda' : lado > 0 ? 'Bifurcación: tomaste a la derecha' : 'Bifurcación: seguiste derecho');
     }
     const t = elegida.t, nodoIni = this.mundo.nodos.get(nodo), h0 = nodoIni ? nodoIni.altura_m : ultimo[1];
-    const signo = t.desde === nodo ? 1 : -1, pts = elegida.pts; let acc = 0;
-    for (let i = 1; i < pts.length; i++) { acc += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); this.ruta.push([pts[i][0], h0 + signo * t.pendiente * acc, pts[i][1]]); }
+    const signo = t.desde === nodo ? 1 : -1, p3 = alturasTramo(t, h0, signo < 0);
+    for (let i = 1; i < p3.length; i++) this.ruta.push(p3[i]);
     this._recalcularS();
     this.tramoFin = { tramo: t, nodo: signo > 0 ? t.hasta : t.desde };
     this.anchos.push({ hasta: this.L, ancho: t.ancho_m }); this._anotarCruce(this.tramoFin.nodo, this.L);

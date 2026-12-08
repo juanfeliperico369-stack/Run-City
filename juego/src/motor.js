@@ -70,6 +70,8 @@ export async function cargarMotor() {
   const [vial,redT,choque,capa]=await Promise.all([intentar(hay,['../../motor/src/fisica/trafico.js']),intentar(hay,['../../motor/src/fisica/red-trafico.js']),intentar(hay,['../../motor/src/fisica/choques-trafico.js']),intentar(hay,['../../motor/src/render/trafico.js'])]);
   /* la utilería liviana de PAKO 2 (A‑P5, motor 5.6.0): la física de los conos, cajas y materas y su dibujo por instancias */
   const [fisU, capaU] = await Promise.all([intentar(hay, ['../../motor/src/fisica/utileria.js']), intentar(hay, ['../../motor/src/render/utileria.js'])]);
+  /* la red de seguridad del suelo (motor 5.9.0, § 3.1 del pedido del 7‑dic): el muro de pendiente y el último punto seguro de la vía */
+  const seg = await intentar(hay, ['../../motor/src/fisica/seguridad.js']);
   return {
     Trafico: vial?.muestraVial&&redT?.RedTrafico&&choque?.pasoProtegidoJugador&&capa?.CapaTrafico&&marco5?.MarcoTerritorial?{muestraVial:vial.muestraVial,RedTrafico:redT.RedTrafico,pasoProtegidoJugador:choque.pasoProtegidoJugador,bloqueaJugador:choque.bloqueaJugador,CapaTrafico:capa.CapaTrafico,MarcoTerritorial:marco5.MarcoTerritorial}:null,
     Utileria: fisU?.Utileria && capaU?.CapaUtileria ? { Utileria: fisU.Utileria, CapaUtileria: capaU.CapaUtileria } : null,
@@ -81,6 +83,7 @@ export async function cargarMotor() {
     pasoArcade: (arcade && arcade.pasoArcade) || null,
     /* el choque que desliza (A‑P3, motor 5.8.0): sin él, el jugador choca como antes */
     choquePared: (arcade && arcade.choquePared) || null,
-    origen: { camara: camara5 && pose5 && geo5 ? 'motor § 5' : camara ? 'motor' : 'provisional', bucle: bucle ? 'motor' : 'provisional', utileria: fisU?.Utileria && capaU?.CapaUtileria ? 'motor' : 'sin utilería', fisica: arcade && arcade.pasoArcade ? 'motor' : 'provisional', choque: arcade && arcade.choquePared ? 'motor' : 'el de antes', commit: version?.commit||null }
+    seguridadSuelo: seg?.muroDePendiente && seg?.PuntoSeguro ? { muroDePendiente: seg.muroDePendiente, pendienteMaxima: seg.pendienteMaxima, PuntoSeguro: seg.PuntoSeguro } : null,
+    origen: { camara: camara5 && pose5 && geo5 ? 'motor § 5' : camara ? 'motor' : 'provisional', bucle: bucle ? 'motor' : 'provisional', utileria: fisU?.Utileria && capaU?.CapaUtileria ? 'motor' : 'sin utilería', fisica: arcade && arcade.pasoArcade ? 'motor' : 'provisional', choque: arcade && arcade.choquePared ? 'motor' : 'el de antes', suelo: seg?.muroDePendiente ? 'motor' : 'sin red', commit: version?.commit||null }
   };
 }
