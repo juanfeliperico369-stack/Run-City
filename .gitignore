@@ -25,3 +25,5 @@ __pycache__/
 skills-lock.json
 .skill-lock.json
 .hallmark/
+# el plano dibujado de cada zona (mundo/tuberia/valle/plano.py): las cifras (.json) se suben, el dibujo (.svg) se rehace
+mundo/valle/plano/*.svg

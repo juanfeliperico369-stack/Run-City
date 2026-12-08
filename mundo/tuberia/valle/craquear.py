@@ -653,6 +653,16 @@ def con_alturas(t, q, clave, tol=0.15, corto=4.0):
 
     for i in range(1, len(q)):
         interior(s[i - 1], h[i - 1], s[i], h[i], q[i - 1], q[i]); P.append(q[i]); H.append(h[i])
+    # (8‑dic) los puntos agregados salen de la tira de la rasante, que en una glorieta, un retorno o una vía partida no sigue el
+    # trazo de este tramo: si alguno queda a más de 0,6 m de su trazo, fuera de orden a lo largo de él, o el tramo se cruza a sí
+    # mismo (el validador lo rechaza), se queda con sus puntos de siempre y la cota en cada uno (73 tramos del valle, 8‑dic)
+    if len(P) > len(q):
+        L, ant = LineString(q), -1.0
+        for p in P:
+            g = Point(p); sp = L.project(g)
+            if L.distance(g) > 0.6 or sp < ant - 0.05: return list(q), list(h)
+            ant = max(ant, sp)
+        if not LineString(P).is_simple: return list(q), list(h)
     return P, H
 
 
@@ -1077,14 +1087,14 @@ def main():
     hitos += parques
     # la ruta 2 (30‑nov): el relleno de las manzanas, sin tocar lo real ni lo que el juego necesita libre (rellenar.py)
     if not a.sin_relleno:
-        from rellenar import perfil_de_barrio, rellenar, reservas_del_juego, usos_sin_construir
+        from rellenar import manzanas_oficiales, perfil_de_barrio, rellenar, reservas_del_juego, usos_sin_construir
         marco = (LON0, LATS, KXM, KYM); arbol_b = STRtree([b['forma'] for b in barrios])
         reservas = reservas_del_juego(Path(__file__).resolve().parents[3], hitos,
                                       [(e['lat'], e['lon'], e['radio'] + 10) for e in Z['escenas']] + [(pu['lat'], pu['lon'], 15.0) for pu in Z['puertas']], marco)
         relleno = rellenar(zona.forma, tramos, objetos, agua, parques, usos_sin_construir(a.motor_valle, zona.caja, marco) + recintos, reservas,
                            # los lugares rurales (el aeropuerto y la zona rural de cada municipio, ruta 2a) no se rellenan
                            lambda x, z: perfil_de_barrio(next((barrios[int(i)]['nombre'] for i in arbol_b.query(Point(x, z), predicate='within') if not barrios[int(i)].get('rural')), None)),
-                           lambda t: t['t'].ancho + 2 * max(TIPOS[t['t'].k][2], t.get('anden', 0)))
+                           lambda t: t['t'].ancho + 2 * max(TIPOS[t['t'].k][2], t.get('anden', 0)), manzanas_oficiales(a.motor_valle, zona.caja, marco))
         print(f'el relleno de las manzanas: {len(relleno)} construcciones nuevas junto a {len(objetos)} huellas reales', file=sys.stderr)
         objetos += relleno
     # repartir por sectores

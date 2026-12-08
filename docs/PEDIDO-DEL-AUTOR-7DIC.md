@@ -105,6 +105,14 @@ La base es la rama del Claude B, `ccr-795baf8c-qbuawp` (#159). Ya trae `main` co
 - **La meta:** el escaneo en cero, o cada caso justificado. Se corre después de cada craqueo.
 - **Lo mismo para Orbe:** el escáner lee el valle; falta darle el índice de Orbe.
 
+**Lo hecho el 8‑dic (Claude central):**
+- El craqueo nuevo (rasante suave con la cota de cada punto, corte y relleno bajo las vías, tope del 30 %, orillas y suelo junto a los altos) y el escaneo después: picos y hoyos junto a las vías 2 750 → 378; acantilados junto a las vías 9 575 → 365; vías flotando 6 242 → 1 000; enterradas 8 485 → 385; **bordes con caída 5 774 → 0** (77 km de borde con 85 km de baranda y 1 264 km de muros); pendientes imposibles 35 → 36. En la montaña, lejos de las vías, quedan 1 347 picos y 8 998 acantilados: son de verdad, el escáner los justifica.
+- Orbe con el mismo escáner (`--orbe`): 0 bordes con caída y 0 pendientes imposibles; 26 vías flotando, la peor de 15,6 m en la Carretera de las Lomas (D1).
+- La física (motor 5.9.0): la ladera más empinada que el vehículo es pared que desliza, y quien queda atascado o cae vuelve al último punto seguro de la vía.
+- 24 vías quedaban cruzándose a sí mismas (puntos de la rasante en glorietas y retornos): `craquear.py` ya no las deja, y las escritas se arreglaron con la misma regla. Otras 49 tenían puntos de otra calle: volvieron a su trazo.
+- El piloto sigue el camino, frena antes de las curvas cerradas y sale si se atasca. Una baranda cerraba la boca de una calle del 43 % bajo el cable de El Pinal: ya no. **Resultado del piloto:** bajo el cable, cuatro de cinco sin caídas. En la Comuna 13 llegan todos, pero la moto se cayó a 81 km/h, y la bici y el monopatín se apartaron 30 m de la ruta. El piloto ya frena en las bajadas fuertes, y la prueba se repite.
+- **Falta:** las 1 000 flotando y las 385 enterradas (la peor, 8,8 m en la Calle 77 Sur de Sabaneta), las 36 pendientes imposibles y rehacer la silueta del valle (`silueta.py`, que necesita bajar el SRTM).
+
 ### 3.2 Los dibujos: bien hechos, sin cortes y con detalle
 
 **Una pasada visual por zona**, con Playwright, a 412×860 y a 860×412. Se toma como lista de partida la de Gemini (#152). Cada dibujo malo queda con su captura y su arreglo.
@@ -123,6 +131,17 @@ La base es la rama del Claude B, `ccr-795baf8c-qbuawp` (#159). Ya trae `main` co
 - los materiales de cada zona.
 
 Los modelos son de `comun/modelos/`, siempre con su respaldo procedural.
+
+**Lo hecho el 8‑dic (Claude central):**
+- Lo que tapa la vista se oculta entero (pedido del autor): el edificio, el tablero y las pilas del viaducto y las piezas de la fidelidad, con una silueta tenue que se apaga cerca de la cámara. Ya no hay círculo en el Parque Berrío.
+- Las fachadas con balcones (losa con baranda o con muro), rejas en las ventanas bajas y antenas en los techos, por tipología (+1 056 triángulos en el Centro).
+- Lo que se pisa de las piezas (la cancha del estadio, la terraza de los miradores) y el zócalo de los miradores (V‑6 de Gemini).
+- **Los interiores** (pedido del autor, `juego/src/interiores.js`): uno de cada cinco edificios con puerta se puede visitar a pie (tienda de barrio, panadería, café, taller de bicis, casa o bodega), con sus muebles hechos por semilla, quien atiende con su saludo y, en uno de cada tres, Páginas escondidas.
+- **El plano primero** (pedido del autor del 8‑dic, con los mapas 2D de El Metro y EnCicla de referencia):
+  - `mundo/tuberia/valle/plano.py` dibuja a escala cada zona con las manzanas, el espacio público y la malla vial oficiales de la Alcaldía, el mapa 2D de El Metro y lo del juego, y mide dónde no coinciden (`mundo/valle/plano/`);
+  - con él, `al_plano.py` dejó el relleno dentro de su manzana oficial: fuera de ella, del 20–32 % al 0 %;
+  - lo que sigue, sobre el plano: el andén con bordillo, los hitos con planta y alzado, y el occidente de la Comuna 13, que el plano tiene y el juego no.
+- **Falta:** los puentes y el decorado todavía con el círculo, el bordillo de los andenes, la pasada visual por las demás zonas y V‑7 (el zoom de `#oficio`).
 
 ### 3.3 La vida: el tráfico y la gente, como en Run Scooter
 

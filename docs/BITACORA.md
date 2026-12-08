@@ -2,6 +2,48 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 8-dic-2026 · Run City 0.32.0 «Puertas adentro» · Claude central: § 3.0 a § 3.2 del pedido del 7‑dic y los interiores
+- **§ 3.0:** unidas las ramas de las demás IA (#130, #151 a #157 y #159) y sus pruebas en la batería.
+- **§ 3.1, la topografía y la física:**
+  - el valle craqueado otra vez (`craquear.py`): la cota de cada punto de la vía (`h_cm`), rasante suave, corte y relleno, tope del 30 %, orillas y suelo junto a los altos;
+  - el escaneo (`herramientas/escanear-valle.mjs`): bordes con caída 5 774 → 0, vías flotando 6 242 → 1 000, enterradas 8 485 → 385, picos junto a las vías 2 750 → 378 y acantilados 9 575 → 365; Orbe también se escanea (`--orbe`);
+  - barandas y muros que chocan (`juego/src/bordes.js`) y la red de seguridad del suelo del motor 5.9.0;
+  - 24 vías que el craqueo dejaba cruzándose a sí mismas, arregladas, y `craquear.py` ya no las deja;
+  - 49 vías que la rasante había sacado de su trazo (puntos de otra calle), de vuelta en él: `craquear.py` (`con_alturas`) ya no mete puntos a más de 0,6 m del eje ni hacia atrás;
+  - el piloto (`juego/pruebas/piloto.mjs`) sigue el camino unos metros adelante, según su velocidad. Antes apuntaba a un vértice a 14 m o más y se cortaba las curvas cerradas. Ahora frena antes de ellas y, si se atasca, apunta más cerca para salir;
+  - una baranda tapaba la boca de una calle del 43 % bajo el cable de El Pinal: la boca de una vía que sale del mismo cruce queda abierta aunque baje rápido (`bordes.js`);
+  - regenerados los semáforos, los cables, los rieles, los hitos (los miradores con zócalo, V‑6) y las rutas de buses.
+- **El plano primero (pedido del autor del 8‑dic: el plano dibujado a escala y el 3D sobre él, con los mapas 2D de El Metro y EnCicla de referencia):**
+  - `mundo/tuberia/valle/plano.py` dibuja a escala una zona con tres capas: las capas oficiales de la Alcaldía (manzanas, espacio público y malla vial), el mapa 2D vectorial de El Metro (`vias.js`) y lo del juego;
+  - también mide dónde no coinciden: las cifras van en `mundo/valle/plano/<zona>.json`, y el dibujo `.svg` se rehace con el mismo comando;
+  - `mundo/tuberia/valle/al_plano.py`: el relleno de Medellín, dentro de su manzana oficial: 49 562 construcciones recortadas y 32 408 quitadas. El relleno fuera de su manzana pasó de 20–32 % a 0 % en el Centro, Laureles, El Poblado y la Comuna 13. Se repite sin cambiar nada (las holguras cubren el decímetro del formato);
+  - `rellenar.py` ya construye solo dentro de las manzanas oficiales;
+  - lo que mostró el plano:
+    - en El Poblado el 52 % de la vía del juego cae dentro de manzanas oficiales: son las vías internas de las unidades cerradas, que la Alcaldía cuenta como manzana (el mapa de El Metro, el 60 %);
+    - el occidente de la Comuna 13 tiene manzanas, y el juego no tiene nada ahí (§ 3.5).
+- **§ 3.2, los dibujos:**
+  - lo que tapa la vista se oculta entero, con una silueta tenue: el edificio, el tablero y las pilas del viaducto y las piezas (pedido del autor);
+  - balcones, rejas y antenas por tipología (`comun/modelos/arquitectura.js`);
+  - la cancha del estadio y la terraza de los miradores se pisan (`PISO_PIEZA` en `mundo.js`), y el decorado no cae encima.
+- **Los interiores (pedido del autor), `juego/src/interiores.js`:**
+  - uno de cada cinco edificios con puerta se visita a pie: tienda de barrio, panadería, café, taller de bicis, casa o bodega;
+  - los muebles salen de una semilla y chocan; quien atiende saluda;
+  - en uno de cada tres hay Páginas (`guardado.interiores`, un campo nuevo que no rompe el guardado);
+  - las paredes solo se ven por dentro y se sale por la puerta o con 🚪 Salir.
+- **La prueba de los buses:** el conductor honesto ya no se pasa el rojo en la bajada nueva del 14 %. Ahora decide si alcanza a cruzar antes del rojo y no suelta el freno una vez decidió parar.
+- **Se probó:**
+  - `node --check`, `pruebas/sintaxis-juego.mjs` (171 módulos), `comentarios-tragados`, `techos`, `hitos-valle --comprobar`, `cables-valle`, `rutas-buses`, `semaforos-valle --comprobar` y `validar.py`;
+  - el piloto de las vías empinadas (`juego/pruebas/vias-empinadas.mjs`), con el piloto que sigue el camino:
+    - bajo el cable llegan los cinco, y cuatro sin caídas: el carro llegó a 74 km/h a una curva y se salió;
+    - en la Comuna 13 llegan todos, pero la moto se cayó a 81 km/h, y la bici y el monopatín se apartaron 30 m de la ruta;
+    - desde ahí el piloto frena en las bajadas fuertes, y la prueba se repite;
+  - en Chromium a 412×860: un café y un taller del Centro (entrar con el botón, adentro, salir y volver a entrar).
+- **Falta:**
+  - las 1 000 vías flotando y las 385 enterradas, las 36 pendientes imposibles y la silueta del valle;
+  - los puentes y el decorado con el círculo, el bordillo y la pasada visual por zonas;
+  - § 3.3 a § 3.8 y § 4;
+  - #160, #161 y #162 de Eón: lo que traen ya está en esta rama (los mismos PR unidos y las piezas que se pisan en general).
+
 ## 7-dic-2026 · sobre Run City 0.31.0 · Claude B, con el mando: los semáforos del valle con un ciclo por juego, el #158 unido y el relevo explícito
 - **El autor:** «¿adaptaste todos los semáforos de la ciudad y el valle? Son esenciales, cada juego debe tenerlo con su propio circuito de funcionamiento». También: «termina lo que hacía Claude A», «toma el mando» y «deja por explícito esas cosas pendientes».
 - **La respuesta:** no estaban. Solo Orbe tenía semáforos (85 cruces), con un solo ciclo para todos.

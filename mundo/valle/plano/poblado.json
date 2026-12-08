@@ -1,0 +1,20 @@
+{
+ "caja_m": [
+  15200,
+  22300,
+  16600,
+  23800
+ ],
+ "area_m2": 2100000,
+ "manzanas_oficiales": 79,
+ "espacio_publico": 32,
+ "via_juego_m2": 166981,
+ "via_juego_en_manzana_pct": 52.3,
+ "via_metro_en_manzana_pct": 59.9,
+ "edificios_fuera_de_manzana_pct": 3.5,
+ "relleno_fuera_de_manzana_pct": 0.0,
+ "reales_fuera_de_manzana_pct": 4.8,
+ "manzana_construida_pct": 12.3,
+ "manzana_con_edificio_real_pct": 8.7,
+ "calle_oficial_sin_via_pct": 46.3
+}

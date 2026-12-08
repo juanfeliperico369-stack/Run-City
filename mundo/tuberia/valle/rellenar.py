@@ -115,6 +115,31 @@ def usos_sin_construir(mv, caja, marco):
     return out
 
 
+def manzanas_oficiales(mv, caja, marco):
+    """el plano oficial (pedido del autor, 8‑dic: el plano dibujado primero): las manzanas catastrales de Medellín (Alcaldía,
+    motor-valle/geo/cache/oficial/manzanas_mde.json) y el municipio que cubren (sus barrios y veredas). Dentro de Medellín el
+    relleno solo construye dentro de una manzana oficial, así la fachada queda en su paramento y no sobre el andén (el plano del
+    Centro: el 9 % de lo construido quedaba en la calle). Devuelve (manzanas, cobertura) en metros, o None sin las capas"""
+    LON0, LATS, KXM, KYM = marco; x0, z0, x1, z1 = caja; ofi = Path(mv) / 'geo' / 'cache' / 'oficial'
+    if not (ofi / 'manzanas_mde.json').exists() or not (ofi / 'barrios_mde.json').exists(): return None
+    lon0, lon1, lat0, lat1 = LON0 + (x0 - 80) / KXM, LON0 + (x1 + 80) / KXM, LATS + (z0 - 80) / KYM, LATS + (z1 + 80) / KYM
+    a_m = lambda g: shapely.make_valid(shapely.transform(g, lambda c: np.column_stack([(c[:, 0] - LON0) * KXM, (c[:, 1] - LATS) * KYM])))
+
+    def capa(nombre, minimo):
+        out = []
+        for f in json.loads((ofi / f'{nombre}.json').read_text(encoding='utf-8'))['features']:
+            g = f.get('geometry')
+            if not g or not g.get('coordinates'): continue
+            g = shapely.geometry.shape(g); bx = g.bounds
+            if bx[2] < lon0 or bx[0] > lon1 or bx[3] < lat0 or bx[1] > lat1: continue
+            g = a_m(g)
+            if g.area >= minimo: out.append(g)
+        return out
+    cob = capa('barrios_mde', 0)
+    if not cob: return None
+    return shapely.union_all(capa('manzanas_mde', 20.0)), shapely.union_all(cob)
+
+
 def reservas_del_juego(raiz, hitos, escenas_y_puertas, marco):
     """los lugares que el juego necesita libres: (x, z, radio)"""
     LON0, LATS, KXM, KYM = marco; out = []
@@ -152,8 +177,9 @@ def canonico(g):
     return Polygon(anillo(g.exterior.coords, True), sorted((anillo(r.coords, False) for r in g.interiors), key=lambda r: r[0]))
 
 
-def rellenar(forma, tramos, objetos, agua, parques, usos_no, reservas, perfil_en, ancho_total):
-    """las construcciones nuevas de las manzanas: [{id, huella, altura_m, base_m, uso, pisos, altura_fuente, origen_huella}]"""
+def rellenar(forma, tramos, objetos, agua, parques, usos_no, reservas, perfil_en, ancho_total, manzanas=None):
+    """las construcciones nuevas de las manzanas: [{id, huella, altura_m, base_m, uso, pisos, altura_fuente, origen_huella}].
+    manzanas: (las manzanas oficiales, el municipio que cubren), de manzanas_oficiales; dentro de él, solo en una manzana"""
     ocupa = [LineString(t['puntos']).buffer(ancho_total(t) / 2 + 0.8, quad_segs=3) for t in tramos]
     for w in agua:
         pts = [p[:2] for p in w['puntos']]
@@ -163,6 +189,8 @@ def rellenar(forma, tramos, objetos, agua, parques, usos_no, reservas, perfil_en
     ocupa += [g.buffer(0.5) for g in usos_no]
     ocupa += [Point(x, z).buffer(r, quad_segs=4) for x, z, r in reservas]
     libre = shapely.make_valid(forma.buffer(-1.5).difference(shapely.union_all(ocupa)))
+    if manzanas is not None:   # (8‑dic) el plano oficial: en Medellín, la fachada en el paramento de su manzana y nunca en el andén
+        M, cob = manzanas; libre = shapely.make_valid(shapely.union_all([libre.difference(cob), libre.intersection(M.buffer(-0.3))]))
     reales = [shapely.Polygon(o['huella']) for o in objetos]; arbol = shapely.STRtree(reales)
     nuevos, usados = [], set()
     for g in getattr(libre, 'geoms', [libre]):

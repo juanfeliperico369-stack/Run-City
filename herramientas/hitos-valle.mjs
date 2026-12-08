@@ -244,9 +244,11 @@ for (const l of lugares) {
    Los nombres son descriptivos, sin marcas (la política de hitos-ampliacion-f3.json y la D‑6 de docs/PREGUNTAS-PENDIENTES.md): el
    tipo y el barrio del sector («Mirador · Villatina»), salvo los cerros tutelares, que se llaman por su nombre; el del dato (que a
    veces es el de un negocio o viene mal escrito) queda en «dato», como referencia.
-   La base va en la pieza (base_m). La de los miradores es el punto más bajo de su huella, para que nada quede flotando en la ladera.
-   El estadio, los campus y los skateparks se apoyan en lo más alto, con un zócalo de piedra por el lado bajo (zocalo_m), y antes
-   buscan cerca un sitio parejo (7‑dic). */
+   La base va en la pieza (base_m). El estadio, los campus y los skateparks se apoyan en lo más alto, con un zócalo de piedra por el
+   lado bajo (zocalo_m), y antes buscan cerca un sitio parejo (7‑dic). Los miradores, desde el 8‑dic, también (V‑6 de la revisión
+   visual del #152: en el punto más bajo de su huella, media terraza quedaba enterrada en la ladera): su terraza (0,7 m sobre la base
+   en el del cerro) o su deck (1,83 m en el de barrio) queda a ras de lo más alto, y por el lado bajo los sostiene su zócalo. El juego
+   los pisa (PISO_PIEZA en juego/src/mundo.js). */
 const FIDELIDAD = join(RAIZ, 'mundo/valle/fidelidad/lugares.json');
 if (existsSync(FIDELIDAD)) {
   const fid = leer(FIDELIDAD);
@@ -323,11 +325,11 @@ if (existsSync(FIDELIDAD)) {
            y a menos de 150 m de una vía o un sendero: El Volador, La Asomadera, El Picacho y Las Tres Cruces son parques o lomas
            sin calle cerca de la cima. Y si tampoco, en la cima, aunque a ella se llegue caminando por el monte */
         const nombre = 'Mirador del ' + l.nombre, F = bajada(desde);
-        poner(l, 'mirador_cerro', nombre, desde, F, 18, 18, 60, 0, 25, null, { callado: true })
-          || poner(l, 'mirador_cerro', nombre, desde, F, 18, 18, 250, 0, 150, l.poligono || null, { callado: true, reorientar: bajada })
-          || poner(l, 'mirador_cerro', nombre, desde, F, 18, 18, 60, 0, Infinity);
+        poner(l, 'mirador_cerro', nombre, desde, F, 18, 18, 60, 0.65, 25, null, { callado: true, zocalo: true })
+          || poner(l, 'mirador_cerro', nombre, desde, F, 18, 18, 250, 0.65, 150, l.poligono || null, { callado: true, reorientar: bajada, zocalo: true })
+          || poner(l, 'mirador_cerro', nombre, desde, F, 18, 18, 60, 0.65, Infinity, null, { zocalo: true });
       }
-      else { const barrio = barrioDe(desde); poner(l, 'mirador_valle', 'Mirador' + (barrio ? ' · ' + barrio : ''), desde, bajada(desde), 16, 9, 60); }
+      else { const barrio = barrioDe(desde); poner(l, 'mirador_valle', 'Mirador' + (barrio ? ' · ' + barrio : ''), desde, bajada(desde), 16, 9, 60, 1.78, 25, null, { zocalo: true }); }
     } else if (l.tipo === 'skatepark') {
       /* el de la 4 Sur ya está (la pieza del acto 2, en principal.js; los datos lo ponen unos 480 m al sur, bajo el puente: se
          anotó en las preguntas pendientes), y un patinódromo es una pista de patinaje, no un skatepark */

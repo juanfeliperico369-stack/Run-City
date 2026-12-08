@@ -18,6 +18,9 @@ const hex = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16 & 255) /
 const TOLDOS = ['#c0392b', '#1f7a5a', '#2d5fa8', '#e0a526', '#7b3f8c', '#d35d2c'].map(hex);
 const MURALES = ['#e94e77', '#f2b134', '#2fa88a', '#3d7cc9', '#9b59b6', '#f06d2f'].map(hex);
 const AVISOS = ['#f4f1e6', '#ffd166', '#e9eef2', '#ffe1c4'].map(hex);
+/* (8‑dic, § 3.2 del pedido del 7‑dic) qué tan seguido lleva balcones o rejas cada tipología de Medellín (procedural.js) */
+const BALCON = { apartamentos_ladrillo: 0.7, torre_ladrillo: 0.55, torre_blanca: 0.75, edificio_antejardin: 0.6, casa_de_colores: 0.5, casa_con_tienda: 0.6, bloque_interes_social: 0.2 };
+const REJA = { casa_de_colores: 0.8, casa_con_tienda: 0.7, casa_ladrillo_ladera: 0.6, comercial_centro: 0.35, casona_republicana: 0.6 };
 const C = {
   piedra: hex('#6d6a63'), marco: hex('#2b2f33'), vidrio: hex('#35576a'), cortina: hex('#9aa1a8'), cortinaRaya: hex('#7a8189'),
   caja: hex('#7d848b'), madera: hex('#5a3b28'), metalOscuro: hex('#30393f'), garaje: hex('#b9bcc0'), luz: hex('#ffd98a'),
@@ -109,6 +112,18 @@ export function armarEdificio(B, o, op, D = B) {
   }
   /* la puerta va en el lado más largo de los que dan a la calle (no en una medianera) */
   const calle = lados.filter(s => s.ciega < yP - 0.3), mayor = (calle.length ? calle : lados).reduce((m, s) => (s.l > m.l ? s : m), (calle.length ? calle : lados)[0]);
+  /* (8‑dic, § 3.2 del pedido del 7‑dic: «las fachadas, con ventanas, balcones, rejas y avisos sin marcas; los techos, con tanques y
+     antenas») por la tipología: los edificios de vivienda llevan balcones frente a la ventana de su columna (las de la textura: cada
+     3,2 m, con la ventana en el centro de su piso de 3,1 m), con baranda de reja o de muro; las casas de barrio y el comercio del
+     Centro, rejas en las ventanas de los dos primeros pisos; y algunos techos, la antena. Solo en la fachada de la puerta, con los
+     detalles (de cerca, sin sombra propia) y con tope por edificio: de cerca, el Centro tenía 16 mil triángulos de detalle y 132 mil
+     de volumen. Su azar sale de la posición: el del edificio no se toca, y los vanos de siempre siguen iguales */
+  let sem = 1 + Math.floor(Math.abs(cx * 92.821 + cz * 47.113) * 97) % 2147483645;
+  const azar2 = () => (sem = (sem * 16807) % 2147483647) / 2147483647;
+  const tip = o.tipologia || '', conDetalle = !boceto && !lejano && !bodega;
+  const conBalcon = conDetalle && azar2() < (BALCON[tip] || 0), conReja = conDetalle && !conBalcon && azar2() < (REJA[tip] || 0);
+  const deReja = azar2() < 0.45, cada = azar2() < 0.5 ? 1 : 2, metal = mezclar(C.metalOscuro, tinte, 0.12);
+  let nBal = 0, nRej = 0;
   for (const s of lados) {
     const { a, l, tx, tz, nx, nz, ciega } = s, N = [nx, 0, -nz];
     const P = (u, y, d = 0) => [a[0] + tx * u + nx * d, y, Zs(a[1] + tz * u + nz * d)];
@@ -156,6 +171,41 @@ export function armarEdificio(B, o, op, D = B) {
       quad(P(0, y1 - pretil + 0.1, -0.25), P(l, y1 - pretil + 0.1, -0.25), P(l, y1, -0.25), P(0, y1, -0.25), [-N[0], 0, -N[2]], pretilC);
       T = B;
     }
+    if ((conBalcon || conReja) && s === mayor && l >= 4 && ciega < yP - 0.3 && yT - yP > 2.8) {
+      T = D;
+      const off = (((1.6 - per) % 3.2) + 3.2) % 3.2;   // el centro de la primera columna de ventanas de esta fachada
+      for (let uc = off, k = 0; uc <= l - 1.35; uc += 3.2, k++) {
+        if (uc < 1.35 || k % cada) continue;
+        for (let j = 0; ; j++) {
+          const y = yP + 0.32 + 3.1 * j; if (y + 2.7 > yT) break;
+          if (conBalcon) { if (nBal >= 8) break; balcon(uc, y); nBal++; } else { if (j > 1 || nRej >= 4) break; rejaVentana(uc, y); nRej++; }
+        }
+      }
+      T = B;
+    }
+    /* el balcón: la losa de 0,9 m (su canto, su cara de arriba y la de abajo, que se ve desde la calle) y la baranda de 0,95 m,
+       de reja (pasamanos y barrotes) o de muro (el antepecho con su remate) */
+    function balcon(uc, y) {
+      const w = 2.4, d = 0.9, u0 = uc - w / 2, u1 = uc + w / 2, ya = y + 0.1, al = y + 1.05, L0 = [-tx, 0, tz], L1 = [tx, 0, -tz];
+      muro(u0, u1, y - 0.06, ya, d, cornisa);
+      quad(P(u0, ya, 0), P(u1, ya, 0), P(u1, ya, d), P(u0, ya, d), [0, 1, 0], cornisa);
+      quad(P(u0, y - 0.06, 0), P(u1, y - 0.06, 0), P(u1, y - 0.06, d), P(u0, y - 0.06, d), [0, -1, 0], mezclar(cornisa, [0, 0, 0], 0.3));
+      if (deReja) {
+        muro(u0, u1, al - 0.05, al, d, metal);
+        for (let u = u0 + 0.05; u <= u1 - 0.03; u += 0.39) muro(u - 0.02, u + 0.02, ya, al, d, metal);
+        quad(P(u0, al - 0.05, 0), P(u0, al - 0.05, d), P(u0, al, d), P(u0, al, 0), L0, metal); quad(P(u1, al - 0.05, 0), P(u1, al - 0.05, d), P(u1, al, d), P(u1, al, 0), L1, metal);
+      } else {
+        muro(u0, u1, ya, al, d, pared);
+        quad(P(u0, ya, 0), P(u0, ya, d), P(u0, al, d), P(u0, al, 0), L0, pared); quad(P(u1, ya, 0), P(u1, ya, d), P(u1, al, d), P(u1, al, 0), L1, pared);
+        quad(P(u0, al, d - 0.12), P(u1, al, d - 0.12), P(u1, al, d + 0.02), P(u0, al, d + 0.02), [0, 1, 0], cornisa);
+      }
+    }
+    /* la reja de una ventana: tres travesaños y los barrotes, 7 cm afuera del muro */
+    function rejaVentana(uc, y) {
+      const u0 = uc - 0.95, u1 = uc + 0.95, y0 = y + 0.56, y2 = y + 2.54, d = 0.07;
+      muro(u0, u1, y0, y0 + 0.05, d, metal); muro(u0, u1, y2 - 0.05, y2, d, metal); muro(u0, u1, (y0 + y2) / 2 - 0.025, (y0 + y2) / 2 + 0.025, d, metal);
+      for (let u = u0 + 0.03; u <= u1; u += 0.38) muro(u - 0.02, u + 0.02, y0, y2, d, metal);
+    }
     per += l;
     /* la planta baja: vanos por crujías de unos 5 m (ninguna ventana): locales, portones, garajes y muros */
     const alto = yP - piso; if (boceto || alto < 2.6 || l < 2.4 || ciega >= yP - 0.3) continue;   // ni vanos en la medianera
@@ -164,7 +214,11 @@ export function armarEdificio(B, o, op, D = B) {
     for (let k = 0; k < nb; k++) {
       const uc = (k + 0.5) * w, r = azar();
       let tipo;
-      if (!puertaPuesta && s === mayor && k === Math.floor(nb / 2)) tipo = bodega ? 'porton' : 'puerta';
+      if (!puertaPuesta && s === mayor && k === Math.floor(nb / 2)) {
+        tipo = bodega ? 'porton' : 'puerta';
+        /* (8‑dic) dónde quedó la puerta principal (su centro en el muro, hacia dónde da y el piso): por ella se entra a los interiores */
+        o._puerta = { x: a[0] + tx * uc, z: a[1] + tz * uc, nx, nz, y: piso, ancho: bodega ? Math.min(w * 0.7, 4.2) : 1.3 };
+      }
       else if (bodega) tipo = r < 0.35 ? 'porton' : 'muro';
       else if (casa) tipo = r < 0.3 ? 'garaje' : r < 0.45 ? 'puerta' : 'muro';
       else tipo = r < 0.28 ? 'vitrina' : r < 0.56 ? 'cortina' : r < 0.68 ? 'puerta' : r < 0.76 ? 'garaje' : 'muro';
@@ -249,9 +303,10 @@ export function armarEdificio(B, o, op, D = B) {
     T = D;
     if (!bodega && azar() < 0.7) caja(cx + (azar() - 0.5) * 3, cz + (azar() - 0.5) * 3, 1.7, 1.7, yR, 1.4, C.tanque);
     if (!bodega && H >= 15) caja(cx - 2, cz + 1.5, 3, 2.6, yR, 2.6, mezclar(pared, [0, 0, 0], 0.12));
+    if (conDetalle && azar2() < 0.22) antena(cx + (azar2() - 0.5) * 4, cz + (azar2() - 0.5) * 4, yR, 2.4);
     T = B;
   } else if (varillas) { T = B; tapa(hp, y1, mezclar(C.piedra, [0.6, 0.6, 0.58], 0.5)); }   // la plancha, sin tejado
-  else { T = B; tejado(); }
+  else { T = B; tejado(); if (conDetalle && azar2() < 0.25) { T = D; antena(cx, cz, y1, 4.6); T = B; } }   // en la cumbrera
   /* las varillas al aire en las esquinas, esperando el siguiente piso (con los detalles: se dibujan de cerca) */
   if (varillas) {
     T = D; const yV = plano ? y1 - pretil + 0.1 : y1;
@@ -259,6 +314,17 @@ export function armarEdificio(B, o, op, D = B) {
     T = B;
   }
 
+  /* la antena de televisión (8‑dic): el mástil en dos láminas cruzadas (los detalles son de dos caras) y dos travesaños planos, que
+     desde arriba se ven como dos rayas */
+  function antena(x, z, y0, h) {
+    const m = C.metalOscuro, a = 0.035, g = azar2() * Math.PI, ux = Math.cos(g), uz = Math.sin(g);
+    quad([x - a, y0, Zs(z)], [x + a, y0, Zs(z)], [x + a, y0 + h, Zs(z)], [x - a, y0 + h, Zs(z)], [0, 0, 1], m);
+    quad([x, y0, Zs(z - a)], [x, y0, Zs(z + a)], [x, y0 + h, Zs(z + a)], [x, y0 + h, Zs(z - a)], [1, 0, 0], m);
+    for (const [yy, L] of [[y0 + h - 0.12, 1.3], [y0 + h - 0.5, 0.85]]) {
+      const px = -uz * 0.03, pz = ux * 0.03;
+      quad([x - ux * L / 2 - px, yy, Zs(z - uz * L / 2 - pz)], [x + ux * L / 2 - px, yy, Zs(z + uz * L / 2 - pz)], [x + ux * L / 2 + px, yy, Zs(z + uz * L / 2 + pz)], [x - ux * L / 2 + px, yy, Zs(z - uz * L / 2 + pz)], [0, 1, 0], m);
+    }
+  }
   /* una caja alineada con el norte (tanques y cuartos de máquinas) */
   function caja(x, z, ax, az, y0, al, col) {
     const p = [[x - ax / 2, z - az / 2], [x + ax / 2, z - az / 2], [x + ax / 2, z + az / 2], [x - ax / 2, z + az / 2]];

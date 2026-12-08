@@ -105,7 +105,9 @@ export function rejillaPisable(R) {
   return G;
 }
 /* ¿(x, z) cae en lo que se pisa de otra vía que no sea «propio», a menos de 1,5 m de la altura y? (un puente por encima o una
-   calle de abajo no cuentan: desde aquí no se llega a ellas sin caer) */
+   calle de abajo no cuentan: desde aquí no se llega a ellas sin caer). La boca de una calle que sale del mismo cruce sí cuenta
+   aunque baje rápido (8‑dic): a menos de 8 m del nodo que comparten, la calle del 43 % bajo el cable de El Pinal ya va 2 m más
+   abajo, y la baranda de la vía que llegaba al cruce le cerraba la boca (el piloto a pie se quedaba empujándola) */
 export function enOtraPisable(G, x, z, y, propio) {
   const l = G.get(Math.floor(x / CELDA) * 100003 + Math.floor(z / CELDA)); if (!l) return false;
   for (const o of l) {
@@ -113,7 +115,17 @@ export function enOtraPisable(G, x, z, y, propio) {
     if (o.t === propio) continue;
     const ax = o.a[0], az = o.a[1], dx = o.b[0] - ax, dz = o.b[1] - az, L2 = dx * dx + dz * dz;
     const u = L2 ? Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2)) : 0;
-    if (Math.hypot(x - ax - dx * u, z - az - dz * u) < o.r && Math.abs(y - (o.ha + (o.hb - o.ha) * u)) < 1.5) return true;
+    if (Math.hypot(x - ax - dx * u, z - az - dz * u) >= o.r) continue;
+    if (Math.abs(y - (o.ha + (o.hb - o.ha) * u)) < 1.5 || bocaDelCruce(o.t, propio, x, z)) return true;
+  }
+  return false;
+}
+/* ¿las dos vías salen del mismo nodo, y (x, z) está a menos de r m de él? */
+function bocaDelCruce(a, b, x, z, r = 8) {
+  if (!a || !b || !a.puntos || !b.puntos) return false;
+  for (const [ka, pa] of [['desde', a.puntos[0]], ['hasta', a.puntos[a.puntos.length - 1]]]) {
+    if (a[ka] == null || (a[ka] !== b.desde && a[ka] !== b.hasta)) continue;
+    if (Math.hypot(x - pa[0], z - pa[1]) < r) return true;
   }
   return false;
 }

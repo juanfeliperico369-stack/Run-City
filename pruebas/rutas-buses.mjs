@@ -14,7 +14,8 @@ import {
   tiempoReferenciaBus,
   muestrearRuta,
   PUERTAS_BUS_S,
-  BAHIA_M
+  BAHIA_M,
+  CICLO_SEMAFORO
 } from '../juego/src/modos/rutas-buses.js';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -73,6 +74,9 @@ function conducirHonesto(ruta, { probarPausaYEnclavamiento = false } = {}) {
   assert.equal(sim.iniciar(ruta, { factorPlazo: 1, conSemaforos: true }), true);
   let pausaProbada = false;
   let enclavamientoProbado = false;
+  /* (8‑dic) el semáforo por el que ya decidió parar: no suelta el freno hasta el verde (con el relieve nuevo, en una bajada del
+     14 %, frenaba por el amarillo y a 9 m cambiaba de idea, aceleraba y cruzaba en rojo: la zona de dilema la creaba él) */
+  let frenandoPor = null;
   const moverHacia = (objetivo) => {
     const paso = Math.sign(objetivo - sim.muesca);
     if (paso !== 0) sim.mover(paso);
@@ -117,8 +121,13 @@ function conducirHonesto(ruta, { probarPausaYEnclavamiento = false } = {}) {
     const dParada = sim.faltaParada_m;
     const pend = (v.pendiente_pct || 0) / 100;
     const sem = v.proximoSemaforo;
-    const semPorCambiar = sem && sem.luz === 'verde' && sem.cambiaEn_s <= 2 && sem.distancia_m > 22 && sem.distancia_m <= 80;
-    const debePararSem = sem && (sem.luz === 'rojo' || (sem.luz === 'amarillo' && sem.distancia_m > 10) || semPorCambiar) && sem.distancia_m <= 100;
+    /* con el verde por acabarse, para solo si no alcanza a cruzar antes del rojo (el verde que queda, de redondeo hacia arriba, más el
+       amarillo, con un segundo de margen): pasar en amarillo es legal, y frenar tarde en una bajada no alcanza */
+    const pasaAntes = sem && sem.luz === 'verde' && sem.distancia_m / Math.max(vms, 0.5) < sem.cambiaEn_s - 1 + CICLO_SEMAFORO.amarillo - 1;
+    const semPorCambiar = sem && sem.luz === 'verde' && sem.cambiaEn_s <= 2 && sem.distancia_m > 22 && sem.distancia_m <= 80 && !pasaAntes;
+    const sigueFrenando = sem && frenandoPor === sem.id && sem.luz !== 'verde';
+    const debePararSem = sem && (sem.luz === 'rojo' || (sem.luz === 'amarillo' && (sem.distancia_m > 10 || sigueFrenando)) || semPorCambiar) && sem.distancia_m <= 100;
+    frenandoPor = debePararSem ? sem.id : sem && sem.luz === 'verde' ? null : frenandoPor;
     const dObjetivo = debePararSem ? Math.min(dParada, Math.max(0, sem.distancia_m - 4)) : dParada;
     const decelRef = Math.max(0.85, 1.35 + 9.81 * pend);
     const dFreno = (vms * vms) / (2 * decelRef);
