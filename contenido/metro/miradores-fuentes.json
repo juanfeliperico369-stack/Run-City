@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "fecha_verificacion": "2026-12-06",
+  "origen_codigo": "juego/src/modos/perspectivas.js (VISTAS, PR #126)",
+  "nota": "Verificación factual de las 11 vistas de Miradores («Contemplar el valle»). No se modifica perspectivas.js aquí; los hallazgos de corrección se proponen explícitamente para que Claude B / Claude A los apliquen al integrar.",
+  "vistas": [
+    {
+      "id": "valle",
+      "nombre": "Todo el Valle de Aburrá",
+      "dato_sabido": "El valle mide unos 60 km de largo, de Caldas a Barbosa, y lo recorre el río Medellín, que aquí también se llama Aburrá.",
+      "dato_pocos": "Diez municipios comparten el valle, pero Envigado es el único que no hace parte del Área Metropolitana, que fue la primera de Colombia (1980).",
+      "cierto_sabido": true,
+      "cierto_pocos": false,
+      "cierto": false,
+      "fuente": "Área Metropolitana del Valle de Aburrá (Ordenanza 34 de 1980); Registraduría Nacional del Estado Civil y Alcaldía de Envigado — Consulta Popular del 10 de julio de 2016 (24.507 votos por el SÍ integraron oficialmente a Envigado como el décimo municipio del AMVA).",
+      "observacion": "DESACTUALIZADO: Envigado estuvo por fuera desde 1983, pero ingresó oficialmente al Área Metropolitana del Valle de Aburrá el 10 de julio de 2016 mediante consulta popular. Hoy los 10 municipios del valle hacen parte del AMVA.",
+      "propuesta_pocos": "El Área Metropolitana del Valle de Aburrá fue la primera de Colombia (1980); Envigado estuvo por fuera más de treinta años y se integró por consulta popular en 2016, completando los diez municipios.",
+      "aplicado": {
+        "fecha": "2026-12-07",
+        "version": "Run City 0.30.0",
+        "pocos": "Su Área Metropolitana fue la primera de Colombia (1980). Envigado quedó por fuera en 1983 y volvió en 2016, por consulta popular: hoy son diez municipios.",
+        "nota": "Se volvió a comprobar con la Registraduría y la prensa de julio de 2016 (Envigado quedó por fuera en 1983, por un fallo del Consejo de Estado)"
+      }
+    },
+    {
+      "id": "aire-centro",
+      "nombre": "Desde el aire · el Centro",
+      "dato_sabido": "El Parque Berrío es el corazón del Centro; junto a él pasa el viaducto de la Línea A.",
+      "dato_pocos": "Desde arriba, Medellín es de color ladrillo: casi todas las casas de las laderas muestran el ladrillo sin pañetar.",
+      "cierto_sabido": true,
+      "cierto_pocos": true,
+      "cierto": true,
+      "fuente": "Metro de Medellín (Estación Parque Berrío, Línea A, inaugurada el 30 de noviembre de 1995); Plan de Ordenamiento Territorial (POT) y caracterización urbana de las laderas del Valle de Aburrá (Alcaldía de Medellín)."
+    },
+    {
+      "id": "aire-rio",
+      "nombre": "Desde el aire · el río y el Metro",
+      "dato_sabido": "La Línea A corre casi todo el tiempo junto al río Medellín, de norte a sur.",
+      "dato_pocos": "El río nace en el Alto de San Miguel, en Caldas, y sale del valle por el norte, después de Barbosa, rumbo al río Porce.",
+      "cierto_sabido": true,
+      "cierto_pocos": true,
+      "cierto": true,
+      "fuente": "Área Metropolitana del Valle de Aburrá y Corantioquia (Refugio de Vida Silvestre Alto de San Miguel, Caldas, ~2.700 m s. n. m.); cuenca río Aburrá–Medellín hasta su confluencia con el río Grande en Puente Gabino (río Porce)."
+    },
+    {
+      "id": "aire-poblado",
+      "nombre": "Desde el aire · las torres de El Poblado",
+      "dato_sabido": "Las torres de El Poblado suben por la ladera oriental del valle.",
+      "dato_pocos": "El Poblado de San Lorenzo, de 1616, es el origen de la ciudad: fue el primer poblado antes de la Villa de la Candelaria.",
+      "cierto_sabido": true,
+      "cierto_pocos": true,
+      "cierto": true,
+      "fuente": "Auto del 2 de marzo de 1616 del visitador Francisco Herrera Campuzano (fundación del resguardo indígena de San Lorenzo de Aburrá, origen de El Poblado, previo a la erección de la Villa de Nuestra Señora de la Candelaria de Medellín en 1675)."
+    },
+    {
+      "id": "nutibara",
+      "nombre": "Cerro Nutibara",
+      "dato_sabido": "En su cima está el Pueblito Paisa, una réplica de un pueblo antioqueño de antes.",
+      "dato_pocos": "Lleva el nombre del cacique Nutibara, que gobernaba estas tierras antes de la llegada de los españoles.",
+      "cierto_sabido": true,
+      "cierto_pocos": false,
+      "cierto": false,
+      "fuente": "Archivo histórico de Antioquia y Especial 350 años de Medellín (El Colombiano, 2025): el cacique Nutibara fue jefe de los indígenas catíos en el occidente antioqueño (región del actual Frontino y Dabeiba), mientras el Valle de Aburrá estaba habitado por los aburráes. El Pueblito Paisa (1978) se construyó con elementos arquitectónicos rescatados del viejo El Peñol antes de su inundación.",
+      "observacion": "IMPRECISO: el cacique Nutibara gobernaba el territorio catío del occidente antioqueño (Frontino/Dabeiba), no el Valle de Aburrá. Conviene precisar que el cerro le rinde homenaje y sumar el dato verificable de El Peñol (que además enlaza con Guatapé en Run City).",
+      "propuesta_pocos": "Rinde homenaje al cacique catío Nutibara (del occidente antioqueño), y el Pueblito Paisa (1978) se levantó con puertas y tejas rescatadas del viejo El Peñol antes del embalse.",
+      "aplicado": {
+        "fecha": "2026-12-07",
+        "version": "Run City 0.30.0",
+        "pocos": "Honra al cacique Nutibara, que gobernaba en el occidente antioqueño y no en este valle. Y el Pueblito Paisa se armó con materiales del viejo El Peñol, hoy bajo el embalse.",
+        "nota": "Se volvió a comprobar con la Alcaldía de Medellín (el Pueblito Paisa, 3‑mar‑1978) y la guía turística de la ciudad (materiales del viejo El Peñol)"
+      }
+    },
+    {
+      "id": "volador",
+      "nombre": "Cerro El Volador",
+      "dato_sabido": "Es uno de los siete cerros tutelares de Medellín y uno de sus parques naturales más grandes.",
+      "dato_pocos": "Es un sitio arqueológico: allí se han hallado tumbas y objetos de los pueblos que vivieron en el valle antes de la Conquista.",
+      "cierto_sabido": true,
+      "cierto_pocos": true,
+      "cierto": true,
+      "fuente": "Ministerio de Cultura / ICANH — Resolución 0796 de 1998 (declara Bien de Interés Cultural de Carácter Nacional los yacimientos arqueológicos del Ecoparque Cerro El Volador, previamente propuestos como Monumento Nacional en 1993; ~106–119 ha)."
+    },
+    {
+      "id": "asomadera",
+      "nombre": "Cerro La Asomadera",
+      "dato_sabido": "Es otro de los cerros tutelares, entre el Centro y El Poblado.",
+      "dato_pocos": "Es un bosque en plena ciudad: sus senderos suben entre árboles a pocas cuadras de las avenidas.",
+      "cierto_sabido": true,
+      "cierto_pocos": true,
+      "cierto": true,
+      "fuente": "Alcaldía de Medellín (Sistema de Siete Cerros Tutelares, Comuna 9 Buenos Aires, bordeando la vía Las Palmas y el barrio El Salvador; área verde protegida con senderos ecológicos urbanos)."
+    },
+    {
+      "id": "tres-cruces",
+      "nombre": "Cerro de las Tres Cruces",
+      "dato_sabido": "Es el cerro de los deportistas: cada mañana cientos de personas suben a pie.",
+      "dato_pocos": "Las tres cruces de su cima le dan el nombre.",
+      "cierto_sabido": true,
+      "cierto_pocos": true,
+      "cierto": true,
+      "fuente": "Alcaldía de Medellín (Cerros Tutelares, borde suroccidental entre Belén y Altavista, ~300 m de ascenso desde la base).",
+      "observacion": "Cierto, aunque el dato poco conocido repite el nombre del cerro. Propuesta opcional más rica para el jugador.",
+      "propuesta_pocos": "Su ascenso supera los trescientos metros de desnivel y en agosto sus vientos fuertes lo vuelven uno de los puntos favoritos para elevar cometa.",
+      "aplicado": {
+        "fecha": "2026-12-07",
+        "version": "Run City 0.30.0",
+        "pocos": "Las tres cruces de su cima le dan el nombre.",
+        "nota": "Se deja el dato de antes, que es cierto: la propuesta (más de 300 m de desnivel y las cometas de agosto) todavía no tiene una fuente primaria"
+      }
+    },
+    {
+      "id": "picacho",
+      "nombre": "Cerro El Picacho",
+      "dato_sabido": "Es el cerro tutelar del noroccidente de la ciudad.",
+      "dato_pocos": "Es de los más altos de los siete: mira la altura sobre el Parque Berrío en esta tarjeta.",
+      "cierto_sabido": true,
+      "cierto_pocos": true,
+      "cierto": true,
+      "fuente": "Alcaldía de Medellín (Sistema de Siete Cerros Tutelares, Comuna 6 Doce de Octubre; cima cercana a los 2.100 m s. n. m., la mayor altitud entre los cerros tutelares occidentales)."
+    },
+    {
+      "id": "calasanz",
+      "nombre": "Mirador de Calasanz",
+      "dato_sabido": "Mira el valle desde el occidente.",
+      "dato_pocos": "En la tarde, el sol queda a la espalda y alumbra de frente las laderas del oriente: es la mejor hora para venir.",
+      "cierto_sabido": true,
+      "cierto_pocos": true,
+      "cierto": true,
+      "fuente": "Geografía y orientación solar del Valle de Aburrá (Calasanz, Comuna 12 La América, ladera occidental mirando al oriente: el sol poniente del oeste ilumina frontalmente la ladera oriental en horas de la tarde)."
+    },
+    {
+      "id": "palmas",
+      "nombre": "Mirador de Las Palmas",
+      "dato_sabido": "Por aquí entra al valle quien llega del aeropuerto de Rionegro.",
+      "dato_pocos": "De noche, desde aquí se ve el valle entero encendido.",
+      "cierto_sabido": true,
+      "cierto_pocos": true,
+      "cierto": true,
+      "fuente": "Corredor vial Avenida Las Palmas (conexión histórica Medellín–Rionegro y miradores panorámicos de la ladera suroriental sobre el Valle de Aburrá)."
+    }
+  ]
+}

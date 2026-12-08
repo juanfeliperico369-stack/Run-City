@@ -27,6 +27,8 @@ export async function conducir(p, cerrarPaneles, destino, radio, polilinea = nul
   }
   await apretar([]);
   const fin = await estado();
-  assert.ok(llego(fin), 'el piloto no llegó: ' + JSON.stringify({ x: Math.round(fin.x), z: Math.round(fin.z), destino, juego_s: Math.round((fin.pasos - paso0) / 60), punto: i + '/' + (ruta ? ruta.length : 0) }));
+  /* si no llega, el mensaje dice cómo quedó (5‑dic: el recorrido largo se trabó dos veces en una carretera abierta; con esto se
+     ve si estaba quieto, en pausa, caído o con el tráfico bloqueado) */
+  assert.ok(llego(fin), 'el piloto no llegó: ' + JSON.stringify({ x: Math.round(fin.x), z: Math.round(fin.z), destino, juego_s: Math.round((fin.pasos - paso0) / 60), punto: i + '/' + (ruta ? ruta.length : 0), vel: +(+fin.velocidad || 0).toFixed(1), vmax, pausa: fin.pausa, caida: fin.caida, vehiculo: fin.vehiculo, trafico: fin.trafico || null }));
   return { juego_s: Math.round((fin.pasos - paso0) / 60), pared_s: Math.round((Date.now() - t0) / 1000), recorrido: Math.round(recorrido), vmax: Math.round(vmax * 10) / 10 };
 }

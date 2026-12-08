@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vitrina · Bodega de Repuestos 2D · EnCicla</title>
+<link rel="stylesheet" href="../../comun/ui/bodega-encicla.css">
+<style>
+  html, body, #raiz { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #10261e; }
+</style>
+</head>
+<body>
+<div id="raiz"></div>
+<script type="module">
+import { estadoDemoBodega, montarBodegaEncicla } from '../../comun/ui/bodega-encicla.js';
+
+const LOTE_EXTRA = [
+  { id: 'rep-05', nombre: 'Pedal antideslizante', nota: 'Par nuevo sellado', categoria: 'transmision', icono: 'pedal', danado: false },
+  { id: 'rep-06', nombre: 'Sillín urbano ergonómico', nota: 'Listo para instalación', categoria: 'electrico', icono: 'sillin', danado: false },
+  { id: 'rep-07', nombre: 'Rin torcido por golpe', nota: 'No apto · requiere reciclaje', categoria: 'rodaje', icono: 'llanta', danado: true }
+];
+let idxExtra = 0;
+const estado = estadoDemoBodega();
+const raiz = document.getElementById('raiz');
+
+function avanzarBanda() {
+  const sig = estado.proximas.shift() || null;
+  estado.piezaActual = sig;
+  const nuevo = LOTE_EXTRA[idxExtra % LOTE_EXTRA.length];
+  idxExtra += 1;
+  estado.proximas.push({ ...nuevo, id: `${nuevo.id}-${idxExtra}` });
+}
+
+const panel = montarBodegaEncicla(raiz, {
+  estadoInicial: estado,
+  alAccion(ev) {
+    if (ev.tipo === 'pausar') {
+      estado.pausado = !estado.pausado;
+      estado.mensajeGomez = estado.pausado ? 'Banda en pausa.' : '¡Sigue la clasificación!';
+      panel.actualizar(estado);
+      return;
+    }
+    if (ev.tipo === 'cerrar') {
+      estado.mensajeGomez = 'Vista previa de Bodega: en el juego este botón regresa al Valle de Aburrá.';
+      panel.actualizar(estado);
+      return;
+    }
+    const p = estado.piezaActual;
+    if (!p) return;
+    estado.total += 1;
+    const acierto =
+      (ev.tipo === 'descartar_pieza' && p.danado) ||
+      (ev.tipo === 'clasificar_en_caja' && !p.danado && ev.cajaId === p.categoria);
+    if (acierto) {
+      estado.aciertos += 1;
+      estado.racha += 1;
+      estado.combo = Math.min(4, 1 + Math.floor(estado.racha / 3));
+      const premio = 5 * estado.combo;
+      estado.hojas += premio;
+      if (ev.tipo === 'clasificar_en_caja') {
+        estado.conteoCajas[ev.cajaId] = (estado.conteoCajas[ev.cajaId] || 0) + 1;
+      }
+      estado.mensajeGomez = `¡Al peluche! ${p.nombre} clasificada. +${premio} Hojas (×${estado.combo}).`;
+    } else {
+      estado.racha = 0;
+      estado.combo = 1;
+      estado.mensajeGomez = p.danado
+        ? `¡Ojo! ${p.nombre} venía dañada y debía ir a reciclaje.`
+        : `¡Casi! ${p.nombre} correspondía al estante de ${p.categoria}.`;
+    }
+    avanzarBanda();
+    panel.actualizar(estado);
+  }
+});
+</script>
+</body>
+</html>

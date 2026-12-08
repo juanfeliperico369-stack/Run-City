@@ -28,6 +28,13 @@ assert.equal(P.paginas.length, 112, '112 páginas perdidas');
 assert.ok(P.paginas.every(p => p.titulo && p.texto.length > 80 && p.seccion), 'cada página con título, texto y sección');
 assert.equal(O.obstaculos.length, 30, '30 obstáculos');
 assert.equal(Object.keys(S.efectos).length, 32, '32 efectos de sonido');
+/* los efectos propios de Run City (sonidos-run-city.json, 0.28): los tres golpes de la utilería, cortos y suaves, sin pisar ninguno de Run Scooter */
+const SP = leer('sonidos-run-city.json');
+assert.deepEqual(Object.keys(SP.efectos).sort(), ['golpe_caja', 'golpe_cono', 'golpe_matera'], 'los golpes de la utilería');
+for (const [n, capas] of Object.entries(SP.efectos)) {
+  assert.ok(!(n in S.efectos), n + ': no pisa un efecto de Run Scooter');
+  assert.ok(capas.length && capas.every(c => (c.capa === 'tono' ? c.hz > 0 && ['sine', 'triangle', 'square', 'sawtooth'].includes(c.onda) : c.capa === 'ruido' && c.hz_filtro > 0 && c.q > 0) && c.inicio_s >= 0 && c.dura_s > 0 && c.inicio_s + c.dura_s < 0.4 && c.volumen > 0 && c.volumen <= 0.25), n + ': corto y suave');
+}
 assert.equal(M.mentores.length, 8, '8 mentores');
 /* nada de marcas ajenas ni nombres de IA en lo que ve el jugador de Run City */
 const PROHIBIDO = /\b(EnCicla|Metro de Medell[ií]n|Metropl[uú]s|Claude|Gemini|ChatGPT|Codex|OpenAI|Antigravity|Anthropic|Google|Coca|Nike|Adidas|McDonald)\b/i;

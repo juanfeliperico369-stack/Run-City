@@ -71,18 +71,55 @@ function torreLibre(a, b, t) {
   }
   return { tipo: 'torre', x: a.x + ux * s0, z: a.z + uz * s0 };
 }
-/* lo que más le falta al cable del vano a–b (en m) y dónde (la fracción t): el suelo a HOLGURA y los techos del corredor a TECHO,
-   sin contar los LLEGADA m junto a cada estación (sus edificios se despejan) */
+/* el polígono P (puntos [s, w]) recortado al semiplano sg · (p[k] − lim) ≥ 0 (Sutherland–Hodgman) */
+function recortar(P, k, lim, sg) {
+  const out = [];
+  for (let i = 0; i < P.length; i++) {
+    const p = P[i], q = P[(i + 1) % P.length], dp = sg * (p[k] - lim), dq = sg * (q[k] - lim);
+    if (dp >= 0) out.push(p);
+    if ((dp >= 0) !== (dq >= 0)) { const t = dp / (dp - dq); out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); }
+  }
+  return out;
+}
+/* los edificios del corredor del vano a–b entre s0 y s1 m desde a (y a CORREDOR m de cada lado del eje), con el tramo [smin, smax]
+   que ocupan en él. Es exacto, no por muestras (5‑dic: con muestras cada 2,5 m quedaba un hueco entre el final de la llegada y el
+   primer punto del vano, y una casa del relleno de la línea P, a 34 m de la estación, quedaba a 4,3 m del cable). El cable es recto,
+   así que su punto más bajo sobre un edificio está en smin o en smax. Se miran también los sectores vecinos (una huella puede
+   pasarse del borde del suyo). */
+function enCorredor(a, b, s0, s1) {
+  const d = Math.hypot(b.x - a.x, b.z - a.z), ux = (b.x - a.x) / d, uz = (b.z - a.z) / d, out = [], vistos = new Set();
+  const m = CORREDOR + 1, x0 = Math.min(a.x, b.x) - m, x1 = Math.max(a.x, b.x) + m, z0 = Math.min(a.z, b.z) - m, z1 = Math.max(a.z, b.z) + m;
+  for (let i = Math.floor((x0 - 40) / T); i <= Math.floor((x1 + 40) / T); i++) for (let j = Math.floor((z0 - 40) / T); j <= Math.floor((z1 + 40) / T); j++) {
+    const s = sector('V' + i + '_' + j); if (!s) continue;
+    for (const e of s._ed) {
+      if (vistos.has(e.id) || e.caja[2] < x0 || e.caja[0] > x1 || e.caja[3] < z0 || e.caja[1] > z1) continue;
+      let P = e.huella.map(([x, z]) => [(x - a.x) * ux + (z - a.z) * uz, -(x - a.x) * uz + (z - a.z) * ux]);
+      for (const [k, lim, sg] of [[0, s0, 1], [0, s1, -1], [1, -CORREDOR, 1], [1, CORREDOR, -1]]) P = recortar(P, k, lim, sg);
+      if (!P.length) continue;
+      vistos.add(e.id);
+      let smin = Infinity, smax = -Infinity; for (const [sv] of P) { smin = Math.min(smin, sv); smax = Math.max(smax, sv); }
+      out.push({ e, smin, smax });
+    }
+  }
+  return out;
+}
+/* la cota del cable del vano a–b a s m de a (con d = 1, s es la fracción) */
+const cableEn = (a, b, d, s) => a.cable + (b.cable - a.cable) * s / d;
+/* lo que más le falta al cable del vano a–b (en m) y dónde (la fracción t): el suelo a HOLGURA (por muestras: el relieve es suave)
+   y los techos del corredor a TECHO (exacto), sin contar los LLEGADA m junto a cada estación (sus edificios se despejan) */
 function peorDelVano(a, b) {
-  const d = Math.hypot(b.x - a.x, b.z - a.z), vx = -(b.z - a.z) / d, vz = (b.x - a.x) / d, m = Math.max(2, Math.ceil(d / 2.5));
+  const d = Math.hypot(b.x - a.x, b.z - a.z), m = Math.max(2, Math.ceil(d / 2.5));
   let falta = -Infinity, tPeor = 0.5;
   for (let s = 1; s < m; s++) {
-    const t = s / m, x = a.x + (b.x - a.x) * t, z = a.z + (b.z - a.z) * t, c = a.cable + (b.cable - a.cable) * t, g = suelo(x, z);
+    const t = s / m, g = suelo(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t);
     if (g == null) continue;
-    let f = HOLGURA - (c - g);
-    const llegada = (a.tipo === 'estacion' && t * d < LLEGADA) || (b.tipo === 'estacion' && (1 - t) * d < LLEGADA);
-    if (!llegada) for (let w = -CORREDOR; w <= CORREDOR; w += 1.2) for (const e of edificiosEn(x + vx * w, z + vz * w)) f = Math.max(f, TECHO - (c - e.tope));
+    const f = HOLGURA - (cableEn(a, b, 1, t) - g);
     if (f > falta) { falta = f; tPeor = t; }
+  }
+  const s0 = a.tipo === 'estacion' ? LLEGADA : 0, s1 = d - (b.tipo === 'estacion' ? LLEGADA : 0);
+  if (s1 > s0) for (const { e, smin, smax } of enCorredor(a, b, s0, s1)) for (const s of [smin, smax]) {
+    const f = TECHO - (cableEn(a, b, d, s) - e.tope);
+    if (f > falta) { falta = f; tPeor = Math.min(Math.max(s / d, 0.05), 0.95); }
   }
   return { falta, t: tPeor };
 }
@@ -126,11 +163,9 @@ for (const L of RED.lines.filter(l => l.kind === 'cable')) {
         for (const e of edificiosEn(p.x + ux * s - uz * w, p.z + uz * s + ux * w)) if (!e.hito && e.tope > p.suelo + 2.5) despejes.add(e.id);
       for (const j of [i - 1, i + 1]) {
         if (j < 0 || j >= P.length) continue;
-        const b = P[j], d = Math.hypot(b.x - p.x, b.z - p.z), vx = -(b.z - p.z) / d, vz = (b.x - p.x) / d;
-        for (let s = 0; s <= Math.min(LLEGADA, d); s += 1.5) {
-          const t = s / d, cx = p.x + (b.x - p.x) * t, cz = p.z + (b.z - p.z) * t, cy = p.cable + (b.cable - p.cable) * t;
-          for (let w = -CORREDOR; w <= CORREDOR; w += 1.2) for (const e of edificiosEn(cx + vx * w, cz + vz * w)) if (!e.hito && cy - e.tope < TECHO) despejes.add(e.id);
-        }
+        const b = P[j], d = Math.hypot(b.x - p.x, b.z - p.z);
+        for (const { e, smin, smax } of enCorredor(p, b, 0, Math.min(LLEGADA, d)))
+          if (!e.hito && Math.min(cableEn(p, b, d, smin), cableEn(p, b, d, smax)) - e.tope < TECHO) despejes.add(e.id);
       }
     }
     lineas.push({ id: L.id, nombre: 'Línea ' + L.id, color: L.color, desde: L.from, hasta: L.to,

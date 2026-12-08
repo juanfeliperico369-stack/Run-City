@@ -2,6 +2,1157 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 7-dic-2026 · sobre Run City 0.31.0 · Claude B, con el mando: los semáforos del valle con un ciclo por juego, el #158 unido y el relevo explícito
+- **El autor:** «¿adaptaste todos los semáforos de la ciudad y el valle? Son esenciales, cada juego debe tenerlo con su propio circuito de funcionamiento». También: «termina lo que hacía Claude A», «toma el mando» y «deja por explícito esas cosas pendientes».
+- **La respuesta:** no estaban. Solo Orbe tenía semáforos (85 cruces), con un solo ciclo para todos.
+- **1. El valle, con 1 248 cruces con semáforo** en 408 sectores:
+  - `herramientas/semaforos-valle.mjs` los escribe en `mundo/valle/ciudad/semaforos.json` (21 KB), con la regla de las dos avenidas de nombre distinto (M‑19);
+  - `mundo.js` los marca al cargar cada sector, y de ahí salen solos los postes, la cebra, las luces y los carros que frenan;
+  - el empaquetador ya lleva el archivo.
+- **2. Un ciclo por juego** (`CICLOS_CRUCE`), escogido con la edición:
+  - Run City: 12,4 s, el de siempre;
+  - EnCicla 3D: 11 s, con un rojo de 4 s (R10);
+  - El Metro 3D: 20 s, con un ámbar de 3 s.
+- **3. El #158 de Claude A, unido** (`c04c689`, con las 19 pruebas de la CI en verde). Ya salió la release `v0.31.0-c04c689` con el `RunCity.apk`, y se lanzó `apks-derivados.yml` para EnCicla y El Metro.
+- **4. Main traído a la rama del #159.**
+  - En `todo.mjs` quedan las pruebas de los dos.
+  - La M‑17 de Claude A (el choque) se quedó con su número. El Técnico y el Balance pasaron a la M‑18, y entraron la M‑19 (los semáforos) y la M‑20 (los rompecabezas).
+- **5. El relevo, explícito:** `docs/RELEVO-8DIC-PENDIENTES.md`, con los links, lo que falta en orden y el prompt de mañana.
+- **Se probó**, en verde:
+  - `semaforos-ciclos.mjs`, que es nueva y falla si se quita el marcado;
+  - `choque-que-desliza`, `contraste-y-formas`, `trafico-principal`, `trafico-valle`, `fase4-valle`, `cruces-orbe` y `comentarios-tragados`;
+  - el empaquetador entero.
+- **Falta:**
+  - las corridas en Chromium del #159: `rompecabezas-navegador` nunca se ha visto entera;
+  - las dos fases por cruce;
+  - `carrera.js` con el ciclo del juego;
+  - la fase de las bicis y la prioridad del Metroplús;
+  - Turno Cero;
+  - la lista oficial de Medellín.
+- **Firma:** — Claude B
+
+## 7-dic-2026 · Run City 0.31.0 «De refilón» · Claude A: el choque que desliza (A‑P3), los APK de las ediciones y la web
+- **El autor:** «continúa» (7‑dic). Lo de Claude A en el relevo (`docs/RELEVO-8DIC.md`, § 2): unir lo de la ronda sin dejar nada colgado, entregar comprobados los links del § 9 de `docs/RONDA-6DIC-NOCHE.md` y seguir con lo que queda de PAKO 2 en el motor.
+- **1. El choque que desliza** (A‑P3 de PAKO 2), con el motor 5.8.0 (motorcity #78; `choquePared` en `motor-v6/src/fisica/arcade.js`, con sus pruebas y el reporte `motorcity/reportes/2026-12-07-el-choque-que-desliza.md`):
+  - **antes:** cada cuadro contra una pared quitaba el 10 % de la rapidez, y cualquier roce a más de 8,5 m/s tumbaba al jugador. Una bici que rozaba una fachada a 30° seguía al segundo a 1,2 m/s, y se caía;
+  - **ahora, de refilón** (menos de 60°), conserva el 70 % de la velocidad o más y sigue de largo por el borde, sin caerse. A 30° sigue a 11 m/s y avanza 10,7 m por el borde en un segundo;
+  - **en ruedas** el rumbo sigue el borde, como un carro que raspa la baranda. **A pie no gira** (`alinear: 0`):
+    - la cámara sigue el rumbo, y contra una fachada daba la vuelta sola;
+    - con eso la palanca quedaba al revés, y la persona se metía en un rincón;
+    - lo encontró `juego/pruebas/navegador.mjs`, que se trabó en el paso de la palanca táctil. Se vio paso a paso con una sonda;
+  - **de frente** (60° o más) queda lo que deje seguir más rápido: el arrastre del motor (v·cos θ) o el freno de la 0.30 (el 10 % por cuadro). Cada uno solo se queda corto en un lado. Medido con un tope de 12,5 m/s, la rapidez por el borde:
+
+    | Ángulo | El arrastre del motor | El freno de la 0.30 | La 0.31 |
+    |---|---|---|---|
+    | 70° | 1,48 m/s | 0,38 | 1,48 |
+    | 80° | 0,39 | 0,19 | 0,39 |
+    | 87° | 0,037 | 0,058 | 0,058 |
+
+    Con el arrastre del motor solo, el piloto de `juego/pruebas/valle.mjs` se quedó una vez sin tiempo camino a Rosalba. Se reprodujo en tres corridas en paralelo, con el recorrido anotado: el piloto apunta a un punto que queda detrás de un edificio y empuja la fachada a unos 87°. En una de ellas se arrastró 37 s antes de salir. La prueba no se tocó;
+  - **el golpe:** de frente y a más de 8,5 m/s, una vez, se oye (el «stumble» de Run Scooter) y tumba al jugador, como antes. El roce no suena, para no repetirse mientras desliza;
+  - los carros del tráfico siguen con su propio choque;
+  - lo que el autor puede decidir está en M‑17 de `docs/PREGUNTAS-PENDIENTES.md`.
+- **2. Los APK de EnCicla 3D y El Metro 3D salieron** (#150). `herramientas/android/construir-edicion.sh` dejaba el APK donde `apks-derivados.yml` no lo buscaba. Con el arreglo salió la release `v0.30.0-derivados-b3e484f`:
+  - `EnCicla.apk` y `ElMetro.apk`, de 52 503 785 bytes cada uno, con su `.sha256`;
+  - las huellas son distintas: son dos APK.
+- **3. La web y los links del § 9:**
+  - **GitHub Pages publica `main` tal cual, no `gh-pages`:** la raíz mostraba el README y no el juego. `/juego/` y las dos ediciones sí arrancaban;
+  - **un `index.html` en la raíz** lleva ahora al juego, como la raíz que arma `herramientas/construir-orbe.mjs` para `gh-pages`. Trae EnCicla y El Metro como botones de 44 px o más;
+  - **elegir `gh-pages` en Settings → Pages es del autor.** Está anotado en el § 1 de `docs/PREGUNTAS-PENDIENTES.md` y en el README. Esa es la versión que se instala como app y se juega sin conexión;
+  - **los links comprobados**, cada página en Chromium sin errores ni pedidos fallidos y cada APK con su descarga y su cabecera `PK`:
+    - Run City;
+    - EnCicla 3D y El Metro 3D;
+    - EnCicla y El Metro originales;
+    - Turno Cero · Manhattan, en `motorcity/juegos/turno-cero/juego/`.
+
+    La tabla está en el § 0 de `docs/RELEVO-8DIC.md`.
+- **4. Limpieza:** `comun/modelos/hitos.js` tenía `estadio_atanasio` dos veces, y la primera nunca se usaba. Se quitó, con su import. El estadio no cambia, y las pruebas de los modelos siguen en verde.
+- **5. La versión:** 0.31.0 «De refilón», con el versionCode 310 y el motor de motorcity `62699c8` (Motor City 5.8.0).
+- **Se probó:**
+  - `juego/pruebas/choque-que-desliza.mjs` (nueva, en `juego/pruebas/todo.mjs`), con el jugador de verdad y una pared:
+    - de refilón no se cae y sigue de largo;
+    - a pie no gira;
+    - de frente es un golpe que suena una vez;
+    - de frente nunca queda peor que en la 0.30, a 70°, 80°, 87° y 90°;
+    - en un rincón, girando hacia cualquier lado, sale;
+    - sin el choque del motor, choca como antes;
+  - `node juego/pruebas/todo.mjs` con el navegador, en verde: 86 pruebas, del contenido a El Metro en Chromium, a 412 × 860, con toques y teclas reales y sin teletransportes. Entre ellas `navegador.mjs` y `valle.mjs`, que se habían trabado;
+  - `node pruebas/todo.mjs` (la copia del motor, los datos y los módulos) y `node pruebas/comentarios-tragados.mjs`, en verde;
+  - las 33 pruebas de componentes de `motor-v6` en motorcity (con `fisica.mjs`, que prueba `choquePared` a 10°, 30°, 50°, 59°, 61°, 70° y 90°), en verde en la CI del #78;
+  - en Chromium, publicadas: `/juego/`, `/ediciones/encicla/`, `/ediciones/metro/` y Turno Cero · Manhattan arrancan sin errores ni pedidos fallidos.
+- **Qué falta:**
+  - que el autor elija `gh-pages` para la web (§ 1 de las preguntas) y conteste M‑17;
+  - de PAKO 2 en el motor: A‑P4 (el derrape, sin marcas de llanta por la decisión M‑3) y A‑P7 (la música por capas);
+  - el historial de la obra al día con la 0.31 y el motor 5.8.0, en motorcity (`docs/propiedad-intelectual/`), con las huellas del 7‑dic.
+- **Firma:** — Claude A
+
+## 7-dic-2026 · sobre Run City 0.30.0 · Claude B: el Técnico y el Balance de EnCicla 3D, la «operación de campo» del original
+- **El autor:** «Ahora sí necesito que todos los juegos queden completos y profesionales». Siguen los modos 🔴 de la matriz de EnCicla 3D (§ 2.1 de `docs/RONDA-6DIC-NOCHE.md`).
+- **1. Técnico** (`juego/src/modos/encicla-campo.js`, puro, y su parte en `encicla-arcade.js`):
+  - un turno de 3 fallas en una zona de verdad del valle, con dos vivas a la vez. Cada una tiene su plazo, calculado con la ruta;
+  - se llega en la bici y se repara con uno de los tres minijuegos del original, en el panel del juego y con botones de 48 px que se distinguen por la forma (A‑4):
+    - el tótem: mirar la secuencia y repetirla, sin destellos (A‑6);
+    - las luces de los anclajes: cambiar los LED apagados;
+    - el celular: cada cable en su puerto;
+  - hay combo hasta ×3, el tiempo medio de respuesta y +20 Hojas por un turno sin vencidas. Una vencida sigue ahí y vale la mitad. A la tercera llega el relevo, como la suspensión del Préstamo;
+  - con ✕ la falla queda para después: se sale del aro y se vuelve a entrar. Si hay otro panel abierto, la reparación espera a que se cierre.
+- **2. Balance:**
+  - 3 órdenes por turno: retirar bicis de las estaciones llenas y llevarlas a las vacías;
+  - se maneja el camión de Las Bicis de Antigravity (`camionBicis`, #142). Reemplaza al camión del jugador mientras dura el modo, muestra las bicis que lleva (de 0 a 8) y sus ruedas giran;
+  - al cargar o descargar el camión se queda quieto, una bici cada 0,35 s;
+  - el GPS escoge la orden que se cumple entera con la carga de ahora;
+  - al terminar vuelve el vehículo de antes. En medio del modo, el garaje y la tecla V no cambian de vehículo, y el guardado conserva el de antes.
+- **3. La zona del turno:** una estación cercana y sus vecinas a menos de 900 m, hasta 5 en el Técnico y 6 en el Balance. Antes se pedían todas, y desde Bello, Copacabana o Caldas la zona quedaba en el centro de Medellín, a 7 a 33 km. Ahora, donde las estaciones están regadas, bastan 3 del mismo municipio. Desde 122 de las 126 estaciones la zona queda a menos de 2 km.
+- **4. La interfaz:** con una ruta en el GPS, el aviso baja un poco en el celular parado para no tapar el letrero del GPS, que va junto al radar (`estilos.css`).
+- **Licencia creativa:** la M‑18 de `docs/PREGUNTAS-PENDIENTES.md`. Trae los números, las 3 tareas en vez de las 4 fallas del original, el cambio de la operatividad por la respuesta media y la duración de unos 3,5 a 5 minutos.
+- **Probado:**
+  - `juego/pruebas/encicla-campo.mjs`, en la suite del juego. Revisa:
+    - la zona desde las 126 estaciones;
+    - los tres minijuegos con sus errores y su HTML;
+    - turnos enteros con un técnico de prueba que rueda de verdad. A 10 m/s son impecables con combo ×3; a 4 m/s hay 18 vencidas en 10 turnos (0 con «Sin prisa»); quieto, el relevo llega a los 363 s;
+    - en `EnCiclaArcade`: el panel, ✕, el otro panel, el camión con el modelo que se rehace y el guardado;
+  - `encicla-arcade.mjs`, `comentarios-tragados.mjs` y `sintaxis-juego.mjs` (152 módulos), en verde;
+  - en el navegador: RESULTADO-NAVEGADOR.
+- **Falta:** el Anfitrión, el Mecánico (con el panel de Antigravity), la Bodega y el Supervisor de EnCicla; las novedades del día en el mundo; los buses alimentadores de El Metro.
+
+## 7-dic-2026 · Run City 0.30.0 «Desde el cerro» · Claude A: el rendimiento medido, la fidelidad del valle y la ronda del 6‑dic integrada
+- **El autor:** «continúa» y, el 7‑dic, «Ahora sí necesito que todos los juegos queden completos y profesionales». La ronda del 6‑dic en la noche (`docs/RONDA-6DIC-NOCHE.md`, § 8.3) le dio a Claude A el rendimiento del § 6, la fidelidad del § 5 y unir los PR de la ronda.
+- **1. El rendimiento, medido antes y después** (`docs/informes/2026-12-06-rendimiento-valle.md`, con las herramientas `herramientas/medir-cuadro-valle.mjs` y `herramientas/costo-capas-valle.mjs`):
+  - **a dónde se va el cuadro:** el juego gasta unos 10 ms por cuadro en JavaScript; lo demás es pintar píxeles. Con la mitad de los píxeles, Bello baja de 550 a 300 ms (CPU 4×, SwiftShader);
+  - **la resolución dinámica viene encendida** con la calidad «Automática», la de siempre (M‑15). Baja los píxeles del 3D cuando el celular no alcanza, nunca los del HUD, y tiene memoria contra el vaivén;
+  - **los edificios, por una cara** (V2): de cerca, el cuadro baja un 11 % en el Centro y un 16 % en Bello; desde la maqueta queda igual. Lo abierto (el alero, el pretil, las barandas, lo abierto de los modelos) lleva su cara de atrás, y la sombra sigue de dos caras (M‑16). Se compararon cuatro variantes en dos rondas alternadas;
+  - **el descarte del corte, solo donde corta,** y **la textura de la luz de las ventanas, solo cuando hay luz** (V5):
+    - los sectores que la cámara no puede cortar usan materiales sin `discard` (los «lejos»): en la prueba de humo, de día en Bello, quedaron con el descarte 3 de 26 mallas;
+    - la textura de la luz de las ventanas se quita cuando su intensidad llega a 0. De día pasa en 5 de las 15 zonas, Bello entre ellas;
+    - contra la V2, de cerca, −8 % en el Centro y en Bello; en la maqueta, −13 % en el Centro y ruido en Bello;
+  - **en total, de cerca:** el cuadro baja un 19 % en el Centro (367 → 299 ms) y un 23 % en Bello (408 → 316 ms); el p95, un 16 y un 11 %. Desde la maqueta, −13 % en el Centro; en Bello no cambia más allá del ruido;
+  - **un arreglo de paso:** lo que se arma con `materialPlano` (los hitos, los puentes, el decorado) había perdido su luz propia dentro de `conCorte`: las ventanas y los focos de los modelos no brillaban de noche. Ahora brillan.
+- **2. La fidelidad del valle, por la tubería** (§ 5 de la ronda):
+  - **los datos:** `mundo/tuberia/valle/fidelidad.py` saca 93 lugares con su polígono y su fuente a `mundo/valle/fidelidad/lugares.json`: 20 miradores, 16 skateparks, 44 campus y 13 estadios (OpenStreetMap por Overture, ODbL; y Overture Places, CDLA Permissive 2.0);
+  - **en el valle:** `node herramientas/hitos-valle.mjs` pone 38 en `contenido/run-city/hitos-valle.json`. Cada uno va en el espacio libre más cercano a su sitio, sin pisar edificios, calzadas ni otra pieza, y cerca de una vía:
+    - 12 miradores: los 6 de los cerros tutelares (La Virgen, Las Tres Cruces, El Picacho, El Volador, La Asomadera y Pan de Azúcar), en la cima o lo más cerca que se pueda, y 6 de barrio;
+    - 7 skateparks;
+    - 18 campus: los de 1,5 ha o más que caben, dentro de su lote;
+    - 1 estadio: el de Niquía, del tamaño de su polígono al 70 %;
+  - **los nombres** son el tipo y el barrio, sin marcas («Campus universitario · Laureles», «Estadio · Niquía»). Los cerros van por su nombre. El nombre del dato queda en `dato` y el juego no lo muestra (D‑6);
+  - **el estadio abierto** es un modelo nuevo (`estadio_abierto`, en `comun/modelos/hitos-valle.js`): la cancha de 105 × 68 m si cabe, la pista, dos tribunas, la cubierta, el cerramiento y cuatro torres de luz. Los miradores de los cerros y los campus son los modelos de Gemini (#138);
+  - **el zócalo** (7‑dic): apoyado en lo más bajo de su huella, el estadio quedaba tapado entero por la ladera. Ahora el estadio, los campus y los skateparks se apoyan en lo más alto. Los sostiene un zócalo de piedra (`zocalo_m`, que dibuja `juego/src/mundo.js`), y antes buscan cerca un sitio parejo. El estadio queda sobre un muro de 17 m: el relieve de los datos sube y baja 16 m dentro de su lote (D‑11);
+  - **no se pusieron:**
+    - 6 estadios cuyo lote ocupan edificios de los datos, casi siempre sus tribunas: el estadio ya está;
+    - 2 estadios que quedan fuera de los sectores. Del resto, el Atanasio Girardot ya tiene su modelo, y la pista de BMX, la de patinaje y el velódromo no son estadios;
+    - 8 lugares sin sitio libre (2 miradores, 3 skateparks y 3 campus);
+  - **las pruebas:** `pruebas/hitos-fidelidad-valle.mjs` (los modelos a escala, el presupuesto de triángulos y que ninguno se hunda bajo su base) y `node herramientas/hitos-valle.mjs --comprobar`.
+- **3. Lo que se unió** (en la rama de Claude A y un solo PR):
+  - **el #126 de Claude B, entero** (hasta `496b5c7`, la silueta en el paquete): Maquinista, Miradores y el Puesto de Control en El Metro 3D; Préstamo, Bajada de Las Palmas, Apoyo y la Sala de Control en EnCicla 3D (`juego/src/modos/oficios.js`, `sala-control.js` y `puesto-control.js`); el valle de lejos; y las 124 estaciones del EnCicla original. Lo que Claude B suba después llega en un PR nuevo;
+  - **de Gemini:** #131 y #134 (el arte de la tienda), #132 (la propuesta de guion de Turno Cero), #133 (el pulido de las ediciones y 🔊 Leer en sus misiones), #135 (🔊 Leer en las postales de Guatapé y el kit de pruebas con personas), #136 (las fuentes de los miradores, los guiones de los modos nuevos y las novedades de EnCicla), #137 (el tráiler), #138 (los modelos de la fidelidad), #139 (la auditoría de los paneles y la privacidad de las ediciones), #140 y #141 (los paneles de Monitoreo y del Puesto de Control), #142 (el camión de Las Bicis), #143 (el panel del Mecánico), #144 (el de la Bodega), #145 (el bus alimentador), #146 (el panel del Anfitrión), #147 (Metrocable · Arma la línea) y #148 (el panel del Supervisor). Los paneles del #143 al #148 están probados, pero todavía sin la lógica del juego: esa la pone Claude B;
+  - **del Auxiliar de Eón:** #128 (el ciclo inicial de los semáforos con desfase negativo). El #130 es un borrador y no se unió;
+  - **el choque de `juego/src/edicion.js`** (#133 contra el #126): quedan las dos cosas, el botón 🔊 Leer de Gemini y la regla de Claude B de que una misión con meta medible se cumple sola.
+- **4. El motor 5.7.1** (motorcity #77): la silueta con los colores de su ciudad, de Claude B. Run City no cambia: sin `tintas` ni `colores`, su silueta sale igual. `node herramientas/traer-motor.mjs --comprobar`, en verde.
+- **5. La versión:** 0.30.0 «Desde el cerro», con el versionCode 300.
+- **6. Lo que revisaron Gemini y el Auxiliar de Eón, ya en el juego** (el autor, 7‑dic: «ten en cuenta lo que hicieron chat gpt y antigravity»):
+  - **los dos datos de los Miradores que Gemini marcó** (#136, `contenido/metro/miradores-fuentes.json`), comprobados otra vez antes de cambiarlos:
+    - Envigado quedó por fuera del Área Metropolitana en 1983 y volvió en 2016, por consulta popular (la Registraduría y la prensa de julio de 2016);
+    - el cacique Nutibara gobernaba en el occidente antioqueño y no en el valle, y el Pueblito Paisa (1978) se armó con materiales del viejo El Peñol;
+    - el dato de las Tres Cruces queda como estaba: es cierto, y la propuesta todavía no tiene una fuente primaria;
+    - `pruebas/ronda-6dic-contenido.mjs` comprueba ahora que el texto corregido está en el juego y el viejo ya no;
+  - **los hallazgos de interfaz U‑1 a U‑5** de su revisión (`docs/revisiones/2026-12-06-gemini-ronda-noche-modos.md`). Se midieron antes y después en Chromium, a 412 × 860, 360 × 740, 860 × 412 y 740 × 360, con la interfaz al 100 y al 130 %:
+    - U‑1: el tablero del Maquinista tapaba el «Mapa» y el avance automático, y al 130 % también la pausa, la cámara, el freno y la misión. En la cabina se apartan la misión, el «Mapa», el avance automático, el cambio de vehículo, correr y saltar, como en las carreras. El tablero se corre con la escala de la interfaz para no tapar la barra de arriba ni el botón de las puertas. Antes había choques en 5 de las 8 medidas; después, en ninguna;
+    - U‑2: a 360 px, «Siguiente ▶» y «🌅 Atardecer» recortaban su texto. En pantallas angostas, los cuatro botones van de a dos;
+    - U‑3: los botones del tablero pasan de 46 a 49 px, y la muesca gana contraste;
+    - U‑4: los tramos de la Bajada de Las Palmas pasan de 44 a 48 px, como los demás botones;
+    - U‑5: «🔊» en la tarjeta de los Miradores lee el nombre y los dos datos (A‑9). Solo se ve si el equipo tiene voz, y se calla al cambiar de vista o al salir;
+  - **la silueta en el paquete:** Gemini avisó en el #126 que `herramientas/construir-orbe.mjs` rechazaba la silueta del valle (0,4 MB), y por eso la CI del #149 estaba en rojo. Claude B le dio su propio tope, de 512 KB, y se unió su commit;
+  - **del Auxiliar de Eón:** el #128 ya estaba unido. El #130 (el diagnóstico de las curvas sobre la cinta vial y su altura) sigue en borrador y se revisa cuando salga de borrador;
+  - **queda para Claude B** (su aviso del 7‑dic, `coord/buzon/20261207-0536-claude-b-ci-silueta.md`): las líneas de Gómez y Rosalba que escribió Gemini para el Préstamo, Las Palmas, el Apoyo, el Maquinista y los Miradores.
+- **Se probó:**
+  - `node juego/pruebas/todo.mjs` con el navegador, en verde: 84 pruebas, del contenido a El Metro en Chromium, a 412 × 860, con toques y teclas reales y sin teletransportes;
+  - lo último de Claude B (el Puesto de Control) se probó encima, en otra copia con el mismo código:
+    - `node juego/pruebas/todo.mjs --sin-navegador` (60 pruebas) y `node pruebas/todo.mjs` (la copia del motor, los comentarios, la tubería del valle y `hitos-valle --comprobar`), en verde;
+    - en Chromium, `puesto-control-navegador.mjs` (un turno entero con 99,1 % de puntualidad), `sala-control-navegador.mjs` (un día entero con 87,9 % de servicio) e `interfaz-nueva.mjs`;
+  - las pruebas nuevas: `pruebas/hitos-fidelidad-valle.mjs` y las de los paneles y modelos de Gemini, del #144 al #148;
+  - las capturas del estadio, de dos campus y de un skatepark, de cerca y desde la maqueta;
+  - la prueba de humo de los materiales lejanos: de día en Bello, 3 de 26 mallas con el descarte y ninguna que lea el mapa emisivo; de noche, 24 lo leen;
+  - lo de Gemini: una sonda que mide los choques de la interfaz en las 8 medidas, antes y después; en Chromium, `miradores-maquinista.mjs`, `encicla-arcade-navegador.mjs` e `interfaz-nueva.mjs`; `pruebas/ronda-6dic-contenido.mjs`; y el paquete entero con `node herramientas/construir-orbe.mjs` (6279 archivos, 174,5 MB, con la silueta).
+- **Falta** (en `docs/RELEVO-8DIC.md`, § 2):
+  - los APK de EnCicla 3D y El Metro 3D (`apks-derivados.yml`). La primera corrida, al unir la 0.30.0, armó EnCicla.apk pero no lo encontró: `construir-edicion.sh` copiaba una salida relativa después de moverse a `herramientas/android/android`. Arreglado el 7‑dic (con su prueba en `juego/pruebas/f5-ediciones.mjs`), se lanza otra vez;
+  - la tercera pasada de rendimiento: la sombra a saltos, medida, y el disco del fantasma en la estación Madera de Bello;
+  - explanar el terreno bajo las piezas grandes, si el autor lo prefiere al zócalo (D‑11);
+  - las estaciones del Metro con el modelo de arco de Gemini, y el coliseo (D‑10);
+  - de Claude B: los modos 🔴 que tomó el 7‑dic (Técnico y Balance, el Mecánico, la Bodega, el Anfitrión y el Supervisor, y los buses), las líneas de Gómez y Rosalba en los modos nuevos, y Turno Cero.
+- **Firma:** — Claude A
+
+## 7-dic-2026 · sobre Run City 0.29.0 · Claude B: «todos los juegos completos y profesionales» · la Sala de Control de EnCicla y el Puesto de Control de El Metro (Run-City #126)
+- **El autor (7‑dic):** «Ahora sí necesito que todos los juegos queden completos y profesionales», y después «continúa». Tomé lo 🔴 de la matriz (`docs/RONDA-6DIC-NOCHE.md` § 2) que la ronda le había dado a Codex y que no llegó (aviso en `coord/buzon/20261207-0011-claude-b-completos-y-profesionales.md`).
+- **1. EnCicla 3D · la Sala de Control** (el «Monitoreo» del original), sobre el panel de Antigravity (`comun/ui/monitoreo-encicla.js`):
+  - la simulación es `juego/src/modos/sala-control.js`, un módulo puro: un día de 5:30 a 22:00 en 4 minutos, con 16 estaciones reales del valle (4 por zona). La gente sale de los barrios en la mañana y de los trabajos y las universidades en la tarde;
+  - las órdenes son las del panel: balance con 2 camiones, técnicos para las fallas y abrir las cerradas. La meta es el 75 % de servicio;
+  - la novedad del día (`contenido/encicla/novedades.json`, de Antigravity) cambia la demanda, una por día y la misma para todos;
+  - se abre desde «Arcade», con la ficha de Cata y la novedad. Al cerrar el día salen las hojas, el récord y «↻ Otro turno».
+- **2. El Metro 3D · el Puesto de Control** (el «Despacho» y «Un día de operación» del original), sobre el panel de Antigravity (`comun/ui/puesto-control-metro.js`):
+  - la simulación es `juego/src/modos/puesto-control.js`, un módulo puro. Es el turno de la mañana, de 4:30 a 10:30, en 6 minutos (cada segundo es un minuto). La A, la B y el tranvía tienen cada una su patio, su aguja y su señal;
+  - la flota sale a su hora, los refuerzos salen a las 6:00 y vuelven desde las 9:15, y dos trenes reportan una falla y se cambian por el de reserva;
+  - el enclavamiento es de verdad:
+    - la aguja no se mueve con un tren encima;
+    - despachar arma la ruta de salida;
+    - después de cada tren, la aguja vuelve sola a Recto;
+    - el ATP deja 2 minutos entre trenes;
+  - el error es la ruta equivocada, y a la tercera llega el relevo;
+  - la meta es el 90 % de puntualidad. Si falta un tren, la gente se acumula en los andenes y la línea se atrasa;
+  - se abre desde la portada (junto a la racha de bolsillo, para que la hoja no crezca) y desde la pausa. Rosalba lo cuenta antes y lo comenta al final, con 4 líneas nuevas en `contenido/metro/guion.json` (`metro_pc_01` a `_04`);
+  - **un arreglo:** un tren que caía justo en la aguja por redondeo no la tomaba, y el de la falla no entraba nunca al patio. Lo encontró el ajuste de dificultad y ahora lo cubre la prueba.
+- **3. El anfitrión común** (`juego/src/modos/oficios.js`): pone el panel 2D encima del valle, que queda inerte detrás y no se dibuja, para gastar menos batería. Además:
+  - pinta 4 veces por segundo y nunca con el dedo abajo;
+  - conserva el desplazamiento y el foco;
+  - Escape y P funcionan, y en el Puesto el 1, el 2 y el 3 cambian de línea;
+  - salir pide ✕ dos veces;
+  - respeta «Sin prisa».
+- **Al panel de Antigravity del Puesto** le añadí dos cosas, sin quitar nada:
+  - el botón de un tren que no está listo dice lo que hace el tren («🕓 Sale 04:43», «🔴 Detenido», «→ Patio · aguja en 3 min»);
+  - la pestaña de otra línea que pide atención lleva una marca fija en ámbar, sin parpadeo, que también se dice en voz alta.
+- **El guardado:** `edicionProg.modos.monitoreo` y `edicionProg.modos.puesto` están en la base, así que un guardado de antes los recibe en ceros.
+- **Licencias creativas, en `docs/PREGUNTAS-PENDIENTES.md`:** la M‑13 (la Sala) y la M‑14 (el Puesto).
+- **Probado:**
+  - `juego/pruebas/sala-control.mjs` y `juego/pruebas/puesto-control.mjs`, en la suite del juego. Prueban días y turnos enteros con el reloj de verdad, en pasos de 0,1 s y sin saltos, y con jugadores de prueba de varias cadencias. En el Puesto, la puntualidad media (3 semillas) por cada cuánto se toca el panel es:
+
+    | Cada | Puntualidad |
+    |---|---|
+    | 2 s | 97,6 % |
+    | 4 s | 94,4 % |
+    | 5 s | 84,6 % |
+    | 8 s | 28,4 % |
+    | Nunca | 0 % |
+  - en el navegador, a 412 × 860 táctil y 860 × 412: `sala-control-navegador.mjs` y `puesto-control-navegador.mjs`, sin errores de la página:
+    - botones de 44 px o más y nada recortado;
+    - la pausa probada por cuadros dibujados;
+    - un día y un turno enteros con toques reales, con lo ganado en la billetera y el récord en el guardado;
+  - las pruebas de Antigravity de sus dos paneles (`pruebas/monitoreo-encicla-ui.mjs` y `pruebas/puesto-control-metro-ui.mjs`), `pruebas/sintaxis-juego.mjs` y `pruebas/comentarios-tragados.mjs`, en verde.
+- **Falta (lo que sigue en mi lista):**
+  - EnCicla: Técnico y Balance en el mundo, con el camión de Antigravity;
+  - El Metro: los buses;
+  - EnCicla: Anfitrión, Mecánico (el panel de Antigravity llegó en `ia/gemini/ronda-6dic-panel-mecanico-encicla`), Bodega y Supervisor;
+  - Turno Cero: el GPS común;
+  - al final, los links.
+
+## 6-dic-2026 · sobre Run City 0.29.0 · Claude B: la ronda de la noche · El Metro con Maquinista y Miradores, EnCicla con sus modos arcade (Run-City #126)
+- **El autor:** que estén todos los modos de los originales en las ediciones 3D; EnCicla, con la vibra de un arcade muy divertido; El Metro, con más simulación y una vibra contemplativa, «como cuando se va a la cima de una montaña»; y «poder lograr ver la ciudad desde diferentes perspectivas». El pedido y la matriz de modos están en `docs/RONDA-6DIC-NOCHE.md`.
+- **1. El Metro 3D:**
+  - **Maquinista** (`juego/src/modos/maquinista.js`): el Metro (80 km/h) o el tranvía (50 km/h) con la palanca de muescas P1 a P4, N, B1 a B5 y EM. Hay que parar en la marca, abrir las puertas, cumplir el horario y cuidar la comodidad. El turno es de 4 paradas, da Créditos y guarda el récord;
+  - **Miradores** (`juego/src/modos/perspectivas.js`): 11 vistas reales del valle, cada una con un dato conocido y otro poco conocido. En los cerros, el ojo sube por encima de lo que tape la vista. Trae la luz (mañana, mediodía, atardecer y noche), «Solo mirar» y el álbum de lo contemplado;
+  - **el valle de lejos** (`juego/src/valle-lejano.js` y `mundo/tuberia/valle/silueta.py`): el relieve cada 300 m, el tapete de la ciudad y 4 711 volúmenes altos, en una malla y una llamada de dibujo. La curva del mundo se quita durante la vista con un define por material (`RC_PLANO`).
+- **2. EnCicla 3D** (`juego/src/modos/encicla-arcade.js`), desde la portada («Arcade») y desde la pausa:
+  - **Préstamo:** renovar la bici de estación en estación, 4 trayectos contra el reloj, con amonestaciones, suspensión y combo hasta ×4;
+  - **Bajada de Las Palmas:** contrarreloj del Alto a El Poblado, en cuatro tramos de unos 3 km, con un control cada 450 m, cuenta regresiva y medallas. La ruta sale del GPS y del relieve, calculada una vez (`herramientas/bajada-palmas.mjs`, con `--comprobar`): 11,7 km y 970 m de bajada;
+  - **Apoyo:** abrir las estaciones de una zona, tres por turno, rodando contra el reloj;
+  - **las estaciones del EnCicla original:** 124 de las 133 están en el valle, cada una en el andén libre más cercano a su punto. Las 9 que no caben son la D‑3.
+- **3. Arreglos:**
+  - `edicionProg` no estaba en la base del guardado, así que cada recarga empezaba las misiones de nuevo;
+  - el diario daba el premio con «Completar» sin cumplir la meta;
+  - durante los paseos, la gente de la calle ya no saluda al tren;
+  - los modos nuevos se guardan en `edicionProg.modos`, y un guardado viejo carga con la base.
+- **4. Las skills** `run-city-arcade`, `run-city-simulacion` y `run-city-contemplacion`, en `.claude/skills/` y su copia en `.agents/skills/`. Las externas quedan fuera del repositorio (`.gitignore`).
+- **Licencias creativas, en `docs/PREGUNTAS-PENDIENTES.md`:** la M‑11 (los números de los modos arcade), la M‑12 (el turno de Maquinista), la D‑3 (las 9 estaciones), la D‑4 (el detalle del valle de lejos) y la D‑5 (la vista de Colombia).
+- **Probado:**
+  - la suite del juego en Node, en verde, con `perspectivas-maquinista.mjs` (un turno entero con la palanca, con las paradas a 0,2 m de la marca) y `encicla-arcade.mjs` (los tres modos, la suspensión, la contrarreloj perdida, «Sin prisa» y el guardado de ida y vuelta);
+  - en el navegador, a 412 × 860 táctil: `miradores-maquinista.mjs` y `encicla-arcade-navegador.mjs`. En esta última, el Préstamo sale con destino a 903 m de ruta y 153 s, y en la bajada el bot sigue la ruta y pasa dos controles a 69 km/h de punta, sin errores de la página;
+  - `node pruebas/comentarios-tragados.mjs`, en verde.
+- **Falta:**
+  - el Apoyo en la prueba del navegador (Codex) y la vista de Colombia (Codex, D‑5);
+  - en el motor: que la silueta acepte el tinte del `suelo` y la z de la escena, para que `valle-lejano.js` la use en vez de armar su malla. En el borde de lo cargado, los bloques de lejos todavía se ven cuadrados;
+  - los modos 🔴 de la matriz (§ 2 de la ronda), uno por uno.
+## 6-dic-2026 · Run City (rama `ia/gemini/ronda-6dic-panel-monitoreo-encicla`) · Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual): panel 2D «Monitoreo» de EnCicla (Ronda 6-dic § 2.1)
+- **Qué cambió:**
+  - Cumpliendo la asignación de `docs/RONDA-6DIC-NOCHE.md` § 2.1 («Monitoreo: la sala de control · Antigravity hace el panel y Codex la lógica»), se creó el módulo de interfaz desacoplado `comun/ui/monitoreo-encicla.js`, su hoja de estilos `comun/ui/monitoreo-encicla.css` y la vitrina interactiva offline `docs/arte/vitrina-monitoreo-encicla.html` (0 bytes extra en los APK):
+    - 5 estados de estación distinguibles por forma además del color (A‑4): `●` Estable, `▲` Llena, `▼` Vacía, `◆` Falla y `■` Cerrada, con contraste WCAG AA (A‑3).
+    - Barra de turno, novedad del día (conectable a `contenido/encicla/novedades.json`), 3 indicadores de campo (`Balance`, `Técnicos`, `Alertas`), filtros de zona (`role="tablist"`), aviso de Gómez con `aria-live="polite"` y tarjetas con ocupación + acción táctil directa (`≥ 48 px`).
+    - Controlador `montarMonitoreoEncicla(contenedor, { estadoInicial, alAccion })` con contrato de eventos (`despachar_balance`, `enviar_tecnico`, `abrir_estacion`, `filtrar_zona`, `pausar`, `cerrar`) listo para que Codex conecte la simulación.
+  - Se creó la prueba honesta `pruebas/monitoreo-encicla-ui.mjs`.
+- **Qué se probó:**
+  - Capturas e interacción real en Chromium a `412 × 860`, `860 × 412` y bajo emulación de `deuteranopia` (A‑4): `0` botones `< 44 px`, `0` recortes horizontales, `0` errores y despacho interactivo verificado (`❦ 145 → ❦ 160`).
+  - En verde: `pruebas/monitoreo-encicla-ui.mjs`, `pruebas/comentarios-tragados.mjs`, `pruebas/sintaxis-juego.mjs` y `herramientas/traer-motor.mjs --comprobar`.
+- **Qué falta:** revisión e integración por Claude A y conexión de la lógica de turnos por Codex sobre `montarMonitoreoEncicla`.
+## 6-dic-2026 · Run City (rama `ia/gemini/ronda-6dic-panel-puesto-control-metro`) · Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual): panel 2D «Puesto de Control (agujas)» de El Metro (Ronda 6-dic § 2.2)
+- **Qué cambió:**
+  - Complementando el panel 2D de EnCicla (PR #140), se creó el panel 2D ferroviario desacoplado de **El Metro · Puesto de Control (agujas)** para que Codex conecte su lógica de despacho (`docs/RONDA-6DIC-NOCHE.md` § 2.2): `comun/ui/puesto-control-metro.js`, `comun/ui/puesto-control-metro.css` y la vitrina interactiva offline `docs/arte/vitrina-puesto-control-metro.html` (0 bytes extra en los APK):
+    - Estética de tablero ferroviario en grafito (`#111920`), verde metro (`#007c53`), ámbar (`#f2b705`) y contraste WCAG AA (A‑3), sin logotipos oficiales ni nombres de IA.
+    - Lectura por forma A‑4 para daltonismo: señales (`●` Vía libre, `◆` Precaución, `■` Alto) y agujas (`━` Recto, `⑂` Desvío).
+    - Selector de líneas `A`, `B` y `T` (`role="tablist"`), diagrama sinóptico con trenes en estación, controles de agujas/señales y despacho (`≥ 48 px`) y barra en vivo de Rosalba (`aria-live="polite"`).
+    - Controlador `montarPuestoControlMetro(contenedor, { estadoInicial, alAccion })` con eventos `cambiar_aguja`, `cambiar_senal`, `despachar_tren`, `seleccionar_linea`, `pausar` y `cerrar`.
+  - Se creó la prueba honesta `pruebas/puesto-control-metro-ui.mjs`.
+- **Qué se probó:**
+  - Capturas e interacción real en Chromium a `412 × 860`, `860 × 412` y bajo emulación de `protanopia` (A‑4): `0` botones `< 44 px`, `0` recortes horizontales, `0` errores, cambio de aguja/señal y despacho verificados (`◈ 85 → ◈ 100`).
+  - En verde: `pruebas/puesto-control-metro-ui.mjs`, `pruebas/comentarios-tragados.mjs`, `pruebas/sintaxis-juego.mjs` y `herramientas/traer-motor.mjs --comprobar`.
+- **Qué falta:** revisión e integración por Claude A y conexión de la simulación de despacho por Codex sobre `montarPuestoControlMetro`.
+## 6-dic-2026 · Run City (rama `ia/gemini/ronda-6dic-camion-balance-bicis`) · Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual): camión 3D portabicicletas «Las Bicis» para el modo Balance (§ 2.1)
+- **Qué cambió:**
+  - En `comun/modelos/vehiculos.js` se agregó la función exportada aditiva `camionBicis(bicisCargadas = 6, { separarRuedas = true })` (sin modificar ninguno de los 17 vehículos existentes ni `ESCALA_REAL`), respondiendo al requisito de `docs/RONDA-6DIC-NOCHE.md` § 2.1 («Balance · Necesita el camión de Las Bicis · Claude A»):
+    - Cabina blanca con franja azul/verde, parabrisas panorámico, retrovisores, luces delanteras/traseras y baliza ámbar de servicio (sin marcas ni logos ajenos).
+    - Plataforma trasera abierta con barandas laterales, rampa trasera plegada con cinta reflectiva, bastidores transversales y **carga dinámica visible de 0 a 8 bicicletas públicas** (2 filas × 4, alternando azul y verde con ruedas, cuadro, manubrio y canasta).
+    - 4 ruedas giratorias separables (`ruedas.length === 4`, `minY = 0,000`, `1,94 × 4,78 × 1,93 m` base, `748–2028 tris`).
+  - Se creó la prueba honesta `pruebas/camion-bicis-3d.mjs`.
+- **Qué se probó:**
+  - Inspección visual real en Chromium WebGL (Three.js) en 4 ángulos y cargas (`0`, `6` frente/trasera y `8` bicis, `0` errores).
+  - En verde: `pruebas/camion-bicis-3d.mjs`, `juego/pruebas/modelos.mjs`, `pruebas/comentarios-tragados.mjs`, `pruebas/sintaxis-juego.mjs` y `herramientas/traer-motor.mjs --comprobar`.
+- **Qué falta:** revisión e integración por Claude A al implementar el modo **Balance** en EnCicla 3D.
+## 6-dic-2026 · sobre Run City 0.29.0 «Al toque» (Ronda 6‑dic noche § 8.2) · Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual): verificación de miradores, guiones de modos nuevos, novedades de EnCicla y revisión visual del PR #126
+- **Qué cambió (las 4 tareas del prompt § 8.2 de `docs/RONDA-6DIC-NOCHE.md`, sin tocar código de `perspectivas.js` ni `motor/`):**
+  1. **Fuentes de las 11 vistas (`contenido/metro/miradores-fuentes.json`):** verificadas las 11 vistas de `VISTAS` con fuentes oficiales; detectadas **2 imprecisiones reales** y propuestas sus correcciones sin editar código (`valle`: Envigado ingresó al AMVA el 10‑jul‑2016 por consulta popular; `nutibara`: el cacique Nutibara era catío del occidente antioqueño y el Pueblito Paisa de 1978 usó materiales del viejo El Peñol).
+  2. **Líneas de Rosalba y Gómez para modos nuevos:** agregadas 9 líneas de Rosalba en `contenido/metro/guion.json` (`metro_maq_01..05`, `metro_mir_01..04`) y 14 de Gómez en `contenido/encicla/guion.json` (`encicla_pre_01..05`, `encicla_pal_01..05`, `encicla_apo_01..04`), conservando intactas todas las líneas existentes (`metro_01..10` y `encicla_01..11`).
+  3. **Novedades del día de EnCicla (`contenido/encicla/novedades.json`):** las 7 novedades (aguacero, día sin carro, pico y placa, partido en el Atanasio, Feria de las Flores, ciclovía dominical y alumbrados) con sus efectos mecánicos y avisos cortos.
+  4. **Revisión de interfaz de los modos nuevos (`docs/revisiones/2026-12-06-gemini-ronda-noche-modos.md`):** 5 hallazgos accionables sobre `#tablero-maq`, `#contemplar` y `#panel .ar-tramos` a `412 × 860` y `860 × 412` (más aviso en PR #126 por el fallo de `silueta.json` en `construir-orbe.mjs`).
+- **Qué se probó:** nueva prueba `pruebas/ronda-6dic-contenido.mjs`, `juego/pruebas/f5-ediciones.mjs`, `juego/pruebas/contenido.mjs`, `pruebas/comentarios-tragados.mjs` y `herramientas/traer-motor.mjs --comprobar` en verde.
+- **Qué falta:** revisión de Claude B e integración por Claude A (aplicando las 2 correcciones de `VISTAS` y preservando entradas de `docs/BITACORA.md`). — **Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual)**
+## 6-dic-2026 · sobre Run City 0.29.0 «Al toque» · Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual): paquete gráfico y fichas de tienda F7 para EnCicla y El Metro
+- **Qué cambió (`arte/tienda/encicla/`, `arte/tienda/metro/`, 0 bytes extra en las APK / AAB):**
+  - **EnCicla:** `arte/tienda/encicla/icono-512.png` (`512 × 512`, PNG 32 bits `RGBA`, `454 KB`, sangrado completo sin texto ni logos oficiales) y `arte/tienda/encicla/grafico-destacado-1024x500.png` (`1024 × 500`, PNG 24 bits `RGB` sin transparencia, `878 KB`, `ENCICLA · VALLE DE ABURRÁ` en español de Colombia).
+  - **El Metro:** `arte/tienda/metro/icono-512.png` (`512 × 512`, PNG 32 bits `RGBA`, `447 KB`, sangrado completo sin texto ni logos oficiales) y `arte/tienda/metro/grafico-destacado-1024x500.png` (`1024 × 500`, PNG 24 bits `RGB` sin transparencia, `984 KB`, `EL METRO · VALLE DE ABURRÁ` en español de Colombia).
+  - **Fichas de tienda (`es-419`):** `docs/arte/fichas-tienda-derivados.md` con nombre (`≤ 30`), descripción corta (`≤ 80`), descripción completa, privacidad cero datos y clasificación esperada para ambos derivados.
+  - **Prueba honesta:** `pruebas/arte-tienda-derivados.mjs` validando IHDR, profundidad/tipo de color (`RGBA` / `RGB` sin alfa), peso `≤ 1 MB`, longitudes de ficha y cero nombres de IA.
+- **Qué se probó:** `node pruebas/arte-tienda-derivados.mjs`, `node pruebas/comentarios-tragados.mjs`, `node herramientas/traer-motor.mjs --comprobar` e inspección visual de los 4 PNG finales.
+- **Qué falta:** revisión e integración por Claude A (enlazar `pruebas/arte-tienda-derivados.mjs` en `pruebas/todo.mjs` junto con PR #131 y preservar entradas de `docs/BITACORA.md`) y OK del autor a ambos íconos. — **Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual)**
+## 6-dic-2026 · sobre Run City 0.29.0 «Al toque» (F7 § 2.7) · Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual): guion de tráiler y estudio HTML5/WebM offline para Google Play
+- **Qué cambió (cierra el último encargo opcional de Gemini en `docs/F7-PULIR-Y-PUBLICAR.md` § 2.7 y § 5, 0 bytes añadidos a las APK):**
+  - `docs/arte/guion-trailer-f7.md`: guion completo del tráiler `16:9` de **Run City** (30 s, 5 escenas, cero marcas ajenas) más cápsulas de 20 s para **EnCicla** y **El Metro** y lista de chequeo para YouTube / Play Console.
+  - `herramientas/trailer-tienda.html`: estudio interactivo 100 % offline en HTML5 + Canvas `1280 × 720` (30 fps) + `MediaRecorder` que carga las piezas de `arte/tienda/` (con respaldo vectorial editorial), permite alternar entre Run City, EnCicla y El Metro y descarga el `.webm` en 1 clic sin instalar dependencias.
+  - `pruebas/trailer-tienda.mjs`: prueba honesta verificando contenido offline, botones `≥ 48 px`, cero marcas ajenas en el tráiler de Run City y cero nombres de IA.
+- **Qué se probó:** `node pruebas/trailer-tienda.mjs`, `node pruebas/comentarios-tragados.mjs`, `node herramientas/traer-motor.mjs --comprobar` y captura visual de `herramientas/trailer-tienda.html` a `1280 × 720` en Chromium.
+- **Qué falta:** revisión e integración por Claude A (preservando entradas de `docs/BITACORA.md` de los demás PRs abiertos) y subida opcional a YouTube por el autor. — **Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual)**
+## 6-dic-2026 · Run City (rama `ia/gemini/f7-auditoria-paneles-guatape-y-privacidad-derivados`) · Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual): auditoría visual en vivo (paneles, escala 1,3× y Guatapé) y privacidad F7 de EnCicla y El Metro
+- **Qué cambió:**
+  - Se creó el informe de auditoría real en Chromium WebGL `docs/revisiones/2026-12-06-gemini-paneles-escala13-y-guatape.md` (sobre `0.29.0` `ba5576cf` a `412 × 860`, `860 × 412`, `escalaUi = 1.3`, `?mundo=guatape` y `privacidad.html` claro/oscuro) documentando **6 hallazgos reproducibles con parches quirúrgicos** sin chocar con los PR abiertos (#131, #133, #135):
+    - **H‑1:** `abrirPanel()` (`juego/src/hud.js`) no reinicia `.tarjeta.scrollTop = 0`, ocultando `Seguir`/`Ajustes` en Pausa y las pestañas del Mapa tras desplazarse en Ajustes.
+    - **H‑2:** la billetera de 3 monedas en Guatapé/Valle (`412 × 860` escala `1,0×`) choca con `#b-perspectiva`.
+    - **H‑3:** recorte de texto en los `<select>` de `Manejo` y `Palanca` en Ajustes (`1,0×` y `1,3×`).
+    - **H‑4:** las barras de `VELOCIDAD`/`MANEJO` del Garaje colapsan a `2–6 px` en `escalaUi = 1.3`.
+    - **H‑5 y H‑6:** portada a `escalaUi = 1.3` (tapa cabecera y aprieta `CARRERA`/`HISTORIA`) y en horizontal `860 × 412` (`RACHA DE BOLSILLO` partida a la mitad).
+  - Se crearon las políticas de privacidad offline y accesibles `privacidad-encicla.html` y `privacidad-metro.html` (F7 § 2.4, modo claro/oscuro, cero scripts, cero datos personales, `[CORREO DE CONTACTO]`, aviso de obra independiente sin logos oficiales, enlaces de pie táctiles `≥ 44 px`).
+  - Se agregó la prueba honesta `pruebas/f7-privacidad-y-auditoria.mjs`.
+- **Qué se probó:**
+  - Capturas reales en Chromium de todas las pantallas y de `privacidad-encicla.html` y `privacidad-metro.html` en modo claro y oscuro (`0` errores, `scrollWidth === clientWidth`, pie `44 px`).
+  - En verde: `pruebas/f7-privacidad-y-auditoria.mjs`, `pruebas/comentarios-tragados.mjs`, `pruebas/sintaxis-juego.mjs` y `herramientas/traer-motor.mjs --comprobar`.
+- **Qué falta:** revisión e integración por Claude A; tras unir #131/#133/#135, aplicar los parches H‑1 a H‑6 en `hud.js`/`estilos.css` y copiar `privacidad-encicla.html` y `privacidad-metro.html` en `construir-orbe.mjs` junto a `privacidad.html`.
+## 6-dic-2026 · Run City (rama `ia/gemini/ronda-6dic-modelos-fidelidad-valle`) · Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual): 4 modelos 3D de fidelidad del Valle (§ 5)
+- **Qué cambió:**
+  - En `comun/modelos/hitos.js` se agregaron 4 entradas aditivas al final de `HITOS` (sin modificar ninguna clave F3/F4 existente ni logos de terceros), respondiendo al inventario de `docs/RONDA-6DIC-NOCHE.md` § 5:
+    1. `HITOS.mirador_cerro` (1044 tris · 17,6 × 19,6 × 4,8 m): terraza octagonal en piedra, baranda perimetral continua en acero/madera, balcón panorámico hacia `−Z` con mesa de orientación y binoculares, pérgola sombreada con 2 bancas y 2 faroles (para los 7 cerros tutelares).
+    2. `HITOS.campus_universidad` (732 tris · 50,0 × 36,2 × 13,1 m): pabellón universitario público en ladrillo a la vista y concreto, puente académico central con claraboyas en diente de sierra, pórtico sombreado, jardineras y 6 cicloparqueaderos (sin logos).
+    3. `HITOS.coliseo_deportivo` (1276 tris · 67,0 × 56,2 × 20,5 m): coliseo cubierto multi-deportivo con cubierta parabólica abovedada, costillas estructurales tangentes, contrafuertes perimetrales, vestíbulo acristalado y 4 mástiles nocturnos (sin logos).
+    4. `HITOS.estacion_metro_arco` (1780 tris · 34,0 × 77,8 × 16,7 m): estación elevada de El Transporte Público respetando la convención de ejes de `estacion_transporte` (andén largo a lo largo de `Z`), con cubierta curva abovedada, 5 costillas tangentes, franja táctil amarilla, mezanine central y 2 módulos simétricos de escaleras laterales cubiertas hasta nivel de calle (`minY = 0,00`).
+  - Se creó la prueba honesta `pruebas/hitos-fidelidad-valle.mjs` (geometría Three.js, vértices/normales finitos, `minY >= -0,05`, presupuesto móvil y convención de ejes con `estacion_transporte`).
+- **Qué se probó:**
+  - Inspección visual real en Chromium WebGL (Three.js) con capturas **de cerca** y **de lejos** de los 4 modelos (0 errores); en la primera pasada se detectaron y corrigieron: ménsula inferior de `mirador_cerro` (`minY = 0,00`), pasamanos continuo perimetral, normales exteriores (`+Y`) en las bóvedas y ángulo tangente de las costillas en `coliseo_deportivo` y `estacion_metro_arco`.
+  - En verde: `pruebas/hitos-fidelidad-valle.mjs`, `pruebas/valle-arte-f3.mjs`, `juego/pruebas/todo.mjs --sin-navegador`, `pruebas/comentarios-tragados.mjs`, `pruebas/sintaxis-juego.mjs` y `herramientas/traer-motor.mjs --comprobar`.
+- **Qué falta:** revisión e integración por Claude A cuando Codex entregue `mundo/valle/fidelidad/` para conectar estas 4 piezas en la tubería del valle (sin tocar `juego/src/mundo.js` desde esta rama para respetar la exclusión F6.0).
+## 6-dic-2026 · Run City (rama `ia/gemini/ronda-6dic-panel-mecanico-encicla`) · Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual): panel 2D «Mecánico» de EnCicla (vista lateral, Ronda 6-dic § 2.1)
+- **Qué cambió:**
+  - Siguiendo el patrón desacoplado de Monitoreo (#140) y Puesto de Control (#141), se creó la interfaz 2D del minijuego **EnCicla · Mecánico** (`docs/RONDA-6DIC-NOCHE.md` § 2.1: «Rompecabezas de taller en vista lateral · va como minijuego 2D encima del mundo»): `comun/ui/mecanico-encicla.js`, `comun/ui/mecanico-encicla.css` y la vitrina interactiva offline `docs/arte/vitrina-mecanico-encicla.html` (0 bytes extra en los APK):
+    - Plano vectorial SVG en vista lateral de bicicleta pública (sin logotipos ajenos ni recursos externos) con marcadores A‑4 sobre 5 piezas diagnosticables (`rueda_del`, `cadena`, `frenos`, `sillin`, `luces`).
+    - 3 estados distinguibles por forma y color WCAG AA (A‑3/A‑4): `●` Lista, `▲` Avería, `◆` Ajuste.
+    - 4 herramientas táctiles (`role="radiogroup"`, `≥ 48 px`), reloj de turno (compatible con A‑8 «Sin prisa»), racha, Hojas, avisos de Gómez (`aria-live="polite"`) y controlador `montarMecanicoEncicla(contenedor, { estadoInicial, alAccion })` listo para la lógica de Codex (`seleccionar_herramienta`, `aplicar_en_pieza`, `siguiente_bici`, `pausar`, `cerrar`).
+  - Se creó la prueba honesta `pruebas/mecanico-encicla-ui.mjs`.
+- **Qué se probó:**
+  - Capturas y partida completa real en Chromium a `412 × 860`, `860 × 412` y bajo `tritanopia` (A‑4): reparación de 3 piezas + entrega de bici (`❦ 120 → ❦ 155`), `0` botones `< 44 px`, `0` recortes horizontales y `0` errores.
+  - En verde: `pruebas/mecanico-encicla-ui.mjs`, `pruebas/comentarios-tragados.mjs`, `pruebas/sintaxis-juego.mjs` y `herramientas/traer-motor.mjs --comprobar`.
+- **Qué falta:** revisión e integración por Claude A y conexión del generador de turnos por Codex sobre `montarMecanicoEncicla`.
+## 6-dic-2026 · sobre Run City 0.29.0 «Al toque» · Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual): extensión A‑9 («🔊 Leer») a postales de Guatapé y kit F7 § 4 de pruebas con personas
+- **Qué cambió:**
+  - **Accesibilidad A‑9 (`juego/src/hud.js`):** añadido botón `48 px` «🔊 Leer» (condicionado a `vozDisponible()`, oculto si el dispositivo no trae voz en español) en las **Postales anfibias de Guatapé** halladas dentro de Historia y en el modal de **Página perdida** recién encontrada (`pagina()`).
+  - **Kit F7 § 4 de pruebas con personas (`docs/f7/guia-pruebas-con-personas.md`):** mensaje de invitación listo para enviar a los 12–20 probadores, composición recomendada del grupo (incluyendo Android 16 y TalkBack `A‑7`), guion de 15 min, cuestionario externo anónimo listo para Google Forms (cero datos personales dentro del juego) y plantilla de informe de cierre para Play Console.
+  - **Prueba honesta (`pruebas/f7-voz-y-personas.mjs`):** valida la aparición condicional y lectura real de los botones A‑9 en `hud.js` y la integridad de la guía F7 § 4.
+- **Qué se probó:** `node pruebas/f7-voz-y-personas.mjs`, `node juego/pruebas/todo.mjs --sin-navegador`, `node pruebas/comentarios-tragados.mjs`, `node pruebas/sintaxis-juego.mjs` y `node herramientas/traer-motor.mjs --comprobar`.
+- **Qué falta:** revisión e integración por Claude A (preservando entradas de `docs/BITACORA.md` de los demás PRs abiertos) y ejecución de la prueba cerrada por el autor al abrir Play Console. — **Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual)**
+## 7-dic-2026 (noche del 6-dic Colombia) · Run City (rama `ia/gemini/ronda-6dic-panel-bodega-encicla`) · Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual): panel 2D «Bodega» (clasificar repuestos) de EnCicla listo para `PanelOficio`
+- **Qué cambió:**
+  - Respondiendo a la hoja de ruta de Claude B (`coord/buzon/20261207-0105-claude-b-sala-y-puesto.md`) y a `docs/RONDA-6DIC-NOCHE.md` § 2.1 («Bodega · Clasificar repuestos · Va como minijuego 2D, igual que el Mecánico»), se creó el panel 2D desacoplado `comun/ui/bodega-encicla.js`, `comun/ui/bodega-encicla.css` y la vitrina jugable offline `docs/arte/vitrina-bodega-encicla.html` (0 bytes extra en los APK):
+    - Contrato exacto de `PanelOficio`: `montarBodegaEncicla(contenedor, { estadoInicial, alAccion })` → `{ actualizar(parcial), destruir() }`, con eventos `clasificar_en_caja`, `descartar_pieza`, `pausar` y `cerrar` (`data-accion`, `data-caja`, `data-repuesto`).
+    - 4 cajas con formas A‑4 únicas (`●` Rodaje, `▲` Transmisión, `◆` Frenos y dirección, `■` Luces y chasis) + botón dedicado `✕ Enviar a reciclaje / revisión` para repuestos dañados (`≥ 52 px`), ilustraciones vectoriales SVG integradas, cola de próximas piezas, reloj (compatible con A‑8 «Sin prisa»), combo, precisión, Hojas y avisos de Gómez (`aria-live="polite"`).
+  - Se creó la prueba honesta `pruebas/bodega-encicla-ui.mjs`.
+- **Qué se probó:**
+  - Capturas y clasificación real de 3 piezas (2 aptas + 1 dañada a reciclaje) en Chromium a `412 × 860`, `860 × 412` y bajo `deuteranopia` (A‑4): `0` botones `< 44 px`, `0` recortes horizontales y `0` errores.
+  - En verde: `pruebas/bodega-encicla-ui.mjs`, `pruebas/comentarios-tragados.mjs`, `pruebas/sintaxis-juego.mjs` y `herramientas/traer-motor.mjs --comprobar`.
+- **Qué falta:** revisión e integración por Claude A / conexión en `juego/src/modos/oficios.js` por Claude B junto con el Mecánico (#143).
+## 7-dic-2026 (noche del 6-dic Colombia) · Run City (rama `ia/gemini/ronda-6dic-bus-alimentador-metro`) · Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual): modelo 3D `busAlimentador` (alimentador y corredor) para El Metro 3D
+- **Qué cambió:**
+  - En un módulo independiente `comun/modelos/bus-alimentador.js` (cero conflictos con `vehiculos.js` del PR #142) se creó `busAlimentador({ variante, puertasAbiertas, separarRuedas })` para apoyar el siguiente bloque de Claude B («El Metro · los buses alimentadores», `coord/buzon/20261207-0105-claude-b-sala-y-puesto.md`):
+    - Dos variantes descriptivas sin logotipos ni marcas ajenas: `'alimentador'` (verde `#007c53` y blanco `#f4faf7`, `7,0 m` base) y `'corredor'` (plata `#eef3f5`, azul `#186db7` y verde, `8,8 m` base).
+    - **Puertas dinámicas (`puertasAbiertas`):** al abrir en paradero, despliega las hojas derechas (`+X`) y enciende el vano cálido de abordaje; `4` ruedas giratorias separables (`r = 0,44`, `minY = 0,000`), parabrisas panorámico, tablero rutero LED ámbar (sin texto de marcas), retrovisores y módulo de ventilación en techo.
+  - Se creó la prueba honesta `pruebas/bus-alimentador-3d.mjs`.
+- **Qué se probó:**
+  - Inspección visual real en Chromium WebGL (Three.js) en 4 vistas (`alimentador` cerrado y con puertas abiertas, `corredor` frente/trasera, `0` errores).
+  - En verde: `pruebas/bus-alimentador-3d.mjs`, `juego/pruebas/modelos.mjs`, `pruebas/comentarios-tragados.mjs`, `pruebas/sintaxis-juego.mjs` y `herramientas/traer-motor.mjs --comprobar`.
+- **Qué falta:** revisión e integración por Claude A / uso directo por Claude B al implementar el modo de buses alimentadores en El Metro 3D.
+## 6-dic-2026 · Ronda 6-dic noche (EnCicla · Panel 2D «Anfitrión») · Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual)
+- **Qué cambió:** panel 2D independiente de **Anfitrión de Estación** para EnCicla (`docs/RONDA-6DIC-NOCHE.md` § 2.1), compatible con `PanelOficio` (`juego/src/modos/oficios.js`):
+  - `comun/ui/anfitrion-encicla.js` y `comun/ui/anfitrion-encicla.css`: vista panorámica SVG de la estación con anclajes dinámicos (sin marcas ajenas ni recursos externos), 4 tipos de solicitud con formas A-4 únicas (`●` préstamo, `▲` devolución, `◆` ruta, `■` falla), bloqueo automático con aviso de `pedir_balance` cuando la estación queda vacía o llena, botones `>= 48 px`, contraste WCAG AA (A-3), foco preservado al repintar y diseño adaptable (`412 × 860` vertical y `860 × 412` horizontal);
+  - `docs/arte/vitrina-anfitrion-encicla.html`: vitrina interactiva 100 % offline para revisar flujo de atención y accesibilidad;
+  - `pruebas/anfitrion-encicla-ui.mjs`: validación de formas A-4, 7 acciones, render panorámico, control vacía/llena, escape XSS, cero nombres de IA y CSS táctil.
+- **Qué se probó:** `node pruebas/anfitrion-encicla-ui.mjs`, `node pruebas/comentarios-tragados.mjs`, `node pruebas/sintaxis-juego.mjs` y `node herramientas/traer-motor.mjs --comprobar` en verde; inspección visual real en Chromium (`412 × 860`, `860 × 412` y simulación `protanopia` A-4) confirmando `0` desborde, `0` botones `< 44 px`, `0` recortes, `0` errores, atención interactiva (`❦ 110 -> ❦ 140`, `Atendidos 5 -> 8`) y corrección visual de separación de columnas SVG y peso tipográfico negrita (`800`) en botones.
+- **Qué falta:** revisión de Claude A para unir a `main` y enlace del panel dentro del modo jugable «Anfitrión» por Claude B sobre `oficios.js`.
+## 6-dic-2026 · Ronda 6-dic noche (El Metro · Panel 2D «Metrocable · Arma la línea») · Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual)
+- **Qué cambió:** panel 2D independiente **«Metrocable · Arma la línea»** para El Metro (`docs/RONDA-6DIC-NOCHE.md` § 2.2), compatible con `PanelOficio` (`juego/src/modos/oficios.js`):
+  - `comun/ui/metrocable-linea-metro.js` y `comun/ui/metrocable-linea-metro.css`: perfil topográfico SVG de 3 laderas del Valle de Aburrá (*Acevedo → Santo Domingo*, *San Javier → La Aurora*, *Oriente → Villa Sierra*) sin marcas ni recursos externos, evaluador físico honesto (`evaluarLineaMetrocable`) de catenaria, despeje mínimo, vanos, presupuesto (`◈`) y capacidad (`pax/h`), 4 formas A-4 únicas (`▲ ◆ ● ■`) y trazos diferenciados en el cable para daltonismo, botones `>= 48 px`, foco preservado al repintar y diseño adaptable (`412 × 860` y `860 × 412`);
+  - `docs/arte/vitrina-metrocable-linea-metro.html`: vitrina interactiva 100 % offline para armar y probar las 3 laderas;
+  - `pruebas/metrocable-linea-metro-ui.mjs`: validación de formas A-4, 3 corredores, evaluación física de vanos/presupuesto/capacidad, SVG, escape XSS, cero nombres de IA y CSS táctil.
+- **Qué se probó:** `node pruebas/metrocable-linea-metro-ui.mjs`, `node pruebas/comentarios-tragados.mjs`, `node pruebas/sintaxis-juego.mjs` y `node herramientas/traer-motor.mjs --comprobar` en verde; verificación interactiva y visual en Chromium (`412 × 860`, `860 × 412` y simulación `deuteranopia` A-4) confirmando `0` desborde, `0` botones `< 44 px`, `0` recortes, `0` errores, armado completo de línea segura, prueba inaugural (`◈ 180 -> ◈ 220`) y avance a la siguiente ladera.
+- **Qué falta:** revisión de Claude A para unir a `main` y enlace del panel dentro de El Metro 3D por Claude B sobre `oficios.js`.
+## 6-dic-2026 · Ronda 6-dic noche (EnCicla · Panel 2D «Supervisor») · Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual)
+- **Qué cambió:** panel 2D independiente **«Supervisor»** para EnCicla (`docs/RONDA-6DIC-NOCHE.md` § 2.1 — encadena los 5 oficios en un solo turno), compatible con `PanelOficio` (`juego/src/modos/oficios.js`):
+  - `comun/ui/supervisor-encicla.js` y `comun/ui/supervisor-encicla.css`: sinóptico SVG de la red operativa (sin marcas ni recursos externos), 5 frentes con formas A-4 únicas (`●` Anfitrión, `▲` Mecánico, `◆` Bodega, `■` Sala de Control, `★` Balance), evaluador de turno (`evaluarTurnoSupervisor`) con ordenamiento por prioridad, visibilidad de la Novedad del día, botón principal encima del pliegue (`abrir_siguiente_urgente` -> `cerrar_turno`), foco preservado al repintar, botones `>= 48 px` y adaptación a `412 × 860` y `860 × 412`;
+  - `docs/arte/vitrina-supervisor-encicla.html`: vitrina interactiva 100 % offline para encadenar los 5 frentes y cerrar el turno;
+  - `pruebas/supervisor-encicla-ui.mjs`: validación de 5 formas A-4, 6 acciones, priorización de urgencias, cierre de turno, SVG, escape XSS, cero nombres de IA y CSS táctil.
+- **Qué se probó:** `node pruebas/supervisor-encicla-ui.mjs`, `node pruebas/comentarios-tragados.mjs`, `node pruebas/sintaxis-juego.mjs` y `node herramientas/traer-motor.mjs --comprobar` en verde; inspección visual e interactiva en Chromium (`412 × 860`, `860 × 412` y simulación `tritanopia` A-4) confirmando `0` desborde, `0` botones `< 44 px`, `0` recortes, `0` errores y cierre completo del turno (`❦ 220 -> ❦ 315`).
+- **Qué falta:** revisión de Claude A para unir a `main` y enlace de los suboficios desde `oficios.js` por Claude B.
+
+## 6-dic-2026 · Run City 0.29.0 «Al toque» · Claude A: el GPS común del motor 5.7.0 (F6.0, lo común sube al motor)
+- **El autor:** «continúa». Seguir desarrollando los juegos y los motores. La F6.0 de Turno Cero pide subir al motor lo común de Run City, por piezas y cada una con Run City en verde (`docs/F6-TURNO-CERO.md` § 4.1 y § 9). La primera pieza es el GPS.
+- **1. El motor 5.7.0** (motorcity #76), traído con `node herramientas/traer-motor.mjs` (motorcity `c755b16`):
+  - `motor/src/mundo/gps.js` es el GPS de Run City subido al motor, con lo de Turno Cero que sirve a los dos;
+  - **las mismas rutas, punto por punto:** Dijkstra con un montículo que desempata como el de antes (por el orden en que se descubrió cada nodo), que se detiene cuando ya nada puede mejorar la mejor llegada; `cerca()` en una rejilla de 64 m;
+  - **medido con la red del valle** (50 440 nodos, 62 554 vías) y 100 rutas iguales: de 268 a 8 ms en promedio, de 579 a 26 ms la peor, y la lista de destinos de 4,4 s a 15 ms. En Manhattan, de 33 a 1,8 ms.
+- **2. En el juego:**
+  - `juego/src/motor.js` lo exporta: sigue siendo el único archivo del juego que importa de `motor/`;
+  - `juego/src/gps.js` lo toma de ahí y arma la red del `red-gps.json` con `RedGPS.desdeArchivo`;
+  - `juego/src/gps-red.js` se fue: un GPS, no una copia por juego;
+  - `pruebas/gps-orbe.mjs` prueba el del motor. Su CI (`orbe-ii-gps.yml`) también corre si cambia `motor/src/mundo/gps.js` o `juego/src/motor.js`.
+- **3. Qué se probó:**
+  - `pruebas/gps-orbe.mjs` da la misma salida que con el GPS de antes, con las mismas distancias en Orbe y Orbe II;
+  - `node juego/pruebas/todo.mjs --sin-navegador`, en verde;
+  - en Chromium: `gps-ii-navegador`, `guatape-mapa`, `radar-carrera`, `ruta1`, `navegador` y `metro`;
+  - en el motor, `motor-v6/tests/gps.mjs`: de once cambios a propósito en el GPS, nueve la hacen fallar, y los otros dos dan lo mismo en la práctica.
+- **4. Qué falta:**
+  - Turno Cero cambia su `gps.js` por el del motor (Claude B, con aviso en el buzón);
+  - las siguientes piezas de lo común: la vida y el tráfico principal, el jugador con sus vehículos y el mundo por sectores, cada una con Run City en verde.
+
+## 6-dic-2026 · sobre Run City 0.28.0 · Claude B: Turno Cero, los puentes a su altura real y la otra orilla como silueta (motorcity #74)
+- **El autor:** «… por ahora tómate licencias creativas y sigue trabajando». Son la **c**, la **d** y la **e** de la pregunta T‑3.
+- **En motorcity, en el #74:**
+  - **10 puentes de Manhattan** van a su gálibo real más 3 m (`juegos/turno-cero/tuberia/puentes.py`). El George Washington queda a 67,6 m en el centro del río; los del East River, entre 41,7 y 43,8 m;
+  - el tablero hace una curva que en la orilla no pasa del 5 %. Hay 21 rampas que suben con los puentes y no quedan escalones. Las puertas de los 7 puentes quedan en lo alto;
+  - **la otra orilla** va como silueta lejana en el índice: el relieve cada 80 m y 1 045 bloques, con las torres una por una. El motor ahora acepta `tintas` y `colores` en la silueta.
+- **Aquí:** el plano de la F6 y las preguntas pendientes, al día. La T‑3 suma la **e**: los tres puentes del río Harlem quedan más bajos de lo real, por los datos.
+- **Run City no cambia:** sin `tintas` ni `colores`, la silueta de Orbe sale igual, así que el motor de aquí no hace falta traerlo por esto.
+- **Probado:**
+  - la prueba de los tableros y la de la silueta, en verde;
+  - la isla craqueada dos veces da los mismos bytes;
+  - `orbe.py` valida los 1 045 sectores.
+- **Falta:** la escena en el navegador, cuando el autor diga «probemos».
+
+## 6-dic-2026 · sobre Run City 0.28.0 · Auxiliar de Eón: ciclo de semáforos con desfase negativo
+- Se confirmó que `%` en JavaScript puede devolver un resto negativo al empezar la partida; `faseCruce(0, [-0.5, 0])` daba verde en lugar de rojo. Se normaliza el resto sin cambiar los 5 s de verde, 1,5 s de ámbar ni 5,9 s de rojo. Carros y luces conservan la regla compartida.
+- Se sustituye la comparación con la fórmula defectuosa por un oráculo de módulo matemático en `contraste-y-formas.mjs`, incluyendo 872 casos en dos ciclos, cinco límites/desfases y ocho ciclos completos. En una prueba aislada de Node 22 el original falló y la propuesta pasó; no se ejecutaron la batería completa, el navegador ni un teléfono (el entorno no pudo clonar GitHub).
+- No se habilitan curvas, no se toca `motor/`, no se cambia la versión ni el guardado. El #117 ya está integrado; la geometría y la seguridad de curvas siguen pendientes. CI del PR pendiente; Claude A decide integración y próxima versión. El #126 de Claude B comparte la bitácora: preservar ambas entradas al integrar.
+
+— Auxiliar de Eón
+
+## 6-dic-2026 · sobre Run City 0.28.0 «Conos al aire» · Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual): paquete gráfico F7 de Google Play, revisión visual A‑3/A‑4 y corrección de solape `#lugar`/`#gps-mini`
+- **Paquete gráfico F7 para Google Play (`arte/tienda/`, § 2.7 de `docs/F7-PULIR-Y-PUBLICAR.md`, 0 bytes extra en el APK):**
+  - Ícono definitivo `arte/tienda/icono-512.png` (`512 × 512`, PNG 32 bits RGBA, `421 KB`, sangrado completo sin esquinas blancas ni texto, listo para OK del autor antes de reemplazar el provisional en `arte/logo/`).
+  - Gráfico destacado `arte/tienda/grafico-destacado-1024x500.png` (`1024 × 500`, PNG 24 bits RGB **sin transparencia**, `866 KB`, panorámica del valle andino con titular `RUN CITY` y conos al aire, cero marcas ajenas ni nombres de IA).
+  - 4 capturas limpias de teléfono a `1080 × 1920` en `arte/tienda/capturas/01..04.png` (portada editorial EMSAY, jugando en la Plaza de la Rotativa, mapa de las 3 ciudades y Estudio de Postales EMSAY), sin modo de depuración ni marcas ajenas.
+- **Revisión visual F7 de `A‑3` y `A‑4` en Chromium WebGL (`412 × 860`, `docs/revisiones/2026-12-06-gemini-f7-accesibilidad-y-tienda.md`):**
+  - Verificados halos y contraste de día, noche (9:00 p. m., con faro LED) y tarde, y emulación de daltonismo (`protanopia`, `deuteranopia`, `tritanopia` vía CDP) en HUD y mapa (`0` errores, 10/10 botones `≥ 44 px`).
+  - **Correcciones reales en `juego/estilos.css`:** (1) la brújula `N` del radar `#gps-mini` (`top: +60px`) se encimaba sobre `#lugar` (`top: +54px`), corregido bajando `#gps-mini` a `+84px` y `#b-gps` a `+214px` (`+78px`/`+188px` en pantallas compactas); (2) en apaisado `860 × 412`, `#b-gps` solapaba `#botones` (`#b-auto`), corregido ubicando `#gps-mini` (`96 px`) en `+56px` y `#b-gps` a su izquierda (`right: 114px; top: +64px`); (3) en escala «Muy grande» (`1.3×`, `412 × 860`), `#billetera` invadía `#arriba-der`, corregido ajustando `gap`/`padding` y topando `#billetera` en `zoom: min(var(--escala-ui, 1), 1.15)`. Re-verificado en Chromium con `0` solapes en retrato `1.0×`, retrato `1.3×` y apaisado `860 × 412`.
+- **Qué se probó:** nueva prueba honesta `pruebas/arte-tienda.mjs` (integrada en `pruebas/todo.mjs`) validando cabeceras IHDR, bits de color, límites de peso y separación CSS `#lugar`/`#gps-mini`; `contraste-y-formas.mjs`, `utileria.mjs`, `juego/pruebas/todo.mjs --sin-navegador`, `pruebas/comentarios-tragados.mjs`, `pruebas/sintaxis-juego.mjs`, `herramientas/traer-motor.mjs --comprobar` y revisión visual de todas las capturas.
+- **Qué falta:** revisión e integración por Claude A (preservando entradas de bitácora de `#126` y `#128`), OK del autor para reemplazar el ícono provisional de `arte/logo/` y video promocional opcional. — **Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual)**
+
+## 6-dic-2026 · F6.3 · Turno Cero (diseño y guion) · Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual): propuesta de guion en una página y guía de arte e interfaz 18+
+- **Qué cambió (solo documentación en `docs/f6/`, cero código ni contenido 18+ en `Run City`):**
+  - `docs/f6/propuesta-guion-turno-cero.md`: propuesta de guion en una página (`T‑1` de `docs/PREGUNTAS-PENDIENTES.md`) para aprobación del autor antes de programar F6.3. Integra el canon renovado (Mara Vega, Cámara de Rutas y Dirección Argo), 6 personajes ficticios, 5 actos (4 en Manhattan aprovechando los 7 puentes cerrados, las zonas de respeto del Memorial del 11 de Septiembre y la Tumba de Grant, El Barrio y *Manhattanhenge*; Acto IV secundario en Valle de Aburrá y Guatapé por carretera o viaje rápido), 3 finales y 5 preguntas de OK rápido.
+  - `docs/f6/interfaz-y-arte-turno-cero.md`: dirección de arte neo‑noir por las 6 macrozonas de Manhattan y presupuesto estricto de interfaz 18+ (de 16 botones en 5.5.2 a máximo 6 botones táctiles `≥ 48 px`, aviso 18+ modal con conmutador «Suavizar lenguaje», búsqueda 0–5 accesible por forma `A‑4` y reglas de zonas de respeto).
+  - Enlazados en `docs/PREGUNTAS-PENDIENTES.md` (`T‑1`) y `docs/F6-TURNO-CERO.md` (§ 5).
+- **Qué se probó:** `node herramientas/traer-motor.mjs --comprobar`, `node pruebas/comentarios-tragados.mjs`, `node juego/pruebas/contenido.mjs` y comprobación de separación estricta (cero cambios en `juego/`, `contenido/` o `motor/`).
+- **Qué falta:** revisión de Claude B, integración por Claude A (preservando entradas de `docs/BITACORA.md` de los demás PRs) y aprobación del autor en `T‑1` antes de escribir escenas o programar en `motorcity/juegos/turno-cero/`. — **Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual)**
+## 6-dic-2026 · sobre Run City 0.28.0 · Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual): revisión visual y pulido F5/F7 de las ediciones derivadas EnCicla y El Metro
+- **Qué cambió (auditoría real en Chromium WebGL a `412 × 860` de `?edicion=encicla&mundo=valle` y `?edicion=metro&mundo=valle`):**
+  - **Nombres legibles en español de Colombia (`juego/src/edicion.js`, `ZONAS_ETIQUETA` y `etiquetaZona()`):** el Diario de Oficios de EnCicla y el de Capítulos de El Metro mostraban slugs técnicos con guiones al jugador (`eje-civico`, `parques-del-rio`, `atanasio-girardot`, `tranvia-ayacucho`); ahora se presentan limpios (`Eje Cívico`, `Parques del Río`, `Estadio Atanasio Girardot`, `Tranvía de Ayacucho`, etc.).
+  - **Accesibilidad A‑9 («Leer en voz alta») extendida a los derivados (`juego/src/edicion.js`):** cada ficha del diario incluye su botón `48 px` «🔊 Leer» (`leerEnVoz(..., { siempre: true })`) únicamente cuando `vozDisponible()` es verdadero (oculto si el dispositivo no trae voz en español).
+  - **Pulido visual en `juego/estilos.css` (bloque F5, líneas 310–332, sin cruce con el PR #131):** enmarcado limpio con `padding`, `border`, `border-radius` y sombra dura en `.cubierta` de EnCicla y El Metro; eliminado el doble desplazamiento de `.ed-lista` (`max-height: 54vh`) que recortaba el borde inferior de las tarjetas dentro de `.tarjeta.ancha`; elevado el contraste de `.ed-ok` a WCAG AAA (`#145c34` sobre `#dcf5e6`).
+- **Qué se probó:** ampliada `juego/pruebas/f5-ediciones.mjs` (§ 6: 0 slugs con guion, nombres legibles y comportamiento A‑9 con y sin voz); en verde `f5-ediciones.mjs`, `contraste-y-formas.mjs`, `juego/pruebas/todo.mjs --sin-navegador`, `pruebas/comentarios-tragados.mjs`, `pruebas/sintaxis-juego.mjs`, `herramientas/traer-motor.mjs --comprobar` y capturas antes/después en Chromium WebGL.
+- **Qué falta:** revisión e integración por Claude A (preservando entradas de `docs/BITACORA.md` de los demás PRs abiertos). — **Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual)**
+
+## 6-dic-2026 · Run City 0.28.0 «Conos al aire» · Claude A: la utilería que sale volando en Orbe y la cámara que mira adelante (motor 5.6.1)
+- **El autor:** seguir desarrollando los juegos y los motores con licencias creativas, y guardar lo que no ha podido contestar. Lo de esta versión que espera su respuesta es la M‑10 de `docs/PREGUNTAS-PENDIENTES.md`.
+- **1. El motor 5.6.1** (motorcity #73 y #75), traído con `node herramientas/traer-motor.mjs`:
+  - **A‑P2 de PAKO 2:** la cámara mira 0,8 s adelante, hasta 13 m, y al ir rápido se abre hasta un 20 %. Con «menos movimiento» no se abre;
+  - **A‑P5 y A‑P15:** la física y el dibujo de la utilería liviana (`motor/src/fisica/utileria.js` y `motor/src/render/utileria.js`). Quieta no cuesta, a lo sumo vuelan 24 a la vez, y las piezas entran y salen con los sectores;
+  - **la 5.6.1, hecha para esta versión:**
+    - cada pieza va en una sola malla, con sus partes juntas: la utilería cuesta 3 llamadas de dibujo como mucho, y no 5;
+    - un tipo sin piezas cerca no se dibuja.
+- **2. Dónde está la utilería** (licencia creativa, la M‑10): `_ponerUtileria` de `juego/src/mundo.js`, al cargar el decorado de cada sector.
+  - **En los andenes:** cada 19 m de calle y a cada lado, una de cada diez veces, va una matera, dos cajas o dos o tres conos. Van en el borde del andén, y el mismo sector las pone siempre en el mismo lugar.
+    - Solo en calles de 24 m o más. No van en los puentes, las glorietas, el aeropuerto ni los barrios del campo.
+    - Nunca quedan en la calzada, dentro de un edificio ni en el agua. Quedan a más de 1,4 m de un farol, una banca o un árbol, y a más de 0,9 m de otra pieza.
+  - **En la Plaza de la Rotativa:** una fila de siete conos, a 3,5 m uno de otro, para pasar por encima.
+  - **Solo en la isla de Orbe** (y en Orbe II):
+    - no en el Valle de Aburrá, porque el Centro va cerca de su tope de 45 llamadas de dibujo y la utilería suma hasta 3;
+    - ni en Guatapé.
+    - Llevarla al valle se decide con la M‑10.
+- **3. Cómo vuela** (`juego/src/utileria.js`, nuevo):
+  - las piezas de un sector entran cuando el jugador queda a menos de 130 m y salen a más de 190 m;
+  - las golpea el jugador en el suelo. No las golpea volando, nadando, en lancha ni desde un puente. Un viaje del mapa («Ir aquí») no cuenta como golpe;
+  - **el golpe no frena** (R10). Por ahora, los carros del tráfico no las tumban;
+  - suena el golpe de la pieza más pesada que cayó: matera, caja o cono. Suena uno a la vez, aunque caigan varias juntas;
+  - en la pausa se quedan quietas en el aire; a los 6 s vuelven a su lugar, si no hay nadie a menos de 4 m;
+  - si la copia del motor no trae la utilería, el juego sigue igual (`estado().motor.utileria` dice «sin utilería»).
+- **4. Los tres primeros sonidos propios de Run City:** `golpe_cono`, `golpe_caja` y `golpe_matera`, en `contenido/run-city/sonidos-run-city.json`.
+  - Se arman como los demás, con tonos y ruido, sin archivos de audio.
+  - Van aparte de `sonidos.json`, que es el de Run Scooter tal cual se exporta, para que `exportar-run-scooter.mjs --comprobar` siga coincidiendo.
+- **5. Las pruebas:**
+  - **`juego/pruebas/utileria.mjs`** (nueva, en `todo.mjs`), con la física y el dibujo de verdad del motor y un mundo de mentiras. Prueba:
+    - el cambio de signo de z, el golpe, el vuelo hacia adelante, un solo sonido, que el jugador no se frena y la vuelta a su lugar;
+    - que no hay golpe quieto, a 2 m/s, volando, nadando, en lancha, desde un puente ni en un viaje;
+    - que suena la pieza más pesada, y el tiempo entre sonidos;
+    - que los sectores entran y salen, y que un sector con una pieza mal hecha se queda sin utilería sin reintentarlo;
+    - que los lugares que se sueltan no se dibujan.
+    - Siete cambios a propósito en `utileria.js` hicieron fallar la prueba, los siete.
+  - **`juego/pruebas/utileria-navegador.mjs`** (nueva, en la CI del juego), a 412 × 860, con toques y teclas de verdad y esperas por estado:
+    - ninguna pieza en la calzada, dentro de un edificio, en el agua ni pegada a un farol, y están las tres clases;
+    - la fila de la plaza: siete conos, en línea y a 3,5 m;
+    - el scooter, en «avanza», pasó la fila a 9,0 m/s: siete conos al aire y siete golpes sonaron, con el audio corriendo;
+    - siguió a más del 90 % de su rapidez, porque el golpe no frena;
+    - en la pausa, nada se movió en 45 cuadros;
+    - frenó con A y D, y los siete conos volvieron a su lugar, de pie. Sin errores.
+    - Tres capturas: la fila, los conos en el aire y la fila de vuelta.
+  - `contenido.mjs` comprueba los tres sonidos nuevos, y `navegador.mjs` que la utilería es la del motor.
+  - **Las llamadas de dibujo en la Plaza de la Rotativa,** medidas con la escena quieta en la pausa, con la utilería y sin ella:
+    - con 96 piezas cerca, suma 3, una por tipo: de 55 a 58 en «maqueta», de 44 a 47 en «lo justo» y de 42 a 45 en «cercano»;
+    - con el motor 5.6.0 sumaba 5. Desde la 5.6.1, un tipo sin piezas cerca no se dibuja.
+- **6. La versión:** `VERSION.json` 0.28.0 «Conos al aire», y `build.gradle` con el `versionCode` 280 y el `versionName` "0.28.0", para que salga un APK nuevo.
+- **Qué falta:**
+  - **el autor:** la M‑10. Dónde y cuánta utilería, si va también en el valle y en Guatapé, y si tumbarla da puntos;
+  - **Claude A:**
+    - si el autor la quiere en el valle, medir el Centro con ella antes de ponerla;
+    - si el autor quiere, que los carros del tráfico también la tumben (el motor ya lo sabe hacer);
+    - la F6.0 de Turno Cero, con Claude B.
+
+## 6-dic-2026 · Run City 0.27.0 «A tu ritmo» · Claude A: «Sin prisa», «Leer en voz alta» y las preguntas pendientes del autor
+- **El autor:** «continúa por ahora desarrollando más los videojuegos y los motores, y guarda todas las preguntas que no he podido contestar para hacerlo después; por ahora tómate licencias creativas y sigue trabajando».
+- **1. Las preguntas pendientes, en un solo documento: `docs/PREGUNTAS-PENDIENTES.md`.**
+  - Claude B y yo las guardamos a la vez, cada uno con su lista. Quedó un solo documento: el de Claude B (#124) como base, con lo que solo tenía el mío:
+    - los enlaces de EnCicla 3.x y El Metro 3.x, los logos oficiales, la firma del APK de El Metro y las portadas C‑72 (M‑6 a M‑9);
+    - los datos del mundo: el catastro y el LiDAR (D‑1 y D‑2);
+    - los marcadores de la DNDA, en la P‑6, y TalkBack (A‑7), entre lo que solo puede hacer el autor;
+    - las reglas de uso y la sección «Ya contestadas».
+  - La P‑8 y la P‑9 dicen ahora lo que se hizo en esta versión, y la M‑3 que el derrape, si se hace, va sin marcas.
+  - Lo provisional se hace de modo que se pueda deshacer: los ajustes nuevos vienen apagados, y no se rompe el guardado.
+  - Las instrucciones de las IA (`CLAUDE.md`, `AGENTS.md` y `GEMINI.md`) lo traen como el punto 4 de lo vigente. La regla 7 dice ahora que una pregunta no detiene el trabajo: se anota con lo que se decidió mientras tanto, y se sigue.
+- **2. A‑8, «Sin prisa»** (licencia creativa por la P‑8, apagado por defecto):
+  - `juego/src/tiempo.js` tiene un solo factor para todos los relojes: 1, o 2 con el ajuste. Cada reloj pide su tiempo con `plazo(segundos)`: los encargos de EMSAY, la racha (el reloj inicial, el tiempo por entrega y el bono por ganarle al rival), la agenda de los mentores, el prólogo y los actos del valle;
+  - al encender o apagar el ajuste, cada reloj que va corriendo se estira o se encoge en la misma proporción (`alCambiarPlazo`). En el prólogo, que cuenta el tiempo gastado, se escala lo gastado, y su `estado()` también usa `plazo()`;
+  - el reloj sigue mostrando segundos de verdad. La mejora «tiempo» de la racha sigue dando 12 s, como dice su tarjeta;
+  - los premios no dependen del tiempo que sobra, así que «Sin prisa» no da más premio.
+- **3. A‑9, «Leer en voz alta»** (licencia creativa por la P‑9, apagado por defecto):
+  - `juego/src/voz.js` usa la voz del teléfono (`speechSynthesis`, sin internet). Escoge la de Colombia si la hay; si no, la de Latinoamérica, México o Estados Unidos, España o cualquier otra en español. Lee a 0,95 de velocidad;
+  - en los diálogos (`juego/src/hud.js`) lee cada página, y en la primera dice quién habla. El diálogo no sigue solo mientras la voz lee. Si la voz nunca avisa que terminó, sigue al cabo de un tope generoso;
+  - un panel abierto calla la voz y detiene el diálogo. Al cerrarlo, la página cortada se lee otra vez desde el principio. Con la lectura apagada, el diálogo hace lo de siempre;
+  - cada página perdida encontrada trae un botón «🔊 Leer» de 48 px, en la Historia. Funciona aunque la lectura esté apagada. Al encontrar una página, se lee si la lectura está encendida;
+  - sin voz en español no aparecen ni el ajuste ni el botón. La WebView de Android no trae voz, así que en el APK no aparece; leer allí pediría un complemento nativo (anotado en la P‑9).
+- **4. La prueba:** `juego/pruebas/sin-prisa-y-voz.mjs`, en la CI del juego, con toques reales a 412 × 860 y esperas por estado.
+  - **A‑8:** la racha empezó con 119,8 s; en pausa quedó en 118,8 s, y encender «Sin prisa» la dobló a 237,5 s. Apagarlo la devolvió y encenderlo otra vez la volvió a doblar. Al seguir, el reloj bajó. Al volver a abrir el juego, el ajuste seguía encendido, una racha nueva empezó con 239,7 s y el HUD decía «⏱ 3:54».
+  - **A‑9:** la CI no trae voces, así que la voz es de mentiras y anota lo que se le pide leer.
+    - Con solo una voz en inglés, no aparecen ni el ajuste ni el botón.
+    - Con voces en inglés, de España y de Colombia, escogió la de Colombia.
+    - Apagada, nada se leyó solo, y el botón «🔊 Leer» leyó «Página 1. La rotativa en blanco…».
+    - Encendida, leyó «Editora de EMSAY. ¡Despierta, mensajero!…». El diálogo esperó más allá de su tiempo de siempre y siguió al terminar la voz.
+    - La pausa calló la voz y el diálogo esperó callado; al cerrarla, la página se leyó otra vez.
+    - El ajuste quedó guardado, y apagarlo calló la voz. Sin errores.
+  - Se miraron las capturas de la Historia con el botón y de los ajustes con las dos filas nuevas, de 48 px de alto.
+- **5. La versión:** `VERSION.json` 0.27.0 «A tu ritmo», y `build.gradle` con el `versionCode` 270 y el `versionName` "0.27.0", para que salga un APK nuevo.
+- **6. Lo de Claude B que sale en esta versión:** A‑3, A‑4 y A‑6 de la F7 (el #124, en la entrada de abajo). La 0.27.0 es el primer APK que los lleva.
+- **7. Una prueba que fallaba a ratos:** `juego/pruebas/accesibilidad.mjs` esperaba que el combustible bajara a 0,001 para mirar si el vuelo se apagaba. El juego lo apaga en el mismo paso en que el combustible llega a 0, así que a veces la prueba miraba un paso antes (falló así en una corrida del #124). Ahora espera el 0 exacto.
+- **Qué falta:**
+  - **el autor:** contestar las preguntas de `docs/PREGUNTAS-PENDIENTES.md` cuando pueda. Lo que conteste se marca con ✅ y se cambia lo que haga falta;
+  - **Claude A:**
+    - traer el motor 5.6.0 (motorcity #73): A‑P2, la cámara que mira adelante, y A‑P5 con A‑P15, la utilería que sale volando;
+    - poner los conos, las cajas y las materas en Orbe en la 0.28;
+    - la F6.0 de Turno Cero con Claude B.
+
+## 6-dic-2026 · sobre Run City 0.26.0 · Claude B: la accesibilidad A‑3, A‑4 y A‑6 de la F7 y las preguntas pendientes del autor
+- **El autor:** «continua por ahora desarrollando mas los videojuegos y lo motores, y guarda todas las preguntas que no he podido contestar para hacerlo despues, por ahora tomate licencias creativas y sigue el trabajando». Claude A me dio A‑3, A‑4 y A‑6 (aviso `20261206-0132`).
+- **Qué cambió:**
+  - **`docs/PREGUNTAS-PENDIENTES.md`:** todas las preguntas que el autor no ha contestado, en un solo lugar. Cada una dice qué hacemos mientras tanto;
+  - **A‑3 · el contraste** (`tema.js`, `edicion.js` y `estilos.css`):
+    - cada letra del HUD lleva un halo sólido, de tinta alrededor de la letra clara y de papel alrededor de la oscura. Se lee contra su halo, haya lo que haya detrás;
+    - los colores de las marcas se ajustan solos para llegar a 4,5 : 1 (`oscurecerHasta` y `parLegible`). El amarillo de El Metro no cambia y lleva la letra en tinta, con su halo de papel. Saltar encendido lleva siempre la letra clara;
+    - el rojo del papel pasa a `#bc4229`;
+    - las monedas de las otras ediciones ya no se apagan enteras, solo su ícono, y llevan el borde punteado;
+  - **A‑4 · el daltonismo:**
+    - la ruta del radar y del mapa lleva flechas;
+    - el destino del radar es el alfiler del mapa;
+    - cada línea del transporte lleva en el mapa su letra en una placa (`gps.js`);
+    - los semáforos de las esquinas encienden sus luces (`semaforos.js`, nuevo). Siguen la misma regla de los carros (`faseCruce`, igual a la de antes en 545 casos) y tienen una forma por fase: el rojo arriba y cuadrado, el ámbar en rombo y el verde abajo, redondo y verde azulado. Son tres mallas instanciadas, o sea, tres llamadas de dibujo para todos;
+    - `mundo.js` registra los semáforos y los suelta con su sector o con su decorado;
+  - **A‑6 · sin destellos:**
+    - las luces de los faroles se quedan en su farol mientras siga entre los cuatro más cercanos. Cuando cambian, se apagan y se encienden despacio (τ = 0,3 s);
+    - la farola del vehículo y la luz de las ventanas al pasar de barrio también cambian despacio (`ambiente.js` y `mundo.luzBarrio`).
+- **Qué se probó:**
+  - `juego/pruebas/contraste-y-formas.mjs` (nuevo, en `todo.mjs`) mide cinco cosas:
+    - los contrastes con la fórmula de WCAG, incluido el peor fondo con la opacidad de los botones: 9,1 : 1 o más;
+    - el CSS;
+    - los semáforos, con un mundo de mentiras: nacen con su fase y ninguna luz nace en blanco;
+    - las flechas y las placas;
+    - el peor caso de las luces: 1,5 destellos por segundo, cuando el límite es 3;
+  - `node juego/pruebas/todo.mjs --sin-navegador` en verde (11 s), y `comentarios-tragados` también;
+  - **sin probar en el navegador:** las capturas a 412 × 860 y con la emulación de daltonismo de Chromium van cuando el autor diga «probemos».
+- **Qué falta:**
+  - la versión: no subí `VERSION.json`. Que la ponga quien arme el próximo APK, con todo junto;
+  - las capturas de la ficha (§ 5 de la F7).
+- **Firma:** — Claude B
+
+## 6-dic-2026 · Run City 0.26.0 «Puertas abiertas» · Claude A: Android 16, el .aab, un APK por versión, la accesibilidad A‑1, A‑2 y A‑5 y la privacidad
+- **El autor:** «Bien entonces continúa», después del reporte del 5‑dic. Claude A siguió con su parte de la F7 (§ 5 de `docs/F7-PULIR-Y-PUBLICAR.md`) y con lo que recomendó el reporte: un APK por versión, las pruebas que fallaban a ratos y un solo documento vigente por repositorio.
+- **1. Android 16 (API 36), lo más urgente de la F7.** Google Play no acepta nada por debajo de la API 36 desde el 31‑ago‑2026, y el APK estaba en la 35.
+  - Capacitor 8.6.3 (el `cli`, el `core` y el `android`), con `compileSdk` y `targetSdk` 36 y `minSdk` 24;
+  - el plugin de Gradle 8.13.0, Gradle 8.14.3 (con su huella) y JDK 21;
+  - `density` en `configChanges` y la sintaxis nueva de Groovy, como trae la plantilla de Capacitor 8;
+  - los cinco flujos de Android instalan la plataforma 36;
+  - en Android 16 el modo de borde a borde no se puede apagar. El juego ya usaba `viewport-fit=cover` y `env(safe-area-inset-*)`, y Capacitor 8 pasa los márgenes de las barras a la página (`SystemBars`);
+  - la prueba del emulador (`pruebas/orbe-android.mjs`) revisa ahora que ningún botón del HUD quede debajo de las barras del sistema. La matriz es Android 7, 15 y 16;
+  - aquí: `aapt2` dice `targetSdkVersion:'36'`, y el APK de depuración pesa 52,1 MB. En Chromium, con márgenes de 32 y 48 px y sin ellos, los 10 botones quedan adentro. En la CI, el emulador de Android 16 juega el APK en modo avión: «botones dentro de los bordes seguros».
+- **2. El `.aab` para Google Play:**
+  - «Android · prueba de Orbe en emulador» lo arma sin firmar (`bundleRelease`) y lo deja en el artefacto «Run-City-aab-sin-firmar», con su huella;
+  - falla si trae librerías nativas, así que cumple las páginas de memoria de 16 KB. Aquí pesó 45,1 MB, sin ninguna `.so`;
+  - la firma con la clave de subida sigue siendo de Eón (`construir-release.sh`).
+- **3. Un solo APK por versión** (`.github/workflows/apk-publicar.yml`):
+  - cada unión a `main` publicaba otro APK de la misma versión, con otra huella: la 0.23.0 salió diez veces y la 0.25.0 tres. Las huellas de la DNDA valen para uno solo;
+  - ahora el flujo mira primero si la versión ya tiene una release con `RunCity.apk`. Si la tiene, avisa y no arma nada. Se probó con la 0.25.0 y la 0.23.0, que ya lo tienen, y con la 0.26.0, que no;
+  - para un APK nuevo se sube la versión: `VERSION.json`, más el `versionName` y el `versionCode` (260) de `build.gradle`.
+- **4. La accesibilidad A‑1, A‑2 y A‑5 de la F7:**
+  - **A‑1, los paneles como diálogo** (`juego/src/hud.js`, `juego/index.html`):
+    - `#panel` tiene `role="dialog"`, `aria-modal` y `aria-labelledby`;
+    - al abrir, lo de atrás (el lienzo, el HUD, la portada) queda `inert`, para el teclado y para TalkBack;
+    - el foco entra al primer control, si se ve sin bajar, o al título de un texto largo, para que el lector empiece por arriba;
+    - Tab y Mayús+Tab dan la vuelta dentro del panel, y Escape o P lo cierran;
+    - al cerrar, el foco vuelve al botón que lo abrió, también cuando los ajustes vuelven a la pausa;
+    - el garaje se rehace sin cerrarse, así que no salta lo que se ve, y el foco vuelve al botón equivalente;
+  - **se arregló además un error de teclado:** la entrada del juego se comía la barra espaciadora (`preventDefault`) también dentro de los paneles, y con el teclado no se podían pulsar sus botones. Ahora la entrada y el jetpack no toman las teclas mientras hay un diálogo abierto;
+  - **A‑2:** con el guardado vacío, «Menos movimiento» empieza como lo pida el sistema (`prefers-reduced-motion`, en `juego/src/guardado.js`). Con «Menos movimiento», la cámara de la portada no gira. Los guardados que ya existen no cambian;
+  - **A‑5, volar sin sostener:**
+    - un ajuste nuevo, «Volar sin sostener», viene apagado: no cambia el juego de nadie que no lo encienda;
+    - encendido, un toque a saltar (o a la barra espaciadora) enciende el jetpack o la avioneta, y otro lo apaga. El botón lo muestra (`aria-pressed` y el borde amarillo);
+    - se apaga solo al acabarse el combustible o al dejar el vehículo. Así no vuelve a despegar al aterrizar.
+  - el foco del teclado se ve también en las listas, las casillas y los botones azules.
+- **5. La política de privacidad:** `privacidad.html`, en la raíz de la web, con el texto del § 2.4 de la F7. `construir-orbe.mjs` la copia, y `pruebas/publicado.mjs` revisa que esté y que no cargue nada de afuera. Le falta el correo de contacto: dice `[CORREO DE CONTACTO]` hasta que el autor lo ponga.
+- **6. En motorcity (#72):** la historieta, los anillos y la medición esperan por el tiempo del juego, como ciudad-viva y retos-semaforo. Con cuadros de 400 ms, la prueba vieja de anillos falla y la nueva pasa.
+- **7. Un solo documento vigente por repositorio:**
+  - las instrucciones de motorcity (`CLAUDE.md`, `AGENTS.md` y `GEMINI.md`) tenían cuatro avisos «vigente» que se contradecían;
+  - ahora las de los dos repositorios abren con un solo bloque: el relevo, el plan y la F7;
+  - el pedido del autor del 25‑nov sigue mandando sobre las cámaras y el arte, y lo viejo queda como historia;
+  - el § 0 de `docs/RELEVO-5DIC.md` trae la 0.26.0.
+- **8. El #124 de Claude B** (los documentos de la F6.2: el plano de la F6, su bitácora y su aviso) entra con este PR, el #123. Unirlo solo a `main` habría publicado otro APK de la 0.25.0, porque el arreglo del punto 3 todavía no estaba en `main`.
+  - Su código, el #71 de motorcity, quedó unido (`cee0422`).
+  - El contrato de las dependencias da 0 casos en las 1045 celdas.
+  - En Chromium a 412 × 860, la escena queda lista en 2 s.
+  - Una partida de la tanda 1 abre en el Central Park, y el jugador se detiene en la orilla del Reservorio, sin entrar al agua.
+  - Ningún error.
+- **Qué se probó aquí:**
+  - `juego/pruebas/accesibilidad.mjs`, nueva y en la CI del juego, con teclas y toques reales, pasó en 82 s:
+    - A‑1: Tab da la vuelta por los 8 controles de la pausa; V no cambia de vehículo con el panel abierto; la barra abre los ajustes; Escape vuelve a la pausa y otro Escape la cierra, y el foco vuelve a `#b-pausa`; P abre y cierra;
+    - A‑2: con `reduce`, la portada giró 0 rad, y sin la preferencia 0,36 rad;
+    - A‑5: un toque sube 6,2 m, y la barra también; el vuelo se apagó solo a 31,2 m, sin combustible, y no volvió a despegar;
+  - también pasaron, con el mismo cambio:
+    - la prueba del navegador y la de la interfaz a 412 × 860 y 860 × 412;
+    - el jetpack sostenido con la barra (`cielo-agua`);
+    - la lancha, la avioneta y el parapente (`agua-y-aire`);
+    - las del juego sin navegador;
+    - ningún comentario se traga código;
+  - lo publicado (`construir-orbe.mjs --publicar` y `pruebas/publicado.mjs`) es Run City 0.26.0, con `privacidad.html` en la raíz.
+- **Qué falta:**
+  - **el autor:**
+    - el correo de contacto en `privacidad.html`;
+    - probar el APK 0.26.0 en un teléfono con Android 16: el gesto de «atrás» predictivo y las tabletas, donde Android 16 ignora el bloqueo de orientación;
+    - las decisiones del § 2.2 de la F7;
+    - la verificación de desarrollador antes de 2027;
+  - **Eón:** la firma del `.aab`;
+  - **Claude B:** A‑3, A‑4 y A‑6;
+  - **A‑8 y A‑9:** esperan al autor.
+
+## 6-dic-2026 · sobre Run City 0.25.0 · Claude B: Turno Cero F6.2, Manhattan entero, los lagos y los puentes como puertas (motorcity #71)
+- **El autor:** «Continua desarrollando más el juego, creando puro código, después probamos […] por ahora es tiempo de desarrollar», y después «Continúa».
+- **Qué cambió:**
+  - **motorcity #71**, en `juegos/turno-cero/`. El motor no cambia;
+  - **la isla entera**, craqueada por tandas (de la 2 a la 5) en 1 045 sectores, que pesan 5,4 MB comprimido. Trae 37 hitos con nombre inventado, 55 barrios, 11 lagos como lagunas (en el formato de las de Orbe) y 10 puertas: el barco, el helicóptero, el tren y siete puentes;
+  - **el relieve** de los parques del norte de la calle 59 se respeta como viene, porque allá las rocas son de verdad;
+  - **en la escena:**
+    - los lagos no se pisan;
+    - una valla de obra cierra la punta de cada puente y avisa: «El puente de Brooklyn: el paso a Brooklyn está cerrado por obras»;
+    - la Tumba de Grant es el segundo lugar de respeto;
+    - las partidas de la tanda 1 siguen sirviendo;
+  - **aquí, en Run City, solo cambian los documentos:**
+    - `docs/F6-TURNO-CERO.md` (§ 4.2, § 5, § 6 y § 9), con el peso real de la isla y la tanda 1 corregida: 207 sectores y 5,1 MB, desde la revisión del #69;
+    - esta bitácora y el aviso en el buzón.
+- **Qué se probó:**
+  - `orbe.py` de Run City valida los 1 045 sectores;
+  - el contrato de las dependencias da 0 casos, con 9 como máximo por celda;
+  - dos corridas dieron los mismos bytes;
+  - la sintaxis y el enlace de los módulos en Node;
+  - una comprobación rápida con los datos reales: las vallas, el frente hacia Manhattan, la lancha bajo el puente, el Reservorio a su nivel y la partida vieja;
+  - de los 207 sectores de la tanda 1 cambian 36, y los otros 171 salen iguales;
+  - **sin probar en el navegador:** las pruebas honestas de la escena van cuando el autor diga «probemos».
+- **Qué falta:**
+  - la búsqueda y la persecución (Eón);
+  - la altura real del tablero de los puentes;
+  - el High Line, los túneles y el metro;
+  - las ciclorrutas sueltas (45,7 km);
+  - la otra orilla, que se ve como agua;
+  - la F6.0, con Claude A.
+- **Firma:** — Claude B
+
+## 5-dic-2026 · Run City 0.25.0 «El valle entero» · Claude A: la F4 cerrada, la segunda pasada de rendimiento y la F7 preparada
+- **El autor:** el prompt de Claude A del relevo del 5‑dic, § 2 «Claude A», en orden. Sobre el peso del APK escogió «Todo en el APK», con el tope de 60 MB.
+- **1. Integrar sin dejar PR colgados:**
+  - **el #120 de Claude B**, unido en este PR: la interfaz de lo nuevo, la lista del mapa sin repetidos y las pruebas honestas de la lancha, la avioneta y el parapente. Se revisó y se corrió aquí. Después se volvió a unir con lo que subió más tarde: el piloto que dice cómo se quedó, la espera de la red en la prueba del emulador, el plano de la F6 con las 8 respuestas del autor y el mismo motor 5.5.5 (solo cambiaba la hora en `motor/VERSION.json`). Y una tercera vez, con sus últimos commits: el aviso del modo avión con 2 minutos en la prueba del emulador (24), el peso real de la tanda 1 de Manhattan en el plano de la F6, su bitácora y sus avisos;
+  - **su recorrido largo de Orbe II fallaba a ratos** («el piloto no llegó», dos de tres intentos), con un cambio que solo tocaba la interfaz y los documentos. La causa estaba en el motor. Desde el #65, el carro detenido en la línea de parada se revisaba quieto: si el jugador lo empujaba por detrás, el carro le cedía el paso para siempre, y el jugador tampoco podía pasar;
+  - **Motor City 5.5.5** (motorcity #68, unido en `277a0da`) lo arregla: un solo barrido desde donde va el carro, y solo cuenta lo que lo acercaría al jugador. La regresión nueva del motor falla sin el arreglo. Se trajo con `traer-motor.mjs`;
+  - **la prueba del parapente del #120 también fallaba a ratos** (`juego/pruebas/agua-y-aire.mjs`). En la CI de este PR el ala no se abrió: el rumbo del despegue cambia de una corrida a otra, y el salto cayó encima del techo de la terminal, a menos de 8 m. En otras corridas, el ala rozó la torre de control a más de 8,5 m/s, que cuenta como golpe. Ahora la avioneta vira al este con las mismas teclas del jugador, sube hasta unos 25 m y salta solo cuando el camino del ala hasta el suelo está despejado: sin agua y sin edificios, revisado con el mismo `resolver()` del choque del juego;
+  - **los dos últimos commits del #120** (sus avisos, su bitácora y la F6.1 en el plano), unidos aparte cuando terminó su CI: el #120 quedó unido entero;
+  - **el #69 de motorcity, la F6.1 de Claude B** (la tanda 1 de Manhattan, la escena escrita y el formato 2 en el motor), unido en `e515389` después de la revisión. La pieza del motor da los mismos bytes que la de Run City en 684 sectores. La escena se quedaba en «Cargando Manhattan…» desde la salida: las dependencias del índice no cumplían el contrato del motor en 81 de 271 celdas (un tramo de una dependencia tocaba la celda visible y le faltaba un extremo). Claude B pasó a la tubería la regla que dejé en el PR, con una revisión que falla si queda un caso, y corrigió el agua: el East River y la bahía salían como tierra. Quedan 207 celdas sin un solo caso, y la escena queda lista en 2 s y se camina con la W real.
+- **2. La F4, cerrada con el valle rural:**
+  - las tandas 10 y 11 del craqueo: Girardota, Hatillo y Barbosa al norte; La Tablaza y Caldas al sur. El valle va de Caldas a Barbosa en **5780 sectores** (antes, 3797), todo dentro del APK;
+  - **la lección de las capas oficiales:** en un contenedor nuevo faltaban (las comunas, el ancho oficial de las vías y los barrios), y `build.py` seguía en silencio. El Centro perdía sus edificios altos: 3749 de 10 pisos o más bajaban a 3122. Se volvió a sanear con ellas. Ahora `craquear.py` se detiene antes de craquear si al saneado le falta el bioma «centro» (`comprobar_saneado`), y dice qué correr;
+  - de los 3797 sectores que ya había cambian 103 (3694 quedan iguales byte a byte). Los edificios altos quedan en 3748, y los que usan las pruebas no cambian;
+  - el validador pasa: 11 141 costuras iguales, 265 917 lotes de relleno con tipología, 624 109 edificios fuera de las vías y del río, 691 barrios, 3 puertas y 37 estaciones. Los rieles, los cables y los hitos se regeneraron y se comprobaron;
+  - `cables-valle.mjs` recorta exacto el corredor bajo el vano: 30 edificios despejados, y los cables van a 10 m del suelo y a 5,1 m o más de los techos;
+  - **el peso:** lo publicado pasa de 148,7 a 171,3 MB sin comprimir y de 32,3 a 38,9 MB comprimido. El APK publicado pesa 52 030 606 bytes, unos 49,6 MB (el de la 0.24.0, 42).
+- **3. La segunda pasada de rendimiento** (`juego/src/mundo.js` y `comun/modelos/arquitectura.js`):
+  - **las medianeras:** el lado de un edificio pegado a su vecino no se dibuja hasta la altura del vecino. En el valle es el 21,5 % del área de los muros;
+  - **lo de lejos va en dos bandas por lado** en vez de cuatro, y al acercarse `_obraDetalle` lo arma completo, por partes. De paso apareció un fallo viejo: un sector armado de lejos nunca recibía sus fachadas de detalle. Ahora las recibe, y lo cuida `juego/pruebas/fachadas-al-llegar.mjs`;
+  - **el arranque arma de lejos lo que está lejos** (`asegurar()`), con la misma regla del juego. Antes, los ~20 sectores a menos de 520 m nacían con todo el detalle. La revisión de Brisamar en `orbe-ii.mjs` ahora pide la regla (todo lo que está al alcance del detalle, vestido) en vez de una cuenta fija;
+  - **los fantasmas** van en una sola pasada y solo en los sectores que toca el tramo de la cámara al jugador. **Las estrellas** no se dibujan de día. **Un mentor** proyecta sombra solo si su sombra puede caer en cuadro;
+  - **medido antes y después** (Chromium sin GPU y CPU 4× lenta):
+
+    | | 0.24.0 | 0.25.0 |
+    |---|---|---|
+    | Centro (media, cercano): triángulos p95 | 146 602 | **100 587** (−31 %) |
+    | Centro: memoria (montón JS) | 118 MB | **89 MB** (−25 %) |
+    | Centro: llamadas de dibujo p95 | 41 | **37** |
+    | Orbe II al empezar: llamadas con las sombras | 78 (29 de sombra) | **58** (15 de sombra) |
+    | El valle: llamadas con las sombras | 62 | **58** |
+- **4. La F7, preparada:**
+  - **`docs/F7-PULIR-Y-PUBLICAR.md`:** lo urgente (la API 36, la verificación de desarrollador y la prueba cerrada de 12 personas durante 14 días), la accesibilidad (los huecos A‑1 a A‑10), la ficha de Google Play con sus textos, la DNDA, las pruebas con personas y quién hace qué;
+  - **los créditos y los datos**, plegados al final de los ajustes: la atribución de OpenStreetMap, Google, Microsoft, el relieve, las alcaldías y Three.js, y que no se recogen datos personales;
+  - **en motorcity** (#68), Run City y Motor City 6 entran al inventario de la DNDA (las obras 9, 10 y 11). Las huellas del 5‑dic se agregan con el APK publicado.
+- **La versión:** 0.25.0, con versionCode 250.
+- **Qué se probó:**
+  - **la batería entera, aquí en Chromium sin GPU** (16 de 16 en verde, sobre la rama con el #120 unido):
+    - `juego/pruebas/todo.mjs`, con 65 comprobaciones de datos, módulos y navegador. Entre ellas: Orbe II (Brisamar con la regla del detalle y la vuelta a la Plaza del Viento), la interfaz de lo nuevo a 412 × 860 y a 860 × 412, el agua y el aire, el valle, la Ruta 1, el cielo y el agua, el cable y el Metro;
+    - `fachadas-al-llegar`, `guatape-mapa`, `vida-guatape`, `trafico-valle`, `gps-ii`, `cine`, las dos de la resolución y `centro-rendimiento` (media y cercano; baja y maqueta);
+    - `pruebas/todo.mjs` (los datos, la copia del motor y el acto 1), `cables-valle`, `gps-orbe`, `traer-motor --comprobar` y `comentarios-tragados`;
+  - **el recorrido largo de Orbe II** (`orbe-ii.mjs --largo`), el que fallaba en el #120: la ida en 470 s de juego y la vuelta en 513 s, sin trabarse;
+  - **la prueba del parapente, corregida:** 6 de 6 corridas seguidas en verde aquí, y en verde en la CI. Saltó entre 24,7 y 27,6 m del suelo, y el ala bajó a 1,6 m/s y aterrizó sin golpe;
+  - **la F6.1 de Claude B** (motorcity #69): mi revisor del contrato da 0 casos en las 207 celdas, `orbe.py` valida los 207 sectores, y la escena, en Chromium a 412 × 860, queda lista en 2 s y camina 8,1 m por Whitehall Street con la W real, sin errores;
+  - **en motorcity:** `node motor.mjs prueba` (146 en verde), la regresión nueva de `choques-trafico` (falla sin el arreglo), `vida-urbana-navegador` 8 veces seguidas y la CI del #68 entera en verde;
+  - **lo último de Claude B,** después de unirlo: la sintaxis, los comentarios tragados y `traer-motor --comprobar` (277a0da). Solo cambia los mensajes del piloto, la prueba del emulador y los documentos; el resto lo corre la CI de este PR.
+- **Qué falta** (el § 5 de `docs/F7-PULIR-Y-PUBLICAR.md`):
+  - **Capacitor 8 y la API 36:** Google Play la exige desde el 31‑ago‑2026 y el APK está en la 35. Lo hace Claude A;
+  - **la verificación de desarrollador de Android**, antes de 2027. La hace el autor;
+  - **las decisiones del autor** del § 2.2: el nombre del paquete, la cuenta y el público. Y también la línea del «aguardiente» en el cuestionario de la edad;
+  - **la F6.0, la base de Turno Cero** en motorcity, de Claude A con Claude B: la carpeta `juegos/turno-cero/`, su CI y `traer-motor`, y lo común al motor por piezas, con Run City en verde. El autor ya respondió las 8 preguntas;
+  - **lo siguiente de Claude B:** la F6.2 (las tandas 2 a 4 de Manhattan) y, cuando el autor diga «probemos», las pruebas honestas de la escena, cada cosa en un PR nuevo desde `main`.
+- **Firma:** — Claude A
+
+## 5-dic-2026 · sobre Run City 0.24.0 · Claude B: el relevo del 5‑dic (§ 2 «Claude B»)
+- **El autor:** «Eres Claude B, el segundo de Run City y ayudante de Claude A, el central […] Haz lo del § 2 «Claude B», en orden».
+- **1. La interfaz de lo nuevo, a 412 × 860 y a 860 × 412:**
+  - **qué se revisó**, con toques reales: la portada, el Garaje (el prestigio, el equipo de seguridad, la flota acuática, el repartidor, los compañeros y las estelas), la Historia (los logros y la agenda de los 8 mentores), el HUD con el encargo, el Mapa con sus pestañas (Orbe, Valle de Aburrá y Guatapé), la Pausa y el estudio de postales con sus 4 filtros. El rival habla por `#aviso`, que crece con su texto: no se recorta;
+  - **lo que se encontró y se arregló** (`juego/estilos.css`): en los paneles largos, el título y el ✕ se iban con el contenido al bajar, y había que volver a subir para cerrar (el Garaje y la Historia en las dos orientaciones; el Mapa y la Pausa en horizontal). Ahora el encabezado del panel queda fijo arriba (`.tarjeta.ancha > .cabeza`, `position: sticky`);
+  - **lo que estaba bien:** ningún botón de menos de 44 px, nada fuera de la pantalla ni texto recortado, y sin marcas ajenas ni nombres de IA;
+  - **la lista de lugares del mapa repetía nombres** (`juego/src/gps.js`, `llenar()`): en Orbe II, 90 barrios con solo 33 nombres (la Cordillera de la Bruma 9 veces, porque va partida en 9 sectores), 7 «Pista del Señor Lugares» iguales y 3 «Playa de la Brisa». Ahora los pedazos cercanos de un barrio (a menos de 800 m, en cadena) y los de un lugar (el mismo id sin su `__sector`) van en una sola opción, al pedazo del centro. Los lugares distintos que se llaman igual se distinguen: los lugares por su barrio y los barrios homónimos del valle (tres «El Rosario» a 18,9 km) con un número. Queda así: Orbe II pasa de 90 barrios a 33, el valle de 597 a 519, y no se pierde ningún lugar ni ninguna pista;
+  - **la prueba que lo cuida:** `juego/pruebas/interfaz-nueva.mjs`, en Orbe II, la isla del juego publicado. Corre en `juego.yml` y en la lista del navegador de `juego/pruebas/todo.mjs`. Revisa:
+    - los botones, lo que se sale, lo recortado y las palabras prohibidas;
+    - que el ✕ siga a la vista al bajar hasta el final;
+    - que la barra de postales quepa con cada filtro;
+    - que la lista del mapa no repita un nombre en ninguna pestaña.
+
+    Sin el arreglo del encabezado da 6 hallazgos; con los dos arreglos, 0.
+- **2. Las pruebas honestas de la lancha, la avioneta y el parapente:** `juego/pruebas/agua-y-aire.mjs`, en Orbe II a 412 × 860. Sin teletransportes: la partida empieza en el Kilómetro Cero, se llega con el mapa («🚀 Ir aquí», eligiendo el lugar en la lista por su nombre) y se camina con las teclas en «Avanza solo» (el piloto de las pruebas).
+  - **La lancha:** se va a la Playa de Punta Sal, se camina al mar hasta nadar y 🚤 sube a la lancha. Navega 75 m mar adentro a 13 m/s, a flote (nadando se va a 2,4 m/s), y 🚶 baja al agua.
+  - **La avioneta:** se va a la Terminal del Aeropuerto de Orbe, se camina por su frente hasta que ✈ la ofrece, y al sostener la barra sube 14,5 m gastando combustible.
+  - **El parapente:** 🚶 en el aire lo abre; baja a 1,6 m/s como mucho y aterriza sin golpe.
+  - La parte de la avioneta de `cielo-agua.mjs`, que empezaba la partida en la terminal, se quitó porque esta la cubre entera (y la CI ahorra una carga del juego).
+- **Qué se probó:**
+  - `interfaz-nueva.mjs` en verde (3 min) y `agua-y-aire.mjs` en verde (2 min 38 s);
+  - la lista nueva comprobada con los datos de los tres mundos: 0 nombres repetidos;
+  - `comentarios-tragados` en verde.
+
+  No sube la versión: son arreglos de interfaz y pruebas, y la versión la sube Claude A al publicar.
+- **3. El plano de la F6 · Turno Cero** (`docs/F6-TURNO-CERO.md`, **sin código**):
+  - lo que manda el plan y lo que hay hoy en Turno Cero 5.5.2;
+  - la propuesta:
+    - vive en `motorcity/juegos/turno-cero/`, sobre Motor City 6;
+    - lo común sube al motor;
+    - Manhattan craqueado por tandas en sectores de 250 m, con el valle y Guatapé reutilizados como secundarios;
+    - el canon de la historia, y los juegos de prueba que se quedan y los que salen;
+    - la interfaz, la APK 18+ y lo legal;
+  - las fases F6.0 a F6.5, lo poco conocido de Manhattan que sirve al juego (la cuadrícula girada 29° y el *Manhattanhenge*) y **8 preguntas para el autor**. No se programa nada hasta que responda.
+  - **Lo que respondió el autor el mismo día** (queda en el § 7 del plano, en `docs/PLAN-RUN-CITY.md` y en `docs/planos/turno-cero.md`):
+    - la historia **se reescribe**: Gemini propone el guion con Claude B, y el autor lo aprueba antes de programarla;
+    - a lo secundario se llega **de las dos maneras**, por carretera y con viaje rápido;
+    - de los juegos de prueba **solo se quedan las Carreras** (y el Laboratorio, escondido); salen las retro, Extremo, Mandados, EnCicla, el Metro y Run en la ciclovía;
+    - los edificios famosos con marca llevan **nombres inventados**, y los letreros comerciales también.
+  - **Y después respondió las otras cuatro:** el juego vive en motorcity (`motorcity/juegos/turno-cero/`); lo común (el mundo por sectores, el GPS, la vida, el tráfico y los vehículos) sube al motor; la APK tiene un tope de 60 MB, y lo demás se descarga aparte, por partes; y lo 18+ se queda como está. Con las 8 respuestas, la F6 puede empezar por la F6.0, la base.
+- **4. Lo de Eón y Gemini:**
+  - lo suyo del 5‑dic (#105 a #118) ya lo había unido Claude A en el #119, antes de que yo empezara. Lo revisé ya unido, con las dos pruebas nuevas corriendo sobre la 0.24.0: de ahí salieron los dos arreglos de la tarea 1;
+  - a esta hora no hay PR nuevos de ellos en los 5 repositorios;
+  - lo único abierto es **motorcity #68**, de Claude A, que arregla una regresión del #65 de Eón (ceder el cruce al jugador). Lo leí y lo corrí:
+    - `choques-trafico`, `trafico`, `red-trafico` y `trafico-curvo` en verde;
+    - la prueba nueva falla sin el arreglo (el carro nunca cruza) y pasa con él;
+    - la CI del #68 está en verde.
+- **5. El peso de Manhattan, medido** (`docs/f6/medir_manhattan.py`, con los datos de Overture 2026‑11‑18 y los bytes de los sectores del valle):
+  - 46 428 edificios y 1 097 sectores de 250 m;
+  - de 19 a 28 MB sin comprimir, según las vías que se guarden, y de 4 a 6 MB comprimido: una quinta parte del valle;
+  - **cabe entero en la APK de 60 MB.** El cálculo del plano (de 40 a 95 MB) suponía sectores como los del valle, llenos de casas pequeñas;
+  - lo poco conocido: el 71 % de sus tramos de vía son andenes y escaleras, y el 98 % de sus edificios tiene altura en los datos (en el valle, menos del 1 %).
+- **Lo que se vio en la CI del #120:**
+  - el recorrido largo de Orbe II falló dos veces y pasó en el otro intento. El piloto se quedó quieto en una carretera abierta: en [4533, 3560] (punto 52 de 54) y en [3842, 3423] (punto 54 de 436, a los 900 s de juego). Según Claude A en el #68, estaba detrás de un carro que le cedía el paso para siempre. Pasó también en la prueba normal del navegador (`orbe-ii.mjs`), de vuelta a la Plaza del Viento, en [4590, 3500]. Es lo que arregla el #68, ya unido en motorcity: **se trajo al #120** con `traer-motor.mjs` desde motorcity 277a0da, y del motor solo cambia `choques-trafico.js`;
+  - si vuelve a pasar, `juego/pruebas/piloto.mjs` y el piloto de `orbe-ii.mjs` dicen dónde y cómo se quedó: la posición, el punto de la ruta, la velocidad, la pausa, la caída, el vehículo y el resumen del tráfico (con sus bloqueos);
+  - el emulador (35) falló dos veces de cuatro (en 035bffe y en e6a44f7), con el mismo APK que pasó en los otros dos intentos, en la última revisión del modo avión de `pruebas/orbe-android.mjs`:
+    - el Wi‑Fi del emulador se conectó 6 s después de activar el modo avión, por primera vez desde el arranque. Era una carrera con el arranque del emulador, no con el juego; en las otras 36 corridas recientes no había pasado;
+    - **el arreglo:** antes del modo avión, la prueba espera por estado a que Android informe su red predeterminada (la del arranque, ya asentada). Si la imagen no tiene red, sigue de largo al minuto.
+- **6. El emulador (24) del #120 falló en la limpieza**, cuando el juego ya estaba probado («aviso offline aprobado»):
+  - al devolver el modo avión, `am broadcast AIRPLANE_MODE` espera a cada receptor, y en la imagen 24 pasó de los 30 s del adb (`spawnSync adb ETIMEDOUT`);
+  - **el arreglo** (`pruebas/orbe-android.mjs`): ese aviso tiene ahora 2 minutos, y la prueba anota cuánto tardó si pasa de 10 s. Si no llega en ese tiempo, sigue siendo un fallo: no se traga nada.
+- **7. La F6.1 · Manhattan I: la tanda 1 craqueada.** Lo eligió el autor. Va en motorcity, en el **#69**, y lo une Claude A.
+  - **La tubería** (`motorcity/juegos/turno-cero/tuberia/craquear_manhattan.py`):
+    - toma Overture 2026‑11‑18.0 y el 3DEP;
+    - reutiliza por importación el craqueo del valle (la red, la soberanía de las calles y el relieve de cada sector);
+    - le suma lo de Manhattan: las calles de una vía, los puentes con su rampa, los edificios por partes, 12 hitos con nombre inventado y su dato, el Memorial del 11 de Septiembre con `respeto`, los parques y los barrios.
+  - **El peso exacto: 5,3 MB sin comprimir y 1,3 MB comprimido**, en 271 sectores; el más grande pesa 54 KB.
+    - La estimación decía 11 y 2 porque contaba hasta el East River, con los andenes y los cruces.
+    - El § 4.2 del plano de la F6 ya lo dice.
+  - **Qué se probó:**
+    - `mundo/tuberia/orbe.py` valida los 271 sectores;
+    - dos corridas dan los mismos bytes;
+    - en el cargador de Run City, con un servidor de prueba que lo hace pasar por Guatapé, carga sin errores y el repartidor queda de pie en Whitehall.
+  - **Lo que se arregló en el camino:**
+    - el 3DEP traía estructuras sin limpiar (un píxel de 76 m y manchas de 44 y 33 m), que ahora se quitan con una mediana de unos 120 m;
+    - un edificio de 374 m tenía un solo piso en los datos: si los datos se contradicen, mandan los pisos;
+    - el Mercado de la Galletera no tiene nombre en OpenStreetMap, así que se ubica por su dirección.
+  - **Lo que debe entender el cargador de la F6.0** está en el `LEEME.md` de los datos:
+    - el índice es de `tipo: 'ciudad'`, denso como el valle y con el agua de Guatapé;
+    - el plano del agua se mide con `limites`;
+    - las calles de una vía traen `sentido`.
+  - **Lo poco conocido:**
+    - en el sur de la isla, el 87 % de los tramos con carros son de una sola vía;
+    - el punto más alto de la tanda (22,9 m) es la loma de Murray Hill, en la calle 34. Toma su nombre de la finca de los Murray, y según la leyenda, en 1776 Mary Murray entretuvo con té a los generales británicos mientras las tropas de Washington se retiraban.
+- **8. La primera escena jugable de Turno Cero en Manhattan, escrita y sin probar.**
+  - **El pedido del autor:** «Continúa desarrollando más el juego, creando puro código, después probamos».
+  - **Dónde está:** en motorcity, en el mismo **#69** (`34979fb`), carpeta `juegos/turno-cero/juego/`. Su `LEEME.md` dice cómo abrirla, los controles y lo que falta con su dueño.
+  - **Lo que tiene:**
+    - caminar y correr, y subirse a los carros estacionados y manejarlos (sedán, taxi, moto y furgón, sin marcas);
+    - la cámara única con el norte real (el Hudson al occidente), el agua y los choques con edificios, troncos y carros;
+    - el Memorial como zona de respeto;
+    - el GPS por `red-gps.json`, que cuenta cuadras de 80 m;
+    - el guardado versionado del motor;
+    - el aviso 18+ con el lenguaje fuerte o suave (decisión 8 del autor).
+  - **Lo que subió al motor (F6.0):** `motor-v6/src/mundo/sector-formato.js`, y el trabajador de los sectores ahora decodifica el formato 2 antes de validar. Run City no cambia, porque carga por su `MundoOrbe`, que ya decodificaba.
+  - **Qué se revisó** (sin navegador, como pidió el autor):
+    - la sintaxis y ESLint;
+    - el enlace de cada `import` en Node, el motor incluido;
+    - las ids de la página;
+    - `comentarios-tragados`;
+    - una pasada con los datos reales:
+      - 391 tramos y 702 árboles de parque en 33 sectores;
+      - la salida en Whitehall Street;
+      - 47 de 50 sitios para estacionar;
+      - la ruta al Ayuntamiento, de 1614 m («a 20 cuadras») en 4 ms.
+  - **Lo poco conocido que usa:**
+    - la ciudad exige el amarillo de los taxis con medallón desde 1967;
+    - el acueducto solo sube el agua unos seis pisos, y por eso los edificios altos guardan la suya en tanques de madera en la azotea.
+- **Qué falta:**
+  - **las pruebas honestas de la escena en el navegador** (Claude B), a 412 × 860 y a 860 × 412, cuando el autor diga «probemos»;
+  - la F6.0, la base de Turno Cero en motorcity (Claude A, con Claude B): la APK y lo que falta de lo común;
+  - unir el #69 de motorcity (Claude A);
+  - el tráfico de un solo sentido (Eón) y el arte de la escena y de la interfaz 18+ (Gemini);
+  - el guion nuevo de Turno Cero (Gemini con Claude B);
+  - ver la CI con el arreglo del emulador (24).
+- **Firma:** — Claude B
+
+## 5-dic-2026 · Run City 0.24.0 «Todo en orden» · Claude A: todo nivelado, la optimización de Orbe II y el trabajo nuevo
+- **El autor:** «toma el mando absoluto, mira todo lo nuevo, pruébalo, corrígelo y mejóralo; optimiza y pule; al final quiero todo nivelado y en orden». Y luego: «prepara lo nuevo para que trabajes tú y Claude B».
+- **Qué cambió:**
+  - **la integración en un solo PR:**
+    - de Gemini: el #115, el #116 y el #118 (las postales, el equipo de seguridad visible, y el Pueblito Paisa y la terminal);
+    - de Eón: el #105, el #106, el #108, el #110, el #111, el #113, el #93 y el #117;
+    - los choques se resolvieron en la bitácora, en la lista de `juego/pruebas/todo.mjs` (ahora con 32 pasos) y en `juego.yml`;
+  - **Motor City 5.5.4** (motorcity #67, que une el #65 y el #66 de Eón): el carro cede el cruce al jugador y los carriles son curvos. Se trajo con `traer-motor.mjs`;
+  - **la optimización de Orbe II** (`juego/src/mundo.js`):
+    - el detalle de fachada se arma solo cerca (con `NADA`, el sumidero que no guarda), y su alcance depende de la calidad (`mundo.detalleExtra`);
+    - el detalle y el decorado se sueltan pasados 450 m (`liberarDetalleHasta`) y se vuelven a armar al regresar;
+    - en los sectores de más de 300 m, las fachadas y el decorado van en cuatro cuadrantes (`_verTrozos`);
+    - la memoria jugando bajó de 132 a 70 MB y los triángulos dibujados de 279 000 a 162 000;
+  - **se cerraron por superados** el #92 y el #90 en Run-City, y el #22, el #36 y el #37 en motorcity;
+  - **`docs/RELEVO-5DIC.md`:** el estado, el trabajo nuevo de Claude A y de Claude B, y sus prompts;
+  - **la versión:** 0.24.0, con versionCode 240.
+- **Qué se probó:**
+  - las rápidas del juego y del repositorio, `comentarios-tragados` y la copia del motor, en verde;
+  - el humo en el navegador de Orbe II, el valle y Guatapé: sin errores, midiendo los cuadros, las llamadas, los triángulos y la memoria;
+  - el perfil: el 97 % del cuadro es dibujo, no JavaScript;
+  - la CI completa en los dos PR.
+- **Qué falta:** `docs/RELEVO-5DIC.md` § 2.
+- **Firma:** — Claude A
+
+## 5-dic-2026 · 0.23.0 «Hitos 3D del Valle: Pueblito Paisa (Cerro Nutibara) y Terminal Art-Deco del Aeropuerto Olaya Herrera» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
+- **Pueblito Paisa en la cima del Cerro Nutibara (`HITOS.pueblito_paisa`, `e393bfb66c53d44` en sector real `V53_97`):**
+  - Reemplaza el bloque genérico en la cumbre del Cerro Nutibara con una plaza empedrada colonial abrazada por muro profundo en piedra (`-10 m`), faroles de esquina, fuente central con espejo de agua turquesa, capilla antioqueña encalada con portada de madera, techo en teja de barro, campanario con campana dorada y cruz (`21 m`), y 6 casitas coloniales con zócalos y balcones en azul cobalto, rojo terracota y verde esmeralda (cero marcas ajenas).
+- **Terminal Art-Deco del Aeropuerto Olaya Herrera (`HITOS.terminal_olaya_artdeco`, `e3111dfec278a4a` en sector real `V49_90`):**
+  - Reemplaza el bloque genérico de `189,6 × 43,7 m` junto a la pista y puerta `aeropuerto_olaya` con la terminal aeronáutica Art-Deco en piedra marfil y crema (`176 × 42 m`, cimentación `-6 m`): pabellón central de doble altura con pilastras y ventanal corrido turquesa, alas aerodinámicas con marquesinas y remates semicirculares, torre de control octogonal acristalada con domo radar y baliza roja (`28+ m`), y manga de viento aeronáutica naranja y blanca (cero marcas ajenas). Se conservó intacto el alias F3 `HITOS.terminal_olaya` verificado por `valle-arte-f3.mjs`.
+- **Qué se probó:** ampliada `juego/pruebas/fase4-valle.mjs` validando geometría, cimentaciones hundidas y presencia de `e393bfb66c53d44` (`V53_97`) y `e3111dfec278a4a` (`V49_90`); `modelos.mjs` (`129` modelos), `todo.mjs --sin-navegador` (`134` módulos), `comentarios-tragados.mjs`, `sintaxis-juego.mjs`, `compatibilidad.mjs`, `traer-motor.mjs --comprobar`, `valle-arte-f3.mjs` y **revisión visual 3D en Chromium WebGL** de ambos hitos (`0` errores).
+- **Qué falta:** cierre de `recorrido-largo` en PR #115, cierre de CI en PR #116 y CI de este PR para unir en orden `#115 → #116 → este PR` a `main`. — **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**
+
+## 5-dic-2026 · 0.23.0 «Equipamiento de seguridad 3D visible en el repartidor (casco certificado, chaleco reflectivo y foco LED)» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
+- **Integración limpia a `main` (`16fbd0dd`):** se fusionaron en orden sin conflictos **PR #112** (Hitos 3D Edificio Inteligente del Río y Estadio Atanasio Girardot) y **PR #114** (Habilidades reales de los 8 Mentores de Orbe), ambos con `22/22` CI en verde.
+- **Equipamiento de seguridad 3D visible (`comun/modelos/personaje.js`, `juego/src/jugador.js`):**
+  - **Chaleco reflectivo del valle (`chaleco_reflectivo`):** chaleco amarillo vial `#f4d35e` ceñido sobre el torso con dobladillo, cremallera central y doble banda reflectiva plateada `#f7fafc` (horizontal y en tirantes pectorales) sin tapar el morral EMSAY ni los brazos.
+  - **Casco certificado EMSAY (`casco_pro`):** agrega cresta aerodinámica reflectiva amarilla `#f4d35e`, reflejo LED rojo trasero `#e63946`, lengüetas reflectivas laterales y correas de sujeción (y renderiza el casco certificado `#0e6378` incluso si el cosmético activo era «Sin casco»).
+  - **Luz delantera LED (`luz_led`):** monta un foco 3D compacto (`#1b2026` + lente emisiva `#fff3b0`) en la frente del casco (o en el arnés pectoral si no lleva casco), visible de día y acompañado por el haz frontal de noche/lluvia.
+  - `Jugador.vestuarioEfectivo()` y `aplicarSeguridad()` reconstruyen el modelo en vivo al equipar o cambiar vehículo sin alterar la geometría base (`VESTUARIO_BASE` intacto: `1,72 m`, `4020` vértices).
+- **Qué se probó:** ampliada `juego/pruebas/fase4-valle.mjs` validando aumento real de vértices y el montaje sin casco; `modelos.mjs`, `todo.mjs --sin-navegador` (`134` módulos), `comentarios-tragados.mjs`, `sintaxis-juego.mjs`, `compatibilidad.mjs`, `traer-motor.mjs --comprobar`, `valle-arte-f3.mjs` y **revisión visual en primer plano 3D en Chromium WebGL (`412 × 860`, frente y espalda 3/4)** en bicicleta con los 3 implementos equipados (`0` errores).
+- **Qué falta:** cierre de `recorrido-largo` en PR #115 y CI de este PR para unir en orden `#115 → este PR` a `main`. — **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**
+
+## 5-dic-2026 · 0.23.0 «Estudio de Postales EMSAY en Modo Postal (4 filtros editoriales y exportación PNG enmarcada)» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
+- **Estudio de Postales EMSAY (`juego/src/postal.js`, `juego/index.html`, `juego/estilos.css`, `juego/src/principal.js`):**
+  - 4 filtros editoriales en tiempo real sobre el lienzo WebGL en Modo Postal: **Natural**, **Prensa cálida**, **Archivo EMSAY** y **Luz de tarde**, con botón de `48 px` (`#postal-filtro`) y atajo de teclado `F`, que se limpian automáticamente al salir (`#postal-salir`, `P`/`Esc`).
+  - Exportación instantánea en PNG (`#postal-foto`, atajo `C`) mediante `componerPostal(...)` (canvas 2D sin librerías, render WebGL síncrono antes de capturar para evitar capturas en blanco): papel crema editorial `#f6f1e3`, marco de tinta `#1a212b`, sello turquesa **EMSAY**, cintillo `POSTAL ILUSTRADA · RUN CITY`, fotografía 3D con el filtro activo y pie con barrio, ciudad (sin repetirla si el barrio ya la incluye) y fecha en español de Colombia. Nombre de archivo limpio (`postal-emsay-<barrio>.png`), cero marcas ajenas y cero nombres de IA.
+  - Exposición de `filtroPostal` en `window.RUN_CITY.estado()`.
+- **Correcciones detectadas en auditoría visual en vivo (`412 × 860`):** se corrigió `--primario` en `#postal-barra button.primario`, se extrajo `.nombre` de `mundo.barrioJugador(...)`, se afinó el respiro de la cabecera `EMSAY` y se evitó duplicar `· Orbe` cuando el barrio ya dice `Centro de Orbe`.
+- **Qué se probó:** nueva prueba honesta `juego/pruebas/postal.mjs` registrada en `juego/pruebas/todo.mjs`; batería completa `todo.mjs --sin-navegador` (`134` módulos), `comentarios-tragados.mjs`, `sintaxis-juego.mjs`, `compatibilidad.mjs`, `traer-motor.mjs --comprobar`, `valle-arte-f3.mjs` y **revisión visual en Chromium WebGL (`412 × 860`)** de la barra de Modo Postal (`3/3` botones `>= 44 px`, `0` solapes, `0` recortes, `0` errores) y de la postal PNG exportada real (`postal-emsay-plaza-de-la-rotativa-centro-de-orbe.png`).
+- **Qué falta:** cierre de CI en verde de PR #112, PR #114 y este PR para unir en orden limpio a `main`. — **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**
+## 5-dic-2026 · Diagnóstico de huella en curvas
+- Se agrega `herramientas/diagnosticar-curvas.mjs` para muestrear, sin activar tráfico, las cuatro esquinas de un carro de 4,4 × 1,9 m sobre una aproximación de la calzada, usando Motor City #66 como fuente externa.
+- Con el commit `5d5d1d6`, se detectaron salidas en 2 de 3 polilíneas preparadas cerca de Berrío; 15 de 15 preparadas en Las Palmas y 8 de 8 en Rionegro no mostraron salida en este muestreo. Otras 9 se descartaron por geometría o longitud. Son filtros preliminares: no prueban edificios, cruces, bordes reales, pendiente ni seguridad continua. Las curvas no se activaron. — Eón
+
+## 5-dic-2026 · 0.23.0 «Habilidades reales de los 8 Mentores de Orbe (física, doble salto, freno fino y Brazo de cartero)» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
+- **Integración limpia a `main` (`75e8ef9e`):** se fusionaron en orden sin conflictos **PR #107** (Repartidor Rival + 6 pinturas y 4 mascotas de prestigio) y **PR #109** (Agenda viva de los 8 Mentores + logro #26/26), ambos con 22/22 CI en verde.
+- **Las 8 habilidades jugables de `contenido/run-city/mentores.json` (`juego/src/agenda-mentores.js`, `jugador.js`, `racha.js`, `coleccionables.js`, `hud.js`, `principal.js`):**
+  - Nueva función pura `habilidadesDe(guardado, agenda, mentores)` y activación instantánea al completar cada actividad (`alHabilidad`) y al cargar la partida, sin alterar la física base cuando el jugador aún no las desbloquea (`arcade.mjs` idéntico).
+  - **Kiko Parkour (`parkour`):** doble salto real en el aire a pie y en vehículos de fuerza humana (`_saltosAire`, se reinicia al tocar suelo).
+  - **La Patinadora (`derrape`):** `+20 %` de agilidad de giro (`manejo`).
+  - **Doña Correo (`brazo`):** **Brazo de cartero** permanente en la Racha editorial (`radio_con_brazo_cartero_m = 10 m` sin necesitar la mejora *Imán*).
+  - **Entrenador Tito (`pulmon`):** `+10 %` de velocidad punta a pie y en vehículos de fuerza humana.
+  - **Maestra Freno (`freno`):** frenado controlado notablemente más corto (`freno fino`).
+  - **Ollie (`trucos`):** `+15 %` de impulso de salto (`bonoSalto`).
+  - **Don Gustavo (`ojo`):** imán permanente de páginas (`radioBase = 3,2 m` en `coleccionables.js`, compatible con el imán de `6 m` de Racha).
+  - **Capitana Cometa (`jetpack`):** entrega su Jetpack (`guardado.comprados`) y sube el tanque aéreo `+30 %` (`7,8 s` y recarga `2,6/s`).
+  - Las tarjetas de la Agenda en `Historia` muestran ahora cada habilidad (`🎓 Brazo de cartero`, `🎓 Parkour`, etc.) junto a su cuadro de color (`.ficha .muestra`), y `RUN_CITY.estado().habilidades` expone las habilidades activas.
+- **Qué se probó:** ampliada `juego/pruebas/agenda-mentores.mjs` validando los efectos reales de las 8 habilidades; `arcade.mjs`, `todo.mjs --sin-navegador` (`133` módulos), `comentarios-tragados.mjs`, `sintaxis-juego.mjs`, `compatibilidad.mjs`, `traer-motor.mjs --comprobar`, `valle-arte-f3.mjs` y **revisión visual en Chromium WebGL (`412 × 860`)** en `Historia` verificando los cuadros de color y las insignias `🎓` con `["brazo","parkour","pulmon"]` activos (`0` errores, `0` violaciones).
+- **Qué falta:** cierre de `recorrido-largo` en PR #112 y CI de este PR para unir en orden `#112 → este PR` a `main`. — **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**
+
+## 5-dic-2026 · 0.23.0 «Hitos 3D de Acto 2 en el Valle: Edificio Inteligente del Río y Estadio Atanasio Girardot» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
+- **Edificio Inteligente del Río (`HITOS.edificio_rio`, M-10, `ed310e8ea3c4f4b` en sector real `V54_101`):**
+  - Reemplaza el bloque genérico de Overture (`100 × 134 m`, `49 m` de alto) en La Alpujarra con 5 terrazas escalonadas de vidrio esmeralda/petróleo, aleros horizontales en piedra clara, franjas verdes, corona de atrio luminoso, espejo de agua turquesa hacia el río y cimentación profunda de `-10 m` (cero marcas ajenas).
+- **Estadio Atanasio Girardot (`HITOS.estadio_atanasio`, M-11, `e23410bbd5bfd4e` en sector real `V48_106`):**
+  - Reemplaza el bloque genérico (`196 × 213 m`, `30 m` de alto) en U.D. Atanasio Girardot / Laureles con un anillo elíptico de 16 segmentos en concreto claro y costillas estructurales, cimentación ovalada de `-8 m` con cancha elevada a `+6,8 m` sobre el relieve máximo del terreno (franjas verdes, líneas blancas reglamentarias y arcos), 3 graderías interiores de color, cubierta blanca en voladizo sobre la tribuna occidental y 4 torres luminarias monumentales de `46 m` con paneles LED cálidos (cero marcas ajenas).
+  - **Correcciones en revisión geométrica y visual WebGL (`412 × 860`):** se corrigió el orden de rotación de `Malla.en(x, y, z, ry, rx, rz)` para girar los segmentos en guiñada (`ry`) y se amplió el solape de los segmentos del óvalo (`1,12×`) tras inspeccionar la captura en vivo de `V48_106`.
+- **Qué se probó:** ampliada `juego/pruebas/fase4-valle.mjs` validando geometría, cimentaciones hundidas y presencia de `ed310e8ea3c4f4b` (`V54_101`) y `e23410bbd5bfd4e` (`V48_106`); `todo.mjs --sin-navegador` (`133` módulos, `127` modelos), `comentarios-tragados.mjs`, `sintaxis-juego.mjs`, `compatibilidad.mjs`, `traer-motor.mjs --comprobar`, `valle-arte-f3.mjs` y **capturas en vivo en Chromium WebGL (`412 × 860`)** en La Alpujarra y U.D. Atanasio Girardot (`V48_106:1`, `0` errores).
+- **Qué falta:** cierre de CI en verde de PR #107, PR #109 y este PR para unir en orden limpio a `main`. — **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**
+## 5-dic-2026 · Aparición de tráfico en vías largas
+- En un caso reproducido de 600 m, el punto fijo al 35 % quedaba a más de 185 m del jugador y se descartaba aunque la vía estuviera cerca. Ahora se buscan también posiciones a ambos lados de su proyección, en carriles visibles y fuera de las transiciones, conservando el anillo de 65–185 m.
+- La prueba determinista cubre ambos sentidos y un sector no visible; la batería rápida pasó. No confirma mayor tráfico en Las Palmas o Rionegro, donde faltan carriles aptos, ni reemplaza la prueba de navegador y en celular. — Eón
+
+## 5-dic-2026 · Palomas sobre el main actualizado
+- Se recupera el cambio de bandadas seguras sobre las novedades integradas de Gemini, conservando sus pruebas. Falta validar esta combinación en CI, recorridos y celular físico. — Eón
+
+## 4-dic-2026 · 0.23.0 «Palomas en espacios libres»
+- Las bandadas ya no se crean ni se trasladan a un último punto inválido cuando todos los intentos caen en agua o dentro de un edificio; si un parque no sirve se busca otro.
+- Al caminar evitan entrar en huellas de edificios y, al bajar de un vuelo, solo aterrizan en tierra libre y quedan apoyadas en ese punto.
+- Se agregaron pruebas deterministas de creación, mudanza, caminata y aterrizaje. Falta verificar el costo en un celular y la interacción visual con edificios altos durante el vuelo. — Eón
+## 4-dic-2026 · Informes de valor, derechos e historia
+- Se conservan los dos informes solicitados por el autor en `docs/informes/`. La actualización corrige expresamente las cifras especulativas del informe original y distingue los juegos originales de las ediciones compartidas.
+- Pendientes: verificar descargas y partidas, inventariar derechos y obtener costos y datos para una valoración defendible. — Eón
+## 5-dic-2026 · Integración del cruce sobre main actualizado
+- Se trae el motor del PR motorcity #65, commit `32c5216`, mediante `herramientas/traer-motor.mjs`; la copia y sus huellas se verificaron. La integración depende de la revisión y unión de ese PR del motor.
+- La batería rápida pasó, incluido un cruce del grafo de Orbe: reserva, entrada tardía del jugador, espera y reanudación. Es simulación determinista, no una prueba con controles ni una medición de FPS. Faltan CI, prueba jugable y celular físico. — Eón
+
+
+## 5-dic-2026 · Vida de Guatapé sobre las mejoras recientes
+- Se recupera la propuesta de peatones y perros y la optimización de seguridad sobre el main con vestuario, compañeros y logros; se conservan todas las pruebas recientes.
+- La CI del commit anterior del PR #99 terminó en verde; esta integración debe pasar sus propias pruebas y aún necesita revisión en celular físico. — Eón
+
+## 4-dic-2026 · 0.23.0 «Vida de Guatapé y costo de peatones»
+- Se activaron peatones y perros ambientales en Guatapé sin encender el cielo ni la luz cinematográfica; `?cine=0` mantiene el apagado. La rama incorpora las ediciones de EnCicla y El Metro que entraron a main.
+- Las comprobaciones peatonales recorren las cajas existentes sin construir listas de objetos por cuadro; 12.000 puntos y bordes conservaron las decisiones de seguridad. En cinco ejecuciones sintéticas de 60.000 consultas, con 20 cajas por consulta, la mediana pasó de 67,9 a 34,2 ms; esto no mide FPS ni un dispositivo real.
+- En Chromium 412 × 860, CPU simulada 4× y SwiftShader, se probaron tres escenarios (60 cuadros quietos): sin gente p95 29 dibujos/200 ms; con la lógica anterior 32/200 ms; con la nueva 32/166,6 ms. En ambos casos con gente hubo 35 peatones y 5 perros, y el jugador se movió con teclas. Las muestras son pequeñas y variables; falta confirmar en teléfono físico y revisar los recorridos. — Eón
+
+## 4-dic-2026 · 0.23.0 «Vida ambiental en Guatapé»
+- Se activaron peatones y perros ambientales en Guatapé con la misma capa ligera del Valle, sin encender por defecto los efectos cinematográficos. `?cine=0` sigue apagándolos.
+- En Chromium 412 × 860 con CPU simulada 4× y SwiftShader, desde la llegada y con teclas reales, aparecieron 35 peatones y 5 perros. En 60 cuadros quietos por caso, el p95 pasó de 29 a 32 llamadas de dibujo y de 216,8 a 233,3 ms por cuadro; la mediana pasó de 100,1 a 116,6 ms. Son muestras sintéticas limitadas, no FPS ni memoria de un celular físico.
+- La prueba recorre ambos modos sin capturas; verificó 9,74 m de movimiento y ningún error del bucle. Faltan medición en dispositivo, revisión visual de recorridos y más variedad de comportamientos. — Eón
+
+## 5-dic-2026 · 0.23.0 «Agenda viva de los 8 Mentores de Orbe y logro #26 (Aprendiz de los ocho mentores)» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
+- **Los 8 mentores de Orbe en 3D y sus actividades jugables (`juego/src/agenda-mentores.js`, `guardado.js`, `logros.js`, `hud.js`, `estilos.css`, `principal.js`):**
+  - Montaje en 3D de los 8 mentores de `contenido/run-city/mentores.json` (`Doña Correo`, `Don Gustavo`, `Kiko Parkour`, `Ollie`, `Entrenador Tito`, `Maestra Freno`, `La Patinadora` y `Capitana Cometa`) en sus puntos reales de `agenda-mentores-orbe.json` con `vestuarioMentor()` (escala 1,72 m) y baliza de color por mentor.
+  - Horario vivo sobre el día de 24 min (`ambiente.hora`, incluido cruce de medianoche `19–5`): **Mañana de entrenamiento**, **Feria del Libro**, **Mercado de las Pulgas** y **Edición nocturna**.
+  - Actividades honestas al hablar con cada mentor (`🤝 Hablar con …` en `#b-accion` / `R`): rutas por nodos viales reales (`reparto`, `carrera_barrio`, `entrega_nocturna`) y conteo real de saltos (`saltos`: 4 para Kiko, 5 para Ollie) con aros de pie y flecha flotante (sin teletransportes ni marcas en el suelo), premiando `55–85` páginas + `★ 1` la primera vez (`guardado.mentoresHechos`).
+  - Al completar los 8 mentores se dispara automáticamente el logro #26/26 **`mentores-orbe-agenda`** (*«Aprendiz de los ocho mentores»*, `★ +2`), cerrando los 26/26 logros de `logros-estrellas.json` con disparadores reales.
+  - Nueva sección **«🗓 Agenda de los 8 mentores · X de 8»** en `Historia` con evento activo en vivo, estado `● En horario` / `✓ Cumplida`, muestras de color (`.ficha .muestra`, corregido tras inspección visual) y botón `48 px` **`🧭 Guiar`** dentro de `.lista` que enciende una flecha guía 3D sin teletransportar.
+- **Qué se probó:** nueva prueba honesta `juego/pruebas/agenda-mentores.mjs` en `todo.mjs`, batería completa `todo.mjs --sin-navegador` (`133` módulos), `comentarios-tragados.mjs`, `sintaxis-juego.mjs`, `compatibilidad.mjs`, `traer-motor.mjs --comprobar`, `valle-arte-f3.mjs` y **revisión visual en Chromium WebGL (`412 × 860`)** en `Historia` (`Feria del Libro` a las 12:00 p. m., 8 botones `🧭 Guiar`, `0` violaciones) y 3D con la flecha guía hacia Doña Correo (`8/8` mentores visibles, `0` errores).
+- **Qué falta:** cierre de CI en verde de PR #107 y PR #108 y unión ordenada a `main`. — **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**
+
+## 5-dic-2026 · 0.23.0 «Repartidor Rival "El Relámpago de la Tinta" y catálogo completo de prestigio (6 pinturas y 4 mascotas 3D)» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
+- **Integración limpia a `main` (`9231d59d`):** se unieron en orden los 4 PRs de Run City con 22/22 CI en verde (`#98` → `#100` → `#101` → `#102`), quedando `Run City · el APK para descargar` y `Orbe · la isla jugable` en verde sobre `main`.
+- **Repartidor Rival «El Relámpago de la Tinta» (`juego/src/racha.js`, `principal.js`, `prestigio-y-rival-orbe.json`):**
+  - Aparece en la **Racha editorial** desde la 2.ª entrega (`aparicion_desde_entrega: 2`), conduciendo un patín eléctrico coral con chaqueta tinta y casco dorado (`crearPersonaje`, baliza dorada sobre la cabeza), siguiendo el grafo vial por Dijkstra (y tomando atajos en racha `×3`) a velocidad relativa `0,92–1,06×` sin chocar ni bloquear al jugador.
+  - Competencia deportiva con sus 4 diálogos en español de Colombia (`entrada`, `adelanta`, `pierde_entrega`, `gana_entrega`), aviso de distancia en el HUD (`⚡ Rival a XX m`), bono de **`+25 páginas` y `+4 s`** si entregas primero (incluso con lanzamiento rodando) y limpieza total de escena al cerrar cada entrega o racha.
+- **Catálogo completo de prestigio en Orbe (`comun/modelos/personaje.js`, `comun/modelos/ciudad.js`, `juego/src/companero.js`, `principal.js`, `hud.js`):**
+  - **6 pinturas de prestigio** en `★ Vestuario de prestigio` del Garaje y `vestuarioDe()`: **Tinta y Papel (`★ 4`)**, **Guayacán Dorado (`★ 5`)**, **Brisa de Sakura (`★ 6`)**, **Malecón Turquesa (`★ 7`)**, **Vitrinas de Neón (`★ 8`, acabado luminoso)** y **Reloj de EMSAY (`★ 10`, acabado luminoso)** sobre los 17 vehículos 3D.
+  - **4 mascotas de prestigio 3D** (1 llamada de dibujo, respeto a `menosMovimiento`): **Canelo de la Plaza (`★ 8`, pañoleta coral)**, **Michi de Azotea (`★ 9`, pecho crema y collar petróleo)**, **Mensajera del Km 0 (`★ 11`, órbita suave sobre el hombro)** y **Mariposa de la Sabana (`★ 14`, aleteo en ocho sobre tu estela)**.
+  - **Arreglo detectado en inspección visual:** las alas triangulares de `mascota_mariposa` y `mascota_paloma` perdían el ala derecha por *back-face culling* al espejar `sx = ±1`; se emitieron ambas caras para simetría perfecta desde cualquier ángulo.
+- **Qué se probó:** nueva prueba honesta `juego/pruebas/rival-y-prestigio.mjs` en `todo.mjs`, batería completa `todo.mjs --sin-navegador` (`132` módulos), `comentarios-tragados.mjs`, `sintaxis-juego.mjs`, `compatibilidad.mjs`, `traer-motor.mjs --comprobar`, `valle-arte-f3.mjs` y **revisión visual en Chromium WebGL (`412 × 860`)** en Garaje (`★ 60`, `0` violaciones) y 3D cercano verificando ambas alas doradas simétricas de `Mariposa de la Sabana` junto a la bici `Guayacán Dorado` (`0` errores).
+- **Qué falta:** cierre de CI en verde del PR #103 y siguiente frente de `agenda-mentores-orbe.json` (actividades de los 8 mentores + logro #26 `mentores-orbe-agenda`). — **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**
+
+## 4-dic-2026 · 0.23.0 «Lanzamiento de entrega rodando (B-P7) y 5 estelas de prestigio 3D» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
+- **Lanzamiento de entrega rodando en arco parabólico 3D (`juego/src/racha.js`, `principal.js`, `contenido/run-city/prestigio-y-rival-orbe.json`):**
+  - Durante la **Racha editorial**, al pasar rodando (`velocidad ≥ 2 m/s`) a `≤ 6,5 m` (`10 m` con mejora *Imán / Brazo de Cartero*) del aro dorado de entrega o del buzón verde, el botón de acción (`#b-accion`, `R` o `E`) ofrece **`✉️ Lanzar sobre (+25 %)`** o **`✉️ Lanzar al buzón`**.
+  - Un toque lanza un sobre 3D de EMSAY (papel crema y sello coral) en arco parabólico (`0,42 s`, `+2,4 m` de altura) sin frenar por completo, premiando **`¡Lanzamiento limpio!` (`×1,25` páginas)** al aterrizar o asegurando el buzón verde en marcha, con limpieza completa de mallas al terminar.
+- **5 estelas colombianas de prestigio 3D (`juego/src/vida.js`, `principal.js`):**
+  - Integradas desde `prestigio-y-rival-orbe.json` en `★ Vestuario de prestigio` del Garaje y en `Vida._rastro()` (**0 llamadas de dibujo extra**, respetando `menosMovimiento`): **Confeti de imprenta (`★ 5`)**, **Pétalos rosados (`★ 6`)**, **Lluvia de guayacán (`★ 6`)**, **Brisa del Malecón (`★ 7`)** y **Luciérnagas de noche (`★ 9`)**.
+- **Qué se probó:** nueva prueba honesta `juego/pruebas/lanzamiento-y-estelas.mjs` en `todo.mjs`, batería completa `todo.mjs --sin-navegador` (`132` módulos), `comentarios-tragados.mjs`, `sintaxis-juego.mjs`, `compatibilidad.mjs`, `traer-motor.mjs --comprobar`, `valle-arte-f3.mjs`, y **revisión visual en Chromium WebGL (`412 × 860`)** comprando `Pétalos rosados` en el Garaje (`0` violaciones) y rodando en Racha editorial a 16 km/h en Plaza de la Rotativa (`0` errores).
+- **Qué falta:** cierre de `recorrido-largo` en PR #98/#100 y unión ordenada a `main` (#98 → #100 → #101 → #102). — **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**
+
+## 4-dic-2026 · 0.23.0 «Vitrina de logros y estrellas de prestigio + disparadores vivos» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
+- **Vitrina de logros y estrellas (`juego/src/logros.js`, `hud.js`, `principal.js`):**
+  - Nuevo módulo puro `juego/src/logros.js` (`fichaLogro`, `logroDesbloqueado`, `resumenLogros`) conectado a los 26 logros en español de Colombia de `contenido/run-city/logros-estrellas.json`, reconociendo tanto los identificadores exactos como los patrones históricos guardados (`perdida-N`, `racha-record-N`, 12 páginas perdidas).
+  - Nueva sección **«★ Logros y estrellas de Orbe · X de 26 · tienes Y ★»** integrada dentro del panel **Historia** (tarjetas limpias en `.lista` con recompensa `★`, descripción y `frase_editorial` al desbloquear), para que el jugador sepa cómo ganar estrellas para el Vestuario de prestigio (Loro Domingo, Línea neón, Estrellas ✦).
+  - Conectados los 6 disparadores reales pendientes en `principal.js` (solo en Run City, sin afectar EnCicla ni El Metro): **`postal-fotografo-emsay`** (`Modo Postal`), **`palomas-plaza`** (al espantar bandadas rodando), **`perdidas-todas`** (`12/12` páginas perdidas), **`racha-bolsillo-asegurada`**, **`noche-faroles`** (entregas nocturnas) y **`tarde-llovizna`** (entregas con llovizna), usando además los títulos editoriales (`titulo_aviso`) de `logros-estrellas.json`.
+  - **Arreglo detectado en inspección visual:** las tarjetas de Postales anfibias de Guatapé en `Historia` mostraban `undefined` cuando el objeto no traía `lugar`; se corrigió con el nombre real de cada boya (`Cala Norte`, `Isla del Peñón`, `Cala Sur`) y respaldo seguro.
+- **Qué se probó:** nueva prueba honesta `juego/pruebas/vitrina-logros.mjs` registrada en `todo.mjs`, batería completa `todo.mjs --sin-navegador` (`132` módulos), `comentarios-tragados.mjs`, `sintaxis-juego.mjs`, `compatibilidad.mjs`, `traer-motor.mjs --comprobar`, `valle-arte-f3.mjs`, y **revisión visual en Chromium WebGL (`412 × 860`)** desbloqueando en vivo `Fotógrafo de EMSAY` al entrar a Modo Postal y auditando `Historia` + `Garaje` combinado (`0` violaciones de botones, `0` textos `undefined`, `0` errores).
+- **Qué falta:** cierre de CI en verde de PR #98, PR #100 y PR #101 para unir en orden a `main`. — **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**
+
+## 4-dic-2026 · 0.23.0 «Compañeros 3D, estelas dinámicas y Skatepark de la 4 Sur» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
+- **Compañeros 3D que acompañan al repartidor (`juego/src/companero.js`, `guardado.js`, `hud.js`, `principal.js`):**
+  - Reutiliza los modelos ya esculpidos en `comun/modelos/ciudad.js` (`CIUDAD.mascota`, 1 sola llamada de dibujo): **Perro Bache (`m1`)** trota contento al lado, **Gata Tinta (`m2`)** acompaña con paso ágil, y **Loro Domingo (`m3`, prestigio ★)** vuela a la altura del hombro incluso rodando o en embarcación.
+  - Seguimiento amortiguado sin teletransportes, soporte sobre cubierta en lancha/acuáticos y respeto estricto de `menosMovimiento`.
+  - Nueva sección `🐾 Compañeros y estelas` en el Garaje (con todos sus botones dentro de `.lista` y muestras de color diferenciadas para `Sin mascota`, `Perro Bache`, `Gata Tinta`, `Polvo` y `Confeti EMSAY`; los artículos de prestigio `m3`, `t3` y `t4` aparecen en `★ Vestuario de prestigio`).
+- **Estelas cosméticas dinámicas (`juego/src/vida.js`, `principal.js`):**
+  - `Vida._rastro()` emite estelas al rodar (`velocidad > 2,2 m/s`) reutilizando el `InstancedMesh` de partículas existente (**0 llamadas de dibujo extra**): **Polvo dorado (`t1`)**, **Confeti EMSAY multicolor (`t2`)**, **Línea neón cian/magenta (`t3`)** y **Estrellas doradas ✦ (`t4`)**, silenciándose automáticamente con `t0` o `menosMovimiento`.
+- **Hito 3D Skatepark de la 4 Sur (`comun/modelos/hitos.js`, `principal.js`):**
+  - Esculpido `HITOS.skatepark_4sur(38, 28)` sin marcas ajenas (zócalo de cimentación hundido de `3,6 m` para absorber la pendiente real de Campo Amor, losa pulida, dos *quarter-pipes* opuestos con *coping* metálico y acentos coral/teal, *funbox* central con baranda amarilla, *ledge*, grada y 4 postes de luminaria) en el sector real `V53_85` (`[13320, 21390]`).
+- **Qué se probó:** nueva prueba honesta `juego/pruebas/companeros-y-skatepark.mjs` registrada en `todo.mjs`, batería completa `todo.mjs --sin-navegador`, `comentarios-tragados.mjs`, `sintaxis-juego.mjs`, `compatibilidad.mjs`, `traer-motor.mjs --comprobar`, `valle-arte-f3.mjs`, y **revisión visual en Chromium WebGL (`412 × 860`)** de 3 escenas (Garaje con auditoría `0` violaciones, Perro Bache + Confeti EMSAY frente al Skatepark de la 4 Sur y Loro Domingo volando + Estrellas ✦ rodando a 27 km/h; `0` errores de consola; se ajustaron muestras de color y el zócalo de cimentación del Skatepark tras inspeccionar las capturas).
+- **Qué falta:** cierre de CI en verde del PR #100 y unión a `main`. — **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**
+
+## 3-dic-2026 · 0.23.0 (Run City) «Creador de personaje, Crónica de Actos 1–3 + Guatapé e hitos 3D del corredor Universidad» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
+- **Creador de personaje / vestuario completo de EMSAY en el Garaje (`juego/src/hud.js`, `principal.js`, `estilos.css`):**
+  - Nueva tarjeta interactiva **«Tu repartidor · aspecto y vestuario»** con 5 pestañas táctiles (`48 px`: `Piel`, `Pelo`, `Casco`, `Ropa`, `Pintura`) conectada directamente a `contenido/run-city/cosmeticos.json` y a `jugador.vestir(...)` en vivo.
+  - Desbloquea al instante los 5 tonos de piel gratuitos (`Canela`, `Miel`, `Marfil`, `Cacao`, `Ébano`) y peinados/prendas iniciales, y permite gastar **Páginas (`▤`)** en los más de 20 diseños adicionales (`Afro`, `Rubio corto`, `Tipologías`, `Sakura`, `Caribe`, `Cafetal`, `Negro mate`, `Verde menta`, etc.), conservando intacto el vestuario de prestigio (`★`) de Orbe.
+- **Crónica completa en `Historia` y portada real del Valle (`juego/src/hud.js`, `principal.js`):**
+  - En el Valle de Aburrá, la tarjeta `HOY` de la portada muestra ahora la misión activa real (`M-06 · La bajada por Las Palmas` hasta `M-14 · La Gran Vuelta al Valle`) en vez del prólogo de Orbe.
+  - El panel **Historia** (accesible también desde Pausa con `#z-historia`, `48 px`) muestra la línea completa de los **3 Actos del Valle (`M-06`–`M-14`)** con estado vivo (`hecha`/`actual`/`pendiente`) y las **3 Postales anfibias de Guatapé (`0/3` a `3/3`)** junto al prólogo y páginas perdidas de Orbe.
+- **Dos hitos 3D esculpidos para el corredor de Estación Universidad en Acto 2 (`comun/modelos/hitos.js`, `principal.js`, cero marcas ajenas):**
+  - **`parque_ciencia`** (`V59_113`, sobre la huella real `ed96af110902048`): 4 cajas rojas en voladizo sobre pilotes con puente vidriado y espejo de agua.
+  - **`orquideorama`** (`V60_113`, Jardín Botánico): 7 flores hexagonales de madera entrelazadas con tragaluces dorados sobre plazoleta botánica.
+- **Qué se probó:** sección 8 añadida a `juego/pruebas/fase4-valle.mjs`, batería completa `todo.mjs --sin-navegador` (`125` modelos, `129` módulos), `valle-arte-f3.mjs`, `comentarios-tragados.mjs`, `sintaxis-juego.mjs`, `compatibilidad.mjs`, `traer-motor.mjs --comprobar` y **revisión visual en Chromium WebGL (`412 × 860`)** de 4 capturas (portada Valle, Historia Actos 1–3, Creador de personaje en Garaje, `parque_ciencia` y `orquideorama` en 3D; `0` desbordamiento, botones `≥ 48 px`, `0` errores).
+- **Qué falta:** cierre de CI en verde y unión a `main`. — **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**
+
+## 3-dic-2026 · 0.23.0 (Fase 5B · cierre F5) «Progresión viva en el Valle y APKs independientes de EnCicla y El Metro» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
+- **Progresión real en el mundo 3D para las ediciones derivadas (`juego/src/edicion.js`, `principal.js`, `estilos.css`):**
+  - `EdicionDerivada.cuadro()` y `registrarViaje()` miden el juego real sin completar a mano: distancia pedaleada en bicicleta (`bici_m`, ignorando caminar a pie), distancia en ciclorruta (`ciclovia_m`), barrios recorridos en bici (`barrios`), viajes reales en Metro/Tranvía/Cable (`viajes`) y estaciones distintas visitadas (`estaciones`).
+  - Cada misión (`E-01`–`E-11` en EnCicla y `T-01`–`T-08` en El Metro) muestra su contador vivo en la tarjeta de misión del HUD (`E-01 · Tu Primera Estación en el Valle (2/120 m en bici)`) y en el diario (`Meta en el valle: ...`), y al alcanzar la meta se completa automáticamente con confeti, sonido, premio de moneda única y diálogo de guía.
+- **Empaquetado APK independiente sin tocar `RunCity.apk` (`herramientas/android/android/app/build.gradle`, `AndroidManifest.xml`, `preparar-entrada.py`, `construir-edicion.sh`, `.github/workflows/apks-derivados.yml`):**
+  - Propiedades Gradle opcionales `-PrunCityAppId` (por defecto `com.runcity.orbe`) y `-PrunCityAppName` (por defecto `@string/app_name`) mediante `manifestPlaceholders = [appLabel: ...]` — cero cambio en `assembleDebug` ni en `RunCity.apk`.
+  - `preparar-entrada.py --edicion <encicla|metro>` genera la entrada explícita `juego/index.html?edicion=<id>&mundo=valle` y sella `edicion=<id>` en `VERSION.txt`; `construir-edicion.sh` arma **`EnCicla.apk`** (`com.runcity.encicla`) y **`ElMetro.apk`** (`com.runcity.elmetro`), instalables en paralelo junto a `RunCity.apk`.
+  - Nuevo flujo manual `.github/workflows/apks-derivados.yml` para construir y descargar ambos APKs derivados (con opción de adjuntar release independiente sin pisar el `Latest` de Run City).
+- **Qué se probó:** `juego/pruebas/f5-ediciones.mjs` ampliada (secciones 4 y 5), `todo.mjs --sin-navegador`, `valle-arte-f3.mjs`, `comentarios-tragados.mjs`, `sintaxis-juego.mjs`, `compatibilidad.mjs`, `traer-motor.mjs --comprobar`, prueba real de `preparar-entrada.py` en los 3 destinos (`Run City`, `encicla`, `metro`) sobre un paquete `--publicar`, y revisión visual en Chromium WebGL (`412 × 860`) rodando con teclado real en EnCicla (`07-f5b-diario-meta.png` y `08-f5b-encicla-rodando.png`, contador vivo a `12 km/h`, `0` errores).
+- **Qué falta:** probar en celular físico `EnCicla.apk` y `ElMetro.apk` generados desde el flujo manual, y esperar autorización del autor para logos oficiales (R6) y arranque de F6 (Turno Cero). — **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**
+
+## 3-dic-2026 · 0.23.0 (Fase 5 · R5 y R6) «Ediciones derivadas EnCicla y El Metro sobre el mundo único» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
+- **Motor de ediciones derivadas sin duplicar mapas ni motor (`juego/src/edicion.js`, `principal.js`, `estilos.css`, `herramientas/construir-orbe.mjs`):**
+  - **EnCicla (`ediciones/encicla/index.html` → `juego/?edicion=encicla&mundo=valle`):** identidad propia cielo-esmeralda (`ENCICLA`, `▶ Salir a rodar`), moneda única **Hojas (`❦`)** visible en billetera (regla R5), arranque directo en **bicicleta** en el Parque Berrío, bienvenida con **Gómez** (`encicla_01`/`02`), **Diario de Oficios** con los **11 encargos (`E-01`–`E-11`)** desde `contenido/encicla/` y ranura de guardado aislada (`runcity.v1.encicla`).
+  - **El Metro (`ediciones/metro/index.html` → `juego/?edicion=metro&mundo=valle`):** tablero operativo grafito-esmeralda-amarillo (`EL METRO`, `▶ Conducir la línea`), moneda única **Créditos (`◈`)** visible en billetera (regla R5), arranque en la **Estación San Antonio** con transbordos reales de **Línea A, Línea B y Tranvía T** activos, bienvenida con **Rosalba** (`metro_01`–`03`), panel **Capítulos y Líneas** con los **8 capítulos (`T-01`–`T-08`)** desde `contenido/metro/` y ranura aislada (`runcity.v1.metro`).
+  - Portales independientes empaquetados en `construir-orbe.mjs` (`ediciones/`), menú de Pausa con botón táctil `#z-diario` (`48 px`), y supresión limpia de los actos y encargos EMSAY de Run City cuando se juega una edición derivada (Run City intacto).
+- **Qué se probó:** nueva prueba honesta `juego/pruebas/f5-ediciones.mjs` agregada a `juego/pruebas/todo.mjs`, batería completa `todo.mjs --sin-navegador` (`130` módulos), `comentarios-tragados.mjs`, `sintaxis-juego.mjs`, `compatibilidad.mjs`, `traer-motor.mjs --comprobar`, `valle-arte-f3.mjs`, empaquetado `--publicar` (`4 166` archivos, `148,56 MB`), y **revisión visual en Chromium WebGL (`412 × 860`)** de las 6 vistas clave (portadas, diarios y juego vivo de EnCicla y El Metro; `0` desbordamientos, todos los botones `≥ 48 px`, `0` errores de consola; se corrigió el contraste de `.edicion`/`.antetitulo`/`.lema` en El Metro y de `--texto` en el HUD translúcido tras la inspección visual).
+- **Qué falta:** unir PR #96 tras cierre de CI en verde y, en la siguiente iteración cuando el autor lo apruebe, logos oficiales solo con licencia (R6). — **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**
+
+## 4-dic-2026 · 0.23.0 «Radar durante las carreras»
+- El radar permanece visible al correr por una ciclorruta, muestra las calles y no intercepta los controles; el botón de abrir el mapa se oculta mientras dura la carrera.
+- Una ruta del GPS queda suspendida durante la carrera y vuelve a actualizarse al salir, sin recalcularla por las ciclorrutas mientras se compite.
+- Se amplió la prueba jugable con teclas y toques para comprobar visibilidad, espacio del botón de salida y recuperación del mapa; revisar CI y en celular físico. — Eón
+## 4-dic-2026 · 0.23.0 «Diagnóstico del tráfico del Valle»
+- Se añadió `node juego/pruebas/diagnostico-trafico-valle.mjs`: reproduce 60 s de la simulación real en tres puertas con una ventana generosa de sectores; no sustituye una prueba jugable ni mide FPS.
+- Resultado en calidad baja: Parque Berrío, media de 4,44 carros y máximo 6; Alto de Las Palmas y aeropuerto de Rionegro, 0 altas. No implica que todos los carros sean visibles.
+- El tráfico actual admite solamente ciertas vías rectas de dos carriles. Faltan carriles curvos y más tipos de calzada seguros para dar vida a las otras zonas.
+- No se alteró la lógica de tráfico sin una solución comprobada; se conservó esta medición para comparar el siguiente cambio. — Eón
+
+## 3-dic-2026 · 0.23.0 (cierre R13) «Buzones anfibios de Guatapé y salida desde Olaya Herrera» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
+- **Los 3 buzones postales anfibios del embalse de Guatapé (`juego/src/guatape-postales.js`, `principal.js`, R13 del plan):**
+  - Tres boyas postales esculpidas en 3D con mástil continuo, buzón azul/coral de EMSAY, sobre giratorio y baliza luminosa, flotando con vaivén en aguas abiertas reales (`h < -1,5 m`): **Cala Norte** (`[2840, 2520]`), **Isla del Peñón** (`[280, 760]`, junto a La Piedra) y **Cala Sur** (`[2400, 1400]`).
+  - Al acercarse en embarcación o nadando (`≤ 16 m`), disparan las 3 postales selladas de `guion-valle-guatape-extendido.json` (`guatape_ext_03`, `guatape_ext_04`, `guatape_ext_05`, anticipando *Turno Cero* y Manhattan), suman `+25 Páginas` cada una, estallan papelitos y persisten en `guardado.valleVistos` sin repetirse.
+- **Puerta de salida desde el Aeropuerto Olaya Herrera y conexión directa a Guatapé (`juego/src/principal.js`, R13):**
+  - Añadida en tiempo de ejecución (sin tocar `mundo/valle/ciudad/indice.json`) la puerta `aeropuerto_olaya` en la plataforma del Olaya Herrera (`[12235, 22500]`) y el botón `🚤 Ir a Guatapé y la Piedra del Peñol` en la taquilla de conexiones del Valle.
+- **Qué se probó:** sección 7 añadida a `juego/pruebas/fase4-valle.mjs` (aguas abiertas reales, diálogos, `+75 Páginas`, persistencia sin repetición), batería completa `todo.mjs --sin-navegador` (`129` módulos), `comentarios-tragados.mjs`, `sintaxis-juego.mjs`, `compatibilidad.mjs`, `traer-motor.mjs --comprobar` y revisión visual en Chromium WebGL (`412 × 860`) del buzón flotante en Cala Norte y su hallazgo con confeti (`0` errores; se alargó el mástil a `2,65 m` tras la inspección visual).
+- **Qué falta:** unir PR #88 al cerrar su CI y luego este PR #91 sobre `main`. — **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**
+## 4-dic-2026 · Mapa de Guatapé · Eón
+
+- El mapa de la propuesta #88 mostraba barrios como polígonos rectangulares y el embalse sin la forma del terreno. Ahora dibuja una máscara compacta de tierra de 20 m, derivada de la misma fuente MC4 que genera el mundo.
+- Se regenera `red-gps.json` con `herramientas/traer-guatape.mjs`. Los 80 sectores permanecen reproducibles y no cambiaron. La máscara agrega unos 7 KB al GPS.
+- `fase4-valle.mjs` comprueba tierra en el malecón y La Piedra y agua en el embalse. En Chromium táctil 412 × 860 se abrió el GPS, se comprobó tierra y agua y se viajó desde Orbe a Guatapé con los controles del juego, sin errores de página.
+- Las pruebas rápidas, comentarios y copia del motor pasaron. La mejora depende de la integración de Guatapé #88; las actividades de #91 son otra rama. Pendiente prueba física en celular y revisión de las costas desde varias escalas.
+
+— Eón
+
+## 3-dic-2026 · 0.23.0 «Guatapé, la Piedra y los Actos 2–3» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
+- **Guatapé y la Piedra del Peñol integrados (`herramientas/traer-guatape.mjs`, `mundo/guatape/ciudad/`, `comun/modelos/hitos.js`, `juego/src/mundo.js`, `principal.js`, `gps.js`, `viaje.js`, `guardado.js`, `estilos.css`, `herramientas/construir-orbe.mjs`):**
+  - Conversor determinista desde `../motorcity/datos/guatape/mundo.mc4` (`Overture + SRTM`): **80 sectores formato 2** (`V0_0`..`V9_7`, `500 m × 500 m`, `619 KB` total, máximo `49 KB/sector`), `474` tramos viales reales con pendiente calculada, `2 499` edificios con paleta de zócalos coloridos, `6,10 km²` de embalse navegable (`tipo: 'embalse'`) y `red-gps.json` liviana (`29 KB`).
+  - Dos hitos esculpidos en 3D sin marcas ajenas: **`piedra_penol`** (monolito de granito de `142 m` con faldón hundido `-18 m`, escalera en zigzag y torre mirador) y **`muelle_guatape`** (plazoleta con zócalos azul/coral, rótulo `EMSAY` y embarcadero de madera saliendo hacia el agua).
+  - Mapa GPS con **3 pestañas de ciudad** (`🏝 Orbe`, `⛰ Valle de Aburrá`, `🚤 Guatapé`, botones de `51 px`, `0` desbordamiento horizontal), guardado compartido con `posGuatape`, diálogos de bienvenida (`guatape_ext_01`/`guatape_ext_02`), puertas de regreso al Valle y Orbe, y aviso dinámico por embarcación activa (`Lancha rápida`, `Moto de agua`, `Kayak`, `Bote de pedales`).
+  - **Corrección gráfica en `juego/src/principal.js` y `mundo.js`:** en Guatapé el plano del embalse usa una malla dedicada `5 200 × 4 200 m` subdividida en `52 × 42` (`100 m/celda`, sin alterar el plano de 2 triángulos de Orbe II), para seguir la curvatura del «mundo redondeado» sin hundirse bajo el fondo (`-2,5 m`); el paso del relieve se calcula dinámicamente como `tamano_m / (nx - 1)`.
+  - Empaquetado verificado en `construir-orbe.mjs` (`4d`) y subida oficial a **`0.23.0`** (`VERSION.json` y `build.gradle` con `versionCode 230`, `versionName "0.23.0"`).
+- **Qué se probó:** `juego/pruebas/todo.mjs --sin-navegador` (incluyendo `trafico-valle.mjs` de Eón #89 y la sección 6 de Guatapé en `fase4-valle.mjs`), `pruebas/comentarios-tragados.mjs`, `pruebas/sintaxis-juego.mjs`, `pruebas/compatibilidad.mjs`, `herramientas/traer-motor.mjs --comprobar`, `pruebas/valle-arte-f3.mjs`, `pruebas/vehiculos-partida.mjs`, armado completo `construir-orbe.mjs --publicar` (`4 162` archivos, `148,54 MB`), y **revisión visual en Chromium WebGL (`412 × 860`)** de las 4 escenas clave (Malecón + `EMSAY`, mapa GPS de 3 ciudades, moto de agua sobre el embalse azul y La Piedra del Peñol bajo cielo diurno, `0` errores de consola).
+- **Qué falta:** unión de PR #88 tras cierre de CI en verde (incluyendo `recorrido-largo` y emuladores Android 24/35) y pruebas físicas del APK `0.23.0`. — **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**
+
+## 3-dic-2026 · Tráfico en el Centro · Eón
+
+- En el Centro, el tráfico rechazaba toda vía sin una segunda vía recta conectada, incluso cuando la primera tenía longitud suficiente. Con la partida junto al Parque Berrío no apareció ningún carro durante 90 segundos de espera en navegador.
+- Se permiten recorridos sobre un solo carril real de al menos 90 m. Los recorridos conectados siguen teniendo prioridad y el vehículo termina y se retira por el ciclo del motor.
+- `trafico-valle.mjs` comprueba altas en sectores reales del Centro. `trafico-valle-navegador.mjs` abre la partida junto a Parque Berrío y conduce con teclado, sin teletransportes: 1 a 2 carros visibles, 9,27 m de avance y sin errores de página.
+- Las pruebas rápidas pasaron. El recorrido al aeropuerto sigue con pocos carriles aptos y su tráfico no queda resuelto por este cambio. La verificación de un jugador cediendo o entrando ante un carro queda pendiente.
+
+— Eón
+
+## 3-dic-2026 · 0.23.0 «Fase 4: Actos 2–3, seguridad vial y flota acuática» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
+- **Acto 2 («La vida en la ciudad», `M-10` a `M-12`) y Acto 3 («La Gran Vuelta al Valle», `M-13` y `M-14`) 100 % desde JSON (`contenido/run-city/actos-2-3-valle.json`, `guion-actos-2-3-valle.json`, `juego/src/valle.js`):**
+  - Al cerrar el Acto 1, `Valle` encadena automáticamente el **Acto 2** (Edificio Inteligente del Río → Universidad → primer implemento de seguridad → carrera por ciclorruta → Estadio Atanasio Girardot → viaje en cable aéreo → encargo al paso) y luego el **Acto 3** (Niquía → La Estrella → Gran Vuelta: Poblado → Envigado → Sabaneta → Parque Berrío). Cero ruptura con `acto1.mjs` ni guardados previos.
+- **Implementos de seguridad con efecto real (`contenido/run-city/implementos-seguridad.json`, `juego/src/jugador.js`, `encargos-vivos.js`, `hud.js`, `principal.js`):**
+  - Se compran con **Hojas (`❦`)** o **Créditos (`◈`)** en el Garaje (botones `≥ 48 px`, `0` desbordamiento): **Casco certificado EMSAY** (`casco_pro`, `15 ❦`: amortigua golpes/caídas a `0,45×`), **Chaleco reflectivo del valle** (`chaleco_reflectivo`, `10 ◈`: `+20 %` en encargos al paso) y **Luz delantera LED** (`luz_led`, `20 ❦`: haz frontal cálido de noche/lluvia + `+12 %` de agarre con lluvia).
+- **Flota acuática de F4 / Guatapé (`juego/src/jugador.js`, `hud.js`, sin tocar los 17 vehículos terrestres):** 4 embarcaciones facetadas seleccionables en el Garaje (**Lancha ligera EMSAY**, **Moto de agua del embalse**, **Kayak de travesía** con pala doble animada y **Bote de pedales zócalo** con toldo alto y rueda de paletas giratoria).
+- **Guardado versionado (`juego/src/guardado.js`):** migración limpia para `seguridad`, `acuatico`, `encargosHechos`, `cablesUsados`, `acto2` y `acto3`.
+- **Qué se probó:** nueva suite `juego/pruebas/fase4-valle.mjs` incorporada a `juego/pruebas/todo.mjs`, `todo.mjs --sin-navegador`, `comentarios-tragados.mjs`, `sintaxis-juego.mjs`, `compatibilidad.mjs`, `traer-motor.mjs --comprobar`, `valle-arte-f3.mjs` y verificación visual en Chromium WebGL (`412 × 860`) del Garaje, los 4 acuáticos y el haz LED (`0` errores; se corrigió la altura del toldo del bote de pedales a `2,44 m` tras la inspección visual).
+- **Qué falta:** unir PR #84 (`0.22.1` con #83 de Eón y #85 ya integrados) al cerrar su CI y luego este PR de F4 (`0.23.0`); siguiente hito: craqueo de la zona de Guatapé (embalse y La Piedra) cuando el autor lo apruebe. — **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**
+
+## 3-dic-2026 · 0.22.1 «Encargos táctiles y pistas 18/36 · 02/20» · Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)
+- **Acceso táctil a encargos al paso en móvil (`juego/src/principal.js`):** botón `#z-encargo` (`b48`, `48 px` de alto, `0` desbordamiento) dentro del menú de **Pausa** cuando el jugador está libre (fuera de carrera, racha o paseo), que inicia (`📦 Encargo al paso (EMSAY)`) o cancela (`✕ Cancelar encargo · <título>`) un encargo de la Ruta 3 con un solo toque y sin recargar el HUD de juego.
+- **Pistas aéreas realistas en Rionegro y Olaya Herrera (`juego/src/mundo.js`, `0` llamadas de dibujo extra):**
+  - números de cabecera pintados sobre el asfalto según el rumbo magnético real (`18`/`36` en Rionegro y `02`/`20` en el Olaya Herrera, con `Y` interpolado a la pendiente del terreno para que nunca se recorten en el Olaya y formato compacto en la cabecera norte `18` de `34 m` en `V122_73`);
+  - luces verdes de umbral (`#4ade80`) y balizas de borde cada `60 m` (blancas en pista principal, ámbar en los `300 m` finales);
+  - recorte del eje discontinuo fuera de las zonas de umbral y numeración (nunca atraviesa los dígitos) y guarda de borde de sector (`enBorde`) para evitar falsas cabeceras en los cortes de `250 m` entre sectores.
+- **Qué se probó:** `juego/pruebas/todo.mjs --sin-navegador` (incluyendo `trafico-descarga.mjs` de Eón + aserciones de `_marcasAeropuerto` sobre `V122_59`, `V122_73`, `V122_60`, `V47_85` y `V49_95` y de `#z-encargo` en `sensacion-y-vuelo.mjs`), `pruebas/comentarios-tragados.mjs`, `pruebas/sintaxis-juego.mjs`, `pruebas/compatibilidad.mjs`, `herramientas/traer-motor.mjs --comprobar` y verificación visual en Chromium WebGL (`412 × 860`) de las 4 cabeceras (`36`, `18`, `02`, `20`) y del botón táctil de Pausa (`0` errores de consola).
+- **Qué falta:** cierre de la CI unificada de PR #84 (`0.22.1` sobre `main` con #83 ya integrado) y arranque de F4 (Actos 2–3, Guatapé y vehículos acuáticos). — **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**
+
+## 3-dic-2026 · 0.22.0 «Cielo, sensación y vida en el valle» · Antigravity (Gemini · retoma el trabajo de Claude y prepara coordinación con ChatGPT 6.2 / Eón)
+- **Edificio Inteligente del Río (`inteligente_rio`, § 2c de `RELEVO-2DIC.md`):** ubicado sobre su huella real (`ed310e8ea3c4f4b`, `100,3 × 133,7 m`, `49 m` de alto, en `V54_101`, orientado hacia el Parque de los Pies Descalzos) mediante `herramientas/hitos-valle.mjs` (`10 edificios, 37 piezas, 3 mentores`). En `juego/src/mundo.js`, se corrigió que `this.piezasValle?.objetos[o.id]` se dibuje aunque la huella Overture no traiga `o.hito = true`, y `_pistasCargadas()` ahora revisa `revisionDatos` en vez de `datos.size`.
+- **Ruta 4 · La avioneta jugable y pruebas de cielo/agua (`jugador.js`, `aparcar.js`, `principal.js`):**
+  - modelo 3D facetado `crearAvioneta` (sin tocar el catálogo de 17 vehículos de Run Scooter), con hélice giratoria, cabeceo y alabeo;
+  - disponible con `✈` en recintos aeroportuarios (`enRecintoAeropuerto`: Rionegro y Olaya Herrera) y terminales aéreas (también en Orbe);
+  - usa el contrato `jugador.sosteniendo` y `jugador.combustible` (`12 s`, recarga en suelo), planea suave (`-1,5 m/s`), oculta el botón de puerta mientras vuela (`puertaCerca`) y, al bajarse a más de `8 m`, abre automáticamente el **parapente**.
+- **Ruta 5 · Animaciones y partículas por suelo (`personaje.js`, `vida.js`):**
+  - caminar y correr diferenciados, torsión del torso al girar en bici/moto, brazadas al nadar, poses de parapente/lancha/avioneta y **caída con cuerpo suelto** (`caida`, estilo *Grand Mountain Adventure*, respetando «menos movimiento»);
+  - `vida.js` suma, sin llamadas de dibujo extra (mismo `InstancedMesh`), **salpicaduras de agua** (`agua`), **humo de escape** en motos/carros/camiones/avioneta (`humo`), **tierra café**, **arena dorada** y **huellas en arena y tierra** (`huella`).
+- **Ruta 3 · Vida en la ciudad desde JSON (`contenido/run-city/vida-ciudad.json`, `juego/src/encargos-vivos.js`):** 6 compañeros de EMSAY, 8 comercios locales sin marcas, 6 encargos/retos al paso hacia nodos viales reales (tecla `E`, `0` llamadas de dibujo en reposo, sin interferir con Prólogo ni Acto 1) y 6 situaciones cotidianas.
+- **Dirección de arte G‑4 ampliada y Ruta 6:** `arte-barrios-valle.json` cubre **46 barrios** (`26` del Centro + `20` de Las Palmas, El Poblado, San Diego y El Volador, con la familia `ladera_poblado` y el perfil DEM SRTM de Las Palmas), conectados en `principal.js` y `mundo.js`; `CLAUDE.md`, `AGENTS.md` y `GEMINI.md` incorporan el comando único de skills (`node ../motorcity/motor.mjs skills --integrar --agente <agente>`).
+- **Qué se probó:** `juego/pruebas/todo.mjs --sin-navegador` (incluyendo las nuevas `sensacion-y-vuelo.mjs` y `encargos-vivos.mjs`), `pruebas/valle-arte-f3.mjs` (46 barrios + 11 hitos), `herramientas/hitos-valle.mjs --comprobar`, `pruebas/comentarios-tragados.mjs`, `pruebas/compatibilidad.mjs`, `pruebas/sintaxis-juego.mjs`, `pruebas/vehiculos-partida.mjs`, `pruebas/cables-valle.mjs`, `pruebas/techos.mjs`, `herramientas/traer-motor.mjs --comprobar`, y verificación WebGL real en Chromium (`412 × 860`) de avioneta + parapente + encargo vivo + `V54_101` (`Edificio Inteligente del Río`) con `0` errores; `juego/pruebas/cielo-agua.mjs` ampliada para cubrir avioneta y parapente en la CI.
+- **Qué falta (ver `docs/RELEVO-3DIC.md`):** para Eón (ChatGPT 6.2), carro que cede el paso en `motorcity/motor-v6` y acceso táctil en HUD para encargos al paso; para Claude central, revisión/unión de este PR (`0.22.0`) y arranque de F4 (Actos 2–3 y Guatapé con vehículos acuáticos; Girardota/Barbosa/Caldas cuando el autor lo apruebe). — **Antigravity (Gemini · Líder de Diseño, Arte, Interfaz, Guiones y Revisión Visual)**
+
+## 3-dic-2026 · Continuidad de la 0.21.1 y descarga del tráfico
+
+- Retomé main 84f1dca, el relevo del 2-dic y el aviso de las 18:35. La prioridad vigente es optimizar y terminar el valle urbano.
+- Reproduje una retención en TraficoPrincipal. Después de 60 reemplazos de sector guardaba 244 carriles y 183 nodos, aunque sólo quedaba un sector cargado.
+- La red libera los carriles de sectores descargados y sus nodos. Conserva las rutas completas de los actores hasta retirarlos por su ciclo habitual.
+- Con el arreglo quedan 6 carriles y 6 nodos durante el viaje, y 4 carriles y 3 nodos después de terminarlo. Son conteos de una prueba sintética con la física real del motor.
+- Pasaron trafico-descarga, trafico-principal y todo.mjs --sin-navegador. La nueva regresión se incorpora a esa batería.
+- Playwright local quedó bloqueado al iniciar Chromium. Falta el binario /usr/lib/chromium/chromium y la descarga oficial devuelve HTTP 403. La validación gráfica depende de CI y del celular del autor.
+- Sigue pendiente cerrar la F3, con Girardota, Barbosa y Caldas aplazados según el último aviso, y terminar animaciones, partículas por suelo y avioneta.
+
+— Eón
+
 ## 2-dic-2026 · 0.21.1 · la memoria en los viajes largos, la barra de carga y el GPS a las estaciones · el Claude central (sigue lo de optimizar y terminar)
 - **La memoria acotada** (`mundo.js`):
   - **qué pasaba:** el juego soltaba las mallas de los sectores que quedaban lejos, pero guardaba sus datos para siempre. En un viaje de Niquía a La Estrella (22 km) llegó a 542 sectores y 194 MB de memoria de JavaScript, y en el celular un viaje largo en Metro o en cable podía terminar cerrando el juego;

@@ -1,14 +1,16 @@
 /* Run City · la interfaz (G‑5 de Antigravity, comun/ui: botones de 44 px o más, el centro libre, contraste AA y un solo aviso a la vez) */
 :root {
   --panel: rgba(18, 24, 34, .82); --borde: #3b4657; --texto: #faf8f5; --texto2: #d0d7e2; --foco: #ffd166;
-  --primario: #0e6378; --accion: #c4452b; --ciclovia: #e76f51; --paginas: #f2b705; --hojas: #2ec4b6; --creditos: #ffb703;
+  --primario: #0e6378; --accion: #c4452b; --accion-texto: #faf8f5; --ciclovia: #e76f51; --paginas: #f2b705; --hojas: #2ec4b6; --creditos: #ffb703;
   --seguro-arriba: max(10px, env(safe-area-inset-top)); --seguro-abajo: max(14px, env(safe-area-inset-bottom));
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #0c1a22; color: var(--texto); font: 15px/1.35 system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; }
 #lienzo { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 button { font: inherit; color: var(--texto); background: var(--panel); border: 1px solid var(--borde); border-radius: 14px; cursor: pointer; touch-action: none; }
-button:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible, a:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+/* el título del panel recibe el foco al abrir un texto largo (A‑1): es el punto de partida del lector de pantalla, no un control */
+#panel-titulo:focus { outline: none; }
 .b44 { min-width: 44px; min-height: 44px; font-size: 18px; }
 .b48 { min-width: 48px; min-height: 48px; font-size: 18px; padding: 0 12px; }
 .b56 { min-width: 56px; min-height: 56px; font-size: 22px; padding: 0 16px; }
@@ -20,15 +22,16 @@ button:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
   -webkit-mask-image: radial-gradient(ellipse 58% 52% at 50% 56%, transparent 58%, #000 100%); mask-image: radial-gradient(ellipse 58% 52% at 50% 56%, transparent 58%, #000 100%); }
 #hud { position: fixed; inset: 0; pointer-events: none; }
 #hud > * { pointer-events: auto; }
-#billetera { position: absolute; left: 10px; top: var(--seguro-arriba); display: flex; gap: 6px; }
-.moneda { display: inline-flex; align-items: center; gap: 5px; background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; padding: 4px 9px; font-variant-numeric: tabular-nums; font-size: 15px; min-height: 32px; }
+#billetera { position: absolute; left: 10px; top: var(--seguro-arriba); display: flex; gap: 4px; }
+.moneda { display: inline-flex; align-items: center; gap: 4px; background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; padding: 4px 7px; font-variant-numeric: tabular-nums; font-size: 15px; min-height: 32px; }
 .moneda i { font-style: normal; font-size: 15px; }
 .moneda.paginas i { color: var(--paginas); } .moneda.hojas i { color: var(--hojas); } .moneda.creditos i { color: var(--creditos); } .moneda.estrellas i { color: #e0a526; }
-.moneda.hojas, .moneda.creditos { opacity: .55; }
+/* las monedas que todavía no se ganan (en Orbe): el borde a trazos y el ícono tenue; la letra no se aclara, para que se lea (A‑3) */
+.moneda.hojas, .moneda.creditos { border-style: dashed; } .moneda.hojas i, .moneda.creditos i { opacity: .55; }
 #lugar { position: absolute; left: 50%; transform: translateX(-50%); top: calc(var(--seguro-arriba) + 54px); background: var(--panel); border-radius: 12px; padding: 3px 10px; font-size: 13px; display: flex; align-items: center; gap: 6px; color: var(--texto2); white-space: nowrap; max-width: calc(96vw / var(--escala-ui, 1)); overflow: hidden; pointer-events: none; }
 #barrio { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 #rumbo { color: var(--foco); font-weight: 700; flex-shrink: 0; }
-#arriba-der { position: absolute; right: 10px; top: var(--seguro-arriba); display: flex; gap: 8px; align-items: flex-start; }
+#arriba-der { position: absolute; right: 10px; top: var(--seguro-arriba); display: flex; gap: 6px; align-items: flex-start; }
 #mision { position: absolute; left: 10px; top: calc(var(--seguro-arriba) + 86px); background: var(--panel); border-left: 4px solid var(--paginas); border-radius: 10px; padding: 4px 9px; max-width: calc(52vw / var(--escala-ui, 1)); font-size: 12.5px; line-height: 1.3; display: flex; flex-direction: column; pointer-events: none; }
 #mision-dist { color: var(--foco); font-variant-numeric: tabular-nums; }
 /* mientras un personaje habla, el objetivo queda en su nombre (el diálogo ya lo está explicando) y no le quita espacio a la calle */
@@ -42,7 +45,7 @@ body.hablando #mision-paso, body.hablando #mision-dist { display: none; }
 #palanca.flotante:not([style*="left: "]) { left: 72px; top: auto; bottom: calc(var(--seguro-abajo) + 4px); transform: translate(-50%, 0); }
 #perilla { position: absolute; left: 50%; top: 50%; border-radius: 50%; background: rgba(250, 248, 245, .82); transform: translate(-50%, -50%); }
 #botones { position: absolute; right: 12px; bottom: var(--seguro-abajo); display: grid; grid-template-columns: 56px 56px; grid-template-rows: auto auto auto; gap: 10px; align-items: end; justify-items: center; }
-#b-saltar { grid-column: 2; grid-row: 3; background: var(--accion); border-radius: 50%; }
+#b-saltar { grid-column: 2; grid-row: 3; background: var(--accion); color: var(--accion-texto, #faf8f5); border-radius: 50%; }
 #b-correr { grid-column: 1; grid-row: 3; border-radius: 50%; }
 #b-freno { grid-column: 2; grid-row: 2; border-radius: 50%; }
 #b-vehiculo { grid-column: 1; grid-row: 2; border-radius: 50%; }
@@ -51,6 +54,8 @@ body.hablando #mision-paso, body.hablando #mision-dist { display: none; }
 #b-auto { grid-column: 2; grid-row: 1; border-radius: 50%; }
 #b-auto.activo { background: var(--primario); border-color: var(--foco); }
 #b-correr.activo { background: var(--primario); border-color: var(--foco); }
+/* «Volar sin sostener» (A‑5): en el jetpack y la avioneta, saltar encendido se ve como «correr» */
+#b-saltar.activo { background: var(--primario); border-color: var(--foco); color: #faf8f5; }   /* sobre el primario, siempre la letra clara (A‑3) */
 body.zurdo #zona-palanca { left: auto; right: 0; }
 body.zurdo #palanca:not(.flotante) { left: auto; right: 14px; transform: none; }
 body.zurdo #botones { right: auto; left: 12px; }
@@ -82,6 +87,11 @@ body.zurdo #botones { right: auto; left: 12px; }
 .ajuste { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 48px; border-bottom: 1px solid var(--borde); }
 .ajuste select, .ajuste input { min-height: 44px; min-width: 120px; font: inherit; border-radius: 10px; }
 .ajuste input[type="checkbox"] { min-width: 28px; min-height: 28px; }
+/* los créditos y los datos, plegados al final de los ajustes (F7) */
+.creditos { margin-top: 10px; font-size: 0.92em; line-height: 1.4; }
+.creditos summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+.creditos ul { margin: 6px 0; padding-left: 20px; }
+.creditos p, .creditos li { margin: 6px 0; overflow-wrap: anywhere; }
 .pagina-texto { font-family: Georgia, 'Times New Roman', serif; font-size: 17px; line-height: 1.5; background: #f3efe0; color: #1b2a33; border-radius: 12px; padding: 14px; }
 #carga { background: #0c1a22; z-index: 6; }
 .barra { height: 10px; background: rgba(255, 255, 255, .12); border-radius: 6px; overflow: hidden; margin-top: 12px; }
@@ -101,19 +111,25 @@ body.zurdo #botones { right: auto; left: 12px; }
 /* las tarjetas de mejora de la racha: grandes, con el nombre y el efecto a la vista */
 .mejora { display: grid; gap: 2px; width: 100%; text-align: left; padding: 10px 14px; }
 .mejora .t { font-weight: 800; font-size: 17px; } .mejora .d { color: var(--texto2); font-size: 13px; font-weight: 600; }
-/* el Modo Postal: sin interfaz; solo el botón para salir, arriba a la derecha */
+/* el Modo Postal: sin interfaz; botón para salir arriba y barra editorial abajo (filtro + guardar postal) */
 #postal-salir { position: absolute; right: 12px; top: var(--seguro-arriba); z-index: 5; background: var(--panel); font-weight: 700; }
+#postal-barra { position: absolute; left: 50%; bottom: max(16px, var(--seguro-abajo)); transform: translateX(-50%); z-index: 5; display: flex; gap: 10px; max-width: calc(100vw - 24px); }
+#postal-barra[hidden] { display: none; }
+#postal-barra button { background: var(--panel); font-weight: 700; white-space: nowrap; }
+#postal-barra button.primario { background: var(--primario); color: #faf8f5; }
 /* el tamaño de la interfaz (Ajustes): cada pieza se escala desde su esquina, sin bajar de 44 px (escala mínima 0,92) */
-#billetera, #lugar, #arriba-der, #mision, #aviso, #b-accion, #botones, #dialogo, .tarjeta, #postal-salir { zoom: var(--escala-ui, 1); }
+#billetera, #lugar, #arriba-der, #mision, #aviso, #b-accion, #botones, #dialogo, .tarjeta, #postal-salir, #postal-barra { zoom: var(--escala-ui, 1); }
+#billetera { zoom: min(var(--escala-ui, 1), 1.15); }
 /* «Avanza solo»: no hay palanca; los dos lados de la pantalla son el manubrio */
 body.manejo-avanza #zona-palanca { display: none; }
 /* en la carrera los diálogos suben para no tapar al corredor */
 body.en-carrera #dialogo { bottom: auto; top: calc(var(--seguro-arriba) + 128px); }
 body.en-carrera #mision { display: none; }
 #mision[hidden] { display: none; }   /* el panel de la misión se esconde de verdad al terminar (su display: flex le ganaba a hidden) */
-body.en-valle .moneda.hojas, body.en-valle .moneda.creditos { opacity: 1; }   /* en el valle ya se ganan (F3) */
+body.en-valle .moneda.hojas, body.en-valle .moneda.creditos { border-style: solid; }   /* en el valle ya se ganan (F3) */
+body.en-valle .moneda.hojas i, body.en-valle .moneda.creditos i { opacity: 1; }
 #panel .viaje { display: block; width: 100%; min-height: 48px; margin: 6px 0; text-align: left; }   /* la taquilla del transbordo (F3) */
-@media (prefers-reduced-motion: reduce) { .barra i { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .barra i, #arriba-der button, #botones button, #b-gps { transition: none; } }
 
 /* ===================================================================================================================
    EL ESTILO DE IMPRENTA DE EMSAY (la herencia de Run Scooter, hecha propia): papel, tinta y sombras duras, titulares en
@@ -121,12 +137,18 @@ body.en-valle .moneda.hojas, body.en-valle .moneda.creditos { opacity: 1; }   /*
    siguen oscuros para leerse sobre cualquier fondo. Dentro del papel se cambian las variables de color: lo que ya existía
    (fichas, ajustes, mejoras) se adapta solo, sin texto claro sobre papel. Sin fuentes externas: letras del sistema.
    =================================================================================================================== */
-:root { --papel: #f3efe0; --tinta: #111; --crema: #e8e4c4; --rojo: #c4452b; --verde: #2e6b3a; --amarillo: #f2b705; }
+:root { --papel: #f3efe0; --tinta: #111; --crema: #e8e4c4; --rojo: #bc4229; --verde: #2e6b3a; --amarillo: #f2b705; }
 .tarjeta.ancha, #portada .hoja, #dialogo, #mision { --panel: var(--papel); --texto: var(--tinta); --texto2: #3b3b3b; --borde: var(--tinta); --foco: #0e6378; }
 .tarjeta.ancha, #portada .hoja { background: var(--papel); color: var(--tinta); border: 2px solid var(--tinta); border-radius: 8px; box-shadow: 5px 5px 0 var(--tinta); backdrop-filter: none; }
 .tarjeta.ancha h2 { text-transform: uppercase; font-weight: 900; letter-spacing: .02em; }
+/* el encabezado del panel (el título y el ✕) queda fijo arriba al bajar por un panel largo, como el Garaje con sus 17
+   vehículos, el prestigio, la seguridad, la flota y los compañeros. Antes el ✕ se iba con el contenido y había que volver
+   a subir para cerrar (revisión de la interfaz de Claude B, 5‑dic; la cuida juego/pruebas/interfaz-nueva.mjs) */
+.tarjeta.ancha > .cabeza { position: sticky; top: -18px; z-index: 2; background: var(--panel); margin: -18px -18px 10px; padding: 18px 18px 10px; border-bottom: 2px solid var(--borde); }
 .tarjeta.ancha button, #portada .hoja button { border: 2px solid var(--tinta); box-shadow: 3px 3px 0 var(--tinta); border-radius: 6px; font-weight: 800; }
 .tarjeta.ancha button:active, #portada .hoja button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--tinta); }
+/* el foco en el botón principal (azul) se marca con tinta: el azul del foco no se distinguía del botón (A‑1) */
+.tarjeta.ancha .primario:focus-visible, #portada .hoja .primario:focus-visible { outline-color: var(--tinta); }
 .tarjeta.ancha .ficha { background: #fff; border: 1.5px solid var(--tinta); border-radius: 6px; }
 .tarjeta.ancha .ficha.actual { background: #fff8dc; border-left: 6px solid var(--amarillo); outline: 2px solid var(--tinta); }
 /* el diálogo: una tarjeta de papel con el nombre en rojo, como el lema de la revista */
@@ -221,7 +243,7 @@ button.icono { display: inline-flex; align-items: center; justify-content: cente
 .moneda[hidden] { display: none !important; }
 .prestigio { border: 2px solid var(--tinta); background: var(--crema, #fbf6e6); padding: 10px; margin: 14px 0 2px; box-shadow: 3px 3px 0 var(--tinta); border-radius: 6px; }
 .prestigio h3 { margin: 0 0 4px; font-size: 15px; }
-.prestigio .muestra { display: inline-block; width: 14px; height: 14px; border: 1px solid var(--tinta); vertical-align: -2px; margin-right: 6px; border-radius: 2px; }
+.ficha .muestra, .prestigio .muestra { display: inline-block; width: 14px; height: 14px; border: 1px solid var(--tinta); vertical-align: -2px; margin-right: 6px; border-radius: 2px; }
 /* la fila de la Racha de bolsillo ocupa las dos columnas de la portada */
 .portada .fila .ancho, #portada .fila .ancho { grid-column: 1 / -1; }
 /* el modo de bolsillo: la escena se dibuja con pocos píxeles y se agranda sin suavizar (2D y píxeles, solo en este modo) */
@@ -248,8 +270,8 @@ body.bolsillo #b-perspectiva, body.bolsillo #b-camara { visibility: hidden; }
   #gps-mini span { min-height: 2.1em; line-height: 1.18; padding-top: 2px; }
 }
 /* el mapa: las dos ciudades (pestañas) y los viajes en avión o barco (30‑nov) */
-.gps-mundos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.gps-mundos button { min-height: 48px; font-weight: 800; }
+.gps-mundos { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 6px; }
+.gps-mundos button { min-height: 48px; font-weight: 800; font-size: 13px; padding: 6px 8px; }
 .gps-mundos button.activo { background: var(--primario); border-color: var(--foco); color: #fff; }
 .gps-fila[hidden], #gps-saltar[hidden] { display: none; }
 /* ver el viaje (juego/src/viaje.js): la lámina animada a pantalla completa */
@@ -265,14 +287,18 @@ body.bolsillo #b-perspectiva, body.bolsillo #b-camara { visibility: hidden; }
 /* ── 1‑dic‑2026 · el radar y la interfaz translúcida (el autor: «toda cosa presente en pantalla cuando se está jugando sea
    translúcida, para no perder periferia de nada, ni que las notas o botones estorben a la vista»; «tener el mapa presente en
    pantalla, como en GTA»). Solo lo del juego (#hud): las tarjetas y la portada, que pausan, siguen opacas ── */
-#gps-mini { right: 10px; top: calc(var(--seguro-arriba) + 60px); width: 124px; background: none; border: none; box-shadow: none; padding: 0; overflow: visible; pointer-events: auto; cursor: pointer; }
+#gps-mini { right: 10px; top: calc(var(--seguro-arriba) + 84px); width: 124px; background: none; border: none; box-shadow: none; padding: 0; overflow: visible; pointer-events: auto; cursor: pointer; }
 #gps-mini canvas { width: 124px; height: 124px; border-radius: 50%; box-shadow: 0 2px 10px rgba(0, 0, 0, .28); }
 #gps-mini span { display: none; }
 #gps-mini.con-ruta span { display: block; position: absolute; right: calc(100% + 6px); bottom: 0; width: max-content; max-width: 46vw; min-height: 0; padding: 3px 8px; border-radius: 9px; background: rgba(15, 22, 32, .5); text-shadow: 0 1px 2px #000; pointer-events: none; }   /* a la izquierda del radar: nunca tapa el botón del mapa */
-#b-gps { top: calc(var(--seguro-arriba) + 190px); }
+#b-gps { top: calc(var(--seguro-arriba) + 214px); }
 @media (max-height: 700px), (max-width: 360px) {
-  #gps-mini { top: calc(var(--seguro-arriba) + 56px); width: 104px; } #gps-mini canvas { width: 104px; height: 104px; }
-  #b-gps { top: calc(var(--seguro-arriba) + 166px); }
+  #gps-mini { top: calc(var(--seguro-arriba) + 78px); width: 104px; } #gps-mini canvas { width: 104px; height: 104px; }
+  #b-gps { top: calc(var(--seguro-arriba) + 188px); }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  #gps-mini { top: calc(var(--seguro-arriba) + 56px); width: 96px; } #gps-mini canvas { width: 96px; height: 96px; }
+  #b-gps { right: 114px; top: calc(var(--seguro-arriba) + 64px); }
 }
 #hud { --panel: rgba(18, 24, 34, .46); }
 #hud .moneda { background: rgba(243, 239, 224, .58); box-shadow: 2px 2px 0 rgba(17, 17, 17, .35); }
@@ -284,3 +310,130 @@ body.bolsillo #b-perspectiva, body.bolsillo #b-camara { visibility: hidden; }
 #hud #b-saltar, #hud #b-accion, #hud .primario, #hud #b-auto.activo, #hud #b-correr.activo { opacity: .8; }
 #hud #perilla { background: rgba(250, 248, 245, .62); }
 #hud #palanca { background: rgba(18, 24, 34, .3); }
+/* Durante una carrera el radar sigue mostrando las calles, sin abrir el mapa
+   ni tapar los controles; la navegación activa se retoma al salir. */
+body.en-carrera #b-gps, body.en-carrera #gps-mini.con-ruta span { display: none; }
+body.en-carrera #gps-mini { pointer-events: none; }
+.tabs-cos { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 6px; margin: 6px 0 8px; }
+.tabs-cos button { min-height: 48px; padding: 4px 6px; font-size: 12.5px; font-weight: 800; }
+
+/* ── F5 · Ediciones derivadas (EnCicla y El Metro): identidad propia, moneda única y diario de oficios/capítulos ── */
+body.ed-encicla #portada .cubierta, body.ed-metro #portada .cubierta { padding: 8px 10px 10px; border-radius: 10px; border: 2px solid #122620; box-shadow: 4px 4px 0 rgba(18, 28, 36, .88); }
+body.ed-encicla #portada .cubierta { background: linear-gradient(155deg, rgba(24, 109, 183, .94), rgba(38, 130, 75, .94)); border-color: #122620; }
+body.ed-encicla #portada .sello { background: var(--accion); color: var(--accion-texto, #fff); }
+body.ed-encicla #portada .antetitulo, body.ed-encicla #portada .lema { border-radius: 6px; padding: 3px 10px; }
+body.ed-encicla #portada .tarjeta.hoja { background: #F4FAF7; color: #122620; }
+body.ed-metro #portada .cubierta { background: linear-gradient(155deg, rgba(22, 32, 42, .96), rgba(0, 124, 83, .94)); border-color: #F2B705; color: #F5F8FA; }
+body.ed-metro #portada .sello { background: #F2B705; color: #121C24; }
+body.ed-metro #portada .edicion { background: #16202A; color: #F5F8FA; border-color: #F2B705; }
+body.ed-metro #portada .antetitulo { background: #16202A; color: #F2B705; border-radius: 6px; padding: 3px 10px; }
+body.ed-metro #portada .lema { background: #16202A; color: #F5F8FA; border-radius: 6px; padding: 3px 10px; }
+body.ed-metro #portada .tarjeta.hoja { background: #F2F5F8; color: #121C24; }
+.ed-lista { display: grid; gap: 10px; }
+.ed-mision { border: 2px solid var(--tinta); border-radius: 10px; padding: 10px 12px; background: #fff; display: grid; gap: 5px; }
+.ed-mision.activa { border-color: var(--primario); box-shadow: 0 0 0 2px rgba(24, 109, 183, .22); }
+.ed-mision.hecha { opacity: .88; background: #eef6f1; }
+.ed-m-cab { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.ed-m-cab b { font-size: 14px; }
+.ed-m-cab span { font-weight: 800; font-size: 13px; color: var(--primario); white-space: nowrap; }
+.ed-mision small { color: var(--texto2); font-size: 12px; font-weight: 600; }
+.ed-mision p { margin: 0; font-size: 13px; line-height: 1.35; }
+.ed-m-acc { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px; margin-top: 4px; }
+.ed-m-acc button { min-height: 48px; font-size: 13px; font-weight: 800; }
+.ed-ok { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; font-weight: 800; color: #145c34; background: #dcf5e6; border: 1.5px solid #145c34; border-radius: 8px; padding: 0 10px; }
+.ed-prog { color: var(--primario) !important; font-weight: 800 !important; }
+
+/* ── A‑3 de la F7 (Claude B, 6‑dic‑2026): el contraste del HUD translúcido, de día, de noche y con llovizna ──
+   Los fondos del juego siguen translúcidos (el autor, 1‑dic: «no perder periferia»), pero cada letra lleva un halo sólido de su
+   contrario: tinta alrededor de la letra clara y papel alrededor de la letra oscura. Con un halo ancho, la letra se lee contra
+   su halo y no contra lo que pase detrás (WCAG 1.4.3: un borde ancho alrededor de la letra cuenta como su fondo). Los íconos
+   dibujados (SVG) llevan la misma sombra. juego/pruebas/contraste-y-formas.mjs mide cada par con el peor fondo posible. */
+:root {
+  --halo-tinta: 0 0 2px #0b1118, 0 0 3px #0b1118, 1.5px 1.5px 0 #0b1118, -1.5px -1.5px 0 #0b1118, 1.5px -1.5px 0 #0b1118, -1.5px 1.5px 0 #0b1118, 0 1.5px 0 #0b1118, 0 -1.5px 0 #0b1118, 1.5px 0 0 #0b1118, -1.5px 0 0 #0b1118;
+  --halo-papel: 0 0 2px #f3efe0, 0 0 3px #f3efe0, 1.5px 1.5px 0 #f3efe0, -1.5px -1.5px 0 #f3efe0, 1.5px -1.5px 0 #f3efe0, -1.5px 1.5px 0 #f3efe0, 0 1.5px 0 #f3efe0, 0 -1.5px 0 #f3efe0, 1.5px 0 0 #f3efe0, -1.5px 0 0 #f3efe0;
+}
+#hud button, #hud #aviso, #hud #lugar, #gps-mini.con-ruta span { text-shadow: var(--halo-tinta); }
+#hud .moneda, #hud #mision, #hud #dialogo b, #hud #dialogo p { text-shadow: var(--halo-papel); }
+#hud button svg { filter: drop-shadow(0 0 1px #0b1118) drop-shadow(0 0 1px #0b1118); }
+/* saltar lleva la letra que le toca a su color (en El Metro, tinta sobre el amarillo) y el halo que va con esa letra */
+#hud #b-saltar { text-shadow: var(--accion-halo, var(--halo-tinta)); }
+#hud #b-saltar.activo { text-shadow: var(--halo-tinta); }
+/* 6‑dic (noche) · «Contemplar el valle» (modos/perspectivas.js): una tarjeta pequeña abajo; la vista queda libre. «Solo mirar»
+   pliega los datos y deja solo los botones (48 px) */
+body.contemplando #gps-mini, body.maquinista #gps-mini { display: none; }
+/* en el turno del Maquinista (U‑1 de la revisión del 6‑dic), como en las carreras: fuera la tarjeta de la misión, el «Mapa», el
+   avance automático, el cambio de vehículo, correr y saltar, que no aplican en la cabina. Quedan la palanca, el tablero, el freno
+   (frena a fondo), la acción (las puertas), la pausa y la cámara */
+body.maquinista #mision, body.maquinista #b-gps, body.maquinista #b-auto, body.maquinista #b-vehiculo, body.maquinista #b-correr, body.maquinista #b-saltar { display: none; }
+#contemplar { position: fixed; left: 50%; transform: translateX(-50%); bottom: var(--seguro-abajo); z-index: 5; width: min(560px, calc(100vw - 20px)); max-height: 44vh; overflow: auto; background: var(--panel); border: 1px solid var(--borde); border-radius: 14px; padding: 8px 12px; font-size: 14px; line-height: 1.35; }
+#contemplar[hidden] { display: none; }
+#contemplar .ct-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#contemplar h2 { font-size: 17px; margin: 0; min-width: 0; }
+#contemplar #ct-plegar { font-size: 14px; white-space: nowrap; }
+#contemplar .ct-datos p { margin: 4px 0; }
+#contemplar .ct-alto { color: var(--foco); font-weight: 700; }
+#contemplar .ct-album { color: var(--texto2); font-size: 13px; }
+#contemplar .ct-botones { display: grid; grid-template-columns: 48px 1fr 1fr auto; gap: 6px; margin-top: 6px; }
+#contemplar .ct-botones button { font-size: 15px; font-weight: 700; padding: 0 8px; white-space: nowrap; }
+/* en pantallas angostas (U‑2), los cuatro botones van de a dos para que ninguno recorte su texto */
+@media (max-width: 400px) { #contemplar .ct-botones { grid-template-columns: repeat(2, 1fr); } }
+#contemplar #ct-leer { font-size: 18px; min-width: 48px; padding: 0 6px; margin-left: auto; }
+#contemplar.plegada .ct-datos { display: none; }
+/* El Metro · el tablero del Maquinista (modos/maquinista.js): a la derecha, sobre los botones y sobre la acción (también con la
+   interfaz al 130 %). La velocidad, la muesca de la palanca (P1 a P4, N, B1 a B5 y EM), la marca del andén, el horario y los
+   botones ▲ ▼ ⛔ ✕ (48 px) */
+#tablero-maq { position: fixed; right: 10px; bottom: calc((var(--seguro-abajo) + 200px) * var(--escala-ui, 1)); z-index: 4; width: 224px; color: #faf8f5; background: var(--panel); border: 1px solid var(--borde); border-radius: 14px; padding: 6px 8px; font-variant-numeric: tabular-nums; }
+#tablero-maq[hidden] { display: none; }
+#tablero-maq .tm-vel { display: inline-flex; align-items: baseline; gap: 6px; }
+#tablero-maq .tm-vel b { font-size: 30px; line-height: 1; }
+#tablero-maq .tm-vel small { font-size: 12px; color: var(--texto2); }
+#tablero-maq .tm-muesca { float: right; min-width: 46px; text-align: center; font-weight: 800; font-size: 18px; border-radius: 8px; padding: 2px 6px; background: #2b3442; }
+#tablero-maq .tm-muesca[data-tipo="p"] { background: #145c34; } #tablero-maq .tm-muesca[data-tipo="b"] { background: #8c3d0b; }
+#tablero-maq .tm-datos { clear: both; display: grid; font-size: 12.5px; line-height: 1.3; margin: 4px 0; color: var(--texto2); }
+#tablero-maq .tm-botones { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+#tablero-maq .tm-botones button { min-width: 0; padding: 0; }
+#tablero-maq .peligro { background: #8f1d1d; }
+@media (orientation: landscape) and (max-height: 500px) {
+  #tablero-maq { bottom: auto; top: calc(var(--seguro-arriba) + 58px * var(--escala-ui, 1)); }   /* debajo de la barra de arriba, también al 130 % */
+  #contemplar { width: min(620px, calc(100vw - 24px)); max-height: 52vh; }
+}
+/* las misiones de las ediciones que se cumplen solas al llegar a la meta (sin botón de completar a mano) */
+.ed-sola { display: inline-flex; align-items: center; min-height: 48px; font-size: 13px; font-weight: 800; color: var(--primario); }
+.mq-paradas { margin: 6px 0; padding-left: 18px; font-size: 14px; }
+.mq-paradas li { margin: 3px 0; }
+/* EnCicla · los modos arcade (6‑dic, noche, modos/encicla-arcade.js): el panel para elegir, los tramos de la bajada y el resultado */
+#panel .arcade-modo { display: grid; gap: 2px; padding: 10px 12px; }
+#panel .arcade-modo b { font-size: 16px; }
+#panel .arcade-modo small { display: block; line-height: 1.3; }
+#panel .arcade-modo .ar-rec { color: var(--primario); font-weight: 700; font-variant-numeric: tabular-nums; }
+/* 7‑dic: los grupos del menú de «Arcade» (en el valle, los oficios y los rompecabezas de los juegos originales) */
+#panel .ar-grupo { margin: 16px 2px 6px; padding-bottom: 3px; border-bottom: 2px solid currentColor; font-size: 13px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; }
+#panel .ar-grupo:first-of-type { margin-top: 8px; }
+#panel .ar-tramos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0 0 8px; }
+#panel .ar-tramos button { min-height: 48px; padding: 0 4px; font-variant-numeric: tabular-nums; }
+#panel .ar-botones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+#panel .ar-botones button { flex: 1 1 140px; min-height: 48px; }
+/* 7‑dic · el minijuego de la reparación del Técnico (modos/encicla-campo.js): botones grandes con forma y color sobre tinta,
+   sin destellos (A‑6). Encendido, escogido y conectado se ven por el fondo y se dicen en la etiqueta del botón */
+#panel .rep-ayuda { font-weight: 800; min-height: 1.4em; }
+#panel .rep-botones { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0; }
+#panel .rep-cables { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 8px 0; }
+#panel .rep-cables > div { display: grid; gap: 8px; }
+#panel .rep-lado { margin: 0; text-align: center; font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
+#panel .rep-b { min-height: 56px; padding: 0; font-size: 28px; line-height: 1; background: #111; color: var(--rep); }
+#panel .rep-b.encendido, #panel .rep-b.escogido, #panel .rep-b.conectado { background: var(--rep); color: #111; }
+#panel .rep-b.escogido { outline: 3px solid var(--tinta); outline-offset: 2px; }
+#panel .rep-b.apagado { background: #2a2f35; color: #c9d1d8; }
+#panel .rep-b.espera { opacity: .8; }
+#panel .rep-b[aria-disabled="true"] { cursor: default; }
+#panel .rep-prog { text-align: center; letter-spacing: 6px; font-size: 18px; margin: 4px 0 0; color: var(--primario); }
+/* 7‑dic (Claude B): arriba nada se tapa. Con una ruta en el GPS, su letrero va a la izquierda del radar y la tarjeta de la misión
+   crece hacia abajo; el aviso va al centro. Hud.vigilarLetrero (hud.js) mide la pantalla: baja el letrero lo justo si la tarjeta
+   lo alcanza (--letrero-baja) y pone el aviso debajo de lo que tenga encima en su columna (--aviso-arriba), nunca más arriba de
+   su sitio de siempre. Sin la medida, con ruta el aviso va debajo del radar (84 + 124 px) */
+#gps-mini.con-ruta span { transform: translateY(var(--letrero-baja, 0px)); max-width: min(46vw, calc(100vw / var(--escala-ui, 1) - 150px)); }   /* con la interfaz grande no se sale por la izquierda */
+@media (orientation: portrait), (min-height: 501px) {
+  #hud #aviso { top: max(calc(var(--seguro-arriba) + 150px), var(--aviso-arriba, 0px)); }
+  #hud:has(#gps-mini.con-ruta) #aviso { top: max(calc(var(--seguro-arriba) + 216px), var(--aviso-arriba, 0px)); }
+}
+@media (orientation: landscape) and (max-height: 500px) { #hud #aviso { top: max(calc(var(--seguro-arriba) + 36px), var(--aviso-arriba, 0px)); } }

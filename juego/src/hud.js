@@ -2,12 +2,29 @@
    la billetera de las 3 monedas arriba a la izquierda, la pausa y la cámara arriba a la derecha, el barrio y el rumbo arriba
    al centro, un solo aviso a la vez (cola, 2,2 s), el botón del contexto («➜ Seguir la ciclorruta»), los diálogos abajo sin
    tapar el centro, y los paneles: garaje, historia, ajustes, pausa y la página encontrada. */
+import { leer as leerEnVoz, callar as callarVoz, vozDisponible, lecturaActiva } from './voz.js';
 import { VEHICULOS as DINAMICA } from './dinamica.js';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const fmt = n => Math.round(n).toLocaleString('es-CO');
 const RUMBOS = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
 
+/* los créditos y los datos (F7, 5‑dic): la atribución que piden las licencias de los datos y del código de terceros (la ODbL de
+   OpenStreetMap y de las huellas de Microsoft, la CC BY 4.0 de las de Google y la MIT de Three.js), y que no se recogen datos
+   personales. Va plegada al final de los ajustes (un <details> nativo: se abre con el dedo, con el teclado y con el lector de pantalla) */
+const CREDITOS = `<details class="creditos" id="a-creditos"><summary>Créditos y datos</summary>
+<p>Run City © 2026, una obra de su autor. Todos los derechos reservados.</p>
+<p>El Valle de Aburrá y Guatapé se arman con datos abiertos:</p>
+<ul>
+<li>El mapa: © colaboradores de OpenStreetMap (licencia ODbL), vía Overture Maps Foundation.</li>
+<li>Las huellas de los edificios: Google Open Buildings (CC BY 4.0) y Microsoft ML Building Footprints (ODbL), vía Overture Maps Foundation.</li>
+<li>El relieve: SRTM de la NASA (dominio público), vía AWS Terrain Tiles.</li>
+<li>Los barrios, la malla vial y el espacio público: datos abiertos de la Alcaldía de Medellín y de Itagüí, Envigado y Sabaneta.</li>
+</ul>
+<p>El mapa del juego es una base de datos derivada de OpenStreetMap y se comparte con la misma licencia ODbL.</p>
+<p>Los gráficos 3D usan Three.js (licencia MIT; Copyright 2010–2024 Three.js Authors).</p>
+<p>Run City no recoge datos personales: tu avance se guarda solo en este equipo.</p>
+</details>`;
 export class Hud {
   constructor({ alAccion = () => {}, alPausa = () => {}, alCamara = () => {}, alVehiculo = () => {} } = {}) {
     this.cola = []; this.avisoHasta = 0; this.dialogos = []; this.dialogoHasta = 0;
@@ -18,6 +35,10 @@ export class Hud {
     $('dialogo-seguir').addEventListener('click', () => this._siguienteDialogo());
     $('panel-cerrar').addEventListener('click', () => this.cerrarPanel());
     this.alCerrarPanel = null;
+    /* A‑1 (F7): el panel es un diálogo modal (role="dialog" y aria-modal en index.html). Mientras está abierto, lo de atrás
+       queda inerte (ni el teclado ni TalkBack llegan al juego), Tab da la vuelta dentro de él y Escape o P lo cierran */
+    this._origenFoco = null; this._inertes = []; this._cerrando = false; this._porEnfocar = false; this._focoPreferido = null;
+    document.addEventListener('keydown', e => this._teclaPanel(e), true);
   }
   mostrar(si) { $('hud').hidden = !si; }
   /* la billetera y el panel de la misión se llaman en cada cuadro: solo tocan la página cuando algo cambia (cada escritura
@@ -48,7 +69,48 @@ export class Hud {
     const d = (m.dist != null ? Math.round(m.dist) + ' m ' + (m.flecha || '') : '') + reloj;
     if (d !== this._mDist) { this._mDist = d; $('mision-dist').textContent = d; }
   }
-  avisar(texto) { if (this.cola[this.cola.length - 1] !== texto && this.cola.length < 6) this.cola.push(texto); }
+  /* { ya: true } es la respuesta a un toque del jugador: sale en el cuadro siguiente, delante de los avisos que esperaban
+     en la fila, para que el botón no parezca muerto */
+  avisar(texto, { ya = false } = {}) {
+    if (ya) { this.cola = [texto, ...this.cola.filter(t => t !== texto)].slice(0, 6); this.avisoHasta = 0; return; }
+    if (this.cola[this.cola.length - 1] !== texto && this.cola.length < 6) this.cola.push(texto);
+  }
+  /* 7‑dic (Claude B): arriba, en el celular parado, nada se tapa. La tarjeta de la misión crece hacia abajo con los nombres
+     largos («Lleva 2 a Museo de Antioquia» ocupa dos líneas); el letrero del GPS va a la izquierda del radar, a la altura de su
+     borde de abajo; el aviso va al centro, más abajo, y el botón del mapa debajo del radar. Se cruzaban. Ahora, medido en la
+     pantalla de verdad:
+     - si la tarjeta alcanza el letrero, el letrero baja lo justo (--letrero-baja);
+     - el aviso va debajo de todo lo que tenga encima en su columna (el letrero del lugar, la tarjeta, el letrero, el radar y,
+       con la interfaz grande, el botón del mapa): --aviso-arriba, y estilos.css nunca lo sube de su sitio de siempre. La
+       columna es la mitad del centro de la pantalla, lo más ancho que puede ser el aviso (left: 50%), así que todos los avisos
+       salen a la misma altura. En el celular acostado el aviso va arriba al centro y, al 100 %, nada cae en su columna; con
+       la interfaz grande, la tarjeta y el botón del mapa sí, y el aviso baja.
+     ResizeObserver avisa solo cuando algo cambia de tamaño, así que no se mide nada en el bucle. Las medidas de
+     getBoundingClientRect son de la pantalla; el letrero y el aviso van con zoom (--escala-ui), por eso se divide por la escala */
+  vigilarLetrero(letrero) {
+    if (!letrero || typeof ResizeObserver !== 'function') return;
+    const mision = $('mision'), raiz = document.documentElement;
+    const caja = el => { if (!el || el.hidden || !el.offsetParent) return null; const r = el.getBoundingClientRect(); return r.width && r.height ? r : null; };
+    let baja = 0, aviso = 0;
+    const acomodar = () => {
+      const z = parseFloat(raiz.style.getPropertyValue('--escala-ui')) || 1, m = caja(mision), l = caja(letrero);
+      let nueva = 0, abajo = 0;
+      if (m && l) {
+        const arriba = l.top - baja * z;   // donde iría el letrero sin bajar
+        if (m.right > l.left && m.left < l.right && m.bottom + 4 * z > arriba) nueva = Math.ceil((m.bottom + 4 * z - arriba) / z);
+      }
+      const W = innerWidth, izq = W / 4 + 2, der = W * 3 / 4 - 2, radar = document.getElementById('gps-mini');
+      const encima = [caja($('lugar')), m, l && { left: l.left, right: l.right, bottom: l.bottom + (nueva - baja) * z }, caja(radar?.querySelector('canvas')), caja(document.getElementById('b-gps'))];
+      for (const r of encima) if (r && r.left < der && r.right > izq) abajo = Math.max(abajo, r.bottom + 8 * z);
+      const nuevoAviso = abajo ? Math.ceil(abajo / z) : 0;
+      if (nueva !== baja) { baja = nueva; raiz.style.setProperty('--letrero-baja', baja + 'px'); }
+      if (nuevoAviso !== aviso) { aviso = nuevoAviso; if (aviso) raiz.style.setProperty('--aviso-arriba', aviso + 'px'); else raiz.style.removeProperty('--aviso-arriba'); }
+    };
+    this._vigia = new ResizeObserver(acomodar);
+    this._vigia.observe(mision); this._vigia.observe(letrero);
+    const radar = document.getElementById('gps-mini'); if (radar) this._vigia.observe(radar);
+    addEventListener('resize', acomodar);
+  }
   /* diálogos del guion: { personaje, texto }. Caben en las líneas del diseño G‑5 (dialogo_max_lineas): si una línea es más
      larga, se parte en páginas por palabras (nada queda recortado ni escondido). Siguen solas o con «Seguir»; el juego no se detiene. */
   hablar(lineas) { for (const l of lineas) if (l) this.dialogos.push(l); if (!this.dialogoActivo) this._siguienteDialogo(); }
@@ -68,7 +130,7 @@ export class Hud {
     const el = $('dialogo');
     if (this.paginas && this.paginas.length) return this._mostrarPagina();
     const l = this.dialogos.shift();
-    if (!l) { el.hidden = true; this.dialogoActivo = false; this.paginas = null; document.body.classList.remove('hablando'); return; }
+    if (!l) { el.hidden = true; this.dialogoActivo = false; this.paginas = null; document.body.classList.remove('hablando'); this._callar(); this._pagina = null; this._cortada = false; return; }
     this.dialogoActivo = true; el.hidden = false; document.body.classList.add('hablando'); $('dialogo-quien').textContent = l.personaje;
     this.paginas = this._paginar(l.texto); this.nPaginas = this.paginas.length;
     this._mostrarPagina();
@@ -78,26 +140,155 @@ export class Hud {
     $('dialogo-texto').textContent = t;
     $('dialogo-seguir').textContent = this.nPaginas > 1 ? 'Seguir ' + i + '/' + this.nPaginas : 'Seguir';
     this.dialogoHasta = performance.now() + Math.max(3500, t.length * 60);
+    this._pagina = { t, i }; this._cortada = false;
+    this._leerPagina();
+  }
+  /* A‑9 («Leer en voz alta»): se lee la página del diálogo (con quién habla, en la primera) y el diálogo no sigue solo hasta
+     que la voz termine. Si la voz nunca avisa que terminó (pasa en algunos navegadores), sigue igual al cabo de un tope
+     generoso. Mientras haya un panel abierto (la pausa, una página, el mapa), el diálogo espera callado, y al cerrarlo se
+     lee la página otra vez desde el principio. Con la lectura apagada, nada de esto cambia el diálogo. */
+  _leerPagina() {
+    const cortada = this._cortada;
+    this._esperaVoz = false; this._cortada = false;
+    if (!this._pagina) return;
+    /* apagaron la lectura con la página cortada: el diálogo vuelve a seguir solo */
+    if (!lecturaActiva()) { if (cortada) this.dialogoHasta = Math.min(this.dialogoHasta, performance.now() + 1500); return; }
+    if (!$('panel').hidden) { this._cortada = true; return; }
+    const { t, i } = this._pagina;
+    const token = this._lectura = (this._lectura || 0) + 1, quien = $('dialogo-quien').textContent;
+    const dicho = (i === 1 && quien ? quien + '. ' : '') + t.replace(/\s…$/, '');
+    const alTerminar = () => { if (this._lectura === token && this._esperaVoz) { this._esperaVoz = false; this.dialogoHasta = performance.now() + 900; } };
+    if (leerEnVoz(dicho, { alTerminar })) { this._esperaVoz = true; this.dialogoHasta = performance.now() + Math.max(8000, dicho.length * 160); }
+  }
+  /* calla la voz. Si cortó una página del diálogo, queda pendiente: se lee otra vez al cerrar el panel */
+  _callar() {
+    callarVoz(); this._lectura = (this._lectura || 0) + 1;
+    if (this._esperaVoz) { this._esperaVoz = false; this._cortada = true; }
   }
   cuadro(ahora = performance.now()) {
     const el = $('aviso');
     if (ahora > this.avisoHasta) { const t = this.cola.shift(); if (t) { el.textContent = t; el.hidden = false; this.avisoHasta = ahora + 2200; } else el.hidden = true; }
-    if (this.dialogoActivo && ahora > this.dialogoHasta) this._siguienteDialogo();
+    /* con una página del diálogo cortada por un panel (A‑9), el diálogo espera a que se cierre */
+    if (this.dialogoActivo && ahora > this.dialogoHasta && !(this._cortada && !$('panel').hidden)) this._siguienteDialogo();
   }
   /* ---- paneles ---- */
-  abrirPanel(titulo, html, alCerrar = null) { $('panel-titulo').textContent = titulo; $('panel-cuerpo').innerHTML = html; $('panel').hidden = false; this.alCerrarPanel = alCerrar; return $('panel-cuerpo'); }
-  cerrarPanel() { $('panel').hidden = true; const f = this.alCerrarPanel; this.alCerrarPanel = null; if (f) f(); }
+  abrirPanel(titulo, html, alCerrar = null) {
+    const panel = $('panel');
+    /* el botón que lo abrió, para devolverle el foco al cerrar. Si un panel abre otro al cerrarse (los ajustes vuelven a la
+       pausa), se conserva el del primero */
+    if (panel.hidden && !this._cerrando) this._origenFoco = document.activeElement;
+    this._callar();
+    $('panel-titulo').textContent = titulo; $('panel-cuerpo').innerHTML = html; panel.hidden = false; this.alCerrarPanel = alCerrar;
+    this._modal(); this._enfocar();
+    return $('panel-cuerpo');
+  }
+  cerrarPanel() {
+    this._callar();
+    $('panel').hidden = true; const f = this.alCerrarPanel; this.alCerrarPanel = null;
+    this._cerrando = true;
+    try { if (f) f(); } finally { this._cerrando = false; }
+    /* si al cerrarse se abrió otro, el diálogo sigue; si no, el juego vuelve a ser de uno y la página del diálogo que se
+       cortó se lee otra vez (A‑9) */
+    if ($('panel').hidden) { this._soltar(); if (this._cortada && this.dialogoActivo) this._leerPagina(); }
+  }
   get panelAbierto() { return !$('panel').hidden; }
+  /* ---- el diálogo (A‑1) ---- */
+  _enfocables() {
+    return [...$('panel').querySelectorAll('button, [href], input, select, textarea, summary, [tabindex]:not([tabindex="-1"])')]
+      .filter(el => !el.disabled && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden');
+  }
+  /* lo de atrás (el lienzo, el HUD, la portada…) queda inerte mientras el panel está abierto */
+  _modal() {
+    if (this._inertes.length) return;
+    for (const el of document.body.children) if (el.id !== 'panel' && el.tagName !== 'SCRIPT' && !el.inert) { el.inert = true; this._inertes.push(el); }
+  }
+  /* el foco entra al panel cuando el que lo abrió termina de llenarlo (la pausa le agrega botones después de abrirlo):
+     al botón equivalente si se rehízo (el garaje al comprar); si no, al primer control, si se ve sin bajar; si no se ve
+     (un texto largo, como una página perdida), al título, para que el lector de pantalla empiece por arriba */
+  _enfocar() {
+    if (this._porEnfocar) return; this._porEnfocar = true;
+    queueMicrotask(() => {
+      this._porEnfocar = false;
+      const panel = $('panel'), pref = this._focoPreferido; this._focoPreferido = null;
+      if (panel.hidden) return;
+      const lista = this._enfocables();
+      let el = pref ? lista.find(x => x.matches(pref)) : null;
+      if (!el) {
+        const tarjeta = panel.querySelector('.tarjeta').getBoundingClientRect(), cabeza = panel.querySelector('.cabeza').getBoundingClientRect();
+        const primero = lista.find(x => x !== $('panel-cerrar')), r = primero && primero.getBoundingClientRect();
+        el = r && r.top >= cabeza.bottom - 1 && r.bottom <= tarjeta.bottom + 1 ? primero : $('panel-titulo');
+      }
+      el.focus({ preventScroll: true });
+    });
+  }
+  /* el control con el foco, por sus atributos data-*, para volver a él cuando el panel se rehace */
+  _claveFoco() {
+    const a = document.activeElement; if (!a || !$('panel-cuerpo').contains(a)) return null;
+    const d = [...a.attributes].filter(x => x.name.startsWith('data-'));
+    return d.length ? a.tagName.toLowerCase() + d.map(x => `[${x.name}="${CSS.escape(x.value)}"]`).join('') : null;
+  }
+  _soltar() {
+    for (const el of this._inertes) el.inert = false; this._inertes = [];
+    const o = this._origenFoco; this._origenFoco = null;
+    if (o && o !== document.body && o.isConnected && !o.closest('[hidden], [inert]') && o.getClientRects().length) o.focus({ preventScroll: true });
+    else if ($('panel').contains(document.activeElement)) document.activeElement.blur();
+  }
+  /* en la fase de captura, antes que el teclado del juego: Escape y P cierran; Tab no se sale del panel */
+  _teclaPanel(e) {
+    if (!this.panelAbierto) return;
+    const t = e.target, escribe = !!t && (['INPUT', 'SELECT', 'TEXTAREA'].includes(t.tagName) || t.isContentEditable);
+    if (e.key === 'Escape' || (e.code === 'KeyP' && !escribe && !e.ctrlKey && !e.metaKey && !e.altKey)) {
+      e.preventDefault(); e.stopPropagation();
+      if (!e.repeat) this.cerrarPanel();
+      return;
+    }
+    if (e.key !== 'Tab') return;
+    const lista = this._enfocables(); if (!lista.length) return;
+    const a = document.activeElement, i = lista.indexOf(a), dentro = $('panel').contains(a);
+    if (e.shiftKey ? !dentro || i <= 0 : !dentro || i === lista.length - 1) { e.preventDefault(); (e.shiftKey ? lista[lista.length - 1] : lista[0]).focus(); }
+  }
   /* vestuario (opcional): { items: [{ id, nombre, cat, color, precio }], estrellas, comprados, puestos, alComprar(id), alPoner(id) }:
      el vestuario de prestigio de Orbe, que se paga con estrellas (decisión del autor del 28‑nov) */
-  garaje(catalogo, estado, alElegir, vestuario = null) {
-    const CAT = { casco: 'casco', ropa: 'ropa', pintura: 'pintura', piel: 'piel', pelo: 'pelo' };
+  garaje(catalogo, estado, alElegir, vestuario = null, extras = null) {
+    const CAT = { casco: 'casco', ropa: 'ropa', pintura: 'pintura', piel: 'piel', pelo: 'pelo', estela: 'estela', mascota: 'compañero' };
     const prest = vestuario && vestuario.items.length ? '<div class="prestigio"><h3>★ Vestuario de prestigio · tienes ' + fmt(vestuario.estrellas) + ' estrellas</h3><p class="d">Las estrellas se ganan con logros en Orbe (páginas perdidas, pistas, misiones, rachas y carreras) y solo se gastan aquí.</p><div class="lista">' + vestuario.items.map(it => {
       const tiene = vestuario.comprados.includes(it.id), puesto = vestuario.puestos.includes(it.id);
       const boton = puesto ? '<button class="b48" disabled>Puesto</button>' : tiene ? `<button class="b48" data-poner="${it.id}">Poner</button>` : `<button class="b48 primario" data-comprar="${it.id}"${vestuario.estrellas < it.precio ? ' disabled' : ''}>★ ${it.precio}</button>`;
       return `<div class="ficha"><span class="t"><i class="muestra" style="background:${esc(it.color || '#ccc')}"></i>${esc(it.nombre)}</span>${boton}<span class="d">${CAT[it.cat] || it.cat}${tiene ? ' · tuyo' : ''}</span></div>`;
     }).join('') + '</div></div>' : '';
-    const html = '<p class="d">Elige cómo recorrer Orbe. Todos los vehículos están disponibles para probar sus controles en esta edición; los precios en páginas son de referencia.</p><div class="lista">' + catalogo.vehiculos.map(v => {
+    const seg = extras?.seguridad && extras.seguridad.items?.length ? '<div class="prestigio"><h3>🛡 Implementos de seguridad · ' + fmt(extras.seguridad.hojas) + ' ❦ · ' + fmt(extras.seguridad.creditos) + ' ◈</h3><p class="d">Se compran con Hojas de Las Bicis o Créditos de El Transporte Público y funcionan de verdad al rodar.</p><div class="lista">' + extras.seguridad.items.map(it => {
+      const tiene = extras.seguridad.comprados.includes(it.id);
+      const saldo = it.moneda === 'creditos' ? extras.seguridad.creditos : extras.seguridad.hojas;
+      const signo = it.moneda === 'creditos' ? '◈' : '❦';
+      const boton = tiene ? '<button class="b48" disabled>✓ Equipado</button>' : `<button class="b48 primario" data-seg="${it.id}"${saldo < it.precio ? ' disabled' : ''}>${signo} ${it.precio}</button>`;
+      return `<div class="ficha${tiene ? ' actual' : ''}"><span class="t"><i class="muestra" style="background:${esc(it.color || '#0e6378')}"></i>${esc(it.nombre)}</span>${boton}<span class="d">${esc(it.beneficio)}</span></div>`;
+    }).join('') + '</div></div>' : '';
+    const acu = extras?.acuaticos && extras.acuaticos.items?.length ? '<div class="prestigio"><h3>🚤 Flota acuática · agua y Guatapé</h3><p class="d">Elige qué embarcación usarás al tocar 🚤 en el agua (sin cambiar tus 17 vehículos terrestres).</p><div class="lista">' + extras.acuaticos.items.map(it => {
+      const actual = extras.acuaticos.actual === it.id;
+      const vel = Math.round((it.velocidad_m_s || 12) * 3.6) + ' km/h';
+      return `<div class="ficha${actual ? ' actual' : ''}"><span class="t"><i class="muestra" style="background:${esc(it.color || '#1f6fa8')}"></i>${esc(it.nombre)}</span><button class="b48${actual ? ' primario' : ''}" data-aq="${it.id}">${actual ? 'En uso' : 'Elegir'}</button><span class="d">${esc(it.ventaja)} · ${vel}</span></div>`;
+    }).join('') + '</div></div>' : '';
+    const pers = extras?.personaje && extras.personaje.categorias?.length ? (() => {
+      const P = extras.personaje, cat = P.categorias.find(c => c.id === P.catActiva) || P.categorias[0];
+      const tabs = '<div class="tabs-cos">' + P.categorias.map(c => `<button class="b48${c.id === cat.id ? ' primario' : ''}" data-cos-tab="${c.id}">${esc(c.nombre)}</button>`).join('') + '</div>';
+      const items = cat.items.map(it => {
+        const puesto = P.puestos?.[cat.id] === it.id;
+        const gratis = !it.precio || it.precio <= 0;
+        const tiene = gratis || P.comprados.includes(it.id);
+        const boton = puesto ? '<button class="b48" disabled>Puesto</button>' : tiene ? `<button class="b48" data-cos-cat="${cat.id}" data-cos-id="${it.id}">Usar</button>` : `<button class="b48 primario" data-cos-cat="${cat.id}" data-cos-id="${it.id}"${P.paginas < it.precio ? ' disabled' : ''}>▤ ${fmt(it.precio)}</button>`;
+        const muestra = it.color || (it.colores && it.colores[0]) || '#ccc';
+        return `<div class="ficha${puesto ? ' actual' : ''}"><span class="t"><i class="muestra" style="background:${esc(muestra)}"></i>${esc(it.nombre)}</span>${boton}<span class="d">${gratis ? 'Gratis' : tiene ? 'Tuyo' : fmt(it.precio) + ' páginas'}</span></div>`;
+      }).join('');
+      return `<div class="prestigio"><h3>🧑‍🎨 Tu repartidor · ${fmt(P.paginas)} ▤</h3><p class="d">Personaliza piel, pelo, casco, ropa y pintura en vivo sobre tu personaje 3D.</p><div class="lista">${tabs}${items}</div></div>`;
+    })() : '';
+    const comp = extras?.companeros && extras.companeros.items?.length ? '<div class="prestigio"><h3>🐾 Compañeros y estelas · ' + fmt(extras.companeros.paginas) + ' ▤</h3><p class="d">Desbloquea compañeros 3D (Perro Bache, Gata Tinta) y estelas al rodar con tus páginas de EMSAY.</p><div class="lista">' + extras.companeros.items.map(it => {
+      const puesto = extras.companeros.puestos[it.cat] === it.id;
+      const gratis = !it.precio || it.precio <= 0;
+      const tiene = gratis || extras.companeros.comprados.includes(it.id);
+      const boton = puesto ? '<button class="b48" disabled>Puesto</button>' : tiene ? `<button class="b48" data-comp-cat="${it.cat}" data-comp-id="${it.id}">Usar</button>` : `<button class="b48 primario" data-comp-cat="${it.cat}" data-comp-id="${it.id}"${extras.companeros.paginas < it.precio ? ' disabled' : ''}>▤ ${fmt(it.precio)}</button>`;
+      return `<div class="ficha${puesto ? ' actual' : ''}"><span class="t"><i class="muestra" style="background:${esc(it.color || '#c9935e')}"></i>${esc(it.nombre)}</span>${boton}<span class="d">${CAT[it.cat] || it.cat}${gratis ? ' · gratis' : tiene ? ' · tuyo' : ' · ' + fmt(it.precio) + ' páginas'}</span></div>`;
+    }).join('') + '</div></div>' : '';
+    const html = '<p class="d">Elige cómo recorrer la ciudad. Todos los vehículos están disponibles para probar sus controles en esta edición; los precios en páginas son de referencia.</p><div class="lista">' + catalogo.vehiculos.map(v => {
       /* la velocidad real en plano (dinamica.js, 3‑dic: la que muestra el marcador); a pie y el jetpack, las de siempre */
       const kmh = DINAMICA[v.id] ? DINAMICA[v.id].vmax : typeof v.mundo_abierto.velocidad_m_s === 'number' ? Math.round(v.mundo_abierto.velocidad_m_s * 3.6) : null;
       const vel = kmh ? 'hasta ' + kmh + ' km/h' + (DINAMICA[v.id] && !DINAMICA[v.id].salto ? ' · no salta' : '') : 'camina 13 · corre 25 km/h';
@@ -105,28 +296,96 @@ export class Hud {
       const pv = Math.round(100 * Math.min(1, (kmh || 25) / 90)), pm = Math.round(100 * Math.min(1, (v.carrera.manejo || 1) / 1.3));
       const actual = estado.vehiculo === v.id;
       return `<div class="ficha${actual ? ' actual' : ''}"><span class="t">${esc(v.nombre)}</span><button class="b48${actual ? ' primario' : ''}" data-v="${v.id}">${actual ? 'En uso' : 'Usar'}</button><span class="d">${esc(v.ventaja)} · ${vel} · ${v.precio ? fmt(v.precio) + ' páginas' : 'gratis'}</span><span class="barras-v">Velocidad<i style="--p:${pv}%"></i>Manejo<i style="--p:${pm}%"></i></span></div>`;
-    }).join('') + '</div>' + prest;
+    }).join('') + '</div>' + seg + acu + pers + comp + prest;
     const cuerpo = this.abrirPanel('Garaje · 17 vehículos', html);
     cuerpo.querySelectorAll('button[data-v]').forEach(b => b.addEventListener('click', () => { alElegir(b.dataset.v); this.cerrarPanel(); }));
+    /* se rehace con el panel abierto: no se mueve lo que se ve, y el foco vuelve al botón equivalente (A‑1) */
+    const refrescarTodo = () => { const f = this.alCerrarPanel, foco = this._claveFoco(); this.garaje(catalogo, estado, alElegir, vestuario ? vestuario.refrescar() : null, extras ? extras.refrescar() : null); this.alCerrarPanel = f; this._focoPreferido = foco; };
     if (vestuario) {
-      const otraVez = () => { const f = this.alCerrarPanel; this.alCerrarPanel = null; this.cerrarPanel(); this.garaje(catalogo, estado, alElegir, vestuario.refrescar()); this.alCerrarPanel = f; };
-      cuerpo.querySelectorAll('button[data-comprar]').forEach(b => b.addEventListener('click', () => { if (vestuario.alComprar(b.dataset.comprar)) otraVez(); }));
-      cuerpo.querySelectorAll('button[data-poner]').forEach(b => b.addEventListener('click', () => { vestuario.alPoner(b.dataset.poner); otraVez(); }));
+      cuerpo.querySelectorAll('button[data-comprar]').forEach(b => b.addEventListener('click', () => { if (vestuario.alComprar(b.dataset.comprar)) refrescarTodo(); }));
+      cuerpo.querySelectorAll('button[data-poner]').forEach(b => b.addEventListener('click', () => { vestuario.alPoner(b.dataset.poner); refrescarTodo(); }));
+    }
+    if (extras?.seguridad) {
+      cuerpo.querySelectorAll('button[data-seg]').forEach(b => b.addEventListener('click', () => { if (extras.seguridad.alComprar(b.dataset.seg)) refrescarTodo(); }));
+    }
+    if (extras?.acuaticos) {
+      cuerpo.querySelectorAll('button[data-aq]').forEach(b => b.addEventListener('click', () => { extras.acuaticos.alElegir(b.dataset.aq); refrescarTodo(); }));
+    }
+    if (extras?.personaje) {
+      cuerpo.querySelectorAll('button[data-cos-tab]').forEach(b => b.addEventListener('click', () => { extras.personaje.alTab(b.dataset.cosTab); refrescarTodo(); }));
+      cuerpo.querySelectorAll('button[data-cos-id]').forEach(b => b.addEventListener('click', () => { if (extras.personaje.alElegir(b.dataset.cosCat, b.dataset.cosId)) refrescarTodo(); }));
+    }
+    if (extras?.companeros) {
+      cuerpo.querySelectorAll('button[data-comp-id]').forEach(b => b.addEventListener('click', () => { if (extras.companeros.alElegir(b.dataset.compCat, b.dataset.compId)) refrescarTodo(); }));
     }
   }
-  /* la historia: el prólogo como la ruta de reparto (una línea de ciclovía con una parada por misión: hecha, en curso o
-     pendiente), las páginas perdidas encontradas y las pistas del Señor Lugares */
-  historia(paginas, prologo, estado, totalPistas = 7, ruta = []) {
+  /* la historia: el prólogo de Orbe, los 3 actos del Valle de Aburrá, las postales anfibias de Guatapé,
+     las páginas perdidas encontradas y las pistas del Señor Lugares */
+  historia(paginas, prologo, estado, totalPistas = 7, ruta = [], cronica = null) {
     const tomadas = new Set(estado.perdidas);
     const paradas = ruta.map(p => `<div class="parada ${p.estado}"><i aria-hidden="true"></i><span><b>${esc(p.id)} · ${esc(p.nombre)}</b><small>${esc(p.estado === 'hecha' ? 'Entregada' : p.objetivo || '')}</small></span></div>`).join('');
-    const html = (ruta.length ? `<p class="kicker">La ruta del prólogo</p><div class="ruta">${paradas}</div>` : '') +
+    const bloqueOrbe = (ruta.length ? `<p class="kicker">La ruta del prólogo · Orbe</p><div class="ruta">${paradas}</div>` : '') +
       `<p class="kicker">Páginas perdidas de EMSAY · ${tomadas.size} de ${paginas.paginas.length}</p><p class="d">En Orbe se esconden las primeras ${prologo.paginas_perdidas.length}.</p><div class="lista">` + prologo.paginas_perdidas.map(p => {
       const pg = paginas.paginas[p.n - 1];
-      return tomadas.has(p.n) ? `<div class="ficha"><span class="t">${p.n}. ${esc(pg.titulo)}</span><span class="d">${esc(pg.texto)}</span></div>` : `<div class="ficha"><span class="t">${p.n}. ???</span><span class="d">Dicen que está en ${esc(p.donde)}.</span></div>`;
+      const boton = vozDisponible() ? `<button class="b48 leer" data-leer="${p.n}" aria-label="Leer en voz alta la página ${p.n}">🔊 Leer</button>` : '';
+      return tomadas.has(p.n) ? `<div class="ficha"><span class="t">${p.n}. ${esc(pg.titulo)}</span>${boton}<span class="d">${esc(pg.texto)}</span></div>` : `<div class="ficha"><span class="t">${p.n}. ???</span><span class="d">Dicen que está en ${esc(p.donde)}.</span></div>`;
     }).join('') + `</div><p class="kicker">Pistas del Señor Lugares · ${estado.pistas.length} de ${totalPistas}</p>`;
-    this.abrirPanel('Historia', html);
+    const bloqueValle = cronica?.actosValle?.length ? cronica.actosValle.map(a => {
+      const ms = a.misiones.map(m => `<div class="parada ${m.estado}"><i aria-hidden="true"></i><span><b>${esc(m.id)} · ${esc(m.nombre)}</b><small>${esc(m.estado === 'hecha' ? 'Cumplida · ' + m.mentor : m.mentor + (m.detalle ? ' · ' + m.detalle : ''))}</small></span></div>`).join('');
+      return `<p class="kicker">${esc(a.titulo)}</p><div class="ruta">${ms}</div>`;
+    }).join('') : '';
+    const bloqueGuatape = cronica?.postalesGuatape?.length ? (() => {
+      const halladas = cronica.postalesGuatape.filter(p => p.hallada).length;
+      const tarjetas = cronica.postalesGuatape.map((p, i) => {
+        const btn = p.hallada && vozDisponible() ? `<button class="b48 leer" data-leer-postal="${i}" aria-label="Leer en voz alta la postal ${esc(p.nombre)}">🔊 Leer</button>` : '';
+        return p.hallada
+          ? `<div class="ficha actual"><span class="t">📮 ${esc(p.nombre)}</span>${btn}<span class="d">${esc(p.texto)}</span></div>`
+          : `<div class="ficha"><span class="t">📮 ${esc(p.nombre)} · sin hallar</span><span class="d">Boya flotante en ${esc(p.lugar || 'aguas abiertas')} del embalse de Guatapé.</span></div>`;
+      }).join('');
+      return `<p class="kicker">Postales anfibias de Guatapé · ${halladas} de ${cronica.postalesGuatape.length}</p><div class="lista">${tarjetas}</div>`;
+    })() : '';
+    const bloqueLogros = cronica?.logros?.items?.length ? (() => {
+      const L = cronica.logros;
+      const tarjetas = L.items.map(it => it.hecho
+        ? `<div class="ficha actual"><span class="t">★ +${it.estrellas} · ${esc(it.nombre)}</span><span class="d">${esc(it.descripcion)}${it.frase ? ' · «' + esc(it.frase) + '»' : ''}</span></div>`
+        : `<div class="ficha"><span class="t">☆ +${it.estrellas} · ${esc(it.nombre)}</span><span class="d">${esc(it.descripcion)}</span></div>`).join('');
+      return `<p class="kicker">★ Logros y estrellas de Orbe · ${L.desbloqueados} de ${L.total} · tienes ${fmt(L.estrellas)} ★</p><p class="d">Cada logro suma estrellas ★ exclusivas para el Vestuario de prestigio del Garaje (pinturas, estelas 3D y mascotas de prestigio).</p><div class="lista">${tarjetas}</div>`;
+    })() : '';
+    const bloqueAgenda = cronica?.agenda?.items?.length ? (() => {
+      const A = cronica.agenda;
+      const evTxt = A.eventoActivo ? `Ahora en Orbe: <b>${esc(A.eventoActivo.nombre)}</b> · ${esc(A.eventoActivo.barrios.join(', '))}.` : 'Encuentra a los 8 mentores en sus barrios de Orbe.';
+      const tarjetas = A.items.map(it => {
+        const badge = it.hecha ? '✓ Cumplida' : it.enHorario ? '● En horario' : it.horarioTexto;
+        const habTxt = it.habilidad ? ` · 🎓 ${it.habilidad}` : '';
+        const boton = cronica.alGuiarMentor ? `<button class="b48${it.enHorario && !it.hecha ? ' primario' : ''}" data-mentor-guia="${esc(it.actividadId)}">🧭 Guiar</button>` : '';
+        return `<div class="ficha${it.hecha ? ' actual' : ''}"><span class="t"><i class="muestra" style="background:${esc(it.color)}"></i>${esc(it.nombreMentor)} · ${esc(it.titulo)}</span>${boton}<span class="d">${esc(it.barrio)} · ${esc(badge)}${esc(habTxt)} · +${it.paginas} ▤${it.hecha ? '' : ' · ★ +' + it.estrella}</span></div>`;
+      }).join('');
+      return `<p class="kicker">🗓 Agenda de los 8 mentores · ${A.completadas} de ${A.total}</p><p class="d">${evTxt} Completa los 8 para ganar el logro ★ +2 «Aprendiz de los ocho mentores».</p><div class="lista">${tarjetas}</div>`;
+    })() : '';
+    const html = cronica?.prioridad === 'guatape' ? bloqueGuatape + bloqueValle + bloqueOrbe + bloqueAgenda + bloqueLogros
+      : cronica?.prioridad === 'valle' ? bloqueValle + bloqueGuatape + bloqueOrbe + bloqueAgenda + bloqueLogros
+      : bloqueOrbe + bloqueAgenda + bloqueLogros + bloqueValle + bloqueGuatape;
+    const c = this.abrirPanel('Historia', html);
+    /* A‑9: el botón «🔊 Leer» de cada página o postal encontrada la lee con la voz del teléfono, aunque la lectura esté apagada */
+    c.querySelectorAll('button[data-leer]').forEach(b => b.addEventListener('click', () => {
+      const pg = paginas.paginas[+b.dataset.leer - 1]; if (pg) leerEnVoz(`Página ${b.dataset.leer}. ${pg.titulo}. ${pg.texto}`, { siempre: true });
+    }));
+    c.querySelectorAll('button[data-leer-postal]').forEach(b => b.addEventListener('click', () => {
+      const p = cronica?.postalesGuatape?.[+b.dataset.leerPostal]; if (p) leerEnVoz(`${p.nombre}. ${p.texto}`, { siempre: true });
+    }));
+    if (cronica?.alGuiarMentor) {
+      c.querySelectorAll('button[data-mentor-guia]').forEach(b => b.addEventListener('click', () => {
+        this.cerrarPanel();
+        cronica.alGuiarMentor(b.dataset.mentorGuia);
+      }));
+    }
   }
-  pagina(pg) { this.abrirPanel('Página perdida ' + pg.n + ' · ' + pg.seccion, `<h3>${esc(pg.titulo)}</h3><div class="pagina-texto">${esc(pg.texto)}</div>`); }
+  pagina(pg) {
+    const btn = vozDisponible() ? `<p><button class="b48 leer" data-leer-pag="1" aria-label="Leer en voz alta la página ${pg.n}">🔊 Leer</button></p>` : '';
+    const c = this.abrirPanel('Página perdida ' + pg.n + ' · ' + pg.seccion, `<h3>${esc(pg.titulo)}</h3><div class="pagina-texto">${esc(pg.texto)}</div>${btn}`);
+    c.querySelector('button[data-leer-pag]')?.addEventListener('click', () => leerEnVoz(`Página ${pg.n}. ${pg.titulo}. ${pg.texto}`, { siempre: true }));
+    leerEnVoz(pg.titulo + '. ' + pg.texto);
+  }
   ajustes(a, alCambiar, alCerrar = null) {
     const fila = (id, etiqueta, control) => `<label class="ajuste" for="a-${id}"><span>${etiqueta}</span>${control}</label>`;
     const html = [
@@ -135,8 +394,11 @@ export class Hud {
       fila('tamano', 'Tamaño de la palanca', `<input id="a-tamano" type="range" min="96" max="160" step="4" value="${a.tamano}">`),
       fila('opacidad', 'Opacidad de la palanca', `<input id="a-opacidad" type="range" min="0.3" max="1" step="0.05" value="${a.opacidad}">`),
       fila('zurdo', 'Modo zurdo (palanca a la derecha)', `<input id="a-zurdo" type="checkbox" ${a.zurdo ? 'checked' : ''}>`),
+      fila('vuelo', 'Volar sin sostener: un toque a saltar enciende el jetpack o la avioneta y otro lo apaga', `<input id="a-vuelo" type="checkbox" ${a.vueloFijo ? 'checked' : ''}>`),
       fila('sonido', 'Sonido', `<input id="a-sonido" type="checkbox" ${a.sonido ? 'checked' : ''}>`),
       fila('menos', 'Menos movimiento (sin vaivén de cámara)', `<input id="a-menos" type="checkbox" ${a.menosMovimiento ? 'checked' : ''}>`),
+      fila('prisa', 'Sin prisa: el doble de tiempo en los encargos, la racha y las misiones con reloj', `<input id="a-prisa" type="checkbox" ${a.sinPrisa ? 'checked' : ''}>`),
+      vozDisponible() ? fila('voz', 'Leer en voz alta los diálogos y las páginas, con la voz del teléfono', `<input id="a-voz" type="checkbox" ${a.leerEnVoz ? 'checked' : ''}>`) : '',
       fila('curvo', 'Mundo redondeado (se aplica al volver a abrir el juego)', `<input id="a-curvo" type="checkbox" ${a.mundoCurvo !== false ? 'checked' : ''}>`),
       fila('escala', 'Tamaño de la interfaz', `<select id="a-escala"><option value="0.92">Compacta</option><option value="1">Normal</option><option value="1.15">Grande</option><option value="1.3">Muy grande</option></select>`),
       fila('sensibilidad', 'Sensibilidad de la cámara', `<input id="a-sensibilidad" type="range" min="0.5" max="2" step="0.1" value="${a.sensibilidadCamara ?? 1}">`),
@@ -146,10 +408,10 @@ export class Hud {
       fila('hora', 'Hora del día', `<select id="a-hora"><option value="ciclo">Corre con el juego (un día = 24 min)</option><option value="manana">Siempre de mañana</option><option value="tarde">Siempre de tarde</option><option value="noche">Siempre de noche</option></select>`),
       fila('clima', 'El tiempo', `<select id="a-clima"><option value="cambia">Cambia (nubes, llovizna, neblina)</option><option value="despejado">Siempre despejado</option><option value="nublado">Nublado</option><option value="llovizna">Con llovizna</option><option value="neblina">Con neblina</option></select>`),
       fila('calidad', 'Calidad (al reiniciar)', `<select id="a-calidad"><option value="auto">Automática</option><option value="alta">Alta</option><option value="media">Media</option><option value="baja">Baja (celular modesto)</option></select>`)
-    ].join('');
+    ].join('') + CREDITOS;
     const c = this.abrirPanel('Ajustes', html, alCerrar);
     c.querySelector('#a-palanca').value = a.palanca; c.querySelector('#a-calidad').value = a.calidad; c.querySelector('#a-manejo').value = a.manejo || 'libre'; c.querySelector('#a-escala').value = String(a.escalaUi ?? 1); c.querySelector('#a-perspectiva').value = a.perspectiva || 'maqueta'; c.querySelector('#a-hora').value = a.hora || 'ciclo'; c.querySelector('#a-clima').value = a.clima || 'cambia';
-    const leer = () => alCambiar({ hora: c.querySelector('#a-hora').value, clima: c.querySelector('#a-clima').value, escalaUi: +c.querySelector('#a-escala').value, sensibilidadCamara: +c.querySelector('#a-sensibilidad').value, invertirCamara: c.querySelector('#a-invertir').checked, perspectiva: c.querySelector('#a-perspectiva').value, autoAlSubir: c.querySelector('#a-autosubir').checked, manejo: c.querySelector('#a-manejo').value, palanca: c.querySelector('#a-palanca').value, tamano: +c.querySelector('#a-tamano').value, opacidad: +c.querySelector('#a-opacidad').value, zurdo: c.querySelector('#a-zurdo').checked, sonido: c.querySelector('#a-sonido').checked, menosMovimiento: c.querySelector('#a-menos').checked, mundoCurvo: c.querySelector('#a-curvo').checked, calidad: c.querySelector('#a-calidad').value });
+    const leer = () => alCambiar({ hora: c.querySelector('#a-hora').value, clima: c.querySelector('#a-clima').value, escalaUi: +c.querySelector('#a-escala').value, sensibilidadCamara: +c.querySelector('#a-sensibilidad').value, invertirCamara: c.querySelector('#a-invertir').checked, perspectiva: c.querySelector('#a-perspectiva').value, autoAlSubir: c.querySelector('#a-autosubir').checked, manejo: c.querySelector('#a-manejo').value, palanca: c.querySelector('#a-palanca').value, tamano: +c.querySelector('#a-tamano').value, opacidad: +c.querySelector('#a-opacidad').value, zurdo: c.querySelector('#a-zurdo').checked, vueloFijo: c.querySelector('#a-vuelo').checked, sonido: c.querySelector('#a-sonido').checked, menosMovimiento: c.querySelector('#a-menos').checked, sinPrisa: c.querySelector('#a-prisa').checked, ...(c.querySelector('#a-voz') ? { leerEnVoz: c.querySelector('#a-voz').checked } : {}), mundoCurvo: c.querySelector('#a-curvo').checked, calidad: c.querySelector('#a-calidad').value });
     c.querySelectorAll('select, input').forEach(el => el.addEventListener('change', leer));
   }
   pausa(alSeguir, alAjustes, alPortada, alPostal = null) {

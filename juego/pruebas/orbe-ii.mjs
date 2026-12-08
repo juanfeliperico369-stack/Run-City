@@ -86,14 +86,18 @@ try {
     const deco = datos.flatMap(s => s.objetos).filter(o => o.estilo === 'deco_tropical').length;
     const playa = datos.flatMap(s => s.hitos).filter(h => h.tipo === 'playa').length;
     const muelle = datos.flatMap(s => s.hitos).find(h => h.id === 'muelle_brisamar'), plaza = datos.flatMap(s => s.hitos).find(h => h.id === 'plaza_brisamar');
-    const vestidos = [...m.sectores.values()].filter(g => g && g.getObjectByName && g.getObjectByName('decorado')).length;
-    return { barrio: e.barrioNombre, deco, playa, muelle: muelle && muelle.posicion, plaza: plaza && plaza.posicion, vestidos, sectores: e.sectores.length, vehiculo: e.vehiculo };
+    /* vestidos: los sectores al alcance del detalle (el 72 % del sector más el extra de la calidad, la misma regla de
+       actualizar() y, desde el 5‑dic, del arranque) tienen su decorado; los de más lejos nacen con el volumen y se visten al llegar */
+    const J = window.RUN_CITY._jugador.e, alcance = m.idx.tamano * 0.72 + m.detalleExtra;
+    const alAlcance = [...m.sectores.keys()].filter(id => { const s = m.idx.porId.get(id); return s && Math.hypot(s.x - J.x, s.z - J.z) < alcance; });
+    const vestidos = alAlcance.filter(id => m.sectores.get(id).getObjectByName('decorado')).length;
+    return { barrio: e.barrioNombre, deco, playa, muelle: muelle && muelle.posicion, plaza: plaza && plaza.posicion, vestidos, alAlcance: alAlcance.length, sectores: e.sectores.length, vehiculo: e.vehiculo };
   });
   assert.equal(b.barrio, 'Brisamar', 'el barrio se llama Brisamar');
   assert.ok(b.deco >= 40, 'hay casas del deco tropical: ' + b.deco);
   assert.ok(b.playa >= 1, 'la Playa de la Brisa está cargada');
   assert.ok(b.muelle && b.plaza, 'el muelle y la plaza están en los sectores cargados');
-  assert.ok(b.vestidos >= 4, 'los sectores cercanos están vestidos: ' + b.vestidos);
+  assert.ok(b.alAlcance >= 3 && b.vestidos === b.alAlcance, `los sectores cercanos están vestidos: ${b.vestidos} de los ${b.alAlcance} al alcance del detalle`);
   await foto(p, 'orbe-ii-01-brisamar');
   console.log(`✓ Brisamar: ${b.sectores} sectores cargados, ${b.deco} casas del deco tropical, la playa y el muelle; en ${b.vehiculo}`);
   /* ---- 3 y 4. el viaje al muelle y la vuelta a la plaza (el piloto de la racha: persecución pura a 14 m, solo teclas) ---- */
@@ -152,7 +156,8 @@ async function conducir(p, cerrarPaneles, destino, radio, polilinea = null, limi
     }
     await apretar([]);
     const fin = await estado();
-    assert.ok(llego(fin), 'el piloto no llegó: ' + JSON.stringify({ x: Math.round(fin.x), z: Math.round(fin.z), destino, juego_s: Math.round((fin.pasos - paso0) / 60), punto: i + '/' + (ruta ? ruta.length : 0) }));
+    /* si no llega, el mensaje dice cómo quedó, como el de piloto.mjs (5‑dic: se trabó de vuelta a la Plaza del Viento) */
+    assert.ok(llego(fin), 'el piloto no llegó: ' + JSON.stringify({ x: Math.round(fin.x), z: Math.round(fin.z), destino, juego_s: Math.round((fin.pasos - paso0) / 60), punto: i + '/' + (ruta ? ruta.length : 0), vel: +(+fin.velocidad || 0).toFixed(1), vmax, pausa: fin.pausa, caida: fin.caida, vehiculo: fin.vehiculo, trafico: fin.trafico || null }));
     return { juego_s: Math.round((fin.pasos - paso0) / 60), pared_s: Math.round((Date.now() - t0) / 1000), recorrido: Math.round(recorrido), ruta: ruta ? ruta.length : 0, vmax: Math.round(vmax * 10) / 10, sectores: sectoresVistos.size };
 }
 

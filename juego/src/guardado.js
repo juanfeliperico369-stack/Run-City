@@ -4,24 +4,66 @@
 export const CLAVE = 'runcity.v1';
 export const BASE = Object.freeze({
   v: 1, paginas: 0, hojas: 0, creditos: 0, vehiculo: 'foot', comprados: ['foot'],
-  estrellas: 0, logros: [], cosComprados: [],   // las estrellas: el prestigio de Orbe (decisión del autor del 28-nov); los logros ya premiados
-  cos: { casco: 'h0', ropa: 'r0', pintura: 'p0', piel: 's0', pelo: 'k0' },
+  estrellas: 0, logros: [], cosComprados: [], mentoresHechos: [],   // las estrellas: el prestigio de Orbe (decisión del autor del 28-nov); los logros ya premiados y mentores completados
+  cos: { casco: 'h0', ropa: 'r0', pintura: 'p0', piel: 's0', pelo: 'k0', estela: 't0', mascota: 'm0' },
   perdidas: [], pistas: [], entregas: 0, distancia_m: 0,
   prologoVisto: false, prologo: { mision: 0, paso: 0, contador: 0, terminado: false },
   racha: { record: 0, partidas: 0, tutorial: false },
-  ajustes: { palanca: 'flotante', tamano: 116, opacidad: 0.82, zurdo: false, sonido: true, menosMovimiento: false, calidad: 'auto', seguirSola: false, manejo: 'libre', escalaUi: 1, sensibilidadCamara: 1, invertirCamara: false, autoAlSubir: false, perspectiva: 'maqueta', hora: 'ciclo', clima: 'cambia' },
+  ajustes: { palanca: 'flotante', tamano: 116, opacidad: 0.82, zurdo: false, vueloFijo: false, sinPrisa: false, leerEnVoz: false, sonido: true, menosMovimiento: false, calidad: 'auto', seguirSola: false, manejo: 'libre', escalaUi: 1, sensibilidadCamara: 1, invertirCamara: false, autoAlSubir: false, perspectiva: 'maqueta', hora: 'ciclo', clima: 'cambia' },
   hora: 7.5,   // la hora de Orbe (el día sigue donde quedó)
   pos: null, creado: 0,
   aparcado: { id: '', mundo: '', x: 0, z: 0, rumbo: 0 },
   viajeLlegada: false,   // el viaje del mapa a un punto de la otra ciudad: al llegar, a la calle más cercana de ese punto   // el vehículo dejado al bajarse (id vacío: ninguno; mundo vacío: en la mochila)
   llegarAvion: false,   // ruta 2a: el vuelo al valle aterriza en el aeropuerto de Rionegro (se cumple al llegar y vuelve a false)
   vueloSecuencia: 0, vuelo: { id: 0, origen: '', destino: '' },   // § 2c (de Eón, #53): el viaje a otro mundo, pendiente hasta llegar (vuelo-persistente.js)
-  mundo: 'orbe', posValle: null,   // F3: el mundo donde quedó (orbe o valle) y el lugar en el valle; el progreso es uno solo
+  mundo: 'orbe', posValle: null, posGuatape: null,   // F3/F4: el mundo donde quedó (orbe, valle o guatape) y su lugar; el progreso es uno solo
   valleVistos: [],                 // F3: lo que ya contaron el Señor Lugares, Gómez y Rosalba en el valle
   /* F3: el acto 1 en el valle: su versión (v; el acto de otra versión vuelve a empezar), el paso, las estaciones visitadas,
      los metros de la carrera, las misiones empezadas y cumplidas (el premio se da una vez) y la última llegada en el sistema.
      Todo campo del acto debe estar aquí: la mezcla solo conserva lo que la base conoce */
-  acto1: { v: 0, paso: 0, estaciones: [], terminado: false, carrera: 0, empezadas: [], misiones: [], ultima: '' }
+  acto1: { v: 0, paso: 0, estaciones: [], terminado: false, carrera: 0, empezadas: [], misiones: [], ultima: '' },
+  /* F4: implementos de seguridad comprados con Hojas/Créditos, vehículo acuático elegido y Actos 2–3 en el valle */
+  seguridad: [], acuatico: 'lancha', encargosHechos: 0, cablesUsados: 0,
+  acto2: { v: 0, paso: 0, estaciones: [], terminado: false, carrera: 0, empezadas: [], misiones: [], ultima: '' },
+  acto3: { v: 0, paso: 0, estaciones: [], terminado: false, carrera: 0, empezadas: [], misiones: [], ultima: '' },
+  /* las ediciones EnCicla y El Metro, cada una en su ranura (edicion.js): la misión activa, las cumplidas, lo medido en el valle
+     y el récord de cada modo. Hasta el 6‑dic no estaba en la base y la mezcla lo borraba al cargar: cada recarga empezaba las
+     misiones de nuevo */
+  edicionProg: { activa: '', hechas: [], bienvenidaVista: false, stats: { bici_m: 0, ciclovia_m: 0, viajes: 0, barrios: [], estaciones: [] },
+    modos: { maquinista: { turnos: 0, mejor: 0, paradas: 0, perfectas: 0 },
+      /* los modos arcade de EnCicla (modos/encicla-arcade.js): los récords de cada uno, y lo abierto en el Apoyo */
+      prestamo: { turnos: 0, mejor: 0, renovaciones: 0, amonestaciones: 0, suspensiones: 0 },
+      palmas: { bajadas: 0, mejores: { alto: 0, mirador: 0, curvas: 0, poblado: 0 }, medallas: { alto: '', mirador: '', curvas: '', poblado: '' } },
+      apoyo: { turnos: 0, temporadas: 0, abiertas: [], zonas: [] },
+      /* 7‑dic: la Sala de Control de EnCicla (modos/oficios.js): los turnos, el mejor servicio (%), los días con la meta y lo hecho */
+      monitoreo: { turnos: 0, mejor: 0, cumplidos: 0, movidas: 0, reparadas: 0 },
+      /* 7‑dic: el Puesto de Control de El Metro (modos/oficios.js): los turnos, la mejor puntualidad (%), los turnos con la meta,
+         los trenes despachados y las rutas equivocadas */
+      puesto: { turnos: 0, mejor: 0, cumplidos: 0, despachos: 0, faltas: 0 },
+      /* 7‑dic: el Técnico y el Balance de EnCicla (modos/encicla-campo.js): los turnos, el mejor (❦), los turnos completos y
+         lo hecho (las fallas reparadas y las bicis movidas) */
+      tecnico: { turnos: 0, mejor: 0, cumplidos: 0, reparadas: 0 },
+      balance: { turnos: 0, mejor: 0, cumplidos: 0, bicis: 0 },
+      /* 7‑dic: los oficios de turno corto de EnCicla (modos/oficios.js, OFICIOS_PANEL): los turnos, el mejor (❦), los turnos con
+         la meta principal y lo hecho en el Mecánico (bicis reparadas y perfectas), la Bodega (piezas clasificadas y camiones
+         llenos) y el Anfitrión (personas atendidas y las que se fueron enojadas) */
+      mecanico: { turnos: 0, mejor: 0, cumplidos: 0, reparadas: 0, perfectas: 0 },
+      bodega: { turnos: 0, mejor: 0, cumplidos: 0, clasificadas: 0, camiones: 0 },
+      anfitrion: { turnos: 0, mejor: 0, cumplidos: 0, atendidos: 0, enojados: 0 },
+      /* 7‑dic: los rompecabezas de los juegos originales (modos/rompecabezas.js, ROMPECABEZAS de modos/oficios.js): los turnos, el
+         mejor (❦ en EnCicla, ◈ en El Metro), los turnos con la meta principal y lo hecho. EnCicla: el Circuito LED, el Tótem
+         Óptico, Moravia, el Semaforero, el Despacho, la Línea A y el Roguelite; El Metro: el Metroplús, el Reparto y el cable */
+      circuito: { turnos: 0, mejor: 0, cumplidos: 0, resueltos: 0 },
+      laser: { turnos: 0, mejor: 0, cumplidos: 0, resueltos: 0 },
+      moravia: { turnos: 0, mejor: 0, cumplidos: 0, resueltos: 0 },
+      semaforero: { turnos: 0, mejor: 0, cumplidos: 0, vehiculos: 0, choques: 0 },
+      despacho: { turnos: 0, mejor: 0, cumplidos: 0, entregas: 0 },
+      lineaA: { turnos: 0, mejor: 0, cumplidos: 0, trenes: 0 },
+      roguelite: { turnos: 0, mejor: 0, cumplidos: 0, rondas: 0 },
+      metroplus: { turnos: 0, mejor: 0, cumplidos: 0, buses: 0, choques: 0 },
+      reparto: { turnos: 0, mejor: 0, cumplidos: 0, trenes: 0 },
+      cable: { turnos: 0, mejor: 0, cumplidos: 0, resueltos: 0 } } },
+  album: []   // 6‑dic: las vistas del valle ya contempladas (modos/perspectivas.js), en cualquier juego
 });
 function mezclar(base, dato) {
   if (Array.isArray(base)) return Array.isArray(dato) ? dato.slice(0, 500) : base.slice();
@@ -35,10 +77,13 @@ function mezclar(base, dato) {
 let ranuraActual = '';
 export function ranura(nombre = '') { ranuraActual = nombre ? '.' + nombre : ''; return CLAVE + ranuraActual; }
 const clave = () => CLAVE + ranuraActual;
+function sistemaPideMenosMovimiento() { try { return !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches; } catch (err) { return false; } }
 export function cargar(almacen = globalThis.localStorage) {
   let dato = null;
   try { dato = JSON.parse(almacen.getItem(clave()) || (ranuraActual ? almacen.getItem(CLAVE) : null) || 'null'); } catch (e) { dato = null; }
   const e = mezclar(BASE, dato);
+  /* A‑2 (F7): mientras el guardado no diga nada, «Menos movimiento» empieza como lo pida el sistema (prefers-reduced-motion) */
+  if (typeof dato?.ajustes?.menosMovimiento !== 'boolean') e.ajustes.menosMovimiento = sistemaPideMenosMovimiento();
   if (!e.creado) e.creado = Date.now();
   if (!e.comprados.includes('foot')) e.comprados.unshift('foot');
   for (const k of ['paginas', 'hojas', 'creditos', 'estrellas']) e[k] = Math.max(0, Math.floor(e[k]));

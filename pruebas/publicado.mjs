@@ -27,6 +27,10 @@ for (const r of ['juego/orbe', 'datos/orbe', 'mundo/orbe/ciudad', 'juego/vitrina
 const portada = fs.readFileSync(path.join(carpeta, 'juego', 'index.html'), 'utf8');
 assert.doesNotMatch(portada, /href="orbe\/"|p-motor|p-diagnostico|Banco técnico|Informe de prueba/, 'la portada no lleva escenas ni botones de prueba');
 assert.match(portada, new RegExp(`run-city-version" content="${VERSION.replace(/\./g, '\\.')}"`), 'la versión de Run City va en la página');
+/* la política de privacidad (F7 § 2.4) va en la raíz, sin scripts ni recursos de afuera */
+const privacidad = fs.readFileSync(path.join(carpeta, 'privacidad.html'), 'utf8');
+assert.match(privacidad, /Política de privacidad de Run City/, 'la política de privacidad va en lo publicado');
+assert.doesNotMatch(privacidad, /<script\b|<(link|img|iframe|source)\b[^>]*\b(src|href)="(https?:)?\/\//i, 'la política de privacidad no carga nada de afuera');
 
 const srv = await servir(0, carpeta);
 const nav = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'], ...(process.env.MC_CHROMIUM ? { executablePath: process.env.MC_CHROMIUM } : {}) });

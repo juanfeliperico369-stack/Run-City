@@ -83,6 +83,7 @@ try {
   if ('src/nucleo/bucle.js' in V) assert.equal(e0.motor.bucle, 'motor', 'el bucle de paso fijo es el del motor');
   if ('src/fisica/arcade.js' in V) assert.equal(e0.motor.fisica, 'motor', 'el movimiento del § 12 es el del motor');
   if ('src/camara/camara.js' in V) assert.equal(e0.motor.camara, 'motor § 5', 'la cámara es la única del § 5, la del motor');
+  if ('src/fisica/utileria.js' in V && 'src/render/utileria.js' in V) assert.equal(e0.motor.utileria, 'motor', 'la utilería que sale volando es la del motor (A‑P5)');
   assert.ok(e0.sectores.length >= 4, 'los sectores cercanos cargaron: ' + e0.sectores);
   /* la cámara: panorámica, arriba del jugador y a la distancia justa (§ 5) */
   const dCam = Math.hypot(e0.camara.x - e0.x, e0.camara.y - e0.y, -e0.camara.z - e0.z);
@@ -206,12 +207,19 @@ try {
   await dentro('#b-accion');
   await p.locator('#b-accion').tap();
   await esperar(() => window.RUN_CITY.estado().carrera?.fase === 'carrera', undefined, 10000);
+  await esperar(() => { const r = document.querySelector('#gps-mini'); return r && !r.hidden && getComputedStyle(r).display !== 'none'; });
+  const radar = await p.locator('#gps-mini').boundingBox(), accion = await p.locator('#b-accion').boundingBox();
+  assert.ok(radar && accion, 'el radar y la salida están visibles durante la carrera');
+  assert.ok(radar.x + radar.width <= accion.x || accion.x + accion.width <= radar.x || radar.y + radar.height <= accion.y || accion.y + accion.height <= radar.y, 'el radar no tapa el botón de salida');
+  assert.equal(await p.locator('#gps-mini').evaluate(el => getComputedStyle(el).pointerEvents), 'none');
+  assert.equal(await p.locator('#b-gps').isVisible(), false, 'no se ofrece abrir el mapa durante la carrera');
   await esperar(() => window.RUN_CITY.estado().carrera?.distancia > 25, undefined, 60000);
   await foto('05-carrera');
   const enCarrera = await estado();
   assert.ok(enCarrera.carrera.carriles >= 1 && enCarrera.carrera.carriles <= 4, 'carriles según el ancho real: ' + enCarrera.carrera.carriles);
   await p.locator('#b-accion').tap();
   await esperar(() => window.RUN_CITY.estado().carrera === null, undefined, 10000);
+  await esperar(() => !document.querySelector('#gps-mini').hidden && getComputedStyle(document.querySelector('#b-gps')).display !== 'none');
   const fuera = await estado();
   /* el aviso del final de la carrera, como todo texto de la interfaz, se lee completo */
   const cortados = await p.evaluate(() => ['aviso', 'mision', 'dialogo-texto'].map(id => document.getElementById(id)).filter(el => el && el.getClientRects().length && el.scrollHeight > el.clientHeight + 1).map(el => el.id + ': «' + el.textContent + '»'));
@@ -348,11 +356,12 @@ try {
   const cercana = e => e.vida.bandadas.slice().sort((a, b) => Math.hypot(a[0] - e.x, a[1] - e.z) - Math.hypot(b[0] - e.x, b[1] - e.z))[0];
   await conducirHasta(e => e.vida.vuelos > v0.vuelos, cercana, 120000);
   assert.ok((await estado()).vida.volando >= 1, 'las palomas salen volando cuando el repartidor pasa cerca');
-  /* terminar la racha vuelve a la cámara única en 3D, con todos sus píxeles */
+  /* terminar la racha vuelve a la cámara única en 3D, con todos sus píxeles: los que diga la resolución dinámica (6‑dic: viene
+     encendida con la calidad «Automática»), nunca los gruesos del bolsillo */
   await p.locator('#b-pausa').tap();
   await esperar(() => !!document.querySelector('#z-racha-fin'));
   await p.locator('#z-racha-fin').tap();
-  await esperar(() => { const e = window.RUN_CITY.estado(); return !e.racha.activa && !e.bolsillo && e.pixeles >= 1 && !document.body.classList.contains('bolsillo'); });
+  await esperar(() => { const e = window.RUN_CITY.estado(); return !e.racha.activa && !e.bolsillo && e.pixeles === e.resolucion.ratio && e.pixeles >= e.resolucion.base * 0.65 - 1e-9 && !document.body.classList.contains('bolsillo'); });
   for (let i = 0; i < 3 && await p.locator('#r-seguir').isVisible().catch(() => false); i++) { await p.locator('#r-seguir').tap(); await p.waitForTimeout(200); }
   /* el día corre con el juego y se detiene en la pausa; la llovizna se elige en Ajustes y cae */
   await p.locator('#b-pausa').tap();

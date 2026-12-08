@@ -1,8 +1,7 @@
 /* Run City · los modelos «hero» del valle (F3 § 2c: los hizo Eón, #57; el Claude central los trajo el 2‑dic). En metros, sin marcas
  * gráficas, con dos niveles de detalle (lod 0 y 1), anclados a una sola huella real:
  * - estadio_atanasio: el Estadio Atanasio Girardot, la variante histórica anterior a la modernización de 2026, sin interior;
- * - inteligente_rio: el Edificio Inteligente del Río (nombre del juego), una versión exterior interpretada. Falta ubicarlo: la huella
- *   de cerca no tiene el tamaño del edificio real;
+ * - inteligente_rio: el Edificio Inteligente del Río (nombre del juego), anclado a su huella real de 100 × 134 m en V54_101;
  * - torre_aguja_175: una versión alterna de la Torre de la Aguja (nombre del juego) con su altura oficial de 175 m y sus dos remates
  *   asimétricos. Sin usar todavía: el modelo que va es el de Gemini (#49, hitos.js); se elige uno viéndolos juntos.
  * Las proporciones son estilizadas, no un levantamiento de fachada. */
@@ -66,6 +65,53 @@ export function atanasio(ancho=197,fondo=213,{lod=0}={}){
   const x=sx*w*.34,z=sz*d*.34;
   m.caja(x,20,z,1.1,40,1.1,C.oscuro);m.caja(x,42,z,7,4,1.1,C.plata);
   m.caja(x,42,z+.60,6.6,3.4,.1,'#f5faff',.9);
+ }
+ return m;
+}
+/* Un estadio abierto de municipio o de barrio (Claude A, 6‑dic, la fidelidad del § 5 de docs/RONDA-6DIC-NOCHE.md): la cancha con sus
+   líneas y sus arcos, la pista atlética, la tribuna principal con su cubierta, la de enfrente más baja y sin cubierta, el
+   cerramiento y las cuatro torres de luz. A escala real: el ancho y el fondo salen del polígono del estadio en los datos abiertos (el
+   rectángulo que lo encierra, en herramientas/hitos-valle.mjs), con la cancha reglamentaria de 105 × 68 m si cabe. Sin nombres ni
+   escudos: el juego lo llama por un nombre descriptivo. Todo son cajas cerradas: con los edificios por una cara no lleva espalda. */
+export function estadioAbierto(ancho = 150, fondo = 110) {
+ const m = new Malla(), w = Math.min(220, Math.max(90, limitado(ancho, 150))), d = Math.min(170, Math.max(64, limitado(fondo, 110)));
+ const muro = 1, hueco = 1.5, paso = 1.6, alto = .8;
+ const pista = Math.min(8, Math.max(3, (d - 64) * .1));
+ /* las gradas que caben a cada lado; si no caben dos, la cancha se encoge */
+ const libreZ = d * .5 - muro - pista - hueco;
+ const cd = Math.min(68, (libreZ - 2 * paso) * 2), cw = Math.min(105, w - 2 * (pista + 6));
+ const pasos = Math.max(2, Math.min(7, Math.floor((libreZ - cd * .5) / paso)));
+ m.caja(0, .06, 0, cw + pista * 2, .12, cd + pista * 2, '#b85a3f');   // la pista, de arcilla
+ m.caja(0, .14, 0, cw, .12, cd, '#368446');                           // el césped
+ const linea = '#e7eae0';
+ for (const x of [-cw * .5 + .1, 0, cw * .5 - .1]) m.caja(x, .22, 0, .2, .04, cd - .2, linea);
+ for (const z of [-cd * .5 + .1, cd * .5 - .1]) m.caja(0, .22, z, cw - .2, .04, .2, linea);
+ const area = Math.min(40.3, cd * .6), fondoArea = Math.min(16.5, cw * .16);
+ for (const s of [-1, 1]) {
+  m.caja(s * (cw * .5 - fondoArea), .22, 0, .2, .04, area, linea);
+  for (const z of [-area * .5, area * .5]) m.caja(s * (cw * .5 - fondoArea * .5), .22, z, fondoArea, .04, .2, linea);
+  /* el arco: dos palos y el travesaño, de 7,32 × 2,44 m */
+  for (const z of [-3.66, 3.66]) m.caja(s * cw * .5, 1.22, z, .12, 2.44, .12, '#f4f6f2');
+  m.caja(s * cw * .5, 2.44, 0, .12, .12, 7.44, '#f4f6f2');
+ }
+ /* las tribunas, a lo largo de la cancha: la principal (−Z, hacia el frente) y la de enfrente, dos gradas más baja */
+ const largo = Math.min(cw * .92, w - 2 * (muro + 4)), z0 = cd * .5 + pista + hueco;
+ for (const s of [-1, 1]) {
+  const n = s < 0 ? pasos : Math.max(2, pasos - 2);
+  for (let i = 0; i < n; i++) { const h = alto * (i + 1); m.caja(0, h / 2, s * (z0 + (i + .5) * paso), largo, h, paso, i % 2 ? '#879db4' : '#7e91a0'); }
+ }
+ /* la cubierta de la principal, sobre columnas en la espalda */
+ const fondoT = pasos * paso, yT = alto * pasos + 3.2;
+ m.caja(0, yT, -(z0 + fondoT * .45), largo * .8, .35, fondoT * 1.1, '#e3e3df');
+ for (let i = 0; i < 5; i++) m.caja(-largo * .4 + largo * .8 * i / 4, yT / 2, -(z0 + fondoT - .3), .5, yT, .5, '#cdd3d8');
+ /* el cerramiento */
+ for (const z of [-d * .5 + muro / 2, d * .5 - muro / 2]) m.caja(0, 1.4, z, w, 2.8, muro, '#b9b5aa');
+ for (const x of [-w * .5 + muro / 2, w * .5 - muro / 2]) m.caja(x, 1.4, 0, muro, 2.8, d - 2 * muro, '#b9b5aa');
+ /* las cuatro torres de luz, en las esquinas, con el reflector encendido */
+ for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+  const x = sx * (w * .5 - 5), z = sz * (d * .5 - 5);
+  m.caja(x, 14, z, 1, 28, 1, '#39464c');
+  m.caja(x, 29.5, z, 5, 3, .6, '#f5faff', .9);
  }
  return m;
 }

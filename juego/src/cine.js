@@ -41,13 +41,18 @@ function perro(){
   [cil(.025,.04,.24,6).rotateX(-0.55),0,.49,-.34,'#9d6a48']
  ]);
 }
-function seguro(m,x,z){
+export function seguro(m,x,z){
  if(!m.datos.has(m.idSector(x,z)))return false;
  if(m.enRecintoAeropuerto&&m.enRecintoAeropuerto(x,z))return false;   // nadie camina por el aeropuerto
  const s=m.sueloEn(x,z);
  if(!['pasto','tierra','anden','arena'].includes(s.tipo))return false;
- // sueloEn prioriza andén al borde de huella; comprobar volumen con un margen prudente.
- return !m.cajasCerca(x,z,2).some(b=>x>b.minX-.35&&x<b.maxX+.35&&-z>b.minZ-.35&&-z<b.maxZ+.35);
+ // sueloEn prioriza andén al borde de huella. Recorrer las cajas originales
+ // evita crear un arreglo y objetos de escena por cada peatón en cada cuadro.
+ for(const o of m._cerca(m.rejObs,x,z,2)){
+  const b=o.caja;
+  if(x>b[0]-.35&&x<b[2]+.35&&z>b[1]-.35&&z<b[3]+.35)return false;
+ }
+ return true;
 }
 function rutaSegura(m,a,b){
  const L=Math.hypot(b.x-a.x,b.z-a.z),n=Math.max(1,Math.ceil(L/.45));
@@ -86,7 +91,7 @@ export class Cine{
       }
     }
     ctx.putImageData(pix,0,0);this.originalFach=tex;this.fach=new THREE.CanvasTexture(c);for(const k of ['wrapS','wrapT','magFilter','minFilter','anisotropy','colorSpace','generateMipmaps','flipY'])this.fach[k]=tex[k];this.fach.repeat.copy(tex.repeat);this.fach.offset.copy(tex.offset);this.fach.needsUpdate=true;
-    this.matsFach=[mundo.mat.edificio,mundo.mat.fantasma].filter(m=>m?.map===tex);for(const m of this.matsFach)m.map=this.fach;
+    this.matsFach=[mundo.mat.edificio,mundo.mat.volumen,mundo.mat.fantasma,mundo.mat.edificioLejos,mundo.mat.volumenLejos].filter(m=>m?.map===tex);for(const m of this.matsFach)m.map=this.fach;
   }
   }
   if(activo&&calidad==='baja')return;

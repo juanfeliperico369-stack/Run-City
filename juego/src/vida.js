@@ -4,16 +4,14 @@
      vueltas y vuelven a bajar (la bandada no sale toda a la vez: unas se asustan antes que otras);
    - las gaviotas, que planean en círculos sobre la playa y la costa, y aletean de vez en cuando;
    - las partículas con rebote: papelitos que saltan al recoger una página o entregar un lote (caen girando, rebotan en el
-     suelo y se quedan quietos un momento) y el polvo al caer de un salto o al frenar duro;
-   - según lo que se pisa (2‑dic, ruta 5): el polvo del color del suelo en tierra, arena o pasto; las salpicaduras al nadar y la
-     estela de la lancha ('agua': gotas que caen y se pierden en el agua); el humo del escape de la moto, el auto y el camión al
-     arrancar o en marcha lenta, y el de la avioneta al estrellarse ('humo': sube despacio y se abre).
+     suelo y se quedan quietos un momento) y el polvo al caer de un salto o al frenar duro.
    Las alas se mueven en el sombreador (atributo aAla), las aves y los papelitos son InstancedMesh: 3 llamadas de dibujo en
    total. Nada se pinta en el suelo. Coordenadas del sector [x, z] con z al norte; la escena pone el norte en −z. */
 import { THREE } from './motor.js';
 
-const N_PALOMAS = 32, N_GAVIOTAS = 7, N_PART = 180;
+const N_PALOMAS = 32, N_GAVIOTAS = 7, N_PART = 240;
 const TAU = Math.PI * 2;
+const MOTORES_HUMO = new Set(['moped', 'moto', 'auto', 'camion']);
 
 /* un pájaro de pocas caras: cuerpo, cabeza, cola y dos alas (aAla = 1 en las alas: el sombreador las bate) */
 function geometriaAve(cuerpo, ala, pico) {
@@ -64,26 +62,37 @@ export class Vida {
     this.mPart.name = 'particulas'; this.mPart.frustumCulled = false; this.mPart.count = N_PART; escena.add(this.mPart);
     this.part = Array.from({ length: N_PART }, () => ({ vida: 0 }));
     for (let i = 0; i < N_PART; i++) { this._m.makeScale(0, 0, 0); this.mPart.setMatrixAt(i, this._m); }
-    this.cuenta = { estallidos: 0, rebotes: 0, vuelos: 0 };
+    this.cuenta = { estallidos: 0, rebotes: 0, vuelos: 0, salpicaduras: 0, humos: 0, huellas: 0, estelas: 0 };
+  }
+  /* Nunca aceptar el último intento si cayó en agua o dentro de un edificio. */
+  _sitioPaloma(x, z, radio) {
+    for (let k = 0; k < 12; k++) {
+      const px = x + (this.azar() - 0.5) * 2 * radio, pz = z + (this.azar() - 0.5) * 2 * radio;
+      if (!this.mundo.agua(px, pz) && !this._enEdificio(px, pz)) return [px, pz];
+    }
+    return null;
   }
   /* una bandada de n palomas alrededor de [x, z] (sobre el suelo firme: ni agua ni dentro de un edificio) */
   bandada(x, z, n = 8, radio = 5) {
     const b = { x, z, n: 0, susto: 0 };
     for (let i = 0; i < n && this.palomas.length < N_PALOMAS; i++) {
-      let px = x, pz = z;
-      for (let k = 0; k < 6; k++) { px = x + (this.azar() - 0.5) * 2 * radio; pz = z + (this.azar() - 0.5) * 2 * radio; if (!this.mundo.agua(px, pz) && !this._enEdificio(px, pz)) break; }
+      const sitio = this._sitioPaloma(x, z, radio); if (!sitio) break;
+      const [px, pz] = sitio;
       this.palomas.push({ b, x: px, z: pz, y: 0, rumbo: this.azar() * TAU, estado: 'suelo', t: this.azar() * 3, vuelo: 0, fase: this.azar() * TAU, vx: 0, vz: 0, vy: 0, miedo: 3.5 + this.azar() * 4, ang: this.azar() * TAU });
       b.n++;
     }
-    this.bandadas.push(b); this.mPalomas.count = this.palomas.length; return b;
+    if (b.n) this.bandadas.push(b); this.mPalomas.count = this.palomas.length; return b;
   }
   /* una bandada que quedó lejos se muda a otra plaza (así hay palomas donde ande el repartidor) */
   moverBandada(b, x, z, radio = 5) {
+    const aves = this.palomas.filter(o => o.b === b), sitios = aves.map(() => this._sitioPaloma(x, z, radio));
+    if (sitios.some(s => !s)) return false;
     b.x = x; b.z = z;
-    for (const o of this.palomas) if (o.b === b) {
-      for (let k = 0; k < 6; k++) { o.x = x + (this.azar() - 0.5) * 2 * radio; o.z = z + (this.azar() - 0.5) * 2 * radio; if (!this.mundo.agua(o.x, o.z) && !this._enEdificio(o.x, o.z)) break; }
+    for (let i = 0; i < aves.length; i++) {
+      const o = aves[i]; [o.x, o.z] = sitios[i];
       o.estado = 'suelo'; o.vuelo = 0; o.y = this._suelo(o.x, o.z);
     }
+    return true;
   }
   get centroGaviotas() { const g = this.gaviotas; if (!g.length) return null; return [g.reduce((s, o) => s + o.cx, 0) / g.length, g.reduce((s, o) => s + o.cz, 0) / g.length]; }
   moverGaviotas(x, z) { for (const g of this.gaviotas) { g.cx = x + (this.azar() - 0.5) * 60; g.cz = z + (this.azar() - 0.5) * 60; } }
@@ -94,56 +103,119 @@ export class Vida {
   }
   _enEdificio(x, z) { for (const o of this.mundo._cerca(this.mundo.rejObs, x, z, 2)) { const h = o.huella; let r = false; for (let i = 0, j = h.length - 1; i < h.length; j = i++) if ((h[i][1] > z) !== (h[j][1] > z) && x < (h[j][0] - h[i][0]) * (z - h[i][1]) / (h[j][1] - h[i][1]) + h[i][0]) r = !r; if (r) return true; } return false; }
   _suelo(x, z) { return this.mundo.superficie(x, z, 999).h; }
-  /* el rastro del suelo (ruta 5 del reparto, con la idea de las nubes de nieve de Grand Mountain Adventure): quien rueda o
-     corre por tierra, arena o pasto levanta un poco de lo que pisa, del color de ese suelo. En la vía, el andén y el agua,
-     nada. Va cada ~1,2 m recorridos y solo desde 3 m/s, así que caminando no ensucia */
+  /* partículas por suelo (Ruta 5, referencia Grand Mountain Adventure):
+     - tierra café en pasto y tierra, arena dorada en playas, con huellas que quedan en la arena/tierra y se borran suaves;
+     - salpicaduras blancas/aguamarina al nadar o llevar la lancha;
+     - humo ligero de escape en motos, carros, camiones y avioneta. */
   _rastro(dt, p) {
     if (!p) return;
-    const v = p.velocidad || 0, r = p.rumbo || 0, acel = dt > 0 ? (v - (this._vAntes ?? v)) / dt : 0; this._vAntes = v;
-    /* el humo del escape (los de motor): al arrancar, una bocanada cada 0,18 s; quieto en marcha, una cada 1,2 s */
-    if (p.motor && p.enSuelo !== false) {
-      this._tHumo = (this._tHumo || 0) - dt;
-      if (this._tHumo <= 0 && (acel > 1.5 || v < 0.5)) {
-        this._tHumo = acel > 1.5 ? 0.18 : 1.2; const atras = p.vehiculo === 'camion' ? 3.4 : p.vehiculo === 'auto' ? 2.2 : 1.0;
-        this.estallido('humo', p.x - Math.sin(r) * atras, (p.y ?? this._suelo(p.x, p.z)) + 0.3, p.z - Math.cos(r) * atras, 1, [0.62, 0.62, 0.64]);
+    const v = p.velocidad || 0, rumbo = p.rumbo || 0;
+    /* 1. salpicaduras en el agua (nadando o en la lancha) */
+    if ((p.lancha && v > 1.2) || (p.nadando && v > 0.45)) {
+      this._acumAgua = (this._acumAgua || 0) + v * dt;
+      const paso = p.lancha ? 0.95 : 0.7;
+      if (this._acumAgua >= paso) {
+        this._acumAgua = 0;
+        const yAgua = this.mundo.nivelAgua ? this.mundo.nivelAgua(p.x, p.z) : (p.y ?? this._suelo(p.x, p.z));
+        const ax = p.x - Math.sin(rumbo) * (p.lancha ? 1.5 : 0.35), az = p.z - Math.cos(rumbo) * (p.lancha ? 1.5 : 0.35);
+        this.estallido('agua', ax, yAgua, az, p.lancha ? 3 : 2);
       }
-    }
-    const minimo = p.nadando ? 0.6 : 3;
-    if (!(v > minimo)) { this._acumRastro = 0; return; }
-    this._acumRastro = (this._acumRastro || 0) + v * dt;
-    if (this._acumRastro < (p.nadando ? 0.9 : p.lancha ? 1.6 : 1.2)) return;
-    this._acumRastro = 0;
-    /* en el agua: las brazadas salpican al lado; la lancha deja su estela atrás, a los dos lados del casco */
-    if (p.nadando || p.lancha) {
-      const nivel = this.mundo.nivelAgua ? this.mundo.nivelAgua(p.x, p.z) : (p.y ?? 0), atras = p.lancha ? 2.0 : 0.3;
-      for (const lado of p.lancha ? [-1, 1] : [0]) this.estallido('agua', p.x - Math.sin(r) * atras + Math.cos(r) * lado * 0.8, nivel, p.z - Math.cos(r) * atras - Math.sin(r) * lado * 0.8, p.lancha ? 3 : 2);
-      return;
-    }
-    if (p.enSuelo === false || p.avioneta) return;
+    } else this._acumAgua = 0;
+    /* 2. humo de escape en vehículos de motor y avioneta */
+    if ((MOTORES_HUMO.has(p.vehiculo) || p.avioneta) && v > 1.2) {
+      this._acumHumo = (this._acumHumo || 0) + dt;
+      if (this._acumHumo >= 0.18) {
+        this._acumHumo = 0;
+        const dist = p.avioneta ? 2.2 : p.vehiculo === 'camion' ? 2.4 : p.vehiculo === 'auto' ? 1.9 : 0.95;
+        const hx = p.x - Math.sin(rumbo) * dist, hz = p.z - Math.cos(rumbo) * dist;
+        const hy = (p.y != null ? p.y : this._suelo(p.x, p.z)) + (p.avioneta ? 0.65 : 0.35);
+        this.estallido('humo', hx, hy, hz, 1);
+      }
+    } else this._acumHumo = 0;
+    /* 3. estela cosmética equipada al moverse rápido (0 llamadas de dibujo extra, respeta menosMovimiento) */
+    if (p.estela && p.estela !== 't0' && !p.menosMovimiento && v > 2.2) {
+      this._acumEstela = (this._acumEstela || 0) + v * dt;
+      const pasoE = p.estela === 't3' || p.estela === 'estela_espuma_mar' ? 0.55 : 0.85;
+      if (this._acumEstela >= pasoE) {
+        this._acumEstela = 0;
+        const ex = p.x - Math.sin(rumbo) * 0.75, ez = p.z - Math.cos(rumbo) * 0.75;
+        const ey = (p.y != null ? p.y : this._suelo(p.x, p.z)) + 0.35;
+        const extras = {
+          estela_confeti: ['papel', [[0.98, 0.96, 0.93], [0.91, 0.44, 0.32], [1.0, 0.82, 0.40]]],
+          estela_guayacan_rosa: ['papel', [[0.96, 0.65, 0.75], [0.91, 0.51, 0.64], [0.98, 0.96, 0.93]]],
+          estela_guayacan_oro: ['papel', [[0.96, 0.79, 0.36], [1.0, 0.82, 0.40], [0.91, 0.66, 0.22]]],
+          estela_espuma_mar: ['polvo', [[0.65, 0.85, 0.91], [0.98, 0.97, 0.96], [0.18, 0.62, 0.82]]],
+          estela_chispas_farol: ['polvo', [[1.0, 0.89, 0.64], [1.0, 0.82, 0.40], [1.0, 0.94, 0.76]]]
+        };
+        if (extras[p.estela]) {
+          const [tipoE, pal] = extras[p.estela];
+          this.estallido(tipoE, ex, ey + (tipoE === 'papel' ? 0.1 : -0.1), ez, 2, pal[Math.floor(this.azar() * pal.length)]);
+        } else if (p.estela === 't1') this.estallido('polvo', ex, ey - 0.2, ez, 2, [0.92, 0.82, 0.56]);
+        else if (p.estela === 't2') {
+          const cols = [[0.95, 0.35, 0.24], [0.16, 0.68, 0.84], [0.97, 0.78, 0.22], [0.22, 0.78, 0.48]];
+          this.estallido('papel', ex, ey, ez, 2, cols[Math.floor(this.azar() * cols.length)]);
+        } else if (p.estela === 't3') {
+          this.estallido('polvo', ex, ey, ez, 2, this.azar() < 0.5 ? [0.18, 0.92, 1.0] : [0.96, 0.28, 0.84]);
+        } else if (p.estela === 't4') {
+          this.estallido('papel', ex, ey + 0.15, ez, 2, [1.0, 0.88, 0.32]);
+        }
+        this.cuenta.estelas = (this.cuenta.estelas || 0) + 1;
+      }
+    } else this._acumEstela = 0;
+    /* 4. polvo y huellas en arena, tierra café y pasto */
+    if (p.enSuelo === false || p.nadando || p.lancha || !(v > 2.2)) { this._acumRastro = 0; this._acumHuella = 0; return; }
     const s = this.mundo.sueloEn ? this.mundo.sueloEn(p.x, p.z) : null; if (!s) return;
-    const c = s.tipo === 'arena' ? [0.93, 0.85, 0.66] : s.tipo === 'tierra' ? (s.color || [0.62, 0.5, 0.36]).map(v => v * 0.85)
-      : s.tipo === 'pasto' ? [0.58, 0.55, 0.38] : null;
+    if (s.tipo === 'arena' || s.tipo === 'tierra') {
+      this._acumHuella = (this._acumHuella || 0) + v * dt;
+      if (this._acumHuella >= 0.9) {
+        this._acumHuella = 0;
+        const colH = s.tipo === 'arena' ? [0.71, 0.61, 0.43] : [0.38, 0.25, 0.15];
+        this.estallido('huella', p.x, this._suelo(p.x, p.z) + 0.04, p.z, 1, colH, rumbo);
+      }
+    } else this._acumHuella = 0;
+    if (!(v > 3)) { this._acumRastro = 0; return; }
+    this._acumRastro = (this._acumRastro || 0) + v * dt;
+    if (this._acumRastro < 1.2) return;
+    this._acumRastro = 0;
+    const c = s.tipo === 'arena' ? [0.93, 0.84, 0.62] : s.tipo === 'tierra' ? [0.50, 0.34, 0.21]
+      : s.tipo === 'pasto' ? [0.46, 0.48, 0.28] : null;
     if (!c) return;
     this.estallido('polvo', p.x, this._suelo(p.x, p.z), p.z, s.tipo === 'pasto' ? 1 : 2, c);
   }
-  /* papelitos ('papel'), polvo ('polvo'), gotas ('agua') o humo ('humo') en [x, y, z] del sector; color: [r, g, b] o el del tipo.
-     El humo de más de 4 bocanadas sale con fuerza (el de la avioneta al estrellarse); el de 1, despacio (el escape) */
-  estallido(tipo, x, y, z, n = 12, color = null) {
+  estallido(tipo, x, y, z, n = 12, color = null, rumbo = 0) {
     this.cuenta.estallidos++;
+    if (tipo === 'agua') this.cuenta.salpicaduras++;
+    else if (tipo === 'humo') this.cuenta.humos++;
+    else if (tipo === 'huella') this.cuenta.huellas++;
     let k = 0;
     for (let i = 0; i < N_PART && k < n; i++) {
       const q = this.part[i]; if (q.vida > 0) continue; k++;
-      const u = this.azar() * TAU, f = tipo === 'papel' ? 2.5 + this.azar() * 3.5 : tipo === 'agua' ? 1 + this.azar() * 1.6 : tipo === 'humo' ? (n > 4 ? 1.5 + this.azar() * 2.5 : 0.2 + this.azar() * 0.3) : 0.6 + this.azar() * 1.2;
-      const vy = tipo === 'papel' ? 4 + this.azar() * 3.5 : tipo === 'agua' ? 2.2 + this.azar() * 2 : tipo === 'humo' ? 0.5 + this.azar() * 0.6 : 0.6 + this.azar() * 0.8;
-      const vida = tipo === 'papel' ? 2.6 + this.azar() * 1.2 : tipo === 'agua' ? 1.2 : tipo === 'humo' ? (n > 4 ? 2.2 : 1.4) + this.azar() * 0.8 : 0.9 + this.azar() * 0.5;
-      Object.assign(q, { tipo, x, y: y + (tipo === 'papel' ? 0.6 : tipo === 'agua' ? 0.05 : 0.1), z, vx: Math.cos(u) * f, vz: Math.sin(u) * f, vy, giro: (this.azar() - 0.5) * 14, rot: this.azar() * TAU, vida, quieto: false, piso: y });
-      q.vida0 = q.vida;
-      const c = color || (tipo === 'papel' ? (this.azar() < 0.25 ? [0.95, 0.83, 0.45] : [0.97, 0.95, 0.89]) : tipo === 'agua' ? [0.86, 0.94, 1] : tipo === 'humo' ? [0.36, 0.36, 0.38] : [0.78, 0.72, 0.62]);
+      const u = this.azar() * TAU;
+      if (tipo === 'huella') {
+        Object.assign(q, { tipo, x, y: y + 0.02, z, vx: 0, vz: 0, vy: 0, giro: 0, rot: -rumbo, vida: 3.4, vida0: 3.4, quieto: true });
+      } else if (tipo === 'agua') {
+        const f = 1.0 + this.azar() * 1.9;
+        Object.assign(q, { tipo, x, y: y + 0.12, z, vx: Math.cos(u) * f, vz: Math.sin(u) * f, vy: 1.8 + this.azar() * 2.0, giro: (this.azar() - 0.5) * 8, rot: u, vida: 0.55 + this.azar() * 0.3, quieto: false });
+        q.vida0 = q.vida;
+      } else if (tipo === 'humo') {
+        const f = 0.25 + this.azar() * 0.55;
+        Object.assign(q, { tipo, x, y, z, vx: Math.cos(u) * f, vz: Math.sin(u) * f, vy: 0.7 + this.azar() * 0.65, giro: (this.azar() - 0.5) * 3, rot: u, vida: 0.85 + this.azar() * 0.45, quieto: false });
+        q.vida0 = q.vida;
+      } else {
+        const f = tipo === 'papel' ? 2.5 + this.azar() * 3.5 : 0.6 + this.azar() * 1.2;
+        Object.assign(q, { tipo, x, y: y + (tipo === 'papel' ? 0.6 : 0.1), z, vx: Math.cos(u) * f, vz: Math.sin(u) * f, vy: tipo === 'papel' ? 4 + this.azar() * 3.5 : 0.6 + this.azar() * 0.8, giro: (this.azar() - 0.5) * 14, rot: this.azar() * TAU, vida: tipo === 'papel' ? 2.6 + this.azar() * 1.2 : 0.9 + this.azar() * 0.5, quieto: false });
+        q.vida0 = q.vida;
+      }
+      const c = color || (tipo === 'papel' ? (this.azar() < 0.25 ? [0.95, 0.83, 0.45] : [0.97, 0.95, 0.89])
+        : tipo === 'agua' ? (this.azar() < 0.35 ? [0.72, 0.93, 0.98] : [0.94, 0.98, 1.0])
+        : tipo === 'humo' ? [0.74, 0.76, 0.79]
+        : tipo === 'huella' ? [0.68, 0.58, 0.42]
+        : [0.78, 0.72, 0.62]);
       this.mPart.instanceColor.setXYZ(i, c[0], c[1], c[2]);
     }
     this.mPart.instanceColor.needsUpdate = true;
   }
-  /* dt: segundos; p: el jugador (x, y, z del sector y su rapidez) */
+  /* dt: segundos; p: el jugador (x, y, z del sector, rumbo, rapidez y modo) */
   paso(dt, p) {
     dt = Math.min(dt, 0.05); this.T.value += dt;
     this._rastro(dt, p);
@@ -156,7 +228,10 @@ export class Vida {
         if (o.t <= 0) { o.rumbo += (this.azar() - 0.5) * 2.2; o.t = 0.6 + this.azar() * 2.4; }
         const paso = Math.sin(this.T.value * 5 + o.fase) > 0.3 ? 0.35 : 0;
         const nx = o.x + Math.sin(o.rumbo) * paso * dt, nz = o.z + Math.cos(o.rumbo) * paso * dt;
-        if (Math.hypot(nx - o.b.x, nz - o.b.z) < 7 && !this.mundo.agua(nx, nz)) { o.x = nx; o.z = nz; } else o.rumbo += Math.PI * 0.7;
+        if (paso > 0) {
+          if (Math.hypot(nx - o.b.x, nz - o.b.z) < 7 && !this.mundo.agua(nx, nz) && !this._enEdificio(nx, nz)) { o.x = nx; o.z = nz; }
+          else o.rumbo += Math.PI * 0.7;
+        }
         if (d < umbral) { o.estado = 'vuelo'; o.t = 5 + this.azar() * 5; const u = Math.atan2(o.x - p.x, o.z - p.z) + (this.azar() - 0.5); o.vx = Math.sin(u) * 6; o.vz = Math.cos(u) * 6; o.vy = 5 + this.azar() * 2; this.cuenta.vuelos++; }
         o.vuelo = Math.max(0, o.vuelo - dt * 3);
       } else {
@@ -169,7 +244,13 @@ export class Vida {
         o.vx += ((meta[0] - o.x) * 0.6 - o.vx) * dt * 1.5; o.vz += ((meta[1] - o.z) * 0.6 - o.vz) * dt * 1.5; o.vy += ((hMeta - o.y) * 1.2 - o.vy) * dt * 2;
         o.x += o.vx * dt; o.z += o.vz * dt; o.y += o.vy * dt;
         o.rumbo = Math.atan2(o.vx, o.vz);
-        if (bajar && o.y - hSuelo < 0.15) { o.estado = 'suelo'; o.y = hSuelo; o.t = 1 + this.azar() * 2; o.x = o.b.x + (o.x - o.b.x) * 0.5; o.z = o.b.z + (o.z - o.b.z) * 0.5; }
+        if (bajar) {
+          const sueloActual = this._suelo(o.x, o.z);
+          if (o.y - sueloActual < 0.15) {
+            if (!this.mundo.agua(o.x, o.z) && !this._enEdificio(o.x, o.z)) { o.estado = 'suelo'; o.y = sueloActual; o.t = 1 + this.azar() * 2; }
+            else { o.y = sueloActual + 0.2; o.vy = Math.max(o.vy, 1); }
+          }
+        }
       }
       this._p.set(o.x, o.y, -o.z); this._s.setScalar(1.05);
       /* la escena tiene el norte en −z: el rumbo del sector (0 = norte, + hacia el oriente) mira con −z */
@@ -188,13 +269,13 @@ export class Vida {
       this._m.compose(this._p, this._q, this._s); this.mGaviotas.setMatrixAt(i, this._m); this.vGaviotas.setXY(i, g.bate, g.fase);
     }
     if (this.gaviotas.length) { this.mGaviotas.instanceMatrix.needsUpdate = true; this.vGaviotas.needsUpdate = true; }
-    /* las partículas: el papel cae girando y rebota (pierde 62 % de la velocidad al tocar el suelo); el polvo sube y se abre */
+    /* las partículas: papel (rebota), agua (salpicadura en arco), humo (sube y se abre), huella (queda en el suelo) y polvo */
     let vivas = 0;
     for (let i = 0; i < N_PART; i++) {
       const q = this.part[i]; if (q.vida <= 0) continue;
       q.vida -= dt; vivas++;
       if (q.vida <= 0) { this._m.makeScale(0, 0, 0); this.mPart.setMatrixAt(i, this._m); continue; }
-      let esc = 1;
+      let sx = 1, sy = 1, sz = 1;
       if (q.tipo === 'papel') {
         if (!q.quieto) {
           q.vy -= 9.8 * dt; q.vx *= 1 - dt * 0.8; q.vz *= 1 - dt * 0.8; q.vy = Math.max(q.vy, -6);
@@ -202,24 +283,29 @@ export class Vida {
           const h = this._suelo(q.x, q.z) + 0.03;
           if (q.y < h) { q.y = h; if (Math.abs(q.vy) > 1.2) { q.vy = -q.vy * 0.38; q.vx *= 0.6; q.vz *= 0.6; q.giro *= 0.5; this.cuenta.rebotes++; } else { q.quieto = true; q.vy = 0; } }
         }
-        esc = Math.min(1, q.vida / 0.5);
+        const esc = Math.min(1, q.vida / 0.5); sx = sy = sz = esc;
         this._e.set(q.quieto ? -Math.PI / 2 : q.rot, q.rot * 0.7, q.quieto ? 0 : q.rot * 0.4);
+      } else if (q.tipo === 'huella') {
+        const esc = Math.min(1, q.vida / 0.9);
+        sx = 1.6 * esc; sy = 2.6 * esc; sz = esc;
+        this._e.set(-Math.PI / 2, 0, q.rot);
       } else if (q.tipo === 'agua') {
-        /* la gota: sube, cae y se pierde al volver al agua (no rebota ni se queda en el suelo) */
         q.vy -= 9.8 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; q.rot += q.giro * dt;
-        if (q.vy < 0 && q.y < q.piso) { q.vida = 0; this._m.makeScale(0, 0, 0); this.mPart.setMatrixAt(i, this._m); continue; }
-        esc = 0.55; this._e.set(q.rot, q.rot * 0.7, 0);
+        const t = 1 - q.vida / q.vida0, esc = (0.7 + t * 0.9) * (1 - t);
+        sx = esc * 1.4; sy = esc * 1.4; sz = esc;
+        this._e.set(q.rot * 0.4, q.rot, 0);
       } else if (q.tipo === 'humo') {
-        /* el humo: sube cada vez más despacio, se frena de lado y se abre mientras se deshace */
-        q.vy += (0.7 - q.vy) * dt * 0.8; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; q.vx *= 1 - dt * 1.6; q.vz *= 1 - dt * 1.6; q.rot += q.giro * dt * 0.05;
-        const t = 1 - q.vida / q.vida0; esc = (1 + t * 3.2) * (1 - t * t) * 1.3;
+        q.vy += 0.25 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; q.vx *= 1 - dt * 1.5; q.vz *= 1 - dt * 1.5; q.rot += q.giro * dt;
+        const t = 1 - q.vida / q.vida0, esc = (0.9 + t * 2.8) * (1 - t);
+        sx = esc * 2.4; sy = esc * 2.2; sz = esc;
         this._e.set(-Math.PI / 2, 0, q.rot);
       } else {
         q.vy -= 0.6 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; q.vx *= 1 - dt * 2; q.vz *= 1 - dt * 2;
-        const t = 1 - q.vida / q.vida0; esc = (0.8 + t * 2.4) * (1 - t);
+        const t = 1 - q.vida / q.vida0, esc = (0.8 + t * 2.4) * (1 - t);
+        sx = esc * 2.6; sy = esc * 2.0; sz = esc;
         this._e.set(-Math.PI / 2, 0, q.rot);
       }
-      this._q.setFromEuler(this._e); this._p.set(q.x, q.y, -q.z); const ancho = q.tipo === 'polvo' || q.tipo === 'humo' ? 2.6 : 1; this._s.set(esc * ancho, esc * (ancho > 1 ? 2 : 1), esc);
+      this._q.setFromEuler(this._e); this._p.set(q.x, q.y, -q.z); this._s.set(sx, sy, sz);
       this._m.compose(this._p, this._q, this._s); this.mPart.setMatrixAt(i, this._m);
     }
     if (vivas || this._habia) this.mPart.instanceMatrix.needsUpdate = true;

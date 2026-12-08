@@ -7,11 +7,11 @@
 
 ## 1. Llegada al Aeropuerto de Rionegro y Bajada por Las Palmas (`Sectores V1–V2` · tramo jugable condensado de 4,5 km)
 
-Tras despegar del Aeropuerto de Orbe (`Sector F3`) y aterrizar en la meseta del oriente antioqueño (**Aeropuerto de Rionegro**, referencia real `~2 140 m s. n. m.`), el jugador no inicia el capítulo del Valle en un menú estático: elige la **bicicleta u otro vehículo** disponible (decisión R13) y desciende hacia el Valle de Aburrá por un **tramo jugable condensado de `4,5 km`** (en la geografía real, el corredor Rionegro → Alto de Las Palmas `~2 500 m` → El Poblado `~1 550 m` supera los `14–17 km`, **`por medir` sobre DEM oficial en F3**). En la escala condensada de `4,5 km`, el descenso relativo es de **`~290 m` (`pendiente media -6,4 %`, con tramos de `-4 %` a `-8 %`)**, recorrible en **`4 min 41 s` a `5 min 21 s`** (`~5 min` objetivo a `14–16 m/s`).
+Tras despegar del Aeropuerto de Orbe (`Sector F3`) y aterrizar en la meseta del oriente antioqueño (**Aeropuerto de Oriente · Rionegro**, referencia real `~2 140 m s. n. m.`), el jugador no inicia el capítulo del Valle en un menú estático: elige la **bicicleta u otro vehículo** disponible (decisión R13) y desciende hacia el Valle de Aburrá. Según el **cotejo real contra SRTM/OSM (`mundo/valle/llegada/`, 345 tramos viales de Las Palmas)**, la bajada real desde el Alto de Las Palmas (`2 523 m`, `V77_66`) hasta San Diego (`1 484 m`, `V57_97`) suma **`1 039 m` de desnivel con pendiente mediana de `6,25 %`** y anchos de `9,5–24,5 m`. En la **escala condensada recomendada de `4,5 km`** (`mundo/valle/corredor.mjs`), el descenso relativo es de **`~290 m` (`pendiente media -6,4 %`, con tramos de `-4 %` a `-8 %`)**, recorrible en **`4 min 41 s` a `5 min 21 s`** (`~5 min` objetivo a `14–16 m/s`).
 
 ### 1.1 Físicas arcade de descenso (coordinación con motor y Codex · § 12 del plan)
 - **Multiplicador de pendiente:** en bajada pronunciada (`pendiente` entre `-0.04` y `-0.08`) se aplica un impulso progresivo por gravedad de hasta **`1.35x`** sobre la velocidad crucero base (`10–12 m/s` → `~14–16 m/s` en descenso), manteniendo la sensación vibrante de *Juega EnCicla* sin perder lectura de curvas.
-- **Peralte geométrico en curvas:** los giros principales incorporan peraltes suaves (`por medir` contra trazado F3, referencia visual de `8°–12°`) para que el vehículo se apoye visual y físicamente al entrar en velocidad.
+- **Peralte geométrico en curvas:** los giros principales incorporan peraltes suaves de referencia visual (`8°–12°`, pendientes reales medidas `6,25 %` mediana / `17,48 %` p90 en rampas) para que el vehículo se apoye visual y físicamente al entrar en velocidad.
 - **Frenado y derrape controlados (`0,6 a 0,8 s`):** soltar impulso o tocar el freno antes de la curva activa un derrape suave con partículas de polvo poliédrico que realinea la trayectoria sin frenar en seco al jugador.
 
 ### 1.2 Jerarquía del grafo vial en descenso
@@ -36,8 +36,8 @@ Al tocar el plano urbano del valle (de Barbosa a Caldas, con las 12 zonas detall
 
 ### 2.1 Puentes aéreos de ida y vuelta con Orbe (R13)
 En cualquier momento tras completar el Acto 1, el jugador puede **volver a Orbe** (y regresar al valle) desde dos puntos:
-1. **Aeropuerto de Rionegro (oriente):** subiendo por Las Palmas o tomando el enlace expreso hacia el oriente.
-2. **Aeropuerto Olaya Herrera (Medellín, suroccidente):** salida directa desde el corazón urbano del valle (`cota ~1.505 m s. n. m.`), con su terminal patrimonial blanca de arcos facetados y estación de *Las Bicis* frente a la plazoleta.
+1. **Aeropuerto de Oriente · Rionegro:** subiendo por Las Palmas o tomando el enlace expreso hacia el oriente.
+2. **Aeropuerto Olaya Herrera (Medellín, suroccidente):** salida directa desde el corazón urbano del valle (`cota SRTM medida 1 492 m`, sector `V48_90`, `[12117, 22723]`), con su terminal patrimonial blanca (`terminal_olaya`) y estación de *Las Bicis* frente a la plazoleta.
 
 ---
 

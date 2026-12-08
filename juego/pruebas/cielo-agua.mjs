@@ -27,8 +27,10 @@ try {
   await p.waitForFunction(() => window.RUN_CITY._jugador.e.vy < -0.5, null, { timeout: 30000 });
   await p.waitForFunction(() => window.RUN_CITY._jugador.e.enSuelo, null, { timeout: 60000 });
   /* 2. el agua con olas */
-  const agua = await p.evaluate(() => new Promise(ok => { const M = window.RUN_CITY._mundo, t0 = M.mar.material.customProgramCacheKey?.(); const a = (() => { let v = 0; window.RUN_CITY._escena.traverse(o => { if (o.material && o.material.customProgramCacheKey && /agua-olas/.test(o.material.customProgramCacheKey())) v++; }); return v; })(); const r0 = performance.now(); requestAnimationFrame(() => requestAnimationFrame(() => ok({ mar: t0, mallasConOlas: a }))); }));
+  const agua = await p.evaluate(() => new Promise(ok => { const M = window.RUN_CITY._mundo, t0 = M.mar.material.customProgramCacheKey?.(); const a = (() => { let v = 0; window.RUN_CITY._escena.traverse(o => { if (o.material && o.material.customProgramCacheKey && /agua-olas/.test(o.material.customProgramCacheKey())) v++; }); return v; })(); requestAnimationFrame(() => requestAnimationFrame(() => ok({ mar: t0, mallasConOlas: a }))); }));
   assert.match(String(agua.mar), /agua-olas/, 'el mar lleva el material de olas');
+  /* 3. la avioneta y el parapente: los prueba juego/pruebas/agua-y-aire.mjs, que llega a la terminal con el mapa y camina con
+     las teclas (el relevo del 5‑dic: sin empezar la partida en la terminal) */
   assert.deepEqual(errores, [], 'sin errores');
-  console.log(`✓ el cielo y el agua: el jetpack sube ${arriba.alto.toFixed(1)} m sosteniendo saltar (combustible ${arriba.combustible.toFixed(1)} s) y baja planeando al soltar; el mar y ${agua.mallasConOlas - 1} mallas de agua con olas, sin errores`);
+  console.log(`✓ el cielo y el agua: el jetpack sube ${arriba.alto.toFixed(1)} m (comb ${arriba.combustible.toFixed(1)} s); el mar y ${agua.mallasConOlas - 1} mallas de agua con olas, sin errores`);
 } finally { await nav.close(); await srv.cerrar(); }

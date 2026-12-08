@@ -74,7 +74,7 @@ if (pesados.length) fallar('sectores de más de 200 KB: ' + pesados.join(', '));
    comparten (comun/), el contenido (contenido/) y la Orbe diseñada (mundo/orbe/ciudad). Las pruebas y herramientas no van. */
 copiar(path.join(RAIZ, 'motor'), path.join(SALIDA, 'motor'));
 copiar(path.join(RAIZ, 'juego'), path.join(SALIDA, 'juego'), r => !/^(pruebas|herramientas)\//.test(r) && !r.endsWith('.gitkeep') && !(PUBLICAR && (/^orbe\//.test(r) || /^vitrina/.test(r) || r.endsWith('.md'))));
-for (const d of ['comun', 'contenido', ...(PUBLICAR ? [] : [path.join('mundo', 'orbe', 'ciudad')])]) copiar(path.join(RAIZ, d), path.join(SALIDA, d), r => !r.endsWith('.gitkeep') && !r.endsWith('.md'));
+for (const d of ['comun', 'contenido', 'ediciones', ...(PUBLICAR ? [] : [path.join('mundo', 'orbe', 'ciudad')])]) copiar(path.join(RAIZ, d), path.join(SALIDA, d), r => !r.endsWith('.gitkeep') && !r.endsWith('.md'));
 /* 4b. Orbe II es el mundo principal del paquete. Sólo los datos reproducibles, sin fuentes ni pruebas.
    El índice histórico se conserva para abrir ?mundo=orbe y recuperar la versión anterior. */
 const EXP = path.join('mundo','orbe','expansion-v2','ciudad');
@@ -92,15 +92,30 @@ copiar(path.join(RAIZ, EXP), path.join(SALIDA, EXP), r => esperados.has(r));
 const VAL = path.join('mundo', 'valle', 'ciudad');
 const valle = normalizarIndice(JSON.parse(fs.readFileSync(path.join(RAIZ, VAL, 'indice.json'), 'utf8')));
 if (valle.tipo !== 'valle' || !valle.sectores.length || !valle.puertas?.length) fallar('Índice del valle inesperado');
-const delValle = new Set(['indice.json', ...valle.sectores.map(s => s.url), ...['rieles.json', 'cables.json'].filter(f => fs.existsSync(path.join(RAIZ, VAL, f))), ...(valle.red_gps ? [valle.red_gps] : [])]);   /* red-gps.json: la red del GPS (2‑dic) */   /* rieles.json: el viaducto y el tranvía (herramientas/rieles-valle.mjs) */
+const delValle = new Set(['indice.json', ...valle.sectores.map(s => s.url), ...['rieles.json', 'cables.json', 'silueta.json', 'semaforos.json'].filter(f => fs.existsSync(path.join(RAIZ, VAL, f))), ...(valle.red_gps ? [valle.red_gps] : [])]);   /* red-gps.json: la red del GPS (2‑dic) */   /* rieles.json: el viaducto y el tranvía (herramientas/rieles-valle.mjs); silueta.json: el valle de lejos de las perspectivas (6‑dic, mundo/tuberia/valle/silueta.py); semaforos.json: los cruces con semáforo del valle (7‑dic, herramientas/semaforos-valle.mjs) */
 for (const url of delValle) {
   if (!/^[A-Za-z0-9_-]+[.]json$/.test(url)) fallar('Ruta de sector del valle inválida: ' + url);
   const f = path.join(RAIZ, VAL, url);
-  /* 200 KB por sector; el índice (la lista de sectores y los barrios) crece con cada tanda del valle (ruta 2b): hasta 1 MB */
-  if (!fs.existsSync(f) || fs.statSync(f).size > (url === 'indice.json' ? 1000000 : url === valle.red_gps ? 16000000 : 200000)) fallar('Sector del valle ausente o pesado: ' + url);
+  /* 200 KB por sector; el índice (la lista de sectores y los barrios) crece con cada tanda del valle (ruta 2b): hasta 1 MB.
+     La silueta (el valle de lejos de las perspectivas, con los colores de su ciudad) es un archivo de todo el valle y se baja una
+     sola vez, cuando hace falta (juego/src/valle-lejano.js): pesa 0,4 MB (unos 120 KB comprimida), con tope de 512 KB */
+  const tope = url === 'indice.json' ? 1000000 : url === valle.red_gps ? 16000000 : url === 'silueta.json' ? 512 * 1024 : 200000;
+  if (!fs.existsSync(f) || fs.statSync(f).size > tope) fallar('Sector del valle ausente o pesado: ' + url);
 }
 copiar(path.join(RAIZ, VAL), path.join(SALIDA, VAL), r => delValle.has(r));
 console.log('El valle incluido: ' + valle.sectores.length + ' sectores de ' + valle.tamano_m + ' m.');
+/* 4d. Guatapé y la Piedra del Peñol (F4 · R13): el embalse navegable, los zócalos y el monolito, cada sector de 200 KB o menos */
+const GUA = path.join('mundo', 'guatape', 'ciudad');
+const guatape = normalizarIndice(JSON.parse(fs.readFileSync(path.join(RAIZ, GUA, 'indice.json'), 'utf8')));
+if (guatape.tipo !== 'embalse' || !guatape.sectores.length || !guatape.puertas?.length) fallar('Índice de Guatapé inesperado');
+const deGuatape = new Set(['indice.json', ...guatape.sectores.map(s => s.url), ...(guatape.red_gps ? [guatape.red_gps] : [])]);
+for (const url of deGuatape) {
+  if (!/^[A-Za-z0-9_-]+[.]json$/.test(url)) fallar('Ruta de sector de Guatapé inválida: ' + url);
+  const f = path.join(RAIZ, GUA, url);
+  if (!fs.existsSync(f) || fs.statSync(f).size > (url === 'indice.json' ? 500000 : url === guatape.red_gps ? 2000000 : 200000)) fallar('Sector de Guatapé ausente o pesado: ' + url);
+}
+copiar(path.join(RAIZ, GUA), path.join(SALIDA, GUA), r => deGuatape.has(r));
+console.log('Guatapé incluido: ' + guatape.sectores.length + ' sectores de ' + guatape.tamano_m + ' m.');
 const principalHtml = path.join(SALIDA,'juego','index.html');
 fs.writeFileSync(principalHtml,fs.readFileSync(principalHtml,'utf8').replace('</head>','<meta name="run-city-mundo" content="orbe-ii">\n</head>'));
 console.log('Orbe II incluida: '+expandido.sectores.length+' sectores en el mundo principal.');
@@ -118,6 +133,8 @@ fs.writeFileSync(path.join(SALIDA, 'index.html'), `<!doctype html><html lang="es
 <title>Run City</title><link rel="icon" href="data:,"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0E6378">
 <meta http-equiv="refresh" content="0; url=juego/"><style>body{margin:0;display:grid;place-items:center;align-content:center;gap:12px;height:100vh;background:#0E6378;color:#FAF8F5;font:600 18px system-ui,sans-serif}a{color:#FFD166}small{color:#a9d3dc;font-weight:500;font-size:13px}</style></head>
 <body><a href="juego/">Entrar a Run City</a><small>Run City ${RC.version} · ${RC.nombre} · ${commit}</small></body></html>\n`);
+/* la política de privacidad (F7 § 2.4), en la raíz: es el enlace que va en la ficha de Google Play */
+fs.copyFileSync(path.join(RAIZ, 'privacidad.html'), path.join(SALIDA, 'privacidad.html'));
 /* 6. la instalación y el juego sin conexión (herramientas/pwa, de Codex): la página registra el trabajador de servicio
    (pwa-iniciar.js) antes de calcular la versión, porque la escena también va en la caché; preparar.py escribe el
    manifiesto con sus íconos, la lista exacta de archivos y sw.js, con su versión. */

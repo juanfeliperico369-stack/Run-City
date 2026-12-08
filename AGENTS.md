@@ -1,7 +1,13 @@
 # Instrucciones para agentes (Claude, Codex, Gemini, Antigravity, Cursor…) · Run City
 
-> **El plan que manda: `docs/PLAN-RUN-CITY.md`.** Run City es el juego central sin marcas: el nuevo Run Scooter, en un mundo abierto 3D del Valle de Aburrá, sobre el motor único **Motor City**. Sobre el mismo mundo van dos juegos derivados, **EnCicla** y **El Metro**, cada uno con su propia APK.
-> **Los relevos y prompts de cada IA:** `docs/RELEVOS.md` (Claude central, Run City, EnCicla, El Metro, Gemini, Codex y el respaldo si Claude no puede seguir).
+> **Lo vigente (7‑dic‑2026), en este orden:**
+> 1. **El relevo: `docs/RELEVO-8DIC.md`**, para el Claude central del martes 8‑dic. Su § 0 trae lo último: Run City 0.30.0 «Desde el cerro» (la fidelidad del valle por la tubería, la pasada medida de rendimiento y la ronda del 6‑dic unida). Su § 2 trae el trabajo de cada IA, con sus prompts. Manda sobre los relevos anteriores.
+> 2. **La ronda del 6‑dic en la noche: `docs/RONDA-6DIC-NOCHE.md`.** La matriz de los modos de los juegos originales contra las ediciones 3D, la vibra de cada juego y los links que se le entregan al autor (§ 9).
+> 3. **El plan que manda: `docs/PLAN-RUN-CITY.md`.** Run City es el juego central sin marcas: el nuevo Run Scooter, en un mundo abierto 3D del Valle de Aburrá, sobre el motor único **Motor City**. Sobre el mismo mundo van dos juegos derivados, **EnCicla** y **El Metro**, cada uno con su propia APK.
+> 4. **La F7 · Pulir y publicar: `docs/F7-PULIR-Y-PUBLICAR.md`**: la accesibilidad, la ficha de Google Play, la DNDA, las pruebas con personas y quién hace qué.
+> 5. **Las preguntas pendientes del autor: `docs/PREGUNTAS-PENDIENTES.md`.** El autor pidió el 6‑dic seguir desarrollando con licencias creativas y guardar ahí lo que no ha podido contestar. Cada pregunta trae lo que se decidió mientras tanto. Lo provisional se hace de modo que se pueda deshacer: los ajustes nuevos vienen apagados, y no se rompe el guardado.
+>
+> **Historia** (ya no mandan; sirven para saber de dónde viene algo): los relevos del 5‑dic (`docs/RELEVO-5DIC.md`), del 2‑dic (`docs/RELEVO-2DIC.md`) y del 1‑dic (`docs/RELEVO-1DIC.md`) y el reparto del 30‑nov (`docs/REPARTO-30NOV.md`). Los prompts de arranque de cada IA y el respaldo si Claude no puede seguir están en `docs/RELEVOS.md`; donde choquen con el relevo vigente, manda el relevo.
 
 **Reglas que no se negocian** (§ 11 del plan):
 1. **Nadie sube directo a `main`.** Se trabaja en ramas y con PR. Se une con las pruebas en verde y la revisión del Claude central.
@@ -17,13 +23,14 @@
    - ningún comentario que se trague código (`node pruebas/comentarios-tragados.mjs`).
 5. **Ningún nombre de IA** en lo que ve el jugador, **y ninguna marca ajena en Run City:** ahí las organizaciones se llaman «Las Bicis» (por EnCicla) y «El Transporte Público» (por el Metro). Los juegos derivados se llaman EnCicla y El Metro; sus logos oficiales, solo con licencia de sus dueños.
 6. **Español de Colombia, para todo público.** No se recogen datos personales. No se suben llaves.
-7. **Lo que no esté en el plan se le pregunta al autor.**
+7. **Lo que no esté en el plan se le pregunta al autor.** Desde el 6‑dic la pregunta no detiene el trabajo: se anota en `docs/PREGUNTAS-PENDIENTES.md` con lo que se decidió mientras tanto, y se sigue.
 8. **Nada se siente lento:** caminar, correr y cada vehículo se mueven con la fluidez arcade de EnCicla (R10 del plan).
 
 **Comandos:**
 - `node herramientas/traer-motor.mjs`: traer el motor;
 - `node herramientas/traer-motor.mjs --comprobar`: comprobar la copia;
-- `node pruebas/comentarios-tragados.mjs`.
+- `node pruebas/comentarios-tragados.mjs`;
+- `node ../motorcity/motor.mjs skills --integrar --agente <agente>` (Ruta 6: instala y verifica las skills del proyecto para `claude-code`, `codex`, `antigravity`, `gemini-cli` o `cursor`; sin internet usa `--sin-externas`).
 
 **Al terminar:**
 - tu entrada en `docs/BITACORA.md`;

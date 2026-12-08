@@ -15,7 +15,7 @@ export const ESCALA_CUERPO = ALTO_PERSONA / ALTO_RS;
 const PIERNA_RS = 0.42;
 const { DK, WH } = C;
 
-export const VESTUARIO_BASE = Object.freeze({ piel: '#c98e62', pelo: 'corto', colorPelo: '#1b1410', camisa: '#e8e4c4', pantalon: '#1b4459', casco: '#0e6378', pintura: '#0e6378', camisaEmisiva: false, cascoEmisivo: false, pinturaEmisiva: false, accesorio: null, bigote: false });
+export const VESTUARIO_BASE = Object.freeze({ piel: '#c98e62', pelo: 'corto', colorPelo: '#1b1410', camisa: '#e8e4c4', pantalon: '#1b4459', casco: '#0e6378', pintura: '#0e6378', camisaEmisiva: false, cascoEmisivo: false, pinturaEmisiva: false, accesorio: null, bigote: false, cascoCertificado: false, chalecoReflectivo: false, luzLed: false });
 
 /* modula el brillo de un color hexadecimal para pliegues de tela, costuras y sombras de ropa (regla V8) */
 function tono(hex, f) {
@@ -26,7 +26,7 @@ function tono(hex, f) {
 
 /* las piezas del cuerpo adulto articulado (V8: proporciones ~1:7,8, ropa con pliegues y extremidades torneadas; origen en la cadera) */
 function piezas(v) {
-  const sh = v.camisa, pa = v.pantalon, he = v.casco, se = v.camisaEmisiva ? 1 : 0, hE = v.cascoEmisivo ? 1 : 0, piel = v.piel, hc = v.colorPelo;
+  const sh = v.camisa, pa = v.pantalon, he = v.casco || (v.cascoCertificado ? '#0e6378' : null), se = v.camisaEmisiva ? 1 : 0, hE = v.cascoEmisivo ? 1 : 0, piel = v.piel, hc = v.colorPelo;
   const shOsc = tono(sh, 0.84), shCla = tono(sh, 1.07), paOsc = tono(pa, 0.84), pielOsc = tono(piel, 0.92), heOsc = he ? tono(he, 0.82) : DK;
   const t = new Malla();
 
@@ -46,6 +46,25 @@ function piezas(v) {
   t.caja(0, 0.43, -0.112, 0.21, 0.18, 0.02, shCla, se);
   t.en(0, 0.57, 0.01, 0, 0, 0, 1.06, 1, 0.88, m => m.cilindro(0, 0, 0, 0.086, 0.045, 8, shOsc, se, 0.074));
 
+  /* chaleco reflectivo del valle (implemento de seguridad F4: amarillo vial y bandas plateadas reflectivas sin solapes) */
+  if (v.chalecoReflectivo) {
+    t.en(0, 0.16, 0, 0, 0, 0, 1.24, 1, 0.80, m => m.cilindro(0, 0, 0, 0.148, 0.38, 8, '#f4d35e', 0.24, 0.188));
+    t.en(0, 0.15, 0, 0, 0, 0, 1.25, 1, 0.81, m => m.cilindro(0, 0, 0, 0.15, 0.028, 8, '#d4b032'));
+    t.caja(0, 0.355, -0.116, 0.245, 0.37, 0.036, '#f4d35e', 0.24);
+    t.caja(0, 0.355, -0.136, 0.022, 0.365, 0.014, '#2b333d');
+    for (const sx of [-1, 1]) {
+      t.en(sx * 0.152, 0.355, 0, 0, 0, sx * 0.09, 1, 1, 1, m => m.caja(0, 0, 0, 0.066, 0.385, 0.186, '#e5c142', 0.22));
+      t.en(sx * 0.154, 0.255, 0, 0, 0, sx * 0.09, 1, 1, 1, m => m.caja(0, 0, 0, 0.072, 0.038, 0.194, '#f7fafc', 0.82));
+      t.en(sx * 0.158, 0.355, 0, 0, 0, sx * 0.09, 1, 1, 1, m => m.caja(0, 0, 0, 0.072, 0.038, 0.194, '#f7fafc', 0.82));
+      t.caja(sx * 0.088, 0.455, -0.14, 0.036, 0.165, 0.014, '#f7fafc', 0.82);
+      t.caja(sx * 0.115, 0.555, 0.0, 0.058, 0.028, 0.185, '#f4d35e', 0.24);
+    }
+    t.en(0, 0.24, 0, 0, 0, 0, 1.27, 1, 0.83, m => m.cilindro(0, 0, 0, 0.156, 0.038, 8, '#f7fafc', 0.82, 0.162));
+    t.en(0, 0.34, 0, 0, 0, 0, 1.27, 1, 0.83, m => m.cilindro(0, 0, 0, 0.168, 0.038, 8, '#f7fafc', 0.82, 0.174));
+    t.caja(0, 0.255, -0.136, 0.255, 0.038, 0.016, '#f7fafc', 0.82);
+    t.caja(0, 0.355, -0.136, 0.255, 0.038, 0.016, '#f7fafc', 0.82);
+  }
+
   /* cuello y cabeza ovalada proporcionada (~13 % de la estatura: sin cabeza de esfera gigante) */
   t.cilindro(0, 0.59, -0.005, 0.054, 0.115, 7, pielOsc, 0, 0.049);
   t.en(0, 0.705, -0.01, 0, 0, 0, 0.86, 1, 0.92, m => m.cilindro(0, 0, 0, 0.068, 0.085, 8, pielOsc, 0, 0.106));
@@ -57,12 +76,28 @@ function piezas(v) {
     t.caja(sx * 0.042, 0.858, -0.11, 0.036, 0.012, 0.016, hc);
   }
 
-  /* casco urbano ventilado con visera curva (cuando el vestuario lleva casco) */
-  if (v.casco) {
+  /* casco urbano ventilado con visera curva (cuando el vestuario o el equipo de seguridad llevan casco) */
+  if (he) {
     t.en(0, 0.888, 0.008, 0, -0.07, 0, 0.98, 1.02, 1.1, m => m.domo(0, 0, 0, 0.146, 10, 3, he, hE));
     t.en(0, 0.892, -0.15, 0, 0.14, 0, 1, 1, 1, m => m.caja(0, 0, 0, 0.21, 0.022, 0.082, heOsc, hE));
     for (const sx of [-0.045, 0.045]) t.caja(sx, 0.975, -0.04, 0.022, 0.022, 0.11, DK);
     t.caja(0, 0.862, 0.132, 0.14, 0.036, 0.03, DK);
+    /* casco certificado EMSAY (implemento de seguridad F4): cresta reflectiva, reflejo trasero rojo y correas */
+    if (v.cascoCertificado) {
+      t.caja(0, 1.022, 0.005, 0.034, 0.026, 0.20, '#f4d35e', 0.55);
+      t.caja(0, 0.864, 0.154, 0.082, 0.026, 0.018, '#e63946', 0.88);
+      for (const sx of [-1, 1]) {
+        t.caja(sx * 0.142, 0.918, -0.005, 0.014, 0.022, 0.095, '#f7fafc', 0.65);
+        t.caja(sx * 0.106, 0.785, -0.018, 0.016, 0.125, 0.022, DK);
+      }
+    }
+  }
+
+  /* luz delantera LED 3D (implemento de seguridad F4): foco compacto en casco o arnés pectoral */
+  if (v.luzLed) {
+    const yL = he ? 0.922 : 0.445, zL = he ? -0.152 : -0.136;
+    t.caja(0, yL, zL, 0.058, 0.038, 0.046, '#1b2026');
+    t.caja(0, yL, zL - 0.024, 0.042, 0.024, 0.012, '#fff3b0', 0.98);
   }
 
   /* peinados adaptados a la cabeza adulta */
@@ -135,31 +170,86 @@ export function ik(dy, dz, L = PIERNA_RS) {
 }
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-/* la pose de Run Scooter para cada vehículo: alto y fondo de la cadera, giro, inclinación, pies y brazos */
+/* la pose articulada para cada vehículo y estado (Ruta 5: caminar, correr, montar, nadar, volar y caer con cuerpo suelto) */
 export function pose(id, s) {
   /* empuja: con la dinámica real (3‑dic), el de la patineta y los patines solo empuja mientras acelera o sostiene la velocidad;
      dejándose ir, se desliza quieto (sin s.empujando, como antes: siempre) */
   const cr = s.agachado || 0, ph = s.fase || 0, t = s.tiempo || 0, v = s.rapidez || 0, enSuelo = s.enSuelo !== false, frena = !!s.frenando || s.empujando === false;
-  let hy, hz = 0, yaw = 0, lean, feet = null, arms, splay = 0.04, twist = 0;
+  const giro = s.giro || 0, caida = clamp(s.caida || 0, 0, 1);
+  let hy, hz = 0, yaw = 0, lean, feet = null, arms, splay = 0.04, twist = 0, roll = 0;
+  if (caida > 0.01 && (id === 'foot' || id === 'jetpack')) {
+    /* caída con cuerpo suelto (referencia Grand Mountain Adventure): torso y extremidades rebotan sueltos al golpear */
+    const w = Math.sin(t * 16), c2 = Math.cos(t * 13);
+    hy = 0.52 + 0.38 * (1 - caida);
+    lean = 0.65 * caida + 0.22 * w * caida;
+    twist = 0.42 * c2 * caida;
+    roll = 0.45 * w * caida;
+    splay = 0.24 * caida;
+    feet = [[0.22 + 0.16 * w * caida, -0.22 * caida], [0.22 - 0.16 * w * caida, 0.26 * caida]];
+    arms = [[-0.9 * caida + 0.4 * c2, 0.75 * caida], [-0.9 * caida - 0.4 * c2, -0.75 * caida]];
+    return { hy, hz, yaw, lean, twist, roll, feet, arms, splay, de_pie: false };
+  }
   if (id === 'foot' || id === 'jetpack') {
-    /* el paso (ruta 5, 2‑dic): con s.paso (la fase que lleva posar), la cadencia de una persona: un ciclo de dos pasos cada
-       2,2 + 0,36·v metros (unos 2 pasos por segundo caminando a 3,5 m/s y 3 corriendo a 7), con la cadera que sube y baja dos
-       veces por ciclo y el cuerpo más inclinado cuanto más rápido. Quieto, respira */
-    const run = clamp(v / 9, 0.12, 1), f = s.paso ?? ph * 0.9;
-    hy = 0.9 - 0.3 * cr; lean = 0.08 + 0.18 * run + 0.45 * cr;
-    if (!enSuelo) { feet = [[0.44, -0.2], [0.3, 0.22]]; arms = id === 'jetpack' ? [[0.35, 0.25], [0.35, -0.25]] : [[-0.5, 0.5], [-0.5, -0.5]]; }
-    else if (v < 0.15) { const r = Math.sin(t * 2.4); feet = [[0.04, -0.02], [0.04, 0.02]]; arms = [[0.05 + 0.04 * r, 0.08], [0.05 + 0.04 * r, -0.08]]; lean = 0.05 + 0.02 * r + 0.45 * cr; hy += 0.006 * r; }
-    else { feet = [0, 1].map(i => { const a = f + i * Math.PI; return [0.08 + Math.max(0, -Math.cos(a)) * 0.34 * run, 0.4 * Math.sin(a) * run]; }); arms = [[0.85 * Math.sin(f) * run, 0.08], [-0.85 * Math.sin(f) * run, -0.08]]; twist = -0.14 * Math.sin(f) * run; hy += 0.03 * run * Math.cos(2 * f) - 0.012 * run; }
+    hy = 0.9 - 0.3 * cr; lean = 0.18 + 0.45 * cr;
+    if (s.avioneta) {
+      hy = 0.84; lean = 0.12;
+      feet = [[0.36, -0.22], [0.36, -0.22]];
+      arms = [[1.05, 0.14], [1.05, -0.14]];
+      twist = clamp(giro * 0.1, -0.18, 0.18);
+    } else if (s.lancha) {
+      hy = 0.9; lean = 0.16 + clamp(v * 0.01, 0, 0.14); splay = 0.18;
+      feet = [[0.06, -0.06], [0.06, 0.06]];
+      arms = [[0.88, 0.16], [0.88, -0.16]];
+      twist = clamp(giro * 0.12, -0.2, 0.2);
+    } else if (s.parapente) {
+      hy = 0.86; lean = -0.1; splay = 0.08;
+      feet = [[0.34, -0.18], [0.34, -0.18]];
+      arms = [[-2.35, 0.42], [-2.35, -0.42]];
+      roll = clamp(-giro * 0.16, -0.25, 0.25);
+    } else if (s.nadando) {
+      const f = t * 5.2; hy = 0.88; lean = 0.06; splay = 0.1;
+      feet = [[0.08 + 0.14 * Math.sin(f * 2), 0.12], [0.08 - 0.14 * Math.sin(f * 2), 0.12]];
+      arms = [[1.55 + 1.05 * Math.sin(f), 0.24], [1.55 - 1.05 * Math.sin(f), -0.24]];
+      twist = 0.2 * Math.sin(f);
+    } else if (!enSuelo) {
+      feet = [[0.44, -0.2], [0.3, 0.22]];
+      arms = id === 'jetpack' ? [[0.35, 0.25], [0.35, -0.25]] : [[-0.55, 0.55], [-0.55, -0.55]];
+      lean = 0.15;
+    } else if (v < 0.15) {
+      feet = [[0.04, -0.02], [0.04, 0.02]];
+      arms = [[0.05, 0.08], [0.05, -0.08]];
+      lean = 0.05 + 0.45 * cr;
+    } else if (v <= 4.6) {
+      /* caminar: zancada natural, tronco erguido y braceo relajado */
+      const walk = clamp(v / 3.8, 0.18, 1), f = ph * 1.15;
+      hy += Math.abs(Math.sin(f)) * 0.028 * walk;
+      lean = 0.08 * walk + 0.45 * cr;
+      feet = [0, 1].map(i => { const a = f + i * Math.PI; return [0.06 + Math.max(0, -Math.cos(a)) * 0.17 * walk, 0.27 * Math.sin(a) * walk]; });
+      arms = [[0.54 * Math.sin(f) * walk, 0.08], [-0.54 * Math.sin(f) * walk, -0.08]];
+      twist = -0.08 * Math.sin(f) * walk;
+    } else {
+      /* correr: inclinación atlética, rodillas altas y braceo enérgico */
+      const sprint = clamp((v - 4.2) / 3.2, 0, 1), f = ph * 0.92;
+      hy += Math.abs(Math.sin(f)) * (0.03 + 0.035 * sprint);
+      lean = 0.14 + 0.22 * sprint + 0.45 * cr;
+      feet = [0, 1].map(i => { const a = f + i * Math.PI; return [0.09 + Math.max(0, -Math.cos(a)) * (0.23 + 0.15 * sprint), (0.29 + 0.13 * sprint) * Math.sin(a)]; });
+      arms = [[(0.68 + 0.42 * sprint) * Math.sin(f), 0.1], [-(0.68 + 0.42 * sprint) * Math.sin(f), -0.1]];
+      twist = -(0.11 + 0.08 * sprint) * Math.sin(f);
+    }
   } else if (id === 'scooter') { hy = 0.98 - 0.34 * cr; hz = 0.02; lean = 0.18 + 0.5 * cr; const f = t * 7.5, lift = Math.max(0, Math.cos(f)) * 0.16; feet = [[0.19, -0.06], enSuelo && cr < 0.5 && !frena && v > 0.5 ? [0.07 + lift, 0.2 + 0.25 * Math.sin(f)] : [0.19, 0.2]]; arms = [[0.72 + 0.3 * cr, 0.05], [0.72 + 0.3 * cr, -0.05]]; }
   else if (id === 'escooter') { hy = 1.02 - 0.34 * cr; hz = 0.03; lean = 0.12 + 0.5 * cr; feet = [[0.255, -0.17], [0.255, 0.2]]; arms = [[0.7 + 0.3 * cr, 0.05], [0.7 + 0.3 * cr, -0.05]]; }
-  else if (id === 'bike' || id === 'trike' || id === 'ebike') { hy = 1.03 - 0.08 * cr; hz = 0.12; lean = 0.55 + 0.3 * cr; const f = ph * 0.7; feet = [[0.36 - 0.17 * Math.cos(f) + 0.07, -0.02 + 0.17 * Math.sin(f)], [0.36 + 0.17 * Math.cos(f) + 0.07, -0.02 - 0.17 * Math.sin(f)]]; arms = [[1.0, 0.08], [1.0, -0.08]]; }
+  else if (id === 'bike' || id === 'trike' || id === 'ebike') { hy = 1.03 - 0.08 * cr; hz = 0.12; lean = 0.55 + clamp((v - 8) * 0.03, 0, 0.18) + 0.3 * cr; const f = ph * 0.7; feet = [[0.36 - 0.17 * Math.cos(f) + 0.07, -0.02 + 0.17 * Math.sin(f)], [0.36 + 0.17 * Math.cos(f) + 0.07, -0.02 - 0.17 * Math.sin(f)]]; arms = [[1.0, 0.08], [1.0, -0.08]]; }
   else if (id === 'uni') { hy = 1.12 - 0.12 * cr; lean = 0.1 + 0.5 * cr; const f = ph * 1.2; feet = [[0.4 - 0.13 * Math.cos(f), 0.13 * Math.sin(f)], [0.4 + 0.13 * Math.cos(f), -0.13 * Math.sin(f)]]; arms = [[0.2, -0.9 + 0.15 * Math.sin(t * 5)], [0.2, 0.9 + 0.15 * Math.sin(t * 5)]]; splay = 0.1; }
-  else if (id === 'moped' || id === 'moto') { const mt = id === 'moto'; hy = (mt ? 0.94 : 0.88) - 0.1 * cr; hz = mt ? 0.2 : 0.28; lean = (mt ? 0.38 : 0.2) + 0.35 * cr; feet = mt ? [[0.4, -0.02], [0.4, -0.02]] : [[0.3, -0.12], [0.3, -0.12]]; arms = [[1.02, 0.1], [1.02, -0.1]]; splay = 0.16; }
+  else if (id === 'moped' || id === 'moto') { const mt = id === 'moto'; hy = (mt ? 0.94 : 0.88) - 0.1 * cr; hz = mt ? 0.2 : 0.28; lean = (mt ? 0.38 : 0.2) + clamp((v - 10) * 0.02, 0, 0.15) + 0.35 * cr; feet = mt ? [[0.4, -0.02], [0.4, -0.02]] : [[0.3, -0.12], [0.3, -0.12]]; arms = [[1.02, 0.1], [1.02, -0.1]]; splay = 0.16; }
   else if (id === 'euc') { hy = 1.02 - 0.34 * cr; lean = 0.1 + 0.5 * cr; feet = [[0.25, -0.02], [0.25, 0.02]]; arms = [[0.3, -0.6], [0.3, 0.6]]; splay = 0.12; }
   else if (id === 'skate' || id === 'long') { hy = 0.9 - 0.3 * cr; yaw = -1.35; lean = 0.15 + 0.4 * cr; arms = [[0.25, 0.95], [0.25, -0.95]]; }
   else { hy = (id === 'inline' ? 1.0 : 0.97) - 0.32 * cr; lean = 0.3 + 0.45 * cr; const f = t * (id === 'inline' ? 5.2 : 6.5) * (frena || v < 0.5 ? 0 : 1); feet = [[0.17 + Math.max(0, -Math.cos(f)) * 0.08, 0.22 * Math.sin(f)], [0.17 + Math.max(0, Math.cos(f)) * 0.08, -0.22 * Math.sin(f)]]; arms = [[0.45 * Math.sin(f), 0.15], [-0.45 * Math.sin(f), -0.15]]; splay = 0.1; }
+  if (id !== 'foot' && id !== 'jetpack') {
+    twist += clamp(giro * 0.12, -0.22, 0.22);
+    if (caida > 0.01) { roll = Math.sin(t * 14) * 0.32 * caida; lean += 0.25 * caida; }
+  }
   lean -= (s.freno || 0) * 0.28;
-  return { hy, hz, yaw, lean, twist, feet, arms, splay, de_pie: id === 'skate' || id === 'long' };
+  return { hy, hz, yaw, lean, twist, roll, feet, arms, splay, de_pie: id === 'skate' || id === 'long' };
 }
 
 const cacheGeo = new Map();
@@ -212,14 +302,8 @@ export function crearPersonaje({ vestuario = VESTUARIO_BASE, vehiculo: vid = 'fo
   if (GRANDES.has(vid)) cadera.visible = false;
   const L = PIERNA_RS * kc;
 
-  /* estado: { rapidez, fase, tiempo, agachado, enSuelo, frenando, freno, dt, suelto }. A pie, la fase del paso se lleva aquí
-     (con dt): avanza según la rapidez y la cadencia, sin saltos cuando cambia la velocidad.
-     suelto (la caída, juego/src/caida.js): las articulaciones las pone la caída, con la cadera en el origen del modelo */
-  let paso = 0;
-  const alPie = vid === 'foot' || vid === 'jetpack';
+  /* estado: { rapidez, fase, tiempo, agachado, enSuelo, frenando, freno, dt } */
   function posar(estado = {}) {
-    if (estado.suelto) { ponerSuelto(estado.suelto); return; }
-    if (alPie && estado.dt > 0 && estado.paso == null) { const v = estado.rapidez || 0; paso = (paso + estado.dt * v * Math.PI * 2 / (2.2 + 0.36 * v)) % (Math.PI * 200); estado.paso = paso; }
     const p = pose(vid, estado);
     cadera.position.set(0, p.hy, p.hz); cadera.rotation.y = p.yaw;
     for (let i = 0; i < 2; i++) {
@@ -231,31 +315,23 @@ export function crearPersonaje({ vestuario = VESTUARIO_BASE, vehiculo: vid = 'fo
     }
     torso.rotation.x = -p.lean;
     torso.rotation.y = p.twist || 0;
+    torso.rotation.z = p.roll || 0;
     for (let i = 0; i < 2; i++) brazos[i].rotation.set(p.arms[i][0] + (p.de_pie ? 0 : p.lean * 0.6), 0, p.arms[i][1]);
     const dt = estado.dt || 0, vr = estado.rapidez || 0;
     for (const r of ruedas) r.malla.rotation.x -= vr * dt / Math.max(0.02, r.radio);
   }
-  /* el cuerpo suelto: S = { muslos: [a, b], rodillas: [a, b], brazos: [[x, z], [x, z]], torso, abre } (radianes) */
-  function ponerSuelto(S) {
-    cadera.position.set(0, 0, 0); cadera.rotation.y = 0;
-    for (let i = 0; i < 2; i++) {
-      const pi = piernas[i], rz = (i ? -1 : 1) * (S.abre ?? 0.12);
-      pi.muslo.rotation.set(S.muslos[i], 0, rz); pi.rodilla.rotation.set(S.rodillas[i], 0, 0);
-      if (pi.patin) pi.patin.userData.tobillo.rotation.set(-(S.muslos[i] + S.rodillas[i]), 0, -rz);
-      brazos[i].rotation.set(S.brazos[i][0], 0, S.brazos[i][1]);
-    }
-    torso.rotation.x = -S.torso; torso.rotation.y = 0;
-  }
   posar({});
-  /* la altura de la cadera de pie (o montado), en metros: de ahí se levanta el cuerpo después de una caída */
-  const alturaCadera = pose(vid, { rapidez: 0, enSuelo: true }).hy * kv;
-  return { raiz, posar, ruedas, id: vid, escalaVehiculo: kv, escalaCuerpo: ESCALA_CUERPO, vehiculo: mVeh, alturaCadera };
+  return { raiz, posar, ruedas, id: vid, escalaVehiculo: kv, escalaCuerpo: ESCALA_CUERPO, vehiculo: mVeh };
 }
 
-/* el vestuario de Run Scooter (cosmeticos.json → colores del cuerpo) */
-export function vestuarioDe(cos, cosmeticos) {
+/* el vestuario de Run Scooter (cosmeticos.json + pinturas de prestigio de Orbe → colores del cuerpo) */
+export function vestuarioDe(cos, cosmeticos, extraPinturas = []) {
   const busca = (cat, id) => (cosmeticos.categorias[cat] || []).find(c => c.id === id) || cosmeticos.categorias[cat][0];
-  const casco = busca('casco', cos.casco), ropa = busca('ropa', cos.ropa), pint = busca('pintura', cos.pintura), piel = busca('piel', cos.piel), pelo = busca('pelo', cos.pelo);
+  const casco = busca('casco', cos.casco), ropa = busca('ropa', cos.ropa), piel = busca('piel', cos.piel), pelo = busca('pelo', cos.pelo);
+  const pintExtra = Array.isArray(extraPinturas) ? extraPinturas.find(p => p.id === cos.pintura) : null;
+  const pint = pintExtra
+    ? { color: (pintExtra.colores && pintExtra.colores[0]) || '#0e6378', especial: pintExtra.id === 'pint_neon_noche' || pintExtra.id === 'pint_cobre_reloj' }
+    : busca('pintura', cos.pintura);
   return { ...VESTUARIO_BASE, casco: casco.color, cascoEmisivo: casco.especial, camisa: ropa.colores[0], pantalon: ropa.colores[1], camisaEmisiva: ropa.especial, pintura: pint.color, pinturaEmisiva: pint.especial, piel: piel.color, pelo: pelo.pelo, colorPelo: pelo.color };
 }
 

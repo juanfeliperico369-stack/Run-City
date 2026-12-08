@@ -72,7 +72,7 @@
    "km": 78.56
   }
  },
- "edificios": 624108,
+ "edificios": 624109,
  "recortes_rcs1": {
   "V71_99": 56,
   "V70_103": 56
@@ -82,7 +82,7 @@
   "pisos": 4031,
   "medida": 253,
   "ficha G-4": 11,
-  "relleno": 265916
+  "relleno": 265917
  },
  "hitos": {
   "torre_aguja": true,
@@ -485,5 +485,5 @@
  },
  "rio": 339,
  "peso_max_kb": 145.0,
- "peso_total_kb": 166215.1
+ "peso_total_kb": 166215.3
 }

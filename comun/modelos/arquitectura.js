@@ -27,7 +27,12 @@ const C = {
 /* B y D: { pos, nor, col, uv, liso } (arreglos planos). B recibe el volumen (zócalo, planta baja, pisos, pretil, azotea y
    tejado: proyecta sombra y tiene su fantasma); D, los detalles (cornisas, vanos, toldos, avisos, tanques: el juego los
    dibuja solo en los sectores cercanos, sin sombra propia). o: el objeto del sector (huella, base_m, altura_m, uso, id);
-   op: { tinte, techo (colores 0–1), Zs (z del sector → z de la escena), azar (0–1), suelo(x, z) (altura del terreno) } */
+   op: { tinte, techo (colores 0–1), Zs (z del sector → z de la escena), azar (0–1), suelo(x, z) (altura del terreno) }.
+   Rendimiento (5‑dic, segunda pasada), dos opciones más:
+   - op.ciegas[i]: el lado i (de la esquina i a la i + 1) va pegado a un vecino del mismo sector, y hasta esa altura no se ve (la
+     medianera): ahí no se dibujan el muro, los vanos ni el andén. En el valle es el 21,5 % del área de los muros;
+   - op.lejano: el volumen de lejos, en dos bandas por lado (la planta baja con el zócalo, y los pisos con el pretil) en vez de
+     cuatro. Lo pide el juego para los sectores lejanos, y al acercarse los vuelve a armar completos */
 /* los triángulos de un polígono simple por recorte de orejas (sin librerías): una oreja es una esquina convexa cuyo triángulo
    no encierra otra esquina. Si el polígono viene degenerado (esquinas repetidas o en línea), lo que quede va en abanico */
 export function orejas(pts) {
@@ -49,7 +54,7 @@ export function orejas(pts) {
 }
 
 export function armarEdificio(B, o, op, D = B) {
-  const { tinte, techo, Zs, azar, suelo } = op;
+  const { tinte, techo, Zs, azar, suelo } = op, ciegas = op.ciegas || [], lejano = !!op.lejano;
   const hp = o.huella, n = hp.length, b = o.base_m, H = o.altura_m, y1 = b + H, uso = o.uso || 'edificio';
   const cx = hp.reduce((s, p) => s + p[0], 0) / n, cz = hp.reduce((s, p) => s + p[1], 0) / n;
   /* el piso más bajo bajo la huella (esquinas y mitades de los lados): ahí llega el cimiento */
@@ -100,36 +105,51 @@ export function armarEdificio(B, o, op, D = B) {
     const a = hp[i], c2 = hp[(i + 1) % n], l = Math.hypot(c2[0] - a[0], c2[1] - a[1]); if (l < 0.5) continue;
     const tx = (c2[0] - a[0]) / l, tz = (c2[1] - a[1]) / l; let nx = tz, nz = -tx;
     if ((a[0] + c2[0]) / 2 * nx + (a[1] + c2[1]) / 2 * nz - (cx * nx + cz * nz) < 0) { nx = -nx; nz = -nz; }
-    lados.push({ a, l, tx, tz, nx, nz });
+    lados.push({ a, l, tx, tz, nx, nz, ciega: ciegas[i] ?? -Infinity });
   }
-  const mayor = lados.reduce((m, s) => (s.l > m.l ? s : m), lados[0]);
+  /* la puerta va en el lado más largo de los que dan a la calle (no en una medianera) */
+  const calle = lados.filter(s => s.ciega < yP - 0.3), mayor = (calle.length ? calle : lados).reduce((m, s) => (s.l > m.l ? s : m), (calle.length ? calle : lados)[0]);
   for (const s of lados) {
-    const { a, l, tx, tz, nx, nz } = s, N = [nx, 0, -nz];
+    const { a, l, tx, tz, nx, nz, ciega } = s, N = [nx, 0, -nz];
     const P = (u, y, d = 0) => [a[0] + tx * u + nx * d, y, Zs(a[1] + tz * u + nz * d)];
     const muro = (u0, u1, ya, yb, d, col, l2 = LISO) => quad(P(u0, ya, d), P(u1, ya, d), P(u1, yb, d), P(u0, yb, d), N, col, l2);
+    /* una banda del volumen, sin lo que tapa el vecino pegado (de su techo para abajo) */
+    const banda = (ya, yb, col) => { if (yb > ciega + 0.01) muro(0, l, Math.max(ya, ciega), yb, 0, col); };
+    /* los pisos con la textura de ventanas (v = 0 en yP + 0,32), de ya a yb, sin lo tapado */
+    const v = y => (y - (yP + 0.32)) / 12.4, u = x => (per + x) / 12.8;
+    const pisos = (ya, yb) => {
+      ya = Math.max(ya, ciega); if (yb - ya < 0.05) return;
+      if (bodega) muro(0, l, ya, yb, 0, pared);
+      else quad(P(0, ya), P(l, ya), P(l, yb), P(0, yb), N, pared, [0, 0], [[u(0), v(ya)], [u(l), v(ya)], [u(l), v(yb)], [u(0), v(yb)]]);
+    };
     /* el piso de esta fachada: en una loma, el terreno más alto a lo largo del muro */
     let piso = b; for (const k of [0.1, 0.5, 0.9]) piso = Math.max(piso, suelo(a[0] + tx * l * k + nx * 0.6, a[1] + tz * l * k + nz * 0.6));
     const yZ = Math.min(piso + 0.55, yP - 0.3);
     T = B;
-    muro(0, l, yMin, yZ, 0, zocalo);                                   // cimiento y zócalo
-    muro(0, l, yZ, yP, 0, bajo);                                       // la planta baja, lisa
+    if (lejano) {
+      /* de lejos, dos bandas: la planta baja (con el zócalo) y los pisos hasta arriba (con el pretil) */
+      banda(yMin, yP, bajo);
+      if (y1 - yP > 0.4) pisos(yP, y1);
+    } else {
+      banda(yMin, yZ, zocalo);                                         // cimiento y zócalo
+      banda(yZ, yP, bajo);                                             // la planta baja, lisa
+      /* los pisos: la textura de ventanas empieza encima de la cornisa */
+      if (yT - yP > 0.4) pisos(yP, yT);
+      if (plano) banda(yT, y1, pretilC);                               // el pretil
+    }
+    /* (6‑dic) la cara de adentro del pretil, en el volumen: el material del volumen es de una cara y, sin ella, desde arriba se veía
+       la calle por detrás del pretil del fondo (de cerca la tapa la de los detalles, 25 cm más adentro) */
+    if (plano && y1 > ciega + 0.01) quad(P(0, Math.max(yT, ciega)), P(l, Math.max(yT, ciega)), P(l, y1), P(0, y1), [-N[0], 0, -N[2]], pretilC);
     /* la cornisa: sobresale 0,22 m, con su tapa y su vientre (se ve desde la calle) */
-    if (H - H0 > 1.2) {
+    if (H - H0 > 1.2 && yP + 0.32 > ciega) {
       const d = 0.22, h = 0.32, u0 = -d, u1 = l + d;
       T = D;
       muro(u0, u1, yP, yP + h, d, cornisa);
       quad(P(u0, yP + h, 0), P(u1, yP + h, 0), P(u1, yP + h, d), P(u0, yP + h, d), [0, 1, 0], cornisa);
       T = B;
     }
-    /* los pisos: la textura de ventanas empieza encima de la cornisa (v = 0 en yP + 0,32) */
-    if (yT - yP > 0.4) {
-      const v = y => (y - (yP + 0.32)) / 12.4, u = x => (per + x) / 12.8;
-      if (bodega) muro(0, l, yP, yT, 0, pared);
-      else quad(P(0, yP), P(l, yP), P(l, yT), P(0, yT), N, pared, [0, 0], [[u(0), v(yP)], [u(l), v(yP)], [u(l), v(yT)], [u(0), v(yT)]]);
-    }
-    /* el pretil y su remate (las azoteas planas) */
+    /* el remate del pretil (las azoteas planas): su tapa y su cara de adentro, que se ven desde la azotea */
     if (plano) {
-      muro(0, l, yT, y1, 0, pretilC);
       T = D;
       const d = 0.08;
       quad(P(-d, y1, -0.25), P(l + d, y1, -0.25), P(l + d, y1, d), P(-d, y1, d), [0, 1, 0], cornisa);
@@ -138,7 +158,7 @@ export function armarEdificio(B, o, op, D = B) {
     }
     per += l;
     /* la planta baja: vanos por crujías de unos 5 m (ninguna ventana): locales, portones, garajes y muros */
-    const alto = yP - piso; if (boceto || alto < 2.6 || l < 2.4) continue;
+    const alto = yP - piso; if (boceto || alto < 2.6 || l < 2.4 || ciega >= yP - 0.3) continue;   // ni vanos en la medianera
     const nb = Math.max(1, Math.round(l / (bodega ? 7 : 5.2))), w = l / nb;
     T = D;
     for (let k = 0; k < nb; k++) {
@@ -206,6 +226,7 @@ export function armarEdificio(B, o, op, D = B) {
     const Pd = (x, z, dy = alto) => [x, suelo(x, z) + dy, z];
     for (let i = 0; i < lados.length; i++) {
       const { a, l, tx, tz, nx, nz } = lados[i], N = [nx, 0, -nz], n2 = Math.max(1, Math.ceil(l / 3));
+      if (lados[i].ciega > -Infinity) continue;   // el andén de una medianera quedaría dentro del vecino
       const Pt = (u, d, dy = alto) => Pd(a[0] + tx * u + nx * d, a[1] + tz * u + nz * d, dy);
       for (let k = 0; k < n2; k++) {
         const u0 = l * k / n2, u1 = l * (k + 1) / n2, i0 = Pt(u0, -0.05), i1 = Pt(u1, -0.05), o0 = Pt(u0, A), o1 = Pt(u1, A);
@@ -268,9 +289,10 @@ export function armarEdificio(B, o, op, D = B) {
         /* el faldón largo: un trapecio hasta la cumbrera (cada punta de la cumbrera, del lado de su esquina) */
         const dA = (r) => Math.hypot(r[0] - A[0], r[2] - A[2]), RA = dA(R1) < dA(R2) ? R1 : R2, RB = RA === R1 ? R2 : R1;
         const nn = normalDe(A, Bq, RB); quad(A, Bq, RB, RA, nn, col);
+        quad(A, Bq, RB, RA, [-nn[0], -nn[1], -nn[2]], col);   // (6‑dic) por debajo: el alero se ve desde la calle y el volumen es de una cara
       } else {
-        const dM = (r) => Math.hypot(r[0] - (A[0] + Bq[0]) / 2, r[2] - (A[2] + Bq[2]) / 2), R = dM(R1) < dM(R2) ? R1 : R2;
-        tri(A, Bq, R, normalDe(A, Bq, R), col);
+        const dM = (r) => Math.hypot(r[0] - (A[0] + Bq[0]) / 2, r[2] - (A[2] + Bq[2]) / 2), R = dM(R1) < dM(R2) ? R1 : R2, nn = normalDe(A, Bq, R);
+        tri(A, Bq, R, nn, col); tri(A, Bq, R, [-nn[0], -nn[1], -nn[2]], col);
       }
     }
   }

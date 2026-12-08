@@ -12,8 +12,8 @@ const VACIO = () => ({ id: '', mundo: '', x: 0, z: 0, rumbo: 0 });
 const r1 = v => Math.round(v * 10) / 10;
 
 export class Aparcar {
-  constructor({ escena, mundo, jugador, guardado, mundoId, boton }) {
-    Object.assign(this, { escena, mundo, jugador, guardado, mundoId, boton });
+  constructor({ escena, mundo, jugador, guardado, mundoId, boton, puedeVolar = null }) {
+    Object.assign(this, { escena, mundo, jugador, guardado, mundoId, boton, puedeVolar });
     this.modelo = null;
     const a = guardado.aparcado;
     if (!a || !a.id || a.id === 'foot' || !jugador.catalogo.has(a.id)) guardado.aparcado = VACIO();
@@ -29,16 +29,21 @@ export class Aparcar {
     return m;
   }
   _quitar() { if (this.modelo) { this.escena.remove(this.modelo.raiz); this.modelo = null; } }
-  /* qué ofrece el botón ahora: 'bajarse', 'subirse' o null (se esconde) */
+  _enAeropuerto() {
+    const e = this.jugador.e;
+    if (this.mundo.enRecintoAeropuerto && this.mundo.enRecintoAeropuerto(e.x, e.z)) return true;
+    return !!(this.puedeVolar && this.puedeVolar(e.x, e.z));
+  }
+  /* qué ofrece el botón ahora: 'bajarse', 'subirse', 'lancha', 'avioneta' o null (se esconde) */
   oferta(bloqueado = false) {
     const j = this.jugador, a = this.guardado.aparcado;
     if (bloqueado) return null;
-    if (j.lancha) return 'bajarse';
+    if (j.lancha || j.avioneta) return 'bajarse';
     if (j.nadando) return 'lancha';
     if (j.id !== 'foot') return 'bajarse';
-    if (!a.id) return null;
-    if (a.mundo === '') return 'subirse';
-    return a.mundo === this.mundoId && Math.hypot(j.e.x - a.x, j.e.z - a.z) <= CERCA_M ? 'subirse' : null;
+    if (a.id && (a.mundo === '' || (a.mundo === this.mundoId && Math.hypot(j.e.x - a.x, j.e.z - a.z) <= CERCA_M))) return 'subirse';
+    if (j.e.enSuelo && this._enAeropuerto()) return 'avioneta';
+    return null;
   }
   bajarse() {
     const j = this.jugador, e = j.e, id = j.id; if (id === 'foot') return false;
@@ -66,6 +71,15 @@ export class Aparcar {
     /* la lancha (pedido del autor del 30‑nov): nadando, 🚤 sube a una; en ella, 🚶 baja al agua */
     if (q === 'lancha') { j.lancha = true; j.e.velocidad = 0; return true; }
     if (j.lancha) { j.lancha = false; j.e.velocidad = 0; return true; }
+    /* la avioneta (Ruta 4): en pista o terminal aérea, ✈ despega con el botón de saltar; en el aire, 🚶 salta en parapente */
+    if (q === 'avioneta') { j.avioneta = true; j.combustible = 12; j.e.velocidad = 0; return true; }
+    if (j.avioneta) {
+      j.avioneta = false;
+      const suelo = this.mundo.superficie(j.e.x, j.e.z, j.e.y).h;
+      if (!j.e.enSuelo && j.e.y - suelo > 8) { j.parapente = true; j.e.vy = Math.min(j.e.vy, -1); }
+      else j.e.velocidad = 0;
+      return true;
+    }
     return j.id === 'foot' ? this.subirse() : this.bajarse();
   }
   /* cada cuadro: el botón y el vehículo dejado apoyado en el suelo (sus sectores pueden llegar después de crearlo) */
@@ -73,7 +87,11 @@ export class Aparcar {
     const q = this.oferta(bloqueado), b = this.boton;
     if (b) {
       b.hidden = !q;
-      if (q && b.dataset.oferta !== q) { b.dataset.oferta = q; b.textContent = q === 'bajarse' ? '🚶' : q === 'lancha' ? '🚤' : '🚲'; b.setAttribute('aria-label', q === 'bajarse' ? 'Bajarse' : q === 'lancha' ? 'Subirse a una lancha' : 'Subirse al vehículo'); }
+      if (q && b.dataset.oferta !== q) {
+        b.dataset.oferta = q;
+        b.textContent = q === 'bajarse' ? '🚶' : q === 'lancha' ? '🚤' : q === 'avioneta' ? '✈' : '🚲';
+        b.setAttribute('aria-label', q === 'bajarse' ? 'Bajarse' : q === 'lancha' ? 'Subirse a una lancha' : q === 'avioneta' ? 'Subirse a la avioneta' : 'Subirse al vehículo');
+      }
     }
     const m = this.modelo, a = this.guardado.aparcado;
     if (m && this.mundo.datos.has(this.mundo.idSector(a.x, a.z))) m.raiz.position.y = this.mundo.superficie(a.x, a.z).h;

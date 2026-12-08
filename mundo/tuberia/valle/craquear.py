@@ -746,6 +746,20 @@ def relieve_sector(ox, oz, relieve, arbol, tiras0, anchas=None, cauce=None):
     return [round(float(v), 2) for v in H.ravel()]
 
 
+def comprobar_saneado(mv):
+    """El saneado tiene que venir con las capas oficiales (motor-valle/geo/cache/oficial, que baja geo/oficial.py). Sin ellas,
+    build.py sigue en silencio (ofi() devuelve []), y el saneado sale sin las comunas, sin el ancho oficial de las vías y sin los
+    barrios: el bioma «centro» (la comuna 10) queda en cero y los edificios altos del Centro se vuelven bajos. Pasó el 5‑dic en
+    un contenedor nuevo: 3749 edificios de 10 pisos o más bajaron a 3122. Aquí se corta antes de craquear."""
+    f = Path(mv) / 'salida' / 'sanear' / 'informe.json'
+    if not f.exists(): raise SystemExit(f'✗ no encuentro {f}: corre primero `node motor-valle/motor.mjs sanear --corredores` en BicicletasUno')
+    centro = (json.load(open(f, encoding='utf-8')).get('biomas') or {}).get('centro', 0)
+    if not centro:
+        raise SystemExit('✗ el saneado no tiene el bioma «centro»: le faltan las capas oficiales. En BicicletasUno corre '
+                         '`python3 motor-valle/geo/oficial.py` (o todas las fuentes, con `node motor-valle/motor.mjs fuentes`) '
+                         'y después `node motor-valle/motor.mjs sanear --corredores`')
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--motor-valle', required=True); ap.add_argument('--zona', default='llegada', choices=sorted(ZONAS))
@@ -754,6 +768,7 @@ def main():
     ap.add_argument('--datos', help='los datos del juego del Motor del Valle (por defecto, src/data al lado de motor-valle)')
     ap.add_argument('--auditoria-ciclista', type=Path, help='JSON de todas las componentes antes del filtro; no se incorpora al juego')
     a = ap.parse_args(); Z = ZONAS[a.zona]
+    comprobar_saneado(a.motor_valle)
     guia = None   # las vías que guían la zona (las partes «via»), de una caja amplia alrededor de sus ejes
     if any(pt[0] == 'via' for pt in Z['partes']):
         bx = shapely.unary_union([LineString([de_latlon(la, lo) for la, lo in pt[3]]).buffer(pt[4] + 500) for pt in Z['partes'] if pt[0] == 'via']).bounds

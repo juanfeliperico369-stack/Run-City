@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "edicion": "encicla",
+  "descripcion": "Novedades del día para EnCicla 3D (ronda del 6-dic, noche): eventos reales del Valle de Aburrá que cambian el pulso de la ciudad sin frenar la fluidez arcade.",
+  "novedades": [
+    {
+      "id": "lluvia",
+      "nombre": "Aguacero de la tarde",
+      "icono": "🌧️",
+      "cuando": "Llovizna o lluvia en el valle",
+      "que_cambia": {
+        "clima": "lluvia",
+        "agarre_curva": 0.88,
+        "holgura_reloj_s": 4,
+        "bono_hojas_pct": 15,
+        "resumen": "Asfalto húmedo en curvas, +4 s de margen en préstamos y +15 % de Hojas por rodar con precaución."
+      },
+      "aviso": "🌧️ Aguacero en el valle: frena antes en las curvas y gana +15 % de Hojas."
+    },
+    {
+      "id": "dia_sin_carro",
+      "nombre": "Día sin Carro y sin Moto",
+      "icono": "🌿",
+      "cuando": "Jornada metropolitana de movilidad limpia",
+      "que_cambia": {
+        "trafico_carros": 0.25,
+        "ciclistas_calle": 2.0,
+        "bono_hojas_pct": 25,
+        "resumen": "Un cuarto del tráfico motorizado, el doble de bicis en las avenidas y +25 % de Hojas en cada estación."
+      },
+      "aviso": "🌿 Día sin Carro: vías despejadas, aire limpio y +25 % de Hojas en cada entrega."
+    },
+    {
+      "id": "pico_y_placa",
+      "nombre": "Hora pico y placa",
+      "icono": "🚦",
+      "cuando": "Franjas pico de mañana y tarde",
+      "que_cambia": {
+        "trafico_carros": 0.78,
+        "demanda_estaciones": "alta",
+        "bono_apoyo_hojas": 10,
+        "resumen": "Menos carros particulares, mayor rotación en estaciones céntricas y +10 Hojas extra en turnos de Apoyo."
+      },
+      "aviso": "🚦 Hora de pico y placa: las estaciones del Centro piden relevo rápido (+10 Hojas en Apoyo)."
+    },
+    {
+      "id": "partido_atanasio",
+      "nombre": "Partido en el Atanasio",
+      "icono": "⚽",
+      "cuando": "Tarde o noche de fútbol en la Unidad Deportiva",
+      "que_cambia": {
+        "zona_destacada": "atanasio-girardot",
+        "multitud_zona": "alta",
+        "bono_hojas_zona": 20,
+        "resumen": "Mayor afluencia alrededor del Estadio y la estación Estadio; +20 Hojas por préstamos y apoyos en esa zona."
+      },
+      "aviso": "⚽ Hay partido en el Atanasio: llega en bici sin trancón y suma +20 Hojas en la zona Estadio."
+    },
+    {
+      "id": "feria_flores",
+      "nombre": "Feria de las Flores",
+      "icono": "🌸",
+      "cuando": "Temporada de agosto en el Valle de Aburrá",
+      "que_cambia": {
+        "clima": "despejado",
+        "ambiente_festivo": true,
+        "bono_palmas_hojas": 15,
+        "bono_hojas_pct": 20,
+        "resumen": "Cielo despejado, ambiente silletero en las calles, +20 % de Hojas y +15 Hojas extra en la Bajada de Las Palmas."
+      },
+      "aviso": "🌸 ¡Feria de las Flores! Rodada festiva por todo el valle con +20 % de Hojas."
+    },
+    {
+      "id": "ciclovia",
+      "nombre": "Ciclovía dominical",
+      "icono": "🚴",
+      "cuando": "Mañanas de domingo y festivos",
+      "que_cambia": {
+        "trafico_corredor_rio": 0.15,
+        "velocidad_extra_ciclovia": 1.08,
+        "bono_combo": 1,
+        "resumen": "Corredor del río y avenidas principales abiertos a las bicis, +8 % de ritmo fluido y combo inicial en Préstamo."
+      },
+      "aviso": "🚴 Ciclovía dominical activa: avenidas libres para rodar en familia y arrancar con combo."
+    },
+    {
+      "id": "alumbrados",
+      "nombre": "Alumbrados de diciembre",
+      "icono": "✨",
+      "cuando": "Noches de diciembre en Parques del Río y el Centro",
+      "que_cambia": {
+        "hora_sugerida": "noche",
+        "zona_destacada": "parques-del-rio",
+        "faroles_brillo": 1.25,
+        "bono_hojas_noche": 20,
+        "resumen": "Noche encendida en Parques del Río y La Playa; rodar con luz delantera suma +20 Hojas por turno."
+      },
+      "aviso": "✨ Alumbrados encendidos en Parques del Río: prende la luz de tu bici y gana +20 Hojas esta noche."
+    }
+  ]
+}

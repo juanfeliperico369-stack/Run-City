@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vitrina · Sala de Control Monitoreo · EnCicla</title>
+<link rel="stylesheet" href="../../comun/ui/monitoreo-encicla.css">
+<style>
+  html, body, #raiz { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #0f1b15; }
+</style>
+</head>
+<body>
+<div id="raiz"></div>
+<script type="module">
+import { estadoDemoMonitoreo, montarMonitoreoEncicla } from '../../comun/ui/monitoreo-encicla.js';
+
+const estado = estadoDemoMonitoreo();
+const raiz = document.getElementById('raiz');
+
+const panel = montarMonitoreoEncicla(raiz, {
+  estadoInicial: estado,
+  alAccion(ev) {
+    if (ev.tipo === 'filtrar_zona') {
+      estado.zonaActiva = ev.zona;
+      panel.actualizar(estado);
+      return;
+    }
+    if (ev.tipo === 'pausar') {
+      estado.pausado = !estado.pausado;
+      estado.mensajeGomez = estado.pausado
+        ? 'Turno en pausa. Reanuda cuando estés listo para seguir monitoreando.'
+        : '¡Seguimos al aire! Revisa las estaciones con alerta.';
+      panel.actualizar(estado);
+      return;
+    }
+    if (ev.tipo === 'cerrar') {
+      estado.mensajeGomez = 'Vista previa de Sala de Control: en el juego este botón regresa al Valle de Aburrá.';
+      panel.actualizar(estado);
+      return;
+    }
+    const st = estado.estaciones.find(x => x.id === ev.estacionId);
+    if (!st) return;
+    if (ev.tipo === 'despachar_balance' && estado.camionesLibres > 0) {
+      estado.camionesLibres -= 1;
+      st.bicis = Math.round(st.capacidad / 2);
+      st.estado = 'ok';
+      st.enCamino = '';
+      estado.hojas += 15;
+      estado.mensajeGomez = `¡De una! Balance atendió ${st.nombre}. Ganaste +15 Hojas.`;
+    } else if (ev.tipo === 'enviar_tecnico' && estado.tecnicosLibres > 0) {
+      estado.tecnicosLibres -= 1;
+      st.estado = 'ok';
+      st.enCamino = '';
+      estado.hojas += 20;
+      estado.mensajeGomez = `¡Firme! Técnico reparó ${st.nombre}. Ganaste +20 Hojas.`;
+    } else if (ev.tipo === 'abrir_estacion') {
+      st.estado = 'ok';
+      estado.hojas += 10;
+      estado.mensajeGomez = `Estación ${st.nombre} abierta al público. Ganaste +10 Hojas.`;
+    }
+    panel.actualizar(estado);
+  }
+});
+</script>
+</body>
+</html>

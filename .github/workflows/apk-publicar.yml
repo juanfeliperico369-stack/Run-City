@@ -4,6 +4,10 @@ name: Run City · el APK para descargar
 #   https://github.com/juanfeliperico369-stack/Run-City/releases/latest/download/RunCity.apk
 # La firma de depuración se guarda en la caché del flujo, para que cada APK nuevo se instale encima del anterior. El APK
 # firmado con la clave del titular sale de «Android · lanzamiento firmado manual».
+# (6-dic) Un solo APK por versión: si la versión de VERSION.json ya tiene su RunCity.apk publicado, no se arma otro. Antes
+# cada unión a main publicaba otro APK de la misma versión con otra huella (la 0.23.0 salió diez veces y la 0.25.0 tres), y
+# las huellas de la DNDA solo valen para una. Para publicar un APK nuevo se sube la versión (VERSION.json, y el versionName
+# y el versionCode del APK). Para rehacer el de una versión, se borra antes su release.
 on:
   push:
     branches: [main]
@@ -21,23 +25,45 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
+      - name: ¿Esta versión ya tiene su APK?
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          version="$(node -p "require('./VERSION.json').version")"
+          # Las releases de esta versión que ya traen RunCity.apk (las de los derivados no lo traen).
+          ya="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/releases?per_page=100" \
+            --jq ".[] | select(.tag_name | startswith(\"v${version}-\")) | select(any(.assets[]; .name == \"RunCity.apk\")) | .tag_name")"
+          ya="${ya%%$'\n'*}"
+          if [[ -n "$ya" ]]; then
+            echo "publicar=no" >> "$GITHUB_OUTPUT"
+            echo "::notice::Run City ${version} ya tiene su APK en ${ya}. No se publica otro: para un APK nuevo, sube la versión."
+          else
+            echo "publicar=si" >> "$GITHUB_OUTPUT"
+            echo "Run City ${version} todavía no tiene APK: se arma y se publica."
+          fi
       - uses: actions/setup-java@v4
+        if: steps.version.outputs.publicar == 'si'
         with:
           distribution: temurin
           java-version: '21'
           cache: gradle
           cache-dependency-path: herramientas/android/android/**/*.gradle*
       - uses: actions/setup-python@v5
+        if: steps.version.outputs.publicar == 'si'
         with: { python-version: '3.12' }
       - name: La misma firma de depuración de una versión a otra
+        if: steps.version.outputs.publicar == 'si'
         uses: actions/cache@v4
         with:
           path: ~/.android/debug.keystore
           key: run-city-firma-depuracion-v1
       - name: Construir el APK (reintento acotado solo si Maven responde 429)
+        if: steps.version.outputs.publicar == 'si'
         shell: bash
         run: |
-          "${ANDROID_HOME:?El runner no tiene Android SDK}/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
+          "${ANDROID_HOME:?El runner no tiene Android SDK}/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;35.0.0'
           npm ci --prefix herramientas/android --no-audit --no-fund
           for intento in 1 2 3; do
             if bash herramientas/android/construir-debug.sh > "$RUNNER_TEMP/gradle.log" 2>&1; then cat "$RUNNER_TEMP/gradle.log"; break; fi
@@ -48,6 +74,7 @@ jobs:
           cp herramientas/android/android/app/build/outputs/apk/debug/app-debug.apk RunCity.apk
           sha256sum RunCity.apk > RunCity.apk.sha256
       - name: Publicar la versión con el APK
+        if: steps.version.outputs.publicar == 'si'
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash

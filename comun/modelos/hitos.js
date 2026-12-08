@@ -5,7 +5,7 @@
    Cada uno se arma centrado en el origen: «ancho» va a lo largo de x, «fondo» a lo largo de z, y el frente mira a −z.
    Sin letreros con texto ajeno: lo único que se lee es EMSAY, la editorial del juego. */
 import { Malla } from './malla.js';
-import { atanasio, inteligenteRio } from './hitos-valle.js';
+import { inteligenteRio, estadioAbierto } from './hitos-valle.js';
 import { vehiculo, C } from './vehiculos.js';
 
 const { DK, GR, WH } = C;
@@ -553,10 +553,679 @@ export const HITOS = {
     m.caja(0, 3.8, -fondo * 0.29, ancho * 0.52, 4.4, 0.25, '#ffe6a8', 0.65);
     return m;
   },
-  /* los modelos «hero» de Eón (#57, hitos-valle.js), anclados a su huella real con hitos-valle.mjs: el Estadio Atanasio Girardot
-     (variante histórica) y el Edificio Inteligente del Río (falta ubicarlo) */
-  estadio_atanasio: (ancho, fondo) => atanasio(ancho, fondo),
-  inteligente_rio: (ancho, fondo) => inteligenteRio(ancho, fondo)
+  /* los modelos «hero» de Eón (#57, hitos-valle.js), anclados a su huella real con hitos-valle.mjs: el Edificio Inteligente del Río.
+     (7‑dic) El Estadio Atanasio Girardot de Eón (la variante histórica, `atanasio` de hitos-valle.js) estaba aquí también, pero en un
+     objeto la última clave manda: siempre se dibujó el del acto 2 (`estadio_atanasio`, más abajo). Se quita la línea que no se usaba */
+  inteligente_rio: (ancho, fondo) => inteligenteRio(ancho, fondo),
+  /* 6‑dic (Claude A): el estadio abierto de municipio o de barrio, a escala real, para la fidelidad del valle (herramientas/hitos-valle.mjs) */
+  estadio_abierto: (ancho, fondo) => estadioAbierto(ancho, fondo),
+
+  /* ---- Fase 4 · Guatapé y la Piedra del Peñol (R13, cero marcas ajenas) ---- */
+  piedra_penol(ancho = 128, fondo = 104) {
+    const m = new Malla();
+    const granito = '#4f5459', sombra = '#3e4348', claro = '#666c72', escalon = '#ebe6da', teja = '#c45b3a', crema = '#f3eee2';
+    const rx = ancho * 0.48, rz = fondo * 0.48;
+    /* faldón de roca hundido (-18..2 m) para anclarse sin rendija a la ladera empinada */
+    m.cilindro(0, -18, 0, rx * 1.12, 20, 10, '#353a3f', 0, rx);
+    m.cilindro(rx * 0.36, -18, rz * 0.14, rx * 0.48, 20, 8, '#353a3f', 0, rx * 0.42);
+    /* cuerpo monolítico escalonado en 5 anillos de granito facetado hasta 124 m sobre la colina base */
+    m.cilindro(0, 0, 0, rx, 28, 10, sombra, 0, rx * 0.88);
+    m.cilindro(0, 26, 0, rx * 0.89, 34, 10, granito, 0, rx * 0.76);
+    m.cilindro(0, 58, 0, rx * 0.77, 34, 10, claro, 0, rx * 0.62);
+    m.cilindro(0, 90, 0, rx * 0.63, 24, 10, granito, 0, rx * 0.48);
+    m.cilindro(0, 112, 0, rx * 0.49, 12, 10, claro, 0, rx * 0.36);
+    /* contrafuerte lateral asimétrico (hombro característico del peñón) */
+    m.cilindro(rx * 0.36, 0, rz * 0.14, rx * 0.42, 64, 8, sombra, 0, rx * 0.24);
+    /* grieta frontal con la famosa escalera en zigzag cosida a la piedra (675+ escalones estilizados) */
+    for (let k = 0; k < 14; k++) {
+      const t = k / 13, y = 10 + t * 106, r = rx * (0.94 - t * 0.52);
+      const sx = (k % 2 === 0 ? -1 : 1) * 5.2;
+      m.caja(sx * 0.5, y, -r - 0.6, 11.5, 1.4, 2.2, escalon);
+      m.caja(sx, y + 3.8, -r - 0.8, 3.2, 7.6, 2.4, teja);
+    }
+    /* torre mirador en la cumbre (124..142 m) */
+    m.caja(0, 126.5, 0, 18, 5, 14, crema);
+    m.caja(0, 132.5, 0, 12, 7, 10, crema);
+    m.caja(0, 137.0, 0, 13.6, 1.4, 11.6, teja);
+    m.caja(0, 139.2, 0, 8, 3.2, 8, '#72b5d8', 0.45);
+    m.caja(0, 141.3, 0, 9.2, 0.9, 9.2, TEAL);
+    return m;
+  },
+  muelle_guatape(ancho = 28, fondo = 18) {
+    const m = new Malla();
+    const crema = '#f3eee2', azul = '#1e5aa8', coral = '#e76f51', amarillo = '#f2c14e', madera = '#8b5a2b', teja = '#c45b3a';
+    /* plazoleta con zócalos coloridos frente al embalse */
+    m.caja(0, 0.4, 0, ancho, 0.8, fondo, '#cfc8bc');
+    m.caja(0, 3.0, -fondo * 0.28, ancho * 0.86, 4.4, 6.2, crema);
+    m.caja(0, 1.35, -fondo * 0.28 - 3.16, ancho * 0.86, 1.3, 0.16, azul);
+    m.caja(0, 1.35, -fondo * 0.28 + 3.16, ancho * 0.86, 1.3, 0.16, coral);
+    m.caja(0, 5.55, -fondo * 0.28, ancho * 0.92, 0.9, 7.4, teja);
+    letras(m, 'EMSAY', -7.2, 4.0, -fondo * 0.28 - 3.22, 1.5, amarillo);
+    /* embarcadero de madera saliendo hacia el agua con pilotes y bolardos */
+    m.caja(0, 0.55, fondo * 0.48, 7.5, 0.35, 14, madera);
+    for (const sx of [-3.3, 3.3]) for (const sz of [3.5, 8.5, 13.5]) {
+      m.cilindro(sx, -2.2, sz, 0.22, 3.3, 6, '#5c3b1e');
+      m.cilindro(sx, 0.72, sz, 0.24, 0.65, 6, amarillo);
+    }
+    return m;
+  },
+
+  /* ---- Acto 2 (§ 7) · Skatepark 3D del Puente de la 4 Sur (sin marcas ajenas) ---- */
+  skatepark_4sur(ancho = 38, fondo = 28) {
+    const m = new Malla();
+    const losa = '#cfd4da', zocalo = '#9aa3ad', rampa = '#b8c0c8', coral = '#e76f51', teal = '#0e6378', amarillo = '#f2c14e', acero = '#495057', poste = '#343a40';
+    const dy = 1.45;
+    /* zócalo de cimentación hundido para absorber la pendiente completa del terreno + losa pulida */
+    m.caja(0, -0.35, 0, ancho + 0.6, 3.6, fondo + 0.6, zocalo);
+    m.caja(0, dy + 0.2, 0, ancho, 0.4, fondo, losa);
+    /* dos quarter-pipes opuestos en los extremos con coping metálico y muros de color urbano */
+    for (const sx of [-1, 1]) {
+      const bx = sx * (ancho * 0.42);
+      m.caja(bx, dy + 1.45, 0, 4.4, 2.5, fondo * 0.78, rampa);
+      m.caja(bx - sx * 2.5, dy + 0.95, 0, 2.2, 1.5, fondo * 0.76, losa);
+      m.caja(bx - sx * 3.8, dy + 0.52, 0, 1.6, 0.65, fondo * 0.74, rampa);
+      m.caja(bx + sx * 2.25, dy + 1.45, 0, 0.25, 2.5, fondo * 0.78, sx < 0 ? coral : teal);
+      m.caja(bx - sx * 2.15, dy + 2.74, 0, 0.22, 0.16, fondo * 0.78, acero);
+    }
+    /* funbox central con rampas de acceso y baranda metálica para grinds */
+    m.caja(0, dy + 0.95, -2.2, 7.6, 1.5, 5.2, rampa);
+    m.caja(-5.2, dy + 0.62, -2.2, 3.2, 0.85, 5.0, losa);
+    m.caja(5.2, dy + 0.62, -2.2, 3.2, 0.85, 5.0, losa);
+    m.caja(0, dy + 1.78, -2.2, 7.8, 0.16, 0.16, amarillo);
+    m.caja(-3.2, dy + 1.4, -2.2, 0.14, 0.75, 0.14, acero);
+    m.caja(3.2, dy + 1.4, -2.2, 0.14, 0.75, 0.14, acero);
+    /* cajón / ledge de trucos y grada de espectadores */
+    m.caja(0, dy + 0.68, 6.2, 9.2, 0.95, 2.4, teal);
+    m.caja(0, dy + 1.18, 5.05, 9.2, 0.12, 0.18, acero);
+    m.caja(0, dy + 0.65, 11.4, 14, 0.9, 2.2, coral);
+    /* 4 postes de luminaria nocturna en las esquinas */
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      const px = sx * (ancho * 0.45), pz = sz * (fondo * 0.44);
+      m.cilindro(px, dy + 0.4, pz, 0.22, 9.2, 6, poste);
+      m.caja(px - sx * 0.7, dy + 9.5, pz - sz * 0.5, 1.6, 0.35, 0.8, '#ffe6a8', 0.85);
+    }
+    return m;
+  },
+
+  /* ---- Acto 2 · Corredor Universidad: Parque de la Ciencia y Orquideorama (sin marcas ajenas) ---- */
+  parque_ciencia(ancho = 38, fondo = 38) {
+    const m = new Malla();
+    const rojo = '#c92a2a', rojoOsc = '#9c1f1f', concreto = '#d6d2c8', pila = '#646b73', acuario = '#38bdf8', verde = '#3c8d4f';
+    /* plazoleta arbolada y espejo de agua */
+    m.caja(0, 0.3, 0, ancho + 6, 0.6, fondo + 6, concreto);
+    m.caja(-ancho * 0.34, 0.66, -fondo * 0.36, ancho * 0.28, 0.14, 5.2, verde);
+    m.caja(ancho * 0.34, 0.66, -fondo * 0.36, ancho * 0.28, 0.14, 5.2, acuario, 0.35);
+    /* 4 cajas rojas en voladizo sobre pilotes (silueta icónica del corredor norte de Medellín) */
+    const cajas = [
+      [-ancho * 0.24, -fondo * 0.18, ancho * 0.36, 9.2, fondo * 0.34, 5.2],
+      [ ancho * 0.22, -fondo * 0.12, ancho * 0.38, 10.6, fondo * 0.36, 6.2],
+      [-ancho * 0.18,  fondo * 0.20, ancho * 0.38, 9.8, fondo * 0.34, 5.6],
+      [ ancho * 0.24,  fondo * 0.22, ancho * 0.34, 8.6, fondo * 0.32, 4.8]
+    ];
+    for (const [cx, cz, w, h, d, elev] of cajas) {
+      for (const px of [-w * 0.32, w * 0.32]) for (const pz of [-d * 0.32, d * 0.32]) {
+        m.cilindro(cx + px, 0.5, cz + pz, 0.55, elev + 0.4, 6, pila);
+      }
+      m.caja(cx, elev + h / 2, cz, w, h, d, rojo);
+      m.caja(cx, elev + h + 0.3, cz, w * 0.96, 0.6, d * 0.96, rojoOsc);
+      m.caja(cx, elev + h * 0.45, cz - d / 2 - 0.08, w * 0.62, 1.3, 0.16, '#ffd88a', 0.7);
+    }
+    /* puente de conexión vidriado entre volúmenes */
+    m.caja(0, 9.6, 0, ancho * 0.42, 3.2, 4.8, '#2b6cb0', 0.4);
+    return m;
+  },
+  orquideorama(ancho = 46, fondo = 46) {
+    const m = new Malla();
+    const madera = '#b0723b', maderaOsc = '#7c4d24', hoja = '#2f855a', sendero = '#e2dccd', flor = '#f6ad55';
+    /* jardín base con sendero de piedra y jardineras */
+    m.caja(0, 0.25, 0, ancho, 0.5, fondo, hoja);
+    m.caja(0, 0.54, 0, ancho * 0.84, 0.14, fondo * 0.84, sendero);
+    /* 7 módulos hexagonales («flores de madera») entrelazados */
+    const R = Math.min(ancho, fondo) * 0.165;
+    const centros = [[0, 0]];
+    for (let k = 0; k < 6; k++) {
+      const a = k * Math.PI / 3;
+      centros.push([Math.cos(a) * R * 1.72, Math.sin(a) * R * 1.72]);
+    }
+    for (let i = 0; i < centros.length; i++) {
+      const [cx, cz] = centros[i], alto = i === 0 ? 14.5 : 12.2 + (i % 2) * 1.4;
+      /* tronco hueco de madera */
+      m.cilindro(cx, 0.5, cz, 1.65, alto - 2.6, 6, maderaOsc, 0, 1.15);
+      /* cáliz acampanado y cubierta hexagonal en celosía cálida */
+      m.cilindro(cx, alto - 2.4, cz, 1.5, 2.2, 6, madera, 0, R * 0.95);
+      m.cilindro(cx, alto - 0.3, cz, R * 0.98, 0.75, 6, maderaOsc, 0, R * 0.92);
+      /* anillo central luminoso (luz cenital del bosque) */
+      m.cilindro(cx, alto + 0.35, cz, R * 0.28, 0.35, 6, flor, 0.45);
+    }
+    return m;
+  },
+
+  /* ---- Acto 2 (M-10) · Edificio Inteligente del Río (sin marcas ajenas) ---- */
+  edificio_rio(ancho = 82, fondo = 106, alto = 49) {
+    const m = new Malla();
+    const granito = '#7a8086', plaza = '#d8d2c5', agua = '#3ba1bf', vidrio1 = '#2a7b84', vidrio2 = '#39939b', vidrio3 = '#4da9b1';
+    const piedra = '#dfd7c5', metal = '#2f3840', verde = '#3e8c4c', luz = '#ffe8a8';
+    /* zócalo de cimentación profundo (-10 m) para abrazar el talud del río + plazoleta y espejo de agua */
+    m.caja(0, -4.2, 0, ancho + 8, 11.6, fondo + 8, granito);
+    m.caja(0, 1.9, 0, ancho + 6, 0.8, fondo + 6, plaza);
+    m.caja(-ancho * 0.36, 2.38, 0, ancho * 0.24, 0.16, fondo * 0.84, agua, 0.25);
+    m.caja(ancho * 0.38, 2.45, -fondo * 0.28, ancho * 0.18, 0.35, fondo * 0.32, verde);
+    /* 5 terrazas escalonadas en vidrio esmeralda con aleros claros horizontales */
+    const niveles = [
+      { y0: 2.3, h: 10.5, w: ancho * 0.72, d: fondo * 0.80, ox: 4, col: vidrio1 },
+      { y0: 12.8, h: 9.8, w: ancho * 0.64, d: fondo * 0.70, ox: 6, col: vidrio2 },
+      { y0: 22.6, h: 9.4, w: ancho * 0.54, d: fondo * 0.58, ox: 8, col: vidrio2 },
+      { y0: 32.0, h: 8.6, w: ancho * 0.44, d: fondo * 0.46, ox: 9, col: vidrio3 },
+      { y0: 40.6, h: Math.max(6.4, alto - 40.6), w: ancho * 0.34, d: fondo * 0.34, ox: 10, col: vidrio3 }
+    ];
+    for (const nv of niveles) {
+      const ym = nv.y0 + nv.h / 2;
+      m.caja(nv.ox, ym, 0, nv.w, nv.h, nv.d, nv.col);
+      /* alero solar perimetral de piedra clara + franja verde en terraza */
+      m.caja(nv.ox, nv.y0 + nv.h - 0.35, 0, nv.w + 1.8, 0.7, nv.d + 1.8, piedra);
+      m.caja(nv.ox - nv.w * 0.44, nv.y0 + nv.h + 0.12, 0, 2.2, 0.24, nv.d * 0.86, verde);
+      /* costillas verticales oscuras */
+      for (const sx of [-0.36, 0, 0.36]) m.caja(nv.ox + sx * nv.w, ym, -nv.d / 2 - 0.18, 0.7, nv.h, 0.36, metal);
+    }
+    /* corona de atrio luminoso */
+    const top = niveles[niveles.length - 1];
+    const yTop = top.y0 + top.h;
+    m.caja(top.ox, yTop + 1.1, 0, top.w * 0.68, 2.2, top.d * 0.68, luz, 0.48);
+    m.caja(top.ox, yTop + 2.35, 0, top.w * 0.74, 0.35, top.d * 0.74, metal);
+    return m;
+  },
+
+  /* ---- Acto 2 (M-11) · Estadio Atanasio Girardot en Laureles (sin marcas ajenas) ---- */
+  estadio_atanasio(ancho = 158, fondo = 196, alto = 32) {
+    const m = new Malla();
+    const concreto = '#dfd7c6', costilla = '#c5bca9', zocalo = '#8e959c', techo = '#f3f0e8', acero = '#495057';
+    const grama1 = '#3c8d40', grama2 = '#49a04c', linea = '#f7f6f0';
+    const bandas = ['#0e6378', '#2e7d5a', '#c95d3c', '#e8b848'];
+    const yCampo = 6.8;
+    const rxOut = ancho * 0.49, rzOut = fondo * 0.49;
+    const rxIn = ancho * 0.29, rzIn = fondo * 0.31;
+    /* base ovalada de cimentación profunda (-8 m hasta yCampo) para garantizar cero pasto cortado por relieve */
+    m.en(0, -8, 0, 0, 0, 0, rxOut, 1, rzOut, q => q.cilindro(0, 0, 0, 1, yCampo + 8.0, 16, zocalo));
+    /* cancha verde a franjas + líneas reglamentarias y arcos */
+    const wPitch = ancho * 0.43, dPitch = fondo * 0.54;
+    const franjas = 8, df = dPitch / franjas;
+    for (let i = 0; i < franjas; i++) {
+      const zc = -dPitch / 2 + df * (i + 0.5);
+      m.caja(0, yCampo + 0.08, zc, wPitch, 0.18, df + 0.1, i % 2 ? grama1 : grama2);
+    }
+    /* líneas blancas: laterales, fondo, mediocampo, áreas y círculo central */
+    m.caja(0, yCampo + 0.22, 0, wPitch * 0.92, 0.08, 0.65, linea, 0.25);
+    for (const sx of [-1, 1]) m.caja(sx * wPitch * 0.46, yCampo + 0.22, 0, 0.65, 0.08, dPitch * 0.92, linea, 0.25);
+    for (const sz of [-1, 1]) {
+      m.caja(0, yCampo + 0.22, sz * dPitch * 0.46, wPitch * 0.92, 0.08, 0.65, linea, 0.25);
+      m.caja(0, yCampo + 0.22, sz * dPitch * 0.34, wPitch * 0.44, 0.08, 0.55, linea, 0.25);
+      /* arcos de fútbol */
+      m.caja(0, yCampo + 2.8, sz * dPitch * 0.47, 8.2, 0.35, 0.35, linea, 0.3);
+      for (const px of [-4.0, 4.0]) m.caja(px, yCampo + 1.45, sz * dPitch * 0.47, 0.35, 2.7, 0.35, linea, 0.3);
+    }
+    m.cilindro(0, yCampo + 0.18, 0, 8.5, 0.08, 14, linea, 0.25);
+    m.cilindro(0, yCampo + 0.21, 0, 7.6, 0.08, 14, grama1);
+    /* anillo de tribunas en 16 segmentos elípticos: pared exterior + 3 graderías interiores de color */
+    const segs = 16;
+    const hBowl = Math.max(20, alto - yCampo);
+    for (let i = 0; i < segs; i++) {
+      const a = (i / segs) * Math.PI * 2;
+      const ca = Math.cos(a), sa = Math.sin(a);
+      const segW = (Math.PI * 2 * Math.hypot(rxOut * sa, rzOut * ca)) / segs;
+      /* +Z local apunta hacia el centro de la cancha; −Z local hacia afuera */
+      const ry = Math.atan2(-ca * rzOut, -sa * rxOut);
+      /* muro exterior + costilla estructural */
+      m.en(ca * (rxOut - 3), yCampo, sa * (rzOut - 3), ry, 0, 0, 1, 1, 1, q => {
+        q.caja(0, hBowl * 0.5, 0, segW * 1.12, hBowl, 6.5, concreto);
+        q.caja(0, hBowl * 0.52, -3.5, 2.2, hBowl * 1.04, 1.4, costilla);
+      });
+      /* 3 gradas escalonadas hacia la cancha */
+      for (let t = 0; t < 3; t++) {
+        const f = 0.22 + t * 0.30;
+        const rx = rxIn + (rxOut - rxIn - 5) * f;
+        const rz = rzIn + (rzOut - rzIn - 5) * f;
+        const ht = 4.2 + t * 5.8;
+        const segT = (Math.PI * 2 * Math.hypot(rx * sa, rz * ca)) / segs;
+        m.en(ca * rx, yCampo, sa * rz, ry, 0, 0, 1, 1, 1, q => {
+          q.caja(0, ht * 0.5, 0, segT * 1.12, ht, 9.5, bandas[(i + t) % bandas.length]);
+        });
+      }
+      /* cubierta curva en voladizo sobre la tribuna occidental (costado oeste: cos(a) < -0.22) */
+      if (ca < -0.22) {
+        const rxC = rxOut - 10, rzC = rzOut - 10;
+        const segC = (Math.PI * 2 * Math.hypot(rxC * sa, rzC * ca)) / segs;
+        m.en(ca * rxC, yCampo + hBowl + 2.4, sa * rzC, ry, 0, 0, 1, 1, 1, q => {
+          q.caja(0, 0, 4.5, segC * 1.14, 1.4, 24, techo);
+          q.caja(0, -1.6, -5.5, 1.4, 3.8, 1.4, acero);
+        });
+      }
+    }
+    /* 4 torres luminarias monumentales en las esquinas diagonales */
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      const tx = sx * rxOut * 0.78, tz = sz * rzOut * 0.78;
+      m.cilindro(tx, yCampo, tz, 1.6, 38, 6, acero, 0, 1.0);
+      m.en(tx - sx * 2.2, yCampo + 38.5, tz - sz * 2.2, Math.atan2(-tx, -tz), 0, 0, 1, 1, 1, q => {
+        q.caja(0, 0, 0, 12.5, 5.2, 1.8, acero);
+        q.caja(0, 0, 1.0, 11.4, 4.2, 0.35, '#fff5d6', 0.95);
+      });
+    }
+    return m;
+  },
+
+  /* ---- Actos 2–3 · Pueblito Paisa en la cima del Cerro Nutibara (V53_97, sin marcas ajenas) ---- */
+  pueblito_paisa(ancho = 32, fondo = 32, alto = 21) {
+    const m = new Malla();
+    const piedra = '#8c8478', plaza = '#d7c8ae', muro = '#c4b79e', cal = '#f8f4ea', teja = '#b84a2e', tejaOsc = '#943a22';
+    const madera = '#5c3824', agua = '#2b9eb3', campana = '#d9a432', farol = '#ffe39e';
+    const zocalos = ['#1e5aa8', '#c4452b', '#2a7b4f'];
+    const yP = 2.4;
+    /* cimentación profunda de muro en piedra (-10 m) para abrazar la cumbre inclinada del Cerro Nutibara */
+    m.caja(0, -3.8, 0, ancho + 4, 12.4, fondo + 4, piedra);
+    m.caja(0, yP + 0.15, 0, ancho + 2, 0.35, fondo + 2, plaza);
+    /* murete perimetral colonial con 4 faroles de esquina */
+    for (const sx of [-1, 1]) {
+      m.caja(sx * (ancho * 0.5), yP + 0.75, 0, 0.9, 1.1, fondo, muro);
+      for (const sz of [-1, 1]) {
+        m.cilindro(sx * (ancho * 0.48), yP + 0.3, sz * (fondo * 0.48), 0.24, 3.2, 6, madera);
+        m.caja(sx * (ancho * 0.48), yP + 3.65, sz * (fondo * 0.48), 0.65, 0.75, 0.65, farol, 0.65);
+      }
+    }
+    /* fuente central colonial en piedra con espejo de agua turquesa */
+    m.cilindro(0, yP + 0.2, 2.2, 3.6, 0.85, 8, muro);
+    m.cilindro(0, yP + 0.95, 2.2, 3.1, 0.16, 8, agua, 0.22);
+    m.cilindro(0, yP + 0.9, 2.2, 0.65, 2.0, 8, piedra);
+    m.cilindro(0, yP + 2.7, 2.2, 1.45, 0.45, 8, muro);
+    /* capilla antioqueña encalada en el costado norte (-Z) con campanario y techo a dos aguas en teja de barro */
+    const zCap = -fondo * 0.28;
+    m.caja(0, yP + 3.4, zCap, 8.6, 6.8, 12.4, cal);
+    m.caja(0, yP + 0.65, zCap, 8.9, 1.3, 12.7, '#c4452b');
+    /* techo en teja escalonada */
+    for (let s = 0; s < 4; s++) {
+      m.caja(0, yP + 7.1 + s * 0.65, zCap, 9.6 - s * 2.0, 0.7, 13.0 - s * 0.4, s % 2 ? tejaOsc : teja);
+    }
+    /* torre campanario blanca central con portada de madera, rosetón vertical, campana dorada y aguja en teja */
+    const hTorre = Math.max(12.5, alto - yP - 5.5);
+    const zTorre = zCap + 4.75;
+    m.caja(0, yP + hTorre * 0.5, zTorre, 3.9, hTorre, 3.9, cal);
+    m.caja(0, yP + 2.2, zTorre + 1.98, 2.1, 4.0, 0.3, madera);
+    m.en(0, yP + 5.6, zTorre + 1.95, 0, Math.PI / 2, 0, 1, 1, 1, q => q.cilindro(0, 0, 0, 0.78, 0.24, 8, '#d4c3a3'));
+    m.caja(0, yP + hTorre + 1.4, zTorre, 3.4, 2.8, 3.4, cal);
+    m.caja(0, yP + hTorre + 1.35, zTorre, 2.0, 1.9, 3.6, '#262b30');
+    m.caja(0, yP + hTorre + 1.35, zTorre, 3.6, 1.9, 2.0, '#262b30');
+    m.cilindro(0, yP + hTorre + 0.95, zTorre, 0.55, 0.95, 7, campana, 0.32, 0.3);
+    m.cilindro(0, yP + hTorre + 2.85, zTorre, 2.25, 2.4, 4, teja, 0, 0.15);
+    m.caja(0, yP + hTorre + 5.85, zTorre, 0.28, 1.6, 0.28, cal, 0.25);
+    m.caja(0, yP + hTorre + 6.1, zTorre, 1.05, 0.26, 0.26, cal, 0.25);
+    /* casitas coloniales con zócalos y balcones de colores en los costados este y oeste */
+    for (const sx of [-1, 1]) {
+      for (let k = 0; k < 3; k++) {
+        const zc = -fondo * 0.18 + k * 7.4;
+        const colZ = zocalos[(k + (sx > 0 ? 1 : 0)) % zocalos.length];
+        const xc = sx * (ancho * 0.34);
+        m.caja(xc, yP + 2.6, zc, 6.2, 5.2, 6.6, cal);
+        m.caja(xc, yP + 0.7, zc, 6.45, 1.4, 6.8, colZ);
+        /* balcón de madera pintada hacia la plaza */
+        const xBal = xc - sx * 3.35;
+        m.caja(xBal, yP + 3.2, zc, 1.0, 1.1, 4.4, colZ);
+        m.caja(xBal, yP + 1.4, zc, 0.28, 2.4, 1.6, madera);
+        /* techo en teja de barro */
+        m.caja(xc, yP + 5.55, zc, 7.2, 0.75, 7.1, teja);
+        m.caja(xc, yP + 6.2, zc, 4.8, 0.7, 6.9, tejaOsc);
+      }
+    }
+    return m;
+  },
+
+  /* ---- Actos 2–3 · Terminal Art-Deco del Aeropuerto Olaya Herrera (V49_90, sin marcas ajenas) ---- */
+  terminal_olaya_artdeco(ancho = 176, fondo = 42, alto = 28) {
+    const m = new Malla();
+    const zocalo = '#8f959c', marfil = '#f4efe3', crema = '#e6decb', cornisa = '#d4cab4';
+    const vidrio = '#1e5f70', vidrioTorre = '#1d7874', metal = '#3a424a', luz = '#ffe9b8', baliza = '#e63946';
+    const y0 = 0.8;
+    /* plataforma de cimentación profunda (-6 m) alineada con la pista del Olaya Herrera */
+    m.caja(0, -2.6, 0, ancho + 6, 6.8, fondo + 6, zocalo);
+    /* cuerpo central Art-Deco de doble altura con cornisas horizontales y ventanal corrido */
+    const wCen = Math.min(58, ancho * 0.34), dCen = fondo * 0.82, hCen = 13.2;
+    m.caja(0, y0 + hCen * 0.5, 0, wCen, hCen, dCen, marfil);
+    m.caja(0, y0 + hCen + 0.45, 0, wCen + 2.4, 0.9, dCen + 2.4, cornisa);
+    m.caja(0, y0 + hCen * 0.52, -dCen * 0.5 - 0.18, wCen * 0.82, 5.4, 0.45, vidrio, 0.24);
+    m.caja(0, y0 + hCen * 0.52, dCen * 0.5 + 0.18, wCen * 0.82, 5.4, 0.45, vidrio, 0.24);
+    m.caja(0, y0 + 2.2, -dCen * 0.5 - 0.25, wCen * 0.72, 2.8, 0.4, luz, 0.32);
+    /* pilastras verticales Art-Deco en el pabellón central */
+    for (let i = -3; i <= 3; i++) {
+      const px = i * (wCen * 0.12);
+      m.caja(px, y0 + hCen * 0.52, -dCen * 0.5 - 0.42, 1.3, hCen * 0.92, 0.75, crema);
+      m.caja(px, y0 + hCen * 0.52, dCen * 0.5 + 0.42, 1.3, hCen * 0.92, 0.75, crema);
+    }
+    /* alas horizontales aerodinámicas (oriente y occidente) con marquesinas curvas y puertas de abordaje */
+    const wAla = (ancho - wCen) * 0.5 + 2, dAla = fondo * 0.60, hAla = 8.8;
+    for (const sx of [-1, 1]) {
+      const xa = sx * (wCen * 0.5 + wAla * 0.5 - 1);
+      m.caja(xa, y0 + hAla * 0.5, 0, wAla, hAla, dAla, marfil);
+      m.caja(xa, y0 + hAla + 0.35, 0, wAla + 2.0, 0.75, dAla + 2.4, cornisa);
+      /* marquesina aerodinámica de plataforma y franja de ventanales */
+      m.caja(xa, y0 + 4.4, -dAla * 0.5 - 1.8, wAla * 0.94, 0.55, 3.8, crema);
+      m.caja(xa, y0 + 6.3, -dAla * 0.5 - 0.15, wAla * 0.88, 2.3, 0.38, vidrio, 0.22);
+      m.caja(xa, y0 + 6.3, dAla * 0.5 + 0.15, wAla * 0.88, 2.3, 0.38, vidrio, 0.22);
+      /* remate semicircular Art-Deco en los extremos del terminal */
+      m.cilindro(sx * (ancho * 0.5 - 3.5), y0, 0, dAla * 0.48, hAla + 0.6, 10, crema);
+    }
+    /* torre de control octogonal Art-Deco central con cabina acristalada verde y domo radar */
+    const yTorre = y0 + hCen + 0.8;
+    const hFuste = Math.max(8.5, alto - yTorre - 5.5);
+    m.cilindro(0, yTorre, 0, 5.4, hFuste, 8, marfil, 0, 4.6);
+    m.cilindro(0, yTorre + hFuste - 0.3, 0, 6.8, 0.85, 8, cornisa);
+    m.cilindro(0, yTorre + hFuste + 0.5, 0, 5.8, 3.4, 8, vidrioTorre, 0.34, 6.3);
+    m.cilindro(0, yTorre + hFuste + 3.9, 0, 6.9, 0.75, 8, marfil);
+    m.domo(0, yTorre + hFuste + 4.65, 0, 2.4, 8, 2, '#faf8f5');
+    m.cilindro(0, yTorre + hFuste + 6.8, 0, 0.22, 2.6, 6, metal);
+    m.ico(0, yTorre + hFuste + 9.5, 0, 0.55, baliza, 0.95);
+    /* manga de viento aeronáutica naranja y blanca en el extremo de plataforma */
+    const xM = -ancho * 0.46, zM = -fondo * 0.42;
+    m.cilindro(xM, y0, zM, 0.22, 7.6, 6, metal);
+    for (let s = 0; s < 4; s++) {
+      m.caja(xM + 0.9 + s * 0.85, y0 + 7.2 - s * 0.12, zM, 0.82, 0.72 - s * 0.08, 0.72 - s * 0.08, s % 2 ? '#faf8f5' : '#e76f51', 0.25);
+    }
+    return m;
+  },
+
+  /* ---- Ronda 6-dic (fidelidad del valle · § 5): mirador de cerros tutelares, campus universitario,
+     coliseo deportivo y estación detallada con andén largo, bóveda curva y escaleras. Sin marcas ni logos. ---- */
+  mirador_cerro(ancho = 18, fondo = 18) {
+    const m = new Malla();
+    const piedra = '#8f887d', piso = '#cfc5b4', concreto = '#b6b0a6';
+    const acero = '#2f3740', madera = '#7c5132', maderaOsc = '#5c3a22';
+    const acento = '#2a9d8f', bronce = '#d9a432', luz = '#ffe4a8';
+    const r = Math.min(ancho, fondo) * 0.44;
+    /* terraza octagonal en piedra escalonada y balcón en voladizo hacia −Z (vista al valle) */
+    m.cilindro(0, 0, 0, r + 0.9, 0.35, 8, piedra);
+    m.cilindro(0, 0.35, 0, r, 0.35, 8, piso);
+    const zBal = -r - 1.3;
+    m.caja(0, 0.52, zBal, ancho * 0.56, 0.36, 3.2, piso);
+    /* ménsulas inclinadas de apoyo del balcón (ancladas sobre y = 0) */
+    for (const sx of [-1, 1]) {
+      m.barra(sx * (ancho * 0.21), 0.22, -r + 0.3, 0.52, zBal - 1.2, 0.42, concreto);
+    }
+    /* baranda perimetral panorámica de acero oscuro con pasamanos continuo de madera */
+    const nArc = 7, ptsArc = [];
+    for (let i = 0; i <= nArc; i++) {
+      const ang = -Math.PI * 0.92 + (i / nArc) * (Math.PI * 0.84);
+      const px = Math.cos(ang) * (r - 0.35), pz = Math.sin(ang) * (r - 0.35);
+      ptsArc.push([px, pz]);
+      m.caja(px, 1.2, pz, 0.14, 1.0, 0.14, acero);
+    }
+    for (let i = 0; i < ptsArc.length - 1; i++) {
+      const [x0, z0] = ptsArc[i], [x1, z1] = ptsArc[i + 1];
+      const dx = x1 - x0, dz = z1 - z0, L = Math.hypot(dx, dz), ry = Math.atan2(dx, dz);
+      m.en((x0 + x1) * 0.5, 1.72, (z0 + z1) * 0.5, ry, 0, 0, 1, 1, 1, q => {
+        q.caja(0, 0, 0, 0.16, 0.12, L + 0.12, madera);
+        q.caja(0, -0.48, 0, 0.08, 0.08, L + 0.08, acero);
+      });
+    }
+    const wBal = ancho * 0.54;
+    for (const bx of [-wBal * 0.48, -wBal * 0.16, wBal * 0.16, wBal * 0.48]) {
+      m.caja(bx, 1.2, zBal - 1.45, 0.14, 1.0, 0.14, acero);
+    }
+    m.caja(0, 1.72, zBal - 1.45, wBal, 0.14, 0.18, madera);
+    m.caja(0, 1.22, zBal - 1.45, wBal, 0.08, 0.10, acero);
+    for (const sx of [-1, 1]) {
+      m.caja(sx * (wBal * 0.5), 1.72, zBal + 0.05, 0.18, 0.14, 3.1, madera);
+      m.caja(sx * (wBal * 0.5), 1.22, zBal + 0.05, 0.10, 0.08, 3.1, acero);
+    }
+    /* mesa panorámica inclinada con rosa de los vientos y dos binoculares de mirador */
+    m.caja(0, 1.05, zBal - 0.9, 0.26, 0.72, 0.26, acero);
+    m.en(0, 1.48, zBal - 0.95, 0, -0.35, 0, 1, 1, 1, q => {
+      q.caja(0, 0, 0, 1.9, 0.10, 0.95, concreto);
+      q.caja(0, 0.06, 0, 1.65, 0.04, 0.72, acento, 0.22);
+      q.cilindro(0, 0.08, 0, 0.22, 0.04, 8, bronce, 0.35);
+    });
+    for (const sx of [-1, 1]) {
+      const vx = sx * (wBal * 0.34);
+      m.cilindro(vx, 0.7, zBal - 0.85, 0.10, 1.05, 6, acero);
+      m.en(vx, 1.82, zBal - 0.92, 0, Math.PI / 2, 0, 1, 1, 1, q => {
+        q.cilindro(-0.12, -0.25, 0, 0.11, 0.52, 6, bronce);
+        q.cilindro(0.12, -0.25, 0, 0.11, 0.52, 6, bronce);
+      });
+    }
+    /* pérgola sombreada de madera y acero en la mitad trasera (+Z) con 2 bancas y 2 faroles */
+    const zPer = r * 0.32, wPer = ancho * 0.58, dPer = fondo * 0.30, hPer = 3.7;
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      m.caja(sx * (wPer * 0.45), 0.7 + hPer * 0.5, zPer + sz * (dPer * 0.42), 0.28, hPer, 0.28, acero);
+    }
+    for (const sz of [-1, 1]) {
+      m.caja(0, 0.7 + hPer + 0.12, zPer + sz * (dPer * 0.42), wPer + 0.6, 0.24, 0.26, acero);
+    }
+    for (let k = -4; k <= 4; k++) {
+      m.caja(k * (wPer / 8.5), 0.7 + hPer + 0.32, zPer, 0.22, 0.16, dPer + 0.9, k % 2 ? madera : maderaOsc);
+    }
+    /* 2 bancas orientadas hacia el valle y 2 luminarias cálidas de sendero */
+    for (const sx of [-1, 1]) {
+      const bx = sx * (wPer * 0.24);
+      m.caja(bx, 1.15, zPer, 2.4, 0.14, 0.65, madera);
+      m.caja(bx, 1.55, zPer + 0.28, 2.4, 0.45, 0.12, maderaOsc);
+      m.caja(bx - 0.9, 0.92, zPer, 0.16, 0.45, 0.55, acero);
+      m.caja(bx + 0.9, 0.92, zPer, 0.16, 0.45, 0.55, acero);
+      const lx = sx * (r * 0.78), lz = 0.2;
+      m.cilindro(lx, 0.7, lz, 0.11, 2.6, 6, acero);
+      m.caja(lx, 3.45, lz, 0.42, 0.38, 0.42, luz, 0.72);
+    }
+    return m;
+  },
+
+  campus_universidad(ancho = 48, fondo = 32) {
+    const m = new Malla();
+    const ladrillo = '#b0543a', ladrilloOsc = '#8f402b', concreto = '#d8d3c8', zocalo = '#aba59a';
+    const vidrio = '#2d6878', sombra = '#3e464e', verde = '#3f8a4f', acento = '#2a9d8f', claro = '#eef2f3';
+    /* plazoleta elevada de acceso y escalinata frontal hacia −Z */
+    m.caja(0, 0.3, 0, ancho + 2, 0.6, fondo + 2, zocalo);
+    m.caja(0, 0.2, -fondo * 0.5 - 2.0, ancho * 0.38, 0.4, 2.4, concreto);
+    /* dos alas académicas laterales en ladrillo a la vista y bandas horizontales de concreto */
+    const wAla = ancho * 0.31, dAla = fondo * 0.86, hAla = 10.2;
+    for (const sx of [-1, 1]) {
+      const xa = sx * (ancho * 0.5 - wAla * 0.5);
+      m.caja(xa, 0.6 + hAla * 0.5, 0.8, wAla, hAla, dAla, ladrillo);
+      /* bandas de losa de concreto visto entre pisos y cornisa */
+      for (const yl of [3.9, 7.2, 10.7]) {
+        m.caja(xa, yl, 0.8, wAla + 0.7, 0.55, dAla + 0.7, concreto);
+      }
+      /* ventanales corridos protegidos del sol en fachada frontal y lateral */
+      for (const yv of [2.3, 5.6, 8.9]) {
+        m.caja(xa, yv, 0.8 - dAla * 0.5 - 0.12, wAla * 0.78, 1.9, 0.28, vidrio, 0.24);
+        m.caja(xa, yv, 0.8 + dAla * 0.5 + 0.12, wAla * 0.78, 1.9, 0.28, vidrio, 0.20);
+      }
+      /* lucernario inclinado en la cubierta de cada bloque */
+      m.caja(xa, hAla + 1.5, 0.8, wAla * 0.62, 1.4, dAla * 0.52, ladrilloOsc);
+      m.caja(xa, hAla + 1.6, 0.8 - dAla * 0.26 - 0.1, wAla * 0.56, 1.0, 0.22, claro, 0.35);
+    }
+    /* puente académico / biblioteca central sobre pórtico sombreado de doble altura */
+    const wCen = ancho - wAla * 2 + 1.4, dCen = fondo * 0.54;
+    m.caja(0, 8.2, 2.2, wCen, 5.4, dCen, concreto);
+    m.caja(0, 8.2, 2.2 - dCen * 0.5 - 0.15, wCen * 0.86, 3.2, 0.32, vidrio, 0.32);
+    m.caja(0, 8.2, 2.2 + dCen * 0.5 + 0.15, wCen * 0.86, 3.2, 0.32, vidrio, 0.25);
+    m.caja(0, 11.15, 2.2, wCen + 0.9, 0.55, dCen + 0.9, sombra);
+    /* cubierta con 3 claraboyas en diente de sierra sobre el puente central */
+    for (let k = -1; k <= 1; k++) {
+      const zc = 2.2 + k * (dCen * 0.27);
+      m.caja(0, 12.1, zc, wCen * 0.72, 1.5, dCen * 0.18, claro, 0.28);
+      m.caja(0, 12.95, zc, wCen * 0.76, 0.25, dCen * 0.22, concreto);
+    }
+    /* columnata rítmica bajo el puente central */
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      m.cilindro(sx * (wCen * 0.32), 0.6, 2.2 + sz * (dCen * 0.38), 0.45, 5.0, 8, concreto);
+    }
+    /* patio delantero sombreado: jardineras tropicales, arco escultórico geométrico (sin logos) y biciestación */
+    for (const sx of [-1, 1]) {
+      const jx = sx * (wCen * 0.28), jz = -fondo * 0.30;
+      m.caja(jx, 0.95, jz, 3.8, 0.7, 3.2, ladrilloOsc);
+      m.ico(jx, 2.2, jz, 1.35, verde, 0, 0.82);
+    }
+    /* pérgola / pórtico ligero de entrada */
+    m.caja(0, 3.6, -fondo * 0.36, wCen * 0.42, 0.32, 2.2, acento, 0.25);
+    for (const sx of [-1, 1]) m.caja(sx * (wCen * 0.18), 2.1, -fondo * 0.36, 0.34, 3.0, 0.34, sombra);
+    /* 6 módulos de cicloparqueadero público frente al acceso */
+    for (let i = 0; i < 6; i++) {
+      const rx = -5.0 + i * 2.0, rz = -fondo * 0.46;
+      m.caja(rx, 0.95, rz, 0.12, 0.72, 0.95, sombra);
+    }
+    return m;
+  },
+
+  coliseo_deportivo(ancho = 64, fondo = 48) {
+    const m = new Malla();
+    const zocalo = '#a8aeb4', concreto = '#cfd5da', costilla = '#8f9ba4';
+    const techo = '#e8edf0', techoInt = '#c2ccd4', vidrio = '#285e70';
+    const foco = '#ffe2a6', acento = '#1e8a7e', acero = '#374048';
+    /* plataforma base y escalinatas amplias de acceso en los frentes −Z y +Z */
+    m.caja(0, 0.5, 0, ancho + 2.4, 1.0, fondo + 2.4, zocalo);
+    for (const sz of [-1, 1]) {
+      m.caja(0, 0.3, sz * (fondo * 0.5 + 2.6), ancho * 0.42, 0.6, 3.0, concreto);
+    }
+    /* núcleo perimetral acristalado retranqueado con vestíbulo cálido en planta baja */
+    const wIn = ancho * 0.86, dIn = fondo * 0.84, hMuro = 10.6;
+    m.caja(0, 1.0 + hMuro * 0.5, 0, wIn, hMuro, dIn, vidrio, 0.26);
+    m.caja(0, 2.5, 0, wIn + 0.35, 2.6, dIn + 0.35, foco, 0.34);
+    m.caja(0, 1.0 + hMuro - 0.55, 0, wIn + 1.2, 1.1, dIn + 1.2, concreto);
+    /* contrafuertes estructurales inclinados alrededor del perímetro (ritmo de unidad deportiva) */
+    const nLat = 7;
+    for (let i = 0; i < nLat; i++) {
+      const px = -ancho * 0.42 + (i / (nLat - 1)) * (ancho * 0.84);
+      for (const sz of [-1, 1]) {
+        m.barra(px, 1.0, sz * (fondo * 0.49), 1.0 + hMuro + 0.6, sz * (fondo * 0.43), 0.95, concreto);
+      }
+    }
+    const nExt = 5;
+    for (let i = 0; i < nExt; i++) {
+      const pz = -fondo * 0.34 + (i / (nExt - 1)) * (fondo * 0.68);
+      for (const sx of [-1, 1]) {
+        m.en(sx * (ancho * 0.46), 1.0 + hMuro * 0.5, pz, 0, 0, sx * 0.12, 1, 1, 1, q => {
+          q.caja(0, 0, 0, 0.95, hMuro + 1.1, 0.95, concreto);
+        });
+      }
+    }
+    /* cubierta escultórica en bóveda parabólica (cara exterior con normal hacia +Y y cara interior hacia −Y) */
+    const N = 10, a2 = ancho * 0.52, l2 = fondo * 0.52, yAlero = 1.0 + hMuro + 0.2, flecha = 7.2;
+    const zSegs = [-l2, -l2 * 0.5, 0, l2 * 0.5, l2];
+    const yTecho = (u, z) => {
+      const elevSilla = 1.1 * (z / l2) * (z / l2);
+      return yAlero + flecha * (1 - u * u) + elevSilla;
+    };
+    for (let j = 0; j < zSegs.length - 1; j++) {
+      const z0 = zSegs[j], z1 = zSegs[j + 1];
+      for (let i = 0; i < N; i++) {
+        const u0 = -1 + (2 * i) / N, u1 = -1 + (2 * (i + 1)) / N;
+        const x0 = u0 * a2, x1 = u1 * a2;
+        const y00 = yTecho(u0, z0), y10 = yTecho(u1, z0), y11 = yTecho(u1, z1), y01 = yTecho(u0, z1);
+        m.quad([x0, y01, z1], [x1, y11, z1], [x1, y10, z0], [x0, y00, z0], techo);
+        m.quad([x0, y00 - 0.35, z0], [x1, y10 - 0.35, z0], [x1, y11 - 0.35, z1], [x0, y01 - 0.35, z1], techoInt);
+      }
+    }
+    /* costillas estructurales arqueadas tangentes a la bóveda (incluidos los remates de fachada −l2 y +l2) */
+    for (const zc of zSegs) {
+      for (let i = 0; i < N; i++) {
+        const u0 = -1 + (2 * i) / N, u1 = -1 + (2 * (i + 1)) / N;
+        const x0 = u0 * a2, x1 = u1 * a2, y0 = yTecho(u0, zc), y1 = yTecho(u1, zc);
+        const segL = Math.hypot(x1 - x0, y1 - y0), ang = Math.atan2(y1 - y0, x1 - x0);
+        m.en((x0 + x1) * 0.5, (y0 + y1) * 0.5 + 0.14, zc, 0, 0, ang, 1, 1, 1, q => {
+          q.caja(0, 0, 0, segL + 0.25, 0.58, 0.82, costilla);
+        });
+      }
+    }
+    m.caja(0, yAlero + flecha + 0.85, 0, 2.4, 0.9, fondo * 0.84, acento, 0.32);
+    /* 4 mástiles arquitectónicos de esquina para silueta nocturna */
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      const mx = sx * (ancho * 0.47), mz = sz * (fondo * 0.47);
+      m.cilindro(mx, 1.0, mz, 0.42, hMuro + 4.8, 6, acero);
+      m.caja(mx, hMuro + 5.9, mz, 1.8, 0.65, 0.8, foco, 0.85);
+    }
+    return m;
+  },
+
+  estacion_metro_arco(ancho = 24, fondo = 76) {
+    const m = new Malla();
+    const concreto = '#b6bcc2', concretoOsc = '#8f969e', acero = '#38434d';
+    const acento = '#1f9d8f', techo = '#e8eef0', techoInt = '#c2ccd2';
+    const vidrio = '#79c2ce', tactil = '#f2c94c', luz = '#fff0c4';
+    /* 5 pares de pilas de concreto a lo largo del andén (paso libre inferior para calle/viaducto) */
+    const zPilas = [-fondo * 0.40, -fondo * 0.20, 0, fondo * 0.20, fondo * 0.40];
+    for (const zp of zPilas) {
+      for (const sx of [-1, 1]) {
+        m.caja(sx * (ancho * 0.34), 3.7, zp, 2.0, 7.4, 2.4, concreto);
+      }
+      /* viga cabezal transversal bajo el tablero del andén */
+      m.caja(0, 6.8, zp, ancho * 0.88, 1.1, 1.8, concretoOsc);
+    }
+    /* plataforma principal larga (y = 7,4 m), franja de identidad y bordes táctiles amarillos */
+    m.caja(0, 7.55, 0, ancho, 0.9, fondo, concreto);
+    m.caja(0, 8.15, 0, ancho + 0.5, 0.55, fondo + 0.4, acento, 0.35);
+    /* andenes laterales elevados con franja amarilla de seguridad frente a la doble vía central */
+    const wAnden = ancho * 0.27, xAnden = ancho * 0.5 - wAnden * 0.5;
+    for (const sx of [-1, 1]) {
+      m.caja(sx * xAnden, 8.35, 0, wAnden, 0.65, fondo - 1.0, '#d8dde0');
+      m.caja(sx * (xAnden - wAnden * 0.5 + 0.35), 8.70, 0, 0.55, 0.08, fondo - 2.0, tactil, 0.28);
+      /* antepechos acristalados de protección climática a lo largo del andén */
+      m.caja(sx * (ancho * 0.5 - 0.35), 10.4, 0, 0.28, 3.2, fondo - 2.4, vidrio, 0.42);
+    }
+    /* rieles de la doble vía central */
+    for (const rx of [-2.4, 2.4]) {
+      m.caja(rx - 0.65, 8.08, 0, 0.14, 0.16, fondo + 1.0, acero);
+      m.caja(rx + 0.65, 8.08, 0, 0.14, 0.16, fondo + 1.0, acero);
+    }
+    /* cubierta curva abovedada continua (cara exterior normal +Y, cara interior normal −Y) */
+    const N = 10, R0 = 12.1, flecha = 4.1, a2 = (ancho + 1.8) * 0.5, l2 = (fondo + 1.8) * 0.5;
+    for (let i = 0; i < N; i++) {
+      const u0 = -1 + (2 * i) / N, u1 = -1 + (2 * (i + 1)) / N;
+      const x0 = u0 * a2, x1 = u1 * a2;
+      const y0 = R0 + flecha * (1 - u0 * u0), y1 = R0 + flecha * (1 - u1 * u1);
+      m.quad([x0, y0, l2], [x1, y1, l2], [x1, y1, -l2], [x0, y0, -l2], techo);
+      m.quad([x0, y0 - 0.24, -l2], [x1, y1 - 0.24, -l2], [x1, y1 - 0.24, l2], [x0, y0 - 0.24, l2], techoInt);
+    }
+    /* 5 costillas estructurales arqueadas tangentes a la cubierta + luminarias bajo la bóveda */
+    for (const zp of zPilas) {
+      for (let i = 0; i < N; i++) {
+        const u0 = -1 + (2 * i) / N, u1 = -1 + (2 * (i + 1)) / N;
+        const x0 = u0 * a2, x1 = u1 * a2;
+        const y0 = R0 + flecha * (1 - u0 * u0), y1 = R0 + flecha * (1 - u1 * u1);
+        const segL = Math.hypot(x1 - x0, y1 - y0), ang = Math.atan2(y1 - y0, x1 - x0);
+        m.en((x0 + x1) * 0.5, (y0 + y1) * 0.5 + 0.10, zp, 0, 0, ang, 1, 1, 1, q => {
+          q.caja(0, 0, 0, segL + 0.16, 0.42, 0.55, acero);
+        });
+      }
+      m.caja(0, R0 + flecha - 0.45, zp, ancho * 0.45, 0.18, 0.45, luz, 0.78);
+    }
+    m.caja(0, R0 + flecha + 0.36, 0, 1.35, 0.36, fondo + 0.8, acento, 0.38);
+    /* mezanine central (y = 4,1 m) y dos módulos de escaleras laterales cubiertas hasta nivel de calle (y = 0) */
+    const wMez = ancho + 5.6, dMez = 11.0;
+    m.caja(0, 4.1, 0, wMez, 0.75, dMez, concretoOsc);
+    m.caja(0, 5.2, 0, wMez + 0.2, 1.4, dMez + 0.2, vidrio, 0.30);
+    for (const sx of [-1, 1]) {
+      const xEsc = sx * (ancho * 0.5 + 3.2);
+      /* descanso superior conectado al mezanine y columnas de soporte */
+      m.caja(xEsc, 4.1, 0, 3.6, 0.65, 5.2, concreto);
+      m.caja(xEsc, 2.0, 0, 0.7, 4.0, 0.7, concretoOsc);
+      /* dos tramos de escalera escalonada bajando hacia −Z y +Z hasta y = 0 */
+      for (const sz of [-1, 1]) {
+        const pasos = 7;
+        for (let k = 0; k < pasos; k++) {
+          const frac = (k + 0.5) / pasos;
+          const yPaso = (1 - frac) * 3.8 + 0.18;
+          const zPaso = sz * (2.6 + frac * 7.8);
+          m.caja(xEsc, yPaso, zPaso, 2.8, 0.36, 1.25, concreto);
+        }
+        /* vigas laterales inclinadas (zancas) y pasamanos desde descanso hasta el piso */
+        for (const dx of [-1.45, 1.45]) {
+          m.barra(xEsc + dx, 4.1, sz * 2.5, 0.15, sz * 10.6, 0.24, acero);
+          m.barra(xEsc + dx, 5.1, sz * 2.5, 1.15, sz * 10.6, 0.14, acento);
+        }
+        /* marquesina ligera en el acceso peatonal a nivel de calle */
+        m.caja(xEsc, 3.1, sz * 11.4, 3.4, 0.24, 2.4, acento, 0.30);
+        m.caja(xEsc - 1.4, 1.55, sz * 12.2, 0.22, 3.1, 0.22, acero);
+        m.caja(xEsc + 1.4, 1.55, sz * 12.2, 0.22, 3.1, 0.22, acero);
+      }
+    }
+    return m;
+  }
 };
+
+
 
 
