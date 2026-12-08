@@ -92,7 +92,10 @@
   border-radius: 10px;
   background: #1a3b2f;
   color: #ffffff;
-  font: 800 16px/1 inherit;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 1;
   cursor: pointer;
 }
 
@@ -195,7 +198,10 @@
   border-radius: 10px;
   background: var(--mec-tarjeta);
   color: var(--mec-tinta);
-  font: 800 13.5px/1.15 inherit;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 13.5px;
+  line-height: 1.15;
   cursor: pointer;
   text-align: left;
   display: flex;
@@ -268,7 +274,10 @@
   border-radius: 10px;
   background: #f4faf7;
   color: var(--mec-tinta);
-  font: 800 13.5px/1.15 inherit;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 13.5px;
+  line-height: 1.15;
   cursor: pointer;
   flex-shrink: 0;
 }
