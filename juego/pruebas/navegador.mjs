@@ -140,7 +140,8 @@ try {
   await esperar(([x, z]) => { const e = window.RUN_CITY.estado(); return Math.hypot(e.x - x, e.z - z) > 2; }, [antes.x, antes.z]);
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 
-  /* el garaje: elegir la bicicleta y sentir la velocidad arcade (§ 12: la bici a 11 m/s en ~1,8 s) */
+  /* el garaje: elegir la bicicleta y rodar (3‑dic, la física real: la bici va a 30 km/h en plano, 8,3 m/s; pasa de 6 m/s en
+     unos 4 s; antes, el § 12 arcade: 11 m/s en 1,8 s) */
   await p.locator('#b-vehiculo').tap();
   await esperar(() => !!document.querySelector('#panel:not([hidden]) button[data-v="bike"]'));
   await auditar('garaje');
@@ -150,7 +151,7 @@ try {
   await esperar(() => window.RUN_CITY.estado().vehiculo === 'bike' && !window.RUN_CITY.estado().pausa);
   /* hacia el sur por la calzada oriental de la glorieta, que está despejada (al norte está la fachada de EMSAY) */
   await p.keyboard.down('KeyS');
-  await esperar(() => window.RUN_CITY.estado().velocidad > 7.5, undefined, 30000);
+  await esperar(() => window.RUN_CITY.estado().velocidad > 6, undefined, 30000);
   const rapida = await estado();
   await p.keyboard.up('KeyS');
   await foto('04-bici');

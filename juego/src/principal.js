@@ -177,6 +177,16 @@ async function iniciar() {
   if (!s5) { camara.zoom = camara.zoomObj = vertical() ? 0.28 : 0.46; camara.yaw = 0; }
   else { camara.perspectiva(guardado.ajustes.perspectiva || 'maqueta'); camara.colocar(jugador.e); }   /* la vista de pájaro por defecto (PAKO 2, pedido del autor), ya puesta sobre el jugador: la portada la muestra */
   /* con la cámara del § 5, el lente lo decide el motor según la pantalla; con las anteriores, el juego lo abre en vertical */
+  /* las líneas de velocidad (estilos.css): la opacidad sube con k (0..1) y cada tres cuadros giran y crecen un poco al azar,
+     que es lo que las hace correr; con k en 0 se esconden (sin costo) */
+  let sensacionDe = null, lineasK = 0, lineasCuadro = 0;
+  const lineasVelocidad = k => {
+    const el = $('lineas-velocidad'); lineasK += (k - lineasK) * 0.12;
+    if (lineasK < 0.02) { if (!el.hidden) el.hidden = true; return; }
+    if (el.hidden) el.hidden = false;
+    el.style.opacity = (lineasK * 0.6).toFixed(2);
+    if (++lineasCuadro % 3 === 0) el.style.transform = 'rotate(' + (Math.random() * 7.3).toFixed(1) + 'deg) scale(' + (1 + Math.random() * 0.05).toFixed(3) + ')';
+  };
   const ajustarLente = () => { if (!s5 && vertical()) { camara3.fov = Math.max(camara3.fov, 66); camara3.updateProjectionMatrix(); } };
   const sonido = new Sonido(sonidos);
   sonido.activar(guardado.ajustes.sonido);
@@ -290,8 +300,10 @@ async function iniciar() {
   /* el avance automático al subir a un vehículo (Ajustes): se enciende solo al pasar de a pie a ruedas */
   const alSubir = (antes, ahora) => { if (guardado.ajustes.autoAlSubir && antes === 'foot' && ahora !== 'foot' && !entrada.auto) entrada.alternarAuto(true); };
   jugador.alCambiarVehiculo = alSubir;
-  const cambiarAjustes = (a) => { if ('hora' in a || 'clima' in a) ambiente.ajustar({ hora: a.hora ?? guardado.ajustes.hora, clima: a.clima ?? guardado.ajustes.clima }); if ('escalaUi' in a) aplicarEscala(a.escalaUi); if (s5 && a.perspectiva && a.perspectiva !== guardado.ajustes.perspectiva) camara.perspectiva(a.perspectiva); if (a.manejo && a.manejo !== guardado.ajustes.manejo) hud.avisar(AVISO_MANEJO[a.manejo] || ''); Object.assign(guardado.ajustes, a); entrada.aplicarAjustes(a); sonido.activar(a.sonido); menosMovimiento = a.menosMovimiento; jugador.menosMovimiento = menosMovimiento; G.guardar(guardado); };
+  const cambiarAjustes = (a) => { if ('hora' in a || 'clima' in a) ambiente.ajustar({ hora: a.hora ?? guardado.ajustes.hora, clima: a.clima ?? guardado.ajustes.clima }); if ('escalaUi' in a) aplicarEscala(a.escalaUi); if (s5 && a.perspectiva && a.perspectiva !== guardado.ajustes.perspectiva) camara.perspectiva(a.perspectiva); if (a.manejo && a.manejo !== guardado.ajustes.manejo) hud.avisar(AVISO_MANEJO[a.manejo] || ''); Object.assign(guardado.ajustes, a); entrada.aplicarAjustes(a); sonido.activar(a.sonido); menosMovimiento = a.menosMovimiento; jugador.menosMovimiento = menosMovimiento; if (s5) camara.motor.menosMovimiento = !!menosMovimiento; G.guardar(guardado); };
   jugador.menosMovimiento = menosMovimiento;
+  /* con «menos movimiento», la cámara del motor no se aleja ni abre el lente con la velocidad (3‑dic: antes no le llegaba) */
+  if (s5) camara.motor.menosMovimiento = !!menosMovimiento;
   /* la portada con los datos de verdad: HOY (la misión o Orbe libre, y el barrio), el rango del repartidor por sus páginas,
      el vehículo, las barras de páginas perdidas y pistas, y el récord de la racha */
   const RANGOS = [[0, 'Novato'], [100, 'Mensajero'], [300, 'Repartidor'], [700, 'Estrella de EMSAY'], [1500, 'Leyenda de Orbe']];
@@ -564,6 +576,14 @@ async function iniciar() {
         const v = jugador.e.velocidad; if (jugador.id !== 'foot' && jugador.e.enSuelo && v > 2.5 && vAntes - v > 0.18) vida.estallido('polvo', p.x, p.y, p.z, 1); vAntes = v;
         hud.lugar(mundo.barrioJugador(p.x, p.z), paseo.activo && paseo.q ? paseo.q.rumbo : jugador.e.rumbo);
         hud.velocidad(v);
+        /* los carros, el camión, las motos y el triciclo no saltan (3‑dic, la física real): el botón ⤒ no se muestra con ellos */
+        const D = jugador.dinamica();
+        { const bs = $('b-saltar'), sin = !jugador.avioneta && D?.salto === 0; if (bs.hidden !== sin) bs.hidden = sin; }
+        /* la sensación de velocidad (3‑dic, el pedido del autor: el marcador con los km/h reales y la sensación de ir rápido): la
+           cámara se aleja un 14 % y abre el lente 8° entre el 35 % y la máxima real de cada vehículo; desde el 55 %, las líneas
+           de velocidad en los bordes. Nada de eso con «menos movimiento» */
+        if (s5 && sensacionDe !== jugador.id) { sensacionDe = jugador.id; camara.sensacion(D ? { desde: D.vmax * 0.35, hasta: D.vmax, distancia: 0.14, fov: 8 } : null); }
+        lineasVelocidad(D && !menosMovimiento && jugador.e.enSuelo && !carrera.activa ? Math.min(1, Math.max(0, (v - 0.55 * D.vmax) / (0.45 * D.vmax))) : 0);
         const justo = !carrera.activa && mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5);
         if (justo) { ultimaCiclovia = justo; tCiclovia = tJuego; }
         const cerca = !carrera.activa && (justo || (tJuego - tCiclovia < GRACIA_S ? ultimaCiclovia : null));
@@ -573,6 +593,7 @@ async function iniciar() {
         hud.accion(paseo.activo ? (paseo.llegando ? null : '⏭ Bajarse en ' + paseo.P.hasta.nombre) : av ? (jugador.e.enSuelo ? (v <= 4 ? '🚶 Bajarse de la avioneta' : null) : '🪂 Saltar en parapente') : jugador.caida?.activa ? null : carrera.activa ? '✕ Salir de la carrera' : puerta && enPuerta() ? puerta.texto : est ? valle.textoAccion(est) : pista ? '✈ Avioneta' : cerca ? '➜ Seguir la ciclorruta' : null);
         if (av) sonido.rodar(6 + v * 0.2, false, 'motor'); else sonido.rodar(v, jugador.perfil().pie, jugador.vehiculo.tipo);
       }
+      if (pausado) lineasVelocidad(0);
       ambiente.paso(dtAmb, mundo.zonaJugador(p.x, p.z), { x: p.x, y: p.y, z: p.z, rumbo: jugador.e.rumbo, vehiculo: jugador.id }, Math.min(dtReal, 0.1));
       trafico.dibujar(p,ambiente.noche);
       if(!pausado){const J=jugador,quieto=paseo.activo||carrera.activa;vida.paso(Math.min(dtReal,0.05),{x:p.x,y:p.y,z:p.z,velocidad:quieto?0:J.e.velocidad,rumbo:J.e.rumbo,enSuelo:J.e.enSuelo,nadando:!!J.nadando,lancha:!!J.lancha,avioneta:!!J.avioneta,vehiculo:J.id,motor:!quieto&&!J.avioneta&&!J.caida?.activa&&J.vehiculo.tipo==='motor'});}

@@ -2,6 +2,7 @@
    la billetera de las 3 monedas arriba a la izquierda, la pausa y la cámara arriba a la derecha, el barrio y el rumbo arriba
    al centro, un solo aviso a la vez (cola, 2,2 s), el botón del contexto («➜ Seguir la ciclorruta»), los diálogos abajo sin
    tapar el centro, y los paneles: garaje, historia, ajustes, pausa y la página encontrada. */
+import { VEHICULOS as DINAMICA } from './dinamica.js';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const fmt = n => Math.round(n).toLocaleString('es-CO');
@@ -97,9 +98,11 @@ export class Hud {
       return `<div class="ficha"><span class="t"><i class="muestra" style="background:${esc(it.color || '#ccc')}"></i>${esc(it.nombre)}</span>${boton}<span class="d">${CAT[it.cat] || it.cat}${tiene ? ' · tuyo' : ''}</span></div>`;
     }).join('') + '</div></div>' : '';
     const html = '<p class="d">Elige cómo recorrer Orbe. Todos los vehículos están disponibles para probar sus controles en esta edición; los precios en páginas son de referencia.</p><div class="lista">' + catalogo.vehiculos.map(v => {
-      const vel = typeof v.mundo_abierto.velocidad_m_s === 'number' ? Math.round(v.mundo_abierto.velocidad_m_s * 3.6) + ' km/h' : 'camina 13 · corre 25 km/h';
-      /* las barras: la velocidad en el mundo abierto (sobre 25 m/s) y el manejo de la carrera (sobre 1,3) */
-      const vm = typeof v.mundo_abierto.velocidad_m_s === 'number' ? v.mundo_abierto.velocidad_m_s : 7, pv = Math.round(100 * Math.min(1, vm / 25)), pm = Math.round(100 * Math.min(1, (v.carrera.manejo || 1) / 1.3));
+      /* la velocidad real en plano (dinamica.js, 3‑dic: la que muestra el marcador); a pie y el jetpack, las de siempre */
+      const kmh = DINAMICA[v.id] ? DINAMICA[v.id].vmax : typeof v.mundo_abierto.velocidad_m_s === 'number' ? Math.round(v.mundo_abierto.velocidad_m_s * 3.6) : null;
+      const vel = kmh ? 'hasta ' + kmh + ' km/h' + (DINAMICA[v.id] && !DINAMICA[v.id].salto ? ' · no salta' : '') : 'camina 13 · corre 25 km/h';
+      /* las barras: la velocidad en el mundo abierto (sobre 90 km/h) y el manejo de la carrera (sobre 1,3) */
+      const pv = Math.round(100 * Math.min(1, (kmh || 25) / 90)), pm = Math.round(100 * Math.min(1, (v.carrera.manejo || 1) / 1.3));
       const actual = estado.vehiculo === v.id;
       return `<div class="ficha${actual ? ' actual' : ''}"><span class="t">${esc(v.nombre)}</span><button class="b48${actual ? ' primario' : ''}" data-v="${v.id}">${actual ? 'En uso' : 'Usar'}</button><span class="d">${esc(v.ventaja)} · ${vel} · ${v.precio ? fmt(v.precio) + ' páginas' : 'gratis'}</span><span class="barras-v">Velocidad<i style="--p:${pv}%"></i>Manejo<i style="--p:${pm}%"></i></span></div>`;
     }).join('') + '</div>' + prest;

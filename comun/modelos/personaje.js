@@ -137,7 +137,9 @@ export function ik(dy, dz, L = PIERNA_RS) {
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 /* la pose de Run Scooter para cada vehículo: alto y fondo de la cadera, giro, inclinación, pies y brazos */
 export function pose(id, s) {
-  const cr = s.agachado || 0, ph = s.fase || 0, t = s.tiempo || 0, v = s.rapidez || 0, enSuelo = s.enSuelo !== false, frena = !!s.frenando;
+  /* empuja: con la dinámica real (3‑dic), el de la patineta y los patines solo empuja mientras acelera o sostiene la velocidad;
+     dejándose ir, se desliza quieto (sin s.empujando, como antes: siempre) */
+  const cr = s.agachado || 0, ph = s.fase || 0, t = s.tiempo || 0, v = s.rapidez || 0, enSuelo = s.enSuelo !== false, frena = !!s.frenando || s.empujando === false;
   let hy, hz = 0, yaw = 0, lean, feet = null, arms, splay = 0.04, twist = 0;
   if (id === 'foot' || id === 'jetpack') {
     /* el paso (ruta 5, 2‑dic): con s.paso (la fase que lleva posar), la cadencia de una persona: un ciclo de dos pasos cada

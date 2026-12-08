@@ -11,6 +11,7 @@
 import { tipologia } from './procedural.js';
 import { THREE } from './motor.js';
 import { Malla, materialPlano, unir, transformada, rgb } from '../../comun/modelos/malla.js';
+import { distSeg, alturasTramo, enS, largo, desplazada, rejillaCalzadas, enOtraCalzada, sobreOtraVia, corridas, salidaDe, tablero, ladoGemela } from './calzadas.js';   // las calzadas, sus cortes y el tablero de los puentes (3‑dic)
 import { CIUDAD } from '../../comun/modelos/ciudad.js';
 import { HITOS } from '../../comun/modelos/hitos.js';
 import { texturaFachada, texturaSuelo } from './texturas.js';
@@ -68,7 +69,7 @@ export function dentroXZ(x, z, pol) { let r = false; for (let i = 0, j = pol.len
    del pretil (0,9 m; 0,55 m en las bodegas) y la casa con tejado se pisa en el alero */
 export function techoPisable(o) { const H = o.altura_m, uso = o.uso || 'edificio', hp = o.huella, area = Math.abs(hp.reduce((s, p, i) => { const q = hp[(i + 1) % hp.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2, casa = (uso === 'casa' || (uso !== 'bodega' && H < 6.5)) && area <= 350; return o.base_m + H - (casa ? 0 : uso === 'bodega' ? 0.55 : 0.9); }
 export function dentro(p, pol) { let r = false; for (let i = 0, j = pol.length - 1; i < pol.length; j = i++) { const a = pol[i], b = pol[j]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) r = !r; } return r; }
-export function distSeg(p, a, b) { const dx = b[0] - a[0], dz = b[1] - a[1], l2 = dx * dx + dz * dz; let t = l2 ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / l2 : 0; t = Math.max(0, Math.min(1, t)); return { d: Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dz), t }; }
+export { distSeg };
 const mezclar = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
 const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 function azar(semilla) { let a = semilla >>> 0 || 1; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -172,12 +173,6 @@ function losa(out, p3, ancho, color, dy, paso = 10) {
   const q = densa(p3, paso), n = Math.max(1, Math.ceil(ancho / paso)), w = ancho / n;
   for (let k = 0; k < n; k++) cinta(out, q, w + 0.02, color, dy, -ancho / 2 + w * (k + 0.5));
 }
-/* el punto a s metros a lo largo de una polilínea 3D [x, y, z] (medidos en planta) */
-function enS(p3, s) {
-  for (let i = 1; i < p3.length; i++) { const a = p3[i - 1], b = p3[i], l = Math.hypot(b[0] - a[0], b[2] - a[2]);
-    if (s <= l || i === p3.length - 1) { const t = l ? Math.min(1, Math.max(0, s / l)) : 0; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; } s -= l; }
-  return p3[p3.length - 1];
-}
 function cinta(out, pts, ancho, color, dy, desplaz = 0) {
   const c = rgb(color), n = pts.length; if (n < 2) return;
   const L = [], R = [];
@@ -213,8 +208,8 @@ function geometriaDe(out) {
   g.computeBoundingSphere(); return g;
 }
 const nuevo = () => ({ pos: [], col: [], nor: [] });
+const SIN_TRAMOS = Object.freeze([]);
 /* las alturas a lo largo de un tramo: lineales entre sus nodos (la pendiente del tramo) */
-function alturasTramo(t, h0) { const pts = t.puntos; let acc = 0; const out = [[pts[0][0], h0, pts[0][1]]]; for (let i = 1; i < pts.length; i++) { acc += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); out.push([pts[i][0], h0 + t.pendiente * acc, pts[i][1]]); } return out; }
 
 /* de los nombres del decorado de Run Scooter (zonas.json) a los modelos rehechos */
 /* las especies de los árboles de la calle (comun/modelos/ciudad.js): frondoso, samán, guayacán amarillo, guayacán rosado
@@ -238,6 +233,7 @@ export class MundoOrbe {
     this.piezasValle = piezas && piezas.objetos ? piezas : null;
     this.raiz = new THREE.Group(); this.raiz.name = 'Orbe'; escena.add(this.raiz);
     this.sectores = new Map(); this.datos = new Map(); this.pendientes = new Set(); this.colaConstruir = [];
+    this.porNodo = new Map();   /* los tramos de cada nodo (3‑dic), para no recorrer todos los tramos cargados en cada consulta */
     this.nodos = new Map(); this.registro = new RegistroSectorial(); this.revisionObs = 0; this.nObs = 0; this._sectorConstruyendo = null; this._reintentos = new Map(); this._purga = 0;
     /* sube cada vez que entran o salen datos de sectores (2‑dic): el tráfico y la vegetación lo miran en vez de contar los sectores, que
        ya no solo crecen (se sueltan los lejanos) */
@@ -661,7 +657,7 @@ export class MundoOrbe {
       for (const [id, d] of this.datos) {
         if (this.sectores.has(id) || this.pendientes.has(id) || this._enObra?.id === id || this._protegidos.has(id)) continue;
         const e = this.idx.porId.get(id); if (e && Math.hypot(e.x - x, e.z - zs) <= lejos) continue;
-        this.datos.delete(id); this.revisionDatos++; for (const n of d.nodos) if (this.nodos.get(n.id) === n) this.nodos.delete(n.id);
+        this.datos.delete(id); this._indexar(d, false); this.revisionDatos++; for (const n of d.nodos) if (this.nodos.get(n.id) === n) this.nodos.delete(n.id);
       }
     }
     /* los detalles de las fachadas: solo en el sector del jugador y los que quedan a menos de 160 m de su borde; los
@@ -707,7 +703,7 @@ export class MundoOrbe {
     this._promesas = this._promesas || {};
     this.pendientes.add(id);
     const url=this.idx.porId.get(id)?.url; if (!url) {this.pendientes.delete(id);return Promise.reject(Error('Sector desconocido: '+id));}
-    return (this._promesas[id] = fetch(this.base + url).then(r => {if(!r.ok)throw Error('Sector '+id+': '+r.status);return r.json();}).then(s => {s=decodificar(s);if(s.id!==id||!Array.isArray(s.nodos)||!Array.isArray(s.tramos))throw Error('Sector inválido: '+id); this.datos.set(id,s); this.revisionDatos++; for(const n of s.nodos)this.nodos.set(n.id,n); this._reintentos.delete(id);return s;}).finally(()=>{this.pendientes.delete(id);delete this._promesas[id];}));
+    return (this._promesas[id] = fetch(this.base + url).then(r => {if(!r.ok)throw Error('Sector '+id+': '+r.status);return r.json();}).then(s => {s=decodificar(s);if(s.id!==id||!Array.isArray(s.nodos)||!Array.isArray(s.tramos))throw Error('Sector inválido: '+id); {const viejo=this.datos.get(id);if(viejo)this._indexar(viejo,false);} this.datos.set(id,s); this._indexar(s, true); this.revisionDatos++; for(const n of s.nodos)this.nodos.set(n.id,n); this._reintentos.delete(id);return s;}).finally(()=>{this.pendientes.delete(id);delete this._promesas[id];}));
   }
   _liberar(id) {
     const g = this.sectores.get(id); if (!g) return;
@@ -810,7 +806,7 @@ export class MundoOrbe {
     /* 3. las vías */
     {
       const out = nuevo(), lineas = nuevo(), decks = [];
-      const nodosDe = new Map(); for (const n of s.nodos) nodosDe.set(n.id, n);
+      const R = this._calzadasDe(s), fueraDe = t => this._fueraDe(t);
       for (const t of s.tramos) {
         const n0 = this.nodos.get(t.desde); if (!n0) continue;
         const p3 = alturasTramo(t, n0.altura_m), m0 = t.puntos[Math.floor(t.puntos.length / 2)], zona = zonaDe(m0[0], m0[1]);
@@ -819,41 +815,36 @@ export class MundoOrbe {
           losa(out, p3, t.calzada_m, AEROPUERTO[t.tipo], 0.1);
           this._marcasAeropuerto(lineas, t, densa(p3, 10));
         } else if (t.red === 'vial') {
-          const asfalto = mezclar(rgb('#4f555c'), rgb(zona.via[0]), 0.18);
+          /* un puente que en los datos va por debajo del relieve se dibuja y se pisa tendido sobre el suelo (_tendida) */
+          const asfalto = mezclar(rgb('#4f555c'), rgb(zona.via[0]), 0.18), td = t.nivel >= 1 ? this._tendida(t, p3, s) : null, pv = td ? td.q : p3;
           if (t.nivel >= 1) decks.push({ t, p3 });
-          cinta(out, p3, t.ancho_m, zona.via[1], 0.07);
+          cinta(out, pv, t.ancho_m, zona.via[1], 0.07);
           for (let i = 1; i < t.puntos.length; i++) { const A = t.puntos[i - 1], Bv = t.puntos[i], rv = t.ancho_m / 2 + 0.5; this._agregar(this.rejVia, { a: A, b: Bv, r: rv, rs: t.ancho_m / 2, ha: t.nivel ? null : p3[i - 1][1] + 0.1, hb: p3[i][1] + 0.1 }, Math.min(A[0], Bv[0]) - rv, Math.min(A[1], Bv[1]) - rv, Math.max(A[0], Bv[0]) + rv, Math.max(A[1], Bv[1]) + rv); }
-          cinta(out, p3, t.calzada_m, asfalto, 0.1);
-          if (t.tipo === 'avenida') {
-            /* el separador no entra a los cruces: se recorta cerca de los nodos */
-            const L = p3.slice(1).reduce((a, q, i) => a + Math.hypot(q[0] - p3[i][0], q[2] - p3[i][2]), 0), sep = recorte(p3, 9, L - 9);
-            if (sep.length > 1) cinta(out, sep, 1.4, '#6f9e5a', 0.105);
-            for (const s2 of [-1, 1]) cinta(lineas, p3, 0.12, '#f4f1e6', 0.12, s2 * t.calzada_m / 4);
-          }
-          else if (t.tipo !== 'glorieta' && t.tipo !== 'peatonal') this._discontinua(lineas, p3, t.tipo === 'carretera' ? '#ffd23a' : '#f4f1e6');
-          for (const sx of [-1, 1]) cinta(lineas, p3, 0.14, '#f4f1e6', 0.115, sx * (t.calzada_m / 2 - 0.2));
+          if (td) this._pisable(td, t.ancho_m / 2 + 0.5, t.ancho_m / 2, 0.1);
+          cinta(out, pv, t.calzada_m, asfalto, 0.1);
+          this._marcasVia(out, lineas, t, pv, R, fueraDe(t));
         } else {
+          const td = t.nivel >= 1 ? this._tendida(t, p3, s) : null, pv = td ? td.q : p3;
           if (t.nivel >= 1) decks.push({ t, p3 });
-          cinta(out, p3, t.ancho_m + 0.5, '#f7f3e9', 0.11); cinta(out, p3, t.ancho_m, '#e76f51', 0.125);
+          cinta(out, pv, t.ancho_m + 0.5, '#f7f3e9', 0.11); cinta(out, pv, t.ancho_m, '#e76f51', 0.125);
           for (let i = 1; i < t.puntos.length; i++) { const A = t.puntos[i - 1], Bv = t.puntos[i], rv = t.ancho_m / 2 + 0.6; this._agregar(this.rejVia, { a: A, b: Bv, r: rv, rs: t.ancho_m / 2 + 0.25, ha: t.nivel ? null : p3[i - 1][1] + 0.125, hb: p3[i][1] + 0.125 }, Math.min(A[0], Bv[0]) - rv, Math.min(A[1], Bv[1]) - rv, Math.max(A[0], Bv[0]) + rv, Math.max(A[1], Bv[1]) + rv); }
-          if (t.ancho_m > 3) this._discontinua(lineas, p3, '#f7f3e9', 0.13);
+          if (td) this._pisable(td, t.ancho_m / 2 + 0.6, t.ancho_m / 2 + 0.25, 0.125);
+          if (t.ancho_m > 3) this._discontinua(lineas, pv, '#f7f3e9', 0.13);
           for (let i = 1; i < t.puntos.length; i++) this._agregar(this.rejCiclo, { tramo: t, i, a: t.puntos[i - 1], b: t.puntos[i] }, Math.min(t.puntos[i - 1][0], t.puntos[i][0]) - 8, Math.min(t.puntos[i - 1][1], t.puntos[i][1]) - 8, Math.max(t.puntos[i - 1][0], t.puntos[i][0]) + 8, Math.max(t.puntos[i - 1][1], t.puntos[i][1]) + 8);
         }
       }
       /* los cruces: un disco de asfalto que tapa las uniones, cebras y la línea de pare del semáforo */
       for (const n of s.nodos) {
-        const vs = s.tramos.filter(t => (t.desde === n.id || t.hasta === n.id) && t.red === 'vial'), todos = this._tramosDeNodo(n.id);
-        const viales = todos.filter(t => t.red === 'vial');
+        const viales = this._tramosDeNodo(n.id).filter(t => t.red === 'vial');
         if (viales.length >= 3 && !viales.some(t => AEROPUERTO[t.tipo])) disco(out, n.posicion[0], n.altura_m + 0.112, n.posicion[1], Math.max(...viales.map(t => t.calzada_m)) / 2 + 0.6, mezclar(rgb('#4f555c'), rgb(zonaDe(...n.posicion).via[0]), 0.18), 14);
         if (n.cruce === 'cebra' || n.cruce === 'semaforo') this._cebras(lineas, n, viales);
         if (n.cruce === 'semaforo') this.semaforos.push({ n, sector: id });
-        void vs;
       }
       /* las vías y sus líneas (cebras, carriles) van en una sola malla: el mismo material y una llamada de dibujo menos por
          sector; las líneas quedan después en el búfer, así se dibujan encima como antes */
       for (const k of Object.keys(out)) if (Array.isArray(lineas[k])) for (let i = 0; i < lineas[k].length; i++) out[k].push(lineas[k][i]);
       if (out.pos.length) { const m = new THREE.Mesh(geometriaDe(out), this.mat.via); m.name = 'vias'; m.receiveShadow = true; g.add(m); }
-      this._puentes(g, decks);
+      this._puentes(g, decks, s, R);
     }
     if (performance.now() - tPaso > 6) { this._sectorConstruyendo = null; yield; tPaso = performance.now(); this._sectorConstruyendo = id; }
     /* 4. los edificios (y sus fantasmas para cuando tapan al jugador) */
@@ -977,12 +968,21 @@ export class MundoOrbe {
       throw e;
     } finally { this._sectorConstruyendo=null; }
   }
-  _tramosDeNodo(id) { const out = []; for (const s of this.datos.values()) for (const t of s.tramos) if (t.desde === id || t.hasta === id) out.push(t); return out; }
-  _discontinua(out, p3, color, dy = 0.118, lleno = 3, hueco = 4, ancho = 0.14) {
+  /* los tramos de cada nodo: un índice que se arma cuando llegan los datos de un sector y se suelta con ellos (3‑dic). Antes cada
+     consulta recorría todos los tramos cargados (decenas de miles en el valle), una vez por cada nodo de cada sector que se armaba */
+  _indexar(s, agregar) {
+    for (const t of s.tramos) for (const id of t.desde === t.hasta ? [t.desde] : [t.desde, t.hasta]) {
+      const l = this.porNodo.get(id);
+      if (agregar) { if (l) l.push(t); else this.porNodo.set(id, [t]); }
+      else if (l) { const i = l.indexOf(t); if (i >= 0) l.splice(i, 1); if (!l.length) this.porNodo.delete(id); }
+    }
+  }
+  _tramosDeNodo(id) { return this.porNodo.get(id) || SIN_TRAMOS; }
+  _discontinua(out, p3, color, dy = 0.118, lleno = 3, hueco = 4, ancho = 0.14, desplaz = 0) {
     let acc = 0, on = true, tramo = [p3[0]];
     for (let i = 1; i < p3.length; i++) {
       const a = p3[i - 1], b = p3[i], l = Math.hypot(b[0] - a[0], b[2] - a[2]); let s = 0;
-      while (s < l) { const lim = (on ? lleno : hueco) - acc, paso = Math.min(lim, l - s); s += paso; acc += paso; const t = s / l, q = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; if (on) tramo.push(q); if (acc >= (on ? lleno : hueco) - 1e-6) { if (on && tramo.length > 1) cinta(out, tramo, ancho, color, dy); on = !on; acc = 0; tramo = [q]; } }
+      while (s < l) { const lim = (on ? lleno : hueco) - acc, paso = Math.min(lim, l - s); s += paso; acc += paso; const t = s / l, q = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; if (on) tramo.push(q); if (acc >= (on ? lleno : hueco) - 1e-6) { if (on && tramo.length > 1) cinta(out, tramo, ancho, color, dy, desplaz); on = !on; acc = 0; tramo = [q]; } }
     }
   }
   /* las marcas del aeropuerto (como las de verdad, en blanco en la pista y en amarillo en el rodaje y la plataforma): en la pista,
@@ -1008,32 +1008,151 @@ export class MundoOrbe {
       if (n.cruce === 'semaforo') cinta(out, [[a[0] + dx * (d0 + 3) - nx * t.calzada_m / 2, n.altura_m, a[1] + dz * (d0 + 3) - nz * t.calzada_m / 2], [a[0] + dx * (d0 + 3), n.altura_m, a[1] + dz * (d0 + 3)]], 0.4, '#f4f1e6', 0.12);
     }
   }
-  /* los puentes: tablero con su canto, barandas y pilas hasta el agua; el del Río Mundo, atirantado con su pilón en A */
-  _puentes(g, decks) {
+  /* los puentes (3‑dic, pedido del autor: «las calles se dibujan mal, cruzándose con otras cosas»): el tablero sigue el trazado
+     del tramo y solo se arma donde la vía va de verdad en alto (más de 1,2 m sobre el relieve), con barandas que se cortan donde
+     entra otra calzada y pilas hasta el suelo cada 24 m, nunca en medio de la calle de abajo. Antes era una caja recta del primer
+     al último punto, con barandas desde el mismo cruce y pilas de 14 m, aunque el «puente» fuera a ras del suelo (367 de los 512
+     del valle) o una rampa curva de un intercambio vial. El del Río Mundo (Orbe) sigue atirantado, con su pilón en A */
+  _puentes(g, decks, s, R) {
     if (!decks.length) return;
-    const geoms = [];
+    const geoms = [], mm = new Malla(), suelo = (x, z) => this._suelo(s, x, z);
     for (const { t, p3 } of decks) {
       for (let i = 1; i < p3.length; i++) this._agregar(this.rejPuente, { a: [p3[i - 1][0], p3[i - 1][2]], b: [p3[i][0], p3[i][2]], ha: p3[i - 1][1], hb: p3[i][1], r: t.ancho_m / 2 + 0.3 }, Math.min(p3[i - 1][0], p3[i][0]) - t.ancho_m, Math.min(p3[i - 1][2], p3[i][2]) - t.ancho_m, Math.max(p3[i - 1][0], p3[i][0]) + t.ancho_m, Math.max(p3[i - 1][2], p3[i][2]) + t.ancho_m);
-      const a = p3[0], b = p3[p3.length - 1], largo = Math.hypot(b[0] - a[0], b[2] - a[2]), ancho = t.ancho_m;
-      const ang = Math.atan2(b[2] - a[2], b[0] - a[0]), ym = (a[1] + b[1]) / 2, cx = (a[0] + b[0]) / 2, cz = (a[2] + b[2]) / 2, inc = Math.atan2(b[1] - a[1], largo);
-      const M = new THREE.Matrix4().makeRotationY(ang).multiply(new THREE.Matrix4().makeRotationZ(inc)).setPosition(cx, ym, Zs(cz));
-      const mm = new Malla();
-      mm.caja(0, -0.6, 0, largo, 1.1, ancho + 0.6, '#9aa0aa');
-      for (const sz of [-1, 1]) { mm.caja(0, 0.75, sz * (ancho / 2 + 0.15), largo, 0.08, 0.08, '#c0c4ca'); for (let x = -largo / 2; x <= largo / 2; x += 2.5) mm.caja(x, 0.4, sz * (ancho / 2 + 0.15), 0.06, 0.7, 0.06, '#c0c4ca'); }
-      for (let x = -largo / 2 + 14; x < largo / 2 - 8; x += 24) mm.caja(x, -7.5, 0, 1.8, 14, ancho * 0.55, '#8a8f96');
-      const iconico = t.red === 'vial' && Math.abs(cx - 1350) < 40 && Math.abs(cz - 750) < 120;
-      if (iconico) {
-        const apice = 30;
-        mm.en(0, 0, 0, Math.PI / 2, 0, 0, 1, 1, 1, q => { const pl = HITOS.pilon(apice, ancho + 5); for (let i = 0; i < pl.v.length; i += 9) q.tri([pl.v[i], pl.v[i + 1], pl.v[i + 2]], [pl.v[i + 3], pl.v[i + 4], pl.v[i + 5]], [pl.v[i + 6], pl.v[i + 7], pl.v[i + 8]], [pl.col[i], pl.col[i + 1], pl.col[i + 2]], pl.emi[i / 3]); });
-        for (const sz of [-1, 1]) for (let k = 1; k <= 7; k++) for (const sx of [-1, 1]) {
-          const x0 = 0, y0 = apice - 2 - k * 0.6, x1 = sx * k * largo / 16, y1 = 0.6, L = Math.hypot(x1 - x0, y1 - y0), ang2 = Math.atan2(y1 - y0, x1 - x0);
-          mm.en((x0 + x1) / 2, (y0 + y1) / 2, sz * (ancho / 2 - 0.3), 0, 0, ang2 - Math.PI / 2, 1, 1, 1, q => q.caja(0, 0, 0, 0.09, L, 0.09, '#e8e4c4', 0.2));
-        }
+      const a = p3[0], b = p3[p3.length - 1], cx = (a[0] + b[0]) / 2, cz = (a[2] + b[2]) / 2;
+      if (t.red === 'vial' && Math.abs(cx - 1350) < 40 && Math.abs(cz - 750) < 120) { geoms.push(this._puenteIconico(t, p3)); continue; }
+      const q = densa(p3, 5), alto = q.map(p => p[1] - suelo(p[0], p[2]) > 1.2), fuera = this._fueraDe(t);
+      for (let i = 0; i < q.length; i++) {
+        if (!alto[i]) continue;
+        let j = i; while (j + 1 < q.length && alto[j + 1]) j++;
+        /* un punto más a cada lado: el tablero entra en el estribo, donde la vía ya toca el suelo */
+        this._tramoPuente(mm, q.slice(Math.max(0, i - 1), Math.min(q.length, j + 2)), t, R, fuera, suelo);
+        i = j;
       }
-      geoms.push(transformada(mm.geometria(), M));
     }
+    if (mm.v.length) geoms.push(mm.geometria());
     /* el arco y los tirantes que tapan al jugador quedan a 0,28 de opacidad, como los edificios (G‑0 § 3.2) */
     const geo = unir(geoms); if (geo) { const m = new THREE.Mesh(geo, this.mat.plano); m.name = 'puentes'; m.castShadow = true; g.add(m); const f = new THREE.Mesh(geo, this.mat.planoFantasma); f.name = 'puentes-fantasma'; f.userData.compartida = true; f.renderOrder = 2; g.add(f); }
+  }
+  /* un pedazo en alto de un puente: el tablero con su canto bajo la cinta de la vía, las barandas a los dos lados y las pilas */
+  _tramoPuente(mm, q, t, R, fuera, suelo) {
+    const ancho = t.ancho_m;
+    tablero(mm, q, ancho + 0.6, -0.05, 1.1, '#9aa0aa');
+    for (const sz of [-1, 1]) {
+      const off = sz * (ancho / 2 + 0.15);
+      for (const r of corridas(R, q, off, fuera)) {
+        const eje = desplazada(r, off), L = largo(eje); if (L < 0.3) continue;
+        tablero(mm, eje, 0.08, 0.79, 0.08, '#c0c4ca');
+        for (let d = 0; d <= L + 0.01; d += L / Math.max(1, Math.round(L / 2.5))) { const p = enS(eje, d); mm.caja(p[0], p[1] + 0.4, -p[2], 0.06, 0.7, 0.06, '#c0c4ca'); }
+      }
+    }
+    const L = largo(q);
+    for (let d = Math.min(12, L / 2); d < L - 4; d += 24) {
+      const p = enS(q, d), p2 = enS(q, Math.min(L, d + 1)), p1 = enS(q, Math.max(0, d - 1)), h0 = suelo(p[0], p[2]), arriba = p[1] - 1.15, abajo = h0 - 0.3;
+      if (arriba - abajo < 2.5 || sobreOtraVia(R, p[0], p[2], fuera)) continue;
+      const ang = Math.atan2(p2[2] - p1[2], p2[0] - p1[0]), alto = arriba - abajo;
+      mm.en(p[0], (arriba + abajo) / 2, -p[2], ang, 0, 0, 1, 1, 1, m => m.caja(0, 0, 0, 1.8, alto, ancho * 0.55, '#8a8f96'));
+    }
+  }
+  /* el puente atirantado del Río Mundo en Orbe: recto, como siempre, con su pilón en A y sus tirantes */
+  _puenteIconico(t, p3) {
+    const a = p3[0], b = p3[p3.length - 1], largo = Math.hypot(b[0] - a[0], b[2] - a[2]), ancho = t.ancho_m;
+    const ang = Math.atan2(b[2] - a[2], b[0] - a[0]), ym = (a[1] + b[1]) / 2, cx = (a[0] + b[0]) / 2, cz = (a[2] + b[2]) / 2, inc = Math.atan2(b[1] - a[1], largo);
+    const M = new THREE.Matrix4().makeRotationY(ang).multiply(new THREE.Matrix4().makeRotationZ(inc)).setPosition(cx, ym, Zs(cz));
+    const mm = new Malla();
+    mm.caja(0, -0.6, 0, largo, 1.1, ancho + 0.6, '#9aa0aa');
+    for (const sz of [-1, 1]) { mm.caja(0, 0.75, sz * (ancho / 2 + 0.15), largo, 0.08, 0.08, '#c0c4ca'); for (let x = -largo / 2; x <= largo / 2; x += 2.5) mm.caja(x, 0.4, sz * (ancho / 2 + 0.15), 0.06, 0.7, 0.06, '#c0c4ca'); }
+    for (let x = -largo / 2 + 14; x < largo / 2 - 8; x += 24) mm.caja(x, -7.5, 0, 1.8, 14, ancho * 0.55, '#8a8f96');
+    const apice = 30;
+    mm.en(0, 0, 0, Math.PI / 2, 0, 0, 1, 1, 1, q => { const pl = HITOS.pilon(apice, ancho + 5); for (let i = 0; i < pl.v.length; i += 9) q.tri([pl.v[i], pl.v[i + 1], pl.v[i + 2]], [pl.v[i + 3], pl.v[i + 4], pl.v[i + 5]], [pl.v[i + 6], pl.v[i + 7], pl.v[i + 8]], [pl.col[i], pl.col[i + 1], pl.col[i + 2]], pl.emi[i / 3]); });
+    for (const sz of [-1, 1]) for (let k = 1; k <= 7; k++) for (const sx of [-1, 1]) {
+      const x0 = 0, y0 = apice - 2 - k * 0.6, x1 = sx * k * largo / 16, y1 = 0.6, L = Math.hypot(x1 - x0, y1 - y0), ang2 = Math.atan2(y1 - y0, x1 - x0);
+      mm.en((x0 + x1) / 2, (y0 + y1) / 2, sz * (ancho / 2 - 0.3), 0, 0, ang2 - Math.PI / 2, 1, 1, 1, q => q.caja(0, 0, 0, 0.09, L, 0.09, '#e8e4c4', 0.2));
+    }
+    return transformada(mm.geometria(), M);
+  }
+  /* la altura del relieve, también cerca del borde de un sector cuyo vecino todavía no llegó (se toma la orilla del propio) */
+  _suelo(s, x, z) {
+    const id = this.idSector(x, z); if (id && this.datos.has(id)) return this.altura(x, z);
+    const r = s.relieve, i = Math.max(0, Math.min(r.nx - 1, Math.round((x - s.origen[0]) / 10))), j = Math.max(0, Math.min(r.nz - 1, Math.round((z - s.origen[1]) / 10)));
+    return r.alturas_m[j * r.nx + i];
+  }
+  /* un puente (nivel ≥ 1) que en los datos va por debajo del relieve, tendido sobre el suelo (3‑dic). En el valle, 10,9 de los
+     30,5 km de puentes tienen partes más de 0,3 m bajo el relieve: el SRTM mide también los árboles y los techos, así que una
+     quebrada o el río salen más altos que el tablero. La cinta quedaba enterrada y sus rayas se asomaban sobre el pasto donde el
+     terreno bajaba (la Calle 4 Sur). Cada 5 m se mira el relieve en el eje y en los dos bordes de la calzada, y la cinta va por
+     encima del más alto; donde el puente va en alto, sigue su rasante. Devuelve la polilínea densa y cuáles puntos subieron, o
+     null si no se hunde en ninguna parte. El tablero, las barandas y las pilas siguen la rasante de los datos (_puentes) */
+  _tendida(t, p3, s) {
+    const q = densa(p3, 5), w = (t.calzada_m ?? t.ancho_m) / 2, sube = []; let alguno = false;
+    for (let i = 0; i < q.length; i++) {
+      const a = q[Math.max(0, i - 1)], b = q[Math.min(q.length - 1, i + 1)], dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz) || 1, nx = -dz / l * w, nz = dx / l * w, p = q[i];
+      const h = Math.max(this._suelo(s, p[0], p[2]), this._suelo(s, p[0] + nx, p[2] + nz), this._suelo(s, p[0] - nx, p[2] - nz)) + 0.06;
+      sube.push(h > p[1]); if (h > p[1]) { q[i] = [p[0], h, p[2]]; alguno = true; }
+    }
+    return alguno ? { q, sube } : null;
+  }
+  /* lo tendido se pisa como una vía a nivel: en rejVia, con la altura de la cinta (lo que va en alto lo pisa el tablero, rejPuente) */
+  _pisable({ q, sube }, r, rs, dy) {
+    for (let i = 1; i < q.length; i++) {
+      if (!sube[i - 1] && !sube[i]) continue;
+      const A = [q[i - 1][0], q[i - 1][2]], B = [q[i][0], q[i][2]];
+      this._agregar(this.rejVia, { a: A, b: B, r, rs, ha: q[i - 1][1] + dy, hb: q[i][1] + dy }, Math.min(A[0], B[0]) - r, Math.min(A[1], B[1]) - r, Math.max(A[0], B[0]) + r, Math.max(A[1], B[1]) + r);
+    }
+  }
+  /* la rejilla de calzadas para cortar las marcas (3‑dic): las vías y ciclovías del sector y las de los vecinos cargados que lo
+     tocan (las líneas cerca del borde se cortan también con las calles del sector de al lado), y los discos de los cruces de tres
+     o más vías, con el mismo radio con que se dibujan */
+  _calzadasDe(s) {
+    const T = s.tamano_m || this.idx.tamano, x0 = s.origen[0] - 40, z0 = s.origen[1] - 40, x1 = s.origen[0] + T + 40, z1 = s.origen[1] + T + 40;
+    const toca = p => p[0] > x0 && p[0] < x1 && p[1] > z0 && p[1] < z1;
+    const tramos = [], discos = [], nodos = new Set(), lista = [s];
+    for (const e of this.idx.cerca(s.origen[0] + T / 2, s.origen[1] + T / 2, T * 1.6)) { const d = this.datos.get(e.id); if (d && d !== s) lista.push(d); }
+    for (const d of lista) for (const t of d.tramos) {
+      if (t.red === 'vial' ? AEROPUERTO[t.tipo] : t.red !== 'ciclovia') continue;
+      if (d !== s && !t.puntos.some(toca)) continue;
+      tramos.push(t); nodos.add(t.desde); nodos.add(t.hasta);
+    }
+    for (const id of nodos) {
+      const n = this.nodos.get(id); if (!n || !toca(n.posicion)) continue;
+      const viales = this._tramosDeNodo(id).filter(t => t.red === 'vial');
+      if (viales.length >= 3 && !viales.some(t => AEROPUERTO[t.tipo])) discos.push({ n, c: n.posicion, h: n.altura_m, r: Math.max(...viales.map(t => t.calzada_m)) / 2 + 0.6 });
+    }
+    /* un puente hundido en los datos cuenta a la altura con que se dibuja, tendido sobre el suelo */
+    const perfil = (t, h0) => { const p3 = alturasTramo(t, h0); if (!(t.nivel >= 1)) return p3; const td = this._tendida(t, p3, s); return td ? td.q : p3; };
+    return rejillaCalzadas(tramos, id => this.nodos.get(id)?.altura_m, discos, perfil);
+  }
+  /* el tramo y los que lo continúan en sus dos nodos: en un nodo de dos vías, la otra; en un cruce, la que sale más derecho hacia el
+     lado contrario (a menos de 35° de seguir recto). Entre ellos las líneas no se cortan: una avenida partida en tramos sigue entera */
+  _fueraDe(t) {
+    const fuera = new Set([t]);
+    for (const id of [t.desde, t.hasta]) {
+      const otros = this._tramosDeNodo(id).filter(u => u !== t && u.red === t.red);
+      if (otros.length === 1) { fuera.add(otros[0]); continue; }
+      const [ax, az] = salidaDe(t, id); let mejor = null, cos = -0.819;   /* cos(145°) */
+      for (const u of otros) { const [bx, bz] = salidaDe(u, id), d = ax * bx + az * bz; if (d < cos) { cos = d; mejor = u; } }
+      if (mejor) fuera.add(mejor);
+    }
+    return fuera;
+  }
+  /* las marcas de una vía (3‑dic): el eje (amarillo en la carretera, blanco en las demás), los bordes, los carriles y el separador de
+     las avenidas, cortados donde se meten en otra calzada o en el disco de un cruce. En una doble calzada (la otra mano va al lado)
+     no hay separador ni eje en la mitad: van los carriles discontinuos y el borde del lado del separador en amarillo, como en
+     Colombia. Antes una avenida de doble calzada llevaba su propio separador verde en la mitad del asfalto de cada mano */
+  _marcasVia(out, lineas, t, p3, R, fuera) {
+    const c = t.calzada_m, borde = c / 2 - 0.2, tipo = t.tipo, gemela = tipo === 'avenida' || tipo === 'carretera' ? ladoGemela(t, p3, R) : 0;
+    const linea = (q, desplaz, ancho, color, dy) => { for (const r of corridas(R, q, desplaz, fuera)) cinta(lineas, r, ancho, color, dy, desplaz); };
+    const discontinua = (q, desplaz, color, dy, ancho = 0.12) => { for (const r of corridas(R, q, desplaz, fuera)) this._discontinua(lineas, r, color, dy, 3, 4, ancho, desplaz); };
+    for (const sx of [-1, 1]) linea(p3, sx * borde, 0.14, gemela === sx ? '#ffd23a' : '#f4f1e6', 0.115);
+    if (gemela) {
+      const n = Math.max(1, Math.min(5, Math.round(c / 3.4)));
+      for (let k = 1; k < n; k++) discontinua(p3, -c / 2 + k * c / n, '#f4f1e6', 0.12);
+    } else if (tipo === 'avenida') {
+      /* el separador: entero entre tramos de la misma avenida, y recortado antes de la cebra en los cruces y donde la avenida acaba */
+      const L = largo(p3), corte = id => { const vs = this._tramosDeNodo(id).filter(u => u.red === 'vial'); if (vs.length >= 3) return Math.max(...vs.map(u => u.calzada_m)) / 2 + 4.6; const otra = vs.find(u => u !== t); return otra && otra.tipo === 'avenida' ? 0 : otra ? 6 : 3; };
+      const sep = recorte(p3, corte(t.desde), L - corte(t.hasta));
+      if (sep.length > 1) for (const r of corridas(R, sep, 0, fuera)) cinta(out, r, 1.4, '#6f9e5a', 0.105);
+      for (const s2 of [-1, 1]) discontinua(p3, s2 * c / 4, '#f4f1e6', 0.12);
+    } else if (tipo !== 'glorieta' && tipo !== 'peatonal') discontinua(p3, 0, tipo === 'carretera' ? '#ffd23a' : '#f4f1e6', 0.118, 0.14);
   }
   /* el Kilómetro Cero, la Plaza de la Rotativa y la entrada de EMSAY, vestidos a mano (no al azar): faroles alrededor de la
      glorieta, flores y árboles en su isla, el quiosco de revistas, el buzón, las bancas que miran a la fuente y las materas

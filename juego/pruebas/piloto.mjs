@@ -19,7 +19,10 @@ export async function conducir(p, cerrarPaneles, destino, radio, polilinea = nul
     let j = i; while (j < ruta.length - 1 && Math.hypot(ruta[j][0] - e.x, ruta[j][1] - e.z) < adelante) j++; i = Math.max(i, j);
     const w = ruta[j], err = dif(Math.atan2(w[0] - e.x, w[1] - e.z), e.rumbo);
     const alFinal = j === ruta.length - 1 && Math.hypot(w[0] - e.x, w[1] - e.z) < 22 && Math.abs(err) > 0.45 && e.velocidad > 2.5;
-    await apretar((Math.abs(err) > 1.1 && e.velocidad > 5) || alFinal ? ['KeyA', 'KeyD'] : err > 0.12 ? ['KeyD'] : err < -0.12 ? ['KeyA'] : []);
+    /* antes de una curva cerrada frena con las dos, como una persona. En ruedas, con la física real (3‑dic), la vuelta en U se da
+       despacio: a 11 km/h la bici gira en un radio de 2,6 m y a 18 km/h en uno de 5 (con el giro arcade de antes bastaba con 18) */
+    const cerrada = Math.abs(err) > 1.1 && e.velocidad > (e.vehiculo === 'foot' ? 5 : 3);
+    await apretar(cerrada || alFinal ? ['KeyA', 'KeyD'] : err > 0.12 ? ['KeyD'] : err < -0.12 ? ['KeyA'] : []);
     await p.waitForTimeout(90);
   }
   await apretar([]);

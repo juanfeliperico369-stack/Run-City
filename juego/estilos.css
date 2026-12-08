@@ -13,6 +13,11 @@ button:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
 .b48 { min-width: 48px; min-height: 48px; font-size: 18px; padding: 0 12px; }
 .b56 { min-width: 56px; min-height: 56px; font-size: 22px; padding: 0 16px; }
 .primario { background: var(--primario); color: #faf8f5 !important; }
+/* las líneas de velocidad (3‑dic): la velocidad se siente rápida sin mentir en el marcador. Solo en los bordes (el centro, donde va
+   el repartidor, queda limpio), desde el 55 % de la máxima real de cada vehículo, y nunca con «menos movimiento» */
+#lineas-velocidad { position: fixed; inset: -10%; pointer-events: none; opacity: 0; will-change: opacity, transform;
+  background: repeating-conic-gradient(from 0deg at 50% 56%, rgba(255, 255, 255, 0) 0deg 2.4deg, rgba(255, 255, 255, .55) 2.4deg 2.7deg, rgba(255, 255, 255, 0) 2.7deg 4.9deg, rgba(255, 255, 255, .3) 4.9deg 5.1deg, rgba(255, 255, 255, 0) 5.1deg 7.3deg);
+  -webkit-mask-image: radial-gradient(ellipse 58% 52% at 50% 56%, transparent 58%, #000 100%); mask-image: radial-gradient(ellipse 58% 52% at 50% 56%, transparent 58%, #000 100%); }
 #hud { position: fixed; inset: 0; pointer-events: none; }
 #hud > * { pointer-events: auto; }
 #billetera { position: absolute; left: 10px; top: var(--seguro-arriba); display: flex; gap: 6px; }

@@ -39,6 +39,12 @@ export class CamaraSeccion5 {
     for (const o of cerca ? mundo.edificiosCerca(e.x, e.z, 160) : mundo.edificios()) this.obst.agregar({ id: o.id, huella: this.marco?o.huella:o.huella.map(([x,z])=>[x,-z]), base_m: o.base, altura_m: o.alto });
   }
   set aspecto(a) { this.motor.aspecto = a; }
+  /* la sensación de velocidad de cada vehículo (3‑dic: los km/h son los reales, la sensación es la rápida): la cámara se aleja
+     (distancia, fracción) y abre el lente (fov, grados) entre «desde» y «hasta» (m/s). null vuelve a la del motor */
+  sensacion(s) {
+    const base = this._velBase || (this._velBase = this.motor.p.velocidad);
+    this.motor.p = { ...this.motor.p, velocidad: s ? Object.freeze({ desde: s.desde, hasta: s.hasta, distancia: s.distancia, fov: s.fov * Math.PI / 180 }) : base };
+  }
   paso(dt, e) {
     if (!this._colocada) { this.motor.colocar(this.objetivo(e)); this._colocada = true; }
     this.motor.paso(dt, this.objetivo(e));
