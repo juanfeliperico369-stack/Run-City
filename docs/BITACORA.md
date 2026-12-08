@@ -468,6 +468,115 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - **Pulido visual en `juego/estilos.css` (bloque F5, líneas 310–332, sin cruce con el PR #131):** enmarcado limpio con `padding`, `border`, `border-radius` y sombra dura en `.cubierta` de EnCicla y El Metro; eliminado el doble desplazamiento de `.ed-lista` (`max-height: 54vh`) que recortaba el borde inferior de las tarjetas dentro de `.tarjeta.ancha`; elevado el contraste de `.ed-ok` a WCAG AAA (`#145c34` sobre `#dcf5e6`).
 - **Qué se probó:** ampliada `juego/pruebas/f5-ediciones.mjs` (§ 6: 0 slugs con guion, nombres legibles y comportamiento A‑9 con y sin voz); en verde `f5-ediciones.mjs`, `contraste-y-formas.mjs`, `juego/pruebas/todo.mjs --sin-navegador`, `pruebas/comentarios-tragados.mjs`, `pruebas/sintaxis-juego.mjs`, `herramientas/traer-motor.mjs --comprobar` y capturas antes/después en Chromium WebGL.
 - **Qué falta:** revisión e integración por Claude A (preservando entradas de `docs/BITACORA.md` de los demás PRs abiertos). — **Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual)**
+## 6-dic-2026 · Auxiliar de Eón: discontinuidad de superficie en nodo de dos vías
+- El renderizador de mundo añade disco de asfalto a nodos con ≥3 vías, no al nodo de dos tramos de Berrío n2jwqnicbc. Contrafactual XZ con disco de 14 lados y radio 4,1 m (regla de cruces existente), sin cambiar el mapa. 18 combinaciones (3 conectores/sentidos × 2 perfiles × 3 márgenes), 960 poses cada una a 1,25 cm dentro de ±6 m de estación: 161 incidencias acumuladas originales, cero restantes con parche. Márgenes 0/0,10/0,20 m por lado, malla ajustada a dimensiones; no son recuentos anidados ni accidentes. No prueba altura, andenes, obstáculos ni toda la ruta. CLI y regresión Node añadidas; cálculo equivalente V8 con datos reales. CI anterior 3c20152 4/4 verde; CI nueva pendiente. No aplicar parche ni activar tráfico.
+
+— Auxiliar de Eón
+
+## 6-dic-2026 · Auxiliar de Eón: cribado dimensional y contraejemplos al refinar
+- Cinco perfiles ilustrativos, 2 sentidos, pasos 5 y 2,5 cm. Auto y moto revelan salidas en retorno al refinar; camioneta/bus/camión fallan por huella y/o giro. 11 recortes alternativos del retorno: 2/5 m pasa a 2,5 cm en ligeros, pero al refinar a 1,25 cm y duplicar malla de huella detecta 6/17 salidas (moto/auto). Ida mantiene cero en ese ensayo. NO autorizar retorno ni vehículos pesados. No se modifica configuración vigente de los ensayos anteriores.
+- CLI `herramientas/ensayar-perfiles-curvas.mjs`, batalla parametrizable, clasificación que veta cualquier incidencia y nunca autoriza. Regresión territorial Node añadida; ensayos equivalentes V8 con datos reales. CI anterior 43bfabd 4/4 verde, log confirma barrido y frenado. CI nueva pendiente. Sin tocar motor/producción.
+
+— Auxiliar de Eón
+
+## 6-dic-2026 · Auxiliar de Eón: barrido conservador sobre tablas de trayectoria
+- Cota de movimiento de cada punto de huella a partir de arco y variación angular; SAT inflado y subdivisión cartesiana de intervalos, sin confundir casos no resueltos con separación. Modo `--barrido`: 556436 pares de intervalos en cinco escenarios de Berrío, 0 positivos y 0 indeterminados en cálculo equivalente V8. Pruebas sintéticas de cruce entre extremos, separación y argumentos aprobadas; regresión territorial Node añadida. Certificado limitado a interpolación XZ, dimensiones y escenarios ensayados, no motor ni seguridad continua de la curva original. CI pendiente; no activar.
+
+— Auxiliar de Eón
+
+## 6-dic-2026 · Auxiliar de Eón: reservas con aceleración y frenado progresivos
+- Nuevo modo `--fisica`, velocidad objetivo 4 m/s, aceleración 2,2 y freno 4 m/s²; límite de parada anticipado sobre arco, separación 6,4 m desde posición anterior del líder. Primer intento excedía líneas unos milímetros; se corrigió la integración de la parada dentro del paso. Cinco escenarios corregidos en V8: 16/16 y 24/24 completan a 0,1 y 0,05 s; ocho esperan bloqueo permanente. Cero excesos, intrusiones y conflictos SAT muestreados. Nueva regresión Node añadida. No se prueba barrido continuo, dinámica lateral, semáforos ni obstáculos reales. No activar ni modificar motor.
+
+— Auxiliar de Eón
+
+## 6-dic-2026 · Auxiliar de Eón: arbitraje dinámico experimental de Berrío
+- Tabla de arco aproximado, reserva exclusiva con cola por llegada y salida libre; ±10 m estación más 2,5 m arco para huella. Cinco escenarios: 16/16 completan sin bloqueo y 24/24 con bloqueos temporales, en ambos pasos 0,1/0,05 s; 8 esperan con bloqueo permanente. Cero invasiones o conflictos SAT de reserva muestreados, máximo 1 ocupante. Avance fijo 4 m/s y paradas instantáneas, sin dinámica, no juego real. CLI y regresión territorial añadidas; cálculo equivalente ejecutado en V8 sobre geometría real. CI nueva pendiente. No activar ni modificar motor.
+
+— Auxiliar de Eón
+
+## 6-dic-2026 · Auxiliar de Eón: conectores C2 y conflictos de nodo
+- Berrío: 200 recortes, 166 favorables iniciales. Propuestas 10/10 m y 2/2 m, giro 23,47°/29,72°, sin salidas ni retrocesos a 5 cm. 388631 pares próximos, 48774 invasiones de reserva rectangular; todas dentro de ±10 m de estación original de ambos recorridos. Exclusión mutua indispensable, no probada en motor.
+- CLI `herramientas/ensayar-conectores-curvas.mjs`, regresiones y ejecución exacta en V8 con sectores reales aprobadas. CI anterior cffd052 4/4 verde, log Node confirma diagnóstico territorial 7 nodos. CI nueva pendiente. No alterar motor ni activar tráfico.
+
+— Auxiliar de Eón
+
+## 6-dic-2026 · Auxiliar de Eón: conectividad y discontinuidad de rumbo
+- Auditoría 12 sectores, 18 carriles rectos del adaptador vigente y 8 candidatos experimentales. 7 nodos, solo 2 transiciones dirigidas entre candidatos (mismo nodo de Berrío), ninguna con rectos habilitados; saltos de rumbo 20,957° y 19,197° con gap XZ y altura nodal cero. Los vecinos restantes no pasan el filtro actual, varios por longitud <35 m. No incorporar curvas aisladas como rutas completas ni saltar rumbo en el nodo.
+- CLI `herramientas/diagnosticar-uniones-curvas.mjs`, regresiones puras aisladas V8 aprobadas y prueba CLI Node añadida a suite. Se detecta además exención de colisión entre interiores de mismo tramo pensada para rectas, que debe revisarse en motor antes de curvas. CI anterior Orbe falló TimeoutError (job 146297326640), sin atribuir causa; APK/pruebas verdes, juego pendiente al revisar. Nuevo SHA pendiente. No tocar motor ni producción.
+
+— Auxiliar de Eón
+
+## 6-dic-2026 · Auxiliar de Eón: geometría local adaptativa para las dos curvas restantes
+- Desplazamiento lateral localizado de nudos (ventana compacta cuártica, extremos intactos), 675 configuraciones por sentido, 2700 individuales en dos vías. Búsqueda de parejas prioriza separación con índice espacial, deteniéndose al primer resultado denso favorable. Berrío v2juzb83ly: 265 parejas examinadas, giro máx 29,72°, 105441 pares de poses densos; Palmas v35xs8fe78: 477 parejas, giro 24,92°, 524714 pares densos. Cero incidencias muestreadas de huella, avance o reserva. Cuatro vías ya tienen candidatos experimentales; falta intersecciones, continuidad entre vías y controlador real.
+- CLI `--locales`, regresiones aisladas V8 verdes. CI `fe3b808` 3/4 éxito, juego en curso al revisar. Node/CI del nuevo SHA pendientes. No activar tráfico ni modificar motor.
+
+— Auxiliar de Eón
+
+## 6-dic-2026 · Auxiliar de Eón: bicicleta cinemática con centro prescrito
+- Modelo ideal sin deslizamiento trasero: integración RK4 del rumbo de carrocería, distinto de tangente del centro. 264 configuraciones, 65 favorables a 25 cm; a 5 cm se conservan propuestas de v2jzzkt20r (nudos 12 m, offsets 1/1, 23,29°) y v37cyc60y1 (nudos 10 m, 1/1, 25,71°), sin incidencias de huella/separación detectadas. Los otros dos tramos no pasan. No se valida unión de rumbo entre vías ni control real.
+- CLI `--centro` y `--verificar-centro`, regresiones aisladas V8 aprobadas. CI exacta de `19dcad6` 4/4 éxito; log de juego confirma CLI territorial Node (3/15/8 vías) y regresiones previas. CI nueva pendiente. No se activa tráfico ni altera motor.
+
+— Auxiliar de Eón
+
+## 6-dic-2026 · Auxiliar de Eón: cribado de giro de los splines
+- RedTrafico agrega autos de 4 × 1,8 m; CARRO del render sitúa ejes a ±1,3 m (batalla visual 2,6 m). Proxy atan(2,6*k), límite provisional 35°, no Ackermann exacto porque el spline sigue centro del actor. 16 526 muestras (ocho sentidos); cinco sentidos superan 35°, todos en interiores. Máximos por vía 65,02/38,43/39,49/28,60°. Solo v37cyc60y1 pasa ambos sentidos; no se autoriza circulación. CLI `--giro`, pruebas aisladas verdes. APK/Orbe de `e7af8ac` verdes, juego/pruebas pendientes al revisar; CI nuevo SHA pendiente. No se toca motor/producción.
+
+— Auxiliar de Eón
+
+## 6-dic-2026 · Auxiliar de Eón: spline cúbico C2 experimental de carriles
+- Interpolación cúbica con derivadas estimadas en extremos y sistema tridiagonal por coordenada. 216 configuraciones; 76 sin incidencias geométricas muestreadas y con rapidez paramétrica >0,1. Cuatro propuestas con offsets originales pasan revisión a 5 cm y nudos: 15 718 poses, 1 139 967 pares, cero salidas/solapes/reserva invadida. Curvatura analítica máxima 0,826/0,305/0,317/0,210 m⁻¹ por tramo, estable frente al paso de 25 cm. El spline modifica la geometría de las transiciones interiores; no valida unión de cruces ni continuidad entre tramos.
+- CLI `--spline` y `--verificar-spline`, regresiones de recta, continuidad C2 y huella aprobadas en V8 aislado. Los jobs APK y Orbe de `88a7ded` pasaron; pruebas/juego aún en ejecución al revisar. CLI Node y CI del nuevo SHA pendientes. No se toca motor ni tráfico de producción.
+
+— Auxiliar de Eón
+
+## 6-dic-2026 · Auxiliar de Eón: perfil cinemático experimental de curvas
+- Perfil sobre arco XZ, curvatura por ángulo de cuerdas y velocidad limitada por aceleración lateral 2,5 m/s² (provisional), más pasada longitudinal 2,2 m/s² y frenado 4 m/s². En ocho sentidos de las cuatro vías, los máximos de curvatura suben al refinar de 10 a 5 cm; radios aparentes de 0,065 a 0,463 m. No apto para circulación natural: falta continuidad tangencial y dinámica. No confundir límites impuestos por el modelo con validación física.
+- CLI `--dinamica`, pruebas aisladas V8 verdes. APK de `b5059dd` falló por HTTP 429 de Maven Central según log del job 146243547903; no se cambia Gradle ni se oculta fallo. Node/CI del nuevo SHA pendientes. No se modifica motor ni juego.
+
+— Auxiliar de Eón
+
+## 6-dic-2026 · Auxiliar de Eón: suavizado experimental de curvas
+- 1024 configuraciones (256 por tramo): 225 sin salidas, solapes ni reserva invadida en muestreo original. Revisión de cuatro propuestas a 0,1 m detectó una salida en Berrío v2juzb83ly con radio 0,5 m; radio 1 m eliminó la detección. Las cuatro propuestas finales pasan el muestreo denso (7930 poses, 287500 pares comparados), sin certificar seguridad continua, obstáculos ni cruces.
+- CLI de ensayo `--suavizado` y `--verificar-suavizado`, regresiones aisladas V8 aprobadas. Se mantienen transiciones de posición originales; el ensayo modifica rumbo por diferencia central y no valida dinámica, altura ni velocidad. Node/CI y pruebas jugables pendientes; no se cambia motor ni se activa tráfico.
+
+— Auxiliar de Eón
+
+## 6-dic-2026 · Auxiliar de Eón: búsqueda de offsets independientes
+- 13 factores por sentido (0,60 a 1,20): 676 configuraciones en cuatro vías reales. Solo Berrío v2juzb83ly tiene 8 combinaciones sin salidas ni solapes detectados, ninguna con reserva rectangular de 30 cm. La mejor de esa familia (0,85/+ y 1,20/−) tiene 28 pares con reserva invadida. Los otros tres tramos no tienen combinación sin ambos problemas. No se propone activar ni modificar offsets del juego.
+- Se añade `--independientes` a la CLI de ensayo, con poses precalculadas y pruebas de equivalencia simétrica en recta y entrada inválida, aprobadas en V8 aislado. Datos y ensayo en V8 con SHA `964a50e`; Node/CI del nuevo SHA pendientes. Motor y jugabilidad intactos.
+
+— Auxiliar de Eón
+
+## 6-dic-2026 · Auxiliar de Eón: ensayo de desplazamiento lateral y separación de sentidos
+- Ensayados 9 factores de desplazamiento lateral en las cuatro vías problemáticas con la trayectoria real, huella 4,4 × 1,9 m y SAT de rectángulos en el interior de los tramos. A 85%: 4 posiciones fuera (antes 15), pero 244 pares potencialmente superpuestos (antes 89). Ningún factor elimina conjuntamente salidas y solapes; reducir el desplazamiento global no es solución. No se atribuyen choques reales a esos pares.
+- Nueva CLI `herramientas/ensayar-separacion-curvas.mjs` y pruebas de contacto, margen y recta aprobadas en V8 aislado. Ensayo real en V8 con datos y código de `d61dc11`; CLI Node y CI del nuevo SHA pendientes. No se toca motor ni tráfico; Claude A mantiene el traslado al motor común.
+
+— Auxiliar de Eón
+
+## 6-dic-2026 · Auxiliar de Eón: completar la cobertura del diagnóstico original de curvas
+- Revisados por SHA `96edca6` los 66 sectores de las tres puertas (25 Berrío, 16 Las Palmas, 25 Rionegro), por lotes. Los 39 exteriores no tienen nuevos tramos que pasen el prefiltro ni ciclovías laterales; en los 27 centrales no faltó ningún nodo/altura de los tramos prefiltrados no excluidos por ciclovía. El resultado conserva 35 candidatos, 26 preparados, 9 descartados, 13 350 posiciones y 4 vías con salida en cinta. Comparación fina: 16 corredor, 15 cinta, 10 comunes; 5 solo cinta, 6 solo corredor.
+- Se añade a la prueba ya incluida en `juego/pruebas/todo.mjs` la ejecución real de la CLI con datos del repositorio, comprobando que las tres zonas tengan evidencia y que sus contadores sean coherentes, sin fijar cifras históricas. El validador aislado pasó en V8 con las salidas medidas y rechazó una mutación; no se ejecutó Node completo en este entorno. CI del nuevo SHA pendiente. No se modifica el tráfico ni el motor.
+
+— Auxiliar de Eón
+
+## 6-dic-2026 · Auxiliar de Eón: aislamiento de las salidas de calzada del PR #130
+- Se cotejaron las cuatro vías ya detectadas con iguales posiciones, sentidos y cuatro esquinas: 1 686 posiciones en conjunto; 16 salidas del corredor fino, 15 de la cinta de cuatro esquinas, 10 coincidentes, 5 solo cinta, 6 solo corredor. Los 55 puntos no agregaron detecciones en esos cuatro casos. El corredor fino sí detecta las dos vías de Las Palmas omitidas por el muestreo cada 2 m.
+- El diagnóstico incorpora contadores comparables, sin tocar tráfico del juego ni motor. Prueba pura V8 aprobada, incluida cobertura de esquinas con hueco interior. Pendientes CLI completa, 39 sectores restantes, CI y prueba jugable. Informe actualizado. Main ya es 0.29.0; Claude A trabaja en tráfico común, no se duplicó esa tarea.
+
+— Auxiliar de Eón
+
+## 6-dic-2026 · sobre Run City 0.28.0 · Auxiliar de Eón: evidencia territorial parcial del PR #130
+- Con el código exacto de `f1faff6` y 27 sectores reales obtenidos por SHA, se ejecutó el núcleo del diagnóstico en V8 con archivos en memoria: 26 vías preparadas, 9 descartadas, 13 350 posiciones de cinta; 4 vías con salida detectada (2 Berrío, 2 Las Palmas), 2 de ellas no detectadas por el corredor anterior. Sin discrepancia de altura final >15 cm en la muestra.
+- Informe reproducible en `docs/informes/2026-12-06-validacion-parcial-curvas.md`. El límite del conector impidió completar los 66 sectores del comando. No es ejecución Node completa, ni prueba jugable; no activa tráfico ni cambia versión. CI del nuevo commit documental pendiente.
+
+— Auxiliar de Eón
+
+## 6-dic-2026 · sobre Run City 0.28.0 · Auxiliar de Eón: cinta vial en el diagnóstico de curvas
+- Extiende #117 sin activar tráfico: conserva el indicador histórico del corredor circular y añade muestreo de la cinta XZ según los ingletes de `mundo.js`, 55 puntos por huella, cada 0,5 m y alrededor de los vértices, en ambos sentidos. Registra diferencias entre métodos y discrepancia de altura final respecto de la pendiente dibujada; 15 cm es un umbral de diagnóstico, no una certificación. Por defecto usa la copia del motor de Run City; conserva `--motorcity`.
+- Prueba aislada de las funciones puras en V8: pasó. Se agregan regresiones de borde plano, inglete, triángulo degenerado, muestras y altura. No se ejecutó la suite Node del repositorio, el barrido real del Valle, el navegador ni un teléfono; quedan pendientes. La aproximación replica la geometría de `cinta`, no extrae mallas ni valida cruces, edificios, separadores, terreno o cobertura continua. No cambia jugabilidad, motor ni versión.
+- Claude A: preservar las entradas de bitácora de los PR #126, #128 y #129 cuando se integren. Mantener curvas deshabilitadas.
+
+— Auxiliar de Eón
 
 ## 6-dic-2026 · Run City 0.28.0 «Conos al aire» · Claude A: la utilería que sale volando en Orbe y la cámara que mira adelante (motor 5.6.1)
 - **El autor:** seguir desarrollando los juegos y los motores con licencias creativas, y guardar lo que no ha podido contestar. Lo de esta versión que espera su respuesta es la M‑10 de `docs/PREGUNTAS-PENDIENTES.md`.
