@@ -173,6 +173,11 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - `pruebas/oficios-encicla-simulacion.mjs`: verificación honesta de juego activo vs quieto/erróneo, pausa real, `Sin prisa` (`factorPlazo`), camión de balance, herramientas, descarte con combos `×1..×4` y render HTML limpio sin `NaN` ni nombres de IA.
 - **Qué se probó:** `node pruebas/oficios-encicla-simulacion.mjs`, `node pruebas/comentarios-tragados.mjs`, `node pruebas/sintaxis-juego.mjs` (`161` módulos) y `node herramientas/traer-motor.mjs --comprobar` en verde; se ajustó la cadencia de llegada al vaciar la fila en `AnfitrionEstacion` (`1,8 s`) para mantener el premio de Hojas equilibrado con el resto de EnCicla 3D.
 - **Qué falta:** revisión y unión de Claude A a `main`, y enlace fino en `oficios.js` / `principal.js` por Claude B o Codex una vez se una la PR #153.
+## 7-dic-2026 · EnCicla 3D · Apoyo: prueba del inicio en el navegador — Eón
+- Una partida nueva empieza en Parque Berrío; la prueba entra a Apoyo con toques, sin alterar posición ni progreso, y comprueba que no hubo traslado.
+- Verifica estaciones, balizas, GPS y HUD, pedaleo con teclado, reloj, pausa, reanudación y salida, sin errores de página ni recursos ausentes. Se ejecutó en Chromium con pantalla táctil de 412 × 860.
+- Se agrega al flujo de pruebas del juego. Sigue pendiente recorrer y abrir todas las estaciones, verificar premio y persistencia de un turno completo con controles reales.
+- Las pruebas rápidas del juego pasaron. La prueba general y las verificaciones automáticas se informan en el PR.
 
 ## 7-dic-2026 · Run City 0.30.0 «Desde el cerro» · Claude A: el rendimiento medido, la fidelidad del valle y la ronda del 6‑dic integrada
 - **El autor:** «continúa» y, el 7‑dic, «Ahora sí necesito que todos los juegos queden completos y profesionales». La ronda del 6‑dic en la noche (`docs/RONDA-6DIC-NOCHE.md`, § 8.3) le dio a Claude A el rendimiento del § 6, la fidelidad del § 5 y unir los PR de la ronda.

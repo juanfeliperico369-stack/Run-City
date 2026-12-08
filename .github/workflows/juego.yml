@@ -61,6 +61,8 @@ jobs:
         run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/sin-prisa-y-voz.mjs capturas
       - name: "La utilería que sale volando (0.28): los conos de la Plaza de la Rotativa vuelan, suenan, se congelan en la pausa y vuelven"
         run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/utileria-navegador.mjs capturas
+      - name: "EnCicla · Apoyo: inicio, GPS, reloj y pausa desde una partida nueva"
+        run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/apoyo-navegador.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
