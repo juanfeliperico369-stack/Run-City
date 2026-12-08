@@ -38,6 +38,12 @@ const pasos = [
   [process.execPath, ['pruebas/arte-tienda.mjs']],
   [process.execPath, ['herramientas/diagnosticar-rasante-berrio.mjs', '--pruebas']],
   [process.execPath, ['herramientas/auditar-empalmes-valle.mjs', '--pruebas']],
+  /* lo de las otras IA unido el 8‑dic (§ 3.0 del pedido del 7‑dic): el panel del Metrocable, los paraderos de bus, las rutas de
+     buses del valle y el Supervisor de EnCicla */
+  [process.execPath, ['pruebas/metrocable-linea-metro-ui.mjs']],
+  [process.execPath, ['pruebas/paradero-bus-3d.mjs']],
+  [process.execPath, ['pruebas/rutas-buses.mjs']],
+  [process.execPath, ['pruebas/oficios-encicla-simulacion.mjs']],
 ];
 for (const [comando, args] of pasos) {
   const resultado = spawnSync(comando, args, { cwd, stdio: 'inherit' });
