@@ -114,6 +114,30 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - `encicla-arcade.mjs`, `comentarios-tragados.mjs` y `sintaxis-juego.mjs` (152 módulos), en verde;
   - en el navegador: RESULTADO-NAVEGADOR.
 - **Falta:** el Anfitrión, el Mecánico (con el panel de Antigravity), la Bodega y el Supervisor de EnCicla; las novedades del día en el mundo; los buses alimentadores de El Metro.
+## 7-dic-2026 · Auxiliar de Eón · tres zonas de empalmes del valle
+- Tres sectores centrales de puertas del índice y halos disjuntos: 27 sectores, 275 nodos y 366 tramos sumados por zona; 28 nodos centrales clasificados, 10 empalmes, 7 candidatos pendientes, 3 bajo relieve (Berrío 1, Palmas 2). Palmas n35lsl4w3s: −63,49 cm de margen y 98,71% enterrado. Rionegro 1 candidato. CLI --zonas, --pruebas ampliado y veto de halo incompleto; cálculo V8 sobre fuentes reales en cada zona y 4 regresiones puras de agregación/ausencia/contraejemplo. Node y CI nuevos pendientes. Sin tocar mundo ni motor.
+
+— Auxiliar de Eón
+
+## 7-dic-2026 · Auxiliar de Eón · auditoría local de empalmes del valle
+- 9 sectores, 183 nodos y 258 tramos decodificados; 16 nodos en V57_103, 5 empalmes evaluados. Cuatro candidatos pendientes sin enterramiento/huellas ni falta de cobertura XZ detectados, Berrío permanece vetado por relieve. 11 nodos fuera de filtro (7 grado, 2 otras redes, 2 tipo/nivel). CLI por sector central con halo obligatorio, clasificación y regresión territorial en pruebas/todo.mjs. Cálculo exacto con fuentes recuperadas en V8, Node/CI nuevos pendientes. No es exhaustivo del valle ni autoriza modificaciones. Sin tocar motor/mundo.
+
+— Auxiliar de Eón
+
+## 7-dic-2026 · Auxiliar de Eón · cobertura continua del empalme y física XZ
+- Intersección geométrica del triángulo con la malla de relieve: área total 0,0159006305 m², enterrada 0,0044964857 m² (28,28%), margen −1,832 a +9,782 cm; una pieza de terreno, cobertura completa dentro de tolerancia. Cápsulas de Mundo.superficie ya cubren XZ por convexidad de discos de extremos, radio 3,52 m y margen radial 2 cm. No confundir cobertura con altura física. No elevar parche aislado ni tocar colisiones. 17 pruebas puras y regresión territorial exacta V8 aprobadas; CI nueva pendiente. Motor/mundo intactos.
+
+— Auxiliar de Eón
+
+## 7-dic-2026 · Auxiliar de Eón · empalme exterior mínimo de Berrío
+- Dos tapas casi rectas (desviación 0.148741°): triángulo exterior 0.01590063 m², abertura 0.009086 m, sin intersección de huellas en dos sectores. Ensayo cruzado con herramientas #130 (9584028) recupera las 161 incidencias de 18 combinaciones locales a 1,25 cm; no se cambia ruta. Relieve exacto en vértices revela margen mínimo -1.832 cm: el parche no se autoriza. 11 pruebas puras y cálculo territorial exacto V8 aprobados; prueba territorial agregada a pruebas/todo.mjs. CI nueva pendiente. Sin editar motor/mundo.
+
+— Auxiliar de Eón
+
+## 7-dic-2026 · Auxiliar de Eón · rasante y huella de Berrío (diagnóstico)
+- Desde 0.30.0: el disco hipotético de #130 no debe aplicarse. Rasantes coinciden en nodo (~0,2 mm), pero el plano difiere hasta 25,6 cm a estación 4,1 m e intersecta en XZ una huella de edificio. CLI independiente y cinco pruebas puras V8 aprobadas; cálculo con sectores reales. Falta validar terreno y empalme recortado. #130 listo para revisión, sin fusionar; no activar curvas.
+
+— Auxiliar de Eón
 
 ## 7-dic-2026 · Run City 0.30.0 «Desde el cerro» · Claude A: el rendimiento medido, la fidelidad del valle y la ronda del 6‑dic integrada
 - **El autor:** «continúa» y, el 7‑dic, «Ahora sí necesito que todos los juegos queden completos y profesionales». La ronda del 6‑dic en la noche (`docs/RONDA-6DIC-NOCHE.md`, § 8.3) le dio a Claude A el rendimiento del § 6, la fidelidad del § 5 y unir los PR de la ronda.
