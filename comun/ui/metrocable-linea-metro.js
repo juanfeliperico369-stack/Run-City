@@ -167,9 +167,10 @@ export function evaluarLineaMetrocable(estadoEntrada = {}) {
       if (holgura < despejeVano) despejeVano = holgura;
     }
 
-    const despejeRed = Math.round(despejeVano);
+    // Mostrar por debajo y decidir con el valor real: 7,98 m no alcanza 8 m.
+    const despejeRed = Math.floor(despejeVano);
     if (despejeRed < despejeMinM) despejeMinM = despejeRed;
-    const estadoVano = despejeRed < 8 ? 'roce' : salto >= 3 ? 'largo' : 'seguro';
+    const estadoVano = despejeVano < 8 ? 'roce' : salto >= 3 ? 'largo' : 'seguro';
     if (estadoVano === 'roce') tieneRoce = true;
     if (estadoVano === 'largo') tieneVanoLargo = true;
 
@@ -184,7 +185,7 @@ export function evaluarLineaMetrocable(estadoEntrada = {}) {
   const listaParaPrueba = !tieneRoce && !tieneVanoLargo && !sobrePresupuesto && !faltaCapacidad;
 
   let nivelDiag = 'ok';
-  let textoDiag = '✓ Tensión segura, despeje limpio y capacidad cumplida. ¡Lista para la prueba inaugural!';
+  let textoDiag = '✓ Se cumplen los criterios del juego. ¡Lista para la prueba inaugural!';
   if (tieneRoce) {
     nivelDiag = 'fallo';
     textoDiag = `✕ Roce con la ladera (despeje ${despejeMinM} m): pon una pilona media o alta en los tramos sin soporte.`;
@@ -326,6 +327,7 @@ export function htmlPanelMetrocable(estadoEntrada = {}) {
   const e = { ...estadoDemoMetrocable(0), ...estadoEntrada };
   const ev = evaluarLineaMetrocable(e);
   const sel = Math.max(1, Math.min(4, num(e.tramoSeleccionado, 1)));
+  const bloqueado = e.pausado || e.pruebaEstado === 'aprobada';
   const tipoActual = e.tramos[sel - 1] || 'quitar';
   const notaActual = (e.notasTramo && e.notasTramo[sel]) || `Tramo ${sel}`;
   const cotaM = (e.terrenoM && e.terrenoM[sel]) ?? 0;
@@ -334,7 +336,7 @@ export function htmlPanelMetrocable(estadoEntrada = {}) {
     const t = e.tramos[idx - 1] || 'quitar';
     const spec = ESTRUCTURAS_CABLE[t] || ESTRUCTURAS_CABLE.quitar;
     const activo = sel === idx;
-    return `<button type="button" class="mc-btn-tramo${activo ? ' activo' : ''}" data-accion="seleccionar_tramo" data-tramo="${idx}" aria-pressed="${activo ? 'true' : 'false'}">
+    return `<button type="button" class="mc-btn-tramo${activo ? ' activo' : ''}" data-accion="seleccionar_tramo" data-tramo="${idx}"${bloqueado ? ' disabled' : ''} aria-pressed="${activo ? 'true' : 'false'}">
       <span class="mc-tramo-forma" aria-hidden="true">${spec.forma}</span>
       <span>Tramo ${idx}</span>
     </button>`;
@@ -343,18 +345,18 @@ export function htmlPanelMetrocable(estadoEntrada = {}) {
   const botonesObra = ['pilona_media', 'pilona_alta', 'estacion_intermedia', 'quitar'].map(id => {
     const spec = ESTRUCTURAS_CABLE[id];
     const actual = tipoActual === id;
-    return `<button type="button" class="mc-btn-obra ${id}${actual ? ' actual' : ''}" data-accion="colocar_estructura" data-tramo="${sel}" data-tipo="${id}" aria-pressed="${actual ? 'true' : 'false'}">
+    return `<button type="button" class="mc-btn-obra ${id}${actual ? ' actual' : ''}" data-accion="colocar_estructura" data-tramo="${sel}" data-tipo="${id}"${bloqueado ? ' disabled' : ''} aria-pressed="${actual ? 'true' : 'false'}">
       <span><span aria-hidden="true">${spec.forma}</span> ${esc(spec.etiqueta)}</span>
       <span class="mc-obra-sub">${esc(spec.resumen)}</span>
     </button>`;
   }).join('');
 
   const botonPrincipal = e.pruebaEstado === 'aprobada'
-    ? `<button type="button" class="mc-btn-principal siguiente" data-accion="siguiente_corredor">▶ Siguiente ladera del valle</button>`
-    : `<button type="button" class="mc-btn-principal" data-accion="probar_linea"${ev.listaParaPrueba ? '' : ' disabled'}>${ev.listaParaPrueba ? '▶ Probar línea inaugural (+◈ 40)' : 'Completa una línea segura para probar'}</button>`;
+    ? `<button type="button" class="mc-btn-principal siguiente" data-accion="siguiente_corredor"${e.pausado ? ' disabled' : ''}>${e.corredorIdx === CORREDORES_METROCABLE.length - 1 ? '✓ Terminar construcción' : '▶ Siguiente ladera del valle'}</button>`
+    : `<button type="button" class="mc-btn-principal" data-accion="probar_linea"${ev.listaParaPrueba && !e.pausado ? '' : ' disabled'}>${ev.listaParaPrueba ? (e.premioDisponible === false ? '▶ Probar línea inaugural' : '▶ Probar línea inaugural (+◈ 40)') : 'Completa una línea segura para probar'}</button>`;
 
   const textoDiagVisible = e.pruebaEstado === 'aprobada'
-    ? '✓ Línea inaugurada y en operación comercial segura sobre la ladera.'
+    ? '✓ Línea aprobada en la simulación del juego.'
     : ev.textoDiag;
 
   const clasePres = ev.sobrePresupuesto ? 'fallo' : 'ok';
@@ -389,7 +391,7 @@ export function htmlPanelMetrocable(estadoEntrada = {}) {
         </div>
       </div>
       <div class="mc-controles">
-        <p class="mc-rosalba" role="status" aria-live="polite"><b>Rosalba:</b>${esc(e.mensajeRosalba)}</p>
+        <p class="mc-rosalba" role="status" aria-live="polite"><b>Rosalba:</b>${esc(e.pausado && !e.confirmandoSalida ? 'Obra en pausa. Pulsa ▶ para continuar.' : e.mensajeRosalba)}</p>
         <div class="mc-acciones-principales">${botonPrincipal}</div>
         <p class="mc-diag ${ev.nivelDiag}">${esc(textoDiagVisible)}</p>
         <h3 class="mc-sec-tit">1. Elige un tramo de la ladera</h3>
@@ -407,8 +409,8 @@ export function htmlPanelMetrocable(estadoEntrada = {}) {
             <span>Cada par suma +330 pasajeros/hora</span>
           </div>
           <div class="mc-cabinas-ctrl">
-            <button type="button" class="mc-btn-step" data-accion="ajustar_cabinas" data-delta="-2" aria-label="Quitar 2 cabinas"${ev.cabinas <= 4 ? ' disabled' : ''}>−</button>
-            <button type="button" class="mc-btn-step" data-accion="ajustar_cabinas" data-delta="2" aria-label="Agregar 2 cabinas"${ev.cabinas >= 16 ? ' disabled' : ''}>+</button>
+            <button type="button" class="mc-btn-step" data-accion="ajustar_cabinas" data-delta="-2" aria-label="Quitar 2 cabinas"${bloqueado || ev.cabinas <= 4 ? ' disabled' : ''}>−</button>
+            <button type="button" class="mc-btn-step" data-accion="ajustar_cabinas" data-delta="2" aria-label="Agregar 2 cabinas"${bloqueado || ev.cabinas >= 16 ? ' disabled' : ''}>+</button>
           </div>
         </div>
       </div>
