@@ -326,6 +326,9 @@ export const enLaMalla = (q, paso = 10) => {
   }
   return out;
 };
+/* (10‑dic) las cintas a nivel suben sobre el relieve (_aNivel) con tope y en rampa, y los cruces suben lo mismo para todas:
+   ALZA_MAX en metros, RAMPA_ALZA en metros por metro, RADIO_CRUCE el del disco que mira el relieve de un cruce */
+export const ALZA_MAX = 1.5, RAMPA_ALZA = 0.12, RADIO_CRUCE = 4;
 /* (9‑dic, noche) las unidades deportivas también se cierran (vienen como parque o zona verde, por su nombre) */
 export const DEPORTIVA = /unidad deportiva|zona deportiva|parque deportivo|polideportivo|complejo deportivo|coliseo|estadio|villa deportiva/i;
 const verdesDe = s => { if (!s._verdes) { s._verdes = []; for (const h of s.hitos || []) if (h.tipo === 'verde' && h.poligono && h.poligono.length > 2) { let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity; for (const p of h.poligono) { x0 = Math.min(x0, p[0]); z0 = Math.min(z0, p[1]); x1 = Math.max(x1, p[0]); z1 = Math.max(z1, p[1]); } s._verdes.push({ h, pol: h.poligono, caja: [x0, z0, x1, z1], V: VERDE[h.clase] || VERDE.zona_verde }); } } return s._verdes; };
@@ -1191,7 +1194,7 @@ export class MundoOrbe {
     this._promesas = this._promesas || {};
     this.pendientes.add(id);
     const url=this.idx.porId.get(id)?.url; if (!url) {this.pendientes.delete(id);return Promise.reject(Error('Sector desconocido: '+id));}
-    return (this._promesas[id] = fetch(this.base + url).then(r => {if(!r.ok)throw Error('Sector '+id+': '+r.status);return r.json();}).then(s => {s=decodificar(s);if(s.id!==id||!Array.isArray(s.nodos)||!Array.isArray(s.tramos))throw Error('Sector inválido: '+id); if(this._estorbosCancha)s._estorbos=this._estorbosCerca(s); const sem=this.semaforosExtra?.get(id); if(sem)for(const n of s.nodos)if(sem.has(n.id))n.cruce='semaforo'; {const viejo=this.datos.get(id);if(viejo)this._indexar(viejo,false);} this.datos.set(id,s); this._indexar(s, true); this.revisionDatos++; for(const n of s.nodos)this.nodos.set(n.id,n); this._reintentos.delete(id);return s;}).finally(()=>{this.pendientes.delete(id);delete this._promesas[id];}));
+    return (this._promesas[id] = fetch(this.base + url).then(r => {if(!r.ok)throw Error('Sector '+id+': '+r.status);return r.json();}).then(s => {s=decodificar(s);if(s.id!==id||!Array.isArray(s.nodos)||!Array.isArray(s.tramos))throw Error('Sector inválido: '+id); if(this._estorbosCancha)s._estorbos=this._estorbosCerca(s); const sem=this.semaforosExtra?.get(id); if(sem)for(const n of s.nodos)if(sem.has(n.id))n.cruce='semaforo'; {const viejo=this.datos.get(id);if(viejo)this._indexar(viejo,false);} this.datos.set(id,s); this._indexar(s, true); this.revisionDatos++; for(const n of s.nodos)this.nodos.set(n.id,n); for(const t of s.tramos)if(t.nivel){(this._nodosFijos||(this._nodosFijos=new Set())).add(t.desde);this._nodosFijos.add(t.hasta);} this._reintentos.delete(id);return s;}).finally(()=>{this.pendientes.delete(id);delete this._promesas[id];}));
   }
   _liberar(id) {
     const g = this.sectores.get(id); if (!g) return;
@@ -1826,31 +1829,69 @@ export class MundoOrbe {
     }
     return alguno ? { q, sube } : null;
   }
-  /* (9‑dic, noche; el autor: «las ciclorrutas están cortadas») la cinta de una vía o una ciclovía a nivel, sobre el relieve. Las
-     cintas van rectas entre sus puntos y el relieve, con un vértice cada 10 m, sube entre ellos: en el valle tapaba el 28 % del largo
-     de las ciclovías y el 17 % del de las vías (en el eje o en un borde), y se veían cortadas en serrucho. Como los puentes tendidos:
-     cada 4 m (y en cada vértice) se mira el relieve en el eje, a media cinta y en los dos bordes de lo que se dibuja (el andén, el
-     borde crema de la ciclovía), y la cinta va 3 cm por encima del más alto. Devuelve { q, sube } o null si no se hunde en ninguna
-     parte. Se guarda en el tramo, salvo si alguna muestra cayó en un sector que todavía no ha llegado */
+  /* (9‑dic, noche; el autor: «las ciclorrutas están cortadas») la cinta de una vía o una ciclovía a nivel (nivel 0: nunca un túnel,
+     un deprimido ni un puente), sobre el relieve. Las cintas van rectas entre sus puntos y el relieve, con un vértice cada 10 m, sube
+     entre ellos: en el valle tapaba el 28 % del largo de las ciclovías y el 17 % del de las vías (en el eje o en un borde), y se veían
+     cortadas en serrucho. Cada 4 m (y en cada arista de la malla) se mira el relieve en el eje, a media cinta y en los dos bordes de
+     lo que se dibuja (el andén, el borde crema de la ciclovía), y la cinta sube lo que haga falta para ir 3 cm por encima del más
+     alto, con tres reglas (10‑dic: sin ellas, el túnel de la Conexión Aburrá‑Oriente subía 51 m, una carretera de Orbe 29 m, y en
+     los cruces quedaban escalones de más de 0,7 m que el jugador no sube, y el piloto de la racha se atascaba):
+     - nunca más de ALZA_MAX: donde el relieve pasa por encima más que eso, la vía va en un corte (sus muros los pone _bordes);
+     - lo que sube entra y sale en rampa, de RAMPA_ALZA por metro como mucho;
+     - cada punta llega a la altura de su cruce (_alzaNodo), la misma para todas las cintas que se encuentran ahí.
+     Devuelve { q, sube } o null si no sube en ninguna parte. Se guarda en el tramo, salvo si alguna muestra cayó en un sector que
+     todavía no ha llegado */
   _aNivel(t, p3, s) {
     if (t._aNivel !== undefined) return t._aNivel;
+    if (t.nivel) return (t._aNivel = null);
     const vial = t.red === 'vial', borde = vial ? t.ancho_m / 2 : t.ancho_m / 2 + 0.25, dyMin = vial ? 0.07 : 0.11;
-    const q = enLaMalla(densa(p3, 4), s.relieve && s.tamano_m ? s.tamano_m / (s.relieve.nx - 1) : 10), sube = []; let alguno = false, falta = false;
+    const q = enLaMalla(densa(p3, 4), s.relieve && s.tamano_m ? s.tamano_m / (s.relieve.nx - 1) : 10), n = q.length, L = new Array(n), S = [0];
+    let falta = false;
     const alt = (x, z) => { const id = this.idSector(x, z); if (id && this.datos.has(id)) return this.altura(x, z); falta = true; return this._suelo(s, x, z); };
-    for (let i = 0; i < q.length; i++) {
+    for (let i = 1; i < n; i++) S.push(S[i - 1] + Math.hypot(q[i][0] - q[i - 1][0], q[i][2] - q[i - 1][2]));
+    for (let i = 0; i < n; i++) {
       /* de lado, con la dirección del tramo que llega, la del que sale y la de en medio: en una curva cerrada de ladera, el borde de la
          cinta de cada lado barre otra parte del relieve */
       const p = q[i]; let T = alt(p[0], p[2]);
-      for (const [a, b] of [[q[Math.max(0, i - 1)], q[Math.min(q.length - 1, i + 1)]], [q[Math.max(0, i - 1)], p], [p, q[Math.min(q.length - 1, i + 1)]]]) {
+      for (const [a, b] of [[q[Math.max(0, i - 1)], q[Math.min(n - 1, i + 1)]], [q[Math.max(0, i - 1)], p], [p, q[Math.min(n - 1, i + 1)]]]) {
         const dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz); if (l < 1e-6) continue; const nx = -dz / l, nz = dx / l;
         for (const o of [-borde, borde, -borde / 2, borde / 2]) T = Math.max(T, alt(p[0] + nx * o, p[2] + nz * o));
       }
-      const h = T - dyMin + 0.03;
-      sube.push(h > p[1]); if (h > p[1]) { q[i] = [p[0], h, p[2]]; alguno = true; }
+      L[i] = Math.min(ALZA_MAX, Math.max(0, T - dyMin + 0.03 - p[1]));
     }
+    /* en rampa: lo que sube se extiende a los lados, sin pasar de RAMPA_ALZA por metro */
+    for (let i = 1; i < n; i++) L[i] = Math.max(L[i], L[i - 1] - RAMPA_ALZA * (S[i] - S[i - 1]));
+    for (let i = n - 2; i >= 0; i--) L[i] = Math.max(L[i], L[i + 1] - RAMPA_ALZA * (S[i + 1] - S[i]));
+    /* las puntas, a la altura de su cruce, y desde ahí en rampa (si el tramo es tan corto que no cabe, recto de una a la otra) */
+    const na = this.nodos?.get(t.desde), nb = this.nodos?.get(t.hasta), St = S[n - 1];
+    const A = na ? this._alzaNodo(s, na) : null, B = nb ? this._alzaNodo(s, nb) : null;
+    if ((na && na._alza === undefined) || (nb && nb._alza === undefined)) falta = true;
+    if (A !== null || B !== null) for (let i = 0; i < n; i++) {
+      let lo = 0, hi = Infinity;
+      if (A !== null) { lo = Math.max(lo, A - RAMPA_ALZA * S[i]); hi = Math.min(hi, A + RAMPA_ALZA * S[i]); }
+      if (B !== null) { lo = Math.max(lo, B - RAMPA_ALZA * (St - S[i])); hi = Math.min(hi, B + RAMPA_ALZA * (St - S[i])); }
+      L[i] = lo <= hi ? Math.min(hi, Math.max(lo, L[i])) : (A ?? B) + ((B ?? A) - (A ?? B)) * (St ? S[i] / St : 0);
+    }
+    const sube = L.map(v => v > 0.005); let alguno = false;
+    for (let i = 0; i < n; i++) if (sube[i]) { q[i] = [q[i][0], q[i][1] + L[i], q[i][2]]; alguno = true; }
     const r = alguno ? { q, sube } : null;
     if (!falta) t._aNivel = r;
     return r;
+  }
+  /* (10‑dic) cuánto sube un cruce a nivel sobre la altura de sus datos: lo que pida el relieve en un disco de RADIO_CRUCE m (el centro
+     y ocho rumbos, a medio radio y al radio), con el tope de las cintas. Es la misma para todas las cintas que llegan, que terminan a
+     esa altura, y para el disco del cruce (_hNodo). Donde llega un túnel, un deprimido o un puente, no sube. Se guarda en el nodo,
+     salvo si alguna muestra cayó en un sector que todavía no ha llegado */
+  _alzaNodo(s, n) {
+    if (n._alza !== undefined) return n._alza;
+    if (this._nodosFijos?.has(n.id)) return (n._alza = 0);
+    let falta = false;
+    const alt = (x, z) => { const id = this.idSector(x, z); if (id && this.datos.has(id)) return this.altura(x, z); falta = true; return this._suelo(s, x, z); };
+    const [x, z] = n.posicion; let T = alt(x, z);
+    for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; for (const r of [RADIO_CRUCE / 2, RADIO_CRUCE]) T = Math.max(T, alt(x + Math.cos(a) * r, z + Math.sin(a) * r)); }
+    const v = Math.min(ALZA_MAX, Math.max(0, T - 0.07 + 0.03 - n.altura_m));
+    if (!falta) n._alza = v;
+    return v;
   }
   /* (9‑dic, noche; el autor: «colegios, universidades, zonas deportivas y demás no son del todo abiertos: hay vallas alrededor,
      puertas, zonas de seguridad y el perímetro en el que operan») el cerramiento de un lote (verde.py: el campus de un colegio o de
@@ -1942,13 +1983,8 @@ export class MundoOrbe {
     }
     return mm;
   }
-  /* (9‑dic, noche) a qué altura se dibuja un cruce: la del nodo o, si el relieve sube ahí, por encima de él, como las cintas */
-  _hNodo(s, n, r) {
-    if (n._hv !== undefined) return n._hv;
-    let T = this._suelo(s, n.posicion[0], n.posicion[1]);
-    for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; T = Math.max(T, this._suelo(s, n.posicion[0] + Math.cos(a) * r * 0.8, n.posicion[1] + Math.sin(a) * r * 0.8)); }
-    return (n._hv = Math.max(n.altura_m, T - 0.08));
-  }
+  /* (9‑dic, noche) a qué altura se dibuja un cruce: la del nodo más lo que sube (_alzaNodo, 10‑dic), la misma de las cintas que llegan */
+  _hNodo(s, n) { return n.altura_m + this._alzaNodo(s, n); }
   /* lo tendido se pisa como una vía a nivel: en rejVia, con la altura de la cinta (lo que va en alto lo pisa el tablero, rejPuente) */
   _pisable({ q, sube }, r, rs, dy) {
     for (let i = 1; i < q.length; i++) {

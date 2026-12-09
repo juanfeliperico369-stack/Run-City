@@ -7,17 +7,29 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 - **Las ciclorrutas, las vías y los senderos ya no se ven cortados** (§ 2.1, el autor: «nuevamente las ciclorrutas están cortadas»).
   - **La causa:** el relieve, una malla de triángulos cada 10 m, se asomaba entre los puntos de las cintas, que iban rectas.
   - **El arreglo:**
-    - `_aNivel` sube cada cinta a nivel 3 cm sobre el relieve. Mira el eje, la media cinta y los bordes de lo que se dibuja, con la dirección del tramo que llega, la del que sale y la de en medio.
+    - `_aNivel` sube cada cinta a nivel 0 lo que haga falta para ir 3 cm sobre el relieve. Mira el eje, la media cinta y los bordes de lo que se dibuja, con la dirección del tramo que llega, la del que sale y la de en medio.
     - `enLaMalla` le pone un vértice en cada arista de la malla.
     - Los cruces (`_hNodo`), las cebras, las calzadas y los andenes siguen la misma cinta.
     - Se pisa la misma cinta que se dibuja.
-  - **Cuánto tapa el relieve:**
+  - **Tres reglas** (10‑dic, de madrugada). Las puso la CI: en Orbe, el piloto de la racha se quedó sin llegar al lote. Sin estas reglas pasaba esto:
+    - el túnel de la Conexión Aburrá‑Oriente (nivel ‑1) subía 51 m, una ciclovía de Orbe 65 m y una carretera 29 m;
+    - en los cruces quedaban escalones de más de 0,7 m, que el jugador no sube.
+
+    Las reglas:
+    - solo suben las cintas de nivel 0: los túneles, los deprimidos y los puentes quedan como vienen;
+    - nunca suben más de `ALZA_MAX` (1,5 m). Donde el relieve pasa más que eso por encima del eje, la vía va en un corte que el relieve no tiene, y queda como venía;
+    - lo que sube entra y sale en rampa (`RAMPA_ALZA`, 0,12 m por m);
+    - cada punta llega a la altura de su cruce. `_alzaNodo` es una sola para todas las cintas que llegan y para el disco del cruce, y en los nodos de un túnel o de un puente no sube.
+  - **Cuánto tapa el relieve** (un sector de cada siete del valle):
 
     | | Antes | Ahora |
     |---|---|---|
-    | Vías | 16,1 % | 0,53 % |
-    | Senderos | 18,8 % | 1,03 % |
-    | Ciclovías | 26,0 % | 0,27 % |
+    | Vías | 16,0 % | 1,34 % |
+    | Senderos | 18,8 % | 0,77 % |
+    | Ciclovías | 26,0 % | 3,55 % |
+
+    Lo que queda tapado está donde el relieve pasa más de 1,5 m por encima de la vía: un corte o un túnel que los datos no marcan. Ese arreglo es de la topografía (§ 3.1), con el relieve tallado bajo la vía.
+  - **La muestra:** ninguna cinta sube más de 1,5 m, y en los tramos de 15 m o más no pasa de 0,128 m por m; los 43 tramos más cortos van rectos entre sus cruces. Los 117 túneles, deprimidos y puentes quedan intactos, y ninguno de los 3681 cruces tiene escalón. En Orbe, los cruces tampoco.
 - **Las estaciones de una edición mandan sobre las canchas** (§ 2.2).
   - `sumarEstorbos(lista)` suma los estorbos de fuera a los de las canchas, y los sectores que ya llegaron acomodan las suyas otra vez.
   - EnCicla 3D le pasa sus 133 estaciones.

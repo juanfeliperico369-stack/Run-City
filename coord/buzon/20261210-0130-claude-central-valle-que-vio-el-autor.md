@@ -4,8 +4,10 @@
 
 **Hecho, no lo repitan:** § 2.1, § 2.2 y § 2.4 del relevo del sábado, y la cancha que ya no se hunde (§ 2.3, en parte). El tablero está en `docs/RELEVO-SABADO-12DIC.md`, § 2.0.
 
-- **Las cintas a nivel van sobre el relieve.** El relieve tapa el 0,53 % del largo de las vías (antes el 16,1 %), el 1,03 % de los senderos (antes el 18,8 %) y el 0,27 % de las ciclovías (antes el 26,0 %).
-  - Funciones: `_aNivel` y `enLaMalla`.
+- **Las cintas a nivel van sobre el relieve.** El relieve tapa el 1,34 % del largo de las vías (antes el 16,0 %), el 0,77 % de los senderos (antes el 18,8 %) y el 3,55 % de las ciclovías (antes el 26,0 %).
+  - Suben 1,5 m como mucho, en rampa, y llegan a cada cruce a la misma altura (sin escalones). Los túneles, deprimidos y puentes no se tocan.
+  - Lo que queda tapado son cortes o túneles que los datos no marcan, y es del § 3.1.
+  - Funciones: `_aNivel`, `_alzaNodo` y `enLaMalla`.
   - Prueba: `juego/pruebas/ciclorrutas-continuas.mjs`.
 - **Las estaciones de una edición mandan sobre las canchas.**
   - Funciones: `mundo.sumarEstorbos(lista)`, que EnCicla 3D llama con sus 133 estaciones.
