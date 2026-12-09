@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 const cwd = fileURLToPath(new URL('..', import.meta.url));
 const pasos = [
   [process.execPath, ['herramientas/traer-motor.mjs', '--comprobar']],
+  /* las ediciones 3D (§ 3.8): el juego original entero con su puente al valle */
+  [process.execPath, ['herramientas/traer-originales.mjs', '--comprobar']],
   [process.execPath, ['pruebas/comentarios-tragados.mjs']],
   [process.env.PYTHON || 'python3', ['-B', '-m', 'unittest', 'discover', '-s', 'pruebas', '-p', 'test_sectores.py', '-v']],
   [process.env.PYTHON || 'python3', ['-B', 'mundo/tuberia/orbe.py', 'pruebas/fixtures/sectores/ejemplo.json']],

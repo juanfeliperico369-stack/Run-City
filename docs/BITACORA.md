@@ -40,7 +40,7 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - las dos baterías sin navegador, la de la raíz y la del juego, en verde;
   - `validar.py`: los 564 727 edificios apoyados en el suelo (10 373 casas inventadas menos);
   - al día: los hitos, los cables, las rutas de los buses, los semáforos y la bajada de Las Palmas, que se rehízo (el relieve de las terrazas la movía hasta 1,6 m);
-  - fotos en Chromium: la UVA de la Imaginación y La Libertad, un colegio con su placa, las torres de El Poblado, Santafé, las bodegas en diente de sierra, una tienda de cerca, una placa cubierta y una bomba.
+  - fotos en Chromium: la UVA de la Imaginación y La Libertad, un colegio con su placa, las torres de El Poblado, Santafé, las bodegas en diente de sierra y una tienda de cerca. **Corrección (9‑dic, tarde):** las fotos de cerca de una placa cubierta y de una bomba no salieron (el sector no alcanzó a armarse a tiempo en la prueba); quedan por tomar, y la prueba de la arquitectura sí arma las dos.
 - **Falta:**
   - las UVA que caen fuera de los sectores;
   - los colegios cuyo edificio no está en los datos (solo queda su placa);
