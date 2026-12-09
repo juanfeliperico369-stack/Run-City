@@ -2,6 +2,61 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 9-dic-2026 (noche, después) · Run City 0.35.1 «El valle que vio el autor» · Claude central: § 2.1 a § 2.4 del relevo del sábado
+**Qué cambió** (todo en `juego/src/mundo.js`):
+- **Las ciclorrutas, las vías y los senderos ya no se ven cortados** (§ 2.1, el autor: «nuevamente las ciclorrutas están cortadas»).
+  - **La causa:** el relieve, una malla de triángulos cada 10 m, se asomaba entre los puntos de las cintas, que iban rectas.
+  - **El arreglo:**
+    - `_aNivel` sube cada cinta a nivel 3 cm sobre el relieve. Mira el eje, la media cinta y los bordes de lo que se dibuja, con la dirección del tramo que llega, la del que sale y la de en medio.
+    - `enLaMalla` le pone un vértice en cada arista de la malla.
+    - Los cruces (`_hNodo`), las cebras, las calzadas y los andenes siguen la misma cinta.
+    - Se pisa la misma cinta que se dibuja.
+  - **Cuánto tapa el relieve:**
+
+    | | Antes | Ahora |
+    |---|---|---|
+    | Vías | 16,1 % | 0,53 % |
+    | Senderos | 18,8 % | 1,03 % |
+    | Ciclovías | 26,0 % | 0,27 % |
+- **Las estaciones de una edición mandan sobre las canchas** (§ 2.2).
+  - `sumarEstorbos(lista)` suma los estorbos de fuera a los de las canchas, y los sectores que ya llegaron acomodan las suyas otra vez.
+  - EnCicla 3D le pasa sus 133 estaciones.
+  - La cancha auxiliar del Cincuentenario se corre y se achica, y la estación de Parque Explora queda afuera.
+- **La cancha ya no se hunde** (§ 2.3, en parte). Su piso y sus líneas se arman en celdas de 4 m o menos. Con el mundo curvo, el cuadrilátero grande se hundía y se veía beige por la mitad.
+- **Los cerramientos** (§ 2.4, el autor: «hay vallas alrededor, hay puertas, con zonas de seguridad…»). `_cerramiento` cierra los colegios, las universidades y los hospitales, los cementerios y las unidades deportivas (por su nombre, con `DEPORTIVA`):
+  - **La reja:** varillas sobre un muro bajo; en el cementerio, un muro entero con su corona. Lleva un poste cada 3 m o menos y va detrás del andén: el lote suele llegar al eje de la calle y la reja se corre hacia adentro.
+  - **Dónde se abre:** donde entra una vía o un sendero. No pisa edificios ni el borde del sector.
+  - **El portón:** hacia la vía más ancha, entre dos pilares, con su hoja corrida por dentro y la caseta de la portería.
+  - **Según el lugar:** la talanquera en la universidad y el hospital, y la señal de zona escolar en el colegio.
+  - **La física:** es una pared (`rejBaranda`, de su alto), salvo en el portón.
+  - **Los portones:** se guardan en `s.portones`.
+  - **El peso:** unos 15 triángulos por metro, sin las caras que no se ven. Antes de quitarlas eran 29.
+  - **Los lotes recortados:** si no tienen vía cerca, se abren a su vecino; ningún lote entero queda cerrado sin entrada.
+
+**Qué se probó:**
+- **Pruebas nuevas:**
+  - `juego/pruebas/ciclorrutas-continuas.mjs`: de juguete, y en el valle (un sector de cada siete con sus vecinos);
+  - `juego/pruebas/cerramientos.mjs`: 938 de 1 068 lotes cerrados (547 colegios, 217 universidades y hospitales, 46 cementerios y 128 unidades deportivas), 154 km de reja y cada lote con su portón;
+  - el § 4 de `canchas-estorbos.mjs`.
+- `node juego/pruebas/todo.mjs --sin-navegador`: en verde.
+- **Capturas de día a 412 × 860, en EnCicla 3D:**
+  - la ciclorruta continua en Berrío y las calles de ladera en Manrique;
+  - la cancha del Cincuentenario entera, con la estación afuera;
+  - los portones del Colegio San Ignacio, de la Institución Educativa San Juan Bosco y de la Universidad de Antioquia;
+  - el muro del Cementerio de San Pedro, que desde la calle tapan los edificios.
+
+**Qué falta:**
+- **§ 2.3:** la malla de rombos con su puerta, las graderías y las tres capturas.
+- **§ 2.4:**
+  - el horario de las puertas y el vigilante;
+  - los reductores;
+  - las unidades residenciales, la industria y los parqueaderos;
+  - los datos `barrier` y `gate` de OSM.
+- **§ 2.5:** los controles.
+- **§ 2.6:** El Metro 3D.
+- **La pregunta D‑12** (`docs/PREGUNTAS-PENDIENTES.md`): si en EnCicla 3D la bici choca con las rejas.
+- **El tablero del relevo del sábado** quedó al día en `docs/RELEVO-SABADO-12DIC.md`, § 2.0.
+
 ## 9-dic-2026 (noche) · Claude central: EnCicla 3D en su repositorio y el relevo del sábado
 **Qué cambió:**
 - **EnCicla 3D se hizo de nuevo, en BicicletasUno** (PR #22), como pidió el autor: el juego original entero, byte a byte, y solo cambia el mapa jugable, que ahora es el valle de este repositorio en 3D.

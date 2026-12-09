@@ -77,6 +77,22 @@
 
 **Antes de cerrar, mira las capturas de verdad.** El autor reclamó con razón: «mucho menos analizas las imágenes». Cada arreglo se cierra con capturas a 412 × 860 del sitio exacto, y quien arregla las mira buscando lo malo, no lo bueno.
 
+### 2.0 Lo que ya quedó hecho (el Claude central, 9‑dic en la noche): no se repite
+| § | Estado | Qué se hizo | Prueba |
+|---|---|---|---|
+| 2.1 | **Hecho** | La causa no era el encadenado: el relieve (triángulos de 10 m) se asomaba **entre los puntos** de las cintas, que iban rectas. `_aNivel` sube cada cinta a nivel 3 cm sobre el relieve (en el eje, a media cinta y en los bordes, con la dirección del tramo que llega, la del que sale y la de en medio), y `enLaMalla` le pone un vértice en cada arista de la malla. El relieve tapaba el 16,1 % del largo de las vías, el 18,8 % de los senderos y el 26,0 % de las ciclovías; ahora, el 0,53 %, el 1,03 % y el 0,27 %. Los cruces (`_hNodo`), las cebras, las calzadas y los andenes siguen la misma cinta | `juego/pruebas/ciclorrutas-continuas.mjs` |
+| 2.2 | **Hecho para EnCicla 3D** | `mundo.sumarEstorbos(lista)`. EnCicla 3D le pasa sus 133 estaciones (`JE.map.stations`) al abrir el mundo (`src/3d/encicla3d.js` → `src/3d/mundo3d.js`). La cancha auxiliar del Cincuentenario se corre y se achica, y la estación de Parque Explora queda afuera | `canchas-estorbos.mjs` § 4 |
+| 2.3 | **En parte** | El piso y las líneas de la cancha se arman en celdas de 4 m o menos: con el mundo curvo, el cuadrilátero grande se hundía y se veía beige por la mitad | Falta lo de la tabla: la malla de rombos semitransparente con su puerta, las graderías y las tres capturas |
+| 2.4 | **Hecho lo básico** | `_cerramiento` en `juego/src/mundo.js`, para colegios, universidades y hospitales, cementerios y unidades deportivas (por su nombre):<br>- la reja de varillas sobre un muro bajo (en el cementerio, un muro entero), detrás del andén, con un poste cada 3 m o menos;<br>- el portón hacia la vía más ancha, entre dos pilares, con su hoja corrida y la caseta de la portería;<br>- la talanquera en la universidad y el hospital, y la señal de zona escolar en el colegio;<br>- es una pared para la física (`rejBaranda`, de su alto), salvo en el portón;<br>- la reja se abre donde entra una vía o un sendero y no pisa edificios ni el borde del sector;<br>- `s.portones` guarda dónde está cada portón;<br>- pesa unos 15 triángulos por metro. | `juego/pruebas/cerramientos.mjs`: 938 de 1 068 lotes cerrados y 154 km de reja |
+
+**Lo que sigue de § 2.2 y § 2.4:**
+- **Más estorbos:** las estaciones de «Las Bicis» en Run City, y las de El Metro 3D y sus paraderos.
+- **Las puertas con horario y el vigilante** que saluda o pide que te bajes de la bici.
+- **Los reductores** de la zona escolar.
+- **Más lotes por cerrar:** las unidades residenciales cerradas, la industria, las bodegas y los parqueaderos con talanquera.
+- **Los datos de OSM.** `barrier`, `gate` y `entrance` no vienen en los sectores; hay que traerlos por la tubería (`mundo/tuberia/valle/`).
+- **En EnCicla 3D, la bici atraviesa las rejas.** El jugador se mueve con la física 2D del original, y las rejas solo están en el 3D. Hay que decidir con el autor si la bici choca con ellas, porque eso toca el juego original. Está en `docs/PREGUNTAS-PENDIENTES.md`.
+
 ### 2.1 Las ciclorrutas cortadas
 - **Qué se ve:** junto al Parque Berrío y en Carabobo, la banda de la ciclorruta termina en serrucho y aparece a pedazos.
 - **Dónde mirar:** el dibujo de las bandas de la calzada (`juego/src/calzadas.js` y `juego/src/bordes.js`).
