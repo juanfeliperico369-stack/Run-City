@@ -144,6 +144,21 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - § 3.3 a § 3.8 y § 4;
   - #160, #161 y #162 de Eón: lo que traen ya está en esta rama (los mismos PR unidos y las piezas que se pisan en general).
 
+
+
+
+## 7-dic-2026 · Suelo de la cancha elevada — Eón
+- La superficie reconoce el césped de estadios abiertos cargados al aterrizar desde arriba. Se usa la forma y altura del modelo, sin levantar al jugador desde el terreno inferior.
+- La regresión con la posición real comprueba altura, límites, sector descargado y consulta sin techos; las pruebas rápidas y la sintaxis pasaron. Quedan la inspección visual, el acceso a pie y las colisiones del zócalo. Estado de CI y navegador en el PR. — Eón
+
+## 7-dic-2026 · Reservar la huella del estadio — Eón
+- Se evita generar árboles, bancas y otras piezas del parque dentro de la huella del estadio abierto, con un margen de 3 m, incluso en sectores vecinos. No cambia las físicas ni elimina mobiliario ya dibujado por otras capas.
+- Pasan las pruebas rápidas, sintaxis e importaciones y la geometría de la huella real y girada. La comprobación visual del estadio y las pruebas restantes quedan documentadas en el PR. — Eón
+
+## 7-dic-2026 · Integración del relevo — Eón
+- Base Claude B 576ed66a: integrados en rama de trabajo #130, #151, #152, #154, #157 y #156, preservando sus aportes. Pruebas rápidas sin navegador en verde.
+- #153 produce conflictos en guardado, oficios, principal y pruebas; se abortó su unión. #155 sigue pendiente por duplicidad con Claude B. No se ha probado integración en navegador ni se ha unido a main. — Eón
+
 ## 7-dic-2026 · sobre Run City 0.31.0 · Claude B, con el mando: los semáforos del valle con un ciclo por juego, el #158 unido y el relevo explícito
 - **El autor:** «¿adaptaste todos los semáforos de la ciudad y el valle? Son esenciales, cada juego debe tenerlo con su propio circuito de funcionamiento». También: «termina lo que hacía Claude A», «toma el mando» y «deja por explícito esas cosas pendientes».
 - **La respuesta:** no estaban. Solo Orbe tenía semáforos (85 cruces), con un solo ciclo para todos.

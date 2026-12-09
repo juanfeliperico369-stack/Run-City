@@ -336,15 +336,7 @@ export class MundoOrbe {
     this.piezasValle = piezas && piezas.objetos ? piezas : null;
     /* su rejilla de 40 m, hecha una vez (son pocas y no dependen de qué sector esté armado): el piso, la huella y, 1,5 m más
        ancha, la que el decorado deja libre (los árboles y las bancas del parque atravesaban la cancha, V‑5) */
-    this.rejPiezas = new Map();
-    for (const p of this.piezasValle?.piezas || []) {
-      const piso = PISO_PIEZA[p.modelo]; if (piso === undefined || !Number.isFinite(p.base_m) || !(p.ancho > 0) || !(p.fondo > 0)) continue;
-      const l = Math.hypot(p.frente[0], p.frente[1]) || 1, F = [p.frente[0] / l, p.frente[1] / l], e = [F[1], -F[0]];
-      const rect = m => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [p.centro[0] + e[0] * a * (p.ancho / 2 + m) + F[0] * b * (p.fondo / 2 + m), p.centro[1] + e[1] * a * (p.ancho / 2 + m) + F[1] * b * (p.fondo / 2 + m)]);
-      const huella = rect(0), libre = rect(1.5), caja = [Math.min(...libre.map(q => q[0])), Math.min(...libre.map(q => q[1])), Math.max(...libre.map(q => q[0])), Math.max(...libre.map(q => q[1]))];
-      const o = { id: p.id, huella, libre, caja, piso: p.base_m + piso, abajo: p.base_m - (p.zocalo_m || 0) };
-      for (let i = Math.floor(caja[0] / 40); i <= Math.floor(caja[2] / 40); i++) for (let j = Math.floor(caja[1] / 40); j <= Math.floor(caja[3] / 40); j++) { const k = i * 100000 + j; let L = this.rejPiezas.get(k); if (!L) this.rejPiezas.set(k, L = []); L.push(o); }
-    }
+    this._indexarPiezas();
     this.raiz = new THREE.Group(); this.raiz.name = 'Orbe'; escena.add(this.raiz);
     this.sectores = new Map(); this.datos = new Map(); this.pendientes = new Set(); this.colaConstruir = [];
     this.porNodo = new Map(); this._revNodos = 0;   /* los tramos de cada nodo (3‑dic), para no recorrer todos los tramos cargados en cada consulta; _revNodos sube cuando cambian (los cortes del andén la miran) */
@@ -466,6 +458,18 @@ export class MundoOrbe {
     if (pend > 0.4) return { tipo: 'roca' };
     const b = this.barrioEn(x, zs), zona = this.zonaEn(x, zs), c = this._colorSuelo(zona, b);
     return { tipo: c[1] - Math.max(c[0], c[2]) > 0.03 ? 'pasto' : 'tierra', color: c, rural: !b || !!b.rural };
+  }
+  /* la rejilla de 40 m de las piezas que se pisan (8‑dic, V‑5), hecha una vez: no dependen de qué sector esté armado */
+  _indexarPiezas() {
+  this.rejPiezas = new Map();
+  for (const p of this.piezasValle?.piezas || []) {
+    const piso = PISO_PIEZA[p.modelo]; if (piso === undefined || !Number.isFinite(p.base_m) || !(p.ancho > 0) || !(p.fondo > 0)) continue;
+    const l = Math.hypot(p.frente[0], p.frente[1]) || 1, F = [p.frente[0] / l, p.frente[1] / l], e = [F[1], -F[0]];
+    const rect = m => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [p.centro[0] + e[0] * a * (p.ancho / 2 + m) + F[0] * b * (p.fondo / 2 + m), p.centro[1] + e[1] * a * (p.ancho / 2 + m) + F[1] * b * (p.fondo / 2 + m)]);
+    const huella = rect(0), libre = rect(1.5), caja = [Math.min(...libre.map(q => q[0])), Math.min(...libre.map(q => q[1])), Math.max(...libre.map(q => q[0])), Math.max(...libre.map(q => q[1]))];
+    const o = { id: p.id, huella, libre, caja, piso: p.base_m + piso, abajo: p.base_m - (p.zocalo_m || 0) };
+    for (let i = Math.floor(caja[0] / 40); i <= Math.floor(caja[2] / 40); i++) for (let j = Math.floor(caja[1] / 40); j <= Math.floor(caja[3] / 40); j++) { const k = i * 100000 + j; let L = this.rejPiezas.get(k); if (!L) this.rejPiezas.set(k, L = []); L.push(o); }
+  }
   }
   /* altura del terreno (relieve del sector, interpolado) */
   altura(x, zs) { const s = this.datos.get(this.idSector(x, zs)); return s ? this._alturaEn(s, x, zs) : 0; }
