@@ -55,7 +55,10 @@ export class Acabado {
     const W = r.domElement.width, H = r.domElement.height;
     if (this.rt.width !== W || this.rt.height !== H) { this.rt.setSize(W, H); this.mat.uniforms.uTexel.value.set(1 / W, 1 / H); }
     const u = this.mat.uniforms; u.uNear.value = camara.near; u.uFar.value = camara.far; u.uTinta.value = tinta; u.uOrto.value = camara.isOrthographicCamera ? 1 : 0;
-    const prev = r.getRenderTarget();
-    r.setRenderTarget(this.rt); r.render(escena, camara); r.setRenderTarget(prev); r.render(this.escena, this.cam);
+    /* las cuentas del cuadro (render.info: llamadas de dibujo y triángulos, que leen el diagnóstico y las pruebas) suman la escena y
+       el pase: sin esto, three.js las reinicia en cada render() y quedaban en las del pase solo (una llamada) */
+    const prev = r.getRenderTarget(), info = r.info, auto = info.autoReset; info.autoReset = false; info.reset();
+    try { r.setRenderTarget(this.rt); r.render(escena, camara); r.setRenderTarget(prev); r.render(this.escena, this.cam); }
+    finally { info.autoReset = auto; }
   }
 }
