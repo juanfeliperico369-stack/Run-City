@@ -1,4 +1,4 @@
 Run City 0.35.0 (La versión central)
-Run-City=44f47f5
+Run-City=1755bef
 motorcity=7907149
-armado=a0f108fc93c31a71956e
+armado=2a65083b9db5382faceb
