@@ -785,8 +785,8 @@
    "nombre": "Estación Las Bicis · Estación Universidad",
    "sector": "V59_112",
    "centro": [
-    14961.2,
-    28073.8
+    14945.2,
+    28095.8
    ],
    "frente": [
     0.317,
@@ -806,8 +806,8 @@
    "nombre": "Estación Las Bicis · Campo Valdés",
    "sector": "V65_116",
    "centro": [
-    16339.2,
-    29241.5
+    16307.2,
+    29149.5
    ],
    "frente": [
     -0.994,
@@ -911,7 +911,7 @@
    "nombre": "Estación Las Bicis · Museo de Antioquia",
    "sector": "V57_105",
    "centro": [
-    14463.3,
+    14427.3,
     26300.6
    ],
    "frente": [
@@ -1077,10 +1077,10 @@
    "id": "est_bicis_alpujarra",
    "modelo": "estacion_bicis",
    "nombre": "Estación Las Bicis · La Alpujarra",
-   "sector": "V56_100",
+   "sector": "V55_100",
    "centro": [
-    14010.6,
-    25089.6
+    13998.6,
+    25165.6
    ],
    "frente": [
     -0.035,
@@ -1562,8 +1562,8 @@
    "nombre": "Estación Las Bicis · Terminal del Sur",
    "sector": "V49_88",
    "centro": [
-    12457.4,
-    22172.8
+    12471.4,
+    22168.8
    ],
    "frente": [
     -0.178,
@@ -3930,8 +3930,8 @@
    ],
    "ancho": 48,
    "fondo": 32,
-   "base_m": 1532.2,
-   "zocalo_m": 10.5,
+   "base_m": 1530.1,
+   "zocalo_m": 8.5,
    "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
    "dato": "Institución Universitaria Colegio Mayor de Antioquia"
   },

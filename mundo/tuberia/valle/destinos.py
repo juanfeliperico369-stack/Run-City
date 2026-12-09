@@ -30,9 +30,13 @@ estén bien recreados») además, antes que lo de arriba:
   5. la bodega y la fábrica (industria): la que tiene un fabricante, un distribuidor o un mayorista de los datos, y la grande y baja
      de las áreas de actividad económica en transformación del POT (Guayabal, Barrio Colombia, el Naranjal);
   6. la UVA: los edificios del lote de cada Unidad de Vida Articulada (los 13 lotes oficiales y los lugares que se llaman así, a
-     45 m), y un hito «uva» por cada una, en el sitio más despejado de su lote: la plaza con el tanque del acueducto (si los datos
-     no traen el suyo), la fuente interactiva, la cubierta grande y las tuberías que son luminarias (como la UVA de La Imaginación:
-     arqa.com; las de La Esperanza y Los Sueños están sobre los tanques Moscú y Versalles).
+     45 m; uno por nombre: el lote oficial manda, y entre los lugares, el parque), y un hito «uva» por cada una, en el sitio más
+     despejado de su lote: la plaza con la fuente interactiva, la cubierta grande y las tuberías que son luminarias (como la UVA de
+     La Imaginación: arqa.com). Las once de EPM se hicieron sobre sus tanques de agua (La Esperanza sobre el tanque Moscú, Los Sueños
+     sobre el de Versalles, El Encanto se abre alrededor del suyo): el edificio redondo del sitio es el tanque (destino «tanque»), y
+     si no hay ninguno la plaza lleva el suyo. Las del INDER (San Javier, El Paraíso, Sol de Oriente, Sin Fronteras…) no tienen
+     tanque. Las casas de relleno a menos de 30 m de un lugar UVA sin lote oficial se quitan (la plaza); de ese lugar solo se marcan
+     los edificios bajos y medianos sin destino de su centro, y nada si no hubo plaza.
   tienda    cuántas tiendas de barrio tiene (food_and_beverage_store, convenience_store, el estadero): el juego le pone la reja del
             mostrador, la fachada pintada y las mesas y sillas plásticas en el andén.
   gasolinera la cubierta de una bomba de gasolina (un lugar gas_station a menos de 30 m): techo plano, sin cancha debajo.
@@ -40,7 +44,7 @@ estén bien recreados») además, antes que lo de arriba:
 Rehacerlo es idempotente: borra los destino, locales, tienda, gasolinera y los hitos «uva» de antes. Sin --escribir solo mide.
 Uso: python3 -B mundo/tuberia/valle/destinos.py [--escribir] [--oficial CARPETA] [--overture CARPETA] [--solo V58_85,...]
 """
-import argparse, collections, glob, json, math, re, sys, time
+import argparse, collections, glob, json, math, re, sys, time, unicodedata
 from pathlib import Path
 
 import duckdb
@@ -85,7 +89,9 @@ OFICINA = re.compile(r'^(corporate_or_business_office|professional_service|real_
                      r'b2b_office_and_professional_service|telecommunications_service)$')
 FABRICA = re.compile(r'^(manufacturer|supplier_or_distributor|wholesaler|b2b_industrial_and_machine_service|industrial_facility_or_service|printing_service)$')
 TIENDA = re.compile(r'^(food_and_beverage_store|convenience_store|alcoholic_beverage_venue|market)$')
-UVA_SI, UVA_NO = re.compile(r'\buva\b', re.I), re.compile(r'caf[eé]|\bbar\b|latte|curuba|madura|salvaje|deportiva|billares|fruver|graspo|\b(de|la)\s+uva\b', re.I)   # «el Mirador de la Uva» no es una UVA
+UVA_SI, UVA_NO = re.compile(r'\buva\b', re.I), re.compile(r'caf[eé]|\bbar\b|latte|curuba|madura|salvaje|deportiva|billares|fruver|graspo|coliseo|\b(de|la)\s+uva\b', re.I)   # «el Mirador de la Uva» no es una UVA
+VACIAS = {'uva', 'epm', 'parque', 'de', 'del', 'la', 'las', 'los', 'el', 'cultura', 'juegos', 'para', 'ninos', 'unidad', 'vida', 'articulada', 'y'}
+EPM = {'imaginacion', 'libertad', 'armonia', 'esperanza', 'suenos', 'alegria', 'nuevo amanecer', 'cordialidad', 'encanto', 'mirador san cristobal', 'aguas claras'}   # las once sobre tanques de EPM
 QUITAR = ('destino', 'locales', 'tienda', 'gasolinera')
 
 
@@ -100,6 +106,17 @@ def losa(h):
     return Polygon([(cx + ux * a * L - uz * b * W, cz + uz * a * L + ux * b * W) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
 
 
+def clave_uva(nom):
+    """el nombre de una UVA sin tildes ni palabras de relleno: «Parque Uva De La Imaginación» → «imaginacion»"""
+    t = ''.join(c for c in unicodedata.normalize('NFD', nom.lower()) if unicodedata.category(c) != 'Mn')
+    return ' '.join(w for w in re.findall(r'[a-z0-9]+', t) if w not in VACIAS)
+
+
+def redondo(p):
+    """qué tan redondo es un polígono (1 el círculo): 4πA/P²"""
+    return 4 * math.pi * p.area / max(p.length, 1e-9) ** 2
+
+
 def sitios_uva(ofi, todo, uvas_poi, ciudad, clases):
     """las UVA: los lotes oficiales que se llaman así y los lugares de los datos con ese nombre (un círculo de 45 m, si no hay lote a
     menos de 150 m; los de un mismo sitio, una vez). La plaza de cada una va en el punto más despejado del lote (polylabel: el centro
@@ -109,10 +126,11 @@ def sitios_uva(ofi, todo, uvas_poi, ciudad, clases):
     for g, pr in oficial(ofi, 'equipamientos_mde', todo):
         nom = str(pr.get('nombre') or '').strip()
         if re.match(r'uva\b', nom, re.I): sitios.append((nom, g, True))
-    for x, z, nom in uvas_poi:
-        pt = Point(x, z)
-        if any(g.distance(pt) < 150 for _, g, _ in sitios): continue
-        sitios.append((nom, pt.buffer(45), False))
+    claves = {clave_uva(nom) for nom, _, _ in sitios}
+    for x, z, nom, cat in sorted(uvas_poi, key=lambda u: 0 if u[3] in ('park', 'playground') else 1):
+        pt, k = Point(x, z), clave_uva(nom)
+        if k in claves or any(g.distance(pt) < 150 for _, g, _ in sitios): continue
+        claves.add(k); sitios.append((nom, pt.buffer(45), False))
     cache, out = {}, []
     def sector(sid):
         if sid not in cache:
@@ -120,7 +138,8 @@ def sitios_uva(ofi, todo, uvas_poi, ciudad, clases):
             cache[sid] = decodificar(json.loads(f.read_bytes())) if f.exists() else None
         return cache[sid]
     for nom, g, ofic in sitios:
-        x0, z0, x1, z1 = g.bounds; obst, tanque = [], False
+        x0, z0, x1, z1 = g.bounds; obst, tanque, quitar, tanques = [], False, set(), set()
+        epm = clave_uva(nom) in EPM or 'epm' in nom.lower(); centro = g.centroid
         for i in range(int((x0 - 20) // 250), int((x1 + 20) // 250) + 1):
             for j in range(int((z0 - 20) // 250), int((z1 + 20) // 250) + 1):
                 s = sector(f'V{i}_{j}')
@@ -128,8 +147,10 @@ def sitios_uva(ofi, todo, uvas_poi, ciudad, clases):
                 for o in s['objetos']:
                     p = poligono(o)
                     if not p.intersects(g.buffer(20)): continue
+                    if not ofic and o.get('altura_fuente') == 'relleno' and p.centroid.distance(centro) <= 30: quitar.add(o['id']); continue   # la plaza
                     obst.append(p.buffer(2.5))
                     if o['id'].startswith('e') and clases.get(o['id'].split('_')[0]) == 'storage_tank' and p.intersects(g): tanque = True
+                    elif epm and o.get('altura_fuente') != 'relleno' and 150 <= p.area <= 3000 and redondo(p) >= 0.8 and p.intersects(g): tanques.add(o['id']); tanque = True   # el tanque de EPM que vio el satélite
                 for t in s['tramos']:
                     if t.get('red') == 'vial' and len(t['puntos']) > 1 and t.get('nivel', 0) == 0: obst.append(LineString([q[:2] for q in t['puntos']]).buffer(t.get('ancho_m', 6) / 2 + 1))
                 for h in s['hitos']:
@@ -140,8 +161,8 @@ def sitios_uva(ofi, todo, uvas_poi, ciudad, clases):
         plaza = None
         if piezas:
             q = max(piezas, key=lambda q: q.area); c = polylabel(q, tolerance=0.5); r = min(16.0, q.boundary.distance(c))
-            if r >= 5: plaza = {'centro': [round(c.x, 2), round(c.y, 2)], 'radio': round(r, 2), 'tanque': (not tanque) and r >= 9}
-        out.append((nom, g, ofic, plaza))
+            if r >= 5: plaza = {'centro': [round(c.x, 2), round(c.y, 2)], 'radio': round(r, 2), 'tanque': epm and (not tanque) and r >= 9}
+        out.append((nom, g, ofic, plaza, quitar if plaza else set(), tanques))
     return out
 
 
@@ -166,7 +187,7 @@ def main():
         for rx, k in ((TIENDA, 'tienda'), (OFICINA, 'oficina'), (FABRICA, 'fabrica')):
             if rx.search(cat): L.append((x, z, k, None))
         if cat in ('gas_station', 'fueling_station'): L.append((x, z, 'gasolinera', None))
-        if nom and UVA_SI.search(nom) and not UVA_NO.search(nom): uvas_poi.append((x, z, nom.strip()))
+        if nom and UVA_SI.search(nom) and not UVA_NO.search(nom): uvas_poi.append((x, z, nom.strip(), cat))
     porS = collections.defaultdict(list)
     for x, z, k, d in L:
         for i in (int((x - 30) // 250), int((x + 30) // 250)):
@@ -183,7 +204,8 @@ def main():
     arbol_eco, arbol_tr = STRtree(centro_eco), STRtree(transformacion)
     def en(arbol, geoms, p): return any(geoms[k].intersection(p).area >= 0.5 * p.area for k in arbol.query(p, predicate='intersects'))
     uvas = sitios_uva(ofi, todo, uvas_poi, Path(a.ciudad), clases)
-    arbol_u = STRtree([g for _, g, _, _ in uvas]) if uvas else None
+    arbol_u = STRtree([g for _, g, _, _, _, _ in uvas]) if uvas else None
+    quitar_uva = set().union(*(q for _, _, _, _, q, _ in uvas)) if uvas else set(); tanques_uva = set().union(*(t for *_, t in uvas)) if uvas else set()
     print(f'  {len(clases)} edificios con su clase en los datos, {len(uvas)} UVA ({time.time() - t0:.0f} s)'); sys.stdout.flush()
     # los lotes de los equipamientos y los usos del suelo
     lotes = []
@@ -202,21 +224,23 @@ def main():
     arbolL = STRtree([g for _, g, _ in lotes])
     print(f'  {len(L)} lugares y {len(lotes)} lotes ({time.time() - t0:.0f} s)'); sys.stdout.flush()
     cuenta, n_loc, edif_loc, b0, b1 = collections.Counter(), 0, 0, 0, 0
-    n_tienda, n_gas, plazas = 0, 0, 0
+    n_tienda, n_gas, plazas, n_quitadas = 0, 0, 0, 0
     for f in archivos:
         raw = Path(f).read_bytes(); b0 += len(raw)
         s = decodificar(json.loads(raw)); sid = Path(f).stem
+        quedan = [o for o in s['objetos'] if o['id'] not in quitar_uva]   # las casas de relleno de la plaza de una UVA
+        quito = len(quedan) != len(s['objetos']); n_quitadas += len(s['objetos']) - len(quedan); s['objetos'] = quedan
         objs = [o for o in s['objetos'] if not o.get('hito')]
         for o in s['objetos']:
             for k in QUITAR: o.pop(k, None)
         # el hito de cada UVA (su plaza), en el sector de su centro
         antes = len(s['hitos']); s['hitos'] = [h for h in s['hitos'] if h.get('tipo') != 'uva']; cambio = len(s['hitos']) != antes
-        for n, (nom, g, ofic, plaza) in enumerate(uvas):
+        for n, (nom, g, ofic, plaza, _, _) in enumerate(uvas):
             if plaza and f'V{int(plaza["centro"][0] // 250)}_{int(plaza["centro"][1] // 250)}' == sid:
                 s['hitos'].append({'id': f'uva_{n}', 'tipo': 'uva', 'nombre': nom, 'posicion': plaza['centro'], 'centro': plaza['centro'], 'radio': plaza['radio'], 'tanque': plaza['tanque']})
                 cambio = True; plazas += 1
         if not objs:
-            if a.escribir and cambio: _escribir(f, codificar(s))
+            if a.escribir and (cambio or quito): _escribir(f, codificar(s))
             b1 += len(raw); continue
         P = [poligono(o) for o in objs]; arbol = STRtree(P)
         # 0. la clase del edificio en los datos
@@ -272,14 +296,16 @@ def main():
             nof, nfa, alto, area = cuantos['oficina'][i], cuantos['fabrica'][i], o.get('altura_m', 0), P[i].area
             if nof >= 3 or (nof >= 2 and alto >= 12) or (nof >= 1 and alto >= 20 and en(arbol_eco, centro_eco, P[i])): o['destino'] = 'oficina'
             elif o.get('uso') != 'casa' and alto <= 15 and ((nfa >= 1 and area >= 150) or (area >= 600 and en(arbol_tr, transformacion, P[i]))): o['destino'] = 'industria'
-        # 6. los edificios de cada UVA (el tanque y la cubierta de los datos siguen siendo lo que son)
+        # 6. los edificios de cada UVA (el tanque y la cubierta de los datos siguen siendo lo que son; el tanque de EPM que vio el satélite, también)
         if arbol_u is not None:
             for k in arbol_u.query(caja, predicate='intersects'):
-                nom, g, ofic, _ = uvas[k]
+                nom, g, ofic, plaza, _, tanques = uvas[k]
                 for i in arbol.query(g, predicate='intersects'):
+                    if objs[i]['id'] in tanques: objs[i]['destino'] = 'tanque'; continue
+                    if not ofic and not plaza: continue   # un lugar sin sitio: quizá no es la UVA (su tanque sí es tanque)
                     if objs[i].get('destino') in ('tanque', 'cubierta'): continue
                     if ofic: ok = P[i].intersection(g).area >= 0.5 * P[i].area
-                    else: ok = P[i].area >= 150 and P[i].centroid.distance(g.centroid) <= 30   # el círculo de un lugar: solo lo grande del centro
+                    else: ok = not objs[i].get('destino') and 150 <= P[i].area <= 2500 and objs[i].get('altura_m', 0) <= 12 and P[i].centroid.distance(g.centroid) <= 30   # el círculo de un lugar: lo bajo y mediano del centro
                     if ok: objs[i]['destino'] = 'uva'
         for o in objs:
             if o.get('destino'): cuenta[o['destino']] += 1
@@ -290,7 +316,8 @@ def main():
     print(f"{'✓' if a.escribir else '·'} lo que es cada edificio: {sum(cuenta.values())} con destino ({time.time() - t0:.0f} s)")
     print('  ' + '; '.join(f'{d} {n}' for d, n in cuenta.most_common()))
     print(f'  {n_loc} locales en {edif_loc} edificios (antes ninguna fachada sabía si tenía local); {n_tienda} tiendas de barrio; {n_gas} cubiertas de bombas de gasolina')
-    print(f'  {plazas} plazas de UVA: ' + '; '.join(f"{nom} ({p['radio']:.0f} m{', con tanque' if p['tanque'] else ''})" if p else f'{nom} (sin sitio)' for nom, _, _, p in uvas))
+    print(f'  {plazas} plazas de UVA en los sectores (las demás caen fuera de ellos): ' + '; '.join(f"{nom} ({p['radio']:.0f} m{', con tanque' if p['tanque'] else ''}{f', {len(t)} tanque de los datos' if t else ''})" if p else f'{nom} (sin sitio)' for nom, _, _, p, _, t in uvas))
+    print(f'  {n_quitadas} casas de relleno quitadas de las plazas de las UVA')
     print(f'  los sectores pesan {b1 / 1e6:.1f} MB (antes {b0 / 1e6:.1f} MB)')
 
 if __name__ == '__main__':

@@ -27,6 +27,14 @@ más de 25 cm (su peso baja en línea recta hasta el borde de sus triángulos). 
 deja rellenar, es el muro de contención que el juego dibuja (mundo.js), y la placa se pisa a su altura.
 La clase: por el nombre; el tenis también por estar a menos de 150 m de un club o una cancha de tenis de los lugares (Overture),
 con la forma de una cancha de tenis (los clubes la tienen en hileras, como el Country de la loma de Los Balsos).
+(9‑dic, tercer pedido del autor: «que también las UVA, los colegios… estén bien recreados») los lotes de los equipamientos no son
+manzanas de vivienda. El relleno (rellenar.py) había llenado de casas inventadas lo que en los datos no tenía edificio: dentro de los
+lotes oficiales de Medellín (equipamientos_mde) y de los colegios, universidades, hospitales y templos de Overture en los demás
+municipios, eso es el patio, la cancha, el parqueadero o el jardín (3 014 casas en los lotes de los colegios, 1 228 en los de deporte,
+1 023 en las parroquias). Esas casas de relleno (la que tiene su centro en un lote) se quitan, y los edificios reales se quedan. Y el
+colegio, la unidad deportiva o la UVA que no tiene cancha en los datos recibe su placa polideportiva (PLACAS: de 32 × 18 m, o más
+pequeña si no cabe) en el sitio más despejado de su lote (lo más cerca del centro de lo libre, en el rumbo del lote o de sus lados
+largos, lejos de los edificios y de las calzadas), con el patio: 'colegio', 'deporte' o 'uva'. Se nivela como las demás, en su terraza.
 Rehacerlo da lo mismo: la cancha que ya tenía su nivel lo conserva y no se rellena otra vez (el corte ya está hecho). Sin --escribir solo mide. verde.py se corre después: le quita al verde lo que ocupan las canchas.
 Uso: python3 -B mundo/tuberia/valle/canchas.py [--escribir] [--oficial CARPETA] [--overture CARPETA] [--solo V56_105,...]
 """
@@ -35,8 +43,10 @@ from pathlib import Path
 
 import duckdb
 import shapely
-from shapely import wkt as WKT
-from shapely.geometry import LineString, Point, Polygon
+from shapely import affinity, wkt as WKT
+from shapely.geometry import LineString, Point, Polygon, box
+from shapely.ops import polylabel
+from shapely.prepared import prep
 from shapely.strtree import STRtree
 
 AQUI = Path(__file__).resolve().parent
@@ -68,6 +78,108 @@ def clase_de(nombre, area, tenis=False, alargada=False):
     if area < 700: return 'baloncesto'
     if area < 2500: return 'micro'
     return 'futbol'
+
+
+PLACAS = ((32.0, 18.0, 'micro'), (26.0, 14.0, 'micro'), (20.0, 11.0, 'baloncesto'))   # la placa del patio: (largo, ancho, clase)
+LOTE_OVERTURE = ('school', 'kindergarten', 'college', 'university', 'hospital', 'clinic', 'religious')
+
+
+def lotes_equipamiento(ofi, ovt, con):
+    """los lotes de los equipamientos: (geometría, patio, nombre). patio dice si lleva placa ('colegio', 'deporte' o 'uva') o no (None)"""
+    out = []
+    for g, pr in oficial(ofi, 'equipamientos_mde', (0, 0, 60000, 80000)):
+        if not g.is_valid: g = g.buffer(0)
+        if g.is_empty: continue
+        comp, nom = str(pr.get('componente') or ''), str(pr.get('nombre') or '').strip()
+        patio = 'uva' if re.match(r'uva\b', nom, re.I) else 'colegio' if 'Educaci' in comp else 'deporte' if 'Recreaci' in comp else None
+        if patio == 'colegio' and re.search(r'universi|polit[eé]cnico|tecnol[oó]gic|instituci[oó]n universitaria|seminario|sena\b', nom, re.I): patio = None
+        out.append((g, patio, nom))
+    for cls, w in con.execute(f"SELECT class, wkt FROM '{ovt / 'landuse.parquet'}' WHERE class IN {LOTE_OVERTURE}").fetchall():
+        try: g = shapely.transform(WKT.loads(w), lambda c: [list(a_xz(x, y)) for x, y in c])
+        except Exception: continue
+        if not g.is_valid: g = g.buffer(0)
+        if g.is_empty or g.geom_type not in ('Polygon', 'MultiPolygon'): continue
+        out.append((g, 'colegio' if cls in ('school', 'kindergarten') else None, ''))
+    return out
+
+
+def placa_en(libre, lote):
+    """dónde va la placa en lo libre de un lote: la más grande de PLACAS que cabe, en el rumbo del lote o de uno de sus tres lados más
+    largos, con el centro lo más cerca del centro de lo libre (polylabel). Devuelve (largo, ancho, clase, x, z, rumbo) o None"""
+    piezas = sorted((q for q in getattr(libre, 'geoms', [libre]) if q.geom_type == 'Polygon' and q.area >= 200), key=lambda q: -q.area)
+    if not piezas: return None
+    R = rectangulo(lote); rumbos = [R[3], R[3] + math.pi / 2] if R else [0.0, math.pi / 2]
+    ext = list(max(getattr(lote, 'geoms', [lote]), key=lambda g: g.area).exterior.coords)
+    rumbos += [math.atan2(q[1] - p[1], q[0] - p[0]) for _, p, q in sorted(((math.dist(p, q), p, q) for p, q in zip(ext, ext[1:])), reverse=True)[:3]]
+    unicos = []
+    for r in rumbos:
+        r = r % math.pi
+        if all(abs(math.sin(r - u)) > 0.03 for u in unicos): unicos.append(r)
+    for largo, ancho, clase in PLACAS:
+        for q in piezas:
+            if q.area < largo * ancho: continue
+            c0 = polylabel(q, 1.0); mejor = None
+            for rb in unicos:
+                qr = affinity.rotate(q, -rb, origin=(c0.x, c0.y), use_radians=True); nucleo = qr.buffer(-ancho / 2 + 0.01)
+                if nucleo.is_empty: continue
+                pq, pn = prep(qr), prep(nucleo); x0, z0, x1, z1 = nucleo.bounds; paso = max(1.0, math.sqrt(nucleo.area) / 40)
+                for i in range(int((x1 - x0) / paso) + 1):
+                    for j in range(int((z1 - z0) / paso) + 1):
+                        x, z = x0 + i * paso, z0 + j * paso; d = (x - c0.x) ** 2 + (z - c0.y) ** 2
+                        if (mejor and d >= mejor[0]) or not pn.contains(Point(x, z)): continue
+                        if pq.contains(box(x - largo / 2, z - ancho / 2, x + largo / 2, z + ancho / 2)):
+                            cs, sn = math.cos(rb), math.sin(rb)
+                            mejor = (d, c0.x + (x - c0.x) * cs - (z - c0.y) * sn, c0.y + (x - c0.x) * sn + (z - c0.y) * cs, rb)
+            if mejor: return largo, ancho, clase, mejor[1], mejor[2], math.atan2(math.sin(mejor[3]), math.cos(mejor[3]))
+    return None
+
+
+def patios(lotes, canchas, juegos, archivos):
+    """la placa de cada colegio, unidad deportiva o UVA sin cancha en los datos (ver arriba). Lo libre de su lote: sin los edificios
+    reales (a 2 m) ni las casas de relleno que se quedan (las de fuera de los lotes, a 1 m), las calzadas (a 1 m de su orilla), las
+    canchas de los datos y las ya puestas (a 2 m) y los juegos (a 6 m), y a 1,5 m de su lindero. Devuelve {sector: [(clase, '', R, patio)]}"""
+    t0 = time.time(); arbol_l = STRtree([g for g, _, _ in lotes])
+    en_lote = lambda p: any(lotes[k][0].contains(p) for k in arbol_l.query(p, predicate='intersects'))
+    rect = lambda c, L, W, r: Polygon([(c[0] + math.cos(r) * a * L / 2 - math.sin(r) * b * W / 2, c[1] + math.sin(r) * a * L / 2 + math.cos(r) * b * W / 2) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+    datos = [R[4] for L in canchas.values() for _, _, R in L]; arbol_d = STRtree(datos) if datos else None
+    cache = {}
+    def obstaculos(sid):
+        if sid not in cache:
+            f = archivos.get(sid); obs = []
+            if f:
+                s = decodificar(json.loads(Path(f).read_bytes()))
+                for o in s['objetos']:
+                    if len(o.get('huella') or []) < 3: continue
+                    p = Polygon(o['huella']); p = p if p.is_valid else p.buffer(0)
+                    if o.get('altura_fuente') == 'relleno':
+                        if not en_lote(p.centroid): obs.append(p.buffer(1.0))
+                    else: obs.append(p.buffer(2.0))
+                for t in s['tramos']:
+                    if t.get('nivel', 0) != 1 and len(t['puntos']) > 1: obs.append(LineString([q[:2] for q in t['puntos']]).buffer(t.get('ancho_m', 6) / 2 + 1.0))
+            cache[sid] = obs
+        return cache[sid]
+    out, puestas, n_lotes, sin_sitio = collections.defaultdict(list), [], 0, 0
+    for g, patio, nom in lotes:
+        if not patio or not 700 <= g.area <= 200000: continue
+        c = g.representative_point()
+        if f'V{int(c.x // 250)}_{int(c.y // 250)}' not in archivos: continue   # fuera de los sectores del valle
+        if arbol_d is not None and len(arbol_d.query(g.buffer(5), predicate='intersects')): continue   # ya tiene cancha en los datos
+        if any(p.intersects(g.buffer(5)) for p in puestas): continue   # o ya recibió una (el lote de Overture sobre el oficial)
+        n_lotes += 1; x0, z0, x1, z1 = g.bounds; obs = []
+        for i in range(int(x0 // 250), int(x1 // 250) + 1):
+            for j in range(int(z0 // 250), int(z1 // 250) + 1): obs += [q for q in obstaculos(f'V{i}_{j}') if q.intersects(g)]
+        obs += [p.buffer(2.0) for p in puestas if p.intersects(g.buffer(20))]
+        for x, z, _ in (j3 for L in juegos.values() for j3 in L if x0 - 10 <= j3[0] <= x1 + 10 and z0 - 10 <= j3[1] <= z1 + 10): obs.append(Point(x, z).buffer(6))
+        dentro = g.buffer(-1.5)
+        if dentro.is_empty: sin_sitio += 1; continue
+        libre = dentro.difference(shapely.union_all(obs)) if obs else dentro
+        r = placa_en(libre, g)
+        if not r: sin_sitio += 1; continue
+        largo, ancho, clase, x, z, rb = r; poly = rect((x, z), largo, ancho, rb); puestas.append(poly)
+        out[f'V{int(x // 250)}_{int(z // 250)}'].append((clase, '', ((x, z), largo, ancho, rb, poly), patio))
+        if len(cache) > 400: cache.clear()
+    print(f'  las placas de los patios: {len(puestas)} de {n_lotes} lotes sin cancha en los datos ({sin_sitio} sin sitio) ({time.time() - t0:.0f} s)'); sys.stdout.flush()
+    return out
 
 
 def main():
@@ -120,19 +232,30 @@ def main():
         if g.area < 2500:
             c = g.representative_point(); juegos[sector(c.x, c.y)].append((c.x, c.y, rectangulo(g)))
     print(f'  {sum(map(len, canchas.values()))} canchas y {sum(map(len, juegos.values()))} juegos en los datos ({time.time() - t0:.0f} s)'); sys.stdout.flush()
+    # (9‑dic, tercer pedido) los lotes de los equipamientos: sin las casas de relleno, y la placa del patio del que no tiene cancha
+    lotes = lotes_equipamiento(ofi, ovt, con); arbol_l = STRtree([g for g, _, _ in lotes])
+    en_lote = lambda p: any(lotes[k][0].contains(p) for k in arbol_l.query(p, predicate='intersects'))
+    for sid, L in patios(lotes, canchas, juegos, archivos).items(): canchas[sid] += L
     n_c, n_j, quitadas, por_clase, todas, previo = 0, 0, 0, collections.Counter(), [], {}
+    n_lote, n_patio = 0, collections.Counter()
     for sid, f in archivos.items():
         s = decodificar(json.loads(Path(f).read_bytes()))
         antes = len(s['hitos']); previo.update({h['id']: h['nivel'] for h in s['hitos'] if h.get('tipo') == 'cancha' and 'nivel' in h})
         s['hitos'] = [h for h in s['hitos'] if h.get('tipo') not in ('cancha', 'juegos')]
         cambio = len(s['hitos']) != antes
+        # las casas de relleno de los lotes de los equipamientos (su centro en el lote): el patio, la cancha o el jardín
+        def de_lote(o):
+            if o.get('altura_fuente') != 'relleno' or len(o.get('huella') or []) < 3: return False
+            p = Polygon(o['huella']); return en_lote((p if p.is_valid else p.buffer(0)).centroid)
+        quedan = [o for o in s['objetos'] if not de_lote(o)]
+        if len(quedan) != len(s['objetos']): n_lote += len(s['objetos']) - len(quedan); s['objetos'] = quedan; cambio = True
         C, J = canchas.get(sid, []), juegos.get(sid, [])
         if C or J:
             vias = [LineString([(q[0], q[1]) for q in t['puntos']]).buffer(t.get('ancho_m', 6) / 2) for t in s['tramos'] if t.get('red') == 'vial' and t.get('nivel') != 1 and len(t['puntos']) > 1]
             av = STRtree(vias) if vias else None
             P = [Polygon(o['huella']) for o in s['objetos']]; P = [p if p.is_valid else p.buffer(0) for p in P]; ao = STRtree(P) if P else None
             fuera = set()
-            for k, (clase, nom, (c, largo, ancho, rumbo, rect)) in enumerate(C):
+            for k, (clase, nom, (c, largo, ancho, rumbo, rect), *patio) in enumerate(C):
                 if av is not None and sum(vias[i].intersection(rect).area for i in av.query(rect, predicate='intersects')) > 0.1 * rect.area: descarte['sobre una calzada'] += 1; continue
                 if ao is not None and sum(P[i].intersection(rect).area for i in ao.query(rect, predicate='intersects') if s['objetos'][i].get('altura_fuente') != 'relleno') > 0.5 * rect.area: descarte['bajo techo'] += 1; continue
                 if ao is not None:
@@ -141,6 +264,7 @@ def main():
                 h = {'id': f'cancha_{sid}_{k}', 'tipo': 'cancha', 'clase': clase, 'centro': [round(c[0], 2), round(c[1], 2)], 'largo': round(largo, 2), 'ancho': round(ancho, 2),
                      'rumbo': round(rumbo, 4), 'posicion': [round(c[0], 1), round(c[1], 1)]}
                 if nom: h['nombre'] = nom
+                if patio: h['patio'] = patio[0]; n_patio[patio[0]] += 1
                 s['hitos'].append(h); n_c += 1; por_clase[clase] += 1; cambio = True; todas.append((sid, h))
             for k, (x, z, R) in enumerate(J):
                 pt = Point(x, z)
@@ -155,6 +279,7 @@ def main():
         if a.escribir and cambio: _escribir(f, codificar(s))
     print(f"{'✓' if a.escribir else '·'} las canchas: {n_c} ({', '.join(f'{k} {v}' for k, v in por_clase.most_common())}) y {n_j} juegos infantiles ({time.time() - t0:.0f} s)")
     print('  descartadas: ' + ', '.join(f'{k} {v}' for k, v in descarte.most_common()) + f'; {quitadas} casas de relleno que estaban encima, quitadas')
+    print(f"  {n_lote} casas de relleno quitadas de los lotes de los equipamientos; placas de patio: " + ', '.join(f'{k} {v}' for k, v in n_patio.most_common()))
     nivelar(todas, archivos, a.escribir, previo)
 
 

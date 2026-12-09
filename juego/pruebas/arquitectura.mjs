@@ -12,7 +12,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { armarEdificio } from '../../comun/modelos/arquitectura.js';
+import { armarEdificio, techoLamina } from '../../comun/modelos/arquitectura.js';
 
 const dir = fileURLToPath(new URL('../../mundo/orbe/ciudad/', import.meta.url));
 const sectores = fs.readdirSync(dir).filter(f => /^[A-F]\d\.json$/.test(f)).map(f => JSON.parse(fs.readFileSync(dir + f, 'utf8')));
@@ -64,3 +64,63 @@ for (const s of sectores) for (const o of s.objetos) {
 assert.ok(n >= 2200, 'se armaron ' + n + ' edificios');
 assert.ok(conPuerta / altos > 0.97, `detalles de fachada (cornisa, vanos y remate) en ${conPuerta} de ${altos} edificios altos`);
 console.log(`✓ arquitectura: ${n} edificios (${casas} casas con tejado, ${bodegas} bodegas), ${andenes} con su andén y sardinel, ninguna ventana en la planta baja, ninguno flota (${flotaba} se habrían visto flotando en las lomas), ${Math.round(tri / n)} triángulos de volumen y ${Math.round(triD / n)} de detalle por edificio`);
+
+/* (9‑dic) lo que es cada edificio (destinos.py; pedido del autor del 9‑dic: «que también las UVA, los colegios, los lugares de trabajo,
+   las tiendas y los centros comerciales estén bien recreados»), uno de cada uno sobre una ladera del 15 %: todos con números finitos y
+   ninguna cara al revés; la placa cubierta con su piso a nivel, que se pisa, y lo de abajo sin dueño (no se oculta al entrar bajo el
+   techo); la bomba con sus islas; el tanque redondo; las bodegas de lámina sin ventanas y con su techo pisable; la oficina con el
+   vidrio que brilla de noche; el centro comercial con sus claraboyas por encima de la azotea; la casa con su tienda */
+{
+  const suelo = (x, z) => 1500 + 0.15 * x, rect = (x0, z0, l, w) => [[x0, z0], [x0 + l, z0], [x0 + l, z0 + w], [x0, z0 + w]];
+  const circulo = (x, z, r) => Array.from({ length: 20 }, (_, i) => [x + r * Math.cos(i / 20 * 2 * Math.PI), z + r * Math.sin(i / 20 * 2 * Math.PI)]);
+  const caso = (id, huella, altura, extra = {}) => ({ id, huella, base_m: Math.max(...huella.map(p => suelo(p[0], p[1]))), altura_m: altura, ...extra });
+  const casos = [
+    caso('tienda', rect(0, 0, 8, 10), 6, { uso: 'casa', tienda: 1, altura_fuente: 'relleno' }),
+    caso('oficina', rect(0, 0, 30, 20), 60, { destino: 'oficina' }),
+    caso('centro_comercial', rect(0, 0, 120, 80), 18, { destino: 'centro_comercial', locales: 40 }),
+    caso('colegio', rect(0, 0, 60, 14), 9, { destino: 'colegio' }),
+    caso('uva', rect(0, 0, 30, 20), 8, { destino: 'uva' }),
+    caso('parqueadero', rect(0, 0, 40, 30), 15, { destino: 'parqueadero' }),
+    caso('tanque', circulo(20, 20, 9), 8, { destino: 'tanque' }),
+    caso('invernadero', rect(0, 0, 60, 20), 4, { destino: 'invernadero' }),
+    caso('bodega_aguas', rect(0, 0, 30, 16), 8, { uso: 'bodega', destino: 'industria' }),
+    caso('bodega_sierra', rect(0, 0, 80, 40), 10, { uso: 'bodega', destino: 'industria' }),
+    caso('placa_cubierta', rect(0, 0, 32, 20), 8, { destino: 'cubierta' }),
+    caso('bomba', rect(0, 0, 24, 12), 6, { destino: 'cubierta', gasolinera: true }),
+    caso('cubierta_pequena', rect(0, 0, 8, 6), 4, { destino: 'cubierta' })
+  ];
+  const visto = {};
+  for (const o of casos) {
+    const B = { pos: [], nor: [], col: [], uv: [], liso: [] }, D = { pos: [], nor: [], col: [], uv: [], liso: [] };
+    armarEdificio(B, o, { tinte: [0.6, 0.65, 0.7], techo: [0.5, 0.5, 0.5], Zs: z => -z, azar: azar(o.id.length * 7919 + 13), suelo, anden: [0.82, 0.8, 0.74] }, D);
+    for (const A of [B, D]) {
+      assert.ok(A.pos.every(Number.isFinite) && A.nor.every(Number.isFinite) && A.liso.every(Number.isFinite), o.id + ': números no finitos');
+      assert.equal(A.pos.length / 3, A.liso.length / 2, o.id + ': un aLiso por vértice');
+      for (let i = 0; i < A.pos.length; i += 9) {
+        const q = A.pos, ux = q[i + 3] - q[i], uy = q[i + 4] - q[i + 1], uz = q[i + 5] - q[i + 2], vx = q[i + 6] - q[i], vy = q[i + 7] - q[i + 1], vz = q[i + 8] - q[i + 2];
+        assert.ok((uy * vz - uz * vy) * A.nor[i] + (uz * vx - ux * vz) * A.nor[i + 1] + (ux * vy - uy * vx) * A.nor[i + 2] >= -1e-9, o.id + ': una cara al revés');
+      }
+    }
+    let yMax = -Infinity; for (let i = 1; i < B.pos.length; i += 3) yMax = Math.max(yMax, B.pos[i]);
+    const brillo = k => { let n = 0; for (let i = 1; i < B.liso.length; i += 2) if (Math.abs(B.liso[i] - k) < 1e-6) n++; return n; };
+    visto[o.id] = { B: B.pos.length / 9, D: D.pos.length / 9 };
+    if (o.destino === 'cubierta') {
+      let piso = -Infinity; for (const [x, z] of o.huella) piso = Math.max(piso, suelo(x, z));
+      assert.ok(Number.isFinite(o._piso) && o._piso >= piso && o._piso < piso + 0.5 && o._rect, o.id + ': la placa a su nivel, sobre lo más alto del terreno');
+      assert.ok(o._techoPisable > o._piso + 4.5, o.id + ': el techo que se pisa, por encima de la placa');
+      assert.ok(o._libreB > 0 && o._libreB < B.pos.length / 3, o.id + ': la placa sin dueño y el techo con el suyo');
+      if (o.id !== 'cubierta_pequena') assert.ok(o._libreD > 0, o.id + ': las líneas o las islas, en la placa');
+    }
+    if (o.id === 'tanque') assert.ok(o._techoPisable >= o.base_m + 4 && o._techoPisable <= o.base_m + 14, 'el tanque, de 4 a 14 m');
+    if (o.uso === 'bodega') {
+      const L = techoLamina(o); assert.equal(L && L.tipo, o.id === 'bodega_sierra' ? 'sierra' : 'aguas', o.id + ': su techo de lámina');
+      assert.ok(B.liso.every((v, i) => i % 2 || v === 1), o.id + ': sin ventanas'); assert.ok(o._techoPisable > o.base_m + o.altura_m, o.id + ': el techo de lámina se pisa');
+      assert.ok(yMax > o.base_m + o.altura_m + 1, o.id + ': la lámina sube sobre los muros');
+    }
+    if (o.id === 'oficina') assert.ok(brillo(0.35) > 100, 'la oficina: el vidrio que deja ver las luces de noche');
+    if (o.id === 'centro_comercial') assert.ok(yMax > o.base_m + o.altura_m + 0.8, 'el centro comercial: el atrio y las claraboyas sobre la azotea');
+    if (o.id === 'invernadero') assert.ok(brillo(0.12) > 10, 'el invernadero: el plástico que apenas brilla de noche');
+    if (o.id === 'tienda') assert.ok(D.pos.length / 9 > 40 && o._puerta && o._puerta.ancho === 2.2, 'la casa con su tienda abierta a la calle');
+  }
+  console.log('✓ los destinos: ' + Object.entries(visto).map(([k, v]) => `${k} ${v.B}+${v.D}`).join(', ') + ' triángulos (volumen + detalle)');
+}

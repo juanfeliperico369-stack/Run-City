@@ -2,6 +2,52 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 9-dic-2026 · Run City 0.34.0 «De barrio» · Claude central: las UVA, los colegios, el trabajo, las tiendas y los centros comerciales como son (tercer pedido del autor del 9‑dic)
+- **El pedido del autor:** «quiero que también las UVA, los colegios, los lugares de trabajo, las tiendas y los centros comerciales estén bien recreados».
+- **Cómo son** (lo que se buscó antes de dibujar):
+  - las UVA de EPM se hicieron sobre los tanques de agua de los barrios: La Esperanza, sobre el tanque de Moscú; Los Sueños, sobre el de Versalles; El Encanto, alrededor del suyo;
+  - su plaza tiene la fuente interactiva, la cubierta grande (la «sábana»), las tuberías que hacen de luminarias y la banca larga;
+  - las del INDER no tienen tanque: San Javier, El Paraíso, Sol de Oriente, Sin Fronteras…;
+  - Santafé tiene su techo de vidrio sobre la plazoleta, y Oviedo, sus 320 locales.
+- **Los datos** (la tubería, en su orden: `canchas.py`, `verde.py` y `destinos.py`):
+  - los lotes de los colegios, las unidades deportivas, las parroquias y las UVA (de las capas oficiales y de Overture) quedan sin las casas que el relleno había inventado: 10 360 menos;
+  - 265 de los 533 lotes de colegio, unidad deportiva o UVA reciben su placa en el patio, cada una en su terraza (239 colegios, 18 unidades deportivas y 8 UVA). Los otros 268 no tienen espacio libre;
+  - 20 959 edificios saben lo que son. Los nuevos destinos: 1 368 oficinas, 557 cubiertas (78 de ellas, bombas de gasolina), 45 edificios de UVA, 35 tanques, 32 parqueaderos y 22 invernaderos. También hay 49 851 locales y 3 020 tiendas de barrio;
+  - las UVA: 15 plazas en los sectores, con su centro en el punto más despejado del lote. Las de EPM sin tanque en los datos llevan el suyo; las que tienen tanque redondo en los datos lo usan;
+  - quedan fuera de los sectores San Javier, El Paraíso, el Mirador de San Cristóbal y El Encanto, y Los Sueños no tiene sitio.
+- **El dibujo** (`comun/modelos/arquitectura.js`, cada destino con su estilo):
+  - la oficina: la fachada de vidrio por pisos, con el antepecho opaco de cada losa y el vidrio que de noche deja ver las luces; de cerca, los parales cada 1,5 m; abajo, el vestíbulo de vidrio y la marquesina;
+  - el centro comercial: la caja de paneles con sus juntas, el atrio de vidrio de la entrada, que sube sobre la azotea, las vitrinas sin toldo y la marquesina; arriba, las claraboyas (en cruz en los grandes) y las máquinas del aire;
+  - el colegio: los corredores abiertos de cada piso, con el antepecho del color del colegio y sus columnas, y el zócalo de su color;
+  - la UVA, con su celosía de colores; el parqueadero, con los pisos abiertos y su antepecho;
+  - el tanque: el cilindro con su cubierta, las juntas de los anillos, la baranda y la escalera de gato;
+  - la bodega de lámina (la industria): a dos aguas, con alero y costillas; la grande, en diente de sierra con su vidrio, como las textileras;
+  - la cubierta: la placa a su nivel, con su muro en la ladera, y las columnas;
+    - la placa cubierta de los barrios lleva el techo en arco de lámina, el piso azul con sus líneas y los arcos de microfútbol;
+    - la bomba de gasolina, la losa blanca con su franja de color (sin marca), las islas y los surtidores;
+    - se entra por debajo: se pisa la placa y también el techo, y al entrar se oculta el techo pero no la placa;
+  - el invernadero, de plástico claro y con su bóveda;
+  - la tienda de barrio: el primer piso pintado, la cortina enrollada, el aviso sin letras, el mostrador con su reja, las canastas y la mesa plástica con sus dos sillas en el andén. Va siempre en la mitad del lado mayor;
+  - el techo que se pisa es el que se dibuja (`_techoPisable`).
+- **La plaza de cada UVA** (`juego/src/mundo.js`: `uvaPlan` y `_plazaUva`):
+  - el piso claro con su anillo de color, la fuente de chorros que salen del piso, la sábana sobre sus columnas, las tuberías pintadas con su codo y su lámpara, y la banca que serpentea;
+  - en las de EPM, el tanque en la mitad, con su franja de color, su escalera y la baranda; arriba es un mirador, y el techo y cada escalón se pisan;
+  - la vegetación no cae en la plaza.
+- **En el valle denso**, los edificios pequeños con tienda o locales y los que no son de pisos (la cubierta, el tanque y el invernadero) llevan su detalle, también cuando el sector se arma de lejos y el jugador llega (`detalleDe`).
+- **Las tipologías** (`tipologias-medellin.json`): seis destinos nuevos con su paleta (oficina, UVA, cubierta, tanque, parqueadero e invernadero).
+- **Se probó:**
+  - `node --check` y la prueba de la arquitectura (`juego/pruebas/arquitectura.mjs`): un edificio de cada una de las 13 clases sobre una ladera del 15 %, sin caras al revés, con lo propio de cada uno;
+  - las dos baterías sin navegador, la de la raíz y la del juego, en verde;
+  - `validar.py`: los 564 727 edificios apoyados en el suelo (10 373 casas inventadas menos);
+  - al día: los hitos, los cables, las rutas de los buses, los semáforos y la bajada de Las Palmas, que se rehízo (el relieve de las terrazas la movía hasta 1,6 m);
+  - fotos en Chromium: la UVA de la Imaginación y La Libertad, un colegio con su placa, las torres de El Poblado, Santafé, las bodegas en diente de sierra, una tienda de cerca, una placa cubierta y una bomba.
+- **Falta:**
+  - las UVA que caen fuera de los sectores;
+  - los colegios cuyo edificio no está en los datos (solo queda su placa);
+  - las quebradas, las canteras, las fachadas de los templos y el suelo del bosque;
+  - la prueba completa de las vías empinadas y las del navegador;
+  - § 3.3 a § 3.8 y § 4.
+
 ## 9-dic-2026 · Run City 0.33.0 «Como es» · Claude central: lo genérico del valle (pedido del autor del 9‑dic) y la física de las vías empinadas
 - **El pedido del autor (9‑dic):** «hay lugares demasiado genéricos, sin un diseño acorde a lo que son; muchos lugares que sí tienen bastantes árboles no los tienen, y muchas cosas más: busca qué otros casos parecidos existen».
 - **El escaneo de lo genérico** (`mundo/tuberia/valle/escanear_generico.py` → `mundo/valle/fidelidad/escaneo-generico.json`) compara seis cosas con los datos abiertos (las capas oficiales de Medellín, que baja `fuentes_vida.py`, y Overture):

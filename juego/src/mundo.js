@@ -274,11 +274,25 @@ const CANCHA_PISO = {
   tenis: k => (k % 4 ? { color: '#b85a36' } : { color: '#3d7a5a', borde: '#4a6f8f' })
 };
 /* las canchas y los juegos de un sector, con su marco (centro, ejes y medias medidas), para saber si un punto cae en ellas */
-const canchasDe = s => { if (!s._canchas) { s._canchas = []; for (const h of s.hitos || []) { if (h.tipo === 'cancha' && h.centro) s._canchas.push({ h, c: h.centro, u: [Math.cos(h.rumbo), Math.sin(h.rumbo)], L: h.largo / 2 + 1.5, W: h.ancho / 2 + 1.5 }); else if (h.tipo === 'juegos' && h.posicion) s._canchas.push({ h, c: h.posicion, u: [Math.cos(h.rumbo || 0), Math.sin(h.rumbo || 0)], L: 6.5, W: 3.5 }); } } return s._canchas; };
+const canchasDe = s => { if (!s._canchas) { s._canchas = []; for (const h of s.hitos || []) { if (h.tipo === 'cancha' && h.centro) s._canchas.push({ h, c: h.centro, u: [Math.cos(h.rumbo), Math.sin(h.rumbo)], L: h.largo / 2 + 1.5, W: h.ancho / 2 + 1.5 }); else if (h.tipo === 'juegos' && h.posicion) s._canchas.push({ h, c: h.posicion, u: [Math.cos(h.rumbo || 0), Math.sin(h.rumbo || 0)], L: 6.5, W: 3.5 }); else if (h.tipo === 'uva' && h.centro && h.radio) s._canchas.push({ h, c: h.centro, u: [1, 0], L: h.radio + 1, W: h.radio + 1 }); } } return s._canchas; };   /* (9‑dic) y la plaza de cada UVA (destinos.py) */
 const canchaEn = (s, x, zs) => { for (const k of canchasDe(s)) { const dx = x - k.c[0], dz = zs - k.c[1], a = dx * k.u[0] + dz * k.u[1], b = -dx * k.u[1] + dz * k.u[0]; if (Math.abs(a) <= k.L && Math.abs(b) <= k.W) return k; } return null; };
 /* los verdes de un sector con su caja (para buscarlos rápido) */
 const verdesDe = s => { if (!s._verdes) { s._verdes = []; for (const h of s.hitos || []) if (h.tipo === 'verde' && h.poligono && h.poligono.length > 2) { let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity; for (const p of h.poligono) { x0 = Math.min(x0, p[0]); z0 = Math.min(z0, p[1]); x1 = Math.max(x1, p[0]); z1 = Math.max(z1, p[1]); } s._verdes.push({ h, pol: h.poligono, caja: [x0, z0, x1, z1], V: VERDE[h.clase] || VERDE.zona_verde }); } } return s._verdes; };
 const verdeEn = (s, x, zs) => { for (const v of verdesDe(s)) if (x >= v.caja[0] && x <= v.caja[2] && zs >= v.caja[1] && zs <= v.caja[3] && dentroXZ(x, zs, v.pol)) return v; return null; };
+/* (9‑dic) la plaza de una UVA (destinos.py: su centro, su radio de hasta 16 m y si lleva tanque). Las de EPM se hicieron sobre los
+   tanques de agua de los barrios (la Imaginación, La Libertad, La Armonía): el tanque en la mitad, 4,2 m sobre lo más alto de su
+   borde, con la escalera hasta arriba, que es un mirador; alrededor, la plaza. Lo que se pisa (el techo del tanque y cada escalón,
+   al armar el sector) y lo que se dibuja (el decorado) salen de aquí, con la misma altura del terreno */
+const uvaPlan = (h, alt) => {
+  const r = h.radio, cx = h.centro[0], cz = h.centro[1], g = (hash(h.id) % 360) / 180 * Math.PI;
+  if (!h.tanque) return { r, cx, cz, g, tanque: null, escalones: [] };
+  const rt = Math.min(7, r * 0.42), ux = Math.cos(g), uz = Math.sin(g), vx = -uz, vz = ux, pt = (d, w) => [cx + ux * d + vx * w, cz + uz * d + vz * w];
+  let yB = alt(cx, cz), abajo = yB;
+  for (let i = 0; i < 12; i++) { const a = i / 12 * 2 * Math.PI, y = alt(cx + Math.cos(a) * rt, cz + Math.sin(a) * rt); yB = Math.max(yB, y); abajo = Math.min(abajo, y); }
+  const yT = yB + 4.2, pie = pt(rt + 4.4, 0), yF = Math.min(yT - 1.2, alt(pie[0], pie[1])), n = Math.min(24, Math.max(12, Math.ceil((yT - yF) / 0.3))), paso = 0.36, ancho = 1.6, escalones = [];
+  for (let k = 0; k < n; k++) { const d0 = rt + (n - k) * paso, d1 = rt + (n - k - 1) * paso - (k === n - 1 ? 0.4 : 0); escalones.push({ huella: [pt(d1, -ancho / 2), pt(d0, -ancho / 2), pt(d0, ancho / 2), pt(d1, ancho / 2)], piso: yF + (k + 1) * (yT - yF) / n }); }
+  return { r, cx, cz, g, tanque: { rt, yT, abajo: Math.min(abajo, yF), yF, n, paso, ancho, ux, uz, vx, vz }, escalones };
+};
 const ANCHO_SECTOR = 500;
 const areaHuella = h => { let a = 0; for (let i = 0; i < h.length; i++) { const p = h[i], q = h[(i + 1) % h.length]; a += p[0] * q[1] - q[0] * p[1]; } return a / 2; };
 const DESCARTE = () => ({ pos: [], nor: [], col: [], uv: [], liso: [] });   // los detalles que no se dibujan
@@ -289,6 +303,11 @@ const nuevoBufer = () => ({ pos: [], nor: [], col: [], uv: [], liso: [] });
    geometría (userData.dueños: id → [[v0, v1]…]) y al atributo aTapa (0 sin dueño, 0,5 visible, 1 oculto: ver conCorte y tapar) */
 const TAPA_VE = 128, TAPA_OCULTO = 255;
 function marcarDueño(A, id, v0) { if (A === NADA || !id) return; const v1 = A.pos.length / 3; if (v1 > v0) (A.dueños || (A.dueños = [])).push([v0, v1, id]); }
+/* (9‑dic) lo que la arquitectura deja sin dueño al principio (la placa de la cubierta y lo que va en ella): no se oculta cuando el
+   jugador entra bajo el techo. Y qué edificios llevan detalle en el valle denso: los de 400 m² o más; de los pequeños, los que tienen
+   locales o tienda (solo su planta baja) y los que no son de pisos (la cubierta, el tanque, el invernadero) */
+const desde = (v, v0) => (Number.isFinite(v) && v > v0 ? v : v0);
+const detalleDe = (o, ligero) => { const soloLocales = ligero && !!(o.locales || o.tienda || o.destino === 'centro_comercial'); return { soloLocales, conD: !ligero || soloLocales || o.destino === 'cubierta' || o.destino === 'tanque' || o.destino === 'invernadero' }; };
 /* la geometría de un búfer de arquitectura (comun/modelos/arquitectura.js): posición, normal, color, uv, aLiso y aTapa */
 function geometriaArq(A) {
   const geo = new THREE.BufferGeometry();
@@ -806,7 +825,7 @@ export class MundoOrbe {
     if (this.interior && this.interior.cerca(x, zs)) return this.interior.encerrar(x, zs, r);   // (8‑dic) adentro, solo cuentan sus paredes y sus muebles
     let px = x, pz = zs;
     for (const o of this._cerca(this.rejObs, x, zs, r + 2)) {
-      if (y > (o.techo ?? o.base + o.alto) - 0.3) continue;
+      if (o.abierto || y > (o.techo ?? o.base + o.alto) - 0.3) continue;   // (9‑dic) bajo la cubierta se entra
       const pol = o.huella; let dentroP = dentro([px, pz], pol), mejor = null;
       for (let i = 0; i < pol.length; i++) { const a = pol[i], b = pol[(i + 1) % pol.length], { d, t } = distSeg([px, pz], a, b); if (!mejor || d < mejor.d) mejor = { d, a, b, t }; }
       if (!dentroP && mejor.d >= r) continue;
@@ -1176,11 +1195,11 @@ export class MundoOrbe {
     for (const o of s.objetos) {
       if (performance.now() - tPaso > 6) { yield; tPaso = performance.now(); }
       if (!dibuja(o)) continue;
-      const ligero = this.denso && Math.abs(areaHuella(o.huella)) < 400;
+      const ligero = this.denso && Math.abs(areaHuella(o.huella)) < 400, { soloLocales, conD } = detalleDe(o, ligero);
       let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity; for (const p of o.huella) { x0 = Math.min(x0, p[0]); z0 = Math.min(z0, p[1]); x1 = Math.max(x1, p[0]); z1 = Math.max(z1, p[1]); }
-      const Dq = ligero ? NADA : Ds[cuadrante((x0 + x1) / 2, (z0 + z1) / 2)], b0 = B === NADA ? 0 : B.pos.length / 3, d0 = Dq === NADA ? 0 : Dq.pos.length / 3;
-      armarEdificio(B, o, { ...this._opcionesEdificio(o), ciegas: ciegas.get(o.id) }, Dq);
-      marcarDueño(B, o.id, b0); marcarDueño(Dq, o.id, d0);
+      const Dq = !conD ? NADA : Ds[cuadrante((x0 + x1) / 2, (z0 + z1) / 2)], b0 = B === NADA ? 0 : B.pos.length / 3, d0 = Dq === NADA ? 0 : Dq.pos.length / 3;
+      armarEdificio(B, o, { ...this._opcionesEdificio(o), ciegas: ciegas.get(o.id), soloLocales }, Dq);
+      marcarDueño(B, o.id, desde(o._libreB, b0)); marcarDueño(Dq, o.id, desde(o._libreD, d0));
     }
     yield;
     if (this.sectores.get(id) !== g) return;   // el sector se soltó mientras tanto
@@ -1339,8 +1358,17 @@ export class MundoOrbe {
     if (performance.now() - tPaso > 6) { this._sectorConstruyendo = null; yield; tPaso = performance.now(); this._sectorConstruyendo = id; }
     /* (9‑dic) la placa de cada cancha (canchas.py: cada una en su terraza) se pisa a su nivel, como el piso de una pieza: desde arriba
        o subiendo hasta SUBE_PIEZA m; su muro de contención es una pared para quien va por debajo. Su margen (libre) aparta el decorado */
+    const pieza = (id, huella, libre, piso, abajo) => { const caja = [Math.min(...libre.map(q => q[0])), Math.min(...libre.map(q => q[1])), Math.max(...libre.map(q => q[0])), Math.max(...libre.map(q => q[1]))]; this._agregar(this.rejPiezas, { id, huella, libre, caja, piso, abajo }, caja[0], caja[1], caja[2], caja[3]); };
     for (const k of canchasDe(s)) {
-      const h = k.h; if (h.tipo !== 'cancha' || !Number.isFinite(h.nivel)) continue;
+      const h = k.h;
+      if (h.tipo === 'uva') {   /* (9‑dic) el techo del tanque de la UVA, que es un mirador, y los escalones de su escalera */
+        const U = uvaPlan(h, (x, z) => this._alturaEn(s, x, z)); if (!U.tanque) continue;
+        const { rt, yT, abajo, yF } = U.tanque, circ = m => Array.from({ length: 20 }, (_, i) => [U.cx + Math.cos(i / 20 * 2 * Math.PI) * (rt + m), U.cz + Math.sin(i / 20 * 2 * Math.PI) * (rt + m)]);
+        pieza(h.id + ':tanque', circ(0), circ(0.6), yT, abajo);
+        U.escalones.forEach((e, i) => pieza(h.id + ':' + i, e.huella, e.huella, e.piso, yF));
+        continue;
+      }
+      if (h.tipo !== 'cancha' || !Number.isFinite(h.nivel)) continue;
       const [ux, uz] = k.u, rect = m => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [k.c[0] + ux * a * (h.largo / 2 + m) - uz * b * (h.ancho / 2 + m), k.c[1] + uz * a * (h.largo / 2 + m) + ux * b * (h.ancho / 2 + m)]);
       const huella = rect(0), libre = rect(1.5), caja = [Math.min(...libre.map(q => q[0])), Math.min(...libre.map(q => q[1])), Math.max(...libre.map(q => q[0])), Math.max(...libre.map(q => q[1]))];
       let abajo = h.nivel; for (const [x, z] of huella) abajo = Math.min(abajo, this._alturaEn(s, x, z));
@@ -1364,15 +1392,24 @@ export class MundoOrbe {
         if (bajoViaducto(o) || this.despejes?.has(o.id)) continue;   /* los despejes de los cables: lo que ocupaba una estación o su llegada */
         if (this.denso && this.tipologias && !o.hito && o._fachada === undefined) this._aplicarTipologia(o);
         const caja = [Math.min(...o.huella.map(p => p[0])), Math.min(...o.huella.map(p => p[1])), Math.max(...o.huella.map(p => p[0])), Math.max(...o.huella.map(p => p[1]))];
-        this._agregar(this.rejObs, { huella: o.huella, base: o.base_m, alto: o.altura_m, techo: techoPisable(o), caja, id: o.id, sector: id, obj: o }, caja[0], caja[1], caja[2], caja[3]);
+        /* (9‑dic) la cubierta (la placa cubierta, la bomba de gasolina) es abierta: se entra por debajo; se pisa su placa (abajo) y su techo */
+        const reg = { huella: o.huella, base: o.base_m, alto: o.altura_m, techo: techoPisable(o), caja, id: o.id, sector: id, obj: o, abierto: o.destino === 'cubierta' };
+        this._agregar(this.rejObs, reg, caja[0], caja[1], caja[2], caja[3]);
         if (this._esEspecial(o)) { especiales.push(o); continue; }
         /* en la ciudad densa del valle (F3, hasta 1000 edificios por sector) los detalles (vanos, toldos, avisos, tanques) van
            solo en los edificios de 400 m² o más; los demás quedan con su volumen por bandas, que es lo que se ve de lejos */
-        const ligero = this.denso && Math.abs(areaHuella(o.huella)) < 400, soloLocales = ligero && !!(o.locales || o.destino === 'centro_comercial');   /* (9‑dic) con locales: su planta baja */
+        const ligero = this.denso && Math.abs(areaHuella(o.huella)) < 400, { soloLocales, conD } = detalleDe(o, ligero);   /* (9‑dic) con locales o tienda: su planta baja */
         /* de lejos (sin el detalle), el volumen va en dos bandas por lado; al acercarse, _obraDetalle lo arma completo */
-        const Dq = (ligero && !soloLocales) || !conDecorado ? NADA : Ds[cuadrante((caja[0] + caja[2]) / 2, (caja[1] + caja[3]) / 2)], b0 = B.pos.length / 3, d0 = Dq === NADA ? 0 : Dq.pos.length / 3;
+        const Dq = !conD || !conDecorado ? NADA : Ds[cuadrante((caja[0] + caja[2]) / 2, (caja[1] + caja[3]) / 2)], b0 = B.pos.length / 3, d0 = Dq === NADA ? 0 : Dq.pos.length / 3;
         armarEdificio(B, o, { ...this._opcionesEdificio(o), ciegas: ciegas.get(o.id), lejano: !conDecorado, soloLocales }, Dq);
-        marcarDueño(B, o.id, b0); marcarDueño(Dq, o.id, d0);
+        marcarDueño(B, o.id, desde(o._libreB, b0)); marcarDueño(Dq, o.id, desde(o._libreD, d0));
+        /* (9‑dic) lo que la arquitectura midió: el techo que se pisa (la cubierta, el tanque, la bodega de lámina) y la placa de la cubierta */
+        if (Number.isFinite(o._techoPisable)) reg.techo = o._techoPisable;
+        if (Number.isFinite(o._piso) && o._rect) {
+          const { c, u, L, W } = o._rect, rect = m => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b2]) => [c[0] + u[0] * a * (L / 2 + m) - u[1] * b2 * (W / 2 + m), c[1] + u[1] * a * (L / 2 + m) + u[0] * b2 * (W / 2 + m)]);
+          let abajo = o._piso; for (const [x, z] of rect(0)) abajo = Math.min(abajo, this._alturaEn(s, x, z));
+          pieza(o.id + ':placa', rect(0), rect(0.5), o._piso, abajo);
+        }
       }
       /* lo que sigue en B (los modelos de los hitos del valle, el viaducto y los cables) se copia tal cual si el sector se vuelve a armar de cerca */
       g.userData.inicioExtras = B.pos.length / 3; g.userData.lejano = !conDecorado;
@@ -1793,6 +1830,73 @@ export class MundoOrbe {
       if (en(x1 - 5, fc + 8, 1.5)) { poner('kiosco', x1 - 5, fc + 8, Math.PI / 2, zona(x1, fc)); if (en(x1 - 5, fc + 1.5)) poner('buzon', x1 - 5, fc + 1.5, Math.PI / 2, zona(x1, fc)); }
     }
   }
+  /* (9‑dic) la plaza de una UVA, como son (las de EPM sobre los tanques de los barrios y las del INDER): el piso de concreto claro con
+     su anillo de color, la fuente de chorros que salen del piso (donde juegan los niños), la sábana blanca sobre sus columnas, las
+     tuberías pintadas del acueducto que son las luminarias (de noche alumbran), la banca larga que serpentea y, en las de EPM sin
+     tanque en los datos, el tanque en la mitad con su franja de color, su escalera y su baranda: arriba es un mirador (uvaPlan) */
+  _plazaUva(s, h, mm) {
+    const alt = (x, z) => this._alturaEn(s, x, z), U = uvaPlan(h, alt), { r, cx, cz, g } = U, hh = hash(h.id), K = U.tanque;
+    const paso = (s.tamano_m || this.idx?.tamano || 500) / Math.max(1, s.relieve.nx - 1), TUBOS = ['#e2553b', '#f0a030', '#3fa34d', '#2f86c6', '#9a55b4', '#e3c33a'];
+    const capa = (pol, dy, col) => { for (const q of tendida(pol, s.origen[0], s.origen[1], paso)) { const V = q.map(([x, z]) => [x, alt(x, z) + dy, Zs(z)]); for (let i = 1; i + 1 < V.length; i++) { const A = V[0], B = V[i], C = V[i + 1], n = (B[2] - A[2]) * (C[0] - A[0]) - (B[0] - A[0]) * (C[2] - A[2]); if (n >= 0) mm.tri(A, B, C, col); else mm.tri(A, C, B, col); } } };
+    const P = (a, d) => [cx + Math.cos(a) * d, cz + Math.sin(a) * d], N = 28, arco = (a0, a1, d0, d1) => [P(a0, d0), P(a1, d0), P(a1, d1), P(a0, d1)];
+    /* una caja girada: centro (x, z) en el plano, del suelo y0, de largo l a lo largo del ángulo a */
+    const caja = (x, z, y0, a, l, alto, ancho, col, e = 0) => mm.en(x, y0 + alto / 2, Zs(z), a, 0, 0, 1, 1, 1, q => q.caja(0, 0, 0, l, alto, ancho, col, e));
+    /* el piso: el concreto claro, el anillo de color de afuera (1 m) y, alrededor del tanque, la franja oscura de su sombra */
+    const anillo = TUBOS[hh % TUBOS.length];
+    for (let i = 0; i < N; i++) { const a0 = i / N * 2 * Math.PI, a1 = (i + 1) / N * 2 * Math.PI; capa(arco(a0, a1, K ? K.rt : 0.01, r - 1), 0.06, '#d8d2c4'); capa(arco(a0, a1, r - 1, r), 0.06, anillo); }
+    /* la fuente de chorros: el piso mojado y los chorros (de 0,9 a 2 m), en la mitad o, con tanque, al frente de la escalera */
+    const dF = K ? (K.rt + r) / 2 : 0, aF = g + Math.PI / 2, [fx, fz] = dF ? P(aF, dF) : [cx, cz], lF = Math.max(2.4, Math.min(5, (K ? r - K.rt : r) * 0.6));
+    capa([[fx - lF / 2, fz - lF / 2], [fx + lF / 2, fz - lF / 2], [fx + lF / 2, fz + lF / 2], [fx - lF / 2, fz + lF / 2]], 0.08, '#7f97a0');
+    const nF = lF > 3.5 ? 4 : 3;
+    for (let i = 0; i < nF; i++) for (let j = 0; j < nF; j++) { const x = fx - lF / 2 + lF * (i + 0.5) / nF, z = fz - lF / 2 + lF * (j + 0.5) / nF, al = 0.9 + ((hh >>> (i * 3 + j)) % 5) * 0.27; mm.cilindro(x, alt(x, z) + 0.08, Zs(z), 0.07, al, 5, '#bfe6f2', 0.3, 0.03); }
+    /* la sábana: la cubierta blanca, inclinada, sobre cuatro columnas (en el anillo, frente a la fuente) */
+    const ancho = K ? r - K.rt - 1.4 : r * 0.42;
+    if (ancho >= 3.2) {
+      const aS = g + Math.PI, dS = K ? K.rt + 0.7 + ancho / 2 : r * 0.5, [sx, sz] = P(aS, dS), cw = Math.min(10, ancho * 1.7), ux = Math.cos(aS), uz = Math.sin(aS), vx = -uz, vz = ux;
+      const Q = (a, b) => [sx + ux * a + vx * b, sz + uz * a + vz * b], y0 = alt(sx, sz), esq = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+      const top = esq.map(([a, b]) => { const [x, z] = Q(a * ancho / 2, b * cw / 2); return [x, y0 + 4.6 + (a > 0 ? 0.8 : 0), Zs(z)]; });
+      mm.quad(top[0], top[1], top[2], top[3], '#f4f3ee');   // el decorado es de dos caras: una basta
+      for (const [a, b] of esq) { const [x, z] = Q(a * (ancho / 2 - 0.3), b * (cw / 2 - 0.3)); mm.cilindro(x, alt(x, z), Zs(z), 0.1, y0 + 4.6 + (a > 0 ? 0.8 : 0) - alt(x, z), 6, '#e7e6e0', 0, 0.1, false); }
+    }
+    /* las tuberías del acueducto, pintadas, que son las luminarias: el tubo de 4,2 m, su codo hacia la plaza y la lámpara */
+    const nT = r >= 12 ? 7 : 5, lejos = (a, b, m) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) < m;
+    for (let k = 0; k < nT; k++) {
+      const a = g + Math.PI / 5 + k * 2 * Math.PI / nT; if (K && lejos(a, g, 0.45)) continue; if (ancho >= 3.2 && lejos(a, g + Math.PI, 0.5)) continue;
+      const [x, z] = P(a, r - 1.6), y = alt(x, z), col = TUBOS[(hh + k) % TUBOS.length], ry = a + Math.PI;   // el codo mira a la mitad de la plaza
+      mm.cilindro(x, y, Zs(z), 0.22, 4.2, 6, col);
+      mm.en(x, y + 4.0, Zs(z), ry, 0, 0, 1, 1, 1, q => { q.caja(0.65, 0, 0, 1.5, 0.42, 0.42, col); q.caja(1.2, -0.27, 0, 0.36, 0.12, 0.36, '#fff3cc', 1); });
+    }
+    /* la banca larga que serpentea (concreto con su tabla de madera encima), al otro lado de la fuente */
+    const rb = K ? K.rt + (r - K.rt) * 0.72 : r * 0.72, aB = g - Math.PI / 2, nB = 12;
+    for (let k = 0; k < nB; k++) {
+      const t0 = -0.75 + 1.5 * k / nB, t1 = -0.75 + 1.5 * (k + 1) / nB, p0 = P(aB + t0, rb + 0.5 * Math.sin(t0 * 6)), p1 = P(aB + t1, rb + 0.5 * Math.sin(t1 * 6));
+      const xm = (p0[0] + p1[0]) / 2, zm = (p0[1] + p1[1]) / 2, l = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) + 0.05, ry = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]), y = alt(xm, zm);
+      caja(xm, zm, y, ry, l, 0.42, 0.55, '#c9c2b2'); caja(xm, zm, y + 0.42, ry, l, 0.06, 0.6, '#a5713f');
+    }
+    if (!K) return;
+    /* el tanque: de su piso más bajo al mirador, de concreto claro con su franja de color arriba; el piso del mirador y su baranda,
+       abierta donde llega la escalera */
+    const { rt, yT, abajo, yF, n, paso: pE, ancho: wE, ux, uz, vx, vz } = K, NT = 20;
+    mm.cilindro(cx, abajo - 0.3, Zs(cz), rt, yT - 0.9 - abajo + 0.3, NT, '#e4e0d6', 0, rt, false);
+    mm.cilindro(cx, yT - 0.9, Zs(cz), rt + 0.03, 0.9, NT, anillo, 0, rt + 0.03, false);
+    for (let i = 0; i < NT; i++) { const a0 = i / NT * 2 * Math.PI, a1 = (i + 1) / NT * 2 * Math.PI, A = [cx, yT, Zs(cz)], B = [cx + Math.cos(a0) * rt, yT, Zs(cz + Math.sin(a0) * rt)], C = [cx + Math.cos(a1) * rt, yT, Zs(cz + Math.sin(a1) * rt)], nn = (B[2] - A[2]) * (C[0] - A[0]) - (B[0] - A[0]) * (C[2] - A[2]); if (nn >= 0) mm.tri(A, B, C, '#bdb5a3'); else mm.tri(A, C, B, '#bdb5a3'); }
+    for (let i = 0; i < NT; i++) {
+      const a0 = i / NT * 2 * Math.PI, a1 = (i + 1) / NT * 2 * Math.PI, am = (a0 + a1) / 2; if (lejos(am, g, 0.22)) continue;
+      const [x0, z0] = P(a0, rt - 0.12), [x1, z1] = P(a1, rt - 0.12);
+      caja((x0 + x1) / 2, (z0 + z1) / 2, yT + 0.98, Math.atan2(z1 - z0, x1 - x0), Math.hypot(x1 - x0, z1 - z0) + 0.04, 0.06, 0.06, '#30393f');
+      mm.cilindro(x0, yT, Zs(z0), 0.03, 1.04, 4, '#30393f');
+    }
+    /* la escalera: cada escalón, un bloque de concreto desde el suelo, y sus pasamanos */
+    for (let k = 0; k < n; k++) {
+      const d0 = rt + (n - k) * pE, d1 = rt + (n - k - 1) * pE, dm = (d0 + d1) / 2, x = cx + ux * dm, z = cz + uz * dm, yk = U.escalones[k].piso, y0 = Math.min(yF, alt(x, z)) - 0.3;
+      caja(x, z, y0, g, d0 - d1 + 0.02, yk - y0, wE, k % 2 ? '#bdb6a6' : '#b3ac9c');
+    }
+    const largo = n * pE, alto = yT - yF, incl = Math.atan2(alto, largo);
+    for (const sg of [-1, 1]) {
+      const xm = cx + ux * (rt + largo / 2) + vx * sg * (wE / 2 - 0.05), zm = cz + uz * (rt + largo / 2) + vz * sg * (wE / 2 - 0.05), ym = (yF + yT) / 2 + 0.9;
+      mm.en(xm, ym, Zs(zm), g, 0, -incl, 1, 1, 1, q => q.caja(0, 0, 0, Math.hypot(largo, alto), 0.06, 0.06, '#30393f'));
+    }
+  }
   _decorado(s) {
     const r = azar(hash(s.id) ^ 2811), geoms = [], cache = new Map();
     /* en los sectores grandes, el decorado en cuatro cuadrantes, cada uno con su distancia (5‑dic, rendimiento) */
@@ -1865,6 +1969,7 @@ export class MundoOrbe {
     for (const k of canchasDe(s)) {
       const h = k.h, zona = this.zonaEn(k.c[0], k.c[1]);
       if (h.tipo === 'juegos') { poner('juegos', k.c[0], k.c[1], Math.atan2(k.u[0], -k.u[1]), zona); continue; }
+      if (h.tipo === 'uva') { const mu = new Malla(); this._plazaUva(s, h, mu); trozos[cuadrante(k.c[0], k.c[1])].push(mu.geometria({ paleta: zona.escenario })); continue; }
       const L = h.largo, W = h.ancho, [ux, uz] = k.u, vx = -uz, vz = ux, cx = k.c[0], cz = k.c[1], hh = hash(h.id), piso = (CANCHA_PISO[h.clase] || CANCHA_PISO.micro)(hh);
       const alt = (x, z) => this._alturaEn(this.datos.get(this.idSector(x, z)) || s, x, z);   /* fuera de los sectores cargados, el borde del suyo */
       const nivel = Number.isFinite(h.nivel) ? h.nivel : null;

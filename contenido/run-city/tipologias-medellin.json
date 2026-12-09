@@ -40,6 +40,12 @@
   { "id": "cultura", "nombre": "Biblioteca, teatro o casa de la cultura", "fachadas": ["#b7653f", "#e5e1d8", "#d9d2c2", "#a35d3d"], "techo": "#8f8b84", "remate": "azotea" },
   { "id": "comunitario", "nombre": "Salón comunal", "fachadas": ["#f1d27a", "#9fd0c3", "#f4a988", "#c7d98a"], "techo": "#8a8680", "remate": "azotea" },
   { "id": "institucional", "nombre": "Sede institucional", "fachadas": ["#d9d6cf", "#cfd6da", "#e3ddd0"], "techo": "#86817a", "remate": "azotea" },
-  { "id": "centro_comercial", "nombre": "Centro comercial", "fachadas": ["#e6e2da", "#d4d8dc", "#f0ebe2", "#cfc6b8"], "techo": "#a39e94", "remate": "azotea" }
+  { "id": "centro_comercial", "nombre": "Centro comercial", "fachadas": ["#e6e2da", "#d4d8dc", "#f0ebe2", "#cfc6b8"], "techo": "#a39e94", "remate": "azotea" },
+  { "id": "oficina", "nombre": "Torre de oficinas (el vidrio de la Milla de Oro y del Centro)", "fachadas": ["#3f6a7d", "#4f7f8c", "#5d6f78", "#6b7f73", "#7b6a55", "#2f5566"], "techo": "#9a9ea2", "remate": "azotea" },
+  { "id": "uva", "nombre": "UVA, Unidad de Vida Articulada", "fachadas": ["#f2efe8", "#ece7dc", "#e9eef0"], "techo": "#8f8b84", "remate": "azotea" },
+  { "id": "cubierta", "nombre": "Placa cubierta o techo de bomba de gasolina", "fachadas": ["#c9ccce", "#b9bec2"], "techo": "#a7abaf", "remate": "azotea" },
+  { "id": "tanque", "nombre": "Tanque del acueducto", "fachadas": ["#d9d6ce", "#cfccc3", "#e0ddd5"], "techo": "#bdb8ad", "remate": "azotea" },
+  { "id": "parqueadero", "nombre": "Edificio de parqueaderos", "fachadas": ["#c4c2bc", "#b7b6b1", "#cfccc4"], "techo": "#8f8d88", "remate": "azotea" },
+  { "id": "invernadero", "nombre": "Invernadero de flores", "fachadas": ["#dfe8e2", "#e6ece6"], "techo": "#e9efe9", "remate": "azotea" }
  ]
 }

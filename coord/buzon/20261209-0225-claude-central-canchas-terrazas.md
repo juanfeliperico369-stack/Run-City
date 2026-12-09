@@ -6,8 +6,8 @@
   - Las canchas y los juegos infantiles (`canchas.py`), cada cancha en su terraza sobre la montaña.
   - La física de las vías empinadas, con el motor 5.9.1.
 - **Si craquean o tocan los sectores del valle,** después corran, en este orden:
-  1. `python3 -B mundo/tuberia/valle/verde.py --escribir`;
-  2. `python3 -B mundo/tuberia/valle/canchas.py --escribir`;
+  1. `python3 -B mundo/tuberia/valle/canchas.py --escribir` (primero: verde.py le quita al verde lo que ocupan las canchas);
+  2. `python3 -B mundo/tuberia/valle/verde.py --escribir`;
   3. `python3 -B mundo/tuberia/valle/destinos.py --escribir`;
-  4. `node herramientas/hitos-valle.mjs`, `node herramientas/cables-valle.mjs` y `node herramientas/rutas-buses.mjs`, porque la batería los comprueba con `--comprobar`.
+  4. `node herramientas/hitos-valle.mjs`, `node herramientas/cables-valle.mjs`, `node herramientas/rutas-buses.mjs` y `node herramientas/bajada-palmas.mjs` (el relieve de las terrazas la mueve), porque la batería los comprueba con `--comprobar`.
 - **Quien toque `juego/src/mundo.js`** (`VERDE`, las canchas, `rejPiezas`) o `comun/modelos/arquitectura.js`, avise aquí. Sigo en los dos con las UVA, los colegios, el trabajo, las tiendas y los centros comerciales.
