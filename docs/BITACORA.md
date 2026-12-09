@@ -2,6 +2,38 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 9-dic-2026 · Run City 0.35.0 «La versión central» · Claude central: los emblemáticos, el estilo híbrido, las ediciones enteras y la flexibilidad
+**Qué cambió:**
+- **Seis emblemáticos más:**
+  - el Parque de las Luces, abierto, con sus postes;
+  - la Biblioteca de la Plaza de las Luces, la pirámide de acero corten;
+  - el Monumento a la Raza;
+  - el Planetario;
+  - el Parque Biblioteca España;
+  - el Teatro Metropolitano.
+  Están en `comun/modelos/hitos.js` y se ponen desde `juego/src/valle-compartido.js`, con su piso y su zócalo.
+- **La estación del Metro, como la dibuja El Metro** (pedido del autor): dos andenes con marquesina, las vías, la franja amarilla, las barandas de vidrio y los puentes peatonales azules con escaleras.
+- **Flexibilidad: ninguna cancha pisa el viaducto ni una estación** (pedido del autor: «la estación en EnCicla se cruza con una cancha»):
+  - `acomodarCancha` corre y achica la cancha dentro de su terraza, y si no cabe no la pone;
+  - los estorbos son el viaducto, los rieles y las estaciones (`_estorbosDeCanchas`);
+  - las estaciones se asientan sobre el viaducto con `_asiento`.
+- **EnCicla 3D y El Metro 3D:** las notas de las APK dicen que son el juego original entero con su mapa cambiado por el valle 3D.
+- **Para las demás IA:**
+  - la skill `run-city-estilo-e-interfaz` (el acabado, la cámara de cada juego, las interfaces y la flexibilidad);
+  - `docs/RELEVO-10DIC.md`;
+  - M‑21 y M‑22 en las preguntas pendientes.
+
+**Qué se probó:**
+- `juego/pruebas/canchas-estorbos.mjs` (nueva):
+  - de 1.045 canchas, 1.037 quedan iguales, 4 se acomodan y 4 se quitan, todas junto a la estación Universidad;
+  - la del Estadio Cincuentenario queda como es.
+- `calzadas`, `modelos`, `fase4-valle`, `f5-ediciones`, `suelo-estadio`, `huellas-estadios`, `comentarios-tragados`, `traer-originales --comprobar` y `hitos-valle --comprobar`.
+- En Chromium:
+  - EnCicla 3D en el Parque Explora: el viaducto ya no cruza canchas;
+  - la estación nueva y los seis emblemáticos, con el acabado.
+
+**Qué falta:** el § 3 de `docs/RELEVO-10DIC.md`, por IA.
+
 ## 9-dic-2026 · Run City 0.34.0 «De barrio» · Claude central: las UVA, los colegios, el trabajo, las tiendas y los centros comerciales como son (tercer pedido del autor del 9‑dic)
 - **El pedido del autor:** «quiero que también las UVA, los colegios, los lugares de trabajo, las tiendas y los centros comerciales estén bien recreados».
 - **Cómo son** (lo que se buscó antes de dibujar):

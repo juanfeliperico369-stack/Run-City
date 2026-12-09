@@ -367,29 +367,47 @@ export const HITOS = {
     }
     return m;
   },
+  /* la estación elevada del Transporte Público (9‑dic, pedido del autor: «mira cómo El Metro diseñó mejor la estación»): como la dibuja el
+     original, dos andenes a los lados de las vías, cada uno con su cubierta, la franja amarilla del borde y su baranda de vidrio, las
+     vías y los trenes a la vista en el medio (antes una bóveda blanca lo tapaba todo, vista de arriba) y los puentes peatonales azules
+     con sus escaleras a los dos andenes de la calle. Las pilas dejan pasar por debajo; el tren de verdad es el que llega */
   estacion_transporte(ancho = 22, fondo = 42) {
-    const m = new Malla(), concreto = '#b8bec4', acento = '#2a9d8f', techo = '#e6ecee', vidrio = '#7cc4cf';
-    /* pilas estructurales (paso libre inferior) y plataforma elevada a 7,5 m */
-    for (const sz of [-fondo * 0.34, 0, fondo * 0.34]) {
-      m.caja(-ancho * 0.32, 3.8, sz, 2.2, 7.6, 2.6, concreto);
-      m.caja(ancho * 0.32, 3.8, sz, 2.2, 7.6, 2.6, concreto);
-    }
+    const m = new Malla(), concreto = '#b8bec4', concretoOsc = '#8f979e', acento = '#2a9d8f', techo = '#e9eef0', techoBajo = '#aeb8bd';
+    const vidrio = '#7cc4cf', anden = '#dcd8cf', amarillo = '#f2c230', balasto = '#4a4d52', riel = '#9aa1a8', azul = '#4f86b8', azulOsc = '#2f5f8c';
+    const yD = 8.2, wA = ancho * 0.27, xA = ancho / 2 - wA / 2, L = fondo - 2;
+    /* pilas estructurales (paso libre inferior) y el tablero */
+    for (const sz of [-fondo * 0.34, 0, fondo * 0.34]) for (const sx of [-1, 1]) m.caja(sx * ancho * 0.32, 3.8, sz, 2.2, 7.6, 2.6, concreto);
     m.caja(0, 7.6, 0, ancho, 1.2, fondo, concreto);
-    /* franja verde agua de El Transporte Público y cubierta geométrica */
-    m.caja(0, 8.4, 0, ancho + 0.6, 0.65, fondo + 0.4, acento, 0.45);
-    for (const sx of [-1, 1]) m.caja(sx * (ancho / 2 - 0.5), 10.6, 0, 0.35, 3.6, fondo - 2, vidrio, 0.55);
-    /* la cubierta en bóveda (1‑dic: así se reconocen las estaciones elevadas del Transporte Público): un arco rebajado de 3 m de flecha
-       a lo ancho, a lo largo de todo el andén, hecho de cuadros planos (sus dos caras: se ve de arriba y desde el andén) */
-    const N = 8, R0 = 12.4, flecha = 3.2, a2 = (ancho + 1.4) / 2, l2 = (fondo + 1.4) / 2;
-    for (let i = 0; i < N; i++) {
-      const u0 = -1 + 2 * i / N, u1 = -1 + 2 * (i + 1) / N, x0 = u0 * a2, x1 = u1 * a2, y0 = R0 + flecha * (1 - u0 * u0), y1 = R0 + flecha * (1 - u1 * u1);
-      m.quad([x0, y0, -l2], [x1, y1, -l2], [x1, y1, l2], [x0, y0, l2], techo);
-      m.quad([x0, y0 - 0.15, l2], [x1, y1 - 0.15, l2], [x1, y1 - 0.15, -l2], [x0, y0 - 0.15, -l2], '#c9d0d4');
+    m.caja(0, 7.2, 0, ancho + 0.5, 0.5, fondo + 0.3, acento, 0.4);   // la franja verde agua del canto
+    /* las dos vías en el medio, a la vista: el balasto, los durmientes y los rieles */
+    m.caja(0, yD + 0.05, 0, ancho - 2 * wA, 0.1, fondo, balasto);
+    for (const xv of [-ancho * 0.1, ancho * 0.1]) {
+      for (const d of [-0.72, 0.72]) m.caja(xv + d, yD + 0.2, 0, 0.12, 0.16, fondo, riel);
+      for (let z = -fondo / 2 + 1; z < fondo / 2; z += 2.4) m.caja(xv, yD + 0.12, z, 2.4, 0.06, 0.3, '#6b5a48');
     }
-    m.caja(0, R0 + flecha + 0.15, 0, 1.2, 0.3, fondo, acento, 0.35);   // la cumbrera, con la franja verde agua
-    /* silueta estilizada de tren detenido en plataforma */
-    m.caja(-ancho * 0.16, 9.7, 0, 3.0, 3.0, fondo * 0.72, WH, 0.35);
-    m.caja(-ancho * 0.16, 10.1, 0, 3.1, 0.55, fondo * 0.72, acento, 0.55);
+    for (const sx of [-1, 1]) {
+      const x = sx * xA, xi = x - sx * (wA / 2 - 0.35), xe = x + sx * (wA / 2 - 0.15);
+      /* el andén, con la franja amarilla del borde y la baranda de vidrio por fuera */
+      m.caja(x, yD + 0.45, 0, wA, 0.9, L, anden);
+      m.caja(xi, yD + 0.93, 0, 0.6, 0.06, L, amarillo, 0.3);
+      m.caja(xe, yD + 1.5, 0, 0.12, 1.1, L, vidrio, 0.45);
+      /* la cubierta del andén: un ala que se levanta hacia la calle, sobre columnas, con su canto verde agua */
+      for (const z of [-L * 0.4, -L * 0.13, L * 0.13, L * 0.4]) m.caja(x + sx * wA * 0.18, yD + 2.9, z, 0.35, 3.9, 0.35, concretoOsc);
+      m.en(x, yD + 4.95, 0, 0, 0, sx * 0.09, 1, 1, 1, q => { q.caja(0, 0, 0, wA + 1.6, 0.3, L + 1, techo); q.caja(0, -0.2, 0, wA + 1.2, 0.1, L, techoBajo); q.caja(sx * (wA / 2 + 0.8), 0.05, 0, 0.3, 0.5, L + 1, acento, 0.35); });
+    }
+    /* los puentes peatonales azules, uno a cada lado de la estación: del andén a la calle, con su escalera bajando a lo largo */
+    for (const sz of [-1, 1]) {
+      const zP = sz * fondo * 0.36;
+      for (const sx of [-1, 1]) {
+        const x0 = sx * (ancho / 2), x1 = sx * (ancho / 2 + 6.5), xc = (x0 + x1) / 2;
+        m.caja(xc, yD + 0.75, zP, 6.5, 0.4, 3, azul);
+        for (const dz of [-1.45, 1.45]) m.caja(xc, yD + 1.5, zP + dz, 6.5, 0.9, 0.1, azulOsc, 0.15);
+        m.caja(x1, yD - 3.3, zP, 0.6, 8.1, 0.6, concretoOsc);   // la columna del descanso
+        /* la escalera: baja 8,4 m en 13 m hacia el centro de la estación, por fuera del tablero */
+        const xe = x1 - sx * 0.2, zA = zP - sz * 1.5, zB = zA - sz * 13, ang = Math.atan2(yD + 0.6, 13);
+        m.en(xe, (yD + 0.6) / 2, (zA + zB) / 2, 0, -sz * ang, 0, 1, 1, 1, q => { q.caja(0, 0, 0, 2.6, 0.35, Math.hypot(13, yD + 0.6), azul); q.caja(0, 0.25, 0, 2.1, 0.12, Math.hypot(13, yD + 0.6) - 0.6, '#9fb7cc'); });
+      }
+    }
     return m;
   },
   terminal_olaya(ancho = 54, fondo = 32) {

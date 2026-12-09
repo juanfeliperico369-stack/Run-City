@@ -277,8 +277,36 @@ const CANCHA_PISO = {
   baloncesto: k => [PLACA, { color: '#8e9aa3' }, { color: '#b5653f', borde: '#3f8a5c' }, PLACA][k % 4],
   tenis: k => (k % 4 ? { color: '#b85a36' } : { color: '#3d7a5a', borde: '#4a6f8f' })
 };
+/* (9‑dic, pedido del autor: «la estación en EnCicla se cruza con una cancha», y que nada se vea ni se juegue tosco) lo que una
+   cancha no puede pisar: el viaducto y los rieles, con su holgura, y las estaciones (las junta el mundo del valle al cargar,
+   _estorbosDeCanchas, y cada sector se queda con las de cerca). La que choca se acomoda con flexibilidad dentro de su propia
+   terraza (la que la tubería ya dejó plana): se corre y se achica de a poco, sin bajar de la medida de su clase (la de fútbol
+   queda de fútbol 8; la de tenis, más corta) y, si ni así cabe, no se pone: queda su terraza, plana, como una plazoleta */
+const cajaO = (c, f, hl, hw) => { const l = Math.hypot(f[0], f[1]) || 1; return { c, u: [f[0] / l, f[1] / l], hl, hw, r: Math.hypot(hl, hw) }; };
+const chocanO = (A, B) => {
+  const dx = B.c[0] - A.c[0], dz = B.c[1] - A.c[1]; if (Math.hypot(dx, dz) > A.r + B.r) return false;
+  for (const e of [A.u, [-A.u[1], A.u[0]], B.u, [-B.u[1], B.u[0]]]) {
+    const pr = O => Math.abs(O.u[0] * e[0] + O.u[1] * e[1]) * O.hl + Math.abs(O.u[0] * e[1] - O.u[1] * e[0]) * O.hw;
+    if (Math.abs(dx * e[0] + dz * e[1]) > pr(A) + pr(B)) return false;
+  }
+  return true;
+};
+const CANCHA_MIN = { futbol: 40, tenis: 24, baloncesto: 18, micro: 16 };
+export function acomodarCancha(h, cerca) {
+  if (!cerca || !cerca.length) return h;
+  const u = [Math.cos(h.rumbo), Math.sin(h.rumbo)], v = [-u[1], u[0]], L2 = h.largo / 2, W2 = h.ancho / 2;
+  const caja = (k, a, b) => cajaO([h.centro[0] + u[0] * a + v[0] * b, h.centro[1] + u[1] * a + v[1] * b], u, k * L2 + 1.5, k * W2 + 1.5);
+  const libre = C => !cerca.some(E => chocanO(C, E));
+  if (libre(caja(1, 0, 0))) return h;
+  const pasos = [0, 0.5, -0.5, 1, -1], min = CANCHA_MIN[h.clase] || 16;
+  for (let i = 1; i <= 6 && (1 - i / 10) * h.largo >= min; i++) {
+    const k = 1 - i / 10, sa = (1 - k) * L2, sb = (1 - k) * W2;
+    for (const pa of pasos) for (const pb of pasos) { const C = caja(k, pa * sa, pb * sb); if (libre(C)) return { ...h, centro: C.c, largo: h.largo * k, ancho: h.ancho * k, acomodada: true }; }
+  }
+  return null;
+}
 /* las canchas y los juegos de un sector, con su marco (centro, ejes y medias medidas), para saber si un punto cae en ellas */
-const canchasDe = s => { if (!s._canchas) { s._canchas = []; for (const h of s.hitos || []) { if (h.tipo === 'cancha' && h.centro) s._canchas.push({ h, c: h.centro, u: [Math.cos(h.rumbo), Math.sin(h.rumbo)], L: h.largo / 2 + 1.5, W: h.ancho / 2 + 1.5 }); else if (h.tipo === 'juegos' && h.posicion) s._canchas.push({ h, c: h.posicion, u: [Math.cos(h.rumbo || 0), Math.sin(h.rumbo || 0)], L: 6.5, W: 3.5 }); else if (h.tipo === 'uva' && h.centro && h.radio) s._canchas.push({ h, c: h.centro, u: [1, 0], L: h.radio + 1, W: h.radio + 1 }); } } return s._canchas; };   /* (9‑dic) y la plaza de cada UVA (destinos.py) */
+const canchasDe = s => { if (!s._canchas) { s._canchas = []; for (const h0 of s.hitos || []) { const h = h0.tipo === 'cancha' && h0.centro ? acomodarCancha(h0, s._estorbos) : h0; if (!h) continue; if (h.tipo === 'cancha' && h.centro) s._canchas.push({ h, c: h.centro, u: [Math.cos(h.rumbo), Math.sin(h.rumbo)], L: h.largo / 2 + 1.5, W: h.ancho / 2 + 1.5 }); else if (h.tipo === 'juegos' && h.posicion) s._canchas.push({ h, c: h.posicion, u: [Math.cos(h.rumbo || 0), Math.sin(h.rumbo || 0)], L: 6.5, W: 3.5 }); else if (h.tipo === 'uva' && h.centro && h.radio) s._canchas.push({ h, c: h.centro, u: [1, 0], L: h.radio + 1, W: h.radio + 1 }); } } return s._canchas; };   /* (9‑dic) y la plaza de cada UVA (destinos.py) */
 const canchaEn = (s, x, zs) => { for (const k of canchasDe(s)) { const dx = x - k.c[0], dz = zs - k.c[1], a = dx * k.u[0] + dz * k.u[1], b = -dx * k.u[1] + dz * k.u[0]; if (Math.abs(a) <= k.L && Math.abs(b) <= k.W) return k; } return null; };
 /* los verdes de un sector con su caja (para buscarlos rápido) */
 const verdesDe = s => { if (!s._verdes) { s._verdes = []; for (const h of s.hitos || []) if (h.tipo === 'verde' && h.poligono && h.poligono.length > 2) { let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity; for (const p of h.poligono) { x0 = Math.min(x0, p[0]); z0 = Math.min(z0, p[1]); x1 = Math.max(x1, p[0]); z1 = Math.max(z1, p[1]); } s._verdes.push({ h, pol: h.poligono, caja: [x0, z0, x1, z1], V: VERDE[h.clase] || VERDE.zona_verde }); } } return s._verdes; };
@@ -407,6 +435,7 @@ export class MundoOrbe {
     if (this.denso) { try { const rr = await fetch(this.base + 'rieles.json'); this.rieles = rr.ok ? prepararRieles(await rr.json()) : null; } catch { this.rieles = null; } }
     /* los cables (2‑dic, herramientas/cables-valle.mjs): las líneas con sus apoyos y las cotas ya calculadas */
     if (this.denso) { try { const rc = await fetch(this.base + 'cables.json'), cj = rc.ok ? await rc.json() : null; this.cables = cj?.lineas || null; this.despejes = new Set(cj?.despejes || []); } catch { this.cables = null; } }
+    this._estorbosCancha = this.denso ? this._estorbosDeCanchas() : null;
     return this.indice;
   }
   /* ---- consultas ---- */
@@ -462,6 +491,33 @@ export class MundoOrbe {
     if (pend > 0.4) return { tipo: 'roca' };
     const b = this.barrioEn(x, zs), zona = this.zonaEn(x, zs), c = this._colorSuelo(zona, b);
     return { tipo: c[1] - Math.max(c[0], c[2]) > 0.03 ? 'pasto' : 'tierra', color: c, rural: !b || !!b.rural };
+  }
+  /* las estaciones elevadas se alinean y se centran sobre el viaducto más cercano (a menos de 40 m), con el andén a lo largo de la
+     vía: así el tablero entra por el andén y no de lado. Las demás piezas, donde las trae su archivo */
+  _asiento(p) {
+    let c = p.centro, F = p.frente;
+    if (p.modelo === 'estacion_transporte' && this.rieles) { let mejor = null, d = 40;
+      for (const L of this.rieles) if (L.elevada) for (let i = 1; i < L.pts.length; i++) { const q = distSeg(p.centro, L.pts[i - 1], L.pts[i]); if (q.d < d) { d = q.d; mejor = { a: L.pts[i - 1], b: L.pts[i], t: q.t }; } }
+      if (mejor) { const dx = mejor.b[0] - mejor.a[0], dz = mejor.b[1] - mejor.a[1], l = Math.hypot(dx, dz) || 1; c = [mejor.a[0] + dx * mejor.t, mejor.a[1] + dz * mejor.t]; F = [dx / l, dz / l]; } }
+    return { c, F };
+  }
+  /* (9‑dic) lo que las canchas no pisan (acomodarCancha): cada tramo del viaducto (su tablero de 9 m y 2 m de holgura para las
+     pilas) y del tranvía, y cada estación con lo que se abre a los lados (los puentes peatonales y las escaleras del Metro) */
+  _estorbosDeCanchas() {
+    const E = [];
+    for (const L of this.rieles || []) { const hw = L.elevada ? VIA_ANCHO / 2 + 2 : 2.5;
+      for (let i = 1; i < L.pts.length; i++) { const a = L.pts[i - 1], b = L.pts[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l > 0.01) E.push(cajaO([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], [b[0] - a[0], b[1] - a[1]], l / 2 + hw, hw)); } }
+    for (const p of this.piezasValle?.piezas || []) {
+      if (!/^estacion/.test(p.modelo) || !(p.ancho > 0) || !(p.fondo > 0)) continue;
+      const { c, F } = this._asiento(p), lados = p.modelo === 'estacion_transporte' ? 8.5 : 1.5;
+      E.push(cajaO(c, F, p.fondo / 2 + 1.5, p.ancho / 2 + lados));
+    }
+    return E;
+  }
+  /* los estorbos de las canchas que tocan un sector (con 160 m de vecindad: la cancha más grande y su corrida) */
+  _estorbosCerca(s) {
+    const T = s.tamano_m || this.idx?.tamano || 250, cx = s.origen[0] + T / 2, cz = s.origen[1] + T / 2, R = T * 0.71 + 160;
+    return this._estorbosCancha.filter(E => Math.hypot(E.c[0] - cx, E.c[1] - cz) <= R + E.r);
   }
   /* la rejilla de 40 m de las piezas que se pisan (8‑dic, V‑5), hecha una vez: no dependen de qué sector esté armado */
   _indexarPiezas() {
@@ -1104,7 +1160,7 @@ export class MundoOrbe {
     this._promesas = this._promesas || {};
     this.pendientes.add(id);
     const url=this.idx.porId.get(id)?.url; if (!url) {this.pendientes.delete(id);return Promise.reject(Error('Sector desconocido: '+id));}
-    return (this._promesas[id] = fetch(this.base + url).then(r => {if(!r.ok)throw Error('Sector '+id+': '+r.status);return r.json();}).then(s => {s=decodificar(s);if(s.id!==id||!Array.isArray(s.nodos)||!Array.isArray(s.tramos))throw Error('Sector inválido: '+id); const sem=this.semaforosExtra?.get(id); if(sem)for(const n of s.nodos)if(sem.has(n.id))n.cruce='semaforo'; {const viejo=this.datos.get(id);if(viejo)this._indexar(viejo,false);} this.datos.set(id,s); this._indexar(s, true); this.revisionDatos++; for(const n of s.nodos)this.nodos.set(n.id,n); this._reintentos.delete(id);return s;}).finally(()=>{this.pendientes.delete(id);delete this._promesas[id];}));
+    return (this._promesas[id] = fetch(this.base + url).then(r => {if(!r.ok)throw Error('Sector '+id+': '+r.status);return r.json();}).then(s => {s=decodificar(s);if(s.id!==id||!Array.isArray(s.nodos)||!Array.isArray(s.tramos))throw Error('Sector inválido: '+id); if(this._estorbosCancha)s._estorbos=this._estorbosCerca(s); const sem=this.semaforosExtra?.get(id); if(sem)for(const n of s.nodos)if(sem.has(n.id))n.cruce='semaforo'; {const viejo=this.datos.get(id);if(viejo)this._indexar(viejo,false);} this.datos.set(id,s); this._indexar(s, true); this.revisionDatos++; for(const n of s.nodos)this.nodos.set(n.id,n); this._reintentos.delete(id);return s;}).finally(()=>{this.pendientes.delete(id);delete this._promesas[id];}));
   }
   _liberar(id) {
     const g = this.sectores.get(id); if (!g) return;
@@ -1481,12 +1537,8 @@ export class MundoOrbe {
       /* las piezas sueltas del sector: las esculturas de la Plaza Botero y las estaciones de Las Bicis y del Metro (sin
          choque: la plaza es plana, la estación de Las Bicis es un techo abierto y la del Metro va elevada sobre pilas) */
       for (const p of this.piezasValle ? this.piezasValle.piezas : []) if (p.sector === id && HITOS[p.modelo]) {
-        /* las estaciones elevadas se alinean y se centran sobre el viaducto más cercano (a menos de 40 m), con el andén a lo largo de
-           la vía: así el tablero entra por el andén y no de lado */
-        let c = p.centro, F = p.frente;
-        if (p.modelo === 'estacion_transporte' && this.rieles) { let mejor = null, d = 40;
-          for (const L of this.rieles) if (L.elevada) for (let i = 1; i < L.pts.length; i++) { const q = distSeg(p.centro, L.pts[i - 1], L.pts[i]); if (q.d < d) { d = q.d; mejor = { a: L.pts[i - 1], b: L.pts[i], t: q.t }; } }
-          if (mejor) { const dx = mejor.b[0] - mejor.a[0], dz = mejor.b[1] - mejor.a[1], l = Math.hypot(dx, dz) || 1; c = [mejor.a[0] + dx * mejor.t, mejor.a[1] + dz * mejor.t]; F = [dx / l, dz / l]; } }
+        /* las estaciones elevadas, sobre el viaducto (_asiento) */
+        const { c, F } = this._asiento(p);
         /* (6‑dic) la base que trae la pieza (base_m): la tubería la toma del punto más bajo de su huella (los miradores en la ladera) o,
            desde el 7‑dic, de lo más alto, con su zócalo (el estadio, los campus y los skateparks de la fidelidad) */
         const base = Number.isFinite(p.base_m) ? p.base_m : this.altura(c[0], c[1]);

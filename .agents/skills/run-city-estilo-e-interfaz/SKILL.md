@@ -100,6 +100,23 @@ Las ediciones son **el juego original entero**: solo cambia el mapa 2D por el va
   - `fase4-valle.mjs` (la lista de los activos);
   - una mirada en el navegador.
 
+## 4b. Flexibilidad: nada tosco (pedido del autor, 9‑dic)
+Al autor no le gustó que una estación se cruzara con una cancha. Pide que todo tenga *flexibilidad*: que nada sea, se vea ni se juegue tosco.
+- **Nada se atraviesa con nada.** Cuando dos fuentes de datos chocan (una cancha de Overture y el viaducto de OpenStreetMap, por ejemplo), la pieza menos importante **se acomoda**:
+  1. primero se corre;
+  2. después se achica de a poco, sin bajar de la medida de su clase;
+  3. solo si ni así cabe, no se pone, y deja su lugar limpio (la terraza plana).
+- **Cómo lo hacen las canchas:** `acomodarCancha` en `juego/src/mundo.js`, con los estorbos de `_estorbosDeCanchas`, que son el viaducto, los rieles y las estaciones. La prueba es `juego/pruebas/canchas-estorbos.mjs`. Usa el mismo patrón para lo que agregues: bancas, kioscos, paraderos o piezas.
+- **Lo real manda:** un estadio que existe (el Cincuentenario) no se toca. Se acomoda lo genérico o lo que trae un dato dudoso.
+- **Lo que se mueve también es flexible:**
+  - la cámara, los vehículos y la gente aceleran, frenan y giran con curvas suaves;
+  - el choque desliza en vez de frenar en seco;
+  - nada aparece ni desaparece de golpe a la vista: se desvanece o entra por fuera del cuadro.
+- **Los modelos se adaptan a su sitio:**
+  - se apoyan en lo más alto de su huella, con zócalo;
+  - las estaciones del Metro se alinean y se centran sobre el viaducto (`_asiento`);
+  - nada flota y nada queda enterrado.
+
 ## 5. Cómo se revisa (antes de pedir la unión)
 1. `node pruebas/todo.mjs` en verde, más la prueba del navegador del juego que tocaste.
 2. Capturas reales a 412 × 860 (vertical) y en horizontal:
@@ -107,4 +124,5 @@ Las ediciones son **el juego original entero**: solo cambia el mapa 2D por el va
    - la portada, los ajustes, el HUD jugando y un modo.
    - Nunca se revisa solo leyendo el CSS.
 3. Mide el tiempo de cuadro a CPU 4× con la skill `motor-city-qa-playwright`. Que no empeore.
-4. Tu entrada en `docs/BITACORA.md` y tu aviso en `coord/buzon/`.
+4. Que nada se cruce: busca canchas, piezas o modelos que se atraviesen con vías, viaductos o estaciones (la prueba de las canchas te sirve de plantilla).
+5. Tu entrada en `docs/BITACORA.md` y tu aviso en `coord/buzon/`.
