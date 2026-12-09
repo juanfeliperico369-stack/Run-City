@@ -4,15 +4,26 @@
    - Las velocidades salen de contenido/run-city/vehiculos.json: a pie 3,5 m/s caminando y 7 corriendo; la bici a 11 m/s y
      los demás con su multiplicador de Run Scooter. Las subidas frenan a los de fuerza; la eléctrica no siente la subida.
    - Choca con los edificios (se desliza por la pared), no se mete al agua (salvo por los puentes) y salta.
+   - Los vehículos con ruedas (3‑dic, el pedido del autor: «sin bandazos, con la física del mundo y los km/h reales») ruedan con
+     dinamica.js: la velocidad máxima real, la potencia, el roce, el aire y la gravedad en las pendientes; el giro con el radio, el
+     agarre y la inercia de cada uno; los de dos ruedas se inclinan hacia adentro de la curva y los carros apenas se balancean.
+     La gravedad es la real (9,81 m/s²): en una cresta a buena velocidad se despega, los carros y las motos no saltan y la nariz
+     sube en las subidas. A pie, el jetpack, la lancha y el parapente siguen con el paso arcade.
    Estado en coordenadas del mapa (x al este, z al norte); en la escena el norte es −Z. */
 import { THREE } from './motor.js';
 import { crearPersonaje } from '../../comun/modelos/personaje.js';
 import { pasoArcade as pasoProvisional } from './provisional/arcade.js';
+import { perfilDinamico, pasoDinamico, poseDinamica } from './dinamica.js';
 
 const angDif = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
 const limitar = (v, a, b) => Math.max(a, Math.min(b, v));
 const RADIO = { foot: 0.35, jetpack: 0.4, quad: 0.38, inline: 0.38, skate: 0.42, long: 0.45, scooter: 0.45, uni: 0.4, euc: 0.4, bike: 0.55, ebike: 0.55, trike: 0.75, escooter: 0.45, moped: 0.6, moto: 0.65, auto: 1.05, camion: 1.25 };
-export const GRAVEDAD = 30, SALTO = 8.5;
+/* la gravedad real (3‑dic; antes 30, tres veces la de la Tierra) y el salto a pie (unos 0,8 m de alto). El jetpack, la avioneta
+   y el parapente conservan su modelo de vuelo (empuje y planeo, con la gravedad de 30 y el salto de 8,5 m/s del jetpack) */
+export const GRAVEDAD = 9.81, SALTO = 3.9;
+const G_VUELO = 30, SALTO_JETPACK = 8.5;
+/* el aterrizaje que tumba: 9,4 m/s contra el suelo (unos 4,5 m de caída libre) */
+const IMPACTO_DURO = 9.4;
 /* los 4 vehículos acuáticos (F4 / R13: agua y Guatapé, sin tocar el catálogo de 17 vehículos terrestres):
    lancha ligera EMSAY, moto de agua, kayak de travesía y bote de pedales zócalo */
 export const ACUATICOS = Object.freeze({
@@ -109,11 +120,13 @@ function crearAvioneta(escena) {
 }
 
 export class Jugador {
-  constructor({ escena, mundo, vehiculos, vestuario, x = 1350, z = 1085, rumbo = 0, pasoArcade = null, choquePared = null }) {
+  constructor({ escena, mundo, vehiculos, vestuario, x = 1350, z = 1085, rumbo = 0, pasoArcade = null, choquePared = null, seguridadSuelo = null }) {
     Object.assign(this, { escena, mundo, vestuario });
     this.pasoArcade = pasoArcade || pasoProvisional;   /* el del motor (fisica/arcade.js) o el provisional, con la misma firma */
     /* el choque que desliza del motor 5.8.0 (A‑P3, fisica/arcade.js). Si la copia del motor no lo trae, el choque de antes */
     this.choquePared = choquePared;
+    /* la red de seguridad del suelo (motor 5.9.0): el muro de pendiente y el último punto seguro de la vía */
+    this.seguridadSuelo = seguridadSuelo; this.puntoSeguro = seguridadSuelo ? new seguridadSuelo.PuntoSeguro() : null;
     this.catalogo = new Map(vehiculos.vehiculos.map(v => [v.id, v]));
     this.e = { x, z, y: mundo.superficie(x, z).h, vy: 0, rumbo, velocidad: 0, enSuelo: true, fase: 0, tiempo: 0, impulsos: 0, freno: 0, giro: 0, chocando: 0, roce: 0, pendiente: 0, caida: 0 };
     this.prev = { ...this.e };
@@ -151,7 +164,7 @@ export class Jugador {
     this.modelo.raiz.rotation.order = 'YXZ';
     this.escena.add(this.modelo.raiz);
     this.e.velocidad = Math.min(this.e.velocidad, this.perfil().velocidadMax);
-    this.e.impulsos = 0;
+    this.e.impulsos = 0; this.e.giro = 0; this._pose = null; this._hS = null;
   }
   vestir(vestuario) { this.vestuario = vestuario; this.cambiarVehiculo(this.vehiculo.id); }
   perfil() {
@@ -166,7 +179,19 @@ export class Jugador {
     const agarreLed = this.lluvia && this.seguridad?.has('luz_led') ? 1.12 : 1;
     const giroPati = this.habilidades?.has('derrape') ? 1.2 : 1;
     const alientoTito = this.habilidades?.has('pulmon') && (pie || v.tipo === 'humano') ? 1.1 : 1;
+    const D = this.dinamica();
+    if (D) return { velocidadMax: D.vmax, pie: false, manejo: v.carrera.manejo * (this.extraManejo || 1) * agarreLed * giroPati, dinamica: D };
     return { velocidadMax: (typeof vmax === 'number' ? vmax : (this.correr ? 7 : 3.5)) * (this.extraVel || 1) * (vuela ? 1.8 : 1) * alientoTito, pie, manejo: (pie ? 3.2 : v.carrera.manejo) * (this.extraManejo || 1) * agarreLed * giroPati };
+  }
+  /* los parámetros de dinamica.js del vehículo (con las mejoras de la racha), o null si no rueda con ella (a pie, el jetpack,
+     nadando, en la lancha o en el parapente) */
+  dinamica() {
+    if (this.nadando || this.parapente || this.lancha || this.avioneta) return null;
+    /* el pulmón de la racha (+10 %) también vale para los de fuerza humana con la física real */
+    const vel = (this.extraVel || 1) * (this.habilidades?.has('pulmon') && this.vehiculo.tipo === 'humano' ? 1.1 : 1);
+    const k = this.vehiculo.id + '|' + vel + '|' + (this.extraManejo || 1);
+    if (this._dinK !== k) { this._dinK = k; this._din = perfilDinamico(this.vehiculo.id, vel, this.extraManejo || 1); }
+    return this._din;
   }
   /* un paso fijo de física. control: { mx, my (palanca −1..1), correr, saltar (pulso), freno }; yaw: el giro de la cámara */
   paso(dt, control, yaw) {
@@ -176,7 +201,7 @@ export class Jugador {
     const manejo = control.manejo || 'libre';
     this.correr = !!control.correr || (manejo === 'libre' && Math.hypot(control.mx, control.my) > 0.96);
     const P = this.perfil(), mag = Math.min(1, Math.hypot(control.mx, control.my));
-    let avance = 0, giro = 0, freno = !!control.freno;
+    let avance = 0, giro = 0, freno = !!control.freno, err = null;
     /* al apagar el avance automático se frena solo hasta parar (si el jugador empuja la palanca, manda él) */
     if (control.pararAuto) this.frenarAuto = true;
     if (this.frenarAuto && (mag > 0.12 || control.auto || e.velocidad < 0.15)) this.frenarAuto = false;
@@ -188,10 +213,10 @@ export class Jugador {
       giro = limitar(control.mx, -1, 1); avance = control.auto ? 1 : Math.max(0, control.my); freno = freno || control.my < -0.35;
     } else if (control.auto && mag <= 0.12) {
       /* el avance automático sin tocar la palanca: derecho por donde va */
-      avance = 1;
+      avance = 1; err = 0;
     } else if (mag > 0.12) {
       const dx = -Math.sin(yaw) * control.my + Math.cos(yaw) * control.mx, dz = Math.cos(yaw) * control.my + Math.sin(yaw) * control.mx;
-      const deseado = Math.atan2(dx, dz), err = angDif(e.rumbo, deseado);
+      const deseado = Math.atan2(dx, dz); err = angDif(e.rumbo, deseado);
       const tasa = (Math.PI / 2 / 0.5) * P.manejo * dt;
       giro = limitar(err / Math.max(1e-6, tasa), -1, 1);
       avance = control.auto ? 1 : mag;
@@ -203,15 +228,27 @@ export class Jugador {
     if (this.avioneta && !e.enSuelo) { avance = Math.max(avance, 0.72); freno = false; }   /* en vuelo, la avioneta sostiene el avance */
     /* la pendiente del terreno en la dirección de avance: las subidas cuestan, las bajadas empujan */
     /* la pendiente, del relieve y los puentes: el escalón del borde de una vía no es una subida (la altura sí pisa la vía) */
-    const h0 = M.superficie(e.x, e.z, e.y, false).h, h1 = M.superficie(e.x + Math.sin(e.rumbo) * 2, e.z + Math.cos(e.rumbo) * 2, e.y, false).h, pend = limitar((h1 - h0) / 2, -0.4, 0.4);
-    e.pendiente = pend;
-    const tipo = this.vehiculo.tipo, k = this.avioneta ? 1 : this.vehiculo.id === 'ebike' && pend > 0 ? 1 : tipo === 'humano' || P.pie ? limitar(1 - 2 * pend, 0.72, 1.3) : limitar(1 - pend, 0.86, 1.24);
-    /* por encima del máximo (al soltar «correr» o al pasar de una bajada al plano) el paso del motor baja suave hacia la meta
-       con la misma rampa (A‑P9, motorcity #53, unido con el #56): ya no hace falta el rodeo vTope que tenía el juego */
-    const vmax = P.velocidadMax * k;
-    const n = this.pasoArcade({ x: e.x, z: e.z, velocidad: Math.max(0, e.velocidad), rumbo: e.rumbo }, { avance, giro, freno }, dt, { velocidadMax: vmax, pie: P.pie, manejo: P.manejo });
-    if (freno && this.habilidades?.has('freno') && n.velocidad > 0) n.velocidad = Math.max(0, n.velocidad - Math.max(4.5, vmax * 0.65) * dt);
-    e.giro = (n.rumbo - e.rumbo) / dt; e.freno = freno ? Math.min(1, e.freno + dt * 6) : Math.max(0, e.freno - dt * 4);
+    const D = P.dinamica, sx = Math.sin(e.rumbo), sz = Math.cos(e.rumbo);
+    let n, vTope = P.velocidadMax;   /* la máxima de este paso, con la pendiente en el arcade (la usa el choque que desliza) */
+    if (D) {
+      /* con ruedas: la pendiente entre los ejes (sin las vías, para que el borde de un andén no cuente como subida) y la
+         dinámica de dinamica.js, con la gravedad en la pendiente, el radio, el agarre y la inercia del giro */
+      const d = Math.max(0.6, D.base / 2), hF = M.superficie(e.x + sx * d, e.z + sz * d, e.y, false).h, hR = M.superficie(e.x - sx * d, e.z - sz * d, e.y, false).h;
+      e.pendiente = e.enSuelo ? limitar((hF - hR) / (2 * d), -0.45, 0.45) : 0;
+      const r = pasoDinamico({ x: e.x, z: e.z, v: e.velocidad, rumbo: e.rumbo, w: e.giro || 0 }, { avance, freno, giro, err: err ?? undefined, pend: e.pendiente }, dt, D);
+      n = { x: r.x, z: r.z, velocidad: r.v, rumbo: r.rumbo }; e.giro = r.w; e.acel = r.a; e.empuja = r.u > 0.03;
+    } else {
+      const h0 = M.superficie(e.x, e.z, e.y, false).h, h1 = M.superficie(e.x + Math.sin(e.rumbo) * 2, e.z + Math.cos(e.rumbo) * 2, e.y, false).h, pend = limitar((h1 - h0) / 2, -0.4, 0.4);
+      e.pendiente = pend;
+      const tipo = this.vehiculo.tipo, k = this.avioneta ? 1 : this.vehiculo.id === 'ebike' && pend > 0 ? 1 : tipo === 'humano' || P.pie ? limitar(1 - 2 * pend, 0.72, 1.3) : limitar(1 - pend, 0.86, 1.24);
+      /* por encima del máximo (al soltar «correr» o al pasar de una bajada al plano) el paso del motor baja suave hacia la meta
+         con la misma rampa (A‑P9, motorcity #53, unido con el #56): ya no hace falta el rodeo vTope que tenía el juego */
+      const vmax = P.velocidadMax * k; vTope = vmax;
+      n = this.pasoArcade({ x: e.x, z: e.z, velocidad: Math.max(0, e.velocidad), rumbo: e.rumbo }, { avance, giro, freno }, dt, { velocidadMax: vmax, pie: P.pie, manejo: P.manejo });
+      e.giro = (n.rumbo - e.rumbo) / dt; e.acel = (n.velocidad - e.velocidad) / dt; e.empuja = avance > 0 && !freno;
+    }
+    if (freno && this.habilidades?.has('freno') && n.velocidad > 0) n.velocidad = Math.max(0, n.velocidad - Math.max(4.5, P.velocidadMax * 0.65) * dt);
+    e.freno = freno ? Math.min(1, e.freno + dt * 6) : Math.max(0, e.freno - dt * 4);
     /* el agua no se pisa (salvo por un puente, o volando en el jetpack o la avioneta) */
     const enAire = !e.enSuelo && e.y > M.superficie(n.x, n.z, e.y).h + 1.5;
     /* el agua: a pie se nada (pedido del autor del 30‑nov: «físicas del agua»); los vehículos no entran (salvo por un puente o volando en
@@ -233,7 +270,15 @@ export class Jugador {
         if ((!M.agua(tx, tz) || M.superficie(tx, tz, e.y).puente) && !this.bloqueaMovimiento(e, { ...e, x: tx, z: tz }, this.radio)) { libre = [tx, tz]; break; }
       }
       if (libre) { [rx, rz] = libre; n.velocidad *= 0.85; e.chocando = 0.15; }
-      else { rx = e.x; rz = e.z; n.velocidad = 0; e.chocando = 0.25; }
+      else { rx = e.x; rz = e.z; n.velocidad = 0; e.giro *= 0.5; e.chocando = 0.25; }
+    }
+    /* la red de seguridad del suelo (motor 5.9.0, § 3.1 del pedido del autor del 7‑dic): fuera de la vía, el suelo más empinado
+       que el tope del vehículo (a pie 90 %, en bici 40 %, en carro 45 %) es una pared que desliza con el choque de abajo, y un
+       sector que no ha llegado también: nunca una rampa al vacío. En el aire, nadando, en la lancha o volando no cuenta */
+    const SS = this.seguridadSuelo;
+    if (SS && e.enSuelo && M.sueloSeguridad && !this.avioneta && !this.lancha && !this.parapente && !this.nadando) {
+      const m = SS.muroDePendiente({ desde: [e.x, e.z], quiso: [rx, rz], suelo: (x, z) => M.sueloSeguridad(x, z, e.y), limite: SS.pendienteMaxima(this.vehiculo.id) });
+      if (m.muro) { rx = m.quedo[0]; rz = m.quedo[1]; e.muroSuelo = 0.2; } else e.muroSuelo = Math.max(0, (e.muroSuelo || 0) - dt);
     }
     if (!contraCarro && this.choquePared) {
       /* el choque que desliza (A‑P3 del motor 5.8.0): de refilón (menos de 60°) se conserva el 70 % o más y se sigue de largo, sin
@@ -245,18 +290,27 @@ export class Jugador {
          0,037 m/s y no 0,058: el piloto de las pruebas del valle se quedó una vez sin tiempo contra una fachada); con el de antes solo,
          a 70° se arrastraba a 0,38 m/s y no a 1,48. A más de 8,5 m/s es un golpe: se oye una vez y tumba al jugador. Los carros del
          tráfico siguen con su propio choque */
-      const ch = this.choquePared({ desde: [e.x, e.z], quiso: [n.x, n.z], quedo: [rx, rz], velocidad: n.velocidad, rumbo: n.rumbo, rozando: (e.roce || 0) > 0, velocidadMax: vmax, dt }, P.pie ? { alinear: 0 } : undefined);
+      const ch = this.choquePared({ desde: [e.x, e.z], quiso: [n.x, n.z], quedo: [rx, rz], velocidad: n.velocidad, rumbo: n.rumbo, rozando: (e.roce || 0) > 0, velocidadMax: vTope, dt }, P.pie ? { alinear: 0 } : P.dinamica ? { golpe: 4.2 } : undefined);   /* con la física real, golpe desde 15 km/h */
       if (ch.tipo === 'libre') e.roce = Math.max(0, (e.roce || 0) - dt);
-      else if (ch.tipo === 'roce') { n.velocidad = ch.velocidad; n.rumbo = ch.rumbo; e.roce = 0.15; e.chocando = Math.max(e.chocando, 0.1); }
+      /* la palanca siempre manda: el borde no tuerce el rumbo contra el giro que pide el jugador (8‑dic: en un rincón, con la física
+         real, el borde le ganaba al giro y la bici se quedaba contra la esquina) */
+      else if (ch.tipo === 'roce') { n.velocidad = ch.velocidad; if (!(giro * angDif(n.rumbo, ch.rumbo) < 0)) n.rumbo = ch.rumbo; e.roce = 0.15; e.chocando = Math.max(e.chocando, 0.1); }
       else { n.velocidad = Math.max(ch.velocidad, n.velocidad * 0.9); e.roce = 0.15; e.chocando = ch.golpe ? 0.25 : Math.max(e.chocando, 0.1); }
       if (ch.golpe) this.alGolpe?.(vPrev);   /* el golpe se oye (principal.js); el roce no, para no repetirse mientras desliza */
     } else if (Math.hypot(rx - n.x, rz - n.z) > 0.002) { n.velocidad *= 0.9; e.chocando = 0.25; }
     const fCaida = this.seguridad?.has('casco_pro') ? 0.45 : 1;
-    if (vPrev > 8.5 && e.chocando >= 0.24 && !this.avioneta && !this.lancha && !this.menosMovimiento) e.caida = Math.max(e.caida || 0, 0.85 * fCaida);
+    if (vPrev > (this.dinamica() ? 4.2 : 8.5) && e.chocando >= 0.24 && !this.avioneta && !this.lancha && !this.menosMovimiento) e.caida = Math.max(e.caida || 0, 0.85 * fCaida);
     e.x = rx; e.z = rz; e.velocidad = n.velocidad; e.rumbo = n.rumbo;
     e.chocando = Math.max(0, e.chocando - dt);
     /* lo vertical: suelo, salto con tiempo de coyote (0,12 s) y búfer (0,14 s), caída, jetpack y avioneta */
     let suelo = M.superficie(e.x, e.z, e.y).h;
+    /* con ruedas, la velocidad vertical del terreno bajo las llantas (sin las vías ni los andenes: un escalón no lanza a nadie) */
+    let vyT = 0;
+    if (D) {
+      const hS = M.superficie(e.x, e.z, e.y, false).h, salto = this._hS && Math.hypot(e.x - this._hS.x, e.z - this._hS.z) < 3;
+      vyT = salto ? limitar((hS - this._hS.h) / dt, -(e.velocidad * 0.5 + 0.5), e.velocidad * 0.5 + 0.5) : 0;
+      this._hS = { x: e.x, z: e.z, h: hS };
+    }
     const enAgua = !!M.nivelAgua && M.agua(e.x, e.z) && !M.superficie(e.x, e.z, e.y).puente;
     if (this.lancha && (!enAgua || this.vehiculo.id !== 'foot')) this.lancha = false;
     if (this.avioneta && this.vehiculo.id !== 'foot') this.avioneta = false;
@@ -268,22 +322,27 @@ export class Jugador {
     this._coyote = e.enSuelo ? 0.12 : Math.max(0, (this._coyote || 0) - dt);
     this._bufSalto = control.saltar ? 0.14 : Math.max(0, (this._bufSalto || 0) - dt);
     const bonoSalto = this.habilidades?.has('trucos') ? 1.15 : 1;
-    if (this._bufSalto > 0) {
+    const vSalto = (D ? D.salto : this.vehiculo.id === 'jetpack' ? SALTO_JETPACK : SALTO * (this.vehiculo.carrera.salto || 1)) * bonoSalto;
+    if (this._bufSalto > 0 && vSalto > 0) {
       if ((e.enSuelo || this._coyote > 0) && !this.nadando && !this.avioneta) {
-        e.vy = SALTO * (this.vehiculo.carrera.salto || 1) * bonoSalto;
-        e.enSuelo = false; this._coyote = 0; this._bufSalto = 0;
+        e.vy = (e.enSuelo ? vyT : 0) + vSalto;
+        e.enSuelo = false; this._coyote = 0; this._bufSalto = 0; this._aire = 0;
         this._escY = 1.09; this.alSaltar?.();
       } else if (control.saltar && this.vehiculo.id === 'jetpack' && e.impulsos < 4) {
         e.vy = 7.5; e.impulsos++; this._bufSalto = 0;
         this._escY = 1.07; this.alSaltar?.();
       } else if (control.saltar && this.habilidades?.has('parkour') && (this._saltosAire || 0) < 1 && (this.vehiculo.id === 'foot' || this.vehiculo.tipo === 'humano') && !this.nadando && !this.avioneta) {
-        e.vy = SALTO * 0.92 * bonoSalto; this._saltosAire = 1; this._bufSalto = 0;
+        /* el segundo impulso del parkour se suma a lo que ya sube (con la gravedad real, fijarlo apenas se notaba) */
+        e.vy = Math.max(e.vy, 0) + SALTO * 0.92 * bonoSalto; this._saltosAire = 1; this._bufSalto = 0;
         this._escY = 1.08; this.alSaltar?.();
       }
     }
     if (e.enSuelo) {
-      if (suelo < e.y - 0.7) { e.enSuelo = false; e.vy = 0; }
-      else e.y = suelo;
+      /* con ruedas, en una cresta: si para seguir el terreno haría falta bajar más rápido que la gravedad, se despega con la
+         velocidad vertical que traía (en la loma a buena velocidad se vuela un poco, como en la calle) */
+      if (D && e.velocidad > 4 && (vyT - e.vy) / dt < -GRAVEDAD * 1.05 && suelo < e.y - 0.03) { e.enSuelo = false; this._aire = 0; }
+      else if (suelo < e.y - 0.7) { e.enSuelo = false; e.vy = D ? e.vy : 0; this._aire = 0; }
+      else { e.y = suelo; e.vy = D ? vyT : 0; }
     }
     /* el jetpack vuela (pedido del autor del 30‑nov: «físicas del cielo»): sostener «saltar» empuja hacia arriba mientras haya
        combustible (6 s, o 7,8 s con Capitana Cometa), hasta 120 m sobre el suelo; al soltar, baja planeando */
@@ -318,19 +377,34 @@ export class Jugador {
     if (this.vehiculo.id === 'foot' && !e.enSuelo && !this.nadando && !this.parapente && !this.avioneta && e.vy < -2 && e.y - suelo > 8) { this.parapente = true; this.alAbrirAla?.(); }
     if (this.parapente && (e.enSuelo || this.vehiculo.id !== 'foot' || this.nadando || this.avioneta)) this.parapente = false;
     if (!e.enSuelo) {
-      const g = this.avioneta && e.vy < 0 ? GRAVEDAD * 0.25 : this.vehiculo.id === 'jetpack' && e.vy < 0 ? GRAVEDAD * 0.45 : GRAVEDAD;
+      const jet = this.vehiculo.id === 'jetpack', g = this.avioneta ? (e.vy < 0 ? G_VUELO * 0.25 : G_VUELO) : jet ? (e.vy < 0 ? G_VUELO * 0.45 : G_VUELO) : GRAVEDAD;
       e.vy -= g * dt;
       if (this.parapente) e.vy = Math.max(e.vy, -1.6);
       if (this.avioneta) e.vy = Math.max(e.vy, -1.5);
-      e.y += e.vy * dt;
+      e.y += e.vy * dt; this._aire = (this._aire || 0) + dt;
       if (e.y <= suelo) {
-        const vyImp = e.vy;
-        e.y = suelo; e.vy = 0; e.enSuelo = true; e.impulsos = 0; this._escY = 0.87;
-        if (vyImp < -14 && !this.parapente && !this.avioneta && !this.nadando && !this.lancha && !this.menosMovimiento) e.caida = fCaida;
+        /* contra el suelo cuenta la velocidad relativa al terreno: caer sobre una bajada que va con uno es suave */
+        const vyImp = e.vy - vyT;
+        e.y = suelo; e.vy = D ? vyT : 0; e.enSuelo = true; e.impulsos = 0; this._escY = D ? 0.93 : 0.87;
+        /* el aterrizaje duro (más de 9,4 m/s, unos 4,5 m de caída libre con la gravedad real) tumba con el cuerpo suelto */
+        if (vyImp < -IMPACTO_DURO && !jet && !this.parapente && !this.avioneta && !this.nadando && !this.lancha && !this.menosMovimiento) e.caida = fCaida;
         this.alCaer?.(Math.abs(vyImp));
       }
     }
-    e.fase += e.velocidad * dt; e.tiempo += dt;
+    /* la fase de las ruedas (y de los pedales del monociclo, que van fijos a la rueda) es la distancia; la de los pedales de la
+       bici, solo mientras pedalea: en bajada, frenando o dejándose ir, los pies quietos */
+    e.fase += e.velocidad * dt; if (e.empuja) e.fasePedal = (e.fasePedal || 0) + e.velocidad * dt; e.tiempo += dt;
+    /* el último punto seguro de la vía (motor 5.9.0): se guarda en la vía y en el suelo; si fuera de la vía empuja 3 s sin avanzar (un
+       hoyo entre taludes) o cae 25 m bajo la vía, vuelve a ella, a 3 m o más de donde se atascó, quieto y mirando como iba */
+    const PS = this.puntoSeguro;
+    if (PS && !this.avioneta && !this.lancha && !this.parapente) {
+      const s = M.sueloSeguridad ? M.sueloSeguridad(e.x, e.z, e.y) : null, enVia = !!(s && s.via);
+      PS.anotar(e, { seguro: e.enSuelo && enVia && !this.nadando, empuja: avance > 0.3 && !freno && !enVia, dt });
+      if (!this.nadando && PS.atascado(e)) {
+        const p = PS.ultimo([e.x, e.z]);
+        if (p) { e.x = p.x; e.z = p.z; e.y = p.y; e.vy = 0; e.velocidad = 0; e.rumbo = p.rumbo; e.enSuelo = true; e.giro = 0; this._hS = null; this.prev = { ...e }; PS.reiniciar(); this.vueltasVia = (this.vueltasVia || 0) + 1; this.alVolverVia?.(); }
+      }
+    }
   }
   /* la posición dibujada (interpolada entre los dos últimos pasos fijos) */
   dibujar(alfa, dt) {
@@ -338,8 +412,17 @@ export class Jugador {
     const x = m(a.x, b.x), y = m(a.y, b.y), z = m(a.z, b.z), r = a.rumbo + angDif(a.rumbo, b.rumbo) * alfa;
     const raiz = this.modelo.raiz;
     raiz.position.set(x, y, -z);
-    const inclinado = this.vehiculo.id !== 'foot' && this.vehiculo.id !== 'jetpack';
-    raiz.rotation.set(inclinado ? -Math.atan(b.pendiente) : 0, -r, inclinado ? limitar(b.giro * b.velocidad * 0.035, -0.38, 0.38) : 0);
+    /* con ruedas: la nariz sigue la pendiente (arriba al subir), los de dos ruedas se inclinan hacia adentro de la curva y los
+       carros se balancean apenas hacia afuera y cabecean al frenar (dinamica.js). En el aire, la nariz sigue el arco */
+    const D = this.dinamica();
+    if (D) {
+      const q = this._pose || (this._pose = { alabeo: 0, cabeceo: 0 });
+      poseDinamica(q, D, { v: b.velocidad, w: b.enSuelo ? b.giro : 0, a: b.enSuelo ? b.acel || 0 : 0, pend: b.enSuelo ? b.pendiente : limitar(b.vy / Math.max(4, b.velocidad), -0.45, 0.45) * 0.6 }, Math.min(dt || 0.016, 0.05), this.menosMovimiento);
+      raiz.rotation.set(q.cabeceo, -r, q.alabeo);
+    } else {
+      const inclinado = this.vehiculo.id !== 'foot' && this.vehiculo.id !== 'jetpack';
+      raiz.rotation.set(inclinado ? -Math.atan(b.pendiente) : 0, -r, inclinado ? limitar(b.giro * b.velocidad * 0.035, -0.38, 0.38) : 0);
+    }
     /* el ala del parapente: arriba del repartidor, mirando a donde va */
     if (this.parapente || this.ala) { const al = this.ala || (this.ala = crearAla(this.escena)); al.visible = !!this.parapente; if (al.visible) { al.position.set(x, y, -z); al.rotation.set(0, -r, limitar(-b.giro * 0.18, -0.28, 0.28)); } }
     /* la avioneta: fuselaje, alas y hélice que gira, alabea al girar y cabecea al subir o planear */
@@ -388,7 +471,8 @@ export class Jugador {
       const sy = this._escY, sxz = 1 / Math.sqrt(Math.max(0.7, sy));
       raiz.scale.set(sxz, sy, sxz);
     }
-    this.modelo.posar({ rapidez: b.velocidad, fase: b.fase, tiempo: b.tiempo, enSuelo: b.enSuelo, frenando: b.freno > 0.3, freno: b.freno, giro: b.giro, caida: this.menosMovimiento ? 0 : (b.caida || 0), nadando: this.nadando, parapente: this.parapente, lancha: this.lancha, avioneta: this.avioneta, dt });
+    const libreRueda = this.id === 'bike' || this.id === 'trike' || this.id === 'ebike';
+    this.modelo.posar({ rapidez: b.velocidad, fase: libreRueda ? b.fasePedal || 0 : b.fase, tiempo: b.tiempo, enSuelo: b.enSuelo, frenando: b.freno > 0.3, freno: b.freno, empujando: b.empuja !== false, giro: b.giro, caida: this.menosMovimiento ? 0 : (b.caida || 0), nadando: this.nadando, parapente: this.parapente, lancha: this.lancha, avioneta: this.avioneta, dt });
     return { x, y, z, rumbo: r };
   }
   /* para la cámara del motor: posición en la escena, rumbo (0 = −Z) y rapidez */

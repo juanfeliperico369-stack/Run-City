@@ -119,15 +119,20 @@ export function htmlPanelMecanico(estadoEntrada = {}) {
     </article>`;
   }).join('');
 
+  /* en el juego (Claude B, 7‑dic): el botón dice lo que paga (premioEntrega), y mientras falten piezas queda su lugar, sin la
+     acción, para que las herramientas no salten de sitio cuando aparece */
+  const premio = e.premioEntrega != null ? num(e.premioEntrega, 20) : 20;
   const botonSiguiente = listaCompleta
-    ? `<button type="button" class="mec-btn siguiente" data-accion="siguiente_bici">✓ Entregar bici y seguir (+20 Hojas)</button>`
-    : '';
+    ? `<button type="button" class="mec-btn siguiente" data-accion="siguiente_bici">✓ Entregar bici y seguir (+${premio} Hojas)</button>`
+    : e.turnoSeg != null ? `<button type="button" class="mec-btn siguiente espera" disabled>Entregar bici · ${pendientes === 1 ? 'falta 1 pieza' : `faltan ${pendientes} piezas`}</button>` : '';
 
   return `<section class="mec-panel" role="region" aria-label="Taller Mecánico de EnCicla">
     <header class="mec-barra">
       <div class="mec-tit-wrap">
         <h2 class="mec-tit">Taller · Mecánico</h2>
         <p class="mec-sub">
+          ${e.turnoSeg != null ? `<span class="mec-turno" aria-label="Tiempo del turno">⏱ ${Math.floor(num(e.turnoSeg) / 60)}:${String(num(e.turnoSeg) % 60).padStart(2, '0')}</span>` : ''}
+          ${e.progreso ? `<span aria-label="Bicis reparadas">🔧 ${esc(e.progreso)}</span>` : ''}
           <span>Racha ${num(e.racha)}</span>
           <span class="mec-hojas" aria-label="Hojas ganadas">❦ ${num(e.hojas)}</span>
         </p>
@@ -141,7 +146,7 @@ export function htmlPanelMecanico(estadoEntrada = {}) {
       <div class="mec-taller">
         <div class="mec-ficha-bici">
           <span>${esc(e.biciCodigo)} · ${esc(e.estacionOrigen)}</span>
-          <span class="mec-reloj" aria-label="Tiempo restante">${mm}:${ss}</span>
+          <span class="mec-reloj${e.turnoSeg != null && seg <= 5 && !listaCompleta ? ' apurada' : ''}" aria-label="${e.turnoSeg != null ? 'La bici espera' : 'Tiempo restante'}">${e.turnoSeg != null && seg <= 5 && !listaCompleta ? '⌛ ' : ''}${mm}:${ss}</span>
         </div>
         <div class="mec-plano-wrap">${svgBicicletaLateral(piezas)}</div>
         <p class="mec-gomez" role="status" aria-live="polite"><b>Gómez:</b>${esc(e.mensajeGomez)}</p>

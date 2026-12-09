@@ -336,3 +336,30 @@
     overflow-y: auto;
   }
 }
+
+/* Aditivo (7‑dic, Claude B): la tarjeta de quien pide prestado, el botón para negar y el camión que viene */
+.anf-tarjeta {
+  margin: 0;
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  border: 1px solid currentColor;
+}
+.anf-tarjeta.activa { color: #165430; background: #e3f3ea; }
+.anf-tarjeta.sancion { color: #8f2b16; background: #fbe7e2; }
+.anf-btn.negar { background: #ffffff; border-color: var(--anf-borde); color: var(--anf-tinta); }
+.anf-camion {
+  margin: 0;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  border: 2px dashed #0e4a7d;
+  border-radius: 10px;
+  color: #0e4a7d;
+  font-weight: 800;
+  font-size: 14px;
+  text-align: center;
+}

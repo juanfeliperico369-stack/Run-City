@@ -172,7 +172,9 @@ export function ik(dy, dz, L = PIERNA_RS) {
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 /* la pose articulada para cada vehículo y estado (Ruta 5: caminar, correr, montar, nadar, volar y caer con cuerpo suelto) */
 export function pose(id, s) {
-  const cr = s.agachado || 0, ph = s.fase || 0, t = s.tiempo || 0, v = s.rapidez || 0, enSuelo = s.enSuelo !== false, frena = !!s.frenando;
+  /* empuja: con la dinámica real (3‑dic), el de la patineta y los patines solo empuja mientras acelera o sostiene la velocidad;
+     dejándose ir, se desliza quieto (sin s.empujando, como antes: siempre) */
+  const cr = s.agachado || 0, ph = s.fase || 0, t = s.tiempo || 0, v = s.rapidez || 0, enSuelo = s.enSuelo !== false, frena = !!s.frenando || s.empujando === false;
   const giro = s.giro || 0, caida = clamp(s.caida || 0, 0, 1);
   let hy, hz = 0, yaw = 0, lean, feet = null, arms, splay = 0.04, twist = 0, roll = 0;
   if (caida > 0.01 && (id === 'foot' || id === 'jetpack')) {
