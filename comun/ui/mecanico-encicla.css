@@ -92,7 +92,10 @@
   border-radius: 10px;
   background: #1a3b2f;
   color: #ffffff;
-  font: 800 16px/1 inherit;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 1;
   cursor: pointer;
 }
 
@@ -195,7 +198,10 @@
   border-radius: 10px;
   background: var(--mec-tarjeta);
   color: var(--mec-tinta);
-  font: 800 13.5px/1.15 inherit;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 13.5px;
+  line-height: 1.15;
   cursor: pointer;
   text-align: left;
   display: flex;
@@ -268,7 +274,10 @@
   border-radius: 10px;
   background: #f4faf7;
   color: var(--mec-tinta);
-  font: 800 13.5px/1.15 inherit;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 13.5px;
+  line-height: 1.15;
   cursor: pointer;
   flex-shrink: 0;
 }
@@ -296,6 +305,23 @@
 .mec-btn:disabled {
   opacity: 0.6;
   cursor: default;
+}
+
+/* en el juego (Claude B, 7‑dic): el lugar del botón de entrega mientras faltan piezas, y la bici que ya casi se va */
+.mec-btn.siguiente.espera {
+  background: #dfe9e3;
+  border-style: dashed;
+  color: var(--mec-suave);
+  opacity: 1;
+}
+
+.mec-reloj.apurada {
+  background: var(--mec-coral);
+}
+
+.mec-turno {
+  font-weight: 800;
+  color: #ffffff;
 }
 
 /* Horizontal móvil (860×412) y pantallas anchas: banco de bici a la izquierda, herramientas y piezas a la derecha */

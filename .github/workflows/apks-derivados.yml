@@ -86,9 +86,9 @@ jobs:
           {
             echo "**Ediciones derivadas ${version} · EnCicla y El Metro** (commit ${GITHUB_SHA::7})."
             echo
-            echo "- **EnCicla.apk** (\`com.runcity.encicla\`): moneda única Hojas (\`❦\`), Gómez y 11 oficios sobre el Valle de Aburrá."
-            echo "- **ElMetro.apk** (\`com.runcity.elmetro\`): moneda única Créditos (\`◈\`), Rosalba y 8 capítulos multimodales en San Antonio."
+            echo "- **EnCicla.apk** (\`com.runcity.encicla\`): el juego original de EnCicla entero (sus modos, su portada y su guardado), con su mapa 2D cambiado por el valle 3D: la cámara cenital y arcade, que se inclina."
+            echo "- **ElMetro.apk** (\`com.runcity.elmetro\`): el juego original de El Metro entero (sus modos, su portada y su guardado), con su mapa 2D cambiado por el valle 3D: la vista oblicua del original y sus vistas de cabina."
             echo
             echo "Se instalan junto a Run City sin reemplazarlo y funcionan sin conexión."
           } > notas-derivados.md
-          gh release create "$etiqueta" "${archivos[@]}" --target "$GITHUB_SHA" --title "EnCicla y El Metro ${version} (Fase 5)" --notes-file notas-derivados.md --latest=false
+          gh release create "$etiqueta" "${archivos[@]}" --target "$GITHUB_SHA" --title "EnCicla 3D y El Metro 3D ${version}" --notes-file notas-derivados.md --latest=false

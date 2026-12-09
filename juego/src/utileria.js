@@ -18,7 +18,7 @@ export class UtileriaMundo {
     this.porSector = new Map(); this.cajas = new WeakMap(); this.malas = new WeakSet(); this.revision = -1; this.t = 0; this.proxima = 0; this.ultimoSonido = -9;
     this.antes = null; this.golpes = 0; this.sonidos = 0; this.porTipo = { cono: 0, caja: 0, matera: 0 }; this.fallos = 0;
     if (!this.activo) return;
-    this.fisica = new motor.Utileria([], { terreno: (x, z3) => { const h = mundo.superficie(x, -z3, 0).h; return Number.isFinite(h) ? h : 0; } });
+    this.fisica = new motor.Utileria([], { terreno: (x, z3) => { const h = mundo.alturaCalle ? mundo.alturaCalle(x, -z3) : mundo.superficie(x, -z3, 0).h; return Number.isFinite(h) ? h : 0; } });
     this.capa = new motor.CapaUtileria(this.fisica); escena.add(this.capa.raiz);
   }
   /* la caja [x0, z0, x1, z1] de las piezas de un sector (en el marco del juego), una vez por lista */

@@ -93,7 +93,10 @@
   border-radius: 10px;
   background: #1a3b2f;
   color: #ffffff;
-  font: 800 16px/1 inherit;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 1;
   cursor: pointer;
 }
 
@@ -332,7 +335,10 @@
   border-radius: 12px;
   background: var(--bod-coral);
   color: #ffffff;
-  font: 800 14.5px/1.15 inherit;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 14.5px;
+  line-height: 1.15;
   cursor: pointer;
 }
 

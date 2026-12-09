@@ -47,8 +47,8 @@ Estados:
 | Mecánico | Rompecabezas de taller (vista lateral) | 🔴 Va como minijuego 2D encima del mundo, porque así era en el original (pedido del 25‑nov) | ChatGPT/Codex |
 | Bodega | Clasificar repuestos | 🔴 Va como minijuego 2D, igual que el Mecánico | ChatGPT/Codex |
 | Apoyo | Abrir las estaciones automáticas de una zona (estrategia cenital) | ✅ **Apoyo**: abrirlas en orden contra el reloj, rodando, tres por turno | Claude B |
-| Técnico | Las estaciones se dañan y hay que repararlas | 🔴 Va sobre el Apoyo: la misma ruta, con daños | Claude B o Claude A |
-| Balance | Manejar el camión que reparte bicis | 🔴 Necesita el camión de Las Bicis | Claude A |
+| Técnico | Las estaciones se dañan y hay que repararlas | ✅ **Técnico** (7‑dic, `modos/encicla-campo.js`): un turno de 3 fallas en una zona de verdad del valle, con dos vivas a la vez y su plazo. Se llega en la bici y se repara con uno de los tres minijuegos del original: el tótem (repetir la secuencia), las luces de los anclajes y el celular (cada cable en su puerto). Hay combo, respuesta media y bono del turno impecable. A la tercera vencida llega el relevo | Claude B |
+| Balance | Manejar el camión que reparte bicis | ✅ **Balance** (7‑dic): 3 órdenes por turno, retirar de las llenas y llevar a las vacías. Se maneja el camión de Las Bicis de Antigravity (`camionBicis`), con las bicis que lleva a la vista (hasta 8), y el GPS escoge la orden que se puede cumplir con la carga | Claude B (con el camión de Antigravity) |
 | Monitoreo | La sala de control | ✅ **Sala de Control** (7‑dic, `modos/sala-control.js` y `modos/oficios.js`): un día de servicio de 5:30 a 22:00 en 4 minutos, con 16 estaciones reales del valle, balance, técnicos y la novedad del día, sobre el panel de Antigravity. La lógica la hizo Claude B, porque Codex no la entregó | Antigravity (panel) y Claude B (lógica) |
 | Supervisor | Todas las vistas en un turno | 🔴 Va al final, encadenando los demás | Después |
 | Ciclovía y circuito | Carreras en la ciclorruta | ✅ La carrera en la ciclovía (`carrera.js`) | — |

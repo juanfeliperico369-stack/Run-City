@@ -15,6 +15,8 @@ Qué cambia (el sector sigue en `version: 1`, la del contrato de orbe.py, y llev
                              (orbe.py los compara a 1e‑8), así que las vías no se redondean más;
   - relieve.alturas_m     → alturas_cm: la primera en centímetros y las demás como diferencias, SIN pérdida. Así las costuras
                              entre sectores siguen iguales;
+  - tramos[].alturas      → h_cm (8‑dic): la cota de cada punto de la vía, igual que el relieve (la primera en centímetros y las
+                             demás como diferencias). Es opcional: un tramo sin ella va recto entre sus nodos, con su pendiente;
   - los nodos, el agua, los hitos y lo demás quedan como estaban.
 Los nombres de los campos cambian a propósito: un lector que no desarme el formato 2 falla a la vista en vez de leer mal.
 
@@ -53,12 +55,24 @@ def _huella(h, ox, oz):
     return {'huella_cm': _plano(h, ox, oz, 100)}
 
 
+def _dif(v):
+    q = [int(round(x * 100)) for x in v]
+    return [q[0]] + [b - a for a, b in zip(q, q[1:])] if q else []
+
+
+def _acum(v):
+    a, x = [], 0
+    for d in v: x += d; a.append(x / 100)
+    return a
+
+
 def codificar(s):
     """un sector de formato 1 (un dict) → uno de formato 2 (otro dict; el de entrada no cambia)"""
     if s.get('formato') == FORMATO: return s
     ox, oz = s['origen']; out = dict(s); out['formato'] = FORMATO
     out['objetos'] = [{**{k: v for k, v in o.items() if k != 'huella'}, **_huella(o['huella'], ox, oz)} for o in s.get('objetos', [])]
-    out['tramos'] = [{**{k: v for k, v in t.items() if k != 'puntos'}, 'p_cm': _plano(t['puntos'], ox, oz, 100)} for t in s.get('tramos', [])]
+    out['tramos'] = [{**{k: v for k, v in t.items() if k not in ('puntos', 'alturas')}, 'p_cm': _plano(t['puntos'], ox, oz, 100),
+                      **({'h_cm': _dif(t['alturas'])} if 'alturas' in t else {})} for t in s.get('tramos', [])]
     if isinstance(s.get('relieve'), dict) and 'alturas_m' in s['relieve']:
         q = [int(round(v * 100)) for v in s['relieve']['alturas_m']]
         out['relieve'] = {**{k: v for k, v in s['relieve'].items() if k != 'alturas_m'}, 'alturas_cm': [q[0]] + [b - a for a, b in zip(q, q[1:])] if q else []}
@@ -71,7 +85,8 @@ def decodificar(s):
     ox, oz = s['origen']; s = dict(s); s.pop('formato')
     s['objetos'] = [{**{k: v for k, v in o.items() if k not in ('huella_dm', 'huella_cm')},
                      'huella': _desplano(o['huella_dm'], ox, oz, 10) if 'huella_dm' in o else _desplano(o['huella_cm'], ox, oz, 100)} for o in s.get('objetos', [])]
-    s['tramos'] = [{**{k: v for k, v in t.items() if k != 'p_cm'}, 'puntos': _desplano(t['p_cm'], ox, oz, 100)} for t in s.get('tramos', [])]
+    s['tramos'] = [{**{k: v for k, v in t.items() if k not in ('p_cm', 'h_cm')}, 'puntos': _desplano(t['p_cm'], ox, oz, 100),
+                    **({'alturas': _acum(t['h_cm'])} if 'h_cm' in t else {})} for t in s.get('tramos', [])]
     R = s.get('relieve')
     if isinstance(R, dict) and 'alturas_cm' in R:
         a, v = [], 0

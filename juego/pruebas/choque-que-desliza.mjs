@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /* Run City · el choque que desliza (A‑P3 de PAKO 2, motor 5.8.0), en el jugador de verdad (juego/src/jugador.js), sin navegador.
    Una pared en z = 10 (lo sólido, más allá) y el jugador que la busca a toda marcha, con el manubrio derecho (sin tocar el giro):
-   1. en bici a 11 m/s, de refilón (30°): no se cae, conserva el 70 % o más, sigue de largo por el borde y nunca entra en la pared;
+   1. en bici a toda marcha (30 km/h, la real desde el 3‑dic), de refilón (30°): no se cae, conserva el 70 % o más, sigue de largo por el borde y nunca entra en la pared;
    2. a pie, rozando a 20°: sigue caminando por el borde, sin girar (la cámara sigue el rumbo y no debe dar la vuelta sola);
    3. en bici, de frente: es un golpe y se cae, como antes (lo que el plan llama chocar de verdad). Contra la pared nunca queda peor
       que en la 0.30: a 70°, 80°, 87° y 90° llega por el borde por lo menos tan lejos como sin el choque del motor, y a 70°, más del doble;
-   4. en bici, de frente pero despacio (6 m/s): no se cae;
+   4. en bici, de frente pero despacio (3 m/s, unos 11 km/h): no se cae. Con la física real, de frente se cae desde 15 km/h;
    5. sin el choque del motor (una copia vieja), el jugador choca como antes, sin errores;
    6. el juego lo toma del motor: motor.js lo expone y principal.js se lo pasa al jugador; el golpe suena (y el roce no);
    7. en un rincón, la palanca siempre manda: con un giro sostenido hacia cualquier lado, la bici sale de la esquina. */
@@ -51,7 +51,7 @@ function contraLaPared({ vehiculo = 'bike', grados, velocidad = null, segundos =
 /* 1. en bici, de refilón */
 {
   const r = contraLaPared({ grados: 30 });
-  assert.equal(r.vMax, 11, 'la bici va a 11 m/s');
+  assert.ok(Math.abs(r.vMax - 30 / 3.6) < 0.05, `la bici va a 30 km/h, la real (${(r.vMax * 3.6).toFixed(1)})`);
   assert.ok(r.impacto, 'tocó la pared');
   assert.equal(r.caida, 0, 'de refilón no se cae');
   assert.equal(r.golpes, 0, 'de refilón no suena el golpe');
@@ -59,8 +59,10 @@ function contraLaPared({ vehiculo = 'bike', grados, velocidad = null, segundos =
   assert.ok(r.minTrasImpacto >= 0.7 * r.v0 - 0.2, `ya no frena en seco contra la pared (lo menos: ${r.minTrasImpacto.toFixed(2)} m/s)`);
   assert.ok(r.zMax <= PARED - r.J.radio + 1e-9, 'nunca entra en la pared');
   assert.ok(Math.abs(ang(r.fin.rumbo, Math.PI / 2)) < 3 * Math.PI / 180, `el rumbo siguió el borde (${(r.fin.rumbo * 180 / Math.PI).toFixed(1)}°)`);
-  assert.ok(r.fin.x > 9, `siguió de largo por el borde (${r.fin.x.toFixed(1)} m en 1,2 s)`);
-  assert.ok(r.fin.v > 10, `y a toda marcha (${r.fin.v.toFixed(2)} m/s)`);
+  /* 9 m en 1,2 s a 11 m/s (la de antes): lo mismo en proporción a la velocidad real */
+  assert.ok(r.fin.x > 9 * r.v0 / 11, `siguió de largo por el borde (${r.fin.x.toFixed(1)} m en 1,2 s)`);
+  /* 10 de 11 m/s con el paso arcade; con la física real la bici recupera con su potencia de verdad: el 85 % o más */
+  assert.ok(r.fin.v > 0.85 * r.vMax, `y a toda marcha (${r.fin.v.toFixed(2)} m/s)`);
 }
 /* 2. a pie, rozando */
 {
@@ -74,7 +76,7 @@ function contraLaPared({ vehiculo = 'bike', grados, velocidad = null, segundos =
 /* 3. en bici, de frente y rápido: un golpe de verdad */
 {
   const r = contraLaPared({ grados: 90 });
-  assert.ok(r.caida > 0.5, `de frente a 11 m/s se cae (caída ${r.caida.toFixed(2)})`);
+  assert.ok(r.caida > 0.5, `de frente a toda marcha se cae (caída ${r.caida.toFixed(2)})`);
   assert.equal(r.golpes, 1, 'el golpe suena una vez, aunque siga empujando la pared');
   assert.ok(r.fin.v < 1, `y se queda contra la pared (${r.fin.v.toFixed(2)} m/s)`);
   assert.ok(Math.abs(r.fin.x) < 0.05, 'de frente no se desliza');
@@ -90,8 +92,8 @@ function contraLaPared({ vehiculo = 'bike', grados, velocidad = null, segundos =
 }
 /* 4. en bici, de frente pero despacio */
 {
-  const r = contraLaPared({ grados: 90, velocidad: 6 });
-  assert.equal(r.caida, 0, 'de frente a 6 m/s no se cae');
+  const r = contraLaPared({ grados: 90, velocidad: 3 });
+  assert.equal(r.caida, 0, 'de frente a 3 m/s no se cae');
   assert.equal(r.golpes, 0, 'ni suena el golpe');
 }
 /* 5. sin el choque del motor: el de antes, sin errores (frena contra la pared) */

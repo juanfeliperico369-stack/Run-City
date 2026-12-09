@@ -282,8 +282,11 @@ for (const A of actos23.actos) {
   const { vestuarioDe } = await import('../../comun/modelos/personaje.js');
   const v = vestuarioDe({ piel: 's3', pelo: 'k2', casco: 'h2', ropa: 'r7', pintura: 'p6' }, cos);
   assert.ok(v.piel && v.camisa && v.pintura, 'vestuarioDe resuelve todas las categorías del creador');
-  const principalSrc = fs.readFileSync(path.join(RAIZ, 'juego/src/principal.js'), 'utf8');
-  assert.ok(principalSrc.includes('parque_ciencia') && principalSrc.includes('orquideorama') && principalSrc.includes('edificio_rio') && principalSrc.includes('estadio_atanasio') && principalSrc.includes('pueblito_paisa') && principalSrc.includes('terminal_olaya_artdeco'), 'principal.js activa los hitos 3D del Valle (Universidad, Río, Estadio, Pueblito Paisa y Olaya Herrera)');
+  /* (9‑dic) los emblemáticos viven en valle-compartido.js, que usan Run City (principal.js) y las ediciones 3D */
+  const principalSrc = fs.readFileSync(path.join(RAIZ, 'juego/src/principal.js'), 'utf8'), compartidoSrc = fs.readFileSync(path.join(RAIZ, 'juego/src/valle-compartido.js'), 'utf8');
+  assert.ok(/conEmblematicos\(/.test(principalSrc), 'principal.js pone los emblemáticos del valle (conEmblematicos)');
+  for (const k of ['parque_ciencia', 'orquideorama', 'edificio_rio', 'estadio_atanasio', 'pueblito_paisa', 'terminal_olaya_artdeco', 'parque_luces', 'biblioteca_piramide', 'monumento_raza', 'planetario', 'biblioteca_espana', 'teatro_metropolitano'])
+    assert.ok(compartidoSrc.includes(`modelo: '${k}'`) && typeof HITOS[k] === 'function', `el valle activa el hito 3D ${k}`);
   assert.ok(principalSrc.includes('cronicaHistoria') && principalSrc.includes('z-historia'), 'principal.js conecta crónica de Actos 1-3 + Guatapé en portada y pausa');
 }
 

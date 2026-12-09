@@ -43,7 +43,7 @@ try {
   assert.ok(await p.locator('#p-arcade').isVisible(), 'la portada de EnCicla trae «Arcade»');
   await foto(p, '0-portada');
   await p.locator('#p-arcade').tap();
-  await p.waitForFunction(() => document.querySelectorAll('#panel [data-arcade]').length === 3, null, { timeout: 10000 });
+  await p.waitForFunction(() => document.querySelectorAll('#panel [data-arcade]').length === 5, null, { timeout: 10000 });
   await foto(p, '1-panel');
   await p.locator('#panel [data-arcade="prestamo"]').tap();
   await p.waitForFunction(() => { const a = window.RUN_CITY.estado().arcade; return a?.activo && a.modo === 'prestamo'; }, null, { timeout: 120000 });

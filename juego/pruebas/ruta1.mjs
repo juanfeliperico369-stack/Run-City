@@ -24,14 +24,17 @@ const listo = async () => {
   await p.waitForFunction(() => { const e = window.RUN_CITY.estado(); return !e.portada && !e.pausa && e.sectores.length > 0; }, null, { timeout: 180000 });
 };
 /* el suelo bajo cada vía a nivel de los sectores cargados: nunca por debajo de la vía dibujada */
-const sinTragar = () => p.evaluate(() => {
+/* la vía dibujada es la rasante de alturasTramo: con la cota de cada punto (tramos[].alturas, del craqueo desde el 8‑dic) o, sin
+   ella, recta con su pendiente. Antes se medía siempre recta, y en el valle craqueado con la cota daba vías «que tragan» que no lo hacen */
+const sinTragar = () => p.evaluate(async () => {
+  const { alturasTramo } = await import('/juego/src/calzadas.js');
   const M = window.RUN_CITY._mundo; let n = 0, arriba = 0; const malos = [];
   for (const s of M.datos.values()) for (const t of s.tramos) {
     if (t.nivel || !M.sectores.has(s.id)) continue; const n0 = M.nodos.get(t.desde); if (!n0) continue;
-    let acc = 0;
+    const p3 = alturasTramo(t, n0.altura_m), dv = t.red === 'vial' ? 0.1 : 0.125;
     for (let i = 1; i < t.puntos.length; i++) {
-      const a = t.puntos[i - 1], b = t.puntos[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2;
-      const via = n0.altura_m + t.pendiente * (acc + L / 2) + (t.red === 'vial' ? 0.1 : 0.125), h = M.superficie(x, z).h; acc += L; n++;
+      const a = t.puntos[i - 1], b = t.puntos[i], x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2;
+      const via = (p3[i - 1][1] + p3[i][1]) / 2 + dv, h = M.superficie(x, z).h; n++;
       if (via - M.altura(x, z) > 0.3) arriba++;
       if (h < via - 0.02) malos.push(t.id + ' ' + (via - h).toFixed(2) + ' m');
     }

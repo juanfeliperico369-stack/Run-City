@@ -23,12 +23,11 @@ def ajustar(raiz, edicion=None):
     if edicion:
         if edicion not in EDICIONES_APK:
             raise ValueError('Edición APK desconocida: '+edicion)
-        base_archivo=m.group(1)+'index.html'
-        if not (raiz/base_archivo).is_file():
-            raise ValueError('Entrada APK inexistente: '+base_archivo)
         if not (raiz/'ediciones'/edicion/'index.html').is_file():
             raise ValueError('Portal de edición inexistente: ediciones/'+edicion+'/index.html')
-        destino=f'{base_archivo}?edicion={edicion}&mundo=valle'
+        # (9-dic) la edición 3D es el juego original entero con el puente al valle (ediciones/<id>/index.html, § 3.8 del pedido
+        # del autor del 7-dic): la APK entra directo a ella, no a Run City con otra piel
+        destino=f'ediciones/{edicion}/index.html'
         nuevo=html.replace('url='+m.group(1)+'"', 'url='+destino+'"').replace('href="'+m.group(1)+'"','href="'+destino+'"')
         nuevo=re.sub(r'<title>[^<]*</title>', f'<title>{EDICIONES_APK[edicion]}</title>', nuevo, count=1)
     else:

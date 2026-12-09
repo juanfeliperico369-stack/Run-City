@@ -5,7 +5,7 @@
    extremos de cada tramo en sus nodos, la pendiente igual a las alturas, la red continua y los cruces a nivel con nodo.
 2. Las reglas del craqueo:
    - ningún edificio sobre la calzada de una vía de la capa 0, ni sobre el río;
-   - nada flotando: la base de cada edificio está en el punto más bajo del relieve bajo su huella;
+   - nada flotando: la base de cada edificio (o su zócalo, canchas.py) está en el punto más bajo del relieve bajo su huella;
    - las costuras del relieve entre sectores vecinos, iguales;
    - cada sector pesa 200 KB o menos;
    - el norte en +z y el oriente en +x (la Catedral queda al norte de Parque Berrío y el Teatro de La Playa, al oriente);
@@ -84,7 +84,7 @@ for s in S.values():
         for i in arbol.query(pol, predicate='intersects'):
             if geoms[i].intersection(pol).area > 1.0: sobre_via.append(o['id']); break
         hs = [altura(x, z) for x, z in o['huella']]; hs = [h for h in hs if h is not None]
-        if hs and o['base_m'] > min(hs) + 0.5: flotan.append((o['id'], round(o['base_m'] - min(hs), 2)))
+        if hs and o['base_m'] - o.get('zocalo_m', 0) > min(hs) + 0.5: flotan.append((o['id'], round(o['base_m'] - o.get('zocalo_m', 0) - min(hs), 2)))   # con su zócalo (canchas.py) llega al suelo
 ok(not sobre_via, f'{len(sobre_via)} edificios sobre una calzada o el río: {sobre_via[:5]}')
 # los parques que el juego viste (árboles, bancas y flores dentro de su polígono): ni sobre una calzada ni sobre un edificio
 huellas = [Polygon(o['huella']) for s in S.values() for o in s['objetos']]; arbol_h = STRtree(huellas); arbol_c = STRtree(calzadas)

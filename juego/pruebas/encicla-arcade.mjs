@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Run City · los modos arcade de EnCicla 3D (6‑dic, noche, juego/src/modos/encicla-arcade.js), sin navegador:
    1. Los datos:
-      - las 126 estaciones del original en el valle, con su nombre limpio;
+      - las 130 estaciones del original en el valle (128 del juego del autor y 2 puestas a mano), con su nombre limpio;
       - las zonas del Apoyo;
       - el camino de la bajada (contenido/encicla/bajada-palmas.json): cuatro tramos seguidos, con altura en cada punto y siempre
         bajando de tramo en tramo.
@@ -34,7 +34,9 @@ const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
 /* 1. los datos */
 const E = estacionesBicis(piezas);
-assert.equal(E.length, 126, 'las 126 estaciones del original');
+/* (8‑dic) 126 → 130: con el plano primero (las manzanas oficiales) quedó andén libre para Avenida Caracas, Avenida 80, C4TA y Villa
+   Paula, cuatro de las nueve sin sitio de la D‑3 de docs/PREGUNTAS-PENDIENTES.md */
+assert.equal(E.length, 130, 'las 130 estaciones del original');
 assert.ok(E.every(q => q.nombre && !q.nombre.startsWith('Estación') && q.p.every(Number.isFinite)), 'nombres limpios y posiciones válidas');
 assert.equal(new Set(E.map(q => q.id)).size, E.length, 'ids sin repetir');
 const zonas = new Set(E.map(q => q.zona).filter(Boolean));

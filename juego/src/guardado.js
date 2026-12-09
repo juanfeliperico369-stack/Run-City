@@ -39,7 +39,30 @@ export const BASE = Object.freeze({
       monitoreo: { turnos: 0, mejor: 0, cumplidos: 0, movidas: 0, reparadas: 0 },
       /* 7‑dic: el Puesto de Control de El Metro (modos/oficios.js): los turnos, la mejor puntualidad (%), los turnos con la meta,
          los trenes despachados y las rutas equivocadas */
-      puesto: { turnos: 0, mejor: 0, cumplidos: 0, despachos: 0, faltas: 0 } } },
+      puesto: { turnos: 0, mejor: 0, cumplidos: 0, despachos: 0, faltas: 0 },
+      /* 7‑dic: el Técnico y el Balance de EnCicla (modos/encicla-campo.js): los turnos, el mejor (❦), los turnos completos y
+         lo hecho (las fallas reparadas y las bicis movidas) */
+      tecnico: { turnos: 0, mejor: 0, cumplidos: 0, reparadas: 0 },
+      balance: { turnos: 0, mejor: 0, cumplidos: 0, bicis: 0 },
+      /* 7‑dic: los oficios de turno corto de EnCicla (modos/oficios.js, OFICIOS_PANEL): los turnos, el mejor (❦), los turnos con
+         la meta principal y lo hecho en el Mecánico (bicis reparadas y perfectas), la Bodega (piezas clasificadas y camiones
+         llenos) y el Anfitrión (personas atendidas y las que se fueron enojadas) */
+      mecanico: { turnos: 0, mejor: 0, cumplidos: 0, reparadas: 0, perfectas: 0 },
+      bodega: { turnos: 0, mejor: 0, cumplidos: 0, clasificadas: 0, camiones: 0 },
+      anfitrion: { turnos: 0, mejor: 0, cumplidos: 0, atendidos: 0, enojados: 0 },
+      /* 7‑dic: los rompecabezas de los juegos originales (modos/rompecabezas.js, ROMPECABEZAS de modos/oficios.js): los turnos, el
+         mejor (❦ en EnCicla, ◈ en El Metro), los turnos con la meta principal y lo hecho. EnCicla: el Circuito LED, el Tótem
+         Óptico, Moravia, el Semaforero, el Despacho, la Línea A y el Roguelite; El Metro: el Metroplús, el Reparto y el cable */
+      circuito: { turnos: 0, mejor: 0, cumplidos: 0, resueltos: 0 },
+      laser: { turnos: 0, mejor: 0, cumplidos: 0, resueltos: 0 },
+      moravia: { turnos: 0, mejor: 0, cumplidos: 0, resueltos: 0 },
+      semaforero: { turnos: 0, mejor: 0, cumplidos: 0, vehiculos: 0, choques: 0 },
+      despacho: { turnos: 0, mejor: 0, cumplidos: 0, entregas: 0 },
+      lineaA: { turnos: 0, mejor: 0, cumplidos: 0, trenes: 0 },
+      roguelite: { turnos: 0, mejor: 0, cumplidos: 0, rondas: 0 },
+      metroplus: { turnos: 0, mejor: 0, cumplidos: 0, buses: 0, choques: 0 },
+      reparto: { turnos: 0, mejor: 0, cumplidos: 0, trenes: 0 },
+      cable: { turnos: 0, mejor: 0, cumplidos: 0, resueltos: 0 } } },
   album: []   // 6‑dic: las vistas del valle ya contempladas (modos/perspectivas.js), en cualquier juego
 });
 function mezclar(base, dato) {

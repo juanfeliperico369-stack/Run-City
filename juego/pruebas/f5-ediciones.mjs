@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Run City · Fase 5 (R5 y R6 de docs/PLAN-RUN-CITY.md): pruebas honestas de las ediciones derivadas
    EnCicla (ediciones/encicla/) y El Metro (ediciones/metro/) sobre el mundo único 3D del Valle de Aburrá:
-   1. Portales HTML reales existen y apuntan a ../../juego/?edicion=<id>&mundo=valle.
+   1. Las ediciones 3D (ediciones/<id>/index.html) son el original con su puente al valle, sin nada de Run City a la vista.
    2. Contenido JSON completo: 11 encargos/oficios en EnCicla (E-01..E-11), 8 capítulos en El Metro (T-01..T-08),
       cero nombres de IA y 100 % de dialogos_ids existentes en su guion.json.
    3. Moneda única estricta (Hojas en EnCicla, Créditos en El Metro), aislamiento de guardado, activación con
@@ -23,10 +23,15 @@ assert.equal(detectarEdicion('?mundo=valle', null), null, 'Run City normal no ac
 assert.equal(detectarEdicion('?edicion=encicla', null)?.id, 'encicla');
 assert.equal(detectarEdicion('?edicion=metro', null)?.id, 'metro');
 
+/* (9‑dic, § 3.8 del pedido del autor del 7‑dic) la edición 3D ya no es un portal a Run City: es el juego original entero
+   (herramientas/traer-originales.mjs) con su puente al valle 3D; el puente no lleva nada de Run City que vea el jugador */
 for (const id of ['encicla', 'metro']) {
   const html = fs.readFileSync(path.join(RAIZ, 'ediciones', id, 'index.html'), 'utf8');
-  assert.ok(html.includes(`../../juego/?edicion=${id}&mundo=valle`), `portal ediciones/${id}/index.html enlaza a la edición`);
-  for (const rx of PROHIBIDOS_IA) assert.ok(!rx.test(html), `Nombre de IA en portal ${id}: ${rx}`);
+  assert.ok(html.includes(`<script type="module" src="../puente/${id}.js"></script>`), `ediciones/${id}/index.html carga su puente al valle`);
+  assert.ok(/<title>[^<]*3D<\/title>/.test(html), `la edición ${id} se llama «… 3D»`);
+  const puente = fs.readFileSync(path.join(RAIZ, 'ediciones', 'puente', id + '.js'), 'utf8') + fs.readFileSync(path.join(RAIZ, 'ediciones', 'puente', 'valle3d.js'), 'utf8');
+  for (const rx of PROHIBIDOS_IA) assert.ok(!rx.test(puente), `Nombre de IA en el puente de ${id}: ${rx}`);
+  for (const rx of [/Las Bicis/, /EMSAY/, /\bOrbe\b/, /Run City/]) assert.ok(!rx.test(puente.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '')), `el puente de ${id} no muestra nada de Run City: ${rx}`);
 }
 
 /* 2. Integridad de contenido JSON y lógica de cada edición derivada */

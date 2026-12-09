@@ -3,7 +3,7 @@
    estrategia desde la sala: mandar camiones para que ninguna estación quede vacía ni llena. Aquí es lo mismo, sobre el panel 2D de
    Gemini (comun/ui/monitoreo-encicla.js), que también trae las fallas (el técnico) y las estaciones cerradas (la apertura).
    - El turno va de las 5:30 a. m. a las 10 p. m. del reloj del juego, en unos 4 minutos (el doble con «Sin prisa»).
-   - Son 16 estaciones de verdad del valle, 4 por zona (Centro, Sur / Poblado, Occidente y Norte), escogidas de las 126 que hay.
+   - Son 16 estaciones de verdad del valle, 4 por zona (Centro, Sur / Poblado, Occidente y Norte), escogidas de las 130 que hay.
    - La gente sale y llega como en el original (StationSim, 30-ride.js): cada estación es de vivienda, de trabajo, de
      universidad o mixta; el pico de la mañana es a las 7:30 (de los barrios al trabajo) y el de la tarde a las 6 p. m. (de vuelta).
      Quien llega a una estación llena busca la más cercana con anclaje libre.

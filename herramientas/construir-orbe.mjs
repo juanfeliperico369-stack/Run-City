@@ -74,7 +74,7 @@ if (pesados.length) fallar('sectores de más de 200 KB: ' + pesados.join(', '));
    comparten (comun/), el contenido (contenido/) y la Orbe diseñada (mundo/orbe/ciudad). Las pruebas y herramientas no van. */
 copiar(path.join(RAIZ, 'motor'), path.join(SALIDA, 'motor'));
 copiar(path.join(RAIZ, 'juego'), path.join(SALIDA, 'juego'), r => !/^(pruebas|herramientas)\//.test(r) && !r.endsWith('.gitkeep') && !(PUBLICAR && (/^orbe\//.test(r) || /^vitrina/.test(r) || r.endsWith('.md'))));
-for (const d of ['comun', 'contenido', 'ediciones', ...(PUBLICAR ? [] : [path.join('mundo', 'orbe', 'ciudad')])]) copiar(path.join(RAIZ, d), path.join(SALIDA, d), r => !r.endsWith('.gitkeep') && !r.endsWith('.md'));
+for (const d of ['comun', 'contenido', 'ediciones', ...(PUBLICAR ? [] : [path.join('mundo', 'orbe', 'ciudad')])]) copiar(path.join(RAIZ, d), path.join(SALIDA, d), r => !r.endsWith('.gitkeep') && !r.endsWith('.md') && !r.endsWith('/original.html'));   /* original.html: el original sin puente, solo para comparar */
 /* 4b. Orbe II es el mundo principal del paquete. Sólo los datos reproducibles, sin fuentes ni pruebas.
    El índice histórico se conserva para abrir ?mundo=orbe y recuperar la versión anterior. */
 const EXP = path.join('mundo','orbe','expansion-v2','ciudad');
@@ -92,7 +92,7 @@ copiar(path.join(RAIZ, EXP), path.join(SALIDA, EXP), r => esperados.has(r));
 const VAL = path.join('mundo', 'valle', 'ciudad');
 const valle = normalizarIndice(JSON.parse(fs.readFileSync(path.join(RAIZ, VAL, 'indice.json'), 'utf8')));
 if (valle.tipo !== 'valle' || !valle.sectores.length || !valle.puertas?.length) fallar('Índice del valle inesperado');
-const delValle = new Set(['indice.json', ...valle.sectores.map(s => s.url), ...['rieles.json', 'cables.json', 'silueta.json'].filter(f => fs.existsSync(path.join(RAIZ, VAL, f))), ...(valle.red_gps ? [valle.red_gps] : [])]);   /* red-gps.json: la red del GPS (2‑dic) */   /* rieles.json: el viaducto y el tranvía (herramientas/rieles-valle.mjs); silueta.json: el valle de lejos de las perspectivas (6‑dic, mundo/tuberia/valle/silueta.py) */
+const delValle = new Set(['indice.json', ...valle.sectores.map(s => s.url), ...['rieles.json', 'cables.json', 'silueta.json', 'semaforos.json'].filter(f => fs.existsSync(path.join(RAIZ, VAL, f))), ...(valle.red_gps ? [valle.red_gps] : [])]);   /* red-gps.json: la red del GPS (2‑dic) */   /* rieles.json: el viaducto y el tranvía (herramientas/rieles-valle.mjs); silueta.json: el valle de lejos de las perspectivas (6‑dic, mundo/tuberia/valle/silueta.py); semaforos.json: los cruces con semáforo del valle (7‑dic, herramientas/semaforos-valle.mjs) */
 for (const url of delValle) {
   if (!/^[A-Za-z0-9_-]+[.]json$/.test(url)) fallar('Ruta de sector del valle inválida: ' + url);
   const f = path.join(RAIZ, VAL, url);

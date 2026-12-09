@@ -96,7 +96,7 @@ export class GPS{
     for(const p of d.parques||[])W.parques.push(pts(p,0));for(const a of d.agua||[])W.agua.push(a.poligono?{poligono:a.poligono}:{puntos:pts(a.p,0),ancho:a.a});
     W.red=RedGPS.desdeArchivo(d);if(W.id===this.mundoActual)this.red=W.red;return W.red;}}
 for(let i=0;i<S.length;i+=12){const lote=await Promise.all(S.slice(i,i+12).map(async s=>{const r=await fetch(W.base+s.url);if(!r.ok)throw Error('Sector '+s.id);const d=decodificar(await r.json());
-    for(const h of d.hitos||[])if(h.tipo==='parque'&&h.poligono)W.parques.push(h.poligono);
+    for(const h of d.hitos||[])if((h.tipo==='parque'||(h.tipo==='verde'&&(h.area_m2||0)>=300))&&h.poligono)W.parques.push(h.poligono);   /* (9‑dic) y el verde del valle (verde.py) */
     for(const a of d.agua||[]){if(a.tipo==='laguna'&&a.poligono)W.agua.push({poligono:a.poligono});else if(a.puntos)W.agua.push({puntos:a.puntos.map(p=>[p[0],p[1]]),ancho:a.ancho_m||Math.max(...a.puntos.map(p=>p[3]||0))||8});}
     return {hitos:(d.hitos||[]).map(({id,nombre,posicion})=>({id,nombre,posicion})),tramos:(d.tramos||[]).filter(t=>t.red==='vial').map(({id,desde,hasta,puntos,red,nivel,sentido,oneway,ancho_m,tipo})=>({id,desde,hasta,puntos,red,nivel,sentido,oneway,ancho_m,tipo}))};}));ss.push(...lote);}
    W.red=new RedGPS(ss);if(W.id===this.mundoActual)this.red=W.red;return W.red;})().catch(e=>{W.promesa=null;throw e;});return W.promesa;

@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 const cwd = fileURLToPath(new URL('..', import.meta.url));
 const pasos = [
   [process.execPath, ['herramientas/traer-motor.mjs', '--comprobar']],
+  /* las ediciones 3D (§ 3.8): el juego original entero con su puente al valle */
+  [process.execPath, ['herramientas/traer-originales.mjs', '--comprobar']],
   [process.execPath, ['pruebas/comentarios-tragados.mjs']],
   [process.env.PYTHON || 'python3', ['-B', '-m', 'unittest', 'discover', '-s', 'pruebas', '-p', 'test_sectores.py', '-v']],
   [process.env.PYTHON || 'python3', ['-B', 'mundo/tuberia/orbe.py', 'pruebas/fixtures/sectores/ejemplo.json']],
@@ -36,6 +38,14 @@ const pasos = [
   [process.execPath, ['pruebas/cables-valle.mjs']],
   [process.execPath, ['juego/pruebas/acto1.mjs']],
   [process.execPath, ['pruebas/arte-tienda.mjs']],
+  [process.execPath, ['herramientas/diagnosticar-rasante-berrio.mjs', '--pruebas']],
+  [process.execPath, ['herramientas/auditar-empalmes-valle.mjs', '--pruebas']],
+  /* lo de las otras IA unido el 8‑dic (§ 3.0 del pedido del 7‑dic): el panel del Metrocable, los paraderos de bus, las rutas de
+     buses del valle y el Supervisor de EnCicla */
+  [process.execPath, ['pruebas/metrocable-linea-metro-ui.mjs']],
+  [process.execPath, ['pruebas/paradero-bus-3d.mjs']],
+  [process.execPath, ['pruebas/rutas-buses.mjs']],
+  [process.execPath, ['pruebas/oficios-encicla-simulacion.mjs']],
 ];
 for (const [comando, args] of pasos) {
   const resultado = spawnSync(comando, args, { cwd, stdio: 'inherit' });

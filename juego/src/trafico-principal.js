@@ -26,8 +26,20 @@ export function ampliarRedRecta(red,sectores){
  * un ciclo de 12,4 s por cruce, desfasado por su posición; verde 5 s, ámbar 1,5 s y rojo 5,9 s. En el ámbar los carros
  * todavía pasan, como en la calle: para ellos es verde mientras la fase vaya por debajo de 6,5 s. */
 export const CICLO_CRUCE=12.4,VERDE_HASTA=5,AMBAR_HASTA=6.5;
+/* 7‑dic, pedido del autor: «cada juego debe tener su propio circuito de funcionamiento». Cada juego trae su ciclo:
+ * - Run City (Orbe): el de siempre, el de arriba.
+ * - EnCicla 3D: es arcade, y el rojo dura poco (4 s) para que pedalear no se sienta lento (R10).
+ * - El Metro 3D: es simulación, con un ámbar de 3 s, el valor común en las ciudades, y un ciclo más largo, de 20 s. Los
+ *   tiempos de Medellín están por confirmar con la Secretaría de Movilidad.
+ * Es provisional (M‑19 de docs/PREGUNTAS-PENDIENTES.md): faltan los tiempos de verdad y las dos fases por cruce, como se
+ * cuenta en el § 2.1 de docs/RELEVO-8DIC-PENDIENTES.md. Hoy todo el cruce cambia a la vez. principal.js escoge el ciclo
+ * con usarCicloCruce(), y los carros y las luces leen la misma fase. */
+export const CICLOS_CRUCE=Object.freeze({'run-city':Object.freeze({ciclo:CICLO_CRUCE,verde:VERDE_HASTA,ambar:AMBAR_HASTA-VERDE_HASTA}),encicla:Object.freeze({ciclo:11,verde:5.5,ambar:1.5}),metro:Object.freeze({ciclo:20,verde:9,ambar:3})});
+let cicloCruce=CICLOS_CRUCE['run-city'];
+export function usarCicloCruce(juego){cicloCruce=CICLOS_CRUCE[juego]||CICLOS_CRUCE['run-city'];return cicloCruce;}
+export const cicloCruceActual=()=>cicloCruce;
 // En JS % conserva el signo: normalizar solo los restos negativos evita un verde inicial espurio.
-export function faseCruce(t,posicion){let f=(t+(posicion[0]*7+posicion[1]*3)%CICLO_CRUCE)%CICLO_CRUCE;if(f<0)f+=CICLO_CRUCE;return f<VERDE_HASTA?'verde':f<AMBAR_HASTA?'ambar':'rojo';}
+export function faseCruce(t,posicion,C=cicloCruce){const L=C.ciclo;let f=(t+(posicion[0]*7+posicion[1]*3)%L)%L;if(f<0)f+=L;return f<C.verde?'verde':f<C.verde+C.ambar?'ambar':'rojo';}
 export class TraficoPrincipal{
  constructor({motor,escena,mundo,calidad='media',activo=true}){
   this.api=motor;this.mundo=mundo;this.activo=!!(activo&&motor);this.red={nodos:new Map(),carriles:new Map()};this.tope=calidad==='baja'?8:16;/* 1‑dic: más carros en la calle (el autor: «las ciudades ... casi vacías») */this.actual={actores:[],cruces:0};this.visual={visibles:0,lotes:0};this.cuenta=0;this.bloqueos=0;this.cargados=-1;this.t=0;this.proximo=0;this.fin=new Map();

@@ -2,6 +2,236 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 9-dic-2026 · Run City 0.35.0 «La versión central» · Claude central: los emblemáticos, el estilo híbrido, las ediciones enteras y la flexibilidad
+**Qué cambió:**
+- **Seis emblemáticos más:**
+  - el Parque de las Luces, abierto, con sus postes;
+  - la Biblioteca de la Plaza de las Luces, la pirámide de acero corten;
+  - el Monumento a la Raza;
+  - el Planetario;
+  - el Parque Biblioteca España;
+  - el Teatro Metropolitano.
+  Están en `comun/modelos/hitos.js` y se ponen desde `juego/src/valle-compartido.js`, con su piso y su zócalo.
+- **La estación del Metro, como la dibuja El Metro** (pedido del autor): dos andenes con marquesina, las vías, la franja amarilla, las barandas de vidrio y los puentes peatonales azules con escaleras.
+- **Flexibilidad: ninguna cancha pisa el viaducto ni una estación** (pedido del autor: «la estación en EnCicla se cruza con una cancha»):
+  - `acomodarCancha` corre y achica la cancha dentro de su terraza, y si no cabe no la pone;
+  - los estorbos son el viaducto, los rieles y las estaciones (`_estorbosDeCanchas`);
+  - las estaciones se asientan sobre el viaducto con `_asiento`.
+- **EnCicla 3D y El Metro 3D:** las notas de las APK dicen que son el juego original entero con su mapa cambiado por el valle 3D.
+- **Para las demás IA:**
+  - la skill `run-city-estilo-e-interfaz` (el acabado, la cámara de cada juego, las interfaces y la flexibilidad);
+  - `docs/RELEVO-10DIC.md`;
+  - M‑21 y M‑22 en las preguntas pendientes.
+
+**Qué se probó:**
+- `juego/pruebas/canchas-estorbos.mjs` (nueva):
+  - de 1.045 canchas, 1.037 quedan iguales, 4 se acomodan y 4 se quitan, todas junto a la estación Universidad;
+  - la del Estadio Cincuentenario queda como es.
+- `calzadas`, `modelos`, `fase4-valle`, `f5-ediciones`, `suelo-estadio`, `huellas-estadios`, `comentarios-tragados`, `traer-originales --comprobar` y `hitos-valle --comprobar`.
+- En Chromium:
+  - EnCicla 3D en el Parque Explora: el viaducto ya no cruza canchas;
+  - la estación nueva y los seis emblemáticos, con el acabado.
+
+**Lo que se arregló para unir (la CI en rojo):**
+- La escalera de la estación nueva se metía 14 cm bajo el suelo (`pruebas/valle-arte-f3.mjs`): sube 16 cm.
+- **Las cuentas del acabado:**
+  - sumaban el pase de las sombras, que three.js nunca cuenta, y el Centro daba 56 llamadas;
+  - ahora son las de la escena más la del pase, como antes del acabado, y dan unas 38.
+- **El acabado se acomoda al teléfono (la flexibilidad y la R10):** si la mediana del cuadro pasa de 45 ms, suelta el antialias y
+  después se dibuja directo. En SwiftShader a CPU 4× se apaga solo, y la racha de `navegador.mjs` ya no se queda sin reloj.
+- **`juego/pruebas/ruta1.mjs` medía la vía recta con su pendiente:**
+  - las vías del valle llevan la cota de cada punto desde el craqueo del 8‑dic;
+  - daba 531 «vías que tragan» que no tragaban;
+  - ahora mide la misma rasante que se dibuja (`alturasTramo`).
+
+**Qué falta:** el § 3 de `docs/RELEVO-10DIC.md`, por IA.
+
+## 9-dic-2026 · Run City 0.34.0 «De barrio» · Claude central: las UVA, los colegios, el trabajo, las tiendas y los centros comerciales como son (tercer pedido del autor del 9‑dic)
+- **El pedido del autor:** «quiero que también las UVA, los colegios, los lugares de trabajo, las tiendas y los centros comerciales estén bien recreados».
+- **Cómo son** (lo que se buscó antes de dibujar):
+  - las UVA de EPM se hicieron sobre los tanques de agua de los barrios: La Esperanza, sobre el tanque de Moscú; Los Sueños, sobre el de Versalles; El Encanto, alrededor del suyo;
+  - su plaza tiene la fuente interactiva, la cubierta grande (la «sábana»), las tuberías que hacen de luminarias y la banca larga;
+  - las del INDER no tienen tanque: San Javier, El Paraíso, Sol de Oriente, Sin Fronteras…;
+  - Santafé tiene su techo de vidrio sobre la plazoleta, y Oviedo, sus 320 locales.
+- **Los datos** (la tubería, en su orden: `canchas.py`, `verde.py` y `destinos.py`):
+  - los lotes de los colegios, las unidades deportivas, las parroquias y las UVA (de las capas oficiales y de Overture) quedan sin las casas que el relleno había inventado: 10 360 menos;
+  - 265 de los 533 lotes de colegio, unidad deportiva o UVA reciben su placa en el patio, cada una en su terraza (239 colegios, 18 unidades deportivas y 8 UVA). Los otros 268 no tienen espacio libre;
+  - 20 959 edificios saben lo que son. Los nuevos destinos: 1 368 oficinas, 557 cubiertas (78 de ellas, bombas de gasolina), 45 edificios de UVA, 35 tanques, 32 parqueaderos y 22 invernaderos. También hay 49 851 locales y 3 020 tiendas de barrio;
+  - las UVA: 15 plazas en los sectores, con su centro en el punto más despejado del lote. Las de EPM sin tanque en los datos llevan el suyo; las que tienen tanque redondo en los datos lo usan;
+  - quedan fuera de los sectores San Javier, El Paraíso, el Mirador de San Cristóbal y El Encanto, y Los Sueños no tiene sitio.
+- **El dibujo** (`comun/modelos/arquitectura.js`, cada destino con su estilo):
+  - la oficina: la fachada de vidrio por pisos, con el antepecho opaco de cada losa y el vidrio que de noche deja ver las luces; de cerca, los parales cada 1,5 m; abajo, el vestíbulo de vidrio y la marquesina;
+  - el centro comercial: la caja de paneles con sus juntas, el atrio de vidrio de la entrada, que sube sobre la azotea, las vitrinas sin toldo y la marquesina; arriba, las claraboyas (en cruz en los grandes) y las máquinas del aire;
+  - el colegio: los corredores abiertos de cada piso, con el antepecho del color del colegio y sus columnas, y el zócalo de su color;
+  - la UVA, con su celosía de colores; el parqueadero, con los pisos abiertos y su antepecho;
+  - el tanque: el cilindro con su cubierta, las juntas de los anillos, la baranda y la escalera de gato;
+  - la bodega de lámina (la industria): a dos aguas, con alero y costillas; la grande, en diente de sierra con su vidrio, como las textileras;
+  - la cubierta: la placa a su nivel, con su muro en la ladera, y las columnas;
+    - la placa cubierta de los barrios lleva el techo en arco de lámina, el piso azul con sus líneas y los arcos de microfútbol;
+    - la bomba de gasolina, la losa blanca con su franja de color (sin marca), las islas y los surtidores;
+    - se entra por debajo: se pisa la placa y también el techo, y al entrar se oculta el techo pero no la placa;
+  - el invernadero, de plástico claro y con su bóveda;
+  - la tienda de barrio: el primer piso pintado, la cortina enrollada, el aviso sin letras, el mostrador con su reja, las canastas y la mesa plástica con sus dos sillas en el andén. Va siempre en la mitad del lado mayor;
+  - el techo que se pisa es el que se dibuja (`_techoPisable`).
+- **La plaza de cada UVA** (`juego/src/mundo.js`: `uvaPlan` y `_plazaUva`):
+  - el piso claro con su anillo de color, la fuente de chorros que salen del piso, la sábana sobre sus columnas, las tuberías pintadas con su codo y su lámpara, y la banca que serpentea;
+  - en las de EPM, el tanque en la mitad, con su franja de color, su escalera y la baranda; arriba es un mirador, y el techo y cada escalón se pisan;
+  - la vegetación no cae en la plaza.
+- **En el valle denso**, los edificios pequeños con tienda o locales y los que no son de pisos (la cubierta, el tanque y el invernadero) llevan su detalle, también cuando el sector se arma de lejos y el jugador llega (`detalleDe`).
+- **Las tipologías** (`tipologias-medellin.json`): seis destinos nuevos con su paleta (oficina, UVA, cubierta, tanque, parqueadero e invernadero).
+- **Se probó:**
+  - `node --check` y la prueba de la arquitectura (`juego/pruebas/arquitectura.mjs`): un edificio de cada una de las 13 clases sobre una ladera del 15 %, sin caras al revés, con lo propio de cada uno;
+  - las dos baterías sin navegador, la de la raíz y la del juego, en verde;
+  - `validar.py`: los 564 727 edificios apoyados en el suelo (10 373 casas inventadas menos);
+  - al día: los hitos, los cables, las rutas de los buses, los semáforos y la bajada de Las Palmas, que se rehízo (el relieve de las terrazas la movía hasta 1,6 m);
+  - fotos en Chromium: la UVA de la Imaginación y La Libertad, un colegio con su placa, las torres de El Poblado, Santafé, las bodegas en diente de sierra y una tienda de cerca. **Corrección (9‑dic, tarde):** las fotos de cerca de una placa cubierta y de una bomba no salieron (el sector no alcanzó a armarse a tiempo en la prueba); quedan por tomar, y la prueba de la arquitectura sí arma las dos.
+- **Falta:**
+  - las UVA que caen fuera de los sectores;
+  - los colegios cuyo edificio no está en los datos (solo queda su placa);
+  - las quebradas, las canteras, las fachadas de los templos y el suelo del bosque;
+  - la prueba completa de las vías empinadas y las del navegador;
+  - § 3.3 a § 3.8 y § 4.
+
+## 9-dic-2026 · Run City 0.33.0 «Como es» · Claude central: lo genérico del valle (pedido del autor del 9‑dic) y la física de las vías empinadas
+- **El pedido del autor (9‑dic):** «hay lugares demasiado genéricos, sin un diseño acorde a lo que son; muchos lugares que sí tienen bastantes árboles no los tienen, y muchas cosas más: busca qué otros casos parecidos existen».
+- **El escaneo de lo genérico** (`mundo/tuberia/valle/escanear_generico.py` → `mundo/valle/fidelidad/escaneo-generico.json`) compara seis cosas con los datos abiertos (las capas oficiales de Medellín, que baja `fuentes_vida.py`, y Overture):
+  - el verde, las quebradas, los equipamientos, los usos especiales, la vida del primer piso y los edificios sin tipología;
+  - lo que mostró: el juego solo sabía «edificio», «casa» y «bodega». De 574 colegios, 26 tenían algo propio; de 221 templos, 3; los parques del juego cubrían una parte del verde, y en El Poblado ninguna fachada tenía vitrina.
+- **El verde, sembrado como es** (`verde.py` y `VERDE` en `mundo.js`): 13 024 pedazos en 2 627 sectores, 3 795 ha. Son bosque, retiros de quebrada, ribera, golf, cementerios, campus, parques, corredores y zonas verdes, cada uno con su densidad, sus especies, sus bancas y el tono de su suelo. Se quitaron 7 820 casas inventadas que estaban sobre un verde seguro. Los parques del juego cubren el 90,9 % del verde de los datos.
+- **Lo que es cada edificio** (`destinos.py`, `ACENTO` y los locales en `comun/modelos/arquitectura.js`):
+  - 27 337 edificios con destino: colegio, universidad, el templo con su campanario, salud, deporte, cultura, comunitario, institucional, industria (bodega) y centro comercial;
+  - 56 874 locales de primer piso en 14 485 edificios, con vitrinas y cortinas, también en las casas pequeñas;
+  - los equipamientos con pieza propia o edificio vestido pasan, por ejemplo, de 26 a 565 de 574 colegios, de 3 a 219 de 221 templos y de 6 a 98 de 103 sedes de salud.
+- **Las canchas y los juegos infantiles** (`canchas.py`, y los modelos `arco`, `tablero` y `juegos` en `comun/modelos/ciudad.js`):
+  - 780 canchas (431 de baloncesto, 179 placas, 139 de fútbol y 31 de tenis) y 364 juegos, con el piso, las líneas, los arcos, los tableros y la malla de cada clase;
+  - **cada cancha en su terraza, sobre la montaña** (el autor, después de ver las fotos: «aquí sí construimos encima de las montañas»). Cada cancha es una placa plana a su nivel:
+    - bajo ella, el terreno se corta y nunca asoma por la losa;
+    - alrededor, el relleno baja en su talud de grama a 45°;
+    - donde una vía o una casa no deja rellenar, queda el muro de contención de concreto (`mundo.js`), con sus juntas, la humedad abajo y contrafuertes en los altos;
+    - la placa se pisa a su altura (`rejPiezas`) y el muro es una pared para quien va abajo;
+    - las casas al borde del corte no se hunden: quedan sobre su zócalo (`zocalo_m`, que cuentan `validar.py` y `al_plano.py`);
+    - rehacerlo da lo mismo. Antes, 272 canchas de ladera no se dibujaban;
+  - **como son en las fotos de esos lugares:**
+    - las fotos: la cancha sintética de Betania Belencito, la placa de Enciso, la de La Divisa con su muro bajo, y el tenis del Country Club Ejecutivos en la loma de Los Balsos. Las fuentes son medellin.gov.co, iacworldwide.com y eltiempo.com;
+    - la placa de los barrios: el acrílico azul con su franja verde, el muro bajo pintado y la malla alta (6 a 8 m), casi siempre con malla de techo para que el balón no se vaya loma abajo;
+    - el tenis: polvo de ladrillo, lona verde en la malla y reflectores;
+    - el fútbol: las mallas altas detrás de los arcos, los reflectores y una baranda si hay muro;
+  - **el tenis también por los lugares de Overture:** cuenta la cancha a menos de 150 m de un club o una cancha de tenis, pero no de una tienda (en Colombia «tenis» también es el zapato), y la que va en hilera con una de tenis. El Country queda con sus ocho canchas de tenis en terrazas; antes, tres eran «baloncesto»;
+  - sin nivel (un sector viejo), la losa se sigue tendiendo sobre los triángulos del terreno (`tendida` en `juego/src/calzadas.js`).
+- **La física de las vías empinadas** (la prueba de las vías empinadas había caído a 10 de 20):
+  - en el vértice de la Calle 56FE (42 %) el jugador quedaba 1,25 m en el aire, sobre la punta del tramo anterior: `_sobreVias` ya no toma la punta si hay calle de frente;
+  - la ladera paralela a una calle empinada era un muro de frente: en el motor 5.9.1 (`HOLGURA_VIA`, en `motor/src/fisica/seguridad.js`) el límite de la pendiente es el de la propia vía, más 0,15;
+  - el piloto de la prueba frena con S y gira a la vez (con A+D frenaba sin poder girar);
+  - el monopatín bajo el cable llega en 47 s y sin caídas. Lo demás se repite en la prueba completa.
+- **EnCicla 3D:** 130 estaciones en el valle, 128 del original (D‑3 de `docs/PREGUNTAS-PENDIENTES.md`). Faltan 5: Fabricato, Parque Explora, Los Naranjos, Ditaires y Pilsen.
+- **Se probó:**
+  - `node --check`, `comentarios-tragados`, `calzadas.mjs` y las dos baterías sin navegador, la de la raíz y la del juego, en verde:
+    - `calzadas.mjs`, con la losa tendida: 300 canchas al azar, cada pedazo en un solo triángulo y sin huecos;
+    - `validar.py`: los 575 100 edificios apoyados en el suelo;
+  - en la orilla del valle no había casas flotando:
+    - el problema: una casa de V54_127 flotaba 1,3 m porque `canchas.py` no encontraba la altura del borde de arriba (allí no hay sector) y la dejaba sin zócalo;
+    - el arreglo: ahora la toma del vecino de abajo o de la izquierda, porque las costuras son iguales;
+  - los modelos volvieron a mirar a su parque:
+    - el problema: al contar como «parque» los retiros, las canchas, los juegos y las UVA, la Catedral y la Torre de la Aguja le daban la espalda a su plaza;
+    - el arreglo: `hitos-valle.mjs` solo cuenta los parques y las plazas de verdad;
+    - se rehicieron `hitos-valle.json`, los cables (las torres siguen la cota de las terrazas) y las rutas de los buses;
+  - el escaneo de lo genérico y la prueba de seguridad del suelo del motor (7b);
+  - fotos en Chromium:
+    - la placa de Betania, una cancha de fútbol y un arco de cerca;
+    - las canchas en terraza y la ladera sin canchas torcidas.
+- **Falta:**
+  - lo que sigue, el tercer pedido del autor del 9‑dic: «que también las UVA, los colegios, los lugares de trabajo, las tiendas y los centros comerciales estén bien recreados»;
+  - las quebradas: 623 km en los datos y ninguna en el juego (solo el río);
+  - las canteras, las fachadas de los templos y el suelo del bosque;
+  - la prueba completa de las vías empinadas y las del navegador;
+  - § 3.3 a § 3.8 y § 4.
+
+## 8-dic-2026 · Run City 0.32.0 «Puertas adentro» · Claude central: § 3.0 a § 3.2 del pedido del 7‑dic y los interiores
+- **§ 3.0:** unidas las ramas de las demás IA (#130, #151 a #157 y #159) y sus pruebas en la batería.
+- **§ 3.1, la topografía y la física:**
+  - el valle craqueado otra vez (`craquear.py`): la cota de cada punto de la vía (`h_cm`), rasante suave, corte y relleno, tope del 30 %, orillas y suelo junto a los altos;
+  - el escaneo (`herramientas/escanear-valle.mjs`): bordes con caída 5 774 → 0, vías flotando 6 242 → 1 000, enterradas 8 485 → 385, picos junto a las vías 2 750 → 378 y acantilados 9 575 → 365; Orbe también se escanea (`--orbe`);
+  - barandas y muros que chocan (`juego/src/bordes.js`) y la red de seguridad del suelo del motor 5.9.0;
+  - 24 vías que el craqueo dejaba cruzándose a sí mismas, arregladas, y `craquear.py` ya no las deja;
+  - 49 vías que la rasante había sacado de su trazo (puntos de otra calle), de vuelta en él: `craquear.py` (`con_alturas`) ya no mete puntos a más de 0,6 m del eje ni hacia atrás;
+  - el piloto (`juego/pruebas/piloto.mjs`) sigue el camino unos metros adelante, según su velocidad. Antes apuntaba a un vértice a 14 m o más y se cortaba las curvas cerradas. Ahora frena antes de ellas y, si se atasca, apunta más cerca para salir;
+  - una baranda tapaba la boca de una calle del 43 % bajo el cable de El Pinal: la boca de una vía que sale del mismo cruce queda abierta aunque baje rápido (`bordes.js`);
+  - regenerados los semáforos, los cables, los rieles, los hitos (los miradores con zócalo, V‑6) y las rutas de buses.
+- **El plano primero (pedido del autor del 8‑dic: el plano dibujado a escala y el 3D sobre él, con los mapas 2D de El Metro y EnCicla de referencia):**
+  - `mundo/tuberia/valle/plano.py` dibuja a escala una zona con tres capas: las capas oficiales de la Alcaldía (manzanas, espacio público y malla vial), el mapa 2D vectorial de El Metro (`vias.js`) y lo del juego;
+  - también mide dónde no coinciden: las cifras van en `mundo/valle/plano/<zona>.json`, y el dibujo `.svg` se rehace con el mismo comando;
+  - `mundo/tuberia/valle/al_plano.py`: el relleno de Medellín, dentro de su manzana oficial: 49 562 construcciones recortadas y 32 408 quitadas. El relleno fuera de su manzana pasó de 20–32 % a 0 % en el Centro, Laureles, El Poblado y la Comuna 13. Se repite sin cambiar nada (las holguras cubren el decímetro del formato);
+  - `rellenar.py` ya construye solo dentro de las manzanas oficiales;
+  - lo que mostró el plano:
+    - en El Poblado el 52 % de la vía del juego cae dentro de manzanas oficiales: son las vías internas de las unidades cerradas, que la Alcaldía cuenta como manzana (el mapa de El Metro, el 60 %);
+    - el occidente de la Comuna 13 tiene manzanas, y el juego no tiene nada ahí (§ 3.5).
+- **§ 3.2, los dibujos:**
+  - lo que tapa la vista se oculta entero, con una silueta tenue: el edificio, el tablero y las pilas del viaducto y las piezas (pedido del autor);
+  - balcones, rejas y antenas por tipología (`comun/modelos/arquitectura.js`);
+  - la cancha del estadio y la terraza de los miradores se pisan (`PISO_PIEZA` en `mundo.js`), y el decorado no cae encima.
+- **Los interiores (pedido del autor), `juego/src/interiores.js`:**
+  - uno de cada cinco edificios con puerta se visita a pie: tienda de barrio, panadería, café, taller de bicis, casa o bodega;
+  - los muebles salen de una semilla y chocan; quien atiende saluda;
+  - en uno de cada tres hay Páginas (`guardado.interiores`, un campo nuevo que no rompe el guardado);
+  - las paredes solo se ven por dentro y se sale por la puerta o con 🚪 Salir.
+- **La prueba de los buses:** el conductor honesto ya no se pasa el rojo en la bajada nueva del 14 %. Ahora decide si alcanza a cruzar antes del rojo y no suelta el freno una vez decidió parar.
+- **Se probó:**
+  - `node --check`, `pruebas/sintaxis-juego.mjs` (171 módulos), `comentarios-tragados`, `techos`, `hitos-valle --comprobar`, `cables-valle`, `rutas-buses`, `semaforos-valle --comprobar` y `validar.py`;
+  - el piloto de las vías empinadas (`juego/pruebas/vias-empinadas.mjs`), con el piloto que sigue el camino:
+    - bajo el cable llegan los cinco, y cuatro sin caídas: el carro llegó a 74 km/h a una curva y se salió;
+    - en la Comuna 13 llegan todos, pero la moto se cayó a 81 km/h, y la bici y el monopatín se apartaron 30 m de la ruta;
+    - desde ahí el piloto frena en las bajadas fuertes, y la prueba se repite;
+  - en Chromium a 412×860: un café y un taller del Centro (entrar con el botón, adentro, salir y volver a entrar).
+- **Falta:**
+  - las 1 000 vías flotando y las 385 enterradas, las 36 pendientes imposibles y la silueta del valle;
+  - los puentes y el decorado con el círculo, el bordillo y la pasada visual por zonas;
+  - § 3.3 a § 3.8 y § 4;
+  - #160, #161 y #162 de Eón: lo que traen ya está en esta rama (los mismos PR unidos y las piezas que se pisan en general).
+
+
+
+
+## 7-dic-2026 · Suelo de la cancha elevada — Eón
+- La superficie reconoce el césped de estadios abiertos cargados al aterrizar desde arriba. Se usa la forma y altura del modelo, sin levantar al jugador desde el terreno inferior.
+- La regresión con la posición real comprueba altura, límites, sector descargado y consulta sin techos; las pruebas rápidas y la sintaxis pasaron. Quedan la inspección visual, el acceso a pie y las colisiones del zócalo. Estado de CI y navegador en el PR. — Eón
+
+## 7-dic-2026 · Reservar la huella del estadio — Eón
+- Se evita generar árboles, bancas y otras piezas del parque dentro de la huella del estadio abierto, con un margen de 3 m, incluso en sectores vecinos. No cambia las físicas ni elimina mobiliario ya dibujado por otras capas.
+- Pasan las pruebas rápidas, sintaxis e importaciones y la geometría de la huella real y girada. La comprobación visual del estadio y las pruebas restantes quedan documentadas en el PR. — Eón
+
+## 7-dic-2026 · Integración del relevo — Eón
+- Base Claude B 576ed66a: integrados en rama de trabajo #130, #151, #152, #154, #157 y #156, preservando sus aportes. Pruebas rápidas sin navegador en verde.
+- #153 produce conflictos en guardado, oficios, principal y pruebas; se abortó su unión. #155 sigue pendiente por duplicidad con Claude B. No se ha probado integración en navegador ni se ha unido a main. — Eón
+
+## 7-dic-2026 · sobre Run City 0.31.0 · Claude B, con el mando: los semáforos del valle con un ciclo por juego, el #158 unido y el relevo explícito
+- **El autor:** «¿adaptaste todos los semáforos de la ciudad y el valle? Son esenciales, cada juego debe tenerlo con su propio circuito de funcionamiento». También: «termina lo que hacía Claude A», «toma el mando» y «deja por explícito esas cosas pendientes».
+- **La respuesta:** no estaban. Solo Orbe tenía semáforos (85 cruces), con un solo ciclo para todos.
+- **1. El valle, con 1 248 cruces con semáforo** en 408 sectores:
+  - `herramientas/semaforos-valle.mjs` los escribe en `mundo/valle/ciudad/semaforos.json` (21 KB), con la regla de las dos avenidas de nombre distinto (M‑19);
+  - `mundo.js` los marca al cargar cada sector, y de ahí salen solos los postes, la cebra, las luces y los carros que frenan;
+  - el empaquetador ya lleva el archivo.
+- **2. Un ciclo por juego** (`CICLOS_CRUCE`), escogido con la edición:
+  - Run City: 12,4 s, el de siempre;
+  - EnCicla 3D: 11 s, con un rojo de 4 s (R10);
+  - El Metro 3D: 20 s, con un ámbar de 3 s.
+- **3. El #158 de Claude A, unido** (`c04c689`, con las 19 pruebas de la CI en verde). Ya salió la release `v0.31.0-c04c689` con el `RunCity.apk`, y se lanzó `apks-derivados.yml` para EnCicla y El Metro.
+- **4. Main traído a la rama del #159.**
+  - En `todo.mjs` quedan las pruebas de los dos.
+  - La M‑17 de Claude A (el choque) se quedó con su número. El Técnico y el Balance pasaron a la M‑18, y entraron la M‑19 (los semáforos) y la M‑20 (los rompecabezas).
+- **5. El relevo, explícito:** `docs/RELEVO-8DIC-PENDIENTES.md`, con los links, lo que falta en orden y el prompt de mañana.
+- **Se probó**, en verde:
+  - `semaforos-ciclos.mjs`, que es nueva y falla si se quita el marcado;
+  - `choque-que-desliza`, `contraste-y-formas`, `trafico-principal`, `trafico-valle`, `fase4-valle`, `cruces-orbe` y `comentarios-tragados`;
+  - el empaquetador entero.
+- **Falta:**
+  - las corridas en Chromium del #159: `rompecabezas-navegador` nunca se ha visto entera;
+  - las dos fases por cruce;
+  - `carrera.js` con el ciclo del juego;
+  - la fase de las bicis y la prioridad del Metroplús;
+  - Turno Cero;
+  - la lista oficial de Medellín.
+- **Firma:** — Claude B
+
 ## 7-dic-2026 · Run City 0.31.0 «De refilón» · Claude A: el choque que desliza (A‑P3), los APK de las ediciones y la web
 - **El autor:** «continúa» (7‑dic). Lo de Claude A en el relevo (`docs/RELEVO-8DIC.md`, § 2): unir lo de la ronda sin dejar nada colgado, entregar comprobados los links del § 9 de `docs/RONDA-6DIC-NOCHE.md` y seguir con lo que queda de PAKO 2 en el motor.
 - **1. El choque que desliza** (A‑P3 de PAKO 2), con el motor 5.8.0 (motorcity #78; `choquePared` en `motor-v6/src/fisica/arcade.js`, con sus pruebas y el reporte `motorcity/reportes/2026-12-07-el-choque-que-desliza.md`):
@@ -56,6 +286,99 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - de PAKO 2 en el motor: A‑P4 (el derrape, sin marcas de llanta por la decisión M‑3) y A‑P7 (la música por capas);
   - el historial de la obra al día con la 0.31 y el motor 5.8.0, en motorcity (`docs/propiedad-intelectual/`), con las huellas del 7‑dic.
 - **Firma:** — Claude A
+
+## 7-dic-2026 · sobre Run City 0.30.0 · Claude B: el Técnico y el Balance de EnCicla 3D, la «operación de campo» del original
+- **El autor:** «Ahora sí necesito que todos los juegos queden completos y profesionales». Siguen los modos 🔴 de la matriz de EnCicla 3D (§ 2.1 de `docs/RONDA-6DIC-NOCHE.md`).
+- **1. Técnico** (`juego/src/modos/encicla-campo.js`, puro, y su parte en `encicla-arcade.js`):
+  - un turno de 3 fallas en una zona de verdad del valle, con dos vivas a la vez. Cada una tiene su plazo, calculado con la ruta;
+  - se llega en la bici y se repara con uno de los tres minijuegos del original, en el panel del juego y con botones de 48 px que se distinguen por la forma (A‑4):
+    - el tótem: mirar la secuencia y repetirla, sin destellos (A‑6);
+    - las luces de los anclajes: cambiar los LED apagados;
+    - el celular: cada cable en su puerto;
+  - hay combo hasta ×3, el tiempo medio de respuesta y +20 Hojas por un turno sin vencidas. Una vencida sigue ahí y vale la mitad. A la tercera llega el relevo, como la suspensión del Préstamo;
+  - con ✕ la falla queda para después: se sale del aro y se vuelve a entrar. Si hay otro panel abierto, la reparación espera a que se cierre.
+- **2. Balance:**
+  - 3 órdenes por turno: retirar bicis de las estaciones llenas y llevarlas a las vacías;
+  - se maneja el camión de Las Bicis de Antigravity (`camionBicis`, #142). Reemplaza al camión del jugador mientras dura el modo, muestra las bicis que lleva (de 0 a 8) y sus ruedas giran;
+  - al cargar o descargar el camión se queda quieto, una bici cada 0,35 s;
+  - el GPS escoge la orden que se cumple entera con la carga de ahora;
+  - al terminar vuelve el vehículo de antes. En medio del modo, el garaje y la tecla V no cambian de vehículo, y el guardado conserva el de antes.
+- **3. La zona del turno:** una estación cercana y sus vecinas a menos de 900 m, hasta 5 en el Técnico y 6 en el Balance. Antes se pedían todas, y desde Bello, Copacabana o Caldas la zona quedaba en el centro de Medellín, a 7 a 33 km. Ahora, donde las estaciones están regadas, bastan 3 del mismo municipio. Desde 122 de las 126 estaciones la zona queda a menos de 2 km.
+- **4. La interfaz:** con una ruta en el GPS, el aviso baja un poco en el celular parado para no tapar el letrero del GPS, que va junto al radar (`estilos.css`).
+- **Licencia creativa:** la M‑18 de `docs/PREGUNTAS-PENDIENTES.md`. Trae los números, las 3 tareas en vez de las 4 fallas del original, el cambio de la operatividad por la respuesta media y la duración de unos 3,5 a 5 minutos.
+- **Probado:**
+  - `juego/pruebas/encicla-campo.mjs`, en la suite del juego. Revisa:
+    - la zona desde las 126 estaciones;
+    - los tres minijuegos con sus errores y su HTML;
+    - turnos enteros con un técnico de prueba que rueda de verdad. A 10 m/s son impecables con combo ×3; a 4 m/s hay 18 vencidas en 10 turnos (0 con «Sin prisa»); quieto, el relevo llega a los 363 s;
+    - en `EnCiclaArcade`: el panel, ✕, el otro panel, el camión con el modelo que se rehace y el guardado;
+  - `encicla-arcade.mjs`, `comentarios-tragados.mjs` y `sintaxis-juego.mjs` (152 módulos), en verde;
+  - en el navegador: RESULTADO-NAVEGADOR.
+- **Falta:** el Anfitrión, el Mecánico (con el panel de Antigravity), la Bodega y el Supervisor de EnCicla; las novedades del día en el mundo; los buses alimentadores de El Metro.
+## 7-dic-2026 · Auxiliar de Eón · tres zonas de empalmes del valle
+- Tres sectores centrales de puertas del índice y halos disjuntos: 27 sectores, 275 nodos y 366 tramos sumados por zona; 28 nodos centrales clasificados, 10 empalmes, 7 candidatos pendientes, 3 bajo relieve (Berrío 1, Palmas 2). Palmas n35lsl4w3s: −63,49 cm de margen y 98,71% enterrado. Rionegro 1 candidato. CLI --zonas, --pruebas ampliado y veto de halo incompleto; cálculo V8 sobre fuentes reales en cada zona y 4 regresiones puras de agregación/ausencia/contraejemplo. Node y CI nuevos pendientes. Sin tocar mundo ni motor.
+
+— Auxiliar de Eón
+
+## 7-dic-2026 · Auxiliar de Eón · auditoría local de empalmes del valle
+- 9 sectores, 183 nodos y 258 tramos decodificados; 16 nodos en V57_103, 5 empalmes evaluados. Cuatro candidatos pendientes sin enterramiento/huellas ni falta de cobertura XZ detectados, Berrío permanece vetado por relieve. 11 nodos fuera de filtro (7 grado, 2 otras redes, 2 tipo/nivel). CLI por sector central con halo obligatorio, clasificación y regresión territorial en pruebas/todo.mjs. Cálculo exacto con fuentes recuperadas en V8, Node/CI nuevos pendientes. No es exhaustivo del valle ni autoriza modificaciones. Sin tocar motor/mundo.
+
+— Auxiliar de Eón
+
+## 7-dic-2026 · Auxiliar de Eón · cobertura continua del empalme y física XZ
+- Intersección geométrica del triángulo con la malla de relieve: área total 0,0159006305 m², enterrada 0,0044964857 m² (28,28%), margen −1,832 a +9,782 cm; una pieza de terreno, cobertura completa dentro de tolerancia. Cápsulas de Mundo.superficie ya cubren XZ por convexidad de discos de extremos, radio 3,52 m y margen radial 2 cm. No confundir cobertura con altura física. No elevar parche aislado ni tocar colisiones. 17 pruebas puras y regresión territorial exacta V8 aprobadas; CI nueva pendiente. Motor/mundo intactos.
+
+— Auxiliar de Eón
+
+## 7-dic-2026 · Auxiliar de Eón · empalme exterior mínimo de Berrío
+- Dos tapas casi rectas (desviación 0.148741°): triángulo exterior 0.01590063 m², abertura 0.009086 m, sin intersección de huellas en dos sectores. Ensayo cruzado con herramientas #130 (9584028) recupera las 161 incidencias de 18 combinaciones locales a 1,25 cm; no se cambia ruta. Relieve exacto en vértices revela margen mínimo -1.832 cm: el parche no se autoriza. 11 pruebas puras y cálculo territorial exacto V8 aprobados; prueba territorial agregada a pruebas/todo.mjs. CI nueva pendiente. Sin editar motor/mundo.
+
+— Auxiliar de Eón
+
+## 7-dic-2026 · Auxiliar de Eón · rasante y huella de Berrío (diagnóstico)
+- Desde 0.30.0: el disco hipotético de #130 no debe aplicarse. Rasantes coinciden en nodo (~0,2 mm), pero el plano difiere hasta 25,6 cm a estación 4,1 m e intersecta en XZ una huella de edificio. CLI independiente y cinco pruebas puras V8 aprobadas; cálculo con sectores reales. Falta validar terreno y empalme recortado. #130 listo para revisión, sin fusionar; no activar curvas.
+
+— Auxiliar de Eón
+## 7-dic-2026 · Relevo 8-dic (Revisión visual de Run City 0.30.0 + arreglos CSS) · Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual)
+- **Qué cambió:** revisión visual real en Chromium (`412 × 860` y `860 × 412`) de lo nuevo de la 0.30.0 (`docs/RELEVO-8DIC.md` § 2 y § 4) + corrección inmediata de los 4 hallazgos de interfaz/CSS encontrados:
+  - `docs/revisiones/2026-12-07-gemini-revision-visual-030.md` + 16 capturas de evidencia antes/después en `docs/revisiones/img-2026-12-07-030/` cubriendo **Sala de Control**, **Puesto de Control**, **Campus universitario · Laureles**, **Estadio · Niquía** y **Miradores del valle**;
+  - `juego/estilos.css`: `#contemplar` (Miradores) pasa a columna flex con `.ct-datos` desplazable y botones siempre fijos (corrige el recorte total de los 4 botones a `bottom = 442 px` en `860 × 412`, V‑1), corte 2×2 ampliado de `400 px` a `440 px` (corrige el desborde de `🌅 Atardecer` en `412 × 860`, V‑2) y `#aviso` vertical bajado a `+276px` para no pisar el radar `#gps-mini` (V‑3);
+  - `comun/ui/{monitoreo-encicla,puesto-control-metro,mecanico-encicla,bodega-encicla}.css`: reemplazadas 11 declaraciones inválidas `font: 800 ... inherit` por propiedades tipográficas explícitas (restaura peso negrita en todos los botones) y `.pc-grid` cambiado a `auto-fit` en horizontal `860 × 412` para que `Empalme Bello` aproveche el ancho completo (V‑4).
+- **Qué se probó:** `node juego/pruebas/todo.mjs --sin-navegador`, todas las suites de paneles 2D (`monitoreo`, `puesto-control`, `mecanico`, `bodega`, `anfitrion`, `metrocable`, `supervisor`), `hitos-fidelidad-valle.mjs`, `ronda-6dic-contenido.mjs`, `comentarios-tragados.mjs`, `sintaxis-juego.mjs` y `traer-motor.mjs --comprobar` en verde; re-verificación visual en Chromium confirmando `0` recortes, `0` desborde interno en `#contemplar` (`412 × 860` y `860 × 412`) y `fontWeight: 800` en botones de Sala y Puesto de Control.
+- **Qué falta:** revisión y unión de Claude A a `main`, y evaluar en la siguiente pasada 3D los hallazgos documentados V‑5 (vegetación/suelo pisable en `Estadio · Niquía`), V‑6 (`zocalo_m` para miradores en ladera) y V‑7 (`D‑6` y escala `1.3×` en `#oficio`); el arte de tienda espera decisión del autor sobre P‑11.
+## 7-dic-2026 · Relevo 8-dic (Paraderos 3D de bus + guiones completos de Gómez y Rosalba) · Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual)
+- **Qué cambió:** paquete aditivo para desbloquear el modo de buses y completar los diálogos de todos los oficios nuevos de EnCicla 3D y El Metro 3D (`coord/buzon/20261207-0600-claude-a-lo-de-gemini-y-eon.md`):
+  - `comun/modelos/paradero-bus.js`: `paraderoAlimentador()` (288 tris, 2,8 × 7,2 × 3,06 m) y `estacionCorredor()` (588 tris, 4,8 × 14,11 × 4,2 m, andén a 0,90 m con 2 bahías y acceso escalonado), en cajas cerradas apoyadas en `y >= 0`, con luminarias nocturnas emisivas, sin marcas ajenas y listas para emparejar con `busAlimentador` (#145);
+  - `contenido/encicla/guion.json`: +18 líneas de Gómez (`encicla_tec_*`, `encicla_bal_*`, `encicla_anf_*`, `encicla_mec_*`, `encicla_bod_*`, `encicla_sup_*`; total 43) sin modificar las 25 existentes;
+  - `contenido/metro/guion.json`: +8 líneas de Rosalba (`metro_bus_01..04` y `metro_cab_01..04`; total 31) sin modificar las 23 existentes;
+  - `pruebas/paradero-bus-3d.mjs`: verificación de geometría, `minY = 0`, normales, emisivos, presupuesto móvil y guiones ampliados.
+- **Qué se probó:** `node pruebas/paradero-bus-3d.mjs`, `node pruebas/bus-alimentador-3d.mjs`, `node pruebas/ronda-6dic-contenido.mjs`, `node pruebas/comentarios-tragados.mjs`, `node pruebas/sintaxis-juego.mjs` y `node herramientas/traer-motor.mjs --comprobar` en verde; inspección visual 3D en Chromium WebGL (`THREE.FrontSide`) emparejando ambos paraderos con los buses alimentador y corredor con puertas abiertas (corregidos los antepechos de la escalera hasta `y = 0`).
+- **Qué falta:** revisión y unión de Claude A a `main` y enlace de los modelos y diálogos en los modos jugables de Claude B.
+## 7-dic-2026 · Relevo 8-dic (El Metro 3D: 5 rutas reales de buses del valle y simulador puro ConducirBus) · Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual)
+- **Qué cambió:** para destrabar el modo 🔴 «Buses» (Corredores troncales y Alimentadores) de El Metro 3D sin conflictos con `principal.js`, `oficios.js`, `guardado.js` ni las PRs abiertas (`#152`–`#155`):
+  - `herramientas/rutas-buses.mjs` (con `--comprobar`): traza con el GPS común del motor (`motor/src/mundo/gps.js`) sobre `mundo/valle/ciudad/red-gps.json` y el relieve real de los sectores **5 rutas urbanas del Valle de Aburrá** en `contenido/metro/rutas-buses.json` (`77 KB`, `0` puntos sin altura): `C1` Corredor Troncal 1 (Belén — Aranjuez, `10 283 m`), `C2` Corredor Troncal 2 (Laureles — Centro, `5 173 m`), `A1` Alimentador Suroriental (El Poblado, `5 501 m`, `+169/-150 m`), `A2` Alimentador Sur (Envigado — Sabaneta, `5 873 m`) y `A3` Alimentador Norte (Bello — Niquía, `5 215 m`), cada una con 5 paradas reales, transbordos al Metro y `rumbo_rad` tangente a la vía para alinear `paraderoAlimentador` y `estacionCorredor`;
+  - `juego/src/modos/rutas-buses.js` (`ConducirBus`, `acelBusDe`, `notaParadaBus`, `tiempoReferenciaBus`, `muestrearRuta`, `estadoSemaforo`): motor de simulación pura siguiendo `run-city-simulacion` (muescas `A1..A4 / N / F1..F4 / EM`, gravedad real en lomas con retención en pendiente, límite urbano `50/40 km/h` con limitador electrónico, bahía de `12 m`, enclavamiento de puertas `5 s`, semáforos deterministas, «Sin prisa», pausa real y `punto()` listo para la ranura `paseo` junto a `busAlimentador`);
+  - `pruebas/rutas-buses.mjs`: verificación honesta y determinista sin teletransportes.
+- **Qué se probó:** `node pruebas/rutas-buses.mjs` (`C2`: precisión 91 %, puntualidad 90 %, comodidad 100 %, nota 95, `+38` créditos; `A1` en lomas: precisión 100 %, puntualidad 90 %, comodidad 100 %, nota 98, `+39` créditos; conductor imprudente penalizado a nota `10` con `0/4` servidas y `3` infracciones; pausa real, enclavamiento de puertas y `--comprobar` en verde), `node pruebas/comentarios-tragados.mjs`, `node pruebas/sintaxis-juego.mjs` (`158` módulos) y `node herramientas/traer-motor.mjs --comprobar`.
+- **Qué falta:** revisión y unión de Claude A a `main`, y enlace visual en la ranura `paseo` de `principal.js` con `busAlimentador` y `paraderoAlimentador`/`estacionCorredor` por Claude B o Codex.
+## 7-dic-2026 · El Metro: Metrocable «Arma la línea»
+- Se conecta al menú de pausa de El Metro 3D el panel de Antigravity, con tres laderas y un reto didáctico de apoyos, presupuesto y cabinas. Sus cifras son reglas del juego, no un diseño de ingeniería real.
+- El evaluador compara el despeje sin redondearlo hacia arriba, para que 7,98 m no cumpla el mínimo de 8 m. Aprobar una ladera por primera vez entrega 40 créditos, guardados de inmediato, y repetirla no vuelve a pagarlos. La pausa bloquea las acciones y salir pide confirmación.
+- La prueba de lógica recorre las tres laderas, pausa, rechazos, recompensa única y persistencia. En Chromium táctil (412 × 860 y 860 × 412), con toques reales y sin capturas: acceso desde la pausa, pausa de la obra, las tres laderas, premio guardado, recarga, repetición sin premio y salida. Se corrigieron dos esperas de la prueba: el CSS y el índice del corredor. La prueba física en celular sigue pendiente. — Eón
+## 7-dic-2026 · Relevo 8-dic (4 simuladores puros de oficios de EnCicla 3D: Anfitrión, Mecánico, Bodega y Supervisor) · Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual)
+- **Qué cambió:** cuatro módulos de simulación pura y determinista (sin DOM ni Three.js, con azar con semilla e interfaz uniforme `paso(dt)`, `accion(ev)`, `vista()`, `resumen()`) para acelerar la integración de Claude B y Codex en `oficios.js` sin conflictos con `principal.js`, `oficios.js` ni `guardado.js`:
+  - `juego/src/modos/anfitrion-estacion.js` (`AnfitrionEstacion` <-> `comun/ui/anfitrion-encicla.js`);
+  - `juego/src/modos/taller-mecanico.js` (`TallerMecanico` <-> `comun/ui/mecanico-encicla.js`);
+  - `juego/src/modos/bodega-repuestos.js` (`BodegaRepuestos` <-> `comun/ui/bodega-encicla.js`);
+  - `juego/src/modos/supervisor-turno.js` (`SupervisorTurno` <-> `comun/ui/supervisor-encicla.js`, compatible con `contenido/encicla/novedades.json` y encadenado real mediante `registrarResultadoOficio`);
+  - `pruebas/oficios-encicla-simulacion.mjs`: verificación honesta de juego activo vs quieto/erróneo, pausa real, `Sin prisa` (`factorPlazo`), camión de balance, herramientas, descarte con combos `×1..×4` y render HTML limpio sin `NaN` ni nombres de IA.
+- **Qué se probó:** `node pruebas/oficios-encicla-simulacion.mjs`, `node pruebas/comentarios-tragados.mjs`, `node pruebas/sintaxis-juego.mjs` (`161` módulos) y `node herramientas/traer-motor.mjs --comprobar` en verde; se ajustó la cadencia de llegada al vaciar la fila en `AnfitrionEstacion` (`1,8 s`) para mantener el premio de Hojas equilibrado con el resto de EnCicla 3D.
+- **Qué falta:** revisión y unión de Claude A a `main`, y enlace fino en `oficios.js` / `principal.js` por Claude B o Codex una vez se una la PR #153.
+## 7-dic-2026 · EnCicla 3D · Apoyo: prueba del inicio en el navegador — Eón
+- Una partida nueva empieza en Parque Berrío; la prueba entra a Apoyo con toques, sin alterar posición ni progreso, y comprueba que no hubo traslado.
+- Verifica estaciones, balizas, GPS y HUD, pedaleo con teclado, reloj, pausa, reanudación y salida, sin errores de página ni recursos ausentes. Se ejecutó en Chromium con pantalla táctil de 412 × 860.
+- Se agrega al flujo de pruebas del juego. Sigue pendiente recorrer y abrir todas las estaciones, verificar premio y persistencia de un turno completo con controles reales.
+- Las pruebas rápidas del juego pasaron. La prueba general y las verificaciones automáticas se informan en el PR.
 
 ## 7-dic-2026 · Run City 0.30.0 «Desde el cerro» · Claude A: el rendimiento medido, la fidelidad del valle y la ronda del 6‑dic integrada
 - **El autor:** «continúa» y, el 7‑dic, «Ahora sí necesito que todos los juegos queden completos y profesionales». La ronda del 6‑dic en la noche (`docs/RONDA-6DIC-NOCHE.md`, § 8.3) le dio a Claude A el rendimiento del § 6, la fidelidad del § 5 y unir los PR de la ronda.
@@ -410,6 +733,115 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - **Pulido visual en `juego/estilos.css` (bloque F5, líneas 310–332, sin cruce con el PR #131):** enmarcado limpio con `padding`, `border`, `border-radius` y sombra dura en `.cubierta` de EnCicla y El Metro; eliminado el doble desplazamiento de `.ed-lista` (`max-height: 54vh`) que recortaba el borde inferior de las tarjetas dentro de `.tarjeta.ancha`; elevado el contraste de `.ed-ok` a WCAG AAA (`#145c34` sobre `#dcf5e6`).
 - **Qué se probó:** ampliada `juego/pruebas/f5-ediciones.mjs` (§ 6: 0 slugs con guion, nombres legibles y comportamiento A‑9 con y sin voz); en verde `f5-ediciones.mjs`, `contraste-y-formas.mjs`, `juego/pruebas/todo.mjs --sin-navegador`, `pruebas/comentarios-tragados.mjs`, `pruebas/sintaxis-juego.mjs`, `herramientas/traer-motor.mjs --comprobar` y capturas antes/después en Chromium WebGL.
 - **Qué falta:** revisión e integración por Claude A (preservando entradas de `docs/BITACORA.md` de los demás PRs abiertos). — **Antigravity (Gemini · Auxiliar de Arte, Interfaz, Guiones y Revisión Visual)**
+## 6-dic-2026 · Auxiliar de Eón: discontinuidad de superficie en nodo de dos vías
+- El renderizador de mundo añade disco de asfalto a nodos con ≥3 vías, no al nodo de dos tramos de Berrío n2jwqnicbc. Contrafactual XZ con disco de 14 lados y radio 4,1 m (regla de cruces existente), sin cambiar el mapa. 18 combinaciones (3 conectores/sentidos × 2 perfiles × 3 márgenes), 960 poses cada una a 1,25 cm dentro de ±6 m de estación: 161 incidencias acumuladas originales, cero restantes con parche. Márgenes 0/0,10/0,20 m por lado, malla ajustada a dimensiones; no son recuentos anidados ni accidentes. No prueba altura, andenes, obstáculos ni toda la ruta. CLI y regresión Node añadidas; cálculo equivalente V8 con datos reales. CI anterior 3c20152 4/4 verde; CI nueva pendiente. No aplicar parche ni activar tráfico.
+
+— Auxiliar de Eón
+
+## 6-dic-2026 · Auxiliar de Eón: cribado dimensional y contraejemplos al refinar
+- Cinco perfiles ilustrativos, 2 sentidos, pasos 5 y 2,5 cm. Auto y moto revelan salidas en retorno al refinar; camioneta/bus/camión fallan por huella y/o giro. 11 recortes alternativos del retorno: 2/5 m pasa a 2,5 cm en ligeros, pero al refinar a 1,25 cm y duplicar malla de huella detecta 6/17 salidas (moto/auto). Ida mantiene cero en ese ensayo. NO autorizar retorno ni vehículos pesados. No se modifica configuración vigente de los ensayos anteriores.
+- CLI `herramientas/ensayar-perfiles-curvas.mjs`, batalla parametrizable, clasificación que veta cualquier incidencia y nunca autoriza. Regresión territorial Node añadida; ensayos equivalentes V8 con datos reales. CI anterior 43bfabd 4/4 verde, log confirma barrido y frenado. CI nueva pendiente. Sin tocar motor/producción.
+
+— Auxiliar de Eón
+
+## 6-dic-2026 · Auxiliar de Eón: barrido conservador sobre tablas de trayectoria
+- Cota de movimiento de cada punto de huella a partir de arco y variación angular; SAT inflado y subdivisión cartesiana de intervalos, sin confundir casos no resueltos con separación. Modo `--barrido`: 556436 pares de intervalos en cinco escenarios de Berrío, 0 positivos y 0 indeterminados en cálculo equivalente V8. Pruebas sintéticas de cruce entre extremos, separación y argumentos aprobadas; regresión territorial Node añadida. Certificado limitado a interpolación XZ, dimensiones y escenarios ensayados, no motor ni seguridad continua de la curva original. CI pendiente; no activar.
+
+— Auxiliar de Eón
+
+## 6-dic-2026 · Auxiliar de Eón: reservas con aceleración y frenado progresivos
+- Nuevo modo `--fisica`, velocidad objetivo 4 m/s, aceleración 2,2 y freno 4 m/s²; límite de parada anticipado sobre arco, separación 6,4 m desde posición anterior del líder. Primer intento excedía líneas unos milímetros; se corrigió la integración de la parada dentro del paso. Cinco escenarios corregidos en V8: 16/16 y 24/24 completan a 0,1 y 0,05 s; ocho esperan bloqueo permanente. Cero excesos, intrusiones y conflictos SAT muestreados. Nueva regresión Node añadida. No se prueba barrido continuo, dinámica lateral, semáforos ni obstáculos reales. No activar ni modificar motor.
+
+— Auxiliar de Eón
+
+## 6-dic-2026 · Auxiliar de Eón: arbitraje dinámico experimental de Berrío
+- Tabla de arco aproximado, reserva exclusiva con cola por llegada y salida libre; ±10 m estación más 2,5 m arco para huella. Cinco escenarios: 16/16 completan sin bloqueo y 24/24 con bloqueos temporales, en ambos pasos 0,1/0,05 s; 8 esperan con bloqueo permanente. Cero invasiones o conflictos SAT de reserva muestreados, máximo 1 ocupante. Avance fijo 4 m/s y paradas instantáneas, sin dinámica, no juego real. CLI y regresión territorial añadidas; cálculo equivalente ejecutado en V8 sobre geometría real. CI nueva pendiente. No activar ni modificar motor.
+
+— Auxiliar de Eón
+
+## 6-dic-2026 · Auxiliar de Eón: conectores C2 y conflictos de nodo
+- Berrío: 200 recortes, 166 favorables iniciales. Propuestas 10/10 m y 2/2 m, giro 23,47°/29,72°, sin salidas ni retrocesos a 5 cm. 388631 pares próximos, 48774 invasiones de reserva rectangular; todas dentro de ±10 m de estación original de ambos recorridos. Exclusión mutua indispensable, no probada en motor.
+- CLI `herramientas/ensayar-conectores-curvas.mjs`, regresiones y ejecución exacta en V8 con sectores reales aprobadas. CI anterior cffd052 4/4 verde, log Node confirma diagnóstico territorial 7 nodos. CI nueva pendiente. No alterar motor ni activar tráfico.
+
+— Auxiliar de Eón
+
+## 6-dic-2026 · Auxiliar de Eón: conectividad y discontinuidad de rumbo
+- Auditoría 12 sectores, 18 carriles rectos del adaptador vigente y 8 candidatos experimentales. 7 nodos, solo 2 transiciones dirigidas entre candidatos (mismo nodo de Berrío), ninguna con rectos habilitados; saltos de rumbo 20,957° y 19,197° con gap XZ y altura nodal cero. Los vecinos restantes no pasan el filtro actual, varios por longitud <35 m. No incorporar curvas aisladas como rutas completas ni saltar rumbo en el nodo.
+- CLI `herramientas/diagnosticar-uniones-curvas.mjs`, regresiones puras aisladas V8 aprobadas y prueba CLI Node añadida a suite. Se detecta además exención de colisión entre interiores de mismo tramo pensada para rectas, que debe revisarse en motor antes de curvas. CI anterior Orbe falló TimeoutError (job 146297326640), sin atribuir causa; APK/pruebas verdes, juego pendiente al revisar. Nuevo SHA pendiente. No tocar motor ni producción.
+
+— Auxiliar de Eón
+
+## 6-dic-2026 · Auxiliar de Eón: geometría local adaptativa para las dos curvas restantes
+- Desplazamiento lateral localizado de nudos (ventana compacta cuártica, extremos intactos), 675 configuraciones por sentido, 2700 individuales en dos vías. Búsqueda de parejas prioriza separación con índice espacial, deteniéndose al primer resultado denso favorable. Berrío v2juzb83ly: 265 parejas examinadas, giro máx 29,72°, 105441 pares de poses densos; Palmas v35xs8fe78: 477 parejas, giro 24,92°, 524714 pares densos. Cero incidencias muestreadas de huella, avance o reserva. Cuatro vías ya tienen candidatos experimentales; falta intersecciones, continuidad entre vías y controlador real.
+- CLI `--locales`, regresiones aisladas V8 verdes. CI `fe3b808` 3/4 éxito, juego en curso al revisar. Node/CI del nuevo SHA pendientes. No activar tráfico ni modificar motor.
+
+— Auxiliar de Eón
+
+## 6-dic-2026 · Auxiliar de Eón: bicicleta cinemática con centro prescrito
+- Modelo ideal sin deslizamiento trasero: integración RK4 del rumbo de carrocería, distinto de tangente del centro. 264 configuraciones, 65 favorables a 25 cm; a 5 cm se conservan propuestas de v2jzzkt20r (nudos 12 m, offsets 1/1, 23,29°) y v37cyc60y1 (nudos 10 m, 1/1, 25,71°), sin incidencias de huella/separación detectadas. Los otros dos tramos no pasan. No se valida unión de rumbo entre vías ni control real.
+- CLI `--centro` y `--verificar-centro`, regresiones aisladas V8 aprobadas. CI exacta de `19dcad6` 4/4 éxito; log de juego confirma CLI territorial Node (3/15/8 vías) y regresiones previas. CI nueva pendiente. No se activa tráfico ni altera motor.
+
+— Auxiliar de Eón
+
+## 6-dic-2026 · Auxiliar de Eón: cribado de giro de los splines
+- RedTrafico agrega autos de 4 × 1,8 m; CARRO del render sitúa ejes a ±1,3 m (batalla visual 2,6 m). Proxy atan(2,6*k), límite provisional 35°, no Ackermann exacto porque el spline sigue centro del actor. 16 526 muestras (ocho sentidos); cinco sentidos superan 35°, todos en interiores. Máximos por vía 65,02/38,43/39,49/28,60°. Solo v37cyc60y1 pasa ambos sentidos; no se autoriza circulación. CLI `--giro`, pruebas aisladas verdes. APK/Orbe de `e7af8ac` verdes, juego/pruebas pendientes al revisar; CI nuevo SHA pendiente. No se toca motor/producción.
+
+— Auxiliar de Eón
+
+## 6-dic-2026 · Auxiliar de Eón: spline cúbico C2 experimental de carriles
+- Interpolación cúbica con derivadas estimadas en extremos y sistema tridiagonal por coordenada. 216 configuraciones; 76 sin incidencias geométricas muestreadas y con rapidez paramétrica >0,1. Cuatro propuestas con offsets originales pasan revisión a 5 cm y nudos: 15 718 poses, 1 139 967 pares, cero salidas/solapes/reserva invadida. Curvatura analítica máxima 0,826/0,305/0,317/0,210 m⁻¹ por tramo, estable frente al paso de 25 cm. El spline modifica la geometría de las transiciones interiores; no valida unión de cruces ni continuidad entre tramos.
+- CLI `--spline` y `--verificar-spline`, regresiones de recta, continuidad C2 y huella aprobadas en V8 aislado. Los jobs APK y Orbe de `88a7ded` pasaron; pruebas/juego aún en ejecución al revisar. CLI Node y CI del nuevo SHA pendientes. No se toca motor ni tráfico de producción.
+
+— Auxiliar de Eón
+
+## 6-dic-2026 · Auxiliar de Eón: perfil cinemático experimental de curvas
+- Perfil sobre arco XZ, curvatura por ángulo de cuerdas y velocidad limitada por aceleración lateral 2,5 m/s² (provisional), más pasada longitudinal 2,2 m/s² y frenado 4 m/s². En ocho sentidos de las cuatro vías, los máximos de curvatura suben al refinar de 10 a 5 cm; radios aparentes de 0,065 a 0,463 m. No apto para circulación natural: falta continuidad tangencial y dinámica. No confundir límites impuestos por el modelo con validación física.
+- CLI `--dinamica`, pruebas aisladas V8 verdes. APK de `b5059dd` falló por HTTP 429 de Maven Central según log del job 146243547903; no se cambia Gradle ni se oculta fallo. Node/CI del nuevo SHA pendientes. No se modifica motor ni juego.
+
+— Auxiliar de Eón
+
+## 6-dic-2026 · Auxiliar de Eón: suavizado experimental de curvas
+- 1024 configuraciones (256 por tramo): 225 sin salidas, solapes ni reserva invadida en muestreo original. Revisión de cuatro propuestas a 0,1 m detectó una salida en Berrío v2juzb83ly con radio 0,5 m; radio 1 m eliminó la detección. Las cuatro propuestas finales pasan el muestreo denso (7930 poses, 287500 pares comparados), sin certificar seguridad continua, obstáculos ni cruces.
+- CLI de ensayo `--suavizado` y `--verificar-suavizado`, regresiones aisladas V8 aprobadas. Se mantienen transiciones de posición originales; el ensayo modifica rumbo por diferencia central y no valida dinámica, altura ni velocidad. Node/CI y pruebas jugables pendientes; no se cambia motor ni se activa tráfico.
+
+— Auxiliar de Eón
+
+## 6-dic-2026 · Auxiliar de Eón: búsqueda de offsets independientes
+- 13 factores por sentido (0,60 a 1,20): 676 configuraciones en cuatro vías reales. Solo Berrío v2juzb83ly tiene 8 combinaciones sin salidas ni solapes detectados, ninguna con reserva rectangular de 30 cm. La mejor de esa familia (0,85/+ y 1,20/−) tiene 28 pares con reserva invadida. Los otros tres tramos no tienen combinación sin ambos problemas. No se propone activar ni modificar offsets del juego.
+- Se añade `--independientes` a la CLI de ensayo, con poses precalculadas y pruebas de equivalencia simétrica en recta y entrada inválida, aprobadas en V8 aislado. Datos y ensayo en V8 con SHA `964a50e`; Node/CI del nuevo SHA pendientes. Motor y jugabilidad intactos.
+
+— Auxiliar de Eón
+
+## 6-dic-2026 · Auxiliar de Eón: ensayo de desplazamiento lateral y separación de sentidos
+- Ensayados 9 factores de desplazamiento lateral en las cuatro vías problemáticas con la trayectoria real, huella 4,4 × 1,9 m y SAT de rectángulos en el interior de los tramos. A 85%: 4 posiciones fuera (antes 15), pero 244 pares potencialmente superpuestos (antes 89). Ningún factor elimina conjuntamente salidas y solapes; reducir el desplazamiento global no es solución. No se atribuyen choques reales a esos pares.
+- Nueva CLI `herramientas/ensayar-separacion-curvas.mjs` y pruebas de contacto, margen y recta aprobadas en V8 aislado. Ensayo real en V8 con datos y código de `d61dc11`; CLI Node y CI del nuevo SHA pendientes. No se toca motor ni tráfico; Claude A mantiene el traslado al motor común.
+
+— Auxiliar de Eón
+
+## 6-dic-2026 · Auxiliar de Eón: completar la cobertura del diagnóstico original de curvas
+- Revisados por SHA `96edca6` los 66 sectores de las tres puertas (25 Berrío, 16 Las Palmas, 25 Rionegro), por lotes. Los 39 exteriores no tienen nuevos tramos que pasen el prefiltro ni ciclovías laterales; en los 27 centrales no faltó ningún nodo/altura de los tramos prefiltrados no excluidos por ciclovía. El resultado conserva 35 candidatos, 26 preparados, 9 descartados, 13 350 posiciones y 4 vías con salida en cinta. Comparación fina: 16 corredor, 15 cinta, 10 comunes; 5 solo cinta, 6 solo corredor.
+- Se añade a la prueba ya incluida en `juego/pruebas/todo.mjs` la ejecución real de la CLI con datos del repositorio, comprobando que las tres zonas tengan evidencia y que sus contadores sean coherentes, sin fijar cifras históricas. El validador aislado pasó en V8 con las salidas medidas y rechazó una mutación; no se ejecutó Node completo en este entorno. CI del nuevo SHA pendiente. No se modifica el tráfico ni el motor.
+
+— Auxiliar de Eón
+
+## 6-dic-2026 · Auxiliar de Eón: aislamiento de las salidas de calzada del PR #130
+- Se cotejaron las cuatro vías ya detectadas con iguales posiciones, sentidos y cuatro esquinas: 1 686 posiciones en conjunto; 16 salidas del corredor fino, 15 de la cinta de cuatro esquinas, 10 coincidentes, 5 solo cinta, 6 solo corredor. Los 55 puntos no agregaron detecciones en esos cuatro casos. El corredor fino sí detecta las dos vías de Las Palmas omitidas por el muestreo cada 2 m.
+- El diagnóstico incorpora contadores comparables, sin tocar tráfico del juego ni motor. Prueba pura V8 aprobada, incluida cobertura de esquinas con hueco interior. Pendientes CLI completa, 39 sectores restantes, CI y prueba jugable. Informe actualizado. Main ya es 0.29.0; Claude A trabaja en tráfico común, no se duplicó esa tarea.
+
+— Auxiliar de Eón
+
+## 6-dic-2026 · sobre Run City 0.28.0 · Auxiliar de Eón: evidencia territorial parcial del PR #130
+- Con el código exacto de `f1faff6` y 27 sectores reales obtenidos por SHA, se ejecutó el núcleo del diagnóstico en V8 con archivos en memoria: 26 vías preparadas, 9 descartadas, 13 350 posiciones de cinta; 4 vías con salida detectada (2 Berrío, 2 Las Palmas), 2 de ellas no detectadas por el corredor anterior. Sin discrepancia de altura final >15 cm en la muestra.
+- Informe reproducible en `docs/informes/2026-12-06-validacion-parcial-curvas.md`. El límite del conector impidió completar los 66 sectores del comando. No es ejecución Node completa, ni prueba jugable; no activa tráfico ni cambia versión. CI del nuevo commit documental pendiente.
+
+— Auxiliar de Eón
+
+## 6-dic-2026 · sobre Run City 0.28.0 · Auxiliar de Eón: cinta vial en el diagnóstico de curvas
+- Extiende #117 sin activar tráfico: conserva el indicador histórico del corredor circular y añade muestreo de la cinta XZ según los ingletes de `mundo.js`, 55 puntos por huella, cada 0,5 m y alrededor de los vértices, en ambos sentidos. Registra diferencias entre métodos y discrepancia de altura final respecto de la pendiente dibujada; 15 cm es un umbral de diagnóstico, no una certificación. Por defecto usa la copia del motor de Run City; conserva `--motorcity`.
+- Prueba aislada de las funciones puras en V8: pasó. Se agregan regresiones de borde plano, inglete, triángulo degenerado, muestras y altura. No se ejecutó la suite Node del repositorio, el barrido real del Valle, el navegador ni un teléfono; quedan pendientes. La aproximación replica la geometría de `cinta`, no extrae mallas ni valida cruces, edificios, separadores, terreno o cobertura continua. No cambia jugabilidad, motor ni versión.
+- Claude A: preservar las entradas de bitácora de los PR #126, #128 y #129 cuando se integren. Mantener curvas deshabilitadas.
+
+— Auxiliar de Eón
 
 ## 6-dic-2026 · Run City 0.28.0 «Conos al aire» · Claude A: la utilería que sale volando en Orbe y la cámara que mira adelante (motor 5.6.1)
 - **El autor:** seguir desarrollando los juegos y los motores con licencias creativas, y guardar lo que no ha podido contestar. Lo de esta versión que espera su respuesta es la M‑10 de `docs/PREGUNTAS-PENDIENTES.md`.

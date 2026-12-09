@@ -1,0 +1,35 @@
+{
+ "nota": "Los juegos originales que se vuelven ediciones 3D (§ 3.8). Los trae herramientas/traer-originales.mjs desde el commit anotado de su main; la CI lo comprueba con --comprobar.",
+ "originales": {
+  "encicla": {
+   "nombre": "EnCicla 3D",
+   "repo": "../BicicletasUno",
+   "commit": "6fc6faa",
+   "construir": [
+    "node",
+    "tools/build.js"
+   ],
+   "salida": "dist/juega-encicla.html",
+   "puente": "../puente/encicla.js",
+   "sha256": "753d082de1e8336777d295ddf7ac33fc44b27ef7a8e52ffc0f18e893e7db35fd",
+   "bytes": 10268468,
+   "traido": "2026-12-09",
+   "sha256Edicion": "3bbd71fb36669b3bcbc257cc2bd06ebf492739a8c18fb715c4678a28ec721146"
+  },
+  "metro": {
+   "nombre": "El Metro 3D",
+   "repo": "../MetroZero",
+   "commit": "b13e4e7",
+   "construir": [
+    "node",
+    "tools/build.mjs"
+   ],
+   "salida": "dist/index.html",
+   "puente": "../puente/metro.js",
+   "sha256": "36271456cc629de5607d71c155a8f59c7ed837d0ad59112188f055972dda610c",
+   "bytes": 9475244,
+   "traido": "2026-12-09",
+   "sha256Edicion": "f38f0be590932a3f0a50bc4722cc33a6896d5ec59cc4d31f31dff3683d66e7e9"
+  }
+ }
+}

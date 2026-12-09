@@ -60,29 +60,29 @@
  "tramos_viales": 62554,
  "tramos_ciclovia": 730,
  "puentes": 582,
- "km_vial": 3728.89,
- "km_ciclovia": 41.81,
+ "km_vial": 3739.66,
+ "km_ciclovia": 42.7,
  "sueltos_fuera": {
   "vial": {
    "tramos": 960,
-   "km": 82.41
+   "km": 84.91
   },
   "ciclovia": {
    "tramos": 1122,
-   "km": 78.56
+   "km": 79.73
   }
  },
- "edificios": 624109,
+ "edificios": 624190,
  "recortes_rcs1": {
-  "V71_99": 56,
-  "V70_103": 56
+  "V71_99": 64,
+  "V70_103": 80
  },
  "altura_de": {
-  "estimada": 353897,
+  "estimada": 353864,
   "pisos": 4031,
   "medida": 253,
   "ficha G-4": 11,
-  "relleno": 265917
+  "relleno": 266031
  },
  "hitos": {
   "torre_aguja": true,
@@ -484,6 +484,6 @@
   "parque_plazoleta_gastronomica_ayacucho": false
  },
  "rio": 339,
- "peso_max_kb": 145.0,
- "peso_total_kb": 166215.3
+ "peso_max_kb": 144.4,
+ "peso_total_kb": 168391.9
 }

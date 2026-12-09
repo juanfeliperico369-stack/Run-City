@@ -422,6 +422,17 @@ class Suelo:
             f = min(1.0, max(0.0, (radio - d.min()) / 30.0)); h[k] = hv * f + h[k] * (1 - f)
         return h
 
+    def urbano(self, x, z, radio=150.0):
+        """el suelo bajo los edificios altos (8‑dic): ahí el SRTM mide sus techos (la Alpujarra: 30 m sobre la plaza). Solo las
+        rasantes de las vías de alrededor, hasta radio m (inverso de la distancia al cuadrado); None si no hay vías"""
+        cx, cz = int(x // self.celda), int(z // self.celda); r = int(math.ceil(radio / self.celda)); idx = []
+        for a in range(-r, r + 1):
+            for b in range(-r, r + 1): idx += self.cubos.get((cx + a, cz + b), [])
+        if len(idx) < 4: return None
+        Q = self.P[idx]; d = np.hypot(Q[:, 0] - x, Q[:, 1] - z); m = d < radio
+        if m.sum() < 4: return None
+        w = 1 / np.maximum(d[m], 2.0) ** 2; return float((w * Q[m, 2]).sum() / w.sum())
+
 
 # ---------------- las vías del Motor del Valle ----------------
 def cargar_vias(path):
@@ -441,13 +452,58 @@ def leer_rasante(path):
 
 
 class Tira:
-    """un trozo de vía de una sola capa, con su cota a lo largo (para interpolar la de cualquier punto)"""
-    __slots__ = ('k', 'nombre', 'ancho', 'capa', 'linea', 'd', 'z')
-    def __init__(self, k, nombre, ancho, capa, xs, zs, alturas):
+    """un trozo de vía de una sola capa, con su cota a lo largo (para interpolar la de cualquier punto). Desde el 8‑dic la cota es
+    la de la rasante cada 5 m (perfil), no solo la de los vértices: entre dos vértices lejanos la vía sube y baja con el terreno"""
+    __slots__ = ('k', 'nombre', 'ancho', 'capa', 'linea', 'd', 'z', 'fijo')
+    def __init__(self, k, nombre, ancho, capa, xs, zs, alturas, perfil=None, fijo=None):
         self.k, self.nombre, self.ancho, self.capa = k, nombre, ancho, capa
         self.linea = LineString(np.column_stack([xs, zs]))
         self.d = np.concatenate([[0], np.cumsum(np.hypot(np.diff(xs), np.diff(zs)))]); self.z = np.asarray(alturas, np.float64)
+        if perfil is not None: self.d, self.z = perfil
+        self.fijo = fijo   # las muestras de las rampas a un puente o un túnel: armonizar() no las toca
     def altura(self, x, z): return float(np.interp(self.linea.project(Point(x, z)), self.d, self.z))
+
+
+PEND_VIA = 0.30   # la pendiente más fuerte de una vía, salvo que sus dos nodos pidan más (las calles más empinadas del mundo rondan el 35 %)
+
+
+def rasante_suave(rs, rz, capas, rampa, ancho=40.0, pend=PEND_VIA, liso=10.0, lejos=30.0):
+    """la rasante suave (8‑dic). La del Motor del Valle sigue el SRTM vía por vía, y el SRTM es un modelo de superficie: donde hay
+    un edificio junto a la vía mide el techo, y la Carrera 46 subía y bajaba 20 m en 15 m. En cada trozo de la capa 0 (lejos de
+    las rampas de los puentes y los túneles):
+    1. una apertura de ancho m (el mínimo y después el máximo en la ventana): quita los bultos de menos de ancho m, que son techos y
+       copas, y deja igual una cuesta pareja (la apertura de una recta es la misma recta);
+    2. la pendiente, a lo sumo pend (las calles más empinadas del mundo rondan el 35 %);
+    3. un promedio de ±liso m, para que no queden quiebres.
+    Devuelve la cota nueva de cada muestra"""
+    z = np.asarray(rz, np.float64).copy(); n = len(z)
+    if n < 3: return z
+    s = np.asarray(rs, np.float64); c0 = np.asarray(capas) == 0
+    # lo que no se toca: otra capa, la rampa y lo que está a menos de lejos m de un cambio de capa
+    cambios = s[np.flatnonzero(np.diff(c0.astype(np.int8))) + 1] if n > 1 else np.zeros(0)
+    cerca = np.zeros(n, bool)
+    for q in cambios: cerca |= np.abs(s - q) < lejos
+    libre = c0 & ~(np.asarray(rampa) > 0) & ~cerca
+    W = ancho + liso + 5.0
+    # los trozos seguidos de la capa 0 se suavizan cada uno aparte (un puente no se mezcla con la calle de abajo)
+    corte = np.flatnonzero(np.diff(c0.astype(np.int8))) + 1
+    for a, b in zip(np.r_[0, corte], np.r_[corte, n]):
+        if not c0[a] or b - a < 3: continue
+        s0, z0 = s[a:b], z[a:b]
+        # el reflejo impar en cada punta (una recta sigue recta): así la apertura y el promedio no tuercen las puntas, que son cruces
+        i = np.flatnonzero(s0 - s0[0] <= W)[1:]; j = np.flatnonzero(s0[-1] - s0 <= W)[:-1]
+        ss = np.concatenate([2 * s0[0] - s0[i][::-1], s0, 2 * s0[-1] - s0[j][::-1]])
+        zz = np.concatenate([2 * z0[0] - z0[i][::-1], z0, 2 * z0[-1] - z0[j][::-1]])
+        m = len(zz); lo = np.searchsorted(ss, ss - ancho / 2, 'left'); hi = np.searchsorted(ss, ss + ancho / 2, 'right')
+        er = np.array([zz[lo[k]:hi[k]].min() for k in range(m)]); ap = np.array([er[lo[k]:hi[k]].max() for k in range(m)])
+        for k in range(1, m):   # la pendiente máxima, hacia adelante y hacia atrás
+            g = pend * (ss[k] - ss[k - 1]); ap[k] = min(max(ap[k], ap[k - 1] - g), ap[k - 1] + g)
+        for k in range(m - 2, -1, -1):
+            g = pend * (ss[k + 1] - ss[k]); ap[k] = min(max(ap[k], ap[k + 1] - g), ap[k + 1] + g)
+        lo = np.searchsorted(ss, ss - liso, 'left'); hi = np.searchsorted(ss, ss + liso, 'right'); cs = np.concatenate([[0], np.cumsum(ap)])
+        ap = ((cs[hi] - cs[lo]) / (hi - lo))[len(i):len(i) + b - a]
+        q = libre[a:b]; z[a:b][q] = ap[q]
+    return z
 
 
 def tiras_de_la_zona(mv, caja, margen=40.0):
@@ -462,14 +518,75 @@ def tiras_de_la_zona(mv, caja, margen=40.0):
         xs = P[:, 0]; zs = ALTO - P[:, 1]
         if xs.max() < x0 - margen or xs.min() > x1 + margen or zs.max() < z0 - margen or zs.min() > z1 + margen: continue
         sv = np.concatenate([[0], np.cumsum(np.hypot(np.diff(xs), np.diff(zs)))])
-        rs = r['s'].astype(np.float64); alturas = np.interp(sv, rs, r['z'].astype(np.float64))
+        rs = r['s'].astype(np.float64); rz = rasante_suave(rs, r['z'], r['capa'], r['rampa']); alturas = np.interp(sv, rs, rz)
         capas = r['capa'].astype(int)[np.clip(np.searchsorted(rs, sv), 0, len(rs) - 1)]
         nombre = calles[nm - 1] if nm else (calles[nom - 1] if nom else '')
         corte = np.flatnonzero(np.diff(capas)) + 1
         for a, b in zip(np.r_[0, corte], np.r_[corte, len(xs)]):
             b2 = min(len(xs), b + 1)   # la tira llega hasta el primer punto de la capa siguiente (la rampa queda unida)
-            if b2 - a >= 2: tiras.append(Tira(k, nombre, max(1.0, w2 / 2), int(capas[a]), xs[a:b2], zs[a:b2], alturas[a:b2]))
+            if b2 - a < 2: continue
+            # el perfil (8‑dic): los vértices y las muestras de la rasante de en medio (cada 5 m), con su cota
+            s0, s1 = sv[a], sv[b2 - 1]
+            dd = np.unique(np.concatenate([sv[a:b2], rs[(rs > s0 + 0.01) & (rs < s1 - 0.01)]]))
+            rampa = r['rampa'][np.clip(np.searchsorted(rs, dd), 0, len(rs) - 1)] > 0
+            fijo = rampa | ((a > 0) & (dd - s0 < 15)) | ((b < len(xs)) & (s1 - dd < 15))   # junto a un cambio de capa
+            tiras.append(Tira(k, nombre, max(1.0, w2 / 2), int(capas[a]), xs[a:b2], zs[a:b2], alturas[a:b2],
+                              perfil=(dd - s0, np.interp(dd, rs, rz)), fijo=fijo))
     return tiras
+
+
+def armonizar(tiras, vueltas=6, celda=40.0, solape=0.9, gemelas=35.0, ladeo=0.05):
+    """las vías a nivel que se pisan, a la misma altura (8‑dic). La rasante del Motor del Valle sale del SRTM vía por vía, y dos
+    calzadas que se solapan (la Carrera 46 y los carriles del Metroplús, a 7 m) podían llegar con 10 m de diferencia: una quedaba
+    enterrada y la otra flotando. Dos calzadas de la capa 0 cuyos ejes están más cerca que el 90 % de la suma de sus medios anchos
+    son el mismo piso: cada muestra del perfil va hacia la altura de las de las otras vías que la pisan (Jacobi, unas vueltas).
+    Las dos calzadas de una avenida (el mismo nombre, paralelas, a menos de gemelas m) quedan a lo sumo con un ladeo de 5 % entre
+    ellas: la Avenida Carrera 62 llegaba con sus dos calzadas, a 16 m, con 4,5 m de diferencia. Las calles escalonadas en una
+    ladera no se tocan (ni se solapan ni se llaman igual), ni las rampas a un puente o un túnel. Devuelve cuántas muestras
+    cambiaron más de 0,5 m"""
+    T0 = [t for t in tiras if t.capa == 0 and len(t.d) >= 2]
+    if not T0: return 0
+    xy = [shapely.get_coordinates(shapely.line_interpolate_point(t.linea, t.d)) for t in T0]
+    X = np.concatenate([q[:, 0] for q in xy]); Z = np.concatenate([q[:, 1] for q in xy]); H0 = np.concatenate([t.z for t in T0])
+    # la dirección de cada muestra (para las calzadas paralelas) y el nombre de su vía
+    U = np.concatenate([np.gradient(q, axis=0) if len(q) > 1 else np.zeros_like(q) for q in xy]); U /= np.maximum(np.hypot(U[:, 0], U[:, 1]), 1e-9)[:, None]
+    nombres = {}; N = np.concatenate([np.full(len(t.d), nombres.setdefault(t.nombre, len(nombres)) if t.nombre else -1) for t in T0])
+    I = np.concatenate([np.full(len(t.d), k) for k, t in enumerate(T0)]); R = np.concatenate([np.full(len(t.d), t.ancho / 2) for t in T0])
+    F = np.concatenate([t.fijo if t.fijo is not None else np.full(len(t.d), t.k in (10, 11, 12)) for t in T0])   # el aeropuerto, plano a propósito
+    cx, cz = np.floor(X / celda).astype(np.int64), np.floor(Z / celda).astype(np.int64)
+    grupos = defaultdict(list)
+    for n, c in enumerate(zip(cx.tolist(), cz.tolist())): grupos[c].append(n)
+    grupos = {c: np.array(v) for c, v in grupos.items()}
+    PI, PJ, PG = [], [], []
+    for (a, b), idx in grupos.items():
+        idx = idx[~F[idx]]
+        if not len(idx): continue
+        blk = np.concatenate([grupos[c] for c in ((a + da, b + db) for da in (-1, 0, 1) for db in (-1, 0, 1)) if c in grupos])
+        blk = blk[~F[blk]]
+        d = np.hypot(X[idx][:, None] - X[blk][None], Z[idx][:, None] - Z[blk][None]); otra = I[idx][:, None] != I[blk][None]
+        pisa = (d <= solape * (R[idx][:, None] + R[blk][None])) & otra
+        par = np.abs(U[idx, 0][:, None] * U[blk, 0][None] + U[idx, 1][:, None] * U[blk, 1][None]) > 0.87   # a menos de 30°
+        gem = ~pisa & otra & (d <= gemelas) & (N[idx][:, None] >= 0) & (N[idx][:, None] == N[blk][None]) & par
+        for m, g in ((pisa, 0.0), (gem, ladeo)):
+            pi, pj = np.nonzero(m); PI.append(idx[pi]); PJ.append(blk[pj]); PG.append(g * d[pi, pj])
+    if not PI: return 0
+    PI, PJ, PG = np.concatenate(PI), np.concatenate(PJ), np.concatenate(PG)
+    if not len(PI): return 0
+    H = H0.copy(); C = np.bincount(PI, minlength=len(H))
+    for _ in range(vueltas):
+        # cada pareja lleva la muestra hacia la otra hasta que la diferencia sea la permitida (0 si se pisan; el ladeo si son gemelas)
+        S = np.bincount(PI, weights=H[PJ] + np.clip(H[PI] - H[PJ], -PG, PG), minlength=len(H)); H = np.where(C > 0, (H + S) / (1 + C), H)
+    # el cambio se reparte a lo largo de cada vía (un promedio de ±15 m), para que donde empieza o termina el solape no quede un
+    # escalón; las rampas siguen fijas
+    o, D = 0, H - H0
+    for t in T0:
+        n = len(t.d); dz = D[o:o + n].copy(); f = F[o:o + n]; dz[f] = 0
+        if n > 2:
+            cs = np.concatenate([[0], np.cumsum(dz)]); cd = np.concatenate([[0], np.cumsum(np.ones(n))])
+            lo = np.searchsorted(t.d, t.d - 15, 'left'); hi = np.searchsorted(t.d, t.d + 15, 'right')
+            dz = (cs[hi] - cs[lo]) / np.maximum(cd[hi] - cd[lo], 1); dz[f] = 0
+        t.z = H0[o:o + n] + dz; H[o:o + n] = t.z; o += n
+    return int((np.abs(H - H0) > 0.5).sum())
 
 
 # ---------------- la red: nodar, partir en los bordes de los sectores, nodos y tramos ----------------
@@ -514,6 +631,41 @@ def id_posicion(pref, x, z):
     return pref + _b36(cx * 5_000_000 + cz)
 
 
+def con_alturas(t, q, clave, tol=0.15, corto=4.0):
+    """los puntos de un tramo con su cota de la rasante (8‑dic). Antes el juego dibujaba cada vía recta entre sus dos nodos, y entre
+    dos nodos lejanos la recta flotaba en las hondonadas y se enterraba en las lomas (el escaneo del 7‑dic: 6 242 vías flotando y
+    8 485 enterradas, hasta 34 m). Ahora cada tramo lleva la cota de cada punto, y donde la rasante se aparta más de tol de la
+    recta entre dos puntos se agrega el punto de la vía donde más se aparta (Douglas‑Peucker en la vertical), hasta que ningún
+    trozo se aparte más de tol o mida menos de corto. Devuelve (puntos, alturas)"""
+    s = [float(t.linea.project(Point(p))) for p in q]; h = [float(np.interp(v, t.d, t.z)) for v in s]
+    P, H = [q[0]], [h[0]]
+
+    def interior(s0, h0, s1, h1, p0, p1, prof=0):
+        lo, hi = min(s0, s1), max(s0, s1)
+        if hi - lo < corto or prof > 40: return
+        m = (t.d > lo + 0.5) & (t.d < hi - 0.5)
+        if not m.any(): return
+        ds, zs = t.d[m], t.z[m]; dev = np.abs(zs - (h0 + (h1 - h0) * (ds - s0) / (s1 - s0))); k = int(dev.argmax())
+        if dev[k] <= tol: return
+        sm, hm = float(ds[k]), float(zs[k]); g = t.linea.interpolate(sm); pm = clave(g.x, g.y)
+        if pm == p0 or pm == p1: return
+        interior(s0, h0, sm, hm, p0, pm, prof + 1); P.append(pm); H.append(hm); interior(sm, hm, s1, h1, pm, p1, prof + 1)
+
+    for i in range(1, len(q)):
+        interior(s[i - 1], h[i - 1], s[i], h[i], q[i - 1], q[i]); P.append(q[i]); H.append(h[i])
+    # (8‑dic) los puntos agregados salen de la tira de la rasante, que en una glorieta, un retorno o una vía partida no sigue el
+    # trazo de este tramo: si alguno queda a más de 0,6 m de su trazo, fuera de orden a lo largo de él, o el tramo se cruza a sí
+    # mismo (el validador lo rechaza), se queda con sus puntos de siempre y la cota en cada uno (73 tramos del valle, 8‑dic)
+    if len(P) > len(q):
+        L, ant = LineString(q), -1.0
+        for p in P:
+            g = Point(p); sp = L.project(g)
+            if L.distance(g) > 0.6 or sp < ant - 0.05: return list(q), list(h)
+            ant = max(ant, sp)
+        if not LineString(P).is_simple: return list(q), list(h)
+    return P, H
+
+
 def armar_red(piezas, caja, auditoria_ciclista=None):
     x0, z0, x1, z1 = caja
     clave = lambda x, z: (round(x, 2), round(z, 2))
@@ -538,7 +690,8 @@ def armar_red(piezas, caja, auditoria_ciclista=None):
             vistos.add(firma)
             for e in (q[0], q[-1]):
                 alturas[e].append(t.altura(*e)); grado[e].add(t.k)
-            tramos.append({'t': t, 'puntos': q})
+            q3, h3 = con_alturas(t, q, clave)
+            tramos.append({'t': t, 'puntos': q3, 'alturas': h3, 'puntos0': q})   # puntos0: el id sale de aquí, como antes
     # los nodos: la cota es el promedio de las vías que llegan (la rasante ya da una sola cota por nodo)
     ids = {}
     for e in sorted(alturas):
@@ -655,6 +808,8 @@ def soberania(objetos, tramos, holgura=0.08):
 # el río Medellín en el juego (2‑dic): el cauce, entre sus muros, mide de 20 a 30 m. El agua va RIO_HONDO bajo la orilla y el relieve
 # se cava hasta RIO_CAVA del eje, 1,5 m bajo el agua. Ninguna casa a menos de RIO_FRANJA del eje (fuera_del_rio y validar.py)
 RIO_ANCHO, RIO_HONDO, RIO_CAVA, RIO_FRANJA = 24.0, 3.0, 16.0, 17.0
+ALTOS_PISO, ALTOS_CERCA, ALTOS_FUNDE = 12.0, 15.0, 45.0   # los edificios de 12 m o más: su techo sale en el SRTM
+RIO_TALUD, RIO_ORILLA = 0.8, 45.0   # la orilla: sube a lo sumo 0,8 m por metro hasta 45 m del eje (y se funde en 30 m más)
 
 
 def rio_del_valle(mv, relieve):
@@ -714,15 +869,25 @@ def cauce_del_rio(rios):
     if not segs: return None
     S = np.array(segs); arbol = STRtree([LineString([(a, b), (c, d)]) for a, b, c, d, _, _ in segs])
     def cerca(ox, oz):
-        ii = arbol.query(box(ox - RIO_CAVA, oz - RIO_CAVA, ox + TAM + RIO_CAVA, oz + TAM + RIO_CAVA))
+        m = RIO_ORILLA + 30.0; ii = arbol.query(box(ox - m, oz - m, ox + TAM + m, oz + TAM + m))   # con las orillas
         return S[np.sort(ii)] if len(ii) else None
     return cerca
 
 
 # ---------------- el relieve de cada sector, igualado a la rasante bajo las vías de la capa 0 ----------------
-def relieve_sector(ox, oz, relieve, arbol, tiras0, anchas=None, cauce=None):
+def relieve_sector(ox, oz, relieve, arbol, tiras0, anchas=None, cauce=None, altos=None):
     n = TAM // PASO_RELIEVE + 1; xs = ox + np.arange(n) * PASO_RELIEVE; zs = oz + np.arange(n) * PASO_RELIEVE
     X, Zg = np.meshgrid(xs, zs); H = relieve(X.ravel(), Zg.ravel()).reshape(X.shape); bajo_via = np.zeros(X.shape, bool)
+    # junto a los edificios altos (8‑dic), el suelo urbano: del todo hasta ALTOS_CERCA m de la huella y, de ahí a ALTOS_FUNDE m, cada vez
+    # menos (sin escalón)
+    if altos is not None:
+        for j in range(n):
+            for i in range(n):
+                p = Point(X[j, i], Zg[j, i]); ii = altos[0].query(p, predicate='dwithin', distance=ALTOS_FUNDE)
+                if not len(ii): continue
+                dmin = min(altos[1][k].distance(p) for k in ii); w = min(1.0, max(0.0, (ALTOS_FUNDE - dmin) / (ALTOS_FUNDE - ALTOS_CERCA)))
+                hu = relieve.urbano(X[j, i], Zg[j, i]) if w > 0 else None
+                if hu is not None and hu < H[j, i]: H[j, i] = hu * w + H[j, i] * (1 - w)
     for j in range(n):
         for i in range(n):
             p = Point(X[j, i], Zg[j, i]); mejor = None
@@ -741,9 +906,104 @@ def relieve_sector(ox, oz, relieve, arbol, tiras0, anchas=None, cauce=None):
         P = np.stack([X.ravel(), Zg.ravel()], 1); A, B = segs[:, 0:2], segs[:, 2:4]; AB = B - A; L2 = np.maximum((AB ** 2).sum(1), 1e-9)
         tt = np.clip(((P[:, None, :] - A[None]) * AB[None]).sum(2) / L2[None], 0, 1); Q = A[None] + tt[..., None] * AB[None]
         d = np.hypot(P[:, None, 0] - Q[..., 0], P[:, None, 1] - Q[..., 1]); k = d.argmin(1); r = np.arange(len(P))
-        nivel = segs[k, 4] + tt[r, k] * (segs[k, 5] - segs[k, 4]); cava = (d[r, k] <= RIO_CAVA) & ~bajo_via.ravel()
-        Hf = H.ravel(); Hf[cava] = np.minimum(Hf[cava], nivel[cava] - 1.5); H = Hf.reshape(H.shape)
-    return [round(float(v), 2) for v in H.ravel()]
+        nivel = segs[k, 4] + tt[r, k] * (segs[k, 5] - segs[k, 4]); dk = d[r, k]; cava = (dk <= RIO_CAVA) & ~bajo_via.ravel()
+        Hf = H.ravel(); Hf[cava] = np.minimum(Hf[cava], nivel[cava] - 1.5)
+        # las orillas (8‑dic): el SRTM mide los árboles y los edificios de la orilla, y junto al cauce quedaban paredes de 30 m (la
+        # Alpujarra). Fuera del cauce el suelo sube a lo sumo RIO_TALUD por metro, del todo hasta RIO_ORILLA m del eje y, de ahí a
+        # 30 m más, cada vez menos (sin escalón). Las vías no se tocan: tienen su rasante
+        tope = nivel - 1.5 + np.maximum(0.0, dk - RIO_CAVA) * RIO_TALUD; w = np.clip((RIO_ORILLA + 30.0 - dk) / 30.0, 0.0, 1.0)
+        orilla = ~cava & ~bajo_via.ravel() & (w > 0) & (Hf > tope); Hf[orilla] -= w[orilla] * (Hf[orilla] - tope[orilla]); H = Hf.reshape(H.shape)
+        bajo_via = bajo_via | (cava | orilla).reshape(H.shape)   # (lo que la orilla bajó, el despique no lo vuelve a subir)
+        cauce_m = cava.copy()
+    else: cauce_m = np.zeros(n * n, bool)
+    return [round(float(v), 2) for v in H.ravel()], bajo_via.ravel(), cauce_m
+
+
+def despicar(rejillas, n, umbral=4.0, vueltas=3, bloque=256):
+    """los picos y los hoyos falsos del relieve (8‑dic): el SRTM es un modelo de superficie (mide techos y copas de árboles) y la
+    interpolación de las rasantes deja escalones. Cada punto que se aparta más de umbral de la mediana de sus 8 vecinos se
+    lleva a esa mediana; los puntos bajo una vía o en el cauce del río no se tocan. Se hace sobre la rejilla de todo el valle, así
+    las costuras entre sectores siguen iguales. Una pendiente pareja no cambia: la mediana de un plano es el plano"""
+    if not rejillas: return 0
+    I = [int(k[1:].split('_')[0]) for k in rejillas]; J = [int(k.split('_')[1]) for k in rejillas]; i0, j0 = min(I), min(J)
+    W, Hn = (max(I) - i0 + 1) * (n - 1) + 1, (max(J) - j0 + 1) * (n - 1) + 1
+    G = np.full((Hn, W), np.nan, np.float32); F = np.zeros((Hn, W), bool)
+    for k, (ox, oz, A, fijo, *_) in rejillas.items():
+        i, j = int(k[1:].split('_')[0]) - i0, int(k.split('_')[1]) - j0
+        G[j * (n - 1):j * (n - 1) + n, i * (n - 1):i * (n - 1) + n] = np.asarray(A, np.float32).reshape(n, n)
+        F[j * (n - 1):j * (n - 1) + n, i * (n - 1):i * (n - 1) + n] |= np.asarray(fijo, bool).reshape(n, n)
+    cambiados = np.zeros((Hn, W), bool)
+    for _ in range(vueltas):
+        nuevo = G.copy()
+        for r0 in range(0, Hn, bloque):
+            r1 = min(Hn, r0 + bloque); a, b = max(0, r0 - 1), min(Hn, r1 + 1)
+            P = np.pad(G[a:b], ((1 if a == r0 else 0, 1 if b == r1 else 0), (1, 1)), constant_values=np.nan)
+            V = np.stack([P[1 + dj:P.shape[0] - 1 + dj, 1 + di:P.shape[1] - 1 + di] for dj in (-1, 0, 1) for di in (-1, 0, 1) if dj or di])   # los 8 vecinos, sin él
+            with np.errstate(all='ignore'): med = np.nanmedian(V, axis=0)   # V ya va de la fila r0 a la r1 − 1
+            g = G[r0:r1]; m = np.isfinite(g) & np.isfinite(med) & ~F[r0:r1] & (np.abs(g - med) > umbral)
+            nuevo[r0:r1][m] = med[m]; cambiados[r0:r1] |= m
+        G = nuevo
+    for k, (ox, oz, A, fijo, *resto) in list(rejillas.items()):
+        i, j = int(k[1:].split('_')[0]) - i0, int(k.split('_')[1]) - j0
+        B = G[j * (n - 1):j * (n - 1) + n, i * (n - 1):i * (n - 1) + n].ravel()
+        rejillas[k] = (ox, oz, [round(float(v), 2) for v in B], fijo, *resto)
+    return int(cambiados.sum())
+
+
+def corte_y_relleno(rejillas, n, perfiles, paso=2.0, vueltas=24, hondo=0.15, alto=0.5):
+    """el corte y el relleno (8‑dic, § 3.1 del pedido del autor): el relieve se corta donde tapa una vía a nivel y se rellena
+    donde la vía va más de alto m por encima. Cada paso m a lo largo de cada vía, en el eje y cerca de los dos bordes de la
+    calzada, el relieve (el triángulo que la tiene, como lo dibuja el juego: la diagonal de (i+1, j) a (i, j+1)) debe quedar
+    entre la vía − hondo m y la vía. Cada muestra que no cumple corrige sus tres vértices con el cambio más pequeño (más el
+    vértice más cercano), y cada vértice toma el promedio de lo que le piden (Cimmino, unas vueltas): donde dos vías a distinta
+    altura comparten un triángulo, queda el término medio, sin enterrar del todo una ni dejar la otra en el aire; el corte pesa
+    el doble. El cauce del río no se toca. Sobre la rejilla de todo el valle, así las costuras siguen iguales.
+    perfiles: [(puntos [[x, z]…], alturas […], medio ancho de la calzada)]. Devuelve cuántos vértices cambiaron"""
+    if not rejillas or not perfiles: return 0
+    I = [int(k[1:].split('_')[0]) for k in rejillas]; J = [int(k.split('_')[1]) for k in rejillas]; i0, j0 = min(I), min(J)
+    W, Hn = (max(I) - i0 + 1) * (n - 1) + 1, (max(J) - j0 + 1) * (n - 1) + 1
+    G = np.full((Hn, W), np.nan, np.float64); Cv = np.zeros((Hn, W), bool)
+    for k, (ox, oz, A, fijo, cauce_m, *_) in rejillas.items():
+        i, j = int(k[1:].split('_')[0]) - i0, int(k.split('_')[1]) - j0
+        G[j * (n - 1):j * (n - 1) + n, i * (n - 1):i * (n - 1) + n] = np.asarray(A, np.float64).reshape(n, n)
+        Cv[j * (n - 1):j * (n - 1) + n, i * (n - 1):i * (n - 1) + n] |= np.asarray(cauce_m, bool).reshape(n, n)
+    X0, Z0 = i0 * TAM, j0 * TAM; XS, ZS, HS = [], [], []
+    for P, A, w in perfiles:
+        P = np.asarray(P, np.float64); A = np.asarray(A, np.float64)
+        s = np.concatenate([[0.0], np.cumsum(np.hypot(np.diff(P[:, 0]), np.diff(P[:, 1])))])
+        if s[-1] <= 0: continue
+        ss = np.append(np.arange(0.0, s[-1], paso), s[-1]); x = np.interp(ss, s, P[:, 0]); z = np.interp(ss, s, P[:, 1]); h = np.interp(ss, s, A)
+        k = np.clip(np.searchsorted(s, ss, 'right') - 1, 0, len(P) - 2); dx = P[k + 1, 0] - P[k, 0]; dz = P[k + 1, 1] - P[k, 1]
+        l = np.maximum(np.hypot(dx, dz), 1e-9); nx, nz = -dz / l, dx / l; e = max(0.0, w - 0.4)
+        for o in (0.0, e, -e):
+            XS.append(x + nx * o); ZS.append(z + nz * o); HS.append(h)
+    X = np.concatenate(XS); Z = np.concatenate(ZS); Hv = np.concatenate(HS)
+    u = (X - X0) / PASO_RELIEVE; v = (Z - Z0) / PASO_RELIEVE
+    ok = (u >= 0) & (v >= 0) & (u <= W - 1) & (v <= Hn - 1); X, Z, Hv, u, v = X[ok], Z[ok], Hv[ok], u[ok], v[ok]
+    i = np.clip(np.floor(u).astype(np.int64), 0, W - 2); j = np.clip(np.floor(v).astype(np.int64), 0, Hn - 2); f = u - i; g = v - j
+    bajo = f + g <= 1
+    V1 = np.where(bajo, j * W + i, (j + 1) * W + i + 1); V2 = np.where(bajo, j * W + i + 1, (j + 1) * W + i); V3 = np.where(bajo, (j + 1) * W + i, j * W + i + 1)
+    W1 = np.where(bajo, 1 - f - g, f + g - 1); W2 = np.where(bajo, f, 1 - f); W3 = np.where(bajo, g, 1 - g)
+    Gf = G.ravel(); antes = Gf.copy(); libre = ~Cv.ravel()
+    L1, L2, L3 = W1 * libre[V1], W2 * libre[V2], W3 * libre[V3]   # lo que se puede mover (el cauce no)
+    S2 = np.maximum(L1 ** 2 + L2 ** 2 + L3 ** 2, 1e-9); N = len(Gf)
+    suelta = (L1 + L2 + L3) >= 0.6   # la muestra casi toda sobre el cauce no se corrige (sus vértices libres pesan poco: se dispararían)
+    for _ in range(vueltas):
+        hr = Gf[V1] * W1 + Gf[V2] * W2 + Gf[V3] * W3   # (con los pesos de siempre: el cauce también es parte del triángulo)
+        c = np.where(hr > Hv, Hv - hr, np.where(hr < Hv - alto, Hv - hondo - hr, 0.0)); c[~np.isfinite(c) | ~suelta] = 0
+        p = np.where(c < 0, 2.0, 1.0) * (c != 0)   # el corte pesa el doble
+        if not p.any(): break
+        num = np.zeros(N); den = np.zeros(N)
+        for V, Wk in ((V1, L1), (V2, L2), (V3, L3)):
+            dv = np.clip(c * Wk / S2, -1.5 * np.abs(c), 1.5 * np.abs(c))   # (sin pasarse: a lo sumo 1,5 veces lo que falta)
+            num += np.bincount(V, weights=p * dv, minlength=N); den += np.bincount(V, weights=p * (Wk > 0), minlength=N)
+        Gf += np.where(den > 0, num / np.maximum(den, 1e-9), 0.0)
+    G = Gf.reshape(Hn, W); cambio = np.isfinite(antes) & (np.abs(Gf - antes) > 0.01)
+    for k, (ox, oz, A, fijo, *resto) in list(rejillas.items()):
+        i, j = int(k[1:].split('_')[0]) - i0, int(k.split('_')[1]) - j0
+        B = G[j * (n - 1):j * (n - 1) + n, i * (n - 1):i * (n - 1) + n].ravel()
+        rejillas[k] = (ox, oz, [round(float(v), 2) for v in B], fijo, *resto)
+    return int(cambio.sum())
 
 
 def comprobar_saneado(mv):
@@ -785,12 +1045,16 @@ def main():
         extra, res = piezas_aeropuerto(Tira, de_latlon, relieve, tiras, cual); tiras += extra
         recintos += [t.linea.buffer(t.ancho / 2 + {10: 180.0, 11: 40.0, 12: 30.0}[t.k]) for t in extra if t.k in (10, 11, 12)]
         print('el aeropuerto:', json.dumps(res, ensure_ascii=False), file=sys.stderr)
+    print(f'las vías a nivel que se pisan, a la misma altura: {armonizar(tiras)} muestras de la rasante movidas más de 0,5 m', file=sys.stderr)
     evidencia = {} if a.auditoria_ciclista else None
     nodos, tramos, sueltos = armar_red(red_de_la_zona(tiras, zona), caja, evidencia)
     if a.auditoria_ciclista:
         with a.auditoria_ciclista.open('x', encoding='utf-8') as f:
             json.dump(evidencia, f, ensure_ascii=False, indent=1, allow_nan=False)
-    tiras0 = [t for t in tiras if t.capa == 0]; arbol = STRtree([t.linea for t in tiras0])
+    # el suelo sigue solo las vías que quedan en el juego (8‑dic): las sueltas que se quitan dejaban su meseta sin vía (junto al río,
+    # una Avenida Carrera 62 suelta, 20 m sobre el agua)
+    usadas = {id(tr['t']) for tr in tramos}
+    tiras0 = [t for t in tiras if t.capa == 0 and id(t) in usadas]; arbol = STRtree([t.linea for t in tiras0])
     anchas_i = [k for k, t in enumerate(tiras0) if t.ancho / 2 + TIPOS[t.k][2] + 6 > 14]
     anchas = (STRtree([tiras0[k].linea for k in anchas_i]), max(tiras0[k].ancho / 2 + TIPOS[tiras0[k].k][2] + 6 for k in anchas_i), anchas_i) if anchas_i else None
     suelo = Suelo(relieve, tiras0)
@@ -823,14 +1087,14 @@ def main():
     hitos += parques
     # la ruta 2 (30‑nov): el relleno de las manzanas, sin tocar lo real ni lo que el juego necesita libre (rellenar.py)
     if not a.sin_relleno:
-        from rellenar import perfil_de_barrio, rellenar, reservas_del_juego, usos_sin_construir
+        from rellenar import manzanas_oficiales, perfil_de_barrio, rellenar, reservas_del_juego, usos_sin_construir
         marco = (LON0, LATS, KXM, KYM); arbol_b = STRtree([b['forma'] for b in barrios])
         reservas = reservas_del_juego(Path(__file__).resolve().parents[3], hitos,
                                       [(e['lat'], e['lon'], e['radio'] + 10) for e in Z['escenas']] + [(pu['lat'], pu['lon'], 15.0) for pu in Z['puertas']], marco)
         relleno = rellenar(zona.forma, tramos, objetos, agua, parques, usos_sin_construir(a.motor_valle, zona.caja, marco) + recintos, reservas,
                            # los lugares rurales (el aeropuerto y la zona rural de cada municipio, ruta 2a) no se rellenan
                            lambda x, z: perfil_de_barrio(next((barrios[int(i)]['nombre'] for i in arbol_b.query(Point(x, z), predicate='within') if not barrios[int(i)].get('rural')), None)),
-                           lambda t: t['t'].ancho + 2 * max(TIPOS[t['t'].k][2], t.get('anden', 0)))
+                           lambda t: t['t'].ancho + 2 * max(TIPOS[t['t'].k][2], t.get('anden', 0)), manzanas_oficiales(a.motor_valle, zona.caja, marco))
         print(f'el relleno de las manzanas: {len(relleno)} construcciones nuevas junto a {len(objetos)} huellas reales', file=sys.stderr)
         objetos += relleno
     # repartir por sectores
@@ -842,7 +1106,7 @@ def main():
         por[sid(x, z)]['nodos'].append(n)
     # el id de cada tramo: su punto medio al centímetro (estable entre tandas); si dos tramos de la misma red lo comparten, se
     # desempatan por sus puntos, sin depender del orden en que salieron
-    medios = [LineString(tr['puntos']).interpolate(0.5, normalized=True) for tr in tramos]
+    medios = [LineString(tr.get('puntos0', tr['puntos'])).interpolate(0.5, normalized=True) for tr in tramos]
     id_tr = [id_posicion('c' if TIPOS[tr['t'].k][0] == 'ciclovia' else 'v', m.x, m.y) for tr, m in zip(tramos, medios)]
     repetidos = defaultdict(list)
     for i, b in enumerate(id_tr): repetidos[b].append(i)
@@ -855,6 +1119,21 @@ def main():
         anden = tr.get('anden', anden)
         d = {'id': ident, 'red': red, 'desde': tr['desde'], 'hasta': tr['hasta'], 'ancho_m': math.floor((t.ancho + 2 * anden) * 100) / 100,
              'pendiente': round((hb - ha) / L, 5), 'nivel': int(t.capa), 'puntos': [list(p) for p in q], 'tipo': tipo}
+        if len(q) > 2:   # la cota de cada punto (8‑dic); los extremos, exactos en sus nodos
+            # la diferencia con la altura del nodo (el promedio de las vías que llegan) se reparte en los 30 m de cada punta, para
+            # que no quede un escalón junto al cruce (la Carrera 58 subía 51 % en la punta)
+            al = np.asarray(tr['alturas'], np.float64); s = np.concatenate([[0.0], np.cumsum([math.dist(u, v) for u, v in zip(q, q[1:])])])
+            al = al + (ha - al[0]) * np.clip(1 - s / 30.0, 0, 1) + (hb - al[-1]) * np.clip(1 - (s[-1] - s) / 30.0, 0, 1)
+            al[0], al[-1] = ha, hb
+            # ningún pedazo más empinado de lo necesario: el tope es el 30 %, o la pendiente media entre los dos nodos si es mayor.
+            # Antes, entre dos nodos con 33 m de desnivel en 71 m (la Calle 59A), la rasante seguía un barranco del relieve (97 % en
+            # 30 m, el modelo de superficie mide techos y árboles) entre dos pedazos casi planos; ahora es una rampa pareja del 47 %.
+            # Primero la envolvente que alcanzan los dos nodos y luego una pasada hacia adelante y otra hacia atrás: los extremos no se mueven
+            p = max(PEND_VIA, abs(hb - ha) / max(s[-1], 1e-6) * 1.02)
+            al = np.clip(al, np.maximum(ha - p * s, hb - p * (s[-1] - s)), np.minimum(ha + p * s, hb + p * (s[-1] - s)))
+            for i in range(1, len(al)): al[i] = min(max(al[i], al[i - 1] - p * (s[i] - s[i - 1])), al[i - 1] + p * (s[i] - s[i - 1]))
+            for i in range(len(al) - 2, 0, -1): al[i] = min(max(al[i], al[i + 1] - p * (s[i + 1] - s[i])), al[i + 1] + p * (s[i + 1] - s[i]))
+            al[0], al[-1] = ha, hb; d['alturas'] = [round(float(v), 2) for v in al]
         if t.nombre: d['nombre'] = t.nombre
         if red == 'vial': d.update({'calzada_m': math.floor(t.ancho * 100) / 100, 'anden_m': anden, 'carriles': 0 if tipo == 'peatonal' else max(1, int(round(t.ancho / 3.3)))})
         por[sid(m.x, m.y)]['tramos'].append(d)
@@ -864,11 +1143,18 @@ def main():
     for w in agua: por[w.pop('_sector')]['agua'].append(w)   # cada trozo del río, en la celda que lo cortó
     # el relieve de cada sector primero; la base de cada edificio es el punto más bajo de ese relieve bajo su huella
     rejillas = {}
+    pol_altos = [shapely.Polygon(o['huella']) for o in objetos if o.get('altura_fuente') != 'relleno' and o.get('altura_m', 0) >= ALTOS_PISO]
+    altos = (STRtree(pol_altos), pol_altos) if pol_altos else None
     for i, j in celdas:
-            ox, oz = i * TAM, j * TAM; rejillas[f'V{i}_{j}'] = (ox, oz, relieve_sector(ox, oz, suelo, arbol, tiras0, anchas, cauce))
+            ox, oz = i * TAM, j * TAM; rejillas[f'V{i}_{j}'] = (ox, oz, *relieve_sector(ox, oz, suelo, arbol, tiras0, anchas, cauce, altos))
     n_r = TAM // PASO_RELIEVE + 1
+    print(f'el relieve sin picos ni hoyos falsos: {despicar(rejillas, n_r)} puntos llevados a la mediana de sus vecinos', file=sys.stderr)
+    alt_n = {nn['id']: nn['altura_m'] for nn in nodos.values()}
+    perfiles = [(d['puntos'], d.get('alturas') or [alt_n[d['desde']], alt_n[d['hasta']]], d.get('calzada_m', d['ancho_m']) / 2)
+                for s_ in por.values() for d in s_['tramos'] if d['nivel'] == 0 and d['red'] == 'vial' and d['tipo'] not in ('pista', 'rodaje', 'plataforma')]
+    print(f'el corte y el relleno bajo las vías a nivel: {corte_y_relleno(rejillas, n_r, perfiles)} vértices del relieve', file=sys.stderr)
     def altura_final(x, z):
-        ox, oz, A = rejillas[sid(x, z)]; u = min(max((x - ox) / PASO_RELIEVE, 0), n_r - 1.000001); v = min(max((z - oz) / PASO_RELIEVE, 0), n_r - 1.000001)
+        ox, oz, A = rejillas[sid(x, z)][:3]; u = min(max((x - ox) / PASO_RELIEVE, 0), n_r - 1.000001); v = min(max((z - oz) / PASO_RELIEVE, 0), n_r - 1.000001)
         i, j = int(u), int(v); fu, fv = u - i, v - j
         return A[j * n_r + i] * (1 - fu) * (1 - fv) + A[j * n_r + i + 1] * fu * (1 - fv) + A[(j + 1) * n_r + i] * (1 - fu) * fv + A[(j + 1) * n_r + i + 1] * fu * fv
     for o in objetos: o['base_m'] = round(min(altura_final(x, z) for x, z in o['huella']), 2)

@@ -4,6 +4,7 @@
      centímetro, en las pocas que no aguantan el decímetro);
    - tramos[].p_cm: lo mismo en centímetros, sin pérdida → puntos (los extremos caen exactos en sus nodos);
    - relieve.alturas_cm: la primera en centímetros y las demás como diferencias → alturas_m;
+   - tramos[].h_cm (8‑dic, opcional): la cota de cada punto de la vía, igual que el relieve → alturas;
    - el índice compacto trae de cada sector solo {id, dependencias}: la url y el centro salen del id (V<i>_<j>).
    decodificar deja el sector como siempre (formato 1) y normalizarIndice completa el índice; los dos dejan igual lo que ya
    viene completo (Orbe y los sectores de antes). */
@@ -21,7 +22,10 @@ export function decodificar(s) {
     if (o.huella_dm) { o.huella = desplano(o.huella_dm, ox, oz, 10); delete o.huella_dm; }
     else if (o.huella_cm) { o.huella = desplano(o.huella_cm, ox, oz, 100); delete o.huella_cm; }
   }
-  for (const t of s.tramos || []) if (t.p_cm) { t.puntos = desplano(t.p_cm, ox, oz, 100); delete t.p_cm; }
+  for (const t of s.tramos || []) {
+    if (t.p_cm) { t.puntos = desplano(t.p_cm, ox, oz, 100); delete t.p_cm; }
+    if (t.h_cm) { const a = new Array(t.h_cm.length); let v = 0; for (let i = 0; i < a.length; i++) { v += t.h_cm[i]; a[i] = v / 100; } t.alturas = a; delete t.h_cm; }
+  }
   const R = s.relieve;
   if (R && R.alturas_cm) { const a = new Array(R.alturas_cm.length); let v = 0; for (let i = 0; i < a.length; i++) { v += R.alturas_cm[i]; a[i] = v / 100; } R.alturas_m = a; delete R.alturas_cm; }
   delete s.formato;

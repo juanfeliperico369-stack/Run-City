@@ -148,5 +148,113 @@
     "personaje": "Gómez",
     "texto": "¡Zona abierta al ciento por ciento! Gracias a tu ronda, todo el sector arrancó con bicis disponibles desde temprano.",
     "escena": "encicla_apoyo_zona_completa"
+  },
+  {
+    "id": "encicla_tec_01",
+    "personaje": "Gómez",
+    "texto": "¡Pilas, técnico! Hay estaciones con sensores y anclajes fallando en el sector. Rueda rápido, revisa cada módulo y devuélvelas al servicio.",
+    "escena": "encicla_tecnico_inicio"
+  },
+  {
+    "id": "encicla_tec_02",
+    "personaje": "Gómez",
+    "texto": "¡Estación reparada y pitando en verde! Ya se pueden prestar bicis otra vez; sigue hacia el próximo reporte.",
+    "escena": "encicla_tecnico_reparada"
+  },
+  {
+    "id": "encicla_tec_03",
+    "personaje": "Gómez",
+    "texto": "¡Ronda técnica impecable! Sin tus ajustes en calle la red se trabaría en hora pico. ¡Tremendo camello!",
+    "escena": "encicla_tecnico_cierre"
+  },
+  {
+    "id": "encicla_bal_01",
+    "personaje": "Gómez",
+    "texto": "¡Sube al camión de balance! Recoge bicicletas de las estaciones que están a reventar y llévalas a donde la gente espera anclajes con bici.",
+    "escena": "encicla_balance_inicio"
+  },
+  {
+    "id": "encicla_bal_02",
+    "personaje": "Gómez",
+    "texto": "¡Esa descarga salvó el punto! Dejaste la estación equilibrada y con espacio para quien llega a devolver.",
+    "escena": "encicla_balance_entrega"
+  },
+  {
+    "id": "encicla_bal_03",
+    "personaje": "Gómez",
+    "texto": "¡Ruta de balance completada! Moviste las bicis justo a tiempo y el valle entero sigue pedaleando.",
+    "escena": "encicla_balance_cierre"
+  },
+  {
+    "id": "encicla_anf_01",
+    "personaje": "Gómez",
+    "texto": "¡Bienvenido al punto, anfitrión! Atiende con buena energía: entrega bicis, recibe devoluciones, orienta rutas y avisa si hace falta balance.",
+    "escena": "encicla_anfitrion_inicio"
+  },
+  {
+    "id": "encicla_anf_02",
+    "personaje": "Gómez",
+    "texto": "¡Ojo con la fila! Atiende primero a quien lleva más tiempo esperando y mantén siempre bicicletas y anclajes libres.",
+    "escena": "encicla_anfitrion_alerta"
+  },
+  {
+    "id": "encicla_anf_03",
+    "personaje": "Gómez",
+    "texto": "¡Excelente turno de atención! La gente sale con una sonrisa cuando el anfitrión tiene la estación al día.",
+    "escena": "encicla_anfitrion_cierre"
+  },
+  {
+    "id": "encicla_mec_01",
+    "personaje": "Gómez",
+    "texto": "¡Al taller, mecánico! Revisa frenos, cadena, llantas y timón con la herramienta correcta para que cada bicicleta salga segura a la ciclorruta.",
+    "escena": "encicla_mecanico_inicio"
+  },
+  {
+    "id": "encicla_mec_02",
+    "personaje": "Gómez",
+    "texto": "¡Quedó sonando finita! Esa bicicleta ya puede volver a la estación sin sustos en las bajadas.",
+    "escena": "encicla_mecanico_lista"
+  },
+  {
+    "id": "encicla_mec_03",
+    "personaje": "Gómez",
+    "texto": "¡Turno de taller cumplido! Toda la flota revisada y lista para rodar por el Valle de Aburrá.",
+    "escena": "encicla_mecanico_cierre"
+  },
+  {
+    "id": "encicla_bod_01",
+    "personaje": "Gómez",
+    "texto": "¡A organizar la bodega! Clasifica cada repuesto en su caja y manda a descarte cualquier pieza torcida o gastada.",
+    "escena": "encicla_bodega_inicio"
+  },
+  {
+    "id": "encicla_bod_02",
+    "personaje": "Gómez",
+    "texto": "¡Buen ojo! Apartar un repuesto defectuoso a tiempo evita que una bicicleta falle en plena calle.",
+    "escena": "encicla_bodega_descarte"
+  },
+  {
+    "id": "encicla_bod_03",
+    "personaje": "Gómez",
+    "texto": "¡Bodega surtida y en orden! Los mecánicos ya tienen todo a la mano para el próximo turno.",
+    "escena": "encicla_bodega_cierre"
+  },
+  {
+    "id": "encicla_sup_01",
+    "personaje": "Gómez",
+    "texto": "¡Hoy eres supervisor de toda la operación! Revisa la novedad del día y coordina Anfitrión, Mecánico, Bodega, Sala de Control y Balance.",
+    "escena": "encicla_supervisor_inicio"
+  },
+  {
+    "id": "encicla_sup_02",
+    "personaje": "Gómez",
+    "texto": "¡Buena lectura del tablero! Atacar primero el frente más urgente mantiene todo el sistema en verde.",
+    "escena": "encicla_supervisor_avance"
+  },
+  {
+    "id": "encicla_sup_03",
+    "personaje": "Gómez",
+    "texto": "¡Turno de Supervisor cerrado con honores! Demostraste que conoces cada engranaje del sistema de bicicletas públicas.",
+    "escena": "encicla_supervisor_cierre"
   }
 ]
