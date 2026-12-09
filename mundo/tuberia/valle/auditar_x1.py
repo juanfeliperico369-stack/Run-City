@@ -105,8 +105,9 @@ def run(carpeta,raw=None,osm=None):
     cruces=defaultdict(set)
     for t in ts:
         for n in (t['desde'],t['hasta']):cruces[n].add(t['id'])
-    # Los hitos de la ficha (edificios y plazas) son controles; los parques del índice no (son muchos y ya vienen de OSM).
-    hitos=[{'id':h['id'],'posicion':h['posicion'],'nombre':h['nombre'],'tipo':'hito'} for s in ss for h in s['hitos'] if h.get('tipo') not in ('parque','punto')][:20]
+    # Los hitos de la ficha (edificios y plazas) son controles; los parques del índice no (son muchos y ya vienen de OSM), ni lo
+    # genérico que sumó la tubería el 9-dic (las zonas verdes, las canchas, los juegos y las UVA, casi siempre sin nombre).
+    hitos=[{'id':h['id'],'posicion':h['posicion'],'nombre':h['nombre'],'tipo':'hito'} for s in ss for h in s['hitos'] if h.get('tipo') in ('edificio','plaza')][:20]
     controles=hitos+seleccionar([{'id':k,'posicion':ns[k]['posicion'],'tipo':'cruce','nombre':ns[k]['cruce']} for k,v in cruces.items() if len(v)>=3 and all(math.dist(ns[k]['posicion'],h['posicion'])>=10 for h in hitos)],max(0,20-len(hitos)))
     for p in cp+controles:p['lon_lat']=lonlat(p['posicion'])
     out={'atribucion':'© colaboradores OpenStreetMap (ODbL), vía Overture; SRTM NASA/AWS; Motor del Valle','centro':red,'dependencias_sectoriales':deps,'dependencias_incompletas':inconsistencias,'puntos_ciclistas':cp,'puntos_control':controles,'cotejo_osm':'pendiente: falta respuesta independiente con fecha','las_palmas':'pendiente de trazado real; corredor #46 es diseño condensado, no OSM'}
