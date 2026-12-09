@@ -2,6 +2,30 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 9-dic-2026 (noche) · Claude central: EnCicla 3D en su repositorio y el relevo del sábado
+**Qué cambió:**
+- **EnCicla 3D se hizo de nuevo, en BicicletasUno** (PR #22), como pidió el autor: el juego original entero, byte a byte, y solo cambia el mapa jugable, que ahora es el valle de este repositorio en 3D.
+  - Lo hace un módulo, `src/3d/`, con todo lo que se mueve en 3D.
+  - Toma el valle de aquí en un commit fijo (`src/3d/run-city.json`).
+- **`docs/RELEVO-SABADO-12DIC.md`** trae:
+  - lo que el autor vio mal y cómo arreglarlo;
+  - El Metro 3D con el mismo molde;
+  - la investigación de la próxima revolución;
+  - el reparto con sus prompts.
+
+**Qué se probó:**
+- `node tests/encicla3d.mjs` en verde;
+- `node tests/run.js` en verde.
+
+**Qué falta (§ 2 del relevo):**
+- las ciclorrutas continuas;
+- la estación que manda sobre la cancha;
+- la cancha bien construida;
+- los cerramientos;
+- los controles;
+- El Metro 3D;
+- retirar `ediciones/` y `apks-derivados.yml`.
+
 ## 9-dic-2026 · Run City 0.35.0 «La versión central» · Claude central: los emblemáticos, el estilo híbrido, las ediciones enteras y la flexibilidad
 **Qué cambió:**
 - **Seis emblemáticos más:**
