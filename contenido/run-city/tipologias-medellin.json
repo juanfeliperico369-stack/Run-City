@@ -29,5 +29,17 @@
   { "id": "bodega_zinc", "nombre": "Bodega de techo de zinc", "familias": { "bodega": 5 }, "pisos": [1, 3], "area": [200, 20000], "fachadas": ["#cfcac0", "#b9b4aa", "#a8a49b", "#d6d0c4"], "techo": "#b8bcc0", "remate": "azotea" },
   { "id": "taller_porton", "nombre": "Taller con portón", "familias": { "bodega": 3, "ladrillo": 1 }, "pisos": [1, 2], "area": [60, 600], "fachadas": ["#a8a49b", "#b55a38", "#cfcac0", "#7d8a96"], "techo": "#a7abae", "remate": "azotea" },
   { "id": "parqueadero", "nombre": "Parqueadero de varios pisos", "familias": { "bodega": 1, "concreto": 1, "centro": 1 }, "pisos": [2, 6], "area": [400, 5000], "fachadas": ["#bdb6a8", "#a5a29b", "#cfc6b4"], "techo": "#7f7b75", "remate": "azotea" }
+ ],
+ "descripcion_destinos": "(9‑dic) Lo que es el edificio, cuando los datos lo dicen (mundo/tuberia/valle/destinos.py: los equipamientos de Medellín, los usos del suelo y los lugares de Overture). Manda sobre la tipología: su paleta, su techo y su remate; la cornisa y el pretil llevan su color de identidad y el templo, su campanario (comun/modelos/arquitectura.js). La industria va como bodega.",
+ "destinos": [
+  { "id": "colegio", "nombre": "Colegio", "fachadas": ["#efe6cf", "#f3efe6", "#e6dcc4", "#dfe6d8"], "techo": "#8f8b84", "remate": "azotea" },
+  { "id": "universidad", "nombre": "Bloque universitario", "fachadas": ["#b7653f", "#c9774f", "#e5e1d8", "#a85a38"], "techo": "#8f8b84", "remate": "azotea" },
+  { "id": "culto", "nombre": "Templo", "fachadas": ["#f4f1e8", "#efe7d6", "#c98b5a", "#e9dfcf"], "techo": "#b4532a", "remate": "teja" },
+  { "id": "salud", "nombre": "Clínica u hospital", "fachadas": ["#f2f4f5", "#e8eef0", "#eef2ee"], "techo": "#9aa0a4", "remate": "azotea" },
+  { "id": "deporte", "nombre": "Coliseo o unidad deportiva", "fachadas": ["#c9ccce", "#d8d2c4", "#bfc8cc"], "techo": "#b8bcc0", "remate": "azotea" },
+  { "id": "cultura", "nombre": "Biblioteca, teatro o casa de la cultura", "fachadas": ["#b7653f", "#e5e1d8", "#d9d2c2", "#a35d3d"], "techo": "#8f8b84", "remate": "azotea" },
+  { "id": "comunitario", "nombre": "Salón comunal", "fachadas": ["#f1d27a", "#9fd0c3", "#f4a988", "#c7d98a"], "techo": "#8a8680", "remate": "azotea" },
+  { "id": "institucional", "nombre": "Sede institucional", "fachadas": ["#d9d6cf", "#cfd6da", "#e3ddd0"], "techo": "#86817a", "remate": "azotea" },
+  { "id": "centro_comercial", "nombre": "Centro comercial", "fachadas": ["#e6e2da", "#d4d8dc", "#f0ebe2", "#cfc6b8"], "techo": "#a39e94", "remate": "azotea" }
  ]
 }

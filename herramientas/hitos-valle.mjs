@@ -34,7 +34,9 @@ for (const s of sectores.values()) {
   for (const t of s.tramos) if (t.red === 'vial') for (let i = 1; i < t.puntos.length; i++) calzadas.push({ a: t.puntos[i - 1], b: t.puntos[i], medio: t.calzada_m / 2, nombre: t.nombre || '' });
   /* todas las vías por donde se anda (calles, ciclorrutas y senderos): un sitio que se pueda alcanzar queda junto a una */
   for (const t of s.tramos) for (let i = 1; i < t.puntos.length; i++) vias.push({ a: t.puntos[i - 1], b: t.puntos[i], medio: (t.calzada_m || t.ancho_m || 3) / 2 });
-  for (const h of s.hitos || []) if (h.tipo !== 'edificio' && h.posicion) abiertos.push(h);
+  /* (9‑dic) el verde de verde.py (los retiros de las quebradas, los cerros, el talud de las canchas), las canchas, los juegos y las UVA no
+     son el parque o la plaza a donde mira un edificio: con ellos, la Catedral y la Torre de la Aguja le daban la espalda a su parque */
+  for (const h of s.hitos || []) if (h.tipo !== 'edificio' && !['verde', 'cancha', 'juegos', 'uva'].includes(h.tipo) && h.posicion) abiertos.push(h);
 }
 
 /* la rejilla de 100 m (6‑dic): cada comprobación mira solo lo cercano. El filtro de distancia es el mismo de antes, así que da

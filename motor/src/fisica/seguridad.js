@@ -11,6 +11,9 @@
      igual una rampa al vacío. Se mide a 0,8 m adelante y a la mitad, con diferencias de ±1 m: el borde de un andén (0,2 m)
      no es una pared. Quien ya está en una ladera más empinada que su tope puede bajar por ella (no queda atrapado), pero no
      subir más. Un suelo que no ha llegado (suelo() da null: el sector sin cargar) también es pared: nadie cae al vacío.
+     Desde la vía (5.9.1), el tope es el del vehículo o la pendiente de la vía en ese punto más HOLGURA_VIA, lo que sea mayor: en
+     la bajada del 42 % de Trece de Noviembre la ladera de al lado cae igual que la calle, y el borde era una pared de frente que
+     tumbaba al que se arrimaba. La pendiente de la vía se mide solo con las muestras que caen en ella (en el borde, de un lado).
    - PuntoSeguro: cada medio segundo guarda dónde estuvo el jugador sobre una vía, en el suelo; si se atasca (empuja y no
      avanza en 3 s) o cae mucho más abajo de la vía, ultimo() da el punto para volver, a 3 m o más de donde se atascó.
    Coordenadas del paso (x, z), con el rumbo del motor: x += sen(rumbo)·d, z += cos(rumbo)·d.
@@ -21,6 +24,8 @@ export const PENDIENTE_MAXIMA = Object.freeze({
 });
 /** El tope de pendiente fuera de la vía (m por m) de un vehículo; 0,4 si no está en la tabla. */
 export function pendienteMaxima(id) { return Object.prototype.hasOwnProperty.call(PENDIENTE_MAXIMA, id) ? PENDIENTE_MAXIMA[id] : 0.4; }
+/** Lo que el suelo de al lado puede pasar de la pendiente de la vía (m por m) cuando se sale de ella (5.9.1). */
+export const HOLGURA_VIA = 0.15;
 
 const finito2 = p => Array.isArray(p) && p.length >= 2 && Number.isFinite(p[0]) && Number.isFinite(p[1]);
 
@@ -35,13 +40,15 @@ export function muroDePendiente({ desde, quiso, suelo, limite, sonda = 0.8, e = 
   const ux = dx / paso, uz = dz / paso, L = Math.max(sonda, paso + 0.3), a = suelo(desde[0], desde[1]);
   if (!a || !Number.isFinite(a.h)) return { quedo: quiso, muro: false, pendiente: 0 };
   const quieto = { quedo: [desde[0], desde[1]], muro: true, pendiente: 0 };
-  let peor = null;
+  /* el tope: el del vehículo o, desde la vía, su pendiente en este punto más HOLGURA_VIA (se mide solo si hace falta) */
+  let peor = null, tope = limite, medido = false;
+  const topeDe = () => { if (!medido) { medido = true; if (a.via) { const g0 = gradienteVia(suelo, desde[0], desde[1], a.h, e); tope = Math.max(limite, Math.hypot(g0[0], g0[1]) + HOLGURA_VIA); } } return tope; };
   for (const f of [0.5, 1]) {
     const px = desde[0] + ux * L * f, pz = desde[1] + uz * L * f, b = suelo(px, pz);
     if (!b || !Number.isFinite(b.h)) return quieto;   // el sector sin cargar: pared, sin deslizar
     if (b.via) continue;
-    const g = gradiente(suelo, px, pz, b.h, e);
-    if (Math.hypot(g[0], g[1]) > limite && (!peor || Math.hypot(g[0], g[1]) > Math.hypot(peor[0], peor[1]))) peor = g;
+    const g = gradiente(suelo, px, pz, b.h, e), gm = Math.hypot(g[0], g[1]);
+    if (gm > limite && gm > topeDe() && (!peor || gm > Math.hypot(peor[0], peor[1]))) peor = g;
   }
   const camino = (alt(suelo, desde[0] + ux * L, desde[1] + uz * L, a.h) - a.h) / L;
   if (!peor) return { quedo: quiso, muro: false, pendiente: camino };
@@ -53,11 +60,19 @@ export function muroDePendiente({ desde, quiso, suelo, limite, sonda = 0.8, e = 
   /* el deslizamiento tampoco se mete en otro suelo prohibido (un rincón): ahí se queda */
   const s = Math.sign(lo), cx = desde[0] + tx * s * L, cz = desde[1] + tz * s * L, c = suelo(cx, cz);
   if (!c || !Number.isFinite(c.h)) return { ...quieto, pendiente: pend };
-  if (!c.via) { const gc = gradiente(suelo, cx, cz, c.h, e); if (Math.hypot(gc[0], gc[1]) > limite) return { ...quieto, pendiente: pend }; }
+  if (!c.via) { const gc = gradiente(suelo, cx, cz, c.h, e); if (Math.hypot(gc[0], gc[1]) > topeDe()) return { ...quieto, pendiente: pend }; }
   return { quedo: [desde[0] + tx * lo, desde[1] + tz * lo], muro: true, pendiente: pend };
 }
 function alt(suelo, x, z, porDefecto) { const s = suelo(x, z); return s && Number.isFinite(s.h) ? s.h : porDefecto; }
 function gradiente(suelo, x, z, h, e) { return [(alt(suelo, x + e, z, h) - alt(suelo, x - e, z, h)) / (2 * e), (alt(suelo, x, z + e, h) - alt(suelo, x, z - e, h)) / (2 * e)]; }
+/* la pendiente de la vía en [x, z]: con las muestras que caen en la vía; en el borde, la del lado que sí (sin ninguna, plana) */
+function gradienteVia(suelo, x, z, h, e) {
+  const eje = (sx, sz) => {
+    const p = suelo(x + sx * e, z + sz * e), m = suelo(x - sx * e, z - sz * e), pv = !!(p && p.via && Number.isFinite(p.h)), mv = !!(m && m.via && Number.isFinite(m.h));
+    return pv && mv ? (p.h - m.h) / (2 * e) : pv ? (p.h - h) / e : mv ? (h - m.h) / e : 0;
+  };
+  return [eje(1, 0), eje(0, 1)];
+}
 
 /** El último punto seguro de la vía, y el atasco. */
 export class PuntoSeguro {

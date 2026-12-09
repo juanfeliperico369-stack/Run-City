@@ -40,6 +40,52 @@ export const CIUDAD = {
     f.lob.forEach(([x, y, z, rad, ky, tono], i) => m.ico(x, f.H + y, z, rad, FLOR ? (tono > 1.05 ? FLOR[1] : tono < 0.9 ? FLOR[2] : FLOR[0]) : P(0, tono), 0, ky, r, 0.28));
     return m;
   },
+  /* la copa del monte (9‑dic, el verde del valle): el árbol barato de los bosques, los retiros de las quebradas, los cerros y los
+     cementerios, donde van cientos por sector. Un tronco de cinco caras sin tapas y una copa de un icosaedro (30 triángulos, la
+     cuarta parte del árbol de la calle). Variante 0: copa redonda; 1: alta y angosta (el eucalipto del monte, el ciprés del
+     cementerio); 2: ancha y baja (el yarumo, el carbonero y el chagualo de las orillas) */
+  copa(variante = 0) {
+    const m = new Malla(), v = variante | 0, r = azar(31 + v * 5);
+    const H = v === 1 ? 3.0 : 2.1, rad = v === 1 ? 1.2 : v === 2 ? 2.0 : 1.65, ky = v === 1 ? 2.0 : v === 2 ? 0.6 : 0.95;
+    m.cilindro(0, 0, 0, 0.2, H + 0.3, 5, P(1, 0.9), 0, 0.12, false);
+    m.ico(0, H + rad * ky * 0.72, 0, rad, P(0, v === 1 ? 0.8 : v === 2 ? 1.02 : 0.92), 0, ky, r, 0.24);
+    return m;
+  },
+  /* (9‑dic, mundo/tuberia/valle/canchas.py) los muebles de las canchas del valle, de tubo blanco o gris, sin marcas. El arco: los dos
+     palos, el travesaño y la base que va hacia atrás con sus tensores; variante 0 el de fútbol (7,32 × 2,44 m), 1 el de microfútbol
+     (3 × 2 m). Mira a −Z (la cancha) */
+  arco(variante = 0) {
+    const m = new Malla(), v = variante | 0, w = v ? 3 : 7.32, h = v ? 2 : 2.44, f = v ? 1 : 1.8, t = 0.12, B = '#f4f4f0';
+    for (const x of [-w / 2, w / 2]) { m.caja(x, h / 2, 0, t, h, t, B); m.caja(x, 0.04, f / 2, t, 0.08, f, B); m.barra(x, h, 0, 0.05, f, 0.05, '#dcdedd'); }
+    m.caja(0, h, 0, w + t, t, t, B); m.caja(0, 0.04, f, w, 0.08, t, B);
+    return m;
+  },
+  /* el tablero de baloncesto: el poste detrás de la línea, el brazo, el tablero blanco con su recuadro y el aro naranja a 3,05 m.
+     Mira a −Z */
+  tablero() {
+    const m = new Malla(), G = '#5c6670', W = '#f2f2ee', A = '#e2672c', y = 3.05, R = 0.23, cz = -0.32;
+    m.caja(0, 1.65, 1.25, 0.14, 3.3, 0.14, G); m.caja(0, 3.15, 0.65, 0.1, 0.1, 1.2, G);
+    m.caja(0, 3.45, 0, 1.8, 1.05, 0.06, W); m.caja(0, 3.32, -0.035, 0.59, 0.45, 0.02, '#c84a3a'); m.caja(0, 3.32, -0.045, 0.47, 0.35, 0.02, W);
+    m.caja(0, y, cz - R, 0.5, 0.035, 0.035, A); m.caja(0, y, cz + R, 0.5, 0.035, 0.035, A); m.caja(-R, y, cz, 0.035, 0.035, 0.5, A); m.caja(R, y, cz, 0.035, 0.035, 0.5, A);
+    return m;
+  },
+  /* los juegos infantiles: el columpio de dos puestos (los marcos en A, el travesaño, las cadenas y las sillas) y, al lado, el
+     rodadero (la escalera, la plataforma y la lámina), de colores vivos */
+  juegos() {
+    const m = new Malla(), T = '#3d7cc9', R = '#e94e77', Am = '#f2b134', V = '#2fa88a', G = '#8f969c';
+    for (const x of [-1.6, 1.6]) { m.barra(x, 0, -0.9, 2.3, 0, 0.09, T); m.barra(x, 0, 0.9, 2.3, 0, 0.09, T); }
+    m.caja(0, 2.32, 0, 3.3, 0.1, 0.1, T);
+    for (const x of [-0.7, 0.7]) { m.caja(x - 0.2, 1.45, 0, 0.025, 1.7, 0.025, G); m.caja(x + 0.2, 1.45, 0, 0.025, 1.7, 0.025, G); m.caja(x, 0.58, 0, 0.48, 0.05, 0.2, x < 0 ? R : Am); }
+    m.en(3.8, 0, 0, 0, 0, 0, 1, 1, 1, q => {
+      for (const x of [-0.35, 0.35]) q.barra(x, 0, -1.25, 1.5, -0.75, 0.06, V);
+      for (let k = 1; k <= 4; k++) q.caja(0, k * 0.3, -1.25 + k * 0.1, 0.7, 0.04, 0.05, V);
+      q.caja(0, 1.5, -0.45, 0.9, 0.08, 0.6, Am);
+      for (const x of [-0.42, 0.42]) q.caja(x, 0.75, -0.2, 0.07, 1.5, 0.07, V);
+      q.quad([-0.35, 1.52, -0.15], [0.35, 1.52, -0.15], [0.35, 0.18, 1.9], [-0.35, 0.18, 1.9], R);
+      q.caja(-0.37, 0.9, 0.85, 0.04, 0.2, 2.1, R); q.caja(0.37, 0.9, 0.85, 0.04, 0.2, 2.1, R);
+    });
+    return m;
+  },
   /* el pino: cuatro pisos de ramas que se giran un poco entre sí, más oscuros abajo; el tronco asoma entre ellos */
   pino() {
     const m = new Malla(), r = azar(13);

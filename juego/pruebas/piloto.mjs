@@ -9,12 +9,17 @@ import assert from 'node:assert/strict';
    moto en una bajada del 30 % sin irse de lado (8‑dic: con 4, la bici entraba a 23 km/h a la curva cerrada de la Comuna 13 y caía) */
 function velocidadDeCurva(ruta, i, e, alcance) {
   const rumbo = (a, b) => Math.atan2(b[0] - a[0], b[1] - a[1]), dif = (a, c) => Math.atan2(Math.sin(a - c), Math.cos(a - c));
-  let vMin = Infinity, d = Math.hypot(ruta[i][0] - e.x, ruta[i][1] - e.z);
-  for (let k = Math.max(1, i); k < ruta.length - 1 && d < alcance; k++) {
-    d += Math.hypot(ruta[k][0] - ruta[k - 1][0], ruta[k][1] - ruta[k - 1][1]);
+  /* (8‑dic) la distancia se cuenta desde donde va, hacia adelante (antes sumaba lo ya recorrido del trozo y el trozo de atrás: 22 m
+     de más, y la curva de 96° de la Comuna 13 no entraba en la mirada hasta tenerla encima), y la ventana del radio es de 12 m
+     como mucho (antes, con un trozo largo después de la esquina, la de 96° parecía de 27 m de radio y se tomaba a 32 km/h) */
+  let vMin = Infinity, d = 0, px = e.x, pz = e.z;
+  for (let k = i + 1; k < ruta.length - 1; k++) {
+    d += Math.hypot(ruta[k][0] - px, ruta[k][1] - pz); px = ruta[k][0]; pz = ruta[k][1];
+    if (d >= alcance) break;
     let giro = 0, largo = 0;
     for (let m = k; m < ruta.length - 1 && largo < 12; m++) { largo += Math.hypot(ruta[m + 1][0] - ruta[m][0], ruta[m + 1][1] - ruta[m][1]); giro += Math.abs(dif(rumbo(ruta[m], ruta[m + 1]), rumbo(ruta[m - 1], ruta[m]))); }
-    if (giro > 0.2) vMin = Math.min(vMin, Math.sqrt(3 * Math.max(3, Math.max(largo, 4) / giro)));
+    /* una esquina de más de 70° (giro > 1,2) se toma en 7 m: la de 93° de la Comuna 13 a 13 km/h, no a 17 */
+    if (giro > 0.2) vMin = Math.min(vMin, Math.sqrt(3 * Math.max(3, Math.min(giro > 1.2 ? 7 : 12, Math.max(largo, 4)) / giro)));
   }
   return vMin;
 }
@@ -80,8 +85,12 @@ export async function conducir(p, cerrarPaneles, destino, radio, polilinea = nul
     /* (8‑dic) y mira la ruta hasta donde alcanza a frenar (2 m/s², lo que queda del freno en una bajada del 30 %, y 12 m de
        margen): si adelante viene una curva que no se toma a esta velocidad (velocidadDeCurva), frena desde antes, como una persona.
        Sin esto, la moto y el carro llegaban a 92 km/h a las curvas de la Vía Santa Elena y se salían */
-    const anticipa = e.vehiculo !== 'foot' && e.velocidad > 4 && e.velocidad > velocidadDeCurva(ruta, i, e, e.velocidad * e.velocidad / 4 + 12) + 0.5;
-    await apretar(cerrada || alFinal || anticipa || bajada ? ['KeyA', 'KeyD'] : err > 0.12 ? ['KeyD'] : err < -0.12 ? ['KeyA'] : []);
+    const anticipa = e.vehiculo !== 'foot' && e.velocidad > 3 && e.velocidad > velocidadDeCurva(ruta, i, e, e.velocidad * e.velocidad / 4 + 12) + 0.3;
+    /* (9‑dic) frenar no es dejar de girar: frena con S (en «avanza», el freno del juego, como el botón 🛑 o las dos mitades) y gira a
+       la vez con A o D. Antes frenaba con las dos mitades, que no giran: en las bajadas del 42 % de Trece de Noviembre el piloto
+       frenaba casi todo el tiempo, se iba derecho al borde de la calle y chocaba con la ladera */
+    const frenar = cerrada || alFinal || anticipa || bajada, lado = err > 0.12 ? ['KeyD'] : err < -0.12 ? ['KeyA'] : [];
+    await apretar(frenar ? ['KeyS', ...lado] : lado);
     await p.waitForTimeout(90);
   }
   await apretar([]);

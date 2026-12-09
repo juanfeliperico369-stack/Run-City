@@ -21,6 +21,10 @@ const AVISOS = ['#f4f1e6', '#ffd166', '#e9eef2', '#ffe1c4'].map(hex);
 /* (8‑dic, § 3.2 del pedido del 7‑dic) qué tan seguido lleva balcones o rejas cada tipología de Medellín (procedural.js) */
 const BALCON = { apartamentos_ladrillo: 0.7, torre_ladrillo: 0.55, torre_blanca: 0.75, edificio_antejardin: 0.6, casa_de_colores: 0.5, casa_con_tienda: 0.6, bloque_interes_social: 0.2 };
 const REJA = { casa_de_colores: 0.8, casa_con_tienda: 0.7, casa_ladrillo_ladera: 0.6, comercial_centro: 0.35, casona_republicana: 0.6 };
+/* (9‑dic, mundo/tuberia/valle/destinos.py) el color de identidad de lo que es el edificio, en la cornisa y el pretil: el colegio,
+   la universidad, la clínica, el coliseo, la biblioteca, el salón comunal, la sede institucional y el centro comercial, como los
+   pintan en Medellín (sin letras ni escudos). Se ve de lejos, en la banda de arriba */
+const ACENTO = { colegio: hex('#2f8f5b'), universidad: hex('#a33b3b'), salud: hex('#2a9d8f'), deporte: hex('#d35d2c'), cultura: hex('#7b3f8c'), comunitario: hex('#e0a526'), institucional: hex('#4f6d7a'), centro_comercial: hex('#c94f3d') };
 const C = {
   piedra: hex('#6d6a63'), marco: hex('#2b2f33'), vidrio: hex('#35576a'), cortina: hex('#9aa1a8'), cortinaRaya: hex('#7a8189'),
   caja: hex('#7d848b'), madera: hex('#5a3b28'), metalOscuro: hex('#30393f'), garaje: hex('#b9bcc0'), luz: hex('#ffd98a'),
@@ -70,12 +74,19 @@ export function armarEdificio(B, o, op, D = B) {
   /* el relleno de las manzanas del valle (mundo/tuberia/valle/rellenar.py, 30‑nov): bocetos simples, solo muros con la textura de
      ventanas y techo, sin vanos de planta baja ni andén (se les dará vida después). Las casas que crecen piso por piso dejan la
      plancha y las varillas al aire (remate: varillas) */
-  const boceto = o.altura_fuente === 'relleno', varillas = o.remate === 'varillas';
+  const boceto = o.altura_fuente === 'relleno' && !o.locales && !o.destino, varillas = o.remate === 'varillas';
   let H0 = bodega ? Math.min(H - 0.6, 5.5) : casa ? 3.1 : H >= 10 ? 4.2 : 3.4;
   if (!bodega && H - H0 < 2.4) H0 = H;                    // sin espacio para otro piso: la planta baja es todo el muro
   const yP = b + H0, plano = !casa, pretil = plano ? (bodega ? 0.55 : 0.9) : 0, yT = y1 - pretil;
   const pared = mezclar(tinte, [1, 1, 1], 0.12), bajo = mezclar(pared, [0.96, 0.93, 0.86], 0.3), zocalo = mezclar(pared, C.piedra, 0.62);
-  const cornisa = mezclar(pared, [0.97, 0.95, 0.9], 0.55), pretilC = mezclar(pared, [0, 0, 0], 0.08);
+  let cornisa = mezclar(pared, [0.97, 0.95, 0.9], 0.55), pretilC = mezclar(pared, [0, 0, 0], 0.08);
+  const acento = ACENTO[o.destino];
+  if (acento) { cornisa = mezclar(acento, cornisa, 0.2); pretilC = mezclar(acento, pretilC, 0.15); }
+  /* (9‑dic) los locales del primer piso (destinos.py: los lugares de comercio de los datos, cada uno en su edificio): la planta baja
+     se abre en vitrinas y cortinas, también en el relleno y en los edificios pequeños. De esos (op.soloLocales: los de menos de
+     400 m² del valle denso, que antes iban sin detalle) solo se arma la fachada de la puerta, sin cornisa, andén ni tanques */
+  const soloLocales = !!op.soloLocales, conLocales = (o.locales || 0) > 0 || o.destino === 'centro_comercial';
+  const pLocal = o.destino === 'centro_comercial' ? 0.9 : Math.min(0.88, 0.45 + 0.12 * (o.locales || 0)), sobrio = !!ACENTO[o.destino] && o.destino !== 'centro_comercial';
   /* --- primitivas --- */
   const LISO = [1, 0];
   let T = B;
@@ -120,7 +131,7 @@ export function armarEdificio(B, o, op, D = B) {
      de volumen. Su azar sale de la posición: el del edificio no se toca, y los vanos de siempre siguen iguales */
   let sem = 1 + Math.floor(Math.abs(cx * 92.821 + cz * 47.113) * 97) % 2147483645;
   const azar2 = () => (sem = (sem * 16807) % 2147483647) / 2147483647;
-  const tip = o.tipologia || '', conDetalle = !boceto && !lejano && !bodega;
+  const tip = o.tipologia || '', conDetalle = !boceto && !lejano && !bodega && !soloLocales;
   const conBalcon = conDetalle && azar2() < (BALCON[tip] || 0), conReja = conDetalle && !conBalcon && azar2() < (REJA[tip] || 0);
   const deReja = azar2() < 0.45, cada = azar2() < 0.5 ? 1 : 2, metal = mezclar(C.metalOscuro, tinte, 0.12);
   let nBal = 0, nRej = 0;
@@ -156,7 +167,7 @@ export function armarEdificio(B, o, op, D = B) {
        la calle por detrás del pretil del fondo (de cerca la tapa la de los detalles, 25 cm más adentro) */
     if (plano && y1 > ciega + 0.01) quad(P(0, Math.max(yT, ciega)), P(l, Math.max(yT, ciega)), P(l, y1), P(0, y1), [-N[0], 0, -N[2]], pretilC);
     /* la cornisa: sobresale 0,22 m, con su tapa y su vientre (se ve desde la calle) */
-    if (H - H0 > 1.2 && yP + 0.32 > ciega) {
+    if (H - H0 > 1.2 && yP + 0.32 > ciega && !soloLocales) {
       const d = 0.22, h = 0.32, u0 = -d, u1 = l + d;
       T = D;
       muro(u0, u1, yP, yP + h, d, cornisa);
@@ -164,7 +175,7 @@ export function armarEdificio(B, o, op, D = B) {
       T = B;
     }
     /* el remate del pretil (las azoteas planas): su tapa y su cara de adentro, que se ven desde la azotea */
-    if (plano) {
+    if (plano && !soloLocales) {
       T = D;
       const d = 0.08;
       quad(P(-d, y1, -0.25), P(l + d, y1, -0.25), P(l + d, y1, d), P(-d, y1, d), [0, 1, 0], cornisa);
@@ -208,7 +219,7 @@ export function armarEdificio(B, o, op, D = B) {
     }
     per += l;
     /* la planta baja: vanos por crujías de unos 5 m (ninguna ventana): locales, portones, garajes y muros */
-    const alto = yP - piso; if (boceto || alto < 2.6 || l < 2.4 || ciega >= yP - 0.3) continue;   // ni vanos en la medianera
+    const alto = yP - piso; if (boceto || alto < 2.6 || l < 2.4 || ciega >= yP - 0.3 || (soloLocales && s !== mayor)) continue;   // ni vanos en la medianera
     const nb = Math.max(1, Math.round(l / (bodega ? 7 : 5.2))), w = l / nb;
     T = D;
     for (let k = 0; k < nb; k++) {
@@ -220,6 +231,8 @@ export function armarEdificio(B, o, op, D = B) {
         o._puerta = { x: a[0] + tx * uc, z: a[1] + tz * uc, nx, nz, y: piso, ancho: bodega ? Math.min(w * 0.7, 4.2) : 1.3 };
       }
       else if (bodega) tipo = r < 0.35 ? 'porton' : 'muro';
+      else if (conLocales) tipo = r < pLocal * 0.55 ? 'vitrina' : r < pLocal ? 'cortina' : r < pLocal + 0.08 ? 'puerta' : casa ? 'garaje' : 'muro';
+      else if (sobrio) tipo = r < 0.12 ? 'vitrina' : r < 0.62 ? 'muro' : r < 0.86 ? 'puerta' : 'garaje';   // el colegio, la clínica, el templo: casi sin locales
       else if (casa) tipo = r < 0.3 ? 'garaje' : r < 0.45 ? 'puerta' : 'muro';
       else tipo = r < 0.28 ? 'vitrina' : r < 0.56 ? 'cortina' : r < 0.68 ? 'puerta' : r < 0.76 ? 'garaje' : 'muro';
       if (tipo === 'puerta' || (tipo === 'porton' && bodega)) puertaPuesta = true;
@@ -273,7 +286,7 @@ export function armarEdificio(B, o, op, D = B) {
   /* --- el andén alrededor (1,3 m y 12 cm de alto, con su sardinel), sobre el terreno: el edificio se asienta en la acera
      y no clavado en el pasto (pedido del autor del 29‑nov: «los terrenos más creíbles en la conexión con las casas y los
      edificios»). Va con los detalles: se dibuja de cerca y no proyecta sombra --- */
-  if (op.anden && !boceto) {
+  if (op.anden && !boceto && !soloLocales) {
     T = D;
     const A = 1.3, alto = 0.12, col = op.anden, cara = mezclar(op.anden, [0, 0, 0], 0.2);
     const sc = p => [p[0], p[1], Zs(p[2])];
@@ -301,8 +314,8 @@ export function armarEdificio(B, o, op, D = B) {
     const yR = y1 - pretil + 0.1;
     T = B; tapa(dentro, yR, techo);
     T = D;
-    if (!bodega && azar() < 0.7) caja(cx + (azar() - 0.5) * 3, cz + (azar() - 0.5) * 3, 1.7, 1.7, yR, 1.4, C.tanque);
-    if (!bodega && H >= 15) caja(cx - 2, cz + 1.5, 3, 2.6, yR, 2.6, mezclar(pared, [0, 0, 0], 0.12));
+    if (!bodega && !soloLocales && azar() < 0.7) caja(cx + (azar() - 0.5) * 3, cz + (azar() - 0.5) * 3, 1.7, 1.7, yR, 1.4, C.tanque);
+    if (!bodega && !soloLocales && H >= 15) caja(cx - 2, cz + 1.5, 3, 2.6, yR, 2.6, mezclar(pared, [0, 0, 0], 0.12));
     if (conDetalle && azar2() < 0.22) antena(cx + (azar2() - 0.5) * 4, cz + (azar2() - 0.5) * 4, yR, 2.4);
     T = B;
   } else if (varillas) { T = B; tapa(hp, y1, mezclar(C.piedra, [0.6, 0.6, 0.58], 0.5)); }   // la plancha, sin tejado
@@ -314,6 +327,29 @@ export function armarEdificio(B, o, op, D = B) {
     T = B;
   }
 
+  /* (9‑dic, destinos.py) el templo: el campanario en la mitad del lado más corto que da a la calle (la fachada de la entrada de las
+     iglesias de barrio), metido en la huella; con los vanos oscuros de las campanas, el chapitel de teja y la cruz. Va en el volumen:
+     se ve de lejos y proyecta su sombra */
+  if (o.destino === 'culto') {
+    const cand = (calle.length ? calle : lados).filter(s => s.l >= 4), s = cand.length ? cand.reduce((m, q) => (q.l < m.l ? q : m), cand[0]) : null;
+    if (s) {
+      T = B;
+      const w = Math.max(3, Math.min(6, s.l * 0.4)), m = [s.a[0] + s.tx * s.l / 2 - s.nx * w / 2, s.a[1] + s.tz * s.l / 2 - s.nz * w / 2];
+      const yT = Math.max(y1 + 6, b + Math.max(14, H * 1.6)), esq = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => [m[0] + (s.tx * i + s.nx * j) * w / 2, m[1] + (s.tz * i + s.nz * j) * w / 2]);
+      const muroT = mezclar(pared, [1, 1, 1], 0.18), hueco = mezclar(C.marco, [0, 0, 0], 0.3);
+      for (let i = 0; i < 4; i++) {
+        const A = esq[i], Bq = esq[(i + 1) % 4], mx = (A[0] + Bq[0]) / 2 - m[0], mz = (A[1] + Bq[1]) / 2 - m[1], L = Math.hypot(mx, mz) || 1, nn = [mx / L, 0, -mz / L];
+        quad([A[0], yMin, Zs(A[1])], [Bq[0], yMin, Zs(Bq[1])], [Bq[0], yT, Zs(Bq[1])], [A[0], yT, Zs(A[1])], nn, muroT);
+        const k0 = 0.28, k1 = 0.72, ox = mx / L * 0.03, oz = mz / L * 0.03, P0 = [A[0] + (Bq[0] - A[0]) * k0 + ox, A[1] + (Bq[1] - A[1]) * k0 + oz], P1 = [A[0] + (Bq[0] - A[0]) * k1 + ox, A[1] + (Bq[1] - A[1]) * k1 + oz];
+        quad([P0[0], yT - 3.4, Zs(P0[1])], [P1[0], yT - 3.4, Zs(P1[1])], [P1[0], yT - 1.1, Zs(P1[1])], [P0[0], yT - 1.1, Zs(P0[1])], nn, hueco);   // el vano de las campanas
+        const cima = [m[0], yT + w * 1.25, Zs(m[1])], a3 = [A[0], yT, Zs(A[1])], b3 = [Bq[0], yT, Zs(Bq[1])];
+        let nc = normalDe(a3, b3, cima); if (nc[0] * mx - nc[2] * mz < 0) nc = [-nc[0], -nc[1], -nc[2]];   // hacia afuera (el volumen es de una cara)
+        tri(a3, b3, cima, nc, i % 2 ? C.teja : C.tejaSombra);   // el chapitel
+      }
+      const yc = yT + w * 1.25, cruz = hex('#ded8c9');
+      caja(m[0], m[1], 0.14, 0.14, yc, 1.7, cruz); caja(m[0], m[1], s.tx ? Math.abs(s.tx) * 0.9 + 0.14 : 0.9, s.tz ? Math.abs(s.tz) * 0.9 + 0.14 : 0.14, yc + 1.05, 0.14, cruz);
+    }
+  }
   /* la antena de televisión (8‑dic): el mástil en dos láminas cruzadas (los detalles son de dos caras) y dos travesaños planos, que
      desde arriba se ven como dos rayas */
   function antena(x, z, y0, h) {

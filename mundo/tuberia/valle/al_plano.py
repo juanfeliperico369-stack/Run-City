@@ -144,7 +144,7 @@ def main():
         for o in nuevos:
             if not o.get('huella'): continue
             hs = [h for h in (altura(x, z) for x, z in o['huella']) if h is not None]
-            if hs and o['base_m'] > min(hs) + 0.5:   # lo mismo que mira validar.py
+            if hs and o['base_m'] - o.get('zocalo_m', 0) > min(hs) + 0.5:   # lo mismo que mira validar.py (con su zócalo, canchas.py, llega al suelo)
                 asentadas += 1
                 if not a.comprobar: o['base_m'] = round(min(hs), 2); cambia = True
         if cambia:

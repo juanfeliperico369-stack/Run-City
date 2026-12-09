@@ -208,9 +208,12 @@ function ejecutar(){
   const r=diagnosticar(ss);
   if(test){
     const n=pruebas();
-    if(r.empalme.estado!=='requiere_corregir_superficie'||r.empalme.objetos.length!==0||!(r.empalme.area>0&&r.empalme.area<.02)||!(r.empalme.margenMinimo<0))throw Error('Regresión territorial Berrío');
+    /* (8‑dic) el empalme de Berrío ya no queda bajo el relieve: con la rasante y el corte y relleno bajo las vías del § 3.1, su margen
+       pasó de negativo a +0,35 m y lo enterrado, del 28 % a 0. La regresión cuida ahora lo corregido: un candidato sin objetos encima,
+       sobre el relieve (margen de 0 o más) y sin nada enterrado */
+    if(r.empalme.estado!=='candidato_pendiente'||r.empalme.objetos.length!==0||!(r.empalme.area>0&&r.empalme.area<.02)||!(r.empalme.margenMinimo>=0))throw Error('Regresión territorial Berrío');
     const c=r.comparacion;
-    if(!c.terreno.coberturaCompleta||c.terreno.fraccionBajo<.28||c.terreno.fraccionBajo>.29||!c.fisicaXZ.every(x=>x.cubreXZ))throw Error('Regresión de superficie y física');
+    if(!c.terreno.coberturaCompleta||c.terreno.fraccionBajo!==0||!c.fisicaXZ.every(x=>x.cubreXZ))throw Error('Regresión de superficie y física');
     console.log('✓ '+n+' pruebas de rasante, empalme, relieve y cobertura física XZ; regresión territorial Berrío');
   }else console.log(JSON.stringify(r,null,2));
 }

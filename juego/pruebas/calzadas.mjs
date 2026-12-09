@@ -7,9 +7,10 @@
    4. una doble calzada: cada mano sabe de qué lado está la otra; una avenida sola, o la misma avenida que sigue, no es gemela;
    5. el tablero de un puente curvo sigue su trazado (ningún vértice se sale de su ancho) y sus caras miran hacia afuera;
    6. un puente hundido en los datos (2 m bajo la calle que cruza, como en la Calle 4 Sur): con el perfil tendido sobre el suelo
-      con que lo dibuja el juego, la calle corta sus líneas en su asfalto. */
+      con que lo dibuja el juego, la calle corta sus líneas en su asfalto;
+   7. la losa tendida de una cancha (9‑dic): sus pedazos cubren el polígono entero y cada uno cabe en un solo triángulo del relieve. */
 import assert from 'node:assert/strict';
-import { rejillaCalzadas, enOtraCalzada, corridas, alturasTramo, ladoGemela, tablero, largo, salidaDe } from '../src/calzadas.js';
+import { rejillaCalzadas, enOtraCalzada, corridas, alturasTramo, ladoGemela, tablero, largo, salidaDe, tendida } from '../src/calzadas.js';
 
 const tramo = (id, desde, hasta, puntos, o = {}) => ({ id, red: 'vial', tipo: 'local', desde, hasta, puntos, pendiente: 0, nivel: 0, calzada_m: 10, ancho_m: 12, ...o });
 const alturas = new Map(), alt = id => alturas.get(id) ?? 0;
@@ -119,4 +120,22 @@ const fin = r => r[r.length - 1], cerca = (a, b, tol) => Math.abs(a - b) <= tol;
   assert.equal(eje.length, 2, 'con el puente tendido sobre el suelo, el eje de la calle se corta en su asfalto');
   assert.ok(cerca(fin(eje[0])[2], -5.1, 0.7) && cerca(eje[1][0][2], 5.1, 0.7), `… en los bordes de su calzada (${fin(eje[0])[2].toFixed(2)} y ${eje[1][0][2].toFixed(2)})`);
 }
-console.log('✓ las calzadas: en un cruce en T las líneas paran en el disco y en el asfalto de la otra vía, el puente y la calle de abajo no se cortan entre sí, la rampa no mete sus líneas en la autopista, la doble calzada sabe dónde está su otra mano, el tablero de un puente curvo sigue su trazado y el puente hundido en los datos, tendido sobre el suelo, corta las líneas de la calle que cruza');
+/* 7. la losa tendida (9‑dic): canchas de 10 a 110 m por 0,1 a 60 m, en cualquier rumbo, sobre la rejilla de 10 m de un sector del valle
+   (origen en x = 250). Los pedazos suman el área del rectángulo y cada uno cabe en una celda, de un solo lado de su diagonal */
+{
+  let semilla = 7; const azar = () => (semilla = (semilla * 16807) % 2147483647) / 2147483647;
+  const area = q => { let a = 0; for (let i = 0; i < q.length; i++) { const p = q[i], r = q[(i + 1) % q.length]; a += p[0] * r[1] - r[0] * p[1]; } return Math.abs(a) / 2; };
+  let pedazos = 0;
+  for (let n = 0; n < 300; n++) {
+    const cx = azar() * 500, cz = azar() * 500, r = azar() * Math.PI, L = 10 + azar() * 100, W = 0.1 + azar() * 60, u = [Math.cos(r), Math.sin(r)], v = [-u[1], u[0]];
+    const pol = [[-L / 2, -W / 2], [L / 2, -W / 2], [L / 2, W / 2], [-L / 2, W / 2]].map(([a, b]) => [cx + u[0] * a + v[0] * b, cz + u[1] * a + v[1] * b]);
+    const pz = tendida(pol, 250, 0, 10); pedazos += pz.length;
+    assert.ok(Math.abs(pz.reduce((s, q) => s + area(q), 0) - L * W) < 1e-6 * L * W, 'los pedazos cubren la losa entera, sin huecos ni repetidos');
+    for (const q of pz) {
+      const c = q.reduce((s, p) => [s[0] + p[0] / q.length, s[1] + p[1] / q.length], [0, 0]), i = Math.floor((c[0] - 250) / 10), j = Math.floor(c[1] / 10), alto = (c[0] - 250) / 10 - i + c[1] / 10 - j > 1;
+      for (const p of q) { const fu = (p[0] - 250) / 10 - i, fv = p[1] / 10 - j, e = 1e-6; assert.ok(fu > -e && fu < 1 + e && fv > -e && fv < 1 + e && (alto ? fu + fv > 1 - e : fu + fv < 1 + e), 'cada pedazo cabe en un solo triángulo del relieve'); }
+    }
+  }
+  assert.ok(pedazos > 3000, `la losa se parte por la rejilla (${pedazos} pedazos)`);
+}
+console.log('✓ las calzadas: en un cruce en T las líneas paran en el disco y en el asfalto de la otra vía, el puente y la calle de abajo no se cortan entre sí, la rampa no mete sus líneas en la autopista, la doble calzada sabe dónde está su otra mano, el tablero de un puente curvo sigue su trazado, el puente hundido en los datos, tendido sobre el suelo, corta las líneas de la calle que cruza y la losa de una cancha tendida sobre el relieve cabe en sus triángulos');

@@ -67,9 +67,11 @@ export function comprobarZona(r){
   return true;
 }
 // Regresiones de los tres sectores centrales, no autorización de parches.
+// (8‑dic) con la rasante y el corte y relleno bajo las vías del § 3.1: Berrío pasó de 1 empalme bajo el relieve a 0, y el Alto de
+// Las Palmas de 2 a 1 (el que queda, n35lsl4w3s, de −0,6 m y el 98 % enterrado a −0,32 m y el 46 %). Se cuida lo mejorado.
 const zonas=[
-  {id:'parada_berrio',centro:'V57_103',nodos:16,empalmes:5,candidatos:4,bloqueados:1},
-  {id:'alto_palmas',centro:'V71_61',nodos:10,empalmes:4,candidatos:2,bloqueados:2},
+  {id:'parada_berrio',centro:'V57_103',nodos:16,empalmes:5,candidatos:5,bloqueados:0},
+  {id:'alto_palmas',centro:'V71_61',nodos:10,empalmes:4,candidatos:3,bloqueados:1},
   {id:'aeropuerto_rionegro',centro:'V120_68',nodos:2,empalmes:1,candidatos:1,bloqueados:0}
 ];
 export function comprobarTresZonas(resultados){
@@ -84,7 +86,7 @@ export function comprobarTresZonas(resultados){
   }
   const berrio=resultados.find(x=>x.centro==='V57_103').rows.find(x=>x.id==='n2jwqnicbc');
   const palmas=resultados.find(x=>x.centro==='V71_61').rows.find(x=>x.id==='n35lsl4w3s');
-  if(berrio?.estado!=='bajo_relieve'||palmas?.estado!=='bajo_relieve'||!(palmas.min<-.6&&palmas.fraccion>.98))throw Error('Contraejemplos de relieve');
+  if(berrio?.estado!=='candidato_pendiente'||!(berrio.min>=0)||palmas?.estado!=='bajo_relieve'||!(palmas.min<0&&palmas.min>-.6&&palmas.fraccion>.3))throw Error('Contraejemplos de relieve');
   return true;
 }
 function ejecutar(){

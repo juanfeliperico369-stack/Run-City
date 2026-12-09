@@ -554,8 +554,8 @@
    "nombre": "Estación Las Bicis · Parque Juanes de la Paz",
    "sector": "V57_124",
    "centro": [
-    14403.9,
-    31023.3
+    14357.9,
+    31065.3
    ],
    "frente": [
     -0.966,
@@ -617,8 +617,8 @@
    "nombre": "Estación Las Bicis · Robledo",
    "sector": "V46_116",
    "centro": [
-    11543.4,
-    29193
+    11605.4,
+    29121
    ],
    "frente": [
     -0.433,
@@ -657,10 +657,10 @@
    "id": "est_bicis_pablotobon",
    "modelo": "estacion_bicis",
    "nombre": "Estación Las Bicis · Hospital Pablo Tobón Uribe",
-   "sector": "V54_117",
+   "sector": "V53_117",
    "centro": [
-    13532.1,
-    29370.5
+    13464.1,
+    29328.5
    ],
    "frente": [
     -0.857,
@@ -785,8 +785,8 @@
    "nombre": "Estación Las Bicis · Estación Universidad",
    "sector": "V59_112",
    "centro": [
-    14867.2,
-    28101.8
+    14961.2,
+    28073.8
    ],
    "frente": [
     0.317,
@@ -869,8 +869,8 @@
    "nombre": "Estación Las Bicis · Prado",
    "sector": "V60_107",
    "centro": [
-    15023.9,
-    26808.2
+    15049.9,
+    26826.2
    ],
    "frente": [
     0.85,
@@ -885,13 +885,34 @@
    "original": "prado"
   },
   {
+   "id": "est_bicis_caracas",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Avenida Caracas",
+   "sector": "V61_105",
+   "centro": [
+    15281.2,
+    26419.2
+   ],
+   "frente": [
+    -0.227,
+    -0.974
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Medellín",
+   "tipo": "automatica",
+   "demanda": "work",
+   "zona": null,
+   "original": "caracas"
+  },
+  {
    "id": "est_bicis_botero",
    "modelo": "estacion_bicis",
    "nombre": "Estación Las Bicis · Museo de Antioquia",
    "sector": "V57_105",
    "centro": [
-    14389.3,
-    26314.6
+    14463.3,
+    26300.6
    ],
    "frente": [
     0.286,
@@ -972,10 +993,10 @@
    "id": "est_bicis_sanignacio",
    "modelo": "estacion_bicis",
    "nombre": "Estación Las Bicis · San Ignacio",
-   "sector": "V59_102",
+   "sector": "V60_101",
    "centro": [
-    14987.9,
-    25530
+    15057.9,
+    25426
    ],
    "frente": [
     0.897,
@@ -1100,8 +1121,8 @@
    "nombre": "Estación Las Bicis · Parques del Río",
    "sector": "V53_99",
    "centro": [
-    13466,
-    24873.2
+    13404,
+    24915.2
    ],
    "frente": [
     0.203,
@@ -1119,10 +1140,10 @@
    "id": "est_bicis_exposiciones",
    "modelo": "estacion_bicis",
    "nombre": "Estación Las Bicis · Exposiciones",
-   "sector": "V55_99",
+   "sector": "V55_98",
    "centro": [
-    13792.8,
-    24779.3
+    13858.8,
+    24703.3
    ],
    "frente": [
     0.95,
@@ -1142,8 +1163,8 @@
    "nombre": "Estación Las Bicis · Industriales",
    "sector": "V55_95",
    "centro": [
-    13907,
-    23830.7
+    13903,
+    23828.7
    ],
    "frente": [
     -0.854,
@@ -1163,8 +1184,8 @@
    "nombre": "Estación Las Bicis · Área Metropolitana",
    "sector": "V57_99",
    "centro": [
-    14346.6,
-    24872.4
+    14352.6,
+    24890.4
    ],
    "frente": [
     0.924,
@@ -1184,8 +1205,8 @@
    "nombre": "Estación Las Bicis · Avenida San Juan",
    "sector": "V53_101",
    "centro": [
-    13293.3,
-    25382.7
+    13279.3,
+    25376.7
    ],
    "frente": [
     0.889,
@@ -1289,8 +1310,8 @@
    "nombre": "Estación Las Bicis · Unidad Deportiva",
    "sector": "V47_107",
    "centro": [
-    11864.1,
-    26986.8
+    11908.1,
+    26918.8
    ],
    "frente": [
     -0.892,
@@ -1305,13 +1326,34 @@
    "original": "unidad"
   },
   {
+   "id": "est_bicis_av80",
+   "modelo": "estacion_bicis",
+   "nombre": "Estación Las Bicis · Avenida 80",
+   "sector": "V44_102",
+   "centro": [
+    11084.1,
+    25641.2
+   ],
+   "frente": [
+    0.996,
+    -0.095
+   ],
+   "ancho": 12,
+   "fondo": 3.5,
+   "municipio": "Medellín",
+   "tipo": "automatica",
+   "demanda": "mix",
+   "zona": "laureles",
+   "original": "av80"
+  },
+  {
    "id": "est_bicis_floresta",
    "modelo": "estacion_bicis",
    "nombre": "Estación Las Bicis · Floresta",
    "sector": "V45_107",
    "centro": [
-    11329,
-    26929.8
+    11387,
+    26935.8
    ],
    "frente": [
     -0.234,
@@ -1331,8 +1373,8 @@
    "nombre": "Estación Las Bicis · San Javier",
    "sector": "V38_106",
    "centro": [
-    9678.8,
-    26575
+    9676.8,
+    26577
    ],
    "frente": [
     0.489,
@@ -1373,8 +1415,8 @@
    "nombre": "Estación Las Bicis · Segundo Parque de Laureles",
    "sector": "V46_100",
    "centro": [
-    11610.7,
-    25136.9
+    11500.7,
+    25206.9
    ],
    "frente": [
     -0.802,
@@ -1392,10 +1434,10 @@
    "id": "est_bicis_laureles",
    "modelo": "estacion_bicis",
    "nombre": "Estación Las Bicis · Primer Parque de Laureles",
-   "sector": "V48_103",
+   "sector": "V47_102",
    "centro": [
-    12008.7,
-    25762.5
+    11998.7,
+    25698.5
    ],
    "frente": [
     -0.991,
@@ -1415,8 +1457,8 @@
    "nombre": "Estación Las Bicis · Avenida 33",
    "sector": "V48_98",
    "centro": [
-    12216.7,
-    24692
+    12158.7,
+    24658
    ],
    "frente": [
     -1,
@@ -1476,10 +1518,10 @@
    "id": "est_bicis_belen2",
    "modelo": "estacion_bicis",
    "nombre": "Estación Las Bicis · Belén Las Playas",
-   "sector": "V44_92",
+   "sector": "V45_92",
    "centro": [
-    11247.4,
-    23226.5
+    11281.4,
+    23216.5
    ],
    "frente": [
     -0.315,
@@ -1497,10 +1539,10 @@
    "id": "est_bicis_aeropuerto",
    "modelo": "estacion_bicis",
    "nombre": "Estación Las Bicis · Olaya Herrera",
-   "sector": "V49_92",
+   "sector": "V50_92",
    "centro": [
-    12464.7,
-    23002.7
+    12556.7,
+    23026.7
    ],
    "frente": [
     0.245,
@@ -1520,8 +1562,8 @@
    "nombre": "Estación Las Bicis · Terminal del Sur",
    "sector": "V49_88",
    "centro": [
-    12471.4,
-    22186.8
+    12457.4,
+    22172.8
    ],
    "frente": [
     -0.178,
@@ -1541,8 +1583,8 @@
    "nombre": "Estación Las Bicis · Guayabal",
    "sector": "V49_84",
    "centro": [
-    12438,
-    21139.6
+    12370,
+    21123.6
    ],
    "frente": [
     0.402,
@@ -1646,8 +1688,8 @@
    "nombre": "Estación Las Bicis · Calle 10",
    "sector": "V55_85",
    "centro": [
-    13944,
-    21434.8
+    13886,
+    21344.8
    ],
    "frente": [
     0.978,
@@ -1728,10 +1770,10 @@
    "id": "est_bicis_oviedo",
    "modelo": "estacion_bicis",
    "nombre": "Estación Las Bicis · Oviedo",
-   "sector": "V55_81",
+   "sector": "V56_81",
    "centro": [
-    13929.9,
-    20307.6
+    14053.9,
+    20407.6
    ],
    "frente": [
     0.823,
@@ -1749,10 +1791,10 @@
    "id": "est_bicis_santafe",
    "modelo": "estacion_bicis",
    "nombre": "Estación Las Bicis · Santafé",
-   "sector": "V55_79",
+   "sector": "V55_80",
    "centro": [
-    13924,
-    19967.2
+    13882,
+    20069.2
    ],
    "frente": [
     -0.99,
@@ -1791,10 +1833,10 @@
    "id": "est_bicis_santamaria",
    "modelo": "estacion_bicis",
    "nombre": "Estación Las Bicis · Santa María de los Ángeles",
-   "sector": "V55_83",
+   "sector": "V54_83",
    "centro": [
-    13751.3,
-    20832.5
+    13745.3,
+    20836.5
    ],
    "frente": [
     0.437,
@@ -1899,7 +1941,7 @@
    "sector": "V53_74",
    "centro": [
     13496.6,
-    18620.4
+    18566.4
    ],
    "frente": [
     -0.524,
@@ -1917,10 +1959,10 @@
    "id": "est_bicis_sanmarcos",
    "modelo": "estacion_bicis",
    "nombre": "Estación Las Bicis · San Marcos",
-   "sector": "V56_72",
+   "sector": "V56_73",
    "centro": [
-    14186.6,
-    18210.7
+    14170.6,
+    18256.7
    ],
    "frente": [
     0.28,
@@ -2148,10 +2190,10 @@
    "id": "est_bicis_zuniga",
    "modelo": "estacion_bicis",
    "nombre": "Estación Las Bicis · Bosques de Zúñiga",
-   "sector": "V54_77",
+   "sector": "V54_76",
    "centro": [
-    13744,
-    19269.9
+    13716,
+    19243.9
    ],
    "frente": [
     -0.915,
@@ -2234,8 +2276,8 @@
    "nombre": "Estación Las Bicis · Parque del Artista",
    "sector": "V40_71",
    "centro": [
-    10148.8,
-    17923.6
+    10240.8,
+    17993.6
    ],
    "frente": [
     0.67,
@@ -2696,8 +2738,8 @@
    "nombre": "Estación Las Bicis · C4TA",
    "sector": "V39_102",
    "centro": [
-    9953,
-    25729.6
+    9859,
+    25735.6
    ],
    "frente": [
     0.773,
@@ -2799,10 +2841,10 @@
    "id": "est_bicis_caldas",
    "modelo": "estacion_bicis",
    "nombre": "Estación Las Bicis · Parque de Caldas",
-   "sector": "V27_33",
+   "sector": "V28_33",
    "centro": [
-    6999,
-    8280.3
+    7001,
+    8282.3
    ],
    "frente": [
     -0.024,
@@ -3386,8 +3428,8 @@
    "nombre": "Estadio · Niquía",
    "sector": "V68_141",
    "centro": [
-    17033.7,
-    35345.5
+    17031.7,
+    35343.5
    ],
    "frente": [
     -1,
@@ -3395,8 +3437,8 @@
    ],
    "ancho": 152.6,
    "fondo": 109.1,
-   "base_m": 1428.2,
-   "zocalo_m": 17.1,
+   "base_m": 1428,
+   "zocalo_m": 14.9,
    "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
    "dato": "Tulio Ospina"
   },
@@ -3426,8 +3468,8 @@
    "nombre": "Mirador del Cerro de las Tres Cruces",
    "sector": "V41_92",
    "centro": [
-    10358.9,
-    23166.3
+    10338.9,
+    23238.3
    ],
    "frente": [
     0.707,
@@ -3435,8 +3477,8 @@
    ],
    "ancho": 18,
    "fondo": 18,
-   "base_m": 1547.2,
-   "zocalo_m": 1.1,
+   "base_m": 1554.1,
+   "zocalo_m": 2.6,
    "fuente": "Overture Maps · places/place 2026-10-21.0 · Overture Places · CDLA Permissive 2.0 · Overture Maps Foundation",
    "dato": "El Morro De Las Tres Cruces"
   },
@@ -3682,8 +3724,8 @@
    "nombre": "Skatepark · Las Esmeraldas",
    "sector": "V63_116",
    "centro": [
-    15766.8,
-    29120.4
+    15770.8,
+    29150.4
    ],
    "frente": [
     -0.985,
@@ -3691,8 +3733,8 @@
    ],
    "ancho": 28,
    "fondo": 20,
-   "base_m": 1532.8,
-   "zocalo_m": 4,
+   "base_m": 1533.1,
+   "zocalo_m": 1.1,
    "fuente": "Overture Maps · places/place 2026-10-21.0 · Overture Places · CDLA Permissive 2.0 · Overture Maps Foundation",
    "dato": "Skate Park La Piñuela"
   },
@@ -3731,8 +3773,7 @@
    ],
    "ancho": 28,
    "fondo": 20,
-   "base_m": 1425.7,
-   "zocalo_m": 0.7,
+   "base_m": 1423.8,
    "fuente": "Overture Maps · places/place 2026-10-21.0 · Overture Places · CDLA Permissive 2.0 · Overture Maps Foundation",
    "dato": "Skatepark de Niquia"
   },
@@ -3751,7 +3792,7 @@
    ],
    "ancho": 28,
    "fondo": 20,
-   "base_m": 1483,
+   "base_m": 1481.9,
    "fuente": "Overture Maps · places/place 2026-10-21.0 · Overture Places · CDLA Permissive 2.0 · Overture Maps Foundation",
    "dato": "Skatepark Estadio"
   },
@@ -3761,7 +3802,7 @@
    "nombre": "Skatepark · El Poblado",
    "sector": "V57_85",
    "centro": [
-    14424.9,
+    14418.9,
     21470.8
    ],
    "frente": [
@@ -3770,13 +3811,32 @@
    ],
    "ancho": 28,
    "fondo": 20,
-   "base_m": 1539,
-   "zocalo_m": 2.8,
+   "base_m": 1538.4,
+   "zocalo_m": 1.7,
    "fuente": "Overture Maps · places/place 2026-10-21.0 · Overture Places · CDLA Permissive 2.0 · Overture Maps Foundation",
    "dato": "Skatepark Medellin Contemporary"
   },
   {
-   "id": "fidelidad_universidad_21",
+   "id": "fidelidad_skatepark_21",
+   "modelo": "skatepark_4sur",
+   "nombre": "Skatepark · Santa Lucía",
+   "sector": "V41_107",
+   "centro": [
+    10487.8,
+    26763.9
+   ],
+   "frente": [
+    -0.032,
+    0.999
+   ],
+   "ancho": 28,
+   "fondo": 20,
+   "base_m": 1511.5,
+   "fuente": "Overture Maps · places/place 2026-10-21.0 · Overture Places · CDLA Permissive 2.0 · Overture Maps Foundation",
+   "dato": "Skatepark Santa Lucia"
+  },
+  {
+   "id": "fidelidad_universidad_22",
    "modelo": "campus_universidad",
    "nombre": "Campus universitario · La Castellana",
    "sector": "V40_99",
@@ -3796,7 +3856,7 @@
    "dato": "Corporación Universitaria Adventista de Colombia"
   },
   {
-   "id": "fidelidad_universidad_22",
+   "id": "fidelidad_universidad_23",
    "modelo": "campus_universidad",
    "nombre": "Campus universitario · Playón de Los Comuneros",
    "sector": "V63_131",
@@ -3816,7 +3876,7 @@
    "dato": "Corporación Universitaria Minuto de Dios"
   },
   {
-   "id": "fidelidad_universidad_23",
+   "id": "fidelidad_universidad_24",
    "modelo": "campus_universidad",
    "nombre": "Campus universitario · Envigado · zona rural",
    "sector": "V80_62",
@@ -3836,7 +3896,7 @@
    "dato": "Escuela de Ingeniería de Antioquia"
   },
   {
-   "id": "fidelidad_universidad_24",
+   "id": "fidelidad_universidad_25",
    "modelo": "campus_universidad",
    "nombre": "Campus universitario · Villa Flora",
    "sector": "V48_115",
@@ -3856,7 +3916,7 @@
    "dato": "Facultad de Minas - Universidad Nacional de Colombia"
   },
   {
-   "id": "fidelidad_universidad_25",
+   "id": "fidelidad_universidad_26",
    "modelo": "campus_universidad",
    "nombre": "Campus universitario · San Germán",
    "sector": "V48_114",
@@ -3876,7 +3936,7 @@
    "dato": "Institución Universitaria Colegio Mayor de Antioquia"
   },
   {
-   "id": "fidelidad_universidad_26",
+   "id": "fidelidad_universidad_27",
    "modelo": "campus_universidad",
    "nombre": "Campus universitario · San Jose",
    "sector": "V52_64",
@@ -3896,7 +3956,7 @@
    "dato": "Institución Universitaria de Envigado"
   },
   {
-   "id": "fidelidad_universidad_27",
+   "id": "fidelidad_universidad_28",
    "modelo": "campus_universidad",
    "nombre": "Campus universitario · Sucre",
    "sector": "V65_102",
@@ -3916,7 +3976,27 @@
    "dato": "Institución Universitaria ITM - Campus Fraternidad"
   },
   {
-   "id": "fidelidad_universidad_28",
+   "id": "fidelidad_universidad_29",
+   "modelo": "campus_universidad",
+   "nombre": "Campus universitario · La Pilarica",
+   "sector": "V49_114",
+   "centro": [
+    12428.6,
+    28590.3
+   ],
+   "frente": [
+    -0.989,
+    -0.146
+   ],
+   "ancho": 48,
+   "fondo": 32,
+   "base_m": 1524.4,
+   "zocalo_m": 4.5,
+   "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
+   "dato": "Institución Universitaria Pascual Bravo"
+  },
+  {
+   "id": "fidelidad_universidad_30",
    "modelo": "campus_universidad",
    "nombre": "Campus universitario · Patio Bonito",
    "sector": "V54_86",
@@ -3930,13 +4010,13 @@
    ],
    "ancho": 48,
    "fondo": 32,
-   "base_m": 1494,
-   "zocalo_m": 3.5,
+   "base_m": 1495.5,
+   "zocalo_m": 5,
    "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
    "dato": "Politécnico Jaime Isaza Cadavid"
   },
   {
-   "id": "fidelidad_universidad_29",
+   "id": "fidelidad_universidad_31",
    "modelo": "campus_universidad",
    "nombre": "Campus universitario · Tejelo",
    "sector": "V57_126",
@@ -3956,7 +4036,7 @@
    "dato": "SENA (Complejo Norte)"
   },
   {
-   "id": "fidelidad_universidad_30",
+   "id": "fidelidad_universidad_32",
    "modelo": "campus_universidad",
    "nombre": "Campus universitario · Terranova",
    "sector": "V41_73",
@@ -3976,7 +4056,7 @@
    "dato": "SENA Calatrava"
   },
   {
-   "id": "fidelidad_universidad_31",
+   "id": "fidelidad_universidad_33",
    "modelo": "campus_universidad",
    "nombre": "Campus universitario · San Benito",
    "sector": "V55_106",
@@ -3990,13 +4070,13 @@
    ],
    "ancho": 48,
    "fondo": 32,
-   "base_m": 1471,
-   "zocalo_m": 3.3,
+   "base_m": 1469.1,
+   "zocalo_m": 1,
    "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
    "dato": "SENA Seccional Antioquia"
   },
   {
-   "id": "fidelidad_universidad_32",
+   "id": "fidelidad_universidad_34",
    "modelo": "campus_universidad",
    "nombre": "Campus universitario · Altamira",
    "sector": "V51_116",
@@ -4016,13 +4096,13 @@
    "dato": "Tecnológico de Antioquia"
   },
   {
-   "id": "fidelidad_universidad_33",
+   "id": "fidelidad_universidad_35",
    "modelo": "campus_universidad",
    "nombre": "Campus universitario · Vereda La Aguacatala",
    "sector": "V26_37",
    "centro": [
-    6713.7,
-    9448.5
+    6699.7,
+    9316.5
    ],
    "frente": [
     0.472,
@@ -4030,13 +4110,13 @@
    ],
    "ancho": 48,
    "fondo": 32,
-   "base_m": 1790.7,
-   "zocalo_m": 6.3,
+   "base_m": 1796.1,
+   "zocalo_m": 4.5,
    "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
    "dato": "Unilasallista Corporación Universitaria"
   },
   {
-   "id": "fidelidad_universidad_34",
+   "id": "fidelidad_universidad_36",
    "modelo": "campus_universidad",
    "nombre": "Campus universitario · Carlos E. Restrepo",
    "sector": "V51_108",
@@ -4056,7 +4136,7 @@
    "dato": "Universidad Católica Luis amigo"
   },
   {
-   "id": "fidelidad_universidad_35",
+   "id": "fidelidad_universidad_37",
    "modelo": "campus_universidad",
    "nombre": "Campus universitario · Aguas Frias",
    "sector": "V38_95",
@@ -4076,7 +4156,7 @@
    "dato": "Universidad de Medellín"
   },
   {
-   "id": "fidelidad_universidad_36",
+   "id": "fidelidad_universidad_38",
    "modelo": "campus_universidad",
    "nombre": "Campus universitario · La Aguacatala",
    "sector": "V54_81",
@@ -4096,7 +4176,7 @@
    "dato": "Universidad EAFIT"
   },
   {
-   "id": "fidelidad_universidad_37",
+   "id": "fidelidad_universidad_39",
    "modelo": "campus_universidad",
    "nombre": "Campus universitario · Cerro El Volador",
    "sector": "V53_109",
@@ -4116,7 +4196,7 @@
    "dato": "Universidad Nacional de Colombia"
   },
   {
-   "id": "fidelidad_universidad_38",
+   "id": "fidelidad_universidad_40",
    "modelo": "campus_universidad",
    "nombre": "Campus universitario · Laureles",
    "sector": "V49_101",

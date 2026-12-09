@@ -66,13 +66,15 @@ export function sobreOtraVia(R, x, z, fuera) {
 /* los pedazos de una polilínea 3D (el eje de una vía) cuya línea, corrida «desplaz» metros hacia la izquierda (la misma normal de la
    cinta), queda fuera de otra calzada. Cada segmento cerca de otra calzada se prueba cada 1,2 m y el corte va a mitad de camino
    entre la última muestra afuera y la primera adentro; los vértices se conservan, así la línea cortada no pesa más que la entera */
+/* ¿hay otra calzada o un cruce en la caja [x0, z0]–[x1, z1]? (una pregunta barata antes de probar punto por punto) */
+export function hayOtraCalzada(R, x0, z0, x1, z1, fuera) {
+  for (let i = Math.floor(x0 / CELDA_CALZADA); i <= Math.floor(x1 / CELDA_CALZADA); i++) for (let j = Math.floor(z0 / CELDA_CALZADA); j <= Math.floor(z1 / CELDA_CALZADA); j++) { const l = R.get(claveCalzada(i, j)); if (l) for (const o of l) if (o.n || !fuera.has(o.t)) return true; }
+  return false;
+}
 export function corridas(R, p3, desplaz, fuera, paso = 1.2) {
   const runs = []; let run = null, prev = null;
   const mezcla = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
-  const hayOtra = (x0, z0, x1, z1) => {
-    for (let i = Math.floor(x0 / CELDA_CALZADA); i <= Math.floor(x1 / CELDA_CALZADA); i++) for (let j = Math.floor(z0 / CELDA_CALZADA); j <= Math.floor(z1 / CELDA_CALZADA); j++) { const l = R.get(claveCalzada(i, j)); if (l) for (const o of l) if (o.n || !fuera.has(o.t)) return true; }
-    return false;
-  };
+  const hayOtra = (x0, z0, x1, z1) => hayOtraCalzada(R, x0, z0, x1, z1, fuera);
   for (let i = 1; i < p3.length; i++) {
     const a = p3[i - 1], b = p3[i], dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz) || 1e-6, nx = -dz / l, nz = dx / l;
     const m = Math.abs(desplaz) + 0.5, cerca = hayOtra(Math.min(a[0], b[0]) - m, Math.min(a[2], b[2]) - m, Math.max(a[0], b[0]) + m, Math.max(a[2], b[2]) + m);
@@ -152,3 +154,21 @@ export function ladoGemela(t, p3, R) {
   }
   return votos >= 2 ? Math.sign(lado) || 1 : 0;
 }
+/* (9‑dic) la losa de una cancha, o cualquier capa delgada, tendida sobre el relieve. El polígono convexo [[x, zs]…] se parte por
+   las líneas de la rejilla del relieve (x = ox + i·paso, zs = oz + j·paso) y por las diagonales de sus celdas (u + v entero, de
+   (i+1, j) a (i, j+1), como _alturaEn y la malla del terreno). Cada pedazo cae en un solo triángulo del terreno: tendido a la
+   altura del relieve en sus vértices, queda en el plano de ese triángulo y el relieve no asoma por él */
+const partirPor = (pol, f, k) => { const a = [], b = []; for (let i = 0; i < pol.length; i++) { const p = pol[i], q = pol[(i + 1) % pol.length], fp = f(p) - k, fq = f(q) - k; if (fp <= 0) a.push(p); if (fp >= 0) b.push(p); if ((fp < 0 && fq > 0) || (fp > 0 && fq < 0)) { const t = fp / (fp - fq), m = [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; a.push(m); b.push(m); } } return [a, b]; };
+export const tendida = (pol, ox, oz, paso) => {
+  let piezas = [pol];
+  for (const f of [p => (p[0] - ox) / paso, p => (p[1] - oz) / paso, p => (p[0] - ox + p[1] - oz) / paso]) {
+    const sig = [];
+    for (let q of piezas) {
+      let lo = Infinity, hi = -Infinity; for (const p of q) { const v = f(p); if (v < lo) lo = v; if (v > hi) hi = v; }
+      for (let k = Math.floor(lo + 1e-6) + 1; k < hi - 1e-6; k++) { const [a, b] = partirPor(q, f, k); if (a.length >= 3) sig.push(a); q = b; }
+      if (q.length >= 3) sig.push(q);
+    }
+    piezas = sig;
+  }
+  return piezas;
+};

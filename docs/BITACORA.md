@@ -2,6 +2,60 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 9-dic-2026 · Run City 0.33.0 «Como es» · Claude central: lo genérico del valle (pedido del autor del 9‑dic) y la física de las vías empinadas
+- **El pedido del autor (9‑dic):** «hay lugares demasiado genéricos, sin un diseño acorde a lo que son; muchos lugares que sí tienen bastantes árboles no los tienen, y muchas cosas más: busca qué otros casos parecidos existen».
+- **El escaneo de lo genérico** (`mundo/tuberia/valle/escanear_generico.py` → `mundo/valle/fidelidad/escaneo-generico.json`) compara seis cosas con los datos abiertos (las capas oficiales de Medellín, que baja `fuentes_vida.py`, y Overture):
+  - el verde, las quebradas, los equipamientos, los usos especiales, la vida del primer piso y los edificios sin tipología;
+  - lo que mostró: el juego solo sabía «edificio», «casa» y «bodega». De 574 colegios, 26 tenían algo propio; de 221 templos, 3; los parques del juego cubrían una parte del verde, y en El Poblado ninguna fachada tenía vitrina.
+- **El verde, sembrado como es** (`verde.py` y `VERDE` en `mundo.js`): 13 024 pedazos en 2 627 sectores, 3 795 ha. Son bosque, retiros de quebrada, ribera, golf, cementerios, campus, parques, corredores y zonas verdes, cada uno con su densidad, sus especies, sus bancas y el tono de su suelo. Se quitaron 7 820 casas inventadas que estaban sobre un verde seguro. Los parques del juego cubren el 90,9 % del verde de los datos.
+- **Lo que es cada edificio** (`destinos.py`, `ACENTO` y los locales en `comun/modelos/arquitectura.js`):
+  - 27 337 edificios con destino: colegio, universidad, el templo con su campanario, salud, deporte, cultura, comunitario, institucional, industria (bodega) y centro comercial;
+  - 56 874 locales de primer piso en 14 485 edificios, con vitrinas y cortinas, también en las casas pequeñas;
+  - los equipamientos con pieza propia o edificio vestido pasan, por ejemplo, de 26 a 565 de 574 colegios, de 3 a 219 de 221 templos y de 6 a 98 de 103 sedes de salud.
+- **Las canchas y los juegos infantiles** (`canchas.py`, y los modelos `arco`, `tablero` y `juegos` en `comun/modelos/ciudad.js`):
+  - 780 canchas (431 de baloncesto, 179 placas, 139 de fútbol y 31 de tenis) y 364 juegos, con el piso, las líneas, los arcos, los tableros y la malla de cada clase;
+  - **cada cancha en su terraza, sobre la montaña** (el autor, después de ver las fotos: «aquí sí construimos encima de las montañas»). Cada cancha es una placa plana a su nivel:
+    - bajo ella, el terreno se corta y nunca asoma por la losa;
+    - alrededor, el relleno baja en su talud de grama a 45°;
+    - donde una vía o una casa no deja rellenar, queda el muro de contención de concreto (`mundo.js`), con sus juntas, la humedad abajo y contrafuertes en los altos;
+    - la placa se pisa a su altura (`rejPiezas`) y el muro es una pared para quien va abajo;
+    - las casas al borde del corte no se hunden: quedan sobre su zócalo (`zocalo_m`, que cuentan `validar.py` y `al_plano.py`);
+    - rehacerlo da lo mismo. Antes, 272 canchas de ladera no se dibujaban;
+  - **como son en las fotos de esos lugares:**
+    - las fotos: la cancha sintética de Betania Belencito, la placa de Enciso, la de La Divisa con su muro bajo, y el tenis del Country Club Ejecutivos en la loma de Los Balsos. Las fuentes son medellin.gov.co, iacworldwide.com y eltiempo.com;
+    - la placa de los barrios: el acrílico azul con su franja verde, el muro bajo pintado y la malla alta (6 a 8 m), casi siempre con malla de techo para que el balón no se vaya loma abajo;
+    - el tenis: polvo de ladrillo, lona verde en la malla y reflectores;
+    - el fútbol: las mallas altas detrás de los arcos, los reflectores y una baranda si hay muro;
+  - **el tenis también por los lugares de Overture:** cuenta la cancha a menos de 150 m de un club o una cancha de tenis, pero no de una tienda (en Colombia «tenis» también es el zapato), y la que va en hilera con una de tenis. El Country queda con sus ocho canchas de tenis en terrazas; antes, tres eran «baloncesto»;
+  - sin nivel (un sector viejo), la losa se sigue tendiendo sobre los triángulos del terreno (`tendida` en `juego/src/calzadas.js`).
+- **La física de las vías empinadas** (la prueba de las vías empinadas había caído a 10 de 20):
+  - en el vértice de la Calle 56FE (42 %) el jugador quedaba 1,25 m en el aire, sobre la punta del tramo anterior: `_sobreVias` ya no toma la punta si hay calle de frente;
+  - la ladera paralela a una calle empinada era un muro de frente: en el motor 5.9.1 (`HOLGURA_VIA`, en `motor/src/fisica/seguridad.js`) el límite de la pendiente es el de la propia vía, más 0,15;
+  - el piloto de la prueba frena con S y gira a la vez (con A+D frenaba sin poder girar);
+  - el monopatín bajo el cable llega en 47 s y sin caídas. Lo demás se repite en la prueba completa.
+- **EnCicla 3D:** 130 estaciones en el valle, 128 del original (D‑3 de `docs/PREGUNTAS-PENDIENTES.md`). Faltan 5: Fabricato, Parque Explora, Los Naranjos, Ditaires y Pilsen.
+- **Se probó:**
+  - `node --check`, `comentarios-tragados`, `calzadas.mjs` y las dos baterías sin navegador, la de la raíz y la del juego, en verde:
+    - `calzadas.mjs`, con la losa tendida: 300 canchas al azar, cada pedazo en un solo triángulo y sin huecos;
+    - `validar.py`: los 575 100 edificios apoyados en el suelo;
+  - en la orilla del valle no había casas flotando:
+    - el problema: una casa de V54_127 flotaba 1,3 m porque `canchas.py` no encontraba la altura del borde de arriba (allí no hay sector) y la dejaba sin zócalo;
+    - el arreglo: ahora la toma del vecino de abajo o de la izquierda, porque las costuras son iguales;
+  - los modelos volvieron a mirar a su parque:
+    - el problema: al contar como «parque» los retiros, las canchas, los juegos y las UVA, la Catedral y la Torre de la Aguja le daban la espalda a su plaza;
+    - el arreglo: `hitos-valle.mjs` solo cuenta los parques y las plazas de verdad;
+    - se rehicieron `hitos-valle.json`, los cables (las torres siguen la cota de las terrazas) y las rutas de los buses;
+  - el escaneo de lo genérico y la prueba de seguridad del suelo del motor (7b);
+  - fotos en Chromium:
+    - la placa de Betania, una cancha de fútbol y un arco de cerca;
+    - las canchas en terraza y la ladera sin canchas torcidas.
+- **Falta:**
+  - lo que sigue, el tercer pedido del autor del 9‑dic: «que también las UVA, los colegios, los lugares de trabajo, las tiendas y los centros comerciales estén bien recreados»;
+  - las quebradas: 623 km en los datos y ninguna en el juego (solo el río);
+  - las canteras, las fachadas de los templos y el suelo del bosque;
+  - la prueba completa de las vías empinadas y las del navegador;
+  - § 3.3 a § 3.8 y § 4.
+
 ## 8-dic-2026 · Run City 0.32.0 «Puertas adentro» · Claude central: § 3.0 a § 3.2 del pedido del 7‑dic y los interiores
 - **§ 3.0:** unidas las ramas de las demás IA (#130, #151 a #157 y #159) y sus pruebas en la batería.
 - **§ 3.1, la topografía y la física:**

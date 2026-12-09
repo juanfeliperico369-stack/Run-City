@@ -16,7 +16,7 @@
      - Lo abierto queda en el guardado: la zona se completa en varios turnos.
    - Técnico y Balance (7‑dic, la operación de campo del original): la lógica está en encicla-campo.js. Aquí van las balizas,
      el panel de los minijuegos de la reparación y el camión de las bicis (camionBicis de Gemini), que muestra lo que lleva.
-   Las estaciones son las 126 del original llevadas al valle (contenido/run-city/hitos-valle.json, modelo estacion_bicis).
+   Las estaciones son las 130 del original llevadas al valle (contenido/run-city/hitos-valle.json, modelo estacion_bicis).
    Coordenadas de datos: [x, z], con z al norte; en la escena, z = −z. Los relojes respetan «Sin prisa» (tiempo.js). */
 import { THREE } from '../motor.js';
 import { plazo, alCambiarPlazo, factorPlazo } from '../tiempo.js';

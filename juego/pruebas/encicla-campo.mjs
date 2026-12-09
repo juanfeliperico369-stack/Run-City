@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Run City · el Técnico y el Balance de EnCicla 3D (7‑dic: juego/src/modos/encicla-campo.js y su parte en encicla-arcade.js),
    sin navegador:
-   1. La zona: con las 126 estaciones del original, desde cualquier estación hay una zona del Técnico (de 3 a 5 estaciones) y otra
+   1. La zona: con las 130 estaciones del original, desde cualquier estación hay una zona del Técnico (de 3 a 5 estaciones) y otra
       del Balance (de 3 a 6), todas a menos de 900 m de la del centro. Casi siempre queda a menos de 2 km, y en Bello o Caldas,
       en el mismo municipio. Sin estaciones suficientes, no hay zona.
    2. Los tres minijuegos (Reparacion), tocados como un jugador:
@@ -44,7 +44,7 @@ const piezas = leer('contenido/run-city/hitos-valle.json').piezas;
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const E = estacionesBicis(piezas);
 const berrio = E.find(q => q.id === 'est_bicis_berrio');
-assert.equal(E.length, 126, 'las 126 estaciones');
+assert.equal(E.length, 130, 'las 130 estaciones');   // 126 hasta el 8‑dic: ver encicla-arcade.mjs
 
 /* 1. la zona */
 {
@@ -70,7 +70,7 @@ assert.equal(E.length, 126, 'las 126 estaciones');
   assert.ok(z.d === 0 && z.estaciones.length === 5, 'Berrío tiene sus 4 vecinas juntas: la zona completa empieza ahí');
   assert.equal(zonaCampo(E.slice(0, 3), [0, 0], 5, 900), null, 'sin mínimo, con 3 estaciones no hay zona de 5');
   assert.equal(zonaCampo([0, 1, 2, 3, 4].map(i => ({ id: 'x' + i, p: [i * 2000, 0] })), [0, 0], 5, 900, { min: 3 }), null, 'regadas a 2 km tampoco');
-  console.log(`✓ la zona: desde cada una de las 126 estaciones hay zona; a menos de 2 km, ${cerca[5]} en el Técnico y ${cerca[6]} en el Balance, y en Bello, Caldas o Copacabana, en el mismo municipio`);
+  console.log(`✓ la zona: desde cada una de las ${E.length} estaciones hay zona; a menos de 2 km, ${cerca[5]} en el Técnico y ${cerca[6]} en el Balance, y en Bello, Caldas o Copacabana, en el mismo municipio`);
 }
 
 /* 2. los minijuegos */
@@ -173,7 +173,9 @@ function balance({ semilla, v, lento = 1, quieto = false }) {
     const b = balance({ semilla, v: 10 }).r;
     assert.equal(b.motivo, 'completo', 'Balance a 10 m/s: ' + JSON.stringify(b)); assert.equal(b.hechas, 3); assert.equal(b.vencidas, 0); assert.equal(b.bono, BALANCE.bonoLimpio); assert.equal(b.mejorCombo, 3);
     assert.ok(b.movidas >= 6 && b.movidas <= 12, 'de 2 a 4 bicis por orden: ' + b.movidas);
-    assert.ok(b.t > 120 && b.t < 330, 'dura de 2 a 5,5 minutos: ' + b.t);
+    /* (8‑dic) 5,5 → 6 minutos: con el plano primero las estaciones quedaron más cerca de su sitio real (mediana de 47 a 29 m) y la
+       zona de Berrío cambió San Ignacio (602 m) por Cisneros (679 m); la semilla 1 pasó de 326 a 346 s */
+    assert.ok(b.t > 120 && b.t < 360, 'dura de 2 a 6 minutos: ' + b.t);
   }
   /* lento: se vence alguna, vale la mitad y no hay bono, pero el turno se termina */
   let vencidas = 0, tarde = 0;

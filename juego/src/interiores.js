@@ -55,7 +55,8 @@ export class Interiores {
     const h = hashTexto(String(b.id)), A = area(b.huella);
     if (h % 5 === 0 && A >= 30 && A <= 900) {
       if (b.uso === 'bodega') tipo = 'bodega';
-      else if (COMERCIO.has(b.tipologia)) tipo = ['tienda', 'panaderia', 'cafe', 'taller'][(h >>> 3) % 4];
+      else if (COMERCIO.has(b.tipologia) || b.locales || b.destino === 'centro_comercial') tipo = ['tienda', 'panaderia', 'cafe', 'taller'][(h >>> 3) % 4];   /* (9‑dic) y los que tienen locales en los datos */
+      else if (b.destino) tipo = null;   /* (9‑dic) el colegio, el templo o la clínica no tienen adentro la sala de una casa */
       else tipo = 'casa';
     }
     return (b._interior = tipo);

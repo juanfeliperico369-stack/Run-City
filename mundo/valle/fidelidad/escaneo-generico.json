@@ -1,0 +1,2565 @@
+{
+ "fuentes": {
+  "oficial": "Portal de Datos Abiertos de la Alcaldía de Medellín (ArcGIS Online)",
+  "overture": "Overture Maps (land_use y places), OSM ODbL"
+ },
+ "valle_km2": 361.2,
+ "sectores": 5780,
+ "verde": {
+  "datos_ha": 4455.9,
+  "parques_juego_ha": 4089.3,
+  "cubierto_ha": 4060.4,
+  "cubierto_pct": 91.1,
+  "lugares_verdes_sin_arboles": 58,
+  "peores": [
+   {
+    "nombre": "Parque Juan Pablo II",
+    "fuente": "espacio_publico_mde",
+    "categoria": "Parque Recreativo",
+    "ha": 12.3,
+    "centro": [
+     12055.1,
+     23119.0
+    ],
+    "sector": "V48_92"
+   },
+   {
+    "nombre": "Corredor 04: Av. Guayabal Etapa 1 Etapa 2",
+    "fuente": "corredores_verdes_mde",
+    "categoria": "Corredores verdes de transporte",
+    "ha": 11.6,
+    "centro": [
+     13047.7,
+     22161.5
+    ],
+    "sector": "V52_88"
+   },
+   {
+    "nombre": "Corredor 09: Av. San Juan",
+    "fuente": "corredores_verdes_mde",
+    "categoria": "Corredores verdes de transporte",
+    "ha": 8.5,
+    "centro": [
+     12138.4,
+     25913.7
+    ],
+    "sector": "V48_103"
+   },
+   {
+    "nombre": "Zona Verde Recreacional",
+    "fuente": "espacio_publico_mde",
+    "categoria": "Zona Verde Recreacional",
+    "ha": 8.3,
+    "centro": [
+     13035.3,
+     29445.6
+    ],
+    "sector": "V52_117"
+   },
+   {
+    "nombre": "Corredor 01: Av.Oriental separador central_Av.Oriental Laterales",
+    "fuente": "corredores_verdes_mde",
+    "categoria": "Corredores verdes de transporte",
+    "ha": 7.5,
+    "centro": [
+     14902.2,
+     25800.0
+    ],
+    "sector": "V59_103"
+   },
+   {
+    "nombre": "Zona Verde Recreacional",
+    "fuente": "espacio_publico_mde",
+    "categoria": "Zona Verde Recreacional",
+    "ha": 6.3,
+    "centro": [
+     17528.6,
+     25168.7
+    ],
+    "sector": "V70_100"
+   },
+   {
+    "nombre": "(sin nombre)",
+    "fuente": "overture",
+    "categoria": "orchard",
+    "ha": 6.0,
+    "centro": [
+     29961.0,
+     15581.1
+    ],
+    "sector": "V119_62"
+   },
+   {
+    "nombre": "Corredor 03: Av. Ferrocarril",
+    "fuente": "corredores_verdes_mde",
+    "categoria": "Corredores verdes de transporte",
+    "ha": 5.1,
+    "centro": [
+     13866.0,
+     26185.3
+    ],
+    "sector": "V55_104"
+   },
+   {
+    "nombre": "Zona Verde Recreacional",
+    "fuente": "espacio_publico_mde",
+    "categoria": "Zona Verde Recreacional",
+    "ha": 5.0,
+    "centro": [
+     16990.6,
+     24771.7
+    ],
+    "sector": "V67_99"
+   },
+   {
+    "nombre": "Zona Verde Recreacional",
+    "fuente": "espacio_publico_mde",
+    "categoria": "Zona Verde Recreacional",
+    "ha": 4.6,
+    "centro": [
+     10911.5,
+     28538.3
+    ],
+    "sector": "V43_114"
+   },
+   {
+    "nombre": "Corredor 04: Av. Guayabal Etapa 1 Etapa 2",
+    "fuente": "corredores_verdes_mde",
+    "categoria": "Corredores verdes de transporte",
+    "ha": 4.2,
+    "centro": [
+     12221.2,
+     20267.1
+    ],
+    "sector": "V48_81"
+   },
+   {
+    "nombre": "Corredor 04: Av. Guayabal Etapa 1 Etapa 2",
+    "fuente": "corredores_verdes_mde",
+    "categoria": "Corredores verdes de transporte",
+    "ha": 4.2,
+    "centro": [
+     13544.7,
+     23708.3
+    ],
+    "sector": "V54_94"
+   },
+   {
+    "nombre": "Corredor 03: Av. Ferrocarril",
+    "fuente": "corredores_verdes_mde",
+    "categoria": "Corredores verdes de transporte",
+    "ha": 3.5,
+    "centro": [
+     13791.9,
+     25186.9
+    ],
+    "sector": "V55_100"
+   },
+   {
+    "nombre": "Parque de Borde Cerro El Picacho",
+    "fuente": "espacio_publico_mde",
+    "categoria": "Ecoparque",
+    "ha": 3.5,
+    "centro": [
+     12757.2,
+     31890.1
+    ],
+    "sector": "V51_127"
+   },
+   {
+    "nombre": "Zona Verde Urbanización Villa Campiña",
+    "fuente": "espacio_publico_mde",
+    "categoria": "Zona Verde Recreacional",
+    "ha": 3.3,
+    "centro": [
+     10646.1,
+     29843.3
+    ],
+    "sector": "V42_119"
+   },
+   {
+    "nombre": "Corredor 01: Av.Oriental separador central_Av.Oriental Laterales",
+    "fuente": "corredores_verdes_mde",
+    "categoria": "Corredores verdes de transporte",
+    "ha": 3.2,
+    "centro": [
+     15112.4,
+     26569.2
+    ],
+    "sector": "V60_106"
+   },
+   {
+    "nombre": "Corredor 02: Av.Poblado",
+    "fuente": "corredores_verdes_mde",
+    "categoria": "Corredores verdes de transporte",
+    "ha": 3.1,
+    "centro": [
+     14385.1,
+     24058.6
+    ],
+    "sector": "V57_96"
+   },
+   {
+    "nombre": "Parque Biblioteca La Ladera",
+    "fuente": "espacio_publico_mde",
+    "categoria": "Zona Verde Recreacional",
+    "ha": 2.9,
+    "centro": [
+     16229.6,
+     26232.3
+    ],
+    "sector": "V64_104"
+   },
+   {
+    "nombre": "Zona verde Plan Parcial Ciudadela El Rincón",
+    "fuente": "espacio_publico_mde",
+    "categoria": "Zona Verde Recreacional",
+    "ha": 2.8,
+    "centro": [
+     10300.8,
+     22108.6
+    ],
+    "sector": "V41_88"
+   },
+   {
+    "nombre": "Zona Verde Recreacional",
+    "fuente": "espacio_publico_mde",
+    "categoria": "Zona Verde Recreacional",
+    "ha": 2.6,
+    "centro": [
+     11233.7,
+     29943.1
+    ],
+    "sector": "V44_119"
+   },
+   {
+    "nombre": "Zona Verde Recreacional",
+    "fuente": "espacio_publico_mde",
+    "categoria": "Zona Verde Recreacional",
+    "ha": 2.6,
+    "centro": [
+     10514.7,
+     29636.3
+    ],
+    "sector": "V42_118"
+   },
+   {
+    "nombre": "Zona Verde Recreacional",
+    "fuente": "espacio_publico_mde",
+    "categoria": "Zona Verde Recreacional",
+    "ha": 2.6,
+    "centro": [
+     17572.3,
+     24783.9
+    ],
+    "sector": "V70_99"
+   },
+   {
+    "nombre": "Zona Verde Urbanización La Cascada",
+    "fuente": "espacio_publico_mde",
+    "categoria": "Zona Verde Recreacional",
+    "ha": 2.5,
+    "centro": [
+     9071.4,
+     29530.3
+    ],
+    "sector": "V36_118"
+   },
+   {
+    "nombre": "retiro de 10 m",
+    "fuente": "retiros_mde",
+    "categoria": "10",
+    "ha": 2.2,
+    "centro": [
+     14770.6,
+     27573.8
+    ],
+    "sector": "V59_110"
+   },
+   {
+    "nombre": "Corredor 08: Carrera 65",
+    "fuente": "corredores_verdes_mde",
+    "categoria": "Corredores verdes de transporte",
+    "ha": 2.1,
+    "centro": [
+     12928.6,
+     23591.2
+    ],
+    "sector": "V51_94"
+   },
+   {
+    "nombre": "Zona Verde Recreacional",
+    "fuente": "espacio_publico_mde",
+    "categoria": "Zona Verde Recreacional",
+    "ha": 2.1,
+    "centro": [
+     14740.0,
+     23943.3
+    ],
+    "sector": "V58_95"
+   },
+   {
+    "nombre": "Zona Verde Urbanización Carlos E. Restrepo",
+    "fuente": "espacio_publico_mde",
+    "categoria": "Zona Verde Recreacional",
+    "ha": 1.8,
+    "centro": [
+     13563.4,
+     26777.2
+    ],
+    "sector": "V54_107"
+   },
+   {
+    "nombre": "Zona Verde Urbanización Carlos E. Restrepo",
+    "fuente": "espacio_publico_mde",
+    "categoria": "Zona Verde Recreacional",
+    "ha": 1.8,
+    "centro": [
+     13363.8,
+     26851.9
+    ],
+    "sector": "V53_107"
+   },
+   {
+    "nombre": "Zona Verde Urbanización Altos de Calasanz",
+    "fuente": "espacio_publico_mde",
+    "categoria": "Zona Verde Recreacional",
+    "ha": 1.7,
+    "centro": [
+     10288.8,
+     28601.0
+    ],
+    "sector": "V41_114"
+   },
+   {
+    "nombre": "Zona Verde Recreacional",
+    "fuente": "espacio_publico_mde",
+    "categoria": "Zona Verde Recreacional",
+    "ha": 1.7,
+    "centro": [
+     12125.1,
+     29251.7
+    ],
+    "sector": "V48_117"
+   },
+   {
+    "nombre": "Zona Verde Recreacional",
+    "fuente": "espacio_publico_mde",
+    "categoria": "Zona Verde Recreacional",
+    "ha": 1.7,
+    "centro": [
+     9407.3,
+     24928.1
+    ],
+    "sector": "V37_99"
+   },
+   {
+    "nombre": "Zona Verde Recreacional",
+    "fuente": "espacio_publico_mde",
+    "categoria": "Zona Verde Recreacional",
+    "ha": 1.7,
+    "centro": [
+     9268.5,
+     26223.4
+    ],
+    "sector": "V37_104"
+   },
+   {
+    "nombre": "Zona Verde Recreacional",
+    "fuente": "espacio_publico_mde",
+    "categoria": "Zona Verde Recreacional",
+    "ha": 1.6,
+    "centro": [
+     15203.2,
+     22265.4
+    ],
+    "sector": "V60_89"
+   },
+   {
+    "nombre": "Zona Verde Recreacional",
+    "fuente": "espacio_publico_mde",
+    "categoria": "Zona Verde Recreacional",
+    "ha": 1.6,
+    "centro": [
+     11108.9,
+     21101.4
+    ],
+    "sector": "V44_84"
+   },
+   {
+    "nombre": "Zona Verde Recreacional",
+    "fuente": "espacio_publico_mde",
+    "categoria": "Zona Verde Recreacional",
+    "ha": 1.6,
+    "centro": [
+     16360.9,
+     21887.5
+    ],
+    "sector": "V65_87"
+   },
+   {
+    "nombre": "Zona Verde Recreacional",
+    "fuente": "espacio_publico_mde",
+    "categoria": "Zona Verde Recreacional",
+    "ha": 1.5,
+    "centro": [
+     16981.0,
+     23466.9
+    ],
+    "sector": "V67_93"
+   },
+   {
+    "nombre": "Corredor 10: Calle 10",
+    "fuente": "corredores_verdes_mde",
+    "categoria": "Corredores verdes de transporte",
+    "ha": 1.4,
+    "centro": [
+     13027.1,
+     22142.5
+    ],
+    "sector": "V52_88"
+   },
+   {
+    "nombre": "Zona Verde Urbanización Atardeceres",
+    "fuente": "espacio_publico_mde",
+    "categoria": "Zona Verde Recreacional",
+    "ha": 1.4,
+    "centro": [
+     9410.3,
+     29301.2
+    ],
+    "sector": "V37_117"
+   },
+   {
+    "nombre": "Zona Verde Recreacional",
+    "fuente": "espacio_publico_mde",
+    "categoria": "Zona Verde Recreacional",
+    "ha": 1.3,
+    "centro": [
+     17083.4,
+     26005.1
+    ],
+    "sector": "V68_104"
+   },
+   {
+    "nombre": "Ecoparque Cerro El Picacho",
+    "fuente": "espacio_publico_mde",
+    "categoria": "Ecoparque",
+    "ha": 1.3,
+    "centro": [
+     12282.9,
+     31963.7
+    ],
+    "sector": "V49_127"
+   },
+   {
+    "nombre": "Zona Verde Recreacional",
+    "fuente": "espacio_publico_mde",
+    "categoria": "Zona Verde Recreacional",
+    "ha": 1.2,
+    "centro": [
+     17005.9,
+     25536.3
+    ],
+    "sector": "V68_102"
+   },
+   {
+    "nombre": "Corredor  07 : La Guayabala Oriental",
+    "fuente": "corredores_verdes_mde",
+    "categoria": "Corredores verdes de quebrada",
+    "ha": 1.1,
+    "centro": [
+     12416.7,
+     21659.3
+    ],
+    "sector": "V49_86"
+   },
+   {
+    "nombre": "Zona Verde Urbanización El Tirol III",
+    "fuente": "espacio_publico_mde",
+    "categoria": "Zona Verde Recreacional",
+    "ha": 1.1,
+    "centro": [
+     9572.3,
+     29876.8
+    ],
+    "sector": "V38_119"
+   },
+   {
+    "nombre": "Zona Verde Recreacional",
+    "fuente": "espacio_publico_mde",
+    "categoria": "Zona Verde Recreacional",
+    "ha": 1.1,
+    "centro": [
+     11051.6,
+     20685.8
+    ],
+    "sector": "V44_82"
+   },
+   {
+    "nombre": "Mirador de Calasanz",
+    "fuente": "espacio_publico_mde",
+    "categoria": "Zona Verde Recreacional",
+    "ha": 1.1,
+    "centro": [
+     10582.7,
+     28515.7
+    ],
+    "sector": "V42_114"
+   },
+   {
+    "nombre": "Zona Verde Recreacional",
+    "fuente": "espacio_publico_mde",
+    "categoria": "Zona Verde Recreacional",
+    "ha": 1.1,
+    "centro": [
+     17102.2,
+     26299.6
+    ],
+    "sector": "V68_105"
+   },
+   {
+    "nombre": "Zona Verde Recreacional",
+    "fuente": "espacio_publico_mde",
+    "categoria": "Zona Verde Recreacional",
+    "ha": 1.0,
+    "centro": [
+     15034.5,
+     30713.3
+    ],
+    "sector": "V60_122"
+   },
+   {
+    "nombre": "Zona Verde Recreacional",
+    "fuente": "espacio_publico_mde",
+    "categoria": "Zona Verde Recreacional",
+    "ha": 1.0,
+    "centro": [
+     11879.6,
+     20326.4
+    ],
+    "sector": "V47_81"
+   },
+   {
+    "nombre": "Corredor 05: Argentina",
+    "fuente": "corredores_verdes_mde",
+    "categoria": "Corredores verdes de transporte",
+    "ha": 0.9,
+    "centro": [
+     15474.3,
+     26194.1
+    ],
+    "sector": "V61_104"
+   },
+   {
+    "nombre": "Zona Verde Recreacional",
+    "fuente": "espacio_publico_mde",
+    "categoria": "Zona Verde Recreacional",
+    "ha": 0.9,
+    "centro": [
+     16842.5,
+     23560.5
+    ],
+    "sector": "V67_94"
+   },
+   {
+    "nombre": "Zona Verde Recreacional",
+    "fuente": "espacio_publico_mde",
+    "categoria": "Zona Verde Recreacional",
+    "ha": 0.9,
+    "centro": [
+     17995.2,
+     24321.1
+    ],
+    "sector": "V71_97"
+   },
+   {
+    "nombre": "Zona Verde Urbanización Santa Catalina",
+    "fuente": "espacio_publico_mde",
+    "categoria": "Zona Verde Recreacional",
+    "ha": 0.8,
+    "centro": [
+     11112.1,
+     29656.7
+    ],
+    "sector": "V44_118"
+   },
+   {
+    "nombre": "Unidad Deportiva Andrés Escobar",
+    "fuente": "espacio_publico_mde",
+    "categoria": "Zona Verde Recreacional",
+    "ha": 0.8,
+    "centro": [
+     12380.0,
+     24003.4
+    ],
+    "sector": "V49_96"
+   },
+   {
+    "nombre": "Zona Verde Recreacional",
+    "fuente": "espacio_publico_mde",
+    "categoria": "Zona Verde Recreacional",
+    "ha": 0.8,
+    "centro": [
+     17884.7,
+     24183.8
+    ],
+    "sector": "V71_96"
+   },
+   {
+    "nombre": "Zona Verde Recreacional",
+    "fuente": "espacio_publico_mde",
+    "categoria": "Zona Verde Recreacional",
+    "ha": 0.6,
+    "centro": [
+     16102.2,
+     23463.4
+    ],
+    "sector": "V64_93"
+   },
+   {
+    "nombre": "Zona Verde Recreacional",
+    "fuente": "espacio_publico_mde",
+    "categoria": "Zona Verde Recreacional",
+    "ha": 0.6,
+    "centro": [
+     17166.0,
+     24232.1
+    ],
+    "sector": "V68_96"
+   },
+   {
+    "nombre": "(sin nombre)",
+    "fuente": "overture",
+    "categoria": "grass",
+    "ha": 0.5,
+    "centro": [
+     12775.2,
+     23965.8
+    ],
+    "sector": "V51_95"
+   },
+   {
+    "nombre": "Zona Verde Urbanización Limonar IV\r\n\r\n",
+    "fuente": "espacio_publico_mde",
+    "categoria": "Zona Verde Recreacional",
+    "ha": 0.1,
+    "centro": [
+     5877.3,
+     17492.2
+    ],
+    "sector": "V23_69"
+   }
+  ]
+ },
+ "quebradas": {
+  "datos_km": 623.2,
+  "en_el_juego_km": 0.0,
+  "nombradas": 420,
+  "mas_largas": [
+   {
+    "nombre": "Rio Medellín o  Aburrá",
+    "km": 30.5
+   },
+   {
+    "nombre": "Q. La Iguaná",
+    "km": 21.5
+   },
+   {
+    "nombre": "",
+    "km": 12.3
+   },
+   {
+    "nombre": "Q. La Guayabala",
+    "km": 12.1
+   },
+   {
+    "nombre": "Q. Santa Elena",
+    "km": 11.1
+   },
+   {
+    "nombre": "Q. La Mina",
+    "km": 9.4
+   },
+   {
+    "nombre": "Q. Altavista",
+    "km": 8.4
+   },
+   {
+    "nombre": "Q. Malpaso",
+    "km": 7.6
+   },
+   {
+    "nombre": "Q. La Picacha",
+    "km": 7.2
+   },
+   {
+    "nombre": "Q. La Gomez",
+    "km": 7.2
+   },
+   {
+    "nombre": "Q. La Loca",
+    "km": 7.1
+   },
+   {
+    "nombre": "Q. La Aguacatala",
+    "km": 6.7
+   },
+   {
+    "nombre": "Q. Ana Diaz",
+    "km": 6.5
+   },
+   {
+    "nombre": "Q. La Hueso",
+    "km": 6.0
+   },
+   {
+    "nombre": "Q. La Volcana",
+    "km": 5.6
+   },
+   {
+    "nombre": "Q. La Matea",
+    "km": 5.6
+   },
+   {
+    "nombre": "Q. Cañaveral o El Zancudo",
+    "km": 5.6
+   },
+   {
+    "nombre": "Q. Zuñiga",
+    "km": 5.5
+   },
+   {
+    "nombre": "Q. La  Potrera",
+    "km": 5.2
+   },
+   {
+    "nombre": "Q. La Castro",
+    "km": 5.2
+   },
+   {
+    "nombre": "Q. La Honda",
+    "km": 5.2
+   },
+   {
+    "nombre": "Q. La Puerta o Borbollona",
+    "km": 5.1
+   },
+   {
+    "nombre": "Q. La Poblada",
+    "km": 5.1
+   },
+   {
+    "nombre": "Q. La Limona",
+    "km": 4.8
+   },
+   {
+    "nombre": "Q. La Presidenta",
+    "km": 4.7
+   },
+   {
+    "nombre": "Q. La Chorrera o El Molino",
+    "km": 4.7
+   },
+   {
+    "nombre": "Q. La Escopetería",
+    "km": 4.6
+   },
+   {
+    "nombre": "Q. La Bermejala",
+    "km": 4.5
+   },
+   {
+    "nombre": "Q. Minitas",
+    "km": 4.4
+   },
+   {
+    "nombre": "Q. El Ahorcado",
+    "km": 4.3
+   }
+  ],
+  "agua_del_juego": "solo el río Medellín: 339 piezas de agua en los sectores"
+ },
+ "equipamientos": {
+  "por_componente": {
+   "de Educación": {
+    "total": 574,
+    "con_pieza": 26,
+    "vestidos": 539,
+    "ejemplos_sin": [
+     {
+      "nombre": "Colegio Parroquial Nuestra Señora del Buen Concejo",
+      "tipo": "",
+      "barrio": "0509 Girardot",
+      "m2": 2947,
+      "centro": [
+       14711.2,
+       31478.9
+      ]
+     },
+     {
+      "nombre": "Colegio Fé y Alegría Luis Amigo",
+      "tipo": "",
+      "barrio": "0405 Moravia",
+      "m2": 1845,
+      "centro": [
+       14807.0,
+       29192.1
+      ]
+     },
+     {
+      "nombre": "Colegio San José de la Salle",
+      "tipo": "",
+      "barrio": "9001 Las Palmas",
+      "m2": 5305,
+      "centro": [
+       17156.5,
+       20966.5
+      ]
+     }
+    ]
+   },
+   "de Recreación y Deporte": {
+    "total": 267,
+    "con_pieza": 6,
+    "vestidos": 238,
+    "ejemplos_sin": [
+     {
+      "nombre": "Cancha Polideportiva Calasania",
+      "tipo": "Escenario deportivo barrial",
+      "barrio": "1213 Calasanz Parte Alta",
+      "m2": 1690,
+      "centro": [
+       11044.0,
+       28230.6
+      ]
+     }
+    ]
+   },
+   "Comunitarios": {
+    "total": 248,
+    "con_pieza": 0,
+    "vestidos": 208,
+    "ejemplos_sin": [
+     {
+      "nombre": "Lote de Servicios Colectivos Urbanización La Emilia",
+      "tipo": "",
+      "barrio": "1511 La Colina",
+      "m2": 3645,
+      "centro": [
+       11200.3,
+       20760.8
+      ]
+     },
+     {
+      "nombre": "Lote servicios colectivos públicos Urbanización Colinas del Rodeo",
+      "tipo": "",
+      "barrio": "1609 La Hondonada",
+      "m2": 2180,
+      "centro": [
+       10224.7,
+       21069.7
+      ]
+     },
+     {
+      "nombre": "Zona Comunal Urbanización Pradera Verde",
+      "tipo": "",
+      "barrio": "1610 El Rincón",
+      "m2": 3811,
+      "centro": [
+       10879.7,
+       21118.6
+      ]
+     }
+    ]
+   },
+   "de Culto": {
+    "total": 221,
+    "con_pieza": 3,
+    "vestidos": 216,
+    "ejemplos_sin": [
+     {
+      "nombre": "Lote Parroquia Santa Infancia de Jesús",
+      "tipo": "Espacio para el culto",
+      "barrio": "1612 La Gloria",
+      "m2": 1763,
+      "centro": [
+       10871.4,
+       22963.5
+      ]
+     }
+    ]
+   },
+   "de Salud": {
+    "total": 103,
+    "con_pieza": 6,
+    "vestidos": 92,
+    "ejemplos_sin": []
+   },
+   "Culturales": {
+    "total": 96,
+    "con_pieza": 11,
+    "vestidos": 82,
+    "ejemplos_sin": []
+   },
+   "para la prestación de los servicios públicos": {
+    "total": 70,
+    "con_pieza": 2,
+    "vestidos": 11,
+    "ejemplos_sin": [
+     {
+      "nombre": "Planta de Teléfonos EPM - Laureles",
+      "tipo": "Prestación del servicio de telecomunicaciones",
+      "barrio": "1108 Laureles",
+      "m2": 3551,
+      "centro": [
+       11432.5,
+       25679.6
+      ]
+     },
+     {
+      "nombre": "Subestación Central de Energía EPM - Suramericana",
+      "tipo": "Prestación del servicio de energía",
+      "barrio": "1102 Suramericana",
+      "m2": 18596,
+      "centro": [
+       13316.0,
+       26254.8
+      ]
+     },
+     {
+      "nombre": "Subestación de Energía EPM - Bello Horizonte",
+      "tipo": "Prestación del servicio de energía",
+      "barrio": "0712 Aures No.2",
+      "m2": 11455,
+      "centro": [
+       12234.7,
+       30125.7
+      ]
+     },
+     {
+      "nombre": "Centro de Acopio de Escombros Empresas Varias de Medellin-La Ladera",
+      "tipo": "Prestación del servicio de aseo",
+      "barrio": "0808 Enciso",
+      "m2": 9949,
+      "centro": [
+       16256.7,
+       26010.4
+      ]
+     },
+     {
+      "nombre": "Tanque de Agua EPM - Altavista",
+      "tipo": "Prestación del servicio de acueducto",
+      "barrio": "1613 Altavista",
+      "m2": 7132,
+      "centro": [
+       10028.0,
+       23424.3
+      ]
+     },
+     {
+      "nombre": "Tanque de Agua EPM-Llanaditas",
+      "tipo": "Prestación del servicio de acueducto",
+      "barrio": "0806 Llanaditas",
+      "m2": 2828,
+      "centro": [
+       17501.1,
+       26550.7
+      ]
+     },
+     {
+      "nombre": "Estación de Energía EPM - Colombia",
+      "tipo": "Prestación del servicio de energía",
+      "barrio": "1213 Calasanz Parte Alta",
+      "m2": 31899,
+      "centro": [
+       10617.3,
+       27827.2
+      ]
+     },
+     {
+      "nombre": "Tanque de Agua EPM - El Toldo",
+      "tipo": "Prestación del servicio de acueducto",
+      "barrio": "9003 Piedras Blancas - Matasano",
+      "m2": 12035,
+      "centro": [
+       18375.5,
+       29579.9
+      ]
+     },
+     {
+      "nombre": "Instalaciones de Redes Teléfonicas EPM",
+      "tipo": "Prestación del servicio de telecomunicaciones",
+      "barrio": "Inst_18 Cerro Nutibara",
+      "m2": 3136,
+      "centro": [
+       13011.5,
+       24187.5
+      ]
+     },
+     {
+      "nombre": "Estación de Bombeo del Acueducto EPM - Miraflores",
+      "tipo": "Prestación del servicio de acueducto",
+      "barrio": "9001 Las Palmas",
+      "m2": 31834,
+      "centro": [
+       16609.2,
+       23641.2
+      ]
+     },
+     {
+      "nombre": "Tanque de Agua EPM - El Rincón",
+      "tipo": "Prestación del servicio de acueducto",
+      "barrio": "7007 San José del Manzanillo",
+      "m2": 2453,
+      "centro": [
+       9939.3,
+       21303.6
+      ]
+     },
+     {
+      "nombre": "Subestación  EPM - Robledo",
+      "tipo": "Prestación del servicio de energía",
+      "barrio": "0713 Aures No.1",
+      "m2": 2080,
+      "centro": [
+       11618.1,
+       29480.2
+      ]
+     }
+    ]
+   },
+   "de Asistencia Social": {
+    "total": 65,
+    "con_pieza": 0,
+    "vestidos": 61,
+    "ejemplos_sin": []
+   },
+   "para el Transporte": {
+    "total": 64,
+    "con_pieza": 21,
+    "vestidos": 6,
+    "ejemplos_sin": [
+     {
+      "nombre": "Deposito de Buses - Alcazares",
+      "tipo": "Transporte de buses",
+      "barrio": "1304 Los Alcázares",
+      "m2": 2432,
+      "centro": [
+       10182.3,
+       27071.6
+      ]
+     },
+     {
+      "nombre": "Estación Metroplus",
+      "tipo": "Transporte de buses",
+      "barrio": "1614 La Palma",
+      "m2": 1769,
+      "centro": [
+       10483.4,
+       23887.5
+      ]
+     },
+     {
+      "nombre": "Estación Metroplus",
+      "tipo": "Transporte de buses",
+      "barrio": "1614 La Palma",
+      "m2": 2415,
+      "centro": [
+       10905.1,
+       23899.3
+      ]
+     },
+     {
+      "nombre": "Depósito de Buses Las Violetas",
+      "tipo": "Transporte de buses",
+      "barrio": "1616 Las Violetas",
+      "m2": 11857,
+      "centro": [
+       8950.4,
+       24503.8
+      ]
+     },
+     {
+      "nombre": "Estación Metroplus",
+      "tipo": "Transporte de buses",
+      "barrio": "1504 Santa Fé",
+      "m2": 2977,
+      "centro": [
+       13670.1,
+       23837.8
+      ]
+     },
+     {
+      "nombre": "Estación Metrocable Popular",
+      "tipo": "Transporte por cable",
+      "barrio": "0103 Popular",
+      "m2": 3358,
+      "centro": [
+       16800.7,
+       30973.8
+      ]
+     },
+     {
+      "nombre": "Estación Metroplus",
+      "tipo": "Transporte ferroviario",
+      "barrio": "1007 Guayaquil",
+      "m2": 3026,
+      "centro": [
+       13822.9,
+       26068.9
+      ]
+     },
+     {
+      "nombre": "Estación Metroplus",
+      "tipo": "Transporte ferroviario",
+      "barrio": "1004 El Chagualo",
+      "m2": 1874,
+      "centro": [
+       14481.5,
+       27176.7
+      ]
+     },
+     {
+      "nombre": "Estación Metroplus",
+      "tipo": "Transporte ferroviario",
+      "barrio": "1003 Jesús Nazareno",
+      "m2": 1708,
+      "centro": [
+       14658.4,
+       27536.8
+      ]
+     },
+     {
+      "nombre": "Estación Metroplus",
+      "tipo": "Transporte de buses",
+      "barrio": "Inst_17 Centro Administrativo",
+      "m2": 2795,
+      "centro": [
+       13796.3,
+       25214.9
+      ]
+     },
+     {
+      "nombre": "Estación Metrocable Andalucía",
+      "tipo": "Transporte por cable",
+      "barrio": "0206 Andalucía",
+      "m2": 3069,
+      "centro": [
+       16391.4,
+       31100.8
+      ]
+     },
+     {
+      "nombre": "Estación Metro Linea A Acevedo",
+      "tipo": "Transporte ferroviario",
+      "barrio": "0507 Héctor Abad Gómez",
+      "m2": 3075,
+      "centro": [
+       15649.9,
+       31502.2
+      ]
+     }
+    ]
+   },
+   "Institucionales Municipales": {
+    "total": 41,
+    "con_pieza": 0,
+    "vestidos": 34,
+    "ejemplos_sin": [
+     {
+      "nombre": "Edificio Inteligente - EPM Parqueaderos",
+      "tipo": "Uso dotacional sin equipamiento construido",
+      "barrio": "Inst_16 La Alpujarra",
+      "m2": 2587,
+      "centro": [
+       13645.7,
+       25572.0
+      ]
+     },
+     {
+      "nombre": " ",
+      "tipo": "",
+      "barrio": "0813 Villatina",
+      "m2": 1555,
+      "centro": [
+       17908.2,
+       24110.8
+      ]
+     },
+     {
+      "nombre": "Edificio Inteligente - EPM Parqueaderos",
+      "tipo": "Uso dotacional sin equipamiento construido",
+      "barrio": "Inst_16 La Alpujarra",
+      "m2": 5820,
+      "centro": [
+       13525.6,
+       25611.6
+      ]
+     }
+    ]
+   },
+   "de Justicia Cercana al Ciudadano": {
+    "total": 26,
+    "con_pieza": 0,
+    "vestidos": 23,
+    "ejemplos_sin": []
+   },
+   "para la Fuerza Pública": {
+    "total": 26,
+    "con_pieza": 0,
+    "vestidos": 24,
+    "ejemplos_sin": [
+     {
+      "nombre": "Centro de Inteligencia - Policía Metropolitana",
+      "tipo": "Policia",
+      "barrio": "1504 Santa Fé",
+      "m2": 1742,
+      "centro": [
+       13376.6,
+       22658.6
+      ]
+     }
+    ]
+   },
+   "de Prevención y atención de desatres": {
+    "total": 11,
+    "con_pieza": 1,
+    "vestidos": 9,
+    "ejemplos_sin": []
+   },
+   "Sanitarios": {
+    "total": 11,
+    "con_pieza": 0,
+    "vestidos": 4,
+    "ejemplos_sin": [
+     {
+      "nombre": "Instituto de Medicina Legal",
+      "tipo": "Morgues, anfiteatros y depósitos de cadáveres",
+      "barrio": "Inst_3 Cementerio Universal",
+      "m2": 3372,
+      "centro": [
+       14066.3,
+       29260.9
+      ]
+     },
+     {
+      "nombre": "Cementerio Campos de Paz",
+      "tipo": "Cementerio humanos",
+      "barrio": "Inst_20 El Rodeo",
+      "m2": 196959,
+      "centro": [
+       12099.9,
+       21018.5
+      ]
+     },
+     {
+      "nombre": "Cementerio La Candelaria",
+      "tipo": "Morgues, anfiteatros y depósitos de cadáveres",
+      "barrio": "Inst_3 Cementerio Universal",
+      "m2": 14438,
+      "centro": [
+       13964.3,
+       29318.4
+      ]
+     },
+     {
+      "nombre": "Cementerio Judío",
+      "tipo": "Cementerio humanos",
+      "barrio": "0709 Córdoba",
+      "m2": 7774,
+      "centro": [
+       13823.2,
+       29104.2
+      ]
+     },
+     {
+      "nombre": "Cementerio Católico de Belén",
+      "tipo": "Cementerio humanos",
+      "barrio": "1619 Miravalle",
+      "m2": 4840,
+      "centro": [
+       11104.5,
+       24451.4
+      ]
+     },
+     {
+      "nombre": "Cementerio San Pedro",
+      "tipo": "Cementerio humanos",
+      "barrio": "0408 San Pedro",
+      "m2": 28295,
+      "centro": [
+       15346.9,
+       27724.6
+      ]
+     },
+     {
+      "nombre": "Cementerio San José de El Poblado",
+      "tipo": "Morgues, anfiteatros y depósitos de cadáveres",
+      "barrio": "1419 Manila",
+      "m2": 2385,
+      "centro": [
+       14343.5,
+       22025.4
+      ]
+     }
+    ]
+   },
+   "Institucionales Nacionales": {
+    "total": 8,
+    "con_pieza": 0,
+    "vestidos": 8,
+    "ejemplos_sin": []
+   },
+   "Institucionales Regionales": {
+    "total": 6,
+    "con_pieza": 0,
+    "vestidos": 6,
+    "ejemplos_sin": []
+   },
+   "de Almacenamiento y distribución de combustibles": {
+    "total": 6,
+    "con_pieza": 0,
+    "vestidos": 6,
+    "ejemplos_sin": []
+   },
+   "de almacenamiento y distribución del sector primario y del comercio popular": {
+    "total": 5,
+    "con_pieza": 0,
+    "vestidos": 3,
+    "ejemplos_sin": [
+     {
+      "nombre": "Plaza de Florez - Boston",
+      "tipo": "Plazas o galerias de mercado",
+      "barrio": "1016 Boston",
+      "m2": 2712,
+      "centro": [
+       15498.5,
+       25529.4
+      ]
+     },
+     {
+      "nombre": "Plaza Minorista \"José María Villa\"",
+      "tipo": "Plaza de mercado",
+      "barrio": "1006 San Benito",
+      "m2": 36907,
+      "centro": [
+       14000.5,
+       26824.2
+      ]
+     }
+    ]
+   },
+   "para la Administración de Justicia": {
+    "total": 4,
+    "con_pieza": 0,
+    "vestidos": 4,
+    "ejemplos_sin": []
+   },
+   "Institucionales Metropolitanos": {
+    "total": 3,
+    "con_pieza": 0,
+    "vestidos": 3,
+    "ejemplos_sin": []
+   },
+   "Institucionales Locales": {
+    "total": 1,
+    "con_pieza": 0,
+    "vestidos": 1,
+    "ejemplos_sin": []
+   },
+   "Uso dotacional sin equipamiento construido": {
+    "total": 1,
+    "con_pieza": 0,
+    "vestidos": 0,
+    "ejemplos_sin": [
+     {
+      "nombre": "Area destinada a equipamiento",
+      "tipo": "Uso dotacional sin equipamiento construido",
+      "barrio": "AE1 Área de Expansión Pajarito",
+      "m2": 1694,
+      "centro": [
+       9562.3,
+       29483.1
+      ]
+     }
+    ]
+   },
+   "Básicos Sociales": {
+    "total": 1,
+    "con_pieza": 0,
+    "vestidos": 0,
+    "ejemplos_sin": []
+   }
+  },
+  "usos_de_los_edificios_del_juego": {
+   "casa": 154969,
+   "edificio": 419545,
+   "bodega": 575,
+   "hito": 11
+  },
+  "destinos_de_los_edificios_del_juego": {
+   "colegio": 7584,
+   "industria": 6467,
+   "comunitario": 3063,
+   "deporte": 2383,
+   "universidad": 1770,
+   "institucional": 1503,
+   "salud": 1327,
+   "culto": 1323,
+   "cultura": 1004,
+   "centro_comercial": 349
+  },
+  "canchas_y_juegos_del_juego": {
+   "en su terraza": 780,
+   "baloncesto": 431,
+   "juegos": 364,
+   "micro": 179,
+   "futbol": 139,
+   "tenis": 31
+  }
+ },
+ "usos_especiales": {
+  "pitch": {
+   "n": 1073,
+   "ha": 128.4,
+   "con_pieza": 884,
+   "ejemplos": [
+    {
+     "nombre": "Cancha Baloncesto Comfama Barrio Perez",
+     "ha": 0.1,
+     "centro": [
+      14722.3,
+      35578.1
+     ]
+    },
+    {
+     "nombre": "Cancha Puerto Bello",
+     "ha": 0.1,
+     "centro": [
+      15661.0,
+      34733.9
+     ]
+    },
+    {
+     "nombre": "Cancha del Burro",
+     "ha": 0.1,
+     "centro": [
+      16371.3,
+      36322.5
+     ]
+    },
+    {
+     "nombre": "Cancha Rosalpi",
+     "ha": 0.1,
+     "centro": [
+      15081.6,
+      35864.3
+     ]
+    },
+    {
+     "nombre": "Cancha",
+     "ha": 0.1,
+     "centro": [
+      15331.9,
+      37013.7
+     ]
+    },
+    {
+     "nombre": "Complejo deportivo Barrio Villanueva",
+     "ha": 0.2,
+     "centro": [
+      20533.2,
+      36897.7
+     ]
+    },
+    {
+     "nombre": "Cancha de Tejo",
+     "ha": 0.0,
+     "centro": [
+      20396.9,
+      36493.5
+     ]
+    },
+    {
+     "nombre": "Deportivo Horizontes",
+     "ha": 0.1,
+     "centro": [
+      20802.2,
+      36319.8
+     ]
+    }
+   ]
+  },
+  "school": {
+   "n": 283,
+   "ha": 236.8,
+   "con_pieza": 266,
+   "ejemplos": [
+    {
+     "nombre": "Institución Educativa Joaquín Vallejo Arbeláez",
+     "ha": 0.0,
+     "centro": [
+      17705.6,
+      26056.5
+     ]
+    },
+    {
+     "nombre": "Colegio Rodrigo Lara Bonilla",
+     "ha": 0.0,
+     "centro": [
+      17626.7,
+      27521.1
+     ]
+    },
+    {
+     "nombre": "Segundo bloque i.e La Avanzada",
+     "ha": 0.0,
+     "centro": [
+      17762.3,
+      30847.5
+     ]
+    },
+    {
+     "nombre": "Escuela Toscana",
+     "ha": 0.1,
+     "centro": [
+      15563.0,
+      32218.2
+     ]
+    },
+    {
+     "nombre": "Institución Educativa Pablo Neruda",
+     "ha": 0.0,
+     "centro": [
+      15490.1,
+      30506.3
+     ]
+    },
+    {
+     "nombre": "Institución educativa Fé y alegria",
+     "ha": 0.1,
+     "centro": [
+      14801.7,
+      29202.8
+     ]
+    },
+    {
+     "nombre": "Jardín infantil Balancines",
+     "ha": 0.1,
+     "centro": [
+      14809.6,
+      29181.2
+     ]
+    },
+    {
+     "nombre": "Institución Educativa Nuestra Señora del Buen Consejo",
+     "ha": 0.4,
+     "centro": [
+      14693.3,
+      31484.4
+     ]
+    }
+   ]
+  },
+  "industrial": {
+   "n": 189,
+   "ha": 448.4,
+   "con_pieza": 181,
+   "ejemplos": [
+    {
+     "nombre": "Cat Gecolsa Repair Shop",
+     "ha": 0.2,
+     "centro": [
+      10311.6,
+      15933.6
+     ]
+    }
+   ]
+  },
+  "retail": {
+   "n": 114,
+   "ha": 80.1,
+   "con_pieza": 65,
+   "ejemplos": [
+    {
+     "nombre": "Supermercado Bonanza",
+     "ha": 0.0,
+     "centro": [
+      13445.0,
+      29259.6
+     ]
+    },
+    {
+     "nombre": "Plazoleta",
+     "ha": 0.3,
+     "centro": [
+      12990.1,
+      29542.5
+     ]
+    },
+    {
+     "nombre": "AGROCOMERCIAL LA ALBORADA",
+     "ha": 0.0,
+     "centro": [
+      11947.6,
+      25991.5
+     ]
+    },
+    {
+     "nombre": "",
+     "ha": 0.8,
+     "centro": [
+      13943.7,
+      26510.0
+     ]
+    },
+    {
+     "nombre": "",
+     "ha": 1.2,
+     "centro": [
+      13748.1,
+      26085.8
+     ]
+    },
+    {
+     "nombre": "La Uva",
+     "ha": 0.1,
+     "centro": [
+      17030.2,
+      28617.1
+     ]
+    },
+    {
+     "nombre": "D1",
+     "ha": 0.1,
+     "centro": [
+      16197.7,
+      24703.6
+     ]
+    },
+    {
+     "nombre": "Complex las Vegas",
+     "ha": 0.1,
+     "centro": [
+      12704.6,
+      18562.5
+     ]
+    }
+   ]
+  },
+  "playground": {
+   "n": 113,
+   "ha": 5.2,
+   "con_pieza": 86,
+   "ejemplos": [
+    {
+     "nombre": "Parque Infantil",
+     "ha": 0.0,
+     "centro": [
+      15241.7,
+      29801.1
+     ]
+    },
+    {
+     "nombre": "Parque Infatil La Santa Madre Laura",
+     "ha": 0.0,
+     "centro": [
+      15122.6,
+      29945.1
+     ]
+    },
+    {
+     "nombre": "Gimnasio Urbano y Parque Infantil",
+     "ha": 0.0,
+     "centro": [
+      12766.1,
+      25404.5
+     ]
+    },
+    {
+     "nombre": "PARQUE",
+     "ha": 0.0,
+     "centro": [
+      13217.2,
+      27024.7
+     ]
+    },
+    {
+     "nombre": "Cancha del triana",
+     "ha": 0.0,
+     "centro": [
+      7004.4,
+      17355.6
+     ]
+    },
+    {
+     "nombre": "Patio de la I.E. San Vicente de Paul",
+     "ha": 0.0,
+     "centro": [
+      13378.9,
+      16820.1
+     ]
+    },
+    {
+     "nombre": "Patio de I.E San Vicente de Paul",
+     "ha": 0.0,
+     "centro": [
+      13408.7,
+      16811.0
+     ]
+    },
+    {
+     "nombre": "Institución Educativa Darío de Bedout",
+     "ha": 0.1,
+     "centro": [
+      13472.8,
+      16891.4
+     ]
+    }
+   ]
+  },
+  "recreation_ground": {
+   "n": 72,
+   "ha": 139.0,
+   "con_pieza": 32,
+   "ejemplos": [
+    {
+     "nombre": "Parque Villanueva Parte Baja",
+     "ha": 0.2,
+     "centro": [
+      20385.5,
+      36871.5
+     ]
+    },
+    {
+     "nombre": "Parque infantil la Asunción",
+     "ha": 0.1,
+     "centro": [
+      20646.0,
+      36402.7
+     ]
+    },
+    {
+     "nombre": "Parque principal de Copacabana",
+     "ha": 0.4,
+     "centro": [
+      21236.1,
+      36606.8
+     ]
+    },
+    {
+     "nombre": "Parque del Señor Caído de Girardota",
+     "ha": 0.1,
+     "centro": [
+      20278.6,
+      36949.3
+     ]
+    },
+    {
+     "nombre": "Juegos Infantiles",
+     "ha": 0.0,
+     "centro": [
+      17765.6,
+      36714.4
+     ]
+    },
+    {
+     "nombre": "Parque de las Cometas",
+     "ha": 1.0,
+     "centro": [
+      17801.9,
+      36502.3
+     ]
+    },
+    {
+     "nombre": "Parque la Libertad",
+     "ha": 0.0,
+     "centro": [
+      17741.4,
+      24829.2
+     ]
+    },
+    {
+     "nombre": "Mirador (Bajo) - Pinares de Oriente",
+     "ha": 0.0,
+     "centro": [
+      17776.9,
+      25360.2
+     ]
+    }
+   ]
+  },
+  "hospital": {
+   "n": 51,
+   "ha": 40.2,
+   "con_pieza": 46,
+   "ejemplos": [
+    {
+     "nombre": "Cemev IPS Itagüí",
+     "ha": 0.0,
+     "centro": [
+      11592.2,
+      19305.0
+     ]
+    },
+    {
+     "nombre": "CIS Comfama La Estrella",
+     "ha": 0.0,
+     "centro": [
+      6296.8,
+      15575.4
+     ]
+    },
+    {
+     "nombre": "Cis La Estrella Edificio Fuente Clara",
+     "ha": 0.0,
+     "centro": [
+      6322.2,
+      15680.2
+     ]
+    }
+   ]
+  },
+  "commercial": {
+   "n": 50,
+   "ha": 31.2,
+   "con_pieza": 27,
+   "ejemplos": [
+    {
+     "nombre": "Salón Comunal Barrio Palmar de Serramonte",
+     "ha": 0.0,
+     "centro": [
+      14298.1,
+      34542.8
+     ]
+    },
+    {
+     "nombre": "control de la ruta de buses buenos aires 096",
+     "ha": 0.0,
+     "centro": [
+      18407.3,
+      23853.6
+     ]
+    },
+    {
+     "nombre": "eidficio",
+     "ha": 0.1,
+     "centro": [
+      17709.1,
+      24146.2
+     ]
+    },
+    {
+     "nombre": "estacion metro",
+     "ha": 0.0,
+     "centro": [
+      17695.9,
+      24157.3
+     ]
+    },
+    {
+     "nombre": "tienda",
+     "ha": 0.0,
+     "centro": [
+      17818.7,
+      29670.7
+     ]
+    },
+    {
+     "nombre": "deposito campo amor",
+     "ha": 0.0,
+     "centro": [
+      17847.8,
+      29686.4
+     ]
+    },
+    {
+     "nombre": "tienda reja morada",
+     "ha": 0.0,
+     "centro": [
+      17848.0,
+      29668.1
+     ]
+    },
+    {
+     "nombre": "Sala de Ventas Capital",
+     "ha": 0.4,
+     "centro": [
+      10089.5,
+      29847.8
+     ]
+    }
+   ]
+  },
+  "college": {
+   "n": 42,
+   "ha": 47.9,
+   "con_pieza": 39,
+   "ejemplos": [
+    {
+     "nombre": "Marceliana Saldarriaga",
+     "ha": 0.0,
+     "centro": [
+      10913.5,
+      18361.2
+     ]
+    },
+    {
+     "nombre": "El Rosario",
+     "ha": 0.0,
+     "centro": [
+      9592.0,
+      18051.8
+     ]
+    }
+   ]
+  },
+  "university": {
+   "n": 39,
+   "ha": 194.4,
+   "con_pieza": 39,
+   "ejemplos": []
+  },
+  "plaza": {
+   "n": 36,
+   "ha": 8.0,
+   "con_pieza": 9,
+   "ejemplos": [
+    {
+     "nombre": "Plaza Los Mangos",
+     "ha": 0.0,
+     "centro": [
+      12303.1,
+      28638.1
+     ]
+    },
+    {
+     "nombre": "Plazoleta de las Sombras BPP",
+     "ha": 0.0,
+     "centro": [
+      13521.9,
+      26541.8
+     ]
+    },
+    {
+     "nombre": "Plazoleta Facultad de Ingeniería",
+     "ha": 0.1,
+     "centro": [
+      14651.5,
+      27997.4
+     ]
+    },
+    {
+     "nombre": "Plazoleta de las Artes",
+     "ha": 0.1,
+     "centro": [
+      14359.6,
+      27979.9
+     ]
+    },
+    {
+     "nombre": "Plazoleta José Torres Meneses",
+     "ha": 0.0,
+     "centro": [
+      14615.3,
+      27695.6
+     ]
+    },
+    {
+     "nombre": "Plaza de San Antonio",
+     "ha": 0.7,
+     "centro": [
+      14595.8,
+      25513.7
+     ]
+    },
+    {
+     "nombre": "plaza civica",
+     "ha": 0.1,
+     "centro": [
+      13328.9,
+      20166.5
+     ]
+    },
+    {
+     "nombre": "Plazoleta Central Sede Posgrados",
+     "ha": 0.0,
+     "centro": [
+      12774.2,
+      20199.8
+     ]
+    }
+   ]
+  },
+  "pedestrian": {
+   "n": 32,
+   "ha": 8.9,
+   "con_pieza": 7,
+   "ejemplos": [
+    {
+     "nombre": "Parque Las Tinajas",
+     "ha": 0.1,
+     "centro": [
+      18158.3,
+      24699.3
+     ]
+    },
+    {
+     "nombre": "Plazoleta Biblioteca",
+     "ha": 0.1,
+     "centro": [
+      17326.3,
+      30876.0
+     ]
+    },
+    {
+     "nombre": "Plaza Minorista Jose Maria Villa",
+     "ha": 3.3,
+     "centro": [
+      14006.0,
+      26834.6
+     ]
+    },
+    {
+     "nombre": "Plaza parque del artista",
+     "ha": 0.3,
+     "centro": [
+      10714.9,
+      18030.4
+     ]
+    }
+   ]
+  },
+  "track": {
+   "n": 27,
+   "ha": 9.2,
+   "con_pieza": 9,
+   "ejemplos": [
+    {
+     "nombre": "Pista de Atletismo",
+     "ha": 0.2,
+     "centro": [
+      12986.9,
+      29885.9
+     ]
+    },
+    {
+     "nombre": "Pista atlética",
+     "ha": 0.1,
+     "centro": [
+      12490.2,
+      28408.1
+     ]
+    },
+    {
+     "nombre": "Patinódromo",
+     "ha": 0.2,
+     "centro": [
+      11908.4,
+      26525.3
+     ]
+    },
+    {
+     "nombre": "Pista atlética",
+     "ha": 0.2,
+     "centro": [
+      13474.9,
+      20737.3
+     ]
+    },
+    {
+     "nombre": "",
+     "ha": 1.5,
+     "centro": [
+      12077.6,
+      23221.1
+     ]
+    },
+    {
+     "nombre": "Pista de atletismo",
+     "ha": 0.2,
+     "centro": [
+      7494.2,
+      8212.5
+     ]
+    }
+   ]
+  },
+  "quarry": {
+   "n": 19,
+   "ha": 162.9,
+   "con_pieza": 1,
+   "ejemplos": [
+    {
+     "nombre": "Cantera",
+     "ha": 16.0,
+     "centro": [
+      14972.7,
+      37686.9
+     ]
+    },
+    {
+     "nombre": "Recuperación ambiental el Trapiche",
+     "ha": 1.6,
+     "centro": [
+      30783.5,
+      42859.2
+     ]
+    },
+    {
+     "nombre": "",
+     "ha": 20.9,
+     "centro": [
+      29403.2,
+      41714.4
+     ]
+    },
+    {
+     "nombre": "",
+     "ha": 1.2,
+     "centro": [
+      17831.5,
+      31848.5
+     ]
+    },
+    {
+     "nombre": "",
+     "ha": 10.0,
+     "centro": [
+      17552.3,
+      31957.1
+     ]
+    },
+    {
+     "nombre": "",
+     "ha": 20.8,
+     "centro": [
+      17323.3,
+      32972.1
+     ]
+    },
+    {
+     "nombre": "",
+     "ha": 15.4,
+     "centro": [
+      17263.4,
+      33130.6
+     ]
+    },
+    {
+     "nombre": "",
+     "ha": 5.8,
+     "centro": [
+      17152.5,
+      33563.9
+     ]
+    }
+   ]
+  },
+  "religious": {
+   "n": 17,
+   "ha": 15.3,
+   "con_pieza": 15,
+   "ejemplos": [
+    {
+     "nombre": "iglesia testigos de jehova",
+     "ha": 0.0,
+     "centro": [
+      18591.0,
+      23736.9
+     ]
+    },
+    {
+     "nombre": "Seminario Juan Pablo II",
+     "ha": 0.0,
+     "centro": [
+      11775.1,
+      26253.3
+     ]
+    }
+   ]
+  },
+  "cemetery": {
+   "n": 15,
+   "ha": 59.5,
+   "con_pieza": 1,
+   "ejemplos": [
+    {
+     "nombre": "Cementerio San Andres",
+     "ha": 0.9,
+     "centro": [
+      15801.2,
+      36551.2
+     ]
+    },
+    {
+     "nombre": "Cementerio Girardota",
+     "ha": 0.9,
+     "centro": [
+      27666.2,
+      40294.0
+     ]
+    },
+    {
+     "nombre": "Jardines de la Fe",
+     "ha": 9.3,
+     "centro": [
+      19725.9,
+      36979.4
+     ]
+    },
+    {
+     "nombre": "Cementerio de Belén",
+     "ha": 0.5,
+     "centro": [
+      11103.3,
+      24455.9
+     ]
+    },
+    {
+     "nombre": "Cementerio San Javier",
+     "ha": 0.4,
+     "centro": [
+      9392.7,
+      26395.6
+     ]
+    },
+    {
+     "nombre": "Cementerio San Javier",
+     "ha": 0.4,
+     "centro": [
+      9393.3,
+      26395.9
+     ]
+    },
+    {
+     "nombre": "Cementerio de San Pedro",
+     "ha": 2.7,
+     "centro": [
+      15344.8,
+      27721.5
+     ]
+    },
+    {
+     "nombre": "San Lorenzo",
+     "ha": 0.5,
+     "centro": [
+      14816.3,
+      25060.9
+     ]
+    }
+   ]
+  },
+  "kindergarten": {
+   "n": 14,
+   "ha": 1.6,
+   "con_pieza": 11,
+   "ejemplos": [
+    {
+     "nombre": "Buen Comienzo Popular",
+     "ha": 0.0,
+     "centro": [
+      16732.4,
+      31697.8
+     ]
+    },
+    {
+     "nombre": "UPA Chispistas de Amor",
+     "ha": 0.0,
+     "centro": [
+      13020.3,
+      30089.6
+     ]
+    },
+    {
+     "nombre": "UPA Bienestar Familiar Zafra",
+     "ha": 0.1,
+     "centro": [
+      10466.4,
+      23578.0
+     ]
+    }
+   ]
+  },
+  "stadium": {
+   "n": 13,
+   "ha": 19.2,
+   "con_pieza": 13,
+   "ejemplos": []
+  },
+  "clinic": {
+   "n": 12,
+   "ha": 6.4,
+   "con_pieza": 10,
+   "ejemplos": [
+    {
+     "nombre": "Centro Médico Narabema",
+     "ha": 0.0,
+     "centro": [
+      12054.1,
+      26318.0
+     ]
+    },
+    {
+     "nombre": "Centro de Fracturas La Orienta",
+     "ha": 0.1,
+     "centro": [
+      15206.7,
+      26238.7
+     ]
+    }
+   ]
+  },
+  "works": {
+   "n": 7,
+   "ha": 28.3,
+   "con_pieza": 6,
+   "ejemplos": [
+    {
+     "nombre": "",
+     "ha": 1.0,
+     "centro": [
+      7733.0,
+      15146.1
+     ]
+    }
+   ]
+  },
+  "military": {
+   "n": 6,
+   "ha": 31.0,
+   "con_pieza": 5,
+   "ejemplos": [
+    {
+     "nombre": "CACOM 5",
+     "ha": 3.4,
+     "centro": [
+      30731.4,
+      16620.1
+     ]
+    }
+   ]
+  }
+ },
+ "vida_primer_piso": {
+  "lugares": 43803,
+  "categorias_top": [
+   [
+    "restaurant",
+    4563
+   ],
+   [
+    "personal_or_beauty_service",
+    1812
+   ],
+   [
+    "fashion_and_apparel_store",
+    1801
+   ],
+   [
+    "historic_site",
+    1452
+   ],
+   [
+    "bar",
+    1447
+   ],
+   [
+    "hardware_home_and_garden_store",
+    1251
+   ],
+   [
+    "christian_place_of_worship",
+    1144
+   ],
+   [
+    "hotel",
+    1137
+   ],
+   [
+    "food_and_beverage_store",
+    1094
+   ],
+   [
+    "automotive_service",
+    1047
+   ],
+   [
+    "casual_eatery",
+    1031
+   ],
+   [
+    "dental_clinic",
+    933
+   ],
+   [
+    "professional_service",
+    817
+   ],
+   [
+    "real_estate_service",
+    730
+   ],
+   [
+    "wellness_service",
+    587
+   ],
+   [
+    "place_of_learning",
+    567
+   ],
+   [
+    "shopping",
+    566
+   ],
+   [
+    "lodging",
+    565
+   ],
+   [
+    "event_or_party_service",
+    519
+   ],
+   [
+    "animal_or_pet_service",
+    499
+   ],
+   [
+    "home_service",
+    490
+   ],
+   [
+    "pharmacy_and_drug_store",
+    483
+   ],
+   [
+    "gym",
+    482
+   ],
+   [
+    "corporate_or_business_office",
+    473
+   ],
+   [
+    "education",
+    464
+   ]
+  ],
+  "sectores_comerciales": 127,
+  "comerciales_sin_tiendas": 3,
+  "peores": [
+   {
+    "sector": "V63_118",
+    "barrio": "Berlin",
+    "comercios_datos": 35,
+    "fachadas_con_tienda": 34,
+    "edificios": 354,
+    "pct_tienda": 9.6
+   },
+   {
+    "sector": "V49_100",
+    "barrio": "Universidad Pontificia Bolivariana",
+    "comercios_datos": 26,
+    "fachadas_con_tienda": 1,
+    "edificios": 21,
+    "pct_tienda": 4.8
+   },
+   {
+    "sector": "V56_122",
+    "barrio": "Castilla",
+    "comercios_datos": 25,
+    "fachadas_con_tienda": 32,
+    "edificios": 448,
+    "pct_tienda": 7.1
+   }
+  ]
+ },
+ "edificios_sin_tipologia": {
+  "reales_sin_tipologia": 358158,
+  "edificios": 575100,
+  "pct": 62.3,
+  "barrios_top": [
+   [
+    "Santo Domingo Savio No. 1",
+    4143
+   ],
+   [
+    "Caldas",
+    4020
+   ],
+   [
+    "Piedras Blancas",
+    3924
+   ],
+   [
+    "La Cruz",
+    3567
+   ],
+   [
+    "La Estrella",
+    3552
+   ],
+   [
+    "Picacho",
+    3269
+   ],
+   [
+    "Las Granjas",
+    3167
+   ],
+   [
+    "San Juan",
+    3165
+   ],
+   [
+    "Carpinelo",
+    3136
+   ],
+   [
+    "Villatina",
+    3060
+   ],
+   [
+    "La Pradera",
+    2951
+   ],
+   [
+    "Castilla",
+    2908
+   ],
+   [
+    "Bellavista",
+    2881
+   ],
+   [
+    "Parte del la Asuncion y Guadalajara",
+    2852
+   ],
+   [
+    "Niquía",
+    2812
+   ],
+   [
+    "Copacabana · zona rural",
+    2785
+   ],
+   [
+    "La Esperanza",
+    2756
+   ],
+   [
+    "La Tablaza",
+    2585
+   ],
+   [
+    "Altos de Niquía",
+    2506
+   ],
+   [
+    "Loreto",
+    2377
+   ]
+  ]
+ }
+}
