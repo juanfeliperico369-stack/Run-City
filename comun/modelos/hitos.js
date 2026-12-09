@@ -403,9 +403,9 @@ export const HITOS = {
         m.caja(xc, yD + 0.75, zP, 6.5, 0.4, 3, azul);
         for (const dz of [-1.45, 1.45]) m.caja(xc, yD + 1.5, zP + dz, 6.5, 0.9, 0.1, azulOsc, 0.15);
         m.caja(x1, yD - 3.3, zP, 0.6, 8.1, 0.6, concretoOsc);   // la columna del descanso
-        /* la escalera: baja 8,4 m en 13 m hacia el centro de la estación, por fuera del tablero */
+        /* la escalera: baja 8,4 m en 13 m hacia el centro de la estación, por fuera del tablero (+0,16: la losa inclinada apoya en el andén, no se mete bajo el suelo) */
         const xe = x1 - sx * 0.2, zA = zP - sz * 1.5, zB = zA - sz * 13, ang = Math.atan2(yD + 0.6, 13);
-        m.en(xe, (yD + 0.6) / 2, (zA + zB) / 2, 0, -sz * ang, 0, 1, 1, 1, q => { q.caja(0, 0, 0, 2.6, 0.35, Math.hypot(13, yD + 0.6), azul); q.caja(0, 0.25, 0, 2.1, 0.12, Math.hypot(13, yD + 0.6) - 0.6, '#9fb7cc'); });
+        m.en(xe, (yD + 0.6) / 2 + 0.16, (zA + zB) / 2, 0, -sz * ang, 0, 1, 1, 1, q => { q.caja(0, 0, 0, 2.6, 0.35, Math.hypot(13, yD + 0.6), azul); q.caja(0, 0.25, 0, 2.1, 0.12, Math.hypot(13, yD + 0.6) - 0.6, '#9fb7cc'); });
       }
     }
     return m;

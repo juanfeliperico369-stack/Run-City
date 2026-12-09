@@ -5,7 +5,8 @@
    - el color de la tarde de Medellín: un poco más de saturación y de contraste, las sombras un poco frías y las luces cálidas;
    - una viñeta suave.
    Lo usan Run City y las ediciones 3D (ediciones/puente/valle3d.js), así las tres se ven de la misma familia. Con la calidad baja,
-   o sin WebGL 2, se dibuja directo, como antes. Sin opciones en Ajustes: es el estilo del juego, no un filtro que se escoge. */
+   o sin WebGL 2, se dibuja directo, como antes. Sin opciones en Ajustes: es el estilo del juego, no un filtro que se escoge. En un
+   teléfono que no da (el cuadro típico de más de 45 ms) se acomoda solo: suelta el antialias y, si no alcanza, se apaga (_medir). */
 import { THREE } from './motor.js';
 
 const FRAG = `
@@ -55,10 +56,29 @@ export class Acabado {
     const W = r.domElement.width, H = r.domElement.height;
     if (this.rt.width !== W || this.rt.height !== H) { this.rt.setSize(W, H); this.mat.uniforms.uTexel.value.set(1 / W, 1 / H); }
     const u = this.mat.uniforms; u.uNear.value = camara.near; u.uFar.value = camara.far; u.uTinta.value = tinta; u.uOrto.value = camara.isOrthographicCamera ? 1 : 0;
-    /* las cuentas del cuadro (render.info: llamadas de dibujo y triángulos, que leen el diagnóstico y las pruebas) suman la escena y
-       el pase: sin esto, three.js las reinicia en cada render() y quedaban en las del pase solo (una llamada) */
-    const prev = r.getRenderTarget(), info = r.info, auto = info.autoReset; info.autoReset = false; info.reset();
-    try { r.setRenderTarget(this.rt); r.render(escena, camara); r.setRenderTarget(prev); r.render(this.escena, this.cam); }
-    finally { info.autoReset = auto; }
+    /* las cuentas del cuadro (render.info: llamadas de dibujo y triángulos, que leen el diagnóstico y las pruebas): las de la escena,
+       como las cuenta three.js (reinicia después del pase de las sombras, que no entra), más la del pase. Sin esto, el render() del
+       pase las reiniciaba y quedaban en una llamada */
+    const prev = r.getRenderTarget(), info = r.info, auto = info.autoReset;
+    r.setRenderTarget(this.rt); r.render(escena, camara); r.setRenderTarget(prev);
+    info.autoReset = false;
+    try { r.render(this.escena, this.cam); } finally { info.autoReset = auto; }
+    this._medir();
+  }
+  /* (9‑dic, la flexibilidad y la R10 del plan: «nada se siente lento») el acabado se acomoda al teléfono. Si el cuadro típico (la
+     mediana de una ventana de 2 s) pasa de 45 ms, primero suelta el antialias y, si sigue lento, se apaga y se dibuja directo, como en
+     la calidad baja. No vuelve en la sesión (así no titila). La carga (los primeros 3 s) y las pausas largas (la pestaña oculta) no
+     cuentan. this.paso dice en qué va: 'completo', 'sin antialias' o 'directo' */
+  _medir() {
+    const t = performance.now();
+    if (this._t0 === undefined) { this._t0 = this._t = t; this._v = []; this.paso = 'completo'; return; }
+    const dt = t - this._t; this._t = t;
+    if (!this.activo || dt > 1000 || t - this._t0 < 3000) return;
+    const v = this._v; v.push(dt); let suma = 0; for (const x of v) suma += x;
+    if (suma < 2000 || v.length < 12) return;
+    v.sort((x, y) => x - y); const mediana = v[v.length >> 1]; v.length = 0;
+    if (mediana <= 45) return;
+    if (this.rt.samples > 0) { this.rt.samples = 0; this.rt.dispose(); this.paso = 'sin antialias'; }
+    else { this.activo = false; this.rt.dispose(); this.paso = 'directo'; }
   }
 }

@@ -111,6 +111,8 @@ Todas las PR abiertas de las demás IA (#130, #151 a #162) ya estaban unidas en 
   - EnCicla 3D: el valle tarda unos 5 s en salir;
   - El Metro 3D, en la vista oblicua.
   - La meta es 30 fps en Android 7. Si el acabado cuesta, se baja la resolución antes que quitarlo.
+  - Si aun así el cuadro típico pasa de 45 ms, el acabado se acomoda solo: primero suelta el antialias y después se dibuja
+    directo (`_medir` en `juego/src/acabado.js`; `RUN_CITY.estado().acabado` dice en qué va).
 - **El Metro 3D:** la altura del viaducto en la vista oblicua. Los rieles del original van dibujados a su altura con `VC.ob`, y el viaducto 3D debe calzar con ellos.
 - **Las piezas macizas:** hoy se hacen sólidas con `PISO_PIEZA` (su cubierta y su zócalo). Falta una propiedad `solida` en la pieza, con su caja de choque, para no mezclar el piso con la pared.
 

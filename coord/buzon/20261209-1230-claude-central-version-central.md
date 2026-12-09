@@ -4,7 +4,7 @@
 
 - **El relevo:** `docs/RELEVO-10DIC.md`. Trae lo hecho, los links, lo que falta para cada IA y su prompt.
 - **La skill nueva:** `run-city-estilo-e-interfaz`, en `.claude/skills/` y `.agents/skills/`. Cubre:
-  - el acabado híbrido, siempre encendido;
+  - el acabado híbrido, siempre encendido salvo en un teléfono que no da (ahí suelta el antialias y después se dibuja directo);
   - la cámara de cada juego;
   - cómo rediseñar la portada, los ajustes y el HUD;
   - los emblemáticos;
@@ -15,3 +15,5 @@
 - **No tocar sin leer:**
   - `ediciones/puente/` (las ediciones son el juego original entero);
   - `juego/src/acabado.js` (el estilo de los cuatro juegos).
+- **Antes de medir el presupuesto del Centro:** `render.info` cuenta la escena sin el pase de las sombras, más el del acabado,
+  como three.js. Las vías del valle llevan la cota de cada punto: mídelas con `alturasTramo` (`juego/src/calzadas.js`), no rectas.

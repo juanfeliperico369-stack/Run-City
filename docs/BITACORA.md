@@ -32,6 +32,18 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - EnCicla 3D en el Parque Explora: el viaducto ya no cruza canchas;
   - la estación nueva y los seis emblemáticos, con el acabado.
 
+**Lo que se arregló para unir (la CI en rojo):**
+- La escalera de la estación nueva se metía 14 cm bajo el suelo (`pruebas/valle-arte-f3.mjs`): sube 16 cm.
+- **Las cuentas del acabado:**
+  - sumaban el pase de las sombras, que three.js nunca cuenta, y el Centro daba 56 llamadas;
+  - ahora son las de la escena más la del pase, como antes del acabado, y dan unas 38.
+- **El acabado se acomoda al teléfono (la flexibilidad y la R10):** si la mediana del cuadro pasa de 45 ms, suelta el antialias y
+  después se dibuja directo. En SwiftShader a CPU 4× se apaga solo, y la racha de `navegador.mjs` ya no se queda sin reloj.
+- **`juego/pruebas/ruta1.mjs` medía la vía recta con su pendiente:**
+  - las vías del valle llevan la cota de cada punto desde el craqueo del 8‑dic;
+  - daba 531 «vías que tragan» que no tragaban;
+  - ahora mide la misma rasante que se dibuja (`alturasTramo`).
+
 **Qué falta:** el § 3 de `docs/RELEVO-10DIC.md`, por IA.
 
 ## 9-dic-2026 · Run City 0.34.0 «De barrio» · Claude central: las UVA, los colegios, el trabajo, las tiendas y los centros comerciales como son (tercer pedido del autor del 9‑dic)
