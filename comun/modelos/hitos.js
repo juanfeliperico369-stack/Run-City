@@ -1223,9 +1223,94 @@ export const HITOS = {
       }
     }
     return m;
+  },
+
+  /* ---- Los emblemáticos del centro y de las laderas (9‑dic, pedido del autor: «sigue también con las arquitecturas más
+     emblemáticas de la Ciudad»). Sin marcas ni letreros: la silueta es lo que se reconoce desde el aire y desde la calle ---- */
+  /* la plaza de las luces: un bosque de postes blancos de luz, de unos 24 m, en rejilla, cada uno con su luz arriba. Sin losa: la
+     plaza es el suelo del valle, que aquí baja unos 7 m, y cada poste arranca 8 m bajo la base para no quedar en el aire */
+  parque_luces(ancho = 64, fondo = 50) {
+    const m = new Malla(), poste = '#f1f3f5', luz = '#fff1c2', guadua = '#5f9b4c', paso = 6.2;
+    const nx = Math.max(2, Math.floor(ancho / paso)), nz = Math.max(2, Math.floor(fondo / paso));
+    for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
+      const x = (i - (nx - 1) / 2) * paso, z = (j - (nz - 1) / 2) * paso, h = 22 + ((i * 7 + j * 13) % 5) * 0.3;
+      m.cilindro(x, -8, z, 0.32, h + 8, 5, poste, 0.22, 0.2, false);
+      m.caja(x, h + 0.25, z, 0.7, 0.5, 0.7, luz, 0.9);
+    }
+    /* el bosquecito de guadua del costado norte */
+    for (let k = 0; k < 8; k++) m.cilindro((k - 3.5) * ancho / 8.5, -2, fondo / 2 + 2.4, 1.1, 9 + (k % 3), 5, guadua, 0, 0.45);
+    return m;
+  },
+  /* la biblioteca de la plaza de las luces: la pirámide invertida forrada de lámina oxidada (acero corten), con sus bandas, la
+     cubierta con claraboyas y el vestíbulo de vidrio abajo */
+  biblioteca_piramide(ancho = 40, fondo = 40) {
+    const m = new Malla(), corten = '#b85a2b', cortenOsc = '#7e3a1c', vidrio = '#8ec3d4', techo = '#5b5f63', H = 26, y0 = 4.4;
+    const s = Math.min(ancho, fondo), R2 = s / 2 * Math.SQRT2, R1 = R2 * 0.42, r = y => R1 + (R2 - R1) * y / H;
+    m.caja(0, y0 / 2, 0, s * 0.5, y0, s * 0.5, vidrio, 0.35);
+    m.en(0, 0, 0, Math.PI / 4, 0, 0, 1, 1, 1, q => {
+      q.cilindro(0, y0, 0, r(y0), H - y0, 4, corten, 0, R2);
+      for (const y of [9, 14, 19, 23.5]) q.cilindro(0, y, 0, r(y) + 0.14, 0.45, 4, cortenOsc, 0, r(y + 0.45) + 0.14, false);
+      q.cilindro(0, H, 0, R2 * 0.97, 0.6, 4, techo, 0, R2 * 0.95);
+    });
+    for (const [x, z] of [[-6, -6], [6, -6], [-6, 6], [6, 6]]) m.caja(x, H + 0.85, z, 5, 0.5, 5, '#cfe8f2', 0.55);
+    m.caja(0, 0.15, 0, s, 0.3, s, '#cfc8bb');   // la plazoleta de la biblioteca
+    return m;
+  },
+  /* el monumento de la plazoleta del centro administrativo: un remolino de concreto y bronce de unos 38 m que sube torciéndose
+     desde un espejo de agua, con sus figuras de bronce alrededor */
+  monumento_raza(ancho = 18, fondo = 18) {
+    const m = new Malla(), agua = '#3f8fb5', piedra = '#b9b2a4', bronce = '#8b6a3e', bronceClaro = '#b08a52';
+    m.caja(0, 0.4, 0, ancho, 0.8, fondo, piedra);
+    m.caja(0, 0.86, 0, ancho - 1.6, 0.12, fondo - 1.6, agua, 0.25);
+    for (let i = 0; i < 14; i++) {
+      const t = i / 13, a = t * Math.PI * 0.95, w = 3.6 - t * 1.7;
+      m.en(-ancho * 0.2 + Math.sin(a) * ancho * 0.26, 2.2 + t * 33, Math.cos(a) * fondo * 0.1, t * 1.9, 0, -0.35 + Math.sin(a) * 0.5, 1, 1, 1,
+        q => q.caja(0, 0, 0, w, 3.6, w * 0.8, i % 3 ? piedra : bronce));
+    }
+    for (let k = 0; k < 7; k++) { const a = k / 7 * Math.PI * 2; m.ico(Math.cos(a) * ancho * 0.24, 2.4, Math.sin(a) * fondo * 0.24, 1.25, k % 2 ? bronce : bronceClaro, 0, 1.5); }
+    return m;
+  },
+  /* el planetario del corredor norte: la gran cúpula blanca sobre su tambor y el edificio de acceso, vidriado hacia el parque */
+  planetario(ancho = 28, fondo = 58) {
+    const m = new Malla(), blanco = '#eef1f3', tambor = '#c7ccd2', anexo = '#e3ddd0', vidrio = '#93cbe0', gris = '#9aa3ab';
+    const R = Math.min(ancho * 0.5, fondo * 0.3) - 0.5, zc = fondo / 2 - R - 1, dA = Math.max(6, fondo - 2 * R - 2);
+    m.cilindro(0, 0, zc, R + 0.6, 7, 20, tambor);
+    m.domo(0, 7, zc, R, 20, 6, blanco);
+    m.cilindro(0, 6.6 + R, zc, 1.4, 1.6, 8, gris);
+    /* el edificio de acceso, bajo, con su franja de vidrio corrida al frente y a los lados, y la cubierta gris */
+    m.caja(0, 3, -fondo / 2 + dA / 2, ancho - 2, 6, dA, anexo);
+    m.caja(0, 6.25, -fondo / 2 + dA / 2, ancho - 1.2, 0.5, dA + 0.6, gris);
+    m.caja(0, 3.3, -fondo / 2 + 0.95, ancho - 4, 2.6, 0.2, vidrio, 0.5);
+    for (const sx of [-1, 1]) m.caja(sx * (ancho / 2 - 0.95), 3.3, -fondo / 2 + dA / 2, 0.2, 2.6, dA - 2, vidrio, 0.5);
+    return m;
+  },
+  /* la biblioteca de la ladera nororiental: tres rocas oscuras y angulosas al borde de la montaña, mirando al valle (el frente),
+     sobre su plataforma; arrancan 4 m bajo la base, metidas en la ladera, y las cruzan ranuras de luz */
+  biblioteca_espana(ancho = 46, fondo = 30) {
+    const m = new Malla(), roca = '#2c2f34', rocaClara = '#41454c', plataforma = '#9d978a', ranura = '#f3d79a';
+    m.caja(0, 0.5, fondo * 0.18, ancho, 1, fondo * 0.64, plataforma);
+    for (const [x, z, w, h, d, ry, rz] of [[-ancho * 0.31, -fondo * 0.05, ancho * 0.3, 17, fondo * 0.62, 0.18, 0.07], [0, -fondo * 0.12, ancho * 0.34, 20, fondo * 0.7, -0.12, -0.06], [ancho * 0.31, -fondo * 0.02, ancho * 0.28, 15, fondo * 0.58, 0.1, 0.05]]) {
+      m.en(x, -4, z, ry, -0.08, rz, 1, 1, 1, q => {
+        q.caja(0, h / 2, 0, w, h, d, roca);
+        q.caja(0, h + 0.3, 0, w * 0.92, 0.6, d * 0.9, rocaClara);
+        for (const y of [h * 0.38, h * 0.64]) q.caja(0, y, -d / 2 - 0.06, w * 0.7, 0.5, 0.12, ranura, 0.7);
+      });
+    }
+    return m;
+  },
+  /* el gran teatro del centro: el volumen de ladrillo, la sala con su cubierta en rampa que sube hasta la torre del escenario
+     (atrás) y el vestíbulo vidriado con su marquesina al frente */
+  teatro_metropolitano(ancho = 60, fondo = 80) {
+    const m = new Malla(), ladrillo = '#a4532f', ladrilloOsc = '#82401f', concreto = '#c9c2b4', vidrio = '#8fc4d8';
+    const dT = fondo * 0.26, zT = fondo / 2 - dT / 2, L = fondo * 0.6, zc = zT - dT / 2 - L / 2;
+    m.caja(0, 7, 3, ancho, 14, fondo - 6, ladrillo);
+    for (const y of [4.6, 9.4]) m.caja(0, y, -fondo / 2 + 5.94, ancho - 2, 0.5, 0.12, ladrilloOsc);
+    m.en(0, 14, zc, Math.PI, 0, 0, 1, 1, 1, q => q.cuna(0, L / 2, ancho * 0.86, L, 9, ladrilloOsc));
+    m.caja(0, 16.5, zT, ancho * 0.6, 33, dT, ladrillo);
+    m.caja(0, 33.3, zT, ancho * 0.62, 0.6, dT + 0.4, ladrilloOsc);
+    m.caja(0, 3.4, -fondo / 2 + 3, ancho * 0.7, 6.8, 5.6, vidrio, 0.4);
+    m.caja(0, 7.1, -fondo / 2 + 2.8, ancho * 0.8, 0.6, 6.2, concreto);
+    m.caja(0, 0.25, -fondo / 2 + 0.6, ancho * 0.8, 0.5, 1.2, concreto);
+    return m;
   }
 };
-
-
-
-

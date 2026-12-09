@@ -176,7 +176,11 @@ const AEROPUERTO = { pista: '#3a3e43', rodaje: '#474b50', plataforma: '#8b8f93' 
 /* (8‑dic, V‑5 y V‑6 de la revisión visual del #152) las piezas que se pisan: a cuántos metros sobre su base queda su piso (la cancha
    del estadio, la plazoleta del campus, la losa del skatepark, la terraza y el deck de los miradores; los de comun/modelos). Hasta
    SUBE_PIEZA m por debajo de él se sube, como un escalón; más abajo, su zócalo es una pared */
-const PISO_PIEZA = { estadio_abierto: 0.2, campus_universidad: 0.6, skatepark_4sur: 1.85, mirador_cerro: 0.7, mirador_valle: 1.83, mirador_sur: 1.83 }, SUBE_PIEZA = 1.2;
+const PISO_PIEZA = { estadio_abierto: 0.2, campus_universidad: 0.6, skatepark_4sur: 1.85, mirador_cerro: 0.7, mirador_valle: 1.83, mirador_sur: 1.83,
+  /* (9‑dic) los emblemáticos macizos: su piso es la cubierta, así su zócalo es la pared que los hace sólidos (no se atraviesan) */
+  biblioteca_piramide: 26.6, biblioteca_espana: 13 }, SUBE_PIEZA = 1.2;
+/* (9‑dic) las piezas abiertas, que no se ocultan cuando tapan al jugador: entre los postes de la plaza de las luces se camina */
+const PIEZA_ABIERTA = new Set(['parque_luces']);
 /* (8‑dic, § 3.2 y el plano primero) el andén va 15 cm por encima de la calzada, con su bordillo: nada pintado en el suelo (antes era
    una cinta 3 cm por debajo del asfalto). Junto a un cruce de tres o más vías baja en una rampa de 1,2 m, donde cae la cebra, y junto
    a una vía sin andén alto (una peatonal, un puente) baja en el mismo nodo; si no, sigue de un tramo al siguiente. Lo tienen las
@@ -1463,7 +1467,7 @@ export class MundoOrbe {
       };
       for (const o of especiales) {
         const pv = this.piezasValle?.objetos[o.id];
-        if (pv && HITOS[pv.modelo]) { ponerModelo(pv.modelo, pv.centro, pv.frente, pv.ancho, pv.fondo, o.base_m, o.altura_m, o.id); continue; }
+        if (pv && HITOS[pv.modelo]) { ponerModelo(pv.modelo, pv.centro, pv.frente, pv.ancho, pv.fondo, o.base_m, pv.fijo ? 0 : o.altura_m, o.id); continue; }
         const hp = o.huella, cx = hp.reduce((s2, p) => s2 + p[0], 0) / hp.length, cz = hp.reduce((s2, p) => s2 + p[1], 0) / hp.length;
         /* el frente del hito (hacia dónde mira su entrada) define el giro; ancho y fondo salen de la huella */
         const F = { sur: [0, -1], norte: [0, 1], este: [1, 0], oeste: [-1, 0] }[o.frente || 'sur'], P = [F[1], -F[0]];
@@ -1491,7 +1495,7 @@ export class MundoOrbe {
            Parque Berrío lo tapaba y abría el círculo de antes): su huella y su alto, con el zócalo */
         /* la que se pisa (la cancha, la terraza), solo su zócalo, bajo el piso: parada en ella, no se oculta */
         const yTapa = PISO_PIEZA[p.modelo] !== undefined ? base + PISO_PIEZA[p.modelo] - 0.6 : base + Hm, yPie = base - (p.zocalo_m || 0);
-        if (this.denso && Hm > 0 && yTapa > yPie + 0.3) { const l = Math.hypot(F[0], F[1]) || 1, f = [F[0] / l, F[1] / l], e = [f[1], -f[0]];
+        if (this.denso && Hm > 0 && yTapa > yPie + 0.3 && !PIEZA_ABIERTA.has(p.modelo)) { const l = Math.hypot(F[0], F[1]) || 1, f = [F[0] / l, F[1] / l], e = [f[1], -f[0]];
           this._tapaDe(p.id, [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => [c[0] + e[0] * u * p.ancho / 2 + f[0] * v * p.fondo / 2, c[1] + e[1] * u * p.ancho / 2 + f[1] * v * p.fondo / 2]), yPie, yTapa); }
         /* (7‑dic) el zócalo: el estadio, los campus y los skateparks de la fidelidad se apoyan en lo más alto de su huella (el estadio
            es bajo y la ladera lo tapaba) y por el lado bajo los sostiene una base de piedra, que baja zocalo_m metros bajo la pieza */
