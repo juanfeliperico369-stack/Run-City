@@ -2,6 +2,89 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 9-dic-2026 (noche, después) · Run City 0.35.1 «El valle que vio el autor» · Claude central: § 2.1 a § 2.4 del relevo del sábado
+**Qué cambió** (todo en `juego/src/mundo.js`):
+- **Las ciclorrutas, las vías y los senderos ya no se ven cortados** (§ 2.1, el autor: «nuevamente las ciclorrutas están cortadas»).
+  - **La causa:** el relieve, una malla de triángulos cada 10 m, se asomaba entre los puntos de las cintas, que iban rectas.
+  - **El arreglo:**
+    - `_aNivel` sube cada cinta a nivel 0 lo que haga falta para ir 3 cm sobre el relieve. Mira el eje, la media cinta y los bordes de lo que se dibuja, con la dirección del tramo que llega, la del que sale y la de en medio.
+    - `enLaMalla` le pone un vértice en cada arista de la malla.
+    - Los cruces (`_hNodo`), las cebras, las calzadas y los andenes siguen la misma cinta.
+    - Se pisa la misma cinta que se dibuja.
+  - **Tres reglas** (10‑dic, de madrugada). Las puso la CI: en Orbe, el piloto de la racha se quedó sin llegar al lote. Sin estas reglas pasaba esto:
+    - el túnel de la Conexión Aburrá‑Oriente (nivel ‑1) subía 51 m, una ciclovía de Orbe 65 m y una carretera 29 m;
+    - en los cruces quedaban escalones de más de 0,7 m, que el jugador no sube.
+
+    Las reglas:
+    - solo suben las cintas de nivel 0: los túneles, los deprimidos y los puentes quedan como vienen;
+    - nunca suben más de `ALZA_MAX` (1,5 m). Donde el relieve pasa más que eso por encima del eje, la vía va en un corte que el relieve no tiene, y queda como venía;
+    - lo que sube entra y sale en rampa (`RAMPA_ALZA`, 0,12 m por m);
+    - cada punta llega a la altura de su cruce. `_alzaNodo` es una sola para todas las cintas que llegan y para el disco del cruce, y en los nodos de un túnel o de un puente no sube.
+  - **Cuánto tapa el relieve** (un sector de cada siete del valle):
+
+    | | Antes | Ahora |
+    |---|---|---|
+    | Vías | 16,0 % | 1,34 % |
+    | Senderos | 18,8 % | 0,77 % |
+    | Ciclovías | 26,0 % | 3,55 % |
+
+    Lo que queda tapado está donde el relieve pasa más de 1,5 m por encima de la vía: un corte o un túnel que los datos no marcan. Ese arreglo es de la topografía (§ 3.1), con el relieve tallado bajo la vía.
+  - **La muestra:** ninguna cinta sube más de 1,5 m, y en los tramos de 15 m o más no pasa de 0,128 m por m; los 43 tramos más cortos van rectos entre sus cruces. Los 117 túneles, deprimidos y puentes quedan intactos, y ninguno de los 3681 cruces tiene escalón. En Orbe, los cruces tampoco.
+- **Las estaciones de una edición mandan sobre las canchas** (§ 2.2).
+  - `sumarEstorbos(lista)` suma los estorbos de fuera a los de las canchas, y los sectores que ya llegaron acomodan las suyas otra vez.
+  - EnCicla 3D le pasa sus 133 estaciones.
+  - La cancha auxiliar del Cincuentenario se corre y se achica, y la estación de Parque Explora queda afuera.
+- **La cancha ya no se hunde** (§ 2.3, en parte). Su piso y sus líneas se arman en celdas de 4 m o menos. Con el mundo curvo, el cuadrilátero grande se hundía y se veía beige por la mitad.
+- **Los cerramientos** (§ 2.4, el autor: «hay vallas alrededor, hay puertas, con zonas de seguridad…»). `_cerramiento` cierra los colegios, las universidades y los hospitales, los cementerios y las unidades deportivas (por su nombre, con `DEPORTIVA`):
+  - **La reja:** varillas sobre un muro bajo; en el cementerio, un muro entero con su corona. Lleva un poste cada 3 m o menos y va detrás del andén: el lote suele llegar al eje de la calle y la reja se corre hacia adentro.
+  - **Dónde se abre:** donde entra una vía o un sendero. No pisa edificios ni el borde del sector.
+  - **El portón:** hacia la vía más ancha, entre dos pilares, con su hoja corrida por dentro y la caseta de la portería.
+  - **Según el lugar:** la talanquera en la universidad y el hospital, y la señal de zona escolar en el colegio.
+  - **La física:** es una pared (`rejBaranda`, de su alto), salvo en el portón.
+  - **Los portones:** se guardan en `s.portones`.
+  - **El peso:** unos 15 triángulos por metro, sin las caras que no se ven. Antes de quitarlas eran 29.
+  - **Los lotes recortados:** si no tienen vía cerca, se abren a su vecino; ningún lote entero queda cerrado sin entrada.
+- **Sobre el tablero de un puente se sigue en el puente** (10‑dic, en `superficie`). La CI de este PR se puso roja: en Orbe, el piloto de la racha se quedaba quieto en el puente del Eje Editorial sin llegar al lote. Pasaba también en `main`, según dónde empezara la racha. Lo vería igual una persona: una pared invisible a mitad del puente.
+  - **No era el tráfico:** en Orbe va apagado.
+  - **La causa:**
+    - el puente empieza tendido sobre la orilla, porque allí el tablero de los datos queda bajo el relieve;
+    - la cinta tendida termina en una punta redonda de 13 m de radio, que sigue 13 cm por encima del tablero sobre el río;
+    - ahí el punto dejaba de contar como puente, y la regla del agua del jugador frenaba en seco (a pie, ponía a nadar).
+
+    Solo frenaba hacia el oeste, porque la regla mira el punto al que se va.
+  - **El arreglo:** si en planta hay un tablero bajo los pies y lo que se pisa no va más de `PUENTE_TAPADO` (1 m) por encima de él, es puente.
+  - **En Orbe, todos los puentes, punto a punto, cada metro:** de 104 831 puntos de tablero sobre el agua, 722 no contaban como puente, hasta 0,87 m por debajo de lo que se pisaba. Ahora cuentan todos.
+  - **En el navegador, en bici, hacia el oeste por la misma línea del piloto:**
+    - antes, quieta en (1212,8; 1164,7) a 0,02 m/s, como en la CI;
+    - ahora, cruza a 6,2 m/s.
+
+    A pie, antes se ponía a nadar sobre el puente, a 25 m de altura.
+
+**Qué se probó:**
+- **Pruebas nuevas:**
+  - `juego/pruebas/puente-sobre-agua.mjs`: de juguete. Cruza hacia el oeste sin frenar, y abajo, en el río, nadie se sube al puente. Con el código de antes falla;
+  - `juego/pruebas/ciclorrutas-continuas.mjs`: de juguete, y en el valle (un sector de cada siete con sus vecinos);
+  - `juego/pruebas/cerramientos.mjs`: 938 de 1 068 lotes cerrados (547 colegios, 217 universidades y hospitales, 46 cementerios y 128 unidades deportivas), 154 km de reja y cada lote con su portón;
+  - el § 4 de `canchas-estorbos.mjs`.
+- `node juego/pruebas/todo.mjs --sin-navegador`: en verde.
+- **Capturas de día a 412 × 860, en EnCicla 3D:**
+  - la ciclorruta continua en Berrío y las calles de ladera en Manrique;
+  - la cancha del Cincuentenario entera, con la estación afuera;
+  - los portones del Colegio San Ignacio, de la Institución Educativa San Juan Bosco y de la Universidad de Antioquia;
+  - el muro del Cementerio de San Pedro, que desde la calle tapan los edificios.
+
+**Qué falta:**
+- **§ 2.3:** la malla de rombos con su puerta, las graderías y las tres capturas.
+- **§ 2.4:**
+  - el horario de las puertas y el vigilante;
+  - los reductores;
+  - las unidades residenciales, la industria y los parqueaderos;
+  - los datos `barrier` y `gate` de OSM.
+- **§ 2.5:** los controles.
+- **§ 2.6:** El Metro 3D.
+- **La pregunta D‑12** (`docs/PREGUNTAS-PENDIENTES.md`): si en EnCicla 3D la bici choca con las rejas.
+- **El tablero del relevo del sábado** quedó al día en `docs/RELEVO-SABADO-12DIC.md`, § 2.0.
+
 ## 9-dic-2026 (noche) · Claude central: EnCicla 3D en su repositorio y el relevo del sábado
 **Qué cambió:**
 - **EnCicla 3D se hizo de nuevo, en BicicletasUno** (PR #22), como pidió el autor: el juego original entero, byte a byte, y solo cambia el mapa jugable, que ahora es el valle de este repositorio en 3D.

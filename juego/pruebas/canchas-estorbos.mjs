@@ -71,3 +71,19 @@ const sector = id => { const s = decodificar(JSON.parse(fs.readFileSync(CIUDAD +
   assert.ok(n > 900 && iguales / n > 0.98 && quitadas <= 12, `de ${n} canchas, ${iguales} quedan como las trae la tubería y ${quitadas} no se ponen`);
   console.log(`✓ las canchas no pisan el viaducto ni las estaciones: la que roza se corre y se achica dentro de su terraza, la que queda debajo no se pone; junto a la estación Universidad ya ninguna pisa el viaducto y el Estadio Cincuentenario queda como es; en el valle, ${iguales} de ${n} canchas quedan iguales y ${quitadas} no se ponen`);
 }
+
+/* 4. (9‑dic, noche; el autor: «la estación sigue en la cancha») las estaciones que dibuja una edición (EnCicla 3D) mandan sobre las
+   canchas: la de Parque Explora quedaba encima de la cancha auxiliar del Cincuentenario. Se suman con sumarEstorbos */
+{
+  W.datos = new Map(); const antes = W._estorbosCancha.length;
+  const est = { c: [14630, 28296.06], frente: [1, 0], largo: 14, ancho: 5.6 };   // la estación de EnCicla en Parque Explora, con su holgura
+  assert.equal(W.sumarEstorbos([est, null, { c: [0, 0], largo: 0, ancho: 1 }]), 1, 'se suma la estación; lo que no es un estorbo se ignora');
+  assert.equal(W._estorbosCancha.length, antes + 1);
+  const s = sector('V58_113'), E = [caja(est.c, est.frente, est.largo / 2, est.ancho / 2)];
+  const pisan = s.hitos.filter(h => h.tipo === 'cancha' && h.centro && conEstorbo(h, E));
+  assert.ok(pisan.length >= 1, `en los datos, ${pisan.length} cancha(s) pisan la estación de Parque Explora`);
+  for (const h of pisan) { const a = acomodarCancha(h, s._estorbos); assert.ok(!a || !conEstorbo(a, E), `la cancha de ${h.clase} en ${h.centro.map(Math.round)} ya no pisa la estación`); }
+  const otra = s.hitos.filter(h => h.tipo === 'cancha' && h.centro && !conEstorbo(h, E) && !conEstorbo(h, s._estorbos));
+  for (const h of otra) assert.equal(acomodarCancha(h, s._estorbos), h, 'las demás canchas del sector quedan como son');
+  console.log(`✓ la estación de EnCicla en Parque Explora manda sobre la cancha: ${pisan.length} cancha(s) que la pisaban se corren o se achican, y las otras ${otra.length} del sector quedan iguales`);
+}
