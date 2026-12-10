@@ -44,9 +44,25 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - **Los portones:** se guardan en `s.portones`.
   - **El peso:** unos 15 triángulos por metro, sin las caras que no se ven. Antes de quitarlas eran 29.
   - **Los lotes recortados:** si no tienen vía cerca, se abren a su vecino; ningún lote entero queda cerrado sin entrada.
+- **Sobre el tablero de un puente se sigue en el puente** (10‑dic, en `superficie`). La CI de este PR se puso roja: en Orbe, el piloto de la racha se quedaba quieto en el puente del Eje Editorial sin llegar al lote. Pasaba también en `main`, según dónde empezara la racha. Lo vería igual una persona: una pared invisible a mitad del puente.
+  - **No era el tráfico:** en Orbe va apagado.
+  - **La causa:**
+    - el puente empieza tendido sobre la orilla, porque allí el tablero de los datos queda bajo el relieve;
+    - la cinta tendida termina en una punta redonda de 13 m de radio, que sigue 13 cm por encima del tablero sobre el río;
+    - ahí el punto dejaba de contar como puente, y la regla del agua del jugador frenaba en seco (a pie, ponía a nadar).
+
+    Solo frenaba hacia el oeste, porque la regla mira el punto al que se va.
+  - **El arreglo:** si en planta hay un tablero bajo los pies y lo que se pisa no va más de `PUENTE_TAPADO` (1 m) por encima de él, es puente.
+  - **En Orbe, todos los puentes, punto a punto, cada metro:** de 104 831 puntos de tablero sobre el agua, 722 no contaban como puente, hasta 0,87 m por debajo de lo que se pisaba. Ahora cuentan todos.
+  - **En el navegador, en bici, hacia el oeste por la misma línea del piloto:**
+    - antes, quieta en (1212,8; 1164,7) a 0,02 m/s, como en la CI;
+    - ahora, cruza a 6,2 m/s.
+
+    A pie, antes se ponía a nadar sobre el puente, a 25 m de altura.
 
 **Qué se probó:**
 - **Pruebas nuevas:**
+  - `juego/pruebas/puente-sobre-agua.mjs`: de juguete. Cruza hacia el oeste sin frenar, y abajo, en el río, nadie se sube al puente. Con el código de antes falla;
   - `juego/pruebas/ciclorrutas-continuas.mjs`: de juguete, y en el valle (un sector de cada siete con sus vecinos);
   - `juego/pruebas/cerramientos.mjs`: 938 de 1 068 lotes cerrados (547 colegios, 217 universidades y hospitales, 46 cementerios y 128 unidades deportivas), 154 km de reja y cada lote con su portón;
   - el § 4 de `canchas-estorbos.mjs`.

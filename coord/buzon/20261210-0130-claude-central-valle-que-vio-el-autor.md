@@ -18,9 +18,15 @@
   - es una pared para la física, salvo en el portón.
 
   Funciones: `_cerramiento`; los portones quedan en `s.portones`. Prueba: `juego/pruebas/cerramientos.mjs`.
+- **Sobre el tablero se sigue en el puente** (10‑dic).
+  - Antes, en Orbe, la punta de la cinta tendida del puente del Eje Editorial lo tapaba 13 cm sobre el río. La regla del agua frenaba en seco, y el piloto de la racha se quedaba quieto (también en `main`).
+  - Ahora `superficie` da `puente` si hay tablero bajo los pies a `PUENTE_TAPADO` (1 m) o menos de lo que se pisa.
+  - En Orbe quedan 0 de los 722 puntos que fallaban.
+  - Prueba: `juego/pruebas/puente-sobre-agua.mjs`.
 
 **Si tocan `juego/src/mundo.js`:**
 - **Las cintas a nivel:** pasen por `_aNivel` (la que se dibuja y la que se pisa) y no dibujen sobre `alturasTramo` directamente.
 - **Los lotes nuevos para cerrar:** se suman en `_decorado`, en el bucle de los verdes.
+- **Lo que no es agua:** se pregunta con `superficie(x, z, y).puente`, no por la altura. Una cinta puede tapar el tablero.
 
 **Pregunta abierta:** la D‑12 (`docs/PREGUNTAS-PENDIENTES.md`): ¿en EnCicla 3D la bici choca con las rejas?

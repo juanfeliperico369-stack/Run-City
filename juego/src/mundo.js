@@ -328,7 +328,7 @@ export const enLaMalla = (q, paso = 10) => {
 };
 /* (10‑dic) las cintas a nivel suben sobre el relieve (_aNivel) con tope y en rampa, y los cruces suben lo mismo para todas:
    ALZA_MAX en metros, RAMPA_ALZA en metros por metro, RADIO_CRUCE el del disco que mira el relieve de un cruce */
-export const ALZA_MAX = 1.5, RAMPA_ALZA = 0.12, RADIO_CRUCE = 4;
+export const ALZA_MAX = 1.5, RAMPA_ALZA = 0.12, RADIO_CRUCE = 4, PUENTE_TAPADO = 1;
 /* (9‑dic, noche) las unidades deportivas también se cierran (vienen como parque o zona verde, por su nombre) */
 export const DEPORTIVA = /unidad deportiva|zona deportiva|parque deportivo|polideportivo|complejo deportivo|coliseo|estadio|villa deportiva/i;
 const verdesDe = s => { if (!s._verdes) { s._verdes = []; for (const h of s.hitos || []) if (h.tipo === 'verde' && h.poligono && h.poligono.length > 2) { let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity; for (const p of h.poligono) { x0 = Math.min(x0, p[0]); z0 = Math.min(z0, p[1]); x1 = Math.max(x1, p[0]); z1 = Math.max(z1, p[1]); } s._verdes.push({ h, pol: h.poligono, caja: [x0, z0, x1, z1], V: VERDE[h.clase] || VERDE.zona_verde }); } } return s._verdes; };
@@ -593,7 +593,13 @@ export class MundoOrbe {
     if (lp) for (let k = 0; k < lp.length; k++) {
       const p = lp[k], { d, t } = distSeg([x, zs], p.a, p.b); if (d > p.r) continue;
       const hd = p.ha + (p.hb - p.ha) * t + 0.12;
-      if (hd > h && y >= hd - 1.8) { h = hd; puente = true; }
+      if (y < hd - 1.8) continue;
+      if (hd > h) { h = hd; puente = true; }
+      /* (10‑dic) sobre el tablero, aunque algo a 1 m o menos por encima lo tape, se sigue en el puente. La punta redonda de una cinta
+         que se acuesta en la orilla o llega al estribo se mete hasta 0,87 m por encima del tablero (722 puntos sobre el agua en
+         Orbe). Ahí el agua de abajo frenaba en seco y, a pie, ponía a nadar. Así se quedaba el piloto de la racha al cruzar hacia el
+         oeste el puente del Eje Editorial: la punta, de 13 m, va 13 cm por encima del tablero */
+      else if (h - hd <= PUENTE_TAPADO) puente = true;
     }
     /* el piso de las piezas (8‑dic, V‑5): se pisa desde arriba o subiendo hasta SUBE_PIEZA m; cuenta como un puente (no es agua) */
     const lz = this.rejPiezas.get(celda);
