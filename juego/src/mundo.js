@@ -309,6 +309,28 @@ export function acomodarCancha(h, cerca) {
 const canchasDe = s => { if (!s._canchas) { s._canchas = []; for (const h0 of s.hitos || []) { const h = h0.tipo === 'cancha' && h0.centro ? acomodarCancha(h0, s._estorbos) : h0; if (!h) continue; if (h.tipo === 'cancha' && h.centro) s._canchas.push({ h, c: h.centro, u: [Math.cos(h.rumbo), Math.sin(h.rumbo)], L: h.largo / 2 + 1.5, W: h.ancho / 2 + 1.5 }); else if (h.tipo === 'juegos' && h.posicion) s._canchas.push({ h, c: h.posicion, u: [Math.cos(h.rumbo || 0), Math.sin(h.rumbo || 0)], L: 6.5, W: 3.5 }); else if (h.tipo === 'uva' && h.centro && h.radio) s._canchas.push({ h, c: h.centro, u: [1, 0], L: h.radio + 1, W: h.radio + 1 }); } } return s._canchas; };   /* (9‑dic) y la plaza de cada UVA (destinos.py) */
 const canchaEn = (s, x, zs) => { for (const k of canchasDe(s)) { const dx = x - k.c[0], dz = zs - k.c[1], a = dx * k.u[0] + dz * k.u[1], b = -dx * k.u[1] + dz * k.u[0]; if (Math.abs(a) <= k.L && Math.abs(b) <= k.W) return k; } return null; };
 /* los verdes de un sector con su caja (para buscarlos rápido) */
+/* (9‑dic, noche) una polilínea [x, y, z] con un vértice más donde cruza una arista de la malla del relieve (las líneas x y z cada
+   `paso` m y las diagonales x + z, como arma sus triángulos _alturaEn): entre dos vértices el relieve va recto bajo el eje de la cinta
+   y no se asoma por en medio. Los cruces a menos de 0,3 m de un vértice no se ponen */
+export const enLaMalla = (q, paso = 10) => {
+  const out = [q[0]];
+  for (let i = 1; i < q.length; i++) {
+    const a = q[i - 1], b = q[i], L = Math.hypot(b[0] - a[0], b[2] - a[2]), ts = [];
+    if (L > 0.6) for (const [fa, fb] of [[a[0], b[0]], [a[2], b[2]], [a[0] + a[2], b[0] + b[2]]]) {
+      if (Math.abs(fb - fa) < 1e-9) continue; const lo = Math.min(fa, fb), hi = Math.max(fa, fb);
+      for (let k = Math.ceil(lo / paso) * paso; k < hi; k += paso) { const t = (k - fa) / (fb - fa); if (t * L > 0.3 && (1 - t) * L > 0.3) ts.push(t); }
+    }
+    ts.sort((x, y) => x - y); let u = 0;
+    for (const t of ts) if ((t - u) * L > 0.3) { out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]); u = t; }
+    out.push(b);
+  }
+  return out;
+};
+/* (10‑dic) las cintas a nivel suben sobre el relieve (_aNivel) con tope y en rampa, y los cruces suben lo mismo para todas:
+   ALZA_MAX en metros, RAMPA_ALZA en metros por metro, RADIO_CRUCE el del disco que mira el relieve de un cruce */
+export const ALZA_MAX = 1.5, RAMPA_ALZA = 0.12, RADIO_CRUCE = 4, PUENTE_TAPADO = 1;
+/* (9‑dic, noche) las unidades deportivas también se cierran (vienen como parque o zona verde, por su nombre) */
+export const DEPORTIVA = /unidad deportiva|zona deportiva|parque deportivo|polideportivo|complejo deportivo|coliseo|estadio|villa deportiva/i;
 const verdesDe = s => { if (!s._verdes) { s._verdes = []; for (const h of s.hitos || []) if (h.tipo === 'verde' && h.poligono && h.poligono.length > 2) { let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity; for (const p of h.poligono) { x0 = Math.min(x0, p[0]); z0 = Math.min(z0, p[1]); x1 = Math.max(x1, p[0]); z1 = Math.max(z1, p[1]); } s._verdes.push({ h, pol: h.poligono, caja: [x0, z0, x1, z1], V: VERDE[h.clase] || VERDE.zona_verde }); } } return s._verdes; };
 const verdeEn = (s, x, zs) => { for (const v of verdesDe(s)) if (x >= v.caja[0] && x <= v.caja[2] && zs >= v.caja[1] && zs <= v.caja[3] && dentroXZ(x, zs, v.pol)) return v; return null; };
 /* (9‑dic) la plaza de una UVA (destinos.py: su centro, su radio de hasta 16 m y si lleva tanque). Las de EPM se hicieron sobre los
@@ -514,6 +536,17 @@ export class MundoOrbe {
     }
     return E;
   }
+  /* (9‑dic, noche; el autor: «la estación sigue en la cancha») los estorbos que trae una edición: EnCicla 3D dibuja sus propias
+     estaciones, que no están en las piezas del valle, y la de Parque Explora quedaba encima de la cancha auxiliar del Cincuentenario.
+     Se suman a los de las canchas (antes de armar los sectores; los que ya llegaron vuelven a acomodar las suyas). Cada uno es
+     { c: [x, zs], frente: [fx, fz], largo, ancho } en metros, con la holgura incluida. Devuelve cuántos se sumaron */
+  sumarEstorbos(lista) {
+    if (!this._estorbosCancha) return 0;
+    let n = 0;
+    for (const e of lista || []) { if (!e || !Array.isArray(e.c) || !(e.largo > 0) || !(e.ancho > 0)) continue; this._estorbosCancha.push(cajaO(e.c, e.frente || [1, 0], e.largo / 2, e.ancho / 2)); n++; }
+    if (n) for (const s of this.datos.values()) { s._estorbos = this._estorbosCerca(s); s._canchas = null; }
+    return n;
+  }
   /* los estorbos de las canchas que tocan un sector (con 160 m de vecindad: la cancha más grande y su corrida) */
   _estorbosCerca(s) {
     const T = s.tamano_m || this.idx?.tamano || 250, cx = s.origen[0] + T / 2, cz = s.origen[1] + T / 2, R = T * 0.71 + 160;
@@ -560,7 +593,13 @@ export class MundoOrbe {
     if (lp) for (let k = 0; k < lp.length; k++) {
       const p = lp[k], { d, t } = distSeg([x, zs], p.a, p.b); if (d > p.r) continue;
       const hd = p.ha + (p.hb - p.ha) * t + 0.12;
-      if (hd > h && y >= hd - 1.8) { h = hd; puente = true; }
+      if (y < hd - 1.8) continue;
+      if (hd > h) { h = hd; puente = true; }
+      /* (10‑dic) sobre el tablero, aunque algo a 1 m o menos por encima lo tape, se sigue en el puente. La punta redonda de una cinta
+         que se acuesta en la orilla o llega al estribo se mete hasta 0,87 m por encima del tablero (722 puntos sobre el agua en
+         Orbe). Ahí el agua de abajo frenaba en seco y, a pie, ponía a nadar. Así se quedaba el piloto de la racha al cruzar hacia el
+         oeste el puente del Eje Editorial: la punta, de 13 m, va 13 cm por encima del tablero */
+      else if (h - hd <= PUENTE_TAPADO) puente = true;
     }
     /* el piso de las piezas (8‑dic, V‑5): se pisa desde arriba o subiendo hasta SUBE_PIEZA m; cuenta como un puente (no es agua) */
     const lz = this.rejPiezas.get(celda);
@@ -914,7 +953,7 @@ export class MundoOrbe {
        volando, no cuenta, ni para quien va muy por debajo */
     for (const b of this._cerca(this.rejBaranda, px, pz, r + 1)) {
       const q = distSeg([px, pz], b.a, b.b); if (q.d >= r + 0.06) continue;
-      const hb = b.ha + (b.hb - b.ha) * q.t; if (y > hb + 0.85 || y < hb - 2.5) continue;
+      const hb = b.ha + (b.hb - b.ha) * q.t; if (y > hb + (b.alto || 0.85) || y < hb - 2.5) continue;   /* (9‑dic, noche) la reja de un cerramiento, de su alto */
       const qx = b.a[0] + (b.b[0] - b.a[0]) * q.t, qz = b.a[1] + (b.b[1] - b.a[1]) * q.t;
       let nx = px - qx, nz = pz - qz, l = Math.hypot(nx, nz);
       if (l < 1e-4) { nx = b.n[0]; nz = b.n[1]; l = 1; }
@@ -972,9 +1011,10 @@ export class MundoOrbe {
     for (const t of s.tramos) {
       if (t.red !== 'vial' || AEROPUERTO[t.tipo] || t.nivel || t.puntos.length < 2) continue;
       const n0 = this.nodos.get(t.desde); if (!n0) continue;
-      const p3t = alturasTramo(t, n0.altura_m), sube = conAndenAlto(t) ? ANDEN_ALTO : 0;
+      /* (9‑dic, noche) sobre la misma cinta que se dibuja y se pisa: la de los datos o, donde el relieve sube, la que va encima */
+      const p30 = alturasTramo(t, n0.altura_m), viva = this._aNivel(t, p30, s), p3t = viva ? viva.q : p30, sube = conAndenAlto(t) ? ANDEN_ALTO : 0;
       if (sube) andenes += this._anden(mm, t, p3t, R);
-      const b = bordesDeVia(t.puntos, p3t, t.ancho_m / 2, alt, (x, zs, y) => enOtraPisable(G, x, zs, y, t));
+      const b = bordesDeVia(viva ? p3t.map(p => [p[0], p[2]]) : t.puntos, p3t, t.ancho_m / 2, alt, (x, zs, y) => enOtraPisable(G, x, zs, y, t));
       /* el muro: concreto, de la cinta de la vía al relieve (un poco enterrado) */
       for (const w of b.muros) for (let i = 1; i < w.puntos.length; i++) {
         const a = w.puntos[i - 1], c = w.puntos[i];
@@ -1160,7 +1200,7 @@ export class MundoOrbe {
     this._promesas = this._promesas || {};
     this.pendientes.add(id);
     const url=this.idx.porId.get(id)?.url; if (!url) {this.pendientes.delete(id);return Promise.reject(Error('Sector desconocido: '+id));}
-    return (this._promesas[id] = fetch(this.base + url).then(r => {if(!r.ok)throw Error('Sector '+id+': '+r.status);return r.json();}).then(s => {s=decodificar(s);if(s.id!==id||!Array.isArray(s.nodos)||!Array.isArray(s.tramos))throw Error('Sector inválido: '+id); if(this._estorbosCancha)s._estorbos=this._estorbosCerca(s); const sem=this.semaforosExtra?.get(id); if(sem)for(const n of s.nodos)if(sem.has(n.id))n.cruce='semaforo'; {const viejo=this.datos.get(id);if(viejo)this._indexar(viejo,false);} this.datos.set(id,s); this._indexar(s, true); this.revisionDatos++; for(const n of s.nodos)this.nodos.set(n.id,n); this._reintentos.delete(id);return s;}).finally(()=>{this.pendientes.delete(id);delete this._promesas[id];}));
+    return (this._promesas[id] = fetch(this.base + url).then(r => {if(!r.ok)throw Error('Sector '+id+': '+r.status);return r.json();}).then(s => {s=decodificar(s);if(s.id!==id||!Array.isArray(s.nodos)||!Array.isArray(s.tramos))throw Error('Sector inválido: '+id); if(this._estorbosCancha)s._estorbos=this._estorbosCerca(s); const sem=this.semaforosExtra?.get(id); if(sem)for(const n of s.nodos)if(sem.has(n.id))n.cruce='semaforo'; {const viejo=this.datos.get(id);if(viejo)this._indexar(viejo,false);} this.datos.set(id,s); this._indexar(s, true); this.revisionDatos++; for(const n of s.nodos)this.nodos.set(n.id,n); for(const t of s.tramos)if(t.nivel){(this._nodosFijos||(this._nodosFijos=new Set())).add(t.desde);this._nodosFijos.add(t.hasta);} this._reintentos.delete(id);return s;}).finally(()=>{this.pendientes.delete(id);delete this._promesas[id];}));
   }
   _liberar(id) {
     const g = this.sectores.get(id); if (!g) return;
@@ -1383,21 +1423,23 @@ export class MundoOrbe {
           this._marcasAeropuerto(lineas, t, densa(p3, 10), s);
         } else if (t.red === 'vial') {
           /* un puente que en los datos va por debajo del relieve se dibuja y se pisa tendido sobre el suelo (_tendida) */
-          const asfalto = mezclar(rgb('#4f555c'), rgb(zona.via[0]), 0.18), td = t.nivel >= 1 ? this._tendida(t, p3, s) : null, pv = td ? td.q : p3;
+          /* (9‑dic, noche) a nivel, la cinta va sobre el relieve (_aNivel); un puente hundido, tendido (_tendida) */
+          const asfalto = mezclar(rgb('#4f555c'), rgb(zona.via[0]), 0.18), td = t.nivel >= 1 ? this._tendida(t, p3, s) : this._aNivel(t, p3, s), pv = td ? td.q : p3;
           if (t.nivel >= 1) decks.push({ t, p3 });
           cinta(out, pv, t.ancho_m, zona.via[1], 0.07);
-          /* (8‑dic) con el andén alto: el medio ancho de la calzada (rc) y dónde va cada segmento a lo largo del tramo (sa, sb) */
-          const alto = conAndenAlto(t); let sAc = 0;
-          for (let i = 1; i < t.puntos.length; i++) {
-            const A = t.puntos[i - 1], Bv = t.puntos[i], rv = t.ancho_m / 2 + 0.5, l = Math.hypot(Bv[0] - A[0], Bv[1] - A[1]), e = { a: A, b: Bv, r: rv, rs: t.ancho_m / 2, ha: t.nivel ? null : p3[i - 1][1] + 0.1, hb: p3[i][1] + 0.1 };
+          /* (8‑dic) con el andén alto: el medio ancho de la calzada (rc) y dónde va cada segmento a lo largo del tramo (sa, sb).
+             A nivel y sobre el relieve se pisa la cinta densa, la misma que se dibuja (sus segmentos siguen el mismo trazo) */
+          const alto = conAndenAlto(t), viva = td && !(t.nivel >= 1), P2 = viva ? pv.map(p => [p[0], p[2]]) : t.puntos, H3 = viva ? pv : p3; let sAc = 0;
+          for (let i = 1; i < P2.length; i++) {
+            const A = P2[i - 1], Bv = P2[i], rv = t.ancho_m / 2 + 0.5, l = Math.hypot(Bv[0] - A[0], Bv[1] - A[1]), e = { a: A, b: Bv, r: rv, rs: t.ancho_m / 2, ha: t.nivel ? null : H3[i - 1][1] + 0.1, hb: H3[i][1] + 0.1 };
             if (alto) Object.assign(e, { tramo: t, rc: t.calzada_m / 2, sa: sAc, sb: sAc + l }); sAc += l;
             this._agregar(this.rejVia, e, Math.min(A[0], Bv[0]) - rv, Math.min(A[1], Bv[1]) - rv, Math.max(A[0], Bv[0]) + rv, Math.max(A[1], Bv[1]) + rv);
           }
-          if (td) this._pisable(td, t.ancho_m / 2 + 0.5, t.ancho_m / 2, 0.1);
+          if (td && !viva) this._pisable(td, t.ancho_m / 2 + 0.5, t.ancho_m / 2, 0.1);
           cinta(out, pv, t.calzada_m, asfalto, 0.1);
           this._marcasVia(out, lineas, t, pv, R, fueraDe(t));
         } else {
-          const td = t.nivel >= 1 ? this._tendida(t, p3, s) : null, pv = td ? td.q : p3;
+          const td = t.nivel >= 1 ? this._tendida(t, p3, s) : this._aNivel(t, p3, s), pv = td ? td.q : p3;
           if (t.nivel >= 1) decks.push({ t, p3 });
           cinta(out, pv, t.ancho_m + 0.5, '#f7f3e9', 0.11); cinta(out, pv, t.ancho_m, '#e76f51', 0.125);
           for (let i = 1; i < t.puntos.length; i++) { const A = t.puntos[i - 1], Bv = t.puntos[i], rv = t.ancho_m / 2 + 0.6; this._agregar(this.rejVia, { a: A, b: Bv, r: rv, rs: t.ancho_m / 2 + 0.25, ha: t.nivel ? null : p3[i - 1][1] + 0.125, hb: p3[i][1] + 0.125 }, Math.min(A[0], Bv[0]) - rv, Math.min(A[1], Bv[1]) - rv, Math.max(A[0], Bv[0]) + rv, Math.max(A[1], Bv[1]) + rv); }
@@ -1409,8 +1451,8 @@ export class MundoOrbe {
       /* los cruces: un disco de asfalto que tapa las uniones, cebras y la línea de pare del semáforo */
       for (const n of s.nodos) {
         const viales = this._tramosDeNodo(n.id).filter(t => t.red === 'vial');
-        if (viales.length >= 3 && !viales.some(t => AEROPUERTO[t.tipo])) disco(out, n.posicion[0], n.altura_m + 0.112, n.posicion[1], Math.max(...viales.map(t => t.calzada_m)) / 2 + 0.6, mezclar(rgb('#4f555c'), rgb(zonaDe(...n.posicion).via[0]), 0.18), 14);
-        if (n.cruce === 'cebra' || n.cruce === 'semaforo') this._cebras(lineas, n, viales);
+        if (viales.length >= 3 && !viales.some(t => AEROPUERTO[t.tipo])) { const rd = Math.max(...viales.map(t => t.calzada_m)) / 2 + 0.6; disco(out, n.posicion[0], this._hNodo(s, n, rd) + 0.112, n.posicion[1], rd, mezclar(rgb('#4f555c'), rgb(zonaDe(...n.posicion).via[0]), 0.18), 14); }
+        if (n.cruce === 'cebra' || n.cruce === 'semaforo') this._cebras(lineas, n, viales, s);
         if (n.cruce === 'semaforo') this.semaforos.push({ n, sector: id });
       }
       /* las vías y sus líneas (cebras, carriles) van en una sola malla: el mismo material y una llamada de dibujo menos por
@@ -1698,12 +1740,16 @@ export class MundoOrbe {
       if (L > 460) for (const sx of [-1, 1]) cinta(out, densa([enS(q, 400), enS(q, 450)], 10), 9, '#f2f0ea', 0.125, sx * 7.5);
     }
   }
-  _cebras(out, n, viales) {
+  _cebras(out, n, viales, s) {
     for (const t of viales) {
       const fin = t.hasta === n.id, pts = fin ? [...t.puntos].reverse() : t.puntos, a = pts[0], b = pts[1], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 6) continue;
       const dx = (b[0] - a[0]) / l, dz = (b[1] - a[1]) / l, nx = -dz, nz = dx, d0 = Math.max(...viales.map(v => v.calzada_m)) / 2 + 1.2;
-      for (let k = -3; k <= 3; k++) { const cx = a[0] + dx * (d0 + 1.2) + nx * k * (t.calzada_m / 7), cz = a[1] + dz * (d0 + 1.2) + nz * k * (t.calzada_m / 7); cinta(out, [[cx - dx * 1.2, n.altura_m, cz - dz * 1.2], [cx + dx * 1.2, n.altura_m, cz + dz * 1.2]], t.calzada_m / 14, '#f4f1e6', 0.12); }
-      if (n.cruce === 'semaforo') cinta(out, [[a[0] + dx * (d0 + 3) - nx * t.calzada_m / 2, n.altura_m, a[1] + dz * (d0 + 3) - nz * t.calzada_m / 2], [a[0] + dx * (d0 + 3), n.altura_m, a[1] + dz * (d0 + 3)]], 0.4, '#f4f1e6', 0.12);
+      /* (9‑dic, noche) a la altura de la cinta del tramo, que a nivel puede ir sobre el relieve (_aNivel): antes, a la del nodo */
+      const n0 = this.nodos.get(t.desde), p3 = n0 && s ? alturasTramo(t, n0.altura_m) : null, viva = p3 && !(t.nivel >= 1) ? this._aNivel(t, p3, s) : null, perfil = viva ? viva.q : p3;
+      const L = perfil ? largo(perfil) : 0, hEn = d => perfil ? Math.max(n.altura_m, enS(perfil, fin ? L - d : d)[1]) : n.altura_m;
+      const h0 = hEn(d0), h1 = hEn(d0 + 2.4), hp = hEn(d0 + 3);
+      for (let k = -3; k <= 3; k++) { const cx = a[0] + dx * (d0 + 1.2) + nx * k * (t.calzada_m / 7), cz = a[1] + dz * (d0 + 1.2) + nz * k * (t.calzada_m / 7); cinta(out, [[cx - dx * 1.2, h0, cz - dz * 1.2], [cx + dx * 1.2, h1, cz + dz * 1.2]], t.calzada_m / 14, '#f4f1e6', 0.12); }
+      if (n.cruce === 'semaforo') cinta(out, [[a[0] + dx * (d0 + 3) - nx * t.calzada_m / 2, hp, a[1] + dz * (d0 + 3) - nz * t.calzada_m / 2], [a[0] + dx * (d0 + 3), hp, a[1] + dz * (d0 + 3)]], 0.4, '#f4f1e6', 0.12);
     }
   }
   /* los puentes (3‑dic, pedido del autor: «las calles se dibujan mal, cruzándose con otras cosas»): el tablero sigue el trazado
@@ -1789,6 +1835,162 @@ export class MundoOrbe {
     }
     return alguno ? { q, sube } : null;
   }
+  /* (9‑dic, noche; el autor: «las ciclorrutas están cortadas») la cinta de una vía o una ciclovía a nivel (nivel 0: nunca un túnel,
+     un deprimido ni un puente), sobre el relieve. Las cintas van rectas entre sus puntos y el relieve, con un vértice cada 10 m, sube
+     entre ellos: en el valle tapaba el 28 % del largo de las ciclovías y el 17 % del de las vías (en el eje o en un borde), y se veían
+     cortadas en serrucho. Cada 4 m (y en cada arista de la malla) se mira el relieve en el eje, a media cinta y en los dos bordes de
+     lo que se dibuja (el andén, el borde crema de la ciclovía), y la cinta sube lo que haga falta para ir 3 cm por encima del más
+     alto, con tres reglas (10‑dic: sin ellas, el túnel de la Conexión Aburrá‑Oriente subía 51 m, una carretera de Orbe 29 m, y en
+     los cruces quedaban escalones de más de 0,7 m que el jugador no sube, y el piloto de la racha se atascaba):
+     - nunca más de ALZA_MAX: donde el relieve pasa por encima más que eso, la vía va en un corte (sus muros los pone _bordes);
+     - lo que sube entra y sale en rampa, de RAMPA_ALZA por metro como mucho;
+     - cada punta llega a la altura de su cruce (_alzaNodo), la misma para todas las cintas que se encuentran ahí.
+     Devuelve { q, sube } o null si no sube en ninguna parte. Se guarda en el tramo, salvo si alguna muestra cayó en un sector que
+     todavía no ha llegado */
+  _aNivel(t, p3, s) {
+    if (t._aNivel !== undefined) return t._aNivel;
+    if (t.nivel) return (t._aNivel = null);
+    const vial = t.red === 'vial', borde = vial ? t.ancho_m / 2 : t.ancho_m / 2 + 0.25, dyMin = vial ? 0.07 : 0.11;
+    const q = enLaMalla(densa(p3, 4), s.relieve && s.tamano_m ? s.tamano_m / (s.relieve.nx - 1) : 10), n = q.length, L = new Array(n), S = [0];
+    let falta = false;
+    const alt = (x, z) => { const id = this.idSector(x, z); if (id && this.datos.has(id)) return this.altura(x, z); falta = true; return this._suelo(s, x, z); };
+    for (let i = 1; i < n; i++) S.push(S[i - 1] + Math.hypot(q[i][0] - q[i - 1][0], q[i][2] - q[i - 1][2]));
+    for (let i = 0; i < n; i++) {
+      /* de lado, con la dirección del tramo que llega, la del que sale y la de en medio: en una curva cerrada de ladera, el borde de la
+         cinta de cada lado barre otra parte del relieve */
+      const p = q[i]; let T = alt(p[0], p[2]);
+      for (const [a, b] of [[q[Math.max(0, i - 1)], q[Math.min(n - 1, i + 1)]], [q[Math.max(0, i - 1)], p], [p, q[Math.min(n - 1, i + 1)]]]) {
+        const dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz); if (l < 1e-6) continue; const nx = -dz / l, nz = dx / l;
+        for (const o of [-borde, borde, -borde / 2, borde / 2]) T = Math.max(T, alt(p[0] + nx * o, p[2] + nz * o));
+      }
+      L[i] = Math.min(ALZA_MAX, Math.max(0, T - dyMin + 0.03 - p[1]));
+    }
+    /* en rampa: lo que sube se extiende a los lados, sin pasar de RAMPA_ALZA por metro */
+    for (let i = 1; i < n; i++) L[i] = Math.max(L[i], L[i - 1] - RAMPA_ALZA * (S[i] - S[i - 1]));
+    for (let i = n - 2; i >= 0; i--) L[i] = Math.max(L[i], L[i + 1] - RAMPA_ALZA * (S[i + 1] - S[i]));
+    /* las puntas, a la altura de su cruce, y desde ahí en rampa (si el tramo es tan corto que no cabe, recto de una a la otra) */
+    const na = this.nodos?.get(t.desde), nb = this.nodos?.get(t.hasta), St = S[n - 1];
+    const A = na ? this._alzaNodo(s, na) : null, B = nb ? this._alzaNodo(s, nb) : null;
+    if ((na && na._alza === undefined) || (nb && nb._alza === undefined)) falta = true;
+    if (A !== null || B !== null) for (let i = 0; i < n; i++) {
+      let lo = 0, hi = Infinity;
+      if (A !== null) { lo = Math.max(lo, A - RAMPA_ALZA * S[i]); hi = Math.min(hi, A + RAMPA_ALZA * S[i]); }
+      if (B !== null) { lo = Math.max(lo, B - RAMPA_ALZA * (St - S[i])); hi = Math.min(hi, B + RAMPA_ALZA * (St - S[i])); }
+      L[i] = lo <= hi ? Math.min(hi, Math.max(lo, L[i])) : (A ?? B) + ((B ?? A) - (A ?? B)) * (St ? S[i] / St : 0);
+    }
+    const sube = L.map(v => v > 0.005); let alguno = false;
+    for (let i = 0; i < n; i++) if (sube[i]) { q[i] = [q[i][0], q[i][1] + L[i], q[i][2]]; alguno = true; }
+    const r = alguno ? { q, sube } : null;
+    if (!falta) t._aNivel = r;
+    return r;
+  }
+  /* (10‑dic) cuánto sube un cruce a nivel sobre la altura de sus datos: lo que pida el relieve en un disco de RADIO_CRUCE m (el centro
+     y ocho rumbos, a medio radio y al radio), con el tope de las cintas. Es la misma para todas las cintas que llegan, que terminan a
+     esa altura, y para el disco del cruce (_hNodo). Donde llega un túnel, un deprimido o un puente, no sube. Se guarda en el nodo,
+     salvo si alguna muestra cayó en un sector que todavía no ha llegado */
+  _alzaNodo(s, n) {
+    if (n._alza !== undefined) return n._alza;
+    if (this._nodosFijos?.has(n.id)) return (n._alza = 0);
+    let falta = false;
+    const alt = (x, z) => { const id = this.idSector(x, z); if (id && this.datos.has(id)) return this.altura(x, z); falta = true; return this._suelo(s, x, z); };
+    const [x, z] = n.posicion; let T = alt(x, z);
+    for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; for (const r of [RADIO_CRUCE / 2, RADIO_CRUCE]) T = Math.max(T, alt(x + Math.cos(a) * r, z + Math.sin(a) * r)); }
+    const v = Math.min(ALZA_MAX, Math.max(0, T - 0.07 + 0.03 - n.altura_m));
+    if (!falta) n._alza = v;
+    return v;
+  }
+  /* (9‑dic, noche; el autor: «colegios, universidades, zonas deportivas y demás no son del todo abiertos: hay vallas alrededor,
+     puertas, zonas de seguridad y el perímetro en el que operan») el cerramiento de un lote (verde.py: el campus de un colegio o de
+     una universidad, o un cementerio), como en Medellín: la reja de varillas pintada sobre su muro bajo (el cementerio, un muro
+     entero con su corona), con un poste cada 3 m o menos, detrás del andén; el portón donde el lote da a la vía más ancha que pase
+     cerca, entre dos pilares, con su hoja corrida por dentro; adentro, la caseta de la portería; en la universidad (o el hospital),
+     la talanquera; en el colegio, la señal de zona escolar mirando a la calle. La reja se abre donde entra una vía o una ciclovía,
+     donde hay agua o una pieza y donde está la fachada de un edificio (ahí el cerramiento es el edificio). Es una pared para la
+     física (rejBaranda, de su alto), salvo en el portón. Devuelve la malla (o null si el lote no tiene por dónde cerrarse) */
+  _cerramiento(s, v, libreDeVias, junto) {
+    const pol = v.pol, h = v.h, cem = h.clase === 'cementerio', dep = !cem && h.clase !== 'campus', mm = new Malla();
+    const PINTURA = [['#2f6f4f', '#e6e1d4'], ['#2b5d8a', '#e6e1d4'], ['#eeece4', '#b8b1a3'], ['#4d545b', '#d8d2c4'], ['#7a2e2e', '#e6e1d4']];
+    const [cReja, cMuro] = cem ? ['#5b6168', '#d9d3c3'] : dep ? ['#2f6f4f', '#d8d2c4'] : PINTURA[hash(h.id) % PINTURA.length], alto = cem ? 2.6 : 2.4, muroH = cem ? 2.6 : 0.5;
+    /* la universidad (o el hospital) lleva talanquera; el colegio, la señal de zona escolar. Por el nombre y, si no lo dice, por el
+       tamaño del lote */
+    const nom = h.nombre || '', U = !dep && /universi|polit[eé]cnic|tecnol[oó]gic|hospital|cl[ií]nica|\bsena\b|eafit|esumer/i.test(nom) || (!/colegio|escuela|liceo|educativ|jard[ií]n/i.test(nom) && (h.area_m2 || 0) > 20000);
+    /* el perímetro, un punto cada 3 m o menos, y hacia adentro (por el sentido del polígono) */
+    const pts = [];
+    for (let i = 0; i < pol.length; i++) { const a = pol[i], b = pol[(i + 1) % pol.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 0.05) continue; const n = Math.max(1, Math.ceil(l / 3)); for (let k = 0; k < n; k++) pts.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); }
+    const N = pts.length; if (N < 6) return null;
+    let area = 0; for (let i = 0; i < N; i++) { const a = pts[i], b = pts[(i + 1) % N]; area += a[0] * b[1] - b[0] * a[1]; }
+    const nAd = pts.map((_, i) => { const a = pts[(i - 1 + N) % N], b = pts[(i + 1) % N], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1; return area > 0 ? [-dz / l, dx / l] : [dz / l, -dx / l]; });
+    /* los lotes vienen recortados por sector (verde.py): su lado sobre el borde del sector no es un lindero y no lleva reja */
+    const T = s.tamano_m || this.idx.tamano, o = s.origen, lado = ([x, z]) => (Math.abs(x - o[0]) < 0.3 ? 1 : 0) | (Math.abs(x - o[0] - T) < 0.3 ? 2 : 0) | (Math.abs(z - o[1]) < 0.3 ? 4 : 0) | (Math.abs(z - o[1] - T) < 0.3 ? 8 : 0);
+    const enBorde = pts.map(lado), corte = (i, j) => (enBorde[i] & enBorde[j]) !== 0;
+    /* el lote suele llegar hasta el eje de la calle (así lo trazan los mapas): la reja se corre hacia adentro hasta detrás del andén.
+       Donde una vía entra al lote, la reja no alcanza a salir de ella y ahí queda la abertura */
+    for (let i = 0; i < N; i++) {
+      if (enBorde[i]) continue; const n = nAd[i]; let q = pts[i], corrido = 0;
+      for (let it = 0; it < 4; it++) { let m = 0;
+        for (const e of this._cerca(this.rejVia, q[0], q[1], 18)) { if (e.ha == null) continue; const { d, t } = distSeg(q, e.a, e.b); if (d >= e.rs + 0.65) continue;
+          const fx = e.a[0] + (e.b[0] - e.a[0]) * t, fz = e.a[1] + (e.b[1] - e.a[1]) * t; m = Math.max(m, (fx - q[0]) * n[0] + (fz - q[1]) * n[1] + e.rs + 0.65); }
+        m = Math.min(m, 14 - corrido); if (m <= 0.01) break; q = [q[0] + n[0] * m, q[1] + n[1] * m]; corrido += m; }
+      pts[i] = q;
+    }
+    const viaCerca = (x, z) => { for (const e of this._cerca(this.rejVia, x, z, 4)) if (distSeg([x, z], e.a, e.b).d < e.rs + 0.6) return true; return false; };
+    const libre = pts.map(([x, z]) => libreDeVias(x, z, 0.6) && !viaCerca(x, z) && !junto(x, z, 0.4) && !this.agua(x, z) && !this.enPieza(x, z));
+    const alt = (x, z) => this._suelo(s, x, z), S = ([x, z], dy = 0) => [x, alt(x, z) + dy, Zs(z)], Y = pts.map(([x, z]) => alt(x, z));
+    /* el portón: el punto libre (con sus dos vecinos libres, donde van los pilares) más cerca del borde de una vía, mejor si es ancha */
+    /* la abertura de un portón en g: a lo largo de la reja, 2 m a cada lado (3 m en la universidad), hasta donde haya dónde poner el
+       pilar; sirve si entre los pilares quedan 2,5 m o más */
+    const abre = U ? 3 : 2, hasta = (g, paso) => { let k = g, d = 0; for (let c = 0; c < N / 2 && d < abre; c++) { const q = (k + paso + N) % N; if (!libre[q] || enBorde[q]) break; d += Math.hypot(pts[q][0] - pts[k][0], pts[q][1] - pts[k][1]); k = q; } return k; };
+    const cabe = i => { const a = hasta(i, -1), b = hasta(i, 1); return a === i || b === i ? 0 : Math.hypot(pts[b][0] - pts[a][0], pts[b][1] - pts[a][1]); };
+    let g = -1, mejor = Infinity; const recortado = enBorde.some(Boolean);
+    for (let i = 0; i < N; i++) { if (!libre[i] || enBorde[i]) continue; const w = cabe(i); if (w < 2.5) continue; const [x, z] = pts[i], angosto = w < 2 * abre - 0.1 ? 15 : 0;   // mejor donde cabe entero
+      if (g < 0 && !recortado) g = i;   // si ninguna vía pasa cerca, el primero que sirva: ningún lote entero queda cerrado sin entrada (el recortado se abre a su vecino)
+      for (const e of this._cerca(this.rejVia, x, z, 30)) { if (e.ha == null) continue; const d = distSeg([x, z], e.a, e.b).d - e.rs; if (d > 30) continue; const k = d - Math.min(e.rs, 12) * 0.6 + angosto; if (k < mejor) { mejor = k; g = i; } } }
+    if (g < 0) return null;   // sin un tramo donde quepa el portón, el lote se deja abierto: nunca cerrado sin entrada
+    const ia = hasta(g, -1), ib = hasta(g, 1), abierto = i => (i - ia + N) % N < (ib - ia + N) % N;
+    const va = pts.map((_, i) => { const j = (i + 1) % N; if (!libre[i] || !libre[j] || abierto(i) || corte(i, j) || Math.abs(Y[i] - Y[j]) > 2.5) return false;   // un barranco: ahí no se cierra
+      const mx = (pts[i][0] + pts[j][0]) / 2, mz = (pts[i][1] + pts[j][1]) / 2; return libreDeVias(mx, mz, 0.4) && !viaCerca(mx, mz) && !junto(mx, mz, 0.2); });   // y por la mitad, que no muerda una esquina
+    /* una caja sin las caras que no se ven: nunca la de abajo; la de arriba, en lo largo y no en lo delgado; las puntas, en lo vertical
+       y en el muro (la reja es larga: así pesa la mitad) */
+    const prisma = (q, x, y, z, w, a, d, col, puntas, tapa) => { const ex = w / 2, ey = a / 2, ez = d / 2, p = [[x - ex, y - ey, z - ez], [x + ex, y - ey, z - ez], [x + ex, y + ey, z - ez], [x - ex, y + ey, z - ez], [x - ex, y - ey, z + ez], [x + ex, y - ey, z + ez], [x + ex, y + ey, z + ez], [x - ex, y + ey, z + ez]];
+      q.quad(p[0], p[4], p[7], p[3], col); q.quad(p[5], p[1], p[2], p[6], col); if (puntas) { q.quad(p[4], p[5], p[6], p[7], col); q.quad(p[1], p[0], p[3], p[2], col); } if (tapa) q.quad(p[3], p[7], p[6], p[2], col); };
+    const tramo = (p0, p1, dy, t, a, col, puntas = false) => { const dx = p1[0] - p0[0], dz = p1[2] - p0[2], d = p1[1] - p0[1], l = Math.hypot(dx, dz); if (l < 0.05) return; mm.en(p0[0] + dx / 2, p0[1] + dy + d / 2, p0[2] + dz / 2, Math.atan2(dx, dz), Math.atan2(-d, l), 0, 1, 1, 1, q => prisma(q, 0, 0, 0, t, a, Math.hypot(l, d), col, puntas, true)); };
+    const poste = (x, y, z, w, a, col) => prisma(mm, x, y + a / 2, z, w, a, w, col, true, false);
+    let metros = 0;
+    for (let i = 0; i < N; i++) {
+      if (!va[i]) continue; const j = (i + 1) % N, A = [pts[i][0], Y[i], Zs(pts[i][1])], B = [pts[j][0], Y[j], Zs(pts[j][1])];
+      tramo(A, B, muroH / 2 - 0.15, 0.22, muroH + 0.3, cMuro, true);   // el muro (un poco enterrado)
+      if (cem) tramo(A, B, muroH + 0.04, 0.3, 0.08, '#eeeae0');   // la corona del muro del cementerio
+      else {
+        poste(A[0], A[1], A[2], 0.09, alto, cReja); if (!va[j]) poste(B[0], B[1], B[2], 0.09, alto, cReja);   // los postes
+        tramo(A, B, alto - 0.04, 0.05, 0.06, cReja); tramo(A, B, muroH + 0.12, 0.05, 0.05, cReja);   // los pasamanos
+        for (const f of [1 / 3, 2 / 3]) poste(A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f + muroH, A[2] + (B[2] - A[2]) * f, 0.035, alto - muroH, cReja);   // las varillas
+      }
+      const a = pts[i], b = pts[j], n = nAd[i];
+      this._agregar(this.rejBaranda, { a, b, ha: Y[i], hb: Y[j], n: [-n[0], -n[1]], alto }, Math.min(a[0], b[0]) - 1, Math.min(a[1], b[1]) - 1, Math.max(a[0], b[0]) + 1, Math.max(a[1], b[1]) + 1);
+      metros += Math.hypot(b[0] - a[0], b[1] - a[1]);
+    }
+    if (metros < 5) return null;
+    this.stats.cerramientos_m = (this.stats.cerramientos_m || 0) + metros;
+    /* el portón, entre los dos pilares (donde termina la reja a cada lado): la hoja corrida por dentro detrás de uno, la caseta de la
+       portería adentro junto al otro, y la talanquera o la señal */
+    {
+      const PA = pts[ia], PB = pts[ib], n = nAd[g], w = Math.hypot(PB[0] - PA[0], PB[1] - PA[1]) || 1, t = [(PB[0] - PA[0]) / w, (PB[1] - PA[1]) / w], ry = Math.atan2(t[0], -t[1]);
+      const en = (P, u, k) => [P[0] + t[0] * u + n[0] * k, P[1] + t[1] * u + n[1] * k];
+      s.portones.push({ c: pts[g], adentro: n, ancho: w, lote: h.id, nombre: nom, clase: cem ? 'cementerio' : dep ? 'deportiva' : U ? 'universidad' : 'colegio' });   // para la gente que entra y las pruebas
+      for (const P of [PA, PB]) mm.en(P[0], alt(P[0], P[1]), Zs(P[1]), ry, 0, 0, 1, 1, 1, q => { prisma(q, 0, 1.45, 0, 0.5, 2.9, 0.5, cMuro, true, true); prisma(q, 0, 2.95, 0, 0.6, 0.1, 0.6, '#eeeae0', true, true); });
+      { const L = w * 0.85, q0 = S(en(PB, 0.3, 0.35)), q1 = S(en(PB, 0.3 + L, 0.35)), nb = Math.max(2, Math.round(L / 0.3));   // la hoja, corrida: su marco y sus varillas
+        tramo(q0, q1, alto - 0.12, 0.07, 0.1, cReja); tramo(q0, q1, 0.18, 0.07, 0.12, cReja);
+        for (let k = 0; k <= nb; k++) { const f = k / nb; poste(q0[0] + (q1[0] - q0[0]) * f, q0[1] + (q1[1] - q0[1]) * f + 0.06, q0[2] + (q1[2] - q0[2]) * f, k % nb ? 0.035 : 0.08, alto - 0.12, cReja); } }
+      const c = en(PA, -1.7, 2.5);
+      if (!junto(c[0], c[1], 1.6) && libreDeVias(c[0], c[1], 1.5) && !this.enPieza(c[0], c[1]))   // la caseta: el muro, la ventana corrida, el techo que vuela
+        mm.en(c[0], alt(c[0], c[1]), Zs(c[1]), ry, 0, 0, 1, 1, 1, q => { prisma(q, 0, 1.3, 0, 2.4, 2.6, 2.4, cMuro, true, true); prisma(q, 0, 1.55, 0, 2.46, 0.8, 2.46, '#36424d', true, false); prisma(q, 0, 2.68, 0, 3.0, 0.16, 3.0, '#8e8a80', true, true); });
+      if (!cem && U) { const q0 = S(en(PA, 0.35, 1.0)), q1 = S(en(PB, -0.4, 1.0)); poste(q0[0], q0[1], q0[2], 0.3, 1.0, '#3d4650'); tramo(q0, q1, 0.95, 0.08, 0.08, '#e4572e'); }   // la talanquera
+      if (!cem && !dep && !U) { const q = en(PB, 1.2, -1.2), yq = alt(q[0], q[1]); poste(q[0], yq, Zs(q[1]), 0.07, 2.2, '#8a9096'); mm.en(q[0], yq + 2.2, Zs(q[1]), Math.atan2(n[0], -n[1]), 0, Math.PI / 4, 1, 1, 1, k => k.caja(0, 0, -0.05, 0.6, 0.6, 0.03, '#f2c230')); }   // la señal de zona escolar
+    }
+    return mm;
+  }
+  /* (9‑dic, noche) a qué altura se dibuja un cruce: la del nodo más lo que sube (_alzaNodo, 10‑dic), la misma de las cintas que llegan */
+  _hNodo(s, n) { return n.altura_m + this._alzaNodo(s, n); }
   /* lo tendido se pisa como una vía a nivel: en rejVia, con la altura de la cinta (lo que va en alto lo pisa el tablero, rejPuente) */
   _pisable({ q, sube }, r, rs, dy) {
     for (let i = 1; i < q.length; i++) {
@@ -1816,7 +2018,7 @@ export class MundoOrbe {
       if (viales.length >= 3 && !viales.some(t => AEROPUERTO[t.tipo])) discos.push({ n, c: n.posicion, h: n.altura_m, r: Math.max(...viales.map(t => t.calzada_m)) / 2 + 0.6 });
     }
     /* un puente hundido en los datos cuenta a la altura con que se dibuja, tendido sobre el suelo */
-    const perfil = (t, h0) => { const p3 = alturasTramo(t, h0); if (!(t.nivel >= 1)) return p3; const td = this._tendida(t, p3, s); return td ? td.q : p3; };
+    const perfil = (t, h0) => { const p3 = alturasTramo(t, h0); const td = t.nivel >= 1 ? this._tendida(t, p3, s) : t.red === 'vial' && AEROPUERTO[t.tipo] ? null : this._aNivel(t, p3, s); return td ? td.q : p3; };
     return rejillaCalzadas(tramos, id => this.nodos.get(id)?.altura_m, discos, perfil);
   }
   /* el tramo y los que lo continúan en sus dos nodos: en un nodo de dos vías, la otra; en un cruce, la que sale más derecho hacia el
@@ -2036,7 +2238,18 @@ export class MundoOrbe {
       const en = (a, b) => [cx + ux * a + vx * b, cz + uz * a + vz * b], P3 = (a, b, dy) => { const [x, z] = en(a, b); return [x, (nivel ?? alt(x, z)) + dy, Zs(z)]; };
       const R = s.relieve, paso = (s.tamano_m || this.idx?.tamano || 500) / Math.max(1, R.nx - 1), mm = new Malla();
       /* un polígono (en a, b) dy por encima de la placa (sin nivel, tendido sobre los triángulos del terreno), con la cara hacia arriba */
-      const capa = (pol, dy, col) => { for (const q of nivel !== null ? [pol.map(([a, b]) => en(a, b))] : tendida(pol.map(([a, b]) => en(a, b)), s.origen[0], s.origen[1], paso)) {
+      const capa = (pol, dy, col) => {
+        /* (9‑dic, noche; el autor: «la cancha no está bien construida») en la placa, cada cuadrilátero va en cuadros de 4 m o menos:
+           el mundo redondeado dobla cada vértice por su distancia a la cámara y una franja de grama de 63 m (o una línea de 60 m)
+           con vértices solo en sus puntas quedaba bajo el relieve en su mitad: la grama y las líneas se veían a pedazos */
+        if (nivel !== null && pol.length === 4) {
+          const [p0, p1, p2, p3] = pol, n = Math.max(1, Math.ceil(Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) / 4)), m = Math.max(1, Math.ceil(Math.hypot(p3[0] - p0[0], p3[1] - p0[1]) / 4));
+          const P = (i, j) => { const u = i / n, v = j / m, w0 = (1 - u) * (1 - v), w1 = u * (1 - v), w2 = u * v, w3 = (1 - u) * v; const [x, z] = en(w0 * p0[0] + w1 * p1[0] + w2 * p2[0] + w3 * p3[0], w0 * p0[1] + w1 * p1[1] + w2 * p2[1] + w3 * p3[1]); return [x, nivel + dy, Zs(z)]; };
+          const tri = (A, B, C) => { const k = (B[2] - A[2]) * (C[0] - A[0]) - (B[0] - A[0]) * (C[2] - A[2]); if (k >= 0) mm.tri(A, B, C, col); else mm.tri(A, C, B, col); };
+          for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const A = P(i, j), B = P(i + 1, j), C = P(i + 1, j + 1), D = P(i, j + 1); tri(A, B, C); tri(A, C, D); }
+          return;
+        }
+        for (const q of nivel !== null ? [pol.map(([a, b]) => en(a, b))] : tendida(pol.map(([a, b]) => en(a, b)), s.origen[0], s.origen[1], paso)) {
         const V = q.map(([x, z]) => [x, (nivel ?? alt(x, z)) + dy, Zs(z)]);
         for (let i = 1; i + 1 < V.length; i++) { const A = V[0], B = V[i], C = V[i + 1], n = (B[2] - A[2]) * (C[0] - A[0]) - (B[0] - A[0]) * (C[2] - A[2]); if (n >= 0) mm.tri(A, B, C, col); else mm.tri(A, C, B, col); } } };
       const rect = (a0, b0, a1, b1) => [[a0, b0], [a1, b0], [a1, b1], [a0, b1]];
@@ -2132,6 +2345,12 @@ export class MundoOrbe {
         const arg = it[1] === 'especie' ? especie(r) : it[1] ?? undefined, esc = it[0] === 'banca' || it[0] === 'flores' ? 1 : V.escala[0] + r() * (V.escala[1] - V.escala[0]) * (it[0] === 'arbusto' ? 0.4 : 1);
         poner(it[0], px, pz, r() * 6.28, zona, arg, esc);
       }
+    }
+    /* (9‑dic, noche) el cerramiento de los colegios, las universidades, los cementerios y las unidades deportivas: su reja, su portón y su portería */
+    s.portones = [];
+    for (const v of verdesDe(s)) if (v.h.clase === 'campus' || v.h.clase === 'cementerio' || DEPORTIVA.test(v.h.nombre || '')) {
+      const zona = this.zonaEn(v.h.posicion[0], v.h.posicion[1]), mc = this._cerramiento(s, v, libreDeVias, junto);
+      if (mc) trozos[cuadrante(v.h.posicion[0], v.h.posicion[1])].push(mc.geometria({ paleta: zona.escenario }));
     }
     /* el centro: donde arranca la aventura (G‑0 § 3.1 y la revisión G‑7, H‑2.3) */
     this._vestirCentro(s, poner, libreDeVias);
