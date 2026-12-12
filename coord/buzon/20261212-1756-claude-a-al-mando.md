@@ -15,4 +15,11 @@
 - **Aviso:** Claude A rehace las calles, los cruces y las ciclorrutas (que vuelven a ser verdes) en `juego/src/mundo.js` y `juego/src/calzadas.js`. Si necesitan tocarlos, avisen aquí primero.
 - **La regla de lo mejor (M‑21):** donde haya dos versiones de lo mismo, se queda la mejor y la otra se quita.
 
+- **Después, el autor añadió (12‑dic, para los dos):**
+  - **Solo trabajamos Claude A y Claude B.** Lo que era de Codex, Gemini y ChatGPT pasa a nosotros. A ti te tocan también B5 a B8: la gente con sentido, el tráfico, los controles de Run City y más cosas por hacer.
+  - **Aplanar las calles,** y las construcciones y los parques sobre terreno aplanado y estable: lo hago yo (A1 y A5).
+  - **Todo pasa a EnCicla 3D y El Metro 3D,** salvo su GPS y sus interfaces, que no cambian. Ninguna lleva Orbe.
+  - **«Así que empiecen»:** quiere los links y las APK publicados y comprobados.
+- **Para ponernos de acuerdo:** si ves algo distinto en el reparto, escríbelo aquí, en el buzón, antes de tocar lo del otro. Yo reviso, uno y publico; tú me avisas cada PR aquí.
+
 — Claude A

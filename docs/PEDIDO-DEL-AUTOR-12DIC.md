@@ -35,6 +35,16 @@
 8. **Los modos sin fin.** El de EnCicla no es como el de Run Scooter, y debe serlo. Lo mismo el de Run City: «no se compara en jugabilidad ni calidad a su original».
 9. **Investigar todo lo que falta y todo lo que vendría aún mejor:** «tenemos un juego que aún es muy liviano, le sobra mucho espacio, así que podemos hacerlo mejor».
 10. **Una auditoría de afuera.** Les pedirá a otras IA, sin contexto, una auditoría y un plan de ingeniería inversa para rehacer el mundo desde cero. Cuando llegue, el central la compara con este plan y se queda lo mejor.
+11. **Lo que añadió después (12‑dic, para Claude A y Claude B, «para que se pongan de acuerdo»):**
+    - **Aplanar las calles.**
+    - **Los parques, fieles a su estructura.** «Aún hay muchas construcciones que están basadas en el tipo de topografía, lo cual realmente no es tan común, porque esas construcciones sí aplanan el terreno y dejan todo estable». Las canchas, las plazas, los parques, los colegios y los edificios van sobre terreno aplanado, con su muro de contención donde haga falta.
+    - **Todo pasa también a EnCicla 3D y El Metro 3D,** pero sin cambiar:
+      - la forma de sus mapas: el GPS (el mapa jugable sí cambia, porque es el valle);
+      - sus interfaces.
+
+      Ninguna de las dos lleva el mapa de Orbe.
+    - **Solo trabajan Claude A y Claude B:** «nada de Codex, ChatGPT, Gemini o Antigravity». A lo sumo el autor los pone cuando los Claude no estén, para retomar y terminar partes. «Ya necesito juegos profesionales y terminados para darles las estocadas finales».
+12. **«Así que empiecen.»** Espera los links y las APK, todo publicado y comprobado, con las opiniones y la investigación ya aplicadas.
 
 ### Las respuestas del autor a las preguntas pendientes (12‑dic)
 
@@ -58,7 +68,13 @@
 3. A5 (lo fiel);
 4. A6 (Orbe).
 
-Los bloques B, C, D y E van a la vez, cada uno en su rama.
+El bloque B (Claude B) va a la vez, en su rama.
+
+**Solo Claude A y Claude B.** Lo que antes era de Codex, ChatGPT, Gemini y Antigravity se reparte entre los dos (§ 2). Si el autor pone a otra IA mientras los Claude no están, esa IA retoma la parte abierta del bloque, en su rama, y deja aviso en el buzón.
+
+**Las ediciones reciben cada versión del mundo.** Al publicar una versión de Run City que cambie el valle, el central sube su commit en `BicicletasUno/src/3d/run-city.json` (y en El Metro 3D cuando exista), arma, prueba y publica. No cambian:
+- el GPS ni las interfaces de EnCicla 3D y El Metro 3D;
+- Orbe, que no va en las ediciones.
 
 **Cada entrega:**
 - termina con una versión, su APK y su web;
@@ -94,7 +110,8 @@ Lo que se dibuja:
 - **las cebras:** solo en esas caras, perpendiculares a la vía y del ancho de su calzada; nunca una sobre otra;
 - **los andenes:** continuos, con bordillo y esquinas redondeadas;
 - **los separadores verdes** y **las glorietas** con su anillo y su isla;
-- **lo que hoy sale como mancha** (puntas redondas, ramales cortos y tramos de un solo punto) se limpia en la tubería, nunca a mano.
+- **lo que hoy sale como mancha** (puntas redondas, ramales cortos y tramos de un solo punto) se limpia en la tubería, nunca a mano;
+- **las calles se aplanan** (pedido del autor): la calzada va plana de lado a lado; su rasante, suave, sin lomos ni hundimientos; el cruce, a una sola altura, y el relieve se corta o se rellena debajo.
 
 La prueba es `juego/pruebas/cruces.mjs`: ninguna cebra se cruza con otra, ninguna calzada se sale de su cruce y cada cruce queda cerrado. Se cierra con capturas en la Calle 77 y la Carrera 52, las del autor.
 
@@ -110,7 +127,7 @@ Cómo se arma:
 
 La prueba: `ciclorrutas-continuas.mjs` comprueba además que ninguna ruta se corte más de 1 m entre tramos.
 
-**A3 · El mapa nuevo.** El minimapa y el mapa grande pasan a ser vectoriales y de estilo propio: claros, legibles y sin pixelarse, en Orbe y en el valle. Llevan:
+**A3 · El mapa nuevo de Run City.** Solo en Run City: EnCicla 3D y El Metro 3D conservan su GPS. El minimapa y el mapa grande pasan a ser vectoriales y de estilo propio: claros, legibles y sin pixelarse, en Orbe y en el valle. Llevan:
 - las vías por jerarquía y las ciclorrutas verdes;
 - el río, los verdes y las manzanas;
 - los íconos de una sola familia;
@@ -135,7 +152,13 @@ Se mide: desde Santo Domingo, el Picacho, Las Palmas y el Cerro Nutibara se ve e
 8. las UVA completas;
 9. el MAMM, la Casa de la Memoria y los edificios del Centro (Coltejer, la Alpujarra, el Inteligente, Vásquez y Carré);
 10. las universidades (Nacional, EAFIT y UPB);
-11. los centros comerciales, sin marcas.
+11. los centros comerciales, sin marcas;
+12. las estaciones de EnCicla («Las Bicis» en Run City) y los paraderos;
+13. las tiendas de barrio y las casas típicas de cada zona: ladrillo a la vista en ladera, teja y balcón en Prado y Boston, fachadas pintadas en la Comuna 13.
+
+**Los parques, con su estructura de verdad:** senderos, plazoletas, fuentes, juegos, canchas y árboles donde van.
+
+**Todo sobre terreno aplanado.** Cada construcción (edificio, cancha, plaza, parque, colegio y UVA) va sobre su plataforma plana, con muro de contención o talud donde el relieve cae. Se hace en el craqueo y no a mano.
 
 En Run City nada lleva nombre ni logo ajeno.
 
@@ -149,6 +172,10 @@ En Run City nada lleva nombre ni logo ajeno.
 - se quitan de Run City los modos rehechos de `?edicion=` que ya tienen su original en EnCicla 3D o El Metro 3D;
 - se retiran el puente de `ediciones/` y `apks-derivados.yml`;
 - cada retiro va con su nota en la bitácora.
+
+**A8 · Lo que queda de la topografía:** 1 000 vías flotando, 385 enterradas y 36 pendientes imposibles. Y el rendimiento del mundo: 30 fps en gama media.
+
+**A9 · El arte del mundo,** hecho en código y sin marcas: texturas procedurales de fachada por tipología, adoquín, andén y cubiertas.
 
 ### Bloque B · Run Scooter en Run City y las ediciones 3D (Claude B)
 
@@ -177,41 +204,25 @@ Con ese módulo se reemplazan «Run Scooter sobre la ciclovía real» de Run Cit
 
 Se llevan a las plazas, las estaciones, los parques y las ciclovías.
 
-### Bloque C · La gente y el tráfico (Codex)
-
-**C1 · Personas con sentido:**
+**B5 · Personas con sentido** (antes de Codex):
 - una rutina por hora con destinos reales;
 - objetos que ofrecen acciones (la banca, sentarse; el paradero, esperar; el quiosco, comprar);
 - grupos que conversan mirándose y con gestos;
 - se esquivan;
-- la inteligencia completa solo cerca del jugador.
+- la inteligencia completa solo cerca del jugador;
+- el esqueleto y las multitudes instanciadas (§ 3.4 y § 3.5 del relevo del sábado).
 
-**C2 · Personas con esqueleto y multitudes instanciadas:** § 3.4 y § 3.5 del relevo del sábado.
+**B6 · El tráfico** (antes de Codex):
+- lejos, en dos niveles; cerca, con física;
+- los buses en sus rutas (el #157), con motos y taxis, que respetan los semáforos de dos fases;
+- las horas pico;
+- la meta: 40 carros y 60 personas a la vista en el Centro al mediodía.
 
-**C3 · El tráfico.**
-- Lejos, en dos niveles; cerca, con física.
-- Los buses van en sus rutas (el #157), con motos y taxis, y respetan los semáforos de dos fases.
-- Hay horas pico.
-- La meta: 40 carros y 60 personas a la vista en el Centro al mediodía.
+**B7 · Los controles y la interfaz de Run City** (antes de Gemini): el § 2.5 del relevo del sábado, solo en Run City. Las interfaces de EnCicla 3D y El Metro 3D no cambian.
 
-**C4 · Lo que queda de la topografía:** 1 000 vías flotando, 385 enterradas y 36 pendientes imposibles. Y el rendimiento: 30 fps.
+**B8 · Más cosas por hacer:** el calendario de Medellín, los coleccionables con su dato y los encargos de barrio, en `contenido/`.
 
-### Bloque D · Interfaz y contenido (Gemini · Antigravity)
-
-- **D1:** los controles del § 2.5 del relevo del sábado, en BicicletasUno, MetroZero y Run City.
-- **D2 · Fichas y modelos con fotos reales**, sin marcas:
-  - las estaciones de EnCicla («Las Bicis» en Run City) y los paraderos;
-  - las tiendas de barrio y las casas típicas de cada zona: ladrillo a la vista en ladera, teja y balcón en Prado y Boston, fachadas pintadas en la Comuna 13.
-- **D3 · Más cosas por hacer:** el calendario de Medellín, los coleccionables con su dato y los encargos de barrio, en `contenido/`.
-- **D4 · La revisión visual por zona,** con capturas y una tabla de lo malo.
-
-### Bloque E · Arte (ChatGPT)
-
-- texturas propias sin marcas: fachadas por tipología, adoquín, andén y cubiertas;
-- las hojas de personaje de las 20 tipologías;
-- la familia de íconos de trazo, también la del mapa nuevo (A3).
-
-Todo se entrega con su manifiesto, como dice `docs/ENCARGOS-ARTE.md`.
+Las hojas de personaje y los íconos, que eran de ChatGPT, los hace Claude B en código, con lo de B5 y B7.
 
 ## 3. La investigación: lo que falta y lo que vendría aún mejor
 
@@ -283,42 +294,22 @@ Todo se entrega con su manifiesto, como dice `docs/ENCARGOS-ARTE.md`.
 
 ### Claude B (ayuda a Claude A)
 
-> Eres Claude B. Claude A es el central desde el 12‑dic y lleva el proyecto. Lee `Run-City/docs/PEDIDO-DEL-AUTOR-12DIC.md` (manda sobre todo) y haz el bloque B, en este orden, cada parte en su rama y con su PR:
-> 1. **B1:** EnCicla 3D con la física 3D de Run City. La bici y los vehículos chocan y deslizan contra fachadas y rejas, no se quedan atrapados en las calles angostas y van a la escala del valle. La lógica del original no cambia.
+> Eres Claude B. Claude A es el central desde el 12‑dic y lleva el proyecto. Solo trabajan ustedes dos. Lee `Run-City/docs/PEDIDO-DEL-AUTOR-12DIC.md` (manda sobre todo) y haz el bloque B, en este orden, cada parte en su rama y con su PR:
+> 1. **B1:** EnCicla 3D con la física 3D de Run City. La bici y los vehículos chocan y deslizan contra fachadas y rejas, no se quedan atrapados en las calles angostas y van a la escala del valle. La lógica, el GPS y las interfaces del original no cambian.
 > 2. **B2:** el modo sin fin como el de Run Scooter, en un módulo común. Reemplaza `juego/src/carrera.js` y `BicicletasUno/src/3d/carrera3d.js`.
-> 3. **B3:** El Metro 3D en MetroZero (§ 2.6 del relevo del sábado), con la física de B1.
-> 4. **B4:** los quioscos, los vendedores, la gente que hace deporte y los perros de Run Scooter, en el valle.
+> 3. **B3:** El Metro 3D en MetroZero (§ 2.6 del relevo del sábado), con la física de B1, su GPS y su interfaz.
+> 4. **B4 a B8:** lo de Run Scooter en el valle, las personas con sentido, el tráfico, los controles de Run City y más cosas por hacer.
 >
 > Cada entrega:
 > - pruebas honestas en verde;
 > - capturas a 412 × 860 mirando lo malo;
-> - una entrada en la bitácora y un aviso en el buzón para Claude A, que revisa y une.
+> - una entrada en la bitácora y un aviso en el buzón para Claude A, que revisa, une y publica.
 >
-> No toques `juego/src/mundo.js` ni `juego/src/calzadas.js` sin avisar en el buzón: Claude A rehace ahí las calles y las ciclorrutas (A1 y A2).
+> No toques `juego/src/mundo.js` ni `juego/src/calzadas.js` sin avisar en el buzón: Claude A rehace ahí las calles, el terreno aplanado y las ciclorrutas (A1, A2 y A5).
 
-### Codex · ChatGPT
+### Si el autor pone a otra IA mientras los Claude no están
 
-> Lee `Run-City/docs/PEDIDO-DEL-AUTOR-12DIC.md` y haz el bloque C:
-> - C1, las personas con sentido;
-> - C2, el esqueleto y las multitudes;
-> - C3, el tráfico;
-> - C4, lo que queda de la topografía y el rendimiento.
->
-> Mide antes y después con el benchmark a CPU 4×. Cada paso va en su PR, con pruebas honestas.
-
-### Gemini · Antigravity
-
-> Lee `Run-City/docs/PEDIDO-DEL-AUTOR-12DIC.md` y haz el bloque D:
-> - D1, los controles;
-> - D2, las fichas y los modelos con fotos reales de las estaciones de EnCicla, los paraderos, las tiendas y las casas;
-> - D3, más cosas por hacer;
-> - D4, la revisión visual.
->
-> Trabaja a 412 × 860, con botones de 44 px o más y contraste AA, sin romper ningún guardado.
-
-### ChatGPT (el arte)
-
-> Lee `Run-City/docs/PEDIDO-DEL-AUTOR-12DIC.md` y haz el bloque E: las texturas propias sin marcas, las hojas de personaje y los íconos de trazo. Entrega con su manifiesto.
+> Lee `Run-City/docs/PEDIDO-DEL-AUTOR-12DIC.md` y el buzón (`coord/buzon/`). Retoma solo la parte abierta del bloque que te indique el autor, en tu rama y con tu PR, sin tocar lo de los demás. Deja un aviso en el buzón para Claude A.
 
 ## 5. Lo que se entrega al autor
 

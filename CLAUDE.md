@@ -3,7 +3,10 @@
 > **Lo vigente (12‑dic‑2026), en este orden:**
 > 000. **MANDA SOBRE TODO: `docs/PEDIDO-DEL-AUTOR-12DIC.md`** (el autor, 12‑dic). **Claude A es el Claude central desde el 12‑dic y lleva el proyecto;** Claude B lo ayuda (§ 4). Trae:
 >     - las respuestas del autor a D‑12, M‑21, M‑22 y Pages;
->     - el plan por bloques: A, el mundo (las calles, las ciclorrutas verdes, el mapa, la ciudad desde los cerros, lo fiel y Orbe); B, Run Scooter y las ediciones 3D; C, la gente y el tráfico; D, la interfaz; E, el arte;
+>     - el plan por bloques. **Solo trabajan Claude A y Claude B** (el autor, 12‑dic: «nada de Codex, ChatGPT, Gemini o Antigravity»):
+>       - A (Claude A), el mundo: las calles aplanadas, las ciclorrutas verdes, el mapa de Run City, la ciudad desde los cerros, lo fiel sobre terreno aplanado y Orbe;
+>       - B (Claude B), el juego y la vida: la física 3D de las ediciones, el modo sin fin como Run Scooter, El Metro 3D, la gente, el tráfico y los controles de Run City;
+>     - lo que no cambia en EnCicla 3D y El Metro 3D: su GPS, sus interfaces, y que no llevan Orbe;
 >     - la investigación y el reparto con sus prompts.
 > 00. **Sigue mandando donde no choque: `docs/PEDIDO-DEL-AUTOR-7DIC.md`** (el autor, 7‑dic en la noche). **El Claude central se encarga de entregar los videojuegos definitivos** (§ 4). **Primero se termina Run City de verdad:** se unen ya las ramas de las otras IA y siguen la topografía falsa y la física (`node herramientas/escanear-valle.mjs`), los dibujos, la vida y el tráfico de Run Scooter, Orbe con forma de isla, el valle explorable entero y el rendimiento. **Al final, con el mundo del valle terminado,** EnCicla 3D y El Metro 3D se hacen sin rehacer nada: se toman los juegos ya establecidos y solo se intercambia su mundo 2D por el 3D. Revisar y aprobar va absolutamente al final.
 > 0b. **Lo último: `docs/RELEVO-SABADO-12DIC.md`** (el Claude central, 9‑dic en la noche, para el sábado 12‑dic).
