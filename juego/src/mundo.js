@@ -1,7 +1,7 @@
 /* Run City · el mundo de Orbe en 3D: carga los sectores diseñados (mundo/orbe/ciudad, formato versión 1) por cercanía y arma
    cada uno con el estilo de Run Scooter (colores planos y facetas, la paleta de cada barrio):
    - el relieve (51 × 51 alturas por sector), con la playa, las orillas y la vegetación del barrio;
-   - las vías: calzada, andenes, líneas, cebras en los cruces y las ciclovías coral con borde crema;
+   - las vías: calzada, andenes, líneas, cebras en los cruces y las ciclovías verdes con borde blanco, como en EnCicla (12‑dic);
    - los puentes (tablero, barandas y pilas) y el Puente del Río Mundo atirantado;
    - el río, los canales, las lagunas y el mar;
    - los edificios a lo largo de las calles, con fachadas de ventanas, y los hitos (EMSAY, el Kilómetro Cero, el faro…);
