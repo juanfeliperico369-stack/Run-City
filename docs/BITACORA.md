@@ -31,12 +31,22 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - en `pruebas/test_sectores.py`, 4 casos: la ciclovía por pedazos que pasa en el valle y no en Orbe, el sendero suelto de 30 m, el retazo de 12 m y la calle que no puede ir cortada.
 - **Sobre los datos finales:** `valle/validar.py`, `al_plano.py --comprobar`, `ciclorrutas.py --comprobar` y las pruebas de las calles (`ciclorrutas-continuas`, `cruces`, `calzadas`, `cerramientos`, `canchas-estorbos`, `seguridad-peatones` y `semaforos-ciclos`), las 51 de Python y `comentarios-tragados`: en verde. La red de ciclorrutas queda en 120,1 km, 1 819 tramos y 66 pedazos; el validador pasa los 5 780 sectores, también en RCS1.
 - **Capturas a 412 × 860:** las ciclorrutas verdes y seguidas de Carabobo y de la Carrera 52 con la Calle 54, y el juego ofrece «➜ Seguir la ciclorruta».
+- **`contenido/run-city/hitos-valle.json`, otra vez con `node herramientas/hitos-valle.mjs`** (lo pidió la CI): con los tramos nuevos de ciclovía hay más vías a mano. Seis estaciones de Las Bicis quedan más cerca de su punto real (la de la UPB, de 42 a 27 m; la de la Copa 3, de 63 a 51 m; las del Botánico y Envigado, a 2 m) y entra un mirador más, el de Piedras Blancas. Quedan 10 edificios, 205 piezas y 3 mentores.
+- **`juego/pruebas/valle.mjs` entera, con el navegador** (no corre en la CI): en verde, con la llegada por Las Palmas, M‑07 y M‑08. La parte 1 fallaba también en `main`: el piloto no llegaba en 150 s. Se buscó la causa por bisección, con el piloto anotando cada paso:
+
+  | Versión | Llega en | Tope |
+  |---|---|---|
+  | 0.31.0 | 80 s de juego | 14,3 m/s |
+  | con la física real del 3‑dic (unida el 8‑dic) | 138 s | 9,2 m/s |
+  | ahora | 165 s | 11,5 m/s |
+
+  La ruta mide 849 m y sube 38 m, con rampas del 10 al 28 %. La bici no se traba: sube a 2-4,7 m/s, como pide la física real, y la prueba solo se había quedado con el tiempo de la física arcade. Ahora le da 240 s de juego, como las demás del valle, con el porqué escrito en la prueba. Desde la 0.33 las del navegador no se habían vuelto a correr.
 
 **Qué falta:**
 - **A1:** las glorietas con su anillo y su isla, y las calles aplanadas de lado a lado donde la rasante todavía dobla.
 - **A2:** la Red Ciclista de la Alcaldía como tercera fuente, y la ciclorruta como carril de la calzada donde va por la vía.
 - **A3 a A9**, en el orden del pedido.
-- **`juego/pruebas/valle.mjs`, parte 1** (no corre en la CI): el piloto no llega en 150 s por Las Palmas, y se queda en el mismo punto (57 de 64) también en `main`, sin estos cambios. Antes pasaba (las 86 pruebas con el navegador). Se busca la causa sin aflojar la prueba.
+- **La subida de la bici** (para Claude B, que lleva la física y los controles): con la física real del 3‑dic, la bici sube Las Palmas a 11-17 km/h, como en la calle. Que Claude B mire si eso choca con la R10 («nada se siente lento»).
 
 - **Firma:** — Claude A
 
