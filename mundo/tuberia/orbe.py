@@ -104,7 +104,13 @@ def poligono_simple(pol):
     return True
 
 
-def validar(rutas):
+PEDAZO_CICLO = 20.0   # (12‑dic) el pedazo de ciclorruta más corto del valle, en metros (craquear.MIN_CICLO)
+
+
+def validar(rutas, ciclovia_por_pedazos=False):
+    """los errores de un mapa de sectores (todos sus archivos juntos). Con ciclovia_por_pedazos (el valle real, 12‑dic) la red de
+    ciclorrutas puede ir por pedazos, como en la ciudad (se unen por las calles, y en los parques hay senderos sueltos), si ninguno
+    mide menos de PEDAZO_CICLO metros: un retazo así no se alcanza a ver como ciclorruta. La red vial siempre va entera"""
     errores, nodos, tramos, objetos, sectores = [], {}, [], [], set()
     for ruta in rutas:
         try:
@@ -230,7 +236,19 @@ def validar(rutas):
                 visitados.add(n)
                 pendientes.extend(vecinos.get(n, ()))
         if len(visitados) != len(vecinos):
-            errores.append(f'red {red} discontinua: {len(vecinos)-len(visitados)} nodos aislados del componente principal')
+            if red == 'ciclovia' and ciclovia_por_pedazos:
+                raiz, largo = {}, {}
+                for n0 in vecinos:
+                    if n0 in raiz: continue
+                    pila = [n0]
+                    while pila:
+                        n = pila.pop()
+                        if n not in raiz: raiz[n] = n0; pila.extend(vecinos.get(n, ()))
+                for t in ts: largo[raiz[t['desde']]] = largo.get(raiz[t['desde']], 0) + sum(math.dist(x, y) for x, y in zip(t['puntos'], t['puntos'][1:]))
+                cortos = sum(1 for v in largo.values() if v < PEDAZO_CICLO)
+                if cortos: errores.append(f'red ciclovia: {cortos} pedazos de menos de {PEDAZO_CICLO:g} m')
+            else:
+                errores.append(f'red {red} discontinua: {len(vecinos)-len(visitados)} nodos aislados del componente principal')
     # Cruces a nivel entre tramos no paralelos deben compartir un nodo extremo.
     # (las cajas de los tramos descartan rápido los pares que no se pueden tocar: lo exigido es lo mismo, y con miles de
     # tramos, como en el valle, la revisión pasa de horas a segundos)

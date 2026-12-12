@@ -35,7 +35,7 @@ def ok(c, m):
     if not c: fallas.append(m)
 
 ok(len(rutas) > 0, 'no hay sectores')
-errores = validar(rutas)
+errores = validar(rutas, ciclovia_por_pedazos=True)   # (12‑dic) la ciclovía del valle va entera, por pedazos (ninguno de menos de 20 m)
 ok(not errores, 'el validador de sectores: ' + '; '.join(errores[:8]))
 
 from sector_formato import decodificar, normalizar_indice   # noqa: E402  el formato 2 (2‑dic)
@@ -161,7 +161,7 @@ sys.path.insert(0, str(AQUI.parent)); from empaquetar import exportar   # noqa: 
 with tempfile.TemporaryDirectory() as tmp:
     entrada = Path(tmp) / 'entrada'; entrada.mkdir()
     for p in [*rutas, carpeta / 'indice.json']: shutil.copy(p, entrada / p.name)
-    try: rcs1 = len(exportar(entrada, Path(tmp) / 'rcs1', exigir_relieve=True)['sectores'])
+    try: rcs1 = len(exportar(entrada, Path(tmp) / 'rcs1', exigir_relieve=True, ciclovia_por_pedazos=True)['sectores'])
     except Exception as e: rcs1 = 0; fallas.append(f'el paquete RCS1: {e}')
 
 if fallas:

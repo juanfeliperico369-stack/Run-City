@@ -13,10 +13,17 @@
         largo, y lo poco que queda, a centímetros; con las cintas rectas de antes, la misma medida da más del 10 %;
       - (10‑dic, la CI de la racha en Orbe) ninguna cinta sube más de ALZA_MAX ni más de RAMPA_ALZA por metro, los túneles, los
         deprimidos y los puentes quedan como vienen, y las cintas que llegan a un mismo cruce terminan a la misma altura (antes, el
-        túnel de la Conexión Aburrá‑Oriente subía 51 m y en los cruces quedaban escalones de más de 0,7 m, que el jugador no sube). */
+        túnel de la Conexión Aburrá‑Oriente subía 51 m y en los cruces quedaban escalones de más de 0,7 m, que el jugador no sube);
+   3. (12‑dic, el autor: «requiero que vuelvan hacer todas las rutas de ciclovías ya que las del mundo 3D están cortadas y hasta se
+      pierden, y necesito que vuelvan a ser nuevamente de color verde») la red de ciclorrutas del valle entera, en todos los sectores:
+      - mide 115 km o más (el craqueo se quedaba con el pedazo conectado más grande: 42,7 km de los 128,6 de los datos);
+      - ninguna ruta se corta más de 1 m entre un tramo y el siguiente: cada tramo empieza y termina en sus nodos, que existen;
+      - ningún pedazo mide menos de 20 m (lo que no se alcanza a ver como ciclorruta), ni queda una colita de menos de 12 m que pasa
+        de largo un cruce y termina sin llegar a nada (mundo/tuberia/valle/ciclorrutas.py);
+      - en el juego, verde como en EnCicla (CICLORRUTA, #2e9d55). */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { MundoOrbe, enLaMalla, ALZA_MAX, RAMPA_ALZA } from '../src/mundo.js';
+import { MundoOrbe, enLaMalla, ALZA_MAX, RAMPA_ALZA, CICLORRUTA } from '../src/mundo.js';
 import { alturasTramo } from '../src/calzadas.js';
 import { decodificar, normalizarIndice } from '../../comun/sector-formato.js';
 import { indexarSectores } from '../src/indice-sectores.js';
@@ -119,4 +126,37 @@ const rampa = ({ L, S }) => { let m = 0; for (let k = 1; k < L.length; k++) { co
   assert.ok(cruces > 1000 && escalonMax < 0.1, `las vías que llegan a un mismo cruce terminan a la misma altura: el mayor escalón, ${escalonMax.toFixed(3)} m ${JSON.stringify(dondeEscalon)}`);
   console.log('✓ las cintas a nivel van sobre el relieve: ' + Object.entries(est).map(([red, e]) => `${red}, tapada el ${pct(e.ahora).toFixed(2)} % del largo (antes el ${pct(e.antes).toFixed(1)} %), lo peor ${e.ahora.peor.toFixed(2)} m`).join('; ')
     + `; ninguna sube más de ${alzaMax.toFixed(2)} m ni, en 15 m o más, más de ${rampaMax.toFixed(3)} m por m (${cortosRectos} tramos más cortos van rectos entre sus cruces); ${otrosNiveles} túneles, deprimidos y puentes intactos; ${cruces} cruces sin escalón (el mayor, ${escalonMax.toFixed(3)} m)`);
+}
+
+/* 3. la red de ciclorrutas del valle, entera (12‑dic) */
+{
+  const nodos = new Map(), cic = [], llegan = new Map(), suma = (id) => llegan.set(id, (llegan.get(id) || 0) + 1);
+  for (const f of fs.readdirSync(CIUDAD).filter(f => /^V\d+_\d+\.json$/.test(f))) {
+    const s = decodificar(JSON.parse(fs.readFileSync(CIUDAD + f, 'utf8')));
+    for (const n of s.nodos) nodos.set(n.id, n);
+    for (const t of s.tramos) { suma(t.desde); suma(t.hasta); if (t.red === 'ciclovia') cic.push(t); }
+  }
+  const largo = t => { let L = 0; for (let k = 1; k < t.puntos.length; k++) L += Math.hypot(t.puntos[k][0] - t.puntos[k - 1][0], t.puntos[k][1] - t.puntos[k - 1][1]); return L; };
+  const km = cic.reduce((a, t) => a + largo(t), 0) / 1000;
+  assert.ok(km >= 115, `la ciclovía del valle mide ${km.toFixed(1)} km (antes del 12‑dic, 42,7)`);
+  /* cada tramo empieza y termina en sus nodos: entre un tramo y el siguiente no queda hueco */
+  let peorPunta = 0;
+  for (const t of cic) for (const [id, p] of [[t.desde, t.puntos[0]], [t.hasta, t.puntos[t.puntos.length - 1]]]) {
+    const n = nodos.get(id); assert.ok(n, `el nodo ${id} del tramo ${t.id} está en algún sector`);
+    peorPunta = Math.max(peorPunta, Math.hypot(p[0] - n.posicion[0], p[1] - n.posicion[1]));
+  }
+  assert.ok(peorPunta <= 1, `cada tramo de ciclorruta llega a sus nodos: la punta más lejos, a ${peorPunta.toFixed(3)} m`);
+  /* los pedazos: ninguno de menos de 20 m */
+  const vec = new Map(), une = (a, b) => { if (!vec.has(a)) vec.set(a, []); vec.get(a).push(b); };
+  for (const t of cic) { une(t.desde, t.hasta); une(t.hasta, t.desde); }
+  const raiz = new Map(); let pedazos = 0, cortos = 0;
+  for (const n0 of vec.keys()) { if (raiz.has(n0)) continue; pedazos++; const pila = [n0]; raiz.set(n0, n0); while (pila.length) for (const m of vec.get(pila.pop())) if (!raiz.has(m)) { raiz.set(m, n0); pila.push(m); } }
+  const porPedazo = new Map(); for (const t of cic) porPedazo.set(raiz.get(t.desde), (porPedazo.get(raiz.get(t.desde)) || 0) + largo(t));
+  for (const L of porPedazo.values()) if (L < 20) cortos++;
+  assert.equal(cortos, 0, `${cortos} pedazos de ciclorruta de menos de 20 m`);
+  /* ninguna colita: un tramo de menos de 12 m que sale de un cruce (3 tramos o más) y termina sin llegar a nada */
+  const colitas = cic.filter(t => t.desde !== t.hasta && largo(t) < 12 && ((llegan.get(t.desde) === 1 && llegan.get(t.hasta) >= 3) || (llegan.get(t.hasta) === 1 && llegan.get(t.desde) >= 3)));
+  assert.equal(colitas.length, 0, `colitas de ciclorruta que pasan de largo un cruce: ${colitas.slice(0, 5).map(t => t.id).join(', ')}`);
+  assert.equal(CICLORRUTA, '#2e9d55', 'la ciclorruta es verde, como en EnCicla');
+  console.log(`✓ la red de ciclorrutas del valle, entera: ${km.toFixed(1)} km en ${cic.length} tramos y ${pedazos} pedazos (ninguno de menos de 20 m), cada tramo en sus nodos (la punta más lejos, a ${peorPunta.toFixed(3)} m), sin colitas y verde (${CICLORRUTA})`);
 }

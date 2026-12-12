@@ -2,6 +2,54 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 12-dic-2026 · Run City 0.36.0 «De esquina a esquina» · Claude A (el central): A1 y A2 del pedido del 12‑dic
+**Qué cambió:**
+- **Los cruces de verdad** (A1, el autor: «mejoren en general todas las calles y sus dibujados»). Sus capturas: en la Calle 77, las cebras de un cruce en diagonal montadas unas sobre otras; en la Carrera 52, una mancha redonda de asfalto que se comía las esquinas del andén. Al revisarlo salió además que, en las laderas, el andén asomaba en cuñas por encima del asfalto de la calle que cruza.
+  - **El método de osm2streets** (`juego/src/calzadas.js`, `recortesCruce`): cada vía se recorta hasta la más lejana de sus esquinas, donde se cortan los bordillos de dos vecinas. Ahí va su cebra, de través y del ancho de su calzada, y ahí sube su andén. La vía corta queda entera dentro del cruce, y dos calzadas que se juntan en ángulo muy cerrado no se recortan.
+  - **El andén** (`bandasCruce` y `piezasCruce`): dos franjas por vía, que empiezan donde dejan de pisar la calzada de toda vía vecina, y una pieza propia en cada esquina. Donde dos vías se abren a más de 180°, la cuña de asfalto. El disco de asfalto se fue: las calzadas enteras llegan justo a cada esquina.
+  - **Las cebras** (`juego/src/mundo.js`): solo donde caben sin montarse, y la línea de pare en la mitad por donde llegan los carros. El separador y el andén alto se miden desde el recorte, y las líneas se cortan con el polígono del cruce.
+- **Las ciclorrutas, todas y verdes** (A2, el autor: «requiero que vuelvan hacer todas las rutas de ciclovías ya que las del mundo 3D están cortadas y hasta se pierden, y necesito que vuelvan a ser nuevamente de color verde»).
+  - **El color:** verde como en EnCicla (`CICLORRUTA`, #2e9d55), con su borde blanco. Antes eran coral.
+  - **La causa de los cortes:** el craqueo (`craquear.armar_red`) se quedaba con el pedazo de ciclorruta conectado más grande. De los 128,6 km de los datos (139 pedazos) entraban 42,7: los demás (1 122 tramos, 79,7 km) quedaban fuera, y en el juego la ciclorruta se acababa en la esquina donde seguía otro pedazo. En la ciudad la red de ciclorrutas va por pedazos y se une por las calles.
+  - **El arreglo, en la tubería:**
+    - `craquear.armar_red` deja la ciclovía entera, menos los pedazos de menos de 20 m (`MIN_CICLO`), que no se alcanzan a ver como ciclorruta (5 tramos, 50 m);
+    - `mundo/tuberia/valle/ciclorrutas.py` (nueva) lleva a esa regla los sectores ya craqueados, sin craquear otra vez el valle y sin tocar lo que hicieron después `canchas.py`, `verde.py`, `destinos.py` y `al_plano.py`. Arma la red otra vez con las mismas funciones del craqueo, comprueba que da las mismas 62 554 calles y las 730 ciclorrutas de antes (100 %, con su id) y agrega lo que falta: 1 117 tramos y 590 nodos (78,5 km) en 384 sectores, con la soberanía de la ciclorruta (21 construcciones quitadas y 1 313 recortadas, casi todas de relleno; ningún hito). Sale igual cada vez (`--comprobar`);
+    - **la altura:** la ciclorruta nueva a nivel va por el relieve final, como las que ya estaban. Con la rasante cruda, el relieve la tapaba en el 5,4 % de su largo, hasta 7,7 m;
+    - **las colitas** (A1: «ramales cortos … se limpia en la tubería»): 28 tramos de menos de 12 m (182 m) que pasaban de largo un cruce y terminaban sin llegar a nada, una lengua verde suelta. Se quitan con su punta, y los 2 cruces que cambian se calculan otra vez como en el craqueo;
+    - **el validador** (`orbe.validar` con `ciclovia_por_pedazos`, en `valle/validar.py` y en el paquete RCS1): en el valle real la ciclovía va por pedazos, ninguno de menos de 20 m. La red vial sigue siendo una sola, y en Orbe las dos.
+
+    | | Antes | Ahora |
+    |---|---|---|
+    | Ciclovía del valle | 42,7 km | 120,15 km |
+    | Tramos de ciclovía | 730 | 1 819 |
+    | Tapada por el relieve (muestra de `ciclorrutas-continuas`) | 22,4 % | 1,96 %, lo peor 4,86 m |
+
+**Qué se probó:**
+- **Pruebas nuevas:**
+  - `juego/pruebas/cruces.mjs` (en `todo.mjs`), con casos de juguete y 526 sectores del valle (2 098 cruces): 6 de 202 696 muestras del andén caen en una calzada; 1 de 33 568 puntos del centro queda sin asfalto; 0 de 5 995 pares de cebras se montan (con la regla de antes, 551 de 6 626); 5 604 de 6 001 vías de 12 m o más llevan cebra;
+  - el § 3 de `juego/pruebas/ciclorrutas-continuas.mjs`: la red de ciclorrutas de todo el valle mide 115 km o más, cada tramo empieza y termina en sus nodos (ninguna ruta se corta más de 1 m entre un tramo y el siguiente), ningún pedazo mide menos de 20 m, no queda ninguna colita y es verde;
+  - en `pruebas/test_sectores.py`, 4 casos: la ciclovía por pedazos que pasa en el valle y no en Orbe, el sendero suelto de 30 m, el retazo de 12 m y la calle que no puede ir cortada.
+- **Sobre los datos finales:** `valle/validar.py`, `al_plano.py --comprobar`, `ciclorrutas.py --comprobar` y las pruebas de las calles (`ciclorrutas-continuas`, `cruces`, `calzadas`, `cerramientos`, `canchas-estorbos`, `seguridad-peatones` y `semaforos-ciclos`), las 51 de Python y `comentarios-tragados`: en verde. La red de ciclorrutas queda en 120,1 km, 1 819 tramos y 66 pedazos; el validador pasa los 5 780 sectores, también en RCS1.
+- **Capturas a 412 × 860:** las ciclorrutas verdes y seguidas de Carabobo y de la Carrera 52 con la Calle 54, y el juego ofrece «➜ Seguir la ciclorruta».
+- **`contenido/run-city/hitos-valle.json`, otra vez con `node herramientas/hitos-valle.mjs`** (lo pidió la CI): con los tramos nuevos de ciclovía hay más vías a mano. Seis estaciones de Las Bicis quedan más cerca de su punto real (la de la UPB, de 42 a 27 m; la de la Copa 3, de 63 a 51 m; las del Botánico y Envigado, a 2 m) y entra un mirador más, el de Piedras Blancas. Quedan 10 edificios, 205 piezas y 3 mentores.
+- **`juego/pruebas/valle.mjs` entera, con el navegador** (no corre en la CI): en verde, con la llegada por Las Palmas, M‑07 y M‑08. La parte 1 fallaba también en `main`: el piloto no llegaba en 150 s. Se buscó la causa por bisección, con el piloto anotando cada paso:
+
+  | Versión | Llega en | Tope |
+  |---|---|---|
+  | 0.31.0 | 80 s de juego | 14,3 m/s |
+  | con la física real del 3‑dic (unida el 8‑dic) | 138 s | 9,2 m/s |
+  | ahora | 165 s | 11,5 m/s |
+
+  La ruta mide 849 m y sube 38 m, con rampas del 10 al 28 %. La bici no se traba: sube a 2-4,7 m/s, como pide la física real, y la prueba solo se había quedado con el tiempo de la física arcade. Ahora le da 240 s de juego, como las demás del valle, con el porqué escrito en la prueba. Desde la 0.33 las del navegador no se habían vuelto a correr.
+
+**Qué falta:**
+- **A1:** las glorietas con su anillo y su isla, y las calles aplanadas de lado a lado donde la rasante todavía dobla.
+- **A2:** la Red Ciclista de la Alcaldía como tercera fuente, y la ciclorruta como carril de la calzada donde va por la vía.
+- **A3 a A9**, en el orden del pedido.
+- **La subida de la bici** (para Claude B, que lleva la física y los controles): con la física real del 3‑dic, la bici sube Las Palmas a 11-17 km/h, como en la calle. Que Claude B mire si eso choca con la R10 («nada se siente lento»).
+
+- **Firma:** — Claude A
+
 ## 9-dic-2026 (noche, después) · Run City 0.35.1 «El valle que vio el autor» · Claude central: § 2.1 a § 2.4 del relevo del sábado
 **Qué cambió** (todo en `juego/src/mundo.js`):
 - **Las ciclorrutas, las vías y los senderos ya no se ven cortados** (§ 2.1, el autor: «nuevamente las ciclorrutas están cortadas»).

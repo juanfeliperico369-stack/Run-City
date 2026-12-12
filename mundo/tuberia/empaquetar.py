@@ -172,14 +172,16 @@ def validar_costuras(sectores, *, tolerancia_m=0.001, exigir_relieve=False):
                 raise ValueError(f"esquina {a['id']} / {b['id']} incompatible")
 
 
-def exportar(entrada, salida, *, exigir_relieve=False):
+def exportar(entrada, salida, *, exigir_relieve=False, ciclovia_por_pedazos=False):
+    """ciclovia_por_pedazos: la red de ciclorrutas puede ir por pedazos, ninguno de menos de 20 m (el valle real, 12‑dic; ver
+    orbe.validar). En Orbe, y por defecto, cada red es una sola."""
     entrada, salida = Path(entrada), Path(salida)
     if salida.exists():
         raise ValueError('la salida ya existe')
     rutas = sorted(p for p in entrada.glob('*.json') if p.name != 'indice.json')
     if not rutas:
         raise ValueError('no hay sectores JSON')
-    errores = validar(rutas)
+    errores = validar(rutas, ciclovia_por_pedazos=ciclovia_por_pedazos)
     if errores:
         raise ValueError('geometría rechazada: ' + '; '.join(errores))
     sectores = {}
