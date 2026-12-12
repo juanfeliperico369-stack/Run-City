@@ -10,7 +10,7 @@
 
 ## Cómo jugar Orbe (F1)
 
-- **En el celular:** https://juanfeliperico369-stack.github.io/Run-City/ (abre el juego; las ediciones están en `ediciones/encicla/` y `ediciones/metro/`).
+- **En el celular:** https://juanfeliperico369-stack.github.io/Run-City/ (abre el juego). EnCicla 3D, el juego original entero sobre el valle, vive en su repositorio: https://juanfeliperico369-stack.github.io/BicicletasUno/3d/. El Metro 3D se hace en MetroZero. Las ediciones de `ediciones/` quedan retiradas: el autor rechazó el puente.
   - Hoy GitHub Pages publica `main` tal cual, y el `index.html` de la raíz lleva a `juego/`.
   - Con *Settings → Pages → Deploy from a branch → `gh-pages`* se publica la versión armada, que `publicar.yml` deja en esa rama cuando todo está en verde. Esa se puede instalar como app y jugar sin conexión.
 - **En el computador:** `node herramientas/construir-orbe.mjs` y luego `python3 -m http.server 8080 -d build/orbe`; abre http://localhost:8080/.
