@@ -50,7 +50,8 @@ export function rejillaCalzadas(tramos, alturaNodo, discos = [], perfil = altura
 export function enOtraCalzada(R, x, z, h, fuera) {
   const l = R.get(claveCalzada(Math.floor(x / CELDA_CALZADA), Math.floor(z / CELDA_CALZADA))); if (!l) return false;
   for (const o of l) {
-    if (o.n) { if (Math.abs(h - o.h) < 1.5 && Math.hypot(x - o.c[0], z - o.c[1]) < o.r) return true; continue; }
+    /* el cruce: su polígono (12‑dic) o, si no lo trae, el disco de antes */
+    if (o.n) { if (Math.abs(h - o.h) < 1.5 && (o.pol ? dentroPoligono([x, z], o.pol) : Math.hypot(x - o.c[0], z - o.c[1]) < o.r)) return true; continue; }
     if (fuera.has(o.t)) continue;
     const s = distSeg([x, z], o.a, o.b);
     if (s.d < o.r && Math.abs(h - (o.ha + (o.hb - o.ha) * s.t)) < 1.5) return true;
@@ -95,6 +96,140 @@ export function salidaDe(t, id) {
   const p = t.puntos, n = p.length, ini = t.desde === id, a = ini ? p[0] : p[n - 1];
   for (let k = 1; k < n; k++) { const q = ini ? p[k] : p[n - 1 - k], dx = q[0] - a[0], dz = q[1] - a[1], l = Math.hypot(dx, dz); if (l > 4 || k === n - 1) return l ? [dx / l, dz / l] : [1, 0]; }
   return [1, 0];
+}
+/* ¿el punto p cae dentro del polígono pol ([[x, z]…], en cualquier sentido)? */
+export function dentroPoligono(p, pol) {
+  let dentro = false;
+  for (let i = 0, j = pol.length - 1; i < pol.length; j = i++) {
+    const a = pol[i], b = pol[j];
+    if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < a[0] + (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1])) dentro = !dentro;
+  }
+  return dentro;
+}
+/* (12‑dic, el autor: «aún siguen habiendo demasiadas calles mal construidas y mal dibujadas», con dos capturas: en la Calle 77
+   las cebras de un cruce en diagonal se montaban unas sobre otras, y en la Carrera 52 el cruce era una mancha redonda de asfalto
+   que se comía las esquinas del andén y cortaba la cebra). El cruce como lo arma osm2streets (A/B Street): cada vía que llega es
+   una franja de su ancho; entre dos vías vecinas por su rumbo, la esquina es donde se cortan sus bordillos, y cada vía se recorta
+   hasta la más lejana de sus dos esquinas. Ese recorte es donde va la cebra de cada vía (de través, sin montarse en la de al lado),
+   donde sube su andén y hasta donde se cortan sus líneas. El asfalto no se recorta: las franjas enteras ya llegan justo a cada
+   esquina (piezasCruce pone lo que falta).
+   brazos: [{ u: [ux, uz] rumbo unitario con que la vía sale del nodo, w: el medio ancho de su calzada, L: su largo, fraccion: lo que
+   se puede recortar de su largo con cebra (opcional; si en la otra punta no hay cruce, casi todo, y si lo hay, la mitad) }]
+   Devuelve null si no hace falta (dos vías que siguen derecho) o { orden, d, esquinas, limpio }:
+   - orden: los brazos por su rumbo, contra las agujas del reloj (x al oriente, z al norte);
+   - d: lo que se recorta cada brazo desde el nodo: hasta la más lejana de sus esquinas (como mucho su largo y «tope» metros);
+   - esquinas: la del brazo orden[q] con el siguiente, en metros desde el nodo, o null. No hay esquina entre dos brazos abiertos a
+     «abierto» grados o más (el bordillo va derecho de una punta a la otra, como el lado de enfrente de una T), ni donde caería a
+     más de «tope» metros (una vía que se abre de otra en un ángulo muy cerrado: ahí las dos calzadas se juntan y no se recortan),
+     ni más allá de la punta de una vía corta (esa vía queda entera dentro del cruce y la otra se recorta hasta donde la tapa);
+   - limpio: si la punta del brazo quedó fuera de sus dos vecinos sin pasar de «fraccion» de su largo (sus dos esquinas cupieron, o
+     ese lado va abierto). Solo ahí va cebra: en una vía que se abre de otra en ángulo muy cerrado, o tan corta que su esquina cae
+     lejos, la cebra se montaría en la de al lado o en el cruce siguiente, y en la calle tampoco la hay */
+export function recortesCruce(brazos, { margen = 0.3, fraccion = 0.45, tope = 30, abierto = 170 } = {}) {
+  const k = brazos.length; if (k < 2) return null;
+  const ang = brazos.map(b => Math.atan2(b.u[1], b.u[0])), orden = [...brazos.keys()].sort((a, b) => ang[a] - ang[b] || a - b);
+  /* hasta dónde cabe una cebra (limpio) y hasta dónde se puede recortar (la vía entera, con el tope) */
+  const maxD = brazos.map(b => Math.max(0, Math.min(tope, b.L * (b.fraccion ?? fraccion)))), maxG = brazos.map(b => Math.max(0, Math.min(tope, b.L)));
+  const d = brazos.map(() => 0), esquinas = [], lim = abierto * Math.PI / 180, limpio = brazos.map(() => true);
+  for (let q = 0; q < k; q++) {
+    const i = orden[q], j = orden[(q + 1) % k], D = ang[j] - ang[i] + (q === k - 1 ? 2 * Math.PI : 0);
+    if (D >= lim || D < 1e-3) { esquinas.push(null); continue; }
+    /* el bordillo izquierdo de i (c + wᵢ·nᵢ + t·uᵢ) con el derecho de j (c − wⱼ·nⱼ + s·uⱼ), n = u girado 90° a la izquierda */
+    const A = brazos[i], B = brazos[j], sen = Math.sin(D), ni = [-A.u[1], A.u[0]], nj = [-B.u[1], B.u[0]];
+    const r = [-B.w * nj[0] - A.w * ni[0], -B.w * nj[1] - A.w * ni[1]];
+    const t = (r[0] * B.u[1] - B.u[0] * r[1]) / sen, s = (r[0] * A.u[1] - A.u[0] * r[1]) / sen;
+    if (!(t > -A.w && s > -B.w)) { esquinas.push(null); limpio[i] = limpio[j] = false; continue; }
+    if (t + margen > maxD[i]) limpio[i] = false;
+    if (s + margen > maxD[j]) limpio[j] = false;
+    /* muy lejos (un ángulo muy cerrado): las dos calzadas se juntan y ninguna se recorta por este lado */
+    if (t + margen > tope || s + margen > tope) { esquinas.push(null); continue; }
+    /* más allá de la punta de una vía corta: esa vía queda entera dentro del cruce, y la otra se recorta hasta donde la tapa (así
+       el polígono nunca se mete por su boca) */
+    if (t + margen > maxG[i] || s + margen > maxG[j]) { d[i] = Math.max(d[i], Math.min(maxG[i], t)); d[j] = Math.max(d[j], Math.min(maxG[j], s)); esquinas.push(null); continue; }
+    if (t > d[i]) d[i] = t; if (s > d[j]) d[j] = s;
+    esquinas.push({ i, j, p: [A.w * ni[0] + t * A.u[0], A.w * ni[1] + t * A.u[1]], ti: t, tj: s });
+  }
+  if (esquinas.every(e => !e) && d.every(v => v <= 0)) return null;
+  for (let i = 0; i < k; i++) d[i] = Math.min(maxG[i], d[i] + margen);
+  return { orden, d, esquinas, limpio };
+}
+/* (12‑dic, segunda pasada; en las capturas de la Carrera 52 y de la Avenida San Juan el andén asomaba en cuñas en medio del cruce).
+   El andén de una vía era una cinta de todo su ancho, plana de lado a lado, debajo del asfalto; en una ladera la cinta de una calle
+   queda más alta que el asfalto de la que la cruza (hasta 0,4 m con un 5 % de pendiente de través) y asomaba. Ahora el andén va en
+   dos franjas, una a cada lado de la calzada, que empiezan donde dejan de pisar toda calzada vecina, y las esquinas se cierran con
+   su propia pieza: nada del andén queda en planta encima de una calzada. El asfalto son las franjas de las calzadas enteras, que
+   juntas ya llegan justo a cada esquina (la de dos vías vecinas es donde se cortan sus bordillos), más la cuña del lado de afuera
+   donde dos vías vecinas se abren a más de 180° (una curva, la boca de una Y): ahí sus puntas planas dejaban un hueco.
+   bandasCruce: dónde empieza cada franja de andén, en metros desde el nodo (izq: la del lado de la vía siguiente contra las agujas
+   del reloj; der: la del lado de la anterior): donde sus bordes (el del bordillo, el de la mitad y el de afuera) salen de la calzada
+   de toda otra vía que pisen desde el nodo. Con una esquina en ángulo recto, en el bordillo de la vecina; en ángulo agudo, más allá
+   de la esquina; donde dos calzadas se juntan, donde se separan; junto a una vía corta que queda dentro de otra, donde ésta acaba.
+   Los brazos llevan W, el medio ancho con el andén. Una vía corta cuenta como si siguiera SIGUE metros (casi siempre sigue en otro
+   tramo): el andén de la calle que la recibe no pasa por encima de su boca */
+const SIGUE = 40;
+export function bandasCruce(brazos, { tol = 0.05 } = {}) {
+  const k = brazos.length, izq = brazos.map(() => 0), der = brazos.map(() => 0);
+  /* el pedazo [a, b] de la recta P0 + s·v que cae en la calzada de B (de 0 a su largo, y a menos de su medio ancho de su eje) */
+  const enCalzada = (P0, v, B) => {
+    let a = -Infinity, b = Infinity;
+    const franja = (p, dv, lo, hi) => { if (Math.abs(dv) < 1e-9) { if (p < lo || p > hi) a = Infinity; return; } let t0 = (lo - p) / dv, t1 = (hi - p) / dv; if (t0 > t1) [t0, t1] = [t1, t0]; if (t0 > a) a = t0; if (t1 < b) b = t1; };
+    franja(P0[0] * B.u[0] + P0[1] * B.u[1], v[0] * B.u[0] + v[1] * B.u[1], 0, Math.max(B.L, SIGUE));
+    franja(-P0[0] * B.u[1] + P0[1] * B.u[0], -v[0] * B.u[1] + v[1] * B.u[0], -B.w + tol, B.w - tol);
+    return a < b ? [a, b] : null;
+  };
+  brazos.forEach((A, i) => {
+    const n = [-A.u[1], A.u[0]], W = A.W ?? A.w;
+    for (const lado of [1, -1]) {
+      let s0 = 0;
+      for (let vuelta = 0; vuelta < 2; vuelta++) for (let j = 0; j < k; j++) {
+        if (j === i) continue;
+        /* la calzada vecina que pisa desde el nodo o al rato (una calle ancha que llega en ángulo cerrado pisa el andén de la otra
+           unos metros más allá): la franja empieza donde sale de ella */
+        for (const dl of [A.w, (A.w + W) / 2, W]) { const I = enCalzada([n[0] * dl * lado, n[1] * dl * lado], A.u, brazos[j]); if (I && I[1] > s0 && I[0] <= Math.max(s0 + 0.5, 25)) s0 = I[1]; }
+      }
+      (lado > 0 ? izq : der)[i] = s0;
+    }
+  });
+  return { izq, der };
+}
+/* la envolvente convexa de unos puntos ([x, z, …], el resto viaja con ellos), contra las agujas del reloj */
+function envolvente(P) {
+  const q = P.filter((p, i) => P.findIndex(o => Math.abs(o[0] - p[0]) < 1e-4 && Math.abs(o[1] - p[1]) < 1e-4) === i).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  if (q.length < 3) return q;
+  const x = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), abajo = [], arriba = [];
+  for (const p of q) { while (abajo.length >= 2 && x(abajo[abajo.length - 2], abajo[abajo.length - 1], p) <= 0) abajo.pop(); abajo.push(p); }
+  for (let i = q.length - 1; i >= 0; i--) { const p = q[i]; while (arriba.length >= 2 && x(arriba[arriba.length - 2], arriba[arriba.length - 1], p) <= 0) arriba.pop(); arriba.push(p); }
+  return abajo.slice(0, -1).concat(arriba.slice(0, -1));
+}
+/* las piezas del cruce en planta, por cada par de vías vecinas (contra las agujas del reloj):
+   - cunas: el asfalto que falta donde se abren a más de 180° (el nodo y las dos puntas del bordillo de afuera);
+   - esquinas: el andén entre las dos franjas, una pieza convexa: con esquina, de ella a donde empieza cada franja; abiertas a más de
+     180°, entre sus puntas. Si algo de ella cae en una calzada, no se pone.
+   punto(i, s, lado) da el punto [x, z, …] del brazo i a s metros del nodo y «lado» metros a su izquierda (en el juego, sobre la cinta
+   de la vía, con su altura; en las pruebas, en línea recta). c: el nodo [x, z] */
+export function piezasCruce(brazos, r, bandas, punto, c) {
+  const k = brazos.length, cunas = [], esquinas = [];
+  const dentro = p => brazos.some(b => { const dx = p[0] - c[0], dz = p[1] - c[1], s = dx * b.u[0] + dz * b.u[1], l = -dx * b.u[1] + dz * b.u[0]; return s > 0.2 && s < Math.max(b.L, SIGUE) - 0.2 && Math.abs(l) < b.w - 0.2; });
+  r.orden.forEach((i, q) => {
+    const j = r.orden[(q + 1) % k], A = brazos[i], B = brazos[j], e = r.esquinas[q], WA = A.W ?? A.w, WB = B.W ?? B.w;
+    let D = Math.atan2(A.u[0] * B.u[1] - A.u[1] * B.u[0], A.u[0] * B.u[0] + A.u[1] * B.u[1]); if (D <= 0) D += 2 * Math.PI;
+    let P = null;
+    if (e) { const a = punto(i, e.ti, A.w), b = punto(j, e.tj, -B.w); P = [a.map((v, m) => (v + b[m]) / 2)]; }
+    else if (D > Math.PI + 0.02) {
+      const a = punto(i, 0, A.w), b = punto(j, 0, -B.w), o = punto(i, 0, 0), o2 = punto(j, 0, 0);
+      cunas.push([o.map((v, m) => (v + o2[m]) / 2), a, b]); P = [];
+    }
+    if (!P || (WA - A.w < 0.05 && WB - B.w < 0.05)) return;
+    const sa = bandas.izq[i], sb = bandas.der[j];
+    P.push(punto(i, sa, A.w), punto(i, sa, WA), punto(j, sb, -WB), punto(j, sb, -B.w));
+    const H = envolvente(P); if (H.length < 3) return;
+    let area = 0; for (let m = 0; m < H.length; m++) { const a = H[m], b = H[(m + 1) % H.length]; area += a[0] * b[1] - b[0] * a[1]; }
+    if (area < 0.02) return;
+    const m = H.reduce((o, p) => [o[0] + p[0] / H.length, o[1] + p[1] / H.length], [0, 0]);
+    if (dentro(m) || H.some(p => dentro(p))) return;
+    esquinas.push(H);
+  });
+  return { cunas, esquinas };
 }
 /* el tablero de un puente que sigue su trazado (3‑dic): una cinta con canto (arriba, abajo, los lados y las puntas) sobre la
    polilínea q ([x, y, z] del mapa), en coordenadas de la escena. Antes era una caja recta del primer al último punto del tramo

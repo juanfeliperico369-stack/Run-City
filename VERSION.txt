@@ -1,4 +1,4 @@
-Run City 0.35.1 (El valle que vio el autor)
-Run-City=e66ce44
+Run City 0.36.0 (De esquina a esquina)
+Run-City=6a547db
 motorcity=7907149
-armado=0a0638373593538ddc8c
+armado=88df3a48ed88190419f6
