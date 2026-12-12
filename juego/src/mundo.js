@@ -924,9 +924,17 @@ export class MundoOrbe {
   /* los edificios armados a menos de r m de [x, z] (para la cámara: solo los de cerca) */
   edificiosCerca(x, zs, r) { return [...this._cerca(this.rejObs, x, zs, r)]; }
   *_cerca(rej, x, zs, r = 0) { const vistos = new Set(); for (let i = Math.floor((x - r) / 40); i <= Math.floor((x + r) / 40); i++) for (let j = Math.floor((zs - r) / 40); j <= Math.floor((zs + r) / 40); j++) { const l = rej.get(i * 100000 + j); if (l) for (const o of l) if (!vistos.has(o)) { vistos.add(o); yield o; } } }
-  /* empuja un círculo fuera de los edificios (deslizando contra la pared); devuelve la posición corregida */
+  /* empuja un círculo fuera de los edificios (deslizando contra la pared); devuelve la posición corregida.
+     (12‑dic) Se repite hasta que ya no mueve, 4 pasadas a lo sumo. Cada pasa empuja una vez por cosa, y entre dos cosas juntas (dos
+     fachadas en ángulo, una fachada y la reja de un cerramiento) la segunda podía devolverlo dentro de la primera: una sola pasada lo
+     dejaba en la cuña, y en una calle angosta eso era quedar atrapado (D‑12). Lo encontró Claude B en EnCicla 3D (fisica3d.js) */
   resolver(x, zs, r, y = 0) {
     if (this.interior && this.interior.cerca(x, zs)) return this.interior.encerrar(x, zs, r);   // (8‑dic) adentro, solo cuentan sus paredes y sus muebles
+    let q = this._resolverUna(x, zs, r, y);
+    for (let i = 1; i < 4 && Math.abs(q[0] - x) + Math.abs(q[1] - zs) > 0.004; i++) { x = q[0]; zs = q[1]; q = this._resolverUna(x, zs, r, y); }
+    return q;
+  }
+  _resolverUna(x, zs, r, y) {
     let px = x, pz = zs;
     for (const o of this._cerca(this.rejObs, x, zs, r + 2)) {
       if (o.abierto || y > (o.techo ?? o.base + o.alto) - 0.3) continue;   // (9‑dic) bajo la cubierta se entra
