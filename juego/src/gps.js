@@ -382,6 +382,9 @@ for(let i=0;i<S.length;i+=12){const lote=await Promise.all(S.slice(i,i+12).map(a
    for(const e of TP.estaciones){const x=X(e.p[0],e.p[1]),y=Y(e.p[0],e.p[1]);if(Math.hypot(x-R,y-R)>R-4)continue;ctx.beginPath();ctx.arc(x,y,3.3,0,Math.PI*2);ctx.fillStyle='#ffffff';ctx.fill();ctx.lineWidth=1.7;ctx.strokeStyle=e.color;ctx.stroke();}}
   /* (12‑dic, A3) los lugares de cerca, con los íconos de la familia (los del Transporte Público ya van arriba) */
   if(F)this._iconosRadar=iconosLugares(ctx,[...F.lugares,...(this.piezasMapa||[]).filter(l=>Math.abs(l.p[0]-p[0])<alcanceF&&Math.abs(l.p[1]-p[1])<alcanceF)],v=>[X(v[0],v[1]),Y(v[0],v[1])],5.6,2,w,h);
+  /* (13‑dic, N4) la carrera: el circuito en crema con su borde, y los rivales con su pintura (un tono en el radar, nada en el suelo) */
+  if(this.circuito){trazo(this.circuito.pts,'rgba(10,35,66,0.85)',6.4);trazo(this.circuito.pts,'#e8e4c4',3.4);
+   for(const q of this.circuito.puntos?.()||[]){const x=X(q[0],q[1]),y=Y(q[0],q[1]);if(Math.hypot(x-R,y-R)>R-4)continue;ctx.beginPath();ctx.arc(x,y,3.6,0,Math.PI*2);ctx.fillStyle=q[2];ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='#111';ctx.stroke();}}
   if(mostrarRuta&&this.ruta){const pts=rutaRestante(this.ruta,g);trazo(pts,'rgba(10,35,66,0.85)',7.4);trazo(pts,C.ruta[1],4.4);flechasRuta(ctx,pts,v=>[X(v[0],v[1]),Y(v[0],v[1])],20,3.4,'#3d362c',w,h);}   /* (13‑dic) rosada, como en el mapa */
   if(mostrarRuta&&this.destino){const dp=this.ruta?.destino||this.destino.p,dx=X(dp[0],dp[1])-R,dy=Y(dp[0],dp[1])-R,d=Math.hypot(dx,dy);
    if(d<R-10)alfilerEn(ctx,R+dx,R+dy,0.7);

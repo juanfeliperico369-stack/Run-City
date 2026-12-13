@@ -2,6 +2,53 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 13-dic-2026 · Run City 0.41.0 «Rueda a rueda» · Claude A (el central): el manejo y las carreras (N4)
+El autor, el 13‑dic: «para Run City necesito que adapte en algunos vehículos la forma de manejo y de carreras que ya contienen muchos juegos de carreras conocidos como Need For Speed, Fórmula 1, Nascar, etc. Esto servirá mucho para lo que se convertirá Turno Cero». Es la N4 de `docs/PEDIDO-DEL-AUTOR-13DIC.md`, la mía en el reparto. Solo se toman mecánicas: ningún nombre, arte ni música de esos juegos, y ninguna marca.
+
+**Qué cambió:**
+- **Motor City 5.10.0** (motorcity #81, unido en verde): `motor-v6/src/fisica/manejo-carrera.js`, para que Turno Cero lo herede. Tres perfiles:
+  - **callejera:** derrape con el freno de mano, que carga el nitro, y el nitro de un toque;
+  - **gran premio:** carga aerodinámica, llantas que se gastan (blanda, media y dura), pits con limitador de 80 km/h y cambio de llantas en 2,4 s, y la zona de adelantar: si pasa la línea de detección a menos de 1 s del de adelante, se abre el ala en la recta;
+  - **rueda a rueda:** el rebufo que chupa detrás de otro, el empuje en grupo y los toques que no frenan.
+  - Lo común: los «casi» y los golpes dan eventos y sonido, y el carro se sacude.
+- **El circuito** (`juego/src/circuitos.js`): sale de las calles de carros que hay cerca del jugador, con sus puentes y sin las peatonales ni las escaleras.
+  - Busca un ciclo de 1,5 a 3 km en el grafo de la red vial, lo suaviza y lo deja al ancho de la calzada (sin los andenes).
+  - Calcula la velocidad de cada curva y marca la línea de detección y los pits.
+  - Los rivales siguen su línea, frenan antes de las curvas, buscan el rebufo y adelantan por el lado libre.
+- **El modo** (`juego/src/modos/carreras.js`). Se abre con «🏁 Carreras» en la pausa y con «Circuito» en la portada:
+  - lo que se arma: la parrilla de seis, la cuenta con cinco luces (en el HUD y en el pórtico), las vallas rojas y blancas cada 2 m (naranjas por dentro de las curvas cerradas), los conos de los pits y las vueltas según el largo (de 1 a 3, unos 3 minutos);
+  - el HUD en la esquina: el puesto, la vuelta, el tiempo, el nitro y las llantas;
+  - los botones del nitro (🔥), el derrape (↯, sostenido) y el de adelantar (⇈), que solo aparece cuando se puede; en el teclado, N o Shift, la barra y F;
+  - durante la carrera el tráfico se esconde y se guarda el vehículo de antes;
+  - los resultados en un panel, y los récords en el guardado.
+- **Los carros de carrera** (`juego/src/dinamica.js` y `comun/modelos/vehiculos.js`): el deportivo (200 km/h), el monoplaza (280 km/h) y el de óvalo (250 km/h).
+  - Tienen cifras del orden de las reales y la suspensión dura: se balancean menos que el carro de calle.
+  - Los modelos son de colores planos, sin marcas ni números de equipos.
+- **El gancho** `ajusteDinamica` en `juego/src/jugador.js`: el modo multiplica la dinámica del carro (el nitro, el rebufo, las llantas) sin tocar la de la ciudad.
+- **El radar** (`juego/src/gps.js`) dibuja el circuito y a los rivales con su color.
+- **El guardado** (`juego/src/guardado.js`) suma `carreras`: las ayudas y, por tipo, las corridas, las ganadas, el mejor puesto y la mejor vuelta. No rompe el guardado: se mezcla con la base.
+- **Solo en Orbe y Orbe II.** En el valle la gente cruza la calle, y en las ediciones ni se ofrece. Lo anoté como M‑28 en `docs/PREGUNTAS-PENDIENTES.md`.
+
+**Pruebas (en `juego/pruebas/todo.mjs` y en la CI):**
+- `circuitos.mjs`: el circuito cerca del Kilómetro Cero va sobre la calzada (a menos de media calzada y 0,5 m del centro de una vía) y cierra; un rival da la vuelta sin salirse y pasa con el rebufo.
+- `carreras.mjs`: una carrera entera, con las luces en orden, nada que se mueva en la cuenta, la meta, los seis puestos, el panel y los récords; en el gran premio, el limitador de los pits y el cambio de llantas; salir no cuenta.
+- `carreras-navegador.mjs`, a 412 × 860 y con toques, en la CI de `juego.yml`:
+  - la portada y el panel, con botones de 44 px o más;
+  - la cuenta no deja arrancar;
+  - un piloto con las flechas anda 300 m sin pasar las vallas;
+  - el nitro se prende con su botón;
+  - la pausa congela el tiempo, y terminar la carrera devuelve el vehículo, el tráfico y el HUD.
+- `dinamica.mjs` incluye los tres carros nuevos: llegan a su máxima, suben, frenan, doblan sin pasarse del agarre, se balancean apenas y no saltan.
+
+**Lo que sigue:**
+- **N4 en Turno Cero:** el manejo ya está en el motor. Lo conecta quien lleve Turno Cero, sin rehacerlo.
+- **Las motos de carrera** (M‑27): con el mismo motor y otro perfil.
+- **Claude B:** N3 (las cámaras y los modos de las ediciones) y N2/B7 (la bici como la de los juegos de mundo abierto).
+- **Toqué dos archivos de Claude B, poco:**
+  - `juego/src/dinamica.js`: solo agregué las tres entradas de carrera y el balanceo por vehículo (`rolido`);
+  - `juego/src/jugador.js`: solo el gancho `ajusteDinamica`.
+- **Firma:** — Claude A
+
 ## 13-dic-2026 · Run City 0.40.0 «Mapa en limpio» · Claude A (el central): el mapa como el de EnCicla, y el pedido del 13‑dic
 El autor, el 13‑dic, sobre el mosaico de lo lejano frente al GPS de EnCicla: «este tipo de mapa no es el que quiero, se ve horrendo, el de EnCiCla o el del metro si son buenos mapas, así que recrea lo igual y mejor». Y luego: «dale a ese mapa un aspecto más minimalista».
 

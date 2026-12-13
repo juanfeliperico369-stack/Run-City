@@ -45,7 +45,15 @@ export const VEHICULOS = Object.freeze({
   moped:    { vmax: 50, acel: 3.2, kv: 0.4,  fis: 1.25, freno: 6.0, roce: 0.25, agarre: 4.4, radio: 2.8, man: 1.6, alfa: 5,   salto: 0,   inclina: 'dos',   base: 1.25, motor: true },
   moto:     { vmax: 90, acel: 5.5, kv: 0.35, fis: 1.8,  freno: 7.5, roce: 0.3,  agarre: 4.8, radio: 3.0, man: 1.6, alfa: 4.5, salto: 0,   inclina: 'dos',   base: 1.4,  motor: true },
   auto:     { vmax: 90, acel: 4.5, kv: 0.4,  fis: 1.8,  freno: 7.5, roce: 0.3,  agarre: 5.2, radio: 5.5, man: 2.0, alfa: 3,   salto: 0,   inclina: 'carro', base: 2.6,  motor: true },
-  camion:   { vmax: 70, acel: 2.2, kv: 0.4,  fis: 1.4,  freno: 5.5, roce: 0.35, agarre: 3.2, radio: 9.0, man: 2.0, alfa: 2,   salto: 0,   inclina: 'carro', base: 3.8,  motor: true }
+  camion:   { vmax: 70, acel: 2.2, kv: 0.4,  fis: 1.4,  freno: 5.5, roce: 0.35, agarre: 3.2, radio: 9.0, man: 2.0, alfa: 2,   salto: 0,   inclina: 'carro', base: 3.8,  motor: true },
+  /* los de las carreras (N4 del pedido del 13‑dic), solo en los circuitos cerrados: la máxima es la física (fis 1), así el
+     rebufo y el nitro la suben como pide el aire (motor-v6/src/fisica/manejo-carrera.js). El agarre es el del límite, no el
+     cómodo de la ciudad. Del orden de los reales: un deportivo de calle llega a 100 km/h en unos 4,5 s y se agarra a 0,9 g; un
+     monoplaza, en unos 2,6 s, con 1,6 g sin carga (la carga del perfil «pista» lo lleva a 4 g); uno de óvalo, en unos 3,4 s y 1,1 g.
+     La suspensión de carreras es dura: se balancean menos que el carro de calle (rolido, en rad por m/s² de lateral) */
+  deportivo: { vmax: 200, acel: 6.5, kv: 0.3, fis: 1,   freno: 9,   roce: 0.25, agarre: 9,   radio: 5.5, man: 2.0, alfa: 4.5, salto: 0,   inclina: 'carro', base: 2.6,  motor: true, rolido: 0.005 },
+  formula:   { vmax: 280, acel: 10,  kv: 0.3, fis: 1,   freno: 14,  roce: 0.2,  agarre: 16,  radio: 4.5, man: 2.0, alfa: 6,   salto: 0,   inclina: 'carro', base: 3.6,  motor: true, rolido: 0.0015 },
+  stock:     { vmax: 250, acel: 8,   kv: 0.3, fis: 1,   freno: 10,  roce: 0.3,  agarre: 11,  radio: 6,   man: 2.0, alfa: 4,   salto: 0,   inclina: 'carro', base: 2.8,  motor: true, rolido: 0.004 }
 });
 /* los parámetros en m/s de un vehículo (con las mejoras de la racha: extraVel sube la máxima y la potencia, extraManejo el
    agarre); null si el vehículo no rueda con esta dinámica */
@@ -121,7 +129,7 @@ export function poseDinamica(q, P, { v, w, a, pend }, dt, menosMovimiento = fals
   let alabeo = 0, cab = Math.atan(limitar(pend || 0, -0.45, 0.45)), tau = 0.16;
   if (P.inclina === 'dos') { alabeo = -Math.atan(lat / G); cab += limitar(a, -8, 4) * 0.004; tau = 0.18; }
   else if (P.inclina === 'tabla') { alabeo = -0.6 * Math.atan(lat / G); tau = 0.14; }
-  else { alabeo = limitar(lat, -9, 9) * (P.id === 'camion' ? 0.011 : 0.008); cab += limitar(a, -8, 4) * 0.006; tau = 0.22; }
+  else { alabeo = limitar(lat, -9, 9) * (P.rolido ?? (P.id === 'camion' ? 0.011 : 0.008)); cab += limitar(a, -8, 4) * 0.006; tau = 0.22; }
   if (menosMovimiento) alabeo *= 0.5;
   alabeo = limitar(alabeo, -0.55, 0.55);
   const k = 1 - Math.exp(-dt / tau);
