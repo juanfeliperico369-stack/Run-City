@@ -19,7 +19,8 @@ import { armarEdificio } from '../../comun/modelos/arquitectura.js';
 import { indexarSectores } from './indice-sectores.js';
 import { decodificar, normalizarIndice } from '../../comun/sector-formato.js';   // el valle en formato 2 (2‑dic)
 import { RegistroSectorial, dependenciasDirectas, nodosDisponibles } from './registro-sectorial.js';
-import { bordesDeVia, rejillaPisable, enOtraPisable } from './bordes.js';   // las barandas y los muros de contención (8‑dic, § 3.1)
+import { bordesDeVia, rejillaPisable, enOtraPisable } from './bordes.js';
+import { referenciaCruce, ejeDe } from './trafico-principal.js';   // el eje de cada semáforo: la avenida o la calle que la cruza (13‑dic)   // las barandas y los muros de contención (8‑dic, § 3.1)
 
 const Zs = z => -z;
 /* el valle con la cara de Medellín (pedido del autor del 1‑dic): el ladrillo a la vista manda (casas de ladera, torres de El
@@ -443,7 +444,7 @@ export class MundoOrbe {
     this.rejBaranda = new Map();   // las barandas de los bordes con caída (bordes.js): chocan como una pared baja
     this._tapados = new Set(); this._tapaCuadro = 0; this._tapaSucio = false;   // los edificios que tapan la vista (tapar)
     this.faroles = new Map();   // los postes de luz puestos [x, altura del suelo, z, giro]: el ambiente enciende los más cercanos de noche
-    this.lucesSemaforo = new Map(); this.revisionSemaforos = 0;   // los semáforos puestos [x, suelo, z, giro, sector, posición del cruce]: semaforos.js los enciende (A‑4)
+    this.lucesSemaforo = new Map(); this.revisionSemaforos = 0;   // los semáforos puestos [x, suelo, z, giro, sector, posición del cruce, eje]: semaforos.js los enciende (A‑4)
     this.utileria = new Map(); this.revisionUtileria = 0;   // la utilería liviana de cada sector con decorado (0.28): utileria.js la hace volar
     this.stats = { construidos: 0, triangulos: 0, ms: 0 };
   }
@@ -2294,15 +2295,17 @@ export class MundoOrbe {
         }
       }
     }
-    /* los semáforos de los cruces: uno por esquina, mirando al que llega */
+    /* los semáforos de los cruces: uno por esquina, mirando al que llega. Cada uno lleva el eje de su vía (13‑dic): la avenida (0) o
+       la calle que la cruza (1), que se turnan el verde (faseEje de trafico-principal.js) */
     for (const n of s.nodos) {
       if (n.cruce !== 'semaforo') continue;
-      const ts = this._tramosDeNodo(n.id).filter(t => t.red === 'vial'), zona = this.zonaEn(...n.posicion);
+      const ts = this._tramosDeNodo(n.id).filter(t => t.red === 'vial'), zona = this.zonaEn(...n.posicion), ref = referenciaCruce(n, ts);
       for (const t of ts.slice(0, 4)) {
         const pts = t.hasta === n.id ? [...t.puntos].reverse() : t.puntos, a = pts[0], b = pts[1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, dx = (b[0] - a[0]) / l, dz = (b[1] - a[1]) / l, d0 = t.calzada_m / 2 + 1.0, w = t.calzada_m / 2 + 0.8;
         const x = a[0] + dx * (d0 + 3.5) - dz * w, zs = a[1] + dz * (d0 + 3.5) + dx * w;
         poner('semaforo', x, zs, Math.atan2(dx, dz) + Math.PI, zona);
-        this.lucesSemaforo.set(Math.round(x) + ',' + Math.round(zs), [x, this.alturaCalle(x, zs), zs, Math.atan2(dx, dz) + Math.PI, s.id, n.posicion]); this.revisionSemaforos++;
+        const u = salidaDe(t, n.id);
+        this.lucesSemaforo.set(Math.round(x) + ',' + Math.round(zs), [x, this.alturaCalle(x, zs), zs, Math.atan2(dx, dz) + Math.PI, s.id, n.posicion, ejeDe(ref, u[0], u[1])]); this.revisionSemaforos++;
       }
     }
     /* parques y plazas: árboles, bancas y la fuente */

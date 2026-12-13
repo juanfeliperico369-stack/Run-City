@@ -8,9 +8,10 @@
    - Las esquinas de verdad son las de Run Scooter: en el carril 1 se dobla a la izquierda, en el 4 a la derecha y en el medio se
      sigue derecho. Antes de cada una, los letreros de pie en el borde de la vía (nada va pintado en el suelo) y el letrero de
      arriba dicen a qué calle sale cada carril.
-   - Los cruces con semáforo son los del valle: la luz es la misma que ven los carros (faseCruce), puesta en la escala de Run
-     Scooter. Con el tráfico encendido, los carros que cruzan son los del valle (X.real), y un choque solo tumba si te pasaste el
-     rojo: con verde o ámbar el carro debía esperarte.
+   - Los cruces con semáforo son los del valle: la luz es la misma que ven los carros (faseEje, la del eje por donde se llega: la
+     avenida o la calle que la cruza, que se turnan el verde desde el 13‑dic), puesta en la escala de Run Scooter. Con el tráfico
+     encendido, los carros que cruzan son los del valle (X.real), y un choque solo tumba si te pasaste el rojo: con verde o ámbar
+     el carro debía esperarte.
    - Los controles: la palanca o las flechas a un lado cambian de carril, arriba salta y abajo se agacha. Deslizar el dedo hace lo
      mismo, como en Run Scooter. ⤒ salta, ■ frena (mantenido), ⚡ es el impulso (toques seguidos, o Shift) y los ✉ entregan a
      cada lado (Q y E).
@@ -20,7 +21,7 @@ import { EscenaSinFin, PosturaJugador, CamaraSinFin, aplicarPostura } from '../.
 import { FuenteValle } from '../../comun/sin-fin/fuente-valle.js';
 import { inicioCarrera } from './inicio-carrera.js';
 import { alturasTramo } from './calzadas.js';
-import { cicloCruceActual } from './trafico-principal.js';
+import { cicloCruceActual, ejeCruce } from './trafico-principal.js';
 
 export { FuenteValle, faseRS } from '../../comun/sin-fin/fuente-valle.js';
 
@@ -39,7 +40,8 @@ export class Carrera {
     this.activa = false; this.resultado = null; this.alSalir = null; this.entrada = null;
     this.vista = new EscenaSinFin({ escena, emision: 0.42 }); this._precargada = false;
     this.postura = new PosturaJugador(); this.cam = new CamaraSinFin();
-    this.fuente = new FuenteValle({ mundo, trafico, alturas: alturasTramo, ciclo: cicloCruceActual });
+    // la luz del corredor es la del eje por donde llega (13‑dic): la misma que ven los carros que cruzan y la luz de la esquina
+    this.fuente = new FuenteValle({ mundo, trafico, alturas: alturasTramo, ciclo: cicloCruceActual, eje: (n, dx, dz) => ejeCruce(mundo, n, dx, dz) });
     this.co = null; this.t = 0; this._q = {}; this._H = {}; this._esperas = {};
     this._tecla = e => this._alTecla(e);
     this._abajo = e => { if (this.activa && !document.body.classList.contains('manejo-avanza')) this._toque = { id: e.pointerId, x: e.clientX, y: e.clientY, usado: false }; };

@@ -12,25 +12,31 @@
      (X.real) y la luz va con su reloj. Sin él, cruzan los carros de Run Scooter;
    - semaforo(nodo) (opcional): si en ese nodo hay semáforo. Por defecto, el del mundo (cruce === 'semaforo'). EnCicla 3D pone
      los suyos en la ciudad y vuelve cebras los del valle, pero en la carrera valen los del valle (los marca semaforoValle).
+   - eje(nodo, dx, dz) (opcional, 13‑dic): el eje del cruce por donde llega el corredor, 0 (la avenida) o 1 (la calle que la cruza),
+     como lo ven los carros y las luces del valle (ejeCruce, de juego/src/trafico-principal.js). Por defecto 0: el corredor tiene
+     la fase de la avenida, la de siempre (así la usa EnCicla 3D, que dibuja sus propias luces y no tiene carros del valle).
    Coordenadas del mapa: x al este y z al norte; en la escena el norte es −Z. */
 import { RS } from './corredor.js';
 
 const angulo = a => Math.atan2(Math.sin(a), Math.cos(a));
 
-/* la fase del semáforo del valle (la que ven los carros y las luces de la esquina, como faseCruce) puesta en la escala de Run
+/* la fase del semáforo del valle (la que ven los carros y las luces de la esquina, como faseEje) puesta en la escala de Run
    Scooter: verde de 0 a 6,5 s, ámbar de 6,5 a 7,8 s y rojo de 7,8 a 12,4 s. En el verde se conserva lo que le falta, porque el bot
-   frena si queda poco, como en el original */
-export function faseRS(t, pos, C) {
+   frena si queda poco, como en el original. El eje 1 (13‑dic) es el mismo reloj corrido hasta su verde, que empieza después del
+   ámbar del eje 0 y un rojo total (C.todoRojo, medio segundo si el ciclo no lo trae), y dura lo que queda del ciclo */
+export function faseRS(t, pos, C, eje = 0) {
   const L = C.ciclo; let f = (t + (pos[0] * 7 + pos[1] * 3) % L) % L; if (f < 0) f += L;
-  if (f < C.verde) return Math.max(0, RS.TG - (C.verde - f));
-  if (f < C.verde + C.ambar) return RS.TG + (f - C.verde) / C.ambar * RS.TY;
-  return RS.TG + RS.TY + (f - C.verde - C.ambar) / (L - C.verde - C.ambar) * RS.TR;
+  let verde = C.verde;
+  if (eje === 1) { const r = C.todoRojo ?? 0.5; f = ((f - C.verde - C.ambar - r) % L + L) % L; verde = L - C.verde - 2 * C.ambar - 2 * r; }
+  if (f < verde) return Math.max(0, RS.TG - (verde - f));
+  if (f < verde + C.ambar) return RS.TG + (f - verde) / C.ambar * RS.TY;
+  return RS.TG + RS.TY + (f - verde - C.ambar) / (L - verde - C.ambar) * RS.TR;
 }
 
 export class FuenteValle {
-  constructor({ mundo, alturas, ciclo, trafico = null, semaforo = n => n.cruce === 'semaforo' }) {
+  constructor({ mundo, alturas, ciclo, trafico = null, semaforo = n => n.cruce === 'semaforo', eje = () => 0 }) {
     if (typeof alturas !== 'function' || typeof ciclo !== 'function') throw new Error('FuenteValle necesita alturas(t, h0) y ciclo()');
-    Object.assign(this, { mundo, alturas, ciclo, trafico, semaforo }); this.fin = null;
+    Object.assign(this, { mundo, alturas, ciclo, trafico, semaforo, eje }); this.fin = null;
   }
   empezar(tramo, alFrente) { this.fin = { tramo, nodo: alFrente ? tramo.hasta : tramo.desde }; }
   /* la cota de cada punto como la dibuja el mundo (desde el nodo inicial del tramo) y, donde el sector ya llegó, la del piso de
@@ -72,8 +78,8 @@ export class FuenteValle {
     this._seguir(co, defecto);
     if (salidas.length > 1) co.esquina(sNodo, iNodo, salidas, defecto);
     if (N && this.semaforo(N) && Array.isArray(N.posicion)) {
-      const pos = N.posicion, tr = this.trafico;
-      co.cruce(sNodo, { fase: t => faseRS(tr ? tr.t : t, pos, this.ciclo()), real: !!(tr && tr.activo), pos, nodo });
+      const pos = N.posicion, tr = this.trafico, e = this.eje(N, Math.sin(rumbo), Math.cos(rumbo)) === 1 ? 1 : 0;   // el eje por donde se llega
+      co.cruce(sNodo, { fase: t => faseRS(tr ? tr.t : t, pos, this.ciclo(), e), real: !!(tr && tr.activo), pos, nodo, eje: e });
     }
     return true;
   }

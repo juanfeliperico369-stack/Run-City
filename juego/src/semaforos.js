@@ -1,6 +1,7 @@
 /* Run City · las luces de los semáforos (A‑4 y A‑6 de la F7, Claude B, 6‑dic‑2026).
    Los semáforos de las esquinas eran la caja sin luces, aunque los carros sí respetaban su ciclo (trafico-principal.js). Ahora
-   cada uno enciende la fase de su cruce con el reloj de los carros (faseCruce: una sola regla para los dos):
+   cada uno enciende la fase de su cruce con el reloj de los carros (faseEje: una sola regla para los dos). Desde el 13‑dic, la del eje
+   de su vía: los de la avenida y los de la calle que la cruza se turnan el verde, con un rojo total entre los dos:
    - el orden de siempre: el rojo arriba, el ámbar en medio y el verde abajo;
    - y la forma, para quien no distingue bien los colores: el rojo es un cuadrado, el ámbar un rombo y el verde un círculo;
    - el verde es verde azulado, como el de los semáforos de verdad, que así se separa mejor del rojo.
@@ -8,7 +9,7 @@
    Son tres mallas instanciadas para todos los semáforos cercanos (tres llamadas de dibujo), y los colores se tocan solo
    cuando una fase cambia. Se ven hasta donde se ve el decorado (mundo.decoradoHasta), que es donde están las cajas. */
 import { THREE } from './motor.js';
-import { faseCruce } from './trafico-principal.js';
+import { faseEje } from './trafico-principal.js';
 
 /* en el modelo del semáforo (comun/modelos/ciudad.js) las luces miran hacia +z, a 0,135 m del eje del poste */
 export const LAMPARAS = Object.freeze([
@@ -65,7 +66,7 @@ export class LucesSemaforo {
     if ((this._t -= dt) > 0) return; this._t = 0.1;   // las fases cambian cada pocos segundos: diez miradas por segundo sobran
     const reloj = Number.isFinite(t) ? t : this.reloj; let cambio = false;
     for (let i = 0; i < this.lista.length; i++) {
-      const fase = faseCruce(reloj, this.lista[i][5]);
+      const fase = faseEje(reloj, this.lista[i][5], this.lista[i][6] || 0);   // la fase del eje de su vía (13‑dic): la avenida y la calle se turnan
       if (this.fases[i] === fase) continue;
       this.fases[i] = fase; cambio = true;
       for (const [k, L] of LAMPARAS.entries()) this.mallas[k].setColorAt(i, L.fase === fase ? this.encendida[k] : this.apagada);
