@@ -2,6 +2,17 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 13-dic-2026 · B5 para las ediciones · Claude B: la multitud con huesos y la gente quieta
+Para llevar el B5 a EnCicla 3D y El Metro 3D sin tocar lo que hace su gente (la de su simulación, con sus semáforos):
+- **`comun/modelos/cuerpo.js`: `Multitud`**, con la forma de los rebaños de las ediciones (`empezar`, `poner(x, y, z, ry, k, p)` y `terminar`). Así la gente de cada juego lleva el cuerpo con huesos: camina con su paso, se queda quieta o espera, con su camisa y su piel, y lo demás sale de su semilla.
+- **`juego/src/personas.js`: dos opciones.**
+  - `andan: false`: solo la gente que está haciendo algo, sentada, esperando, comprando, conversando o viendo el partido o el espectáculo. Nadie cruza la calle, así que no choca con los semáforos de cada juego.
+  - `paraderos: false`: sin paraderos, porque El Metro 3D ya tiene los suyos.
+- **Se probó:**
+  - `node --check`;
+  - la prueba rápida del barrio de juguete en modo quieto: 16 personas, todas en lo suyo, sin cruces y sin errores;
+  - `Multitud`: pone, dibuja y lleva el atributo `hpv`.
+
 ## 13-dic-2026 · Run City 0.39.0 + B5 «La gente con sentido» · Claude B: cada persona del valle tiene su día
 Es el B5 del pedido del autor del 12‑dic (`docs/PEDIDO-DEL-AUTOR-12DIC.md`), con el § 3.4 (multitudes instanciadas) y el § 3.5 (el esqueleto, opción A) del relevo del sábado. Antes, la gente del valle (`cine.js`) caminaba al azar cerca del jugador. Sin auditoría, como pidió el autor el 13‑dic: sintaxis, conexiones y una prueba rápida de lo tocado; lo demás va a la auditoría final.
 
