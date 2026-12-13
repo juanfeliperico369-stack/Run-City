@@ -17,10 +17,11 @@ jobs:
           python3 -B - "$RUNNER_TEMP/x1/informe-x1.json" <<'PY'
           import json,sys
           x=json.load(open(sys.argv[1])); g=x['centro']
-          # el valle con las tandas 1 a 9 de la ruta 2b (0.20.0: de Copacabana a La Estrella, con el centro oriente; las tandas
-          # 7, 8 y 9 no suman ciclorrutas): 730 tramos y 41.81 km (con las tandas 1 y 2, 698 tramos y 40,23 km; con la 1, 688 y 39,85 km;
-          # antes de las tandas, 99 tramos y 4,91 km)
-          assert len(g['tramos'])==730 and 41761<g['longitud_m']<41861
+          # (12‑dic, 0.36.0) la red de ciclorrutas del valle entera (mundo/tuberia/valle/ciclorrutas.py): todos los pedazos de 20 m o
+          # más y sin las colitas que pasaban de largo un cruce, 1 819 tramos y 120,15 km. Antes el craqueo se quedaba con el pedazo
+          # conectado más grande: con las tandas 1 a 9 de la ruta 2b (0.20.0), 730 tramos y 41,81 km (con las tandas 1 y 2, 698 tramos
+          # y 40,23 km; con la 1, 688 y 39,85 km; antes de las tandas, 99 tramos y 4,91 km)
+          assert len(g['tramos'])==1819 and 120096<g['longitud_m']<120196
           assert len(x['puntos_ciclistas'])==len(x['puntos_control'])==20
           assert len({p['id'] for p in x['puntos_ciclistas']})==20
           assert isinstance(x['cotejo_osm'],str)

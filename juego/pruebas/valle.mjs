@@ -62,7 +62,10 @@ try {
     const mirador = I.escenas.find(s => s.id === 'mirador_valle_despeje').posicion;
     const destino = await p.evaluate(M => { const m = window.RUN_CITY._mundo, e = window.RUN_CITY.estado(); let b = null; for (const s of m.datos.values()) for (const n of s.nodos) { const d = Math.hypot(n.posicion[0] - e.x, n.posicion[1] - e.z), k = Math.hypot(n.posicion[0] - M[0], n.posicion[1] - M[1]); if (d > 240 && d < 340 && (!b || k < b.k)) b = { p: n.posicion, k, h: n.altura_m }; } return b; }, mirador);
     assert.ok(destino, 'hay vía hacia el mirador');   // desde la parada del bus, la vía sube unos 20 m hasta el alto antes de bajar
-    const t = await conducir(p, cerrarPaneles, destino.p, 15, null, 150000);
+    /* (12‑dic) 240 s de juego, como las demás del valle: la ruta mide 849 m y sube 38 m, y con la física real de los vehículos (el
+       pedido del autor del 3‑dic, en el juego desde el 8‑dic) la bici sube Las Palmas a 11-17 km/h, como en la calle: llega en unos
+       140 a 165 s. Los 150 s eran de la física arcade, con la que llegaba en 80 */
+    const t = await conducir(p, cerrarPaneles, destino.p, 15, null, 240000);
     await p.waitForFunction(() => window.RUN_CITY.valle().hojas >= 2, null, { timeout: 30000 });
     const v1 = await valle();
     assert.ok(v1.vistos.includes('bienvenida_gomez_hojas'), 'Gómez celebra la primera Hoja');

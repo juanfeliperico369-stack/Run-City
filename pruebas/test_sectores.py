@@ -171,5 +171,40 @@ class Sectores(unittest.TestCase):
                                 puntos=[[100,100],[120,100]], atajo={'tipo':'rampa','recompensa':1.5}))
         self.assertTrue(any('red ciclovia discontinua' in e for e in self.validar(s)))
 
+    def validar_valle(self, s):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / 'sector.json'
+            p.write_text(json.dumps(s), encoding='utf-8')
+            return validar([p], ciclovia_por_pedazos=True)
+
+    def test_valle_ciclovia_por_pedazos_que_llegan_a_una_calle(self):
+        # (12‑dic) en el valle la ciclovía va entera, por pedazos, como en la ciudad: el segundo pedazo sale del nodo «a» de la calle
+        s = sector()
+        s['nodos'].append({'id': 'd', 'posicion': [10, 60], 'altura_m': 0, 'cruce': 'ninguno'})
+        s['tramos'].append(dict(s['tramos'][1], id='ciclo2', desde='a', hasta='d', puntos=[[10, 10], [10, 60]]))
+        s['nodos'][0]['cruce'] = 'cebra'
+        self.assertEqual(self.validar_valle(s), [])
+        self.assertTrue(any('red ciclovia discontinua' in e for e in self.validar(s)))   # en Orbe, la red sigue entera
+
+    def test_valle_ciclovia_sendero_suelto(self):
+        # un sendero de un parque, de 30 m, que no toca ninguna calle: es de verdad, y entra
+        s = sector()
+        s['nodos'] += [{'id': 'd', 'posicion': [100, 100], 'altura_m': 0, 'cruce': 'ninguno'}, {'id': 'e', 'posicion': [130, 100], 'altura_m': 0, 'cruce': 'ninguno'}]
+        s['tramos'].append(dict(s['tramos'][1], id='sendero', desde='d', hasta='e', puntos=[[100, 100], [130, 100]]))
+        self.assertEqual(self.validar_valle(s), [])
+
+    def test_valle_ciclovia_retazo(self):
+        # un retazo de 12 m no se alcanza a ver como ciclorruta: sale
+        s = sector()
+        s['nodos'] += [{'id': 'd', 'posicion': [100, 100], 'altura_m': 0, 'cruce': 'ninguno'}, {'id': 'e', 'posicion': [112, 100], 'altura_m': 0, 'cruce': 'ninguno'}]
+        s['tramos'].append(dict(s['tramos'][1], id='retazo', desde='d', hasta='e', puntos=[[100, 100], [112, 100]]))
+        self.assertTrue(any('1 pedazos de menos de 20 m' in e for e in self.validar_valle(s)))
+
+    def test_valle_calle_discontinua(self):
+        s = sector()
+        s['nodos'] += [{'id': 'd', 'posicion': [100, 100], 'altura_m': 0, 'cruce': 'ninguno'}, {'id': 'e', 'posicion': [120, 100], 'altura_m': 0, 'cruce': 'ninguno'}]
+        s['tramos'].append(dict(s['tramos'][0], id='aislada', desde='d', hasta='e', puntos=[[100, 100], [120, 100]]))
+        self.assertTrue(any('red vial discontinua' in e for e in self.validar_valle(s)))
+
 if __name__ == '__main__':
     unittest.main()

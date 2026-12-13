@@ -666,7 +666,10 @@ def con_alturas(t, q, clave, tol=0.15, corto=4.0):
     return P, H
 
 
-def armar_red(piezas, caja, auditoria_ciclista=None):
+MIN_CICLO = 20.0   # (12‑dic) el pedazo de ciclorruta más corto que entra, en metros
+
+
+def armar_red(piezas, caja, auditoria_ciclista=None, ciclovia_entera=True):
     x0, z0, x1, z1 = caja
     clave = lambda x, z: (round(x, 2), round(z, 2))
     nodos, alturas, grado = {}, defaultdict(list), defaultdict(set)
@@ -705,7 +708,10 @@ def armar_red(piezas, caja, auditoria_ciclista=None):
         cic = [tr for tr in tramos if TIPOS[tr['t'].k][0] == 'ciclovia']
         usados_c = {tr[k] for tr in cic for k in ('desde', 'hasta')}
         auditoria_ciclista.update({'fuente': FUENTE, 'caja_m': list(caja), 'nodos': [{**n, 'tipos': sorted(n['tipos'])} for k,n in nodos.items() if k in usados_c], 'tramos': [{'id': 'c-audit-'+str(i+1), 'desde':tr['desde'], 'hasta':tr['hasta'], 'puntos':[list(p) for p in tr['puntos']], 'ancho_m':float(tr['t'].ancho), 'nivel':int(tr['t'].capa), 'nombre':tr['t'].nombre, 'confianza':'clasificacion_motor_valle; ancho nominal o fuente oficial sin distincion por tramo'} for i,tr in enumerate(cic)]})
-    # la red conectada más grande de cada tipo (lo que queda suelto sí se conecta, pero fuera de la rebanada)
+    # la red conectada más grande de cada tipo (lo que queda suelto sí se conecta, pero fuera de la rebanada). (12‑dic, el autor:
+    # «las del mundo 3D están cortadas y hasta se pierden») la ciclovía va entera, como en la ciudad: sus pedazos se unen por las
+    # calles. Quedarse con el pedazo más grande dejaba fuera 1 122 tramos (80 km de los 129); ahora solo sale el de menos de
+    # MIN_CICLO metros, que no se alcanza a ver como ciclorruta (orbe.validar con ciclovia_por_pedazos lo acepta así)
     sueltos = {}
     for red in ('vial', 'ciclovia'):
         ts = [tr for tr in tramos if TIPOS[tr['t'].k][0] == red]
@@ -721,13 +727,59 @@ def armar_red(piezas, caja, auditoria_ciclista=None):
                 grupo.add(n); pila.extend(vec[n])
             for n in grupo: comp[n] = n0
             if mejor is None or len(grupo) > len(mejor): mejor = grupo
-        quitar = [tr for tr in ts if mejor is None or tr['desde'] not in mejor]
+        if red == 'ciclovia' and ciclovia_entera:
+            largo_c = defaultdict(float)
+            for tr in ts: largo_c[comp[tr['desde']]] += LineString(tr['puntos']).length
+            quitar = [tr for tr in ts if largo_c[comp[tr['desde']]] < MIN_CICLO]
+        else: quitar = [tr for tr in ts if mejor is None or tr['desde'] not in mejor]
         largo = sum(LineString(tr['puntos']).length for tr in quitar)
         sueltos[red] = {'tramos': len(quitar), 'km': round(largo / 1000, 2)}
         for tr in quitar: tramos.remove(tr)
     usados = {tr['desde'] for tr in tramos} | {tr['hasta'] for tr in tramos}
     nodos = {k: v for k, v in nodos.items() if k in usados}
     return nodos, tramos, sueltos
+
+
+def ids_de_tramos(tramos):
+    """el punto medio y el id de cada tramo: su punto medio al centímetro (estable entre tandas); si dos tramos de la misma red lo
+    comparten, se desempatan por sus puntos, sin depender del orden en que salieron"""
+    medios = [LineString(tr.get('puntos0', tr['puntos'])).interpolate(0.5, normalized=True) for tr in tramos]
+    id_tr = [id_posicion('c' if TIPOS[tr['t'].k][0] == 'ciclovia' else 'v', m.x, m.y) for tr, m in zip(tramos, medios)]
+    repetidos = defaultdict(list)
+    for i, b in enumerate(id_tr): repetidos[b].append(i)
+    for b, ii in repetidos.items():
+        if len(ii) > 1:
+            for r, i in enumerate(sorted(ii, key=lambda i: tramos[i]['puntos']), 1): id_tr[i] = f'{b}_{r}'
+    return medios, id_tr
+
+
+def tramo_json(tr, ident, ha, hb):
+    """el tramo como va en el sector, con la cota de cada punto (la rasante, con la diferencia con sus nodos repartida en las
+    puntas y la pendiente acotada); ha y hb, la altura de sus nodos. (12‑dic) aparte, para que ciclorrutas.py arme igual los
+    tramos que agrega"""
+    t = tr['t']; red, tipo, anden = TIPOS[t.k]; q = tr['puntos']
+    L = sum(math.dist(u, v) for u, v in zip(q, q[1:]))
+    anden = tr.get('anden', anden)
+    d = {'id': ident, 'red': red, 'desde': tr['desde'], 'hasta': tr['hasta'], 'ancho_m': math.floor((t.ancho + 2 * anden) * 100) / 100,
+         'pendiente': round((hb - ha) / L, 5), 'nivel': int(t.capa), 'puntos': [list(p) for p in q], 'tipo': tipo}
+    if len(q) > 2:   # la cota de cada punto (8‑dic); los extremos, exactos en sus nodos
+        # la diferencia con la altura del nodo (el promedio de las vías que llegan) se reparte en los 30 m de cada punta, para
+        # que no quede un escalón junto al cruce (la Carrera 58 subía 51 % en la punta)
+        al = np.asarray(tr['alturas'], np.float64); s = np.concatenate([[0.0], np.cumsum([math.dist(u, v) for u, v in zip(q, q[1:])])])
+        al = al + (ha - al[0]) * np.clip(1 - s / 30.0, 0, 1) + (hb - al[-1]) * np.clip(1 - (s[-1] - s) / 30.0, 0, 1)
+        al[0], al[-1] = ha, hb
+        # ningún pedazo más empinado de lo necesario: el tope es el 30 %, o la pendiente media entre los dos nodos si es mayor.
+        # Antes, entre dos nodos con 33 m de desnivel en 71 m (la Calle 59A), la rasante seguía un barranco del relieve (97 % en
+        # 30 m, el modelo de superficie mide techos y árboles) entre dos pedazos casi planos; ahora es una rampa pareja del 47 %.
+        # Primero la envolvente que alcanzan los dos nodos y luego una pasada hacia adelante y otra hacia atrás: los extremos no se mueven
+        p = max(PEND_VIA, abs(hb - ha) / max(s[-1], 1e-6) * 1.02)
+        al = np.clip(al, np.maximum(ha - p * s, hb - p * (s[-1] - s)), np.minimum(ha + p * s, hb + p * (s[-1] - s)))
+        for i in range(1, len(al)): al[i] = min(max(al[i], al[i - 1] - p * (s[i] - s[i - 1])), al[i - 1] + p * (s[i] - s[i - 1]))
+        for i in range(len(al) - 2, 0, -1): al[i] = min(max(al[i], al[i + 1] - p * (s[i + 1] - s[i])), al[i + 1] + p * (s[i + 1] - s[i]))
+        al[0], al[-1] = ha, hb; d['alturas'] = [round(float(v), 2) for v in al]
+    if t.nombre: d['nombre'] = t.nombre
+    if red == 'vial': d.update({'calzada_m': math.floor(t.ancho * 100) / 100, 'anden_m': anden, 'carriles': 0 if tipo == 'peatonal' else max(1, int(round(t.ancho / 3.3)))})
+    return d
 
 
 # ---------------- las huellas saneadas ----------------
@@ -1106,37 +1158,9 @@ def main():
         por[sid(x, z)]['nodos'].append(n)
     # el id de cada tramo: su punto medio al centímetro (estable entre tandas); si dos tramos de la misma red lo comparten, se
     # desempatan por sus puntos, sin depender del orden en que salieron
-    medios = [LineString(tr.get('puntos0', tr['puntos'])).interpolate(0.5, normalized=True) for tr in tramos]
-    id_tr = [id_posicion('c' if TIPOS[tr['t'].k][0] == 'ciclovia' else 'v', m.x, m.y) for tr, m in zip(tramos, medios)]
-    repetidos = defaultdict(list)
-    for i, b in enumerate(id_tr): repetidos[b].append(i)
-    for b, ii in repetidos.items():
-        if len(ii) > 1:
-            for r, i in enumerate(sorted(ii, key=lambda i: tramos[i]['puntos']), 1): id_tr[i] = f'{b}_{r}'
+    medios, id_tr = ids_de_tramos(tramos)
     for tr, m, ident in zip(tramos, medios, id_tr):
-        t = tr['t']; red, tipo, anden = TIPOS[t.k]; q = tr['puntos']
-        L = sum(math.dist(u, v) for u, v in zip(q, q[1:])); ha, hb = nodos[tr['desde']]['altura_m'], nodos[tr['hasta']]['altura_m']
-        anden = tr.get('anden', anden)
-        d = {'id': ident, 'red': red, 'desde': tr['desde'], 'hasta': tr['hasta'], 'ancho_m': math.floor((t.ancho + 2 * anden) * 100) / 100,
-             'pendiente': round((hb - ha) / L, 5), 'nivel': int(t.capa), 'puntos': [list(p) for p in q], 'tipo': tipo}
-        if len(q) > 2:   # la cota de cada punto (8‑dic); los extremos, exactos en sus nodos
-            # la diferencia con la altura del nodo (el promedio de las vías que llegan) se reparte en los 30 m de cada punta, para
-            # que no quede un escalón junto al cruce (la Carrera 58 subía 51 % en la punta)
-            al = np.asarray(tr['alturas'], np.float64); s = np.concatenate([[0.0], np.cumsum([math.dist(u, v) for u, v in zip(q, q[1:])])])
-            al = al + (ha - al[0]) * np.clip(1 - s / 30.0, 0, 1) + (hb - al[-1]) * np.clip(1 - (s[-1] - s) / 30.0, 0, 1)
-            al[0], al[-1] = ha, hb
-            # ningún pedazo más empinado de lo necesario: el tope es el 30 %, o la pendiente media entre los dos nodos si es mayor.
-            # Antes, entre dos nodos con 33 m de desnivel en 71 m (la Calle 59A), la rasante seguía un barranco del relieve (97 % en
-            # 30 m, el modelo de superficie mide techos y árboles) entre dos pedazos casi planos; ahora es una rampa pareja del 47 %.
-            # Primero la envolvente que alcanzan los dos nodos y luego una pasada hacia adelante y otra hacia atrás: los extremos no se mueven
-            p = max(PEND_VIA, abs(hb - ha) / max(s[-1], 1e-6) * 1.02)
-            al = np.clip(al, np.maximum(ha - p * s, hb - p * (s[-1] - s)), np.minimum(ha + p * s, hb + p * (s[-1] - s)))
-            for i in range(1, len(al)): al[i] = min(max(al[i], al[i - 1] - p * (s[i] - s[i - 1])), al[i - 1] + p * (s[i] - s[i - 1]))
-            for i in range(len(al) - 2, 0, -1): al[i] = min(max(al[i], al[i + 1] - p * (s[i + 1] - s[i])), al[i + 1] + p * (s[i + 1] - s[i]))
-            al[0], al[-1] = ha, hb; d['alturas'] = [round(float(v), 2) for v in al]
-        if t.nombre: d['nombre'] = t.nombre
-        if red == 'vial': d.update({'calzada_m': math.floor(t.ancho * 100) / 100, 'anden_m': anden, 'carriles': 0 if tipo == 'peatonal' else max(1, int(round(t.ancho / 3.3)))})
-        por[sid(m.x, m.y)]['tramos'].append(d)
+        por[sid(m.x, m.y)]['tramos'].append(tramo_json(tr, ident, nodos[tr['desde']]['altura_m'], nodos[tr['hasta']]['altura_m']))
     for o in objetos:
         c = shapely.Polygon(o['huella']).representative_point(); por[sid(c.x, c.y)]['objetos'].append(o)
     for h in hitos: por[sid(*h['posicion'])]['hitos'].append(h)

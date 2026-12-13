@@ -22,7 +22,7 @@
      - Botón acción El Metro `#FAF8F5` sobre `#1C6E63` → **`5,73:1`** (AA).
    - **Accesibilidad:** anillo `:focus-visible` de `3 px` en `#FFD166`, modo **Zurdo**, modo **Menos movimiento** (apaga sacudidas, líneas de viento y cambio de FOV) y diálogos siempre cerrables.
 2. **Nivel 2 · Reflejo (sin clichés de IA):**
-   - Cero degradados genéricos violeta/neón de plantilla SaaS; la paleta nace del territorio (EMSAY `#0E6378`, ciclovía coral `#E76F51`, verde valle `#2E6B3A`, concreto/agua `#12446C`).
+   - Cero degradados genéricos violeta/neón de plantilla SaaS; la paleta nace del territorio (EMSAY `#0E6378`, ciclorruta verde `#2E9D55` (la de EnCicla, desde el 12‑dic; antes, coral `#E76F51`), verde valle `#2E6B3A`, concreto/agua `#12446C`).
    - Cola **FIFO de 1 solo aviso a la vez** (`max-height: 44 px`, `2,2 s`), erradicando los 3 banners simultáneos de la auditoría de Run Scooter 2.5.0.
    - Portada reducida de **12 botones a 5 acciones claras**, dejando la ciudad 3D viva respirando en el fondo.
 3. **Nivel 3 · Acabado:**

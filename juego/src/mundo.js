@@ -1,7 +1,7 @@
 /* Run City · el mundo de Orbe en 3D: carga los sectores diseñados (mundo/orbe/ciudad, formato versión 1) por cercanía y arma
    cada uno con el estilo de Run Scooter (colores planos y facetas, la paleta de cada barrio):
    - el relieve (51 × 51 alturas por sector), con la playa, las orillas y la vegetación del barrio;
-   - las vías: calzada, andenes, líneas, cebras en los cruces y las ciclovías coral con borde crema;
+   - las vías: calzada, andenes, líneas, cebras en los cruces y las ciclovías verdes con borde blanco, como en EnCicla (12‑dic);
    - los puentes (tablero, barandas y pilas) y el Puente del Río Mundo atirantado;
    - el río, los canales, las lagunas y el mar;
    - los edificios a lo largo de las calles, con fachadas de ventanas, y los hitos (EMSAY, el Kilómetro Cero, el faro…);
@@ -11,7 +11,7 @@
 import { tipologia } from './procedural.js';
 import { THREE } from './motor.js';
 import { Malla, materialPlano, unir, transformada, rgb } from '../../comun/modelos/malla.js';
-import { distSeg, alturasTramo, enS, largo, desplazada, rejillaCalzadas, enOtraCalzada, hayOtraCalzada, sobreOtraVia, corridas, salidaDe, tablero, ladoGemela, tendida } from './calzadas.js';   // las calzadas, sus cortes y el tablero de los puentes (3‑dic)
+import { distSeg, alturasTramo, enS, largo, desplazada, rejillaCalzadas, enOtraCalzada, hayOtraCalzada, sobreOtraVia, corridas, salidaDe, tablero, ladoGemela, tendida, recortesCruce, bandasCruce, piezasCruce } from './calzadas.js';   // las calzadas, sus cortes y el tablero de los puentes (3‑dic)
 import { CIUDAD } from '../../comun/modelos/ciudad.js';
 import { HITOS } from '../../comun/modelos/hitos.js';
 import { texturaFachada, texturaSuelo } from './texturas.js';
@@ -186,6 +186,8 @@ const PIEZA_ABIERTA = new Set(['parque_luces']);
    a una vía sin andén alto (una peatonal, un puente) baja en el mismo nodo; si no, sigue de un tramo al siguiente. Lo tienen las
    calles de carros a nivel con andén de 0,4 m o más por lado */
 const ANDEN_ALTO = 0.15, ANDEN_RAMPA = 1.2;
+/* (12‑dic) el verde de las ciclorrutas: el de EnCicla */
+export const CICLORRUTA = '#2e9d55';
 const conAndenAlto = t => t.red === 'vial' && !t.nivel && t.tipo !== 'peatonal' && !AEROPUERTO[t.tipo] && Number.isFinite(t.calzada_m) && t.ancho_m - t.calzada_m >= 0.8;
 /* cuánto sube el andén (de 0 a 1) a s metros del nodo «desde», con los cortes de _cortesAnden */
 const rampaAnden = (s, c) => Math.max(0, Math.min(1, (s - c.s0) / ANDEN_RAMPA, (c.s1 - s) / ANDEN_RAMPA));
@@ -230,8 +232,7 @@ function recorte(p3, s0, s1) {
   }
   return out;
 }
-/* disco (los cruces), polígono plano (lagunas, parques) */
-function disco(out, x, y, zs, r, color, seg = 12) { const c = rgb(color); for (let i = 0; i < seg; i++) { const a0 = i / seg * Math.PI * 2, a1 = (i + 1) / seg * Math.PI * 2; triArriba(out, [x, y, zs], [x + Math.cos(a1) * r, y, zs + Math.sin(a1) * r], [x + Math.cos(a0) * r, y, zs + Math.sin(a0) * r], c); } }
+/* polígono plano (lagunas, parques); los cruces son un polígono desde el 12‑dic (_piezasCruce) */
 function poligono(out, pol, y, color) {
   const c = rgb(color), tri = THREE.ShapeUtils.triangulateShape(pol.map(p => new THREE.Vector2(p[0], p[1])), []);
   for (const t of tri) triArriba(out, [pol[t[0]][0], y, pol[t[0]][1]], [pol[t[1]][0], y, pol[t[1]][1]], [pol[t[2]][0], y, pol[t[2]][1]], c);
@@ -923,9 +924,17 @@ export class MundoOrbe {
   /* los edificios armados a menos de r m de [x, z] (para la cámara: solo los de cerca) */
   edificiosCerca(x, zs, r) { return [...this._cerca(this.rejObs, x, zs, r)]; }
   *_cerca(rej, x, zs, r = 0) { const vistos = new Set(); for (let i = Math.floor((x - r) / 40); i <= Math.floor((x + r) / 40); i++) for (let j = Math.floor((zs - r) / 40); j <= Math.floor((zs + r) / 40); j++) { const l = rej.get(i * 100000 + j); if (l) for (const o of l) if (!vistos.has(o)) { vistos.add(o); yield o; } } }
-  /* empuja un círculo fuera de los edificios (deslizando contra la pared); devuelve la posición corregida */
+  /* empuja un círculo fuera de los edificios (deslizando contra la pared); devuelve la posición corregida.
+     (12‑dic) Se repite hasta que ya no mueve, 4 pasadas a lo sumo. Cada pasa empuja una vez por cosa, y entre dos cosas juntas (dos
+     fachadas en ángulo, una fachada y la reja de un cerramiento) la segunda podía devolverlo dentro de la primera: una sola pasada lo
+     dejaba en la cuña, y en una calle angosta eso era quedar atrapado (D‑12). Lo encontró Claude B en EnCicla 3D (fisica3d.js) */
   resolver(x, zs, r, y = 0) {
     if (this.interior && this.interior.cerca(x, zs)) return this.interior.encerrar(x, zs, r);   // (8‑dic) adentro, solo cuentan sus paredes y sus muebles
+    let q = this._resolverUna(x, zs, r, y);
+    for (let i = 1; i < 4 && Math.abs(q[0] - x) + Math.abs(q[1] - zs) > 0.004; i++) { x = q[0]; zs = q[1]; q = this._resolverUna(x, zs, r, y); }
+    return q;
+  }
+  _resolverUna(x, zs, r, y) {
     let px = x, pz = zs;
     for (const o of this._cerca(this.rejObs, x, zs, r + 2)) {
       if (o.abierto || y > (o.techo ?? o.base + o.alto) - 0.3) continue;   // (9‑dic) bajo la cubierta se entra
@@ -1426,7 +1435,17 @@ export class MundoOrbe {
           /* (9‑dic, noche) a nivel, la cinta va sobre el relieve (_aNivel); un puente hundido, tendido (_tendida) */
           const asfalto = mezclar(rgb('#4f555c'), rgb(zona.via[0]), 0.18), td = t.nivel >= 1 ? this._tendida(t, p3, s) : this._aNivel(t, p3, s), pv = td ? td.q : p3;
           if (t.nivel >= 1) decks.push({ t, p3 });
-          cinta(out, pv, t.ancho_m, zona.via[1], 0.07);
+          /* el andén: una cinta de todo el ancho debajo del asfalto; junto a un cruce (_cruce), dos franjas, una a cada lado de la
+             calzada, que empiezan donde dejan de pisar la calzada vecina (bandasCruce, 12‑dic): en una ladera, la cinta ancha de una
+             calle quedaba más alta que el asfalto de la otra y asomaba en cuñas en medio del cruce */
+          const b0 = this._cruce(t.desde)?.bandas.get(t), b1 = this._cruce(t.hasta)?.bandas.get(t);
+          if (!b0 && !b1) cinta(out, pv, t.ancho_m, zona.via[1], 0.07);
+          else if (t.ancho_m - t.calzada_m > 0.1) {
+            /* en el nodo «desde» la vía sale en su mismo rumbo (su izquierda es la del tramo); en «hasta», al revés */
+            const Lb = largo(pv), fr = (t.ancho_m - t.calzada_m) / 2, o = (t.ancho_m + t.calzada_m) / 4;
+            const franja = (a, b, lado) => { if (b - a > 0.05) cinta(out, recorte(pv, a, b), fr, zona.via[1], 0.07, lado * o); };
+            franja(b0 ? b0.izq : 0, Lb - (b1 ? b1.der : 0), 1); franja(b0 ? b0.der : 0, Lb - (b1 ? b1.izq : 0), -1);
+          }
           /* (8‑dic) con el andén alto: el medio ancho de la calzada (rc) y dónde va cada segmento a lo largo del tramo (sa, sb).
              A nivel y sobre el relieve se pisa la cinta densa, la misma que se dibuja (sus segmentos siguen el mismo trazo) */
           const alto = conAndenAlto(t), viva = td && !(t.nivel >= 1), P2 = viva ? pv.map(p => [p[0], p[2]]) : t.puntos, H3 = viva ? pv : p3; let sAc = 0;
@@ -1441,18 +1460,28 @@ export class MundoOrbe {
         } else {
           const td = t.nivel >= 1 ? this._tendida(t, p3, s) : this._aNivel(t, p3, s), pv = td ? td.q : p3;
           if (t.nivel >= 1) decks.push({ t, p3 });
-          cinta(out, pv, t.ancho_m + 0.5, '#f7f3e9', 0.11); cinta(out, pv, t.ancho_m, '#e76f51', 0.125);
+          /* (12‑dic, el autor: «necesito que vuelvan a ser nuevamente de color verde») el verde de las ciclorrutas de EnCicla, el
+             mismo de su mundo 3D (99o-mundo3d-camaras.js), con su borde blanco; antes era coral */
+          cinta(out, pv, t.ancho_m + 0.5, '#f4f6f0', 0.11); cinta(out, pv, t.ancho_m, CICLORRUTA, 0.125);
           for (let i = 1; i < t.puntos.length; i++) { const A = t.puntos[i - 1], Bv = t.puntos[i], rv = t.ancho_m / 2 + 0.6; this._agregar(this.rejVia, { a: A, b: Bv, r: rv, rs: t.ancho_m / 2 + 0.25, ha: t.nivel ? null : p3[i - 1][1] + 0.125, hb: p3[i][1] + 0.125 }, Math.min(A[0], Bv[0]) - rv, Math.min(A[1], Bv[1]) - rv, Math.max(A[0], Bv[0]) + rv, Math.max(A[1], Bv[1]) + rv); }
           if (td) this._pisable(td, t.ancho_m / 2 + 0.6, t.ancho_m / 2 + 0.25, 0.125);
           if (t.ancho_m > 3) this._discontinua(lineas, pv, '#f7f3e9', 0.13);
           for (let i = 1; i < t.puntos.length; i++) this._agregar(this.rejCiclo, { tramo: t, i, a: t.puntos[i - 1], b: t.puntos[i] }, Math.min(t.puntos[i - 1][0], t.puntos[i][0]) - 8, Math.min(t.puntos[i - 1][1], t.puntos[i][1]) - 8, Math.max(t.puntos[i - 1][0], t.puntos[i][0]) + 8, Math.max(t.puntos[i - 1][1], t.puntos[i][1]) + 8);
         }
       }
-      /* los cruces: un disco de asfalto que tapa las uniones, cebras y la línea de pare del semáforo */
+      /* los cruces (12‑dic): las calzadas enteras ya llegan justo a cada esquina (donde se cortan los bordillos de dos vías vecinas);
+         falta la cuña de afuera donde dos vías se abren a más de 180° y las esquinas del andén entre las franjas de dos vías vecinas
+         (_piezasCruce). Antes era un disco de asfalto que se comía las esquinas del andén, y el andén de cada vía, una cinta plana de
+         todo su ancho que en las laderas asomaba por encima del asfalto de la otra. Luego las cebras y la línea de pare */
       for (const n of s.nodos) {
-        const viales = this._tramosDeNodo(n.id).filter(t => t.red === 'vial');
-        if (viales.length >= 3 && !viales.some(t => AEROPUERTO[t.tipo])) { const rd = Math.max(...viales.map(t => t.calzada_m)) / 2 + 0.6; disco(out, n.posicion[0], this._hNodo(s, n, rd) + 0.112, n.posicion[1], rd, mezclar(rgb('#4f555c'), rgb(zonaDe(...n.posicion).via[0]), 0.18), 14); }
-        if (n.cruce === 'cebra' || n.cruce === 'semaforo') this._cebras(lineas, n, viales, s);
+        const cr = this._cruce(n.id);
+        if (cr) {
+          const pz = this._piezasCruce(cr, s), zn = zonaDe(...n.posicion), asfalto = mezclar(rgb('#4f555c'), rgb(zn.via[0]), 0.18), anden = rgb(zn.via[1]);
+          const abanico = (H, dy, c) => { for (let i = 1; i < H.length - 1; i++) triArriba(out, [H[0][0], H[0][1] + dy, H[0][2]], [H[i][0], H[i][1] + dy, H[i][2]], [H[i + 1][0], H[i + 1][1] + dy, H[i + 1][2]], c); };
+          for (const H of pz.cunas) abanico(H, 0.1, asfalto);
+          for (const H of pz.esquinas) abanico(H, 0.07, anden);
+        }
+        if (n.cruce === 'cebra' || n.cruce === 'semaforo') this._cebras(lineas, n, cr, s);
         if (n.cruce === 'semaforo') this.semaforos.push({ n, sector: id });
       }
       /* las vías y sus líneas (cebras, carriles) van en una sola malla: el mismo material y una llamada de dibujo menos por
@@ -1649,6 +1678,7 @@ export class MundoOrbe {
      consulta recorría todos los tramos cargados (decenas de miles en el valle), una vez por cada nodo de cada sector que se armaba */
   _indexar(s, agregar) {
     this._revNodos = (this._revNodos || 0) + 1;
+    if (!agregar && this._cruces) for (const n of s.nodos) this._cruces.delete(n.id);   // los cruces del sector que se suelta (12‑dic)
     for (const t of s.tramos) for (const id of t.desde === t.hasta ? [t.desde] : [t.desde, t.hasta]) {
       const P = this.porNodo || (this.porNodo = new Map()), l = P.get(id);
       if (agregar) { if (l) l.push(t); else P.set(id, [t]); }
@@ -1663,9 +1693,15 @@ export class MundoOrbe {
   _cortesAnden(t) {
     const c = t._anden; if (c && c.rev === this._revNodos) return c;
     let L = 0; for (let i = 1; i < t.puntos.length; i++) L += Math.hypot(t.puntos[i][0] - t.puntos[i - 1][0], t.puntos[i][1] - t.puntos[i - 1][1]);
+    /* (12‑dic) junto a un cruce, el andén sube después de la cebra de esa vía, que va en su punta recortada (_cruce): con cebra, a
+       2,9 m de la punta; sin ella, a 0,5 m. Sin polígono de cruce, como antes */
     const corte = id => {
       const vs = this._tramosDeNodo(id).filter(u => u.red === 'vial');
-      if (vs.length >= 3) return Math.max(...vs.map(u => u.calzada_m ?? u.ancho_m)) / 2 + 2.4;
+      if (vs.length >= 3) {
+        const cr = this._cruce(id), d = cr && cr.de.get(t), n = this.nodos.get(id);
+        if (d !== undefined && d !== null) return d + (n && (n.cruce === 'cebra' || n.cruce === 'semaforo') && cr.limpioDe.get(t) ? 2.9 : 0.5);
+        return Math.max(...vs.map(u => u.calzada_m ?? u.ancho_m)) / 2 + 2.4;
+      }
       return vs.some(u => u !== t && !conAndenAlto(u)) ? 0 : -ANDEN_RAMPA;
     };
     return (t._anden = { rev: this._revNodos, s0: corte(t.desde), s1: L - corte(t.hasta), L });
@@ -1740,17 +1776,64 @@ export class MundoOrbe {
       if (L > 460) for (const sx of [-1, 1]) cinta(out, densa([enS(q, 400), enS(q, 450)], 10), 9, '#f2f0ea', 0.125, sx * 7.5);
     }
   }
-  _cebras(out, n, viales, s) {
-    for (const t of viales) {
-      const fin = t.hasta === n.id, pts = fin ? [...t.puntos].reverse() : t.puntos, a = pts[0], b = pts[1], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 6) continue;
-      const dx = (b[0] - a[0]) / l, dz = (b[1] - a[1]) / l, nx = -dz, nz = dx, d0 = Math.max(...viales.map(v => v.calzada_m)) / 2 + 1.2;
-      /* (9‑dic, noche) a la altura de la cinta del tramo, que a nivel puede ir sobre el relieve (_aNivel): antes, a la del nodo */
-      const n0 = this.nodos.get(t.desde), p3 = n0 && s ? alturasTramo(t, n0.altura_m) : null, viva = p3 && !(t.nivel >= 1) ? this._aNivel(t, p3, s) : null, perfil = viva ? viva.q : p3;
-      const L = perfil ? largo(perfil) : 0, hEn = d => perfil ? Math.max(n.altura_m, enS(perfil, fin ? L - d : d)[1]) : n.altura_m;
-      const h0 = hEn(d0), h1 = hEn(d0 + 2.4), hp = hEn(d0 + 3);
-      for (let k = -3; k <= 3; k++) { const cx = a[0] + dx * (d0 + 1.2) + nx * k * (t.calzada_m / 7), cz = a[1] + dz * (d0 + 1.2) + nz * k * (t.calzada_m / 7); cinta(out, [[cx - dx * 1.2, h0, cz - dz * 1.2], [cx + dx * 1.2, h1, cz + dz * 1.2]], t.calzada_m / 14, '#f4f1e6', 0.12); }
-      if (n.cruce === 'semaforo') cinta(out, [[a[0] + dx * (d0 + 3) - nx * t.calzada_m / 2, hp, a[1] + dz * (d0 + 3) - nz * t.calzada_m / 2], [a[0] + dx * (d0 + 3), hp, a[1] + dz * (d0 + 3)]], 0.4, '#f4f1e6', 0.12);
+  /* (12‑dic) las cebras de un cruce: en cada vía que llega, de través y justo después de su punta recortada (_cruce), así quedan en
+     la calle de cada una y no se montan en la de al lado (en la Calle 77, en diagonal, se cruzaban). Siguen la cinta de la vía (su
+     altura y su rumbo). Con el semáforo, la línea de pare va en la mitad por donde llegan los carros (por la derecha: a la izquierda
+     del rumbo con que la vía sale del nodo); antes iba en la otra mitad. Donde la vía sigue derecho (una ciclorruta que la cruza), una
+     sola cebra al lado del nodo */
+  _cebras(out, n, cr, s) {
+    const viales = cr ? cr.brazos.map(b => b.t) : this._tramosDeNodo(n.id).filter(t => t.red === 'vial' && !AEROPUERTO[t.tipo] && t.desde !== t.hasta);
+    const dos = viales.length < 3, sinPoligono = !cr && !dos ? Math.max(...viales.map(t => t.calzada_m ?? t.ancho_m)) / 2 + 1.2 : 0;
+    viales.forEach((t, i) => {
+      /* con dos vías (una ciclorruta que cruza la calle), una sola cebra, al lado; en un cruce, donde cabe sin montarse en la de al lado */
+      if (dos ? i > 0 : cr && !cr.limpio[i]) return;
+      const p = this._perfilFuera(t, n.id, s); if (!p) return;
+      const d = dos ? (cr ? cr.d[i] : 0) + 2.2 : cr ? cr.d[i] : sinPoligono, L = largo(p), c = t.calzada_m ?? t.ancho_m; if (L < d + 3.4) return;
+      const tira = recorte(p, d + 0.3, d + 2.7);
+      for (let k = -3; k <= 3; k++) cinta(out, tira, c / 14, '#f4f1e6', 0.12, k * c / 7);
+      if (n.cruce === 'semaforo') cinta(out, recorte(p, d + 2.95, d + 3.35), c / 2, '#f4f1e6', 0.12, c / 4);
+    });
+  }
+  /* (12‑dic) el cruce de un nodo con dos o más vías de carros (recortesCruce, calzadas.js): lo que se recorta cada una y las esquinas,
+     o null donde siguen derecho. Con dos vías que doblan, sin margen: el polígono solo llena la cuña de afuera y la de adentro. Se
+     guarda por nodo y se rehace cuando llegan o se sueltan tramos (_revNodos), como los cortes del andén: el tramo que faltaba de un
+     sector vecino cambia el cruce */
+  _cruce(id) {
+    const C = this._cruces || (this._cruces = new Map()), c = C.get(id); if (c && c.rev === this._revNodos) return c.v;
+    let v = null; const n = this.nodos.get(id);
+    if (n) {
+      const vs = this._tramosDeNodo(id).filter(t => t.red === 'vial' && !AEROPUERTO[t.tipo] && t.desde !== t.hasta && t.puntos.length > 1);
+      if (vs.length >= 2 && !(vs.length === 2 && vs.some(t => t.nivel))) {
+        /* cada vía se puede recortar casi entera si en su otra punta no hay cruce (la vía sigue en otro tramo, como en el borde de un
+           sector), y la mitad si lo hay */
+        const cruceEn = o => this._tramosDeNodo(o).filter(u => u.red === 'vial').length >= 3;
+        const brazos = vs.map(t => { let L = 0; for (let i = 1; i < t.puntos.length; i++) L += Math.hypot(t.puntos[i][0] - t.puntos[i - 1][0], t.puntos[i][1] - t.puntos[i - 1][1]); return { t, u: salidaDe(t, id), w: (t.calzada_m ?? t.ancho_m) / 2, W: Math.max(t.ancho_m, t.calzada_m ?? t.ancho_m) / 2, L, fraccion: cruceEn(t.desde === id ? t.hasta : t.desde) ? 0.5 : 0.9 }; });
+        const r = recortesCruce(brazos, vs.length === 2 ? { margen: 0 } : undefined);
+        if (r) { const bd = bandasCruce(brazos);
+          v = { n, brazos, orden: r.orden, d: r.d, esquinas: r.esquinas, limpio: r.limpio, izq: bd.izq, der: bd.der, de: new Map(brazos.map((b, i) => [b.t, r.d[i]])),
+            limpioDe: new Map(brazos.map((b, i) => [b.t, r.limpio[i]])), bandas: new Map(brazos.map((b, i) => [b.t, { izq: bd.izq[i], der: bd.der[i] }])) }; }
+      }
     }
+    C.set(id, { rev: this._revNodos, v }); return v;
+  }
+  /* la cinta con que se dibuja el tramo t (sobre el relieve o tendida), mirando hacia afuera de su nodo id */
+  _perfilFuera(t, id, s) {
+    const n0 = this.nodos.get(t.desde); if (!n0) return null;
+    const p3 = alturasTramo(t, n0.altura_m), td = t.nivel >= 1 ? this._tendida(t, p3, s) : this._aNivel(t, p3, s), pv = td ? td.q : p3;
+    return t.hasta === id && t.desde !== id ? [...pv].reverse() : pv;
+  }
+  /* las piezas del cruce en 3D ([x, y, z] del mapa): las cuñas de asfalto y las esquinas del andén (piezasCruce, calzadas.js). Cada
+     punto va sobre la cinta con que se dibuja su vía, con el rumbo de ese pedazo; la esquina, a la altura media de sus dos bordillos */
+  _piezasCruce(cr, s) {
+    const perf = cr.brazos.map(b => this._perfilFuera(b.t, cr.n.id, s));
+    const punto = (i, d, lado) => {
+      const p = perf[i]; if (!p) return [cr.n.posicion[0], cr.n.posicion[1], cr.n.altura_m];
+      const P = enS(p, d), A = enS(p, Math.max(0, d - 0.01)), B = enS(p, d + 0.01); let dx = B[0] - A[0], dz = B[2] - A[2], l = Math.hypot(dx, dz);
+      if (l < 1e-6) { dx = cr.brazos[i].u[0]; dz = cr.brazos[i].u[1]; l = 1; }
+      return [P[0] - dz / l * lado, P[2] + dx / l * lado, P[1]];
+    };
+    const pz = piezasCruce(cr.brazos, cr, { izq: cr.izq, der: cr.der }, punto, cr.n.posicion), a3 = p => [p[0], p[2], p[1]];
+    return { cunas: pz.cunas.map(H => H.map(a3)), esquinas: pz.esquinas.map(H => H.map(a3)) };
   }
   /* los puentes (3‑dic, pedido del autor: «las calles se dibujan mal, cruzándose con otras cosas»): el tablero sigue el trazado
      del tramo y solo se arma donde la vía va de verdad en alto (más de 1,2 m sobre el relieve), con barandas que se cortan donde
@@ -2012,10 +2095,21 @@ export class MundoOrbe {
       if (d !== s && !t.puntos.some(toca)) continue;
       tramos.push(t); nodos.add(t.desde); nodos.add(t.hasta);
     }
+    /* (12‑dic) el cruce corta las líneas con su polígono (_cruce), estirado en cada vía hasta después de su cebra: así ninguna línea
+       entra al asfalto del cruce ni pasa por encima de una cebra. Sin polígono, el disco de antes */
     for (const id of nodos) {
       const n = this.nodos.get(id); if (!n || !toca(n.posicion)) continue;
       const viales = this._tramosDeNodo(id).filter(t => t.red === 'vial');
-      if (viales.length >= 3 && !viales.some(t => AEROPUERTO[t.tipo])) discos.push({ n, c: n.posicion, h: n.altura_m, r: Math.max(...viales.map(t => t.calzada_m)) / 2 + 0.6 });
+      if (viales.length < 3 || viales.some(t => AEROPUERTO[t.tipo])) continue;
+      const cr = this._cruce(id), cebra = n.cruce === 'cebra' || n.cruce === 'semaforo';
+      if (!cr) { discos.push({ n, c: n.posicion, h: n.altura_m, r: Math.max(...viales.map(t => t.calzada_m)) / 2 + 0.6 }); continue; }
+      const [cx, cz] = n.posicion, pol = [];
+      cr.orden.forEach((i, q) => {
+        const b = cr.brazos[i], d = Math.min(b.L, cr.d[i] + (cebra && cr.limpio[i] ? 3 : 0.2)), nx = -b.u[1] * b.w, nz = b.u[0] * b.w;
+        pol.push([cx + b.u[0] * d - nx, cz + b.u[1] * d - nz], [cx + b.u[0] * d + nx, cz + b.u[1] * d + nz]);
+        const e = cr.esquinas[q]; if (e) pol.push([cx + e.p[0], cz + e.p[1]]);
+      });
+      discos.push({ n, c: n.posicion, h: n.altura_m, r: Math.max(...pol.map(p => Math.hypot(p[0] - cx, p[1] - cz))) + 0.1, pol });
     }
     /* un puente hundido en los datos cuenta a la altura con que se dibuja, tendido sobre el suelo */
     const perfil = (t, h0) => { const p3 = alturasTramo(t, h0); const td = t.nivel >= 1 ? this._tendida(t, p3, s) : t.red === 'vial' && AEROPUERTO[t.tipo] ? null : this._aNivel(t, p3, s); return td ? td.q : p3; };
@@ -2048,7 +2142,7 @@ export class MundoOrbe {
       for (let k = 1; k < n; k++) discontinua(p3, -c / 2 + k * c / n, '#f4f1e6', 0.12);
     } else if (tipo === 'avenida') {
       /* el separador: entero entre tramos de la misma avenida, y recortado antes de la cebra en los cruces y donde la avenida acaba */
-      const L = largo(p3), corte = id => { const vs = this._tramosDeNodo(id).filter(u => u.red === 'vial'); if (vs.length >= 3) return Math.max(...vs.map(u => u.calzada_m)) / 2 + 4.6; const otra = vs.find(u => u !== t); return otra && otra.tipo === 'avenida' ? 0 : otra ? 6 : 3; };
+      const L = largo(p3), corte = id => { const vs = this._tramosDeNodo(id).filter(u => u.red === 'vial'); if (vs.length >= 3) { const d = this._cruce(id)?.de.get(t); return d !== undefined && d !== null ? d + 4.4 : Math.max(...vs.map(u => u.calzada_m)) / 2 + 4.6; } const otra = vs.find(u => u !== t); return otra && otra.tipo === 'avenida' ? 0 : otra ? 6 : 3; };
       const sep = recorte(p3, corte(t.desde), L - corte(t.hasta));
       if (sep.length > 1) for (const r of corridas(R, sep, 0, fuera)) cinta(out, r, 1.4, '#6f9e5a', 0.105);
       for (const s2 of [-1, 1]) discontinua(p3, s2 * c / 4, '#f4f1e6', 0.12);

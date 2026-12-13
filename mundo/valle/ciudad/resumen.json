@@ -56,20 +56,21 @@
   1262,
   2825
  ],
- "nodos": 50747,
+ "nodos": 51309,
  "tramos_viales": 62554,
- "tramos_ciclovia": 730,
+ "tramos_ciclovia": 1819,
  "puentes": 582,
  "km_vial": 3739.66,
- "km_ciclovia": 42.7,
+ "km_ciclovia": 120.15,
  "sueltos_fuera": {
   "vial": {
    "tramos": 960,
    "km": 84.91
   },
   "ciclovia": {
-   "tramos": 1122,
-   "km": 79.73
+   "tramos": 5,
+   "km": 0.05,
+   "nota": "desde el 12‑dic la ciclovía va entera (ciclorrutas.py): fuera, solo los pedazos de menos de 20 m"
   }
  },
  "edificios": 624190,
@@ -484,6 +485,6 @@
   "parque_plazoleta_gastronomica_ayacucho": false
  },
  "rio": 339,
- "peso_max_kb": 144.4,
- "peso_total_kb": 168391.9
+ "peso_max_kb": 147.5,
+ "peso_total_kb": 160828.0
 }

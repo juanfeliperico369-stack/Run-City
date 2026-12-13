@@ -365,8 +365,8 @@
    "nombre": "Estación Las Bicis · Copacabana Norte",
    "sector": "V85_149",
    "centro": [
-    21384.2,
-    37356
+    21492.2,
+    37294
    ],
    "frente": [
     -0.993,
@@ -384,10 +384,10 @@
    "id": "est_bicis_copa3",
    "modelo": "estacion_bicis",
    "nombre": "Estación Las Bicis · Copacabana Calle 50",
-   "sector": "V82_146",
+   "sector": "V82_145",
    "centro": [
-    20637.6,
-    36517.4
+    20649.6,
+    36463.4
    ],
    "frente": [
     -0.333,
@@ -408,7 +408,7 @@
    "sector": "V70_143",
    "centro": [
     17506.4,
-    35816
+    35818
    ],
    "frente": [
     0.259,
@@ -764,7 +764,7 @@
    "nombre": "Estación Las Bicis · Jardín Botánico",
    "sector": "V60_113",
    "centro": [
-    15219.9,
+    15217.9,
     28439.6
    ],
    "frente": [
@@ -1289,8 +1289,8 @@
    "nombre": "Estación Las Bicis · UPB",
    "sector": "V48_101",
    "centro": [
-    12228,
-    25363.4
+    12212,
+    25343.4
    ],
    "frente": [
     -0.023,
@@ -2043,10 +2043,10 @@
    "id": "est_bicis_envigadoM",
    "modelo": "estacion_bicis",
    "nombre": "Estación Las Bicis · Estación Envigado",
-   "sector": "V46_71",
+   "sector": "V46_70",
    "centro": [
-    11666.7,
-    17751.1
+    11674.7,
+    17749.1
    ],
    "frente": [
     -0.994,
@@ -3664,6 +3664,26 @@
   {
    "id": "fidelidad_mirador_13",
    "modelo": "mirador_valle",
+   "nombre": "Mirador · Piedras Blancas",
+   "sector": "V71_101",
+   "centro": [
+    17944.7,
+    25251.6
+   ],
+   "frente": [
+    0,
+    -1
+   ],
+   "ancho": 16,
+   "fondo": 9,
+   "base_m": 1867.3,
+   "zocalo_m": 6.7,
+   "fuente": "Overture Maps · places/place 2026-10-21.0 · Overture Places · CDLA Permissive 2.0 · Overture Maps Foundation",
+   "dato": "Mirador Villatina"
+  },
+  {
+   "id": "fidelidad_mirador_14",
+   "modelo": "mirador_valle",
    "nombre": "Mirador · Altos de Niquía",
    "sector": "V62_146",
    "centro": [
@@ -3681,7 +3701,7 @@
    "dato": "Parque Del Mirador Bello"
   },
   {
-   "id": "fidelidad_skatepark_14",
+   "id": "fidelidad_skatepark_15",
    "modelo": "skatepark_4sur",
    "nombre": "Skatepark · Villa Carlota",
    "sector": "V56_91",
@@ -3700,7 +3720,7 @@
    "dato": "Bowl Ciudad Del Río"
   },
   {
-   "id": "fidelidad_skatepark_15",
+   "id": "fidelidad_skatepark_16",
    "modelo": "skatepark_4sur",
    "nombre": "Skatepark · Centro",
    "sector": "V40_69",
@@ -3719,7 +3739,7 @@
    "dato": "Paque Itagüí"
   },
   {
-   "id": "fidelidad_skatepark_16",
+   "id": "fidelidad_skatepark_17",
    "modelo": "skatepark_4sur",
    "nombre": "Skatepark · Las Esmeraldas",
    "sector": "V63_116",
@@ -3739,7 +3759,7 @@
    "dato": "Skate Park La Piñuela"
   },
   {
-   "id": "fidelidad_skatepark_17",
+   "id": "fidelidad_skatepark_18",
    "modelo": "skatepark_4sur",
    "nombre": "Skatepark · Castilla",
    "sector": "V57_120",
@@ -3759,7 +3779,7 @@
    "dato": "Skatepark de la 65"
   },
   {
-   "id": "fidelidad_skatepark_18",
+   "id": "fidelidad_skatepark_19",
    "modelo": "skatepark_4sur",
    "nombre": "Skatepark · Niquía",
    "sector": "V68_141",
@@ -3778,7 +3798,7 @@
    "dato": "Skatepark de Niquia"
   },
   {
-   "id": "fidelidad_skatepark_19",
+   "id": "fidelidad_skatepark_20",
    "modelo": "skatepark_4sur",
    "nombre": "Skatepark · Florida Nueva",
    "sector": "V49_105",
@@ -3797,7 +3817,7 @@
    "dato": "Skatepark Estadio"
   },
   {
-   "id": "fidelidad_skatepark_20",
+   "id": "fidelidad_skatepark_21",
    "modelo": "skatepark_4sur",
    "nombre": "Skatepark · El Poblado",
    "sector": "V57_85",
@@ -3817,7 +3837,7 @@
    "dato": "Skatepark Medellin Contemporary"
   },
   {
-   "id": "fidelidad_skatepark_21",
+   "id": "fidelidad_skatepark_22",
    "modelo": "skatepark_4sur",
    "nombre": "Skatepark · Santa Lucía",
    "sector": "V41_107",
@@ -3836,7 +3856,7 @@
    "dato": "Skatepark Santa Lucia"
   },
   {
-   "id": "fidelidad_universidad_22",
+   "id": "fidelidad_universidad_23",
    "modelo": "campus_universidad",
    "nombre": "Campus universitario · La Castellana",
    "sector": "V40_99",
@@ -3856,7 +3876,7 @@
    "dato": "Corporación Universitaria Adventista de Colombia"
   },
   {
-   "id": "fidelidad_universidad_23",
+   "id": "fidelidad_universidad_24",
    "modelo": "campus_universidad",
    "nombre": "Campus universitario · Playón de Los Comuneros",
    "sector": "V63_131",
@@ -3876,7 +3896,7 @@
    "dato": "Corporación Universitaria Minuto de Dios"
   },
   {
-   "id": "fidelidad_universidad_24",
+   "id": "fidelidad_universidad_25",
    "modelo": "campus_universidad",
    "nombre": "Campus universitario · Envigado · zona rural",
    "sector": "V80_62",
@@ -3896,7 +3916,7 @@
    "dato": "Escuela de Ingeniería de Antioquia"
   },
   {
-   "id": "fidelidad_universidad_25",
+   "id": "fidelidad_universidad_26",
    "modelo": "campus_universidad",
    "nombre": "Campus universitario · Villa Flora",
    "sector": "V48_115",
@@ -3916,7 +3936,7 @@
    "dato": "Facultad de Minas - Universidad Nacional de Colombia"
   },
   {
-   "id": "fidelidad_universidad_26",
+   "id": "fidelidad_universidad_27",
    "modelo": "campus_universidad",
    "nombre": "Campus universitario · San Germán",
    "sector": "V48_114",
@@ -3936,7 +3956,7 @@
    "dato": "Institución Universitaria Colegio Mayor de Antioquia"
   },
   {
-   "id": "fidelidad_universidad_27",
+   "id": "fidelidad_universidad_28",
    "modelo": "campus_universidad",
    "nombre": "Campus universitario · San Jose",
    "sector": "V52_64",
@@ -3956,7 +3976,7 @@
    "dato": "Institución Universitaria de Envigado"
   },
   {
-   "id": "fidelidad_universidad_28",
+   "id": "fidelidad_universidad_29",
    "modelo": "campus_universidad",
    "nombre": "Campus universitario · Sucre",
    "sector": "V65_102",
@@ -3976,7 +3996,7 @@
    "dato": "Institución Universitaria ITM - Campus Fraternidad"
   },
   {
-   "id": "fidelidad_universidad_29",
+   "id": "fidelidad_universidad_30",
    "modelo": "campus_universidad",
    "nombre": "Campus universitario · La Pilarica",
    "sector": "V49_114",
@@ -3996,7 +4016,7 @@
    "dato": "Institución Universitaria Pascual Bravo"
   },
   {
-   "id": "fidelidad_universidad_30",
+   "id": "fidelidad_universidad_31",
    "modelo": "campus_universidad",
    "nombre": "Campus universitario · Patio Bonito",
    "sector": "V54_86",
@@ -4016,7 +4036,7 @@
    "dato": "Politécnico Jaime Isaza Cadavid"
   },
   {
-   "id": "fidelidad_universidad_31",
+   "id": "fidelidad_universidad_32",
    "modelo": "campus_universidad",
    "nombre": "Campus universitario · Tejelo",
    "sector": "V57_126",
@@ -4036,7 +4056,7 @@
    "dato": "SENA (Complejo Norte)"
   },
   {
-   "id": "fidelidad_universidad_32",
+   "id": "fidelidad_universidad_33",
    "modelo": "campus_universidad",
    "nombre": "Campus universitario · Terranova",
    "sector": "V41_73",
@@ -4056,7 +4076,7 @@
    "dato": "SENA Calatrava"
   },
   {
-   "id": "fidelidad_universidad_33",
+   "id": "fidelidad_universidad_34",
    "modelo": "campus_universidad",
    "nombre": "Campus universitario · San Benito",
    "sector": "V55_106",
@@ -4076,7 +4096,7 @@
    "dato": "SENA Seccional Antioquia"
   },
   {
-   "id": "fidelidad_universidad_34",
+   "id": "fidelidad_universidad_35",
    "modelo": "campus_universidad",
    "nombre": "Campus universitario · Altamira",
    "sector": "V51_116",
@@ -4096,7 +4116,7 @@
    "dato": "Tecnológico de Antioquia"
   },
   {
-   "id": "fidelidad_universidad_35",
+   "id": "fidelidad_universidad_36",
    "modelo": "campus_universidad",
    "nombre": "Campus universitario · Vereda La Aguacatala",
    "sector": "V26_37",
@@ -4116,7 +4136,7 @@
    "dato": "Unilasallista Corporación Universitaria"
   },
   {
-   "id": "fidelidad_universidad_36",
+   "id": "fidelidad_universidad_37",
    "modelo": "campus_universidad",
    "nombre": "Campus universitario · Carlos E. Restrepo",
    "sector": "V51_108",
@@ -4136,7 +4156,7 @@
    "dato": "Universidad Católica Luis amigo"
   },
   {
-   "id": "fidelidad_universidad_37",
+   "id": "fidelidad_universidad_38",
    "modelo": "campus_universidad",
    "nombre": "Campus universitario · Aguas Frias",
    "sector": "V38_95",
@@ -4156,7 +4176,7 @@
    "dato": "Universidad de Medellín"
   },
   {
-   "id": "fidelidad_universidad_38",
+   "id": "fidelidad_universidad_39",
    "modelo": "campus_universidad",
    "nombre": "Campus universitario · La Aguacatala",
    "sector": "V54_81",
@@ -4176,7 +4196,7 @@
    "dato": "Universidad EAFIT"
   },
   {
-   "id": "fidelidad_universidad_39",
+   "id": "fidelidad_universidad_40",
    "modelo": "campus_universidad",
    "nombre": "Campus universitario · Cerro El Volador",
    "sector": "V53_109",
@@ -4196,7 +4216,7 @@
    "dato": "Universidad Nacional de Colombia"
   },
   {
-   "id": "fidelidad_universidad_40",
+   "id": "fidelidad_universidad_41",
    "modelo": "campus_universidad",
    "nombre": "Campus universitario · Laureles",
    "sector": "V49_101",
