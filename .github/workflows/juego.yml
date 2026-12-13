@@ -45,6 +45,8 @@ jobs:
         run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/cielo-agua.mjs
       - name: Los techos se pisan y el radar está siempre (techos.mjs)
         run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/techos.mjs
+      - name: "La ciudad desde los cerros (A4, 13‑dic): abajo nada; en el Picacho las teselas, el mosaico y nada dos veces; y los Miradores"
+        run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/lejos-navegador.mjs capturas
       - name: "El mapa nuevo (A3, 12‑dic): el radar nítido, las ciclorrutas verdes y los lugares con ícono, en el valle y en Orbe"
         run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/mapa-navegador.mjs capturas
       - name: "Las fachadas al llegar (5‑dic): el sector armado de lejos recibe su detalle cuando el jetpack entra a su alcance"

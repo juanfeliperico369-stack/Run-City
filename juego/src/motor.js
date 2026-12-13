@@ -19,10 +19,22 @@ export { RedGPS, progreso, instruccion, rutaRestante, puntosCompactos } from '..
    Solo cambia dónde se dibuja: la física, las sombras (sus mapas y su consulta van sin curvar) y los toques siguen en el mundo
    plano. Se apaga en Ajustes («Mundo redondeado») y vale al volver a abrir el juego (los sombreadores se compilan al arrancar). */
 export const MUNDO_CURVO = (() => { try { const q = new URLSearchParams(location.search), ed = (q.get('edicion') || document.querySelector('meta[name="run-city-edicion"]')?.content || '').toLowerCase().trim(), ranura = ed === 'encicla' || ed === 'metro' ? 'runcity.v1.' + ed : q.get('mundo') === 'orbe-ii' ? 'runcity.v1.orbe-ii' : 'runcity.v1'; const a = JSON.parse(localStorage.getItem(ranura) || localStorage.getItem('runcity.v1') || '{}').ajustes || {}; return a.mundoCurvo === false ? 0 : 0.00022; } catch { return 0.00022; } })();   /* la misma ranura del guardado (guardado.js: Orbe II, EnCicla y El Metro guardan aparte; antes las ediciones leían la de Run City) */
+/* (13‑dic, A4 · la ciudad desde los cerros) la curva se aplana al subir: RC_CURVA.x va de 0 (la curva entera, como siempre) a 1
+   (plano), y lo mueve lejos.js con la altura del jugador sobre el fondo del valle. Desde un cerro, la curva hundiría la ciudad
+   kilómetros bajo el horizonte. Es un uniforme compartido por todos los materiales, sin recompilar nada al cambiarlo: Three copia
+   los uniformes de ShaderLib para cada material (UniformsUtils.cloneUniforms), y un Vector2 que al copiarse se devuelve a sí mismo
+   queda compartido. Se declara en un trozo que solo va en los sombreadores de vértices (morphtarget_pars_vertex); los que no lo
+   traen (RC_CURVA_U sin definir) se curvan como siempre. RC_PLANO (abajo) sigue mandando: los Miradores aplanan con él. */
+export const RC_CURVA = new THREE.Vector2(0, 0);
+RC_CURVA.clone = function () { return this; };
 {
   const original = 'mvPosition = modelViewMatrix * mvPosition;';
-  if (MUNDO_CURVO > 0 && THREE.ShaderChunk.project_vertex.includes(original)) THREE.ShaderChunk.project_vertex = THREE.ShaderChunk.project_vertex.replace(original,
-    '#if !defined( DEPTH_PACKING ) && !defined( DISTANCE ) && !defined( RC_PLANO )\n\tvec4 rcMundo = modelMatrix * mvPosition; vec2 rcD = rcMundo.xz - cameraPosition.xz;\n\trcMundo.y -= ' + MUNDO_CURVO.toFixed(6) + ' * dot( rcD, rcD ); mvPosition = viewMatrix * rcMundo;\n#else\n\t' + original + '\n#endif');
+  if (MUNDO_CURVO > 0 && THREE.ShaderChunk.project_vertex.includes(original)) {
+    THREE.ShaderChunk.morphtarget_pars_vertex = 'uniform vec2 rcCurva;\n#define RC_CURVA_U\n' + THREE.ShaderChunk.morphtarget_pars_vertex;
+    for (const k in THREE.ShaderLib) if (THREE.ShaderLib[k].uniforms) THREE.ShaderLib[k].uniforms.rcCurva = { value: RC_CURVA };
+    THREE.ShaderChunk.project_vertex = THREE.ShaderChunk.project_vertex.replace(original,
+      '#if !defined( DEPTH_PACKING ) && !defined( DISTANCE ) && !defined( RC_PLANO )\n\tvec4 rcMundo = modelMatrix * mvPosition; vec2 rcD = rcMundo.xz - cameraPosition.xz;\n#ifdef RC_CURVA_U\n\trcMundo.y -= ' + MUNDO_CURVO.toFixed(6) + ' * ( 1.0 - rcCurva.x ) * dot( rcD, rcD );\n#else\n\trcMundo.y -= ' + MUNDO_CURVO.toFixed(6) + ' * dot( rcD, rcD );\n#endif\n\tmvPosition = viewMatrix * rcMundo;\n#else\n\t' + original + '\n#endif');
+  }
 }
 /* quitar y devolver la curva (6‑dic, las perspectivas de El Metro): desde 450 m de alto, la curva hundiría las montañas lejanas
    kilómetros bajo el horizonte. Se hace con un `define` en cada material (RC_PLANO): Three guarda cada programa con una clave que

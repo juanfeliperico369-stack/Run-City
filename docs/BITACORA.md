@@ -2,6 +2,56 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 13-dic-2026 · Run City 0.39.0 «El valle entero» · Claude A (el central): A4 del pedido del 12‑dic, la ciudad desde los cerros
+**Qué cambió:**
+- **La ciudad desde los cerros** (A4). El autor: «al subir a los barrios de las montañas, el resto de la ciudad queda escondido». El pedido: «se arma en anillos: cerca, los sectores de hoy; lejos, la ciudad hecha por manzanas en teselas de 1 km, con las torres y los emblemáticos aparte, y de noche sus luces; hasta el borde del valle, el relieve con la ortofoto abierta de Medellín encima». La meta medida: «desde Santo Domingo, el Picacho, Las Palmas y el Cerro Nutibara se ve el valle entero, a 30 fps en gama media».
+  - **Los tres anillos:**
+    - cerca, los sectores del juego, como siempre (unos 400 m alrededor);
+    - lejos, **454 teselas de 1 km** (`mundo/valle/lejos/`, nuevas). Cada una lleva el relieve cada 25 m, la foto de la tesela vista desde arriba (512 px, a 2 m por píxel, y una chica de 256 px) y una caja por edificio de 6 m o más, con los colores de su fachada y su techo: **556 589 cajas** en todo el valle. Las torres salen solas, porque las cajas van de la más alta a la más baja y de lejos solo quedan las altas;
+    - hasta el borde del valle, el valle de lejos de siempre (`juego/src/valle-lejano.js`), con **el mosaico de todas las fotos chicas** encima en vez del tapete de ladrillo: 1 520 × 1 720 px, a 25 m por píxel, 62 KB.
+  - **Las fotos son del mismo juego** (`herramientas/lejos-valle.mjs`, nueva). En la tubería se cargan los sectores de cada tesela con `MundoOrbe`, como cuando uno pasa por ahí, y se fotografían desde arriba con una luz pareja. De lejos se ven los mismos techos, calles, cebras, ciclorrutas verdes, parques, árboles y río que de cerca, y reciben la luz de la hora como todo lo demás. Por eso el paso de lo cercano a lo lejano no se nota.
+    - El pedido decía «la ortofoto abierta de Medellín encima». La ortofoto real se vería distinta de lo cercano (sombras, carros, otros colores), y su licencia está por revisar. Queda como referencia, y la pregunta como D‑13.
+    - Las «panorámicas precalculadas desde los miradores» son estas mismas teselas, hechas en la tubería con el mismo motor.
+  - **Se enciende con la altura** (`juego/src/lejos.js`, nuevo):
+    - abajo, en la calle, no se baja nada y todo queda como antes: la ciudad curva, la niebla y la cámara de siempre (2 200 m);
+    - desde 45 m sobre el fondo del valle, lo lejano entra suave, y a 130 m está entero: el mundo deja de curvarse, la niebla se abre y la cámara ve hasta unos 7 km;
+    - se bajan las teselas del radio (3, 4,5 o 6 km según la calidad; en el celular, 4,5), las cercanas con su foto grande, y se sueltan las que quedan atrás. Las cajas lejanas se aligeran: de lejos solo quedan las más altas;
+    - de noche se encienden las ventanas de las cajas, y en las fotos y en el mosaico, las calles.
+  - **Nada se dibuja dos veces:** donde el juego ya armó un sector, la tesela no dibuja ese pedazo de relieve ni sus cajas, y el valle de lejos no se dibuja debajo de una tesela lista (una máscara de 256 × 256, un píxel por sector).
+  - **En los Miradores** lo lejano sigue, con la cámara del modo; al salir vuelve a la del juego.
+  - **El tamaño:** 21,8 MB (el pedido: de 20 a 30 MB). Ningún archivo pasa de 200 KB, y en la web se baja solo lo que se mira.
+  - **`juego/src/motor.js`:** la curva del mundo se puede aplanar (`RC_CURVA`, en 0 la curva de siempre).
+- **Las veredas, rurales** (`herramientas/rural-valle.mjs`, nueva). Desde los cerros se veían manchas beige redondas sobre el monte: La Veta, El Noral, Piedras Blancas, Las Palmas, Altavista… El craqueo trae todos los barrios oficiales del Motor del Valle como urbanos, y el juego les pintaba el piso de la ciudad.
+  - La herramienta mide cada barrio en sus sectores: lo que cubren sus edificios de verdad (no los del relleno de manzanas) y sus kilómetros de calle.
+  - Es vereda si mide 10 ha o más, sus edificios cubren menos del 6 % de su suelo y tiene menos de 8 km de calle por km². Las zonas rurales del craqueo cubren del 1,6 al 5,8 %; los barrios de ciudad, del 9 al 42 % (Niquía, 21,8 %; Laureles, 33,7 %).
+  - **73 veredas quedan rurales (114,6 km²):** su suelo es el de su vegetación, con más árboles y sin la utilería de las calles de la ciudad. Sus casas y sus vías no cambian.
+  - Solo cambia `"rural"` en `mundo/valle/ciudad/indice.json`, y sale igual cada vez. En la tubería va después del craqueo y antes de `lejos-valle.mjs`, que fotografía el suelo. Queda como D‑14 en las preguntas.
+- **El monte sin cuadrícula** (`juego/src/mundo.js`). Los cerros tenían una rejilla gris cada 250 m, en el juego y en las fotos. En el borde de cada sector, la pendiente se medía con un vértice de otra fila. Ahora se mide con el vecino de adentro, y el pasto muy empinado sale de monte verde oscuro y no de roca gris.
+- **El valle de lejos con los colores del juego** (`juego/src/valle-lejano.js`). Desde los Miradores, la cresta de los cerros salía como una franja verde oscuro encima del pasto claro de las teselas. El juego da sus colores tal cual, con el hex sin pasarlo a lineal (`rgb` de `comun/modelos/malla.js`), y el valle de lejos los pasaba a lineal: el mismo verde salía más oscuro. Ahora los da como el juego, y su monte es el pasto de las zonas del valle. De la ciudad al borde del valle se ve un solo paisaje.
+- Versión 0.39.0 (APK 390).
+
+**Qué se probó:**
+- `juego/pruebas/lejos.mjs` (nueva, en la suite): el formato de las teselas de ida y vuelta, los archivos dañados, los umbrales del detalle, las 454 teselas contra los sectores del valle, el tamaño de cada archivo, el mosaico y el total.
+- `juego/pruebas/lejos-navegador.mjs` (nueva, en la CI, a 412 × 860), como un jugador, sin mover a nadie a mano y esperando por estado:
+  - en el Parque Berrío no se baja nada, el mundo sigue curvo y la cámara ve 2 200 m;
+  - en la cima del Picacho lo lejano sube solo hasta el final: 25 teselas, unas 24 400 cajas, el mosaico y la cámara a 7 409 m. Nada se dibuja dos veces: cada sector armado está en la máscara, y ni su relieve ni sus cajas salen en su tesela;
+  - en los Miradores lo lejano sigue, y al salir vuelve la cámara del juego. Sin errores.
+- `juego/pruebas/veredas.mjs` (nueva, en la suite): ninguna vereda sigue urbana; seis veredas conocidas rurales y nueve barrios de ciudad urbanos; la herramienta cambia solo `"rural"`; y el juego pinta pasto en la vereda.
+- La suite entera (`node juego/pruebas/todo.mjs --sin-navegador`): 124 comprobaciones en verde, en 49 s. Y la del repositorio (`node pruebas/todo.mjs`), con el validador del valle entero, que revisa el índice con las veredas: en verde, en 5 min 36 s.
+- El armado (`herramientas/construir-orbe.mjs --publicar`) copia lo lejano con sus límites: 7 584 archivos y 208,84 MB, lo lejano 21,8 MB, y la PWA en orden.
+- Capturas a 412 × 860, de día y de noche:
+  - en los Miradores (el valle entero, el aire sobre el Centro, el Nutibara, El Volador, las Tres Cruces, El Picacho y Las Palmas) se ve el valle entero, con las torres del Centro y de El Poblado, el río y los cerros del otro lado; de noche, el mar de luces. Antes y después del color del valle de lejos: la franja oscura de la cresta ya no está;
+  - en el juego, desde Las Palmas se ve el valle entero, de día y de noche. Desde Santo Domingo, el Picacho y el Nutibara la cámara del jugador queda contra las casas de al lado: desde ahí el valle se mira en los Miradores;
+  - ningún error en la consola; solo los avisos de rendimiento del WebGL por software cuando se captura.
+
+**Qué falta:**
+- **La cima del Picacho** sigue con el piso de la ciudad: su barrio (El Picacho) es de ciudad (8,3 % construido), y el parque de la cima no está en los datos de lo verde. Va con A5, lo fiel.
+- **El relleno de manzanas en las veredas:** en algunas, el relleno inventó casas donde el craqueo vio una manzana (Piedras Blancas, 2 087). Se arregla en `rellenar.py`, y para eso hay que craquear otra vez con el Motor del Valle.
+- **Los 30 fps en un celular de gama media** se miden con personas (F7). Aquí, con WebGL por software (sin tarjeta de video), solo se puede comparar: en el mismo cuadro, desde Santo Domingo lo lejano pasa de 0,39 a 0,85 millones de triángulos y de 46 a 80 dibujos, y los cuadros por segundo bajan de 5,2 a 3,1; desde Las Palmas, de 10,5 a 9,8. Si en un celular no alcanza, la calidad baja trae lo lejano hasta 3 km y con menos cajas.
+- **Los emblemáticos de lejos son cajas:** el Coltejer y las torres salen con su alto y su color, pero sin su forma (la aguja del Coltejer); lo bajo y ancho, como el estadio, solo sale de cerca, con su modelo. Una silueta propia para cada emblemático va con A5.
+- **EnCicla 3D** no usa lo lejano, porque su cámara es casi cenital. Sí recibe las veredas y el monte sin cuadrícula, con la fijación nueva de Run City.
+- **Firma:** — Claude A
+
 ## 13-dic-2026 · Run City 0.38.0 «Calles a ras» · Claude A (el central): A1 del pedido del 12‑dic, las calles aplanadas
 **Qué cambió:**
 - **Las calles a ras** (A1). El autor: «falta aplanar las calles». El pedido: «la calzada va plana de lado a lado; su rasante, suave, sin lomos ni hundimientos; el cruce, a una sola altura, y el relieve se corta o se rellena debajo». También: «se hace en el craqueo y no a mano».

@@ -104,6 +104,24 @@ for (const url of delValle) {
 }
 copiar(path.join(RAIZ, VAL), path.join(SALIDA, VAL), r => delValle.has(r));
 console.log('El valle incluido: ' + valle.sectores.length + ' sectores de ' + valle.tamano_m + ' m.');
+/* 4c'. lo lejano del valle (A4, 13‑dic: la ciudad desde los cerros, juego/src/lejos.js): una tesela por km² con su .bin y sus dos
+   fotos, el mosaico y el índice (herramientas/lejos-valle.mjs). Se baja al subir a un cerro y va a la caché al usarse (BAJO_DEMANDA
+   de la PWA). Cada archivo con su tope; el total, dentro del presupuesto del pedido (§ 3.2: unos 20 a 30 MB) */
+const LEJ = path.join('mundo', 'valle', 'lejos');
+if (fs.existsSync(path.join(RAIZ, LEJ, 'indice.json'))) {
+  const lej = JSON.parse(fs.readFileSync(path.join(RAIZ, LEJ, 'indice.json'), 'utf8'));
+  if (lej.version !== 1 || !Array.isArray(lej.teselas) || !lej.teselas.length || !/^(webp|jpg)$/.test(lej.formato) || lej.mosaico?.archivo !== 'mosaico.webp') fallar('Índice de lo lejano inesperado');
+  const topes = new Map([['indice.json', 200000], ['mosaico.webp', 5000000]]);
+  for (const id of lej.teselas) {
+    if (!/^[0-9]+_[0-9]+$/.test(id)) fallar('Tesela de lo lejano inválida: ' + id);
+    topes.set(`L${id}.bin`, 200 * 1024); topes.set(`L${id}.${lej.formato}`, 160 * 1024); topes.set(`L${id}-p.${lej.formato}`, 60 * 1024);
+  }
+  let pesoLejos = 0;
+  for (const [f, tope] of topes) { const r = path.join(RAIZ, LEJ, f); if (!fs.existsSync(r) || fs.statSync(r).size > tope) fallar('Archivo de lo lejano ausente o pesado: ' + f); pesoLejos += fs.statSync(r).size; }
+  if (pesoLejos > 32 * 1048576) fallar('Lo lejano pesa ' + (pesoLejos / 1048576).toFixed(1) + ' MB (el tope es 32)');
+  copiar(path.join(RAIZ, LEJ), path.join(SALIDA, LEJ), r => topes.has(r));
+  console.log('Lo lejano incluido: ' + lej.teselas.length + ' teselas de 1 km y el mosaico, ' + (pesoLejos / 1048576).toFixed(1) + ' MB.');
+}
 /* 4d. Guatapé y la Piedra del Peñol (F4 · R13): el embalse navegable, los zócalos y el monolito, cada sector de 200 KB o menos */
 const GUA = path.join('mundo', 'guatape', 'ciudad');
 const guatape = normalizarIndice(JSON.parse(fs.readFileSync(path.join(RAIZ, GUA, 'indice.json'), 'utf8')));
