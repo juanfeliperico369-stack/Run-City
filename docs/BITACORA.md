@@ -2,6 +2,31 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 13-dic-2026 · Run City 0.39.0 + B4 «La calle viva» · Claude B: todo lo de Run Scooter en el valle
+**Qué cambió:**
+- **Los modelos** (`comun/modelos/gente-calle.js`, nuevo):
+  - las ventas de jugos, guarapo con su trapiche y arepas con su parrilla. El letrero va sin letras, con dibujos;
+  - quien vende, quien trota, la patinadora con patines en línea, el ciclista y el perro, corriendo y echado.
+  - Las piernas, el brazo que ofrece y la cola se mueven en el sombreador, con una sola llamada por tipo.
+- **La calle viva** (`juego/src/calle-viva.js`, nuevo):
+  - **los puestos.** Van junto a las estaciones del Transporte Público, en las plazas, los parques, las UVA, los juegos, las canchas de fútbol y cada 240 m de ciclorruta.
+    - Cada sector los pone una vez y siempre en el mismo sitio, cuando él y sus vecinos ya llegaron.
+    - Nunca caen en la calle, la ciclorruta, un edificio, el viaducto con sus pilas, una estación con sus escaleras, una cancha o una pieza, ni en loma de más de 0,5 m.
+    - Abren a su hora y pregonan al paso, sin marcas: «¡Minutos a todo operador!», «¡Arepa con quesito, calientica!».
+    - Atiende alguien, a veces hay quien compra, y algunas carretas van y vienen empujadas por su vendedor;
+  - **la gente de las ciclorrutas.** Trota, patina y monta en bici a su paso y según la hora: madruga, se calma al mediodía, vuelve a la salida del trabajo y de noche casi no sale, y con lluvia sale menos.
+    - Va por la derecha y sigue de un tramo al otro. Se aparta si uno se le viene encima, adelanta a quien va más despacio y reclama si uno pasa rozando.
+    - Algunos trotan con su perro;
+  - **el perro de la venta.** Duerme al lado y, si uno pasa rápido, se despierta y persigue, como en Run Scooter (`chase('dog')` de `game.js`). Se calma si uno frena y se le escapa con 14 m de ventaja. No muerde: si alcanza, solo quería jugar.
+- **Conectada** en `juego/src/principal.js`, en el valle y en Guatapé. `?calle=0` la apaga, y su estado va en `RUN_CITY.estado().calle`. Habla solo cuando se anda libre: ni en la portada, la pausa, un paseo, la carrera ni un oficio.
+- **En EnCicla 3D y El Metro 3D**, sin cambiar su interfaz ni su GPS:
+  - en EnCicla 3D, toda, sin avisos;
+  - en El Metro 3D, solo la gente de las ciclorrutas, porque El Metro ya pone sus carretas, toldos y perros.
+
+**Qué se probó:** por el pedido del autor del 13‑dic, no hay auditoría hasta el final. Se revisaron la sintaxis (`node --check`), las conexiones entre archivos (importaciones y nombres) y `pruebas/comentarios-tragados.mjs`, y se hizo una corrida corta del módulo con un mundo de juguete.
+
+**Qué falta:** la auditoría del final, con capturas a 412 × 860 y el rendimiento en el celular.
+
 ## 13-dic-2026 · Run City 0.39.0 «El valle entero» · Claude A (el central): A4 del pedido del 12‑dic, la ciudad desde los cerros
 **Qué cambió:**
 - **La ciudad desde los cerros** (A4). El autor: «al subir a los barrios de las montañas, el resto de la ciudad queda escondido». El pedido: «se arma en anillos: cerca, los sectores de hoy; lejos, la ciudad hecha por manzanas en teselas de 1 km, con las torres y los emblemáticos aparte, y de noche sus luces; hasta el borde del valle, el relieve con la ortofoto abierta de Medellín encima». La meta medida: «desde Santo Domingo, el Picacho, Las Palmas y el Cerro Nutibara se ve el valle entero, a 30 fps en gama media».
