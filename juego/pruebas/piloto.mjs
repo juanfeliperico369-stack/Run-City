@@ -29,14 +29,20 @@ export async function conducir(p, cerrarPaneles, destino, radio, polilinea = nul
   const estado = () => p.evaluate(() => window.RUN_CITY.estado());
   const t0 = Date.now(), paso0 = (await estado()).pasos, abajo = new Set(), dif = (a, c) => Math.atan2(Math.sin(a - c), Math.cos(a - c));
   let ruta = polilinea, i = 0, seg = 1, recorrido = 0, antes = null, vmax = 0, volver = 0, pasoAntes = null, vuelta = 0, pendAdelante = 0;
-  const marcas = [], alturas = [];
+  const marcas = [], alturas = [], pedidas = { veces: 0, vacias: 0, ms: 0, peor_ms: 0 };
   const apretar = async teclas => { for (const k of [...abajo]) if (!teclas.includes(k)) { await p.keyboard.up(k); abajo.delete(k); } for (const k of teclas) if (!abajo.has(k)) { await p.keyboard.down(k); abajo.add(k); } };
   const llego = e => Math.hypot(e.x - destino[0], e.z - destino[1]) < radio;
   while (Date.now() - t0 < limite * 3) {
     const e = await estado(); if (antes) recorrido += Math.hypot(e.x - antes.x, e.z - antes.z); alPaso?.(e, antes); antes = e; vmax = Math.max(vmax, e.velocidad);
     if (llego(e) || (e.pasos - paso0) / 60 > limite / 1000) break;
     if (e.pausa) { await apretar([]); await cerrarPaneles(); continue; }
-    if (!ruta) { ruta = await p.evaluate(([x, z]) => window.RUN_CITY.ruta(x, z), destino); i = 0; seg = 1; if (!ruta) { await p.waitForTimeout(200); continue; } }
+    if (!ruta) {
+      /* (13‑dic) cuántas veces se pidió la ruta, cuántas salió vacía y cuánto tardó: si no llega, el mensaje lo dice (en la parte 3 de
+         valle.mjs, el piloto se quedó sin ruta a 22,6 m de San Antonio y el juego casi no avanzó mientras la pedía) */
+      const t1 = Date.now(); ruta = await p.evaluate(([x, z]) => window.RUN_CITY.ruta(x, z), destino); i = 0; seg = 1;
+      const ms = Date.now() - t1; pedidas.veces++; pedidas.ms += ms; pedidas.peor_ms = Math.max(pedidas.peor_ms, ms);
+      if (!ruta) { pedidas.vacias++; await p.waitForTimeout(200); continue; }
+    }
     /* (8‑dic) sigue la ruta como una persona: se ubica sobre ella (desde el trozo donde va, unos pocos hacia adelante: en una curva
        en U no salta a la otra vuelta, que queda cerca) y apunta al punto que va `adelante` metros más allá POR la ruta. Antes
        apuntaba al primer punto de la ruta a 14 m o más, y en las curvas en U de la Comuna 13 ese punto quedaba al otro lado de la
@@ -97,6 +103,6 @@ export async function conducir(p, cerrarPaneles, destino, radio, polilinea = nul
   const fin = await estado();
   /* si no llega, el mensaje dice cómo quedó (5‑dic: el recorrido largo se trabó dos veces en una carretera abierta; con esto se
      ve si estaba quieto, en pausa, caído o con el tráfico bloqueado) */
-  assert.ok(llego(fin), 'el piloto no llegó: ' + JSON.stringify({ x: Math.round(fin.x), z: Math.round(fin.z), destino, juego_s: Math.round((fin.pasos - paso0) / 60), punto: i + '/' + (ruta ? ruta.length : 0), vel: +(+fin.velocidad || 0).toFixed(1), vmax, pausa: fin.pausa, caida: fin.caida, vehiculo: fin.vehiculo, trafico: fin.trafico || null }));
+  assert.ok(llego(fin), 'el piloto no llegó: ' + JSON.stringify({ x: Math.round(fin.x), z: Math.round(fin.z), destino, juego_s: Math.round((fin.pasos - paso0) / 60), punto: i + '/' + (ruta ? ruta.length : 0), vel: +(+fin.velocidad || 0).toFixed(1), vmax, pausa: fin.pausa, caida: fin.caida, vehiculo: fin.vehiculo, trafico: fin.trafico || null, ruta_pedida: pedidas, pared_s: Math.round((Date.now() - t0) / 1000) }));
   return { juego_s: Math.round((fin.pasos - paso0) / 60), pared_s: Math.round((Date.now() - t0) / 1000), recorrido: Math.round(recorrido), vmax: Math.round(vmax * 10) / 10 };
 }
