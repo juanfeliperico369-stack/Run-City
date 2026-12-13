@@ -1,4 +1,4 @@
-Run City 0.37.0 (Mapa en mano)
-Run-City=3eab48d
+Run City 0.38.0 (Calles a ras)
+Run-City=c8250c9
 motorcity=7907149
-armado=8bd688935e8bfc714422
+armado=a643640378e9c23d819e

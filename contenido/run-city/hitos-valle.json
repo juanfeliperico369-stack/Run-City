@@ -3478,7 +3478,7 @@
    "ancho": 18,
    "fondo": 18,
    "base_m": 1554.1,
-   "zocalo_m": 2.6,
+   "zocalo_m": 2.5,
    "fuente": "Overture Maps · places/place 2026-10-21.0 · Overture Places · CDLA Permissive 2.0 · Overture Maps Foundation",
    "dato": "El Morro De Las Tres Cruces"
   },
@@ -3569,16 +3569,16 @@
    "sector": "V31_35",
    "centro": [
     7811.3,
-    8835.1
+    8833.1
    ],
    "frente": [
-    0.707,
-    -0.707
+    0.383,
+    -0.924
    ],
    "ancho": 16,
    "fondo": 9,
-   "base_m": 1761.9,
-   "zocalo_m": 2.2,
+   "base_m": 1760.4,
+   "zocalo_m": 0.6,
    "fuente": "Overture Maps · places/place 2026-10-21.0 · Overture Places · CDLA Permissive 2.0 · Overture Maps Foundation",
    "dato": "Mirador Angelopolis"
   },
@@ -3616,8 +3616,8 @@
    ],
    "ancho": 16,
    "fondo": 9,
-   "base_m": 1727.5,
-   "zocalo_m": 2.9,
+   "base_m": 1727.1,
+   "zocalo_m": 2.5,
    "fuente": "Overture Maps · places/place 2026-10-21.0 · Overture Places · CDLA Permissive 2.0 · Overture Maps Foundation",
    "dato": "Mirador De Las Antillas"
   },
@@ -3676,8 +3676,8 @@
    ],
    "ancho": 16,
    "fondo": 9,
-   "base_m": 1867.3,
-   "zocalo_m": 6.7,
+   "base_m": 1866.7,
+   "zocalo_m": 6.1,
    "fuente": "Overture Maps · places/place 2026-10-21.0 · Overture Places · CDLA Permissive 2.0 · Overture Maps Foundation",
    "dato": "Mirador Villatina"
   },
@@ -3764,7 +3764,7 @@
    "nombre": "Skatepark · Castilla",
    "sector": "V57_120",
    "centro": [
-    14386.5,
+    14388.5,
     30214.9
    ],
    "frente": [
@@ -3773,8 +3773,8 @@
    ],
    "ancho": 28,
    "fondo": 20,
-   "base_m": 1494.8,
-   "zocalo_m": 1.4,
+   "base_m": 1494.6,
+   "zocalo_m": 1.5,
    "fuente": "Overture Maps · places/place 2026-10-21.0 · Overture Places · CDLA Permissive 2.0 · Overture Maps Foundation",
    "dato": "Skatepark de la 65"
   },
@@ -3832,7 +3832,7 @@
    "ancho": 28,
    "fondo": 20,
    "base_m": 1538.4,
-   "zocalo_m": 1.7,
+   "zocalo_m": 1.8,
    "fuente": "Overture Maps · places/place 2026-10-21.0 · Overture Places · CDLA Permissive 2.0 · Overture Maps Foundation",
    "dato": "Skatepark Medellin Contemporary"
   },
