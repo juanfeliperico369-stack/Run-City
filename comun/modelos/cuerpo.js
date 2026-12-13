@@ -11,7 +11,7 @@
      sentado, conversar con gestos, comprar, esperar con el celular, estirar, tomar una foto y ver el partido.
    Las piezas miran hacia −Z y los pies quedan en y = 0. No proyecta sombra: el material de sombra no conoce los huesos. */
 import * as THREE from '../three.js';
-import { Malla, rgb } from './malla.js';
+import { Malla, rgb, materialPlano } from './malla.js';
 
 export const HUESOS = ['Hips', 'Spine', 'Head', 'LeftArm', 'LeftForeArm', 'RightArm', 'RightForeArm', 'LeftUpLeg', 'LeftLeg', 'RightUpLeg', 'RightLeg'];
 export const PADRE = [-1, 0, 1, 1, 3, 1, 5, 0, 7, 0, 9];
@@ -212,4 +212,39 @@ ${ANGULOS}
   const clave = material.customProgramCacheKey;
   material.customProgramCacheKey = () => clave.call(material) + '-huesos-b5-hpv';
   return material;
+}
+
+/* una multitud lista para dibujar, con la forma de los rebaños de EnCicla 3D y El Metro 3D: empezar() al comenzar el cuadro,
+   poner(x, y, z, ry, k, p) por persona y terminar() al final. Así la gente de cada juego (la de su simulación) lleva este cuerpo sin
+   cambiar lo que hace. p (todo opcional): semilla (la misma persona, la misma ropa), clip ('caminar', 'quieto', 'espera'…), fase y
+   cantidad del clip, y camisa, piel, ropa y pelo ('#hex' o [r, g, b]); lo que no traiga sale de la semilla */
+const M_PIEL = ['#a8754e', '#6b4428', '#f0c9a8', '#c98e62', '#8d5a3b', '#e0b08a'], M_CAMISA = ['#ff5a2a', '#2dffb3', '#a42cff', '#ffc23a', '#39a0ff', '#e8e4c4', '#c0191c', '#2f8a3f', '#1d4e79', '#ff8fb1'];
+const M_ROPA = ['#2f4a6e', '#22252b', '#b59a6a', '#6f747b', '#5a4030', '#1d2a44', '#3b5f8a'], M_PELO = ['#1b1714', '#2a1d16', '#3a2618', '#5a3a22', '#7a2a1c', '#9a9a9a'];
+const mezclar = s => { s = Math.imul(s ^ s >>> 16, 0x45d9f3b); s = Math.imul(s ^ s >>> 16, 0x45d9f3b); return (s ^ s >>> 16) >>> 0; };
+export class Multitud {
+  constructor(escena, cap, { emision = 0.15, nombre = 'multitud', reloj = null } = {}) {
+    this.uT = reloj || { value: 0 };
+    const geo = atributosDeInstancia(cuerpoConHuesos(), cap), m = this.m = new THREE.InstancedMesh(geo, conHuesos(materialPlano({ emision }), this.uT), cap);
+    m.name = nombre; m.count = 0; m.frustumCulled = false; m.castShadow = false;   // sin sombra: el material de sombra no conoce los huesos
+    m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3).fill(1), 3); m.instanceColor.setUsage(THREE.DynamicDrawUsage);
+    this.cap = cap; this.n = 0; this._o = new THREE.Object3D(); if (escena) escena.add(m);
+  }
+  empezar() { this.n = 0; }
+  poner(x, y, z, ry = 0, k = 1, p = {}) {
+    if (this.n >= this.cap) return false;
+    const i = this.n++, O = this._o, A = this.m.geometry.attributes, h = mezclar((p.semilla ?? i * 7919) >>> 0), de = (l, sh) => l[(h >>> sh) % l.length];
+    O.position.set(x, y, z); O.rotation.set(0, ry, 0); O.scale.setScalar(k); O.updateMatrix(); this.m.setMatrixAt(i, O.matrix);
+    const cam = rgb(p.camisa || de(M_CAMISA, 0)), piel = rgb(p.piel || de(M_PIEL, 4)), ropa = rgb(p.ropa || de(M_ROPA, 8)), pelo = rgb(p.pelo || de(M_PELO, 12));
+    this.m.instanceColor.setXYZ(i, cam[0], cam[1], cam[2]);
+    A.aPose.setXYZW(i, CLIP[p.clip] ?? CLIP.quieto, p.fase || 0, p.cantidad ?? (p.clip === 'caminar' ? 1 : 0), (h % 628) / 100);
+    A.aPiel.setXYZ(i, piel[0], piel[1], piel[2]); A.aRopa.setXYZ(i, ropa[0], ropa[1], ropa[2]); A.aPelo.setXYZ(i, pelo[0], pelo[1], pelo[2]);
+    const mujer = (h >>> 16) % 2 === 0;
+    A.aVar.setXYZW(i, p.falda ?? (mujer && (h >>> 17) % 5 < 2 ? 1 : 0), p.peloLargo ?? (mujer ? ((h >>> 20) % 3 < 2 ? 1 : 0) : 0), p.bolso ?? ((h >>> 22) % 5 === 0 ? 1 : 0), 0);
+    return true;
+  }
+  terminar() {
+    const m = this.m, A = m.geometry.attributes; m.count = this.n; m.visible = this.n > 0;
+    m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; for (const k of ['aPose', 'aPiel', 'aRopa', 'aPelo', 'aVar']) A[k].needsUpdate = true;
+  }
 }
