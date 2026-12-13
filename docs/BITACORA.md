@@ -2,6 +2,36 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 13-dic-2026 · Run City 0.39.0 + los semáforos de dos fases · Claude A (el central): el orden del tráfico
+El autor, el 13‑dic: «recuerden terminar el trabajo de los semáforos y orden de movimiento de la ciudad que no logró terminar Claude central». Es el § 2.1 de `docs/RELEVO-8DIC-PENDIENTES.md`.
+
+**Qué cambió:**
+- **Cada cruce con semáforo tiene dos fases**, el circuito de verdad. Antes todo el cruce cambiaba a la vez (`juego/src/trafico-principal.js`):
+  - **el eje 0 es la avenida:** la vía de carros más ancha del cruce (`referenciaCruce`). El eje 1 es el de las vías que la cruzan, a más de 45° de ella (`ejeDe`). El eje de cada cruce se guarda la primera vez, así que los carros, las luces y la carrera ven el mismo aunque después llegue el sector vecino;
+  - **la avenida conserva el ciclo de siempre** (`faseCruce`): en Run City, 5 s de verde, 1,5 s de ámbar y 5,9 s de rojo;
+  - **la calle que cruza espera** medio segundo de rojo total después del ámbar de la avenida (`todoRojo`, nuevo en `CICLOS_CRUCE`). Luego tiene su verde y su ámbar, y deja otro rojo total antes del verde de la avenida (`faseEje`);
+  - el verde de la calle es lo que queda del ciclo (`verdeEje1`): 3,4 s en Run City, 1,5 s en EnCicla y 4 s en El Metro. La avenida tiene el verde largo, como en la calle;
+  - nunca hay dos ejes en verde o en ámbar a la vez.
+- **Los carros** piden el paso con la fase del eje de su carril. Mientras la avenida pasa, los de la calle esperan en la línea de pare, y al revés. La reserva del cruce sigue siendo de uno en uno, por orden de llegada.
+- **Las luces de las esquinas** (`juego/src/semaforos.js`) encienden la fase del eje de su vía. `mundo.js` guarda ese eje en cada poste, como el séptimo dato de `lucesSemaforo`.
+- **La carrera de Run City** (`juego/src/carrera.js`, con la opción `eje` nueva de `comun/sin-fin/fuente-valle.js`) muestra la luz del eje por donde llega el corredor. Es la misma de la esquina y la de los carros que cruzan: con verde, ellos tienen rojo y esperan.
+  - Sin la opción, la luz es la de la avenida, como antes. Así la usa EnCicla 3D: su carrera dibuja sus propias luces y no tiene carros del valle, y la ciclorruta conserva la fase larga, con su rojo de 4 s (R10). Esa es la fase de la bici de EnCicla.
+- **Un solo ciclo en la carrera** (punto 4 del § 2.1): ya lo era desde el B2, con `cicloCruceActual()`.
+
+**Qué se probó:** por el pedido del autor del 13‑dic, no hay auditoría hasta el final. Se revisó:
+- la sintaxis y las importaciones (`node pruebas/sintaxis-juego.mjs`: 181 módulos) y `pruebas/comentarios-tragados.mjs`;
+- las pruebas rápidas de lo que se tocó, sin navegador:
+  - `juego/pruebas/semaforos-ciclos.mjs` mide, cada milésima de segundo, las dos fases en los tres ciclos y en tres cruces. Comprueba el orden verde, ámbar y rojo del eje 1, sus tiempos, los dos rojos totales por ciclo, que nunca haya dos ejes abiertos, el eje de la vía más ancha y que la carrera vea la luz del eje 1;
+  - también `contraste-y-formas.mjs`, `trafico-principal.mjs`, `trafico-descarga.mjs` y `pruebas/sin-fin.mjs` (16 949 comprobaciones, con las 35 partidas del bot iguales cifra por cifra).
+
+**Qué falta:**
+- **La lista y los tiempos de verdad (punto 5 del § 2.1).** Los semáforos de OpenStreetMap (`highway=traffic_signals`) no se pudieron bajar desde este entorno: la red corta `overpass-api.de`, y los espejos `overpass.kumi.systems` y `overpass.private.coffee` responden sin su base de datos. Sigue la regla de las avenidas (M‑19).
+- **La gente:** que la gente y los ciclistas de la calle viva crucen con la fase de la vía que cruzan. Es el B5 de Claude B; las funciones quedaron listas (`faseEje` y `ejeCruce`).
+- **Turno Cero:** la «ola verde» de Nueva York es del motor (`luzCruce` en `motorcity/motor-v6/src/fisica/carrera.js`).
+- **El Metro:** Run City no tiene Metroplús ni tranvía en la calle. Los trenes van por el viaducto. Las luces de El Metro 3D son las del juego original.
+- **La auditoría del final:** ver en el navegador un carro que frena en el rojo de su eje mientras el otro pasa, y el rendimiento en el Centro.
+- **Firma:** — Claude A
+
 ## 13-dic-2026 · Run City 0.39.0 + B4 «La calle viva» · Claude B: todo lo de Run Scooter en el valle
 **Qué cambió:**
 - **Los modelos** (`comun/modelos/gente-calle.js`, nuevo):

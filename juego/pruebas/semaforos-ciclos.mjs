@@ -8,6 +8,13 @@
       Un juego desconocido cae en el de Run City.
    2. faseCruce recorre verde → ámbar → rojo, en ese orden, con esas duraciones medidas en cada cruce (cada milésima de
       segundo, en dos cruces de posiciones distintas). Sin el tercer argumento usa el ciclo que escogió usarCicloCruce().
+   2b. Las dos fases del cruce (13‑dic, el autor: «terminar el trabajo de los semáforos y orden de movimiento de la ciudad»):
+      - el eje 0 (la avenida) es faseCruce; el eje 1 (la calle que la cruza) recorre verde → ámbar → rojo con su verde
+        (verdeEje1: lo que queda del ciclo), y nunca está en verde o en ámbar a la vez que el eje 0;
+      - entre los dos hay un rojo total de todoRojo segundos, dos veces por ciclo;
+      - ejeDe y referenciaCruce: el eje 0 es el de la vía más ancha, y una vía es del eje 0 si va a menos de 45° de él;
+      - la luz de la carrera (faseRS de comun/sin-fin/fuente-valle.js) del eje 1 cae en el verde, el ámbar o el rojo de Run
+        Scooter cuando el eje 1 está en verde, ámbar o rojo.
    3. mundo/valle/ciudad/semaforos.json:
       - está al día con los sectores (herramientas/semaforos-valle.mjs --comprobar) y no está vacío;
       - cada sector está en el índice y cada nodo existe en su sector, sin repetirse.
@@ -20,7 +27,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { CICLOS_CRUCE, usarCicloCruce, cicloCruceActual, faseCruce } from '../src/trafico-principal.js';
+import { CICLOS_CRUCE, usarCicloCruce, cicloCruceActual, faseCruce, faseEje, verdeEje1, ejeDe, referenciaCruce, TODO_ROJO } from '../src/trafico-principal.js';
+import { faseRS } from '../../comun/sin-fin/fuente-valle.js';
+import { RS } from '../../comun/sin-fin/corredor.js';
 import { MundoOrbe } from '../src/mundo.js';
 import { decodificar, normalizarIndice } from '../../comun/sector-formato.js';
 
@@ -28,7 +37,7 @@ const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const dirValle = path.join(raiz, 'mundo/valle/ciudad');
 
 /* 1. los ciclos de cada juego */
-const esperado = { 'run-city': { ciclo: 12.4, verde: 5, ambar: 1.5 }, encicla: { ciclo: 11, verde: 5.5, ambar: 1.5 }, metro: { ciclo: 20, verde: 9, ambar: 3 } };
+const esperado = { 'run-city': { ciclo: 12.4, verde: 5, ambar: 1.5, todoRojo: 0.5 }, encicla: { ciclo: 11, verde: 5.5, ambar: 1.5, todoRojo: 0.5 }, metro: { ciclo: 20, verde: 9, ambar: 3, todoRojo: 0.5 } };
 assert.deepEqual(Object.keys(CICLOS_CRUCE).sort(), Object.keys(esperado).sort(), 'un ciclo por juego');
 for (const [j, C] of Object.entries(esperado)) assert.deepEqual({ ...CICLOS_CRUCE[j] }, C, 'el ciclo de ' + j);
 assert.ok(CICLOS_CRUCE.encicla.ciclo - CICLOS_CRUCE.encicla.verde - CICLOS_CRUCE.encicla.ambar <= 4 + 1e-9, 'EnCicla: el rojo no pasa de 4 s (R10)');
@@ -60,6 +69,44 @@ for (const [j, C] of Object.entries(CICLOS_CRUCE)) {
   }
 }
 usarCicloCruce('run-city');
+
+/* 2b. las dos fases del cruce */
+const ESCALA = f => f === 'verde' ? 0 : f === 'ambar' ? 1 : 2, escalaRS = v => v < RS.TG ? 0 : v < RS.TG + RS.TY ? 1 : 2;
+for (const [j, C] of Object.entries(CICLOS_CRUCE)) {
+  const v1 = verdeEje1(C), r = C.todoRojo;
+  assert.equal(r, TODO_ROJO, j + ': el rojo total');
+  assert.ok(v1 >= 1.5 - 1e-9, `${j}: la calle que cruza tiene verde (${v1.toFixed(2)} s)`);
+  for (const pos of [[0, 0], [-1234.5, 678.9], [87.25, -3]]) {
+    const dt = 0.001, n = Math.round(2 * C.ciclo / dt), dur = { verde: 0, ambar: 0, rojo: 0 };
+    let antes = null, cambios = 0, todoRojo = 0;
+    for (let i = 0; i < n; i++) {
+      const t = i * dt, f0 = faseEje(t, pos, 0, C), f1 = faseEje(t, pos, 1, C);
+      assert.equal(f0, faseCruce(t, pos, C), 'el eje 0 es faseCruce');
+      assert.ok(f0 === 'rojo' || f1 === 'rojo', `${j} en [${pos}], t ${t.toFixed(3)}: los dos ejes a la vez (${f0} y ${f1})`);
+      if (f0 === 'rojo' && f1 === 'rojo') todoRojo += dt / 2;
+      dur[f1] += dt / 2;
+      if (antes && f1 !== antes) { assert.equal(f1, SIGUE[antes], `eje 1: de ${antes} pasa a ${SIGUE[antes]}, no a ${f1}`); cambios++; }
+      antes = f1;
+      if (i % 50 === 0) assert.equal(escalaRS(faseRS(t, pos, C, 1)), ESCALA(f1), `${j}: la carrera ve la luz del eje 1 en t ${t.toFixed(2)}`);
+    }
+    assert.ok(cambios >= 5 && cambios <= 6, 'eje 1: tres cambios por ciclo: ' + cambios);
+    assert.ok(Math.abs(dur.verde - v1) < 0.01 && Math.abs(dur.ambar - C.ambar) < 0.01 && Math.abs(dur.rojo - (C.ciclo - v1 - C.ambar)) < 0.01,
+      `${j} eje 1 en [${pos}]: verde ${dur.verde.toFixed(2)}, ámbar ${dur.ambar.toFixed(2)}, rojo ${dur.rojo.toFixed(2)}`);
+    assert.ok(Math.abs(todoRojo - 2 * r) < 0.01, `${j}: rojo total de ${(2 * r).toFixed(1)} s por ciclo, medido ${todoRojo.toFixed(3)}`);
+  }
+}
+/* el eje de cada vía: el 0 es el de la más ancha; con rumbo norte‑sur, una vía a 30° es del 0, una a 60° o al oriente es del 1 */
+const rad = g => g * Math.PI / 180, haciaGrados = g => [Math.sin(rad(g)), Math.cos(rad(g))];
+assert.equal(ejeDe(0, ...haciaGrados(0)), 0); assert.equal(ejeDe(0, ...haciaGrados(180)), 0, 'el sentido no cuenta');
+assert.equal(ejeDe(0, ...haciaGrados(30)), 0); assert.equal(ejeDe(0, ...haciaGrados(-30)), 0); assert.equal(ejeDe(0, ...haciaGrados(150)), 0);
+assert.equal(ejeDe(0, ...haciaGrados(60)), 1); assert.equal(ejeDe(0, ...haciaGrados(90)), 1); assert.equal(ejeDe(0, ...haciaGrados(-90)), 1);
+assert.equal(ejeDe(rad(90), ...haciaGrados(-90)), 0, 'una avenida de oriente a occidente');
+const nodo = { id: 'nx', posicion: [500, 500] };
+const via = (id, g, calzada) => { const [dx, dz] = haciaGrados(g); return { id, red: 'vial', desde: 'nx', hasta: id, calzada_m: calzada, puntos: [[500, 500], [500 + dx * 40, 500 + dz * 40]] }; };
+const vias = [via('a', 10, 7), via('b', 100, 12), via('c', 190, 7), via('d', 280, 12)];
+assert.ok(Math.abs(referenciaCruce(nodo, vias) - rad(100)) < 1e-9, 'el eje 0 es el de la vía más ancha (con el mismo ancho, la de id menor)');
+assert.deepEqual([10, 100, 190, 280].map(g => ejeDe(referenciaCruce(nodo, vias), ...haciaGrados(g))), [1, 0, 1, 0], 'las dos vías anchas son del eje 0 y las angostas del 1');
+assert.ok(Math.abs(referenciaCruce(nodo, [via('z', 0, 30)]) - rad(100)) < 1e-9, 'el eje del cruce se guarda: no cambia cuando llega otra vía');
 
 /* 3. la lista del valle */
 const comp = spawnSync(process.execPath, [path.join(raiz, 'herramientas/semaforos-valle.mjs'), '--comprobar'], { encoding: 'utf8' });
@@ -112,4 +159,4 @@ const principal = fs.readFileSync(path.join(raiz, 'juego/src/principal.js'), 'ut
 assert.match(principal, /valle: \{[^}]*semaforos: 'semaforos\.json'/, 'principal.js pide la lista en el valle');
 assert.match(principal, /usarCicloCruce\(edCfg\?\.id \|\| 'run-city'\)/, 'principal.js escoge el ciclo con la edición');
 
-console.log(`✓ semáforos: un ciclo por juego (Run City ${CICLOS_CRUCE['run-city'].ciclo} s, EnCicla ${CICLOS_CRUCE.encicla.ciclo} s, El Metro ${CICLOS_CRUCE.metro.ciclo} s), ${lista.total} cruces del valle marcados en ${sectores.length} sectores, y Orbe sin pedir la lista`);
+console.log(`✓ semáforos: un ciclo por juego (Run City ${CICLOS_CRUCE['run-city'].ciclo} s, EnCicla ${CICLOS_CRUCE.encicla.ciclo} s, El Metro ${CICLOS_CRUCE.metro.ciclo} s), con dos fases por cruce (la calle que cruza con ${verdeEje1(CICLOS_CRUCE['run-city']).toFixed(1)} s de verde en Run City y ${TODO_ROJO} s de rojo total), ${lista.total} cruces del valle marcados en ${sectores.length} sectores, y Orbe sin pedir la lista`);

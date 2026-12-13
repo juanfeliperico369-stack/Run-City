@@ -70,6 +70,8 @@ Comprobados el 7‑dic: cada página y cada descarga responde.
   - Comprueba que Orbe no pida la lista.
   - Falla si se quita el marcado.
 
+**13‑dic (Claude A, el central):** hechos el punto 2 (las dos fases, para los carros, las luces y la carrera) y el 4 (ya lo era desde el B2). La fase de la bici de EnCicla es la de la avenida en su carrera. Lo que sigue pendiente está en la bitácora del 13‑dic.
+
 **Lo que falta, en orden:**
 1. **Verlo en el navegador.** Un carro que frena en un rojo del valle, y la luz encendida en ese mismo cruce (EnCicla y El Metro).
    - Vigilar el rendimiento en el Centro, donde hay más postes.
