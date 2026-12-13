@@ -17,11 +17,16 @@ El autor, el 13‑dic: «recuerden terminar el trabajo de los semáforos y orden
 - **La carrera de Run City** (`juego/src/carrera.js`, con la opción `eje` nueva de `comun/sin-fin/fuente-valle.js`) muestra la luz del eje por donde llega el corredor. Es la misma de la esquina y la de los carros que cruzan: con verde, ellos tienen rojo y esperan.
   - Sin la opción, la luz es la de la avenida, como antes. Así la usa EnCicla 3D: su carrera dibuja sus propias luces y no tiene carros del valle, y la ciclorruta conserva la fase larga, con su rojo de 4 s (R10). Esa es la fase de la bici de EnCicla.
 - **Un solo ciclo en la carrera** (punto 4 del § 2.1): ya lo era desde el B2, con `cicloCruceActual()`.
+- **Ceder el paso** en los cruces sin semáforo de tres vías o más (`TraficoPrincipal._cede`, con la opción `libre` del motor):
+  - quien llega por la calle (el eje 1) espera mientras un carro de la avenida viene a menos de 30 m del cruce (`CEDE_M`);
+  - si ya tenía la reserva del cruce y no ha entrado, la suelta y el de la avenida pasa primero;
+  - la avenida no cede, y en los semáforos manda la luz;
+  - antes era por orden de llegada. Ahora es el orden de la calle: la avenida tiene la vía.
 
 **Qué se probó:** por el pedido del autor del 13‑dic, no hay auditoría hasta el final. Se revisó:
 - la sintaxis y las importaciones (`node pruebas/sintaxis-juego.mjs`: 181 módulos) y `pruebas/comentarios-tragados.mjs`;
 - las pruebas rápidas de lo que se tocó, sin navegador:
-  - `juego/pruebas/semaforos-ciclos.mjs` mide, cada milésima de segundo, las dos fases en los tres ciclos y en tres cruces. Comprueba el orden verde, ámbar y rojo del eje 1, sus tiempos, los dos rojos totales por ciclo, que nunca haya dos ejes abiertos, el eje de la vía más ancha y que la carrera vea la luz del eje 1;
+  - `juego/pruebas/semaforos-ciclos.mjs` mide, cada milésima de segundo, las dos fases en los tres ciclos y en tres cruces. Comprueba el orden verde, ámbar y rojo del eje 1, sus tiempos, los dos rojos totales por ciclo, que nunca haya dos ejes abiertos, el eje de la vía más ancha, que la carrera vea la luz del eje 1 y el ceder el paso;
   - también `contraste-y-formas.mjs`, `trafico-principal.mjs`, `trafico-descarga.mjs` y `pruebas/sin-fin.mjs` (16 949 comprobaciones, con las 35 partidas del bot iguales cifra por cifra).
 
 **Qué falta:**

@@ -44,7 +44,7 @@ export const CICLO_CRUCE=12.4,VERDE_HASTA=5,AMBAR_HASTA=6.5;
  *   El Metro. La avenida tiene el verde largo, como en la calle.
  * Nunca hay dos ejes en verde o en ámbar a la vez. Los carros (TraficoPrincipal.paso), las luces de las esquinas (semaforos.js) y la
  * carrera de Run City (carrera.js) leen la misma fase: faseEje con el eje de la vía por donde se llega (ejeCruce). */
-export const TODO_ROJO=.5;
+export const TODO_ROJO=.5,CEDE_M=30;   // CEDE_M: hasta dónde mira la calle si viene alguien por la avenida (ceder el paso)
 export const CICLOS_CRUCE=Object.freeze({'run-city':Object.freeze({ciclo:CICLO_CRUCE,verde:VERDE_HASTA,ambar:AMBAR_HASTA-VERDE_HASTA,todoRojo:TODO_ROJO}),encicla:Object.freeze({ciclo:11,verde:5.5,ambar:1.5,todoRojo:TODO_ROJO}),metro:Object.freeze({ciclo:20,verde:9,ambar:3,todoRojo:TODO_ROJO})});
 let cicloCruce=CICLOS_CRUCE['run-city'];
 export function usarCicloCruce(juego){cicloCruce=CICLOS_CRUCE[juego]||CICLOS_CRUCE['run-city'];return cicloCruce;}
@@ -137,7 +137,21 @@ export class TraficoPrincipal{
   if(depurar)this._depurarRed();
   if(this.t>=this.proximo){this.proximo=this.t+(this.actual.actores.length<this.tope/2?.45:1.1);if(this.actual.actores.length<this.tope)this._alta(p,radio);}
   // cada carro pide paso con la fase del eje de su carril: la avenida y la calle que la cruza se turnan (13‑dic)
-  this.actual=this.api.pasoProtegidoJugador(this.sim,dt,this.cuerpo(p,radio),{verde:(id,a,c)=>{const n=this.red.nodos.get(id);if(n?.cruce!=='semaforo')return true;return faseEje(this.t,n.posicion,ejeCruce(this.mundo,n,c.dx,c.dz))!=='rojo';}});
+  this.actual=this.api.pasoProtegidoJugador(this.sim,dt,this.cuerpo(p,radio),{verde:(id,a,c)=>{const n=this.red.nodos.get(id);if(n?.cruce!=='semaforo')return true;return faseEje(this.t,n.posicion,ejeCruce(this.mundo,n,c.dx,c.dz))!=='rojo';},libre:(id,a,c)=>this._cede(id,a,c)});
+ }
+ /* ceder el paso (13‑dic, el orden del tráfico): en un cruce sin semáforo de tres vías o más, quien llega por la calle (el eje 1)
+  * espera mientras un carro de la avenida (el eje 0, la vía más ancha) viene a menos de CEDE_M metros del cruce, andando o ya en
+  * su línea. Mientras el de la calle no haya entrado al cruce, su reserva también se suelta si aparece uno de la avenida (así
+  * lo vuelve a preguntar el motor), y el de la avenida pasa primero. En los semáforos manda la luz */
+ _cede(id,a,c){
+  const n=this.red.nodos.get(id);
+  if(!n||n.cruce==='semaforo'||!c||(this.mundo._tramosDeNodo?.(id)||[]).filter(t=>t.red==='vial').length<3||ejeCruce(this.mundo,n,c.dx,c.dz)!==1)return true;
+  for(const b of this.actual.actores){
+   if(b.id===a.id||b.terminado)continue;
+   const cb=this.red.carriles.get(b.carril);
+   if(cb?.hasta===id&&cb.largo-b.s<CEDE_M&&ejeCruce(this.mundo,n,cb.dx,cb.dz)===0)return false;
+  }
+  return true;
  }
  dibujar(p,noche){
   if(!this.activo)return;
