@@ -82,8 +82,9 @@ function cajaDe(t) {
 const giroPuesto = (dx, dz) => Math.atan2(dx, -dz), giroGente = (dx, dz) => Math.atan2(-dx, dz);
 
 export class CalleViva {
-  constructor({ escena, mundo, calidad = 'media', semilla = 23, estaciones = [], activo = true }) {
-    this.escena = escena; this.mundo = mundo; this.calidad = calidad;
+  /* puestos y deportistas se apagan aparte: El Metro 3D ya pone las carretas, los toldos y los perros de su propio juego */
+  constructor({ escena, mundo, calidad = 'media', semilla = 23, estaciones = [], activo = true, puestos = true, deportistas = true }) {
+    this.escena = escena; this.mundo = mundo; this.calidad = calidad; this.conPuestos = puestos !== false; this.conDeportistas = deportistas !== false;
     this.activo = !!activo && !!escena && !!mundo;
     this.estaciones = (estaciones || []).filter(e => e && Array.isArray(e.posicion));
     this.colocados = new Map();   // id del sector → sus puestos (una vez por sector)
@@ -239,6 +240,7 @@ export class CalleViva {
   /* ---- los sectores cercanos: poner lo de cada uno (el más cercano primero, uno por llamada, para no trabar un cuadro) y juntar lo
      que se dibuja ---- */
   _revisar(x, z) {
+    if (!this.conPuestos) return;
     const m = this.mundo;
     for (const id of [...this.colocados.keys()]) if (!m.datos.has(id)) this.colocados.delete(id);
     let cual = null, dMin = 200;   // el sector sin poner más cercano (uno por llamada)
@@ -381,7 +383,7 @@ export class CalleViva {
     if ((this.tRevisar -= dtR) <= 0) { this.tRevisar = 0.25; this._revisar(j.x, j.z); }
     if ((this.tTramos -= dtR) <= 0) { this.tTramos = 2; this._tramos(j.x, j.z); }
     const libre = hablar && j.enSuelo !== false;
-    if (sinDeportistas) this.deportistas.length = 0;
+    if (sinDeportistas || !this.conDeportistas) this.deportistas.length = 0;
     else { if (dt > 0 && (this.tNacer -= dt) <= 0) { this.tNacer = 0.6; this._nacer(j, hora, lluvia); } this._moverDeportistas(dt, j, libre); }
     this._puestos(dt, j, hora, libre);
     this._perros(dt, j, libre);
