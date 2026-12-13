@@ -10,7 +10,9 @@
       - (10‑dic) dos tramos que llegan a un cruce sobre una loma terminan los dos a la altura del cruce;
    2. en una muestra del valle (un sector de cada siete, con sus ocho vecinos cargados):
       - a cada metro, en el eje y en los dos bordes de lo que se dibuja, el relieve queda por debajo de la cinta en casi todo el
-        largo, y lo poco que queda, a centímetros; con las cintas rectas de antes, la misma medida da más del 10 %;
+        largo, y lo poco que queda, a centímetros; con las cintas rectas de antes, la misma medida da más del 10 %. (13‑dic, la 0.38
+        «Calles a ras») Con el relieve cortado bajo cada cinta en la tubería (herramientas/aplanar-valle.mjs), ninguna sube y el
+        relieve no tapa ni un metro de las cintas rectas;
       - (10‑dic, la CI de la racha en Orbe) ninguna cinta sube más de ALZA_MAX ni más de RAMPA_ALZA por metro, los túneles, los
         deprimidos y los puentes quedan como vienen, y las cintas que llegan a un mismo cruce terminan a la misma altura (antes, el
         túnel de la Conexión Aburrá‑Oriente subía 51 m y en los cruces quedaban escalones de más de 0,7 m, que el jugador no sube);
@@ -85,7 +87,7 @@ const rampa = ({ L, S }) => { let m = 0; for (let k = 1; k < L.length; k++) { co
   const W = Object.create(MundoOrbe.prototype); W.indice = normalizarIndice(JSON.parse(fs.readFileSync(CIUDAD + 'indice.json', 'utf8'))); W.idx = indexarSectores(W.indice, 250);
   const leer = id => { const f = CIUDAD + id + '.json'; return fs.existsSync(f) ? decodificar(JSON.parse(fs.readFileSync(f, 'utf8'))) : null; };
   const ids = fs.readdirSync(CIUDAD).filter(f => /^V\d+_\d+\.json$/.test(f)).map(f => f.slice(0, -5)), est = {};
-  let alzaMax = 0, rampaMax = 0, cortosRectos = 0, otrosNiveles = 0, otrosQueSuben = 0, cruces = 0, escalonMax = 0, dondeEscalon = null;
+  let alzaMax = 0, rampaMax = 0, cortosRectos = 0, otrosNiveles = 0, otrosQueSuben = 0, cruces = 0, escalonMax = 0, dondeEscalon = null, subenANivel = 0;
   const medir = (e, q, w, dy) => { let tap = false;
     for (let k = 1; k < q.length; k++) { const a = q[k - 1], b = q[k], L = Math.hypot(b[0] - a[0], b[2] - a[2]); if (!L) continue; const nx = -(b[2] - a[2]) / L, nz = (b[0] - a[0]) / L;
       for (let d = 0; d < L; d += 1) { const f = d / L, x = a[0] + (b[0] - a[0]) * f, z = a[2] + (b[2] - a[2]) * f, y = a[1] + (b[1] - a[1]) * f + dy; e.m++; let mx = -1e9;
@@ -103,6 +105,7 @@ const rampa = ({ L, S }) => { let m = 0; for (let k = 1; k < L.length; k++) { co
       if ((t.red !== 'vial' && t.red !== 'ciclovia') || /aeropuerto|pista|rodaje|plataforma/.test(t.tipo || '')) continue; const n0 = W.nodos.get(t.desde); if (!n0) continue;
       const p3 = alturasTramo(t, n0.altura_m), r = W._aNivel(t, p3, s);
       if (t.nivel) { otrosNiveles++; if (r) otrosQueSuben++; continue; }
+      if (r) subenANivel++;
       const red = t.red === 'vial' ? (t.tipo === 'peatonal' ? 'peatonal' : 'vial') : 'ciclovia', dy = t.red === 'vial' ? 0.07 : 0.11, w = t.red === 'vial' ? t.ancho_m / 2 : t.ancho_m / 2 + 0.25;
       const e = est[red] || (est[red] = { ahora: { m: 0, tap: 0, peor: 0, tramosTap: 0 }, antes: { m: 0, tap: 0, peor: 0, tramosTap: 0 }, tramos: 0 }); e.tramos++;
       const q = r ? r.q : p3;
@@ -114,17 +117,21 @@ const rampa = ({ L, S }) => { let m = 0; for (let k = 1; k < L.length; k++) { co
     }
     for (const [id, hs] of puntas) { if (hs.length < 2) continue; cruces++; const d = Math.max(...hs) - Math.min(...hs); if (d > escalonMax) { escalonMax = d; dondeEscalon = { sector: ids[n], nodo: id }; } }
   }
-  const pct = e => 100 * e.tap / e.m, LIM = { vial: [2, 8], peatonal: [1.5, 0.6], ciclovia: [5, 6] };
+  /* (13‑dic, la 0.38 «Calles a ras») el relieve se corta bajo cada cinta en la tubería (herramientas/aplanar-valle.mjs): la cinta
+     recta, como viene, ya va sobre el relieve, el juego no sube ninguna y el relieve no tapa ni un metro de ninguna. Antes de
+     cortarlo, esta misma medida daba que el relieve tapaba el 22 % del largo con las cintas rectas y el 2 % con las que subían (lo
+     peor, 4,86 m) */
+  const pct = e => 100 * e.tap / e.m;
+  assert.equal(subenANivel, 0, `con el relieve cortado, ninguna cinta a nivel sube: ${subenANivel} suben`);
   for (const [red, e] of Object.entries(est)) {
     assert.ok(e.ahora.m > 5000, `se midieron ${e.ahora.m} m de ${red}`);
-    assert.ok(pct(e.antes) > 10, `con las cintas rectas, el relieve tapaba el ${pct(e.antes).toFixed(1)} % de la ${red}`);
-    assert.ok(pct(e.ahora) < LIM[red][0] && e.ahora.peor < LIM[red][1], `${red}: el relieve tapa el ${pct(e.ahora).toFixed(2)} % del largo (antes ${pct(e.antes).toFixed(1)} %), lo peor ${e.ahora.peor.toFixed(2)} m`);
+    assert.ok(e.antes.tap === 0 && e.ahora.tap === 0, `${red}: el relieve tapa ${e.antes.tap} m de ${e.antes.m} de las cintas rectas (el ${pct(e.antes).toFixed(2)} %, en ${e.antes.tramosTap} tramos), lo peor ${e.antes.peor.toFixed(2)} m`);
   }
   assert.ok(alzaMax <= ALZA_MAX + 1e-6, `ninguna cinta sube más de ${ALZA_MAX} m: la que más, ${alzaMax.toFixed(2)} m`);
   assert.ok(rampaMax <= RAMPA_ALZA + 0.01, `lo que sube va en rampa de ${RAMPA_ALZA} m por m o menos: la más empinada, ${rampaMax.toFixed(3)}`);
   assert.ok(otrosNiveles > 50 && otrosQueSuben === 0, `los túneles, los deprimidos y los puentes quedan como vienen (${otrosQueSuben} de ${otrosNiveles} suben)`);
   assert.ok(cruces > 1000 && escalonMax < 0.1, `las vías que llegan a un mismo cruce terminan a la misma altura: el mayor escalón, ${escalonMax.toFixed(3)} m ${JSON.stringify(dondeEscalon)}`);
-  console.log('✓ las cintas a nivel van sobre el relieve: ' + Object.entries(est).map(([red, e]) => `${red}, tapada el ${pct(e.ahora).toFixed(2)} % del largo (antes el ${pct(e.antes).toFixed(1)} %), lo peor ${e.ahora.peor.toFixed(2)} m`).join('; ')
+  console.log('✓ las cintas a nivel van sobre el relieve cortado, sin subir: ' + Object.entries(est).map(([red, e]) => `${red}, ${Math.round(e.ahora.m / 1000)} km medidos y ni un metro tapado`).join('; ')
     + `; ninguna sube más de ${alzaMax.toFixed(2)} m ni, en 15 m o más, más de ${rampaMax.toFixed(3)} m por m (${cortosRectos} tramos más cortos van rectos entre sus cruces); ${otrosNiveles} túneles, deprimidos y puentes intactos; ${cruces} cruces sin escalón (el mayor, ${escalonMax.toFixed(3)} m)`);
 }
 

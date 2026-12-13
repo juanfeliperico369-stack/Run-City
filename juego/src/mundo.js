@@ -199,7 +199,7 @@ function caraHacia(mm, a, b, c, d, color, h) {
 /* la polilínea 3D [x, y, z] con un punto cada «paso» metros como mucho, y la losa: una cinta ancha partida en franjas de «paso»
    metros. El mundo redondeado (motor.js) dobla cada vértice por su distancia a la cámara: una cinta de 190 m con vértices solo en
    las esquinas se hundía bajo el relieve, que tiene uno cada 10 m. Así la pista y la plataforma se doblan igual que el suelo */
-function densa(p3, paso) {
+export function densa(p3, paso) {
   const out = [p3[0]];
   for (let i = 1; i < p3.length; i++) { const a = p3[i - 1], b = p3[i], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[2] - a[2]) / paso));
     for (let k = 1; k <= n; k++) { const t = k / n; out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]); } }

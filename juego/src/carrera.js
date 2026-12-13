@@ -1,192 +1,246 @@
-/* Run City · la carrera de Run Scooter sobre la ciclovía REAL de Orbe (plan § 6), primera versión.
-   - Se entra desde el mundo abierto con «➜ Seguir la ciclorruta» y la cámara pasa a la persecución en ~0,8 s; al salir
-     (botón, una caída o donde termina la ciclovía) se sigue en el mismo punto del mundo abierto.
-   - La pista es el trazado real: sus curvas, su pendiente y su ancho (los carriles salen del ancho: 4,5 m = 4 carriles,
-     2,2 m = 2); en las bifurcaciones reales se elige con el carril (izquierda, recto o derecha), como las esquinas de Run Scooter.
-   - Se conserva la sensación de Run Scooter: la velocidad sube con la distancia (v = (14 + 21·(1 − e^(−s/2600)))·vehículo),
-     saltar, agacharse, cambiar de carril, las páginas en hilera, los obstáculos de su tabla y el tambaleo (dos golpes tumban).
-   - En los cruces con semáforo: en rojo se frena y se espera; esperar el verde da «buen ciudadano», pasarse en rojo no.
-   Coordenadas del mapa (x al este, z al norte); en la escena el norte es −Z. */
-import { THREE } from './motor.js';
-import { CIUDAD } from '../../comun/modelos/ciudad.js';
-import { materialPlano } from '../../comun/modelos/malla.js';
-import { OBJETOS } from '../../comun/modelos/objetos.js';
+/* Run City · el sin fin de Run Scooter sobre la ciclorruta de verdad (B2 del pedido del autor del 12‑dic). Reemplaza la carrera
+   de la 0.10 a la 0.35. La lógica es la de Run Scooter entera, en el módulo común comun/sin-fin: corredor.js, escena.js y
+   fuente-valle.js (la ruta por las calles del valle), el mismo que usa la Carrera 3D de EnCicla 3D. Aquí solo va lo de Run City:
+   los controles, el marcador y el enlace con el jugador, la cámara y el tráfico del valle.
+   - Se entra desde el mundo abierto con «➜ Seguir la ciclorruta». Se sale con «✕ Salir de la carrera», con una caída o con un
+     choque en un cruce, y se sigue en el mismo punto del mundo abierto.
+   - La pista es la ciclorruta de verdad, con sus curvas y su pendiente. Donde se acaba, sigue por la calle (la red vial).
+   - Las esquinas de verdad son las de Run Scooter: en el carril 1 se dobla a la izquierda, en el 4 a la derecha y en el medio se
+     sigue derecho. Antes de cada una, los letreros de pie en el borde de la vía (nada va pintado en el suelo) y el letrero de
+     arriba dicen a qué calle sale cada carril.
+   - Los cruces con semáforo son los del valle: la luz es la misma que ven los carros (faseCruce), puesta en la escala de Run
+     Scooter. Con el tráfico encendido, los carros que cruzan son los del valle (X.real), y un choque solo tumba si te pasaste el
+     rojo: con verde o ámbar el carro debía esperarte.
+   - Los controles: la palanca o las flechas a un lado cambian de carril, arriba salta y abajo se agacha. Deslizar el dedo hace lo
+     mismo, como en Run Scooter. ⤒ salta, ■ frena (mantenido), ⚡ es el impulso (toques seguidos, o Shift) y los ✉ entregan a
+     cada lado (Q y E).
+   Coordenadas del mapa: x al este y z al norte; en la escena el norte es −Z. */
+import { RS, RutaReal, Corredor, jugo } from '../../comun/sin-fin/corredor.js';
+import { EscenaSinFin, PosturaJugador, CamaraSinFin, aplicarPostura } from '../../comun/sin-fin/escena.js';
+import { FuenteValle } from '../../comun/sin-fin/fuente-valle.js';
 import { inicioCarrera } from './inicio-carrera.js';
-import { alturasTramo } from './calzadas.js';   /* la cota de cada punto de la vía (8‑dic) */
+import { alturasTramo } from './calzadas.js';
+import { cicloCruceActual } from './trafico-principal.js';
+
+export { FuenteValle, faseRS } from '../../comun/sin-fin/fuente-valle.js';
 
 const limitar = (v, a, b) => Math.max(a, Math.min(b, v));
-const CICLO = { verde: 6.5, amarillo: 1.3, rojo: 4.6 }, PERIODO = CICLO.verde + CICLO.amarillo + CICLO.rojo;
-/* los obstáculos de Run Scooter que van en una ciclovía de ciudad (obstaculos.json), con su modelo rehecho */
-const OBST = [
-  { id: 'cone', modelo: 'cono', necesita: 'saltar', alto: 0.62, medio: 0.3, leve: true },
-  { id: 'barrier', modelo: 'vallaObra', necesita: 'saltar', alto: 1.05, medio: 0.2 },
-  { id: 'pothole', modelo: 'bache', necesita: 'saltar', alto: 0.12, medio: 0.7 },
-  { id: 'puddle', modelo: 'charco', necesita: 'saltar', alto: 0.1, medio: 1.3, leve: true },
-  { id: 'trash', modelo: 'basura', necesita: 'saltar', alto: 0.7, medio: 0.42, leve: true },
-  { id: 'bollard', modelo: 'bolardos', necesita: 'saltar', alto: 0.75, medio: 0.15 },
-  { id: 'scaff', modelo: 'andamio', necesita: 'agacharse', alto: 2.9, bajo: 1.15, medio: 0.45 }
-];
+const angulo = a => Math.atan2(Math.sin(a), Math.cos(a));
+const $ = id => document.getElementById(id);
+
+/* los colores y los nombres de las entregas, como en el original */
+const COLOR_ENTREGA = { per: '#f4f1e6', rev: '#39c8ff', cor: '#ffc23a', pos: '#ff2fb3', kio: '#2dffb3' };
+const ICONO_ENTREGA = { per: '📰', rev: '📖', cor: '✉', pos: '🖼', kio: '📦' };
+const MANDO = 0.6, SUELTA = 0.3;
 
 export class Carrera {
-  constructor({ escena, mundo, jugador, hud, sonido, camara }) {
-    Object.assign(this, { escena, mundo, jugador, hud, sonido, camaraMotor: camara });
-    this.activa = false; this.grupo = new THREE.Group(); this.grupo.name = 'carrera'; escena.add(this.grupo);
-    this.mat = materialPlano({ emision: 0.4 });
-    this.geo = new Map(OBST.map(o => [o.id, CIUDAD[o.modelo]().geometria()]));
-    this.geoPagina = OBJETOS.pagina().geometria();
-    this.trans = 0;
+  constructor({ escena, mundo, jugador, hud, sonido, camara, lienzo = null, trafico = null }) {
+    Object.assign(this, { escena, mundo, jugador, hud, sonido, camaraMotor: camara, lienzo, trafico });
+    this.activa = false; this.resultado = null; this.alSalir = null; this.entrada = null;
+    this.vista = new EscenaSinFin({ escena, emision: 0.42 }); this._precargada = false;
+    this.postura = new PosturaJugador(); this.cam = new CamaraSinFin();
+    this.fuente = new FuenteValle({ mundo, trafico, alturas: alturasTramo, ciclo: cicloCruceActual });
+    this.co = null; this.t = 0; this._q = {}; this._H = {}; this._esperas = {};
+    this._tecla = e => this._alTecla(e);
+    this._abajo = e => { if (this.activa && !document.body.classList.contains('manejo-avanza')) this._toque = { id: e.pointerId, x: e.clientX, y: e.clientY, usado: false }; };
+    this._mueve = e => this._alDeslizar(e);
+    this._arriba = e => { if (this._toque && e.pointerId === this._toque.id) this._toque = null; };
+    this._impulso = () => { if (!this.activa) return; this.co.pedir('B'); const E = this.entrada; if (E) { E.correrFijo = false; E.botones?.correr?.classList.remove('activo'); } };
   }
-  /* la ruta: puntos [x, h, z] con su distancia acumulada; crece tramo a tramo por la red de ciclovías */
   entrar(c) {
-    if (!c||this.activa) return false;
-    const t=c.tramo,J=this.jugador.e;
-    const h0 = this.mundo.nodos.get(t.desde)?.altura_m ?? J.y;
-    const alturas = alturasTramo(t, h0).map(p => p[1]);   /* con la cota de cada punto (8‑dic), como la dibuja el mundo */
-    const ini=inicioCarrera(t.puntos,alturas,c.i,c.t,J.rumbo);if(!ini)return false;
-    this.ruta=ini.ruta;this._recalcularS();
-    this.tramoFin={tramo:t,nodo:ini.alFrente?t.hasta:t.desde};
-    this._palanca=false;this.carrilElegido=null;this.resultado=null;
-    this.anchos = [{ hasta: this.L, ancho: t.ancho_m }];
-    this.cruces = []; this._anotarCruce(this.tramoFin.nodo, this.L);
-    this.s = 0; this.v = Math.max(J.velocidad, 6); this.carril = null; this.x = 0; this.y = 0; this.vy = 0; this.agachado = 0; this.tambaleo = 0; this.puntos = 0; this.paginas = 0; this.golpes = 0; this.bifurcacion = null; this.civico = 0; this.enRojo = 0; this.sCarrera = 0; this.t = 0;
-    this.obst = []; this.proximoObst = 40; this.paginasRuta = []; this.proximaHilera = 25;
-    this.prev = null; this.activa = true; this.trans = 0; this._ojo = null; document.body.classList.add('en-carrera');
-    if (this.camaraMotor && this.camaraMotor.alEntrarCarrera) this.camaraMotor.alEntrarCarrera();   /* la persecución del § 6 en la cámara del motor */
-    this.vehiculo = this.jugador.vehiculo;
-    this.hud.avisar('¡Carrera en ' + (t.nombre || 'la ciclovía') + '! Desliza ← → para cambiar de carril, ⤒ salta y ■ agáchate o frena');
-    this.sonido.tocar('zone');return true;
-  }
-  _recalcularS() { this.sAc = [0]; for (let i = 1; i < this.ruta.length; i++) this.sAc.push(this.sAc[i - 1] + Math.hypot(this.ruta[i][0] - this.ruta[i - 1][0], this.ruta[i][2] - this.ruta[i - 1][2])); this.L = this.sAc[this.sAc.length - 1]; }
-  _anotarCruce(nodoId, s) { const n = this.mundo.nodos.get(nodoId); if (n && n.cruce === 'semaforo') this.cruces.push({ s, fase: (n.posicion[0] * 7 + n.posicion[1] * 3) % PERIODO, pasado: false, espero: false }); }
-  /* al acercarse al final de la ruta, se pega el siguiente tramo (recto o el que elija el carril en una bifurcación) */
-  _extender() {
-    const nodo = this.tramoFin.nodo, opciones = this.mundo._tramosDeNodo(nodo).filter(t => t.red === 'ciclovia' && t !== this.tramoFin.tramo);
-    if (!opciones.length) return false;
-    const ultimo = this.ruta[this.ruta.length - 1], previo = this.ruta[this.ruta.length - 2], rumbo = Math.atan2(ultimo[0] - previo[0], ultimo[2] - previo[2]);
-    const conGiro = opciones.map(t => { const pts = t.desde === nodo ? t.puntos : [...t.puntos].reverse(), q = pts[Math.min(2, pts.length - 1)]; let g = Math.atan2(q[0] - ultimo[0], q[1] - ultimo[2]) - rumbo; g = Math.atan2(Math.sin(g), Math.cos(g)); return { t, pts, g }; }).sort((a, b) => a.g - b.g);
-    let elegida = conGiro.reduce((m, o) => Math.abs(o.g) < Math.abs(m.g) ? o : m);
-    if (conGiro.length > 1) {
-      const lado = this.carrilElegido ?? 0;
-      if (lado < 0) elegida = conGiro[0]; else if (lado > 0) elegida = conGiro[conGiro.length - 1];
-      this.hud.avisar(lado < 0 ? 'Bifurcación: tomaste a la izquierda' : lado > 0 ? 'Bifurcación: tomaste a la derecha' : 'Bifurcación: seguiste derecho');
-    }
-    const t = elegida.t, nodoIni = this.mundo.nodos.get(nodo), h0 = nodoIni ? nodoIni.altura_m : ultimo[1];
-    const signo = t.desde === nodo ? 1 : -1, p3 = alturasTramo(t, h0, signo < 0);
-    for (let i = 1; i < p3.length; i++) this.ruta.push(p3[i]);
-    this._recalcularS();
-    this.tramoFin = { tramo: t, nodo: signo > 0 ? t.hasta : t.desde };
-    this.anchos.push({ hasta: this.L, ancho: t.ancho_m }); this._anotarCruce(this.tramoFin.nodo, this.L);
-    this.carrilElegido = null;
+    const Jm = this.jugador;
+    if (!c || this.activa || !c.tramo || Jm.avioneta || Jm.parapente || Jm.lancha || Jm.nadando) return false;
+    const t = c.tramo, J = Jm.e;
+    const p3 = this.fuente.perfil(t, false);
+    const ini = inicioCarrera(t.puntos, p3.map(p => p[1]), c.i, c.t, J.rumbo); if (!ini) return false;
+    this.fuente.empezar(t, ini.alFrente);
+    const veh = RS.VEHI[Jm.id] ? Jm.id : 'bike';
+    this.co = new Corredor({ ruta: new RutaReal(ini.ruta), fuente: this.fuente, veh, entregas: true });
+    const P = this.co.g.p; P.v = Math.max(P.v, Math.min(J.velocidad || 0, 24));   /* se entra rodando, sin arrancar de cero */
+    if (!this._precargada) { this.vista.precargar(); this._precargada = true; }
+    this.vista.ocultar(); this.postura = new PosturaJugador(); this.cam.empezar(this.camaraMotor.cam);
+    this.t = 0; this._muerto = 0; this._armado = false; this._freno = false; this._toque = null; this._H = {}; this._esperas = {};
+    this.resultado = null; this.activa = true;
+    document.body.classList.add('en-carrera');
+    this.camaraMotor?.alEntrarCarrera?.();
+    this._interfaz(true); this._oyentes(true);
+    this.hud.avisar('¡Sin fin por ' + (t.nombre || 'la ciclorruta') + '! ← → cambia de carril; en el carril 1 o el 4 doblas en la esquina. ⤒ salta, ■ frena, ⚡ impulso y ✉ entrega');
+    this.sonido.tocar('zone');
     return true;
   }
-  _en(s) {
-    s = limitar(s, 0, this.L);
-    let i = 1; while (i < this.sAc.length - 1 && this.sAc[i] < s) i++;
-    const a = this.ruta[i - 1], b = this.ruta[i], l = this.sAc[i] - this.sAc[i - 1] || 1, f = (s - this.sAc[i - 1]) / l;
-    return { x: a[0] + (b[0] - a[0]) * f, h: a[1] + (b[1] - a[1]) * f, z: a[2] + (b[2] - a[2]) * f, rumbo: Math.atan2(b[0] - a[0], b[2] - a[2]), pend: (b[1] - a[1]) / l };
+  /* la palanca, las flechas y los botones, en las órdenes de Run Scooter (un paso por empujón, como sus teclas) */
+  _mandos(ctrl) {
+    const co = this.co, mx = ctrl.mx || 0, my = ctrl.my || 0, ax = Math.abs(mx), ay = Math.abs(my);
+    if (Math.max(ax, ay) < SUELTA) this._armado = true;
+    else if (this._armado && Math.max(ax, ay) > MANDO) { this._armado = false; co.pedir(ax >= ay ? (mx < 0 ? 'L' : 'R') : (my > 0 ? 'U' : 'D')); }
+    if (ctrl.saltar) co.pedir('U');
+    if (ctrl.freno && !this._freno) co.pedir('K'); else if (!ctrl.freno && this._freno) co.pedir('k');
+    this._freno = !!ctrl.freno;
+    co.bot = !!ctrl.auto;   /* «Avanza solo»: juega el bot del original */
   }
-  anchoEn(s) { return (this.anchos.find(a => s <= a.hasta) || this.anchos[this.anchos.length - 1]).ancho; }
-  carriles(s) { return limitar(Math.floor(this.anchoEn(s) / 1.1), 1, 4); }
   paso(dt, ctrl) {
-    const V = this.vehiculo, spd = V.carrera.velocidad;
-    this.t += dt; this.prev = { s: this.s, x: this.x, y: this.y };
-    if (this.L - this.s < 120 && !this._extender() && this.L - this.s < 2) { this.salir('se acabó la ciclovía'); return; }
-    /* el carril: la palanca a un lado cambia de carril (un paso por empujón) */
-    const n = this.carriles(this.s), lw = this.anchoEn(this.s) / n;
-    if (this.carril === null || this.carril >= n) this.carril = Math.min(n - 1, Math.floor(n / 2));
-    if (Math.abs(ctrl.mx) > 0.6 && !this._palanca) { this._palanca = true; const nc = limitar(this.carril + Math.sign(ctrl.mx), 0, n - 1); if (nc !== this.carril) { this.carril = nc; this.sonido.tocar('lane'); } this.carrilElegido = Math.sign(ctrl.mx); }
-    if (Math.abs(ctrl.mx) < 0.3) this._palanca = false;
-    const xMeta = (this.carril - (n - 1) / 2) * lw; this.x += limitar(xMeta - this.x, -13 * V.carrera.manejo * dt, 13 * V.carrera.manejo * dt);
-    /* la velocidad de Run Scooter, con la pendiente real y el freno (agacharse) */
-    const p = this._en(this.s);
-    const meta = (14 + 21 * (1 - Math.exp(-this.sCarrera / 2600))) * spd * limitar(1 - 2 * p.pend, 0.72, 1.3) * (this.tambaleo > 0 ? 0.72 : 1);
-    if (ctrl.freno) { this.v = Math.max(0, this.v - 16 * dt); this.agachado = 0.4; } else this.v += (meta - this.v) * Math.min(1, dt * (this.v < meta ? 2.2 : 6));
-    this.agachado = Math.max(0, this.agachado - dt);
-    this.s += this.v * dt; this.sCarrera += this.v * dt; this.tambaleo = Math.max(0, this.tambaleo - dt);
-    /* saltar con la gravedad arcade de Run Scooter */
-    if (ctrl.saltar && this.y <= 0.001) { this.vy = Math.sqrt(2 * 42 * 1.55 * V.carrera.salto) * 0.8; this.sonido.tocar('jump'); }
-    if (this.y > 0 || this.vy > 0) { this.vy -= 42 * 0.62 * dt; this.y = Math.max(0, this.y + this.vy * dt); if (this.y === 0) { this.vy = 0; this.sonido.tocar('land'); } }
-    /* los semáforos de los cruces reales */
-    for (const c of this.cruces) {
-      if (c.pasado) continue; const d = c.s - this.s, luz = ((this.t + c.fase) % PERIODO) < CICLO.verde ? 0 : ((this.t + c.fase) % PERIODO) < CICLO.verde + CICLO.amarillo ? 1 : 2;
-      c.luz = luz;
-      if (d < 24 && d > 0 && this.v < 1.2) c.espero = true;
-      if (d <= 2) { c.pasado = true; if (luz === 2) { this.hud.avisar('¡Te pasaste el semáforo en rojo!'); this.sonido.tocar('warn'); this.golpe('pasar en rojo'); } else if (c.espero) { this.civico++; this.puntos += 60; this.hud.avisar('Buen ciudadano: esperaste el verde (+60)'); this.sonido.tocar('combo'); } }
-    }
-    this._sembrar();
-    /* choques y páginas */
-    for (const o of this.obst) {
-      if (o.pasado || Math.abs(o.s - this.s) > o.T.medio + 0.4 || Math.abs(o.x - this.x) > 0.6) continue;
-      const libre = o.T.necesita === 'saltar' ? this.y > o.T.alto - 0.05 : this.agachado > 0 || this.y > o.T.alto;
-      o.pasado = true;
-      if (!libre) { if (o.T.leve) { this.tambaleo = this.tambaleo > 0 ? this.tambaleo : 3; this.sonido.tocar('stumble'); this.golpes++; } else this.golpe(o.T.id); }
-      else { this.puntos += 15; }
-    }
-    for (const pg of this.paginasRuta) { if (!pg.viva) continue; if (Math.abs(pg.s - this.s) < 1.2 && Math.abs(pg.x - this.x) < 0.8 && this.y < 2.2) { pg.viva = false; pg.m.visible = false; this.paginas++; this.puntos += 10; this.sonido.tocar('coin'); this.alPagina?.(); } }
-    this.puntos += this.v * dt * 0.5;
-    /* el jugador del mundo abierto sigue a la carrera (para la cámara, el guardado y la salida) */
-    const q = this._en(this.s), J = this.jugador.e;
-    J.x = q.x + Math.cos(q.rumbo) * this.x; J.z = q.z - Math.sin(q.rumbo) * this.x; J.y = q.h + this.y; J.rumbo = q.rumbo; J.velocidad = this.v; J.enSuelo = this.y <= 0; J.fase += this.v * dt; J.tiempo += dt; J.pendiente = q.pend;
+    if (!this.activa) return;
+    const co = this.co, g = co.g, P = g.p, J = this.jugador.e;
+    this.t += dt;
+    this._mandos(ctrl);
+    co.paso(dt);
+    for (const e of co.tomarEventos()) this._jugo(e);
+    /* el jugador del mundo abierto sigue a la carrera (para el dibujo, la cámara, el radar, el tráfico y la salida) */
+    this.jugador.prev = { ...J };
+    const q = co.ruta.aMundo(P.s, P.x, P.y, this._q);
+    J.x = q.x; J.z = q.z; J.y = q.h; J.rumbo = q.rumbo; J.velocidad = P.alive ? P.v : 0; J.enSuelo = !P.air; J.vy = P.vy || 0; J.pendiente = q.pend;
+    J.fase = (J.fase || 0) + P.v * dt; J.tiempo = (J.tiempo || 0) + dt; J.giro = 0; J.freno = P.brake ? 1 : 0;
+    if (!P.alive && (this._muerto += dt) > 1.4) { this.salir('te caíste: ' + (g.cause || 'una caída')); return; }
+    if (co.sinSalida && P.s > co.ruta.L - 2) this.salir('se acabó la vía');
   }
-  golpe(que) {
-    if (this.tambaleo > 0) { this.salir('te caíste (' + que + ')'); this.sonido.tocar('crash'); return; }
-    this.tambaleo = 3; this.golpes++; this.sonido.tocar('stumble'); this.hud.avisar('¡Cuidado! Un golpe más y te caes');
+  /* lo que cada evento suena, vibra, dice y suelta (el jugo de Run Scooter) */
+  _jugo(e) {
+    const g = this.co.g, j = jugo(e, g);
+    this.vista.alEvento(e, j, g);
+    if (!j) return;
+    if (j.espera) { const ahora = this.t; if (ahora - (this._esperas[e.k] ?? -9) < j.espera) return; this._esperas[e.k] = ahora; }
+    if (j.sonido) this.sonido.tocar(j.sonido);
+    if (j.vibra && navigator.vibrate && matchMedia('(pointer: coarse)').matches) try { navigator.vibrate(j.vibra); } catch (_) { /* sin vibración */ }
+    if (j.texto || j.mal) this._globo(j.texto || j.mal, !j.texto);
+    if (j.aviso) this.hud.avisar(j.aviso);
+    if (j.edicion) { const P = g.p, q = this.co.ruta.aMundo(P.s, 0, 0, this._q), b = this.mundo.barrioEn?.(q.x, q.z); this.hud.avisar('📰 Edición ' + (j.edicion.ed + 1) + (b?.nombre ? ' · ' + b.nombre : '')); }
+    this.postura.alEvento(j); this.cam.alEvento(j);
   }
-  /* los obstáculos y las hileras de páginas aparecen delante, sobre la ciclovía real */
-  _sembrar() {
-    const delante = this.s + 160;
-    while (this.proximoObst < Math.min(delante, this.L - 5)) {
-      const s = this.proximoObst, n = this.carriles(s), lw = this.anchoEn(s) / n, T = OBST[Math.floor(Math.random() * OBST.length)], carril = Math.floor(Math.random() * n);
-      const x = (carril - (n - 1) / 2) * lw, p = this._en(s), m = new THREE.Mesh(this.geo.get(T.id), this.mat);
-      m.position.set(p.x + Math.cos(p.rumbo) * x, p.h + 0.12, -(p.z - Math.sin(p.rumbo) * x)); m.rotation.y = -p.rumbo; this.grupo.add(m);
-      this.obst.push({ s, x, T, m, pasado: false });
-      this.proximoObst += Math.max(18, this.v * (1.4 - 0.5 * Math.min(1, this.sCarrera / 3000))) * (0.8 + Math.random() * 0.6);
-    }
-    while (this.proximaHilera < Math.min(delante, this.L - 5)) {
-      const n = this.carriles(this.proximaHilera), lw = this.anchoEn(this.proximaHilera) / n, carril = Math.floor(Math.random() * n), x = (carril - (n - 1) / 2) * lw;
-      for (let k = 0; k < 6; k++) {
-        const s = this.proximaHilera + k * 2.4; if (this.obst.some(o => Math.abs(o.s - s) < 2.5 && Math.abs(o.x - x) < 0.5)) continue;
-        const p = this._en(s), m = new THREE.Mesh(this.geoPagina, this.mat);
-        m.position.set(p.x + Math.cos(p.rumbo) * x, p.h + 1.0, -(p.z - Math.sin(p.rumbo) * x)); m.scale.setScalar(1.5); this.grupo.add(m);
-        this.paginasRuta.push({ s, x, m, viva: true });
-      }
-      this.proximaHilera += 45 + Math.random() * 40;
-    }
-    /* lo que ya quedó atrás se quita */
-    const corte = this.s - 25;
-    for (const o of this.obst) if (o.s < corte && o.m.parent) this.grupo.remove(o.m);
-    for (const pg of this.paginasRuta) if (pg.s < corte && pg.m.parent) this.grupo.remove(pg.m);
-    this.obst = this.obst.filter(o => o.s >= corte); this.paginasRuta = this.paginasRuta.filter(p => p.s >= corte);
+  /* principal.js avisa cuando el tráfico del valle se cruza con el jugador. Solo tumba en un cruce de verdad, si te pasaste el
+     rojo, y sin el turbo, la invulnerabilidad ni un salto alto; el casco lo aguanta (die de Run Scooter) */
+  choqueTrafico() {
+    if (!this.activa) return false;
+    const g = this.co.g, P = g.p; if (!P.alive || P.inv > 0 || P.turbo > 0 || P.y > 1.3) return false;
+    const X = g.xs.find(X => X.real && Math.abs(X.s - P.s) < 12);
+    if (!X || RS.lightAt(X, g.t) !== 2) return false;
+    RS.die(g, RS.CARX); return true;
   }
   salir(motivo) {
     if (!this.activa) return;
+    const co = this.co, g = co.g, P = g.p, J = this.jugador.e, Jm = this.jugador;
     this.activa = false; document.body.classList.remove('en-carrera');
-    while (this.grupo.children.length) this.grupo.remove(this.grupo.children[0]);
-    const J = this.jugador.e; J.velocidad = Math.min(J.velocidad, this.jugador.perfil().velocidadMax); J.vy = 0; J.y = this.mundo.superficie(J.x, J.z, J.y).h; J.enSuelo = true;
-    this.jugador.prev = { ...J };
-    this.hud.avisar('Fin de la carrera (' + motivo + '): ' + Math.round(this.sCarrera) + ' m, ' + this.paginas + ' páginas, ' + Math.round(this.puntos) + ' puntos');
-    this.resultado = { distancia: Math.round(this.sCarrera), paginas: this.paginas, puntos: Math.round(this.puntos), civico: this.civico, motivo };
+    this.vista.ocultar(); this._oyentes(false); this._interfaz(false);
+    /* se queda en la ruta, cerca del centro de la ciclorruta, en el suelo */
+    const q = co.ruta.aMundo(P.s, limitar(P.x, -1, 1), 0, this._q);
+    J.x = q.x; J.z = q.z; J.rumbo = q.rumbo; J.vy = 0; J.enSuelo = true; J.giro = 0; J.freno = 0;
+    J.velocidad = P.alive ? Math.min(P.v, Jm.perfil().velocidadMax) : 0;
+    J.y = this.mundo.superficie(J.x, J.z, q.h + 1).h;
+    Jm.prev = { ...J };
+    const m = Jm.modelo, raiz = m.raiz; raiz.visible = true; raiz.scale.set(1, 1, 1); if (m.vehiculo) { m.vehiculo.rotation.set(0, 0, 0); m.vehiculo.position.z = 0; }
+    const distancia = Math.round(P.s), paginas = g.coinsRun | 0, puntos = Math.round(g.score);
+    this.hud.avisar('Fin de la carrera (' + motivo + '): ' + distancia + ' m, ' + paginas + ' páginas y ' + RS.fmtN(puntos) + ' puntos');
+    this.resultado = { distancia, paginas, puntos, civico: g.civic | 0, entregas: g.deliv | 0, esquinas: g.turns | 0, motivo };
     if (this.camaraMotor) { if (this.camaraMotor.alSalirCarrera) this.camaraMotor.alSalirCarrera(); else { this.camaraMotor.yaw = -J.rumbo; this.camaraMotor.pausaManualSeg = 0; } }
     this.alSalir?.(this.resultado);
   }
   dibujar(alfa, dt) {
     const p = this.jugador.dibujar(alfa, dt);
-    const raiz = this.jugador.modelo.raiz;
-    if (this.tambaleo > 0) raiz.rotation.z += Math.sin(this.t * 18) * 0.12;
+    if (!this.activa) return p;
+    const g = this.co.g;
+    aplicarPostura(this.jugador.modelo, this.postura.calcular(g, this.t, dt), p.rumbo, { menosMovimiento: !!this.jugador.menosMovimiento });
+    this.vista.dibujar(this.co, this.t, dt);
+    this._marcador();
     return p;
   }
-  /* la cámara de persecución de Run Scooter (detrás, alta y mirando adelante), con la transición de ~0,8 s */
+  /* la cámara de persecución de Run Scooter sobre la ruta de verdad (escena.js) */
   camara(dt) {
-    const cam = this.camaraMotor.cam, J = this.jugador.e;
-    this.trans = Math.min(1, this.trans + dt / 0.8);
-    const k = this.trans * this.trans * (3 - 2 * this.trans);
-    const atras = 7.5, alto = 4.2, adelante = 9;
-    const ojo = new THREE.Vector3(J.x - Math.sin(J.rumbo) * atras, J.y + alto, -(J.z - Math.cos(J.rumbo) * atras));
-    const mira = new THREE.Vector3(J.x + Math.sin(J.rumbo) * adelante, J.y + 1.2, -(J.z + Math.cos(J.rumbo) * adelante));
-    if (!this._ojo) { this._ojo = cam.position.clone(); this._mira = mira.clone(); }
-    const s = 1 - Math.exp(-dt * (3 + 9 * k));
-    this._ojo.lerp(ojo, s); this._mira.lerp(mira, s);
-    cam.position.copy(this._ojo); cam.fov += (58 - cam.fov) * s; cam.updateProjectionMatrix(); cam.lookAt(this._mira);
+    if (!this.activa) return;
+    this.cam.poner(this.camaraMotor.cam, this.co, Math.min(dt, 0.05), innerWidth / Math.max(1, innerHeight), { menosMovimiento: !!this.jugador.menosMovimiento });
   }
-  estado() { return this.activa ? { fase: 'carrera', distancia: this.sCarrera, velocidad: this.v, carril: this.carril, carriles: this.carriles(this.s), paginas: this.paginas, puntos: Math.round(this.puntos), tambaleo: this.tambaleo, civico: this.civico, cruces: this.cruces.filter(c => !c.pasado).length } : null; }
+  estado() {
+    if (!this.activa) return null;
+    const g = this.co.g, P = g.p;
+    return { fase: 'carrera', distancia: P.s, velocidad: P.v, carril: P.lane, carriles: RS.NL, x: P.x, aire: P.air, vivo: P.alive, paginas: g.coinsRun | 0, puntos: Math.round(g.score),
+      combo: g.combo, tambaleo: P.stumble, civico: g.civic | 0, rojos: g.redRuns | 0, entregas: g.deliv | 0, esquinas: g.turns | 0, edicion: g.edition,
+      cruces: g.xs.filter(X => !X.pass && X.s > P.s).length, crucesReales: g.xs.filter(X => X.real).length, ruta: Math.round(this.co.ruta.L), bot: !!this.co.bot };
+  }
+
+  /* ---------- la interfaz de la carrera: el marcador, los letreros, el globo y los dos ✉ ---------- */
+  _interfaz(si) {
+    const hud = $('hud'); if (!hud) return;
+    if (!$('c-panel')) {
+      const html = '<div id="c-panel" hidden><b id="c-puntos">0</b><span id="c-mult">×1</span><span id="c-dist">0 m</span><span id="c-monedas">◉ 0</span><span id="c-entregas" hidden></span><i class="c-energia"><b id="c-energia"></b></i></div>'
+        + '<div id="c-avisos" hidden><div id="c-esquina" hidden></div><div id="c-luz" hidden></div><div id="c-alerta" hidden></div><div id="c-rival" hidden></div><div id="c-combo" hidden></div></div>'
+        + '<div id="c-globo" role="status" hidden></div>'
+        + '<button id="c-entrega-i" class="c-entrega izq" aria-label="Entregar a la izquierda (Q)" hidden><span class="ic"></span><small></small></button>'
+        + '<button id="c-entrega-d" class="c-entrega der" aria-label="Entregar a la derecha (E)" hidden><span class="ic"></span><small></small></button>';
+      hud.insertAdjacentHTML('beforeend', html);
+      for (const [id, k] of [['c-entrega-i', 'Q'], ['c-entrega-d', 'E']]) $(id).addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (this.activa) this.co.pedir(k); });
+    }
+    for (const id of ['c-panel', 'c-avisos']) $(id).hidden = !si;
+    if (!si) for (const id of ['c-globo', 'c-entrega-i', 'c-entrega-d']) $(id).hidden = true;
+    /* el botón de correr es el impulso mientras dura la carrera */
+    const bc = this.entrada?.botones?.correr || $('b-correr');
+    if (bc) {
+      if (si) { this._correr = { texto: bc.textContent, etiqueta: bc.getAttribute('aria-label'), fijo: !!this.entrada?.correrFijo }; bc.textContent = '⚡'; bc.setAttribute('aria-label', 'Impulso: toca seguido para acelerar'); if (this.entrada) this.entrada.correrFijo = false; bc.classList.remove('activo'); }
+      else if (this._correr) { bc.textContent = this._correr.texto; bc.setAttribute('aria-label', this._correr.etiqueta || 'Correr'); if (this.entrada) this.entrada.correrFijo = this._correr.fijo; bc.classList.toggle('activo', this._correr.fijo); this._correr = null; }
+    }
+  }
+  _oyentes(si) {
+    const f = si ? 'addEventListener' : 'removeEventListener', lz = this.lienzo, bc = this.entrada?.botones?.correr || $('b-correr');
+    window[f]('keydown', this._tecla);
+    if (lz) { lz[f]('pointerdown', this._abajo, { passive: true }); lz[f]('pointermove', this._mueve, { passive: true }); for (const ev of ['pointerup', 'pointercancel']) lz[f](ev, this._arriba, { passive: true }); }
+    if (bc) bc[f]('pointerdown', this._impulso);
+  }
+  /* Q y E entregan y Shift es el impulso (las flechas, WASD y la barra llegan por la palanca de Entrada) */
+  _alTecla(e) {
+    if (!this.activa || e.repeat || document.querySelector('[aria-modal="true"]:not([hidden])')) return;
+    if (e.code === 'KeyQ') this.co.pedir('Q'); else if (e.code === 'KeyE') this.co.pedir('E');
+    else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') this.co.pedir('B');
+  }
+  /* deslizar el dedo, como en Run Scooter: 24 px bastan y manda el eje más largo */
+  _alDeslizar(e) {
+    const t = this._toque; if (!this.activa || !t || t.usado || e.pointerId !== t.id) return;
+    const dx = e.clientX - t.x, dy = e.clientY - t.y; if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+    t.usado = true; this.co.pedir(Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'L' : 'R') : (dy < 0 ? 'U' : 'D'));
+  }
+  _globo(texto, mal) {
+    const el = $('c-globo'); if (!el) return;
+    el.textContent = texto; el.hidden = false; el.className = ''; void el.offsetWidth; el.className = mal ? 'sube mal' : 'sube';
+  }
+  /* el marcador de ui.js de Run Scooter: solo toca la página cuando algo cambia */
+  _marcador() {
+    const g = this.co.g, P = g.p, H = this._H, pon = (k, v, fn) => { if (H[k] !== v) { H[k] = v; fn(v); } };
+    pon('pts', RS.fmtN(Math.round(g.score)), v => { $('c-puntos').textContent = v; });
+    pon('mult', '×' + (g.mult * (P.x2 > 0 ? 2 : 1) * (g.veh.id === 'bike' ? 1.15 : 1) * (1 + 0.5 * P.boost)).toFixed(2).replace(/\.?0+$/, ''), v => { $('c-mult').textContent = v; });
+    pon('dist', RS.fmtN(Math.round(P.s)) + ' m · ed. ' + (g.edition + 1), v => { $('c-dist').textContent = v; });
+    pon('mon', '◉ ' + RS.fmtN(g.coinsRun | 0), v => { $('c-monedas').textContent = v; });
+    pon('del', g.deliv ? '✉ ' + g.deliv + (g.dStreak > 1 ? ' · racha ×' + g.dStreak : '') : '', v => { const el = $('c-entregas'); el.hidden = !v; el.textContent = v; });
+    pon('en', Math.round(P.en / Math.max(g.enMax, 0.01) * 50), v => { const b = $('c-energia'); b.style.transform = 'scaleX(' + (v / 50) + ')'; b.parentNode.classList.toggle('baja', v < 10); });
+    /* la esquina que viene: a dónde sale cada carril */
+    const CN = g.corners.find(c => !c.done && c.s - P.s < 150 && c.s - P.s > -2);
+    const sel = !CN ? '' : P.lane === 0 && CN.izq ? 'l' : P.lane === 3 && CN.der ? 'r' : 's';
+    pon('esq', CN ? CN.s + sel + Math.round((CN.s - P.s) / 10) : '', () => {
+      const el = $('c-esquina'); el.hidden = !CN; if (!CN) return;
+      const caja = (cl, flecha, nombre) => '<span class="' + cl + (sel === cl ? ' si' : '') + '"><b>' + flecha + '</b><small>' + esc(nombre) + '</small></span>';
+      el.innerHTML = '<em>' + Math.max(0, Math.round((CN.s - P.s) / 10) * 10) + ' m</em>' + (CN.izq ? caja('l', '↰ carril 1', CN.izq.nombre || 'a la izquierda') : '') + caja('s', 'SIGUE', (CN.defecto && CN.defecto.nombre) || 'derecho') + (CN.der ? caja('r', 'carril 4 ↱', CN.der.nombre || 'a la derecha') : '');
+    });
+    /* el semáforo que viene, la policía o el perro, los avisos de la vía, el rival y el estilo */
+    let lt = '', ltc = '';
+    for (const X of g.xs) { const d = X.s - P.s; if (X.pass || d > 95 || d < 0) continue; const st = RS.lightAt(X, g.t); ltc = st === 2 ? 'r' : st === 1 ? 'a' : 'v'; lt = (st === 2 ? 'ROJO · FRENA' : st === 1 ? 'ÁMBAR' : 'VERDE · SIGUE') + ' · ' + Math.round(d / 5) * 5 + ' m'; break; }
+    pon('luz', lt + ltc, () => { const el = $('c-luz'); el.hidden = !lt; if (lt) { el.className = ltc; el.innerHTML = '<i></i>' + lt; } });
+    let al = g.pol ? (g.pol.k === 'pol' ? '🚓 POLICÍA A ' + Math.round(g.pol.d) + ' m' : '🐕 ¡PERRO! acelera o frena') : '';
+    if (!al) for (const c of g.crs) if (!c.done && c.s - P.s > 0 && c.s - P.s < 60 && c.t0 >= 0) { al = '⚠ ANIMAL CRUZANDO'; break; }
+    if (!al && P.over > 0.4) al = '⚠ ¡FRENA EN LA BAJADA!';
+    if (!al) { const n = g.nars.find(n => n.a - P.s > 0 && n.a - P.s < 55); if (n) al = '⚠ VÍA ANGOSTA · carril' + (n.open.length > 1 ? 'es ' : ' ') + n.open.map(l => l + 1).join(' y '); }
+    if (!al && P.inPark) al = g.rested ? '🌳 PARQUE · trucos ×2' : '🌳 PARQUE · trucos ×2 · frena para descansar';
+    if (!al) { const f = g.forks.find(f => f.a - P.s > -4 && f.a - P.s < 75); if (f) al = f.dl ? '⑂ ⚡ IMPULSO ◀ · ▶ ✉ ENTREGAS' : '⑂ ✉ ENTREGAS ◀ · ▶ ⚡ IMPULSO'; }
+    if (!al && P.stumble > 0 && P.alive) al = '⚠ Un golpe más y te caes';
+    pon('al', al, v => { const el = $('c-alerta'); el.hidden = !v; el.textContent = v; });
+    const gp = g.riv ? g.riv.s - P.s : 0;
+    pon('riv', g.riv ? '🏁 ' + g.riv.name + (gp > 0 ? ' +' + Math.round(gp) + ' m' : ' detrás') : '', v => { const el = $('c-rival'); el.hidden = !v; el.textContent = v; });
+    pon('combo', g.combo > 1.05 ? 'ESTILO ×' + g.combo.toFixed(1) : '', v => { const el = $('c-combo'); el.hidden = !v; el.textContent = v; });
+    /* los ✉: aparecen cuando hay un buzón, una casita, un muro o un quiosco a tiro; «¡YA!» en el punto justo */
+    for (const sd of [-1, 1]) {
+      let d = null; for (const q of g.dels) { if (q.done || q.miss || q.side !== sd) continue; const a = q.s - P.s; if (a < -2.5 || a > 22) continue; if (!d || q.s < d.s) d = q; }
+      const el = $(sd < 0 ? 'c-entrega-i' : 'c-entrega-d'), ya = d && d.s - P.s >= 2 && d.s - P.s <= 9.5, k = d ? d.k + (ya ? '!' : '') : '';
+      pon('d' + sd, k, () => {
+        el.hidden = !d; if (!d) return;
+        el.querySelector('.ic').textContent = ICONO_ENTREGA[d.k] || '✉'; el.querySelector('small').textContent = ya ? '¡YA!' : (RS.DEL[d.k] ? RS.DEL[d.k][2] : 'entrega');
+        el.style.setProperty('--dc', COLOR_ENTREGA[d.k] || '#ffc23a'); el.classList.toggle('ya', !!ya);
+      });
+      if (d) el.style.setProperty('--p', limitar(1 - (d.s - P.s) / 22, 0, 1).toFixed(2));
+    }
+  }
 }
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
