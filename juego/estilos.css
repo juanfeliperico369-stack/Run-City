@@ -438,3 +438,53 @@ body.maquinista #mision, body.maquinista #b-gps, body.maquinista #b-auto, body.m
   #hud:has(#gps-mini.con-ruta) #aviso { top: max(calc(var(--seguro-arriba) + 216px), var(--aviso-arriba, 0px)); }
 }
 @media (orientation: landscape) and (max-height: 500px) { #hud #aviso { top: max(calc(var(--seguro-arriba) + 36px), var(--aviso-arriba, 0px)); } }
+/* ---------- B2 (12‑dic, Claude B) · el sin fin de Run Scooter (carrera.js) ----------
+   Como en el original: el marcador arriba a la izquierda, en el sitio de la billetera (que en la carrera se esconde); debajo, en la
+   columna de la izquierda, los letreros (la esquina que viene y a dónde sale cada carril, la luz, los avisos, el rival y el estilo),
+   sin llegar al radar; el globo al centro y los dos ✉ a los lados, a media altura. En la carrera el aviso baja para no caer sobre
+   los letreros. Nada se recorta: los nombres de las calles largos pasan a otra línea */
+body.en-carrera #billetera, body.en-carrera #b-vehiculo, body.en-carrera #b-bajarse { display: none; }
+#c-panel, #c-avisos, #c-globo { position: absolute; pointer-events: none; zoom: var(--escala-ui, 1); }
+#c-panel[hidden], #c-avisos[hidden], #c-globo[hidden], .c-entrega[hidden], #c-avisos > [hidden], #c-entregas[hidden] { display: none; }
+#c-panel { left: 10px; top: var(--seguro-arriba); max-width: calc((100vw - 184px) / var(--escala-ui, 1)); display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; padding: 3px 9px 5px;
+  background: rgba(243, 239, 224, .7); color: var(--tinta); border: 2px solid var(--tinta); border-radius: 6px; box-shadow: 3px 3px 0 rgba(17, 17, 17, .35); font-variant-numeric: tabular-nums; line-height: 1.15; text-shadow: var(--halo-papel); }
+#c-puntos { font-size: 22px; font-weight: 900; }
+#c-mult { font-weight: 800; color: var(--primario); }
+#c-dist, #c-monedas, #c-entregas { font-size: 12px; font-weight: 700; }
+#c-panel .c-energia { flex: 1 0 100%; height: 5px; margin-top: 3px; border-radius: 3px; background: rgba(17, 17, 17, .22); overflow: hidden; }
+#c-panel .c-energia b { display: block; height: 100%; background: #2f9e5a; transform-origin: left center; }
+#c-panel .c-energia.baja b { background: #d8432c; }
+#c-avisos { left: 10px; top: calc(var(--seguro-arriba) + 84px); max-width: calc((100vw - 154px) / var(--escala-ui, 1)); display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+#c-avisos > div { background: rgba(17, 17, 17, .6); color: #faf8f5; border-radius: 6px; padding: 3px 8px; font-size: 12.5px; font-weight: 800; line-height: 1.25; text-shadow: var(--halo-tinta); }
+#c-esquina { display: flex; flex-wrap: wrap; align-items: stretch; gap: 4px; padding: 3px !important; }
+#c-esquina em { align-self: center; font-style: normal; padding: 0 3px; color: #ffe89e; }
+#c-esquina span { display: flex; flex-direction: column; max-width: 104px; padding: 2px 6px; border-radius: 4px; background: rgba(250, 248, 245, .14); }
+#c-esquina span b { font-size: 11px; letter-spacing: .02em; }
+#c-esquina span small { font-size: 11.5px; font-weight: 600; overflow-wrap: anywhere; }
+#c-esquina span.si { background: #ffc23a; color: #111; text-shadow: none; }
+#c-luz { display: flex; align-items: center; gap: 6px; }
+#c-luz i { width: 11px; height: 11px; border-radius: 50%; background: #2fd36a; box-shadow: 0 0 0 2px rgba(0, 0, 0, .4); }
+#c-luz.a i { background: #ffc23a; }
+#c-luz.r i { background: #ff3b2f; }
+#c-combo { color: #ffc23a !important; }
+#c-globo { left: 50%; top: 46%; transform: translateX(-50%); max-width: calc(60vw / var(--escala-ui, 1)); padding: 4px 11px; border-radius: 10px; text-align: center;
+  font-size: 17px; font-weight: 900; color: #fff; background: rgba(17, 17, 17, .52); text-shadow: var(--halo-tinta); opacity: 0; }
+#c-globo.mal { color: #ffe1da; background: rgba(150, 26, 12, .66); }
+#c-globo.sube { animation: c-sube 1.25s ease-out forwards; }
+@keyframes c-sube { 0% { opacity: 0; transform: translate(-50%, 8px) scale(.92); } 12% { opacity: 1; transform: translate(-50%, 0) scale(1.04); } 70% { opacity: 1; transform: translate(-50%, -4px); } 100% { opacity: 0; transform: translate(-50%, -18px); } }
+.c-entrega { position: absolute; top: 44%; width: 64px; height: 64px; padding: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 27px; line-height: 1;
+  background: radial-gradient(circle at 50% 35%, #fff, #e6e2d2); border: 3px solid #111; box-shadow: 0 4px 0 rgba(0, 0, 0, .5); touch-action: none; zoom: var(--escala-ui, 1); --p: 0; --dc: #ffc23a; }
+.c-entrega::before { content: ''; position: absolute; inset: -8px; border-radius: 50%; pointer-events: none; background: conic-gradient(var(--dc) calc(var(--p) * 1turn), rgba(17, 17, 17, .28) 0);
+  -webkit-mask: radial-gradient(closest-side, transparent 80%, #000 81%); mask: radial-gradient(closest-side, transparent 80%, #000 81%); }
+.c-entrega.izq { left: 10px; }
+.c-entrega.der { right: 10px; }
+.c-entrega small { position: absolute; bottom: -21px; left: 50%; transform: translateX(-50%); font-size: 11.5px; font-weight: 800; white-space: nowrap; background: #111; color: #fff; padding: 1px 7px; border-radius: 8px; }
+.c-entrega.ya { background: radial-gradient(circle at 50% 35%, #c9ffd9, #2dff6a); }
+@media (orientation: portrait), (min-height: 501px) { body.en-carrera #hud #aviso, body.en-carrera #hud:has(#gps-mini.con-ruta) #aviso { top: max(calc(var(--seguro-arriba) + 244px), var(--aviso-arriba, 0px)); } }
+@media (orientation: landscape) and (max-height: 500px) {
+  body.en-carrera #hud #aviso { top: calc(var(--seguro-arriba) + 64px); max-width: calc(44vw / var(--escala-ui, 1)); }
+  #c-avisos { max-width: calc(26vw / var(--escala-ui, 1)); }
+  .c-entrega { top: auto; bottom: calc(var(--seguro-abajo) + 10px); }
+  .c-entrega.izq { left: 37vw; }
+  .c-entrega.der { right: 37vw; }
+}
