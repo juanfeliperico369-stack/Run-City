@@ -58,6 +58,44 @@ El autor, el 13‑dic, sobre el mosaico de lo lejano frente al GPS de EnCicla: �
 
 **Qué falta:** las cámaras de EnCicla 3D y El Metro 3D (§ 3 del pedido), A1 (el relleno) y el manejo de carreras (§ 5). La bici y los modos son de Claude B (§ 4).
 - **Firma:** — Claude A
+## 13-dic-2026 · B5 para las ediciones · Claude B: la multitud con huesos y la gente quieta
+Para llevar el B5 a EnCicla 3D y El Metro 3D sin tocar lo que hace su gente (la de su simulación, con sus semáforos):
+- **`comun/modelos/cuerpo.js`: `Multitud`**, con la forma de los rebaños de las ediciones (`empezar`, `poner(x, y, z, ry, k, p)` y `terminar`). Así la gente de cada juego lleva el cuerpo con huesos: camina con su paso, se queda quieta o espera, con su camisa y su piel, y lo demás sale de su semilla.
+- **`juego/src/personas.js`: dos opciones.**
+  - `andan: false`: solo la gente que está haciendo algo, sentada, esperando, comprando, conversando o viendo el partido o el espectáculo. Nadie cruza la calle, así que no choca con los semáforos de cada juego.
+  - `paraderos: false`: sin paraderos, porque El Metro 3D ya tiene los suyos.
+- **Se probó:**
+  - `node --check`;
+  - la prueba rápida del barrio de juguete en modo quieto: 16 personas, todas en lo suyo, sin cruces y sin errores;
+  - `Multitud`: pone, dibuja y lleva el atributo `hpv`.
+
+## 13-dic-2026 · Run City 0.39.0 + B5 «La gente con sentido» · Claude B: cada persona del valle tiene su día
+Es el B5 del pedido del autor del 12‑dic (`docs/PEDIDO-DEL-AUTOR-12DIC.md`), con el § 3.4 (multitudes instanciadas) y el § 3.5 (el esqueleto, opción A) del relevo del sábado. Antes, la gente del valle (`cine.js`) caminaba al azar cerca del jugador. Sin auditoría, como pidió el autor el 13‑dic: sintaxis, conexiones y una prueba rápida de lo tocado; lo demás va a la auditoría final.
+
+**Qué cambió:**
+- **`juego/src/personas.js` (nuevo): la gente con sentido.**
+  - **Una rutina por hora con destino real:** la personalidad de cada uno (`personalidades-valle.json`) y `queHace` dicen qué hace a esa hora, y eso se vuelve un sitio. A las 8 la ejecutiva entra a un edificio por una puerta. A las 12 el estudiante compra en una venta abierta de la calle viva (B4) y luego se sienta a comer. A las 10 el abuelo lee la prensa en una banca. A las 18 el vendedor espera el bus en el paradero. A las 21 el hincha comenta el partido en la esquina.
+  - **Camina por los andenes**, por la derecha, de esquina en esquina, y cruza por la cebra. **Donde hay semáforo espera el rojo de los carros de la vía que cruza** (las dos fases de Claude A: `faseEje` y `ejeCruce`, con el reloj de los carros, `trafico.t`), y cruza un poco más rápido. Sin semáforo, mira a lado y lado antes de cruzar.
+  - **Los objetos ofrecen acciones:** la banca, sentarse (o leer); el paradero, esperar sentado o de pie con el celular; la venta, comprar; la esquina, conversar; la cancha, ver el partido; la plaza, el espectáculo de quien toca o pinta en la calle; el parque, estirar o tomar fotos (hacia el occidente, el atardecer); la puerta y la estación, entrar. La gente también sale por las puertas.
+  - **Los grupos conversan mirándose:** en círculo, uno habla con gestos y los demás asienten, y el turno rota. En la cancha miran en fila; en el espectáculo, en semicírculo.
+  - **Se esquivan:** se corren a la derecha con quien viene de frente, frenan detrás de quien va despacio, rodean a quien está quieto y se apartan del jugador.
+  - **La inteligencia completa solo cerca:** a menos de 60 m del jugador esquivan y miran las luces; más lejos, cada uno sigue su camino.
+  - **Las bancas y los paraderos propios:** bancas en las plazas, los parques, junto a las canchas, los juegos y las UVA; **el paradero de Run City** (`paraderoAlimentador` de `comun/modelos/paradero-bus.js`, que no estaba en el mundo) en las avenidas, uno cada 300 m más o menos, donde cabe. Nada encima de un árbol, un poste, una venta, una ciclorruta o un edificio. Para no tapar el decorado, `personas.js` anota dónde quedó el de cada sector **solo leyendo**: envuelve `_ponerUtileria` en ese mundo, sin cambiarla.
+  - **El jugador no atraviesa** el vidrio, la banca ni el tótem del paradero, ni las bancas (`personas.bloquea`, encadenado a `trafico.bloquea`); si ya estaba encima, puede salir.
+  - **Al saludar**, la persona se voltea, responde con la mano y cuenta lo que de verdad está haciendo.
+- **`comun/modelos/cuerpo.js` (nuevo): el cuerpo con 11 huesos** (nombres de Mixamo) y nueve clips en el sombreador: caminar, quieto, sentado, conversa, compra, espera, estira, foto y mira. **Toda la multitud va en una malla instanciada, en una sola llamada de dibujo.** Cada persona trae su piel, su ropa, su pelo y su camisa, y si lleva falda, pelo largo o bolso.
+- **`cine.js`:** la opción `peatones` (por defecto, como antes). Con la gente nueva quedan sus perros y sus motas.
+- **`principal.js`:** la gente nueva en el valle; `?personas=0` vuelve a la de antes y `?cine=0` apaga toda. El saludo, `RUN_CITY.estado().personas` y `_personas` en `?depurar`.
+
+**Qué se probó:**
+- `node --check` de lo nuevo y lo tocado; `node pruebas/sintaxis-juego.mjs` (183 módulos compilan y sus importaciones existen); `node pruebas/comentarios-tragados.mjs`.
+- Una prueba rápida sin navegador, en un barrio de juguete (3 × 3 esquinas, una avenida con semáforo, un edificio, una plaza, una cancha y un parque), 2 minutos de juego a las 8, 12:30, 18 y 21:30: sin errores ni posiciones NaN. Salieron 12 bancas y 1 paradero, y de 9 a 33 personas sentadas, de 34 a 106 cruces (de 16 a 58 con el rojo del semáforo), compras, esperas del bus, charlas, partidos y espectáculos, y gente que sale y entra por las puertas. El gancho se quita al cerrar.
+- **El sombreador del cuerpo, compilado una vez en Chromium:** la primera vez no enlazaba («too many attributes»): eran 17 atributos por vértice, y WebGL da 16 (la matriz de cada instancia toma 4). El hueso, la parte y cuándo se ve van ahora en uno (`hpv`): 15, con margen. Compila sin errores.
+
+**Qué falta:**
+- Para la auditoría final: verla en el valle de verdad (412 × 860), medir los cuadros por segundo con CPU 4× y contar la gente en el Centro al mediodía.
+- B6: los buses que paran en estos paraderos y los carros que dan paso a quien cruza (`personas.cruzando(x, z, r)` ya lo dice).
+- Llevarla a EnCicla 3D y El Metro 3D sin cambiar sus interfaces.
 
 ## 13-dic-2026 · Run City 0.39.0 + los semáforos de dos fases · Claude A (el central): el orden del tráfico
 El autor, el 13‑dic: «recuerden terminar el trabajo de los semáforos y orden de movimiento de la ciudad que no logró terminar Claude central». Es el § 2.1 de `docs/RELEVO-8DIC-PENDIENTES.md`.
