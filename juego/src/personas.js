@@ -19,7 +19,10 @@
    paradero-bus.js), en las avenidas, uno cada 300 m más o menos, donde cabe. No toca mundo.js ni calzadas.js: lee lo que el mundo ya ofrece (datos, nodos,
    _tramosDeNodo, sueloEn, alturaCalle, rejObs, enPieza). Para no poner una banca sobre un árbol, anota dónde quedó el decorado de
    cada sector, solo leyendo (envuelve _ponerUtileria en este mundo, sin cambiarla).
-   ?personas=0 la apaga, y vuelve la gente de antes. */
+   ?personas=0 la apaga, y vuelve la gente de antes.
+   En EnCicla 3D y El Metro 3D va quieta (andan: false): solo la gente que está haciendo algo (sentada en las bancas, esperando en
+   los paraderos, comprando, conversando, viendo el partido o el espectáculo), porque la que camina y cruza es la de cada juego, con
+   sus semáforos. En El Metro 3D, sin paraderos (paraderos: false): ya tiene los suyos. */
 import { THREE } from './motor.js';
 import { materialPlano, rgb, azar } from '../../comun/modelos/malla.js';
 import { CIUDAD } from '../../comun/modelos/ciudad.js';
@@ -102,8 +105,8 @@ const punto = (t, s, off) => { const q = enTramo(t, s); return { x: q.x + q.dz *
 const angulo = a => { a %= DOS_PI; return a > Math.PI ? a - DOS_PI : a < -Math.PI ? a + DOS_PI : a; };
 
 export class Personas {
-  constructor({ escena, mundo, calidad = 'media', semilla = 31, personalidades = null, calleViva = null, estaciones = [], reloj = null, activo = true }) {
-    this.escena = escena; this.mundo = mundo; this.calidad = calidad; this.P = personalidades; this.calleViva = calleViva;
+  constructor({ escena, mundo, calidad = 'media', semilla = 31, personalidades = null, calleViva = null, estaciones = [], reloj = null, activo = true, andan = true, paraderos = true }) {
+    this.escena = escena; this.mundo = mundo; this.calidad = calidad; this.P = personalidades; this.calleViva = calleViva; this.andan = andan !== false; this.conParaderos = paraderos !== false;
     this.activo = !!activo && !!escena && !!mundo;
     this.estaciones = (estaciones || []).filter(e => e && Array.isArray(e.posicion));
     this.reloj = typeof reloj === 'function' ? reloj : () => this.t;   // el reloj de los semáforos: el de los carros (trafico.t)
@@ -309,6 +312,7 @@ export class Personas {
   /* ---- qué hace ahora y adónde va ---- */
   _planear(a) {
     if (a.fuera) return;
+    if (!this.andan) { a.fuera = true; return; }   // quieta: al terminar lo suyo se va (lejos del jugador)
     let cat = a.despues; a.despues = null;
     a.que = a.persona ? queHace(a.persona, this.hora) : null;
     if (!cat) cat = a.nino ? 'edificio' : categoria(a.que);
@@ -471,7 +475,7 @@ export class Personas {
       }
       const d = Math.hypot(gx - x, gz - z); if (d < dMin || d > dMax || !this._suelo(gx, gz) || this.grupos.some(q => Math.hypot(q.x - gx, q.z - gz) < 6)) continue;
       const acc = this._acceso(gx, gz, 60); if (!acc) continue;
-      const g = { id: ++this._id, tipo, x: gx, z: gz, fx, fz, acc, miembros: [], max: tipo === 'charla' ? 2 + Math.floor(r() * 3) : tipo === 'partido' ? 4 + Math.floor(r() * 4) : 5, centro, fin: false, t: 0, dur: tipo === 'charla' ? 40 + r() * 80 : 70 + r() * 130, habla: 0, tHabla: 2 + r() * 3, ang0: r() * DOS_PI };
+      const g = { id: ++this._id, tipo, x: gx, z: gz, fx, fz, acc, miembros: [], max: tipo === 'charla' ? 2 + Math.floor(r() * 3) : tipo === 'partido' ? 4 + Math.floor(r() * 4) : 5, centro, fin: false, t: 0, dur: !this.andan ? Infinity : tipo === 'charla' ? 40 + r() * 80 : 70 + r() * 130, habla: 0, tHabla: 2 + r() * 3, ang0: r() * DOS_PI };
       this.grupos.push(g); this.cuenta[tipo === 'charla' ? 'charlas' : tipo === 'partido' ? 'partidos' : 'shows']++;
       return g;
     }
@@ -569,7 +573,7 @@ export class Personas {
     }
     /* los paraderos de las avenidas, cada 260–340 m, donde cabe: el borde de la plataforma junto al sardinel, el tótem fuera del paso
        de quien camina por el andén, y nada encima (ni árbol, ni poste, ni venta, ni ciclorruta, ni edificio) */
-    for (const t of s.tramos || []) {
+    for (const t of this.conParaderos ? s.tramos || [] : []) {
       if (!caminable(t) || t.tipo !== 'avenida') continue;
       const L = largoDe(t), c = semiCalzada(t), D = Math.max(c + 1.5, acera(t) + 1.1); if (L < 60) continue;
       /* uno cada 300 m de avenida, en promedio (los tramos son de una cuadra), y a más de 150 m de otro */
@@ -601,7 +605,7 @@ export class Personas {
     for (const a of this.gente) if (!a.fuera && (a.x - j.x) ** 2 + (a.z - j.z) ** 2 > 118 * 118) a.fuera = true;
     this._limpiar();
     if (!this.viales.length || !this.P) return;
-    const objetivo = Math.min(this.max, Math.round(this.largoCerca / 15 * densidadGente(this.hora) * (lluvia > 0.5 ? 0.5 : 1)));
+    const objetivo = Math.min(this.max, Math.round(this.largoCerca / 15 * densidadGente(this.hora) * (lluvia > 0.5 ? 0.5 : 1) * (this.andan ? 1 : 0.4)));
     if (this.lleno && this.gente.length < objetivo * 0.35) this.lleno = false;   // un salto lejos (el metro): se llena rápido otra vez
     let intentos = this.lleno ? 2 : 16;
     while (this.gente.length < objetivo && intentos-- > 0) this._nacer(j, !this.lleno);
@@ -615,6 +619,7 @@ export class Personas {
   _nacer(j, inicial) {
     const q = this._quien(); if (!q) return false;
     const cat = categoria(queHace(q, this.hora)), dMin = inicial ? 6 : 58, dMax = 96, k = this.azar();
+    if (!this.andan) { const L = ['banca', 'banca', 'paradero', 'comer', 'tertulia', 'cancha', 'show'], c = L.includes(cat) ? cat : cat === 'plaza' ? 'banca' : L[Math.floor(this.azar() * L.length)]; return this._nacerHaciendo(q, c, j, dMin, dMax); }
     if (k < 0.45 && ['banca', 'plaza', 'paradero', 'comer', 'tertulia', 'cancha', 'show'].includes(cat) && this._nacerHaciendo(q, cat, j, dMin, dMax)) return true;
     if (k < 0.68 && cat !== 'edificio' && this._nacerDePuerta(q, j, dMin, dMax)) return true;
     return this._nacerAndando(q, j, dMin, dMax);
@@ -643,7 +648,7 @@ export class Personas {
   /* aparece ya haciendo lo suyo: sentado en la banca, esperando el bus, en su grupo o comprando */
   _nacerHaciendo(q, cat, j, dMin, dMax) {
     const lejos = o => { const d = Math.hypot(o.x - j.x, o.z - j.z); return d >= dMin && d <= dMax; };
-    const ahi = (a, D) => { const S = D.sitio; this._entra(a, S.x, S.z); a.meta = D; a.ry = a.ryObj = S.ry ?? 0; a.plan.push({ tipo: 'accion', sitio: S, dur: S.dur * (0.3 + this.azar() * 0.7), grupo: D.grupo || null }); return true; };
+    const ahi = (a, D) => { const S = D.sitio; this._entra(a, S.x, S.z); a.meta = D; a.ry = a.ryObj = S.ry ?? 0; a.plan.push({ tipo: 'accion', sitio: S, dur: this.andan ? S.dur * (0.3 + this.azar() * 0.7) : Infinity, grupo: D.grupo || null }); return true; };
     if (cat === 'tertulia' || cat === 'cancha' || cat === 'show') {
       const tipo = cat === 'tertulia' ? 'charla' : cat === 'cancha' ? 'partido' : 'show';
       const a = this._nueva(q), g = this._nuevoGrupo(tipo, j.x, j.z, dMin, dMax, tipo === 'show' ? a : null); if (!g) return false;
@@ -674,7 +679,7 @@ export class Personas {
     if ((this.tTramos -= dtR) <= 0 || !this.viales.length) { this.tTramos = 2; this._tramos(j.x, j.z); }
     if ((this.tRevisar -= dtR) <= 0) { this.tRevisar = 0.5; this._revisarSectores(j); }
     if ((this.tNacer -= dtR) <= 0) { this.tNacer = this.lleno ? 0.35 : 0; this._poblar(j, lluvia); }
-    if (dtR > 0) { this._esquivar(j); for (const a of this.gente) this._actuar(a, dtR, j, lluvia); this._grupos(dtR); }
+    if (dtR > 0) { if (this.andan) this._esquivar(j); else for (const a of this.gente) a.cerca = (a.x - j.x) ** 2 + (a.z - j.z) ** 2 < 3600; for (const a of this.gente) this._actuar(a, dtR, j, lluvia); this._grupos(dtR); }
     this._dibujar(j, bolsillo, menosMovimiento, dtR);
   }
   /* se esquivan (a menos de 60 m del jugador): por la derecha con quien viene de frente, detrás de quien va despacio, alrededor de
