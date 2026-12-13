@@ -3907,5 +3907,14 @@
     "K-N4"
    ]
   }
- ]
+ ],
+ "mapa_base": {
+  "imagen": "mapa-base.webp",
+  "x0": -1200,
+  "z1": 5700,
+  "m_px": 5,
+  "ancho": 1580,
+  "alto": 1380,
+  "municipios": []
+ }
 }
