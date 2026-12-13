@@ -745,7 +745,7 @@ async function iniciar() {
      Es del jugador: las pruebas se mueven con los controles */
   /* lo que el juego ya cargó, para que el mapa abra al instante: calles, edificios, parques y agua */
   gps.capasCargadas = () => { const c = { vias: [], edificios: [], parques: [], agua: [], ciclo: [], lugares: [], verdes: [] };
-    for (const s of mundo.datos.values()) { for (const t of s.tramos) if (t.red === 'vial') c.vias.push(t); else if (t.red === 'ciclovia' && t.puntos?.length > 1) c.ciclo.push(t.puntos); for (const o of s.objetos) c.edificios.push(o.huella);
+    for (const s of mundo.datos.values()) { for (const t of s.tramos) if (t.red === 'vial') c.vias.push(t); else if (t.red === 'ciclovia' && t.puntos?.length > 1) c.ciclo.push(t.puntos); for (const o of s.objetos) { const h = o.huella; if (h && h.pisos === undefined) h.pisos = o.pisos || Math.max(1, Math.round((o.altura_m || 3) / 3)); c.edificios.push(h); }
       for (const l of fondoDe(s).lugares) c.lugares.push(l); for (const v of fondoDe(s).verde) c.verdes.push(v);
       for (const h of s.hitos) if (h.tipo === 'parque' && h.poligono) c.parques.push(h.poligono);
       for (const a of s.agua) { if (a.tipo === 'laguna' && a.poligono) c.agua.push({ poligono: a.poligono }); else if (a.puntos) c.agua.push({ puntos: a.puntos.map(p => [p[0], p[1]]), ancho: a.ancho_m || Math.max(...a.puntos.map(p => p[3] || 0)) || 8 }); } }

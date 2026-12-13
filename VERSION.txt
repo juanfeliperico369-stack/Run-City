@@ -1,4 +1,4 @@
-Run City 0.39.0 (El valle entero)
-Run-City=bd4b3ae
+Run City 0.40.0 (Mapa en limpio)
+Run-City=16ddb2f
 motorcity=7907149
-armado=8733d1d38c6e69fb0bc9
+armado=20091dbffbb77bc617aa
