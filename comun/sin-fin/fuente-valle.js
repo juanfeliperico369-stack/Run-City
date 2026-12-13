@@ -1,5 +1,5 @@
 /* El sin fin común · la fuente de la ruta en el valle (B2 del pedido del autor del 12‑dic). Es la misma para la carrera de Run City
-   (juego/src/carrera.js) y para la Carrera 3D de EnCicla 3D (BicicletasUno, src/3d/carrera3d.js): las dos corren por las mismas
+   (juego/src/carrera.js) y para la Carrera 3D de EnCicla 3D (BicicletasUno, src/3d/sinfin3d.js): las dos corren por las mismas
    calles con las mismas esquinas y los mismos semáforos.
    Alarga la carrera tramo a tramo por la red de ciclorrutas del mundo, y por la calle donde la ciclorruta se acaba. Le anuncia al
    corredor las esquinas de verdad (donde hay más de una salida) y los cruces con semáforo de verdad.
@@ -9,7 +9,9 @@
    - alturas(t, h0, reves): la cota de cada punto de un tramo, como la dibuja el mundo (alturasTramo, de juego/src/calzadas.js);
    - ciclo(): el ciclo del semáforo del juego, { ciclo, verde, ambar } (CICLOS_CRUCE, de juego/src/trafico-principal.js);
    - trafico (opcional): el tráfico del valle, { t, activo }. Con el tráfico encendido, los carros que cruzan son los del valle
-     (X.real) y la luz va con su reloj. Sin él, cruzan los carros de Run Scooter.
+     (X.real) y la luz va con su reloj. Sin él, cruzan los carros de Run Scooter;
+   - semaforo(nodo) (opcional): si en ese nodo hay semáforo. Por defecto, el del mundo (cruce === 'semaforo'). EnCicla 3D pone
+     los suyos en la ciudad y vuelve cebras los del valle, pero en la carrera valen los del valle (los marca semaforoValle).
    Coordenadas del mapa: x al este y z al norte; en la escena el norte es −Z. */
 import { RS } from './corredor.js';
 
@@ -26,9 +28,9 @@ export function faseRS(t, pos, C) {
 }
 
 export class FuenteValle {
-  constructor({ mundo, alturas, ciclo, trafico = null }) {
+  constructor({ mundo, alturas, ciclo, trafico = null, semaforo = n => n.cruce === 'semaforo' }) {
     if (typeof alturas !== 'function' || typeof ciclo !== 'function') throw new Error('FuenteValle necesita alturas(t, h0) y ciclo()');
-    Object.assign(this, { mundo, alturas, ciclo, trafico }); this.fin = null;
+    Object.assign(this, { mundo, alturas, ciclo, trafico, semaforo }); this.fin = null;
   }
   empezar(tramo, alFrente) { this.fin = { tramo, nodo: alFrente ? tramo.hasta : tramo.desde }; }
   /* la cota de cada punto como la dibuja el mundo (desde el nodo inicial del tramo) y, donde el sector ya llegó, la del piso de
@@ -69,7 +71,7 @@ export class FuenteValle {
     const defecto = salidas.reduce((m, o) => Math.abs(o.giro) < Math.abs(m.giro) ? o : m), sNodo = R.L, iNodo = R.n - 1;
     this._seguir(co, defecto);
     if (salidas.length > 1) co.esquina(sNodo, iNodo, salidas, defecto);
-    if (N && N.cruce === 'semaforo' && Array.isArray(N.posicion)) {
+    if (N && this.semaforo(N) && Array.isArray(N.posicion)) {
       const pos = N.posicion, tr = this.trafico;
       co.cruce(sNodo, { fase: t => faseRS(tr ? tr.t : t, pos, this.ciclo()), real: !!(tr && tr.activo), pos, nodo });
     }
