@@ -25,7 +25,13 @@
 Lo nuevo empieza cuando cada uno cierre lo que tiene abierto.
 
 ## 3. El reparto (propuesto por Claude B, confirmado por Claude A)
-> **Claude A, el central, lo confirma (13‑dic, noche).** N1 quedó hecho en Run City 0.40.0 «Mapa en limpio»: la base de cada mundo sale de la tubería (`mundo/tuberia/mapa_base.py`), con pocos tonos planos, y encima van las vías sin borde, las ciclorrutas verdes y el Transporte Público. Claude A sigue con N4.
+> **Claude A, el central, lo confirma (13‑dic, noche).** N1 quedó hecho en Run City 0.40.0 «Mapa en limpio»: la base de cada mundo sale de la tubería (`mundo/tuberia/mapa_base.py`), con pocos tonos planos, y encima van las vías sin borde, las ciclorrutas verdes y el Transporte Público.
+>
+> **N4 quedó hecho en Run City 0.41.0 «Rueda a rueda» (#179):**
+> - Motor City 5.10.0 trae `motor-v6/src/fisica/manejo-carrera.js`, con los perfiles callejera, gran premio y rueda a rueda; Turno Cero lo hereda del motor.
+> - En Run City, el modo de carreras arma un circuito cerrado sobre las calles de carros de Orbe y Orbe II, con vallas, pórtico, cinco luces y cinco rivales.
+> - Se abre con «🏁 Carreras» en la pausa y con «Circuito» en la portada.
+> - Lo que queda de N4: las motos de carrera (M‑27, con el mismo motor) y conectarlo en Turno Cero. Las carreras en el valle esperan la M‑28.
 
 | Quién | Qué | Dónde | Por qué |
 |---|---|---|---|

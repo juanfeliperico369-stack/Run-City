@@ -1150,7 +1150,7 @@ async function iniciar() {
   };
   $('p-jugar').onclick = jugar;
   if (circuito) $('p-circuito').onclick = () => { jugar(); abrirCarreras(null); };
-  $('p-circuito').hidden = !circuito; $('p-bolsillo').classList.toggle('ancho', !circuito);
+  $('p-circuito').hidden = !circuito;
   $('p-carrera').onclick=()=>{jugar();agendaMentores?.cancelar(false);const c=mundo.ciclovíaCerca(jugador.e.x,jugador.e.z,4.5);if(!c||!carrera.entrar(c))hud.avisar('Acércate a una ciclorruta verde para correr. No necesitas cambiar de mundo.');};
   $('p-garaje').onclick = () => abrirGaraje(() => pintarPortada());
   $('p-racha').onclick = () => { jugar(); agendaMentores?.cancelar(false); racha.iniciar(); };
