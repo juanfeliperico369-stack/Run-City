@@ -283,7 +283,7 @@ async function iniciar() {
   if (enValle || enGuatape) { document.body.classList.add('en-valle'); for (const m of document.querySelectorAll('.moneda.hojas, .moneda.creditos')) m.hidden = false; document.querySelector('.moneda.estrellas').hidden = true; }
   if (edicion) edicion.aplicarIdentidad();
   const prologoJ = new Prologo({ prologo, guion, misiones, pistas, hud, guardado });
-  const carrera = new Carrera({ escena, mundo, jugador, hud, sonido, camara });
+  const carrera = new Carrera({ escena, mundo, jugador, hud, sonido, camara, lienzo, trafico });   /* B2 (12‑dic): el sin fin de Run Scooter (comun/sin-fin) */
   /* la Racha editorial (modo agregado, PAKO 2 como norte); ?semilla=N repite la misma partida */
   const semilla = Number(new URLSearchParams(location.search).get('semilla')) || Date.now();
   const racha = new Racha({ escena, mundo, jugador, hud, sonido, guardado, coleccionables, config: rachaCfg, lanzamiento: prestigioCfg?.lanzamiento_entrega_rodando_b_p7 || null, rival: prestigioCfg?.repartidor_rival_b_p7 || null, semilla, alPausa: si => pausar(si), alGuardar: () => G.guardar(guardado), alFiesta: n => {
@@ -296,7 +296,8 @@ async function iniciar() {
     if (r.entregas >= 3) premio('racha-larga', 1, 'Racha de ' + r.entregas + ' entregas', true);
     if (r.record) premio('racha-record-' + r.ganado, 2, 'Récord de racha');
   } });
-  carrera.alSalir = r => {   /* la carrera en la ciclovía: los primeros 1000 y 2500 m, y el buen ciudadano */
+  carrera.alSalir = r => {   /* la carrera en la ciclovía: las páginas recogidas van a la billetera; los primeros 1000 y 2500 m, y el buen ciudadano */
+    if (r.paginas > 0) { guardado.paginas += r.paginas; G.guardar(guardado); }
     if (r.distancia >= 1000) premio('carrera-1000', 1, 'Primer kilómetro en la ciclovía');
     if (r.distancia >= 2500) premio('carrera-2500', 2, '2,5 km en la ciclovía');
     if (r.civico >= 3) premio('carrera-civica', 1, 'Buen ciudadano en la carrera');
@@ -439,6 +440,7 @@ async function iniciar() {
     if (zoom) camara.ajustarZoom(zoom);
   };
   const entrada = new Entrada({ lienzo, zonaPalanca: $('zona-palanca'), palanca: $('palanca'), perilla: $('perilla'), botones: { saltar: $('b-saltar'), correr: $('b-correr'), freno: $('b-freno'), auto: $('b-auto') }, ajustes: guardado.ajustes, alCamara: tocarCamara });
+  carrera.entrada = entrada;   /* B2: en la carrera, el botón de correr es el impulso de Run Scooter */
   const siguienteVehiculo = () => { if (arcade?.activo) { hud.avisar((arcade.vehAntes ? '🚚 En medio del modo vas en el camión' : '🚲 En medio del modo vas en la bici') + ' de EnCicla: termínalo para cambiar', { ya: true }); return; } const lista = vehiculos.vehiculos.map(v => v.id), i = lista.indexOf(jugador.id); jugador.cambiarVehiculo(lista[(i + 1) % lista.length]); hud.avisar(jugador.vehiculo.nombre + ' · ' + jugador.vehiculo.ventaja); sonido.tocar('click'); guardar(); };
   const pausar = (si) => { pausado=si; if(si){bucle.pausar();sonido.rodar(0,true);entrada?.soltar();}else bucle.reanudar(); };
   /* el Modo Postal: la física quieta, sin interfaz; los dedos (o el ratón y la rueda) giran y acercan la cámara */
@@ -1165,7 +1167,7 @@ async function iniciar() {
       /* el marco de la palanca se fija mientras se empuja (si no, al ir hacia la cámara se gira en círculos con ella) */
       const mag = Math.hypot(ctrl.mx, ctrl.my), dir = Math.atan2(ctrl.mx, ctrl.my);
       if (mag < 0.12 || refYaw === null || Math.abs(Math.atan2(Math.sin(dir - refDir), Math.cos(dir - refDir))) > 0.7) { refYaw = bolsillo ? 0 : camara.yaw; refDir = dir; }
-      if(carrera.activa){const anterior={...jugador.e};carrera.paso(dt,ctrl);if(trafico.bloquea(anterior,jugador.e,jugador.radio)){Object.assign(jugador.e,anterior,{velocidad:0});carrera.salir('tráfico en el cruce');jugador.prev={...jugador.e};}}
+      if(carrera.activa){const anterior={...jugador.e};carrera.paso(dt,ctrl);if(carrera.activa&&trafico.bloquea(anterior,jugador.e,jugador.radio))carrera.choqueTrafico();}   /* B2: un carro del valle solo tumba en el cruce y con el rojo pasado */
       else jugador.paso(dt, ctrl, refYaw);
       trafico.paso(dt,jugador.e,jugador.radio);
       utileria.paso(dt, jugador);
@@ -1184,7 +1186,7 @@ async function iniciar() {
       /* en la portada la cámara gira despacio alrededor del Kilómetro Cero (una postal de fondo), salvo con «Menos movimiento»
          (A‑2 de la F7); en el Modo Postal, a mano */
       if (paseo.activo) paseo.camara(camara3);   /* en el cable: la vista desde la cabina */
-      else if (s5) { camara.obstaculosDe(mundo, jugador.e); if (enPortada && !menosMovimiento) camara.orbitarManual(Math.min(dtReal, 0.05) * 0.08, 0); if (postal || enPortada) camara.paso(Math.min(dtReal, 0.05), jugador.e); camara.dibujar(alfa); }
+      else if (s5 && !carrera.activa) { camara.obstaculosDe(mundo, jugador.e); if (enPortada && !menosMovimiento) camara.orbitarManual(Math.min(dtReal, 0.05) * 0.08, 0); if (postal || enPortada) camara.paso(Math.min(dtReal, 0.05), jugador.e); camara.dibujar(alfa); }
       else if (!carrera.activa) {
         camara.actualizar(Math.min(dtReal, 0.05), jugador.objetivo(p));
         /* § 5 panorámica: la cámara del motor llega a 46 m como máximo; el juego alarga su brazo según el acercamiento

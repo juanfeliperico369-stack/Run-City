@@ -15,7 +15,9 @@
       · la misma semilla da la misma partida.
       Sin teletransportes: el carril se cambia con la orden ⟶ (R), como en el juego.
    5. El jugo de cada evento y la escena: cada cuadro de la partida se dibuja en Three.js sin errores, sin números que no lo
-      son y sin nada lejos de la ruta. */
+      son y sin nada lejos de la ruta.
+   6. La fuente del valle de Run City (juego/src/carrera.js) en una ciudad de prueba: la luz es la de los carros, las esquinas
+      van en los cruces de verdad, las ciclorrutas mandan y la calle las continúa, y la ruta lleva la cota del mundo. */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -200,5 +202,59 @@ function jugar(co, seg, alCuadro = null) {
   ok(instancias > 20000, 'dibujó ' + instancias + ' piezas en ' + cuadros + ' cuadros');
   vista.ocultar(); ok([...vista.lotes.values()].every(L => !L || (!L.malla.visible && L.malla.count === 0)), 'al salir no queda nada');
   console.log('✓ 5 · el jugo de ' + vistos.length + ' clases de eventos (' + vistos.join(', ') + ') y la escena: ' + cuadros + ' cuadros, ' + instancias + ' piezas, ' + modelos.length + ' modelos');
+}
+/* ---------- 6. la fuente del valle (comun/sin-fin/fuente-valle.js, la de Run City y EnCicla 3D) sobre una ciudad de prueba ---------- */
+{
+  const { FuenteValle, faseRS } = await import('../comun/sin-fin/fuente-valle.js');
+  const { alturasTramo } = await import('../juego/src/calzadas.js');
+  /* la carrera de Run City usa la misma */
+  ok((await import('../juego/src/carrera.js')).FuenteValle === FuenteValle, 'la carrera de Run City usa la fuente común');
+  const { CICLOS_CRUCE, faseCruce } = await import('../juego/src/trafico-principal.js');
+  /* la luz del jugador es la misma que ven los carros y las luces de la esquina, en los tres ciclos (Run City, EnCicla y El Metro) */
+  for (const [juego, C] of Object.entries(CICLOS_CRUCE)) for (const pos of [[0, 0], [130.5, -77], [-1203, 845.25]]) {
+    const X = { fase: t => faseRS(t, pos, C) };
+    for (let t = 0; t < 3 * C.ciclo; t += 0.05) { const f = faseCruce(t, pos, C); assert.equal(RS.lightAt(X, t), f === 'verde' ? 0 : f === 'ambar' ? 1 : 2, juego + ' en t = ' + t.toFixed(2)); pasos++; }
+  }
+  /* la ciudad: 9 × 9 cruces cada 110 m. Las calles de norte a sur son ciclorrutas; las de oriente a occidente, calles (red vial),
+     salvo la fila del medio, que también es ciclorruta. Uno de cada tres cruces tiene semáforo y el terreno sube hacia el norte */
+  const N = 9, D = 110, nodos = new Map(), porNodo = new Map(), alt = (x, z) => 1500 + z * 0.04 + Math.sin(x / 90) * 3, nid = (i, j) => 'n' + i + '_' + j;
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const x = (i - 4) * D, z = (j - 4) * D; nodos.set(nid(i, j), { id: nid(i, j), posicion: [x, z], altura_m: alt(x, z), cruce: (i + j) % 3 === 0 ? 'semaforo' : null }); }
+  const unir = (a, b, red, nombre) => {
+    const A = nodos.get(a).posicion, B = nodos.get(b).posicion, pts = [];
+    for (let k = 0; k <= 4; k++) pts.push([A[0] + (B[0] - A[0]) * k / 4 + (k % 4 ? (k % 2 ? 1.5 : -1) : 0) * (A[0] === B[0] ? 1 : 0), A[1] + (B[1] - A[1]) * k / 4]);
+    const t = { id: a + '-' + b, desde: a, hasta: b, puntos: pts, alturas: pts.map(p => alt(p[0], p[1])), red, nombre, ancho_m: red === 'ciclovia' ? 3 : 7, pendiente: 0 };
+    for (const n of [a, b]) { if (!porNodo.has(n)) porNodo.set(n, []); porNodo.get(n).push(t); }
+    return t;
+  };
+  for (let i = 0; i < N; i++) for (let j = 0; j < N - 1; j++) unir(nid(i, j), nid(i, j + 1), 'ciclovia', 'la carrera ' + (40 + i));
+  for (let j = 0; j < N; j++) for (let i = 0; i < N - 1; i++) unir(nid(i, j), nid(i + 1, j), j === 4 ? 'ciclovia' : 'vial', 'la calle ' + (50 + j));
+  const mundo = { nodos, _tramosDeNodo: n => porNodo.get(n) || [] }, nodoEn = q => [...nodos.values()].find(n => Math.hypot(n.posicion[0] - q[0], n.posicion[1] - q[2]) < 1e-6);
+  const trafico = { t: 0, activo: true }, C = CICLOS_CRUCE['run-city'], fuente = new FuenteValle({ mundo, trafico, alturas: alturasTramo, ciclo: () => C });
+  /* se entra como en Carrera.entrar: por la carrera 44, del centro hacia el norte */
+  const t0 = porNodo.get(nid(4, 4)).find(t => t.desde === nid(4, 4) && t.hasta === nid(4, 5));
+  fuente.empezar(t0, true);
+  const co = new Corredor({ ruta: new RutaReal(fuente.perfil(t0)), fuente, veh: 'bike', semilla: 2024 });
+  co.bot = true;
+  const esquinas = new Set(), cruces = new Set(), redes = new Set();
+  for (let i = 0; i < 150 * 30 && co.vivo; i++) {
+    co.paso(1 / 30); trafico.t += 1 / 30;
+    for (const c of co.g.corners) if (c.real && !esquinas.has(c)) {
+      esquinas.add(c); const q = co.ruta.p[c.iRuta], n = nodoEn(q);
+      ok(n && porNodo.get(n.id).length >= 3, 'cada esquina va en un cruce de verdad (en ' + c.s.toFixed(0) + ' m)');
+      ok((!c.izq || Math.abs(c.izq.giro + HP) < 0.3) && (!c.der || Math.abs(c.der.giro - HP) < 0.3) && Math.abs(c.defecto.giro) <= Math.min(Math.abs(c.izq?.giro ?? 9), Math.abs(c.der?.giro ?? 9)) + 1e-9, 'la izquierda gira −90°, la derecha +90° y por defecto se sigue lo más derecho');
+      for (const o of c.opciones) redes.add(o.tramo.red);
+    }
+    for (const X of co.g.xs) if (!cruces.has(X)) {
+      cruces.add(X); const n = nodos.get(X.nodo);
+      ok(n && n.cruce === 'semaforo' && X.real && Math.abs(X.fase(-50) - faseRS(trafico.t, n.posicion, C)) < 1e-9, 'el cruce de ' + X.s.toFixed(0) + ' m es un semáforo del valle, con el reloj del tráfico');
+    }
+  }
+  const g = co.g, P = g.p, sC = [...cruces].filter(X => X.pass).map(X => X.s).sort((a, b) => a - b);
+  for (let k = 1; k < sC.length; k++) ok(sC[k] - sC[k - 1] >= SEPARACION_CRUCES - 1e-6, 'entre cruces hay al menos ' + SEPARACION_CRUCES + ' m');
+  ok(co.ruta.p.every(q => Math.abs(q[1] - alt(q[0], q[2])) < 1e-6), 'la ruta lleva la cota de cada punto, como la dibuja el mundo');
+  ok(!co.sinSalida, 'la ruta nunca se acaba (sigue por la calle donde la ciclorruta termina)');
+  ok(P.s > 1500 && esquinas.size >= 4 && g.turns >= 1 && sC.length >= 2, 'la partida va por la ciudad: ' + P.s.toFixed(0) + ' m, ' + esquinas.size + ' esquinas, ' + g.turns + ' vueltas y ' + sC.length + ' cruces');
+  ok(g.cause !== RS.CARX.T.name, 'ningún carro inventado en los cruces del valle');
+  console.log('✓ 6 · la fuente del valle: la misma luz que los carros (los tres ciclos), ' + P.s.toFixed(0) + ' m por la ciudad de prueba, ' + esquinas.size + ' esquinas (salidas por ' + [...redes].join(' y ') + '), ' + g.turns + ' vueltas y ' + sC.length + ' semáforos pasados');
 }
 console.log('✓ el sin fin común: ' + pasos + ' comprobaciones');

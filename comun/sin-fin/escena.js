@@ -37,6 +37,8 @@ const AL_PISO = new Set(['pothole', 'puddle', 'manhole', 'crack', 'bump', 'sand'
 const COLOR_HALO = { magnet: '#ff5a2a', turbo: '#ffc23a', x2: '#ff2fb3', shield: '#39c8ff', gift: '#ff2fb3', clue: '#2dffb3', glide: '#2dffb3', letter: '#ffc23a' };
 const COLOR_ENTREGA = { per: '#f4f1e6', rev: '#39c8ff', cor: '#ffc23a', pos: '#ff2fb3', kio: '#2dffb3' };
 const DOBLA = '#ffc23a', SIGUE = '#39c8ff';
+/* el borde de la vía de 4 carriles (±3,2 m) y un poco más: ahí van los letreros de las salidas */
+const BORDE = 4.1;
 const LANZA = { per: 'periodico', cor: 'sobre', kio: 'paquete', rev: 'revista', pos: 'revista' };
 /* la gente de la ciclovía que trota, camina o patina: un cuerpo con esqueleto (el de los personajes de Run City), con su ropa */
 const VESTIDOS = [
@@ -84,10 +86,14 @@ function fichaX2() {
   m.caja(x0 - 0.05, -0.05, 0, 0.04, 0.1, 0.08, bl, 1); m.caja(x0, -0.1, 0, 0.14, 0.04, 0.08, bl, 1);
   return m;
 }
-/* la flecha doble que guía hacia la salida (blanca: el color va por instancia). Tiene grosor y flota apenas sobre el piso */
-function flecha() {
+/* el letrero que guía hacia la salida: de pie en el borde de la vía, como los delineadores de curva (chevrones) de las carreteras,
+   porque nada va pintado en el suelo (pedido del autor). El tablero es oscuro y las dos flechas, blancas, toman el color de la
+   instancia. lado 1 apunta a la derecha y −1 a la izquierda; la cara mira a +z, hacia el que viene */
+function flecha(lado) {
   const m = new Malla(), b = '#ffffff';
-  for (const dz of [0, 0.62]) for (const sx of [-1, 1]) m.en(sx * 0.21, 0.07, dz - 0.05, sx * 2.70, 0, 0, 1, 1, 1, q => q.caja(0, 0, 0, 0.16, 0.06, 0.99, b, 1));
+  m.cilindro(0, 0, 0, 0.045, 1.08, 8, '#3a3f47');
+  m.caja(0, 1.38, 0, 0.84, 0.62, 0.05, '#1b1f26');
+  for (const dx of [-0.17, 0.17]) for (const sy of [-1, 1]) m.en(lado * dx, 1.38 + sy * 0.125, 0.04, 0, 0, -lado * sy * 0.695, 1, 1, 1, q => q.caja(0, 0, 0, 0.44, 0.11, 0.03, b, 1));
   return m;
 }
 const marca = () => { const m = new Malla(); m.ico(0, 0, 0, 0.5, '#ffffff', 1); return m; };
@@ -123,7 +129,7 @@ function modelo(clave) {
     case 'portico': return CIUDAD.portico(+a);
     case 'poste': return CIUDAD.posteIndicador(+a);
     case 'luz': return CIUDAD.luzSemaforo(+a);
-    case 'chev': return flecha();
+    case 'chev': return flecha(+a < 0 ? -1 : 1);
     case 'marca': return marca();
     case 'chispa': return chispa();
     default: return CIUDAD[k] ? CIUDAD[k]() : OBJETOS[k] ? OBJETOS[k]() : null;
@@ -135,7 +141,7 @@ const CAP = { pagina: 200, chispa: 220, muro: 70, seto: 70, jardinera: 70, separ
 const CON_COLOR = new Set(['chev', 'marca', 'chispa']);
 /* lo que se arma al entrar a la carrera, para que nada se trabe la primera vez que aparece */
 const PRECARGA = ['roca', 'cono', 'vallaObra', 'bache', 'charco', 'kiosco', 'rampa', 'rampaChica', 'bolardos', 'alcantarilla', 'grieta', 'resalto', 'basura', 'biciParqueada', 'contenedor', 'arena', 'tronco', 'hielo', 'andamio',
-  'muro', 'seto', 'jardinera', 'separador', 'baranda', 'talanquera', 'barraTalanquera', 'impulsor', 'pagina', 'chev', 'marca', 'chispa', 'buzon', 'bandera', 'muroAfiches', 'semaforo', 'luz:0', 'luz:1', 'luz:2',
+  'muro', 'seto', 'jardinera', 'separador', 'baranda', 'talanquera', 'barraTalanquera', 'impulsor', 'pagina', 'chev:-1', 'chev:1', 'marca', 'chispa', 'buzon', 'bandera', 'muroAfiches', 'semaforo', 'luz:0', 'luz:1', 'luz:2',
   'carro:0', 'carro:1', 'carro:2', 'carro:3', 'ciclista:0', 'ciclista:1', 'ciclista:2', 'ciclista:3', 'moto:0', 'persona:0', 'persona:1', 'caseta:0', 'camion:0', 'poste:2', 'letreroBifurcacion',
   'poder:magnet', 'poder:turbo', 'poder:x2', 'poder:shield', 'poder:gift', 'poder:clue', 'halo:magnet', 'halo:turbo', 'halo:x2', 'halo:shield', 'halo:gift', 'halo:clue'];
 
@@ -157,7 +163,7 @@ export class EscenaSinFin {
     this.mat = materialPlano({ emision }); this.lotes = new Map(); this.parts = []; this.proy = []; this.cars = [];
     this.gente = { foot: [], skate: [] }; this.usados = { foot: 0, skate: 0 }; this.polX = null;
     this._q = {}; this._p = new THREE.Vector3(); this._e = new THREE.Euler(0, 0, 0, 'YXZ'); this._qt = new THREE.Quaternion(); this._s = new THREE.Vector3();
-    this._m = new THREE.Matrix4(); this._b = new THREE.Matrix4(); this._l = new THREE.Matrix4(); this._colores = new Map();
+    this._m = new THREE.Matrix4(); this._b = new THREE.Matrix4(); this._l = new THREE.Matrix4(); this._colores = new Map(); this._cp = new THREE.Color();
   }
   color(hex) { let c = this._colores.get(hex); if (!c) { c = new THREE.Color(hex); this._colores.set(hex, c); } return c; }
   _lote(clave) {
@@ -289,8 +295,8 @@ export class EscenaSinFin {
         const pulso = 0.8 + 0.2 * Math.sin(tiempo * 6);
         for (let q = C.s - 46; q < C.s - 4; q += 8) {
           if (!ver(q)) continue;
-          if (!C.real || C.izq) this._poner('chev', q, RS.LX(0), 0, 0.55, 0, 0, pulso, 1, pulso, SIGUE, true);
-          if (!C.real || C.der) this._poner('chev', q, RS.LX(3), 0, -0.55, 0, 0, pulso, 1, pulso, DOBLA, true);
+          if (!C.real || C.izq) this._poner('chev:-1', q, -BORDE, 0, 0, 0, 0, 1, 1, 1, this._cp.set(SIGUE).multiplyScalar(pulso));
+          if (!C.real || C.der) this._poner('chev:1', q, BORDE, 0, 0, 0, 0, 1, 1, 1, this._cp.set(DOBLA).multiplyScalar(pulso));
         }
       }
     }
@@ -299,7 +305,7 @@ export class EscenaSinFin {
       if (f.b < s0 || f.a - 40 > s1) continue;
       if (ver(f.a - 4)) this._poner('letreroBifurcacion', f.a - 4, 0, 0);
       const dx = f.dl ? 1.6 : -1.6, pulso = 0.75 + 0.25 * Math.sin(tiempo * 6);
-      for (let q = f.a - 36; q < f.b; q += 9) { if (!ver(q)) continue; this._poner('chev', q, dx, 0, 0, 0, 0, pulso, 1, pulso, DOBLA, true); if (q < f.a) this._poner('chev', q, -dx, 0, 0, 0, 0, 0.8, 1, 0.8, SIGUE, true); }
+      for (let q = f.a - 36; q < f.a; q += 9) { if (!ver(q)) continue; const sd = Math.sign(dx); this._poner('chev:' + sd, q, sd * BORDE, 0, 0, 0, 0, 1, 1, 1, this._cp.set(DOBLA).multiplyScalar(pulso)); this._poner('chev:' + -sd, q, -sd * BORDE, 0, 0, 0, 0, 1, 1, 1, this._cp.set(SIGUE).multiplyScalar(0.8)); }
       if (ver(f.a - 14)) for (const sd of [-1, 1]) this._poner('marca', f.a - 14, sd * 1.6, 3.6 + Math.sin(tiempo * 3) * 0.15, tiempo * 2, 0, 0, 0.42, 0.42, 0.42, (sd > 0) === !!f.dl ? DOBLA : SIGUE);
     }
     /* parques: el arco de la entrada y el de la salida; las ediciones: su pórtico */
