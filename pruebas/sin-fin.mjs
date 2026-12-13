@@ -108,7 +108,7 @@ const escena = new THREE.Scene(), vista = new EscenaSinFin({ escena }), postura 
 vista.precargar();
 const eventos = new Map();
 const mat = new THREE.Matrix4(), pos = new THREE.Vector3();
-let cuadros = 0, instancias = 0, pistaMin = Infinity;
+let cuadros = 0, instancias = 0, pistaMin = Infinity, pistaArriba = 1;
 /* un cuadro: el jugo de cada evento y la escena entera, revisada */
 function cuadro(co, t, dt) {
   const g = co.g;
@@ -123,8 +123,15 @@ function cuadro(co, t, dt) {
     const pg = vista.pista.malla.geometry, pa = pg.attributes.position.array, nV = pg.drawRange.count;
     assert.ok(vista.pista.malla.visible && nV % 6 === 0 && pa.subarray(0, nV * 3).every(Number.isFinite), 'la ciclovía se dibuja, finita (' + nV + ' vértices)');
     const q = co.ruta.en(Math.max(0, Math.floor((g.p.s - ATRAS) / 2) * 2));
-    assert.ok(Math.abs(Math.hypot(pa[15] - pa[0], pa[17] - pa[2]) - 6.4) < 1e-3, 'la ciclovía mide 6,4 m');
-    assert.ok(Math.hypot((pa[0] + pa[15]) / 2 - q.x, (pa[2] + pa[17]) / 2 + q.z) < 1e-3 && Math.abs(pa[1] - q.h - 0.135) < 1e-4, 'la ciclovía va centrada sobre la ruta');
+    /* la primera pieza es la calzada del primer corte: el vértice 0 es su orilla izquierda y el 4, la derecha */
+    assert.ok(Math.abs(Math.hypot(pa[12] - pa[0], pa[14] - pa[2]) - 6.4) < 1e-3, 'la ciclovía mide 6,4 m');
+    assert.ok(Math.hypot((pa[0] + pa[12]) / 2 - q.x, (pa[2] + pa[14]) / 2 + q.z) < 1e-3 && Math.abs(pa[1] - q.h - 0.135) < 1e-4, 'la ciclovía va centrada sobre la ruta');
+    /* y se ve de arriba: la cara de adelante (la que se dibuja) mira hacia arriba, salvo las de la orilla de adentro de una
+       esquina cerrada, que se doblan */
+    let arriba = 0;
+    for (let i = 0; i < nV * 3; i += 9) if ((pa[i + 5] - pa[i + 2]) * (pa[i + 6] - pa[i]) - (pa[i + 3] - pa[i]) * (pa[i + 8] - pa[i + 2]) > 0) arriba++;
+    assert.ok(arriba >= 0.9 * nV / 3, 'la ciclovía mira hacia arriba (' + arriba + ' de ' + nV / 3 + ' caras)');
+    pistaArriba = Math.min(pistaArriba, arriba / (nV / 3));
     const u = (nV - 6) * 3, fin = co.ruta.en(g.p.s + ADELANTE - 4);   /* la última pieza: una franja del último corte */
     pistaMin = Math.min(pistaMin, Math.hypot(pa[u + 3] - fin.x, pa[u + 5] + fin.z) < 8 || co.ruta.L < g.p.s + ADELANTE ? nV : 0);
   }
@@ -210,7 +217,7 @@ function jugar(co, seg, alCuadro = null) {
   const modelos = [...vista.lotes.entries()].filter(([, L]) => L).map(([k]) => k);
   ok(modelos.length >= 40, 'armó ' + modelos.length + ' modelos');
   ok(instancias > 20000, 'dibujó ' + instancias + ' piezas en ' + cuadros + ' cuadros');
-  ok(pistaMin > 0, 'la ciclovía de los 4 carriles llegó siempre hasta ' + (ADELANTE - 4) + ' m adelante (al menos ' + (pistaMin / 6) + ' piezas)');
+  ok(pistaMin > 0, 'la ciclovía de los 4 carriles llegó siempre hasta ' + (ADELANTE - 4) + ' m adelante (al menos ' + (pistaMin / 6) + ' piezas), mirando hacia arriba (al menos el ' + Math.round(pistaArriba * 100) + ' % de sus caras)');
   vista.ocultar(); ok([...vista.lotes.values()].every(L => !L || (!L.malla.visible && L.malla.count === 0)) && !vista.pista.malla.visible, 'al salir no queda nada');
   console.log('✓ 5 · el jugo de ' + vistos.length + ' clases de eventos (' + vistos.join(', ') + ') y la escena: ' + cuadros + ' cuadros, ' + instancias + ' piezas, ' + modelos.length + ' modelos y la ciclovía de 4 carriles');
 }

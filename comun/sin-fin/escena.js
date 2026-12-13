@@ -16,7 +16,7 @@
    Nada se pinta en el suelo (pedido del 25‑nov): las flechas, las grietas y las sombras tienen grosor.
    PosturaJugador y CamaraSinFin traen el jugador y la cámara de persecución de Run Scooter (drawPlayer y camera de render.js). */
 import * as THREE from '../three.js';
-import { Malla, materialPlano } from '../modelos/malla.js';
+import { Malla, materialPlano, rgb } from '../modelos/malla.js';
 import { CIUDAD } from '../modelos/ciudad.js';
 import { OBJETOS } from '../modelos/objetos.js';
 import { vehiculo, carroTrafico, motoTrafico, motoAgente, ciclistaTrafico, camionDescargando } from '../modelos/vehiculos.js';
@@ -176,8 +176,9 @@ class Pista {
     g.setAttribute('color', new THREE.BufferAttribute(this.col, 3).setUsage(THREE.DynamicDrawUsage));
     g.setAttribute('emisivo', new THREE.BufferAttribute(new Float32Array(v), 1));
     this.malla = new THREE.Mesh(g, mat); this.malla.name = 'sin-fin:ciclovia'; this.malla.frustumCulled = false; this.malla.visible = false; this.malla.receiveShadow = true;
-    this.tonos = [new THREE.Color(VERDE), new THREE.Color(VERDE).multiplyScalar(0.955)];
-    this.lineas = FRANJAS.map(f => f[3] && new THREE.Color(f[3]));
+    /* los colores como los de las mallas y los del valle (rgb de malla.js, sin pasarlos a lineal): el mismo verde */
+    this.tonos = [rgb(VERDE), rgb(VERDE).map(v => v * 0.955)];
+    this.lineas = FRANJAS.map(f => f[3] && rgb(f[3]));
     this.cortes = Array.from({ length: CORTES }, () => ({}));
   }
   /* la ciclovía de s0 a s1 (en metros de ruta) */
@@ -185,7 +186,7 @@ class Pista {
     const a = Math.max(0, Math.floor(s0 / PASO) * PASO), b = Math.min(ruta.L, s1), C = this.cortes, pos = this.pos, col = this.col;
     let n = 0, k = 0, c = null, y = 0;
     /* un vértice: la derecha de la ruta es (hz, −hx), como en RutaReal.aMundo; en Three.js, (x, h, −z) */
-    const v = (o, x) => { const i = k * 3; pos[i] = o.x + o.hz * x; pos[i + 1] = o.h + y; pos[i + 2] = o.hx * x - o.z; col[i] = c.r; col[i + 1] = c.g; col[i + 2] = c.b; k++; };
+    const v = (o, x) => { const i = k * 3; pos[i] = o.x + o.hz * x; pos[i + 1] = o.h + y; pos[i + 2] = o.hx * x - o.z; col[i] = c[0]; col[i + 1] = c[1]; col[i + 2] = c[2]; k++; };
     for (; n < CORTES && a + n * PASO <= b; n++) ruta.en(a + n * PASO, C[n]);
     for (let i = 1; i < n; i++) {
       const p = C[i - 1], q = C[i], j = Math.round(a / PASO) + i - 1, tono = this.tonos[Math.floor(j / 2) & 1];
@@ -193,7 +194,8 @@ class Pista {
         const F = FRANJAS[f], x0 = F[0], x1 = F[1];
         if (F[4] && (j & 1)) continue;
         c = this.lineas[f] || tono; y = F[2];
-        v(p, x0); v(q, x0); v(q, x1); v(p, x0); v(q, x1); v(p, x1);
+        /* la cara de arriba es la de adelante (la que se dibuja) */
+        v(p, x0); v(q, x1); v(q, x0); v(p, x0); v(p, x1); v(q, x1);
       }
     }
     const g = this.malla.geometry; g.setDrawRange(0, k);
@@ -211,7 +213,9 @@ export class EscenaSinFin {
     this.mat = materialPlano({ emision }); this.lotes = new Map(); this.parts = []; this.proy = []; this.cars = [];
     /* la ciclovía: el mismo material, con la misma emisión, y un poco adelante en la profundidad para ganarle a la vía del mundo */
     this.matPista = materialPlano({ emision }); this.matPista.userData.uEmision = this.mat.userData.uEmision;
-    Object.assign(this.matPista, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+    /* una sola cara: en una esquina cerrada la orilla de adentro se dobla, y esas caras (de espaldas) no se dibujan en vez de
+       salir oscuras con la normal volteada */
+    Object.assign(this.matPista, { side: THREE.FrontSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
     this.pista = new Pista(this.matPista); this.grupo.add(this.pista.malla);
     this.gente = { foot: [], skate: [] }; this.usados = { foot: 0, skate: 0 }; this.polX = null;
     this._q = {}; this._p = new THREE.Vector3(); this._e = new THREE.Euler(0, 0, 0, 'YXZ'); this._qt = new THREE.Quaternion(); this._s = new THREE.Vector3();
