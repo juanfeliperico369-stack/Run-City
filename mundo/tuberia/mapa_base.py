@@ -51,9 +51,11 @@ MUNDOS = {
     # la isla de Orbe II (la de la web y el APK), la Orbe de antes y Guatapé, con su mar y su embalse
     # (la costa del índice del valle es el contorno de lo craqueado, no el mar: solo las islas llevan 'mar')
     'orbe-ii': {'carpeta': 'mundo/orbe/expansion-v2/ciudad', 'margen': 1200, 'm_px': 5, 'relieve': 'sectores', 'exagera': 3.0,
-                'campo': (4, 40), 'peso_alto': 0.45, 'suave_m': 80, 'borde': 600, 'mar': True},
+                'campo': (4, 40), 'peso_alto': 0.45, 'suave_m': 80, 'borde': 600, 'mar': True,
+                'generador': 'mundo/orbe/expansion-v2/generar.mjs'},
     'orbe': {'carpeta': 'mundo/orbe/ciudad', 'margen': 800, 'm_px': 4, 'relieve': 'sectores', 'exagera': 3.0,
-             'campo': (4, 40), 'peso_alto': 0.45, 'suave_m': 80, 'borde': 450, 'mar': True},
+             'campo': (4, 40), 'peso_alto': 0.45, 'suave_m': 80, 'borde': 450, 'mar': True,
+             'generador': 'mundo/orbe/diseno/generar.mjs'},
     'guatape': {'carpeta': 'mundo/guatape/ciudad', 'margen': 1000, 'm_px': 8, 'relieve': 'srtm', 'exagera': 1.3,
                 'campo': (1890, 300), 'borde': 600},
 }
@@ -409,6 +411,10 @@ def main():
     if ind.get('mapa_base') != meta:
         ind['mapa_base'] = meta; fi.write_text(json.dumps(ind, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
         print('· el índice nombra la base en mapa_base', flush=True)
+        if cfg.get('generador'):
+            # Orbe y Orbe II salen de su generador, que conserva mapa_base con la imagen: se vuelve a correr para que el
+            # índice quede con su forma de siempre y la prueba de reproducible siga en verde
+            subprocess.run(['node', str(RAIZ / cfg['generador'])], check=True, cwd=RAIZ)
 
 
 if __name__ == '__main__':
