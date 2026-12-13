@@ -1,6 +1,7 @@
 # Instrucciones para agentes (Claude, Codex, Gemini, Antigravity, Cursor…) · Run City
 
-> **Lo vigente (12‑dic‑2026), en este orden:**
+> **Lo vigente (13‑dic‑2026), en este orden:**
+> 0000. **Lo nuevo del autor (13‑dic, tarde): `docs/PEDIDO-DEL-AUTOR-13DIC.md`.** La bici de mundo abierto (como en GTA San Andreas y otros juegos de bici), el manejo y las carreras (Need for Speed, la Fórmula 1, NASCAR) para Run City y luego Turno Cero, las cámaras de las ediciones (EnCicla 3D cenital y ajustable; El Metro 3D cenital siempre; sus modos sobre el valle) y el mapa minimalista. Trae el reparto entre Claude A y Claude B, la investigación con sus fuentes y los prompts. Solo se toman mecánicas: ningún nombre, arte, música ni nivel de esos juegos en lo que ve el jugador. Se suma al de abajo; primero se termina lo que venía.
 > 000. **MANDA SOBRE TODO: `docs/PEDIDO-DEL-AUTOR-12DIC.md`** (el autor, 12‑dic). **Claude A es el Claude central desde el 12‑dic y lleva el proyecto;** Claude B lo ayuda (§ 4). Trae:
 >     - las respuestas del autor a D‑12, M‑21, M‑22 y Pages;
 >     - el plan por bloques. **Solo trabajan Claude A y Claude B** (el autor, 12‑dic: «nada de Codex, ChatGPT, Gemini o Antigravity»):
