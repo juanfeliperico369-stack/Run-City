@@ -24,7 +24,7 @@ El autor, el 13‑dic, sobre el mosaico de lo lejano frente al GPS de EnCicla: �
     | Orbe | 0,04 MB |
     | Guatapé | 0,05 MB |
 
-  - **En el valle, además, 91 teselas de 5 m** donde hay ciudad (`mapa-detalle/`, 1,55 MB). Así, de cerca, las manzanas quedan nítidas; en EnCicla quedan borrosas.
+  - **En el valle, además, 91 teselas de 5 m** donde hay ciudad (`mapa-detalle/`, 1,44 MB), lisas: el ladrillo de la ciudad sin el color de cada edificio. Así, de cerca, las manzanas quedan nítidas y limpias; en EnCicla quedan borrosas.
   - **Guatapé:** el embalse sigue fuera del recuadro del juego (lo que está a la altura de su lámina en el SRTM).
   - **Orbe:** ya no lleva los rectángulos de ladrillo de los barrios sin casas.
 - **El mapa grande** (`juego/src/gps.js`, `estilos.css` y `hud.js`) es como el de EnCicla:
@@ -41,13 +41,9 @@ El autor, el 13‑dic, sobre el mosaico de lo lejano frente al GPS de EnCicla: �
   - lo que llega en tanda se pinta una sola vez, en el siguiente cuadro.
 - **El radar** toma los mismos colores: la noche del mapa, la ruta rosada y la flecha blanca de borde azul.
 - **El armado** (`herramientas/construir-orbe.mjs`) copia la base de cada mundo y las teselas, cada una con su tope (`baseMapa`). Las del valle van bajo demanda en la PWA, como todo `mundo/valle/`.
-- **El pedido del 13‑dic, escrito:** `docs/PEDIDO-DEL-AUTOR-13DIC.md` trae las palabras del autor y la investigación:
-  - la bici de GTA San Andreas y de otros juegos de bici;
-  - las carreras de Need For Speed, la Fórmula 1 y NASCAR;
-  - las cámaras de EnCicla 3D y El Metro 3D;
-  - el reparto con Claude B y los prompts.
-  
-  `CLAUDE.md` lo pone de primero.
+- **El pedido del 13‑dic:** Claude B lo escribió en `docs/PEDIDO-DEL-AUTOR-13DIC.md` (#177), con la investigación y un reparto. **Lo confirmo** (§ 3 del pedido):
+  - míos: N1, este mapa (hecho), y N4, el manejo y las carreras, en el motor para que Turno Cero lo herede;
+  - de Claude B: N3, las cámaras y los modos de EnCicla 3D y El Metro 3D, y N2, la bici como en GTA San Andreas.
 
 **Qué se probó:**
 - `mapa-navegador`: el valle con el radar y el mapa grande con las ciclorrutas de cerca y de lejos, los íconos y Orbe.
@@ -55,8 +51,9 @@ El autor, el 13‑dic, sobre el mosaico de lo lejano frente al GPS de EnCicla: �
 - También `gps-ii-navegador`, `ruta1` e `interfaz-nueva` (botones de 44 px, nada recortado y sin nombres de IA ni marcas).
 - `contraste-y-formas` y `mapa-a3`.
 - `node --check` y `comentarios-tragados`.
+- `construir-orbe` arma con la base y las teselas, cada una dentro de su tope.
 
-**Qué falta:** las cámaras de EnCicla 3D y El Metro 3D (§ 3 del pedido), A1 (el relleno) y el manejo de carreras (§ 5). La bici y los modos son de Claude B (§ 4).
+**Qué falta (mío):** N4, el manejo y las carreras (§ 4.2 del pedido), A1 (el relleno) y A5 a A9. Las cámaras, los modos y la bici son de Claude B.
 - **Firma:** — Claude A
 ## 13-dic-2026 · B5 para las ediciones · Claude B: la multitud con huesos y la gente quieta
 Para llevar el B5 a EnCicla 3D y El Metro 3D sin tocar lo que hace su gente (la de su simulación, con sus semáforos):
