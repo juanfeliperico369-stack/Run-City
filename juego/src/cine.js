@@ -61,8 +61,8 @@ function rutaSegura(m,a,b){
 }
 const tintes=['#ffffff','#e6d8c6','#bcccdc','#e8c9ad','#c5d9c4','#d9bac8'];
 export class Cine{
- constructor({render,escena,mundo,calidad='media',semilla=17,activo=true,gente=false,personalidades=null}){
-  Object.assign(this,{render,escena,mundo,calidad,activo,gente,P:personalidades});
+ constructor({render,escena,mundo,calidad='media',semilla=17,activo=true,gente=false,personalidades=null,peatones=true}){
+  Object.assign(this,{render,escena,mundo,calidad,activo,gente,P:personalidades,peatones});   /* peatones:false (B5, 13‑dic): la gente la lleva personas.js; aquí quedan los perros y las motas */
   this.exposicionOriginal=render.toneMappingExposure;this.tonoOriginal=render.toneMapping;
   this.exposicion=1;this.cuenta={peatones:0,perros:0,reacciones:0,particulas:0};this.t=0;this.reloj=0;this.agentes=[];
   let s=semilla>>>0||1;this.azar=()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return(s>>>0)/4294967296;};
@@ -129,12 +129,12 @@ export class Cine{
   a.meta=null;return false;
  }
  _poblar(p,noche,lluvia){
-  const max=this.maxHuman+this.maxDog;
+  const max=(this.peatones?this.maxHuman:0)+this.maxDog;
   // Descartar sólo fuera de 115 m (más lejos que el área de aparición).
   this.agentes=this.agentes.filter(a=>Math.hypot(a.x-p.x,a.z-p.z)<115&&seguro(this.mundo,a.x,a.z));
   for(let i=0;i<50&&this.agentes.length<max;i++){
     const dog=this.agentes.filter(a=>a.dog).length<this.maxDog&&this.azar()<.23;
-    if(!dog&&this.agentes.filter(a=>!a.dog).length>=this.maxHuman)continue;
+    if(!dog&&(!this.peatones||this.agentes.filter(a=>!a.dog).length>=this.maxHuman))continue;
     const an=this.azar()*Math.PI*2,r=34+this.azar()*24,x=p.x+Math.cos(an)*r,z=p.z+Math.sin(an)*r;
     if(!seguro(this.mundo,x,z)||this.agentes.some(a=>Math.hypot(a.x-x,a.z-z)<1.4))continue;
     this.agentes.push({x,z,dog,ang:an,t:1+this.azar()*3,meta:null,fase:this.azar()*6,huida:false,accion:'observa',y:null,persona:!dog&&this.P?this._quienSale():null});   /* 1‑dic: cada peatón con su personalidad, según su rutina y la hora */
