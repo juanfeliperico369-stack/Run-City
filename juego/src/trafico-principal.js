@@ -83,7 +83,7 @@ export function referenciaCruce(n,tramos){
 export const ejeCruce=(mundo,n,dx,dz)=>ejeDe(referenciaCruce(n,mundo?._tramosDeNodo?mundo._tramosDeNodo(n.id):[]),dx,dz);
 export class TraficoPrincipal{
  constructor({motor,escena,mundo,calidad='media',activo=true}){
-  this.api=motor;this.mundo=mundo;this.activo=!!(activo&&motor);this.red={nodos:new Map(),carriles:new Map()};this.tope=calidad==='baja'?8:16;/* 1‑dic: más carros en la calle (el autor: «las ciudades ... casi vacías») */this.actual={actores:[],cruces:0};this.visual={visibles:0,lotes:0};this.cuenta=0;this.bloqueos=0;this.cargados=-1;this.t=0;this.proximo=0;this.fin=new Map();
+  this.api=motor;this.mundo=mundo;this.activo=!!(activo&&motor);this.red={nodos:new Map(),carriles:new Map()};this.tope=calidad==='baja'?8:16;/* 1‑dic: más carros en la calle (el autor: «las ciudades ... casi vacías») */this.actual={actores:[],cruces:0};this.visual={visibles:0,lotes:0};this.cuenta=0;this.bloqueos=0;this.cargados=-1;this.t=0;this.proximo=0;this.fin=new Map();this.vivo=null;/* B6: el tráfico del resto de la ciudad (trafico-vivo.js), que se respeta con este */
   if(this.activo){this.sim=new motor.RedTrafico(this.red,{maxActores:this.tope,limite:7});this.capa=new motor.CapaTrafico({tope:this.tope,marco:new motor.MarcoTerritorial({norteCorrecto:true})});escena.add(this.capa.raiz);}
  }
  cuerpo(p,radio=.45){return {x:p.x,y:p.y,z:p.z,radio,alto:radio>1?2.3:1.72};}
@@ -110,7 +110,7 @@ export class TraficoPrincipal{
    // Una vía larga también permite un recorrido real, aunque sus cruces
    // vecinos no tengan carriles aptos para el tráfico.
    if(metros<90)continue;
-   if(this.actual.actores.some(a=>Math.hypot(a.x-v.q.x,a.z-v.q.z)<12)||Math.hypot(p.x-v.q.x,p.z-v.q.z)<radio+4)continue;
+   if(this.actual.actores.some(a=>Math.hypot(a.x-v.q.x,a.z-v.q.z)<12)||this.vivo?.ocupado(v.q.x,v.q.z,12)||Math.hypot(p.x-v.q.x,p.z-v.q.z)<radio+4)continue;
    try{this.sim.agregar({id:'orbe-carro-'+(this.cuenta+1),ruta,s:v.s});this.cuenta++;this.actual=this.sim.estado();return;}catch(e){if(!(e instanceof RangeError))throw e;}
   }
  }
@@ -137,7 +137,8 @@ export class TraficoPrincipal{
   if(depurar)this._depurarRed();
   if(this.t>=this.proximo){this.proximo=this.t+(this.actual.actores.length<this.tope/2?.45:1.1);if(this.actual.actores.length<this.tope)this._alta(p,radio);}
   // cada carro pide paso con la fase del eje de su carril: la avenida y la calle que la cruza se turnan (13‑dic)
-  this.actual=this.api.pasoProtegidoJugador(this.sim,dt,this.cuerpo(p,radio),{verde:(id,a,c)=>{const n=this.red.nodos.get(id);if(n?.cruce!=='semaforo')return true;return faseEje(this.t,n.posicion,ejeCruce(this.mundo,n,c.dx,c.dz))!=='rojo';},libre:(id,a,c)=>this._cede(id,a,c)});
+  // B6 (13‑dic): no entra a un cruce donde va un vehículo del tráfico vivo, y no se mete en ninguno de ellos (autorizarPaso)
+  this.actual=this.api.pasoProtegidoJugador(this.sim,dt,this.cuerpo(p,radio),{verde:(id,a,c)=>{const n=this.red.nodos.get(id);if(n?.cruce!=='semaforo')return true;return faseEje(this.t,n.posicion,ejeCruce(this.mundo,n,c.dx,c.dz))!=='rojo';},libre:(id,a,c)=>this._cede(id,a,c)&&!this.vivo?.ocupaCruce(id),autorizarPaso:(a,b,c)=>!this.vivo?.obstaculo(a,b,c)});
  }
  /* ceder el paso (13‑dic, el orden del tráfico): en un cruce sin semáforo de tres vías o más, quien llega por la calle (el eje 1)
   * espera mientras un carro de la avenida (el eje 0, la vía más ancha) viene a menos de CEDE_M metros del cruce, andando o ya en
@@ -146,6 +147,7 @@ export class TraficoPrincipal{
  _cede(id,a,c){
   const n=this.red.nodos.get(id);
   if(!n||n.cruce==='semaforo'||!c||(this.mundo._tramosDeNodo?.(id)||[]).filter(t=>t.red==='vial').length<3||ejeCruce(this.mundo,n,c.dx,c.dz)!==1)return true;
+  if(this.vivo?.vieneEje0(id))return false;   // B6: también cede a los del tráfico vivo que vienen por la avenida
   for(const b of this.actual.actores){
    if(b.id===a.id||b.terminado)continue;
    const cb=this.red.carriles.get(b.carril);

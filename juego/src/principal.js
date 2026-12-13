@@ -44,6 +44,7 @@ import { SalaEncicla, PuestoMetro, OficioEncicla, OFICIOS_PANEL, ROMPECABEZAS } 
 import { PUESTO } from './modos/puesto-control.js';
 import { SALA, hhmm } from './modos/sala-control.js';
 import { TraficoPrincipal, usarCicloCruce } from './trafico-principal.js';
+import { TraficoVivo } from './trafico-vivo.js';
 import { UtileriaMundo } from './utileria.js';
 import { informePrueba, posicionEnIndice } from './diagnostico.js';
 import { Vegetacion } from './vegetacion.js';
@@ -235,7 +236,11 @@ async function iniciar() {
   /* bajarse del vehículo y volver a subirse (pedido del autor del 30‑nov): el vehículo dejado queda en el mundo y en el guardado */
   const aparcar = new Aparcar({ escena, mundo, jugador, guardado, mundoId: mundoId || 'orbe', boton: $('b-bajarse') });
   const trafico=new TraficoPrincipal({motor:motor.Trafico,escena,mundo,calidad,activo:!!mundoId&&new URLSearchParams(location.search).get('trafico')!=='0'});
-  jugador.bloqueaMovimiento=(a,b,r)=>trafico.bloquea(a,b,r)||personas.bloquea(a,b,r);   /* B5: el vidrio del paradero y las bancas no se atraviesan */
+  /* B6 (13‑dic): el tráfico del resto de la ciudad, por todas las vías (carros, taxis y motos, con las horas pico), que se respeta
+     con el de arriba en los cruces. Se apaga con ?vivo=0 */
+  const vivo=new TraficoVivo({motor:motor.Trafico,escena,mundo,calidad,principal:trafico,personas,activo:trafico.activo&&new URLSearchParams(location.search).get('vivo')!=='0'});trafico.vivo=vivo;
+  if(enValle&&vivo.activo)json('../contenido/metro/rutas-buses.json').then(d=>vivo.ponerRutas(d?.rutas)).catch(()=>{});   /* B6.2: los buses por sus rutas (el #157) */
+  jugador.bloqueaMovimiento=(a,b,r)=>trafico.bloquea(a,b,r)||vivo.bloquea(a,b,r)||personas.bloquea(a,b,r);   /* B5: el vidrio del paradero y las bancas no se atraviesan */
   const semaforos = new LucesSemaforo(escena, mundo);   /* las luces de las esquinas, con la fase de los carros y su forma (A‑4 de la F7) */
   const terreno = { getHeight: (x, z) => mundo.superficie(x, -z, 999, true, false).h, getNormal: (x, z) => { const e = 1.5, hx = terreno.getHeight(x + e, z) - terreno.getHeight(x - e, z), hz = terreno.getHeight(x, z + e) - terreno.getHeight(x, z - e); return new THREE.Vector3(-hx, 2 * e, -hz).normalize(); } };
   const colisiones = [];
@@ -1195,9 +1200,10 @@ async function iniciar() {
       /* el marco de la palanca se fija mientras se empuja (si no, al ir hacia la cámara se gira en círculos con ella) */
       const mag = Math.hypot(ctrl.mx, ctrl.my), dir = Math.atan2(ctrl.mx, ctrl.my);
       if (mag < 0.12 || refYaw === null || Math.abs(Math.atan2(Math.sin(dir - refDir), Math.cos(dir - refDir))) > 0.7) { refYaw = bolsillo ? 0 : camara.yaw; refDir = dir; }
-      if(carrera.activa){const anterior={...jugador.e};carrera.paso(dt,ctrl);if(carrera.activa&&trafico.bloquea(anterior,jugador.e,jugador.radio))carrera.choqueTrafico();}   /* B2: un carro del valle solo tumba en el cruce y con el rojo pasado */
+      if(carrera.activa){const anterior={...jugador.e};carrera.paso(dt,ctrl);if(carrera.activa&&(trafico.bloquea(anterior,jugador.e,jugador.radio)||vivo.bloquea(anterior,jugador.e,jugador.radio)))carrera.choqueTrafico();}   /* B2: un carro del valle solo tumba en el cruce y con el rojo pasado */
       else jugador.paso(dt, ctrl, refYaw);
       trafico.paso(dt,jugador.e,jugador.radio);
+      vivo.paso(dt,jugador.e,jugador.radio,ambiente.hora);
       utileria.paso(dt, jugador);
       if (s5) camara.paso(dt, jugador.e);
       guardado.distancia_m += jugador.e.velocidad * dt;
@@ -1279,6 +1285,7 @@ async function iniciar() {
       jugador.oscuro = !!ambiente.noche;
       jugador.lluvia = ambiente.clima === 'llovizna' || ambiente.clima === 'neblina';
       trafico.dibujar(p,ambiente.noche);
+      vivo.dibujar(p,ambiente.noche,camara3);
       utileria.dibujar();
       semaforos.actualizar(Math.min(dtReal, 0.1), trafico.activo ? trafico.t : null, p);
       if(!pausado){
@@ -1341,7 +1348,7 @@ async function iniciar() {
       listo: true, mundo: mundoId || 'orbe', build, calidad, guardadoOK, pausa: pausado, portada: enPortada, menosMovimiento, vueloFijo: !!jugador.vueloFijo, sosteniendo: !!jugador.sosteniendo, sinPrisa: factorPlazo() > 1, factorPlazo: factorPlazo(), leerEnVoz: lecturaActiva(), vozDisponible: vozDisponible(), combustible: jugador.combustible === undefined ? null : +jugador.combustible.toFixed(2), x: jugador.e.x, z: jugador.e.z, y: jugador.e.y, rumbo: jugador.e.rumbo, velocidad: jugador.e.velocidad, enSuelo: jugador.e.enSuelo,
       vehiculo: jugador.id, nadando: !!jugador.nadando, lancha: !!jugador.lancha, acuatico: jugador.lancha ? jugador.tipoAcuatico : null, flotaAcuatica: jugador.tipoAcuatico, seguridad: [...(guardado.seguridad || [])], parapente: !!jugador.parapente, avioneta: !!jugador.avioneta, caida: +(jugador.e.caida || 0).toFixed(2), vueltasVia: jugador.vueltasVia || 0, muroSuelo: (jugador.e.muroSuelo || 0) > 0, aparcado: aparcar.estado(), paginas: guardado.paginas, hojas: guardado.hojas, creditos: guardado.creditos, perdidas: guardado.perdidas.length, pistas: guardado.pistas.length, pasos: bucle.pasos, fps, camara: { yaw: camara.yaw, zoom: camara.zoom, x: camara3.position.x, y: camara3.position.y, z: camara3.position.z, fov: camara3.fov },
       barrio: mundo.barrioEn(jugador.e.x, jugador.e.z)?.id || null, barrioNombre: mundo.barrioEn(jugador.e.x, jugador.e.z)?.nombre || null, sectores: [...mundo.sectores.keys()], lejos: lejos ? lejos.estado() : null, triangulos: render.info.render.triangles, dibujos: render.info.render.calls, acabado: acabado.activo ? acabado.paso || 'completo' : 'directo',
-      trenes: trenes.estado(), cabinas: cabinas.estado(), paseo: paseo.estado(), arcade: arcade ? arcade.estado() : null, sala: sala ? sala.estado() : null, puesto: puesto ? puesto.estado() : null, oficios: Object.keys(oficios).length ? Object.fromEntries(Object.entries(oficios).map(([k, o]) => [k, o.estado()])) : null, encargos: encargosVivos.estado(), guatape: postalesGuatape ? postalesGuatape.estado(jugador.e) : null, companero: companero.estado(), agendaMentores: agendaMentores ? agendaMentores.estado(ambiente.hora) : null, habilidades: [...jugador.habilidades], edicion: edicion ? edicion.estado() : null, memoria: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, carrera: carrera.estado(), mision: prologoJ.estado(), tema: tema.aplicados, motor: motor.origen, manejo: guardado.ajustes.manejo || 'libre', auto: entrada.auto, mando: entrada.mandoConectado, postal, filtroPostal, racha: racha.estado(), perspectiva: s5 ? camara.perspectivaActual : null, distanciaCamara: s5 ? (camara.estado().distancia || null) : null, fallos: bucle.fallos || 0, ultimoFallo: bucle.ultimoFallo ? String(bucle.ultimoFallo) : null, sonido: sonido.estado, cicloviaCerca: !!mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5), ambiente: ambiente.estado(), trafico:trafico.estado(),semaforos:semaforos.estado(), utileria: utileria.estado(), vida: vida.estado(), vegetacion: vegetacion.estado(), fachadas: [...mundo.sectores.values()].filter(g => (g.userData.fachadas || []).some(m => m.visible)).length, estrellas: guardado.estrellas, logros: guardado.logros.length, vestuario: { ...guardado.cos }, bolsillo, gps: gps.estado(), cine: cine.estado(), calle: calleViva.estado(), personas: personas.estado(), resolucion: resolucion.estado(), pixeles: render.getPixelRatio()
+      trenes: trenes.estado(), cabinas: cabinas.estado(), paseo: paseo.estado(), arcade: arcade ? arcade.estado() : null, sala: sala ? sala.estado() : null, puesto: puesto ? puesto.estado() : null, oficios: Object.keys(oficios).length ? Object.fromEntries(Object.entries(oficios).map(([k, o]) => [k, o.estado()])) : null, encargos: encargosVivos.estado(), guatape: postalesGuatape ? postalesGuatape.estado(jugador.e) : null, companero: companero.estado(), agendaMentores: agendaMentores ? agendaMentores.estado(ambiente.hora) : null, habilidades: [...jugador.habilidades], edicion: edicion ? edicion.estado() : null, memoria: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, carrera: carrera.estado(), mision: prologoJ.estado(), tema: tema.aplicados, motor: motor.origen, manejo: guardado.ajustes.manejo || 'libre', auto: entrada.auto, mando: entrada.mandoConectado, postal, filtroPostal, racha: racha.estado(), perspectiva: s5 ? camara.perspectivaActual : null, distanciaCamara: s5 ? (camara.estado().distancia || null) : null, fallos: bucle.fallos || 0, ultimoFallo: bucle.ultimoFallo ? String(bucle.ultimoFallo) : null, sonido: sonido.estado, cicloviaCerca: !!mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5), ambiente: ambiente.estado(), trafico:trafico.estado(),vivo:vivo.estado(),semaforos:semaforos.estado(), utileria: utileria.estado(), vida: vida.estado(), vegetacion: vegetacion.estado(), fachadas: [...mundo.sectores.values()].filter(g => (g.userData.fachadas || []).some(m => m.visible)).length, estrellas: guardado.estrellas, logros: guardado.logros.length, vestuario: { ...guardado.cos }, bolsillo, gps: gps.estado(), cine: cine.estado(), calle: calleViva.estado(), personas: personas.estado(), resolucion: resolucion.estado(), pixeles: render.getPixelRatio()
     }),
     paginaMasCercana: () => coleccionables.masCercana(jugador.e),
     ...(new URLSearchParams(location.search).has('depurar') ? { _escena: escena, _mundo: mundo, _jugador: jugador, _render: render, _camara3: camara3, _utileria: utileria, _interiores: interiores, _gps: gps, _lejos: lejos, _calle: calleViva, _personas: personas } : {}),
