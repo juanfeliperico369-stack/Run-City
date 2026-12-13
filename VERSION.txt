@@ -1,4 +1,4 @@
-Run City 0.36.0 (De esquina a esquina)
-Run-City=6a547db
+Run City 0.37.0 (Mapa en mano)
+Run-City=3eab48d
 motorcity=7907149
-armado=88df3a48ed88190419f6
+armado=8bd688935e8bfc714422

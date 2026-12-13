@@ -4,7 +4,7 @@
    encontrar las páginas perdidas y las pistas del Señor Lugares, con el prólogo de la editora de EMSAY.
    window.RUN_CITY expone el estado para las pruebas honestas (que esperan por estado, no por tiempo). */
 import { THREE, cargarMotor } from './motor.js';
-import { GPS } from './gps.js';
+import { GPS, claseIcono } from './gps.js';
 import { Cine } from './cine.js';
 import { ResolucionDinamica } from './resolucion-dinamica.js';
 import { Acabado } from './acabado.js';
@@ -454,6 +454,18 @@ async function iniciar() {
   hud.vigilarLetrero(gps.label);   /* el letrero del GPS baja si la tarjeta de la misión lo alcanza (hud.js) */
   /* el radar (1‑dic) dibuja las calles de los sectores que el mundo ya tiene cargados cerca del repartidor */
   gps.fuenteRadar = p => { const out = gps._radarTramos || (gps._radarTramos = []); out.length = 0; for (const s of mundo.datos.values()) { const T = s.tamano_m || 250, o = s.origen; if (!o || p[0] < o[0] - 200 || p[0] > o[0] + T + 200 || p[1] < o[1] - 200 || p[1] > o[1] + T + 200) continue; const v = s._vial || (s._vial = (s.tramos || []).filter(t => t.red === 'vial')); for (let k = 0; k < v.length; k++) out.push(v[k]); } return out; };
+  /* (12‑dic, A3) y lo de debajo y encima de las calles: los verdes, el agua, las ciclorrutas y los lugares con ícono (cada sector lo
+     arma una vez) */
+  const fondoDe = s => s._fondo || (s._fondo = {
+    verde: (s.hitos || []).filter(h => (h.tipo === 'parque' || h.tipo === 'verde') && h.poligono?.length > 2).map(h => h.poligono),
+    agua: (s.agua || []).map(a => a.tipo === 'laguna' && a.poligono ? { poligono: a.poligono } : a.puntos ? { puntos: a.puntos.map(q => [q[0], q[1]]), ancho: a.ancho_m || Math.max(...a.puntos.map(q => q[3] || 0)) || 8 } : null).filter(Boolean),
+    ciclo: (s.tramos || []).filter(t => t.red === 'ciclovia' && t.puntos?.length > 1),
+    lugares: (s.hitos || []).map(h => ({ nombre: h.nombre, p: h.posicion, clase: h.nombre && h.posicion ? claseIcono(h.tipo) : null })).filter(l => l.clase) });
+  gps.fondoRadar = p => { const F = gps._radarFondo || (gps._radarFondo = { verde: [], agua: [], ciclo: [], lugares: [] }); for (const k in F) F[k].length = 0;
+    for (const s of mundo.datos.values()) { const T = s.tamano_m || 250, o = s.origen; if (!o || p[0] < o[0] - 200 || p[0] > o[0] + T + 200 || p[1] < o[1] - 200 || p[1] > o[1] + T + 200) continue; const f = fondoDe(s); for (const k in F) for (const x of f[k]) F[k].push(x); }
+    return F; };
+  /* las piezas del valle con ícono (las estaciones de Las Bicis, los miradores, los skateparks, los campus y el estadio) */
+  gps.piezasMapa = (piezasActivas?.piezas || []).map(q => ({ nombre: q.nombre, p: q.centro, clase: claseIcono(q.modelo) })).filter(l => l.clase && l.p);
   /* EnCicla · los modos arcade (6‑dic, noche): Préstamo, Bajada de Las Palmas y Apoyo (modos/encicla-arcade.js). Guían con el GPS */
   const arcade = enValle && edicion?.cfg.id === 'encicla' ? new EnCiclaArcade({ escena, mundo, gps, hud, sonido, vida, guardado, alGuardar: () => G.guardar(guardado), jugador, piezas: piezasValle?.piezas || [], cargarJson: json, guion: edicion.lineas }) : null;
   /* EnCicla · la Sala de Control (7‑dic, el «Monitoreo» del original): un día de servicio en un panel sobre el valle (modos/oficios.js) */
@@ -715,8 +727,9 @@ async function iniciar() {
      cercana del punto marcado, y el vuelo al otro mundo sale del mismo mapa, sin pasar por la terminal ni terminar el prólogo.
      Es del jugador: las pruebas se mueven con los controles */
   /* lo que el juego ya cargó, para que el mapa abra al instante: calles, edificios, parques y agua */
-  gps.capasCargadas = () => { const c = { vias: [], edificios: [], parques: [], agua: [] };
-    for (const s of mundo.datos.values()) { for (const t of s.tramos) if (t.red === 'vial') c.vias.push(t); for (const o of s.objetos) c.edificios.push(o.huella);
+  gps.capasCargadas = () => { const c = { vias: [], edificios: [], parques: [], agua: [], ciclo: [], lugares: [], verdes: [] };
+    for (const s of mundo.datos.values()) { for (const t of s.tramos) if (t.red === 'vial') c.vias.push(t); else if (t.red === 'ciclovia' && t.puntos?.length > 1) c.ciclo.push(t.puntos); for (const o of s.objetos) c.edificios.push(o.huella);
+      for (const l of fondoDe(s).lugares) c.lugares.push(l); for (const v of fondoDe(s).verde) c.verdes.push(v);
       for (const h of s.hitos) if (h.tipo === 'parque' && h.poligono) c.parques.push(h.poligono);
       for (const a of s.agua) { if (a.tipo === 'laguna' && a.poligono) c.agua.push({ poligono: a.poligono }); else if (a.puntos) c.agua.push({ puntos: a.puntos.map(p => [p[0], p[1]]), ancho: a.ancho_m || Math.max(...a.puntos.map(p => p[3] || 0)) || 8 }); } }
     return c; };
@@ -1083,7 +1096,7 @@ async function iniciar() {
     else if (mundoId) hud.avisar('Orbe · descubre Brisamar, sus playas y las carreteras de la isla');
   };
   $('p-jugar').onclick = jugar;
-  $('p-carrera').onclick=()=>{jugar();agendaMentores?.cancelar(false);const c=mundo.ciclovíaCerca(jugador.e.x,jugador.e.z,4.5);if(!c||!carrera.entrar(c))hud.avisar('Acércate a una ciclovía coral para correr. No necesitas cambiar de mundo.');};
+  $('p-carrera').onclick=()=>{jugar();agendaMentores?.cancelar(false);const c=mundo.ciclovíaCerca(jugador.e.x,jugador.e.z,4.5);if(!c||!carrera.entrar(c))hud.avisar('Acércate a una ciclorruta verde para correr. No necesitas cambiar de mundo.');};
   $('p-garaje').onclick = () => abrirGaraje(() => pintarPortada());
   $('p-racha').onclick = () => { jugar(); agendaMentores?.cancelar(false); racha.iniciar(); };
   $('p-bolsillo').onclick = () => { jugar(); agendaMentores?.cancelar(false); racha.iniciar(); entrarBolsillo(); };
@@ -1309,7 +1322,7 @@ async function iniciar() {
       trenes: trenes.estado(), cabinas: cabinas.estado(), paseo: paseo.estado(), arcade: arcade ? arcade.estado() : null, sala: sala ? sala.estado() : null, puesto: puesto ? puesto.estado() : null, oficios: Object.keys(oficios).length ? Object.fromEntries(Object.entries(oficios).map(([k, o]) => [k, o.estado()])) : null, encargos: encargosVivos.estado(), guatape: postalesGuatape ? postalesGuatape.estado(jugador.e) : null, companero: companero.estado(), agendaMentores: agendaMentores ? agendaMentores.estado(ambiente.hora) : null, habilidades: [...jugador.habilidades], edicion: edicion ? edicion.estado() : null, memoria: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, carrera: carrera.estado(), mision: prologoJ.estado(), tema: tema.aplicados, motor: motor.origen, manejo: guardado.ajustes.manejo || 'libre', auto: entrada.auto, mando: entrada.mandoConectado, postal, filtroPostal, racha: racha.estado(), perspectiva: s5 ? camara.perspectivaActual : null, distanciaCamara: s5 ? (camara.estado().distancia || null) : null, fallos: bucle.fallos || 0, ultimoFallo: bucle.ultimoFallo ? String(bucle.ultimoFallo) : null, sonido: sonido.estado, cicloviaCerca: !!mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5), ambiente: ambiente.estado(), trafico:trafico.estado(),semaforos:semaforos.estado(), utileria: utileria.estado(), vida: vida.estado(), vegetacion: vegetacion.estado(), fachadas: [...mundo.sectores.values()].filter(g => (g.userData.fachadas || []).some(m => m.visible)).length, estrellas: guardado.estrellas, logros: guardado.logros.length, vestuario: { ...guardado.cos }, bolsillo, gps: gps.estado(), cine: cine.estado(), resolucion: resolucion.estado(), pixeles: render.getPixelRatio()
     }),
     paginaMasCercana: () => coleccionables.masCercana(jugador.e),
-    ...(new URLSearchParams(location.search).has('depurar') ? { _escena: escena, _mundo: mundo, _jugador: jugador, _render: render, _camara3: camara3, _utileria: utileria, _interiores: interiores } : {}),
+    ...(new URLSearchParams(location.search).has('depurar') ? { _escena: escena, _mundo: mundo, _jugador: jugador, _render: render, _camara3: camara3, _utileria: utileria, _interiores: interiores, _gps: gps } : {}),
     /* la ruta por las calles hasta [x, z] (A* sobre la red vial cargada): la sigue el bot de las pruebas, con teclas */
     ruta: (x, z) => mundo.rutaVial([jugador.e.x, jugador.e.z], [x, z]),
     /* la ruta que muestra el GPS (la del motor: llega a la vía más cercana al destino y no cruza manzanas), con el destino al
