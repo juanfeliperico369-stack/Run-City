@@ -15,6 +15,7 @@
       - ejeDe y referenciaCruce: el eje 0 es el de la vía más ancha, y una vía es del eje 0 si va a menos de 45° de él;
       - la luz de la carrera (faseRS de comun/sin-fin/fuente-valle.js) del eje 1 cae en el verde, el ámbar o el rojo de Run
         Scooter cuando el eje 1 está en verde, ámbar o rojo.
+      - ceder el paso: en un cruce sin semáforo, quien llega por la calle espera al carro de la avenida que viene cerca.
    3. mundo/valle/ciudad/semaforos.json:
       - está al día con los sectores (herramientas/semaforos-valle.mjs --comprobar) y no está vacío;
       - cada sector está en el índice y cada nodo existe en su sector, sin repetirse.
@@ -27,7 +28,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { CICLOS_CRUCE, usarCicloCruce, cicloCruceActual, faseCruce, faseEje, verdeEje1, ejeDe, referenciaCruce, TODO_ROJO } from '../src/trafico-principal.js';
+import { CICLOS_CRUCE, usarCicloCruce, cicloCruceActual, faseCruce, faseEje, verdeEje1, ejeDe, referenciaCruce, TODO_ROJO, CEDE_M, TraficoPrincipal } from '../src/trafico-principal.js';
 import { faseRS } from '../../comun/sin-fin/fuente-valle.js';
 import { RS } from '../../comun/sin-fin/corredor.js';
 import { MundoOrbe } from '../src/mundo.js';
@@ -107,6 +108,18 @@ const vias = [via('a', 10, 7), via('b', 100, 12), via('c', 190, 7), via('d', 280
 assert.ok(Math.abs(referenciaCruce(nodo, vias) - rad(100)) < 1e-9, 'el eje 0 es el de la vía más ancha (con el mismo ancho, la de id menor)');
 assert.deepEqual([10, 100, 190, 280].map(g => ejeDe(referenciaCruce(nodo, vias), ...haciaGrados(g))), [1, 0, 1, 0], 'las dos vías anchas son del eje 0 y las angostas del 1');
 assert.ok(Math.abs(referenciaCruce(nodo, [via('z', 0, 30)]) - rad(100)) < 1e-9, 'el eje del cruce se guarda: no cambia cuando llega otra vía');
+/* ceder el paso en un cruce sin semáforo: la calle (eje 1) espera al carro de la avenida que viene a menos de CEDE_M metros */
+{
+  const n = { id: 'ny', posicion: [0, 0], cruce: 'cebra' }, ancha = (id, desde, dx, dz) => ({ id, red: 'vial', desde, hasta: 'ny', calzada_m: 12, puntos: [[-dx * 60, -dz * 60], [0, 0]] }), angosta = (id, desde, dx, dz) => ({ ...ancha(id, desde, dx, dz), calzada_m: 6 });
+  const tramos = [ancha('av-s', 's', 0, 1), ancha('av-n', 'n', 0, -1), angosta('ca-o', 'o', 1, 0), angosta('ca-e', 'e', -1, 0)];
+  const carril = (id, dx, dz) => ({ id, hasta: 'ny', dx, dz, largo: 60 }), carriles = new Map([['av', carril('av', 0, 1)], ['ca', carril('ca', 1, 0)]]);
+  const T = (actores, cruce = 'cebra') => Object.assign(Object.create(TraficoPrincipal.prototype), { red: { nodos: new Map([['ny', { ...n, cruce }]]), carriles }, mundo: { _tramosDeNodo: () => tramos }, actual: { actores } });
+  const calle = { id: 'c1', carril: 'ca', s: 55 }, avenida = s => ({ id: 'a1', carril: 'av', s, velocidad: 7 });
+  assert.equal(T([calle, avenida(60 - CEDE_M + 10)])._cede('ny', calle, carriles.get('ca')), false, 'la calle cede: viene un carro por la avenida a 20 m');
+  assert.equal(T([calle, avenida(60 - CEDE_M - 10)])._cede('ny', calle, carriles.get('ca')), true, 'el de la avenida está lejos: la calle pasa');
+  assert.equal(T([calle, avenida(50)])._cede('ny', avenida(50), carriles.get('av')), true, 'la avenida no cede');
+  assert.equal(T([calle, avenida(50)], 'semaforo')._cede('ny', calle, carriles.get('ca')), true, 'en el semáforo manda la luz');
+}
 
 /* 3. la lista del valle */
 const comp = spawnSync(process.execPath, [path.join(raiz, 'herramientas/semaforos-valle.mjs'), '--comprobar'], { encoding: 'utf8' });
