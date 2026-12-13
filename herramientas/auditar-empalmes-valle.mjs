@@ -69,9 +69,12 @@ export function comprobarZona(r){
 // Regresiones de los tres sectores centrales, no autorización de parches.
 // (8‑dic) con la rasante y el corte y relleno bajo las vías del § 3.1: Berrío pasó de 1 empalme bajo el relieve a 0, y el Alto de
 // Las Palmas de 2 a 1 (el que queda, n35lsl4w3s, de −0,6 m y el 98 % enterrado a −0,32 m y el 46 %). Se cuida lo mejorado.
+// (13‑dic) la 0.38 «Calles a ras» corta el relieve bajo cada vía y cada cruce (herramientas/aplanar-valle.mjs): n35lsl4w3s queda
+// 0,59 m por encima, y las tres zonas quedan sin ningún empalme bajo el relieve. El contraejemplo ya no sale de los datos: se arma
+// con un lomo de 1 m bajo ese mismo empalme (comprobarLomo), y el detector tiene que verlo enterrado.
 const zonas=[
   {id:'parada_berrio',centro:'V57_103',nodos:16,empalmes:5,candidatos:5,bloqueados:0},
-  {id:'alto_palmas',centro:'V71_61',nodos:10,empalmes:4,candidatos:3,bloqueados:1},
+  {id:'alto_palmas',centro:'V71_61',nodos:10,empalmes:4,candidatos:4,bloqueados:0},
   {id:'aeropuerto_rionegro',centro:'V120_68',nodos:2,empalmes:1,candidatos:1,bloqueados:0}
 ];
 export function comprobarTresZonas(resultados){
@@ -86,21 +89,41 @@ export function comprobarTresZonas(resultados){
   }
   const berrio=resultados.find(x=>x.centro==='V57_103').rows.find(x=>x.id==='n2jwqnicbc');
   const palmas=resultados.find(x=>x.centro==='V71_61').rows.find(x=>x.id==='n35lsl4w3s');
-  if(berrio?.estado!=='candidato_pendiente'||!(berrio.min>=0)||palmas?.estado!=='bajo_relieve'||!(palmas.min<0&&palmas.min>-.6&&palmas.fraccion>.3))throw Error('Contraejemplos de relieve');
+  if(berrio?.estado!=='candidato_pendiente'||!(berrio.min>=0)||palmas?.estado!=='candidato_pendiente'||!(palmas.min>=0))throw Error('Contraejemplos de relieve');
   return true;
+}
+/* (13‑dic) El contraejemplo de relieve, armado: una copia del halo con el relieve 1 m más alto a 15 m o menos del nodo. Cada vértice
+   se sube por su posición, así queda igual en los sectores que lo comparten. */
+export function conLomo(ss,nodoId,alto=1,radio=15){
+  let p=null;
+  for(const s of ss)for(const n of s.nodos)if(n.id===nodoId)p=n.posicion;
+  if(!p)throw Error('Nodo ausente: '+nodoId);
+  return ss.map(s=>{
+    const r=s.relieve,paso=s.tamano_m/(r.nx-1),h=r.alturas_m.slice();
+    for(let j=0;j<r.nz;j++)for(let i=0;i<r.nx;i++)if(Math.hypot(s.origen[0]+i*paso-p[0],s.origen[1]+j*paso-p[1])<=radio)h[j*r.nx+i]+=alto;
+    return {...s,relieve:{...r,alturas_m:h}};
+  });
+}
+export function comprobarLomo(ss){
+  const antes=auditarZona(ss,'V71_61').rows.find(x=>x.id==='n35lsl4w3s');
+  const r=auditarZona(conLomo(ss,'n35lsl4w3s'),'V71_61');comprobarZona(r);
+  const x=r.rows.find(x=>x.id==='n35lsl4w3s');
+  if(antes?.estado!=='candidato_pendiente'||x?.estado!=='bajo_relieve'||!(x.min<0&&x.fraccion>.3)||(r.motivos.bajo_relieve||0)<1)throw Error('Contraejemplo de relieve: el detector no ve el lomo');
+  return x;
 }
 function ejecutar(){
   const args=process.argv.slice(2),test=args.length===1&&args[0]==='--pruebas',todas=args.length===1&&args[0]==='--zonas';
   if(args.length>1)throw Error('Uso: [V57_103 | --zonas | --pruebas]');
   const base=fileURLToPath(new URL('../mundo/valle/ciudad/',import.meta.url));
+  const leer=centro=>idsHalo(centro).map(id=>decodificar(JSON.parse(fs.readFileSync(path.join(base,id+'.json'),'utf8'))));
   const cargar=centro=>{
-    const ss=idsHalo(centro).map(id=>decodificar(JSON.parse(fs.readFileSync(path.join(base,id+'.json'),'utf8'))));
-    const r=auditarZona(ss,centro);comprobarZona(r);return r;
+    const r=auditarZona(leer(centro),centro);comprobarZona(r);return r;
   };
   if(test||todas){
     const resultados=zonas.map(z=>cargar(z.centro));
     if(test){
       comprobarTresZonas(resultados);
+      comprobarLomo(leer('V71_61'));
       let veto=false;try{auditarZona([{id:'V57_103'}],'V57_103');}catch(e){veto=e.message==='Halo incompleto o duplicado';}
       if(!veto)throw Error('Falta veto de halo incompleto');
       console.log('✓ Auditoría de empalmes: tres zonas, 27 sectores cargados y contraejemplos de relieve');

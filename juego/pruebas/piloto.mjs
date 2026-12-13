@@ -28,13 +28,14 @@ function velocidadDeCurva(ruta, i, e, alcance) {
 export async function conducir(p, cerrarPaneles, destino, radio, polilinea = null, limite = 240000, { alPaso = null } = {}) {
   const estado = () => p.evaluate(() => window.RUN_CITY.estado());
   const t0 = Date.now(), paso0 = (await estado()).pasos, abajo = new Set(), dif = (a, c) => Math.atan2(Math.sin(a - c), Math.cos(a - c));
-  let ruta = polilinea, i = 0, seg = 1, recorrido = 0, antes = null, vmax = 0, volver = 0, pasoAntes = null, vuelta = 0, pendAdelante = 0;
+  let ruta = polilinea, i = 0, seg = 1, recorrido = 0, antes = null, vmax = 0, volver = 0, pasoAntes = null, vuelta = 0, pendAdelante = 0, llegada = null;
   const marcas = [], alturas = [], pedidas = { veces: 0, vacias: 0, ms: 0, peor_ms: 0 };
   const apretar = async teclas => { for (const k of [...abajo]) if (!teclas.includes(k)) { await p.keyboard.up(k); abajo.delete(k); } for (const k of teclas) if (!abajo.has(k)) { await p.keyboard.down(k); abajo.add(k); } };
   const llego = e => Math.hypot(e.x - destino[0], e.z - destino[1]) < radio;
   while (Date.now() - t0 < limite * 3) {
     const e = await estado(); if (antes) recorrido += Math.hypot(e.x - antes.x, e.z - antes.z); alPaso?.(e, antes); antes = e; vmax = Math.max(vmax, e.velocidad);
-    if (llego(e) || (e.pasos - paso0) / 60 > limite / 1000) break;
+    if (llego(e)) { llegada = e; break; }
+    if ((e.pasos - paso0) / 60 > limite / 1000) break;
     if (e.pausa) { await apretar([]); await cerrarPaneles(); continue; }
     if (!ruta) {
       /* (13‑dic) cuántas veces se pidió la ruta, cuántas salió vacía y cuánto tardó: si no llega, el mensaje lo dice (en la parte 3 de
@@ -100,7 +101,11 @@ export async function conducir(p, cerrarPaneles, destino, radio, polilinea = nul
     await p.waitForTimeout(90);
   }
   await apretar([]);
-  const fin = await estado();
+  /* (13‑dic) la llegada es la que vio el piloto. Antes se volvía a leer el estado después de soltar las teclas, y en «Avanza solo» la
+     bici sigue rodando: en la parte 3 de valle.mjs la bici pasaba rozando el radio de 22 m de San Antonio, el piloto la veía
+     adentro y paraba, y al volver a leer ya iba a 22,3 m. La prueba fallaba sin haber pedido la ruta («juego_s» 0, «punto» 0/0),
+     con la estación ya en pantalla. Lo que sigue en cada prueba (frenar, esperar la estación) comprueba lo demás */
+  const fin = llegada || await estado();
   /* si no llega, el mensaje dice cómo quedó (5‑dic: el recorrido largo se trabó dos veces en una carretera abierta; con esto se
      ve si estaba quieto, en pausa, caído o con el tráfico bloqueado) */
   assert.ok(llego(fin), 'el piloto no llegó: ' + JSON.stringify({ x: Math.round(fin.x), z: Math.round(fin.z), destino, juego_s: Math.round((fin.pasos - paso0) / 60), punto: i + '/' + (ruta ? ruta.length : 0), vel: +(+fin.velocidad || 0).toFixed(1), vmax, pausa: fin.pausa, caida: fin.caida, vehiculo: fin.vehiculo, trafico: fin.trafico || null, ruta_pedida: pedidas, pared_s: Math.round((Date.now() - t0) / 1000) }));

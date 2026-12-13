@@ -2,6 +2,92 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 13-dic-2026 · Run City 0.38.0 «Calles a ras» · Claude A (el central): A1 del pedido del 12‑dic, las calles aplanadas
+**Qué cambió:**
+- **Las calles a ras** (A1). El autor: «falta aplanar las calles». El pedido: «la calzada va plana de lado a lado; su rasante, suave, sin lomos ni hundimientos; el cruce, a una sola altura, y el relieve se corta o se rellena debajo». También: «se hace en el craqueo y no a mano».
+  - **El problema:** el relieve del valle es una malla de 10 m, y las vías van por su rasante suave.
+    - Donde el relieve se asomaba sobre la cinta de una vía, el juego la subía hasta 1,5 m, en rampa (`MundoOrbe._aNivel`). En un cruce subía el cruce entero (`_alzaNodo`). Así quedaba el lomo.
+    - Medido el 12‑dic: el juego subía 53 616 de las 63 773 vías y ciclovías a nivel, y 27 035 de los 50 361 cruces.
+    - Subían más de 0,3 m el 5 % del largo de las vías (183 km) y el 10 % del de las ciclorrutas (11,6 km). Había 2 258 lomos de más de 1 m.
+  - **El arreglo va en la tubería, no a mano** (`herramientas/aplanar-valle.mjs`, nueva). Corta el relieve donde se asoma, con las mismas muestras con que el juego decide subir una vía:
+    - cada vía y cada ciclorruta a nivel, cada 4 m y donde cruza la malla: en el eje, a medio borde y en el borde con sus andenes;
+    - y, entre una muestra y la siguiente, la huella entera de la cinta: donde una línea de la malla cruza su borde y los vértices de la malla que caen debajo. El relieve es plano en cada triángulo y la cinta es plana de lado a lado, así que ahí es donde el relieve queda más alto bajo la calzada;
+    - cada cruce, en su disco entero de 4 m.
+
+    Cada vértice baja lo justo, y lo que se cortó de más vuelve a subir, sin pasar de la altura de antes. La casa junto a un corte queda en su sitio, sobre su zócalo de concreto hasta el suelo nuevo.
+  - **Lo que quedó:**
+    - bajaron 332 220 vértices del relieve, en 4 650 sectores: la mediana, 0,10 m; el 99 %, menos de 1,65 m; el que más, 14,12 m;
+    - 7 838 construcciones junto a un corte quedan sobre su zócalo (el más alto mide 8,40 m);
+    - **ninguna vía, ciclorruta ni cruce sube ya:** la calzada va donde dice su rasante, plana de lado a lado, y el cruce va a una sola altura.
+  - **Lo que queda por debajo de la vía** lo cierran los muros de contención del juego (`juego/src/bordes.js`), como en las laderas de Medellín.
+    - Los muros pasan de 1 271 a 1 569 km, y las barandas de 92 a 145 km.
+    - Las vías que quedan más de 1 m por encima del relieve pasan de 1 277 a 11 215: el corte baja también el relieve de al lado, hasta el vértice siguiente de la malla, a 10 m.
+    - Rellenar ese lado con tierra, sin tapar casas, agua ni otras vías, va después (Qué falta).
+  - **En la tubería, la herramienta va al final:** después de `craquear.py`, `canchas.py`, `verde.py`, `destinos.py`, `al_plano.py` y `ciclorrutas.py`. Detrás van las cinco herramientas que toman alturas del relieve: `hitos-valle.mjs`, `cables-valle.mjs`, `bajada-palmas.mjs`, `rutas-buses.mjs` y, al último, `escanear-valle.mjs`. Sale igual cada vez: sobre un valle ya a ras no cambia nada.
+  - **Los hitos del valle, al día** (`contenido/run-city/hitos-valle.json`): seis de las 44 piezas se acomodan al suelo nuevo. El Mirador de Caldas se corre 2 m y gira, el skatepark de Castilla se corre 2 m, y los demás cambian su base o su zócalo en menos de 0,6 m.
+  - **Lo que se saca del relieve, rehecho con sus herramientas.** Solo cambian alturas; los recorridos quedan iguales:
+    - los apoyos de los cables (`mundo/valle/ciudad/cables.json`): 26 cifras, hasta 1,1 m. Un apoyo de la línea J quedaba 33 cm sobre el suelo nuevo, y `pruebas/cables-valle.mjs` lo encontró;
+    - la bajada de Las Palmas de EnCicla (`contenido/encicla/bajada-palmas.json`): hasta 3,3 m;
+    - las rutas de los buses (`contenido/metro/rutas-buses.json`): hasta 7 m, donde el corte fue más hondo.
+  - **El escaneo de física y topografía, al día** (`mundo/valle/fidelidad/escaneo-fisica-topografia.json`).
+- **`densa`** de `juego/src/mundo.js` se exporta para la herramienta. Lo que hace no cambia.
+- **La auditoría de empalmes, al día** (`herramientas/auditar-empalmes-valle.mjs`). El último empalme bajo el relieve del Alto de Las Palmas (`n35lsl4w3s`) estaba 0,33 m enterrado en el 46 % de su área, y ahora queda 0,59 m por encima.
+  - Las tres zonas que cuida quedan sin ningún empalme bajo el relieve, y en todas sube el margen.
+  - Ese empalme era el contraejemplo de la prueba, lo malo que el detector tenía que encontrar. Ahora se arma: una copia del Alto de Las Palmas con el relieve 1 m más alto alrededor de ese empalme. El detector lo ve 0,41 m enterrado en el 62 %.
+  - Así la prueba no se afloja: sigue exigiendo que se vea lo enterrado.
+- **El piloto de las pruebas usa la llegada que vio** (`juego/pruebas/piloto.mjs`). La parte 3 de `juego/pruebas/valle.mjs` (M‑08) fallaba a ratos, también en la 0.37 de `main`:
+  - el piloto llegaba a San Antonio rozando el radio de 22 m, se veía adentro y paraba;
+  - al volver a leer el estado después de soltar las teclas, la bici seguía rodando en «Avanza solo» y ya iba a 22,3 m;
+  - la prueba fallaba sin haber pedido la ruta, con la estación ya en pantalla.
+
+  Tres corridas completas a la vez (dos de la 0.38 y una de la 0.37) fallaron igual; la parte 3 sola pasaba. Lo que sigue en cada prueba (frenar y esperar la estación) comprueba lo demás.
+- **EnCicla 3D y El Metro 3D** reciben las calles a ras cuando toman este valle. Su GPS y sus interfaces no cambian.
+- **La 0.38.0 trae también el B2 de Claude B** (su #169, su entrada va abajo): la carrera de la ciclovía es el sin fin de Run Scooter, en el módulo común `comun/sin-fin`, el mismo de la Carrera 3D de EnCicla 3D.
+  - Lo revisé y lo uní dentro de esta versión. Así sale un solo APK con las dos cosas, y EnCicla 3D se fija una sola vez a un commit de `main` que trae las calles a ras y el sin fin.
+  - Su CI quedó en verde en las 20 pruebas. La del emulador de Android 7 falló una vez al poner el modo avión, antes de abrir el juego, y pasó al relanzarla.
+
+**Qué se probó:**
+- **`juego/pruebas/calles-planas.mjs`** (nueva, en la CI):
+  - en el valle entero, con `_aNivel` y `_alzaNodo` del juego, no sube ninguna de las 63 773 vías ni de los 50 361 cruces;
+  - la herramienta, en nueve sectores del Centro copiados aparte:
+    - la comprobación encuentra un lomo de 2 m puesto sobre la Carrera 52;
+    - la herramienta lo corta (los cuatro vértices bajan 1,86 m en promedio) sin tocar del archivo nada más que el relieve y algún zócalo, y sin subir ningún vértice;
+    - otra corrida no cambia nada.
+  - **La prueba encontró un error de la primera versión de la herramienta.** Un vértice del borde está en dos o cuatro sectores, y contaba lo que bajó una vez por sector; al devolver lo cortado de más podía quedar más alto que antes. Se arregló y el valle se aplanó otra vez desde los datos de la 0.37.0. Con el error, el que más bajaba bajaba 28,43 m; ahora, 14,12 m.
+- **`juego/pruebas/ciclorrutas-continuas.mjs`**, al día. Mide cada metro del eje y de los dos bordes de las cintas, en un sector de cada siete con sus vecinos.
+  - Antes de aplanar, el relieve tapaba el 22,4 % de ese largo con las cintas rectas, y el 1,96 % con las que subía el juego (lo peor, 4,86 m).
+  - **Con la primera herramienta, que solo miraba los puntos del juego,** la prueba encontró que entre un punto y el siguiente el relieve todavía se asomaba en el borde del 0,13 % de las vías, hasta 0,64 m. Por eso la herramienta mira ahora la huella entera.
+  - **Ahora:** de 540 km de vías, 19 de ciclorrutas y 7 de peatonales, ni un metro tapado, y ninguna cinta sube. La prueba lo exige así: antes pedía que las cintas rectas quedaran tapadas más del 10 %, para mostrar que hacía falta subirlas, y eso ya no es cierto.
+- **`mundo/tuberia/valle/validar.py`** sobre el valle aplanado: en verde: 5 780 sectores, 11 141 costuras iguales y 564 706 edificios fuera de las calzadas y del río y apoyados en el suelo.
+- **`al_plano.py --comprobar`:** ninguna construcción fuera de su manzana oficial o sobre una vía, y ninguna flotando.
+- **`herramientas/escanear-valle.mjs`:**
+  - vía enterrada: de 385 a 0;
+  - picos u hoyos cerca de las vías: de 402 a 450, y acantilados cerca de las vías: de 387 a 401. Son los bordes de los cortes más hondos;
+  - costuras, escalones en los nodos y bordes con caída sin baranda: 0, como antes;
+  - las 36 pendientes imposibles siguen igual: son de los datos.
+- **Las capturas de antes y después**, a 412 × 860:
+  - en la Carrera 52 con Calle 77 (la captura del autor), la ciclorruta verde sigue de corrido y no se asoma ningún montículo de relieve sobre la calzada;
+  - en la Variante de Las Palmas, ya no hay pasto encima de la vía;
+  - en la Calle 48, la vía de abajo, con su ciclorruta, ya no queda enterrada, y la de arriba va sobre su muro;
+  - en El Picacho, nada cambia a la vista;
+  - en las cuatro, ningún error en la consola.
+- **Las del navegador en el valle:**
+  - `juego/pruebas/valle.mjs` entera (Las Palmas, M‑07 y M‑08), con el piloto arreglado, dos veces a la vez: en verde las dos (714 s y 709 s);
+  - `viajes`, `ruta1` y `cable` (el paseo en cable, con sus apoyos sobre el suelo nuevo): en verde, en 31, 41 y 39 s.
+- **Las de siempre:**
+  - `node juego/pruebas/todo.mjs --sin-navegador`: 122 pruebas en verde, en 57 s. Antes de rehacer los datos, `encicla-arcade.mjs` encontró que la bajada de Las Palmas no estaba al día;
+  - `node pruebas/todo.mjs`: en verde, en 6 min 36 s, con el validador del valle entero, el sin fin de Claude B (16 949 comprobaciones) y la comprobación de todo lo que se saca del relieve. Encontró el apoyo de la línea J que ya no tocaba el suelo (`pruebas/cables-valle.mjs`) y el empalme del Alto de Las Palmas que ya no está enterrado (la auditoría de empalmes);
+  - `node pruebas/comentarios-tragados.mjs`: ningún comentario se traga código.
+
+**Qué falta:**
+- **A1:**
+  - rellenar con tierra debajo de la vía donde quede por encima del relieve, sin tapar casas, agua ni otras vías;
+  - las glorietas con su anillo y su isla.
+- **A2:** la Red Ciclista de la Alcaldía como tercera fuente, y la ciclorruta como carril de la calzada donde va por la vía.
+- **A4 a A9**, en el orden del pedido.
+
+- **Firma:** — Claude A
+
 ## 13-dic-2026 · B2 «El sin fin común» · Claude B: la carrera de Run City es el sin fin de Run Scooter, y la de EnCicla 3D también
 **Qué cambió:**
 - **El módulo común `comun/sin-fin/`.** Es el B2 del pedido del 12‑dic. El autor: «El de EnCicla no es como el de Run Scooter, y debe serlo. Lo mismo el de Run City: «no se compara en jugabilidad ni calidad a su original»». Tiene cuatro piezas:

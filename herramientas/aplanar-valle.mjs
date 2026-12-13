@@ -29,8 +29,10 @@
    del archivo, y al final lo comprueba con las funciones del juego: con el relieve nuevo, _aNivel no sube ninguna vía y _alzaNodo no
    sube ningún cruce.
    En la tubería del valle va al final: después de craquear.py, canchas.py, verde.py, destinos.py, al_plano.py y ciclorrutas.py, y
-   antes de hitos-valle.mjs (las piezas se apoyan en el relieve) y escanear-valle.mjs. Sale igual cada vez: sobre un valle ya a ras
-   no cambia nada. Si se craquea otra vez o se corre un paso que mueva el relieve o las vías, se corre otra vez.
+   antes de lo que toma alturas del relieve: hitos-valle.mjs (las piezas se apoyan en él), cables-valle.mjs (el suelo de cada
+   apoyo), bajada-palmas.mjs y rutas-buses.mjs (la altura de cada punto), y al último escanear-valle.mjs. Sale igual cada vez:
+   sobre un valle ya a ras no cambia nada. Si se craquea otra vez o se corre un paso que mueva el relieve o las vías, se corre otra
+   vez, y después esos cinco.
    Uso: node herramientas/aplanar-valle.mjs [--dir mundo/valle/ciudad] [--salida otra-carpeta] [--comprobar]
         --comprobar: no escribe; falla si alguna vía o algún cruce todavía sube (la CI, con juego/pruebas/calles-planas.mjs). */
 import fs from 'node:fs';
