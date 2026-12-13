@@ -1,4 +1,4 @@
 Run City 0.39.0 (El valle entero)
-Run-City=1842e32
+Run-City=ddd5c06
 motorcity=7907149
-armado=e2ff7e0573f1ed2f9f51
+armado=bcad299e2a3e32a50e8d
