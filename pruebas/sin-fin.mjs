@@ -23,7 +23,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import * as THREE from '../comun/three.js';
 import { RS, RutaReal, Corredor, jugo, SEPARACION_CRUCES } from '../comun/sin-fin/corredor.js';
-import { EscenaSinFin, PosturaJugador, CamaraSinFin, ADELANTE } from '../comun/sin-fin/escena.js';
+import { EscenaSinFin, PosturaJugador, CamaraSinFin, ATRAS, ADELANTE } from '../comun/sin-fin/escena.js';
 
 const RAIZ = fileURLToPath(new URL('..', import.meta.url));
 const HP = Math.PI / 2;
@@ -108,7 +108,7 @@ const escena = new THREE.Scene(), vista = new EscenaSinFin({ escena }), postura 
 vista.precargar();
 const eventos = new Map();
 const mat = new THREE.Matrix4(), pos = new THREE.Vector3();
-let cuadros = 0, instancias = 0;
+let cuadros = 0, instancias = 0, pistaMin = Infinity;
 /* un cuadro: el jugo de cada evento y la escena entera, revisada */
 function cuadro(co, t, dt) {
   const g = co.g;
@@ -118,6 +118,16 @@ function cuadro(co, t, dt) {
     vista.alEvento(e, j, g); postura.alEvento(j); camara.alEvento(j);
   }
   vista.dibujar(co, t, dt);
+  /* la ciclovía de los 4 carriles (Pista): 6,4 m de ancho, centrada en la ruta, 0,135 m sobre ella y hasta adelante */
+  {
+    const pg = vista.pista.malla.geometry, pa = pg.attributes.position.array, nV = pg.drawRange.count;
+    assert.ok(vista.pista.malla.visible && nV % 6 === 0 && pa.subarray(0, nV * 3).every(Number.isFinite), 'la ciclovía se dibuja, finita (' + nV + ' vértices)');
+    const q = co.ruta.en(Math.max(0, Math.floor((g.p.s - ATRAS) / 2) * 2));
+    assert.ok(Math.abs(Math.hypot(pa[15] - pa[0], pa[17] - pa[2]) - 6.4) < 1e-3, 'la ciclovía mide 6,4 m');
+    assert.ok(Math.hypot((pa[0] + pa[15]) / 2 - q.x, (pa[2] + pa[17]) / 2 + q.z) < 1e-3 && Math.abs(pa[1] - q.h - 0.135) < 1e-4, 'la ciclovía va centrada sobre la ruta');
+    const u = (nV - 6) * 3, fin = co.ruta.en(g.p.s + ADELANTE - 4);   /* la última pieza: una franja del último corte */
+    pistaMin = Math.min(pistaMin, Math.hypot(pa[u + 3] - fin.x, pa[u + 5] + fin.z) < 8 || co.ruta.L < g.p.s + ADELANTE ? nV : 0);
+  }
   const yo = co.ruta.aMundo(g.p.s, g.p.x, g.p.y);
   for (const L of vista.lotes.values()) {
     if (!L) continue;
@@ -200,8 +210,9 @@ function jugar(co, seg, alCuadro = null) {
   const modelos = [...vista.lotes.entries()].filter(([, L]) => L).map(([k]) => k);
   ok(modelos.length >= 40, 'armó ' + modelos.length + ' modelos');
   ok(instancias > 20000, 'dibujó ' + instancias + ' piezas en ' + cuadros + ' cuadros');
-  vista.ocultar(); ok([...vista.lotes.values()].every(L => !L || (!L.malla.visible && L.malla.count === 0)), 'al salir no queda nada');
-  console.log('✓ 5 · el jugo de ' + vistos.length + ' clases de eventos (' + vistos.join(', ') + ') y la escena: ' + cuadros + ' cuadros, ' + instancias + ' piezas, ' + modelos.length + ' modelos');
+  ok(pistaMin > 0, 'la ciclovía de los 4 carriles llegó siempre hasta ' + (ADELANTE - 4) + ' m adelante (al menos ' + (pistaMin / 6) + ' piezas)');
+  vista.ocultar(); ok([...vista.lotes.values()].every(L => !L || (!L.malla.visible && L.malla.count === 0)) && !vista.pista.malla.visible, 'al salir no queda nada');
+  console.log('✓ 5 · el jugo de ' + vistos.length + ' clases de eventos (' + vistos.join(', ') + ') y la escena: ' + cuadros + ' cuadros, ' + instancias + ' piezas, ' + modelos.length + ' modelos y la ciclovía de 4 carriles');
 }
 /* ---------- 6. la fuente del valle (comun/sin-fin/fuente-valle.js, la de Run City y EnCicla 3D) sobre una ciudad de prueba ---------- */
 {

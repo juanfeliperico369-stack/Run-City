@@ -9,7 +9,8 @@
    - los cruces con semáforo que no son del valle, con sus carros;
    - las esquinas de verdad, con los postes y las flechas por los carriles que doblan;
    - las bifurcaciones, los parques y el pórtico de cada edición;
-   - las chispas, el polvo y las rayas de velocidad.
+   - las chispas, el polvo y las rayas de velocidad;
+   - la ciclovía de 4 carriles del original (Pista), del verde de las ciclorrutas, con sus líneas.
    Cada modelo es una InstancedMesh: una llamada por modelo, sin importar cuántos haya. Un punto de la lógica (s, x, y) va al
    valle con ruta.aMundo y mira hacia donde avanza la ruta: el giro es −rumbo, porque los modelos miran a −Z.
    Nada se pinta en el suelo (pedido del 25‑nov): las flechas, las grietas y las sombras tienen grosor.
@@ -154,6 +155,53 @@ class Lote {
   }
 }
 
+/* ---------- la ciclovía de la carrera: la de road() en models.js de Run Scooter, sobre la ruta de verdad ----------
+   Los 4 carriles del original miden 6,4 m, y la ciclorruta del valle lo que mide en la ciudad (casi siempre de 2,5 a 3 m). Sin
+   esto, los carriles de las orillas caían en el andén o en la calle y no se leían como carriles. Mientras dura la carrera se
+   pone la ciclovía del original. La calzada va del verde de las ciclorrutas (#2e9d55, el de EnCicla y el del valle), con un
+   tramo de 4 m un poco más oscuro que el otro, como el original, para sentir la velocidad. Lleva las discontinuas entre
+   carriles, la doble del centro y las de los bordes: son parte de la vía, como las del valle (pedido del 25‑nov). Un corte cada
+   2 m de ruta; las discontinuas, 2 m pintados cada 4, quietas sobre la ruta */
+const PASO = 2, CORTES = Math.ceil((ATRAS + ADELANTE) / PASO) + 2, VERDE = '#2e9d55';
+/* [x0, x1, altura sobre la ruta, color (null: la calzada), discontinua] */
+const FRANJAS = [[-3.2, 3.2, 0.135, null, false], [-3.12, -3.02, 0.14, '#f4f6f0', false], [3.02, 3.12, 0.14, '#f4f6f0', false],
+  [-0.135, -0.065, 0.14, '#e8e4c4', false], [0.065, 0.135, 0.14, '#e8e4c4', false], [-1.65, -1.55, 0.14, '#f4f6f0', true], [1.55, 1.65, 0.14, '#f4f6f0', true]];
+class Pista {
+  constructor(mat) {
+    const v = (CORTES - 1) * FRANJAS.length * 6, nor = new Float32Array(v * 3), g = new THREE.BufferGeometry();
+    for (let i = 1; i < nor.length; i += 3) nor[i] = 1;
+    this.pos = new Float32Array(v * 3); this.col = new Float32Array(v * 3);
+    g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3).setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+    g.setAttribute('color', new THREE.BufferAttribute(this.col, 3).setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute('emisivo', new THREE.BufferAttribute(new Float32Array(v), 1));
+    this.malla = new THREE.Mesh(g, mat); this.malla.name = 'sin-fin:ciclovia'; this.malla.frustumCulled = false; this.malla.visible = false; this.malla.receiveShadow = true;
+    this.tonos = [new THREE.Color(VERDE), new THREE.Color(VERDE).multiplyScalar(0.955)];
+    this.lineas = FRANJAS.map(f => f[3] && new THREE.Color(f[3]));
+    this.cortes = Array.from({ length: CORTES }, () => ({}));
+  }
+  /* la ciclovía de s0 a s1 (en metros de ruta) */
+  poner(ruta, s0, s1) {
+    const a = Math.max(0, Math.floor(s0 / PASO) * PASO), b = Math.min(ruta.L, s1), C = this.cortes, pos = this.pos, col = this.col;
+    let n = 0, k = 0, c = null, y = 0;
+    /* un vértice: la derecha de la ruta es (hz, −hx), como en RutaReal.aMundo; en Three.js, (x, h, −z) */
+    const v = (o, x) => { const i = k * 3; pos[i] = o.x + o.hz * x; pos[i + 1] = o.h + y; pos[i + 2] = o.hx * x - o.z; col[i] = c.r; col[i + 1] = c.g; col[i + 2] = c.b; k++; };
+    for (; n < CORTES && a + n * PASO <= b; n++) ruta.en(a + n * PASO, C[n]);
+    for (let i = 1; i < n; i++) {
+      const p = C[i - 1], q = C[i], j = Math.round(a / PASO) + i - 1, tono = this.tonos[Math.floor(j / 2) & 1];
+      for (let f = 0; f < FRANJAS.length; f++) {
+        const F = FRANJAS[f], x0 = F[0], x1 = F[1];
+        if (F[4] && (j & 1)) continue;
+        c = this.lineas[f] || tono; y = F[2];
+        v(p, x0); v(q, x0); v(q, x1); v(p, x0); v(q, x1); v(p, x1);
+      }
+    }
+    const g = this.malla.geometry; g.setDrawRange(0, k);
+    g.attributes.position.needsUpdate = true; g.attributes.color.needsUpdate = true;
+    this.malla.visible = k > 0;
+  }
+}
+
 /* ---------- la escena ---------- */
 export class EscenaSinFin {
   /* escena: la de Three.js del juego. calidad < 0,7 suelta la mitad de las chispas, como el original en celulares modestos */
@@ -161,6 +209,10 @@ export class EscenaSinFin {
     this.escena = escena; this.calidad = calidad; this.sombras = sombras; this.ruta = null;
     this.grupo = new THREE.Group(); this.grupo.name = 'sin-fin'; escena.add(this.grupo);
     this.mat = materialPlano({ emision }); this.lotes = new Map(); this.parts = []; this.proy = []; this.cars = [];
+    /* la ciclovía: el mismo material, con la misma emisión, y un poco adelante en la profundidad para ganarle a la vía del mundo */
+    this.matPista = materialPlano({ emision }); this.matPista.userData.uEmision = this.mat.userData.uEmision;
+    Object.assign(this.matPista, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+    this.pista = new Pista(this.matPista); this.grupo.add(this.pista.malla);
     this.gente = { foot: [], skate: [] }; this.usados = { foot: 0, skate: 0 }; this.polX = null;
     this._q = {}; this._p = new THREE.Vector3(); this._e = new THREE.Euler(0, 0, 0, 'YXZ'); this._qt = new THREE.Quaternion(); this._s = new THREE.Vector3();
     this._m = new THREE.Matrix4(); this._b = new THREE.Matrix4(); this._l = new THREE.Matrix4(); this._colores = new Map(); this._cp = new THREE.Color();
@@ -226,6 +278,7 @@ export class EscenaSinFin {
     const g = co.g; if (!g) return;
     const P = g.p, s0 = P.s - ATRAS, s1 = P.s + ADELANTE, ver = (s, hd = 0) => s + hd > s0 && s - hd < s1;
     this.ruta = co.ruta;
+    this.pista.poner(co.ruta, s0, s1);
     for (const L of this.lotes.values()) if (L) L.n = 0;
     this.usados.foot = this.usados.skate = 0;
     /* obstáculos */
@@ -358,12 +411,14 @@ export class EscenaSinFin {
   ocultar() {
     for (const L of this.lotes.values()) if (L) { L.n = 0; L.malla.count = 0; L.malla.visible = false; }
     for (const tipo of ['foot', 'skate']) for (const p of this.gente[tipo]) p.raiz.visible = false;
+    this.pista.malla.visible = false;
     this.parts.length = 0; this.proy.length = 0; this.polX = null;
   }
   destruir() {
     this.ocultar();
     for (const L of this.lotes.values()) if (L) { L.malla.geometry.dispose(); L.malla.dispose(); }
     this.lotes.clear(); this.escena.remove(this.grupo); this.mat.dispose();
+    this.pista.malla.geometry.dispose(); this.matPista.dispose();
   }
 }
 

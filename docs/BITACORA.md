@@ -2,6 +2,47 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 13-dic-2026 · B2 «El sin fin común» · Claude B: la carrera de Run City es el sin fin de Run Scooter, y la de EnCicla 3D también
+**Qué cambió:**
+- **El módulo común `comun/sin-fin/`.** Es el B2 del pedido del 12‑dic. El autor: «El de EnCicla no es como el de Run Scooter, y debe serlo. Lo mismo el de Run City: «no se compara en jugabilidad ni calidad a su original»». Tiene cuatro piezas:
+  - **`run-scooter.js`:** la lógica entera de Run Scooter (`RunRunZero/src/game.js`, con sus ayudas de `engine.js` y sus tablas de `data.js`). `herramientas/traer-run-scooter.mjs` la trae tal cual, con siete ganchos por reemplazo exacto y su huella (`--comprobar`, en la CI). No se edita a mano: se cambia en RunRunZero y se trae otra vez;
+  - **`corredor.js`:** `RutaReal` (la pista es una polilínea del mundo) y el `Corredor`. Trae las esquinas de verdad (el carril 1 dobla a la izquierda, el 4 a la derecha y el medio sigue), los cruces con semáforo de verdad a 300 m o más, el paso fijo de 1/120 s con la cola de órdenes y el «jugo» de cada evento;
+  - **`escena.js`:** cada obstáculo, página, poder, entrega, cruce y esquina con los modelos de Run City, en InstancedMesh. La gente de la ciclovía va con esqueleto. Dibuja también las chispas, la postura del jugador y la cámara de persecución del original;
+  - **la ciclovía de los 4 carriles** (`Pista`, en `escena.js`): la de `road()` en `models.js` de Run Scooter. Mide 6,4 m, con la calzada del verde de las ciclorrutas (#2e9d55), las discontinuas entre carriles, la doble del centro y las de los bordes. Se pone sobre la ruta solo durante la carrera. La ciclorruta del valle mide lo que mide en la ciudad (casi siempre de 2,5 a 3 m): sin esto, los carriles de las orillas caían en el andén o en la calle y no se leían como carriles;
+  - **`fuente-valle.js`:** la ruta por las calles del valle, la misma para Run City y para EnCicla 3D. Va tramo a tramo por la red de ciclorrutas, y por la calle donde la ciclorruta se acaba, con los semáforos del valle y la misma luz que ven los carros, en la escala de Run Scooter. Acepta qué nodos tienen semáforo (`semaforo`), porque EnCicla 3D convierte los del valle en cebras y los marca aparte.
+- **La carrera de Run City** (`juego/src/carrera.js`, reescrita sobre el módulo):
+  - la lógica entera de Run Scooter: los 4 carriles, saltar, agacharse, las rampas, el parkour, el impulso, las entregas a cada lado, la velocidad que sube y el jugo;
+  - la escena con sus 85 modelos, la postura del cuerpo y la cámara de persecución del original;
+  - un carro del valle solo tumba en un cruce de verdad y con el rojo pasado;
+  - las páginas de la carrera van a la billetera;
+  - el marcador de Run Scooter (`juego/estilos.css`): los puntos, el combo, la distancia y la edición, la energía, el letrero de la esquina, la luz, las alertas, el rival y los botones de entrega;
+  - los letreros de las esquinas van de pie en el borde de la vía: nada pintado en el suelo.
+- **`juego/src/principal.js`** (avisado en el buzón):
+  - la carrera recibe el lienzo y el tráfico;
+  - sus páginas van a la billetera al salir;
+  - el botón de correr es el impulso;
+  - el choque con un carro del valle pasa por `carrera.choqueTrafico()`;
+  - la cámara de la § 5 no se mueve durante la carrera.
+- **EnCicla 3D** (BicicletasUno, `src/3d/sinfin3d.js`): Run EnCicla 3D usa el mismo módulo. Se queda con lo de EnCicla que es mejor o que es suyo: las hojas y su puntaje, el timbre, sus botones, sus metas y su guardado. Va con el valle de la 0.37.0.
+- **El `main` de la 0.37.0** quedó unido a la rama, sin conflictos.
+
+**Qué se probó:**
+- **`node pruebas/sin-fin.mjs`** (nueva, en la CI), con 16 949 comprobaciones:
+  - las 35 partidas del bot del original dan lo mismo, cifra por cifra (`pruebas/datos/sin-fin-original.json`, de `traer-run-scooter.mjs --oro`), y los siete ganchos;
+  - `RutaReal`, y el `Corredor` en una rejilla de calles: dobla a la derecha en el carril 4, sigue derecho en el medio, la ruta no se acaba y los cruces quedan libres y separados;
+  - el jugo de 24 clases de eventos, y la escena: 9 000 cuadros con 85 modelos, sin errores. En cada cuadro, la ciclovía mide 6,4 m, va centrada sobre la ruta y llega hasta 186 m adelante;
+  - la fuente del valle: la misma luz que los carros en los tres ciclos. Recorre 2 928 m por la ciudad de prueba, con 11 esquinas, 4 vueltas y 9 semáforos.
+- **En el navegador:** NAVEGADOR_RC
+- **Con el `main` de la 0.37.0 unido:** `node pruebas/todo.mjs` RC_TODO, y además `node juego/pruebas/todo.mjs --sin-navegador`, `pruebas/sintaxis-juego.mjs` (178 módulos) y `comentarios-tragados`, en verde.
+- **En EnCicla 3D:** `node tests/encicla3d.mjs --solo-carreras` en verde. Run EnCicla 3D corre por la «Ciclorruta La 65» y el bot de Run Scooter esquiva con teclas reales.
+
+**Qué falta:**
+- **Cuando se una este PR,** mover la fijación de EnCicla 3D (`BicicletasUno/src/3d/run-city.json`) al commit de `main`.
+- **Marcar algo del sin fin en el radar,** con `iconoEn` de `gps.js` (la familia de íconos de la 0.37.0), si hace falta.
+- **El B3 al B8:** El Metro 3D, la vida del valle, la gente, el tráfico, los controles y más cosas por hacer.
+
+- **Firma:** — Claude B
+
 ## 12-dic-2026 · Run City 0.37.0 «Mapa en mano» · Claude A (el central): A3 del pedido del 12‑dic, y las cuñas de la D‑12
 **Qué cambió:**
 - **El mapa nuevo de Run City** (A3; el autor: «cambien el estilo del mapa de Orbe y del valle»). Es solo de Run City: EnCicla 3D y El Metro 3D conservan su GPS y sus interfaces (`juego/src/gps.js` y `principal.js` no van en su copia del valle).
