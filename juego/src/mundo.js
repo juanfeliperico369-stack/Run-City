@@ -1387,7 +1387,7 @@ export class MundoOrbe {
     /* 1. el relieve */
     {
       const r = s.relieve, paso = (s.tamano_m || this.idx?.tamano || 500) / Math.max(1, r.nx - 1), pos = new Float32Array(r.nx * r.nz * 3), col = new Float32Array(r.nx * r.nz * 3), idx = [];
-      const arena = rgb('#f0d9a0'), fondo = rgb('#c8b68a'), roca = rgb('#8a8f96'), nieve = rgb('#f4f7fa');
+      const arena = rgb('#f0d9a0'), fondo = rgb('#c8b68a'), roca = rgb('#8a8f96'), nieve = rgb('#f4f7fa'), monte = rgb('#4f6f42');
       const parquesS = this.denso ? (s.hitos || []).filter(h => h.tipo === 'parque' && h.poligono && !/luces/i.test(h.id)).map(h => h.poligono) : [];   /* el Parque de las Luces es plaza dura */
       for (let j = 0; j < r.nz; j++) for (let i = 0; i < r.nx; i++) {
         const k = j * r.nx + i, x = s.origen[0] + i * paso, zs = s.origen[1] + j * paso, h = r.alturas_m[k];
@@ -1396,8 +1396,12 @@ export class MundoOrbe {
         let c = this.denso && parquesS.some(pol => dentroXZ(x, zs, pol)) ? mezclar(rgb(zona.escenario[0]), [0.36, 0.55, 0.3], 0.35) : this._colorSuelo(zona, b);
         if (this.denso) { const v = verdeEn(s, x, zs); if (v) c = mezclar(rgb(zona.escenario[0]), v.V.suelo, 0.45); }   /* el verde del valle, con el tono de su clase */
         if (this.denso && this.enRecintoAeropuerto(x, zs)) c = mezclar(rgb(zona.escenario[0]), [0.42, 0.58, 0.32], 0.55);   /* el pasto del aeropuerto */
-        const hx = r.alturas_m[Math.min(k + 1, r.alturas_m.length - 1)] - h, hz = r.alturas_m[Math.min(k + r.nx, r.alturas_m.length - 1)] - h, pend = Math.hypot(hx, hz) / paso;
-        if (pend > 0.35) c = mezclar(c, roca, Math.min(1, (pend - 0.35) * 2));
+        /* la pendiente, con el vecino de adentro en los bordes (13‑dic): antes el del borde oriental era el primero de la fila siguiente
+           (al otro lado del sector) y el del norte, el último punto del sector, y cada borde de sector salía con una pendiente falsa: una
+           rejilla gris cada 250 m en los cerros, que se veía desde arriba y en las fotos de lo lejano. En el valle, la ladera empinada
+           con pasto es monte (verde oscuro, como las quebradas con su bosque); la de ciudad sigue gris, como el concreto */
+        const hx = r.alturas_m[i < r.nx - 1 ? k + 1 : k - 1] - h, hz = r.alturas_m[j < r.nz - 1 ? k + r.nx : k - r.nx] - h, pend = Math.hypot(hx, hz) / paso;
+        if (pend > 0.35) c = mezclar(c, this.denso && c[1] > c[0] + 0.03 && c[1] > c[2] + 0.03 ? monte : roca, Math.min(1, (pend - 0.35) * 2));
         if (zona.id === 'zona_14' && h > 55) c = mezclar(c, nieve, Math.min(1, (h - 55) / 15));
         if (h < 1.6) c = mezclar(c, arena, Math.min(1, (1.6 - h) / 1.2));
         if (h < 0) c = mezclar(arena, fondo, Math.min(1, -h / 4));

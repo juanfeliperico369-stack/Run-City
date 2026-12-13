@@ -14,12 +14,17 @@
    - Los datos: el formato `silueta` del motor (motor/src/render/silueta.js), con los bloques compactos y el `suelo`. El motor
      tiñe por altura sobre el mar; el valle está a 1.500 m o más, así que el color se pone aquí. */
 import { THREE } from './motor.js';
+import { NOCHE } from './mundo.js';
 
 const HUNDIR = 9;
 /* un poco de variación, siempre la misma (de 0 a 1), para que el tapete y los bloques no se vean de un solo color */
 const azar = (a, b) => { let h = Math.imul(a | 0, 73856093) ^ Math.imul(b | 0, 19349663); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
-const MONTE = [new THREE.Color('#6f8f4f'), new THREE.Color('#4f7440'), new THREE.Color('#3f6236'), new THREE.Color('#5d6650')];   // bajo, medio, alto y cumbre
-const SUELO = [null, new THREE.Color('#b0663f'), new THREE.Color('#c39878'), new THREE.Color('#d4cfc4'), new THREE.Color('#9aa0a2')];
+/* los colores como los da el juego (rgb de comun/modelos/malla.js): el hex tal cual, sin pasarlo a lineal. Con THREE.Color('#…') se
+   pasaba a lineal y el monte lejano salía más oscuro que el mismo pasto en las fotos de lo lejano: una franja oscura en la cresta,
+   encima de los cerros de las teselas (13‑dic). El monte es el pasto de las zonas del valle (contenido/run-city/zonas.json) */
+const crudo = hex => { const n = parseInt(hex.slice(1), 16); return new THREE.Color().setRGB((n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255); };
+const MONTE = ['#3a844b', '#327642', '#2c683a', '#58735a'].map(crudo);   // bajo, medio, alto y cumbre
+const SUELO = [null, ...['#b0663f', '#c39878', '#d4cfc4', '#9aa0a2'].map(crudo)];
 
 /** ¿Sirve el archivo? null si sirve, o el motivo. */
 export function motivoValleLejanoInvalido(s) {
@@ -46,7 +51,7 @@ export function geometriaValleLejano(s) {
     c.multiplyScalar(0.9 + 0.2 * azar(i, j)); col.push(c.r, c.g, c.b);
   }
   for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) { const a = j * nx + i, b = a + 1, e = a + nx, f = e + 1; idx.push(a, b, e, b, f, e); }
-  const colores = s.colores.map(x => new THREE.Color(x)), techo = new THREE.Color();
+  const colores = s.colores.map(crudo), techo = new THREE.Color();
   const v = (x, y, z, k) => { pos.push(x, y, z); col.push(k.r, k.g, k.b); return pos.length / 3 - 1; };
   for (let n = 0; n < s.bloques.length; n += 7) {
     const [x, z, an, la, alto, base, ci] = s.bloques.slice(n, n + 7), muro = (colores[ci] || colores[0]).clone().multiplyScalar(0.8 + 0.16 * azar(n, 7));
@@ -64,7 +69,10 @@ export function geometriaValleLejano(s) {
 export class ValleLejano {
   constructor({ escena, base = '../mundo/valle/ciudad/' }) {
     this.escena = escena; this.base = base; this.malla = null; this._cargando = null; this.visible = false; this.datos = null;
-    this.u = { uCentro: { value: new THREE.Vector2() }, uHueco: { value: 0 } };
+    this.u = {
+      uCentro: { value: new THREE.Vector2() }, uHueco: { value: 0 }, uMascara: { value: null }, uCelda: { value: 0 },
+      uMosaico: { value: null }, uMosaicoRect: { value: new THREE.Vector4(0, 0, 0, 0) }, uSueloN: { value: 0 }, uNoche: NOCHE.uNoche
+    };
   }
   /** Carga y arma la malla la primera vez (las demás, nada). Devuelve true si quedó lista. */
   async preparar() {
@@ -73,15 +81,48 @@ export class ValleLejano {
       try {
         const r = await fetch(this.base + 'silueta.json'); if (!r.ok) return false;
         const datos = await r.json(), g = geometriaValleLejano(datos), geo = new THREE.BufferGeometry(); this.datos = datos;
+        this.u.uSueloN.value = datos.nx * datos.nz;   // los primeros puntos son el relieve; los demás, los bloques
         geo.setAttribute('position', new THREE.Float32BufferAttribute(g.pos, 3));
         geo.setAttribute('color', new THREE.Float32BufferAttribute(g.col, 3));
         geo.setIndex(g.idx); geo.computeVertexNormals(); geo.computeBoundingSphere();
-        const mat = new THREE.MeshLambertMaterial({ vertexColors: true }); mat.defines = { RC_PLANO: '' };   /* siempre sin la curva del mundo (motor.js): solo se ve en las perspectivas */
-        /* el hueco: lo que queda a menos de uHueco m (en planta) de uCentro no se dibuja: ahí ya están los sectores */
+        /* (13‑dic) con la curva del mundo como lo demás (motor.js): desde los cerros se aplana con todo (lejos.js), y en los Miradores
+           la quita RC_PLANO. Antes iba siempre plano porque solo se veía en los Miradores */
+        const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+        /* el hueco: lo que queda a menos de uHueco m (en planta) de uCentro no se dibuja: ahí ya están los sectores. Y, con la máscara
+           de lo lejano (lejos.js), donde hay un sector armado (R) o una tesela (G): la ciudad cercana y la de 1 km mandan.
+           (13‑dic) El mosaico del valle (lejos.js lo trae: mundo/valle/lejos/mosaico.webp, las fotos de las teselas a 25 m por píxel)
+           va encima del relieve donde hay ciudad, en vez del tapete de ladrillo: de lejos se ven los mismos techos, calles y parques
+           que de cerca. Los bloques siguen con su color. De noche, las calles de la foto dan la luz de los postes, las manzanas un
+           brillo de casas y las paredes de los bloques el de sus ventanas (como las cajas de lejos.js, de lejos) */
         mat.onBeforeCompile = sh => {
           Object.assign(sh.uniforms, this.u);
-          sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vPlanta;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPlanta = (modelMatrix * vec4(transformed, 1.0)).xz;');
-          sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vPlanta; uniform vec2 uCentro; uniform float uHueco;').replace('void main() {', 'void main() {\n\tif (uHueco > 0.0 && distance(vPlanta, uCentro) < uHueco) discard;');
+          sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vPlanta; uniform int uSueloN; varying float vRcSuelo; varying float vRcMuro;').replace('#include <begin_vertex>', [
+            '#include <begin_vertex>',
+            'vPlanta = (modelMatrix * vec4(transformed, 1.0)).xz;',
+            'vRcSuelo = gl_VertexID < uSueloN ? 1.0 : 0.0; vRcMuro = (1.0 - vRcSuelo) * step(abs(normal.y), 0.5);'
+          ].join('\n'));
+          sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vPlanta; uniform vec2 uCentro; uniform float uHueco; uniform sampler2D uMascara; uniform float uCelda;\nuniform sampler2D uMosaico; uniform vec4 uMosaicoRect; uniform float uNoche; varying float vRcSuelo; varying float vRcMuro;').replace('void main() {', [
+            'void main() {',
+            '\tif (uHueco > 0.0 && distance(vPlanta, uCentro) < uHueco) discard;',
+            '\tif (uCelda > 0.0) { ivec2 c = ivec2(floor(vPlanta.x / uCelda), floor(-vPlanta.y / uCelda)); ivec2 t = textureSize(uMascara, 0);',
+            '\t\tif (c.x >= 0 && c.y >= 0 && c.x < t.x && c.y < t.y) { vec4 m = texelFetch(uMascara, c, 0); if (m.r + m.g > 0.5) discard; } }'
+          ].join('\n')).replace('#include <color_fragment>', [
+            '#include <color_fragment>',
+            /* la foto se lee siempre (fuera de un si: las derivadas del mipmap); su alfa dice dónde hay ciudad */
+            '\tvec2 rcQ = vec2(vPlanta.x - uMosaicoRect.x, uMosaicoRect.y + uMosaicoRect.w + vPlanta.y) / max(uMosaicoRect.zw, vec2(1.0));',
+            '\tvec4 rcM = texture(uMosaico, clamp(rcQ, 0.0, 1.0));',
+            '\tfloat rcA = rcM.a * vRcSuelo * step(0.5, uMosaicoRect.z) * step(0.0, rcQ.x) * step(rcQ.x, 1.0) * step(0.0, rcQ.y) * step(rcQ.y, 1.0);',
+            '\tdiffuseColor.rgb = mix(diffuseColor.rgb, rcM.rgb, rcA);'
+          ].join('\n')).replace('#include <emissivemap_fragment>', [
+            '#include <emissivemap_fragment>',
+            '\tif (uNoche > 0.01) {',
+            '\t\tvec3 t = diffuseColor.rgb;',
+            '\t\tfloat via = step(0.025, t.b - t.r) * step(t.g, t.b + 0.02) * step(t.b - t.r, 0.16) * step(dot(t, vec3(0.33)), 0.45);',
+            '\t\tfloat verde = step(t.r + 0.04, t.g) * step(t.b + 0.04, t.g);',
+            '\t\ttotalEmissiveRadiance += (vec3(1.0, 0.6, 0.24) * via * 0.85 + vec3(1.0, 0.8, 0.5) * 0.12 * (1.0 - via) * (1.0 - verde)) * uNoche * rcA;',
+            '\t\ttotalEmissiveRadiance += vec3(1.0, 0.76, 0.42) * (0.36 * 0.56 * 0.54 * 1.1) * uNoche * vRcMuro;',
+            '\t}'
+          ].join('\n'));
         };
         const m = new THREE.Mesh(geo, mat); m.name = 'valle-lejano'; m.castShadow = m.receiveShadow = false; m.matrixAutoUpdate = false; m.updateMatrix();
         m.frustumCulled = false; m.visible = this.visible; m.userData.valleLejano = { vertices: g.vertices, bloques: g.bloques };
@@ -101,6 +142,11 @@ export class ValleLejano {
   /** El centro de lo cargado (en coordenadas de datos: z al norte) y el radio del hueco. */
   centro(x, z, radio) { this.u.uCentro.value.set(x, -z); this.u.uHueco.value = Math.max(0, radio); }
   mostrar(si) { this.visible = !!si; if (this.malla) this.malla.visible = this.visible; }
+  /** La máscara de lo lejano (lejos.js): una textura con una celda de `celda` m por texel desde el origen; no se dibuja donde R o G. */
+  usarMascara(textura, celda) { this.u.uMascara.value = textura; this.u.uCelda.value = textura ? celda : 0; }
+  /** El mosaico del valle (lejos.js): la textura y su rectángulo en datos [x0, z0, ancho, alto] (m; z al norte, la fila de arriba es
+      el norte). Sin textura, el relieve vuelve a sus colores. */
+  usarMosaico(textura, rect) { this.u.uMosaico.value = textura || null; if (textura && rect) this.u.uMosaicoRect.value.set(rect[0], rect[1], rect[2], rect[3]); else this.u.uMosaicoRect.value.set(0, 0, 0, 0); }
   estado() { return { lista: !!this.malla, visible: this.visible, ...(this.malla ? this.malla.userData.valleLejano : {}) }; }
   soltar() { if (!this.malla) return; this.malla.removeFromParent(); this.malla.geometry.dispose(); this.malla.material.dispose(); this.malla = null; this._cargando = null; }
 }
