@@ -2,6 +2,53 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 13-dic-2026 · Run City 0.41.0 «Hora pico» + B6 · Claude B: el tráfico vivo del valle
+Es el B6 del pedido del autor del 12‑dic (`docs/PEDIDO-DEL-AUTOR-12DIC.md`): «lejos, en dos niveles; cerca, con física; los buses en sus rutas (el #157), con motos y taxis, que respetan los semáforos de dos fases; las horas pico». Sigue el § 3.4.4 del relevo del sábado. Sin auditoría, como pidió el autor el 13‑dic: sintaxis, conexiones y una prueba rápida.
+
+**Qué cambió:**
+- **`juego/src/trafico-vivo.js` (nuevo): el nivel lejano**, sobre los carriles de todas las vías de carros cargadas. El tráfico del motor (`trafico-principal.js`) sigue siendo el de cerca, con física.
+  - **Barato:** cada carro, taxi o moto es una posición sobre su carril, sin física. Sigue al de adelante con el modelo del conductor inteligente (IDM), y cruza cada nodo por una curva.
+  - **Nace y se va fuera del cuadro**, en un anillo que crece con lo que ve la cámara: con la cenital de siempre nace entre 35 y unos 140 m y se va a unos 165 m. Nada aparece ni se borra de golpe a la vista. Cada sector tiene su semilla.
+  - **Respeta** los semáforos de dos fases de Claude A (`faseEje` y `ejeCruce`, con el reloj de los carros del motor), cede en los cruces sin semáforo y en las cebras, frena por la gente que cruza y por el jugador, y no bloquea el cruce.
+  - **No se monta** encima de nadie: ni de los suyos, ni del carro del motor que va adelante, ni del jugador.
+  - **Las horas pico:** de 6 a 9 y de 17 a 19:30 la calle se llena, con más motos; al mediodía va casi llena; de noche queda poca, con más taxis.
+  - **Lo que el mapa trae torcido:**
+    - las calzadas gemelas de un solo sentido siguen el flujo donde se empalman;
+    - la calle ciega tiene su vuelta en U;
+    - donde el mapa monta dos vías una sobre otra en sentidos contrarios (la rampa de un deprimido junto a la avenida, un ramal en ángulo muy cerrado), se cierra el carril de la de menos rango: nadie nace en él ni lo escoge si hay otro camino.
+- **Los buses (el #157):** los de las cinco rutas de `contenido/metro/rutas-buses.json` (los corredores 1 y 2 y los alimentadores de El Poblado, el sur y el norte), con el modelo de Run City (`busAlimentador`).
+  - Van por su ruta en el sentido de los datos, a la derecha. El regreso no está en los datos.
+  - Paran de 12 a 20 s en cada paradero.
+  - Esperan el rojo de los semáforos que hay a menos de 8,5 m de su ruta.
+  - Hay hasta 3 buses por corredor y 2 por alimentador cerca del jugador.
+  - Donde la ruta pasa por encima de un carril en contra (el corredor va por su carril propio, que el mapa no tiene), el bus manda y ese carril se cierra.
+- **`trafico-principal.js`:** el carro del motor no nace encima de uno vivo, no entra a un cruce que el vivo ocupa, le cede al que viene por la avenida y no se le mete por detrás (`autorizarPaso`).
+- **`principal.js`:** el tráfico vivo en los mundos con tráfico, con los buses en el valle. `?vivo=0` lo apaga. Bloquea al jugador como el del motor, también en la carrera. Sale en `RUN_CITY.estado().vivo`.
+
+**Qué se probó:**
+- `node --check`; `node pruebas/sintaxis-juego.mjs` (184 módulos compilan y sus importaciones existen); `node pruebas/comentarios-tragados.mjs`.
+- **Una prueba rápida sin navegador**, con los sectores reales y el tráfico del motor:
+
+| Dónde | Vehículos | Roces | Con el motor | Velocidad | ms por cuadro |
+|---|---|---|---|---|---|
+| El Centro al mediodía | 61 | 5 en 240 s, dentro de cruces | 0 | 16 km/h | 0,2 |
+| El Centro, con el jugador andando | 61 | 0 | 0 | 13 km/h | 0,4 |
+| La Oriental a las 5:30 p. m., calidad alta | 113 | 3 | 0 | 5 km/h (el trancón de la hora pico) | 0,4 |
+
+  - **Los buses:** 0 semáforos en rojo en 32 cruces, y 5 paradas atendidas en Industriales.
+  - Los 33 «rojos» de la hora pico son todos de carros que ya estaban dentro del cruce y lo despejan.
+- **En Chromium, el valle de verdad a 412 × 860:** 0 errores y 0 fallos.
+  - En el Parque Berrío, 72 vehículos, y de 15 a 18 a la vista con la cámara de siempre.
+  - Junto a San Antonio, de 4 a 5 buses dibujados, y uno atendió su parada.
+
+**Qué falta:**
+- **La meta del autor**, 40 carros a la vista en el Centro al mediodía. Con la cenital de siempre (ve unos 90 m) salen de 15 a 18. Se sube con el tope de la calidad (alta: 110) y con lo que se aleje la cámara. Se mide con CPU 4× en la auditoría final.
+- **Los roces que vienen del mapa:**
+  - el ramal en ángulo cerrado de Industriales (`v2hs5nje5s` con `v2hopp7j78`): 105 roces en 300 s, de un carro que espera el rojo junto al que sale;
+  - las rampas que van una sobre otra en el mismo sentido.
+- **El regreso de los buses**, que no está en los datos.
+- **Llevarlo a EnCicla 3D y El Metro 3D**, sin cambiar su GPS ni sus interfaces. Va con las cámaras de las ediciones (N3).
+
 ## 13-dic-2026 · Run City 0.40.0 «Mapa en limpio» · Claude A (el central): el mapa como el de EnCicla, y el pedido del 13‑dic
 El autor, el 13‑dic, sobre el mosaico de lo lejano frente al GPS de EnCicla: «este tipo de mapa no es el que quiero, se ve horrendo, el de EnCiCla o el del metro si son buenos mapas, así que recrea lo igual y mejor». Y luego: «dale a ese mapa un aspecto más minimalista».
 

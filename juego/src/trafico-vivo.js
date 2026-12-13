@@ -17,8 +17,15 @@
      ceder el paso como el motor: en un cruce sin semáforo de tres vías o más, la calle (el eje 1) espera a quien viene por la
      avenida (el eje 0) a menos de CEDE_M. Nadie entra a un cruce si va a quedar atravesado en él («no bloquee el cruce»), ni si
      otro lo cruza por un camino que se le atraviesa, y el que gira a la izquierda espera a los que vienen de frente.
-   - Aparece y se va en un anillo alrededor tuyo (R_NACE) y fuera del cuadro de la cámara: nada sale ni se borra de golpe a la vista.
+   - Aparece y se va en un anillo alrededor tuyo y fuera del cuadro de la cámara: nada sale ni se borra de golpe a la vista. El
+     anillo crece con lo que ve la cámara (radiosVista: con la cenital de siempre nace entre 35 y unos 140 m y se va a unos 165 m).
      Cada sector tiene su semilla: la misma cuadra pone los mismos carros, taxis y motos cuando vuelves.
+   - Las calzadas gemelas de un solo sentido siguen el flujo donde se empalman; la calle ciega tiene su vuelta en U; y donde el mapa
+     monta dos vías una sobre otra en sentidos contrarios, el carril de la de menos rango se cierra (_cerrarEncontrados).
+   - Los buses (el #157): los de las cinco rutas de contenido/metro/rutas-buses.json (ponerRutas), con el modelo de Run City, van
+     por su ruta en el sentido de los datos, paran de 12 a 20 s en cada paradero y esperan el rojo de los semáforos que hay junto a
+     su ruta. Donde la ruta pasa por encima de un carril en contra (el corredor va por su carril propio, que el mapa no tiene), el
+     bus manda y ese carril se cierra.
    - Las horas pico: de 6 a 9 y de 17 a 19:30 la calle se llena, al mediodía va casi llena y de noche queda poca (densidadHora).
      En las horas pico salen más motos, y de noche, más taxis.
    - Los carros y los taxis van con el mismo carro del motor (CapaTrafico: una sola llamada de dibujo, con sombra y luces de noche);
