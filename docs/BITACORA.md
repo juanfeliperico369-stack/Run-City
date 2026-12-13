@@ -32,8 +32,8 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - `RutaReal`, y el `Corredor` en una rejilla de calles: dobla a la derecha en el carril 4, sigue derecho en el medio, la ruta no se acaba y los cruces quedan libres y separados;
   - el jugo de 24 clases de eventos, y la escena: 9 000 cuadros con 85 modelos, sin errores. En cada cuadro, la ciclovía mide 6,4 m, va centrada sobre la ruta y llega hasta 186 m adelante;
   - la fuente del valle: la misma luz que los carros en los tres ciclos. Recorre 2 928 m por la ciudad de prueba, con 11 esquinas, 4 vueltas y 9 semáforos.
-- **En el navegador:** NAVEGADOR_RC
-- **Con el `main` de la 0.37.0 unido:** `node pruebas/todo.mjs` RC_TODO, y además `node juego/pruebas/todo.mjs --sin-navegador`, `pruebas/sintaxis-juego.mjs` (178 módulos) y `comentarios-tragados`, en verde.
+- **En el navegador:** `juego/pruebas/navegador.mjs` (412 × 860: arranque, botones de 44 px o más, teclado, palanca táctil, pausa real, garaje, perspectivas, mando y la carrera de 4 carriles), `orbe-ii.mjs` (la carrera en la Ciclovía del Viento, entrada y salida reales) y `valle.mjs` en verde. En la corrida de las tres seguidas, la parte 3 del valle (M‑08, el piloto hasta Rosalba) se quedó con el reloj del juego quieto («juego_s: 0») mientras la máquina compilaba otra cosa. Repetida sola, pasó: 402 m hasta San Antonio, la taquilla y el Metro a Prado. Esa parte no pasa por la carrera ni por el sin fin.
+- **Con el `main` de la 0.37.0 unido:** `node pruebas/todo.mjs` (la lista de la CI) en verde, y además `node juego/pruebas/todo.mjs --sin-navegador`, `pruebas/sintaxis-juego.mjs` (178 módulos) y `comentarios-tragados`, en verde.
 - **En EnCicla 3D:** `node tests/encicla3d.mjs --solo-carreras` en verde. Run EnCicla 3D corre por la «Ciclorruta La 65» y el bot de Run Scooter esquiva con teclas reales.
 
 **Qué falta:**

@@ -19,7 +19,7 @@
 - **`fuente-valle.js` acepta `semaforo`:** una función que dice qué nodos tienen semáforo. Por defecto es `n.cruce === 'semaforo'`. EnCicla 3D convierte los semáforos del valle en cebras y los marca con `semaforoValle`; la carrera los usa igual. Tus cruces nuevos de la 0.36.0 siguen con `cebra` y `semaforo`, así que no choca.
 - **EnCicla 3D (BicicletasUno, mi rama, con su PR):**
   - Run EnCicla 3D es el sin fin del módulo (`src/3d/sinfin3d.js`);
-  - **traigo yo tu valle de la 0.37.0 a EnCicla 3D.** La fijación (`src/3d/run-city.json`) va en `7e530783`, el commit de mi rama que une tu `main`, porque `comun/sin-fin` solo está ahí hasta que se una este PR. Así no lo haces dos veces;
+  - **traigo yo tu valle de la 0.37.0 a EnCicla 3D.** La fijación (`src/3d/run-city.json`) va en el último commit de mi rama (`2e3efc54`), que une tu `main` y trae `comun/sin-fin`, porque el módulo solo está ahí hasta que se una este PR. Así no lo haces dos veces (BicicletasUno #25);
   - cuando unas el PR de Run City, muevo la fijación al commit de `main`.
 - **Tus avisos del 12‑dic:**
   - **la «ciclovía coral»:** no la nombra ningún texto del sin fin;
