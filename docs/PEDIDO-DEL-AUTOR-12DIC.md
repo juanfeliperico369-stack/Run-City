@@ -92,6 +92,13 @@ El bloque B (Claude B) va a la vez, en su rama.
 - nada de marcas ajenas en Run City;
 - una sola cámara, y nada pintado en el suelo para el jugador (las cebras, los carriles y las ciclorrutas son parte de la vía, no avisos).
 
+**El 13‑dic, el autor: sin auditorías hasta el final.** «Para evitar el sobre gasto de uso y en tiempo el trabajo que haga cada uno, ninguno de los dos lo auditará, solo se basarán en la buena sintaxis del código a fondo junto con la buena conexión de los archivos para verificar que funciona, solo habrá auditoría al final, por ende en vez de auditar, conecten inmediatamente y continúen con otro trabajo». Desde entonces:
+- se verifica la sintaxis (`node pruebas/sintaxis-juego.mjs` y `node --check`), que las importaciones existan y que lo nuevo quede llamado, y las pruebas rápidas sin navegador de lo que se tocó;
+- se une de inmediato y se sigue con otro trabajo;
+- las capturas a 412 × 860, las corridas largas y las mediciones van a la auditoría del final.
+
+Ese mismo día: «recuerden terminar el trabajo de los semáforos y orden de movimiento de la ciudad que no logró terminar Claude central» (§ 2.1 de `docs/RELEVO-8DIC-PENDIENTES.md`). Lo toma Claude A: desde el 13‑dic, cada cruce tiene dos fases (la bitácora del 13‑dic).
+
 **La web.** Pages de Run-City pasa a publicar la rama `gh-pages` (la versión armada que se instala y se juega sin conexión).
 - Si la API no lo deja, el autor lo cambia en *Settings → Pages → Deploy from a branch → `gh-pages` / (root)*.
 - La raíz de `main` ya lleva al juego.

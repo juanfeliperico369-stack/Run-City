@@ -1,3 +1,4 @@
+import { salidaDe } from './calzadas.js';
 /* Adaptación de la red diseñada: sólo calzadas bidireccionales de dos carriles,
  * rectas o desviación lateral <= 15 cm. No inventa calles ni ocupa ciclovías.
  * Física, reserva de cruces, choque y malla pertenecen a Motor City. */
@@ -31,15 +32,55 @@ export const CICLO_CRUCE=12.4,VERDE_HASTA=5,AMBAR_HASTA=6.5;
  * - EnCicla 3D: es arcade, y el rojo dura poco (4 s) para que pedalear no se sienta lento (R10).
  * - El Metro 3D: es simulación, con un ámbar de 3 s, el valor común en las ciudades, y un ciclo más largo, de 20 s. Los
  *   tiempos de Medellín están por confirmar con la Secretaría de Movilidad.
- * Es provisional (M‑19 de docs/PREGUNTAS-PENDIENTES.md): faltan los tiempos de verdad y las dos fases por cruce, como se
- * cuenta en el § 2.1 de docs/RELEVO-8DIC-PENDIENTES.md. Hoy todo el cruce cambia a la vez. principal.js escoge el ciclo
- * con usarCicloCruce(), y los carros y las luces leen la misma fase. */
-export const CICLOS_CRUCE=Object.freeze({'run-city':Object.freeze({ciclo:CICLO_CRUCE,verde:VERDE_HASTA,ambar:AMBAR_HASTA-VERDE_HASTA}),encicla:Object.freeze({ciclo:11,verde:5.5,ambar:1.5}),metro:Object.freeze({ciclo:20,verde:9,ambar:3})});
+ * Es provisional (M‑19 de docs/PREGUNTAS-PENDIENTES.md): faltan los tiempos de verdad. Desde el 13‑dic cada cruce tiene dos
+ * fases (abajo). principal.js escoge el ciclo con usarCicloCruce(), y los carros y las luces leen la misma fase. */
+/* 13‑dic, el autor: «recuerden terminar el trabajo de los semáforos y orden de movimiento de la ciudad». Las dos fases del cruce, el
+ * circuito de verdad (§ 2.1 de docs/RELEVO-8DIC-PENDIENTES.md):
+ * - el eje 0 de cada cruce es el de su vía de carros más ancha, la avenida (referenciaCruce), y el eje 1 el de las vías que la
+ *   cruzan, a más de 45° de ella (ejeDe);
+ * - el eje 0 lleva el ciclo del juego de siempre: verde, ámbar y rojo, con los mismos tiempos;
+ * - el eje 1 espera un rojo total (todoRojo, medio segundo) después del ámbar del eje 0; tiene su verde y su ámbar, y deja otro rojo
+ *   total antes de que vuelva el verde del eje 0. Su verde es lo que queda del ciclo: 3,4 s en Run City, 1,5 s en EnCicla y 4 s en
+ *   El Metro. La avenida tiene el verde largo, como en la calle.
+ * Nunca hay dos ejes en verde o en ámbar a la vez. Los carros (TraficoPrincipal.paso), las luces de las esquinas (semaforos.js) y la
+ * carrera de Run City (carrera.js) leen la misma fase: faseEje con el eje de la vía por donde se llega (ejeCruce). */
+export const TODO_ROJO=.5;
+export const CICLOS_CRUCE=Object.freeze({'run-city':Object.freeze({ciclo:CICLO_CRUCE,verde:VERDE_HASTA,ambar:AMBAR_HASTA-VERDE_HASTA,todoRojo:TODO_ROJO}),encicla:Object.freeze({ciclo:11,verde:5.5,ambar:1.5,todoRojo:TODO_ROJO}),metro:Object.freeze({ciclo:20,verde:9,ambar:3,todoRojo:TODO_ROJO})});
 let cicloCruce=CICLOS_CRUCE['run-city'];
 export function usarCicloCruce(juego){cicloCruce=CICLOS_CRUCE[juego]||CICLOS_CRUCE['run-city'];return cicloCruce;}
 export const cicloCruceActual=()=>cicloCruce;
+/* el verde del eje 1: lo que queda del ciclo después del verde y el ámbar del eje 0, su propio ámbar y los dos rojos totales */
+export const verdeEje1=C=>C.ciclo-C.verde-2*C.ambar-2*(C.todoRojo??TODO_ROJO);
 // En JS % conserva el signo: normalizar solo los restos negativos evita un verde inicial espurio.
-export function faseCruce(t,posicion,C=cicloCruce){const L=C.ciclo;let f=(t+(posicion[0]*7+posicion[1]*3)%L)%L;if(f<0)f+=L;return f<C.verde?'verde':f<C.verde+C.ambar?'ambar':'rojo';}
+export function faseEje(t,posicion,eje=0,C=cicloCruce){
+ const L=C.ciclo;let f=(t+(posicion[0]*7+posicion[1]*3)%L)%L;if(f<0)f+=L;
+ let verde=C.verde;
+ // el eje 1 es el mismo reloj corrido hasta su verde, que empieza tras el ámbar del eje 0 y un rojo total
+ if(eje===1){f=((f-C.verde-C.ambar-(C.todoRojo??TODO_ROJO))%L+L)%L;verde=verdeEje1(C);}
+ return f<verde?'verde':f<verde+C.ambar?'ambar':'rojo';
+}
+/* la fase del eje 0 (la avenida): la de siempre */
+export function faseCruce(t,posicion,C=cicloCruce){return faseEje(t,posicion,0,C);}
+/* el rumbo de una vía sin su sentido: un ángulo en [0, π), con x al este y z al norte */
+const rumboEje=(dx,dz)=>{let a=Math.atan2(dx,dz)%Math.PI;if(a<0)a+=Math.PI;return a;};
+/* el eje (0 o 1) de una vía de rumbo (dx, dz) en un cruce cuyo eje 0 tiene el rumbo ref */
+export function ejeDe(ref,dx,dz){let d=Math.abs(rumboEje(dx,dz)-ref);if(d>Math.PI/2)d=Math.PI-d;return d<Math.PI/4?0:1;}
+/* el rumbo del eje 0 de un cruce: el de su vía de carros más ancha (con el mismo ancho, la de id menor), como sale del nodo. Se
+ * guarda la primera vez para todos: los carros, las luces y la carrera ven el mismo eje aunque después llegue el sector vecino */
+const REFERENCIAS=new Map();
+export function referenciaCruce(n,tramos){
+ const p=n.posicion||[0,0],k=n.id+'@'+Math.round(p[0])+','+Math.round(p[1]),ya=REFERENCIAS.get(k);if(ya!==undefined)return ya;
+ let mejor=null,ancho=-1;
+ for(const t of tramos||[]){
+  if(t.red!=='vial'||!t.puntos||t.puntos.length<2||t.desde===t.hasta||(t.desde!==n.id&&t.hasta!==n.id))continue;
+  const w=t.calzada_m??t.ancho_m??0;
+  if(!mejor||w>ancho+1e-6||(Math.abs(w-ancho)<=1e-6&&String(t.id)<String(mejor.id))){mejor=t;ancho=w;}
+ }
+ if(!mejor)return 0;   // sin vías todavía: norte‑sur, y no se guarda
+ const u=salidaDe(mejor,n.id),ref=rumboEje(u[0],u[1]);REFERENCIAS.set(k,ref);return ref;
+}
+/* el eje de la vía de rumbo (dx, dz) en el cruce n del mundo */
+export const ejeCruce=(mundo,n,dx,dz)=>ejeDe(referenciaCruce(n,mundo?._tramosDeNodo?mundo._tramosDeNodo(n.id):[]),dx,dz);
 export class TraficoPrincipal{
  constructor({motor,escena,mundo,calidad='media',activo=true}){
   this.api=motor;this.mundo=mundo;this.activo=!!(activo&&motor);this.red={nodos:new Map(),carriles:new Map()};this.tope=calidad==='baja'?8:16;/* 1‑dic: más carros en la calle (el autor: «las ciudades ... casi vacías») */this.actual={actores:[],cruces:0};this.visual={visibles:0,lotes:0};this.cuenta=0;this.bloqueos=0;this.cargados=-1;this.t=0;this.proximo=0;this.fin=new Map();
@@ -95,7 +136,8 @@ export class TraficoPrincipal{
   this.actual=this.sim.estado();
   if(depurar)this._depurarRed();
   if(this.t>=this.proximo){this.proximo=this.t+(this.actual.actores.length<this.tope/2?.45:1.1);if(this.actual.actores.length<this.tope)this._alta(p,radio);}
-  this.actual=this.api.pasoProtegidoJugador(this.sim,dt,this.cuerpo(p,radio),{verde:(id,a,c)=>{const n=this.red.nodos.get(id);if(n?.cruce!=='semaforo')return true;return faseCruce(this.t,n.posicion)!=='rojo';}});
+  // cada carro pide paso con la fase del eje de su carril: la avenida y la calle que la cruza se turnan (13‑dic)
+  this.actual=this.api.pasoProtegidoJugador(this.sim,dt,this.cuerpo(p,radio),{verde:(id,a,c)=>{const n=this.red.nodos.get(id);if(n?.cruce!=='semaforo')return true;return faseEje(this.t,n.posicion,ejeCruce(this.mundo,n,c.dx,c.dz))!=='rojo';}});
  }
  dibujar(p,noche){
   if(!this.activo)return;
