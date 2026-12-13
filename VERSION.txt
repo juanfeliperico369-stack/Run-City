@@ -1,4 +1,4 @@
-Run City 0.38.0 (Calles a ras)
-Run-City=c8250c9
+Run City 0.39.0 (El valle entero)
+Run-City=1a12035
 motorcity=7907149
-armado=a643640378e9c23d819e
+armado=10f1eb1e5f657eaff35e
