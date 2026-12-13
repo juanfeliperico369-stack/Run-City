@@ -54,6 +54,8 @@ try {
     const ir = (await p.evaluate(() => window.RUN_CITY.estado().gps)).iconos.radar;
     await foto(p, 'mapa-01-radar');
     await abrirMapa(p);
+    /* (13‑dic) la base del mapa (mundo/tuberia/mapa_base.py) y, de cerca, sus teselas de detalle de la ciudad: que lleguen y se pinten */
+    await p.waitForFunction(() => { const b = window.RUN_CITY.estado().gps.base; return b && b.imagen && b.detalle && b.teselas > 0; }, null, { timeout: 60000 });
     const vm = await verdes(p, '#gps-mapa'), e1 = (await p.evaluate(() => window.RUN_CITY.estado().gps));
     assert.ok(vm > 400, 'el mapa grande pinta las ciclorrutas verdes: ' + vm + ' píxeles');
     await foto(p, 'mapa-02-valle');
@@ -66,7 +68,7 @@ try {
     assert.ok(vl > 2000, 'de lejos se ve la red de ciclorrutas del valle: ' + vl + ' píxeles a ' + e3.vista.mpp + ' m por punto');
     await foto(p, 'mapa-04-valle-lejos');
     await p.locator('#panel-cerrar').tap(); await p.waitForFunction(() => !window.RUN_CITY.estado().pausa);
-    console.log(`✓ el valle: el radar nítido (${lado.w} píxeles para ${Math.round(lado.css)} puntos) con la ciclorruta verde (${vr} píxeles) y ${ir} lugares con ícono; el mapa grande con las ciclorrutas (${vm} píxeles; ${vl} de lejos) y ${e1.iconos.mapa} íconos (${e2.iconos.mapa} de cerca, con su nombre)`);
+    console.log(`✓ el valle: el radar nítido (${lado.w} píxeles para ${Math.round(lado.css)} puntos) con la ciclorruta verde (${vr} píxeles) y ${ir} lugares con ícono; el mapa grande sobre su base (${e1.base.teselas} teselas de detalle de cerca) con las ciclorrutas (${vm} píxeles; ${vl} de lejos) y ${e1.iconos.mapa} íconos (${e2.iconos.mapa} de cerca, con su nombre)`);
     await ctx.close(); }
   /* ---- 4. Orbe ---- */
   { const { ctx, p } = await pagina({ prologoVisto: true, vehiculo: 'bike', comprados: ['foot', 'bike'], ajustes: AJ }, '/juego/');

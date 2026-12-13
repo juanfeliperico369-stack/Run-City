@@ -23,6 +23,24 @@ const PY = process.env.PYTHON || 'python3';
 const fallar = m => { console.error('✗ ' + m); process.exit(1); };
 const correr = (cmd, args) => { const r = spawnSync(cmd, args, { cwd: RAIZ, encoding: 'utf8' }); if (r.status !== 0) fallar(`${cmd} ${args.join(' ')}\n${r.stdout}${r.stderr}`); return r.stdout; };
 const listar = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? listar(path.join(d, e.name)) : [path.join(d, e.name)]);
+/* (13‑dic) la base del mapa grande de un mundo (mundo/tuberia/mapa_base.py: mapa-base.webp y sus teselas de detalle en
+   mapa-detalle/), si su índice la nombra: los nombres que se copian, cada imagen con su tope y el total con el suyo */
+const baseMapa = (carpeta, ind, topeBase, topeTotal) => {
+  const mb = ind.mapa_base, deja = new Set();
+  if (!mb) return deja;
+  if (mb.imagen !== 'mapa-base.webp') fallar('Base del mapa inesperada en ' + carpeta + ': ' + mb.imagen);
+  const pesa = r => { const f = path.join(RAIZ, carpeta, r); if (!fs.existsSync(f)) fallar('Falta ' + path.join(carpeta, r)); return fs.statSync(f).size; };
+  let total = pesa(mb.imagen); if (total > topeBase) fallar('La base del mapa de ' + carpeta + ' pesa ' + total + ' bytes (tope ' + topeBase + ')'); deja.add(mb.imagen);
+  if (mb.detalle) {
+    if (mb.detalle.carpeta !== 'mapa-detalle/') fallar('Carpeta de detalle inesperada en ' + carpeta);
+    for (const [i, j] of mb.detalle.teselas) {
+      if (!Number.isInteger(i) || !Number.isInteger(j)) fallar('Tesela de detalle inválida en ' + carpeta);
+      const r = 'mapa-detalle/' + i + '_' + j + '.webp', b = pesa(r); if (b > 200 * 1024) fallar('Tesela de detalle pesada: ' + r); total += b; deja.add(r);
+    }
+  }
+  if (total > topeTotal) fallar('La base del mapa de ' + carpeta + ' pesa ' + (total / 1048576).toFixed(1) + ' MB en total');
+  return deja;
+};
 const copiar = (de, a, deja = () => true) => { if (!fs.existsSync(de)) return; for (const f of listar(de)) { const r = path.relative(de, f); if (!deja(r.split(path.sep).join('/'))) continue; const d = path.join(a, r); fs.mkdirSync(path.dirname(d), { recursive: true }); fs.copyFileSync(f, d); } };
 
 /* 1. la copia del motor tiene que ser exacta */
@@ -87,7 +105,8 @@ for (const url of esperados) {
   const f = path.join(RAIZ, EXP, url);
   if (!fs.existsSync(f) || fs.statSync(f).size > 200000) fallar('Sector de Orbe II ausente o pesado: ' + url);
 }
-copiar(path.join(RAIZ, EXP), path.join(SALIDA, EXP), r => esperados.has(r));
+const baseOrbe = baseMapa(EXP, expandido, 3 * 1048576, 3 * 1048576);
+copiar(path.join(RAIZ, EXP), path.join(SALIDA, EXP), r => esperados.has(r) || baseOrbe.has(r));
 /* 4c. el Valle de Aburrá (la llegada de la F3, 250 m): el índice y sus sectores, cada uno de 200 KB o menos */
 const VAL = path.join('mundo', 'valle', 'ciudad');
 const valle = normalizarIndice(JSON.parse(fs.readFileSync(path.join(RAIZ, VAL, 'indice.json'), 'utf8')));
@@ -102,7 +121,8 @@ for (const url of delValle) {
   const tope = url === 'indice.json' ? 1000000 : url === valle.red_gps ? 16000000 : url === 'silueta.json' ? 512 * 1024 : 200000;
   if (!fs.existsSync(f) || fs.statSync(f).size > tope) fallar('Sector del valle ausente o pesado: ' + url);
 }
-copiar(path.join(RAIZ, VAL), path.join(SALIDA, VAL), r => delValle.has(r));
+const baseValle = baseMapa(VAL, valle, 2 * 1048576, 8 * 1048576);   /* el mapa grande: la base de 20 m y las teselas de 5 m de la ciudad */
+copiar(path.join(RAIZ, VAL), path.join(SALIDA, VAL), r => delValle.has(r) || baseValle.has(r));
 console.log('El valle incluido: ' + valle.sectores.length + ' sectores de ' + valle.tamano_m + ' m.');
 /* 4c'. lo lejano del valle (A4, 13‑dic: la ciudad desde los cerros, juego/src/lejos.js): una tesela por km² con su .bin y sus dos
    fotos, el mosaico y el índice (herramientas/lejos-valle.mjs). Se baja al subir a un cerro y va a la caché al usarse (BAJO_DEMANDA
@@ -132,7 +152,8 @@ for (const url of deGuatape) {
   const f = path.join(RAIZ, GUA, url);
   if (!fs.existsSync(f) || fs.statSync(f).size > (url === 'indice.json' ? 500000 : url === guatape.red_gps ? 2000000 : 200000)) fallar('Sector de Guatapé ausente o pesado: ' + url);
 }
-copiar(path.join(RAIZ, GUA), path.join(SALIDA, GUA), r => deGuatape.has(r));
+const baseGuatape = baseMapa(GUA, guatape, 2 * 1048576, 2 * 1048576);
+copiar(path.join(RAIZ, GUA), path.join(SALIDA, GUA), r => deGuatape.has(r) || baseGuatape.has(r));
 console.log('Guatapé incluido: ' + guatape.sectores.length + ' sectores de ' + guatape.tamano_m + ' m.');
 const principalHtml = path.join(SALIDA,'juego','index.html');
 fs.writeFileSync(principalHtml,fs.readFileSync(principalHtml,'utf8').replace('</head>','<meta name="run-city-mundo" content="orbe-ii">\n</head>'));

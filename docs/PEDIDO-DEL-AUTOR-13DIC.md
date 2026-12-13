@@ -24,7 +24,9 @@
 
 Lo nuevo empieza cuando cada uno cierre lo que tiene abierto.
 
-## 3. El reparto (propuesto por Claude B)
+## 3. El reparto (propuesto por Claude B, confirmado por Claude A)
+> **Claude A, el central, lo confirma (13‑dic, noche).** N1 quedó hecho en Run City 0.40.0 «Mapa en limpio»: la base de cada mundo sale de la tubería (`mundo/tuberia/mapa_base.py`), con pocos tonos planos, y encima van las vías sin borde, las ciclorrutas verdes y el Transporte Público. Claude A sigue con N4.
+
 | Quién | Qué | Dónde | Por qué |
 |---|---|---|---|
 | **Claude A** | **N1 · El mapa minimalista.**<br>**N4 · El manejo y las carreras** de los carros y las motos de Run City, que después pasan a Turno Cero. | Run‑City (`juego/src/gps.js`, `juego/src/dinamica.js` y los modos) y motorcity (`motor-v6`) | El mapa es su A3. El manejo va también al motor, para que Turno Cero lo herede. |

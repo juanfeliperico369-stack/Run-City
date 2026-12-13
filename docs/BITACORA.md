@@ -2,6 +2,59 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 13-dic-2026 · Run City 0.40.0 «Mapa en limpio» · Claude A (el central): el mapa como el de EnCicla, y el pedido del 13‑dic
+El autor, el 13‑dic, sobre el mosaico de lo lejano frente al GPS de EnCicla: «este tipo de mapa no es el que quiero, se ve horrendo, el de EnCiCla o el del metro si son buenos mapas, así que recrea lo igual y mejor». Y luego: «dale a ese mapa un aspecto más minimalista».
+
+**Qué cambió:**
+- **Una base por mundo**, hecha en la tubería (`mundo/tuberia/mapa_base.py`, nuevo). La misma corrida da los mismos bytes.
+  - Qué trae:
+    - el relieve SRTM sombreado desde el noroeste (en las islas, el de sus sectores, con los huecos llenados);
+    - el pasto abajo y el monte arriba;
+    - la ciudad de sus huellas de verdad (564 706 en el valle), en ladrillo liso y pizarra para las torres;
+    - las calles oscuras a su ancho, los verdes y el agua.
+  - Los bordes:
+    - el borde de lo craqueado se funde con el monte como el borde de una ciudad, con un ruido suave, y no a regla;
+    - el de la imagen se desvanece hacia la noche del mapa.
+  - Sale `mapa-base.webp` al lado de los sectores, y el índice la nombra en `mapa_base` (con los municipios de EnCicla para los rótulos de lejos). Pesos:
+
+    | Mundo | Base |
+    |---|---|
+    | El valle | 0,38 MB, a 20 m |
+    | Orbe II | 0,06 MB |
+    | Orbe | 0,04 MB |
+    | Guatapé | 0,05 MB |
+
+  - **En el valle, además, 91 teselas de 5 m** donde hay ciudad (`mapa-detalle/`, 1,44 MB), lisas: el ladrillo de la ciudad sin el color de cada edificio. Así, de cerca, las manzanas quedan nítidas y limpias; en EnCicla quedan borrosas.
+  - **Guatapé:** el embalse sigue fuera del recuadro del juego (lo que está a la altura de su lámina en el SRTM).
+  - **Orbe:** ya no lleva los rectángulos de ladrillo de los barrios sin casas.
+- **El mapa grande** (`juego/src/gps.js`, `estilos.css` y `hud.js`) es como el de EnCicla:
+  - ocupa la pantalla entera, con el título, el ✕ rosado y el + − ◎ a la derecha;
+  - abajo, el aviso «Toca el mapa para marcar a dónde ir» (o el destino con su distancia por calles), las pestañas de los mundos, el lugar y las acciones;
+  - en horizontal, la hoja va a un lado.
+- **Encima de la base, sin bordes (lo minimalista):**
+  - las calles oscuras, las avenidas claras y las carreteras amarillas; solo los puentes y el aeropuerto llevan borde;
+  - el río va encima de las autopistas, que antes lo tapaban, y debajo de los puentes;
+  - las ciclorrutas verdes, el Transporte Público con su letra y la ruta rosada con sus flechas;
+  - los nombres de los municipios en mayúsculas de lejos, y los de los barrios de cerca y sin montarse;
+  - de cerca, los edificios de lo cargado en los mismos colores;
+  - las teselas de detalle entran de a poco al acercarse (de 6 a 4,5 m por píxel), se bajan al verlas y se guardan las últimas 24;
+  - lo que llega en tanda se pinta una sola vez, en el siguiente cuadro.
+- **El radar** toma los mismos colores: la noche del mapa, la ruta rosada y la flecha blanca de borde azul.
+- **El armado** (`herramientas/construir-orbe.mjs`) copia la base de cada mundo y las teselas, cada una con su tope (`baseMapa`). Las del valle van bajo demanda en la PWA, como todo `mundo/valle/`.
+- **El pedido del 13‑dic:** Claude B lo escribió en `docs/PEDIDO-DEL-AUTOR-13DIC.md` (#177), con la investigación y un reparto. **Lo confirmo** (§ 3 del pedido):
+  - míos: N1, este mapa (hecho), y N4, el manejo y las carreras, en el motor para que Turno Cero lo herede;
+  - de Claude B: N3, las cámaras y los modos de EnCicla 3D y El Metro 3D, y N2, la bici como en GTA San Andreas.
+
+**Qué se probó:**
+- `mapa-navegador`: el valle con el radar y el mapa grande con las ciclorrutas de cerca y de lejos, los íconos y Orbe.
+- `guatape-mapa`: la tierra ya es verde, no crema. La prueba sigue pidiendo que la tierra no sea agua y que el embalse sí, sin aflojarse.
+- También `gps-ii-navegador`, `ruta1` e `interfaz-nueva` (botones de 44 px, nada recortado y sin nombres de IA ni marcas).
+- `contraste-y-formas` y `mapa-a3`.
+- `node --check` y `comentarios-tragados`.
+- `construir-orbe` arma con la base y las teselas, cada una dentro de su tope.
+
+**Qué falta (mío):** N4, el manejo y las carreras (§ 4.2 del pedido), A1 (el relleno) y A5 a A9. Las cámaras, los modos y la bici son de Claude B.
+- **Firma:** — Claude A
 ## 13-dic-2026 · B5 para las ediciones · Claude B: la multitud con huesos y la gente quieta
 Para llevar el B5 a EnCicla 3D y El Metro 3D sin tocar lo que hace su gente (la de su simulación, con sus semáforos):
 - **`comun/modelos/cuerpo.js`: `Multitud`**, con la forma de los rebaños de las ediciones (`empezar`, `poner(x, y, z, ry, k, p)` y `terminar`). Así la gente de cada juego lleva el cuerpo con huesos: camina con su paso, se queda quieta o espera, con su camisa y su piel, y lo demás sale de su semilla.

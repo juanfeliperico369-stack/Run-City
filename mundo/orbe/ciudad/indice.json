@@ -1066,5 +1066,14 @@
     "E1"
    ]
   }
- ]
+ ],
+ "mapa_base": {
+  "imagen": "mapa-base.webp",
+  "x0": -800,
+  "z1": 2800,
+  "m_px": 4,
+  "ancho": 1150,
+  "alto": 900,
+  "municipios": []
+ }
 }

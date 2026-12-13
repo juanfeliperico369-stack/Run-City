@@ -505,6 +505,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   for (const f of fs.readdirSync(salida)) if (/^[A-F][1-4]\.json$/.test(f)) fs.rmSync(path.join(salida, f));
   let mayor = 0;
   for (const s of sectores.values()) { const txt = JSON.stringify(s) + '\n'; mayor = Math.max(mayor, Buffer.byteLength(txt)); fs.writeFileSync(path.join(salida, s.id + '.json'), txt); }
+  /* la base del mapa (el radar y el mapa grande) la pinta la tubería, mundo/tuberia/mapa_base.py, y no este diseño: se
+     conserva la de la ciudad guardada, con su imagen, para que la salida siga siendo la misma */
+  const CANON = path.join(AQUI, '..', 'ciudad'), BASE = (() => { try { const m = JSON.parse(fs.readFileSync(path.join(CANON, 'indice.json'), 'utf8')).mapa_base; return m ? { m, img: fs.readFileSync(path.join(CANON, m.imagen)) } : null; } catch { return null; } })();
+  if (BASE) { indice.mapa_base = BASE.m; fs.writeFileSync(path.join(salida, BASE.m.imagen), BASE.img); }
   fs.writeFileSync(path.join(salida, 'indice.json'), JSON.stringify(indice, null, 1) + '\n');
   fs.writeFileSync(path.join(salida, 'resumen.json'), JSON.stringify({ ...resumen, sector_mas_pesado_bytes: mayor }, null, 1) + '\n');
   fs.writeFileSync(path.join(salida, 'plano.svg'), plano() + '\n');

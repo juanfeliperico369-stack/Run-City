@@ -172,13 +172,14 @@ export class Hud {
     if (this.dialogoActivo && ahora > this.dialogoHasta && !(this._cortada && !$('panel').hidden)) this._siguienteDialogo();
   }
   /* ---- paneles ---- */
-  abrirPanel(titulo, html, alCerrar = null) {
+  /* tipo: la forma del panel (13‑dic: 'mapa' es el mapa grande a pantalla completa, como el de EnCicla); vacío, la tarjeta de siempre */
+  abrirPanel(titulo, html, alCerrar = null, tipo = '') {
     const panel = $('panel');
     /* el botón que lo abrió, para devolverle el foco al cerrar. Si un panel abre otro al cerrarse (los ajustes vuelven a la
        pausa), se conserva el del primero */
     if (panel.hidden && !this._cerrando) this._origenFoco = document.activeElement;
     this._callar();
-    $('panel-titulo').textContent = titulo; $('panel-cuerpo').innerHTML = html; panel.hidden = false; this.alCerrarPanel = alCerrar;
+    $('panel-titulo').textContent = titulo; $('panel-cuerpo').innerHTML = html; panel.dataset.tipo = tipo; panel.hidden = false; this.alCerrarPanel = alCerrar;
     this._modal(); this._enfocar();
     return $('panel-cuerpo');
   }
