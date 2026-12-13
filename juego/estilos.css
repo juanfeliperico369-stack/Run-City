@@ -488,3 +488,46 @@ body.en-carrera #billetera, body.en-carrera #b-vehiculo, body.en-carrera #b-baja
   .c-entrega.izq { left: 37vw; }
   .c-entrega.der { right: 37vw; }
 }
+
+/* ── 13‑dic‑2026 · el mapa grande a pantalla completa, como el de EnCicla (el autor: «el de EnCicla o el del Metro sí son buenos
+   mapas, así que recrea lo igual y mejor»): la noche azul, el mapa arriba con +, − y ◎ a la derecha y el aviso abajo; debajo la
+   hoja con las ciudades, la lista de lugares y lo que se hace con el destino. Con el celular de lado, la hoja va a la derecha ── */
+#panel[data-tipo="mapa"] { background: #0b1a30; place-items: stretch; }
+#panel[data-tipo="mapa"] > .tarjeta { --panel: #0e2d55; --texto: #f4f7fb; --texto2: #c9d3e0; --borde: #0a2342; --tinta: #0a2342; --foco: #ffd166;
+  width: calc(100vw / var(--escala-ui, 1)); height: calc(100vh / var(--escala-ui, 1)); height: calc(100dvh / var(--escala-ui, 1)); max-height: none;
+  margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; display: flex; flex-direction: column; overflow: hidden; background: #0b1a30; color: #f4f7fb; }
+#panel[data-tipo="mapa"] > .tarjeta > .cabeza { position: static; margin: 0; padding: calc(var(--seguro-arriba, 0px) + 6px) 10px 6px 16px; background: #0e2d55; border-bottom: 0; }
+#panel[data-tipo="mapa"] #panel-titulo { color: #fff; }
+#panel[data-tipo="mapa"] #panel-cuerpo { flex: 1; min-height: 0; display: flex; }
+#panel[data-tipo="mapa"] button { background: #163b6b; color: #fff; border: 1.5px solid rgba(255, 255, 255, .34); box-shadow: none; border-radius: 12px; font-weight: 800; }
+#panel[data-tipo="mapa"] button:active { transform: none; box-shadow: none; background: #1e4c86; }
+#panel[data-tipo="mapa"] button:disabled { background: #2a3a52; color: #aab6c6; border-color: rgba(255, 255, 255, .18); }
+#panel[data-tipo="mapa"] #panel-cerrar { background: #d6409f; border-color: rgba(255, 255, 255, .5); }
+#panel[data-tipo="mapa"] .gps-lista { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+#panel[data-tipo="mapa"] #gps-marco { position: relative; flex: 1; min-height: 180px; }
+#panel[data-tipo="mapa"] #gps-mapa { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0; box-shadow: none; }
+#panel[data-tipo="mapa"] .gps-zoom { right: 10px; top: 10px; gap: 8px; }
+#panel[data-tipo="mapa"] .gps-zoom button { background: rgba(14, 45, 85, .93); font-size: 24px; }
+#panel[data-tipo="mapa"] #gps-estado { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 20px); margin: 0; padding: 6px 12px;
+  border-radius: 10px; background: rgba(10, 35, 66, .92); color: #fff; font-size: 14px; font-weight: 700; line-height: 1.35; text-align: center; pointer-events: none; }
+#panel[data-tipo="mapa"] #gps-estado:empty { display: none; }
+#panel[data-tipo="mapa"] .gps-hoja { display: grid; gap: 8px; padding: 10px 12px calc(var(--seguro-abajo, 0px) + 10px); background: #0e2d55; }
+#panel[data-tipo="mapa"] .gps-mundos button { font-size: 13px; }
+#panel[data-tipo="mapa"] .gps-mundos button.activo { background: #2e5eaa; border-color: #ffd166; }
+#panel[data-tipo="mapa"] .gps-lugar { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 8px; font-weight: 800; }
+#panel[data-tipo="mapa"] #gps-lugar { min-height: 48px; margin: 0; background: #f4f7fb; color: #0a2342; border: 2px solid #0a2342; border-radius: 10px; }
+#panel[data-tipo="mapa"] .gps-acciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; }
+#panel[data-tipo="mapa"] .gps-acciones .gps-fila { grid-column: span 2; }
+#panel[data-tipo="mapa"] .gps-acciones button { font-size: 14px; line-height: 1.15; padding: 4px 8px; }
+#panel[data-tipo="mapa"] #gps-saltar, #panel[data-tipo="mapa"] .gps-acciones button.primario { background: #b8237f; }
+#panel[data-tipo="mapa"] #gps-ir:not(:disabled) { background: #3f7a14; }
+#panel[data-tipo="mapa"] #gps-saltar:disabled { background: #2a3a52; }
+@media (orientation: landscape) and (max-height: 560px) {
+  #panel[data-tipo="mapa"] > .tarjeta > .cabeza { padding-top: calc(var(--seguro-arriba, 0px) + 2px); padding-bottom: 2px; }
+  #panel[data-tipo="mapa"] .gps-lista { flex-direction: row; }
+  #panel[data-tipo="mapa"] .gps-hoja { width: min(320px, 42vw); overflow-y: auto; align-content: start; padding-bottom: 10px; }
+  #panel[data-tipo="mapa"] .gps-acciones { grid-template-columns: 1fr 1fr; }
+  #panel[data-tipo="mapa"] #gps-saltar { grid-column: span 2; }
+}
+@media (prefers-reduced-motion: reduce) { #panel[data-tipo="mapa"] button:active { background: #163b6b; } }
+#panel[data-tipo="mapa"] #gps-viajes { grid-column: 1 / -1; }

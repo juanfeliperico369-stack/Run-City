@@ -23,7 +23,8 @@ try {
   });
   assert.ok(resultado.tierra.px>=0 && resultado.tierra.px<resultado.ancho && resultado.tierra.py>=0 && resultado.tierra.py<resultado.alto, 'el punto de control debe estar visible');
   const [r,g,b] = resultado.tierra.color;
-  assert.ok(r>210 && g>200 && b>190 && r>g && g>b, 'la ribera debe verse como tierra: '+JSON.stringify(resultado));
+  /* (13‑dic) la tierra del mapa nuevo es la de EnCicla: verde (o el ladrillo del pueblo), nunca el azul del agua */
+  assert.ok(!(b>r && b>g) && (g>b || r>b), 'la ribera debe verse como tierra: '+JSON.stringify(resultado));
   const [ar,ag,ab] = resultado.agua.color;
   assert.ok(ab>ar && ab>ag, 'el embalse debe verse como agua: '+JSON.stringify(resultado));
   await p.locator('#gps-lugar').selectOption('piedra_penol');
