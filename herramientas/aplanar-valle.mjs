@@ -186,9 +186,9 @@ for (const [g, b] of bajado) if (!(b > 0)) bajado.delete(g);
 /* 4d. el relleno (13‑dic; el pedido del 12‑dic: «el relieve se corta o se rellena debajo»). Donde una vía a nivel queda por encima del
    relieve (lo dejó así el corte, que baja también el vértice de al lado, a 10 m, o ya venía así del craqueo), la tierra sube hasta la
    vía, como un terraplén: cada muestra de las de 3 que queda más de RELLENO_MIN por debajo de su tope pide subir los vértices de su
-   triángulo lo justo (el corte, al revés), y cada vértice sube lo más que le pidan, hasta RELLENO_MAX en total. Nunca tapa nada: lo que
-   no se puede tapar pone un tope, y cada tope reparte su holgura entre los vértices de su triángulo que suben, en proporción a lo que
-   piden (así ninguna muestra pasa de su tope, aunque la pidan desde varios lados):
+   triángulo lo justo (el corte, al revés), y cada vértice sube lo más que le pidan, sin pasar nunca de la altura de la vía que lo pide.
+   Nunca tapa nada: lo que no se puede tapar pone un tope, y cada tope reparte su holgura entre los vértices de su triángulo que suben,
+   en proporción a lo que piden (así ninguna muestra pasa de su tope, aunque la pidan desde varios lados):
    - cada muestra de las vías, ciclovías y cruces a nivel (las de 3): ninguna se asoma, tampoco la de la vía de al lado;
    - la huella de cada construcción (su base, menos 5 cm): la casa no queda enterrada;
    - el río, en su ancho y 3 m más a cada lado (su lámina, menos 30 cm): la tierra no tapa el agua;
@@ -197,7 +197,7 @@ for (const [g, b] of bajado) if (!(b > 0)) bajado.delete(g);
      abajo) no se toca.
    Lo que el relleno no alcanza a cerrar lo siguen cerrando los muros de contención del juego (juego/src/bordes.js). Con --sin-relleno
    no se hace (para comparar). */
-const RELLENO_MIN = 0.25, RELLENO_MAX = 4, SIN_RELLENO = process.argv.includes('--sin-relleno');
+const RELLENO_MIN = 0.25, SIN_RELLENO = process.argv.includes('--sin-relleno');
 /* el relieve en (x, z), como lo lee el juego */
 const sueloEn = (x, z, propio) => { const tr = triangulo(x, z, propio), h = H.get(tr[0]); return h[tr[1]] * tr[2] + h[tr[3]] * tr[4] + h[tr[5]] * tr[6]; };
 /* los puntos que miran un trozo recto de ancho 2·r (de a a b): sus bordes donde los cruza una línea de la malla, los vértices de la malla
@@ -289,49 +289,66 @@ function flotantes() {
   }
   return { tramos: tramo, flotan: f.size };
 }
+/* el relleno, por vueltas. Cada vuelta es la misma cuenta sobre el relieve que hay (sin nada guardado de la vuelta anterior), y se
+   para cuando ninguno sube un centímetro: así otra corrida de la herramienta no cambia nada (juego/pruebas/calles-planas.mjs).
+   a. los que piden: los vértices de cada muestra de las vías que queda más de RELLENO_MIN por debajo de su tope;
+   b. cuánto podría subir cada uno solo (los demás quietos), lo que deje su tope más justo;
+   c. lo que pide cada uno: lo justo para su muestra entre los vértices que todavía pueden subir (si uno ya no puede, los otros
+      ponen su parte), sin pasar de lo que podría solo ni de la altura de la vía (ningún vértice queda por encima de la vía que lo pide);
+   d. lo que deja cada tope si lo piden varios: su holgura, repartida en proporción a lo que pide cada uno;
+   e. cada vértice sube al centímetro, hacia abajo (nunca pasa de un tope) */
 const antesRelleno = COMPROBAR || SIN_RELLENO ? null : flotantes();
-const subido = new Map();   // llave global → centímetros que subió con el relleno
-const H0 = new Map([...H].map(([id, h]) => [id, Float64Array.from(h)]));
-const suelo0 = (x, z, propio) => { const tr = triangulo(x, z, propio), h = H0.get(tr[0]); return h[tr[1]] * tr[2] + h[tr[3]] * tr[4] + h[tr[5]] * tr[6]; };
-let vueltasRelleno = 0;
-if (antesRelleno) for (; vueltasRelleno < 16; vueltasRelleno++) {
-  /* lo que pide cada vértice: lo justo para que la muestra más baja de su triángulo llegue a su tope */
-  const pide = new Map();
-  muestras((x, z, tope, propio) => {
-    const tr = triangulo(x, z, propio), h = H.get(tr[0]), e = tope - (h[tr[1]] * tr[2] + h[tr[3]] * tr[4] + h[tr[5]] * tr[6]);
-    if (!(e > RELLENO_MIN)) return;
-    const w2 = tr[2] * tr[2] + tr[4] * tr[4] + tr[6] * tr[6], [bi, bj] = base.get(tr[0]);
-    for (const [k, w] of [[tr[1], tr[2]], [tr[3], tr[4]], [tr[5], tr[6]]]) {
-      if (w <= 1e-9) continue; const g = llave(bi + k % 26, bj + Math.floor(k / 26)), d = e * w / w2;
-      if (!(pide.get(g) >= d)) pide.set(g, d);
-    }
-  });
-  for (const [g, d] of pide) { const queda = RELLENO_MAX - (subido.get(g) || 0) / 100; if (queda < 0.01) pide.delete(g); else if (d > queda) pide.set(g, queda); }
-  if (!pide.size) break;
-  /* lo que deja cada tope: si lo que piden sus vértices lo pasaría, se reparte su holgura en proporción a lo que pide cada uno */
-  const deja = new Map();
-  const topar = (x, z, tope, propio) => {
-    const tr = triangulo(x, z, propio), h = H.get(tr[0]), [bi, bj] = base.get(tr[0]);
-    const holgura = Math.max(0, tope - (h[tr[1]] * tr[2] + h[tr[3]] * tr[4] + h[tr[5]] * tr[6])), V = []; let sube = 0;
-    for (const [k, w] of [[tr[1], tr[2]], [tr[3], tr[4]], [tr[5], tr[6]]]) {
-      if (w <= 1e-9) continue; const g = llave(bi + k % 26, bj + Math.floor(k / 26)), d = pide.get(g);
-      if (d > 0) { V.push([g, d]); sube += w * d; }
-    }
-    if (sube <= holgura + 1e-9) return;
-    const f = holgura / sube; for (const [g, d] of V) if (!(deja.get(g) <= f * d)) deja.set(g, f * d);
-  };
-  muestras(topar); topesExtra(topar, suelo0);
-  const sube = new Map();
-  for (const [g, d] of pide) { const c = Math.floor(Math.min(d, deja.has(g) ? deja.get(g) : d) * 100 + 1e-9); if (c > 0) sube.set(g, c); }
-  if (!sube.size) break;
-  for (const [id, h] of H) { const [bi, bj] = base.get(id); for (let k = 0; k < h.length; k++) { const c = sube.get(llave(bi + k % 26, bj + Math.floor(k / 26))); if (c) h[k] = (Math.round(h[k] * 100) + c) / 100; } }
-  for (const [g, c] of sube) subido.set(g, (subido.get(g) || 0) + c);
-  console.log(`relleno, vuelta ${vueltasRelleno + 1}: ${sube.size} vértices suben`);
-}
+const subido = new Map();   // llave global → centímetros que subió con el relleno (solo para contarlo)
+let vueltasRelleno = 0, sinTerminar = false;
 if (antesRelleno) {
+  const H0 = new Map([...H].map(([id, h]) => [id, Float64Array.from(h)]));
+  const suelo0 = (x, z, propio) => { const tr = triangulo(x, z, propio), h = H0.get(tr[0]); return h[tr[1]] * tr[2] + h[tr[3]] * tr[4] + h[tr[5]] * tr[6]; };
+  /* cada muestra en su triángulo: los vértices con peso (llave, peso, altura), y su altura */
+  const verts = (tr) => { const h = H.get(tr[0]), [bi, bj] = base.get(tr[0]), V = []; for (const [k, w] of [[tr[1], tr[2]], [tr[3], tr[4]], [tr[5], tr[6]]]) if (w > 1e-9) V.push([llave(bi + k % 26, bj + Math.floor(k / 26)), w, h[k]]); return V; };
+  const alturaDe = V => V.reduce((a, [, w, h]) => a + w * h, 0);
+  const todos = cb => { muestras(cb); topesExtra(cb, suelo0); };
+  for (; vueltasRelleno < 60; vueltasRelleno++) {
+    /* a */
+    const piden = new Set();
+    muestras((x, z, tope, propio) => { const V = verts(triangulo(x, z, propio)); if (tope - alturaDe(V) > RELLENO_MIN) for (const [g] of V) piden.add(g); });
+    if (!piden.size) break;
+    /* b */
+    const solo = new Map();
+    todos((x, z, tope, propio) => {
+      const V = verts(triangulo(x, z, propio)); let toca = false; for (const [g] of V) if (piden.has(g)) { toca = true; break; } if (!toca) return;
+      const holgura = Math.max(0, tope - alturaDe(V));
+      for (const [g, w] of V) if (piden.has(g)) { const a = holgura / w; if (!(solo.get(g) <= a)) solo.set(g, a); }
+    });
+    /* c */
+    const pide = new Map();
+    muestras((x, z, tope, propio) => {
+      const V = verts(triangulo(x, z, propio)), e = tope - alturaDe(V); if (!(e > RELLENO_MIN)) return;
+      const R = V.filter(([g]) => solo.get(g) >= 0.01); if (!R.length) return;
+      const w2 = R.reduce((a, [, w]) => a + w * w, 0);
+      for (const [g, w, h] of R) { const d = Math.min(e * w / w2, solo.get(g), tope - h); if (d > 0 && !(pide.get(g) >= d)) pide.set(g, d); }
+    });
+    if (!pide.size) break;
+    /* d */
+    const deja = new Map();
+    todos((x, z, tope, propio) => {
+      const V = verts(triangulo(x, z, propio)), Q = []; let sube = 0;
+      for (const [g, w] of V) { const d = pide.get(g); if (d > 0) { Q.push([g, d]); sube += w * d; } }
+      if (!Q.length) return;
+      const holgura = Math.max(0, tope - alturaDe(V)); if (sube <= holgura + 1e-9) return;
+      const f = holgura / sube; for (const [g, d] of Q) if (!(deja.get(g) <= f * d)) deja.set(g, f * d);
+    });
+    /* e */
+    const sube = new Map();
+    for (const [g, d] of pide) { const c = Math.floor(Math.min(d, deja.has(g) ? deja.get(g) : d) * 100 + 1e-9); if (c > 0) sube.set(g, c); }
+    if (!sube.size) break;
+    for (const [id, h] of H) { const [bi, bj] = base.get(id); for (let k = 0; k < h.length; k++) { const c = sube.get(llave(bi + k % 26, bj + Math.floor(k / 26))); if (c) h[k] = (Math.round(h[k] * 100) + c) / 100; } }
+    for (const [g, c] of sube) subido.set(g, (subido.get(g) || 0) + c);
+    console.log(`relleno, vuelta ${vueltasRelleno + 1}: ${sube.size} vértices suben`);
+  }
+  if (vueltasRelleno >= 60) { sinTerminar = true; console.warn('⚠ el relleno no terminó en 60 vueltas: otra corrida todavía lo cambiaría'); }
   const v = [...subido.values()].map(c => c / 100).sort((a, b) => a - b), q = p => v.length ? v[Math.min(v.length - 1, Math.floor(p * v.length))].toFixed(2) : '0';
   const despues = flotantes();
-  console.log(`el relleno: ${v.length} vértices suben (mediana ${q(0.5)} m, p90 ${q(0.9)} m, máximo ${q(1)} m); las vías a nivel más de 1 m por encima del relieve pasan de ${antesRelleno.flotan} a ${despues.flotan} (de ${despues.tramos})`);
+  console.log(`el relleno: ${v.length} vértices suben (mediana ${q(0.5)} m, p90 ${q(0.9)} m, p99 ${q(0.99)} m, máximo ${q(1)} m) en ${vueltasRelleno} vuelta(s); las vías a nivel más de 1 m por encima del relieve pasan de ${antesRelleno.flotan} a ${despues.flotan} (de ${despues.tramos})`);
 }
 /* 4c. la casa junto al corte queda en su sitio, sobre su zócalo de concreto hasta el nuevo suelo (como canchas.py: zocalo_m, que el
    juego dibuja con el cimiento hasta el terreno, arquitectura.js, y que validar.py cuenta). Donde su base queda más de 0,5 m por
