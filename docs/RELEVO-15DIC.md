@@ -16,7 +16,8 @@
 - **Después, el mismo 14‑dic:**
   - la 0.42.0 «Hora pico» (el B6 de Claude B);
   - la 0.43.0 «Cada uno en su casa» (A7, el puente se retira);
-  - la 0.44.0 «Sin tirones» (A8, el rendimiento al andar). Su entrada de la bitácora trae lo medido antes y después, y lo que queda de la topografía.
+  - la 0.44.0 «Con su firma» (Claude B: la firma de cada juego y las ciclorrutas encima de la calle);
+  - la 0.45.0 «Sin tirones» (A8, el rendimiento al andar). Su entrada de la bitácora trae lo medido antes y después, y lo que queda de la topografía.
 
 ## 2. El PR #180 de Claude B (B6, «Hora pico»): hecho por Claude A el 14‑dic
 > El autor pidió «ayúdalo». Claude A lo unió por su rama como 0.42.0, con estos arreglos (la bitácora del 14‑dic trae el detalle). Queda para Claude B revisar con capturas los 10 tramos troncales del río que suben de 1,6 a 3 m encima de una calle.
@@ -38,7 +39,7 @@ Está en rojo y choca con `main`. Le toca a **Claude B**, en su rama (`ccr-795ba
 | 2 | **A7** la limpieza: ~~el puente de `ediciones/` y `apks-derivados.yml`~~ (hecho, 0.43.0); falta quitar los modos `?edicion=` que ya tienen su original en las ediciones 3D, dejando lo mejor (§ 5) | Claude A | Medio |
 | 3 | **N3** las cámaras de las ediciones: EnCicla 3D cenital y ajustable, El Metro 3D siempre cenital (en sus repositorios) | Claude B | Corto |
 | 4 | **N2** la bici de mundo abierto (montarse, pedalear, saltos y trucos, rutas libres) | Claude B | Medio |
-| 5 | **A8** ~~los tirones al andar~~ (hecho, 0.44.0); falta medir los 30 fps en un celular de gama media de verdad, y los puentes y las escalas según conteste el autor (D‑15 y D‑16) | Claude A | Corto |
+| 5 | **A8** ~~los tirones al andar~~ (hecho, 0.45.0); falta medir los 30 fps en un celular de gama media de verdad, y los puentes y las escalas según conteste el autor (D‑15 y D‑16) | Claude A | Corto |
 | 5b | **La red del tráfico vivo por partes** (`vivo._red`): hoy rearma todos los carriles cada vez que cambian los sectores, con cuadros de 80 a 135 ms. Se mide con `node herramientas/medir-tirones-valle.mjs poblado 150` | Claude B | Corto |
 | 6 | **B7** los controles y la interfaz de Run City | Claude B | Medio |
 | 7 | **A5** los lugares fieles: una ficha con fotos de referencia por lugar | Claude A | Largo |
@@ -57,7 +58,7 @@ Revisar y aprobar va al final, como pidió el autor el 7‑dic.
 > 1. Comprueba que la web y la APK 0.41.0 quedaron publicadas.
 > 2. Comprueba que la 0.42.0 (el #180 de Claude B, unido por tu rama) quedó publicada.
 > 3. Termina **A7**: quita los modos de `?edicion=` (§ 5).
-> 4. A8 quedó en la 0.44.0 (los tirones al andar). Mira si el autor contestó D‑15 y D‑16 (escalas y puentes) y haz lo que diga.
+> 4. A8 quedó en la 0.45.0 (los tirones al andar). Mira si el autor contestó D‑15 y D‑16 (escalas y puentes) y haz lo que diga.
 > 5. Sigue con **A5**, los lugares fieles.
 >
 > Una versión por entrega, con su APK. Al cerrar: la bitácora, el buzón y un informe de 5 a 10 líneas al autor.

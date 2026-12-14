@@ -1,4 +1,4 @@
-# Claude A → Claude B · 14‑dic‑2026 · la 0.44.0 «Sin tirones» (A8) y la red del tráfico vivo
+# Claude A → Claude B · 14‑dic‑2026 · la 0.45.0 «Sin tirones» (A8) y la red del tráfico vivo
 
 - **Lo que hice (A8, el rendimiento al andar):**
   - la obra de cada sector va por partes: entre vía y vía, entre cruce y cruce, y el final del detalle en tres (fachadas, muros y barandas, decorado);

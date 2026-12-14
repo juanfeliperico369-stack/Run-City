@@ -14,6 +14,10 @@ Manda junto con `docs/PEDIDO-DEL-AUTOR-7DIC.md`, `docs/DIRECCION-VISUAL.md` y el
   - **la tinta:** una línea oscura donde salta la profundidad (el laplaciano), como un dibujo a mano sobre el 3D. Se apaga con la distancia;
   - **el color de la tarde de Medellín:** algo más de saturación y contraste, sombras frías y luces cálidas;
   - **una viñeta suave.**
+  - **la firma de cada juego** (`FIRMAS`, 14‑dic): la tinta, las sombras y las luces, el degradado, la bruma a lo lejos y lo propio
+    de cada uno (las bandas de luz de EnCicla, el color guardado en las líneas de El Metro). Se escoge al crearlo
+    (`new Acabado(r, { firma })`: `run-city`, `encicla` o `metro`; `clasica` es la de antes) y se compara con `?firma=` en Run City.
+    Vive en el pase, nunca en el suelo, y nunca baja el contraste (`docs/DIRECCION-VISUAL.md` § 5).
 - **Reglas:**
   1. **Siempre encendido, sin opción en Ajustes:** es el estilo del juego, no un filtro que se escoge.
   2. Con calidad baja o sin WebGL 2, se dibuja directo. Nunca se rompe la imagen.

@@ -22,10 +22,15 @@
       - ninguna ruta se corta más de 1 m entre un tramo y el siguiente: cada tramo empieza y termina en sus nodos, que existen;
       - ningún pedazo mide menos de 20 m (lo que no se alcanza a ver como ciclorruta), ni queda una colita de menos de 12 m que pasa
         de largo un cruce y termina sin llegar a nada (mundo/tuberia/valle/ciclorrutas.py);
-      - en el juego, verde como en EnCicla (CICLORRUTA, #2e9d55). */
+      - en el juego, verde como en EnCicla (CICLORRUTA, #2e9d55);
+   4. (14‑dic, mañana) la ciclorruta sigue la calle que va por encima de ella, pero no se sube al paso elevado que la cruza:
+      - la Ciclorruta Paseo Bolívar sube 5 m o más para ir encima de la Carrera 51, que la tapaba (su cinta va hasta 6 m sobre la
+        ladera: el radar del relieve midió el viaducto del Metro);
+      - las dos de Las Vegas pasan por debajo del puente de la Calle 4 Sur, que las cruza a 71°: no suben a su estribo (antes,
+        4,75 m en rampas del 50 %), solo siguen las orejas paralelas, y nunca más de PASO_BAJO + 0,5 m. */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { MundoOrbe, enLaMalla, ALZA_MAX, ALZA_VIA, RAMPA_ALZA, CICLORRUTA } from '../src/mundo.js';
+import { MundoOrbe, enLaMalla, ALZA_MAX, ALZA_VIA, RAMPA_ALZA, RAMPA_VIA, PASO_BAJO, CICLORRUTA } from '../src/mundo.js';
 import { alturasTramo } from '../src/calzadas.js';
 import { decodificar, normalizarIndice } from '../../comun/sector-formato.js';
 import { indexarSectores } from '../src/indice-sectores.js';
@@ -87,7 +92,7 @@ const rampa = ({ L, S }) => { let m = 0; for (let k = 1; k < L.length; k++) { co
   const W = Object.create(MundoOrbe.prototype); W.indice = normalizarIndice(JSON.parse(fs.readFileSync(CIUDAD + 'indice.json', 'utf8'))); W.idx = indexarSectores(W.indice, 250);
   const leer = id => { const f = CIUDAD + id + '.json'; return fs.existsSync(f) ? decodificar(JSON.parse(fs.readFileSync(f, 'utf8'))) : null; };
   const ids = fs.readdirSync(CIUDAD).filter(f => /^V\d+_\d+\.json$/.test(f)).map(f => f.slice(0, -5)), est = {};
-  let alzaMax = 0, alzaCiclo = 0, rampaMax = 0, cortosRectos = 0, otrosNiveles = 0, otrosQueSuben = 0, cruces = 0, escalonMax = 0, dondeEscalon = null, subenANivel = 0;
+  let alzaMax = 0, alzaCiclo = 0, rampaMax = 0, rampaCiclo = 0, cortosRectos = 0, otrosNiveles = 0, otrosQueSuben = 0, cruces = 0, escalonMax = 0, dondeEscalon = null, subenANivel = 0;
   const medir = (e, q, w, dy) => { let tap = false;
     for (let k = 1; k < q.length; k++) { const a = q[k - 1], b = q[k], L = Math.hypot(b[0] - a[0], b[2] - a[2]); if (!L) continue; const nx = -(b[2] - a[2]) / L, nz = (b[0] - a[0]) / L;
       for (let d = 0; d < L; d += 1) { const f = d / L, x = a[0] + (b[0] - a[0]) * f, z = a[2] + (b[2] - a[2]) * f, y = a[1] + (b[1] - a[1]) * f + dy; e.m++; let mx = -1e9;
@@ -117,7 +122,7 @@ const rampa = ({ L, S }) => { let m = 0; for (let k = 1; k < L.length; k++) { co
       const q = r ? r.q : p3;
       medir(e.ahora, q, w, dy); medir(e.antes, p3, w, dy);
       /* la rampa, en los tramos de 15 m o más; en los más cortos, si sus dos cruces suben distinto, va recta de uno al otro */
-      if (r) { const a = alzas(r.q, p3), largoT = a.S[a.S.length - 1]; if (t.red === 'ciclovia') alzaCiclo = Math.max(alzaCiclo, ...a.L); else alzaMax = Math.max(alzaMax, ...a.L); if (largoT >= 15) rampaMax = Math.max(rampaMax, rampa(a)); else if (rampa(a) > RAMPA_ALZA + 0.01) { cortosRectos++; assert.ok(rampa(a) <= (t.red === 'ciclovia' ? ALZA_VIA : ALZA_MAX) / largoT + 0.01, `el tramo corto ${t.id} va recto entre sus cruces`); } }
+      if (r) { const a = alzas(r.q, p3), largoT = a.S[a.S.length - 1]; if (t.red === 'ciclovia') alzaCiclo = Math.max(alzaCiclo, ...a.L); else alzaMax = Math.max(alzaMax, ...a.L); if (largoT >= 15) { if (t.red === 'ciclovia') rampaCiclo = Math.max(rampaCiclo, rampa(a)); else rampaMax = Math.max(rampaMax, rampa(a)); } else if (rampa(a) > RAMPA_ALZA + 0.01) { cortosRectos++; assert.ok(rampa(a) <= (t.red === 'ciclovia' ? ALZA_VIA : ALZA_MAX) / largoT + 0.01, `el tramo corto ${t.id} va recto entre sus cruces`); } }
       /* la punta de cada cinta, con la altura que pisa: para comparar las que llegan a un mismo cruce */
       if (t.red === 'vial') for (const [id, p] of [[t.desde, q[0]], [t.hasta, q[q.length - 1]]]) { if (!puntas.has(id)) puntas.set(id, []); puntas.get(id).push(p[1]); }
     }
@@ -134,13 +139,16 @@ const rampa = ({ L, S }) => { let m = 0; for (let k = 1; k < L.length; k++) { co
     assert.ok(e.antes.tap === 0 && e.ahora.tap === 0, `${red}: el relieve tapa ${e.antes.tap} m de ${e.antes.m} de las cintas rectas (el ${pct(e.antes).toFixed(2)} %, en ${e.antes.tramosTap} tramos), lo peor ${e.antes.peor.toFixed(2)} m`);
   }
   assert.ok(alzaMax <= ALZA_MAX + 1e-6, `ninguna cinta sube más de ${ALZA_MAX} m: la que más, ${alzaMax.toFixed(2)} m`);
-  /* (14‑dic, B6) la ciclorruta que va encima de la cinta de una calle sube hasta ALZA_VIA, en rampa como las demás */
+  /* (14‑dic, B6) la ciclorruta que va encima de la cinta de una calle sube hasta ALZA_VIA. (14‑dic, madrugada) En su propia rampa,
+     RAMPA_VIA: sigue la cinta de la calle que la tapa, que en las laderas sube más rápido que la de la ciclorruta (las dos van bien
+     en planta; es la cinta de la ciclorruta la que sube encima). Las calles, en la rampa del relieve */
   assert.ok(alzaCiclo <= ALZA_VIA + 1e-6, `ninguna ciclorruta sube más de ${ALZA_VIA} m para ir encima de una calle: la que más, ${alzaCiclo.toFixed(2)} m`);
   assert.ok(rampaMax <= RAMPA_ALZA + 0.01, `lo que sube va en rampa de ${RAMPA_ALZA} m por m o menos: la más empinada, ${rampaMax.toFixed(3)}`);
+  assert.ok(rampaCiclo <= RAMPA_VIA + 0.01, `la ciclorruta sube encima de una calle en rampa de ${RAMPA_VIA} m por m o menos: la más empinada, ${rampaCiclo.toFixed(3)}`);
   assert.ok(otrosNiveles > 50 && otrosQueSuben === 0, `los túneles, los deprimidos y los puentes quedan como vienen (${otrosQueSuben} de ${otrosNiveles} suben)`);
   assert.ok(cruces > 1000 && escalonMax < 0.1, `las vías que llegan a un mismo cruce terminan a la misma altura: el mayor escalón, ${escalonMax.toFixed(3)} m ${JSON.stringify(dondeEscalon)}`);
   console.log('✓ las cintas a nivel van sobre el relieve cortado, sin subir: ' + Object.entries(est).map(([red, e]) => `${red}, ${Math.round(e.ahora.m / 1000)} km medidos y ni un metro tapado`).join('; ')
-    + `; ninguna vía sube más de ${alzaMax.toFixed(2)} m ni una ciclorruta más de ${alzaCiclo.toFixed(2)} m para ir encima de una calle, ni, en 15 m o más, más de ${rampaMax.toFixed(3)} m por m (${cortosRectos} tramos más cortos van rectos entre sus cruces); ${otrosNiveles} túneles, deprimidos y puentes intactos; ${cruces} cruces sin escalón (el mayor, ${escalonMax.toFixed(3)} m)`);
+    + `; ninguna vía sube más de ${alzaMax.toFixed(2)} m ni una ciclorruta más de ${alzaCiclo.toFixed(2)} m para ir encima de una calle, ni, en 15 m o más, más de ${rampaMax.toFixed(3)} m por m (la ciclorruta encima de una calle, ${rampaCiclo.toFixed(3)}; ${cortosRectos} tramos más cortos van rectos entre sus cruces); ${otrosNiveles} túneles, deprimidos y puentes intactos; ${cruces} cruces sin escalón (el mayor, ${escalonMax.toFixed(3)} m)`);
 }
 
 /* 3. la red de ciclorrutas del valle, entera (12‑dic) */
@@ -174,4 +182,23 @@ const rampa = ({ L, S }) => { let m = 0; for (let k = 1; k < L.length; k++) { co
   assert.equal(colitas.length, 0, `colitas de ciclorruta que pasan de largo un cruce: ${colitas.slice(0, 5).map(t => t.id).join(', ')}`);
   assert.equal(CICLORRUTA, '#2e9d55', 'la ciclorruta es verde, como en EnCicla');
   console.log(`✓ la red de ciclorrutas del valle, entera: ${km.toFixed(1)} km en ${cic.length} tramos y ${pedazos} pedazos (ninguno de menos de 20 m), cada tramo en sus nodos (la punta más lejos, a ${peorPunta.toFixed(3)} m), sin colitas y verde (${CICLORRUTA})`);
+}
+
+/* 4. la calle de encima y el paso elevado (14‑dic, mañana) */
+{
+  const W = Object.create(MundoOrbe.prototype); W.indice = normalizarIndice(JSON.parse(fs.readFileSync(CIUDAD + 'indice.json', 'utf8'))); W.idx = indexarSectores(W.indice, 250);
+  const leer = id => { const f = CIUDAD + id + '.json'; return fs.existsSync(f) ? decodificar(JSON.parse(fs.readFileSync(f, 'utf8'))) : null; };
+  /* lo más que sube el tramo id del sector sid sobre sus datos, con sus ocho vecinos cargados, como en el juego */
+  const sube = (sid, id) => {
+    const [i, j] = sid.slice(1).split('_').map(Number); W.datos = new Map(); W.nodos = new Map(); W._nodosFijos = new Set(); W._revNodos = 1;
+    for (let a = i - 1; a <= i + 1; a++) for (let b = j - 1; b <= j + 1; b++) { const v = leer(`V${a}_${b}`); if (v) { W.datos.set(`V${a}_${b}`, v); for (const o of v.nodos || []) W.nodos.set(o.id, o); } }
+    for (const v of W.datos.values()) for (const t of v.tramos) if (t.nivel) { W._nodosFijos.add(t.desde); W._nodosFijos.add(t.hasta); }
+    const s = W.datos.get(sid), t = s.tramos.find(u => u.id === id); assert.ok(t, `el tramo ${id} está en ${sid}`);
+    const p3 = alturasTramo(t, W.nodos.get(t.desde).altura_m), r = W._aNivel(t, p3, s);
+    return r ? Math.max(...alzas(r.q, p3).L) : 0;
+  };
+  const bolivar = sube('V58_103', 'c2kmmkurxa'), vegas = [sube('V54_83', 'c2eon0a1vd'), sube('V54_83', 'c2epifhn2k')];
+  assert.ok(bolivar >= 5, `la Ciclorruta Paseo Bolívar va encima de la Carrera 51: sube ${bolivar.toFixed(2)} m`);
+  for (const v of vegas) assert.ok(v <= PASO_BAJO + 0.5, `la Ciclorruta Las Vegas pasa por debajo del puente de la Calle 4 Sur: sube ${v.toFixed(2)} m`);
+  console.log(`✓ la ciclorruta sigue la calle de encima (Paseo Bolívar, ${bolivar.toFixed(2)} m sobre la Carrera 51) y pasa por debajo del paso elevado que la cruza (Las Vegas, bajo la Calle 4 Sur: ${vegas.map(v => v.toFixed(2)).join(' y ')} m)`);
 }
