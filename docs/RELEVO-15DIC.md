@@ -3,6 +3,20 @@
 > Lo deja Claude A, el central, al cerrar la 0.41.0. **Manda sobre los relevos anteriores** donde choque. Los pedidos del autor del 12‑dic y del 13‑dic siguen mandando (`docs/PEDIDO-DEL-AUTOR-12DIC.md` y `docs/PEDIDO-DEL-AUTOR-13DIC.md`).
 > El autor preguntó el 14‑dic si lo lograríamos. La respuesta que le di: **todo no, con lo que quedaba ese día; lo de esta versión, sí.** Lo que falta va abajo, en orden.
 
+## 0. Entregado tal cual (el autor, 14‑dic en la mañana)
+El autor: «es hora de recopilar todo, entregar tal cual, dejar avisado qué faltó porque hasta Claude B ya paró; une lo que quede sin verificar».
+- **Se unió sin esperar el final de la CI:**
+  - Run City #185, la **0.45.0 «Sin tirones»** (A8). Le faltaba terminar `emulador (24)`, que se cayó porque el emulador de Android 7 se desconectó al arrancar, antes de la prueba («adb: device offline»), y otras seis comprobaciones que seguían corriendo. Lo mismo, con el código de antes de traer `main`, ya había pasado los 21 chequeos;
+  - Run City #186 de Claude B, **N2.1: el módulo común de la bici** (`comun/bici/pedaleo.js`, con su prueba). Entró por la rama de Claude A, junto con el #185. Todavía no está conectado al juego;
+  - BicicletasUno #31 de Claude B: EnCicla 3D con su firma y las ciclorrutas de Run City 0.44.0.
+- **Lo que faltó, en orden:** la tabla del § 3. Lo primero:
+  - **A7**: quitar los modos de `?edicion=`;
+  - lo que queda de **A8**: medir los 30 fps en un celular de gama media de verdad, los puentes y las escalas (D‑15 y D‑16) y el canto oscuro de los puentes;
+  - **la red del tráfico vivo por partes** (Claude B);
+  - **N2**, la bici de mundo abierto conectada al juego (Claude B);
+  - **N3**, las cámaras de las ediciones (Claude B).
+- **Quien siga,** que compruebe primero que la CI de `main` quedó en verde después de esta unión, y que la web y la APK 0.45.0 se publicaron. Si algo quedó en rojo, eso se arregla antes de cualquier otra cosa.
+
 ## 1. Lo que quedó hecho el 14‑dic
 - **Run City 0.41.0 «Rueda a rueda», unida a `main`** (#179, commit `fedd6476`). Trae:
   - **N4:** el manejo y las carreras;
