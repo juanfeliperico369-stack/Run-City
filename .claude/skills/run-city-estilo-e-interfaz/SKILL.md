@@ -1,6 +1,6 @@
 ---
 name: run-city-estilo-e-interfaz
-description: El estilo visual único y las interfaces de Run City Orbe, EnCicla 3D, El Metro 3D y la demo de Turno Cero - el acabado híbrido (tinta, color de tarde y viñeta, siempre encendido), la cámara que le sirve a cada juego, los emblemáticos y cómo rediseñar la portada, los ajustes y el HUD sin romper nada. Úsala antes de tocar juego/src/acabado.js, ediciones/puente/, comun/modelos/hitos.js, la portada, los ajustes o el HUD de cualquiera de los cuatro.
+description: El estilo visual único y las interfaces de Run City Orbe, EnCicla 3D, El Metro 3D y la demo de Turno Cero - el acabado híbrido (tinta, color de tarde y viñeta, siempre encendido), la cámara que le sirve a cada juego, los emblemáticos y cómo rediseñar la portada, los ajustes y el HUD sin romper nada. Úsala antes de tocar juego/src/acabado.js, comun/modelos/hitos.js, la portada, los ajustes o el HUD de cualquiera de los cuatro.
 ---
 # Run City · el estilo y las interfaces (9‑dic‑2026)
 
@@ -9,7 +9,7 @@ híbridos, conviviendo juntos en cada fotograma sin necesidad de cambiar a opcio
 Manda junto con `docs/PEDIDO-DEL-AUTOR-7DIC.md`, `docs/DIRECCION-VISUAL.md` y el pedido del 25‑nov (una sola cámara; nada pintado en el suelo).
 
 ## 1. El acabado híbrido: uno solo para los cuatro juegos
-- **Dónde:** `juego/src/acabado.js` (clase `Acabado`). Run City lo usa en `principal.js` y las ediciones 3D en `ediciones/puente/valle3d.js`.
+- **Dónde:** `juego/src/acabado.js` (clase `Acabado`). Run City lo usa en `principal.js` y las ediciones 3D en sus repositorios (BicicletasUno `src/3d/` y MetroZero).
 - **Qué hace**, en un solo pase sobre la imagen 3D:
   - **la tinta:** una línea oscura donde salta la profundidad (el laplaciano), como un dibujo a mano sobre el 3D. Se apaga con la distancia;
   - **el color de la tarde de Medellín:** algo más de saturación y contraste, sombras frías y luces cálidas;
@@ -37,19 +37,16 @@ Manda junto con `docs/PEDIDO-DEL-AUTOR-7DIC.md`, `docs/DIRECCION-VISUAL.md` y el
 | Juego | Cámara | Dónde |
 |---|---|---|
 | **Run City Orbe** | Combina métodos y debe seguir así: la cámara única que se acerca hasta casi tercera persona, los zooms, el cielo y las perspectivas de los modos | `juego/src/principal.js` (`camara3`), `motor/` (Motor City 6) |
-| **EnCicla 3D** | La del original: **cenital y arcade**. Se inclina sin limitarse del todo: `Cam.cfg().t` (arriba 0, inclinada 0,5, baja 0,85, detrás 0,62). El puente sigue `R.til` con el desplazamiento al nadir y el FOV | `ediciones/puente/encicla.js` → `V3.cenital()` |
-| **El Metro 3D** | La del original: **oblicua y semi‑3D**, con `VC.ob`: clásica 0,45, más inclinada 0,72, casi cenital 0,14. Las vistas GL (conduce, cable, volante) usan perspectiva | `ediciones/puente/metro.js` → `V3.oblicua()` y `V3.perspectiva()` |
+| **EnCicla 3D** | La del original: **cenital y arcade**. Se inclina sin limitarse del todo: `Cam.cfg().t` (arriba 0, inclinada 0,5, baja 0,85, detrás 0,62). El puente sigue `R.til` con el desplazamiento al nadir y el FOV | BicicletasUno `src/3d/` |
+| **El Metro 3D** | La del original: **oblicua y semi‑3D**, con `VC.ob`: clásica 0,45, más inclinada 0,72, casi cenital 0,14. Las vistas GL (conduce, cable, volante) usan perspectiva | MetroZero (El Metro 3D) |
 | **Turno Cero (demo)** | **De persecución**, al estilo de los mundo abierto 3D (GTA III, True Crime, Mafia), con manejo arcade frenético (Reckless Getaway 2, PAKO): la cámara se mete detrás del carro al subir, y a pie se acerca. Trae derrape, nitro y huida con estrellas | `motorcity/juegos/turno-cero/juego/src/persecucion.js` y `escena.js` (`cam.entrarCarrera()`) |
 
-Las ediciones son **el juego original entero**: solo cambia el mapa 2D por el valle 3D. **No llevan nada de Run City** (ni EMSAY, ni Orbe, ni su HUD o su logo, ni «Las Bicis»). Se rehacen con `node herramientas/traer-originales.mjs`, y `--comprobar` lo vigila en la CI.
+Las ediciones son **el juego original entero**: solo cambia el mapa 2D por el valle 3D. **No llevan nada de Run City** (ni EMSAY, ni Orbe, ni su HUD o su logo, ni «Las Bicis»). Viven en sus repositorios, BicicletasUno (`src/3d/`) y MetroZero. El puente de `ediciones/` se retiró en A7 (14‑dic).
 
 ## 3. Rediseñar las interfaces: la portada, los ajustes y el HUD
 **Dónde va cada cambio:**
 - **Run City:** aquí, en `juego/` (`index.html`, `principal.js`, `estilos`).
-- **EnCicla 3D y El Metro 3D:** **en el repositorio del original**: `BicicletasUno` (EnCicla) y `MetroZero` (El Metro). Después:
-  1. se sube el commit en `ediciones/originales.json`;
-  2. se corre `node herramientas/traer-originales.mjs`.
-  - Así el original y su edición 3D nunca se separan. **No se editan a mano** `ediciones/*/index.html`.
+- **EnCicla 3D y El Metro 3D:** **en el repositorio del original**: `BicicletasUno` (EnCicla) y `MetroZero` (El Metro), con sus pruebas y su CI. Así el original y su edición 3D nunca se separan.
 - **Turno Cero:** en `motorcity/juegos/turno-cero/`.
 
 **Reglas (nivel Piso de `motor-city-diseno-ui`, que bloquea la entrega):**

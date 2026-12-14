@@ -9,8 +9,6 @@ const pasos = [
   /* el sin fin común (B2): la lógica de Run Scooter, copia exacta, y su prueba contra el original */
   [process.execPath, ['herramientas/traer-run-scooter.mjs', '--comprobar']],
   [process.execPath, ['pruebas/sin-fin.mjs']],
-  /* las ediciones 3D (§ 3.8): el juego original entero con su puente al valle */
-  [process.execPath, ['herramientas/traer-originales.mjs', '--comprobar']],
   [process.execPath, ['pruebas/comentarios-tragados.mjs']],
   [process.env.PYTHON || 'python3', ['-B', '-m', 'unittest', 'discover', '-s', 'pruebas', '-p', 'test_sectores.py', '-v']],
   [process.env.PYTHON || 'python3', ['-B', 'mundo/tuberia/orbe.py', 'pruebas/fixtures/sectores/ejemplo.json']],

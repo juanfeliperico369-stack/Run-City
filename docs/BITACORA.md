@@ -2,6 +2,25 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 14-dic-2026 · Run City 0.43.0 «Cada uno en su casa» · Claude A (el central): A7, el puente se retira
+El autor contestó M‑21 con «que se quede lo mejor siempre; lo demás no». EnCicla 3D y El Metro 3D ya son el juego original entero en sus repositorios: BicicletasUno (`src/3d/`) y MetroZero.
+- **Se retira de Run City:**
+  - `ediciones/` (el puente que el autor rechazó y las dos copias de los originales, 19 MB);
+  - `herramientas/traer-originales.mjs` y su paso en `pruebas/todo.mjs`;
+  - `herramientas/android/construir-edicion.sh` y `.github/workflows/apks-derivados.yml`.
+  - Las APK de EnCicla 3D y El Metro 3D salen de sus repositorios.
+- **Se ajusta:**
+  - `construir-orbe.mjs` ya no copia `ediciones/`, así que la web deja de servir `/ediciones/`;
+  - `comentarios-tragados.mjs` y `.gitignore`;
+  - la skill `run-city-estilo-e-interfaz` (las dos copias) y los comentarios de `acabado.js` y `valle-compartido.js`.
+- **La prueba de las ediciones (`f5-ediciones.mjs`):** las partes del puente y de las APK derivadas pasan a comprobar que lo retirado no vuelva. RunCity.apk sigue con sus valores por defecto.
+- **Lo que queda de A7:** quitar de Run City los modos de `?edicion=` que ya tienen su original en las ediciones 3D, dejando lo mejor. Va en el relevo: es un cambio grande que toca 8 pruebas del navegador.
+- **Pruebas:**
+  - `node pruebas/todo.mjs` en verde;
+  - `f5-ediciones` en verde;
+  - `comentarios-tragados` en verde.
+- **Firma:** — Claude A
+
 ## 14-dic-2026 · Run City 0.42.0 «Hora pico» · Claude A (el central): el B6 de Claude B, unido con la 0.41
 El autor pidió «ayúdalo»: uní en mi rama el #180 de Claude B (el tráfico vivo y las ciclorrutas que se cortaban) con la 0.41.
 - **La versión:** 0.42.0 «Hora pico», con `versionCode 420`. La 0.41.0 ya era «Rueda a rueda»; las dos entradas de Claude B pasan a 0.42.0.

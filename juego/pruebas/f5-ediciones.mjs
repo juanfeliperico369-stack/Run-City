@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Run City · Fase 5 (R5 y R6 de docs/PLAN-RUN-CITY.md): pruebas honestas de las ediciones derivadas
-   EnCicla (ediciones/encicla/) y El Metro (ediciones/metro/) sobre el mundo único 3D del Valle de Aburrá:
-   1. Las ediciones 3D (ediciones/<id>/index.html) son el original con su puente al valle, sin nada de Run City a la vista.
+   EnCicla y El Metro (?edicion=) sobre el mundo único 3D del Valle de Aburrá:
+   1. El puente de ediciones/ y sus APK se retiraron (A7, 14‑dic): EnCicla 3D y El Metro 3D viven en sus repositorios.
    2. Contenido JSON completo: 11 encargos/oficios en EnCicla (E-01..E-11), 8 capítulos en El Metro (T-01..T-08),
       cero nombres de IA y 100 % de dialogos_ids existentes en su guion.json.
    3. Moneda única estricta (Hojas en EnCicla, Créditos en El Metro), aislamiento de guardado, activación con
@@ -23,16 +23,11 @@ assert.equal(detectarEdicion('?mundo=valle', null), null, 'Run City normal no ac
 assert.equal(detectarEdicion('?edicion=encicla', null)?.id, 'encicla');
 assert.equal(detectarEdicion('?edicion=metro', null)?.id, 'metro');
 
-/* (9‑dic, § 3.8 del pedido del autor del 7‑dic) la edición 3D ya no es un portal a Run City: es el juego original entero
-   (herramientas/traer-originales.mjs) con su puente al valle 3D; el puente no lleva nada de Run City que vea el jugador */
-for (const id of ['encicla', 'metro']) {
-  const html = fs.readFileSync(path.join(RAIZ, 'ediciones', id, 'index.html'), 'utf8');
-  assert.ok(html.includes(`<script type="module" src="../puente/${id}.js"></script>`), `ediciones/${id}/index.html carga su puente al valle`);
-  assert.ok(/<title>[^<]*3D<\/title>/.test(html), `la edición ${id} se llama «… 3D»`);
-  const puente = fs.readFileSync(path.join(RAIZ, 'ediciones', 'puente', id + '.js'), 'utf8') + fs.readFileSync(path.join(RAIZ, 'ediciones', 'puente', 'valle3d.js'), 'utf8');
-  for (const rx of PROHIBIDOS_IA) assert.ok(!rx.test(puente), `Nombre de IA en el puente de ${id}: ${rx}`);
-  for (const rx of [/Las Bicis/, /EMSAY/, /\bOrbe\b/, /Run City/]) assert.ok(!rx.test(puente.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '')), `el puente de ${id} no muestra nada de Run City: ${rx}`);
-}
+/* (14‑dic, A7 del pedido del autor del 12‑dic: «que se quede lo mejor siempre; lo demás no») EnCicla 3D y El Metro 3D viven en
+   sus repositorios, como el juego original entero (BicicletasUno src/3d/ y MetroZero). El puente de ediciones/, que el autor
+   rechazó, y sus APK de aquí se retiraron: que no vuelvan */
+for (const rel of ['ediciones', 'herramientas/traer-originales.mjs', 'herramientas/android/construir-edicion.sh', '.github/workflows/apks-derivados.yml'])
+  assert.ok(!fs.existsSync(path.join(RAIZ, rel)), `${rel} se retiró en A7 y no vuelve`);
 
 /* 2. Integridad de contenido JSON y lógica de cada edición derivada */
 const pruebas = [
@@ -126,17 +121,12 @@ for (const t of pruebas) {
   assert.equal(fiestas, 2);
 }
 
-/* 5. Empaquetado APK independiente (EnCicla.apk / ElMetro.apk) sin alterar RunCity.apk */
+/* 5. RunCity.apk conserva sus valores por defecto (las APK de EnCicla 3D y El Metro 3D salen de sus repositorios) */
 const gradle = fs.readFileSync(path.join(RAIZ, 'herramientas/android/android/app/build.gradle'), 'utf8');
 assert.ok(gradle.includes("project.findProperty('runCityAppId') ?: 'com.runcity.orbe'"), 'build.gradle conserva com.runcity.orbe por defecto');
 assert.ok(gradle.includes("project.findProperty('runCityAppName') ?: '@string/app_name'"), 'build.gradle conserva @string/app_name por defecto');
 const manifest = fs.readFileSync(path.join(RAIZ, 'herramientas/android/android/app/src/main/AndroidManifest.xml'), 'utf8');
 assert.ok(manifest.includes('android:label="${appLabel}"'), 'AndroidManifest usa marcador ${appLabel}');
-const shEd = fs.readFileSync(path.join(RAIZ, 'herramientas/android/construir-edicion.sh'), 'utf8');
-assert.ok(shEd.includes('com.runcity.encicla') && shEd.includes('com.runcity.elmetro'), 'construir-edicion.sh separa applicationId de EnCicla y El Metro');
-assert.ok(shEd.includes('salida="$PWD/$salida"'), 'construir-edicion.sh resuelve una salida relativa desde donde se llamó (apks-derivados.yml busca los APK en la raíz)');
-const wfApk = fs.readFileSync(path.join(RAIZ, '.github/workflows/apks-derivados.yml'), 'utf8');
-assert.ok(wfApk.includes('EnCicla.apk') && wfApk.includes('ElMetro.apk'), 'workflow apks-derivados.yml arma EnCicla.apk y ElMetro.apk');
 
 /* 6. Pulido visual y accesibilidad F7 (nombres legibles de zonas sin slugs con guion y botón A-9 «🔊 Leer» solo si hay voz) */
 for (const t of pruebas) {
@@ -183,5 +173,5 @@ try {
   iniciarVoz();
 }
 
-console.log('✓ Fase 5 (Ediciones derivadas EnCicla y El Metro): 11 oficios EnCicla (Hojas · Gómez), 8 capítulos El Metro (Créditos · Rosalba), zonas legibles, A-9 voz y APKs independientes listos');
+console.log('✓ Fase 5 (Ediciones derivadas EnCicla y El Metro): 11 oficios EnCicla (Hojas · Gómez), 8 capítulos El Metro (Créditos · Rosalba), zonas legibles, A-9 voz; el puente y las APK derivadas, retirados (A7)');
 
