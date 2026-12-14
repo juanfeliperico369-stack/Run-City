@@ -787,7 +787,7 @@ async function iniciar() {
     if (enMetro) return; enMetro = true; pausar(true); $('carga').hidden = false; const texto = '🚀 ' + (nombre || 'Al punto del mapa'); hud.carga(texto, 0.5); let llego = false;
     try {
       await mundo.asegurar(p[0], p[1], f => hud.carga(texto, 0.5 + 0.5 * f));   /* la barra avanza con cada sector */
-      const c = mundo.calleCercana(p[0], p[1], 300);   /* a la calle más cercana del punto: nunca dentro de un edificio ni en el agua */
+      const c = mundo.calleCercana(p[0], p[1], 300) || p;   /* a la calle más cercana del punto; (14‑dic, el autor) sin calle cerca, al punto mismo: el monte y lo rural también se juegan */
       if (c) {
         const [x, z] = mundo.resolver(c[0], c[1], jugador.radio, mundo.superficie(c[0], c[1]).h);
         Object.assign(jugador.e, { x, z, y: mundo.superficie(x, z).h, vy: 0, velocidad: 0, enSuelo: true }); jugador.prev = { ...jugador.e };

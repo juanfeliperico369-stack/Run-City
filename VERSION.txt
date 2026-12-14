@@ -1,4 +1,4 @@
-Run City 0.45.0 (Sin tirones)
-Run-City=0c2da8e
+Run City 0.46.0 (A todas partes)
+Run-City=89de622
 motorcity=81c0241
-armado=4bf0cd2ff810b442eb6d
+armado=ba0e6f851fe5a6f24ca2
