@@ -15,6 +15,10 @@ El autor: «es hora de recopilar todo, entregar tal cual, dejar avisado qué fal
   - **la red del tráfico vivo por partes** (Claude B);
   - **N2**, la bici de mundo abierto conectada al juego (Claude B);
   - **N3**, las cámaras de las ediciones (Claude B).
+- **Lo que quedó publicado:**
+  - **Run City 0.45.0**, web y APK (`v0.45.0-97576a3`);
+  - **EnCicla sigue en la v3.15.0.** El #31 quedó en `main` de BicicletasUno, pero «Publicar EnCicla con pruebas» se frenó dos veces, con pruebas distintas de EnCicla 3D cada vez: «llega frente a la reja de un cerramiento»; y «la bici recorre las calles angostas…» con «por la ladera también llega». Son los bots que esperan por reloj, o una falla real de las ciclorrutas nuevas del #31. **Lo primero de la próxima ventana:** reproducirlas con `node tests/run.js`, hacer que esperen por estado y no por tiempo (sin aflojarlas), o arreglar el #31. Nunca se publica en rojo a la fuerza;
+  - **El Metro sigue en la v3.17.0** (El Metro 3D) y en la v3.16.0 (el original).
 - **Quien siga,** que compruebe primero que la CI de `main` quedó en verde después de esta unión, y que la web y la APK 0.45.0 se publicaron. Si algo quedó en rojo, eso se arregla antes de cualquier otra cosa.
 
 ## 1. Lo que quedó hecho el 14‑dic
