@@ -191,7 +191,8 @@ export class Jugador {
     const vel = (this.extraVel || 1) * (this.habilidades?.has('pulmon') && this.vehiculo.tipo === 'humano' ? 1.1 : 1);
     const k = this.vehiculo.id + '|' + vel + '|' + (this.extraManejo || 1);
     if (this._dinK !== k) { this._dinK = k; this._din = perfilDinamico(this.vehiculo.id, vel, this.extraManejo || 1); }
-    return this._din;
+    /* las carreras (modos/carreras.js) ponen aquí el carro de carreras con su manejo de cada paso */
+    return this.ajusteDinamica && this._din ? this.ajusteDinamica(this._din) : this._din;
   }
   /* un paso fijo de física. control: { mx, my (palanca −1..1), correr, saltar (pulso), freno }; yaw: el giro de la cámara */
   paso(dt, control, yaw) {

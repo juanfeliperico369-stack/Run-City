@@ -169,6 +169,31 @@ export function vehiculo(id, pintura = '#0e6378', pinturaEmisiva = false) {
 const COL4 = ['#c0191c', '#1d4e79', '#e8c25a', '#2f8a3f'];
 const PIEL4 = ['#a8754e', '#6b4428', '#f0c9a8', '#c98e62'];
 export function carroTrafico(v) { const m = new Malla({ separarRuedas: false }); carro(m, COL4[v % 4], 0, false); return m; }
+/* los carros de las carreras de Run City (N4 del pedido del 13‑dic), en metros y sin letras ni marcas, el frente hacia −z:
+   - calle: el carro de siempre con alerón y una franja crema (escala 1,28, como el auto);
+   - stock: el de óvalo, más bajo y ancho, con alerón y un panel crema en cada puerta (escala 1,28);
+   - formula: el monoplaza de ruedas al aire, con alas, pontones, caja de aire y el arco que protege la cabeza (escala 1). */
+export function carroCarrera(pintura = '#0e6378', tipo = 'calle') {
+  const m = new Malla({ separarRuedas: false }), c = pintura, { w, cr, lite, red } = C;
+  if (tipo === 'formula') {
+    m.caja(0, 0.36, 0.25, 0.72, 0.34, 3.0, c); m.caja(0, 0.3, -1.85, 0.34, 0.22, 1.4, c); m.caja(0, 0.24, -2.45, 0.22, 0.14, 0.3, cr);
+    m.caja(0, 0.14, -2.7, 1.86, 0.05, 0.42, DK); m.caja(0, 0.2, -2.7, 1.86, 0.04, 0.12, c);
+    for (const sx of [-1, 1]) {
+      m.caja(sx * 0.62, 0.4, 0.6, 0.5, 0.36, 1.7, c); m.caja(sx * 0.93, 0.22, -2.7, 0.04, 0.2, 0.5, DK); m.caja(sx * 0.52, 0.78, 2.5, 0.04, 0.5, 0.56, DK);
+      rueda(m, sx * 0.82, 0.33, -1.6, 0.33, 0.36, w, 12); rueda(m, sx * 0.8, 0.36, 1.75, 0.36, 0.44, w, 12);
+    }
+    m.caja(0, 0.66, 1.35, 0.46, 0.5, 1.1, c); m.caja(0, 0.98, 2.5, 1.04, 0.06, 0.44, DK); m.caja(0, 1.06, 2.5, 1.04, 0.04, 0.2, c);
+    m.caja(0, 0.78, -0.15, 0.05, 0.05, 0.85, DK); m.caja(0, 0.62, -0.55, 0.05, 0.3, 0.05, DK); m.ico(0, 0.74, 0.05, 0.17, cr);
+    m.caja(0, 0.5, 2.92, 0.2, 0.1, 0.04, red, 1);
+    return m;
+  }
+  carro(m, c, 0, false);
+  if (tipo === 'stock') for (const sx of [-1, 1]) m.caja(sx * 0.66, 0.5, 0.15, 0.02, 0.32, 0.62, cr, 0.25);
+  else m.caja(0, 0.73, 0, 0.3, 0.02, 3.24, cr, 0.25);
+  m.caja(0, 1.0, 1.5, 1.2, 0.05, 0.28, DK); for (const sx of [-1, 1]) m.caja(sx * 0.5, 0.86, 1.52, 0.05, 0.26, 0.12, DK);
+  m.caja(0, 0.38, -1.66, 1.3, 0.08, 0.12, lite, 0.6);
+  return m;
+}
 export function motoTrafico(v) {
   const m = new Malla(); const c = ['#ff5a2a', '#1d4e79', '#a42cff', '#2f8a3f'][v % 4], j = ['#1b4459', '#c0191c', '#3a3f4a', '#c49a2c'][v % 4];
   moto(m, c, 0); motociclista(m, j, '#2b2b33', c, PIEL4[v % 4]); return m;
