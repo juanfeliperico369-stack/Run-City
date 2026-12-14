@@ -141,6 +141,23 @@ export class Acabado {
     info.autoReset = false;
     try { r.render(this.escena, this.cam); } finally { info.autoReset = auto; }
     this._medir();
+    if (this._aDirecto) this._prepararDirecto(escena, camara);
+  }
+  /* (14‑dic, A8) dibujar directo cambia el programa de sombreado de cada material (la pantalla va en sRGB y el lienzo del acabado en
+     lineal), y armarlos todos en el cuadro del cambio era el tirón más largo de la sesión (unos 600 ms a CPU 4×, 22 programas). Ahora
+     se piden antes (render.compile con la pantalla de destino) y se sigue con el acabado mientras el navegador los arma aparte
+     (KHR_parallel_shader_compile): se apaga cuando estén listos, o a los 3 s. Sin esa extensión, se espera 1 s, que es lo que tarda */
+  _prepararDirecto(escena, camara) {
+    const r = this.r, t = performance.now();
+    if (!this._listos) {
+      const prev = r.getRenderTarget(); r.setRenderTarget(null);
+      try { this._listos = [...r.compile(escena, camara)].map(m => r.properties.get(m).currentProgram).filter(p => p?.isReady); }
+      catch { this._listos = []; } finally { r.setRenderTarget(prev); }
+      this._tListos = t; return;
+    }
+    const espera = t - this._tListos;
+    if (r.extensions.has('KHR_parallel_shader_compile') ? espera < 3000 && !this._listos.every(p => p.isReady()) : espera < 1000) return;
+    this.activo = false; this.rt.dispose(); this.paso = 'directo'; this._aDirecto = false; this._listos = null;
   }
   /* (9‑dic, la flexibilidad y la R10 del plan: «nada se siente lento») el acabado se acomoda al teléfono. Si el cuadro típico (la
      mediana de una ventana de 2 s) pasa de 45 ms, primero suelta el antialias y, si sigue lento, se apaga y se dibuja directo, como en
@@ -156,6 +173,6 @@ export class Acabado {
     v.sort((x, y) => x - y); const mediana = v[v.length >> 1]; v.length = 0;
     if (mediana <= 45) return;
     if (this.rt.samples > 0) { this.rt.samples = 0; this.rt.dispose(); this.paso = 'sin antialias'; }
-    else { this.activo = false; this.rt.dispose(); this.paso = 'directo'; }
+    else this._aDirecto = true;   // (14‑dic, A8) se apaga cuando sus sombreadores para la pantalla estén listos (_prepararDirecto)
   }
 }

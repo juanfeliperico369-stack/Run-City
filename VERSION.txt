@@ -1,4 +1,4 @@
-Run City 0.44.0 (Con su firma)
-Run-City=5ee823d
+Run City 0.45.0 (Sin tirones)
+Run-City=97576a3
 motorcity=81c0241
-armado=46f62529433ca77e17cf
+armado=22e9f1d933f2501a58b1
