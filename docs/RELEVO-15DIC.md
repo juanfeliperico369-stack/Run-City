@@ -39,7 +39,7 @@ Está en rojo y choca con `main`. Le toca a **Claude B**, en su rama (`ccr-795ba
 | 2 | **A7** la limpieza: ~~el puente de `ediciones/` y `apks-derivados.yml`~~ (hecho, 0.43.0); falta quitar los modos `?edicion=` que ya tienen su original en las ediciones 3D, dejando lo mejor (§ 5) | Claude A | Medio |
 | 3 | **N3** las cámaras de las ediciones: EnCicla 3D cenital y ajustable, El Metro 3D siempre cenital (en sus repositorios) | Claude B | Corto |
 | 4 | **N2** la bici de mundo abierto (montarse, pedalear, saltos y trucos, rutas libres) | Claude B | Medio |
-| 5 | **A8** ~~los tirones al andar~~ (hecho, 0.45.0); falta medir los 30 fps en un celular de gama media de verdad, y los puentes y las escalas según conteste el autor (D‑15 y D‑16) | Claude A | Corto |
+| 5 | **A8** ~~los tirones al andar~~ (hecho, 0.45.0); falta medir los 30 fps en un celular de gama media de verdad, los puentes y las escalas según conteste el autor (D‑15 y D‑16), y un canto más oscuro (o su sombra) en el borde del tablero de los puentes, para que la ciclorruta que pasa por debajo no se lea cortada (la propuesta de Claude B en `coord/buzon/20261214-0247-claude-b-paso-elevado.md`) | Claude A | Corto |
 | 5b | **La red del tráfico vivo por partes** (`vivo._red`): hoy rearma todos los carriles cada vez que cambian los sectores, con cuadros de 80 a 135 ms. Se mide con `node herramientas/medir-tirones-valle.mjs poblado 150` | Claude B | Corto |
 | 6 | **B7** los controles y la interfaz de Run City | Claude B | Medio |
 | 7 | **A5** los lugares fieles: una ficha con fotos de referencia por lugar | Claude A | Largo |
