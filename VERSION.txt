@@ -1,4 +1,4 @@
-Run City 0.43.0 (Cada uno en su casa)
-Run-City=70cfb3b
+Run City 0.44.0 (Con su firma)
+Run-City=5ee823d
 motorcity=81c0241
-armado=24487c0ba23d21e9c3a1
+armado=46f62529433ca77e17cf

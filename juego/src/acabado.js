@@ -6,46 +6,120 @@
    - una viñeta suave.
    Lo usaban Run City y las ediciones 3D por el puente de ediciones/, retirado en A7 (14‑dic); así las tres se ven de la misma familia. Con la calidad baja,
    o sin WebGL 2, se dibuja directo, como antes. Sin opciones en Ajustes: es el estilo del juego, no un filtro que se escoge. En un
-   teléfono que no da (el cuadro típico de más de 45 ms) se acomoda solo: suelta el antialias y, si no alcanza, se apaga (_medir). */
+   teléfono que no da (el cuadro típico de más de 45 ms) se acomoda solo: suelta el antialias y, si no alcanza, se apaga (_medir).
+   (14‑dic; el autor: «hay que mejorar la identidad visual de EnCicla, El Metro y Run City por una estética más única y original»)
+   Cada juego trae su firma (FIRMAS), en el mismo pase y sin tocar el suelo:
+   - la tinta, del color de su interfaz y con algo del color de lo que bordea, como el dibujo con línea de color de la ilustración;
+   - su color: la saturación, el contraste, la luz y la sombra;
+   - la bruma en capas: más allá de lo que rodea al jugador, el aire toma el color del juego y, más lejos, el del horizonte. Es la
+     perspectiva aérea de los pintores (los cerros lejanos se ven más claros y de otro color), en franjas como un afiche serigrafiado.
+     De noche se apaga;
+   - El Metro, además, deja con todo su color lo que tiene color fuerte (sus líneas, sus trenes y sus avisos) y calma lo demás, como
+     su plano. */
 import { THREE } from './motor.js';
 
 const FRAG = `
 uniform sampler2D tColor; uniform sampler2D tDepth; uniform vec2 uTexel; uniform float uNear; uniform float uFar; uniform float uTinta; uniform float uOrto; uniform float uEsc;
+uniform vec3 uTintaC; uniform vec3 uTintaF; uniform vec4 uColor; uniform vec3 uLuz; uniform vec3 uSombra; uniform vec3 uBrumaA; uniform vec3 uBrumaB; uniform vec3 uBrumaD; uniform vec3 uSel; uniform float uDia;
+uniform vec3 uSombraC; uniform vec3 uLuzC; uniform vec3 uPapel; uniform vec3 uNegro; uniform vec3 uTono;
+uniform vec3 uG0; uniform vec3 uG1; uniform vec3 uG2; uniform vec3 uG3; uniform vec2 uGrad; uniform vec2 uPoster;
 varying vec2 vUv;
 float lin(float d) { return uOrto > 0.5 ? uNear + d * (uFar - uNear) : uNear * uFar / (uFar - d * (uFar - uNear)); }
 vec3 aSRGB(vec3 c) { c = max(c, 0.0); return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
 void main() {
   vec3 c = texture2D(tColor, vUv).rgb;
+  vec2 o = uTexel * uTintaF.z;
   float d0 = lin(texture2D(tDepth, vUv).r);
-  float dl = lin(texture2D(tDepth, vUv - vec2(uTexel.x, 0.0)).r), dr = lin(texture2D(tDepth, vUv + vec2(uTexel.x, 0.0)).r);
-  float du = lin(texture2D(tDepth, vUv + vec2(0.0, uTexel.y)).r), dd = lin(texture2D(tDepth, vUv - vec2(0.0, uTexel.y)).r);
+  float dl = lin(texture2D(tDepth, vUv - vec2(o.x, 0.0)).r), dr = lin(texture2D(tDepth, vUv + vec2(o.x, 0.0)).r);
+  float du = lin(texture2D(tDepth, vUv + vec2(0.0, o.y)).r), dd = lin(texture2D(tDepth, vUv - vec2(0.0, o.y)).r);
   /* en perspectiva el salto se mide contra la distancia; en la vista paralela (las ediciones), contra una escala fija en metros */
   float e = (abs(dl + dr - 2.0 * d0) + abs(du + dd - 2.0 * d0)) / max(uOrto > 0.5 ? uEsc : d0, 0.001);
   float lejos = uOrto > 0.5 ? 1.0 : (1.0 - smoothstep(0.55 * uFar, 0.85 * uFar, d0)) * (1.0 - smoothstep(420.0, 1500.0, d0));
   float tinta = smoothstep(0.018, 0.07, e) * uTinta * lejos;
   vec3 s = aSRGB(c);
   float l = dot(s, vec3(0.299, 0.587, 0.114));
-  s = mix(vec3(l), s, 1.12);
-  s += (s - 0.5) * 0.06;
-  s += vec3(0.024, 0.012, -0.018) * smoothstep(0.45, 0.95, l) + vec3(-0.014, 0.0, 0.026) * (1.0 - smoothstep(0.05, 0.45, l));
-  s *= 1.0 - tinta * 0.5;
-  vec2 q = vUv - 0.5; s *= 1.0 - dot(q, q) * 0.3;
+  /* el color de la firma: lo de color fuerte guarda su saturación y lo demás toma uSel.z (en 1, todo igual) */
+  float cro = max(s.r, max(s.g, s.b)) - min(s.r, min(s.g, s.b));
+  s = mix(vec3(l), s, uColor.x * mix(uSel.z, 1.0, smoothstep(uSel.x, uSel.y, cro)));
+  s += (s - 0.5) * uColor.y;
+  s = pow(max(s, 0.0), vec3(uColor.z));
+  /* la luz en bandas (EnCicla: como su mapa vectorial): uPoster.x niveles, con el borde suave, y uPoster.y cuánto; solo en lo
+     construido, no en el cielo */
+  float lp = dot(s, vec3(0.299, 0.587, 0.114)), fq = fract(lp * uPoster.x);
+  float lq = (floor(lp * uPoster.x) + smoothstep(0.3, 0.7, fq)) / max(uPoster.x, 1.0);
+  s = mix(s, s * (lq / max(lp, 0.02)), uPoster.y * step(0.5, uPoster.x) * (1.0 - step(0.985 * uFar, d0)));
+  s += uLuz * smoothstep(0.45, 0.95, l) + uSombra * (1.0 - smoothstep(0.05, 0.45, l));
+  /* las sombras toman el color de sombra del juego y las luces, el de su luz, sin cambiar cuánta luz tienen (el pintor no pinta la
+     sombra gris); y el juego se imprime en su papel con su tinta: el blanco va a uPapel y el negro a uNegro */
+  vec3 W = vec3(0.299, 0.587, 0.114); float l2 = dot(s, W);
+  s = mix(s, min(uSombraC * (l2 / max(dot(uSombraC, W), 0.05)), 1.0), uTono.x * (1.0 - smoothstep(0.08, 0.5, l2)));
+  s = mix(s, min(uLuzC * (l2 / max(dot(uLuzC, W), 0.05)), 1.0), uTono.y * smoothstep(0.5, 0.98, l2));
+  s = mix(s, mix(uNegro, uPapel, clamp(s, 0.0, 1.0)), uTono.z);
+  /* el mapa de degradado del juego (como el del colorista): cada luz toma el color de su paleta (uG0 la sombra, uG3 la luz), mezclado
+     con el suyo; lo de color fuerte se salva en uGrad.y (El Metro: sus líneas) */
+  l2 = clamp(dot(s, W), 0.0, 1.0);
+  vec3 g = l2 < 0.3333 ? mix(uG0, uG1, l2 * 3.0) : l2 < 0.6667 ? mix(uG1, uG2, l2 * 3.0 - 1.0) : mix(uG2, uG3, l2 * 3.0 - 2.0);
+  s = mix(s, g, uGrad.x * (1.0 - uGrad.y * smoothstep(uSel.x, uSel.y, cro)));
+  /* la bruma en capas, desde donde está el foco (el centro de la imagen): de uBrumaD.x a uBrumaD.y metros más allá llega a
+     uBrumaD.z, y su color va de uBrumaA a uBrumaB. El cielo no la lleva, y de noche se apaga (uDia) */
+  float dc = min(lin(texture2D(tDepth, vec2(0.5)).r), 400.0), dist = max(d0 - dc, 0.0);
+  float b = smoothstep(uBrumaD.x, uBrumaD.y, dist) * uBrumaD.z * uDia * (1.0 - step(0.985 * uFar, d0));
+  s = mix(s, mix(uBrumaA, uBrumaB, smoothstep(uBrumaD.x, uBrumaD.y * 1.8, dist)), b);
+  /* la tinta: su color, con algo del de lo que bordea (más oscuro y más saturado) */
+  s = mix(s, mix(uTintaC, s * s * 0.55, uTintaF.y), tinta * uTintaF.x);
+  vec2 q = vUv - 0.5; s *= 1.0 - dot(q, q) * uColor.w;
   gl_FragColor = vec4(clamp(s, 0.0, 1.0), 1.0);
 }`;
 
+/* las firmas (14‑dic). tinta: su color, fuerza (0,5 era la de antes), propia (cuánto toma del color de lo que bordea) y grosor (en
+   píxeles); sat, con, gamma, luz y sombra: el color; tono: [el color de las sombras, el de las luces] y tonoF, cuánto; papel: [el
+   blanco, el negro] y papelF, cuánto; bruma: [cerca, lejos], brumaD: [empieza, llena] en metros más allá del foco, y brumaF,
+   cuánta; sel: [croma desde, croma hasta, la saturación de lo demás]; vin: la viñeta. La clásica es la de antes, igualita */
+const hex = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
+const NADA = { grad: ['#000000', '#555555', '#aaaaaa', '#ffffff'], gradF: 0, gradSalva: 0, tono: ['#000000', '#ffffff'], tonoF: [0, 0], papel: ['#ffffff', '#000000'], papelF: 0, bruma: ['#000000', '#000000'], brumaD: [100, 600], brumaF: 0, sel: [0, 0.01, 1] };
+export const FIRMAS = {
+  clasica: { ...NADA, tinta: '#000000', fuerza: 0.5, propia: 0, grosor: 1, sat: 1.12, con: 0.06, gamma: 1, luz: [0.024, 0.012, -0.018], sombra: [-0.014, 0, 0.026], vin: 0.3 },
+  /* Run City, la tarde del valle en flor (docs/DIRECCION-VISUAL.md § 4): la tinta verde casi negra, las sombras del verde azulado
+     del cerro, las luces del guayacán, el papel de niebla y, a lo lejos, el rosado de la tarde que se vuelve niebla */
+  'run-city': { tinta: '#12201b', fuerza: 0.66, propia: 0.45, grosor: 1.15, sat: 1.16, con: 0.09, gamma: 1, luz: [0, 0, 0], sombra: [0, 0, 0], grad: ['#12201b', '#2c5a63', '#d2bb93', '#f6ecd8'], gradF: 0.4, gradSalva: 0.55, tono: ['#1f5a5c', '#ffd49a'], tonoF: [0.32, 0.2], papel: ['#eef1e8', '#12201b'], papelF: 0, bruma: ['#e9879f', '#eef1e8'], brumaD: [60, 620], brumaF: 0.24, sel: [0, 0.01, 1], vin: 0.26 },
+  /* EnCicla, el domingo de ciclovía: el azul de noche de su interfaz en la tinta, más gruesa como el trazo de su mapa 2D; colores
+     vivos y claros, las sombras azules y las luces de ámbar y, a lo lejos, el cielo de la mañana */
+  encicla: { tinta: '#0a2342', fuerza: 0.78, propia: 0.2, grosor: 1.6, sat: 1.34, con: 0.1, gamma: 0.94, poster: [5, 0.7], luz: [0, 0, 0], sombra: [0, 0, 0], grad: ['#0a2342', '#2a5a92', '#f0d9a0', '#fff8e6'], gradF: 0.34, gradSalva: 0.6, tono: ['#3a4fa0', '#ffd25a'], tonoF: [0.4, 0.16], papel: ['#f4efd8', '#0a2342'], papelF: 0, bruma: ['#8fd6f5', '#dfe9f5'], brumaD: [80, 760], brumaF: 0.2, sel: [0, 0.01, 1], vin: 0.2 },
+  /* El Metro, su plano: la tinta del azul de su interfaz, fina como un dibujo técnico; las sombras en ese azul, la ciudad en calma y
+     con todo su color lo que lo tiene fuerte (las líneas, los trenes); a lo lejos, la cordillera azul de su panorámica */
+  metro: { tinta: '#13253a', fuerza: 0.58, propia: 0.15, grosor: 1, sat: 1.1, con: 0.12, gamma: 1, luz: [0, 0, 0], sombra: [0, 0, 0], grad: ['#13253a', '#566676', '#c3ccd3', '#f1ece0'], gradF: 0.38, gradSalva: 0.85, tono: ['#28466a', '#f1ece0'], tonoF: [0.15, 0.05], papel: ['#e8ecef', '#13253a'], papelF: 0, bruma: ['#7f9fbf', '#d6ecf3'], brumaD: [50, 560], brumaF: 0.3, sel: [0.14, 0.38, 0.6], vin: 0.14 }
+};
+
 export class Acabado {
-  constructor(render, { calidad = 'media', activo = true } = {}) {
+  constructor(render, { calidad = 'media', activo = true, firma = 'run-city' } = {}) {
     this.r = render; this.activo = !!(activo && calidad !== 'baja' && render.capabilities.isWebGL2); this.tinta = 1;
     if (!this.activo) return;
     const flotante = render.extensions.has('EXT_color_buffer_half_float') || render.extensions.has('EXT_color_buffer_float');
     const dt = new THREE.DepthTexture(2, 2); dt.type = THREE.UnsignedIntType;
     this.rt = new THREE.WebGLRenderTarget(2, 2, { type: flotante ? THREE.HalfFloatType : THREE.UnsignedByteType, samples: calidad === 'alta' ? 4 : 2, depthTexture: dt });
     this.mat = new THREE.ShaderMaterial({
-      uniforms: { tColor: { value: this.rt.texture }, tDepth: { value: dt }, uTexel: { value: new THREE.Vector2(0.5, 0.5) }, uNear: { value: 0.5 }, uFar: { value: 2000 }, uTinta: { value: 1 }, uOrto: { value: 0 }, uEsc: { value: 140 } },
+      uniforms: { tColor: { value: this.rt.texture }, tDepth: { value: dt }, uTexel: { value: new THREE.Vector2(0.5, 0.5) }, uNear: { value: 0.5 }, uFar: { value: 2000 }, uTinta: { value: 1 }, uOrto: { value: 0 }, uEsc: { value: 140 }, uDia: { value: 1 },
+        uTintaC: { value: new THREE.Vector3() }, uTintaF: { value: new THREE.Vector3() }, uColor: { value: new THREE.Vector4() }, uLuz: { value: new THREE.Vector3() }, uSombra: { value: new THREE.Vector3() },
+        uBrumaA: { value: new THREE.Vector3() }, uBrumaB: { value: new THREE.Vector3() }, uBrumaD: { value: new THREE.Vector3() }, uSel: { value: new THREE.Vector3() },
+        uSombraC: { value: new THREE.Vector3() }, uLuzC: { value: new THREE.Vector3() }, uPapel: { value: new THREE.Vector3() }, uNegro: { value: new THREE.Vector3() }, uTono: { value: new THREE.Vector3() },
+        uG0: { value: new THREE.Vector3() }, uG1: { value: new THREE.Vector3() }, uG2: { value: new THREE.Vector3() }, uG3: { value: new THREE.Vector3() }, uGrad: { value: new THREE.Vector2() }, uPoster: { value: new THREE.Vector2() } },
       vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }', fragmentShader: FRAG, depthTest: false, depthWrite: false
     });
     const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.mat); q.frustumCulled = false;
     this.escena = new THREE.Scene(); this.escena.add(q); this.cam = new THREE.Camera();
+    this.ponerFirma(firma);
+  }
+  /* la firma del juego (FIRMAS); una que no existe deja la de Run City */
+  ponerFirma(nombre) {
+    const f = FIRMAS[nombre] || FIRMAS['run-city']; this.firma = FIRMAS[nombre] ? nombre : 'run-city';
+    if (!this.mat) return;
+    const u = this.mat.uniforms;
+    u.uTintaC.value.set(...hex(f.tinta)); u.uTintaF.value.set(f.fuerza, f.propia, f.grosor);
+    u.uColor.value.set(f.sat, f.con, f.gamma, f.vin); u.uLuz.value.set(...f.luz); u.uSombra.value.set(...f.sombra);
+    u.uBrumaA.value.set(...hex(f.bruma[0])); u.uBrumaB.value.set(...hex(f.bruma[1])); u.uBrumaD.value.set(f.brumaD[0], f.brumaD[1], f.brumaF);
+    u.uSel.value.set(...f.sel); u.uSombraC.value.set(...hex(f.tono[0])); u.uLuzC.value.set(...hex(f.tono[1])); u.uPapel.value.set(...hex(f.papel[0])); u.uNegro.value.set(...hex(f.papel[1]));
+    u.uTono.value.set(f.tonoF[0], f.tonoF[1], f.papelF);
+    for (let k = 0; k < 4; k++) u['uG' + k].value.set(...hex(f.grad[k])); u.uGrad.value.set(f.gradF, f.gradSalva); u.uPoster.value.set(...(f.poster || [0, 0]));
   }
   tam() { }   /* el tamaño sale del lienzo en cada cuadro */
   /* dibuja la escena con el acabado (la tinta usa el cerca y el lejos de la cámara; en una cámara paralela, la profundidad es lineal).
@@ -56,6 +130,9 @@ export class Acabado {
     const W = r.domElement.width, H = r.domElement.height;
     if (this.rt.width !== W || this.rt.height !== H) { this.rt.setSize(W, H); this.mat.uniforms.uTexel.value.set(1 / W, 1 / H); }
     const u = this.mat.uniforms; u.uNear.value = camara.near; u.uFar.value = camara.far; u.uTinta.value = tinta; u.uOrto.value = camara.isOrthographicCamera ? 1 : 0;
+    /* cuánto es de día, por el color del horizonte (la bruma de la escena, que sigue la hora en los tres juegos): de noche, la bruma
+       de la firma se apaga */
+    const h = escena.fog?.color; u.uDia.value = h ? Math.min(1, Math.max(0, (0.2126 * h.r + 0.7152 * h.g + 0.0722 * h.b - 0.03) / 0.27)) : 1;
     /* las cuentas del cuadro (render.info: llamadas de dibujo y triángulos, que leen el diagnóstico y las pruebas): las de la escena,
        como las cuenta three.js (reinicia después del pase de las sombras, que no entra), más la del pase. Sin esto, el render() del
        pase las reiniciaba y quedaban en una llamada */

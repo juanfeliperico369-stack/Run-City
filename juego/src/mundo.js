@@ -441,8 +441,20 @@ export const enLaMalla = (q, paso = 10) => {
    ALZA_MAX en metros, RAMPA_ALZA en metros por metro, RADIO_CRUCE el del disco que mira el relieve de un cruce */
 export const ALZA_MAX = 1.5, RAMPA_ALZA = 0.12, RADIO_CRUCE = 4, PUENTE_TAPADO = 1;
 /* (14‑dic) lo más que sube una ciclorruta para ir encima de la cinta de una calle que la tapa (_viaEncima): en las laderas, las dos
-   calzadas de una avenida van a alturas distintas y la ciclorruta del medio quedaba hasta 2 m por debajo de la de arriba */
-export const ALZA_VIA = 3;
+   calzadas de una avenida van a alturas distintas y la ciclorruta del medio quedaba hasta 2 m por debajo de la de arriba.
+   (14‑dic, madrugada) De 3 m a 8 m, y su rampa, RAMPA_VIA, aparte de la del relieve: la calle a nivel tapa la ciclorruta que va por ella,
+   así que no hay «por debajo» (no es un puente: la altura de los puentes no cuenta en _viaEncima) y lo que no sube se ve cortado. Con 3 m y la rampa
+   del relieve, 14 ciclorrutas seguían tapadas (en el Paseo Bolívar, 25 m bajo la Carrera 51, cuya cinta va 4,9 m sobre la de la
+   ciclorruta; en Las Vegas, bajo la Calle 4 Sur): la que más necesita en el valle, 7,5 m (V47_85). Casi todas van paralelas a la calle,
+   por su borde: subida a ella, sigue su cinta, y no se ve un lomo sino la ciclorruta junto a los carriles */
+export const ALZA_VIA = 8, RAMPA_VIA = 0.5;
+/* (14‑dic, mañana) pero junto a un puente sí hay «por debajo»: la calle que CRUZA la ciclorruta (más de 35°) más de PASO_BAJO metros
+   por encima de ella, a menos de PUENTE_CERCA metros de un puente, es el paso elevado (su estribo, que en los datos va a nivel), y la
+   ciclorruta pasa por debajo, como en la calle. Con la regla de la madrugada, en Las Vegas la ciclorruta subía 4,7 m al estribo de la
+   Calle 4 Sur, que la cruza en puente a 71°, en rampas del 50 %, y aun así quedaba un corte de 4 m en el borde del tablero; en la
+   Calle 77 Sur, once ciclorrutas subían hasta 6,9 m. 2,5 m es lo que hace falta para pasar en bici por debajo: una calle más baja que
+   eso, que cruza, no es un puente sino un dato que no cuadra, y la ciclorruta sigue encima. La paralela se sigue siempre */
+export const PASO_BAJO = 2.5, PUENTE_CERCA = 25, COS_CRUCE = Math.cos(35 * Math.PI / 180);
 /* (9‑dic, noche) las unidades deportivas también se cierran (vienen como parque o zona verde, por su nombre) */
 export const DEPORTIVA = /unidad deportiva|zona deportiva|parque deportivo|polideportivo|complejo deportivo|coliseo|estadio|villa deportiva/i;
 const verdesDe = s => { if (!s._verdes) { s._verdes = []; for (const h of s.hitos || []) if (h.tipo === 'verde' && h.poligono && h.poligono.length > 2) { let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity; for (const p of h.poligono) { x0 = Math.min(x0, p[0]); z0 = Math.min(z0, p[1]); x1 = Math.max(x1, p[0]); z1 = Math.max(z1, p[1]); } s._verdes.push({ h, pol: h.poligono, caja: [x0, z0, x1, z1], V: VERDE[h.clase] || VERDE.zona_verde }); } } return s._verdes; };
@@ -2216,6 +2228,7 @@ export class MundoOrbe {
     if (t.nivel) return (t._aNivel = null);
     const vial = t.red === 'vial', borde = vial ? t.ancho_m / 2 : t.ancho_m / 2 + 0.25, dyMin = vial ? 0.07 : DY_BORDE_CICLO + 0.015, ciclo = t.red === 'ciclovia';
     const q = enLaMalla(densa(p3, 4), s.relieve && s.tamano_m ? s.tamano_m / (s.relieve.nx - 1) : 10), n = q.length, L = new Array(n), S = [0];
+    const V = ciclo && !this._soloRelieve ? new Array(n).fill(0) : null;   // lo que sube la ciclorruta para ir encima de una calle
     let falta = false;
     const alt = (x, z) => { const id = this.idSector(x, z); if (id && this.datos.has(id)) return this.altura(x, z); falta = true; return this._suelo(s, x, z); };
     for (let i = 1; i < n; i++) S.push(S[i - 1] + Math.hypot(q[i][0] - q[i - 1][0], q[i][2] - q[i - 1][2]));
@@ -2231,7 +2244,12 @@ export class MundoOrbe {
          una calle va encima de ella, con su borde 1 cm sobre el asfalto. En Guayaquil la cinta de la Carrera 51, alzada 44 cm sobre la
          ladera, tapaba con su andén 32 m de la Ciclorruta Paseo Bolívar, que va por él (la sonda de rayos: 1 % de verde a la vista) */
       L[i] = Math.min(ALZA_MAX, Math.max(0, T - dyMin + 0.03 - p[1]));
-      if (ciclo && !this._soloRelieve) { const e = this._viaEncima(p[0], p[2], borde, () => { falta = true; }); if (e > -Infinity) L[i] = Math.max(L[i], Math.min(ALZA_VIA, e + 0.08 - dyMin + 0.03 - p[1])); }
+      if (V) {
+        /* (14‑dic, mañana) con su rumbo y su altura propia, para pasar por debajo del paso elevado que la cruza junto a un puente */
+        const a = q[Math.max(0, i - 1)], b = q[Math.min(n - 1, i + 1)], ux = b[0] - a[0], uz = b[2] - a[2], lu = Math.hypot(ux, uz);
+        const e = this._viaEncima(p[0], p[2], borde, () => { falta = true; }, p[1] + L[i], lu > 1e-6 ? [[ux / lu, uz / lu]] : null);
+        if (e > -Infinity) V[i] = Math.max(0, Math.min(ALZA_VIA, e + 0.08 - dyMin + 0.03 - p[1]));
+      }
     }
     /* en rampa: lo que sube se extiende a los lados, sin pasar de RAMPA_ALZA por metro */
     for (let i = 1; i < n; i++) L[i] = Math.max(L[i], L[i - 1] - RAMPA_ALZA * (S[i] - S[i - 1]));
@@ -2246,6 +2264,17 @@ export class MundoOrbe {
       if (B !== null) { lo = Math.max(lo, B - RAMPA_ALZA * (St - S[i])); hi = Math.min(hi, B + RAMPA_ALZA * (St - S[i])); }
       L[i] = lo <= hi ? Math.min(hi, Math.max(lo, L[i])) : (A ?? B) + ((B ?? A) - (A ?? B)) * (St ? S[i] / St : 0);
     }
+    /* (14‑dic, madrugada) encima de la calle: después de las puntas y en su propia rampa (RAMPA_VIA), para seguir la cinta de la calle donde
+       la tapa; hacia las puntas baja a la altura de su cruce, con la misma rampa */
+    if (V) {
+      for (let i = 1; i < n; i++) V[i] = Math.max(V[i], V[i - 1] - RAMPA_VIA * (S[i] - S[i - 1]));
+      for (let i = n - 2; i >= 0; i--) V[i] = Math.max(V[i], V[i + 1] - RAMPA_VIA * (S[i + 1] - S[i]));
+      for (let i = 0; i < n; i++) {
+        if (A !== null) V[i] = Math.min(V[i], A + RAMPA_VIA * S[i]);
+        if (B !== null) V[i] = Math.min(V[i], B + RAMPA_VIA * (St - S[i]));
+        L[i] = Math.max(L[i], V[i]);
+      }
+    }
     const sube = L.map(v => v > 0.005); let alguno = false;
     for (let i = 0; i < n; i++) if (sube[i]) { q[i] = [q[i][0], q[i][1] + L[i], q[i][2]]; alguno = true; }
     const r = alguno ? { q, sube } : null;
@@ -2258,19 +2287,29 @@ export class MundoOrbe {
      salvo si alguna muestra cayó en un sector que todavía no ha llegado */
   /* (14‑dic) la altura del eje de la cinta de la calle a nivel más alta que cubre [x, zs] con un margen «hw» a cada lado (el medio
      ancho de la ciclorruta con su borde), o −Infinity. Mira el sector del punto y los que caen a menos de 16 m; si alguno no ha
-     llegado llama a falta(), para que quien pregunta no guarde la respuesta */
-  _viaEncima(x, zs, hw, falta) {
-    let h = -Infinity; const ids = new Set();
+     llegado llama a falta(), para que quien pregunta no guarde la respuesta.
+     (14‑dic, mañana) Con «base» (la altura propia de la ciclorruta) y «rumbos» (los de sus tramos, unitarios en [x, zs]): si hay un
+     puente a menos de PUENTE_CERCA, no cuenta la calle que cruza todos los rumbos (más de 35°; las piezas de un cruce, siempre) más de
+     PASO_BAJO por encima de base: es el paso elevado, y la ciclorruta va por debajo */
+  _viaEncima(x, zs, hw, falta, base = -Infinity, rumbos = null) {
+    let h = -Infinity, alto = -Infinity, puente = false; const ids = new Set(), mira = base > -Infinity;
     for (const dx of [-16, 0, 16]) for (const dz of [-16, 0, 16]) { const id = this.idSector(x + dx, zs + dz); if (id) ids.add(id); }
     for (const id of ids) {
       const d = this.datos.get(id); if (!d) { falta(); continue; }
       const l = this._vialesDe(d).get(Math.floor(x / 20) * 1e6 + Math.floor(zs / 20)); if (!l) continue;
       for (const v of l) {
-        if (v.tri) { h = Math.max(h, sobreTriangulo(x, zs, v.tri, hw)); continue; }
-        const r = distSeg([x, zs], v.a, v.b); if (r.d <= v.r + hw) h = Math.max(h, v.ha + (v.hb - v.ha) * r.t);
+        if (v.puente) { if (mira && !puente && distSeg([x, zs], v.a, v.b).d <= v.r + PUENTE_CERCA) puente = true; continue; }
+        let e, cruza = true;
+        if (v.tri) e = sobreTriangulo(x, zs, v.tri, hw);
+        else {
+          const r = distSeg([x, zs], v.a, v.b); if (r.d > v.r + hw) continue;
+          e = v.ha + (v.hb - v.ha) * r.t;
+          if (rumbos) { const ux = v.b[0] - v.a[0], uz = v.b[1] - v.a[1], lu = Math.hypot(ux, uz); cruza = lu > 1e-6 && rumbos.every(u => Math.abs(ux * u[0] + uz * u[1]) < COS_CRUCE * lu); }
+        }
+        if (mira && cruza && e > base + PASO_BAJO) alto = Math.max(alto, e); else h = Math.max(h, e);
       }
     }
-    return h;
+    return puente ? h : Math.max(h, alto);
   }
   /* las cintas de las calles a nivel de un sector, como se dibujan (_aNivel), en celdas de 20 m, para _viaEncima. Queda fija cuando
      la cinta de cada calle ya quedó guardada; si no, se rehace cuando llegan o se sueltan tramos (_revNodos): la cinta de una calle
@@ -2280,7 +2319,18 @@ export class MundoOrbe {
     const R = new Map(), C = 20, M = 2.5;   // M: el medio ancho de la ciclorruta más ancha con su borde, de sobra
     let fija = true;
     for (const t of d.tramos) {
-      if (t.red !== 'vial' || t.nivel || AEROPUERTO[t.tipo] || t.puntos.length < 2) continue;
+      if (t.red !== 'vial' || AEROPUERTO[t.tipo] || t.puntos.length < 2) continue;
+      /* (14‑dic, mañana) los puentes, sin su altura: solo para saber si hay uno a menos de PUENTE_CERCA (_viaEncima) */
+      if (t.nivel > 0) {
+        const r = t.ancho_m / 2, Mp = r + PUENTE_CERCA;
+        for (let i = 1; i < t.puntos.length; i++) {
+          const a = t.puntos[i - 1], b = t.puntos[i], o = { a, b, r, puente: true };
+          for (let gx = Math.floor((Math.min(a[0], b[0]) - Mp) / C); gx <= Math.floor((Math.max(a[0], b[0]) + Mp) / C); gx++)
+            for (let gz = Math.floor((Math.min(a[1], b[1]) - Mp) / C); gz <= Math.floor((Math.max(a[1], b[1]) + Mp) / C); gz++) { const k = gx * 1e6 + gz, l = R.get(k); if (l) l.push(o); else R.set(k, [o]); }
+        }
+        continue;
+      }
+      if (t.nivel) continue;
       const n0 = this.nodos.get(t.desde); if (!n0) { fija = false; continue; }
       const p3 = alturasTramo(t, n0.altura_m), td = this._aNivel(t, p3, d), pv = td ? td.q : p3, r = t.ancho_m / 2;
       if (t._aNivel === undefined) fija = false;
@@ -2316,7 +2366,10 @@ export class MundoOrbe {
     /* (14‑dic) un nodo de solo ciclorrutas bajo la cinta de una calle: a la altura de ella, como sus ciclorrutas (_aNivel) */
     const ts = this._tramosDeNodo(n.id);
     if (!this._soloRelieve && ts.length && ts.every(u => u.red === 'ciclovia')) {
-      const e = this._viaEncima(x, z, Math.max(...ts.map(u => u.ancho_m / 2 + 0.25)), () => { falta = true; });
+      /* (14‑dic, mañana) con el rumbo de cada ciclorruta al salir del nodo, como en _aNivel: bajo el paso elevado, el nodo no sube */
+      const rumbos = [];
+      for (const u of ts) { const P = u.puntos, k = u.desde === n.id ? 0 : P.length - 1, o = P[k === 0 ? 1 : k - 1], ux = o[0] - P[k][0], uz = o[1] - P[k][1], lu = Math.hypot(ux, uz); if (lu > 1e-6) rumbos.push([ux / lu, uz / lu]); }
+      const e = this._viaEncima(x, z, Math.max(...ts.map(u => u.ancho_m / 2 + 0.25)), () => { falta = true; }, n.altura_m + v, rumbos.length ? rumbos : null);
       if (e > -Infinity) v = Math.max(v, Math.min(ALZA_VIA, e - n.altura_m));
     }
     if (!falta) n._alza = v;
