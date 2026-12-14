@@ -25,7 +25,7 @@
       - en el juego, verde como en EnCicla (CICLORRUTA, #2e9d55). */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { MundoOrbe, enLaMalla, ALZA_MAX, ALZA_VIA, RAMPA_ALZA, CICLORRUTA } from '../src/mundo.js';
+import { MundoOrbe, enLaMalla, ALZA_MAX, ALZA_VIA, RAMPA_ALZA, RAMPA_VIA, CICLORRUTA } from '../src/mundo.js';
 import { alturasTramo } from '../src/calzadas.js';
 import { decodificar, normalizarIndice } from '../../comun/sector-formato.js';
 import { indexarSectores } from '../src/indice-sectores.js';
@@ -87,7 +87,7 @@ const rampa = ({ L, S }) => { let m = 0; for (let k = 1; k < L.length; k++) { co
   const W = Object.create(MundoOrbe.prototype); W.indice = normalizarIndice(JSON.parse(fs.readFileSync(CIUDAD + 'indice.json', 'utf8'))); W.idx = indexarSectores(W.indice, 250);
   const leer = id => { const f = CIUDAD + id + '.json'; return fs.existsSync(f) ? decodificar(JSON.parse(fs.readFileSync(f, 'utf8'))) : null; };
   const ids = fs.readdirSync(CIUDAD).filter(f => /^V\d+_\d+\.json$/.test(f)).map(f => f.slice(0, -5)), est = {};
-  let alzaMax = 0, alzaCiclo = 0, rampaMax = 0, cortosRectos = 0, otrosNiveles = 0, otrosQueSuben = 0, cruces = 0, escalonMax = 0, dondeEscalon = null, subenANivel = 0;
+  let alzaMax = 0, alzaCiclo = 0, rampaMax = 0, rampaCiclo = 0, cortosRectos = 0, otrosNiveles = 0, otrosQueSuben = 0, cruces = 0, escalonMax = 0, dondeEscalon = null, subenANivel = 0;
   const medir = (e, q, w, dy) => { let tap = false;
     for (let k = 1; k < q.length; k++) { const a = q[k - 1], b = q[k], L = Math.hypot(b[0] - a[0], b[2] - a[2]); if (!L) continue; const nx = -(b[2] - a[2]) / L, nz = (b[0] - a[0]) / L;
       for (let d = 0; d < L; d += 1) { const f = d / L, x = a[0] + (b[0] - a[0]) * f, z = a[2] + (b[2] - a[2]) * f, y = a[1] + (b[1] - a[1]) * f + dy; e.m++; let mx = -1e9;
@@ -117,7 +117,7 @@ const rampa = ({ L, S }) => { let m = 0; for (let k = 1; k < L.length; k++) { co
       const q = r ? r.q : p3;
       medir(e.ahora, q, w, dy); medir(e.antes, p3, w, dy);
       /* la rampa, en los tramos de 15 m o más; en los más cortos, si sus dos cruces suben distinto, va recta de uno al otro */
-      if (r) { const a = alzas(r.q, p3), largoT = a.S[a.S.length - 1]; if (t.red === 'ciclovia') alzaCiclo = Math.max(alzaCiclo, ...a.L); else alzaMax = Math.max(alzaMax, ...a.L); if (largoT >= 15) rampaMax = Math.max(rampaMax, rampa(a)); else if (rampa(a) > RAMPA_ALZA + 0.01) { cortosRectos++; assert.ok(rampa(a) <= (t.red === 'ciclovia' ? ALZA_VIA : ALZA_MAX) / largoT + 0.01, `el tramo corto ${t.id} va recto entre sus cruces`); } }
+      if (r) { const a = alzas(r.q, p3), largoT = a.S[a.S.length - 1]; if (t.red === 'ciclovia') alzaCiclo = Math.max(alzaCiclo, ...a.L); else alzaMax = Math.max(alzaMax, ...a.L); if (largoT >= 15) { if (t.red === 'ciclovia') rampaCiclo = Math.max(rampaCiclo, rampa(a)); else rampaMax = Math.max(rampaMax, rampa(a)); } else if (rampa(a) > RAMPA_ALZA + 0.01) { cortosRectos++; assert.ok(rampa(a) <= (t.red === 'ciclovia' ? ALZA_VIA : ALZA_MAX) / largoT + 0.01, `el tramo corto ${t.id} va recto entre sus cruces`); } }
       /* la punta de cada cinta, con la altura que pisa: para comparar las que llegan a un mismo cruce */
       if (t.red === 'vial') for (const [id, p] of [[t.desde, q[0]], [t.hasta, q[q.length - 1]]]) { if (!puntas.has(id)) puntas.set(id, []); puntas.get(id).push(p[1]); }
     }
@@ -134,13 +134,16 @@ const rampa = ({ L, S }) => { let m = 0; for (let k = 1; k < L.length; k++) { co
     assert.ok(e.antes.tap === 0 && e.ahora.tap === 0, `${red}: el relieve tapa ${e.antes.tap} m de ${e.antes.m} de las cintas rectas (el ${pct(e.antes).toFixed(2)} %, en ${e.antes.tramosTap} tramos), lo peor ${e.antes.peor.toFixed(2)} m`);
   }
   assert.ok(alzaMax <= ALZA_MAX + 1e-6, `ninguna cinta sube más de ${ALZA_MAX} m: la que más, ${alzaMax.toFixed(2)} m`);
-  /* (14‑dic, B6) la ciclorruta que va encima de la cinta de una calle sube hasta ALZA_VIA, en rampa como las demás */
+  /* (14‑dic, B6) la ciclorruta que va encima de la cinta de una calle sube hasta ALZA_VIA. (14‑dic, madrugada) En su propia rampa,
+     RAMPA_VIA: sigue la cinta de la calle que la tapa, que en las laderas sube más rápido que la de la ciclorruta (las dos van bien
+     en planta; es la cinta de la ciclorruta la que sube encima). Las calles, en la rampa del relieve */
   assert.ok(alzaCiclo <= ALZA_VIA + 1e-6, `ninguna ciclorruta sube más de ${ALZA_VIA} m para ir encima de una calle: la que más, ${alzaCiclo.toFixed(2)} m`);
   assert.ok(rampaMax <= RAMPA_ALZA + 0.01, `lo que sube va en rampa de ${RAMPA_ALZA} m por m o menos: la más empinada, ${rampaMax.toFixed(3)}`);
+  assert.ok(rampaCiclo <= RAMPA_VIA + 0.01, `la ciclorruta sube encima de una calle en rampa de ${RAMPA_VIA} m por m o menos: la más empinada, ${rampaCiclo.toFixed(3)}`);
   assert.ok(otrosNiveles > 50 && otrosQueSuben === 0, `los túneles, los deprimidos y los puentes quedan como vienen (${otrosQueSuben} de ${otrosNiveles} suben)`);
   assert.ok(cruces > 1000 && escalonMax < 0.1, `las vías que llegan a un mismo cruce terminan a la misma altura: el mayor escalón, ${escalonMax.toFixed(3)} m ${JSON.stringify(dondeEscalon)}`);
   console.log('✓ las cintas a nivel van sobre el relieve cortado, sin subir: ' + Object.entries(est).map(([red, e]) => `${red}, ${Math.round(e.ahora.m / 1000)} km medidos y ni un metro tapado`).join('; ')
-    + `; ninguna vía sube más de ${alzaMax.toFixed(2)} m ni una ciclorruta más de ${alzaCiclo.toFixed(2)} m para ir encima de una calle, ni, en 15 m o más, más de ${rampaMax.toFixed(3)} m por m (${cortosRectos} tramos más cortos van rectos entre sus cruces); ${otrosNiveles} túneles, deprimidos y puentes intactos; ${cruces} cruces sin escalón (el mayor, ${escalonMax.toFixed(3)} m)`);
+    + `; ninguna vía sube más de ${alzaMax.toFixed(2)} m ni una ciclorruta más de ${alzaCiclo.toFixed(2)} m para ir encima de una calle, ni, en 15 m o más, más de ${rampaMax.toFixed(3)} m por m (la ciclorruta encima de una calle, ${rampaCiclo.toFixed(3)}; ${cortosRectos} tramos más cortos van rectos entre sus cruces); ${otrosNiveles} túneles, deprimidos y puentes intactos; ${cruces} cruces sin escalón (el mayor, ${escalonMax.toFixed(3)} m)`);
 }
 
 /* 3. la red de ciclorrutas del valle, entera (12‑dic) */

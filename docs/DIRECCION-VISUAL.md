@@ -81,3 +81,36 @@ Todas las parejas pasan AA (`juego/pruebas/contraste-y-formas.mjs`): la niebla s
 3. **La osadía va en un solo lugar:** el logo. Lo demás queda quieto: niebla, tinta y un acento por pieza.
 4. **El mundo 3D no cambia:** la paleta es de la interfaz y del logo, nunca del suelo. Lo que lleva el teal en el mundo (la ropa del repartidor, la pintura del carro propio) se queda así.
 5. Las ediciones (EnCicla 3D y El Metro 3D) **no llevan nada de esto**: tienen la identidad de su original.
+
+## 5. La firma de cada juego en el acabado (14‑dic‑2026, Claude B)
+El autor, 14‑dic: «hay que mejorar la identidad visual de EnCiCla, El Metro, y Run City por una estética más única y original». Los tres juegos van sobre el mismo valle y el mismo acabado (`juego/src/acabado.js`): la tinta donde salta la profundidad, el color y la viñeta. Desde ahora, ese pase lleva **la firma de cada juego** (`FIRMAS`), como cada revista imprime con su papel y su tinta: el mismo pase, el mismo costo, otra película.
+
+**Cómo cumple las reglas 4 y 5 de la § 4:**
+- **El mundo no cambia:** los materiales del suelo, de las calles y de los edificios tienen los mismos colores. La firma vive en el pase de la imagen, no en el suelo, y no pinta nada en él.
+- **Las ediciones no toman nada de Run City:** cada una tiene su firma, sacada de la paleta de su original. EnCicla toma el azul de noche y el ámbar de su interfaz, y El Metro el azul de su tinta, su papel y la cordillera de su panorámica.
+
+| | Run City | EnCicla | El Metro |
+|---|---|---|---|
+| **La idea** | La tarde del valle en flor | El domingo de ciclovía, como su mapa vectorial | Su plano: la ciudad en calma, con todo su color en las líneas |
+| **La tinta** | Verde casi negro (`#12201b`), con algo del color de lo que bordea | Azul de noche (`#0a2342`), gruesa como el trazo de su mapa 2D | Azul de su interfaz (`#13253a`), fina como un dibujo técnico |
+| **Las sombras y las luces** | El verde azulado del cerro y la luz del guayacán | Azul y ámbar | Su azul y su papel, apenas |
+| **El degradado** (4 colores, de la sombra a la luz) | Tinta, verde azulado, arena y crema | Azul de noche, azul, miel y crema | Tinta, gris azul, concreto y papel |
+| **Lo propio** | — | La luz en cinco bandas, como su mapa vectorial | La saturación solo en lo de color fuerte (las líneas, los trenes) |
+| **A lo lejos** | El rosado de la tarde que se vuelve niebla | El cielo de la mañana | La cordillera azul de su panorámica |
+
+**Las reglas de las firmas:**
+1. **Nunca bajar el contraste.** La primera prueba llevaba el blanco al papel y el negro a la tinta, y la imagen se lavó: ese paso quedó en 0 en las tres. El degradado va sobre los tonos medios (los techos, el asfalto) y conserva las luces y las sombras.
+2. **Lo de color fuerte guarda su color.** El degradado respeta lo saturado (`gradSalva`): las líneas del Metro, la ciclorruta verde y los semáforos.
+3. **La bruma va por capas, desde el foco** (la profundidad del centro de la imagen), y de noche se apaga sola: el pase mide cuánto es de día por el color de la niebla de la escena (`uDia`).
+4. **Lo de siempre sigue:** nada de VHS, grano sucio ni aberración cromática, y en un teléfono que no da, el acabado se acomoda solo (§ 1 de la skill `run-city-estilo-e-interfaz`).
+5. **El costo, medido:** el pase solo suma cuentas y una lectura fija de la profundidad, en el centro de la imagen. En SwiftShader, el pase solo (267 × 559, la mediana de 30 veces) tarda de 7,2 a 8,1 ms con las firmas y de 7,2 a 7,8 ms con el de antes: la diferencia queda dentro del ruido de la medida.
+
+**Cómo se compara:**
+- En Run City, `?firma=clasica`, `?firma=encicla` o `?firma=metro` en la dirección del juego; `clasica` es el acabado de antes, igualito.
+- Con `?depurar`, `RUN_CITY._acabado.ponerFirma('metro')` la cambia en vivo.
+- Las ediciones la escogen en su `mundo3d.js` (`new Acabado(r, { firma: 'encicla' })`).
+
+**Lo que sigue (ideas, todavía sin hacer):**
+- los techos de ladrillo y de teja de Medellín: desde arriba manda el gris de las azoteas (`AZOTEAS`), y las fachadas ya son de ladrillo (`MEDELLIN`);
+- un fantasma más oscuro para lo que tapa la vista: el techo translúcido de una estación lava el cuadro;
+- y, si el autor la quiere más fuerte, la luz en bandas también en Run City.

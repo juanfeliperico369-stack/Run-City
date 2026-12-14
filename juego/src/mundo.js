@@ -441,8 +441,13 @@ export const enLaMalla = (q, paso = 10) => {
    ALZA_MAX en metros, RAMPA_ALZA en metros por metro, RADIO_CRUCE el del disco que mira el relieve de un cruce */
 export const ALZA_MAX = 1.5, RAMPA_ALZA = 0.12, RADIO_CRUCE = 4, PUENTE_TAPADO = 1;
 /* (14‑dic) lo más que sube una ciclorruta para ir encima de la cinta de una calle que la tapa (_viaEncima): en las laderas, las dos
-   calzadas de una avenida van a alturas distintas y la ciclorruta del medio quedaba hasta 2 m por debajo de la de arriba */
-export const ALZA_VIA = 3;
+   calzadas de una avenida van a alturas distintas y la ciclorruta del medio quedaba hasta 2 m por debajo de la de arriba.
+   (14‑dic, madrugada) De 3 m a 8 m, y su rampa, RAMPA_VIA, aparte de la del relieve: la calle a nivel tapa la ciclorruta que va por ella,
+   así que no hay «por debajo» (no es un puente: los puentes no entran en _vialesDe) y lo que no sube se ve cortado. Con 3 m y la rampa
+   del relieve, 14 ciclorrutas seguían tapadas (en el Paseo Bolívar, 25 m bajo la Carrera 51, cuya cinta va 4,9 m sobre la de la
+   ciclorruta; en Las Vegas, bajo la Calle 4 Sur): la que más necesita en el valle, 7,5 m (V47_85). Casi todas van paralelas a la calle,
+   por su borde: subida a ella, sigue su cinta, y no se ve un lomo sino la ciclorruta junto a los carriles */
+export const ALZA_VIA = 8, RAMPA_VIA = 0.5;
 /* (9‑dic, noche) las unidades deportivas también se cierran (vienen como parque o zona verde, por su nombre) */
 export const DEPORTIVA = /unidad deportiva|zona deportiva|parque deportivo|polideportivo|complejo deportivo|coliseo|estadio|villa deportiva/i;
 const verdesDe = s => { if (!s._verdes) { s._verdes = []; for (const h of s.hitos || []) if (h.tipo === 'verde' && h.poligono && h.poligono.length > 2) { let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity; for (const p of h.poligono) { x0 = Math.min(x0, p[0]); z0 = Math.min(z0, p[1]); x1 = Math.max(x1, p[0]); z1 = Math.max(z1, p[1]); } s._verdes.push({ h, pol: h.poligono, caja: [x0, z0, x1, z1], V: VERDE[h.clase] || VERDE.zona_verde }); } } return s._verdes; };
@@ -2216,6 +2221,7 @@ export class MundoOrbe {
     if (t.nivel) return (t._aNivel = null);
     const vial = t.red === 'vial', borde = vial ? t.ancho_m / 2 : t.ancho_m / 2 + 0.25, dyMin = vial ? 0.07 : DY_BORDE_CICLO + 0.015, ciclo = t.red === 'ciclovia';
     const q = enLaMalla(densa(p3, 4), s.relieve && s.tamano_m ? s.tamano_m / (s.relieve.nx - 1) : 10), n = q.length, L = new Array(n), S = [0];
+    const V = ciclo && !this._soloRelieve ? new Array(n).fill(0) : null;   // lo que sube la ciclorruta para ir encima de una calle
     let falta = false;
     const alt = (x, z) => { const id = this.idSector(x, z); if (id && this.datos.has(id)) return this.altura(x, z); falta = true; return this._suelo(s, x, z); };
     for (let i = 1; i < n; i++) S.push(S[i - 1] + Math.hypot(q[i][0] - q[i - 1][0], q[i][2] - q[i - 1][2]));
@@ -2231,7 +2237,7 @@ export class MundoOrbe {
          una calle va encima de ella, con su borde 1 cm sobre el asfalto. En Guayaquil la cinta de la Carrera 51, alzada 44 cm sobre la
          ladera, tapaba con su andén 32 m de la Ciclorruta Paseo Bolívar, que va por él (la sonda de rayos: 1 % de verde a la vista) */
       L[i] = Math.min(ALZA_MAX, Math.max(0, T - dyMin + 0.03 - p[1]));
-      if (ciclo && !this._soloRelieve) { const e = this._viaEncima(p[0], p[2], borde, () => { falta = true; }); if (e > -Infinity) L[i] = Math.max(L[i], Math.min(ALZA_VIA, e + 0.08 - dyMin + 0.03 - p[1])); }
+      if (V) { const e = this._viaEncima(p[0], p[2], borde, () => { falta = true; }); if (e > -Infinity) V[i] = Math.max(0, Math.min(ALZA_VIA, e + 0.08 - dyMin + 0.03 - p[1])); }
     }
     /* en rampa: lo que sube se extiende a los lados, sin pasar de RAMPA_ALZA por metro */
     for (let i = 1; i < n; i++) L[i] = Math.max(L[i], L[i - 1] - RAMPA_ALZA * (S[i] - S[i - 1]));
@@ -2245,6 +2251,17 @@ export class MundoOrbe {
       if (A !== null) { lo = Math.max(lo, A - RAMPA_ALZA * S[i]); hi = Math.min(hi, A + RAMPA_ALZA * S[i]); }
       if (B !== null) { lo = Math.max(lo, B - RAMPA_ALZA * (St - S[i])); hi = Math.min(hi, B + RAMPA_ALZA * (St - S[i])); }
       L[i] = lo <= hi ? Math.min(hi, Math.max(lo, L[i])) : (A ?? B) + ((B ?? A) - (A ?? B)) * (St ? S[i] / St : 0);
+    }
+    /* (14‑dic, madrugada) encima de la calle: después de las puntas y en su propia rampa (RAMPA_VIA), para seguir la cinta de la calle donde
+       la tapa; hacia las puntas baja a la altura de su cruce, con la misma rampa */
+    if (V) {
+      for (let i = 1; i < n; i++) V[i] = Math.max(V[i], V[i - 1] - RAMPA_VIA * (S[i] - S[i - 1]));
+      for (let i = n - 2; i >= 0; i--) V[i] = Math.max(V[i], V[i + 1] - RAMPA_VIA * (S[i + 1] - S[i]));
+      for (let i = 0; i < n; i++) {
+        if (A !== null) V[i] = Math.min(V[i], A + RAMPA_VIA * S[i]);
+        if (B !== null) V[i] = Math.min(V[i], B + RAMPA_VIA * (St - S[i]));
+        L[i] = Math.max(L[i], V[i]);
+      }
     }
     const sube = L.map(v => v > 0.005); let alguno = false;
     for (let i = 0; i < n; i++) if (sube[i]) { q[i] = [q[i][0], q[i][1] + L[i], q[i][2]]; alguno = true; }
