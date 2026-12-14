@@ -22,10 +22,15 @@
       - ninguna ruta se corta más de 1 m entre un tramo y el siguiente: cada tramo empieza y termina en sus nodos, que existen;
       - ningún pedazo mide menos de 20 m (lo que no se alcanza a ver como ciclorruta), ni queda una colita de menos de 12 m que pasa
         de largo un cruce y termina sin llegar a nada (mundo/tuberia/valle/ciclorrutas.py);
-      - en el juego, verde como en EnCicla (CICLORRUTA, #2e9d55). */
+      - en el juego, verde como en EnCicla (CICLORRUTA, #2e9d55);
+   4. (14‑dic, mañana) la ciclorruta sigue la calle que va por encima de ella, pero no se sube al paso elevado que la cruza:
+      - la Ciclorruta Paseo Bolívar sube 5 m o más para ir encima de la Carrera 51, que la tapaba (su cinta va hasta 6 m sobre la
+        ladera: el radar del relieve midió el viaducto del Metro);
+      - las dos de Las Vegas pasan por debajo del puente de la Calle 4 Sur, que las cruza a 71°: no suben a su estribo (antes,
+        4,75 m en rampas del 50 %), solo siguen las orejas paralelas, y nunca más de PASO_BAJO + 0,5 m. */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { MundoOrbe, enLaMalla, ALZA_MAX, ALZA_VIA, RAMPA_ALZA, RAMPA_VIA, CICLORRUTA } from '../src/mundo.js';
+import { MundoOrbe, enLaMalla, ALZA_MAX, ALZA_VIA, RAMPA_ALZA, RAMPA_VIA, PASO_BAJO, CICLORRUTA } from '../src/mundo.js';
 import { alturasTramo } from '../src/calzadas.js';
 import { decodificar, normalizarIndice } from '../../comun/sector-formato.js';
 import { indexarSectores } from '../src/indice-sectores.js';
@@ -177,4 +182,23 @@ const rampa = ({ L, S }) => { let m = 0; for (let k = 1; k < L.length; k++) { co
   assert.equal(colitas.length, 0, `colitas de ciclorruta que pasan de largo un cruce: ${colitas.slice(0, 5).map(t => t.id).join(', ')}`);
   assert.equal(CICLORRUTA, '#2e9d55', 'la ciclorruta es verde, como en EnCicla');
   console.log(`✓ la red de ciclorrutas del valle, entera: ${km.toFixed(1)} km en ${cic.length} tramos y ${pedazos} pedazos (ninguno de menos de 20 m), cada tramo en sus nodos (la punta más lejos, a ${peorPunta.toFixed(3)} m), sin colitas y verde (${CICLORRUTA})`);
+}
+
+/* 4. la calle de encima y el paso elevado (14‑dic, mañana) */
+{
+  const W = Object.create(MundoOrbe.prototype); W.indice = normalizarIndice(JSON.parse(fs.readFileSync(CIUDAD + 'indice.json', 'utf8'))); W.idx = indexarSectores(W.indice, 250);
+  const leer = id => { const f = CIUDAD + id + '.json'; return fs.existsSync(f) ? decodificar(JSON.parse(fs.readFileSync(f, 'utf8'))) : null; };
+  /* lo más que sube el tramo id del sector sid sobre sus datos, con sus ocho vecinos cargados, como en el juego */
+  const sube = (sid, id) => {
+    const [i, j] = sid.slice(1).split('_').map(Number); W.datos = new Map(); W.nodos = new Map(); W._nodosFijos = new Set(); W._revNodos = 1;
+    for (let a = i - 1; a <= i + 1; a++) for (let b = j - 1; b <= j + 1; b++) { const v = leer(`V${a}_${b}`); if (v) { W.datos.set(`V${a}_${b}`, v); for (const o of v.nodos || []) W.nodos.set(o.id, o); } }
+    for (const v of W.datos.values()) for (const t of v.tramos) if (t.nivel) { W._nodosFijos.add(t.desde); W._nodosFijos.add(t.hasta); }
+    const s = W.datos.get(sid), t = s.tramos.find(u => u.id === id); assert.ok(t, `el tramo ${id} está en ${sid}`);
+    const p3 = alturasTramo(t, W.nodos.get(t.desde).altura_m), r = W._aNivel(t, p3, s);
+    return r ? Math.max(...alzas(r.q, p3).L) : 0;
+  };
+  const bolivar = sube('V58_103', 'c2kmmkurxa'), vegas = [sube('V54_83', 'c2eon0a1vd'), sube('V54_83', 'c2epifhn2k')];
+  assert.ok(bolivar >= 5, `la Ciclorruta Paseo Bolívar va encima de la Carrera 51: sube ${bolivar.toFixed(2)} m`);
+  for (const v of vegas) assert.ok(v <= PASO_BAJO + 0.5, `la Ciclorruta Las Vegas pasa por debajo del puente de la Calle 4 Sur: sube ${v.toFixed(2)} m`);
+  console.log(`✓ la ciclorruta sigue la calle de encima (Paseo Bolívar, ${bolivar.toFixed(2)} m sobre la Carrera 51) y pasa por debajo del paso elevado que la cruza (Las Vegas, bajo la Calle 4 Sur: ${vegas.map(v => v.toFixed(2)).join(' y ')} m)`);
 }
