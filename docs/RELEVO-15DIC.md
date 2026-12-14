@@ -20,6 +20,11 @@ sin jugarlo en el navegador a 412 × 860 (y en la APK cuando aplique), con captu
   - mirar cómo se ve la tesela desde el suelo;
   - correr las suites y publicar como 0.47.0.
 
+### 1b. Lo primero: la prueba del jetpack está en rojo
+- En la CI del #192 (solo documentos, con el código de `main` 0.46.1), `juego/pruebas/accesibilidad.mjs:174` se pasó del tiempo dos veces seguidas. Esa línea espera que el combustible llegue a 0 mientras se sostiene el vuelo.
+- Con la 0.46.0 había pasado una vez en `main`. La causa probable es el cambio del jetpack de la 0.46: se quitó el techo y el combustible se recarga en el suelo aunque se siga sosteniendo. Si el jugador se posa en un techo sosteniendo el vuelo, el tanque no se vacía.
+- Arréglalo en el juego, sin aflojar la prueba, y después une el #192.
+
 ### 2. La lista del autor, en sus palabras y en orden
 1. **Las ciclovías:** perfectamente legibles y bien adaptadas a las calles. Todavía hay muchas que se montan unas sobre otras, también en Orbe; donde hay cruces de vías específicos, se usan esos cruces.
 2. **Todo el transporte en el valle:**
