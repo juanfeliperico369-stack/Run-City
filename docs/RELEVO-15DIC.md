@@ -3,6 +3,27 @@
 > Lo deja Claude A, el central, al cerrar la 0.41.0. **Manda sobre los relevos anteriores** donde choque. Los pedidos del autor del 12‑dic y del 13‑dic siguen mandando (`docs/PEDIDO-DEL-AUTOR-12DIC.md` y `docs/PEDIDO-DEL-AUTOR-13DIC.md`).
 > El autor preguntó el 14‑dic si lo lograríamos. La respuesta que le di: **todo no, con lo que quedaba ese día; lo de esta versión, sí.** Lo que falta va abajo, en orden.
 
+## 00. Para el Claude Central (el autor, 14‑dic): Claude B ya no está, y la biblia del proyecto
+- **El trabajo de Claude B pasa al Claude Central.** Se sigue desde lo que él dejó, sin empezar de cero: sus PR ya están unidos, y sus notas están en `coord/buzon/` y en este relevo. Le falta:
+  - la red del tráfico vivo por partes (§ 3, fila 5b);
+  - **N2**: conectar al juego `comun/bici/pedaleo.js`, que ya está en `main`;
+  - **N3** en EnCicla 3D (El Metro 3D ya lo tiene: MetroZero #29);
+  - B7, B4 y B8;
+  - **la publicación de EnCicla, que está frenada** (§ 0).
+- **Cada juego en su repositorio** (lo que el autor pidió desde el principio):
+  - `BicicletasUno`: EnCicla original (2D vectorial) y EnCicla 3D, que es todo lo del original menos los gráficos 2D, con sus mejoras;
+  - `MetroZero`: El Metro original y El Metro 3D;
+  - `Run-City`, aparte. Tiene relación con Run Scooter, pero Run Scooter vive en `RunRunZero`;
+  - Turno Cero es la demo del motor y vive en `motorcity`.
+  
+  Hoy ya está así, menos los modos de `?edicion=`, que siguen dentro de Run City (A7, § 5): hay que quitarlos.
+- **La biblia del proyecto:** un documento único y un HTML único por proyecto (Run City, EnCicla, El Metro, Run Scooter, y Motor City con Turno Cero). Cada uno lleva todo: los juegos, los archivos, el código, las funciones, las mecánicas, la jugabilidad y las ideas. Se parte de lo que ya existe: `node motor.mjs documento` en motorcity y `node tools/todo.mjs` en MetroZero.
+- **Limpiar y organizar, y botar lo que ya no sirva.** Las ramas:
+  - 167 ya están unidas a `main` y se borran sin perder nada;
+  - 23 de otras IA nunca se unieron: se archivan como etiquetas antes de borrarlas;
+  - en los 5 repositorios hay que activar «borrar la rama al unir».
+- **La APK de Turno Cero:** hay que confirmar que `MotorCity-getaway.apk` (la v5.5.2 de motorcity) es la de Turno Cero, o publicarle una propia.
+
 ## 0. Entregado tal cual (el autor, 14‑dic en la mañana)
 El autor: «es hora de recopilar todo, entregar tal cual, dejar avisado qué faltó porque hasta Claude B ya paró; une lo que quede sin verificar».
 - **Se unió sin esperar el final de la CI:**
