@@ -47,3 +47,37 @@
    - ¿algo negro puro a la sombra?
 3. **Medida a CPU 4×:** ≥ 30 fps y ≤ 150 MB.
 4. **Un defecto visible bloquea la unión del PR**, igual que una prueba en rojo.
+
+## 4. La identidad de Run City: el valle en flor (14‑dic‑2026)
+> **El pedido del autor** (14‑dic): «Hay que cambiar nuevamente el logo por otro diseño más artístico relevante a lo que es el juego y minimalista pero atractivo. Además de que hay que dejar los colores de Run Scooter y la revista EMSAY, no en su totalidad porque el juego se basa en eso, pero si conseguir una identidad más original y diferente.»
+
+**El logo** se dibuja con números en `herramientas/logo/dibujar.mjs`, y `herramientas/logo/generar.mjs` saca de ahí los íconos de la web y de Android:
+- **El emblema** (`arte/logo/emblema.svg`): una manzana del valle sobre la isla, en isométrico y con la luz de arriba a la izquierda, como el 3D. Lleva la torre de ladrillo con las ventanas encendidas, el bloque blanco, un guayacán amarillo, la vía con su línea amarilla y quien corre por ella (el punto rosado con su estela), con el sol rosado de la tarde, sobre el verde del cerro. Se lee igual a 48 px.
+- **El ícono adaptable de Android** usa `emblema-adaptable.svg`, el mismo más chico: la isla cabe en la zona segura (el círculo central del 61 %) y el fondo es el verde del cerro.
+- **La marca** (`arte/logo/marca.svg`): «RUN CITY» con letras de bloque propias y su lado de ladrillo hacia abajo a la derecha, como los edificios del emblema. No depende de ninguna fuente.
+- **La tienda** (`arte/tienda/`): el ícono es el mismo de la web. El gráfico destacado lo dibuja `calle()` en `dibujar.mjs` y `generar.mjs` lo pasa a PNG: una calle del valle que cruza el cuadro de lado a lado, sin cortarse, con su ciclorruta y quien va por ella en su sentido, y a la izquierda la marca y el lema.
+
+**La paleta, el valle en flor:**
+
+| Color | Hex | Dónde |
+|---|---|---|
+| Cerro | `#17382f` | El fondo del ícono, la barra del navegador y el foco sobre el papel |
+| Cerro medio | `#2f6b52` | El botón principal («Repartir») y las cifras sobre el papel |
+| Ladrillo | `#a8442b` | El lado de la isla, el sello de EMSAY, la Racha y el nombre en el diálogo |
+| Guayacán | `#f4c430` | El «HOY», la franja de la misión y el foco sobre lo oscuro |
+| Rosado | `#e9879f` | El sol, quien corre y el lema |
+| Niebla | `#eef1e8` | El papel de los paneles y la cara de las letras |
+| Tinta | `#12201b` | La letra y los bordes sobre el papel |
+
+Todas las parejas pasan AA (`juego/pruebas/contraste-y-formas.mjs`): la niebla sobre el cerro medio da 5,5 : 1; la letra clara sobre el ladrillo, 5,6; la tinta sobre el rosado, 6,8.
+
+**Lo que queda de antes, a propósito:**
+- de **Run Scooter**, el naranja, hecho ladrillo;
+- de **EMSAY**, el papel, el «HOY» amarillo, el sello y la cabecera de la edición.
+
+**Las reglas de la interfaz:**
+1. **Cada pieza es una pieza de la maqueta**, como la isla del emblema: la cara en niebla y su lado abajo (`box-shadow: 0 Npx 0`), en vez de la sombra corrida de la historieta. La hoja de la portada lleva el lado de ladrillo, como la isla.
+2. **Sin mayúsculas sostenidas** en los rótulos, los botones y los títulos. Las que quedan son palabras que ya se escriben así («HOY», «EMSAY»).
+3. **La osadía va en un solo lugar:** el logo. Lo demás queda quieto: niebla, tinta y un acento por pieza.
+4. **El mundo 3D no cambia:** la paleta es de la interfaz y del logo, nunca del suelo. Lo que lleva el teal en el mundo (la ropa del repartidor, la pintura del carro propio) se queda así.
+5. Las ediciones (EnCicla 3D y El Metro 3D) **no llevan nada de esto**: tienen la identidad de su original.

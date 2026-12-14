@@ -2,6 +2,83 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 14-dic-2026 · Run City 0.41.0 · Claude A (el central): la cara nueva, el logo y la paleta del valle en flor
+El autor, el 14‑dic: «Hay que cambiar nuevamente el logo por otro diseño más artístico relevante a lo que es el juego y minimalista pero atractivo. Además de que hay que dejar los colores de Run Scooter y la revista EMSAY, no en su totalidad porque el juego se basa en eso, pero si conseguir una identidad más original y diferente.»
+
+**Qué cambió** (va en la misma 0.41.0, que aún no sale):
+- **El logo**, dibujado con números en `herramientas/logo/dibujar.mjs`:
+  - **el emblema:** la manzana del valle en la isla, en isométrico y con la luz de arriba a la izquierda (la torre de ladrillo con las ventanas encendidas, el bloque blanco, un guayacán, la vía con quien corre y el sol rosado, sobre el verde del cerro);
+  - **la marca:** «RUN CITY» con letras de bloque propias, recortadas para que todas midan lo mismo, y su lado de ladrillo; ya no depende de una fuente del sistema;
+  - **los íconos:** `node herramientas/logo/generar.mjs` saca los de la web y los 15 de Android; el primer plano adaptable va más chico, dentro de la zona segura, y su fondo pasa a `#17382F`;
+  - **la tienda:** el ícono 512 (RGBA) y el gráfico destacado, dibujado también en `dibujar.mjs` (`calle()`): la calle cruza el cuadro de lado a lado con su ciclorruta, y quien va por ella sigue la vía. El autor vio que en la ilustración de antes «la calle no sigue» y el conductor iba hacia un barranco.
+- **La paleta del valle en flor** (`docs/DIRECCION-VISUAL.md` § 4):
+  - el cerro `#17382f` y `#2f6b52`, el ladrillo `#a8442b`, el guayacán `#f4c430`, el rosado `#e9879f`, la niebla `#eef1e8` y la tinta `#12201b`;
+  - está en `juego/estilos.css` y en el tema de Run City (`comun/ui/temas.json`). El tema ahora acepta superficies propias por juego (`superficies`), sin tocar las de EnCicla ni las de El Metro;
+  - la PWA y la barra del navegador van con `#17382F`.
+- **Cada pieza es una pieza de la maqueta:** la cara en niebla y su lado abajo, en vez de la sombra corrida de la historieta. La hoja de la portada lleva el lado de ladrillo, como la isla. Los rótulos, los botones y los títulos van sin mayúsculas sostenidas.
+- **Lo que se queda a propósito:** de Run Scooter, el naranja hecho ladrillo; de EMSAY, el papel, el «HOY» amarillo, el sello y la cabecera. El mundo 3D no cambia.
+
+**Lo que se probó:**
+- `contraste-y-formas.mjs` en verde. Sus halos de papel ahora miran la constante `PAPEL` de `tema.js` y no un hex escrito a mano; la intención no cambia.
+- `interfaz-nueva.mjs`, `arte-tienda.mjs`, `arte-tienda-derivados.mjs` y `comentarios-tragados.mjs`, en verde.
+- Capturas a 412 × 860 y a 860 × 412 de la portada, los ajustes y el HUD jugando, sin errores en la página.
+
+**Se descartó para el logo** (M‑29 de `docs/PREGUNTAS-PENDIENTES.md`):
+- un libro abierto con el sol, que se leía como una aplicación de lectura;
+- una pirámide de ladrillo y una montaña de papel, que parecían árboles de Navidad;
+- una «r» hecha vía, que parecía un tubo;
+- una glorieta, que se leía «Q»;
+- la suela de un tenis con la ciudad, donde la ciudad se perdía.
+
+- **Firma:** — Claude A
+
+## 13-dic-2026 · Run City 0.41.0 «Rueda a rueda» · Claude A (el central): el manejo y las carreras (N4)
+El autor, el 13‑dic: «para Run City necesito que adapte en algunos vehículos la forma de manejo y de carreras que ya contienen muchos juegos de carreras conocidos como Need For Speed, Fórmula 1, Nascar, etc. Esto servirá mucho para lo que se convertirá Turno Cero». Es la N4 de `docs/PEDIDO-DEL-AUTOR-13DIC.md`, la mía en el reparto. Solo se toman mecánicas: ningún nombre, arte ni música de esos juegos, y ninguna marca.
+
+**Qué cambió:**
+- **Motor City 5.10.0** (motorcity #81, unido en verde): `motor-v6/src/fisica/manejo-carrera.js`, para que Turno Cero lo herede. Tres perfiles:
+  - **callejera:** derrape con el freno de mano, que carga el nitro, y el nitro de un toque;
+  - **gran premio:** carga aerodinámica, llantas que se gastan (blanda, media y dura), pits con limitador de 80 km/h y cambio de llantas en 2,4 s, y la zona de adelantar: si pasa la línea de detección a menos de 1 s del de adelante, se abre el ala en la recta;
+  - **rueda a rueda:** el rebufo que chupa detrás de otro, el empuje en grupo y los toques que no frenan.
+  - Lo común: los «casi» y los golpes dan eventos y sonido, y el carro se sacude.
+- **El circuito** (`juego/src/circuitos.js`): sale de las calles de carros que hay cerca del jugador, con sus puentes y sin las peatonales ni las escaleras.
+  - Busca un ciclo de 1,5 a 3 km en el grafo de la red vial, lo suaviza y lo deja al ancho de la calzada (sin los andenes).
+  - Calcula la velocidad de cada curva y marca la línea de detección y los pits.
+  - Los rivales siguen su línea, frenan antes de las curvas, buscan el rebufo y adelantan por el lado libre.
+- **El modo** (`juego/src/modos/carreras.js`). Se abre con «🏁 Carreras» en la pausa y con «Circuito» en la portada:
+  - lo que se arma: la parrilla de seis, la cuenta con cinco luces (en el HUD y en el pórtico), las vallas rojas y blancas cada 2 m (naranjas por dentro de las curvas cerradas), los conos de los pits y las vueltas según el largo (de 1 a 3, unos 3 minutos);
+  - el HUD en la esquina: el puesto, la vuelta, el tiempo, el nitro y las llantas;
+  - los botones del nitro (🔥), el derrape (↯, sostenido) y el de adelantar (⇈), que solo aparece cuando se puede; en el teclado, N o Shift, la barra y F;
+  - durante la carrera el tráfico se esconde y se guarda el vehículo de antes;
+  - los resultados en un panel, y los récords en el guardado.
+- **Los carros de carrera** (`juego/src/dinamica.js` y `comun/modelos/vehiculos.js`): el deportivo (200 km/h), el monoplaza (280 km/h) y el de óvalo (250 km/h).
+  - Tienen cifras del orden de las reales y la suspensión dura: se balancean menos que el carro de calle.
+  - Los modelos son de colores planos, sin marcas ni números de equipos.
+- **El gancho** `ajusteDinamica` en `juego/src/jugador.js`: el modo multiplica la dinámica del carro (el nitro, el rebufo, las llantas) sin tocar la de la ciudad.
+- **El radar** (`juego/src/gps.js`) dibuja el circuito y a los rivales con su color.
+- **El guardado** (`juego/src/guardado.js`) suma `carreras`: las ayudas y, por tipo, las corridas, las ganadas, el mejor puesto y la mejor vuelta. No rompe el guardado: se mezcla con la base.
+- **Solo en Orbe y Orbe II.** En el valle la gente cruza la calle, y en las ediciones ni se ofrece. Lo anoté como M‑28 en `docs/PREGUNTAS-PENDIENTES.md`.
+
+**Pruebas (en `juego/pruebas/todo.mjs` y en la CI):**
+- `circuitos.mjs`: el circuito cerca del Kilómetro Cero va sobre la calzada (a menos de media calzada y 0,5 m del centro de una vía) y cierra; un rival da la vuelta sin salirse y pasa con el rebufo.
+- `carreras.mjs`: una carrera entera, con las luces en orden, nada que se mueva en la cuenta, la meta, los seis puestos, el panel y los récords; en el gran premio, el limitador de los pits y el cambio de llantas; salir no cuenta.
+- `carreras-navegador.mjs`, a 412 × 860 y con toques, en la CI de `juego.yml`:
+  - la portada y el panel, con botones de 44 px o más;
+  - la cuenta no deja arrancar;
+  - un piloto con las flechas anda 300 m sin pasar las vallas;
+  - el nitro se prende con su botón;
+  - la pausa congela el tiempo, y terminar la carrera devuelve el vehículo, el tráfico y el HUD.
+- `dinamica.mjs` incluye los tres carros nuevos: llegan a su máxima, suben, frenan, doblan sin pasarse del agarre, se balancean apenas y no saltan.
+
+**Lo que sigue:**
+- **N4 en Turno Cero:** el manejo ya está en el motor. Lo conecta quien lleve Turno Cero, sin rehacerlo.
+- **Las motos de carrera** (M‑27): con el mismo motor y otro perfil.
+- **Claude B:** N3 (las cámaras y los modos de las ediciones) y N2/B7 (la bici como la de los juegos de mundo abierto).
+- **Toqué dos archivos de Claude B, poco:**
+  - `juego/src/dinamica.js`: solo agregué las tres entradas de carrera y el balanceo por vehículo (`rolido`);
+  - `juego/src/jugador.js`: solo el gancho `ajusteDinamica`.
+- **Firma:** — Claude A
+
 ## 13-dic-2026 · Run City 0.40.0 «Mapa en limpio» · Claude A (el central): el mapa como el de EnCicla, y el pedido del 13‑dic
 El autor, el 13‑dic, sobre el mosaico de lo lejano frente al GPS de EnCicla: «este tipo de mapa no es el que quiero, se ve horrendo, el de EnCiCla o el del metro si son buenos mapas, así que recrea lo igual y mejor». Y luego: «dale a ese mapa un aspecto más minimalista».
 

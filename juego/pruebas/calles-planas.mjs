@@ -6,8 +6,10 @@
    1. El valle entero, con las funciones del juego: ninguna vía, ciclovía ni cruce a nivel sube sobre el relieve.
    2. La herramienta, en nueve sectores del Centro copiados aparte:
       - con un lomo de 2 m sobre la Carrera 52 (cuatro vértices del relieve), la comprobación lo encuentra;
-      - la herramienta lo corta: los vértices del lomo bajan, ningún vértice sube y del archivo cambia solo el relieve (y algún
-        zócalo), y la comprobación queda en verde;
+      - la herramienta lo corta: los vértices del lomo bajan, del archivo cambia solo el relieve (y algún zócalo), y la comprobación
+        queda en verde;
+      - (13‑dic) lo que sube, el relleno bajo las vías que quedaban por encima del relieve, queda junto a una vía y no tapa nada:
+        ninguna casa queda enterrada y ninguna cancha sube;
       - otra corrida no cambia nada: sale igual cada vez.
    Uso: node juego/pruebas/calles-planas.mjs */
 import fs from 'node:fs';
@@ -17,7 +19,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { decodificar } from '../../comun/sector-formato.js';
 import { alturasTramo } from '../src/calzadas.js';
-import { densa } from '../src/mundo.js';
+import { densa, RADIO_CRUCE } from '../src/mundo.js';
 
 const raiz = fileURLToPath(new URL('../..', import.meta.url));
 const HERRAMIENTA = path.join(raiz, 'herramientas/aplanar-valle.mjs'), CIUDAD = path.join(raiz, 'mundo/valle/ciudad');
@@ -79,7 +81,30 @@ try {
     for (let k = 0; k < ha.length; k++) if (hb[k] > ha[k] + 1e-9) suben++;
   }
   ok(!otro, 'del archivo cambia solo el relieve (y algún zócalo)' + (otro ? `: en ${otro} sectores cambió algo más` : ''));
-  ok(!suben, 'solo se corta, nunca se rellena' + (suben ? `: ${suben} vértices subieron` : ': ningún vértice sube'));
+  /* (13‑dic) el relleno: lo que sube, sube junto a una vía a nivel (cerca de su borde o de su cruce: la malla es de 10 m) y no tapa
+     nada: ninguna casa queda enterrada (lo más alto bajo su huella, por debajo de su base) y ninguna cancha sube */
+  const sa = new Map([...antes].map(([id, t]) => [id, decodificar(JSON.parse(t))])), sd = new Map([...despues].map(([id, t]) => [id, decodificar(JSON.parse(t))]));
+  const sueloDe = (S, x, z) => {
+    const s = S.get('V' + Math.floor(x / 250) + '_' + Math.floor(z / 250)); if (!s) return null;
+    const h = s.relieve.alturas_m, u = (x - s.origen[0]) / 10, v = (z - s.origen[1]) / 10, i = Math.max(0, Math.min(24, Math.floor(u))), j = Math.max(0, Math.min(24, Math.floor(v)));
+    const f = Math.min(1, Math.max(0, u - i)), g = Math.min(1, Math.max(0, v - j)), k = j * 26 + i;
+    return f + g <= 1 ? h[k] * (1 - f - g) + h[k + 1] * f + h[k + 26] * g : h[k + 27] * (f + g - 1) + h[k + 26] * (1 - f) + h[k + 1] * (1 - g);
+  };
+  const ejes = [];
+  for (const s of sd.values()) for (const t of s.tramos) if (!t.nivel && t.puntos?.length >= 2) for (let n = 1; n < t.puntos.length; n++) ejes.push([t.puntos[n - 1], t.puntos[n], t.ancho_m / 2 + 0.25]);
+  const aBorde = (x, z) => { let d = Infinity; for (const [a, b, r] of ejes) { const dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz, q = L2 ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / L2)) : 0; d = Math.min(d, Math.hypot(x - a[0] - dx * q, z - a[1] - dz * q) - r); } return d; };
+  let lejos = 0, enterradas = 0, canchas = 0;
+  for (const id of ids) {
+    const a = sa.get(id), b = sd.get(id), ha = a.relieve.alturas_m, hb = b.relieve.alturas_m;
+    for (let k = 0; k < ha.length; k++) if (hb[k] > ha[k] + 1e-9 && aBorde(b.origen[0] + (k % 26) * 10, b.origen[1] + Math.floor(k / 26) * 10) > RADIO_CRUCE + 15) lejos++;
+    for (const o of b.objetos || []) {
+      if (!o.huella || !Number.isFinite(o.base_m)) continue;
+      const alto = S => Math.max(...o.huella.map(([x, z]) => sueloDe(S, x, z) ?? -Infinity));
+      if (alto(sd) > Math.max(alto(sa), o.base_m - 0.05) + 0.005) enterradas++;
+    }
+    for (const h of b.hitos || []) if (h.tipo === 'cancha' && h.centro && sueloDe(sd, ...h.centro) > sueloDe(sa, ...h.centro) + 0.005) canchas++;
+  }
+  ok(!lejos && !enterradas && !canchas, `lo que sube (el relleno, ${suben} vértices) queda junto a una vía y no tapa nada` + (lejos || enterradas || canchas ? `: ${lejos} vértices lejos de las vías, ${enterradas} casas enterradas y ${canchas} canchas que suben` : ': ninguna casa enterrada ni cancha que suba'));
   const h2 = decodificar(JSON.parse(despues.get(ID))).relieve.alturas_m, bajan = ks.map((k, n) => hLomo[n] - h2[k]), media = bajan.reduce((a, b) => a + b, 0) / bajan.length;
   ok(media >= 1, `los cuatro vértices del lomo bajan ${media.toFixed(2)} m en promedio (de ${bajan.map(b => b.toFixed(2)).join(', ')} m)`);
   const rd = correr('--dir', tmp, '--comprobar');

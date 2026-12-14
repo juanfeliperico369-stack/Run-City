@@ -183,6 +183,173 @@ if (!COMPROBAR && bajado.size) for (let r = 0; r < 12; r++) {
   console.log(`vuelta ${r + 1}: ${sube.size} vértices suben lo que se cortó de más`);
 }
 for (const [g, b] of bajado) if (!(b > 0)) bajado.delete(g);
+/* 4d. el relleno (13‑dic; el pedido del 12‑dic: «el relieve se corta o se rellena debajo»). Donde una vía a nivel queda por encima del
+   relieve (lo dejó así el corte, que baja también el vértice de al lado, a 10 m, o ya venía así del craqueo), la tierra sube hasta la
+   vía, como un terraplén: cada muestra de las de 3 que queda más de RELLENO_MIN por debajo de su tope pide subir los vértices de su
+   triángulo lo justo (el corte, al revés), y cada vértice sube lo más que le pidan, sin pasar nunca de la altura de la vía que lo pide.
+   Nunca tapa nada: lo que no se puede tapar pone un tope, y cada tope reparte su holgura entre los vértices de su triángulo que suben,
+   en proporción a lo que piden (así ninguna muestra pasa de su tope, aunque la pidan desde varios lados):
+   - cada muestra de las vías, ciclovías y cruces a nivel (las de 3): ninguna se asoma, tampoco la de la vía de al lado;
+   - la huella de cada construcción (su base, menos 5 cm): la casa no queda enterrada;
+   - el río, en su ancho y 3 m más a cada lado (su lámina, menos 30 cm): la tierra no tapa el agua;
+   - el tablero de cada puente, en su ancho y medio metro más (menos 30 cm): la tierra no se sube al puente ni tapa su empalme;
+   - y lo que ya se apoya en el relieve con su altura puesta (las canchas, las UVA, las piezas y el corredor de los rieles: congelados,
+     abajo) no se toca.
+   Lo que el relleno no alcanza a cerrar lo siguen cerrando los muros de contención del juego (juego/src/bordes.js). Con --sin-relleno
+   no se hace (para comparar). */
+const RELLENO_MIN = 0.25, SIN_RELLENO = process.argv.includes('--sin-relleno');
+/* el relieve en (x, z), como lo lee el juego */
+const sueloEn = (x, z, propio) => { const tr = triangulo(x, z, propio), h = H.get(tr[0]); return h[tr[1]] * tr[2] + h[tr[3]] * tr[4] + h[tr[5]] * tr[6]; };
+/* los puntos que miran un trozo recto de ancho 2·r (de a a b): sus bordes donde los cruza una línea de la malla, los vértices de la malla
+   que caen dentro y sus puntas, cada uno con lo que lleva del trozo (f, de 0 a 1). El relieve es plano en cada triángulo: lo más alto
+   bajo el trozo queda en uno de ellos (como en las muestras de las vías) */
+function trozoPuntos(ax, az, bx, bz, r, cb) {
+  const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz); if (L < 1e-6) return;
+  const ux = dx / L, uz = dz / L, nx = -uz, nz = ux;
+  for (const o of [-r, 0, r]) { cb(ax + nx * o, az + nz * o, 0); cb(bx + nx * o, bz + nz * o, 1); }
+  for (const [x0, z0, ex, ez, f0, f1] of [[ax - nx * r, az - nz * r, dx, dz, 0, 1], [ax + nx * r, az + nz * r, dx, dz, 0, 1],
+    [ax - nx * r, az - nz * r, 2 * nx * r, 2 * nz * r, 0, 0], [bx - nx * r, bz - nz * r, 2 * nx * r, 2 * nz * r, 1, 1]])
+    for (const [c0, dc] of [[x0, ex], [z0, ez], [x0 + z0, ex + ez]]) {
+      if (Math.abs(dc) < 1e-9) continue;
+      for (let m = Math.ceil(Math.min(c0, c0 + dc) / 10); m * 10 <= Math.max(c0, c0 + dc); m++) { const q = (m * 10 - c0) / dc; if (q >= 0 && q <= 1) cb(x0 + ex * q, z0 + ez * q, f0 + (f1 - f0) * q); }
+    }
+  const xs = [ax - nx * r, ax + nx * r, bx - nx * r, bx + nx * r], zs = [az - nz * r, az + nz * r, bz - nz * r, bz + nz * r];
+  for (let gx = Math.ceil(Math.min(...xs) / 10) * 10; gx <= Math.max(...xs); gx += 10) for (let gz = Math.ceil(Math.min(...zs) / 10) * 10; gz <= Math.max(...zs); gz += 10) {
+    const f = ((gx - ax) * ux + (gz - az) * uz) / L, w = (gx - ax) * nx + (gz - az) * nz;
+    if (f >= 0 && f <= 1 && Math.abs(w) <= r) cb(gx, gz, f);
+  }
+}
+/* los puntos que miran un polígono: sus vértices, sus lados donde los cruza una línea de la malla y los vértices de la malla que caen
+   dentro */
+function poligonoPuntos(P, cb) {
+  const n = P.length; let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+  for (let i = 0; i < n; i++) {
+    const a = P[i], b = P[(i + 1) % n]; cb(a[0], a[1]);
+    x0 = Math.min(x0, a[0]); z0 = Math.min(z0, a[1]); x1 = Math.max(x1, a[0]); z1 = Math.max(z1, a[1]);
+    const ex = b[0] - a[0], ez = b[1] - a[1];
+    for (const [c0, dc] of [[a[0], ex], [a[1], ez], [a[0] + a[1], ex + ez]]) {
+      if (Math.abs(dc) < 1e-9) continue;
+      for (let m = Math.ceil(Math.min(c0, c0 + dc) / 10); m * 10 <= Math.max(c0, c0 + dc); m++) { const q = (m * 10 - c0) / dc; if (q >= 0 && q <= 1) cb(a[0] + ex * q, a[1] + ez * q); }
+    }
+  }
+  for (let gx = Math.ceil(x0 / 10) * 10; gx <= x1; gx += 10) for (let gz = Math.ceil(z0 / 10) * 10; gz <= z1; gz += 10) {
+    let dentro = false; for (let i = 0, j = n - 1; i < n; j = i++) { const a = P[i], b = P[j]; if ((a[1] > gz) !== (b[1] > gz) && gx < (b[0] - a[0]) * (gz - a[1]) / (b[1] - a[1]) + a[0]) dentro = !dentro; }
+    if (dentro) cb(gx, gz);
+  }
+}
+const cuadro = (x, z, r) => [[x - r, z - r], [x + r, z - r], [x + r, z + r], [x - r, z + r]];
+const sectorEn = (x, z) => sectores.get('V' + Math.floor(x / T) + '_' + Math.floor(z / T));
+/* lo que el relleno no toca (el relieve ahí queda como estaba): lo que se apoya en él con su altura ya puesta, que se movería o quedaría
+   enterrado. Las canchas y las UVA en su terraza, los edificios de los hitos, las piezas (contenido/run-city/hitos-valle.json y las de
+   juego/src/valle-compartido.js: miradores, estaciones, campus, estadios…) y el corredor de los rieles (el tablero del viaducto va a 8,2 m
+   del suelo de cada punto: si el suelo sube, el tablero se ondula). Cada uno, en el cuadro que lo encierra (gire como gire) y un poco más */
+const congelados = [];
+for (const s of sectores.values()) for (const h of s.hitos || []) {
+  if (h.tipo === 'cancha' && h.centro) congelados.push(cuadro(h.centro[0], h.centro[1], Math.hypot(h.largo || 40, h.ancho || 25) / 2 + 1.5));
+  else if (h.tipo === 'uva' && h.centro) congelados.push(cuadro(h.centro[0], h.centro[1], (h.radio || 16) + 2));
+  else if (h.huella && h.huella.length >= 3) congelados.push(h.huella);
+}
+{
+  const leerJson = f => { try { return JSON.parse(fs.readFileSync(path.join(raiz, f), 'utf8')); } catch { return null; } };
+  const piezas = [...(leerJson('contenido/run-city/hitos-valle.json')?.piezas || [])];
+  /* las de valle-compartido.js, del texto (sin cargar el módulo del juego): las que traen centro, ancho, fondo y base_m */
+  const txt = (() => { try { return fs.readFileSync(path.join(raiz, 'juego/src/valle-compartido.js'), 'utf8'); } catch { return ''; } })();
+  for (const m of txt.matchAll(/centro: \[(-?[0-9.]+), (-?[0-9.]+)\][^}]*?ancho: ([0-9.]+), fondo: ([0-9.]+), base_m/g)) piezas.push({ centro: [+m[1], +m[2]], ancho: +m[3], fondo: +m[4] });
+  for (const p of piezas) if (p.centro) congelados.push(cuadro(p.centro[0], p.centro[1], Math.hypot(p.ancho || 20, p.fondo || 20) / 2 + 1));
+  const R = leerJson('mundo/valle/ciudad/rieles.json'), elevadas = R?.elevadas || ['A', 'B'];
+  for (const [id, tramos] of Object.entries(R?.lineas || {})) for (const pts of tramos)
+    for (let i = 1; i < pts.length; i++) congelados.push({ a: pts[i - 1], b: pts[i], r: elevadas.includes(id) ? 6.5 : 4 });
+}
+/* los topes que no son vías: las construcciones, el río, los puentes y lo que no se toca */
+function topesExtra(cb, suelo0) {
+  for (const s of sectores.values()) {
+    for (const o of s.objetos || []) if (o.huella && o.huella.length >= 3 && Number.isFinite(o.base_m)) poligonoPuntos(o.huella, (x, z) => cb(x, z, o.base_m - 0.05, s));
+    for (const w of s.agua || []) {
+      if (w.tipo !== 'rio' || !w.puntos || w.puntos.length < 2) continue;
+      for (let i = 1; i < w.puntos.length; i++) { const a = w.puntos[i - 1], b = w.puntos[i]; trozoPuntos(a[0], a[1], b[0], b[1], Math.max(a[3] || 0, b[3] || 0) / 2 + 3, (x, z, f) => cb(x, z, a[2] + (b[2] - a[2]) * f - 0.3, s)); }
+    }
+    for (const t of s.tramos) {
+      if (!(t.nivel >= 1) || !t.puntos || t.puntos.length < 2) continue;
+      const n0 = M.nodos.get(t.desde); if (!n0) continue;
+      const q = enLaMalla(densa(alturasTramo(t, n0.altura_m), 4), 10);
+      for (let k = 1; k < q.length; k++) { const a = q[k - 1], b = q[k]; trozoPuntos(a[0], a[2], b[0], b[2], t.ancho_m / 2 + 0.5, (x, z, f) => cb(x, z, a[1] + (b[1] - a[1]) * f - 0.3, s)); }
+    }
+  }
+  const quieto = (x, z) => { const s = sectorEn(x, z); if (s) cb(x, z, suelo0(x, z, s), s); };
+  for (const c of congelados) if (Array.isArray(c)) poligonoPuntos(c, quieto); else trozoPuntos(c.a[0], c.a[1], c.b[0], c.b[1], c.r, quieto);
+}
+/* cuántas vías a nivel quedan más de 1 m por encima del relieve (en alguna de sus muestras) */
+function flotantes() {
+  const f = new Set(); let tramo = 0;
+  for (const s of sectores.values()) for (const t of s.tramos) {
+    if (t.nivel || !t.puntos || t.puntos.length < 2) continue;
+    const n0 = M.nodos.get(t.desde); if (!n0) continue; tramo++;
+    const dyMin = t.red === 'vial' ? 0.07 : 0.11;
+    for (const p of enLaMalla(densa(alturasTramo(t, n0.altura_m), 4), 10)) if (p[1] + dyMin - sueloEn(p[0], p[2], s) > 1) { f.add(t.id); break; }
+  }
+  return { tramos: tramo, flotan: f.size };
+}
+/* el relleno, por vueltas. Cada vuelta es la misma cuenta sobre el relieve que hay (sin nada guardado de la vuelta anterior), y se
+   para cuando ninguno sube un centímetro: así otra corrida de la herramienta no cambia nada (juego/pruebas/calles-planas.mjs).
+   a. los que piden: los vértices de cada muestra de las vías que queda más de RELLENO_MIN por debajo de su tope;
+   b. cuánto podría subir cada uno solo (los demás quietos), lo que deje su tope más justo;
+   c. lo que pide cada uno: lo justo para su muestra entre los vértices que todavía pueden subir (si uno ya no puede, los otros
+      ponen su parte), sin pasar de lo que podría solo ni de la altura de la vía (ningún vértice queda por encima de la vía que lo pide);
+   d. lo que deja cada tope si lo piden varios: su holgura, repartida en proporción a lo que pide cada uno;
+   e. cada vértice sube al centímetro, hacia abajo (nunca pasa de un tope) */
+const antesRelleno = COMPROBAR || SIN_RELLENO ? null : flotantes();
+const subido = new Map();   // llave global → centímetros que subió con el relleno (solo para contarlo)
+let vueltasRelleno = 0, sinTerminar = false;
+if (antesRelleno) {
+  const H0 = new Map([...H].map(([id, h]) => [id, Float64Array.from(h)]));
+  const suelo0 = (x, z, propio) => { const tr = triangulo(x, z, propio), h = H0.get(tr[0]); return h[tr[1]] * tr[2] + h[tr[3]] * tr[4] + h[tr[5]] * tr[6]; };
+  /* cada muestra en su triángulo: los vértices con peso (llave, peso, altura), y su altura */
+  const verts = (tr) => { const h = H.get(tr[0]), [bi, bj] = base.get(tr[0]), V = []; for (const [k, w] of [[tr[1], tr[2]], [tr[3], tr[4]], [tr[5], tr[6]]]) if (w > 1e-9) V.push([llave(bi + k % 26, bj + Math.floor(k / 26)), w, h[k]]); return V; };
+  const alturaDe = V => V.reduce((a, [, w, h]) => a + w * h, 0);
+  const todos = cb => { muestras(cb); topesExtra(cb, suelo0); };
+  for (; vueltasRelleno < 60; vueltasRelleno++) {
+    /* a */
+    const piden = new Set();
+    muestras((x, z, tope, propio) => { const V = verts(triangulo(x, z, propio)); if (tope - alturaDe(V) > RELLENO_MIN) for (const [g] of V) piden.add(g); });
+    if (!piden.size) break;
+    /* b */
+    const solo = new Map();
+    todos((x, z, tope, propio) => {
+      const V = verts(triangulo(x, z, propio)); let toca = false; for (const [g] of V) if (piden.has(g)) { toca = true; break; } if (!toca) return;
+      const holgura = Math.max(0, tope - alturaDe(V));
+      for (const [g, w] of V) if (piden.has(g)) { const a = holgura / w; if (!(solo.get(g) <= a)) solo.set(g, a); }
+    });
+    /* c */
+    const pide = new Map();
+    muestras((x, z, tope, propio) => {
+      const V = verts(triangulo(x, z, propio)), e = tope - alturaDe(V); if (!(e > RELLENO_MIN)) return;
+      const R = V.filter(([g]) => solo.get(g) >= 0.01); if (!R.length) return;
+      const w2 = R.reduce((a, [, w]) => a + w * w, 0);
+      for (const [g, w, h] of R) { const d = Math.min(e * w / w2, solo.get(g), tope - h); if (d > 0 && !(pide.get(g) >= d)) pide.set(g, d); }
+    });
+    if (!pide.size) break;
+    /* d */
+    const deja = new Map();
+    todos((x, z, tope, propio) => {
+      const V = verts(triangulo(x, z, propio)), Q = []; let sube = 0;
+      for (const [g, w] of V) { const d = pide.get(g); if (d > 0) { Q.push([g, d]); sube += w * d; } }
+      if (!Q.length) return;
+      const holgura = Math.max(0, tope - alturaDe(V)); if (sube <= holgura + 1e-9) return;
+      const f = holgura / sube; for (const [g, d] of Q) if (!(deja.get(g) <= f * d)) deja.set(g, f * d);
+    });
+    /* e */
+    const sube = new Map();
+    for (const [g, d] of pide) { const c = Math.floor(Math.min(d, deja.has(g) ? deja.get(g) : d) * 100 + 1e-9); if (c > 0) sube.set(g, c); }
+    if (!sube.size) break;
+    for (const [id, h] of H) { const [bi, bj] = base.get(id); for (let k = 0; k < h.length; k++) { const c = sube.get(llave(bi + k % 26, bj + Math.floor(k / 26))); if (c) h[k] = (Math.round(h[k] * 100) + c) / 100; } }
+    for (const [g, c] of sube) subido.set(g, (subido.get(g) || 0) + c);
+    console.log(`relleno, vuelta ${vueltasRelleno + 1}: ${sube.size} vértices suben`);
+  }
+  if (vueltasRelleno >= 60) { sinTerminar = true; console.warn('⚠ el relleno no terminó en 60 vueltas: otra corrida todavía lo cambiaría'); }
+  const v = [...subido.values()].map(c => c / 100).sort((a, b) => a - b), q = p => v.length ? v[Math.min(v.length - 1, Math.floor(p * v.length))].toFixed(2) : '0';
+  const despues = flotantes();
+  console.log(`el relleno: ${v.length} vértices suben (mediana ${q(0.5)} m, p90 ${q(0.9)} m, p99 ${q(0.99)} m, máximo ${q(1)} m) en ${vueltasRelleno} vuelta(s); las vías a nivel más de 1 m por encima del relieve pasan de ${antesRelleno.flotan} a ${despues.flotan} (de ${despues.tramos})`);
+}
 /* 4c. la casa junto al corte queda en su sitio, sobre su zócalo de concreto hasta el nuevo suelo (como canchas.py: zocalo_m, que el
    juego dibuja con el cimiento hasta el terreno, arquitectura.js, y que validar.py cuenta). Donde su base queda más de 0,5 m por
    encima de lo más bajo bajo su huella (leído como el juego, en triángulos, y como validar.py, bilineal), su zócalo llega hasta ahí */

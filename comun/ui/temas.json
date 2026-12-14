@@ -43,14 +43,15 @@
   "juegos": {
     "run_city": {
       "nombre_visible": "Run City",
+      "superficies": { "panel_oscuro": "#12201B", "panel_oscuro_alpha": 0.84, "panel_borde": "#3D5A4E", "texto_secundario_sobre_oscuro": "#D3DDD5", "foco_visible": "#F4C430" },
       "monedas_visibles": [
         { "id": "paginas", "etiqueta": "Páginas", "acento": "#F2B705" },
         { "id": "hojas", "etiqueta": "Hojas", "acento": "#2EC4B6" },
         { "id": "creditos", "etiqueta": "Créditos", "acento": "#FFB703" }
       ],
-      "primario_fondo": "#0E6378",
+      "primario_fondo": "#2F6B52",
       "primario_texto": "#FAF8F5",
-      "acento_accion": "#C4452B",
+      "acento_accion": "#A8442B",
       "acento_accion_texto": "#FAF8F5",
       "acento_ciclovia": "#E76F51",
       "portada_acciones": ["Jugar", "Carrera", "Garaje", "Historia", "Ajustes"]

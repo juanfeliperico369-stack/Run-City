@@ -4,8 +4,8 @@
       una calle empinada (26 % y 35 %) arranca, baja de cambio y sube despacio, sin quedarse clavado;
    3. el giro respeta el agarre (a_lat = v·ω ≤ agarre) y el radio, y con la palanca libre llega al rumbo pedido sin pasarse;
    4. los de dos ruedas se inclinan hacia adentro de la curva, el carro se balancea apenas hacia afuera y la nariz sube en las
-      subidas; 5. el frenado es el real (de 50 km/h a cero, un carro en unos 13 m); 6. carro, camión, moto, motoneta y triciclo
-      no saltan. */
+      subidas; 5. el frenado es el real (de 50 km/h a cero, un carro en unos 13 m); 6. carro, camión, moto, motoneta, triciclo y
+      los tres de las carreras no saltan. */
 import assert from 'node:assert/strict';
 import { VEHICULOS, perfilDinamico, pasoDinamico, poseDinamica, omegaMax, G } from '../src/dinamica.js';
 
@@ -53,7 +53,7 @@ for (const id of Object.keys(VEHICULOS)) {
   /* casi quieto también maniobra (para salir de contra una pared), despacio */
   assert.ok(omegaMax(P, 0) > 0.15 && omegaMax(P, 0) < 1.5, `${id}: maniobra quieto a ${grados(omegaMax(P, 0)).toFixed(0)}°/s`);
   /* 6. los que no saltan */
-  if (['auto', 'camion', 'moto', 'moped', 'trike'].includes(id)) assert.equal(V.salto, 0, `${id}: no salta`);
+  if (['auto', 'camion', 'moto', 'moped', 'trike', 'deportivo', 'formula', 'stock'].includes(id)) assert.equal(V.salto, 0, `${id}: no salta`);
   else assert.ok(V.salto > 1.5 && V.salto * V.salto / (2 * G) < 0.6, `${id}: el salto es de un vehículo de verdad (${(V.salto * V.salto / (2 * G)).toFixed(2)} m)`);
   resumen.push(`${id} ${V.vmax}`);
 }
