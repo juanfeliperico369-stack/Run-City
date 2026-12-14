@@ -183,50 +183,18 @@ export class Lejos {
       if (Math.abs(camara.far - far) > far * 0.01 || Math.abs(camara.near - near) > 0.01) { camara.near = near; camara.far = far; camara.updateProjectionMatrix(); }
       if (this.lejano) { if (f > 0.02 && !this.lejano.malla) this.lejano.preparar(); this.lejano.mostrar(f > 0.02); this.lejano.centro(x, z, 0); }
     }
-    /* (14‑dic, el autor: «todo el mapa debe ser jugable, hasta el último borde») cerca de donde no hay sectores, las teselas se
-       cargan también desde el suelo: son el piso del monte y de lo rural (alturaEn) */
-    const cerca = !!(p && this.mundo && this._cercaDelBorde(p.x, p.z));
-    const activo = f > 0.02 || cerca;
+    const activo = f > 0.02;
     if (activo !== this.activo) { this.activo = activo; this.grupo.visible = activo; }
     if (!activo) { if ((this._quieto += dt) > 20 && this.teselas.size) this.soltarTodo(); return; }
     this._quieto = 0;
-    if (!this.mosaico && !this._pidiendoMosaico && this.indice.mosaico && f > 0.02) this._pedirMosaico();
-    if ((this._t -= dt) <= 0) { this._t = 0.25; this._elegir(x, z, f > 0.02 ? this.radio : 1600); }
+    if (!this.mosaico && !this._pidiendoMosaico && this.indice.mosaico) this._pedirMosaico();
+    if ((this._t -= dt) <= 0) { this._t = 0.25; this._elegir(x, z); }
     this._armar();
     this._sectores();
   }
-  /* si a 400 m o menos de x, z hay un punto sin sector (el borde de lo construido) */
-  _cercaDelBorde(x, z) {
-    const m = this.mundo; if (!m.idSector) return false;
-    for (const [dx, dz] of [[0, 0], [400, 0], [-400, 0], [0, 400], [0, -400], [280, 280], [-280, 280], [280, -280], [-280, -280]]) if (!m.idSector(x + dx, z + dz)) return true;
-    return false;
-  }
-  /** La altura del suelo de las teselas en x, z de datos (la misma de la malla que se ve), o null si su tesela no ha llegado. */
-  alturaEn(x, z) {
-    const T = this.indice?.tamano_m; if (!T) return null;
-    const t = this.teselas.get(Math.floor(x / T) + '_' + Math.floor(z / T)); if (!t || !t.listo || !t.datos) return null;
-    const D = t.datos, n = D.n, paso = T / (n - 1), fx = (x - t.x0) / paso, fz = (z - t.z0) / paso;
-    const i = Math.min(n - 2, Math.max(0, Math.floor(fx))), j = Math.min(n - 2, Math.max(0, Math.floor(fz))), u = fx - i, v = fz - j, R = D.relieve;
-    const a = R[j * n + i], b = R[j * n + i + 1], d = R[(j + 1) * n + i], e = R[(j + 1) * n + i + 1];
-    /* los dos triángulos de la malla (a, b, d) y (b, e, d) */
-    const h = u + v <= 1 ? a + (b - a) * u + (d - a) * v : e + (d - e) * (1 - u) + (b - e) * (1 - v);
-    return h - HUNDIR;
-  }
-  /** Para «Ir aquí» fuera de los sectores: baja la tesela de x, z y espera a que se vea (true) o a que no se pueda (false). */
-  async asegurar(x, z, espera = 12000) {
-    if (!this.indice && !(await this.preparar())) return false;
-    const T = this.indice.tamano_m, id = Math.floor(x / T) + '_' + Math.floor(z / T); if (!this.indice._set.has(id)) return false;
-    if (!this.teselas.has(id)) this._nueva(id, 0);
-    for (const fin = performance.now() + espera; performance.now() < fin;) {
-      const t = this.teselas.get(id); if (!t) return false;
-      if (t.listo) { this.activo = true; this.grupo.visible = true; this._sectores(); return true; }
-      this._armar(); await new Promise(r => setTimeout(r, 50));
-    }
-    return false;
-  }
   /* qué teselas hacen falta, con su nivel (la foto grande o la chica, y el relieve fino o grueso) y cuántas cajas */
-  _elegir(x, z, R = this.radio) {
-    const T = this.indice.tamano_m, quiero = new Map();
+  _elegir(x, z) {
+    const R = this.radio, T = this.indice.tamano_m, quiero = new Map();
     for (let i = Math.floor((x - R) / T); i <= Math.floor((x + R) / T); i++) for (let j = Math.floor((z - R) / T); j <= Math.floor((z + R) / T); j++) {
       const id = i + '_' + j; if (!this.indice._set.has(id)) continue;
       const d = Math.hypot(Math.max(i * T - x, 0, x - (i + 1) * T), Math.max(j * T - z, 0, z - (j + 1) * T)); if (d > R) continue;
