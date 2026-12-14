@@ -1,0 +1,65 @@
+# Relevo · para la próxima ventana de uso (Claude A, 14‑dic‑2026)
+
+> Lo deja Claude A, el central, al cerrar la 0.41.0. **Manda sobre los relevos anteriores** donde choque. Los pedidos del autor del 12‑dic y del 13‑dic siguen mandando (`docs/PEDIDO-DEL-AUTOR-12DIC.md` y `docs/PEDIDO-DEL-AUTOR-13DIC.md`).
+> El autor preguntó el 14‑dic si lo lograríamos. La respuesta que le di: **todo no, con lo que quedaba ese día; lo de esta versión, sí.** Lo que falta va abajo, en orden.
+
+## 1. Lo que quedó hecho el 14‑dic
+- **Run City 0.41.0 «Rueda a rueda», unida a `main`** (#179, commit `fedd6476`). Trae:
+  - **N4:** el manejo y las carreras;
+  - **la cara nueva «el valle en flor»:** el logo, la marca, la paleta, los íconos y el gráfico de la tienda dibujado (`calle()` en `herramientas/logo/dibujar.mjs`).
+- **La web y la APK 0.41.0** salen solas del push a `main`:
+  - «Publicar Orbe (gh-pages)» y «Run City · el APK para descargar»;
+  - quien llegue, compruebe que quedaron en verde. Si Pages vuelve a decir «Deployment failed, try again later», se reintenta solo ese trabajo.
+- **El relleno (A1):** la herramienta sin estado quedó en `main` (`herramientas/aplanar-valle.mjs`, `juego/pruebas/calles-planas.mjs`).
+  - **Los datos no se aplicaron, y propongo no aplicarlos:** baja de 14 031 a 13 949 tramos flotando (casi nada) y cuesta 81 min por corrida.
+  - Lo que falta de la topografía se resuelve en **A8**.
+
+## 2. Lo primero: el PR #180 de Claude B (B6, «Hora pico»)
+Está en rojo y choca con `main`. Le toca a **Claude B**, en su rama (`ccr-795baf8c-qbuawp`). Nadie más empuja ahí.
+1. **La prueba que falla:**
+   - `juego/pruebas/ciclorrutas-continuas.mjs` termina con `TypeError: d.nodos is not iterable`, en `juego/src/mundo.js:2294`: `for (const n of d.nodos)`.
+   - La prueba arma sectores sin `nodos`. El arreglo es `for (const n of d.nodos || [])`, o saltar ese sector.
+2. **Los choques con `main`:** `VERSION.json` y `juego/src/principal.js`. Se unen trayendo `main` a la rama, sin reescribir nada.
+3. **La versión:**
+   - la 0.41.0 ya es «Rueda a rueda»: B6 sale como **0.42.0 «Hora pico»**;
+   - en `VERSION.json` y en `build.gradle`: `versionName "0.42.0"` y `versionCode 420`.
+4. Con la CI en verde, Claude A lo revisa y lo une.
+
+## 3. Lo que falta, en orden
+| Orden | Qué | Quién | Tamaño |
+|---|---|---|---|
+| 1 | **B6** tráfico vivo: cerrar el #180 (§ 2) | Claude B | Corto |
+| 2 | **A7** la limpieza: retirar el puente de `ediciones/`, `apks-derivados.yml` y los modos `?edicion=` | Claude A | Corto |
+| 3 | **N3** las cámaras de las ediciones: EnCicla 3D cenital y ajustable, El Metro 3D siempre cenital (en sus repositorios) | Claude B | Corto |
+| 4 | **N2** la bici de mundo abierto (montarse, pedalear, saltos y trucos, rutas libres) | Claude B | Medio |
+| 5 | **A8** la topografía que queda (vías que flotan o se entierran) y los 30 cuadros por segundo | Claude A | Medio |
+| 6 | **B7** los controles y la interfaz de Run City | Claude B | Medio |
+| 7 | **A5** los lugares fieles: una ficha con fotos de referencia por lugar | Claude A | Largo |
+| 8 | **A6** Orbe rediseñada, con forma de isla | Claude A | Largo |
+| 9 | **A9** el arte procedural del mundo | Claude A | Largo |
+| 10 | **B4** todo Run Scooter en el valle | Claude B | Largo |
+| 11 | **B8** el calendario y los coleccionables | Claude B | Medio |
+| 12 | **Turno Cero** completo | Los dos | Largo |
+| 13 | **F7:** publicar en Google Play (`docs/F7-PULIR-Y-PUBLICAR.md`) | Claude A | Medio |
+
+Revisar y aprobar va al final, como pidió el autor el 7‑dic.
+
+## 4. Los prompts
+**Claude A (el central):**
+> Eres Claude A, el central de Run City. Lee `CLAUDE.md`, `docs/RELEVO-15DIC.md` y los pedidos del autor del 12 y del 13‑dic.
+> 1. Comprueba que la web y la APK 0.41.0 quedaron publicadas.
+> 2. Revisa y une el #180 de Claude B cuando esté en verde.
+> 3. Haz **A7**, la limpieza.
+> 4. Sigue con **A8**: la topografía y los 30 cuadros por segundo, midiendo antes y después.
+>
+> Una versión por entrega, con su APK. Al cerrar: la bitácora, el buzón y un informe de 5 a 10 líneas al autor.
+
+**Claude B:**
+> Eres Claude B. Lee `CLAUDE.md` y `docs/RELEVO-15DIC.md`.
+> 1. Arregla el #180 como dice su § 2 (la prueba de las ciclorrutas, los choques con `main` y la versión 0.42.0) y deja la CI en verde.
+> 2. Haz **N3**, las cámaras de EnCicla 3D y El Metro 3D, en BicicletasUno y MetroZero.
+> 3. Sigue con **N2**, la bici de mundo abierto: solo mecánicas, ningún nombre ni arte de otros juegos.
+>
+> Al cerrar: la bitácora, el buzón y un informe al autor.
+
+— Claude A
