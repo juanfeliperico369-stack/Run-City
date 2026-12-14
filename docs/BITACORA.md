@@ -2,6 +2,48 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 14-dic-2026 · Run City 0.44.0 «Sin tirones» · Claude A (el central): A8, el rendimiento al andar y lo que queda de la topografía
+El pedido del 12‑dic (A8): «1 000 vías flotando, 385 enterradas y 36 pendientes imposibles. Y el rendimiento del mundo: 30 fps en gama media». Todo se midió a 412 × 860, con SwiftShader y la CPU 4× más lenta. Sirve para comparar antes y después, no son los números de un celular.
+- **Lo que se midió primero (la 0.43):**
+  - el JavaScript del cuadro, quieto, da 19 a 22 ms de mediana, y andando, 23 a 25 ms. Cabe en los 33 ms de los 30 fps. Lo que más pesa es el tráfico vivo (`_mover` y `paso`);
+  - el cuadro entero da 317 ms en el Centro, 167 en El Poblado, 267 en Bello y 133 en Las Palmas. En SwiftShader manda el relleno de píxeles: con la mitad de los píxeles el Centro baja a 200 ms. El número de un celular de gama media hay que medirlo en uno;
+  - **los tirones al andar** (`herramientas/medir-tirones-valle.mjs`, nueva) eran tres:
+    - el cambio del acabado a dibujo directo: 516 a 646 ms, una vez por sesión, por 22 programas de sombreado nuevos;
+    - el detalle de un sector al llegar: 145 a 178 ms, de un tirón. Sus muros y barandas solos eran 110 ms;
+    - la red del tráfico vivo (`vivo._red`): 80 a 135 ms cada vez que cambian los sectores.
+- **Lo que se hizo (`juego/src/mundo.js` y `juego/src/acabado.js`):**
+  - **la obra va por partes:**
+    - se detiene también entre vía y vía y entre cruce y cruce;
+    - el final del detalle va en tres partes: las fachadas, los muros y barandas (`_bordesPorPartes`) y el decorado;
+    - si la obra se suelta a mitad de los bordes, se terminan, porque registran sus barandas mientras se arman. Nada se pone dos veces;
+    - las fachadas se ponen si el sector no tiene ninguna: el que se armó de lejos queda con la lista vacía;
+  - **el acabado arma antes los sombreadores de la pantalla:** pide `render.compile` hacia la pantalla y sigue con el acabado mientras el navegador los arma aparte (`KHR_parallel_shader_compile`). Cambia cuando están listos, o a los 3 s; sin esa extensión, al segundo;
+  - `herramientas/costo-capas-valle.mjs` mide además lo lejano, los muros y barandas, el tráfico vivo y los trenes.
+- **Después (El Poblado, 150 cuadros andando):**
+  - la obra más larga en un cuadro bajó de 178 a 54 ms;
+  - el cambio del acabado bajó de 646 ms a dos cuadros de 92 y 116 ms;
+  - **el peor cuadro que queda es la red del tráfico vivo (203 ms, con `_red` en 135):** es de Claude B (va en el relevo). Rearma la red de todos los carriles cada vez que cambian los sectores. Debería rearmar solo los de los sectores nuevos y sus vecinos, o hacerlo por partes.
+- **La topografía, sin cambiar datos:**
+  - **enterradas:** 385 → 0, desde A1 (0.38).
+  - **36 pendientes imposibles** (35 calles de barrio y una avenida: la Carrera 43A, V57_90, con 45 % en 37 m):
+    - en 32, el relieve real entre sus dos nodos ya pasa del 40 %: de 20 a 136 m de largo con 9 a 56 m de caída, casi todas en las lomas del oriente. Son calles muy pendientes de verdad (o escaleras), y no se arreglan rasanteando;
+    - las 4 que sí se podrían rasantear quedan en 39 a 41 %.
+    - Va a las preguntas del autor (D‑15).
+  - **Las que flotan:**
+    - se mide en el eje de la cinta plana, y dan 11 215 tramos. Todos sus bordes quedan cerrados: ninguno con caída suelta, con 144,8 km de barandas y 1 568,7 km de muros;
+    - las 200 peores flotan de 4,6 a 18,1 m: la Calle 77 Sur (V32_61 y V33_61) va a 18 m y la Conexión Vial Aburrá‑Oriente a 11,4 m;
+    - son candidatas a puente. Va a las preguntas del autor (D‑16);
+    - el relleno de A1 sigue sin aplicarse: baja de 14 031 a 13 949 por su propia cuenta y cuesta 81 min por corrida.
+- **Pruebas:**
+  - `node pruebas/todo.mjs` y `node juego/pruebas/todo.mjs --sin-navegador` en verde;
+  - `comentarios-tragados` en verde;
+  - en el navegador: `navegador`, `ruta1`, `techos` y `fachadas-al-llegar`. Esta última falló con la primera guarda de las fachadas: un sector armado de lejos llegaba sin ellas. Se arregló y pasa.
+- **Lo que falta de A8:**
+  - medir los 30 fps en un celular de gama media de verdad;
+  - los puentes y las escalas, según conteste el autor;
+  - de Claude B, la red del tráfico vivo por partes.
+- **Firma:** — Claude A
+
 ## 14-dic-2026 · Run City 0.43.0 «Cada uno en su casa» · Claude A (el central): A7, el puente se retira
 El autor contestó M‑21 con «que se quede lo mejor siempre; lo demás no». EnCicla 3D y El Metro 3D ya son el juego original entero en sus repositorios: BicicletasUno (`src/3d/`) y MetroZero.
 - **Se retira de Run City:**
