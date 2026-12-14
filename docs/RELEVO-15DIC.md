@@ -22,6 +22,12 @@
   - 167 ya están unidas a `main` y se borran sin perder nada;
   - 23 de otras IA nunca se unieron: se archivan como etiquetas antes de borrarlas;
   - en los 5 repositorios hay que activar «borrar la rama al unir».
+- **Lo que pidió el autor el 14‑dic en la tarde, y Claude A solo alcanzó a empezar (0.46.0 «A todas partes»):**
+  - **hecho:** «Ir aquí» lleva a cualquier punto del mapa, y el jetpack ya no tiene techo de 120 m ni tope de impulsos (sube a 12 m/s y recarga planeando);
+  - **falta: todo el mapa jugable hasta el último borde.** Hoy solo se juega donde hay sectores (los cuadrados de 250 m con calles). En el monte y lo rural no hay suelo que se pise, y el juego devuelve al jugador. Hay que darle relieve que se pise y choque a todo el valle (por ejemplo, sectores de solo relieve hechos con las teselas de lo lejano), y poder tirarse por un barranco con física;
+  - **falta: el manejo y la velocidad de todos los vehículos**, más rápidos y mejor llevados;
+  - **falta: arreglar absolutamente todas las vías, calles, carreteras y ciclovías.** Todavía tienen el aspecto del relieve y se ven mal hechas, fuera de lugar y rotas. El dibujo también sigue mal;
+  - **ojo:** la 0.46.0 se unió sin esperar la CI, por pedido del autor. Si alguna prueba del jetpack o del vuelo quedó en rojo, se ajusta a lo que pidió el autor, sin aflojarla.
 - **La APK de Turno Cero:** hay que confirmar que `MotorCity-getaway.apk` (la v5.5.2 de motorcity) es la de Turno Cero, o publicarle una propia.
 
 ## 0. Entregado tal cual (el autor, 14‑dic en la mañana)

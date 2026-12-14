@@ -329,7 +329,7 @@ export class Jugador {
         e.vy = (e.enSuelo ? vyT : 0) + vSalto;
         e.enSuelo = false; this._coyote = 0; this._bufSalto = 0; this._aire = 0;
         this._escY = 1.09; this.alSaltar?.();
-      } else if (control.saltar && this.vehiculo.id === 'jetpack' && e.impulsos < 4) {
+      } else if (control.saltar && this.vehiculo.id === 'jetpack') {   // (14‑dic, el autor) sin tope de impulsos
         e.vy = 7.5; e.impulsos++; this._bufSalto = 0;
         this._escY = 1.07; this.alSaltar?.();
       } else if (control.saltar && this.habilidades?.has('parkour') && (this._saltosAire || 0) < 1 && (this.vehiculo.id === 'foot' || this.vehiculo.tipo === 'humano') && !this.nadando && !this.avioneta) {
@@ -353,11 +353,13 @@ export class Jugador {
       const topeComb = this.habilidades?.has('jetpack') ? 7.8 : 6;
       const recComb = this.habilidades?.has('jetpack') ? 2.6 : 2;
       if (this.combustible === undefined) this.combustible = topeComb;
-      if (e.enSuelo) this.combustible = Math.min(topeComb, this.combustible + dt * recComb);
-      if (this.sosteniendo && this.combustible > 0 && !this.nadando && e.y < suelo + 120) {
+      /* (14‑dic, el autor: «quita el límite de altura y de impulso») sin techo de 120 m, y el combustible se recarga también
+         planeando: se sube por tramos hasta donde se quiera */
+      if (e.enSuelo || !this.sosteniendo) this.combustible = Math.min(topeComb, this.combustible + dt * recComb);
+      if (this.sosteniendo && this.combustible > 0 && !this.nadando) {
         this.combustible = Math.max(0, this.combustible - dt);
         if (e.enSuelo) { e.enSuelo = false; e.vy = Math.max(e.vy, 2.5); }
-        e.vy = Math.min(6, e.vy + 45 * dt);
+        e.vy = Math.min(12, e.vy + 45 * dt);   // (14‑dic) más empuje: antes subía a 6 m/s como mucho
       }
       /* sin sostener (A‑5), se apaga al acabarse el combustible, para no despegar otra vez al aterrizar */
       if (this.vueloFijo && this.combustible <= 0) this.sosteniendo = false;
