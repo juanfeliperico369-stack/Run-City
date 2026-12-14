@@ -1500,9 +1500,9 @@ export class MundoOrbe {
     }
     /* (14‑dic, A8) el final va en tres partes, con una pausa entre cada una: las fachadas, los bordes (muros y barandas) y el
        decorado. Juntas eran el salto más largo al andar (hasta 170 ms a CPU 4× en El Poblado). Si la obra se suelta a medias y
-       vuelve a empezar, nada se pone dos veces: las fachadas, si el sector ya las tiene (al alejarse se sueltan y quedan en null), y
-       los bordes, con su propia marca (g.userData.bordes) */
-    if (!g.userData.fachadas) this._ponerFachadas(g, s, Ds, nT);
+       vuelve a empezar, nada se pone dos veces: las fachadas, si el sector ya tiene alguna (armado de lejos queda con la lista vacía,
+       y al alejarse se sueltan y queda en null), y los bordes, con su propia marca (g.userData.bordes) */
+    if (!g.userData.fachadas?.length) this._ponerFachadas(g, s, Ds, nT);
     this._tapaSucio = true;   // geometrías nuevas: lo que estaba oculto se vuelve a marcar
     yield;
     if (this.sectores.get(id) !== g) return;
