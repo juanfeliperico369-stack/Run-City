@@ -2,6 +2,20 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 14-dic-2026 · Run City 0.46.1 «A todas partes» · Claude A (el central): el APK que no se dejaba instalar
+
+- **Lo que vio el autor:** el APK de Run City no se dejaba instalar («error de empaquetado»).
+- **La causa:** el APK está bien hecho (el zip, la firma v2 y el manifiesto con Android 7 o más se comprobaron), pero **cada versión salía firmada con una llave nueva**. Las huellas de 0.42.0 a 0.46.0 son todas distintas. Android no instala una versión encima de otra con otra firma («el paquete entra en conflicto con otro»). La caché de `~/.android/debug.keystore` nunca se guardó (el registro dice «Path does not exist»): el runner trae `XDG_CONFIG_HOME` y las herramientas de Android dejan la llave en otro lado.
+- **El arreglo (`apk-publicar.yml` y `app/build.gradle`):**
+  - la llave se crea en `~/.android` si la caché no la trae;
+  - Gradle la usa con `RUN_CITY_LLAVE_DEPURACION` (y `ANDROID_USER_HOME`);
+  - la CI compara la huella del APK con la de la llave y no publica si no coinciden;
+  - la caché se lee en cada corrida y los lunes, para que GitHub no la borre a los 7 días.
+- **Para el autor:** hay que desinstalar Run City una vez (se pierde lo guardado en el teléfono) e instalar la 0.46.1. Las siguientes se instalan encima.
+- **Lo que queda:** la llave vive en la caché de Actions. Lo definitivo es un secreto del repositorio con una llave fija, o la clave del titular (`android-release.yml` nunca ha corrido porque faltan sus secretos). Queda para el Claude Central, con el permiso del autor.
+- **Pruebas:** `node pruebas/todo.mjs` y `node juego/pruebas/todo.mjs --sin-navegador` en verde; la huella que lee la CI se comprobó contra el certificado.
+- **Firma:** — Claude A
+
 ## 14-dic-2026 · Run City 0.45.0 «Sin tirones» · Claude A (el central): A8, el rendimiento al andar y lo que queda de la topografía
 Sale como 0.45.0 porque la 0.44.0 es «Con su firma», de Claude B, que llegó antes a `main`. El pedido del 12‑dic (A8): «1 000 vías flotando, 385 enterradas y 36 pendientes imposibles. Y el rendimiento del mundo: 30 fps en gama media». Todo se midió a 412 × 860, con SwiftShader y la CPU 4× más lenta. Sirve para comparar antes y después, no son los números de un celular.
 - **Lo que se midió primero (la 0.43):**
