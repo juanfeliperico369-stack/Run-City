@@ -18,6 +18,6 @@ export function tragados(dirs) {
   return hall;
 }
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
-  const h = tragados(process.argv.length > 2 ? process.argv.slice(2) : [path.join(RAIZ, 'juego'), path.join(RAIZ, 'comun'), path.join(RAIZ, 'ediciones'), path.join(RAIZ, 'mundo'), path.join(RAIZ, 'herramientas')]);
+  const h = tragados(process.argv.length > 2 ? process.argv.slice(2) : [path.join(RAIZ, 'juego'), path.join(RAIZ, 'comun'), path.join(RAIZ, 'mundo'), path.join(RAIZ, 'herramientas')]);
   console.log(h.length ? '✗ código tragado por un comentario:\n' + h.join('\n') : '✓ ningún comentario de línea se traga código'); process.exit(h.length ? 1 : 0);
 }

@@ -1,4 +1,4 @@
-/* Run City · el valle compartido (9‑dic): lo que Run City y las ediciones 3D (EnCicla y El Metro, `ediciones/puente/`) le ponen
+/* Run City · el valle compartido (9‑dic): lo que Run City y las ediciones 3D (EnCicla y El Metro, que ahora viven en sus repositorios; el puente de `ediciones/` se retiró en A7) le ponen
    igual al mundo del valle: los colores de fachada de cada barrio y los edificios emblemáticos con modelo propio. Antes vivía en
    principal.js; aquí lo usan los dos sin repetirlo */
 

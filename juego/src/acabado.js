@@ -4,7 +4,7 @@
      apaga con la distancia para que el horizonte quede limpio;
    - el color de la tarde de Medellín: un poco más de saturación y de contraste, las sombras un poco frías y las luces cálidas;
    - una viñeta suave.
-   Lo usan Run City y las ediciones 3D (ediciones/puente/valle3d.js), así las tres se ven de la misma familia. Con la calidad baja,
+   Lo usaban Run City y las ediciones 3D por el puente de ediciones/, retirado en A7 (14‑dic); así las tres se ven de la misma familia. Con la calidad baja,
    o sin WebGL 2, se dibuja directo, como antes. Sin opciones en Ajustes: es el estilo del juego, no un filtro que se escoge. En un
    teléfono que no da (el cuadro típico de más de 45 ms) se acomoda solo: suelta el antialias y, si no alcanza, se apaga (_medir). */
 import { THREE } from './motor.js';

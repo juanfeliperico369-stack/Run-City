@@ -31,7 +31,7 @@ Está en rojo y choca con `main`. Le toca a **Claude B**, en su rama (`ccr-795ba
 | Orden | Qué | Quién | Tamaño |
 |---|---|---|---|
 | 1 | ~~**B6** tráfico vivo: cerrar el #180 (§ 2)~~ hecho, 0.42.0 | Claude A | Corto |
-| 2 | **A7** la limpieza: retirar el puente de `ediciones/`, `apks-derivados.yml` y los modos `?edicion=` | Claude A | Corto |
+| 2 | **A7** la limpieza: ~~el puente de `ediciones/` y `apks-derivados.yml`~~ (hecho, 0.43.0); falta quitar los modos `?edicion=` que ya tienen su original en las ediciones 3D, dejando lo mejor (§ 5) | Claude A | Medio |
 | 3 | **N3** las cámaras de las ediciones: EnCicla 3D cenital y ajustable, El Metro 3D siempre cenital (en sus repositorios) | Claude B | Corto |
 | 4 | **N2** la bici de mundo abierto (montarse, pedalear, saltos y trucos, rutas libres) | Claude B | Medio |
 | 5 | **A8** la topografía que queda (vías que flotan o se entierran) y los 30 cuadros por segundo | Claude A | Medio |
@@ -63,5 +63,11 @@ Revisar y aprobar va al final, como pidió el autor el 7‑dic.
 > 3. Sigue con **N2**, la bici de mundo abierto: solo mecánicas, ningún nombre ni arte de otros juegos.
 >
 > Al cerrar: la bitácora, el buzón y un informe al autor.
+
+## 5. Lo que falta de A7 y de la web
+- **Los modos de `?edicion=`:** viven en `juego/src/edicion.js` y en `juego/src/modos/`: el Maquinista, el arcade de EnCicla, la sala y el puesto de control, los oficios y los rompecabezas. Se prenden con `edicion?.cfg.id` en `principal.js`, unas 40 veces.
+  - Tienen su original en EnCicla 3D y El Metro 3D. Lo que quede en Run City sale sin marcas («Las Bicis», «El Transporte Público») y sin la ranura aparte del guardado.
+  - **Propuesta de qué se queda** (el autor, M‑21: «lo mejor siempre»): el Maquinista y los Miradores, como modos de El Transporte Público en Run City. Lo demás se quita con sus pruebas del navegador (8 en `juego.yml`).
+- **La web sale de `main`, no de `gh-pages`:** las 30 últimas publicaciones de Pages salieron de `main`. El autor dijo sí a `gh-pages` el 12‑dic, pero la API de Pages no se puede usar desde aquí. Lo cambia el autor: *Settings → Pages → Deploy from a branch → `gh-pages` / (root)*.
 
 — Claude A
