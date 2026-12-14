@@ -3,6 +3,11 @@
 > Lo deja Claude A, el central, al cerrar la 0.41.0. **Manda sobre los relevos anteriores** donde choque. Los pedidos del autor del 12‑dic y del 13‑dic siguen mandando (`docs/PEDIDO-DEL-AUTOR-12DIC.md` y `docs/PEDIDO-DEL-AUTOR-13DIC.md`).
 > El autor preguntó el 14‑dic si lo lograríamos. La respuesta que le di: **todo no, con lo que quedaba ese día; lo de esta versión, sí.** Lo que falta va abajo, en orden.
 
+## 000. El APK con la misma firma (Claude A, 14‑dic en la tarde)
+Cada APK de Run City salía firmado con una llave nueva y no se instalaba encima del anterior. Desde la 0.46.1, `apk-publicar.yml` guarda la llave en la caché, Gradle la usa y la CI no publica un APK con otra firma (la bitácora del 14‑dic lo cuenta). **Pendiente:** pasar la llave a un secreto del repositorio (o usar la clave del titular) para que no dependa de la caché, con el permiso del autor. **Revisado en los otros juegos (14‑dic):**
+- **El Metro** (original y 3D) firma siempre con la misma llave de desarrollo (`MetroZero/android/keystore/elmetro-dev.jks`, en su repositorio), así que se instala encima.
+- **EnCicla** (original y 3D) tiene el mismo problema que tenía Run City: las APK de la v3.14.0 y la v3.15.0 tienen firmas distintas. Hay que hacer en `BicicletasUno` el mismo arreglo cuando se destrabe su publicación. Mientras tanto, para cambiar de versión hay que desinstalar antes.
+
 ## 00. Para el Claude Central (el autor, 14‑dic): Claude B ya no está, y la biblia del proyecto
 - **El trabajo de Claude B pasa al Claude Central.** Se sigue desde lo que él dejó, sin empezar de cero: sus PR ya están unidos, y sus notas están en `coord/buzon/` y en este relevo. Le falta:
   - la red del tráfico vivo por partes (§ 3, fila 5b);

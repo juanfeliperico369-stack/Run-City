@@ -9,14 +9,27 @@ android {
         applicationId appIdProp
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 460
-        versionName "0.46.0"
+        versionCode 461
+        versionName "0.46.1"
         manifestPlaceholders = [appLabel: appLabelProp]
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    // (14-dic) La llave de depuración que guarda la CI (apk-publicar.yml): así cada APK sale con la misma firma y Android lo
+    // instala encima del anterior. Sin la variable, Gradle usa la llave de depuración de siempre.
+    signingConfigs {
+        debug {
+            def llave = System.getenv('RUN_CITY_LLAVE_DEPURACION')
+            if (llave) {
+                storeFile file(llave)
+                storePassword 'android'
+                keyAlias 'androiddebugkey'
+                keyPassword 'android'
+            }
         }
     }
     buildTypes {

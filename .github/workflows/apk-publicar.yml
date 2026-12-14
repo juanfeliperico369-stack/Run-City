@@ -4,6 +4,11 @@ name: Run City · el APK para descargar
 #   https://github.com/juanfeliperico369-stack/Run-City/releases/latest/download/RunCity.apk
 # La firma de depuración se guarda en la caché del flujo, para que cada APK nuevo se instale encima del anterior. El APK
 # firmado con la clave del titular sale de «Android · lanzamiento firmado manual».
+# (14-dic) Esa caché nunca se guardó: el runner trae XDG_CONFIG_HOME y las herramientas de Android de hoy dejan entonces la
+# llave en ~/.config/.android, no en ~/.android. Cada APK salía con otra llave y Android no la dejaba instalar encima de la
+# anterior («el paquete entra en conflicto con otro»). Ahora la llave se crea en ~/.android si la caché no la trae, Gradle la
+# usa (ANDROID_USER_HOME) y no se publica un APK cuya firma no sea la de esa llave. La caché se lee en cada corrida y una vez
+# por semana, para que GitHub no la borre por falta de uso (la borra a los 7 días).
 # (6-dic) Un solo APK por versión: si la versión de VERSION.json ya tiene su RunCity.apk publicado, no se arma otro. Antes
 # cada unión a main publicaba otro APK de la misma versión con otra huella (la 0.23.0 salió diez veces y la 0.25.0 tres), y
 # las huellas de la DNDA solo valen para una. Para publicar un APK nuevo se sube la versión (VERSION.json, y el versionName
@@ -11,6 +16,8 @@ name: Run City · el APK para descargar
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '23 10 * * 1'
   workflow_dispatch:
 permissions:
   contents: write
@@ -54,11 +61,22 @@ jobs:
         if: steps.version.outputs.publicar == 'si'
         with: { python-version: '3.12' }
       - name: La misma firma de depuración de una versión a otra
-        if: steps.version.outputs.publicar == 'si'
         uses: actions/cache@v4
         with:
           path: ~/.android/debug.keystore
           key: run-city-firma-depuracion-v1
+      - name: La llave de depuración, siempre en ~/.android
+        if: steps.version.outputs.publicar == 'si'
+        shell: bash
+        run: |
+          mkdir -p "$HOME/.android"
+          if [[ ! -s "$HOME/.android/debug.keystore" ]]; then
+            keytool -genkeypair -keystore "$HOME/.android/debug.keystore" -storetype PKCS12 -storepass android -keypass android \
+              -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10950 -dname 'CN=Android Debug,O=Android,C=US'
+            echo "::warning::La caché no traía la llave de depuración: se creó otra. Este APK no se instala encima de los anteriores; hay que desinstalar Run City una vez."
+          fi
+          echo "ANDROID_USER_HOME=$HOME/.android" >> "$GITHUB_ENV"
+          echo "RUN_CITY_LLAVE_DEPURACION=$HOME/.android/debug.keystore" >> "$GITHUB_ENV"
       - name: Construir el APK (reintento acotado solo si Maven responde 429)
         if: steps.version.outputs.publicar == 'si'
         shell: bash
@@ -72,6 +90,13 @@ jobs:
             sleep $((intento * 25))
           done
           cp herramientas/android/android/app/build/outputs/apk/debug/app-debug.apk RunCity.apk
+          # Solo se publica si el APK salió firmado con la llave guardada (la que se instala encima de la versión anterior).
+          huella_apk="$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs RunCity.apk | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
+          huella_llave="$(keytool -list -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey | sed -n 's/^[[:space:]]*SHA256: //p' | tr -d ':' | tr 'A-F' 'a-f')"
+          echo "Firma del APK: ${huella_apk:-ninguna} · llave guardada: ${huella_llave:-ninguna}"
+          if [[ -z "$huella_apk" || "$huella_apk" != "$huella_llave" ]]; then
+            echo "::error::El APK no salió firmado con la llave guardada: no se instalaría encima del anterior. No se publica."; exit 1
+          fi
           sha256sum RunCity.apk > RunCity.apk.sha256
       - name: Publicar la versión con el APK
         if: steps.version.outputs.publicar == 'si'
