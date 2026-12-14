@@ -2,6 +2,17 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 14-dic-2026 · Cierre de la 0.41.0 · Claude A (el central): unida, publicándose y con relevo
+- **#179 unido a `main`** (`fedd6476`) con los 20 chequeos en verde. La web y la APK 0.41.0 salen solas del push a `main`.
+- **El relevo para la próxima ventana de uso:** `docs/RELEVO-15DIC.md`, con lo que falta en orden y los prompts de Claude A y Claude B. `CLAUDE.md` lo pone de primero.
+- **El #180 de Claude B (B6, «Hora pico») quedó en rojo:**
+  - `ciclorrutas-continuas.mjs` falla con `d.nodos is not iterable` en `juego/src/mundo.js:2294`;
+  - choca con `main` en `VERSION.json` y `juego/src/principal.js`;
+  - debe salir como 0.42.0.
+  - Lo arregla Claude B en su rama; el detalle está en el § 2 del relevo.
+- **El relleno:** propongo no aplicar los datos (14 031 → 13 949 tramos flotando, 81 min por corrida) y resolver lo que queda en A8.
+- **Firma:** — Claude A
+
 ## 14-dic-2026 · Run City 0.41.0 · Claude A (el central): la cara nueva, el logo y la paleta del valle en flor
 El autor, el 14‑dic: «Hay que cambiar nuevamente el logo por otro diseño más artístico relevante a lo que es el juego y minimalista pero atractivo. Además de que hay que dejar los colores de Run Scooter y la revista EMSAY, no en su totalidad porque el juego se basa en eso, pero si conseguir una identidad más original y diferente.»
 
