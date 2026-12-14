@@ -2,6 +2,61 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 14-dic-2026 · Run City 0.44.0 «Con su firma» · Claude B: la firma de cada juego y las ciclorrutas encima de la calle
+El autor, 14‑dic: «Mucho cuidado con la ciclovías que se cortan en su dibujado, revisa bien las imágenes que me envías porque literalmente me muestras de frente el error. Ahora bien, hay que mejorar la identidad visual de EnCiCla, El Metro, y Run City por una estética más única y original».
+- **Las ciclorrutas encima de la calle** (Claude A, `docs/RELEVO-15DIC.md` § 4: «si se ven como un lomo, que pasen por debajo»):
+  - **Lo que mostraron las capturas** (a 412 × 860, en V52_105, V56_89, el Paseo Bolívar y Las Vegas):
+    - no son lomos ni cruces: de las 71 ciclorrutas que suben 1,5 m o más, 60 van paralelas a la calle, por su borde, y subidas a ella se ven junto a los carriles;
+    - pasarlas por debajo las habría tapado de 80 a 200 m: la calle es a nivel, no un puente (los puentes no entran en `_vialesDe`), y debajo de su cinta no hay nada que ver.
+  - **Lo que sí se veía mal:** donde la cinta de la calle va a más de 3 m, la ciclorruta quedaba tapada:
+    - en el Paseo Bolívar, 25 m bajo la Carrera 51, cuya cinta va 4,9 m sobre la de la ciclorruta porque el SRTM mide parte de lo construido (D‑2);
+    - en Las Vegas, bajo la Calle 4 Sur (ahí resultó ser un puente: ver «El paso elevado», abajo).
+  - **El arreglo** (`juego/src/mundo.js`):
+    - `ALZA_VIA` pasa de 3 a 8 m (la que más necesita en el valle, 7,5 m);
+    - lo que sube encima de la calle va en su propia rampa, `RAMPA_VIA = 0,5` m por m, después de las puntas, para seguir la cinta de la calle;
+    - hacia las puntas baja a la altura de su cruce, con la misma rampa.
+  - **Medido en todo el valle, en el eje:**
+
+    | Lo tapado por una calle | Antes | Ahora |
+    |---|---|---|
+    | En total | 1 516 m | 710 m |
+    | Más de 1,5 m | 466 m | 104 m |
+
+    De lo que queda, 634 m están a menos de 12 m de una punta, en los cruces.
+  - **El paso elevado (14‑dic, mañana).** Revisando la foto de Las Vegas, lo que quedaba no era el andén: la Calle 4 Sur pasa en puente sobre la Avenida Las Vegas y sus dos ciclorrutas, a 71°.
+    - Con `ALZA_VIA` de 8 m, la ciclorruta se subía 4,75 m al estribo del puente (que en los datos va a nivel), en rampas del 50 %, y aun así quedaba un corte de 4 m en el borde del tablero. En la Calle 77 Sur (Sabaneta), once ciclorrutas subían hasta 6,9 m.
+    - **La regla** (`PASO_BAJO`, `PUENTE_CERCA` y `_viaEncima` en `juego/src/mundo.js`): a menos de 25 m de un puente, la calle que **cruza** la ciclorruta (más de 35°) más de 2,5 m por encima es el paso elevado, y la ciclorruta va por debajo. 2,5 m es lo que hace falta para pasar en bici por debajo: más bajo que eso, o lejos de un puente, es un dato que no cuadra y la ciclorruta sigue encima. La **paralela** se sigue siempre.
+    - **Medido:** en Las Vegas sube como mucho 2,7 m, siguiendo las orejas paralelas, y pasa bajo el puente. El Paseo Bolívar sigue igual (6,02 m sobre la Carrera 51). De las 18 ciclorrutas que una calle cruza más de 2,5 m por encima, 13 están junto a los puentes de la Calle 4 Sur y la Calle 77 Sur y ahora pasan por debajo; las otras 5, lejos de un puente, siguen encima.
+    - **Desde arriba**, bajo un puente ancho la ciclorruta no se ve (como en la calle), y se ve entrar por un borde del tablero y salir por el otro. Que el puente se lea más como puente (su sombra, su canto) queda propuesto a Claude A.
+    - **La prueba:** el bloque 4 de `juego/pruebas/ciclorrutas-continuas.mjs` pide que el Paseo Bolívar suba 5 m o más y que las dos de Las Vegas no pasen de `PASO_BAJO` + 0,5 m.
+  - **La prueba** `juego/pruebas/ciclorrutas-continuas.mjs` mide aparte la rampa de la ciclorruta encima de una calle (0,500 m por m o menos); las calles siguen con la del relieve.
+- **La firma de cada juego** (`juego/src/acabado.js`, `docs/DIRECCION-VISUAL.md` § 5):
+  - el acabado lleva la firma de cada juego en el mismo pase:
+    - la tinta, con su color, su grosor y algo del color de lo que bordea;
+    - las sombras y las luces con el tono del juego;
+    - un degradado de cuatro colores sobre los tonos medios, que respeta lo de color fuerte;
+    - la bruma por capas desde el foco, que de noche se apaga sola;
+    - EnCicla lleva además la luz en cinco bandas, como su mapa vectorial;
+    - El Metro guarda la saturación de sus líneas y apaga lo demás.
+  - **Las tres:**
+    - Run City, la tarde del valle en flor;
+    - EnCicla, el azul de noche y el ámbar de su interfaz;
+    - El Metro, el azul y el papel de su plano.
+  - **El mundo no cambia:** el suelo, las calles y los edificios tienen sus colores. Las ediciones no toman nada de Run City: cada una tiene su firma, sacada de su propia paleta.
+  - **Lo que aprendí:** nunca se baja el contraste. Llevar el blanco al papel y el negro a la tinta lavó la imagen, así que ese paso quedó en 0.
+  - **El costo:** en SwiftShader, el pase solo (267 × 559, la mediana de 30 veces) tarda de 7,2 a 8,1 ms con las firmas y de 7,2 a 7,8 ms con el de antes, dentro del ruido.
+  - **`principal.js`:**
+    - `?firma=clasica|encicla|metro` para comparar (`clasica` es el de antes, igualito);
+    - `estado().firma`;
+    - con `?depurar`, `RUN_CITY._acabado.ponerFirma(nombre)` la cambia en vivo.
+  - La skill `run-city-estilo-e-interfaz` (las dos copias) lo explica, y la pregunta M‑31 queda para el autor.
+- **Pruebas:**
+  - `ciclorrutas-continuas.mjs` y `calles-planas.mjs` en verde;
+  - `comentarios-tragados.mjs` en verde;
+  - capturas de antes y después en los cuatro sitios.
+- **Falta:** llevar la firma y el arreglo a EnCicla 3D y El Metro 3D: el pin de `src/3d/run-city.json` y `firma: 'encicla'` o `firma: 'metro'` en su `mundo3d.js`.
+- **Firma:** — Claude B
+
 ## 14-dic-2026 · Run City 0.43.0 «Cada uno en su casa» · Claude A (el central): A7, el puente se retira
 El autor contestó M‑21 con «que se quede lo mejor siempre; lo demás no». EnCicla 3D y El Metro 3D ya son el juego original entero en sus repositorios: BicicletasUno (`src/3d/`) y MetroZero.
 - **Se retira de Run City:**
