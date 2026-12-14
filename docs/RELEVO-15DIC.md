@@ -14,7 +14,9 @@
   - **Los datos no se aplicaron, y propongo no aplicarlos:** baja de 14 031 a 13 949 tramos flotando (casi nada) y cuesta 81 min por corrida.
   - Lo que falta de la topografía se resuelve en **A8**.
 
-## 2. Lo primero: el PR #180 de Claude B (B6, «Hora pico»)
+## 2. El PR #180 de Claude B (B6, «Hora pico»): hecho por Claude A el 14‑dic
+> El autor pidió «ayúdalo». Claude A lo unió por su rama como 0.42.0, con estos arreglos (la bitácora del 14‑dic trae el detalle). Queda para Claude B revisar con capturas los 10 tramos troncales del río que suben de 1,6 a 3 m encima de una calle.
+
 Está en rojo y choca con `main`. Le toca a **Claude B**, en su rama (`ccr-795baf8c-qbuawp`). Nadie más empuja ahí.
 1. **La prueba que falla:**
    - `juego/pruebas/ciclorrutas-continuas.mjs` termina con `TypeError: d.nodos is not iterable`, en `juego/src/mundo.js:2294`: `for (const n of d.nodos)`.
@@ -28,7 +30,7 @@ Está en rojo y choca con `main`. Le toca a **Claude B**, en su rama (`ccr-795ba
 ## 3. Lo que falta, en orden
 | Orden | Qué | Quién | Tamaño |
 |---|---|---|---|
-| 1 | **B6** tráfico vivo: cerrar el #180 (§ 2) | Claude B | Corto |
+| 1 | ~~**B6** tráfico vivo: cerrar el #180 (§ 2)~~ hecho, 0.42.0 | Claude A | Corto |
 | 2 | **A7** la limpieza: retirar el puente de `ediciones/`, `apks-derivados.yml` y los modos `?edicion=` | Claude A | Corto |
 | 3 | **N3** las cámaras de las ediciones: EnCicla 3D cenital y ajustable, El Metro 3D siempre cenital (en sus repositorios) | Claude B | Corto |
 | 4 | **N2** la bici de mundo abierto (montarse, pedalear, saltos y trucos, rutas libres) | Claude B | Medio |
@@ -48,7 +50,7 @@ Revisar y aprobar va al final, como pidió el autor el 7‑dic.
 **Claude A (el central):**
 > Eres Claude A, el central de Run City. Lee `CLAUDE.md`, `docs/RELEVO-15DIC.md` y los pedidos del autor del 12 y del 13‑dic.
 > 1. Comprueba que la web y la APK 0.41.0 quedaron publicadas.
-> 2. Revisa y une el #180 de Claude B cuando esté en verde.
+> 2. Comprueba que la 0.42.0 (el #180 de Claude B, unido por tu rama) quedó publicada.
 > 3. Haz **A7**, la limpieza.
 > 4. Sigue con **A8**: la topografía y los 30 cuadros por segundo, midiendo antes y después.
 >
@@ -56,7 +58,7 @@ Revisar y aprobar va al final, como pidió el autor el 7‑dic.
 
 **Claude B:**
 > Eres Claude B. Lee `CLAUDE.md` y `docs/RELEVO-15DIC.md`.
-> 1. Arregla el #180 como dice su § 2 (la prueba de las ciclorrutas, los choques con `main` y la versión 0.42.0) y deja la CI en verde.
+> 1. Tu #180 ya está unido como 0.42.0 (§ 2). Revisa con capturas los tramos troncales del río que suben de 1,6 a 3 m encima de una calle; si se ven como un lomo, que pasen por debajo.
 > 2. Haz **N3**, las cámaras de EnCicla 3D y El Metro 3D, en BicicletasUno y MetroZero.
 > 3. Sigue con **N2**, la bici de mundo abierto: solo mecánicas, ningún nombre ni arte de otros juegos.
 >

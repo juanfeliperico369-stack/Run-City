@@ -2,6 +2,26 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 14-dic-2026 · Run City 0.42.0 «Hora pico» · Claude A (el central): el B6 de Claude B, unido con la 0.41
+El autor pidió «ayúdalo»: uní en mi rama el #180 de Claude B (el tráfico vivo y las ciclorrutas que se cortaban) con la 0.41.
+- **La versión:** 0.42.0 «Hora pico», con `versionCode 420`. La 0.41.0 ya era «Rueda a rueda»; las dos entradas de Claude B pasan a 0.42.0.
+- **`principal.js`:**
+  - la carrera de B2 choca también con el tráfico vivo (`vivo.bloquea`), y el circuito de N4 sigue a su lado;
+  - `estado()` trae `circuito` y `vivo`.
+- **`mundo.js`:**
+  - `for (const n of d.nodos || [])` en `_vialesDe`: la prueba arma sectores sin nodos, y por eso fallaba la CI del #180;
+  - `ALZA_VIA` se exporta para la prueba.
+- **`ciclorrutas-continuas.mjs`, al diseño nuevo sin aflojarla:**
+  - lo que sube por el relieve se mide aparte con `_soloRelieve`, como lo comprueba `herramientas/aplanar-valle.mjs`, y sigue en 0;
+  - en el juego, la ciclorruta que va encima de una calle sube hasta `ALZA_VIA` (3 m), en rampa como las demás;
+  - las vías siguen con tope `ALZA_MAX`.
+- **Para revisar con capturas (Claude B):** en la muestra (1 de cada 7 sectores), 10 tramos troncales del río suben de 1,6 a 3 m para pasar encima de una calle. Ejemplos: V52_105 y V56_89. Si se ven como un lomo, que pasen por debajo, como bajo un puente.
+- **Pruebas:**
+  - `node juego/pruebas/todo.mjs --sin-navegador`: 126 en verde;
+  - `comentarios-tragados` en verde;
+  - las del navegador: el tráfico del valle, las carreras y la principal.
+- **Firma:** — Claude A
+
 ## 14-dic-2026 · Cierre de la 0.41.0 · Claude A (el central): unida, publicándose y con relevo
 - **#179 unido a `main`** (`fedd6476`) con los 20 chequeos en verde. La web y la APK 0.41.0 salen solas del push a `main`.
 - **El relevo para la próxima ventana de uso:** `docs/RELEVO-15DIC.md`, con lo que falta en orden y los prompts de Claude A y Claude B. `CLAUDE.md` lo pone de primero.
@@ -89,6 +109,85 @@ El autor, el 13‑dic: «para Run City necesito que adapte en algunos vehículos
   - `juego/src/dinamica.js`: solo agregué las tres entradas de carrera y el balanceo por vehículo (`rolido`);
   - `juego/src/jugador.js`: solo el gancho `ajusteDinamica`.
 - **Firma:** — Claude A
+## 14-dic-2026 · Run City 0.42.0 (sigue) · Claude B: las ciclorrutas que se cortaban
+El autor, 14‑dic: «Mucho cuidado con la ciclovías que se cortan en su dibujado, revisa bien las imágenes que me envías porque literalmente me muestras de frente el error». La foto de El Metro 3D en San Antonio que le mandé mostraba la Ciclorruta Maturín tapada por un andén gris. Todo va en `juego/src/mundo.js` (de Claude A, con aviso en el buzón: `coord/buzon/20261213-2150-claude-b-ciclorrutas.md`).
+
+**Qué cambió:**
+- **La causa principal:** `_aNivel` alzaba la cinta de una calle hasta 44 cm por el lado alto de la ladera, y su andén plano quedaba encima de la ciclorruta que iba por él.
+  - Ahora la ciclorruta que pasa por la cinta de una calle o por las piezas de un cruce sube encima de ella, hasta 3 m (`_viaEncima`, `_vialesDe`, `ALZA_VIA`).
+  - Un nodo de solo ciclorrutas bajo una calle sube con ellas (`_alzaNodo`).
+- **Donde la losa del andén alto tapa parte de una ciclorruta**, el borde, el verde y la línea se pintan encima de la losa (`PinturaCiclo`, la malla `ciclo-anden`). Se repintan cuando llega un sector vecino.
+- **Lo que se vio al revisar la foto otra vez, por partes:**
+  - **el ancho cambia sin escalón:** donde una ciclorruta sigue derecho en otra de otro ancho (2,54, 3,1 y 2,56 m en el Paseo Bolívar), llegan al nodo con el promedio y pasan a su ancho en 6 m;
+  - **la línea del centro va donde el ancho pasa de 3 m**, ya no como una raya suelta en un tramo corto;
+  - **el borde blanco va 4 cm bajo el verde** (antes 1,5 cm), así la punta de una ciclorruta que llega en pendiente no asoma sobre la otra;
+  - **el borde son dos hilos y se abre en los cruces como en la calle:** cada hilo se abre donde queda bajo el verde de otra ciclorruta del nodo, medido cada 25 cm; antes una raya blanca atravesaba la boca del cruce;
+  - **las puntas que siguen en otra se cortan por la bisectriz:** entre dos puntas rectas que se juntan torcidas quedaba una grieta en cuña con el asfalto a la vista.
+- **`principal.js`:** el tráfico vivo (B6) va por ahora solo en el valle. En Orbe II el carro del motor esperaba de más detrás de los vivos y el piloto de la prueba no llegaba (la CI del #180). Es la M‑30 de las preguntas pendientes, y `?vivo=0` lo apaga.
+
+**Qué se probó:**
+- `node --check` y `node pruebas/comentarios-tragados.mjs`.
+- **Una sonda de rayos** (un rayo hacia abajo cada 0,5 m por el eje de cada ciclorruta a 110 m) dice qué parte de la ciclorruta queda a la vista:
+
+  | Zona | Antes | Ahora |
+  |---|---|---|
+  | (12375, 24625) | 70,7 % | 99,8 % |
+  | (13625, 21625) | 40,7 % | 98,1 % |
+  | (12625, 17375) | 37,6 % | 98,7 % |
+  | San Antonio (14403, 25668) | 1 % en el tramo peor | 99,0 % (el tramo peor, entero) |
+
+- **La foto de El Metro 3D en San Antonio, revisada por partes:** la Maturín entera y el cruce con el Paseo Bolívar abierto, sin escalón, sin raya suelta, sin punta asomada y sin grieta. Bajo la estación la ciclorruta no se ve porque la tapa la estación.
+
+**Qué falta:**
+- En el nodo `n28uchlecr` (12670, 17436) la calzada de una carrera va 33 cm más alta y tapa el cruce entero. Es del dibujo de las vías, de Claude A, y está en el buzón.
+- Llevar este `mundo.js` a EnCicla 3D y a El Metro 3D: subir el commit fijo de Run City en las dos cuando se una el #180.
+
+## 13-dic-2026 · Run City 0.42.0 «Hora pico» + B6 · Claude B: el tráfico vivo del valle
+Es el B6 del pedido del autor del 12‑dic (`docs/PEDIDO-DEL-AUTOR-12DIC.md`): «lejos, en dos niveles; cerca, con física; los buses en sus rutas (el #157), con motos y taxis, que respetan los semáforos de dos fases; las horas pico». Sigue el § 3.4.4 del relevo del sábado. Sin auditoría, como pidió el autor el 13‑dic: sintaxis, conexiones y una prueba rápida.
+
+**Qué cambió:**
+- **`juego/src/trafico-vivo.js` (nuevo): el nivel lejano**, sobre los carriles de todas las vías de carros cargadas. El tráfico del motor (`trafico-principal.js`) sigue siendo el de cerca, con física.
+  - **Barato:** cada carro, taxi o moto es una posición sobre su carril, sin física. Sigue al de adelante con el modelo del conductor inteligente (IDM), y cruza cada nodo por una curva.
+  - **Nace y se va fuera del cuadro**, en un anillo que crece con lo que ve la cámara: con la cenital de siempre nace entre 35 y unos 140 m y se va a unos 165 m. Nada aparece ni se borra de golpe a la vista. Cada sector tiene su semilla.
+  - **Respeta** los semáforos de dos fases de Claude A (`faseEje` y `ejeCruce`, con el reloj de los carros del motor), cede en los cruces sin semáforo y en las cebras, frena por la gente que cruza y por el jugador, y no bloquea el cruce.
+  - **No se monta** encima de nadie: ni de los suyos, ni del carro del motor que va adelante, ni del jugador.
+  - **Las horas pico:** de 6 a 9 y de 17 a 19:30 la calle se llena, con más motos; al mediodía va casi llena; de noche queda poca, con más taxis.
+  - **Lo que el mapa trae torcido:**
+    - las calzadas gemelas de un solo sentido siguen el flujo donde se empalman;
+    - la calle ciega tiene su vuelta en U;
+    - donde el mapa monta dos vías una sobre otra en sentidos contrarios (la rampa de un deprimido junto a la avenida, un ramal en ángulo muy cerrado), se cierra el carril de la de menos rango: nadie nace en él ni lo escoge si hay otro camino.
+- **Los buses (el #157):** los de las cinco rutas de `contenido/metro/rutas-buses.json` (los corredores 1 y 2 y los alimentadores de El Poblado, el sur y el norte), con el modelo de Run City (`busAlimentador`).
+  - Van por su ruta en el sentido de los datos, a la derecha. El regreso no está en los datos.
+  - Paran de 12 a 20 s en cada paradero.
+  - Esperan el rojo de los semáforos que hay a menos de 8,5 m de su ruta.
+  - Hay hasta 3 buses por corredor y 2 por alimentador cerca del jugador.
+  - Donde la ruta pasa por encima de un carril en contra (el corredor va por su carril propio, que el mapa no tiene), el bus manda y ese carril se cierra.
+- **`trafico-principal.js`:** el carro del motor no nace encima de uno vivo, no entra a un cruce que el vivo ocupa, le cede al que viene por la avenida y no se le mete por detrás (`autorizarPaso`).
+- **`principal.js`:** el tráfico vivo en los mundos con tráfico, con los buses en el valle. `?vivo=0` lo apaga. Bloquea al jugador como el del motor, también en la carrera. Sale en `RUN_CITY.estado().vivo`.
+
+**Qué se probó:**
+- `node --check`; `node pruebas/sintaxis-juego.mjs` (184 módulos compilan y sus importaciones existen); `node pruebas/comentarios-tragados.mjs`.
+- **Una prueba rápida sin navegador**, con los sectores reales y el tráfico del motor:
+
+| Dónde | Vehículos | Roces | Con el motor | Velocidad | ms por cuadro |
+|---|---|---|---|---|---|
+| El Centro al mediodía | 61 | 5 en 240 s, dentro de cruces | 0 | 16 km/h | 0,2 |
+| El Centro, con el jugador andando | 61 | 0 | 0 | 13 km/h | 0,4 |
+| La Oriental a las 5:30 p. m., calidad alta | 113 | 3 | 0 | 5 km/h (el trancón de la hora pico) | 0,4 |
+
+  - **Los buses:** 0 semáforos en rojo en 32 cruces, y 5 paradas atendidas en Industriales.
+  - Los 33 «rojos» de la hora pico son todos de carros que ya estaban dentro del cruce y lo despejan.
+- **En Chromium, el valle de verdad a 412 × 860:** 0 errores y 0 fallos.
+  - En el Parque Berrío, 72 vehículos, y de 15 a 18 a la vista con la cámara de siempre.
+  - Junto a San Antonio, de 4 a 5 buses dibujados, y uno atendió su parada.
+
+**Qué falta:**
+- **La meta del autor**, 40 carros a la vista en el Centro al mediodía. Con la cenital de siempre (ve unos 90 m) salen de 15 a 18. Se sube con el tope de la calidad (alta: 110) y con lo que se aleje la cámara. Se mide con CPU 4× en la auditoría final.
+- **Los roces que vienen del mapa:**
+  - el ramal en ángulo cerrado de Industriales (`v2hs5nje5s` con `v2hopp7j78`): 105 roces en 300 s, de un carro que espera el rojo junto al que sale;
+  - las rampas que van una sobre otra en el mismo sentido.
+- **El regreso de los buses**, que no está en los datos.
+- **Llevarlo a EnCicla 3D y El Metro 3D**, sin cambiar su GPS ni sus interfaces. Va con las cámaras de las ediciones (N3).
 
 ## 13-dic-2026 · Run City 0.40.0 «Mapa en limpio» · Claude A (el central): el mapa como el de EnCicla, y el pedido del 13‑dic
 El autor, el 13‑dic, sobre el mosaico de lo lejano frente al GPS de EnCicla: «este tipo de mapa no es el que quiero, se ve horrendo, el de EnCiCla o el del metro si son buenos mapas, así que recrea lo igual y mejor». Y luego: «dale a ese mapa un aspecto más minimalista».
