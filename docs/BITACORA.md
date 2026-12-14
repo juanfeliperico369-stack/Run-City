@@ -2,6 +2,29 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 14-dic-2026 · Claude B: N2.1, la bici de mundo abierto (el módulo común)
+El autor, 13‑dic (§ 4.1 de `docs/PEDIDO-DEL-AUTOR-13DIC.md`): la bici «como en GTA San Andreas y otros juegos de bici», en Run City «y sobre todo en EnCicla». Se toman solo sus mecánicas.
+- **`comun/bici/pedaleo.js`:** lógica pura y en SI. La usan EnCicla 3D (`src/3d/bici3d.js` en BicicletasUno) y Run City (el B7, sobre `juego/src/dinamica.js`):
+  - **la potencia de verdad:** P = ½·ρ·CdA·v³ + Crr·m·g·v·cos θ + m·g·v·sen θ. El aire de Medellín es de 1,059 kg/m³ a 1 495 m (la atmósfera estándar): frena un 13,6 % menos que en la costa. Con CdA 0,45 m², Crr 0,008 y 95 kg, 120 W dan 24 km/h, la misma cifra que EnCicla le da a su bici a fondo;
+  - **Pedalear:**
+    - sostenido es el paseo;
+    - tocado seguido sube la cadencia (de 3 a 4 toques por segundo, el tope) hacia una arrancada de 400 W sin práctica y 600 W con toda: 40 y 46 km/h;
+    - el aliento dura de 6 a 9 s a toda arrancada y se llena rodando en unos 8 a 10 s. El sin fin, que es arcade, no lo gasta;
+  - **el rebufo:** ahorra el 29 % del aire a 24 km/h y el 33 % a 40 km/h (Kyle). Es pleno a 0,5 m y se apaga a 4 m;
+  - **el salto de conejo:**
+    - se carga sosteniendo: de 25 cm con un toque a 66 cm cargado y con toda la habilidad;
+    - se integra exacto a cualquier cuadro por segundo;
+    - un mal aterrizaje (la palanca muy de lado, frenando o desde muy alto) tumba si pasa de lo que aguanta la habilidad;
+  - **el caballito:** un péndulo con resorte.
+    - Saltar sostenido rodando lo levanta.
+    - Pedaleando sostenido se queda en unos 20°, y a toques sube.
+    - A 5 toques por segundo y sin práctica se pasa del tope y se va para atrás; con toda la práctica, aguanta;
+  - **el derrape:** frenando rápido con la palanca de lado, la cola se va y el manubrio gira más;
+  - **las caídas suaves:** con un golpe fuerte de frente, un mal aterrizaje o el tope del caballito. Quien monta se va de lado y vuelve a montar en 1,5 s. Con `caidas: false`, nunca.
+- **La prueba:** `juego/pruebas/bici-pedaleo.mjs`, en `juego/pruebas/todo.mjs`, con las cifras de arriba.
+- **La versión no cambia:** el juego de Run City aún no la usa; va en el B7.
+- **Sigue:** EnCicla 3D (N2.2).
+
 ## 14-dic-2026 · Run City 0.44.0 «Con su firma» · Claude B: la firma de cada juego y las ciclorrutas encima de la calle
 El autor, 14‑dic: «Mucho cuidado con la ciclovías que se cortan en su dibujado, revisa bien las imágenes que me envías porque literalmente me muestras de frente el error. Ahora bien, hay que mejorar la identidad visual de EnCiCla, El Metro, y Run City por una estética más única y original».
 - **Las ciclorrutas encima de la calle** (Claude A, `docs/RELEVO-15DIC.md` § 4: «si se ven como un lomo, que pasen por debajo»):
