@@ -55,7 +55,7 @@
 - **El emblema** (`arte/logo/emblema.svg`): una manzana del valle sobre la isla, en isométrico y con la luz de arriba a la izquierda, como el 3D. Lleva la torre de ladrillo con las ventanas encendidas, el bloque blanco, un guayacán amarillo, la vía con su línea amarilla y quien corre por ella (el punto rosado con su estela), con el sol rosado de la tarde, sobre el verde del cerro. Se lee igual a 48 px.
 - **El ícono adaptable de Android** usa `emblema-adaptable.svg`, el mismo más chico: la isla cabe en la zona segura (el círculo central del 61 %) y el fondo es el verde del cerro.
 - **La marca** (`arte/logo/marca.svg`): «RUN CITY» con letras de bloque propias y su lado de ladrillo hacia abajo a la derecha, como los edificios del emblema. No depende de ninguna fuente.
-- **La tienda** (`arte/tienda/`): el ícono es el mismo de la web, y el gráfico destacado conserva la ilustración con el logo nuevo en la franja verde.
+- **La tienda** (`arte/tienda/`): el ícono es el mismo de la web. El gráfico destacado lo dibuja `calle()` en `dibujar.mjs` y `generar.mjs` lo pasa a PNG: una calle del valle que cruza el cuadro de lado a lado, sin cortarse, con su ciclorruta y quien va por ella en su sentido, y a la izquierda la marca y el lema.
 
 **La paleta, el valle en flor:**
 

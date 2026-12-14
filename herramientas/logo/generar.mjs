@@ -30,5 +30,12 @@ for (const [d, n] of [['mdpi', 48], ['hdpi', 72], ['xhdpi', 96], ['xxhdpi', 144]
 }
 fs.copyFileSync(path.join(RAIZ, 'arte/logo/emblema.svg'), path.join(RAIZ, 'juego/emblema.svg'));   /* la portada y la pestaña */
 fs.copyFileSync(path.join(RAIZ, 'arte/logo/marca.svg'), path.join(RAIZ, 'juego/marca.svg'));       /* la marca de la portada */
+/* el gráfico destacado de la tienda (opaco, sin alfa, como lo pide Google Play) */
+const destacado = path.join(RAIZ, 'arte/tienda/grafico-destacado.svg');
+if (fs.existsSync(destacado)) {
+  await p.setViewportSize({ width: 1024, height: 500 });
+  await p.setContent(`<html><body style="margin:0">${fs.readFileSync(destacado, 'utf8').replace('<svg ', '<svg width="1024" height="500" ')}</body></html>`);
+  await p.screenshot({ path: path.join(RAIZ, 'arte/tienda/grafico-destacado-1024x500.png'), clip: { x: 0, y: 0, width: 1024, height: 500 } });
+}
 await nav.close();
 console.log('✓ el logo: 2 íconos de la web, 15 de Android, y el emblema y la marca de la portada');

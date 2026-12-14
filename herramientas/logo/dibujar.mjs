@@ -107,10 +107,66 @@ ${capas.join('\n')}
 `;
 }
 
+/* El gráfico destacado de la tienda (1024 × 500, pedido del autor del 14‑dic: «la calle no sigue»): una calle del valle
+   que entra por la derecha y sale por abajo, sin cortarse, con su ciclorruta verde y quien va por ella en su mismo sentido,
+   los edificios de un lado, los guayacanes y el sol; a la izquierda, la marca y el lema. */
+export function calle() {
+  const s = 20, cx = 846, cy = 300;
+  const P = (x, y, z) => [cx + (x - y) * C30 * s, cy + (x + y) * 0.5 * s - z * s];
+  const f = v => v.toFixed(1);
+  const pol = (pts, fill) => `<path d="M${pts.map(q => f(q[0]) + ' ' + f(q[1])).join(' L')}Z" fill="${fill}"/>`;
+  const caja = (x0, y0, x1, y1, z0, z1, [arriba, izq, der]) =>
+    pol([P(x0, y1, z0), P(x1, y1, z0), P(x1, y1, z1), P(x0, y1, z1)], izq)
+    + pol([P(x1, y0, z0), P(x1, y1, z0), P(x1, y1, z1), P(x1, y0, z1)], der)
+    + pol([P(x0, y0, z1), P(x1, y0, z1), P(x1, y1, z1), P(x0, y1, z1)], arriba);
+  const tira = (x0, x1, y0, y1, z, c) => pol([P(x0, y0, z), P(x1, y0, z), P(x1, y1, z), P(x0, y1, z)], c);
+  const o = [`<rect width="1024" height="500" fill="${PALETA.cerro}"/>`, `<circle cx="680" cy="82" r="56" fill="${PALETA.rosado}"/>`];
+  /* el piso de la cuadra, con su lado de ladrillo hacia adelante, como la isla */
+  o.push(tira(-8, 8, -40, 50, 0, PALETA.niebla), pol([P(8, -40, 0), P(8, 50, 0), P(8, 50, -1.2), P(8, -40, -1.2)], '#93391F'));
+  /* la vía con su línea amarilla y la ciclorruta verde al lado: entran y salen del cuadro */
+  o.push(tira(-1.2, 1.2, -40, 50, 0.01, '#2C3A35'), tira(1.45, 2.45, -40, 50, 0.01, '#2E9D55'));
+  for (let y = -40; y < 50; y += 1.7) o.push(tira(-0.1, 0.1, y, y + 0.9, 0.02, PALETA.guayacan));
+  const cosas = [];
+  const edificio = (y0, y1, alto, ladrillo) => cosas.push([-4.6 + (y0 + y1) / 2, () => {
+    const x0 = -6.6, x1 = -2.6, c = ladrillo ? ['#D7764E', '#B24A2D', '#8A3420'] : ['#FBFCF8', '#E2E8DB', '#BFCABA'];
+    let t = caja(x0, y0, x1, y1, 0, alto, c);
+    const [vi, vd] = ladrillo ? ['#F9D45C', '#C98F2A'] : [PALETA.cerroMedio, '#24533F'];
+    for (let z = 0.9; z < alto - 0.6; z += 1.3) {
+      for (let x = x0 + 0.5; x < x1 - 0.5; x += 1.2) t += pol([P(x, y1, z), P(x + 0.6, y1, z), P(x + 0.6, y1, z + 0.7), P(x, y1, z + 0.7)], vi);
+      for (let y = y0 + 0.5; y < y1 - 0.5; y += 1.1) t += pol([P(x1, y, z), P(x1, y + 0.6, z), P(x1, y + 0.6, z + 0.7), P(x1, y, z + 0.7)], vd);
+    }
+    return t;
+  }]);
+  const arbol = (x, y, flor) => cosas.push([x + y, () => {
+    const [tx, ty] = P(x, y, 0), [ax, ay] = P(x, y, 2.6);
+    return `<path d="M${f(tx)} ${f(ty)} L${f(ax)} ${f(ay)}" stroke="#5A3A22" stroke-width="${f(0.3 * s)}" stroke-linecap="round"/>`
+      + `<circle cx="${f(ax)}" cy="${f(ay)}" r="${f(1.4 * s)}" fill="${flor}"/><circle cx="${f(ax - 0.5 * s)}" cy="${f(ay - 0.45 * s)}" r="${f(0.6 * s)}" fill="#FFFFFF" opacity=".35"/>`;
+  }]);
+  [[-13, -9.6, 9, 1], [-8.6, -5.4, 5.2, 0], [-4.4, -1, 7.4, 1], [0, 3.2, 4, 0], [4.2, 7.4, 5.6, 1], [8.4, 11.6, 3, 0], [12.6, 15.8, 2.4, 1], [16.8, 20, 2, 0]]
+    .forEach(([a, b, h, l]) => edificio(a, b, h, l));
+  [[-1.9, -9.1, PALETA.guayacan], [-1.9, 3.7, PALETA.rosado], [-1.9, 12.1, PALETA.guayacan], [3.4, -6, PALETA.rosado], [3.4, 13, PALETA.guayacan]].forEach(([x, y, c]) => arbol(x, y, c));
+  /* quien va por la ciclorruta, en su sentido, con su estela detrás */
+  cosas.push([1.95 + 2.6, () => {
+    let t = '';
+    for (const [y, r, op] of [[-0.6, 0.3, 0.35], [0.4, 0.4, 0.6], [1.4, 0.5, 0.85]]) { const [a, b] = P(1.95, y, 0.35); t += `<circle cx="${f(a)}" cy="${f(b)}" r="${f(r * s)}" fill="${PALETA.rosado}" opacity="${op}"/>`; }
+    const [a, b] = P(1.95, 2.6, 0.75);
+    return t + `<circle cx="${f(a)}" cy="${f(b)}" r="${f(0.8 * s)}" fill="${PALETA.rosado}" stroke="${PALETA.cerro}" stroke-width="${f(0.16 * s)}"/>`;
+  }]);
+  cosas.sort((a, b) => a[0] - b[0]).forEach(([, dibujo]) => o.push(dibujo()));
+  /* a la izquierda, la marca y el lema (el emblema ya va en el ícono de la ficha) */
+  const dentro = t => t.slice(t.indexOf('>') + 1, t.lastIndexOf('</svg>'));
+  const m = marca(), vb = m.match(/viewBox="([^"]+)"/)[1].split(' ').map(Number), alto = 330 * vb[3] / vb[2];
+  o.push(`<svg x="44" y="180" width="330" height="${f(alto)}" viewBox="${vb.join(' ')}">${dentro(m)}</svg>`,
+    `<rect x="44" y="${f(198 + alto)}" width="344" height="36" rx="10" fill="${PALETA.rosado}"/>`,
+    `<text x="216" y="${f(223 + alto)}" text-anchor="middle" textLength="318" lengthAdjust="spacingAndGlyphs" font-family="system-ui, sans-serif" font-size="21" font-weight="800" font-style="italic" fill="${PALETA.tinta}">¡Las palabras se fueron a rodar!</text>`);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 500" role="img" aria-label="Run City">\n${o.join('\n')}\n</svg>\n`;
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const LOGO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../arte/logo');
   fs.writeFileSync(path.join(LOGO, 'emblema.svg'), emblema());
   fs.writeFileSync(path.join(LOGO, 'emblema-adaptable.svg'), emblema({ s: 15.5, cy: 289 }));
   fs.writeFileSync(path.join(LOGO, 'marca.svg'), marca());
-  console.log('✓ el logo: emblema.svg, emblema-adaptable.svg y marca.svg en arte/logo/');
+  fs.writeFileSync(path.join(LOGO, '../tienda/grafico-destacado.svg'), calle());
+  console.log('✓ el logo: emblema.svg, emblema-adaptable.svg y marca.svg en arte/logo/, y el gráfico destacado en arte/tienda/');
 }

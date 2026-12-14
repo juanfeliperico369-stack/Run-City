@@ -10,7 +10,7 @@ El autor, el 14‑dic: «Hay que cambiar nuevamente el logo por otro diseño má
   - **el emblema:** la manzana del valle en la isla, en isométrico y con la luz de arriba a la izquierda (la torre de ladrillo con las ventanas encendidas, el bloque blanco, un guayacán, la vía con quien corre y el sol rosado, sobre el verde del cerro);
   - **la marca:** «RUN CITY» con letras de bloque propias, recortadas para que todas midan lo mismo, y su lado de ladrillo; ya no depende de una fuente del sistema;
   - **los íconos:** `node herramientas/logo/generar.mjs` saca los de la web y los 15 de Android; el primer plano adaptable va más chico, dentro de la zona segura, y su fondo pasa a `#17382F`;
-  - **la tienda:** el ícono 512 (RGBA) y el gráfico destacado, que conserva la ilustración con el logo nuevo en una franja verde.
+  - **la tienda:** el ícono 512 (RGBA) y el gráfico destacado, dibujado también en `dibujar.mjs` (`calle()`): la calle cruza el cuadro de lado a lado con su ciclorruta, y quien va por ella sigue la vía. El autor vio que en la ilustración de antes «la calle no sigue» y el conductor iba hacia un barranco.
 - **La paleta del valle en flor** (`docs/DIRECCION-VISUAL.md` § 4):
   - el cerro `#17382f` y `#2f6b52`, el ladrillo `#a8442b`, el guayacán `#f4c430`, el rosado `#e9879f`, la niebla `#eef1e8` y la tinta `#12201b`;
   - está en `juego/estilos.css` y en el tema de Run City (`comun/ui/temas.json`). El tema ahora acepta superficies propias por juego (`superficies`), sin tocar las de EnCicla ni las de El Metro;
