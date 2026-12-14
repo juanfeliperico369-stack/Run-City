@@ -79,7 +79,7 @@ Las ediciones son **el juego original entero**: solo cambia el mapa 2D por el va
 
    | Juego | Paleta |
    |---|---|
-   | Run City | Teal `#0e6378`, crema `#e8e4c4` y cobalto `#2e5eaa` |
+   | Run City | **El valle en flor (14‑dic):** el verde del cerro `#17382f` y `#2f6b52`, el ladrillo `#a8442b`, el guayacán `#f4c430`, el rosado de la tarde `#e9879f` y la niebla `#eef1e8`, con la tinta `#12201b`. El logo es la manzana del valle en la isla y la marca de bloque con su lado de ladrillo (`herramientas/logo/dibujar.mjs`); cada pieza de la interfaz es una pieza de la maqueta: la cara en niebla y su lado abajo, sin sombra corrida ni mayúsculas sostenidas. El detalle, en `docs/DIRECCION-VISUAL.md` § 4 |
    | EnCicla | El verde de su original |
    | El Metro | Los colores de sus líneas (sin cambiarlos) |
    | Turno Cero | La noche, con el rojo y azul de la sirena |

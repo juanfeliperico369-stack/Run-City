@@ -2,6 +2,36 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 14-dic-2026 · Run City 0.41.0 · Claude A (el central): la cara nueva, el logo y la paleta del valle en flor
+El autor, el 14‑dic: «Hay que cambiar nuevamente el logo por otro diseño más artístico relevante a lo que es el juego y minimalista pero atractivo. Además de que hay que dejar los colores de Run Scooter y la revista EMSAY, no en su totalidad porque el juego se basa en eso, pero si conseguir una identidad más original y diferente.»
+
+**Qué cambió** (va en la misma 0.41.0, que aún no sale):
+- **El logo**, dibujado con números en `herramientas/logo/dibujar.mjs`:
+  - **el emblema:** la manzana del valle en la isla, en isométrico y con la luz de arriba a la izquierda (la torre de ladrillo con las ventanas encendidas, el bloque blanco, un guayacán, la vía con quien corre y el sol rosado, sobre el verde del cerro);
+  - **la marca:** «RUN CITY» con letras de bloque propias, recortadas para que todas midan lo mismo, y su lado de ladrillo; ya no depende de una fuente del sistema;
+  - **los íconos:** `node herramientas/logo/generar.mjs` saca los de la web y los 15 de Android; el primer plano adaptable va más chico, dentro de la zona segura, y su fondo pasa a `#17382F`;
+  - **la tienda:** el ícono 512 (RGBA) y el gráfico destacado, que conserva la ilustración con el logo nuevo en una franja verde.
+- **La paleta del valle en flor** (`docs/DIRECCION-VISUAL.md` § 4):
+  - el cerro `#17382f` y `#2f6b52`, el ladrillo `#a8442b`, el guayacán `#f4c430`, el rosado `#e9879f`, la niebla `#eef1e8` y la tinta `#12201b`;
+  - está en `juego/estilos.css` y en el tema de Run City (`comun/ui/temas.json`). El tema ahora acepta superficies propias por juego (`superficies`), sin tocar las de EnCicla ni las de El Metro;
+  - la PWA y la barra del navegador van con `#17382F`.
+- **Cada pieza es una pieza de la maqueta:** la cara en niebla y su lado abajo, en vez de la sombra corrida de la historieta. La hoja de la portada lleva el lado de ladrillo, como la isla. Los rótulos, los botones y los títulos van sin mayúsculas sostenidas.
+- **Lo que se queda a propósito:** de Run Scooter, el naranja hecho ladrillo; de EMSAY, el papel, el «HOY» amarillo, el sello y la cabecera. El mundo 3D no cambia.
+
+**Lo que se probó:**
+- `contraste-y-formas.mjs` en verde. Sus halos de papel ahora miran la constante `PAPEL` de `tema.js` y no un hex escrito a mano; la intención no cambia.
+- `interfaz-nueva.mjs`, `arte-tienda.mjs`, `arte-tienda-derivados.mjs` y `comentarios-tragados.mjs`, en verde.
+- Capturas a 412 × 860 y a 860 × 412 de la portada, los ajustes y el HUD jugando, sin errores en la página.
+
+**Se descartó para el logo** (M‑29 de `docs/PREGUNTAS-PENDIENTES.md`):
+- un libro abierto con el sol, que se leía como una aplicación de lectura;
+- una pirámide de ladrillo y una montaña de papel, que parecían árboles de Navidad;
+- una «r» hecha vía, que parecía un tubo;
+- una glorieta, que se leía «Q»;
+- la suela de un tenis con la ciudad, donde la ciudad se perdía.
+
+- **Firma:** — Claude A
+
 ## 13-dic-2026 · Run City 0.41.0 «Rueda a rueda» · Claude A (el central): el manejo y las carreras (N4)
 El autor, el 13‑dic: «para Run City necesito que adapte en algunos vehículos la forma de manejo y de carreras que ya contienen muchos juegos de carreras conocidos como Need For Speed, Fórmula 1, Nascar, etc. Esto servirá mucho para lo que se convertirá Turno Cero». Es la N4 de `docs/PEDIDO-DEL-AUTOR-13DIC.md`, la mía en el reparto. Solo se toman mecánicas: ningún nombre, arte ni música de esos juegos, y ninguna marca.
 

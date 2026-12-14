@@ -1,44 +1,57 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Run City">
-  <!-- Run City · el emblema (30‑nov‑2026, Claude A): el valle entre montañas al atardecer, la ciudad al fondo y la vía que sube
-       serpenteando hasta el alfiler de la entrega. Original, sin marcas ni letras. Lo importante va en el 66 % del centro
-       (la zona segura del ícono adaptable de Android). Lo convierte a PNG herramientas/logo/generar.mjs -->
-  <defs>
-    <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#0d3445"/><stop offset="0.55" stop-color="#1b5d6e"/><stop offset="1" stop-color="#2a7a7f"/>
-    </linearGradient>
-    <radialGradient id="sol" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#ffe3a1"/><stop offset="0.7" stop-color="#ffc35a"/><stop offset="1" stop-color="#ff9e3d"/>
-    </radialGradient>
-    <linearGradient id="via" x1="0" y1="1" x2="0" y2="0">
-      <stop offset="0" stop-color="#fbf6e6"/><stop offset="1" stop-color="#efe6c9"/>
-    </linearGradient>
-    <clipPath id="marco"><rect width="512" height="512"/></clipPath>
-  </defs>
-  <g clip-path="url(#marco)">
-    <rect width="512" height="512" fill="url(#cielo)"/>
-    <circle cx="300" cy="214" r="92" fill="url(#sol)"/>
-    <!-- las montañas: atrás azulada, adelante verde -->
-    <path d="M0 300 L70 236 L118 262 L176 196 L232 248 L286 214 L338 262 L404 188 L462 236 L512 214 L512 512 L0 512 Z" fill="#1f6f78"/>
-    <path d="M0 352 L58 308 L120 334 L188 286 L250 326 L318 300 L382 334 L446 296 L512 330 L512 512 L0 512 Z" fill="#2e8f7f"/>
-    <!-- la ciudad en el fondo del valle, con sus ventanas encendidas -->
-    <path d="M150 352 h22 v-40 h18 v40 h10 v-62 h24 v62 h12 v-30 h20 v30 h14 v-48 h22 v48 h12 v-24 h18 v24 h16 v-56 h20 v56 h18 v32 h-226 Z" fill="#0b2a35"/>
-    <g fill="#ffd166">
-      <rect x="208" y="300" width="5" height="6"/><rect x="216" y="314" width="5" height="6"/><rect x="208" y="328" width="5" height="6"/>
-      <rect x="264" y="318" width="5" height="6"/><rect x="272" y="332" width="5" height="6"/><rect x="330" y="306" width="5" height="6"/>
-      <rect x="338" y="320" width="5" height="6"/><rect x="176" y="322" width="5" height="6"/>
-    </g>
-    <!-- el suelo del valle -->
-    <path d="M0 384 Q256 352 512 388 L512 512 L0 512 Z" fill="#3aa27f"/>
-    <!-- la vía: ancha abajo y angosta arriba, con su línea naranja al centro -->
-    <path d="M96 512 C150 456 250 470 262 430 C274 392 214 382 236 352 C250 334 292 330 300 318 L316 318 C314 336 270 344 262 360 C250 384 318 404 300 444 C284 482 214 488 186 512 Z" fill="url(#via)"/>
-    <path d="M141 512 C196 474 268 470 281 437 C292 404 236 386 252 360 C262 344 296 336 308 322" fill="none" stroke="#ff7a1a" stroke-width="6" stroke-linecap="round" stroke-dasharray="16 14"/>
-    <!-- el alfiler de la entrega, con sus líneas de velocidad -->
-    <g transform="translate(308 312)">
-      <path d="M0 0 C-10 -22 -38 -40 -38 -70 A38 38 0 1 1 38 -70 C38 -40 10 -22 0 0 Z" fill="#ff7a1a" stroke="#fff6e3" stroke-width="7"/>
-      <circle cx="0" cy="-70" r="15" fill="#fff6e3"/>
-    </g>
-    <g stroke="#fff6e3" stroke-width="9" stroke-linecap="round" opacity="0.9">
-      <line x1="196" y1="228" x2="244" y2="228"/><line x1="176" y1="252" x2="236" y2="252"/><line x1="204" y1="276" x2="240" y2="276"/>
-    </g>
-  </g>
+<rect width="512" height="512" fill="#17382F"/>
+<circle cx="322.0" cy="150.0" r="79.5" fill="#E9879F"/>
+<ellipse cx="256.0" cy="373.7" rx="118.6" ry="40.7" fill="#0C2019" opacity=".6"/>
+<path d="M95.8 340.4 L256.0 432.9 L256.0 407.0 L95.8 314.5Z" fill="#8E3A25"/><path d="M416.2 340.4 L256.0 432.9 L256.0 407.0 L416.2 314.5Z" fill="#6B2716"/><path d="M256.0 222.0 L416.2 314.5 L256.0 407.0 L95.8 314.5Z" fill="#6B2716"/>
+<path d="M95.8 314.5 L256.0 407.0 L256.0 388.5 L95.8 296.0Z" fill="#B24A2D"/><path d="M416.2 314.5 L256.0 407.0 L256.0 388.5 L416.2 296.0Z" fill="#93391F"/><path d="M256.0 203.5 L416.2 296.0 L256.0 388.5 L95.8 296.0Z" fill="#EEF1E8"/>
+<path d="M155.1 261.6 L315.3 354.1 L280.0 374.4 L119.8 281.9Z" fill="#2C3A35"/>
+<path d="M315.3 354.3 L280.0 374.6 L280.0 393.1 L315.3 372.8Z" fill="#3A2A24"/>
+<path d="M147.1 275.3 L161.5 283.6 L158.3 285.5 L143.8 277.1Z" fill="#F4C430"/>
+<path d="M174.3 291.0 L188.7 299.3 L185.5 301.2 L171.1 292.9Z" fill="#F4C430"/>
+<path d="M201.5 306.7 L215.9 315.1 L212.7 316.9 L198.3 308.6Z" fill="#F4C430"/>
+<path d="M228.8 322.5 L243.2 330.8 L240.0 332.6 L225.6 324.3Z" fill="#F4C430"/>
+<path d="M256.0 338.2 L270.4 346.5 L267.2 348.4 L252.8 340.0Z" fill="#F4C430"/>
+<path d="M283.2 353.9 L297.7 362.2 L294.5 364.1 L280.0 355.8Z" fill="#F4C430"/>
+<path d="M204.7 251.6 L256.0 281.2 L256.0 140.6 L204.7 111.0Z" fill="#B24A2D"/><path d="M307.3 251.6 L256.0 281.2 L256.0 140.6 L307.3 111.0Z" fill="#8A3420"/><path d="M256.0 81.4 L307.3 111.0 L256.0 140.6 L204.7 111.0Z" fill="#D7764E"/>
+<path d="M213.5 234.5 L224.8 241.0 L224.8 227.1 L213.5 220.6Z" fill="#F9D45C"/>
+<path d="M236.0 247.4 L247.2 253.9 L247.2 240.0 L236.0 233.6Z" fill="#F9D45C"/>
+<path d="M298.5 234.5 L287.2 241.0 L287.2 227.1 L298.5 220.6Z" fill="#C98F2A"/>
+<path d="M276.0 247.4 L264.8 253.9 L264.8 240.0 L276.0 233.6Z" fill="#C98F2A"/>
+<path d="M213.5 207.7 L224.8 214.1 L224.8 200.3 L213.5 193.8Z" fill="#F9D45C"/>
+<path d="M236.0 220.6 L247.2 227.1 L247.2 213.2 L236.0 206.7Z" fill="#F9D45C"/>
+<path d="M298.5 207.7 L287.2 214.1 L287.2 200.3 L298.5 193.8Z" fill="#C98F2A"/>
+<path d="M276.0 220.6 L264.8 227.1 L264.8 213.2 L276.0 206.7Z" fill="#C98F2A"/>
+<path d="M213.5 180.8 L224.8 187.3 L224.8 173.4 L213.5 167.0Z" fill="#F9D45C"/>
+<path d="M236.0 193.8 L247.2 200.3 L247.2 186.4 L236.0 179.9Z" fill="#F9D45C"/>
+<path d="M298.5 180.8 L287.2 187.3 L287.2 173.4 L298.5 167.0Z" fill="#C98F2A"/>
+<path d="M276.0 193.8 L264.8 200.3 L264.8 186.4 L276.0 179.9Z" fill="#C98F2A"/>
+<path d="M213.5 154.0 L224.8 160.5 L224.8 146.6 L213.5 140.1Z" fill="#F9D45C"/>
+<path d="M236.0 167.0 L247.2 173.4 L247.2 159.6 L236.0 153.1Z" fill="#F9D45C"/>
+<path d="M298.5 154.0 L287.2 160.5 L287.2 146.6 L298.5 140.1Z" fill="#C98F2A"/>
+<path d="M276.0 167.0 L264.8 173.4 L264.8 159.6 L276.0 153.1Z" fill="#C98F2A"/>
+<path d="M270.4 293.2 L328.1 326.5 L328.1 245.1 L270.4 211.8Z" fill="#E2E8DB"/><path d="M382.6 295.1 L328.1 326.5 L328.1 245.1 L382.6 213.7Z" fill="#BFCABA"/><path d="M324.9 180.4 L382.6 213.7 L328.1 245.1 L270.4 211.8Z" fill="#FBFCF8"/>
+<path d="M278.4 281.2 L288.0 286.8 L288.0 275.6 L278.4 270.1Z" fill="#2F6B52"/>
+<path d="M296.1 291.4 L305.7 296.9 L305.7 285.8 L296.1 280.3Z" fill="#2F6B52"/>
+<path d="M313.7 301.6 L323.3 307.1 L323.3 296.0 L313.7 290.4Z" fill="#2F6B52"/>
+<path d="M374.6 283.1 L364.9 288.6 L364.9 277.5 L374.6 271.9Z" fill="#24533F"/>
+<path d="M356.9 293.2 L347.3 298.8 L347.3 287.7 L356.9 282.1Z" fill="#24533F"/>
+<path d="M339.3 303.4 L329.7 309.0 L329.7 297.9 L339.3 292.3Z" fill="#24533F"/>
+<path d="M278.4 258.1 L288.0 263.6 L288.0 252.5 L278.4 247.0Z" fill="#2F6B52"/>
+<path d="M296.1 268.3 L305.7 273.8 L305.7 262.7 L296.1 257.1Z" fill="#2F6B52"/>
+<path d="M313.7 278.4 L323.3 284.0 L323.3 272.9 L313.7 267.3Z" fill="#2F6B52"/>
+<path d="M374.6 259.9 L364.9 265.5 L364.9 254.4 L374.6 248.8Z" fill="#24533F"/>
+<path d="M356.9 270.1 L347.3 275.7 L347.3 264.6 L356.9 259.0Z" fill="#24533F"/>
+<path d="M339.3 280.3 L329.7 285.8 L329.7 274.7 L339.3 269.2Z" fill="#24533F"/>
+<path d="M278.4 235.0 L288.0 240.5 L288.0 229.4 L278.4 223.9Z" fill="#2F6B52"/>
+<path d="M296.1 245.1 L305.7 250.7 L305.7 239.6 L296.1 234.0Z" fill="#2F6B52"/>
+<path d="M313.7 255.3 L323.3 260.9 L323.3 249.8 L313.7 244.2Z" fill="#2F6B52"/>
+<path d="M374.6 236.8 L364.9 242.4 L364.9 231.3 L374.6 225.7Z" fill="#24533F"/>
+<path d="M356.9 247.0 L347.3 252.5 L347.3 241.4 L356.9 235.9Z" fill="#24533F"/>
+<path d="M339.3 257.2 L329.7 262.7 L329.7 251.6 L339.3 246.1Z" fill="#24533F"/>
+<path d="M320.1 338.6 L320.1 284.9" stroke="#5A3A22" stroke-width="6.3" stroke-linecap="round"/>
+<circle cx="320.1" cy="284.9" r="29.6" fill="#F4C430"/><circle cx="309.9" cy="275.7" r="12.9" fill="#FBE07A"/>
+<circle cx="163.1" cy="280.3" r="4.8" fill="#E9879F" opacity="0.35"/>
+<circle cx="175.9" cy="287.7" r="6.3" fill="#E9879F" opacity="0.6"/>
+<circle cx="190.3" cy="296.0" r="7.8" fill="#E9879F" opacity="0.85"/>
+<circle cx="209.5" cy="302.1" r="12.2" fill="#E9879F" stroke="#17382F" stroke-width="3.0"/>
 </svg>

@@ -8,7 +8,7 @@ const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${
    La interfaz pinta letra clara sobre los colores de la marca (los botones) y letra de color sobre el papel (la distancia de
    la misión, los enlaces). Un color de marca que no alcanza 4,5 : 1 se oscurece hacia el negro sin cambiar su tono; uno claro,
    como el amarillo de El Metro, conserva su color y lleva la letra en tinta. Así cualquier paleta queda legible. */
-export const CLARO = '#faf8f5', PAPEL = '#f3efe0', TINTA = '#111111';
+export const CLARO = '#faf8f5', PAPEL = '#eef1e8', TINTA = '#111111';
 const canal = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
 const rgb = hex => { const n = parseInt(hex.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
 /* la luminancia relativa de un color #rrggbb (0 el negro, 1 el blanco) */
@@ -38,7 +38,8 @@ export function parLegible(hex, claro = CLARO, tinta = TINTA) {
 }
 
 export function aplicarTema(temas, juego = 'run_city', raiz = document.documentElement) {
-  const s = raiz.style, sup = (temas && temas.superficies_comunes) || {}, j = (temas && temas.juegos && temas.juegos[juego]) || {}, erg = (temas && temas.ergonomia) || {};
+  /* las superficies comunes, con las del juego encima si las trae (la identidad de Run City del 14‑dic tiñe de verde sus paneles) */
+  const s = raiz.style, j = (temas && temas.juegos && temas.juegos[juego]) || {}, sup = { ...((temas && temas.superficies_comunes) || {}), ...(j.superficies || {}) }, erg = (temas && temas.ergonomia) || {};
   const color = (v, x) => { if (typeof x === 'string' && HEX.test(x)) { s.setProperty(v, x); return true; } return false; };
   const aplicados = [];
   if (typeof sup.panel_oscuro === 'string' && HEX.test(sup.panel_oscuro)) { const a = sup.panel_oscuro_alpha; s.setProperty('--panel', rgba(sup.panel_oscuro, a > 0 && a <= 1 ? a : 0.82)); aplicados.push('--panel'); }

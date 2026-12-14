@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 0 573 137" role="img" aria-label="Run City">
+<defs><g id="rc-letras"><path transform="translate(10 14)" d="M11 100V11H36A23 23 0 0 1 36 57H11M29 57L57 100"/><path transform="translate(92 14)" d="M11 0V64A25 26 0 0 0 61 64V0"/><path transform="translate(176 14)" d="M11 100V0L61 100V0"/><path transform="translate(286 14)" d="M51.1 23.2A23 40 0 1 0 51.1 76.8" stroke-linecap="butt"/><path transform="translate(360 14)" d="M11 0V100"/><path transform="translate(394 14)" d="M11 11H55M33 11V100"/><path transform="translate(472 14)" d="M12 0L35 50L58 0M35 50V100"/></g>
+<clipPath id="rc-banda"><rect x="-20" y="14" width="601" height="100"/></clipPath>
+<clipPath id="rc-borde"><rect x="-20" y="11" width="601" height="106"/></clipPath></defs>
+<g fill="none" stroke-linejoin="miter" stroke-miterlimit="10" stroke-linecap="square">
+<use href="#rc-letras" transform="translate(9 9)" clip-path="url(#rc-borde)" stroke="#12201B" stroke-width="29"/>
+<use href="#rc-letras" transform="translate(9 9)" clip-path="url(#rc-banda)" stroke="#A8442B" stroke-width="22"/>
+<use href="#rc-letras" transform="translate(8 8)" clip-path="url(#rc-banda)" stroke="#A8442B" stroke-width="22"/>
+<use href="#rc-letras" transform="translate(7 7)" clip-path="url(#rc-banda)" stroke="#A8442B" stroke-width="22"/>
+<use href="#rc-letras" transform="translate(6 6)" clip-path="url(#rc-banda)" stroke="#A8442B" stroke-width="22"/>
+<use href="#rc-letras" transform="translate(5 5)" clip-path="url(#rc-banda)" stroke="#A8442B" stroke-width="22"/>
+<use href="#rc-letras" transform="translate(4 4)" clip-path="url(#rc-banda)" stroke="#A8442B" stroke-width="22"/>
+<use href="#rc-letras" transform="translate(3 3)" clip-path="url(#rc-banda)" stroke="#A8442B" stroke-width="22"/>
+<use href="#rc-letras" transform="translate(2 2)" clip-path="url(#rc-banda)" stroke="#A8442B" stroke-width="22"/>
+<use href="#rc-letras" transform="translate(1 1)" clip-path="url(#rc-banda)" stroke="#A8442B" stroke-width="22"/>
+<use href="#rc-letras" clip-path="url(#rc-borde)" stroke="#12201B" stroke-width="28"/>
+<use href="#rc-letras" clip-path="url(#rc-banda)" stroke="#EEF1E8" stroke-width="22"/>
+</g>
+</svg>

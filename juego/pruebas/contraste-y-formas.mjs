@@ -92,7 +92,7 @@ const valor = (cuerpo, prop) => { const m = cuerpo.match(new RegExp('(?:^|;)\\s*
 const enRaiz = prop => { let x = null; for (const r of reglas) if (r.selectores.includes(':root')) x = valor(r.cuerpo, prop) ?? x; return x; };
 const declarado = (selector, prop) => { let x = null; for (const r of reglas) if (r.selectores.includes(selector)) x = valor(r.cuerpo, prop) ?? x; return x; };
 const halo = { tinta: enRaiz('--halo-tinta'), papel: enRaiz('--halo-papel') };
-for (const [n, color] of [['tinta', '#0b1118'], ['papel', '#f3efe0']]) {
+for (const [n, color] of [['tinta', '#0b1118'], ['papel', PAPEL]]) {
   assert.ok(halo[n], `el halo de ${n} está en :root`);
   const capas = halo[n].split(/,(?![^(]*\))/).map(s => s.trim());
   assert.ok(capas.every(c => c.endsWith(color)), `el halo de ${n} es todo de ${color}`);
@@ -115,8 +115,8 @@ const papel = [...opacos].filter(s => /(#dialogo|#mision|\.moneda)[^ ]*$/.test(s
 assert.deepEqual(papel, [], 'las piezas de papel del HUD no se apagan enteras');
 assert.ok(!reglas.some(r => r.selectores.includes('#hud') && valor(r.cuerpo, 'opacity') !== null), 'el HUD entero no lleva opacidad');
 const pares = [['la letra clara de un botón y su halo', CLARO, '#0b1118', grupo], ['la letra del tema y su halo', temas.superficies_comunes.texto_sobre_oscuro, '#0b1118', grupo],
-  ['la letra en tinta de saltar (El Metro) y su halo', TINTA, '#f3efe0', grupo], ['la letra en tinta del papel y su halo', TINTA, '#f3efe0', 1],
-  ['el rojo del diálogo y su halo', enRaiz('--rojo'), '#f3efe0', 1]];
+  ['la letra en tinta de saltar (El Metro) y su halo', TINTA, PAPEL, grupo], ['la letra en tinta del papel y su halo', TINTA, PAPEL, 1],
+  ['el rojo del diálogo y su halo', enRaiz('--rojo'), PAPEL, 1]];
 const peores = {};
 for (const [n, letra, fondo, alfa] of pares) {
   const c = Math.min(...['#000000', '#ffffff'].map(atras => contraste(mezcla(letra, atras, alfa), mezcla(fondo, atras, alfa))));

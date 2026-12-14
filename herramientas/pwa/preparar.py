@@ -27,9 +27,9 @@ def icono(tamano):
         for x in range(tamano):
             # Sol y caminos estilizados, sin letras ni marcas.
             dx, dy = (x / tamano - .5), (y / tamano - .5)
-            color = (218, 176, 91, 255) if dx*dx + dy*dy < .12 else (16, 43, 59, 255)
+            color = (233, 135, 159, 255) if dx*dx + dy*dy < .12 else (23, 56, 47, 255)
             if abs(dy - .32 * dx) < .025 and abs(dx) < .34:
-                color = (235, 229, 201, 255)
+                color = (238, 241, 232, 255)
             filas.extend(color)
     return (b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', tamano, tamano, 8, 6, 0, 0, 0))
             + chunk(b'IDAT', zlib.compress(bytes(filas), 9)) + chunk(b'IEND', b''))
@@ -43,7 +43,7 @@ def preparar(raiz):
         hecho = AQUI.parents[1] / 'arte' / 'logo' / f'icono-{tamano}.png'
         (raiz / f'icono-{tamano}.png').write_bytes(hecho.read_bytes() if hecho.exists() else icono(tamano))
     manifiesto = {'name': 'Run City', 'short_name': 'Run City', 'start_url': './juego/', 'scope': './',
-                  'lang': 'es-CO', 'display': 'fullscreen', 'background_color': '#102b3b', 'theme_color': '#102b3b',
+                  'lang': 'es-CO', 'display': 'fullscreen', 'background_color': '#17382F', 'theme_color': '#17382F',
                   'icons': [{'src': f'icono-{n}.png', 'sizes': f'{n}x{n}', 'type': 'image/png'} for n in (192, 512)]}
     (raiz / 'manifest.webmanifest').write_text(json.dumps(manifiesto, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
     archivos = [raiz / p for p in ('index.html', 'pwa-iniciar.js', 'manifest.webmanifest', 'icono-192.png', 'icono-512.png')]
