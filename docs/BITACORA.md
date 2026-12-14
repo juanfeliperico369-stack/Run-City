@@ -2,6 +2,39 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 14-dic-2026 · Run City 0.41.0 (sigue) · Claude B: las ciclorrutas que se cortaban
+El autor, 14‑dic: «Mucho cuidado con la ciclovías que se cortan en su dibujado, revisa bien las imágenes que me envías porque literalmente me muestras de frente el error». La foto de El Metro 3D en San Antonio que le mandé mostraba la Ciclorruta Maturín tapada por un andén gris. Todo va en `juego/src/mundo.js` (de Claude A, con aviso en el buzón: `coord/buzon/20261213-2150-claude-b-ciclorrutas.md`).
+
+**Qué cambió:**
+- **La causa principal:** `_aNivel` alzaba la cinta de una calle hasta 44 cm por el lado alto de la ladera, y su andén plano quedaba encima de la ciclorruta que iba por él.
+  - Ahora la ciclorruta que pasa por la cinta de una calle o por las piezas de un cruce sube encima de ella, hasta 3 m (`_viaEncima`, `_vialesDe`, `ALZA_VIA`).
+  - Un nodo de solo ciclorrutas bajo una calle sube con ellas (`_alzaNodo`).
+- **Donde la losa del andén alto tapa parte de una ciclorruta**, el borde, el verde y la línea se pintan encima de la losa (`PinturaCiclo`, la malla `ciclo-anden`). Se repintan cuando llega un sector vecino.
+- **Lo que se vio al revisar la foto otra vez, por partes:**
+  - **el ancho cambia sin escalón:** donde una ciclorruta sigue derecho en otra de otro ancho (2,54, 3,1 y 2,56 m en el Paseo Bolívar), llegan al nodo con el promedio y pasan a su ancho en 6 m;
+  - **la línea del centro va donde el ancho pasa de 3 m**, ya no como una raya suelta en un tramo corto;
+  - **el borde blanco va 4 cm bajo el verde** (antes 1,5 cm), así la punta de una ciclorruta que llega en pendiente no asoma sobre la otra;
+  - **el borde son dos hilos y se abre en los cruces como en la calle:** cada hilo se abre donde queda bajo el verde de otra ciclorruta del nodo, medido cada 25 cm; antes una raya blanca atravesaba la boca del cruce;
+  - **las puntas que siguen en otra se cortan por la bisectriz:** entre dos puntas rectas que se juntan torcidas quedaba una grieta en cuña con el asfalto a la vista.
+- **`principal.js`:** el tráfico vivo (B6) va por ahora solo en el valle. En Orbe II el carro del motor esperaba de más detrás de los vivos y el piloto de la prueba no llegaba (la CI del #180). Es la M‑30 de las preguntas pendientes, y `?vivo=0` lo apaga.
+
+**Qué se probó:**
+- `node --check` y `node pruebas/comentarios-tragados.mjs`.
+- **Una sonda de rayos** (un rayo hacia abajo cada 0,5 m por el eje de cada ciclorruta a 110 m) dice qué parte de la ciclorruta queda a la vista:
+
+  | Zona | Antes | Ahora |
+  |---|---|---|
+  | (12375, 24625) | 70,7 % | 99,8 % |
+  | (13625, 21625) | 40,7 % | 98,1 % |
+  | (12625, 17375) | 37,6 % | 98,7 % |
+  | San Antonio (14403, 25668) | 1 % en el tramo peor | 99,0 % (el tramo peor, entero) |
+
+- **La foto de El Metro 3D en San Antonio, revisada por partes:** la Maturín entera y el cruce con el Paseo Bolívar abierto, sin escalón, sin raya suelta, sin punta asomada y sin grieta. Bajo la estación la ciclorruta no se ve porque la tapa la estación.
+
+**Qué falta:**
+- En el nodo `n28uchlecr` (12670, 17436) la calzada de una carrera va 33 cm más alta y tapa el cruce entero. Es del dibujo de las vías, de Claude A, y está en el buzón.
+- Llevar este `mundo.js` a EnCicla 3D y a El Metro 3D: subir el commit fijo de Run City en las dos cuando se una el #180.
+
 ## 13-dic-2026 · Run City 0.41.0 «Hora pico» + B6 · Claude B: el tráfico vivo del valle
 Es el B6 del pedido del autor del 12‑dic (`docs/PEDIDO-DEL-AUTOR-12DIC.md`): «lejos, en dos niveles; cerca, con física; los buses en sus rutas (el #157), con motos y taxis, que respetan los semáforos de dos fases; las horas pico». Sigue el § 3.4.4 del relevo del sábado. Sin auditoría, como pidió el autor el 13‑dic: sintaxis, conexiones y una prueba rápida.
 
