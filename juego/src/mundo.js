@@ -1137,12 +1137,17 @@ export class MundoOrbe {
   /* las barandas y los muros de contención de las vías a nivel (bordes.js, § 3.1 del pedido del autor del 7‑dic): una vez por
      sector, cuando se arma su detalle, con los vecinos ya cargados. Una sonda en un sector que no ha llegado deja ese lado abierto:
      nunca una baranda atravesada en la boca de una calle que todavía no se conoce. Quedan en el sector hasta que se suelta */
-  _bordes(s, g) {
+  _bordes(s, g) { const it = this._bordesPorPartes(s, g); let r; do r = it.next(); while (!r.done); }
+  /* (14‑dic, A8) los bordes por partes: se detiene entre vía y vía cada ~6 ms de trabajo (en un sector denso del valle eran hasta
+     110 ms de un tirón a CPU 4×). Mientras está detenido, _sectorConstruyendo queda en null, como en las demás obras */
+  *_bordesPorPartes(s, g) {
     if (g.userData.bordes) return; g.userData.bordes = true;
+    let tPaso = performance.now();
     const R = this._calzadasDe(s), G = rejillaPisable(R), mm = new Malla(), pinta = this._pinturaCiclo(s);
     const alt = (x, zs) => { const id = this.idSector(x, zs); if (id && !this.datos.has(id)) return null; return this._alturaEn(id ? this.datos.get(id) : s, x, zs); };
     let barandas = 0, muros = 0, andenes = 0;
     for (const t of s.tramos) {
+      if (performance.now() - tPaso > 6) { const sc = this._sectorConstruyendo; this._sectorConstruyendo = null; yield; tPaso = performance.now(); this._sectorConstruyendo = sc; }
       if (t.red !== 'vial' || AEROPUERTO[t.tipo] || t.nivel || t.puntos.length < 2) continue;
       const n0 = this.nodos.get(t.desde); if (!n0) continue;
       /* (9‑dic, noche) sobre la misma cinta que se dibuja y se pisa: la de los datos o, donde el relieve sube, la que va encima */
@@ -1505,11 +1510,24 @@ export class MundoOrbe {
       }
       g.userData.lejano = false;
     }
-    this._ponerFachadas(g, s, Ds, nT);
+    /* (14‑dic, A8) el final va en tres partes, con una pausa entre cada una: las fachadas, los bordes (muros y barandas) y el
+       decorado. Juntas eran el salto más largo al andar (hasta 170 ms a CPU 4× en El Poblado). Si la obra se suelta a medias y
+       vuelve a empezar, nada se pone dos veces: las fachadas, si el sector ya tiene alguna (armado de lejos queda con la lista vacía,
+       y al alejarse se sueltan y queda en null), y los bordes, con su propia marca (g.userData.bordes) */
+    if (!g.userData.fachadas?.length) this._ponerFachadas(g, s, Ds, nT);
     this._tapaSucio = true;   // geometrías nuevas: lo que estaba oculto se vuelve a marcar
+    yield;
+    if (this.sectores.get(id) !== g) return;
+    /* los bordes registran sus barandas mientras se arman: no se pueden dejar a medias en un sector que sigue armado. Si hay que
+       soltar la obra en esta parte (_abortarObra), se termina en lugar de cortarse */
+    if (this._enObra) this._enObra.critico = true;
+    this._sectorConstruyendo = id;
+    try { yield* this._bordesPorPartes(s, g); } finally { this._sectorConstruyendo = null; }
+    if (this._enObra) this._enObra.critico = false;
+    yield;
+    if (this.sectores.get(id) !== g) return;
     this._sectorConstruyendo = id;
     try {
-      this._bordes(s, g);
       const d = this._decorado(s);
       if (d) {
         g.add(d); g.userData.decoradoMalla = d;
@@ -1543,7 +1561,10 @@ export class MundoOrbe {
   /* una obra que ya no hace falta (el jugador se fue lejos): se suelta lo que alcanzó a registrar y a armar */
   _abortarObra() {
     const o = this._enObra; this._enObra = null; if (!o) return;
-    if (o.detalle) { try { o.gen.return(); } catch { /* ya terminó */ } return; }   // el detalle no registra nada hasta el final
+    if (o.detalle) {   // el detalle solo registra al final sus bordes y su decorado, que se quedan con el sector (no se ponen dos veces)
+      if (o.critico) { let r; do r = o.gen.next(); while (!r.done); return; }   // a mitad de los bordes: se terminan
+      try { o.gen.return(); } catch { /* ya terminó */ } return;
+    }
     try { o.gen.return(); } catch { /* la obra ya se limpió */ }
     this.registro.borrar(o.id); this.semaforos = this.semaforos.filter(x => x.sector !== o.id);
     for (const [k, f] of this.faroles) if (f[4] === o.id) this.faroles.delete(k);
@@ -1602,7 +1623,10 @@ export class MundoOrbe {
     {
       const out = nuevo(), lineas = nuevo(), decks = [];
       const R = this._calzadasDe(s), fueraDe = t => this._fueraDe(t);
+      /* (14‑dic, A8) también se detiene entre vía y vía y entre cruce y cruce: un sector denso del valle se armaba aquí de un tirón
+         (hasta 180 ms a CPU 4× en El Poblado, un salto al cruzar de sector) */
       for (const t of s.tramos) {
+        if (performance.now() - tPaso > 6) { this._sectorConstruyendo = null; yield; tPaso = performance.now(); this._sectorConstruyendo = id; }
         const n0 = this.nodos.get(t.desde); if (!n0) continue;
         const p3 = alturasTramo(t, n0.altura_m), m0 = t.puntos[Math.floor(t.puntos.length / 2)], zona = zonaDe(m0[0], m0[1]);
         if (t.red === 'vial' && AEROPUERTO[t.tipo]) {
@@ -1658,6 +1682,7 @@ export class MundoOrbe {
          (_piezasCruce). Antes era un disco de asfalto que se comía las esquinas del andén, y el andén de cada vía, una cinta plana de
          todo su ancho que en las laderas asomaba por encima del asfalto de la otra. Luego las cebras y la línea de pare */
       for (const n of s.nodos) {
+        if (performance.now() - tPaso > 6) { this._sectorConstruyendo = null; yield; tPaso = performance.now(); this._sectorConstruyendo = id; }
         const cr = this._cruce(n.id);
         if (cr) {
           const pz = this._piezasCruce(cr, s), zn = zonaDe(...n.posicion), asfalto = mezclar(rgb('#4f555c'), rgb(zn.via[0]), 0.18), anden = rgb(zn.via[1]);
@@ -1833,7 +1858,11 @@ export class MundoOrbe {
     }
     if (performance.now() - tPaso > 6) { this._sectorConstruyendo = null; yield; tPaso = performance.now(); this._sectorConstruyendo = id; }
     /* 5. lo genérico con semilla: árboles, postes, bancas, semáforos y la vegetación de cada barrio */
-    if (conDecorado) { this._bordes(s, g); const d = this._decorado(s); if (d) { g.add(d); g.userData.decoradoMalla = d; } g.userData.decorado = true; }
+    if (conDecorado) {
+      yield* this._bordesPorPartes(s, g);   // (14‑dic, A8) por partes; si la obra se suelta, _abortarObra borra todo lo del sector
+      if (performance.now() - tPaso > 6) { this._sectorConstruyendo = null; yield; tPaso = performance.now(); this._sectorConstruyendo = id; }
+      const d = this._decorado(s); if (d) { g.add(d); g.userData.decoradoMalla = d; } g.userData.decorado = true;
+    }
     g.decorado = conDecorado;
     /* los fantasmas (lo que tapa al jugador, a 0,28) solo hacen falta cerca: el corte está entre la cámara y el jugador */
     g.userData.fantasmas = g.children.filter(c => c.material === this.mat.fantasma || c.material === this.mat.planoFantasma);

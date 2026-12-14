@@ -2,6 +2,71 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 14-dic-2026 · Run City 0.45.0 «Sin tirones» · Claude A (el central): A8, el rendimiento al andar y lo que queda de la topografía
+Sale como 0.45.0 porque la 0.44.0 es «Con su firma», de Claude B, que llegó antes a `main`. El pedido del 12‑dic (A8): «1 000 vías flotando, 385 enterradas y 36 pendientes imposibles. Y el rendimiento del mundo: 30 fps en gama media». Todo se midió a 412 × 860, con SwiftShader y la CPU 4× más lenta. Sirve para comparar antes y después, no son los números de un celular.
+- **Lo que se midió primero (la 0.43):**
+  - el JavaScript del cuadro, quieto, da 19 a 22 ms de mediana, y andando, 23 a 25 ms. Cabe en los 33 ms de los 30 fps. Lo que más pesa es el tráfico vivo (`_mover` y `paso`);
+  - el cuadro entero da 317 ms en el Centro, 167 en El Poblado, 267 en Bello y 133 en Las Palmas. En SwiftShader manda el relleno de píxeles: con la mitad de los píxeles el Centro baja a 200 ms. El número de un celular de gama media hay que medirlo en uno;
+  - **los tirones al andar** (`herramientas/medir-tirones-valle.mjs`, nueva) eran tres:
+    - el cambio del acabado a dibujo directo: 516 a 646 ms, una vez por sesión, por 22 programas de sombreado nuevos;
+    - el detalle de un sector al llegar: 145 a 178 ms, de un tirón. Sus muros y barandas solos eran 110 ms;
+    - la red del tráfico vivo (`vivo._red`): 80 a 135 ms cada vez que cambian los sectores.
+- **Lo que se hizo (`juego/src/mundo.js` y `juego/src/acabado.js`):**
+  - **la obra va por partes:**
+    - se detiene también entre vía y vía y entre cruce y cruce;
+    - el final del detalle va en tres partes: las fachadas, los muros y barandas (`_bordesPorPartes`) y el decorado;
+    - si la obra se suelta a mitad de los bordes, se terminan, porque registran sus barandas mientras se arman. Nada se pone dos veces;
+    - las fachadas se ponen si el sector no tiene ninguna: el que se armó de lejos queda con la lista vacía;
+  - **el acabado arma antes los sombreadores de la pantalla:** pide `render.compile` hacia la pantalla y sigue con el acabado mientras el navegador los arma aparte (`KHR_parallel_shader_compile`). Cambia cuando están listos, o a los 3 s; sin esa extensión, al segundo;
+  - `herramientas/costo-capas-valle.mjs` mide además lo lejano, los muros y barandas, el tráfico vivo y los trenes.
+- **Después (150 cuadros andando en El Poblado y en Bello, con la CPU libre):**
+  - la obra más larga en un cuadro bajó de 178 a 61 ms;
+  - el cambio del acabado: de un cuadro de 614 a 646 ms pasó a dos cuadros de 109 a 143 ms (el primero arma los programas y el segundo los estrena);
+  - el peor cuadro bajó de 646 a 188 ms en El Poblado y de 614 a 170 ms en Bello. La mediana varía mucho de una corrida a otra en este banco (24 a 35 ms en El Poblado, con el mismo código), y no sirve para comparar;
+  - **el peor cuadro que queda en El Poblado es la red del tráfico vivo (188 ms, con `_red` en 128):** es de Claude B (va en el relevo). Rearma la red de todos los carriles cada vez que cambian los sectores. Debería rearmar solo los de los sectores nuevos y sus vecinos, o hacerlo por partes.
+- **La topografía, sin cambiar datos:**
+  - **enterradas:** 385 → 0, desde A1 (0.38).
+  - **36 pendientes imposibles** (35 calles de barrio y una avenida: la Carrera 43A, V57_90, con 45 % en 37 m):
+    - en 32, el relieve real entre sus dos nodos ya pasa del 40 %: de 20 a 136 m de largo con 9 a 56 m de caída, casi todas en las lomas del oriente. Son calles muy pendientes de verdad (o escaleras), y no se arreglan rasanteando;
+    - las 4 que sí se podrían rasantear quedan en 39 a 41 %.
+    - Va a las preguntas del autor (D‑15).
+  - **Las que flotan:**
+    - se mide en el eje de la cinta plana, y dan 11 215 tramos. Todos sus bordes quedan cerrados: ninguno con caída suelta, con 144,8 km de barandas y 1 568,7 km de muros;
+    - las 200 peores flotan de 4,6 a 18,1 m: la Calle 77 Sur (V32_61 y V33_61) va a 18 m y la Conexión Vial Aburrá‑Oriente a 11,4 m;
+    - son candidatas a puente. Va a las preguntas del autor (D‑16);
+    - el relleno de A1 sigue sin aplicarse: baja de 14 031 a 13 949 por su propia cuenta y cuesta 81 min por corrida.
+- **Pruebas:**
+  - `node pruebas/todo.mjs` y `node juego/pruebas/todo.mjs --sin-navegador` en verde;
+  - `comentarios-tragados` en verde;
+  - en el navegador: `navegador`, `ruta1`, `techos` y `fachadas-al-llegar`. Esta última falló con la primera guarda de las fachadas: un sector armado de lejos llegaba sin ellas. Se arregló y pasa.
+- **Lo que falta de A8:**
+  - medir los 30 fps en un celular de gama media de verdad;
+  - los puentes y las escalas, según conteste el autor;
+  - de Claude B, la red del tráfico vivo por partes.
+- **Firma:** — Claude A
+## 14-dic-2026 · Claude B: N2.1, la bici de mundo abierto (el módulo común)
+El autor, 13‑dic (§ 4.1 de `docs/PEDIDO-DEL-AUTOR-13DIC.md`): la bici «como en GTA San Andreas y otros juegos de bici», en Run City «y sobre todo en EnCicla». Se toman solo sus mecánicas.
+- **`comun/bici/pedaleo.js`:** lógica pura y en SI. La usan EnCicla 3D (`src/3d/bici3d.js` en BicicletasUno) y Run City (el B7, sobre `juego/src/dinamica.js`):
+  - **la potencia de verdad:** P = ½·ρ·CdA·v³ + Crr·m·g·v·cos θ + m·g·v·sen θ. El aire de Medellín es de 1,059 kg/m³ a 1 495 m (la atmósfera estándar): frena un 13,6 % menos que en la costa. Con CdA 0,45 m², Crr 0,008 y 95 kg, 120 W dan 24 km/h, la misma cifra que EnCicla le da a su bici a fondo;
+  - **Pedalear:**
+    - sostenido es el paseo;
+    - tocado seguido sube la cadencia (de 3 a 4 toques por segundo, el tope) hacia una arrancada de 400 W sin práctica y 600 W con toda: 40 y 46 km/h;
+    - el aliento dura de 6 a 9 s a toda arrancada y se llena rodando en unos 8 a 10 s. El sin fin, que es arcade, no lo gasta;
+  - **el rebufo:** ahorra el 29 % del aire a 24 km/h y el 33 % a 40 km/h (Kyle). Es pleno a 0,5 m y se apaga a 4 m;
+  - **el salto de conejo:**
+    - se carga sosteniendo: de 25 cm con un toque a 66 cm cargado y con toda la habilidad;
+    - se integra exacto a cualquier cuadro por segundo;
+    - un mal aterrizaje (la palanca muy de lado, frenando o desde muy alto) tumba si pasa de lo que aguanta la habilidad;
+  - **el caballito:** un péndulo con resorte.
+    - Saltar sostenido rodando lo levanta.
+    - Pedaleando sostenido se queda en unos 20°, y a toques sube.
+    - A 5 toques por segundo y sin práctica se pasa del tope y se va para atrás; con toda la práctica, aguanta;
+  - **el derrape:** frenando rápido con la palanca de lado, la cola se va y el manubrio gira más;
+  - **las caídas suaves:** con un golpe fuerte de frente, un mal aterrizaje o el tope del caballito. Quien monta se va de lado y vuelve a montar en 1,5 s. Con `caidas: false`, nunca.
+- **La prueba:** `juego/pruebas/bici-pedaleo.mjs`, en `juego/pruebas/todo.mjs`, con las cifras de arriba.
+- **La versión no cambia:** el juego de Run City aún no la usa; va en el B7.
+- **Sigue:** EnCicla 3D (N2.2).
+
 ## 14-dic-2026 · Run City 0.44.0 «Con su firma» · Claude B: la firma de cada juego y las ciclorrutas encima de la calle
 El autor, 14‑dic: «Mucho cuidado con la ciclovías que se cortan en su dibujado, revisa bien las imágenes que me envías porque literalmente me muestras de frente el error. Ahora bien, hay que mejorar la identidad visual de EnCiCla, El Metro, y Run City por una estética más única y original».
 - **Las ciclorrutas encima de la calle** (Claude A, `docs/RELEVO-15DIC.md` § 4: «si se ven como un lomo, que pasen por debajo»):

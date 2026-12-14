@@ -20,6 +20,8 @@ const CASOS = [
   ['todo', null], ['sin edificios', 'edificios'], ['sin fachadas de detalle', 'fachadas'], ['sin fantasmas', 'edificios-fantasma|oclusion-fantasma'], ['sin relieve', 'relieve'],
   ['sin vías', 'vias'], ['sin agua', 'agua'], ['sin decorado', 'decorado'], ['sin hitos', 'hitos|puentes'], ['sin silueta', 'silueta'],
   ['sin gente', 'peatones-ambiente|perros-ambiente|palomas|gaviotas|particulas'], ['sin pasto', 'pasto|flores'], ['sin carros', 'Carros|Trafico'],
+  /* (14‑dic, A8) lo que llegó después de la pasada del 6‑dic: lo lejano (A4), los muros y las barandas, el tráfico vivo (B6) y los trenes */
+  ['sin lo lejano', 'valle-lejano|lejos'], ['sin muros ni barandas', 'bordes'], ['sin tráfico vivo', 'trafico-vivo|semaforos-'], ['sin trenes', 'trenes|cabinas'],
   ['sombra quieta', 'SOMBRA'], ['mitad de píxeles', 'PIXELES'], ['todo (otra vez)', null]];
 const srv = await servir(0), nav = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-precise-memory-info'] });
 const res = [];
