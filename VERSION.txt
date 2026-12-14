@@ -1,4 +1,4 @@
-Run City 0.42.0 (Hora pico)
-Run-City=f507c0c
+Run City 0.43.0 (Cada uno en su casa)
+Run-City=70cfb3b
 motorcity=81c0241
-armado=39185ea31dd39ab97d99
+armado=24487c0ba23d21e9c3a1
