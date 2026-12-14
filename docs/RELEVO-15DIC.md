@@ -94,6 +94,6 @@ Revisar y aprobar va al final, como pidió el autor el 7‑dic.
 - **Los modos de `?edicion=`:** viven en `juego/src/edicion.js` y en `juego/src/modos/`: el Maquinista, el arcade de EnCicla, la sala y el puesto de control, los oficios y los rompecabezas. Se prenden con `edicion?.cfg.id` en `principal.js`, unas 40 veces.
   - Tienen su original en EnCicla 3D y El Metro 3D. Lo que quede en Run City sale sin marcas («Las Bicis», «El Transporte Público») y sin la ranura aparte del guardado.
   - **Propuesta de qué se queda** (el autor, M‑21: «lo mejor siempre»): el Maquinista y los Miradores, como modos de El Transporte Público en Run City. Lo demás se quita con sus pruebas del navegador (8 en `juego.yml`).
-- **La web sale de `main`, no de `gh-pages`:** las 30 últimas publicaciones de Pages salieron de `main`. El autor dijo sí a `gh-pages` el 12‑dic, pero la API de Pages no se puede usar desde aquí. Lo cambia el autor: *Settings → Pages → Deploy from a branch → `gh-pages` / (root)*.
+- **La web sale de `gh-pages` desde el 14‑dic:** el autor lo cambió en *Settings → Pages* (Implementar desde una rama → `gh-pages` / raíz). La rama la llena «Publicar Orbe (gh-pages)» en cada push a `main`. Comprobado: `VERSION.txt` dice «Run City 0.45.0 (Sin tirones)».
 
 — Claude A
