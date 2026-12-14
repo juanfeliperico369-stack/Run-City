@@ -59,6 +59,8 @@ for (const f of fs.readdirSync(DIR).filter(f => /^V\d+_\d+\.json$/.test(f))) {
 function mundo(S) {
   const M = Object.create(MundoOrbe.prototype);
   M.datos = S; M.nodos = new Map(); M._nodosFijos = new Set(); M.interior = null;
+  /* (14‑dic) solo el relieve: la ciclorruta que pasa por la cinta de una calle va encima de ella (MundoOrbe._viaEncima), y eso no es un lomo */
+  M._soloRelieve = true;
   M.idx = { tamano: T, sectorEn: (x, z) => { const id = 'V' + Math.floor(x / T) + '_' + Math.floor(z / T); return S.has(id) ? { id } : null; } };
   for (const s of S.values()) { for (const n of s.nodos) M.nodos.set(n.id, n); for (const t of s.tramos) if (t.nivel) { M._nodosFijos.add(t.desde); M._nodosFijos.add(t.hasta); } }
   return M;

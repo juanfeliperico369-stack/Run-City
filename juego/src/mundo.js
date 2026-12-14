@@ -2208,11 +2208,13 @@ export class MundoOrbe {
      - lo que sube entra y sale en rampa, de RAMPA_ALZA por metro como mucho;
      - cada punta llega a la altura de su cruce (_alzaNodo), la misma para todas las cintas que se encuentran ahí.
      Devuelve { q, sube } o null si no sube en ninguna parte. Se guarda en el tramo, salvo si alguna muestra cayó en un sector que
-     todavía no ha llegado */
+     todavía no ha llegado. (14‑dic) En la ciclorruta, el relieve queda al menos 1,5 cm bajo sus hilos de borde (DY_BORDE_CICLO), que
+     es lo que deja herramientas/aplanar-valle.mjs (0,11 − 3 cm − 1 cm); con _soloRelieve (la comprobación de la herramienta) no sube
+     sobre las calles */
   _aNivel(t, p3, s) {
     if (t._aNivel !== undefined) return t._aNivel;
     if (t.nivel) return (t._aNivel = null);
-    const vial = t.red === 'vial', borde = vial ? t.ancho_m / 2 : t.ancho_m / 2 + 0.25, dyMin = vial ? 0.07 : DY_BORDE_CICLO, ciclo = t.red === 'ciclovia';
+    const vial = t.red === 'vial', borde = vial ? t.ancho_m / 2 : t.ancho_m / 2 + 0.25, dyMin = vial ? 0.07 : DY_BORDE_CICLO + 0.015, ciclo = t.red === 'ciclovia';
     const q = enLaMalla(densa(p3, 4), s.relieve && s.tamano_m ? s.tamano_m / (s.relieve.nx - 1) : 10), n = q.length, L = new Array(n), S = [0];
     let falta = false;
     const alt = (x, z) => { const id = this.idSector(x, z); if (id && this.datos.has(id)) return this.altura(x, z); falta = true; return this._suelo(s, x, z); };
@@ -2229,7 +2231,7 @@ export class MundoOrbe {
          una calle va encima de ella, con su borde 1 cm sobre el asfalto. En Guayaquil la cinta de la Carrera 51, alzada 44 cm sobre la
          ladera, tapaba con su andén 32 m de la Ciclorruta Paseo Bolívar, que va por él (la sonda de rayos: 1 % de verde a la vista) */
       L[i] = Math.min(ALZA_MAX, Math.max(0, T - dyMin + 0.03 - p[1]));
-      if (ciclo) { const e = this._viaEncima(p[0], p[2], borde, () => { falta = true; }); if (e > -Infinity) L[i] = Math.max(L[i], Math.min(ALZA_VIA, e + 0.08 - dyMin + 0.03 - p[1])); }
+      if (ciclo && !this._soloRelieve) { const e = this._viaEncima(p[0], p[2], borde, () => { falta = true; }); if (e > -Infinity) L[i] = Math.max(L[i], Math.min(ALZA_VIA, e + 0.08 - dyMin + 0.03 - p[1])); }
     }
     /* en rampa: lo que sube se extiende a los lados, sin pasar de RAMPA_ALZA por metro */
     for (let i = 1; i < n; i++) L[i] = Math.max(L[i], L[i - 1] - RAMPA_ALZA * (S[i] - S[i - 1]));
@@ -2300,7 +2302,7 @@ export class MundoOrbe {
     }
     /* los cruces del borde cambian cuando llega un vecino: queda fija solo con todos ellos */
     const T = d.tamano_m || this.idx.tamano;
-    for (const e of this.idx.cerca(d.origen[0] + T / 2, d.origen[1] + T / 2, T * 1.6)) if (!this.datos.has(e.id)) fija = false;
+    for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) { const id = this.idSector(d.origen[0] + T * (i + 0.5), d.origen[1] + T * (j + 0.5)); if (id && !this.datos.has(id)) fija = false; }
     d._viales = { rev: this._revNodos, fija, R }; return R;
   }
   _alzaNodo(s, n) {
@@ -2313,7 +2315,7 @@ export class MundoOrbe {
     let v = Math.min(ALZA_MAX, Math.max(0, T - 0.07 + 0.03 - n.altura_m));
     /* (14‑dic) un nodo de solo ciclorrutas bajo la cinta de una calle: a la altura de ella, como sus ciclorrutas (_aNivel) */
     const ts = this._tramosDeNodo(n.id);
-    if (ts.length && ts.every(u => u.red === 'ciclovia')) {
+    if (!this._soloRelieve && ts.length && ts.every(u => u.red === 'ciclovia')) {
       const e = this._viaEncima(x, z, Math.max(...ts.map(u => u.ancho_m / 2 + 0.25)), () => { falta = true; });
       if (e > -Infinity) v = Math.max(v, Math.min(ALZA_VIA, e - n.altura_m));
     }
