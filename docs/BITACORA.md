@@ -19,10 +19,11 @@ El pedido del 12‑dic (A8): «1 000 vías flotando, 385 enterradas y 36 pendien
     - las fachadas se ponen si el sector no tiene ninguna: el que se armó de lejos queda con la lista vacía;
   - **el acabado arma antes los sombreadores de la pantalla:** pide `render.compile` hacia la pantalla y sigue con el acabado mientras el navegador los arma aparte (`KHR_parallel_shader_compile`). Cambia cuando están listos, o a los 3 s; sin esa extensión, al segundo;
   - `herramientas/costo-capas-valle.mjs` mide además lo lejano, los muros y barandas, el tráfico vivo y los trenes.
-- **Después (El Poblado, 150 cuadros andando):**
-  - la obra más larga en un cuadro bajó de 178 a 54 ms;
-  - el cambio del acabado bajó de 646 ms a dos cuadros de 92 y 116 ms;
-  - **el peor cuadro que queda es la red del tráfico vivo (203 ms, con `_red` en 135):** es de Claude B (va en el relevo). Rearma la red de todos los carriles cada vez que cambian los sectores. Debería rearmar solo los de los sectores nuevos y sus vecinos, o hacerlo por partes.
+- **Después (150 cuadros andando en El Poblado y en Bello, con la CPU libre):**
+  - la obra más larga en un cuadro bajó de 178 a 61 ms;
+  - el cambio del acabado: de un cuadro de 614 a 646 ms pasó a dos cuadros de 109 a 143 ms (el primero arma los programas y el segundo los estrena);
+  - el peor cuadro bajó de 646 a 188 ms en El Poblado y de 614 a 170 ms en Bello. La mediana varía mucho de una corrida a otra en este banco (24 a 35 ms en El Poblado, con el mismo código), y no sirve para comparar;
+  - **el peor cuadro que queda en El Poblado es la red del tráfico vivo (188 ms, con `_red` en 128):** es de Claude B (va en el relevo). Rearma la red de todos los carriles cada vez que cambian los sectores. Debería rearmar solo los de los sectores nuevos y sus vecinos, o hacerlo por partes.
 - **La topografía, sin cambiar datos:**
   - **enterradas:** 385 → 0, desde A1 (0.38).
   - **36 pendientes imposibles** (35 calles de barrio y una avenida: la Carrera 43A, V57_90, con 45 % en 37 m):
