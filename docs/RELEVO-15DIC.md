@@ -3,6 +3,59 @@
 > Lo deja Claude A, el central, al cerrar la 0.41.0. **Manda sobre los relevos anteriores** donde choque. Los pedidos del autor del 12‑dic y del 13‑dic siguen mandando (`docs/PEDIDO-DEL-AUTOR-12DIC.md` y `docs/PEDIDO-DEL-AUTOR-13DIC.md`).
 > El autor preguntó el 14‑dic si lo lograríamos. La respuesta que le di: **todo no, con lo que quedaba ese día; lo de esta versión, sí.** Lo que falta va abajo, en orden.
 
+## 0000. Lo que pidió el autor el 14‑dic en la noche (Claude A se quedó sin uso: lo termina el Claude Central)
+El autor, molesto con razón: muchas cosas que se dieron por hechas no lo estaban. **Regla desde hoy:** nada se reporta como hecho
+sin jugarlo en el navegador a 412 × 860 (y en la APK cuando aplique), con capturas, y comparado contra lo que pidió el autor.
+
+### 1. Lo que quedó a medias (sin publicar)
+- El commit `4f155e0e` de la rama `ccr-87b5e681-otu9cl` trae lo de la tarde del 14‑dic, y `d104cf4f` lo aparta de `main` para no publicar algo sin comprobar. Para seguir: `git revert d104cf4f`. Trae:
+  - el suelo fuera de los sectores con el relieve de las teselas (`lejos.alturaEn`, `mundo.sueloFuera`);
+  - no volver a la vía: atascado, se suelta el muro un momento; cuesta abajo no hay muro, y el barranco se baja o se salta;
+  - «Ir aquí» al punto exacto;
+  - el buscador del mapa encima de la lista de lugares;
+  - menos comentarios: los saludos solo al detenerse junto a alguien, uno por minuto, y la calle viva, uno por minuto.
+- `juego/pruebas/todo-el-mapa.mjs` ya pasó el buscador y la llegada al monte sobre su tesela. **Falta:**
+  - comprobar que se camina por el monte (en la última corrida el jugador no se movió con la flecha: revisa el foco y el control);
+  - actualizar `ruta1.mjs`, que todavía exige que «Ir aquí» deje en la calle;
+  - mirar cómo se ve la tesela desde el suelo;
+  - correr las suites y publicar como 0.47.0.
+
+### 1b. Lo primero: la prueba del jetpack está en rojo
+- En la CI del #192 (solo documentos, con el código de `main` 0.46.1), `juego/pruebas/accesibilidad.mjs:174` se pasó del tiempo dos veces seguidas. Esa línea espera que el combustible llegue a 0 mientras se sostiene el vuelo.
+- Con la 0.46.0 había pasado una vez en `main`. La causa probable es el cambio del jetpack de la 0.46: se quitó el techo y el combustible se recarga en el suelo aunque se siga sosteniendo. Si el jugador se posa en un techo sosteniendo el vuelo, el tanque no se vacía.
+- Arréglalo en el juego, sin aflojar la prueba, y después une el #192.
+
+### 2. La lista del autor, en sus palabras y en orden
+1. **Las ciclovías:** perfectamente legibles y bien adaptadas a las calles. Todavía hay muchas que se montan unas sobre otras, también en Orbe; donde hay cruces de vías específicos, se usan esos cruces.
+2. **Todo el transporte en el valle:**
+   - **Metro:** todas sus estaciones.
+   - **Metroplús:** nunca se construyó. El valle solo trae las líneas A, B y T y los cables; sus datos están en MetroZero (`metroplus.json`).
+   - **Metrocables:** todas sus estaciones.
+   - **Alimentadores:** sus rutas y paradas.
+   - «Todo sobre el Metro debe ir ahí».
+   - **EnCicla:** sus bicicletas y sus estaciones.
+3. **El Metrocable** es todavía muy simple y se traba de una estación a otra. Falta la lógica para seguir usando el transporte, cambiar de dirección o transbordar.
+4. **Las calles:**
+   - pulir su dibujo y su pavimento;
+   - el terreno adaptado y aplanado;
+   - todo basado también en las fotografías de los barrios, las zonas y los lugares de Medellín y de las demás ciudades del área.
+5. **Faltan:**
+   - las iglesias, las bibliotecas, los parques y las canchas;
+   - las zonas de comercio y de recreación y los centros comerciales;
+   - los edificios y las casas.
+   
+   Hay que **mejorar el diseño de absolutamente todo**.
+6. **La verificación del craqueo** (pedida hace mucho):
+   - comprobar que todas las calles y los lugares estén como deben;
+   - las alturas y los anchos;
+   - los edificios, las casas y sus diseños;
+   - toda la ciudad, por zonas, con el craqueo y miles de fotos;
+   - **después, reconstruir.**
+7. Sigue lo del § 00:
+   - todo el mapa jugable (lo de arriba es el primer paso);
+   - el manejo y la velocidad de los vehículos;
+   - la firma de la APK de EnCicla.
+
 ## 000. El APK con la misma firma (Claude A, 14‑dic en la tarde)
 Cada APK de Run City salía firmado con una llave nueva y no se instalaba encima del anterior. Desde la 0.46.1, `apk-publicar.yml` guarda la llave en la caché, Gradle la usa y la CI no publica un APK con otra firma (la bitácora del 14‑dic lo cuenta). **Pendiente:** pasar la llave a un secreto del repositorio (o usar la clave del titular) para que no dependa de la caché, con el permiso del autor. **Revisado en los otros juegos (14‑dic):**
 - **El Metro** (original y 3D) firma siempre con la misma llave de desarrollo (`MetroZero/android/keystore/elmetro-dev.jks`, en su repositorio), así que se instala encima.

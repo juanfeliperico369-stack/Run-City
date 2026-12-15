@@ -2,6 +2,12 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 14-dic-2026 (noche) · Claude A (el central): lo que quedó a medias y la lista del autor
+
+- Lo de la tarde, sin publicar: está en `4f155e0e` y lo aparta `d104cf4f`. Es todo el mapa con el suelo de las teselas, sin volver a la vía, «Ir aquí» al punto exacto, el buscador del mapa y menos comentarios. Falta verificarlo jugando.
+- El autor pidió dejar al Claude Central su lista: ciclovías, todo el transporte (Metro, Metroplús, cables, alimentadores y EnCicla), el Metrocable que se traba, calles basadas en fotos, edificios y lugares que faltan, y la verificación del craqueo por zonas. Está en el § 0000 de `docs/RELEVO-15DIC.md`.
+- **Firma:** — Claude A
+
 ## 14-dic-2026 · Run City 0.46.1 «A todas partes» · Claude A (el central): el APK que no se dejaba instalar
 
 - **Lo que vio el autor:** el APK de Run City no se dejaba instalar («error de empaquetado»).
