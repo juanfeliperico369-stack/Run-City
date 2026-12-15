@@ -28,6 +28,9 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      FIRMA_CLAVE: ${{ secrets.RUN_CITY_FIRMA_CLAVE }}
+      FIRMA_CLAVE_DIRECTO: ${{ secrets.RUN_CITY_DIRECTO_FIRMA_CLAVE }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -60,23 +63,94 @@ jobs:
       - uses: actions/setup-python@v5
         if: steps.version.outputs.publicar == 'si'
         with: { python-version: '3.12' }
-      - name: La misma firma de depuración de una versión a otra
+      # (15-dic, seguridad) La caché de Actions la puede leer cualquier flujo que corra en un PR, también el de un fork: una llave
+      # en claro en la caché es una fuga (con ella alguien firmaría un APK falso que Android instala encima de Run City). Con el
+      # secreto RUN_CITY_FIRMA_CLAVE (una frase larga que el titular inventa una vez en Settings → Secrets and variables →
+      # Actions; los PR de forks no reciben secretos), la llave se guarda cifrada (AES-256 con PBKDF2) en otra entrada de la
+      # caché, la entrada en claro deja de leerse y GitHub la borra sola a los 7 días sin uso. La firma no cambia: es la misma
+      # llave. Sin el secreto, todo sigue como antes. Lo cuenta SECURITY.md.
+      - name: La llave cifrada (si ya existe)
+        id: cifrada
+        if: env.FIRMA_CLAVE != ''
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.android/firma-run-city.cifrada
+          key: run-city-firma-cifrada-v2
+      - name: La llave en claro, solo para cifrarla (una vez)
+        if: env.FIRMA_CLAVE != '' && steps.cifrada.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: run-city-firma-depuracion-v1
+      - name: La misma firma de depuración de una versión a otra (sin el secreto, como antes)
+        if: env.FIRMA_CLAVE == ''
         uses: actions/cache@v4
         with:
           path: ~/.android/debug.keystore
           key: run-city-firma-depuracion-v1
+      # (15-dic) la segunda versión, Run City Directo (docs/SEGUNDA-VERSION.md): otra app (com.runcity.directo) con OTRA llave,
+      # guardada igual que la de Run City (cifrada si existe el secreto RUN_CITY_DIRECTO_FIRMA_CLAVE)
+      - name: Directo · la llave cifrada (si ya existe)
+        id: d_cifrada
+        if: env.FIRMA_CLAVE_DIRECTO != ''
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.android/firma-directo.cifrada
+          key: run-city-directo-firma-cifrada-v2
+      - name: Directo · la llave en claro, solo para cifrarla (una vez)
+        if: env.FIRMA_CLAVE_DIRECTO != '' && steps.d_cifrada.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.android/directo.keystore
+          key: run-city-directo-firma-v1
+      - name: Directo · su misma firma de una versión a otra (sin el secreto)
+        if: env.FIRMA_CLAVE_DIRECTO == ''
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/directo.keystore
+          key: run-city-directo-firma-v1
       - name: La llave de depuración, siempre en ~/.android
-        if: steps.version.outputs.publicar == 'si'
+        id: llave
         shell: bash
         run: |
           mkdir -p "$HOME/.android"
-          if [[ ! -s "$HOME/.android/debug.keystore" ]]; then
-            keytool -genkeypair -keystore "$HOME/.android/debug.keystore" -storetype PKCS12 -storepass android -keypass android \
-              -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10950 -dname 'CN=Android Debug,O=Android,C=US'
-            echo "::warning::La caché no traía la llave de depuración: se creó otra. Este APK no se instala encima de los anteriores; hay que desinstalar Run City una vez."
-          fi
+          publicar="${{ steps.version.outputs.publicar }}"
+          # preparar LLAVE CIFRADA FRASE NOMBRE SALIDA: descifra la llave si está cifrada; si no hay llave y hay APK que publicar,
+          # crea una (con aviso); si hay frase y todavía no está cifrada, la cifra para guardarla
+          preparar() {
+            local llave="$1" cifrada="$2" frase="$3" nombre="$4" salida="$5"
+            if [[ -n "$frase" && -s "$cifrada" ]]; then
+              FRASE="$frase" openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:FRASE -in "$cifrada" -out "$llave" \
+                || { echo "::error::No se pudo descifrar la llave de ${nombre}: ¿cambió su secreto?"; exit 1; }
+            fi
+            if [[ ! -s "$llave" ]]; then
+              if [[ "$publicar" != 'si' ]]; then echo "${nombre}: sin llave y sin APK que publicar."; return 0; fi
+              keytool -genkeypair -keystore "$llave" -storetype PKCS12 -storepass android -keypass android \
+                -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10950 -dname "CN=${nombre},O=Run City,C=CO"
+              echo "::warning::La caché no traía la llave de ${nombre}: se creó otra. Este APK no se instala encima de los anteriores; hay que desinstalar ${nombre} una vez."
+            fi
+            if [[ -n "$frase" && ! -s "$cifrada" ]]; then
+              FRASE="$frase" openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:FRASE -in "$llave" -out "$cifrada"
+              echo "${salida}=si" >> "$GITHUB_OUTPUT"
+              echo "::notice::La llave de ${nombre} quedó cifrada en la caché. La entrada en claro ya no se lee y GitHub la borra a los 7 días."
+            fi
+          }
+          preparar "$HOME/.android/debug.keystore" "$HOME/.android/firma-run-city.cifrada" "$FIRMA_CLAVE" 'Run City' guardar
+          preparar "$HOME/.android/directo.keystore" "$HOME/.android/firma-directo.cifrada" "$FIRMA_CLAVE_DIRECTO" 'Run City Directo' guardar_directo
           echo "ANDROID_USER_HOME=$HOME/.android" >> "$GITHUB_ENV"
           echo "RUN_CITY_LLAVE_DEPURACION=$HOME/.android/debug.keystore" >> "$GITHUB_ENV"
+      - name: Guardar la llave cifrada
+        if: steps.llave.outputs.guardar == 'si'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.android/firma-run-city.cifrada
+          key: run-city-firma-cifrada-v2
+      - name: Directo · guardar su llave cifrada
+        if: steps.llave.outputs.guardar_directo == 'si'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.android/firma-directo.cifrada
+          key: run-city-directo-firma-cifrada-v2
       - name: Construir el APK (reintento acotado solo si Maven responde 429)
         if: steps.version.outputs.publicar == 'si'
         shell: bash
@@ -98,6 +172,21 @@ jobs:
             echo "::error::El APK no salió firmado con la llave guardada: no se instalaría encima del anterior. No se publica."; exit 1
           fi
           sha256sum RunCity.apk > RunCity.apk.sha256
+          # (15-dic) la segunda versión, Run City Directo: otra app (com.runcity.directo), con su entrada y su propia llave
+          if ! RUN_CITY_VARIANTE=directo RUN_CITY_LLAVE_DEPURACION="$HOME/.android/directo.keystore" bash herramientas/android/construir-debug.sh > "$RUNNER_TEMP/gradle-directo.log" 2>&1; then
+            cat "$RUNNER_TEMP/gradle-directo.log"; echo "::error::No se pudo armar el APK de Run City Directo."; exit 1
+          fi
+          tail -n 5 "$RUNNER_TEMP/gradle-directo.log"
+          cp herramientas/android/android/app/build/outputs/apk/debug/app-debug.apk RunCityDirecto.apk
+          huella_directo="$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs RunCityDirecto.apk | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
+          huella_llave_directo="$(keytool -list -v -keystore "$HOME/.android/directo.keystore" -storepass android -alias androiddebugkey | sed -n 's/^[[:space:]]*SHA256: //p' | tr -d ':' | tr 'A-F' 'a-f')"
+          paquete_directo="$("$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging RunCityDirecto.apk 2>/dev/null | sed -n "s/^package: name='\([^']*\)'.*/\1/p")"
+          echo "Directo · firma: ${huella_directo:-ninguna} · llave: ${huella_llave_directo:-ninguna} · paquete: ${paquete_directo:-?}"
+          if [[ -z "$huella_directo" || "$huella_directo" != "$huella_llave_directo" || "$huella_directo" == "$huella_apk" ]]; then
+            echo "::error::Run City Directo no salió con su propia llave (debe ser la suya y distinta de la de Run City). No se publica."; exit 1
+          fi
+          if [[ "$paquete_directo" != 'com.runcity.directo' ]]; then echo "::error::Run City Directo no es com.runcity.directo (${paquete_directo})."; exit 1; fi
+          sha256sum RunCityDirecto.apk > RunCityDirecto.apk.sha256
       - name: Publicar la versión con el APK
         if: steps.version.outputs.publicar == 'si'
         env:
@@ -112,5 +201,7 @@ jobs:
             echo "Para instalar en el celular: baja **RunCity.apk**, ábrelo y permite instalar desde esa fuente. Con Android 7, actualiza antes Android System WebView o Chrome."
             echo
             echo "Es el mismo juego de la web: la isla de Orbe y la llegada al Valle de Aburrá. Funciona sin conexión."
+            echo
+            echo "**RunCityDirecto.apk** es la segunda versión, Run City Directo: el mismo juego con otra app y otra firma (se instala al lado de Run City, cada una con su partida). Empieza en el valle, en bici. Web: https://juanfeliperico369-stack.github.io/Run-City/directo/"
           } > notas.md
-          gh release create "$etiqueta" RunCity.apk RunCity.apk.sha256 --target "$GITHUB_SHA" --title "Run City ${version} · ${nombre}" --notes-file notas.md --latest
+          gh release create "$etiqueta" RunCity.apk RunCity.apk.sha256 RunCityDirecto.apk RunCityDirecto.apk.sha256 --target "$GITHUB_SHA" --title "Run City ${version} · ${nombre}" --notes-file notas.md --latest

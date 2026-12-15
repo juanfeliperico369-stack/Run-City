@@ -181,7 +181,25 @@ for (const [pagina, raiz] of [[path.join(SALIDA, 'juego', 'orbe', 'index.html'),
   if (!fs.existsSync(pagina)) continue;   // la escena del prólogo (juego/index.html), solo si está
   fs.writeFileSync(pagina, fs.readFileSync(pagina, 'utf8').replace('</body>', `<link rel="manifest" href="${raiz}manifest.webmanifest"><script src="${raiz}pwa-iniciar.js"></script></body>`));
 }
+/* (15‑dic) la segunda versión, Run City Directo (juego/src/variante.js y docs/SEGUNDA-VERSION.md): la misma página con su meta, su
+   título y su manifiesto. Comparte el juego, los mundos y la caché sin conexión, y guarda aparte. Su enlace: directo/ */
+{
+  let h = fs.readFileSync(principalHtml, 'utf8');
+  if (!h.includes('<title>Run City · Orbe</title>') || !h.includes('href="../manifest.webmanifest"')) fallar('juego/index.html cambió: no se puede armar juego/directo.html');
+  h = h.replace('<title>Run City · Orbe</title>', '<title>Run City Directo</title>').replace('</head>', '<meta name="run-city-variante" content="directo">\n</head>')
+    .replace('href="../manifest.webmanifest"', 'href="../manifest-directo.webmanifest"');
+  fs.writeFileSync(path.join(SALIDA, 'juego', 'directo.html'), h);
+  fs.mkdirSync(path.join(SALIDA, 'directo'), { recursive: true });
+  fs.writeFileSync(path.join(SALIDA, 'directo', 'index.html'), `<!doctype html><html lang="es-CO"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run City Directo</title><link rel="icon" href="data:,"><meta name="theme-color" content="#0E6378">
+<meta http-equiv="refresh" content="0; url=../juego/directo.html"><style>body{margin:0;display:grid;place-items:center;align-content:center;gap:12px;height:100vh;background:#0E6378;color:#FAF8F5;font:600 18px system-ui,sans-serif}a{color:#FFD166}small{color:#a9d3dc;font-weight:500}</style></head>
+<body><a href="../juego/directo.html">Entrar a Run City Directo</a><small>La segunda versión de Run City ${RC.version}: el valle de una</small></body></html>\n`);
+}
 const salidaPwa = correr(PY, ['-B', 'herramientas/pwa/preparar.py', SALIDA]);
+{
+  const man = JSON.parse(fs.readFileSync(path.join(SALIDA, 'manifest.webmanifest'), 'utf8'));
+  fs.writeFileSync(path.join(SALIDA, 'manifest-directo.webmanifest'), JSON.stringify({ ...man, name: 'Run City Directo', short_name: 'RC Directo', id: './juego/directo.html', start_url: './juego/directo.html' }) + '\n');
+}
 const version = salidaPwa.match(/versión ([a-f0-9]+)/)?.[1] || 'desconocida';
 fs.writeFileSync(path.join(SALIDA, 'VERSION.txt'), `Run City ${RC.version} (${RC.nombre})\nRun-City=${commit}\nmotorcity=${motor}\narmado=${version}\n`);
 const archivos = listar(SALIDA).filter(f => path.basename(f) !== MARCA), bytes = archivos.reduce((s, f) => s + fs.statSync(f).size, 0);

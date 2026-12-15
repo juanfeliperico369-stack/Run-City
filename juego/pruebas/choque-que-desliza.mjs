@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Run City · el choque que desliza (A‑P3 de PAKO 2, motor 5.8.0), en el jugador de verdad (juego/src/jugador.js), sin navegador.
    Una pared en z = 10 (lo sólido, más allá) y el jugador que la busca a toda marcha, con el manubrio derecho (sin tocar el giro):
-   1. en bici a toda marcha (30 km/h, la real desde el 3‑dic), de refilón (30°): no se cae, conserva el 70 % o más, sigue de largo por el borde y nunca entra en la pared;
+   1. en bici a toda marcha (35 km/h desde el 15‑dic; antes 30, la real del 3‑dic), de refilón (30°): no se cae, conserva el 70 % o más, sigue de largo por el borde y nunca entra en la pared;
    2. a pie, rozando a 20°: sigue caminando por el borde, sin girar (la cámara sigue el rumbo y no debe dar la vuelta sola);
    3. en bici, de frente: es un golpe y se cae, como antes (lo que el plan llama chocar de verdad). Contra la pared nunca queda peor
       que en la 0.30: a 70°, 80°, 87° y 90° llega por el borde por lo menos tan lejos como sin el choque del motor, y a 70°, más del doble;
@@ -51,7 +51,7 @@ function contraLaPared({ vehiculo = 'bike', grados, velocidad = null, segundos =
 /* 1. en bici, de refilón */
 {
   const r = contraLaPared({ grados: 30 });
-  assert.ok(Math.abs(r.vMax - 30 / 3.6) < 0.05, `la bici va a 30 km/h, la real (${(r.vMax * 3.6).toFixed(1)})`);
+  assert.ok(Math.abs(r.vMax - 35 / 3.6) < 0.05, `la bici va a 35 km/h, su máxima desde el 15‑dic (${(r.vMax * 3.6).toFixed(1)})`);
   assert.ok(r.impacto, 'tocó la pared');
   assert.equal(r.caida, 0, 'de refilón no se cae');
   assert.equal(r.golpes, 0, 'de refilón no suena el golpe');

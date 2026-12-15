@@ -59,9 +59,11 @@ for (const id of Object.keys(VEHICULOS)) {
 }
 /* 5. el frenado del carro desde 50 km/h y la bici desde 30 */
 const frenar = (id, kmh) => { const P = perfilDinamico(id); let s = { x: 0, z: 0, v: kmh / 3.6, rumbo: 0, w: 0 }; while (s.v > 0) s = pasoDinamico(s, { avance: 0, freno: true, pend: 0 }, dt, P); return s.z; };
-/* la bici sube una calle de 26 % a la velocidad que da su potencia (unos 7 km/h), no a la de antes (se quedaba en 0,6 m/s) */
+/* la bici sube una calle de 26 % a la velocidad que da su potencia, no a la de antes (se quedaba en 0,6 m/s). Desde el 15‑dic
+   (el autor: «más rápidos y mejor llevados») la potencia es la de quien pedalea con ganas: unos 13 km/h (antes 7), todavía
+   mucho menos que los 35 del plano. Lo que se prueba sigue igual: lo empinado se sube despacio y sin quedarse clavado */
 const bici26 = rodar(perfilDinamico('bike'), { avance: 1, pend: 0.26 }, 40).v * 3.6;
-assert.ok(bici26 > 6 && bici26 < 9, `la bici sube el 26 % a ${bici26.toFixed(1)} km/h`);
+assert.ok(bici26 > 11 && bici26 < 16 && bici26 < perfilDinamico('bike').vmax * 3.6 / 2, `la bici sube el 26 % a ${bici26.toFixed(1)} km/h`);
 const dAuto = frenar('auto', 50), dBici = frenar('bike', 30);
 assert.ok(dAuto > 10 && dAuto < 16, `el carro frena de 50 km/h en ${dAuto.toFixed(1)} m`);
 assert.ok(dBici > 5 && dBici < 10, `la bici frena de 30 km/h en ${dBici.toFixed(1)} m`);

@@ -2,6 +2,9 @@ name: Pruebas de Run City
 on:
   push:
   pull_request:
+# (15-dic, seguridad) el token de este flujo solo lee: corre también en los PR de forks
+permissions:
+  contents: read
 jobs:
   pruebas:
     runs-on: ubuntu-latest

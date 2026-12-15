@@ -24,3 +24,16 @@ class Entrada(unittest.TestCase):
     with tempfile.TemporaryDirectory() as d:
         r=Path(d);(r/'index.html').write_text('<meta http-equiv="refresh" content="0; url=juego/orbe/">')
         with self.assertRaises(ValueError):m.ajustar(r)
+ def test_directo(self):
+    # (15-dic) la segunda versión, Run City Directo: su APK entra a juego/directo.html, con su título
+    with tempfile.TemporaryDirectory() as d:
+        r=Path(d);(r/'juego').mkdir();(r/'juego'/'index.html').write_text('juego');(r/'juego'/'directo.html').write_text('directo')
+        (r/'index.html').write_text('<title>Run City</title><meta http-equiv="refresh" content="0; url=juego/"><a href="juego/">Entrar</a>')
+        (r/'VERSION.txt').write_text('Run-City=prueba\n')
+        m.ajustar(r,None,'directo')
+        html=(r/'index.html').read_text()
+        self.assertIn('url=juego/directo.html"',html)
+        self.assertIn('href="juego/directo.html"',html)
+        self.assertIn('<title>Run City Directo</title>',html)
+        self.assertIn('variante=directo',(r/'VERSION.txt').read_text())
+        with self.assertRaises(ValueError):m.ajustar(r,None,'otra')

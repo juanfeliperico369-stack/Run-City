@@ -78,12 +78,21 @@ function mezclar(base, dato) {
    hoy nunca reciba una posición de la tierra nueva. La primera vez arranca de una copia del de hoy: las mismas coordenadas
    valen en los dos mundos, porque lo de hoy no se movió (O2‑B1: migrar el guardado sin mover lo de hoy) */
 let ranuraActual = '';
-export function ranura(nombre = '') { ranuraActual = nombre ? '.' + nombre : ''; return CLAVE + ranuraActual; }
-const clave = () => CLAVE + ranuraActual;
+/* (15‑dic) la segunda versión del juego (Run City Directo, variante.js) guarda en su propia clave, «runcity-directo.v1», con las
+   mismas ranuras: las dos versiones nunca se pisan la partida. La original sigue en «runcity.v1», como siempre */
+let base = CLAVE;
+export function fijarBase(b = CLAVE) { base = b || CLAVE; return base; }
+export const claveBase = () => base;
+export function ranura(nombre = '') { ranuraActual = nombre ? '.' + nombre : ''; return base + ranuraActual; }
+const clave = () => base + ranuraActual;
+/* si ya hay una partida en esta clave y ranura (o en la de la clave sin ranura, de donde arranca la primera vez) */
+export function existe(almacen = globalThis.localStorage) {
+  try { return almacen.getItem(clave()) !== null || (!!ranuraActual && almacen.getItem(base) !== null); } catch (e) { return false; }
+}
 function sistemaPideMenosMovimiento() { try { return !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches; } catch (err) { return false; } }
 export function cargar(almacen = globalThis.localStorage) {
   let dato = null;
-  try { dato = JSON.parse(almacen.getItem(clave()) || (ranuraActual ? almacen.getItem(CLAVE) : null) || 'null'); } catch (e) { dato = null; }
+  try { dato = JSON.parse(almacen.getItem(clave()) || (ranuraActual ? almacen.getItem(base) : null) || 'null'); } catch (e) { dato = null; }
   const e = mezclar(BASE, dato);
   /* A‑2 (F7): mientras el guardado no diga nada, «Menos movimiento» empieza como lo pida el sistema (prefers-reduced-motion) */
   if (typeof dato?.ajustes?.menosMovimiento !== 'boolean') e.ajustes.menosMovimiento = sistemaPideMenosMovimiento();

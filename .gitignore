@@ -28,3 +28,17 @@ skills-lock.json
 # el plano dibujado de cada zona (mundo/tuberia/valle/plano.py): las cifras (.json) se suben, el dibujo (.svg) se rehace
 mundo/valle/plano/*.svg
 
+
+# (15-dic-2026, seguridad) llaves, contraseñas y configuraciones locales: nunca entran al repositorio (SECURITY.md)
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+keystore.properties
+local.properties
+google-services.json
+.env
+.env.*
+!.env.example

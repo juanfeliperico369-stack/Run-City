@@ -6,7 +6,8 @@
    2. no va la escena de pruebas del motor (juego/orbe/), ni la isla de antes, ni vitrinas, ni botones de diagnóstico en la
       portada; «?mundo=orbe» es la misma isla del paquete;
    3. el Valle de Aburrá carga desde el mismo paquete (la llegada, en el Alto de Las Palmas), con su barrio y sin errores;
-   4. la versión de Run City va en la página.
+   4. la versión de Run City va en la página;
+   5. (15‑dic) la segunda versión, Run City Directo, va aparte (directo/): empieza en el valle, en bici, y guarda aparte.
    Uso: node herramientas/construir-orbe.mjs build/publicar --publicar && node pruebas/publicado.mjs build/publicar */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -45,7 +46,7 @@ async function jugar(url, guardado) {
   await p.waitForFunction(() => window.RUN_CITY && window.RUN_CITY.listo, null, { timeout: 180000 });
   await p.locator('#p-jugar').tap();
   await p.waitForFunction(() => { const e = window.RUN_CITY.estado(); return !e.portada && e.sectores.length > 0; }, null, { timeout: 180000 });
-  const e = await p.evaluate(() => { const e = window.RUN_CITY.estado(); return { mundo: e.mundo, x: e.x, z: e.z, barrio: e.barrioNombre, sectores: e.sectores.length }; });
+  const e = await p.evaluate(() => { const e = window.RUN_CITY.estado(); return { mundo: e.mundo, x: e.x, z: e.z, barrio: e.barrioNombre, sectores: e.sectores.length, variante: e.variante, vehiculo: e.vehiculo, claves: Object.keys(localStorage), original: localStorage.getItem('runcity.v1.orbe-ii') }; });
   await ctx.close();
   return e;
 }
@@ -63,6 +64,18 @@ try {
   const valle = await jugar('/juego/', { [clave]: g });
   assert.equal(valle.mundo, 'valle', 'sigue en el valle, donde quedó el repartidor');
   assert.ok(valle.barrio, 'el valle tiene sus barrios');
+  /* 5. (15‑dic) la segunda versión, Run City Directo (juego/src/variante.js): el autor pidió el 15‑dic «inclusive dos versiones».
+     El juego de juego/ sigue siendo uno solo; Directo va aparte, en directo/, con su meta, su guardado y su propia partida: la
+     primera empieza en el valle (el Alto de Las Palmas), en bici, y nunca toca la partida de la original */
+  assert.ok(fs.existsSync(path.join(carpeta, 'directo', 'index.html')) && fs.existsSync(path.join(carpeta, 'manifest-directo.webmanifest')), 'Directo tiene su entrada y su manifiesto');
+  assert.match(fs.readFileSync(path.join(carpeta, 'juego', 'directo.html'), 'utf8'), /<meta name="run-city-variante" content="directo">/, 'la página de Directo lleva su variante');
+  const directo = await jugar('/directo/', { [clave]: g });
+  assert.equal(directo.variante, 'directo', 'directo/ abre Run City Directo');
+  assert.equal(directo.mundo, 'valle', 'la primera partida de Directo empieza en el valle');
+  assert.equal(directo.vehiculo, 'bike', 'y en bici');
+  assert.equal(directo.barrio, 'Alto de Las Palmas', 'en la llegada del acto 1 (el Alto de Las Palmas)');
+  assert.ok(directo.claves.includes('runcity-directo.v1.orbe-ii') && directo.original === g, 'guarda aparte y no toca la partida de la original');
+  assert.equal(isla.variante, 'original', 'juego/ es la original');
   assert.deepEqual(errores.filter(e => !/favicon/.test(e)), [], 'sin errores');
-  console.log(`✓ lo publicado es un solo juego: Run City ${VERSION}, la isla del paquete (Orbe II, ${isla.sectores} sectores cerca) también con ?mundo=orbe, sin la escena del motor ni vitrinas, y el valle (${valle.barrio}, ${valle.sectores} sectores cerca) con el mismo guardado`);
+  console.log(`✓ lo publicado es un solo juego: Run City ${VERSION}, la isla del paquete (Orbe II, ${isla.sectores} sectores cerca) también con ?mundo=orbe, sin la escena del motor ni vitrinas, y el valle (${valle.barrio}, ${valle.sectores} sectores cerca) con el mismo guardado; y aparte, Run City Directo (directo/), que empieza en el valle (${directo.barrio}) en bici y guarda aparte`);
 } finally { await nav.close(); await srv.cerrar(); }
