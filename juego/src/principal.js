@@ -801,6 +801,10 @@ async function iniciar() {
       await mundo.asegurar(p[0], p[1], f => hud.carga(texto, 0.5 + 0.5 * f));   /* la barra avanza con cada sector */
       /* (14‑dic, el autor) al punto mismo que se tocó, sin buscar una calle: la vía, el monte o lo rural. Fuera de los sectores, sobre
          el relieve de su tesela */
+      /* (15‑dic) un lugar de la lista (la terminal, un colegio, un barrio) deja en la calle más cercana, que es su frente: su punto
+         suele ser el centro del edificio o del modelo, cuyo choque llega después de cargarse, y el jugador quedaba adentro o detrás.
+         Sin calle a menos de 300 m, al punto mismo. El toque en el mapa sigue yendo al punto exacto (el autor, 14‑dic) */
+      if (nombre && nombre !== 'Punto del mapa') { const c = mundo.calleCercana(p[0], p[1], 300); if (c) p = c; }
       const fuera = !mundo.idSector(p[0], p[1]); if (fuera && lejos) await lejos.asegurar(p[0], p[1]);
       const h0 = mundo.superficie(p[0], p[1]).h;
       if (Number.isFinite(h0) && (!fuera || !lejos || lejos.alturaEn(p[0], p[1]) != null)) {

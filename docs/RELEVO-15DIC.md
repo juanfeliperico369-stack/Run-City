@@ -1,5 +1,7 @@
 # Relevo · para la próxima ventana de uso (Claude A, 14‑dic‑2026)
 
+> **(15‑dic, el Claude central) Lo de este relevo quedó hecho o pasó a `docs/RELEVO-SECCION-RUN-CITY.md`**, que manda desde hoy: lo de la tarde del 14‑dic se retomó (todo el mapa jugable, verificado en el navegador con `juego/pruebas/todo-el-mapa.mjs`), la prueba A‑5 del jetpack volvió a verde y la lista del autor del 14‑dic en la noche quedó en su § 5, en orden.
+
 > Lo deja Claude A, el central, al cerrar la 0.41.0. **Manda sobre los relevos anteriores** donde choque. Los pedidos del autor del 12‑dic y del 13‑dic siguen mandando (`docs/PEDIDO-DEL-AUTOR-12DIC.md` y `docs/PEDIDO-DEL-AUTOR-13DIC.md`).
 > El autor preguntó el 14‑dic si lo lograríamos. La respuesta que le di: **todo no, con lo que quedaba ese día; lo de esta versión, sí.** Lo que falta va abajo, en orden.
 

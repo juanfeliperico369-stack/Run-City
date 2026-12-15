@@ -42,6 +42,8 @@ jobs:
         run: |
           node herramientas/construir-orbe.mjs build/publicar --publicar
           NODE_PATH="$RUNNER_TEMP/pw/node_modules" MC_CHROMIUM="$(command -v chromium || command -v google-chrome || command -v google-chrome-stable)" node pruebas/publicado.mjs build/publicar
+      - name: La biblia con todo, en /biblia/ (el MD y el HTML únicos del proyecto, pedido del autor del 15‑dic)
+        run: node herramientas/biblia.mjs build/publicar/biblia
       - name: Dejarla en gh-pages (un commit encima, sin forzar)
         run: |
           git config user.name "github-actions[bot]"

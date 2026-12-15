@@ -2,6 +2,31 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 15-dic-2026 · Run City 0.47.0 «Más rápido y Directo» · el Claude central: la versión, la segunda versión y el relevo a la sección de Run City
+
+- **El pedido del autor (15‑dic):** ponerse al día, tomar el mando, terminar lo que falta y pasar Run City a su propia sección. El Claude central vuelve al motor y a Turno Cero. EnCicla 3D y El Metro 3D siguen con sus secciones. El autor también pidió la seguridad, dos versiones (la suya y otra con otra firma), la biblia, las patentes posibles, los derechos de autor y cómo reclamarlos, el mercado y el lanzamiento, y los APK y la web.
+- **Lo que se hizo en Run City:**
+  - **Más rápido:** todos los vehículos de la ciudad (`dinamica.js`). La bici sube de 30 a 35 km/h y llega en 5,8 s; el carro y la moto, de 90 a 110 km/h; el agarre, de 0,65 a 0,8 g, y el giro un 40 a 60 % más vivo.
+  - **Run City Directo**, la segunda versión (`variante.js`, `docs/SEGUNDA-VERSION.md`): otra app (`com.runcity.directo`), otra firma y otro guardado (`runcity-directo.v1`). Empieza en el valle, en bici, con la cámara más cerca, y vive en `/directo/` y en `RunCityDirecto.apk`.
+  - **La seguridad** (`SECURITY.md`): la llave del APK va cifrada en la caché con un secreto del titular, los flujos de prueba son de solo lectura, el juego lleva su política de contenido (CSP) y las llaves quedan fuera del repositorio. Lo que solo puede hacer el autor (los secretos y los ajustes del repositorio) está en el § «Lo que falta» de `SECURITY.md`.
+  - **Lo de la tarde del 14‑dic, retomado y verificado** (deshace `d104cf4f`):
+    - todo el mapa se juega: fuera de los sectores se camina el monte sobre el relieve de las teselas. Antes el juego lo tomaba por mar y el jugador se quedaba quieto (`mundo.agua()`);
+    - «Ir aquí» lleva al punto exacto que se toca en el mapa, y un lugar de la lista deja en la calle más cercana, su frente (su punto suele ser el centro del edificio o del modelo, y el jugador quedaba adentro o detrás);
+    - el buscador del mapa;
+    - el HUD dice el mundo donde se está;
+    - la gente comenta menos, uno por minuto.
+  - **La prueba A‑5 del jetpack, en verde otra vez:** el jetpack se ve vacío 1,2 s antes de recargarse y solo recarga sin empujar (`jugador.js`).
+  - **La biblia:** `docs/BIBLIA-RUN-CITY.md`, y todo junto con el código en `herramientas/biblia.mjs`, que la publicación sube a `/biblia/`.
+  - **El relevo:** `docs/RELEVO-SECCION-RUN-CITY.md`, con el prompt para la sección nueva, los repositorios, las reglas y lo que falta en orden. También va la copia de `docs/MERCADO-FUTURO-Y-LANZAMIENTO.md`, cuya fuente vive en `motorcity`.
+- **Pruebas:**
+  - en verde: todas las de la CI, corridas aquí en orden (`pruebas/todo.mjs`, `juego/pruebas/todo.mjs` y las 20 del navegador);
+  - `todo-el-mapa.mjs` es nueva y entra en `juego.yml`;
+  - `ruta1.mjs` exige el punto exacto;
+  - `agua-y-aire.mjs` se ajustó a la regla nueva del mapa;
+  - en el navegador a 412 × 860 se comprobaron el monte caminado (de bajada a 7,95 m/s y de subida a 5,04), Directo y la biblia.
+- **Lo que falta:** el § 5 de `docs/RELEVO-SECCION-RUN-CITY.md`. Lo primero es comprobar la publicación de la 0.47.0 (la web, `/directo/`, `/biblia/` y los dos APK). Después vienen la vegetación del monte, que hoy es verde liso, y la lista del autor del 14‑dic en la noche.
+- **Firma:** — el Claude central
+
 ## 14-dic-2026 (noche) · Claude A (el central): lo que quedó a medias y la lista del autor
 
 - Lo de la tarde, sin publicar: está en `4f155e0e` y lo aparta `d104cf4f`. Es todo el mapa con el suelo de las teselas, sin volver a la vía, «Ir aquí» al punto exacto, el buscador del mapa y menos comentarios. Falta verificarlo jugando.
