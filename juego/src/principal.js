@@ -1308,7 +1308,7 @@ async function iniciar() {
         else if (!enValle && !enGuatape) prologoJ.cuadro(p, { sonido, dt: dtJuego, recompensa: n => { guardado.paginas += n; G.guardar(guardado); premio('mision-' + (guardado.prologo?.mision ?? 0), 3, 'Misión cumplida'); } });
         /* el polvo al frenar duro sobre ruedas */
         const v = jugador.e.velocidad; if (jugador.id !== 'foot' && jugador.e.enSuelo && v > 2.5 && vAntes - v > 0.18) vida.estallido('polvo', p.x, p.y, p.z, 1); vAntes = v;
-        hud.lugar(mundo.barrioJugador(p.x, p.z), paseo.activo && paseo.q ? paseo.q.rumbo : jugador.e.rumbo);
+        hud.lugar(mundo.barrioJugador(p.x, p.z), paseo.activo && paseo.q ? paseo.q.rumbo : jugador.e.rumbo, enGuatape ? 'Embalse de Guatapé' : enValle ? 'Valle de Aburrá' : 'Orbe');   /* (15‑dic) fuera de los barrios, el nombre del mundo donde se está */
         hud.velocidad(v);
         /* A‑5: con «Volar sin sostener», saltar es un interruptor en el jetpack y la avioneta, y se ve encendido o apagado */
         const vueloOn = jugador.vueloFijo && (jugador.vehiculo.id === 'jetpack' || jugador.avioneta) ? String(!!jugador.sosteniendo) : '';

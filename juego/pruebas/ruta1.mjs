@@ -6,7 +6,7 @@
    2. Bajarse y subirse: en la bici, «🚶» la deja estacionada en el mundo y en el guardado y el repartidor sigue a pie; junto
       a ella, «🚲» lo vuelve a subir.
    3. La libertad desde el principio: sin el prólogo, el mapa abre al instante, + lo acerca, arrastrar lo mueve y un toque marca;
-      «🚀 Ir aquí» deja al repartidor en la calle más cercana; en la pestaña del valle, un toque marca dónde llegar y «✈ En avión»
+      «🚀 Ir aquí» deja al repartidor en el punto mismo que se tocó (14‑dic); en la pestaña del valle, un toque marca dónde llegar y «✈ En avión»
       muestra el viaje y llega a la calle más cercana de ese punto.
    Uso: node juego/pruebas/ruta1.mjs */
 import assert from 'node:assert/strict';
@@ -56,7 +56,8 @@ try {
   await p.locator('#b-bajarse').tap();
   await p.waitForFunction(() => { const e = window.RUN_CITY.estado(); return e.vehiculo === 'bike' && !e.aparcado.id; }, null, { timeout: 10000 });
   /* 3. el mapa, con el prólogo sin terminar (pedido del autor: «el mapa no deja acercarse ni moverse, ni teletransportarse»): abre al
-     instante, + acerca, arrastrar lo mueve y un toque marca; «🚀 Ir aquí» lleva a la calle más cercana de ese punto, sin esperar la red */
+     instante, + acerca, arrastrar lo mueve y un toque marca; «🚀 Ir aquí» lleva al punto mismo que se tocó, sin esperar la red
+     (el autor, 14‑dic: «que no sea requisito volver a la vía»): a la calle, al monte o a lo rural, nunca dentro de un edificio */
   const antes = await E(); assert.equal(antes.mision.terminado, false, 'el prólogo sigue abierto');
   await p.locator('#b-gps').tap();
   await p.waitForFunction(() => !!document.getElementById('gps-mapa') && !!document.getElementById('gps-mundo-valle') && !!window.RUN_CITY.estado().gps.vista, null, { timeout: 5000 });
@@ -73,7 +74,9 @@ try {
   await p.locator('#gps-saltar').tap();
   await p.waitForFunction(d => { const e = window.RUN_CITY.estado(); return !e.pausa && Math.hypot(e.x - d[0], e.z - d[1]) < 300; }, destino, { timeout: 120000 });
   const e3 = await E(); assert.ok(Math.hypot(e3.x - antes.x, e3.z - antes.z) > 50, 'el viaje del mapa lo movió');
-  assert.ok(await p.evaluate(() => { const M = window.RUN_CITY._mundo, e = window.RUN_CITY.estado(); return M.sueloEn(e.x, e.z).tipo === 'via'; }), 'lo deja en la calle');
+  const pisa = await p.evaluate(() => { const M = window.RUN_CITY._mundo, e = window.RUN_CITY.estado(); return { tipo: M.sueloEn(e.x, e.z).tipo, y: e.y, h: M.superficie(e.x, e.z, e.y).h }; });
+  assert.ok(Math.hypot(e3.x - destino[0], e3.z - destino[1]) < 40, 'lo deja en el punto que se tocó: ' + JSON.stringify([Math.round(e3.x), Math.round(e3.z), destino]));
+  assert.ok(pisa.tipo !== 'edificio' && Math.abs(pisa.y - pisa.h) < 1.5, 'sobre el suelo, fuera de los edificios: ' + JSON.stringify(pisa));
   /* 3b. la otra ciudad desde el mapa: la pestaña del valle muestra su mapa, un toque marca dónde llegar, «✈ En avión» muestra el
      viaje (se puede saltar) y se llega a la calle más cercana de ese punto */
   await p.locator('#b-gps').tap();

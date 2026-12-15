@@ -830,7 +830,9 @@ export class MundoOrbe {
     return false;
   }
   agua(x, zs) {
-    if (!this.enIsla(x, zs)) return true;
+    /* (15‑dic) fuera de los sectores, donde ya está la tesela del relieve (sueloFuera, en el valle), hay tierra: el monte se camina
+       (el autor, 14‑dic: «todo el mapa jugable»). Antes todo eso era mar y el jugador se quedaba quieto como en la orilla */
+    if (!this.enIsla(x, zs)) return !(this.sueloFuera && this.sueloFuera(x, zs) != null);
     if (this.indice?.tipo === 'embalse') return this.altura(x, zs) < -0.15;
     const s = this.datos.get(this.idSector(x, zs)); if (!s) return false;
     for (const w of s.agua) {
