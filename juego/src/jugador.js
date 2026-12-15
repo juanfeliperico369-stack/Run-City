@@ -360,10 +360,18 @@ export class Jugador {
       const recComb = this.habilidades?.has('jetpack') ? 2.6 : 2;
       if (this.combustible === undefined) this.combustible = topeComb;
       /* (14‑dic, el autor: «quita el límite de altura y de impulso») sin techo de 120 m, y el combustible se recarga también
-         planeando: se sube por tramos hasta donde se quiera */
-      if (e.enSuelo || !this.sosteniendo) this.combustible = Math.min(topeComb, this.combustible + dt * recComb);
+         planeando: se sube por tramos hasta donde se quiera. (15‑dic) Se recarga solo cuando no se empuja (planeando o quieto en
+         el suelo): antes también «en el suelo» aunque se siguiera empujando, y al rozar un techo o una cornisa subiendo, el tanque
+         ganaba más de lo que gastaba y el vuelo encendido no se apagaba nunca (la prueba A‑5 de accesibilidad.mjs) */
+      /* (15‑dic) el tanque que se vacía descansa 1,2 s antes de recargarse: se ve vacío en el HUD (y la prueba A‑5 alcanza a ver el
+         0). Desde la 0.46 se recargaba en el mismo paso en que se vaciaba, y el «sin combustible» duraba un solo paso */
+      if (!this.sosteniendo) {
+        if (this._agotado > 0) this._agotado = Math.max(0, this._agotado - dt);
+        else this.combustible = Math.min(topeComb, this.combustible + dt * recComb);
+      }
       if (this.sosteniendo && this.combustible > 0 && !this.nadando) {
         this.combustible = Math.max(0, this.combustible - dt);
+        if (this.combustible <= 0) this._agotado = 1.2;
         if (e.enSuelo) { e.enSuelo = false; e.vy = Math.max(e.vy, 2.5); }
         e.vy = Math.min(12, e.vy + 45 * dt);   // (14‑dic) más empuje: antes subía a 6 m/s como mucho
       }
