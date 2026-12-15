@@ -155,7 +155,7 @@ Los 17 de la ciudad (`contenido/run-city/vehiculos.json`, con la física en `jue
 Además están la **avioneta** (con combustible, planeo y salto en parapente), el **parapente** y la flota del agua: la **lancha**, la moto de agua, el kayak y el bote de pedales. Se puede **nadar**.
 
 **La física:**
-- Las velocidades son reales, en km/h. La bici va a 35 km/h y llega a esa velocidad en 5,8 s; el carro y la moto, a 110 km/h.
+- Las velocidades son reales, en km/h. La bici va hasta 35 km/h y llega a 25 en 5,8 s; el carro y la moto, hasta 110 km/h.
 - El agarre es de 0,8 g y la gravedad hace subir y bajar las pendientes de verdad: la bici sube el 26 % a 11–16 km/h.
 - El **choque de refilón desliza** (motor 5.8): contra una pared a menos de 60° se conserva el 70 % de la velocidad. De frente y a más de 8,5 m/s, el golpe tumba al jugador.
 - El jugador ya no queda metido entre dos fachadas: el choque se repite hasta que ya no mueve.
@@ -189,7 +189,7 @@ No hay compras con dinero real ni publicidad.
 - **El radar** siempre está en pantalla y muestra la ruta, como en los juegos de mundo abierto.
 - **El mapa grande** es minimalista, como el GPS de EnCicla (el autor, 13‑dic). Va a pantalla completa, con la base de la tubería, las calles oscuras, las avenidas claras, las carreteras amarillas, el río, las ciclorrutas verdes, el Transporte Público y la ruta rosada. Muestra los municipios de lejos y los barrios de cerca.
 - **El GPS** es el común del motor (5.7). En el valle calcula cada ruta en 8 ms.
-- **El buscador y «Ir aquí»** llevan a cualquier punto del mapa.
+- **El buscador y «Ir aquí»** llevan a cualquier punto del mapa: el toque, al punto exacto; un lugar de la lista, a la calle de su frente.
 
 ### 5.6 La vida
 

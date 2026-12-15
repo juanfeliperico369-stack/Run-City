@@ -67,7 +67,7 @@
 
 **Lo nuevo de la 0.47.0** (el detalle en `docs/BITACORA.md`, 15‑dic):
 - **El manejo de todos los vehículos de ciudad**, más rápido y mejor llevado (`juego/src/dinamica.js`): la bici llega a 25 km/h en 5,8 s (antes 7,9), gira 90° en 1,7 s (antes 2,5) y sube el 26 % de Las Palmas a 13 km/h (antes 7,5). Los carros de carrera no cambiaron.
-- **Todo el mapa se juega:** fuera de los sectores, el suelo es el relieve de las teselas de lo lejano; ya no hay que volver a la vía; «🚀 Ir aquí» lleva al punto exacto; el mapa tiene buscador; y el monte se camina (antes `agua()` tomaba todo lo de fuera por mar y el jugador quedaba quieto como en la orilla).
+- **Todo el mapa se juega:** fuera de los sectores, el suelo es el relieve de las teselas de lo lejano; ya no hay que volver a la vía; «🚀 Ir aquí» lleva al punto exacto que se toca, y un lugar de la lista, a la calle más cercana, su frente; el mapa tiene buscador; y el monte se camina (antes `agua()` tomaba todo lo de fuera por mar y el jugador quedaba quieto como en la orilla).
 - **El jetpack** se ve vacío 1,2 s antes de recargarse (la prueba A‑5 volvió a verde).
 - **Menos comentarios constantes** de la calle viva (uno por minuto como mucho).
 - **La seguridad:** la política de contenido de la página (CSP), el token de las pruebas que solo lee, las llaves de firma cifradas en la caché con un secreto, y `SECURITY.md` con lo que el autor tiene que activar en GitHub.

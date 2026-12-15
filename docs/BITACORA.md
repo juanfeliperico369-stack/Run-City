@@ -6,7 +6,7 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
 - **El pedido del autor (15‑dic):** ponerse al día, tomar el mando, terminar lo que falta y pasar Run City a su propia sección. El Claude central vuelve al motor y a Turno Cero. EnCicla 3D y El Metro 3D siguen con sus secciones. El autor también pidió la seguridad, dos versiones (la suya y otra con otra firma), la biblia, las patentes posibles, los derechos de autor y cómo reclamarlos, el mercado y el lanzamiento, y los APK y la web.
 - **Lo que se hizo en Run City:**
-  - **Más rápido:** todos los vehículos de la ciudad (`dinamica.js`). La bici sube de 30 a 35 km/h y llega en 5,8 s; el carro y la moto, de 90 a 110 km/h; el agarre, de 0,65 a 0,8 g, y el giro un 40 a 60 % más vivo.
+  - **Más rápido:** todos los vehículos de la ciudad (`dinamica.js`). La bici sube de 30 a 35 km/h y llega a 25 en 5,8 s (antes en 7,9); el carro y la moto, de 90 a 110 km/h; el agarre, de 0,65 a 0,8 g, y el giro un 40 a 60 % más vivo.
   - **Run City Directo**, la segunda versión (`variante.js`, `docs/SEGUNDA-VERSION.md`): otra app (`com.runcity.directo`), otra firma y otro guardado (`runcity-directo.v1`). Empieza en el valle, en bici, con la cámara más cerca, y vive en `/directo/` y en `RunCityDirecto.apk`.
   - **La seguridad** (`SECURITY.md`): la llave del APK va cifrada en la caché con un secreto del titular, los flujos de prueba son de solo lectura, el juego lleva su política de contenido (CSP) y las llaves quedan fuera del repositorio. Lo que solo puede hacer el autor (los secretos y los ajustes del repositorio) está en el § «Lo que falta» de `SECURITY.md`.
   - **Lo de la tarde del 14‑dic, retomado y verificado** (deshace `d104cf4f`):
