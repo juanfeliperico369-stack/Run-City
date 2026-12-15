@@ -202,7 +202,10 @@ async function iniciar() {
   /* B4 (13‑dic): la calle viva de Run Scooter en el valle y en Guatapé (calle-viva.js): los quioscos, las ventas y las carretas con
      quien vende, la gente que trota, patina y monta en bici por las ciclorrutas, y los perros. ?calle=0 la apaga */
   const calleViva = new CalleViva({ escena, mundo, calidad, semilla: 23, estaciones: indice.estaciones || [], activo: new URLSearchParams(location.search).get('calle') !== '0' && (enValle || enGuatape) });
-  calleViva.alEvento = (tipo, d) => { if (tipo === 'ladra') sonido.tocar('bark'); else if (d && d.texto) hud.avisar(d.texto); };
+  /* (14‑dic, el autor: «quitar tanto comentario constante») de la calle viva, un comentario por minuto como mucho; los saludos de la
+     gente, solo al detenerse junto a alguien y también uno por minuto */
+  let tCalleViva = 0;
+  calleViva.alEvento = (tipo, d) => { if (tipo === 'ladra') sonido.tocar('bark'); else if (d && d.texto && performance.now() > tCalleViva) { tCalleViva = performance.now() + 60000; hud.avisar(d.texto); } };
   /* B5 (13‑dic): cada persona con su día (su rutina por hora, con destino), las bancas y los paraderos con su acción, los grupos que
      conversan, el esquive y el rojo de los semáforos de dos fases (el reloj de los carros, trafico.t) */
   const personas = new Personas({ escena, mundo, calidad, semilla: 31, personalidades, calleViva, estaciones: indice.estaciones || [], reloj: () => trafico.t, activo: conPersonas });
@@ -217,6 +220,7 @@ async function iniciar() {
   const perspectivas = enValle ? new Perspectivas({ mundo, ambiente, hud, lejano: valleLejano, escena, camara3, corte: CORTE, lienzo, guardado, alGuardar: () => G.guardar(guardado) }) : null;
   /* 13‑dic (A4 del pedido del autor del 12‑dic): la ciudad desde los cerros. Al subir, lo lejano en teselas de 1 km (lejos.js) */
   const lejos = enValle ? new Lejos({ escena, mundo, render, base: MUNDOS.valle.base.replace(/ciudad\/$/, 'lejos/'), calidad, lejano: valleLejano, ambiente }) : null;
+  if (lejos) mundo.sueloFuera = (x, z) => lejos.alturaEn(x, z);   /* (14‑dic) fuera de los sectores se pisa el relieve de las teselas */
   const saludo = { t: 0, ya: new Set() };   /* las personas que ya saludaron */   /* 1‑dic: los trenes sobre el viaducto del valle (solo si el mundo trae rieles) */
   const vegetacion = new Vegetacion({ escena, mundo, calidad });   /* el pasto y las flores en 3D alrededor del repartidor */
   const parquesCerca = (x, z, r) => { const out = []; for (const sd of mundo.datos.values()) for (const h of sd.hitos) if (h.tipo === 'parque' && h.posicion && Math.hypot(h.posicion[0] - x, h.posicion[1] - z) < r) out.push(h); return out.sort((a, b) => Math.hypot(a.posicion[0] - x, a.posicion[1] - z) - Math.hypot(b.posicion[0] - x, b.posicion[1] - z)); };
@@ -795,15 +799,18 @@ async function iniciar() {
     if (enMetro) return; enMetro = true; pausar(true); $('carga').hidden = false; const texto = '🚀 ' + (nombre || 'Al punto del mapa'); hud.carga(texto, 0.5); let llego = false;
     try {
       await mundo.asegurar(p[0], p[1], f => hud.carga(texto, 0.5 + 0.5 * f));   /* la barra avanza con cada sector */
-      const c = mundo.calleCercana(p[0], p[1], 300) || p;   /* a la calle más cercana del punto; (14‑dic, el autor) sin calle cerca, al punto mismo: el monte y lo rural también se juegan */
-      if (c) {
-        const [x, z] = mundo.resolver(c[0], c[1], jugador.radio, mundo.superficie(c[0], c[1]).h);
+      /* (14‑dic, el autor) al punto mismo que se tocó, sin buscar una calle: la vía, el monte o lo rural. Fuera de los sectores, sobre
+         el relieve de su tesela */
+      const fuera = !mundo.idSector(p[0], p[1]); if (fuera && lejos) await lejos.asegurar(p[0], p[1]);
+      const h0 = mundo.superficie(p[0], p[1]).h;
+      if (Number.isFinite(h0) && (!fuera || !lejos || lejos.alturaEn(p[0], p[1]) != null)) {
+        const [x, z] = mundo.resolver(p[0], p[1], jugador.radio, h0);
         Object.assign(jugador.e, { x, z, y: mundo.superficie(x, z).h, vy: 0, velocidad: 0, enSuelo: true }); jugador.prev = { ...jugador.e };
         if (s5) camara.colocar(jugador.e);
         valle?.reiniciarMedicion?.(); llego = true;
       }
     } finally { hud.listo(); pausar(false); enMetro = false; }
-    hud.avisar(llego ? '🚀 ' + (mundo.barrioEn(jugador.e.x, jugador.e.z)?.nombre || nombre || 'Llegaste') : 'No hay una calle cerca de ese punto: marca otro en el mapa'); if (llego) guardar();
+    hud.avisar(llego ? '🚀 ' + (mundo.barrioEn(jugador.e.x, jugador.e.z)?.nombre || nombre || 'Llegaste') : 'Ese punto no cargó: prueba otra vez'); if (llego) guardar();
   };
   /* 6‑dic (noche) · contemplar el valle (modos/perspectivas.js): desde la portada o la pausa. Al salir, la cámara vuelve al jugador */
   const contemplar = async (id = null) => {
@@ -1354,7 +1361,7 @@ async function iniciar() {
       if(!pausado)trenes.paso(Math.min(dtReal,0.05),{x:p.x,z:p.z});
       if(!pausado)cabinas.paso(Math.min(dtReal,paseo.activo?0.25:0.05),{x:p.x,z:p.z});
       /* la gente con vida propia (1‑dic): al pasar cerca de alguien, dice su frase (cada persona una vez, y una cada 6 s) */
-      if(!pausado&&!paseo.activo&&!arcade?.activo&&(saludo.t-=Math.min(dtReal,.1))<=0){saludo.t=.5;const gente=personas.activo?personas:cine,q=gente.cercana({x:p.x,z:p.z},3.4);if(q&&!saludo.ya.has(q.persona.semilla)){saludo.ya.add(q.persona.semilla);saludo.t=6;if(personas.activo)personas.saludar(q);hud.avisar('💬 '+q.persona.nombre+', '+q.persona.oficio+' ('+(personas.activo?personas.haciendo(q):cine.haciendo(q.persona))+'): «'+q.persona.frase+'»');}}
+      if(!pausado&&!paseo.activo&&!arcade?.activo&&(saludo.t-=Math.min(dtReal,.1))<=0){saludo.t=.5;const gente=personas.activo?personas:cine,q=gente.cercana({x:p.x,z:p.z},3.4);if(q&&!saludo.ya.has(q.persona.semilla)&&Math.abs(jugador.e.velocidad||0)<1){saludo.ya.add(q.persona.semilla);saludo.t=60;if(personas.activo)personas.saludar(q);hud.avisar('💬 '+q.persona.nombre+', '+q.persona.oficio+' ('+(personas.activo?personas.haciendo(q):cine.haciendo(q.persona))+'): «'+q.persona.frase+'»');}}
       vegetacion.paso(Math.min(dtReal, 0.05), { x: p.x, z: p.z });
       if ((tVida -= Math.min(dtReal, 0.1)) <= 0) { tVida = 3; repartirVida(p.x, p.z); }
       if(!pausado)mundo.animar(Math.min(dtReal,.1));
