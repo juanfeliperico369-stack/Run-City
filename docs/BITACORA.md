@@ -13,6 +13,7 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - Se toman como el Metro: el botón «🚌 Bus a …», el paseo en bus por la derecha a 2,5 m, los transbordos por nombre (en Industriales, a 150 m del Metro por el puente).
   - El botón de una estación del Metro, del tranvía o del cable sigue derecho aunque haya un paradero al lado (trece estaciones lo tienen): el bus se toma en su parada o desde el panel de la llegada. En la parada del bus, el botón ofrece todo lo que hay cerca.
   - Sus paraderos van en el andén de la esquina de cada parada, sus buses en el tráfico vivo y sus líneas en el mapa y el radar.
+  - El camino de cada bus va simplificado: queda a 20 cm del original como mucho y lleva un punto cada 60 m o menos. Así el archivo pesa 157 KB y queda bajo el tope de 200 KB de lo que se publica.
   - Faltan la línea L (Arví) y El Progreso de la P: caen fuera del valle craqueado.
 - **Pruebas:** nuevas `pruebas/buses-valle.mjs` (los datos, sin marcas, los transbordos y el paseo en bus por la derecha) y la parada en cada estación en `cables-valle.mjs` y `paseo-riel.mjs`; `cable.mjs`, `metro.mjs` y `valle.mjs` usan la parada nueva con los botones de verdad («↩ Devolverse a …», «🚶 Bajarse en …»).
 - **Lo que falta:** el § 5 de `docs/RELEVO-SECCION-RUN-CITY.md`, desde el punto 4 (las calles, lo que falta del mundo, la verificación del craqueo y el monte con vegetación y caídas).

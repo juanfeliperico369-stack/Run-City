@@ -31,8 +31,10 @@ for (const l of L) {
   let m = -1;
   for (const q of l.puntos) { assert.ok(q.length === 4 && q.every(Number.isFinite), 'un punto sin cota en ' + l.corto); assert.ok(q[3] >= m, 'los metros no avanzan en ' + l.corto); m = q[3]; }
   for (let k = 0; k < l.paradas.length; k++) {
-    const q = l.paradas[k], pt = l.puntos.find(o => o[3] >= q.metros);
-    assert.ok(pt && Math.hypot(pt[0] - q.p[0], pt[1] - q.p[1]) < 16, `la parada ${q.nombre} de ${l.corto} no está en su camino`);
+    /* el camino viene simplificado (un punto cada 60 m como mucho): la parada cae sobre el tramo que contiene sus metros */
+    const q = l.paradas[k], i = Math.max(1, l.puntos.findIndex(o => o[3] >= q.metros)), a = l.puntos[i - 1], b = l.puntos[i];
+    const t = b && b[3] > a[3] ? (q.metros - a[3]) / (b[3] - a[3]) : 0, pt = b && [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+    assert.ok(pt && Math.hypot(pt[0] - q.p[0], pt[1] - q.p[1]) < 2, `la parada ${q.nombre} de ${l.corto} no está en su camino`);
     if (k) assert.ok(q.metros - l.paradas[k - 1].metros >= 60, `dos paradas juntas en ${l.corto}`);
   }
 }

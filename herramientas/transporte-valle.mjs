@@ -65,6 +65,21 @@ function altura(x, z) {
   return A[j * n + i] * (1 - fu) * (1 - fv) + A[j * n + i + 1] * fu * (1 - fv) + A[(j + 1) * n + i] * (1 - fu) * fv + A[(j + 1) * n + i + 1] * fu * fv;
 }
 const r1 = v => Math.round(v * 10) / 10, r3 = v => Math.round(v * 1000) / 1000, PASO = 15;
+/* el camino sin los puntos de más (Douglas‑Peucker en planta y en altura): un punto se quita si queda a menos de 20 cm de la recta
+   entre los que se quedan, y nunca quedan más de 60 m entre dos puntos. El bus sigue el mismo camino y el archivo pesa menos */
+function simplificar(P, tol = 0.2, hueco = 60) {
+  const queda = new Uint8Array(P.length), pila = [[0, P.length - 1]]; queda[0] = queda[P.length - 1] = 1;
+  while (pila.length) {
+    const [a, b] = pila.pop(), A = P[a], B = P[b], dx = B[0] - A[0], dz = B[1] - A[1], dy = B[2] - A[2], L2 = dx * dx + dz * dz + dy * dy;
+    let peor = -1, dmax = -1;
+    for (let i = a + 1; i < b; i++) {
+      const Q = P[i], t = L2 ? Math.max(0, Math.min(1, ((Q[0] - A[0]) * dx + (Q[1] - A[1]) * dz + (Q[2] - A[2]) * dy) / L2)) : 0;
+      const d = Math.hypot(Q[0] - A[0] - dx * t, Q[1] - A[1] - dz * t, Q[2] - A[2] - dy * t); if (d > dmax) { dmax = d; peor = i; }
+    }
+    if (peor > 0 && (dmax > tol || B[3] - A[3] > hueco)) { queda[peor] = 1; pila.push([a, peor], [peor, b]); }
+  }
+  return P.filter((_, i) => queda[i]);
+}
 const red = RedGPS.desdeArchivo(leer(path.join(MUNDO, 'red-gps.json')));
 const OPCIONES = { aPie: true, sinTipos: ['peatonal', 'escaleras', 'sendero', 'pista', 'rodaje', 'plataforma'], accesoMax: 120 };
 
@@ -108,7 +123,7 @@ function trazar(L) {
     else if (seq[i].parada) camino.push(seq[i].p);   // sin calle (no debería pasar): derecho a la parada
     if (seq[i].parada) marcas.set(seq[i].parada, camino.length - 1);
   }
-  /* cada 15 m como mucho, con la cota y el largo acumulado; cada parada en su punto */
+  /* cada 15 m como mucho, con la cota y el largo acumulado; cada parada en su punto (después, simplificar quita lo que sobra) */
   const fino = [camino[0]], idx = new Map([[0, 0]]);
   for (let i = 1; i < camino.length; i++) {
     const a = camino[i - 1], b = camino[i], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / PASO));
@@ -127,7 +142,7 @@ function trazar(L) {
   return {
     id: L.id, codigo: L.corto, nombre: L.nombre, corto: L.corto, tipo: L.tipo, color: L.color,
     vmax_kmh: L.tipo === 'corredor' ? 50 : 40, modeloBus: L.tipo === 'corredor' ? 'corredor' : 'alimentador', modeloParadero: L.tipo === 'corredor' ? 'estacionCorredor' : 'paraderoAlimentador',
-    hechos: L.hechos, metros: Math.round(acum), paradas: paradasOk, puntos, _sinCota: sinCota, _fuera: todas.length - paradas.length
+    hechos: L.hechos, metros: Math.round(acum), paradas: paradasOk, puntos: simplificar(puntos), _sinCota: sinCota, _fuera: todas.length - paradas.length
   };
 }
 
