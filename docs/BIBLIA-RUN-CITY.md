@@ -1,6 +1,6 @@
 # La biblia de Run City
 
-> **Versión 0.47.0 «Más rápido y Directo» · 15‑dic‑2026.** El Claude central la escribió al entregarle Run City a su propia sección (`docs/RELEVO-SECCION-RUN-CITY.md`).
+> **Versión 0.49.0 «El monte» · 16‑dic‑2026.** El Claude central la escribió al entregarle Run City a su propia sección (`docs/RELEVO-SECCION-RUN-CITY.md`), con la 0.47.0, y la puso al día con la 0.48.0 y la 0.49.0.
 > Aquí está el juego entero en un solo documento: qué es, cómo se juega, cómo está hecho, cómo se publica, las reglas y lo que falta.
 > **Todo junto, con el código:** `node herramientas/biblia.mjs` arma un MD y un HTML únicos en `build/biblia/`. Cada publicación los deja como artefacto de su corrida en GitHub Actions («biblia-run-city»); la página del juego lleva solo el juego.
 > Si algo de aquí choca con un pedido del autor, manda el pedido (la lista «Lo vigente» de `CLAUDE.md`).
@@ -20,7 +20,7 @@ Es **el nuevo Run Scooter**: la misma alma de repartidor y su carrera sin fin, a
 | **Plataformas** | Web (GitHub Pages) y APK de Android 7 en adelante (WebView 119+), con Android 16 (API 36) probado |
 | **Motor** | Motor City 6 (`motorcity/motor-v6`, copiado en `motor/`) sobre three.js |
 | **Guardado** | `runcity.v1` en el teléfono, sin cuenta y sin recoger datos |
-| **Versión** | 0.47.0, del 15‑dic‑2026 (`VERSION.json`) |
+| **Versión** | 0.49.0, del 16‑dic‑2026 (`VERSION.json`) |
 | **Segunda versión** | **Run City Directo**: el mismo juego con otra app, otra firma y otro guardado (§ 10) |
 
 **Los enlaces** (siempre la última versión):

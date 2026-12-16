@@ -35,7 +35,7 @@
 > - español de Colombia y para todo público; no se recogen datos personales; nunca subas llaves ni contraseñas (`SECURITY.md`);
 > - no rompas el guardado (`runcity.v1` y `runcity-directo.v1`).
 >
-> **Tu trabajo, en orden:** la lista del § 5 de este relevo. Lo primero es comprobar que la 0.47.0 quedó publicada (web, APK y Run City Directo) y que la CI de `main` está en verde.
+> **Tu trabajo, en orden:** la lista del § 5 de este relevo. Lo primero es comprobar que la 0.49.0 quedó publicada (web, APK y Run City Directo) y que la CI de `main` está en verde.
 >
 > **Cada entrega:** una versión con su número en `VERSION.json` y en `build.gradle`, su web y su APK (salen solas del push a `main`), la entrada en `docs/BITACORA.md`, un aviso en `coord/buzon/` y un informe al autor de 5 a 10 líneas con los links. Si se te va a acabar el contexto, deja antes tu propio relevo en `docs/`, con el prompt para quien siga.
 
@@ -58,12 +58,20 @@
 
 ---
 
-## 3. Lo que hay hoy: Run City 0.47.0 «Más rápido y Directo»
+## 3. Lo que hay hoy: Run City 0.49.0 «El monte»
 
-**Los links** (los de `main`; la 0.47.0 sale de la PR del 15‑dic):
+**Los links** (los de `main`; la 0.48.0 y la 0.49.0 salen de la PR #194, del 16‑dic):
 - **Web:** https://juanfeliperico369-stack.github.io/Run-City/
 - **APK:** https://github.com/juanfeliperico369-stack/Run-City/releases/latest/download/RunCity.apk
 - **Run City Directo (la segunda versión):** web https://juanfeliperico369-stack.github.io/Run-City/directo/ · APK https://github.com/juanfeliperico369-stack/Run-City/releases/latest/download/RunCityDirecto.apk
+
+**Lo nuevo de la 0.48.0 y la 0.49.0** (16‑dic; el detalle en `docs/BITACORA.md`):
+- **Lo publicado va limpio:** sin comentarios ni notas de trabajo (`herramientas/limpiar-codigo.mjs`, comprobado por `pruebas/publicado.mjs`).
+- **Las ciclorrutas** se cruzan por la cebra y no se montan sobre las calzadas ni unas sobre otras.
+- **El Metrocable ya no se traba:** en cada estación se elige seguir, devolverse, transbordar o bajarse. Lo mismo en el Metro y el tranvía.
+- **Los buses del valle:** tres líneas de carril exclusivo y quince alimentadores (`mundo/valle/ciudad/buses.json`), que se toman como el Metro.
+- **El monte** (`juego/src/monte.js`): bosques, potreros, arbustos y piedras alrededor del jugador, fuera de los sectores.
+- **El buscador del mapa** ya no pierde el toque cuando llega la red de calles.
 
 **Lo nuevo de la 0.47.0** (el detalle en `docs/BITACORA.md`, 15‑dic):
 - **El manejo de todos los vehículos de ciudad**, más rápido y mejor llevado (`juego/src/dinamica.js`): la bici llega a 25 km/h en 5,8 s (antes 7,9), gira 90° en 1,7 s (antes 2,5) y sube el 26 % de Las Palmas a 13 km/h (antes 7,5). Los carros de carrera no cambiaron.
