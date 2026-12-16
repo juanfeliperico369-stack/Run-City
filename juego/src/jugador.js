@@ -277,9 +277,15 @@ export class Jugador {
        que el tope del vehículo (a pie 90 %, en bici 40 %, en carro 45 %) es una pared que desliza con el choque de abajo, y un
        sector que no ha llegado también: nunca una rampa al vacío. En el aire, nadando, en la lancha o volando no cuenta */
     const SS = this.seguridadSuelo;
+    /* (14‑dic, el autor: «debería poder tirarme por un barranco») cuesta abajo no hay pared: se baja, o se salta y se cae con la
+       gravedad. Y si se atascó, la pared se suelta un momento (_sinMuro) en vez de devolverlo a la vía */
+    this._sinMuro = Math.max(0, (this._sinMuro || 0) - dt);
     if (SS && e.enSuelo && M.sueloSeguridad && !this.avioneta && !this.lancha && !this.parapente && !this.nadando) {
-      const m = SS.muroDePendiente({ desde: [e.x, e.z], quiso: [rx, rz], suelo: (x, z) => M.sueloSeguridad(x, z, e.y), limite: SS.pendienteMaxima(this.vehiculo.id) });
-      if (m.muro) { rx = m.quedo[0]; rz = m.quedo[1]; e.muroSuelo = 0.2; } else e.muroSuelo = Math.max(0, (e.muroSuelo || 0) - dt);
+      const q = M.sueloSeguridad(rx, rz, e.y), hay = !!(q && Number.isFinite(q.h));
+      if (!(hay && (q.h < e.y - 0.05 || this._sinMuro > 0))) {
+        const m = SS.muroDePendiente({ desde: [e.x, e.z], quiso: [rx, rz], suelo: (x, z) => M.sueloSeguridad(x, z, e.y), limite: SS.pendienteMaxima(this.vehiculo.id) });
+        if (m.muro) { rx = m.quedo[0]; rz = m.quedo[1]; e.muroSuelo = 0.2; } else e.muroSuelo = Math.max(0, (e.muroSuelo || 0) - dt);
+      } else e.muroSuelo = Math.max(0, (e.muroSuelo || 0) - dt);
     }
     if (!contraCarro && this.choquePared) {
       /* el choque que desliza (A‑P3 del motor 5.8.0): de refilón (menos de 60°) se conserva el 70 % o más y se sigue de largo, sin
@@ -354,10 +360,18 @@ export class Jugador {
       const recComb = this.habilidades?.has('jetpack') ? 2.6 : 2;
       if (this.combustible === undefined) this.combustible = topeComb;
       /* (14‑dic, el autor: «quita el límite de altura y de impulso») sin techo de 120 m, y el combustible se recarga también
-         planeando: se sube por tramos hasta donde se quiera */
-      if (e.enSuelo || !this.sosteniendo) this.combustible = Math.min(topeComb, this.combustible + dt * recComb);
+         planeando: se sube por tramos hasta donde se quiera. (15‑dic) Se recarga solo cuando no se empuja (planeando o quieto en
+         el suelo): antes también «en el suelo» aunque se siguiera empujando, y al rozar un techo o una cornisa subiendo, el tanque
+         ganaba más de lo que gastaba y el vuelo encendido no se apagaba nunca (la prueba A‑5 de accesibilidad.mjs) */
+      /* (15‑dic) el tanque que se vacía descansa 1,2 s antes de recargarse: se ve vacío en el HUD (y la prueba A‑5 alcanza a ver el
+         0). Desde la 0.46 se recargaba en el mismo paso en que se vaciaba, y el «sin combustible» duraba un solo paso */
+      if (!this.sosteniendo) {
+        if (this._agotado > 0) this._agotado = Math.max(0, this._agotado - dt);
+        else this.combustible = Math.min(topeComb, this.combustible + dt * recComb);
+      }
       if (this.sosteniendo && this.combustible > 0 && !this.nadando) {
         this.combustible = Math.max(0, this.combustible - dt);
+        if (this.combustible <= 0) this._agotado = 1.2;
         if (e.enSuelo) { e.enSuelo = false; e.vy = Math.max(e.vy, 2.5); }
         e.vy = Math.min(12, e.vy + 45 * dt);   // (14‑dic) más empuje: antes subía a 6 m/s como mucho
       }
@@ -403,7 +417,11 @@ export class Jugador {
     if (PS && !this.avioneta && !this.lancha && !this.parapente) {
       const s = M.sueloSeguridad ? M.sueloSeguridad(e.x, e.z, e.y) : null, enVia = !!(s && s.via);
       PS.anotar(e, { seguro: e.enSuelo && enVia && !this.nadando, empuja: avance > 0.3 && !freno && !enVia, dt });
-      if (!this.nadando && PS.atascado(e)) {
+      /* (14‑dic, el autor: «que no sea requisito volver a la vía») atascado, la pared se suelta un momento; por debajo del suelo,
+         se sube a él donde está. Solo sin ningún suelo debajo (el vacío) vuelve al último punto seguro */
+      if (!this.nadando && PS.atascado(null)) { this._sinMuro = 1.5; PS.reiniciar(); }
+      if (s && Number.isFinite(s.h)) { if (!enVia && !e.enSuelo && e.vy < -2 && e.y < s.h - 3) { e.y = s.h; e.vy = 0; e.enSuelo = true; this.prev = { ...e }; } }
+      else if (!this.nadando && PS.atascado(e)) {
         const p = PS.ultimo([e.x, e.z]);
         if (p) { e.x = p.x; e.z = p.z; e.y = p.y; e.vy = 0; e.velocidad = 0; e.rumbo = p.rumbo; e.enSuelo = true; e.giro = 0; this._hS = null; this.prev = { ...e }; PS.reiniciar(); this.vueltasVia = (this.vueltasVia || 0) + 1; this.alVolverVia?.(); }
       }

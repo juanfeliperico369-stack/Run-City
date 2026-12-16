@@ -1,0 +1,1 @@
+{"name":"Run City Directo","short_name":"RC Directo","start_url":"./juego/directo.html","scope":"./","lang":"es-CO","display":"fullscreen","background_color":"#17382F","theme_color":"#17382F","icons":[{"src":"icono-192.png","sizes":"192x192","type":"image/png"},{"src":"icono-512.png","sizes":"512x512","type":"image/png"}],"id":"./juego/directo.html"}

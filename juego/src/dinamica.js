@@ -31,21 +31,28 @@ const kmh = v => v / 3.6, limitar = (v, a, b) => (v < a ? a : v > b ? b : v);
    - motor: frena para no pasarse de la máxima en bajada (los de fuerza humana se dejan ir hasta 1,45 × vmax);
    - base: la distancia entre los ejes (m), donde se mide la pendiente. */
 export const VEHICULOS = Object.freeze({
-  quad:     { vmax: 22, acel: 2.4, kv: 0.3,  fis: 1.15, freno: 2.6, roce: 0.22, agarre: 3.8, radio: 1.6, man: 1.4, alfa: 7,   salto: 3.0, inclina: 'tabla', base: 0.25 },
-  inline:   { vmax: 27, acel: 2.6, kv: 0.3,  fis: 1.15, freno: 2.8, roce: 0.18, agarre: 4.0, radio: 1.6, man: 1.4, alfa: 7,   salto: 3.0, inclina: 'tabla', base: 0.3 },
-  skate:    { vmax: 22, acel: 2.4, kv: 0.3,  fis: 1.15, freno: 2.2, roce: 0.2,  agarre: 3.6, radio: 2.0, man: 1.4, alfa: 6,   salto: 3.2, inclina: 'tabla', base: 0.45 },
-  long:     { vmax: 26, acel: 2.3, kv: 0.3,  fis: 1.15, freno: 2.2, roce: 0.16, agarre: 3.6, radio: 2.6, man: 1.4, alfa: 5,   salto: 2.8, inclina: 'tabla', base: 0.75 },
-  scooter:  { vmax: 20, acel: 2.3, kv: 0.3,  fis: 1.15, freno: 3.0, roce: 0.22, agarre: 3.8, radio: 1.6, man: 1.4, alfa: 7,   salto: 2.9, inclina: 'dos',   base: 0.7 },
-  uni:      { vmax: 16, acel: 2.0, kv: 0.3,  fis: 1.15, freno: 2.4, roce: 0.25, agarre: 3.5, radio: 1.0, man: 1.4, alfa: 8,   salto: 2.6, inclina: 'dos',   base: 0.3 },
-  bike:     { vmax: 30, acel: 2.6, kv: 0.25, fis: 1.15, freno: 4.5, roce: 0.14, agarre: 4.2, radio: 2.6, man: 1.5, alfa: 6,   salto: 3.0, inclina: 'dos',   base: 1.05 },
-  trike:    { vmax: 22, acel: 2.2, kv: 0.25, fis: 1.15, freno: 4.0, roce: 0.2,  agarre: 3.4, radio: 2.6, man: 1.5, alfa: 5,   salto: 0,   inclina: 'carro', base: 1.1 },
-  ebike:    { vmax: 32, acel: 2.8, kv: 0.5,  fis: 1.15, freno: 4.5, roce: 0.14, agarre: 4.2, radio: 2.6, man: 1.5, alfa: 6,   salto: 2.4, inclina: 'dos',   base: 1.1 },
-  escooter: { vmax: 25, acel: 2.6, kv: 0.5,  fis: 1.15, freno: 3.6, roce: 0.18, agarre: 4.0, radio: 1.8, man: 1.4, alfa: 7,   salto: 2.2, inclina: 'dos',   base: 0.9 },
-  euc:      { vmax: 32, acel: 2.6, kv: 0.5,  fis: 1.15, freno: 3.4, roce: 0.18, agarre: 4.0, radio: 1.2, man: 1.4, alfa: 7,   salto: 2.2, inclina: 'dos',   base: 0.4 },
-  moped:    { vmax: 50, acel: 3.2, kv: 0.4,  fis: 1.25, freno: 6.0, roce: 0.25, agarre: 4.4, radio: 2.8, man: 1.6, alfa: 5,   salto: 0,   inclina: 'dos',   base: 1.25, motor: true },
-  moto:     { vmax: 90, acel: 5.5, kv: 0.35, fis: 1.8,  freno: 7.5, roce: 0.3,  agarre: 4.8, radio: 3.0, man: 1.6, alfa: 4.5, salto: 0,   inclina: 'dos',   base: 1.4,  motor: true },
-  auto:     { vmax: 90, acel: 4.5, kv: 0.4,  fis: 1.8,  freno: 7.5, roce: 0.3,  agarre: 5.2, radio: 5.5, man: 2.0, alfa: 3,   salto: 0,   inclina: 'carro', base: 2.6,  motor: true },
-  camion:   { vmax: 70, acel: 2.2, kv: 0.4,  fis: 1.4,  freno: 5.5, roce: 0.35, agarre: 3.2, radio: 9.0, man: 2.0, alfa: 2,   salto: 0,   inclina: 'carro', base: 3.8,  motor: true },
+  /* (15‑dic, el pedido del autor del 14‑dic: «el manejo y la velocidad de todos los vehículos, más rápidos y mejor llevados»,
+     y la R10 del plan: nada se siente lento). Medido con la misma dinámica, de 0 al 90 % de la máxima y 90° de giro al 70 %:
+     la bici, de 30 a 35 km/h, llega en 5,8 s (antes 7,9) y dobla en 1,7 s (antes 2,5); el carro y la moto, de 90 a 110 km/h,
+     llegan a 99 km/h en 6 a 7 s (antes a 81 km/h en 7 a 8 s); el camión, de 70 a 80. El agarre pasa del cómodo de la ciudad
+     (0,35 a 0,5 g) al de quien maneja con ganas (0,65 a 0,8 g) y la aceleración angular sube un 40 a 60 %: responde al
+     instante, sin bandazos (el giro sigue con inercia y sin pasar del agarre). El marcador sigue mostrando los km/h reales.
+     La bici sube una calle de 26 % a unos 13 km/h (antes 7,5): más potencia, como pide un juego que no se siente lento */
+  quad:     { vmax: 26, acel: 3.0, kv: 0.4,  fis: 1.15, freno: 3.4, roce: 0.22, agarre: 6.8, radio: 1.5, man: 1.6, alfa: 10,  salto: 3.0, inclina: 'tabla', base: 0.25 },
+  inline:   { vmax: 32, acel: 3.2, kv: 0.4,  fis: 1.15, freno: 3.6, roce: 0.18, agarre: 7.0, radio: 1.5, man: 1.6, alfa: 10,  salto: 3.0, inclina: 'tabla', base: 0.3 },
+  skate:    { vmax: 26, acel: 3.0, kv: 0.4,  fis: 1.15, freno: 3.0, roce: 0.2,  agarre: 6.6, radio: 1.8, man: 1.6, alfa: 9,   salto: 3.2, inclina: 'tabla', base: 0.45 },
+  long:     { vmax: 30, acel: 2.9, kv: 0.4,  fis: 1.15, freno: 3.0, roce: 0.16, agarre: 6.6, radio: 2.3, man: 1.6, alfa: 8,   salto: 2.8, inclina: 'tabla', base: 0.75 },
+  scooter:  { vmax: 24, acel: 3.0, kv: 0.4,  fis: 1.15, freno: 3.8, roce: 0.22, agarre: 6.8, radio: 1.5, man: 1.6, alfa: 10,  salto: 2.9, inclina: 'dos',   base: 0.7 },
+  uni:      { vmax: 20, acel: 2.6, kv: 0.4,  fis: 1.15, freno: 3.2, roce: 0.25, agarre: 6.2, radio: 1.0, man: 1.4, alfa: 11,  salto: 2.6, inclina: 'dos',   base: 0.3 },
+  bike:     { vmax: 35, acel: 3.2, kv: 0.32, fis: 1.15, freno: 5.5, roce: 0.14, agarre: 7.2, radio: 2.4, man: 1.7, alfa: 9,   salto: 3.0, inclina: 'dos',   base: 1.05 },
+  trike:    { vmax: 26, acel: 2.8, kv: 0.32, fis: 1.15, freno: 5.0, roce: 0.2,  agarre: 5.2, radio: 2.4, man: 1.7, alfa: 7.5, salto: 0,   inclina: 'carro', base: 1.1 },
+  ebike:    { vmax: 38, acel: 3.4, kv: 0.55, fis: 1.15, freno: 5.5, roce: 0.14, agarre: 7.2, radio: 2.4, man: 1.7, alfa: 9,   salto: 2.4, inclina: 'dos',   base: 1.1 },
+  escooter: { vmax: 30, acel: 3.2, kv: 0.55, fis: 1.15, freno: 4.4, roce: 0.18, agarre: 6.8, radio: 1.7, man: 1.6, alfa: 10,  salto: 2.2, inclina: 'dos',   base: 0.9 },
+  euc:      { vmax: 38, acel: 3.2, kv: 0.55, fis: 1.15, freno: 4.2, roce: 0.18, agarre: 6.8, radio: 1.1, man: 1.6, alfa: 10,  salto: 2.2, inclina: 'dos',   base: 0.4 },
+  moped:    { vmax: 60, acel: 4.0, kv: 0.42, fis: 1.25, freno: 7.0, roce: 0.25, agarre: 7.2, radio: 2.6, man: 1.8, alfa: 7.5, salto: 0,   inclina: 'dos',   base: 1.25, motor: true },
+  moto:     { vmax: 110, acel: 7.0, kv: 0.38, fis: 1.6, freno: 8.5, roce: 0.3,  agarre: 8.2, radio: 2.8, man: 1.8, alfa: 7,   salto: 0,   inclina: 'dos',   base: 1.4,  motor: true },
+  auto:     { vmax: 110, acel: 5.8, kv: 0.42, fis: 1.6, freno: 8.0, roce: 0.3,  agarre: 7.8, radio: 5.0, man: 2.3, alfa: 5,   salto: 0,   inclina: 'carro', base: 2.6,  motor: true, rolido: 0.0065 },
+  camion:   { vmax: 80, acel: 2.8, kv: 0.45, fis: 1.3,  freno: 6.2, roce: 0.35, agarre: 4.6, radio: 8.5, man: 2.2, alfa: 3,   salto: 0,   inclina: 'carro', base: 3.8,  motor: true },
   /* los de las carreras (N4 del pedido del 13‑dic), solo en los circuitos cerrados: la máxima es la física (fis 1), así el
      rebufo y el nitro la suben como pide el aire (motor-v6/src/fisica/manejo-carrera.js). El agarre es el del límite, no el
      cómodo de la ciudad. Del orden de los reales: un deportivo de calle llega a 100 km/h en unos 4,5 s y se agarra a 0,9 g; un

@@ -691,7 +691,11 @@ export class MundoOrbe {
   }
   }
   /* altura del terreno (relieve del sector, interpolado) */
-  altura(x, zs) { const s = this.datos.get(this.idSector(x, zs)); return s ? this._alturaEn(s, x, zs) : 0; }
+  /* (14‑dic) fuera de los sectores, el suelo de las teselas de lo lejano (sueloFuera, lo pone principal.js en el valle) */
+  altura(x, zs) {
+    const id = this.idSector(x, zs), s = this.datos.get(id); if (s) return this._alturaEn(s, x, zs);
+    const f = !id && this.sueloFuera ? this.sueloFuera(x, zs) : null; return f ?? 0;
+  }
   /* la altura del relieve de un sector dado (fuera de él, la de su borde más cercano) */
   _alturaEn(s, x, zs) {
     const r = s.relieve, paso = (s.tamano_m || this.idx?.tamano || 500) / Math.max(1, r.nx - 1), u = (x - s.origen[0]) / paso, v = (zs - s.origen[1]) / paso;
@@ -784,6 +788,7 @@ export class MundoOrbe {
      caía al vacío). Sin objetos de más: una sonda son cinco llamadas por paso */
   sueloSeguridad(x, zs, y = Infinity) {
     const id = this.idSector(x, zs); if (id && !this.datos.has(id)) return null;
+    if (!id && this.sueloFuera && this.sueloFuera(x, zs) == null) return null;   /* fuera de los sectores, sin su tesela todavía: pared */
     const s = this.superficie(x, zs, y, false, false); let via = s.puente;
     const lv = via ? null : this.rejVia.get(Math.floor(x / 40) * 100000 + Math.floor(zs / 40));
     if (lv) for (let k = 0; k < lv.length && !via; k++) {
@@ -825,7 +830,9 @@ export class MundoOrbe {
     return false;
   }
   agua(x, zs) {
-    if (!this.enIsla(x, zs)) return true;
+    /* (15‑dic) fuera de los sectores, donde ya está la tesela del relieve (sueloFuera, en el valle), hay tierra: el monte se camina
+       (el autor, 14‑dic: «todo el mapa jugable»). Antes todo eso era mar y el jugador se quedaba quieto como en la orilla */
+    if (!this.enIsla(x, zs)) return !(this.sueloFuera && this.sueloFuera(x, zs) != null);
     if (this.indice?.tipo === 'embalse') return this.altura(x, zs) < -0.15;
     const s = this.datos.get(this.idSector(x, zs)); if (!s) return false;
     for (const w of s.agua) {

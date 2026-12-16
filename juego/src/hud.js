@@ -47,8 +47,8 @@ export class Hud {
     const k = e.paginas + '|' + (e.estrellas || 0) + '|' + e.hojas + '|' + e.creditos; if (k === this._billetera) return; this._billetera = k;
     $('m-paginas').textContent = fmt(e.paginas); $('m-estrellas').textContent = fmt(e.estrellas || 0); $('m-hojas').textContent = fmt(e.hojas); $('m-creditos').textContent = fmt(e.creditos);
   }
-  lugar(barrio, rumboRad) {
-    const n = barrio ? barrio.nombre : 'Orbe';
+  lugar(barrio, rumboRad, fuera = 'Orbe') {
+    const n = barrio ? barrio.nombre : fuera;
     if (n !== this._barrio) { this._barrio = n; $('barrio').textContent = n; }
     const k = Math.round((((rumboRad % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI / 4)) % 8;
     if (k !== this._rumbo) { this._rumbo = k; $('rumbo').textContent = RUMBOS[k]; }

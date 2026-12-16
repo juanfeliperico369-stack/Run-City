@@ -1,4 +1,4 @@
-Run City 0.46.1 (A todas partes)
-Run-City=6e62acc
+Run City 0.47.0 (Más rápido y Directo)
+Run-City=474bbf9
 motorcity=81c0241
-armado=623d4e59a9b1887ec580
+armado=326009fb267fdbd088d0
