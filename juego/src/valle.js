@@ -1,6 +1,6 @@
 /* Run City · F3 · lo propio del valle en el juego (el mundo de la llegada, mundo/valle/ciudad, de mundo/tuberia/valle/craquear.py):
    - Las Bicis (F3‑B3): rodar en bicicleta por el valle da Hojas, una cada 100 m (la moneda de Las Bicis y de EnCicla, § 14 del
-     plan). La primera la celebra Gómez, el de Las Bicis (guion de Gemini, valle_ext_03);
+     plan). La primera la celebra Gómez, el de Las Bicis (guion, valle_ext_03);
    - El Transporte Público (F3‑B3): junto a una estación del Metro o del tranvía, el botón del contexto lleva a la siguiente de su
      línea (un viaje en el sistema, no un teletransporte de prueba: es el juego) y da un Crédito, la bonificación por viajar
      bien (§ 14). El primero lo celebra Rosalba (valle_ext_04);
@@ -51,7 +51,7 @@ export class Valle {
     this.lineas = indice.lineas || {};
     this.escenas = indice.escenas || [];
     this.lineasGuion = new Map(guion.map(l => [l.escena, l]));
-    this.metros = 0; this.ultima = null;   // lo rodado en bici desde la última Hoja, medido por lo que de verdad se movió (§ 2c, de Eón)
+    this.metros = 0; this.ultima = null;   // lo rodado en bici desde la última Hoja, medido por lo que de verdad se movió (§ 2c)
     if (!Array.isArray(guardado.valleVistos)) guardado.valleVistos = [];
     if (!Array.isArray(guardado.seguridad)) guardado.seguridad = [];
     for (const A of (this.actos.length ? this.actos : [{ id: 'acto1', version: 0 }])) this._asegurarActo(A);

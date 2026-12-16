@@ -1,4 +1,4 @@
-/* Run City · el cuerpo con huesos de la gente del valle (B5 del pedido del autor del 12‑dic, Claude B; § 3.4 y § 3.5 del relevo
+/* Run City · el cuerpo con huesos de la gente del valle (B5 del pedido del autor del 12‑dic; § 3.4 y § 3.5 del relevo
    del sábado). Es la opción A del relevo, la propia: el esqueleto se arma en código, sin archivos de terceros.
    - Once huesos con los nombres de Mixamo (HUESOS), cada pieza pegada a uno, con su pivote y su padre. El sombreador los recorre
      de la punta a la raíz (el antebrazo, el brazo, el torso y la cadera), así que el codo y la rodilla se doblan de verdad.

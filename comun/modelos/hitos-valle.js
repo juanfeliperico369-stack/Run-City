@@ -1,9 +1,9 @@
-/* Run City · los modelos «hero» del valle (F3 § 2c: los hizo Eón, #57; el Claude central los trajo el 2‑dic). En metros, sin marcas
+/* Run City · los modelos «hero» del valle (F3 § 2c: #57; llegaron el 2‑dic). En metros, sin marcas
  * gráficas, con dos niveles de detalle (lod 0 y 1), anclados a una sola huella real:
  * - estadio_atanasio: el Estadio Atanasio Girardot, la variante histórica anterior a la modernización de 2026, sin interior;
  * - inteligente_rio: el Edificio Inteligente del Río (nombre del juego), anclado a su huella real de 100 × 134 m en V54_101;
  * - torre_aguja_175: una versión alterna de la Torre de la Aguja (nombre del juego) con su altura oficial de 175 m y sus dos remates
- *   asimétricos. Sin usar todavía: el modelo que va es el de Gemini (#49, hitos.js); se elige uno viéndolos juntos.
+ *   asimétricos. Sin usar todavía: el modelo que va es el del #49 (hitos.js); se elige uno viéndolos juntos.
  * Las proporciones son estilizadas, no un levantamiento de fachada. */
 import {Malla} from './malla.js';
 const C={marfil:'#e6e2d8',piedra:'#b9b5aa',cristal:'#253e49',oscuro:'#39464c',luz:'#ffe4a5',verde:'#377a40',plata:'#cdd3d8',azul:'#274d59'};
@@ -68,7 +68,7 @@ export function atanasio(ancho=197,fondo=213,{lod=0}={}){
  }
  return m;
 }
-/* Un estadio abierto de municipio o de barrio (Claude A, 6‑dic, la fidelidad del § 5 de docs/RONDA-6DIC-NOCHE.md): la cancha con sus
+/* Un estadio abierto de municipio o de barrio (6‑dic, la fidelidad del § 5 de docs/RONDA-6DIC-NOCHE.md): la cancha con sus
    líneas y sus arcos, la pista atlética, la tribuna principal con su cubierta, la de enfrente más baja y sin cubierta, el
    cerramiento y las cuatro torres de luz. A escala real: el ancho y el fondo salen del polígono del estadio en los datos abiertos (el
    rectángulo que lo encierra, en herramientas/hitos-valle.mjs), con la cancha reglamentaria de 105 × 68 m si cabe. Sin nombres ni

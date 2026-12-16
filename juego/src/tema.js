@@ -1,10 +1,10 @@
-/* Run City · los tokens de interfaz del diseño G‑5 de Antigravity (comun/ui/temas.json) como variables CSS.
+/* Run City · los tokens de interfaz del diseño G‑5 (comun/ui/temas.json) como variables CSS.
    estilos.css trae los mismos valores como respaldo: si el archivo no carga, la interfaz se ve igual.
    Solo se aceptan colores #rrggbb y números en su rango: un token mal escrito no rompe la pantalla. */
 const HEX = /^#[0-9a-f]{6}$/i;
 const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16 & 255}, ${n >> 8 & 255}, ${n & 255}, ${a})`; };
 
-/* ── El contraste (A‑3 de la F7, Claude B, 6‑dic‑2026), con la fórmula de WCAG 2.x ──
+/* ── El contraste (A‑3 de la F7, 6‑dic‑2026), con la fórmula de WCAG 2.x ──
    La interfaz pinta letra clara sobre los colores de la marca (los botones) y letra de color sobre el papel (la distancia de
    la misión, los enlaces). Un color de marca que no alcanza 4,5 : 1 se oscurece hacia el negro sin cambiar su tono; uno claro,
    como el amarillo de El Metro, conserva su color y lleva la letra en tinta. Así cualquier paleta queda legible. */

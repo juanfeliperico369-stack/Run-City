@@ -1,6 +1,6 @@
 /* Run City · comun/arte/flora-y-arquitectura.js — árboles de 6 especies, yerbas/flores/juncos 3D, casas colombianas,
    edificios por bandas con vitrinas/ventanas nocturnas y lugares cívicos (quiosco, farol, banca, ducha y sombrilla).
-   Diseñado para ayudar a Eón, Claude A (A-P11 / A-P16) y Claude B: 0 texturas pesadas externas, 0 caras invertidas,
+   Diseñado para A-P11 / A-P16: 0 texturas pesadas externas, 0 caras invertidas,
    0 ventanas en planta baja y materiales emisivos listos para filtros-ambiente.js. */
 import * as THREE from '../three.js';
 

@@ -68,7 +68,7 @@ export function htmlPanelPuestoControl(estadoEntrada = {}) {
   const ocupadas = new Set(trenes.map(t => t.estacion));
   const retenidos = (Array.isArray(e.agujas) ? e.agujas : []).filter(a => a.senal === 'rojo').length;
 
-  /* 7‑dic (Claude B, aditivo): e.avisos[linea] marca la pestaña de otra línea que pide atención (un tren listo, uno detenido, uno
+  /* 7‑dic (aditivo): e.avisos[linea] marca la pestaña de otra línea que pide atención (un tren listo, uno detenido, uno
      que va para el patio): una marca fija, sin parpadeo (A‑6), y dicha en voz alta */
   const tabsHtml = LINEAS_CONTROL.map(l => {
     const sel = l.id === lineaObj.id, aviso = !sel && !!(e.avisos && e.avisos[l.id]);

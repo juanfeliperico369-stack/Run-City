@@ -1,4 +1,4 @@
-/* Run City · el panel de los rompecabezas de los juegos originales (7‑dic, Claude B): el Circuito LED, el Tótem Óptico, el
+/* Run City · el panel de los rompecabezas de los juegos originales (7‑dic): el Circuito LED, el Tótem Óptico, el
    Laberinto de Moravia, el Semaforero, el Despacho y el Maquinista Línea A de EnCicla; los Semáforos del Metroplús, el Reparto
    de alimentadores y «Arma el cable» de El Metro; y el Turno Roguelite.
    El contrato de los paneles de comun/ui: montarRompecabezas(contenedor, { estadoInicial, alAccion }) → { actualizar, destruir }.

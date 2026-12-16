@@ -1,15 +1,15 @@
-/* Run City · los oficios en panel (7‑dic, Claude B, pedido del autor «todos los juegos completos y profesionales»).
+/* Run City · los oficios en panel (7‑dic, pedido del autor «todos los juegos completos y profesionales»).
    El anfitrión que pone un panel 2D de comun/ui/ encima del valle:
    - la Sala de Control de EnCicla: el «Monitoreo» del original, con el panel de comun/ui/monitoreo-encicla.js y la simulación
      de modos/sala-control.js;
    - el Puesto de Control de El Metro: el «Despacho» y «Un día de operación» del original, con el panel de
      comun/ui/puesto-control-metro.js y la simulación de modos/puesto-control.js;
    - los oficios de turno corto de EnCicla (OficioEncicla, con su ficha en OFICIOS_PANEL): el Mecánico (el taller), la Bodega
-     (clasificar repuestos) y el Anfitrión (atender la estación), con los paneles de Antigravity de comun/ui/ y la lógica de
+     (clasificar repuestos) y el Anfitrión (atender la estación), con los paneles de comun/ui/ y la lógica de
      modos/taller-mecanico.js, modos/bodega.js y modos/anfitrion.js.
    - El panel cubre la pantalla (z 5, antes de #panel: el resultado y la pausa quedan encima). El mundo queda quieto debajo.
    - El turno corre con el reloj real del juego: la pausa del juego lo detiene, y el panel tiene su propia pausa.
-   - El panel de Gemini se vuelve a pintar entero (innerHTML). Por eso aquí se pinta 4 veces por segundo y nunca con el dedo
+   - El panel se vuelve a pintar entero (innerHTML). Por eso aquí se pinta 4 veces por segundo y nunca con el dedo
      abajo (si no, el botón que se toca desaparece antes del clic), y se conservan el desplazamiento de cada lista y el foco.
    - Salir a mitad pide confirmar (✕ dos veces) y no cuenta para el récord.
    - Los rompecabezas de los juegos originales (ROMPECABEZAS, 7‑dic): los de EnCicla en «Arcade» y los de El Metro en su propio

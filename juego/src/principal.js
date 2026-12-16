@@ -258,7 +258,7 @@ async function iniciar() {
   const semaforos = new LucesSemaforo(escena, mundo);   /* las luces de las esquinas, con la fase de los carros y su forma (A‑4 de la F7) */
   const terreno = { getHeight: (x, z) => mundo.superficie(x, -z, 999, true, false).h, getNormal: (x, z) => { const e = 1.5, hx = terreno.getHeight(x + e, z) - terreno.getHeight(x - e, z), hz = terreno.getHeight(x, z + e) - terreno.getHeight(x, z - e); return new THREE.Vector3(-hx, 2 * e, -hz).normalize(); } };
   const colisiones = [];
-  /* la cámara única del § 5 del motor (Claude A) si la copia la trae; si no, la anterior del motor o la provisional */
+  /* la cámara única del § 5 del motor si la copia la trae; si no, la anterior del motor o la provisional */
   const s5 = motor.CamaraSeccion5;
   const camara = s5 ? new CamaraSeccion5({ ...s5, camara3, terreno: (x, z) => mundo.superficie(x, z, 999, true, false).h, aspecto: innerWidth / innerHeight })
     : motor.Camara ? new motor.Camara(camara3, { terreno, colisiones }) : new CamaraProvisional(camara3, { terreno, colisiones });
@@ -311,7 +311,7 @@ async function iniciar() {
     } catch (e) { console.warn('Mentor ' + m.id + ':', e.message); return null; }
   }).filter(Boolean) : [];
   const ponerMentores = () => { for (const m of mentoresValle) if (!m.listo && mundo.datos.has(mundo.idSector(m.posicion[0], m.posicion[1]))) { m.p.raiz.position.set(m.posicion[0], mundo.altura(m.posicion[0], m.posicion[1]), -m.posicion[1]); m.p.raiz.visible = true; m.listo = true; } };
-  /* los íconos de las monedas de Gemini (G‑F3‑2), los mismos en Orbe y en el valle */
+  /* los íconos de las monedas (G‑F3‑2), los mismos en Orbe y en el valle */
   for (const [k, svg] of Object.entries(ICONOS_MONEDA)) { const i = document.querySelector('.moneda.' + k + ' > i'); if (i) i.innerHTML = svg; }
   /* las 3 monedas regionales (§ 14): Páginas, Hojas y Créditos en el valle y Guatapé; las estrellas son el prestigio de Orbe */
   if (enValle || enGuatape) { document.body.classList.add('en-valle'); for (const m of document.querySelectorAll('.moneda.hojas, .moneda.creditos')) m.hidden = false; document.querySelector('.moneda.estrellas').hidden = true; }
@@ -510,7 +510,7 @@ async function iniciar() {
   const sala = arcade ? new SalaEncicla({ hud, sonido, guardado, alGuardar: () => G.guardar(guardado), piezas: piezasValle?.piezas || [], cargarJson: json }) : null;
   /* El Metro · el Puesto de Control (7‑dic, el «Despacho» y «Un día de operación» del original): el turno de la mañana en un panel */
   const puesto = maquinista ? new PuestoMetro({ hud, sonido, guardado, alGuardar: () => G.guardar(guardado) }) : null;
-  /* EnCicla · los oficios de turno corto (7‑dic): el Mecánico, la Bodega y el Anfitrión, en los paneles de Antigravity; y los
+  /* EnCicla · los oficios de turno corto (7‑dic): el Mecánico, la Bodega y el Anfitrión, en los paneles; y los
      rompecabezas del EnCicla original (el Circuito LED, el Tótem Óptico, Moravia, el Semaforero, el Despacho, la Línea A y el
      Roguelite). El Metro · los retos de su «Arcade» original: los Semáforos del Metroplús, el Reparto y Arma el cable. Los
      rompecabezas son de modos/rompecabezas.js; los de El Metro pagan en créditos y no tienen la novedad del día de EnCicla */
@@ -669,7 +669,7 @@ async function iniciar() {
   const puertaCerca = () => (carrera.activa || jugador.avioneta || jugador.parapente) ? null : puertas.find(pu => Math.hypot(jugador.e.x - pu.en[0], jugador.e.z - pu.en[1]) < pu.radio) || null;
   let puerta = null;
   const enPuerta = () => !!(puerta = puertaCerca());
-  /* el viaje a otro mundo, sin dejar la partida a medias (§ 2c, de Eón, #53): antes de salir se comprueba que el destino esté (con GET,
+  /* el viaje a otro mundo, sin dejar la partida a medias (§ 2c, #53): antes de salir se comprueba que el destino esté (con GET,
      que el trabajador de servicio sirve sin conexión) y se guarda el viaje pendiente con el mundo de origen; al llegar se confirma
      (resolverVuelo, más abajo) y, si el destino no carga, la pantalla del fallo ofrece «Regresar al origen» */
   const mundoDe = id => (id === 'orbe' ? islaId : id), baseDe = id => (mundoDe(id) === 'orbe' ? '../mundo/orbe/ciudad/' : MUNDOS[mundoDe(id)]?.base);
@@ -695,7 +695,7 @@ async function iniciar() {
   };
   /* la taquilla del bus del aeropuerto (ruta 2a): las otras paradas y el vuelo a Orbe. El viaje en bus es del juego, como el del Metro:
      se carga el lugar de llegada y el repartidor queda en la calle, en la parada */
-  /* el salto del repartidor a otro punto del mundo (el bus y el Metro, § 2c, de Eón): se carga el lugar de llegada y se comprueba que
+  /* el salto del repartidor a otro punto del mundo (el bus y el Metro, § 2c): se carga el lugar de llegada y se comprueba que
      haya sector y suelo antes de moverlo; si algo falla, se queda donde estaba y el juego no se queda en pausa */
   const saltar = async (x, z) => {
     const id = mundo.idSector(x, z); if (!id) return false;
@@ -951,7 +951,7 @@ async function iniciar() {
       titulo = r.motivo === 'completo' ? '🔧 Apoyo · zona ' + r.zona : '⏱ Se acabó el tiempo · ' + r.zona;
       html = `<p class="d">Abriste <b>${r.abiertasTurno} de ${r.objetivos}</b> · +${r.hojas} ❦${r.bono ? ' (con ' + r.bono + ' de tiempo sobrante)' : ''}</p><p class="d">Zona ${r.zona}: ${r.abiertas} de ${r.total} estaciones abiertas${r.completa ? ' · ✓ ¡zona completa!' : ''}</p>`;
     }
-    /* 7‑dic: lo que dice Gómez al cierre (las líneas de Gemini), arriba de la cifra */
+    /* 7‑dic: lo que dice Gómez al cierre (las líneas del guion), arriba de la cifra */
     if (r.dicho) html = `<p class="d dicho"><b>${escHtml(r.dicho.personaje)}:</b> «${escHtml(r.dicho.texto)}»</p>` + html;
     pausar(true);
     const cuerpo = hud.abrirPanel(titulo, html + `<div class="ar-botones"><button class="b48 primario" data-otra>↻ Otra vez</button>${siguiente ? '<button class="b48" data-sig>Siguiente tramo ›</button>' : ''}<button class="b48" data-seguir>Seguir rodando</button></div>`, () => pausar(false));
@@ -1422,7 +1422,7 @@ async function iniciar() {
 
 function mostrarFallo(texto){const c=$('carga'),t=$('carga-texto'),b=$('carga-reintentar');if(c)c.hidden=false;if(t)t.textContent=texto;if(b){b.hidden=false;b.onclick=()=>location.reload();}}
 iniciar().catch(e=>{console.error(e);mostrarFallo('No se pudo cargar Run City: '+e.message);
-  /* § 2c (de Eón, #53): si el viaje a otro mundo quedó pendiente, se puede volver al origen con la partida intacta */
+  /* § 2c (#53): si el viaje a otro mundo quedó pendiente, se puede volver al origen con la partida intacta */
   let v=null;try{v=pendiente(G.cargar());}catch(err){v=null;}
   const t=document.querySelector('#carga .tarjeta');
   if(v&&t&&!document.getElementById('vuelo-regresar')){const b=document.createElement('button');b.id='vuelo-regresar';b.className='b48';b.textContent='Regresar al origen';b.onclick=()=>{const q=new URLSearchParams(location.search);q.set('mundo',v.origen);location.search=q.toString();};t.append(b);}

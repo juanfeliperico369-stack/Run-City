@@ -12,7 +12,7 @@ const C={noche:'#0b1a30',mar:['#164a78','#0f355c'],tierra:'#2f5a34',orilla:'#cfc
  local:['#141c28','#2b3240'],aeropuerto:['#1c2430','#9aa2ac'],avenida:['#0f1824','#e6e2d6'],carretera:['#2c2208','#f0d27a'],puente:['#2a3442','#ffffff'],
  ruta:['#0a2342','#ff2fb3'],tinta:'#ffffff',halo:'#0a2342',linea:'#0a2342',ciclo:['#f4f6f0','#2e9d55']};
 const mismoMundo=(a,b)=>a===b;
-/* ── A3 del pedido del autor del 12‑dic (Claude A): el mapa nuevo de Run City (EnCicla 3D y El Metro 3D conservan su GPS) ──
+/* ── A3 del pedido del autor del 12‑dic: el mapa nuevo de Run City (EnCicla 3D y El Metro 3D conservan su GPS) ──
    - las ciclorrutas verdes con su borde blanco, como se ven en el mundo (CICLORRUTA de mundo.js), en el mapa grande y en el radar;
    - el radar con los verdes, el agua y los lugares de cerca, y nítido: su lienzo del tamaño que tiene en la pantalla por los
      píxeles del celular (antes, 150 × 150 estirado a unos 124 puntos: con 2,6 píxeles por punto se veía borroso);
@@ -64,7 +64,7 @@ export function iconosLugares(ctx,lugares,proyectar,r,hasta,ancho,alto,rotulos=f
    ctx.restore();}}
  return n;
 }
-/* ── A‑4 de la F7 (Claude B, 6‑dic‑2026): el mapa y el radar también por la forma, no solo por el color ──
+/* ── A‑4 de la F7 (6‑dic‑2026): el mapa y el radar también por la forma, no solo por el color ──
    - la ruta lleva flechas a lo largo: dicen hacia dónde ir y la separan de las avenidas, que también son amarillas;
    - el destino es un alfiler en el mapa y en el radar (antes, en el radar, un punto amarillo con el centro rojo);
    - cada línea del Transporte Público lleva su letra en el mapa (A, B, T, H, J, K, M y P), además de su color.

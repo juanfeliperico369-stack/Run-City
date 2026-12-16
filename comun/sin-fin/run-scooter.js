@@ -865,7 +865,7 @@ function pickup(g, it) {
   }
 }
 
-/* ===== IA · el mismo bot juega en la portada y en las pruebas ===== */
+/* ===== El bot · el mismo bot juega en la portada y en las pruebas ===== */
 function aiLane(g, l, h) {
   const P = g.p; let best = null;
   for (const o of g.obs) {

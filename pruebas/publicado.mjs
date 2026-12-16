@@ -18,6 +18,18 @@ import { fileURLToPath } from 'node:url';
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const carpeta = path.resolve(process.argv[2] || path.join(RAIZ, 'build', 'publicar'));
 assert.ok(fs.existsSync(path.join(carpeta, 'juego', 'index.html')), 'no hay paquete en ' + carpeta);
+/* (16‑dic) lo publicado va limpio: sin comentarios (limpiar-codigo.mjs deja cada archivo en su punto fijo) y sin nombres de
+   herramientas en ningún texto, dato ni código que reciba el jugador */
+{
+  const { limpiarJs, limpiarCss } = await import('../herramientas/limpiar-codigo.mjs');
+  const todos = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? todos(path.join(d, e.name)) : [path.join(d, e.name)]);
+  const textos = todos(carpeta).filter(f => /\.(m?js|css|html|svg|json|webmanifest|txt)$/.test(f) && !f.includes(path.sep + 'mundo' + path.sep));
+  const nombres = /Claude|Gemini|Antigravity|Codex|ChatGPT|OpenAI|Anthropic|\bEón\b|\bGPT-?\d/;
+  const conNombres = textos.filter(f => nombres.test(fs.readFileSync(f, 'utf8'))).map(f => path.relative(carpeta, f));
+  assert.deepEqual(conNombres, [], 'lo publicado no nombra herramientas: ' + conNombres.join(', '));
+  const conComentarios = textos.filter(f => !f.endsWith('.min.js') && ((/\.m?js$/.test(f) && limpiarJs(fs.readFileSync(f, 'utf8')) !== fs.readFileSync(f, 'utf8')) || (f.endsWith('.css') && limpiarCss(fs.readFileSync(f, 'utf8')) !== fs.readFileSync(f, 'utf8')))).map(f => path.relative(carpeta, f));
+  assert.deepEqual(conComentarios, [], 'lo publicado va sin comentarios: ' + conComentarios.slice(0, 8).join(', '));
+}
 const { servir } = await import(path.join(RAIZ, 'juego', 'herramientas', 'servidor.mjs'));
 const { chromium } = createRequire(import.meta.url)('playwright');
 const VERSION = JSON.parse(fs.readFileSync(path.join(RAIZ, 'VERSION.json'), 'utf8')).version;

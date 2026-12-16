@@ -1,4 +1,4 @@
-/* Run City · la interfaz (G‑5 de Antigravity, comun/ui: botones de 44 px o más, el centro libre, contraste AA y un solo aviso a la vez) */
+/* Run City · la interfaz (G‑5, comun/ui: botones de 44 px o más, el centro libre, contraste AA y un solo aviso a la vez) */
 :root {
   /* la identidad del 14‑dic (el valle en flor): el verde del cerro, el ladrillo, el guayacán, el rosado de la tarde y la niebla */
   --panel: rgba(18, 32, 27, .84); --borde: #3d5a4e; --texto: #faf8f5; --texto2: #d3ddd5; --foco: #f4c430;
@@ -147,7 +147,7 @@ body.en-valle .moneda.hojas i, body.en-valle .moneda.creditos i { opacity: 1; }
 .tarjeta.ancha h2 { font-weight: 900; letter-spacing: -.01em; }
 /* el encabezado del panel (el título y el ✕) queda fijo arriba al bajar por un panel largo, como el Garaje con sus 17
    vehículos, el prestigio, la seguridad, la flota y los compañeros. Antes el ✕ se iba con el contenido y había que volver
-   a subir para cerrar (revisión de la interfaz de Claude B, 5‑dic; la cuida juego/pruebas/interfaz-nueva.mjs) */
+   a subir para cerrar (revisión de la interfaz del 5‑dic; la cuida juego/pruebas/interfaz-nueva.mjs) */
 .tarjeta.ancha > .cabeza { position: sticky; top: -18px; z-index: 2; background: var(--panel); margin: -18px -18px 10px; padding: 18px 18px 10px; border-bottom: 2px solid var(--borde); }
 .tarjeta.ancha button, #portada .hoja button { border: 2px solid var(--tinta); box-shadow: 0 4px 0 var(--tinta); border-radius: 10px; font-weight: 800; }
 .tarjeta.ancha button:active, #portada .hoja button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--tinta); }
@@ -345,7 +345,7 @@ body.ed-metro #portada .tarjeta.hoja { background: #F2F5F8; color: #121C24; }
 .ed-ok { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; font-weight: 800; color: #145c34; background: #dcf5e6; border: 1.5px solid #145c34; border-radius: 8px; padding: 0 10px; }
 .ed-prog { color: var(--primario) !important; font-weight: 800 !important; }
 
-/* ── A‑3 de la F7 (Claude B, 6‑dic‑2026): el contraste del HUD translúcido, de día, de noche y con llovizna ──
+/* ── A‑3 de la F7 (6‑dic‑2026): el contraste del HUD translúcido, de día, de noche y con llovizna ──
    Los fondos del juego siguen translúcidos (el autor, 1‑dic: «no perder periferia»), pero cada letra lleva un halo sólido de su
    contrario: tinta alrededor de la letra clara y papel alrededor de la letra oscura. Con un halo ancho, la letra se lee contra
    su halo y no contra lo que pase detrás (WCAG 1.4.3: un borde ancho alrededor de la letra cuenta como su fondo). Los íconos
@@ -430,7 +430,7 @@ body.maquinista #mision, body.maquinista #b-gps, body.maquinista #b-auto, body.m
 #panel .rep-b.espera { opacity: .8; }
 #panel .rep-b[aria-disabled="true"] { cursor: default; }
 #panel .rep-prog { text-align: center; letter-spacing: 6px; font-size: 18px; margin: 4px 0 0; color: var(--primario); }
-/* 7‑dic (Claude B): arriba nada se tapa. Con una ruta en el GPS, su letrero va a la izquierda del radar y la tarjeta de la misión
+/* 7‑dic: arriba nada se tapa. Con una ruta en el GPS, su letrero va a la izquierda del radar y la tarjeta de la misión
    crece hacia abajo; el aviso va al centro. Hud.vigilarLetrero (hud.js) mide la pantalla: baja el letrero lo justo si la tarjeta
    lo alcanza (--letrero-baja) y pone el aviso debajo de lo que tenga encima en su columna (--aviso-arriba), nunca más arriba de
    su sitio de siempre. Sin la medida, con ruta el aviso va debajo del radar (84 + 124 px) */
@@ -440,7 +440,7 @@ body.maquinista #mision, body.maquinista #b-gps, body.maquinista #b-auto, body.m
   #hud:has(#gps-mini.con-ruta) #aviso { top: max(calc(var(--seguro-arriba) + 216px), var(--aviso-arriba, 0px)); }
 }
 @media (orientation: landscape) and (max-height: 500px) { #hud #aviso { top: max(calc(var(--seguro-arriba) + 36px), var(--aviso-arriba, 0px)); } }
-/* ---------- B2 (12‑dic, Claude B) · el sin fin de Run Scooter (carrera.js) ----------
+/* ---------- B2 (12‑dic) · el sin fin de Run Scooter (carrera.js) ----------
    Como en el original: el marcador arriba a la izquierda, en el sitio de la billetera (que en la carrera se esconde); debajo, en la
    columna de la izquierda, los letreros (la esquina que viene y a dónde sale cada carril, la luz, los avisos, el rival y el estilo),
    sin llegar al radar; el globo al centro y los dos ✉ a los lados, a media altura. En la carrera el aviso baja para no caer sobre

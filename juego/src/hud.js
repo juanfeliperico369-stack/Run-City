@@ -1,4 +1,4 @@
-/* Run City · la interfaz del juego (DOM encima del lienzo), con el diseño G‑5 de Antigravity:
+/* Run City · la interfaz del juego (DOM encima del lienzo), con el diseño G‑5:
    la billetera de las 3 monedas arriba a la izquierda, la pausa y la cámara arriba a la derecha, el barrio y el rumbo arriba
    al centro, un solo aviso a la vez (cola, 2,2 s), el botón del contexto («➜ Seguir la ciclorruta»), los diálogos abajo sin
    tapar el centro, y los paneles: garaje, historia, ajustes, pausa y la página encontrada. */
@@ -75,7 +75,7 @@ export class Hud {
     if (ya) { this.cola = [texto, ...this.cola.filter(t => t !== texto)].slice(0, 6); this.avisoHasta = 0; return; }
     if (this.cola[this.cola.length - 1] !== texto && this.cola.length < 6) this.cola.push(texto);
   }
-  /* 7‑dic (Claude B): arriba, en el celular parado, nada se tapa. La tarjeta de la misión crece hacia abajo con los nombres
+  /* 7‑dic: arriba, en el celular parado, nada se tapa. La tarjeta de la misión crece hacia abajo con los nombres
      largos («Lleva 2 a Museo de Antioquia» ocupa dos líneas); el letrero del GPS va a la izquierda del radar, a la altura de su
      borde de abajo; el aviso va al centro, más abajo, y el botón del mapa debajo del radar. Se cruzaban. Ahora, medido en la
      pantalla de verdad:

@@ -1,7 +1,7 @@
 /* Run City · comun/arte/npcs-ciudad.js — NPCs urbanos 3D y su Inteligencia Artificial comportamental + Repartidor Rival.
    Dale vida a toda la ciudad: peatones que caminan por andenes, respetan semáforos, miran vitrinas, se sientan en bancas,
    saludan al repartidor, se apartan con suavidad si pasas rápido (todo público: 0 atropellos) y sacan paraguas de colores
-   para refugiarse bajo toldos cuando empieza la llovizna; además de la IA adaptativa de «El Relámpago de la Tinta». */
+   para refugiarse bajo toldos cuando empieza la llovizna; además de la conducta adaptativa de «El Relámpago de la Tinta». */
 import * as THREE from '../three.js';
 
 const PIELES = ['#F0C9A8', '#E0B089', '#C98E62', '#A8754E', '#8A5A3A', '#5A3A24'];
@@ -285,7 +285,7 @@ export class MultitudUrbana {
   }
 }
 
-/** IA adaptativa del Repartidor Rival («El Relámpago de la Tinta», B-P7): sigue una ruta en patineta y ajusta su ritmo al del jugador. */
+/** Conducta adaptativa del Repartidor Rival («El Relámpago de la Tinta», B-P7): sigue una ruta en patineta y ajusta su ritmo al del jugador. */
 export class RivalEditorial {
   constructor({ ruta = [[0, 0], [10, 0]], velocidadBase = 9.5, alturaSuelo = () => 0 } = {}) {
     this.ruta = ruta;

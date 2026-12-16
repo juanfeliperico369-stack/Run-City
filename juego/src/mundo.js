@@ -1059,7 +1059,7 @@ export class MundoOrbe {
   /* empuja un círculo fuera de los edificios (deslizando contra la pared); devuelve la posición corregida.
      (12‑dic) Se repite hasta que ya no mueve, 4 pasadas a lo sumo. Cada pasa empuja una vez por cosa, y entre dos cosas juntas (dos
      fachadas en ángulo, una fachada y la reja de un cerramiento) la segunda podía devolverlo dentro de la primera: una sola pasada lo
-     dejaba en la cuña, y en una calle angosta eso era quedar atrapado (D‑12). Lo encontró Claude B en EnCicla 3D (fisica3d.js) */
+     dejaba en la cuña, y en una calle angosta eso era quedar atrapado (D‑12). Se encontró en EnCicla 3D (fisica3d.js) */
   resolver(x, zs, r, y = 0) {
     if (this.interior && this.interior.cerca(x, zs)) return this.interior.encerrar(x, zs, r);   // (8‑dic) adentro, solo cuentan sus paredes y sus muebles
     let q = this._resolverUna(x, zs, r, y);

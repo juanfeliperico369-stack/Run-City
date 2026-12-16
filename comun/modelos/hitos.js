@@ -571,11 +571,11 @@ export const HITOS = {
     m.caja(0, 3.8, -fondo * 0.29, ancho * 0.52, 4.4, 0.25, '#ffe6a8', 0.65);
     return m;
   },
-  /* los modelos «hero» de Eón (#57, hitos-valle.js), anclados a su huella real con hitos-valle.mjs: el Edificio Inteligente del Río.
-     (7‑dic) El Estadio Atanasio Girardot de Eón (la variante histórica, `atanasio` de hitos-valle.js) estaba aquí también, pero en un
+  /* los modelos «hero» (#57, hitos-valle.js), anclados a su huella real con hitos-valle.mjs: el Edificio Inteligente del Río.
+     (7‑dic) El Estadio Atanasio Girardot (la variante histórica, `atanasio` de hitos-valle.js) estaba aquí también, pero en un
      objeto la última clave manda: siempre se dibujó el del acto 2 (`estadio_atanasio`, más abajo). Se quita la línea que no se usaba */
   inteligente_rio: (ancho, fondo) => inteligenteRio(ancho, fondo),
-  /* 6‑dic (Claude A): el estadio abierto de municipio o de barrio, a escala real, para la fidelidad del valle (herramientas/hitos-valle.mjs) */
+  /* 6‑dic: el estadio abierto de municipio o de barrio, a escala real, para la fidelidad del valle (herramientas/hitos-valle.mjs) */
   estadio_abierto: (ancho, fondo) => estadioAbierto(ancho, fondo),
 
   /* ---- Fase 4 · Guatapé y la Piedra del Peñol (R13, cero marcas ajenas) ---- */

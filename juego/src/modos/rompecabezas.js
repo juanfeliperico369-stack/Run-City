@@ -1,4 +1,4 @@
-/* Run City · los rompecabezas de los juegos originales (7‑dic, Claude B). El autor: «necesito que los modos de juego del primer
+/* Run City · los rompecabezas de los juegos originales (7‑dic). El autor: «necesito que los modos de juego del primer
    videojuego de EnCicla y El Metro sean los mismos en las versiones 3D».
    Las reglas son las del original, traídas a un módulo puro (sin DOM ni Three.js: se prueba en Node). Se juegan en un panel
    encima del valle (modos/panel-rompecabezas.js), con el anfitrión de los oficios (modos/oficios.js).

@@ -1,4 +1,4 @@
-/* Run City · la entrada PROVISIONAL (hasta que llegue motor/src/entrada/ del Claude central; plan § 5):
+/* Run City · la entrada PROVISIONAL (hasta que llegue motor/src/entrada/; plan § 5):
    - palanca táctil fija o flotante (tamaño, opacidad y mano configurables), botones grandes y teclado;
    - la cámara a gusto: arrastrar con un dedo (fuera de la palanca) la gira; dos dedos la acercan (pellizco) y la giran;
      en computador, arrastrar con el ratón y la rueda;

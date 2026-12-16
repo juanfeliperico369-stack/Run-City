@@ -1,11 +1,11 @@
-/* Run City · la gente con sentido (B5 del pedido del autor del 12‑dic, Claude B; § 3.4 y § 3.5 del relevo del sábado).
+/* Run City · la gente con sentido (B5 del pedido del autor del 12‑dic; § 3.4 y § 3.5 del relevo del sábado).
    Antes, la gente del valle (cine.js) deambulaba al azar. Ahora cada persona tiene su día:
    - una rutina por hora con destinos reales (su personalidad, de contenido/run-city/personalidades-valle.json, y queHace). A las 8
      la ejecutiva va a la oficina y entra por una puerta. A las 12 el estudiante busca una venta abierta de la calle viva y compra. A
      las 10 el abuelo lee la prensa en una banca del parque. A las 18 el vendedor espera el bus en el paradero. A las 21 el hincha
      comenta el partido en la esquina;
    - camina por los andenes de la red vial, por la derecha. Dobla en las esquinas y cruza por la cebra. Donde hay semáforo espera el
-     rojo de los carros de la vía que cruza (las dos fases de Claude A: faseEje y ejeCruce, de trafico-principal.js);
+     rojo de los carros de la vía que cruza (las dos fases: faseEje y ejeCruce, de trafico-principal.js);
    - los objetos ofrecen acciones: la banca, sentarse (y leer); el paradero, esperar (sentado, o de pie con el celular); la venta,
      comprar; la esquina, conversar; la cancha, ver el partido; la plaza, el espectáculo de quien toca en la calle; el parque,
      estirar o tomar fotos; la puerta y la estación, entrar. Al salir, la gente también sale por las puertas;

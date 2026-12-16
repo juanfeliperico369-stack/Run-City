@@ -28,7 +28,7 @@ export function etiquetaZona(slug) {
   return String(slug).replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
 }
 
-/* los colores de la marca en los botones, legibles (A‑3 de la F7, Claude B, 6‑dic‑2026): el azul de EnCicla y el verde de El Metro
+/* los colores de la marca en los botones, legibles (A‑3 de la F7, 6‑dic‑2026): el azul de EnCicla y el verde de El Metro
    se oscurecen lo justo para la letra clara y para leerse como letra sobre el papel; el amarillo de El Metro se queda y lleva
    la letra en tinta. Lo prueba juego/pruebas/contraste-y-formas.mjs */
 export function coloresDeMarca(primario, accion) {

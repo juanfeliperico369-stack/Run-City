@@ -1,5 +1,5 @@
 /* Run City · el puente con el motor (Motor City 6, la copia exportada en motor/, que aquí no se edita).
-   Es el ÚNICO archivo del juego que importa de motor/. Cuando el Claude central traiga el motor nuevo (nucleo/bucle.js,
+   Es el ÚNICO archivo del juego que importa de motor/. Cuando se traiga el motor nuevo (nucleo/bucle.js,
    camara/, entrada/, fisica/…), se cambia aquí y el resto del juego no se entera.
    - Three.js: la copia fija del motor (0.170).
    - La cámara: la del motor si existe (CamaraCenitalInteligente de motor/src/camara.js); si no, la provisional del juego.
@@ -70,7 +70,7 @@ async function intentar(hay, rutas) {
 /* lo que el motor ya trae (o null): así se sabe qué se usa del motor y qué es provisional */
 export async function cargarMotor() {
   const version=await versionDelMotor(),hay=version?new Set(Object.keys(version.archivos||{})):null;
-  /* la cámara con la interfaz que usa hoy el juego (CamaraCenitalInteligente, motor/src/camara.js). La del § 5 del Claude A
+  /* la cámara con la interfaz que usa hoy el juego (CamaraCenitalInteligente, motor/src/camara.js). La del § 5
      (motor/src/camara/camara.js: Camara con ojo, blanco y guinada) tiene otra interfaz: queda a mano para la migración y
      no se mezcla (con ella el juego quedaba con la cámara quieta y cargaba menos sectores) */
   const camara = await intentar(hay, ['../../motor/src/camara.js']);
