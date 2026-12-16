@@ -178,6 +178,7 @@ for(let i=0;i<S.length;i+=12){const lote=await Promise.all(S.slice(i,i+12).map(a
    +'<p id="gps-estado" aria-live="polite"></p></div>'
    +'<div class="gps-hoja">'
    +(varios?'<div class="gps-mundos" role="tablist" aria-label="Elige la ciudad">'+this.mundos.map(m=>'<button role="tab" id="gps-mundo-'+m.id+'" class="b48" data-mundo="'+m.id+'">'+m.icono+' '+m.nombre+'</button>').join('')+'</div>':'')
+   +'<div class="gps-buscar"><input id="gps-buscar" type="search" placeholder="Buscar un lugar" aria-label="Buscar un lugar" autocomplete="off" enterkeyhint="search"><div id="gps-resultados" role="list" aria-label="Lugares que coinciden" hidden></div></div>'
    +'<label class="gps-lugar"><span>Lugar</span><select id="gps-lugar"></select></label>'
    +'<div class="gps-acciones">'
    +(this.irAqui?'<button id="gps-saltar" class="b48 primario" disabled>🚀 Ir aquí</button>':'')
@@ -210,12 +211,20 @@ for(let i=0;i<S.length;i+=12){const lote=await Promise.all(S.slice(i,i+12).map(a
      (5‑dic) Sin nombres repetidos: en Orbe II un barrio va partido en varios sectores (la Cordillera de la Bruma en 9 pedazos)
      y una playa en 3; los pedazos cercanos van en una sola opción, a su pedazo del centro. Los lugares distintos que se llaman
      igual (los barrios homónimos del valle, las 7 «Pista del Señor Lugares») se distinguen por su barrio o por un número */
+  /* (14‑dic, el autor) además de la lista, un buscador: se escribe parte del nombre (sin importar tildes ni mayúsculas) y se toca el lugar */
+  const buscador=$('#gps-buscar'),resultados=$('#gps-resultados'),plano=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const buscar=()=>{const q=plano(buscador.value.trim());resultados.innerHTML='';if(!q){resultados.hidden=true;return;}const palabras=q.split(/\s+/);
+   const hallados=[...sel.options].filter(o=>o.value&&palabras.every(w=>plano(o.textContent).includes(w))).slice(0,8);
+   for(const o of hallados){const b=document.createElement('button');b.type='button';b.setAttribute('role','listitem');b.textContent=o.textContent;b.onclick=()=>{sel.value=o.value;sel.onchange();resultados.hidden=true;};resultados.append(b);}
+   if(!hallados.length){const t=document.createElement('p');t.textContent='Ningún lugar se llama así';resultados.append(t);}
+   resultados.hidden=false;};
+  buscador.oninput=buscar;buscador.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();resultados.querySelector('button')?.click();}};
   const llenar=()=>{const w=W();sel.innerHTML='';const op=(v,t)=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.append(o);};op('','Selecciona un lugar');
    for(const {nombre,rep} of rotular(juntar(w.barrios,b=>b.c,800),()=>''))op('barrio:'+rep.id,'Barrio · '+nombre);
    /* (2‑dic) las estaciones del Metro, del tranvía y de los cables, una por nombre: el GPS lleva hasta ellas */
    if(w.transporte){const ya=new Set();for(const e of [...w.transporte.estaciones].sort((a,b)=>a.nombre.localeCompare(b.nombre,'es-CO'))){if(ya.has(e.nombre))continue;ya.add(e.nombre);op('estacion:'+e.nombre,'Estación · '+e.nombre);}}
    if(w.red){if(!w.conectados)w.conectados=w.red.hitos.filter(h=>{const c=w.red.cerca(h.p);return c&&c.m<=80;}).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es-CO'));
-    for(const {nombre,rep} of rotular(juntar(w.conectados,h=>h.p,Infinity,h=>String(h.id).split('__')[0]),h=>w.barrios.find(b=>dentro(h.p,b.poligono))?.nombre||''))op(rep.id,nombre);}};
+    for(const {nombre,rep} of rotular(juntar(w.conectados,h=>h.p,Infinity,h=>String(h.id).split('__')[0]),h=>w.barrios.find(b=>dentro(h.p,b.poligono))?.nombre||''))op(rep.id,nombre);}if(buscador.value)buscar();};
   sel.onchange=()=>{const v=sel.value,w=W();let h=null;if(v.startsWith('barrio:')){const b=w.barrios.find(b=>'barrio:'+b.id===v);if(b)h={p:b.c,nombre:b.nombre};}
    else if(v.startsWith('estacion:')){const e=w.transporte?.estaciones.find(e=>'estacion:'+e.nombre===v);if(e)h={p:e.p,nombre:'Estación '+e.nombre};}else{const x=w.red&&w.red.hitos.find(x=>x.id===v);if(x)h={p:x.p,nombre:x.nombre};}
    if(!h)return;if(aqui_())this.marcar(h.p,h.nombre);else this.destinoOtro={mundo:w.id,p:h.p,nombre:h.nombre};const vv=V();vv.cx=h.p[0];vv.cz=h.p[1];actualizar();};

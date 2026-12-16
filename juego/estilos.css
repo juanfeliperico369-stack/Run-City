@@ -518,6 +518,12 @@ body.en-carrera #billetera, body.en-carrera #b-vehiculo, body.en-carrera #b-baja
 #panel[data-tipo="mapa"] .gps-mundos button.activo { background: #2e5eaa; border-color: #ffd166; }
 #panel[data-tipo="mapa"] .gps-lugar { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 8px; font-weight: 800; }
 #panel[data-tipo="mapa"] #gps-lugar { min-height: 48px; margin: 0; background: #f4f7fb; color: #0a2342; border: 2px solid #0a2342; border-radius: 10px; }
+#panel[data-tipo="mapa"] .gps-buscar { display: grid; gap: 6px; }
+#panel[data-tipo="mapa"] #gps-buscar { width: 100%; min-height: 48px; font: inherit; font-weight: 700; background: #f4f7fb; color: #0a2342; border: 2px solid #0a2342; border-radius: 10px; padding: 6px 12px; }
+#panel[data-tipo="mapa"] #gps-resultados { display: grid; gap: 4px; max-height: 38vh; overflow-y: auto; }
+#panel[data-tipo="mapa"] #gps-resultados[hidden] { display: none; }
+#panel[data-tipo="mapa"] #gps-resultados button { min-height: 44px; text-align: left; background: #f4f7fb; color: #0a2342; border: 0; border-radius: 10px; padding: 6px 12px; font-weight: 700; }
+#panel[data-tipo="mapa"] #gps-resultados p { margin: 0; padding: 6px 2px; }
 #panel[data-tipo="mapa"] .gps-acciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; }
 #panel[data-tipo="mapa"] .gps-acciones .gps-fila { grid-column: span 2; }
 #panel[data-tipo="mapa"] .gps-acciones button { font-size: 14px; line-height: 1.15; padding: 4px 8px; }

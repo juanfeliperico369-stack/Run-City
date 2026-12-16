@@ -58,6 +58,7 @@ import { fichaLogro, resumenLogros } from './logros.js';
 import { AgendaMentores, resumenAgenda, habilidadesDe } from './agenda-mentores.js';
 import { filtroPorId, siguienteFiltro, componerPostal } from './postal.js';
 import { detectarEdicion, cargarDatosEdicion, EdicionDerivada } from './edicion.js';
+import { VARIANTES, detectarVariante, aplicarInicio, vestirPagina } from './variante.js';   // (15‑dic) la original y Run City Directo
 import { LucesSemaforo } from './semaforos.js';
 import { vestuarioDe } from '../../comun/modelos/personaje.js';
 import { crearMentorValle } from '../../comun/modelos/mentores-valle.js';
@@ -81,10 +82,12 @@ const MUNDOS = {
 };
 /* el índice que elegirMundo ya bajó y revisó: el mundo lo usa sin volver a bajarlo (2‑dic: en el valle son 464 KB) */
 const PRECARGA = { base: null, indice: null };
-async function elegirMundo(edCfg = null) {
+async function elegirMundo(edCfg = null, variante = VARIANTES.original) {
   const isla = document.querySelector('meta[name="run-city-mundo"]')?.content || 'orbe', ranuraIsla = isla === 'orbe' ? '' : isla;
   let id = edCfg ? 'valle' : new URLSearchParams(location.search).get('mundo');
-  if (!id) try { id = JSON.parse(localStorage.getItem(G.CLAVE + (ranuraIsla ? '.' + ranuraIsla : '')) || localStorage.getItem(G.CLAVE) || 'null')?.mundo; } catch (e) { id = null; }
+  if (!id) try { id = JSON.parse(localStorage.getItem(G.claveBase() + (ranuraIsla ? '.' + ranuraIsla : '')) || localStorage.getItem(G.claveBase()) || 'null')?.mundo; } catch (e) { id = null; }
+  /* (15‑dic) la primera partida de Run City Directo empieza en el valle; la original, en la isla */
+  if (!id && variante.mundoInicial) id = variante.mundoInicial;
   if (!id || id === 'orbe') id = isla;
   /* F5: las ediciones derivadas (EnCicla y El Metro) usan ranura aislada para nunca pisar la partida de Run City */
   G.ranura(edCfg ? edCfg.id : (id === 'valle' || id === 'guatape' ? ranuraIsla : id === 'orbe' ? '' : id));
@@ -101,7 +104,10 @@ async function elegirMundo(edCfg = null) {
 async function iniciar() {
   const edCfg = detectarEdicion();
   usarCicloCruce(edCfg?.id || 'run-city');   // 7‑dic: cada juego con el ciclo de sus semáforos (trafico-principal.js)
-  const mundoId = await elegirMundo(edCfg);
+  /* (15‑dic) la versión: la original o Run City Directo (variante.js), cada una con su guardado */
+  const variante = edCfg ? VARIANTES.original : detectarVariante();
+  G.fijarBase(variante.clave); vestirPagina(variante);
+  const mundoId = await elegirMundo(edCfg, variante);
   const hud = new Hud({});
   hud.carga(edCfg ? 'Cargando ' + edCfg.nombre + '…' : 'Cargando el motor…', 0.05);
   const motor = await cargarMotor();
@@ -117,7 +123,9 @@ async function iniciar() {
   ]);
   /* los tokens de la interfaz (G‑5): si no cargan, quedan los de estilos.css, que son los mismos */
   const tema = aplicarTema(await json('../comun/ui/temas.json').catch(() => null));
+  const partidaNueva = !G.existe();
   const guardado = G.cargar();
+  if (partidaNueva) aplicarInicio(guardado, variante);   /* Run City Directo: la bici y la hora dorada en la primera partida */
   /* A‑8 y A‑9 de la F7: «Sin prisa» y «Leer en voz alta», los dos apagados si el guardado no dice otra cosa */
   fijarSinPrisa(!!guardado.ajustes.sinPrisa); iniciarVoz(); fijarLectura(!!guardado.ajustes.leerEnVoz);
   const calidad = guardado.ajustes.calidad === 'auto' ? (Math.min(innerWidth, innerHeight) < 500 ? 'media' : 'alta') : guardado.ajustes.calidad;
@@ -194,7 +202,10 @@ async function iniciar() {
   /* B4 (13‑dic): la calle viva de Run Scooter en el valle y en Guatapé (calle-viva.js): los quioscos, las ventas y las carretas con
      quien vende, la gente que trota, patina y monta en bici por las ciclorrutas, y los perros. ?calle=0 la apaga */
   const calleViva = new CalleViva({ escena, mundo, calidad, semilla: 23, estaciones: indice.estaciones || [], activo: new URLSearchParams(location.search).get('calle') !== '0' && (enValle || enGuatape) });
-  calleViva.alEvento = (tipo, d) => { if (tipo === 'ladra') sonido.tocar('bark'); else if (d && d.texto) hud.avisar(d.texto); };
+  /* (14‑dic, el autor: «quitar tanto comentario constante») de la calle viva, un comentario por minuto como mucho; los saludos de la
+     gente, solo al detenerse junto a alguien y también uno por minuto */
+  let tCalleViva = 0;
+  calleViva.alEvento = (tipo, d) => { if (tipo === 'ladra') sonido.tocar('bark'); else if (d && d.texto && performance.now() > tCalleViva) { tCalleViva = performance.now() + 60000; hud.avisar(d.texto); } };
   /* B5 (13‑dic): cada persona con su día (su rutina por hora, con destino), las bancas y los paraderos con su acción, los grupos que
      conversan, el esquive y el rojo de los semáforos de dos fases (el reloj de los carros, trafico.t) */
   const personas = new Personas({ escena, mundo, calidad, semilla: 31, personalidades, calleViva, estaciones: indice.estaciones || [], reloj: () => trafico.t, activo: conPersonas });
@@ -209,6 +220,7 @@ async function iniciar() {
   const perspectivas = enValle ? new Perspectivas({ mundo, ambiente, hud, lejano: valleLejano, escena, camara3, corte: CORTE, lienzo, guardado, alGuardar: () => G.guardar(guardado) }) : null;
   /* 13‑dic (A4 del pedido del autor del 12‑dic): la ciudad desde los cerros. Al subir, lo lejano en teselas de 1 km (lejos.js) */
   const lejos = enValle ? new Lejos({ escena, mundo, render, base: MUNDOS.valle.base.replace(/ciudad\/$/, 'lejos/'), calidad, lejano: valleLejano, ambiente }) : null;
+  if (lejos) mundo.sueloFuera = (x, z) => lejos.alturaEn(x, z);   /* (14‑dic) fuera de los sectores se pisa el relieve de las teselas */
   const saludo = { t: 0, ya: new Set() };   /* las personas que ya saludaron */   /* 1‑dic: los trenes sobre el viaducto del valle (solo si el mundo trae rieles) */
   const vegetacion = new Vegetacion({ escena, mundo, calidad });   /* el pasto y las flores en 3D alrededor del repartidor */
   const parquesCerca = (x, z, r) => { const out = []; for (const sd of mundo.datos.values()) for (const h of sd.hitos) if (h.tipo === 'parque' && h.posicion && Math.hypot(h.posicion[0] - x, h.posicion[1] - z) < r) out.push(h); return out.sort((a, b) => Math.hypot(a.posicion[0] - x, a.posicion[1] - z) - Math.hypot(b.posicion[0] - x, b.posicion[1] - z)); };
@@ -787,15 +799,22 @@ async function iniciar() {
     if (enMetro) return; enMetro = true; pausar(true); $('carga').hidden = false; const texto = '🚀 ' + (nombre || 'Al punto del mapa'); hud.carga(texto, 0.5); let llego = false;
     try {
       await mundo.asegurar(p[0], p[1], f => hud.carga(texto, 0.5 + 0.5 * f));   /* la barra avanza con cada sector */
-      const c = mundo.calleCercana(p[0], p[1], 300) || p;   /* a la calle más cercana del punto; (14‑dic, el autor) sin calle cerca, al punto mismo: el monte y lo rural también se juegan */
-      if (c) {
-        const [x, z] = mundo.resolver(c[0], c[1], jugador.radio, mundo.superficie(c[0], c[1]).h);
+      /* (14‑dic, el autor) al punto mismo que se tocó, sin buscar una calle: la vía, el monte o lo rural. Fuera de los sectores, sobre
+         el relieve de su tesela */
+      /* (15‑dic) un lugar de la lista (la terminal, un colegio, un barrio) deja en la calle más cercana, que es su frente: su punto
+         suele ser el centro del edificio o del modelo, cuyo choque llega después de cargarse, y el jugador quedaba adentro o detrás.
+         Sin calle a menos de 300 m, al punto mismo. El toque en el mapa sigue yendo al punto exacto (el autor, 14‑dic) */
+      if (nombre && nombre !== 'Punto del mapa') { const c = mundo.calleCercana(p[0], p[1], 300); if (c) p = c; }
+      const fuera = !mundo.idSector(p[0], p[1]); if (fuera && lejos) await lejos.asegurar(p[0], p[1]);
+      const h0 = mundo.superficie(p[0], p[1]).h;
+      if (Number.isFinite(h0) && (!fuera || !lejos || lejos.alturaEn(p[0], p[1]) != null)) {
+        const [x, z] = mundo.resolver(p[0], p[1], jugador.radio, h0);
         Object.assign(jugador.e, { x, z, y: mundo.superficie(x, z).h, vy: 0, velocidad: 0, enSuelo: true }); jugador.prev = { ...jugador.e };
         if (s5) camara.colocar(jugador.e);
         valle?.reiniciarMedicion?.(); llego = true;
       }
     } finally { hud.listo(); pausar(false); enMetro = false; }
-    hud.avisar(llego ? '🚀 ' + (mundo.barrioEn(jugador.e.x, jugador.e.z)?.nombre || nombre || 'Llegaste') : 'No hay una calle cerca de ese punto: marca otro en el mapa'); if (llego) guardar();
+    hud.avisar(llego ? '🚀 ' + (mundo.barrioEn(jugador.e.x, jugador.e.z)?.nombre || nombre || 'Llegaste') : 'Ese punto no cargó: prueba otra vez'); if (llego) guardar();
   };
   /* 6‑dic (noche) · contemplar el valle (modos/perspectivas.js): desde la portada o la pausa. Al salir, la cámara vuelve al jugador */
   const contemplar = async (id = null) => {
@@ -1293,7 +1312,7 @@ async function iniciar() {
         else if (!enValle && !enGuatape) prologoJ.cuadro(p, { sonido, dt: dtJuego, recompensa: n => { guardado.paginas += n; G.guardar(guardado); premio('mision-' + (guardado.prologo?.mision ?? 0), 3, 'Misión cumplida'); } });
         /* el polvo al frenar duro sobre ruedas */
         const v = jugador.e.velocidad; if (jugador.id !== 'foot' && jugador.e.enSuelo && v > 2.5 && vAntes - v > 0.18) vida.estallido('polvo', p.x, p.y, p.z, 1); vAntes = v;
-        hud.lugar(mundo.barrioJugador(p.x, p.z), paseo.activo && paseo.q ? paseo.q.rumbo : jugador.e.rumbo);
+        hud.lugar(mundo.barrioJugador(p.x, p.z), paseo.activo && paseo.q ? paseo.q.rumbo : jugador.e.rumbo, enGuatape ? 'Embalse de Guatapé' : enValle ? 'Valle de Aburrá' : 'Orbe');   /* (15‑dic) fuera de los barrios, el nombre del mundo donde se está */
         hud.velocidad(v);
         /* A‑5: con «Volar sin sostener», saltar es un interruptor en el jetpack y la avioneta, y se ve encendido o apagado */
         const vueloOn = jugador.vueloFijo && (jugador.vehiculo.id === 'jetpack' || jugador.avioneta) ? String(!!jugador.sosteniendo) : '';
@@ -1346,7 +1365,7 @@ async function iniciar() {
       if(!pausado)trenes.paso(Math.min(dtReal,0.05),{x:p.x,z:p.z});
       if(!pausado)cabinas.paso(Math.min(dtReal,paseo.activo?0.25:0.05),{x:p.x,z:p.z});
       /* la gente con vida propia (1‑dic): al pasar cerca de alguien, dice su frase (cada persona una vez, y una cada 6 s) */
-      if(!pausado&&!paseo.activo&&!arcade?.activo&&(saludo.t-=Math.min(dtReal,.1))<=0){saludo.t=.5;const gente=personas.activo?personas:cine,q=gente.cercana({x:p.x,z:p.z},3.4);if(q&&!saludo.ya.has(q.persona.semilla)){saludo.ya.add(q.persona.semilla);saludo.t=6;if(personas.activo)personas.saludar(q);hud.avisar('💬 '+q.persona.nombre+', '+q.persona.oficio+' ('+(personas.activo?personas.haciendo(q):cine.haciendo(q.persona))+'): «'+q.persona.frase+'»');}}
+      if(!pausado&&!paseo.activo&&!arcade?.activo&&(saludo.t-=Math.min(dtReal,.1))<=0){saludo.t=.5;const gente=personas.activo?personas:cine,q=gente.cercana({x:p.x,z:p.z},3.4);if(q&&!saludo.ya.has(q.persona.semilla)&&Math.abs(jugador.e.velocidad||0)<1){saludo.ya.add(q.persona.semilla);saludo.t=60;if(personas.activo)personas.saludar(q);hud.avisar('💬 '+q.persona.nombre+', '+q.persona.oficio+' ('+(personas.activo?personas.haciendo(q):cine.haciendo(q.persona))+'): «'+q.persona.frase+'»');}}
       vegetacion.paso(Math.min(dtReal, 0.05), { x: p.x, z: p.z });
       if ((tVida -= Math.min(dtReal, 0.1)) <= 0) { tVida = 3; repartirVida(p.x, p.z); }
       if(!pausado)mundo.animar(Math.min(dtReal,.1));
@@ -1387,7 +1406,7 @@ async function iniciar() {
     estado: () => ({
       listo: true, mundo: mundoId || 'orbe', build, calidad, guardadoOK, pausa: pausado, portada: enPortada, menosMovimiento, vueloFijo: !!jugador.vueloFijo, sosteniendo: !!jugador.sosteniendo, sinPrisa: factorPlazo() > 1, factorPlazo: factorPlazo(), leerEnVoz: lecturaActiva(), vozDisponible: vozDisponible(), combustible: jugador.combustible === undefined ? null : +jugador.combustible.toFixed(2), x: jugador.e.x, z: jugador.e.z, y: jugador.e.y, rumbo: jugador.e.rumbo, velocidad: jugador.e.velocidad, enSuelo: jugador.e.enSuelo,
       vehiculo: jugador.id, nadando: !!jugador.nadando, lancha: !!jugador.lancha, acuatico: jugador.lancha ? jugador.tipoAcuatico : null, flotaAcuatica: jugador.tipoAcuatico, seguridad: [...(guardado.seguridad || [])], parapente: !!jugador.parapente, avioneta: !!jugador.avioneta, caida: +(jugador.e.caida || 0).toFixed(2), vueltasVia: jugador.vueltasVia || 0, muroSuelo: (jugador.e.muroSuelo || 0) > 0, aparcado: aparcar.estado(), paginas: guardado.paginas, hojas: guardado.hojas, creditos: guardado.creditos, perdidas: guardado.perdidas.length, pistas: guardado.pistas.length, pasos: bucle.pasos, fps, camara: { yaw: camara.yaw, zoom: camara.zoom, x: camara3.position.x, y: camara3.position.y, z: camara3.position.z, fov: camara3.fov },
-      barrio: mundo.barrioEn(jugador.e.x, jugador.e.z)?.id || null, barrioNombre: mundo.barrioEn(jugador.e.x, jugador.e.z)?.nombre || null, sectores: [...mundo.sectores.keys()], lejos: lejos ? lejos.estado() : null, triangulos: render.info.render.triangles, dibujos: render.info.render.calls, acabado: acabado.activo ? acabado.paso || 'completo' : 'directo', firma: acabado.firma,
+      barrio: mundo.barrioEn(jugador.e.x, jugador.e.z)?.id || null, barrioNombre: mundo.barrioEn(jugador.e.x, jugador.e.z)?.nombre || null, sectores: [...mundo.sectores.keys()], lejos: lejos ? lejos.estado() : null, triangulos: render.info.render.triangles, dibujos: render.info.render.calls, acabado: acabado.activo ? acabado.paso || 'completo' : 'directo', firma: acabado.firma, variante: variante.id,
       trenes: trenes.estado(), cabinas: cabinas.estado(), paseo: paseo.estado(), circuito: circuito ? circuito.estado() : null, arcade: arcade ? arcade.estado() : null, sala: sala ? sala.estado() : null, puesto: puesto ? puesto.estado() : null, oficios: Object.keys(oficios).length ? Object.fromEntries(Object.entries(oficios).map(([k, o]) => [k, o.estado()])) : null, encargos: encargosVivos.estado(), guatape: postalesGuatape ? postalesGuatape.estado(jugador.e) : null, companero: companero.estado(), agendaMentores: agendaMentores ? agendaMentores.estado(ambiente.hora) : null, habilidades: [...jugador.habilidades], edicion: edicion ? edicion.estado() : null, memoria: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, carrera: carrera.estado(), mision: prologoJ.estado(), tema: tema.aplicados, motor: motor.origen, manejo: guardado.ajustes.manejo || 'libre', auto: entrada.auto, mando: entrada.mandoConectado, postal, filtroPostal, racha: racha.estado(), perspectiva: s5 ? camara.perspectivaActual : null, distanciaCamara: s5 ? (camara.estado().distancia || null) : null, fallos: bucle.fallos || 0, ultimoFallo: bucle.ultimoFallo ? String(bucle.ultimoFallo) : null, sonido: sonido.estado, cicloviaCerca: !!mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5), ambiente: ambiente.estado(), trafico:trafico.estado(),vivo:vivo.estado(),semaforos:semaforos.estado(), utileria: utileria.estado(), vida: vida.estado(), vegetacion: vegetacion.estado(), fachadas: [...mundo.sectores.values()].filter(g => (g.userData.fachadas || []).some(m => m.visible)).length, estrellas: guardado.estrellas, logros: guardado.logros.length, vestuario: { ...guardado.cos }, bolsillo, gps: gps.estado(), cine: cine.estado(), calle: calleViva.estado(), personas: personas.estado(), resolucion: resolucion.estado(), pixeles: render.getPixelRatio()
     }),
     paginaMasCercana: () => coleccionables.masCercana(jugador.e),

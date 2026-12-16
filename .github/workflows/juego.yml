@@ -41,6 +41,8 @@ jobs:
         run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/vida-guatape-navegador.mjs
       - name: "La ruta 1 (30‑nov): las calles no tragan, bajarse y subirse, y el viaje del mapa sin el prólogo"
         run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/ruta1.mjs
+      - name: "Todo el mapa se juega (14‑dic): el buscador, «Ir aquí» al monte y caminar por él sin volver a la vía"
+        run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/todo-el-mapa.mjs
       - name: "El cielo y el agua (30‑nov): el jetpack vuela sosteniendo saltar y el agua con olas"
         run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/cielo-agua.mjs
       - name: Los techos se pisan y el radar está siempre (techos.mjs)

@@ -38,7 +38,8 @@ try {
   const cerrarPaneles = async () => { if (await p.locator('#panel-cerrar').isVisible()) await p.locator('#panel-cerrar').tap(); else await p.waitForTimeout(150); };
   const oferta = q => p.waitForFunction(q => { const b = document.getElementById('b-bajarse'); return !!b && !b.hidden && b.dataset.oferta === q; }, q, { timeout: 30000 });
   const sobreSuelo = () => p.evaluate(() => { const J = window.RUN_CITY._jugador, M = window.RUN_CITY._mundo; return { alto: J.e.y - M.superficie(J.e.x, J.e.z, J.e.y, false).h, comb: J.combustible }; });
-  /* el mapa: el lugar se elige en la lista y «🚀 Ir aquí» lleva a la calle más cercana (el juego carga el lugar mientras tanto) */
+  /* el mapa: el lugar se elige en la lista y «🚀 Ir aquí» lleva a la calle más cercana, su frente (el toque en el mapa va al punto
+     mismo), mientras el juego lo carga */
   const irConElMapa = async lugar => {
     await p.locator('#b-gps').tap();
     await p.waitForFunction(v => [...document.querySelectorAll('#gps-lugar option')].some(o => o.textContent === v), lugar, { timeout: 90000 });
@@ -89,9 +90,13 @@ try {
   await p.waitForFunction(() => { const e = window.RUN_CITY.estado(); return !e.lancha && e.nadando; }, null, { timeout: 15000 });
 
   /* 2. la avioneta: a la terminal con el mapa y por su frente caminando hasta que ✈ la ofrece */
-  await irConElMapa(TERMINAL);
+  const puntoTerminal = await irConElMapa(TERMINAL);
   const llegada = await E();
-  assert.ok(Math.hypot(llegada.x - 2595, llegada.z - 880) > 55, 'el mapa deja en la calle, fuera del alcance de los vuelos: hay que caminar');
+  /* (15‑dic) un lugar de la lista deja en la calle más cercana, su frente, fuera del alcance de los vuelos, y no dentro o detrás del
+     edificio (el toque en el mapa sí va al punto mismo, ruta1.mjs); desde ahí se camina hasta que ✈ la ofrece */
+  const pisaLlegada = await p.evaluate(() => { const e = window.RUN_CITY.estado(); return window.RUN_CITY._mundo.sueloEn(e.x, e.z).tipo; });
+  assert.ok(pisaLlegada !== 'edificio' && Math.hypot(llegada.x - puntoTerminal[0], llegada.z - puntoTerminal[1]) < 300 && Math.hypot(llegada.x - 2595, llegada.z - 880) > 55,
+    'el mapa deja en la calle del frente, fuera del alcance de los vuelos: ' + JSON.stringify({ llegada: [Math.round(llegada.x), Math.round(llegada.z)], punto: puntoTerminal, pisaLlegada }));
   await conducir(p, cerrarPaneles, FRENTE[1], 6, [[llegada.x, llegada.z], ...FRENTE], 90000);
   await p.keyboard.down('KeyS');   /* S frena: el jugador se queda frente a la terminal */
   await oferta('avioneta');

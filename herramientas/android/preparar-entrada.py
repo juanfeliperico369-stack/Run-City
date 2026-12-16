@@ -13,7 +13,12 @@ EDICIONES_APK = {
     'metro': 'El Metro · Valle de Aburrá',
 }
 
-def ajustar(raiz, edicion=None):
+# (15-dic) la segunda versión del juego (juego/src/variante.js): su APK entra a juego/directo.html, que arma construir-orbe.mjs
+VARIANTES_APK = {
+    'directo': ('juego/directo.html', 'Run City Directo'),
+}
+
+def ajustar(raiz, edicion=None, variante=None):
     raiz=Path(raiz).resolve()
     index=raiz/'index.html'
     html=index.read_text(encoding='utf-8')
@@ -30,6 +35,14 @@ def ajustar(raiz, edicion=None):
         destino=f'ediciones/{edicion}/index.html'
         nuevo=html.replace('url='+m.group(1)+'"', 'url='+destino+'"').replace('href="'+m.group(1)+'"','href="'+destino+'"')
         nuevo=re.sub(r'<title>[^<]*</title>', f'<title>{EDICIONES_APK[edicion]}</title>', nuevo, count=1)
+    elif variante:
+        if variante not in VARIANTES_APK:
+            raise ValueError('Variante APK desconocida: '+variante)
+        destino,titulo=VARIANTES_APK[variante]
+        if not (raiz/destino).is_file():
+            raise ValueError('Entrada APK inexistente: '+destino)
+        nuevo=html.replace('url='+m.group(1)+'"', 'url='+destino+'"').replace('href="'+m.group(1)+'"','href="'+destino+'"')
+        nuevo=re.sub(r'<title>[^<]*</title>', f'<title>{titulo}</title>', nuevo, count=1)
     else:
         destino=m.group(1)+'index.html'
         if not (raiz/destino).is_file():
@@ -46,15 +59,20 @@ def ajustar(raiz, edicion=None):
     version=raiz/'VERSION.txt'
     if version.exists():
         lineas=version.read_text(encoding='utf-8').splitlines()
-        lineas=[l for l in lineas if not l.startswith(('armado=','entrada_android=','edicion='))]
+        lineas=[l for l in lineas if not l.startswith(('armado=','entrada_android=','edicion=','variante='))]
         lineas.extend(['armado='+huella.group(1),'entrada_android='+destino])
         if edicion:
             lineas.append('edicion='+edicion)
+        if variante:
+            lineas.append('variante='+variante)
         version.write_text('\n'.join(lineas)+'\n',encoding='utf-8')
     print('Entrada APK explícita: '+destino)
 
 if __name__=='__main__':
     ed=None
+    var=None
     if len(sys.argv)>=4 and sys.argv[2]=='--edicion':
         ed=sys.argv[3].strip().lower()
-    ajustar(sys.argv[1], ed)
+    if len(sys.argv)>=4 and sys.argv[2]=='--variante':
+        var=sys.argv[3].strip().lower()
+    ajustar(sys.argv[1], ed, var)

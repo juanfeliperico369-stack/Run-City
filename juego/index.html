@@ -2,6 +2,9 @@
 <html lang="es-CO">
 <head>
 <meta charset="utf-8">
+<!-- (15-dic, seguridad) el juego solo carga de su propio sitio: ningún guion, conexión ni imagen de afuera (SECURITY.md).
+     'unsafe-eval' lo pide comun/compatibilidad.js para probar la sintaxis del navegador sin romper los WebView viejos. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <link rel="icon" href="emblema.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#17382F">
