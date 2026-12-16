@@ -120,8 +120,8 @@ function conCorte(mat, fantasma, liso = false, descarte = true) {
         .replace('#include <map_fragment>', '#ifdef USE_MAP\n\tvec4 sampledDiffuseColor = texture2D( map, vMapUv );\n\tdiffuseColor *= mix( sampledDiffuseColor, vec4( 1.0 ), vLiso.x );\n#endif')
         .replace('#include <emissivemap_fragment>', '#ifdef USE_EMISSIVEMAP\n\tvec4 emissiveColor = texture2D( emissiveMap, vEmissiveMapUv );\n\ttotalEmissiveRadiance *= emissiveColor.rgb * ( 1.0 - vLiso.x );\n#endif\n\ttotalEmissiveRadiance += vLiso.y * uNoche * vec3( 0.86, 0.6, 0.34 );');
     }
-    sh.vertexShader = 'varying vec3 vMundo;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n\tvMundo = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-    if (!sh.vertexShader.includes('vMundo = (')) sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n\tvMundo = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.vertexShader = 'varying vec3 vMundo;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n#ifdef USE_INSTANCING\n\tvMundo = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;\n#else\n\tvMundo = (modelMatrix * vec4(transformed, 1.0)).xyz;\n#endif');
+    if (!sh.vertexShader.includes('vMundo = (')) sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n#ifdef USE_INSTANCING\n\tvMundo = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;\n#else\n\tvMundo = (modelMatrix * vec4(transformed, 1.0)).xyz;\n#endif');
     /* (8‑dic, pedido del autor) en la arquitectura, lo que tapa se oculta entero: aTapa vale 1 en el edificio que tapa (lo marca
        tapar()), 0,5 en uno que se ve y 0 en lo que no es de ningún edificio (el viaducto, los cables, las piezas), que sigue con el
        cono de antes. El fantasma deja del edificio oculto una silueta tenue (0,16), que se apaga del todo a menos de 2,5 m de la

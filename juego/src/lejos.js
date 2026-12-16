@@ -201,6 +201,28 @@ export class Lejos {
     for (const [dx, dz] of [[0, 0], [400, 0], [-400, 0], [0, 400], [0, -400], [280, 280], [-280, 280], [280, -280], [-280, -280]]) if (!m.idSector(x + dx, z + dz)) return true;
     return false;
   }
+  /** Las cajas (los edificios de lo lejano) en x, z de datos: si x, z cae dentro de una (con 3 m de margen) y cuántas hay a 30 m o
+      menos, o null si su tesela no ha llegado. El monte no siembra dentro de los edificios de lo lejano y deja sin árboles lo urbano */
+  cajasEn(x, z) {
+    const T = this.indice?.tamano_m; if (!T) return null;
+    const t = this.teselas.get(Math.floor(x / T) + '_' + Math.floor(z / T)); if (!t || !t.listo || !t.datos) return null;
+    const C = t.datos.cajas, clave = (i, j) => (i + 100) * 1000 + j + 100;
+    if (!t._rejCajas) {
+      t._rejCajas = new Map();
+      for (let k = 0; k < C.n; k++) {
+        const r = Math.hypot(C.mx[k], C.mz[k]);
+        for (let i = Math.floor((C.cx[k] - r) / 25); i <= Math.floor((C.cx[k] + r) / 25); i++) for (let j = Math.floor((C.cz[k] - r) / 25); j <= Math.floor((C.cz[k] + r) / 25); j++) { const q = clave(i, j); let l = t._rejCajas.get(q); if (!l) t._rejCajas.set(q, l = []); l.push(k); }
+      }
+    }
+    const lx = x - t.x0, lz = z - t.z0, ci = Math.floor(lx / 25), cj = Math.floor(lz / 25), vistas = new Set(); let dentro = false, cerca = 0;
+    for (let i = ci - 1; i <= ci + 1; i++) for (let j = cj - 1; j <= cj + 1; j++) for (const k of t._rejCajas.get(clave(i, j)) || []) {
+      if (vistas.has(k)) continue; vistas.add(k);
+      const dx = lx - C.cx[k], dz = lz - C.cz[k], c = Math.cos(C.ang[k]), s = Math.sin(C.ang[k]), u = Math.abs(dx * c + dz * s), v = Math.abs(dx * s - dz * c);
+      if (u <= C.mx[k] + 3 && v <= C.mz[k] + 3) dentro = true;
+      if (Math.hypot(Math.max(0, u - C.mx[k]), Math.max(0, v - C.mz[k])) < 30) cerca++;
+    }
+    return { dentro, cerca };
+  }
   /** La altura del suelo de las teselas en x, z de datos (la misma de la malla que se ve), o null si su tesela no ha llegado. */
   alturaEn(x, z) {
     const T = this.indice?.tamano_m; if (!T) return null;

@@ -98,7 +98,7 @@ Están completas en `CLAUDE.md` (las 8 que no se negocian). Además:
 
 ## 5. Lo que falta, en orden
 
-**Primero, comprobar** que la PR de la 0.48.0 quedó unida, que la CI de `main` está en verde y que la web, la APK y Run City Directo quedaron publicadas. Si algo quedó en rojo, eso va antes que todo. Desde la 0.48 la biblia ya no va en la página del juego: cada corrida de «Publicar» la deja como artefacto (`biblia-run-city`).
+**Primero, comprobar** que las PR de la 0.48.0 y la 0.49.0 quedaron unidas, que la CI de `main` está en verde y que la web, la APK y Run City Directo quedaron publicadas. Si algo quedó en rojo, eso va antes que todo. Desde la 0.48 la biblia ya no va en la página del juego: cada corrida de «Publicar» la deja como artefacto (`biblia-run-city`).
 
 **Después, la lista del autor del 14‑dic en la noche** (`docs/RELEVO-15DIC.md`, § 0000.2), en su orden. Los tres primeros puntos se hicieron en la 0.48.0 (16‑dic):
 1. ~~**Las ciclovías**~~ (hecho en la 0.48): se cruzan por la cebra, del ancho de la ciclorruta, y no se montan sobre las calzadas ni unas sobre otras, en el valle y en Orbe (`mundo.js`: `_quitarCiclo`, `_cebraCiclo`). Lo que queda es mirarlas con el autor.
@@ -108,7 +108,7 @@ Están completas en `CLAUDE.md` (las 8 que no se negocian). Además:
 5. **Lo que falta del mundo:** iglesias, bibliotecas, parques y canchas; zonas de comercio y de recreación y centros comerciales; edificios y casas. **Mejorar el diseño de absolutamente todo.**
 6. **La verificación del craqueo**, por zonas y con miles de fotos: calles, lugares, alturas, anchos, edificios y casas. Después, reconstruir.
 7. **Lo que sigue del § 00:**
-   - el monte fuera de los sectores ya se camina (0.47.0), pero se ve liso: le falta vegetación y detalle cerca del jugador, y tirarse por un barranco con la física de caída;
+   - ~~el monte con vegetación~~ (hecho en la 0.49): alrededor del jugador, fuera de los sectores, crecen árboles, arbustos, piedras y pasto sobre el relieve de las teselas (`juego/src/monte.js`; la prueba es `juego/pruebas/monte.mjs`). Lo que queda es tirarse por un barranco con más física de caída: hoy se baja sin pared, se salta y se cae con la gravedad, a pie se abre el ala a los 8 m y el aterrizaje duro tumba, pero una ladera lisa se baja caminando. Hay que medirlo con el autor;
    - medir el manejo nuevo con el autor;
    - la firma de la APK de EnCicla es de la sección de EnCicla (ya está avisada).
 

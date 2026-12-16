@@ -215,10 +215,16 @@ for(let i=0;i<S.length;i+=12){const lote=await Promise.all(S.slice(i,i+12).map(a
      igual (los barrios homónimos del valle, las 7 «Pista del Señor Lugares») se distinguen por su barrio o por un número */
   /* (14‑dic, el autor) además de la lista, un buscador: se escribe parte del nombre (sin importar tildes ni mayúsculas) y se toca el lugar */
   const buscador=$('#gps-buscar'),resultados=$('#gps-resultados'),plano=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-  const buscar=()=>{const q=plano(buscador.value.trim());resultados.innerHTML='';if(!q){resultados.hidden=true;return;}const palabras=q.split(/\s+/);
+  /* (16‑dic) la lista se pone al día sin rehacerse: cuando llega la red del GPS con más lugares, los botones que ya estaban siguen
+     siendo los mismos y en su sitio (el toque que iba a uno no se pierde ni cae en otro) y los nuevos se suman */
+  const buscar=()=>{const q=plano(buscador.value.trim());if(!q){resultados.replaceChildren();resultados.hidden=true;return;}const palabras=q.split(/\s+/);
    const hallados=[...sel.options].filter(o=>o.value&&palabras.every(w=>plano(o.textContent).includes(w))).slice(0,8);
-   for(const o of hallados){const b=document.createElement('button');b.type='button';b.setAttribute('role','listitem');b.textContent=o.textContent;b.onclick=()=>{sel.value=o.value;sel.onchange();resultados.hidden=true;};resultados.append(b);}
-   if(!hallados.length){const t=document.createElement('p');t.textContent='Ningún lugar se llama así';resultados.append(t);}
+   const ya=new Map([...resultados.querySelectorAll('button')].map(b=>[b.dataset.v,b]));
+   const filas=hallados.map(o=>{let b=ya.get(o.value);if(!b){b=document.createElement('button');b.type='button';b.setAttribute('role','listitem');b.dataset.v=o.value;}
+    if(b.textContent!==o.textContent)b.textContent=o.textContent;b.onclick=()=>{sel.value=o.value;sel.onchange();resultados.hidden=true;};return b;});
+   if(!hallados.length){const t=resultados.querySelector('p')||document.createElement('p');t.textContent='Ningún lugar se llama así';filas.push(t);}
+   filas.forEach((f,i)=>{const actual=resultados.children[i];if(actual!==f)resultados.insertBefore(f,actual||null);});
+   while(resultados.children.length>filas.length)resultados.lastElementChild.remove();
    resultados.hidden=false;};
   buscador.oninput=buscar;buscador.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();resultados.querySelector('button')?.click();}};
   const llenar=()=>{const w=W();sel.innerHTML='';const op=(v,t)=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.append(o);};op('','Selecciona un lugar');

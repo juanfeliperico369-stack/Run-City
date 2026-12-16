@@ -88,6 +88,7 @@ Después lo fue afinando con sus pedidos:
 - **Deja las ciclorrutas enteras** y verdes (`#2e9d55`) con su borde blanco: 120 km por pedazos, sobre el relieve y encima de la calle cuando pasan por ella.
 - **Arma la ciudad de lejos** (`lejos-valle.mjs`): 454 teselas de 1 km, cada una con su relieve, su foto desde arriba y una caja por edificio. Así se ve la ciudad entera desde los cerros.
 - **Deja rural lo rural** (`rural-valle.mjs`): las veredas, como La Veta, El Noral, Piedras Blancas o Las Palmas, llevan monte y no piso de ciudad.
+- **El monte alrededor del jugador** (`juego/src/monte.js`, 0.49): fuera de los sectores, sobre el relieve de las teselas, crecen manchas de bosque y potreros con arbustos, árboles sueltos y piedras. En lo empinado hay más piedra, en las cañadas más bosque y en lo urbano de lo lejano solo algún arbusto. Nada crece dentro de un sector ni de un edificio de lo lejano.
 - **Hace la base del mapa** (`mundo/tuberia/mapa_base.py`): el relieve, las huellas en ladrillo liso, los verdes y el agua, con 91 teselas de 5 m donde hay ciudad.
 - **Viste lo genérico** con las 20 tipologías de Medellín: ladrillo, azoteas de concreto, balcones, rejas y antenas. Lo que es cada edificio sale de los datos: colegios, templos, salud, industria y los locales del primer piso.
 - **Pone las canchas en sus terrazas** sobre la montaña, con su muro, la malla alta y los cerramientos de colegios, universidades, hospitales, cementerios y unidades deportivas: la reja, el portón, la portería y la talanquera.
@@ -341,8 +342,9 @@ El detalle, versión por versión, está en `VERSION.json` y en `docs/BITACORA.m
 ## 14. Lo que falta
 
 La lista en orden, con quién y cómo, está en `docs/RELEVO-SECCION-RUN-CITY.md` § 5. Lo grande:
-- comprobar que la 0.47.0 quedó publicada;
-- la vegetación del monte, que hoy se ve verde liso con pocos puntos;
+- comprobar que la 0.49.0 quedó publicada;
+- las calles, lo que falta del mundo y la verificación del craqueo (los puntos 4 a 6 de la lista del autor);
+- tirarse por un barranco con más física de caída (el monte ya tiene vegetación desde la 0.49);
 - el rendimiento en el teléfono de referencia;
 - el resto de la F7 (la ficha de la tienda, la DNDA y las pruebas con personas);
 - renumerar la misión de Guatapé.

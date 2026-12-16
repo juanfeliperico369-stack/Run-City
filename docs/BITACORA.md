@@ -2,6 +2,20 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 16-dic-2026 · Run City 0.49.0 «El monte» · el Claude central: el punto 7 de la lista (el monte con vegetación)
+
+- **El monte** (`juego/src/monte.js`): desde la 0.47 el monte fuera de los sectores se camina, pero se veía liso.
+  - Ahora, alrededor del jugador, crecen manchas de bosque (copas en tres formas y algún pino) y potreros con arbustos, árboles sueltos y piedras, según un ruido suave de 110 m.
+  - En lo muy empinado hay más piedra, en las cañadas más bosque y en lo urbano de lo lejano solo algún arbusto.
+  - Se siembra en celdas de 16 m hasta 230 m (150 m en calidad baja). Cada celda sale siempre igual y crece de a poco en el borde.
+  - Son 6 mallas instanciadas con el material del decorado, el corte de la cámara incluido. `conCorte` (`mundo.js`) ahora toma la posición de cada instancia.
+  - El pasto de `vegetacion.js` también crece en el monte.
+  - `lejos.js` sabe dónde están sus edificios (`cajasEn`), y el monte no siembra adentro.
+- **Pruebas:** nueva `juego/pruebas/monte.mjs` (en la CI del juego): en el corredor de Las Palmas, a 60 m del monte, revisa que nada caiga dentro de un sector, que todo quede sobre su suelo, que cada celda salga siempre igual, las 6 mallas con el corte y que en Orbe no haya monte. Siguen en verde `lejos-navegador.mjs` y `todo-el-mapa.mjs`.
+- **El buscador del mapa ya no pierde el toque** (`gps.js`): si la red de calles del GPS llegaba con un nombre ya escrito, la lista de resultados se rehacía entera. El botón que se iba a tocar desaparecía, y el toque se perdía o caía en otro. Ahora la lista se pone al día en su sitio: los resultados que ya estaban siguen siendo los mismos botones y los nuevos se suman. `todo-el-mapa.mjs` lo comprueba reteniendo esa red hasta después de escribir, como con una conexión lenta (en la CI fallaba por esto, con el botón quitado).
+- **Lo que falta del punto 7:** tirarse por un barranco con más física de caída. Hoy se baja sin pared y se cae con la gravedad, pero una ladera lisa se baja caminando. Hay que medirlo con el autor.
+- **Firma:** — el Claude central
+
 ## 16-dic-2026 · Run City 0.48.0 «Todo el transporte» · el Claude central: la lista del autor del 14‑dic (1 a 3) y lo publicado limpio
 
 - **El pedido del autor (15‑dic):** «el juego completo… profesional, sin las notas innecesarias dentro del juego y el código de IA y sin rastro de uso de IA, todo limpio», y seguir con lo que falta.
