@@ -1,12 +1,9 @@
-/* Run City · vitrina de los modelos rehechos de Run Scooter (para el autor y para la revisión visual de las pruebas).
-   Muestra los 17 vehículos con el repartidor, la gente y la ciudad, en una fila a escala real, con la paleta del Centro de Orbe. */
 import * as THREE from '../../comun/three.js';
 import { crearPersonaje, vestuarioMentor } from '../../comun/modelos/personaje.js';
 import { CIUDAD } from '../../comun/modelos/ciudad.js';
 import { OBJETOS } from '../../comun/modelos/objetos.js';
 import { materialPlano } from '../../comun/modelos/malla.js';
 import { carroTrafico, motoTrafico, ciclistaTrafico } from '../../comun/modelos/vehiculos.js';
-
 const cv = document.getElementById('cv');
 const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
 r.setPixelRatio(Math.min(2, devicePixelRatio || 1));
@@ -29,12 +26,12 @@ function tam() { const w = innerWidth, h = innerHeight; r.setSize(w, h, false); 
 addEventListener('resize', tam); tam();
 let t = 0;
 function cuadro() {
-  t += 1 / 60;
-  const ang = 0.35 + Math.sin(t * 0.15) * 0.15;
-  cam.position.set(Math.sin(ang) * 26, 13, Math.cos(ang) * 26); cam.lookAt(0, 1, 1);
-  personajes.forEach((p, i) => p.posar({ rapidez: 6, fase: t * 6, tiempo: t, dt: 1 / 60, enSuelo: true }));
-  r.render(escena, cam);
-  requestAnimationFrame(cuadro);
+t += 1 / 60;
+const ang = 0.35 + Math.sin(t * 0.15) * 0.15;
+cam.position.set(Math.sin(ang) * 26, 13, Math.cos(ang) * 26); cam.lookAt(0, 1, 1);
+personajes.forEach((p, i) => p.posar({ rapidez: 6, fase: t * 6, tiempo: t, dt: 1 / 60, enSuelo: true }));
+r.render(escena, cam);
+requestAnimationFrame(cuadro);
 }
 cuadro();
 window.RUN_CITY_VITRINA = { listo: true, modelos: personajes.length };

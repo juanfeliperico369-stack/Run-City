@@ -1,23 +1,4 @@
-/* Run City · el acabado (pedido del autor del 9‑dic: «un diseño uniforme de estilos híbridos, conviviendo juntos en cada
-   fotograma, sin necesidad de cambiar opciones», con filtros nuevos). Un solo pase sobre la imagen 3D, siempre encendido:
-   - la tinta: una línea oscura donde cambia la profundidad (los bordes y los pliegues), como un dibujo a mano encima del 3D, que se
-     apaga con la distancia para que el horizonte quede limpio;
-   - el color de la tarde de Medellín: un poco más de saturación y de contraste, las sombras un poco frías y las luces cálidas;
-   - una viñeta suave.
-   Lo usaban Run City y las ediciones 3D por el puente de ediciones/, retirado en A7 (14‑dic); así las tres se ven de la misma familia. Con la calidad baja,
-   o sin WebGL 2, se dibuja directo, como antes. Sin opciones en Ajustes: es el estilo del juego, no un filtro que se escoge. En un
-   teléfono que no da (el cuadro típico de más de 45 ms) se acomoda solo: suelta el antialias y, si no alcanza, se apaga (_medir).
-   (14‑dic; el autor: «hay que mejorar la identidad visual de EnCicla, El Metro y Run City por una estética más única y original»)
-   Cada juego trae su firma (FIRMAS), en el mismo pase y sin tocar el suelo:
-   - la tinta, del color de su interfaz y con algo del color de lo que bordea, como el dibujo con línea de color de la ilustración;
-   - su color: la saturación, el contraste, la luz y la sombra;
-   - la bruma en capas: más allá de lo que rodea al jugador, el aire toma el color del juego y, más lejos, el del horizonte. Es la
-     perspectiva aérea de los pintores (los cerros lejanos se ven más claros y de otro color), en franjas como un afiche serigrafiado.
-     De noche se apaga;
-   - El Metro, además, deja con todo su color lo que tiene color fuerte (sus líneas, sus trenes y sus avisos) y calma lo demás, como
-     su plano. */
 import { THREE } from './motor.js';
-
 const FRAG = `
 uniform sampler2D tColor; uniform sampler2D tDepth; uniform vec2 uTexel; uniform float uNear; uniform float uFar; uniform float uTinta; uniform float uOrto; uniform float uEsc;
 uniform vec3 uTintaC; uniform vec3 uTintaF; uniform vec4 uColor; uniform vec3 uLuz; uniform vec3 uSombra; uniform vec3 uBrumaA; uniform vec3 uBrumaB; uniform vec3 uBrumaD; uniform vec3 uSel; uniform float uDia;
@@ -70,109 +51,81 @@ void main() {
   vec2 q = vUv - 0.5; s *= 1.0 - dot(q, q) * uColor.w;
   gl_FragColor = vec4(clamp(s, 0.0, 1.0), 1.0);
 }`;
-
-/* las firmas (14‑dic). tinta: su color, fuerza (0,5 era la de antes), propia (cuánto toma del color de lo que bordea) y grosor (en
-   píxeles); sat, con, gamma, luz y sombra: el color; tono: [el color de las sombras, el de las luces] y tonoF, cuánto; papel: [el
-   blanco, el negro] y papelF, cuánto; bruma: [cerca, lejos], brumaD: [empieza, llena] en metros más allá del foco, y brumaF,
-   cuánta; sel: [croma desde, croma hasta, la saturación de lo demás]; vin: la viñeta. La clásica es la de antes, igualita */
 const hex = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
 const NADA = { grad: ['#000000', '#555555', '#aaaaaa', '#ffffff'], gradF: 0, gradSalva: 0, tono: ['#000000', '#ffffff'], tonoF: [0, 0], papel: ['#ffffff', '#000000'], papelF: 0, bruma: ['#000000', '#000000'], brumaD: [100, 600], brumaF: 0, sel: [0, 0.01, 1] };
 export const FIRMAS = {
-  clasica: { ...NADA, tinta: '#000000', fuerza: 0.5, propia: 0, grosor: 1, sat: 1.12, con: 0.06, gamma: 1, luz: [0.024, 0.012, -0.018], sombra: [-0.014, 0, 0.026], vin: 0.3 },
-  /* Run City, la tarde del valle en flor (docs/DIRECCION-VISUAL.md § 4): la tinta verde casi negra, las sombras del verde azulado
-     del cerro, las luces del guayacán, el papel de niebla y, a lo lejos, el rosado de la tarde que se vuelve niebla */
-  'run-city': { tinta: '#12201b', fuerza: 0.66, propia: 0.45, grosor: 1.15, sat: 1.16, con: 0.09, gamma: 1, luz: [0, 0, 0], sombra: [0, 0, 0], grad: ['#12201b', '#2c5a63', '#d2bb93', '#f6ecd8'], gradF: 0.4, gradSalva: 0.55, tono: ['#1f5a5c', '#ffd49a'], tonoF: [0.32, 0.2], papel: ['#eef1e8', '#12201b'], papelF: 0, bruma: ['#e9879f', '#eef1e8'], brumaD: [60, 620], brumaF: 0.24, sel: [0, 0.01, 1], vin: 0.26 },
-  /* EnCicla, el domingo de ciclovía: el azul de noche de su interfaz en la tinta, más gruesa como el trazo de su mapa 2D; colores
-     vivos y claros, las sombras azules y las luces de ámbar y, a lo lejos, el cielo de la mañana */
-  encicla: { tinta: '#0a2342', fuerza: 0.78, propia: 0.2, grosor: 1.6, sat: 1.34, con: 0.1, gamma: 0.94, poster: [5, 0.7], luz: [0, 0, 0], sombra: [0, 0, 0], grad: ['#0a2342', '#2a5a92', '#f0d9a0', '#fff8e6'], gradF: 0.34, gradSalva: 0.6, tono: ['#3a4fa0', '#ffd25a'], tonoF: [0.4, 0.16], papel: ['#f4efd8', '#0a2342'], papelF: 0, bruma: ['#8fd6f5', '#dfe9f5'], brumaD: [80, 760], brumaF: 0.2, sel: [0, 0.01, 1], vin: 0.2 },
-  /* El Metro, su plano: la tinta del azul de su interfaz, fina como un dibujo técnico; las sombras en ese azul, la ciudad en calma y
-     con todo su color lo que lo tiene fuerte (las líneas, los trenes); a lo lejos, la cordillera azul de su panorámica */
-  metro: { tinta: '#13253a', fuerza: 0.58, propia: 0.15, grosor: 1, sat: 1.1, con: 0.12, gamma: 1, luz: [0, 0, 0], sombra: [0, 0, 0], grad: ['#13253a', '#566676', '#c3ccd3', '#f1ece0'], gradF: 0.38, gradSalva: 0.85, tono: ['#28466a', '#f1ece0'], tonoF: [0.15, 0.05], papel: ['#e8ecef', '#13253a'], papelF: 0, bruma: ['#7f9fbf', '#d6ecf3'], brumaD: [50, 560], brumaF: 0.3, sel: [0.14, 0.38, 0.6], vin: 0.14 }
+clasica: { ...NADA, tinta: '#000000', fuerza: 0.5, propia: 0, grosor: 1, sat: 1.12, con: 0.06, gamma: 1, luz: [0.024, 0.012, -0.018], sombra: [-0.014, 0, 0.026], vin: 0.3 },
+'run-city': { tinta: '#12201b', fuerza: 0.66, propia: 0.45, grosor: 1.15, sat: 1.16, con: 0.09, gamma: 1, luz: [0, 0, 0], sombra: [0, 0, 0], grad: ['#12201b', '#2c5a63', '#d2bb93', '#f6ecd8'], gradF: 0.4, gradSalva: 0.55, tono: ['#1f5a5c', '#ffd49a'], tonoF: [0.32, 0.2], papel: ['#eef1e8', '#12201b'], papelF: 0, bruma: ['#e9879f', '#eef1e8'], brumaD: [60, 620], brumaF: 0.24, sel: [0, 0.01, 1], vin: 0.26 },
+encicla: { tinta: '#0a2342', fuerza: 0.78, propia: 0.2, grosor: 1.6, sat: 1.34, con: 0.1, gamma: 0.94, poster: [5, 0.7], luz: [0, 0, 0], sombra: [0, 0, 0], grad: ['#0a2342', '#2a5a92', '#f0d9a0', '#fff8e6'], gradF: 0.34, gradSalva: 0.6, tono: ['#3a4fa0', '#ffd25a'], tonoF: [0.4, 0.16], papel: ['#f4efd8', '#0a2342'], papelF: 0, bruma: ['#8fd6f5', '#dfe9f5'], brumaD: [80, 760], brumaF: 0.2, sel: [0, 0.01, 1], vin: 0.2 },
+metro: { tinta: '#13253a', fuerza: 0.58, propia: 0.15, grosor: 1, sat: 1.1, con: 0.12, gamma: 1, luz: [0, 0, 0], sombra: [0, 0, 0], grad: ['#13253a', '#566676', '#c3ccd3', '#f1ece0'], gradF: 0.38, gradSalva: 0.85, tono: ['#28466a', '#f1ece0'], tonoF: [0.15, 0.05], papel: ['#e8ecef', '#13253a'], papelF: 0, bruma: ['#7f9fbf', '#d6ecf3'], brumaD: [50, 560], brumaF: 0.3, sel: [0.14, 0.38, 0.6], vin: 0.14 }
 };
-
 export class Acabado {
-  constructor(render, { calidad = 'media', activo = true, firma = 'run-city' } = {}) {
-    this.r = render; this.activo = !!(activo && calidad !== 'baja' && render.capabilities.isWebGL2); this.tinta = 1;
-    if (!this.activo) return;
-    const flotante = render.extensions.has('EXT_color_buffer_half_float') || render.extensions.has('EXT_color_buffer_float');
-    const dt = new THREE.DepthTexture(2, 2); dt.type = THREE.UnsignedIntType;
-    this.rt = new THREE.WebGLRenderTarget(2, 2, { type: flotante ? THREE.HalfFloatType : THREE.UnsignedByteType, samples: calidad === 'alta' ? 4 : 2, depthTexture: dt });
-    this.mat = new THREE.ShaderMaterial({
-      uniforms: { tColor: { value: this.rt.texture }, tDepth: { value: dt }, uTexel: { value: new THREE.Vector2(0.5, 0.5) }, uNear: { value: 0.5 }, uFar: { value: 2000 }, uTinta: { value: 1 }, uOrto: { value: 0 }, uEsc: { value: 140 }, uDia: { value: 1 },
-        uTintaC: { value: new THREE.Vector3() }, uTintaF: { value: new THREE.Vector3() }, uColor: { value: new THREE.Vector4() }, uLuz: { value: new THREE.Vector3() }, uSombra: { value: new THREE.Vector3() },
-        uBrumaA: { value: new THREE.Vector3() }, uBrumaB: { value: new THREE.Vector3() }, uBrumaD: { value: new THREE.Vector3() }, uSel: { value: new THREE.Vector3() },
-        uSombraC: { value: new THREE.Vector3() }, uLuzC: { value: new THREE.Vector3() }, uPapel: { value: new THREE.Vector3() }, uNegro: { value: new THREE.Vector3() }, uTono: { value: new THREE.Vector3() },
-        uG0: { value: new THREE.Vector3() }, uG1: { value: new THREE.Vector3() }, uG2: { value: new THREE.Vector3() }, uG3: { value: new THREE.Vector3() }, uGrad: { value: new THREE.Vector2() }, uPoster: { value: new THREE.Vector2() } },
-      vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }', fragmentShader: FRAG, depthTest: false, depthWrite: false
-    });
-    const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.mat); q.frustumCulled = false;
-    this.escena = new THREE.Scene(); this.escena.add(q); this.cam = new THREE.Camera();
-    this.ponerFirma(firma);
-  }
-  /* la firma del juego (FIRMAS); una que no existe deja la de Run City */
-  ponerFirma(nombre) {
-    const f = FIRMAS[nombre] || FIRMAS['run-city']; this.firma = FIRMAS[nombre] ? nombre : 'run-city';
-    if (!this.mat) return;
-    const u = this.mat.uniforms;
-    u.uTintaC.value.set(...hex(f.tinta)); u.uTintaF.value.set(f.fuerza, f.propia, f.grosor);
-    u.uColor.value.set(f.sat, f.con, f.gamma, f.vin); u.uLuz.value.set(...f.luz); u.uSombra.value.set(...f.sombra);
-    u.uBrumaA.value.set(...hex(f.bruma[0])); u.uBrumaB.value.set(...hex(f.bruma[1])); u.uBrumaD.value.set(f.brumaD[0], f.brumaD[1], f.brumaF);
-    u.uSel.value.set(...f.sel); u.uSombraC.value.set(...hex(f.tono[0])); u.uLuzC.value.set(...hex(f.tono[1])); u.uPapel.value.set(...hex(f.papel[0])); u.uNegro.value.set(...hex(f.papel[1]));
-    u.uTono.value.set(f.tonoF[0], f.tonoF[1], f.papelF);
-    for (let k = 0; k < 4; k++) u['uG' + k].value.set(...hex(f.grad[k])); u.uGrad.value.set(f.gradF, f.gradSalva); u.uPoster.value.set(...(f.poster || [0, 0]));
-  }
-  tam() { }   /* el tamaño sale del lienzo en cada cuadro */
-  /* dibuja la escena con el acabado (la tinta usa el cerca y el lejos de la cámara; en una cámara paralela, la profundidad es lineal).
-     tinta: cuánta tinta en este cuadro (por omisión, this.tinta) */
-  dibujar(escena, camara, tinta = this.tinta) {
-    const r = this.r;
-    if (!this.activo || !(camara.isPerspectiveCamera || camara.isOrthographicCamera)) { r.render(escena, camara); return; }
-    const W = r.domElement.width, H = r.domElement.height;
-    if (this.rt.width !== W || this.rt.height !== H) { this.rt.setSize(W, H); this.mat.uniforms.uTexel.value.set(1 / W, 1 / H); }
-    const u = this.mat.uniforms; u.uNear.value = camara.near; u.uFar.value = camara.far; u.uTinta.value = tinta; u.uOrto.value = camara.isOrthographicCamera ? 1 : 0;
-    /* cuánto es de día, por el color del horizonte (la bruma de la escena, que sigue la hora en los tres juegos): de noche, la bruma
-       de la firma se apaga */
-    const h = escena.fog?.color; u.uDia.value = h ? Math.min(1, Math.max(0, (0.2126 * h.r + 0.7152 * h.g + 0.0722 * h.b - 0.03) / 0.27)) : 1;
-    /* las cuentas del cuadro (render.info: llamadas de dibujo y triángulos, que leen el diagnóstico y las pruebas): las de la escena,
-       como las cuenta three.js (reinicia después del pase de las sombras, que no entra), más la del pase. Sin esto, el render() del
-       pase las reiniciaba y quedaban en una llamada */
-    const prev = r.getRenderTarget(), info = r.info, auto = info.autoReset;
-    r.setRenderTarget(this.rt); r.render(escena, camara); r.setRenderTarget(prev);
-    info.autoReset = false;
-    try { r.render(this.escena, this.cam); } finally { info.autoReset = auto; }
-    this._medir();
-    if (this._aDirecto) this._prepararDirecto(escena, camara);
-  }
-  /* (14‑dic, A8) dibujar directo cambia el programa de sombreado de cada material (la pantalla va en sRGB y el lienzo del acabado en
-     lineal), y armarlos todos en el cuadro del cambio era el tirón más largo de la sesión (unos 600 ms a CPU 4×, 22 programas). Ahora
-     se piden antes (render.compile con la pantalla de destino) y se sigue con el acabado mientras el navegador los arma aparte
-     (KHR_parallel_shader_compile): se apaga cuando estén listos, o a los 3 s. Sin esa extensión, se espera 1 s, que es lo que tarda */
-  _prepararDirecto(escena, camara) {
-    const r = this.r, t = performance.now();
-    if (!this._listos) {
-      const prev = r.getRenderTarget(); r.setRenderTarget(null);
-      try { this._listos = [...r.compile(escena, camara)].map(m => r.properties.get(m).currentProgram).filter(p => p?.isReady); }
-      catch { this._listos = []; } finally { r.setRenderTarget(prev); }
-      this._tListos = t; return;
-    }
-    const espera = t - this._tListos;
-    if (r.extensions.has('KHR_parallel_shader_compile') ? espera < 3000 && !this._listos.every(p => p.isReady()) : espera < 1000) return;
-    this.activo = false; this.rt.dispose(); this.paso = 'directo'; this._aDirecto = false; this._listos = null;
-  }
-  /* (9‑dic, la flexibilidad y la R10 del plan: «nada se siente lento») el acabado se acomoda al teléfono. Si el cuadro típico (la
-     mediana de una ventana de 2 s) pasa de 45 ms, primero suelta el antialias y, si sigue lento, se apaga y se dibuja directo, como en
-     la calidad baja. No vuelve en la sesión (así no titila). La carga (los primeros 3 s) y las pausas largas (la pestaña oculta) no
-     cuentan. this.paso dice en qué va: 'completo', 'sin antialias' o 'directo' */
-  _medir() {
-    const t = performance.now();
-    if (this._t0 === undefined) { this._t0 = this._t = t; this._v = []; this.paso = 'completo'; return; }
-    const dt = t - this._t; this._t = t;
-    if (!this.activo || dt > 1000 || t - this._t0 < 3000) return;
-    const v = this._v; v.push(dt); let suma = 0; for (const x of v) suma += x;
-    if (suma < 2000 || v.length < 12) return;
-    v.sort((x, y) => x - y); const mediana = v[v.length >> 1]; v.length = 0;
-    if (mediana <= 45) return;
-    if (this.rt.samples > 0) { this.rt.samples = 0; this.rt.dispose(); this.paso = 'sin antialias'; }
-    else this._aDirecto = true;   // (14‑dic, A8) se apaga cuando sus sombreadores para la pantalla estén listos (_prepararDirecto)
-  }
+constructor(render, { calidad = 'media', activo = true, firma = 'run-city' } = {}) {
+this.r = render; this.activo = !!(activo && calidad !== 'baja' && render.capabilities.isWebGL2); this.tinta = 1;
+if (!this.activo) return;
+const flotante = render.extensions.has('EXT_color_buffer_half_float') || render.extensions.has('EXT_color_buffer_float');
+const dt = new THREE.DepthTexture(2, 2); dt.type = THREE.UnsignedIntType;
+this.rt = new THREE.WebGLRenderTarget(2, 2, { type: flotante ? THREE.HalfFloatType : THREE.UnsignedByteType, samples: calidad === 'alta' ? 4 : 2, depthTexture: dt });
+this.mat = new THREE.ShaderMaterial({
+uniforms: { tColor: { value: this.rt.texture }, tDepth: { value: dt }, uTexel: { value: new THREE.Vector2(0.5, 0.5) }, uNear: { value: 0.5 }, uFar: { value: 2000 }, uTinta: { value: 1 }, uOrto: { value: 0 }, uEsc: { value: 140 }, uDia: { value: 1 },
+uTintaC: { value: new THREE.Vector3() }, uTintaF: { value: new THREE.Vector3() }, uColor: { value: new THREE.Vector4() }, uLuz: { value: new THREE.Vector3() }, uSombra: { value: new THREE.Vector3() },
+uBrumaA: { value: new THREE.Vector3() }, uBrumaB: { value: new THREE.Vector3() }, uBrumaD: { value: new THREE.Vector3() }, uSel: { value: new THREE.Vector3() },
+uSombraC: { value: new THREE.Vector3() }, uLuzC: { value: new THREE.Vector3() }, uPapel: { value: new THREE.Vector3() }, uNegro: { value: new THREE.Vector3() }, uTono: { value: new THREE.Vector3() },
+uG0: { value: new THREE.Vector3() }, uG1: { value: new THREE.Vector3() }, uG2: { value: new THREE.Vector3() }, uG3: { value: new THREE.Vector3() }, uGrad: { value: new THREE.Vector2() }, uPoster: { value: new THREE.Vector2() } },
+vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }', fragmentShader: FRAG, depthTest: false, depthWrite: false
+});
+const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.mat); q.frustumCulled = false;
+this.escena = new THREE.Scene(); this.escena.add(q); this.cam = new THREE.Camera();
+this.ponerFirma(firma);
+}
+ponerFirma(nombre) {
+const f = FIRMAS[nombre] || FIRMAS['run-city']; this.firma = FIRMAS[nombre] ? nombre : 'run-city';
+if (!this.mat) return;
+const u = this.mat.uniforms;
+u.uTintaC.value.set(...hex(f.tinta)); u.uTintaF.value.set(f.fuerza, f.propia, f.grosor);
+u.uColor.value.set(f.sat, f.con, f.gamma, f.vin); u.uLuz.value.set(...f.luz); u.uSombra.value.set(...f.sombra);
+u.uBrumaA.value.set(...hex(f.bruma[0])); u.uBrumaB.value.set(...hex(f.bruma[1])); u.uBrumaD.value.set(f.brumaD[0], f.brumaD[1], f.brumaF);
+u.uSel.value.set(...f.sel); u.uSombraC.value.set(...hex(f.tono[0])); u.uLuzC.value.set(...hex(f.tono[1])); u.uPapel.value.set(...hex(f.papel[0])); u.uNegro.value.set(...hex(f.papel[1]));
+u.uTono.value.set(f.tonoF[0], f.tonoF[1], f.papelF);
+for (let k = 0; k < 4; k++) u['uG' + k].value.set(...hex(f.grad[k])); u.uGrad.value.set(f.gradF, f.gradSalva); u.uPoster.value.set(...(f.poster || [0, 0]));
+}
+tam() { }
+dibujar(escena, camara, tinta = this.tinta) {
+const r = this.r;
+if (!this.activo || !(camara.isPerspectiveCamera || camara.isOrthographicCamera)) { r.render(escena, camara); return; }
+const W = r.domElement.width, H = r.domElement.height;
+if (this.rt.width !== W || this.rt.height !== H) { this.rt.setSize(W, H); this.mat.uniforms.uTexel.value.set(1 / W, 1 / H); }
+const u = this.mat.uniforms; u.uNear.value = camara.near; u.uFar.value = camara.far; u.uTinta.value = tinta; u.uOrto.value = camara.isOrthographicCamera ? 1 : 0;
+const h = escena.fog?.color; u.uDia.value = h ? Math.min(1, Math.max(0, (0.2126 * h.r + 0.7152 * h.g + 0.0722 * h.b - 0.03) / 0.27)) : 1;
+const prev = r.getRenderTarget(), info = r.info, auto = info.autoReset;
+r.setRenderTarget(this.rt); r.render(escena, camara); r.setRenderTarget(prev);
+info.autoReset = false;
+try { r.render(this.escena, this.cam); } finally { info.autoReset = auto; }
+this._medir();
+if (this._aDirecto) this._prepararDirecto(escena, camara);
+}
+_prepararDirecto(escena, camara) {
+const r = this.r, t = performance.now();
+if (!this._listos) {
+const prev = r.getRenderTarget(); r.setRenderTarget(null);
+try { this._listos = [...r.compile(escena, camara)].map(m => r.properties.get(m).currentProgram).filter(p => p?.isReady); }
+catch { this._listos = []; } finally { r.setRenderTarget(prev); }
+this._tListos = t; return;
+}
+const espera = t - this._tListos;
+if (r.extensions.has('KHR_parallel_shader_compile') ? espera < 3000 && !this._listos.every(p => p.isReady()) : espera < 1000) return;
+this.activo = false; this.rt.dispose(); this.paso = 'directo'; this._aDirecto = false; this._listos = null;
+}
+_medir() {
+const t = performance.now();
+if (this._t0 === undefined) { this._t0 = this._t = t; this._v = []; this.paso = 'completo'; return; }
+const dt = t - this._t; this._t = t;
+if (!this.activo || dt > 1000 || t - this._t0 < 3000) return;
+const v = this._v; v.push(dt); let suma = 0; for (const x of v) suma += x;
+if (suma < 2000 || v.length < 12) return;
+v.sort((x, y) => x - y); const mediana = v[v.length >> 1]; v.length = 0;
+if (mediana <= 45) return;
+if (this.rt.samples > 0) { this.rt.samples = 0; this.rt.dispose(); this.paso = 'sin antialias'; }
+else this._aDirecto = true;
+}
 }

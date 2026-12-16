@@ -1,14 +1,10 @@
-/* G-5 · referencia de diseño Eón, no importada por juego/.
- * Mantiene los controles tocables; la misión conserva título y distancia
- * durante el diálogo, el objetivo completo vuelve al cerrar el diálogo.
- * No cambia los eventos ni el estado de la partida. */
 #hud #dialogo {
-  width: min(380px, 92vw);
-  grid-template-columns: minmax(0, 1fr) 104px;
-  grid-template-areas: "quien seguir" "texto seguir";
-  gap: 2px 8px;
-  padding: 5px 8px 6px;
-  border-radius: 12px;
+width: min(380px, 92vw);
+grid-template-columns: minmax(0, 1fr) 104px;
+grid-template-areas: "quien seguir" "texto seguir";
+gap: 2px 8px;
+padding: 5px 8px 6px;
+border-radius: 12px;
 }
 #hud #dialogo b { font-size: 13px; line-height: 1.15; }
 #hud #dialogo p { font-size: 15px; line-height: 1.3; max-height: calc(1.3em * var(--dialogo-lineas, 2)); }
@@ -20,22 +16,18 @@
 #hud #botones { grid-template-columns: 48px 56px; gap: 8px; }
 #hud #arriba-der { gap: 8px; }
 @media (orientation: landscape) and (max-height: 500px) {
-  #hud #dialogo { top: calc(var(--seguro-arriba) + 48px); bottom: auto; }
-  #hud #mision { max-width: 24vw; }
-  #hud #aviso { top: calc(var(--seguro-arriba) + 135px); }
-  #hud #lugar { top: var(--seguro-arriba); }
+#hud #dialogo { top: calc(var(--seguro-arriba) + 48px); bottom: auto; }
+#hud #mision { max-width: 24vw; }
+#hud #aviso { top: calc(var(--seguro-arriba) + 135px); }
+#hud #lugar { top: var(--seguro-arriba); }
 }
 @media (orientation: portrait) {
-  #hud #dialogo { bottom: calc(var(--seguro-abajo) + 206px); top: auto; }
-  #hud #aviso { top: calc(var(--seguro-arriba) + 135px); }
+#hud #dialogo { bottom: calc(var(--seguro-abajo) + 206px); top: auto; }
+#hud #aviso { top: calc(var(--seguro-arriba) + 135px); }
 }
-
-/* Variante R2: en horizontal el diálogo va a una banda lateral izquierda,
-   por encima de la zona de palanca; el objetivo queda resumido mientras habla.
-   Se mantiene la columna de 104 px (paginación estable) y se limita altura. */
 @media (orientation: landscape) and (max-height: 500px) {
-  #hud #dialogo { left: 8px; transform: none; top: calc(var(--seguro-arriba) + 88px); width: min(380px, 92vw); }
-  #hud #mision { top: calc(var(--seguro-arriba) + 48px); max-width: 24vw; }
-  #hud:has(#dialogo:not([hidden])) #aviso { visibility: hidden; }
-  #hud:has(#dialogo:not([hidden])) #mision { visibility: hidden; }
+#hud #dialogo { left: 8px; transform: none; top: calc(var(--seguro-arriba) + 88px); width: min(380px, 92vw); }
+#hud #mision { top: calc(var(--seguro-arriba) + 48px); max-width: 24vw; }
+#hud:has(#dialogo:not([hidden])) #aviso { visibility: hidden; }
+#hud:has(#dialogo:not([hidden])) #mision { visibility: hidden; }
 }

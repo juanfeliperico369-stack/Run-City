@@ -1,4 +1,4 @@
-Run City 0.47.0 (Más rápido y Directo)
-Run-City=474bbf9
+Run City 0.49.0 (El monte)
+Run-City=b185032
 motorcity=81c0241
-armado=326009fb267fdbd088d0
+armado=c46bf84ba8520f2c5458

@@ -1,21 +1,13 @@
-/* Motor City 6 · render/vias.js — el asfalto de las vías y las ciclorrutas, sin texturas: el grano del asfalto, el bordillo
-   de concreto a cada lado, las líneas (la del centro discontinua, las de borde continuas) y las cebras antes de los cruces
-   con semáforo o paso de cebra. Las líneas se apagan en los cruces (los primeros y últimos metros de cada tramo), como en
-   una calle de verdad. Es la señalización horizontal de una vía real (no es arte pintado en el suelo).
-   Atributo (lo pone mundo/sectores-3d.js): aVia = (metros a lo largo, lado de −1 a 1, largo del tramo, cebras: 1 al
-   empezar, 2 al terminar, 3 las dos). Opciones: { ciclovia } para la ciclorruta (líneas blancas, sin amarilla). */
-
-/* el largo del tramo y sus cebras van sin interpolar («flat»): son del tramo, no del punto */
-const VERTICE = /* glsl */`
+const VERTICE = `
 attribute vec4 aVia;
 varying vec2 vVia; flat varying vec2 vViaTramo; varying vec3 vViaMundo;`;
-const FRAGMENTO = /* glsl */`
+const FRAGMENTO = `
 varying vec2 vVia; flat varying vec2 vViaTramo; varying vec3 vViaMundo;
 float viaBanda(float f, float a, float b, float w) { return smoothstep(a - w, a + w, f) * (1.0 - smoothstep(b - w, b + w, f)); }
 float viaHash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 float viaRuido(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(viaHash(i), viaHash(i + vec2(1.0, 0.0)), f.x), mix(viaHash(i + vec2(0.0, 1.0)), viaHash(i + vec2(1.0, 1.0)), f.x), f.y); }`;
-const PATRON = (ciclovia) => /* glsl */`
+const PATRON = (ciclovia) => `
   {
     float s = vVia.x, t = vVia.y, largo = max(vViaTramo.x, 0.01), cebras = vViaTramo.y;
     float ps = max(fwidth(s), 1e-4), pt = max(fwidth(t), 1e-4);
@@ -43,34 +35,30 @@ const PATRON = (ciclovia) => /* glsl */`
     color = mix(color, vec3(0.62, 0.61, 0.58), bordillo);`}
     diffuseColor.rgb = color;
   }`;
-
-/** Pone el asfalto y la señalización en un material estándar. Devuelve el mismo material. */
 export function aplicarVias(material, { ciclovia = false } = {}) {
-  if (!material || material.userData.vias) return material;
-  material.userData.vias = true;
-  const previo = material.onBeforeCompile;
-  material.onBeforeCompile = (sh, r) => {
-    previo?.call(material, sh, r);
-    sh.vertexShader = VERTICE + '\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+if (!material || material.userData.vias) return material;
+material.userData.vias = true;
+const previo = material.onBeforeCompile;
+material.onBeforeCompile = (sh, r) => {
+previo?.call(material, sh, r);
+sh.vertexShader = VERTICE + '\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
       vVia = aVia.xy; vViaTramo = aVia.zw; vViaMundo = (modelMatrix * vec4(transformed, 1.0)).xyz;`);
-    sh.fragmentShader = FRAGMENTO + '\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + PATRON(ciclovia));
-  };
-  const clave = material.customProgramCacheKey?.bind(material);
-  material.customProgramCacheKey = () => (clave ? clave() : '') + (ciclovia ? '|ciclovia' : '|via');
-  material.needsUpdate = true;
-  return material;
+sh.fragmentShader = FRAGMENTO + '\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + PATRON(ciclovia));
+};
+const clave = material.customProgramCacheKey?.bind(material);
+material.customProgramCacheKey = () => (clave ? clave() : '') + (ciclovia ? '|ciclovia' : '|via');
+material.needsUpdate = true;
+return material;
 }
-
-/** El suelo natural: el pasto o la tierra con manchas suaves (más claro y más oscuro), para que no se vea de un solo color. */
 export function aplicarSuelo(material) {
-  if (!material || material.userData.suelo) return material;
-  material.userData.suelo = true;
-  const previo = material.onBeforeCompile;
-  material.onBeforeCompile = (sh, r) => {
-    previo?.call(material, sh, r);
-    sh.vertexShader = 'varying vec3 vSueloMundo;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+if (!material || material.userData.suelo) return material;
+material.userData.suelo = true;
+const previo = material.onBeforeCompile;
+material.onBeforeCompile = (sh, r) => {
+previo?.call(material, sh, r);
+sh.vertexShader = 'varying vec3 vSueloMundo;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
       vSueloMundo = (modelMatrix * vec4(transformed, 1.0)).xyz;`);
-    sh.fragmentShader = `varying vec3 vSueloMundo;
+sh.fragmentShader = `varying vec3 vSueloMundo;
 float sueloHash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 float sueloRuido(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(sueloHash(i), sueloHash(i + vec2(1.0, 0.0)), f.x), mix(sueloHash(i + vec2(0.0, 1.0)), sueloHash(i + vec2(1.0, 1.0)), f.x), f.y); }
@@ -80,9 +68,9 @@ float sueloRuido(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2
         diffuseColor.rgb *= 0.84 + 0.3 * n;
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.06, 1.0, 0.86), smoothstep(0.55, 0.8, sueloRuido(vSueloMundo.xz * 0.04)));   /* parches más secos */
       }`);
-  };
-  const clave = material.customProgramCacheKey?.bind(material);
-  material.customProgramCacheKey = () => (clave ? clave() : '') + '|suelo';
-  material.needsUpdate = true;
-  return material;
+};
+const clave = material.customProgramCacheKey?.bind(material);
+material.customProgramCacheKey = () => (clave ? clave() : '') + '|suelo';
+material.needsUpdate = true;
+return material;
 }

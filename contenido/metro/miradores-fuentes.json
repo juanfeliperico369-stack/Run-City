@@ -2,7 +2,7 @@
   "version": 1,
   "fecha_verificacion": "2026-12-06",
   "origen_codigo": "juego/src/modos/perspectivas.js (VISTAS, PR #126)",
-  "nota": "Verificación factual de las 11 vistas de Miradores («Contemplar el valle»). No se modifica perspectivas.js aquí; los hallazgos de corrección se proponen explícitamente para que Claude B / Claude A los apliquen al integrar.",
+  "nota": "Verificación factual de las 11 vistas de Miradores («Contemplar el valle»). No se modifica perspectivas.js aquí; los hallazgos de corrección se proponen explícitamente para aplicarlos al integrar.",
   "vistas": [
     {
       "id": "valle",

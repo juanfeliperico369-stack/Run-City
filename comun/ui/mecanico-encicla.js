@@ -1,74 +1,60 @@
-/* EnCicla · Panel 2D de Taller «Mecánico» (vista lateral · Ronda 6-dic § 2.1)
-   Módulo puro de interfaz + controlador DOM desacoplado de la lógica de turnos:
-   - Plano vectorial SVG en vista lateral de bicicleta pública (sin logotipos ajenos ni recursos externos).
-   - Lectura por forma además del color (A-4): ● Lista, ▲ Avería, ◆ Ajuste.
-   - 4 herramientas táctiles (>= 48 px) y 5 piezas diagnosticables listas para conectar el simulador. */
-
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const num = (v, d = 0) => (Number.isFinite(Number(v)) ? Math.max(0, Math.round(Number(v))) : d);
-
 export const ESTADOS_PIEZA = Object.freeze({
-  ok: Object.freeze({ id: 'ok', forma: '●', etiqueta: 'Lista', color: '#26824b' }),
-  averia: Object.freeze({ id: 'averia', forma: '▲', etiqueta: 'Avería', color: '#b83c24' }),
-  desgaste: Object.freeze({ id: 'desgaste', forma: '◆', etiqueta: 'Ajuste', color: '#8a4b00' })
+ok: Object.freeze({ id: 'ok', forma: '●', etiqueta: 'Lista', color: '#26824b' }),
+averia: Object.freeze({ id: 'averia', forma: '▲', etiqueta: 'Avería', color: '#b83c24' }),
+desgaste: Object.freeze({ id: 'desgaste', forma: '◆', etiqueta: 'Ajuste', color: '#8a4b00' })
 });
-
 export const HERRAMIENTAS_TALLER = Object.freeze([
-  { id: 'parche', icono: '🩹', nombre: 'Parche y bomba', sirvePara: ['rueda_del'] },
-  { id: 'llave', icono: '🔧', nombre: 'Llave Allen', sirvePara: ['frenos', 'sillin'] },
-  { id: 'aceite', icono: '💧', nombre: 'Aceite y tensor', sirvePara: ['cadena'] },
-  { id: 'probador', icono: '⚡', nombre: 'Probador LED', sirvePara: ['luces'] }
+{ id: 'parche', icono: '🩹', nombre: 'Parche y bomba', sirvePara: ['rueda_del'] },
+{ id: 'llave', icono: '🔧', nombre: 'Llave Allen', sirvePara: ['frenos', 'sillin'] },
+{ id: 'aceite', icono: '💧', nombre: 'Aceite y tensor', sirvePara: ['cadena'] },
+{ id: 'probador', icono: '⚡', nombre: 'Probador LED', sirvePara: ['luces'] }
 ]);
-
 export const ACCIONES_MECANICO = Object.freeze([
-  'seleccionar_herramienta',
-  'aplicar_en_pieza',
-  'siguiente_bici',
-  'pausar',
-  'cerrar'
+'seleccionar_herramienta',
+'aplicar_en_pieza',
+'siguiente_bici',
+'pausar',
+'cerrar'
 ]);
-
-/* Coordenadas en el plano lateral SVG (viewBox 0 0 360 190) para resaltar cada pieza */
 const PUNTOS_SVG = Object.freeze({
-  rueda_del: { x: 274, y: 126 },
-  frenos: { x: 244, y: 58 },
-  cadena: { x: 158, y: 128 },
-  sillin: { x: 132, y: 52 },
-  luces: { x: 284, y: 66 }
+rueda_del: { x: 274, y: 126 },
+frenos: { x: 244, y: 58 },
+cadena: { x: 158, y: 128 },
+sillin: { x: 132, y: 52 },
+luces: { x: 284, y: 66 }
 });
-
 export function estadoDemoMecanico() {
-  return {
-    biciCodigo: 'Bici #104',
-    estacionOrigen: 'Parque Berrío',
-    relojSeg: 75,
-    hojas: 120,
-    racha: 2,
-    pausado: false,
-    herramientaActiva: 'parche',
-    mensajeGomez: '¡Al taller! Selecciona la herramienta correcta y repara las piezas marcadas antes de que cierre el turno.',
-    piezas: [
-      { id: 'rueda_del', nombre: 'Rueda delantera', detalle: 'Llanta pinchada sin presión', estado: 'averia', herramientaIdeal: 'parche' },
-      { id: 'cadena', nombre: 'Cadena y tensor', detalle: 'Cadena floja y reseca', estado: 'desgaste', herramientaIdeal: 'aceite' },
-      { id: 'frenos', nombre: 'Frenos y guayas', detalle: 'Pastilla desajustada', estado: 'desgaste', herramientaIdeal: 'llave' },
-      { id: 'sillin', nombre: 'Sillín y abrazadera', detalle: 'Altura firme y segura', estado: 'ok', herramientaIdeal: 'llave' },
-      { id: 'luces', nombre: 'Canasta y farola LED', detalle: 'Luz frontal en orden', estado: 'ok', herramientaIdeal: 'probador' }
-    ]
-  };
+return {
+biciCodigo: 'Bici #104',
+estacionOrigen: 'Parque Berrío',
+relojSeg: 75,
+hojas: 120,
+racha: 2,
+pausado: false,
+herramientaActiva: 'parche',
+mensajeGomez: '¡Al taller! Selecciona la herramienta correcta y repara las piezas marcadas antes de que cierre el turno.',
+piezas: [
+{ id: 'rueda_del', nombre: 'Rueda delantera', detalle: 'Llanta pinchada sin presión', estado: 'averia', herramientaIdeal: 'parche' },
+{ id: 'cadena', nombre: 'Cadena y tensor', detalle: 'Cadena floja y reseca', estado: 'desgaste', herramientaIdeal: 'aceite' },
+{ id: 'frenos', nombre: 'Frenos y guayas', detalle: 'Pastilla desajustada', estado: 'desgaste', herramientaIdeal: 'llave' },
+{ id: 'sillin', nombre: 'Sillín y abrazadera', detalle: 'Altura firme y segura', estado: 'ok', herramientaIdeal: 'llave' },
+{ id: 'luces', nombre: 'Canasta y farola LED', detalle: 'Luz frontal en orden', estado: 'ok', herramientaIdeal: 'probador' }
+]
+};
 }
-
 function svgBicicletaLateral(piezas) {
-  const marcadores = piezas.map(p => {
-    const pt = PUNTOS_SVG[p.id];
-    if (!pt) return '';
-    const meta = ESTADOS_PIEZA[p.estado] || ESTADOS_PIEZA.ok;
-    return `<g aria-hidden="true">
+const marcadores = piezas.map(p => {
+const pt = PUNTOS_SVG[p.id];
+if (!pt) return '';
+const meta = ESTADOS_PIEZA[p.estado] || ESTADOS_PIEZA.ok;
+return `<g aria-hidden="true">
       <circle cx="${pt.x}" cy="${pt.y}" r="14" fill="${meta.color}" stroke="#ffffff" stroke-width="2.5"/>
       <text x="${pt.x}" y="${pt.y + 4.5}" text-anchor="middle" font-size="13" font-weight="900" fill="#ffffff">${meta.forma}</text>
     </g>`;
-  }).join('');
-
-  return `<svg class="mec-svg" viewBox="0 0 360 190" role="img" aria-label="Vista lateral de bicicleta pública en banco de taller">
+}).join('');
+return `<svg class="mec-svg" viewBox="0 0 360 190" role="img" aria-label="Vista lateral de bicicleta pública en banco de taller">
     <rect x="0" y="168" width="360" height="8" rx="4" fill="#c9dcd2"/>
     <!-- Rueda trasera y delantera -->
     <circle cx="94" cy="126" r="40" fill="none" stroke="#1e272c" stroke-width="9"/>
@@ -90,26 +76,23 @@ function svgBicicletaLateral(piezas) {
     ${marcadores}
   </svg>`;
 }
-
 export function htmlPanelMecanico(estadoEntrada = {}) {
-  const e = { ...estadoDemoMecanico(), ...estadoEntrada };
-  const piezas = Array.isArray(e.piezas) ? e.piezas : [];
-  const pendientes = piezas.filter(p => p.estado !== 'ok').length;
-  const listaCompleta = pendientes === 0;
-  const seg = num(e.relojSeg, 0);
-  const mm = String(Math.floor(seg / 60)).padStart(2, '0');
-  const ss = String(seg % 60).padStart(2, '0');
-
-  const herrHtml = HERRAMIENTAS_TALLER.map(h => {
-    const sel = e.herramientaActiva === h.id;
-    return `<button type="button" role="radio" class="mec-herr" aria-checked="${sel ? 'true' : 'false'}" data-accion="seleccionar_herramienta" data-herramienta="${esc(h.id)}"><span aria-hidden="true">${h.icono}</span><span>${esc(h.nombre)}</span></button>`;
-  }).join('');
-
-  const piezasHtml = piezas.map(p => {
-    const meta = ESTADOS_PIEZA[p.estado] || ESTADOS_PIEZA.ok;
-    const claseBtn = p.estado === 'averia' ? 'reparar' : p.estado === 'desgaste' ? 'ajustar' : '';
-    const textoBtn = p.estado === 'ok' ? '● Lista' : (p.estado === 'averia' ? 'Reparar' : 'Ajustar');
-    return `<article class="mec-pieza" data-pieza-card="${esc(p.id)}">
+const e = { ...estadoDemoMecanico(), ...estadoEntrada };
+const piezas = Array.isArray(e.piezas) ? e.piezas : [];
+const pendientes = piezas.filter(p => p.estado !== 'ok').length;
+const listaCompleta = pendientes === 0;
+const seg = num(e.relojSeg, 0);
+const mm = String(Math.floor(seg / 60)).padStart(2, '0');
+const ss = String(seg % 60).padStart(2, '0');
+const herrHtml = HERRAMIENTAS_TALLER.map(h => {
+const sel = e.herramientaActiva === h.id;
+return `<button type="button" role="radio" class="mec-herr" aria-checked="${sel ? 'true' : 'false'}" data-accion="seleccionar_herramienta" data-herramienta="${esc(h.id)}"><span aria-hidden="true">${h.icono}</span><span>${esc(h.nombre)}</span></button>`;
+}).join('');
+const piezasHtml = piezas.map(p => {
+const meta = ESTADOS_PIEZA[p.estado] || ESTADOS_PIEZA.ok;
+const claseBtn = p.estado === 'averia' ? 'reparar' : p.estado === 'desgaste' ? 'ajustar' : '';
+const textoBtn = p.estado === 'ok' ? '● Lista' : (p.estado === 'averia' ? 'Reparar' : 'Ajustar');
+return `<article class="mec-pieza" data-pieza-card="${esc(p.id)}">
       <div class="mec-pieza-info">
         <h4 class="mec-pieza-nom">${esc(p.nombre)}</h4>
         <span class="mec-pieza-det">${esc(p.detalle)}</span>
@@ -117,16 +100,12 @@ export function htmlPanelMecanico(estadoEntrada = {}) {
       </div>
       <button type="button" class="mec-btn ${claseBtn}" data-accion="aplicar_en_pieza" data-pieza="${esc(p.id)}"${p.estado === 'ok' ? ' disabled' : ''}>${textoBtn}</button>
     </article>`;
-  }).join('');
-
-  /* en el juego (Claude B, 7‑dic): el botón dice lo que paga (premioEntrega), y mientras falten piezas queda su lugar, sin la
-     acción, para que las herramientas no salten de sitio cuando aparece */
-  const premio = e.premioEntrega != null ? num(e.premioEntrega, 20) : 20;
-  const botonSiguiente = listaCompleta
-    ? `<button type="button" class="mec-btn siguiente" data-accion="siguiente_bici">✓ Entregar bici y seguir (+${premio} Hojas)</button>`
-    : e.turnoSeg != null ? `<button type="button" class="mec-btn siguiente espera" disabled>Entregar bici · ${pendientes === 1 ? 'falta 1 pieza' : `faltan ${pendientes} piezas`}</button>` : '';
-
-  return `<section class="mec-panel" role="region" aria-label="Taller Mecánico de EnCicla">
+}).join('');
+const premio = e.premioEntrega != null ? num(e.premioEntrega, 20) : 20;
+const botonSiguiente = listaCompleta
+? `<button type="button" class="mec-btn siguiente" data-accion="siguiente_bici">✓ Entregar bici y seguir (+${premio} Hojas)</button>`
+: e.turnoSeg != null ? `<button type="button" class="mec-btn siguiente espera" disabled>Entregar bici · ${pendientes === 1 ? 'falta 1 pieza' : `faltan ${pendientes} piezas`}</button>` : '';
+return `<section class="mec-panel" role="region" aria-label="Taller Mecánico de EnCicla">
     <header class="mec-barra">
       <div class="mec-tit-wrap">
         <h2 class="mec-tit">Taller · Mecánico</h2>
@@ -165,32 +144,31 @@ export function htmlPanelMecanico(estadoEntrada = {}) {
     </div>
   </section>`;
 }
-
 export function montarMecanicoEncicla(contenedor, { estadoInicial = estadoDemoMecanico(), alAccion = null } = {}) {
-  let estado = { ...estadoInicial };
-  const dibujar = () => {
-    contenedor.innerHTML = htmlPanelMecanico(estado);
-  };
-  const alClick = ev => {
-    const btn = ev.target.closest('button[data-accion]');
-    if (!btn || btn.disabled) return;
-    const evento = {
-      tipo: btn.dataset.accion,
-      herramientaId: btn.dataset.herramienta || estado.herramientaActiva,
-      piezaId: btn.dataset.pieza || null
-    };
-    if (typeof alAccion === 'function') alAccion(evento, estado);
-  };
-  contenedor.addEventListener('click', alClick);
-  dibujar();
-  return {
-    actualizar(nuevoEstado) {
-      estado = { ...estado, ...nuevoEstado };
-      dibujar();
-    },
-    destruir() {
-      contenedor.removeEventListener('click', alClick);
-      contenedor.innerHTML = '';
-    }
-  };
+let estado = { ...estadoInicial };
+const dibujar = () => {
+contenedor.innerHTML = htmlPanelMecanico(estado);
+};
+const alClick = ev => {
+const btn = ev.target.closest('button[data-accion]');
+if (!btn || btn.disabled) return;
+const evento = {
+tipo: btn.dataset.accion,
+herramientaId: btn.dataset.herramienta || estado.herramientaActiva,
+piezaId: btn.dataset.pieza || null
+};
+if (typeof alAccion === 'function') alAccion(evento, estado);
+};
+contenedor.addEventListener('click', alClick);
+dibujar();
+return {
+actualizar(nuevoEstado) {
+estado = { ...estado, ...nuevoEstado };
+dibujar();
+},
+destruir() {
+contenedor.removeEventListener('click', alClick);
+contenedor.innerHTML = '';
+}
+};
 }

@@ -1,35 +1,14 @@
-/* Motor City 6 · render/fachadas.js — las fachadas de los edificios, sin texturas, con arquitectura que se cree:
-   - el zócalo: de la base (que en ladera queda enterrada) hasta el suelo de la planta baja, en concreto o piedra; en la
-     ladera de abajo se ve alto, como en las lomas de Medellín;
-   - la planta baja (4 m): locales con cortina metálica, puertas, vitrinas o portones según el estilo, con su dintel;
-   - los pisos (3 m): ventanas con marco y alféizar, centradas en cada pared (nunca cortadas en una esquina), la losa a la
-     vista en el ladrillo y balcones en algunos;
-   - el remate: la cornisa y el antepecho, con su línea de sombra;
-   - el ladrillo a la vista (hiladas con su mortero), el revoque, el vidrio de las oficinas, las casas y las bodegas;
-   - los techos: teja en las casas a dos aguas y concreto en las terrazas;
-   - una sombra de contacto falsa al pie de los muros (oclusión ambiental barata).
-   De lejos, cuando un detalle ocupa pocos píxeles, se promedia a su tono: no hay moiré ni parpadeo.
-   Se hace en el sombreador con la posición del mundo, así que sirve para los edificios fusionados por sector y no pesa en
-   la memoria. Atributos (los pone mundo/sectores-3d.js):
-     aFachada = (base, tope, suelo de la planta baja, estilo + semilla en la fracción)
-     aPared   = (distancia a lo largo de la pared desde su esquina, largo de la pared); en el techo, (0, 0)
-   Estilos: 0 revoque · 1 ladrillo · 2 vidrio (oficinas) · 3 casa · 4 bodega.
-   Convive con render/oclusion.js (que encadena este onBeforeCompile) y se vuelve a aplicar en su copia fantasma. */
-
 export const ESTILOS_FACHADA = Object.freeze({ revoque: 0, ladrillo: 1, vidrio: 2, casa: 3, bodega: 4 });
-
-/* lo de cada edificio y cada pared va sin interpolar («flat»): interpolado llega con un error de una millonésima, y el azar
-   de las bahías (cortina o vidrio, local o puerta) lo vuelve un valor distinto en cada píxel: un granulado */
-const VERTICE = /* glsl */`
+const VERTICE = `
 attribute vec4 aFachada; attribute vec2 aPared;
 varying vec3 vFachMundo; varying vec3 vFachNormal; flat varying vec4 vFachada; varying float vParedU; flat varying float vParedL;`;
-const FRAGMENTO = /* glsl */`
+const FRAGMENTO = `
 varying vec3 vFachMundo; varying vec3 vFachNormal; flat varying vec4 vFachada; varying float vParedU; flat varying float vParedL;
 float fachBanda(float f, float a, float b, float w) { return smoothstep(a - w, a + w, f) * (1.0 - smoothstep(b - w, b + w, f)); }
 float fachHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 /* una caja de marco: 1 dentro del vano, con su borde suave al tamaño de un píxel */
 float fachVano(vec2 q, vec2 a, vec2 b, vec2 w) { return fachBanda(q.x, a.x, b.x, w.x) * fachBanda(q.y, a.y, b.y, w.y); }`;
-const PATRON = /* glsl */`
+const PATRON = `
   if (vFachada.y > vFachada.x + 0.5) {
     vec3 nrm = normalize(vFachNormal);
     float estilo = floor(vFachada.w + 0.01), semilla = floor(fract(vFachada.w) * 64.0 + 0.5) / 64.0;
@@ -149,15 +128,13 @@ const PATRON = /* glsl */`
       }
     }
   }`;
-
-/** Pone las fachadas en un material estándar (MeshStandardMaterial o MeshLambertMaterial). Devuelve el mismo material. */
 export function aplicarFachadas(material) {
-  if (!material || material.userData.fachadas) return material;
-  material.userData.fachadas = true;
-  const previo = material.onBeforeCompile;
-  material.onBeforeCompile = (sh, r) => {
-    previo?.call(material, sh, r);
-    sh.vertexShader = VERTICE + '\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+if (!material || material.userData.fachadas) return material;
+material.userData.fachadas = true;
+const previo = material.onBeforeCompile;
+material.onBeforeCompile = (sh, r) => {
+previo?.call(material, sh, r);
+sh.vertexShader = VERTICE + '\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
       #ifdef USE_INSTANCING
         vFachMundo = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;
       #else
@@ -165,11 +142,11 @@ export function aplicarFachadas(material) {
       #endif
       vFachNormal = normalize(mat3(modelMatrix) * objectNormal);
       vFachada = aFachada; vParedU = aPared.x; vParedL = aPared.y;`);
-    sh.fragmentShader = FRAGMENTO + '\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + PATRON);
-  };
-  const clave = material.customProgramCacheKey?.bind(material);
-  material.customProgramCacheKey = () => (clave ? clave() : '') + '|fachadas3';
-  material.userData.alClonar = m => aplicarFachadas(m);   /* la copia fantasma de render/oclusion.js la vuelve a pedir */
-  material.needsUpdate = true;
-  return material;
+sh.fragmentShader = FRAGMENTO + '\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + PATRON);
+};
+const clave = material.customProgramCacheKey?.bind(material);
+material.customProgramCacheKey = () => (clave ? clave() : '') + '|fachadas3';
+material.userData.alClonar = m => aplicarFachadas(m);
+material.needsUpdate = true;
+return material;
 }

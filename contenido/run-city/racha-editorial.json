@@ -1,6 +1,6 @@
 {
  "version": 1,
- "descripcion": "La Racha editorial de EMSAY: el modo agregado que el autor aprobó el 28-nov-2026, con PAKO 2 como norte (docs/referencias/pako-2.md y pako-2-gemini.md). Se recoge un lote en el aro azul, se entrega en el aro dorado, se elige una mejora y luego se asegura en el buzón verde (se cobra y termina) o se encadena otra entrega con un multiplicador mayor, contra el reloj de cierre de edición. Si el reloj llega a cero, se pierde lo que no se aseguró. Para todo público: sin armas, sin policía, nada pintado en el suelo (los aros son 3D y la flecha flota). En Orbe solo se ganan páginas (R5).",
+ "descripcion": "La Racha editorial de EMSAY: el modo agregado que el autor aprobó el 28-nov-2026, con PAKO 2 como norte (docs/referencias/pako-2.md). Se recoge un lote en el aro azul, se entrega en el aro dorado, se elige una mejora y luego se asegura en el buzón verde (se cobra y termina) o se encadena otra entrega con un multiplicador mayor, contra el reloj de cierre de edición. Si el reloj llega a cero, se pierde lo que no se aseguró. Para todo público: sin armas, sin policía, nada pintado en el suelo (los aros son 3D y la flecha flota). En Orbe solo se ganan páginas (R5).",
  "reloj_inicial_s": 120,
  "tiempo_por_entrega_s": [45, 40, 35, 30, 25],
  "paginas_base": 20,

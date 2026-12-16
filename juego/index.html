@@ -2,8 +2,6 @@
 <html lang="es-CO">
 <head>
 <meta charset="utf-8">
-<!-- (15-dic, seguridad) el juego solo carga de su propio sitio: ningún guion, conexión ni imagen de afuera (SECURITY.md).
-     'unsafe-eval' lo pide comun/compatibilidad.js para probar la sintaxis del navegador sin romper los WebView viejos. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <link rel="icon" href="emblema.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
@@ -12,18 +10,16 @@
 <title>Run City · Orbe</title>
 <link rel="stylesheet" href="./estilos.css">
 <meta name="run-city-mundo" content="orbe-ii">
-<meta name="run-city-build" content="474bbf9">
-<meta name="run-city-version" content="0.47.0">
+<meta name="run-city-build" content="b185032">
+<meta name="run-city-version" content="0.49.0">
 </head>
 <body>
 <canvas id="lienzo" aria-label="El mundo de Orbe"></canvas>
 <div id="lineas-velocidad" aria-hidden="true" hidden></div>
-
 <div id="hud" hidden>
   <div id="billetera" aria-label="Monedas">
     <span class="moneda paginas" title="Páginas de revista (EMSAY)"><i aria-hidden="true">▤</i><b id="m-paginas">0</b></span>
     <span class="moneda estrellas" title="Estrellas: el prestigio de Orbe (se ganan con logros y se gastan en el vestuario de Orbe)"><i aria-hidden="true">★</i><b id="m-estrellas">0</b></span>
-    <!-- las hojas (Las Bicis) y los créditos (El Transporte Público) aparecen en el valle (F3); en Orbe, páginas y estrellas -->
     <span class="moneda hojas" title="Hojas (Las Bicis): llegan en el valle" hidden><i aria-hidden="true">❦</i><b id="m-hojas">0</b></span>
     <span class="moneda creditos" title="Créditos (El Transporte Público): llegan en el valle" hidden><i aria-hidden="true">◈</i><b id="m-creditos">0</b></span>
   </div>
@@ -47,17 +43,12 @@
   </div>
   <div id="dialogo" hidden><b id="dialogo-quien"></b><p id="dialogo-texto"></p><button id="dialogo-seguir" class="b48">Seguir</button></div>
 </div>
-
 <button id="postal-salir" class="b48" hidden>✕ Salir de la postal</button>
 <div id="postal-barra" hidden>
   <button id="postal-filtro" class="b48">🎨 Natural</button>
   <button id="postal-foto" class="b48 primario">📸 Guardar postal</button>
 </div>
-
 <div id="portada" class="capa">
-  <!-- la portada es la edición de Orbe de la revista EMSAY (con la herencia de Run Scooter): la cabecera, el titular de la
-       rotativa, la marca y el lema sobre la isla en vivo; abajo, la hoja con lo de hoy, la ficha del repartidor y los modos.
-       El logo es del 14‑dic (herramientas/logo/dibujar.mjs): la manzana del valle en la isla y las letras de bloque -->
   <div class="cubierta">
     <header class="cabecera"><span class="sello">EMSAY</span><span class="edicion"><span>Edición de Orbe</span><span id="p-fecha"></span></span></header>
     <p class="antetitulo">La rotativa amaneció en blanco</p>
@@ -87,20 +78,17 @@
     </div>
     <button id="p-ajustes" class="b48 esquina" aria-label="Ajustes">⚙</button>
     <div class="pie-portada">
-      <p class="nota">Creado y dirigido por el autor, con asistencia de herramientas de IA.</p>
+      <p class="nota">Creado y dirigido por el autor.</p>
     </div>
   </div>
 </div>
-
 <div id="panel" class="capa" role="dialog" aria-modal="true" aria-labelledby="panel-titulo" hidden>
   <div class="tarjeta ancha">
     <div class="cabeza"><h2 id="panel-titulo" tabindex="-1"></h2><button id="panel-cerrar" class="b48" aria-label="Cerrar">✕</button></div>
     <div id="panel-cuerpo"></div>
   </div>
 </div>
-
 <div id="carga" class="capa"><div class="tarjeta"><h1>Run City</h1><p id="carga-texto">Cargando Orbe…</p><div class="barra"><i id="carga-barra"></i></div><button id="carga-reintentar" hidden class="b48">Reintentar</button></div></div>
-
 <script src="../comun/compatibilidad.js" data-entrada="./src/principal.js"></script>
 <link rel="manifest" href="../manifest.webmanifest"><script src="../pwa-iniciar.js"></script></body>
 </html>
