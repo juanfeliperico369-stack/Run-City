@@ -2,6 +2,22 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 16-dic-2026 · Run City 0.48.0 «Todo el transporte» · el Claude central: la lista del autor del 14‑dic (1 a 3) y lo publicado limpio
+
+- **El pedido del autor (15‑dic):** «el juego completo… profesional, sin las notas innecesarias dentro del juego y el código de IA y sin rastro de uso de IA, todo limpio», y seguir con lo que falta.
+- **Lo publicado va limpio** (`herramientas/limpiar-codigo.mjs`, en `construir-orbe.mjs --publicar`): el JS, el CSS, el HTML y el SVG salen sin comentarios ni notas de trabajo y sin espacios de más (0,69 MB menos). Cada archivo se comprueba: si el limpio no se lee igual que el original, se deja el original. Los comentarios del código fuente ya no nombran herramientas, y el texto del juego tampoco. `pruebas/publicado.mjs` comprueba las dos cosas en lo que se publica. La biblia ya no va en la página del juego: queda como artefacto de cada corrida de «Publicar» (`biblia-run-city`).
+- **Las ciclorrutas** (punto 1 de la lista): se cruzan por la cebra, del ancho de la ciclorruta y centrada en el cruce, y no se montan sobre las calzadas ni unas sobre otras (en dos que corren juntas manda la más ancha), en el valle y en Orbe (`mundo.js`: `_quitarCiclo`, `_cebraCiclo`). Lo que se quita: en el valle, el 8,7 % que iba sobre calzadas y 139 m dobles, con 84 cebras en una muestra de un sector de cada cuatro; en Orbe II, el 5,1 %, con 98 cebras.
+- **El Metrocable que se trababa** (punto 3): en cada estación el viaje se detiene y se elige seguir, devolverse, transbordar (también caminando, como del cable M en Miraflores al tranvía en Loyola) o bajarse. Cada llegada es un Crédito, una sola vez. Lo mismo en el Metro, el tranvía y el bus. Al bajarse en una estación de ladera, la estación sigue a la mano a 30 m de donde quedó el repartidor.
+- **Todo el transporte** (punto 2): los buses de verdad del valle (`herramientas/transporte-valle.mjs` → `mundo/valle/ciudad/buses.json`, desde la red de El Metro, copiada sin marcas en `contenido/metro/red-buses.json`).
+  - Son las tres líneas del bus de carril exclusivo (1, 2 y O) y quince alimentadores: 94,4 km y 135 paradas, trazados con el GPS del motor por sus puntos y paradas. La línea 1 sale de 12,6 km (la real, 12,5) y la 2 de 13,7 (13,5).
+  - Se toman como el Metro: el botón «🚌 Bus a …», el paseo en bus por la derecha a 2,5 m, los transbordos por nombre (en Industriales, a 150 m del Metro por el puente).
+  - El botón de una estación del Metro, del tranvía o del cable sigue derecho aunque haya un paradero al lado (trece estaciones lo tienen): el bus se toma en su parada o desde el panel de la llegada. En la parada del bus, el botón ofrece todo lo que hay cerca.
+  - Sus paraderos van en el andén de la esquina de cada parada, sus buses en el tráfico vivo y sus líneas en el mapa y el radar.
+  - Faltan la línea L (Arví) y El Progreso de la P: caen fuera del valle craqueado.
+- **Pruebas:** nuevas `pruebas/buses-valle.mjs` (los datos, sin marcas, los transbordos y el paseo en bus por la derecha) y la parada en cada estación en `cables-valle.mjs` y `paseo-riel.mjs`; `cable.mjs`, `metro.mjs` y `valle.mjs` usan la parada nueva con los botones de verdad («↩ Devolverse a …», «🚶 Bajarse en …»).
+- **Lo que falta:** el § 5 de `docs/RELEVO-SECCION-RUN-CITY.md`, desde el punto 4 (las calles, lo que falta del mundo, la verificación del craqueo y el monte con vegetación y caídas).
+- **Firma:** — el Claude central
+
 ## 15-dic-2026 · Run City 0.47.0 «Más rápido y Directo» · el Claude central: la versión, la segunda versión y el relevo a la sección de Run City
 
 - **El pedido del autor (15‑dic):** ponerse al día, tomar el mando, terminar lo que falta y pasar Run City a su propia sección. El Claude central vuelve al motor y a Turno Cero. EnCicla 3D y El Metro 3D siguen con sus secciones. El autor también pidió la seguridad, dos versiones (la suya y otra con otra firma), la biblia, las patentes posibles, los derechos de autor y cómo reclamarlos, el mercado y el lanzamiento, y los APK y la web.

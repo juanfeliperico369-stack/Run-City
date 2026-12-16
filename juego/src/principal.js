@@ -253,7 +253,9 @@ async function iniciar() {
      con el de arriba en los cruces. Se apaga con ?vivo=0. Por ahora solo en el valle (14‑dic): en Orbe II el carro del motor
      esperaba de más detrás de los vivos y el piloto de la prueba no alcanzaba a llegar (M‑30 en las preguntas pendientes) */
   const vivo=new TraficoVivo({motor:motor.Trafico,escena,mundo,calidad,principal:trafico,personas,activo:trafico.activo&&enValle&&new URLSearchParams(location.search).get('vivo')!=='0'});trafico.vivo=vivo;
-  if(enValle&&vivo.activo)json('../contenido/metro/rutas-buses.json').then(d=>vivo.ponerRutas(d?.rutas)).catch(()=>{});   /* B6.2: los buses por sus rutas (el #157) */
+  /* B6.2: los buses por sus rutas (el #157); desde el 16‑dic, las líneas de verdad del valle (buses.json: el carril exclusivo y los alimentadores) */
+  if(enValle&&vivo.activo){if(mundo.busLineas?.length)vivo.ponerRutas(mundo.busLineas);else json('../contenido/metro/rutas-buses.json').then(d=>vivo.ponerRutas(d?.rutas)).catch(()=>{});}
+  if(enValle&&mundo.busLineas?.length){const vistas=[];for(const L of mundo.busLineas)for(const q of L.paradas||[])if(!vistas.some(o=>Math.hypot(o.x-q.p[0],o.z-q.p[1])<30))vistas.push({x:q.p[0],z:q.p[1],nombre:q.nombre});personas.paradasReales=vistas;}   /* los paraderos de las paradas de verdad */
   jugador.bloqueaMovimiento=(a,b,r)=>trafico.bloquea(a,b,r)||vivo.bloquea(a,b,r)||personas.bloquea(a,b,r);   /* B5: el vidrio del paradero y las bancas no se atraviesan */
   const semaforos = new LucesSemaforo(escena, mundo);   /* las luces de las esquinas, con la fase de los carros y su forma (A‑4 de la F7) */
   const terreno = { getHeight: (x, z) => mundo.superficie(x, -z, 999, true, false).h, getNormal: (x, z) => { const e = 1.5, hx = terreno.getHeight(x + e, z) - terreno.getHeight(x - e, z), hz = terreno.getHeight(x, z + e) - terreno.getHeight(x, z - e); return new THREE.Vector3(-hx, 2 * e, -hz).normalize(); } };
@@ -298,6 +300,7 @@ async function iniciar() {
   ]) : [[], [], null, null, []];
   const valle = enValle ? new Valle({ indice, guardado, hud, guion: guionValle, lineas: [...(Array.isArray(guion) ? guion : []), ...guionActo, ...guionActos23], acto: acto1, actos: actos23?.actos || [], ambiente, cicloviaCerca: (x, z, r) => mundo.ciclovíaCerca(x, z, r), alGuardar: () => G.guardar(guardado) }) : null;
   if (valle && mundo.cables) valle.sumarCables(mundo.cables);   /* 2‑dic: los cables se toman como el Metro */
+  if (valle && mundo.busLineas) valle.sumarBuses(mundo.busLineas);   /* 16‑dic: y las paradas de los buses */
   const postalesGuatape = enGuatape ? new GuatapePostales({ escena, guardado, hud, guion: guionValle, alGuardar: () => G.guardar(guardado), alHallar: b => { sonido.tocar('gift'); vida.estallido('papel', b.posicion[0], 0.8, b.posicion[1], 24); } }) : null;
   const edicion = datosEdicion ? new EdicionDerivada({ datos: datosEdicion, guardado, hud, alGuardar: () => G.guardar(guardado), alCompletar: () => { sonido.tocar('gift'); vida.estallido('papel', jugador.e.x, jugador.e.y + 0.8, jugador.e.z, 24); } }) : null;
   /* El Metro · Maquinista (6‑dic, noche): conducir el Metro o el tranvía de estación en estación (modos/maquinista.js) */
@@ -732,36 +735,64 @@ async function iniciar() {
   };
   /* El Transporte Público (F3): junto a una estación, el botón lleva a la siguiente de su línea; mientras tanto se carga el
      lugar de llegada y el jugador queda en la calle, junto a la estación */
-  const estacionCerca = () => (valle && !carrera.activa ? valle.estacionCerca(jugador.e.x, jugador.e.z) : null);
+  /* (16‑dic) al bajarse, la estación sigue a la mano mientras el repartidor no se aleje 30 m de donde quedó: las del cable están en
+     las laderas, y la calle más cercana puede quedar a más de 40 m */
+  let bajada = null;
+  const estacionCerca = () => (valle && !carrera.activa ? (valle.estacionCerca(jugador.e.x, jugador.e.z) || (bajada && Math.hypot(jugador.e.x - bajada.x, jugador.e.z - bajada.z) < 30 ? bajada.est : null)) : null);
   let enMetro = false;
   /* la taquilla de un transbordo (San Antonio: A, B y T): cada línea en sus dos sentidos; el viaje sale al elegir */
   const taquilla = est => {
-    const ops = valle.opciones(est), cuerpo = hud.abrirPanel('🚇 ' + est.nombre + ' · ¿a dónde vas?', '<p class="d">' + (edicion?.cfg.id === 'metro' ? 'El Metro' : 'El Transporte Público') + ': elige la línea y el sentido.</p>' + ops.map((o, i) => `<button class="b48 viaje" data-op="${i}">${o.texto}</button>`).join(''));
+    const ops = valle.opciones(est), cuerpo = hud.abrirPanel(iconoDe(est) + est.nombre + ' · ¿a dónde vas?', '<p class="d">' + (edicion?.cfg.id === 'metro' ? 'El Metro' : 'El Transporte Público') + ': elige la línea y el sentido.</p>' + ops.map((o, i) => `<button class="b48 viaje" data-op="${i}">${o.texto}</button>`).join(''));
     for (const b of cuerpo.querySelectorAll('[data-op]')) b.onclick = () => { const o = ops[+b.dataset.op]; valle.elegir(o); hud.cerrarPanel(); tomarMetro(o.desde, o.hasta); };
+  };
+  /* el paseo (2‑dic): en la cabina del cable o en el tren del Metro o del tranvía hasta la estación siguiente. (16‑dic; el autor,
+     14‑dic: «el Metrocable se traba de una estación a otra: falta la lógica para seguir en el transporte, cambiar de dirección y
+     transbordar») En cada estación el viaje se detiene y se elige: seguir, devolverse, cambiar de línea (los transbordos) o
+     bajarse. Cada llegada es un viaje (un Crédito). Al bajarse, a la calle de la estación */
+  const iconoDe = d => d.cable ? '🚡 ' : d.bus ? '🚌 ' : d.linea === 'T' ? '🚋 ' : '🚇 ';
+  const vehiculoDe = d => d.cable ? 'la cabina' : d.bus ? 'el bus' : 'el tren';
+  const contarLlegada = d => { valle.llegarA(d); if (edicion) edicion.registrarViaje(d); guardar(); };
+  const opcionesEn = (quien, d) => {
+    const sentido = valle.sentidoDe(d.linea), orden = o => o.linea === d.linea ? (o.paso === sentido ? 0 : 1) : 2;
+    const ops = valle.opciones(d).sort((a, b) => orden(a) - orden(b));
+    const texto = o => o.linea === d.linea ? (o.paso === sentido ? '➜ Seguir a ' : '↩ Devolverse a ') + o.hasta.nombre : '🔁 ' + o.texto;
+    const cuerpo = hud.abrirPanel(iconoDe(d) + d.nombre, '<p class="d">Sigues en ' + vehiculoDe(d) + ': elige a dónde vas o bájate aquí.</p>' + ops.map((o, i) => `<button class="b48 viaje" data-op="${i}">${texto(o)}</button>`).join('') + `<button class="b48 viaje" data-op="bajar">🚶 Bajarse en ${d.nombre}</button>`);
+    for (const b of cuerpo.querySelectorAll('[data-op]')) b.onclick = () => {
+      hud.cerrarPanel();
+      if (b.dataset.op === 'bajar') { quien.bajarse(); return; }
+      const o = ops[+b.dataset.op];
+      if (!viajarEn(o.desde, o.hasta)) { quien.bajarse(); hud.avisar(iconoDe(o.hasta) + 'Desde aquí no sale ese viaje: te bajas en ' + d.nombre + '.'); }
+    };
+  };
+  /* empieza (o sigue, desde la cabina o el tren de ahora) el viaje de una estación a otra; false si no hay por dónde */
+  const viajarEn = (est, dest) => {
+    const quien = dest.cable ? paseoCable : paseoRiel, antes = paseo !== quien && paseo.activo && paseo.enEstacion ? paseo : null;
+    if (!quien.iniciar(est, dest, camara3)) return false;
+    if (antes) antes.soltar();
+    paseo = quien; enMetro = true; bajada = null; quien.contada = false; quien.accion = null; quien.textoAccion = undefined;
+    valle.elegir({ linea: dest.linea, paso: Math.sign((dest.orden ?? 0) - (est.orden ?? 0)) || 1 });
+    hud.avisar(iconoDe(dest) + est.nombre + ' → ' + dest.nombre + ': disfruta la vista');
+    quien.alLlegar = d => { contarLlegada(d); quien.contada = true; quien.accion = () => opcionesEn(quien, d); quien.textoAccion = '🚉 ' + d.nombre + ': seguir o bajarse'; opcionesEn(quien, d); };
+    quien.alTerminar = async d => {
+      let llego = false, x, z;
+      try { [x, z] = d.posicion; await mundo.asegurar(x, z); const c = mundo.calleCercana(x, z, 40) || mundo.calleCercana(x, z, 150); if (c) [x, z] = c; llego = await saltar(x, z); }
+      finally { enMetro = false; }
+      if (!llego) { hud.avisar(iconoDe(d) + 'La estación no cargó: sigues donde subiste a ' + vehiculoDe(d) + '.'); return; }
+      bajada = { est: d, x, z };
+      if (!quien.contada) contarLlegada(d);
+    };
+    return true;
   };
   const tomarMetro = async (est, elegido = null) => {
     const dest = elegido || valle.siguiente(est); if (!dest || enMetro || viajando) return;
-    /* el paseo (2‑dic): en la cabina del cable o en el tren del Metro o del tranvía hasta la estación siguiente; al llegar (o al
-       bajarse), a la calle de la estación. Si no hay por dónde (una línea sin rieles en el valle), el salto de siempre */
-    const quien = dest.cable ? paseoCable : paseoRiel;
-    if (quien.iniciar(est, dest, camara3)) {
-      paseo = quien; enMetro = true; hud.avisar((dest.cable ? '🚡 ' : dest.linea === 'T' ? '🚋 ' : '🚇 ') + est.nombre + ' → ' + dest.nombre + ': disfruta la vista');
-      paseo.alTerminar = async () => {
-        let llego = false;
-        try { let [x, z] = dest.posicion; await mundo.asegurar(x, z); const c = mundo.calleCercana(x, z, 150); if (c) [x, z] = c; llego = await saltar(x, z); }
-        finally { enMetro = false; }
-        if (!llego) { hud.avisar('🚡 La estación no cargó: sigues donde tomaste el cable.'); return; }
-        if (!elegido) valle.siguiente(est, true);
-        valle.llegarA(dest); if (edicion) edicion.registrarViaje(dest); guardar();
-      };
-      return;
-    }
-    enMetro = true; pausar(true); $('carga').hidden = false; hud.carga((dest.cable ? '🚡 ' : '🚇 ') + est.nombre + ' → ' + dest.nombre, 0.5);
+    if (viajarEn(est, dest)) return;
+    /* si no hay por dónde (una línea sin rieles en el valle), el salto de siempre */
+    enMetro = true; pausar(true); $('carga').hidden = false; hud.carga(iconoDe(dest) + est.nombre + ' → ' + dest.nombre, 0.5);
     let llego = false;
     try {
       /* el cable deja en la calle más cercana a la estación (las de cable están en las laderas, entre las casas) */
-      let [x, z] = dest.posicion; if (dest.cable) { await mundo.asegurar(x, z); const c = mundo.calleCercana(x, z, 150); if (c) [x, z] = c; }
-      llego = await saltar(x, z);
+      let [x, z] = dest.posicion; if (dest.cable) { await mundo.asegurar(x, z); const c = mundo.calleCercana(x, z, 40) || mundo.calleCercana(x, z, 150); if (c) [x, z] = c; }
+      llego = await saltar(x, z); if (llego) bajada = { est: dest, x, z };
     }
     catch (e) { console.warn(e); }
     finally { hud.listo(); pausar(false); enMetro = false; }

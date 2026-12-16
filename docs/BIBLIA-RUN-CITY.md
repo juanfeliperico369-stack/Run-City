@@ -92,7 +92,7 @@ Después lo fue afinando con sus pedidos:
 - **Viste lo genérico** con las 20 tipologías de Medellín: ladrillo, azoteas de concreto, balcones, rejas y antenas. Lo que es cada edificio sale de los datos: colegios, templos, salud, industria y los locales del primer piso.
 - **Pone las canchas en sus terrazas** sobre la montaña, con su muro, la malla alta y los cerramientos de colegios, universidades, hospitales, cementerios y unidades deportivas: la reja, el portón, la portería y la talanquera.
 - **Pone los emblemáticos** con su modelo: la Torre de la Aguja (175 m), el Estadio Atanasio Girardot, la plaza de las luces, la biblioteca de la pirámide invertida, el Monumento a la Raza, el Planetario, el Teatro Metropolitano, la Biblioteca España, el Pueblito Paisa y los aeropuertos (Rionegro con la pista 18/36 y el Olaya Herrera con la 02/20).
-- **Pone el transporte:** el viaducto de las líneas A y B, el tranvía, los cables J, K, P, H y M con sus torres, estaciones y cabinas, y las cinco rutas de buses (dos corredores y tres alimentadores).
+- **Pone el transporte:** el viaducto de las líneas A y B, el tranvía, los cables J, K, P, H y M con sus torres, estaciones y cabinas, y desde la 0.48 los buses de verdad: las tres líneas del bus de carril exclusivo (1, 2 y O) y quince alimentadores, con sus 135 paradas y sus paraderos (`buses.json`, de `herramientas/transporte-valle.mjs`).
 
 **Todo el mapa se juega** (el autor, 14‑dic). Fuera de los sectores, donde está la tesela del relieve, hay tierra que se camina (`mundo.agua()`, 15‑dic). «Ir aquí» lleva a cualquier punto del mapa, aunque no haya una calle cerca.
 
@@ -169,7 +169,7 @@ Además están la **avioneta** (con combustible, planeo y salto en parapente), e
 - **Los oficios y los modos** (`juego/src/modos/`): el anfitrión, la bodega, el maquinista, el panel y el rompecabezas, las perspectivas (los Miradores), el puesto de control, las rutas de buses, la sala de control, el supervisor del turno, el taller mecánico, y el arcade y el campo de EnCicla.
 - **Los encargos al paso** y **la racha editorial** (`racha-editorial.json`).
 - **Los interiores**: uno de cada cinco edificios con puerta se visita a pie. Puede ser una tienda, una panadería, un café, un taller de bicis, una casa o una bodega, con sus muebles, quien atiende y, a veces, páginas escondidas.
-- **El transporte público:** el paseo en Metro y en tranvía por el viaducto o la calle, en cable viendo el valle, y en bus.
+- **El transporte público:** el paseo en Metro y en tranvía por el viaducto o la calle, en cable viendo el valle, y en bus por su ruta. En cada estación el viaje se detiene y se elige seguir, devolverse, transbordar (también caminando de una línea a otra cercana) o bajarse; cada llegada es un Crédito.
 - **Mirar:** los Miradores de los cerros y los barrios, el estudio de postales con sus filtros y la vitrina de logros.
 - **Coleccionar:** los 30 logros (`logros.json`), las mascotas, las estelas, los cosméticos, el skatepark y los implementos de seguridad (casco, luz LED y chaleco), que tienen un efecto real.
 

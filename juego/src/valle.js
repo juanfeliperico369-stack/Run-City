@@ -220,15 +220,26 @@ export class Valle {
      (San Antonio) son varias entradas del índice con el mismo nombre, a menos de 120 m: en San Antonio la parada del tranvía
      queda a 67 m de la del Metro, y el transbordo se hace caminando */
   opciones(est) {
-    const aqui = this.estaciones.filter(s => s.nombre === est.nombre && Math.hypot(s.posicion[0] - est.posicion[0], s.posicion[1] - est.posicion[1]) < 120), out = [];
+    /* (16‑dic) y, con un cable de por medio, la estación más cercana de cada otra línea a menos de 300 m, caminando (en Miraflores,
+       el cable M y el tranvía en Loyola). Las paradas de bus con el nombre de una estación, a 250 m (en Industriales, la del bus queda
+       a 150 m de la del Metro, por el puente) */
+    const lejos = s => Math.hypot(s.posicion[0] - est.posicion[0], s.posicion[1] - est.posicion[1]), porLinea = new Map();
+    for (const s of this.estaciones) {
+      const d = lejos(s), vale = s === est || (s.nombre === est.nombre && d < (s.bus || est.bus ? 250 : 120)) || (s.linea !== est.linea && (s.cable || est.cable) && d < 300);
+      if (!vale) continue; const o = porLinea.get(s.linea); if (!o || s === est || (o !== est && d < lejos(o))) porLinea.set(s.linea, s);
+    }
+    const aqui = [...porLinea.values()], out = [];
     for (const s of aqui) {
       const misma = this.estaciones.filter(t => t.linea === s.linea).sort((a, b) => a.orden - b.orden), i = misma.indexOf(s);
-      for (const paso of [1, -1]) { const d = misma[i + paso]; if (d) out.push({ desde: s, hasta: d, linea: s.linea, paso, texto: (s.linea === 'T' ? 'Tranvía' : (s.cable ? '🚡 ' : '') + 'Línea ' + s.linea) + ' → ' + d.nombre }); }
+      for (const paso of [1, -1]) { const d = misma[i + paso]; if (d) out.push({ desde: s, hasta: d, linea: s.linea, paso, texto: (s.linea === 'T' ? 'Tranvía' : s.bus ? '🚌 ' + (this.lineas[s.linea]?.corto || 'Bus') : (s.cable ? '🚡 ' : '') + 'Línea ' + s.linea) + ' → ' + d.nombre + (s.nombre !== est.nombre ? ' (caminando a ' + s.nombre + ')' : '') }); }
     }
     return out;
   }
-  esTransbordo(est) { return new Set(this.opciones(est).map(o => o.linea)).size > 1; }
+  /* el botón de una estación del Metro, del tranvía o del cable sigue derecho aunque haya una parada de bus al lado: los buses se toman
+     en su parada o al llegar (en el panel de la estación). En una parada de bus, en cambio, cuenta todo lo que hay cerca */
+  esTransbordo(est) { return new Set(this.opciones(est).filter(o => est.bus || !o.desde.bus).map(o => o.linea)).size > 1; }
   elegir(op) { if (!this._sentido) this._sentido = {}; this._sentido[op.linea] = op.paso; }
+  sentidoDe(linea) { return (this._sentido && this._sentido[linea]) || 1; }
   /* la siguiente estación de la misma línea (al llegar al final de la línea en la zona, se devuelve) */
   siguiente(est, mover = false) {
     const misma = this.estaciones.filter(s => s.linea === est.linea).sort((a, b) => a.orden - b.orden), i = misma.indexOf(est);
@@ -239,7 +250,17 @@ export class Valle {
     if (mover) this._sentido[est.linea] = paso;   // solo el viaje cambia el sentido (el texto del botón solo mira)
     return misma[i + paso];
   }
-  textoAccion(est) { if (this.esTransbordo(est)) return '🚇 Elegir línea';   /* el transbordo: la taquilla dice la estación */ const s = this.siguiente(est); return s ? (est.cable ? '🚡 Cable' : '🚇 ' + (est.linea === 'T' ? 'Tranvía' : 'Metro')) + ' a ' + s.nombre : null; }
+  /* (16‑dic) las paradas de los buses (buses.json): cada una, una estación de su línea; los transbordos, por nombre, como el Metro */
+  sumarBuses(lineas) {
+    if (!Array.isArray(lineas) || !lineas.length) return;
+    const nuevas = [];
+    for (const L of lineas) {
+      if (!this.lineas[L.id]) this.lineas = { ...this.lineas, [L.id]: { nombre: L.nombre, corto: L.corto, hechos: L.hechos || [] } };
+      (L.paradas || []).forEach((p, k) => nuevas.push({ id: 'bus_' + L.id.toLowerCase() + '_' + k, nombre: p.nombre, linea: L.id, orden: k, posicion: p.p, altura_m: p.y, bus: true, corredor: L.tipo === 'corredor' }));
+    }
+    this.estaciones = [...this.estaciones, ...nuevas];
+  }
+  textoAccion(est) { if (this.esTransbordo(est)) return '🚇 Elegir línea';   /* el transbordo: la taquilla dice la estación */ const s = this.siguiente(est); return s ? (est.cable ? '🚡 Cable' : est.bus ? '🚌 Bus' : '🚇 ' + (est.linea === 'T' ? 'Tranvía' : 'Metro')) + ' a ' + s.nombre : null; }
   /* el viaje en el sistema: un Crédito, Rosalba la primera vez y el Señor Lugares con el dato de la estación de llegada */
   llegarA(est) {
     this.guardado.creditos = (this.guardado.creditos || 0) + 1;

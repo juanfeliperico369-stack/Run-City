@@ -585,6 +585,9 @@ export class MundoOrbe {
     if (this.denso) { try { const rr = await fetch(this.base + 'rieles.json'); this.rieles = rr.ok ? prepararRieles(await rr.json()) : null; } catch { this.rieles = null; } }
     /* los cables (2‑dic, herramientas/cables-valle.mjs): las líneas con sus apoyos y las cotas ya calculadas */
     if (this.denso) { try { const rc = await fetch(this.base + 'cables.json'), cj = rc.ok ? await rc.json() : null; this.cables = cj?.lineas || null; this.despejes = new Set(cj?.despejes || []); } catch { this.cables = null; } }
+    /* los buses (16‑dic, herramientas/transporte-valle.mjs): el bus de carril exclusivo y los alimentadores, con sus paradas. busLineas
+       va al valle (las paradas son estaciones), al tráfico vivo y a la gente (los paraderos); buses, al paseo en bus (paseo-riel.js) */
+    if (this.denso) { try { const rb = await fetch(this.base + 'buses.json'), bj = rb.ok ? await rb.json() : null; this.busLineas = bj?.lineas || null; this.buses = (this.busLineas || []).map(L => ({ id: L.id, bus: true, mano: -1, vmax: L.tipo === 'corredor' ? 18 : 15, pts: L.puntos.map(q => [q[0], q[1]]) })); } catch { this.busLineas = null; this.buses = null; } }
     this._estorbosCancha = this.denso ? this._estorbosDeCanchas() : null;
     return this.indice;
   }

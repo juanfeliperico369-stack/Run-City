@@ -98,12 +98,12 @@ Están completas en `CLAUDE.md` (las 8 que no se negocian). Además:
 
 ## 5. Lo que falta, en orden
 
-**Primero, comprobar** que la PR de la 0.47.0 quedó unida, que la CI de `main` está en verde y que la web, la APK y Run City Directo quedaron publicadas. Si algo quedó en rojo, eso va antes que todo.
+**Primero, comprobar** que la PR de la 0.48.0 quedó unida, que la CI de `main` está en verde y que la web, la APK y Run City Directo quedaron publicadas. Si algo quedó en rojo, eso va antes que todo. Desde la 0.48 la biblia ya no va en la página del juego: cada corrida de «Publicar» la deja como artefacto (`biblia-run-city`).
 
-**Después, la lista del autor del 14‑dic en la noche** (`docs/RELEVO-15DIC.md`, § 0000.2), en su orden:
-1. **Las ciclovías:** perfectamente legibles y bien adaptadas a las calles. Todavía hay muchas que se montan unas sobre otras, también en Orbe; donde hay cruces de vías específicos, se usan esos cruces.
-2. **Todo el transporte del valle:** todas las estaciones del Metro y de los Metrocables, el Metroplús (nunca se construyó: sus datos están en `MetroZero`, `metroplus.json`), los alimentadores con sus rutas y paradas, y las bicis y las estaciones de Las Bicis. «Todo sobre el Metro debe ir ahí».
-3. **El Metrocable** se traba de una estación a otra: falta la lógica para seguir en el transporte, cambiar de dirección y transbordar.
+**Después, la lista del autor del 14‑dic en la noche** (`docs/RELEVO-15DIC.md`, § 0000.2), en su orden. Los tres primeros puntos se hicieron en la 0.48.0 (16‑dic):
+1. ~~**Las ciclovías**~~ (hecho en la 0.48): se cruzan por la cebra, del ancho de la ciclorruta, y no se montan sobre las calzadas ni unas sobre otras, en el valle y en Orbe (`mundo.js`: `_quitarCiclo`, `_cebraCiclo`). Lo que queda es mirarlas con el autor.
+2. ~~**Todo el transporte del valle**~~ (hecho en la 0.48, menos dos estaciones): el Metro (las 37 estaciones de A, B y T) y los cables H, J, K, M y P ya estaban; ahora también el bus de carril exclusivo (las líneas 1, 2 y O) y quince alimentadores con sus paradas (`herramientas/transporte-valle.mjs` → `mundo/valle/ciudad/buses.json`, desde la red de El Metro), que se toman como el Metro, con sus paraderos, sus buses en el tráfico vivo y sus líneas en el mapa. Las estaciones de Las Bicis (las 133 del original, con sus bicis) ya estaban. **Falta:** la línea L (Santo Domingo – Arví) y la estación El Progreso de la línea P, porque caen fuera del valle craqueado: primero hay que craquear esas zonas (una tanda nueva) y después correr `node herramientas/cables-valle.mjs`. Y más alimentadores cuando la red de El Metro los traiga (`node herramientas/transporte-valle.mjs --traer`).
+3. ~~**El Metrocable**~~ (hecho en la 0.48): en cada estación el viaje se detiene y se elige seguir, devolverse, transbordar (también caminando, como del cable M en Miraflores al tranvía en Loyola) o bajarse; cada llegada es un Crédito. Lo mismo en el Metro, el tranvía y el bus (`paseo-cable.js`, `paseo-riel.js` y `principal.js`: `viajarEn`, `opcionesEn`).
 4. **Las calles:** pulir su dibujo y su pavimento; el terreno adaptado y aplanado; todo basado en las fotografías de los barrios y los lugares del área.
 5. **Lo que falta del mundo:** iglesias, bibliotecas, parques y canchas; zonas de comercio y de recreación y centros comerciales; edificios y casas. **Mejorar el diseño de absolutamente todo.**
 6. **La verificación del craqueo**, por zonas y con miles de fotos: calles, lugares, alturas, anchos, edificios y casas. Después, reconstruir.

@@ -3,8 +3,10 @@
    1. junto a la estación Andalucía de la línea K, el botón del contexto dice «🚡 Cable a Popular»; al tocarlo empieza el paseo
       en la cabina: la vista va desde adentro, por encima de los techos (más de 8 m sobre el suelo), el horario de las cabinas corre
       más rápido y el mundo se carga alrededor de la cabina, que avanza hacia Popular;
-   2. el paseo llega solo: el repartidor queda en la calle junto a Popular, con un Crédito más y el dato de la línea K;
-   3. de vuelta, «🚡 Cable a Andalucía», y «⏭ Bajarse en Andalucía» lo termina antes: llega igual, con su Crédito.
+   2. al llegar, la cabina se queda en Popular, con un Crédito más, y el juego pregunta: seguir a Santo Domingo Savio, devolverse
+      a Andalucía o bajarse en Popular;
+   3. «↩ Devolverse a Andalucía» sigue en la cabina, sin bajarse; «⏭ Bajarse en Andalucía» lo termina antes: el repartidor queda
+      en la calle de Andalucía, con su Crédito, y el botón vuelve a ofrecer el cable.
    Sin errores de la página ni recursos que falten. Uso: node juego/pruebas/cable.mjs [carpeta-de-capturas] */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -54,29 +56,29 @@ try {
   assert.ok(medio.cam.y > suelo + 8, `la vista va por encima de los techos (${(medio.cam.y - suelo).toFixed(1)} m)`);
   if (capturas) await p.screenshot({ path: path.join(capturas, 'cable-paseo.png') });
 
-  /* ---- 2. la llegada ---- */
-  await p.waitForFunction(() => !window.RUN_CITY.estado().paseo.activo, null, { timeout: 240000 });
-  const llegada = await p.evaluate(() => ({ e: window.RUN_CITY.estado(), v: window.RUN_CITY.valle() }));
-  const dPopular = Math.hypot(llegada.e.x - popular.x, llegada.e.z - popular.z);
-  assert.ok(dPopular < 160, `quedó junto a Popular (${dPopular.toFixed(0)} m)`);
+  /* ---- 2. la llegada: la cabina se queda en la estación y el juego pregunta ---- */
+  await p.waitForFunction(() => { const s = window.RUN_CITY.estado().paseo; return s.activo && s.enEstacion && !document.getElementById('panel').hidden; }, null, { timeout: 240000 });
+  const llegada = await p.evaluate(() => ({ s: window.RUN_CITY.estado().paseo, v: window.RUN_CITY.valle(), ops: [...document.querySelectorAll('#panel .viaje')].map(b => b.textContent) }));
+  assert.equal(llegada.s.hasta, 'Popular');
+  const dPopular = Math.hypot(llegada.s.x - popular.x, llegada.s.z - popular.z);
+  assert.ok(dPopular < 40, `la cabina espera en Popular (${dPopular.toFixed(0)} m)`);
   assert.equal(llegada.v.creditos, creditos0 + 1, 'un Crédito por el viaje');
+  for (const o of ['➜ Seguir a Santo Domingo Savio', '↩ Devolverse a Andalucía', '🚶 Bajarse en Popular']) assert.ok(llegada.ops.includes(o), 'en Popular se elige ' + o + ': ' + llegada.ops.join(' · '));
+  for (const b of await p.locator('#panel .viaje').all()) { const caja = await b.boundingBox(); assert.ok(caja.height >= 44, 'botón de la estación de 44 px o más'); }
   if (capturas) await p.screenshot({ path: path.join(capturas, 'cable-llegada.png') });
 
-  /* ---- 3. de vuelta, y bajarse antes ---- */
-  for (let k = 0; k < 4 && await p.evaluate(() => window.RUN_CITY.estado().pausa && !document.getElementById('panel').hidden); k++) { await p.locator('#panel-cerrar').tap(); await p.waitForTimeout(200); }
-  await p.waitForFunction(() => /^🚡 Cable a /.test(document.getElementById('b-accion').textContent) && !document.getElementById('b-accion').hidden, null, { timeout: 60000 });
-  const vuelta = await p.locator('#b-accion').textContent();
-  await p.locator('#b-accion').tap();
-  await p.waitForFunction(() => window.RUN_CITY.estado().paseo.activo, null, { timeout: 20000 });
-  const hacia = (await p.evaluate(() => window.RUN_CITY.estado().paseo)).hasta;
-  assert.equal(vuelta, '🚡 Cable a ' + hacia);
-  await p.waitForFunction(t => document.getElementById('b-accion').textContent === t, '⏭ Bajarse en ' + hacia, { timeout: 30000 });
+  /* ---- 3. devolverse desde la cabina, y bajarse antes ---- */
+  await p.locator('#panel .viaje', { hasText: '↩ Devolverse a Andalucía' }).tap();
+  await p.waitForFunction(() => { const s = window.RUN_CITY.estado().paseo; return s.activo && !s.enEstacion && s.desde === 'Popular' && s.hasta === 'Andalucía'; }, null, { timeout: 20000 });
+  await p.waitForFunction(t => document.getElementById('b-accion').textContent === t && !document.getElementById('b-accion').hidden, '⏭ Bajarse en Andalucía', { timeout: 30000 });
   await p.locator('#b-accion').tap();
   await p.waitForFunction(() => !window.RUN_CITY.estado().paseo.activo, null, { timeout: 120000 });
-  const fin = await p.evaluate(() => ({ e: window.RUN_CITY.estado(), v: window.RUN_CITY.valle() })), dest = est(hacia);
-  assert.ok(Math.hypot(fin.e.x - dest.x, fin.e.z - dest.z) < 160, 'bajarse antes deja en la estación de llegada');
+  const fin = await p.evaluate(() => ({ e: window.RUN_CITY.estado(), v: window.RUN_CITY.valle() })), hacia = 'Andalucía';
+  assert.ok(Math.hypot(fin.e.x - andalucia.x, fin.e.z - andalucia.z) < 160, 'bajarse antes deja en la estación de llegada');
   assert.equal(fin.v.creditos, creditos0 + 2);
+  for (let k = 0; k < 4 && await p.evaluate(() => window.RUN_CITY.estado().pausa && !document.getElementById('panel').hidden); k++) { await p.locator('#panel-cerrar').tap(); await p.waitForTimeout(200); }
+  await p.waitForFunction(() => /^🚡 Cable a /.test(document.getElementById('b-accion').textContent) && !document.getElementById('b-accion').hidden, null, { timeout: 60000 });
   await ctx.close();
   assert.deepEqual(errores, [], 'sin errores en la página');
-  console.log(`✓ el paseo en cable: Andalucía → Popular en la cabina (la vista a ${(medio.cam.y - suelo).toFixed(0)} m del suelo, ${medio.sectores.length} sectores cargados), la llegada con su Crédito, y de vuelta a ${hacia} bajándose antes`);
+  console.log(`✓ el paseo en cable: Andalucía → Popular en la cabina (la vista a ${(medio.cam.y - suelo).toFixed(0)} m del suelo, ${medio.sectores.length} sectores cargados), la parada en Popular con su Crédito (seguir, devolverse o bajarse), y de vuelta a ${hacia} desde la cabina, bajándose antes`);
 } finally { await nav.close(); srv.cerrar(); }
