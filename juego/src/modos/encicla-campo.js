@@ -8,7 +8,7 @@
    una estación cercana y sus vecinas a menos de 900 m, hasta 5 en el Técnico y 6 en el Balance. Donde las estaciones están
    más regadas, como en Bello, Copacabana o Caldas, la zona se arma con 3 o 4 en el mismo municipio, en vez de mandar al
    jugador al centro de Medellín. El Técnico va en la bici; el
-   Balance, en el camión de Las Bicis (camionBicis de Gemini, en comun/modelos/vehiculos.js), con las bicis que lleva a la vista.
+   Balance, en el camión de Las Bicis (camionBicis, en comun/modelos/vehiculos.js), con las bicis que lleva a la vista.
    Hay dos tareas vivas a la vez, para escoger por cuál ir, y el GPS guía a la más urgente.
    - Cada falla y cada orden tienen su plazo, calculado con la ruta desde donde está el jugador (la línea recta por 1,4, como
      en el Préstamo). Si se vence, sigue ahí (la estación sigue dañada, llena o vacía) y vale la mitad; el combo vuelve a cero.

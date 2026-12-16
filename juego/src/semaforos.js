@@ -1,4 +1,4 @@
-/* Run City · las luces de los semáforos (A‑4 y A‑6 de la F7, Claude B, 6‑dic‑2026).
+/* Run City · las luces de los semáforos (A‑4 y A‑6 de la F7, 6‑dic‑2026).
    Los semáforos de las esquinas eran la caja sin luces, aunque los carros sí respetaban su ciclo (trafico-principal.js). Ahora
    cada uno enciende la fase de su cruce con el reloj de los carros (faseEje: una sola regla para los dos). Desde el 13‑dic, la del eje
    de su vía: los de la avenida y los de la calle que la cruza se turnan el verde, con un rojo total entre los dos:

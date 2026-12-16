@@ -1,4 +1,4 @@
-/* Run City · el índice de sectores, sin suponer el tamaño del mundo (Orbe II, pedido O2‑B1 de Eón: «adaptar MundoOrbe al
+/* Run City · el índice de sectores, sin suponer el tamaño del mundo (Orbe II, pedido O2‑B1: «adaptar MundoOrbe al
    índice y sus límites en vez de constantes»). Antes el juego suponía 6 × 4 sectores con nombres A1..F4; Orbe II tiene
    11 × 9 celdas (A–K, y filas 4..1 y N1..N5). Aquí todo sale de indice.sectores (id y centro de cada sector de 500 m):
    - celdaDe(x, z): la llave de la celda; sectorEn(x, z): el sector que cubre ese punto (o null, fuera del mundo);

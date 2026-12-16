@@ -1,7 +1,7 @@
 /* Run City · Estudio de Postales EMSAY (Modo Postal):
    - 4 filtros fotográficos editoriales (Natural, Prensa cálida, Archivo EMSAY, Luz de tarde).
    - Composición de postal enmarcada en papel crema y tinta de imprenta (canvas 2D sin librerías),
-     descargable en PNG con nombre limpio y cero marcas ajenas ni nombres de IA. */
+     descargable en PNG con nombre limpio y cero marcas ajenas. */
 
 export const FILTROS_POSTAL = Object.freeze([
   { id: 'natural',   nombre: 'Natural',       css: 'none' },

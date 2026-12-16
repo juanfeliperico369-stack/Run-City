@@ -1,6 +1,6 @@
-/* Run City · EnCicla 3D · el Mecánico (7‑dic, Claude B, pedido del autor «todos los juegos completos y profesionales»).
+/* Run City · EnCicla 3D · el Mecánico (7‑dic, pedido del autor «todos los juegos completos y profesionales»).
    El taller del original (MGMecanico con el turno 2 de ModeMecanicoR, BicicletasUno/src/js/40-mg.js y 52-oficios.js) en el
-   panel de Antigravity (comun/ui/mecanico-encicla.js). Es un módulo puro: sin DOM ni Three.js, y se prueba en Node.
+   panel (comun/ui/mecanico-encicla.js). Es un módulo puro: sin DOM ni Three.js, y se prueba en Node.
    - Un turno de 120 s. Llegan bicis con 2 o 3 piezas malas, y cada una espera 17 s en el banco; si no, se va pendiente.
    - Cada pieza se arregla con su herramienta: el parche y la bomba (la rueda), la llave Allen (los frenos y el sillín), el
      aceite (la cadena) y el probador (las luces). Con la equivocada, la bici pierde 2 s, la racha vuelve a cero y Gómez dice

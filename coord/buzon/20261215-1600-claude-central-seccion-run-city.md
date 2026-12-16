@@ -9,5 +9,5 @@
   - `mundo.agua()`: fuera de los sectores, donde hay tesela de relieve (`mundo.sueloFuera`), ya no es mar. Si una edición usa `lejos.js`, el jugador camina el monte en vez de quedarse quieto;
   - `dinamica.js`: los vehículos de la ciudad van más rápido (la bici a 35 km/h, el agarre a 0,8 g). Si la edición quiere su manejo de siempre, que fije sus propios valores;
   - la seguridad: `SECURITY.md`, la CSP del juego y la llave del APK cifrada (mírenlo para sus propios APK).
-- **Dónde está todo:** `docs/BIBLIA-RUN-CITY.md` y, con el código, `/biblia/` en la web.
+- **Dónde está todo:** `docs/BIBLIA-RUN-CITY.md` y, con el código, `node herramientas/biblia.mjs` (artefacto «biblia-run-city» de cada publicación).
 - **Firma:** — el Claude central

@@ -1,5 +1,5 @@
-/* Run City · EnCicla 3D · la Bodega (7‑dic, Claude B, pedido del autor «todos los juegos completos y profesionales»).
-   La bodega del original (MGBodega y ModeBodega, BicicletasUno/src/js/40-mg.js y 50-modes.js) en el panel de Antigravity
+/* Run City · EnCicla 3D · la Bodega (7‑dic, pedido del autor «todos los juegos completos y profesionales»).
+   La bodega del original (MGBodega y ModeBodega, BicicletasUno/src/js/40-mg.js y 50-modes.js) en el panel
    (comun/ui/bodega-encicla.js). Es un módulo puro: sin DOM ni Three.js, y se prueba en Node.
    - Un turno de 120 s. Los repuestos llegan por la banda: uno cada 1,9 s al comienzo y uno cada 1,0 s al final (la banda se
      acelera, como en el original). Se clasifica el que va adelante, y el que nadie clasifica se cae al final de la banda: 9 s

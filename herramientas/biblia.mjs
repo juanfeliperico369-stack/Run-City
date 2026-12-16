@@ -9,7 +9,7 @@
    - index.html: lo mismo en una sola página, sin internet ni librerías, con su índice y el código plegado.
 
    Uso: node herramientas/biblia.mjs [carpeta] [--sin-codigo] [--sin-bitacora]
-   La publicación (publicar.yml) la sube a /biblia/ junto al juego. */
+   La publicación (publicar.yml) la deja como artefacto de su corrida («biblia-run-city»); la página del juego lleva solo el juego. */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

@@ -1,8 +1,8 @@
 # La biblia de Run City
 
-> **Versión 0.47.0 «Más rápido y Directo» · 15‑dic‑2026.** El Claude central la escribió al entregarle Run City a su propia sección (`docs/RELEVO-SECCION-RUN-CITY.md`).
+> **Versión 0.49.0 «El monte» · 16‑dic‑2026.** El Claude central la escribió al entregarle Run City a su propia sección (`docs/RELEVO-SECCION-RUN-CITY.md`), con la 0.47.0, y la puso al día con la 0.48.0 y la 0.49.0.
 > Aquí está el juego entero en un solo documento: qué es, cómo se juega, cómo está hecho, cómo se publica, las reglas y lo que falta.
-> **Todo junto, con el código:** `node herramientas/biblia.mjs` arma un MD y un HTML únicos en `build/biblia/`. La publicación los sube a **https://juanfeliperico369-stack.github.io/Run-City/biblia/**.
+> **Todo junto, con el código:** `node herramientas/biblia.mjs` arma un MD y un HTML únicos en `build/biblia/`. Cada publicación los deja como artefacto de su corrida en GitHub Actions («biblia-run-city»); la página del juego lleva solo el juego.
 > Si algo de aquí choca con un pedido del autor, manda el pedido (la lista «Lo vigente» de `CLAUDE.md`).
 
 ---
@@ -20,7 +20,7 @@ Es **el nuevo Run Scooter**: la misma alma de repartidor y su carrera sin fin, a
 | **Plataformas** | Web (GitHub Pages) y APK de Android 7 en adelante (WebView 119+), con Android 16 (API 36) probado |
 | **Motor** | Motor City 6 (`motorcity/motor-v6`, copiado en `motor/`) sobre three.js |
 | **Guardado** | `runcity.v1` en el teléfono, sin cuenta y sin recoger datos |
-| **Versión** | 0.47.0, del 15‑dic‑2026 (`VERSION.json`) |
+| **Versión** | 0.49.0, del 16‑dic‑2026 (`VERSION.json`) |
 | **Segunda versión** | **Run City Directo**: el mismo juego con otra app, otra firma y otro guardado (§ 10) |
 
 **Los enlaces** (siempre la última versión):
@@ -88,11 +88,12 @@ Después lo fue afinando con sus pedidos:
 - **Deja las ciclorrutas enteras** y verdes (`#2e9d55`) con su borde blanco: 120 km por pedazos, sobre el relieve y encima de la calle cuando pasan por ella.
 - **Arma la ciudad de lejos** (`lejos-valle.mjs`): 454 teselas de 1 km, cada una con su relieve, su foto desde arriba y una caja por edificio. Así se ve la ciudad entera desde los cerros.
 - **Deja rural lo rural** (`rural-valle.mjs`): las veredas, como La Veta, El Noral, Piedras Blancas o Las Palmas, llevan monte y no piso de ciudad.
+- **El monte alrededor del jugador** (`juego/src/monte.js`, 0.49): fuera de los sectores, sobre el relieve de las teselas, crecen manchas de bosque y potreros con arbustos, árboles sueltos y piedras. En lo empinado hay más piedra, en las cañadas más bosque y en lo urbano de lo lejano solo algún arbusto. Nada crece dentro de un sector ni de un edificio de lo lejano.
 - **Hace la base del mapa** (`mundo/tuberia/mapa_base.py`): el relieve, las huellas en ladrillo liso, los verdes y el agua, con 91 teselas de 5 m donde hay ciudad.
 - **Viste lo genérico** con las 20 tipologías de Medellín: ladrillo, azoteas de concreto, balcones, rejas y antenas. Lo que es cada edificio sale de los datos: colegios, templos, salud, industria y los locales del primer piso.
 - **Pone las canchas en sus terrazas** sobre la montaña, con su muro, la malla alta y los cerramientos de colegios, universidades, hospitales, cementerios y unidades deportivas: la reja, el portón, la portería y la talanquera.
 - **Pone los emblemáticos** con su modelo: la Torre de la Aguja (175 m), el Estadio Atanasio Girardot, la plaza de las luces, la biblioteca de la pirámide invertida, el Monumento a la Raza, el Planetario, el Teatro Metropolitano, la Biblioteca España, el Pueblito Paisa y los aeropuertos (Rionegro con la pista 18/36 y el Olaya Herrera con la 02/20).
-- **Pone el transporte:** el viaducto de las líneas A y B, el tranvía, los cables J, K, P, H y M con sus torres, estaciones y cabinas, y las cinco rutas de buses (dos corredores y tres alimentadores).
+- **Pone el transporte:** el viaducto de las líneas A y B, el tranvía, los cables J, K, P, H y M con sus torres, estaciones y cabinas, y desde la 0.48 los buses de verdad: las tres líneas del bus de carril exclusivo (1, 2 y O) y quince alimentadores, con sus 135 paradas y sus paraderos (`buses.json`, de `herramientas/transporte-valle.mjs`).
 
 **Todo el mapa se juega** (el autor, 14‑dic). Fuera de los sectores, donde está la tesela del relieve, hay tierra que se camina (`mundo.agua()`, 15‑dic). «Ir aquí» lleva a cualquier punto del mapa, aunque no haya una calle cerca.
 
@@ -169,7 +170,7 @@ Además están la **avioneta** (con combustible, planeo y salto en parapente), e
 - **Los oficios y los modos** (`juego/src/modos/`): el anfitrión, la bodega, el maquinista, el panel y el rompecabezas, las perspectivas (los Miradores), el puesto de control, las rutas de buses, la sala de control, el supervisor del turno, el taller mecánico, y el arcade y el campo de EnCicla.
 - **Los encargos al paso** y **la racha editorial** (`racha-editorial.json`).
 - **Los interiores**: uno de cada cinco edificios con puerta se visita a pie. Puede ser una tienda, una panadería, un café, un taller de bicis, una casa o una bodega, con sus muebles, quien atiende y, a veces, páginas escondidas.
-- **El transporte público:** el paseo en Metro y en tranvía por el viaducto o la calle, en cable viendo el valle, y en bus.
+- **El transporte público:** el paseo en Metro y en tranvía por el viaducto o la calle, en cable viendo el valle, y en bus por su ruta. En cada estación el viaje se detiene y se elige seguir, devolverse, transbordar (también caminando de una línea a otra cercana) o bajarse; cada llegada es un Crédito.
 - **Mirar:** los Miradores de los cerros y los barrios, el estudio de postales con sus filtros y la vitrina de logros.
 - **Coleccionar:** los 30 logros (`logros.json`), las mascotas, las estelas, los cosméticos, el skatepark y los implementos de seguridad (casco, luz LED y chaleco), que tienen un efecto real.
 
@@ -341,8 +342,9 @@ El detalle, versión por versión, está en `VERSION.json` y en `docs/BITACORA.m
 ## 14. Lo que falta
 
 La lista en orden, con quién y cómo, está en `docs/RELEVO-SECCION-RUN-CITY.md` § 5. Lo grande:
-- comprobar que la 0.47.0 quedó publicada;
-- la vegetación del monte, que hoy se ve verde liso con pocos puntos;
+- comprobar que la 0.49.0 quedó publicada;
+- las calles, lo que falta del mundo y la verificación del craqueo (los puntos 4 a 6 de la lista del autor);
+- tirarse por un barranco con más física de caída (el monte ya tiene vegetación desde la 0.49);
 - el rendimiento en el teléfono de referencia;
 - el resto de la F7 (la ficha de la tienda, la DNDA y las pruebas con personas);
 - renumerar la misión de Guatapé.

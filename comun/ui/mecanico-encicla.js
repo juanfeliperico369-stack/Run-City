@@ -119,7 +119,7 @@ export function htmlPanelMecanico(estadoEntrada = {}) {
     </article>`;
   }).join('');
 
-  /* en el juego (Claude B, 7‑dic): el botón dice lo que paga (premioEntrega), y mientras falten piezas queda su lugar, sin la
+  /* en el juego (7‑dic): el botón dice lo que paga (premioEntrega), y mientras falten piezas queda su lugar, sin la
      acción, para que las herramientas no salten de sitio cuando aparece */
   const premio = e.premioEntrega != null ? num(e.premioEntrega, 20) : 20;
   const botonSiguiente = listaCompleta

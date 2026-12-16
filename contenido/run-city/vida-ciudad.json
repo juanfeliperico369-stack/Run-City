@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "descripcion": "Vida en la ciudad de Run City (Ruta 3): trabajadores de EMSAY, comercios locales sin marcas, situaciones cotidianas y encargos/retos al paso. Español de Colombia, todo público, cero marcas ajenas y cero nombres de IA.",
+  "descripcion": "Vida en la ciudad de Run City (Ruta 3): trabajadores de EMSAY, comercios locales sin marcas, situaciones cotidianas y encargos/retos al paso. Español de Colombia, todo público y cero marcas ajenas.",
   "trabajadores_emsay": [
     {
       "id": "mateo_rios",

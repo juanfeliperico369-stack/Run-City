@@ -1,11 +1,11 @@
-/* Run City · la gente con sentido (B5 del pedido del autor del 12‑dic, Claude B; § 3.4 y § 3.5 del relevo del sábado).
+/* Run City · la gente con sentido (B5 del pedido del autor del 12‑dic; § 3.4 y § 3.5 del relevo del sábado).
    Antes, la gente del valle (cine.js) deambulaba al azar. Ahora cada persona tiene su día:
    - una rutina por hora con destinos reales (su personalidad, de contenido/run-city/personalidades-valle.json, y queHace). A las 8
      la ejecutiva va a la oficina y entra por una puerta. A las 12 el estudiante busca una venta abierta de la calle viva y compra. A
      las 10 el abuelo lee la prensa en una banca del parque. A las 18 el vendedor espera el bus en el paradero. A las 21 el hincha
      comenta el partido en la esquina;
    - camina por los andenes de la red vial, por la derecha. Dobla en las esquinas y cruza por la cebra. Donde hay semáforo espera el
-     rojo de los carros de la vía que cruza (las dos fases de Claude A: faseEje y ejeCruce, de trafico-principal.js);
+     rojo de los carros de la vía que cruza (las dos fases: faseEje y ejeCruce, de trafico-principal.js);
    - los objetos ofrecen acciones: la banca, sentarse (y leer); el paradero, esperar (sentado, o de pie con el celular); la venta,
      comprar; la esquina, conversar; la cancha, ver el partido; la plaza, el espectáculo de quien toca en la calle; el parque,
      estirar o tomar fotos; la puerta y la estación, entrar. Al salir, la gente también sale por las puertas;
@@ -571,30 +571,44 @@ export class Personas {
         for (const lado of [1, -1]) for (let i = 0; i < 3; i++) { const a0 = (r() - 0.5) * h.largo * 0.5, x = c[0] + u[0] * a0 - u[1] * W * lado, z = c[1] + u[1] * a0 + u[0] * W * lado; if (banca(x, z, u[1] * lado, -u[0] * lado)) break; }
       }
     }
-    /* los paraderos de las avenidas, cada 260–340 m, donde cabe: el borde de la plataforma junto al sardinel, el tótem fuera del paso
-       de quien camina por el andén, y nada encima (ni árbol, ni poste, ni venta, ni ciclorruta, ni edificio) */
+    /* un paradero en el andén del tramo t, a s0 m de su principio y del lado `lado`: el borde de la plataforma junto al sardinel, el
+       tótem fuera del paso de quien camina por el andén, y nada encima (ni árbol, ni poste, ni venta, ni ciclorruta, ni edificio), y a
+       más de `cerca` m de otro paradero. true si quedó */
+    const ponerParadero = (t, s0, lado, cerca, extra = null) => {
+      const c = semiCalzada(t), D = Math.max(c + 1.5, acera(t) + 1.1);
+      const q = enTramo(t, s0), rx = q.dz * lado, rz = -q.dx * lado, x = q.x + rx * D, z = q.z + rz * D, fx = -rx, fz = -rz;
+      const dentro = (px, pz, mx) => { const ux = px - x, uz = pz - z; return Math.abs(ux * fx + uz * fz) < 1.4 + mx && Math.abs(ux * fz - uz * fx) < 3.6 + mx; };
+      if (estorbos.some(e => e(x, z, 3.7)) || muebles.some(p => dentro(p[0], p[1], 0.3)) || (this.calleViva?.puestos || []).some(p => dentro(p.x, p.z, 1.2))
+        || lista.some(o => (o.tipo === 'paradero' && Math.hypot(o.x - x, o.z - z) < cerca) || (o.tipo === 'banca' && dentro(o.x, o.z, 1)))
+        || this.objetos.some(o => o.tipo === 'paradero' && Math.hypot(o.x - x, o.z - z) < cerca)) return false;
+      const loc = (lx, lz) => [x + fx * lx + fz * lz, z + fz * lx - fx * lz];   // del paradero (mira hacia +X) al juego
+      const pts = [[0, 0]]; for (const lz of [-3.6, 0, 3.6]) for (const lx of [-1.4, 1.1]) pts.push([lx, lz]);
+      const P = pts.map(([lx, lz]) => loc(lx, lz));
+      if (!P.every(([px, pz]) => firme(px, pz, true))) return false;
+      if (!pts.every(([lx, lz]) => lx < 1 || Math.abs(proyectar(t, ...loc(lx, lz)).d) >= c - 0.05)) return false;   // en una curva, el borde no se mete a la calzada
+      const h = Math.min(...P.map(([px, pz]) => m.alturaCalle(px, pz))); if (!Number.isFinite(h)) return false;
+      const off = lado * acera(t);
+      lista.push({ id: s.id + ':p' + lista.length, tipo: 'paradero', x, z, fx, fz, h, ry: giro(fx, fz), sillas: SILLAS_PARADERO.map(([lx, lz]) => loc(lx, lz)), pie: PIE_PARADERO.map(([lx, lz]) => loc(lx, lz)), acc: { t, s: s0, off, x: q.x + q.dz * off, z: q.z - q.dx * off }, ...extra });
+      return true;
+    };
+    /* (16‑dic) primero, las paradas de verdad de los buses (buses.json, principal.js las pone en paradasReales): cada una en el andén
+       de la calle más cercana (a 30 m como mucho), de su lado primero, junto a su punto o corrida hasta 30 m por la cuadra */
+    for (const R of this.conParaderos ? this.paradasReales || [] : []) {
+      if (!enSector(R.x, R.z)) continue;
+      let mejor = null;
+      for (const t of s.tramos || []) { if (!caminable(t) || t.tipo === 'peatonal') continue; const q = proyectar(t, R.x, R.z); if (q && Math.abs(q.d) < 30 && (!mejor || Math.abs(q.d) < Math.abs(mejor.q.d))) mejor = { t, q }; }
+      if (!mejor) continue;
+      const L = largoDe(mejor.t), lado = mejor.q.d >= 0 ? 1 : -1;
+      fuera: for (const k of [0, 6, -6, 12, -12, 20, -20, 30, -30]) { const s0 = mejor.q.s + k; if (s0 < 8 || s0 > L - 8) continue; for (const ld of [lado, -lado]) if (ponerParadero(mejor.t, s0, ld, 30, { real: R.nombre })) break fuera; }
+    }
+    /* los paraderos de las avenidas, cada 260–340 m, donde cabe, y a más de 150 m de otro (también de los de verdad) */
     for (const t of this.conParaderos ? s.tramos || [] : []) {
       if (!caminable(t) || t.tipo !== 'avenida') continue;
-      const L = largoDe(t), c = semiCalzada(t), D = Math.max(c + 1.5, acera(t) + 1.1); if (L < 60) continue;
-      /* uno cada 300 m de avenida, en promedio (los tramos son de una cuadra), y a más de 150 m de otro */
+      const L = largoDe(t); if (L < 60) continue;
+      /* uno cada 300 m de avenida, en promedio (los tramos son de una cuadra) */
       for (let n = Math.floor(L / 300 + r()); n > 0; n--) {
         const s0 = 25 + r() * (L - 50);
-        for (const lado of r() < 0.5 ? [1, -1] : [-1, 1]) {
-          const q = enTramo(t, s0), rx = q.dz * lado, rz = -q.dx * lado, x = q.x + rx * D, z = q.z + rz * D, fx = -rx, fz = -rz;
-          const dentro = (px, pz, mx) => { const ux = px - x, uz = pz - z; return Math.abs(ux * fx + uz * fz) < 1.4 + mx && Math.abs(ux * fz - uz * fx) < 3.6 + mx; };
-          if (estorbos.some(e => e(x, z, 3.7)) || muebles.some(p => dentro(p[0], p[1], 0.3)) || (this.calleViva?.puestos || []).some(p => dentro(p.x, p.z, 1.2))
-            || lista.some(o => (o.tipo === 'paradero' && Math.hypot(o.x - x, o.z - z) < 150) || (o.tipo === 'banca' && dentro(o.x, o.z, 1)))
-            || this.objetos.some(o => o.tipo === 'paradero' && Math.hypot(o.x - x, o.z - z) < 150)) continue;
-          const loc = (lx, lz) => [x + fx * lx + fz * lz, z + fz * lx - fx * lz];   // del paradero (mira hacia +X) al juego
-          const pts = [[0, 0]]; for (const lz of [-3.6, 0, 3.6]) for (const lx of [-1.4, 1.1]) pts.push([lx, lz]);
-          const P = pts.map(([lx, lz]) => loc(lx, lz));
-          if (!P.every(([px, pz]) => firme(px, pz, true))) continue;
-          if (!pts.every(([lx, lz]) => lx < 1 || Math.abs(proyectar(t, ...loc(lx, lz)).d) >= c - 0.05)) continue;   // en una curva, el borde no se mete a la calzada
-          const h = Math.min(...P.map(([px, pz]) => m.alturaCalle(px, pz))); if (!Number.isFinite(h)) continue;
-          const off = lado * acera(t);
-          lista.push({ id: s.id + ':p' + lista.length, tipo: 'paradero', x, z, fx, fz, h, ry: giro(fx, fz), sillas: SILLAS_PARADERO.map(([lx, lz]) => loc(lx, lz)), pie: PIE_PARADERO.map(([lx, lz]) => loc(lx, lz)), acc: { t, s: s0, off, x: q.x + q.dz * off, z: q.z - q.dx * off } });
-          break;
-        }
+        for (const lado of r() < 0.5 ? [1, -1] : [-1, 1]) if (ponerParadero(t, s0, lado, 150)) break;
       }
     }
     return lista;

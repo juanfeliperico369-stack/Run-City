@@ -1,5 +1,5 @@
 /* Run City · movimiento arcade PROVISIONAL con las cifras del § 12 del plan (R10: nada se siente lento).
-   Misma interfaz que pasoArcade de Codex (motorcity PR #42, motor-v6/src/fisica/arcade.js), para cambiarlo por el del motor
+   Misma interfaz que pasoArcade (motorcity PR #42, motor-v6/src/fisica/arcade.js), para cambiarlo por el del motor
    en juego/src/motor.js cuando llegue la copia: estado { x, z, velocidad, rumbo }, mando { avance 0..1, giro −1..1, freno }.
    - En ruedas llega a la velocidad máxima en 1,8 s; a pie en 0,25 s; frena a fondo en 0,7 s y rueda hasta parar en 1,35 s.
    - Gira 90° en 0,5 s a media velocidad (π rad/s × manejo); la primera respuesta llega en el primer paso.

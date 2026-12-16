@@ -1,7 +1,6 @@
 /* Run City · EnCicla 3D · la Sala de Control («Monitoreo»), 7‑dic. El pedido del autor: que estén todos los modos del EnCicla
    original en su edición 3D, sin cambiar lo que son. En el original (BicicletasUno 3.11.1, 50-modes.js, ModeMonitoreo) era la
-   estrategia desde la sala: mandar camiones para que ninguna estación quede vacía ni llena. Aquí es lo mismo, sobre el panel 2D de
-   Gemini (comun/ui/monitoreo-encicla.js), que también trae las fallas (el técnico) y las estaciones cerradas (la apertura).
+   estrategia desde la sala: mandar camiones para que ninguna estación quede vacía ni llena. Aquí es lo mismo, sobre el panel 2D (comun/ui/monitoreo-encicla.js), que también trae las fallas (el técnico) y las estaciones cerradas (la apertura).
    - El turno va de las 5:30 a. m. a las 10 p. m. del reloj del juego, en unos 4 minutos (el doble con «Sin prisa»).
    - Son 16 estaciones de verdad del valle, 4 por zona (Centro, Sur / Poblado, Occidente y Norte), escogidas de las 130 que hay.
    - La gente sale y llega como en el original (StationSim, 30-ride.js): cada estación es de vivienda, de trabajo, de
@@ -13,7 +12,7 @@
      - «Abrir estación» en las que no abrieron solas a las 5:30.
    - El nivel de servicio es el del original: la parte del turno en que las estaciones no estuvieron vacías, llenas, cerradas ni
      dañadas. La meta es el 75 %.
-   - Las novedades del día (contenido/encicla/novedades.json, de Gemini) cambian la demanda: la lluvia la baja, el día sin carro
+   - Las novedades del día (contenido/encicla/novedades.json) cambian la demanda: la lluvia la baja, el día sin carro
      la sube, el partido llena el Occidente por la noche…
    Todo es puro (sin DOM ni Three.js) y con su propio azar con semilla, para probarlo en Node. */
 
@@ -159,7 +158,7 @@ export class SalaControl {
     };
   }
 
-  /* ---- las órdenes del jugador (el contrato del panel de Gemini) ---- */
+  /* ---- las órdenes del jugador (el contrato del panel) ---- */
   accion(ev) {
     if (this.terminado) return false;
     const s = this.st.find(q => q.id === ev.estacionId);

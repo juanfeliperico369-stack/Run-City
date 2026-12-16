@@ -42,6 +42,19 @@ async function pagina(guardado, url) {
   return { ctx, p, cerrarPaneles, valle: () => p.evaluate(() => window.RUN_CITY.valle()) };
 }
 const foto = async (p, n) => { if (capturas) await p.screenshot({ path: path.join(capturas, n + '.png') }); };
+/* (16‑dic) al llegar, el tren o la cabina se queda en la estación y el juego pregunta: el repartidor se baja con «🚶 Bajarse en …».
+   Si un aviso del acto tapó la pregunta, se cierra y el botón del contexto («🚉 …: seguir o bajarse») la abre otra vez */
+const bajarseEn = async p => {
+  await p.waitForFunction(() => { const s = window.RUN_CITY.estado().paseo; return s.activo && s.enEstacion; }, null, { timeout: 150000 });
+  const boton = '🚶 Bajarse en ' + await p.evaluate(() => window.RUN_CITY.estado().paseo.hasta);
+  for (let k = 0; k < 8; k++) {
+    if (await p.locator('#panel .viaje', { hasText: boton }).count() && await p.evaluate(() => !document.getElementById('panel').hidden)) { await p.locator('#panel .viaje', { hasText: boton }).tap(); break; }
+    if (await p.evaluate(() => !document.getElementById('panel').hidden)) { await p.locator('#panel-cerrar').tap(); await p.waitForTimeout(200); continue; }
+    await p.waitForFunction(() => /^🚉 /.test(document.getElementById('b-accion').textContent) && !document.getElementById('b-accion').hidden, null, { timeout: 10000 });
+    await p.locator('#b-accion').tap(); await p.waitForFunction(() => !document.getElementById('panel').hidden, null, { timeout: 10000 });
+  }
+  await p.waitForFunction(() => { const e = window.RUN_CITY.estado(); return !e.paseo?.activo && !e.pausa; }, null, { timeout: 150000 });
+};
 const AJUSTES = { manejo: 'avanza', hora: 'dia', clima: 'despejado' };
 try {
   /* ---- 1. la llegada al Alto de Las Palmas y las primeras Hojas, cuesta abajo ---- */
@@ -119,8 +132,9 @@ try {
     const viajar = async (k, boton) => {
       if (boton) { await p.locator('#panel .viaje', { hasText: boton }).tap(); }
       else await p.locator('#b-accion').tap();
-      /* el viaje es un paseo en el tren (2‑dic): se espera la llegada y que el paseo termine */
-      await p.waitForFunction(n => { const e = window.RUN_CITY.estado(), v = window.RUN_CITY.valle(); return v.creditos >= n && !e.pausa && !e.paseo?.activo; }, k, { timeout: 150000 });
+      /* el viaje es un paseo en el tren (2‑dic): se espera la llegada, con su Crédito, y el repartidor se baja en la estación */
+      await p.waitForFunction(n => { const e = window.RUN_CITY.estado(), v = window.RUN_CITY.valle(); return v.creditos >= n && e.paseo?.enEstacion; }, k, { timeout: 150000 });
+      await bajarseEn(p);
       const v = await valle(); viajes.push(v.estacion); return v;
     };
     /* 1. Parque Berrío → San Antonio, con el botón (la línea A sigue su sentido) */
@@ -134,7 +148,8 @@ try {
     for (const b of await p.locator('#panel .viaje').all()) { const caja = await b.boundingBox(); assert.ok(caja.height >= 44, 'botón de la taquilla de 44 px o más'); }
     await foto(p, 'valle-05-taquilla');
     v = await viajar(2, 'Tranvía → San José'); assert.equal(v.estacion, 'San José'); assert.equal(v.linea, 'T', 'quedó en el tranvía');
-    /* 3. San José → Pabellón del Agua, en el tranvía (el sentido que se eligió en la taquilla) */
+    /* 3. San José → Pabellón del Agua, en el tranvía (el sentido que se eligió en la taquilla). La parada del bus de la línea 2
+       queda a 65 m, pero el botón del tranvía sigue derecho: el bus se toma en su parada o desde el panel de la llegada */
     texto = await p.locator('#b-accion').textContent(); assert.equal(texto, '🚇 Tranvía a Pabellón del Agua');
     v = await viajar(3); assert.equal(v.estacion, 'Pabellón del Agua');
     await soltar();
@@ -172,13 +187,15 @@ try {
     assert.equal(await p.locator('#b-accion').textContent(), '🚇 Elegir línea');
     await p.locator('#b-accion').tap(); await p.waitForFunction(() => !document.getElementById('panel').hidden, null, { timeout: 10000 });
     await p.locator('#panel .viaje', { hasText: 'Línea A → Parque Berrío' }).tap();
-    await p.waitForFunction(() => { const e = window.RUN_CITY.estado(), v = window.RUN_CITY.valle(); return v.creditos >= 1 && !e.pausa && !e.paseo?.activo; }, null, { timeout: 150000 });
+    await p.waitForFunction(() => { const e = window.RUN_CITY.estado(), v = window.RUN_CITY.valle(); return v.creditos >= 1 && e.paseo?.enEstacion; }, null, { timeout: 150000 });
+    await bajarseEn(p);
     /* el paso del acto avanza en el cuadro siguiente a la llegada (con el salto de antes coincidía por suerte): se espera por el estado */
     await p.waitForFunction(() => window.RUN_CITY.valle().acto.id !== 'transporte', null, { timeout: 15000 });
     let v = await valle(); assert.equal(v.estacion, 'Parque Berrío'); assert.equal(v.acto.id, 'prado', 'el primer viaje cumple «toma el Metro»; sigue llegar a Prado');
     assert.equal(await p.locator('#b-accion').textContent(), '🚇 Metro a Prado', 'la línea A sigue hacia Prado');
     await p.locator('#b-accion').tap();
     await p.waitForFunction(() => window.RUN_CITY.valle().acto.misiones.includes('M-08'), null, { timeout: 150000 });
+    await bajarseEn(p);
     await soltar();
     v = await valle(); const g = await p.evaluate(() => JSON.parse(localStorage.getItem('runcity.v1')));
     assert.equal(v.estacion, 'Prado'); assert.equal(v.acto.mision, 'M-09', 'la Editora abre la última misión');

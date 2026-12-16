@@ -1,4 +1,4 @@
-/* Run City · El Metro 3D · el Puesto de Control (7‑dic, Claude B, pedido del autor «todos los juegos completos y profesionales»).
+/* Run City · El Metro 3D · el Puesto de Control (7‑dic, pedido del autor «todos los juegos completos y profesionales»).
 
    De dónde viene. Junta dos modos del El Metro original:
    - el «Despacho» del Puesto de Control (MetroZero, 40-rieles.js): agujas para llevar cada tren a su andén; un choque costaba una vida;
@@ -22,7 +22,7 @@
      3 minutos de retraso o menos. Si falta un tren, la gente se acumula en los andenes y toda la línea se atrasa. Un tren
      que sale tarde toma el primer hueco libre y se lleva a la línea la mitad de ese retraso; en cada vuelta recupera 2 min.
 
-   Módulo puro, sin DOM. El panel es el de Gemini (comun/ui/puesto-control-metro.js) y lo pone en el juego modos/oficios.js. */
+   Módulo puro, sin DOM. El panel es el de comun/ui/puesto-control-metro.js y lo pone en el juego modos/oficios.js. */
 import { LINEAS_CONTROL } from '../../../comun/ui/puesto-control-metro.js';
 import { azarCon, hhmm } from './sala-control.js';
 
@@ -119,7 +119,7 @@ export class PuestoControl {
     return null;
   }
 
-  /* ---- las órdenes del jugador (el contrato del panel de Gemini) ---- */
+  /* ---- las órdenes del jugador (el contrato del panel) ---- */
   accion(ev) {
     if (this.terminado || !ev) return false;
     if (ev.tipo === 'pausar') { this.pausado = !this.pausado; return true; }

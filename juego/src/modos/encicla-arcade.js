@@ -15,7 +15,7 @@
      - Son tres por turno, en el orden que quieras.
      - Lo abierto queda en el guardado: la zona se completa en varios turnos.
    - Técnico y Balance (7‑dic, la operación de campo del original): la lógica está en encicla-campo.js. Aquí van las balizas,
-     el panel de los minijuegos de la reparación y el camión de las bicis (camionBicis de Gemini), que muestra lo que lleva.
+     el panel de los minijuegos de la reparación y el camión de las bicis (camionBicis), que muestra lo que lleva.
    Las estaciones son las 130 del original llevadas al valle (contenido/run-city/hitos-valle.json, modelo estacion_bicis).
    Coordenadas de datos: [x, z], con z al norte; en la escena, z = −z. Los relojes respetan «Sin prisa» (tiempo.js). */
 import { THREE } from '../motor.js';
@@ -110,7 +110,7 @@ export const flechaHacia = (desde, rumbo, hacia) => {
 export class EnCiclaArcade {
   constructor({ escena, mundo, gps, hud, sonido, vida, guardado, alGuardar, jugador, piezas, cargarJson, guion = null, azar = Math.random }) {
     Object.assign(this, { escena, mundo, gps, hud, sonido, vida, guardado, alGuardar, jugador, cargarJson, azar });
-    /* 7‑dic: las líneas de Gómez para los modos (contenido/encicla/guion.json, de Gemini), por escena. Sin guion, sin líneas */
+    /* 7‑dic: las líneas de Gómez para los modos (contenido/encicla/guion.json), por escena. Sin guion, sin líneas */
     this.dichos = new Map();
     for (const l of guion instanceof Map ? guion.values() : Array.isArray(guion) ? guion : []) {
       if (!l?.escena || !l.texto) continue;
@@ -383,7 +383,7 @@ export class EnCiclaArcade {
     this.hud.avisar('🛠 La falla sigue: sal del aro y vuelve a entrar para repararla');
   }
   _cerrarReparacion() { if (this._repCaja) { this._repCaja = null; if (this.hud.panelAbierto) { this.hud.alCerrarPanel = null; this.hud.cerrarPanel(); } } }
-  /* el camión de las bicis (camionBicis de Gemini): reemplaza al camión del jugador mientras dura el Balance y muestra las bicis
+  /* el camión de las bicis (camionBicis): reemplaza al camión del jugador mientras dura el Balance y muestra las bicis
      que lleva (de 0 a 8); las ruedas giran con la velocidad (Δθ = v · dt / r) */
   _ponerCamion() {
     const m = this.jugador?.modelo; if (!m?.vehiculo?.parent) return;

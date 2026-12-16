@@ -2,6 +2,8 @@
 /* Run City · todo el mapa se juega (el autor, 14‑dic): «que no sea requisito volver a la vía», «debería poder tirarme por un
    barranco» y «que para buscar los lugares también haya un buscador». En el navegador, a 412 × 860 táctil, con esperas por estado:
    1. El buscador del mapa: se escribe parte de un nombre sin tildes, sale la lista de lugares que coinciden y un toque marca el destino.
+      La red de calles del GPS llega con el nombre ya escrito (como con una conexión lenta): la lista suma los lugares nuevos sin
+      rehacerse, y el resultado que se iba a tocar sigue siendo el mismo botón.
    2. «🚀 Ir aquí» a un punto del monte sin sectores: llega a ese punto (no a la calle más cercana) y pisa el relieve de su tesela.
    3. Ahí se queda: caminando por el monte durante 6 s de juego, el juego no lo devuelve a la vía (vueltasVia en 0) y sigue sobre
       el suelo.
@@ -14,6 +16,9 @@ const srv = await servir(0), nav = await chromium.launch({ args: ['--use-angle=s
 const ctx = await nav.newContext({ viewport: { width: 412, height: 860 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 }), p = await ctx.newPage();
 const errores = []; p.on('pageerror', e => errores.push(String(e)));
 const paso = t => console.error('· ' + t);
+/* la red de calles del GPS del valle se retiene hasta que el nombre está escrito (paso 1) */
+const RED = '**/valle/ciudad/red-gps.json'; let soltarRed; const redRetenida = new Promise(r => { soltarRed = r; });
+await p.route(RED, async ruta => { await redRetenida; await ruta.continue().catch(() => {}); });
 try {
   await p.goto(srv.url + '/juego/?mundo=valle&depurar&trafico=0');
   await p.waitForFunction(() => window.RUN_CITY && window.RUN_CITY.listo, null, { timeout: 180000 }); await p.locator('#p-jugar').tap();
@@ -26,7 +31,13 @@ try {
   const parte = nombre.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().split(/\s+/).filter(w => w.length > 3).slice(-1)[0];
   await p.locator('#gps-buscar').fill(parte);
   await p.waitForFunction(() => !document.getElementById('gps-resultados').hidden && document.querySelectorAll('#gps-resultados button').length > 0, null, { timeout: 5000 });
-  const alto = await p.locator('#gps-resultados button').first().evaluate(b => b.getBoundingClientRect().height);
+  /* la red del GPS llega con el nombre ya escrito (se retuvo hasta aquí, como con una conexión lenta): la lista se pone al día sin
+     rehacerse, y el resultado que el dedo iba a tocar sigue siendo el mismo botón, en su sitio */
+  const primero = await p.locator('#gps-resultados button').first().elementHandle(), antes = await primero.textContent();
+  assert.equal(await p.evaluate(() => !!window.RUN_CITY._gps.red), false, 'la red del GPS todavía no ha llegado');
+  soltarRed(); await p.waitForFunction(() => !!window.RUN_CITY._gps.red, null, { timeout: 120000 }); await p.unroute(RED);
+  assert.ok(await primero.evaluate(b => b.isConnected && b === document.querySelector('#gps-resultados button')), 'al llegar la red, el primer resultado es el mismo botón: ' + antes);
+  const alto = await primero.evaluate(b => b.getBoundingClientRect().height);
   assert.ok(alto >= 44, 'cada resultado mide 44 px o más: ' + alto);
   const elegido = await p.locator('#gps-resultados button').first().textContent();
   await p.locator('#gps-resultados button').first().tap();
@@ -61,4 +72,4 @@ try {
   if (!fin.sector) assert.ok(Number.isFinite(fin.suelo) && fin.y > fin.suelo - 1.5, 'sigue sobre el suelo del monte: ' + JSON.stringify(fin));
   assert.deepEqual(errores, []);
   console.log(`✓ todo el mapa: el buscador encuentra «${elegido}» con «${parte}»; «Ir aquí» deja al jugador en el monte (${punto}) sobre su tesela, y camina ${Math.round(Math.hypot(fin.x - llegada.x, fin.z - llegada.z))} m sin volver a la vía`);
-} finally { await nav.close(); await srv.cerrar(); }
+} finally { soltarRed(); await nav.close(); await srv.cerrar(); }

@@ -1,6 +1,6 @@
 {
  "version": 1,
- "descripcion": "La lógica jugable del prólogo en Orbe (plan § 7, R11 y R12): el inicio frente a EMSAY, las 12 primeras páginas perdidas escondidas en la isla y los pasos de cada misión. Los textos no se repiten aquí: el nombre y el objetivo de cada misión salen de misiones-prologo.json, las notas de las pistas de pistas-senor-lugares.json y las líneas habladas de guion.json (G‑6 de Antigravity), citadas por su id. En Orbe solo se gana la moneda de EMSAY, las páginas (R5 y § 7: las hojas y los créditos aparecen en el valle).",
+ "descripcion": "La lógica jugable del prólogo en Orbe (plan § 7, R11 y R12): el inicio frente a EMSAY, las 12 primeras páginas perdidas escondidas en la isla y los pasos de cada misión. Los textos no se repiten aquí: el nombre y el objetivo de cada misión salen de misiones-prologo.json, las notas de las pistas de pistas-senor-lugares.json y las líneas habladas de guion.json (G‑6), citadas por su id. En Orbe solo se gana la moneda de EMSAY, las páginas (R5 y § 7: las hojas y los créditos aparecen en el valle).",
  "inicio": {"posicion": [1350, 1099], "rumbo_grados": 0, "vehiculo": "foot", "guion": ["orbe_01", "orbe_02", "orbe_03"]},
  "paginas_perdidas": [
   {"n": 1, "posicion": [1322, 1132], "donde": "las escaleras de EMSAY, frente al Kilómetro Cero"},

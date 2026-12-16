@@ -1,5 +1,5 @@
 /* Run City · comun/arte/filtros-ambiente.js — 6 perfiles de filtro, iluminación fílmica y atmósfera para Orbe y el Valle.
-   Ayuda directa a Eón (E-P14), Claude A (A-P10 / A-P13) y Claude B (ambiente.js): coordina exposición ACESFilmic,
+   Ayuda directa a E-P14, A-P10 / A-P13 y ambiente.js: coordina exposición ACESFilmic,
    luz solar ecuatorial (6° N), cielo hemisférico, niebla, encendido nocturno de ventanas/faroles y filtro CSS ligero
    (incluido el modo bolsillo 2D con píxeles nítidos). */
 import * as THREE from '../three.js';

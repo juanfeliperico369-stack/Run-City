@@ -1,6 +1,6 @@
 /* Run City · el guardado versionado del juego (runcity.v1, en el almacenamiento local del navegador; no sale del celular).
    Se mezcla con la base campo por campo y con su tipo, para que un guardado viejo o dañado nunca rompa el juego.
-   Cuando el motor traiga su guardado versionado con migraciones (Claude A), este archivo lo usa por debajo. */
+   Cuando el motor traiga su guardado versionado con migraciones, este archivo lo usa por debajo. */
 export const CLAVE = 'runcity.v1';
 export const BASE = Object.freeze({
   v: 1, paginas: 0, hojas: 0, creditos: 0, vehiculo: 'foot', comprados: ['foot'],
@@ -18,7 +18,7 @@ export const BASE = Object.freeze({
   aparcado: { id: '', mundo: '', x: 0, z: 0, rumbo: 0 },
   viajeLlegada: false,   // el viaje del mapa a un punto de la otra ciudad: al llegar, a la calle más cercana de ese punto   // el vehículo dejado al bajarse (id vacío: ninguno; mundo vacío: en la mochila)
   llegarAvion: false,   // ruta 2a: el vuelo al valle aterriza en el aeropuerto de Rionegro (se cumple al llegar y vuelve a false)
-  vueloSecuencia: 0, vuelo: { id: 0, origen: '', destino: '' },   // § 2c (de Eón, #53): el viaje a otro mundo, pendiente hasta llegar (vuelo-persistente.js)
+  vueloSecuencia: 0, vuelo: { id: 0, origen: '', destino: '' },   // § 2c (#53): el viaje a otro mundo, pendiente hasta llegar (vuelo-persistente.js)
   mundo: 'orbe', posValle: null, posGuatape: null,   // F3/F4: el mundo donde quedó (orbe, valle o guatape) y su lugar; el progreso es uno solo
   valleVistos: [],                 // F3: lo que ya contaron el Señor Lugares, Gómez y Rosalba en el valle
   /* F3: el acto 1 en el valle: su versión (v; el acto de otra versión vuelve a empezar), el paso, las estaciones visitadas,

@@ -12,7 +12,7 @@ const C={noche:'#0b1a30',mar:['#164a78','#0f355c'],tierra:'#2f5a34',orilla:'#cfc
  local:['#141c28','#2b3240'],aeropuerto:['#1c2430','#9aa2ac'],avenida:['#0f1824','#e6e2d6'],carretera:['#2c2208','#f0d27a'],puente:['#2a3442','#ffffff'],
  ruta:['#0a2342','#ff2fb3'],tinta:'#ffffff',halo:'#0a2342',linea:'#0a2342',ciclo:['#f4f6f0','#2e9d55']};
 const mismoMundo=(a,b)=>a===b;
-/* ── A3 del pedido del autor del 12‑dic (Claude A): el mapa nuevo de Run City (EnCicla 3D y El Metro 3D conservan su GPS) ──
+/* ── A3 del pedido del autor del 12‑dic: el mapa nuevo de Run City (EnCicla 3D y El Metro 3D conservan su GPS) ──
    - las ciclorrutas verdes con su borde blanco, como se ven en el mundo (CICLORRUTA de mundo.js), en el mapa grande y en el radar;
    - el radar con los verdes, el agua y los lugares de cerca, y nítido: su lienzo del tamaño que tiene en la pantalla por los
      píxeles del celular (antes, 150 × 150 estirado a unos 124 puntos: con 2,6 píxeles por punto se veía borroso);
@@ -64,7 +64,7 @@ export function iconosLugares(ctx,lugares,proyectar,r,hasta,ancho,alto,rotulos=f
    ctx.restore();}}
  return n;
 }
-/* ── A‑4 de la F7 (Claude B, 6‑dic‑2026): el mapa y el radar también por la forma, no solo por el color ──
+/* ── A‑4 de la F7 (6‑dic‑2026): el mapa y el radar también por la forma, no solo por el color ──
    - la ruta lleva flechas a lo largo: dicen hacia dónde ir y la separan de las avenidas, que también son amarillas;
    - el destino es un alfiler en el mapa y en el radar (antes, en el radar, un punto amarillo con el centro rojo);
    - cada línea del Transporte Público lleva su letra en el mapa (A, B, T, H, J, K, M y P), además de su color.
@@ -132,10 +132,12 @@ export class GPS{
     (cables.json) y sus estaciones; si un archivo no está, el mapa sigue sin él */
  async _transporte(W){if(W.transporte!==undefined||W.indice?.tipo!=='valle')return;W.transporte=null;
   const leer=async f=>{try{const r=await fetch(W.base+f);return r.ok?await r.json():null;}catch{return null;}};
-  const [R,K]=await Promise.all([leer('rieles.json'),leer('cables.json')]),col=R?.colores||{},gris='#5a6470',lineas=[],estaciones=[];
+  const [R,K,B]=await Promise.all([leer('rieles.json'),leer('cables.json'),leer('buses.json')]),col=R?.colores||{},gris='#5a6470',lineas=[],estaciones=[];
   for(const [id,ts] of Object.entries(R?.lineas||{}))for(const pts of ts)lineas.push({id,color:col[id]||gris,pts,cable:false});
   for(const e of W.indice.estaciones||[])estaciones.push({nombre:e.nombre,p:e.posicion,color:col[e.linea]||gris});
   for(const L of K?.lineas||[]){lineas.push({id:L.id,color:L.color||gris,pts:L.apoyos.map(a=>[a.x,a.z]),cable:true});for(const a of L.apoyos)if(a.estacion)estaciones.push({nombre:a.estacion,p:[a.x,a.z],color:L.color||gris});}
+  /* (16‑dic) los buses (buses.json): las líneas, más delgadas; las estaciones, solo las del carril exclusivo (las paradas de los alimentadores no) */
+  for(const L of B?.lineas||[]){const cor=L.tipo==='corredor';lineas.push({id:cor?L.id.replace(/^MP/,''):'',color:L.color||gris,pts:L.puntos.map(q=>[q[0],q[1]]),cable:false,bus:true,sinPlaca:!cor});if(cor)for(const q of L.paradas)estaciones.push({nombre:q.nombre,p:q.p,color:L.color||gris});}
   W.transporte={lineas,estaciones};}
  /* la red de calles de todos los sectores de un mundo (12 a la vez): las rutas, los lugares con calle, el agua y los parques */
  async cargar(W=this._datos(this.mundoActual)){
@@ -213,10 +215,16 @@ for(let i=0;i<S.length;i+=12){const lote=await Promise.all(S.slice(i,i+12).map(a
      igual (los barrios homónimos del valle, las 7 «Pista del Señor Lugares») se distinguen por su barrio o por un número */
   /* (14‑dic, el autor) además de la lista, un buscador: se escribe parte del nombre (sin importar tildes ni mayúsculas) y se toca el lugar */
   const buscador=$('#gps-buscar'),resultados=$('#gps-resultados'),plano=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-  const buscar=()=>{const q=plano(buscador.value.trim());resultados.innerHTML='';if(!q){resultados.hidden=true;return;}const palabras=q.split(/\s+/);
+  /* (16‑dic) la lista se pone al día sin rehacerse: cuando llega la red del GPS con más lugares, los botones que ya estaban siguen
+     siendo los mismos y en su sitio (el toque que iba a uno no se pierde ni cae en otro) y los nuevos se suman */
+  const buscar=()=>{const q=plano(buscador.value.trim());if(!q){resultados.replaceChildren();resultados.hidden=true;return;}const palabras=q.split(/\s+/);
    const hallados=[...sel.options].filter(o=>o.value&&palabras.every(w=>plano(o.textContent).includes(w))).slice(0,8);
-   for(const o of hallados){const b=document.createElement('button');b.type='button';b.setAttribute('role','listitem');b.textContent=o.textContent;b.onclick=()=>{sel.value=o.value;sel.onchange();resultados.hidden=true;};resultados.append(b);}
-   if(!hallados.length){const t=document.createElement('p');t.textContent='Ningún lugar se llama así';resultados.append(t);}
+   const ya=new Map([...resultados.querySelectorAll('button')].map(b=>[b.dataset.v,b]));
+   const filas=hallados.map(o=>{let b=ya.get(o.value);if(!b){b=document.createElement('button');b.type='button';b.setAttribute('role','listitem');b.dataset.v=o.value;}
+    if(b.textContent!==o.textContent)b.textContent=o.textContent;b.onclick=()=>{sel.value=o.value;sel.onchange();resultados.hidden=true;};return b;});
+   if(!hallados.length){const t=resultados.querySelector('p')||document.createElement('p');t.textContent='Ningún lugar se llama así';filas.push(t);}
+   filas.forEach((f,i)=>{const actual=resultados.children[i];if(actual!==f)resultados.insertBefore(f,actual||null);});
+   while(resultados.children.length>filas.length)resultados.lastElementChild.remove();
    resultados.hidden=false;};
   buscador.oninput=buscar;buscador.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();resultados.querySelector('button')?.click();}};
   const llenar=()=>{const w=W();sel.innerHTML='';const op=(v,t)=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.append(o);};op('','Selecciona un lugar');
@@ -308,12 +316,12 @@ for(let i=0;i<S.length;i+=12){const lote=await Promise.all(S.slice(i,i+12).map(a
   if(ciclo.length){const g=Math.max(1.8*dpr,Math.min(4.5*dpr,2.5*k));for(const c of ciclo)trazo(c,C.ciclo[0],g+1.6*dpr);for(const c of ciclo)trazo(c,C.ciclo[1],g);}
   /* el Transporte Público: cada línea de su color sobre el halo azul (los cables, a trazos), las estaciones y sus nombres de cerca */
   const T=W.transporte;
-  if(T){for(const l of T.lineas){if(!caja(l,l.pts))continue;const g=(l.cable?2.6:4)*dpr;trazo(l.pts,C.linea,g+3*dpr);if(l.cable)ctx.setLineDash([6*dpr,4*dpr]);trazo(l.pts,l.color,g);ctx.setLineDash([]);}
+  if(T){for(const l of T.lineas){if(!caja(l,l.pts))continue;const g=(l.cable?2.6:l.bus?2.2:4)*dpr;trazo(l.pts,C.linea,g+3*dpr);if(l.cable)ctx.setLineDash([6*dpr,4*dpr]);trazo(l.pts,l.color,g);ctx.setLineDash([]);}
    if(V.mpp<10){const r=(V.mpp<3?4.5:3)*dpr,ya=new Set();for(const e of T.estaciones){const px=X(e.p[0]),py=Y(e.p[1]);if(px<-20||px>w+20||py<-20||py>h+20)continue;
      ctx.beginPath();ctx.arc(px,py,r,0,Math.PI*2);ctx.fillStyle='#ffffff';ctx.fill();ctx.lineWidth=2*dpr;ctx.strokeStyle=e.color;ctx.stroke();
      if(V.mpp<2.5&&!ya.has(e.nombre)){ya.add(e.nombre);ctx.font='700 '+Math.round(10.5*dpr)+'px system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=3.2*dpr;ctx.strokeStyle=C.halo;ctx.strokeText(e.nombre,px+r+3*dpr,py);ctx.fillStyle=C.tinta;ctx.fillText(e.nombre,px+r+3*dpr,py);}}}}
   /* la letra de cada línea, cada tanto a lo largo (A‑4): para quien no distingue el naranja de la B del verde del tranvía */
-  if(T)for(const l of T.lineas){if(!caja(l,l.pts))continue;placasLinea(ctx,l.pts,v=>[X(v[0]),Y(v[1])],String(l.id||'').slice(0,2),l.color,15*dpr,240*dpr,w,h);}
+  if(T)for(const l of T.lineas){if(l.sinPlaca||!caja(l,l.pts))continue;placasLinea(ctx,l.pts,v=>[X(v[0]),Y(v[1])],String(l.id||'').slice(0,2),l.color,15*dpr,240*dpr,w,h);}
   /* (12‑dic, A3) los lugares, con los íconos de la familia: de lejos los grandes; de cerca todos, con su nombre */
   { const L=[...(W.red?W.lugares:aqui?this.capas.lugares||[]:[]),...(aqui?this.piezasMapa||[]:[])],hasta=V.mpp<1.2?3:V.mpp<3?2:V.mpp<9?1:0;
    this._iconosMapa=iconosLugares(ctx,L,v=>[X(v[0]),Y(v[1])],(V.mpp<1.5?9:7.5)*dpr,hasta,w,h,V.mpp<1.2); }
@@ -387,7 +395,7 @@ for(let i=0;i<S.length;i+=12){const lote=await Promise.all(S.slice(i,i+12).map(a
   /* el Transporte Público (2‑dic): las líneas con su color (los cables a trazos) y las estaciones, para ver dónde tomarlos */
   const TP=this.porMundo.get(this.mundoActual)?.transporte;
   if(TP){for(const l of TP.lineas){let b=l._bbR;if(!b){b=l._bbR=[Infinity,Infinity,-Infinity,-Infinity];for(const v of l.pts){b[0]=Math.min(b[0],v[0]);b[1]=Math.min(b[1],v[1]);b[2]=Math.max(b[2],v[0]);b[3]=Math.max(b[3],v[1]);}}
-    if(b[2]<p[0]-alcance||b[0]>p[0]+alcance||b[3]<p[1]-alcance||b[1]>p[1]+alcance)continue;trazo(l.pts,'rgba(10,35,66,0.7)',l.cable?3.4:4.6);if(l.cable)ctx.setLineDash([4,3]);trazo(l.pts,l.color,l.cable?2:3);ctx.setLineDash([]);}
+    if(b[2]<p[0]-alcance||b[0]>p[0]+alcance||b[3]<p[1]-alcance||b[1]>p[1]+alcance)continue;trazo(l.pts,'rgba(10,35,66,0.7)',l.cable?3.4:l.bus?3:4.6);if(l.cable)ctx.setLineDash([4,3]);trazo(l.pts,l.color,l.cable?2:l.bus?1.6:3);ctx.setLineDash([]);}
    for(const e of TP.estaciones){const x=X(e.p[0],e.p[1]),y=Y(e.p[0],e.p[1]);if(Math.hypot(x-R,y-R)>R-4)continue;ctx.beginPath();ctx.arc(x,y,3.3,0,Math.PI*2);ctx.fillStyle='#ffffff';ctx.fill();ctx.lineWidth=1.7;ctx.strokeStyle=e.color;ctx.stroke();}}
   /* (12‑dic, A3) los lugares de cerca, con los íconos de la familia (los del Transporte Público ya van arriba) */
   if(F)this._iconosRadar=iconosLugares(ctx,[...F.lugares,...(this.piezasMapa||[]).filter(l=>Math.abs(l.p[0]-p[0])<alcanceF&&Math.abs(l.p[1]-p[1])<alcanceF)],v=>[X(v[0],v[1]),Y(v[0],v[1])],5.6,2,w,h);

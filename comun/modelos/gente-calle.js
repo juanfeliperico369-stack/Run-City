@@ -1,4 +1,4 @@
-/* Run City · la vida de la calle de Run Scooter (B4 del pedido del autor del 12‑dic, Claude B): las ventas, el vendedor, el
+/* Run City · la vida de la calle de Run Scooter (B4 del pedido del autor del 12‑dic): las ventas, el vendedor, el
    trotador, la patinadora, el ciclista y los perros. Son las formas de RunRunZero/src/models.js (npcRun, npcLeg, npc y pet) y
    models2.js (stall y person), rehechas con Malla como las de ciudad.js. El quiosco y la carreta ya estaban allá (kiosco() y
    carreta()), y se usan tal cual.

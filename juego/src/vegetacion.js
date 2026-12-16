@@ -12,6 +12,7 @@
 import { THREE } from './motor.js';
 
 const CELDA = 6, RADIO = 54;
+const MONTE = { tipo: 'pasto', color: [0.34, 0.5, 0.27] };   /* el pasto del monte, fuera de los sectores */
 const FLORES = [[1, 0.84, 0.25], [0.98, 0.97, 0.94], [0.9, 0.42, 0.62], [0.68, 0.52, 0.95], [1, 0.55, 0.22]];
 
 function hashCelda(i, j) { let h = (i * 73856093) ^ (j * 19349663); h = Math.imul(h ^ (h >>> 13), 0x5bd1e995); return (h ^ (h >>> 15)) >>> 0; }
@@ -89,9 +90,9 @@ export class Vegetacion {
     const mancha = r(), nMatas = mancha < 0.2 ? 2 : mancha < 0.55 ? 7 : 14, enParque = this._parque((i + 0.5) * CELDA, (j + 0.5) * CELDA);
     const nFlores = enParque ? 4 : r() < 0.45 ? 1 : 0;
     for (let k = 0; k < nMatas + nFlores; k++) {
-      const x = (i + r()) * CELDA, z = (j + r()) * CELDA, s = M.sueloEn(x, z);
+      const x = (i + r()) * CELDA, z = (j + r()) * CELDA, fuera = !M.enIsla(x, z) && M.sueloFuera ? M.sueloFuera(x, z) : null, s = fuera != null ? MONTE : M.sueloEn(x, z);
       if (s.tipo !== 'pasto') continue;
-      const y = M.superficie(x, z, 0).h, giro = r() * Math.PI * 2, esc = 0.75 + r() * 0.6;
+      const y = fuera != null ? fuera : M.superficie(x, z, 0).h, giro = r() * Math.PI * 2, esc = 0.75 + r() * 0.6;
       if (k < nMatas) out.matas.push([x, y, z, giro, esc, s.color, r()]);
       else out.flores.push([x, y, z, giro, 0.8 + r() * 0.5, FLORES[Math.floor(r() * FLORES.length)]]);
     }

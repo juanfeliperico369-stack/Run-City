@@ -1,7 +1,7 @@
 {
   "version": 1,
   "juego": "Run City",
-  "descripcion": "Borrador de guion para Acto 2 «La vida en la ciudad» y Acto 3 «La Gran Vuelta al Valle» (Fase 4, § 7 de docs/PLAN-RUN-CITY.md). Español de Colombia, todo público, sin marcas ajenas ni nombres de IA.",
+  "descripcion": "Borrador de guion para Acto 2 «La vida en la ciudad» y Acto 3 «La Gran Vuelta al Valle» (Fase 4, § 7 de docs/PLAN-RUN-CITY.md). Español de Colombia, todo público y sin marcas ajenas.",
   "lineas": [
     {
       "id": "f4_a2_01",

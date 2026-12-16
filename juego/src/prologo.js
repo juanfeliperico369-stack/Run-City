@@ -1,8 +1,8 @@
 /* Run City · el prólogo en Orbe (plan § 7, R11 y R12), guiado por la editora de EMSAY y los personajes de Run Scooter.
    Una sola fuente para cada cosa:
-   - los pasos jugables, el inicio y los premios: contenido/run-city/prologo.json (Claude B);
+   - los pasos jugables, el inicio y los premios: contenido/run-city/prologo.json;
    - el nombre y el objetivo de cada misión: misiones-prologo.json; las notas de las pistas: pistas-senor-lugares.json;
-     las líneas habladas: guion.json (G‑6 de Antigravity). Las pistas hablan con las líneas de su escena (orbe_pista_0n).
+     las líneas habladas: guion.json (G‑6). Las pistas hablan con las líneas de su escena (orbe_pista_0n).
    Cada paso es real: recoger páginas, llegar a un lugar o entregar en un punto (a menos de 12 m). Los pasos con reloj
    (limite_s) cuentan solo mientras no hay diálogo; si el tiempo se acaba, el paso vuelve a empezar, sin castigo.
    El avance se guarda (runcity.v1). Al final llega la noticia de la sede en el valle y el viaje a Rionegro

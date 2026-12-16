@@ -1,4 +1,4 @@
-/* Run City · Fase 3 (G-F3-2) · Componentes de interfaz del Valle de Aburrá (sin marcas ajenas ni nombres de IA):
+/* Run City · Fase 3 (G-F3-2) · Componentes de interfaz del Valle de Aburrá (sin marcas ajenas):
    - Billetera por mundo alineada con juego/src/viaje-valle.js (Orbe: Páginas + Estrellas; Valle: Páginas + Hojas + Créditos);
    - Tarjetas interactivas de Estación Las Bicis (Gómez), Estación El Transporte Público (Rosalba), Señor Lugares y Puente Aéreo.
    Módulo puro reutilizable: funciona en navegador y se valida directamente desde pruebas Node sin dependencias. */

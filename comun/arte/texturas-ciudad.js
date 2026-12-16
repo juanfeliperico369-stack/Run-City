@@ -1,5 +1,5 @@
 /* Run City · comun/arte/texturas-ciudad.js — generador procedural de texturas de arquitectura, terrenos y agua.
-   Ayuda directa a Eón (E-P11), Claude A (A-P11 / A-P16) y Claude B: produce texturas repetibles nítidas en Canvas 2D
+   Ayuda directa a E-P11 y A-P11 / A-P16: produce texturas repetibles nítidas en Canvas 2D
    sin archivos PNG externos (0 KB de descarga, 100 % sin conexión) y con respaldo seguro en entornos sin DOM.
    Regla de oro: nunca pinta flechas, aros ni marcas prohibidas en el suelo; solo materia orgánica y arquitectónica. */
 import * as THREE from '../three.js';

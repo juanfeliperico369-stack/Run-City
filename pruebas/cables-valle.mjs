@@ -143,6 +143,30 @@ for (const L of C.lineas) {
     paseos++; durMin = Math.min(durMin, t); durMax = Math.max(durMax, t);
   }
 }
+/* con alLlegar (el juego), la cabina se queda en cada estación: se sigue o se devuelve desde ella (iniciar otra vez, sin bajarse),
+   bajarse la termina con alTerminar en esa estación y soltar la cierra sin bajarse (el transbordo sigue en el tren) */
+{
+  const L = C.lineas.find(l => V.estaciones.filter(e => e.cable && e.linea === l.id).length >= 3);
+  assert.ok(L, 'hay una línea de cable con tres estaciones o más');
+  const E = V.estaciones.filter(e => e.cable && e.linea === L.id).sort((a, b) => a.orden - b.orden);
+  const camara = { position: { x: 0, y: 0, z: 0 }, getWorldDirection: v => v.set(0, 0, -1) };
+  const P = new PaseoCable({ cabinas: cab }), paradas = []; let bajo = null;
+  const correr = () => { for (let t = 0; P.activo && !P.enEstacion && !P.llegando && t < 600; t += 1 / 30) { cab.reloj += cab.acelerar / 30; P.paso(1 / 30); } };
+  const ir = (a, b) => { P.alLlegar = h => paradas.push(h); P.alTerminar = h => { bajo = h; }; assert.ok(P.iniciar(a, b, camara), `de ${a.nombre} a ${b.nombre} desde la cabina`); correr(); };
+  ir(E[0], E[1]);
+  assert.ok(P.activo && P.enEstacion && P.estado().enEstacion && paradas[0] === E[1], 'la cabina se queda en ' + E[1].nombre);
+  assert.equal(cab.acelerar, 1, 'en la estación el horario vuelve a su paso');
+  const q = P.punto(); assert.ok(Math.hypot(q.x - E[1].posicion[0], q.z - E[1].posicion[1]) < 3.5, 'espera junto a ' + E[1].nombre);
+  P.paso(1); assert.ok(P.enEstacion && P.punto().x === q.x && P.punto().z === q.z, 'en la estación la cabina espera');
+  ir(E[1], E[2]); assert.ok(P.enEstacion && paradas[1] === E[2], 'sigue a ' + E[2].nombre);
+  ir(E[2], E[1]); assert.ok(P.enEstacion && paradas[2] === E[1], 'se devuelve a ' + E[1].nombre);
+  assert.equal(bajo, null, 'seguir y devolverse no bajan al repartidor');
+  P.bajarse(); await Promise.resolve(); await Promise.resolve();
+  assert.ok(!P.activo && bajo === E[1] && cab.ocultar === null && cab.acelerar === 1, 'bajarse lo termina en ' + E[1].nombre);
+  bajo = null; ir(E[1], E[0]); assert.ok(P.enEstacion);
+  P.soltar(); await Promise.resolve(); await Promise.resolve();
+  assert.ok(!P.activo && bajo === null && P.alTerminar === null && cab.ocultar === null, 'soltar lo cierra sin bajarse');
+}
 const acevedo = V.estaciones.find(e => e.nombre === 'Acevedo' && e.linea === 'A');
 if (acevedo && C.lineas.some(l => l.apoyos[0].estacion === 'Acevedo')) assert.ok(V.esTransbordo(acevedo) && new Set(V.opciones(acevedo).map(o => o.linea)).has('A'), 'Acevedo no es transbordo');
 console.log(`✓ cables del valle: ${C.lineas.map(l => l.id).join(', ')}; ${vanos} vanos en ${km.toFixed(2)} km, el cable a ${peorHolgura.toFixed(1)} m del suelo y a ${peorTecho.toFixed(1)} m de los techos como mínimo (${despejes.size} edificios despejados); las cabinas no se tocan y giran parejo; ${viajes} viajes en cable con su Crédito y su dato; ${paseos} paseos en la cabina de ${durMin.toFixed(0)} a ${durMax.toFixed(0)} s`);

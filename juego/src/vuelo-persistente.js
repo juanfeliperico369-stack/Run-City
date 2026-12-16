@@ -1,4 +1,4 @@
-/* Run City · el viaje que no deja la partida a medias (F3 § 2c: la idea y la primera versión son de Eón, #53; el Claude central la
+/* Run City · el viaje que no deja la partida a medias (F3 § 2c: la idea y la primera versión son del #53; se
    trajo el 2‑dic al juego de hoy, con sus islas, sus ranuras y el bus del aeropuerto):
    - prepararVuelo: antes de salir a otro mundo, el viaje se guarda como pendiente, con el mundo de origen. Solo si se pudo guardar,
      se sale;

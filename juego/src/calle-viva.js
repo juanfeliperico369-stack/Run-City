@@ -1,4 +1,4 @@
-/* Run City · la calle viva (B4 del pedido del autor del 12‑dic, Claude B): «Todo lo de Run Scooter en el valle». La lista sale de
+/* Run City · la calle viva (B4 del pedido del autor del 12‑dic): «Todo lo de Run Scooter en el valle». La lista sale de
    RunRunZero/src (models.js, models2.js, game.js y data.js), y todo se lleva a las plazas, las estaciones, los parques y las
    ciclorrutas:
    - los quioscos (kiosk): junto a las estaciones del Transporte Público, en las plazas, en los parques y en las UVA;

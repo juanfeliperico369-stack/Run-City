@@ -111,7 +111,7 @@ copiar(path.join(RAIZ, EXP), path.join(SALIDA, EXP), r => esperados.has(r) || ba
 const VAL = path.join('mundo', 'valle', 'ciudad');
 const valle = normalizarIndice(JSON.parse(fs.readFileSync(path.join(RAIZ, VAL, 'indice.json'), 'utf8')));
 if (valle.tipo !== 'valle' || !valle.sectores.length || !valle.puertas?.length) fallar('Índice del valle inesperado');
-const delValle = new Set(['indice.json', ...valle.sectores.map(s => s.url), ...['rieles.json', 'cables.json', 'silueta.json', 'semaforos.json'].filter(f => fs.existsSync(path.join(RAIZ, VAL, f))), ...(valle.red_gps ? [valle.red_gps] : [])]);   /* red-gps.json: la red del GPS (2‑dic) */   /* rieles.json: el viaducto y el tranvía (herramientas/rieles-valle.mjs); silueta.json: el valle de lejos de las perspectivas (6‑dic, mundo/tuberia/valle/silueta.py); semaforos.json: los cruces con semáforo del valle (7‑dic, herramientas/semaforos-valle.mjs) */
+const delValle = new Set(['indice.json', ...valle.sectores.map(s => s.url), ...['rieles.json', 'cables.json', 'buses.json', 'silueta.json', 'semaforos.json'].filter(f => fs.existsSync(path.join(RAIZ, VAL, f))), ...(valle.red_gps ? [valle.red_gps] : [])]);   /* red-gps.json: la red del GPS (2‑dic) */   /* rieles.json: el viaducto y el tranvía (herramientas/rieles-valle.mjs); silueta.json: el valle de lejos de las perspectivas (6‑dic, mundo/tuberia/valle/silueta.py); semaforos.json: los cruces con semáforo del valle (7‑dic, herramientas/semaforos-valle.mjs) */
 for (const url of delValle) {
   if (!/^[A-Za-z0-9_-]+[.]json$/.test(url)) fallar('Ruta de sector del valle inválida: ' + url);
   const f = path.join(RAIZ, VAL, url);
@@ -195,7 +195,12 @@ for (const [pagina, raiz] of [[path.join(SALIDA, 'juego', 'orbe', 'index.html'),
 <meta http-equiv="refresh" content="0; url=../juego/directo.html"><style>body{margin:0;display:grid;place-items:center;align-content:center;gap:12px;height:100vh;background:#0E6378;color:#FAF8F5;font:600 18px system-ui,sans-serif}a{color:#FFD166}small{color:#a9d3dc;font-weight:500}</style></head>
 <body><a href="../juego/directo.html">Entrar a Run City Directo</a><small>La segunda versión de Run City ${RC.version}: el valle de una</small></body></html>\n`);
 }
+/* (16‑dic) lo publicado va limpio: sin comentarios ni notas de trabajo en el JavaScript, el CSS, el HTML y el SVG
+   (herramientas/limpiar-codigo.mjs comprueba que cada archivo limpio se siga analizando igual). La fuente las conserva. */
+const LIMPIAR = [process.execPath, ['--no-warnings', '--experimental-vm-modules', 'herramientas/limpiar-codigo.mjs', SALIDA]];
+if (PUBLICAR) process.stdout.write(correr(...LIMPIAR));
 const salidaPwa = correr(PY, ['-B', 'herramientas/pwa/preparar.py', SALIDA]);
+if (PUBLICAR) process.stdout.write(correr(LIMPIAR[0], [...LIMPIAR[1], 'sw.js', 'pwa-iniciar.js']));
 {
   const man = JSON.parse(fs.readFileSync(path.join(SALIDA, 'manifest.webmanifest'), 'utf8'));
   fs.writeFileSync(path.join(SALIDA, 'manifest-directo.webmanifest'), JSON.stringify({ ...man, name: 'Run City Directo', short_name: 'RC Directo', id: './juego/directo.html', start_url: './juego/directo.html' }) + '\n');

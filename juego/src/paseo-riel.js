@@ -8,6 +8,8 @@
    - Si la pausa está abierta, el tren espera (paso con dt 0). «⏭ Bajarse en …» lo termina antes; al llegar o al bajarse, el juego
      pone al repartidor en la calle de la estación (alTerminar) y la vista se queda quieta hasta que esté.
    - Los trenes de trenes.js que pasen a menos de 30 m de la cabina no se dibujan (el tren del paseo no está entre ellos).
+   - (16‑dic) También el paseo en bus: las líneas de mundo.buses (buses.json) van por la calle, por la derecha de la marcha (mano −1)
+     y más despacio (su vmax), con la vista a 2,5 m.
    La misma interfaz que paseo-cable.js: principal.js usa el que esté activo. */
 import { THREE } from './motor.js';
 
@@ -35,13 +37,13 @@ export function enLinea(L, s, lado) {
 
 export class PaseoRiel {
   constructor({ mundo, trenes = null }) {
-    this.mundo = mundo; this.trenes = trenes; this.activo = false; this.llegando = false; this.trans = 0; this.q = null; this.alTerminar = null;
+    this.mundo = mundo; this.trenes = trenes; this.activo = false; this.llegando = false; this.trans = 0; this.q = null; this.alTerminar = null; this.alLlegar = null; this.enEstacion = false;
     this._ojo = new THREE.Vector3(); this._mira = new THREE.Vector3(); this._ojo0 = new THREE.Vector3(); this._mira0 = new THREE.Vector3(); this._v = new THREE.Vector3();
   }
   /* la línea que lleva de una estación a la otra (las dos a menos de 150 m de su eje) y dónde queda cada una en ella; null si no hay */
   plan(desde, hasta) {
     let mejor = null;
-    for (const L of this.mundo.rieles || []) {
+    for (const L of [...(this.mundo.rieles || []), ...(this.mundo.buses || [])]) {
       if (L.id !== desde.linea || L.id !== hasta.linea) continue;
       const a = proyectar(L, desde.posicion), b = proyectar(L, hasta.posicion);
       if (a.d > LEJOS || b.d > LEJOS) continue;
@@ -51,16 +53,16 @@ export class PaseoRiel {
     return { ...mejor, desde, hasta, sentido: Math.sign(mejor.s1 - mejor.s0), largo: Math.abs(mejor.s1 - mejor.s0) };
   }
   iniciar(desde, hasta, cam) {
-    if (this.activo) return false;
+    if (this.activo && !this.enEstacion) return false;
     const P = this.plan(desde, hasta); if (!P) return false;
-    this.P = P; this.activo = true; this.llegando = false; this.trans = 0; this.v = 0; this.recorrido = 0; this.suelo = null;
+    this.P = P; this.activo = true; this.enEstacion = false; this.llegando = false; this.trans = 0; this.v = 0; this.recorrido = 0; this.suelo = null;
     this._ojo0.copy(cam.position); cam.getWorldDirection(this._v); this._mira0.copy(cam.position).addScaledVector(this._v, ADELANTE);
     this._ubicar(0);
     return true;
   }
   /* dónde va la cabina: el punto de la vía, el rumbo de la marcha y el suelo (si su sector no está cargado, el último que hubo) */
   _ubicar(dt) {
-    const P = this.P, s = P.s0 + P.sentido * this.recorrido, q = enLinea(P.L, s, LADO * P.sentido);
+    const P = this.P, s = P.s0 + P.sentido * this.recorrido, q = enLinea(P.L, s, LADO * P.sentido * (P.L.mano || 1));
     if (P.sentido < 0) q.rumbo += Math.PI;
     const M = this.mundo, g = M.datos.has(M.idSector(q.x, q.z)) ? M.altura(q.x, q.z) : null;
     if (g != null) this.suelo = this.suelo == null ? g : this.suelo + (g - this.suelo) * Math.min(1, dt * 4 || 1);
@@ -69,30 +71,36 @@ export class PaseoRiel {
     if (this.trenes) this.trenes.ocultar = { x: q.x, z: q.z };
   }
   paso(dt) {
-    if (!this.activo || this.llegando) return;
+    if (!this.activo || this.llegando || this.enEstacion) return;
     const P = this.P; this.trans = Math.min(1, this.trans + dt / MEZCLA);
     const falta = P.largo - this.recorrido, vFreno = Math.sqrt(2 * ACEL * Math.max(0, falta)) + 0.5;
-    this.v = Math.min(VMAX, this.v + ACEL * dt, vFreno);
+    this.v = Math.min(P.L.vmax || VMAX, this.v + ACEL * dt, vFreno);
     this.recorrido = Math.min(P.largo, this.recorrido + this.v * dt);
     this._ubicar(dt);
-    if (this.recorrido >= P.largo - 0.05) this.terminar();
+    if (this.recorrido >= P.largo - 0.05) {
+      /* (16‑dic) con alLlegar, el tren se queda en la estación mientras el juego pregunta (como el cable, paseo-cable.js) */
+      if (this.alLlegar) { const f = this.alLlegar; this.alLlegar = null; this.enEstacion = true; f(P.hasta); return; }
+      this.terminar();
+    }
   }
   terminar() {
     if (!this.activo || this.llegando) return;
     this.llegando = true;
     const fin = this.alTerminar; Promise.resolve(fin ? fin(this.P.hasta) : null).catch(e => console.warn(e)).finally(() => this.cerrar());
   }
-  cerrar() { this.activo = false; this.llegando = false; this.alTerminar = null; if (this.trenes) this.trenes.ocultar = null; }
+  bajarse() { if (!this.enEstacion) return; this.enEstacion = false; this.terminar(); }
+  soltar() { this.enEstacion = false; this.cerrar(); }
+  cerrar() { this.activo = false; this.llegando = false; this.enEstacion = false; this.alTerminar = null; this.alLlegar = null; this.accion = null; this.textoAccion = undefined; if (this.trenes) this.trenes.ocultar = null; }
   punto() { const q = this.q; return { x: q.x, y: q.y, z: q.z }; }
   camara(cam) {
     const q = this.q, P = this.P; if (!q) return;
-    const m = enLinea(P.L, q.s + P.sentido * ADELANTE, LADO * P.sentido), k = this.trans * this.trans * (3 - 2 * this.trans);
+    const m = enLinea(P.L, q.s + P.sentido * ADELANTE, LADO * P.sentido * (P.L.mano || 1)), k = this.trans * this.trans * (3 - 2 * this.trans);
     this._ojo.set(q.x, q.y, -q.z); this._mira.set(m.x, q.y - ABAJO, -m.z);
     cam.position.lerpVectors(this._ojo0, this._ojo, k); this._v.lerpVectors(this._mira0, this._mira, k); cam.lookAt(this._v);
   }
   estado() {
     if (!this.activo) return { activo: false };
     const P = this.P;
-    return { activo: true, llegando: this.llegando, linea: P.L.id, desde: P.desde.nombre, hasta: P.hasta.nombre, avance: Math.min(1, this.recorrido / P.largo), x: this.q.x, z: this.q.z, y: this.q.y, alto: this.q.y - (this.suelo ?? 0), velocidad: this.v };
+    return { activo: true, enEstacion: this.enEstacion, llegando: this.llegando, linea: P.L.id, desde: P.desde.nombre, hasta: P.hasta.nombre, avance: Math.min(1, this.recorrido / P.largo), x: this.q.x, z: this.q.z, y: this.q.y, alto: this.q.y - (this.suelo ?? 0), velocidad: this.v };
   }
 }

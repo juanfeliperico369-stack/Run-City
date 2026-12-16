@@ -4,7 +4,7 @@
    - 4 tipos de solicitud con formas A-4 únicas: ● Préstamo, ▲ Devolución, ◆ Ruta / mapa, ■ Falla.
    - Contrato limpio de eventos: entregar_bici, recibir_bici, orientar_usuario, revisar_bici, pedir_balance,
      pausar y cerrar.
-   - Aditivo (7‑dic, Claude B, la revisión de la tarjeta del original): si la persona trae `tarjeta` ({ numero, activa, motivo }),
+   - Aditivo (7‑dic, la revisión de la tarjeta del original): si la persona trae `tarjeta` ({ numero, activa, motivo }),
      se muestra con ✓ o ✕ y aparece «✋ Negar con amabilidad» (negar_prestamo). Con `camionSeg`, el botón de balance dice cuánto
      falta para que llegue el camión. Sin esos campos, el panel queda igual que antes. */
 

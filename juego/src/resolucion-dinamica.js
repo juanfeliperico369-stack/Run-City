@@ -1,5 +1,5 @@
 /* Resolución dinámica: sólo píxeles 3D, nunca física ni HUD.
-   Firma documental: Eón. El navegador informa intervalos entre renders, no tiempo GPU aislado.
+   El navegador informa intervalos entre renders, no tiempo GPU aislado.
    (6‑dic, la pasada medida de rendimiento) Memoria contra el vaivén: un celular que va lento con todos los píxeles y sobrado un
    escalón abajo subía y bajaba cada ~8 s, y se nota. Desde la segunda vez que un nivel falla, no se vuelve a él durante 15
    ventanas (unos 30 s de juego), y ese plazo se dobla cada vez que vuelve a fallar (hasta 240 ventanas, unos 8 minutos). */

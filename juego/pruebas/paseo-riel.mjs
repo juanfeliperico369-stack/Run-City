@@ -45,4 +45,19 @@ for (const linea of ['A', 'B', 'T']) {
     paseos++; tMin = Math.min(tMin, t); tMax = Math.max(tMax, t);
   }
 }
-console.log(`✓ el paseo en Metro y en tranvía: ${paseos} tramos (A, B y T, en los dos sentidos), de ${tMin.toFixed(0)} a ${tMax.toFixed(0)} s, sin saltos ni retrocesos, a 30 m/s como mucho, y quieto con la pausa`);
+/* con alLlegar (el juego), el tren se queda en cada estación: se sigue o se devuelve desde él, bajarse lo termina con alTerminar y
+   soltar lo cierra sin bajarse (el transbordo sigue en la cabina del cable) */
+{
+  const E = I.estaciones.filter(e => e.linea === 'A').sort((a, b) => a.orden - b.orden).slice(0, 3);
+  const P = new PaseoRiel({ mundo }), paradas = []; let bajo = null;
+  const ir = (a, b) => { P.alLlegar = h => paradas.push(h); P.alTerminar = h => { bajo = h; }; assert.ok(P.iniciar(a, b, cam), `de ${a.nombre} a ${b.nombre} desde el tren`); for (let t = 0; P.activo && !P.enEstacion && !P.llegando && t < 300; t += 1 / 30) P.paso(1 / 30); };
+  ir(E[0], E[1]); assert.ok(P.activo && P.enEstacion && P.estado().enEstacion && paradas[0] === E[1], 'el tren se queda en ' + E[1].nombre);
+  const q = P.punto(); P.paso(1); assert.ok(P.punto().x === q.x && P.punto().z === q.z, 'en la estación el tren espera');
+  ir(E[1], E[2]); assert.ok(P.enEstacion && paradas[1] === E[2], 'sigue a ' + E[2].nombre);
+  ir(E[2], E[1]); assert.ok(P.enEstacion && paradas[2] === E[1] && bajo === null, 'se devuelve a ' + E[1].nombre + ' sin bajarse');
+  P.bajarse(); await Promise.resolve(); await Promise.resolve();
+  assert.ok(!P.activo && bajo === E[1], 'bajarse lo termina en ' + E[1].nombre);
+  bajo = null; ir(E[1], E[0]); P.soltar(); await Promise.resolve(); await Promise.resolve();
+  assert.ok(!P.activo && bajo === null && P.alTerminar === null, 'soltar lo cierra sin bajarse');
+}
+console.log(`✓ el paseo en Metro y en tranvía: ${paseos} tramos (A, B y T, en los dos sentidos), de ${tMin.toFixed(0)} a ${tMax.toFixed(0)} s, sin saltos ni retrocesos, a 30 m/s como mucho, quieto con la pausa, y la parada en cada estación (seguir, devolverse, bajarse o soltar)`);

@@ -1,5 +1,5 @@
 /* Run City · Ruta 3 · vida en la ciudad: encargos al paso, comercio de barrio y retos amistosos con compañeros de EMSAY.
-   Todo el contenido sale de contenido/run-city/vida-ciudad.json (cero marcas ajenas, cero nombres de IA).
+   Todo el contenido sale de contenido/run-city/vida-ciudad.json (cero marcas ajenas).
    - Solo se ofrece cuando el jugador está libre (sin carrera, racha ni paseo en curso) y nunca bloquea el prólogo ni el acto 1.
    - El destino siempre es un nodo real cargado de la red vial (mundo.nodos), a la distancia indicada en el JSON.
    - Usa una sola malla liviana (un faro vertical translúcido) que permanece oculta cuando no hay encargo activo: 0 llamadas de

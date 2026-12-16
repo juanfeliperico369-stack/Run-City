@@ -1,6 +1,5 @@
-/* Run City · EnCicla 3D · el Anfitrión (7‑dic, Claude B, pedido del autor «todos los juegos completos y profesionales»).
-   La ventanilla del original (MGAnfitrion y ModeAnfitrion, BicicletasUno/src/js/40-mg.js y 50-modes.js, turno 2) en el panel de
-   Antigravity (comun/ui/anfitrion-encicla.js). Es un módulo puro: sin DOM ni Three.js, y se prueba en Node.
+/* Run City · EnCicla 3D · el Anfitrión (7‑dic, pedido del autor «todos los juegos completos y profesionales»).
+   La ventanilla del original (MGAnfitrion y ModeAnfitrion, BicicletasUno/src/js/40-mg.js y 50-modes.js, turno 2) en el panel (comun/ui/anfitrion-encicla.js). Es un módulo puro: sin DOM ni Three.js, y se prueba en Node.
    - Un turno de 150 s en una estación de 12 anclajes. La gente llega a la fila (hasta 6) y cada quien espera 30 s; si nadie la
      atiende, se va enojada.
    - Préstamo: se revisa la tarjeta. Con la tarjeta activa se entrega la bici; con sanción (entrega tarde, registro vencido o

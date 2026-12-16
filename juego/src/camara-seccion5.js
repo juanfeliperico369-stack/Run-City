@@ -1,4 +1,4 @@
-/* Run City · la cámara única del § 5 del motor (motor/src/camara/camara.js, del Claude A) con la interfaz que ya usa el juego.
+/* Run City · la cámara única del § 5 del motor (motor/src/camara/camara.js) con la interfaz que ya usa el juego.
    El motor trabaja en coordenadas de escena (x, y, z) con el rumbo 0 hacia +z; el juego, en las del sector (x, z al norte)
    con el rumbo 0 al norte, y dibuja el norte en −z para que el mapa no quede al revés (como en un espejo). Aquí se traduce:
    z de escena = −z del sector. Con MarcoTerritorial el motor conserva datos y convierte al render; la ruta antigua se conserva sólo para versiones sin el módulo.
