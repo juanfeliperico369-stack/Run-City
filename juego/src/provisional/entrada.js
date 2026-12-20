@@ -11,7 +11,7 @@
    - los mandos (Gamepad API, mapeo estándar): palanca izquierda moverse, derecha la cámara, A saltar, B correr, X garaje,
      Y perspectiva, RB avance automático, LB o gatillo izquierdo frenar, gatillo derecho acelerar (manubrio), Start pausa,
      clic de la palanca derecha centrar.
-   leer() devuelve { mx, my, correr, freno, saltar, manejo, giro, auto, pararAuto, mando } (saltar y pararAuto son pulsos). */
+   leer() devuelve { mx, my, correr, freno, saltar, pedal, manejo, giro, auto, pararAuto, mando } (saltar y pararAuto son pulsos). */
 export class Entrada {
   constructor({ lienzo, zonaPalanca, palanca, perilla, botones = {}, ajustes = {}, alCamara = () => {} }) {
     Object.assign(this, { lienzo, zonaPalanca, palanca, perilla, botones, alCamara });
@@ -19,6 +19,8 @@ export class Entrada {
     this.lados = new Map();   /* «avanza»: cada dedo sobre la pantalla y su lado (−1 izquierda, 1 derecha) */
     this.auto = false; this._pararAuto = false; this._mandoAntes = []; this.mandoConectado = false;
     this.mx = 0; this.my = 0; this.teclas = new Set(); this._salto = false; this.correrFijo = false; this.freno = false;
+    /* N2: en la bici de pedal (modoBici), «correr» es «Pedalear»: cada toque cuenta (leer() devuelve pedal, los toques del paso) */
+    this.modoBici = false; this._pedal = 0; this._correrMando = false;
     this.toques = new Map(); this.idPalanca = null; this.centro = null;
     this._enlazar();
     this.aplicarAjustes(this.ajustes);
@@ -76,7 +78,7 @@ export class Entrada {
     const B = this.botones;
     const pulsar = (el, fn) => { if (!el) return; el.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); fn(true); }); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(ev, () => fn(false)); };
     pulsar(B.saltar, on => { if (on) this._salto = true; });
-    pulsar(B.correr, on => { if (on) { this.correrFijo = !this.correrFijo; B.correr.classList.toggle('activo', this.correrFijo); } });
+    pulsar(B.correr, on => { if (!on) return; if (this.modoBici) { this._pedal++; return; } this.correrFijo = !this.correrFijo; B.correr.classList.toggle('activo', this.correrFijo); });
     pulsar(B.freno, on => { this.freno = on; });
     pulsar(B.auto, on => { if (on) this.alternarAuto(); });
     /* teclado */
@@ -86,6 +88,7 @@ export class Entrada {
       if (document.querySelector('[aria-modal="true"]:not([hidden])')) return;
       this.teclas.add(e.code);
       if (e.code === 'Space' && !e.repeat) { this._salto = true; e.preventDefault(); }
+      if ((e.code === 'ShiftLeft' || e.code === 'ShiftRight') && !e.repeat && this.modoBici) this._pedal++;
       if (e.code === 'KeyQ') this.alCamara({ giro: 0.25 }); if (e.code === 'KeyE') this.alCamara({ giro: -0.25 });
       if (e.code === 'Equal' || e.code === 'NumpadAdd') this.alCamara({ zoom: 0.08 }); if (e.code === 'Minus' || e.code === 'NumpadSubtract') this.alCamara({ zoom: -0.08 });
       if (e.code === 'KeyC') this.alCamara({ centrar: true });
@@ -97,7 +100,7 @@ export class Entrada {
     addEventListener('blur',()=>this.soltar());
     document.addEventListener('visibilitychange',()=>{if(document.hidden)this.soltar();});
   }
-  soltar(){this.teclas.clear();this.lados.clear();this.toques.clear();this.idPalanca=null;this.centro=null;this.mx=this.my=0;this._salto=false;this.freno=false;this._reposar();}
+  soltar(){this._pedal=0;this.teclas.clear();this.lados.clear();this.toques.clear();this.idPalanca=null;this.centro=null;this.mx=this.my=0;this._salto=false;this.freno=false;this._reposar();}
   /* la sensibilidad de la cámara (0,5–2) y su sentido (invertido: el giro va al revés), de Ajustes */
   _sensCam() { return (this.ajustes.sensibilidadCamara || 1) * (this.ajustes.invertirCamara ? -1 : 1); }
   /* el avance automático: encendido, la palanca solo dirige; al apagarlo, el jugador frena solo hasta parar */
@@ -140,6 +143,10 @@ export class Entrada {
     if (g && manejo === 'manubrio' && (g.acelerar || g.frenar)) my = g.acelerar - g.frenar;
     const out = { mx, my, correr: this.correrFijo || T.has('ShiftLeft') || T.has('ShiftRight') || !!(g && g.correr), freno: this.freno || T.has('KeyB') || !!(g && g.frenar > 0.5 && manejo !== 'manubrio'), saltar: this._salto, manejo, giro: 0, auto: this.auto, pararAuto: this._pararAuto, mando: this.mandoConectado };
     this._pararAuto = false;
+    /* el toque de pedal también con el mando (el botón de correr, al oprimirlo) */
+    const gc = !!(g && g.correr); if (gc && !this._correrMando && this.modoBici) this._pedal++; this._correrMando = gc;
+    out.pedal = this._pedal; this._pedal = 0;
+    if (this.modoBici) out.correr = false;
     if (manejo === 'avanza') {
       /* los dedos y las flechas de lado giran; los dos lados a la vez (o abajo) frenan. En la carrera, el giro cambia de carril */
       const izq = [...this.lados.values()].includes(-1) || T.has('KeyA') || T.has('ArrowLeft'), der = [...this.lados.values()].includes(1) || T.has('KeyD') || T.has('ArrowRight');

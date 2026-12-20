@@ -11,25 +11,22 @@
 
 ---
 
-## El reparto: un solo plan, dos sesiones a la vez (20‑dic)
-El autor pidió que la sesión de Run City y la del motor trabajen al mismo tiempo, con un plan único y cada una en una fase distinta.
+## El plan único con la sección del motor (acordado el 20‑dic)
+Lo pidió el autor: las dos sesiones trabajan al mismo tiempo, cada una en una fase distinta. El reparto del motor está en `motorcity/docs/PLAN-FASES.md` § «Plan único».
 
-| Sesión | Qué fases lleva | Dónde trabaja |
+| Quién | Qué | Estado |
 |---|---|---|
-| **Run City** | La 1 (el mundo del valle), la 2 (el juego) y la 3 en lo que es del juego: el tráfico vivo y el valle | `Run-City` (`juego/`, `mundo/`, `herramientas/`, `docs/`) |
-| **Motor City** | Las M0 a M5 de su plan: ordenar, vehículos, vistas y grabado, sonido y emisoras, rendimiento y estilo del render, y el kit | `motorcity/motor-v6` (Run City no lo edita) |
+| **Sesión de Run City** (`ccr-795baf8c`; no edita `motor/`) | **La Fase 2 (el juego)**, y la Fase 4 al final | 🔄 |
+| **Sesión del motor** (`ccr-87b5e681`) | **La Fase 1 (el valle)** aquí en Run City, empezando por las calles (0.50 «Calles con oficio»). En `motorcity/motor-v6`: M1, M2 (versión, `CAMBIOS.md`, entrada estable y prueba de contrato con Run City), la Fase 3 del motor (M4) y M3. M5 y M6 cuando quepan | 🔄 |
+| **Sección de Turno Cero** | Sus cuatro vistas de cámara: archivos nuevos `motor-v6/src/camara/perfiles-*.js`, por PR en motorcity. La sección del motor los revisa contra la cámara única de Run City | ⏳ |
 
-**Las costuras**, para no pisarse:
-1. **El motor llega a Run City solo con `node herramientas/traer-motor.mjs`,** por un PR de Run City y con la CI en verde. La sesión del motor avisa en `coord/buzon/` qué cambia para Run City; la de Run City lo trae cuando le sirve.
-2. **Lo que pide Run City al motor** (sesión del motor, por su M1 y M4):
-   - las motos que se inclinan, derrapan y se caen, para las carreras de motos (M‑27);
-   - la avioneta común, que hoy vive en `juego/src/`: se sube al motor y Run City pasa a usar la del motor;
-   - el cuadro más barato del render, para los 30 fps.
-3. **Las vistas del motor (M2) son para Turno Cero.** Run City sigue con su cámara única del 25‑nov, que se acerca hasta casi tercera persona; solo toma el grabado si el autor lo pide.
-4. **Lo que Run City deja al motor y no hace aquí:** las motos, la avioneta común, las emisoras y el rendimiento del render.
-5. **Lo que el motor no toca:** los datos del valle, la tubería del craqueo, el tráfico vivo (`juego/src/trafico-vivo.js`), la bici de mundo abierto (`comun/bici/`) y las interfaces de Run City.
-6. Cada una tiene su rama, sus PR y su entrada en su bitácora, y no audita a la otra. Un fallo que el autor vea se arregla en la sesión dueña de esa parte.
-
+**Entre las secciones:**
+- lo que Run City necesite del motor se pide en `motorcity/coord/buzon/`;
+- cada versión nueva de Motor City 6 se trae con `node herramientas/traer-motor.mjs` y se avisa en `coord/buzon/`;
+- ninguna sección toca el repositorio de otra, salvo los avisos.
+- **lo que Run City pide al motor:** las motos que se inclinan, derrapan y se caen (para M‑27); la avioneta común, que sube al motor y Run City pasa a usar; y el cuadro más barato del render para los 30 fps;
+- **lo que el motor no toca:** los datos del valle, la tubería del craqueo, el tráfico vivo del juego (`juego/src/trafico-vivo.js`), la bici de mundo abierto (`comun/bici/`) y las interfaces de Run City. La red del tráfico del motor (`red-trafico.js`) sí es suya;
+- las vistas del motor son para Turno Cero: Run City sigue con su cámara única del 25‑nov.
 ## Fase 0 · Estabilizar (20‑dic)
 | Qué | Estado |
 |---|---|
@@ -63,7 +60,7 @@ El autor pidió que la sesión de Run City y la del motor trabajen al mismo tiem
 | N1 · el mapa minimalista | ✅ 0.40 |
 | N4 · el manejo y las carreras (callejera, gran premio y rueda a rueda) | ✅ 0.41 · faltan las motos de carrera (M‑27) y las carreras en el valle (M‑28) |
 | N2 · la bici de mundo abierto: el módulo común `comun/bici/pedaleo.js` | ✅ 0.45 |
-| N2 · conectarla al juego: montarse, pedalear a toques, salto de conejo, caballito, derrape, caídas y rutas libres | ⏳ |
+| N2 · conectarla al juego: montarse, pedalear a toques, salto de conejo, caballito, derrape, caídas y rutas libres | ✅ 0.51 «Al pedal» (`juego/src/bici-jugador.js`) · falta el rebufo detrás de los ciclistas de la calle y medir la arrancada con el autor |
 | Tirarse por un barranco con más física de caída (hoy una ladera lisa se baja caminando); medirlo con el autor | ⏳ |
 | A7 · quitar los modos `?edicion=` que ya tienen su original en las ediciones 3D; se quedan el Maquinista y los Miradores como modos de El Transporte Público | ⏳ |
 | B7 · los controles y la interfaz | ⏳ |
@@ -73,7 +70,7 @@ El autor pidió que la sesión de Run City y la del motor trabajen al mismo tiem
 | Renumerar la misión de Guatapé (choca con la M‑10 del acto 2) | ⏳ |
 | Repaso de la fase | ⏳ |
 
-## Fase 3 · El rendimiento
+## Fase 3 · El rendimiento (la hace la sesión del motor)
 | Qué | Estado |
 |---|---|
 | La red del tráfico vivo por partes (`vivo._red`: hoy rearma todos los carriles al cambiar de sector, con cuadros de 80 a 135 ms); se mide con `node herramientas/medir-tirones-valle.mjs poblado 150` | ⏳ |

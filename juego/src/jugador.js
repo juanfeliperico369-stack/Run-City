@@ -14,6 +14,7 @@ import { THREE } from './motor.js';
 import { crearPersonaje } from '../../comun/modelos/personaje.js';
 import { pasoArcade as pasoProvisional } from './provisional/arcade.js';
 import { perfilDinamico, pasoDinamico, poseDinamica } from './dinamica.js';
+import { BiciJugador, BICIS_PEDALEO } from './bici-jugador.js';
 
 const angDif = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
 const limitar = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -165,7 +166,11 @@ export class Jugador {
     this.escena.add(this.modelo.raiz);
     this.e.velocidad = Math.min(this.e.velocidad, this.perfil().velocidadMax);
     this.e.impulsos = 0; this.e.giro = 0; this._pose = null; this._hS = null;
+    /* N2: la bici de pedal lleva el pedaleo de comun/bici/pedaleo.js (bici-jugador.js); la habilidad se queda al cambiar */
+    if (BICIS_PEDALEO.has(v.id)) { if (!this.biciJ) this.biciJ = new BiciJugador({ hab: this.habBici || 0, caidas: !this.menosMovimiento }); else this.biciJ.bici.reiniciar(); }
   }
+  /* la bici de pedal está activa (rodando por el mundo, no en el agua ni volando) */
+  get biciActiva() { return !!this.biciJ && BICIS_PEDALEO.has(this.vehiculo.id) && !this.nadando && !this.lancha && !this.avioneta && !this.parapente; }
   vestir(vestuario) { this.vestuario = vestuario; this.cambiarVehiculo(this.vehiculo.id); }
   perfil() {
     const v = this.vehiculo, pie = v.id === 'foot' || v.id === 'jetpack';
@@ -229,7 +234,14 @@ export class Jugador {
     if (this.avioneta && !e.enSuelo) { avance = Math.max(avance, 0.72); freno = false; }   /* en vuelo, la avioneta sostiene el avance */
     /* la pendiente del terreno en la dirección de avance: las subidas cuestan, las bajadas empujan */
     /* la pendiente, del relieve y los puentes: el escalón del borde de una vía no es una subida (la altura sí pisa la vía) */
-    const D = P.dinamica, sx = Math.sin(e.rumbo), sz = Math.cos(e.rumbo);
+    let D = P.dinamica; const sx = Math.sin(e.rumbo), sz = Math.cos(e.rumbo);
+    /* N2: la bici de pedal: los toques, el pedaleo sostenido, el salto de conejo, el caballito, el derrape y la caída suave */
+    let biciR = null;
+    if (D && this.biciActiva) {
+      biciR = this.biciJ.antes({ toques: control.pedal || 0, avance, freno, saltar: !!(this.sosteniendo || control.saltar), err: err ?? undefined, giro, arcade: !!this.biciArcade }, D, e.velocidad, dt);
+      D = biciR.D; avance = biciR.avance; freno = biciR.freno; giro = biciR.giro; err = Number.isFinite(biciR.err) ? biciR.err : null;
+      for (const ev of biciR.eventos) this.alBici?.(ev);
+    }
     let n, vTope = P.velocidadMax;   /* la máxima de este paso, con la pendiente en el arcade (la usa el choque que desliza) */
     if (D) {
       /* con ruedas: la pendiente entre los ejes (sin las vías, para que el borde de un andén no cuente como subida) y la
@@ -307,6 +319,7 @@ export class Jugador {
     } else if (Math.hypot(rx - n.x, rz - n.z) > 0.002) { n.velocidad *= 0.9; e.chocando = 0.25; }
     const fCaida = this.seguridad?.has('casco_pro') ? 0.45 : 1;
     if (vPrev > (this.dinamica() ? 4.2 : 8.5) && e.chocando >= 0.24 && !this.avioneta && !this.lancha && !this.menosMovimiento) e.caida = Math.max(e.caida || 0, 0.85 * fCaida);
+    if (biciR) this.biciJ.despues({ vAntes: vPrev, vDespues: n.velocidad, chocando: e.chocando });
     e.x = rx; e.z = rz; e.velocidad = n.velocidad; e.rumbo = n.rumbo;
     e.chocando = Math.max(0, e.chocando - dt);
     /* lo vertical: suelo, salto con tiempo de coyote (0,12 s) y búfer (0,14 s), caída, jetpack y avioneta */
@@ -327,7 +340,9 @@ export class Jugador {
     if (this.lancha) { const nivel = M.nivelAgua(e.x, e.z) + 0.12; if (suelo < nivel) suelo = nivel; e.y = Math.max(e.y, suelo - 0.05); }
     if (e.enSuelo) this._saltosAire = 0;
     this._coyote = e.enSuelo ? 0.12 : Math.max(0, (this._coyote || 0) - dt);
-    this._bufSalto = control.saltar ? 0.14 : Math.max(0, (this._bufSalto || 0) - dt);
+    this._bufSalto = control.saltar && !biciR ? 0.14 : Math.max(0, (this._bufSalto || 0) - dt);
+    /* N2: en la bici, el salto de conejo sale del pedaleo (su alto depende de cuánto se sostuvo y de la habilidad) */
+    if (biciR && biciR.salto > 0 && (e.enSuelo || this._coyote > 0)) { e.vy = (e.enSuelo ? vyT : 0) + biciR.salto; e.enSuelo = false; this._coyote = 0; this._aire = 0; this._escY = 1.09; this.alSaltar?.(); }
     const bonoSalto = this.habilidades?.has('trucos') ? 1.15 : 1;
     const vSalto = (D ? D.salto : this.vehiculo.id === 'jetpack' ? SALTO_JETPACK : SALTO * (this.vehiculo.carrera.salto || 1)) * bonoSalto;
     if (this._bufSalto > 0 && vSalto > 0) {
@@ -405,6 +420,7 @@ export class Jugador {
         e.y = suelo; e.vy = D ? vyT : 0; e.enSuelo = true; e.impulsos = 0; this._escY = D ? 0.93 : 0.87;
         /* el aterrizaje duro (más de 9,4 m/s, unos 4,5 m de caída libre con la gravedad real) tumba con el cuerpo suelto */
         if (vyImp < -IMPACTO_DURO && !jet && !this.parapente && !this.avioneta && !this.nadando && !this.lancha && !this.menosMovimiento) e.caida = fCaida;
+        if (this.biciActiva && !this.menosMovimiento) this.biciJ.aterrizaje(-vyImp);
         this.alCaer?.(Math.abs(vyImp));
       }
     }
@@ -439,7 +455,10 @@ export class Jugador {
     if (D) {
       const q = this._pose || (this._pose = { alabeo: 0, cabeceo: 0 });
       poseDinamica(q, D, { v: b.velocidad, w: b.enSuelo ? b.giro : 0, a: b.enSuelo ? b.acel || 0 : 0, pend: b.enSuelo ? b.pendiente : limitar(b.vy / Math.max(4, b.velocidad), -0.45, 0.45) * 0.6 }, Math.min(dt || 0.016, 0.05), this.menosMovimiento);
-      raiz.rotation.set(q.cabeceo, -r, q.alabeo);
+      /* N2: la pose de la bici (el caballito, el derrape y la caída de lado) sobre la de la dinámica */
+      const pb = this.biciActiva ? this.biciJ.pose : null;
+      if (pb) raiz.rotation.set(q.cabeceo + (this.menosMovimiento ? pb.cabeceo * 0.5 : pb.cabeceo), -r - pb.derrape, q.alabeo + pb.ladeo);
+      else raiz.rotation.set(q.cabeceo, -r, q.alabeo);
     } else {
       const inclinado = this.vehiculo.id !== 'foot' && this.vehiculo.id !== 'jetpack';
       raiz.rotation.set(inclinado ? -Math.atan(b.pendiente) : 0, -r, inclinado ? limitar(b.giro * b.velocidad * 0.035, -0.38, 0.38) : 0);
