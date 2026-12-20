@@ -11,6 +11,25 @@
 
 ---
 
+## El reparto: un solo plan, dos sesiones a la vez (20‑dic)
+El autor pidió que la sesión de Run City y la del motor trabajen al mismo tiempo, con un plan único y cada una en una fase distinta.
+
+| Sesión | Qué fases lleva | Dónde trabaja |
+|---|---|---|
+| **Run City** | La 1 (el mundo del valle), la 2 (el juego) y la 3 en lo que es del juego: el tráfico vivo y el valle | `Run-City` (`juego/`, `mundo/`, `herramientas/`, `docs/`) |
+| **Motor City** | Las M0 a M5 de su plan: ordenar, vehículos, vistas y grabado, sonido y emisoras, rendimiento y estilo del render, y el kit | `motorcity/motor-v6` (Run City no lo edita) |
+
+**Las costuras**, para no pisarse:
+1. **El motor llega a Run City solo con `node herramientas/traer-motor.mjs`,** por un PR de Run City y con la CI en verde. La sesión del motor avisa en `coord/buzon/` qué cambia para Run City; la de Run City lo trae cuando le sirve.
+2. **Lo que pide Run City al motor** (sesión del motor, por su M1 y M4):
+   - las motos que se inclinan, derrapan y se caen, para las carreras de motos (M‑27);
+   - la avioneta común, que hoy vive en `juego/src/`: se sube al motor y Run City pasa a usar la del motor;
+   - el cuadro más barato del render, para los 30 fps.
+3. **Las vistas del motor (M2) son para Turno Cero.** Run City sigue con su cámara única del 25‑nov, que se acerca hasta casi tercera persona; solo toma el grabado si el autor lo pide.
+4. **Lo que Run City deja al motor y no hace aquí:** las motos, la avioneta común, las emisoras y el rendimiento del render.
+5. **Lo que el motor no toca:** los datos del valle, la tubería del craqueo, el tráfico vivo (`juego/src/trafico-vivo.js`), la bici de mundo abierto (`comun/bici/`) y las interfaces de Run City.
+6. Cada una tiene su rama, sus PR y su entrada en su bitácora, y no audita a la otra. Un fallo que el autor vea se arregla en la sesión dueña de esa parte.
+
 ## Fase 0 · Estabilizar (20‑dic)
 | Qué | Estado |
 |---|---|
