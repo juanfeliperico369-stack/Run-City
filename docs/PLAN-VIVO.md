@@ -49,6 +49,7 @@
 | A7 · quitar los modos `?edicion=` que ya tienen su original en las ediciones 3D; se quedan el Maquinista y los Miradores como modos de El Transporte Público | ⏳ |
 | B7 · los controles y la interfaz | ⏳ |
 | B4 · todo Run Scooter en el valle | ⏳ |
+| Traer el corredor de Run Scooter 2.7.0 al módulo común (`comun/sin-fin/run-scooter.js`, hoy de la 2.5.1): `node herramientas/traer-run-scooter.mjs`, su oro (`--oro`) y la equivalencia (`pruebas/sin-fin.mjs`); cambia la carrera de Run City y la de EnCicla 3D, así que va con versión | ⏳ |
 | B8 · el calendario y los coleccionables | ⏳ |
 | Renumerar la misión de Guatapé (choca con la M‑10 del acto 2) | ⏳ |
 | Repaso de la fase | ⏳ |
