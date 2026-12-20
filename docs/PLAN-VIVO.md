@@ -60,7 +60,7 @@ Lo pidió el autor: las dos sesiones trabajan al mismo tiempo, cada una en una f
 | N1 · el mapa minimalista | ✅ 0.40 |
 | N4 · el manejo y las carreras (callejera, gran premio y rueda a rueda) | ✅ 0.41 · faltan las motos de carrera (M‑27) y las carreras en el valle (M‑28) |
 | N2 · la bici de mundo abierto: el módulo común `comun/bici/pedaleo.js` | ✅ 0.45 |
-| N2 · conectarla al juego: montarse, pedalear a toques, salto de conejo, caballito, derrape, caídas y rutas libres | ⏳ |
+| N2 · conectarla al juego: montarse, pedalear a toques, salto de conejo, caballito, derrape, caídas y rutas libres | ✅ 0.51 «Al pedal» (`juego/src/bici-jugador.js`) · falta el rebufo detrás de los ciclistas de la calle y medir la arrancada con el autor |
 | Tirarse por un barranco con más física de caída (hoy una ladera lisa se baja caminando); medirlo con el autor | ⏳ |
 | A7 · quitar los modos `?edicion=` que ya tienen su original en las ediciones 3D; se quedan el Maquinista y los Miradores como modos de El Transporte Público | ⏳ |
 | B7 · los controles y la interfaz | ⏳ |
