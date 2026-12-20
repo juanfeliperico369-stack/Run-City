@@ -11,6 +11,20 @@
 
 ---
 
+## El plan único con la sección del motor (acordado el 20‑dic)
+Lo pidió el autor: las dos sesiones trabajan al mismo tiempo, cada una en una fase distinta. El reparto del motor está en `motorcity/docs/PLAN-FASES.md` § «Plan único».
+
+| Quién | Qué | Estado |
+|---|---|---|
+| **Sección de Run City** (este repositorio; no edita `motor/`) | La Fase 1 (el valle, empezando por las calles), después la Fase 2 (el juego) y la Fase 4 al final | 🔄 |
+| **Sección del motor** (`motorcity/motor-v6`) | M1: Motor City 6 es el motor. M2: versión, `CAMBIOS.md`, entrada estable `motor-v6/src/index.js` y una prueba de contrato que corre Run City antes de unir. Después **la Fase 3 entera** (M4) y luego M3 (el grabado, la moto, el vuelo y las emisoras para Turno Cero). M5 y M6 cuando quepan | 🔄 |
+| **Sección de Turno Cero** | Sus cuatro vistas de cámara: archivos nuevos `motor-v6/src/camara/perfiles-*.js`, por PR en motorcity. La sección del motor los revisa contra la cámara única de Run City | ⏳ |
+
+**Entre las secciones:**
+- lo que Run City necesite del motor se pide en `motorcity/coord/buzon/`;
+- cada versión nueva de Motor City 6 se trae con `node herramientas/traer-motor.mjs` y se avisa en `coord/buzon/`;
+- ninguna sección toca el repositorio de otra, salvo los avisos.
+
 ## Fase 0 · Estabilizar (20‑dic)
 | Qué | Estado |
 |---|---|
@@ -54,7 +68,7 @@
 | Renumerar la misión de Guatapé (choca con la M‑10 del acto 2) | ⏳ |
 | Repaso de la fase | ⏳ |
 
-## Fase 3 · El rendimiento
+## Fase 3 · El rendimiento (la hace la sección del motor)
 | Qué | Estado |
 |---|---|
 | La red del tráfico vivo por partes (`vivo._red`: hoy rearma todos los carriles al cambiar de sector, con cuadros de 80 a 135 ms); se mide con `node herramientas/medir-tirones-valle.mjs poblado 150` | ⏳ |
