@@ -2,6 +2,31 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 20-dic-2026 · Run City 0.53.0 «A la mano» · la sección de Run City: la Fase 2 sigue (B7, los controles y la interfaz)
+
+- **Una sola familia de íconos** (`juego/src/iconos.js`; § 2.5 de `docs/RELEVO-SABADO-12DIC.md`: «hoy se mezclan emojis, letras y dibujos»).
+  - Todos los botones del juego llevan dibujos propios con el mismo trazo: 24 × 24, línea de 2,1 redondeada, sin relleno, en el color del botón y sobre el mismo círculo translúcido.
+  - Son: saltar, caballito, volar, despegar, correr, pedalear, frenar, vehículo, bajarse, subirse, lancha, auto, centrar, pausa, y los de la carrera (adelantar, derrapar y nitro).
+  - Cada botón conserva su id y su `aria-label`: el dibujo no se lee.
+- **El botón principal cambia con lo que haces** (`accionPrincipal`). Mide 64 px, y la grilla de `#botones` pasa a 56 + 64 px.
+  - A pie, salta.
+  - En la bici, el caballito: «sostenido rodando levanta la rueda».
+  - Con el jetpack, vuela; en la avioneta, despega.
+  - Nadando, se impulsa.
+  - Solo toca la página cuando cambia.
+- **El pedal de la bici** cambió el «↻» de letra por su ícono. La guía de la bici ya no nombra glifos.
+- **Vibración al tocar.** Un `navigator.vibrate(10)` al tocar cualquier botón del HUD. El ajuste nuevo es `ajustes.vibrar`, encendido por defecto porque el pedido lo pide; un guardado viejo sin él vibra. Donde el teléfono no vibra (iPhone), no pasa nada.
+- **Los Ajustes, agrupados** en Controles, Imagen, Sonido y Accesibilidad, con todos sus controles y sus ids de siempre.
+- **Lo que no cambió:**
+  - la palanca flotante translúcida a la izquierda, y a la derecha en zurdo;
+  - la cámara en un solo botón;
+  - los ids que usan las pruebas y `carreras.js`.
+- **Pruebas:**
+  - `juego/pruebas/controles-b7.mjs` (nueva, en `todo.mjs`): 110 comprobaciones de los íconos, los botones sin emojis, el principal contextual, los grupos y el guardado;
+  - `node --check` de lo tocado;
+  - una mirada a 412 × 860 jugando y en Ajustes, sin errores de consola.
+- **Falta:** probar la vibración en un teléfono con el autor.
+
 ## 20-dic-2026 · Run City 0.52.0 «Ladera abajo» · la sección de Run City: la Fase 2 sigue (el barranco y Run Scooter 2.8.0)
 
 - **El barranco** (`juego/src/jugador.js`; el autor, 14‑dic: «debería poder tirarme por un barranco»). Hasta la 0.51, una ladera lisa se bajaba caminando, pegado al suelo, por empinada que fuera.

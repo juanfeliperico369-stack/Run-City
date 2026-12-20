@@ -389,30 +389,41 @@ export class Hud {
   }
   ajustes(a, alCambiar, alCerrar = null) {
     const fila = (id, etiqueta, control) => `<label class="ajuste" for="a-${id}"><span>${etiqueta}</span>${control}</label>`;
+    /* B7 (§ 2.5 del relevo del sábado 12‑dic): agrupados en Controles, Imagen, Sonido y Accesibilidad; cada cambio se ve al momento */
+    const grupo = (titulo, filas) => `<h3 class="ajustes-grupo">${titulo}</h3>` + filas.join('');
     const html = [
-      fila('manejo', 'Manejo', `<select id="a-manejo"><option value="libre">Libre: la palanca apunta adonde vas</option><option value="manubrio">Manubrio: de lado gira, arriba acelera</option><option value="avanza">Avanza solo: toca a un lado para girar</option></select>`),
-      fila('palanca', 'Palanca', `<select id="a-palanca"><option value="flotante">Flotante (donde toques)</option><option value="fija">Fija</option></select>`),
-      fila('tamano', 'Tamaño de la palanca', `<input id="a-tamano" type="range" min="96" max="160" step="4" value="${a.tamano}">`),
-      fila('opacidad', 'Opacidad de la palanca', `<input id="a-opacidad" type="range" min="0.3" max="1" step="0.05" value="${a.opacidad}">`),
-      fila('zurdo', 'Modo zurdo (palanca a la derecha)', `<input id="a-zurdo" type="checkbox" ${a.zurdo ? 'checked' : ''}>`),
-      fila('vuelo', 'Volar sin sostener: un toque a saltar enciende el jetpack o la avioneta y otro lo apaga', `<input id="a-vuelo" type="checkbox" ${a.vueloFijo ? 'checked' : ''}>`),
-      fila('sonido', 'Sonido', `<input id="a-sonido" type="checkbox" ${a.sonido ? 'checked' : ''}>`),
-      fila('menos', 'Menos movimiento (sin vaivén de cámara)', `<input id="a-menos" type="checkbox" ${a.menosMovimiento ? 'checked' : ''}>`),
-      fila('prisa', 'Sin prisa: el doble de tiempo en los encargos, la racha y las misiones con reloj', `<input id="a-prisa" type="checkbox" ${a.sinPrisa ? 'checked' : ''}>`),
-      vozDisponible() ? fila('voz', 'Leer en voz alta los diálogos y las páginas, con la voz del teléfono', `<input id="a-voz" type="checkbox" ${a.leerEnVoz ? 'checked' : ''}>`) : '',
-      fila('curvo', 'Mundo redondeado (se aplica al volver a abrir el juego)', `<input id="a-curvo" type="checkbox" ${a.mundoCurvo !== false ? 'checked' : ''}>`),
-      fila('escala', 'Tamaño de la interfaz', `<select id="a-escala"><option value="0.92">Compacta</option><option value="1">Normal</option><option value="1.15">Grande</option><option value="1.3">Muy grande</option></select>`),
-      fila('sensibilidad', 'Sensibilidad de la cámara', `<input id="a-sensibilidad" type="range" min="0.5" max="2" step="0.1" value="${a.sensibilidadCamara ?? 1}">`),
-      fila('invertir', 'Invertir el giro de la cámara', `<input id="a-invertir" type="checkbox" ${a.invertirCamara ? 'checked' : ''}>`),
-      fila('perspectiva', 'Perspectiva al empezar', `<select id="a-perspectiva"><option value="maqueta">Maqueta (vista de pájaro)</option><option value="justa">Justa</option><option value="cercano">Rumbo cercano</option></select>`),
-      fila('autosubir', 'Avance automático al subir a un vehículo', `<input id="a-autosubir" type="checkbox" ${a.autoAlSubir ? 'checked' : ''}>`),
-      fila('hora', 'Hora del día', `<select id="a-hora"><option value="ciclo">Corre con el juego (un día = 24 min)</option><option value="manana">Siempre de mañana</option><option value="tarde">Siempre de tarde</option><option value="noche">Siempre de noche</option></select>`),
-      fila('clima', 'El tiempo', `<select id="a-clima"><option value="cambia">Cambia (nubes, llovizna, neblina)</option><option value="despejado">Siempre despejado</option><option value="nublado">Nublado</option><option value="llovizna">Con llovizna</option><option value="neblina">Con neblina</option></select>`),
-      fila('calidad', 'Calidad (al reiniciar)', `<select id="a-calidad"><option value="auto">Automática</option><option value="alta">Alta</option><option value="media">Media</option><option value="baja">Baja (celular modesto)</option></select>`)
+      grupo('Controles', [
+        fila('manejo', 'Manejo', `<select id="a-manejo"><option value="libre">Libre: la palanca apunta adonde vas</option><option value="manubrio">Manubrio: de lado gira, arriba acelera</option><option value="avanza">Avanza solo: toca a un lado para girar</option></select>`),
+        fila('palanca', 'Palanca', `<select id="a-palanca"><option value="flotante">Flotante (donde toques)</option><option value="fija">Fija</option></select>`),
+        fila('tamano', 'Tamaño de la palanca', `<input id="a-tamano" type="range" min="96" max="160" step="4" value="${a.tamano}">`),
+        fila('opacidad', 'Opacidad de la palanca', `<input id="a-opacidad" type="range" min="0.3" max="1" step="0.05" value="${a.opacidad}">`),
+        fila('zurdo', 'Modo zurdo (palanca a la derecha)', `<input id="a-zurdo" type="checkbox" ${a.zurdo ? 'checked' : ''}>`),
+        fila('vuelo', 'Volar sin sostener: un toque a saltar enciende el jetpack o la avioneta y otro lo apaga', `<input id="a-vuelo" type="checkbox" ${a.vueloFijo ? 'checked' : ''}>`),
+        fila('vibrar', 'Vibración al tocar los botones (donde el teléfono la tiene)', `<input id="a-vibrar" type="checkbox" ${a.vibrar !== false ? 'checked' : ''}>`),
+        fila('autosubir', 'Avance automático al subir a un vehículo', `<input id="a-autosubir" type="checkbox" ${a.autoAlSubir ? 'checked' : ''}>`),
+        fila('sensibilidad', 'Sensibilidad de la cámara', `<input id="a-sensibilidad" type="range" min="0.5" max="2" step="0.1" value="${a.sensibilidadCamara ?? 1}">`),
+        fila('invertir', 'Invertir el giro de la cámara', `<input id="a-invertir" type="checkbox" ${a.invertirCamara ? 'checked' : ''}>`)
+      ]),
+      grupo('Imagen', [
+        fila('perspectiva', 'Perspectiva al empezar', `<select id="a-perspectiva"><option value="maqueta">Maqueta (vista de pájaro)</option><option value="justa">Justa</option><option value="cercano">Rumbo cercano</option></select>`),
+        fila('hora', 'Hora del día', `<select id="a-hora"><option value="ciclo">Corre con el juego (un día = 24 min)</option><option value="manana">Siempre de mañana</option><option value="tarde">Siempre de tarde</option><option value="noche">Siempre de noche</option></select>`),
+        fila('clima', 'El tiempo', `<select id="a-clima"><option value="cambia">Cambia (nubes, llovizna, neblina)</option><option value="despejado">Siempre despejado</option><option value="nublado">Nublado</option><option value="llovizna">Con llovizna</option><option value="neblina">Con neblina</option></select>`),
+        fila('calidad', 'Calidad (al reiniciar)', `<select id="a-calidad"><option value="auto">Automática</option><option value="alta">Alta</option><option value="media">Media</option><option value="baja">Baja (celular modesto)</option></select>`),
+        fila('curvo', 'Mundo redondeado (se aplica al volver a abrir el juego)', `<input id="a-curvo" type="checkbox" ${a.mundoCurvo !== false ? 'checked' : ''}>`),
+        fila('escala', 'Tamaño de la interfaz', `<select id="a-escala"><option value="0.92">Compacta</option><option value="1">Normal</option><option value="1.15">Grande</option><option value="1.3">Muy grande</option></select>`)
+      ]),
+      grupo('Sonido', [
+        fila('sonido', 'Sonido', `<input id="a-sonido" type="checkbox" ${a.sonido ? 'checked' : ''}>`),
+        vozDisponible() ? fila('voz', 'Leer en voz alta los diálogos y las páginas, con la voz del teléfono', `<input id="a-voz" type="checkbox" ${a.leerEnVoz ? 'checked' : ''}>`) : ''
+      ]),
+      grupo('Accesibilidad', [
+        fila('menos', 'Menos movimiento (sin vaivén de cámara)', `<input id="a-menos" type="checkbox" ${a.menosMovimiento ? 'checked' : ''}>`),
+        fila('prisa', 'Sin prisa: el doble de tiempo en los encargos, la racha y las misiones con reloj', `<input id="a-prisa" type="checkbox" ${a.sinPrisa ? 'checked' : ''}>`)
+      ])
     ].join('') + CREDITOS;
     const c = this.abrirPanel('Ajustes', html, alCerrar);
     c.querySelector('#a-palanca').value = a.palanca; c.querySelector('#a-calidad').value = a.calidad; c.querySelector('#a-manejo').value = a.manejo || 'libre'; c.querySelector('#a-escala').value = String(a.escalaUi ?? 1); c.querySelector('#a-perspectiva').value = a.perspectiva || 'maqueta'; c.querySelector('#a-hora').value = a.hora || 'ciclo'; c.querySelector('#a-clima').value = a.clima || 'cambia';
-    const leer = () => alCambiar({ hora: c.querySelector('#a-hora').value, clima: c.querySelector('#a-clima').value, escalaUi: +c.querySelector('#a-escala').value, sensibilidadCamara: +c.querySelector('#a-sensibilidad').value, invertirCamara: c.querySelector('#a-invertir').checked, perspectiva: c.querySelector('#a-perspectiva').value, autoAlSubir: c.querySelector('#a-autosubir').checked, manejo: c.querySelector('#a-manejo').value, palanca: c.querySelector('#a-palanca').value, tamano: +c.querySelector('#a-tamano').value, opacidad: +c.querySelector('#a-opacidad').value, zurdo: c.querySelector('#a-zurdo').checked, vueloFijo: c.querySelector('#a-vuelo').checked, sonido: c.querySelector('#a-sonido').checked, menosMovimiento: c.querySelector('#a-menos').checked, sinPrisa: c.querySelector('#a-prisa').checked, ...(c.querySelector('#a-voz') ? { leerEnVoz: c.querySelector('#a-voz').checked } : {}), mundoCurvo: c.querySelector('#a-curvo').checked, calidad: c.querySelector('#a-calidad').value });
+    const leer = () => alCambiar({ hora: c.querySelector('#a-hora').value, clima: c.querySelector('#a-clima').value, escalaUi: +c.querySelector('#a-escala').value, sensibilidadCamara: +c.querySelector('#a-sensibilidad').value, invertirCamara: c.querySelector('#a-invertir').checked, perspectiva: c.querySelector('#a-perspectiva').value, autoAlSubir: c.querySelector('#a-autosubir').checked, manejo: c.querySelector('#a-manejo').value, palanca: c.querySelector('#a-palanca').value, tamano: +c.querySelector('#a-tamano').value, opacidad: +c.querySelector('#a-opacidad').value, zurdo: c.querySelector('#a-zurdo').checked, vueloFijo: c.querySelector('#a-vuelo').checked, sonido: c.querySelector('#a-sonido').checked, menosMovimiento: c.querySelector('#a-menos').checked, sinPrisa: c.querySelector('#a-prisa').checked, ...(c.querySelector('#a-voz') ? { leerEnVoz: c.querySelector('#a-voz').checked } : {}), mundoCurvo: c.querySelector('#a-curvo').checked, calidad: c.querySelector('#a-calidad').value, vibrar: c.querySelector('#a-vibrar').checked });
     c.querySelectorAll('select, input').forEach(el => el.addEventListener('change', leer));
   }
   pausa(alSeguir, alAjustes, alPortada, alPostal = null) {
