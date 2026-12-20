@@ -1,4 +1,4 @@
-Run City 0.51.0 (Al pedal)
-Run-City=906b98e
+Run City 0.52.0 (Ladera abajo)
+Run-City=cf8b228
 motorcity=81c0241
-armado=197745fe0e00b785cb91
+armado=280d3c8428aff5f0bfc0

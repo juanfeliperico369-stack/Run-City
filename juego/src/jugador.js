@@ -9,6 +9,8 @@ const RADIO = { foot: 0.35, jetpack: 0.4, quad: 0.38, inline: 0.38, skate: 0.42,
 export const GRAVEDAD = 9.81, SALTO = 3.9;
 const G_VUELO = 30, SALTO_JETPACK = 8.5;
 const IMPACTO_DURO = 9.4;
+export const PENDIENTE_BARRANCO = Object.freeze({ pie: 1.0, ruedas: 0.75 });
+const IMPACTO_LADERA = 4.5;
 export const ACUATICOS = Object.freeze({
 lancha: { vel: 16, paseo: 12, manejo: 1.3, nombre: 'Lancha ligera EMSAY' },
 moto_agua: { vel: 20, paseo: 14.5, manejo: 1.85, nombre: 'Moto de agua del embalse' },
@@ -288,6 +290,14 @@ e.vy = Math.max(e.vy, 0) + SALTO * 0.92 * bonoSalto; this._saltosAire = 1; this.
 this._escY = 1.08; this.alSaltar?.();
 }
 }
+this._barranco = Math.max(0, (this._barranco || 0) - dt);
+if (e.enSuelo && e.velocidad > 0.8 && suelo < e.y - 0.01 && !this.nadando && !this.lancha && !this.avioneta && !this.parapente) {
+const L = 1.5, ax = e.x + Math.sin(e.rumbo) * L, az = e.z + Math.cos(e.rumbo) * L;
+const q = M.sueloSeguridad ? M.sueloSeguridad(ax, az, e.y) : { h: M.superficie(ax, az, e.y, false).h, via: false };
+if (q && Number.isFinite(q.h) && !q.via && (suelo - q.h) / L > (D ? PENDIENTE_BARRANCO.ruedas : PENDIENTE_BARRANCO.pie)) {
+e.enSuelo = false; e.vy = D ? Math.min(vyT, 0) : 0; this._aire = 0; this._coyote = 0; this._barranco = 1.5; this.alBarranco?.();
+}
+}
 if (e.enSuelo) {
 if (D && e.velocidad > 4 && (vyT - e.vy) / dt < -GRAVEDAD * 1.05 && suelo < e.y - 0.03) { e.enSuelo = false; this._aire = 0; }
 else if (suelo < e.y - 0.7) { e.enSuelo = false; e.vy = D ? e.vy : 0; this._aire = 0; }
@@ -331,6 +341,7 @@ e.y += e.vy * dt; this._aire = (this._aire || 0) + dt;
 if (e.y <= suelo) {
 const vyImp = e.vy - vyT;
 e.y = suelo; e.vy = D ? vyT : 0; e.enSuelo = true; e.impulsos = 0; this._escY = D ? 0.93 : 0.87;
+if (this._barranco > 0 && vyImp < -IMPACTO_LADERA && !jet && !this.parapente && !this.avioneta && !this.nadando && !this.lancha && !this.menosMovimiento) e.caida = Math.max(e.caida || 0, 0.6 * fCaida);
 if (vyImp < -IMPACTO_DURO && !jet && !this.parapente && !this.avioneta && !this.nadando && !this.lancha && !this.menosMovimiento) e.caida = fCaida;
 if (this.biciActiva && !this.menosMovimiento) this.biciJ.aterrizaje(-vyImp);
 this.alCaer?.(Math.abs(vyImp));
