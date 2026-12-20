@@ -390,6 +390,13 @@ function geometriaDe(out) {
 const nuevo = () => ({ pos: [], col: [], nor: [] });
 /* la clase de cada vértice de las vías (20‑dic): 1 asfalto, 2 andén, 3 pintura, 4 ciclorruta, 0 lo demás; el material de las vías
    le da a cada una su textura (materialVia). Marca con la clase anterior lo que se agregó desde la última llamada */
+/* una geometría con las de a y b seguidas (posición, normal, color y clase); los vértices de b llevan la clase k */
+function unirGeometrias(a, b, k) {
+  const g = new THREE.BufferGeometry(), na = a.getAttribute('position').count, nb = b.getAttribute('position').count;
+  for (const [nom, t] of [['position', 3], ['normal', 3], ['color', 3]]) { const r = new Float32Array((na + nb) * t); r.set(a.getAttribute(nom).array.subarray(0, na * t)); r.set(b.getAttribute(nom).array.subarray(0, nb * t), na * t); g.setAttribute(nom, new THREE.Float32BufferAttribute(r, t)); }
+  const c = new Float32Array(na + nb), ca = a.getAttribute('aClase'); if (ca) c.set(ca.array.subarray(0, na)); c.fill(k, na); g.setAttribute('aClase', new THREE.Float32BufferAttribute(c, 1));
+  g.computeBoundingSphere(); return g;
+}
 function claseHasta(out, k) { if (!out.cla) return; const n = out.pos.length / 3; while (out.cla.length < n) out.cla.push(out._k || 0); out._k = k; }
 const SIN_TRAMOS = Object.freeze([]);
 /* las alturas a lo largo de un tramo: lineales entre sus nodos (la pendiente del tramo) */
@@ -1227,7 +1234,13 @@ export class MundoOrbe {
     }
     this.stats.barandas_m = (this.stats.barandas_m || 0) + barandas; this.stats.muros_m = (this.stats.muros_m || 0) + muros; this.stats.andenes_m = (this.stats.andenes_m || 0) + andenes;
     if (mm.v.length) { const m = new THREE.Mesh(mm.geometria(), this.mat.plano); m.name = 'bordes'; m.receiveShadow = true; g.add(m); }
-    if (mmLosa.v.length) { const m = new THREE.Mesh(mmLosa.geometria(), this.mat.losa); m.name = 'losas'; m.receiveShadow = true; g.add(m); }
+    /* las losas van en la malla de las vías, con la clase del andén: una llamada de dibujo menos por sector (el Centro tiene un
+       presupuesto de 45) */
+    if (mmLosa.v.length) {
+      const gl = mmLosa.geometria(), vias = g.getObjectByName('vias');
+      if (vias) { const viejo = vias.geometry; vias.geometry = unirGeometrias(viejo, gl, 2); viejo.dispose(); gl.dispose(); }
+      else { const m = new THREE.Mesh(gl, this.mat.losa); m.name = 'losas'; m.receiveShadow = true; g.add(m); }
+    }
     if (pinta) this._colgarPintura(g, pinta);
   }
   /* lo que hay que pintar sobre el andén alto del sector s (PinturaCiclo): las cintas de las ciclorrutas a nivel de s y de los
