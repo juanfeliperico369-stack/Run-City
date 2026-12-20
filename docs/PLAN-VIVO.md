@@ -24,7 +24,9 @@ Lo pidió el autor: las dos sesiones trabajan al mismo tiempo, cada una en una f
 - lo que Run City necesite del motor se pide en `motorcity/coord/buzon/`;
 - cada versión nueva de Motor City 6 se trae con `node herramientas/traer-motor.mjs` y se avisa en `coord/buzon/`;
 - ninguna sección toca el repositorio de otra, salvo los avisos.
-
+- **lo que Run City pide al motor:** las motos que se inclinan, derrapan y se caen (para M‑27); la avioneta común, que sube al motor y Run City pasa a usar; y el cuadro más barato del render para los 30 fps;
+- **lo que el motor no toca:** los datos del valle, la tubería del craqueo, el tráfico vivo del juego (`juego/src/trafico-vivo.js`), la bici de mundo abierto (`comun/bici/`) y las interfaces de Run City. La red del tráfico del motor (`red-trafico.js`) sí es suya;
+- las vistas del motor son para Turno Cero: Run City sigue con su cámara única del 25‑nov.
 ## Fase 0 · Estabilizar (20‑dic)
 | Qué | Estado |
 |---|---|
