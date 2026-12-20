@@ -41,8 +41,8 @@ Manda junto con `docs/PEDIDO-DEL-AUTOR-7DIC.md`, `docs/DIRECCION-VISUAL.md` y el
 | Juego | Cámara | Dónde |
 |---|---|---|
 | **Run City Orbe** | Combina métodos y debe seguir así: la cámara única que se acerca hasta casi tercera persona, los zooms, el cielo y las perspectivas de los modos | `juego/src/principal.js` (`camara3`), `motor/` (Motor City 6) |
-| **EnCicla 3D** | La del original: **cenital y arcade**. Se inclina sin limitarse del todo: `Cam.cfg().t` (arriba 0, inclinada 0,5, baja 0,85, detrás 0,62). El puente sigue `R.til` con el desplazamiento al nadir y el FOV | BicicletasUno `src/3d/` |
-| **El Metro 3D** | La del original: **oblicua y semi‑3D**, con `VC.ob`: clásica 0,45, más inclinada 0,72, casi cenital 0,14. Las vistas GL (conduce, cable, volante) usan perspectiva | MetroZero (El Metro 3D) |
+| **EnCicla 3D** | **Cenital por defecto y ajustable** como la de Run City, hasta casi tercera persona (el autor, 13‑dic, N3), con la vibra arcade del original | BicicletasUno `src/3d/` (`camara.js`, `CamaraE3D`) |
+| **El Metro 3D** | **Cenital siempre** (el autor, 13‑dic, N3). Solo cambia en los modos que tienen su propia vista (conducir, el cable, el volante), y esos ya van sobre el valle 3D, no con la vista 2D del original | MetroZero `src/3d/` |
 | **Turno Cero (demo)** | **De persecución**, al estilo de los mundo abierto 3D (GTA III, True Crime, Mafia), con manejo arcade frenético (Reckless Getaway 2, PAKO): la cámara se mete detrás del carro al subir, y a pie se acerca. Trae derrape, nitro y huida con estrellas | `motorcity/juegos/turno-cero/juego/src/persecucion.js` y `escena.js` (`cam.entrarCarrera()`) |
 
 Las ediciones son **el juego original entero**: solo cambia el mapa 2D por el valle 3D. **No llevan nada de Run City** (ni EMSAY, ni Orbe, ni su HUD o su logo, ni «Las Bicis»). Viven en sus repositorios, BicicletasUno (`src/3d/`) y MetroZero. El puente de `ediciones/` se retiró en A7 (14‑dic).

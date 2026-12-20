@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Run City · exporta el contenido de Run Scooter a contenido/run-city/*.json (plan § 8 y plano run-scooter.md).
-   - La fuente es RunRunZero/src (data.js, story.js, game.js, audio.js y algunas tablas de ui.js), la versión publicada 2.5.x.
+   - La fuente es RunRunZero/src (data.js, story.js, game.js, audio.js y algunas tablas de ui.js), la versión publicada (la lee de src/ui.js).
    - No se copia código: se leen sus tablas en una caja de arena (node:vm) y se escriben como datos que el autor puede editar.
    - Cada archivo anota de dónde sale (archivo:línea y el commit de RunRunZero), para que la ingeniería inversa se pueda revisar.
    - Las fórmulas que no son tablas (la velocidad de la carrera, las lomas…) se exportan como números y se comprueban contra
@@ -43,6 +43,7 @@ const codigo = ['engine.js', 'data.js', 'story.js', 'game.js', 'audio.js'].map(l
 const RSD = vm.runInNewContext(codigo, { window: {}, console, Math, Date, Object, Array, JSON, Number, String, Float32Array, Uint8Array, Set, Map }, { filename: 'run-scooter.js' });
 /* tablas sueltas de ui.js (la interfaz se evalúa aparte: solo sus literales) */
 const ui = leer('ui.js');
+const versionRS = (ui.match(/const VERSION = '([\d.]+)'/) || [])[1] || '2.x';   /* la versión de Run Scooter, para las fuentes */
 const literal = (re) => { const m = ui.match(re); if (!m) throw new Error('no encuentro ' + re + ' en ui.js'); return vm.runInNewContext('(' + m[1] + ')'); };
 const MREW = literal(/MREW = (\[[^\]]*\])/), MXP = literal(/MXP = (\[[^\]]*\])/), DAILY = literal(/DAILY = (\[[^\]]*\])/);
 const VUP = literal(/const VUP = (\[\[.*?\]\]);/), DNAME = literal(/const DNAME = (\{[^}]*\})/);
@@ -53,7 +54,7 @@ for (const m of ui.matchAll(/^\s+(\w+): '(<svg[^']*<\/svg>)'/gm)) DSVG[m[1]] = m
 const aHex = c => '#' + c.map(v => Math.round(v * 255).toString(16).padStart(2, '0')).join('');
 const color = v => Array.isArray(v) && typeof v[0] === 'number' ? aHex(v) : v;
 const igual = (a, b, msg) => { if (Math.abs(a - b) > 1e-9) throw new Error('la fórmula exportada no coincide con Run Scooter: ' + msg + ' (' + a + ' ≠ ' + b + ')'); };
-const fuente = (extra = {}) => ({ origen: 'Run Scooter 2.5.x (RunRunZero ' + commit + ')', ...extra });
+const fuente = (extra = {}) => ({ origen: 'Run Scooter ' + versionRS + ' (RunRunZero ' + commit + ')', ...extra });
 
 /* 3. Las monedas de Run City (R5 y § 14 del plan): las monedas de Run Scooter pasan a ser páginas de revista */
 const monedas = {
@@ -268,10 +269,16 @@ const sonidos = {
 const salida = { 'monedas.json': monedas, 'vehiculos.json': vehiculos, 'zonas.json': zonas, 'paginas.json': paginas, 'obstaculos.json': obstaculos, 'poderes.json': poderes, 'entregas.json': entregas, 'carrera.json': carrera, 'misiones.json': misiones, 'logros.json': logros, 'mentores.json': mentores, 'cosmeticos.json': cosmeticos, 'ciudad.json': ciudad, 'sonidos.json': sonidos };
 const texto = o => JSON.stringify(o, null, 1) + '\n';
 if (COMPROBAR) {
-  /* el commit de la fuente no cuenta: lo que se compara son los datos (si Run Scooter avanzó sin cambiarlos, sigue bien) */
-  const sinCommit = t => t.replace(/RunRunZero [0-9a-f]{7,40}|RunRunZero desconocido/g, 'RunRunZero');
-  const mal = Object.entries(salida).filter(([f, o]) => !fs.existsSync(path.join(DEST, f)) || sinCommit(fs.readFileSync(path.join(DEST, f), 'utf8')) !== sinCommit(texto(o))).map(([f]) => f);
-  console.log(mal.length ? '✗ contenido/run-city no coincide con Run Scooter ' + commit + ': ' + mal.join(', ') + '\n  Vuelve a exportar: node juego/herramientas/exportar-run-scooter.mjs' : '✓ contenido/run-city coincide con Run Scooter ' + commit + ' (' + Object.keys(salida).length + ' archivos)');
+  /* lo que se compara son los datos. No cuentan la versión ni el commit de la fuente, ni las líneas de archivo:línea: si Run Scooter
+     avanzó o movió su código sin cambiar los datos, sigue bien. Las líneas se ponen al día al volver a exportar; aquí solo se avisa */
+  const sinFuente = t => t.replace(/Run Scooter [^"(]*\(RunRunZero [^)"]*\)/g, 'Run Scooter (RunRunZero)');
+  const sinLineas = t => sinFuente(t).replace(/(RunRunZero\/src\/[\w.\/-]+):\d+/g, '$1');
+  const actual = f => fs.existsSync(path.join(DEST, f)) ? fs.readFileSync(path.join(DEST, f), 'utf8') : null;
+  const mal = Object.entries(salida).filter(([f, o]) => actual(f) === null || sinLineas(actual(f)) !== sinLineas(texto(o))).map(([f]) => f);
+  const movidas = Object.entries(salida).filter(([f, o]) => !mal.includes(f) && sinFuente(actual(f)) !== sinFuente(texto(o))).map(([f]) => f);
+  console.log(mal.length ? '✗ contenido/run-city no coincide con Run Scooter ' + versionRS + ' (' + commit + '): ' + mal.join(', ') + '\n  Vuelve a exportar: node juego/herramientas/exportar-run-scooter.mjs'
+    : '✓ contenido/run-city coincide con Run Scooter ' + versionRS + ' (' + commit + ', ' + Object.keys(salida).length + ' archivos)'
+      + (movidas.length ? '\n  · las líneas de las fuentes se movieron en ' + movidas.join(', ') + ': se ponen al día con node juego/herramientas/exportar-run-scooter.mjs' : ''));
   process.exit(mal.length ? 1 : 0);
 }
 fs.mkdirSync(DEST, { recursive: true });

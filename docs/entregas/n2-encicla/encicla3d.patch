@@ -1,0 +1,23 @@
+diff --git a/src/3d/encicla3d.js b/src/3d/encicla3d.js
+index 0ad71d1..96e486f 100644
+--- a/src/3d/encicla3d.js
++++ b/src/3d/encicla3d.js
+@@ -16,6 +16,7 @@ import { CamaraE3D } from './camara.js';
+ import { Actores, aValle } from './actores.js';
+ import { instalarCarrera } from './carrera3d.js';
+ import { instalarFisica } from './fisica3d.js';
++import { instalarBici } from './bici3d.js';
+ import { CalleViva } from '../rc/juego/src/calle-viva.js';
+ import { Personas } from '../rc/juego/src/personas.js';
+ 
+@@ -180,6 +181,10 @@ function instalar() {
+   /* (12‑dic, B1) en la ciudad 3D se choca con el valle: sus fachadas y rejas, a la escala real de cada vehículo (fisica3d.js) */
+   instalarFisica({ E3D, M3, ciudad3D });
+ 
++  /* (14‑dic, N2) la bici de mundo abierto: Pedalear a toques, Saltar (el salto de conejo y el caballito), Frenar (el derrape) y las
++     caídas suaves, sobre la física del valle (bici3d.js, con la lógica de Run City: comun/bici/pedaleo.js) */
++  instalarBici({ E3D, M3 });
++
+   /* el valle sigue cargando hacia donde vas aunque el cuadro aún no lo pida (en la portada se queda con Berrío) */
+   setInterval(() => { const R = Game.mode && Game.mode.ride; if (M3.listo && R && R.p && !esperando && !estado.capa) { const [x, zv] = aValle(R.p.x, R.p.y); M3.mundo.actualizar(x, zv, 3); } }, 500);
+ }

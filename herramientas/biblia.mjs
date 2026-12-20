@@ -25,6 +25,8 @@ const version = JSON.parse(leer('VERSION.json'));
 const DOCUMENTOS = [
   ['docs/BIBLIA-RUN-CITY.md', 'La biblia'],
   ['docs/RELEVO-SECCION-RUN-CITY.md', 'El relevo a la sección de Run City'],
+  ['docs/PLAN-VIVO.md', 'El plan vivo: lo que falta, por fases, y el estado de cada pedido'],
+  ['.claude/skills/plan-vivo-y-relevo/SKILL.md', 'La forma de trabajar del autor (skill plan-vivo-y-relevo)'],
   ['CLAUDE.md', 'Lo vigente para las IA'],
   ['docs/PEDIDO-DEL-AUTOR-13DIC.md', 'El pedido del autor del 13‑dic'],
   ['docs/PEDIDO-DEL-AUTOR-12DIC.md', 'El pedido del autor del 12‑dic'],
