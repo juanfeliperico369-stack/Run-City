@@ -15,10 +15,12 @@
 | Qué | Estado |
 |---|---|
 | Comprobar la 0.49.0: la web, los dos APK y Directo, jugados a 412 × 860 sin errores; la CI de `main` en verde | ✅ |
-| Integrar los documentos del 17‑dic (#195 y #196) | 🔄 en el PR de esta fase |
-| Entregar a la sección de EnCicla la bici de N2.2 (`docs/entregas/n2-encicla/`) | 🔄 en el PR de esta fase |
-| Este plan vivo, `CLAUDE.md` más corto y el relevo con la forma de trabajar del 20‑dic | 🔄 en el PR de esta fase |
-| La skill `plan-vivo-y-relevo` con su instalación en cada IA, compartida con los repositorios hermanos | 🔄 en el PR de esta fase y en los de cada repositorio |
+| Integrar los documentos del 17‑dic (#195 y #196) | ✅ con el #197 |
+| Entregar a la sección de EnCicla la bici de N2.2 (`docs/entregas/n2-encicla/`) | ✅ entregada · 🔄 la conecta la sección de EnCicla |
+| Este plan vivo, `CLAUDE.md` más corto y el relevo con la forma de trabajar del 20‑dic | ✅ con el #197 |
+| La CI del juego, a salvo de Run Scooter: su 2.7.0 movió líneas sin cambiar datos y la comprobación del contenido fallaba; ahora compara los datos, avisa de las líneas, y el contenido viene de la 2.7.0 | ✅ con el #197 |
+| La skill `plan-vivo-y-relevo` con su instalación en cada IA | ✅ con el #197 |
+| Compartirla con los repositorios hermanos (motorcity, RunRunZero, BicicletasUno, MetroZero, unonexus, UnoCero, expreso y doczero) | ⏳ espera el permiso del autor |
 
 ## Fase 1 · El mundo del valle
 | Qué | Estado |

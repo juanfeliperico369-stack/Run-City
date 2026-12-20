@@ -67,10 +67,10 @@
   "una moto"
  ],
  "fuente": {
-  "origen": "Run Scooter 2.5.x (RunRunZero 89ed95f)",
+  "origen": "Run Scooter 2.7.0 (RunRunZero 5a48743)",
   "constantes": "RunRunZero/src/game.js:3",
-  "velocidad": "RunRunZero/src/game.js:96",
-  "lomas": "RunRunZero/src/game.js:102",
-  "semaforo": "RunRunZero/src/game.js:110"
+  "velocidad": "RunRunZero/src/game.js:98",
+  "lomas": "RunRunZero/src/game.js:104",
+  "semaforo": "RunRunZero/src/game.js:112"
  }
 }

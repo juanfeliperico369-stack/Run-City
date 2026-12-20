@@ -741,7 +741,7 @@
   ]
  },
  "fuente": {
-  "origen": "Run Scooter 2.5.x (RunRunZero 89ed95f)",
+  "origen": "Run Scooter 2.7.0 (RunRunZero 5a48743)",
   "efectos": "RunRunZero/src/audio.js:27",
   "musica": "RunRunZero/src/audio.js:71"
  }
