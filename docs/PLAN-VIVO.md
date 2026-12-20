@@ -16,8 +16,8 @@ Lo pidió el autor: las dos sesiones trabajan al mismo tiempo, cada una en una f
 
 | Quién | Qué | Estado |
 |---|---|---|
-| **Sección de Run City** (este repositorio; no edita `motor/`) | La Fase 1 (el valle, empezando por las calles), después la Fase 2 (el juego) y la Fase 4 al final | 🔄 |
-| **Sección del motor** (`motorcity/motor-v6`) | M1: Motor City 6 es el motor. M2: versión, `CAMBIOS.md`, entrada estable `motor-v6/src/index.js` y una prueba de contrato que corre Run City antes de unir. Después **la Fase 3 entera** (M4) y luego M3 (el grabado, la moto, el vuelo y las emisoras para Turno Cero). M5 y M6 cuando quepan | 🔄 |
+| **Sesión de Run City** (`ccr-795baf8c`; no edita `motor/`) | **La Fase 2 (el juego)**, y la Fase 4 al final | 🔄 |
+| **Sesión del motor** (`ccr-87b5e681`) | **La Fase 1 (el valle)** aquí en Run City, empezando por las calles (0.50 «Calles con oficio»). En `motorcity/motor-v6`: M1, M2 (versión, `CAMBIOS.md`, entrada estable y prueba de contrato con Run City), la Fase 3 del motor (M4) y M3. M5 y M6 cuando quepan | 🔄 |
 | **Sección de Turno Cero** | Sus cuatro vistas de cámara: archivos nuevos `motor-v6/src/camara/perfiles-*.js`, por PR en motorcity. La sección del motor los revisa contra la cámara única de Run City | ⏳ |
 
 **Entre las secciones:**
@@ -70,7 +70,7 @@ Lo pidió el autor: las dos sesiones trabajan al mismo tiempo, cada una en una f
 | Renumerar la misión de Guatapé (choca con la M‑10 del acto 2) | ⏳ |
 | Repaso de la fase | ⏳ |
 
-## Fase 3 · El rendimiento (la hace la sección del motor)
+## Fase 3 · El rendimiento (la hace la sesión del motor)
 | Qué | Estado |
 |---|---|
 | La red del tráfico vivo por partes (`vivo._red`: hoy rearma todos los carriles al cambiar de sector, con cuadros de 80 a 135 ms); se mide con `node herramientas/medir-tirones-valle.mjs poblado 150` | ⏳ |
