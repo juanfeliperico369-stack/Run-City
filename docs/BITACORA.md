@@ -2,6 +2,29 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 20-dic-2026 · Run City 0.52.0 «Ladera abajo» · la sección de Run City: la Fase 2 sigue (el barranco y Run Scooter 2.8.0)
+
+- **El barranco** (`juego/src/jugador.js`; el autor, 14‑dic: «debería poder tirarme por un barranco»). Hasta la 0.51, una ladera lisa se bajaba caminando, pegado al suelo, por empinada que fuera.
+  - Ahora, si 1,5 m adelante el suelo cae más de 45° a pie (37° en ruedas), se pierde el pie y se baja por el aire, a saltos o en caída libre.
+  - Pierde el pie solo cuando ya va bajando, no en el plano antes del borde.
+  - Al caer rodando sobre la ladera tumba; si el hueco pasa de 8 m, a pie se abre el parapente (como desde un mirador).
+  - No cuentan: la calle más empinada del valle (30 %), un andén ni una vía.
+  - Cifras en `PENDIENTE_BARRANCO`; nuevo gancho `alBarranco`.
+- **El corredor de Run Scooter 2.8.0** (RunRunZero a4dcedc) en el módulo común (`comun/sin-fin/run-scooter.js`, con `herramientas/traer-run-scooter.mjs`, su oro y la equivalencia de las 35 partidas).
+  - Trae al sin fin de Run City, y a la Carrera 3D de EnCicla 3D cuando lo traiga su sección:
+    - el margen de salto al salir de un borde;
+    - el salto anticipado, que espera al piso;
+    - el truco a medias, que frena sin tumbar (el globo «Truco a medias · sin puntos»);
+    - la caída rápida, que no se pega bajo el paraguas.
+  - El corredor común usa el ancho de cada vehículo (`hb`).
+  - `contenido/run-city/` se exportó de la 2.8.0: los datos son los mismos; cambian la cita de su origen y las líneas.
+- **Probado:**
+  - nueva `juego/pruebas/barranco.mjs` (en la CI), con laderas de 27°, 50° y 60°, un barranco, una calle de 30 % en bici, 45° en bici y un andén;
+  - `pruebas/sin-fin.mjs` (16 949 comprobaciones);
+  - `contenido.mjs`, `choque-que-desliza`, `sensacion-y-vuelo`, `bici-jugador`, `dinamica`, `cunas` y los comentarios tragados.
+- **Falta (Fase 2):** medir el barranco y la arrancada con el autor; el rebufo de la bici; A7, B7, B4, B8 y la misión de Guatapé.
+- **Firma:** — la sección de Run City
+
 ## 20-dic-2026 · Run City 0.51.0 «Al pedal» · la sección de Run City: la Fase 2 empieza por la bici (N2)
 
 - **El reparto (el autor, 20‑dic):** cada sesión lleva una fase. La del motor hace la Fase 1 (el valle, su PR #200, la 0.50 «Calles con oficio») y la Fase 3; la de Run City, la Fase 2 (el juego) y después la 4. Así quedó en `docs/PLAN-VIVO.md`.
