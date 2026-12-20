@@ -1,5 +1,5 @@
 {
- "origen": "RunRunZero aec61ec (src/engine.js, src/data.js y src/game.js tal cual, con su bot: simulate)",
+ "origen": "RunRunZero a4dcedc (src/engine.js, src/data.js y src/game.js tal cual, con su bot: simulate)",
  "casos": [
   {
    "o": {
@@ -45,6 +45,7 @@
     "drills": 0,
     "falls": 0,
     "ed": 2,
+    "ped": 0,
     "errs": []
    }
   },
@@ -92,6 +93,7 @@
     "drills": 0,
     "falls": 0,
     "ed": 3,
+    "ped": 0,
     "errs": []
    }
   },
@@ -139,6 +141,7 @@
     "drills": 0,
     "falls": 0,
     "ed": 2,
+    "ped": 0,
     "errs": []
    }
   },
@@ -186,6 +189,7 @@
     "drills": 0,
     "falls": 0,
     "ed": 3,
+    "ped": 0,
     "errs": []
    }
   },
@@ -233,6 +237,7 @@
     "drills": 0,
     "falls": 0,
     "ed": 3,
+    "ped": 0,
     "errs": []
    }
   },
@@ -280,6 +285,7 @@
     "drills": 0,
     "falls": 0,
     "ed": 2,
+    "ped": 0,
     "errs": []
    }
   },
@@ -327,6 +333,7 @@
     "drills": 0,
     "falls": 0,
     "ed": 3,
+    "ped": 0,
     "errs": []
    }
   },
@@ -374,6 +381,7 @@
     "drills": 0,
     "falls": 0,
     "ed": 2,
+    "ped": 0,
     "errs": []
    }
   },
@@ -421,6 +429,7 @@
     "drills": 0,
     "falls": 0,
     "ed": 3,
+    "ped": 0,
     "errs": []
    }
   },
@@ -468,6 +477,7 @@
     "drills": 0,
     "falls": 0,
     "ed": 0,
+    "ped": 0,
     "errs": []
    }
   },
@@ -515,6 +525,7 @@
     "drills": 0,
     "falls": 0,
     "ed": 3,
+    "ped": 0,
     "errs": []
    }
   },
@@ -562,6 +573,7 @@
     "drills": 0,
     "falls": 0,
     "ed": 4,
+    "ped": 0,
     "errs": []
    }
   },
@@ -609,6 +621,7 @@
     "drills": 0,
     "falls": 0,
     "ed": 3,
+    "ped": 0,
     "errs": []
    }
   },
@@ -656,6 +669,7 @@
     "drills": 0,
     "falls": 0,
     "ed": 2,
+    "ped": 0,
     "errs": []
    }
   },
@@ -703,6 +717,7 @@
     "drills": 0,
     "falls": 0,
     "ed": 4,
+    "ped": 0,
     "errs": []
    }
   },
@@ -750,6 +765,7 @@
     "drills": 0,
     "falls": 0,
     "ed": 4,
+    "ped": 0,
     "errs": []
    }
   },
@@ -797,6 +813,7 @@
     "drills": 0,
     "falls": 0,
     "ed": 5,
+    "ped": 0,
     "errs": []
    }
   },
@@ -845,6 +862,7 @@
     "drills": 0,
     "falls": 0,
     "ed": 3,
+    "ped": 0,
     "errs": []
    }
   },
@@ -893,6 +911,7 @@
     "drills": 0,
     "falls": 0,
     "ed": 3,
+    "ped": 0,
     "errs": []
    }
   },
@@ -941,6 +960,7 @@
     "drills": 0,
     "falls": 0,
     "ed": 3,
+    "ped": 0,
     "errs": []
    }
   },
@@ -989,6 +1009,7 @@
     "drills": 0,
     "falls": 0,
     "ed": 3,
+    "ped": 0,
     "errs": []
    }
   },
@@ -1037,6 +1058,7 @@
     "drills": 0,
     "falls": 0,
     "ed": 3,
+    "ped": 0,
     "errs": []
    }
   },
@@ -1085,6 +1107,7 @@
     "drills": 0,
     "falls": 0,
     "ed": 3,
+    "ped": 0,
     "errs": []
    }
   },
@@ -1133,6 +1156,7 @@
     "drills": 1,
     "falls": 0,
     "ed": 2,
+    "ped": 0,
     "errs": []
    }
   },
@@ -1181,6 +1205,7 @@
     "drills": 2,
     "falls": 0,
     "ed": 1,
+    "ped": 0,
     "errs": []
    }
   },
@@ -1229,6 +1254,7 @@
     "drills": 0,
     "falls": 0,
     "ed": 2,
+    "ped": 0,
     "errs": []
    }
   },
@@ -1277,6 +1303,7 @@
     "drills": 0,
     "falls": 0,
     "ed": 4,
+    "ped": 0,
     "errs": []
    }
   },
@@ -1325,6 +1352,7 @@
     "drills": 0,
     "falls": 0,
     "ed": 2,
+    "ped": 0,
     "errs": []
    }
   },
@@ -1373,6 +1401,7 @@
     "drills": 0,
     "falls": 0,
     "ed": 2,
+    "ped": 0,
     "errs": []
    }
   },
@@ -1422,6 +1451,7 @@
     "drills": 0,
     "falls": 0,
     "ed": 3,
+    "ped": 0,
     "errs": []
    }
   },
@@ -1470,6 +1500,7 @@
     "drills": 0,
     "falls": 0,
     "ed": 2,
+    "ped": 0,
     "errs": []
    }
   },
@@ -1519,6 +1550,7 @@
     "drills": 0,
     "falls": 0,
     "ed": 2,
+    "ped": 0,
     "errs": []
    }
   },
@@ -1567,6 +1599,7 @@
     "drills": 0,
     "falls": 0,
     "ed": 2,
+    "ped": 0,
     "errs": []
    }
   },
@@ -1631,6 +1664,7 @@
     "drills": 0,
     "falls": 0,
     "ed": 3,
+    "ped": 0,
     "errs": []
    }
   },
@@ -1685,6 +1719,7 @@
     "drills": 0,
     "falls": 0,
     "ed": 0,
+    "ped": 0,
     "errs": []
    }
   }
