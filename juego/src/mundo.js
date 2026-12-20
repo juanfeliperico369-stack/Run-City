@@ -135,6 +135,38 @@ function conCorte(mat, fantasma, liso = false, descarte = true) {
   return mat;
 }
 
+/* las vías con su superficie (20‑dic, pedido del autor del 14‑dic: «pulir bien las calles en su dibujado y pavimentación»): según
+   la clase de cada vértice (claseHasta), el asfalto lleva su grano y los parches de repavimentación de las calles de Medellín, el
+   andén sus baldosas de 40 cm con la junta, la pintura se gasta y la ciclorruta lleva un grano fino. El color de cada barrio se
+   conserva: el detalle solo lo matiza, y se apaga con la distancia para que no titile */
+function materialVia(tex, fija = 0) {
+  const m = new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  m.onBeforeCompile = sh => {
+    sh.uniforms.uGrano = { value: tex };
+    sh.vertexShader = (fija ? '' : 'attribute float aClase;\n') + 'varying float vClase;\nvarying vec3 vViaM;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n\tvClase = ' + (fija ? fija.toFixed(1) : 'aClase') + '; vViaM = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = 'uniform sampler2D uGrano;\nvarying float vClase;\nvarying vec3 vViaM;\nfloat hashVia(vec2 c){ return fract(sin(dot(c, vec2(127.1, 311.7))) * 43758.5453); }\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+	{ float k = floor(vClase + 0.5); vec2 p = vViaM.xz;
+	  float det = 1.0 - smoothstep(60.0, 200.0, distance(vViaM, cameraPosition));
+	  float g0 = texture2D(uGrano, p / 0.8 + vec2(0.31, 0.17)).g, g1 = texture2D(uGrano, p / 9.0 + vec2(0.71, 0.43)).g;
+	  float f = 1.0;
+	  if (k > 0.5 && k < 1.5) {
+	    vec2 c = floor(p / vec2(6.0, 4.0)); float h = hashVia(c);
+	    float parche = h > 0.86 ? 0.84 : h > 0.78 ? 1.1 : 1.0;
+	    float arido = hashVia(floor(p * 14.0));
+	    f = mix(0.92, 1.08, arido) * mix(0.86, 1.12, g1) * mix(0.94, 1.06, g0) * parche;
+	  } else if (k > 1.5 && k < 2.5) {
+	    vec2 q = p / 0.4, fq = fract(q); float jun = min(min(fq.x, 1.0 - fq.x), min(fq.y, 1.0 - fq.y));
+	    f = mix(0.74, 1.0, smoothstep(0.02, 0.07, jun)) * mix(0.93, 1.06, hashVia(floor(q))) * mix(0.94, 1.05, g1);
+	  } else if (k > 2.5 && k < 3.5) {
+	    f = mix(0.74, 1.0, smoothstep(0.3, 0.62, g1 * 0.7 + hashVia(floor(p * 9.0)) * 0.3));
+	  } else if (k > 3.5) {
+	    f = mix(0.92, 1.07, hashVia(floor(p * 10.0))) * mix(0.93, 1.06, g1);
+	  }
+	  diffuseColor.rgb *= mix(1.0, f, det); }`);
+  };
+  m.customProgramCacheKey = () => 'via-superficie' + fija;
+  return m;
+}
 /* el suelo con detalle (pedido del autor del 29‑nov: «terrenos más creíbles; texturas con mejor detalle de yerbas y flores»):
    la textura de texturas.js se repite en coordenadas del mundo a tres escalas (1,1 y 3,1 m para las hojas de pasto y 27 m
    para las manchas, así no se nota la repetición). Donde el color del suelo es verde lleva pasto y florecitas; donde no, grano
@@ -352,9 +384,13 @@ function poligono(out, pol, y, color) {
 function geometriaDe(out) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(out.pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(out.nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(out.col, 3));
+  if (out.cla && out.cla.length * 3 === out.pos.length) g.setAttribute('aClase', new THREE.Float32BufferAttribute(out.cla, 1));
   g.computeBoundingSphere(); return g;
 }
 const nuevo = () => ({ pos: [], col: [], nor: [] });
+/* la clase de cada vértice de las vías (20‑dic): 1 asfalto, 2 andén, 3 pintura, 4 ciclorruta, 0 lo demás; el material de las vías
+   le da a cada una su textura (materialVia). Marca con la clase anterior lo que se agregó desde la última llamada */
+function claseHasta(out, k) { if (!out.cla) return; const n = out.pos.length / 3; while (out.cla.length < n) out.cla.push(out._k || 0); out._k = k; }
 const SIN_TRAMOS = Object.freeze([]);
 /* las alturas a lo largo de un tramo: lineales entre sus nodos (la pendiente del tramo) */
 
@@ -532,7 +568,9 @@ export class MundoOrbe {
     const fachadaCon = (side, descarte) => conCorte(new THREE.MeshLambertMaterial({ vertexColors: true, side, ...(side === THREE.FrontSide ? { shadowSide: THREE.DoubleSide } : {}), map: fach.mapa, emissiveMap: fach.luz, emissive: new THREE.Color('#ffffff'), emissiveIntensity: 0.0 }), false, true, descarte);
     this.mat = {
       terreno: materialSuelo(texturaSuelo()),
-      via: new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
+      via: materialVia(texturaSuelo()),
+      /* la losa del andén alto, con sus baldosas (la misma superficie de las vías, clase 2) */
+      losa: materialVia(texturaSuelo(), 2),
       agua: materialAgua({ vertexColors: true, transparent: true, opacity: 0.88, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
       edificio: fachadaCon(THREE.DoubleSide, true),
       /* (6‑dic) el volumen de los edificios, de una cara. La pasada medida de rendimiento (docs/informes/2026-12-06-rendimiento-
@@ -1155,7 +1193,7 @@ export class MundoOrbe {
   *_bordesPorPartes(s, g) {
     if (g.userData.bordes) return; g.userData.bordes = true;
     let tPaso = performance.now();
-    const R = this._calzadasDe(s), G = rejillaPisable(R), mm = new Malla(), pinta = this._pinturaCiclo(s);
+    const R = this._calzadasDe(s), G = rejillaPisable(R), mm = new Malla(), mmLosa = new Malla(), pinta = this._pinturaCiclo(s);
     const alt = (x, zs) => { const id = this.idSector(x, zs); if (id && !this.datos.has(id)) return null; return this._alturaEn(id ? this.datos.get(id) : s, x, zs); };
     let barandas = 0, muros = 0, andenes = 0;
     for (const t of s.tramos) {
@@ -1164,7 +1202,7 @@ export class MundoOrbe {
       const n0 = this.nodos.get(t.desde); if (!n0) continue;
       /* (9‑dic, noche) sobre la misma cinta que se dibuja y se pisa: la de los datos o, donde el relieve sube, la que va encima */
       const p30 = alturasTramo(t, n0.altura_m), viva = this._aNivel(t, p30, s), p3t = viva ? viva.q : p30, sube = conAndenAlto(t) ? ANDEN_ALTO : 0;
-      if (sube) andenes += this._anden(mm, t, p3t, R, pinta);
+      if (sube) andenes += this._anden(mm, t, p3t, R, pinta, mmLosa);
       const b = bordesDeVia(viva ? p3t.map(p => [p[0], p[2]]) : t.puntos, p3t, t.ancho_m / 2, alt, (x, zs, y) => enOtraPisable(G, x, zs, y, t));
       /* el muro: concreto, de la cinta de la vía al relieve (un poco enterrado) */
       for (const w of b.muros) for (let i = 1; i < w.puntos.length; i++) {
@@ -1189,6 +1227,7 @@ export class MundoOrbe {
     }
     this.stats.barandas_m = (this.stats.barandas_m || 0) + barandas; this.stats.muros_m = (this.stats.muros_m || 0) + muros; this.stats.andenes_m = (this.stats.andenes_m || 0) + andenes;
     if (mm.v.length) { const m = new THREE.Mesh(mm.geometria(), this.mat.plano); m.name = 'bordes'; m.receiveShadow = true; g.add(m); }
+    if (mmLosa.v.length) { const m = new THREE.Mesh(mmLosa.geometria(), this.mat.losa); m.name = 'losas'; m.receiveShadow = true; g.add(m); }
     if (pinta) this._colgarPintura(g, pinta);
   }
   /* lo que hay que pintar sobre el andén alto del sector s (PinturaCiclo): las cintas de las ciclorrutas a nivel de s y de los
@@ -1237,7 +1276,7 @@ export class MundoOrbe {
      concreto y su cara de afuera, con las rampas de los cruces. Donde la mitad del andén cae en otra calzada (la boca de otra calle, el
      lado de adentro de una curva) se corta, como en la física (_sobreVias). Va en la malla de los bordes, que solo se arma cerca: de
      lejos queda la cinta del andén de siempre. Devuelve los metros de andén armados */
-  _anden(mm, t, p3, R, pinta = null) {
+  _anden(mm, t, p3, R, pinta = null, mmLosa = mm) {
     const c = this._cortesAnden(t), s0 = Math.max(0, c.s0), s1 = Math.min(c.L, c.s1); if (s1 - s0 < 0.5) return 0;
     const rc = t.calzada_m / 2, ro = t.ancho_m / 2, mitad = (rc + ro) / 2, fuera = new Set([t]);
     const m0 = t.puntos[Math.floor(t.puntos.length / 2)], losa = this.zonaEn(m0[0], m0[1]).via[1], bordillo = '#d6d2c8', costado = '#a8a398';
@@ -1268,7 +1307,7 @@ export class MundoOrbe {
         if (sube(i) && (i === 0 || !ok[i - 1])) { const h = adelante(i); caraHacia(mm, en(i, rc, 0.1), en(i, ro, -0.05), en(i, ro, arriba[i]), en(i, rc, arriba[i]), bordillo, [-h[0], 0, -h[2]]); }
         if (i === n - 1 || !ok[i + 1]) { if (sube(i)) caraHacia(mm, en(i, rc, 0.1), en(i, ro, -0.05), en(i, ro, arriba[i]), en(i, rc, arriba[i]), bordillo, adelante(i)); continue; }
         if (!sube(i) && !sube(i + 1)) continue;
-        caraHacia(mm, en(i, rc, arriba[i]), en(i + 1, rc, arriba[i + 1]), en(i + 1, ro, arriba[i + 1]), en(i, ro, arriba[i]), losa, [0, 1, 0]);
+        caraHacia(mmLosa, en(i, rc, arriba[i]), en(i + 1, rc, arriba[i + 1]), en(i + 1, ro, arriba[i + 1]), en(i, ro, arriba[i]), losa, [0, 1, 0]);
         if (pinta) pinta.losa(enMapa(i, rc, arriba[i]), enMapa(i + 1, rc, arriba[i + 1]), enMapa(i + 1, ro, arriba[i + 1]), enMapa(i, ro, arriba[i]));
         caraHacia(mm, en(i, rc, 0.1), en(i + 1, rc, 0.1), en(i + 1, rc, arriba[i + 1]), en(i, rc, arriba[i]), bordillo, haciaEje(i));
         caraHacia(mm, en(i, ro, arriba[i]), en(i + 1, ro, arriba[i + 1]), en(i + 1, ro, -0.05), en(i, ro, -0.05), costado, haciaFuera(i));
@@ -1633,7 +1672,7 @@ export class MundoOrbe {
     if (performance.now() - tPaso > 6) { this._sectorConstruyendo = null; yield; tPaso = performance.now(); this._sectorConstruyendo = id; }
     /* 3. las vías */
     {
-      const out = nuevo(), lineas = nuevo(), decks = [], cebrasCiclo = [];
+      const out = { ...nuevo(), cla: [] }, lineas = nuevo(), decks = [], cebrasCiclo = [];
       const R = this._calzadasDe(s), fueraDe = t => this._fueraDe(t);
       /* (14‑dic, A8) también se detiene entre vía y vía y entre cruce y cruce: un sector denso del valle se armaba aquí de un tirón
          (hasta 180 ms a CPU 4× en El Poblado, un salto al cruzar de sector) */
@@ -1643,7 +1682,7 @@ export class MundoOrbe {
         const p3 = alturasTramo(t, n0.altura_m), m0 = t.puntos[Math.floor(t.puntos.length / 2)], zona = zonaDe(m0[0], m0[1]);
         if (t.red === 'vial' && AEROPUERTO[t.tipo]) {
           for (let i = 1; i < t.puntos.length; i++) { const A = t.puntos[i - 1], Bv = t.puntos[i], rv = t.ancho_m / 2 + 0.5; this._agregar(this.rejVia, { a: A, b: Bv, r: rv, rs: t.ancho_m / 2, ha: p3[i - 1][1] + 0.1, hb: p3[i][1] + 0.1 }, Math.min(A[0], Bv[0]) - rv, Math.min(A[1], Bv[1]) - rv, Math.max(A[0], Bv[0]) + rv, Math.max(A[1], Bv[1]) + rv); }
-          losa(out, p3, t.calzada_m, AEROPUERTO[t.tipo], 0.1);
+          claseHasta(out, 1); losa(out, p3, t.calzada_m, AEROPUERTO[t.tipo], 0.1); claseHasta(out, 0);
           this._marcasAeropuerto(lineas, t, densa(p3, 10), s);
         } else if (t.red === 'vial') {
           /* un puente que en los datos va por debajo del relieve se dibuja y se pisa tendido sobre el suelo (_tendida) */
@@ -1654,6 +1693,7 @@ export class MundoOrbe {
              calzada, que empiezan donde dejan de pisar la calzada vecina (bandasCruce, 12‑dic): en una ladera, la cinta ancha de una
              calle quedaba más alta que el asfalto de la otra y asomaba en cuñas en medio del cruce */
           const b0 = this._cruce(t.desde)?.bandas.get(t), b1 = this._cruce(t.hasta)?.bandas.get(t);
+          claseHasta(out, 2);
           if (!b0 && !b1) cinta(out, pv, t.ancho_m, zona.via[1], 0.07);
           else if (t.ancho_m - t.calzada_m > 0.1) {
             /* en el nodo «desde» la vía sale en su mismo rumbo (su izquierda es la del tramo); en «hasta», al revés */
@@ -1670,8 +1710,8 @@ export class MundoOrbe {
             this._agregar(this.rejVia, e, Math.min(A[0], Bv[0]) - rv, Math.min(A[1], Bv[1]) - rv, Math.max(A[0], Bv[0]) + rv, Math.max(A[1], Bv[1]) + rv);
           }
           if (td && !viva) this._pisable(td, t.ancho_m / 2 + 0.5, t.ancho_m / 2, 0.1);
-          cinta(out, pv, t.calzada_m, asfalto, 0.1);
-          this._marcasVia(out, lineas, t, pv, R, fueraDe(t));
+          claseHasta(out, 1); cinta(out, pv, t.calzada_m, asfalto, 0.1);
+          claseHasta(out, 0); this._marcasVia(out, lineas, t, pv, R, fueraDe(t));
         } else {
           const td = t.nivel >= 1 ? this._tendida(t, p3, s) : this._aNivel(t, p3, s), pv = td ? td.q : p3;
           if (t.nivel >= 1) decks.push({ t, p3 });
@@ -1681,8 +1721,8 @@ export class MundoOrbe {
           const cq = this._trazoCiclo(t, pv, s); cebrasCiclo.push(...cq.cebras);
           /* el borde, 4 cm bajo el verde (antes 1,5 cm): donde una ciclorruta llega a otra en pendiente, la punta de su borde ya no
              asoma sobre el verde de la otra (San Antonio, la de Maturín sobre el Paseo Bolívar) */
-          const cb = rgb(BORDE_CICLO); hilosBorde(cq, DY_BORDE_CICLO, (a, b, c) => triArriba(out, a, b, c, cb));
-          cinta(out, cq.pts, cq.anchos, CICLORRUTA, 0.125, 0, cq.guias, cq.salta); if (!t.nivel) t._pv = pv;
+          claseHasta(out, 0); const cb = rgb(BORDE_CICLO); hilosBorde(cq, DY_BORDE_CICLO, (a, b, c) => triArriba(out, a, b, c, cb));
+          claseHasta(out, 4); cinta(out, cq.pts, cq.anchos, CICLORRUTA, 0.125, 0, cq.guias, cq.salta); claseHasta(out, 0); if (!t.nivel) t._pv = pv;
           for (let i = 1; i < t.puntos.length; i++) { const A = t.puntos[i - 1], Bv = t.puntos[i], rv = t.ancho_m / 2 + 0.6; this._agregar(this.rejVia, { a: A, b: Bv, r: rv, rs: t.ancho_m / 2 + 0.25, ha: t.nivel ? null : p3[i - 1][1] + 0.125, hb: p3[i][1] + 0.125 }, Math.min(A[0], Bv[0]) - rv, Math.min(A[1], Bv[1]) - rv, Math.max(A[0], Bv[0]) + rv, Math.max(A[1], Bv[1]) + rv); }
           if (td) this._pisable(td, t.ancho_m / 2 + 0.6, t.ancho_m / 2 + 0.25, 0.125);
           for (const r of cq.rayas) this._discontinua(lineas, r, LINEA_CICLO, 0.13);
@@ -1702,15 +1742,17 @@ export class MundoOrbe {
         if (cr) {
           const pz = this._piezasCruce(cr, s), zn = zonaDe(...n.posicion), asfalto = mezclar(rgb('#4f555c'), rgb(zn.via[0]), 0.18), anden = rgb(zn.via[1]);
           const abanico = (H, dy, c) => { for (let i = 1; i < H.length - 1; i++) triArriba(out, [H[0][0], H[0][1] + dy, H[0][2]], [H[i][0], H[i][1] + dy, H[i][2]], [H[i + 1][0], H[i + 1][1] + dy, H[i + 1][2]], c); };
-          for (const H of pz.cunas) abanico(H, 0.1, asfalto);
-          for (const H of pz.esquinas) abanico(H, 0.07, anden);
+          claseHasta(out, 1); for (const H of pz.cunas) abanico(H, 0.1, asfalto);
+          claseHasta(out, 2); for (const H of pz.esquinas) abanico(H, 0.07, anden); claseHasta(out, 0);
         }
         if (n.cruce === 'cebra' || n.cruce === 'semaforo') this._cebras(lineas, n, cr, s, cebrasHechas);
         if (n.cruce === 'semaforo') this.semaforos.push({ n, sector: id });
       }
       /* las vías y sus líneas (cebras, carriles) van en una sola malla: el mismo material y una llamada de dibujo menos por
          sector; las líneas quedan después en el búfer, así se dibujan encima como antes */
+      claseHasta(out, 3);
       for (const k of Object.keys(out)) if (Array.isArray(lineas[k])) for (let i = 0; i < lineas[k].length; i++) out[k].push(lineas[k][i]);
+      claseHasta(out, 0);
       if (out.pos.length) { const m = new THREE.Mesh(geometriaDe(out), this.mat.via); m.name = 'vias'; m.receiveShadow = true; g.add(m); }
       this._puentes(g, decks, s, R);
     }

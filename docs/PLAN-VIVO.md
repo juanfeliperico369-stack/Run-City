@@ -29,7 +29,7 @@
 | Todo el transporte: Metro, cables, bus de carril exclusivo, alimentadores y Las Bicis (14‑dic, 2) | ✅ 0.48 · falta la línea L y El Progreso (línea P), que caen fuera del valle craqueado: una tanda nueva y `node herramientas/cables-valle.mjs` |
 | El Metrocable con paradas, cambio de sentido y transbordos (14‑dic, 3) | ✅ 0.48 |
 | El monte con vegetación fuera de los sectores | ✅ 0.49 |
-| **Las calles:** su dibujo y su pavimento, el terreno adaptado y aplanado, todo según las fotos de los barrios (14‑dic, 4) | ⏳ lo siguiente |
+| **Las calles:** su dibujo y su pavimento, el terreno adaptado y aplanado, todo según las fotos de los barrios (14‑dic, 4) | 🔄 0.50: el asfalto con su grano y sus parches, las baldosas del andén, la pintura gastada · falta la cuneta, las tapas y los sumideros, y comparar zona por zona con fotos |
 | **Lo que falta del mundo:** iglesias, bibliotecas, parques y canchas; comercio, recreación y centros comerciales; edificios y casas; mejorar el diseño de todo (14‑dic, 5) | ⏳ |
 | **La verificación del craqueo** por zonas, con miles de fotos (calles, lugares, alturas, anchos, edificios y casas), y después reconstruir (14‑dic, 6) | ⏳ |
 | A5 · los lugares fieles, con una ficha de fotos por lugar | ⏳ |

@@ -2,6 +2,19 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 20-dic-2026 · 0.50.0 «Calles con oficio» · la superficie de las calles (fase 1, primera parte)
+
+- **Lo pidió el autor (14‑dic, punto 4):** «pulir bien las calles en su dibujado y pavimentación».
+- **Hecho:** cada vértice de las vías lleva su clase (`claseHasta` en `juego/src/mundo.js`: 1 asfalto, 2 andén, 3 pintura, 4 ciclorruta). El material de las vías (`materialVia`) le da a cada clase su superficie:
+  - el asfalto, su grano y los parches de repavimentación;
+  - el andén, baldosas de 40 cm con su junta. La losa del andén alto va en su propia malla (`losas`) con el mismo material;
+  - la pintura, gastada;
+  - la ciclorruta, un grano fino.
+  El color de cada barrio se conserva y el detalle se apaga con la distancia. No hay piezas nuevas ni llamadas de más: una sola malla más por sector, la de las losas.
+- **Probado:** jugado a 412 × 860 en el Parque Berrío y en Laureles, de cerca y de lejos. Las pruebas rápidas del juego y `comentarios-tragados` en verde.
+- **Falta (fase 1, sigue):** la cuneta junto al bordillo, las tapas y los sumideros, y comparar zona por zona con fotos (Centro, Laureles, El Poblado). Después, lo que falta del mundo y la verificación del craqueo.
+- **Firma:** — la sección de Run City
+
 ## 20-dic-2026 · sin versión nueva (0.49.0 sigue publicada) · la sección de Run City: estabilizar el proyecto
 
 - **Lo pidió el autor (20‑dic):** estabilizar el proyecto para los siguientes pasos, con su forma de trabajar: tres propósitos (profesional y completo; diseño original, inspirado y nunca copiado; divertido, atractivo, intuitivo y profundo), sin malgastar, las pruebas largas solo cuando él las pida, un plan cambiante por fases, el relevo al día y las skills compartidas con los otros repositorios.
