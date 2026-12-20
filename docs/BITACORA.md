@@ -2,6 +2,36 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 20-dic-2026 · 0.52.0 «Calles de verdad» · las calles rehechas donde no conectaban con la realidad (fase 1)
+
+- **Lo pidió el autor (20‑dic):** «volver a crear las calles… para evitar errores como edificios invisibles o lugares que no conectan o simplemente no son sólidos», con «un diseño más original, moderno y fiel a la realidad». Y: «hazlo todo, no tengo tiempo para pilotos o demos». Se hizo en todo el valle a la vez, con números.
+- **Lo que estaba mal y se midió:**
+  - las dos calzadas de una misma avenida venían montadas una en la otra: el craqueo le ponía a cada calzada de un solo sentido el ancho de toda la calle. En Laureles, la Calle 39D llevaba 16 m por calzada con los ejes a 9 m. El andén de cada calzada caía en medio del asfalto de la otra y quedaban franjas de baldosa sueltas. En el valle eran **4 789 calzadas**;
+  - **35 de los 120 km de ciclorrutas** iban por encima de los carriles de los carros;
+  - el separador de las avenidas era una cinta verde pintada en el asfalto, que en las laderas se hundía y asomaba;
+  - el asfalto gris medio y el andén crema se confundían, y los parches cuadrados de la 0.50 se veían como manchas.
+- **Hecho:**
+  - `comun/calles-reales.js` corre al leer cada sector (`decodificar`), así que el dibujo, el piso, el GPS, el mapa y el tráfico leen lo mismo:
+    - `gemelasSinSolape` angosta las calzadas montadas a lo que cabe, deja 1 m de separador y ajusta los carriles;
+    - `cicloAlBorde` lleva la ciclorruta junto al bordillo, del lado por donde iba y a la altura de la calle. Sus nodos se corren con ella, así la red sigue entera;
+  - en `juego/src/mundo.js`:
+    - donde va la otra calzada a menos de 14 m, el andén alto (`_anden`) es el **separador verde con su bordillo** hasta la mitad;
+    - el separador central de las avenidas ya no es pintura: es elevado (`murete`), con bordillo, y se recorta bajo cualquier otra calzada a nivel;
+    - la paleta de la calle: el asfalto carbón (`ASFALTO`) y el andén de concreto claro (`CONCRETO`), cada uno con el matiz de su barrio;
+    - el asfalto, sin celdas: grano fino y manchas grandes y suaves;
+  - el relieve se volvió a cortar bajo el trazo nuevo con `herramientas/aplanar-valle.mjs`.
+- **Probado:**
+  - capturas a 412 × 860 en Laureles y el Centro: las dos calzadas con su separador, sin baldosas sueltas, y el asfalto se lee contra el andén;
+  - `ciclorrutas-continuas.mjs` y `calles-planas.mjs`;
+  - `todo.mjs --sin-navegador`;
+  - `comentarios-tragados.mjs`.
+- **Falta:**
+  - comparar zona por zona contra fotos;
+  - los pasos peatonales sueltos de los datos;
+  - que el separador ancho entre dos calzadas también se pise, a la altura del bordillo.
+
+— la sección de Run City
+
 ## 20-dic-2026 · 0.50.0 «Calles con oficio» · la superficie de las calles (fase 1, primera parte)
 
 - **Lo pidió el autor (14‑dic, punto 4):** «pulir bien las calles en su dibujado y pavimentación».

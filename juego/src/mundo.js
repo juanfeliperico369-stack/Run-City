@@ -11,7 +11,7 @@
 import { tipologia } from './procedural.js';
 import { THREE } from './motor.js';
 import { Malla, materialPlano, unir, transformada, rgb } from '../../comun/modelos/malla.js';
-import { distSeg, alturasTramo, enS, largo, desplazada, rejillaCalzadas, enOtraCalzada, hayOtraCalzada, sobreOtraVia, corridas, salidaDe, tablero, ladoGemela, tendida, recortesCruce, bandasCruce, piezasCruce } from './calzadas.js';   // las calzadas, sus cortes y el tablero de los puentes (3‑dic)
+import { distSeg, alturasTramo, enS, largo, desplazada, rejillaCalzadas, enOtraCalzada, calzadaParalela, hayOtraCalzada, sobreOtraVia, corridas, salidaDe, tablero, ladoGemela, tendida, recortesCruce, bandasCruce, piezasCruce } from './calzadas.js';   // las calzadas, sus cortes y el tablero de los puentes (3‑dic)
 import { CIUDAD } from '../../comun/modelos/ciudad.js';
 import { HITOS } from '../../comun/modelos/hitos.js';
 import { texturaFachada, texturaSuelo } from './texturas.js';
@@ -150,10 +150,10 @@ function materialVia(tex, fija = 0) {
 	  float g0 = texture2D(uGrano, p / 0.8 + vec2(0.31, 0.17)).g, g1 = texture2D(uGrano, p / 9.0 + vec2(0.71, 0.43)).g;
 	  float f = 1.0;
 	  if (k > 0.5 && k < 1.5) {
-	    vec2 c = floor(p / vec2(6.0, 4.0)); float h = hashVia(c);
-	    float parche = h > 0.86 ? 0.84 : h > 0.78 ? 1.1 : 1.0;
+	    /* el grano del agregado, fino; las manchas, suaves y grandes (aceite, sello de grietas), sin celdas que se noten */
+	    float g2 = texture2D(uGrano, p / 31.0 + vec2(0.17, 0.83)).g;
 	    float arido = hashVia(floor(p * 14.0));
-	    f = mix(0.92, 1.08, arido) * mix(0.86, 1.12, g1) * mix(0.94, 1.06, g0) * parche;
+	    f = mix(0.95, 1.05, arido) * mix(0.9, 1.08, g1) * mix(0.96, 1.04, g0) * mix(0.9, 1.06, smoothstep(0.3, 0.7, g2));
 	  } else if (k > 1.5 && k < 2.5) {
 	    vec2 q = p / 0.4, fq = fract(q); float jun = min(min(fq.x, 1.0 - fq.x), min(fq.y, 1.0 - fq.y));
 	    f = mix(0.74, 1.0, smoothstep(0.02, 0.07, jun)) * mix(0.93, 1.06, hashVia(floor(q))) * mix(0.94, 1.05, g1);
@@ -219,6 +219,11 @@ const PIEZA_ABIERTA = new Set(['parque_luces']);
    a una vía sin andén alto (una peatonal, un puente) baja en el mismo nodo; si no, sigue de un tramo al siguiente. Lo tienen las
    calles de carros a nivel con andén de 0,4 m o más por lado */
 const ANDEN_ALTO = 0.15, ANDEN_RAMPA = 1.2;
+/* (20‑dic, el autor: «un diseño más original, moderno y fiel a la realidad») la paleta de la calle, la misma en todo el valle con un
+   matiz de su barrio: el asfalto carbón de una vía recién pavimentada de Medellín y el andén de concreto claro, que se lee contra él
+   (antes el asfalto era gris medio con un 18 % del color del barrio y el andén, el color crema del barrio: se confundían) */
+const ASFALTO = '#363b41', CONCRETO = '#cfcbc1', SEPARADOR = '#6d8f50', SEPARADOR_MAX = 14;
+const asfaltoDe = z => mezclar(rgb(ASFALTO), rgb(z.via[0]), 0.1), andenDe = z => mezclar(rgb(CONCRETO), rgb(z.via[1]), 0.4);
 /* (12‑dic) el verde de las ciclorrutas: el de EnCicla */
 export const CICLORRUTA = '#2e9d55';
 const conAndenAlto = t => t.red === 'vial' && !t.nivel && t.tipo !== 'peatonal' && !AEROPUERTO[t.tipo] && Number.isFinite(t.calzada_m) && t.ancho_m - t.calzada_m >= 0.8;
@@ -246,6 +251,18 @@ function cinta(out, pts, ancho, color, dy, desplaz = 0, guias = null, saltar = n
   const c = rgb(color), n = pts.length; if (n < 2) return;
   const { L, R } = bordesCinta(pts, ancho, dy, desplaz, guias);
   for (let i = 1; i < n; i++) { if (saltar && saltar(i)) continue; triArriba(out, L[i - 1], R[i - 1], R[i], c); triArriba(out, L[i - 1], R[i], L[i], c); }
+}
+/* (20‑dic) un murete sobre una polilínea: la cara de arriba (cTop) a dy + alto y sus dos costados (cLado) hasta dy, cada uno con su
+   normal hacia afuera. El separador de las avenidas (antes una cinta verde pintada en el asfalto) */
+function murete(out, pts, ancho, alto, dy, cTop, cLado, desplaz = 0) {
+  if (pts.length < 2) return;
+  cinta(out, pts, ancho, cTop, dy + alto, desplaz);
+  const { L, R } = bordesCinta(pts, ancho, dy + alto, desplaz), c = rgb(cLado);
+  const cara = (A, B, abajo) => { const a0 = [A[0], A[1] - alto, A[2]], b0 = [B[0], B[1] - alto, B[2]], dx = B[0] - A[0], dz = B[2] - A[2], l = Math.hypot(dx, dz) || 1;
+    /* la normal en la escena (z = −zs), hacia el lado de «abajo» (±1 a la izquierda del avance) */
+    const nx = -dz / l * abajo, nz = -dx / l * abajo;
+    for (const q of abajo > 0 ? [A, a0, b0, A, b0, B] : [A, b0, a0, A, B, b0]) { out.pos.push(q[0], q[1], -q[2]); out.col.push(c[0], c[1], c[2]); out.nor.push(nx, 0, nz); } };
+  for (let i = 1; i < pts.length; i++) { cara(L[i - 1], L[i], 1); cara(R[i - 1], R[i], -1); }
 }
 /* los dos bordes de una cinta, [x, y, zs] por cada punto, con el inglete de cada vuelta (los mismos con que la dibuja cinta). El
    ancho es uno solo o uno por punto (14‑dic: la ciclorruta que cambia de ancho en un nodo, _trazoCiclo) */
@@ -1292,7 +1309,7 @@ export class MundoOrbe {
   _anden(mm, t, p3, R, pinta = null, mmLosa = mm) {
     const c = this._cortesAnden(t), s0 = Math.max(0, c.s0), s1 = Math.min(c.L, c.s1); if (s1 - s0 < 0.5) return 0;
     const rc = t.calzada_m / 2, ro = t.ancho_m / 2, mitad = (rc + ro) / 2, fuera = new Set([t]);
-    const m0 = t.puntos[Math.floor(t.puntos.length / 2)], losa = this.zonaEn(m0[0], m0[1]).via[1], bordillo = '#d6d2c8', costado = '#a8a398';
+    const m0 = t.puntos[Math.floor(t.puntos.length / 2)], losa = andenDe(this.zonaEn(m0[0], m0[1])), bordillo = '#d6d2c8', costado = '#a8a398';
     /* las muestras a lo largo del tramo: sus vértices, las puntas de las rampas y, cerca de otra calzada, una cada 1,2 m o menos */
     const marcas = new Set([s0, s1, Math.min(s1, c.s0 + ANDEN_RAMPA), Math.max(s0, c.s1 - ANDEN_RAMPA)]);
     let acc = 0; for (let i = 1; i < t.puntos.length; i++) { acc += Math.hypot(t.puntos[i][0] - t.puntos[i - 1][0], t.puntos[i][1] - t.puntos[i - 1][1]); if (acc > s0 && acc < s1) marcas.add(acc); }
@@ -1309,7 +1326,14 @@ export class MundoOrbe {
     const arriba = ss.map(s => 0.1 + ANDEN_ALTO * rampaAnden(s, c)), sube = i => arriba[i] > 0.105;
     let metros = 0;
     for (const sx of [-1, 1]) {
-      const ok = P.map((p, i) => !enOtraCalzada(R, p[0] + nor[i][0] * sx * mitad, p[2] + nor[i][1] * sx * mitad, p[1] + 0.1, fuera));
+      /* (20‑dic) el separador: si de este lado, a menos de SEPARADOR_MAX m, va la otra calzada de una avenida (paralela), el andén se
+         vuelve el separador verde con su bordillo hasta la mitad del espacio entre las dos; la otra calzada pone la otra mitad. Antes,
+         el andén de cada una caía sobre el asfalto de la otra y quedaban pedazos sueltos de baldosa en medio de la avenida */
+      const sep = P.map((p, i) => { const ux = nor[i][1], uz = -nor[i][0];
+        for (let d = rc + 0.5; d <= rc + SEPARADOR_MAX; d += 0.5) if (calzadaParalela(R, p[0] + nor[i][0] * sx * d, p[2] + nor[i][1] * sx * d, p[1] + 0.1, fuera, ux, uz)) return Math.max(rc + 0.2, (rc + d - 0.25) / 2);
+        return 0; });
+      const ok = P.map((p, i) => sep[i] > 0 || !enOtraCalzada(R, p[0] + nor[i][0] * sx * mitad, p[2] + nor[i][1] * sx * mitad, p[1] + 0.1, fuera));
+      const fin = i => sep[i] || ro;
       /* a la escena (z = −zs), a «o» metros del eje hacia este lado y «dy» sobre el eje */
       const en = (i, o, dy) => [P[i][0] + nor[i][0] * sx * o, P[i][1] + dy, -(P[i][2] + nor[i][1] * sx * o)];
       const enMapa = (i, o, dy) => [P[i][0] + nor[i][0] * sx * o, P[i][1] + dy, P[i][2] + nor[i][1] * sx * o];
@@ -1317,13 +1341,17 @@ export class MundoOrbe {
       for (let i = 0; i < n; i++) {
         if (!ok[i]) continue;
         /* las tapas donde el andén alto empieza o acaba de golpe (la boca de otra calle); en la rampa no hacen falta */
-        if (sube(i) && (i === 0 || !ok[i - 1])) { const h = adelante(i); caraHacia(mm, en(i, rc, 0.1), en(i, ro, -0.05), en(i, ro, arriba[i]), en(i, rc, arriba[i]), bordillo, [-h[0], 0, -h[2]]); }
-        if (i === n - 1 || !ok[i + 1]) { if (sube(i)) caraHacia(mm, en(i, rc, 0.1), en(i, ro, -0.05), en(i, ro, arriba[i]), en(i, rc, arriba[i]), bordillo, adelante(i)); continue; }
+        if (sube(i) && (i === 0 || !ok[i - 1])) { const h = adelante(i); caraHacia(mm, en(i, rc, 0.1), en(i, fin(i), -0.05), en(i, fin(i), arriba[i]), en(i, rc, arriba[i]), bordillo, [-h[0], 0, -h[2]]); }
+        if (i === n - 1 || !ok[i + 1]) { if (sube(i)) caraHacia(mm, en(i, rc, 0.1), en(i, fin(i), -0.05), en(i, fin(i), arriba[i]), en(i, rc, arriba[i]), bordillo, adelante(i)); continue; }
         if (!sube(i) && !sube(i + 1)) continue;
-        caraHacia(mmLosa, en(i, rc, arriba[i]), en(i + 1, rc, arriba[i + 1]), en(i + 1, ro, arriba[i + 1]), en(i, ro, arriba[i]), losa, [0, 1, 0]);
-        if (pinta) pinta.losa(enMapa(i, rc, arriba[i]), enMapa(i + 1, rc, arriba[i + 1]), enMapa(i + 1, ro, arriba[i + 1]), enMapa(i, ro, arriba[i]));
+        const esSep = sep[i] > 0 || sep[i + 1] > 0;
+        if (esSep) caraHacia(mm, en(i, rc, arriba[i]), en(i + 1, rc, arriba[i + 1]), en(i + 1, fin(i + 1), arriba[i + 1]), en(i, fin(i), arriba[i]), SEPARADOR, [0, 1, 0]);
+        else {
+          caraHacia(mmLosa, en(i, rc, arriba[i]), en(i + 1, rc, arriba[i + 1]), en(i + 1, ro, arriba[i + 1]), en(i, ro, arriba[i]), losa, [0, 1, 0]);
+          if (pinta) pinta.losa(enMapa(i, rc, arriba[i]), enMapa(i + 1, rc, arriba[i + 1]), enMapa(i + 1, ro, arriba[i + 1]), enMapa(i, ro, arriba[i]));
+        }
         caraHacia(mm, en(i, rc, 0.1), en(i + 1, rc, 0.1), en(i + 1, rc, arriba[i + 1]), en(i, rc, arriba[i]), bordillo, haciaEje(i));
-        caraHacia(mm, en(i, ro, arriba[i]), en(i + 1, ro, arriba[i + 1]), en(i + 1, ro, -0.05), en(i, ro, -0.05), costado, haciaFuera(i));
+        if (!esSep) caraHacia(mm, en(i, ro, arriba[i]), en(i + 1, ro, arriba[i + 1]), en(i + 1, ro, -0.05), en(i, ro, -0.05), costado, haciaFuera(i));
         metros += Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][2] - P[i][2]);
       }
     }
@@ -1700,18 +1728,18 @@ export class MundoOrbe {
         } else if (t.red === 'vial') {
           /* un puente que en los datos va por debajo del relieve se dibuja y se pisa tendido sobre el suelo (_tendida) */
           /* (9‑dic, noche) a nivel, la cinta va sobre el relieve (_aNivel); un puente hundido, tendido (_tendida) */
-          const asfalto = mezclar(rgb('#4f555c'), rgb(zona.via[0]), 0.18), td = t.nivel >= 1 ? this._tendida(t, p3, s) : this._aNivel(t, p3, s), pv = td ? td.q : p3;
+          const asfalto = asfaltoDe(zona), anden = andenDe(zona), td = t.nivel >= 1 ? this._tendida(t, p3, s) : this._aNivel(t, p3, s), pv = td ? td.q : p3;
           if (t.nivel >= 1) decks.push({ t, p3 });
           /* el andén: una cinta de todo el ancho debajo del asfalto; junto a un cruce (_cruce), dos franjas, una a cada lado de la
              calzada, que empiezan donde dejan de pisar la calzada vecina (bandasCruce, 12‑dic): en una ladera, la cinta ancha de una
              calle quedaba más alta que el asfalto de la otra y asomaba en cuñas en medio del cruce */
           const b0 = this._cruce(t.desde)?.bandas.get(t), b1 = this._cruce(t.hasta)?.bandas.get(t);
           claseHasta(out, 2);
-          if (!b0 && !b1) cinta(out, pv, t.ancho_m, zona.via[1], 0.07);
+          if (!b0 && !b1) cinta(out, pv, t.ancho_m, anden, 0.07);
           else if (t.ancho_m - t.calzada_m > 0.1) {
             /* en el nodo «desde» la vía sale en su mismo rumbo (su izquierda es la del tramo); en «hasta», al revés */
             const Lb = largo(pv), fr = (t.ancho_m - t.calzada_m) / 2, o = (t.ancho_m + t.calzada_m) / 4;
-            const franja = (a, b, lado) => { if (b - a > 0.05) cinta(out, recorte(pv, a, b), fr, zona.via[1], 0.07, lado * o); };
+            const franja = (a, b, lado) => { if (b - a > 0.05) cinta(out, recorte(pv, a, b), fr, anden, 0.07, lado * o); };
             franja(b0 ? b0.izq : 0, Lb - (b1 ? b1.der : 0), 1); franja(b0 ? b0.der : 0, Lb - (b1 ? b1.izq : 0), -1);
           }
           /* (8‑dic) con el andén alto: el medio ancho de la calzada (rc) y dónde va cada segmento a lo largo del tramo (sa, sb).
@@ -1753,7 +1781,7 @@ export class MundoOrbe {
         if (performance.now() - tPaso > 6) { this._sectorConstruyendo = null; yield; tPaso = performance.now(); this._sectorConstruyendo = id; }
         const cr = this._cruce(n.id);
         if (cr) {
-          const pz = this._piezasCruce(cr, s), zn = zonaDe(...n.posicion), asfalto = mezclar(rgb('#4f555c'), rgb(zn.via[0]), 0.18), anden = rgb(zn.via[1]);
+          const pz = this._piezasCruce(cr, s), zn = zonaDe(...n.posicion), asfalto = asfaltoDe(zn), anden = andenDe(zn);
           const abanico = (H, dy, c) => { for (let i = 1; i < H.length - 1; i++) triArriba(out, [H[0][0], H[0][1] + dy, H[0][2]], [H[i][0], H[i][1] + dy, H[i][2]], [H[i + 1][0], H[i + 1][1] + dy, H[i + 1][2]], c); };
           claseHasta(out, 1); for (const H of pz.cunas) abanico(H, 0.1, asfalto);
           claseHasta(out, 2); for (const H of pz.esquinas) abanico(H, 0.07, anden); claseHasta(out, 0);
@@ -2753,7 +2781,7 @@ export class MundoOrbe {
       /* el separador: entero entre tramos de la misma avenida, y recortado antes de la cebra en los cruces y donde la avenida acaba */
       const L = largo(p3), corte = id => { const vs = this._tramosDeNodo(id).filter(u => u.red === 'vial'); if (vs.length >= 3) { const d = this._cruce(id)?.de.get(t); return d !== undefined && d !== null ? d + 4.4 : Math.max(...vs.map(u => u.calzada_m)) / 2 + 4.6; } const otra = vs.find(u => u !== t); return otra && otra.tipo === 'avenida' ? 0 : otra ? 6 : 3; };
       const sep = recorte(p3, corte(t.desde), L - corte(t.hasta));
-      if (sep.length > 1) for (const r of corridas(R, sep, 0, fuera)) cinta(out, r, 1.4, '#6f9e5a', 0.105);
+      if (sep.length > 1) for (const r of corridas(R, sep, 0, fuera, 1.2, 4)) murete(out, r, 1.4, 0.15, 0.1, SEPARADOR, '#d6d2c8');   // (20‑dic) elevado, con su bordillo
       for (const s2 of [-1, 1]) discontinua(p3, s2 * c / 4, '#f4f1e6', 0.12);
     } else if (tipo !== 'glorieta' && tipo !== 'peatonal') discontinua(p3, 0, tipo === 'carretera' ? '#ffd23a' : '#f4f1e6', 0.118, 0.14);
   }
