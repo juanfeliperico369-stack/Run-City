@@ -6,6 +6,8 @@
 > - **El Claude central** (el que escribió esto) vuelve a su proyecto principal: **el motor, Motor City**, y después **Turno Cero**, que deja de ser una demo y se vuelve un juego de carreras de verdad (`motorcity/docs/turno-cero/`).
 >
 > Este documento es todo lo que necesita la sección nueva: el prompt para pegar, los repositorios, las instrucciones y el contexto. **Manda sobre los relevos anteriores**; los pedidos del autor siguen mandando sobre todo.
+>
+> **Al día el 20‑dic‑2026** (la sección de Run City): el prompt trae la forma de trabajar que pidió el autor ese día, y lo que falta pasó a `docs/PLAN-VIVO.md`.
 
 ---
 
@@ -21,23 +23,27 @@
 >
 > **Lee, en este orden, antes de tocar nada:**
 > 1. `CLAUDE.md`;
-> 2. `docs/RELEVO-SECCION-RUN-CITY.md` (este relevo: el estado, las reglas, lo que falta y los límites con las otras secciones);
-> 3. los pedidos del autor: `docs/PEDIDO-DEL-AUTOR-12DIC.md`, `docs/PEDIDO-DEL-AUTOR-13DIC.md` y la lista del 14‑dic en la noche (`docs/RELEVO-15DIC.md`, § 0000.2);
-> 4. `docs/BIBLIA-RUN-CITY.md`, que es todo el juego en un documento;
-> 5. `docs/PREGUNTAS-PENDIENTES.md`, lo que el autor no ha contestado y lo que se decidió mientras tanto.
+> 2. `docs/RELEVO-SECCION-RUN-CITY.md` (este relevo: el estado, las reglas y los límites con las otras secciones);
+> 3. `docs/PLAN-VIVO.md`: lo que falta, por fases, y cada pedido del autor con su estado;
+> 4. la skill `plan-vivo-y-relevo` (`.claude/skills/` y `.agents/skills/`): la forma de trabajar que pidió el autor el 20‑dic;
+> 5. los pedidos del autor: `docs/PEDIDO-DEL-AUTOR-12DIC.md`, `docs/PEDIDO-DEL-AUTOR-13DIC.md` y la lista del 14‑dic en la noche (`docs/RELEVO-15DIC.md`, § 0000.2);
+> 6. `docs/BIBLIA-RUN-CITY.md`, que es todo el juego en un documento;
+> 7. `docs/PREGUNTAS-PENDIENTES.md`, lo que el autor no ha contestado y lo que se decidió mientras tanto.
+>
+> **La forma de trabajar (el autor, 20‑dic):** tres propósitos en cada versión: profesional y completa, nunca de demo; diseño original, donde lo ajeno inspira y nunca se copia; y un juego divertido, atractivo, intuitivo y profundo. El código se trabaja a fondo y se verifica por su sintaxis y la conexión de sus archivos; las pruebas largas, solo cuando el autor las pida después de decir qué está bien y qué está mal. Sin malgastar el plan, la sesión, la memoria ni el contexto: preciso y quirúrgico, casi nada de chat de avance ni de capturas, y avísale cuando algo pida más nivel de esfuerzo o de modelo. Lo de las otras secciones no se audita: se integra y se sigue. La auditoría completa llega solo cuando todo esté a punto de quedar completo, y publicar es un paso aparte.
 >
 > **Reglas que no se negocian:**
 > - nadie sube directo a `main`, nunca se fuerza un push y nunca se reescribe la historia: es la prueba de autoría del autor;
 > - las pruebas son honestas: sin teletransportes, esperan por estado y no por tiempo, con pausa, sonido y controles reales, nada recortado y ningún botón de menos de 44 px;
-> - nada se reporta como hecho sin jugarlo en el navegador a 412 × 860 (y en la APK cuando aplique), con capturas que miras de verdad, comparado contra lo que pidió el autor;
+> - lo publicado tiene que abrir y jugarse: antes de dar algo por hecho, una pasada corta en el navegador a 412 × 860 (y en la APK cuando aplique), comparada contra lo que pidió el autor; las capturas, solo si hacen falta, y mirándolas bien;
 > - ninguna marca ajena ni nombre de IA en lo que ve el jugador: «Las Bicis» por EnCicla y «El Transporte Público» por el Metro;
 > - de los juegos que nombra el autor como referencia solo se toman mecánicas, nunca nombres, arte, música ni niveles;
 > - español de Colombia y para todo público; no se recogen datos personales; nunca subas llaves ni contraseñas (`SECURITY.md`);
 > - no rompas el guardado (`runcity.v1` y `runcity-directo.v1`).
 >
-> **Tu trabajo, en orden:** la lista del § 5 de este relevo. Lo primero es comprobar que la 0.49.0 quedó publicada (web, APK y Run City Directo) y que la CI de `main` está en verde.
+> **Tu trabajo, en orden:** el plan vivo (`docs/PLAN-VIVO.md`), fase por fase. Lo primero es comprobar que la última versión quedó publicada (web, APK y Run City Directo) y que la CI de `main` está en verde; si algo está en rojo, eso va antes que todo.
 >
-> **Cada entrega:** una versión con su número en `VERSION.json` y en `build.gradle`, su web y su APK (salen solas del push a `main`), la entrada en `docs/BITACORA.md`, un aviso en `coord/buzon/` y un informe al autor de 5 a 10 líneas con los links. Si se te va a acabar el contexto, deja antes tu propio relevo en `docs/`, con el prompt para quien siga.
+> **Cada entrega:** una versión con su número en `VERSION.json` y en `build.gradle` (el versionCode sube), su web y su APK (salen solas del push a `main`), los estados del plan vivo, la entrada en `docs/BITACORA.md`, un aviso en `coord/buzon/` y un informe al autor de 5 a 10 líneas con los links. Lo que cambie en las skills se copia a los repositorios hermanos (la instalación está en `.claude/skills/plan-vivo-y-relevo/INSTALAR.md`). Si se te va a acabar el contexto, pon antes al día este relevo y el plan vivo.
 
 ---
 
@@ -100,44 +106,15 @@ Están completas en `CLAUDE.md` (las 8 que no se negocian). Además:
 - **Una sola cámara** (el pedido del autor del 25‑nov, en `motorcity/docs/PEDIDO-DEL-AUTOR-2026-11-25.md`): se acerca hasta casi tercera persona, y nada queda pintado en el suelo.
 - **El acabado híbrido** (tinta, color de tarde y viñeta) siempre encendido. La skill `run-city-estilo-e-interfaz` dice cómo tocar la portada, los ajustes y el HUD sin romper nada.
 - **Lo provisional se hace para poder deshacerlo:** los ajustes nuevos vienen apagados, y lo que no está en el plan se anota en `docs/PREGUNTAS-PENDIENTES.md` con lo que se decidió mientras tanto. La pregunta no detiene el trabajo.
-- **Las skills del proyecto** están en `.claude/skills/` y `.agents/skills/`: `run-city-arcade`, `run-city-contemplacion`, `run-city-estilo-e-interfaz` y `run-city-simulacion`. Las del motor (`motor-city-*`) también aplican.
+- **Las skills del proyecto** están en `.claude/skills/` y `.agents/skills/`: `plan-vivo-y-relevo` (la forma de trabajar del autor, 20‑dic; con `INSTALAR.md`, la instalación en cada IA), `run-city-arcade`, `run-city-contemplacion`, `run-city-estilo-e-interfaz` y `run-city-simulacion`. Las del motor (`motor-city-*`) también aplican. Los plugins de Claude Code van en `.claude/settings.json`.
 
 ---
 
-## 5. Lo que falta, en orden
+## 5. Lo que falta
 
-**Primero, comprobar** que las PR de la 0.48.0 y la 0.49.0 quedaron unidas, que la CI de `main` está en verde y que la web, la APK y Run City Directo quedaron publicadas. Si algo quedó en rojo, eso va antes que todo. Desde la 0.48 la biblia ya no va en la página del juego: cada corrida de «Publicar» la deja como artefacto (`biblia-run-city`).
+**Desde el 20‑dic vive en `docs/PLAN-VIVO.md`,** por fases (0 estabilizar, 1 el mundo del valle, 2 el juego, 3 el rendimiento y 4 pulir y publicar) y con el estado de cada cosa y de cada pedido del autor. Ahí quedaron, con su detalle, la lista del autor del 14‑dic en la noche y la tabla que venía (A5 a A9, N2, B4, B7, B8 y F7). La lista tal como estaba el 15‑dic sigue en la historia de este archivo (`git log -p`).
 
-**Después, la lista del autor del 14‑dic en la noche** (`docs/RELEVO-15DIC.md`, § 0000.2), en su orden. Los tres primeros puntos se hicieron en la 0.48.0 (16‑dic):
-1. ~~**Las ciclovías**~~ (hecho en la 0.48): se cruzan por la cebra, del ancho de la ciclorruta, y no se montan sobre las calzadas ni unas sobre otras, en el valle y en Orbe (`mundo.js`: `_quitarCiclo`, `_cebraCiclo`). Lo que queda es mirarlas con el autor.
-2. ~~**Todo el transporte del valle**~~ (hecho en la 0.48, menos dos estaciones): el Metro (las 37 estaciones de A, B y T) y los cables H, J, K, M y P ya estaban; ahora también el bus de carril exclusivo (las líneas 1, 2 y O) y quince alimentadores con sus paradas (`herramientas/transporte-valle.mjs` → `mundo/valle/ciudad/buses.json`, desde la red de El Metro), que se toman como el Metro, con sus paraderos, sus buses en el tráfico vivo y sus líneas en el mapa. Las estaciones de Las Bicis (las 133 del original, con sus bicis) ya estaban. **Falta:** la línea L (Santo Domingo – Arví) y la estación El Progreso de la línea P, porque caen fuera del valle craqueado: primero hay que craquear esas zonas (una tanda nueva) y después correr `node herramientas/cables-valle.mjs`. Y más alimentadores cuando la red de El Metro los traiga (`node herramientas/transporte-valle.mjs --traer`).
-3. ~~**El Metrocable**~~ (hecho en la 0.48): en cada estación el viaje se detiene y se elige seguir, devolverse, transbordar (también caminando, como del cable M en Miraflores al tranvía en Loyola) o bajarse; cada llegada es un Crédito. Lo mismo en el Metro, el tranvía y el bus (`paseo-cable.js`, `paseo-riel.js` y `principal.js`: `viajarEn`, `opcionesEn`).
-4. **Las calles:** pulir su dibujo y su pavimento; el terreno adaptado y aplanado; todo basado en las fotografías de los barrios y los lugares del área.
-5. **Lo que falta del mundo:** iglesias, bibliotecas, parques y canchas; zonas de comercio y de recreación y centros comerciales; edificios y casas. **Mejorar el diseño de absolutamente todo.**
-6. **La verificación del craqueo**, por zonas y con miles de fotos: calles, lugares, alturas, anchos, edificios y casas. Después, reconstruir.
-7. **Lo que sigue del § 00:**
-   - ~~el monte con vegetación~~ (hecho en la 0.49): alrededor del jugador, fuera de los sectores, crecen árboles, arbustos, piedras y pasto sobre el relieve de las teselas (`juego/src/monte.js`; la prueba es `juego/pruebas/monte.mjs`). Lo que queda es tirarse por un barranco con más física de caída: hoy se baja sin pared, se salta y se cae con la gravedad, a pie se abre el ala a los 8 m y el aterrizaje duro tumba, pero una ladera lisa se baja caminando. Hay que medirlo con el autor;
-   - medir el manejo nuevo con el autor;
-   - la firma de la APK de EnCicla es de la sección de EnCicla (ya está avisada).
-
-**Luego, la tabla que venía** (`docs/RELEVO-15DIC.md`, § 3), sin lo que ya se hizo:
-| Orden | Qué | Tamaño |
-|---|---|---|
-| 8 | **A7:** quitar los modos `?edicion=` de Run City que ya tienen su original en las ediciones 3D. Se quedan, sin marcas, el Maquinista y los Miradores como modos de El Transporte Público (`docs/RELEVO-15DIC.md`, § 5) | Medio |
-| 9 | **A8:** medir los 30 fps en un celular de gama media de verdad; los puentes y las escalas cuando conteste el autor (D‑15 y D‑16); el canto oscuro de los puentes | Corto |
-| 10 | **La red del tráfico vivo por partes** (`vivo._red`): hoy rearma todos los carriles cuando cambian los sectores (cuadros de 80 a 135 ms). Se mide con `node herramientas/medir-tirones-valle.mjs poblado 150` | Corto |
-| 11 | **N2:** la bici de mundo abierto: conectar `comun/bici/pedaleo.js` al juego (montarse, pedalear, saltos y trucos, rutas libres) | Medio |
-| 12 | **B7:** los controles y la interfaz | Medio |
-| 13 | **A5:** los lugares fieles, con una ficha de fotos por lugar | Largo |
-| 14 | **A6:** Orbe rediseñada, con forma de isla | Largo |
-| 15 | **A9:** el arte procedural del mundo | Largo |
-| 16 | **B4:** todo Run Scooter en el valle | Largo |
-| 17 | **B8:** el calendario y los coleccionables | Medio |
-| 18 | **F7:** Google Play (`docs/F7-PULIR-Y-PUBLICAR.md` y `docs/MERCADO-FUTURO-Y-LANZAMIENTO.md`) | Medio |
-
-**Lo nuevo del pedido del 13‑dic** (`docs/PEDIDO-DEL-AUTOR-13DIC.md`) va entre esas filas, como ahí se reparte: la bici de mundo abierto, el manejo y las carreras, y el mapa minimalista. Las cámaras de EnCicla 3D y El Metro 3D (N3) ya son de sus secciones.
-
-**Revisar y aprobar va al final**, como pidió el autor el 7‑dic.
+**Revisar y aprobar va al final**, como pidió el autor el 7‑dic; la auditoría completa, cuando todo esté a punto de quedar completo (20‑dic).
 
 ---
 
@@ -161,6 +138,7 @@ Están completas en `CLAUDE.md` (las 8 que no se negocian). Además:
 |---|---|
 | Todo el juego en un documento | `docs/BIBLIA-RUN-CITY.md`; y todo junto, con el código, en un MD y un HTML: `node herramientas/biblia.mjs` (sale en `build/biblia/`) |
 | El plan de fondo | `docs/PLAN-RUN-CITY.md` |
+| Lo que falta y el estado de cada pedido | `docs/PLAN-VIVO.md` |
 | Los pedidos del autor | `docs/PEDIDO-DEL-AUTOR-*.md` (7, 12 y 13‑dic) y `motorcity/docs/PEDIDO-DEL-AUTOR-2026-11-25.md` |
 | La historia de cada versión | `docs/BITACORA.md` y `VERSION.json` |
 | Lo que el autor no ha contestado | `docs/PREGUNTAS-PENDIENTES.md` |

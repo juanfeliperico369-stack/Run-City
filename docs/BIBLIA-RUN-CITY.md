@@ -341,8 +341,7 @@ El detalle, versión por versión, está en `VERSION.json` y en `docs/BITACORA.m
 
 ## 14. Lo que falta
 
-La lista en orden, con quién y cómo, está en `docs/RELEVO-SECCION-RUN-CITY.md` § 5. Lo grande:
-- comprobar que la 0.49.0 quedó publicada;
+Desde el 20‑dic, lo que falta vive en `docs/PLAN-VIVO.md`, por fases y con el estado de cada pedido del autor. Lo grande:
 - las calles, lo que falta del mundo y la verificación del craqueo (los puntos 4 a 6 de la lista del autor);
 - tirarse por un barranco con más física de caída (el monte ya tiene vegetación desde la 0.49);
 - el rendimiento en el teléfono de referencia;
@@ -365,6 +364,8 @@ La lista en orden, con quién y cómo, está en `docs/RELEVO-SECCION-RUN-CITY.md
 |---|---|
 | Lo vigente, en orden | `CLAUDE.md` |
 | Tomar el mando de Run City | `docs/RELEVO-SECCION-RUN-CITY.md` |
+| Lo que falta y el estado de cada pedido | `docs/PLAN-VIVO.md` |
+| La forma de trabajar del autor (20‑dic) y cómo instalar las skills en cada IA | `.claude/skills/plan-vivo-y-relevo/` (`SKILL.md` e `INSTALAR.md`) |
 | El plan de fondo | `docs/PLAN-RUN-CITY.md` |
 | Los pedidos del autor | `docs/PEDIDO-DEL-AUTOR-*.md` |
 | El estado | `docs/ESTADO-DEL-PROYECTO.md` y `docs/BITACORA.md` |

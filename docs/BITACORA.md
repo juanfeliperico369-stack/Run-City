@@ -2,6 +2,17 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 20-dic-2026 · sin versión nueva (0.49.0 sigue publicada) · la sección de Run City: estabilizar el proyecto
+
+- **Lo pidió el autor (20‑dic):** estabilizar el proyecto para los siguientes pasos, con su forma de trabajar: tres propósitos (profesional y completo; diseño original, inspirado y nunca copiado; divertido, atractivo, intuitivo y profundo), sin malgastar, las pruebas largas solo cuando él las pida, un plan cambiante por fases, el relevo al día y las skills compartidas con los otros repositorios.
+- **Comprobado:** la 0.49.0 publicada (la web, `RunCity.apk` y `RunCityDirecto.apk` de `v0.49.0-b185032`, con sus sha256) y la CI de `main` en verde. Se jugaron la web y Directo a 412 × 860: arrancan, se mueven y no dan errores.
+- **`docs/PLAN-VIVO.md`:** lo que falta, por fases (0 estabilizar, 1 el valle, 2 el juego, 3 el rendimiento, 4 pulir y publicar), y cada pedido del autor resumido con su estado. El § 5 del relevo apunta ahí.
+- **La skill `plan-vivo-y-relevo`** (`.claude/skills/` y `.agents/skills/`, iguales): la forma de trabajar del 20‑dic, para cualquier IA y repositorio. Su `INSTALAR.md` dice dónde va en Claude Code, Codex, Cursor, Gemini CLI y Antigravity, con los comandos de las externas fijadas a su commit y los plugins de Claude Code. Run City ganó su `.claude/settings.json` con los tres plugins (Hallmark, Modern Web Guidance y HyperFrames), igual que los repositorios hermanos.
+- **`CLAUDE.md`** más corto: cinco documentos vigentes en orden, los pedidos que siguen mandando y la historia aparte. **El relevo** (§ 1) trae la forma de trabajar.
+- **Integrados** los cortes del 17‑dic (#195 y #196) y **entregada** a la sección de EnCicla la bici de N2.2 (`docs/entregas/n2-encicla/`, con su parche y su prueba).
+- **Probado:** `node --check` de lo entregado, las dos copias de las skills iguales y `node ../motorcity/motor.mjs skills --verificar` en verde. Solo cambian documentos y skills: el juego no cambia.
+- **Falta:** la fase 1, empezando por las calles (`docs/PLAN-VIVO.md`).
+
 ## 16-dic-2026 · Run City 0.49.0 «El monte» · el Claude central: el punto 7 de la lista (el monte con vegetación)
 
 - **El monte** (`juego/src/monte.js`): desde la 0.47 el monte fuera de los sectores se camina, pero se veía liso.
