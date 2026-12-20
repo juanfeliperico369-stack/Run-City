@@ -2714,6 +2714,25 @@ export class MundoOrbe {
     const linea = (q, desplaz, ancho, color, dy) => { for (const r of corridas(R, q, desplaz, fuera)) cinta(lineas, r, ancho, color, dy, desplaz); };
     const discontinua = (q, desplaz, color, dy, ancho = 0.12) => { for (const r of corridas(R, q, desplaz, fuera)) this._discontinua(lineas, r, color, dy, 3, 4, ancho, desplaz); };
     for (const sx of [-1, 1]) linea(p3, sx * borde, 0.14, gemela === sx ? '#ffd23a' : '#f4f1e6', 0.115);
+    /* (20‑dic, «pulir las calles») junto al bordillo del andén alto, la cuneta de concreto con un sumidero cada 30 m, y en la
+       calzada una tapa de alcantarilla cada 45 m; nunca dentro de un cruce (corridas) */
+    if (conAndenAlto(t)) {
+      const o = c / 2 - 0.16;
+      for (const sx of [-1, 1]) for (const r of corridas(R, p3, sx * o, fuera)) {
+        cinta(out, r, 0.32, '#8e8b83', 0.108, sx * o);
+        const L = largo(r);
+        for (let d = sx > 0 ? 6 : 21; d < L - 4; d += 30) { const q = recorte(r, d, d + 0.9); if (q.length > 1) cinta(out, q, 0.34, '#34373a', 0.112, sx * (c / 2 - 0.19)); }
+      }
+      const tapa = rgb('#4b4e51');
+      for (const r of corridas(R, p3, 0, fuera)) {
+        const L = largo(r);
+        for (let d = 14; d < L - 10; d += 45) {
+          const P = enS(r, d), Q = enS(r, d + 0.5), dx = Q[0] - P[0], dz = Q[2] - P[2], l = Math.hypot(dx, dz) || 1, lado = c / 4 * ((Math.round(d / 45) % 2) ? 1 : -1);
+          const cx = P[0] - dz / l * lado, cz = P[2] + dx / l * lado, y = P[1] + 0.112, ctr = [cx, y, cz];
+          for (let k = 0; k < 10; k++) { const a0 = k / 10 * Math.PI * 2, a1 = (k + 1) / 10 * Math.PI * 2; triArriba(out, ctr, [cx + Math.cos(a0) * 0.34, y, cz + Math.sin(a0) * 0.34], [cx + Math.cos(a1) * 0.34, y, cz + Math.sin(a1) * 0.34], tapa); }
+        }
+      }
+    }
     if (gemela) {
       const n = Math.max(1, Math.min(5, Math.round(c / 3.4)));
       for (let k = 1; k < n; k++) discontinua(p3, -c / 2 + k * c / n, '#f4f1e6', 0.12);

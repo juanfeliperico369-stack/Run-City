@@ -9,10 +9,11 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - el asfalto, su grano y los parches de repavimentación;
   - el andén, baldosas de 40 cm con su junta. La losa del andén alto va en su propia malla (`losas`) con el mismo material;
   - la pintura, gastada;
-  - la ciclorruta, un grano fino.
+  - la ciclorruta, un grano fino;
+  - junto al bordillo del andén alto, la cuneta de concreto con un sumidero cada 30 m, y en la calzada una tapa de alcantarilla cada 45 m, nunca dentro de un cruce.
   El color de cada barrio se conserva y el detalle se apaga con la distancia. No hay piezas nuevas ni llamadas de más: una sola malla más por sector, la de las losas.
 - **Probado:** jugado a 412 × 860 en el Parque Berrío y en Laureles, de cerca y de lejos. Las pruebas rápidas del juego y `comentarios-tragados` en verde.
-- **Falta (fase 1, sigue):** la cuneta junto al bordillo, las tapas y los sumideros, y comparar zona por zona con fotos (Centro, Laureles, El Poblado). Después, lo que falta del mundo y la verificación del craqueo.
+- **Falta (fase 1, sigue):** comparar zona por zona con fotos (Centro, Laureles, El Poblado). Después, lo que falta del mundo y la verificación del craqueo.
 - **Firma:** — la sección de Run City
 
 ## 20-dic-2026 · sin versión nueva (0.49.0 sigue publicada) · la sección de Run City: estabilizar el proyecto
