@@ -2,6 +2,23 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 20-dic-2026 · Run City 0.51.0 «Al pedal» · la sección de Run City: la Fase 2 empieza por la bici (N2)
+
+- **El reparto (el autor, 20‑dic):** cada sesión lleva una fase. La del motor hace la Fase 1 (el valle, su PR #200, la 0.50 «Calles con oficio») y la Fase 3; la de Run City, la Fase 2 (el juego) y después la 4. Así quedó en `docs/PLAN-VIVO.md`.
+- **La bici de pedal, con el módulo común** (`comun/bici/pedaleo.js`, el mismo de EnCicla 3D), unido a la dinámica de las ruedas por `juego/src/bici-jugador.js`, lógica pura:
+  - la palanca pedalea sostenido, a la de siempre (35 km/h);
+  - **↻** (el botón de correr, que en la bici cambia de cara; Mayús o el botón del mando) es el toque: tocado seguido arranca hasta unos 49 km/h sin práctica y 55 con toda, mientras dura el aliento (unos 6 s). De lo que la física suma sobre el paseo se toma el 60 %, porque la bici de Run City ya va más rápido que la de verdad (R10);
+  - con la palanca suelta sigue derecho mientras tiene impulso;
+  - **⤒** tocado es el salto de conejo (25 cm); sostenido salta más (hasta 47 cm sin práctica); sostenido rodando levanta la rueda (el caballito), que se mantiene a toques y se va para atrás si se pasa del tope;
+  - frenar con la palanca de lado, rápido, derrapa y dobla más cerrado;
+  - el choque de frente, rápido, o caer de muy alto tumba suave: se va de lado y vuelve a montar en 1,5 s (con «Menos movimiento», sin caídas). De refilón no tumba;
+  - la habilidad sube con cada salto limpio, cada segundo de caballito y cada derrape, y se guarda (`runcity.v1`, campo nuevo `bici`, con los récords del salto y del caballito). El HUD avisa el salto limpio de 35 cm o más, el caballito de 2 s o más y el récord;
+  - `RUN_CITY.estado().bici` da la cadencia, el aliento, lo que rinde, la habilidad y los récords.
+- **Archivos:** `juego/src/bici-jugador.js` (nuevo), `jugador.js`, `provisional/entrada.js` (el toque de pedal), `principal.js`, `guardado.js`.
+- **Probado:** `juego/pruebas/bici-jugador.mjs` (nueva, en la CI): el paseo, la arrancada y su tope, el aliento, seguir derecho, los dos saltos, el caballito, la caída del choque y el roce que no tumba, y la habilidad. En verde `dinamica.mjs`, `bici-pedaleo.mjs` y `guardado-orbe-ii.mjs`. Una vuelta corta en el navegador (Orbe II, 412 × 860): el botón cambia a ↻, los toques suben de 7,0 a 10,2 m/s, salta y guarda la habilidad, sin errores.
+- **Falta (Fase 2):** el rebufo detrás de los ciclistas de la calle; medir la arrancada con el autor; el corredor de Run Scooter 2.7.0; la física de caída por los barrancos; A7, B7, B4, B8 y la misión de Guatapé.
+- **Firma:** — la sección de Run City
+
 ## 20-dic-2026 · sin versión nueva (0.49.0 sigue publicada) · la sección de Run City: estabilizar el proyecto
 
 - **Lo pidió el autor (20‑dic):** estabilizar el proyecto para los siguientes pasos, con su forma de trabajar: tres propósitos (profesional y completo; diseño original, inspirado y nunca copiado; divertido, atractivo, intuitivo y profundo), sin malgastar, las pruebas largas solo cuando él las pida, un plan cambiante por fases, el relevo al día y las skills compartidas con los otros repositorios.

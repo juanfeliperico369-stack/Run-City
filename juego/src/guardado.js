@@ -9,6 +9,8 @@ export const BASE = Object.freeze({
   perdidas: [], pistas: [], entregas: 0, distancia_m: 0,
   prologoVisto: false, prologo: { mision: 0, paso: 0, contador: 0, terminado: false },
   racha: { record: 0, partidas: 0, tutorial: false },
+  /* N2 (20‑dic): la bici de pedal: la habilidad (0..1), los récords del salto limpio (m) y del caballito (s), y si ya vio la guía */
+  bici: { hab: 0, salto: 0, caballito: 0, guia: false },
   /* 13‑dic (N4): las carreras de carros de Orbe (modos/carreras.js). Por modo: las corridas, las ganadas, el mejor puesto y la mejor
      vuelta (s). «ayudas»: el control de tracción y el adelantar solo (se pueden quitar) */
   carreras: { ayudas: true, calle: { corridas: 0, ganadas: 0, mejorPuesto: 0, mejorVuelta: 0 }, pista: { corridas: 0, ganadas: 0, mejorPuesto: 0, mejorVuelta: 0 }, ovalo: { corridas: 0, ganadas: 0, mejorPuesto: 0, mejorVuelta: 0 } },
