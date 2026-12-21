@@ -24,7 +24,7 @@ touch "$aqui/www/.run-city-generado"
 cd "$aqui"
 ./node_modules/.bin/cap sync android
 cd android
-./gradlew --no-daemon assembleRelease
+./gradlew --no-daemon assembleRelease bundleRelease
 apk="$aqui/android/app/build/outputs/apk/release/app-release-unsigned.apk"
 test -f "$apk"
 tmp="$(mktemp -d)"
@@ -37,4 +37,16 @@ out="$aqui/.generated/release"
 mkdir -p "$out"
 cp "$tmp/firmado.apk" "$out/run-city-release.apk"
 (cd "$out" && sha256sum run-city-release.apk > run-city-release.apk.sha256)
+# Google Play pide el .aab firmado con la clave de subida (Play App Signing firma después los APK que instala la gente).
+# El .aab se firma con jarsigner, no con apksigner, y no debe traer librerías nativas (las páginas de 16 KB).
+aab="$aqui/android/app/build/outputs/bundle/release/app-release.aab"
+test -s "$aab"
+if unzip -Z1 "$aab" | grep -E '(^|/)lib/[^/]+/[^/]+\.so$'; then echo 'El .aab trae librerías nativas: hay que comprobar las páginas de 16 KB' >&2; exit 1; fi
+cp "$aab" "$tmp/run-city-release.aab"
+jarsigner -keystore "$RUN_CITY_KEYSTORE" -storepass:env RUN_CITY_STORE_PASSWORD -keypass:env RUN_CITY_KEY_PASSWORD -sigalg SHA256withRSA -digestalg SHA-256 "$tmp/run-city-release.aab" "$RUN_CITY_KEY_ALIAS"
+# sin -strict: la clave de subida es autofirmada (así la pide Google) y -strict la toma por error
+jarsigner -verify "$tmp/run-city-release.aab" | grep -q '^jar verified' || { echo 'El .aab no quedó firmado' >&2; exit 1; }
+cp "$tmp/run-city-release.aab" "$out/run-city-release.aab"
+(cd "$out" && sha256sum run-city-release.aab > run-city-release.aab.sha256)
 echo "APK firmada y verificada: $out/run-city-release.apk"
+echo ".aab para Google Play firmado y verificado: $out/run-city-release.aab"

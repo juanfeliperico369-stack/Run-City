@@ -1,7 +1,7 @@
 {
   "version": 1,
   "juego": "Run City",
-  "descripcion": "Catálogo estructurado de las 10 misiones cortas (3 a 5 minutos) del prólogo en Orbe, la bajada por Las Palmas, la llegada al Valle de Aburrá y la exploración acuática en Guatapé.",
+  "descripcion": "Catálogo estructurado de las 10 misiones cortas (3 a 5 minutos) del prólogo en Orbe, la bajada por Las Palmas, la llegada al Valle de Aburrá y la exploración acuática en Guatapé (M-15: era M-10 y chocaba con la M-10 del acto 2 del valle).",
   "misiones": [
     {
       "id": "M-01",
@@ -331,7 +331,7 @@
       }
     },
     {
-      "id": "M-10",
+      "id": "M-15",
       "capitulo": 3,
       "region": "guatape",
       "nombre": "Páginas sobre el Agua",

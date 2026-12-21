@@ -134,6 +134,9 @@ export class Hud {
     this.dialogoActivo = true; el.hidden = false; document.body.classList.add('hablando'); $('dialogo-quien').textContent = l.personaje;
     this.paginas = this._paginar(l.texto); this.nPaginas = this.paginas.length;
     this._mostrarPagina();
+    /* si el diálogo se abre encima de un aviso que ya estaba, el aviso vuelve a la cola y sale cuando el diálogo termine */
+    const av = $('aviso');
+    if (this._avisoChoca()) { this.cola.unshift(av.textContent); av.hidden = true; this.avisoHasta = 0; }
   }
   _mostrarPagina() {
     const t = this.paginas.shift(), i = this.nPaginas - this.paginas.length;
@@ -167,9 +170,25 @@ export class Hud {
   }
   cuadro(ahora = performance.now()) {
     const el = $('aviso');
-    if (ahora > this.avisoHasta) { const t = this.cola.shift(); if (t) { el.textContent = t; el.hidden = false; this.avisoHasta = ahora + 2200; } else el.hidden = true; }
+    if (ahora > this.avisoHasta) {
+      const t = this.cola.shift();
+      if (t) {
+        el.textContent = t; el.hidden = false; this.avisoHasta = ahora + 2200;
+        /* 0.58: en un celular bajito (360 × 640) un aviso largo crecía hasta meterse debajo del diálogo y quedaba cortado. Su
+           sitio ya es el más alto libre (debajo del radar y del botón del mapa), así que no sube: espera a que el diálogo
+           termine. Se mide una vez por aviso, no en cada cuadro */
+        if (this._avisoChoca()) { el.hidden = true; this.cola.unshift(t); this.avisoHasta = ahora + 400; }
+      } else el.hidden = true;
+    }
     /* con una página del diálogo cortada por un panel (A‑9), el diálogo espera a que se cierre */
     if (this.dialogoActivo && ahora > this.dialogoHasta && !(this._cortada && !$('panel').hidden)) this._siguienteDialogo();
+  }
+  /* el aviso visible se cruza con el diálogo visible */
+  _avisoChoca() {
+    const a = $('aviso'), d = $('dialogo');
+    if (!a || !d || a.hidden || d.hidden || !this.dialogoActivo) return false;
+    const r = a.getBoundingClientRect(), q = d.getBoundingClientRect();
+    return r.height > 0 && q.height > 0 && r.bottom + 4 > q.top && r.top < q.bottom && r.right > q.left && r.left < q.right;
   }
   /* ---- paneles ---- */
   /* tipo: la forma del panel (13‑dic: 'mapa' es el mapa grande a pantalla completa, como el de EnCicla); vacío, la tarjeta de siempre */
@@ -354,7 +373,8 @@ export class Hud {
     })() : '';
     const bloqueAgenda = cronica?.agenda?.items?.length ? (() => {
       const A = cronica.agenda;
-      const evTxt = A.eventoActivo ? `Ahora en Orbe: <b>${esc(A.eventoActivo.nombre)}</b> · ${esc(A.eventoActivo.barrios.join(', '))}.` : 'Encuentra a los 8 mentores en sus barrios de Orbe.';
+      const lugar = A.lugar || 'Orbe';
+      const evTxt = A.eventoActivo ? `Ahora en ${esc(lugar)}: <b>${esc(A.eventoActivo.nombre)}</b> · ${esc(A.eventoActivo.barrios.join(', '))}.` : `Encuentra a los 8 mentores en sus barrios ${lugar.startsWith('el ') ? 'del ' + esc(lugar.slice(3)) : 'de ' + esc(lugar)}.`;
       const tarjetas = A.items.map(it => {
         const badge = it.hecha ? '✓ Cumplida' : it.enHorario ? '● En horario' : it.horarioTexto;
         const habTxt = it.habilidad ? ` · 🎓 ${it.habilidad}` : '';

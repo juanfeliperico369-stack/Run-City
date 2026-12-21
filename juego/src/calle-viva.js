@@ -96,6 +96,7 @@ export class CalleViva {
     this._o = new THREE.Object3D(); this._c = new THREE.Color();
     if (!this.activo) return;
     const k = calidad === 'alta' ? 1.4 : calidad === 'baja' ? 0.6 : 1;
+    this.fiesta = 1;   /* B8: el calendario del valle (la ciclovía multiplica a los deportistas, hasta el tope de la calidad) */
     this.max = { puestos: Math.round(40 * k), gente: Math.round(70 * k), deportistas: Math.round(20 * k), perros: Math.round(14 * k) };
     this.matPlano = materialPlano({ emision: 0.25 }); this.matGente = conMiembros(materialPlano({ emision: 0.15 }), this.uT);
     const sombra = calidad !== 'baja';
@@ -267,7 +268,7 @@ export class CalleViva {
   }
   /* sale alguien a la ciclorruta, a 36–150 m del jugador, si faltan para lo que pide la hora (uno cada 55 m de ciclorruta cercana) */
   _nacer(j, hora, lluvia) {
-    const objetivo = Math.min(this.max.deportistas, Math.round(this.largoCerca / 55 * densidadDeportistas(hora) * (lluvia > 0.5 ? 0.35 : 1)));
+    const objetivo = Math.min(this.max.deportistas, Math.round(this.largoCerca / 55 * densidadDeportistas(hora) * this.fiesta * (lluvia > 0.5 ? 0.35 : 1)));
     if (this.deportistas.length >= objetivo || !this.tramosCerca.length) return;
     for (let intento = 0; intento < 6; intento++) {
       let k = this.azar() * this.largoCerca, t = this.tramosCerca[this.tramosCerca.length - 1];
@@ -308,6 +309,7 @@ export class CalleViva {
       }
       const q = enTramo(a.tramo, a.s), fdx = q.dx * a.dir, fdz = q.dz * a.dir;
       a.x = q.x + fdz * a.off; a.z = q.z - fdx * a.off; a.ry = giroGente(fdx, fdz);
+      a.fx = fdx; a.fz = fdz;   /* su dirección, para el rebufo de la bici (bici-jugador.js) */
       a.y = m.superficie(a.x, a.z, (a.y ?? m.alturaCalle(a.x, a.z)) + 0.8, true, false).h;
       if (a.perro) {   /* el perro va al lado de afuera, medio paso atrás */
         const pd = a.perro, x = a.x + fdz * 0.55 - fdx * 0.7, z = a.z - fdx * 0.55 - fdz * 0.7;
@@ -441,6 +443,8 @@ export class CalleViva {
 
   /* para las pruebas y la consola: lo que hay alrededor */
   puestosCerca(x, z, r = 60) { return this.puestos.filter(p => Math.hypot(p.x - x, p.z - z) < r).map(p => ({ id: p.id, tipo: p.tipo, ancla: p.ancla, x: Math.round(p.x * 10) / 10, z: Math.round(p.z * 10) / 10, perro: p.perro ? p.perro.estado : null, ambulante: !!p.ambulante })); }
+  /* los ciclistas a menos de r metros de (x, z), con su dirección y su rapidez: el rebufo de la bici del jugador */
+  ciclistasCerca(x, z, r = 12) { const out = []; for (const a of this.deportistas) if (a.tipo === 'ciclista' && a.fx !== undefined && Math.abs(a.x - x) < r && Math.abs(a.z - z) < r) out.push({ x: a.x, z: a.z, fx: a.fx, fz: a.fz, v: a.v }); return out; }
   estado() { return { activo: this.activo, ...this.cuenta, sectores: this.colocados.size, colocados: [...this.colocados.values()].reduce((s, l) => s + l.length, 0), persigue: this.persigue ? this.persigue.estado : null, ultimo: this.ultimo ? this.ultimo.tipo : null }; }
   cerrar() {
     if (!this.activo) return;

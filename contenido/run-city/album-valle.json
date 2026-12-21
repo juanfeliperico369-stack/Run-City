@@ -1,0 +1,253 @@
+{
+ "version": 1,
+ "juego": "Run City",
+ "descripcion": "B8 (§ 3.7.4 del relevo del sábado 12-dic): el álbum del valle. Lugares reales de Medellín para recoger, cada uno con un dato corto: así se aprende de la ciudad. Posiciones en metros del valle (x al oriente, z al norte): las de los lugares con nombre del craqueo, o pasadas desde lat/lon con el marco del índice (las de la Comuna 13).",
+ "tipos": {
+  "escultura": "Esculturas",
+  "mural": "Arte de la calle",
+  "mirador": "Miradores",
+  "historico": "Sitios con historia"
+ },
+ "items": [
+  {
+   "id": "plaza-botero",
+   "nombre": "Plaza Botero",
+   "tipo": "escultura",
+   "posicion": [
+    14585.2,
+    26187.1
+   ],
+   "dato": "Fernando Botero le regaló a su ciudad 23 esculturas de bronce; la plaza que las reúne abrió en 2002, frente al Museo de Antioquia."
+  },
+  {
+   "id": "la-gorda",
+   "nombre": "La Gorda",
+   "tipo": "escultura",
+   "posicion": [
+    14575.0,
+    25915.4
+   ],
+   "dato": "El «Torso de mujer» de Botero está en el Parque Berrío desde 1987. La gente le dice La Gorda y es punto de encuentro del Centro."
+  },
+  {
+   "id": "pajaros-san-antonio",
+   "nombre": "Los dos pájaros",
+   "tipo": "escultura",
+   "posicion": [
+    14590.0,
+    25505.4
+   ],
+   "dato": "En 1995 una bomba destruyó el Pájaro de Botero en el Parque San Antonio. El artista pidió dejarlo roto, como memoria, y al lado puso uno nuevo: el Pájaro de la Paz."
+  },
+  {
+   "id": "escaleras-comuna-13",
+   "nombre": "Las escaleras de la Comuna 13",
+   "tipo": "mural",
+   "posicion": [
+    8797.5,
+    26548.8
+   ],
+   "dato": "Las escaleras eléctricas al aire libre de la Comuna 13 abrieron en 2011: suben por la ladera lo que serían unos 28 pisos."
+  },
+  {
+   "id": "grafitis-comuna-13",
+   "nombre": "Los grafitis de la Comuna 13",
+   "tipo": "mural",
+   "posicion": [
+    8897.1,
+    26626.2
+   ],
+   "dato": "Los murales del barrio cuentan su historia: los pintan artistas de la comuna y los muestran guías que crecieron allí."
+  },
+  {
+   "id": "nutibara",
+   "nombre": "Cerro Nutibara",
+   "tipo": "mirador",
+   "posicion": [
+    13392.5,
+    24490.4
+   ],
+   "dato": "En la cima del Nutibara está el Pueblito Paisa, una réplica de un pueblo antioqueño con su plaza, su iglesia y su barbería."
+  },
+  {
+   "id": "volador",
+   "nombre": "Cerro El Volador",
+   "tipo": "mirador",
+   "posicion": [
+    13142.5,
+    27790.4
+   ],
+   "dato": "El Volador es uno de los siete cerros tutelares de Medellín; en él se han encontrado huellas de los pueblos que vivieron en el valle antes de la Colonia."
+  },
+  {
+   "id": "mirador-las-palmas",
+   "nombre": "Mirador de Las Palmas",
+   "tipo": "mirador",
+   "posicion": [
+    16865.0,
+    19365.4
+   ],
+   "dato": "Desde la vía a Las Palmas se ve casi todo el Valle de Aburrá, de norte a sur, con el río en el fondo."
+  },
+  {
+   "id": "mirador-calasanz",
+   "nombre": "Mirador de Calasanz",
+   "tipo": "mirador",
+   "posicion": [
+    10527.5,
+    28532.9
+   ],
+   "dato": "Desde la ladera occidental el valle se ve de frente: el Centro, el río y las montañas de oriente detrás."
+  },
+  {
+   "id": "parque-berrio",
+   "nombre": "Parque Berrío",
+   "tipo": "historico",
+   "posicion": [
+    14592.5,
+    25985.4
+   ],
+   "dato": "Fue la plaza mayor de la villa, donde se hacía el mercado. Lleva el nombre de Pedro Justo Berrío, gobernador de Antioquia en el siglo XIX."
+  },
+  {
+   "id": "candelaria",
+   "nombre": "Basílica de La Candelaria",
+   "tipo": "historico",
+   "posicion": [
+    14675.0,
+    25980.2
+   ],
+   "dato": "La Virgen de La Candelaria es la patrona de Medellín. Su iglesia, en el Parque Berrío, se construyó en el siglo XVIII y fue catedral hasta 1931."
+  },
+  {
+   "id": "catedral",
+   "nombre": "Catedral Metropolitana",
+   "tipo": "historico",
+   "posicion": [
+    15058.1,
+    26430.5
+   ],
+   "dato": "Es una de las iglesias de ladrillo cocido más grandes del mundo: se levantó con más de un millón de ladrillos, frente al Parque Bolívar."
+  },
+  {
+   "id": "palacio-cultura",
+   "nombre": "Palacio de la Cultura",
+   "tipo": "historico",
+   "posicion": [
+    14584.0,
+    26173.4
+   ],
+   "dato": "Lo diseñó el arquitecto belga Agustín Goovaerts con aire gótico; fue la sede de la Gobernación de Antioquia."
+  },
+  {
+   "id": "museo-antioquia",
+   "nombre": "Museo de Antioquia",
+   "tipo": "historico",
+   "posicion": [
+    14480.7,
+    26250.6
+   ],
+   "dato": "Abrió en 1881 y es uno de los museos más antiguos de Colombia; guarda la colección más grande de obras de Botero."
+  },
+  {
+   "id": "cementerio-san-pedro",
+   "nombre": "Cementerio de San Pedro",
+   "tipo": "historico",
+   "posicion": [
+    15340.0,
+    27712.9
+   ],
+   "dato": "Es un cementerio museo de 1842, con esculturas de mármol; algunas noches de luna llena abre con música y recorridos."
+  },
+  {
+   "id": "teatro-pablo-tobon",
+   "nombre": "Teatro Pablo Tobón Uribe",
+   "tipo": "historico",
+   "posicion": [
+    15591.1,
+    25703.9
+   ],
+   "dato": "Abrió en 1967 al final de la avenida La Playa; su jardín es punto de encuentro de músicos y malabaristas."
+  },
+  {
+   "id": "pies-descalzos",
+   "nombre": "Parque de los Pies Descalzos",
+   "tipo": "historico",
+   "posicion": [
+    13612.5,
+    25382.9
+   ],
+   "dato": "Aquí se camina sin zapatos: arena, agua y piedras para sentir el suelo en pleno centro de la ciudad."
+  },
+  {
+   "id": "parque-luces",
+   "nombre": "Parque de Las Luces",
+   "tipo": "historico",
+   "posicion": [
+    14132.5,
+    25547.9
+   ],
+   "dato": "Trescientos postes de luz de 24 metros llenan la plaza; de noche se encienden como un bosque de luz."
+  },
+  {
+   "id": "parque-deseos",
+   "nombre": "Parque de los Deseos",
+   "tipo": "historico",
+   "posicion": [
+    14814.4,
+    28018.0
+   ],
+   "dato": "Frente al Planetario, tiene relojes de sol y fuentes; en las noches se proyecta cine al aire libre."
+  },
+  {
+   "id": "jardin-botanico",
+   "nombre": "Jardín Botánico",
+   "tipo": "historico",
+   "posicion": [
+    15102.5,
+    28257.9
+   ],
+   "dato": "Su Orquideorama es una estructura de madera con forma de flores gigantes que da sombra a las orquídeas."
+  },
+  {
+   "id": "explora",
+   "nombre": "Parque Explora",
+   "tipo": "historico",
+   "posicion": [
+    14875.0,
+    28265.4
+   ],
+   "dato": "Es un museo de ciencia con uno de los acuarios de agua dulce más grandes de América Latina."
+  },
+  {
+   "id": "moravia",
+   "nombre": "Morro de Moravia",
+   "tipo": "historico",
+   "posicion": [
+    14612.5,
+    29040.4
+   ],
+   "dato": "Durante años fue el basurero de la ciudad; hoy es un jardín donde las plantas ayudan a limpiar el suelo."
+  },
+  {
+   "id": "estadio",
+   "nombre": "Estadio Atanasio Girardot",
+   "tipo": "historico",
+   "posicion": [
+    12172.7,
+    26703.6
+   ],
+   "dato": "Lleva el nombre de un prócer antioqueño de la Independencia; lo comparten los dos equipos de fútbol de la ciudad."
+  },
+  {
+   "id": "parque-lleras",
+   "nombre": "Parque Lleras",
+   "tipo": "historico",
+   "posicion": [
+    14620.0,
+    21445.4
+   ],
+   "dato": "Es el corazón de la zona rosa de El Poblado, con árboles grandes y restaurantes alrededor."
+  }
+ ]
+}

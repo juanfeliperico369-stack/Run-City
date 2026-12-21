@@ -1,0 +1,313 @@
+{
+  "version": 1,
+  "juego": "Run City",
+  "ambito": "valle",
+  "lugar": "el valle",
+  "descripcion": "Los 8 mentores de EMSAY también tienen agenda en el Valle de Aburrá (B4, 0.57): las mismas actividades que en Orbe, con el mismo id, en lugares reales del valle. Lo cumplido en un mundo cuenta en el otro.",
+  "eventos_horarios_orbe": [
+    {
+      "id": "manana_pulso",
+      "nombre": "Mañana de entrenamiento",
+      "hora_inicio": 6,
+      "hora_fin": 11,
+      "barrios": [
+        "Estadio",
+        "Pies Descalzos"
+      ],
+      "mentores": [
+        "tito",
+        "freno"
+      ],
+      "ambiente_sugerido": "Sol bajo detrás de las montañas de oriente y la unidad deportiva llena de gente trotando."
+    },
+    {
+      "id": "feria_del_libro",
+      "nombre": "Fiesta del Libro",
+      "hora_inicio": 10,
+      "hora_fin": 16,
+      "barrios": [
+        "Jardín Botánico",
+        "Parque de los Deseos"
+      ],
+      "mentores": [
+        "correo",
+        "gus"
+      ],
+      "ambiente_sugerido": "Carpas, lectores y sombra de árboles grandes en el norte del valle."
+    },
+    {
+      "id": "mercado_de_pulgas",
+      "nombre": "Tarde de mercado en el Centro",
+      "hora_inicio": 14,
+      "hora_fin": 19,
+      "barrios": [
+        "Parque Berrío",
+        "Parque de Las Luces"
+      ],
+      "mentores": [
+        "kiko",
+        "ollie"
+      ],
+      "ambiente_sugerido": "El Centro lleno: ventas, buses y el Metro pasando por encima."
+    },
+    {
+      "id": "edicion_nocturna",
+      "nombre": "Edición nocturna",
+      "hora_inicio": 19,
+      "hora_fin": 5,
+      "barrios": [
+        "Parque Lleras",
+        "Cerro Nutibara"
+      ],
+      "mentores": [
+        "pati",
+        "cometa"
+      ],
+      "ambiente_sugerido": "Las luces del valle prendidas abajo y el aire fresco de la noche."
+    }
+  ],
+  "actividades_mentores": [
+    {
+      "mentor_id": "correo",
+      "nombre_mentor": "Doña Correo",
+      "evento_id": "feria_del_libro",
+      "actividad_id": "act_correo_feria",
+      "titulo": "Sobres de la Fiesta del Libro",
+      "tipo": "reparto",
+      "horario": {
+        "inicio_h": 10,
+        "fin_h": 16
+      },
+      "barrio": "Jardín Botánico",
+      "punto_encuentro_ref": [
+        14995,
+        28205
+      ],
+      "duracion_min": 3,
+      "objetivo": "Lleva cinco sobres especiales entre las carpas del Jardín Botánico y la entrada del parque de ciencias antes de que empiece la charla.",
+      "recompensa": {
+        "paginas": 55,
+        "estrella_primera_vez": 1
+      },
+      "dialogos": {
+        "saludo": "¡Llegaste justo a tiempo! La Fiesta del Libro llenó el Botánico y nos faltan manos rápidas.",
+        "inicio": "Lleva estos sobres bien derechos entre las carpas. Sin arrugar las esquinas, que son para los autores.",
+        "victoria": "¡Eso sí es oficio de cartero! Quedaste apuntado en el cuaderno de honor de la fiesta.",
+        "reintento": "Tranquilo, mijo: respira hondo y vuelve a salir desde la entrada del Botánico."
+      }
+    },
+    {
+      "mentor_id": "gus",
+      "nombre_mentor": "Don Gustavo",
+      "evento_id": "feria_del_libro",
+      "actividad_id": "act_gus_hemeroteca",
+      "titulo": "Páginas al margen",
+      "tipo": "reparto",
+      "horario": {
+        "inicio_h": 10,
+        "fin_h": 16
+      },
+      "barrio": "Parque de los Deseos",
+      "punto_encuentro_ref": [
+        14790,
+        27995
+      ],
+      "duracion_min": 3.5,
+      "objetivo": "Sigue tres notas al margen alrededor del Parque de los Deseos y reúne las páginas sueltas antes de que cierre la feria.",
+      "recompensa": {
+        "paginas": 65,
+        "estrella_primera_vez": 1
+      },
+      "dialogos": {
+        "saludo": "Mira el parque al mediodía: cada banca cuenta una historia si uno pasa sin afán.",
+        "inicio": "Dejé tres notas cerca de los relojes de sol. Sigue sus pistas y trae las páginas antes del cierre.",
+        "victoria": "La revista vive cuando cambia de manos. Qué buena lectura dejaste hoy en el parque.",
+        "reintento": "Las páginas no se van lejos; date otra vuelta despacio por el borde del parque."
+      }
+    },
+    {
+      "mentor_id": "kiko",
+      "nombre_mentor": "Kiko Parkour",
+      "evento_id": "mercado_de_pulgas",
+      "actividad_id": "act_kiko_andamios",
+      "titulo": "Atajo del Centro",
+      "tipo": "saltos",
+      "horario": {
+        "inicio_h": 14,
+        "fin_h": 19
+      },
+      "barrio": "Parque Berrío",
+      "punto_encuentro_ref": [
+        14615,
+        25965
+      ],
+      "duracion_min": 3,
+      "objetivo": "Cruza el Centro a la hora del mercado enlazando atajos y cuatro saltos limpios sin tocar a nadie.",
+      "recompensa": {
+        "paginas": 60,
+        "estrella_primera_vez": 1
+      },
+      "dialogos": {
+        "saludo": "¡Ey, parcero! Cuando se llena el Centro en la tarde, el camino más corto es por los atajos.",
+        "inicio": "Salta limpio cada andén y pasa sin frenar en seco. Yo te tomo el tiempo desde la estación.",
+        "victoria": "¡Qué elegancia de caída! Ya te mueves por el Centro como si hubieras nacido acá.",
+        "reintento": "No pasa nada: mira primero dónde vas a caer y el salto sale solo."
+      }
+    },
+    {
+      "mentor_id": "ollie",
+      "nombre_mentor": "Ollie",
+      "evento_id": "mercado_de_pulgas",
+      "actividad_id": "act_ollie_sakura",
+      "titulo": "Tarde entre los postes",
+      "tipo": "saltos",
+      "horario": {
+        "inicio_h": 14,
+        "fin_h": 19
+      },
+      "barrio": "Parque de Las Luces",
+      "punto_encuentro_ref": [
+        14110,
+        25565
+      ],
+      "duracion_min": 3,
+      "objetivo": "Encadena cinco saltos seguidos entre los postes de luz de la plaza mientras cae la tarde.",
+      "recompensa": {
+        "paginas": 65,
+        "estrella_primera_vez": 1
+      },
+      "dialogos": {
+        "saludo": "A esta hora la plaza de los postes queda casi sola. Perfecto para rodar.",
+        "inicio": "Marca cinco saltos limpios de poste a poste. Si caes firme, el impulso te regala el siguiente.",
+        "victoria": "¡Brutal! Dejaste firmada tu línea en toda la plaza.",
+        "reintento": "Ajusta el ritmo del salto y vuelve a entrar con calma."
+      }
+    },
+    {
+      "mentor_id": "tito",
+      "nombre_mentor": "Entrenador Tito",
+      "evento_id": "manana_pulso",
+      "actividad_id": "act_tito_lomas",
+      "titulo": "Trote de la mañana",
+      "tipo": "carrera_barrio",
+      "horario": {
+        "inicio_h": 6,
+        "fin_h": 11
+      },
+      "barrio": "Estadio",
+      "punto_encuentro_ref": [
+        12195,
+        26675
+      ],
+      "duracion_min": 3.5,
+      "objetivo": "Completa el circuito de la mañana alrededor de la unidad deportiva del estadio sin quemar el impulso al principio.",
+      "recompensa": {
+        "paginas": 60,
+        "estrella_primera_vez": 1
+      },
+      "dialogos": {
+        "saludo": "¡Arriba ese ánimo! A esta hora medio valle está trotando alrededor del estadio.",
+        "inicio": "Sal parejo, sin quemar el impulso en la primera vuelta. Al final te espera un vaso de aguapanela.",
+        "victoria": "¡Ese pulmón está de acero! Llegaste entero y con tiempo de sobra.",
+        "reintento": "Dosifica el paso en la primera parte y verás cómo terminas volando."
+      }
+    },
+    {
+      "mentor_id": "freno",
+      "nombre_mentor": "Maestra Freno",
+      "evento_id": "manana_pulso",
+      "actividad_id": "act_freno_cruces",
+      "titulo": "Cero afanes, cien por ciento control",
+      "tipo": "carrera_barrio",
+      "horario": {
+        "inicio_h": 6,
+        "fin_h": 11
+      },
+      "barrio": "Pies Descalzos",
+      "punto_encuentro_ref": [
+        13640,
+        25410
+      ],
+      "duracion_min": 3,
+      "objetivo": "Recorre las calles de La Alpujarra respetando los semáforos y frenando limpio antes de cada cruce.",
+      "recompensa": {
+        "paginas": 55,
+        "estrella_primera_vez": 1
+      },
+      "dialogos": {
+        "saludo": "Buenos días. Hoy practicamos lo más valiente sobre ruedas: frenar justo donde toca.",
+        "inicio": "Sigue los aros y respeta cada semáforo. Si el ámbar prende, baja el ritmo con suavidad.",
+        "victoria": "¡Impecable! Así se cuida la vía y así se disfruta cada bajada.",
+        "reintento": "Ojo con el ámbar: suelta el impulso un segundo antes de llegar al cruce."
+      }
+    },
+    {
+      "mentor_id": "pati",
+      "nombre_mentor": "La Patinadora",
+      "evento_id": "edicion_nocturna",
+      "actividad_id": "act_pati_neon",
+      "titulo": "Edición nocturna en El Poblado",
+      "tipo": "entrega_nocturna",
+      "horario": {
+        "inicio_h": 19,
+        "fin_h": 5
+      },
+      "barrio": "Parque Lleras",
+      "punto_encuentro_ref": [
+        14645,
+        21465
+      ],
+      "duracion_min": 3.5,
+      "objetivo": "Sigue los papeles que brillan bajo los faroles de El Poblado y entrega la edición nocturna antes de la madrugada.",
+      "recompensa": {
+        "paginas": 75,
+        "estrella_primera_vez": 1
+      },
+      "reglas_noche": {
+        "farola_vehiculo_activa": true,
+        "papeles_brillan_de_noche": true,
+        "nada_pintado_en_el_suelo": true
+      },
+      "dialogos": {
+        "saludo": "¡Mira cómo se prenden las luces! De noche El Poblado se rueda suavecito.",
+        "inicio": "Sigue los papeles que brillan bajo los faroles y lleva el paquete guiándote con tu farola.",
+        "victoria": "¡Qué baile tan limpio! Esta edición nocturna salió más brillante que las vitrinas.",
+        "reintento": "Enciende bien el ojo en las curvas oscuras y vuelve a salir."
+      }
+    },
+    {
+      "mentor_id": "cometa",
+      "nombre_mentor": "Capitana Cometa",
+      "evento_id": "edicion_nocturna",
+      "actividad_id": "act_cometa_puerto",
+      "titulo": "Vuelo nocturno sobre el Nutibara",
+      "tipo": "entrega_nocturna",
+      "horario": {
+        "inicio_h": 19,
+        "fin_h": 5
+      },
+      "barrio": "Cerro Nutibara",
+      "punto_encuentro_ref": [
+        13415,
+        24465
+      ],
+      "duracion_min": 4,
+      "objetivo": "Sigue los aros entre los faroles del cerro antes de que se apaguen las luces del mirador.",
+      "recompensa": {
+        "paginas": 85,
+        "estrella_primera_vez": 1
+      },
+      "reglas_noche": {
+        "farola_vehiculo_activa": true,
+        "papeles_brillan_de_noche": true,
+        "nada_pintado_en_el_suelo": true
+      },
+      "dialogos": {
+        "saludo": "De noche el cerro es nuestro: el valle entero prendido abajo y poca gente arriba.",
+        "inicio": "Pasa por los aros antes de que se apaguen las luces del mirador. Si ves un atajo despejado, tómalo.",
+        "victoria": "¡Aterrizaje perfecto! Algún día te presto mi mochila de vuelo para ver el valle desde arriba.",
+        "reintento": "El viento del cerro empuja fuerte en las curvas; intenta otra vez con calma."
+      }
+    }
+  ]
+}

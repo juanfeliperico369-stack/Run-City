@@ -22,11 +22,30 @@ const limitar = (v, a, b) => (v < a ? a : v > b ? b : v);
    la arrancada suma sobre el paseo se toma el 60 %, así llega a unos 49 km/h sin práctica y a 55 con toda, y no a 58 y 68 */
 export const EXTRA = 0.6;
 export const APRENDE = Object.freeze({ limpio: 0.004, porMetro: 0.006, caballitoSeg: 0.003, derrape: 0.0015 });
+/* el rebufo (Fase 2): pegado detrás de un ciclista de la calle, el aire empuja menos. A una rueda de distancia el de atrás gasta
+   cerca de un 30 % menos contra el aire (lo que miden los túneles de viento con ciclistas); se desvanece hasta los 6 m y a más de
+   0,9 m de lado. Solo cuenta si van para el mismo lado y a más de 15 km/h (abajo de eso el aire casi no pesa) */
+export const REBUFO = Object.freeze({ corte: 0.3, cerca: 0.6, lejos: 6, lado: 0.9, alinear: 0.8, vMin: 4.2 });
+/* cuánto rebufo hay (0..1). j: { x, z } donde va el jugador; dir: { x, z } su dirección (unitaria) y v su rapidez;
+   lideres: [{ x, z, fx, fz, v }] los ciclistas cerca, con su dirección unitaria */
+export function rebufo(j, dir, v, lideres) {
+  if (!lideres || !lideres.length || !(v > REBUFO.vMin)) return 0;
+  let mejor = 0;
+  for (const L of lideres) {
+    if (L.fx * dir.x + L.fz * dir.z < REBUFO.alinear) continue;
+    const rx = L.x - j.x, rz = L.z - j.z, ade = rx * L.fx + rz * L.fz, lat = Math.abs(rx * L.fz - rz * L.fx);
+    if (ade < REBUFO.cerca || ade > REBUFO.lejos || lat > REBUFO.lado) continue;
+    const f = (1 - (ade - REBUFO.cerca) / (REBUFO.lejos - REBUFO.cerca)) * (1 - lat / REBUFO.lado * 0.5);
+    if (f > mejor) mejor = f;
+  }
+  return limitar(mejor, 0, 1);
+}
 
 export class BiciJugador {
   constructor({ hab = 0, caidas = true } = {}) {
     this.bici = new Bici({ caidas });
     this.hab = limitar(Number(hab) || 0, 0, 1);
+    this.lideres = null; this.rebufo = 0; this._pos = null; this._dir = { x: 0, z: 1 };   /* el rebufo: los ciclistas de la calle cerca */
     this.golpe = 0;          /* el choque del paso anterior (se le pasa a la bici en el siguiente) */
     this.record = { salto: 0, caballito: 0 };
   }
@@ -53,7 +72,13 @@ export class BiciJugador {
     /* lo que rinde: la velocidad punta (y su potencia) sube con la arrancada; el aire se ajusta para que la nueva punta sea la
        física (a la misma potencia por velocidad); el agarre y el radio, con lo que rinde el manubrio */
     const r = Math.max(0.2, 1 + EXTRA * (B.rinde - 1)), gi = Math.max(0.05, B.giro);
-    const D2 = { ...D, vmax: D.vmax * r, vk: D.vk * r, aire: D.aire / (r * r), agarre: D.agarre * gi, radio: D.radio / Math.max(1, gi) };
+    /* el rebufo: la dirección es la de lo que se movió (no depende de cómo se mida el rumbo) */
+    if (c.pos) { const p0 = this._pos; if (p0) { const dx = c.pos.x - p0.x, dz = c.pos.z - p0.z, d = Math.hypot(dx, dz); if (d > 0.02) this._dir = { x: dx / d, z: dz / d }; } this._pos = { x: c.pos.x, z: c.pos.z }; }
+    const antes = this.rebufo; this.rebufo = c.pos ? rebufo(c.pos, this._dir, v, this.lideres) : 0;
+    if (this.rebufo > 0.25 && antes <= 0.25) eventos.push({ k: 'rebufo' });
+    /* con la misma potencia, la punta crece con la raíz cúbica de lo que baja el aire (P = k·v³): un 30 % menos da un 12 % más */
+    const ka = 1 - REBUFO.corte * this.rebufo, rr = r * Math.cbrt(1 / ka);
+    const D2 = { ...D, vmax: D.vmax * rr, vk: D.vk * rr, aire: D.aire / (r * r) * ka, agarre: D.agarre * gi, radio: D.radio / Math.max(1, gi) };
     let avance = c.avance || 0, freno = !!c.freno, err = c.err, giro = c.giro || 0;
     if (B.cayendo) { avance = 0; freno = true; err = undefined; giro = 0; }
     /* con la palanca suelta sigue derecho mientras haya impulso (pedalea sostenido, viene de toques, va en caballito o en el aire) */
@@ -68,5 +93,5 @@ export class BiciJugador {
   aterrizaje(vImpacto) { return vImpacto > 6 + 3 * this.hab ? this.bici.caer('aterrizaje') : false; }
   aprender(d) { this.hab = limitar(this.hab + d, 0, 1); }
   get pose() { return this.bici.pose; }
-  estado() { return { ...this.bici.estado(), hab: +this.hab.toFixed(3), record: { salto: +this.record.salto.toFixed(2), caballito: +this.record.caballito.toFixed(1) } }; }
+  estado() { return { ...this.bici.estado(), rebufo: +this.rebufo.toFixed(2), hab: +this.hab.toFixed(3), record: { salto: +this.record.salto.toFixed(2), caballito: +this.record.caballito.toFixed(1) } }; }
 }

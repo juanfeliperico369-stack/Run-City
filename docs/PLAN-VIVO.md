@@ -45,7 +45,7 @@ Lo pidió el autor: las dos sesiones trabajan al mismo tiempo, cada una en una f
 | Todo el transporte: Metro, cables, bus de carril exclusivo, alimentadores y Las Bicis (14‑dic, 2) | ✅ 0.48 · falta la línea L y El Progreso (línea P), que caen fuera del valle craqueado: una tanda nueva y `node herramientas/cables-valle.mjs` |
 | El Metrocable con paradas, cambio de sentido y transbordos (14‑dic, 3) | ✅ 0.48 |
 | El monte con vegetación fuera de los sectores | ✅ 0.49 |
-| **Las calles:** su dibujo y su pavimento, el terreno adaptado y aplanado, todo según las fotos de los barrios (14‑dic, 4) | 🔄 0.50: el asfalto con su grano, las baldosas del andén, la pintura gastada, la cuneta, los sumideros y las tapas · 0.54 (20‑dic, «rehacer las calles», en todo el valle): 2 109 calzadas montadas con su separador, los 35 km de ciclorruta que iban sobre los carriles junto al bordillo, el separador elevado y no pintado, asfalto carbón y andén de concreto · falta comparar zona por zona con fotos y que el separador ancho se pise |
+| **Las calles:** su dibujo y su pavimento, el terreno adaptado y aplanado, todo según las fotos de los barrios (14‑dic, 4) | 🔄 0.50: el asfalto con su grano, las baldosas del andén, la pintura gastada, la cuneta, los sumideros y las tapas · 0.59 (20‑dic, «rehacer las calles», en todo el valle): 2 109 calzadas montadas con su separador, los 35 km de ciclorruta que iban sobre los carriles junto al bordillo, el separador elevado y no pintado, asfalto carbón y andén de concreto · falta comparar zona por zona con fotos y que el separador ancho se pise |
 | **Lo que falta del mundo:** iglesias, bibliotecas, parques y canchas; comercio, recreación y centros comerciales; edificios y casas; mejorar el diseño de todo (14‑dic, 5) | ⏳ |
 | **La verificación del craqueo** por zonas, con miles de fotos (calles, lugares, alturas, anchos, edificios y casas), y después reconstruir (14‑dic, 6) | ⏳ |
 | A5 · los lugares fieles, con una ficha de fotos por lugar | ⏳ |
@@ -60,15 +60,15 @@ Lo pidió el autor: las dos sesiones trabajan al mismo tiempo, cada una en una f
 | N1 · el mapa minimalista | ✅ 0.40 |
 | N4 · el manejo y las carreras (callejera, gran premio y rueda a rueda) | ✅ 0.41 · faltan las motos de carrera (M‑27) y las carreras en el valle (M‑28) |
 | N2 · la bici de mundo abierto: el módulo común `comun/bici/pedaleo.js` | ✅ 0.45 |
-| N2 · conectarla al juego: montarse, pedalear a toques, salto de conejo, caballito, derrape, caídas y rutas libres | ✅ 0.51 «Al pedal» (`juego/src/bici-jugador.js`) · falta el rebufo detrás de los ciclistas de la calle y medir la arrancada con el autor |
+| N2 · conectarla al juego: montarse, pedalear a toques, salto de conejo, caballito, derrape, caídas y rutas libres | ✅ 0.51 «Al pedal» (`juego/src/bici-jugador.js`) · el rebufo detrás de los ciclistas de la calle, ✅ 0.54 · falta medir la arrancada con el autor |
 | Tirarse por un barranco con más física de caída (hoy una ladera lisa se baja caminando); medirlo con el autor | ✅ 0.52 «Ladera abajo» (`juego/pruebas/barranco.mjs`) · falta medirlo con el autor |
-| A7 · quitar los modos `?edicion=` que ya tienen su original en las ediciones 3D; se quedan el Maquinista y los Miradores como modos de El Transporte Público | ⏳ |
+| A7 · quitar los modos `?edicion=` que ya tienen su original en las ediciones 3D; se quedan el Maquinista y los Miradores como modos de El Transporte Público | ✅ 0.54 «Rueda a rueda» · barrido en la 0.56 «Calle despejada» (`edicion.js` y los modos de `juego/src/modos/` de EnCicla y El Metro) en el repaso de la fase |
 | B7 · los controles y la interfaz | ✅ 0.53 «A la mano» (`juego/src/iconos.js`, `juego/pruebas/controles-b7.mjs`) · falta probar la vibración en un teléfono con el autor |
-| B4 · todo Run Scooter en el valle | ⏳ |
+| B4 · todo Run Scooter en el valle | ✅ los puestos, los deportistas y los perros (0.42, `calle-viva.js`) · ✅ 0.57 «Los ocho en el valle»: los 8 mentores y su agenda en lugares reales del valle (`agenda-mentores-valle.json`, `juego/pruebas/agenda-valle.mjs`), con el progreso compartido con Orbe · las carreras del valle siguen esperando la M‑28 |
 | Traer el corredor de Run Scooter al módulo común (`comun/sin-fin/run-scooter.js`): llegó la 2.8.0 (a4dcedc), con su oro y la equivalencia en verde, y el contenido exportado de ella | ✅ 0.52 |
-| B8 · el calendario y los coleccionables | ⏳ |
-| Renumerar la misión de Guatapé (choca con la M‑10 del acto 2) | ⏳ |
-| Repaso de la fase | ⏳ |
+| B8 · el calendario y los coleccionables | ✅ 0.55: `calendario.js` (festivos de Colombia, ciclovía, mercado, partido, feria, alumbrados) y el álbum de 24 lugares (`album-valle.js`), con el panel «🗓 Hoy en el valle» |
+| Renumerar la misión de Guatapé (choca con la M‑10 del acto 2) | ✅ 0.54: es la M‑15, y `contenido.mjs` vigila que ningún id se repita |
+| Repaso de la fase | ✅ 0.56 «Calle despejada»: fuera el código que dejaron las ediciones (`edicion.js` y 11 módulos de `juego/src/modos/`, −6 000 líneas) · 0.57: otra revisión con eslint de `juego/src`, `comun` y las pruebas, sin errores, y las pruebas del juego en verde · lo que queda espera al autor (medir la arrancada, la vibración y el barranco en un teléfono; M‑27 y M‑28) |
 
 ## Fase 3 · El rendimiento (la hace la sesión del motor)
 | Qué | Estado |
@@ -79,7 +79,7 @@ Lo pidió el autor: las dos sesiones trabajan al mismo tiempo, cada una en una f
 ## Fase 4 · Pulir y publicar
 | Qué | Estado |
 |---|---|
-| F7 · Google Play: la ficha, la DNDA y las pruebas con personas (`docs/F7-PULIR-Y-PUBLICAR.md`); las preguntas P‑1 a P‑11; la llave de subida la crea el autor | ⏳ |
+| F7 · Google Play: la ficha, la DNDA y las pruebas con personas (`docs/F7-PULIR-Y-PUBLICAR.md`); las preguntas P‑1 a P‑11; la llave de subida la crea el autor | 🔄 0.58 «Lista para la tienda»: el `.aab` firmado con la clave de subida (`construir-release.sh`), la ficha en `arte/tienda/ficha-es-419.json` con sus topes vigilados y 5 capturas nuevas (`herramientas/capturas-tienda.mjs`) · falta lo del autor: la cuenta de Play Console y su verificación, la clave de subida en los secretos de `android-release`, las decisiones del § 2.2, las 12 personas por 14 días, el correo de `privacidad.html` y la DNDA |
 | La auditoría completa (todas las pruebas, los documentos, el HTML, el APK y los links), solo cuando todo esté a punto de quedar completo | ⏳ al final |
 | Publicar, como paso aparte | ⏳ al final |
 

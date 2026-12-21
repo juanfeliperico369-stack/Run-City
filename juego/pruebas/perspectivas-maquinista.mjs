@@ -24,7 +24,6 @@ import { fileURLToPath } from 'node:url';
 import { geometriaValleLejano, motivoValleLejanoInvalido, ValleLejano } from '../src/valle-lejano.js';
 import { VISTAS } from '../src/modos/perspectivas.js';
 import { Maquinista, acelDe, tiempoReferencia, notaParada, nombreMuesca, VMAX, ANDEN } from '../src/modos/maquinista.js';
-import { EdicionDerivada, EDICIONES } from '../src/edicion.js';
 import * as G from '../src/guardado.js';
 import { normalizarIndice } from '../../comun/sector-formato.js';
 
@@ -142,13 +141,10 @@ async function turno(i0, paradas, { pasarse = false } = {}) {
   assert.equal(h.edicionProg.activa, 'T-03'); assert.deepEqual(h.edicionProg.hechas, ['T-01', 'T-02']);
   assert.equal(h.edicionProg.stats.viajes, 4); assert.deepEqual(h.edicionProg.stats.estaciones, ['Niquía']);
   assert.equal(h.edicionProg.modos.maquinista.mejor, 88); assert.deepEqual(h.album, ['nutibara']); assert.equal(h.creditos, 30);
-  /* un guardado de antes, sin edicionProg ni álbum: carga con la base y la edición empieza por la primera misión que falte */
+  /* un guardado de antes, sin edicionProg ni álbum: carga con la base (0.56: la edición derivada ya no existe; el guardado se conserva) */
   mem.set(G.ranura('metro'), JSON.stringify({ v: 1, creditos: 12, edicionProg: { activa: null, hechas: ['T-01'] } }));
   const k = G.cargar(alm);
   assert.equal(k.creditos, 12); assert.deepEqual(k.album, []); assert.deepEqual(k.edicionProg.hechas, ['T-01']); assert.equal(k.edicionProg.modos.maquinista.turnos, 0);
-  const misiones = leer(path.join(RAIZ, 'contenido', 'metro', 'misiones-metro.json')).misiones;
-  const ed = new EdicionDerivada({ datos: { cfg: EDICIONES.metro, identidad: null, misiones, guion: [] }, guardado: k, hud: null, doc: null });
-  assert.equal(ed.estado().activa, 'T-02', 'sigue en la primera misión que falta');
   G.ranura('');
   console.log('✓ el guardado de las ediciones: las misiones, lo medido, el récord del Maquinista y el álbum sobreviven a guardar y cargar; un guardado de antes carga con la base');
 }

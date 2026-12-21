@@ -2,7 +2,7 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
-## 20-dic-2026 · 0.54.0 «Calles de verdad» · las calles rehechas donde no conectaban con la realidad (fase 1)
+## 21-dic-2026 · 0.59.0 «Calles de verdad» · las calles rehechas donde no conectaban con la realidad (fase 1)
 
 - **Lo pidió el autor (20‑dic):** «volver a crear las calles… para evitar errores como edificios invisibles o lugares que no conectan o simplemente no son sólidos», con «un diseño más original, moderno y fiel a la realidad». Y: «hazlo todo, no tengo tiempo para pilotos o demos». Se hizo en todo el valle a la vez, con números.
 - **Lo que estaba mal y se midió:**
@@ -45,6 +45,86 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   El color de cada barrio se conserva y el detalle se apaga con la distancia. No hay piezas nuevas ni llamadas de más: una sola malla más por sector, la de las losas.
 - **Probado:** jugado a 412 × 860 en el Parque Berrío y en Laureles, de cerca y de lejos. Las pruebas rápidas del juego y `comentarios-tragados` en verde.
 - **Falta (fase 1, sigue):** comparar zona por zona con fotos (Centro, Laureles, El Poblado). Después, lo que falta del mundo y la verificación del craqueo.
+## 21-dic-2026 · Run City 0.58.0 «Lista para la tienda» · la sección de Run City: la Fase 4, lo que no espera al autor
+
+- **El `.aab` firmado para Google Play.** `herramientas/android/construir-release.sh` armaba y firmaba solo el APK. Ahora arma también el `.aab` (`bundleRelease`) y:
+  - comprueba que no traiga librerías nativas (las páginas de 16 KB);
+  - lo firma con la clave de subida del titular con `jarsigner` (SHA‑256), que es como se firma un `.aab`;
+  - lo verifica y deja `run-city-release.aab` y su suma SHA‑256 junto al APK. El flujo manual «Android · lanzamiento firmado manual» lo sube en su artefacto.
+  - La verificación es sin `-strict`: una clave de subida siempre es autofirmada, y `-strict` la toma por error. Se probó con una clave de prueba fuera del repositorio: el firmado pasa y uno sin firmar falla. Ninguna llave va al repositorio.
+- **La ficha de la tienda, en un archivo:** `arte/tienda/ficha-es-419.json` (nombre, descripción corta y completa al día con el valle, los mentores, el calendario y el álbum, las novedades de la versión, la categoría y las etiquetas). `pruebas/arte-tienda.mjs` vigila los topes de Google Play (30, 80, 4000 y 500), que no nombre marcas ajenas, IA ni «el mejor», y que las novedades sean de la versión de `VERSION.json`.
+- **Cinco capturas nuevas** a 1080 × 1920, del juego de hoy y sin `?depurar`: la portada del valle, la bici en el Centro, el mapa, «Hoy en el valle» y Orbe. Las hace `node herramientas/capturas-tienda.mjs`, que pasa los diálogos con su botón. El tráiler (`herramientas/trailer-tienda.html`) usa las nuevas.
+- **Lo que mostraron las capturas, arreglado:**
+  - en un celular bajito (360 × 640) un aviso largo («En la bici: toca seguido el pedal…») crecía hasta meterse debajo del diálogo del Señor Lugares y quedaba cortado. Su sitio ya es el más alto libre, así que ahora espera a que el diálogo termine (`hud.js`, `_avisoChoca`, una medida por aviso). Probado: en 60 muestras, 0 cruces; los avisos cortos salen junto al diálogo y el largo, después;
+  - el emoji 📅 se dibuja con la fecha en inglés («July 17», en Android «JUL 17»): «Hoy en el valle» usa 🗓, que no lleva texto.
+- **Probado:** `pruebas/arte-tienda.mjs`, eslint sin errores en lo tocado y `bash -n` del script.
+- **Falta, del autor:** la cuenta de Play Console y su verificación, la clave de subida en los secretos del entorno `android-release`, las decisiones del § 2.2 de la F7, la prueba cerrada con 12 personas durante 14 días, el correo de contacto de `privacidad.html` y el registro en la DNDA.
+
+## 21-dic-2026 · Run City 0.57.0 «Los ocho en el valle» · la sección de Run City: B4, todo Run Scooter en el valle
+
+- **Los 8 mentores de EMSAY bajan al valle.** Hasta ahora su agenda era solo de Orbe; en el valle no había ninguno.
+  - `contenido/run-city/agenda-mentores-valle.json`: las mismas 8 actividades, con el mismo id, tipo, horario y premio que en Orbe. **Lo cumplido en un mundo cuenta en el otro**, y el logro de los ocho también.
+  - Cada uno en un lugar real: Correo en el Jardín Botánico y Gus en el Parque de los Deseos (la Fiesta del Libro, de 10 a 16); Kiko en el Parque Berrío y Ollie en la plaza de los postes de luz (la tarde de mercado, de 14 a 19); Tito en el estadio y Freno en Pies Descalzos (la mañana de entrenamiento, de 6 a 11); Pati en el Parque Lleras y Cometa en el Cerro Nutibara (la edición nocturna).
+  - Sus textos son del valle y sin marcas ajenas; las rutas salen de la red de calles del valle (`grafoVial`), como en Orbe.
+- **`agenda-mentores.js`:** si un punto de encuentro cae dentro de un edificio, el mentor se corre a la calle con `mundo.resolver` (lo mismo que el álbum de la 0.55). El resumen dice el lugar, que sale del archivo: «Ahora en el valle…» y «Encuentra a los 8 mentores en sus barrios del valle».
+- **`principal.js`:** carga la agenda del valle cuando el mundo es el valle y crea la agenda en todos los mundos menos Guatapé. Con `?depurar`, `RUN_CITY._agenda`.
+- **Probado:** `juego/pruebas/agenda-valle.mjs` (nueva: los 8, los mismos id que Orbe, cada punto en un sector del valle que existe, sin Orbe ni marcas en los textos, el resumen con el lugar); `juego/pruebas/todo.mjs --sin-navegador` en verde; eslint sin errores en `juego/src`, `comun` y las pruebas. En el navegador, en el valle a 14 m de Pies Descalzos: Freno y Ollie aparecen, Freno se encuentra y su actividad arranca con 3 aros por las calles reales, la Historia dice «Ahora en el valle: Mañana de entrenamiento · Estadio, Pies Descalzos», sin errores.
+- **El repaso de la Fase 2, cerrado.** Lo que queda espera al autor: medir en un teléfono la arrancada de la bici, la vibración y el barranco, y las preguntas M‑27 y M‑28 (las carreras del valle siguen solo en las islas).
+- **Falta:** la Fase 4 (pulir y publicar).
+
+## 21-dic-2026 · Run City 0.56.0 «Calle despejada» · la sección de Run City: el repaso de la Fase 2
+
+- **El código que dejaron las ediciones, fuera.** Desde la 0.54 (A7) `?edicion=` no activaba nada, pero el código seguía ahí.
+  - En `principal.js` salen la edición derivada y los modos de EnCicla (el arcade, la Sala de Control, los oficios y los rompecabezas) y de El Metro (el Puesto de Control y su arcade): unas 360 líneas.
+  - Salen `juego/src/edicion.js` y 11 módulos de `juego/src/modos/`: `encicla-arcade`, `encicla-campo`, `oficios`, `panel-rompecabezas`, `puesto-control`, `rompecabezas`, `sala-control`, `taller-mecanico`, `bodega`, `anfitrion` y `supervisor-turno`. Con ellos van sus 10 pruebas.
+  - Viven en sus juegos: EnCicla en `BicicletasUno` y El Metro en `MetroZero`. Ninguno de los dos los importaba de aquí.
+  - Se quedan el Maquinista, los Miradores y las carreras de Orbe.
+  - **El guardado no cambia:** `edicionProg` y los récords de esos modos siguen en `runcity.v1`, así un guardado viejo carga igual.
+- **Lo que se aprendió:** `node --check` no revisa los módulos ES en este Node, y dejó pasar un `else` sin su `if` mientras quitaba la edición.
+  - Ahora la sintaxis se revisa con eslint (`no-undef`), con los nombres globales del navegador. Pasó limpio en todo `juego/src`, `comun` y las pruebas.
+- **Se probó:**
+  - `todo.mjs --sin-navegador` en verde (`semaforos-ciclos`, `perspectivas-maquinista` y `contraste-y-formas` ajustadas);
+  - `miradores-maquinista.mjs` en el navegador: los Miradores y el Maquinista desde Parque Berrío, sin errores.
+- **Falta (Fase 2):** B4, todo Run Scooter en el valle.
+
+## 21-dic-2026 · Run City 0.55.0 «Hoy en el valle» · la sección de Run City: la Fase 2 sigue (B8, el calendario y el álbum)
+
+- **El calendario del valle** (`juego/src/calendario.js`). Va con la fecha del teléfono y la hora del juego.
+  - Los 18 festivos de Colombia: los fijos, los que la ley Emiliani corre al lunes y los que dependen de la Pascua (el cálculo anónimo gregoriano).
+  - Los eventos: la ciclovía (domingos y festivos, 7 a 13), el mercado campesino (sábados), el concierto (viernes de noche), el partido (miércoles y domingos), la feria de las flores (1 al 10 de agosto) y los alumbrados (diciembre a Reyes, de noche).
+  - La ciclovía de verdad cambia el valle: multiplica por 2,5 a los deportistas de la ciclorruta (`CalleViva.fiesta`), hasta el tope de la calidad. Los demás se anuncian cuando empiezan.
+- **El álbum del valle** (`contenido/run-city/album-valle.json` y `juego/src/album-valle.js`): 24 lugares con un dato corto cada uno (esculturas, arte de la calle, miradores y sitios con historia).
+  - Sobre cada sitio gira una estampilla (nada pintado en el suelo). A menos de 9 m se recoge, suena, da 10 páginas y cuenta su dato. Se guarda en `runcity.v1` (`albumValle`).
+  - Si el punto cae dentro de una huella (la Plaza Botero caía dentro del museo), la estampilla se acomoda al borde libre más cercano con `mundo.resolver`.
+- **El panel «📅 Hoy en el valle»** (desde la pausa): lo de hoy con sus horas y si ya empezó, el álbum por tipo, la pista a la estampilla más cercana que falta y los datos recogidos.
+- **Se probó:**
+  - `calendario.mjs`: la Pascua 2026 y 2027, 18 festivos, los Reyes corridos al 12 de enero, la ciclovía del domingo y del lunes festivo, los alumbrados pasada la medianoche y la fecha local;
+  - `album-valle.mjs`: los 24 en sectores del valle, recoger una sola vez, el progreso y el guardado;
+  - en el navegador: partir a 30 m de la Plaza Botero, caminar con las flechas, recogerla (+10 páginas, guardada) y abrir el panel, sin errores.
+- **Falta (Fase 2):** B4, todo Run Scooter en el valle; el repaso (barrer el código sin uso de `edicion` y de los modos que se fueron).
+
+## 21-dic-2026 · Run City 0.54.0 «Rueda a rueda» · la sección de Run City: la Fase 2 sigue (el rebufo, A7 y Guatapé)
+
+- **El rebufo de la bici** (`juego/src/bici-jugador.js`, `rebufo` y `REBUFO`).
+  - Pegado detrás de un ciclista de la calle que va para el mismo lado, a más de 15 km/h, el aire empuja menos.
+  - A una rueda de distancia el aire baja un 30 %, cerca de lo que miden los túneles de viento. Se desvanece hasta los 6 m y a 0,9 m de lado.
+  - Con la misma potencia, la punta sube con la raíz cúbica de lo que baja el aire: al mismo pedaleo pasa de 35 a 39 km/h.
+  - Avisa una vez al entrar al rebufo, como mucho cada 20 s. `estado().bici.rebufo` dice cuánto lleva.
+  - Los ciclistas salen de `CalleViva.ciclistasCerca`. Cada deportista ya guarda su dirección (`fx`, `fz`).
+- **A7: los modos de `?edicion=` se retiran de Run City** (el autor, M‑21: «que se quede lo mejor siempre; lo demás no»).
+  - `detectarEdicion` ya no activa nada: los originales enteros viven en EnCicla 3D y El Metro 3D.
+  - Lo mejor se queda en Run City, sin marcas: **el Maquinista** («Conduce el tren y el tranvía») y **los Miradores**, en la portada y la pausa del valle, como modos de El Transporte Público. El turno guarda su récord y paga en Créditos.
+  - «Desde el aire · el río y el tren», sin el nombre ajeno.
+  - Se retiraron 8 pruebas del navegador de los modos que se fueron (apoyo, arcade, campo, arriba, oficios, puesto, rompecabezas y sala), con su paso en `juego.yml` y en `todo.mjs`.
+  - `miradores-maquinista.mjs` corre ahora en Run City y entra a la CI.
+  - **Falta:** barrer el código que quedó sin uso (las ramas de `edicion` en `principal.js` y los módulos de EnCicla y El Metro en `juego/src/modos/`), en el repaso de la fase. Sus pruebas de lógica siguen en verde mientras tanto.
+- **La misión de Guatapé es la M‑15:** era M‑10 y chocaba con la M‑10 del acto 2. No se guarda por id, así que no toca el guardado. `contenido.mjs` vigila que ningún id de misión se repita.
+- **Pruebas:**
+  - `bici-jugador` (7 casos nuevos del rebufo);
+  - `f5-ediciones`, `perspectivas-maquinista`, `contenido`;
+  - `miradores-maquinista` y `valle` en el navegador;
+  - `node --check` de lo tocado.
+
 ## 20-dic-2026 · Run City 0.53.0 «A la mano» · la sección de Run City: la Fase 2 sigue (B7, los controles y la interfaz)
 
 - **Una sola familia de íconos** (`juego/src/iconos.js`; § 2.5 de `docs/RELEVO-SABADO-12DIC.md`: «hoy se mezclan emojis, letras y dibujos»).
