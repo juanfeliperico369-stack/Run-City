@@ -133,7 +133,7 @@ export class TraficoVivo {
     this.cargados = -1; this.tRed = 0; this.t = 0; this.tAnillo = 0; this.anillo = []; this.n = 0; this.hora = 12; this.R = null;
     this.cuenta = { altas: 0, bajas: 0, rojos: 0, cedidos: 0, porTi: 0, porGente: 0, paradas: 0 };
     this.sentidoForzado = new Map(); this.rutasBus = []; this.nBuses = 0; this.tBus = 0; this.revSem = -1; this.tSem = 0;
-    this._cerca = []; this._rejilla = new Map(); this._grupos = new Map(); this._ocupa = new Map(); this._salen = new Map(); this._entran = new Map(); this._visibles = 0; this.visual = { visibles: 0, lotes: 0 };
+    this._cerca = []; this._rejilla = new Map(); this._grupos = new Map(); this._ocupa = new Map(); this._salen = new Map(); this._gcN = 0; this._entran = new Map(); this._visibles = 0; this.visual = { visibles: 0, lotes: 0 };
     if (!this.activo) return;
     this.capa = new motor.CapaTrafico({ tope: this.tope, marco: new motor.MarcoTerritorial({ norteCorrecto: true }) });
     this.capa.raiz.name = 'trafico-vivo'; escena.add(this.capa.raiz);
@@ -183,14 +183,14 @@ export class TraficoVivo {
   _quitarTramo(tid) { for (const L of this.deTramo.get(tid) || []) this.carriles.delete(L.id); this.deTramo.delete(tid); this.gemelas.delete(tid); }
   /* dónde empieza y acaba el carril junto al nodo: donde el mundo recorta el cruce (_cruce), y después de la cebra o en la línea de pare */
   _corte(nid, t) {
-    const key = nid + '|' + t.id; let d = this.cortes.get(key); if (d !== undefined) return d;
+    let m = this.cortes.get(nid); if (!m) this.cortes.set(nid, m = new Map()); let d = m.get(t.id); if (d !== undefined) return d;
     const n = this.mundo.nodos.get(nid), vs = (this.mundo._tramosDeNodo?.(nid) || []).filter(delCruce);
     const extra = n?.cruce === 'semaforo' ? 3.4 : n?.cruce === 'cebra' ? 2.9 : 0.3;
     const cr = vs.length >= 2 ? this.mundo._cruce?.(nid) : null, dc = cr?.de?.get(t);
     if (dc !== undefined && dc !== null) d = dc + (cr.limpioDe?.get(t) ? extra : 0.3);
     else if (vs.length >= 3) d = Math.max(...vs.map(u => u.calzada_m || u.ancho_m || 6)) / 2 + 1.2 + extra;
     else d = 0;
-    d = clamp(d, 0, 32); this.cortes.set(key, d); return d;
+    d = clamp(d, 0, 32); m.set(t.id, d); return d;
   }
   /* el radio del cruce: hasta donde cualquiera que esté ahí lo está cruzando */
   _radio(nid) {
@@ -205,7 +205,9 @@ export class TraficoVivo {
     /* 1. se quitan los tramos de los sectores que se soltaron (salvo donde todavía va alguien) */
     const usados = new Set(); for (const v of this.vehiculos) { if (v.L.bus) continue; usados.add(v.L.conector ? v.L.de.t.id : v.L.t.id); if (v.L.conector) usados.add(v.L.a.t.id); if (v.sig) usados.add(v.sig.t.id); }
     for (const [tid, lista] of this.deTramo) if (!D.has(lista[0]?.sector) && !usados.has(tid)) this._quitarTramo(tid);
-    for (const id of this.sectoresRed) if (!D.has(id)) this.sectoresRed.delete(id);
+    /* los nodos de los sectores que llegaron o se fueron: solo sus recortes cambian (el mundo rehace el cruce con los tramos que tiene) */
+    const nodosSec = this._nodosSec || (this._nodosSec = new Map()), cambian = new Set(), marcar = id => { for (const n of nodosSec.get(id) || []) cambian.add(n); };
+    for (const id of this.sectoresRed) if (!D.has(id)) { this.sectoresRed.delete(id); marcar(id); nodosSec.delete(id); }
     /* 2. los sectores nuevos, y en sus vecinos las avenidas que acaban de encontrar su calzada gemela */
     const nuevos = [...D.values()].filter(s => !this.sectoresRed.has(s.id));
     if (nuevos.length) {
@@ -222,6 +224,7 @@ export class TraficoVivo {
             this._quitarTramo(t.id); this._sumarTramo(t, s.id, p3);
           } else this._sumarTramo(t, s.id);
         }
+        if (nuevo) { const ns = new Set(); for (const t of s.tramos) { ns.add(t.desde); ns.add(t.hasta); } nodosSec.set(s.id, ns); marcar(s.id); }
         this.sectoresRed.add(s.id);
       }
       /* 2b. el sentido único de una calzada gemela sigue de un tramo al siguiente (en un nodo de solo dos vías). El mundo a veces ve la
@@ -251,7 +254,8 @@ export class TraficoVivo {
       }
     }
     /* 3. los recortes de los cruces (el mundo los rehace cuando llegan o se sueltan tramos) y quién sale de cada nodo */
-    this.cortes.clear(); this.radios.clear(); this.conectores.clear(); this.porNodo.clear();
+    for (const n of cambian) { this.cortes.delete(n); this.radios.delete(n); }
+    this.conectores.clear(); this.porNodo.clear();
     const llegan = new Map();
     for (const L of this.carriles.values()) {
       L.cd = this._corte(L.desde, L.t); L.ch = this._corte(L.hasta, L.t); L.cdNodo = L.desde; L.chNodo = L.hasta;
@@ -280,50 +284,79 @@ export class TraficoVivo {
      sale en ángulo muy cerrado), los carros de las dos se encontraban de frente. El carril de la vía de menos rango (más angosta,
      o bajo tierra) se cierra en ese sentido: nadie nace en él ni lo escoge, salvo que no haya otro camino. Se mira cada 6 m */
   _cerrarEncontrados() {
-    const G = new Map(), CS = 16, rango = L => (esAvenida(L.t) ? 2000 : 1000) + (L.t.nivel ? 0 : 500) + (L.t.calzada_m || 6);
+    const CS = 16, rango = L => (esAvenida(L.t) ? 2000 : 1000) + (L.t.nivel ? 0 : 500) + (L.t.calzada_m || 6);
+    /* la rejilla de los segmentos (celdas de 16 m) se guarda de una vez a la siguiente: solo se quitan los carriles que se fueron y se
+       ponen los que llegaron (antes se rehacía entera, y con las muestras de todos los carriles costaba de 80 a 140 ms) */
+    const G = this._gc || (this._gc = new Map()), en = this._gcEn || (this._gcEn = new Set()), Nv = new Map(), sale = new Set(), tocadas = new Set();
+    const vivo = M => this.carriles.get(M.id) === M;
+    const celdas = (L, f) => { const P = L.pts, n = P.length / 2; for (let i = 0; i + 1 < n; i++) f(celda(Math.floor((P[2 * i] + P[2 * i + 2]) / (2 * CS)), Math.floor((P[2 * i + 1] + P[2 * i + 3]) / (2 * CS))), i); };
+    for (const L of en) if (!vivo(L)) { sale.add(L); en.delete(L); celdas(L, k => tocadas.add(k)); }
+    for (const k of tocadas) { const l = G.get(k); if (!l) continue; const q = []; for (let j = 0; j < l.length; j += 2) if (!sale.has(l[j])) q.push(l[j], l[j + 1]); if (q.length) G.set(k, q); else G.delete(k); }
+    const gn0 = this._gcN; let nx0 = Infinity, nz0 = Infinity, nx1 = -Infinity, nz1 = -Infinity;
     for (const L of this.carriles.values()) {
-      L.cerrado = false; const P = L.pts, n = P.length / 2;
-      for (let i = 0; i + 1 < n; i++) { const k = celda(Math.floor((P[2 * i] + P[2 * i + 2]) / (2 * CS)), Math.floor((P[2 * i + 1] + P[2 * i + 3]) / (2 * CS))); let l = G.get(k); if (!l) G.set(k, l = []); l.push(L, i); }
+      L.cerrado = false; if (en.has(L)) continue;
+      en.add(L); L._n = ++this._gcN;
+      celdas(L, (k, i) => {
+        let l = G.get(k); if (!l) G.set(k, l = []); l.push(L, i); let m = Nv.get(k); if (!m) Nv.set(k, m = []); m.push(L, i);
+        const ix = Math.floor(k / 65536) - 32768, iz = k % 65536 - 32768; nx0 = Math.min(nx0, ix); nx1 = Math.max(nx1, ix); nz0 = Math.min(nz0, iz); nz1 = Math.max(nz1, iz);
+      });
     }
-    const o = { i: 0 };
-    for (const L of this.carriles.values()) {
-      if (L.cerrado || L.s1 - L.s0 < 6) continue;
-      const choques = new Map();
-      for (let s = L.s0 + 3; s < L.s1 - 2; s += 6) {
-        o.i = 0; muestra(L, s, o); const sx = Math.sin(o.rumbo), sz = Math.cos(o.rumbo), ix = Math.floor(o.x / CS), iz = Math.floor(o.z / CS), vistos = new Set();
-        for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
-          const l = G.get(celda(ix + a, iz + b)); if (!l) continue;
-          for (let j = 0; j < l.length; j += 2) {
-            const M = l[j], i = l[j + 1]; if (M === L || M.t === L.t || M.cerrado || vistos.has(M)) continue;
-            const Q = M.pts, ax = Q[2 * i], az = Q[2 * i + 1], dx = Q[2 * i + 2] - ax, dz = Q[2 * i + 3] - az, l2 = dx * dx + dz * dz; if (!(l2 > 0)) continue;
-            const t = clamp(((o.x - ax) * dx + (o.z - az) * dz) / l2, 0, 1), d = Math.hypot(ax + dx * t - o.x, az + dz * t - o.z); if (d > 2.4) continue;
-            if ((dx * sx + dz * sz) / Math.sqrt(l2) > -0.8 || Math.abs(M.ys[i] + (M.ys[i + 1] - M.ys[i]) * t - o.y) > 2.5) continue;
-            const mm = M.acum[i] + t * Math.sqrt(l2); if (mm < M.s0 || mm > M.s1) continue;   // dentro del área de un cruce no cuenta
-            vistos.add(M); choques.set(M, (choques.get(M) || 0) + 1);
-          }
+    const cache = this._gcMu || (this._gcMu = new WeakMap());
+    /* las muestras de L cada 6 m entre s0 + 3 y s1 − 2, y en cada una los segmentos de otro carril que van en contra a menos de tol m
+       y a la misma altura (lo que no cambia mientras L y M existan; si M está cerrado o la muestra cae en un cruce de M se mira al decidir) */
+    const hits = (X, Gr, tol, h, k) => {
+      const x = X.m[5 * k], z = X.m[5 * k + 1], y = X.m[5 * k + 2], sx = X.m[5 * k + 3], sz = X.m[5 * k + 4], ix = Math.floor(x / CS), iz = Math.floor(z / CS);
+      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
+        const l = Gr.get(celda(ix + a, iz + b)); if (!l) continue;
+        for (let j = 0; j < l.length; j += 2) {
+          const M = l[j], i = l[j + 1]; if (M === X.L || (X.L.t && M.t === X.L.t)) continue;
+          const Q = M.pts, ax = Q[2 * i], az = Q[2 * i + 1], dx = Q[2 * i + 2] - ax, dz = Q[2 * i + 3] - az, l2 = dx * dx + dz * dz; if (!(l2 > 0)) continue;
+          const t = clamp(((x - ax) * dx + (z - az) * dz) / l2, 0, 1), d = Math.hypot(ax + dx * t - x, az + dz * t - z); if (d > tol) continue;
+          if ((dx * sx + dz * sz) / Math.sqrt(l2) > -0.8 || Math.abs(M.ys[i] + (M.ys[i + 1] - M.ys[i]) * t - y) > 2.5) continue;
+          h.push((a + 1) * 3 + (b + 1), M, i, M.acum[i] + t * Math.sqrt(l2));
         }
       }
+    };
+    /* el orden de los encuentros en una muestra: el de la celda, el del carril y el del segmento (el mismo que daba la rejilla entera) */
+    const ordenar = h => { const q = []; for (let j = 0; j < h.length; j += 4) q.push(j); q.sort((u, v) => h[u] - h[v] || h[u + 1]._n - h[v + 1]._n || h[u + 2] - h[v + 2]); const r = []; for (const j of q) r.push(h[j], h[j + 1], h[j + 2], h[j + 3]); return r; };
+    const muestras = (L, s0, s1, tol) => {
+      let X = cache.get(L);
+      if (!X || X.s0 !== s0 || X.s1 !== s1 || X.tol !== tol || (X.gn !== gn0 && X.gn !== this._gcN)) {
+        const m = [], o = { i: 0 }; let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+        for (let s = s0; s < s1; s += 6) { muestra(L, s, o); m.push(o.x, o.z, o.y, Math.sin(o.rumbo), Math.cos(o.rumbo)); x0 = Math.min(x0, o.x); x1 = Math.max(x1, o.x); z0 = Math.min(z0, o.z); z1 = Math.max(z1, o.z); }
+        X = { L, s0, s1, tol, m, n: m.length / 5, h: [], caja: [Math.floor(x0 / CS) - 1, Math.floor(z0 / CS) - 1, Math.floor(x1 / CS) + 1, Math.floor(z1 / CS) + 1], gn: this._gcN };
+        for (let k = 0; k < X.n; k++) { const h = []; hits(X, G, tol, h, k); X.h.push(h.length ? h : null); }
+        cache.set(L, X);
+      } else if (X.gn !== this._gcN) {
+        /* solo lo que llegó desde la última vez, y solo si cae cerca */
+        X.gn = this._gcN;
+        if (Nv.size && !(X.caja[2] < nx0 || X.caja[0] > nx1 || X.caja[3] < nz0 || X.caja[1] > nz1))
+          for (let k = 0; k < X.n; k++) { const h = []; hits(X, Nv, tol, h, k); if (h.length) X.h[k] = X.h[k] ? ordenar(X.h[k].concat(h)) : h; }
+      }
+      return X;
+    };
+    const contar = (X, choques) => {
+      for (let k = 0; k < X.n; k++) {
+        const h = X.h[k]; if (!h) continue; const vistos = new Set();
+        for (let j = 0; j < h.length; j += 4) {
+          const M = h[j + 1], mm = h[j + 3]; if (!vivo(M)) { X.sucio = true; continue; } if (M.cerrado || vistos.has(M)) continue;
+          if (mm < M.s0 || mm > M.s1) continue;   // dentro del área de un cruce no cuenta
+          vistos.add(M); choques.set(M, (choques.get(M) || 0) + 1);
+        }
+      }
+      /* los encuentros con carriles que ya se fueron se botan (si no, una cuadra que va y vuelve los iría acumulando) */
+      if (X.sucio) { X.sucio = false; X.h = X.h.map(h => { if (!h) return h; const q = []; for (let j = 0; j < h.length; j += 4) if (vivo(h[j + 1])) q.push(h[j], h[j + 1], h[j + 2], h[j + 3]); return q.length ? q : null; }); }
+    };
+    for (const L of this.carriles.values()) {
+      if (L.cerrado || L.s1 - L.s0 < 6) continue;
+      const choques = new Map(); contar(muestras(L, L.s0 + 3, L.s1 - 2, 2.4), choques);
       for (const [M, c] of choques) { if (c < 2 || M.cerrado) continue; const r = rango(L) - rango(M); if (r < 0 || (r === 0 && L.id < M.id)) { L.cerrado = true; break; } M.cerrado = true; }
     }
     /* la ruta de un bus que va por encima de un carril en contra (el corredor va por su carril propio, que el mapa no tiene): el bus
        manda y ese carril se cierra en ese sentido */
     this.cerradosBus = 0;
     for (const R of this.rutasBus) {
-      const choques = new Map();
-      for (let s = 3; s < R.largo - 2; s += 6) {
-        o.i = 0; muestra(R, s, o); const sx = Math.sin(o.rumbo), sz = Math.cos(o.rumbo), ix = Math.floor(o.x / CS), iz = Math.floor(o.z / CS), vistos = new Set();
-        for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
-          const l = G.get(celda(ix + a, iz + b)); if (!l) continue;
-          for (let j = 0; j < l.length; j += 2) {
-            const M = l[j], i = l[j + 1]; if (M.cerrado || vistos.has(M)) continue;
-            const Q = M.pts, ax = Q[2 * i], az = Q[2 * i + 1], dx = Q[2 * i + 2] - ax, dz = Q[2 * i + 3] - az, l2 = dx * dx + dz * dz; if (!(l2 > 0)) continue;
-            const t = clamp(((o.x - ax) * dx + (o.z - az) * dz) / l2, 0, 1), d = Math.hypot(ax + dx * t - o.x, az + dz * t - o.z); if (d > 2.6) continue;
-            if ((dx * sx + dz * sz) / Math.sqrt(l2) > -0.8 || Math.abs(M.ys[i] + (M.ys[i + 1] - M.ys[i]) * t - o.y) > 2.5) continue;
-            const mm = M.acum[i] + t * Math.sqrt(l2); if (mm < M.s0 || mm > M.s1) continue;
-            vistos.add(M); choques.set(M, (choques.get(M) || 0) + 1);
-          }
-        }
-      }
+      const choques = new Map(); contar(muestras(R, 3, R.largo - 2, 2.6), choques);
       for (const [M, c] of choques) if (c >= 2 && !M.cerrado) { M.cerrado = true; this.cerradosBus++; }
     }
     this.cerrados = 0; for (const L of this.carriles.values()) if (L.cerrado) this.cerrados++;
