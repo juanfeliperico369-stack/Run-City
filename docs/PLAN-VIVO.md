@@ -46,12 +46,12 @@ Lo pidió el autor: las dos sesiones trabajan al mismo tiempo, cada una en una f
 | El Metrocable con paradas, cambio de sentido y transbordos (14‑dic, 3) | ✅ 0.48 |
 | El monte con vegetación fuera de los sectores | ✅ 0.49 |
 | **Las calles:** su dibujo y su pavimento, el terreno adaptado y aplanado, todo según las fotos de los barrios (14‑dic, 4) | 🔄 0.50: el asfalto con su grano, las baldosas del andén, la pintura gastada, la cuneta, los sumideros y las tapas · 0.59 (20‑dic, «rehacer las calles», en todo el valle): 2 109 calzadas montadas con su separador, los 35 km de ciclorruta que iban sobre los carriles junto al bordillo, el separador elevado y no pintado, asfalto carbón y andén de concreto · falta comparar zona por zona con fotos y que el separador ancho se pise |
-| **Lo que falta del mundo:** iglesias, bibliotecas, parques y canchas; comercio, recreación y centros comerciales; edificios y casas; mejorar el diseño de todo (14‑dic, 5) | ⏳ |
+| **Lo que falta del mundo:** iglesias, bibliotecas, parques y canchas; comercio, recreación y centros comerciales; edificios y casas; mejorar el diseño de todo (14‑dic, 5) | 🔄 0.60 (21‑dic, medido): ya está en los datos desde el 9‑dic (`mundo/tuberia/valle/destinos.py`): 1 314 templos con campanario, 516 de cultura (bibliotecas, museos, teatros), 5 072 colegios, 1 299 universitarios, 923 de salud, 378 centros comerciales, 1 108 deportivos, 1 105 comunitarios, 14 622 edificios con locales de primer piso y 938 tiendas de barrio; 1 045 canchas, 224 parques, 364 juegos infantiles y 14 294 zonas verdes. Falta mejorar el diseño de cada uno con las fotos (va con la verificación) |
 | **La verificación del craqueo** por zonas, con miles de fotos (calles, lugares, alturas, anchos, edificios y casas), y después reconstruir (14‑dic, 6) | ⏳ |
 | A5 · los lugares fieles, con una ficha de fotos por lugar | ⏳ |
 | A6 · Orbe rediseñada, con forma de isla | ⏳ |
 | A9 · el arte procedural del mundo | ⏳ |
-| Repaso de la fase: lo que quedó atrás en el valle | ⏳ |
+| Repaso de la fase: lo que quedó atrás en el valle | 🔄 0.60: el separador verde se pisa como se dibuja; el escaneo del valle rehecho con el relieve de la 0.59 (0 costuras, 0 escalones en los nodos, 0 vías enterradas y 0 bordes con caída sin baranda; 36 calles de más del 40 % que hay que cotejar con fotos, como la Calle 59A, al 70 %) |
 
 ## Fase 2 · El juego
 | Qué | Estado |

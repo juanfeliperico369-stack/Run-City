@@ -1338,6 +1338,28 @@ export class MundoOrbe {
       const en = (i, o, dy) => [P[i][0] + nor[i][0] * sx * o, P[i][1] + dy, -(P[i][2] + nor[i][1] * sx * o)];
       const enMapa = (i, o, dy) => [P[i][0] + nor[i][0] * sx * o, P[i][1] + dy, P[i][2] + nor[i][1] * sx * o];
       const haciaEje = i => [-nor[i][0] * sx, 0, nor[i][1] * sx], haciaFuera = i => [nor[i][0] * sx, 0, -nor[i][1] * sx], adelante = i => [nor[i][1], 0, nor[i][0]];
+      /* (21‑dic) el separador se pisa a la altura del bordillo, como se dibuja: el andén alto de la física llega solo a ro, y el verde
+         sigue hasta la mitad entre las dos calzadas (fin). Cada corrida de separador va como el piso de una pieza (rejPiezas), partida
+         donde su altura cambia más de 0,2 m; sin «libre», así los postes y la gente siguen poniéndose en él */
+      let corrida = null;
+      const cerrar = () => {
+        if (corrida && corrida.ida.length > 1) {
+          const huella = [...corrida.ida, ...corrida.vuelta.reverse()], xs = huella.map(q => q[0]), zs = huella.map(q => q[1]);
+          const caja = [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)];
+          this._agregar(this.rejPiezas, { id: 'sep:' + t.id, huella, libre: [], caja, piso: (corrida.lo + corrida.hi) / 2, abajo: corrida.lo - 0.3 }, caja[0], caja[1], caja[2], caja[3]);
+        }
+        corrida = null;
+      };
+      for (let i = 0; i < n; i++) {
+        const y = P[i][1] + arriba[i];
+        if (ok[i] && sep[i] > 0 && sube(i)) {
+          if (corrida && Math.max(corrida.hi, y) - Math.min(corrida.lo, y) > 0.2) { const a = corrida.ida.at(-1), b = corrida.vuelta.at(-1); cerrar(); corrida = { ida: [a], vuelta: [b], lo: y, hi: y }; }
+          if (!corrida) corrida = { ida: [], vuelta: [], lo: y, hi: y };
+          const a = enMapa(i, rc, 0), b = enMapa(i, sep[i], 0); corrida.ida.push([a[0], a[2]]); corrida.vuelta.push([b[0], b[2]]);
+          corrida.lo = Math.min(corrida.lo, y); corrida.hi = Math.max(corrida.hi, y);
+        } else cerrar();
+      }
+      cerrar();
       for (let i = 0; i < n; i++) {
         if (!ok[i]) continue;
         /* las tapas donde el andén alto empieza o acaba de golpe (la boca de otra calle); en la rampa no hacen falta */
