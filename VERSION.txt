@@ -1,4 +1,4 @@
-Run City 0.60.0 (Tráfico sin tirones)
-Run-City=ed7b615
+Run City 0.61.0 (Repaso del valle)
+Run-City=9c7535b
 motorcity=81c0241
-armado=1fed1225adfb157ccb73
+armado=56045963e7a0b7531274
