@@ -2,7 +2,7 @@
 
 > **Lo pidió el autor el 20‑dic‑2026:** un plan cambiante por fases, que no sea estricto, para no dejar fallas atrás y para sumar las ideas nuevas; y cada pedido, resumido, con lo que se hará y su estado. Cómo se lleva: la skill `plan-vivo-y-relevo` (`.claude/skills/` y `.agents/skills/`).
 > **Estados:** ✅ Completado · 🔄 En proceso · ⏳ Pendiente · ❌ No completado · ⏹ Ya no aplica. Nada se borra: se marca.
-> **Al día:** 21‑dic‑2026, con Run City 0.60.0 «Tráfico sin tirones» (la Fase 3 empezada) y la CI de `main` en verde.
+> **Al día:** 21‑dic‑2026, con Run City 0.61.0 «Repaso del valle» (la Fase 1 repasada y la Fase 4 empezada; la 0.60.0 «Tráfico sin tirones» empezó la Fase 3) y la CI de `main` en verde.
 
 ## Los tres propósitos (se revisan en cada fase)
 1. Cada versión queda **profesional y completa**, nunca de demo.
@@ -46,12 +46,12 @@ Lo pidió el autor: las dos sesiones trabajan al mismo tiempo, cada una en una f
 | El Metrocable con paradas, cambio de sentido y transbordos (14‑dic, 3) | ✅ 0.48 |
 | El monte con vegetación fuera de los sectores | ✅ 0.49 |
 | **Las calles:** su dibujo y su pavimento, el terreno adaptado y aplanado, todo según las fotos de los barrios (14‑dic, 4) | 🔄 0.50: el asfalto con su grano, las baldosas del andén, la pintura gastada, la cuneta, los sumideros y las tapas · 0.59 (20‑dic, «rehacer las calles», en todo el valle): 2 109 calzadas montadas con su separador, los 35 km de ciclorruta que iban sobre los carriles junto al bordillo, el separador elevado y no pintado, asfalto carbón y andén de concreto · falta comparar zona por zona con fotos y que el separador ancho se pise |
-| **Lo que falta del mundo:** iglesias, bibliotecas, parques y canchas; comercio, recreación y centros comerciales; edificios y casas; mejorar el diseño de todo (14‑dic, 5) | ⏳ |
+| **Lo que falta del mundo:** iglesias, bibliotecas, parques y canchas; comercio, recreación y centros comerciales; edificios y casas; mejorar el diseño de todo (14‑dic, 5) | 🔄 0.61 (21‑dic, medido): ya está en los datos desde el 9‑dic (`mundo/tuberia/valle/destinos.py`): 1 314 templos con campanario, 516 de cultura (bibliotecas, museos, teatros), 5 072 colegios, 1 299 universitarios, 923 de salud, 378 centros comerciales, 1 108 deportivos, 1 105 comunitarios, 14 622 edificios con locales de primer piso y 938 tiendas de barrio; 1 045 canchas, 224 parques, 364 juegos infantiles y 14 294 zonas verdes. Falta mejorar el diseño de cada uno con las fotos (va con la verificación) |
 | **La verificación del craqueo** por zonas, con miles de fotos (calles, lugares, alturas, anchos, edificios y casas), y después reconstruir (14‑dic, 6) | ⏳ |
 | A5 · los lugares fieles, con una ficha de fotos por lugar | ⏳ |
 | A6 · Orbe rediseñada, con forma de isla | ⏳ |
 | A9 · el arte procedural del mundo | ⏳ |
-| Repaso de la fase: lo que quedó atrás en el valle | ⏳ |
+| Repaso de la fase: lo que quedó atrás en el valle | 🔄 0.61: el separador verde se pisa como se dibuja; el escaneo del valle rehecho con el relieve de la 0.59 (0 costuras, 0 escalones en los nodos, 0 vías enterradas y 0 bordes con caída sin baranda; 36 calles de más del 40 % que hay que cotejar con fotos, como la Calle 59A, al 70 %) |
 
 ## Fase 2 · El juego
 | Qué | Estado |
@@ -81,7 +81,7 @@ Lo pidió el autor: las dos sesiones trabajan al mismo tiempo, cada una en una f
 | Qué | Estado |
 |---|---|
 | F7 · Google Play: la ficha, la DNDA y las pruebas con personas (`docs/F7-PULIR-Y-PUBLICAR.md`); las preguntas P‑1 a P‑11; la llave de subida la crea el autor | 🔄 0.58 «Lista para la tienda»: el `.aab` firmado con la clave de subida (`construir-release.sh`), la ficha en `arte/tienda/ficha-es-419.json` con sus topes vigilados y 5 capturas nuevas (`herramientas/capturas-tienda.mjs`) · falta lo del autor: la cuenta de Play Console y su verificación, la clave de subida en los secretos de `android-release`, las decisiones del § 2.2, las 12 personas por 14 días, el correo de `privacidad.html` y la DNDA |
-| La auditoría completa (todas las pruebas, los documentos, el HTML, el APK y los links), solo cuando todo esté a punto de quedar completo | ⏳ al final |
+| La auditoría completa (todas las pruebas, los documentos, el HTML, el APK y los links), solo cuando todo esté a punto de quedar completo | 🔄 empezada el 21‑dic (el autor: «cuando completes sigues con fase 4»): los 18 links externos de lo que ve el jugador y de los documentos vigentes responden; de 420 links internos de los documentos, 10 están rotos y son de historia (buzón y revisiones), así que se dejan; el relevo de la sección, la biblia y el README, al día con la 0.61; el trabajo «juego» de la CI ya tardaba hasta 40 minutos y el límite lo cortaba con todo en verde: el límite pasa a 60 (`.github/workflows/juego.yml`), sin quitar ninguna prueba; el HTML (la portada, el juego, la vitrina y la privacidad): en español de Colombia, con viewport y título, sin nombres de IA; la portada decía que El Metro 3D «viene en camino» y ya está publicado: ahora lleva su link. Falta el APK |
 | Publicar, como paso aparte | ⏳ al final |
 
 ---

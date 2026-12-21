@@ -11,7 +11,9 @@ jobs:
   juego:
     runs-on: ubuntu-latest
     # (6-dic) 40: el trabajo ya tardaba de 15 a 21 minutos y ahora lleva también la prueba de accesibilidad
-    timeout-minutes: 40
+    # (21-dic, auditoría de la fase 4) 60: con todas las pruebas de la 0.61 tarda de 26 a 40 minutos, y dos veces lo cortó el límite
+    # al subir las capturas, con todas sus pruebas ya en verde. No se quita ni se acorta ninguna prueba
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4

@@ -64,14 +64,23 @@
 
 ---
 
-## 3. Lo que hay hoy: Run City 0.49.0 «El monte»
+## 3. Lo que hay hoy: Run City 0.61.0 «Repaso del valle» (21‑dic)
 
-**Los links** (los de `main`; la 0.48.0 y la 0.49.0 salen de la PR #194, del 16‑dic):
+**Los links** (los de `main`):
 - **Web:** https://juanfeliperico369-stack.github.io/Run-City/
 - **APK:** https://github.com/juanfeliperico369-stack/Run-City/releases/latest/download/RunCity.apk
 - **Run City Directo (la segunda versión):** web https://juanfeliperico369-stack.github.io/Run-City/directo/ · APK https://github.com/juanfeliperico369-stack/Run-City/releases/latest/download/RunCityDirecto.apk
 
-**Lo nuevo de la 0.48.0 y la 0.49.0** (16‑dic; el detalle en `docs/BITACORA.md`):
+**Lo nuevo de la 0.50 a la 0.61** (20 y 21‑dic; el detalle en `docs/BITACORA.md` y el estado en `docs/PLAN-VIVO.md`). Desde el 20‑dic trabajan dos sesiones a la vez, cada una en su fase (§ «El reparto» del plan vivo):
+- **Fase 1, el valle:**
+  - 0.50 «Calles con oficio»: la superficie de las calles;
+  - 0.59 «Calles de verdad»: las calzadas de las avenidas ya no se montan y tienen su separador, las ciclorrutas van junto al bordillo y el relieve se cortó otra vez bajo las calles;
+  - 0.61 «Repaso del valle»: el separador se pisa como se dibuja y el escaneo del valle está al día.
+- **Fase 2, el juego:** 0.51 «Al pedal», 0.52 «Ladera abajo», 0.53 «A la mano», 0.54 «Rueda a rueda», 0.55 «Hoy en el valle», 0.56 «Calle despejada» y 0.57 «Los ocho en el valle».
+- **Fase 3, el rendimiento:** 0.60 «Tráfico sin tirones», la red del tráfico vivo por partes.
+- **Fase 4, la tienda:** 0.58 «Lista para la tienda», con el `.aab` firmado, la ficha (`arte/tienda/ficha-es-419.json`, cuyas novedades deben ser las de la versión: lo vigila `pruebas/arte-tienda.mjs`) y las capturas.
+
+**Historia de esta sección.** **Lo nuevo de la 0.48.0 y la 0.49.0** (16‑dic; el detalle en `docs/BITACORA.md`):
 - **Lo publicado va limpio:** sin comentarios ni notas de trabajo (`herramientas/limpiar-codigo.mjs`, comprobado por `pruebas/publicado.mjs`).
 - **Las ciclorrutas** se cruzan por la cebra y no se montan sobre las calzadas ni unas sobre otras.
 - **El Metrocable ya no se traba:** en cada estación se elige seguir, devolverse, transbordar o bajarse. Lo mismo en el Metro y el tranvía.

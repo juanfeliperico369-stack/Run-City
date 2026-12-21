@@ -2,6 +2,18 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 21-dic-2026 · 0.61.0 «Repaso del valle» · el separador que se pisa y el escaneo al día (fase 1)
+
+- **Lo pidió el autor (21‑dic):** «sigue y cuando completes sigues con fase 4».
+- **Hecho:**
+  - el separador verde de las avenidas (0.59) se dibuja a la altura del bordillo hasta la mitad entre las dos calzadas, pero la física solo subía hasta el ancho del andén: más allá, el jugador se hundía 15 cm en el pasto. Ahora cada corrida de separador es el piso de una pieza (`rejPiezas`, en `_anden` de `juego/src/mundo.js`), partida donde su altura cambia más de 0,2 m. No lleva «libre», así los postes y la gente siguen poniéndose en él;
+  - el escaneo del valle (`herramientas/escanear-valle.mjs`) rehecho con el relieve de la 0.59: 0 costuras, 0 escalones en los nodos, 0 vías enterradas y 0 bordes con caída sin baranda. Cerca de las vías hay más picos y acantilados (de 450 a 614 y de 401 a 556): son los cortes del relieve bajo las calles, con su muro de contención. Quedan 36 calles de más del 40 %, como la Calle 59A (70 %), que hay que cotejar con fotos;
+  - medido lo que pedía «lo que falta del mundo» (14‑dic, 5): ya está en los datos desde el 9‑dic (`mundo/tuberia/valle/destinos.py`), con 1 314 templos, 516 lugares de cultura, 5 072 colegios, 378 centros comerciales, 14 622 edificios con locales de primer piso, 1 045 canchas y 224 parques. Lo que falta es su diseño con fotos.
+- **Los pasos peatonales sueltos** que anoté en la 0.59 no están en los datos: ningún tramo peatonal queda aislado.
+- **Probado:** la sintaxis de `mundo.js`, `todo.mjs --sin-navegador` y `pruebas/todo.mjs`.
+- **Falta (necesita al autor):** las fotos para la verificación del craqueo por zonas y para la ficha de cada lugar (A5). A6 (Orbe con forma de isla) y A9 (el arte procedural) siguen pendientes.
+
+— la sección de Run City
 ## 21-dic-2026 · 0.60.0 «Tráfico sin tirones» · la red del tráfico vivo por partes (fase 3)
 
 - **Lo pidió el autor (21‑dic):** «Bien inicia fase 3». La Fase 3 pasa a la sesión de Run City; su primera fila era la red del tráfico vivo.
