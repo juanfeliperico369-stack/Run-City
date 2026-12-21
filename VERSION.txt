@@ -1,4 +1,4 @@
-Run City 0.58.0 (Lista para la tienda)
-Run-City=4a8dffa
+Run City 0.59.0 (Calles de verdad)
+Run-City=05d6db5
 motorcity=81c0241
-armado=f05416cc1a557400fef7
+armado=bfacbb42d060da561cac

@@ -1,7 +1,7 @@
 import { tipologia } from './procedural.js';
 import { THREE } from './motor.js';
 import { Malla, materialPlano, unir, transformada, rgb } from '../../comun/modelos/malla.js';
-import { distSeg, alturasTramo, enS, largo, desplazada, rejillaCalzadas, enOtraCalzada, hayOtraCalzada, sobreOtraVia, corridas, salidaDe, tablero, ladoGemela, tendida, recortesCruce, bandasCruce, piezasCruce } from './calzadas.js';
+import { distSeg, alturasTramo, enS, largo, desplazada, rejillaCalzadas, enOtraCalzada, calzadaParalela, hayOtraCalzada, sobreOtraVia, corridas, salidaDe, tablero, ladoGemela, tendida, recortesCruce, bandasCruce, piezasCruce } from './calzadas.js';
 import { CIUDAD } from '../../comun/modelos/ciudad.js';
 import { HITOS } from '../../comun/modelos/hitos.js';
 import { texturaFachada, texturaSuelo } from './texturas.js';
@@ -93,6 +93,34 @@ if (fantasma) sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fr
 mat.customProgramCacheKey = () => clavePrevia + (fantasma ? 'corte-fantasma' : descarte ? 'corte' : 'lejos') + (mat.map ? '-mapa' : '') + (liso ? '-liso-tapa' : '');
 return mat;
 }
+function materialVia(tex, fija = 0) {
+const m = new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+m.onBeforeCompile = sh => {
+sh.uniforms.uGrano = { value: tex };
+sh.vertexShader = (fija ? '' : 'attribute float aClase;\n') + 'varying float vClase;\nvarying vec3 vViaM;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n\tvClase = ' + (fija ? fija.toFixed(1) : 'aClase') + '; vViaM = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+sh.fragmentShader = 'uniform sampler2D uGrano;\nvarying float vClase;\nvarying vec3 vViaM;\nfloat hashVia(vec2 c){ return fract(sin(dot(c, vec2(127.1, 311.7))) * 43758.5453); }\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+	{ float k = floor(vClase + 0.5); vec2 p = vViaM.xz;
+	  float det = 1.0 - smoothstep(60.0, 200.0, distance(vViaM, cameraPosition));
+	  float g0 = texture2D(uGrano, p / 0.8 + vec2(0.31, 0.17)).g, g1 = texture2D(uGrano, p / 9.0 + vec2(0.71, 0.43)).g;
+	  float f = 1.0;
+	  if (k > 0.5 && k < 1.5) {
+	    /* el grano del agregado, fino; las manchas, suaves y grandes (aceite, sello de grietas), sin celdas que se noten */
+	    float g2 = texture2D(uGrano, p / 31.0 + vec2(0.17, 0.83)).g;
+	    float arido = hashVia(floor(p * 14.0));
+	    f = mix(0.95, 1.05, arido) * mix(0.9, 1.08, g1) * mix(0.96, 1.04, g0) * mix(0.9, 1.06, smoothstep(0.3, 0.7, g2));
+	  } else if (k > 1.5 && k < 2.5) {
+	    vec2 q = p / 0.4, fq = fract(q); float jun = min(min(fq.x, 1.0 - fq.x), min(fq.y, 1.0 - fq.y));
+	    f = mix(0.74, 1.0, smoothstep(0.02, 0.07, jun)) * mix(0.93, 1.06, hashVia(floor(q))) * mix(0.94, 1.05, g1);
+	  } else if (k > 2.5 && k < 3.5) {
+	    f = mix(0.74, 1.0, smoothstep(0.3, 0.62, g1 * 0.7 + hashVia(floor(p * 9.0)) * 0.3));
+	  } else if (k > 3.5) {
+	    f = mix(0.92, 1.07, hashVia(floor(p * 10.0))) * mix(0.93, 1.06, g1);
+	  }
+	  diffuseColor.rgb *= mix(1.0, f, det); }`);
+};
+m.customProgramCacheKey = () => 'via-superficie' + fija;
+return m;
+}
 function materialSuelo(tex) {
 const m = new THREE.MeshLambertMaterial({ vertexColors: true });
 m.onBeforeCompile = sh => {
@@ -128,6 +156,8 @@ const PISO_PIEZA = { estadio_abierto: 0.2, campus_universidad: 0.6, skatepark_4s
 biblioteca_piramide: 26.6, biblioteca_espana: 13 }, SUBE_PIEZA = 1.2;
 const PIEZA_ABIERTA = new Set(['parque_luces']);
 const ANDEN_ALTO = 0.15, ANDEN_RAMPA = 1.2;
+const ASFALTO = '#363b41', CONCRETO = '#cfcbc1', SEPARADOR = '#6d8f50', SEPARADOR_MAX = 14;
+const asfaltoDe = z => mezclar(rgb(ASFALTO), rgb(z.via[0]), 0.1), andenDe = z => mezclar(rgb(CONCRETO), rgb(z.via[1]), 0.4);
 export const CICLORRUTA = '#2e9d55';
 const conAndenAlto = t => t.red === 'vial' && !t.nivel && t.tipo !== 'peatonal' && !AEROPUERTO[t.tipo] && Number.isFinite(t.calzada_m) && t.ancho_m - t.calzada_m >= 0.8;
 const rampaAnden = (s, c) => Math.max(0, Math.min(1, (s - c.s0) / ANDEN_RAMPA, (c.s1 - s) / ANDEN_RAMPA));
@@ -149,6 +179,15 @@ function cinta(out, pts, ancho, color, dy, desplaz = 0, guias = null, saltar = n
 const c = rgb(color), n = pts.length; if (n < 2) return;
 const { L, R } = bordesCinta(pts, ancho, dy, desplaz, guias);
 for (let i = 1; i < n; i++) { if (saltar && saltar(i)) continue; triArriba(out, L[i - 1], R[i - 1], R[i], c); triArriba(out, L[i - 1], R[i], L[i], c); }
+}
+function murete(out, pts, ancho, alto, dy, cTop, cLado, desplaz = 0) {
+if (pts.length < 2) return;
+cinta(out, pts, ancho, cTop, dy + alto, desplaz);
+const { L, R } = bordesCinta(pts, ancho, dy + alto, desplaz), c = rgb(cLado);
+const cara = (A, B, abajo) => { const a0 = [A[0], A[1] - alto, A[2]], b0 = [B[0], B[1] - alto, B[2]], dx = B[0] - A[0], dz = B[2] - A[2], l = Math.hypot(dx, dz) || 1;
+const nx = -dz / l * abajo, nz = -dx / l * abajo;
+for (const q of abajo > 0 ? [A, a0, b0, A, b0, B] : [A, b0, a0, A, B, b0]) { out.pos.push(q[0], q[1], -q[2]); out.col.push(c[0], c[1], c[2]); out.nor.push(nx, 0, nz); } };
+for (let i = 1; i < pts.length; i++) { cara(L[i - 1], L[i], 1); cara(R[i - 1], R[i], -1); }
 }
 function bordesCinta(pts, ancho, dy, desplaz = 0, guias = null) {
 const n = pts.length, L = [], R = [];
@@ -261,9 +300,17 @@ for (const t of tri) triArriba(out, [pol[t[0]][0], y, pol[t[0]][1]], [pol[t[1]][
 function geometriaDe(out) {
 const g = new THREE.BufferGeometry();
 g.setAttribute('position', new THREE.Float32BufferAttribute(out.pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(out.nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(out.col, 3));
+if (out.cla && out.cla.length * 3 === out.pos.length) g.setAttribute('aClase', new THREE.Float32BufferAttribute(out.cla, 1));
 g.computeBoundingSphere(); return g;
 }
 const nuevo = () => ({ pos: [], col: [], nor: [] });
+function unirGeometrias(a, b, k) {
+const g = new THREE.BufferGeometry(), na = a.getAttribute('position').count, nb = b.getAttribute('position').count;
+for (const [nom, t] of [['position', 3], ['normal', 3], ['color', 3]]) { const r = new Float32Array((na + nb) * t); r.set(a.getAttribute(nom).array.subarray(0, na * t)); r.set(b.getAttribute(nom).array.subarray(0, nb * t), na * t); g.setAttribute(nom, new THREE.Float32BufferAttribute(r, t)); }
+const c = new Float32Array(na + nb), ca = a.getAttribute('aClase'); if (ca) c.set(ca.array.subarray(0, na)); c.fill(k, na); g.setAttribute('aClase', new THREE.Float32BufferAttribute(c, 1));
+g.computeBoundingSphere(); return g;
+}
+function claseHasta(out, k) { if (!out.cla) return; const n = out.pos.length / 3; while (out.cla.length < n) out.cla.push(out._k || 0); out._k = k; }
 const SIN_TRAMOS = Object.freeze([]);
 const especie = r => { const v = r(); return v < 0.42 ? 0 : v < 0.62 ? 1 : v < 0.75 ? 2 : v < 0.86 ? 3 : 4; };
 const PASTEL = ['#bfe3d0', '#f2c6b4', '#f6e3a1', '#c9dcef', '#f4f0e6', '#eab8c8', '#d9eab0'];
@@ -379,7 +426,8 @@ const fach = texturaFachada();
 const fachadaCon = (side, descarte) => conCorte(new THREE.MeshLambertMaterial({ vertexColors: true, side, ...(side === THREE.FrontSide ? { shadowSide: THREE.DoubleSide } : {}), map: fach.mapa, emissiveMap: fach.luz, emissive: new THREE.Color('#ffffff'), emissiveIntensity: 0.0 }), false, true, descarte);
 this.mat = {
 terreno: materialSuelo(texturaSuelo()),
-via: new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
+via: materialVia(texturaSuelo()),
+losa: materialVia(texturaSuelo(), 2),
 agua: materialAgua({ vertexColors: true, transparent: true, opacity: 0.88, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
 edificio: fachadaCon(THREE.DoubleSide, true),
 volumen: fachadaCon(THREE.FrontSide, true),
@@ -856,7 +904,7 @@ _bordes(s, g) { const it = this._bordesPorPartes(s, g); let r; do r = it.next();
 *_bordesPorPartes(s, g) {
 if (g.userData.bordes) return; g.userData.bordes = true;
 let tPaso = performance.now();
-const R = this._calzadasDe(s), G = rejillaPisable(R), mm = new Malla(), pinta = this._pinturaCiclo(s);
+const R = this._calzadasDe(s), G = rejillaPisable(R), mm = new Malla(), mmLosa = new Malla(), pinta = this._pinturaCiclo(s);
 const alt = (x, zs) => { const id = this.idSector(x, zs); if (id && !this.datos.has(id)) return null; return this._alturaEn(id ? this.datos.get(id) : s, x, zs); };
 let barandas = 0, muros = 0, andenes = 0;
 for (const t of s.tramos) {
@@ -864,7 +912,7 @@ if (performance.now() - tPaso > 6) { const sc = this._sectorConstruyendo; this._
 if (t.red !== 'vial' || AEROPUERTO[t.tipo] || t.nivel || t.puntos.length < 2) continue;
 const n0 = this.nodos.get(t.desde); if (!n0) continue;
 const p30 = alturasTramo(t, n0.altura_m), viva = this._aNivel(t, p30, s), p3t = viva ? viva.q : p30, sube = conAndenAlto(t) ? ANDEN_ALTO : 0;
-if (sube) andenes += this._anden(mm, t, p3t, R, pinta);
+if (sube) andenes += this._anden(mm, t, p3t, R, pinta, mmLosa);
 const b = bordesDeVia(viva ? p3t.map(p => [p[0], p[2]]) : t.puntos, p3t, t.ancho_m / 2, alt, (x, zs, y) => enOtraPisable(G, x, zs, y, t));
 for (const w of b.muros) for (let i = 1; i < w.puntos.length; i++) {
 const a = w.puntos[i - 1], c = w.puntos[i];
@@ -886,6 +934,11 @@ barandas += l;
 }
 this.stats.barandas_m = (this.stats.barandas_m || 0) + barandas; this.stats.muros_m = (this.stats.muros_m || 0) + muros; this.stats.andenes_m = (this.stats.andenes_m || 0) + andenes;
 if (mm.v.length) { const m = new THREE.Mesh(mm.geometria(), this.mat.plano); m.name = 'bordes'; m.receiveShadow = true; g.add(m); }
+if (mmLosa.v.length) {
+const gl = mmLosa.geometria(), vias = g.getObjectByName('vias');
+if (vias) { const viejo = vias.geometry; vias.geometry = unirGeometrias(viejo, gl, 2); viejo.dispose(); gl.dispose(); }
+else { const m = new THREE.Mesh(gl, this.mat.losa); m.name = 'losas'; m.receiveShadow = true; g.add(m); }
+}
 if (pinta) this._colgarPintura(g, pinta);
 }
 _pinturaCiclo(s) {
@@ -926,10 +979,10 @@ const P = this._pinturaCiclo(s) || new PinturaCiclo([], new Set()), L = v.losas;
 for (let i = 0; i < L.length; i += 12) P.losa([L[i], L[i + 1], L[i + 2]], [L[i + 3], L[i + 4], L[i + 5]], [L[i + 6], L[i + 7], L[i + 8]], [L[i + 9], L[i + 10], L[i + 11]]);
 this._colgarPintura(g, P);
 }
-_anden(mm, t, p3, R, pinta = null) {
+_anden(mm, t, p3, R, pinta = null, mmLosa = mm) {
 const c = this._cortesAnden(t), s0 = Math.max(0, c.s0), s1 = Math.min(c.L, c.s1); if (s1 - s0 < 0.5) return 0;
 const rc = t.calzada_m / 2, ro = t.ancho_m / 2, mitad = (rc + ro) / 2, fuera = new Set([t]);
-const m0 = t.puntos[Math.floor(t.puntos.length / 2)], losa = this.zonaEn(m0[0], m0[1]).via[1], bordillo = '#d6d2c8', costado = '#a8a398';
+const m0 = t.puntos[Math.floor(t.puntos.length / 2)], losa = andenDe(this.zonaEn(m0[0], m0[1])), bordillo = '#d6d2c8', costado = '#a8a398';
 const marcas = new Set([s0, s1, Math.min(s1, c.s0 + ANDEN_RAMPA), Math.max(s0, c.s1 - ANDEN_RAMPA)]);
 let acc = 0; for (let i = 1; i < t.puntos.length; i++) { acc += Math.hypot(t.puntos[i][0] - t.puntos[i - 1][0], t.puntos[i][1] - t.puntos[i - 1][1]); if (acc > s0 && acc < s1) marcas.add(acc); }
 const base = [...marcas].filter(s => s >= s0 && s <= s1).sort((a, b) => a - b), ss = [];
@@ -945,19 +998,27 @@ const nor = P.map((p, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(n 
 const arriba = ss.map(s => 0.1 + ANDEN_ALTO * rampaAnden(s, c)), sube = i => arriba[i] > 0.105;
 let metros = 0;
 for (const sx of [-1, 1]) {
-const ok = P.map((p, i) => !enOtraCalzada(R, p[0] + nor[i][0] * sx * mitad, p[2] + nor[i][1] * sx * mitad, p[1] + 0.1, fuera));
+const sep = P.map((p, i) => { const ux = nor[i][1], uz = -nor[i][0];
+for (let d = rc + 0.5; d <= rc + SEPARADOR_MAX; d += 0.5) if (calzadaParalela(R, p[0] + nor[i][0] * sx * d, p[2] + nor[i][1] * sx * d, p[1] + 0.1, fuera, ux, uz)) return Math.max(rc + 0.2, (rc + d - 0.25) / 2);
+return 0; });
+const ok = P.map((p, i) => sep[i] > 0 || !enOtraCalzada(R, p[0] + nor[i][0] * sx * mitad, p[2] + nor[i][1] * sx * mitad, p[1] + 0.1, fuera));
+const fin = i => sep[i] || ro;
 const en = (i, o, dy) => [P[i][0] + nor[i][0] * sx * o, P[i][1] + dy, -(P[i][2] + nor[i][1] * sx * o)];
 const enMapa = (i, o, dy) => [P[i][0] + nor[i][0] * sx * o, P[i][1] + dy, P[i][2] + nor[i][1] * sx * o];
 const haciaEje = i => [-nor[i][0] * sx, 0, nor[i][1] * sx], haciaFuera = i => [nor[i][0] * sx, 0, -nor[i][1] * sx], adelante = i => [nor[i][1], 0, nor[i][0]];
 for (let i = 0; i < n; i++) {
 if (!ok[i]) continue;
-if (sube(i) && (i === 0 || !ok[i - 1])) { const h = adelante(i); caraHacia(mm, en(i, rc, 0.1), en(i, ro, -0.05), en(i, ro, arriba[i]), en(i, rc, arriba[i]), bordillo, [-h[0], 0, -h[2]]); }
-if (i === n - 1 || !ok[i + 1]) { if (sube(i)) caraHacia(mm, en(i, rc, 0.1), en(i, ro, -0.05), en(i, ro, arriba[i]), en(i, rc, arriba[i]), bordillo, adelante(i)); continue; }
+if (sube(i) && (i === 0 || !ok[i - 1])) { const h = adelante(i); caraHacia(mm, en(i, rc, 0.1), en(i, fin(i), -0.05), en(i, fin(i), arriba[i]), en(i, rc, arriba[i]), bordillo, [-h[0], 0, -h[2]]); }
+if (i === n - 1 || !ok[i + 1]) { if (sube(i)) caraHacia(mm, en(i, rc, 0.1), en(i, fin(i), -0.05), en(i, fin(i), arriba[i]), en(i, rc, arriba[i]), bordillo, adelante(i)); continue; }
 if (!sube(i) && !sube(i + 1)) continue;
-caraHacia(mm, en(i, rc, arriba[i]), en(i + 1, rc, arriba[i + 1]), en(i + 1, ro, arriba[i + 1]), en(i, ro, arriba[i]), losa, [0, 1, 0]);
+const esSep = sep[i] > 0 || sep[i + 1] > 0;
+if (esSep) caraHacia(mm, en(i, rc, arriba[i]), en(i + 1, rc, arriba[i + 1]), en(i + 1, fin(i + 1), arriba[i + 1]), en(i, fin(i), arriba[i]), SEPARADOR, [0, 1, 0]);
+else {
+caraHacia(mmLosa, en(i, rc, arriba[i]), en(i + 1, rc, arriba[i + 1]), en(i + 1, ro, arriba[i + 1]), en(i, ro, arriba[i]), losa, [0, 1, 0]);
 if (pinta) pinta.losa(enMapa(i, rc, arriba[i]), enMapa(i + 1, rc, arriba[i + 1]), enMapa(i + 1, ro, arriba[i + 1]), enMapa(i, ro, arriba[i]));
+}
 caraHacia(mm, en(i, rc, 0.1), en(i + 1, rc, 0.1), en(i + 1, rc, arriba[i + 1]), en(i, rc, arriba[i]), bordillo, haciaEje(i));
-caraHacia(mm, en(i, ro, arriba[i]), en(i + 1, ro, arriba[i + 1]), en(i + 1, ro, -0.05), en(i, ro, -0.05), costado, haciaFuera(i));
+if (!esSep) caraHacia(mm, en(i, ro, arriba[i]), en(i + 1, ro, arriba[i + 1]), en(i + 1, ro, -0.05), en(i, ro, -0.05), costado, haciaFuera(i));
 metros += Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][2] - P[i][2]);
 }
 }
@@ -1250,7 +1311,7 @@ if (out.pos.length) { const m = new THREE.Mesh(geometriaDe(out), this.mat.agua);
 }
 if (performance.now() - tPaso > 6) { this._sectorConstruyendo = null; yield; tPaso = performance.now(); this._sectorConstruyendo = id; }
 {
-const out = nuevo(), lineas = nuevo(), decks = [], cebrasCiclo = [];
+const out = { ...nuevo(), cla: [] }, lineas = nuevo(), decks = [], cebrasCiclo = [];
 const R = this._calzadasDe(s), fueraDe = t => this._fueraDe(t);
 for (const t of s.tramos) {
 if (performance.now() - tPaso > 6) { this._sectorConstruyendo = null; yield; tPaso = performance.now(); this._sectorConstruyendo = id; }
@@ -1258,16 +1319,17 @@ const n0 = this.nodos.get(t.desde); if (!n0) continue;
 const p3 = alturasTramo(t, n0.altura_m), m0 = t.puntos[Math.floor(t.puntos.length / 2)], zona = zonaDe(m0[0], m0[1]);
 if (t.red === 'vial' && AEROPUERTO[t.tipo]) {
 for (let i = 1; i < t.puntos.length; i++) { const A = t.puntos[i - 1], Bv = t.puntos[i], rv = t.ancho_m / 2 + 0.5; this._agregar(this.rejVia, { a: A, b: Bv, r: rv, rs: t.ancho_m / 2, ha: p3[i - 1][1] + 0.1, hb: p3[i][1] + 0.1 }, Math.min(A[0], Bv[0]) - rv, Math.min(A[1], Bv[1]) - rv, Math.max(A[0], Bv[0]) + rv, Math.max(A[1], Bv[1]) + rv); }
-losa(out, p3, t.calzada_m, AEROPUERTO[t.tipo], 0.1);
+claseHasta(out, 1); losa(out, p3, t.calzada_m, AEROPUERTO[t.tipo], 0.1); claseHasta(out, 0);
 this._marcasAeropuerto(lineas, t, densa(p3, 10), s);
 } else if (t.red === 'vial') {
-const asfalto = mezclar(rgb('#4f555c'), rgb(zona.via[0]), 0.18), td = t.nivel >= 1 ? this._tendida(t, p3, s) : this._aNivel(t, p3, s), pv = td ? td.q : p3;
+const asfalto = asfaltoDe(zona), anden = andenDe(zona), td = t.nivel >= 1 ? this._tendida(t, p3, s) : this._aNivel(t, p3, s), pv = td ? td.q : p3;
 if (t.nivel >= 1) decks.push({ t, p3 });
 const b0 = this._cruce(t.desde)?.bandas.get(t), b1 = this._cruce(t.hasta)?.bandas.get(t);
-if (!b0 && !b1) cinta(out, pv, t.ancho_m, zona.via[1], 0.07);
+claseHasta(out, 2);
+if (!b0 && !b1) cinta(out, pv, t.ancho_m, anden, 0.07);
 else if (t.ancho_m - t.calzada_m > 0.1) {
 const Lb = largo(pv), fr = (t.ancho_m - t.calzada_m) / 2, o = (t.ancho_m + t.calzada_m) / 4;
-const franja = (a, b, lado) => { if (b - a > 0.05) cinta(out, recorte(pv, a, b), fr, zona.via[1], 0.07, lado * o); };
+const franja = (a, b, lado) => { if (b - a > 0.05) cinta(out, recorte(pv, a, b), fr, anden, 0.07, lado * o); };
 franja(b0 ? b0.izq : 0, Lb - (b1 ? b1.der : 0), 1); franja(b0 ? b0.der : 0, Lb - (b1 ? b1.izq : 0), -1);
 }
 const alto = conAndenAlto(t), viva = td && !(t.nivel >= 1), P2 = viva ? pv.map(p => [p[0], p[2]]) : t.puntos, H3 = viva ? pv : p3; let sAc = 0;
@@ -1277,14 +1339,14 @@ if (alto) Object.assign(e, { tramo: t, rc: t.calzada_m / 2, sa: sAc, sb: sAc + l
 this._agregar(this.rejVia, e, Math.min(A[0], Bv[0]) - rv, Math.min(A[1], Bv[1]) - rv, Math.max(A[0], Bv[0]) + rv, Math.max(A[1], Bv[1]) + rv);
 }
 if (td && !viva) this._pisable(td, t.ancho_m / 2 + 0.5, t.ancho_m / 2, 0.1);
-cinta(out, pv, t.calzada_m, asfalto, 0.1);
-this._marcasVia(out, lineas, t, pv, R, fueraDe(t));
+claseHasta(out, 1); cinta(out, pv, t.calzada_m, asfalto, 0.1);
+claseHasta(out, 0); this._marcasVia(out, lineas, t, pv, R, fueraDe(t));
 } else {
 const td = t.nivel >= 1 ? this._tendida(t, p3, s) : this._aNivel(t, p3, s), pv = td ? td.q : p3;
 if (t.nivel >= 1) decks.push({ t, p3 });
 const cq = this._trazoCiclo(t, pv, s); cebrasCiclo.push(...cq.cebras);
-const cb = rgb(BORDE_CICLO); hilosBorde(cq, DY_BORDE_CICLO, (a, b, c) => triArriba(out, a, b, c, cb));
-cinta(out, cq.pts, cq.anchos, CICLORRUTA, 0.125, 0, cq.guias, cq.salta); if (!t.nivel) t._pv = pv;
+claseHasta(out, 0); const cb = rgb(BORDE_CICLO); hilosBorde(cq, DY_BORDE_CICLO, (a, b, c) => triArriba(out, a, b, c, cb));
+claseHasta(out, 4); cinta(out, cq.pts, cq.anchos, CICLORRUTA, 0.125, 0, cq.guias, cq.salta); claseHasta(out, 0); if (!t.nivel) t._pv = pv;
 for (let i = 1; i < t.puntos.length; i++) { const A = t.puntos[i - 1], Bv = t.puntos[i], rv = t.ancho_m / 2 + 0.6; this._agregar(this.rejVia, { a: A, b: Bv, r: rv, rs: t.ancho_m / 2 + 0.25, ha: t.nivel ? null : p3[i - 1][1] + 0.125, hb: p3[i][1] + 0.125 }, Math.min(A[0], Bv[0]) - rv, Math.min(A[1], Bv[1]) - rv, Math.max(A[0], Bv[0]) + rv, Math.max(A[1], Bv[1]) + rv); }
 if (td) this._pisable(td, t.ancho_m / 2 + 0.6, t.ancho_m / 2 + 0.25, 0.125);
 for (const r of cq.rayas) this._discontinua(lineas, r, LINEA_CICLO, 0.13);
@@ -1297,15 +1359,17 @@ for (const n of s.nodos) {
 if (performance.now() - tPaso > 6) { this._sectorConstruyendo = null; yield; tPaso = performance.now(); this._sectorConstruyendo = id; }
 const cr = this._cruce(n.id);
 if (cr) {
-const pz = this._piezasCruce(cr, s), zn = zonaDe(...n.posicion), asfalto = mezclar(rgb('#4f555c'), rgb(zn.via[0]), 0.18), anden = rgb(zn.via[1]);
+const pz = this._piezasCruce(cr, s), zn = zonaDe(...n.posicion), asfalto = asfaltoDe(zn), anden = andenDe(zn);
 const abanico = (H, dy, c) => { for (let i = 1; i < H.length - 1; i++) triArriba(out, [H[0][0], H[0][1] + dy, H[0][2]], [H[i][0], H[i][1] + dy, H[i][2]], [H[i + 1][0], H[i + 1][1] + dy, H[i + 1][2]], c); };
-for (const H of pz.cunas) abanico(H, 0.1, asfalto);
-for (const H of pz.esquinas) abanico(H, 0.07, anden);
+claseHasta(out, 1); for (const H of pz.cunas) abanico(H, 0.1, asfalto);
+claseHasta(out, 2); for (const H of pz.esquinas) abanico(H, 0.07, anden); claseHasta(out, 0);
 }
 if (n.cruce === 'cebra' || n.cruce === 'semaforo') this._cebras(lineas, n, cr, s, cebrasHechas);
 if (n.cruce === 'semaforo') this.semaforos.push({ n, sector: id });
 }
+claseHasta(out, 3);
 for (const k of Object.keys(out)) if (Array.isArray(lineas[k])) for (let i = 0; i < lineas[k].length; i++) out[k].push(lineas[k][i]);
+claseHasta(out, 0);
 if (out.pos.length) { const m = new THREE.Mesh(geometriaDe(out), this.mat.via); m.name = 'vias'; m.receiveShadow = true; g.add(m); }
 this._puentes(g, decks, s, R);
 }
@@ -2067,13 +2131,30 @@ const c = t.calzada_m, borde = c / 2 - 0.2, tipo = t.tipo, gemela = tipo === 'av
 const linea = (q, desplaz, ancho, color, dy) => { for (const r of corridas(R, q, desplaz, fuera)) cinta(lineas, r, ancho, color, dy, desplaz); };
 const discontinua = (q, desplaz, color, dy, ancho = 0.12) => { for (const r of corridas(R, q, desplaz, fuera)) this._discontinua(lineas, r, color, dy, 3, 4, ancho, desplaz); };
 for (const sx of [-1, 1]) linea(p3, sx * borde, 0.14, gemela === sx ? '#ffd23a' : '#f4f1e6', 0.115);
+if (conAndenAlto(t)) {
+const o = c / 2 - 0.16;
+for (const sx of [-1, 1]) for (const r of corridas(R, p3, sx * o, fuera)) {
+cinta(out, r, 0.32, '#8e8b83', 0.108, sx * o);
+const L = largo(r);
+for (let d = sx > 0 ? 6 : 21; d < L - 4; d += 30) { const q = recorte(r, d, d + 0.9); if (q.length > 1) cinta(out, q, 0.34, '#34373a', 0.112, sx * (c / 2 - 0.19)); }
+}
+const tapa = rgb('#4b4e51');
+for (const r of corridas(R, p3, 0, fuera)) {
+const L = largo(r);
+for (let d = 14; d < L - 10; d += 45) {
+const P = enS(r, d), Q = enS(r, d + 0.5), dx = Q[0] - P[0], dz = Q[2] - P[2], l = Math.hypot(dx, dz) || 1, lado = c / 4 * ((Math.round(d / 45) % 2) ? 1 : -1);
+const cx = P[0] - dz / l * lado, cz = P[2] + dx / l * lado, y = P[1] + 0.112, ctr = [cx, y, cz];
+for (let k = 0; k < 10; k++) { const a0 = k / 10 * Math.PI * 2, a1 = (k + 1) / 10 * Math.PI * 2; triArriba(out, ctr, [cx + Math.cos(a0) * 0.34, y, cz + Math.sin(a0) * 0.34], [cx + Math.cos(a1) * 0.34, y, cz + Math.sin(a1) * 0.34], tapa); }
+}
+}
+}
 if (gemela) {
 const n = Math.max(1, Math.min(5, Math.round(c / 3.4)));
 for (let k = 1; k < n; k++) discontinua(p3, -c / 2 + k * c / n, '#f4f1e6', 0.12);
 } else if (tipo === 'avenida') {
 const L = largo(p3), corte = id => { const vs = this._tramosDeNodo(id).filter(u => u.red === 'vial'); if (vs.length >= 3) { const d = this._cruce(id)?.de.get(t); return d !== undefined && d !== null ? d + 4.4 : Math.max(...vs.map(u => u.calzada_m)) / 2 + 4.6; } const otra = vs.find(u => u !== t); return otra && otra.tipo === 'avenida' ? 0 : otra ? 6 : 3; };
 const sep = recorte(p3, corte(t.desde), L - corte(t.hasta));
-if (sep.length > 1) for (const r of corridas(R, sep, 0, fuera)) cinta(out, r, 1.4, '#6f9e5a', 0.105);
+if (sep.length > 1) for (const r of corridas(R, sep, 0, fuera, 1.2, 4)) murete(out, r, 1.4, 0.15, 0.1, SEPARADOR, '#d6d2c8');
 for (const s2 of [-1, 1]) discontinua(p3, s2 * c / 4, '#f4f1e6', 0.12);
 } else if (tipo !== 'glorieta' && tipo !== 'peatonal') discontinua(p3, 0, tipo === 'carretera' ? '#ffd23a' : '#f4f1e6', 0.118, 0.14);
 }

@@ -28,11 +28,21 @@ for (let i = 1; i < p3.length; i++) { const a = p3[i - 1], b = p3[i]; poner({ t,
 for (const d of discos) poner(d, d.c[0] - d.r, d.c[1] - d.r, d.c[0] + d.r, d.c[1] + d.r);
 return R;
 }
-export function enOtraCalzada(R, x, z, h, fuera) {
+export function enOtraCalzada(R, x, z, h, fuera, tol = 1.5) {
 const l = R.get(claveCalzada(Math.floor(x / CELDA_CALZADA), Math.floor(z / CELDA_CALZADA))); if (!l) return false;
 for (const o of l) {
-if (o.n) { if (Math.abs(h - o.h) < 1.5 && (o.pol ? dentroPoligono([x, z], o.pol) : Math.hypot(x - o.c[0], z - o.c[1]) < o.r)) return true; continue; }
+if (o.n) { if (Math.abs(h - o.h) < tol && (o.pol ? dentroPoligono([x, z], o.pol) : Math.hypot(x - o.c[0], z - o.c[1]) < o.r)) return true; continue; }
 if (fuera.has(o.t)) continue;
+const s = distSeg([x, z], o.a, o.b);
+if (s.d < o.r && Math.abs(h - (o.ha + (o.hb - o.ha) * s.t)) < tol) return true;
+}
+return false;
+}
+export function calzadaParalela(R, x, z, h, fuera, ux, uz) {
+const l = R.get(claveCalzada(Math.floor(x / CELDA_CALZADA), Math.floor(z / CELDA_CALZADA))); if (!l) return false;
+for (const o of l) {
+if (o.n || fuera.has(o.t)) continue;
+const dx = o.b[0] - o.a[0], dz = o.b[1] - o.a[1], L = Math.hypot(dx, dz); if (L < 0.5 || Math.abs((dx * ux + dz * uz) / L) < 0.9) continue;
 const s = distSeg([x, z], o.a, o.b);
 if (s.d < o.r && Math.abs(h - (o.ha + (o.hb - o.ha) * s.t)) < 1.5) return true;
 }
@@ -47,7 +57,7 @@ export function hayOtraCalzada(R, x0, z0, x1, z1, fuera) {
 for (let i = Math.floor(x0 / CELDA_CALZADA); i <= Math.floor(x1 / CELDA_CALZADA); i++) for (let j = Math.floor(z0 / CELDA_CALZADA); j <= Math.floor(z1 / CELDA_CALZADA); j++) { const l = R.get(claveCalzada(i, j)); if (l) for (const o of l) if (o.n || !fuera.has(o.t)) return true; }
 return false;
 }
-export function corridas(R, p3, desplaz, fuera, paso = 1.2) {
+export function corridas(R, p3, desplaz, fuera, paso = 1.2, tol = 1.5) {
 const runs = []; let run = null, prev = null;
 const mezcla = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
 const hayOtra = (x0, z0, x1, z1) => hayOtraCalzada(R, x0, z0, x1, z1, fuera);
@@ -57,7 +67,7 @@ const m = Math.abs(desplaz) + 0.5, cerca = hayOtra(Math.min(a[0], b[0]) - m, Mat
 const k = cerca ? Math.max(1, Math.ceil(l / paso)) : 1;
 for (let j = i === 1 ? 0 : 1; j <= k; j++) {
 const P = j === k ? b : j === 0 ? a : mezcla(a, b, j / k);
-const dentro = cerca && enOtraCalzada(R, P[0] + nx * desplaz, P[2] + nz * desplaz, P[1], fuera);
+const dentro = cerca && enOtraCalzada(R, P[0] + nx * desplaz, P[2] + nz * desplaz, P[1], fuera, tol);
 if (!dentro) { if (!run) run = prev ? [mezcla(prev, P, 0.5)] : []; if (j === k || !prev) run.push(P); }
 else if (run) { run.push(mezcla(prev, P, 0.5)); if (run.length > 1) runs.push(run); run = null; }
 prev = P;

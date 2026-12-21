@@ -1,3 +1,4 @@
+import { cicloAlBorde, gemelasSinSolape } from './calles-reales.js';
 const desplano = (v, ox, oz, k) => {
 const out = new Array(v.length / 2); let x = v[0], z = v[1];
 out[0] = [(ox * k + x) / k, (oz * k + z) / k];
@@ -17,6 +18,7 @@ if (t.h_cm) { const a = new Array(t.h_cm.length); let v = 0; for (let i = 0; i <
 }
 const R = s.relieve;
 if (R && R.alturas_cm) { const a = new Array(R.alturas_cm.length); let v = 0; for (let i = 0; i < a.length; i++) { v += R.alturas_cm[i]; a[i] = v / 100; } R.alturas_m = a; delete R.alturas_cm; }
+gemelasSinSolape(s); cicloAlBorde(s);
 delete s.formato;
 return s;
 }
