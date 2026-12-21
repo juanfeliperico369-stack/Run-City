@@ -953,8 +953,8 @@
    "nombre": "Estación Las Bicis · Junín",
    "sector": "V59_102",
    "centro": [
-    14838.7,
-    25665.2
+    14882.7,
+    25715.2
    ],
    "frente": [
     -0.784,
@@ -1184,8 +1184,8 @@
    "nombre": "Estación Las Bicis · Área Metropolitana",
    "sector": "V57_99",
    "centro": [
-    14372.6,
-    24922.4
+    14352.6,
+    24890.4
    ],
    "frente": [
     0.924,
@@ -1794,7 +1794,7 @@
    "sector": "V55_80",
    "centro": [
     13882,
-    20073.2
+    20069.2
    ],
    "frente": [
     -0.99,
@@ -1814,8 +1814,8 @@
    "nombre": "Estación Las Bicis · Monterrey",
    "sector": "V54_88",
    "centro": [
-    13706.6,
-    22225.4
+    13704.6,
+    22219.4
    ],
    "frente": [
     0.994,
@@ -1919,8 +1919,8 @@
    "nombre": "Estación Las Bicis · Ayurá",
    "sector": "V51_76",
    "centro": [
-    12777.3,
-    19012.7
+    12753.3,
+    19016.7
    ],
    "frente": [
     -0.575,
@@ -1940,8 +1940,8 @@
    "nombre": "Estación Las Bicis · Jardines",
    "sector": "V53_74",
    "centro": [
-    13492.6,
-    18568.4
+    13496.6,
+    18566.4
    ],
    "frente": [
     -0.524,
@@ -2148,10 +2148,10 @@
    "id": "est_bicis_portal",
    "modelo": "estacion_bicis",
    "nombre": "Estación Las Bicis · El Portal",
-   "sector": "V49_74",
+   "sector": "V49_75",
    "centro": [
-    12434.7,
-    18745
+    12438.7,
+    18753
    ],
    "frente": [
     -0.693,
@@ -2297,7 +2297,7 @@
    "nombre": "Estación Las Bicis · Parque Simón Bolívar",
    "sector": "V44_69",
    "centro": [
-    11128.1,
+    11130.1,
     17485.3
    ],
    "frente": [
@@ -4202,7 +4202,7 @@
    "sector": "V53_109",
    "centro": [
     13454.3,
-    27474
+    27470
    ],
    "frente": [
     -1,
@@ -4210,8 +4210,8 @@
    ],
    "ancho": 48,
    "fondo": 32,
-   "base_m": 1471.3,
-   "zocalo_m": 5.4,
+   "base_m": 1470.6,
+   "zocalo_m": 4.7,
    "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
    "dato": "Universidad Nacional de Colombia"
   },
@@ -4221,8 +4221,8 @@
    "nombre": "Campus universitario · Laureles",
    "sector": "V49_101",
    "centro": [
-    12300.3,
-    25306.3
+    12312.3,
+    25296.3
    ],
    "frente": [
     -0.699,
@@ -4231,7 +4231,7 @@
    "ancho": 48,
    "fondo": 32,
    "base_m": 1486.4,
-   "zocalo_m": 3.9,
+   "zocalo_m": 4.2,
    "fuente": "Overture Maps · base/land_use 2026-10-21.0 · OpenStreetMap · ODbL 1.0 · © colaboradores de OpenStreetMap",
    "dato": "Universidad Pontificia Bolivariana"
   }
