@@ -115,6 +115,32 @@ export function gemelasSinSolape(s) {
       if (c < t.calzada_m - 0.2) nueva.set(t, Math.min(nueva.get(t) ?? Infinity, c));
     }
   }
+  /* la misma calle sigue igual de ancha: el angostamiento pasa a la que continúa por un nodo de solo esas dos vías, con el mismo
+     nombre, tipo y ancho (si no, la Avenida de Las Palmas quedaba con un escalón de 15 a 13,35 m sin ningún cruce) */
+  const deNodo = new Map(); for (const t of s.tramos || []) if (t.red === 'vial') for (const id of [t.desde, t.hasta]) { if (!deNodo.has(id)) deNodo.set(id, []); deNodo.get(id).push(t); }
+  const cola = [...nueva.keys()];
+  while (cola.length) {
+    const t = cola.pop(), c = nueva.get(t);
+    for (const id of [t.desde, t.hasta]) {
+      const ts = deNodo.get(id); if (!ts || ts.length !== 2) continue;
+      const u = ts[0] === t ? ts[1] : ts[0];
+      if (!V.includes(u) || u.nombre !== t.nombre || u.tipo !== t.tipo || u.calzada_m !== t.calzada_m || (nueva.get(u) ?? Infinity) <= c) continue;
+      nueva.set(u, c); cola.push(u);
+    }
+  }
+  /* una calle que llega al borde del sector sigue en el vecino, que se decodifica solo y no ve su gemela: esa calle entera queda
+     como viene, para que no salte de ancho en la costura */
+  const o = s.origen || [0, 0], L = s.tamano_m || 250, pos = new Map((s.nodos || []).map(n => [n.id, n.posicion]));
+  const enBorde = id => { const p = pos.get(id); return !p || p[0] - o[0] < 0.5 || o[0] + L - p[0] < 0.5 || p[1] - o[1] < 0.5 || o[1] + L - p[1] < 0.5; };
+  const quitar = [...nueva.keys()].filter(t => enBorde(t.desde) || enBorde(t.hasta));
+  while (quitar.length) {
+    const t = quitar.pop(); if (!nueva.delete(t)) continue;
+    for (const id of [t.desde, t.hasta]) {
+      const ts = deNodo.get(id); if (!ts || ts.length !== 2) continue;
+      const u = ts[0] === t ? ts[1] : ts[0];
+      if (nueva.has(u) && u.nombre === t.nombre && u.tipo === t.tipo && u.calzada_m === t.calzada_m) quitar.push(u);
+    }
+  }
   for (const [t, c] of nueva) {
     const anden = (t.ancho_m - t.calzada_m) / 2;
     t.carriles = Math.max(1, Math.min(t.carriles || 2, Math.floor(c / 3)));
