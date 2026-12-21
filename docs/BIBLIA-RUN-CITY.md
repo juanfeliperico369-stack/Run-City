@@ -1,6 +1,6 @@
 # La biblia de Run City
 
-> **Versión 0.49.0 «El monte» · 16‑dic‑2026.** El Claude central la escribió al entregarle Run City a su propia sección (`docs/RELEVO-SECCION-RUN-CITY.md`), con la 0.47.0, y la puso al día con la 0.48.0 y la 0.49.0.
+> **Versión 0.60.0 «Repaso del valle» · 21‑dic‑2026.** El Claude central la escribió al entregarle Run City a su propia sección (`docs/RELEVO-SECCION-RUN-CITY.md`), con la 0.47.0, y la puso al día con la 0.48.0 y la 0.49.0. La sección de Run City le sumó la historia de la 0.50 a la 0.60 (§ 13).
 > Aquí está el juego entero en un solo documento: qué es, cómo se juega, cómo está hecho, cómo se publica, las reglas y lo que falta.
 > **Todo junto, con el código:** `node herramientas/biblia.mjs` arma un MD y un HTML únicos en `build/biblia/`. Cada publicación los deja como artefacto de su corrida en GitHub Actions («biblia-run-city»); la página del juego lleva solo el juego.
 > Si algo de aquí choca con un pedido del autor, manda el pedido (la lista «Lo vigente» de `CLAUDE.md`).
@@ -20,7 +20,7 @@ Es **el nuevo Run Scooter**: la misma alma de repartidor y su carrera sin fin, a
 | **Plataformas** | Web (GitHub Pages) y APK de Android 7 en adelante (WebView 119+), con Android 16 (API 36) probado |
 | **Motor** | Motor City 6 (`motorcity/motor-v6`, copiado en `motor/`) sobre three.js |
 | **Guardado** | `runcity.v1` en el teléfono, sin cuenta y sin recoger datos |
-| **Versión** | 0.49.0, del 16‑dic‑2026 (`VERSION.json`) |
+| **Versión** | 0.60.0, del 21‑dic‑2026 (`VERSION.json`) |
 | **Segunda versión** | **Run City Directo**: el mismo juego con otra app, otra firma y otro guardado (§ 10) |
 
 **Los enlaces** (siempre la última versión):
@@ -333,7 +333,11 @@ No se aflojan para que pasen: si una falla, se arregla el juego.
 | 0.32 a 0.36 | Los interiores, el valle como es (las canchas, las UVA y los colegios), los emblemáticos y los cruces de esquina a esquina |
 | 0.37 a 0.40 | El mapa, las calles aplanadas, la ciudad desde los cerros y el mapa minimalista |
 | 0.41 a 0.46.1 | Las carreras, el tráfico vivo, las ediciones en sus repositorios, la firma de cada juego, sin tirones, «a todas partes» y la misma firma del APK |
-| **0.47** | Más rápido (todos los vehículos de la ciudad), la seguridad, Run City Directo, todo el mapa jugable y el jetpack que se ve vacío |
+| 0.47 | Más rápido (todos los vehículos de la ciudad), la seguridad, Run City Directo, todo el mapa jugable y el jetpack que se ve vacío |
+| 0.48 y 0.49 | Las ciclorrutas por la cebra, el Metrocable que no se traba, los buses del valle y el monte |
+| 0.50 a 0.57 | La superficie de las calles; la bici a pedal, la bajada de Las Palmas, el rebufo, el calendario del valle y el álbum de 24 lugares, y los ocho mentores con su agenda en el valle |
+| 0.58 | Lista para la tienda: el `.aab` firmado, la ficha y las capturas |
+| **0.59 y 0.60** | Las calles de verdad: las avenidas con su separador, que se pisa, las ciclorrutas junto al bordillo y el relieve cortado otra vez bajo las calles |
 
 El detalle, versión por versión, está en `VERSION.json` y en `docs/BITACORA.md`, que es el diario de cada sesión.
 

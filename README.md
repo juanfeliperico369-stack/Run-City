@@ -4,8 +4,8 @@
 
 **Sobre el mismo mundo** van los juegos derivados **EnCicla**, con Gómez, y **El Metro**, con Rosalba. Todo corre sobre el motor único **Motor City**, que vive en el repositorio `motorcity` y llega aquí como copia exportada.
 
-- **El plan:** [`docs/PLAN-RUN-CITY.md`](docs/PLAN-RUN-CITY.md)
-- **Los relevos y prompts de cada IA:** [`docs/RELEVOS.md`](docs/RELEVOS.md)
+- **Lo vigente:** el relevo de la sección, [`docs/RELEVO-SECCION-RUN-CITY.md`](docs/RELEVO-SECCION-RUN-CITY.md), y el plan vivo, [`docs/PLAN-VIVO.md`](docs/PLAN-VIVO.md), con cada fase y el estado de cada pedido del autor.
+- **El plan de fondo:** [`docs/PLAN-RUN-CITY.md`](docs/PLAN-RUN-CITY.md). Los relevos viejos: [`docs/RELEVOS.md`](docs/RELEVOS.md)
 - **El aviso legal:** [`AVISO-LEGAL.md`](AVISO-LEGAL.md). Todos los derechos reservados.
 
 ## Cómo jugar Orbe (F1)

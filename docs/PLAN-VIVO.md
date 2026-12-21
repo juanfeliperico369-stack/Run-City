@@ -80,7 +80,7 @@ Lo pidió el autor: las dos sesiones trabajan al mismo tiempo, cada una en una f
 | Qué | Estado |
 |---|---|
 | F7 · Google Play: la ficha, la DNDA y las pruebas con personas (`docs/F7-PULIR-Y-PUBLICAR.md`); las preguntas P‑1 a P‑11; la llave de subida la crea el autor | 🔄 0.58 «Lista para la tienda»: el `.aab` firmado con la clave de subida (`construir-release.sh`), la ficha en `arte/tienda/ficha-es-419.json` con sus topes vigilados y 5 capturas nuevas (`herramientas/capturas-tienda.mjs`) · falta lo del autor: la cuenta de Play Console y su verificación, la clave de subida en los secretos de `android-release`, las decisiones del § 2.2, las 12 personas por 14 días, el correo de `privacidad.html` y la DNDA |
-| La auditoría completa (todas las pruebas, los documentos, el HTML, el APK y los links), solo cuando todo esté a punto de quedar completo | ⏳ al final |
+| La auditoría completa (todas las pruebas, los documentos, el HTML, el APK y los links), solo cuando todo esté a punto de quedar completo | 🔄 empezada el 21‑dic (el autor: «cuando completes sigues con fase 4»): los 18 links externos de lo que ve el jugador y de los documentos vigentes responden; de 420 links internos de los documentos, 10 están rotos y son de historia (buzón y revisiones), así que se dejan; el relevo de la sección, la biblia y el README, al día con la 0.60. Falta el HTML y el APK |
 | Publicar, como paso aparte | ⏳ al final |
 
 ---
