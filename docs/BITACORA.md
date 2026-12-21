@@ -2,6 +2,18 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 21-dic-2026 · la auditoría del APK (fase 4, sin cambiar la versión)
+- Revisé los dos APK de la release `v0.61.0-9c7535b`.
+  - Las sumas coinciden. No traen llaves ni `.map`, y solo piden `INTERNET`.
+  - `RunCity.apk` va firmado con «CN=Android Debug», y Run City Directo con su propia llave.
+  - Los dos son `debuggable` y tienen `allowBackup`.
+- **Lo que decidí:** no cambiar nada.
+  - Otra firma impediría instalar encima y haría perder las partidas.
+  - La prueba del emulador necesita el WebView de depuración.
+  - Para Google Play va el `.aab` de `bundleRelease`.
+- Está en `SECURITY.md` § 3 y en la fila de la auditoría de `docs/PLAN-VIVO.md`, que queda hecha; falta publicar.
+- Es solo documentación: sin versión nueva, para no rearmar el APK por esto.
+
 ## 21-dic-2026 · 0.61.0 «Repaso del valle» · el separador que se pisa y el escaneo al día (fase 1)
 
 - **Lo pidió el autor (21‑dic):** «sigue y cuando completes sigues con fase 4».

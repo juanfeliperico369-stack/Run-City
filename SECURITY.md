@@ -35,6 +35,18 @@
   secreto, `RUN_CITY_DIRECTO_FIRMA_CLAVE`.
 - Para Google Play: usar **Play App Signing**. Google guarda la llave de la app, y la llave de subida va en secretos
   (`RUN_CITY_KEYSTORE_B64` y compañía, flujo `android-release.yml`). Nunca en el repositorio.
+- **La auditoría de los APK de la 0.61.0 (21‑dic)**, sobre los que publicó la release `v0.61.0-9c7535b`:
+  - Los dos `.sha256` coinciden. No traen llaves, `.map` ni archivos de depuración. Solo piden `INTERNET`.
+  - `RunCity.apk` (`com.runcity.orbe`) va firmado con el certificado «CN=Android Debug». Es la llave de la caché de la 0.46.1,
+    la que generó Gradle. **No se cambia:** con otra llave, Android no dejaría instalar la 0.62 encima de la 0.61 y cada jugador
+    perdería su partida al desinstalar. Run City Directo ya nació con la suya («CN=Run City Directo»).
+  - Los dos son `debuggable` y tienen `allowBackup`, porque se arman con `assembleDebug` para instalarlos a mano (sideload).
+    - Lo primero hace falta: la prueba del emulador (`pruebas/orbe-android.mjs`) maneja el juego por el WebView de depuración.
+    - Con lo segundo, Android respalda la partida (`runcity.v1`), que no lleva datos personales.
+    - El riesgo: con el teléfono en la mano y la depuración USB encendida, alguien puede leer o cambiar la partida. No sale
+      de ahí ni toca otras apps.
+  - **Para Google Play** se usa el `.aab` de `construir-release.sh` (`bundleRelease`): sale sin `debuggable` y firmado con la
+    clave de subida del titular.
 
 ## 4. Lo que solo el titular puede hacer (la sesión de Claude no tiene permiso de cambiar los ajustes)
 En github.com, en el repositorio **Run-City** (y lo mismo en los otros cuatro, donde aplique):
