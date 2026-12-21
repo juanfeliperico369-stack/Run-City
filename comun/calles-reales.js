@@ -35,8 +35,11 @@ export function cicloAlBorde(s) {
   const T = s.tramos || [], vias = T.filter(t => t.red === 'vial' && !t.nivel && Number.isFinite(t.calzada_m) && t.calzada_m >= 5 && t.puntos?.length > 1);
   if (!vias.length) return 0;
   const deNodo = new Map(); for (const t of T) for (const id of [t.desde, t.hasta]) { if (!deNodo.has(id)) deNodo.set(id, []); deNodo.get(id).push(t); }
-  const soloCiclo = id => deNodo.get(id).every(t => t.red === 'ciclovia');
   const nodos = new Map((s.nodos || []).map(n => [n.id, n])), corrNodo = new Map();
+  /* un nodo en el borde del sector (o en otro sector) lo comparten tramos de dos sectores, y cada uno se decodifica solo: no se corre */
+  const o = s.origen || [0, 0], L = s.tamano_m || 250;
+  const adentro = id => { const p = nodos.get(id)?.posicion; return !!p && p[0] - o[0] > 0.5 && o[0] + L - p[0] > 0.5 && p[1] - o[1] > 0.5 && o[1] + L - p[1] > 0.5; };
+  const soloCiclo = id => adentro(id) && deNodo.get(id).every(t => t.red === 'ciclovia');
   /* la altura de cada punto de una vía en el mismo marco que alturasTramo (calzadas.js): sus alturas, corridas a su nodo */
   const absDe = new Map(), abs = t => { if (absDe.has(t)) return absDe.get(t); const A = t.alturas, n0 = nodos.get(t.desde); const r = A && n0 && A.length === t.puntos.length ? A.map(a => a + n0.altura_m - A[0]) : null; absDe.set(t, r); return r; };
   let metros = 0;
