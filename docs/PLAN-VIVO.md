@@ -61,11 +61,11 @@ Lo pidió el autor: las dos sesiones trabajan al mismo tiempo, cada una en una f
 | N4 · el manejo y las carreras (callejera, gran premio y rueda a rueda) | ✅ 0.41 · faltan las motos de carrera (M‑27) y las carreras en el valle (M‑28) |
 | N2 · la bici de mundo abierto: el módulo común `comun/bici/pedaleo.js` | ✅ 0.45 |
 | N2 · conectarla al juego: montarse, pedalear a toques, salto de conejo, caballito, derrape, caídas y rutas libres | ✅ 0.51 «Al pedal» (`juego/src/bici-jugador.js`) · falta el rebufo detrás de los ciclistas de la calle y medir la arrancada con el autor |
-| Tirarse por un barranco con más física de caída (hoy una ladera lisa se baja caminando); medirlo con el autor | ⏳ |
+| Tirarse por un barranco con más física de caída (hoy una ladera lisa se baja caminando); medirlo con el autor | ✅ 0.52 «Ladera abajo» (`juego/pruebas/barranco.mjs`) · falta medirlo con el autor |
 | A7 · quitar los modos `?edicion=` que ya tienen su original en las ediciones 3D; se quedan el Maquinista y los Miradores como modos de El Transporte Público | ⏳ |
-| B7 · los controles y la interfaz | ⏳ |
+| B7 · los controles y la interfaz | ✅ 0.53 «A la mano» (`juego/src/iconos.js`, `juego/pruebas/controles-b7.mjs`) · falta probar la vibración en un teléfono con el autor |
 | B4 · todo Run Scooter en el valle | ⏳ |
-| Traer el corredor de Run Scooter 2.7.0 al módulo común (`comun/sin-fin/run-scooter.js`, hoy de la 2.5.1): `node herramientas/traer-run-scooter.mjs`, su oro (`--oro`) y la equivalencia (`pruebas/sin-fin.mjs`); cambia la carrera de Run City y la de EnCicla 3D, así que va con versión | ⏳ |
+| Traer el corredor de Run Scooter al módulo común (`comun/sin-fin/run-scooter.js`): llegó la 2.8.0 (a4dcedc), con su oro y la equivalencia en verde, y el contenido exportado de ella | ✅ 0.52 |
 | B8 · el calendario y los coleccionables | ⏳ |
 | Renumerar la misión de Guatapé (choca con la M‑10 del acto 2) | ⏳ |
 | Repaso de la fase | ⏳ |

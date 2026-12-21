@@ -5,6 +5,7 @@
    - El vehículo dejado se guarda con su mundo (guardado.aparcado): al volver a abrir el juego sigue donde quedó.
    - Cambiar en el garaje no toca el dejado; bajarse de otro lo reemplaza (el de antes vuelve al garaje).
    Estado en coordenadas del mapa (x al este, z al norte); en la escena el norte es −Z. */
+import { pintar } from './iconos.js';
 import { crearPersonaje } from '../../comun/modelos/personaje.js';
 
 export const CERCA_M = 6;
@@ -89,8 +90,8 @@ export class Aparcar {
       b.hidden = !q;
       if (q && b.dataset.oferta !== q) {
         b.dataset.oferta = q;
-        b.textContent = q === 'bajarse' ? '🚶' : q === 'lancha' ? '🚤' : q === 'avioneta' ? '✈' : '🚲';
-        b.setAttribute('aria-label', q === 'bajarse' ? 'Bajarse' : q === 'lancha' ? 'Subirse a una lancha' : q === 'avioneta' ? 'Subirse a la avioneta' : 'Subirse al vehículo');
+        pintar(b, q === 'bajarse' ? 'bajarse' : q === 'lancha' ? 'lancha' : q === 'avioneta' ? 'despegar' : 'subirse',   /* B7: la misma familia de íconos */
+          q === 'bajarse' ? 'Bajarse' : q === 'lancha' ? 'Subirse a una lancha' : q === 'avioneta' ? 'Subirse a la avioneta' : 'Subirse al vehículo');
       }
     }
     const m = this.modelo, a = this.guardado.aparcado;

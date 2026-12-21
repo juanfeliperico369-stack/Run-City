@@ -25,6 +25,9 @@ export const GRAVEDAD = 9.81, SALTO = 3.9;
 const G_VUELO = 30, SALTO_JETPACK = 8.5;
 /* el aterrizaje que tumba: 9,4 m/s contra el suelo (unos 4,5 m de caída libre) */
 const IMPACTO_DURO = 9.4;
+/* el barranco: la pendiente (tan θ) desde la que se pierde el pie, y el golpe (m/s) que tumba al rodar por la ladera */
+export const PENDIENTE_BARRANCO = Object.freeze({ pie: 1.0, ruedas: 0.75 });
+const IMPACTO_LADERA = 4.5;
 /* los 4 vehículos acuáticos (F4 / R13: agua y Guatapé, sin tocar el catálogo de 17 vehículos terrestres):
    lancha ligera EMSAY, moto de agua, kayak de travesía y bote de pedales zócalo */
 export const ACUATICOS = Object.freeze({
@@ -359,6 +362,19 @@ export class Jugador {
         this._escY = 1.08; this.alSaltar?.();
       }
     }
+    /* el barranco (Fase 2; el autor, 14‑dic: «debería poder tirarme por un barranco»): hasta la 0.51 una ladera lisa se bajaba
+       caminando, pegado al suelo, por empinada que fuera. Ahora, si 1,5 m adelante el suelo cae más de lo que se camina (45° a pie)
+       o se rueda (37° en ruedas, más que la calle más empinada del valle, de 30 %), se pierde el pie: se va al aire y la gravedad
+       hace el resto, a saltos por la ladera o en caída libre por el borde. Solo cuando ya se va bajando (en el plano, antes del borde, no). Un escalón o un andén no cuentan (se mide a 1,5 m, no
+       en el paso) y una vía tampoco. Abajo, el golpe tumba como cualquier caída dura, y a pie se abre el parapente pasados los 8 m */
+    this._barranco = Math.max(0, (this._barranco || 0) - dt);
+    if (e.enSuelo && e.velocidad > 0.8 && suelo < e.y - 0.01 && !this.nadando && !this.lancha && !this.avioneta && !this.parapente) {
+      const L = 1.5, ax = e.x + Math.sin(e.rumbo) * L, az = e.z + Math.cos(e.rumbo) * L;
+      const q = M.sueloSeguridad ? M.sueloSeguridad(ax, az, e.y) : { h: M.superficie(ax, az, e.y, false).h, via: false };
+      if (q && Number.isFinite(q.h) && !q.via && (suelo - q.h) / L > (D ? PENDIENTE_BARRANCO.ruedas : PENDIENTE_BARRANCO.pie)) {
+        e.enSuelo = false; e.vy = D ? Math.min(vyT, 0) : 0; this._aire = 0; this._coyote = 0; this._barranco = 1.5; this.alBarranco?.();
+      }
+    }
     if (e.enSuelo) {
       /* con ruedas, en una cresta: si para seguir el terreno haría falta bajar más rápido que la gravedad, se despega con la
          velocidad vertical que traía (en la loma a buena velocidad se vuela un poco, como en la calle) */
@@ -419,6 +435,8 @@ export class Jugador {
         const vyImp = e.vy - vyT;
         e.y = suelo; e.vy = D ? vyT : 0; e.enSuelo = true; e.impulsos = 0; this._escY = D ? 0.93 : 0.87;
         /* el aterrizaje duro (más de 9,4 m/s, unos 4,5 m de caída libre con la gravedad real) tumba con el cuerpo suelto */
+        /* rodando ladera abajo: caer en lo empinado después de perder el pie tumba con menos golpe */
+        if (this._barranco > 0 && vyImp < -IMPACTO_LADERA && !jet && !this.parapente && !this.avioneta && !this.nadando && !this.lancha && !this.menosMovimiento) e.caida = Math.max(e.caida || 0, 0.6 * fCaida);
         if (vyImp < -IMPACTO_DURO && !jet && !this.parapente && !this.avioneta && !this.nadando && !this.lancha && !this.menosMovimiento) e.caida = fCaida;
         if (this.biciActiva && !this.menosMovimiento) this.biciJ.aterrizaje(-vyImp);
         this.alCaer?.(Math.abs(vyImp));

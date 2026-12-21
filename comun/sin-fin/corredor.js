@@ -84,7 +84,7 @@ export class Corredor {
     this._xs = []; this._esq = []; this.g = null;
     this.alargar(0);
     /* los cruces y las esquinas que ya se conocen entran con los ganchos, antes de que Run Scooter genere lo primero */
-    this.g = RS.newGame({ seed: semilla >>> 0, veh: RS.VEHI[veh] ? veh : 'bike', mult: 1, ...opciones, ganchos: {
+    this.g = RS.newGame({ seed: semilla >>> 0, veh: RS.VEHI[veh] ? veh : 'bike', mult: 1, hb: true, ...opciones, ganchos: {
       pend: s => this.ruta.en(s, this._q).pend,
       sinEsquinas: !!fuente, sinCruces: !!fuente,
       alDoblar: (g, c, dir) => this._doblar(c, dir),
@@ -196,6 +196,7 @@ export function jugo(e, g) {
     case 'shield': return { sonido: 'shield', temblor: 0.5, chispas: CH(14, '#39c8ff', 6, 0.12, 0.8, 4), en: { ...aqui, y: 1 } };
     case 'trick': return { sonido: 'trick', texto: '🛹 ' + e.a.name + ' +' + fmt(e.a.pts) };
     case 'trickGo': return { sonido: 'trick' };
+    case 'trickMiss': return { sonido: 'dmiss', mal: 'Truco a medias · sin puntos' };   /* (Run Scooter 2.6) frena un poco, ya no tumba */
     case 'pad': return { sonido: 'power', texto: '⚡ ¡IMPULSOR! +energía' };
     case 'rest': return { sonido: 'power', aviso: '🌳 Descansaste: energía al máximo' };
     case 'stumble': return { sonido: 'stumble', vibra: 40, temblor: 0.35, chispas: CH(8, '#b9a88a', 4, 0.12, 0.5, 2), en: { ...aqui, y: 0.2 } };

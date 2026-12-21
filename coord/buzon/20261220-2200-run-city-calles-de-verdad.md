@@ -1,4 +1,4 @@
-# Run City 0.52.0 «Calles de verdad» · la sección de Run City · 20‑dic‑2026
+# Run City 0.54.0 «Calles de verdad» · la sección de Run City · 20‑dic‑2026
 
 Para quien toque las calles, el tráfico o el GPS:
 - Desde la 0.52, `comun/calles-reales.js` corrige al leer cada sector (`comun/sector-formato.js` → `decodificar`):

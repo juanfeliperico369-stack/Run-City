@@ -46,13 +46,13 @@ try {
   /* 1. Orbe II: las calles no tragan */
   const t1 = await sinTragar(); assert.ok(t1.n > 100, 'hay vías cargadas para revisar'); assert.equal(t1.cuantos, 0, 'vías que tragan en Orbe II: ' + t1.malos.join('; '));
   /* 2. bajarse y subirse */
-  await p.waitForFunction(() => { const b = document.getElementById('b-bajarse'); return b && !b.hidden && b.textContent === '🚶'; }, null, { timeout: 20000 });
+  await p.waitForFunction(() => { const b = document.getElementById('b-bajarse'); return b && !b.hidden && b.dataset.icono === 'bajarse'; }, null, { timeout: 20000 });
   const e0 = await E(); assert.equal(e0.vehiculo, 'bike');
   await p.locator('#b-bajarse').tap();
   await p.waitForFunction(() => { const e = window.RUN_CITY.estado(); return e.vehiculo === 'foot' && e.aparcado.enMundo; }, null, { timeout: 10000 });
   const g1 = await p.evaluate(k => JSON.parse(localStorage.getItem(k)), CLAVE);
   assert.equal(g1.aparcado.id, 'bike', 'la bici dejada va en el guardado'); assert.equal(g1.vehiculo, 'foot');
-  await p.waitForFunction(() => document.getElementById('b-bajarse').textContent === '🚲', null, { timeout: 5000 });
+  await p.waitForFunction(() => document.getElementById('b-bajarse').dataset.icono === 'subirse', null, { timeout: 5000 });
   await p.locator('#b-bajarse').tap();
   await p.waitForFunction(() => { const e = window.RUN_CITY.estado(); return e.vehiculo === 'bike' && !e.aparcado.id; }, null, { timeout: 10000 });
   /* 3. el mapa, con el prólogo sin terminar (pedido del autor: «el mapa no deja acercarse ni moverse, ni teletransportarse»): abre al

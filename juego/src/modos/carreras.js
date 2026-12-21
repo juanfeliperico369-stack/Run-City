@@ -15,6 +15,7 @@
    Nada se pinta en el suelo. Durante la carrera el tráfico se aparta (se esconde) y vuelve al terminar. Cinco rivales corren sobre
    la línea con la misma física. Las ayudas (el control de tracción y el adelantar solo) se pueden quitar.
    Coordenadas de datos: [x, z], con z al norte; en la escena, z = −z. Rumbo 0 = +z. */
+import { pintar } from '../iconos.js';
 import { THREE, crearManejo, rebufo, pasoManejo, aplicarDinamica, sacudir, NITRO } from '../motor.js';
 import { perfilDinamico } from '../dinamica.js';
 import { trazarCircuito, tramosDeCarrera, puntoEn, proyectarEn, rumboEn, Rival } from '../circuitos.js';
@@ -91,8 +92,8 @@ export class Carreras {
     const luces = document.createElement('div'); luces.id = 'cr-luces'; luces.hidden = true; luces.setAttribute('aria-hidden', 'true');
     luces.innerHTML = '<i></i><i></i><i></i><i></i><i></i>'; hud.append(luces);
     const B = document.getElementById('botones');
-    const boton = (id, txt, etiqueta, clase = 'b48') => { const b = document.createElement('button'); b.id = id; b.className = clase + ' cr-b'; b.hidden = true; b.textContent = txt; b.setAttribute('aria-label', etiqueta); B?.prepend(b); return b; };
-    const bAdelantar = boton('cr-b-adelantar', '⇈', 'Adelantar'), bDerrape = boton('cr-b-derrape', '↯', 'Derrapar con el freno de mano'), bNitro = boton('cr-b-nitro', '🔥', 'Nitro', 'b56');
+    const boton = (id, icono, etiqueta, clase = 'b48') => { const b = document.createElement('button'); b.id = id; b.className = clase + ' cr-b'; b.hidden = true; pintar(b, icono, etiqueta); B?.prepend(b); return b; };   /* B7: la misma familia de íconos */
+    const bAdelantar = boton('cr-b-adelantar', 'adelantar', 'Adelantar'), bDerrape = boton('cr-b-derrape', 'derrapar', 'Derrapar con el freno de mano'), bNitro = boton('cr-b-nitro', 'nitro', 'Nitro', 'b56');
     bNitro.addEventListener('pointerdown', e => { e.preventDefault(); this.pulsos.nitro = true; });
     bAdelantar.addEventListener('pointerdown', e => { e.preventDefault(); this.pulsos.adelantar = true; });
     bDerrape.addEventListener('pointerdown', e => { e.preventDefault(); this.mano = true; });

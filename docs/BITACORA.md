@@ -2,7 +2,7 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
-## 20-dic-2026 · 0.52.0 «Calles de verdad» · las calles rehechas donde no conectaban con la realidad (fase 1)
+## 20-dic-2026 · 0.54.0 «Calles de verdad» · las calles rehechas donde no conectaban con la realidad (fase 1)
 
 - **Lo pidió el autor (20‑dic):** «volver a crear las calles… para evitar errores como edificios invisibles o lugares que no conectan o simplemente no son sólidos», con «un diseño más original, moderno y fiel a la realidad». Y: «hazlo todo, no tengo tiempo para pilotos o demos». Se hizo en todo el valle a la vez, con números.
 - **Lo que estaba mal y se midió:**
@@ -44,6 +44,54 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   El color de cada barrio se conserva y el detalle se apaga con la distancia. No hay piezas nuevas ni llamadas de más: una sola malla más por sector, la de las losas.
 - **Probado:** jugado a 412 × 860 en el Parque Berrío y en Laureles, de cerca y de lejos. Las pruebas rápidas del juego y `comentarios-tragados` en verde.
 - **Falta (fase 1, sigue):** comparar zona por zona con fotos (Centro, Laureles, El Poblado). Después, lo que falta del mundo y la verificación del craqueo.
+## 20-dic-2026 · Run City 0.53.0 «A la mano» · la sección de Run City: la Fase 2 sigue (B7, los controles y la interfaz)
+
+- **Una sola familia de íconos** (`juego/src/iconos.js`; § 2.5 de `docs/RELEVO-SABADO-12DIC.md`: «hoy se mezclan emojis, letras y dibujos»).
+  - Todos los botones del juego llevan dibujos propios con el mismo trazo: 24 × 24, línea de 2,1 redondeada, sin relleno, en el color del botón y sobre el mismo círculo translúcido.
+  - Son: saltar, caballito, volar, despegar, correr, pedalear, frenar, vehículo, bajarse, subirse, lancha, auto, centrar, pausa, y los de la carrera (adelantar, derrapar y nitro).
+  - Cada botón conserva su id y su `aria-label`: el dibujo no se lee.
+- **El botón principal cambia con lo que haces** (`accionPrincipal`). Mide 64 px, y la grilla de `#botones` pasa a 56 + 64 px.
+  - A pie, salta.
+  - En la bici, el caballito: «sostenido rodando levanta la rueda».
+  - Con el jetpack, vuela; en la avioneta, despega.
+  - Nadando, se impulsa.
+  - Solo toca la página cuando cambia.
+- **El pedal de la bici** cambió el «↻» de letra por su ícono. La guía de la bici ya no nombra glifos.
+- **Vibración al tocar.** Un `navigator.vibrate(10)` al tocar cualquier botón del HUD. El ajuste nuevo es `ajustes.vibrar`, encendido por defecto porque el pedido lo pide; un guardado viejo sin él vibra. Donde el teléfono no vibra (iPhone), no pasa nada.
+- **Los Ajustes, agrupados** en Controles, Imagen, Sonido y Accesibilidad, con todos sus controles y sus ids de siempre.
+- **Lo que no cambió:**
+  - la palanca flotante translúcida a la izquierda, y a la derecha en zurdo;
+  - la cámara en un solo botón;
+  - los ids que usan las pruebas y `carreras.js`.
+- **Pruebas:**
+  - `juego/pruebas/controles-b7.mjs` (nueva, en `todo.mjs`): 110 comprobaciones de los íconos, los botones sin emojis, el principal contextual, los grupos y el guardado;
+  - `node --check` de lo tocado;
+  - una mirada a 412 × 860 jugando y en Ajustes, sin errores de consola.
+- **Falta:** probar la vibración en un teléfono con el autor.
+
+## 20-dic-2026 · Run City 0.52.0 «Ladera abajo» · la sección de Run City: la Fase 2 sigue (el barranco y Run Scooter 2.8.0)
+
+- **El barranco** (`juego/src/jugador.js`; el autor, 14‑dic: «debería poder tirarme por un barranco»). Hasta la 0.51, una ladera lisa se bajaba caminando, pegado al suelo, por empinada que fuera.
+  - Ahora, si 1,5 m adelante el suelo cae más de 45° a pie (37° en ruedas), se pierde el pie y se baja por el aire, a saltos o en caída libre.
+  - Pierde el pie solo cuando ya va bajando, no en el plano antes del borde.
+  - Al caer rodando sobre la ladera tumba; si el hueco pasa de 8 m, a pie se abre el parapente (como desde un mirador).
+  - No cuentan: la calle más empinada del valle (30 %), un andén ni una vía.
+  - Cifras en `PENDIENTE_BARRANCO`; nuevo gancho `alBarranco`.
+- **El corredor de Run Scooter 2.8.0** (RunRunZero a4dcedc) en el módulo común (`comun/sin-fin/run-scooter.js`, con `herramientas/traer-run-scooter.mjs`, su oro y la equivalencia de las 35 partidas).
+  - Trae al sin fin de Run City, y a la Carrera 3D de EnCicla 3D cuando lo traiga su sección:
+    - el margen de salto al salir de un borde;
+    - el salto anticipado, que espera al piso;
+    - el truco a medias, que frena sin tumbar (el globo «Truco a medias · sin puntos»);
+    - la caída rápida, que no se pega bajo el paraguas.
+  - El corredor común usa el ancho de cada vehículo (`hb`).
+  - `contenido/run-city/` se exportó de la 2.8.0: los datos son los mismos; cambian la cita de su origen y las líneas.
+- **Probado:**
+  - nueva `juego/pruebas/barranco.mjs` (en la CI), con laderas de 27°, 50° y 60°, un barranco, una calle de 30 % en bici, 45° en bici y un andén;
+  - `pruebas/sin-fin.mjs` (16 949 comprobaciones);
+  - `contenido.mjs`, `choque-que-desliza`, `sensacion-y-vuelo`, `bici-jugador`, `dinamica`, `cunas` y los comentarios tragados.
+- **Falta (Fase 2):** medir el barranco y la arrancada con el autor; el rebufo de la bici; A7, B7, B4, B8 y la misión de Guatapé.
+- **Firma:** — la sección de Run City
+
 ## 20-dic-2026 · Run City 0.51.0 «Al pedal» · la sección de Run City: la Fase 2 empieza por la bici (N2)
 
 - **El reparto (el autor, 20‑dic):** cada sesión lleva una fase. La del motor hace la Fase 1 (el valle, su PR #200, la 0.50 «Calles con oficio») y la Fase 3; la de Run City, la Fase 2 (el juego) y después la 4. Así quedó en `docs/PLAN-VIVO.md`.
