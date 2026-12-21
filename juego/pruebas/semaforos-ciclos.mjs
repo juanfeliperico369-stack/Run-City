@@ -22,7 +22,7 @@
    4. El mundo de verdad (MundoOrbe de juego/src/mundo.js, con un fetch que lee los archivos) marca «semaforo» cada nodo de
       la lista al cargar su sector, y en Orbe, que no trae la lista, no la pide: ningún 404.
    5. El empaquetador (herramientas/construir-orbe.mjs) lleva semaforos.json, y principal.js lo pide para el valle y escoge
-      el ciclo con la edición. */
+      el ciclo de Run City. */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -170,6 +170,6 @@ const empaquetador = fs.readFileSync(path.join(raiz, 'herramientas/construir-orb
 assert.match(empaquetador, /\[[^\]]*'silueta\.json', 'semaforos\.json'\]\.filter\(/, 'el empaquetador lleva semaforos.json');
 const principal = fs.readFileSync(path.join(raiz, 'juego/src/principal.js'), 'utf8');
 assert.match(principal, /valle: \{[^}]*semaforos: 'semaforos\.json'/, 'principal.js pide la lista en el valle');
-assert.match(principal, /usarCicloCruce\(edCfg\?\.id \|\| 'run-city'\)/, 'principal.js escoge el ciclo con la edición');
+assert.match(principal, /usarCicloCruce\('run-city'\)/, 'principal.js usa el ciclo de Run City (0.56: sin ediciones adentro)');
 
 console.log(`✓ semáforos: un ciclo por juego (Run City ${CICLOS_CRUCE['run-city'].ciclo} s, EnCicla ${CICLOS_CRUCE.encicla.ciclo} s, El Metro ${CICLOS_CRUCE.metro.ciclo} s), con dos fases por cruce (la calle que cruza con ${verdeEje1(CICLOS_CRUCE['run-city']).toFixed(1)} s de verde en Run City y ${TODO_ROJO} s de rojo total), ${lista.total} cruces del valle marcados en ${sectores.length} sectores, y Orbe sin pedir la lista`);

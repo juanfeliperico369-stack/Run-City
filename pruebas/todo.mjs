@@ -47,7 +47,6 @@ const pasos = [
   [process.execPath, ['pruebas/paradero-bus-3d.mjs']],
   [process.execPath, ['pruebas/rutas-buses.mjs']],
   [process.execPath, ['pruebas/buses-valle.mjs']],
-  [process.execPath, ['pruebas/oficios-encicla-simulacion.mjs']],
 ];
 for (const [comando, args] of pasos) {
   const resultado = spawnSync(comando, args, { cwd, stdio: 'inherit' });

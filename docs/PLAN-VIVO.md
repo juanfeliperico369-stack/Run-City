@@ -62,13 +62,13 @@ Lo pidió el autor: las dos sesiones trabajan al mismo tiempo, cada una en una f
 | N2 · la bici de mundo abierto: el módulo común `comun/bici/pedaleo.js` | ✅ 0.45 |
 | N2 · conectarla al juego: montarse, pedalear a toques, salto de conejo, caballito, derrape, caídas y rutas libres | ✅ 0.51 «Al pedal» (`juego/src/bici-jugador.js`) · el rebufo detrás de los ciclistas de la calle, ✅ 0.54 · falta medir la arrancada con el autor |
 | Tirarse por un barranco con más física de caída (hoy una ladera lisa se baja caminando); medirlo con el autor | ✅ 0.52 «Ladera abajo» (`juego/pruebas/barranco.mjs`) · falta medirlo con el autor |
-| A7 · quitar los modos `?edicion=` que ya tienen su original en las ediciones 3D; se quedan el Maquinista y los Miradores como modos de El Transporte Público | ✅ 0.54 «Rueda a rueda» · falta barrer el código que quedó sin uso (`edicion.js` y los modos de `juego/src/modos/` de EnCicla y El Metro) en el repaso de la fase |
+| A7 · quitar los modos `?edicion=` que ya tienen su original en las ediciones 3D; se quedan el Maquinista y los Miradores como modos de El Transporte Público | ✅ 0.54 «Rueda a rueda» · barrido en la 0.56 «Calle despejada» (`edicion.js` y los modos de `juego/src/modos/` de EnCicla y El Metro) en el repaso de la fase |
 | B7 · los controles y la interfaz | ✅ 0.53 «A la mano» (`juego/src/iconos.js`, `juego/pruebas/controles-b7.mjs`) · falta probar la vibración en un teléfono con el autor |
 | B4 · todo Run Scooter en el valle | ⏳ |
 | Traer el corredor de Run Scooter al módulo común (`comun/sin-fin/run-scooter.js`): llegó la 2.8.0 (a4dcedc), con su oro y la equivalencia en verde, y el contenido exportado de ella | ✅ 0.52 |
 | B8 · el calendario y los coleccionables | ✅ 0.55: `calendario.js` (festivos de Colombia, ciclovía, mercado, partido, feria, alumbrados) y el álbum de 24 lugares (`album-valle.js`), con el panel «📅 Hoy en el valle» |
 | Renumerar la misión de Guatapé (choca con la M‑10 del acto 2) | ✅ 0.54: es la M‑15, y `contenido.mjs` vigila que ningún id se repita |
-| Repaso de la fase | ⏳ |
+| Repaso de la fase | 🔄 0.56 «Calle despejada»: fuera el código que dejaron las ediciones (`edicion.js` y 11 módulos de `juego/src/modos/`, −6 000 líneas) y una revisión de sintaxis con eslint de todo `juego/src`, `comun` y las pruebas; falta repasar al cerrar B4 |
 
 ## Fase 3 · El rendimiento (la hace la sesión del motor)
 | Qué | Estado |

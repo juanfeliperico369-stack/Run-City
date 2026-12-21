@@ -23,7 +23,6 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { THREE } from '../src/motor.js';
 import { CLARO, PAPEL, TINTA, contraste, luminancia, oscurecerHasta, parLegible, haloPara, aplicarTema } from '../src/tema.js';
-import { coloresDeMarca } from '../src/edicion.js';
 import { flechasRuta, alfilerEn, placasLinea } from '../src/gps.js';
 import { faseCruce, CICLO_CRUCE, VERDE_HASTA, AMBAR_HASTA } from '../src/trafico-principal.js';
 import { LAMPARAS, APAGADA, LucesSemaforo } from '../src/semaforos.js';
@@ -73,16 +72,7 @@ for (const juego of Object.keys(temas.juegos)) {
   assert.equal(v['--texto'], temas.superficies_comunes.texto_sobre_oscuro, `${juego}: la letra del HUD es la del tema`);
   revisar('tema ' + juego, v);
 }
-const marcas = {
-  encicla: json('contenido/encicla/identidad-y-hud-encicla.json'),
-  metro: json('contenido/metro/identidad-y-hud-metro.json'),
-};
-const paleta = o => { let r = null; JSON.stringify(o, (k, x) => { if (k === 'paleta' && !r) r = x; return x; }); return r || {}; };
-const pe = paleta(marcas.encicla), pm = paleta(marcas.metro);
-assert.ok(pe.primario && pe.secundario_hoja && pm.primario_linea && pm.acento_aviso, 'las paletas de las marcas están en contenido/');
-revisar('marca EnCicla', coloresDeMarca(pe.primario, pe.secundario_hoja));
-revisar('marca El Metro', coloresDeMarca(pm.primario_linea, pm.acento_aviso));
-assert.equal(coloresDeMarca(pm.primario_linea, pm.acento_aviso)['--accion'], pm.acento_aviso, 'el amarillo de El Metro no se cambia');
+/* 0.56: las marcas de EnCicla y El Metro se revisan en sus propias secciones (ya no hay ediciones dentro de Run City) */
 informe.botones = botones;
 
 /* ---------- A‑3 · el CSS: halos, monedas y el rojo ---------- */

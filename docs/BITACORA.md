@@ -2,6 +2,21 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 21-dic-2026 · Run City 0.56.0 «Calle despejada» · la sección de Run City: el repaso de la Fase 2
+
+- **El código que dejaron las ediciones, fuera.** Desde la 0.54 (A7) `?edicion=` no activaba nada, pero el código seguía ahí.
+  - En `principal.js` salen la edición derivada y los modos de EnCicla (el arcade, la Sala de Control, los oficios y los rompecabezas) y de El Metro (el Puesto de Control y su arcade): unas 360 líneas.
+  - Salen `juego/src/edicion.js` y 11 módulos de `juego/src/modos/`: `encicla-arcade`, `encicla-campo`, `oficios`, `panel-rompecabezas`, `puesto-control`, `rompecabezas`, `sala-control`, `taller-mecanico`, `bodega`, `anfitrion` y `supervisor-turno`. Con ellos van sus 10 pruebas.
+  - Viven en sus juegos: EnCicla en `BicicletasUno` y El Metro en `MetroZero`. Ninguno de los dos los importaba de aquí.
+  - Se quedan el Maquinista, los Miradores y las carreras de Orbe.
+  - **El guardado no cambia:** `edicionProg` y los récords de esos modos siguen en `runcity.v1`, así un guardado viejo carga igual.
+- **Lo que se aprendió:** `node --check` no revisa los módulos ES en este Node, y dejó pasar un `else` sin su `if` mientras quitaba la edición.
+  - Ahora la sintaxis se revisa con eslint (`no-undef`), con los nombres globales del navegador. Pasó limpio en todo `juego/src`, `comun` y las pruebas.
+- **Se probó:**
+  - `todo.mjs --sin-navegador` en verde (`semaforos-ciclos`, `perspectivas-maquinista` y `contraste-y-formas` ajustadas);
+  - `miradores-maquinista.mjs` en el navegador: los Miradores y el Maquinista desde Parque Berrío, sin errores.
+- **Falta (Fase 2):** B4, todo Run Scooter en el valle.
+
 ## 21-dic-2026 · Run City 0.55.0 «Hoy en el valle» · la sección de Run City: la Fase 2 sigue (B8, el calendario y el álbum)
 
 - **El calendario del valle** (`juego/src/calendario.js`). Va con la fecha del teléfono y la hora del juego.
