@@ -81,7 +81,7 @@ this.porNodo = new Map(); this.conectores = new Map(); this.cortes = new Map(); 
 this.cargados = -1; this.tRed = 0; this.t = 0; this.tAnillo = 0; this.anillo = []; this.n = 0; this.hora = 12; this.R = null;
 this.cuenta = { altas: 0, bajas: 0, rojos: 0, cedidos: 0, porTi: 0, porGente: 0, paradas: 0 };
 this.sentidoForzado = new Map(); this.rutasBus = []; this.nBuses = 0; this.tBus = 0; this.revSem = -1; this.tSem = 0;
-this._cerca = []; this._rejilla = new Map(); this._grupos = new Map(); this._ocupa = new Map(); this._salen = new Map(); this._entran = new Map(); this._visibles = 0; this.visual = { visibles: 0, lotes: 0 };
+this._cerca = []; this._rejilla = new Map(); this._grupos = new Map(); this._ocupa = new Map(); this._salen = new Map(); this._gcN = 0; this._entran = new Map(); this._visibles = 0; this.visual = { visibles: 0, lotes: 0 };
 if (!this.activo) return;
 this.capa = new motor.CapaTrafico({ tope: this.tope, marco: new motor.MarcoTerritorial({ norteCorrecto: true }) });
 this.capa.raiz.name = 'trafico-vivo'; escena.add(this.capa.raiz);
@@ -127,14 +127,14 @@ this.deTramo.set(t.id, lista);
 }
 _quitarTramo(tid) { for (const L of this.deTramo.get(tid) || []) this.carriles.delete(L.id); this.deTramo.delete(tid); this.gemelas.delete(tid); }
 _corte(nid, t) {
-const key = nid + '|' + t.id; let d = this.cortes.get(key); if (d !== undefined) return d;
+let m = this.cortes.get(nid); if (!m) this.cortes.set(nid, m = new Map()); let d = m.get(t.id); if (d !== undefined) return d;
 const n = this.mundo.nodos.get(nid), vs = (this.mundo._tramosDeNodo?.(nid) || []).filter(delCruce);
 const extra = n?.cruce === 'semaforo' ? 3.4 : n?.cruce === 'cebra' ? 2.9 : 0.3;
 const cr = vs.length >= 2 ? this.mundo._cruce?.(nid) : null, dc = cr?.de?.get(t);
 if (dc !== undefined && dc !== null) d = dc + (cr.limpioDe?.get(t) ? extra : 0.3);
 else if (vs.length >= 3) d = Math.max(...vs.map(u => u.calzada_m || u.ancho_m || 6)) / 2 + 1.2 + extra;
 else d = 0;
-d = clamp(d, 0, 32); this.cortes.set(key, d); return d;
+d = clamp(d, 0, 32); m.set(t.id, d); return d;
 }
 _radio(nid) {
 let r = this.radios.get(nid); if (r !== undefined) return r;
@@ -147,7 +147,8 @@ this.cargados = rev; this.tRed = this.t + 0.8;
 const D = this.mundo.datos;
 const usados = new Set(); for (const v of this.vehiculos) { if (v.L.bus) continue; usados.add(v.L.conector ? v.L.de.t.id : v.L.t.id); if (v.L.conector) usados.add(v.L.a.t.id); if (v.sig) usados.add(v.sig.t.id); }
 for (const [tid, lista] of this.deTramo) if (!D.has(lista[0]?.sector) && !usados.has(tid)) this._quitarTramo(tid);
-for (const id of this.sectoresRed) if (!D.has(id)) this.sectoresRed.delete(id);
+const nodosSec = this._nodosSec || (this._nodosSec = new Map()), cambian = new Set(), marcar = id => { for (const n of nodosSec.get(id) || []) cambian.add(n); };
+for (const id of this.sectoresRed) if (!D.has(id)) { this.sectoresRed.delete(id); marcar(id); nodosSec.delete(id); }
 const nuevos = [...D.values()].filter(s => !this.sectoresRed.has(s.id));
 if (nuevos.length) {
 const av = []; for (const s of D.values()) for (const t of s.tramos) if (t.red === 'vial' && esAvenida(t)) av.push(t);
@@ -163,6 +164,7 @@ const p3 = this._perfil(t); if (!p3 || this._gemela(t, p3) === this.gemelas.get(
 this._quitarTramo(t.id); this._sumarTramo(t, s.id, p3);
 } else this._sumarTramo(t, s.id);
 }
+if (nuevo) { const ns = new Set(); for (const t of s.tramos) { ns.add(t.desde); ns.add(t.hasta); } nodosSec.set(s.id, ns); marcar(s.id); }
 this.sectoresRed.add(s.id);
 }
 const entra = (L, X) => L.sentido === 1 ? L.t.hasta === X : L.t.desde === X, rehacer = (L, sentido) => { this.sentidoForzado.set(L.t.id, sentido); const t = L.t, sec = L.sector; this._quitarTramo(t.id); this._sumarTramo(t, sec); };
@@ -184,7 +186,8 @@ const sale = entra(A, X); rehacer(B, sale ? (tB.desde === X ? 1 : -1) : (tB.hast
 }
 }
 }
-this.cortes.clear(); this.radios.clear(); this.conectores.clear(); this.porNodo.clear();
+for (const n of cambian) { this.cortes.delete(n); this.radios.delete(n); }
+this.conectores.clear(); this.porNodo.clear();
 const llegan = new Map();
 for (const L of this.carriles.values()) {
 L.cd = this._corte(L.desde, L.t); L.ch = this._corte(L.hasta, L.t); L.cdNodo = L.desde; L.chNodo = L.hasta;
@@ -204,48 +207,70 @@ else { const m = cd + ch > 0 ? Lg * cd / (cd + ch) : Lg / 2; L.s0 = clamp(m - 0.
 this._cerrarEncontrados();
 }
 _cerrarEncontrados() {
-const G = new Map(), CS = 16, rango = L => (esAvenida(L.t) ? 2000 : 1000) + (L.t.nivel ? 0 : 500) + (L.t.calzada_m || 6);
+const CS = 16, rango = L => (esAvenida(L.t) ? 2000 : 1000) + (L.t.nivel ? 0 : 500) + (L.t.calzada_m || 6);
+const G = this._gc || (this._gc = new Map()), en = this._gcEn || (this._gcEn = new Set()), Nv = new Map(), sale = new Set(), tocadas = new Set();
+const vivo = M => this.carriles.get(M.id) === M;
+const celdas = (L, f) => { const P = L.pts, n = P.length / 2; for (let i = 0; i + 1 < n; i++) f(celda(Math.floor((P[2 * i] + P[2 * i + 2]) / (2 * CS)), Math.floor((P[2 * i + 1] + P[2 * i + 3]) / (2 * CS))), i); };
+for (const L of en) if (!vivo(L)) { sale.add(L); en.delete(L); celdas(L, k => tocadas.add(k)); }
+for (const k of tocadas) { const l = G.get(k); if (!l) continue; const q = []; for (let j = 0; j < l.length; j += 2) if (!sale.has(l[j])) q.push(l[j], l[j + 1]); if (q.length) G.set(k, q); else G.delete(k); }
+const gn0 = this._gcN; let nx0 = Infinity, nz0 = Infinity, nx1 = -Infinity, nz1 = -Infinity;
 for (const L of this.carriles.values()) {
-L.cerrado = false; const P = L.pts, n = P.length / 2;
-for (let i = 0; i + 1 < n; i++) { const k = celda(Math.floor((P[2 * i] + P[2 * i + 2]) / (2 * CS)), Math.floor((P[2 * i + 1] + P[2 * i + 3]) / (2 * CS))); let l = G.get(k); if (!l) G.set(k, l = []); l.push(L, i); }
+L.cerrado = false; if (en.has(L)) continue;
+en.add(L); L._n = ++this._gcN;
+celdas(L, (k, i) => {
+let l = G.get(k); if (!l) G.set(k, l = []); l.push(L, i); let m = Nv.get(k); if (!m) Nv.set(k, m = []); m.push(L, i);
+const ix = Math.floor(k / 65536) - 32768, iz = k % 65536 - 32768; nx0 = Math.min(nx0, ix); nx1 = Math.max(nx1, ix); nz0 = Math.min(nz0, iz); nz1 = Math.max(nz1, iz);
+});
 }
-const o = { i: 0 };
-for (const L of this.carriles.values()) {
-if (L.cerrado || L.s1 - L.s0 < 6) continue;
-const choques = new Map();
-for (let s = L.s0 + 3; s < L.s1 - 2; s += 6) {
-o.i = 0; muestra(L, s, o); const sx = Math.sin(o.rumbo), sz = Math.cos(o.rumbo), ix = Math.floor(o.x / CS), iz = Math.floor(o.z / CS), vistos = new Set();
+const cache = this._gcMu || (this._gcMu = new WeakMap());
+const hits = (X, Gr, tol, h, k) => {
+const x = X.m[5 * k], z = X.m[5 * k + 1], y = X.m[5 * k + 2], sx = X.m[5 * k + 3], sz = X.m[5 * k + 4], ix = Math.floor(x / CS), iz = Math.floor(z / CS);
 for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
-const l = G.get(celda(ix + a, iz + b)); if (!l) continue;
+const l = Gr.get(celda(ix + a, iz + b)); if (!l) continue;
 for (let j = 0; j < l.length; j += 2) {
-const M = l[j], i = l[j + 1]; if (M === L || M.t === L.t || M.cerrado || vistos.has(M)) continue;
+const M = l[j], i = l[j + 1]; if (M === X.L || (X.L.t && M.t === X.L.t)) continue;
 const Q = M.pts, ax = Q[2 * i], az = Q[2 * i + 1], dx = Q[2 * i + 2] - ax, dz = Q[2 * i + 3] - az, l2 = dx * dx + dz * dz; if (!(l2 > 0)) continue;
-const t = clamp(((o.x - ax) * dx + (o.z - az) * dz) / l2, 0, 1), d = Math.hypot(ax + dx * t - o.x, az + dz * t - o.z); if (d > 2.4) continue;
-if ((dx * sx + dz * sz) / Math.sqrt(l2) > -0.8 || Math.abs(M.ys[i] + (M.ys[i + 1] - M.ys[i]) * t - o.y) > 2.5) continue;
-const mm = M.acum[i] + t * Math.sqrt(l2); if (mm < M.s0 || mm > M.s1) continue;
+const t = clamp(((x - ax) * dx + (z - az) * dz) / l2, 0, 1), d = Math.hypot(ax + dx * t - x, az + dz * t - z); if (d > tol) continue;
+if ((dx * sx + dz * sz) / Math.sqrt(l2) > -0.8 || Math.abs(M.ys[i] + (M.ys[i + 1] - M.ys[i]) * t - y) > 2.5) continue;
+h.push((a + 1) * 3 + (b + 1), M, i, M.acum[i] + t * Math.sqrt(l2));
+}
+}
+};
+const ordenar = h => { const q = []; for (let j = 0; j < h.length; j += 4) q.push(j); q.sort((u, v) => h[u] - h[v] || h[u + 1]._n - h[v + 1]._n || h[u + 2] - h[v + 2]); const r = []; for (const j of q) r.push(h[j], h[j + 1], h[j + 2], h[j + 3]); return r; };
+const muestras = (L, s0, s1, tol) => {
+let X = cache.get(L);
+if (!X || X.s0 !== s0 || X.s1 !== s1 || X.tol !== tol || (X.gn !== gn0 && X.gn !== this._gcN)) {
+const m = [], o = { i: 0 }; let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+for (let s = s0; s < s1; s += 6) { muestra(L, s, o); m.push(o.x, o.z, o.y, Math.sin(o.rumbo), Math.cos(o.rumbo)); x0 = Math.min(x0, o.x); x1 = Math.max(x1, o.x); z0 = Math.min(z0, o.z); z1 = Math.max(z1, o.z); }
+X = { L, s0, s1, tol, m, n: m.length / 5, h: [], caja: [Math.floor(x0 / CS) - 1, Math.floor(z0 / CS) - 1, Math.floor(x1 / CS) + 1, Math.floor(z1 / CS) + 1], gn: this._gcN };
+for (let k = 0; k < X.n; k++) { const h = []; hits(X, G, tol, h, k); X.h.push(h.length ? h : null); }
+cache.set(L, X);
+} else if (X.gn !== this._gcN) {
+X.gn = this._gcN;
+if (Nv.size && !(X.caja[2] < nx0 || X.caja[0] > nx1 || X.caja[3] < nz0 || X.caja[1] > nz1))
+for (let k = 0; k < X.n; k++) { const h = []; hits(X, Nv, tol, h, k); if (h.length) X.h[k] = X.h[k] ? ordenar(X.h[k].concat(h)) : h; }
+}
+return X;
+};
+const contar = (X, choques) => {
+for (let k = 0; k < X.n; k++) {
+const h = X.h[k]; if (!h) continue; const vistos = new Set();
+for (let j = 0; j < h.length; j += 4) {
+const M = h[j + 1], mm = h[j + 3]; if (!vivo(M)) { X.sucio = true; continue; } if (M.cerrado || vistos.has(M)) continue;
+if (mm < M.s0 || mm > M.s1) continue;
 vistos.add(M); choques.set(M, (choques.get(M) || 0) + 1);
 }
 }
-}
+if (X.sucio) { X.sucio = false; X.h = X.h.map(h => { if (!h) return h; const q = []; for (let j = 0; j < h.length; j += 4) if (vivo(h[j + 1])) q.push(h[j], h[j + 1], h[j + 2], h[j + 3]); return q.length ? q : null; }); }
+};
+for (const L of this.carriles.values()) {
+if (L.cerrado || L.s1 - L.s0 < 6) continue;
+const choques = new Map(); contar(muestras(L, L.s0 + 3, L.s1 - 2, 2.4), choques);
 for (const [M, c] of choques) { if (c < 2 || M.cerrado) continue; const r = rango(L) - rango(M); if (r < 0 || (r === 0 && L.id < M.id)) { L.cerrado = true; break; } M.cerrado = true; }
 }
 this.cerradosBus = 0;
 for (const R of this.rutasBus) {
-const choques = new Map();
-for (let s = 3; s < R.largo - 2; s += 6) {
-o.i = 0; muestra(R, s, o); const sx = Math.sin(o.rumbo), sz = Math.cos(o.rumbo), ix = Math.floor(o.x / CS), iz = Math.floor(o.z / CS), vistos = new Set();
-for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
-const l = G.get(celda(ix + a, iz + b)); if (!l) continue;
-for (let j = 0; j < l.length; j += 2) {
-const M = l[j], i = l[j + 1]; if (M.cerrado || vistos.has(M)) continue;
-const Q = M.pts, ax = Q[2 * i], az = Q[2 * i + 1], dx = Q[2 * i + 2] - ax, dz = Q[2 * i + 3] - az, l2 = dx * dx + dz * dz; if (!(l2 > 0)) continue;
-const t = clamp(((o.x - ax) * dx + (o.z - az) * dz) / l2, 0, 1), d = Math.hypot(ax + dx * t - o.x, az + dz * t - o.z); if (d > 2.6) continue;
-if ((dx * sx + dz * sz) / Math.sqrt(l2) > -0.8 || Math.abs(M.ys[i] + (M.ys[i + 1] - M.ys[i]) * t - o.y) > 2.5) continue;
-const mm = M.acum[i] + t * Math.sqrt(l2); if (mm < M.s0 || mm > M.s1) continue;
-vistos.add(M); choques.set(M, (choques.get(M) || 0) + 1);
-}
-}
-}
+const choques = new Map(); contar(muestras(R, 3, R.largo - 2, 2.6), choques);
 for (const [M, c] of choques) if (c >= 2 && !M.cerrado) { M.cerrado = true; this.cerradosBus++; }
 }
 this.cerrados = 0; for (const L of this.carriles.values()) if (L.cerrado) this.cerrados++;

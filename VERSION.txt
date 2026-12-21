@@ -1,4 +1,4 @@
-Run City 0.59.0 (Calles de verdad)
-Run-City=05d6db5
+Run City 0.60.0 (Tráfico sin tirones)
+Run-City=ed7b615
 motorcity=81c0241
-armado=bfacbb42d060da561cac
+armado=1fed1225adfb157ccb73
