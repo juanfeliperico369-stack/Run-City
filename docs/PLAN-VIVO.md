@@ -64,11 +64,11 @@ Lo pidió el autor: las dos sesiones trabajan al mismo tiempo, cada una en una f
 | Tirarse por un barranco con más física de caída (hoy una ladera lisa se baja caminando); medirlo con el autor | ✅ 0.52 «Ladera abajo» (`juego/pruebas/barranco.mjs`) · falta medirlo con el autor |
 | A7 · quitar los modos `?edicion=` que ya tienen su original en las ediciones 3D; se quedan el Maquinista y los Miradores como modos de El Transporte Público | ✅ 0.54 «Rueda a rueda» · barrido en la 0.56 «Calle despejada» (`edicion.js` y los modos de `juego/src/modos/` de EnCicla y El Metro) en el repaso de la fase |
 | B7 · los controles y la interfaz | ✅ 0.53 «A la mano» (`juego/src/iconos.js`, `juego/pruebas/controles-b7.mjs`) · falta probar la vibración en un teléfono con el autor |
-| B4 · todo Run Scooter en el valle | ⏳ |
+| B4 · todo Run Scooter en el valle | ✅ los puestos, los deportistas y los perros (0.42, `calle-viva.js`) · ✅ 0.57 «Los ocho en el valle»: los 8 mentores y su agenda en lugares reales del valle (`agenda-mentores-valle.json`, `juego/pruebas/agenda-valle.mjs`), con el progreso compartido con Orbe · las carreras del valle siguen esperando la M‑28 |
 | Traer el corredor de Run Scooter al módulo común (`comun/sin-fin/run-scooter.js`): llegó la 2.8.0 (a4dcedc), con su oro y la equivalencia en verde, y el contenido exportado de ella | ✅ 0.52 |
 | B8 · el calendario y los coleccionables | ✅ 0.55: `calendario.js` (festivos de Colombia, ciclovía, mercado, partido, feria, alumbrados) y el álbum de 24 lugares (`album-valle.js`), con el panel «📅 Hoy en el valle» |
 | Renumerar la misión de Guatapé (choca con la M‑10 del acto 2) | ✅ 0.54: es la M‑15, y `contenido.mjs` vigila que ningún id se repita |
-| Repaso de la fase | 🔄 0.56 «Calle despejada»: fuera el código que dejaron las ediciones (`edicion.js` y 11 módulos de `juego/src/modos/`, −6 000 líneas) y una revisión de sintaxis con eslint de todo `juego/src`, `comun` y las pruebas; falta repasar al cerrar B4 |
+| Repaso de la fase | ✅ 0.56 «Calle despejada»: fuera el código que dejaron las ediciones (`edicion.js` y 11 módulos de `juego/src/modos/`, −6 000 líneas) · 0.57: otra revisión con eslint de `juego/src`, `comun` y las pruebas, sin errores, y las pruebas del juego en verde · lo que queda espera al autor (medir la arrancada, la vibración y el barranco en un teléfono; M‑27 y M‑28) |
 
 ## Fase 3 · El rendimiento (la hace la sesión del motor)
 | Qué | Estado |

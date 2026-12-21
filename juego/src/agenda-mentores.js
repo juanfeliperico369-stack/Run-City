@@ -1,4 +1,4 @@
-/* Run City · Agenda viva de los 8 Mentores de Orbe (contenido/run-city/agenda-mentores-orbe.json + mentores.json):
+/* Run City · Agenda viva de los 8 Mentores (contenido/run-city/agenda-mentores-orbe.json en Orbe y agenda-mentores-valle.json en el valle, + mentores.json):
    - Coloca a los 8 mentores en 3D en sus puntos de encuentro de Orbe usando vestuarioMentor() (escala real 1,72 m).
    - Conecta los 4 eventos horarios del día de 24 min (Mañana de entrenamiento, Feria del Libro, Mercado de las Pulgas
      y Edición nocturna) con actividades jugables reales (reparto, saltos limpios, carrera de barrio y entrega nocturna),
@@ -56,7 +56,7 @@ export function resumenAgenda(agenda, mentoresCat, guardado, hora = 8) {
       nombreMentor: a.nombre_mentor || m?.nombre || a.mentor_id,
       titulo: a.titulo,
       tipo: a.tipo,
-      barrio: a.barrio || m?.barrio || 'Orbe',
+      barrio: a.barrio || m?.barrio || agenda?.lugar || 'Orbe',
       objetivo: a.objetivo || '',
       habilidad: m?.habilidad || '',
       efecto: m?.efecto || '',
@@ -72,6 +72,7 @@ export function resumenAgenda(agenda, mentoresCat, guardado, hora = 8) {
   });
   const ev = eventoActual(agenda, hora);
   return {
+    lugar: agenda?.lugar || 'Orbe',
     hora: Math.round(hora * 10) / 10,
     eventoActivo: ev ? { id: ev.id, nombre: ev.nombre, barrios: ev.barrios || [], ambiente: ev.ambiente_sugerido || '' } : null,
     completadas: items.filter(i => i.hecha).length,
@@ -256,6 +257,9 @@ export class AgendaMentores {
     for (const n of this.nodos3d) {
       const cargado = !this.mundo?.datos || !this.mundo?.idSector || this.mundo.datos.has(this.mundo.idSector(n.pos[0], n.pos[1]));
       if (cargado && !n.listo) {
+        /* B4 (0.57): en el valle los puntos de encuentro salen de lugares reales; si uno cae dentro de un edificio, el mentor se corre a la calle */
+        const q = this.mundo?.resolver?.(n.pos[0], n.pos[1], 1.2);
+        if (q && Number.isFinite(q[0]) && Number.isFinite(q[1])) n.pos = [q[0], q[1]];
         const h = this._altura(n.pos);
         n.g.position.set(n.pos[0], h, -n.pos[1]);
         n.g.visible = true;

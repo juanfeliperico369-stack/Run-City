@@ -114,7 +114,7 @@ async function iniciar() {
     json(C + 'logros-estrellas.json').catch(() => null),
     json(C + 'prestigio-y-rival-orbe.json').catch(() => null),
     json(C + 'mentores.json').catch(() => null),
-    json(C + 'agenda-mentores-orbe.json').catch(() => null),
+    json(C + (mundoId === 'valle' ? 'agenda-mentores-valle.json' : 'agenda-mentores-orbe.json')).catch(() => null),
     json(C + 'sonidos-run-city.json').catch(() => null)   /* los efectos propios de Run City (0.28: los golpes de la utilería) */
   ]);
   /* los tokens de la interfaz (G‑5): si no cargan, quedan los de estilos.css, que son los mismos */
@@ -368,7 +368,7 @@ async function iniciar() {
     return h;
   };
   aplicarHabilidadesMentores();
-  const agendaMentores = (!enValle && !enGuatape && agendaCfg && mentoresCat)
+  const agendaMentores = (!enGuatape && agendaCfg && mentoresCat)
     ? new AgendaMentores({ escena, mundo, hud, sonido, guardado, agenda: agendaCfg, mentores: mentoresCat, alGuardar: () => G.guardar(guardado), alFiesta: n => vida.estallido('papel', jugador.e.x, jugador.e.y, jugador.e.z, n), alLogroCompleto: () => premio('mentores-orbe-agenda', 2, 'Escuela completa de Orbe'), alHabilidad: () => aplicarHabilidadesMentores() })
     : null;
   const COLOR_COS = { m0: '#d8d2c3', t0: '#d8d2c3', t1: '#e6c57a', t2: '#e85d3f', t3: '#26d9f2', t4: '#f7d147' };
@@ -1199,7 +1199,7 @@ async function iniciar() {
       album: albumValle ? albumValle.estado() : null, calendario: calendario ? { fecha: calendario.fecha, festivo: calendario.festivo, activos: calendario.eventos.filter(e => e.activo).map(e => e.id), fiesta: calleViva.fiesta } : null, trenes: trenes.estado(), cabinas: cabinas.estado(), paseo: paseo.estado(), circuito: circuito ? circuito.estado() : null, encargos: encargosVivos.estado(), guatape: postalesGuatape ? postalesGuatape.estado(jugador.e) : null, companero: companero.estado(), agendaMentores: agendaMentores ? agendaMentores.estado(ambiente.hora) : null, habilidades: [...jugador.habilidades], memoria: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, carrera: carrera.estado(), mision: prologoJ.estado(), tema: tema.aplicados, motor: motor.origen, manejo: guardado.ajustes.manejo || 'libre', auto: entrada.auto, mando: entrada.mandoConectado, postal, filtroPostal, racha: racha.estado(), perspectiva: s5 ? camara.perspectivaActual : null, distanciaCamara: s5 ? (camara.estado().distancia || null) : null, fallos: bucle.fallos || 0, ultimoFallo: bucle.ultimoFallo ? String(bucle.ultimoFallo) : null, sonido: sonido.estado, cicloviaCerca: !!mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5), ambiente: ambiente.estado(), trafico:trafico.estado(),vivo:vivo.estado(),semaforos:semaforos.estado(), utileria: utileria.estado(), vida: vida.estado(), vegetacion: vegetacion.estado(), fachadas: [...mundo.sectores.values()].filter(g => (g.userData.fachadas || []).some(m => m.visible)).length, estrellas: guardado.estrellas, logros: guardado.logros.length, vestuario: { ...guardado.cos }, bolsillo, gps: gps.estado(), cine: cine.estado(), calle: calleViva.estado(), personas: personas.estado(), resolucion: resolucion.estado(), pixeles: render.getPixelRatio()
     }),
     paginaMasCercana: () => coleccionables.masCercana(jugador.e),
-    ...(new URLSearchParams(location.search).has('depurar') ? { _escena: escena, _mundo: mundo, _jugador: jugador, _render: render, _camara3: camara3, _utileria: utileria, _interiores: interiores, _gps: gps, _lejos: lejos, _monte: monte, _calle: calleViva, _personas: personas, _trafico: trafico, _vivo: vivo, _acabado: acabado } : {}),
+    ...(new URLSearchParams(location.search).has('depurar') ? { _escena: escena, _mundo: mundo, _jugador: jugador, _render: render, _camara3: camara3, _utileria: utileria, _interiores: interiores, _gps: gps, _lejos: lejos, _monte: monte, _calle: calleViva, _personas: personas, _agenda: agendaMentores, _trafico: trafico, _vivo: vivo, _acabado: acabado } : {}),
     /* la ruta por las calles hasta [x, z] (A* sobre la red vial cargada): la sigue el bot de las pruebas, con teclas */
     ruta: (x, z) => mundo.rutaVial([jugador.e.x, jugador.e.z], [x, z]),
     /* la ruta que muestra el GPS (la del motor: llega a la vía más cercana al destino y no cruza manzanas), con el destino al
