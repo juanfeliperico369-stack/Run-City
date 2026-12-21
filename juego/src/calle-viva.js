@@ -96,6 +96,7 @@ export class CalleViva {
     this._o = new THREE.Object3D(); this._c = new THREE.Color();
     if (!this.activo) return;
     const k = calidad === 'alta' ? 1.4 : calidad === 'baja' ? 0.6 : 1;
+    this.fiesta = 1;   /* B8: el calendario del valle (la ciclovía multiplica a los deportistas, hasta el tope de la calidad) */
     this.max = { puestos: Math.round(40 * k), gente: Math.round(70 * k), deportistas: Math.round(20 * k), perros: Math.round(14 * k) };
     this.matPlano = materialPlano({ emision: 0.25 }); this.matGente = conMiembros(materialPlano({ emision: 0.15 }), this.uT);
     const sombra = calidad !== 'baja';
@@ -267,7 +268,7 @@ export class CalleViva {
   }
   /* sale alguien a la ciclorruta, a 36–150 m del jugador, si faltan para lo que pide la hora (uno cada 55 m de ciclorruta cercana) */
   _nacer(j, hora, lluvia) {
-    const objetivo = Math.min(this.max.deportistas, Math.round(this.largoCerca / 55 * densidadDeportistas(hora) * (lluvia > 0.5 ? 0.35 : 1)));
+    const objetivo = Math.min(this.max.deportistas, Math.round(this.largoCerca / 55 * densidadDeportistas(hora) * this.fiesta * (lluvia > 0.5 ? 0.35 : 1)));
     if (this.deportistas.length >= objetivo || !this.tramosCerca.length) return;
     for (let intento = 0; intento < 6; intento++) {
       let k = this.azar() * this.largoCerca, t = this.tramosCerca[this.tramosCerca.length - 1];
