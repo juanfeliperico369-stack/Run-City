@@ -85,12 +85,11 @@ export const EDICIONES = Object.freeze({
   }
 });
 
-export function detectarEdicion(busqueda = typeof location !== 'undefined' ? location.search : '', doc = typeof document !== 'undefined' ? document : null) {
-  const q = new URLSearchParams(busqueda).get('edicion');
-  const meta = doc?.querySelector?.('meta[name="run-city-edicion"]')?.content;
-  const id = (q || meta || '').toLowerCase().trim();
-  return EDICIONES[id] || null;
-}
+/* A7 (0.54, el autor el 12‑dic, M‑21: «que se quede lo mejor siempre; lo demás no»): los modos rehechos de EnCicla y El Metro
+   dentro de Run City (?edicion=) se retiraron, porque sus originales enteros viven en EnCicla 3D (BicicletasUno) y El Metro 3D
+   (MetroZero). Lo mejor se quedó en Run City, sin marcas: el Maquinista y los Miradores, como modos de El Transporte Público en
+   el valle. ?edicion= ya no activa nada; EDICIONES y EdicionDerivada quedan solo para las pruebas de su lógica */
+export function detectarEdicion(busqueda = '', doc = null) { return null; }
 
 const json = r => fetch(r).then(x => { if (!x.ok) throw new Error(r + ': ' + x.status); return x.json(); });
 

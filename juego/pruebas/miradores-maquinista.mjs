@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-/* Run City · El Metro en el navegador: los Miradores y el Maquinista (6‑dic, noche). Prueba honesta, 412 × 860 táctil, que espera
+/* Run City · los Miradores y el Maquinista en el valle (6‑dic, noche; desde la 0.54, A7, modos de El Transporte Público en Run City). Prueba honesta, 412 × 860 táctil, que espera
    por el estado del juego y no por tiempo.
-   1. En la portada de El Metro, «Miradores» abre la primera vista, el valle entero: el valle de lejos se ve, la interfaz del
+   1. En la portada del valle, «Miradores» abre la primera vista, el valle entero: el valle de lejos se ve, la interfaz del
       juego se aparta y queda la tarjeta. «Siguiente ▶» pasa a la vista desde el aire sobre el Centro. «Solo mirar» pliega los
       datos. Tres vistas más allá está el cerro Nutibara, con el ojo en la cima; la luz pasa al atardecer. «✕ Salir» devuelve
       el juego como estaba, con su hora.
@@ -29,14 +29,14 @@ try {
   const ctx = await nav.newContext({ viewport: { width: 412, height: 860 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 }), p = await ctx.newPage();
   p.on('pageerror', e => errores.push(String(e))); p.on('console', m => { if (m.type() === 'error' && !/^Failed to load resource/.test(m.text())) errores.push(m.text()); });
   p.on('response', r => { if (r.status() >= 400) errores.push(r.status() + ' ' + new URL(r.url()).pathname); });
-  /* una partida de El Metro guardada en la calle, a unos 30 m de la estación Parque Berrío */
+  /* una partida del valle guardada en la calle, a unos 30 m de la estación Parque Berrío */
   const g = { mundo: 'valle', posValle: [berrio.posicion[0] + 20, berrio.posicion[1] - 22], vehiculo: 'foot', comprados: ['foot'], creditos: 0, ajustes: { manejo: 'libre', hora: 'tarde', clima: 'despejado' }, edicionProg: { activa: 'T-01', hechas: [], bienvenidaVista: true } };
-  await p.addInitScript(g => { if (!sessionStorage.getItem('s')) { sessionStorage.setItem('s', '1'); localStorage.clear(); localStorage.setItem('runcity.v1.metro', g); } }, JSON.stringify(g));
-  await p.goto(srv.url + '/juego/?edicion=metro&mundo=valle&trafico=0');
+  await p.addInitScript(g => { if (!sessionStorage.getItem('s')) { sessionStorage.setItem('s', '1'); localStorage.clear(); localStorage.setItem('runcity.v1', g); } }, JSON.stringify(g));
+  await p.goto(srv.url + '/juego/?mundo=valle&trafico=0');   /* A7 (0.54): ya en Run City, sin ?edicion= */
   await p.waitForFunction(() => window.RUN_CITY && window.RUN_CITY.listo, null, { timeout: 180000 });
 
   /* ---- 1. los Miradores ---- */
-  assert.ok(await p.locator('#p-maquinista').isVisible() && await p.locator('#p-contemplar').isVisible(), 'la portada de El Metro trae el Maquinista y los Miradores');
+  assert.ok(await p.locator('#p-maquinista').isVisible() && await p.locator('#p-contemplar').isVisible(), 'la portada del valle trae el Maquinista y los Miradores');
   await foto(p, '0-portada');
   await p.locator('#p-contemplar').tap();
   await p.waitForFunction(() => { const s = window.RUN_CITY.estado().paseo; return s.activo && s.vista === 'valle' && s.t > 3; }, null, { timeout: 120000 });

@@ -241,7 +241,7 @@ export class Jugador {
     /* N2: la bici de pedal: los toques, el pedaleo sostenido, el salto de conejo, el caballito, el derrape y la caída suave */
     let biciR = null;
     if (D && this.biciActiva) {
-      biciR = this.biciJ.antes({ toques: control.pedal || 0, avance, freno, saltar: !!(this.sosteniendo || control.saltar), err: err ?? undefined, giro, arcade: !!this.biciArcade }, D, e.velocidad, dt);
+      biciR = this.biciJ.antes({ toques: control.pedal || 0, avance, freno, saltar: !!(this.sosteniendo || control.saltar), err: err ?? undefined, giro, arcade: !!this.biciArcade, pos: { x: e.x, z: e.z } }, D, e.velocidad, dt);
       D = biciR.D; avance = biciR.avance; freno = biciR.freno; giro = biciR.giro; err = Number.isFinite(biciR.err) ? biciR.err : null;
       for (const ev of biciR.eventos) this.alBici?.(ev);
     }
