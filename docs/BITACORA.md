@@ -12,8 +12,8 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - el asfalto gris medio y el andén crema se confundían, y los parches cuadrados de la 0.50 se veían como manchas.
 - **Hecho:**
   - `comun/calles-reales.js` corre al leer cada sector (`decodificar`), así que el dibujo, el piso, el GPS, el mapa y el tráfico leen lo mismo:
-    - `gemelasSinSolape` angosta las calzadas montadas a lo que cabe, deja 1 m de separador y ajusta los carriles;
-    - `cicloAlBorde` lleva la ciclorruta junto al bordillo, del lado por donde iba y a la altura de la calle. Sus nodos se corren con ella, así la red sigue entera;
+    - `gemelasSinSolape` angosta las calzadas montadas a lo que cabe (2 109 en el valle), deja 1 m de separador y ajusta los carriles. El angostamiento sigue la misma avenida tramo a tramo para que no queden escalones, y no toca una avenida que llega al borde del sector: cada sector se lee solo y el vecino no se enteraría (así no se rompe el empalme de Las Palmas que vigila `auditar-empalmes-valle.mjs`);
+    - `cicloAlBorde` lleva la ciclorruta junto al bordillo, del lado por donde iba y a la altura de la calle. Sus nodos se corren con ella, así la red sigue entera; los del borde del sector, que comparte con el vecino, no se corren;
   - en `juego/src/mundo.js`:
     - donde va la otra calzada a menos de 14 m, el andén alto (`_anden`) es el **separador verde con su bordillo** hasta la mitad;
     - el separador central de las avenidas ya no es pintura: es elevado (`murete`), con bordillo, y se recorta bajo cualquier otra calzada a nivel;
@@ -23,6 +23,7 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 - **Probado:**
   - capturas a 412 × 860 en Laureles y el Centro: las dos calzadas con su separador, sin baldosas sueltas, y el asfalto se lee contra el andén;
   - `ciclorrutas-continuas.mjs` y `calles-planas.mjs`;
+  - `auditar-empalmes-valle.mjs --pruebas`, y los `--comprobar` de los hitos, las rutas de los buses y la bajada de Las Palmas;
   - `todo.mjs --sin-navegador`;
   - `comentarios-tragados.mjs`.
 - **Falta:**
