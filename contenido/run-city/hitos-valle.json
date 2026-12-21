@@ -1121,8 +1121,8 @@
    "nombre": "Estación Las Bicis · Parques del Río",
    "sector": "V53_99",
    "centro": [
-    13404,
-    24915.2
+    13392,
+    24851.2
    ],
    "frente": [
     0.203,
@@ -1163,7 +1163,7 @@
    "nombre": "Estación Las Bicis · Industriales",
    "sector": "V55_95",
    "centro": [
-    13903,
+    13901,
     23828.7
    ],
    "frente": [
@@ -1854,10 +1854,10 @@
    "id": "est_bicis_lasvegas",
    "modelo": "estacion_bicis",
    "nombre": "Estación Las Bicis · Avenida Las Vegas",
-   "sector": "V55_81",
+   "sector": "V54_81",
    "centro": [
-    13752,
-    20492.2
+    13724,
+    20460.2
    ],
    "frente": [
     -0.917,
@@ -2004,7 +2004,7 @@
    "sector": "V50_70",
    "centro": [
     12657.4,
-    17539.3
+    17543.3
    ],
    "frente": [
     -0.935,
@@ -2591,8 +2591,8 @@
    "nombre": "Estación Las Bicis · Prados de Sabaneta",
    "sector": "V39_61",
    "centro": [
-    9941.5,
-    15318.5
+    9965.5,
+    15304.5
    ],
    "frente": [
     -0.804,

@@ -1,3 +1,4 @@
+import { cicloAlBorde, gemelasSinSolape } from './calles-reales.js';
 /* Run City · el formato compacto de los sectores del valle (formato 2, 2‑dic) y el índice compacto, del lado de JavaScript.
    Es el espejo de mundo/tuberia/sector_formato.py (lo explica entero). En corto:
    - objetos[].huella_dm: [x0, z0, dx1, dz1, …] en decímetros desde el origen del sector → huella en metros (huella_cm, al
@@ -28,6 +29,7 @@ export function decodificar(s) {
   }
   const R = s.relieve;
   if (R && R.alturas_cm) { const a = new Array(R.alturas_cm.length); let v = 0; for (let i = 0; i < a.length; i++) { v += R.alturas_cm[i]; a[i] = v / 100; } R.alturas_m = a; delete R.alturas_cm; }
+  gemelasSinSolape(s); cicloAlBorde(s);   // (20‑dic) las calzadas que se montan y las ciclorrutas encima de una calzada (calles-reales.js)
   delete s.formato;
   return s;
 }

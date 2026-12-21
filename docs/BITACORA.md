@@ -2,6 +2,49 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 21-dic-2026 · 0.59.0 «Calles de verdad» · las calles rehechas donde no conectaban con la realidad (fase 1)
+
+- **Lo pidió el autor (20‑dic):** «volver a crear las calles… para evitar errores como edificios invisibles o lugares que no conectan o simplemente no son sólidos», con «un diseño más original, moderno y fiel a la realidad». Y: «hazlo todo, no tengo tiempo para pilotos o demos». Se hizo en todo el valle a la vez, con números.
+- **Lo que estaba mal y se midió:**
+  - las dos calzadas de una misma avenida venían montadas una en la otra: el craqueo le ponía a cada calzada de un solo sentido el ancho de toda la calle. En Laureles, la Calle 39D llevaba 16 m por calzada con los ejes a 9 m. El andén de cada calzada caía en medio del asfalto de la otra y quedaban franjas de baldosa sueltas. En el valle eran **4 789 calzadas**;
+  - **35 de los 120 km de ciclorrutas** iban por encima de los carriles de los carros;
+  - el separador de las avenidas era una cinta verde pintada en el asfalto, que en las laderas se hundía y asomaba;
+  - el asfalto gris medio y el andén crema se confundían, y los parches cuadrados de la 0.50 se veían como manchas.
+- **Hecho:**
+  - `comun/calles-reales.js` corre al leer cada sector (`decodificar`), así que el dibujo, el piso, el GPS, el mapa y el tráfico leen lo mismo:
+    - `gemelasSinSolape` angosta las calzadas montadas a lo que cabe (2 109 en el valle), deja 1 m de separador y ajusta los carriles. El angostamiento sigue la misma avenida tramo a tramo para que no queden escalones, y no toca una avenida que llega al borde del sector: cada sector se lee solo y el vecino no se enteraría (así no se rompe el empalme de Las Palmas que vigila `auditar-empalmes-valle.mjs`);
+    - `cicloAlBorde` lleva la ciclorruta junto al bordillo, del lado por donde iba y a la altura de la calle. Sus nodos se corren con ella, así la red sigue entera; los del borde del sector, que comparte con el vecino, no se corren;
+  - en `juego/src/mundo.js`:
+    - donde va la otra calzada a menos de 14 m, el andén alto (`_anden`) es el **separador verde con su bordillo** hasta la mitad;
+    - el separador central de las avenidas ya no es pintura: es elevado (`murete`), con bordillo, y se recorta bajo cualquier otra calzada a nivel;
+    - la paleta de la calle: el asfalto carbón (`ASFALTO`) y el andén de concreto claro (`CONCRETO`), cada uno con el matiz de su barrio;
+    - el asfalto, sin celdas: grano fino y manchas grandes y suaves;
+  - el relieve se volvió a cortar bajo el trazo nuevo con `herramientas/aplanar-valle.mjs`.
+- **Probado:**
+  - capturas a 412 × 860 en Laureles y el Centro: las dos calzadas con su separador, sin baldosas sueltas, y el asfalto se lee contra el andén;
+  - `ciclorrutas-continuas.mjs` y `calles-planas.mjs`;
+  - `auditar-empalmes-valle.mjs --pruebas`, y los `--comprobar` de los hitos, las rutas de los buses y la bajada de Las Palmas;
+  - `todo.mjs --sin-navegador`;
+  - `comentarios-tragados.mjs`.
+- **Falta:**
+  - comparar zona por zona contra fotos;
+  - los pasos peatonales sueltos de los datos;
+  - que el separador ancho entre dos calzadas también se pise, a la altura del bordillo.
+
+— la sección de Run City
+
+## 20-dic-2026 · 0.50.0 «Calles con oficio» · la superficie de las calles (fase 1, primera parte)
+
+- **Lo pidió el autor (14‑dic, punto 4):** «pulir bien las calles en su dibujado y pavimentación».
+- **Hecho:** cada vértice de las vías lleva su clase (`claseHasta` en `juego/src/mundo.js`: 1 asfalto, 2 andén, 3 pintura, 4 ciclorruta). El material de las vías (`materialVia`) le da a cada clase su superficie:
+  - el asfalto, su grano y los parches de repavimentación;
+  - el andén, baldosas de 40 cm con su junta. La losa del andén alto va en su propia malla (`losas`) con el mismo material;
+  - la pintura, gastada;
+  - la ciclorruta, un grano fino;
+  - junto al bordillo del andén alto, la cuneta de concreto con un sumidero cada 30 m, y en la calzada una tapa de alcantarilla cada 45 m, nunca dentro de un cruce.
+  El color de cada barrio se conserva y el detalle se apaga con la distancia. No hay piezas nuevas ni llamadas de más: una sola malla más por sector, la de las losas.
+- **Probado:** jugado a 412 × 860 en el Parque Berrío y en Laureles, de cerca y de lejos. Las pruebas rápidas del juego y `comentarios-tragados` en verde.
+- **Falta (fase 1, sigue):** comparar zona por zona con fotos (Centro, Laureles, El Poblado). Después, lo que falta del mundo y la verificación del craqueo.
 ## 21-dic-2026 · Run City 0.58.0 «Lista para la tienda» · la sección de Run City: la Fase 4, lo que no espera al autor
 
 - **El `.aab` firmado para Google Play.** `herramientas/android/construir-release.sh` armaba y firmaba solo el APK. Ahora arma también el `.aab` (`bundleRelease`) y:
