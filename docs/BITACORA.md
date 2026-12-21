@@ -2,6 +2,25 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 21-dic-2026 · 0.60.0 «Tráfico sin tirones» · la red del tráfico vivo por partes (fase 3)
+
+- **Lo pidió el autor (21‑dic):** «Bien inicia fase 3». La Fase 3 pasa a la sesión de Run City; su primera fila era la red del tráfico vivo.
+- **Lo que se midió antes** (`node herramientas/medir-tirones-valle.mjs poblado 150`, CPU 4×): al cambiar de sector, `vivo._red` se llevaba de 138 a 184 ms en un solo cuadro. De eso, `_cerrarEncontrados` eran de 90 a 138 ms: rehacía la rejilla de todos los carriles y los muestreaba todos cada 6 m. Los recortes de los cruces (`_corte`) se recalculaban para todos los nodos: de 50 a 70 ms más.
+- **Hecho, en `juego/src/trafico-vivo.js`:**
+  - la rejilla de los segmentos se guarda de una vez a la siguiente: se quitan los carriles que se fueron y se ponen los que llegaron;
+  - cada carril y cada ruta de bus guarda sus muestras y los encuentros con los carriles en contra. Se rehace solo si cambian su `s0` o su `s1`. Si no, solo se buscan los carriles nuevos, y solo si caen cerca;
+  - lo que depende de cómo quedan los demás (si ya están cerrados, si la muestra cae dentro de un cruce) se mira al decidir, como antes, y en el mismo orden;
+  - los recortes de los cruces se guardan por nodo, y se borran solo los de los nodos de los sectores que llegaron o se fueron.
+- **Después:** en El Poblado, la red pasó de 325 a 49 ms en los 150 cuadros y `_cerrarEncontrados` de 228 a 17 ms. En el Centro, el peor cuadro de la red fue de 54 ms. El JS por cuadro (p95) bajó de 78 a 62 ms.
+- **Igual que antes:** `medir-tirones-valle.mjs` ahora rehace al final la red entera y la compara carril por carril con la que se armó por partes: recortes, inicio y fin, cruces interiores y cerrados. Dio lo mismo en El Poblado (1 403 carriles, 49 cerrados) y en el Centro (1 800 carriles, 34 cerrados, 6 por los buses).
+- **Probado:** eslint; `node juego/pruebas/todo.mjs --sin-navegador`; `trafico-valle-navegador.mjs`; `comentarios-tragados`; `arte-tienda`.
+- **Lo que queda de la Fase 3:**
+  - la obra de los sectores, de 15 a 46 ms en cuadros sueltos. Es de `mundo.js` y se coordina con la sesión del motor;
+  - los 40 sombreadores al tocar «Jugar»;
+  - A8 en un celular de verdad;
+  - D‑15 y D‑16, que esperan al autor.
+  - Un perfil de la CPU al andar dice que el JavaScript no llega al 25 % del cuadro: lo demás es el dibujo.
+
 ## 21-dic-2026 · 0.59.0 «Calles de verdad» · las calles rehechas donde no conectaban con la realidad (fase 1)
 
 - **Lo pidió el autor (20‑dic):** «volver a crear las calles… para evitar errores como edificios invisibles o lugares que no conectan o simplemente no son sólidos», con «un diseño más original, moderno y fiel a la realidad». Y: «hazlo todo, no tengo tiempo para pilotos o demos». Se hizo en todo el valle a la vez, con números.

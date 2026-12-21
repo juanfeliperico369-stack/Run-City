@@ -7,6 +7,7 @@
    60 ms con lo que tuvo adentro, y los programas de sombreado nuevos de ese cuadro (un salto de programas es una compilación).
    Los números sirven para comparar antes y después en la misma máquina, no son los de un celular.
    Así salió en el 14‑dic que el salto al cruzar de sector era la obra del detalle (sus bordes, de un tirón) y la red del tráfico.
+   Desde el 21‑dic (Fase 3) compara al final la red del tráfico rehecha por partes con la rehecha entera: deben dar lo mismo.
    Uso: node herramientas/medir-tirones-valle.mjs [punto=poblado|centro|bello|palmas] [cuadros=150] [salida.json] */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -62,9 +63,17 @@ try {
     largos: C.map((c, i) => ({ i, ...c, programasNuevos: i ? c.programas - C[i - 1].programas : 0 })).filter(c => c.js > LARGO)
       .map(c => ({ cuadro: c.i, js: r(c.js), ...Object.fromEntries(nombres.filter(k => c[k] > 3).map(k => [k, r(c[k])])), ...(c.programasNuevos ? { programasNuevos: c.programasNuevos } : {}) })),
     errores };
+  /* (21‑dic, Fase 3) la red del tráfico se rehace por partes: aquí se comprueba que da lo mismo que rehacerla entera, carril por carril */
+  res.redIgual = await p.evaluate(() => {
+    const V = window.RUN_CITY._vivo; if (!V?.carriles) return null;
+    const foto = () => [...V.carriles.values()].map(L => [L.id, L.cd, L.ch, L.s0, L.s1, L.interior, L.cdNodo, L.chNodo, L.cerrado].join()).sort().join(';') + '|' + V.cerradosBus;
+    const antes = foto(); V.cortes.clear(); V.radios.clear(); V._gc = null; V._gcEn = null; V._gcMu = null; V.cargados = -1; V.tRed = 0;
+    const t = performance.now(); V._red(); return { igual: foto() === antes, carriles: V.carriles.size, cerrados: V.cerrados, entera_ms: Math.round(performance.now() - t) };
+  });
   console.log(punto, '·', C.length, 'cuadros · JS por cuadro p50', res.js_ms.p50, 'ms, p95', res.js_ms.p95, 'ms, el peor', res.js_ms.max, 'ms');
   console.log('  totales (ms):', Object.entries(res.totales_ms).map(([k, v]) => k + ' ' + v).join(' · '));
   for (const c of res.largos) console.log('  cuadro', c.cuadro, JSON.stringify(c));
+  if (res.redIgual) console.log('  la red por partes', res.redIgual.igual ? 'da lo mismo que rehacerla entera' : '¡NO da lo mismo que rehacerla entera!', '(' + res.redIgual.carriles + ' carriles, ' + res.redIgual.cerrados + ' cerrados; rehacerla entera:', res.redIgual.entera_ms, 'ms)');
   if (errores.length) console.log('  errores de la página:', errores.slice(0, 3).join(' | '));
 } finally { await nav.close(); await srv.cerrar?.(); }
 if (salida && res) fs.writeFileSync(salida, JSON.stringify(res, null, 1));
