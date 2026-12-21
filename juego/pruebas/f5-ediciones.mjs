@@ -20,8 +20,9 @@ const PROHIBIDOS_IA = [/\bclaude\b/i, /\bgemini\b/i, /\bcodex\b/i, /\bantigravit
 
 /* 1. Portales y detección */
 assert.equal(detectarEdicion('?mundo=valle', null), null, 'Run City normal no activa edición derivada');
-assert.equal(detectarEdicion('?edicion=encicla', null)?.id, 'encicla');
-assert.equal(detectarEdicion('?edicion=metro', null)?.id, 'metro');
+/* A7 (0.54): ?edicion= ya no activa nada; los originales viven en EnCicla 3D y El Metro 3D */
+assert.equal(detectarEdicion('?edicion=encicla', null), null, '?edicion=encicla se retiró (A7)');
+assert.equal(detectarEdicion('?edicion=metro', null), null, '?edicion=metro se retiró (A7)');
 
 /* (14‑dic, A7 del pedido del autor del 12‑dic: «que se quede lo mejor siempre; lo demás no») EnCicla 3D y El Metro 3D viven en
    sus repositorios, como el juego original entero (BicicletasUno src/3d/ y MetroZero). El puente de ediciones/, que el autor

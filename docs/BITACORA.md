@@ -2,6 +2,28 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 21-dic-2026 · Run City 0.54.0 «Rueda a rueda» · la sección de Run City: la Fase 2 sigue (el rebufo, A7 y Guatapé)
+
+- **El rebufo de la bici** (`juego/src/bici-jugador.js`, `rebufo` y `REBUFO`).
+  - Pegado detrás de un ciclista de la calle que va para el mismo lado, a más de 15 km/h, el aire empuja menos.
+  - A una rueda de distancia el aire baja un 30 %, cerca de lo que miden los túneles de viento. Se desvanece hasta los 6 m y a 0,9 m de lado.
+  - Con la misma potencia, la punta sube con la raíz cúbica de lo que baja el aire: al mismo pedaleo pasa de 35 a 39 km/h.
+  - Avisa una vez al entrar al rebufo, como mucho cada 20 s. `estado().bici.rebufo` dice cuánto lleva.
+  - Los ciclistas salen de `CalleViva.ciclistasCerca`. Cada deportista ya guarda su dirección (`fx`, `fz`).
+- **A7: los modos de `?edicion=` se retiran de Run City** (el autor, M‑21: «que se quede lo mejor siempre; lo demás no»).
+  - `detectarEdicion` ya no activa nada: los originales enteros viven en EnCicla 3D y El Metro 3D.
+  - Lo mejor se queda en Run City, sin marcas: **el Maquinista** («Conduce el tren y el tranvía») y **los Miradores**, en la portada y la pausa del valle, como modos de El Transporte Público. El turno guarda su récord y paga en Créditos.
+  - «Desde el aire · el río y el tren», sin el nombre ajeno.
+  - Se retiraron 8 pruebas del navegador de los modos que se fueron (apoyo, arcade, campo, arriba, oficios, puesto, rompecabezas y sala), con su paso en `juego.yml` y en `todo.mjs`.
+  - `miradores-maquinista.mjs` corre ahora en Run City y entra a la CI.
+  - **Falta:** barrer el código que quedó sin uso (las ramas de `edicion` en `principal.js` y los módulos de EnCicla y El Metro en `juego/src/modos/`), en el repaso de la fase. Sus pruebas de lógica siguen en verde mientras tanto.
+- **La misión de Guatapé es la M‑15:** era M‑10 y chocaba con la M‑10 del acto 2. No se guarda por id, así que no toca el guardado. `contenido.mjs` vigila que ningún id de misión se repita.
+- **Pruebas:**
+  - `bici-jugador` (7 casos nuevos del rebufo);
+  - `f5-ediciones`, `perspectivas-maquinista`, `contenido`;
+  - `miradores-maquinista` y `valle` en el navegador;
+  - `node --check` de lo tocado.
+
 ## 20-dic-2026 · Run City 0.53.0 «A la mano» · la sección de Run City: la Fase 2 sigue (B7, los controles y la interfaz)
 
 - **Una sola familia de íconos** (`juego/src/iconos.js`; § 2.5 de `docs/RELEVO-SABADO-12DIC.md`: «hoy se mezclan emojis, letras y dibujos»).

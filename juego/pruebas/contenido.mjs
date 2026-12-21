@@ -64,3 +64,7 @@ for (const p of PS.pistas) {
 assert.ok(!('pistas' in PR), 'las notas de las pistas salen de pistas-senor-lugares.json, no se repiten');
 console.log('✓ contenido de Run City: 17 vehículos, 15 zonas, 112 páginas, 30 obstáculos, 32 sonidos, 8 mentores; sin marcas ni nombres de IA');
 console.log('✓ prólogo: ' + PR.misiones.length + ' misiones de Orbe con sus nombres en misiones-prologo.json, ' + citadas.length + ' líneas citadas que existen en guion.json, 7 pistas que hablan y solo páginas de premio');
+/* ningún id de misión se repite entre catálogos (la de Guatapé era M-10 y chocaba con la M-10 del acto 2: ahora es M-15) */
+{ const ids = [...leer('misiones-prologo.json').misiones.map(m => m.id), ...leer('actos-2-3-valle.json').actos.flatMap(a => (a.misiones || []).map(m => m.id))];
+  const rep = ids.filter((id, i) => ids.indexOf(id) !== i); assert.deepEqual(rep, [], 'ids de misión repetidos: ' + rep.join(', '));
+  console.log('✓ ' + ids.length + ' misiones con ids únicos (Guatapé es la M-15)'); }
