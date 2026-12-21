@@ -11,11 +11,14 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 |---|---|
 | `web/js/identidad.js` | `analizar()` → obra (`artista\|titulo`) y versión; `afinar()` con el catálogo; `describir()` arma la frase |
 | `web/js/metricas.js` | Funciones puras: `cuenta()`, `construirObras()`, `resumir()`, `hallazgos()` |
+| `web/js/historia.js` | Funciones puras del tiempo: `tramoAnterior()`, `hitos()`, `comoHoy()`, `mezcla()`, `coleccion()`, `capitulos()` y `ROCAS` del Corte |
 | `web/js/estado.js` · `almacen.js` | Estado único y IndexedDB; `agregarEscuchas()` evita repetidas |
 | `web/js/catalogo.js` | MusicBrainz, Wikipedia e iTunes |
 | `web/js/importar.js` · `etiquetas.js` | Historiales y ZIP · etiquetas de los audios |
 | `web/js/reproductor.js` | Cola y controles; `<audio>` en web, servicio nativo en Android |
-| `web/js/puentes.js` | Servicios, YouTube, Spotify PKCE, eventos nativos |
+| `web/js/puentes.js` | Servicios, YouTube, Spotify PKCE, ListenBrainz, eventos nativos |
+| `web/js/relatos.js` | Pantallas: Corte, calendario, día y mezcla |
+| `web/js/cara.js` | «Cara a cara»: `golpes()` y `alinear()` (puras), reproducción doble, votos en `ajustes.duelos`. Va aparte del reproductor y no suma escuchas |
 | `web/js/vistas.js` · `arte.js` · `app.js` | HTML · gráfica · rutas y acciones (`data-a`) |
 | `android/…/EscuchaExterna.java` | Mide lo que suena en otras apps |
 | `android/…/ServicioMusica.java` | Música en segundo plano |
@@ -27,9 +30,24 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 3. Una marca nueva («en vivo», «remix»…) va en `REGLAS`, **en orden de prioridad**, con un caso en `pruebas/unidad.mjs` y otro que parezca marca y no lo sea («Live Forever»).
 4. Todo texto que venga de afuera pasa por `esc()`.
 5. MusicBrainz: una consulta por segundo, siempre por `enFila()`. El año sale de `release-group`, no de la grabación.
-6. El color de una versión es de su **familia** y va con su nombre. La paleta está validada para daltonismo en claro y oscuro: no cambiar un tono sin volver a validar.
+6. El color de una versión es de su **familia** y va con su nombre. La paleta está validada para daltonismo en claro y oscuro: no cambiar un tono sin correr `node tools/paleta.mjs`.
 7. En Android el puente `LMAndroid` exige una clave que solo conoce la página propia. Una orden que haga sonar música va por `iniciar()`.
 8. Un solo HTML sin librerías; Java sin AndroidX; mínimo Android 7.
 
-## Diseño
-Los **estratos**: una canción es una pila de capas y cada capa es una versión. Están en el logo, en las carátulas propias y en la barra de cada canción. Títulos en letra condensada gruesa, sin tarjetas flotantes, sin degradados.
+9. Un camino nuevo de escuchas lleva su propio `via`; `mismaEscucha()` evita contar dos veces la misma.
+10. Un archivo nuevo de `web/js/` se agrega a `ORDEN` en `tools/construir.mjs`.
+
+## Diseño (1.2, pedido del autor: minimalista, intuitivo, neón, complementarios, amable con la vista)
+- **Cifras de capas** (`cifraCapas()` en `arte.js`): dígitos dibujados por nosotros; cada capa de color es una familia de versión, con la original abajo. Son el sello de la app: una por pantalla.
+- **Carátulas** (`caratula()`): disco neón enterrado entre capas. `MINERALES` son pares: cuatro profundidades de un tono y su complementario. Nunca usan los colores de las versiones con otro sentido.
+- **Color:** fondo índigo profundo, nunca negro puro. Aguamarina (`--accion`) es lo que se toca; coral (`--contra`) es su complementario, para el acento y lo que baja. El reproductor y la barra toman `tonoDe(canción)`.
+- **El brillo** solo va en la cifra principal y en el botón de reproducir. Sin degradados, sin sombras decorativas, sin líneas entre filas.
+- Al cambiar un color: `node tools/paleta.mjs` (contraste y daltonismo) debe pasar en claro y oscuro.
+
+## Arte y escucha (1.3)
+- `pulso.js` mide graves, agudos y golpes del archivo real cada 50 ms. En Android el archivo llega por `/sonido/<id>` (`MainActivity.sonido`).
+- `escenas.js`: cada escena es una función `hacer…(o)` que devuelve `pintar(c, w, h, t)` y, si se toca, `toque(...)`. Para sumar una: su ficha en `ESCENAS`, su función en `HACER` y nada más. No repintar la vista mientras el lienzo vive (`pintarEscena` en `app.js`).
+- `galeria.js`: obras de tus escuchas; la misma función pinta la pantalla y el cartel. `actos.js`: textos propios con un solo `%s` (la canción).
+- Regla: lo que se ve tiene causa (el archivo o tus escuchas) y dice de dónde viene. Referencias: `docs/INVESTIGACION-ARTISTICA.md`.
+- `ejemplo.js`: pieza original y nombres inventados; sus ids empiezan por `ej:`. Nunca poner música ni artistas reales.
+- Página de muestra: `node tools/construir.mjs && node tools/enlace.mjs`.
