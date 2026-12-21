@@ -2,6 +2,21 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 21-dic-2026 · Run City 0.58.0 «Lista para la tienda» · la sección de Run City: la Fase 4, lo que no espera al autor
+
+- **El `.aab` firmado para Google Play.** `herramientas/android/construir-release.sh` armaba y firmaba solo el APK. Ahora arma también el `.aab` (`bundleRelease`) y:
+  - comprueba que no traiga librerías nativas (las páginas de 16 KB);
+  - lo firma con la clave de subida del titular con `jarsigner` (SHA‑256), que es como se firma un `.aab`;
+  - lo verifica y deja `run-city-release.aab` y su suma SHA‑256 junto al APK. El flujo manual «Android · lanzamiento firmado manual» lo sube en su artefacto.
+  - La verificación es sin `-strict`: una clave de subida siempre es autofirmada, y `-strict` la toma por error. Se probó con una clave de prueba fuera del repositorio: el firmado pasa y uno sin firmar falla. Ninguna llave va al repositorio.
+- **La ficha de la tienda, en un archivo:** `arte/tienda/ficha-es-419.json` (nombre, descripción corta y completa al día con el valle, los mentores, el calendario y el álbum, las novedades de la versión, la categoría y las etiquetas). `pruebas/arte-tienda.mjs` vigila los topes de Google Play (30, 80, 4000 y 500), que no nombre marcas ajenas, IA ni «el mejor», y que las novedades sean de la versión de `VERSION.json`.
+- **Cinco capturas nuevas** a 1080 × 1920, del juego de hoy y sin `?depurar`: la portada del valle, la bici en el Centro, el mapa, «Hoy en el valle» y Orbe. Las hace `node herramientas/capturas-tienda.mjs`, que pasa los diálogos con su botón. El tráiler (`herramientas/trailer-tienda.html`) usa las nuevas.
+- **Lo que mostraron las capturas, arreglado:**
+  - en un celular bajito (360 × 640) un aviso largo («En la bici: toca seguido el pedal…») crecía hasta meterse debajo del diálogo del Señor Lugares y quedaba cortado. Su sitio ya es el más alto libre, así que ahora espera a que el diálogo termine (`hud.js`, `_avisoChoca`, una medida por aviso). Probado: en 60 muestras, 0 cruces; los avisos cortos salen junto al diálogo y el largo, después;
+  - el emoji 📅 se dibuja con la fecha en inglés («July 17», en Android «JUL 17»): «Hoy en el valle» usa 🗓, que no lleva texto.
+- **Probado:** `pruebas/arte-tienda.mjs`, eslint sin errores en lo tocado y `bash -n` del script.
+- **Falta, del autor:** la cuenta de Play Console y su verificación, la clave de subida en los secretos del entorno `android-release`, las decisiones del § 2.2 de la F7, la prueba cerrada con 12 personas durante 14 días, el correo de contacto de `privacidad.html` y el registro en la DNDA.
+
 ## 21-dic-2026 · Run City 0.57.0 «Los ocho en el valle» · la sección de Run City: B4, todo Run Scooter en el valle
 
 - **Los 8 mentores de EMSAY bajan al valle.** Hasta ahora su agenda era solo de Orbe; en el valle no había ninguno.
