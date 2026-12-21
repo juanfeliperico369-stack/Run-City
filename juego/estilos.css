@@ -338,6 +338,8 @@ body.maquinista #mision, body.maquinista #b-gps, body.maquinista #b-auto, body.m
 #panel .arcade-modo .ar-rec { color: var(--primario); font-weight: 700; font-variant-numeric: tabular-nums; }
 #panel .ar-grupo { margin: 16px 2px 6px; padding-bottom: 3px; border-bottom: 2px solid currentColor; font-size: 13px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; }
 #panel .ar-grupo:first-of-type { margin-top: 8px; }
+#panel .hoy-lista { list-style: none; margin: 4px 0; padding: 0; display: grid; gap: 8px; }
+#panel .hoy-lista li { padding: 8px 10px; border-radius: 10px; background: rgba(14, 99, 120, .08); line-height: 1.35; }
 #panel .ar-tramos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0 0 8px; }
 #panel .ar-tramos button { min-height: 48px; padding: 0 4px; font-variant-numeric: tabular-nums; }
 #panel .ar-botones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }

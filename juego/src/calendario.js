@@ -1,0 +1,51 @@
+const dia = (a, m, d) => new Date(Date.UTC(a, m - 1, d));
+const sumar = (f, n) => new Date(f.getTime() + n * 86400000);
+const clave = f => f.toISOString().slice(0, 10);
+export function pascua(a) {
+const A = a % 19, B = Math.floor(a / 100), C = a % 100, D = Math.floor(B / 4), E = B % 4, F = Math.floor((B + 8) / 25), G = Math.floor((B - F + 1) / 3);
+const H = (19 * A + B - D - G + 15) % 30, I = Math.floor(C / 4), K = C % 4, L = (32 + 2 * E + 2 * I - H - K) % 7, M = Math.floor((A + 11 * H + 22 * L) / 451);
+const mes = Math.floor((H + L - 7 * M + 114) / 31), d = ((H + L - 7 * M + 114) % 31) + 1;
+return dia(a, mes, d);
+}
+const alLunes = f => sumar(f, (8 - f.getUTCDay()) % 7);
+const cache = new Map();
+export function festivos(a) {
+if (cache.has(a)) return cache.get(a);
+const P = pascua(a), F = {};
+const pon = (f, n) => { F[clave(f)] = n; };
+pon(dia(a, 1, 1), 'Año Nuevo'); pon(dia(a, 5, 1), 'Día del Trabajo'); pon(dia(a, 7, 20), 'Día de la Independencia');
+pon(dia(a, 8, 7), 'Batalla de Boyacá'); pon(dia(a, 12, 8), 'Inmaculada Concepción'); pon(dia(a, 12, 25), 'Navidad');
+pon(alLunes(dia(a, 1, 6)), 'Reyes Magos'); pon(alLunes(dia(a, 3, 19)), 'San José'); pon(alLunes(dia(a, 6, 29)), 'San Pedro y San Pablo');
+pon(alLunes(dia(a, 8, 15)), 'Asunción de la Virgen'); pon(alLunes(dia(a, 10, 12)), 'Día de la Raza'); pon(alLunes(dia(a, 11, 1)), 'Todos los Santos');
+pon(alLunes(dia(a, 11, 11)), 'Independencia de Cartagena');
+pon(sumar(P, -3), 'Jueves Santo'); pon(sumar(P, -2), 'Viernes Santo');
+pon(sumar(P, 43), 'Ascensión del Señor'); pon(sumar(P, 64), 'Corpus Christi'); pon(sumar(P, 71), 'Sagrado Corazón');
+cache.set(a, F); return F;
+}
+export function esFestivo(fecha) { const f = dia(fecha.getFullYear(), fecha.getMonth() + 1, fecha.getDate()); return festivos(f.getUTCFullYear())[clave(f)] || null; }
+export const EVENTOS = Object.freeze([
+{ id: 'ciclovia', nombre: 'Ciclovía', icono: '🚲', desde: 7, hasta: 13, cuando: (f, fest) => f.getDay() === 0 || !!fest,
+texto: 'Las vías principales se cierran a los carros y se llenan de ciclistas, trotadores y patinadores.', efectos: { deportistas: 2.5 } },
+{ id: 'mercado', nombre: 'Mercado campesino', icono: '🧺', desde: 6, hasta: 13, cuando: f => f.getDay() === 6,
+texto: 'Los campesinos de los corregimientos bajan a los parques a vender lo que cosechan.', efectos: {} },
+{ id: 'concierto', nombre: 'Concierto', icono: '🎶', desde: 19, hasta: 23, cuando: f => f.getDay() === 5,
+texto: 'Hay música en vivo: la gente sale a la calle y los buses van llenos.', efectos: {} },
+{ id: 'partido', nombre: 'Partido en el estadio', icono: '⚽', desde: 18, hasta: 21, cuando: f => f.getDay() === 3 || f.getDay() === 0,
+texto: 'Hay partido en el estadio: las camisetas de los dos equipos de la ciudad llenan el Metro hacia el occidente.', efectos: {} },
+{ id: 'feria', nombre: 'Feria de las Flores', icono: '🌸', desde: 0, hasta: 24, cuando: f => f.getMonth() === 7 && f.getDate() <= 10,
+texto: 'Los silleteros de Santa Elena bajan con sus silletas de flores a la espalda; el valle entero está de fiesta.', efectos: {} },
+{ id: 'alumbrados', nombre: 'Alumbrados', icono: '✨', desde: 18, hasta: 6, cuando: f => f.getMonth() === 11 || (f.getMonth() === 0 && f.getDate() <= 10),
+texto: 'Millones de luces de colores adornan el río y los parques: de noche, la ciudad sale a caminar.', efectos: {} }
+]);
+const enHora = (E, h) => (E.desde <= E.hasta ? h >= E.desde && h < E.hasta : h >= E.desde || h < E.hasta);
+export function hoy(fecha = new Date(), hora = 12) {
+const fest = esFestivo(fecha), eventos = [], efectos = { deportistas: 1 };
+for (const E of EVENTOS) if (E.cuando(fecha, fest)) {
+const activo = enHora(E, hora);
+eventos.push({ id: E.id, nombre: E.nombre, icono: E.icono, desde: E.desde, hasta: E.hasta, texto: E.texto, activo });
+if (activo) for (const [k, v] of Object.entries(E.efectos)) efectos[k] = (efectos[k] || 1) * v;
+}
+const p2 = n => String(n).padStart(2, '0');
+return { fecha: `${fecha.getFullYear()}-${p2(fecha.getMonth() + 1)}-${p2(fecha.getDate())}`, festivo: fest, eventos, efectos };
+}
+export const horas = E => `${String(E.desde).padStart(2, '0')}:00 a ${String(E.hasta % 24).padStart(2, '0')}:00`;
