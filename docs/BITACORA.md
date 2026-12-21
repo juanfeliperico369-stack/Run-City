@@ -2,6 +2,22 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 21-dic-2026 · Run City 0.55.0 «Hoy en el valle» · la sección de Run City: la Fase 2 sigue (B8, el calendario y el álbum)
+
+- **El calendario del valle** (`juego/src/calendario.js`). Va con la fecha del teléfono y la hora del juego.
+  - Los 18 festivos de Colombia: los fijos, los que la ley Emiliani corre al lunes y los que dependen de la Pascua (el cálculo anónimo gregoriano).
+  - Los eventos: la ciclovía (domingos y festivos, 7 a 13), el mercado campesino (sábados), el concierto (viernes de noche), el partido (miércoles y domingos), la feria de las flores (1 al 10 de agosto) y los alumbrados (diciembre a Reyes, de noche).
+  - La ciclovía de verdad cambia el valle: multiplica por 2,5 a los deportistas de la ciclorruta (`CalleViva.fiesta`), hasta el tope de la calidad. Los demás se anuncian cuando empiezan.
+- **El álbum del valle** (`contenido/run-city/album-valle.json` y `juego/src/album-valle.js`): 24 lugares con un dato corto cada uno (esculturas, arte de la calle, miradores y sitios con historia).
+  - Sobre cada sitio gira una estampilla (nada pintado en el suelo). A menos de 9 m se recoge, suena, da 10 páginas y cuenta su dato. Se guarda en `runcity.v1` (`albumValle`).
+  - Si el punto cae dentro de una huella (la Plaza Botero caía dentro del museo), la estampilla se acomoda al borde libre más cercano con `mundo.resolver`.
+- **El panel «📅 Hoy en el valle»** (desde la pausa): lo de hoy con sus horas y si ya empezó, el álbum por tipo, la pista a la estampilla más cercana que falta y los datos recogidos.
+- **Se probó:**
+  - `calendario.mjs`: la Pascua 2026 y 2027, 18 festivos, los Reyes corridos al 12 de enero, la ciclovía del domingo y del lunes festivo, los alumbrados pasada la medianoche y la fecha local;
+  - `album-valle.mjs`: los 24 en sectores del valle, recoger una sola vez, el progreso y el guardado;
+  - en el navegador: partir a 30 m de la Plaza Botero, caminar con las flechas, recogerla (+10 páginas, guardada) y abrir el panel, sin errores.
+- **Falta (Fase 2):** B4, todo Run Scooter en el valle; el repaso (barrer el código sin uso de `edicion` y de los modos que se fueron).
+
 ## 21-dic-2026 · Run City 0.54.0 «Rueda a rueda» · la sección de Run City: la Fase 2 sigue (el rebufo, A7 y Guatapé)
 
 - **El rebufo de la bici** (`juego/src/bici-jugador.js`, `rebufo` y `REBUFO`).

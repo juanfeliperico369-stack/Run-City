@@ -62,6 +62,8 @@ import { filtroPorId, siguienteFiltro, componerPostal } from './postal.js';
 import { detectarEdicion, cargarDatosEdicion, EdicionDerivada } from './edicion.js';
 import { VARIANTES, detectarVariante, aplicarInicio, vestirPagina } from './variante.js';   // (15‑dic) la original y Run City Directo
 import { LucesSemaforo } from './semaforos.js';
+import { hoy as hoyEnElValle, horas as horasEvento } from './calendario.js';   /* B8: lo que pasa hoy en el valle (la fecha del teléfono) */
+import { AlbumValle, PREMIO as PREMIO_ALBUM } from './album-valle.js';   /* B8: el álbum de los 24 lugares con su dato */
 import { vestuarioDe } from '../../comun/modelos/personaje.js';
 import { crearMentorValle } from '../../comun/modelos/mentores-valle.js';
 import { ICONOS_MONEDA } from '../../comun/ui/valle-hud.js';
@@ -311,6 +313,16 @@ async function iniciar() {
   const edicion = datosEdicion ? new EdicionDerivada({ datos: datosEdicion, guardado, hud, alGuardar: () => G.guardar(guardado), alCompletar: () => { sonido.tocar('gift'); vida.estallido('papel', jugador.e.x, jugador.e.y + 0.8, jugador.e.z, 24); } }) : null;
   /* El Transporte Público · Maquinista (6‑dic, noche; desde la 0.54, A7, en Run City): conducir el tren o el tranvía de estación en
      estación (modos/maquinista.js) */
+  /* B8 (21‑dic): el álbum del valle: 24 estampillas flotando sobre esculturas, murales, miradores y sitios con historia */
+  const datosAlbum = enValle ? await json(C + 'album-valle.json').catch(() => null) : null;
+  const albumValle = datosAlbum ? new AlbumValle({ escena, mundo, datos: datosAlbum, guardado }) : null;
+  if (albumValle) albumValle.alRecoger = (it, pr) => {
+    guardado.paginas += PREMIO_ALBUM; hud.billetera(guardado); sonido.tocar('gift');
+    hud.avisar(`📒 ${it.nombre} (${pr.tiene}/${pr.total}) · ${it.dato}`, { ya: true }); G.guardar(guardado);
+  };
+  /* B8: el calendario: la ciclovía del domingo y los festivos, el mercado, los alumbrados… Se mira una vez por segundo */
+  let calendario = enValle ? hoyEnElValle(new Date(), ambiente.hora) : null, tCalendario = 0;
+  const activosHoy = new Set((calendario?.eventos || []).filter(e => e.activo).map(e => e.id));
   const maquinista = enValle ? new Maquinista({ mundo, trenes, leer: () => entrada.leer(), hud, sonido }) : null;
   /* los tres mentores del acto 1 en 3D (#49), en su sitio (hitos-valle.json): Señor Lugares en el Alto, Gómez en Las Bicis
      del Parque Berrío y Rosalba en San Antonio. Cada uno se pone sobre el suelo cuando llega su sector */
@@ -595,6 +607,7 @@ async function iniciar() {
       if (puesto) { const b = document.createElement('button'); b.id = 'z-puesto'; b.className = 'b48'; b.textContent = '🚦 Puesto de Control · agujas y despacho'; c.querySelector('.lista').append(b); b.onclick = () => { hud.alCerrarPanel = null; abrirPuesto(() => pausar(false)); }; }
       if (!arcade && Object.keys(oficios).length) { const b = document.createElement('button'); b.id = 'z-arcade-metro'; b.className = 'b48'; b.textContent = '🚇 Arcade · Metroplús, reparto y cable'; c.querySelector('.lista').append(b); b.onclick = () => { hud.alCerrarPanel = null; abrirArcadeMetro(() => pausar(false)); }; }
       if (perspectivas) { const b = document.createElement('button'); b.id = 'z-contemplar'; b.className = 'b48'; b.textContent = '🏔 Contemplar el valle'; c.querySelector('.lista').append(b); b.onclick = () => { hud.alCerrarPanel = null; hud.cerrarPanel(); contemplar(); }; }
+      if (albumValle || calendario) { const b = document.createElement('button'); b.id = 'z-hoy'; b.className = 'b48'; b.textContent = '📅 Hoy en el valle y el álbum'; c.querySelector('.lista').append(b); b.onclick = () => { hud.alCerrarPanel = null; hud.cerrarPanel(); abrirHoy(); }; }
     }
     if (!edicion && !carrera.activa && !racha.activa && !paseo.activo && !circuito?.activo) {
       const bE = document.createElement('button'); bE.id = 'z-encargo'; bE.className = 'b48';
@@ -1042,6 +1055,25 @@ async function iniciar() {
   };
   /* EnCicla · los oficios de turno corto (7‑dic): el Mecánico, la Bodega y el Anfitrión. Antes del turno, Gómez cuenta el oficio,
      la meta y la novedad del día; el turno corre en el panel (modos/oficios.js); al final, la cifra, el récord y «otro turno» */
+  /* B8: «Hoy en el valle»: lo del calendario de hoy (con su hora y si ya empezó) y el álbum por tipo, con lo recogido y la pista
+     hacia la estampilla más cercana que falta */
+  const abrirHoy = () => {
+    const esc = t => String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
+    const cal = calendario = hoyEnElValle(new Date(), ambiente.hora);
+    let html = '<h3 class="ar-grupo">Hoy' + (cal.festivo ? ' · festivo: ' + esc(cal.festivo) : '') + '</h3>';
+    html += cal.eventos.length ? '<ul class="hoy-lista">' + cal.eventos.map(e => `<li><b>${e.icono} ${esc(e.nombre)}</b> · ${horasEvento(e)} ${e.activo ? '· <b>ahora</b>' : ''}<br><span class="d">${esc(e.texto)}</span></li>`).join('') + '</ul>'
+      : '<p class="d">Hoy es un día normal en el valle. Los domingos y festivos, de 7 a 13, hay ciclovía; los sábados, mercado campesino.</p>';
+    if (albumValle) {
+      const al = albumValle.album, pr = al.progreso, tipos = al.porTipo(), cerca = al.masCercano(jugador.e.x, jugador.e.z);
+      html += `<h3 class="ar-grupo">El álbum · ${pr.tiene} de ${pr.total}</h3><p class="d">${Object.values(tipos).map(t => `${esc(t.nombre)} ${t.tiene}/${t.total}`).join(' · ')}</p>`;
+      if (cerca) html += `<p class="d">La más cercana que te falta: <b>${esc(cerca.item.nombre)}</b>, a ${cerca.d < 1000 ? Math.round(cerca.d) + ' m' : (cerca.d / 1000).toFixed(1).replace('.', ',') + ' km'}. Busca la estampilla que gira sobre el sitio (+${PREMIO_ALBUM} páginas).</p>`;
+      else html += '<p class="d">🏆 ¡Álbum completo! Conoces el valle de punta a punta.</p>';
+      const mios = al.items.filter(it => al.tiene(it.id));
+      if (mios.length) html += '<ul class="hoy-lista">' + mios.map(it => `<li><b>${esc(it.nombre)}</b><br><span class="d">${esc(it.dato)}</span></li>`).join('') + '</ul>';
+    }
+    pausar(true);
+    hud.abrirPanel('📅 Hoy en el valle', html, () => pausar(false));
+  };
   const abrirOficio = async (id, alCerrar = null) => {
     const o = oficios[id]; if (!o) return;
     await o.preparar();
@@ -1434,6 +1466,14 @@ async function iniciar() {
       /* B4: los pregones, los reclamos y el perro, solo andando libre (ni la portada, ni la pausa, ni un paseo, la carrera o un oficio) */
       calleViva.paso(dtAmb, { x: p.x, z: p.z, velocidad: jugador.e.velocidad, enSuelo: jugador.e.enSuelo !== false && !jugador.nadando && !jugador.lancha && !jugador.avioneta && !jugador.parapente }, ambiente,
         { bolsillo, menosMovimiento, hablar: !pausado && !enPortada && !postal && !paseo.activo && !arcade?.activo && !racha.activa && !carrera.activa && !enOficio(), sinDeportistas: carrera.activa });
+      if (albumValle) albumValle.paso(dtAmb, { x: p.x, z: p.z }, { menosMovimiento });
+      if (calendario && (tCalendario += dtReal) > 1) {   /* B8: el calendario, una vez por segundo; avisa cuando algo empieza */
+        tCalendario = 0; calendario = hoyEnElValle(new Date(), ambiente.hora); calleViva.fiesta = calendario.efectos.deportistas;
+        for (const e of calendario.eventos) {
+          if (e.activo && !activosHoy.has(e.id)) { activosHoy.add(e.id); if (!enPortada && !pausado) hud.avisar(`${e.icono} Empezó: ${e.nombre} · ${e.texto}`); }
+          else if (!e.activo) activosHoy.delete(e.id);
+        }
+      }
       /* con la Sala o el Puesto de Control abiertos, el panel tapa el valle: no se dibuja (menos batería en el celular) */
       if (!enOficio()) acabado.dibujar(escena, bolsillo ? camara2d : camara3);
       const contextoRes=pausado||enPortada||postal||bolsillo||document.hidden||enOficio()?null:(carrera.activa?'carrera':(s5?camara.perspectivaActual:'libre'));
@@ -1469,7 +1509,7 @@ async function iniciar() {
       listo: true, mundo: mundoId || 'orbe', build, bici: jugador.biciActiva ? jugador.biciJ.estado() : null, calidad, guardadoOK, pausa: pausado, portada: enPortada, menosMovimiento, vueloFijo: !!jugador.vueloFijo, sosteniendo: !!jugador.sosteniendo, sinPrisa: factorPlazo() > 1, factorPlazo: factorPlazo(), leerEnVoz: lecturaActiva(), vozDisponible: vozDisponible(), combustible: jugador.combustible === undefined ? null : +jugador.combustible.toFixed(2), x: jugador.e.x, z: jugador.e.z, y: jugador.e.y, rumbo: jugador.e.rumbo, velocidad: jugador.e.velocidad, enSuelo: jugador.e.enSuelo,
       vehiculo: jugador.id, nadando: !!jugador.nadando, lancha: !!jugador.lancha, acuatico: jugador.lancha ? jugador.tipoAcuatico : null, flotaAcuatica: jugador.tipoAcuatico, seguridad: [...(guardado.seguridad || [])], parapente: !!jugador.parapente, avioneta: !!jugador.avioneta, caida: +(jugador.e.caida || 0).toFixed(2), vueltasVia: jugador.vueltasVia || 0, muroSuelo: (jugador.e.muroSuelo || 0) > 0, aparcado: aparcar.estado(), paginas: guardado.paginas, hojas: guardado.hojas, creditos: guardado.creditos, perdidas: guardado.perdidas.length, pistas: guardado.pistas.length, pasos: bucle.pasos, fps, camara: { yaw: camara.yaw, zoom: camara.zoom, x: camara3.position.x, y: camara3.position.y, z: camara3.position.z, fov: camara3.fov },
       barrio: mundo.barrioEn(jugador.e.x, jugador.e.z)?.id || null, barrioNombre: mundo.barrioEn(jugador.e.x, jugador.e.z)?.nombre || null, sectores: [...mundo.sectores.keys()], lejos: lejos ? lejos.estado() : null, monte: monte ? monte.estado() : null, triangulos: render.info.render.triangles, dibujos: render.info.render.calls, acabado: acabado.activo ? acabado.paso || 'completo' : 'directo', firma: acabado.firma, variante: variante.id,
-      trenes: trenes.estado(), cabinas: cabinas.estado(), paseo: paseo.estado(), circuito: circuito ? circuito.estado() : null, arcade: arcade ? arcade.estado() : null, sala: sala ? sala.estado() : null, puesto: puesto ? puesto.estado() : null, oficios: Object.keys(oficios).length ? Object.fromEntries(Object.entries(oficios).map(([k, o]) => [k, o.estado()])) : null, encargos: encargosVivos.estado(), guatape: postalesGuatape ? postalesGuatape.estado(jugador.e) : null, companero: companero.estado(), agendaMentores: agendaMentores ? agendaMentores.estado(ambiente.hora) : null, habilidades: [...jugador.habilidades], edicion: edicion ? edicion.estado() : null, memoria: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, carrera: carrera.estado(), mision: prologoJ.estado(), tema: tema.aplicados, motor: motor.origen, manejo: guardado.ajustes.manejo || 'libre', auto: entrada.auto, mando: entrada.mandoConectado, postal, filtroPostal, racha: racha.estado(), perspectiva: s5 ? camara.perspectivaActual : null, distanciaCamara: s5 ? (camara.estado().distancia || null) : null, fallos: bucle.fallos || 0, ultimoFallo: bucle.ultimoFallo ? String(bucle.ultimoFallo) : null, sonido: sonido.estado, cicloviaCerca: !!mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5), ambiente: ambiente.estado(), trafico:trafico.estado(),vivo:vivo.estado(),semaforos:semaforos.estado(), utileria: utileria.estado(), vida: vida.estado(), vegetacion: vegetacion.estado(), fachadas: [...mundo.sectores.values()].filter(g => (g.userData.fachadas || []).some(m => m.visible)).length, estrellas: guardado.estrellas, logros: guardado.logros.length, vestuario: { ...guardado.cos }, bolsillo, gps: gps.estado(), cine: cine.estado(), calle: calleViva.estado(), personas: personas.estado(), resolucion: resolucion.estado(), pixeles: render.getPixelRatio()
+      album: albumValle ? albumValle.estado() : null, calendario: calendario ? { fecha: calendario.fecha, festivo: calendario.festivo, activos: calendario.eventos.filter(e => e.activo).map(e => e.id), fiesta: calleViva.fiesta } : null, trenes: trenes.estado(), cabinas: cabinas.estado(), paseo: paseo.estado(), circuito: circuito ? circuito.estado() : null, arcade: arcade ? arcade.estado() : null, sala: sala ? sala.estado() : null, puesto: puesto ? puesto.estado() : null, oficios: Object.keys(oficios).length ? Object.fromEntries(Object.entries(oficios).map(([k, o]) => [k, o.estado()])) : null, encargos: encargosVivos.estado(), guatape: postalesGuatape ? postalesGuatape.estado(jugador.e) : null, companero: companero.estado(), agendaMentores: agendaMentores ? agendaMentores.estado(ambiente.hora) : null, habilidades: [...jugador.habilidades], edicion: edicion ? edicion.estado() : null, memoria: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, carrera: carrera.estado(), mision: prologoJ.estado(), tema: tema.aplicados, motor: motor.origen, manejo: guardado.ajustes.manejo || 'libre', auto: entrada.auto, mando: entrada.mandoConectado, postal, filtroPostal, racha: racha.estado(), perspectiva: s5 ? camara.perspectivaActual : null, distanciaCamara: s5 ? (camara.estado().distancia || null) : null, fallos: bucle.fallos || 0, ultimoFallo: bucle.ultimoFallo ? String(bucle.ultimoFallo) : null, sonido: sonido.estado, cicloviaCerca: !!mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5), ambiente: ambiente.estado(), trafico:trafico.estado(),vivo:vivo.estado(),semaforos:semaforos.estado(), utileria: utileria.estado(), vida: vida.estado(), vegetacion: vegetacion.estado(), fachadas: [...mundo.sectores.values()].filter(g => (g.userData.fachadas || []).some(m => m.visible)).length, estrellas: guardado.estrellas, logros: guardado.logros.length, vestuario: { ...guardado.cos }, bolsillo, gps: gps.estado(), cine: cine.estado(), calle: calleViva.estado(), personas: personas.estado(), resolucion: resolucion.estado(), pixeles: render.getPixelRatio()
     }),
     paginaMasCercana: () => coleccionables.masCercana(jugador.e),
     ...(new URLSearchParams(location.search).has('depurar') ? { _escena: escena, _mundo: mundo, _jugador: jugador, _render: render, _camara3: camara3, _utileria: utileria, _interiores: interiores, _gps: gps, _lejos: lejos, _monte: monte, _calle: calleViva, _personas: personas, _trafico: trafico, _vivo: vivo, _acabado: acabado } : {}),

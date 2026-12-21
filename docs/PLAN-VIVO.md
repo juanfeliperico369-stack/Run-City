@@ -66,7 +66,7 @@ Lo pidió el autor: las dos sesiones trabajan al mismo tiempo, cada una en una f
 | B7 · los controles y la interfaz | ✅ 0.53 «A la mano» (`juego/src/iconos.js`, `juego/pruebas/controles-b7.mjs`) · falta probar la vibración en un teléfono con el autor |
 | B4 · todo Run Scooter en el valle | ⏳ |
 | Traer el corredor de Run Scooter al módulo común (`comun/sin-fin/run-scooter.js`): llegó la 2.8.0 (a4dcedc), con su oro y la equivalencia en verde, y el contenido exportado de ella | ✅ 0.52 |
-| B8 · el calendario y los coleccionables | ⏳ |
+| B8 · el calendario y los coleccionables | ✅ 0.55: `calendario.js` (festivos de Colombia, ciclovía, mercado, partido, feria, alumbrados) y el álbum de 24 lugares (`album-valle.js`), con el panel «📅 Hoy en el valle» |
 | Renumerar la misión de Guatapé (choca con la M‑10 del acto 2) | ✅ 0.54: es la M‑15, y `contenido.mjs` vigila que ningún id se repita |
 | Repaso de la fase | ⏳ |
 
