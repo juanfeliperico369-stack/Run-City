@@ -27,20 +27,20 @@
   <div id="lugar" aria-live="polite"><span id="barrio">Orbe</span><span id="rumbo">N</span><span id="vel-hud" hidden></span></div>
   <div id="arriba-der">
     <button id="b-perspectiva" class="b48 icono" aria-label="Cambiar la perspectiva de la cámara"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="13" height="10" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg></button>
-    <button id="b-camara" class="b48" aria-label="Centrar la cámara">◎</button>
-    <button id="b-pausa" class="b48" aria-label="Pausa">❚❚</button>
+    <button id="b-camara" class="b48" aria-label="Centrar la cámara" data-icono-ini="centrar"></button>
+    <button id="b-pausa" class="b48" aria-label="Pausa" data-icono-ini="pausa"></button>
   </div>
   <div id="mision" hidden><b id="mision-nombre"></b><span id="mision-paso"></span><span id="mision-dist"></span></div>
   <div id="aviso" role="status" aria-live="polite" hidden></div>
   <button id="b-accion" class="b48 accion" hidden>➜ Seguir la ciclorruta</button>
   <div id="zona-palanca"><div id="palanca"><div id="perilla"></div></div></div>
   <div id="botones">
-    <button id="b-bajarse" class="b48" aria-label="Bajarse del vehículo" hidden>🚶</button>
-    <button id="b-saltar" class="b56" aria-label="Saltar">⤒</button>
-    <button id="b-correr" class="b48" aria-label="Correr">»</button>
-    <button id="b-freno" class="b48" aria-label="Frenar">■</button>
-    <button id="b-vehiculo" class="b48" aria-label="Cambiar de vehículo">⚙</button>
-    <button id="b-auto" class="b48 icono" aria-label="Avance automático" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M4 6l8 6-8 6V6zm9 0l8 6-8 6V6z"/></svg></button>
+    <button id="b-bajarse" class="b48" aria-label="Bajarse del vehículo" hidden data-icono-ini="bajarse"></button>
+    <button id="b-saltar" class="b64" aria-label="Saltar" data-icono-ini="saltar"></button>
+    <button id="b-correr" class="b48" aria-label="Correr" data-icono-ini="correr"></button>
+    <button id="b-freno" class="b48" aria-label="Frenar" data-icono-ini="frenar"></button>
+    <button id="b-vehiculo" class="b48" aria-label="Cambiar de vehículo" data-icono-ini="vehiculo"></button>
+    <button id="b-auto" class="b48" aria-label="Avance automático" aria-pressed="false" data-icono-ini="auto"></button>
   </div>
   <div id="dialogo" hidden><b id="dialogo-quien"></b><p id="dialogo-texto"></p><button id="dialogo-seguir" class="b48">Seguir</button></div>
 </div>

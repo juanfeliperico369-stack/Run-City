@@ -15,6 +15,7 @@ import { Entrada } from './provisional/entrada.js';
 import { CamaraProvisional } from './provisional/camara.js';
 import { CamaraSeccion5 } from './camara-seccion5.js';
 import { Hud } from './hud.js';
+import { pintar, accionPrincipal } from './iconos.js';   /* B7: una sola familia de íconos y el botón principal que cambia */
 import { Sonido } from './sonido.js';
 import { Coleccionables } from './coleccionables.js';
 import { Prologo } from './prologo.js';
@@ -1146,6 +1147,11 @@ async function iniciar() {
   Object.assign(hud, {});
   $('b-pausa').onclick = abrirPausa; $('b-camara').onclick = () => { tocarCamara({ centrar: true }); sonido.tocar('click'); }; $('b-vehiculo').onclick = () => { pausar(true); abrirGaraje(() => pausar(false)); };
   $('b-accion').onclick = accion;
+  /* B7 (§ 2.5 del relevo del sábado 12‑dic): todos los botones con la misma familia de íconos, y un toque corto de vibración al
+     tocarlos (Ajustes › Controles › «Vibración al tocar»; donde el teléfono no vibra, no pasa nada) */
+  for (const b of document.querySelectorAll('#hud [data-icono-ini]')) pintar(b, b.dataset.iconoIni);
+  $('hud').addEventListener('pointerdown', e => { if (guardado.ajustes.vibrar !== false && e.target.closest?.('button')) navigator.vibrate?.(10); }, { passive: true });
+  let principalAntes = '';
   const bajarseOSubirse = () => { if (enPortada || postal || pausado || carrera.activa || racha.activa || arcade?.activo || circuito?.activo || enOficio()) return; const q = aparcar.oferta(), enLancha = !!jugador.lancha, enAvioneta = !!jugador.avioneta; if (!aparcar.alternar()) return; sonido.tocar('click');
     const nomAcua = { lancha: 'Lancha rápida', moto_agua: 'Moto de agua', kayak: 'Kayak', pedales: 'Bote de pedales' }[jugador.tipoAcuatico] || 'Lancha rápida';
     hud.avisar(q === 'lancha' ? '🚤 ' + nomAcua + ': por el agua y a tu ritmo; 🚶 para bajarte' : enLancha ? 'Al agua: nadando' : q === 'avioneta' ? (jugador.vueloFijo ? '✈ En la avioneta: toca saltar para despegar y otra vez para planear; 🚶 para bajarte' : '✈ En la avioneta: sostén saltar para despegar; 🚶 para bajarte') : enAvioneta ? (jugador.parapente ? '🪂 Saltaste en parapente' : 'A pie · avioneta estacionada') : q === 'subirse' ? jugador.vehiculo.nombre + ' · de vuelta en marcha' : 'A pie · el vehículo queda aquí; vuelve a él para subirte'); guardar(); };
@@ -1292,9 +1298,11 @@ async function iniciar() {
       tJuego += dt;
       /* N2: en la bici de pedal, «correr» es «Pedalear» (↻): cada toque arranca más (provisional/entrada.js) */
       { const mb = jugador.biciActiva; if (entrada.modoBici !== mb) { entrada.modoBici = mb; const bc = $('b-correr');
-        if (mb) { entrada.correrFijo = false; bc.classList.remove('activo'); bc.textContent = '↻'; bc.setAttribute('aria-label', 'Pedalear: toca seguido para arrancar');
-          if (!guardado.bici.guia) { guardado.bici.guia = true; hud.avisar('En la bici: toca ↻ seguido para arrancar; sostén ⤒ para levantar la rueda'); } }
-        else { bc.textContent = '»'; bc.setAttribute('aria-label', 'Correr'); } } }
+        if (mb) { entrada.correrFijo = false; bc.classList.remove('activo'); pintar(bc, 'pedalear', 'Pedalear: toca seguido para arrancar');
+          if (!guardado.bici.guia) { guardado.bici.guia = true; hud.avisar('En la bici: toca seguido el pedal para arrancar; sostén el botón grande rodando para levantar la rueda'); } }
+        else pintar(bc, 'correr', 'Correr'); } }
+      /* B7: el botón principal dice lo que hace aquí (saltar, levantar la rueda, volar o despegar); solo se toca el DOM si cambia */
+      { const ap = accionPrincipal(jugador), k = ap.icono + '|' + ap.etiqueta; if (k !== principalAntes) { principalAntes = k; pintar($('b-saltar'), ap.icono, ap.etiqueta); } }
       const ctrl = hud.panelAbierto || paseo.activo || arcade?.congelado || enOficio() ? { mx: 0, my: 0, correr: false, freno: false, saltar: false } : entrada.leer();
       /* el marco de la palanca se fija mientras se empuja (si no, al ir hacia la cámara se gira en círculos con ella) */
       const mag = Math.hypot(ctrl.mx, ctrl.my), dir = Math.atan2(ctrl.mx, ctrl.my);
