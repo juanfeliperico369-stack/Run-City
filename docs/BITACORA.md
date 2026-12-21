@@ -2,6 +2,33 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 21-dic-2026 · Run City 0.57.0 «Los ocho en el valle» · la sección de Run City: B4, todo Run Scooter en el valle
+
+- **Los 8 mentores de EMSAY bajan al valle.** Hasta ahora su agenda era solo de Orbe; en el valle no había ninguno.
+  - `contenido/run-city/agenda-mentores-valle.json`: las mismas 8 actividades, con el mismo id, tipo, horario y premio que en Orbe. **Lo cumplido en un mundo cuenta en el otro**, y el logro de los ocho también.
+  - Cada uno en un lugar real: Correo en el Jardín Botánico y Gus en el Parque de los Deseos (la Fiesta del Libro, de 10 a 16); Kiko en el Parque Berrío y Ollie en la plaza de los postes de luz (la tarde de mercado, de 14 a 19); Tito en el estadio y Freno en Pies Descalzos (la mañana de entrenamiento, de 6 a 11); Pati en el Parque Lleras y Cometa en el Cerro Nutibara (la edición nocturna).
+  - Sus textos son del valle y sin marcas ajenas; las rutas salen de la red de calles del valle (`grafoVial`), como en Orbe.
+- **`agenda-mentores.js`:** si un punto de encuentro cae dentro de un edificio, el mentor se corre a la calle con `mundo.resolver` (lo mismo que el álbum de la 0.55). El resumen dice el lugar, que sale del archivo: «Ahora en el valle…» y «Encuentra a los 8 mentores en sus barrios del valle».
+- **`principal.js`:** carga la agenda del valle cuando el mundo es el valle y crea la agenda en todos los mundos menos Guatapé. Con `?depurar`, `RUN_CITY._agenda`.
+- **Probado:** `juego/pruebas/agenda-valle.mjs` (nueva: los 8, los mismos id que Orbe, cada punto en un sector del valle que existe, sin Orbe ni marcas en los textos, el resumen con el lugar); `juego/pruebas/todo.mjs --sin-navegador` en verde; eslint sin errores en `juego/src`, `comun` y las pruebas. En el navegador, en el valle a 14 m de Pies Descalzos: Freno y Ollie aparecen, Freno se encuentra y su actividad arranca con 3 aros por las calles reales, la Historia dice «Ahora en el valle: Mañana de entrenamiento · Estadio, Pies Descalzos», sin errores.
+- **El repaso de la Fase 2, cerrado.** Lo que queda espera al autor: medir en un teléfono la arrancada de la bici, la vibración y el barranco, y las preguntas M‑27 y M‑28 (las carreras del valle siguen solo en las islas).
+- **Falta:** la Fase 4 (pulir y publicar).
+
+## 21-dic-2026 · Run City 0.56.0 «Calle despejada» · la sección de Run City: el repaso de la Fase 2
+
+- **El código que dejaron las ediciones, fuera.** Desde la 0.54 (A7) `?edicion=` no activaba nada, pero el código seguía ahí.
+  - En `principal.js` salen la edición derivada y los modos de EnCicla (el arcade, la Sala de Control, los oficios y los rompecabezas) y de El Metro (el Puesto de Control y su arcade): unas 360 líneas.
+  - Salen `juego/src/edicion.js` y 11 módulos de `juego/src/modos/`: `encicla-arcade`, `encicla-campo`, `oficios`, `panel-rompecabezas`, `puesto-control`, `rompecabezas`, `sala-control`, `taller-mecanico`, `bodega`, `anfitrion` y `supervisor-turno`. Con ellos van sus 10 pruebas.
+  - Viven en sus juegos: EnCicla en `BicicletasUno` y El Metro en `MetroZero`. Ninguno de los dos los importaba de aquí.
+  - Se quedan el Maquinista, los Miradores y las carreras de Orbe.
+  - **El guardado no cambia:** `edicionProg` y los récords de esos modos siguen en `runcity.v1`, así un guardado viejo carga igual.
+- **Lo que se aprendió:** `node --check` no revisa los módulos ES en este Node, y dejó pasar un `else` sin su `if` mientras quitaba la edición.
+  - Ahora la sintaxis se revisa con eslint (`no-undef`), con los nombres globales del navegador. Pasó limpio en todo `juego/src`, `comun` y las pruebas.
+- **Se probó:**
+  - `todo.mjs --sin-navegador` en verde (`semaforos-ciclos`, `perspectivas-maquinista` y `contraste-y-formas` ajustadas);
+  - `miradores-maquinista.mjs` en el navegador: los Miradores y el Maquinista desde Parque Berrío, sin errores.
+- **Falta (Fase 2):** B4, todo Run Scooter en el valle.
+
 ## 21-dic-2026 · Run City 0.55.0 «Hoy en el valle» · la sección de Run City: la Fase 2 sigue (B8, el calendario y el álbum)
 
 - **El calendario del valle** (`juego/src/calendario.js`). Va con la fecha del teléfono y la hora del juego.

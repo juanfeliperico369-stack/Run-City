@@ -354,7 +354,8 @@ export class Hud {
     })() : '';
     const bloqueAgenda = cronica?.agenda?.items?.length ? (() => {
       const A = cronica.agenda;
-      const evTxt = A.eventoActivo ? `Ahora en Orbe: <b>${esc(A.eventoActivo.nombre)}</b> · ${esc(A.eventoActivo.barrios.join(', '))}.` : 'Encuentra a los 8 mentores en sus barrios de Orbe.';
+      const lugar = A.lugar || 'Orbe';
+      const evTxt = A.eventoActivo ? `Ahora en ${esc(lugar)}: <b>${esc(A.eventoActivo.nombre)}</b> · ${esc(A.eventoActivo.barrios.join(', '))}.` : `Encuentra a los 8 mentores en sus barrios ${lugar.startsWith('el ') ? 'del ' + esc(lugar.slice(3)) : 'de ' + esc(lugar)}.`;
       const tarjetas = A.items.map(it => {
         const badge = it.hecha ? '✓ Cumplida' : it.enHorario ? '● En horario' : it.horarioTexto;
         const habTxt = it.habilidad ? ` · 🎓 ${it.habilidad}` : '';
