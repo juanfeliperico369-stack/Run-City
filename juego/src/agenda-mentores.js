@@ -45,7 +45,7 @@ mentorId: a.mentor_id,
 nombreMentor: a.nombre_mentor || m?.nombre || a.mentor_id,
 titulo: a.titulo,
 tipo: a.tipo,
-barrio: a.barrio || m?.barrio || 'Orbe',
+barrio: a.barrio || m?.barrio || agenda?.lugar || 'Orbe',
 objetivo: a.objetivo || '',
 habilidad: m?.habilidad || '',
 efecto: m?.efecto || '',
@@ -61,6 +61,7 @@ punto: a.punto_encuentro_ref || [1325, 1129]
 });
 const ev = eventoActual(agenda, hora);
 return {
+lugar: agenda?.lugar || 'Orbe',
 hora: Math.round(hora * 10) / 10,
 eventoActivo: ev ? { id: ev.id, nombre: ev.nombre, barrios: ev.barrios || [], ambiente: ev.ambiente_sugerido || '' } : null,
 completadas: items.filter(i => i.hecha).length,
@@ -231,6 +232,8 @@ if (camara) { this._vista = this._vista || { m: new THREE.Matrix4(), f: new THRE
 for (const n of this.nodos3d) {
 const cargado = !this.mundo?.datos || !this.mundo?.idSector || this.mundo.datos.has(this.mundo.idSector(n.pos[0], n.pos[1]));
 if (cargado && !n.listo) {
+const q = this.mundo?.resolver?.(n.pos[0], n.pos[1], 1.2);
+if (q && Number.isFinite(q[0]) && Number.isFinite(q[1])) n.pos = [q[0], q[1]];
 const h = this._altura(n.pos);
 n.g.position.set(n.pos[0], h, -n.pos[1]);
 n.g.visible = true;

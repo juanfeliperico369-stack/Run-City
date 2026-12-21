@@ -1,4 +1,4 @@
-Run City 0.55.0 (Hoy en el valle)
-Run-City=1bec208
+Run City 0.57.0 (Los ocho en el valle)
+Run-City=ae64af4
 motorcity=81c0241
-armado=386d4ce6bd1497142657
+armado=e59599d27fe97c0b51c7
