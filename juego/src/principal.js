@@ -460,7 +460,7 @@ b.onclick = () => { hud.alCerrarPanel = null; abrirCarreras(() => pausar(false))
 if (!carrera.activa && !racha.activa && !paseo.activo && !circuito?.activo) {
 if (maquinista) { const b = document.createElement('button'); b.id = 'z-maquinista'; b.className = 'b48'; b.textContent = '🎛 Maquinista · conducir el tren'; c.querySelector('.lista').append(b); b.onclick = () => { hud.alCerrarPanel = null; hud.cerrarPanel(); iniciarMaquinista(); }; }
 if (perspectivas) { const b = document.createElement('button'); b.id = 'z-contemplar'; b.className = 'b48'; b.textContent = '🏔 Contemplar el valle'; c.querySelector('.lista').append(b); b.onclick = () => { hud.alCerrarPanel = null; hud.cerrarPanel(); contemplar(); }; }
-if (albumValle || calendario) { const b = document.createElement('button'); b.id = 'z-hoy'; b.className = 'b48'; b.textContent = '📅 Hoy en el valle y el álbum'; c.querySelector('.lista').append(b); b.onclick = () => { hud.alCerrarPanel = null; hud.cerrarPanel(); abrirHoy(); }; }
+if (albumValle || calendario) { const b = document.createElement('button'); b.id = 'z-hoy'; b.className = 'b48'; b.textContent = '🗓 Hoy en el valle y el álbum'; c.querySelector('.lista').append(b); b.onclick = () => { hud.alCerrarPanel = null; hud.cerrarPanel(); abrirHoy(); }; }
 }
 if (!carrera.activa && !racha.activa && !paseo.activo && !circuito?.activo) {
 const bE = document.createElement('button'); bE.id = 'z-encargo'; bE.className = 'b48';
@@ -727,7 +727,7 @@ const mios = al.items.filter(it => al.tiene(it.id));
 if (mios.length) html += '<ul class="hoy-lista">' + mios.map(it => `<li><b>${esc(it.nombre)}</b><br><span class="d">${esc(it.dato)}</span></li>`).join('') + '</ul>';
 }
 pausar(true);
-hud.abrirPanel('📅 Hoy en el valle', html, () => pausar(false));
+hud.abrirPanel('🗓 Hoy en el valle', html, () => pausar(false));
 };
 const interiores = new Interiores({ escena, mundo, jugador, hud, sonido, guardado, alGuardar: () => guardar(), vida });
 const accion = () => { if (circuito?.activo) return; if (interiores.activo) { interiores.accion(jugador.e, true); return; } if (paseo.activo) { if (paseo.accion) paseo.accion(); else paseo.terminar(); return; } if (racha.activa && racha.puedeLanzar()) { racha.lanzarSobre(); return; } if (enPuerta()) viajar(); else { const est = estacionCerca(); if (est) { if (valle.esTransbordo(est)) taquilla(est); else tomarMetro(est); } else if (carrera.activa) carrera.salir('tú decidiste salir'); else { const men = !racha.activa && agendaMentores ? agendaMentores.mentorCerca(jugador.e) : null; if (men) { agendaMentores.iniciar(men.act.actividad_id, ambiente.hora); return; } if (!racha.activa && interiores.accion(jugador.e, jugador.perfil().pie)) return; const c = cicloviaAMano(); if (c) { agendaMentores?.cancelar(false); carrera.entrar(c); } } } };

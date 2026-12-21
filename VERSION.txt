@@ -1,4 +1,4 @@
-Run City 0.57.0 (Los ocho en el valle)
-Run-City=ae64af4
+Run City 0.58.0 (Lista para la tienda)
+Run-City=4a8dffa
 motorcity=81c0241
-armado=e59599d27fe97c0b51c7
+armado=f05416cc1a557400fef7

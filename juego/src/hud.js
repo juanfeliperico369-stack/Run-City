@@ -106,6 +106,8 @@ if (!l) { el.hidden = true; this.dialogoActivo = false; this.paginas = null; doc
 this.dialogoActivo = true; el.hidden = false; document.body.classList.add('hablando'); $('dialogo-quien').textContent = l.personaje;
 this.paginas = this._paginar(l.texto); this.nPaginas = this.paginas.length;
 this._mostrarPagina();
+const av = $('aviso');
+if (this._avisoChoca()) { this.cola.unshift(av.textContent); av.hidden = true; this.avisoHasta = 0; }
 }
 _mostrarPagina() {
 const t = this.paginas.shift(), i = this.nPaginas - this.paginas.length;
@@ -133,8 +135,20 @@ if (this._esperaVoz) { this._esperaVoz = false; this._cortada = true; }
 }
 cuadro(ahora = performance.now()) {
 const el = $('aviso');
-if (ahora > this.avisoHasta) { const t = this.cola.shift(); if (t) { el.textContent = t; el.hidden = false; this.avisoHasta = ahora + 2200; } else el.hidden = true; }
+if (ahora > this.avisoHasta) {
+const t = this.cola.shift();
+if (t) {
+el.textContent = t; el.hidden = false; this.avisoHasta = ahora + 2200;
+if (this._avisoChoca()) { el.hidden = true; this.cola.unshift(t); this.avisoHasta = ahora + 400; }
+} else el.hidden = true;
+}
 if (this.dialogoActivo && ahora > this.dialogoHasta && !(this._cortada && !$('panel').hidden)) this._siguienteDialogo();
+}
+_avisoChoca() {
+const a = $('aviso'), d = $('dialogo');
+if (!a || !d || a.hidden || d.hidden || !this.dialogoActivo) return false;
+const r = a.getBoundingClientRect(), q = d.getBoundingClientRect();
+return r.height > 0 && q.height > 0 && r.bottom + 4 > q.top && r.top < q.bottom && r.right > q.left && r.left < q.right;
 }
 abrirPanel(titulo, html, alCerrar = null, tipo = '') {
 const panel = $('panel');
