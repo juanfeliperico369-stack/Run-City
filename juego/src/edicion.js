@@ -71,12 +71,7 @@ archivoIdentidad: 'identidad-y-hud-metro.json',
 archivoMisiones: 'misiones-metro.json'
 }
 });
-export function detectarEdicion(busqueda = typeof location !== 'undefined' ? location.search : '', doc = typeof document !== 'undefined' ? document : null) {
-const q = new URLSearchParams(busqueda).get('edicion');
-const meta = doc?.querySelector?.('meta[name="run-city-edicion"]')?.content;
-const id = (q || meta || '').toLowerCase().trim();
-return EDICIONES[id] || null;
-}
+export function detectarEdicion(busqueda = '', doc = null) { return null; }
 const json = r => fetch(r).then(x => { if (!x.ok) throw new Error(r + ': ' + x.status); return x.json(); });
 export async function cargarDatosEdicion(cfg) {
 if (!cfg) return null;

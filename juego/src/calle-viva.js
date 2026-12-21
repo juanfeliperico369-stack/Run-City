@@ -256,6 +256,7 @@ if (hablar && !a.reclamo && jv > 3.5 && Math.hypot(rx, rz) < 1.4 && this.tHablar
 }
 const q = enTramo(a.tramo, a.s), fdx = q.dx * a.dir, fdz = q.dz * a.dir;
 a.x = q.x + fdz * a.off; a.z = q.z - fdx * a.off; a.ry = giroGente(fdx, fdz);
+a.fx = fdx; a.fz = fdz;
 a.y = m.superficie(a.x, a.z, (a.y ?? m.alturaCalle(a.x, a.z)) + 0.8, true, false).h;
 if (a.perro) {
 const pd = a.perro, x = a.x + fdz * 0.55 - fdx * 0.7, z = a.z - fdx * 0.55 - fdz * 0.7;
@@ -377,6 +378,7 @@ c.trotadores = n.trotador; c.patinadoras = n.patinadora; c.ciclistas = n.ciclist
 c.perros = n.perro; c.perrosEchados = n.perroEchado;
 }
 puestosCerca(x, z, r = 60) { return this.puestos.filter(p => Math.hypot(p.x - x, p.z - z) < r).map(p => ({ id: p.id, tipo: p.tipo, ancla: p.ancla, x: Math.round(p.x * 10) / 10, z: Math.round(p.z * 10) / 10, perro: p.perro ? p.perro.estado : null, ambulante: !!p.ambulante })); }
+ciclistasCerca(x, z, r = 12) { const out = []; for (const a of this.deportistas) if (a.tipo === 'ciclista' && a.fx !== undefined && Math.abs(a.x - x) < r && Math.abs(a.z - z) < r) out.push({ x: a.x, z: a.z, fx: a.fx, fz: a.fz, v: a.v }); return out; }
 estado() { return { activo: this.activo, ...this.cuenta, sectores: this.colocados.size, colocados: [...this.colocados.values()].reduce((s, l) => s + l.length, 0), persigue: this.persigue ? this.persigue.estado : null, ultimo: this.ultimo ? this.ultimo.tipo : null }; }
 cerrar() {
 if (!this.activo) return;

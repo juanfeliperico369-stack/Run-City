@@ -199,7 +199,7 @@ if (this.avioneta && !e.enSuelo) { avance = Math.max(avance, 0.72); freno = fals
 let D = P.dinamica; const sx = Math.sin(e.rumbo), sz = Math.cos(e.rumbo);
 let biciR = null;
 if (D && this.biciActiva) {
-biciR = this.biciJ.antes({ toques: control.pedal || 0, avance, freno, saltar: !!(this.sosteniendo || control.saltar), err: err ?? undefined, giro, arcade: !!this.biciArcade }, D, e.velocidad, dt);
+biciR = this.biciJ.antes({ toques: control.pedal || 0, avance, freno, saltar: !!(this.sosteniendo || control.saltar), err: err ?? undefined, giro, arcade: !!this.biciArcade, pos: { x: e.x, z: e.z } }, D, e.velocidad, dt);
 D = biciR.D; avance = biciR.avance; freno = biciR.freno; giro = biciR.giro; err = Number.isFinite(biciR.err) ? biciR.err : null;
 for (const ev of biciR.eventos) this.alBici?.(ev);
 }

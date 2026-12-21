@@ -10,7 +10,7 @@ pocos: 'Su Área Metropolitana fue la primera de Colombia (1980). Envigado qued�
 { id: 'aire-centro', tipo: 'aire', nombre: 'Desde el aire · el Centro', desde: [11600, 25300], hasta: [13400, 25700], alto: 430, adelante: 1500,
 sabido: 'El Parque Berrío es el corazón del Centro; junto a él pasa el viaducto de la Línea A.',
 pocos: 'Desde arriba, Medellín es de color ladrillo: casi todas las casas de las laderas muestran el ladrillo sin pañetar.' },
-{ id: 'aire-rio', tipo: 'aire', nombre: 'Desde el aire · el río y el Metro', desde: [13600, 30600], hasta: [14100, 28200], alto: 380, adelante: 1300,
+{ id: 'aire-rio', tipo: 'aire', nombre: 'Desde el aire · el río y el tren', desde: [13600, 30600], hasta: [14100, 28200], alto: 380, adelante: 1300,
 sabido: 'La Línea A corre casi todo el tiempo junto al río Medellín, de norte a sur.',
 pocos: 'El río nace en el Alto de San Miguel, en Caldas, y sale del valle por el norte, después de Barbosa, rumbo al río Porce.' },
 { id: 'aire-poblado', tipo: 'aire', nombre: 'Desde el aire · las torres de El Poblado', desde: [13200, 21800], hasta: [14300, 22300], alto: 470, adelante: 1600,

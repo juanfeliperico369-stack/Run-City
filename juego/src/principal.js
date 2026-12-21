@@ -242,7 +242,7 @@ if (valle && mundo.cables) valle.sumarCables(mundo.cables);
 if (valle && mundo.busLineas) valle.sumarBuses(mundo.busLineas);
 const postalesGuatape = enGuatape ? new GuatapePostales({ escena, guardado, hud, guion: guionValle, alGuardar: () => G.guardar(guardado), alHallar: b => { sonido.tocar('gift'); vida.estallido('papel', b.posicion[0], 0.8, b.posicion[1], 24); } }) : null;
 const edicion = datosEdicion ? new EdicionDerivada({ datos: datosEdicion, guardado, hud, alGuardar: () => G.guardar(guardado), alCompletar: () => { sonido.tocar('gift'); vida.estallido('papel', jugador.e.x, jugador.e.y + 0.8, jugador.e.z, 24); } }) : null;
-const maquinista = enValle && edicion?.cfg.id === 'metro' ? new Maquinista({ mundo, trenes, leer: () => entrada.leer(), hud, sonido }) : null;
+const maquinista = enValle ? new Maquinista({ mundo, trenes, leer: () => entrada.leer(), hud, sonido }) : null;
 const mentoresValle = enValle && piezasValle ? (piezasValle.mentores || []).map(m => {
 try {
 const p = crearMentorValle(m.id); p.raiz.visible = false; p.raiz.rotation.y = -Math.atan2(m.mira[0], m.mira[1]); p.raiz.name = 'mentor:' + m.id;
@@ -422,9 +422,9 @@ gps.piezasMapa = (piezasActivas?.piezas || []).map(q => ({ nombre: q.nombre, p: 
 const arcade = enValle && edicion?.cfg.id === 'encicla' ? new EnCiclaArcade({ escena, mundo, gps, hud, sonido, vida, guardado, alGuardar: () => G.guardar(guardado), jugador, piezas: piezasValle?.piezas || [], cargarJson: json, guion: edicion.lineas }) : null;
 const circuito = !edicion && !enValle && !enGuatape ? new Carreras({ escena, mundo, jugador, hud, sonido, gps, trafico, guardado, alGuardar: () => G.guardar(guardado), alColocar: () => { if (s5) camara.colocar(jugador.e); } }) : null;
 const sala = arcade ? new SalaEncicla({ hud, sonido, guardado, alGuardar: () => G.guardar(guardado), piezas: piezasValle?.piezas || [], cargarJson: json }) : null;
-const puesto = maquinista ? new PuestoMetro({ hud, sonido, guardado, alGuardar: () => G.guardar(guardado) }) : null;
+const puesto = maquinista && edicion?.cfg.id === 'metro' ? new PuestoMetro({ hud, sonido, guardado, alGuardar: () => G.guardar(guardado) }) : null;
 const rompecabezasDe = ed => Object.keys(ROMPECABEZAS).filter(id => ROMPECABEZAS[id].edicion === ed);
-const idsOficios = arcade ? [...Object.keys(OFICIOS_PANEL), ...rompecabezasDe('encicla')] : maquinista ? rompecabezasDe('metro') : [];
+const idsOficios = arcade ? [...Object.keys(OFICIOS_PANEL), ...rompecabezasDe('encicla')] : maquinista && edicion?.cfg.id === 'metro' ? rompecabezasDe('metro') : [];
 const oficios = Object.fromEntries(idsOficios.map(id => [id, new OficioEncicla(id, { hud, sonido, guardado, alGuardar: () => G.guardar(guardado), piezas: piezasValle?.piezas || [], cargarJson: json, ...(arcade ? {} : { novedades: [] }) })]));
 const oficioActivo = () => Object.values(oficios).find(o => o.activo) || null;
 const enOficio = () => !!(sala?.activo || puesto?.activo || oficioActivo());
@@ -485,7 +485,7 @@ const b = document.createElement('button'); b.id = 'z-puesto-fin'; b.className =
 b.onclick = () => { hud.alCerrarPanel = null; hud.cerrarPanel(); pausar(false); puesto.terminar('salir'); };
 } else if (arcade && !carrera.activa && !racha.activa && !paseo.activo) { const b = document.createElement('button'); b.id = 'z-arcade'; b.className = 'b48'; b.textContent = '🚲 Arcade · Préstamo, Palmas, oficios y rompecabezas'; c.querySelector('.lista').append(b); b.onclick = () => { hud.alCerrarPanel = null; abrirArcade(() => pausar(false)); }; }
 if (!carrera.activa && !racha.activa && !paseo.activo && !arcade?.activo && !circuito?.activo && !enOficio()) {
-if (maquinista) { const b = document.createElement('button'); b.id = 'z-maquinista'; b.className = 'b48'; b.textContent = '🎛 Maquinista · conducir el Metro'; c.querySelector('.lista').append(b); b.onclick = () => { hud.alCerrarPanel = null; hud.cerrarPanel(); iniciarMaquinista(); }; }
+if (maquinista) { const b = document.createElement('button'); b.id = 'z-maquinista'; b.className = 'b48'; b.textContent = '🎛 Maquinista · conducir el tren'; c.querySelector('.lista').append(b); b.onclick = () => { hud.alCerrarPanel = null; hud.cerrarPanel(); iniciarMaquinista(); }; }
 if (puesto) { const b = document.createElement('button'); b.id = 'z-puesto'; b.className = 'b48'; b.textContent = '🚦 Puesto de Control · agujas y despacho'; c.querySelector('.lista').append(b); b.onclick = () => { hud.alCerrarPanel = null; abrirPuesto(() => pausar(false)); }; }
 if (!arcade && Object.keys(oficios).length) { const b = document.createElement('button'); b.id = 'z-arcade-metro'; b.className = 'b48'; b.textContent = '🚇 Arcade · Metroplús, reparto y cable'; c.querySelector('.lista').append(b); b.onclick = () => { hud.alCerrarPanel = null; abrirArcadeMetro(() => pausar(false)); }; }
 if (perspectivas) { const b = document.createElement('button'); b.id = 'z-contemplar'; b.className = 'b48'; b.textContent = '🏔 Contemplar el valle'; c.querySelector('.lista').append(b); b.onclick = () => { hud.alCerrarPanel = null; hud.cerrarPanel(); contemplar(); }; }
@@ -1036,11 +1036,11 @@ $('p-carrera').onclick=()=>{jugar();agendaMentores?.cancelar(false);const c=mund
 $('p-garaje').onclick = () => abrirGaraje(() => pintarPortada());
 $('p-racha').onclick = () => { jugar(); agendaMentores?.cancelar(false); racha.iniciar(); };
 $('p-bolsillo').onclick = () => { jugar(); agendaMentores?.cancelar(false); racha.iniciar(); entrarBolsillo(); };
-if (maquinista || (perspectivas && edicion?.cfg.id === 'metro')) {
+if (maquinista || perspectivas) {
 const fila = document.querySelector('#portada .fila'), antes = $('p-bolsillo');
 const icono = d => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const nuevo = (id, d, titulo, sub, alClic) => { const b = document.createElement('button'); b.id = id; b.className = 'b48 papel'; b.innerHTML = `<span class="et-ico">${icono(d)}${titulo}</span><small>${sub}</small>`; b.onclick = alClic; fila.insertBefore(b, antes); };
-if (maquinista) nuevo('p-maquinista', 'M4 17a8 8 0 0 1 16 0M12 17l4.5-5M12 17h.01', 'Maquinista', 'Conduce el Metro y el tranvía', () => iniciarMaquinista());
+if (maquinista) nuevo('p-maquinista', 'M4 17a8 8 0 0 1 16 0M12 17l4.5-5M12 17h.01', 'Maquinista', 'Conduce el tren y el tranvía', () => iniciarMaquinista());
 if (perspectivas) nuevo('p-contemplar', 'M2 20l6.5-11 4 6 3-4.5L22 20zM15.5 6.5h.01', 'Miradores', 'Contempla el valle', () => contemplar());
 if (puesto) { nuevo('p-puesto', 'M9 2h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM12 18v4M12 6h.01M12 10h.01M12 14h.01', 'Puesto de Control', 'Despacho, agujas y el Arcade', () => abrirPuesto()); $('p-bolsillo')?.classList.remove('ancho'); }
 }
@@ -1219,6 +1219,7 @@ camara2d.position.set(p.x, p.y + 150, -p.z); camara2d.lookAt(p.x, p.y, -p.z); ca
 gps.paso(Math.min(dtReal,.1),[p.x,p.z],paseo.activo&&paseo.q?paseo.q.rumbo:jugador.e.rumbo,!enPortada&&!postal&&!bolsillo&&!racha.activa&&!(paseo.activo&&paseo.contemplativo),pausado,camara.yaw,carrera.activa);
 cine.paso(dtAmb, { x:p.x, z:p.z, velocidad:jugador.e.velocidad }, ambiente, { bolsillo, menosMovimiento });
 personas.paso(dtAmb, { x: p.x, z: p.z, velocidad: jugador.e.velocidad }, ambiente, { bolsillo, menosMovimiento });
+if (jugador.biciActiva) jugador.biciJ.lideres = calleViva.ciclistasCerca(p.x, p.z);
 calleViva.paso(dtAmb, { x: p.x, z: p.z, velocidad: jugador.e.velocidad, enSuelo: jugador.e.enSuelo !== false && !jugador.nadando && !jugador.lancha && !jugador.avioneta && !jugador.parapente }, ambiente,
 { bolsillo, menosMovimiento, hablar: !pausado && !enPortada && !postal && !paseo.activo && !arcade?.activo && !racha.activa && !carrera.activa && !enOficio(), sinDeportistas: carrera.activa });
 if (!enOficio()) acabado.dibujar(escena, bolsillo ? camara2d : camara3);
@@ -1227,12 +1228,14 @@ const ratioNuevo=resolucion.cuadro(performance.now(),contextoRes);
 if(ratioNuevo!==null)render.setPixelRatio(ratioNuevo);
 }
 });
+let tRebufo = 0;
 jugador.alBici = ev => {
 const R = guardado.bici, cm = a => Math.round(a * 100) + ' cm', seg = t => t.toFixed(1).replace('.', ',') + ' s';
 if (ev.k === 'limpio' && ev.alto >= 0.35) { const rec = ev.alto > R.salto + 0.005; if (rec) R.salto = Math.round(ev.alto * 100) / 100; hud.avisar('Salto limpio · ' + cm(ev.alto) + (rec ? ' · récord' : '')); sonido.tocar('coin'); }
 else if (ev.k === 'baja' && ev.por !== 'tope' && ev.t >= 2) { const rec = ev.t > R.caballito + 0.05; if (rec) R.caballito = Math.round(ev.t * 10) / 10; hud.avisar('Caballito · ' + seg(ev.t) + (rec ? ' · récord' : '')); if (rec) sonido.tocar('rank'); }
 else if (ev.k === 'caida') sonido.tocar('stumble');
-else if (ev.k === 'sin-aliento') hud.avisar('Sin aliento: rueda sin tocar ↻ para recuperarlo');
+else if (ev.k === 'sin-aliento') hud.avisar('Sin aliento: rueda sin tocar el pedal para recuperarlo');
+else if (ev.k === 'rebufo' && performance.now() > tRebufo) { tRebufo = performance.now() + 20000; hud.avisar('Rebufo · pegado a la rueda, el aire empuja menos'); }
 };
 jugador.alSaltar = () => sonido.tocar('jump'); jugador.alCaer = () => { sonido.tocar('land'); vida.estallido(jugador.nadando || jugador.lancha ? 'agua' : 'polvo', jugador.e.x, jugador.e.y, jugador.e.z, 8); };
 function tam() { const w = innerWidth, h = innerHeight; render.setSize(w, h, false); camara3.aspect = w / h; camara3.updateProjectionMatrix(); if (s5) camara.aspecto = w / h; }
