@@ -1,4 +1,4 @@
-Run City 0.52.0 (Ladera abajo)
-Run-City=cf8b228
+Run City 0.53.0 (A la mano)
+Run-City=e0a4371
 motorcity=81c0241
-armado=280d3c8428aff5f0bfc0
+armado=b2b8c32083818a12acfd

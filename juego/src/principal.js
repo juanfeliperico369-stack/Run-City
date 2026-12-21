@@ -10,6 +10,7 @@ import { Entrada } from './provisional/entrada.js';
 import { CamaraProvisional } from './provisional/camara.js';
 import { CamaraSeccion5 } from './camara-seccion5.js';
 import { Hud } from './hud.js';
+import { pintar, accionPrincipal } from './iconos.js';
 import { Sonido } from './sonido.js';
 import { Coleccionables } from './coleccionables.js';
 import { Prologo } from './prologo.js';
@@ -967,6 +968,9 @@ entrada.alTecla = (k) => { if (postal) { if (k === 'KeyP' || k === 'Escape') sal
 Object.assign(hud, {});
 $('b-pausa').onclick = abrirPausa; $('b-camara').onclick = () => { tocarCamara({ centrar: true }); sonido.tocar('click'); }; $('b-vehiculo').onclick = () => { pausar(true); abrirGaraje(() => pausar(false)); };
 $('b-accion').onclick = accion;
+for (const b of document.querySelectorAll('#hud [data-icono-ini]')) pintar(b, b.dataset.iconoIni);
+$('hud').addEventListener('pointerdown', e => { if (guardado.ajustes.vibrar !== false && e.target.closest?.('button')) navigator.vibrate?.(10); }, { passive: true });
+let principalAntes = '';
 const bajarseOSubirse = () => { if (enPortada || postal || pausado || carrera.activa || racha.activa || arcade?.activo || circuito?.activo || enOficio()) return; const q = aparcar.oferta(), enLancha = !!jugador.lancha, enAvioneta = !!jugador.avioneta; if (!aparcar.alternar()) return; sonido.tocar('click');
 const nomAcua = { lancha: 'Lancha rápida', moto_agua: 'Moto de agua', kayak: 'Kayak', pedales: 'Bote de pedales' }[jugador.tipoAcuatico] || 'Lancha rápida';
 hud.avisar(q === 'lancha' ? '🚤 ' + nomAcua + ': por el agua y a tu ritmo; 🚶 para bajarte' : enLancha ? 'Al agua: nadando' : q === 'avioneta' ? (jugador.vueloFijo ? '✈ En la avioneta: toca saltar para despegar y otra vez para planear; 🚶 para bajarte' : '✈ En la avioneta: sostén saltar para despegar; 🚶 para bajarte') : enAvioneta ? (jugador.parapente ? '🪂 Saltaste en parapente' : 'A pie · avioneta estacionada') : q === 'subirse' ? jugador.vehiculo.nombre + ' · de vuelta en marcha' : 'A pie · el vehículo queda aquí; vuelve a él para subirte'); guardar(); };
@@ -1099,9 +1103,10 @@ const bucle = new motor.Bucle({
 actualizar(dt) {
 tJuego += dt;
 { const mb = jugador.biciActiva; if (entrada.modoBici !== mb) { entrada.modoBici = mb; const bc = $('b-correr');
-if (mb) { entrada.correrFijo = false; bc.classList.remove('activo'); bc.textContent = '↻'; bc.setAttribute('aria-label', 'Pedalear: toca seguido para arrancar');
-if (!guardado.bici.guia) { guardado.bici.guia = true; hud.avisar('En la bici: toca ↻ seguido para arrancar; sostén ⤒ para levantar la rueda'); } }
-else { bc.textContent = '»'; bc.setAttribute('aria-label', 'Correr'); } } }
+if (mb) { entrada.correrFijo = false; bc.classList.remove('activo'); pintar(bc, 'pedalear', 'Pedalear: toca seguido para arrancar');
+if (!guardado.bici.guia) { guardado.bici.guia = true; hud.avisar('En la bici: toca seguido el pedal para arrancar; sostén el botón grande rodando para levantar la rueda'); } }
+else pintar(bc, 'correr', 'Correr'); } }
+{ const ap = accionPrincipal(jugador), k = ap.icono + '|' + ap.etiqueta; if (k !== principalAntes) { principalAntes = k; pintar($('b-saltar'), ap.icono, ap.etiqueta); } }
 const ctrl = hud.panelAbierto || paseo.activo || arcade?.congelado || enOficio() ? { mx: 0, my: 0, correr: false, freno: false, saltar: false } : entrada.leer();
 const mag = Math.hypot(ctrl.mx, ctrl.my), dir = Math.atan2(ctrl.mx, ctrl.my);
 if (mag < 0.12 || refYaw === null || Math.abs(Math.atan2(Math.sin(dir - refDir), Math.cos(dir - refDir))) > 0.7) { refYaw = bolsillo ? 0 : camara.yaw; refDir = dir; }

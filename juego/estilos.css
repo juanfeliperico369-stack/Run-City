@@ -12,6 +12,13 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 .b44 { min-width: 44px; min-height: 44px; font-size: 18px; }
 .b48 { min-width: 48px; min-height: 48px; font-size: 18px; padding: 0 12px; }
 .b56 { min-width: 56px; min-height: 56px; font-size: 22px; padding: 0 16px; }
+.b64 { min-width: 64px; min-height: 64px; font-size: 24px; padding: 0; }
+#hud button.icono { display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+#botones button.icono, #arriba-der button.icono { border-radius: 50%; }
+#b-saltar.icono svg { width: 30px; height: 30px; }
+@media (hover: hover) { #botones button.icono:hover { filter: brightness(1.08); } }
+#botones button.icono:active { transform: scale(.94); }
+@media (prefers-reduced-motion: reduce) { #botones button.icono:active { transform: none; } }
 .primario { background: var(--primario); color: #faf8f5 !important; }
 #lineas-velocidad { position: fixed; inset: -10%; pointer-events: none; opacity: 0; will-change: opacity, transform;
 background: repeating-conic-gradient(from 0deg at 50% 56%, rgba(255, 255, 255, 0) 0deg 2.4deg, rgba(255, 255, 255, .55) 2.4deg 2.7deg, rgba(255, 255, 255, 0) 2.7deg 4.9deg, rgba(255, 255, 255, .3) 4.9deg 5.1deg, rgba(255, 255, 255, 0) 5.1deg 7.3deg);
@@ -38,7 +45,7 @@ body.hablando #mision-paso, body.hablando #mision-dist { display: none; }
 #palanca.flotante { transform: translate(-50%, -50%); }
 #palanca.flotante:not([style*="left: "]) { left: 72px; top: auto; bottom: calc(var(--seguro-abajo) + 4px); transform: translate(-50%, 0); }
 #perilla { position: absolute; left: 50%; top: 50%; border-radius: 50%; background: rgba(250, 248, 245, .82); transform: translate(-50%, -50%); }
-#botones { position: absolute; right: 12px; bottom: var(--seguro-abajo); display: grid; grid-template-columns: 56px 56px; grid-template-rows: auto auto auto; gap: 10px; align-items: end; justify-items: center; }
+#botones { position: absolute; right: 12px; bottom: var(--seguro-abajo); display: grid; grid-template-columns: 56px 64px; grid-template-rows: auto auto auto; gap: 10px; align-items: end; justify-items: center; }
 #b-saltar { grid-column: 2; grid-row: 3; background: var(--accion); color: var(--accion-texto, #faf8f5); border-radius: 50%; }
 #b-correr { grid-column: 1; grid-row: 3; border-radius: 50%; }
 #b-freno { grid-column: 2; grid-row: 2; border-radius: 50%; }
@@ -76,6 +83,8 @@ body.zurdo #botones { right: auto; left: 12px; }
 .ajuste { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 48px; border-bottom: 1px solid var(--borde); }
 .ajuste select, .ajuste input { min-height: 44px; min-width: 120px; font: inherit; border-radius: 10px; }
 .ajuste input[type="checkbox"] { min-width: 28px; min-height: 28px; }
+.ajustes-grupo { margin: 16px 0 2px; font-size: 13px; letter-spacing: .02em; color: var(--foco); }
+.ajustes-grupo:first-child { margin-top: 2px; }
 .creditos { margin-top: 10px; font-size: 0.92em; line-height: 1.4; }
 .creditos summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
 .creditos ul { margin: 6px 0; padding-left: 20px; }

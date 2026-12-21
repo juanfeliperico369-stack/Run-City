@@ -1,3 +1,4 @@
+import { pintar } from './iconos.js';
 import { crearPersonaje } from '../../comun/modelos/personaje.js';
 export const CERCA_M = 6;
 const VACIO = () => ({ id: '', mundo: '', x: 0, z: 0, rumbo: 0 });
@@ -74,8 +75,8 @@ if (b) {
 b.hidden = !q;
 if (q && b.dataset.oferta !== q) {
 b.dataset.oferta = q;
-b.textContent = q === 'bajarse' ? '🚶' : q === 'lancha' ? '🚤' : q === 'avioneta' ? '✈' : '🚲';
-b.setAttribute('aria-label', q === 'bajarse' ? 'Bajarse' : q === 'lancha' ? 'Subirse a una lancha' : q === 'avioneta' ? 'Subirse a la avioneta' : 'Subirse al vehículo');
+pintar(b, q === 'bajarse' ? 'bajarse' : q === 'lancha' ? 'lancha' : q === 'avioneta' ? 'despegar' : 'subirse',
+q === 'bajarse' ? 'Bajarse' : q === 'lancha' ? 'Subirse a una lancha' : q === 'avioneta' ? 'Subirse a la avioneta' : 'Subirse al vehículo');
 }
 }
 const m = this.modelo, a = this.guardado.aparcado;

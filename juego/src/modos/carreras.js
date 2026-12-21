@@ -1,3 +1,4 @@
+import { pintar } from '../iconos.js';
 import { THREE, crearManejo, rebufo, pasoManejo, aplicarDinamica, sacudir, NITRO } from '../motor.js';
 import { perfilDinamico } from '../dinamica.js';
 import { trazarCircuito, tramosDeCarrera, puntoEn, proyectarEn, rumboEn, Rival } from '../circuitos.js';
@@ -57,8 +58,8 @@ hud.append(caja);
 const luces = document.createElement('div'); luces.id = 'cr-luces'; luces.hidden = true; luces.setAttribute('aria-hidden', 'true');
 luces.innerHTML = '<i></i><i></i><i></i><i></i><i></i>'; hud.append(luces);
 const B = document.getElementById('botones');
-const boton = (id, txt, etiqueta, clase = 'b48') => { const b = document.createElement('button'); b.id = id; b.className = clase + ' cr-b'; b.hidden = true; b.textContent = txt; b.setAttribute('aria-label', etiqueta); B?.prepend(b); return b; };
-const bAdelantar = boton('cr-b-adelantar', '⇈', 'Adelantar'), bDerrape = boton('cr-b-derrape', '↯', 'Derrapar con el freno de mano'), bNitro = boton('cr-b-nitro', '🔥', 'Nitro', 'b56');
+const boton = (id, icono, etiqueta, clase = 'b48') => { const b = document.createElement('button'); b.id = id; b.className = clase + ' cr-b'; b.hidden = true; pintar(b, icono, etiqueta); B?.prepend(b); return b; };
+const bAdelantar = boton('cr-b-adelantar', 'adelantar', 'Adelantar'), bDerrape = boton('cr-b-derrape', 'derrapar', 'Derrapar con el freno de mano'), bNitro = boton('cr-b-nitro', 'nitro', 'Nitro', 'b56');
 bNitro.addEventListener('pointerdown', e => { e.preventDefault(); this.pulsos.nitro = true; });
 bAdelantar.addEventListener('pointerdown', e => { e.preventDefault(); this.pulsos.adelantar = true; });
 bDerrape.addEventListener('pointerdown', e => { e.preventDefault(); this.mano = true; });
