@@ -558,7 +558,7 @@ async function iniciar() {
     if (!carrera.activa && !racha.activa && !paseo.activo && !circuito?.activo) {
       if (maquinista) { const b = document.createElement('button'); b.id = 'z-maquinista'; b.className = 'b48'; b.textContent = '🎛 Maquinista · conducir el tren'; c.querySelector('.lista').append(b); b.onclick = () => { hud.alCerrarPanel = null; hud.cerrarPanel(); iniciarMaquinista(); }; }
       if (perspectivas) { const b = document.createElement('button'); b.id = 'z-contemplar'; b.className = 'b48'; b.textContent = '🏔 Contemplar el valle'; c.querySelector('.lista').append(b); b.onclick = () => { hud.alCerrarPanel = null; hud.cerrarPanel(); contemplar(); }; }
-      if (albumValle || calendario) { const b = document.createElement('button'); b.id = 'z-hoy'; b.className = 'b48'; b.textContent = '📅 Hoy en el valle y el álbum'; c.querySelector('.lista').append(b); b.onclick = () => { hud.alCerrarPanel = null; hud.cerrarPanel(); abrirHoy(); }; }
+      if (albumValle || calendario) { const b = document.createElement('button'); b.id = 'z-hoy'; b.className = 'b48'; b.textContent = '🗓 Hoy en el valle y el álbum'; c.querySelector('.lista').append(b); b.onclick = () => { hud.alCerrarPanel = null; hud.cerrarPanel(); abrirHoy(); }; }
     }
     if (!carrera.activa && !racha.activa && !paseo.activo && !circuito?.activo) {
       const bE = document.createElement('button'); bE.id = 'z-encargo'; bE.className = 'b48';
@@ -878,7 +878,7 @@ async function iniciar() {
       if (mios.length) html += '<ul class="hoy-lista">' + mios.map(it => `<li><b>${esc(it.nombre)}</b><br><span class="d">${esc(it.dato)}</span></li>`).join('') + '</ul>';
     }
     pausar(true);
-    hud.abrirPanel('📅 Hoy en el valle', html, () => pausar(false));
+    hud.abrirPanel('🗓 Hoy en el valle', html, () => pausar(false));
   };
   /* los interiores (8‑dic, el pedido del autor): uno de cada cinco edificios con puerta se puede visitar; unos esconden Páginas */
   const interiores = new Interiores({ escena, mundo, jugador, hud, sonido, guardado, alGuardar: () => guardar(), vida });

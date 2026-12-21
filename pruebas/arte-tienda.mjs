@@ -66,3 +66,16 @@ assert.ok(/@media \(orientation: landscape\) and \(max-height: 500px\)\s*\{\s*#g
 assert.ok(/#billetera\s*\{\s*zoom:\s*min\(var\(--escala-ui,\s*1\),\s*1\.15\);/.test(css), '#billetera debe topar su zoom en 1.15 para no solapar #arriba-der en escala Muy grande (1.3)');
 
 console.log(`✓ arte-tienda (F7): ícono 512×512 RGBA (${Math.round(ico.bytes / 1024)} KB), destacado 1024×500 RGB sin alfa (${Math.round(dest.bytes / 1024)} KB), ${capturas.length} capturas 1080×1920 y HUD sin solapes (retrato, apaisado y escala 1.3)`);
+
+/* 4. Los textos de la ficha (arte/tienda/ficha-es-419.json, 0.58): los topes de Google Play, sin marcas ajenas ni nombres de IA,
+   sin «el mejor» ni «n.º 1», y las novedades de la versión que se publica (VERSION.json). */
+const ficha = JSON.parse(fs.readFileSync(path.join(RAIZ, 'arte/tienda/ficha-es-419.json'), 'utf8'));
+const version = JSON.parse(fs.readFileSync(path.join(RAIZ, 'VERSION.json'), 'utf8')).version;
+assert.ok(ficha.nombre.length <= 30, 'el nombre pasa de 30 caracteres');
+assert.ok(ficha.corta.length <= 80, `la descripción corta pasa de 80 caracteres (${ficha.corta.length})`);
+assert.ok(ficha.completa.length <= 4000, `la descripción completa pasa de 4000 caracteres (${ficha.completa.length})`);
+assert.ok(ficha.novedades.texto.length <= 500, `las novedades pasan de 500 caracteres (${ficha.novedades.texto.length})`);
+assert.equal(ficha.novedades.version, version, 'las novedades de la ficha no son de la versión de VERSION.json');
+const todo = [ficha.nombre, ficha.corta, ficha.completa, ficha.novedades.texto].join('\n');
+assert.ok(!/EnCicla|Metro de Medell|Metrocable|Claude|ChatGPT|Gemini|Codex|el mejor|n\.º 1|número uno/i.test(todo), 'la ficha nombra una marca ajena, una IA o una promesa que Google no deja');
+console.log(`✓ ficha es-419: nombre ${ficha.nombre.length}/30, corta ${ficha.corta.length}/80, completa ${ficha.completa.length}/4000, novedades ${version} ${ficha.novedades.texto.length}/500`);

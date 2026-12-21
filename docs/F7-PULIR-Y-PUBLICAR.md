@@ -122,6 +122,8 @@
 
 ### 2.3 Los textos (español de Latinoamérica, `es-419`)
 
+> **Desde la 0.58 los textos vigentes están en `arte/tienda/ficha-es-419.json`** (nombre, descripción corta y completa, novedades de la versión, categoría y etiquetas). `pruebas/arte-tienda.mjs` vigila los topes de Google Play, que no nombren marcas ajenas ni IA, y que las novedades sean de la versión de `VERSION.json`. Lo de abajo es el borrador del 5‑dic.
+
 Sin marcas ajenas («Las Bicis» y «El Transporte Público») y sin nombres de IA. Google no deja usar palabras como «el mejor» o «n.º 1», ni testimonios inventados.
 
 **Nombre** (30 caracteres como máximo):
@@ -216,7 +218,7 @@ En la ficha basta con un renglón: «Mapa: © colaboradores de OpenStreetMap».
 |---|---|---|
 | Ícono | 512 × 512, PNG de 32 bits, 1 MB como máximo | **Listo para aprobación del autor** en `arte/tienda/icono-512.png` (6‑dic, Gemini, `421 KB`, sangrado completo, validado por `pruebas/arte-tienda.mjs`). El de `arte/logo/` sigue provisional hasta su OK. |
 | Gráfico destacado | 1024 × 500, JPG o PNG de 24 bits, sin transparencia | **Listo** en `arte/tienda/grafico-destacado-1024x500.png` (6‑dic, Gemini, `866 KB`, RGB 24 bits sin alfa, validado por `pruebas/arte-tienda.mjs`). |
-| Capturas del teléfono | De 2 a 8, de 320 a 3840 px por lado. Google recomienda 4 o más de 1080 px como mínimo. | **4 capturas listas** a `1080 × 1920` en `arte/tienda/capturas/01..04.png` (6‑dic, Playwright sin depuración, sin marcas ajenas ni nombres de IA, validadas por `pruebas/arte-tienda.mjs`). |
+| Capturas del teléfono | De 2 a 8, de 320 a 3840 px por lado. Google recomienda 4 o más de 1080 px como mínimo. | **0.58: 5 capturas nuevas** del juego de hoy (la portada del valle, la bici en el Centro, el mapa, «Hoy en el valle» y Orbe), hechas con `node herramientas/capturas-tienda.mjs`. Antes, 4 capturas a `1080 × 1920` en `arte/tienda/capturas/01..04.png` (6‑dic, Playwright sin depuración, sin marcas ajenas ni nombres de IA, validadas por `pruebas/arte-tienda.mjs`). |
 | Video | Un enlace de YouTube, opcional | Con HyperFrames (skill `motor-city-skills-externas`). |
 
 ### 2.8 La firma (ninguna llave en el repositorio)
@@ -281,7 +283,7 @@ La prueba cerrada de Google Play (12 personas, 14 días seguidos) es también la
 | **El autor** | Las decisiones del § 2.2. Abrir la cuenta de Play Console y verificarse. Crear la clave de subida. La frase del aguardiente (§ 2.6). Contestar si A‑8 y A‑9 se quedan como están (P‑8 y P‑9 de `docs/PREGUNTAS-PENDIENTES.md`). Aprobar el ícono definitivo (`arte/tienda/icono-512.png`). |
 | **Claude A** | Hecho en la 0.26 (6‑dic): Capacitor 8 y la API 36, con la CI armando el `.aab`; `privacidad.html` en la web; A‑1, A‑2 y A‑5. Hecho en la 0.27: A‑8 y A‑9, como licencia creativa. El inventario de la DNDA y las huellas (5‑dic y 6‑dic). |
 | **Claude B** | Hecho en código el 6‑dic (PR #124): A‑3, A‑4 y A‑6 (revisados en capturas y daltonismo el 6‑dic por Gemini en `docs/revisiones/2026-12-06-gemini-f7-accesibilidad-y-tienda.md`). |
-| **Eón** | La firma del `.aab` en `construir-release.sh`. Los 16 KB del `.aab` ya los comprueba la CI. |
+| **Eón** | Los 16 KB del `.aab` ya los comprueba la CI. La firma del `.aab` en `construir-release.sh` la hizo la sección de Run City en la 0.58 (jarsigner con la clave de subida). |
 | **Gemini** | Hecho el 6‑dic (`arte/tienda/`, validado por `pruebas/arte-tienda.mjs`): ícono definitivo `512 × 512`, gráfico destacado `1024 × 500`, 4 capturas limpias `1080 × 1920` y revisión visual de A‑3/A‑4 (con corrección del solape `#lugar`/`#gps-mini`). Pendiente: el video opcional. |
 
 **Lo que no entra en la F7:** los *easter eggs* de Guatapé, que quedan para la secuela (plan, § 10).

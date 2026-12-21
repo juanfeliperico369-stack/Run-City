@@ -22,7 +22,7 @@ Con la API 36, Android 16 ya no deja salirse del modo de borde a borde: la app d
 
 ## El .aab para Google Play
 
-Google Play pide un Android App Bundle (`.aab`) firmado con la clave de subida. La CI («Android · prueba de Orbe en emulador») lo arma sin firmar con `./gradlew bundleRelease`, después del APK, comprueba que no trae librerías nativas (así cumple las páginas de memoria de 16 KB) y lo guarda como artefacto `Run-City-aab-sin-firmar`. La firma con la clave de subida del titular va en `construir-release.sh` (Eón, F7 § 5).
+Google Play pide un Android App Bundle (`.aab`) firmado con la clave de subida. La CI («Android · prueba de Orbe en emulador») lo arma sin firmar con `./gradlew bundleRelease`, después del APK, comprueba que no trae librerías nativas (así cumple las páginas de memoria de 16 KB) y lo guarda como artefacto `Run-City-aab-sin-firmar`. Desde la 0.58, `construir-release.sh` arma también el `.aab` y lo firma con la clave de subida del titular (`jarsigner`; el flujo manual «Android · lanzamiento firmado manual» lo deja en el artefacto `Run-City-Orbe-release-firmada` como `run-city-release.aab`, con su suma SHA‑256). Ese `.aab` es el que se sube a Play Console.
 
 ## APK de lanzamiento (sólo después de aceptación)
 
