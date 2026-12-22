@@ -2,7 +2,7 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
-## 22-dic-2026 · 0.62.0 «La isla de Orbe» (A6, fase 1)
+## 22-dic-2026 · 0.63.0 «La isla de Orbe» (A6, fase 1)
 - **La costa** (`mundo/orbe/expansion-v2/isla.mjs`): una silueta redibujada de 42 puntos, con la caleta del sur, Punta Sal, la bahía de las Fincas, el cabo del Faro, la bahía de Brisamar, los Farallones, la Ensenada del Norte, el Cabo de la Bruma y la caleta del oeste. Un fractal de punto medio (de 900 m a 50 m, con semilla) le pone cabos y entrantes. No se mueve donde están los hitos, los caminos, las playas ni la costa de la ciudad de hoy. Si la costa se cruzara consigo misma, el generador se detiene.
 - **El relieve** (`generar.mjs`): el dominio deformado (nada de colinas redondas) y crestas en la cordillera. La orilla vieja de la capital ya no es un escalón: se funde con el campo en 450 m.
 - **Tres ríos:** el de los Lagos (710 m), la Quebrada de la Bruma (525 m) y el de las Fincas (2,3 km). Tienen cauce con meandros y bajan siempre. Llevan un puente de 58 m donde los cruza el Corredor Costero Oriental.
@@ -26,6 +26,32 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - Para Google Play va el `.aab` de `bundleRelease`.
 - Está en `SECURITY.md` § 3 y en la fila de la auditoría de `docs/PLAN-VIVO.md`, que queda hecha; falta publicar.
 - Es solo documentación: sin versión nueva, para no rearmar el APK por esto.
+
+## 22-dic-2026 · 0.62.0 «El valle sin tirones» · la obra de los sectores por partes y el proyecto estabilizado (fase 3)
+
+- **Lo pidió el autor (21‑dic):** «Continúa y estabiliza el proyecto».
+- **Estabilizar:**
+  - `main` traído a la rama, con la 0.61.0 de la otra sesión;
+  - la copia del motor es exacta (`traer-motor.mjs --comprobar`);
+  - las skills de `.claude/skills` y `.agents/skills` son iguales;
+  - la versión cuadra en `VERSION.json`, el `build.gradle` y la ficha de la tienda;
+  - `juego/pruebas/todo.mjs --sin-navegador`, `comentarios-tragados` y `arte-tienda` en verde;
+  - el reparto del plan vivo al día: la sesión del motor tiene la Fase 1 y la auditoría de la Fase 4; esta, la Fase 3.
+- **Lo que se midió** (`medir-tirones-valle.mjs poblado 150`, con una marca en cada pausa de la obra): los pedazos más largos de la obra de un sector eran:
+  - el decorado de una vez, hasta 94 ms;
+  - el arranque de los bordes (las calzadas, su rejilla y la pintura de las ciclorrutas), hasta 48 ms;
+  - el cierre de los bordes, con sus mallas;
+  - el relieve entero.
+- **Hecho, en `juego/src/mundo.js`:**
+  - `_decoradoPorPartes` es el mismo decorado, que se detiene cada ~6 ms entre calles, cruces, parques, canchas y zonas verdes. Mientras se arma no se suelta: si la obra se aborta, se termina, como los bordes. `_decorado` lo corre de una vez para quien no puede esperar;
+  - los bordes se detienen entre lo que preparan y antes de cerrar;
+  - el relieve se arma fila por fila.
+- **Después:** el peor cuadro de la obra en El Poblado bajó de 89–95 a 56–70 ms. Se compararon dos corridas de cada versión en la misma máquina, que hoy va al doble de lento que la del 21‑dic. `medir-tirones-valle.mjs` ahora dice el peor cuadro de cada parte.
+- **Probado:** eslint (sin errores); `fachadas-al-llegar`, `utileria-navegador`, `techos` y `trafico-valle-navegador`; las pruebas sin navegador.
+- **Lo que queda de la Fase 3:**
+  - los 40 sombreadores al tocar «Jugar»;
+  - A8 en un celular de verdad;
+  - D‑15 y D‑16, que esperan al autor.
 
 ## 21-dic-2026 · 0.61.0 «Repaso del valle» · el separador que se pisa y el escaneo al día (fase 1)
 

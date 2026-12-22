@@ -1,6 +1,6 @@
 # La biblia de Run City
 
-> **Versión 0.62.0 «La isla de Orbe» · 22‑dic‑2026.** El Claude central la escribió al entregarle Run City a su propia sección (`docs/RELEVO-SECCION-RUN-CITY.md`), con la 0.47.0, y la puso al día con la 0.48.0 y la 0.49.0. La sección de Run City le sumó la historia de la 0.50 a la 0.62 (§ 13).
+> **Versión 0.63.0 «La isla de Orbe» · 22‑dic‑2026.** El Claude central la escribió al entregarle Run City a su propia sección (`docs/RELEVO-SECCION-RUN-CITY.md`), con la 0.47.0, y la puso al día con la 0.48.0 y la 0.49.0. La sección de Run City le sumó la historia de la 0.50 a la 0.63 (§ 13).
 > Aquí está el juego entero en un solo documento: qué es, cómo se juega, cómo está hecho, cómo se publica, las reglas y lo que falta.
 > **Todo junto, con el código:** `node herramientas/biblia.mjs` arma un MD y un HTML únicos en `build/biblia/`. Cada publicación los deja como artefacto de su corrida en GitHub Actions («biblia-run-city»); la página del juego lleva solo el juego.
 > Si algo de aquí choca con un pedido del autor, manda el pedido (la lista «Lo vigente» de `CLAUDE.md`).
@@ -20,7 +20,7 @@ Es **el nuevo Run Scooter**: la misma alma de repartidor y su carrera sin fin, a
 | **Plataformas** | Web (GitHub Pages) y APK de Android 7 en adelante (WebView 119+), con Android 16 (API 36) probado |
 | **Motor** | Motor City 6 (`motorcity/motor-v6`, copiado en `motor/`) sobre three.js |
 | **Guardado** | `runcity.v1` en el teléfono, sin cuenta y sin recoger datos |
-| **Versión** | 0.62.0, del 22‑dic‑2026 (`VERSION.json`) |
+| **Versión** | 0.63.0, del 22‑dic‑2026 (`VERSION.json`) |
 | **Segunda versión** | **Run City Directo**: el mismo juego con otra app, otra firma y otro guardado (§ 10) |
 
 **Los enlaces** (siempre la última versión):
@@ -339,7 +339,8 @@ No se aflojan para que pasen: si una falla, se arregla el juego.
 | 0.58 | Lista para la tienda: el `.aab` firmado, la ficha y las capturas |
 | 0.60 | El tráfico sin tirones: la red del tráfico vivo por partes |
 | **0.59 y 0.61** | Las calles de verdad: las avenidas con su separador, que se pisa, las ciclorrutas junto al bordillo y el relieve cortado otra vez bajo las calles |
-| **0.62** | La isla de Orbe (A6): una costa con cabos, bahías y acantilados, crestas en la cordillera, tres ríos con su puente y un validador que comprueba que a pie se llega a toda la isla |
+| **0.62** | El valle sin tirones: la obra de los sectores (el decorado, los bordes y el relieve) por partes, y el proyecto estabilizado (fase 3) |
+| **0.63** | La isla de Orbe (A6): una costa con cabos, bahías y acantilados, crestas en la cordillera, tres ríos con su puente y un validador que comprueba que a pie se llega a toda la isla |
 
 El detalle, versión por versión, está en `VERSION.json` y en `docs/BITACORA.md`, que es el diario de cada sesión.
 
