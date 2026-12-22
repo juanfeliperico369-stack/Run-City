@@ -2,7 +2,7 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
-## 22-dic-2026 · 0.63.0 «La isla de Orbe» (A6, fase 1)
+## 22-dic-2026 · 0.64.0 «La isla de Orbe» (A6, fase 1)
 - **La costa** (`mundo/orbe/expansion-v2/isla.mjs`): una silueta redibujada de 42 puntos, con la caleta del sur, Punta Sal, la bahía de las Fincas, el cabo del Faro, la bahía de Brisamar, los Farallones, la Ensenada del Norte, el Cabo de la Bruma y la caleta del oeste. Un fractal de punto medio (de 900 m a 50 m, con semilla) le pone cabos y entrantes. No se mueve donde están los hitos, los caminos, las playas ni la costa de la ciudad de hoy. Si la costa se cruzara consigo misma, el generador se detiene.
 - **El relieve** (`generar.mjs`): el dominio deformado (nada de colinas redondas) y crestas en la cordillera. La orilla vieja de la capital ya no es un escalón: se funde con el campo en 450 m.
 - **Tres ríos:** el de los Lagos (710 m), la Quebrada de la Bruma (525 m) y el de las Fincas (2,3 km). Tienen cauce con meandros y bajan siempre. Llevan un puente de 58 m donde los cruza el Corredor Costero Oriental.
@@ -26,6 +26,16 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
   - Para Google Play va el `.aab` de `bundleRelease`.
 - Está en `SECURITY.md` § 3 y en la fila de la auditoría de `docs/PLAN-VIVO.md`, que queda hecha; falta publicar.
 - Es solo documentación: sin versión nueva, para no rearmar el APK por esto.
+
+## 22-dic-2026 · 0.63.0 «Listo desde la portada» · los sombreadores de lo oculto, antes de jugar (fase 3)
+
+- **Lo que se midió:** al tocar «Jugar» se armaban 40 programas de sombreado, pero casi todos venían de la máquina de pruebas. Sin GPU, el acabado se pasa a dibujar directo y cada material cambia de programa (sRGB en vez de lineal); eso ya tenía su precompilación desde el 14‑dic. Con el acabado completo, como en un celular que da la talla, eran 5 al empezar, más uno por cada cosa oculta la primera vez que aparecía (la gente, la calle viva, la lluvia, la noche, la utilería).
+- **Hecho:**
+  - `Acabado.precalentar(escena, camara)` (`juego/src/acabado.js`) prende un instante lo oculto y pide sus programas con el mismo lienzo con que se dibujan, en paralelo donde el navegador tiene `KHR_parallel_shader_compile`. Después lo vuelve a ocultar en el mismo paso, sin dibujar nada;
+  - `principal.js` lo llama a los 0,6 s de la portada;
+  - `RUN_CITY.estado().precalentados` dice cuántos materiales pidió (46 en El Poblado).
+- **Después** (con el acabado completo): al tocar «Jugar» quedan 3 programas nuevos en vez de 5, y otros 11 de lo que aparece después ya están listos.
+- **Probado:** eslint; `navegador`, `interfaz-nueva` y `accesibilidad`; las pruebas sin navegador.
 
 ## 22-dic-2026 · 0.62.0 «El valle sin tirones» · la obra de los sectores por partes y el proyecto estabilizado (fase 3)
 

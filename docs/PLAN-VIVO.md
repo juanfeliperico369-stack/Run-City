@@ -2,7 +2,7 @@
 
 > **Lo pidió el autor el 20‑dic‑2026:** un plan cambiante por fases, que no sea estricto, para no dejar fallas atrás y para sumar las ideas nuevas; y cada pedido, resumido, con lo que se hará y su estado. Cómo se lleva: la skill `plan-vivo-y-relevo` (`.claude/skills/` y `.agents/skills/`).
 > **Estados:** ✅ Completado · 🔄 En proceso · ⏳ Pendiente · ❌ No completado · ⏹ Ya no aplica. Nada se borra: se marca.
-> **Al día:** 22‑dic‑2026, con Run City 0.62.0 «El valle sin tirones» (la Fase 3 sigue; el proyecto estabilizado el 21‑dic) sobre la 0.61.0 «Repaso del valle» (la Fase 1 repasada y la auditoría de la Fase 4 hecha).
+> **Al día:** 22‑dic‑2026, con Run City 0.63.0 «Listo desde la portada» y la 0.62.0 «El valle sin tirones» (la Fase 3 sigue; el proyecto estabilizado el 21‑dic) sobre la 0.61.0 «Repaso del valle» (la Fase 1 repasada y la auditoría de la Fase 4 hecha).
 
 ## Los tres propósitos (se revisan en cada fase)
 1. Cada versión queda **profesional y completa**, nunca de demo.
@@ -50,7 +50,7 @@ Lo pidió el autor: las dos sesiones trabajan al mismo tiempo, cada una en una f
 | **Lo que falta del mundo:** iglesias, bibliotecas, parques y canchas; comercio, recreación y centros comerciales; edificios y casas; mejorar el diseño de todo (14‑dic, 5) | 🔄 0.61 (21‑dic, medido): ya está en los datos desde el 9‑dic (`mundo/tuberia/valle/destinos.py`): 1 314 templos con campanario, 516 de cultura (bibliotecas, museos, teatros), 5 072 colegios, 1 299 universitarios, 923 de salud, 378 centros comerciales, 1 108 deportivos, 1 105 comunitarios, 14 622 edificios con locales de primer piso y 938 tiendas de barrio; 1 045 canchas, 224 parques, 364 juegos infantiles y 14 294 zonas verdes. Falta mejorar el diseño de cada uno con las fotos (va con la verificación) |
 | **La verificación del craqueo** por zonas, con miles de fotos (calles, lugares, alturas, anchos, edificios y casas), y después reconstruir (14‑dic, 6) | ⏳ |
 | A5 · los lugares fieles, con una ficha de fotos por lugar | ⏳ |
-| A6 · Orbe rediseñada, con forma de isla | ✅ 0.63: costa con cabos, bahías y acantilados (`isla.mjs`), crestas en la cordillera, tres ríos con puente, la orilla vieja fundida y un validador de alcance a pie (99,99 %) |
+| A6 · Orbe rediseñada, con forma de isla | ✅ 0.64: costa con cabos, bahías y acantilados (`isla.mjs`), crestas en la cordillera, tres ríos con puente, la orilla vieja fundida y un validador de alcance a pie (99,99 %) |
 | A9 · el arte procedural del mundo | ⏳ |
 | Repaso de la fase: lo que quedó atrás en el valle | 🔄 0.61: el separador verde se pisa como se dibuja; el escaneo del valle rehecho con el relieve de la 0.59 (0 costuras, 0 escalones en los nodos, 0 vías enterradas y 0 bordes con caída sin baranda; 36 calles de más del 40 % que hay que cotejar con fotos, como la Calle 59A, al 70 %) |
 
@@ -76,7 +76,7 @@ Lo pidió el autor: las dos sesiones trabajan al mismo tiempo, cada una en una f
 |---|---|
 | La red del tráfico vivo por partes (`vivo._red`: rearmaba todos los carriles al cambiar de sector, con cuadros de 80 a 135 ms); se mide con `node herramientas/medir-tirones-valle.mjs poblado 150` | ✅ 0.60: la rejilla de los carriles y las muestras de cada uno se guardan de una vez a la siguiente, y solo se rehacen los recortes de los nodos de los sectores que llegan o se van. En El Poblado, la red bajó de 325 a unos 50 ms en los 150 cuadros, y `_cerrarEncontrados` de 228 a 17 ms. La herramienta comprueba al final que da lo mismo que rehacerla entera, carril por carril (lo dio en El Poblado y en el Centro, con los buses) |
 | La obra de los sectores por partes (`mundo._avanzarObra`: el decorado de una vez, el arranque y el cierre de los bordes y el relieve entero eran pedazos de hasta 94 ms a CPU 4×) | ✅ 0.62: `_decoradoPorPartes` se detiene cada ~6 ms entre calles, cruces, parques, canchas y zonas verdes (si la obra se suelta a medias, se termina, como los bordes); los bordes, entre lo que preparan y al cerrar; el relieve, fila por fila. El peor cuadro de la obra en El Poblado bajó de 89–95 a 56–70 ms (la misma máquina, dos corridas de cada una). `medir-tirones-valle.mjs` dice ahora el peor cuadro de cada parte |
-| Los 40 sombreadores que se arman al tocar «Jugar» (un tirón de una sola vez, al empezar). El perfil de la 0.60 dice que el JavaScript no llega al 25 % del cuadro: lo demás es el dibujo | ⏳ |
+| Los sombreadores que se arman al tocar «Jugar» y al aparecer cada cosa nueva | ✅ 0.63: se midió que los 40 de antes venían de la máquina de pruebas (sin GPU, el acabado se pasa a dibujar directo y cada material cambia de programa; eso ya tiene su precompilación desde el 14‑dic). Con el acabado completo eran 5. Ahora `acabado.precalentar` pide mientras se ve la portada los de lo que está oculto (la gente, la calle viva, la lluvia, la noche, la utilería): al tocar «Jugar» quedan 3, y otros 11 de lo que aparece después ya están listos. `RUN_CITY.estado().precalentados` dice cuántos materiales pidió |
 | A8 · 30 fps en un celular de gama media de verdad; los puentes y las escalas (D‑15 y D‑16) cuando conteste el autor; el canto oscuro de los puentes | ⏳ |
 
 ## Fase 4 · Pulir y publicar
