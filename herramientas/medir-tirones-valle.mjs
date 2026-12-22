@@ -60,6 +60,7 @@ try {
   const js = C.map(c => c.js);
   res = { fecha: new Date().toISOString(), punto, cuadros: C.length, js_ms: { p50: pct(js, 0.5), p95: pct(js, 0.95), max: r(Math.max(...js)) },
     totales_ms: Object.fromEntries(['js', ...nombres].map(k => [k, r(C.reduce((s, c) => s + (c[k] || 0), 0))])),
+    peores_ms: Object.fromEntries(['js', ...nombres].map(k => [k, r(Math.max(0, ...C.map(c => c[k] || 0)))])),
     largos: C.map((c, i) => ({ i, ...c, programasNuevos: i ? c.programas - C[i - 1].programas : 0 })).filter(c => c.js > LARGO)
       .map(c => ({ cuadro: c.i, js: r(c.js), ...Object.fromEntries(nombres.filter(k => c[k] > 3).map(k => [k, r(c[k])])), ...(c.programasNuevos ? { programasNuevos: c.programasNuevos } : {}) })),
     errores };
@@ -72,6 +73,7 @@ try {
   });
   console.log(punto, '·', C.length, 'cuadros · JS por cuadro p50', res.js_ms.p50, 'ms, p95', res.js_ms.p95, 'ms, el peor', res.js_ms.max, 'ms');
   console.log('  totales (ms):', Object.entries(res.totales_ms).map(([k, v]) => k + ' ' + v).join(' · '));
+  console.log('  el peor cuadro de cada parte (ms):', Object.entries(res.peores_ms).map(([k, v]) => k + ' ' + v).join(' · '));
   for (const c of res.largos) console.log('  cuadro', c.cuadro, JSON.stringify(c));
   if (res.redIgual) console.log('  la red por partes', res.redIgual.igual ? 'da lo mismo que rehacerla entera' : '¡NO da lo mismo que rehacerla entera!', '(' + res.redIgual.carriles + ' carriles, ' + res.redIgual.cerrados + ' cerrados; rehacerla entera:', res.redIgual.entera_ms, 'ms)');
   if (errores.length) console.log('  errores de la página:', errores.slice(0, 3).join(' | '));
