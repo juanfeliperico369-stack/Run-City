@@ -104,6 +104,17 @@ try { r.render(this.escena, this.cam); } finally { info.autoReset = auto; }
 this._medir();
 if (this._aDirecto) this._prepararDirecto(escena, camara);
 }
+precalentar(escena, camara) {
+const r = this.r, ocultos = [];
+escena.traverse(o => { if (!o.visible) { ocultos.push(o); o.visible = true; } });
+const prev = r.getRenderTarget(); let n = 0;
+try {
+r.setRenderTarget(this.activo && this.rt ? this.rt : null);
+n = r.compile(escena, camara)?.size ?? 0;
+} catch { n = 0; }
+finally { r.setRenderTarget(prev); for (const o of ocultos) o.visible = false; }
+return n;
+}
 _prepararDirecto(escena, camara) {
 const r = this.r, t = performance.now();
 if (!this._listos) {
