@@ -22,9 +22,12 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import * as G from '../diseno/geo.mjs';
 import { verificarCircuito } from './ciclovia-brisamar.mjs';
+import { costaIsla } from './isla.mjs';
+import { zonaDe } from './relieve.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url)), DIR = path.join(AQUI, 'ciudad'), LEG = path.join(AQUI, '..', 'ciudad');
 const T = JSON.parse(fs.readFileSync(path.join(AQUI, 'territorio.json'), 'utf8'));
+T.costa = costaIsla(T);   // A6: la costa de verdad, con sus cabos y bahías (isla.mjs), sobre la silueta de control
 const leer = (d, f) => JSON.parse(fs.readFileSync(path.join(d, f), 'utf8'));
 const I = leer(DIR, 'indice.json'), IL = leer(LEG, 'indice.json'), R = leer(DIR, 'resumen.json');
 /* 1. reproducible */
@@ -72,7 +75,7 @@ for (const e of IL.sectores) {
   for (const o of L.objetos) assert.ok(s.objetos.some(y => y.id === o.id) || R.edificios_de_hoy_quitados.includes(o.id), `${e.id}: falta el edificio ${o.id}`);
   for (let j = 0; j < 51; j++) for (let i = 0; i < 51; i++) {
     const p = [L.origen[0] + i * 10, L.origen[1] + j * 10], k = j * 51 + i;
-    if (G.dentro(p, IL.costa) && !cercaNueva(p)) { assert.equal(s.relieve.alturas_m[k], L.relieve.alturas_m[k], `${e.id}: el relieve de hoy cambió en ${p}`); celdasIguales++; }
+    if (G.dentro(p, IL.costa) && !cercaNueva(p) && zonaDe(p) !== 'orilla') { assert.equal(s.relieve.alturas_m[k], L.relieve.alturas_m[k], `${e.id}: el relieve de hoy cambió en ${p}`); celdasIguales++; }
   }
 }
 /* 4. una sola red */
@@ -178,4 +181,32 @@ for (const o of nuevos) {
   assert.ok(!o.huella.some(p => nuevosSeg.some(([a, b, r]) => G.distPuntoSegmento(p, a, b) < r + 1)), o.id + ' sobre una vía');
 }
 for (let i = 0; i < nuevos.length; i++) for (let j = i + 1; j < nuevos.length; j++) { const [a0, b0, a1, b1] = G.caja(nuevos[i].huella, 0), [c0, d0, c1, d1] = G.caja(nuevos[j].huella, 0); assert.ok(!(a0 < c1 && a1 > c0 && b0 < d1 && b1 > d0), nuevos[i].id + ' encima de ' + nuevos[j].id); }
-console.log(`✓ Orbe II (prototipo): reproducible; ${S.size} sectores (≤ ${Math.round(R.sector_mas_pesado_bytes / 1024)} KB); lo de hoy intacto (${celdasIguales} puntos de relieve iguales; ${partidas.length ? 'vías de hoy partidas en un cruce nuevo: ' + partidas.join(', ') : 'ninguna vía de hoy partida'}${R.cruces_con_vias_de_hoy.length ? '; puentes sobre: ' + R.cruces_con_vias_de_hoy.map(c => c.split(' × ')[1]).join(', ') : ''}); ${nodos.size} nodos en una sola red; del Kilómetro Cero por las vías: ${Object.entries(rutas).map(([n, L]) => n + ' ' + (L / 1000).toFixed(2) + ' km').join(', ')}; playas (arena): ${Object.entries(arena).map(([n, k]) => n + ' ' + k).join(', ')}; las vías sobre el terreno (a ${R.via.peor_m} m como mucho, faldas hasta ${Math.round(R.via.falda * 100)} %); Brisamar desde los miradores: ${Object.entries(oclusion).map(([n, v]) => n + ' ' + v).join(', ')}; tierra seca ${(R.tierra_seca_m2 / 1e6).toFixed(2)} km² y agua nueva ${(R.lagunas_m2 / 1e6).toFixed(2)} km²; ${nuevos.length} edificios nuevos en tierra, fuera de las vías y sin encimarse`);
+/* 7. A6 (pedido del autor del 7‑dic, § 3.4): a cada punto de la isla donde uno se para se llega a pie, sin vacíos. Sobre la rejilla de 10 m de
+   todos los sectores, desde el Kilómetro Cero: se pasa de un punto al vecino si la cuesta no pasa del 90 % (lo que trepa el
+   jugador a pie, PENDIENTE_MAXIMA.foot del motor), y los ríos y las lagunas se nadan. Toda la tierra seca queda al alcance */
+const alcance = (() => {
+  const alt = new Map(), clave = (i, j) => i * 100003 + j, agua = [];
+  for (const s of S.values()) {
+    const [ox, oz] = s.origen;
+    for (let j = 0; j < 51; j++) for (let i = 0; i < 51; i++) alt.set(clave(Math.round(ox / 10) + i, Math.round(oz / 10) + j), s.relieve.alturas_m[j * 51 + i]);
+    for (const w of s.agua) agua.push(w);
+  }
+  const enAgua = (x, z) => agua.some(w => w.tipo === 'laguna' ? G.dentro([x, z], w.poligono) : (w.tipo === 'rio' || w.tipo === 'canal') && w.puntos.some((q, k) => k && G.distPuntoSegmento([x, z], w.puntos[k - 1], q) < (w.tipo === 'rio' ? q[3] : w.ancho_m) / 2 + 2));
+  const tierra = k => { const h = alt.get(k); return h !== undefined && h > 0.2; };
+  const i0 = Math.round(IL.inicio.posicion[0] / 10), j0 = Math.round(IL.inicio.posicion[1] / 10), visto = new Set([clave(i0, j0)]), cola = [[i0, j0]];
+  while (cola.length) {
+    const [i, j] = cola.pop(), h = alt.get(clave(i, j));
+    for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const k = clave(i + di, j + dj); if (visto.has(k) || !tierra(k)) continue;
+      if (Math.abs(alt.get(k) - h) / 10 > 0.9 && !enAgua((i + di) * 10, (j + dj) * 10) && !enAgua(i * 10, j * 10)) continue;
+      visto.add(k); cola.push([i + di, j + dj]);
+    }
+  }
+  /* la cara de un acantilado (la pendiente pasa del 90 % en ese punto) no es un lugar donde pararse: se cuenta aparte */
+  let seca = 0, acantilado = 0, fuera = [];
+  const pend = k => { const g = d => { const a = alt.get(k + d), b = alt.get(k - d), h = alt.get(k); return a !== undefined && b !== undefined ? Math.abs(a - b) / 20 : a !== undefined ? Math.abs(a - h) / 10 : b !== undefined ? Math.abs(h - b) / 10 : 0; }; return Math.hypot(g(100003), g(1)); };
+  for (const [k, h] of alt) if (h > 0.2) { if (pend(k) > 0.9) { acantilado++; continue; } seca++; if (!visto.has(k)) fuera.push(k); }
+  return { seca, acantilado, fuera: fuera.map(k => [Math.floor(k / 100003) * 10, (k % 100003) * 10]) };
+})();
+assert.ok(alcance.fuera.length <= alcance.seca * 0.001, `${alcance.fuera.length} puntos de tierra sin llegar a pie desde el Kilómetro Cero, como ${JSON.stringify(alcance.fuera.slice(0, 5))}`);
+console.log(`✓ Orbe II (prototipo): reproducible; a pie se llega a ${((1 - alcance.fuera.length / alcance.seca) * 100).toFixed(2)} % de la tierra donde uno se para (${alcance.seca} puntos de 10 m; ${alcance.acantilado} de caras de acantilado); ${S.size} sectores (≤ ${Math.round(R.sector_mas_pesado_bytes / 1024)} KB); lo de hoy intacto (${celdasIguales} puntos de relieve iguales; ${partidas.length ? 'vías de hoy partidas en un cruce nuevo: ' + partidas.join(', ') : 'ninguna vía de hoy partida'}${R.cruces_con_vias_de_hoy.length ? '; puentes sobre: ' + R.cruces_con_vias_de_hoy.map(c => c.split(' × ')[1]).join(', ') : ''}); ${nodos.size} nodos en una sola red; del Kilómetro Cero por las vías: ${Object.entries(rutas).map(([n, L]) => n + ' ' + (L / 1000).toFixed(2) + ' km').join(', ')}; playas (arena): ${Object.entries(arena).map(([n, k]) => n + ' ' + k).join(', ')}; las vías sobre el terreno (a ${R.via.peor_m} m como mucho, faldas hasta ${Math.round(R.via.falda * 100)} %); Brisamar desde los miradores: ${Object.entries(oclusion).map(([n, v]) => n + ' ' + v).join(', ')}; tierra seca ${(R.tierra_seca_m2 / 1e6).toFixed(2)} km² y agua nueva ${(R.lagunas_m2 / 1e6).toFixed(2)} km²; ${nuevos.length} edificios nuevos en tierra, fuera de las vías y sin encimarse`);

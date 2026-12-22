@@ -64,7 +64,7 @@
 
 ---
 
-## 3. Lo que hay hoy: Run City 0.61.0 «Repaso del valle» (21‑dic)
+## 3. Lo que hay hoy: Run City 0.62.0 «La isla de Orbe» (22‑dic)
 
 **Los links** (los de `main`):
 - **Web:** https://juanfeliperico369-stack.github.io/Run-City/
@@ -76,6 +76,7 @@
   - 0.50 «Calles con oficio»: la superficie de las calles;
   - 0.59 «Calles de verdad»: las calzadas de las avenidas ya no se montan y tienen su separador, las ciclorrutas van junto al bordillo y el relieve se cortó otra vez bajo las calles;
   - 0.61 «Repaso del valle»: el separador se pisa como se dibuja y el escaneo del valle está al día.
+  - 0.62 «La isla de Orbe» (A6): Orbe II es una isla entera, con costa de cabos y bahías, crestas, tres ríos con su puente y alcance a pie comprobado.
 - **Fase 2, el juego:** 0.51 «Al pedal», 0.52 «Ladera abajo», 0.53 «A la mano», 0.54 «Rueda a rueda», 0.55 «Hoy en el valle», 0.56 «Calle despejada» y 0.57 «Los ocho en el valle».
 - **Fase 3, el rendimiento:** 0.60 «Tráfico sin tirones», la red del tráfico vivo por partes.
 - **Fase 4, la tienda:** 0.58 «Lista para la tienda», con el `.aab` firmado, la ficha (`arte/tienda/ficha-es-419.json`, cuyas novedades deben ser las de la versión: lo vigila `pruebas/arte-tienda.mjs`) y las capturas.
