@@ -904,7 +904,9 @@ _bordes(s, g) { const it = this._bordesPorPartes(s, g); let r; do r = it.next();
 *_bordesPorPartes(s, g) {
 if (g.userData.bordes) return; g.userData.bordes = true;
 let tPaso = performance.now();
-const R = this._calzadasDe(s), G = rejillaPisable(R), mm = new Malla(), mmLosa = new Malla(), pinta = this._pinturaCiclo(s);
+const R = this._calzadasDe(s); if (performance.now() - tPaso > 6) { const sc = this._sectorConstruyendo; this._sectorConstruyendo = null; yield; tPaso = performance.now(); this._sectorConstruyendo = sc; }
+const G = rejillaPisable(R), mm = new Malla(), mmLosa = new Malla(); if (performance.now() - tPaso > 6) { const sc = this._sectorConstruyendo; this._sectorConstruyendo = null; yield; tPaso = performance.now(); this._sectorConstruyendo = sc; }
+const pinta = this._pinturaCiclo(s); if (performance.now() - tPaso > 6) { const sc = this._sectorConstruyendo; this._sectorConstruyendo = null; yield; tPaso = performance.now(); this._sectorConstruyendo = sc; }
 const alt = (x, zs) => { const id = this.idSector(x, zs); if (id && !this.datos.has(id)) return null; return this._alturaEn(id ? this.datos.get(id) : s, x, zs); };
 let barandas = 0, muros = 0, andenes = 0;
 for (const t of s.tramos) {
@@ -932,6 +934,7 @@ barandas += l;
 }
 }
 }
+if (performance.now() - tPaso > 6) { const sc = this._sectorConstruyendo; this._sectorConstruyendo = null; yield; tPaso = performance.now(); this._sectorConstruyendo = sc; }
 this.stats.barandas_m = (this.stats.barandas_m || 0) + barandas; this.stats.muros_m = (this.stats.muros_m || 0) + muros; this.stats.andenes_m = (this.stats.andenes_m || 0) + andenes;
 if (mm.v.length) { const m = new THREE.Mesh(mm.geometria(), this.mat.plano); m.name = 'bordes'; m.receiveShadow = true; g.add(m); }
 if (mmLosa.v.length) {
@@ -1251,7 +1254,9 @@ yield;
 if (this.sectores.get(id) !== g) return;
 this._sectorConstruyendo = id;
 try {
-const d = this._decorado(s);
+if (this._enObra) this._enObra.critico = true;
+const d = yield* this._decoradoPorPartes(s);
+if (this._enObra) this._enObra.critico = false;
 if (d) {
 g.add(d); g.userData.decoradoMalla = d;
 d.traverse(o => { if (o.isMesh && o.castShadow) { o.castShadow = g.userData.sombra !== false; (g.userData.proyectan || (g.userData.proyectan = [])).push(o); } });
@@ -1300,7 +1305,7 @@ const zonaDe = (x, zs) => this.zonaEn(x, zs);
 const r = s.relieve, paso = (s.tamano_m || this.idx?.tamano || 500) / Math.max(1, r.nx - 1), pos = new Float32Array(r.nx * r.nz * 3), col = new Float32Array(r.nx * r.nz * 3), idx = [];
 const arena = rgb('#f0d9a0'), fondo = rgb('#c8b68a'), roca = rgb('#8a8f96'), nieve = rgb('#f4f7fa'), monte = rgb('#4f6f42');
 const parquesS = this.denso ? (s.hitos || []).filter(h => h.tipo === 'parque' && h.poligono && !/luces/i.test(h.id)).map(h => h.poligono) : [];
-for (let j = 0; j < r.nz; j++) for (let i = 0; i < r.nx; i++) {
+for (let j = 0; j < r.nz; j++) { if (performance.now() - tPaso > 6) { this._sectorConstruyendo = null; yield; tPaso = performance.now(); this._sectorConstruyendo = id; } for (let i = 0; i < r.nx; i++) {
 const k = j * r.nx + i, x = s.origen[0] + i * paso, zs = s.origen[1] + j * paso, h = r.alturas_m[k];
 pos.set([x, h, Zs(zs)], k * 3);
 const zona = zonaDe(x, zs), b = this.barrioEn(x, zs);
@@ -1313,7 +1318,7 @@ if (zona.id === 'zona_14' && h > 55) c = mezclar(c, nieve, Math.min(1, (h - 55) 
 if (h < 1.6) c = mezclar(c, arena, Math.min(1, (1.6 - h) / 1.2));
 if (h < 0) c = mezclar(arena, fondo, Math.min(1, -h / 4));
 const v = 0.94 + ((i * 7 + j * 13) % 5) * 0.015; col.set([c[0] * v, c[1] * v, c[2] * v], k * 3);
-}
+} }
 for (let j = 0; j < r.nz - 1; j++) for (let i = 0; i < r.nx - 1; i++) { const a = j * r.nx + i, b = a + 1, c = a + r.nx, d = c + 1; idx.push(a, b, c, b, d, c); }
 const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.setIndex(idx); geo.computeVertexNormals(); geo.computeBoundingSphere();
 const m = new THREE.Mesh(geo, this.mat.terreno); m.name = 'relieve'; m.receiveShadow = true; g.add(m);
@@ -1513,7 +1518,7 @@ if (performance.now() - tPaso > 6) { this._sectorConstruyendo = null; yield; tPa
 if (conDecorado) {
 yield* this._bordesPorPartes(s, g);
 if (performance.now() - tPaso > 6) { this._sectorConstruyendo = null; yield; tPaso = performance.now(); this._sectorConstruyendo = id; }
-const d = this._decorado(s); if (d) { g.add(d); g.userData.decoradoMalla = d; } g.userData.decorado = true;
+const d = yield* this._decoradoPorPartes(s); if (d) { g.add(d); g.userData.decoradoMalla = d; } g.userData.decorado = true;
 }
 g.decorado = conDecorado;
 g.userData.fantasmas = g.children.filter(c => c.material === this.mat.fantasma || c.material === this.mat.planoFantasma);
@@ -2263,7 +2268,9 @@ const xm = cx + ux * (rt + largo / 2) + vx * sg * (wE / 2 - 0.05), zm = cz + uz 
 mm.en(xm, ym, Zs(zm), g, 0, -incl, 1, 1, 1, q => q.caja(0, 0, 0, Math.hypot(largo, alto), 0.06, 0.06, '#30393f'));
 }
 }
-_decorado(s) {
+_decorado(s) { const it = this._decoradoPorPartes(s); let r; do r = it.next(); while (!r.done); return r.value; }
+*_decoradoPorPartes(s) {
+let tPaso = performance.now();
 const r = azar(hash(s.id) ^ 2811), geoms = [], cache = new Map();
 const T = s.tamano_m || this.idx.tamano, nT = T > 300 ? 2 : 1, trozos = Array.from({ length: nT * nT }, () => []);
 const cuadrante = (x, zs) => Math.min(nT - 1, Math.max(0, Math.floor((x - s.origen[0]) / T * nT))) + nT * Math.min(nT - 1, Math.max(0, Math.floor((zs - s.origen[1]) / T * nT)));
@@ -2279,6 +2286,7 @@ const puestos = [];
 const poner = (nombre, x, zs, ry, zona, arg, k = 1, y) => { if (y === undefined && this.enPieza(x, zs)) return; const gg = modelo(nombre, zona, arg); if (!gg) return; puestos.push([x, zs]); const h = y ?? this.alturaCalle(x, zs); if (nombre === 'poste') this.faroles.set(Math.round(x) + ',' + Math.round(zs), [x, h, zs, ry, s.id]); const M = new THREE.Matrix4().makeRotationY(ry).scale(new THREE.Vector3(k, k, k)).setPosition(x, h, Zs(zs)); trozos[cuadrante(x, zs)].push(transformada(gg, M)); };
 const elegir = lista => { let tot = 0; for (const it of lista) tot += it[1]; let v = r() * tot; for (const it of lista) { v -= it[1]; if (v <= 0) return it[0]; } return lista[0][0]; };
 for (const t of s.tramos) {
+if (performance.now() - tPaso > 6) { const sc = this._sectorConstruyendo; this._sectorConstruyendo = null; yield; tPaso = performance.now(); this._sectorConstruyendo = sc; }
 if (t.red !== 'vial' || t.nivel === 1 || t.tipo === 'glorieta' || AEROPUERTO[t.tipo]) continue;
 const pts = t.puntos, L = pts.slice(1).reduce((a, p, i) => a + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0); if (L < 24) continue;
 const m0 = pts[Math.floor(pts.length / 2)], zona = this.zonaEn(m0[0], m0[1]), b = this.barrioEn(m0[0], m0[1]);
@@ -2297,6 +2305,7 @@ poner(nombre, x, zs, Math.atan2(dx, dz) + (lado > 0 ? Math.PI : 0) + (nombre ===
 }
 }
 for (const n of s.nodos) {
+if (performance.now() - tPaso > 6) { const sc = this._sectorConstruyendo; this._sectorConstruyendo = null; yield; tPaso = performance.now(); this._sectorConstruyendo = sc; }
 if (n.cruce !== 'semaforo') continue;
 const ts = this._tramosDeNodo(n.id).filter(t => t.red === 'vial'), zona = this.zonaEn(...n.posicion), ref = referenciaCruce(n, ts);
 for (const t of ts.slice(0, 4)) {
@@ -2308,6 +2317,7 @@ this.lucesSemaforo.set(Math.round(x) + ',' + Math.round(zs), [x, this.alturaCall
 }
 }
 for (const h of s.hitos) if (h.tipo === 'parque' && h.id !== 'playa' && h.id !== 'plaza_rotativa' && !/luces/i.test(h.id)) {
+if (performance.now() - tPaso > 6) { const sc = this._sectorConstruyendo; this._sectorConstruyendo = null; yield; tPaso = performance.now(); this._sectorConstruyendo = sc; }
 const pol = h.poligono, xs = pol.map(p => p[0]), zs2 = pol.map(p => p[1]), zona = this.zonaEn(h.posicion[0], h.posicion[1]);
 for (let x = Math.min(...xs) + 6; x < Math.max(...xs) - 4; x += 13) for (let z = Math.min(...zs2) + 6; z < Math.max(...zs2) - 4; z += 13) {
 const px = x + (r() - 0.5) * 6, pz = z + (r() - 0.5) * 6; if (!dentro([px, pz], pol) || !libreDeVias(px, pz, 1) || this.agua(px, pz)) continue;
@@ -2317,6 +2327,7 @@ if (h.id === 'plaza_rotativa' || h.id === 'mercado_pulgas') poner('fuente', h.po
 }
 const CONCRETO = ['#a7a195', '#9d978b'], CORONA = '#bdb7aa', HUMEDAD = '#8b8579', PINTURA = ['#3f8f86', '#4c8f4f', '#4a74a8', '#c99a3c', '#b8553f'];
 for (const k of canchasDe(s)) {
+if (performance.now() - tPaso > 6) { const sc = this._sectorConstruyendo; this._sectorConstruyendo = null; yield; tPaso = performance.now(); this._sectorConstruyendo = sc; }
 const h = k.h, zona = this.zonaEn(k.c[0], k.c[1]);
 if (h.tipo === 'juegos') { poner('juegos', k.c[0], k.c[1], Math.atan2(k.u[0], -k.u[1]), zona); continue; }
 if (h.tipo === 'uva') { const mu = new Malla(); this._plazaUva(s, h, mu); trozos[cuadrante(k.c[0], k.c[1])].push(mu.geometria({ paleta: zona.escenario })); continue; }
@@ -2408,6 +2419,7 @@ if (h.clase === 'baloncesto' || h.clase === 'micro') { const [x, z] = en(sg * (m
 }
 const junto = (x, zs, m) => { for (const o of this._cerca(this.rejObs, x, zs, m + 1)) { if (x < o.caja[0] - m || x > o.caja[2] + m || zs < o.caja[1] - m || zs > o.caja[3] + m) continue; if (dentro([x, zs], o.huella)) return true; const p = o.huella; for (let i = 0; i < p.length; i++) if (distSeg([x, zs], p[i], p[(i + 1) % p.length]).d < m) return true; } return false; };
 for (const v of verdesDe(s)) {
+if (performance.now() - tPaso > 6) { const sc = this._sectorConstruyendo; this._sectorConstruyendo = null; yield; tPaso = performance.now(); this._sectorConstruyendo = sc; }
 const { V, pol, caja } = v, zona = this.zonaEn(v.h.posicion[0], v.h.posicion[1]), pesoT = V.lista.reduce((a, it) => a + it[2], 0);
 for (let x = caja[0] + V.paso / 2; x < caja[2]; x += V.paso) for (let z = caja[1] + V.paso / 2; z < caja[3]; z += V.paso) {
 const px = x + (r() - 0.5) * V.paso * 0.8, pz = z + (r() - 0.5) * V.paso * 0.8, k = r(); if (k > V.total) continue;
@@ -2419,6 +2431,7 @@ poner(it[0], px, pz, r() * 6.28, zona, arg, esc);
 }
 s.portones = [];
 for (const v of verdesDe(s)) if (v.h.clase === 'campus' || v.h.clase === 'cementerio' || DEPORTIVA.test(v.h.nombre || '')) {
+if (performance.now() - tPaso > 6) { const sc = this._sectorConstruyendo; this._sectorConstruyendo = null; yield; tPaso = performance.now(); this._sectorConstruyendo = sc; }
 const zona = this.zonaEn(v.h.posicion[0], v.h.posicion[1]), mc = this._cerramiento(s, v, libreDeVias, junto);
 if (mc) trozos[cuadrante(v.h.posicion[0], v.h.posicion[1])].push(mc.geometria({ paleta: zona.escenario }));
 }
@@ -2428,6 +2441,7 @@ const px = x + (r() - 0.5) * 8, pz = z + (r() - 0.5) * 8; if (!this.enIsla(px, p
 const zona = this.zonas.zonas[7]; poner(r() < 0.55 ? 'palmera' : 'sombrilla', px, pz, r() * 6.28, zona);
 }
 for (const h of s.hitos) if (h.tipo === 'playa' && h.poligono) {
+if (performance.now() - tPaso > 6) { const sc = this._sectorConstruyendo; this._sectorConstruyendo = null; yield; tPaso = performance.now(); this._sectorConstruyendo = sc; }
 const pol = h.poligono, x0 = Math.max(s.origen[0], Math.min(...pol.map(p => p[0]))), x1 = Math.min(s.origen[0] + (s.tamano_m || ANCHO_SECTOR), Math.max(...pol.map(p => p[0])));
 const z0 = Math.max(s.origen[1], Math.min(...pol.map(p => p[1]))), z1 = Math.min(s.origen[1] + (s.tamano_m || ANCHO_SECTOR), Math.max(...pol.map(p => p[1])));
 for (let x = x0 + 3; x < x1; x += 9) for (let z = z0 + 3; z < z1; z += 9) {
@@ -2442,6 +2456,7 @@ else if (k < 0.262 && alto > 0.6 && alto < 1.0) poner('salvavidas', px, pz, r() 
 }
 }
 for (let x = s.origen[0] + 7; x < s.origen[0] + (s.tamano_m || ANCHO_SECTOR); x += 17) for (let z = s.origen[1] + 7; z < s.origen[1] + (s.tamano_m || ANCHO_SECTOR); z += 17) {
+if (performance.now() - tPaso > 6) { const sc = this._sectorConstruyendo; this._sectorConstruyendo = null; yield; tPaso = performance.now(); this._sectorConstruyendo = sc; }
 const px = x + (r() - 0.5) * 12, pz = z + (r() - 0.5) * 12, b = this.barrioEn(px, pz);
 const rural = !b || b.rural, dens = !b ? 0.08 : b.id === 'loma_alta' ? 0.55 : b.id === 'bosque_lagos' ? 0.5 : b.rural ? 0.32 : 0.02;
 if (r() > dens || verdeEn(s, px, pz) || canchaEn(s, px, pz) || !this.enIsla(px, pz) || this.agua(px, pz) || this.altura(px, pz) < 1.5 || !libreDeVias(px, pz, 2.5) || [...this._cerca(this.rejObs, px, pz, 8)].some(o => dentro([px, pz], o.huella) || Math.hypot(px - (o.caja[0] + o.caja[2]) / 2, pz - (o.caja[1] + o.caja[3]) / 2) < 9)) continue;
@@ -2452,6 +2467,7 @@ poner(nombre, px, pz, r() * 6.28, zona, undefined, nombre === 'pino' ? 1.4 + r()
 }
 this._ponerUtileria(s, puestos, libreDeCalzada);
 trozos[0].push(...geoms);
+if (performance.now() - tPaso > 6) { const sc = this._sectorConstruyendo; this._sectorConstruyendo = null; yield; tPaso = performance.now(); this._sectorConstruyendo = sc; }
 const mallas = [];
 trozos.forEach((gs, k) => {
 const geo = unir(gs); if (!geo) return;
