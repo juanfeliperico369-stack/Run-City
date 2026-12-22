@@ -2,7 +2,7 @@
 
 > **Lo pidió el autor el 20‑dic‑2026:** un plan cambiante por fases, que no sea estricto, para no dejar fallas atrás y para sumar las ideas nuevas; y cada pedido, resumido, con lo que se hará y su estado. Cómo se lleva: la skill `plan-vivo-y-relevo` (`.claude/skills/` y `.agents/skills/`).
 > **Estados:** ✅ Completado · 🔄 En proceso · ⏳ Pendiente · ❌ No completado · ⏹ Ya no aplica. Nada se borra: se marca.
-> **Al día:** 21‑dic‑2026, con Run City 0.61.0 «Repaso del valle» (la Fase 1 repasada y la Fase 4 empezada; la 0.60.0 «Tráfico sin tirones» empezó la Fase 3) y la CI de `main` en verde.
+> **Al día:** 22‑dic‑2026, con Run City 0.62.0 «El valle sin tirones» (la Fase 3 sigue; el proyecto estabilizado el 21‑dic) sobre la 0.61.0 «Repaso del valle» (la Fase 1 repasada y la auditoría de la Fase 4 hecha).
 
 ## Los tres propósitos (se revisan en cada fase)
 1. Cada versión queda **profesional y completa**, nunca de demo.
@@ -16,8 +16,8 @@ Lo pidió el autor: las dos sesiones trabajan al mismo tiempo, cada una en una f
 
 | Quién | Qué | Estado |
 |---|---|---|
-| **Sesión de Run City** (`ccr-795baf8c`; no edita `motor/`) | **La Fase 2 (el juego)** ✅; **la Fase 3 (el rendimiento) desde el 21‑dic**, por pedido del autor; y la Fase 4 al final | 🔄 |
-| **Sesión del motor** (`ccr-87b5e681`) | **La Fase 1 (el valle)** aquí en Run City, empezando por las calles (0.50 «Calles con oficio»). En `motorcity/motor-v6`: M1, M2 (versión, `CAMBIOS.md`, entrada estable y prueba de contrato con Run City), la Fase 3 del motor (M4) y M3. M5 y M6 cuando quepan | 🔄 |
+| **Sesión de Run City** (`ccr-795baf8c`; no edita `motor/`) | **La Fase 2 (el juego)** ✅; **la Fase 3 (el rendimiento) desde el 21‑dic**, por pedido del autor («inicia fase 3»), y la estabilización del 21‑dic («Continúa y estabiliza el proyecto») | 🔄 |
+| **Sesión del motor** (`ccr-87b5e681`) | **La Fase 1 (el valle)** aquí en Run City, empezando por las calles (0.50 «Calles con oficio»), y **desde el 21‑dic la Fase 4** (la auditoría completa, hecha; queda publicar). En `motorcity/motor-v6`: M1, M2 (versión, `CAMBIOS.md`, entrada estable y prueba de contrato con Run City), la Fase 3 del motor (M4) y M3. M5 y M6 cuando quepan | 🔄 |
 | **Sección de Turno Cero** | Sus cuatro vistas de cámara: archivos nuevos `motor-v6/src/camara/perfiles-*.js`, por PR en motorcity. La sección del motor los revisa contra la cámara única de Run City | ⏳ |
 
 **Entre las secciones:**
@@ -36,7 +36,8 @@ Lo pidió el autor: las dos sesiones trabajan al mismo tiempo, cada una en una f
 | Este plan vivo, `CLAUDE.md` más corto y el relevo con la forma de trabajar del 20‑dic | ✅ con el #197 |
 | La CI del juego, a salvo de Run Scooter: su 2.7.0 movió líneas sin cambiar datos y la comprobación del contenido fallaba; ahora compara los datos, avisa de las líneas, y el contenido viene de la 2.7.0 | ✅ con el #197 |
 | La skill `plan-vivo-y-relevo` con su instalación en cada IA | ✅ con el #197 |
-| Compartirla con los repositorios hermanos (motorcity, RunRunZero, BicicletasUno, MetroZero, unonexus, UnoCero, expreso y doczero) | ⏳ espera el permiso del autor |
+| Estabilizar otra vez (21‑dic, el autor: «Continúa y estabiliza el proyecto»): `main` al día con las dos sesiones, la copia del motor exacta, las skills de `.claude` y `.agents` iguales, la versión igual en `VERSION.json`, el APK y la ficha, las pruebas sin navegador y las del valle en verde, y el reparto de este plan al día | ✅ 0.62 |
+| Compartirla con los repositorios hermanos (motorcity, RunRunZero, BicicletasUno, MetroZero, unonexus, UnoCero, expreso y doczero) | 🔄 copiada el 20‑dic en la rama `ccr-795baf8c-qbuawp` de motorcity, RunRunZero, RobloxPower, UnoCero, doczero, expreso y unonexus, sin PR: llega a `main` cuando el autor lo apruebe |
 
 ## Fase 1 · El mundo del valle
 | Qué | Estado |
@@ -74,7 +75,8 @@ Lo pidió el autor: las dos sesiones trabajan al mismo tiempo, cada una en una f
 | Qué | Estado |
 |---|---|
 | La red del tráfico vivo por partes (`vivo._red`: rearmaba todos los carriles al cambiar de sector, con cuadros de 80 a 135 ms); se mide con `node herramientas/medir-tirones-valle.mjs poblado 150` | ✅ 0.60: la rejilla de los carriles y las muestras de cada uno se guardan de una vez a la siguiente, y solo se rehacen los recortes de los nodos de los sectores que llegan o se van. En El Poblado, la red bajó de 325 a unos 50 ms en los 150 cuadros, y `_cerrarEncontrados` de 228 a 17 ms. La herramienta comprueba al final que da lo mismo que rehacerla entera, carril por carril (lo dio en El Poblado y en el Centro, con los buses) |
-| Lo que queda del cuadro al andar, medido en la 0.60 (CPU 4×): la obra de los sectores (`mundo._avanzarObra`, de 15 a 46 ms en cuadros sueltos: las fachadas y el decorado van de a un pedazo grande) y los 40 sombreadores que se arman al tocar «Jugar» (un tirón de una vez). El perfil dice que el JavaScript no llega al 25 % del cuadro: el resto es el dibujo. La obra es de `mundo.js`; se coordina con la sesión del motor antes de tocarla | ⏳ |
+| La obra de los sectores por partes (`mundo._avanzarObra`: el decorado de una vez, el arranque y el cierre de los bordes y el relieve entero eran pedazos de hasta 94 ms a CPU 4×) | ✅ 0.62: `_decoradoPorPartes` se detiene cada ~6 ms entre calles, cruces, parques, canchas y zonas verdes (si la obra se suelta a medias, se termina, como los bordes); los bordes, entre lo que preparan y al cerrar; el relieve, fila por fila. El peor cuadro de la obra en El Poblado bajó de 89–95 a 56–70 ms (la misma máquina, dos corridas de cada una). `medir-tirones-valle.mjs` dice ahora el peor cuadro de cada parte |
+| Los 40 sombreadores que se arman al tocar «Jugar» (un tirón de una sola vez, al empezar). El perfil de la 0.60 dice que el JavaScript no llega al 25 % del cuadro: lo demás es el dibujo | ⏳ |
 | A8 · 30 fps en un celular de gama media de verdad; los puentes y las escalas (D‑15 y D‑16) cuando conteste el autor; el canto oscuro de los puentes | ⏳ |
 
 ## Fase 4 · Pulir y publicar
