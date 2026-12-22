@@ -1,3 +1,6 @@
-# Run City · la verificación del valle por zonas (22‑dic)
+# Run City 0.65.0 «Pisos de verdad» (22‑dic)
 
-Primera pasada, sin fotos: `python3 -B mundo/tuberia/valle/verificar_zonas.py` → `docs/VERIFICACION-VALLE.md`. 492 barrios con prioridad y 3 736 puntos para cotejar con enlaces. Las alturas del valle no son medidas (62,7 % estimadas, 36,6 % de relleno). Sin cambios en el juego ni en el motor. Quien tenga acceso a fotos puede cotejar por la tabla.
+- `python3 -B mundo/tuberia/valle/verificar_zonas.py` → `docs/VERIFICACION-VALLE.md`: 492 barrios con prioridad y sus puntos para cotejar, con enlaces.
+- `python3 -B mundo/tuberia/valle/alturas_catastro.py`: 16 058 edificios con los pisos del catastro de la Alcaldía de Medellín (El Poblado, Popular, Robledo, Villa Hermosa). Cambian 210 sectores de `mundo/valle/ciudad`.
+- **EnCicla 3D y El Metro 3D** toman el valle de un commit fijo de Run City: si quieren las alturas nuevas, que suban su commit.
+- Sin cambios en el motor.

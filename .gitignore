@@ -42,3 +42,4 @@ google-services.json
 .env
 .env.*
 !.env.example
+mundo/tuberia/valle/.cache/

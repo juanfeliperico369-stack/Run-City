@@ -91,7 +91,7 @@ for r in rutas:
 # la segunda regla necesita la mediana del barrio: el edificio que se sale de su barrio
 for b in barrios.values(): b['mediana'] = statistics.median(b['h']) if b['h'] else 0
 for b, uso, alt, pisos, fuente, a, cx, cz in piezas:
-    if uso == 'edificio' and fuente != 'medida' and alt > 30 and alt > 3 * b['mediana']:
+    if uso == 'edificio' and fuente not in ('medida', 'catastro') and alt > 30 and alt > 3 * b['mediana']:
         b['puntos'].append({'tipo': 'edificio', 'motivo': f'{alt:.0f} m donde la mediana es {b["mediana"]:.0f} m ({fuente})',
                             'sector': '', **enlaces(cx, cz)})
 
@@ -100,7 +100,7 @@ for nombre, b in barrios.items():
     n = b['edificios'] + b['casas'] + b['vias']
     if not n: continue
     tot = sum(b['alturas'].values()) or 1
-    no_medida = 1 - (b['alturas'].get('medida', 0) + b['alturas'].get('pisos', 0)) / tot
+    no_medida = 1 - (b['alturas'].get('medida', 0) + b['alturas'].get('pisos', 0) + b['alturas'].get('catastro', 0)) / tot
     prioridad = round(100 * len(b['puntos']) / n + 10 * no_medida, 2)
     filas.append({'barrio': nombre, 'prioridad': prioridad, 'edificios': b['edificios'], 'casas': b['casas'], 'vias': b['vias'],
                   'vias_km': round(b['vias_km'], 1), 'mediana_altura_m': round(b['mediana'], 1),
@@ -130,8 +130,8 @@ md = [f'# La verificación del valle por zonas (primera pasada, {date.today().is
       '## Lo que hay', '',
       f'- {resumen["sectores"]} sectores, {resumen["barrios"]} barrios, {resumen["edificios"]:,} edificios, {resumen["casas"]:,} casas '
       f'y {resumen["vias"]:,} vías a nivel ({resumen["vias_km"]:,} km).'.replace(',', ' '),
-      f'- **Las alturas:** medidas {pct("medida")}, por sus pisos {pct("pisos")}, estimadas {pct("estimada")} y de relleno '
-      f'{pct("relleno")}. Casi todo el valle tiene la altura calculada y no medida: eso es lo primero que se coteja con las fotos.',
+      f'- **Las alturas:** del catastro de Medellín {pct("catastro")} (`alturas_catastro.py`), medidas {pct("medida")}, por sus pisos {pct("pisos")}, estimadas {pct("estimada")} y de relleno '
+      f'{pct("relleno")}. Lo que no viene del catastro es calculado: eso es lo primero que se coteja con las fotos.',
       f'- **Para cotejar:** {resumen["para_cotejar"]:,} puntos que no cuadran con las reglas de arriba.'.replace(',', ' '), '',
       '## Los 25 barrios por donde empezar', '',
       '| # | Barrio | Prioridad | Edificios + casas | Vías (km) | Mediana de altura | Para cotejar | Primer punto |',
@@ -148,4 +148,4 @@ md += ['', '## Cómo se coteja', '',
        'docs/PLAN-VIVO.md, Fase 1); se vuelve a correr esta verificación y el barrio baja en la tabla.', '']
 (RAIZ / 'docs' / 'VERIFICACION-VALLE.md').write_text('\n'.join(md))
 print(f'✓ verificación: {resumen["barrios"]} barrios, {resumen["para_cotejar"]} puntos para cotejar; '
-      f'alturas medidas {pct("medida")}, estimadas {pct("estimada")}, de relleno {pct("relleno")}')
+      f'alturas del catastro {pct("catastro")}, medidas {pct("medida")}, estimadas {pct("estimada")}, de relleno {pct("relleno")}')
