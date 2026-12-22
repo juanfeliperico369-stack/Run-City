@@ -20,10 +20,16 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as G from '../diseno/geo.mjs';
 import { incorporarCircuito } from './ciclovia-brisamar.mjs';
+import { costaIsla } from './isla.mjs';
+import { zonaDe, secoSinRampa, distOrillaVieja } from './relieve.mjs';
+import { relieveBase, relieveSeco } from '../diseno/generar.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const SALIDA = path.resolve(process.argv[2] || path.join(AQUI, 'ciudad'));
 const T = JSON.parse(fs.readFileSync(path.join(AQUI, 'territorio.json'), 'utf8'));
+/* A6 (pedido del autor del 7‑dic, § 3.4): la isla dibujada como un todo. La costa de territorio.json es el control; la de verdad,
+   con sus cabos, bahías y caletas, la da isla.mjs */
+T.costa = costaIsla(T);
 const DIR_LEG = path.join(AQUI, '..', 'ciudad');
 const IND_LEG = JSON.parse(fs.readFileSync(path.join(DIR_LEG, 'indice.json'), 'utf8'));
 const S = 500, N = 51, PASO = 10, { dentro, distPoligono, distPuntoSegmento, dist, r2 } = G;
@@ -36,23 +42,30 @@ const celda = (x, z) => CELDAS.get(Math.floor(x / S) + ',' + Math.floor(z / S)) 
 
 /* ============ 1. El relieve ============ */
 /* la altura de cada región (m), del plano de Eón: la sierra objetivo es de 180 a 260 m; las playas y la marisma, bajas */
-const ALTO = { V: 6, P: 5, A: 9, M: 2.2, N: 20, J: 38, R: 28, C: 215, L: 135, F: 62, S: 160, B: 11, T: 3.5, H: 88, MAR: -8 };
+const ALTO = { V: 6, P: 5, A: 9, M: 3, N: 20, J: 38, R: 28, C: 215, L: 135, F: 62, S: 160, B: 11, T: 3.5, H: 88, MAR: -8 };
 const hashR = (i, j) => { let h = (i * 374761393 + j * 668265263) ^ 0x5bd1e995; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 function ruido(x, z, c) { const i = Math.floor(x / c), j = Math.floor(z / c), u = x / c - i, v = z / c - j, s = t => t * t * (3 - 2 * t); const a = hashR(i, j), b = hashR(i + 1, j), d = hashR(i, j + 1), e = hashR(i + 1, j + 1); return (a + (b - a) * s(u)) * (1 - s(v)) + (d + (e - d) * s(u)) * s(v) - 0.5; }
 /* la altura de la región, interpolada entre los centros de las celdas (así no hay escalones entre regiones) */
-function alturaRegion(x, z) {
+function alturaRegion0(x, z) {
   const fx = Math.max(0, Math.min(9.999, x / S - 0.5)), fz = Math.max(0, Math.min(7.999, z / S - 0.5)), i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j;
   const h = (c, f) => ALTO[(CELDAS.get(c + ',' + f) || { zona: 'MAR' }).zona] ?? 0;
   return (h(i, j) * (1 - u) + h(i + 1, j) * u) * (1 - v) + (h(i, j + 1) * (1 - u) + h(i + 1, j + 1) * u) * v;
 }
+/* A6: la región se lee con el dominio torcido (hasta ±260 m, con un ruido de 620 m), para que las montañas y los llanos no
+   sigan la cuadrícula de las celdas: sin rombos ni círculos */
+function alturaRegion(x, z) { return alturaRegion0(x + ruido(x + 911, z, 620) * 520, z + ruido(x, z - 377, 620) * 520); }
 const suave = (a, b, t) => { const k = Math.max(0, Math.min(1, (t - a) / (b - a))); return k * k * (3 - 2 * k); };
+/* A6: el ruido en cresta (0 en la cañada, 1 en el filo), para las crestas y las cañadas de la montaña */
+const cresta = (x, z, c) => { const n = 1 - Math.abs(2 * ruido(x, z, c)); return n * n; };
 /* las tres lagunas de los Lagos Altos (≈ 0,14 km² de agua, bajo el tope de 0,8 km² de Eón) */
 const LAGUNAS = [[1000, 3350, 140, 105], [1255, 3480, 110, 85], [1120, 3610, 90, 70]].map(([x, z, a, b], k) => ({ id: 'laguna_alta_' + (k + 1), c: [x, z], a, b, poligono: Array.from({ length: 18 }, (_, i) => [r2(x + Math.cos(i / 18 * Math.PI * 2) * a), r2(z + Math.sin(i / 18 * Math.PI * 2) * b)]) }));
 for (const L of LAGUNAS) L.nivel = null;   // se calcula abajo, con alturaNueva ya definida
 function alturaNueva(x, z) {
   const p = [x, z];
   if (!dentro(p, T.costa)) return -1.5 - Math.min(distPoligono(p, T.costa), 300) * 0.03;
-  const hb = alturaRegion(x, z), d = distPoligono(p, T.costa), amp = 1.2 + Math.max(0, hb) * 0.07;
+  const hb0 = alturaRegion(x, z), d = distPoligono(p, T.costa), amp = 1.2 + Math.max(0, hb0) * 0.07;
+  /* A6: donde el terreno ya es alto, crestas y cañadas (de 380, 170 y 90 m); los llanos y la costa quedan suaves */
+  const monte = suave(35, 170, hb0), hb = hb0 + (monte ? hb0 * monte * (0.24 * (cresta(x, z, 380) - 0.42) + 0.1 * (cresta(x + 170, z - 90, 170) - 0.42) + 0.04 * (cresta(x - 60, z + 220, 90) - 0.42)) : 0);
   return 0.5 + (hb - 0.5) * suave(0, 220, d) + (ruido(x, z, 95) * 1.4 + ruido(x, z, 37) * 0.6) * amp * suave(0, 60, d);
 }
 /* el relieve de hoy en un punto (bilineal sobre su sector), o null fuera de los 24 sectores */
@@ -102,18 +115,68 @@ function conPlaya(p, h) {
 }
 /* la altura de Orbe II: dentro de la isla de hoy, la de hoy; en lo que era mar y ahora es tierra, sube suave desde la vieja
    orilla (una franja baja de 140 m, como una antigua llanura costera); en las celdas nuevas, la de su región */
+/* A6: la orilla vieja (los 70 m de la ciudad de hoy junto a sus antiguos acantilados del norte y del oriente, que ya quedan
+   tierra adentro) pierde su rampa al mar, como en el relieve v2 (relieve.mjs); el río, los canales y las lagunas de hoy siguen
+   recortando lo suyo. Así la ciudad no queda como un rectángulo con su playa vieja alrededor */
+function orillaVieja(p) { const base = relieveBase(p), seco = relieveSeco(p); return Math.min(secoSinRampa(p), base < seco - 1e-6 ? base : Infinity); }
 function alturaBase(x, z) {
   const p = [x, z], hl = alturaLegado(x, z);
-  if (hl !== null && dentro(p, IND_LEG.costa)) return hl;
+  if (hl !== null && dentro(p, IND_LEG.costa)) return zonaDe(p) === 'orilla' ? orillaVieja(p) : hl;
   const hn = alturaNueva(x, z);
-  if (hl !== null && dentro(p, T.costa)) return 0.4 + (hn - 0.4) * suave(0, 140, distPoligono(p, IND_LEG.costa));
-  if (hl !== null) return Math.min(hl, hn);
+  /* A6: la tierra nueva nace del relieve seco de hoy en la antigua orilla y se funde con el de Orbe II en 450 m (antes era una
+     franja baja de 140 m pegada a la ciudad); junto a la costa nueva, el seco también baja al mar */
+  if (dentro(p, T.costa)) {
+    const s = suave(0, 450, distOrillaVieja(p));
+    if (s < 1) { const seco = 0.5 + (secoSinRampa(p) - 0.5) * suave(0, 220, distPoligono(p, T.costa)); return conPlaya(p, seco * (1 - s) + hn * s); }
+  } else if (hl !== null) return Math.min(hl, hn);   // el mar junto a la ciudad de hoy
   /* las lagunas: el fondo baja hasta 4 m bajo su nivel y la orilla sube suave (35 % del radio) hasta el terreno */
   for (const L of LAGUNAS) { const k = Math.hypot((x - L.c[0]) / L.a, (z - L.c[1]) / L.b); if (k < 1) return L.nivel - 0.4 - (1 - k) * 4; if (k < 1.35) return L.nivel + 0.3 + (hn - L.nivel - 0.3) * suave(1, 1.35, k); }
   return conPlaya(p, hn);
 }
 
 for (const L of LAGUNAS) L.nivel = r2(alturaNueva(L.c[0], L.c[1]) - 0.8);
+
+/* ============ 1 ter. Los ríos (A6: «montañas, valles y ríos») ============ */
+/* Cada río se dibuja con su trazado (de la montaña al mar, por los valles de las regiones), se le pone un meandro suave y se
+   cava su cauce: el nivel del agua nunca sube y queda 0,9 m o más bajo el terreno; el cauce, 1,6 m bajo el agua, y las
+   orillas suben al 45 % hasta el terreno (un valle, no una zanja). El ancho crece hacia la boca. Donde una vía nueva lo cruza,
+   la vía pasa en un puente (abajo, 2 bis). */
+const RIOS = [
+  { id: 'rio_lagos', nombre: 'Río de los Lagos', ancho: [5, 12], de: 'laguna_alta_1', puntos: [[862, 3330], [760, 3300], [640, 3330], [520, 3285], [420, 3230], [330, 3185], [200, 3170]] },
+  { id: 'quebrada_bruma', nombre: 'Quebrada de la Bruma', ancho: [3, 8], puntos: [[2120, 3640], [2170, 3740], [2240, 3840], [2300, 3920], [2345, 4000], [2360, 4090]] },
+  { id: 'rio_fincas', nombre: 'Río de las Fincas', ancho: [5, 18], puntos: [[3330, 3010], [3480, 2820], [3660, 2580], [3800, 2380], [3950, 2200], [4150, 2110], [4400, 2150], [4650, 2250], [4850, 2330], [5040, 2380], [5180, 2395]] }
+].map(R => {
+  /* el trazado cada 10 m, con un meandro de hasta 22 m que se apaga en las puntas */
+  const base = densificar(R.puntos, 10), L = G.longitud(base), pts = [];
+  let acc = 0;
+  for (let i = 0; i < base.length; i++) {
+    if (i) acc += dist(base[i - 1], base[i]);
+    const a = base[Math.max(0, i - 1)], b = base[Math.min(base.length - 1, i + 1)], n = G.perp(G.norm(G.sub(b, a))), k = suave(0, 120, acc) * suave(0, 120, L - acc);
+    pts.push(G.add(base[i], G.mul(n, ruido(acc, R.id.length * 97, 140) * 44 * k)));
+  }
+  const S0 = [0]; for (let i = 1; i < pts.length; i++) S0.push(S0[i - 1] + dist(pts[i - 1], pts[i]));
+  const lago = LAGUNAS.find(Lg => Lg.id === R.de);
+  let nivel = lago ? lago.nivel : Infinity;
+  const q = pts.map((p, i) => {
+    const t = alturaBase(p[0], p[1]);
+    nivel = Math.max(0.05, Math.min(nivel - (i ? 0.002 * (S0[i] - S0[i - 1]) : 0), t - 0.9));
+    return [r2(p[0]), r2(p[1]), r2(nivel), r2(R.ancho[0] + (R.ancho[1] - R.ancho[0]) * S0[i] / S0.at(-1))];
+  });
+  return { ...R, q, caja: G.caja(q, 60) };
+});
+const rioRej = new G.Rejilla(60);
+for (const R of RIOS) for (let i = 1; i < R.q.length; i++) rioRej.agregar({ R, a: R.q[i - 1], b: R.q[i] }, G.caja([R.q[i - 1], R.q[i]], R.q[i][3] / 2 + 160));
+/* el terreno que quiere el río en p (o null): el cauce bajo el agua y las orillas al 45 %, que a más de 30 m del agua se
+   empinan (un cañón en la montaña) hasta encontrar el terreno antes de 160 m: sin bordes cuadrados */
+function cauceRio(p) {
+  let m = null;
+  for (const sg of rioRej.buscar(G.caja([p], 0))) {
+    const pr = G.proyectar(p, sg.a, sg.b), d = dist(p, pr.punto), t = pr.t, nv = sg.a[2] + (sg.b[2] - sg.a[2]) * t, w = sg.a[3] + (sg.b[3] - sg.a[3]) * t;
+    const e = Math.max(0, d - w / 2), h = d < w / 2 ? nv - 1.6 + 1.2 * (2 * d / w) ** 2 : nv + 0.4 + e * 0.45 + Math.max(0, e - 30) ** 2 * 0.02;
+    if (!m || h < m) m = h;
+  }
+  return m;
+}
 
 /* ============ 2. Las vías: el piloto de Brisamar y los corredores ============ */
 const nodos = new Map(), tramos = [], objetos = [], hitos = [], quitados = [];
@@ -306,6 +369,35 @@ for (let vuelta = 0; vuelta < 200; vuelta++) {
   } else nuevaPartida(B.t, B.i);
 }
 
+/* ============ 2 ter. Los puentes sobre los ríos (A6) ============ */
+/* donde una vía nueva cruza un río, se parte en dos nodos a lado y lado del cauce (con su misma rasante) y el tramo del medio
+   va en el nivel 1, como un puente: el río sigue por debajo con su cauce, y el piso de la vía no lo tapa */
+const puentesRio = [];
+for (const R of RIOS) for (let vuelta = 0; vuelta < 60; vuelta++) {
+  let hallado = null;
+  busca: for (const t of tramos) { if (t.nivel) continue; for (let i = 1; i < t.puntos.length; i++) for (let k = 1; k < R.q.length; k++) { const c = G.corte(t.puntos[i - 1], t.puntos[i], R.q[k - 1], R.q[k]); if (c) { hallado = { t, i, punto: c.punto, w: R.q[k][3] }; break busca; } } }
+  if (!hallado) break;
+  const { i, punto, w } = hallado, sA = largoHasta(hallado.t, i, punto), medio = w / 2 + hallado.t.ancho_m / 2 + 11.5 + 8, nid = puentesRio.length + 1;
+  /* parte el tramo t a x m de su inicio con un nodo nuevo (a la altura de su rasante) y devuelve sus dos mitades */
+  const cortar = (t, x, lado) => {
+    const q = G.enPolilinea(t.puntos, x), k = tramos.indexOf(t), [p1, p2] = partir(t, q.i, [r2(q.punto[0]), r2(q.punto[1])]);
+    const n = nuevoNodo('o2_puente_rio_' + nid + '_' + lado, p1.at(-1), hNodo(t.desde) + t.pendiente * x, 'ninguno');
+    const t1 = { ...t, hasta: n.id, puntos: p1 }, t2 = { ...t, id: 'o2v' + (++nT), desde: n.id, puntos: p2 };
+    tramos.splice(k, 1, t1, t2); return [t1, t2];
+  };
+  const vecino = (t, sale) => tramos.find(u => u !== t && !u.nivel && u.nombre === t.nombre && (sale ? u.desde === t.hasta : u.hasta === t.desde));
+  /* el puente va de sA − medio a sA + medio; si pasa del tramo, sigue en el vecino (la vía es una cadena de tramos de 50 m) */
+  const L0 = G.longitud(hallado.t.puntos), puente = [];
+  let t = hallado.t;
+  if (sA - medio > 0.5) t = cortar(t, sA - medio, 'a')[1];
+  else { const u = vecino(t, false), x = G.longitud(u?.puntos || [[0, 0]]) + (sA - medio); if (u && x > 0.5) puente.push(cortar(u, x, 'a')[1]); else if (u) puente.push(u); }
+  const resto = sA + medio - Math.max(0, sA - medio);   // lo que le falta al puente desde el inicio de t
+  if (resto < G.longitud(t.puntos) - 0.5) puente.push(cortar(t, resto, 'b')[0]);
+  else { puente.push(t); const u = vecino(t, true), x = sA + medio - L0; if (u && x < G.longitud(u.puntos) - 0.5) puente.push(cortar(u, x, 'b')[0]); else if (u) puente.push(u); }
+  for (const u of puente) { u.nivel = 1; u.puente = 'rio'; }
+  puentesRio.push({ rio: R.nombre, via: hallado.t.nombre, punto: [r2(punto[0]), r2(punto[1])], largo_m: Math.round(puente.reduce((a, u) => a + G.longitud(u.puntos), 0)) });
+}
+
 /* ============ 3. Los edificios: Brisamar, los hitos y lo que estorba a los corredores ============ */
 const alturaNodo = id => (nodos.get(id) || nodoLegado(id)).altura_m;
 const segmentos = []; for (const t of tramos) { let acc = 0; const h0 = alturaNodo(t.desde); for (let i = 1; i < t.puntos.length; i++) { const l = dist(t.puntos[i - 1], t.puntos[i]); segmentos.push({ a: t.puntos[i - 1], b: t.puntos[i], r: t.ancho_m / 2, ha: h0 + t.pendiente * acc, hb: h0 + t.pendiente * (acc + l), nivel: t.nivel }); acc += l; } }
@@ -331,6 +423,8 @@ function pisoVia(p) {
 /* la altura final del terreno: la de base con el piso de las vías y el fondo de las lagunas */
 function alturaFinal(x, z, h = alturaBase(x, z)) {
   const v = pisoVia([x, z]); if (v && dentro([x, z], T.costa)) h = h * (1 - v.w) + v.h * v.w;
+  /* A6: el río cava su cauce y su valle, salvo en el piso plano de una vía (en sus puentes el río pasa por debajo) */
+  if (!v || v.w < 0.999) { const c = cauceRio([x, z]); if (c !== null && c < h) h = c; }
   for (const L of LAGUNAS) if (dentro([x, z], L.poligono)) h = Math.min(h, L.nivel - 1.2);
   return h;
 }
@@ -401,7 +495,7 @@ for (const c of T.sectores) {
   /* el relieve: el de hoy donde ya había isla; el nuevo donde crece; el piso igualado bajo las vías nuevas */
   const alt = [];
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-    const x = c.origen[0] + i * PASO, z = c.origen[1] + j * PASO, h = alturaFinal(x, z, leg && dentro([x, z], IND_LEG.costa) ? leg.relieve.alturas_m[j * N + i] : alturaBase(x, z));
+    const x = c.origen[0] + i * PASO, z = c.origen[1] + j * PASO, h = alturaFinal(x, z, leg && dentro([x, z], IND_LEG.costa) && zonaDe([x, z]) !== 'orilla' ? leg.relieve.alturas_m[j * N + i] : alturaBase(x, z));
     alt.push(r2(h)); if (i < N - 1 && j < N - 1 && h > 0.2 && dentro([x + 5, z + 5], T.costa) && !LAGUNAS.some(L => dentro([x + 5, z + 5], L.poligono))) resumen.tierra_seca_m2 += PASO * PASO;
   }
   s.relieve = { nx: N, nz: N, alturas_m: alt, fuente: leg ? leg.relieve.fuente + '; Orbe II: tierra nueva al norte y al oriente y el piso igualado bajo los corredores (expansion-v2/generar.mjs)' : 'Relieve diseñado de Orbe II por región (expansion-v2/generar.mjs, sobre territorio.json), con el piso igualado bajo las vías; no es geografía medida' };
@@ -411,6 +505,16 @@ for (const c of T.sectores) {
   for (const o of objetos) if (sectorDe(o.huella[0]) === c.id) s.objetos.push(o);
   for (const h of hitos) if (sectorDe(h.posicion) === c.id) s.hitos.push(h);
   for (const L of LAGUNAS) if (sectorDe(L.c) === c.id) s.agua.push({ id: L.id, tipo: 'laguna', nivel_m: r2(L.nivel), poligono: L.poligono });
+  /* A6: los ríos, en pedazos: cada sector lleva los tramos del río cuyo punto medio cae en él (sin dibujarlos dos veces) */
+  for (const R of RIOS) {
+    const [x0, z0] = c.origen, aqui = (a, b) => { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; return m[0] >= x0 && m[0] < x0 + S && m[1] >= z0 && m[1] < z0 + S; };
+    let pieza = null, k = 0;
+    for (let i = 1; i < R.q.length; i++) {
+      if (aqui(R.q[i - 1], R.q[i])) { if (!pieza) pieza = [R.q[i - 1]]; pieza.push(R.q[i]); }
+      else if (pieza) { s.agua.push({ id: R.id + (k++ ? '_' + k : ''), nombre: R.nombre, tipo: 'rio', puntos: pieza }); pieza = null; }
+    }
+    if (pieza) s.agua.push({ id: R.id + (k++ ? '_' + k : ''), nombre: R.nombre, tipo: 'rio', puntos: pieza });
+  }
   /* si un corredor nuevo pasa por un edificio de hoy, ese edificio sale (y se anota) */
   if (leg) s.objetos = s.objetos.filter(o => { if (o.id.startsWith('o2') || o.hito || !estorba(o.huella)) return true; resumen.edificios_de_hoy_quitados.push(o.id); return false; });
   sectores.push(s);
@@ -433,5 +537,5 @@ fs.rmSync(SALIDA, { recursive: true, force: true }); fs.mkdirSync(SALIDA, { recu
 if (BASE) fs.writeFileSync(path.join(SALIDA, BASE.m.imagen), BASE.img);
 let mayor = 0; for (const s of sectores) { const txt = JSON.stringify(s) + '\n'; mayor = Math.max(mayor, Buffer.byteLength(txt)); fs.writeFileSync(path.join(SALIDA, s.id + '.json'), txt); }
 fs.writeFileSync(path.join(SALIDA, 'indice.json'), JSON.stringify(indice, null, 1) + '\n');
-fs.writeFileSync(path.join(SALIDA, 'resumen.json'), JSON.stringify({ ...resumen, sector_mas_pesado_bytes: mayor, cruces: cruces.length, cruces_con_vias_de_hoy: cruces.filter(c => c.de_hoy).map(c => c.vias.join(' × ')), playas: PLAYAS.map(P => ({ id: P.id, largo_m: Math.round(G.longitud(P.linea)), ancho_m: P.ancho })), corredores: corredores.map(c => ({ id: c.id, largo_m: Math.round(G.longitud(c.pts)), terraplen_max_m: r2(Math.max(...c.pts.map((p, i) => c.h[i] - 0.15 - alturaBase(p[0], p[1])))), corte_max_m: r2(Math.max(...c.pts.map((p, i) => alturaBase(p[0], p[1]) - c.h[i] + 0.15))), altura_max_m: Math.round(Math.max(...c.h)), pendiente_max: Number(Math.max(...c.h.slice(1).map((h, i) => Math.abs(h - c.h[i]) / dist(c.pts[i], c.pts[i + 1]))).toFixed(3)) })) }, null, 1) + '\n');
+fs.writeFileSync(path.join(SALIDA, 'resumen.json'), JSON.stringify({ ...resumen, sector_mas_pesado_bytes: mayor, cruces: cruces.length, cruces_con_vias_de_hoy: cruces.filter(c => c.de_hoy).map(c => c.vias.join(' × ')), playas: PLAYAS.map(P => ({ id: P.id, largo_m: Math.round(G.longitud(P.linea)), ancho_m: P.ancho })), rios: RIOS.map(R => ({ id: R.id, nombre: R.nombre, largo_m: Math.round(G.longitud(R.q)), agua_m2: Math.round(G.longitud(R.q) * (R.ancho[0] + R.ancho[1]) / 2) })), puentes_rio: puentesRio, corredores: corredores.map(c => ({ id: c.id, largo_m: Math.round(G.longitud(c.pts)), terraplen_max_m: r2(Math.max(...c.pts.map((p, i) => c.h[i] - 0.15 - alturaBase(p[0], p[1])))), corte_max_m: r2(Math.max(...c.pts.map((p, i) => alturaBase(p[0], p[1]) - c.h[i] + 0.15))), altura_max_m: Math.round(Math.max(...c.h)), pendiente_max: Number(Math.max(...c.h.slice(1).map((h, i) => Math.abs(h - c.h[i]) / dist(c.pts[i], c.pts[i + 1]))).toFixed(3)) })) }, null, 1) + '\n');
 console.log('✓ Orbe II armado en ' + path.relative(process.cwd(), SALIDA) + ': ' + sectores.length + ' sectores (' + resumen.celdas_mar + ' celdas de mar sin armar), ' + tramos.length + ' tramos y ' + objetos.length + ' edificios nuevos, tierra seca ' + (resumen.tierra_seca_m2 / 1e6).toFixed(2) + ' km², sector más pesado ' + Math.round(mayor / 1024) + ' KB');

@@ -64,18 +64,19 @@
 
 ---
 
-## 3. Lo que hay hoy: Run City 0.63.0 «Listo desde la portada» (22‑dic)
+## 3. Lo que hay hoy: Run City 0.64.0 «La isla de Orbe» (22‑dic)
 
 **Los links** (los de `main`):
 - **Web:** https://juanfeliperico369-stack.github.io/Run-City/
 - **APK:** https://github.com/juanfeliperico369-stack/Run-City/releases/latest/download/RunCity.apk
 - **Run City Directo (la segunda versión):** web https://juanfeliperico369-stack.github.io/Run-City/directo/ · APK https://github.com/juanfeliperico369-stack/Run-City/releases/latest/download/RunCityDirecto.apk
 
-**Lo nuevo de la 0.50 a la 0.63** (20 y 21‑dic; el detalle en `docs/BITACORA.md` y el estado en `docs/PLAN-VIVO.md`). Desde el 20‑dic trabajan dos sesiones a la vez, cada una en su fase (§ «El reparto» del plan vivo):
+**Lo nuevo de la 0.50 a la 0.64** (20 y 21‑dic; el detalle en `docs/BITACORA.md` y el estado en `docs/PLAN-VIVO.md`). Desde el 20‑dic trabajan dos sesiones a la vez, cada una en su fase (§ «El reparto» del plan vivo):
 - **Fase 1, el valle:**
   - 0.50 «Calles con oficio»: la superficie de las calles;
   - 0.59 «Calles de verdad»: las calzadas de las avenidas ya no se montan y tienen su separador, las ciclorrutas van junto al bordillo y el relieve se cortó otra vez bajo las calles;
   - 0.61 «Repaso del valle»: el separador se pisa como se dibuja y el escaneo del valle está al día.
+  - 0.64 «La isla de Orbe» (A6): Orbe II es una isla entera, con costa de cabos y bahías, crestas, tres ríos con su puente y alcance a pie comprobado.
 - **Fase 2, el juego:** 0.51 «Al pedal», 0.52 «Ladera abajo», 0.53 «A la mano», 0.54 «Rueda a rueda», 0.55 «Hoy en el valle», 0.56 «Calle despejada» y 0.57 «Los ocho en el valle».
 - **Fase 3, el rendimiento:** 0.60 «Tráfico sin tirones», la red del tráfico vivo por partes; 0.62 «El valle sin tirones», la obra de los sectores (el decorado, los bordes y el relieve) por partes, y el proyecto estabilizado; 0.63 «Listo desde la portada», los sombreadores de lo oculto se arman mientras se ve la portada.
 - **Fase 4, la tienda:** 0.58 «Lista para la tienda», con el `.aab` firmado, la ficha (`arte/tienda/ficha-es-419.json`, cuyas novedades deben ser las de la versión: lo vigila `pruebas/arte-tienda.mjs`) y las capturas.

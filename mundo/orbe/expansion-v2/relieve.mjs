@@ -35,7 +35,7 @@ const enV2 = new Map(COSTA_V2.map((p, i) => [clave(p), i]));
 const sigue = (a, b) => { const i = enV2.get(clave(a)), j = enV2.get(clave(b)); return i !== undefined && j !== undefined && (j === (i + 1) % COSTA_V2.length || i === (j + 1) % COSTA_V2.length); };
 export const ORILLA_VIEJA = [];
 for (let i = 0; i < COSTA_L.length; i++) { const a = COSTA_L[i], b = COSTA_L[(i + 1) % COSTA_L.length]; if (!sigue(a, b)) ORILLA_VIEJA.push([a, b]); }
-const distOrillaVieja = p => { let m = Infinity; for (const [a, b] of ORILLA_VIEJA) m = Math.min(m, G.distPuntoSegmento(p, a, b)); return m; };
+export const distOrillaVieja = p => { let m = Infinity; for (const [a, b] of ORILLA_VIEJA) m = Math.min(m, G.distPuntoSegmento(p, a, b)); return m; };
 const distLadosConservados = p => { let m = Infinity; for (let i = 0; i < COSTA_L.length; i++) { const a = COSTA_L[i], b = COSTA_L[(i + 1) % COSTA_L.length]; if (sigue(a, b)) m = Math.min(m, G.distPuntoSegmento(p, a, b)); } return m; };
 const distCostaL = p => (G.dentro(p, COSTA_L) ? 1 : -1) * G.distPoligono(p, COSTA_L);
 const distCostaV2 = p => (G.dentro(p, COSTA_V2) ? 1 : -1) * G.distPoligono(p, COSTA_V2);

@@ -2,6 +2,19 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 22-dic-2026 · 0.64.0 «La isla de Orbe» (A6, fase 1)
+- **La costa** (`mundo/orbe/expansion-v2/isla.mjs`): una silueta redibujada de 42 puntos, con la caleta del sur, Punta Sal, la bahía de las Fincas, el cabo del Faro, la bahía de Brisamar, los Farallones, la Ensenada del Norte, el Cabo de la Bruma y la caleta del oeste. Un fractal de punto medio (de 900 m a 50 m, con semilla) le pone cabos y entrantes. No se mueve donde están los hitos, los caminos, las playas ni la costa de la ciudad de hoy. Si la costa se cruzara consigo misma, el generador se detiene.
+- **El relieve** (`generar.mjs`): el dominio deformado (nada de colinas redondas) y crestas en la cordillera. La orilla vieja de la capital ya no es un escalón: se funde con el campo en 450 m.
+- **Tres ríos:** el de los Lagos (710 m), la Quebrada de la Bruma (525 m) y el de las Fincas (2,3 km). Tienen cauce con meandros y bajan siempre. Llevan un puente de 58 m donde los cruza el Corredor Costero Oriental.
+- **El validador** (`validar-mundo.mjs`, § 7): a pie (90 %, la pendiente del motor) se llega desde el Kilómetro Cero al 99,99 % de la tierra donde uno se para. Los ríos y las lagunas se nadan. Quedan 12 puntos sueltos en un hueco de la ciudad de hoy, que no se toca.
+- **El mapa base** de Orbe II, repintado: la isla entera.
+- **Las pruebas:**
+  - `validar-mundo`, `validar` y `validar-relieve` pasan;
+  - `juego/pruebas/todo.mjs --sin-navegador` y `pruebas/todo.mjs`, en verde;
+  - `orbe-ii.mjs` en el navegador: Brisamar, el muelle, la vuelta y la noche, sin errores;
+  - capturas a 412 × 860 del puente, la quebrada, los lagos y la costa norte.
+- **Falta:** que el autor la juegue y diga si quiere más acantilados o más playas.
+
 ## 21-dic-2026 · la auditoría del APK (fase 4, sin cambiar la versión)
 - Revisé los dos APK de la release `v0.61.0-9c7535b`.
   - Las sumas coinciden. No traen llaves ni `.map`, y solo piden `INTERNET`.
