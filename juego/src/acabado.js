@@ -143,6 +143,22 @@ export class Acabado {
     this._medir();
     if (this._aDirecto) this._prepararDirecto(escena, camara);
   }
+  /* (22‑dic, Fase 3) lo que la portada no muestra (la gente, la calle viva, la lluvia, las estrellas, la utilería…) armaba su programa
+     de sombreado el primer cuadro en que aparecía, ya jugando: un tirón por cada cosa nueva. Mientras se ve la portada, se piden todos
+     de una vez, con el mismo lienzo con que se dibujan (el del acabado o la pantalla): se prende un instante lo oculto, se piden
+     (en paralelo si el navegador tiene KHR_parallel_shader_compile) y se vuelve a ocultar en el mismo paso, sin dibujar nada.
+     Devuelve cuántos materiales pidió */
+  precalentar(escena, camara) {
+    const r = this.r, ocultos = [];
+    escena.traverse(o => { if (!o.visible) { ocultos.push(o); o.visible = true; } });
+    const prev = r.getRenderTarget(); let n = 0;
+    try {
+      r.setRenderTarget(this.activo && this.rt ? this.rt : null);
+      n = r.compile(escena, camara)?.size ?? 0;
+    } catch { n = 0; }
+    finally { r.setRenderTarget(prev); for (const o of ocultos) o.visible = false; }
+    return n;
+  }
   /* (14‑dic, A8) dibujar directo cambia el programa de sombreado de cada material (la pantalla va en sRGB y el lienzo del acabado en
      lineal), y armarlos todos en el cuadro del cambio era el tirón más largo de la sesión (unos 600 ms a CPU 4×, 22 programas). Ahora
      se piden antes (render.compile con la pantalla de destino) y se sigue con el acabado mientras el navegador los arma aparte
