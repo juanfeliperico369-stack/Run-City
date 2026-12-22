@@ -14,6 +14,16 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 - Está en `SECURITY.md` § 3 y en la fila de la auditoría de `docs/PLAN-VIVO.md`, que queda hecha; falta publicar.
 - Es solo documentación: sin versión nueva, para no rearmar el APK por esto.
 
+## 22-dic-2026 · 0.63.0 «Listo desde la portada» · los sombreadores de lo oculto, antes de jugar (fase 3)
+
+- **Lo que se midió:** al tocar «Jugar» se armaban 40 programas de sombreado, pero casi todos venían de la máquina de pruebas. Sin GPU, el acabado se pasa a dibujar directo y cada material cambia de programa (sRGB en vez de lineal); eso ya tenía su precompilación desde el 14‑dic. Con el acabado completo, como en un celular que da la talla, eran 5 al empezar, más uno por cada cosa oculta la primera vez que aparecía (la gente, la calle viva, la lluvia, la noche, la utilería).
+- **Hecho:**
+  - `Acabado.precalentar(escena, camara)` (`juego/src/acabado.js`) prende un instante lo oculto y pide sus programas con el mismo lienzo con que se dibujan, en paralelo donde el navegador tiene `KHR_parallel_shader_compile`. Después lo vuelve a ocultar en el mismo paso, sin dibujar nada;
+  - `principal.js` lo llama a los 0,6 s de la portada;
+  - `RUN_CITY.estado().precalentados` dice cuántos materiales pidió (46 en El Poblado).
+- **Después** (con el acabado completo): al tocar «Jugar» quedan 3 programas nuevos en vez de 5, y otros 11 de lo que aparece después ya están listos.
+- **Probado:** eslint; `navegador`, `interfaz-nueva` y `accesibilidad`; las pruebas sin navegador.
+
 ## 22-dic-2026 · 0.62.0 «El valle sin tirones» · la obra de los sectores por partes y el proyecto estabilizado (fase 3)
 
 - **Lo pidió el autor (21‑dic):** «Continúa y estabiliza el proyecto».
