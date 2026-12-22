@@ -1,5 +1,7 @@
 # Instrucciones para agentes (Claude, Codex, Gemini, Antigravity, Cursor…) · Run City
 
+> **Protocolo del autor (vale para toda IA y manda sobre lo viejo): `PROTOCOLO-AUTOR.md`.** Las skills del ecosistema están en `.claude/skills/` y `.agents/skills/`; cómo instalarlas en cada IA: `docs/SKILLS-ECOSISTEMA.md`.
+
 > **Lo vigente (7‑dic‑2026), en este orden:**
 > 1. **El relevo: `docs/RELEVO-8DIC.md`**, para el Claude central del martes 8‑dic. Su § 0 trae lo último: Run City 0.30.0 «Desde el cerro» (la fidelidad del valle por la tubería, la pasada medida de rendimiento y la ronda del 6‑dic unida). Su § 2 trae el trabajo de cada IA, con sus prompts. Manda sobre los relevos anteriores.
 > 2. **La ronda del 6‑dic en la noche: `docs/RONDA-6DIC-NOCHE.md`.** La matriz de los modos de los juegos originales contra las ediciones 3D, la vibra de cada juego y los links que se le entregan al autor (§ 9).
