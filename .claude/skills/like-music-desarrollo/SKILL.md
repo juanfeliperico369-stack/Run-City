@@ -18,7 +18,8 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 | `web/js/reproductor.js` | Cola y controles; `<audio>` en web, servicio nativo en Android |
 | `web/js/puentes.js` | Servicios, YouTube, Spotify PKCE, ListenBrainz, eventos nativos |
 | `web/js/relatos.js` | Pantallas: Corte, calendario, día y mezcla |
-| `web/js/cara.js` | «Cara a cara»: `golpes()` y `alinear()` (puras), reproducción doble, votos en `ajustes.duelos`. Va aparte del reproductor y no suma escuchas |
+| `web/js/sonido.js` | Ecualizador y volumen parejo en la web; `gananciaAnotada()` y `volumenMedio()` puras. En Android los hacen `ServicioMusica` y `Volumen.java` con la misma regla |
+| `web/js/letra.js` | Letras propias: `leerLrc()`, `escribirLrc()`, `lineaEn()` puras; se guardan por versión en `varios/letras` |
 | `web/js/vistas.js` · `arte.js` · `app.js` | HTML · gráfica · rutas y acciones (`data-a`) |
 | `android/…/EscuchaExterna.java` | Mide lo que suena en otras apps |
 | `android/…/ServicioMusica.java` | Música en segundo plano |
@@ -51,3 +52,8 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 - Regla: lo que se ve tiene causa (el archivo o tus escuchas) y dice de dónde viene. Referencias: `docs/INVESTIGACION-ARTISTICA.md`.
 - `ejemplo.js`: pieza original y nombres inventados; sus ids empiezan por `ej:`. Nunca poner música ni artistas reales.
 - Página de muestra: `node tools/construir.mjs && node tools/enlace.mjs`.
+
+## Cara a cara, museo y recuerdos (1.4)
+- `versus.js`: `alinear(p, q)` da `t2 = t1 · r + d`; si el parecido es bajo devuelve `seguro: false` y se cambia en el mismo segundo. Solo suena una versión a la vez. No suma escuchas.
+- A ciegas no puede haber pistas: ni nombre, ni duración, ni el lado que ya sonaba.
+- `ajustes.notas`, `ajustes.duelos` y `ajustes.actos` viajan en la copia: si se agrega otro campo así, sumarlo en `abrirCopia`.
