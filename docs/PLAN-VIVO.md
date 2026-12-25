@@ -34,7 +34,7 @@ Lo pidió el autor: las dos sesiones trabajan al mismo tiempo, cada una en una f
 | Ediciones web, móvil, descarga y completa; Página Oficial; escritorio | ✅ 0.66 · 🔄 el escritorio sin probar en CI |
 | 12 idiomas | 🔄 faltan las 112 páginas, los vecinos y los datos de los lugares |
 | La banda sonora original | ✅ 0.66 |
-| La misión M‑15 de Guatapé | 🔄 0.66, falta jugarla entera en el navegador |
+| La misión M‑15 de Guatapé | ✅ 0.66 · jugada entera en el navegador el 25‑dic (0.67) |
 | La ciudad moderna y fiel (fachadas, vidrios y techos) | ✅ 0.67: 10 fachadas y 3 cubiertas por tipología, sin llamadas de dibujo de más · falta medirla en un celular de verdad |
 | La bajada en moto por Las Palmas como primera impresión y compartir el clip | ⏳ propuesta, por confirmar con el autor |
 | La historia para leer, el plan de lanzamiento y el de comunidad | ✅ 0.67: `docs/HISTORIA-RUN-CITY.md` y `docs/PLAN-DE-LANZAMIENTO.md` (la comunidad, en su § 6) |

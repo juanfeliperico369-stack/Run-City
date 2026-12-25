@@ -11,8 +11,9 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 - **Orbe II:** al salir del puente del Río de las Fincas la vía daba un salto de 1,6 m, porque el piso de la orilla alta quedaba por encima del tablero. Arreglado en `generar.mjs`; solo cambió el sector H‑N1.
 - **La falla intermitente de `navegador.mjs`:** la bici a veces quedaba a 6 m de Don Gustavo, y ahí el botón ofrece hablar con él, no correr. La prueba ahora lee el botón y sigue rodando hasta que ofrece la ciclorruta. El juego estaba bien.
 - **Los documentos:** `docs/HISTORIA-RUN-CITY.md` (el relato y, en el anexo, todos los textos del juego), `docs/PLAN-DE-LANZAMIENTO.md` (con la comunidad), y al día con el modelo nuevo el mercado, la F7, la biblia y `SECURITY.md`. Preguntas nuevas: N‑3 y N‑4.
-@@PROBADO@@
-- **Falta:** medir en un celular de verdad; jugar la M‑15 entera en el navegador; el escritorio en CI; las 112 páginas y los vecinos en los otros idiomas.
+- **La M‑15 de Guatapé se jugó entera** en el navegador: del pueblo al agua, la lancha, las 8 páginas y la entrega, con teclas y botones (`juego/pruebas/mision-guatape-navegador.mjs`; tarda varios minutos y se corre a pedido, no en la CI).
+- Probado, todo en verde: `juego/pruebas/todo.mjs --sin-navegador`, `pruebas/todo.mjs`, `navegador`, `orbe-ii`, `centro-rendimiento` (40 llamadas en el p95, tope 45), `cine-navegador`, `contraste-y-formas` y el validador de Orbe II. Capturas de antes y después en El Poblado, Las Palmas, el Centro y la ladera: `docs/revisiones/2026-12-25-ciudad-moderna-antes-y-despues.jpg`. Después de esas pruebas solo se subió la luz de las ventanas de las casas de noche, visto en capturas.
+- **Falta:** medir en un celular de verdad y oír ahí la música; el escritorio en CI; «Abrir todo» en la web y el juego en horizontal; las 112 páginas y los vecinos en los otros idiomas.
 
 ## 25-dic-2026 · 0.66.0 «La primera edición» (temporadas, juego gratis, 12 idiomas, música y Guatapé)
 - **El modelo nuevo** (pedido del autor del 25‑dic): gratis, 100 niveles en 10 temporadas y todo se gana jugando. La tienda vende cosas sueltas o la versión desbloqueada (US$ 3). Los anuncios (uno por nivel), las donaciones y los pagos están programados y **apagados**: faltan las cuentas del autor (`contenido/run-city/negocio.json`).

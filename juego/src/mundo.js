@@ -107,7 +107,7 @@ const GLSL_FACHADA_LUZ = `	totalEmissiveRadiance += vLiso.y * uNoche * vec3( 0.8
 #if NUM_DIR_LIGHTS > 0
 	  luz += directionalLights[0].color * 0.22 * pow(max(dot(fR, directionalLights[0].direction), 0.0), 90.0);
 #endif
-	  luz += mix(step(0.58, fH1), 0.42, fLej) * uVentana * (0.4 + 0.8 * fract(fH2 * 9.0)) * (0.4 + fA.r) * mix(vec3(1.0, 0.72, 0.38), vec3(0.78, 0.88, 1.0), step(0.86, fH2) * (1.0 - fLej));
+	  luz += mix(step(mix(0.44, 0.58, fEsp), fH1), mix(0.56, 0.42, fEsp), fLej) * uVentana * mix(0.75 + 0.55 * fract(fH2 * 9.0), 0.4 + 0.8 * fract(fH2 * 9.0), fEsp) * (0.4 + fA.r) * mix(vec3(1.0, 0.72, 0.38), vec3(0.78, 0.88, 1.0), step(0.86, fH2) * (1.0 - fLej));
 	  totalEmissiveRadiance += luz * fA.a;
 	}`;
 /* el agua que se mueve (pedido del autor del 30‑nov: «no hay físicas del agua»): la normal ondula con tres trenes de olas en
