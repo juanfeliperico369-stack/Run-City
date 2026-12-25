@@ -1,6 +1,8 @@
 import { THREE } from './motor.js';
 import { CIUDAD } from '../../comun/modelos/ciudad.js';
-const PERFIL_MASCOTA = Object.freeze({
+import { COMPANEROS } from '../../comun/modelos/vestuario-temporadas.js';
+import { Malla } from '../../comun/modelos/malla.js';
+const PERFIL_MASCOTA = {
 m1: { color: '#c9935e', acento: '#c0191c', modo: 'tierra' },
 m2: { color: '#2d313a', acento: '#ffd23a', modo: 'tierra' },
 m3: { color: '#2ca047', acento: '#ffc23a', modo: 'vuela' },
@@ -8,7 +10,8 @@ mascota_perrito: { color: '#c88d55', acento: '#e76f51', modo: 'tierra' },
 mascota_gatico: { color: '#d68646', acento: '#0e6378', modo: 'tierra' },
 mascota_paloma: { color: '#ece8df', acento: '#6f767d', modo: 'paloma' },
 mascota_mariposa: { color: '#ffd166', acento: '#f4a261', modo: 'mariposa' }
-});
+};
+export function sumarCompaneros(items) { for (const it of items) if (it.cat === 'mascota') PERFIL_MASCOTA[it.id] = { color: it.color, acento: it.acento, modo: it.modo === 'flota' ? 'vuela' : it.modo, modelo: it.modelo }; }
 export class Companero {
 constructor({ escena, mundo, id = 'm0' } = {}) {
 this.escena = escena;
@@ -35,7 +38,8 @@ this.malla = null;
 }
 if (nuevo === 'm0') { this.raiz.visible = false; return this.id; }
 const pf = PERFIL_MASCOTA[nuevo];
-const geo = CIUDAD.mascota(nuevo, pf.color, pf.acento).geometria();
+const propia = COMPANEROS[pf.modelo], m = propia ? new Malla() : null; if (propia) propia(m, pf.color, pf.acento);
+const geo = (m || CIUDAD.mascota(pf.modelo || nuevo, pf.color, pf.acento)).geometria();
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
 this.malla = new THREE.Mesh(geo, mat);
 this.malla.castShadow = false;

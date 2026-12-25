@@ -9,9 +9,11 @@
 <meta name="description" content="Run City: el nuevo Run Scooter en un mundo abierto 3D. Empieza en Orbe, la isla de EMSAY.">
 <title>Run City · Orbe</title>
 <link rel="stylesheet" href="./estilos.css">
+<link rel="stylesheet" href="./comic.css">
 <meta name="run-city-mundo" content="orbe-ii">
-<meta name="run-city-build" content="b4b4265">
-<meta name="run-city-version" content="0.65.0">
+<meta name="run-city-build" content="e66bfec">
+<meta name="run-city-version" content="0.66.0">
+<meta name="run-city-negocio" content="web">
 </head>
 <body>
 <canvas id="lienzo" aria-label="El mundo de Orbe"></canvas>
@@ -23,6 +25,7 @@
     <span class="moneda hojas" title="Hojas (Las Bicis): llegan en el valle" hidden><i aria-hidden="true">❦</i><b id="m-hojas">0</b></span>
     <span class="moneda creditos" title="Créditos (El Transporte Público): llegan en el valle" hidden><i aria-hidden="true">◈</i><b id="m-creditos">0</b></span>
   </div>
+  <div id="nivel-hud" title="Tu nivel"><b>1</b></div>
   <div id="lugar" aria-live="polite"><span id="barrio">Orbe</span><span id="rumbo">N</span><span id="vel-hud" hidden></span></div>
   <div id="arriba-der">
     <button id="b-perspectiva" class="b48 icono" aria-label="Cambiar la perspectiva de la cámara"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="13" height="10" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg></button>
@@ -62,12 +65,13 @@
     <div class="hoy"><b>HOY</b><span><strong id="p-hoy-t">Plaza de la Rotativa</strong><small id="p-hoy-d">Tu primera edición en Orbe</small></span></div>
     <div class="ficha-repartidor">
       <span class="nivel" id="p-nivel">1</span>
-      <span class="rango"><b id="p-rango">Novato</b> · <span id="p-vehiculo">a pie</span></span>
+      <span class="rango"><b id="p-rango">Practicante de EMSAY</b> · <span id="p-vehiculo">a pie</span></span>
       <span class="barra-f">Páginas perdidas<i id="p-b-perdidas"></i><em id="p-n-perdidas">0/12</em></span>
       <span class="barra-f">Pistas S. L.<i id="p-b-pistas"></i><em id="p-n-pistas">0/7</em></span>
       <span class="datos"><span>▤ <b id="p-paginas">0</b> páginas</span><span>★ <b id="p-estrellas">0</b> estrellas</span><span>⚑ récord <b id="p-record">0</b></span></span>
     </div>
     <button id="p-jugar" class="b56 primario">▶ Repartir</button>
+    <button id="p-temporadas" class="b48 temporada"><b id="p-temporada-n">Temporada 1</b><span id="p-temporada-t">La rotativa en blanco</span></button>
     <div class="fila">
       <button id="p-racha" class="b48 rojo"><span class="et-ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>Racha</span><small>Contra el cierre de edición</small></button>
       <button id="p-carrera" class="b48 verde"><span class="et-ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M5.5 17.5L10 9h4l4.5 8.5M10 9l-2-3m6 3h3"/></svg>Carrera</span><small>Por la ciclovía real</small></button>

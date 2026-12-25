@@ -1,3 +1,5 @@
+import { retrato } from './vineta.js';
+import { tr, IDIOMAS, idiomaActual } from './idioma.js';
 import { leer as leerEnVoz, callar as callarVoz, vozDisponible, lecturaActiva } from './voz.js';
 import { VEHICULOS as DINAMICA } from './dinamica.js';
 const $ = id => document.getElementById(id);
@@ -36,6 +38,7 @@ billetera(e) {
 const k = e.paginas + '|' + (e.estrellas || 0) + '|' + e.hojas + '|' + e.creditos; if (k === this._billetera) return; this._billetera = k;
 $('m-paginas').textContent = fmt(e.paginas); $('m-estrellas').textContent = fmt(e.estrellas || 0); $('m-hojas').textContent = fmt(e.hojas); $('m-creditos').textContent = fmt(e.creditos);
 }
+nivel(n, temporadas) { const p = Math.round(temporadas.nv.barra(temporadas.p).parte * 50) * 2, k = n + '|' + p; if (k === this._nivelK) return; this._nivelK = k; const el = $('nivel-hud'); el.firstElementChild.textContent = n; el.style.setProperty('--p', p + '%'); }
 lugar(barrio, rumboRad, fuera = 'Orbe') {
 const n = barrio ? barrio.nombre : fuera;
 if (n !== this._barrio) { this._barrio = n; $('barrio').textContent = n; }
@@ -105,7 +108,8 @@ if (this.paginas && this.paginas.length) return this._mostrarPagina();
 const l = this.dialogos.shift();
 if (!l) { el.hidden = true; this.dialogoActivo = false; this.paginas = null; document.body.classList.remove('hablando'); this._callar(); this._pagina = null; this._cortada = false; return; }
 this.dialogoActivo = true; el.hidden = false; document.body.classList.add('hablando'); $('dialogo-quien').textContent = l.personaje;
-this.paginas = this._paginar(l.texto); this.nPaginas = this.paginas.length;
+el.querySelector('.retrato')?.remove(); const cara = retrato(l.personaje, 46); el.classList.toggle('con-cara', !!cara); if (cara) el.insertAdjacentHTML('afterbegin', cara);
+this.paginas = this._paginar(tr(l.texto)); this.nPaginas = this.paginas.length;
 this._mostrarPagina();
 const av = $('aviso');
 if (this._avisoChoca()) { this.cola.unshift(av.textContent); av.hidden = true; this.avisoHasta = 0; }
@@ -155,7 +159,8 @@ abrirPanel(titulo, html, alCerrar = null, tipo = '') {
 const panel = $('panel');
 if (panel.hidden && !this._cerrando) this._origenFoco = document.activeElement;
 this._callar();
-$('panel-titulo').textContent = titulo; $('panel-cuerpo').innerHTML = html; panel.dataset.tipo = tipo; panel.hidden = false; this.alCerrarPanel = alCerrar;
+if (panel.hidden || this._titulo !== titulo) panel.firstElementChild.scrollTop = 0;
+this._titulo = titulo; $('panel-titulo').textContent = titulo; $('panel-cuerpo').innerHTML = html; panel.dataset.tipo = tipo; panel.hidden = false; this.alCerrarPanel = alCerrar;
 this._modal(); this._enfocar();
 return $('panel-cuerpo');
 }
@@ -216,7 +221,8 @@ const a = document.activeElement, i = lista.indexOf(a), dentro = $('panel').cont
 if (e.shiftKey ? !dentro || i <= 0 : !dentro || i === lista.length - 1) { e.preventDefault(); (e.shiftKey ? lista[lista.length - 1] : lista[0]).focus(); }
 }
 garaje(catalogo, estado, alElegir, vestuario = null, extras = null) {
-const CAT = { casco: 'casco', ropa: 'ropa', pintura: 'pintura', piel: 'piel', pelo: 'pelo', estela: 'estela', mascota: 'compañero' };
+const CAT = { casco: 'casco', ropa: 'ropa', pintura: 'pintura', piel: 'piel', pelo: 'pelo', estela: 'estela', mascota: 'compañero', espalda: 'espalda' };
+const PR = extras?.propiedad || null, falta = it => { const n = PR?.nivel(it.id); return (n ? 'Se gana en el nivel ' + n : '') + (it.causa ? (n ? ' · ' : '') + esc(it.causa) : ''); }, dolar = id => PR?.dolar(id) || '';
 const prest = vestuario && vestuario.items.length ? '<div class="prestigio"><h3>★ Vestuario de prestigio · tienes ' + fmt(vestuario.estrellas) + ' estrellas</h3><p class="d">Las estrellas se ganan con logros en Orbe (páginas perdidas, pistas, misiones, rachas y carreras) y solo se gastan aquí.</p><div class="lista">' + vestuario.items.map(it => {
 const tiene = vestuario.comprados.includes(it.id), puesto = vestuario.puestos.includes(it.id);
 const boton = puesto ? '<button class="b48" disabled>Puesto</button>' : tiene ? `<button class="b48" data-poner="${it.id}">Poner</button>` : `<button class="b48 primario" data-comprar="${it.id}"${vestuario.estrellas < it.precio ? ' disabled' : ''}>★ ${it.precio}</button>`;
@@ -243,27 +249,28 @@ const gratis = !it.precio || it.precio <= 0;
 const tiene = gratis || P.comprados.includes(it.id);
 const boton = puesto ? '<button class="b48" disabled>Puesto</button>' : tiene ? `<button class="b48" data-cos-cat="${cat.id}" data-cos-id="${it.id}">Usar</button>` : `<button class="b48 primario" data-cos-cat="${cat.id}" data-cos-id="${it.id}"${P.paginas < it.precio ? ' disabled' : ''}>▤ ${fmt(it.precio)}</button>`;
 const muestra = it.color || (it.colores && it.colores[0]) || '#ccc';
-return `<div class="ficha${puesto ? ' actual' : ''}"><span class="t"><i class="muestra" style="background:${esc(muestra)}"></i>${esc(it.nombre)}</span>${boton}<span class="d">${gratis ? 'Gratis' : tiene ? 'Tuyo' : fmt(it.precio) + ' páginas'}</span></div>`;
+return `<div class="ficha${puesto ? ' actual' : ''}"><span class="t"><i class="muestra" style="background:${esc(muestra)}"></i>${esc(it.nombre)}</span>${boton}<span class="d">${gratis ? 'Gratis' : tiene ? (it.causa ? esc(it.causa) : 'Tuyo') : falta(it) || fmt(it.precio) + ' páginas'}</span>${tiene ? '' : dolar(it.id)}</div>`;
 }).join('');
-return `<div class="prestigio"><h3>🧑‍🎨 Tu repartidor · ${fmt(P.paginas)} ▤</h3><p class="d">Personaliza piel, pelo, casco, ropa y pintura en vivo sobre tu personaje 3D.</p><div class="lista">${tabs}${items}</div></div>`;
+return `<div class="prestigio"><h3>🧑‍🎨 Tu repartidor · ${fmt(P.paginas)} ▤</h3><p class="d">Piel, pelo, casco, ropa, espalda y pintura: lo que eliges se ve al momento en tu personaje.</p><div class="lista">${tabs}${items}</div></div>`;
 })() : '';
-const comp = extras?.companeros && extras.companeros.items?.length ? '<div class="prestigio"><h3>🐾 Compañeros y estelas · ' + fmt(extras.companeros.paginas) + ' ▤</h3><p class="d">Desbloquea compañeros 3D (Perro Bache, Gata Tinta) y estelas al rodar con tus páginas de EMSAY.</p><div class="lista">' + extras.companeros.items.map(it => {
+const comp = extras?.companeros && extras.companeros.items?.length ? '<div class="prestigio"><h3>🐾 Compañeros y estelas · ' + fmt(extras.companeros.paginas) + ' ▤</h3><p class="d">Alguien que ruede contigo, y algo que dejar atrás.</p><div class="lista">' + extras.companeros.items.map(it => {
 const puesto = extras.companeros.puestos[it.cat] === it.id;
 const gratis = !it.precio || it.precio <= 0;
 const tiene = gratis || extras.companeros.comprados.includes(it.id);
 const boton = puesto ? '<button class="b48" disabled>Puesto</button>' : tiene ? `<button class="b48" data-comp-cat="${it.cat}" data-comp-id="${it.id}">Usar</button>` : `<button class="b48 primario" data-comp-cat="${it.cat}" data-comp-id="${it.id}"${extras.companeros.paginas < it.precio ? ' disabled' : ''}>▤ ${fmt(it.precio)}</button>`;
-return `<div class="ficha${puesto ? ' actual' : ''}"><span class="t"><i class="muestra" style="background:${esc(it.color || '#c9935e')}"></i>${esc(it.nombre)}</span>${boton}<span class="d">${CAT[it.cat] || it.cat}${gratis ? ' · gratis' : tiene ? ' · tuyo' : ' · ' + fmt(it.precio) + ' páginas'}</span></div>`;
+return `<div class="ficha${puesto ? ' actual' : ''}"><span class="t"><i class="muestra" style="background:${esc(it.color || '#c9935e')}"></i>${esc(it.nombre)}</span>${boton}<span class="d">${CAT[it.cat] || it.cat}${gratis ? ' · gratis' : tiene ? ' · tuyo' : ' · ' + (falta(it) || fmt(it.precio) + ' páginas')}</span>${tiene ? '' : dolar(it.id)}</div>`;
 }).join('') + '</div></div>' : '';
-const html = '<p class="d">Elige cómo recorrer la ciudad. Todos los vehículos están disponibles para probar sus controles en esta edición; los precios en páginas son de referencia.</p><div class="lista">' + catalogo.vehiculos.map(v => {
+const html = '<p class="d">Elige cómo recorrer la ciudad. Cada vehículo se gana subiendo de nivel, y con páginas lo puedes adelantar.</p><div class="lista">' + catalogo.vehiculos.map(v => {
 const kmh = DINAMICA[v.id] ? DINAMICA[v.id].vmax : typeof v.mundo_abierto.velocidad_m_s === 'number' ? Math.round(v.mundo_abierto.velocidad_m_s * 3.6) : null;
 const vel = kmh ? 'hasta ' + kmh + ' km/h' + (DINAMICA[v.id] && !DINAMICA[v.id].salto ? ' · no salta' : '') : 'camina 13 · corre 25 km/h';
 const pv = Math.round(100 * Math.min(1, (kmh || 25) / 90)), pm = Math.round(100 * Math.min(1, (v.carrera.manejo || 1) / 1.3));
-const actual = estado.vehiculo === v.id;
-return `<div class="ficha${actual ? ' actual' : ''}"><span class="t">${esc(v.nombre)}</span><button class="b48${actual ? ' primario' : ''}" data-v="${v.id}">${actual ? 'En uso' : 'Usar'}</button><span class="d">${esc(v.ventaja)} · ${vel} · ${v.precio ? fmt(v.precio) + ' páginas' : 'gratis'}</span><span class="barras-v">Velocidad<i style="--p:${pv}%"></i>Manejo<i style="--p:${pm}%"></i></span></div>`;
+const actual = estado.vehiculo === v.id, mio = !PR || actual || PR.suyo(v.id);
+return `<div class="ficha${actual ? ' actual' : ''}"><span class="t">${esc(v.nombre)}</span>${mio ? `<button class="b48${actual ? ' primario' : ''}" data-v="${v.id}">${actual ? 'En uso' : 'Usar'}</button>` : `<button class="b48 primario" data-vp="${v.id}"${PR.paginas < v.precio ? ' disabled' : ''}>▤ ${fmt(v.precio)}</button>`}<span class="d">${esc(v.ventaja)} · ${vel}${mio ? '' : ' · Se gana en el nivel ' + PR.nivel(v.id)}</span>${mio ? '' : dolar(v.id)}<span class="barras-v">Velocidad<i style="--p:${pv}%"></i>Manejo<i style="--p:${pm}%"></i></span></div>`;
 }).join('') + '</div>' + seg + acu + pers + comp + prest;
 const cuerpo = this.abrirPanel('Garaje · 17 vehículos', html);
 cuerpo.querySelectorAll('button[data-v]').forEach(b => b.addEventListener('click', () => { alElegir(b.dataset.v); this.cerrarPanel(); }));
 const refrescarTodo = () => { const f = this.alCerrarPanel, foco = this._claveFoco(); this.garaje(catalogo, estado, alElegir, vestuario ? vestuario.refrescar() : null, extras ? extras.refrescar() : null); this.alCerrarPanel = f; this._focoPreferido = foco; };
+if (PR) { PR.cablear(cuerpo, refrescarTodo); cuerpo.querySelectorAll('button[data-vp]').forEach(b => b.addEventListener('click', () => { if (PR.comprar(b.dataset.vp)) refrescarTodo(); })); }
 if (vestuario) {
 cuerpo.querySelectorAll('button[data-comprar]').forEach(b => b.addEventListener('click', () => { if (vestuario.alComprar(b.dataset.comprar)) refrescarTodo(); }));
 cuerpo.querySelectorAll('button[data-poner]').forEach(b => b.addEventListener('click', () => { vestuario.alPoner(b.dataset.poner); refrescarTodo(); }));
@@ -351,6 +358,7 @@ ajustes(a, alCambiar, alCerrar = null) {
 const fila = (id, etiqueta, control) => `<label class="ajuste" for="a-${id}"><span>${etiqueta}</span>${control}</label>`;
 const grupo = (titulo, filas) => `<h3 class="ajustes-grupo">${titulo}</h3>` + filas.join('');
 const html = [
+grupo('Idioma', [fila('idioma', 'Idioma del juego', `<select id="a-idioma" translate="no">${Object.entries(IDIOMAS).map(([k, n]) => `<option value="${k}"${k === idiomaActual() ? ' selected' : ''}>${n}</option>`).join('')}</select>`)]),
 grupo('Controles', [
 fila('manejo', 'Manejo', `<select id="a-manejo"><option value="libre">Libre: la palanca apunta adonde vas</option><option value="manubrio">Manubrio: de lado gira, arriba acelera</option><option value="avanza">Avanza solo: toca a un lado para girar</option></select>`),
 fila('palanca', 'Palanca', `<select id="a-palanca"><option value="flotante">Flotante (donde toques)</option><option value="fija">Fija</option></select>`),
@@ -368,11 +376,14 @@ fila('perspectiva', 'Perspectiva al empezar', `<select id="a-perspectiva"><optio
 fila('hora', 'Hora del día', `<select id="a-hora"><option value="ciclo">Corre con el juego (un día = 24 min)</option><option value="manana">Siempre de mañana</option><option value="tarde">Siempre de tarde</option><option value="noche">Siempre de noche</option></select>`),
 fila('clima', 'El tiempo', `<select id="a-clima"><option value="cambia">Cambia (nubes, llovizna, neblina)</option><option value="despejado">Siempre despejado</option><option value="nublado">Nublado</option><option value="llovizna">Con llovizna</option><option value="neblina">Con neblina</option></select>`),
 fila('calidad', 'Calidad (al reiniciar)', `<select id="a-calidad"><option value="auto">Automática</option><option value="alta">Alta</option><option value="media">Media</option><option value="baja">Baja (celular modesto)</option></select>`),
+fila('golpes', 'Voces de cómic (¡ZAS!) en las jugadas', `<input id="a-golpes" type="checkbox" ${a.golpes !== false ? 'checked' : ''}>`),
 fila('curvo', 'Mundo redondeado (se aplica al volver a abrir el juego)', `<input id="a-curvo" type="checkbox" ${a.mundoCurvo !== false ? 'checked' : ''}>`),
 fila('escala', 'Tamaño de la interfaz', `<select id="a-escala"><option value="0.92">Compacta</option><option value="1">Normal</option><option value="1.15">Grande</option><option value="1.3">Muy grande</option></select>`)
 ]),
 grupo('Sonido', [
 fila('sonido', 'Sonido', `<input id="a-sonido" type="checkbox" ${a.sonido ? 'checked' : ''}>`),
+fila('musica', 'Música', `<input id="a-musica" type="checkbox" ${a.musica !== false ? 'checked' : ''}>`),
+fila('volumen', 'Volumen de la música', `<input id="a-volumen" type="range" min="0.1" max="1" step="0.1" value="${a.volumenMusica ?? 0.7}">`),
 vozDisponible() ? fila('voz', 'Leer en voz alta los diálogos y las páginas, con la voz del teléfono', `<input id="a-voz" type="checkbox" ${a.leerEnVoz ? 'checked' : ''}>`) : ''
 ]),
 grupo('Accesibilidad', [
@@ -382,8 +393,8 @@ fila('prisa', 'Sin prisa: el doble de tiempo en los encargos, la racha y las mis
 ].join('') + CREDITOS;
 const c = this.abrirPanel('Ajustes', html, alCerrar);
 c.querySelector('#a-palanca').value = a.palanca; c.querySelector('#a-calidad').value = a.calidad; c.querySelector('#a-manejo').value = a.manejo || 'libre'; c.querySelector('#a-escala').value = String(a.escalaUi ?? 1); c.querySelector('#a-perspectiva').value = a.perspectiva || 'maqueta'; c.querySelector('#a-hora').value = a.hora || 'ciclo'; c.querySelector('#a-clima').value = a.clima || 'cambia';
-const leer = () => alCambiar({ hora: c.querySelector('#a-hora').value, clima: c.querySelector('#a-clima').value, escalaUi: +c.querySelector('#a-escala').value, sensibilidadCamara: +c.querySelector('#a-sensibilidad').value, invertirCamara: c.querySelector('#a-invertir').checked, perspectiva: c.querySelector('#a-perspectiva').value, autoAlSubir: c.querySelector('#a-autosubir').checked, manejo: c.querySelector('#a-manejo').value, palanca: c.querySelector('#a-palanca').value, tamano: +c.querySelector('#a-tamano').value, opacidad: +c.querySelector('#a-opacidad').value, zurdo: c.querySelector('#a-zurdo').checked, vueloFijo: c.querySelector('#a-vuelo').checked, sonido: c.querySelector('#a-sonido').checked, menosMovimiento: c.querySelector('#a-menos').checked, sinPrisa: c.querySelector('#a-prisa').checked, ...(c.querySelector('#a-voz') ? { leerEnVoz: c.querySelector('#a-voz').checked } : {}), mundoCurvo: c.querySelector('#a-curvo').checked, calidad: c.querySelector('#a-calidad').value, vibrar: c.querySelector('#a-vibrar').checked });
-c.querySelectorAll('select, input').forEach(el => el.addEventListener('change', leer));
+const leer = () => alCambiar({ golpes: c.querySelector('#a-golpes').checked, hora: c.querySelector('#a-hora').value, clima: c.querySelector('#a-clima').value, escalaUi: +c.querySelector('#a-escala').value, sensibilidadCamara: +c.querySelector('#a-sensibilidad').value, invertirCamara: c.querySelector('#a-invertir').checked, perspectiva: c.querySelector('#a-perspectiva').value, autoAlSubir: c.querySelector('#a-autosubir').checked, manejo: c.querySelector('#a-manejo').value, palanca: c.querySelector('#a-palanca').value, tamano: +c.querySelector('#a-tamano').value, opacidad: +c.querySelector('#a-opacidad').value, zurdo: c.querySelector('#a-zurdo').checked, vueloFijo: c.querySelector('#a-vuelo').checked, sonido: c.querySelector('#a-sonido').checked, musica: c.querySelector('#a-musica').checked, volumenMusica: +c.querySelector('#a-volumen').value, menosMovimiento: c.querySelector('#a-menos').checked, sinPrisa: c.querySelector('#a-prisa').checked, ...(c.querySelector('#a-voz') ? { leerEnVoz: c.querySelector('#a-voz').checked } : {}), mundoCurvo: c.querySelector('#a-curvo').checked, calidad: c.querySelector('#a-calidad').value, vibrar: c.querySelector('#a-vibrar').checked });
+c.querySelectorAll('select, input').forEach(el => el.addEventListener('change', el.id === 'a-idioma' ? () => alCambiar({ idioma: el.value }) : leer));
 }
 pausa(alSeguir, alAjustes, alPortada, alPostal = null) {
 const c = this.abrirPanel('Pausa', '<div class="lista"><button id="z-seguir" class="b56 primario">Seguir</button><button id="z-ajustes" class="b48">Ajustes</button>' + (alPostal ? '<button id="z-postal" class="b48">Modo postal (mirar la ciudad)</button>' : '') + '<button id="z-portada" class="b48">Volver a la portada</button></div>', alSeguir);

@@ -25,6 +25,8 @@ sh.vertexShader = 'attribute float aAla;\nattribute vec2 aVuelo;\nuniform float 
 m.customProgramCacheKey = () => 'ave';
 return m;
 }
+const ESTELAS_TEMPORADA = {};
+export function sumarEstelas(items) { const c = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255); for (const it of items) if (it.cat === 'estela') ESTELAS_TEMPORADA[it.id] = [it.tipo, it.paleta.map(c)]; }
 export class Vida {
 constructor({ escena, mundo, calidad = 'media', semilla = 3 }) {
 Object.assign(this, { escena, mundo });
@@ -106,12 +108,13 @@ this.estallido('humo', hx, hy, hz, 1);
 } else this._acumHumo = 0;
 if (p.estela && p.estela !== 't0' && !p.menosMovimiento && v > 2.2) {
 this._acumEstela = (this._acumEstela || 0) + v * dt;
-const pasoE = p.estela === 't3' || p.estela === 'estela_espuma_mar' ? 0.55 : 0.85;
+const pasoE = p.estela === 't3' || p.estela === 'estela_espuma_mar' || ESTELAS_TEMPORADA[p.estela]?.[0] === 'polvo' ? 0.55 : 0.85;
 if (this._acumEstela >= pasoE) {
 this._acumEstela = 0;
 const ex = p.x - Math.sin(rumbo) * 0.75, ez = p.z - Math.cos(rumbo) * 0.75;
 const ey = (p.y != null ? p.y : this._suelo(p.x, p.z)) + 0.35;
 const extras = {
+...ESTELAS_TEMPORADA,
 estela_confeti: ['papel', [[0.98, 0.96, 0.93], [0.91, 0.44, 0.32], [1.0, 0.82, 0.40]]],
 estela_guayacan_rosa: ['papel', [[0.96, 0.65, 0.75], [0.91, 0.51, 0.64], [0.98, 0.96, 0.93]]],
 estela_guayacan_oro: ['papel', [[0.96, 0.79, 0.36], [1.0, 0.82, 0.40], [0.91, 0.66, 0.22]]],

@@ -1,4 +1,4 @@
-Run City 0.65.0 (Pisos de verdad)
-Run-City=b4b4265
+Run City 0.66.0 (La primera edición)
+Run-City=e66bfec
 motorcity=81c0241
-armado=a25bfc3489726c1d8fea
+armado=be4d73905dc839835625
