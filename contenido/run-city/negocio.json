@@ -6,13 +6,20 @@
  "vehiculo_usd": 0.99,
  "apoyo_url": "",
  "sitio": "https://juanfeliperico369-stack.github.io/Run-City/",
+ "pagina": "https://juanfeliperico369-stack.github.io/Run-City/oficial/",
+ "descargas": [
+  { "nombre": "Android", "nota": "APK: ábrelo y permite instalar desde esa fuente", "url": "https://github.com/juanfeliperico369-stack/Run-City/releases/latest/download/RunCity.apk" },
+  { "nombre": "Windows", "nota": "Descomprime y abre Run City", "url": "https://github.com/juanfeliperico369-stack/Run-City/releases/latest/download/RunCity-Windows.zip" },
+  { "nombre": "Mac", "nota": "La primera vez: clic derecho y Abrir", "url": "https://github.com/juanfeliperico369-stack/Run-City/releases/latest/download/RunCity-Mac.zip" },
+  { "nombre": "Linux", "nota": "Descomprime y abre Run City", "url": "https://github.com/juanfeliperico369-stack/Run-City/releases/latest/download/RunCity-Linux.tar.gz" }
+ ],
  "tiendas": [
   { "id": "play", "nombre": "Google Play", "url": "" },
   { "id": "ios", "nombre": "App Store", "url": "" },
   { "id": "steam", "nombre": "Steam", "url": "" },
   { "id": "epic", "nombre": "Epic Games", "url": "" },
   { "id": "microsoft", "nombre": "Microsoft Store", "url": "" },
-  { "id": "amazon", "nombre": "Amazon Appstore", "url": "" }
+  { "id": "amazon", "nombre": "Amazon Appstore (Fire)", "url": "" }
  ],
  "anuncios": { "admob_android": "", "admob_ios": "", "adsense_cliente": "" }
 }

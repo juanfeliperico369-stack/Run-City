@@ -1,0 +1,80 @@
+name: Run City · Windows, Mac y Linux
+# (25-dic) Las descargas gratis de la Página Oficial. Corre cuando termina «Run City · el APK para descargar»: arma las tres y las
+# deja en la misma versión de GitHub, junto al APK (si esa versión ya las tiene, no hace nada). A mano, con edicion=completa, arma
+# las de Steam, Epic Games y Microsoft Store y las deja solo como artefactos de la corrida: esas se venden, no se publican.
+on:
+  workflow_run:
+    workflows: ['Run City · el APK para descargar']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      edicion:
+        description: descarga (gratis, a la versión publicada) o completa (tiendas, solo artefacto)
+        type: choice
+        options: [descarga, completa]
+        default: completa
+permissions:
+  contents: write
+concurrency:
+  group: escritorio
+  cancel-in-progress: false
+jobs:
+  version:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      etiqueta: ${{ steps.v.outputs.etiqueta }}
+      armar: ${{ steps.v.outputs.armar }}
+    steps:
+      - id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EDICION: ${{ inputs.edicion || 'descarga' }}
+        run: |
+          if [ "$EDICION" = completa ]; then echo "armar=si" >> "$GITHUB_OUTPUT"; exit 0; fi
+          gh api "repos/${GITHUB_REPOSITORY}/releases/latest" > r.json
+          echo "etiqueta=$(jq -r .tag_name r.json)" >> "$GITHUB_OUTPUT"
+          if [ "$(jq '[.assets[].name | select(startswith("RunCity-"))] | length' r.json)" -ge 3 ]; then echo "armar=no" >> "$GITHUB_OUTPUT"; else echo "armar=si" >> "$GITHUB_OUTPUT"; fi
+  armar:
+    needs: version
+    if: needs.version.outputs.armar == 'si'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { so: windows-latest, sistema: win32, arco: x64 }
+          - { so: macos-latest, sistema: darwin, arco: universal }
+          - { so: ubuntu-latest, sistema: linux, arco: x64 }
+    runs-on: ${{ matrix.so }}
+    timeout-minutes: 30
+    env:
+      EDICION: ${{ inputs.edicion || 'descarga' }}
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with: { ref: "${{ needs.version.outputs.etiqueta || github.sha }}" }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: npm ci --prefix herramientas/escritorio --no-audit --no-fund
+      - name: Armar
+        shell: bash
+        env: { PYTHONUTF8: '1' }
+        run: PYTHON="$(command -v python || command -v python3)" node herramientas/escritorio/construir.mjs ${{ matrix.sistema }} ${{ matrix.arco }} "$EDICION"
+      - name: Abrirlo una vez (Linux)
+        if: matrix.sistema == 'linux'
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright@1.56.1
+          NODE_PATH="$RUNNER_TEMP/pw/node_modules" xvfb-run -a node pruebas/escritorio.mjs "build/escritorio/Run City-linux-x64/run-city" "$EDICION"
+      - if: env.EDICION == 'completa'
+        uses: actions/upload-artifact@v4
+        with: { name: "tiendas-${{ matrix.sistema }}", path: build/escritorio/RunCity-*, retention-days: 30 }
+      - name: Dejarlo en la versión publicada
+        if: env.EDICION == 'descarga'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ needs.version.outputs.etiqueta }}" build/escritorio/RunCity-* --clobber

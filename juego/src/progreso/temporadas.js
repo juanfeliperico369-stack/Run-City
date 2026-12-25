@@ -4,7 +4,7 @@
 import { Niveles, NIVEL_MAX, temporadaDe, esSuyo, darPremio, tomarMedidas } from './niveles.js';
 import { retrato, vestirInterfaz, Golpes } from '../vineta.js';
 import { Anuncios } from '../negocio/anuncios.js';
-import { Tienda, skuDe, enDolares } from '../negocio/tienda.js';
+import { Tienda, articulosDe, skuDe, enDolares } from '../negocio/tienda.js';
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const fmt = n => Math.round(n).toLocaleString('es-CO');
 const VOCES_BASE = { voces: ['¡ZAS!', '¡YA!', '¡ESO!', '¡FUM!'], color: '#f4c430' };
@@ -32,14 +32,7 @@ export class Temporadas {
   nivelDe(id) { return this.cfg.premios.find(x => x.id === id && x.tipo !== 'titulo')?.nivel || null; }
 
   /* ---- el catálogo de lo que se vende: todo lo que no es gratis ---- */
-  articulos() {
-    const a = this.vehiculos.vehiculos.filter(v => v.id !== 'foot').map(v => ({ id: v.id, tipo: 'vehiculo', nombre: v.nombre, usd: this.negocio.vehiculo_usd, precio: v.precio }));
-    for (const [cat, l] of Object.entries(this.cosmeticos.categorias)) for (const i of l) if (i.precio !== 0) a.push({ id: i.id, tipo: 'vestuario', cat, nombre: i.nombre, usd: i.usd || (i.precio_estrellas_rs ? 0.99 : 0.49), precio: i.precio });
-    for (const i of this.items.values()) if (i.cat === 'golpe') a.push({ id: i.id, tipo: 'golpe', cat: 'golpe', nombre: i.nombre, usd: i.usd, precio: i.precio });
-    for (const [t, l] of [['pintura', 'pinturas_prestigio'], ['estela', 'estelas_prestigio_3d'], ['mascota', 'mascotas_prestigio']]) for (const i of this.prestigio?.[l] || []) a.push({ id: i.id, tipo: 'vestuario', cat: t, nombre: i.nombre, usd: 0.99, precio: null });
-    for (const e of this.cfg.ediciones.slice(1)) a.push({ id: e.id, tipo: 'edicion', cat: 'edicion', nombre: e.nombre, usd: e.usd, precio: e.precio });
-    return a;
-  }
+  articulos() { return articulosDe({ vehiculos: this.vehiculos, cosmeticos: this.cosmeticos, golpes: [...this.items.values()].filter(i => i.cat === 'golpe'), prestigio: this.prestigio, ediciones: this.cfg.ediciones, vehiculoUsd: this.negocio.vehiculo_usd }); }
   articulo(id) { return (this._arts ||= new Map(this.articulos().map(a => [a.id, a]))).get(id); }
   _entregar(sku, propina) {
     if (propina) { this.hud.avisar('Gracias por tu apoyo. La rotativa te guarda un tarareo.', { ya: true }); return true; }
@@ -185,7 +178,7 @@ export class Temporadas {
     if (e.vende && this.tienda.activa) html += '<p class="d">Cada cosa también se compra sola, desde el Garaje.</p><button id="ti-restaurar" class="b48">Restaurar mis compras</button>';
     if (e.apoyo) html += '<h3>Apoyar a la rotativa</h3><p class="d">Es opcional y no cambia nada en el juego: ayuda a que haya más ciudades.</p>' + (this.tienda.activa ? '<div class="lista">' + n.propinas.map(p => `<div class="ficha"><span class="t">${esc(p.nombre)}</span><button class="b48" data-usd="${p.sku}">${esc(this.tienda.precio(p.sku, p.usd))}</button></div>`).join('') + '</div>' : n.apoyo_url && !e.vende ? `<a class="b48 enlace-tienda" href="${esc(n.apoyo_url)}" target="_blank" rel="noopener">Hacer una donación</a>` : '<p class="pronto">La opción de donar se abre muy pronto.</p>');
     const tiendas = e.vende ? [] : n.tiendas.filter(t => t.url);
-    if (e.regala) html += '<h3>También en tiendas</h3>' + (tiendas.length ? '<div class="lista">' + tiendas.map(t => `<a class="b48 enlace-tienda" href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.nombre)}</a>`).join('') + '</div>' : '<p class="pronto">Pronto en Google Play, App Store, Steam, Epic Games y Microsoft Store.</p>');
+    if (e.regala) html += (e.id === 'web' ? '<a class="b48 enlace-tienda" href="../oficial/">Página oficial</a>' : '') + '<h3>También en tiendas</h3>' + (tiendas.length ? '<div class="lista">' + tiendas.map(t => `<a class="b48 enlace-tienda" href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.nombre)}</a>`).join('') + '</div>' : '<p class="pronto">Pronto en Google Play, App Store, Steam, Epic Games y Microsoft Store.</p>');
     const c = this.hud.abrirPanel(e.vende ? 'Tienda y apoyo' : 'Tu colección', html, alCerrar, 'comic'), volver = () => this.abrirTienda(this.hud.alCerrarPanel);
     const t = c.querySelector('#ti-todo'); if (t) t.onclick = async () => { if (e.regala) { this.abrirTodo(); volver(); } else { t.disabled = true; if (await this.comprarDolares('todo')) setTimeout(volver, 800); else t.disabled = false; } };
     const r = c.querySelector('#ti-restaurar'); if (r) r.onclick = () => { this.tienda.restaurar(); setTimeout(volver, 1500); };

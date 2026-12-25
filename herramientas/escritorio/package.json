@@ -1,0 +1,8 @@
+{
+  "name": "run-city",
+  "productName": "Run City",
+  "private": true,
+  "version": "0.0.0",
+  "main": "principal.cjs",
+  "devDependencies": { "@electron/packager": "20.3.1", "electron": "45.8.2" }
+}

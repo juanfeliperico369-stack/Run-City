@@ -524,3 +524,6 @@ to_oro.c: The words came back, and they came back shouting.
 = Michi de Azotea => Rooftop kitty
 = Mensajera del Km 0 => Km 0 messenger pigeon
 = Mariposa de la Sabana => Savannah butterfly
+= Un café para la rotativa => A coffee for the press
+= Una resma de papel => A ream of paper
+= La edición del domingo => The Sunday edition

@@ -6,6 +6,16 @@
 export const skuDe = id => 'rc.' + id.replace(/[^a-z0-9_]/g, '_');
 export const enDolares = n => 'US$ ' + (n % 1 ? n.toFixed(2) : String(n)).replace('.', ',');
 
+/* todo lo que se vende suelto (lo que no es gratis), en una sola lista: la usan el juego y el catálogo de las consolas */
+export function articulosDe({ vehiculos, cosmeticos, golpes = [], prestigio = null, ediciones, vehiculoUsd }) {
+  const a = vehiculos.vehiculos.filter(v => v.id !== 'foot').map(v => ({ id: v.id, tipo: 'vehiculo', nombre: v.nombre, texto: v.ventaja, usd: vehiculoUsd, precio: v.precio }));
+  for (const [cat, l] of Object.entries(cosmeticos.categorias)) for (const i of l) if (i.precio !== 0) a.push({ id: i.id, tipo: 'vestuario', cat, nombre: i.nombre, texto: i.causa, usd: i.usd || (i.precio_estrellas_rs ? 0.99 : 0.49), precio: i.precio });
+  for (const i of golpes) a.push({ id: i.id, tipo: 'golpe', cat: 'golpe', nombre: i.nombre, texto: i.causa, usd: i.usd, precio: i.precio });
+  for (const [t, l] of [['pintura', 'pinturas_prestigio'], ['estela', 'estelas_prestigio_3d'], ['mascota', 'mascotas_prestigio']]) for (const i of prestigio?.[l] || []) a.push({ id: i.id, tipo: 'vestuario', cat: t, nombre: i.nombre, usd: 0.99, precio: null });
+  for (const e of ediciones.slice(1)) a.push({ id: e.id, tipo: 'edicion', cat: 'edicion', nombre: e.nombre, texto: 'Cada temporada imprime el mundo con otra tinta. Deja que cambie solo o quédate con la que más te guste.', usd: e.usd, precio: e.precio });
+  return a;
+}
+
 export class Tienda {
   constructor({ edicion, config, articulos, alEntregar }) {
     this.edicion = edicion; this.config = config; this.articulos = articulos; this.alEntregar = alEntregar; this.lista = false;

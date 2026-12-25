@@ -172,6 +172,25 @@ fs.writeFileSync(path.join(SALIDA, 'index.html'), `<!doctype html><html lang="es
 <title>Run City</title><link rel="icon" href="data:,"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0E6378">
 <meta http-equiv="refresh" content="0; url=juego/"><style>body{margin:0;display:grid;place-items:center;align-content:center;gap:12px;height:100vh;background:#0E6378;color:#FAF8F5;font:600 18px system-ui,sans-serif}a{color:#FFD166}small{color:#a9d3dc;font-weight:500;font-size:13px}</style></head>
 <body><a href="juego/">Entrar a Run City</a><small>Run City ${RC.version} · ${RC.nombre} · ${commit}</small></body></html>\n`);
+/* (25‑dic) cómo se paga cada armado (juego/src/negocio/plan.js): web por defecto; RUN_CITY_NEGOCIO=movil (el APK), descarga (el
+   escritorio gratis) o completa (Steam, Epic, Microsoft Store). Sin --publicar no lleva la meta: es el taller, todo abierto. */
+const NEGOCIO = process.env.RUN_CITY_NEGOCIO || 'web';
+if (!['web', 'movil', 'descarga', 'completa'].includes(NEGOCIO)) fallar('RUN_CITY_NEGOCIO desconocido: ' + NEGOCIO);
+if (PUBLICAR) {
+  let h = fs.readFileSync(principalHtml, 'utf8').replace('</head>', '<meta name="run-city-negocio" content="' + NEGOCIO + '">\n</head>');
+  /* los anuncios H5 de Google, solo en la web y solo cuando negocio.json traiga el identificador del autor (ca-pub-…) */
+  const pub = JSON.parse(fs.readFileSync(path.join(RAIZ, 'contenido/run-city/negocio.json'), 'utf8')).anuncios?.adsense_cliente;
+  if (NEGOCIO === 'web' && pub) {
+    if (!/^ca-pub-\d{10,20}$/.test(pub)) fallar('adsense_cliente no es un ca-pub: ' + pub);
+    const G = 'https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.gstatic.com https://*.adtrafficquality.google';
+    h = h.replace(/(<meta http-equiv="Content-Security-Policy" content=")([^"]+)"/, (_, a, c) => a + c.replace(/(script-src|connect-src|img-src|frame-src|style-src)([^;]*)/g, (m, d, v) => d + v + ' ' + G + (d === 'style-src' ? " 'unsafe-inline'" : '')) + (/frame-src/.test(c) ? '' : '; frame-src ' + G) + '"')
+      .replace('</head>', `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${pub}" data-ad-frequency-hint="45s"></script><script src="anuncios-h5.js"></script>\n</head>`);
+    fs.writeFileSync(path.join(SALIDA, 'juego', 'anuncios-h5.js'), "window.adsbygoogle=window.adsbygoogle||[];window.adBreak=window.adConfig=function(o){window.adsbygoogle.push(o)};adConfig({preloadAdBreaks:'on',sound:'on'});\n");
+  }
+  fs.writeFileSync(principalHtml, h);
+  /* la Página Oficial (sitio/), solo en la web: ./oficial/ */
+  if (NEGOCIO === 'web') copiar(path.join(RAIZ, 'sitio'), path.join(SALIDA, 'oficial'));
+}
 /* la política de privacidad (F7 § 2.4), en la raíz: es el enlace que va en la ficha de Google Play */
 fs.copyFileSync(path.join(RAIZ, 'privacidad.html'), path.join(SALIDA, 'privacidad.html'));
 /* 6. la instalación y el juego sin conexión (herramientas/pwa, de Codex): la página registra el trabajador de servicio
