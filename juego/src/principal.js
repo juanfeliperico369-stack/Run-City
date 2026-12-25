@@ -1068,7 +1068,7 @@ async function iniciar() {
   let vAntes = 0;
 
   /* el bucle de paso fijo (el del motor): la física a 60 Hz, el dibujo interpolado */
-  let estadoVuelo = '', tJuego = 0, tDibujo = 0, cuadros = 0, fpsT = performance.now(), fps = 0, pasosCamara = 0, refYaw = null, refDir = 0;
+  let estadoVuelo = '', dtCalle = 0, tJuego = 0, tDibujo = 0, cuadros = 0, fpsT = performance.now(), fps = 0, pasosCamara = 0, refYaw = null, refDir = 0;
   if (new URLSearchParams(location.search).has('sin-sombras')) { render.shadowMap.enabled = false; sol.castShadow = false; }
   const stats = { pagina: 0, perdidas: 0, pistas: 0 };
   const bucle = new motor.Bucle({
@@ -1089,7 +1089,9 @@ async function iniciar() {
       else if (circuito?.activo) { circuito.antes(dt, ctrl); jugador.paso(dt, circuito.control(ctrl), refYaw); circuito.despues(dt); }   /* N4: las carreras de carros */
       else jugador.paso(dt, ctrl, refYaw);
       trafico.paso(dt,jugador.e,jugador.radio);
-      vivo.paso(dt,jugador.e,jugador.radio,ambiente.hora);
+      /* 25‑dic, optimización: si el cuadro trae varios pasos de física (un celular lento), la calle entera se mueve una sola vez, en el
+         último y con todo su tiempo. Con un paso por cuadro no cambia nada; el jugador y su choque siguen a 60 Hz */
+      dtCalle += dt; if (bucle.acum - dt < dt || dtCalle > dt * 4.5) { vivo.paso(dtCalle, jugador.e, jugador.radio, ambiente.hora); dtCalle = 0; }
       utileria.paso(dt, jugador);
       if (s5) camara.paso(dt, jugador.e);
       guardado.distancia_m += jugador.e.velocidad * dt;
@@ -1219,7 +1221,7 @@ async function iniciar() {
       /* con la Sala o el Puesto de Control abiertos, el panel tapa el valle: no se dibuja (menos batería en el celular) */
       /* (25‑dic) en pausa, detrás de un panel el fondo está quieto: se redibuja a lo sumo 5 veces por segundo y, si el teléfono va
          apretado, solo la quinta parte del tiempo. El menú responde al toque y se gasta menos batería. La portada y la postal, igual */
-      if (quietoTras.dibuja(ahora, pausado && hud.panelAbierto && !enPortada && !postal && !bolsillo, lienzo.width + 'x' + lienzo.height)) acabado.dibujar(escena, bolsillo ? camara2d : camara3);
+      if (quietoTras.dibuja(ahora, pausado && hud.panelAbierto && !enPortada && !postal && !bolsillo, lienzo.width + 'x' + lienzo.height)) { if (!bolsillo) valleLejano?.recortar(camara3); acabado.dibujar(escena, bolsillo ? camara2d : camara3); }
       else acabado.saltado();
       const contextoRes=pausado||enPortada||postal||bolsillo||document.hidden?null:(carrera.activa?'carrera':(s5?camara.perspectivaActual:'libre'));
       const ratioNuevo=resolucion.cuadro(performance.now(),contextoRes);

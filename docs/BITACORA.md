@@ -2,6 +2,16 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 25‑dic‑2026 · 0.69.0 «Hecho a mano» (el diseño propio y la optimización)
+- **El pedido del autor:** «que no parezcan hechos por la IA, usa nuevas tipografías, haz de los dibujos un poco más original… termina lo que falte y haz optimización».
+- **Las letras** (`juego/tipos/`, licencia OFL): Londrina para los títulos, Chivo para leer y Faustina para lo editorial. Van dentro del juego, sin pedir nada a internet.
+- **Los dibujos** (`herramientas/tipos/tallar.py`): 110 íconos propios de corte recto, como tallados, en los botones y en vez de los emojis. Los 13 retratos se dibujaron de nuevo, cada uno con su cara.
+- **Los marcos** (`juego/taller.css`): bordes, rótulos, casillas y deslizadores propios, también en la Página Oficial.
+- **Los idiomas:** 131 textos de los menús que salían en inglés, traducidos a los otros diez idiomas. Falta la revisión de hablantes, y los textos largos de la historia en esos diez.
+- **La optimización, medida en El Poblado** (Chromium sin tarjeta gráfica, CPU 4×): el cuadro pasa de 335.000 a 209.000 triángulos, porque el valle de lejos ya no se dibuja a la espalda (`valle-lejano.js`; 18 vistas comparadas, ningún píxel distinto). El tráfico vivo baja de 727 a 252 ms en 16 s y se mueve una sola vez por cuadro en los equipos lentos. La mediana del cuadro, de 133 a 100 ms. En pausa, el fondo quieto ya no se redibuja sin parar: el toque responde en 83 ms y no en 636.
+- **Los diez repositorios del video del autor:** revisados en `docs/HERRAMIENTAS-DE-ESTUDIO.md`. No se agregó ninguna dependencia.
+- ⏳ Sin probar: un celular de verdad.
+
 ## 25‑dic‑2026 · 0.68.0, el cierre
 - **Se quitó la bajada por Las Palmas** («Nada de palmas», el autor): el modo, su vía, sus textos en los 12 idiomas, su prueba y sus herramientas; también salió del lema de la portada y de la tienda, y de los planes de lanzamiento y comunidad. No alcanzó a publicarse. Una partida nueva empieza en Orbe, a pie y sin nada.
 - Se unió la rama del PR #217 (la ciudad moderna) con lo que queda del #218.

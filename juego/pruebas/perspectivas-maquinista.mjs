@@ -21,7 +21,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { geometriaValleLejano, motivoValleLejanoInvalido, ValleLejano } from '../src/valle-lejano.js';
+import { geometriaValleLejano, motivoValleLejanoInvalido, trozosDe, ValleLejano } from '../src/valle-lejano.js';
 import { VISTAS } from '../src/modos/perspectivas.js';
 import { Maquinista, acelDe, tiempoReferencia, notaParada, nombreMuesca, VMAX, ANDEN } from '../src/modos/maquinista.js';
 import * as G from '../src/guardado.js';
@@ -39,6 +39,14 @@ assert.equal(geo.vertices, S.nx * S.nz + 20 * geo.bloques, 'un punto por nudo y 
 assert.equal(geo.bloques, S.bloques.length / 7);
 assert.ok(geo.pos.every(Number.isFinite) && geo.col.every(c => c >= 0 && c <= 1), 'posiciones y colores válidos');
 assert.ok(geo.idx.every(i => Number.isInteger(i) && i >= 0 && i < geo.vertices), 'índices dentro de la malla');
+{ /* 25‑dic: en trozos, ningún triángulo se pierde ni se repite, y cada uno cabe en la caja del suyo */
+  const T = trozosDe(geo, S), clave = (I, k) => I[k] + ',' + I[k + 1] + ',' + I[k + 2], todos = new Set(); let n = 0;
+  for (const t of T) for (let k = 0; k < t.idx.length; k += 3) { n++; todos.add(clave(t.idx, k)); }
+  assert.equal(n, geo.idx.length / 3, 'los trozos suman los triángulos de la malla'); assert.equal(todos.size, n, 'ninguno se repite');
+  for (let k = 0; k < geo.idx.length; k += 3) if (!todos.has(clave(geo.idx, k))) assert.fail('falta el triángulo ' + k / 3);
+  for (const t of T) for (const i of t.idx) for (let e = 0; e < 3; e++) if (geo.pos[i * 3 + e] < t.caja[e] || geo.pos[i * 3 + e] > t.caja[e + 3]) assert.fail('un punto se sale de su caja');
+  console.log(`✓ el valle de lejos va en ${T.length} trozos, con todos sus ${n.toLocaleString('es-CO')} triángulos`);
+}
 const lejano = new ValleLejano({ escena: null }); lejano.datos = S;
 for (const [i, j] of [[10, 10], [100, 120], [S.nx - 2, S.nz - 2]]) assert.ok(Math.abs(lejano.altura(S.x0 + i * S.paso, S.z0 + j * S.paso) - S.alturas_m[j * S.nx + i]) < 1e-6, 'la altura en un nudo');
 assert.equal(lejano.altura(S.x0 - 10, S.z0), null, 'fuera del relieve no hay altura');

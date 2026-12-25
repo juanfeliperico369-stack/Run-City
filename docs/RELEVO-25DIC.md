@@ -1,11 +1,13 @@
-# Relevo · 25‑dic‑2026 · Run City 0.66.0, 0.67.0 y 0.68.0
+# Relevo · 25‑dic‑2026 · Run City 0.66.0, 0.67.0, 0.68.0 y 0.69.0
 
 > El autor, el 25‑dic: «Publica todo lo que hiciste, dile a la otra IA que lo agregue y para que la otra IA continúe». Aquí está lo que recibe la sección que sigue. Las reglas son las de `CLAUDE.md`; los estados, los de `docs/PLAN-VIVO.md`.
 
 > **Al día (25‑dic, 0.68.0 «La ciudad moderna»):** el punto 1 está ✅. Del punto 3 están ✅ la historia, el plan de lanzamiento y el de comunidad, y los documentos que contradecían el modelo. El punto 2 está ⏹: el autor descartó la bajada por Las Palmas. Lo que sigue: lo demás del punto 3. El detalle, en `docs/BITACORA.md`.
 
+> **La 0.69.0 «Hecho a mano»** (25‑dic): letras, dibujos, retratos y marcos propios (`juego/taller.css`, `juego/tipos/`, `herramientas/tipos/tallar.py`); los menús en los 12 idiomas; el valle de lejos en trozos y el tráfico más liviano. Un ícono nuevo se agrega en `tallar.py` y se corre: no se pega un emoji suelto ni un SVG de línea.
+
 ## El prompt (para pegar)
-> Sigues Run City (`juanfeliperico369-stack/Run-City`) desde la 0.68.0. Trae `main` a tu rama, lee `CLAUDE.md`, `docs/RELEVO-25DIC.md` y `docs/PLAN-VIVO.md`, y continúa por el punto 3 de «Lo que sigue». Trabaja en tu rama, con PR a `main`; nunca fuerces un push. Al terminar: versión, bitácora, plan vivo, un aviso en `coord/buzon/` y un informe corto al autor.
+> Sigues Run City (`juanfeliperico369-stack/Run-City`) desde la 0.69.0. Trae `main` a tu rama, lee `CLAUDE.md`, `docs/RELEVO-25DIC.md` y `docs/PLAN-VIVO.md`, y continúa por el punto 3 de «Lo que sigue». Trabaja en tu rama, con PR a `main`; nunca fuerces un push. Al terminar: versión, bitácora, plan vivo, un aviso en `coord/buzon/` y un informe corto al autor.
 
 ## Lo que pidió el autor ese día
 | Pedido | Estado |

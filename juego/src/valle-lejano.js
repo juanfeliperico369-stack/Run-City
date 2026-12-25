@@ -2,7 +2,8 @@
    perspectivas»: desde un cerro, desde el aire y el valle entero.
    - Lo que se ve: las montañas del Valle de Aburrá y la ciudad más allá de los sectores cargados, que llegan a unos 400 m.
    - La malla: lee mundo/valle/ciudad/silueta.json (lo escribe mundo/tuberia/valle/silueta.py) la primera vez que hace falta,
-     y lo arma en UNA malla y UNA llamada de dibujo:
+     y lo arma en trozos de 7,2 km con los mismos puntos (25‑dic: antes era una sola malla de 61 × 66 km que se dibujaba
+     entera, 135.618 triángulos, aunque quedara a la espalda); solo se dibujan los que la cámara alcanza (recortar):
      - el relieve cada 300 m, teñido de monte (más oscuro arriba) o de ciudad, que es el tapete de ladrillo de las laderas, el
        centro, la torre clara y la bodega;
      - los volúmenes de lo alto: los cuartos de sector de 14 m o más en promedio y cada torre de 45 m o más, del color de su
@@ -13,7 +14,7 @@
      de signo. Los datos van con x al oriente y z al norte, como los sectores.
    - Los datos: el formato `silueta` del motor (motor/src/render/silueta.js), con los bloques compactos y el `suelo`. El motor
      tiñe por altura sobre el mar; el valle está a 1.500 m o más, así que el color se pone aquí. */
-import { THREE } from './motor.js';
+import { THREE, MUNDO_CURVO, RC_CURVA } from './motor.js';
 import { NOCHE } from './mundo.js';
 
 const HUNDIR = 9;
@@ -65,6 +66,20 @@ export function geometriaValleLejano(s) {
   }
   return { pos, col, idx, vertices: pos.length / 3, bloques: s.bloques.length / 7 };
 }
+
+/** Los triángulos repartidos en cuadros de `lado` celdas de la rejilla: [{ idx, caja: [x0, y0, z0, x1, y1, z1] }]. Ninguno se pierde ni se repite. */
+export function trozosDe(g, s, lado = 24) {
+  const m = new Map(), L = s.paso * lado, { pos, idx } = g;
+  for (let k = 0; k < idx.length; k += 3) {
+    const a = idx[k] * 3, b = idx[k + 1] * 3, c = idx[k + 2] * 3, x = (pos[a] + pos[b] + pos[c]) / 3, z = -(pos[a + 2] + pos[b + 2] + pos[c + 2]) / 3;
+    const q = Math.floor((x - s.x0) / L) + ',' + Math.floor((z - s.z0) / L); let t = m.get(q);
+    if (!t) m.set(q, t = { idx: [], caja: [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity] });
+    t.idx.push(idx[k], idx[k + 1], idx[k + 2]);
+    for (const p of [a, b, c]) for (let e = 0; e < 3; e++) { if (pos[p + e] < t.caja[e]) t.caja[e] = pos[p + e]; if (pos[p + e] > t.caja[e + 3]) t.caja[e + 3] = pos[p + e]; }
+  }
+  return [...m.values()];
+}
+const _vista = new THREE.Frustum(), _mat = new THREE.Matrix4(), _caja = new THREE.Box3();
 
 export class ValleLejano {
   constructor({ escena, base = '../mundo/valle/ciudad/' }) {
@@ -124,8 +139,15 @@ export class ValleLejano {
             '\t}'
           ].join('\n'));
         };
-        const m = new THREE.Mesh(geo, mat); m.name = 'valle-lejano'; m.castShadow = m.receiveShadow = false; m.matrixAutoUpdate = false; m.updateMatrix();
-        m.frustumCulled = false; m.visible = this.visible; m.userData.valleLejano = { vertices: g.vertices, bloques: g.bloques };
+        const m = new THREE.Group(); m.name = 'valle-lejano'; m.matrixAutoUpdate = false; m.updateMatrix(); m.visible = this.visible;
+        /* todos los trozos comparten los puntos (y gl_VertexID): cada uno solo trae sus índices */
+        for (const t of trozosDe(g, datos)) {
+          const gt = new THREE.BufferGeometry(); for (const a in geo.attributes) gt.setAttribute(a, geo.attributes[a]);
+          gt.setIndex(new THREE.BufferAttribute(Uint32Array.from(t.idx), 1)); gt.boundingSphere = geo.boundingSphere;
+          const h = new THREE.Mesh(gt, mat); h.name = 'valle-lejano-trozo'; h.castShadow = h.receiveShadow = false; h.matrixAutoUpdate = false; h.updateMatrix();
+          h.frustumCulled = false; h.userData.caja = t.caja; m.add(h);
+        }
+        this.material = mat; m.userData.valleLejano = { vertices: g.vertices, bloques: g.bloques, trozos: m.children.length };
         this.malla = m; this.escena.add(m); return true;
       } catch (e) { console.warn('valle lejano:', e); return false; }
     })();
@@ -142,11 +164,24 @@ export class ValleLejano {
   /** El centro de lo cargado (en coordenadas de datos: z al norte) y el radio del hueco. */
   centro(x, z, radio) { this.u.uCentro.value.set(x, -z); this.u.uHueco.value = Math.max(0, radio); }
   mostrar(si) { this.visible = !!si; if (this.malla) this.malla.visible = this.visible; }
+  /** Justo antes de dibujar: solo quedan los trozos que la cámara alcanza. La curva del mundo hunde lo lejano (motor.js), así que la caja
+      de cada uno baja lo que baje su punto más lejos: nunca se quita uno que se vea. Devuelve cuántos quedan. */
+  recortar(camara) {
+    if (!this.malla || !this.visible) return 0;
+    camara.updateMatrixWorld(); _vista.setFromProjectionMatrix(_mat.multiplyMatrices(camara.projectionMatrix, camara.matrixWorldInverse));
+    const k = this.material.defines && 'RC_PLANO' in this.material.defines ? 0 : MUNDO_CURVO * (1 - RC_CURVA.x), X = camara.position.x, Z = camara.position.z; let n = 0;
+    for (const h of this.malla.children) {
+      const [x0, y0, z0, x1, y1, z1] = h.userData.caja, dx = Math.max(Math.abs(X - x0), Math.abs(X - x1)), dz = Math.max(Math.abs(Z - z0), Math.abs(Z - z1));
+      _caja.min.set(x0, y0 - k * (dx * dx + dz * dz), z0); _caja.max.set(x1, y1, z1);
+      if (h.visible = _vista.intersectsBox(_caja)) n++;
+    }
+    return n;
+  }
   /** La máscara de lo lejano (lejos.js): una textura con una celda de `celda` m por texel desde el origen; no se dibuja donde R o G. */
   usarMascara(textura, celda) { this.u.uMascara.value = textura; this.u.uCelda.value = textura ? celda : 0; }
   /** El mosaico del valle (lejos.js): la textura y su rectángulo en datos [x0, z0, ancho, alto] (m; z al norte, la fila de arriba es
       el norte). Sin textura, el relieve vuelve a sus colores. */
   usarMosaico(textura, rect) { this.u.uMosaico.value = textura || null; if (textura && rect) this.u.uMosaicoRect.value.set(rect[0], rect[1], rect[2], rect[3]); else this.u.uMosaicoRect.value.set(0, 0, 0, 0); }
   estado() { return { lista: !!this.malla, visible: this.visible, ...(this.malla ? this.malla.userData.valleLejano : {}) }; }
-  soltar() { if (!this.malla) return; this.malla.removeFromParent(); this.malla.geometry.dispose(); this.malla.material.dispose(); this.malla = null; this._cargando = null; }
+  soltar() { if (!this.malla) return; this.malla.removeFromParent(); for (const h of this.malla.children) h.geometry.dispose(); this.material.dispose(); this.malla = null; this._cargando = null; }
 }

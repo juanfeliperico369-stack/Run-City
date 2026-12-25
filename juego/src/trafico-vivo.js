@@ -63,11 +63,13 @@ const giro = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 const BUS = { escala: 1.2, acel: 1.0, fren: 2.6, carril: 1.9, cupo: { corredor: 3, alimentador: 2 }, espera: [12, 20] };
 /* la rejilla de los vehículos, para ver qué hay delante por cualquier camino */
 const CEL = 12, celda = (ix, iz) => (ix + 32768) * 65536 + (iz + 32768);
+/* el seno y el coseno del rumbo de cada uno se guardan (25‑dic): se comparan de a pares, muchas veces por cuadro */
+const orientar = v => { v.sn = Math.sin(v.rumbo); v.cs = Math.cos(v.rumbo); };
 /* el hueco de v hasta w si w está en su camino (de v), o null */
 function enCamino(v, w, alcance = 16) {
-  const sx = Math.sin(v.rumbo), sz = Math.cos(v.rumbo), dx = w.x - v.x, dz = w.z - v.z, ad = dx * sx + dz * sz;
+  const sx = v.sn, sz = v.cs, dx = w.x - v.x, dz = w.z - v.z, ad = dx * sx + dz * sz;
   if (ad <= 0 || ad > alcance || Math.abs(w.y - v.y) > 2.5) return null;
-  const c = Math.cos(giro(v.rumbo, w.rumbo)); if (c < -0.8) return null;   // de frente, cada uno por su lado: se cruzan
+  const c = sx * w.sn + sz * w.cs; if (c < -0.8) return null;   // de frente, cada uno por su lado: se cruzan
   const s = Math.sqrt(Math.max(0, 1 - c * c)), ac = Math.abs(c);
   if (Math.abs(dx * sz - dz * sx) > s * w.largo / 2 + ac * w.ancho / 2 + v.ancho / 2 + 0.3) return null;
   return ad - (ac * w.largo / 2 + s * w.ancho / 2) - v.largo / 2 - (c > 0.8 ? 1 : 0.6);
@@ -459,8 +461,8 @@ export class TraficoVivo {
       }
     }
     for (const g of G.values()) if (g.length > 1) g.sort((a, b) => b.s - a.s);
-    const RJ = this._rejilla; if (RJ.size > 4000) RJ.clear(); for (const g of RJ.values()) g.length = 0;
-    for (const v of this.vehiculos) { const k = celda(Math.floor(v.x / CEL), Math.floor(v.z / CEL)); let g = RJ.get(k); if (!g) RJ.set(k, g = []); g.push(v); }
+    const RJ = this._rejilla; for (const g of this._usadas ||= []) g.length = 0; this._usadas.length = 0; if (RJ.size > 4000) RJ.clear();   /* solo se vacían las celdas del cuadro anterior */
+    for (const v of this.vehiculos) { orientar(v); const k = celda(Math.floor(v.x / CEL), Math.floor(v.z / CEL)); let g = RJ.get(k); if (!g) RJ.set(k, g = []); if (!g.length) this._usadas.push(g); g.push(v); }
     for (const g of G.values()) for (let i = 0; i < g.length; i++) this._mover(g[i], i ? g[i - 1] : null, dt, p, radio, reloj, motor);
     /* lo cercano, ya sobre el piso que dibuja el mundo: las huellas para el choque con el jugador */
     this._cerca.length = 0;
@@ -517,16 +519,16 @@ export class TraficoVivo {
         }
       }
     }
-    const sx = Math.sin(v.rumbo), sz = Math.cos(v.rumbo);
+    const sx = v.sn, sz = v.cs;
     /* lo que tenga delante por cualquier otro camino: tramos que el mapa trae montados uno sobre otro, enlaces y cruces raros.
        Si los dos se ven de frente al mismo tiempo, pasa el que está más cerca (y, si empatan, el de id menor) */
     const ix = Math.floor(v.x / CEL), iz = Math.floor(v.z / CEL);
-    for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) for (const w of this._rejilla.get(celda(ix + i, iz + k)) || []) {
+    for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) { const vecinos = this._rejilla.get(celda(ix + i, iz + k)); if (vecinos) for (const w of vecinos) {
       if (w === v || w === delante) continue;
       const h = enCamino(v, w); if (h === null || h >= hueco) continue;
-      if (Math.cos(giro(v.rumbo, w.rumbo)) <= 0.8) { const hw = enCamino(w, v); if (hw !== null && (h < hw - 0.3 || (Math.abs(h - hw) <= 0.3 && v.id < w.id))) continue; }
-      hueco = Math.max(0, h); vDel = Math.cos(giro(v.rumbo, w.rumbo)) > 0.8 ? w.v : 0; if (!v.motivo) v.motivo = 'carro';
-    }
+      const alineados = sx * w.sn + sz * w.cs; if (alineados <= 0.8) { const hw = enCamino(w, v); if (hw !== null && (h < hw - 0.3 || (Math.abs(h - hw) <= 0.3 && v.id < w.id))) continue; }
+      hueco = Math.max(0, h); vDel = alineados > 0.8 ? w.v : 0; if (!v.motivo) v.motivo = 'carro';
+    } }
     /* los carros del motor que van adelante por el mismo camino (son pocos y andan cerca: se miran siempre) */
     for (const a of motor) {
       if (Math.abs(a.x - v.x) > 40 || Math.abs(a.z - v.z) > 40) continue;
@@ -549,7 +551,7 @@ export class TraficoVivo {
     v.v = Math.max(0, v.v + a * dt);
     const ds = Math.min(v.v * dt, Math.max(0, hueco - 0.15));   // nunca se le monta al de adelante
     if (ds <= 1e-4) { if (hueco < 0.3) v.v = 0; v.quieto += dt; } else v.quieto = 0;
-    this._avanzar(v, ds);
+    this._avanzar(v, ds); orientar(v);
     if (L.bus) v.y = this._suelo(v.x, v.z, v.y + 1);   // va por el piso que dibuja el mundo (la ruta trae el relieve sin aplanar)
     /* el rumbo que se ve se suaviza en los vértices del carril y en las curvas de los cruces */
     v.rumboVis += giro(v.rumboVis, v.rumbo) * Math.min(1, dt * 10);
