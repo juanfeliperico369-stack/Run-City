@@ -23,6 +23,9 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 | `web/js/esteticas.js` | Estéticas: colores y carátulas. La forma de las piezas, en `estilos.css` por `data-e` |
 | `web/js/acogida.js` · `privacidad.js` | Bienvenida, escoger estética y pantalla de datos · texto único de privacidad, también para `privacidad.html` |
 | `web/js/cultura.js` · `saber.js` · `trivia.js` | Preguntas (puras, con azar por semilla) · las escritas a mano · rondas, guardado y pantallas |
+| `web/js/nube.js` · `cuenta.js` | Juntar equipos (puras) · Drive, archivo propio, cuándo se pone al día y su pantalla |
+| `web/js/salida.js` | «Abrir y contar»: a dónde se fue la persona y qué sonó |
+| `android/…/Cuenta.java` · `Archivo.java` | Permiso de Google Drive · archivo que escoge la persona |
 | `tools/base.mjs` → `web/base.json` | La base de canciones, de Wikidata (CC0). No se edita a mano |
 | `web/js/vistas.js` · `arte.js` · `app.js` | HTML · gráfica · rutas y acciones (`data-a`) |
 | `android/…/EscuchaExterna.java` | Mide lo que suena en otras apps |
@@ -37,7 +40,7 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 5. MusicBrainz: una consulta por segundo, siempre por `enFila()`. El año sale de `release-group`, no de la grabación.
 6. El color de una versión es de su **familia** y va con su nombre. La paleta está validada para daltonismo en claro y oscuro: no cambiar un tono sin correr `node tools/paleta.mjs`.
 7. En Android el puente `LMAndroid` exige una clave que solo conoce la página propia. Una orden que haga sonar música va por `iniciar()`.
-8. Un solo HTML sin librerías; Java sin AndroidX; mínimo Android 7.
+8. Un solo HTML sin librerías; Java sin librerías, salvo `play-services-auth` para la cuenta; mínimo Android 7.
 
 9. Un camino nuevo de escuchas lleva su propio `via`; `mismaEscucha()` evita contar dos veces la misma.
 10. Un archivo nuevo de `web/js/` se agrega a `ORDEN` en `tools/construir.mjs`.
@@ -61,6 +64,14 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 - La fecha de la base es de la canción, no de la grabación (`cuadra()`); `claro()` deja fuera raíces dudosas.
 - Solo las preguntas sin `k` (las que no dependen de tus escuchas) vuelven como repaso y mueven el nivel.
 - `ajustes.trivia` viaja en la copia (`unirTrivia()`).
+
+## Tu cuenta (1.8)
+- Cada cosa que viaja es una llave suelta (`g:` gusta, `u:` unión, `a:` acto, `n:` nota, `t:` letra, `l:` lista, `m:` canción de una lista, `e:` escucha quitada) con la hora de su último cambio. Gana la más nueva; un borrado es la hora sin valor.
+- **Que algo falte en la copia nunca es un borrado:** si dos equipos escriben a la vez, la siguiente vuelta repone lo perdido.
+- Un ajuste nuevo que deba viajar: a `aplanar()`, `desplegar()` y `desempacar()` en `nube.js`, y a `abrirCopia()`. Lo propio de cada equipo (estética, sonido, periodo) no viaja.
+- Todo cambio de datos pasa por `guardarAjustes()`, `agregarEscuchas()` o `ponerLetra()`, que avisan por `ENGANCHE.cambio`.
+- Si cambia el formato, sube `FORMATO`: una app vieja se niega a tocar una copia nueva.
+- `CLIENTE_WEB` vacío esconde Google. Para probar, se cambia al servir el HTML y se simulan `accounts.google.com` y `googleapis.com`.
 
 ## Arte y escucha (1.3)
 - `pulso.js` mide graves, agudos y golpes del archivo real cada 50 ms. En Android el archivo llega por `/sonido/<id>` (`MainActivity.sonido`).
