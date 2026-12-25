@@ -1,0 +1,5 @@
+---
+description: Protocolo del autor y skills del ecosistema
+alwaysApply: true
+---
+Sigue `PROTOCOLO-AUTOR.md` (raíz del repositorio) y usa las skills de `.agents/skills/` cuando la tarea coincida con su descripción. El estado del proyecto está en `docs/PLAN-VIVO.md` o en su relevo vigente.
