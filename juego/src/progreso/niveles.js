@@ -27,7 +27,7 @@ export const temporadaDe = nivel => Math.min(10, Math.floor((Math.max(1, nivel) 
 /* todo lo que se puede medir de una partida, en una sola foto */
 export function tomarMedidas(g) {
   const p = g.progreso, c = p.cuenta, n = a => Array.isArray(a) ? a.length : 0;
-  const misiones = (g.prologo?.terminado ? 5 : g.prologo?.mision || 0) + n(g.acto1?.misiones) + n(g.acto2?.misiones) + n(g.acto3?.misiones);
+  const misiones = (g.prologo?.terminado ? 5 : g.prologo?.mision || 0) + n(g.acto1?.misiones) + n(g.acto2?.misiones) + n(g.acto3?.misiones) + (g.guatape?.terminada ? 1 : 0);
   const circuitos = ['calle', 'pista', 'ovalo'].reduce((s, k) => s + (g.carreras?.[k]?.corridas || 0), 0);
   return { ...c, metros: Math.floor(g.distancia_m || 0), entregas: c.entregas + (g.entregas || 0), perdidas: n(g.perdidas), pistas: n(g.pistas), misiones, logros: n(g.logros),
     album: n(g.albumValle), encargos: g.encargosHechos || 0, mentores: n(g.mentoresHechos), postales: (g.valleVistos || []).filter(x => String(x).startsWith('easter_egg')).length, circuitos };

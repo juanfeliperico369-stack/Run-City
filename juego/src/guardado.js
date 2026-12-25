@@ -19,7 +19,7 @@ export const BASE = Object.freeze({
   /* 13‑dic (N4): las carreras de carros de Orbe (modos/carreras.js). Por modo: las corridas, las ganadas, el mejor puesto y la mejor
      vuelta (s). «ayudas»: el control de tracción y el adelantar solo (se pueden quitar) */
   carreras: { ayudas: true, calle: { corridas: 0, ganadas: 0, mejorPuesto: 0, mejorVuelta: 0 }, pista: { corridas: 0, ganadas: 0, mejorPuesto: 0, mejorVuelta: 0 }, ovalo: { corridas: 0, ganadas: 0, mejorPuesto: 0, mejorVuelta: 0 } },
-  ajustes: { palanca: 'flotante', tamano: 116, opacidad: 0.82, zurdo: false, vueloFijo: false, sinPrisa: false, leerEnVoz: false, sonido: true, menosMovimiento: false, calidad: 'auto', seguirSola: false, manejo: 'libre', escalaUi: 1, sensibilidadCamara: 1, invertirCamara: false, autoAlSubir: false, perspectiva: 'maqueta', hora: 'ciclo', clima: 'cambia', vibrar: true, mundoCurvo: true, idioma: '', golpes: true },
+  ajustes: { palanca: 'flotante', tamano: 116, opacidad: 0.82, zurdo: false, vueloFijo: false, sinPrisa: false, leerEnVoz: false, sonido: true, menosMovimiento: false, calidad: 'auto', seguirSola: false, manejo: 'libre', escalaUi: 1, sensibilidadCamara: 1, invertirCamara: false, autoAlSubir: false, perspectiva: 'maqueta', hora: 'ciclo', clima: 'cambia', vibrar: true, mundoCurvo: true, idioma: '', musica: true, volumenMusica: 0.7, golpes: true },
   hora: 7.5,   // la hora de Orbe (el día sigue donde quedó)
   pos: null, creado: 0,
   aparcado: { id: '', mundo: '', x: 0, z: 0, rumbo: 0 },
@@ -35,6 +35,7 @@ export const BASE = Object.freeze({
   /* F4: implementos de seguridad comprados con Hojas/Créditos, vehículo acuático elegido y Actos 2–3 en el valle */
   seguridad: [], acuatico: 'lancha', encargosHechos: 0, cablesUsados: 0,
   acto2: { v: 0, paso: 0, estaciones: [], terminado: false, carrera: 0, empezadas: [], misiones: [], ultima: '' },
+  guatape: { paso: 0, halladas: 0, empezada: false, terminada: false },   // 25‑dic: la misión M‑15 (guatape-mision.js)
   acto3: { v: 0, paso: 0, estaciones: [], terminado: false, carrera: 0, empezadas: [], misiones: [], ultima: '' },
   /* las ediciones EnCicla y El Metro, cada una en su ranura (edicion.js): la misión activa, las cumplidas, lo medido en el valle
      y el récord de cada modo. Hasta el 6‑dic no estaba en la base y la mezcla lo borraba al cargar: cada recarga empezaba las

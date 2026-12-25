@@ -17,6 +17,7 @@ import { CamaraSeccion5 } from './camara-seccion5.js';
 import { Hud } from './hud.js';
 import { pintar, accionPrincipal } from './iconos.js';   /* B7: una sola familia de íconos y el botón principal que cambia */
 import { Sonido } from './sonido.js';
+import { Musica } from './musica.js';
 import { Coleccionables } from './coleccionables.js';
 import { Prologo } from './prologo.js';
 import { verViaje } from './viaje.js';
@@ -51,6 +52,7 @@ import { Valle } from './valle.js';
 import { Interiores } from './interiores.js';
 import { EncargosVivos } from './encargos-vivos.js';
 import { GuatapePostales, POSTALES_GUATAPE } from './guatape-postales.js';
+import { MisionGuatape } from './guatape-mision.js';
 import { Companero } from './companero.js';
 import { fichaLogro, resumenLogros } from './logros.js';
 import { AgendaMentores, resumenAgenda, habilidadesDe } from './agenda-mentores.js';
@@ -302,6 +304,16 @@ async function iniciar() {
   /* la utilería liviana (0.28): conos, cajas y materas que salen volando al golpearlos (la física y el dibujo, del motor) */
   const utileria = new UtileriaMundo({ motor: motor.Utileria, escena, mundo, sonido });
   sonido.activar(guardado.ajustes.sonido);
+  /* 25‑dic: la banda sonora (musica.js). El tema sale del lugar y de la temporada; la intensidad, de lo que se está haciendo */
+  const musica = new Musica({ sonido, partitura: await json(C + 'musica.json').catch(() => ({ temas: [], temporadas: [] })) }), cantados = new Set();
+  musica.ajustar({ musica: guardado.ajustes.musica, volumen: guardado.ajustes.volumenMusica }); if (musica.temas.size) musica.arrancar();
+  const ponerMusica = dt => {
+    const n = temporadas.temporada().n, v = jugador.e.velocidad, corre = carrera.activa || racha.activa || circuito?.activo; ponerMusica.t = v > 1.2 || paseo.activo ? 5 : Math.max(0, (ponerMusica.t || 0) - dt);
+    const adentro = pausado || hud.panelAbierto, pide = enPortada ? 'portada' : corre && n === 9 ? 'trueno' : enGuatape ? 'guatape' : enValle && n < 7 ? 'valle' : musica.P.temporadas[n - 1];
+    musica.estar({ pide, nivel: enPortada ? 0 : corre ? 2 : ponerMusica.t > 0 ? 1 : 0, velado: !enPortada && adentro });
+    const s = musica.tema; if (s && !enPortada && !cantados.has(s.id) && musica.n > 1 && !hud.dialogoActivo) { cantados.add(s.id); hud.avisar('♪ ' + s.nombre + ' · ' + s.genero); }
+  };
+  addEventListener('pointerdown', () => sonido.iniciar(), { once: true });
   const coleccionables = new Coleccionables({ escena, mundo, prologo, guardado });
   /* F3/F4: lo propio del valle (Las Bicis, El Transporte Público, Señor Lugares y Actos 1, 2 y 3 desde JSON) y el guion de Guatapé */
   const [guionValle, guionActo, acto1, actos23, guionActos23] = (enValle || enGuatape) ? await Promise.all([
@@ -341,6 +353,9 @@ async function iniciar() {
   const ponerMentores = () => { for (const m of mentoresValle) if (!m.listo && mundo.datos.has(mundo.idSector(m.posicion[0], m.posicion[1]))) { m.p.raiz.position.set(m.posicion[0], mundo.altura(m.posicion[0], m.posicion[1]), -m.posicion[1]); m.p.raiz.visible = true; m.listo = true; } };
   /* los íconos de las monedas (G‑F3‑2), los mismos en Orbe y en el valle */
   for (const [k, svg] of Object.entries(ICONOS_MONEDA)) { const i = document.querySelector('.moneda.' + k + ' > i'); if (i) i.innerHTML = svg; }
+  /* 25‑dic: la misión M‑15, en el agua del embalse */
+  const datosGuatape = enGuatape ? await json(C + 'mision-guatape.json').catch(() => null) : null;
+  const misionGuatape = datosGuatape ? new MisionGuatape({ escena, datos: datosGuatape, guardado, hud, guion, sonido, alGuardar: () => G.guardar(guardado), alPremiar: () => premio('mision-guatape', 3, 'Misión cumplida') }) : null;
   /* las 3 monedas regionales (§ 14): Páginas, Hojas y Créditos en el valle y Guatapé; las estrellas son el prestigio de Orbe */
   if (enValle || enGuatape) { document.body.classList.add('en-valle'); for (const m of document.querySelectorAll('.moneda.hojas, .moneda.creditos')) m.hidden = false; document.querySelector('.moneda.estrellas').hidden = true; }
   const prologoJ = new Prologo({ prologo, guion, misiones, pistas, hud, guardado });
@@ -603,7 +618,7 @@ async function iniciar() {
   /* el avance automático al subir a un vehículo (Ajustes): se enciende solo al pasar de a pie a ruedas */
   const alSubir = (antes, ahora) => { if (guardado.ajustes.autoAlSubir && antes === 'foot' && ahora !== 'foot' && !entrada.auto) entrada.alternarAuto(true); };
   jugador.alCambiarVehiculo = alSubir;
-  const cambiarAjustes = (a) => { if (a.idioma) { guardado.ajustes.idioma = a.idioma; guardar(); G.anotarIdioma(a.idioma); const u = new URL(location.href); u.searchParams.delete('idioma'); location.replace(u); return; } if ('hora' in a || 'clima' in a) ambiente.ajustar({ hora: a.hora ?? guardado.ajustes.hora, clima: a.clima ?? guardado.ajustes.clima }); if ('escalaUi' in a) aplicarEscala(a.escalaUi); if (s5 && a.perspectiva && a.perspectiva !== guardado.ajustes.perspectiva) camara.perspectiva(a.perspectiva); if (a.manejo && a.manejo !== guardado.ajustes.manejo) hud.avisar(AVISO_MANEJO[a.manejo] || ''); Object.assign(guardado.ajustes, a); entrada.aplicarAjustes(a); sonido.activar(a.sonido); menosMovimiento = a.menosMovimiento; temporadas.golpes.activos = guardado.ajustes.golpes !== false && !menosMovimiento; jugador.menosMovimiento = menosMovimiento; if (s5) camara.motor.menosMovimiento = !!menosMovimiento; jugador.vueloFijo = !!guardado.ajustes.vueloFijo; jugador.sosteniendo = false; fijarSinPrisa(!!guardado.ajustes.sinPrisa); fijarLectura(!!guardado.ajustes.leerEnVoz); G.guardar(guardado); };
+  const cambiarAjustes = (a) => { if (a.idioma) { guardado.ajustes.idioma = a.idioma; guardar(); G.anotarIdioma(a.idioma); const u = new URL(location.href); u.searchParams.delete('idioma'); location.replace(u); return; } if ('hora' in a || 'clima' in a) ambiente.ajustar({ hora: a.hora ?? guardado.ajustes.hora, clima: a.clima ?? guardado.ajustes.clima }); if ('escalaUi' in a) aplicarEscala(a.escalaUi); if (s5 && a.perspectiva && a.perspectiva !== guardado.ajustes.perspectiva) camara.perspectiva(a.perspectiva); if (a.manejo && a.manejo !== guardado.ajustes.manejo) hud.avisar(AVISO_MANEJO[a.manejo] || ''); Object.assign(guardado.ajustes, a); entrada.aplicarAjustes(a); sonido.activar(a.sonido); musica.ajustar({ musica: a.musica, volumen: a.volumenMusica }); menosMovimiento = a.menosMovimiento; temporadas.golpes.activos = guardado.ajustes.golpes !== false && !menosMovimiento; jugador.menosMovimiento = menosMovimiento; if (s5) camara.motor.menosMovimiento = !!menosMovimiento; jugador.vueloFijo = !!guardado.ajustes.vueloFijo; jugador.sosteniendo = false; fijarSinPrisa(!!guardado.ajustes.sinPrisa); fijarLectura(!!guardado.ajustes.leerEnVoz); G.guardar(guardado); };
   jugador.menosMovimiento = menosMovimiento; jugador.vueloFijo = !!guardado.ajustes.vueloFijo;
   /* con «menos movimiento», la cámara del motor no se aleja ni abre el lente con la velocidad (3‑dic: antes no le llegaba) */
   if (s5) camara.motor.menosMovimiento = !!menosMovimiento;
@@ -941,6 +956,7 @@ async function iniciar() {
         if (bienv.length) hud.hablar(bienv.map(l => ({ personaje: l.personaje, texto: l.texto })));
         guardado.valleVistos.push('llegada_guatape_muelle'); G.guardar(guardado);
       }
+      misionGuatape?.empezar();
     }
     else if (!guardado.prologoVisto) { prologoJ.empezar(); guardado.prologoVisto = true; G.guardar(guardado); }
     else prologoJ.retomar();
@@ -1018,8 +1034,8 @@ async function iniciar() {
       };
     });
     const postalesGuatape = POSTALES_GUATAPE.map(b => {
-      const hallada = vistos.includes(b.clave);
-      const ln = guionValle.find(l => l.id === b.linea);
+      const hallada = vistos.includes(b.id);
+      const ln = guionValle.find(l => l.id === b.lineaId);
       const lugar = b.lugar || (b.nombre && b.nombre.includes('·') ? b.nombre.split('·')[1].trim() : 'aguas abiertas');
       return { id: b.id, nombre: b.nombre, lugar, hallada, texto: ln ? `${ln.personaje}: «${ln.texto}»` : b.nombre };
     });
@@ -1156,6 +1172,7 @@ async function iniciar() {
           if (ambiente.noche > 0.5) premio('noche-faroles', 1, 'Edición nocturna');
           if (ambiente.clima === 'llovizna') premio('tarde-llovizna', 1, 'Agua de tarde');
         }
+        if (misionGuatape && !carrera.activa && !racha.activa && !paseo.activo) misionGuatape.cuadro(Math.min(dtReal, 0.05), jugador.e, !!jugador.lancha);
         if (postalesGuatape) postalesGuatape.paso(Math.min(dtReal, 0.05), p);
         vida.paso(Math.min(dtReal, 0.05), { x: p.x, y: p.y, z: p.z, rumbo: jugador.e.rumbo, velocidad: jugador.e.velocidad, vehiculo: jugador.id, enSuelo: jugador.e.enSuelo, nadando: jugador.nadando, lancha: jugador.lancha, avioneta: jugador.avioneta, estela: guardado.cos.estela || 't0', menosMovimiento });
         if (!enPortada && vida.cuenta.vuelos > 0) premio('palomas-plaza', 1, 'Vuelo de mañana');
@@ -1170,6 +1187,7 @@ async function iniciar() {
       if ((tVida -= Math.min(dtReal, 0.1)) <= 0) { tVida = 3; repartirVida(p.x, p.z); }
       if(!pausado)mundo.animar(Math.min(dtReal,.1));
       hud.billetera(guardado); hud.cuadro(ahora);
+      ponerMusica(Math.min(dtReal, 0.25));
       if (!pausado && !enPortada) temporadas.tic(Math.min(dtReal, 0.25), { velocidad: jugador.e.velocidad, libre: !carrera.activa && !racha.activa && !circuito?.activo && !paseo.activo && !postal && !bolsillo && !hud.panelAbierto && !hud.dialogoActivo && !agendaMentores?.activa && !encargosVivos.activo && !interiores.activo && !jugador.nadando && !jugador.avioneta && !jugador.parapente && jugador.e.enSuelo !== false });
       hud.nivel(guardado.progreso.nivel, temporadas);
       if (bolsillo && !racha.activa) salirBolsillo();
@@ -1231,7 +1249,7 @@ async function iniciar() {
       listo: true, mundo: mundoId || 'orbe', build, bici: jugador.biciActiva ? jugador.biciJ.estado() : null, calidad, guardadoOK, pausa: pausado, portada: enPortada, menosMovimiento, vueloFijo: !!jugador.vueloFijo, sosteniendo: !!jugador.sosteniendo, sinPrisa: factorPlazo() > 1, factorPlazo: factorPlazo(), leerEnVoz: lecturaActiva(), vozDisponible: vozDisponible(), combustible: jugador.combustible === undefined ? null : +jugador.combustible.toFixed(2), x: jugador.e.x, z: jugador.e.z, y: jugador.e.y, rumbo: jugador.e.rumbo, velocidad: jugador.e.velocidad, enSuelo: jugador.e.enSuelo,
       vehiculo: jugador.id, nadando: !!jugador.nadando, lancha: !!jugador.lancha, acuatico: jugador.lancha ? jugador.tipoAcuatico : null, flotaAcuatica: jugador.tipoAcuatico, seguridad: [...(guardado.seguridad || [])], parapente: !!jugador.parapente, avioneta: !!jugador.avioneta, caida: +(jugador.e.caida || 0).toFixed(2), vueltasVia: jugador.vueltasVia || 0, muroSuelo: (jugador.e.muroSuelo || 0) > 0, aparcado: aparcar.estado(), paginas: guardado.paginas, hojas: guardado.hojas, creditos: guardado.creditos, perdidas: guardado.perdidas.length, pistas: guardado.pistas.length, pasos: bucle.pasos, fps, camara: { yaw: camara.yaw, zoom: camara.zoom, x: camara3.position.x, y: camara3.position.y, z: camara3.position.z, fov: camara3.fov },
       barrio: mundo.barrioEn(jugador.e.x, jugador.e.z)?.id || null, barrioNombre: mundo.barrioEn(jugador.e.x, jugador.e.z)?.nombre || null, sectores: [...mundo.sectores.keys()], lejos: lejos ? lejos.estado() : null, monte: monte ? monte.estado() : null, triangulos: render.info.render.triangles, dibujos: render.info.render.calls, acabado: acabado.activo ? acabado.paso || 'completo' : 'directo', precalentados, firma: acabado.firma, variante: variante.id,
-      temporadas: temporadas.estado(), album: albumValle ? albumValle.estado() : null, calendario: calendario ? { fecha: calendario.fecha, festivo: calendario.festivo, activos: calendario.eventos.filter(e => e.activo).map(e => e.id), fiesta: calleViva.fiesta } : null, trenes: trenes.estado(), cabinas: cabinas.estado(), paseo: paseo.estado(), circuito: circuito ? circuito.estado() : null, encargos: encargosVivos.estado(), guatape: postalesGuatape ? postalesGuatape.estado(jugador.e) : null, companero: companero.estado(), agendaMentores: agendaMentores ? agendaMentores.estado(ambiente.hora) : null, habilidades: [...jugador.habilidades], memoria: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, carrera: carrera.estado(), mision: prologoJ.estado(), tema: tema.aplicados, motor: motor.origen, manejo: guardado.ajustes.manejo || 'libre', auto: entrada.auto, mando: entrada.mandoConectado, postal, filtroPostal, racha: racha.estado(), perspectiva: s5 ? camara.perspectivaActual : null, distanciaCamara: s5 ? (camara.estado().distancia || null) : null, fallos: bucle.fallos || 0, ultimoFallo: bucle.ultimoFallo ? String(bucle.ultimoFallo) : null, sonido: sonido.estado, cicloviaCerca: !!mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5), ambiente: ambiente.estado(), trafico:trafico.estado(),vivo:vivo.estado(),semaforos:semaforos.estado(), utileria: utileria.estado(), vida: vida.estado(), vegetacion: vegetacion.estado(), fachadas: [...mundo.sectores.values()].filter(g => (g.userData.fachadas || []).some(m => m.visible)).length, estrellas: guardado.estrellas, logros: guardado.logros.length, vestuario: { ...guardado.cos }, bolsillo, gps: gps.estado(), cine: cine.estado(), calle: calleViva.estado(), personas: personas.estado(), resolucion: resolucion.estado(), pixeles: render.getPixelRatio()
+      temporadas: temporadas.estado(), musica: musica.estado(), misionGuatape: misionGuatape?.estado() || null, album: albumValle ? albumValle.estado() : null, calendario: calendario ? { fecha: calendario.fecha, festivo: calendario.festivo, activos: calendario.eventos.filter(e => e.activo).map(e => e.id), fiesta: calleViva.fiesta } : null, trenes: trenes.estado(), cabinas: cabinas.estado(), paseo: paseo.estado(), circuito: circuito ? circuito.estado() : null, encargos: encargosVivos.estado(), guatape: postalesGuatape ? postalesGuatape.estado(jugador.e) : null, companero: companero.estado(), agendaMentores: agendaMentores ? agendaMentores.estado(ambiente.hora) : null, habilidades: [...jugador.habilidades], memoria: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, carrera: carrera.estado(), mision: prologoJ.estado(), tema: tema.aplicados, motor: motor.origen, manejo: guardado.ajustes.manejo || 'libre', auto: entrada.auto, mando: entrada.mandoConectado, postal, filtroPostal, racha: racha.estado(), perspectiva: s5 ? camara.perspectivaActual : null, distanciaCamara: s5 ? (camara.estado().distancia || null) : null, fallos: bucle.fallos || 0, ultimoFallo: bucle.ultimoFallo ? String(bucle.ultimoFallo) : null, sonido: sonido.estado, cicloviaCerca: !!mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5), ambiente: ambiente.estado(), trafico:trafico.estado(),vivo:vivo.estado(),semaforos:semaforos.estado(), utileria: utileria.estado(), vida: vida.estado(), vegetacion: vegetacion.estado(), fachadas: [...mundo.sectores.values()].filter(g => (g.userData.fachadas || []).some(m => m.visible)).length, estrellas: guardado.estrellas, logros: guardado.logros.length, vestuario: { ...guardado.cos }, bolsillo, gps: gps.estado(), cine: cine.estado(), calle: calleViva.estado(), personas: personas.estado(), resolucion: resolucion.estado(), pixeles: render.getPixelRatio()
     }),
     paginaMasCercana: () => coleccionables.masCercana(jugador.e),
     ...(new URLSearchParams(location.search).has('depurar') ? { _escena: escena, _mundo: mundo, _jugador: jugador, _render: render, _camara3: camara3, _utileria: utileria, _interiores: interiores, _gps: gps, _lejos: lejos, _monte: monte, _calle: calleViva, _personas: personas, _agenda: agendaMentores, _trafico: trafico, _vivo: vivo, _acabado: acabado, _temporadas: temporadas } : {}),

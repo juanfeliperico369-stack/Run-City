@@ -1,0 +1,16 @@
+{
+ "version": 1,
+ "descripcion": "La misión M-15 de Guatapé (25-dic-2026), en el agua real del embalse. Las posiciones están en metros del mundo; pruebas/mision-guatape.mjs comprueba que todas quedan en agua abierta y que se llega navegando.",
+ "id": "M-15",
+ "nombre": "Páginas sobre el agua",
+ "mentor": "Señor Lugares",
+ "premio": { "paginas": 120, "hojas": 15, "creditos": 15 },
+ "al_empezar": ["guatape_01", "guatape_02"],
+ "al_terminar": ["guatape_03", "guatape_04"],
+ "pasos": [
+  { "tipo": "embarcarse", "texto": "Entra al agua desde el malecón y súbete a una lancha o a un kayak", "donde": [2900, 2350] },
+  { "tipo": "rescatar", "texto": "Rescata las páginas selladas que flotan entre las boyas" },
+  { "tipo": "entregar", "texto": "Entrega la edición en la Cala de los Lectores, al fondo del brazo norte", "donde": [3260, 3060] }
+ ],
+ "paginas": [[2900, 2400], [3080, 2480], [2820, 2620], [2600, 2700], [2480, 2900], [2560, 3040], [2780, 3060], [3080, 3080]]
+}

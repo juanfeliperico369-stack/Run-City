@@ -527,3 +527,10 @@ to_oro.c: The words came back, and they came back shouting.
 = Un café para la rotativa => A coffee for the press
 = Una resma de papel => A ream of paper
 = La edición del domingo => The Sunday edition
+= Páginas sobre el agua => Pages on the water
+= Entra al agua desde el malecón y súbete a una lancha o a un kayak => Enter the water from the boardwalk and board a motorboat or a kayak
+= Rescata las páginas selladas que flotan entre las boyas => Rescue the sealed pages floating among the buoys
+= Entrega la edición en la Cala de los Lectores, al fondo del brazo norte => Deliver the edition at Readers' Cove, at the end of the northern arm
+= A bordo. Sigue las boyas amarillas => On board. Follow the yellow buoys
+= Todas a salvo. Busca la bandera rosada => All safe. Look for the pink flag
+= Misión cumplida => Mission complete

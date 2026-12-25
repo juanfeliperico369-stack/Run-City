@@ -330,7 +330,7 @@ try {
   { const f0 = await estado(); assert.equal(f0.fallos, 0, 'cuadros con error antes de recargar: ' + f0.ultimoFallo); }
   /* se siembra al abrir la página nueva (al salir, el juego guarda la partida y pisaría lo sembrado antes) */
   await p.addInitScript(() => { if (!sessionStorage.getItem('sembrado')) { sessionStorage.setItem('sembrado', '1'); localStorage.setItem('runcity.v1', JSON.stringify({ prologoVisto: true, estrellas: 9, ajustes: { manejo: 'avanza', hora: 'noche', clima: 'despejado' } })); } });
-  await p.goto(srv.url + '/juego/?semilla=11');
+  await p.goto(srv.url + '/juego/?semilla=11&negocio=movil&idioma=es');
   await esperar(() => window.RUN_CITY?.listo && window.RUN_CITY.estado().portada, undefined, 120000);
   /* la noche: el cielo oscuro, las estrellas, y los faroles cercanos encendidos con luz de verdad */
   await esperar(() => { const a = window.RUN_CITY.estado().ambiente; return a.noche > 0.9 && a.luces >= 1 && a.estrellas > 0.5; });
