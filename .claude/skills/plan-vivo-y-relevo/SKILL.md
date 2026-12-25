@@ -23,7 +23,7 @@ Sirve en cualquier repositorio del autor y con cualquier IA. Si el repositorio t
 - Lo que el autor no ha contestado no detiene el trabajo: se toma una licencia creativa reversible y se anota la pregunta.
 
 ## 3. El plan vivo por fases
-Cada proyecto tiene **un** plan vivo (en Run City, `docs/PLAN-VIVO.md`). No es estricto:
+Cada proyecto tiene **un** plan vivo (Run City y Run Scooter: `docs/PLAN-VIVO.md`; El Metro: `docs/PLAN-FASES.md`; EnCicla: `docs/RELEVO-SECCION-ENCICLA.md`; Motor City y Turno Cero: `docs/PLAN-FASES.md`). No es estricto:
 - **Fases, no una línea recta.** Cada fase cierra con su repaso: se pulen las fallas que quedaron atrás antes de seguir.
 - **Las ideas nuevas** entran en la fase que les toca, sin rehacer el plan.
 - **Cada pedido del autor va en una línea:** la fecha, lo pedido (resumido), lo que se hace y el estado.
