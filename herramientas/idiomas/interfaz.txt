@@ -1,0 +1,312 @@
+## es
+Repartir|Racha|Carrera|Circuito|Garaje|Historia|Racha de bolsillo|Maquinista|Miradores|Ajustes
+Contra el cierre de edición|Por la ciclovía real|Carreras de carros en la isla|Los 17 vehículos|La ruta y las páginas|La misma racha en 2D y con píxeles|Conduce el tren y el tranvía|Contempla el valle|HOY|La rotativa amaneció en blanco
+¡Las palabras se fueron a rodar!|Edición de Orbe|Páginas perdidas|Pistas S. L.|páginas|estrellas|récord|a pie|Cargando Orbe…|Reintentar
+Pausa|Seguir|Volver a la portada|Modo postal (mirar la ciudad)|Temporadas y nivel|Historia, Actos y Postales|Carreras|Encargo al paso (EMSAY)|Reportar un problema|Cerrar
+Idioma|Idioma del juego|Controles|Imagen|Sonido|Accesibilidad|Manejo|Libre: la palanca apunta adonde vas|Manubrio: de lado gira, arriba acelera|Avanza solo: toca a un lado para girar
+Palanca|Flotante (donde toques)|Fija|Tamaño de la palanca|Opacidad de la palanca|Modo zurdo (palanca a la derecha)|Sensibilidad de la cámara|Invertir el giro de la cámara|Hora del día|El tiempo
+Calidad (al reiniciar)|Automática|Alta|Media|Baja (celular modesto)|Tamaño de la interfaz|Voces de cómic (¡ZAS!) en las jugadas|Menos movimiento (sin vaivén de cámara)|Sin prisa: el doble de tiempo en los encargos, la racha y las misiones con reloj|Perspectiva al empezar
+Nivel {0}|Temporada {0}|Practicante de EMSAY|{0} de {1} de experiencia|Falta superar al guía para seguir subiendo. Tu experiencia se guarda.|Correr contra el guía|Saltar a esta temporada|Pedidos de la redacción|Lo que ganas|Estilo y voces
+Tienda y apoyo|Abrir todo y apoyo|Tu colección|Subiste de nivel|Esto es tuyo desde hoy:|Ya no queda nada por ganar: todo es tuyo.|Guía superado|Superaste a {0}|Tu carrera en EMSAY|Temporada {0}: {1}
+de {0} cosas son tuyas|Todo se gana jugando. Comprar solo es un atajo, y una forma de apoyarnos.|Versión desbloqueada|Las diez temporadas, los vehículos y el vestuario para siempre, y sin anuncios. Sigues tu historia o saltas a donde quieras.|Abrir todo, gratis|Las diez temporadas, los vehículos y el vestuario de una vez, sin anuncios. Tu historia sigue donde va. Si prefieres ganarlo todo jugando, no lo toques.|Abrir todo|Apoyar a la rotativa|Es opcional y no cambia nada en el juego: ayuda a que haya más ciudades.|Restaurar mis compras
+La opción de donar se abre muy pronto.|Hacer una donación|También en tiendas|Pronto en Google Play, App Store, Steam, Epic Games y Microsoft Store.|Muy pronto, por {0}|Un aviso por cada nivel que subes. Así el juego sigue siendo gratis.|Clasificados de EMSAY|Cada cosa también se compra sola, desde el Garaje.|Gracias por tu apoyo. La rotativa te guarda un tarareo.|Tienes el juego completo: todas las temporadas, los 100 niveles, los vehículos y el vestuario, sin anuncios.
+Usar|Puesto|En uso|Elegir|Gratis|Tuyo|Se gana en el nivel {0}|Velocidad|{0} páginas|hasta {0} km/h
+Vehículo|Para la cabeza|Ropa|Pintura|Estela|Compañero|Para la espalda|Voces del cómic|Estilo visual|Título
+A pie|Patines quad|Patines en línea|Skate|Longboard|Monopatín|Monociclo|Bicicleta|Triciclo de carga|Bicicleta eléctrica
+Monopatín eléctrico|Monociclo eléctrico|Scooter eléctrico|Moto de reparto|Auto de prensa|Camión EMSAY|Jetpack|Piel|Pelo|Casco
+Espalda|Morral de EMSAY|{0} vehículos|Elige cómo recorrer la ciudad. Cada vehículo se gana subiendo de nivel, y con páginas lo puedes adelantar.|Tu repartidor|Compañeros y estelas|Recorre {0} km por la ciudad|Haz {0} entregas|Haz {0} entregas perfectas|Salta {0} veces
+Pasa rozando a {0} personas sin tocarlas|Dobla en {0} esquinas|Rescata {0} páginas perdidas|Cumple {0} encargos al paso|Usa el impulso {0} veces|Asegura {0} rachas|Respeta {0} semáforos en rojo|Encuentra {0} pistas del Señor Lugares|Desliza {0} m por barandas|Haz {0} trucos
+Pega {0} estampas del álbum del valle|Cumple {0} misiones de la historia|Gana {0} duelos a rivales en la vía|Recoge {0} poderes|Recorre {0} m en una sola carrera|Suma {0} puntos en una sola carrera|Haz {0} entregas en una sola carrera|Respeta {0} semáforos en una sola carrera|{0} te la deja en {1}|Pedido cumplido: {0}
+La rotativa en blanco|Neón sobre ruedas|Cartas con dirección borrada|Pulmón de sabana|El arte de frenar|Barandas en flor|EMSAY cruza el mar|El cielo también se reparte|El Relámpago de la Tinta|La primera edición
+Seguir la ciclorruta|Mapa|Saltar|Correr|Frenar|Bajarse del vehículo|Cambiar de vehículo|Salir de la postal|Guardar postal|Fin de la carrera ({0}): {1} m, {2} páginas y {3} puntos
+¡Racha asegurada!|Racha terminada|Recoge el lote en el aro azul|¡Lote recogido! Llévalo al aro dorado|¡NIVEL {0}!|¡LO SUPERASTE!|Casi alcanzas a {0}: te faltó {1}|Misión cumplida|Página perdida|Estrenaste {0}
+La de la temporada|Cambia cuando avanzas|Cada temporada imprime el mundo con otra tinta. Deja que cambie solo o quédate con la que más te guste.|Sigue el GPS hasta la ciclorruta y toca «Seguir la ciclorruta»|Busca una ciclorruta verde para correr el reto|Todo abierto: temporadas, vehículos y vestuario|Siempre de mañana|Siempre de tarde|Siempre de noche|Todavía vas a pie. El Monopatín llega en el nivel 2.
+Parkour: saltas solo rocas, vallas y bolardos|Doble salto en el aire|Rueda en hilera: los charcos no te tumban|Ollie alto y trucos ×2|Bajadas más rápidas y sin perder el control|Equilibrio: el tambaleo dura 2,2 s (no 3 s)|Equilibrista: los roces laterales no te tambalean|Entregas ×2 (puntos y monedas)|Asistencia: las subidas no te frenan
+Poderes +35 % de duración|Mini imán: atrae monedas cercanas|Batería grande: +50 % de energía|Carrocería: aguanta un golpe cada 45 s|Cuadrilla: las entregas se hacen solas y perfectas|Propulsión: 4 impulsos en el aire y caída lenta|+15 % de puntos|Sale a la calle|entregas +25 %|no salta|camina {0}|corre {0} km/h
+Volar sin sostener: un toque a saltar enciende el jetpack o la avioneta y otro lo apaga|Vibración al tocar los botones (donde el teléfono la tiene)|Avance automático al subir a un vehículo|Mundo redondeado (se aplica al volver a abrir el juego)|Las diez temporadas|Tinta, trama y color propios|Las de siempre|Creado y dirigido por el autor.|Implementos de seguridad|Flota acuática|Vestuario de prestigio|tienes {0} estrellas
+## en
+Deliver|Streak|Run|Circuit|Garage|Story|Pocket streak|Train driver|Lookouts|Settings
+Beat the print deadline|On the real bike paths|Car races around the island|All 17 vehicles|The route and the pages|The same streak in 2D pixels|Drive the train and the tram|Take in the valley|TODAY|The press woke up blank
+The words have rolled away!|Orbe Edition|Lost pages|Mr. L. clues|pages|stars|best|on foot|Loading Orbe…|Try again
+Paused|Continue|Back to the cover|Postcard mode (look at the city)|Seasons and level|Story, Acts and Postcards|Races|Errand on the way (EMSAY)|Report a problem|Close
+Language|Game language|Controls|Picture|Sound|Accessibility|Steering|Free: the stick points where you go|Handlebar: sideways turns, up speeds up|Auto-run: tap a side to turn
+Stick|Floating (where you touch)|Fixed|Stick size|Stick opacity|Left-handed (stick on the right)|Camera sensitivity|Invert camera turn|Time of day|Weather
+Quality (after restart)|Automatic|High|Medium|Low (modest phone)|Interface size|Comic voices (ZAP!) on big moves|Less motion (no camera sway)|No rush: double time for errands, streaks and timed missions|Starting view
+Level {0}|Season {0}|EMSAY intern|{0} of {1} experience|Beat the guide to keep climbing. Your experience is saved.|Race the guide|Jump to this season|Newsroom orders|What you earn|Style and voices
+Shop and support|Open everything and support|Your collection|You levelled up|These are yours from today:|Nothing left to win: it is all yours.|Guide beaten|You beat {0}|Your career at EMSAY|Season {0}: {1}
+of {0} things are yours|Everything can be earned by playing. Buying is only a shortcut, and a way to support us.|Unlocked version|All ten seasons, every vehicle and the whole wardrobe, forever and with no ads. Follow your story or jump wherever you like.|Open everything, free|All ten seasons, every vehicle and the whole wardrobe at once, with no ads. Your story stays where it is. If you would rather earn it all by playing, leave this alone.|Open everything|Support the press|It is optional and changes nothing in the game: it helps more cities happen.|Restore my purchases
+Donations open very soon.|Make a donation|Also in stores|Coming soon to Google Play, the App Store, Steam, Epic Games and the Microsoft Store.|Coming very soon, for {0}|One ad for each level you gain. That keeps the game free.|EMSAY classifieds|You can also buy each thing on its own, in the Garage.|Thank you for your support. The press will hum for you.|You have the complete game: every season, all 100 levels, the vehicles and the wardrobe, with no ads.
+Use|On|In use|Choose|Free|Yours|Earned at level {0}|Speed|{0} pages|up to {0} km/h
+Vehicle|Headwear|Clothes|Paint|Trail|Companion|Back|Comic voices|Visual style|Title
+On foot|Quad skates|Inline skates|Skateboard|Longboard|Kick scooter|Unicycle|Bicycle|Cargo trike|Electric bike
+Electric scooter|Electric unicycle|Electric moped|Delivery motorbike|Press car|EMSAY truck|Jetpack|Skin|Hair|Helmet
+Back|EMSAY backpack|{0} vehicles|Choose how to get around. Every vehicle is earned by levelling up, and pages can get it for you sooner.|Your courier|Companions and trails|Travel {0} km around the city|Make {0} deliveries|Make {0} perfect deliveries|Jump {0} times
+Slip past {0} people without touching them|Turn {0} corners|Rescue {0} lost pages|Finish {0} errands on the way|Boost {0} times|Bank {0} streaks|Stop at {0} red lights|Find {0} of Mr. Lugares' clues|Grind {0} m of rail|Land {0} tricks
+Stick {0} stamps in the valley album|Finish {0} story missions|Win {0} duels against rivals on the road|Pick up {0} power-ups|Cover {0} m in a single run|Score {0} points in a single run|Make {0} deliveries in a single run|Respect {0} traffic lights in a single run|{0} will settle for {1}|Order done: {0}
+The blank press|Neon on wheels|Letters with no address|Savannah lungs|The art of braking|Railings in bloom|EMSAY crosses the sea|The sky gets mail too|The Ink Lightning|The first edition
+Follow the bike path|Map|Jump|Run|Brake|Get off|Change vehicle|Leave the postcard|Save postcard|Run over ({0}): {1} m, {2} pages and {3} points
+Streak banked!|Streak over|Pick up the bundle at the blue ring|Bundle picked up! Take it to the golden ring|LEVEL {0}!|YOU DID IT!|You nearly caught {0}: {1} to go|Mission complete|Lost page|New: {0}
+The season's own|Changes as you progress|Each season prints the world in a different ink. Let it change by itself or keep the one you like best.|Follow the GPS to the bike path and tap «Follow the bike path»|Find a green bike path to run the challenge|Everything open: seasons, vehicles and wardrobe|Always morning|Always afternoon|Always night|You are still on foot. The kick scooter arrives at level 2.
+Parkour: you vault rocks, fences and bollards by yourself|Double jump in the air|Wheels in line: puddles don't knock you down|High ollie and tricks ×2|Faster descents without losing control|Balance: wobbling lasts 2.2 s (not 3 s)|Tightrope walker: side bumps don't shake you|Deliveries ×2 (points and coins)|Assist: climbs don't slow you
+Power-ups last 35% longer|Mini magnet: attracts nearby coins|Big battery: +50% energy|Bodywork: takes a hit every 45 s|Crew: deliveries are made for you, and perfectly|Thrust: 4 mid-air boosts and a slow fall|+15% points|Takes to the street|deliveries +25%|no jump|walks at {0}|runs at {0} km/h
+Fly without holding: one tap on jump turns on the jetpack or the plane and another turns it off|Vibration on buttons (if your phone has it)|Move forward automatically when you get on a vehicle|Curved world (applies when you reopen the game)|The ten seasons|Its own ink, dots and color|The usual ones|Created and directed by the author.|Safety gear|Boats|Prestige wardrobe|you have {0} stars
+## pt
+Entregar|Sequência|Corrida|Circuito|Garagem|História|Sequência de bolso|Maquinista|Mirantes|Ajustes
+Contra o fechamento da edição|Pelas ciclovias de verdade|Corridas de carro na ilha|Os 17 veículos|A rota e as páginas|A mesma sequência em 2D com pixels|Conduza o trem e o bonde|Contemple o vale|HOJE|A rotativa amanheceu em branco
+As palavras saíram rodando!|Edição de Orbe|Páginas perdidas|Pistas do Sr. L.|páginas|estrelas|recorde|a pé|Carregando Orbe…|Tentar de novo
+Pausa|Continuar|Voltar à capa|Modo postal (olhar a cidade)|Temporadas e nível|História, Atos e Postais|Corridas|Encomenda no caminho (EMSAY)|Relatar um problema|Fechar
+Idioma|Idioma do jogo|Controles|Imagem|Som|Acessibilidade|Direção|Livre: o controle aponta para onde você vai|Guidão: de lado vira, para cima acelera|Anda sozinho: toque de um lado para virar
+Controle|Flutuante (onde você tocar)|Fixo|Tamanho do controle|Opacidade do controle|Canhoto (controle à direita)|Sensibilidade da câmera|Inverter o giro da câmera|Hora do dia|O tempo
+Qualidade (ao reiniciar)|Automática|Alta|Média|Baixa (celular modesto)|Tamanho da interface|Vozes de quadrinho (ZÁS!) nas jogadas|Menos movimento (sem balanço da câmera)|Sem pressa: o dobro do tempo nas encomendas, na sequência e nas missões com relógio|Visão ao começar
+Nível {0}|Temporada {0}|Estagiário da EMSAY|{0} de {1} de experiência|Falta superar o guia para continuar subindo. Sua experiência fica guardada.|Correr contra o guia|Pular para esta temporada|Pedidos da redação|O que você ganha|Estilo e vozes
+Loja e apoio|Abrir tudo e apoiar|Sua coleção|Você subiu de nível|Isto é seu a partir de hoje:|Não falta ganhar mais nada: é tudo seu.|Guia superado|Você superou {0}|Sua carreira na EMSAY|Temporada {0}: {1}
+de {0} coisas são suas|Tudo se ganha jogando. Comprar é só um atalho, e um jeito de nos apoiar.|Versão desbloqueada|As dez temporadas, os veículos e o figurino para sempre, e sem anúncios. Siga sua história ou pule para onde quiser.|Abrir tudo, grátis|As dez temporadas, os veículos e o figurino de uma vez, sem anúncios. Sua história continua onde está. Se prefere ganhar tudo jogando, não toque aqui.|Abrir tudo|Apoiar a rotativa|É opcional e não muda nada no jogo: ajuda a existirem mais cidades.|Restaurar minhas compras
+A opção de doar abre muito em breve.|Fazer uma doação|Também nas lojas|Em breve no Google Play, App Store, Steam, Epic Games e Microsoft Store.|Muito em breve, por {0}|Um anúncio por nível que você sobe. Assim o jogo continua grátis.|Classificados da EMSAY|Cada coisa também se compra sozinha, na Garagem.|Obrigado pelo apoio. A rotativa vai cantarolar por você.|Você tem o jogo completo: todas as temporadas, os 100 níveis, os veículos e o figurino, sem anúncios.
+Usar|Vestido|Em uso|Escolher|Grátis|Seu|Ganha-se no nível {0}|Velocidade|{0} páginas|até {0} km/h
+Veículo|Para a cabeça|Roupa|Pintura|Rastro|Companheiro|Para as costas|Vozes de quadrinho|Estilo visual|Título
+A pé|Patins quad|Patins em linha|Skate|Longboard|Patinete|Monociclo|Bicicleta|Triciclo de carga|Bicicleta elétrica
+Patinete elétrico|Monociclo elétrico|Scooter elétrica|Moto de entrega|Carro da imprensa|Caminhão EMSAY|Jetpack|Pele|Cabelo|Capacete
+Costas|Mochila da EMSAY|{0} veículos|Escolha como percorrer a cidade. Cada veículo se ganha subindo de nível, e com páginas você pode adiantar.|Seu entregador|Companheiros e rastros|Percorra {0} km pela cidade|Faça {0} entregas|Faça {0} entregas perfeitas|Pule {0} vezes
+Passe raspando por {0} pessoas sem tocá-las|Dobre {0} esquinas|Resgate {0} páginas perdidas|Cumpra {0} encomendas no caminho|Use o impulso {0} vezes|Garanta {0} sequências|Respeite {0} sinais vermelhos|Encontre {0} pistas do Senhor Lugares|Deslize {0} m em corrimãos|Faça {0} manobras
+Cole {0} figurinhas do álbum do vale|Cumpra {0} missões da história|Vença {0} duelos contra rivais na via|Pegue {0} poderes|Percorra {0} m em uma só corrida|Some {0} pontos em uma só corrida|Faça {0} entregas em uma só corrida|Respeite {0} sinais em uma só corrida|{0} deixa por {1}|Pedido cumprido: {0}
+A rotativa em branco|Neon sobre rodas|Cartas sem endereço|Pulmão de savana|A arte de frear|Corrimãos em flor|A EMSAY cruza o mar|O céu também recebe entrega|O Relâmpago da Tinta|A primeira edição
+Seguir a ciclovia|Mapa|Pular|Correr|Frear|Descer do veículo|Trocar de veículo|Sair do postal|Salvar postal|Fim da corrida ({0}): {1} m, {2} páginas e {3} pontos
+Sequência garantida!|Sequência encerrada|Pegue o lote no aro azul|Lote na mão! Leve ao aro dourado|NÍVEL {0}!|VOCÊ SUPEROU!|Quase alcançou {0}: faltou {1}|Missão cumprida|Página perdida|Novo: {0}
+A da temporada|Muda conforme você avança|Cada temporada imprime o mundo com outra tinta. Deixe mudar sozinho ou fique com a que mais gostar.|Siga o GPS até a ciclovia e toque em «Seguir a ciclovia»|Procure uma ciclovia verde para correr o desafio|Tudo aberto: temporadas, veículos e figurino|Sempre de manhã|Sempre de tarde|Sempre de noite|Você ainda está a pé. O patinete chega no nível 2.
+Parkour: você pula sozinho pedras, cercas e balizas|Pulo duplo no ar|Rodas em linha: as poças não derrubam você|Ollie alto e manobras ×2|Descidas mais rápidas sem perder o controle|Equilíbrio: o tropeço dura 2,2 s (não 3 s)|Equilibrista: esbarrões laterais não desequilibram|Entregas ×2 (pontos e moedas)|Assistência: as subidas não freiam você
+Poderes duram 35 % mais|Mini-ímã: atrai moedas próximas|Bateria grande: +50 % de energia|Carroceria: aguenta uma batida a cada 45 s|Equipe: as entregas saem sozinhas e perfeitas|Propulsão: 4 impulsos no ar e queda lenta|+15 % de pontos|Vai para a rua|entregas +25 %|não pula|anda a {0}|corre a {0} km/h
+Voar sem segurar: um toque em pular liga o jetpack ou o avião e outro desliga|Vibração nos botões (se o celular tiver)|Avanço automático ao subir em um veículo|Mundo arredondado (vale ao reabrir o jogo)|As dez temporadas|Tinta, retícula e cor próprias|As de sempre|Criado e dirigido pelo autor.|Itens de segurança|Frota aquática|Figurino de prestígio|você tem {0} estrelas
+## fr
+Livrer|Série|Course|Circuit|Garage|Histoire|Série de poche|Conducteur|Belvédères|Réglages
+Contre le bouclage de l'édition|Sur les vraies pistes cyclables|Courses de voitures sur l'île|Les 17 véhicules|La route et les pages|La même série en 2D et en pixels|Conduis le train et le tramway|Contemple la vallée|AUJOURD'HUI|La rotative s'est réveillée blanche
+Les mots sont partis en roulant !|Édition d'Orbe|Pages perdues|Indices de M. L.|pages|étoiles|record|à pied|Chargement d'Orbe…|Réessayer
+Pause|Continuer|Retour à la une|Mode carte postale (regarder la ville)|Saisons et niveau|Histoire, actes et cartes postales|Courses|Commande en chemin (EMSAY)|Signaler un problème|Fermer
+Langue|Langue du jeu|Commandes|Image|Son|Accessibilité|Conduite|Libre : le stick montre où tu vas|Guidon : côté pour tourner, haut pour accélérer|Avance seul : touche un côté pour tourner
+Stick|Flottant (là où tu touches)|Fixe|Taille du stick|Opacité du stick|Gaucher (stick à droite)|Sensibilité de la caméra|Inverser la rotation de la caméra|Heure du jour|La météo
+Qualité (au redémarrage)|Automatique|Haute|Moyenne|Basse (téléphone modeste)|Taille de l'interface|Voix de BD (VLAN !) sur les beaux coups|Moins de mouvement (caméra stable)|Sans hâte : deux fois plus de temps pour les commandes, la série et les missions chronométrées|Vue au départ
+Niveau {0}|Saison {0}|Stagiaire d'EMSAY|{0} sur {1} d'expérience|Il faut battre le guide pour continuer à monter. Ton expérience est gardée.|Courir contre le guide|Sauter à cette saison|Commandes de la rédaction|Ce que tu gagnes|Style et voix
+Boutique et soutien|Tout ouvrir et soutenir|Ta collection|Tu montes de niveau|C'est à toi dès aujourd'hui :|Plus rien à gagner : tout est à toi.|Guide battu|Tu as battu {0}|Ta carrière à EMSAY|Saison {0} : {1}
+choses sur {0} sont à toi|Tout se gagne en jouant. Acheter n'est qu'un raccourci, et une façon de nous soutenir.|Version débloquée|Les dix saisons, les véhicules et la garde-robe pour toujours, sans publicité. Suis ton histoire ou saute où tu veux.|Tout ouvrir, gratuitement|Les dix saisons, les véhicules et la garde-robe d'un coup, sans publicité. Ton histoire reste où elle en est. Si tu préfères tout gagner en jouant, n'y touche pas.|Tout ouvrir|Soutenir la rotative|C'est facultatif et ne change rien au jeu : cela aide à créer d'autres villes.|Restaurer mes achats
+Les dons ouvrent très bientôt.|Faire un don|Aussi en magasin|Bientôt sur Google Play, l'App Store, Steam, Epic Games et le Microsoft Store.|Très bientôt, pour {0}|Une publicité par niveau gagné. C'est ce qui garde le jeu gratuit.|Petites annonces d'EMSAY|Chaque chose s'achète aussi seule, au Garage.|Merci pour ton soutien. La rotative fredonnera pour toi.|Tu as le jeu complet : toutes les saisons, les 100 niveaux, les véhicules et la garde-robe, sans publicité.
+Utiliser|Porté|En service|Choisir|Gratuit|À toi|Se gagne au niveau {0}|Vitesse|{0} pages|jusqu'à {0} km/h
+Véhicule|Pour la tête|Vêtement|Peinture|Traînée|Compagnon|Pour le dos|Voix de BD|Style visuel|Titre
+À pied|Patins à roulettes|Rollers en ligne|Skate|Longboard|Trottinette|Monocycle|Vélo|Triporteur|Vélo électrique
+Trottinette électrique|Gyroroue|Scooter électrique|Moto de livraison|Voiture de presse|Camion EMSAY|Jetpack|Peau|Cheveux|Casque
+Dos|Sac à dos EMSAY|{0} véhicules|Choisis comment parcourir la ville. Chaque véhicule se gagne en montant de niveau, et des pages peuvent l'avancer.|Ton coursier|Compagnons et traînées|Parcours {0} km en ville|Fais {0} livraisons|Fais {0} livraisons parfaites|Saute {0} fois
+Frôle {0} personnes sans les toucher|Tourne à {0} coins de rue|Sauve {0} pages perdues|Termine {0} commandes en chemin|Utilise l'élan {0} fois|Assure {0} séries|Respecte {0} feux rouges|Trouve {0} indices de Monsieur Lugares|Glisse {0} m sur des rampes|Réussis {0} figures
+Colle {0} vignettes dans l'album de la vallée|Termine {0} missions de l'histoire|Gagne {0} duels contre des rivaux sur la voie|Ramasse {0} pouvoirs|Parcours {0} m en une seule course|Marque {0} points en une seule course|Fais {0} livraisons en une seule course|Respecte {0} feux en une seule course|{0} te le laisse à {1}|Commande remplie : {0}
+La rotative blanche|Néon sur roues|Lettres sans adresse|Poumons de savane|L'art de freiner|Rampes en fleurs|EMSAY traverse la mer|Le ciel aussi reçoit du courrier|L'Éclair d'Encre|La première édition
+Suivre la piste cyclable|Carte|Sauter|Courir|Freiner|Descendre du véhicule|Changer de véhicule|Quitter la carte postale|Enregistrer la carte|Fin de la course ({0}) : {1} m, {2} pages et {3} points
+Série assurée !|Série terminée|Prends le lot dans l'anneau bleu|Lot en main ! Porte-le à l'anneau doré|NIVEAU {0} !|TU L'AS FAIT !|Tu as presque rattrapé {0} : il manquait {1}|Mission accomplie|Page perdue|Nouveau : {0}
+Celui de la saison|Change quand tu avances|Chaque saison imprime le monde avec une autre encre. Laisse-le changer seul ou garde celle que tu préfères.|Suis le GPS jusqu'à la piste cyclable et touche « Suivre la piste cyclable »|Cherche une piste cyclable verte pour courir le défi|Tout est ouvert : saisons, véhicules et garde-robe|Toujours le matin|Toujours l'après-midi|Toujours la nuit|Tu es encore à pied. La trottinette arrive au niveau 2.
+Parkour : tu franchis seul rochers, barrières et bornes|Double saut en l'air|Roues en ligne : les flaques ne te renversent pas|Ollie haut et figures ×2|Descentes plus rapides sans perdre le contrôle|Équilibre : le vacillement dure 2,2 s (pas 3 s)|Funambule : les chocs de côté ne te secouent pas|Livraisons ×2 (points et pièces)|Assistance : les montées ne te freinent pas
+Pouvoirs +35 % de durée|Mini-aimant : attire les pièces proches|Grande batterie : +50 % d'énergie|Carrosserie : encaisse un choc toutes les 45 s|Équipe : les livraisons se font seules, à la perfection|Propulsion : 4 élans en l'air et chute lente|+15 % de points|Va sur la chaussée|livraisons +25 %|ne saute pas|marche à {0}|court à {0} km/h
+Voler sans maintenir : une touche sur sauter allume le jetpack ou l'avion, une autre l'éteint|Vibration des boutons (si le téléphone le permet)|Avance automatique en montant sur un véhicule|Monde arrondi (appliqué à la réouverture)|Les dix saisons|Encre, trame et couleur à elle|Celles de toujours|Créé et dirigé par l'auteur.|Équipement de sécurité|Bateaux|Garde-robe de prestige|tu as {0} étoiles
+## de
+Ausliefern|Serie|Lauf|Rundkurs|Garage|Geschichte|Taschenserie|Lokführer|Aussichten|Einstellungen
+Gegen den Redaktionsschluss|Auf echten Radwegen|Autorennen auf der Insel|Alle 17 Fahrzeuge|Die Route und die Seiten|Dieselbe Serie in 2D-Pixeln|Fahre Zug und Straßenbahn|Genieße das Tal|HEUTE|Die Druckmaschine erwachte leer
+Die Wörter sind davongerollt!|Orbe-Ausgabe|Verlorene Seiten|Hinweise v. Hr. L.|Seiten|Sterne|Rekord|zu Fuß|Orbe wird geladen…|Nochmal versuchen
+Pause|Weiter|Zurück zum Titelblatt|Postkartenmodus (Stadt ansehen)|Staffeln und Level|Geschichte, Akte und Postkarten|Rennen|Auftrag unterwegs (EMSAY)|Problem melden|Schließen
+Sprache|Spielsprache|Steuerung|Bild|Ton|Barrierefreiheit|Lenkung|Frei: Der Stick zeigt, wohin du willst|Lenker: seitlich lenken, nach oben beschleunigen|Automatisch vorwärts: Seite antippen zum Lenken
+Stick|Schwebend (wo du tippst)|Fest|Größe des Sticks|Deckkraft des Sticks|Linkshänder (Stick rechts)|Kameraempfindlichkeit|Kameradrehung umkehren|Tageszeit|Wetter
+Qualität (nach Neustart)|Automatisch|Hoch|Mittel|Niedrig (einfaches Handy)|Größe der Oberfläche|Comic-Rufe (ZACK!) bei starken Aktionen|Weniger Bewegung (ruhige Kamera)|Ohne Eile: doppelte Zeit für Aufträge, Serien und Missionen mit Uhr|Ansicht beim Start
+Level {0}|Staffel {0}|EMSAY-Praktikant|{0} von {1} Erfahrung|Schlage den Guide, um weiter aufzusteigen. Deine Erfahrung bleibt erhalten.|Gegen den Guide laufen|Zu dieser Staffel springen|Aufträge der Redaktion|Das gewinnst du|Stil und Rufe
+Shop und Unterstützung|Alles öffnen und unterstützen|Deine Sammlung|Level aufgestiegen|Das gehört ab heute dir:|Es gibt nichts mehr zu gewinnen: Alles gehört dir.|Guide geschlagen|Du hast {0} geschlagen|Deine Karriere bei EMSAY|Staffel {0}: {1}
+von {0} Dingen gehören dir|Alles lässt sich erspielen. Kaufen ist nur eine Abkürzung und eine Art, uns zu unterstützen.|Freigeschaltete Version|Alle zehn Staffeln, Fahrzeuge und Outfits für immer und ohne Werbung. Folge deiner Geschichte oder springe, wohin du willst.|Alles öffnen, gratis|Alle zehn Staffeln, Fahrzeuge und Outfits auf einmal, ohne Werbung. Deine Geschichte bleibt, wo sie ist. Wenn du lieber alles erspielst, lass es zu.|Alles öffnen|Die Druckmaschine unterstützen|Freiwillig und ohne Einfluss auf das Spiel: Es hilft, dass weitere Städte entstehen.|Käufe wiederherstellen
+Spenden sind sehr bald möglich.|Spenden|Auch in Stores|Bald bei Google Play, im App Store, bei Steam, Epic Games und im Microsoft Store.|Sehr bald, für {0}|Eine Anzeige pro erreichtem Level. So bleibt das Spiel kostenlos.|EMSAY-Kleinanzeigen|Jedes Teil gibt es auch einzeln in der Garage.|Danke für deine Unterstützung. Die Druckmaschine summt für dich.|Du hast das ganze Spiel: alle Staffeln, 100 Level, Fahrzeuge und Outfits, ohne Werbung.
+Nutzen|Angelegt|In Gebrauch|Wählen|Gratis|Deins|Gibt es auf Level {0}|Tempo|{0} Seiten|bis {0} km/h
+Fahrzeug|Für den Kopf|Kleidung|Lackierung|Spur|Begleiter|Für den Rücken|Comic-Rufe|Stil|Titel
+Zu Fuß|Rollschuhe|Inlineskates|Skateboard|Longboard|Tretroller|Einrad|Fahrrad|Lastendreirad|E-Bike
+E-Scooter|Elektrisches Einrad|Elektroroller|Liefermotorrad|Presseauto|EMSAY-Lkw|Jetpack|Haut|Haare|Helm
+Rücken|EMSAY-Rucksack|{0} Fahrzeuge|Wähle, wie du durch die Stadt kommst. Jedes Fahrzeug gibt es durch Levelaufstieg, mit Seiten auch früher.|Dein Bote|Begleiter und Spuren|Lege {0} km in der Stadt zurück|Mache {0} Lieferungen|Mache {0} perfekte Lieferungen|Springe {0}-mal
+Husche an {0} Leuten vorbei, ohne sie zu berühren|Biege an {0} Ecken ab|Rette {0} verlorene Seiten|Erledige {0} Aufträge unterwegs|Nutze den Schub {0}-mal|Sichere {0} Serien|Halte an {0} roten Ampeln|Finde {0} Hinweise von Señor Lugares|Grinde {0} m Geländer|Schaffe {0} Tricks
+Klebe {0} Bilder ins Talalbum|Schließe {0} Story-Missionen ab|Gewinne {0} Duelle gegen Rivalen|Sammle {0} Power-ups|Schaffe {0} m in einem Lauf|Hole {0} Punkte in einem Lauf|Mache {0} Lieferungen in einem Lauf|Beachte {0} Ampeln in einem Lauf|{0} gibt sich mit {1} zufrieden|Auftrag erfüllt: {0}
+Die leere Druckmaschine|Neon auf Rädern|Briefe ohne Adresse|Savannenlunge|Die Kunst des Bremsens|Geländer in Blüte|EMSAY überquert das Meer|Auch der Himmel bekommt Post|Der Tintenblitz|Die erste Ausgabe
+Dem Radweg folgen|Karte|Springen|Rennen|Bremsen|Absteigen|Fahrzeug wechseln|Postkarte verlassen|Postkarte speichern|Lauf zu Ende ({0}): {1} m, {2} Seiten und {3} Punkte
+Serie gesichert!|Serie beendet|Hol das Bündel am blauen Ring|Bündel dabei! Bring es zum goldenen Ring|LEVEL {0}!|GESCHAFFT!|Fast hättest du {0} eingeholt: Es fehlten {1}|Mission erfüllt|Verlorene Seite|Neu: {0}
+Der Stil der Staffel|Wechselt mit deinem Fortschritt|Jede Staffel druckt die Welt in anderer Tinte. Lass sie wechseln oder behalte deinen Liebling.|Folge dem GPS zum Radweg und tippe auf «Dem Radweg folgen»|Such einen grünen Radweg für die Herausforderung|Alles offen: Staffeln, Fahrzeuge und Outfits|Immer morgens|Immer nachmittags|Immer nachts|Du bist noch zu Fuß. Den Tretroller gibt es auf Level 2.
+Parkour: Du springst von selbst über Felsen, Zäune und Poller|Doppelsprung in der Luft|Rollen in Reihe: Pfützen werfen dich nicht um|Hoher Ollie und Tricks ×2|Schneller bergab ohne Kontrollverlust|Gleichgewicht: Wanken dauert 2,2 s (nicht 3 s)|Seiltänzer: Seitliche Rempler stören dich nicht|Lieferungen ×2 (Punkte und Münzen)|Unterstützung: Steigungen bremsen dich nicht
+Power-ups halten 35 % länger|Mini-Magnet: zieht nahe Münzen an|Großer Akku: +50 % Energie|Karosserie: steckt alle 45 s einen Stoß weg|Team: Lieferungen klappen von selbst und perfekt|Schub: 4 Schübe in der Luft und langsamer Fall|+15 % Punkte|Fährt auf der Straße|Lieferungen +25 %|springt nicht|geht {0}|rennt {0} km/h
+Fliegen ohne Halten: einmal Springen startet Jetpack oder Flugzeug, noch einmal stoppt|Vibration bei Tasten (falls das Handy es kann)|Automatisch vorwärts beim Aufsteigen|Gewölbte Welt (gilt nach Neustart)|Die zehn Staffeln|Eigene Tinte, Raster und Farbe|Die üblichen|Erdacht und geleitet vom Autor.|Sicherheitsausrüstung|Boote|Prestige-Garderobe|du hast {0} Sterne
+## it
+Consegna|Serie|Corsa|Circuito|Garage|Storia|Serie tascabile|Macchinista|Belvedere|Impostazioni
+Contro la chiusura dell'edizione|Sulle vere piste ciclabili|Gare d'auto sull'isola|I 17 veicoli|Il percorso e le pagine|La stessa serie in 2D e a pixel|Guida il treno e il tram|Contempla la valle|OGGI|La rotativa si è svegliata in bianco
+Le parole sono rotolate via!|Edizione di Orbe|Pagine perdute|Indizi del Sig. L.|pagine|stelle|record|a piedi|Caricamento di Orbe…|Riprova
+Pausa|Continua|Torna alla copertina|Modalità cartolina (guarda la città)|Stagioni e livello|Storia, atti e cartoline|Gare|Commissione al volo (EMSAY)|Segnala un problema|Chiudi
+Lingua|Lingua del gioco|Comandi|Immagine|Suono|Accessibilità|Guida|Libera: la leva indica dove vai|Manubrio: di lato gira, su accelera|Avanza da solo: tocca un lato per girare
+Leva|Mobile (dove tocchi)|Fissa|Dimensione della leva|Opacità della leva|Mancino (leva a destra)|Sensibilità della camera|Inverti la rotazione della camera|Ora del giorno|Il tempo
+Qualità (al riavvio)|Automatica|Alta|Media|Bassa (telefono modesto)|Dimensione dell'interfaccia|Voci da fumetto (ZAC!) nelle giocate|Meno movimento (camera ferma)|Senza fretta: il doppio del tempo per commissioni, serie e missioni a tempo|Vista iniziale
+Livello {0}|Stagione {0}|Tirocinante di EMSAY|{0} di {1} di esperienza|Devi superare la guida per continuare a salire. La tua esperienza resta salvata.|Corri contro la guida|Salta a questa stagione|Ordini della redazione|Cosa vinci|Stile e voci
+Negozio e sostegno|Apri tutto e sostieni|La tua collezione|Sei salito di livello|Da oggi è tuo:|Non resta altro da vincere: è tutto tuo.|Guida superata|Hai superato {0}|La tua carriera a EMSAY|Stagione {0}: {1}
+di {0} cose sono tue|Tutto si vince giocando. Comprare è solo una scorciatoia e un modo per sostenerci.|Versione sbloccata|Le dieci stagioni, i veicoli e il guardaroba per sempre, senza pubblicità. Segui la tua storia o salta dove vuoi.|Apri tutto, gratis|Le dieci stagioni, i veicoli e il guardaroba in un colpo solo, senza pubblicità. La tua storia resta dov'è. Se preferisci vincere tutto giocando, non toccarlo.|Apri tutto|Sostieni la rotativa|È facoltativo e non cambia nulla nel gioco: aiuta a creare altre città.|Ripristina i miei acquisti
+Le donazioni aprono molto presto.|Fai una donazione|Anche nei negozi|Presto su Google Play, App Store, Steam, Epic Games e Microsoft Store.|Molto presto, a {0}|Un annuncio per ogni livello che sali. Così il gioco resta gratis.|Annunci di EMSAY|Ogni cosa si compra anche da sola, nel Garage.|Grazie per il sostegno. La rotativa canticchierà per te.|Hai il gioco completo: tutte le stagioni, i 100 livelli, i veicoli e il guardaroba, senza pubblicità.
+Usa|Indossato|In uso|Scegli|Gratis|Tuo|Si vince al livello {0}|Velocità|{0} pagine|fino a {0} km/h
+Veicolo|Per la testa|Abiti|Vernice|Scia|Compagno|Per la schiena|Voci da fumetto|Stile visivo|Titolo
+A piedi|Pattini a rotelle|Pattini in linea|Skate|Longboard|Monopattino|Monociclo|Bicicletta|Triciclo da carico|Bici elettrica
+Monopattino elettrico|Monoruota elettrica|Scooter elettrico|Moto da consegna|Auto della stampa|Camion EMSAY|Jetpack|Pelle|Capelli|Casco
+Schiena|Zaino EMSAY|{0} veicoli|Scegli come girare la città. Ogni veicolo si vince salendo di livello, e con le pagine puoi anticiparlo.|Il tuo corriere|Compagni e scie|Percorri {0} km in città|Fai {0} consegne|Fai {0} consegne perfette|Salta {0} volte
+Sfiora {0} persone senza toccarle|Gira a {0} angoli|Salva {0} pagine perdute|Completa {0} commissioni al volo|Usa lo slancio {0} volte|Assicura {0} serie|Rispetta {0} semafori rossi|Trova {0} indizi del Signor Lugares|Scivola per {0} m sui corrimano|Fai {0} acrobazie
+Incolla {0} figurine nell'album della valle|Completa {0} missioni della storia|Vinci {0} duelli contro i rivali|Raccogli {0} poteri|Percorri {0} m in una sola corsa|Fai {0} punti in una sola corsa|Fai {0} consegne in una sola corsa|Rispetta {0} semafori in una sola corsa|{0} si accontenta di {1}|Ordine completato: {0}
+La rotativa in bianco|Neon su ruote|Lettere senza indirizzo|Polmoni di savana|L'arte di frenare|Corrimano in fiore|EMSAY attraversa il mare|Anche il cielo riceve posta|Il Fulmine d'Inchiostro|La prima edizione
+Segui la ciclabile|Mappa|Salta|Corri|Frena|Scendi dal veicolo|Cambia veicolo|Esci dalla cartolina|Salva la cartolina|Fine della corsa ({0}): {1} m, {2} pagine e {3} punti
+Serie assicurata!|Serie finita|Prendi il pacco nell'anello blu|Pacco preso! Portalo all'anello dorato|LIVELLO {0}!|CE L'HAI FATTA!|Hai quasi raggiunto {0}: mancavano {1}|Missione compiuta|Pagina perduta|Nuovo: {0}
+Quello della stagione|Cambia mentre avanzi|Ogni stagione stampa il mondo con un altro inchiostro. Lascia che cambi da solo o tieni quello che preferisci.|Segui il GPS fino alla ciclabile e tocca «Segui la ciclabile»|Cerca una ciclabile verde per correre la sfida|Tutto aperto: stagioni, veicoli e guardaroba|Sempre mattina|Sempre pomeriggio|Sempre notte|Sei ancora a piedi. Il monopattino arriva al livello 2.
+Parkour: salti da solo rocce, recinzioni e paletti|Doppio salto in aria|Ruote in linea: le pozzanghere non ti fanno cadere|Ollie alto e acrobazie ×2|Discese più veloci senza perdere il controllo|Equilibrio: il barcollamento dura 2,2 s (non 3 s)|Funambolo: gli urti laterali non ti sbilanciano|Consegne ×2 (punti e monete)|Assistenza: le salite non ti frenano
+Poteri +35 % di durata|Mini calamita: attira le monete vicine|Batteria grande: +50 % di energia|Carrozzeria: regge un colpo ogni 45 s|Squadra: le consegne si fanno da sole e perfette|Propulsione: 4 slanci in aria e caduta lenta|+15 % di punti|Va in strada|consegne +25 %|non salta|cammina a {0}|corre a {0} km/h
+Volare senza tenere premuto: un tocco su salta accende jetpack o aereo, un altro spegne|Vibrazione dei tasti (se il telefono ce l'ha)|Avanzamento automatico quando sali su un veicolo|Mondo arrotondato (vale alla riapertura)|Le dieci stagioni|Inchiostro, retino e colore propri|Quelle di sempre|Creato e diretto dall'autore.|Dotazioni di sicurezza|Flotta acquatica|Guardaroba di prestigio|hai {0} stelle
+## ru
+Развозить|Серия|Забег|Кольцо|Гараж|История|Карманная серия|Машинист|Смотровые|Настройки
+Успей до сдачи номера|По настоящим велодорожкам|Автогонки по острову|Все 17 видов транспорта|Маршрут и страницы|Та же серия в 2D и пикселях|Веди поезд и трамвай|Полюбуйся долиной|СЕГОДНЯ|Печатный станок проснулся пустым
+Слова укатились прочь!|Выпуск Орбе|Потерянные страницы|Подсказки г-на Л.|страниц|звёзд|рекорд|пешком|Загрузка Орбе…|Повторить
+Пауза|Дальше|На обложку|Режим открытки (смотреть на город)|Сезоны и уровень|История, акты и открытки|Гонки|Заказ по пути (EMSAY)|Сообщить о проблеме|Закрыть
+Язык|Язык игры|Управление|Изображение|Звук|Доступность|Руление|Свободно: стик показывает, куда ехать|Руль: вбок — поворот, вверх — газ|Едет сам: коснись края, чтобы повернуть
+Стик|Плавающий (где коснёшься)|На месте|Размер стика|Непрозрачность стика|Для левши (стик справа)|Чувствительность камеры|Инвертировать поворот камеры|Время суток|Погода
+Качество (после перезапуска)|Авто|Высокое|Среднее|Низкое (слабый телефон)|Размер интерфейса|Комиксные возгласы (БАЦ!)|Меньше движения (камера не качается)|Без спешки: вдвое больше времени на заказы, серии и задания с часами|Вид при старте
+Уровень {0}|Сезон {0}|Стажёр EMSAY|{0} из {1} опыта|Чтобы расти дальше, обгони наставника. Опыт сохраняется.|Бежать против наставника|Перейти к этому сезону|Заказы редакции|Что ты получишь|Стиль и возгласы
+Магазин и поддержка|Открыть всё и поддержать|Твоя коллекция|Новый уровень|С сегодняшнего дня это твоё:|Выигрывать больше нечего: всё твоё.|Наставник побеждён|Ты обошёл наставника: {0}|Твоя карьера в EMSAY|Сезон {0}: {1}
+вещей из {0} уже твои|Всё можно получить в игре. Покупка — лишь короткий путь и способ нас поддержать.|Полная версия|Все десять сезонов, транспорт и гардероб навсегда и без рекламы. Иди по истории или прыгай куда хочешь.|Открыть всё бесплатно|Все десять сезонов, транспорт и гардероб сразу, без рекламы. История останется там, где была. Хочешь заработать всё сам — не трогай.|Открыть всё|Поддержать станок|Это по желанию и ничего не меняет в игре: помогает появиться новым городам.|Восстановить покупки
+Пожертвования откроются совсем скоро.|Сделать пожертвование|Также в магазинах|Скоро в Google Play, App Store, Steam, Epic Games и Microsoft Store.|Совсем скоро, за {0}|Одна реклама за каждый новый уровень. Поэтому игра бесплатна.|Объявления EMSAY|Каждую вещь можно купить и отдельно, в Гараже.|Спасибо за поддержку. Станок напоёт тебе мелодию.|У тебя полная игра: все сезоны, 100 уровней, транспорт и гардероб, без рекламы.
+Взять|Надето|Используется|Выбрать|Бесплатно|Твоё|Дают на уровне {0}|Скорость|{0} страниц|до {0} км/ч
+Транспорт|На голову|Одежда|Краска|След|Спутник|На спину|Комиксные возгласы|Стиль|Титул
+Пешком|Ролики-квады|Роликовые коньки|Скейт|Лонгборд|Самокат|Моноцикл|Велосипед|Грузовой трицикл|Электровелосипед
+Электросамокат|Моноколесо|Электроскутер|Мотоцикл курьера|Машина прессы|Грузовик EMSAY|Джетпак|Кожа|Волосы|Шлем
+Спина|Рюкзак EMSAY|Транспорт: {0}|Выбери, на чём ехать. Каждый транспорт дают за уровни, а страницы помогут получить его раньше.|Твой курьер|Спутники и следы|Проедь по городу {0} км|Сделай доставок: {0}|Сделай идеальных доставок: {0}|Прыгни раз: {0}
+Проскользни мимо людей, не задев: {0}|Поверни на углах: {0}|Спаси потерянных страниц: {0}|Выполни заказов по пути: {0}|Используй рывок раз: {0}|Закрепи серий: {0}|Остановись на красный раз: {0}|Найди подсказок сеньора Лугареса: {0}|Проскользи по перилам {0} м|Сделай трюков: {0}
+Наклей картинок в альбом долины: {0}|Выполни заданий истории: {0}|Выиграй дуэлей на дороге: {0}|Собери усилений: {0}|Пробеги {0} м за один забег|Набери {0} очков за один забег|Сделай {0} доставок за один забег|Пропусти {0} светофора за один забег|{0} согласен на {1}|Заказ выполнен: {0}
+Пустой станок|Неон на колёсах|Письма без адреса|Лёгкие саванны|Искусство тормозить|Перила в цвету|EMSAY пересекает море|Небу тоже нужна почта|Чернильная Молния|Первый выпуск
+Ехать по велодорожке|Карта|Прыжок|Бег|Тормоз|Слезть|Сменить транспорт|Выйти из открытки|Сохранить открытку|Забег окончен ({0}): {1} м, страниц {2}, очков {3}
+Серия закреплена!|Серия окончена|Возьми пачку в синем кольце|Пачка у тебя! Вези её в золотое кольцо|УРОВЕНЬ {0}!|ОБОГНАЛ!|Почти догнал ({0}): не хватило {1}|Задание выполнено|Потерянная страница|Новое: {0}
+Стиль сезона|Меняется вместе с тобой|Каждый сезон печатает мир другой краской. Пусть меняется сам или оставь любимый.|Следуй GPS до велодорожки и нажми «Ехать по велодорожке»|Найди зелёную велодорожку для вызова|Всё открыто: сезоны, транспорт и гардероб|Всегда утро|Всегда день|Всегда ночь|Ты пока пешком. Самокат дадут на уровне 2.
+Паркур: сам перепрыгиваешь камни, ограды и столбики|Двойной прыжок в воздухе|Колёса в ряд: лужи не сбивают с ног|Высокий олли и трюки ×2|Быстрее на спусках без потери управления|Равновесие: шатает 2,2 с (а не 3 с)|Канатоходец: толчки сбоку не страшны|Доставки ×2 (очки и монеты)|Помощь: подъёмы не тормозят
+Усиления длятся на 35 % дольше|Мини-магнит: притягивает монеты рядом|Большая батарея: +50 % энергии|Кузов: держит удар раз в 45 с|Бригада: доставки сами собой и идеально|Тяга: 4 рывка в воздухе и плавное падение|+15 % очков|Выезжает на дорогу|доставки +25 %|не прыгает|шаг {0}|бег {0} км/ч
+Полёт без удержания: касание прыжка включает джетпак или самолёт, ещё одно — выключает|Вибрация кнопок (если есть в телефоне)|Ехать вперёд автоматически, когда садишься|Закруглённый мир (после перезапуска игры)|Десять сезонов|Свои чернила, растр и цвет|Обычные|Создатель и руководитель — автор.|Защитное снаряжение|Лодки|Престижный гардероб|звёзд: {0}
+## ja
+配達する|連続配達|ランニング|サーキット|ガレージ|ストーリー|ポケット連続配達|運転士|展望台|設定
+締め切りとの勝負|本物の自転車道で|島のカーレース|全17種の乗り物|ルートとページ|同じ連続配達を2Dドットで|電車と路面電車を運転|谷を眺める|今日|輪転機が白紙で目を覚ました
+言葉たちが転がっていった！|オルベ版|失われたページ|L氏の手がかり|ページ|スター|記録|徒歩|オルベを読み込み中…|もう一度
+ポーズ|続ける|表紙に戻る|絵はがきモード（街を眺める）|シーズンとレベル|ストーリー・章・絵はがき|レース|道すがらの依頼（EMSAY）|問題を報告|閉じる
+言語|ゲームの言語|操作|画面|サウンド|アクセシビリティ|運転|フリー：スティックの方向へ進む|ハンドル：横で曲がり、上で加速|自動前進：左右をタップして曲がる
+スティック|フロート（触れた場所）|固定|スティックの大きさ|スティックの濃さ|左利き（スティックを右に）|カメラの感度|カメラの回転を反転|時間帯|天気
+画質（再起動後）|自動|高|中|低（控えめな端末）|画面表示の大きさ|コミック文字（ズバッ！）|動きを減らす（カメラを揺らさない）|ゆっくり：依頼・連続配達・時間制限つき任務の時間を2倍に|開始時の視点
+レベル{0}|シーズン{0}|EMSAY見習い|経験値 {0} / {1}|先に進むにはガイドを超えよう。経験値は保存されます。|ガイドに挑む|このシーズンへ飛ぶ|編集部からの注文|もらえるもの|スタイルと声
+ショップと応援|すべて開放と応援|コレクション|レベルアップ|今日からあなたのもの：|もう取るものはない。すべてあなたのもの。|ガイドを超えた|{0}を超えた|EMSAYでの歩み|シーズン{0}：{1}
+/ {0} 個があなたのもの|すべて遊んで手に入ります。購入は近道であり、応援の方法です。|フル開放版|全10シーズン、乗り物、衣装がずっと使えて広告なし。物語を続けても、好きな所へ飛んでもOK。|すべて無料で開放|全10シーズン、乗り物、衣装を一度に、広告なしで。物語は今の場所のまま。遊んで集めたい人は触らないで。|すべて開放|輪転機を応援|任意です。ゲームの内容は変わりません。新しい街づくりの力になります。|購入を復元
+寄付はまもなく受付開始。|寄付する|ストアでも|Google Play、App Store、Steam、Epic Games、Microsoft Storeに近日登場。|まもなく {0} で|レベルが上がるごとに広告は1つ。だからゲームは無料。|EMSAY三行広告|ガレージで一つずつ買うこともできます。|応援ありがとう。輪転機があなたに鼻歌を歌います。|完全版です：全シーズン、100レベル、乗り物、衣装、広告なし。
+使う|着用中|使用中|選ぶ|無料|所持|レベル{0}で獲得|速さ|{0}ページ|最高 {0} km/h
+乗り物|頭|服|ペイント|軌跡|相棒|背中|コミックの声|見た目|称号
+徒歩|ローラースケート|インラインスケート|スケートボード|ロングボード|キックスクーター|一輪車|自転車|荷物三輪車|電動自転車
+電動キックボード|電動一輪車|電動スクーター|配達バイク|取材車|EMSAYトラック|ジェットパック|肌|髪|ヘルメット
+背中|EMSAYバッグ|乗り物{0}種|街の移動方法を選ぼう。乗り物はレベルアップでもらえ、ページで早めに手に入ります。|あなたの配達員|相棒と軌跡|街を{0} km走る|{0}回配達する|完璧な配達を{0}回|{0}回ジャンプ
+{0}人のすぐ横を触れずに抜ける|角を{0}回曲がる|失われたページを{0}枚救う|道すがらの依頼を{0}件こなす|ブーストを{0}回使う|連続配達を{0}回確定|赤信号で{0}回止まる|ルガレス氏の手がかりを{0}個見つける|手すりを{0} m滑る|トリックを{0}回決める
+谷のアルバムにシールを{0}枚貼る|ストーリー任務を{0}個達成|道のライバルに{0}回勝つ|パワーを{0}個拾う|1回のランで{0} m走る|1回のランで{0}点取る|1回のランで{0}回配達|1回のランで信号を{0}回守る|{0}は{1}でいいと言っている|注文達成：{0}
+白紙の輪転機|車輪の上のネオン|宛先の消えた手紙|サバンナの肺|止まる技術|花咲く手すり|EMSAY、海を渡る|空にも届ける|インクの稲妻|創刊号
+自転車道を進む|地図|ジャンプ|走る|ブレーキ|降りる|乗り物を変える|絵はがきを終える|絵はがきを保存|ラン終了（{0}）：{1} m、{2}ページ、{3}点
+連続配達、確定！|連続配達おしまい|青い輪で束を受け取ろう|束を受け取った！金の輪へ|レベル{0}！|超えた！|{0}まであと少し：残り{1}|任務達成|失われたページ|新登場：{0}
+シーズンのスタイル|進むと変わる|シーズンごとに世界を刷るインクが変わる。おまかせでも、お気に入りのままでも。|GPSで自転車道へ行き「自転車道を進む」をタップ|緑の自転車道を探して挑戦しよう|すべて開放：シーズン・乗り物・衣装|いつも朝|いつも午後|いつも夜|まだ徒歩です。キックスクーターはレベル2で届きます。
+パルクール：岩・柵・車止めを自動で飛び越える|空中で二段ジャンプ|一列の車輪：水たまりで転ばない|高いオーリーとトリック×2|下りが速く、ふらつかない|バランス：よろめきは2.2秒（3秒ではなく）|綱渡り：横からぶつかってもよろけない|配達×2（得点とコイン）|アシスト：坂道でも遅くならない
+パワーの時間+35%|ミニ磁石：近くのコインを引き寄せる|大容量バッテリー：エネルギー+50%|車体：45秒ごとに一度の衝撃に耐える|チーム：配達が自動で完璧に決まる|推進：空中で4回ブースト、ゆっくり落下|得点+15%|車道を走れる|配達+25%|ジャンプ不可|歩き {0}|走り {0} km/h
+押し続けずに飛行：ジャンプを一度タップでジェットパックや飛行機をオン、もう一度でオフ|ボタンの振動（対応する端末のみ）|乗り物に乗ると自動で前進|丸い世界（次回起動時に反映）|十のシーズン|独自のインク・網点・色|いつものもの|企画・監督：作者|安全装備|船|名誉の衣装|スター {0} 個
+## zh
+派送|连送|跑酷|环道|车库|故事|口袋连送|司机|观景台|设置
+赶在截稿之前|真实的自行车道|环岛赛车|全部17种载具|路线与书页|同样的连送，2D像素版|驾驶列车和电车|俯瞰山谷|今天|印刷机醒来一片空白
+文字都滚走了！|奥尔贝版|遗失的书页|L先生的线索|页|星|纪录|步行|正在载入奥尔贝…|重试
+暂停|继续|回到封面|明信片模式（看看城市）|赛季与等级|故事、章节与明信片|比赛|顺路委托（EMSAY）|报告问题|关闭
+语言|游戏语言|操作|画面|声音|无障碍|驾驶|自由：摇杆指向哪就去哪|车把：左右转向，向上加速|自动前进：点一侧转弯
+摇杆|浮动（触摸处）|固定|摇杆大小|摇杆不透明度|左手模式（摇杆在右）|镜头灵敏度|反转镜头旋转|时段|天气
+画质（重启后生效）|自动|高|中|低（普通手机）|界面大小|漫画拟声（嗖！）|减少动态（镜头不晃）|不着急：委托、连送和限时任务时间加倍|开始视角
+等级 {0}|第{0}赛季|EMSAY实习生|经验 {0} / {1}|超过向导才能继续升级。你的经验会保留。|挑战向导|跳到这个赛季|编辑部的订单|你能赢得|风格与拟声
+商店与支持|全部开放与支持|你的收藏|升级了|从今天起归你：|没有什么可赢的了：全都是你的。|已超过向导|你超过了{0}|你在EMSAY的历程|第{0}赛季：{1}
+件（共 {0} 件）归你|一切都能靠玩获得。购买只是捷径，也是对我们的支持。|完整解锁版|十个赛季、全部载具与服装永久拥有，没有广告。继续你的故事，或跳到任何地方。|免费开放全部|一次开放十个赛季、全部载具与服装，没有广告。故事停在原处。如果想靠玩赢得一切，就别点。|开放全部|支持印刷机|完全自愿，不影响游戏：帮助更多城市诞生。|恢复购买
+捐助很快开放。|捐助|各大商店|即将登陆 Google Play、App Store、Steam、Epic Games 和 Microsoft Store。|即将推出，{0}|每升一级只有一个广告，所以游戏一直免费。|EMSAY分类广告|每件东西也能在车库单独购买。|谢谢你的支持。印刷机会为你哼一首歌。|你拥有完整游戏：全部赛季、100级、载具与服装，没有广告。
+使用|已穿|使用中|选择|免费|已拥有|{0}级获得|速度|{0} 页|最高 {0} km/h
+载具|头饰|服装|涂装|尾迹|伙伴|背饰|漫画拟声|视觉风格|称号
+步行|双排轮滑|直排轮滑|滑板|长板|滑板车|独轮车|自行车|载货三轮车|电动自行车
+电动滑板车|电动独轮车|电动踏板车|派送摩托|采访车|EMSAY卡车|喷气背包|肤色|发型|头盔
+背部|EMSAY背包|{0} 种载具|选择出行方式。每种载具都能升级获得，用书页可以提前拿到。|你的派送员|伙伴与尾迹|在城里行进 {0} 公里|完成 {0} 次派送|完成 {0} 次完美派送|跳跃 {0} 次
+擦过 {0} 个人而不碰到|转过 {0} 个街角|救回 {0} 张遗失的书页|完成 {0} 个顺路委托|使用 {0} 次冲刺|锁定 {0} 次连送|在红灯前停下 {0} 次|找到卢加雷斯先生的 {0} 条线索|沿栏杆滑行 {0} 米|完成 {0} 个花式
+在山谷相册贴 {0} 张贴纸|完成 {0} 个故事任务|在路上赢得 {0} 场对决|拾取 {0} 个强化|单次跑 {0} 米|单次得 {0} 分|单次完成 {0} 次派送|单次遵守 {0} 个红绿灯|{0}说{1}就行|订单完成：{0}
+空白的印刷机|轮上霓虹|地址模糊的信|草原之肺|刹车的艺术|栏杆开花|EMSAY跨越大海|天空也要派送|墨水闪电|创刊号
+沿自行车道前进|地图|跳|跑|刹车|下车|更换载具|退出明信片|保存明信片|跑酷结束（{0}）：{1} 米，{2} 页，{3} 分
+连送已锁定！|连送结束|到蓝圈取包裹|拿到包裹！送到金圈|{0}级！|你超过了！|差一点追上{0}：还差{1}|任务完成|遗失的书页|新获得：{0}
+本赛季的风格|随进度变化|每个赛季用不同的墨水印刷世界。让它自己变，或留住你最喜欢的。|跟随GPS到自行车道，点「沿自行车道前进」|找一条绿色自行车道来挑战|全部开放：赛季、载具与服装|总是早晨|总是下午|总是夜晚|你还在步行。2级会得到滑板车。
+跑酷：自动翻越石头、栅栏和路桩|空中二段跳|直排轮：水坑不会让你摔倒|高豚跳，花式×2|下坡更快且不失控|平衡：摇晃只有2.2秒（不是3秒）|走钢丝：侧面碰撞不会晃|派送×2（分数和硬币）|助力：上坡不减速
+强化时间+35%|小磁铁：吸引附近硬币|大电池：能量+50%|车身：每45秒抵挡一次撞击|小队：派送自动完成且完美|推进：空中冲刺4次，缓慢下落|分数+15%|可上马路|派送+25%|不能跳|步行 {0}|奔跑 {0} km/h
+无需按住即可飞行：点一次跳跃开启喷气背包或飞机，再点一次关闭|按键振动（手机支持时）|上车后自动前进|弧形世界（重新打开游戏后生效）|十个赛季|专属墨水、网点与色彩|经典款|由作者创作与执导。|安全装备|水上船队|荣誉服装|你有 {0} 颗星
+## ko
+배달하기|연속 배달|달리기|서킷|차고|이야기|주머니 연속 배달|기관사|전망대|설정
+마감과의 승부|진짜 자전거길에서|섬 자동차 경주|탈것 17종|길과 페이지|같은 연속 배달을 2D 픽셀로|기차와 트램 운전|골짜기 바라보기|오늘|윤전기가 백지로 깨어났다
+글자들이 굴러가 버렸다!|오르베판|잃어버린 페이지|L 씨의 단서|페이지|별|기록|걸어서|오르베 불러오는 중…|다시 시도
+일시 정지|계속|표지로 돌아가기|엽서 모드 (도시 구경)|시즌과 레벨|이야기, 막, 엽서|경주|가는 길 심부름 (EMSAY)|문제 신고|닫기
+언어|게임 언어|조작|화면|소리|접근성|운전|자유: 스틱 방향으로 간다|핸들: 옆은 회전, 위는 가속|자동 전진: 옆을 눌러 회전
+스틱|이동식 (누른 곳)|고정|스틱 크기|스틱 불투명도|왼손잡이 (스틱을 오른쪽에)|카메라 감도|카메라 회전 반전|시간대|날씨
+화질 (다시 시작하면 적용)|자동|높음|중간|낮음 (보급형 폰)|화면 표시 크기|만화 효과음 (휙!)|움직임 줄이기 (카메라 흔들림 없음)|느긋하게: 심부름, 연속 배달, 시간제 임무의 시간 두 배|시작 시점
+레벨 {0}|시즌 {0}|EMSAY 수습|경험치 {0} / {1}|계속 오르려면 가이드를 넘어야 해요. 경험치는 저장됩니다.|가이드에게 도전|이 시즌으로 건너뛰기|편집부의 주문|얻는 것|스타일과 효과음
+상점과 후원|모두 열기와 후원|내 수집품|레벨이 올랐어요|오늘부터 당신 것:|더 얻을 것이 없어요. 모두 당신 것입니다.|가이드를 넘었다|{0} 님을 넘었다|EMSAY에서의 여정|시즌 {0}: {1}
+/ {0}개가 내 것|모두 놀면서 얻을 수 있어요. 구매는 지름길이자 후원입니다.|전체 해제판|시즌 열 개, 탈것과 의상을 영원히, 광고 없이. 이야기를 이어 가거나 원하는 곳으로 건너뛰세요.|모두 무료로 열기|시즌 열 개, 탈것과 의상을 한 번에, 광고 없이. 이야기는 그대로 있어요. 직접 얻고 싶다면 누르지 마세요.|모두 열기|윤전기 후원하기|선택 사항이며 게임은 달라지지 않아요. 새 도시를 만드는 데 도움이 됩니다.|구매 복원
+후원은 곧 열립니다.|후원하기|스토어에서도|Google Play, App Store, Steam, Epic Games, Microsoft Store에 곧 나옵니다.|곧 {0}에|레벨이 오를 때마다 광고 하나. 그래서 게임은 계속 무료입니다.|EMSAY 알림 광고|차고에서 하나씩 살 수도 있어요.|후원 고마워요. 윤전기가 콧노래를 불러 줄 거예요.|완전판입니다: 모든 시즌, 100레벨, 탈것과 의상, 광고 없음.
+사용|착용 중|사용 중|선택|무료|내 것|레벨 {0}에서 획득|속도|{0}페이지|최고 {0} km/h
+탈것|머리|옷|도색|흔적|동료|등|만화 효과음|그림 스타일|칭호
+걸어서|롤러스케이트|인라인스케이트|스케이트보드|롱보드|킥스쿠터|외발자전거|자전거|짐 세발자전거|전기 자전거
+전동 킥보드|전동 외발휠|전기 스쿠터|배달 오토바이|취재차|EMSAY 트럭|제트팩|피부|머리카락|헬멧
+등|EMSAY 가방|탈것 {0}종|도시를 다닐 방법을 고르세요. 탈것은 레벨이 오르면 얻고, 페이지로 더 빨리 얻을 수 있어요.|내 배달원|동료와 흔적|도시에서 {0} km 이동|배달 {0}회|완벽한 배달 {0}회|{0}번 점프
+{0}명 옆을 닿지 않고 스치기|모퉁이 {0}번 돌기|잃어버린 페이지 {0}장 구하기|가는 길 심부름 {0}건 완료|부스트 {0}번 사용|연속 배달 {0}번 확정|빨간불에 {0}번 멈추기|루가레스 씨의 단서 {0}개 찾기|난간 {0} m 미끄러지기|묘기 {0}번 성공
+골짜기 앨범에 스티커 {0}장 붙이기|이야기 임무 {0}개 완료|길 위 라이벌에게 {0}번 승리|파워 {0}개 줍기|한 번에 {0} m 달리기|한 번에 {0}점 얻기|한 번에 {0}회 배달|한 번에 신호 {0}번 지키기|{0} 님이 {1}(으)로 봐준대요|주문 완료: {0}
+백지가 된 윤전기|바퀴 위의 네온|주소가 지워진 편지|초원의 폐|멈추는 기술|꽃 핀 난간|EMSAY, 바다를 건너다|하늘에도 배달한다|잉크 번개|창간호
+자전거길 따라가기|지도|점프|달리기|브레이크|내리기|탈것 바꾸기|엽서 나가기|엽서 저장|달리기 끝 ({0}): {1} m, {2}페이지, {3}점
+연속 배달 확정!|연속 배달 끝|파란 고리에서 꾸러미 받기|꾸러미를 받았다! 금빛 고리로|레벨 {0}!|넘었다!|{0} 님을 거의 따라잡았다: {1} 남음|임무 완료|잃어버린 페이지|새로 얻음: {0}
+시즌 스타일|나아가면 바뀐다|시즌마다 다른 잉크로 세상을 찍어요. 저절로 바뀌게 두거나 마음에 드는 것을 고르세요.|GPS를 따라 자전거길로 가서 «자전거길 따라가기»를 누르세요|초록 자전거길을 찾아 도전하세요|모두 열림: 시즌, 탈것, 의상|항상 아침|항상 오후|항상 밤|아직 걸어서 다녀요. 킥스쿠터는 레벨 2에 옵니다.
+파쿠르: 바위, 울타리, 볼라드를 저절로 넘는다|공중 2단 점프|일렬 바퀴: 웅덩이에 넘어지지 않는다|높은 올리와 묘기 ×2|내리막이 빠르고 흔들리지 않는다|균형: 비틀거림이 2.2초 (3초 아님)|줄타기: 옆에서 부딪혀도 끄떡없다|배달 ×2 (점수와 동전)|보조: 오르막에서 느려지지 않는다
+파워 지속 시간 +35%|작은 자석: 가까운 동전을 끌어온다|큰 배터리: 에너지 +50%|차체: 45초마다 충격 한 번을 버틴다|팀: 배달이 저절로 완벽하게 된다|추진: 공중 부스트 4번, 천천히 낙하|점수 +15%|차도로 나간다|배달 +25%|점프 불가|걷기 {0}|달리기 {0} km/h
+누르고 있지 않아도 비행: 점프를 한 번 누르면 제트팩이나 비행기가 켜지고 다시 누르면 꺼진다|버튼 진동 (폰이 지원하면)|탈것에 타면 자동 전진|둥근 세상 (게임을 다시 열면 적용)|열 개의 시즌|고유한 잉크, 망점, 색|늘 쓰던 것|기획과 감독: 작가|안전 장비|배|명예 의상|별 {0}개 보유
+## tr
+Dağıt|Seri|Koşu|Pist|Garaj|Hikâye|Cep serisi|Makinist|Seyir terasları|Ayarlar
+Baskı saatine karşı|Gerçek bisiklet yollarında|Adada araba yarışları|17 aracın hepsi|Rota ve sayfalar|Aynı seri, 2D ve pikselli|Treni ve tramvayı sür|Vadiyi seyret|BUGÜN|Baskı makinesi bomboş uyandı
+Kelimeler yuvarlanıp gitti!|Orbe Baskısı|Kayıp sayfalar|Bay L. ipuçları|sayfa|yıldız|rekor|yaya|Orbe yükleniyor…|Yeniden dene
+Duraklatıldı|Devam|Kapağa dön|Kartpostal modu (şehre bak)|Sezonlar ve seviye|Hikâye, perdeler ve kartpostallar|Yarışlar|Yol üstü iş (EMSAY)|Sorun bildir|Kapat
+Dil|Oyun dili|Kontroller|Görüntü|Ses|Erişilebilirlik|Sürüş|Serbest: çubuk gideceğin yeri gösterir|Gidon: yana döner, yukarı hızlanır|Kendi ilerler: dönmek için bir yana dokun
+Çubuk|Yüzen (dokunduğun yerde)|Sabit|Çubuk boyutu|Çubuk opaklığı|Solak (çubuk sağda)|Kamera hassasiyeti|Kamera dönüşünü ters çevir|Günün saati|Hava
+Kalite (yeniden başlatınca)|Otomatik|Yüksek|Orta|Düşük (mütevazı telefon)|Arayüz boyutu|Çizgi roman sesleri (ZART!)|Daha az hareket (kamera sallanmaz)|Acele yok: işlerde, serilerde ve süreli görevlerde iki kat süre|Başlangıç görünümü
+Seviye {0}|Sezon {0}|EMSAY stajyeri|{0} / {1} deneyim|Yükselmek için rehberi geçmelisin. Deneyimin saklanır.|Rehbere karşı koş|Bu sezona atla|Yazı işlerinin siparişleri|Kazanacakların|Stil ve sesler
+Mağaza ve destek|Hepsini aç ve destekle|Koleksiyonun|Seviye atladın|Bugünden itibaren senin:|Kazanacak bir şey kalmadı: hepsi senin.|Rehber geçildi|{0} geçildi|EMSAY kariyerin|Sezon {0}: {1}
+/ {0} parça senin|Her şey oynayarak kazanılır. Satın almak sadece kestirme yol ve bize destek olmanın bir yolu.|Açık sürüm|On sezon, araçlar ve gardırop sonsuza dek, reklamsız. Hikâyeni sürdür ya da istediğin yere atla.|Hepsini ücretsiz aç|On sezon, araçlar ve gardırop bir kerede, reklamsız. Hikâyen kaldığı yerde durur. Hepsini oynayarak kazanmak istersen dokunma.|Hepsini aç|Baskı makinesini destekle|İsteğe bağlıdır, oyunda bir şey değiştirmez: yeni şehirlere yardım eder.|Satın alımlarımı geri yükle
+Bağış seçeneği çok yakında açılıyor.|Bağış yap|Mağazalarda da var|Yakında Google Play, App Store, Steam, Epic Games ve Microsoft Store'da.|Çok yakında, {0}|Her seviye için bir reklam. Oyun böylece ücretsiz kalıyor.|EMSAY ilanları|Her parça Garaj'dan tek tek de alınır.|Desteğin için teşekkürler. Baskı makinesi senin için mırıldanacak.|Oyunun tamamı sende: tüm sezonlar, 100 seviye, araçlar ve gardırop, reklamsız.
+Kullan|Giyili|Kullanımda|Seç|Ücretsiz|Senin|{0}. seviyede kazanılır|Hız|{0} sayfa|en fazla {0} km/sa
+Araç|Baş için|Giysi|Boya|İz|Yoldaş|Sırt için|Çizgi roman sesleri|Görsel stil|Unvan
+Yaya|Dört tekerli paten|Tek sıra paten|Kaykay|Longboard|Scooter|Tek teker|Bisiklet|Yük bisikleti|Elektrikli bisiklet
+Elektrikli scooter|Elektrikli tek teker|Elektrikli motosiklet|Kurye motosikleti|Basın arabası|EMSAY kamyonu|Jetpack|Ten|Saç|Kask
+Sırt|EMSAY çantası|{0} araç|Şehirde nasıl gezeceğini seç. Her araç seviye atlayarak kazanılır, sayfalarla daha erken alınır.|Kuryen|Yoldaşlar ve izler|Şehirde {0} km yol yap|{0} teslimat yap|{0} kusursuz teslimat yap|{0} kez zıpla
+{0} kişinin yanından değmeden geç|{0} köşe dön|{0} kayıp sayfa kurtar|{0} yol üstü iş bitir|{0} kez hız ver|{0} seri garantile|{0} kırmızı ışıkta dur|Bay Lugares'in {0} ipucunu bul|Korkuluklarda {0} m kay|{0} numara yap
+Vadi albümüne {0} çıkartma yapıştır|{0} hikâye görevi bitir|Yolda rakiplere karşı {0} düello kazan|{0} güç topla|Tek koşuda {0} m git|Tek koşuda {0} puan topla|Tek koşuda {0} teslimat yap|Tek koşuda {0} ışığa uy|{0} şuna razı: {1}|Sipariş tamam: {0}
+Boş baskı makinesi|Tekerlek üstünde neon|Adresi silinmiş mektuplar|Savan ciğeri|Fren yapma sanatı|Çiçek açan korkuluklar|EMSAY denizi aşıyor|Gökyüzüne de dağıtılır|Mürekkep Şimşeği|İlk baskı
+Bisiklet yolunu izle|Harita|Zıpla|Koş|Fren|Araçtan in|Araç değiştir|Kartpostaldan çık|Kartpostalı kaydet|Koşu bitti ({0}): {1} m, {2} sayfa ve {3} puan
+Seri garantilendi!|Seri bitti|Paketi mavi halkadan al|Paket sende! Altın halkaya götür|SEVİYE {0}!|BAŞARDIN!|{0} neredeyse yakalandı: {1} kaldı|Görev tamam|Kayıp sayfa|Yeni: {0}
+Sezonun stili|İlerledikçe değişir|Her sezon dünyayı başka mürekkeple basar. Kendi değişsin ya da sevdiğinde kal.|GPS'i bisiklet yoluna kadar izle ve «Bisiklet yolunu izle»ye dokun|Meydan okuma için yeşil bir bisiklet yolu bul|Hepsi açık: sezonlar, araçlar ve gardırop|Hep sabah|Hep öğleden sonra|Hep gece|Hâlâ yayasın. Scooter 2. seviyede gelir.
+Parkur: kaya, çit ve babaları kendiliğinden aşarsın|Havada çift zıplama|Sıralı tekerler: su birikintileri düşürmez|Yüksek ollie ve numaralar ×2|Kontrolü yitirmeden daha hızlı iniş|Denge: sendeleme 2,2 sn sürer (3 değil)|İp cambazı: yandan çarpmalar sarsmaz|Teslimat ×2 (puan ve para)|Destek: yokuşlar yavaşlatmaz
+Güçler %35 daha uzun|Mini mıknatıs: yakındaki paraları çeker|Büyük batarya: +%50 enerji|Kaporta: 45 sn'de bir darbeye dayanır|Ekip: teslimatlar kendiliğinden ve kusursuz|İtki: havada 4 hamle ve yavaş düşüş|+%15 puan|Yola çıkar|teslimat +%25|zıplamaz|yürüyüş {0}|koşu {0} km/sa
+Basılı tutmadan uç: zıplamaya bir dokunuş jetpack'i ya da uçağı açar, bir dokunuş daha kapatır|Düğme titreşimi (telefonda varsa)|Araca binince otomatik ilerle|Yuvarlak dünya (oyunu yeniden açınca)|On sezon|Kendi mürekkebi, dokusu ve rengi|Bildiklerin|Yaratan ve yöneten: yazar.|Güvenlik ekipmanı|Tekneler|Prestij gardırobu|{0} yıldızın var
+## id
+Antar|Beruntun|Lari|Sirkuit|Garasi|Cerita|Beruntun saku|Masinis|Titik pandang|Setelan
+Melawan tenggat cetak|Di jalur sepeda sungguhan|Balap mobil di pulau|Semua 17 kendaraan|Rute dan halaman|Beruntun yang sama, 2D dan piksel|Kemudikan kereta dan trem|Nikmati lembah|HARI INI|Mesin cetak terbangun kosong
+Kata-kata menggelinding pergi!|Edisi Orbe|Halaman hilang|Petunjuk Tn. L.|halaman|bintang|rekor|jalan kaki|Memuat Orbe…|Coba lagi
+Jeda|Lanjut|Kembali ke sampul|Mode kartu pos (lihat kota)|Musim dan level|Cerita, babak, dan kartu pos|Balapan|Titipan di jalan (EMSAY)|Laporkan masalah|Tutup
+Bahasa|Bahasa permainan|Kontrol|Gambar|Suara|Aksesibilitas|Kemudi|Bebas: tuas menunjuk arah tujuan|Setang: samping berbelok, atas mempercepat|Maju sendiri: sentuh satu sisi untuk berbelok
+Tuas|Mengambang (di tempat sentuhan)|Tetap|Ukuran tuas|Kepekatan tuas|Kidal (tuas di kanan)|Kepekaan kamera|Balik putaran kamera|Waktu|Cuaca
+Kualitas (setelah mulai ulang)|Otomatis|Tinggi|Sedang|Rendah (ponsel sederhana)|Ukuran antarmuka|Suara komik (WUSS!)|Kurangi gerakan (kamera tidak bergoyang)|Santai: waktu dua kali lipat untuk titipan, beruntun, dan misi berwaktu|Pandangan awal
+Level {0}|Musim {0}|Magang EMSAY|{0} dari {1} pengalaman|Kalahkan pemandu untuk terus naik. Pengalamanmu tersimpan.|Lari melawan pemandu|Lompat ke musim ini|Pesanan redaksi|Yang kamu dapat|Gaya dan suara
+Toko dan dukungan|Buka semua dan dukung|Koleksimu|Naik level|Mulai hari ini milikmu:|Tak ada lagi yang perlu dimenangkan: semua milikmu.|Pemandu terkalahkan|Kamu mengalahkan {0}|Kariermu di EMSAY|Musim {0}: {1}
+dari {0} barang milikmu|Semua bisa didapat dengan bermain. Membeli hanya jalan pintas dan cara mendukung kami.|Versi terbuka|Sepuluh musim, kendaraan, dan busana selamanya, tanpa iklan. Ikuti ceritamu atau lompat ke mana saja.|Buka semua, gratis|Sepuluh musim, kendaraan, dan busana sekaligus, tanpa iklan. Ceritamu tetap di tempatnya. Kalau ingin meraih semuanya dengan bermain, jangan sentuh.|Buka semua|Dukung mesin cetak|Sukarela dan tidak mengubah permainan: membantu lahirnya kota baru.|Pulihkan pembelianku
+Donasi segera dibuka.|Berdonasi|Juga di toko|Segera di Google Play, App Store, Steam, Epic Games, dan Microsoft Store.|Segera hadir, {0}|Satu iklan tiap naik level. Karena itu permainan tetap gratis.|Iklan baris EMSAY|Tiap barang juga bisa dibeli satuan di Garasi.|Terima kasih atas dukunganmu. Mesin cetak akan bersenandung untukmu.|Kamu punya permainan lengkap: semua musim, 100 level, kendaraan, dan busana, tanpa iklan.
+Pakai|Terpasang|Dipakai|Pilih|Gratis|Milikmu|Didapat di level {0}|Kecepatan|{0} halaman|hingga {0} km/jam
+Kendaraan|Untuk kepala|Pakaian|Cat|Jejak|Teman|Untuk punggung|Suara komik|Gaya visual|Gelar
+Jalan kaki|Sepatu roda quad|Sepatu roda inline|Skateboard|Longboard|Otopet|Sepeda roda satu|Sepeda|Becak barang|Sepeda listrik
+Skuter listrik|Roda satu listrik|Motor listrik|Motor kurir|Mobil pers|Truk EMSAY|Jetpack|Kulit|Rambut|Helm
+Punggung|Tas EMSAY|{0} kendaraan|Pilih cara berkeliling kota. Tiap kendaraan didapat dengan naik level, dan halaman bisa mempercepatnya.|Kurirmu|Teman dan jejak|Tempuh {0} km di kota|Lakukan {0} pengantaran|Lakukan {0} pengantaran sempurna|Lompat {0} kali
+Lewati {0} orang tanpa menyentuh|Belok di {0} sudut|Selamatkan {0} halaman hilang|Selesaikan {0} titipan di jalan|Pakai dorongan {0} kali|Amankan {0} beruntun|Berhenti di {0} lampu merah|Temukan {0} petunjuk Tuan Lugares|Meluncur {0} m di pagar|Lakukan {0} trik
+Tempel {0} stiker di album lembah|Selesaikan {0} misi cerita|Menangkan {0} duel lawan pesaing|Ambil {0} kekuatan|Tempuh {0} m dalam sekali lari|Raih {0} poin dalam sekali lari|Antar {0} kali dalam sekali lari|Patuhi {0} lampu lalu lintas dalam sekali lari|{0} setuju dengan {1}|Pesanan selesai: {0}
+Mesin cetak kosong|Neon di atas roda|Surat tanpa alamat|Paru-paru sabana|Seni mengerem|Pagar berbunga|EMSAY menyeberangi laut|Langit juga dapat kiriman|Kilat Tinta|Edisi pertama
+Ikuti jalur sepeda|Peta|Lompat|Lari|Rem|Turun|Ganti kendaraan|Keluar dari kartu pos|Simpan kartu pos|Lari selesai ({0}): {1} m, {2} halaman, dan {3} poin
+Beruntun aman!|Beruntun selesai|Ambil bundel di lingkaran biru|Bundel didapat! Bawa ke lingkaran emas|LEVEL {0}!|KAMU BERHASIL!|Hampir menyusul {0}: kurang {1}|Misi selesai|Halaman hilang|Baru: {0}
+Gaya musim ini|Berubah seiring kemajuan|Tiap musim mencetak dunia dengan tinta lain. Biarkan berubah sendiri atau pakai yang paling kamu suka.|Ikuti GPS ke jalur sepeda dan sentuh «Ikuti jalur sepeda»|Cari jalur sepeda hijau untuk menjalani tantangan|Semua terbuka: musim, kendaraan, dan busana|Selalu pagi|Selalu sore|Selalu malam|Kamu masih jalan kaki. Otopet datang di level 2.
+Parkour: otomatis melompati batu, pagar, dan tiang|Lompat ganda di udara|Roda sebaris: genangan tidak menjatuhkanmu|Ollie tinggi dan trik ×2|Turunan lebih cepat tanpa hilang kendali|Seimbang: oleng hanya 2,2 dtk (bukan 3)|Penari tali: senggolan samping tak menggoyahkan|Pengantaran ×2 (poin dan koin)|Bantuan: tanjakan tidak memperlambat
+Kekuatan +35 % lebih lama|Magnet mini: menarik koin terdekat|Baterai besar: +50 % energi|Bodi: tahan satu benturan tiap 45 dtk|Regu: pengantaran otomatis dan sempurna|Dorongan: 4 kali di udara dan jatuh perlahan|+15 % poin|Bisa ke jalan raya|pengantaran +25 %|tidak bisa lompat|jalan {0}|lari {0} km/jam
+Terbang tanpa menahan: satu sentuhan lompat menyalakan jetpack atau pesawat, sekali lagi mematikan|Getar tombol (jika ponsel mendukung)|Maju otomatis saat naik kendaraan|Dunia melengkung (berlaku setelah dibuka lagi)|Sepuluh musim|Tinta, raster, dan warna sendiri|Yang biasa|Dibuat dan disutradarai oleh penulis.|Alat keselamatan|Armada air|Busana prestise|kamu punya {0} bintang

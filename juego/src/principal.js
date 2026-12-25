@@ -63,6 +63,7 @@ import { vestuarioDe } from '../../comun/modelos/personaje.js';
 import { crearMentorValle } from '../../comun/modelos/mentores-valle.js';
 import { Temporadas } from './progreso/temporadas.js';   /* 25‑dic: los 100 niveles, las 10 temporadas y el negocio */
 import { detectarNegocio } from './negocio/plan.js';
+import { iniciarIdioma, elegirIdioma, tr } from './idioma.js';
 import { sumarCompaneros } from './companero.js';
 import { sumarEstelas } from './vida.js';
 import { ICONOS_MONEDA } from '../../comun/ui/valle-hud.js';
@@ -108,6 +109,9 @@ async function iniciar() {
   /* (15‑dic) la versión: la original o Run City Directo (variante.js), cada una con su guardado */
   const variante = detectarVariante();
   G.fijarBase(variante.clave); vestirPagina(variante);
+  const negocioEd = detectarNegocio();
+  /* el idioma, antes de que se vea la portada. En el taller (sin publicar) es español, salvo que se pida otro */
+  { let g = ''; try { g = G.leerIdioma(); } catch { g = ''; } await iniciarIdioma(elegirIdioma(g, negocioEd.id === 'taller' ? ['es'] : undefined), id => json('../contenido/idiomas/' + id + '.json').catch(() => null)); }
   const mundoId = await elegirMundo(variante);
   const hud = new Hud({});
   hud.carga('Cargando el motor…', 0.05);
@@ -244,7 +248,7 @@ async function iniciar() {
 
   /* 25‑dic: los niveles, las temporadas y lo que es del jugador. Va antes del repartidor: suma el vestuario nuevo al catálogo */
   sumarCompaneros(vestuarioTemp.items); sumarEstelas(vestuarioTemp.items);
-  const temporadas = new Temporadas({ cfg: temporadasCfg, vestuario: vestuarioTemp, negocio: negocioCfg, edicion: detectarNegocio(), guardado, nueva: partidaNueva, hud, sonido: { tocar: n => sonido.tocar(n) }, vehiculos, cosmeticos, prestigio: prestigioCfg, acabado,
+  const temporadas = new Temporadas({ cfg: temporadasCfg, vestuario: vestuarioTemp, negocio: negocioCfg, edicion: negocioEd, guardado, nueva: partidaNueva, hud, sonido: { tocar: n => sonido.tocar(n) }, vehiculos, cosmeticos, prestigio: prestigioCfg, acabado,
     pausar: si => { if (!enPortada) pausar(si); }, alGuardar: () => G.guardar(guardado), alPoner: it => ponerVestido(it), alVehiculo: id => { if (circuito?.activo || carrera.activa || racha.activa || paseo.activo || jugador.nadando || jugador.lancha || jugador.avioneta || jugador.parapente) return; jugador.cambiarVehiculo(id); guardar(); } });
   temporadas.golpes.activos = guardado.ajustes.golpes !== false && !guardado.ajustes.menosMovimiento;
   const suyoCos = id => temporadas.abierto || guardado.cosComprados.includes(id);
@@ -599,7 +603,7 @@ async function iniciar() {
   /* el avance automático al subir a un vehículo (Ajustes): se enciende solo al pasar de a pie a ruedas */
   const alSubir = (antes, ahora) => { if (guardado.ajustes.autoAlSubir && antes === 'foot' && ahora !== 'foot' && !entrada.auto) entrada.alternarAuto(true); };
   jugador.alCambiarVehiculo = alSubir;
-  const cambiarAjustes = (a) => { if ('hora' in a || 'clima' in a) ambiente.ajustar({ hora: a.hora ?? guardado.ajustes.hora, clima: a.clima ?? guardado.ajustes.clima }); if ('escalaUi' in a) aplicarEscala(a.escalaUi); if (s5 && a.perspectiva && a.perspectiva !== guardado.ajustes.perspectiva) camara.perspectiva(a.perspectiva); if (a.manejo && a.manejo !== guardado.ajustes.manejo) hud.avisar(AVISO_MANEJO[a.manejo] || ''); Object.assign(guardado.ajustes, a); entrada.aplicarAjustes(a); sonido.activar(a.sonido); menosMovimiento = a.menosMovimiento; temporadas.golpes.activos = guardado.ajustes.golpes !== false && !menosMovimiento; jugador.menosMovimiento = menosMovimiento; if (s5) camara.motor.menosMovimiento = !!menosMovimiento; jugador.vueloFijo = !!guardado.ajustes.vueloFijo; jugador.sosteniendo = false; fijarSinPrisa(!!guardado.ajustes.sinPrisa); fijarLectura(!!guardado.ajustes.leerEnVoz); G.guardar(guardado); };
+  const cambiarAjustes = (a) => { if (a.idioma) { guardado.ajustes.idioma = a.idioma; guardar(); G.anotarIdioma(a.idioma); const u = new URL(location.href); u.searchParams.delete('idioma'); location.replace(u); return; } if ('hora' in a || 'clima' in a) ambiente.ajustar({ hora: a.hora ?? guardado.ajustes.hora, clima: a.clima ?? guardado.ajustes.clima }); if ('escalaUi' in a) aplicarEscala(a.escalaUi); if (s5 && a.perspectiva && a.perspectiva !== guardado.ajustes.perspectiva) camara.perspectiva(a.perspectiva); if (a.manejo && a.manejo !== guardado.ajustes.manejo) hud.avisar(AVISO_MANEJO[a.manejo] || ''); Object.assign(guardado.ajustes, a); entrada.aplicarAjustes(a); sonido.activar(a.sonido); menosMovimiento = a.menosMovimiento; temporadas.golpes.activos = guardado.ajustes.golpes !== false && !menosMovimiento; jugador.menosMovimiento = menosMovimiento; if (s5) camara.motor.menosMovimiento = !!menosMovimiento; jugador.vueloFijo = !!guardado.ajustes.vueloFijo; jugador.sosteniendo = false; fijarSinPrisa(!!guardado.ajustes.sinPrisa); fijarLectura(!!guardado.ajustes.leerEnVoz); G.guardar(guardado); };
   jugador.menosMovimiento = menosMovimiento; jugador.vueloFijo = !!guardado.ajustes.vueloFijo;
   /* con «menos movimiento», la cámara del motor no se aleja ni abre el lente con la velocidad (3‑dic: antes no le llegaba) */
   if (s5) camara.motor.menosMovimiento = !!menosMovimiento;

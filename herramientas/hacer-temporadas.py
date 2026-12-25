@@ -5,7 +5,7 @@ T=[
   entrada='Eres la última persona que contrató EMSAY y no tienes nada: ni bici, ni casco, ni nombre en el tablero. La revista amaneció en blanco y alguien tiene que salir a buscar las palabras. Kiko Parkour te presta su acera.',
   reto='«Si hay muro, hay camino. Aguanta 600 metros sin caerte y te digo colega».',
   cierre='Kiko borra «practicante» del tablero de EMSAY y escribe tu nombre con tiza. Es la primera vez que alguien lo hace.',
-  marca=('distancia',600,'Recorre 600 m en una sola carrera sin fin'),
+  marca=('distancia',600,'Recorre 600 m en una sola carrera'),
   pedidos=[('metros',4000,'Recorre 4 km por la ciudad'),('entregas',12,'Haz 12 entregas'),('saltos',40,'Salta 40 veces')]),
  dict(id='neon',nombre='Neón sobre ruedas',lugar='Orbe · Avenida Neón',guia='pati',quien='La Patinadora',titulo='Voz de la Avenida Neón',
   entrada='De noche, los titulares perdidos se esconden en los avisos luminosos. La Patinadora lleva quince años leyéndolos de corrido y nunca ha soltado una página.',

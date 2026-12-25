@@ -27,6 +27,9 @@ const pasos = [
   [process.execPath, ['pruebas/sintaxis-juego.mjs']],
   [process.execPath, ['pruebas/vehiculos-partida.mjs']],
   [process.execPath, ['pruebas/racha-catalogo.mjs']],
+  /* los 100 niveles, las temporadas y los idiomas (25‑dic) */
+  [process.execPath, ['pruebas/progreso.mjs']],
+  [process.execPath, ['pruebas/idiomas.mjs']],
   [process.execPath, ['pruebas/atajos-orbe.mjs']],
   [process.execPath, ['pruebas/inventario-ciudad.mjs']],
   [process.execPath, ['pruebas/techos.mjs']],

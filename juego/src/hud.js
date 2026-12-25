@@ -3,6 +3,7 @@
    al centro, un solo aviso a la vez (cola, 2,2 s), el botón del contexto («➜ Seguir la ciclorruta»), los diálogos abajo sin
    tapar el centro, y los paneles: garaje, historia, ajustes, pausa y la página encontrada. */
 import { retrato } from './vineta.js';
+import { tr, IDIOMAS, idiomaActual } from './idioma.js';
 import { leer as leerEnVoz, callar as callarVoz, vozDisponible, lecturaActiva } from './voz.js';
 import { VEHICULOS as DINAMICA } from './dinamica.js';
 const $ = id => document.getElementById(id);
@@ -137,7 +138,7 @@ export class Hud {
     if (!l) { el.hidden = true; this.dialogoActivo = false; this.paginas = null; document.body.classList.remove('hablando'); this._callar(); this._pagina = null; this._cortada = false; return; }
     this.dialogoActivo = true; el.hidden = false; document.body.classList.add('hablando'); $('dialogo-quien').textContent = l.personaje;
     el.querySelector('.retrato')?.remove(); const cara = retrato(l.personaje, 46); el.classList.toggle('con-cara', !!cara); if (cara) el.insertAdjacentHTML('afterbegin', cara);   /* 25‑dic: quién habla, en tinta */
-    this.paginas = this._paginar(l.texto); this.nPaginas = this.paginas.length;
+    this.paginas = this._paginar(tr(l.texto)); this.nPaginas = this.paginas.length;
     this._mostrarPagina();
     /* si el diálogo se abre encima de un aviso que ya estaba, el aviso vuelve a la cola y sale cuando el diálogo termine */
     const av = $('aviso');
@@ -203,8 +204,8 @@ export class Hud {
        pausa), se conserva el del primero */
     if (panel.hidden && !this._cerrando) this._origenFoco = document.activeElement;
     this._callar();
-    if (panel.hidden || $('panel-titulo').textContent !== titulo) panel.firstElementChild.scrollTop = 0;   /* un panel distinto empieza por arriba; el mismo, rehecho, se queda donde iba */
-    $('panel-titulo').textContent = titulo; $('panel-cuerpo').innerHTML = html; panel.dataset.tipo = tipo; panel.hidden = false; this.alCerrarPanel = alCerrar;
+    if (panel.hidden || this._titulo !== titulo) panel.firstElementChild.scrollTop = 0;   /* un panel distinto empieza por arriba; el mismo, rehecho, se queda donde iba */
+    this._titulo = titulo; $('panel-titulo').textContent = titulo; $('panel-cuerpo').innerHTML = html; panel.dataset.tipo = tipo; panel.hidden = false; this.alCerrarPanel = alCerrar;
     this._modal(); this._enfocar();
     return $('panel-cuerpo');
   }
@@ -421,6 +422,7 @@ export class Hud {
     /* B7 (§ 2.5 del relevo del sábado 12‑dic): agrupados en Controles, Imagen, Sonido y Accesibilidad; cada cambio se ve al momento */
     const grupo = (titulo, filas) => `<h3 class="ajustes-grupo">${titulo}</h3>` + filas.join('');
     const html = [
+      grupo('Idioma', [fila('idioma', 'Idioma del juego', `<select id="a-idioma" translate="no">${Object.entries(IDIOMAS).map(([k, n]) => `<option value="${k}"${k === idiomaActual() ? ' selected' : ''}>${n}</option>`).join('')}</select>`)]),
       grupo('Controles', [
         fila('manejo', 'Manejo', `<select id="a-manejo"><option value="libre">Libre: la palanca apunta adonde vas</option><option value="manubrio">Manubrio: de lado gira, arriba acelera</option><option value="avanza">Avanza solo: toca a un lado para girar</option></select>`),
         fila('palanca', 'Palanca', `<select id="a-palanca"><option value="flotante">Flotante (donde toques)</option><option value="fija">Fija</option></select>`),
@@ -454,7 +456,7 @@ export class Hud {
     const c = this.abrirPanel('Ajustes', html, alCerrar);
     c.querySelector('#a-palanca').value = a.palanca; c.querySelector('#a-calidad').value = a.calidad; c.querySelector('#a-manejo').value = a.manejo || 'libre'; c.querySelector('#a-escala').value = String(a.escalaUi ?? 1); c.querySelector('#a-perspectiva').value = a.perspectiva || 'maqueta'; c.querySelector('#a-hora').value = a.hora || 'ciclo'; c.querySelector('#a-clima').value = a.clima || 'cambia';
     const leer = () => alCambiar({ golpes: c.querySelector('#a-golpes').checked, hora: c.querySelector('#a-hora').value, clima: c.querySelector('#a-clima').value, escalaUi: +c.querySelector('#a-escala').value, sensibilidadCamara: +c.querySelector('#a-sensibilidad').value, invertirCamara: c.querySelector('#a-invertir').checked, perspectiva: c.querySelector('#a-perspectiva').value, autoAlSubir: c.querySelector('#a-autosubir').checked, manejo: c.querySelector('#a-manejo').value, palanca: c.querySelector('#a-palanca').value, tamano: +c.querySelector('#a-tamano').value, opacidad: +c.querySelector('#a-opacidad').value, zurdo: c.querySelector('#a-zurdo').checked, vueloFijo: c.querySelector('#a-vuelo').checked, sonido: c.querySelector('#a-sonido').checked, menosMovimiento: c.querySelector('#a-menos').checked, sinPrisa: c.querySelector('#a-prisa').checked, ...(c.querySelector('#a-voz') ? { leerEnVoz: c.querySelector('#a-voz').checked } : {}), mundoCurvo: c.querySelector('#a-curvo').checked, calidad: c.querySelector('#a-calidad').value, vibrar: c.querySelector('#a-vibrar').checked });
-    c.querySelectorAll('select, input').forEach(el => el.addEventListener('change', leer));
+    c.querySelectorAll('select, input').forEach(el => el.addEventListener('change', el.id === 'a-idioma' ? () => alCambiar({ idioma: el.value }) : leer));
   }
   pausa(alSeguir, alAjustes, alPortada, alPostal = null) {
     const c = this.abrirPanel('Pausa', '<div class="lista"><button id="z-seguir" class="b56 primario">Seguir</button><button id="z-ajustes" class="b48">Ajustes</button>' + (alPostal ? '<button id="z-postal" class="b48">Modo postal (mirar la ciudad)</button>' : '') + '<button id="z-portada" class="b48">Volver a la portada</button></div>', alSeguir);

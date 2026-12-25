@@ -137,7 +137,7 @@ export class Acabado {
     const u = this.mat.uniforms, T = hex(e.tinta), L = hex(e.luz), G = hex(e.golpe), P = hex(e.papel), mez = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
     u.uTintaC.value.set(...T); u.uTintaF.value.set(0.82, 0.25, 1.45);
     u.uG0.value.set(...T); u.uG1.value.set(...mez(T, G, 0.5)); u.uG2.value.set(...mez(P, L, 0.4)); u.uG3.value.set(...P); u.uGrad.value.set(0.42, 0.5);
-    u.uCom.value.set(e.trama || 0, e.raya || 0, (e.talla || 4) * this.r.getPixelRatio() * 1.25, 0); u.uPoster.value.set(e.corte ? e.corte + 2 : 0, e.corte ? 0.55 : 0); this._talla = e.talla || 4;
+    u.uCom.value.set(e.trama || 0, e.raya || 0, (e.talla || 4) * this.r.getPixelRatio() * 1.25, 0); u.uPoster.value.set(e.corte ? e.corte + 2 : 0, e.corte ? 0.3 : 0); this._talla = e.talla || 4;
   }
   tam() { }   /* el tamaño sale del lienzo en cada cuadro */
   /* dibuja la escena con el acabado (la tinta usa el cerca y el lejos de la cámara; en una cámara paralela, la profundidad es lineal).

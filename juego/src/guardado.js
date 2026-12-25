@@ -109,3 +109,7 @@ export function cargar(almacen = globalThis.localStorage) {
   return e;
 }
 export function guardar(e, almacen = globalThis.localStorage) { try { almacen.setItem(clave(), JSON.stringify(e)); return true; } catch (err) { return false; } }
+
+/* el idioma elegido se anota también aparte (25‑dic): hay que saberlo antes de abrir la partida, y vale para las dos versiones y los mundos */
+export const leerIdioma = (a = globalThis.localStorage) => a?.getItem('runcity.idioma') || '';
+export const anotarIdioma = (id, a = globalThis.localStorage) => { try { a?.setItem('runcity.idioma', id); return true; } catch { return false; } };

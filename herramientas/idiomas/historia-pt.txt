@@ -1,0 +1,65 @@
+t1.titulo: Aprendiz de Kiko
+t1.entrada: Você é a última pessoa que a EMSAY contratou e não tem nada: nem bicicleta, nem capacete, nem nome no quadro. A revista amanheceu em branco e alguém precisa sair para buscar as palavras. Kiko Parkour empresta a calçada dele.
+t1.reto: “Se há muro, há caminho. Aguente 600 metros sem cair e eu chamo você de colega.”
+t1.cierre: Kiko apaga “estagiário” do quadro da EMSAY e escreve seu nome com giz. É a primeira vez que alguém faz isso.
+t2.titulo: Voz da Avenida Neon
+t2.entrada: De noite, as manchetes perdidas se escondem nos letreiros luminosos. A Patinadora lê todos de passagem há quinze anos e nunca soltou uma página.
+t2.reto: “Isto não é uma corrida, é uma conversa. Vamos ver se você me acompanha: 5.000 pontos sem gaguejar.”
+t2.cierre: A Avenida Neon apaga os letreiros por um segundo e volta a acendê-los com a manchete de amanhã. Quem achou foi você.
+t3.titulo: Braço direito de Dona Correo
+t3.entrada: Os envelopes ficaram sem endereço. Dona Correo entrega de memória: sabe quem mora atrás de cada caixa e como se chama o cachorro.
+t3.reto: “Uma carta na hora vale por duas, meu bem. Traga doze entregues em uma só saída e eu conto para a Editora.”
+t3.cierre: Dona Correo entrega a você a bolsa de couro que carregou por trinta anos. Pesa. Dentro há uma carta para você que diz “ainda não”.
+t4.titulo: Pulmão da Savana
+t4.entrada: A edição do interior sai antes de amanhecer e não há carro que chegue. Tito corre ao seu lado com um apito e uma garrafa de caldo de cana quente.
+t4.reto: “Respire, pedale, repita. Dois mil e quinhentos metros de uma vez, sem sentar.”
+t4.cierre: Tito para o cronômetro antes de você terminar. “Já não preciso medir você”, diz, e dá o apito de presente.
+t5.titulo: Pulso da Mestra Freno
+t5.entrada: Uma manchete mal freada quase atropelou um pato. A cidade pede calma, e a Mestra Freno ensina o que ninguém quer aprender: a parar.
+t5.reto: “Dois sinais respeitados em uma só corrida. Com pressa qualquer um passa; no vermelho se vê quem entrega bem.”
+t5.cierre: A Ponte do Río Mundo troca a placa: “Aqui freia o melhor entregador de Orbe”. O pato concorda.
+t6.titulo: Linha limpa de Ollie
+t6.entrada: No Bairro Sakura as páginas ficaram coladas nos corrimãos, como pétalas. Ollie diz que só se soltam deslizando.
+t6.reto: “Cada corrimão é uma página em branco. Escreva 12.000 pontos em uma só linha.”
+t6.cierre: Ollie assina sua prancha com a caneta que nunca empresta. A assinatura diz: “Agora sou eu que sigo você”.
+t7.titulo: Correspondente do Vale
+t7.entrada: A EMSAY abre sede em terra firme e manda você. O Senhor Lugares, o que assinava os bilhetes, enfim mostra a cara: o vale tem dez municípios e nenhum sabe ainda quem você é.
+t7.reto: “Uma cidade nova não se conquista, se cumprimenta. Faça 20 entregas em uma só corrida e eu apresento você.”
+t7.cierre: Na sede nova há uma parede vazia para os retratos dos grandes. O Senhor Lugares bate um prego. “Esse é o seu”, diz. “Só falta o retrato.”
+t8.titulo: Asa da Capitã Cometa
+t8.entrada: Há leitores onde a rua não chega: em ilhas, em terraços, na ponta de uma pedra. A Capitã Cometa abre a rota aérea e procura copiloto.
+t8.reto: “Atalho? Melhor por cima. Mas primeiro me mostre 5.000 metros com os pés no chão.”
+t8.cierre: A Capitã joga as chaves lá do alto. Caem bem na sua mão. “Isso não se ensina!”, grita, e some em uma nuvem.
+t9.titulo: Trovão
+t9.entrada: Alguém entrega antes de você. Sempre. Deixa uma gota de tinta em cada caixa e ri meia quadra à frente. Foi a melhor pessoa a entregar pela EMSAY e saiu no dia em que pararam de anotar seu nome.
+t9.reto: “Bela bicicleta. Vinte e quatro mil pontos é o meu aquecimento. Você vem ou eu conto depois?”
+t9.cierre: O Relâmpago freia pela primeira vez e tira o capacete. Não pede revanche: pede trabalho. Quem contrata é você, e é a primeira assinatura da EMSAY com o seu nome.
+t10.titulo: A Primeira Edição
+t10.entrada: Dom Gustavo fundou a EMSAY em uma bicicleta antiga. Ele espera você no Quilômetro Zero com o bilhete que começou tudo: “As palavras saíram rodando”. A letra é dele. Foi ele quem as soltou, para achar quem as trouxesse de volta.
+t10.reto: “A revista nunca foi minha. É de quem a entrega. Dê a volta completa, 6.000 metros, e assine você a capa.”
+t10.cierre: A rotativa volta a cantar. Na capa não há foto: há um espelho de tinta e, embaixo, o seu nome. Na calçada, alguém que acabou de chegar, sem bicicleta nem capacete, pergunta por onde se começa. Você empresta a sua calçada.
+g0: Acorde, mensageiro! A rotativa amanheceu em branco com um bilhete que diz “As palavras saíram rodando”, e uma ventania espalhou meia edição pela ilha toda.
+g1: Aqui em Orbe as notícias não esperam. Suba no seu veículo, siga a ciclovia verde desde o Quilômetro Zero e resgate essas páginas antes que cheguem ao mar.
+g2: Uma carta na hora vale por duas, meu bem. Antes de sair, confira a rota, os freios e o sorriso: quando passar por uma caixa com o aro verde, lance a entrega.
+g3: As páginas da edição marcam o caminho pelas ciclovias. Pegue-as sem perder o controle e siga para o Calçadão do Caribe.
+g4: É assim que se roda! Você recuperou as páginas da edição e completou as entregas do Calçadão.
+g5: “Uma página dobrada aponta sempre para onde o caminho fica interessante. Bom começo, entregador. — O Senhor Lugares.”
+g6: Outro bilhete assinado pelo Senhor Lugares? O escritório dele fica na EMSAY, mas há semanas prepara algo grande fora da ilha.
+g7: Agora preciso de você do outro lado do Río Mundo. Repare nos sinais de cada cruzamento antes de seguir.
+g8: Frear a tempo também é ganhar. Se o cruzamento está vermelho, espere o verde: assim você cuida dos pedestres.
+mp0.0: Pegue 12 páginas da edição que o vento levou
+mp0.1: Entrega 1 de 3: as barracas da Feira do Livro, na Ponte do Río Mundo
+mp0.2: Entrega 2 de 3: a Alameda do Correio
+mp0.3: Entrega 3 de 3: o quiosque do Calçadão Leste, antes que o vento chegue ao mar
+mp1.0: Pacote 1 de 3: atravesse a Ponte do Río Mundo e entregue na Ribeira
+mp1.1: Pacote 2 de 3: o canal de Pequena Lagos, freando em cada sinal
+mp1.2: Pacote 3 de 3: a rotatória da Bússola, na Medina
+= Editora de EMSAY => Editora da EMSAY
+= Nota misteriosa => Bilhete misterioso
+= La Patinadora => A Patinadora
+= El Relámpago de la Tinta => O Relâmpago da Tinta
+= Capitana Cometa => Capitã Cometa
+= Es tuyo: {0} => É seu: {0}
+= ¡Misión cumplida! +{0} páginas => Missão cumprida! +{0} páginas
+= ¡Página perdida {0}! «{1}» => Página perdida {0}! “{1}”
+= Acércate a una ciclorruta verde para correr. No necesitas cambiar de mundo. => Chegue perto de uma ciclovia verde para correr. Não precisa trocar de mundo.
