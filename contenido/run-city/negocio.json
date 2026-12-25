@@ -1,0 +1,18 @@
+{
+ "version": 1,
+ "descripcion": "Los datos públicos del negocio (nada secreto va aquí). Lo que está vacío no se ofrece: el juego dice que viene pronto. El autor llena los identificadores cuando tenga las cuentas (docs/PLAN-DE-LANZAMIENTO.md).",
+ "todo": { "sku": "rc.todo", "usd": 3 },
+ "propinas": [ { "sku": "rc.apoyo.1", "usd": 1, "nombre": "Un café para la rotativa" }, { "sku": "rc.apoyo.3", "usd": 3, "nombre": "Una resma de papel" }, { "sku": "rc.apoyo.10", "usd": 10, "nombre": "La edición del domingo" } ],
+ "vehiculo_usd": 0.99,
+ "apoyo_url": "",
+ "sitio": "https://juanfeliperico369-stack.github.io/Run-City/",
+ "tiendas": [
+  { "id": "play", "nombre": "Google Play", "url": "" },
+  { "id": "ios", "nombre": "App Store", "url": "" },
+  { "id": "steam", "nombre": "Steam", "url": "" },
+  { "id": "epic", "nombre": "Epic Games", "url": "" },
+  { "id": "microsoft", "nombre": "Microsoft Store", "url": "" },
+  { "id": "amazon", "nombre": "Amazon Appstore", "url": "" }
+ ],
+ "anuncios": { "admob_android": "", "admob_ios": "", "adsense_cliente": "" }
+}

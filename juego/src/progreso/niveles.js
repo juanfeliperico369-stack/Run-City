@@ -46,7 +46,7 @@ export class Niveles {
   /* la partida nueva empieza sin nada; la que ya existía conserva todo lo que ya podía usar y recibe los niveles de lo que ya jugó */
   preparar(g, { nueva, vehiculos }) {
     const p = g.progreso; if (p.v) return [];
-    p.v = 1; p.edicion = this.temporadas[0].edicion; p.golpe = 'to_base';
+    p.v = 1; p.golpe = 'to_base';   /* la edición vacía es «la de la temporada» */
     if (nueva) { p.medido = this._foto(g); return []; }
     for (const v of vehiculos) if (!g.comprados.includes(v)) g.comprados.push(v);
     const antes = this.avanzar(g); p.anuncios = 0; p.visto = p.nivel; return antes;

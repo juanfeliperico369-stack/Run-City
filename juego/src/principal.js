@@ -61,6 +61,10 @@ import { hoy as hoyEnElValle, horas as horasEvento } from './calendario.js';   /
 import { AlbumValle, PREMIO as PREMIO_ALBUM } from './album-valle.js';   /* B8: el álbum de los 24 lugares con su dato */
 import { vestuarioDe } from '../../comun/modelos/personaje.js';
 import { crearMentorValle } from '../../comun/modelos/mentores-valle.js';
+import { Temporadas } from './progreso/temporadas.js';   /* 25‑dic: los 100 niveles, las 10 temporadas y el negocio */
+import { detectarNegocio } from './negocio/plan.js';
+import { sumarCompaneros } from './companero.js';
+import { sumarEstelas } from './vida.js';
 import { ICONOS_MONEDA } from '../../comun/ui/valle-hud.js';
 
 const $ = id => document.getElementById(id);
@@ -109,13 +113,13 @@ async function iniciar() {
   hud.carga('Cargando el motor…', 0.05);
   const motor = await cargarMotor();
   hud.carga('Cargando el contenido de Run Scooter…', 0.15);
-  const [zonas, vehiculos, cosmeticos, paginas, sonidos, prologo, guion, misiones, pistas, rachaCfg, logrosCat, prestigioCfg, mentoresCat, agendaCfg, sonidosPropios] = await Promise.all([
+  const [zonas, vehiculos, cosmeticos, paginas, sonidos, prologo, guion, misiones, pistas, rachaCfg, logrosCat, prestigioCfg, mentoresCat, agendaCfg, sonidosPropios, temporadasCfg, vestuarioTemp, negocioCfg] = await Promise.all([
     ...['zonas', 'vehiculos', 'cosmeticos', 'paginas', 'sonidos', 'prologo', 'guion', 'misiones-prologo', 'pistas-senor-lugares', 'racha-editorial'].map(n => json(C + n + '.json')),
     json(C + 'logros-estrellas.json').catch(() => null),
     json(C + 'prestigio-y-rival-orbe.json').catch(() => null),
     json(C + 'mentores.json').catch(() => null),
     json(C + (mundoId === 'valle' ? 'agenda-mentores-valle.json' : 'agenda-mentores-orbe.json')).catch(() => null),
-    json(C + 'sonidos-run-city.json').catch(() => null)   /* los efectos propios de Run City (0.28: los golpes de la utilería) */
+    json(C + 'sonidos-run-city.json').catch(() => null), ...['temporadas', 'vestuario-temporadas', 'negocio'].map(n => json(C + n + '.json'))   /* los efectos propios de Run City (0.28: los golpes de la utilería) */
   ]);
   /* los tokens de la interfaz (G‑5): si no cargan, quedan los de estilos.css, que son los mismos */
   const tema = aplicarTema(await json('../comun/ui/temas.json').catch(() => null));
@@ -238,9 +242,16 @@ async function iniciar() {
   };
   hud.carga('Llamando a la editora de EMSAY…', 0.75);
 
+  /* 25‑dic: los niveles, las temporadas y lo que es del jugador. Va antes del repartidor: suma el vestuario nuevo al catálogo */
+  sumarCompaneros(vestuarioTemp.items); sumarEstelas(vestuarioTemp.items);
+  const temporadas = new Temporadas({ cfg: temporadasCfg, vestuario: vestuarioTemp, negocio: negocioCfg, edicion: detectarNegocio(), guardado, nueva: partidaNueva, hud, sonido: { tocar: n => sonido.tocar(n) }, vehiculos, cosmeticos, prestigio: prestigioCfg, acabado,
+    pausar: si => { if (!enPortada) pausar(si); }, alGuardar: () => G.guardar(guardado), alPoner: it => ponerVestido(it), alVehiculo: id => { if (circuito?.activo || carrera.activa || racha.activa || paseo.activo || jugador.nadando || jugador.lancha || jugador.avioneta || jugador.parapente) return; jugador.cambiarVehiculo(id); guardar(); } });
+  temporadas.golpes.activos = guardado.ajustes.golpes !== false && !guardado.ajustes.menosMovimiento;
+  const suyoCos = id => temporadas.abierto || guardado.cosComprados.includes(id);
   const vestuario = vestuarioDe(guardado.cos, cosmeticos, prestigioCfg?.pinturas_prestigio);
   const jugador = new Jugador({ escena, mundo, vehiculos, vestuario, x: inicio[0], z: inicio[1], rumbo: (prologo.inicio.rumbo_grados || 0) * Math.PI / 180, pasoArcade: motor.pasoArcade, choquePared: motor.choquePared, seguridadSuelo: motor.seguridadSuelo });
-  const vehInicial = guardado.vehiculo;
+  if (enValle && !temporadas.suyo('vehiculo', 'bike')) guardado.comprados.push('bike');   /* «Te dejé una bicicleta lista» (el Señor Lugares, en Rionegro): es suya desde que llega al valle */
+  const vehInicial = temporadas.suyo('vehiculo', guardado.vehiculo) ? guardado.vehiculo : 'foot';
   if (vehiculos.vehiculos.some(v => v.id === vehInicial)) jugador.cambiarVehiculo(vehInicial);
   jugador.aplicarSeguridad(guardado.seguridad);
   jugador.elegirAcuatico(guardado.acuatico || 'lancha');
@@ -334,6 +345,7 @@ async function iniciar() {
   const semilla = Number(new URLSearchParams(location.search).get('semilla')) || Date.now();
   const racha = new Racha({ escena, mundo, jugador, hud, sonido, guardado, coleccionables, config: rachaCfg, lanzamiento: prestigioCfg?.lanzamiento_entrega_rodando_b_p7 || null, rival: prestigioCfg?.repartidor_rival_b_p7 || null, semilla, alPausa: si => pausar(si), alGuardar: () => G.guardar(guardado), alFiesta: n => {
     vida.estallido('papel', jugador.e.x, jugador.e.y, jugador.e.z, n);
+    temporadas.alRacha(racha.resultado);
     const r = racha.resultado; if (n !== 40 || !r || !r.asegurada) return;   /* asegurada: la primera, las largas y el récord */
     premio('racha-asegurada', 1, 'Primera racha asegurada');
     if (bolsillo) premio('racha-bolsillo-asegurada', 1, 'Pulso en 2D');
@@ -344,6 +356,7 @@ async function iniciar() {
   } });
   carrera.alSalir = r => {   /* la carrera en la ciclovía: las páginas recogidas van a la billetera; los primeros 1000 y 2500 m, y el buen ciudadano */
     if (r.paginas > 0) { guardado.paginas += r.paginas; G.guardar(guardado); }
+    temporadas.alCarrera(r);
     if (r.distancia >= 1000) premio('carrera-1000', 1, 'Primer kilómetro en la ciclovía');
     if (r.distancia >= 2500) premio('carrera-2500', 2, '2,5 km en la ciclovía');
     if (r.civico >= 3) premio('carrera-civica', 1, 'Buen ciudadano en la carrera');
@@ -372,7 +385,8 @@ async function iniciar() {
     ? new AgendaMentores({ escena, mundo, hud, sonido, guardado, agenda: agendaCfg, mentores: mentoresCat, alGuardar: () => G.guardar(guardado), alFiesta: n => vida.estallido('papel', jugador.e.x, jugador.e.y, jugador.e.z, n), alLogroCompleto: () => premio('mentores-orbe-agenda', 2, 'Escuela completa de Orbe'), alHabilidad: () => aplicarHabilidadesMentores() })
     : null;
   const COLOR_COS = { m0: '#d8d2c3', t0: '#d8d2c3', t1: '#e6c57a', t2: '#e85d3f', t3: '#26d9f2', t4: '#f7d147' };
-  const CATS = ['casco', 'ropa', 'pintura', 'piel', 'pelo', 'estela', 'mascota'];
+  carrera.alJugada = k => { if (k === 'rivWin') temporadas.golpes.dar(2); else if (k === 'trick' || k === 'near' || k === 'deliver' || k === 'vault') temporadas.golpes.dar(1); };
+  const CATS = ['casco', 'ropa', 'pintura', 'piel', 'pelo', 'estela', 'mascota', 'espalda'];
   const pinturasExtraPrest = (prestigioCfg?.pinturas_prestigio || []).map(it => ({ id: it.id, nombre: it.nombre, cat: 'pintura', color: (it.colores && it.colores[0]) || '#0e6378', precio: it.precio_estrellas }));
   const estelasExtraPrest = (prestigioCfg?.estelas_prestigio_3d || []).map(it => ({ id: it.id, nombre: it.nombre, cat: 'estela', color: (it.colores && it.colores[0]) || '#f4a6c0', precio: it.precio_estrellas }));
   const mascotasExtraPrest = (prestigioCfg?.mascotas_prestigio || []).map(it => ({ id: it.id, nombre: it.nombre, cat: 'mascota', color: (it.colores && it.colores[0]) || '#c88d55', precio: it.precio_estrellas }));
@@ -383,19 +397,19 @@ async function iniciar() {
       ...estelasExtraPrest,
       ...mascotasExtraPrest
     ],
-    estrellas: guardado.estrellas, comprados: guardado.cosComprados, puestos: CATS.map(c => guardado.cos[c]),
+    estrellas: guardado.estrellas, comprados: { includes: suyoCos }, puestos: CATS.map(c => guardado.cos[c]),
     alComprar: id => { const it = vestuarioPrestigio().items.find(x => x.id === id); if (!it || guardado.estrellas < it.precio || guardado.cosComprados.includes(id)) return false; guardado.estrellas -= it.precio; guardado.cosComprados.push(id); ponerVestido(it); hud.avisar('★ Estrenaste ' + it.nombre); sonido.tocar('rank'); return true; },
-    alPoner: id => { const it = vestuarioPrestigio().items.find(x => x.id === id); if (it && guardado.cosComprados.includes(id)) ponerVestido(it); },
+    alPoner: id => { const it = vestuarioPrestigio().items.find(x => x.id === id); if (it && suyoCos(id)) ponerVestido(it); },
     refrescar: () => vestuarioPrestigio()
   });
   const ponerVestido = it => { guardado.cos[it.cat] = it.id; if (it.cat === 'mascota') companero.set(it.id); else if (it.cat !== 'estela') jugador.vestir(vestuarioDe(guardado.cos, cosmeticos, prestigioCfg?.pinturas_prestigio)); G.guardar(guardado); };
   let catPersonaje = 'piel';
-  const CAT_ETIQUETAS = [['piel', 'Piel'], ['pelo', 'Pelo'], ['casco', 'Casco'], ['ropa', 'Ropa'], ['pintura', 'Pintura']];
+  const CAT_ETIQUETAS = [['piel', 'Piel'], ['pelo', 'Pelo'], ['casco', 'Casco'], ['ropa', 'Ropa'], ['espalda', 'Espalda'], ['pintura', 'Pintura']];
   const elegirCosPaginas = (cat, id, icono) => {
     const it = (cosmeticos.categorias[cat] || []).find(x => x.id === id);
     if (!it || it.precio_estrellas_rs || it.precio === null) return false;
     const gratis = !it.precio || it.precio <= 0;
-    const tiene = gratis || guardado.cosComprados.includes(id);
+    const tiene = gratis || suyoCos(id);
     if (!tiene) {
       if ((guardado.paginas || 0) < it.precio) return false;
       guardado.paginas -= it.precio;
@@ -408,6 +422,7 @@ async function iniciar() {
     return true;
   };
   const extrasGaraje = () => ({
+    propiedad: { suyo: id => temporadas.suyo('vehiculo', id), nivel: id => temporadas.nivelDe(id), paginas: guardado.paginas || 0, dolar: id => temporadas.botonDolar(id), cablear: (c, f) => temporadas.cablearDolar(c, f), comprar: id => temporadas.comprarPaginas(id) },
     ...(cfgSeguridad ? {
       seguridad: {
         items: cfgSeguridad.seguridad || [], hojas: guardado.hojas || 0, creditos: guardado.creditos || 0, comprados: guardado.seguridad || [],
@@ -440,15 +455,15 @@ async function iniciar() {
         id, nombre,
         items: (cosmeticos.categorias[id] || []).filter(it => !it.precio_estrellas_rs && it.precio !== null)
       })),
-      comprados: guardado.cosComprados,
+      comprados: { includes: suyoCos },
       puestos: { ...guardado.cos },
       alTab: cat => { catPersonaje = cat; },
       alElegir: (cat, id) => elegirCosPaginas(cat, id, '🧑‍🎨')
     },
     companeros: {
       paginas: Math.round(guardado.paginas || 0),
-      items: ['mascota', 'estela'].flatMap(cat => (cosmeticos.categorias[cat] || []).filter(it => !it.precio_estrellas_rs && it.precio !== null).map(it => ({ id: it.id, nombre: it.nombre, cat, color: it.color || COLOR_COS[it.id] || '#c9935e', precio: it.precio }))),
-      comprados: guardado.cosComprados,
+      items: ['mascota', 'estela'].flatMap(cat => (cosmeticos.categorias[cat] || []).filter(it => !it.precio_estrellas_rs && it.precio !== null).map(it => ({ id: it.id, nombre: it.nombre, cat, color: it.color || COLOR_COS[it.id] || '#c9935e', precio: it.precio, causa: it.causa }))),
+      comprados: { includes: suyoCos },
       puestos: { ...guardado.cos },
       alElegir: (cat, id) => elegirCosPaginas(cat, id, cat === 'mascota' ? '🐾' : '✨')
     },
@@ -487,7 +502,7 @@ async function iniciar() {
   };
   const entrada = new Entrada({ lienzo, zonaPalanca: $('zona-palanca'), palanca: $('palanca'), perilla: $('perilla'), botones: { saltar: $('b-saltar'), correr: $('b-correr'), freno: $('b-freno'), auto: $('b-auto') }, ajustes: guardado.ajustes, alCamara: tocarCamara });
   carrera.entrada = entrada;   /* B2: en la carrera, el botón de correr es el impulso de Run Scooter */
-  const siguienteVehiculo = () => { if (circuito?.activo) { hud.avisar('🏁 En la carrera vas en el carro de carreras: termínala para cambiar', { ya: true }); return; } const lista = vehiculos.vehiculos.map(v => v.id), i = lista.indexOf(jugador.id); jugador.cambiarVehiculo(lista[(i + 1) % lista.length]); hud.avisar(jugador.vehiculo.nombre + ' · ' + jugador.vehiculo.ventaja); sonido.tocar('click'); guardar(); };
+  const siguienteVehiculo = () => { if (circuito?.activo) { hud.avisar('🏁 En la carrera vas en el carro de carreras: termínala para cambiar', { ya: true }); return; } const lista = vehiculos.vehiculos.map(v => v.id).filter(id => temporadas.suyo('vehiculo', id) || id === jugador.id), i = lista.indexOf(jugador.id); if (lista.length < 2) { hud.avisar('Todavía vas a pie. El Monopatín llega en el nivel 2.', { ya: true }); return; } jugador.cambiarVehiculo(lista[(i + 1) % lista.length]); hud.avisar(jugador.vehiculo.nombre + ' · ' + jugador.vehiculo.ventaja); sonido.tocar('click'); guardar(); };
   const pausar = (si) => { pausado=si; if(si){bucle.pausar();sonido.rodar(0,true);entrada?.soltar();}else bucle.reanudar(); };
   /* el Modo Postal: la física quieta, sin interfaz; los dedos (o el ratón y la rueda) giran y acercan la cámara */
   let postal = false, filtroPostal = 'natural';
@@ -546,6 +561,7 @@ async function iniciar() {
       const bH = document.createElement('button'); bH.id = 'z-historia'; bH.className = 'b48'; bH.textContent = '📖 Historia, Actos y Postales';
       c.querySelector('.lista').append(bH);
       bH.onclick = () => { hud.alCerrarPanel = null; abrirHistoria(() => pausar(false)); };
+    { const bT = document.createElement('button'); bT.id = 'z-temporadas'; bT.className = 'b48'; bT.textContent = 'Temporadas y nivel'; c.querySelector('.lista').append(bT); bT.onclick = () => { hud.alCerrarPanel = null; temporadas.abrir(() => pausar(false)); }; }
     /* 13‑dic (N4): en la carrera, terminarla (no cuenta); fuera de ella, el panel de las carreras */
     if (circuito?.activo) {
       const b = document.createElement('button'); b.id = 'z-circuito-fin'; b.className = 'b48'; b.textContent = '✕ Terminar la carrera (no cuenta)'; c.querySelector('.lista').append(b);
@@ -583,13 +599,12 @@ async function iniciar() {
   /* el avance automático al subir a un vehículo (Ajustes): se enciende solo al pasar de a pie a ruedas */
   const alSubir = (antes, ahora) => { if (guardado.ajustes.autoAlSubir && antes === 'foot' && ahora !== 'foot' && !entrada.auto) entrada.alternarAuto(true); };
   jugador.alCambiarVehiculo = alSubir;
-  const cambiarAjustes = (a) => { if ('hora' in a || 'clima' in a) ambiente.ajustar({ hora: a.hora ?? guardado.ajustes.hora, clima: a.clima ?? guardado.ajustes.clima }); if ('escalaUi' in a) aplicarEscala(a.escalaUi); if (s5 && a.perspectiva && a.perspectiva !== guardado.ajustes.perspectiva) camara.perspectiva(a.perspectiva); if (a.manejo && a.manejo !== guardado.ajustes.manejo) hud.avisar(AVISO_MANEJO[a.manejo] || ''); Object.assign(guardado.ajustes, a); entrada.aplicarAjustes(a); sonido.activar(a.sonido); menosMovimiento = a.menosMovimiento; jugador.menosMovimiento = menosMovimiento; if (s5) camara.motor.menosMovimiento = !!menosMovimiento; jugador.vueloFijo = !!guardado.ajustes.vueloFijo; jugador.sosteniendo = false; fijarSinPrisa(!!guardado.ajustes.sinPrisa); fijarLectura(!!guardado.ajustes.leerEnVoz); G.guardar(guardado); };
+  const cambiarAjustes = (a) => { if ('hora' in a || 'clima' in a) ambiente.ajustar({ hora: a.hora ?? guardado.ajustes.hora, clima: a.clima ?? guardado.ajustes.clima }); if ('escalaUi' in a) aplicarEscala(a.escalaUi); if (s5 && a.perspectiva && a.perspectiva !== guardado.ajustes.perspectiva) camara.perspectiva(a.perspectiva); if (a.manejo && a.manejo !== guardado.ajustes.manejo) hud.avisar(AVISO_MANEJO[a.manejo] || ''); Object.assign(guardado.ajustes, a); entrada.aplicarAjustes(a); sonido.activar(a.sonido); menosMovimiento = a.menosMovimiento; temporadas.golpes.activos = guardado.ajustes.golpes !== false && !menosMovimiento; jugador.menosMovimiento = menosMovimiento; if (s5) camara.motor.menosMovimiento = !!menosMovimiento; jugador.vueloFijo = !!guardado.ajustes.vueloFijo; jugador.sosteniendo = false; fijarSinPrisa(!!guardado.ajustes.sinPrisa); fijarLectura(!!guardado.ajustes.leerEnVoz); G.guardar(guardado); };
   jugador.menosMovimiento = menosMovimiento; jugador.vueloFijo = !!guardado.ajustes.vueloFijo;
   /* con «menos movimiento», la cámara del motor no se aleja ni abre el lente con la velocidad (3‑dic: antes no le llegaba) */
   if (s5) camara.motor.menosMovimiento = !!menosMovimiento;
   /* la portada con los datos de verdad: HOY (la misión activa de Orbe, Valle o Guatapé, y el barrio), el rango del repartidor,
      el vehículo, las barras de páginas perdidas y pistas, y el récord de la racha */
-  const RANGOS = [[0, 'Novato'], [100, 'Mensajero'], [300, 'Repartidor'], [700, 'Estrella de EMSAY'], [1500, 'Leyenda de Orbe']];
   const hoyValle = () => {
     const act = valle?.estado()?.acto;
     if (!act) return 'Valle libre · recorre de Barbosa a Caldas';
@@ -603,8 +618,9 @@ async function iniciar() {
     $('p-fecha').textContent = new Date().toLocaleDateString('es-CO', { day: 'numeric', month: 'long' }) + ' · ' + ambiente.reloj;
     $('p-hoy-t').textContent = enGuatape ? 'Guatapé libre · navega hacia la Piedra' : enValle ? hoyValle() : e.terminado || !e.mision ? 'Orbe libre · el valle espera' : e.mision + ' · ' + e.nombre;
     $('p-hoy-d').textContent = barrio;
-    let n = 0; RANGOS.forEach(([min], i) => { if (guardado.paginas >= min) n = i; });
-    $('p-nivel').textContent = String(n + 1); $('p-rango').textContent = RANGOS[n][1];
+    /* 25‑dic: el nivel y el título de las temporadas (antes, un rango por las páginas que se tenían) */
+    $('p-nivel').textContent = String(guardado.progreso.nivel); $('p-rango').textContent = temporadas.titulo();
+    $('p-temporada-n').textContent = 'Temporada ' + temporadas.temporada().n; $('p-temporada-t').textContent = temporadas.temporada().nombre;
     $('p-vehiculo').textContent = (jugador.vehiculo.nombre || 'a pie').toLowerCase();
     const barra = (id, k, total) => { $('p-b-' + id).style.setProperty('--p', Math.round(100 * k / total) + '%'); $('p-n-' + id).textContent = k + '/' + total; };
     barra('perdidas', guardado.perdidas.length, prologo.paginas_perdidas.length); barra('pistas', guardado.pistas.length, prologoJ.total);
@@ -958,6 +974,16 @@ async function iniciar() {
   $('p-circuito').hidden = !circuito;
   $('p-carrera').onclick=()=>{jugar();agendaMentores?.cancelar(false);const c=mundo.ciclovíaCerca(jugador.e.x,jugador.e.z,4.5);if(!c||!carrera.entrar(c))hud.avisar('Acércate a una ciclorruta verde para correr. No necesitas cambiar de mundo.');};
   $('p-garaje').onclick = () => abrirGaraje(() => pintarPortada());
+  $('p-temporadas').onclick = () => temporadas.abrir(() => pintarPortada());
+  /* correr contra el guía: la carrera sin fin desde la ciclorruta; si está lejos, el GPS lleva a la más cercana */
+  temporadas.alReto = () => {
+    if (enPortada) jugar(); else pausar(false);
+    agendaMentores?.cancelar(false); if (encargosVivos.activo) encargosVivos.cancelar('Encargo cancelado');
+    const c = mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5); if (c && carrera.entrar(c)) return;
+    const l = mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 400);
+    if (l) { const q = l.tramo.puntos[l.i - 1]; gps.irAqui?.([q[0], q[1]], 'la ciclorruta del reto'); hud.avisar('Sigue el GPS hasta la ciclorruta y toca «Seguir la ciclorruta»', { ya: true }); }
+    else hud.avisar('Busca una ciclorruta verde para correr el reto', { ya: true });
+  };
   $('p-racha').onclick = () => { jugar(); agendaMentores?.cancelar(false); racha.iniciar(); };
   $('p-bolsillo').onclick = () => { jugar(); agendaMentores?.cancelar(false); racha.iniciar(); entrarBolsillo(); };
   /* 6‑dic (noche): el Maquinista y los Miradores en la portada del valle (antes de la racha de bolsillo); desde la 0.54 (A7), en Run City */
@@ -1140,6 +1166,8 @@ async function iniciar() {
       if ((tVida -= Math.min(dtReal, 0.1)) <= 0) { tVida = 3; repartirVida(p.x, p.z); }
       if(!pausado)mundo.animar(Math.min(dtReal,.1));
       hud.billetera(guardado); hud.cuadro(ahora);
+      if (!pausado && !enPortada) temporadas.tic(Math.min(dtReal, 0.25), { velocidad: jugador.e.velocidad, libre: !carrera.activa && !racha.activa && !circuito?.activo && !paseo.activo && !postal && !bolsillo && !hud.panelAbierto && !hud.dialogoActivo && !agendaMentores?.activa && !encargosVivos.activo && !interiores.activo && !jugador.nadando && !jugador.avioneta && !jugador.parapente && jugador.e.enSuelo !== false });
+      hud.nivel(guardado.progreso.nivel, temporadas);
       if (bolsillo && !racha.activa) salirBolsillo();
       if (bolsillo) {
         const asp = innerWidth / innerHeight, alto = asp < 1 ? 150 : 96;
@@ -1199,10 +1227,10 @@ async function iniciar() {
       listo: true, mundo: mundoId || 'orbe', build, bici: jugador.biciActiva ? jugador.biciJ.estado() : null, calidad, guardadoOK, pausa: pausado, portada: enPortada, menosMovimiento, vueloFijo: !!jugador.vueloFijo, sosteniendo: !!jugador.sosteniendo, sinPrisa: factorPlazo() > 1, factorPlazo: factorPlazo(), leerEnVoz: lecturaActiva(), vozDisponible: vozDisponible(), combustible: jugador.combustible === undefined ? null : +jugador.combustible.toFixed(2), x: jugador.e.x, z: jugador.e.z, y: jugador.e.y, rumbo: jugador.e.rumbo, velocidad: jugador.e.velocidad, enSuelo: jugador.e.enSuelo,
       vehiculo: jugador.id, nadando: !!jugador.nadando, lancha: !!jugador.lancha, acuatico: jugador.lancha ? jugador.tipoAcuatico : null, flotaAcuatica: jugador.tipoAcuatico, seguridad: [...(guardado.seguridad || [])], parapente: !!jugador.parapente, avioneta: !!jugador.avioneta, caida: +(jugador.e.caida || 0).toFixed(2), vueltasVia: jugador.vueltasVia || 0, muroSuelo: (jugador.e.muroSuelo || 0) > 0, aparcado: aparcar.estado(), paginas: guardado.paginas, hojas: guardado.hojas, creditos: guardado.creditos, perdidas: guardado.perdidas.length, pistas: guardado.pistas.length, pasos: bucle.pasos, fps, camara: { yaw: camara.yaw, zoom: camara.zoom, x: camara3.position.x, y: camara3.position.y, z: camara3.position.z, fov: camara3.fov },
       barrio: mundo.barrioEn(jugador.e.x, jugador.e.z)?.id || null, barrioNombre: mundo.barrioEn(jugador.e.x, jugador.e.z)?.nombre || null, sectores: [...mundo.sectores.keys()], lejos: lejos ? lejos.estado() : null, monte: monte ? monte.estado() : null, triangulos: render.info.render.triangles, dibujos: render.info.render.calls, acabado: acabado.activo ? acabado.paso || 'completo' : 'directo', precalentados, firma: acabado.firma, variante: variante.id,
-      album: albumValle ? albumValle.estado() : null, calendario: calendario ? { fecha: calendario.fecha, festivo: calendario.festivo, activos: calendario.eventos.filter(e => e.activo).map(e => e.id), fiesta: calleViva.fiesta } : null, trenes: trenes.estado(), cabinas: cabinas.estado(), paseo: paseo.estado(), circuito: circuito ? circuito.estado() : null, encargos: encargosVivos.estado(), guatape: postalesGuatape ? postalesGuatape.estado(jugador.e) : null, companero: companero.estado(), agendaMentores: agendaMentores ? agendaMentores.estado(ambiente.hora) : null, habilidades: [...jugador.habilidades], memoria: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, carrera: carrera.estado(), mision: prologoJ.estado(), tema: tema.aplicados, motor: motor.origen, manejo: guardado.ajustes.manejo || 'libre', auto: entrada.auto, mando: entrada.mandoConectado, postal, filtroPostal, racha: racha.estado(), perspectiva: s5 ? camara.perspectivaActual : null, distanciaCamara: s5 ? (camara.estado().distancia || null) : null, fallos: bucle.fallos || 0, ultimoFallo: bucle.ultimoFallo ? String(bucle.ultimoFallo) : null, sonido: sonido.estado, cicloviaCerca: !!mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5), ambiente: ambiente.estado(), trafico:trafico.estado(),vivo:vivo.estado(),semaforos:semaforos.estado(), utileria: utileria.estado(), vida: vida.estado(), vegetacion: vegetacion.estado(), fachadas: [...mundo.sectores.values()].filter(g => (g.userData.fachadas || []).some(m => m.visible)).length, estrellas: guardado.estrellas, logros: guardado.logros.length, vestuario: { ...guardado.cos }, bolsillo, gps: gps.estado(), cine: cine.estado(), calle: calleViva.estado(), personas: personas.estado(), resolucion: resolucion.estado(), pixeles: render.getPixelRatio()
+      temporadas: temporadas.estado(), album: albumValle ? albumValle.estado() : null, calendario: calendario ? { fecha: calendario.fecha, festivo: calendario.festivo, activos: calendario.eventos.filter(e => e.activo).map(e => e.id), fiesta: calleViva.fiesta } : null, trenes: trenes.estado(), cabinas: cabinas.estado(), paseo: paseo.estado(), circuito: circuito ? circuito.estado() : null, encargos: encargosVivos.estado(), guatape: postalesGuatape ? postalesGuatape.estado(jugador.e) : null, companero: companero.estado(), agendaMentores: agendaMentores ? agendaMentores.estado(ambiente.hora) : null, habilidades: [...jugador.habilidades], memoria: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, carrera: carrera.estado(), mision: prologoJ.estado(), tema: tema.aplicados, motor: motor.origen, manejo: guardado.ajustes.manejo || 'libre', auto: entrada.auto, mando: entrada.mandoConectado, postal, filtroPostal, racha: racha.estado(), perspectiva: s5 ? camara.perspectivaActual : null, distanciaCamara: s5 ? (camara.estado().distancia || null) : null, fallos: bucle.fallos || 0, ultimoFallo: bucle.ultimoFallo ? String(bucle.ultimoFallo) : null, sonido: sonido.estado, cicloviaCerca: !!mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5), ambiente: ambiente.estado(), trafico:trafico.estado(),vivo:vivo.estado(),semaforos:semaforos.estado(), utileria: utileria.estado(), vida: vida.estado(), vegetacion: vegetacion.estado(), fachadas: [...mundo.sectores.values()].filter(g => (g.userData.fachadas || []).some(m => m.visible)).length, estrellas: guardado.estrellas, logros: guardado.logros.length, vestuario: { ...guardado.cos }, bolsillo, gps: gps.estado(), cine: cine.estado(), calle: calleViva.estado(), personas: personas.estado(), resolucion: resolucion.estado(), pixeles: render.getPixelRatio()
     }),
     paginaMasCercana: () => coleccionables.masCercana(jugador.e),
-    ...(new URLSearchParams(location.search).has('depurar') ? { _escena: escena, _mundo: mundo, _jugador: jugador, _render: render, _camara3: camara3, _utileria: utileria, _interiores: interiores, _gps: gps, _lejos: lejos, _monte: monte, _calle: calleViva, _personas: personas, _agenda: agendaMentores, _trafico: trafico, _vivo: vivo, _acabado: acabado } : {}),
+    ...(new URLSearchParams(location.search).has('depurar') ? { _escena: escena, _mundo: mundo, _jugador: jugador, _render: render, _camara3: camara3, _utileria: utileria, _interiores: interiores, _gps: gps, _lejos: lejos, _monte: monte, _calle: calleViva, _personas: personas, _agenda: agendaMentores, _trafico: trafico, _vivo: vivo, _acabado: acabado, _temporadas: temporadas } : {}),
     /* la ruta por las calles hasta [x, z] (A* sobre la red vial cargada): la sigue el bot de las pruebas, con teclas */
     ruta: (x, z) => mundo.rutaVial([jugador.e.x, jugador.e.z], [x, z]),
     /* la ruta que muestra el GPS (la del motor: llega a la vía más cercana al destino y no cruza manzanas), con el destino al

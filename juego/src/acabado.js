@@ -22,7 +22,7 @@ const FRAG = `
 uniform sampler2D tColor; uniform sampler2D tDepth; uniform vec2 uTexel; uniform float uNear; uniform float uFar; uniform float uTinta; uniform float uOrto; uniform float uEsc;
 uniform vec3 uTintaC; uniform vec3 uTintaF; uniform vec4 uColor; uniform vec3 uLuz; uniform vec3 uSombra; uniform vec3 uBrumaA; uniform vec3 uBrumaB; uniform vec3 uBrumaD; uniform vec3 uSel; uniform float uDia;
 uniform vec3 uSombraC; uniform vec3 uLuzC; uniform vec3 uPapel; uniform vec3 uNegro; uniform vec3 uTono;
-uniform vec3 uG0; uniform vec3 uG1; uniform vec3 uG2; uniform vec3 uG3; uniform vec2 uGrad; uniform vec2 uPoster;
+uniform vec3 uG0; uniform vec3 uG1; uniform vec3 uG2; uniform vec3 uG3; uniform vec2 uGrad; uniform vec2 uPoster; uniform vec4 uCom;
 varying vec2 vUv;
 float lin(float d) { return uOrto > 0.5 ? uNear + d * (uFar - uNear) : uNear * uFar / (uFar - d * (uFar - uNear)); }
 vec3 aSRGB(vec3 c) { c = max(c, 0.0); return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
@@ -65,6 +65,15 @@ void main() {
   float dc = min(lin(texture2D(tDepth, vec2(0.5)).r), 400.0), dist = max(d0 - dc, 0.0);
   float b = smoothstep(uBrumaD.x, uBrumaD.y, dist) * uBrumaD.z * uDia * (1.0 - step(0.985 * uFar, d0));
   s = mix(s, mix(uBrumaA, uBrumaB, smoothstep(uBrumaD.x, uBrumaD.y * 1.8, dist)), b);
+  /* 25‑dic, la novela gráfica: en las sombras, la trama de puntos (uCom.x) y el rayado a plumilla (uCom.y) de la edición, del tamaño
+     uCom.z en píxeles. Va solo en lo construido y cercano: ni el cielo ni el horizonte, para que no moleste al leer la calle */
+  if (uCom.x + uCom.y > 0.001) {
+    float l3 = clamp(dot(s, W), 0.0, 1.0), osc = 1.0 - smoothstep(0.16, 0.6, l3), cer = 1.0 - smoothstep(90.0, 420.0, d0 - dc * 0.6);
+    vec2 pc = gl_FragCoord.xy / uCom.z, pr = vec2(pc.x + pc.y, pc.y - pc.x) * 0.7071;
+    float r = sqrt(osc) * 0.5, punto = 1.0 - smoothstep(r - 0.14, r + 0.14, length(fract(pr) - 0.5));
+    float raya = 1.0 - smoothstep(osc * 0.46 - 0.12, osc * 0.46 + 0.12, abs(fract(pr.x * 0.82 + sin(pr.y * 0.35) * 0.12) - 0.5));
+    s = mix(s, mix(uTintaC, s * s, 0.35), clamp(punto * uCom.x + raya * uCom.y, 0.0, 0.8) * smoothstep(0.02, 0.3, osc) * cer * mix(0.28, 1.0, smoothstep(0.05, 0.16, cro)));   /* el asfalto, gris, casi no la lleva: la calle se lee limpia */
+  }
   /* la tinta: su color, con algo del de lo que bordea (más oscuro y más saturado) */
   s = mix(s, mix(uTintaC, s * s * 0.55, uTintaF.y), tinta * uTintaF.x);
   vec2 q = vUv - 0.5; s *= 1.0 - dot(q, q) * uColor.w;
@@ -102,7 +111,7 @@ export class Acabado {
         uTintaC: { value: new THREE.Vector3() }, uTintaF: { value: new THREE.Vector3() }, uColor: { value: new THREE.Vector4() }, uLuz: { value: new THREE.Vector3() }, uSombra: { value: new THREE.Vector3() },
         uBrumaA: { value: new THREE.Vector3() }, uBrumaB: { value: new THREE.Vector3() }, uBrumaD: { value: new THREE.Vector3() }, uSel: { value: new THREE.Vector3() },
         uSombraC: { value: new THREE.Vector3() }, uLuzC: { value: new THREE.Vector3() }, uPapel: { value: new THREE.Vector3() }, uNegro: { value: new THREE.Vector3() }, uTono: { value: new THREE.Vector3() },
-        uG0: { value: new THREE.Vector3() }, uG1: { value: new THREE.Vector3() }, uG2: { value: new THREE.Vector3() }, uG3: { value: new THREE.Vector3() }, uGrad: { value: new THREE.Vector2() }, uPoster: { value: new THREE.Vector2() } },
+        uG0: { value: new THREE.Vector3() }, uG1: { value: new THREE.Vector3() }, uG2: { value: new THREE.Vector3() }, uG3: { value: new THREE.Vector3() }, uGrad: { value: new THREE.Vector2() }, uPoster: { value: new THREE.Vector2() }, uCom: { value: new THREE.Vector4(0, 0, 4, 0) } },
       vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }', fragmentShader: FRAG, depthTest: false, depthWrite: false
     });
     const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.mat); q.frustumCulled = false;
@@ -121,6 +130,15 @@ export class Acabado {
     u.uTono.value.set(f.tonoF[0], f.tonoF[1], f.papelF);
     for (let k = 0; k < 4; k++) u['uG' + k].value.set(...hex(f.grad[k])); u.uGrad.value.set(f.gradF, f.gradSalva); u.uPoster.value.set(...(f.poster || [0, 0]));
   }
+  /* 25‑dic: la edición de la temporada (contenido/run-city/temporadas.json): la tinta, la mezcla de color, la trama y los cortes de
+     luz. Va encima de la firma de Run City y cambia con la historia o con lo que elija el jugador */
+  ponerEdicion(e) {
+    this.edicion = e?.id || null; if (!this.mat || !e) return;
+    const u = this.mat.uniforms, T = hex(e.tinta), L = hex(e.luz), G = hex(e.golpe), P = hex(e.papel), mez = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+    u.uTintaC.value.set(...T); u.uTintaF.value.set(0.82, 0.25, 1.45);
+    u.uG0.value.set(...T); u.uG1.value.set(...mez(T, G, 0.5)); u.uG2.value.set(...mez(P, L, 0.4)); u.uG3.value.set(...P); u.uGrad.value.set(0.42, 0.5);
+    u.uCom.value.set(e.trama || 0, e.raya || 0, (e.talla || 4) * this.r.getPixelRatio() * 1.25, 0); u.uPoster.value.set(e.corte ? e.corte + 2 : 0, e.corte ? 0.55 : 0); this._talla = e.talla || 4;
+  }
   tam() { }   /* el tamaño sale del lienzo en cada cuadro */
   /* dibuja la escena con el acabado (la tinta usa el cerca y el lejos de la cámara; en una cámara paralela, la profundidad es lineal).
      tinta: cuánta tinta en este cuadro (por omisión, this.tinta) */
@@ -129,6 +147,7 @@ export class Acabado {
     if (!this.activo || !(camara.isPerspectiveCamera || camara.isOrthographicCamera)) { r.render(escena, camara); return; }
     const W = r.domElement.width, H = r.domElement.height;
     if (this.rt.width !== W || this.rt.height !== H) { this.rt.setSize(W, H); this.mat.uniforms.uTexel.value.set(1 / W, 1 / H); }
+    if (this._talla) this.mat.uniforms.uCom.value.z = this._talla * r.getPixelRatio() * 1.25;   /* la resolución dinámica no cambia el tamaño del punto */
     const u = this.mat.uniforms; u.uNear.value = camara.near; u.uFar.value = camara.far; u.uTinta.value = tinta; u.uOrto.value = camara.isOrthographicCamera ? 1 : 0;
     /* cuánto es de día, por el color del horizonte (la bruma de la escena, que sigue la hora en los tres juegos): de noche, la bruma
        de la firma se apaga */
