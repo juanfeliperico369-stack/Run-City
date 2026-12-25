@@ -39,7 +39,7 @@ Hay otro juego de Medellín en Instagram, «Metrallo City» (cuenta saamur.ai), 
 
 ### 3. Lo que quedó sin probar o sin hacer
 - jugar la M‑15 entera en el navegador (hoy la cubre su lógica, `pruebas/mision-guatape.mjs`) y oír la música en un celular modesto;
-- «Abrir todo» en la web, la página de nivel, la pantalla horizontal y 360 × 640;
+- ✅ (0.67) «Abrir todo» en la web, la página de nivel, la pantalla horizontal y 360 × 640: `juego/pruebas/web-pantallas.mjs`;
 - `herramientas/historia.mjs` está escrito y **no se ha corrido**: pide `docs/HISTORIA-RUN-CITY.md`, que no existe, con el relato a mano y la marca del anexo; le falta la M‑15;
 - `docs/PLAN-DE-LANZAMIENTO.md` (lo cita `negocio.json` y no existe) y el plan de comunidad;
 - documentos que contradicen el modelo nuevo: `docs/MERCADO-FUTURO-Y-LANZAMIENTO.md` § 3.1 y § 7, `docs/F7-PULIR-Y-PUBLICAR.md` § 2.2, `docs/BIBLIA-RUN-CITY.md` («No hay compras con dinero real ni publicidad») y `SECURITY.md`;
