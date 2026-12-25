@@ -1,6 +1,6 @@
 ---
 name: like-music-desarrollo
-description: Trabajar en Like Music (repositorio Like-Music), el reproductor y contador de música para Android y web, en español, inglés y portugués, que junta todas las versiones de una canción. Cubre el mapa del código, cómo se reconoce una obra y su versión, el conteo de escuchas, los puentes con Spotify, YouTube y otras apps, el guardado y la APK. Úsala al cambiar cualquier parte de Like Music, o al necesitar en otro proyecto reconocer canciones por título, contar escuchas o leer lo que suena en Android.
+description: Trabajar en Like Music (repositorio Like-Music), el reproductor y contador de música para Android y web, en nueve idiomas, que junta todas las versiones de una canción. Cubre el mapa del código, cómo se reconoce una obra y su versión, el conteo de escuchas, los puentes con Spotify, YouTube y otras apps, el guardado y la APK. Úsala al cambiar cualquier parte de Like Music, o al necesitar en otro proyecto reconocer canciones por título, contar escuchas o leer lo que suena en Android.
 ---
 # Like Music: cómo trabajar
 
@@ -31,6 +31,14 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 | `web/js/salida.js` | «Abrir y contar»: a dónde se fue la persona y qué sonó |
 | `android/…/Cuenta.java` · `Archivo.java` | Permiso de Google Drive · archivo que escoge la persona |
 | `tools/base.mjs` → `web/base.json` | La base de canciones, de Wikidata (CC0). No se edita a mano |
+| `web/js/perfiles.js` · `sala.js` · `sonido.js` | Curvas, aparatos y recomendaciones (puras) · pantalla de Sonido · motor web |
+| `web/js/capas.js` = `Capas.java` | Separa voz, batería, bajo y resto. Los dos deben sonar igual: `bash pruebas/capas.sh` |
+| `web/js/reconocer.js` | Nombre, álbum y letra desde LRCLIB. `elegirNombre()` y `elegirLetra()` prefieren callar |
+| `web/js/mando.js` · `puentes.js` | Mando · `enFoco()` es la única respuesta a «qué suena ahora», aquí o en otra app |
+| `web/js/karaoke.js` · `letra.js` | Karaoke: `tonoEn()` (YIN) y `distancia()` sin importar la octava · letras |
+| `web/js/mundo.js` · `radio.js` | Costas para el globo (Natural Earth, no se edita) · Radio Browser |
+| `web/js/mapa.js` · `amigos.js` · `escenas2.js` | Árbol de géneros · código de gustos sin servidor · siete escenas más |
+| `android/…/Efectos.java` · `ServicioSonido` | Sonido de todo el celular; si el fabricante no deja, app por app |
 | `web/idiomas/` · `tools/idiomas.mjs` | Traducciones por texto en español · separa los textos, los revisa y arma el cargador |
 | `web/js/vistas.js` · `arte.js` · `app.js` | HTML · gráfica · rutas y acciones (`data-a`) |
 | `android/…/EscuchaExterna.java` | Mide lo que suena en otras apps |
@@ -77,16 +85,24 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 - `lm-entrada` en `localStorage` es la última pantalla de Inicio, para abrir de una. Todo borrado de datos la quita también.
 - `analizar(e)` recuerda por objeto: no cambies `ti`, `ar`, `al` ni `f` de una escucha ya leída; crea otra.
 
-## Idiomas (1.10)
+## Idiomas (1.10 y 2.0)
 - **El código se escribe en español y no se toca para traducir.** Al compilar, cada texto (cadena o pedazo de plantilla entre etiquetas) se cambia por un número; el cargador arma el código en el idioma de la persona. Los `${…}` son `{0}`, `{1}`… y la traducción puede cambiarlos de orden.
-- **Al agregar o cambiar un texto:** `node tools/idiomas.mjs` dice cuántos faltan y cuáles sobran; `node tools/idiomas.mjs faltan en` los lista. Se escriben en `web/idiomas/en.json` y `pt.json`. La prueba falla si falta uno.
+- **Al agregar o cambiar un texto:** `node tools/idiomas.mjs` dice cuántos faltan y cuáles sobran; `node tools/idiomas.mjs faltan en` los lista. Se escriben en **cada** `web/idiomas/*.json`. La prueba falla si falta uno.
 - Si la misma palabra cambia de sentido según el archivo: llave `archivo:texto`. Lo que no se traduce (marcas, nombres del ejemplo) va en `igual.txt`.
 - **Nunca** compares un texto visible con una expresión en español (`/^La versión/`): en otro idioma no coincide. Usa un dato.
 - Palabras en minúscula sueltas solo se detectan en plurales y en la lista `PALABRAS`; si una se escapa, agrégala ahí.
 - Fechas y números: siempre con `'es-CO'` en el código, que también se cambia. Listas con `enLista()`, porcentajes con `porciento()`, lugares de la base con `lugarEn()`.
 - Países y lugares: `node tools/nombres.mjs` (Wikidata); los que Wikidata confunde, en `nombres-a-mano.json`.
-- **Un idioma más:** sumarlo a `IDIOMAS` en `tools/idiomas.mjs` y en `acogida.js`, a `fijos()`, su `.json`, su `values-xx/textos.xml`, `Idioma.java`, `sw.js` y su Wikipedia en la CSP.
+- **Un idioma más:** su línea en `LISTA` (`tools/idiomas.mjs`) y en `acogida.js`, su `.json`, la palabra «canción» en `catalogo.js`, su `values-xx/textos.xml` (indonesio es `values-in`), `Idioma.java`, su nombre en `igual.txt` y `node tools/nombres.mjs`.
+- Sirven los idiomas que arman la frase como el español y tienen un solo plural. Japonés, coreano, ruso o árabe piden rehacer antes las frases partidas en pedazos.
+- La hora va con `horaDe(h)`; una etiqueta en mitad de frase, con `enMedio(t)` (en alemán no se baja la mayúscula).
 - Portugués de Brasil, con «você»; inglés de Estados Unidos.
+
+## Sonido, mando y radio (2.0)
+- Nunca se le sube nada a un audífono médico (`RECOMENDADOS.auditivo` va en cero) y todo refuerzo resta su `colchon()` antes para no reventar.
+- No prometas lo que Android no da: la antena FM, el códec de Bluetooth ni separar voces en otras apps. La pantalla lo dice.
+- Un nombre encontrado se guarda en `varios/nombres`; el original queda en `ti0`/`ar0` y lo que escribe la persona vale más.
+- Solo se cuenta una emisora cuando dice qué canción pone; si no, suma tiempo de radio.
 
 ## Trivia y base (1.7)
 - Una pregunta es `{id, q, ops, bien, sabido, raro}` y sale de una función que devuelve `null` si no puede hacerla bien. Ante la duda, `null`: una pregunta falsa cuesta más que una que falta.
