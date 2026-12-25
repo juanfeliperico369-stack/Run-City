@@ -30,6 +30,8 @@ const pasos = [
   /* los 100 niveles, las temporadas y los idiomas (25‑dic) */
   [process.execPath, ['pruebas/progreso.mjs']],
   [process.execPath, ['pruebas/idiomas.mjs']],
+  /* el anexo de la historia sale del contenido: no se desfasa */
+  [process.execPath, ['herramientas/historia.mjs', '--comprobar']],
   /* 25‑dic: la banda sonora y la misión de Guatapé */
   [process.execPath, ['pruebas/musica.mjs']],
   [process.execPath, ['pruebas/mision-guatape.mjs']],

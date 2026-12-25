@@ -1,19 +1,21 @@
-# Relevo · 25‑dic‑2026 · Run City 0.66.0 y 0.67.0
+# Relevo · 25‑dic‑2026 · Run City 0.66.0, 0.67.0 y 0.68.0
 
 > El autor, el 25‑dic: «Publica todo lo que hiciste, dile a la otra IA que lo agregue y para que la otra IA continúe». Aquí está lo que recibe la sección que sigue. Las reglas son las de `CLAUDE.md`; los estados, los de `docs/PLAN-VIVO.md`.
 
+> **Al día (25‑dic, 0.68.0 «La ciudad moderna»):** el punto 1 está ✅. Del punto 3 están ✅ la historia, el plan de lanzamiento y el de comunidad, y los documentos que contradecían el modelo. El punto 2 está ✅ con la 0.67.0 «La bajada» (la hizo la otra sesión, PR #218); falta el botón para compartir el clip. Lo que sigue: lo demás del punto 3. El detalle, en `docs/BITACORA.md`.
+
 ## El prompt (para pegar)
-> Sigues Run City (`juanfeliperico369-stack/Run-City`) desde la 0.67.0. Trae `main` a tu rama, lee `CLAUDE.md`, `docs/RELEVO-25DIC.md` y `docs/PLAN-VIVO.md`, y continúa por el punto 1 de «Lo que sigue». Trabaja en tu rama, con PR a `main`; nunca fuerces un push. Al terminar: versión, bitácora, plan vivo, un aviso en `coord/buzon/` y un informe corto al autor.
+> Sigues Run City (`juanfeliperico369-stack/Run-City`) desde la 0.68.0. Trae `main` a tu rama, lee `CLAUDE.md`, `docs/RELEVO-25DIC.md` y `docs/PLAN-VIVO.md`, y continúa por el punto 3 de «Lo que sigue». Trabaja en tu rama, con PR a `main`; nunca fuerces un push. Al terminar: versión, bitácora, plan vivo, un aviso en `coord/buzon/` y un informe corto al autor.
 
 ## Lo que pidió el autor ese día
 | Pedido | Estado |
 |---|---|
 | Gratis, 100 niveles en temporadas, todo se gana jugando; tienda, donación y un anuncio por nivel | ✅ programado · ⏳ apagado hasta tener las cuentas del autor |
-| Versión desbloqueada de US$ 3, ediciones por tienda, web y descargas de escritorio | ✅ programado · 🔄 el escritorio, sin probar en CI |
+| Versión desbloqueada de US$ 3, ediciones por tienda, web y descargas de escritorio | ✅ programado · 🔄 el escritorio: Linux ✅, Windows corregido en la 0.68, Mac por ver |
 | Idiomas | 🔄 12; el inglés es el más completo |
 | Estética de novela gráfica, cosméticos con historia | ✅ |
 | «Mejora la música» | ✅ banda sonora propia, 13 temas |
-| «Modernizar los diseños de la ciudad, más fieles a la realidad» | ⏳ diseñado abajo, sin una línea escrita |
+| «Modernizar los diseños de la ciudad, más fieles a la realidad» | ✅ 0.68 |
 | «Nos van ganando la carrera… hagamos esto en grande» | ⏳ ver el punto 2 |
 | Simulación del negocio | ✅ `docs/negocio/` |
 | Documento de la historia, plan de lanzamiento, plan de comunidad, documentos al día | ✅ 0.67 |
@@ -39,7 +41,7 @@ Hay otro juego de Medellín en Instagram, «Metrallo City» (cuenta saamur.ai), 
 
 ### 3. Lo que quedó sin probar o sin hacer
 - jugar la M‑15 entera en el navegador (hoy la cubre su lógica, `pruebas/mision-guatape.mjs`) y oír la música en un celular modesto;
-- «Abrir todo» en la web, la página de nivel, la pantalla horizontal y 360 × 640;
+- ✅ (0.68) «Abrir todo» en la web, la página de nivel, la pantalla horizontal y 360 × 640: `juego/pruebas/web-pantallas.mjs`;
 - antes de prender anuncios o donaciones, mudar la web de GitHub Pages (no admite sitios comerciales) a otro servidor, por ejemplo Cloudflare Pages.
 
 ### 4. Lo que solo puede hacer el autor

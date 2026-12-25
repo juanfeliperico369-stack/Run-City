@@ -75,7 +75,9 @@ async function conectar(url){
    if(m.id&&pend.has(m.id)){const p=pend.get(m.id);pend.delete(m.id);clearTimeout(p.timer);m.error?p.no(Error(m.error.message)):p.ok(m.result);}
  });
  ws.addEventListener('close',()=>{for(const p of pend.values()){clearTimeout(p.timer);p.no(Error('CDP cerrado'));}pend.clear();});
- function send(method,params={}){return new Promise((ok,no)=>{if(ws.readyState!==WebSocket.OPEN)return no(Error('CDP no abierto'));const n=++id,timer=setTimeout(()=>{pend.delete(n);no(Error('CDP timeout '+method));},15000);pend.set(n,{ok,no,timer});ws.send(JSON.stringify({id:n,method,params}));});}
+ // (25-dic) El emulador dibuja sin tarjeta gráfica: al estrenar programas de sombreado, un cuadro puede pasar de 15 s (medido en la
+ // API 36) y el toque se confirma al terminarlo. El plazo es del protocolo; las esperas por estado del juego no cambian.
+ function send(method,params={}){return new Promise((ok,no)=>{if(ws.readyState!==WebSocket.OPEN)return no(Error('CDP no abierto'));const n=++id,timer=setTimeout(()=>{pend.delete(n);no(Error('CDP timeout '+method));},method==='Runtime.enable'?15000:45000);pend.set(n,{ok,no,timer});ws.send(JSON.stringify({id:n,method,params}));});}
  async function evaluar(expression){const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result?.value;}
  async function esperar(expr,ms=45000){const hasta=Date.now()+ms;while(Date.now()<hasta){if(await evaluar(expr))return;await pausa(250);}throw Error('WebView no alcanzó estado: '+expr);}
  async function tocar(sel){

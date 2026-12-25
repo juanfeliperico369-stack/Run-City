@@ -1,20 +1,22 @@
 /* Run City · juego/src/voz.js — A‑9 de la F7, «Leer en voz alta»: la voz del teléfono (speechSynthesis, sin internet)
    lee los diálogos y las páginas perdidas.
-   - Solo existe si el navegador trae una voz en español. Si no la trae, el ajuste no aparece. Hoy la WebView de Android
+   - Solo existe si el navegador trae una voz en español (o en inglés, si se juega en otro idioma). Si no la trae, el ajuste no aparece. Hoy la WebView de Android
      no trae voz, así que en el APK no aparece; leer allí pediría un complemento nativo (P‑9 de docs/PREGUNTAS-PENDIENTES.md).
    - Escoge la voz de Colombia si la hay, después la de Latinoamérica, México o Estados Unidos, España y cualquier otra
      en español.
    - Viene apagada. Encendida, se calla al pasar al diálogo siguiente, al cerrarse el diálogo, al abrir o cerrar un
      panel y al apagarla. */
-const PREFERIDAS = ['es-co', 'es-419', 'es-mx', 'es-us', 'es-es'];
+const PREFERIDAS = { es: ['es-co', 'es-419', 'es-mx', 'es-us', 'es-es'], en: ['en-us', 'en-gb'] };
+/* (0.68) la voz va con lo que se lee: los diálogos y las páginas están en español y en inglés, y los demás idiomas los muestran en inglés */
+const lengua = () => /^es/i.test(globalThis.document?.documentElement?.lang || 'es') ? 'es' : 'en';
 const sintesis = () => { try { return globalThis.speechSynthesis || null; } catch { return null; } };
 let activa = false, voz = null, iniciada = false;
 const oyentes = new Set();
 
 function elegirVoz(voces) {
-  const es = voces.filter(v => /^es([-_]|$)/i.test(v.lang || ''));
+  const l = lengua(), es = voces.filter(v => new RegExp('^' + l + '([-_]|$)', 'i').test(v.lang || ''));
   const norma = v => (v.lang || '').replace('_', '-').toLowerCase();
-  for (const p of PREFERIDAS) { const v = es.find(x => norma(x) === p); if (v) return v; }
+  for (const p of PREFERIDAS[l]) { const v = es.find(x => norma(x) === p); if (v) return v; }
   return es[0] || null;
 }
 function cargar() {
@@ -31,7 +33,7 @@ export function iniciarVoz() {
   cargar();
   try { s.addEventListener?.('voiceschanged', cargar); } catch { /* sin eventos: se queda con lo que haya */ }
 }
-/** ¿Hay voz en español? */
+/** ¿Hay voz para el idioma del juego? */
 export function vozDisponible() { return !!voz && !!sintesis(); }
 /** Avisa cuando aparece o desaparece la voz (para mostrar u ocultar el ajuste). */
 export function alCambiarVoz(f) { oyentes.add(f); return () => oyentes.delete(f); }

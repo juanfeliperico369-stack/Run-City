@@ -163,7 +163,7 @@
 | **Patrocinios locales** | Turno Cero | Negocios de aquí que aparecen en el juego con contrato | Marcas sin contrato |
 | **Productos** | Los dos | Camisetas, afiches, calcomanías | — |
 
-**Por qué sin anuncios:** las herramientas de anuncios recogen datos de quien juega, y el proyecto prometió no recoger datos. Además, sin anuncios el juego puede entrar a colegios y entidades públicas.
+**Por qué se había dicho «sin anuncios» (15‑dic):** las herramientas de anuncios recogen datos de quien juega, y el proyecto prometió no recoger datos. Además, sin anuncios el juego puede entrar a colegios y entidades públicas.
 
 **Si el juego es para todo público**, Google Play pide cumplir su política de familias si el público incluye a menores de 13 años. Lo más simple es clasificarlo «para todos» sin dirigirlo a niños; si se quiere dirigir a niños, hay que cumplir esa política completa.
 

@@ -410,13 +410,18 @@ for (const sg of segmentos) { let dmax = 0; for (const t of [0, 0.25, 0.5, 0.75,
 /* PLANO: el piso queda a la altura de la vía hasta 11,5 m del borde (una celda del relieve más), para que el terreno, que el
    juego arma con una rejilla de 10 m, no asome por encima de la vía en una ladera */
 const PLANO = 11.5;
+/* (25‑dic) donde la vía se vuelve puente sobre un río, el piso plano se mete PLANO metros bajo el tablero. Si el puente baja desde ahí,
+   ese piso quedaba por encima y la calzada, que se pega al relieve, daba un salto de 1,6 m (la salida oriental del Río de las Fincas).
+   Bajo el tablero, el piso sigue la pendiente del puente */
+const puntasRio = new Set(tramos.filter(t => t.puente === 'rio').flatMap(t => [t.puntos[0], t.puntos.at(-1)]).map(String));
+for (const sg of segmentos) if (!sg.nivel) { sg.rioA = puntasRio.has(String(sg.a)); sg.rioB = puntasRio.has(String(sg.b)); }
 const segRej = new G.Rejilla(40); for (const sg of segmentos) if (!sg.nivel) segRej.agregar(sg, G.caja([sg.a, sg.b], sg.r + PLANO + 0.5 + sg.falda));
 function pisoVia(p) {
   const legado = dentro(p, IND_LEG.costa); let mejor = null;
   for (const sg of segRej.buscar(G.caja([p], 0))) {
     const falda = legado ? 8.5 : sg.falda, d = distPuntoSegmento(p, sg.a, sg.b); if (d > sg.r + PLANO + falda) continue;
-    const dx = sg.b[0] - sg.a[0], dz = sg.b[1] - sg.a[1], l2 = dx * dx + dz * dz, t = l2 ? Math.max(0, Math.min(1, ((p[0] - sg.a[0]) * dx + (p[1] - sg.a[1]) * dz) / l2)) : 0, w = 1 - suave(sg.r + PLANO, sg.r + PLANO + falda, d);
-    if (w > 0 && (!mejor || d - sg.r < mejor.d)) mejor = { h: sg.ha + (sg.hb - sg.ha) * t - 0.08, w, d: d - sg.r };   // manda la vía más cercana (en un cruce, la suya)
+    const dx = sg.b[0] - sg.a[0], dz = sg.b[1] - sg.a[1], l2 = dx * dx + dz * dz, tt = l2 ? ((p[0] - sg.a[0]) * dx + (p[1] - sg.a[1]) * dz) / l2 : 0, t = Math.max(0, Math.min(1, tt)), w = 1 - suave(sg.r + PLANO, sg.r + PLANO + falda, d);
+    if (w > 0 && (!mejor || d - sg.r < mejor.d)) mejor = { h: sg.ha + (sg.hb - sg.ha) * t - 0.08 + ((tt < 0 && sg.rioA) || (tt > 1 && sg.rioB) ? Math.min(0, (sg.hb - sg.ha) * (tt - t)) : 0), w, d: d - sg.r };   // manda la vía más cercana (en un cruce, la suya)
   }
   return mejor;
 }

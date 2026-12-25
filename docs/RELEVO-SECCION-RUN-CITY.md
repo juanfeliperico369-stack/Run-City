@@ -64,12 +64,18 @@
 
 ---
 
-## 3. Lo que hay hoy: Run City 0.64.0 «La isla de Orbe» (22‑dic)
+## 3. Lo que hay hoy: Run City 0.68.0 «La ciudad moderna» (25‑dic)
 
 **Los links** (los de `main`):
 - **Web:** https://juanfeliperico369-stack.github.io/Run-City/
 - **APK:** https://github.com/juanfeliperico369-stack/Run-City/releases/latest/download/RunCity.apk
 - **Run City Directo (la segunda versión):** web https://juanfeliperico369-stack.github.io/Run-City/directo/ · APK https://github.com/juanfeliperico369-stack/Run-City/releases/latest/download/RunCityDirecto.apk
+
+**Lo nuevo de la 0.65 a la 0.68** (22 al 25‑dic):
+- 0.65 «Pisos de verdad»: 16 058 edificios del valle con los pisos del catastro de Medellín.
+- 0.66 «La primera edición»: gratis, 100 niveles en 10 temporadas, 12 idiomas, banda sonora propia y la misión de Guatapé. La tienda, los anuncios y las donaciones están programados y apagados.
+- 0.67 «La bajada»: una partida nueva abre bajando en moto por Las Palmas, en el valle (`juego/src/bajada.js`); las pruebas que necesitan la isla usan `?mundo=orbe`.
+- 0.68 «La ciudad moderna»: una fachada y una cubierta por tipo de edificio (`comun/modelos/fachadas.js`), la historia (`docs/HISTORIA-RUN-CITY.md`) y el plan de lanzamiento (`docs/PLAN-DE-LANZAMIENTO.md`).
 
 **Lo nuevo de la 0.50 a la 0.64** (20 y 21‑dic; el detalle en `docs/BITACORA.md` y el estado en `docs/PLAN-VIVO.md`). Desde el 20‑dic trabajan dos sesiones a la vez, cada una en su fase (§ «El reparto» del plan vivo):
 - **Fase 1, el valle:**

@@ -78,21 +78,6 @@ export class Cine{
     sh.fragmentShader='varying vec3 vCinePos; uniform float uCineGrano;\n'+sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nfloat cg=fract(sin(dot(floor(vCinePos.xz*16.0),vec2(12.9898,78.233)))*43758.5453); float cf=1.0-smoothstep(0.03,0.20,length(fwidth(vCinePos.xz))); diffuseColor.rgb*=1.0+(cg-0.5)*uCineGrano*cf;');
   };
   this.via.customProgramCacheKey=function(){return prevKey.call(this)+'-cine-grano-v1';};this.via.needsUpdate=true;
-  // Grano de fachada: no sustituye ventanas o mapa emisivo, ni altera UV.
-  const tex=mundo.mat.edificio.map,src=tex?.image;
-  if(src&&src.width&&src.height&&typeof document!=='undefined'){
-    const c=document.createElement('canvas');c.width=src.width;c.height=src.height;
-    const ctx=c.getContext('2d');ctx.drawImage(src,0,0);const pix=ctx.getImageData(0,0,c.width,c.height);
-    for(let i=0;i<pix.data.length;i+=4){
-      const R=pix.data[i],G=pix.data[i+1],B=pix.data[i+2];
-      // Sólo el mortero claro y neutro; las ventanas tintadas se conservan.
-      if(Math.max(R,G,B)-Math.min(R,G,B)<22&&Math.min(R,G,B)>180){
-        const v=Math.round((this.azar()-.5)*12);for(let k=0;k<3;k++)pix.data[i+k]=clamp(pix.data[i+k]+v,0,255);
-      }
-    }
-    ctx.putImageData(pix,0,0);this.originalFach=tex;this.fach=new THREE.CanvasTexture(c);for(const k of ['wrapS','wrapT','magFilter','minFilter','anisotropy','colorSpace','generateMipmaps','flipY'])this.fach[k]=tex[k];this.fach.repeat.copy(tex.repeat);this.fach.offset.copy(tex.offset);this.fach.needsUpdate=true;
-    this.matsFach=[mundo.mat.edificio,mundo.mat.volumen,mundo.mat.fantasma,mundo.mat.edificioLejos,mundo.mat.volumenLejos].filter(m=>m?.map===tex);for(const m of this.matsFach)m.map=this.fach;
-  }
   }
   if(activo&&calidad==='baja')return;
   if(activo){
@@ -204,7 +189,6 @@ export class Cine{
    if(!this.activo)return;
    this.render.toneMapping=this.tonoOriginal;this.render.toneMappingExposure=this.exposicionOriginal;
    this.via.onBeforeCompile=this.prevCompile;this.via.customProgramCacheKey=this.prevKey;this.via.needsUpdate=true;
-   for(const m of this.matsFach||[])m.map=this.originalFach;this.fach?.dispose();
    for(const o of [this.human,this.dog,this.motas,this.cielo])if(o){this.escena.remove(o);o.geometry.dispose();}
    this.human?.material.dispose();this.motas?.material.dispose();this.cielo?.material.dispose();
  }

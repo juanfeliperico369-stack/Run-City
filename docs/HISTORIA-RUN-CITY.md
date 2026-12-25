@@ -1,6 +1,6 @@
 # La historia de Run City, para leer
 
-> Versión 0.67.0 · 25‑dic‑2026. Primero va el relato completo, de principio a fin. Después, lo que el autor debe decidir. Al final, el anexo con todo lo que se dice en el juego, sacado del juego mismo.
+> Versión 0.68.0 · 25‑dic‑2026. Primero va el relato completo, de principio a fin. Después, lo que el autor debe decidir. Al final, el anexo con todo lo que se dice en el juego, sacado del juego mismo.
 
 ## En una frase
 Alguien sin nada entra a repartir una revista en una isla y termina firmando la portada, porque fue quien trajo de vuelta las palabras.

@@ -111,7 +111,7 @@ body.zurdo #botones { right: auto; left: 12px; }
   #zona-palanca { width: 34vw; height: 60vh; }
   #b-accion { bottom: calc(var(--seguro-abajo) + 96px); }   /* encima del diálogo, que ahora va abajo al centro */
   #dialogo { bottom: calc(var(--seguro-abajo) + 6px); top: auto; width: min(400px, calc((100vw - 360px) / var(--escala-ui, 1))); }
-  #mision { top: calc(var(--seguro-arriba) + 50px); max-width: calc(26vw / var(--escala-ui, 1)); }
+  #mision { top: calc(var(--seguro-arriba) + 76px); max-width: calc(26vw / var(--escala-ui, 1)); }
   #lugar { top: var(--seguro-arriba); }
   #aviso { top: calc(var(--seguro-arriba) + 36px); }
 }
@@ -617,3 +617,5 @@ body.en-bajada #b-bajarse, body.en-bajada #b-accion, body.en-bajada #b-perspecti
 .bj-relato { margin: 0 0 12px; font-size: 17px; font-weight: 700; line-height: 1.35; }
 @media (orientation: landscape) and (max-height: 500px) { #bj-saltar { top: calc(var(--seguro-arriba) + 92px); } #bj-vineta { top: calc(var(--seguro-arriba) + 8px); left: 190px; max-width: calc(34vw / var(--escala-ui, 1)); } #bj-golpe { top: 30%; } }
 @media (prefers-reduced-motion: reduce) { #bj-golpe { animation: none; } }
+/* 25‑dic: en vertical, el lugar va al lado del nivel (comic.css) y nunca debajo: con un nombre largo se montaban en pantallas de 360 px */
+@media (orientation: portrait) and (max-width: 480px) { #lugar { left: calc(62px / var(--escala-ui, 1)); transform: none; max-width: calc((100vw - 72px) / var(--escala-ui, 1)); } }

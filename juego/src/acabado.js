@@ -144,6 +144,7 @@ export class Acabado {
      tinta: cuánta tinta en este cuadro (por omisión, this.tinta) */
   dibujar(escena, camara, tinta = this.tinta) {
     const r = this.r;
+    if (this._pre && this._avanzar(this._pre, escena, camara, this.activo && this.rt ? this.rt : null)) this._pre = null;
     if (!this.activo || !(camara.isPerspectiveCamera || camara.isOrthographicCamera)) { r.render(escena, camara); return; }
     const W = r.domElement.width, H = r.domElement.height;
     if (this.rt.width !== W || this.rt.height !== H) { this.rt.setSize(W, H); this.mat.uniforms.uTexel.value.set(1 / W, 1 / H); }
@@ -163,36 +164,48 @@ export class Acabado {
     if (this._aDirecto) this._prepararDirecto(escena, camara);
   }
   /* (22‑dic, Fase 3) lo que la portada no muestra (la gente, la calle viva, la lluvia, las estrellas, la utilería…) armaba su programa
-     de sombreado el primer cuadro en que aparecía, ya jugando: un tirón por cada cosa nueva. Mientras se ve la portada, se piden todos
-     de una vez, con el mismo lienzo con que se dibujan (el del acabado o la pantalla): se prende un instante lo oculto, se piden
-     (en paralelo si el navegador tiene KHR_parallel_shader_compile) y se vuelve a ocultar en el mismo paso, sin dibujar nada.
-     Devuelve cuántos materiales pidió */
-  precalentar(escena, camara) {
-    const r = this.r, ocultos = [];
-    escena.traverse(o => { if (!o.visible) { ocultos.push(o); o.visible = true; } });
-    const prev = r.getRenderTarget(); let n = 0;
+     de sombreado el primer cuadro en que aparecía, ya jugando: un tirón por cada cosa nueva. Desde la portada se van pidiendo todos,
+     con el mismo lienzo con que se dibujan (el del acabado o la pantalla) y sin dibujar nada.
+     (25‑dic) De a uno por cuadro: pedidos de una sola vez, en un equipo lento eran un cuadro de 15 s (medido en el emulador) y el
+     botón no respondía. Devuelve cuántos materiales quedan en la cola */
+  precalentar(escena) { this._pre = { cola: this._cola(escena), va: null }; return this._pre.cola.length; }
+  /* un objeto por cada material y forma de dibujarse (suelto, en serie, con color por copia): los demás usan el mismo programa */
+  _cola(escena) {
+    const vistos = new Set(), cola = [];
+    escena.traverse(o => {
+      if (!(o.isMesh || o.isPoints || o.isLine || o.isSprite) || !o.material) return;
+      const k = [].concat(o.material).map(m => m.uuid).join() + (o.isInstancedMesh ? 'i' : '') + (o.instanceColor ? 'c' : '') + (o.receiveShadow ? 's' : '');
+      if (!vistos.has(k)) { vistos.add(k); cola.push(o); }
+    });
+    return cola;
+  }
+  /* un paso de la cola: espera a que el último programa esté listo y pide el siguiente. Verdadero cuando ya no queda ninguno */
+  _avanzar(p, escena, camara, destino) {
+    const r = this.r, t = performance.now();
+    if (p.va) {
+      if (r.extensions.has('KHR_parallel_shader_compile')) { if (!p.va.isReady() && t - p.t < 5000) return false; }
+      else p.va.getUniforms();   /* sin esa extensión se arma aquí, pero uno solo */
+      p.va = null;
+    }
+    const prev = r.getRenderTarget(), n = r.info.programs.length;
+    r.setRenderTarget(destino);
     try {
-      r.setRenderTarget(this.activo && this.rt ? this.rt : null);
-      n = r.compile(escena, camara)?.size ?? 0;
-    } catch { n = 0; }
-    finally { r.setRenderTarget(prev); for (const o of ocultos) o.visible = false; }
-    return n;
+      while (p.cola.length && performance.now() - t < 6) {
+        const o = p.cola.shift(); r.compile(o, camara, escena);
+        if (r.info.programs.length > n) { p.va = r.info.programs[r.info.programs.length - 1]; p.t = t; break; }
+      }
+    } catch { p.cola.length = 0; p.va = null; /* lo que falte se arma al aparecer */ }
+    finally { r.setRenderTarget(prev); }
+    return !p.cola.length && !p.va;
   }
   /* (14‑dic, A8) dibujar directo cambia el programa de sombreado de cada material (la pantalla va en sRGB y el lienzo del acabado en
-     lineal), y armarlos todos en el cuadro del cambio era el tirón más largo de la sesión (unos 600 ms a CPU 4×, 22 programas). Ahora
-     se piden antes (render.compile con la pantalla de destino) y se sigue con el acabado mientras el navegador los arma aparte
-     (KHR_parallel_shader_compile): se apaga cuando estén listos, o a los 3 s. Sin esa extensión, se espera 1 s, que es lo que tarda */
+     lineal), y armarlos todos en el cuadro del cambio era el tirón más largo de la sesión (unos 600 ms a CPU 4×, 22 programas). Se
+     piden antes, de a uno por cuadro (_avanzar), y se sigue con el acabado hasta que estén todos */
   _prepararDirecto(escena, camara) {
-    const r = this.r, t = performance.now();
-    if (!this._listos) {
-      const prev = r.getRenderTarget(); r.setRenderTarget(null);
-      try { this._listos = [...r.compile(escena, camara)].map(m => r.properties.get(m).currentProgram).filter(p => p?.isReady); }
-      catch { this._listos = []; } finally { r.setRenderTarget(prev); }
-      this._tListos = t; return;
-    }
-    const espera = t - this._tListos;
-    if (r.extensions.has('KHR_parallel_shader_compile') ? espera < 3000 && !this._listos.every(p => p.isReady()) : espera < 1000) return;
-    this.activo = false; this.rt.dispose(); this.paso = 'directo'; this._aDirecto = false; this._listos = null;
+    this._pre = null;
+    this._dir ||= { cola: this._cola(escena), va: null };
+    if (!this._avanzar(this._dir, escena, camara, null)) return;
+    this.activo = false; this.rt.dispose(); this.paso = 'directo'; this._aDirecto = false; this._dir = null;
   }
   /* (9‑dic, la flexibilidad y la R10 del plan: «nada se siente lento») el acabado se acomoda al teléfono. Si el cuadro típico (la
      mediana de una ventana de 2 s) pasa de 45 ms, primero suelta el antialias y, si sigue lento, se apaga y se dibuja directo, como en
