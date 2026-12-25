@@ -16,7 +16,7 @@
 |---|---|---|
 | La firma del APK | Con la llave, cualquiera firma un APK falso que Android instala **encima** de Run City | La llave vive solo en GitHub Actions, nunca en el repositorio. Con el secreto `RUN_CITY_FIRMA_CLAVE`, va cifrada (§ 3) |
 | El jugador | El juego corre en su celular | Sin cuentas ni rastreo. Los avisos de hoy son del juego y no piden conexión. El guardado (`runcity.v1`) se queda en el aparato. Política: `privacidad.html` |
-| La web publicada | Que el juego cargue código o mande datos a otro sitio | El juego solo carga de su propio sitio: política de contenido (CSP) en `juego/index.html`, sin servidores ni conexiones de afuera. **Si se prenden anuncios o cobros (25‑dic), se abre solo a los dominios de esa empresa** y se actualizan antes `privacidad.html` y esta tabla (`docs/PLAN-DE-LANZAMIENTO.md` § 4) |
+| La web publicada | Que el juego cargue código o mande datos a otro sitio | El juego solo carga de su propio sitio: política de contenido (CSP) en `juego/index.html`, sin servidores ni conexiones de afuera. **Si se prenden anuncios o cobros (25‑dic), se abre solo a los dominios de esa empresa** y se actualizan antes `privacidad.html` y esta tabla (`docs/PLAN-DE-LANZAMIENTO.md` «Antes de prender anuncios») |
 | El repositorio | Llaves o contraseñas subidas por error | `.gitignore` bloquea llaves y `.env`; GitHub tiene activos el escaneo de secretos y la protección al subir (comprobado el 15‑dic) |
 | La publicación | Que un PR ajeno publique o lea secretos | Solo `main` publica; ningún flujo usa `pull_request_target`; los flujos de prueba tienen permiso de solo lectura |
 | La autoría | Perder la prueba de quién hizo qué | Nunca se fuerza un push ni se reescribe la historia (regla 2 de `CLAUDE.md`) |

@@ -140,7 +140,7 @@ try {
     await ctx.close();
   }
 
-  /* ---------- (0.67) en inglés, la página se lee en inglés y con una voz en inglés ---------- */
+  /* ---------- (0.68) en inglés, la página se lee en inglés y con una voz en inglés ---------- */
   {
     const { ctx, p } = await abrir({ mundo: 'orbe-ii', perdidas: [1] }, [{ name: 'Prueba es-CO', lang: 'es-CO' }, { name: 'Prueba en-US', lang: 'en-US' }], 'en');
     await p.locator('#p-historia').tap(); await p.locator('#panel button[data-leer]').first().tap();

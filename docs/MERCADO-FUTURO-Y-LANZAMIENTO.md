@@ -43,9 +43,7 @@
 | Los juegos de bici y de deportes urbanos | Física y gráficos de consola | Corre en un celular modesto; la ciclovía de verdad; todo público |
 | Los juegos de mapas reales (exploración de ciudades) | Mapas del mundo entero | Un valle entero **jugable**, con su transporte, su gente y su historia |
 
-> **Al día (25‑dic):** el autor cambió el modelo de Run City: gratis, con un aviso por nivel y compras opcionales. Lo que sigue vale para la versión para colegios y entidades, que va sin anuncios. Lo vigente: `docs/PLAN-DE-LANZAMIENTO.md`.
-
-**Cómo gana:** «tu barrio, en el celular». Funciona sin conexión, sin anuncios y sin pedir datos: eso abre las puertas de **colegios, alcaldías y operadores de transporte**, que no pueden recomendar juegos con anuncios o que recogen datos.
+**Cómo gana:** «tu barrio, en el celular». La edición completa funciona sin conexión, sin anuncios y sin pedir datos: eso abre las puertas de **colegios, alcaldías y operadores de transporte**, que no pueden recomendar juegos con anuncios o que recogen datos.
 
 ### 3.2 Turno Cero
 | Contra qué compite | Qué tiene el otro | Qué tiene Turno Cero |
@@ -119,6 +117,8 @@
 ---
 
 ## 6. El plan de lanzamiento
+> El de Run City, al día y por etapas: `docs/PLAN-DE-LANZAMIENTO.md`. La comunidad: `docs/PLAN-DE-COMUNIDAD.md`.
+
 ### 6.1 Lo de ya (diciembre de 2026 y enero de 2027)
 - Registrar las obras en la DNDA y pedir las marcas en la SIC (`docs/propiedad-intelectual/`, documento 8, § 8.6).
 - **Verificar la identidad de desarrollador de Android.** Google exige, desde el 30‑sep‑2026, que las apps de los dispositivos certificados vengan de desarrolladores verificados en Brasil, Indonesia, Singapur y Tailandia, y lo extiende al mundo en 2027. Sin eso, **las APK que se bajan de GitHub dejarán de instalarse** en la mayoría de los celulares (queda un camino avanzado para quien insista). Es gratis y se hace en la consola de desarrolladores de Android.
@@ -150,7 +150,7 @@
 ---
 
 ## 7. Cómo se gana dinero (sin traicionar las reglas del proyecto)
-> **Al día (25‑dic):** para **Run City** manda `docs/PLAN-DE-LANZAMIENTO.md` § 1: gratis con un aviso por nivel, versión desbloqueada de US$ 3 y PC a US$ 3 (no a US$ 4,99). La simulación nueva está en `docs/negocio/` y reemplaza la columna de Run City del § 5. Lo de Turno Cero y las licencias sigue igual.
+> **Desde el 25‑dic el modelo es otro** (pedido del autor): gratis con un anuncio por nivel, cosas sueltas, donación y una versión completa de US$ 3. Manda `docs/PLAN-DE-LANZAMIENTO.md`. Para Run City, esta tabla y el «por qué sin anuncios» quedan como historia; lo de Turno Cero sigue.
 
 | Entrada | Para qué juego | Cómo | Lo que **no** se hace |
 |---|---|---|---|

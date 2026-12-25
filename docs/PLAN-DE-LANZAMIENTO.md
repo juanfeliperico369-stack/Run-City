@@ -1,48 +1,64 @@
-# El plan de lanzamiento de Run City
+# Run City: el plan de lanzamiento
 
-> 25‑dic‑2026. Junta el modelo que pidió el autor ese día (gratis, con todo ganable jugando), la simulación de `docs/negocio/` y las fechas investigadas el 15‑dic en `docs/MERCADO-FUTURO-Y-LANZAMIENTO.md` § 6. **Las fechas y las reglas de las tiendas cambian: se confirman en su página oficial antes de cada paso.**
+> 25‑dic‑2026, con el juego en la 0.68.0. Las cifras salen de `docs/negocio/cifras-simulacion.md`; la comunidad, de `docs/PLAN-DE-COMUNIDAD.md`. Las fechas son una propuesta: cada etapa empieza cuando se cumple la puerta de la anterior.
 
-## 1. El modelo, en una tabla
-Es el mismo juego en todas partes; cambia cómo se paga (`juego/src/negocio/plan.js`).
+## En corto
+1. **Primero la web y la prueba cerrada en Android**, gratis y ya. Las tiendas de pago van después, cuando haya gente esperando.
+2. **Lo que más mueve el resultado es la comunidad antes de lanzar:** el doble de alcance multiplica por 3,5 lo que queda en un año típico (de US$ 1.195 a US$ 4.240).
+3. **No conviene contar con esa plata todavía:** la probabilidad de cerrar el primer año con ganancia es del 61 %, sin contar el tiempo del autor.
+4. **Antes del primer anuncio o la primera donación hay que mudar la web.** [GitHub Pages no admite sitios comerciales](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits).
 
-| Edición | Precio | Avisos | Qué vende |
+## Las dos versiones
+| | Normal, gratis | Completa, US$ 3 |
+|---|---|---|
+| **Qué trae** | Todo se gana jugando; un anuncio por cada nivel que se sube; cosas sueltas y donación | Todo abierto para siempre y sin anuncios |
+| **Dónde** | Google Play, App Store y la Página Oficial (web y descargas para Windows, Mac y Linux) | Steam, Epic Games, Microsoft Store y las tabletas Fire; dentro de la gratis en Google Play y App Store |
+| **Tus datos** | La partida es de quien juega y se queda en su aparato. | Igual |
+
+Una aclaración sobre Amazon: su tienda para teléfonos Android cerró el 20 de agosto de 2025. Queda la de las tabletas Fire.
+
+## Las etapas
+| Etapa | Cuándo | Qué se hace | La puerta para pasar |
 |---|---|---|---|
-| Google Play y App Store | Gratis | Uno por nivel subido, nunca en medio de una carrera o una misión | Piezas sueltas (US$ 0,49 a 0,99), la versión desbloqueada (US$ 3) y el apoyo |
-| Web (la Página Oficial) | Gratis | Los mismos | Nada. «Abrir todo» es un botón gratis |
-| Descarga para PC desde la página | Gratis | Ninguno | Nada |
-| Steam, Epic Games y Microsoft Store | US$ 3, una vez | Ninguno | Nada: todo abierto |
+| **0. Cuentas y papeles** | Ene 2027 | Verificar la identidad de desarrollador de Android, abrir Google Play, registrar la obra y pedir la marca, correo de contacto, mudar la web | Cuentas abiertas y web en el servidor nuevo |
+| **1. Prueba cerrada** | Ene–feb | 12 probadores durante 14 días seguidos en Google Play (lo exige a las cuentas personales nuevas); la web, abierta para todos | Sin cierres inesperados en 14 días; 8 de cada 10 terminan la bajada sin ayuda |
+| **2. Colombia** | Mar–abr | Google Play en Colombia y la Página Oficial con anuncios y donación; la convocatoria Crea Digital (MinTIC), si abre; gamescom latam (22–25 abr) | 22 % vuelve al día siguiente (la mediana del mercado) |
+| **3. Steam, la página** | Antes del 25 de abril | La página de Steam con la demo (la bajada por Las Palmas) y la inscripción al Next Fest | 1.000 listas de deseos |
+| **4. Latinoamérica y el mundo** | May–jun | Google Play en todos los países con los 12 idiomas; **Steam Next Fest, 14–21 jun** | — |
+| **5. La versión de US$ 3** | Jul–sep | Steam, luego Epic y Microsoft Store; App Store cuando haya cuenta de Apple y un Mac | Los costos de cada tienda, recuperados antes de abrir la siguiente |
+| **6. El valle en vivo** | Oct en adelante | SOFA en Bogotá; un cambio con la ciudad cada mes (Feria de las Flores, alumbrados) | — |
 
-**Lo que no se negocia:** todo lo que se vende también se gana jugando; nada da ventaja; no hay cajas de premios al azar; todo público.
+**Si una puerta no se cumple, no se avanza.** Se arregla lo que la gente mostró y se vuelve a medir.
 
-**Hoy está apagado.** `contenido/run-city/negocio.json` no tiene ningún identificador. Los avisos que salen son clasificados inventados del juego, y los botones de compra dicen que vienen pronto.
+## Lo que cuesta cada tienda
+| Tienda | Entrada | Comisión |
+|---|---|---|
+| Google Play | US$ 25, una vez | 15 % del primer millón; [desde junio de 2026, 10 % en EE. UU., Europa y Reino Unido](https://android-developers.googleblog.com/2026/06/play-expanded-billing.html) |
+| App Store | US$ 99 al año, y un Mac para compilar | 15 % en el programa para pequeños |
+| Steam | US$ 100 por juego | 30 %. [No admite anuncios](https://partner.steamgames.com/doc/marketing/advertising): va la versión completa |
+| Epic Games | US$ 100 por juego | 0 % del primer millón al año, después 12 % |
+| Microsoft Store | Gratis (blog de desarrolladores de Windows, 10‑sep‑2025) | 12 % en juegos |
+| Página Oficial | El dominio, unos US$ 15 al año | La del medio de pago |
 
-## 2. Lo que se puede esperar
-De `docs/negocio/cifras-simulacion.md`, el primer año y sin contar el tiempo del autor:
+**Un orden que cuida el bolsillo:** Google Play y la web cuestan unos US$ 40 en total. Steam va de tercero porque cerca de la mitad de los juegos vende menos de 100 copias y muchos no recuperan la entrada: por eso la puerta de las 1.000 listas de deseos.
 
-| | Conservador | Probable | Optimista |
-|---|---:|---:|---:|
-| Ingresos, sin comisiones | US$ 181 | US$ 1.490 | US$ 39.022 |
-| Lo que queda | −US$ 359 | US$ 250 | US$ 34.682 |
+## Lo que solo puede hacer el autor
+- [ ] La cuenta de Google Play y la verificación de identidad
+- [ ] La cuenta de anuncios (AdMob para el teléfono, AdSense para la web) y sus identificadores
+- [ ] El medio para recibir donaciones y su dirección
+- [ ] El dominio y la cuenta del servidor nuevo de la web (por ejemplo, [Cloudflare Pages](https://developers.cloudflare.com/pages/platform/limits/): gratis, hasta 20.000 archivos de 25 MB; al abrirla, confirmar en sus condiciones el uso con anuncios)
+- [ ] Un correo de contacto para `privacidad.html`
+- [ ] Las llaves de firma, guardadas en dos sitios. **Si se pierden, no se puede actualizar la app**
+- [ ] Más adelante: Steam, Epic, Microsoft y Apple
 
-- En veinte mil años simulados, el **61 %** deja ganancia. La mitad deja US$ 1.195 o más.
-- **Lo que más mueve el resultado es la gente que llega.** El doble de alcance suma US$ 3.045 a la mediana; el doble de pago por anuncio, US$ 809.
-- Son supuestos, no promesas. Se corrigen con los datos de las primeras semanas (§ 7).
+Los identificadores públicos van en `contenido/run-city/negocio.json`. Lo que está vacío no se ofrece en el juego. **Ninguna llave ni contraseña va en el repositorio.**
 
-## 3. Las puertas: qué tiene que estar listo
-Ninguna puerta se abre con la anterior a medias.
+## Lo que hay que decidir
+1. **¿Para qué edad se declara?** Con anuncios y compras, «13 años o más» es bastante más simple que incluir a menores de 13, que obliga a cumplir la política de Familias. El contenido sigue siendo para todos. Recomendación: 13 o más.
+2. **Privacidad:** los anuncios sí usan datos de quien juega. Cuando se prendan, la política de privacidad y la ficha de las tiendas tienen que decirlo, y en Europa hay que pedir permiso. Hoy están apagados y la política dice la verdad: no se recoge nada.
+3. **¿Una versión sin anuncios para colegios y entidades?** Es la edición completa. Sirve para licencias con la ciudad.
 
-| Puerta | Qué se pide | Quién | Estado |
-|---|---|---|---|
-| **A. El juego aguanta** | Pruebas en verde; una hora de juego en un teléfono de gama media sin cerrarse; 30 cuadros por segundo medidos ahí | Run City mide; **el autor presta el teléfono** | 🔄 falta el teléfono |
-| **B. Los papeles** | Registro en la DNDA y la marca en la SIC (`docs/propiedad-intelectual/` de motorcity); correo de contacto en `privacidad.html`; identidad de desarrollador de Android verificada | **El autor** | ⏳ |
-| **C. La prueba cerrada** | Cuenta de Google Play (US$ 25). Con cuenta personal nueva: 12 probadores durante 14 días seguidos | **El autor** y la comunidad | ⏳ |
-| **D. Google Play y la web** | Ficha, capturas, clasificación por edad y el `.aab` firmado con la clave de subida | Run City prepara; **el autor publica** | 🔄 |
-| **E. Prender el negocio** | El § 4 completo | Los dos | ⏳ |
-| **F. PC** | Steam (US$ 100), Epic (US$ 100) y Microsoft; las descargas probadas en Windows, Mac y Linux | Los dos | 🔄 sin probar |
-
-**Se puede lanzar sin la puerta E.** Un juego gratis y sin anuncios de verdad entra más fácil a las tiendas y a la prensa, y el negocio se prende cuando haya gente.
-
-## 4. Antes de prender anuncios, compras o donaciones
+## Antes de prender anuncios, compras o donaciones
 1. **Mudar la web.** GitHub Pages no está hecho para sitios comerciales. Hay que pasarla a otro servidor (por ejemplo, Cloudflare Pages) y cambiar `sitio` y `pagina` en `negocio.json`.
 2. **Actualizar la privacidad.** `privacidad.html` tiene que decir qué empresa pone los anuncios y qué datos usa **antes** de prenderlos. También cambian el formulario de seguridad de los datos y la clasificación por edades (`docs/F7-PULIR-Y-PUBLICAR.md` § 2.5 y § 2.6).
 3. **Decidir el público.** Si se incluye a menores de 13 años, la política de Familias de Google Play limita qué redes de anuncios y qué anuncios se pueden usar. Con «13 años o más» es más simple. Decide el autor.
@@ -50,35 +66,21 @@ Ninguna puerta se abre con la anterior a medias.
 5. **Instalar el cobro:** `herramientas/android/activar-tienda.mjs` y el catálogo de `herramientas/productos-tienda.mjs`.
 6. **Probar** una compra, una restauración y un anuncio con las cuentas de prueba de cada tienda.
 
-## 5. El calendario propuesto
-| Cuándo | Qué |
+## El día del lanzamiento
+- **Una semana antes:** ficha, capturas y tráiler listos; el kit de prensa en la Página Oficial; la versión, congelada.
+- **Ese día:** publicar de martes a jueves en la mañana; el video de la bajada en todas las redes; estar pendiente de los comentarios.
+- **Los tres días siguientes:** solo arreglos. Nada nuevo.
+- **A la semana:** mirar cuántos volvieron, dónde se van y qué piden, y escribirlo en `docs/PLAN-VIVO.md`.
+
+## Los riesgos
+| Riesgo | Qué hacer |
 |---|---|
-| **Enero de 2027** | Puertas A y B. Empieza la comunidad (§ 6). La medición en un teléfono real |
-| **Febrero y marzo** | Puerta C: la prueba cerrada. Se corrige lo que digan los probadores |
-| **Febrero a abril** | Estar atentos a la convocatoria Crea Digital 2027 (en 2026 cerró el 20 de abril) |
-| **22 al 25 de abril** | gamescom latam, en São Paulo: postular el juego a la muestra |
-| **Mayo** | **Run City 1.0** en Google Play y en la web. Primero Colombia; después, Latinoamérica |
-| **Junio** | La demo de PC en el Steam Next Fest (14 al 21) |
-| **Segundo semestre** | PC de pago, App Store si las cuentas dan para los US$ 99 al año, y SOFA en Bogotá (octubre) |
+| Otro juego de Medellín sale antes | No correr a copiar. Run City tiene el valle real de Caldas a Barbosa, historia, y es para todos y sin instalar nada |
+| El juego va lento en teléfonos modestos | Probarlo en tres teléfonos de verdad antes de la etapa 2. Hoy solo se ha medido en un equipo de pruebas |
+| En la web se bajan demasiados datos | El servidor nuevo; el valle ya se baja por partes |
+| Reclamo por una marca ajena | Run City no lleva ninguna. Se revisa antes de cada tienda |
 
-## 6. La comunidad
-Es lo que más pesa y lo único que no se puede dejar para el final.
-
-**La idea:** «¿Reconoces esta calle?». Nadie más puede mostrarle a alguien del valle su propia esquina dentro de un juego.
-
-| Qué | Cada cuánto | De dónde sale |
-|---|---|---|
-| **Video corto: ¿reconoces esta calle?** 10 a 15 segundos rodando por un barrio, y la respuesta en los comentarios | Uno por semana | Una captura de pantalla del juego en `?mundo=valle` |
-| **Antes y después** de algo que mejoró | Con cada versión grande | Las capturas de la bitácora |
-| **Pide tu barrio:** la gente vota qué zona se pule después | Una al mes | Un formulario sin datos personales, o los comentarios |
-| **Los probadores:** un grupo de 20 a 30 personas para tener siempre 12 activas | Desde enero | Quienes comenten los videos |
-| **Colegios y colectivos de bici** | Uno al mes | La versión sin conexión y sin anuncios |
-
-**Reglas de la voz:** se habla como habla EMSAY, con humor y sin exagerar. Nada de comparaciones con otros juegos ni de sus nombres. No se promete una fecha hasta pasar la puerta C. Solo se muestra lo que ya funciona. Las cuentas las abre y las maneja el autor.
-
-**El kit de prensa:** el logo, 6 capturas, un tráiler de 60 segundos, los datos del juego en una página y el contacto. Ya existen el ícono, el gráfico destacado y las capturas (`arte/tienda/`); faltan el tráiler y la página.
-
-## 7. Lo que se mira después de lanzar
+## Lo que se mira después de lanzar
 El juego no mide a nadie, y así se queda. Se usan solo los números que dan las tiendas:
 
 | Señal | Si pasa esto | Se hace esto |
@@ -89,14 +91,3 @@ El juego no mide a nadie, y así se queda. Se usan solo los números que dan las
 | Instalaciones por semana | Suben con un video | Se repite ese tipo de video |
 
 A los 30 días se cambian los supuestos de `herramientas/simular-negocio.py` por los números reales y se vuelve a correr.
-
-## 8. Lo que solo puede hacer el autor
-- [ ] Las cuentas: Google Play (US$ 25), y después Steam (US$ 100), Epic (US$ 100) y Apple (US$ 99 al año).
-- [ ] La verificación de identidad de desarrollador de Android.
-- [ ] El correo de contacto de `privacidad.html`.
-- [ ] La clave de subida y los secretos de firma (`SECURITY.md` § 4).
-- [ ] El registro en la DNDA y la marca en la SIC.
-- [ ] Las redes del juego.
-- [ ] Un teléfono de gama media para medir.
-- [ ] La decisión del público: todos, o 13 años o más.
-- [ ] La cuenta de anuncios y el medio de donación, cuando llegue la puerta E.

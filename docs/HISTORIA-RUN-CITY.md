@@ -1,79 +1,84 @@
-# La historia de Run City
+# La historia de Run City, para leer
 
-> El relato completo, de la primera mañana en Orbe a la primera edición. Está escrito a mano a partir de lo que ya dice el juego. El anexo, con todos los textos tal como salen en pantalla, lo arma `node herramientas/historia.mjs`; si cambia el contenido, se vuelve a correr.
+> Versión 0.68.0 · 25‑dic‑2026. Primero va el relato completo, de principio a fin. Después, lo que el autor debe decidir. Al final, el anexo con todo lo que se dice en el juego, sacado del juego mismo.
 
 ## En una frase
-Las palabras de una revista se fueron a rodar, y la última persona que contrataron sale a buscarlas en una bicicleta prestada, hasta que la portada lleva su nombre.
+Alguien sin nada entra a repartir una revista en una isla y termina firmando la portada, porque fue quien trajo de vuelta las palabras.
 
-## De qué trata
-De ganarse un lugar en una ciudad repartiendo lo que otros escriben. Quien juega empieza sin bici, sin casco y sin nombre en el tablero. Cada barrio le presta algo: una acera, un oficio, una manera de frenar. Al final hace lo mismo por otra persona.
+## De dónde viene
+**Run Scooter** es la historia base: un personaje en Orbe, empleado de EMSAY, una revista muy importante que necesita quien lleve sus ediciones rodando o corriendo por la ciudad. Corre sin fin, sube de nivel y supera a los guías hasta ser el mejor. **Run City** sigue la misma trama, ampliada a los lugares donde EMSAY se expandió: el Valle de Aburrá y Guatapé.
 
-Tres ideas sostienen todo:
-- **La revista es de quien la reparte.** Lo dice Don Gustavo, y la historia lo cumple.
-- **Una ciudad nueva no se conquista, se saluda.** Nadie gana peleando: se gana llegando, conversando y cuidando a los demás.
-- **Frenar a tiempo también es ganar.** El juego premia la velocidad y también el semáforo en rojo.
-
-## Quiénes son
-| Personaje | Qué mueve en la historia |
-|---|---|
-| **Quien juega** | El último repartidor que contrató EMSAY. No tiene nombre fijo ni pasado: su nombre es lo que se va escribiendo |
-| **La Editora de EMSAY** | Manda la revista y da la urgencia. Confía antes de tener motivos |
-| **Don Gustavo** | Fundó EMSAY en una bicicleta. Desapareció hace diez años, el día que inauguraron la ciclovía. Fue él quien soltó las palabras |
-| **El Señor Lugares** | Firma notas misteriosas en Orbe y en el valle da la cara. Es la curiosidad: siempre señala el siguiente sitio |
-| **El Relámpago de la Tinta** | El rival. Fue el mejor repartidor, y se fue el día que dejaron de anotar su nombre. Es lo que le puede pasar a quien reparte sin que nadie lo vea |
-| **Los guías de Orbe** | Kiko, La Patinadora, Doña Correo, Tito, Maestra Freno, Ollie y Capitana Cometa. Cada uno enseña una forma de moverse y una forma de estar en la calle |
-| **Gómez y Rosalba** | Las Bicis y El Transporte Público. Discuten quién mueve de verdad al valle; la historia les da la razón a los dos |
+---
 
 ## El relato
 
-### 1. La rotativa en blanco
-Una mañana la rotativa de EMSAY, en la isla de Orbe, amanece en blanco. Queda una nota: «Las palabras se fueron a rodar». Una brisa brava riega media edición por la ciudad, y la Editora manda a buscarla a la persona que acaba de llegar.
+### La apertura: seis de la tarde en Las Palmas
+Medellín, seis de la tarde. Una moto prestada, la maleta de EMSAY a la espalda y la última entrega del día, toda en bajada. El valle se va prendiendo abajo, ventana por ventana. Quien maneja pasa entre los carros como si la vía le perteneciera, levanta la rueda en la recta y recoge las páginas que trae el viento.
 
-Las páginas llevan del Malecón al Puente del Río Mundo, de los pasillos de contenedores de Puerto Viejo a la Colina del Viento. En el camino aparecen notas dobladas con una firma que nadie explica: el Señor Lugares. Todas apuntan al mismo lado, hacia un valle entre montañas.
+Es el mejor repartidor de EMSAY. Pero todo empezó meses antes, en una isla, a pie y sin nada.
 
-### 2. La ciudad que presta cosas
-Orbe recibe a quien reparte por barrios. Kiko Parkour le presta su acera y borra la palabra «practicante» del tablero. La Patinadora le enseña a leer los avisos de neón de corrido. Doña Correo, que reparte sobres sin dirección porque se los sabe de memoria, le entrega su bolso de treinta años; adentro hay una carta que dice «todavía no». Tito apaga el cronómetro. Maestra Freno le enseña lo que nadie quiere aprender. Ollie despega con él las páginas de las barandas y le firma la tabla.
+### Orbe: la rotativa en blanco
+Es domingo y son las seis de la mañana. En la Plaza de la Rotativa, frente al Kilómetro Cero, la máquina que imprime EMSAY amanece en blanco. Sobre los rodillos hay una nota: **«Las palabras se fueron a rodar»**. Una brisa brava regó media edición por la isla: por el Malecón, por los andamios de Pequeña Lagos, por las barandas del Barrio Sakura.
 
-Ninguno de esos premios es un trofeo. Son cosas usadas, de alguien, y por eso valen.
+La Editora mira a la última persona que contrató. No tiene bici, ni casco, ni nombre en el tablero. Tiene piernas. Con eso basta para empezar.
 
-### 3. EMSAY cruza el mar
-Llega el boletín más grande en la historia de la revista: EMSAY abre sede en el Valle de Aburrá. En el escritorio de la Editora aparece un sobre: «Te dejé una bicicleta lista. No tomes carro: baja por Las Palmas y conoce el valle como se debe».
+Recoge doce páginas y las entrega antes de que el viento llegue al mar. Cruza el Puente del Río Mundo, donde Maestra Freno le enseña que «frenar a tiempo también es ganar». Se mete por los pasillos de contenedores de Puerto Viejo y sube a Loma Alta con el Entrenador Tito contándole la respiración. En el camino aparecen notas firmadas por alguien a quien nadie ha visto en semanas: **el Señor Lugares**. Todas hablan de lo mismo: de un valle entero que se estira entre montañas.
 
-El avión aterriza arriba, en Rionegro, con el aire frío. La bajada termina en el Parque Berrío, donde el Señor Lugares espera en persona. Presenta a Gómez y a Rosalba, que tienen cada uno su manera de mover la ciudad, y el reparto se vuelve de dos redes: el pedal y el riel. La sede abre frente a la Torre de la Aguja.
+Arriba, en el Kilómetro Cero, hay otra nota, de don Gustavo, el fundador: «La revista nunca fue mía. Es de quien la reparte. Cuando una ciudad aprende a leer sus calles, es hora de llevar las páginas a un nuevo valle».
 
-### 4. El valle entero
-Con la sede andando, la historia sale del Centro: la universidad, el estadio, las laderas vistas desde un cable. Después viene la línea A de punta a punta, de Niquía a La Estrella, y la Gran Vuelta por Poblado, Envigado y Sabaneta. En la sede nueva hay una pared para los retratos de los grandes. El Señor Lugares clava una puntilla vacía: «Esa es la tuya. Falta el retrato».
+Y entonces llega el boletín más grande en la historia de EMSAY: la revista abre sede en tierra firme. La Editora ya eligió a quién manda. Le entrega un sobre sellado y le señala el avión de correo.
 
-### 5. Páginas sobre el agua
-Lejos del concreto queda la sorpresa prometida: Guatapé, donde las calles se vuelven agua. Las páginas selladas flotan entre las boyas del embalse y hay que rescatarlas en lancha o en kayak para llevarlas a la Cala de los Lectores. En algunos buzones hay postales de una isla más grande, con avenidas numeradas. Esa es otra historia.
+### El valle: llegar
+«Aterrizarás arriba, en Rionegro, con el aire frío pegándote en la cara. Te dejé una bicicleta lista. No tomes carro: baja por Las Palmas y conoce el valle como se debe».
 
-De vuelta, Capitana Cometa abre la ruta aérea para los lectores donde no llega la calle, y le lanza sus llaves desde una nube.
+La primera bajada es muy distinta de la que abrió la historia: en bicicleta, despacio, entre la neblina y con una voz en la radio. En una curva la neblina se abre y aparece todo: una cuna de ladrillo, río y lomas, de Barbosa a Caldas. Abajo, en el Parque Berrío, la voz tiene cara. El Señor Lugares presenta a quienes mueven el valle: **Gómez**, de Las Bicis, y **Rosalba**, de El Transporte Público. Con ellos se aprende a ir estación por estación, a llegar a tiempo y a combinar las dos cosas: el doble pulso del valle.
 
-### 6. El Relámpago
-Alguien entrega antes, siempre. Deja una gota de tinta en cada buzón y se ríe media cuadra adelante. Las carreras son de noche, en Orbe y en el valle.
+### El valle: quedarse
+EMSAY estrena sede junto al río. La primera edición del valle sale para los estudiantes de la Universidad. Gómez no deja rodar a nadie sin equipo de seguridad, y Rosalba manda la revista por cable, ladera arriba, a barrios donde nunca había llegado.
 
-Cuando por fin lo alcanzan, el Relámpago se quita el casco y no pide revancha: pide trabajo. Quien juega lo contrata. Es la primera firma de EMSAY que lleva su nombre, y repara lo que la revista había roto: esta vez sí se anota.
+### La Gran Vuelta
+Para que el valle lo reconozca hay que recorrerlo entero: Niquía en el norte, La Estrella en el sur y todo lo que hay en medio. Al volver, el Señor Lugares le da el título de **Leyenda del Valle** y le recuerda la última pista: «Más allá de la montaña oriental hay un peñón gigante rodeado de agua».
 
-### 7. La primera edición
-Don Gustavo espera en el Kilómetro Cero con la nota del primer día. La letra es suya. Soltó las palabras a propósito, para encontrar a quien las trajera de vuelta.
+### Guatapé: páginas sobre el agua
+En el embalse, las páginas perdidas flotan selladas entre las boyas. Se rescatan en lancha o en kayak, y la edición se entrega en la Cala de los Lectores, al fondo del brazo norte.
 
-La rotativa vuelve a cantar. En la portada no hay foto: hay un espejo de tinta, y abajo un nombre. En la acera, una persona recién llegada, sin bici ni casco, pregunta por dónde se empieza. Y quien juega le presta su acera.
+### Por dentro de todo esto: diez temporadas
+Mientras rueda, el personaje sube del nivel 1 al 100. Cada temporada tiene quien la guía, y para pasar hay que igualarle su marca. Nadie regala un título, pero todos dejan algo suyo:
 
-## Lo que se cierra
-| Lo que se plantó | Dónde se cierra |
+1. **La rotativa en blanco.** Kiko Parkour le presta su acera. Al final borra «practicante» del tablero y escribe su nombre con tiza.
+2. **Neón sobre ruedas.** La Patinadora le enseña a leer los avisos de la noche. La avenida se apaga un segundo y vuelve con el titular que encontró.
+3. **Cartas con dirección borrada.** Doña Correo reparte de memoria. Le entrega el bolso que cargó treinta años, con una carta adentro que dice «todavía no».
+4. **Pulmón de sabana.** Tito corre a su lado antes de que amanezca, hasta que apaga el cronómetro: «Ya no hace falta medirte».
+5. **El arte de frenar.** Maestra Freno le enseña lo que nadie quiere aprender. También hay un pato.
+6. **Barandas en flor.** Ollie le firma la tabla con el marcador que nunca presta: «Ahora yo te sigo a ti».
+7. **EMSAY cruza el mar.** En la sede nueva hay una puntilla en la pared. Falta el retrato.
+8. **El cielo también se reparte.** Capitana Cometa le lanza sus llaves desde el aire.
+9. **El Relámpago de la Tinta.** Alguien entrega siempre antes y deja una gota de tinta en cada buzón. Fue el mejor de EMSAY y se fue el día que dejaron de anotar su nombre. Cuando por fin pierde, no pide revancha: pide trabajo.
+10. **La primera edición.** Don Gustavo espera en el Kilómetro Cero con la nota que empezó todo. La letra es suya: **las palabras las soltó él**, para encontrar a quien las trajera de vuelta.
+
+### El final
+La rotativa vuelve a cantar. En la portada no hay foto: hay un espejo de tinta y, abajo, un nombre. En la acera, una persona recién llegada, sin bici ni casco, pregunta por dónde se empieza.
+
+Le presta su acera.
+
+---
+
+## Los personajes
+| Quién | Qué quiere |
 |---|---|
-| «Las palabras se fueron a rodar» | Temporada 10: la nota es de Don Gustavo |
-| El nombre que no está en el tablero | Temporada 1 (tiza), 9 (la firma) y 10 (la portada) |
-| Las notas del Señor Lugares | Temporada 7: se presenta en el Parque Berrío |
-| La acera prestada de Kiko | La última imagen: ahora la presta quien juega |
-| El Relámpago, siempre adelante | Temporada 9: entra a EMSAY |
+| **El repartidor o la repartidora** (quien juega) | Que su nombre esté en el tablero. Al final descubre que el trabajo era abrirle camino a quien sigue. |
+| **La Editora** | Que la edición salga. Confía antes que nadie. |
+| **El Señor Lugares** | Encontrar quien lea las ciudades como él. Deja pistas porque no sabe pedir ayuda. |
+| **Don Gustavo** | Entregar la revista. Soltó las palabras para saber a quién. |
+| **El Relámpago de la Tinta** | Que alguien vuelva a anotar su nombre. |
+| **Los guías** (Kiko, la Patinadora, doña Correo, Tito, Maestra Freno, Ollie, Capitana Cometa) | Dejar en alguien lo que saben. |
+| **Gómez y Rosalba** | Que el valle se mueva sin que nadie se quede atrás. |
 
-## Lo que queda abierto, a propósito
-- **La carta de Doña Correo** que dice «todavía no». El juego no la vuelve a abrir. Por decidir con el autor: abrirla en el nivel 100 o dejarla para la próxima edición (N‑3 en `docs/PREGUNTAS-PENDIENTES.md`).
-- **Las postales de los buzones anfibios**, que anuncian Manhattan y Turno Cero.
-
-## Cómo suena
-Frases cortas, humor seco y cariño. Nadie da discursos. Los personajes hablan de su oficio, y de ahí sale lo que piensan. Español de Colombia, para todo público, sin marcas ajenas.
+## Lo que el autor debe decidir
+1. **El Señor Lugares da la cara dos veces.** En las misiones se le conoce en el Parque Berrío (M‑06), y la temporada 7 dice que «por fin da la cara». Propuesta: que en la temporada 7 ya sea un conocido y lo nuevo sea la pared de los retratos.
+2. **La carta de doña Correo** («todavía no») no se vuelve a abrir. Propuesta: que se abra en el final y diga «ya».
+3. **El jugador, ¿tiene nombre?** Hoy no. Puede escribirlo al empezar, y así saldría en el tablero de Kiko y en la portada.
+4. **La apertura.** Se presenta como el futuro. ¿Quiere que la historia vuelva a esa misma tarde cuando se llegue al nivel 100?
 
 <!-- ANEXO: lo escribe herramientas/historia.mjs -->
 
@@ -312,6 +317,8 @@ Don Gustavo fundó EMSAY en una bicicleta antigua. Te espera en el Kilómetro Ce
 
 ## B. Las misiones de Orbe (el prólogo)
 
+**La apertura, bajando por Las Palmas:** Medellín. Seis de la tarde. La última entrega del día va para abajo. Mueve la palanca de lado y pasa entre los carros. Sostén el botón grande: caballito. Pasa raspando y encadena. ¡Eso vale!
+
 ### M-01 · Tinta fresca en el Malecón
 - Recoge 12 páginas de la edición que se llevó el viento
 - Entrega 1 de 3: las casetas de la Feria del Libro, sobre el Puente del Río Mundo
@@ -496,6 +503,11 @@ Don Gustavo fundó EMSAY en una bicicleta antigua. Te espera en el Kilómetro Ce
 
 ## D. Guatapé
 
+**M-15 · Páginas sobre el agua** (con Señor Lugares)
+- Entra al agua desde el malecón y súbete a una lancha o a un kayak
+- Rescata las páginas selladas que flotan entre las boyas
+- Entrega la edición en la Cala de los Lectores, al fondo del brazo norte
+
 #### El embalse y las postales
 - **Señor Lugares (radio):** Bienvenido a Guatapé. Mira esa piedra gigante y el embalse: aquí las calles se vuelven agua y las curvas dejan estela blanca detrás de ti.
 - **Señor Lugares (radio):** Sube a una lancha o a un kayak en el malecón de los zócalos, rodea los islotes y recoge las páginas selladas que flotan entre las boyas.
@@ -512,11 +524,6 @@ Don Gustavo fundó EMSAY en una bicicleta antigua. Te espera en el Kilómetro Ce
 - **Postal en el buzón anfibio:** Sello S. L. · Una isla más grande espera al norte, con avenidas numeradas y puentes de acero: Manhattan. — Próxima edición.
 - **Postal en el buzón anfibio:** Sello S. L. · Cuando la ciudad corre a su propio ritmo, cada turno cuenta. Guarda esta postal para Turno Cero.
 - **Postal en el buzón anfibio:** Sello S. L. · De Orbe al Valle de Aburrá, de Guatapé a Manhattan: las palabras nunca dejan de rodar.
-
-**M-15 · Páginas sobre el agua** (con Señor Lugares)
-- Entra al agua desde el malecón y súbete a una lancha o a un kayak
-- Rescata las páginas selladas que flotan entre las boyas
-- Entrega la edición en la Cala de los Lectores, al fondo del brazo norte
 
 ## E. Los guías de Orbe
 

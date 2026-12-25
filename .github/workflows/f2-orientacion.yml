@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: juanfeliperico369-stack/motorcity
-          ref: 90adb4ce7945c635a2beffc3448f55e33200af64
+          ref: 81c02417f972d509138f2ed3dab4745bfe874594   # el de motor/VERSION.json: se cambia al traer otro motor
           path: motorcity-candidato
           persist-credentials: false
       - name: Exportar con la herramienta oficial y comprobar

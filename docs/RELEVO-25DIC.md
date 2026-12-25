@@ -1,24 +1,24 @@
-# Relevo · 25‑dic‑2026 · Run City 0.66.0
+# Relevo · 25‑dic‑2026 · Run City 0.66.0, 0.67.0 y 0.68.0
 
 > El autor, el 25‑dic: «Publica todo lo que hiciste, dile a la otra IA que lo agregue y para que la otra IA continúe». Aquí está lo que recibe la sección que sigue. Las reglas son las de `CLAUDE.md`; los estados, los de `docs/PLAN-VIVO.md`.
 
-> **Al día (25‑dic, 0.67.0 «La ciudad moderna»):** el punto 1 está ✅. Del punto 3 están ✅ la historia, el plan de lanzamiento y el de comunidad, y los documentos que contradecían el modelo. Lo que sigue: lo demás del punto 3, y el punto 2 cuando el autor conteste N‑2. El detalle, en `docs/BITACORA.md`.
+> **Al día (25‑dic, 0.68.0 «La ciudad moderna»):** el punto 1 está ✅. Del punto 3 están ✅ la historia, el plan de lanzamiento y el de comunidad, y los documentos que contradecían el modelo. El punto 2 está ✅ con la 0.67.0 «La bajada» (la hizo la otra sesión, PR #218); falta el botón para compartir el clip. Lo que sigue: lo demás del punto 3. El detalle, en `docs/BITACORA.md`.
 
 ## El prompt (para pegar)
-> Sigues Run City (`juanfeliperico369-stack/Run-City`) desde la 0.67.0. Trae `main` a tu rama, lee `CLAUDE.md`, `docs/RELEVO-25DIC.md` y `docs/PLAN-VIVO.md`, y continúa por el punto 3 de «Lo que sigue». Trabaja en tu rama, con PR a `main`; nunca fuerces un push. Al terminar: versión, bitácora, plan vivo, un aviso en `coord/buzon/` y un informe corto al autor.
+> Sigues Run City (`juanfeliperico369-stack/Run-City`) desde la 0.68.0. Trae `main` a tu rama, lee `CLAUDE.md`, `docs/RELEVO-25DIC.md` y `docs/PLAN-VIVO.md`, y continúa por el punto 3 de «Lo que sigue». Trabaja en tu rama, con PR a `main`; nunca fuerces un push. Al terminar: versión, bitácora, plan vivo, un aviso en `coord/buzon/` y un informe corto al autor.
 
 ## Lo que pidió el autor ese día
 | Pedido | Estado |
 |---|---|
 | Gratis, 100 niveles en temporadas, todo se gana jugando; tienda, donación y un anuncio por nivel | ✅ programado · ⏳ apagado hasta tener las cuentas del autor |
-| Versión desbloqueada de US$ 3, ediciones por tienda, web y descargas de escritorio | ✅ programado · 🔄 el escritorio, sin probar en CI |
+| Versión desbloqueada de US$ 3, ediciones por tienda, web y descargas de escritorio | ✅ programado · 🔄 el escritorio: Linux ✅, Windows corregido en la 0.68, Mac por ver |
 | Idiomas | 🔄 12; el inglés es el más completo |
 | Estética de novela gráfica, cosméticos con historia | ✅ |
 | «Mejora la música» | ✅ banda sonora propia, 13 temas |
-| «Modernizar los diseños de la ciudad, más fieles a la realidad» | ⏳ diseñado abajo, sin una línea escrita |
+| «Modernizar los diseños de la ciudad, más fieles a la realidad» | ✅ 0.68 |
 | «Nos van ganando la carrera… hagamos esto en grande» | ⏳ ver el punto 2 |
 | Simulación del negocio | ✅ `docs/negocio/` |
-| Documento de la historia, plan de lanzamiento, plan de comunidad, documentos al día | ⏳ |
+| Documento de la historia, plan de lanzamiento, plan de comunidad, documentos al día | ✅ 0.67 |
 
 ## Lo que sigue, en orden
 ### 1. La ciudad moderna y fiel
@@ -35,14 +35,13 @@
 **Al terminar:** capturas antes y después en El Poblado (14000, 20455), el Centro (14574, 26030) y Las Palmas (15439, 23640), de día y de noche; y el rendimiento medido. La sección de EnCicla también está trabajando en los edificios 3D: conviene hablarlo para no hacerlo dos veces.
 
 ### 2. Adelantarse
+> ✅ La bajada por Las Palmas ya abre el juego (0.67.0): el autor dijo que sí. Detalle en `docs/BITACORA.md`. Al cambiar el dibujo de las vías del valle hay que volver a correr `node herramientas/medir-bajada.mjs`.
+
 Hay otro juego de Medellín en Instagram, «Metrallo City» (cuenta saamur.ai), con unos 3.100 me gusta. Según sus textos (los videos no se pudieron ver): beta gratuita para mayores de 18, primero en Android, con bajada nocturna por Las Palmas, carreras por El Poblado, robo de carros y helicóptero. **No se copia nada.** Lo que Run City tiene y ese juego no anuncia: todo público, historia de 100 niveles, el valle con datos reales, Orbe y Guatapé. Propuesta, por confirmar con el autor: que los primeros 30 segundos sean una bajada en moto por Las Palmas al atardecer con el valle prendido al fondo, y un botón para grabar y compartir el clip.
 
 ### 3. Lo que quedó sin probar o sin hacer
 - jugar la M‑15 entera en el navegador (hoy la cubre su lógica, `pruebas/mision-guatape.mjs`) y oír la música en un celular modesto;
-- ✅ (0.67) «Abrir todo» en la web, la página de nivel, la pantalla horizontal y 360 × 640: `juego/pruebas/web-pantallas.mjs`;
-- `herramientas/historia.mjs` está escrito y **no se ha corrido**: pide `docs/HISTORIA-RUN-CITY.md`, que no existe, con el relato a mano y la marca del anexo; le falta la M‑15;
-- `docs/PLAN-DE-LANZAMIENTO.md` (lo cita `negocio.json` y no existe) y el plan de comunidad;
-- documentos que contradicen el modelo nuevo: `docs/MERCADO-FUTURO-Y-LANZAMIENTO.md` § 3.1 y § 7, `docs/F7-PULIR-Y-PUBLICAR.md` § 2.2, `docs/BIBLIA-RUN-CITY.md` («No hay compras con dinero real ni publicidad») y `SECURITY.md`;
+- ✅ (0.68) «Abrir todo» en la web, la página de nivel, la pantalla horizontal y 360 × 640: `juego/pruebas/web-pantallas.mjs`;
 - antes de prender anuncios o donaciones, mudar la web de GitHub Pages (no admite sitios comerciales) a otro servidor, por ejemplo Cloudflare Pages.
 
 ### 4. Lo que solo puede hacer el autor
