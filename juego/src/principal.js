@@ -616,6 +616,8 @@ async function iniciar() {
   /* el tamaño de la interfaz (Ajustes): escala botones, paneles y textos; nunca por debajo de 0,92 (48 px × 0,92 ≥ 44 px) */
   /* 25‑dic: si con la letra elegida la pantalla queda corta (menos de 740 px), la portada se compacta (con menos de 560, los modos van de a tres): el último botón se salía */
   let escalaUi = 1; const portadaJusta = () => { const h = innerHeight / escalaUi; document.body.classList.toggle('portada-justa', h < 740); document.body.classList.toggle('portada-minima', h < 560); };
+  /* en los idiomas de palabras largas la hoja crece: si va a tapar el lema, el lema se guarda (no se asoma a medias) */
+  { const hoja = document.querySelector('#portada .hoja'), lema = document.querySelector('#portada .lema'); if (hoja && lema && window.ResizeObserver) new ResizeObserver(() => { const a = hoja.getBoundingClientRect(), b = lema.getBoundingClientRect(); lema.classList.toggle('guardado', b.height > 0 && a.left < b.right && a.top < b.bottom + 2); }).observe(hoja); }
   const aplicarEscala = e => { escalaUi = Math.max(0.92, Math.min(1.3, +e || 1)); document.documentElement.style.setProperty('--escala-ui', String(escalaUi)); portadaJusta(); };
   addEventListener('resize', portadaJusta);
   aplicarEscala(guardado.ajustes.escalaUi);
