@@ -1,0 +1,770 @@
+{
+ "version": 1,
+ "descripcion": "El vestuario de las temporadas: propio de Run City. Todo se gana jugando; el precio en páginas y en dólares es un atajo.",
+ "items": [
+  {
+   "id": "tc_papel",
+   "cat": "casco",
+   "nombre": "Gorro de prensa",
+   "precio": 500,
+   "usd": 0.49,
+   "causa": "Doblado con la única página que quedó impresa el domingo en blanco.",
+   "forma": "papel",
+   "color": "#f4efe0"
+  },
+  {
+   "id": "tc_visera",
+   "cat": "casco",
+   "nombre": "Visera de linotipista",
+   "precio": 700,
+   "usd": 0.49,
+   "causa": "La usaban en el taller para que la luz no les borrara los ojos.",
+   "forma": "visera",
+   "color": "#2f8f5b"
+  },
+  {
+   "id": "tc_audifonos",
+   "cat": "casco",
+   "nombre": "Audífonos de cabina",
+   "precio": 1200,
+   "usd": 0.49,
+   "causa": "La Patinadora los presta con una condición: volumen bajo en los cruces.",
+   "forma": "audifonos",
+   "color": "#ff3fa4"
+  },
+  {
+   "id": "tc_boina",
+   "cat": "casco",
+   "nombre": "Boina de corresponsal",
+   "precio": 1500,
+   "usd": 0.49,
+   "causa": "Quien la lleva escribe la noticia en vez de solo cargarla.",
+   "forma": "boina",
+   "color": "#7b2d26"
+  },
+  {
+   "id": "tc_aviador",
+   "cat": "casco",
+   "nombre": "Gorro de aviador postal",
+   "precio": 2600,
+   "usd": 0.99,
+   "causa": "Del primer vuelo del correo entre Orbe y tierra firme.",
+   "forma": "aviador",
+   "color": "#7a4a24"
+  },
+  {
+   "id": "tc_minero",
+   "cat": "casco",
+   "nombre": "Casco con linterna",
+   "precio": 2200,
+   "usd": 0.49,
+   "causa": "Para entregar cuando la Sabana todavía no amanece.",
+   "forma": "linterna",
+   "color": "#e2a018"
+  },
+  {
+   "id": "tc_sombrero",
+   "cat": "casco",
+   "nombre": "Sombrero de caña",
+   "precio": 2800,
+   "usd": 0.99,
+   "causa": "Un lector del interior lo cambió por una suscripción de por vida.",
+   "forma": "sombrero",
+   "color": "#ead9a8"
+  },
+  {
+   "id": "tc_antena",
+   "cat": "casco",
+   "nombre": "Casco de radio",
+   "precio": 3200,
+   "usd": 0.99,
+   "causa": "Con él te habla el Señor Lugares sin que se caiga la señal.",
+   "forma": "antena",
+   "color": "#3c5a78"
+  },
+  {
+   "id": "tc_orejas",
+   "cat": "casco",
+   "nombre": "Capucha de zorro",
+   "precio": 3000,
+   "usd": 0.99,
+   "causa": "Tejida por el Barrio Sakura para quien despegó las barandas.",
+   "forma": "orejas",
+   "color": "#d9662a"
+  },
+  {
+   "id": "tc_alado",
+   "cat": "casco",
+   "nombre": "Casco alado",
+   "precio": 4800,
+   "usd": 0.99,
+   "causa": "Capitana Cometa dice que las alas no sirven de nada. Nunca se lo quita.",
+   "forma": "alado",
+   "color": "#dfe6ea"
+  },
+  {
+   "id": "tc_trueno",
+   "cat": "casco",
+   "nombre": "Casco del Relámpago",
+   "precio": 6500,
+   "usd": 1.99,
+   "causa": "El que se quitó la noche que dejó de correr contra ti.",
+   "forma": "rayo",
+   "color": "#101014"
+  },
+  {
+   "id": "tc_corona",
+   "cat": "casco",
+   "nombre": "Corona de la Primera Edición",
+   "precio": 9000,
+   "usd": 1.99,
+   "causa": "De papel, como debe ser: una corona de EMSAY se tiene que poder reciclar.",
+   "forma": "corona",
+   "color": "#f7c548"
+  },
+  {
+   "id": "tr_overol",
+   "cat": "ropa",
+   "nombre": "Overol de taller",
+   "precio": 600,
+   "usd": 0.49,
+   "causa": "El primer uniforme de EMSAY. El tuyo ya venía manchado.",
+   "colores": [
+    "#2e5e7e",
+    "#2e5e7e"
+   ],
+   "patron": "tirantes",
+   "tinta": "#f4c430"
+  },
+  {
+   "id": "tr_neon",
+   "cat": "ropa",
+   "nombre": "Chaqueta de avisos",
+   "precio": 1400,
+   "usd": 0.49,
+   "causa": "Cose letreros apagados y préndelos al correr.",
+   "colores": [
+    "#241046",
+    "#16122b"
+   ],
+   "patron": "banda",
+   "tinta": "#ff3fa4",
+   "brilla": true
+  },
+  {
+   "id": "tr_estampilla",
+   "cat": "ropa",
+   "nombre": "Saco de estampillas",
+   "precio": 1800,
+   "usd": 0.49,
+   "causa": "Cada parche es una carta que Doña Correo no pudo devolver.",
+   "colores": [
+    "#c9a26a",
+    "#4a3423"
+   ],
+   "patron": "parches",
+   "tinta": "#0e6378"
+  },
+  {
+   "id": "tr_atleta",
+   "cat": "ropa",
+   "nombre": "Camiseta de la Sabana",
+   "precio": 1600,
+   "usd": 0.49,
+   "causa": "El número lo escogió Tito: es la hora a la que madrugas.",
+   "colores": [
+    "#f2a71b",
+    "#5a2c10"
+   ],
+   "patron": "numero",
+   "tinta": "#fff7dd"
+  },
+  {
+   "id": "tr_vial",
+   "cat": "ropa",
+   "nombre": "Uniforme de cruce",
+   "precio": 1700,
+   "usd": 0.49,
+   "causa": "Los carros frenan antes. Los patos también.",
+   "colores": [
+    "#0b2447",
+    "#0b2447"
+   ],
+   "patron": "equis",
+   "tinta": "#8fd3ff",
+   "brilla": true
+  },
+  {
+   "id": "tr_kimono",
+   "cat": "ropa",
+   "nombre": "Chaqueta de pétalos",
+   "precio": 2400,
+   "usd": 0.99,
+   "causa": "Se florece un poco más con cada baranda.",
+   "colores": [
+    "#f7c6d7",
+    "#3b1530"
+   ],
+   "patron": "pecas",
+   "tinta": "#d2447c"
+  },
+  {
+   "id": "tr_ruana",
+   "cat": "ropa",
+   "nombre": "Ruana del valle",
+   "precio": 2600,
+   "usd": 0.99,
+   "causa": "La Editora no sabía que arriba, en Las Palmas, hace frío. Ahora sí.",
+   "colores": [
+    "#8a3b22",
+    "#2b2d33"
+   ],
+   "patron": "ruana",
+   "tinta": "#f4c430"
+  },
+  {
+   "id": "tr_silletero",
+   "cat": "ropa",
+   "nombre": "Camisa de feria",
+   "precio": 2500,
+   "usd": 0.99,
+   "causa": "En agosto el valle carga flores a la espalda; tú, revistas.",
+   "colores": [
+    "#fdf6e3",
+    "#1f1f24"
+   ],
+   "patron": "pecas",
+   "tinta": "#d23b3b"
+  },
+  {
+   "id": "tr_piloto",
+   "cat": "ropa",
+   "nombre": "Chaqueta de piloto",
+   "precio": 3600,
+   "usd": 0.99,
+   "causa": "Cuero gastado por el viento de Puerto Nórdico.",
+   "colores": [
+    "#6b3f21",
+    "#2e3b2f"
+   ],
+   "patron": "solapa",
+   "tinta": "#efe2c4"
+  },
+  {
+   "id": "tr_marinero",
+   "cat": "ropa",
+   "nombre": "Franela del embalse",
+   "precio": 2300,
+   "usd": 0.49,
+   "causa": "Huele a lancha y a páginas mojadas.",
+   "colores": [
+    "#f4f6f5",
+    "#1d3b5c"
+   ],
+   "patron": "rayas",
+   "tinta": "#1d3b5c"
+  },
+  {
+   "id": "tr_noir",
+   "cat": "ropa",
+   "nombre": "Gabardina de medianoche",
+   "precio": 4200,
+   "usd": 0.99,
+   "causa": "Para seguir a alguien que siempre llega antes.",
+   "colores": [
+    "#2b2a2e",
+    "#141416"
+   ],
+   "patron": "gabardina",
+   "tinta": "#d3122a"
+  },
+  {
+   "id": "tr_rayo",
+   "cat": "ropa",
+   "nombre": "Traje del Relámpago",
+   "precio": 6000,
+   "usd": 1.99,
+   "causa": "Te lo dio doblado, sin una arruga. No lo había lavado: olía a tinta.",
+   "colores": [
+    "#0d0d12",
+    "#0d0d12"
+   ],
+   "patron": "rayo",
+   "tinta": "#f7d747",
+   "brilla": true
+  },
+  {
+   "id": "tr_editor",
+   "cat": "ropa",
+   "nombre": "Traje de editor",
+   "precio": 5200,
+   "usd": 0.99,
+   "causa": "Para el día que la portada la firmes tú.",
+   "colores": [
+    "#17382f",
+    "#17382f"
+   ],
+   "patron": "solapa",
+   "tinta": "#f7c548"
+  },
+  {
+   "id": "tr_tipografo",
+   "cat": "ropa",
+   "nombre": "Delantal de tipógrafo",
+   "precio": 2000,
+   "usd": 0.49,
+   "causa": "En los bolsillos quedan dos letras de plomo: una es la tuya.",
+   "colores": [
+    "#e8dfc8",
+    "#3a3a40"
+   ],
+   "patron": "delantal",
+   "tinta": "#6b4a2c"
+  },
+  {
+   "id": "te_rollo",
+   "cat": "espalda",
+   "nombre": "Rollo de bobina",
+   "precio": 900,
+   "usd": 0.49,
+   "causa": "Papel de la rotativa, por si las palabras vuelven de golpe.",
+   "forma": "rollo",
+   "color": "#f4efe0"
+  },
+  {
+   "id": "te_capa",
+   "cat": "espalda",
+   "nombre": "Capa de titulares",
+   "precio": 2200,
+   "usd": 0.99,
+   "causa": "La cosieron en la Avenida Neón con las noticias que nadie leyó.",
+   "forma": "capa",
+   "color": "#ff3fa4"
+  },
+  {
+   "id": "te_bolso",
+   "cat": "espalda",
+   "nombre": "Bolso de Doña Correo",
+   "precio": 2400,
+   "usd": 0.99,
+   "causa": "Treinta años de cuero. Aquí todavía cabe una carta más.",
+   "forma": "bolso",
+   "color": "#8a5a32"
+  },
+  {
+   "id": "te_termo",
+   "cat": "espalda",
+   "nombre": "Termo de aguapanela",
+   "precio": 1500,
+   "usd": 0.49,
+   "causa": "Tito jura que es la mitad del entrenamiento.",
+   "forma": "termo",
+   "color": "#d1481f"
+  },
+  {
+   "id": "te_senal",
+   "cat": "espalda",
+   "nombre": "Señal de PARE",
+   "precio": 2000,
+   "usd": 0.49,
+   "causa": "Maestra Freno se la quitó a un cruce que ya aprendió.",
+   "forma": "senal",
+   "color": "#c62828"
+  },
+  {
+   "id": "te_tabla",
+   "cat": "espalda",
+   "nombre": "Tabla a la espalda",
+   "precio": 2600,
+   "usd": 0.99,
+   "causa": "Ollie la firmó. No se usa: se muestra.",
+   "forma": "tabla",
+   "color": "#f58fb5"
+  },
+  {
+   "id": "te_silleta",
+   "cat": "espalda",
+   "nombre": "Silleta de flores",
+   "precio": 4000,
+   "usd": 0.99,
+   "causa": "Hecha en Santa Elena para la primera feria con EMSAY.",
+   "forma": "silleta",
+   "color": "#e9879f"
+  },
+  {
+   "id": "te_alas",
+   "cat": "espalda",
+   "nombre": "Alas de papel",
+   "precio": 5200,
+   "usd": 1.99,
+   "causa": "Con ellas la Capitana reconoce a los suyos desde una nube.",
+   "forma": "alas",
+   "color": "#fdf6e3"
+  },
+  {
+   "id": "te_rayo",
+   "cat": "espalda",
+   "nombre": "Trueno a la espalda",
+   "precio": 6200,
+   "usd": 1.99,
+   "causa": "Un relámpago de lata que suena cuando ganas.",
+   "forma": "rayo",
+   "color": "#f7d747"
+  },
+  {
+   "id": "te_reloj",
+   "cat": "espalda",
+   "nombre": "Reloj del Kilómetro Cero",
+   "precio": 5600,
+   "usd": 0.99,
+   "causa": "Va cinco minutos adelantado. Nadie se atreve a corregirlo.",
+   "forma": "reloj",
+   "color": "#c49a2c"
+  },
+  {
+   "id": "te_pluma",
+   "cat": "espalda",
+   "nombre": "Pluma de portada",
+   "precio": 7500,
+   "usd": 1.99,
+   "causa": "Mide lo que tú. Con ella se firman las primeras ediciones.",
+   "forma": "pluma",
+   "color": "#17382f"
+  },
+  {
+   "id": "tp_tinta",
+   "cat": "pintura",
+   "nombre": "Tinta fresca",
+   "precio": 700,
+   "usd": 0.49,
+   "causa": "Se seca al rodar.",
+   "color": "#1b2a2f"
+  },
+  {
+   "id": "tp_fucsia",
+   "cat": "pintura",
+   "nombre": "Fucsia de aviso",
+   "precio": 1500,
+   "usd": 0.49,
+   "causa": "Alumbra lo justo para leer un buzón.",
+   "color": "#ff3fa4",
+   "especial": true
+  },
+  {
+   "id": "tp_sello",
+   "cat": "pintura",
+   "nombre": "Rojo de sello",
+   "precio": 1300,
+   "usd": 0.49,
+   "causa": "El que dice «urgente».",
+   "color": "#a3202c"
+  },
+  {
+   "id": "tp_mostaza",
+   "cat": "pintura",
+   "nombre": "Amarillo sabana",
+   "precio": 1600,
+   "usd": 0.49,
+   "causa": "Se ve desde tres lomas.",
+   "color": "#e2a018"
+  },
+  {
+   "id": "tp_plano",
+   "cat": "pintura",
+   "nombre": "Azul de plano",
+   "precio": 1800,
+   "usd": 0.49,
+   "causa": "Con él se dibujaron los puentes de Orbe.",
+   "color": "#2563a8"
+  },
+  {
+   "id": "tp_cerezo",
+   "cat": "pintura",
+   "nombre": "Rosa cerezo",
+   "precio": 1900,
+   "usd": 0.49,
+   "causa": "Del Barrio Sakura, en abril.",
+   "color": "#f58fb5"
+  },
+  {
+   "id": "tp_guayacan",
+   "cat": "pintura",
+   "nombre": "Oro de guayacán",
+   "precio": 2600,
+   "usd": 0.49,
+   "causa": "Cuando florecen en el valle, nadie llega a tiempo a ninguna parte.",
+   "color": "#f4c430"
+  },
+  {
+   "id": "tp_trueno",
+   "cat": "pintura",
+   "nombre": "Blanco trueno",
+   "precio": 4200,
+   "usd": 0.99,
+   "causa": "El color del Relámpago antes de volverse sombra.",
+   "color": "#f7f7f2",
+   "especial": true
+  },
+  {
+   "id": "tp_domingo",
+   "cat": "pintura",
+   "nombre": "Verde primera edición",
+   "precio": 5000,
+   "usd": 0.99,
+   "causa": "La pintura de la bicicleta de Don Gustavo.",
+   "color": "#17382f"
+  },
+  {
+   "id": "tt_letras",
+   "cat": "estela",
+   "nombre": "Letras sueltas",
+   "precio": 900,
+   "usd": 0.49,
+   "causa": "Las que se te caen de la edición de hoy.",
+   "tipo": "papel",
+   "paleta": [
+    "#12201b",
+    "#f4efe0",
+    "#a8442b"
+   ],
+   "color": "#12201b"
+  },
+  {
+   "id": "tt_avisos",
+   "cat": "estela",
+   "nombre": "Luz de avisos",
+   "precio": 2200,
+   "usd": 0.49,
+   "causa": "Lo que queda de la Avenida Neón a cuarenta por hora.",
+   "tipo": "polvo",
+   "paleta": [
+    "#ff3fa4",
+    "#16b8c4",
+    "#f3e9ff"
+   ],
+   "color": "#ff3fa4"
+  },
+  {
+   "id": "tt_sellos",
+   "cat": "estela",
+   "nombre": "Sellos de correo",
+   "precio": 2000,
+   "usd": 0.49,
+   "causa": "Doña Correo barre detrás de ti. Con cariño.",
+   "tipo": "papel",
+   "paleta": [
+    "#0e6378",
+    "#c9762b",
+    "#f5e6c8"
+   ],
+   "color": "#0e6378"
+  },
+  {
+   "id": "tt_petalos",
+   "cat": "estela",
+   "nombre": "Lluvia de pétalos",
+   "precio": 2600,
+   "usd": 0.49,
+   "causa": "Las barandas florecidas te siguen un rato.",
+   "tipo": "papel",
+   "paleta": [
+    "#f58fb5",
+    "#fff0f3",
+    "#d2447c"
+   ],
+   "color": "#f58fb5"
+  },
+  {
+   "id": "tt_nubes",
+   "cat": "estela",
+   "nombre": "Rastro de nubes",
+   "precio": 3400,
+   "usd": 0.99,
+   "causa": "La Capitana dice que se compran por metro.",
+   "tipo": "polvo",
+   "paleta": [
+    "#ffffff",
+    "#dfe9f5",
+    "#8fd3ff"
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "id": "tt_chispa",
+   "cat": "estela",
+   "nombre": "Chispa de trueno",
+   "precio": 5400,
+   "usd": 0.99,
+   "causa": "Media cuadra adelante solo se ve esto.",
+   "tipo": "polvo",
+   "paleta": [
+    "#f7d747",
+    "#ffffff",
+    "#d3122a"
+   ],
+   "color": "#f7d747"
+  },
+  {
+   "id": "tt_oro",
+   "cat": "estela",
+   "nombre": "Polvo de portada",
+   "precio": 6500,
+   "usd": 0.99,
+   "causa": "El dorado que sobra al imprimir una primera edición.",
+   "tipo": "polvo",
+   "paleta": [
+    "#f7c548",
+    "#fff7dd",
+    "#c49a2c"
+   ],
+   "color": "#f7c548"
+  },
+  {
+   "id": "tm_tilde",
+   "cat": "mascota",
+   "nombre": "Tilde, el gato de EMSAY",
+   "precio": 1800,
+   "usd": 0.99,
+   "causa": "Maúlla cuando una idea le parece buena. Esta semana, dos veces.",
+   "modelo": "m2",
+   "modo": "tierra",
+   "color": "#8a8f98",
+   "acento": "#f4c430"
+  },
+  {
+   "id": "tm_pato",
+   "cat": "mascota",
+   "nombre": "El pato del Puente",
+   "precio": 2400,
+   "usd": 0.99,
+   "causa": "Aprendió a cruzar. Ahora te enseña a ti.",
+   "modelo": "pato",
+   "modo": "tierra",
+   "color": "#f7f7f2",
+   "acento": "#f2a71b"
+  },
+  {
+   "id": "tm_barranquero",
+   "cat": "mascota",
+   "nombre": "Barranquero",
+   "precio": 3200,
+   "usd": 0.99,
+   "causa": "Vive en las quebradas del valle y mueve la cola como un reloj.",
+   "modelo": "ave",
+   "modo": "vuela",
+   "color": "#1f8f86",
+   "acento": "#2563a8"
+  },
+  {
+   "id": "tm_zorro",
+   "cat": "mascota",
+   "nombre": "Zorro de la loma",
+   "precio": 3600,
+   "usd": 0.99,
+   "causa": "Bajó de Santa Elena siguiendo el olor a papel.",
+   "modelo": "zorro",
+   "modo": "tierra",
+   "color": "#d9662a",
+   "acento": "#fdf6e3"
+  },
+  {
+   "id": "tm_gota",
+   "cat": "mascota",
+   "nombre": "Gota de Tinta",
+   "precio": 5800,
+   "usd": 1.99,
+   "causa": "La que el Relámpago dejaba en los buzones. Se quedó contigo.",
+   "modelo": "gota",
+   "modo": "flota",
+   "color": "#101014",
+   "acento": "#f7f7f2"
+  },
+  {
+   "id": "tm_rotativa",
+   "cat": "mascota",
+   "nombre": "Mini Rotativa",
+   "precio": 7200,
+   "usd": 1.99,
+   "causa": "Imprime un chiste cada kilómetro. Todos malos.",
+   "modelo": "robot",
+   "modo": "tierra",
+   "color": "#3c5a78",
+   "acento": "#f7c548"
+  },
+  {
+   "id": "to_clasica",
+   "cat": "golpe",
+   "nombre": "¡ZAS! de imprenta",
+   "precio": 800,
+   "usd": 0.49,
+   "causa": "Los golpes del cómic que EMSAY publicaba los domingos.",
+   "voces": [
+    "¡ZAS!",
+    "¡FUM!",
+    "¡PLAF!",
+    "¡YA!"
+   ],
+   "color": "#f4c430"
+  },
+  {
+   "id": "to_neon",
+   "cat": "golpe",
+   "nombre": "¡BZZT! de neón",
+   "precio": 1500,
+   "usd": 0.49,
+   "causa": "Suena a aviso a punto de fundirse.",
+   "voces": [
+    "¡BZZT!",
+    "¡ZUUUM!",
+    "¡TLIN!",
+    "¡WOW!"
+   ],
+   "color": "#ff3fa4"
+  },
+  {
+   "id": "to_paisa",
+   "cat": "golpe",
+   "nombre": "¡QUÉ NOTA! del valle",
+   "precio": 1900,
+   "usd": 0.49,
+   "causa": "Lo gritan desde los balcones cuando pasas.",
+   "voces": [
+    "¡QUÉ NOTA!",
+    "¡HÁGALE!",
+    "¡ESO ES!",
+    "¡UPA!"
+   ],
+   "color": "#f4c430"
+  },
+  {
+   "id": "to_trueno",
+   "cat": "golpe",
+   "nombre": "¡KRAK! de tormenta",
+   "precio": 3200,
+   "usd": 0.99,
+   "causa": "Tinta negra, borde roto y ni una palabra de más.",
+   "voces": [
+    "¡KRAK!",
+    "¡BRUM!",
+    "¡RAAS!",
+    "¡TROOM!"
+   ],
+   "color": "#d3122a"
+  },
+  {
+   "id": "to_oro",
+   "cat": "golpe",
+   "nombre": "¡EXTRA! de portada",
+   "precio": 4800,
+   "usd": 0.99,
+   "causa": "Las palabras volvieron, y volvieron gritando.",
+   "voces": [
+    "¡EXTRA!",
+    "¡PRIMICIA!",
+    "¡ÚLTIMA HORA!",
+    "¡PORTADA!"
+   ],
+   "color": "#f7c548"
+  }
+ ]
+}

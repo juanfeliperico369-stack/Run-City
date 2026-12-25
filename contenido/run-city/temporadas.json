@@ -1,0 +1,999 @@
+{
+ "version": 1,
+ "descripcion": "Los 100 niveles y las 10 temporadas de Run City (pedido del autor del 25-dic-2026). Se arma con herramientas/hacer-temporadas.py.",
+ "xp": {
+  "base": 100,
+  "paso": 20
+ },
+ "temporadas": [
+  {
+   "n": 1,
+   "id": "rotativa",
+   "nombre": "La rotativa en blanco",
+   "lugar": "Orbe · Plaza de la Rotativa",
+   "guia": "kiko",
+   "quien": "Kiko Parkour",
+   "titulo": "Aprendiz de Kiko",
+   "edicion": "ed_rotativa",
+   "entrada": "Eres la última persona que contrató EMSAY y no tienes nada: ni bici, ni casco, ni nombre en el tablero. La revista amaneció en blanco y alguien tiene que salir a buscar las palabras. Kiko Parkour te presta su acera.",
+   "reto": "«Si hay muro, hay camino. Aguanta 600 metros sin caerte y te digo colega».",
+   "cierre": "Kiko borra «practicante» del tablero de EMSAY y escribe tu nombre con tiza. Es la primera vez que alguien lo hace.",
+   "marca": {
+    "medida": "distancia",
+    "meta": 600,
+    "texto": "Recorre 600 m en una sola carrera sin fin"
+   },
+   "pedidos": [
+    {
+     "medida": "metros",
+     "meta": 4000,
+     "texto": "Recorre 4 km por la ciudad"
+    },
+    {
+     "medida": "entregas",
+     "meta": 12,
+     "texto": "Haz 12 entregas"
+    },
+    {
+     "medida": "saltos",
+     "meta": 40,
+     "texto": "Salta 40 veces"
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "id": "neon",
+   "nombre": "Neón sobre ruedas",
+   "lugar": "Orbe · Avenida Neón",
+   "guia": "pati",
+   "quien": "La Patinadora",
+   "titulo": "Voz de la Avenida Neón",
+   "edicion": "ed_neon",
+   "entrada": "De noche, los titulares perdidos se esconden en los avisos luminosos. La Patinadora lleva quince años leyéndolos de corrido y nunca ha soltado una página.",
+   "reto": "«Esto no es una carrera, es una conversación. A ver si me sigues el hilo: 5.000 puntos sin tartamudear».",
+   "cierre": "La Avenida Neón apaga sus avisos un segundo y los vuelve a prender con el titular de mañana. Lo encontraste tú.",
+   "marca": {
+    "medida": "puntos",
+    "meta": 5000,
+    "texto": "Suma 5.000 puntos en una sola carrera"
+   },
+   "pedidos": [
+    {
+     "medida": "rozadas",
+     "meta": 30,
+     "texto": "Pasa rozando a 30 personas sin tocarlas"
+    },
+    {
+     "medida": "esquinas",
+     "meta": 10,
+     "texto": "Dobla en 10 esquinas"
+    },
+    {
+     "medida": "metros",
+     "meta": 8000,
+     "texto": "Recorre 8 km por la ciudad"
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "id": "cartas",
+   "nombre": "Cartas con dirección borrada",
+   "lugar": "Orbe · Centro",
+   "guia": "correo",
+   "quien": "Doña Correo",
+   "titulo": "Mano derecha de Doña Correo",
+   "edicion": "ed_estampilla",
+   "entrada": "Los sobres quedaron sin dirección. Doña Correo los reparte de memoria: sabe quién vive detrás de cada buzón y cómo se llama su perro.",
+   "reto": "«Una carta a tiempo vale por dos, mijo. Tráeme doce entregadas en una sola salida y le cuento a la Editora».",
+   "cierre": "Doña Correo te entrega su bolso de cuero, el que cargó treinta años. Pesa. Adentro hay una carta para ti que dice «todavía no».",
+   "marca": {
+    "medida": "entregas",
+    "meta": 12,
+    "texto": "Haz 12 entregas en una sola carrera"
+   },
+   "pedidos": [
+    {
+     "medida": "perfectas",
+     "meta": 20,
+     "texto": "Haz 20 entregas perfectas"
+    },
+    {
+     "medida": "perdidas",
+     "meta": 5,
+     "texto": "Rescata 5 páginas perdidas"
+    },
+    {
+     "medida": "encargos",
+     "meta": 2,
+     "texto": "Cumple 2 encargos al paso"
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "id": "sabana",
+   "nombre": "Pulmón de sabana",
+   "lugar": "Orbe · Sabana Dorada",
+   "guia": "tito",
+   "quien": "Entrenador Tito",
+   "titulo": "Pulmón de la Sabana",
+   "edicion": "ed_sabana",
+   "entrada": "La edición del interior sale antes de que amanezca y no hay carro que llegue. Tito corre a tu lado con un silbato y un termo de aguapanela.",
+   "reto": "«Respira, pedalea, repite. Dos mil quinientos metros de una, sin sentarte».",
+   "cierre": "Tito apaga el cronómetro antes de que termines. «Ya no hace falta medirte», dice, y te regala el silbato.",
+   "marca": {
+    "medida": "distancia",
+    "meta": 2500,
+    "texto": "Recorre 2.500 m en una sola carrera"
+   },
+   "pedidos": [
+    {
+     "medida": "impulsos",
+     "meta": 300,
+     "texto": "Usa el impulso 300 veces"
+    },
+    {
+     "medida": "metros",
+     "meta": 15000,
+     "texto": "Recorre 15 km por la ciudad"
+    },
+    {
+     "medida": "rachas",
+     "meta": 3,
+     "texto": "Asegura 3 rachas"
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "id": "freno",
+   "nombre": "El arte de frenar",
+   "lugar": "Orbe · Puente del Río Mundo",
+   "guia": "freno",
+   "quien": "Maestra Freno",
+   "titulo": "Pulso de Maestra Freno",
+   "edicion": "ed_plano",
+   "entrada": "Un titular mal frenado casi atropella a un pato. La ciudad pide calma, y Maestra Freno te enseña lo que nadie quiere aprender: a parar.",
+   "reto": "«Dos semáforos respetados en una sola carrera. Con prisa los pasa cualquiera; en rojo se ve quién reparte bien».",
+   "cierre": "El Puente del Río Mundo cambia su letrero: «Aquí frena el mejor repartidor de Orbe». El pato asiente.",
+   "marca": {
+    "medida": "civico",
+    "meta": 2,
+    "texto": "Respeta 2 semáforos en una sola carrera"
+   },
+   "pedidos": [
+    {
+     "medida": "civicos",
+     "meta": 6,
+     "texto": "Respeta 6 semáforos en rojo"
+    },
+    {
+     "medida": "entregas",
+     "meta": 60,
+     "texto": "Haz 60 entregas"
+    },
+    {
+     "medida": "pistas",
+     "meta": 3,
+     "texto": "Encuentra 3 pistas del Señor Lugares"
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "id": "barandas",
+   "nombre": "Barandas en flor",
+   "lugar": "Orbe · Barrio Sakura",
+   "guia": "ollie",
+   "quien": "Ollie",
+   "titulo": "Línea limpia de Ollie",
+   "edicion": "ed_petalo",
+   "entrada": "En el Barrio Sakura las páginas quedaron pegadas en las barandas, como pétalos. Ollie dice que solo se despegan deslizando.",
+   "reto": "«Cada baranda es una página en blanco. Escríbeme 12.000 puntos en una sola línea».",
+   "cierre": "Ollie firma tu tabla con el marcador que nunca presta. La firma dice: «Ahora yo te sigo a ti».",
+   "marca": {
+    "medida": "puntos",
+    "meta": 12000,
+    "texto": "Suma 12.000 puntos en una sola carrera"
+   },
+   "pedidos": [
+    {
+     "medida": "baranda",
+     "meta": 400,
+     "texto": "Desliza 400 m por barandas"
+    },
+    {
+     "medida": "trucos",
+     "meta": 25,
+     "texto": "Haz 25 trucos"
+    },
+    {
+     "medida": "perdidas",
+     "meta": 10,
+     "texto": "Rescata 10 páginas perdidas"
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "id": "valle",
+   "nombre": "EMSAY cruza el mar",
+   "lugar": "Valle de Aburrá · Centro",
+   "guia": "lugares",
+   "quien": "Señor Lugares",
+   "titulo": "Corresponsal del Valle",
+   "edicion": "ed_ladrillo",
+   "entrada": "EMSAY abre sede en tierra firme y te manda a ti. El Señor Lugares, el que firmaba las notas, por fin da la cara: el valle tiene diez municipios y ninguno sabe todavía quién eres.",
+   "reto": "«Una ciudad nueva no se conquista, se saluda. Haz 20 entregas en una sola carrera y te presento».",
+   "cierre": "En la sede nueva hay una pared vacía para los retratos de los grandes. El Señor Lugares clava una puntilla. «Esa es la tuya», dice. «Falta el retrato».",
+   "marca": {
+    "medida": "entregas",
+    "meta": 20,
+    "texto": "Haz 20 entregas en una sola carrera"
+   },
+   "pedidos": [
+    {
+     "medida": "album",
+     "meta": 6,
+     "texto": "Pega 6 estampas del álbum del valle"
+    },
+    {
+     "medida": "metros",
+     "meta": 35000,
+     "texto": "Recorre 35 km por la ciudad"
+    },
+    {
+     "medida": "misiones",
+     "meta": 6,
+     "texto": "Cumple 6 misiones de la historia"
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "id": "cielo",
+   "nombre": "El cielo también se reparte",
+   "lugar": "Guatapé y Puerto Nórdico",
+   "guia": "cometa",
+   "quien": "Capitana Cometa",
+   "titulo": "Ala de Capitana Cometa",
+   "edicion": "ed_zocalo",
+   "entrada": "Hay lectores donde no llega la calle: en islas, en azoteas, en la punta de una piedra. Capitana Cometa abre la ruta aérea y busca copiloto.",
+   "reto": "«¿Atajo? Mejor por arriba. Pero primero muéstrame 5.000 metros con los pies en la tierra».",
+   "cierre": "La Capitana te lanza sus llaves desde el aire. Caen justo en tu mano. «Eso no se enseña», grita, y se pierde en una nube.",
+   "marca": {
+    "medida": "distancia",
+    "meta": 5000,
+    "texto": "Recorre 5.000 m en una sola carrera"
+   },
+   "pedidos": [
+    {
+     "medida": "duelos",
+     "meta": 6,
+     "texto": "Gana 6 duelos a rivales en la vía"
+    },
+    {
+     "medida": "poderes",
+     "meta": 25,
+     "texto": "Recoge 25 poderes"
+    },
+    {
+     "medida": "perdidas",
+     "meta": 20,
+     "texto": "Rescata 20 páginas perdidas"
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "id": "relampago",
+   "nombre": "El Relámpago de la Tinta",
+   "lugar": "Orbe y el valle, de noche",
+   "guia": "relampago",
+   "quien": "El Relámpago de la Tinta",
+   "titulo": "Trueno",
+   "edicion": "ed_trueno",
+   "entrada": "Alguien entrega antes que tú. Siempre. Deja una gota de tinta en cada buzón y se ríe media cuadra adelante. Fue el mejor repartidor de EMSAY y dejó la revista el día que dejaron de anotar su nombre.",
+   "reto": "«Bonita bici. Veinticuatro mil puntos es lo que yo hago calentando. ¿Vienes o te lo cuento?».",
+   "cierre": "El Relámpago frena por primera vez y se quita el casco. No pide revancha: pide trabajo. Lo contratas tú, y es la primera firma de EMSAY que lleva tu nombre.",
+   "marca": {
+    "medida": "puntos",
+    "meta": 24000,
+    "texto": "Suma 24.000 puntos en una sola carrera"
+   },
+   "pedidos": [
+    {
+     "medida": "rachas",
+     "meta": 10,
+     "texto": "Asegura 10 rachas"
+    },
+    {
+     "medida": "perfectas",
+     "meta": 120,
+     "texto": "Haz 120 entregas perfectas"
+    },
+    {
+     "medida": "duelos",
+     "meta": 14,
+     "texto": "Gana 14 duelos a rivales en la vía"
+    }
+   ]
+  },
+  {
+   "n": 10,
+   "id": "primera",
+   "nombre": "La primera edición",
+   "lugar": "Orbe · Kilómetro Cero",
+   "guia": "gus",
+   "quien": "Don Gustavo",
+   "titulo": "La Primera Edición",
+   "edicion": "ed_domingo",
+   "entrada": "Don Gustavo fundó EMSAY en una bicicleta antigua. Te espera en el Kilómetro Cero con la nota que empezó todo: «Las palabras se fueron a rodar». La letra es suya. Las soltó él, para encontrar a quien las trajera de vuelta.",
+   "reto": "«La revista nunca fue mía. Es de quien la reparte. Da la vuelta completa, 6.000 metros, y firma tú la portada».",
+   "cierre": "La rotativa vuelve a cantar. En la portada no hay foto: hay un espejo de tinta, y abajo tu nombre. En la acera, una persona recién llegada, sin bici ni casco, te pregunta por dónde se empieza. Le prestas tu acera.",
+   "marca": {
+    "medida": "distancia",
+    "meta": 6000,
+    "texto": "Recorre 6.000 m en una sola carrera"
+   },
+   "pedidos": [
+    {
+     "medida": "perdidas",
+     "meta": 40,
+     "texto": "Rescata 40 páginas perdidas"
+    },
+    {
+     "medida": "metros",
+     "meta": 90000,
+     "texto": "Recorre 90 km por la ciudad"
+    },
+    {
+     "medida": "entregas",
+     "meta": 400,
+     "texto": "Haz 400 entregas"
+    }
+   ]
+  }
+ ],
+ "ediciones": [
+  {
+   "id": "ed_rotativa",
+   "nombre": "Edición Rotativa",
+   "tinta": "#12201b",
+   "luz": "#f4c430",
+   "golpe": "#a8442b",
+   "papel": "#f6ecd8",
+   "usd": 0.99,
+   "precio": 2500,
+   "trama": 0.34,
+   "talla": 4.2,
+   "raya": 0.0,
+   "corte": 0
+  },
+  {
+   "id": "ed_neon",
+   "nombre": "Edición Neón",
+   "tinta": "#1a0f33",
+   "luz": "#ff3fa4",
+   "golpe": "#16b8c4",
+   "papel": "#f3e9ff",
+   "usd": 0.99,
+   "precio": 2900,
+   "trama": 0.3,
+   "talla": 3.6,
+   "raya": 0.12,
+   "corte": 0
+  },
+  {
+   "id": "ed_estampilla",
+   "nombre": "Edición Estampilla",
+   "tinta": "#2a1a12",
+   "luz": "#c9762b",
+   "golpe": "#0e6378",
+   "papel": "#f5e6c8",
+   "usd": 0.99,
+   "precio": 3300,
+   "trama": 0.0,
+   "talla": 4,
+   "raya": 0.42,
+   "corte": 0
+  },
+  {
+   "id": "ed_sabana",
+   "nombre": "Edición Sabana",
+   "tinta": "#3a1d08",
+   "luz": "#f2a71b",
+   "golpe": "#d1481f",
+   "papel": "#fff1cf",
+   "usd": 0.99,
+   "precio": 3700,
+   "trama": 0.46,
+   "talla": 5.4,
+   "raya": 0,
+   "corte": 0
+  },
+  {
+   "id": "ed_plano",
+   "nombre": "Edición Plano",
+   "tinta": "#0b2447",
+   "luz": "#8fd3ff",
+   "golpe": "#2563a8",
+   "papel": "#e8f3fb",
+   "usd": 0.99,
+   "precio": 4100,
+   "trama": 0.0,
+   "talla": 4,
+   "raya": 0.34,
+   "corte": 3
+  },
+  {
+   "id": "ed_petalo",
+   "nombre": "Edición Pétalo",
+   "tinta": "#3b1530",
+   "luz": "#f58fb5",
+   "golpe": "#5f8f4e",
+   "papel": "#fff0f3",
+   "usd": 0.99,
+   "precio": 4500,
+   "trama": 0.38,
+   "talla": 4.8,
+   "raya": 0,
+   "corte": 0
+  },
+  {
+   "id": "ed_ladrillo",
+   "nombre": "Edición Ladrillo",
+   "tinta": "#24110b",
+   "luz": "#f4c430",
+   "golpe": "#b5452a",
+   "papel": "#fbe9d7",
+   "usd": 0.99,
+   "precio": 4900,
+   "trama": 0.22,
+   "talla": 4,
+   "raya": 0.24,
+   "corte": 0
+  },
+  {
+   "id": "ed_zocalo",
+   "nombre": "Edición Zócalo",
+   "tinta": "#10243a",
+   "luz": "#ffd23a",
+   "golpe": "#d23b3b",
+   "papel": "#fdf6e3",
+   "usd": 0.99,
+   "precio": 5300,
+   "trama": 0.0,
+   "talla": 4,
+   "raya": 0.0,
+   "corte": 4
+  },
+  {
+   "id": "ed_trueno",
+   "nombre": "Edición Trueno",
+   "tinta": "#050507",
+   "luz": "#f7f7f2",
+   "golpe": "#d3122a",
+   "papel": "#f2f0ea",
+   "usd": 0.99,
+   "precio": 5700,
+   "trama": 0.55,
+   "talla": 5,
+   "raya": 0.3,
+   "corte": 3
+  },
+  {
+   "id": "ed_domingo",
+   "nombre": "Edición del Domingo",
+   "tinta": "#2a1c05",
+   "luz": "#f7c548",
+   "golpe": "#17382f",
+   "papel": "#fff7dd",
+   "usd": 0.99,
+   "precio": 6100,
+   "trama": 0.4,
+   "talla": 4.4,
+   "raya": 0.14,
+   "corte": 0
+  }
+ ],
+ "premios": [
+  {
+   "nivel": 2,
+   "tipo": "vehiculo",
+   "id": "scooter"
+  },
+  {
+   "nivel": 3,
+   "tipo": "vestuario",
+   "id": "tc_papel"
+  },
+  {
+   "nivel": 4,
+   "tipo": "vehiculo",
+   "id": "bike"
+  },
+  {
+   "nivel": 5,
+   "tipo": "vestuario",
+   "id": "tr_overol"
+  },
+  {
+   "nivel": 6,
+   "tipo": "vestuario",
+   "id": "te_rollo"
+  },
+  {
+   "nivel": 7,
+   "tipo": "vehiculo",
+   "id": "skate"
+  },
+  {
+   "nivel": 8,
+   "tipo": "vestuario",
+   "id": "tp_tinta"
+  },
+  {
+   "nivel": 9,
+   "tipo": "vestuario",
+   "id": "tt_letras"
+  },
+  {
+   "nivel": 10,
+   "tipo": "titulo",
+   "id": "rotativa"
+  },
+  {
+   "nivel": 11,
+   "tipo": "edicion",
+   "id": "ed_neon"
+  },
+  {
+   "nivel": 12,
+   "tipo": "vehiculo",
+   "id": "quad"
+  },
+  {
+   "nivel": 13,
+   "tipo": "vestuario",
+   "id": "to_clasica"
+  },
+  {
+   "nivel": 14,
+   "tipo": "vestuario",
+   "id": "tc_visera"
+  },
+  {
+   "nivel": 15,
+   "tipo": "vehiculo",
+   "id": "inline"
+  },
+  {
+   "nivel": 16,
+   "tipo": "vestuario",
+   "id": "tr_neon"
+  },
+  {
+   "nivel": 17,
+   "tipo": "vestuario",
+   "id": "tc_audifonos"
+  },
+  {
+   "nivel": 18,
+   "tipo": "vehiculo",
+   "id": "long"
+  },
+  {
+   "nivel": 19,
+   "tipo": "vestuario",
+   "id": "te_capa"
+  },
+  {
+   "nivel": 20,
+   "tipo": "titulo",
+   "id": "neon"
+  },
+  {
+   "nivel": 21,
+   "tipo": "edicion",
+   "id": "ed_estampilla"
+  },
+  {
+   "nivel": 22,
+   "tipo": "vestuario",
+   "id": "tp_fucsia"
+  },
+  {
+   "nivel": 23,
+   "tipo": "vestuario",
+   "id": "tt_avisos"
+  },
+  {
+   "nivel": 24,
+   "tipo": "vehiculo",
+   "id": "uni"
+  },
+  {
+   "nivel": 25,
+   "tipo": "vestuario",
+   "id": "tm_tilde"
+  },
+  {
+   "nivel": 26,
+   "tipo": "vestuario",
+   "id": "tc_boina"
+  },
+  {
+   "nivel": 27,
+   "tipo": "vestuario",
+   "id": "tr_estampilla"
+  },
+  {
+   "nivel": 28,
+   "tipo": "vehiculo",
+   "id": "trike"
+  },
+  {
+   "nivel": 29,
+   "tipo": "vestuario",
+   "id": "tp_sello"
+  },
+  {
+   "nivel": 30,
+   "tipo": "titulo",
+   "id": "cartas"
+  },
+  {
+   "nivel": 31,
+   "tipo": "edicion",
+   "id": "ed_sabana"
+  },
+  {
+   "nivel": 32,
+   "tipo": "vestuario",
+   "id": "tt_sellos"
+  },
+  {
+   "nivel": 33,
+   "tipo": "vestuario",
+   "id": "to_neon"
+  },
+  {
+   "nivel": 34,
+   "tipo": "vehiculo",
+   "id": "ebike"
+  },
+  {
+   "nivel": 35,
+   "tipo": "vestuario",
+   "id": "tr_tipografo"
+  },
+  {
+   "nivel": 36,
+   "tipo": "vestuario",
+   "id": "te_bolso"
+  },
+  {
+   "nivel": 37,
+   "tipo": "vestuario",
+   "id": "tr_atleta"
+  },
+  {
+   "nivel": 38,
+   "tipo": "vehiculo",
+   "id": "escooter"
+  },
+  {
+   "nivel": 39,
+   "tipo": "vestuario",
+   "id": "tc_minero"
+  },
+  {
+   "nivel": 40,
+   "tipo": "titulo",
+   "id": "sabana"
+  },
+  {
+   "nivel": 41,
+   "tipo": "edicion",
+   "id": "ed_plano"
+  },
+  {
+   "nivel": 42,
+   "tipo": "vestuario",
+   "id": "tp_mostaza"
+  },
+  {
+   "nivel": 43,
+   "tipo": "vestuario",
+   "id": "te_termo"
+  },
+  {
+   "nivel": 44,
+   "tipo": "vestuario",
+   "id": "tr_vial"
+  },
+  {
+   "nivel": 45,
+   "tipo": "vehiculo",
+   "id": "euc"
+  },
+  {
+   "nivel": 46,
+   "tipo": "vestuario",
+   "id": "tp_plano"
+  },
+  {
+   "nivel": 47,
+   "tipo": "vestuario",
+   "id": "te_senal"
+  },
+  {
+   "nivel": 48,
+   "tipo": "vestuario",
+   "id": "tm_pato"
+  },
+  {
+   "nivel": 49,
+   "tipo": "vestuario",
+   "id": "tc_sombrero"
+  },
+  {
+   "nivel": 50,
+   "tipo": "titulo",
+   "id": "freno"
+  },
+  {
+   "nivel": 51,
+   "tipo": "edicion",
+   "id": "ed_petalo"
+  },
+  {
+   "nivel": 52,
+   "tipo": "vehiculo",
+   "id": "moped"
+  },
+  {
+   "nivel": 53,
+   "tipo": "vestuario",
+   "id": "tr_marinero"
+  },
+  {
+   "nivel": 54,
+   "tipo": "vestuario",
+   "id": "tc_antena"
+  },
+  {
+   "nivel": 55,
+   "tipo": "vestuario",
+   "id": "tr_kimono"
+  },
+  {
+   "nivel": 56,
+   "tipo": "vestuario",
+   "id": "tp_cerezo"
+  },
+  {
+   "nivel": 57,
+   "tipo": "vestuario",
+   "id": "tt_petalos"
+  },
+  {
+   "nivel": 58,
+   "tipo": "vehiculo",
+   "id": "moto"
+  },
+  {
+   "nivel": 59,
+   "tipo": "vestuario",
+   "id": "tc_orejas"
+  },
+  {
+   "nivel": 60,
+   "tipo": "titulo",
+   "id": "barandas"
+  },
+  {
+   "nivel": 61,
+   "tipo": "edicion",
+   "id": "ed_ladrillo"
+  },
+  {
+   "nivel": 62,
+   "tipo": "vestuario",
+   "id": "te_tabla"
+  },
+  {
+   "nivel": 63,
+   "tipo": "vestuario",
+   "id": "tr_silletero"
+  },
+  {
+   "nivel": 64,
+   "tipo": "vestuario",
+   "id": "tr_ruana"
+  },
+  {
+   "nivel": 65,
+   "tipo": "vestuario",
+   "id": "tp_guayacan"
+  },
+  {
+   "nivel": 66,
+   "tipo": "vehiculo",
+   "id": "auto"
+  },
+  {
+   "nivel": 67,
+   "tipo": "vestuario",
+   "id": "to_paisa"
+  },
+  {
+   "nivel": 68,
+   "tipo": "vestuario",
+   "id": "te_silleta"
+  },
+  {
+   "nivel": 69,
+   "tipo": "vestuario",
+   "id": "tm_barranquero"
+  },
+  {
+   "nivel": 70,
+   "tipo": "titulo",
+   "id": "valle"
+  },
+  {
+   "nivel": 71,
+   "tipo": "edicion",
+   "id": "ed_zocalo"
+  },
+  {
+   "nivel": 72,
+   "tipo": "vestuario",
+   "id": "tm_zorro"
+  },
+  {
+   "nivel": 73,
+   "tipo": "vestuario",
+   "id": "tc_aviador"
+  },
+  {
+   "nivel": 74,
+   "tipo": "vehiculo",
+   "id": "camion"
+  },
+  {
+   "nivel": 75,
+   "tipo": "vestuario",
+   "id": "tr_piloto"
+  },
+  {
+   "nivel": 76,
+   "tipo": "vestuario",
+   "id": "tt_nubes"
+  },
+  {
+   "nivel": 77,
+   "tipo": "vestuario",
+   "id": "te_alas"
+  },
+  {
+   "nivel": 78,
+   "tipo": "vehiculo",
+   "id": "jetpack"
+  },
+  {
+   "nivel": 79,
+   "tipo": "vestuario",
+   "id": "tc_alado"
+  },
+  {
+   "nivel": 80,
+   "tipo": "titulo",
+   "id": "cielo"
+  },
+  {
+   "nivel": 81,
+   "tipo": "edicion",
+   "id": "ed_trueno"
+  },
+  {
+   "nivel": 82,
+   "tipo": "vestuario",
+   "id": "tr_noir"
+  },
+  {
+   "nivel": 83,
+   "tipo": "vestuario",
+   "id": "te_reloj"
+  },
+  {
+   "nivel": 84,
+   "tipo": "vestuario",
+   "id": "tp_trueno"
+  },
+  {
+   "nivel": 85,
+   "tipo": "vestuario",
+   "id": "to_trueno"
+  },
+  {
+   "nivel": 86,
+   "tipo": "vestuario",
+   "id": "tt_chispa"
+  },
+  {
+   "nivel": 87,
+   "tipo": "vestuario",
+   "id": "te_rayo"
+  },
+  {
+   "nivel": 88,
+   "tipo": "vestuario",
+   "id": "tm_gota"
+  },
+  {
+   "nivel": 89,
+   "tipo": "vestuario",
+   "id": "tc_trueno"
+  },
+  {
+   "nivel": 90,
+   "tipo": "titulo",
+   "id": "relampago"
+  },
+  {
+   "nivel": 91,
+   "tipo": "edicion",
+   "id": "ed_domingo"
+  },
+  {
+   "nivel": 92,
+   "tipo": "vestuario",
+   "id": "tr_rayo"
+  },
+  {
+   "nivel": 93,
+   "tipo": "vestuario",
+   "id": "tp_domingo"
+  },
+  {
+   "nivel": 94,
+   "tipo": "vestuario",
+   "id": "tr_editor"
+  },
+  {
+   "nivel": 95,
+   "tipo": "vestuario",
+   "id": "tm_rotativa"
+  },
+  {
+   "nivel": 96,
+   "tipo": "vestuario",
+   "id": "to_oro"
+  },
+  {
+   "nivel": 97,
+   "tipo": "vestuario",
+   "id": "tt_oro"
+  },
+  {
+   "nivel": 98,
+   "tipo": "vestuario",
+   "id": "te_pluma"
+  },
+  {
+   "nivel": 99,
+   "tipo": "vestuario",
+   "id": "tc_corona"
+  },
+  {
+   "nivel": 100,
+   "tipo": "titulo",
+   "id": "primera"
+  }
+ ]
+}
