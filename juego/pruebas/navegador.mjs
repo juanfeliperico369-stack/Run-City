@@ -179,14 +179,22 @@ try {
   await esperar(() => window.RUN_CITY.estado().velocidad < 0.3, undefined, 20000);
 
   /* llegar manejando a la ciclovía más cercana (un bot que solo oprime teclas) y seguir la ciclorruta */
+  /* (25‑dic) el botón ofrece una cosa a la vez: a menos de 9 m de un mentor dice «Hablar con…» y no «Seguir la ciclorruta». Si la bici
+     queda ahí (pasaba a ratos junto a (1311, 1106), a 6 m de Don Gustavo), se hace lo que haría una persona que lee el botón: seguir
+     rodando por la ciclorruta hasta que la ofrezca */
+  const ofreceCarrera = () => p.evaluate(() => { const b = document.querySelector('#b-accion'); return !!b && !b.hidden && b.getClientRects().length > 0 && b.textContent.includes('Seguir la ciclorruta'); });
   const llegar = async (limite = 90000) => {
-    const t0 = Date.now(), abajo = new Set();
+    const t0 = Date.now(), abajo = new Set(); let lejos = null;
     const apretar = async teclas => { for (const k of [...abajo]) if (!teclas.includes(k)) { await p.keyboard.up(k); abajo.delete(k); } for (const k of teclas) if (!abajo.has(k)) { await p.keyboard.down(k); abajo.add(k); } };
     while (Date.now() - t0 < limite) {
       if (await cerrarPagina()) { await apretar([]); continue; }
-      const e = await estado(); if (e.cicloviaCerca) break;
+      const e = await estado(); if (e.cicloviaCerca && await ofreceCarrera()) break;
       const c = await p.evaluate(() => window.RUN_CITY.cicloviaMasCercana(400)); if (!c) throw new Error('no hay ciclovía cerca');
-      const ang = Math.atan2(c.punto[0] - e.x, c.punto[1] - e.z) + e.camara.yaw, adelante = Math.cos(ang), lado = Math.sin(ang);
+      /* ya encima, pero el botón ofrece otra cosa: al punto más cercano de este tramo que quede a 15 m o más (o al más lejano) */
+      const dista = q => Math.hypot(q[0] - e.x, q[1] - e.z);
+      if (lejos && dista(lejos) < 3) lejos = null;
+      if (e.cicloviaCerca && !lejos) lejos = c.puntos.reduce((m, q) => { const a = dista(m), b = dista(q); return a >= 15 ? (b >= 15 && b < a ? q : m) : b > a ? q : m; });
+      const meta = lejos || c.punto, ang = Math.atan2(meta[0] - e.x, meta[1] - e.z) + e.camara.yaw, adelante = Math.cos(ang), lado = Math.sin(ang);
       const teclas = []; if (adelante > 0.38) teclas.push('KeyW'); if (adelante < -0.38) teclas.push('KeyS'); if (lado > 0.38) teclas.push('KeyD'); if (lado < -0.38) teclas.push('KeyA');
       await apretar(teclas.length ? teclas : ['KeyW']);
       await p.waitForTimeout(120);
@@ -201,8 +209,8 @@ try {
     await p.keyboard.down('KeyB');
     await esperar(() => window.RUN_CITY.estado().velocidad < 0.3, undefined, 15000);
     await p.keyboard.up('KeyB');
-    if ((await estado()).cicloviaCerca) break;
-    assert.ok(intento < 4, 'no logra quedarse quieto junto a la ciclovía');
+    if ((await estado()).cicloviaCerca && await ofreceCarrera()) break;
+    assert.ok(intento < 4, 'no logra quedarse quieto donde el botón ofrece seguir la ciclorruta');
   }
   await dentro('#b-accion');
   await p.locator('#b-accion').tap();
