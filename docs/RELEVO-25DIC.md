@@ -1,0 +1,47 @@
+# Relevo · 25‑dic‑2026 · Run City 0.66.0
+
+> El autor, el 25‑dic: «Publica todo lo que hiciste, dile a la otra IA que lo agregue y para que la otra IA continúe». Aquí está lo que recibe la sección que sigue. Las reglas son las de `CLAUDE.md`; los estados, los de `docs/PLAN-VIVO.md`.
+
+## El prompt (para pegar)
+> Sigues Run City (`juanfeliperico369-stack/Run-City`) desde la 0.66.0. Trae `main` a tu rama, lee `CLAUDE.md`, `docs/RELEVO-25DIC.md` y `docs/PLAN-VIVO.md`, y continúa por el punto 1 de «Lo que sigue». Trabaja en tu rama, con PR a `main`; nunca fuerces un push. Al terminar: versión, bitácora, plan vivo, un aviso en `coord/buzon/` y un informe corto al autor.
+
+## Lo que pidió el autor ese día
+| Pedido | Estado |
+|---|---|
+| Gratis, 100 niveles en temporadas, todo se gana jugando; tienda, donación y un anuncio por nivel | ✅ programado · ⏳ apagado hasta tener las cuentas del autor |
+| Versión desbloqueada de US$ 3, ediciones por tienda, web y descargas de escritorio | ✅ programado · 🔄 el escritorio, sin probar en CI |
+| Idiomas | 🔄 12; el inglés es el más completo |
+| Estética de novela gráfica, cosméticos con historia | ✅ |
+| «Mejora la música» | ✅ banda sonora propia, 13 temas |
+| «Modernizar los diseños de la ciudad, más fieles a la realidad» | ⏳ diseñado abajo, sin una línea escrita |
+| «Nos van ganando la carrera… hagamos esto en grande» | ⏳ ver el punto 2 |
+| Simulación del negocio | ✅ `docs/negocio/` |
+| Documento de la historia, plan de lanzamiento, plan de comunidad, documentos al día | ⏳ |
+
+## Lo que sigue, en orden
+### 1. La ciudad moderna y fiel
+**El hallazgo:** todos los edificios comparten una sola textura de 256 px (`juego/src/texturas.js`, `texturaFachada`: 4 × 4 ventanas iguales). Por eso El Poblado, el Centro y las laderas se ven iguales. Los techos, que son lo que más se ve con la cámara de arriba, son lisos. La tipología de cada edificio ya se conoce (`o.tipologia`); solo cambia el color.
+
+**El diseño propuesto, sin llamadas de dibujo de más:**
+- un `DataArrayTexture` (512 px por capa; 256 en equipos modestos) con una capa por fachada: ladrillo con balcones y losa clara, torre blanca de vidrio de piso a techo, cortina de vidrio, bandas del Centro de los 60 y 70, ladrillo hueco con columnas de concreto de la ladera, casa pintada, casona con postigos, concreto con parasoles y bloque de interés social; y tres de techo: teja, azotea y zinc;
+- la capa viaja en `aLiso.x` (hoy 0 = con ventanas, 1 = lisa): 0, −1, −2… `juego/pruebas/arquitectura.mjs` mira `=== 0` y pasaría a `<= 0`;
+- en el alfa, qué es vidrio y qué concreto, para que el color de la fachada no tiña los vidrios. El color y el alfa se dibujan en dos lienzos y se juntan en datos: con alfa 0, el lienzo pierde el color;
+- en el sombreador (`conCorte`, `juego/src/mundo.js`): el vidrio refleja el cielo y el sol según la vista, y de noche cada ventana se prende por el azar de su celda. Un corrimiento entero de `u` por edificio evita que se repitan. Así sobra el `emissiveMap` y el cambio de programa de `luzBarrio`;
+- la medida de siempre (12,8 × 12,4 m por baldosa) se conserva: los balcones de `arquitectura.js` caen frente a su ventana;
+- `oficinas_vidrio` hoy usa las ventanas genéricas: va con la cortina de vidrio. Los edificios de menos de 400 m² no llevan tanque: es lo que más vida le da a un techo de Medellín.
+
+**Al terminar:** capturas antes y después en El Poblado (14000, 20455), el Centro (14574, 26030) y Las Palmas (15439, 23640), de día y de noche; y el rendimiento medido. La sección de EnCicla también está trabajando en los edificios 3D: conviene hablarlo para no hacerlo dos veces.
+
+### 2. Adelantarse
+Hay otro juego de Medellín en Instagram, «Metrallo City» (cuenta saamur.ai), con unos 3.100 me gusta. Según sus textos (los videos no se pudieron ver): beta gratuita para mayores de 18, primero en Android, con bajada nocturna por Las Palmas, carreras por El Poblado, robo de carros y helicóptero. **No se copia nada.** Lo que Run City tiene y ese juego no anuncia: todo público, historia de 100 niveles, el valle con datos reales, Orbe y Guatapé. Propuesta, por confirmar con el autor: que los primeros 30 segundos sean una bajada en moto por Las Palmas al atardecer con el valle prendido al fondo, y un botón para grabar y compartir el clip.
+
+### 3. Lo que quedó sin probar o sin hacer
+- jugar la M‑15 entera en el navegador (hoy la cubre su lógica, `pruebas/mision-guatape.mjs`) y oír la música en un celular modesto;
+- «Abrir todo» en la web, la página de nivel, la pantalla horizontal y 360 × 640;
+- `herramientas/historia.mjs` está escrito y **no se ha corrido**: pide `docs/HISTORIA-RUN-CITY.md`, que no existe, con el relato a mano y la marca del anexo; le falta la M‑15;
+- `docs/PLAN-DE-LANZAMIENTO.md` (lo cita `negocio.json` y no existe) y el plan de comunidad;
+- documentos que contradicen el modelo nuevo: `docs/MERCADO-FUTURO-Y-LANZAMIENTO.md` § 3.1 y § 7, `docs/F7-PULIR-Y-PUBLICAR.md` § 2.2, `docs/BIBLIA-RUN-CITY.md` («No hay compras con dinero real ni publicidad») y `SECURITY.md`;
+- antes de prender anuncios o donaciones, mudar la web de GitHub Pages (no admite sitios comerciales) a otro servidor, por ejemplo Cloudflare Pages.
+
+### 4. Lo que solo puede hacer el autor
+Las cuentas y cuotas de las tiendas, la cuenta de anuncios y sus identificadores, el medio de donación, las llaves de firma, la cuenta de Apple y un correo de contacto para `privacidad.html`.

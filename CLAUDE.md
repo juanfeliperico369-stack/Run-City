@@ -2,6 +2,8 @@
 
 > **Protocolo del autor (vale para toda IA y manda sobre lo viejo): `PROTOCOLO-AUTOR.md`.** Las skills del ecosistema están en `.claude/skills/` y `.agents/skills/`; cómo instalarlas en cada IA: `docs/SKILLS-ECOSISTEMA.md`.
 
+> **Lo último (25‑dic‑2026): `docs/RELEVO-25DIC.md`**, con lo hecho en la 0.66.0 y lo que sigue.
+
 > **Lo vigente (20‑dic‑2026), en este orden:**
 > 1. **`docs/RELEVO-SECCION-RUN-CITY.md`**: el prompt de la sección de Run City (desde el 15‑dic tiene su propia sección, con el mando definitivo del juego), los repositorios, las reglas y los límites con las otras secciones.
 > 2. **`docs/PLAN-VIVO.md`**: lo que falta, por fases (0 estabilizar, 1 el mundo del valle, 2 el juego, 3 el rendimiento, 4 pulir y publicar), y cada pedido del autor resumido con su estado (✅ 🔄 ⏳ ❌ ⏹).

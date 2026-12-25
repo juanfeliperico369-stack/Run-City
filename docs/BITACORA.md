@@ -2,6 +2,17 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 25-dic-2026 · 0.66.0 «La primera edición» (temporadas, juego gratis, 12 idiomas, música y Guatapé)
+- **El modelo nuevo** (pedido del autor del 25‑dic): gratis, 100 niveles en 10 temporadas y todo se gana jugando. La tienda vende cosas sueltas o la versión desbloqueada (US$ 3). Los anuncios (uno por nivel), las donaciones y los pagos están programados y **apagados**: faltan las cuentas del autor (`contenido/run-city/negocio.json`).
+- **Las ediciones** (`RUN_CITY_NEGOCIO`: web, movil, descarga, completa), la Página Oficial (`sitio/`, sale en `/oficial/`) y el escritorio para Windows, Mac y Linux (`herramientas/escritorio/`, `.github/workflows/escritorio.yml`).
+- **12 idiomas.** El inglés lleva la historia completa; siguen en español las 112 páginas, las frases de los vecinos y los datos de los lugares.
+- **La banda sonora:** `herramientas/hacer-musica.py` (la partitura) → `contenido/run-city/musica.json` → `juego/src/musica.js` (la banda) y `musica-taller.js` (los instrumentos, en un hilo aparte). 13 temas propios. Para oírlos: `node herramientas/oir-musica.mjs <carpeta>`.
+- **La misión M‑15** del embalse de Guatapé (`juego/src/guatape-mision.js`) y las postales de Guatapé, arregladas en el panel Historia.
+- **La simulación del negocio:** `docs/negocio/`.
+- Probado: `musica`, `mision-guatape`, `idiomas` y la música en el navegador a 412 × 860 (portada, jugando y rodando).
+- **Sin probar:** la M‑15 jugada entera en el navegador, la música oída en un celular modesto, el escritorio en CI, «Abrir todo» en la web y la pantalla horizontal.
+- **Falta:** la ciudad moderna (`docs/RELEVO-25DIC.md`, con el diseño listo), la historia para leer, el plan de lanzamiento y el de comunidad.
+
 ## 22-dic-2026 · 0.65.0 «Pisos de verdad» (la verificación del valle por zonas)
 - El autor pidió estabilizar (✅: `main` en la 0.64.0 con la CI en verde, la copia del motor exacta, la sintaxis de `juego/src`, `comun` y `herramientas` sin errores, las skills iguales y la versión igual en `VERSION.json`, el APK y la ficha) y seguir con la verificación del craqueo (punto 6 del 14‑dic).
 - `mundo/tuberia/valle/verificar_zonas.py` (10 s): por barrio, qué está medido y qué es estimado, y lo que no cuadra (alturas contra pisos, torres fuera de su barrio, casas enormes, huellas diminutas, carriles que no caben en la calzada, anchos y pendientes de más del 40 %). Deja `docs/VERIFICACION-VALLE.md` y `mundo/valle/fidelidad/verificacion-zonas.json`.
