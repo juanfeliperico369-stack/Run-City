@@ -49,6 +49,15 @@ const MREW = literal(/MREW = (\[[^\]]*\])/), MXP = literal(/MXP = (\[[^\]]*\])/)
 const VUP = literal(/const VUP = (\[\[.*?\]\]);/), DNAME = literal(/const DNAME = (\{[^}]*\})/);
 const DSVG = {};
 for (const m of ui.matchAll(/^\s+(\w+): '(<svg[^']*<\/svg>)'/gm)) DSVG[m[1]] = m[2];
+/* desde Run Scooter 3.0 los íconos de las entregas se dibujan en trazo.js (ICO) y ui.js solo los nombra: se evalúa ese bloque, con el trazo vectorial */
+const usos = [...ui.matchAll(/get (\w+)\(\) \{ return ICO\.svg\('(\w+)'\)/g)];
+if (usos.length) {
+  const tz = leer('trazo.js'), i = tz.indexOf('const ICO = (() => {'), fin = tz.indexOf('\n})();', i);
+  if (i < 0 || fin < 0) throw new Error('no encuentro ICO en trazo.js');
+  const ICO = vm.runInNewContext('const PIXEL = () => false, esc = s => String(s), clamp = (v, a, b) => Math.max(a, Math.min(b, v));\n' + tz.slice(i, fin + 6) + '\n;ICO', { Math, Object, Array, RegExp, Set, Map, String });
+  for (const [, id, nombre] of usos) DSVG[id] = ICO.svg(nombre);
+}
+for (const id of Object.keys(RSD.DEL)) if (!/^<svg[\s\S]*<\/svg>$/.test(DSVG[id] || '')) throw new Error('no encuentro el ícono de la entrega «' + id + '» en Run Scooter');
 
 /* 2. Ayudas */
 const aHex = c => '#' + c.map(v => Math.round(v * 255).toString(16).padStart(2, '0')).join('');

@@ -226,11 +226,11 @@
   "El Reto del día es igual para todos: misma ruta, mismo orden de obstáculos."
  ],
  "fuente": {
-  "origen": "Run Scooter 2.8.0 (RunRunZero a4dcedc)",
-  "escalafon": "RunRunZero/src/data.js:166",
-  "ranking": "RunRunZero/src/data.js:171",
-  "rivales": "RunRunZero/src/data.js:226",
-  "eventos": "RunRunZero/src/data.js:215",
-  "consejos": "RunRunZero/src/data.js:178"
+  "origen": "Run Scooter 3.0.0 (RunRunZero adb04a8)",
+  "escalafon": "RunRunZero/src/data.js:178",
+  "ranking": "RunRunZero/src/data.js:183",
+  "rivales": "RunRunZero/src/data.js:238",
+  "eventos": "RunRunZero/src/data.js:227",
+  "consejos": "RunRunZero/src/data.js:190"
  }
 }
