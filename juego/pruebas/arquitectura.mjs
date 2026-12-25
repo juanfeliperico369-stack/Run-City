@@ -13,6 +13,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { armarEdificio, techoLamina } from '../../comun/modelos/arquitectura.js';
+import { CAPA, esCubierta } from '../../comun/modelos/fachadas.js';
+const conVentanas = x => x <= 0 && !esCubierta(-x);   // la capa de una fachada (0, −1, −2…), no la de una cubierta (teja, terraza o lámina)
 
 const dir = fileURLToPath(new URL('../../mundo/orbe/ciudad/', import.meta.url));
 const sectores = fs.readdirSync(dir).filter(f => /^[A-F]\d\.json$/.test(f)).map(f => JSON.parse(fs.readFileSync(dir + f, 'utf8')));
@@ -43,9 +45,9 @@ for (const s of sectores) for (const o of s.objetos) {
   }
   const H = o.altura_m, uso = o.uso || 'edificio', casa = uso === 'casa' || (uso !== 'bodega' && H < 6.5), bodega = uso === 'bodega';
   let H0 = bodega ? Math.min(H - 0.6, 5.5) : casa ? 3.1 : H >= 10 ? 4.2 : 3.4; if (!bodega && H - H0 < 2.4) H0 = H;
-  /* 1. ninguna ventana en la planta baja: los vértices con textura (aLiso.x = 0) están a la altura de la cornisa o arriba */
-  for (let i = 0; i < B.liso.length / 2; i++) if (B.liso[i * 2] === 0) assert.ok(B.pos[i * 3 + 1] >= o.base_m + H0 - 1e-6, `${o.id}: ventana a ${(B.pos[i * 3 + 1] - o.base_m).toFixed(2)} m del piso (planta baja de ${H0} m)`);
-  if (bodega) assert.ok(B.liso.every((v, i) => i % 2 || v === 1), o.id + ': una bodega sin ventanas');
+  /* 1. ninguna ventana en la planta baja: los vértices con la capa de una fachada están a la altura de la cornisa o arriba */
+  for (let i = 0; i < B.liso.length / 2; i++) if (conVentanas(B.liso[i * 2])) assert.ok(B.pos[i * 3 + 1] >= o.base_m + H0 - 1e-6, `${o.id}: ventana a ${(B.pos[i * 3 + 1] - o.base_m).toFixed(2)} m del piso (planta baja de ${H0} m)`);
+  if (bodega) assert.ok(B.liso.every((v, i) => i % 2 || !conVentanas(v)), o.id + ': una bodega sin ventanas');
   /* 2. nada flota: el punto más bajo del volumen llega al terreno más bajo bajo la huella */
   let piso = Infinity; const hp = o.huella;
   for (let i = 0; i < hp.length; i++) { const a = hp[i], c = hp[(i + 1) % hp.length]; piso = Math.min(piso, suelo(a[0], a[1]), suelo((a[0] + c[0]) / 2, (a[1] + c[1]) / 2)); }
@@ -114,10 +116,13 @@ console.log(`✓ arquitectura: ${n} edificios (${casas} casas con tejado, ${bode
     if (o.id === 'tanque') assert.ok(o._techoPisable >= o.base_m + 4 && o._techoPisable <= o.base_m + 14, 'el tanque, de 4 a 14 m');
     if (o.uso === 'bodega') {
       const L = techoLamina(o); assert.equal(L && L.tipo, o.id === 'bodega_sierra' ? 'sierra' : 'aguas', o.id + ': su techo de lámina');
-      assert.ok(B.liso.every((v, i) => i % 2 || v === 1), o.id + ': sin ventanas'); assert.ok(o._techoPisable > o.base_m + o.altura_m, o.id + ': el techo de lámina se pisa');
+      assert.ok(B.liso.every((v, i) => i % 2 || !conVentanas(v)) && B.liso.some((v, i) => i % 2 === 0 && v === -CAPA.zinc), o.id + ': sin ventanas y con su techo de lámina'); assert.ok(o._techoPisable > o.base_m + o.altura_m, o.id + ': el techo de lámina se pisa');
       assert.ok(yMax > o.base_m + o.altura_m + 1, o.id + ': la lámina sube sobre los muros');
     }
-    if (o.id === 'oficina') assert.ok(brillo(0.35) > 100, 'la oficina: el vidrio que deja ver las luces de noche');
+    if (o.id === 'oficina') {
+      const V = []; for (let i = 0; i < B.liso.length / 2; i++) if (B.liso[i * 2] === -CAPA.vidrio) V.push(i);
+      assert.ok(V.length >= 24, 'la oficina: sus cuatro lados con la cortina de vidrio, que de noche deja ver las luces');
+    }
     if (o.id === 'centro_comercial') assert.ok(yMax > o.base_m + o.altura_m + 0.8, 'el centro comercial: el atrio y las claraboyas sobre la azotea');
     if (o.id === 'invernadero') assert.ok(brillo(0.12) > 10, 'el invernadero: el plástico que apenas brilla de noche');
     if (o.id === 'tienda') assert.ok(D.pos.length / 9 > 40 && o._puerta && o._puerta.ancho === 2.2, 'la casa con su tienda abierta a la calle');
