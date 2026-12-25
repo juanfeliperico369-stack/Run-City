@@ -10,6 +10,7 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 - **Los idiomas:** 131 textos de los menús que salían en inglés, traducidos a los otros diez idiomas. Falta la revisión de hablantes, y los textos largos de la historia en esos diez.
 - **La optimización, medida en El Poblado** (Chromium sin tarjeta gráfica, CPU 4×): el cuadro pasa de 335.000 a 209.000 triángulos, porque el valle de lejos ya no se dibuja a la espalda (`valle-lejano.js`; 18 vistas comparadas, ningún píxel distinto). El tráfico vivo baja de 727 a 252 ms en 16 s y se mueve una sola vez por cuadro en los equipos lentos. La mediana del cuadro, de 133 a 100 ms. En pausa, el fondo quieto ya no se redibuja sin parar: el toque responde en 83 ms y no en 636.
 - **Los diez repositorios del video del autor:** revisados en `docs/HERRAMIENTAS-DE-ESTUDIO.md`. No se agregó ninguna dependencia.
+- **El carro atravesado:** si un carro paraba de lado y uno seguía derecho, el jugador se quedaba pegado a su costado para siempre (con una pared al lado o dos carros seguidos; en la CI, 4 minutos en Orbe II). Ahora, tras un segundo y medio, lo rodea (`jugador.js`; `juego/pruebas/carro-atravesado.mjs`, 24 casos: antes fallaban 8).
 - **Run Scooter 3.1.0:** publicó hoy y cambió la sombra de los cinco íconos de las entregas; el contenido se volvió a exportar (`c08c243`). Lo publicado allá es su `main`: hay que exportar desde GitHub, no desde un clon local viejo.
 - ⏳ Sin probar: un celular de verdad.
 

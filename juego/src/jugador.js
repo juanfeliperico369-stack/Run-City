@@ -280,14 +280,24 @@ export class Jugador {
       const paso = Math.hypot(rx - e.x, rz - e.z) || 0.2, dx = (rx - e.x) / paso, dz = (rz - e.z) / paso;
       /* desliza por el borde libre del carril sin atravesar jamás el volumen del vehículo */
       let libre = null;
-      for (const [f, l] of [[0.45, -0.9], [0.45, 0.9], [0, -1], [0, 1]]) {
-        const cx = e.x + (dx * f - dz * l) * paso, cz = e.z + (dz * f + dx * l) * paso;
+      /* (25‑dic) el carro atravesado: apuntando a algo que está detrás, el deslizamiento volvía siempre al centro del costado y ahí se
+         quedaba, con el carro cediéndole el paso. Tras 1,5 s pegado se escoge un lado, se rodea por ahí aunque toque echar un poco para
+         atrás, y se cambia de lado si por ese no se avanza (juego/pruebas/carro-atravesado.mjs) */
+      const R = this._rodeo ||= { t: 0, lado: 0, x: e.x, z: e.z, sin: 0 }; R.t += dt; R.libre = 0;
+      const rodea = R.t > 1.5, largo = rodea ? Math.max(paso, 1.6 * dt) : paso;
+      if (rodea) {
+        if (!R.lado) { R.lado = -1; R.x = e.x; R.z = e.z; }
+        if ((R.sin += dt) > 0.8) { if (Math.hypot(e.x - R.x, e.z - R.z) < 0.4) R.lado = -R.lado; R.sin = 0; R.x = e.x; R.z = e.z; }
+      }
+      const q = R.lado;
+      for (const [f, l] of rodea ? [[0.45, 0.9 * q], [0, q], [-0.45, 0.9 * q], [-0.9, 0.45 * q], [-1, 0]] : [[0.45, -0.9], [0.45, 0.9], [0, -1], [0, 1]]) {
+        const cx = e.x + (dx * f - dz * l) * largo, cz = e.z + (dz * f + dx * l) * largo;
         const [tx, tz] = M.resolver(cx, cz, this.radio, e.y);
         if ((!M.agua(tx, tz) || M.superficie(tx, tz, e.y).puente) && !this.bloqueaMovimiento(e, { ...e, x: tx, z: tz }, this.radio)) { libre = [tx, tz]; break; }
       }
       if (libre) { [rx, rz] = libre; n.velocidad *= 0.85; e.chocando = 0.15; }
       else { rx = e.x; rz = e.z; n.velocidad = 0; e.giro *= 0.5; e.chocando = 0.25; }
-    }
+    } else if (this._rodeo && (this._rodeo.libre = (this._rodeo.libre || 0) + dt) > 0.6) this._rodeo = null;
     /* la red de seguridad del suelo (motor 5.9.0, § 3.1 del pedido del autor del 7‑dic): fuera de la vía, el suelo más empinado
        que el tope del vehículo (a pie 90 %, en bici 40 %, en carro 45 %) es una pared que desliza con el choque de abajo, y un
        sector que no ha llegado también: nunca una rampa al vacío. En el aire, nadando, en la lancha o volando no cuenta */
