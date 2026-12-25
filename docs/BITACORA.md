@@ -2,6 +2,16 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 25-dic-2026 · 0.67.0 «La bajada» (el juego arranca bajando en moto por Las Palmas)
+- **El pedido:** «Sí, que arranque con la bajada por Las Palmas». Una partida nueva abre en el valle, a las 5:45 de la tarde, con una portada de un solo botón. Son 3 km de la vía real y unos 2 minutos, con El Poblado encendiéndose al fondo. Quien ya tenía partida sigue donde iba y la encuentra en la portada y en la pausa del valle («La bajada»).
+- **Se juega así:** la palanca mueve la moto de lado; pasar raspando encadena; el botón grande levanta la rueda; hay páginas para recoger, derrape con empuje, récord y medalla. Se puede saltar en cualquier momento.
+- **La historia:** es el futuro. La moto es prestada y al terminar se vuelve «meses antes, en una isla», a pie y sin nada: el prólogo de siempre.
+- **Los archivos:** `juego/src/bajada.js` (el modo, con el mismo trato que las carreras), `herramientas/ruta-bajada.py` (saca la vía de los datos del valle) y `herramientas/medir-bajada.mjs` (mide dónde hay asfalto, entre el separador y el andén). Si se rehace el valle o cambia el dibujo de las vías, se corren las dos, en ese orden.
+- Sin red y sin haber bajado el valle, la partida nueva empieza en la isla, como antes. Run City Directo no cambia.
+- Los textos nuevos van en los 12 idiomas.
+- Probado: `juego/pruebas/bajada.mjs --entera` (la bajada de punta a punta con teclas, la pausa, el paso a la isla y volver a abrir) y las pruebas que abrían el juego en la isla; capturas a 412 × 860 y 860 × 412.
+- **Falta:** probarla en un celular modesto de verdad y compartir el clip.
+
 ## 25-dic-2026 · 0.66.0 «La primera edición» (temporadas, juego gratis, 12 idiomas, música y Guatapé)
 - **El modelo nuevo** (pedido del autor del 25‑dic): gratis, 100 niveles en 10 temporadas y todo se gana jugando. La tienda vende cosas sueltas o la versión desbloqueada (US$ 3). Los anuncios (uno por nivel), las donaciones y los pagos están programados y **apagados**: faltan las cuentas del autor (`contenido/run-city/negocio.json`).
 - **Las ediciones** (`RUN_CITY_NEGOCIO`: web, movil, descarga, completa), la Página Oficial (`sitio/`, sale en `/oficial/`) y el escritorio para Windows, Mac y Linux (`herramientas/escritorio/`, `.github/workflows/escritorio.yml`).

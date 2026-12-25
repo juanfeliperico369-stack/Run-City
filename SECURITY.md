@@ -15,7 +15,7 @@
 | Qué | El riesgo | Cómo se cuida |
 |---|---|---|
 | La firma del APK | Con la llave, cualquiera firma un APK falso que Android instala **encima** de Run City | La llave vive solo en GitHub Actions, nunca en el repositorio. Con el secreto `RUN_CITY_FIRMA_CLAVE`, va cifrada (§ 3) |
-| El jugador | El juego corre en su celular | Sin cuentas, sin anuncios, sin rastreo. El guardado (`runcity.v1`) se queda en el aparato. Política: `privacidad.html` |
+| El jugador | El juego corre en su celular | Sin cuentas ni rastreo. Los anuncios y las compras (0.66) están apagados: antes de prenderlos se actualiza la política. El guardado (`runcity.v1`) se queda en el aparato. Política: `privacidad.html` |
 | La web publicada | Que el juego cargue código o mande datos a otro sitio | El juego solo carga de su propio sitio: política de contenido (CSP) en `juego/index.html`, sin servidores ni conexiones de afuera |
 | El repositorio | Llaves o contraseñas subidas por error | `.gitignore` bloquea llaves y `.env`; GitHub tiene activos el escaneo de secretos y la protección al subir (comprobado el 15‑dic) |
 | La publicación | Que un PR ajeno publique o lea secretos | Solo `main` publica; ningún flujo usa `pull_request_target`; los flujos de prueba tienen permiso de solo lectura |

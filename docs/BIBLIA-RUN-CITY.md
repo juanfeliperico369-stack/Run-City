@@ -183,7 +183,7 @@ Además están la **avioneta** (con combustible, planeo y salto en parapente), e
 | **Créditos** | El Transporte Público | Con el transporte | Los pasajes, los atajos y los diseños del transporte |
 | **Estrellas** | Orbe | Los logros | El prestigio |
 
-No hay compras con dinero real ni publicidad.
+Todo se gana jugando. Desde la 0.66 hay compras opcionales (cosas sueltas y la versión completa de US$ 3), donación y un anuncio por nivel. Están programados y **apagados** hasta que el autor tenga las cuentas (`docs/PLAN-DE-LANZAMIENTO.md`).
 
 ### 5.5 El mapa, el radar y el GPS
 

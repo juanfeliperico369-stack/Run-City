@@ -15,7 +15,7 @@ try{
    p.on('pageerror',e=>informe.errores.push(String(e)));
    p.on('response',r=>{if(r.status()>=400)informe.errores.push(r.status()+' '+r.url());});
    await p.addInitScript(()=>localStorage.setItem('runcity.v1',JSON.stringify({ajustes:{hora:'manana',clima:'despejado',calidad:'media',sonido:false,menosMovimiento:false}})));
-   await p.goto(srv.url+'/juego/?semilla=11&resolucion='+(activo?'auto':'fija'));
+   await p.goto(srv.url+'/juego/?mundo=orbe&semilla=11&resolucion='+(activo?'auto':'fija'));
    const esperar=(f,a)=>p.waitForFunction(f,a,{timeout:120000});
    const estado=()=>p.evaluate(()=>window.RUN_CITY.estado());
    await esperar(()=>window.RUN_CITY?.listo&&window.RUN_CITY.estado().portada);

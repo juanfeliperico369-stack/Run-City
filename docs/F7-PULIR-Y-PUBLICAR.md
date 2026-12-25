@@ -117,7 +117,7 @@
 3. **El público.**
    - «Todo público» con menores de 13 años obliga a cumplir la política de Familias de Google Play. Sin anuncios ni datos se puede cumplir, pero la revisión es más estricta.
    - La otra opción es declarar «13 años o más» y dejar el contenido apto para todos.
-4. **El precio:** gratis, sin anuncios y sin compras, como hoy.
+4. **El precio:** gratis con un anuncio por nivel, compras opcionales y una versión completa de US$ 3 (pedido del 25‑dic; `docs/PLAN-DE-LANZAMIENTO.md`). Los textos de tienda de abajo son de antes: los vigentes están en `arte/tienda/`.
 5. **Los países:** Colombia primero, o toda Latinoamérica.
 
 ### 2.3 Los textos (español de Latinoamérica, `es-419`)

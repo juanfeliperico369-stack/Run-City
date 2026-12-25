@@ -1,0 +1,63 @@
+{
+  "software": true,
+  "CPU": 4,
+  "estados": [
+    {
+      "activo": false,
+      "distancia": 5.671595001993221,
+      "pausa": false,
+      "pixeles": 1.5,
+      "resolucion": {
+        "activo": false,
+        "ratio": 1.5,
+        "base": 1.5,
+        "nivel": 0,
+        "cambios": 0,
+        "ventanas": 0,
+        "veda": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "ultimo": null
+      },
+      "fps": 1.2244398187826275,
+      "dibujos": 41,
+      "triangulos": 269094,
+      "heapMB": 307
+    },
+    {
+      "activo": true,
+      "distancia": 5.687942470767007,
+      "pausa": false,
+      "pixeles": 0.9750000000000001,
+      "resolucion": {
+        "activo": true,
+        "ratio": 0.9750000000000001,
+        "base": 1.5,
+        "nivel": 3,
+        "cambios": 3,
+        "ventanas": 4,
+        "veda": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "ultimo": {
+          "contexto": "maqueta",
+          "fps": 2.5740853952830656,
+          "p95": 635.6000000000931,
+          "cuadros": 8,
+          "ratio": 0.9750000000000001
+        }
+      },
+      "fps": 2.941825402661949,
+      "dibujos": 46,
+      "triangulos": 270229,
+      "heapMB": 242
+    }
+  ],
+  "errores": []
+}
