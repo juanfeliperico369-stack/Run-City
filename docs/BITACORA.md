@@ -10,7 +10,8 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 - **La misión M‑15** del embalse de Guatapé (`juego/src/guatape-mision.js`) y las postales de Guatapé, arregladas en el panel Historia.
 - **La simulación del negocio:** `docs/negocio/`.
 - Probado: `musica`, `mision-guatape`, `idiomas` y la música en el navegador a 412 × 860 (portada, jugando y rodando).
-- **Sin probar:** la M‑15 jugada entera en el navegador, la música oída en un celular modesto, el escritorio en CI, «Abrir todo» en la web y la pantalla horizontal.
+- **La portada en pantallas cortas:** con la letra «Muy grande», o en 360 × 640 y horizontal, el último botón se salía. Ahora se compacta (`portadaJusta`, `juego/src/principal.js`); medida en seis tamaños.
+- **Sin probar:** la M‑15 jugada entera en el navegador, la música oída en un celular modesto, el escritorio en CI, «Abrir todo» en la web y el juego en horizontal (la portada sí se midió).
 - **Falta:** la ciudad moderna (`docs/RELEVO-25DIC.md`, con el diseño listo), la historia para leer, el plan de lanzamiento y el de comunidad.
 
 ## 22-dic-2026 · 0.65.0 «Pisos de verdad» (la verificación del valle por zonas)

@@ -613,7 +613,10 @@ async function iniciar() {
   };
   const AVISO_MANEJO = { libre: 'Manejo libre: la palanca apunta adonde vas', manubrio: 'Manubrio: la palanca de lado gira y hacia arriba acelera', avanza: 'Avanza solo: toca a la izquierda o a la derecha para girar; los dos lados a la vez frenan' };
   /* el tamaño de la interfaz (Ajustes): escala botones, paneles y textos; nunca por debajo de 0,92 (48 px × 0,92 ≥ 44 px) */
-  const aplicarEscala = e => document.documentElement.style.setProperty('--escala-ui', String(Math.max(0.92, Math.min(1.3, +e || 1))));
+  /* 25‑dic: si con la letra elegida la pantalla queda corta (menos de 740 px), la portada se compacta (con menos de 560, los modos van de a tres): el último botón se salía */
+  let escalaUi = 1; const portadaJusta = () => { const h = innerHeight / escalaUi; document.body.classList.toggle('portada-justa', h < 740); document.body.classList.toggle('portada-minima', h < 560); };
+  const aplicarEscala = e => { escalaUi = Math.max(0.92, Math.min(1.3, +e || 1)); document.documentElement.style.setProperty('--escala-ui', String(escalaUi)); portadaJusta(); };
+  addEventListener('resize', portadaJusta);
   aplicarEscala(guardado.ajustes.escalaUi);
   /* el avance automático al subir a un vehículo (Ajustes): se enciende solo al pasar de a pie a ruedas */
   const alSubir = (antes, ahora) => { if (guardado.ajustes.autoAlSubir && antes === 'foot' && ahora !== 'foot' && !entrada.auto) entrada.alternarAuto(true); };

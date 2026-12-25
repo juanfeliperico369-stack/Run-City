@@ -223,6 +223,13 @@ button.icono { display: inline-flex; align-items: center; justify-content: cente
 #portada .nota { color: #34443d; margin: 0; text-align: left; font-size: 11px; line-height: 1.25; flex: 1; min-width: 0; }
 #portada .enlace { display: block; margin-top: 2px; min-height: 44px; line-height: 44px; text-align: center; color: var(--primario); font-weight: 800; font-size: 13px; }
 /* acostado: la cubierta a la izquierda y la hoja a la derecha */
+/* la portada en una pantalla corta (principal.js, portadaJusta): sin subtítulos ni datos sueltos */
+.portada-justa #portada .fila button small, .portada-justa .ficha-repartidor .datos, .portada-justa #portada .nota { display: none; }
+@media (orientation: portrait) { .portada-justa .cubierta > :not(.cabecera) { display: none; } }
+.portada-minima .ficha-repartidor .barra-f { display: none; }
+.portada-minima #portada .fila { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 7px; } .portada-minima #portada .fila .ancho { grid-column: auto; }
+.portada-minima #portada .fila button { padding: 3px 5px; min-height: 48px; font-size: 13px; line-height: 1.1; align-content: center; justify-items: center; text-align: center; overflow-wrap: anywhere; } .portada-minima #portada .fila button svg { display: none; }
+.portada-justa .ficha-repartidor { margin-top: 8px; } .portada-justa #portada .primario, .portada-justa #portada .fila { margin-top: 8px; }
 @media (orientation: landscape) and (max-height: 600px) {
   #portada { place-items: center end; padding: 8px 14px; }
   .cubierta { left: 25%; width: min(400px, calc(46vw / var(--escala-ui, 1))); top: 50%; transform: translate(-50%, -50%); }
