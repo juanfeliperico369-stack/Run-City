@@ -24,6 +24,10 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 | `web/js/acogida.js` · `privacidad.js` | Bienvenida, escoger estética y pantalla de datos · texto único de privacidad, también para `privacidad.html` |
 | `web/js/cultura.js` · `saber.js` · `trivia.js` | Preguntas (puras, con azar por semilla) · las escritas a mano · rondas, guardado y pantallas |
 | `web/js/nube.js` · `cuenta.js` | Juntar equipos (puras) · Drive, archivo propio, cuándo se pone al día y su pantalla |
+| `web/js/rastro.js` · `oido.js` | Huella de una grabación (pura) · «¿Qué suena?»: aprender, oír y buscar |
+| `web/js/deseos.js` | «Por oír» y resúmenes: `leerCompartido()` y `leerResumen()` puras |
+| `web/js/espejo.js` | El espejo: cuentas puras y su pantalla |
+| `tools/letras.py` → `web/letras.css`, `web/js/trazos.js` | Letras y contornos. No se editan a mano (`docs/LETRAS.md`) |
 | `web/js/salida.js` | «Abrir y contar»: a dónde se fue la persona y qué sonó |
 | `android/…/Cuenta.java` · `Archivo.java` | Permiso de Google Drive · archivo que escoge la persona |
 | `tools/base.mjs` → `web/base.json` | La base de canciones, de Wikidata (CC0). No se edita a mano |
@@ -57,6 +61,20 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 - El contorno de las cifras es un filtro (`--brillo`); en las tarjetas lo repite `--contorno` (color, grosor, corrido en x y en y).
 - `esteticaDe(semilla)` decide; en «Cambiante» manda el artista. `vestir()` en `app.js` la aplica.
 - Si la app empieza a enviar o guardar algo nuevo, se cambia `privacidad.js` en la misma versión.
+
+## Mano propia (1.9)
+- **Nada de lo que sale solo:** ni degradados, ni tarjetas redondeadas iguales, ni íconos de catálogo, ni letra de sistema. Cada estética tiene su letra (`--cond`, `--cuerpo`, `--peso`), su marco (`::before`/`::after` con `--m1` a `--m4`) y su manera de marcar la pestaña.
+- Un ícono nuevo se dibuja en `arte.js` con dos o tres trazos chuecos a propósito y se mira a 24 px. Un dibujo de carátula nuevo se construye con `pluma`, `pieza`, `redondel` y `rayado` de `esteticas.js`; motivos de aquí (picó, acordeón, requinto, colibrí), no del repertorio de siempre.
+- Una pieza con marco se agrega a las listas de selectores de las cuatro estéticas.
+
+## Reconocer, Por oír y espejo (1.9)
+- El rastro son pares de picos a 11.025 Hz, uno por archivo en `varios/rastro:<id de pista>`. Si cambia `rastro.js`, los guardados ya no sirven: cambia también el prefijo.
+- `reconocer()` prefiere callar: pide 14 coincidencias y el doble que la segunda **obra**.
+- Lo compartido siempre se muestra en un formulario antes de guardarse. En Android llega por `compartido`; en la web, por `?titulo=&texto=&enlace=`.
+- Un resumen nunca se suma a las escuchas. `ajustes.deseos` (`d:`) y `ajustes.resumenes` (`w:`) viajan en la copia; `varios/espejo` no.
+- El espejo habla de costumbres, no de personalidad ni de salud, y cada idea dice de dónde sale.
+- `lm-entrada` en `localStorage` es la última pantalla de Inicio, para abrir de una. Todo borrado de datos la quita también.
+- `analizar(e)` recuerda por objeto: no cambies `ti`, `ar`, `al` ni `f` de una escucha ya leída; crea otra.
 
 ## Trivia y base (1.7)
 - Una pregunta es `{id, q, ops, bien, sabido, raro}` y sale de una función que devuelve `null` si no puede hacerla bien. Ante la duda, `null`: una pregunta falsa cuesta más que una que falta.
