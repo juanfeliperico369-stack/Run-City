@@ -3,10 +3,10 @@
    Uso: npm ci --prefix herramientas/escritorio && node herramientas/escritorio/construir.mjs <win32|darwin|linux> [x64|arm64|universal] [descarga|completa]
    descarga: la gratis de la Página Oficial. completa: la de Steam, Epic Games y Microsoft Store (todo abierto, sin anuncios).
    Deja build/escritorio/RunCity-Windows.zip, RunCity-Mac.zip o RunCity-Linux.tar.gz (la completa, con «-Completa»). */
-import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process'; import { fileURLToPath } from 'node:url'; import { createRequire } from 'node:module';
+import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process'; import { fileURLToPath, pathToFileURL } from 'node:url'; import { createRequire } from 'node:module';
 const AQUI = path.dirname(fileURLToPath(import.meta.url)), RAIZ = path.resolve(AQUI, '../..'), [sistema = process.platform, arco = 'x64', edicion = 'descarga'] = process.argv.slice(2);
 if (!['win32', 'darwin', 'linux'].includes(sistema) || !['descarga', 'completa'].includes(edicion)) { console.error('Uso: construir.mjs <win32|darwin|linux> [arquitectura] [descarga|completa]'); process.exit(1); }
-const req = createRequire(path.join(AQUI, 'package.json')), { packager } = await import(req.resolve('@electron/packager'));
+const req = createRequire(path.join(AQUI, 'package.json')), { packager } = await import(pathToFileURL(req.resolve('@electron/packager')).href);
 const V = JSON.parse(fs.readFileSync(path.join(RAIZ, 'VERSION.json'), 'utf8')).version, sal = path.join(RAIZ, 'build', 'escritorio'), app = path.join(sal, 'app-' + edicion);
 fs.mkdirSync(sal, { recursive: true });
 execFileSync(process.execPath, ['herramientas/construir-orbe.mjs', path.join(sal, 'web-' + edicion), '--publicar'], { cwd: RAIZ, stdio: 'inherit', env: { ...process.env, RUN_CITY_NEGOCIO: edicion } });

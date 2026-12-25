@@ -201,8 +201,16 @@ try {
     await p.keyboard.down('KeyB');
     await esperar(() => window.RUN_CITY.estado().velocidad < 0.3, undefined, 15000);
     await p.keyboard.up('KeyB');
-    if ((await estado()).cicloviaCerca) break;
-    assert.ok(intento < 4, 'no logra quedarse quieto junto a la ciclovía');
+    /* y se lee el botón: junto a un guía dice «Hablar con…», que manda sobre la ciclorruta; ahí se rueda un poco más y se vuelve a buscar.
+       El botón dura un segundo más al salirse, así que también se mira que la ciclovía siga al lado */
+    if (await p.waitForFunction(() => { const b = document.getElementById('b-accion'); return !b.hidden && b.textContent.includes('ciclorruta') && !!window.RUN_CITY.cicloviaMasCercana(4.3); }, undefined, { timeout: 4000 }).then(() => true, () => false)) break;
+    const q = await estado();
+    assert.ok(intento < 4, 'no logra quedarse quieto junto a la ciclovía: ' + JSON.stringify({ x: q.x, z: q.z, cerca: q.cicloviaCerca, boton: await p.locator('#b-accion').textContent() }));
+    if (q.cicloviaCerca) {
+      const tecla = ['KeyS', 'KeyD', 'KeyA', 'KeyW'][intento]; await p.keyboard.down(tecla);
+      await p.waitForFunction(([x, z]) => { const e = window.RUN_CITY.estado(); return e.pausa || Math.hypot(e.x - x, e.z - z) > 14; }, [q.x, q.z], { timeout: 15000 }).catch(() => {});
+      await p.keyboard.up(tecla);
+    }
   }
   await dentro('#b-accion');
   await p.locator('#b-accion').tap();
