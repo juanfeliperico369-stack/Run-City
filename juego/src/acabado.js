@@ -198,6 +198,8 @@ export class Acabado {
      mediana de una ventana de 2 s) pasa de 45 ms, primero suelta el antialias y, si sigue lento, se apaga y se dibuja directo, como en
      la calidad baja. No vuelve en la sesión (así no titila). La carga (los primeros 3 s) y las pausas largas (la pestaña oculta) no
      cuentan. this.paso dice en qué va: 'completo', 'sin antialias' o 'directo' */
+  /* un cuadro que no se dibujó (FondoQuieto): no cuenta como lento */
+  saltado() { if (this._t0 !== undefined) this._t = performance.now(); }
   _medir() {
     const t = performance.now();
     if (this._t0 === undefined) { this._t0 = this._t = t; this._v = []; this.paso = 'completo'; return; }
@@ -209,5 +211,16 @@ export class Acabado {
     if (mediana <= 45) return;
     if (this.rt.samples > 0) { this.rt.samples = 0; this.rt.dispose(); this.paso = 'sin antialias'; }
     else this._aDirecto = true;   // (14‑dic, A8) se apaga cuando sus sombreadores para la pantalla estén listos (_prepararDirecto)
+  }
+}
+/* 25‑dic: cuándo se redibuja un fondo quieto, el de la pausa detrás de un panel. A lo sumo cada 200 ms, y nunca más de la quinta parte
+   del tiempo: si el último dibujo atascó el teléfono 400 ms, espera 1,6 s (con un tope de 2 s). Si el lienzo cambió de tamaño se dibuja
+   de una vez, porque el navegador lo borra. Con quieto = false siempre se dibuja */
+export class FondoQuieto {
+  constructor() { this.t = -Infinity; this.costo = 0; this.dibujado = false; this.talla = ''; }
+  dibuja(ahora, quieto, talla = '') {
+    if (this.dibujado) { this.costo = ahora - this.t; this.dibujado = false; }   /* de ese dibujo al cuadro siguiente: lo que costó */
+    if (quieto && talla === this.talla && ahora - this.t < Math.min(2000, Math.max(200, this.costo * 5))) return false;
+    this.t = ahora; this.dibujado = true; this.talla = talla; return true;
   }
 }

@@ -7,7 +7,7 @@ import { THREE, cargarMotor } from './motor.js';
 import { GPS, claseIcono } from './gps.js';
 import { Cine } from './cine.js';
 import { ResolucionDinamica } from './resolucion-dinamica.js';
-import { Acabado } from './acabado.js';
+import { Acabado, FondoQuieto } from './acabado.js';
 import { arteDeBarrios, conEmblematicos } from './valle-compartido.js';   // (9‑dic) lo mismo en Run City y en las ediciones 3D
 import { MundoOrbe, CORTE } from './mundo.js';
 import { Jugador } from './jugador.js';
@@ -517,6 +517,7 @@ async function iniciar() {
   const entrarBolsillo = () => { bolsillo = true; document.body.classList.add('bolsillo'); render.setPixelRatio(Math.max(0.2, 160 / Math.min(innerWidth, innerHeight))); tam(); CORTE.uActivo.value = 0; };
   const salirBolsillo = () => { if (!bolsillo) return; bolsillo = false; document.body.classList.remove('bolsillo'); render.setPixelRatio(resolucion.ratio); resolucion.limpia(); tam(); CORTE.uActivo.value = 1; };
 
+  const quietoTras = new FondoQuieto();
   let pausado = true, enPortada = true, menosMovimiento = guardado.ajustes.menosMovimiento;
   let guardadoOK = true;
   const guardar = () => { guardado.hora = Math.round((circuito?.horaAntes ?? ambiente.hora) * 100) / 100; if (jugador.biciJ) guardado.bici.hab = Math.round(jugador.biciJ.hab * 1000) / 1000; guardado.vehiculo = circuito?.vehAntes || jugador.id; guardado[campoPos] = [Math.round(jugador.e.x * 10) / 10, Math.round(jugador.e.z * 10) / 10]; const ok = G.guardar(guardado); if (!ok && guardadoOK) hud.avisar('No se pudo guardar. Revisa el almacenamiento antes de cerrar.'); guardadoOK = ok; return ok; };
@@ -1254,7 +1255,10 @@ async function iniciar() {
         }
       }
       /* con la Sala o el Puesto de Control abiertos, el panel tapa el valle: no se dibuja (menos batería en el celular) */
-      acabado.dibujar(escena, bolsillo ? camara2d : camara3);
+      /* (25‑dic) en pausa, detrás de un panel el fondo está quieto: se redibuja a lo sumo 5 veces por segundo y, si el teléfono va
+         apretado, solo la quinta parte del tiempo. El menú responde al toque y se gasta menos batería. La portada y la postal, igual */
+      if (quietoTras.dibuja(ahora, pausado && hud.panelAbierto && !enPortada && !postal && !bolsillo, lienzo.width + 'x' + lienzo.height)) acabado.dibujar(escena, bolsillo ? camara2d : camara3);
+      else acabado.saltado();
       const contextoRes=pausado||enPortada||postal||bolsillo||document.hidden?null:(carrera.activa?'carrera':(s5?camara.perspectivaActual:'libre'));
       const ratioNuevo=resolucion.cuadro(performance.now(),contextoRes);
       if(ratioNuevo!==null)render.setPixelRatio(ratioNuevo);

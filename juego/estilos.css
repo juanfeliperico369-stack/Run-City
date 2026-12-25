@@ -37,7 +37,7 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 .moneda.paginas i { color: var(--paginas); } .moneda.hojas i { color: var(--hojas); } .moneda.creditos i { color: var(--creditos); } .moneda.estrellas i { color: #e0a526; }
 /* las monedas que todavía no se ganan (en Orbe): el borde a trazos y el ícono tenue; la letra no se aclara, para que se lea (A‑3) */
 .moneda.hojas, .moneda.creditos { border-style: dashed; } .moneda.hojas i, .moneda.creditos i { opacity: .55; }
-#lugar { position: absolute; left: 50%; transform: translateX(-50%); top: calc(var(--seguro-arriba) + 54px); background: var(--panel); border-radius: 12px; padding: 3px 10px; font-size: 13px; display: flex; align-items: center; gap: 6px; color: var(--texto2); white-space: nowrap; max-width: calc(96vw / var(--escala-ui, 1)); overflow: hidden; pointer-events: none; }
+#lugar { position: absolute; left: 50%; transform: translateX(-50%); top: calc(var(--seguro-arriba) + 54px); background: var(--panel); border-radius: 12px; padding: 3px 10px; font-size: 13px; display: flex; align-items: center; gap: 6px; color: var(--texto2); white-space: nowrap; max-width: calc((100vw - 136px) / var(--escala-ui, 1)); overflow: hidden; pointer-events: none; }   /* 68 px a cada lado: el nivel va a la izquierda y no se monta */
 #barrio { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 #rumbo { color: var(--foco); font-weight: 700; flex-shrink: 0; }
 #arriba-der { position: absolute; right: 10px; top: var(--seguro-arriba); display: flex; gap: 6px; align-items: flex-start; }
