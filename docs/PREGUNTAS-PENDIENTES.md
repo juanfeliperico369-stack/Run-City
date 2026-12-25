@@ -130,12 +130,12 @@ Son del 28 y el 29‑nov. Muchas otras de esos días sí se respondieron, como l
 | # | La pregunta | Mientras tanto |
 |---|---|---|
 | N‑1 | **En la web, ¿todo abierto desde el principio o poco a poco?** El pedido dice las dos cosas («ya contiene todo desbloqueado» y «desbloqueado gradualmente»). | Se avanza poco a poco y hay un botón gratis, «Abrir todo». |
-| N‑3 | **La historia: cuatro decisiones** (el Señor Lugares da la cara dos veces; la carta de doña Correo; el nombre del jugador; volver a la bajada en el nivel 100). Están en `docs/HISTORIA-RUN-CITY.md`. | Queda como está. |
+| N‑3 | **La historia: tres decisiones** (el Señor Lugares da la cara dos veces; la carta de doña Correo; el nombre del jugador). Están en `docs/HISTORIA-RUN-CITY.md`. | Queda como está. |
 | N‑4 | **¿El público de la tienda es «todos» o «13 años o más»?** Con anuncios de una empresa, incluir a menores de 13 obliga a cumplir la política de Familias. | El juego sigue apto para todos y sin anuncios de empresas. |
 | N‑5 | **¿Qué nombre va como fabricante en el programa de Windows y en las tiendas?** (el suyo, una marca o una empresa) | Dice «Run City». |
 
 ## Ya contestadas
-- ✅ **N‑2 · ¿La primera impresión puede ser una bajada en moto por Las Palmas?** (25‑dic) **«Sí, que arranque con la bajada por Las Palmas».** Hecha en la 0.67.0: es el futuro del personaje, con una moto prestada; al terminar, la historia vuelve a la isla, a pie y sin nada, como él la pidió.
+- ⏹ **N‑2 · ¿La primera impresión puede ser una bajada en moto por Las Palmas?** (25‑dic) Primero dijo que sí y, al verla como la apertura, **«Nada de palmas»**. Se quitó entera antes de publicarla. No volver a proponerla.
 - ✅ **D‑12 · En EnCicla 3D, ¿la bici choca con las rejas?** (12‑dic) **Sí.** «En muchas calles angostas se queda atrapado el jugador: el personaje sigue estando en 2D y no en 3D, ahora que el mundo se intercambió, que es más grande y sin físicas; lo mismo los demás vehículos». Se aplica en B1 de `docs/PEDIDO-DEL-AUTOR-12DIC.md`: el jugador y los vehículos de EnCicla 3D se mueven con la física 3D del valle.
 - ✅ **M‑21 · ¿Se quedan los modos rehechos dentro de Run City (`?edicion=`)?** (12‑dic) **«Que se quede lo mejor siempre; lo demás no».** Se aplica en A7: se quitan de Run City los que ya tienen su original en EnCicla 3D o El Metro 3D, y se retira el puente de `ediciones/`.
 - ✅ **M‑22 · ¿Se cambia algo de las ediciones antes de Google Play?** (12‑dic) **Sí.** Antes de la tienda, cada logo oficial se cambia por uno propio, salvo que haya licencia de su dueño. En la web siguen como hoy.

@@ -44,9 +44,6 @@ const pasos = [
      acto 1 único, jugado entero por su lógica */
   [process.execPath, ['pruebas/valle-arte-f3.mjs']],
   [process.execPath, ['herramientas/hitos-valle.mjs', '--comprobar']],
-  ['python3', ['herramientas/ruta-bajada.py', '--comprobar']],
-  [process.execPath, ['herramientas/historia.mjs', '--comprobar']],
-  [process.execPath, ['juego/pruebas/bajada.mjs', '--sin-navegador']],
   /* los cables del valle (2‑dic): las líneas, sus vanos sobre el relieve y el lazo de las cabinas */
   [process.execPath, ['pruebas/cables-valle.mjs']],
   [process.execPath, ['juego/pruebas/acto1.mjs']],

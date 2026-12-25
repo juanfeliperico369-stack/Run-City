@@ -23,7 +23,6 @@ import { Prologo } from './prologo.js';
 import { verViaje } from './viaje.js';
 import { Aparcar } from './aparcar.js';
 import { Carrera } from './carrera.js';
-import { Bajada } from './bajada.js';
 import { Racha } from './racha.js';
 import * as G from './guardado.js';
 import { fijarSinPrisa, factorPlazo } from './tiempo.js';
@@ -89,16 +88,12 @@ const MUNDOS = {
 };
 /* el índice que elegirMundo ya bajó y revisó: el mundo lo usa sin volver a bajarlo (2‑dic: en el valle son 464 KB) */
 const PRECARGA = { base: null, indice: null };
-const APERTURA = { va: false, sigue: false };   /* la partida nueva que abre con la bajada por Las Palmas */
 async function elegirMundo(variante = VARIANTES.original) {
   const isla = document.querySelector('meta[name="run-city-mundo"]')?.content || 'orbe', ranuraIsla = isla === 'orbe' ? '' : isla;
   let id = new URLSearchParams(location.search).get('mundo');
   if (!id) try { id = JSON.parse(localStorage.getItem(G.claveBase() + (ranuraIsla ? '.' + ranuraIsla : '')) || localStorage.getItem(G.claveBase()) || 'null')?.mundo; } catch (e) { id = null; }
   /* (15‑dic) la primera partida de Run City Directo empieza en el valle; la original, en la isla */
   if (!id && variante.mundoInicial) id = variante.mundoInicial;
-  /* (25‑dic, el autor: «que arranque con la bajada por Las Palmas») una partida nueva abre en el valle, con la bajada, y de ahí la
-     historia vuelve a la isla. Si el paquete no trae el valle, empieza en la isla, como antes */
-  if (!id && variante.apertura === 'bajada') { G.ranura(ranuraIsla); if (!G.existe()) { const r = await Promise.all(['indice', 'V65_88', 'V60_88'].map(f => fetch(MUNDOS.valle.base + f + '.json').catch(() => null))); if (r.every(q => q?.ok)) { id = 'valle'; APERTURA.va = true; } } }   /* el índice y las dos puntas de la bajada: sin red y sin haberla bajado, no se abre a medias */
   if (!id || id === 'orbe') id = isla;
   G.ranura(id === 'valle' || id === 'guatape' ? ranuraIsla : id === 'orbe' ? '' : id);
   if (id === 'orbe') return null;
@@ -121,7 +116,6 @@ async function iniciar() {
   { let g = ''; try { g = G.leerIdioma(); } catch { g = ''; } await iniciarIdioma(elegirIdioma(g, negocioEd.id === 'taller' ? ['es'] : undefined), id => json('../contenido/idiomas/' + id + '.json').catch(() => null)); }
   const mundoId = await elegirMundo(variante);
   const hud = new Hud({});
-  { const u = new URL(location.href); if (u.searchParams.has('empezar')) { u.searchParams.delete('empezar'); history.replaceState(null, '', u); APERTURA.sigue = true; const carga = hud.carga.bind(hud); hud.carga = (t, f) => carga('Meses antes, en una isla…', f); } }
   hud.carga('Cargando el motor…', 0.05);
   const motor = await cargarMotor();
   hud.carga('Cargando el contenido de Run Scooter…', 0.15);
@@ -137,7 +131,6 @@ async function iniciar() {
   const tema = aplicarTema(await json('../comun/ui/temas.json').catch(() => null));
   const partidaNueva = !G.existe();
   const guardado = G.cargar();
-  if (partidaNueva && APERTURA.va) guardado.bajada.pendiente = true;
   if (partidaNueva) aplicarInicio(guardado, variante);   /* Run City Directo: la bici y la hora dorada en la primera partida */
   /* A‑8 y A‑9 de la F7: «Sin prisa» y «Leer en voz alta», los dos apagados si el guardado no dice otra cosa */
   fijarSinPrisa(!!guardado.ajustes.sinPrisa); iniciarVoz(); fijarLectura(!!guardado.ajustes.leerEnVoz);
@@ -202,9 +195,6 @@ async function iniciar() {
   if (enValle && guardado.llegarAvion) guardado.llegarAvion = false;
   const inicioBase = (enValle || enGuatape) ? (aeropuerto ? aeropuerto.posicion : indice.inicio.posicion) : prologo.inicio.posicion;
   let inicio = posicionEnIndice(guardado[campoPos], indice) ? guardado[campoPos] : inicioBase;
-  /* la ruta de la bajada (bajada.js), solo en el valle; si falta, el juego sigue sin ella */
-  const rutaBajada = enValle ? await json(C + 'bajada-palmas.json').catch(() => null) : null, abreBajada = !!rutaBajada && guardado.bajada.pendiente;
-  if (abreBajada) inicio = [rutaBajada.x_cm[0] / 100, rutaBajada.z_cm[0] / 100];
   const armando = (mundoId ? 'Armando ' + MUNDOS[mundoId].nombre : 'Armando la isla de Orbe') + '…';
   await mundo.asegurar(inicio[0], inicio[1], f => hud.carga(armando, 0.3 + 0.4 * f));   /* la barra avanza con cada sector bajado y armado */
   /* al llegar de un viaje del mapa a un punto elegido: a la calle más cercana de ese punto */
@@ -498,8 +488,7 @@ async function iniciar() {
     },
     refrescar: () => extrasGaraje()
   });
-  const avisoCarrera = () => (enValle ? '🏍 La moto es prestada: termina la bajada para cambiar' : '🏁 En la carrera vas en el carro de carreras: termínala para cambiar');
-  const abrirGaraje = alCerrar => { if (circuito?.puesta && !circuito.activo) { alCerrar?.(); return; } if (circuito?.activo) { hud.avisar(avisoCarrera(), { ya: true }); alCerrar?.(); return; } hud.garaje(vehiculos, { vehiculo: jugador.id }, id => { jugador.cambiarVehiculo(id); guardar(); }, vestuarioPrestigio(), extrasGaraje()); hud.alCerrarPanel = alCerrar; };
+  const abrirGaraje = alCerrar => { if (circuito?.activo) { hud.avisar('🏁 En la carrera vas en el carro de carreras: termínala para cambiar', { ya: true }); alCerrar?.(); return; } hud.garaje(vehiculos, { vehiculo: jugador.id }, id => { jugador.cambiarVehiculo(id); guardar(); }, vestuarioPrestigio(), extrasGaraje()); hud.alCerrarPanel = alCerrar; };
 
   /* la Racha de bolsillo: la misma racha en 2D (la vista cenital, con el norte arriba) y con píxeles. Pedido del autor del
      28‑nov: «en EnCicla y El Metro hay modos en los que todo cambia a 2D y hasta a píxeles; añádelo donde convenga para la
@@ -520,7 +509,7 @@ async function iniciar() {
   const quietoTras = new FondoQuieto();
   let pausado = true, enPortada = true, menosMovimiento = guardado.ajustes.menosMovimiento;
   let guardadoOK = true;
-  const guardar = () => { guardado.hora = Math.round((circuito?.horaAntes ?? ambiente.hora) * 100) / 100; if (jugador.biciJ) guardado.bici.hab = Math.round(jugador.biciJ.hab * 1000) / 1000; guardado.vehiculo = circuito?.vehAntes || jugador.id; guardado[campoPos] = [Math.round(jugador.e.x * 10) / 10, Math.round(jugador.e.z * 10) / 10]; const ok = G.guardar(guardado); if (!ok && guardadoOK) hud.avisar('No se pudo guardar. Revisa el almacenamiento antes de cerrar.'); guardadoOK = ok; return ok; };
+  const guardar = () => { guardado.hora = Math.round(ambiente.hora * 100) / 100; if (jugador.biciJ) guardado.bici.hab = Math.round(jugador.biciJ.hab * 1000) / 1000; guardado.vehiculo = circuito?.activo && circuito.vehAntes ? circuito.vehAntes : jugador.id; guardado[campoPos] = [Math.round(jugador.e.x * 10) / 10, Math.round(jugador.e.z * 10) / 10]; const ok = G.guardar(guardado); if (!ok && guardadoOK) hud.avisar('No se pudo guardar. Revisa el almacenamiento antes de cerrar.'); guardadoOK = ok; return ok; };
   const tocarCamara = ({ giro = 0, inclinar = 0, zoom = 0, centrar = false, perspectiva = false }) => {
     if (centrar) { if (s5) camara.centrar(); else { camara.yaw = -jugador.e.rumbo; camara.pausaManualSeg = 0; if ('pitchOffset' in camara) camara.pitchOffset = 0; } return; }
     if (perspectiva) {
@@ -533,7 +522,7 @@ async function iniciar() {
   };
   const entrada = new Entrada({ lienzo, zonaPalanca: $('zona-palanca'), palanca: $('palanca'), perilla: $('perilla'), botones: { saltar: $('b-saltar'), correr: $('b-correr'), freno: $('b-freno'), auto: $('b-auto') }, ajustes: guardado.ajustes, alCamara: tocarCamara });
   carrera.entrada = entrada;   /* B2: en la carrera, el botón de correr es el impulso de Run Scooter */
-  const siguienteVehiculo = () => { if (circuito?.activo) { hud.avisar(avisoCarrera(), { ya: true }); return; } const lista = vehiculos.vehiculos.map(v => v.id).filter(id => temporadas.suyo('vehiculo', id) || id === jugador.id), i = lista.indexOf(jugador.id); if (lista.length < 2) { hud.avisar('Todavía vas a pie. El Monopatín llega en el nivel 2.', { ya: true }); return; } jugador.cambiarVehiculo(lista[(i + 1) % lista.length]); hud.avisar(jugador.vehiculo.nombre + ' · ' + jugador.vehiculo.ventaja); sonido.tocar('click'); guardar(); };
+  const siguienteVehiculo = () => { if (circuito?.activo) { hud.avisar('🏁 En la carrera vas en el carro de carreras: termínala para cambiar', { ya: true }); return; } const lista = vehiculos.vehiculos.map(v => v.id).filter(id => temporadas.suyo('vehiculo', id) || id === jugador.id), i = lista.indexOf(jugador.id); if (lista.length < 2) { hud.avisar('Todavía vas a pie. El Monopatín llega en el nivel 2.', { ya: true }); return; } jugador.cambiarVehiculo(lista[(i + 1) % lista.length]); hud.avisar(jugador.vehiculo.nombre + ' · ' + jugador.vehiculo.ventaja); sonido.tocar('click'); guardar(); };
   const pausar = (si) => { pausado=si; if(si){bucle.pausar();sonido.rodar(0,true);entrada?.soltar();}else bucle.reanudar(); };
   /* el Modo Postal: la física quieta, sin interfaz; los dedos (o el ratón y la rueda) giran y acercan la cámara */
   let postal = false, filtroPostal = 'natural';
@@ -561,8 +550,7 @@ async function iniciar() {
   /* las piezas del valle con ícono (las estaciones de Las Bicis, los miradores, los skateparks, los campus y el estadio) */
   gps.piezasMapa = (piezasActivas?.piezas || []).map(q => ({ nombre: q.nombre, p: q.centro, clase: claseIcono(q.modelo) })).filter(l => l.clase && l.p);
   /* 13‑dic (N4): las carreras de carros en las avenidas de Orbe (modos/carreras.js). No van en el valle, donde la gente cruza la calle */
-  /* en Orbe, las carreras de carros; en el valle, la bajada por Las Palmas. Las dos con el mismo trato: activo, vehAntes, estado y terminar */
-  const circuito = rutaBajada ? new Bajada({ escena, mundo, jugador, hud, sonido, gps, vida, ambiente, camara: s5 ? camara : null, traficos: [trafico, vivo], gente: [personas, cine], guardado, datos: rutaBajada, alGuardar: () => G.guardar(guardado), alTerminar: (m, d) => alTerminarBajada(m, d) }) : !enValle && !enGuatape ? new Carreras({ escena, mundo, jugador, hud, sonido, gps, trafico, guardado, alGuardar: () => G.guardar(guardado), alColocar: () => { if (s5) camara.colocar(jugador.e); } }) : null;
+  const circuito = !enValle && !enGuatape ? new Carreras({ escena, mundo, jugador, hud, sonido, gps, trafico, guardado, alGuardar: () => G.guardar(guardado), alColocar: () => { if (s5) camara.colocar(jugador.e); } }) : null;
   gps.bloqueado=()=>enPortada||postal||bolsillo||carrera.activa||racha.activa||!!circuito?.activo||pausado;
   const aplicarFiltroPostal = id => {
     const fl = filtroPorId(id); filtroPostal = fl.id;
@@ -596,11 +584,11 @@ async function iniciar() {
     { const bT = document.createElement('button'); bT.id = 'z-temporadas'; bT.className = 'b48'; bT.textContent = 'Temporadas y nivel'; c.querySelector('.lista').append(bT); bT.onclick = () => { hud.alCerrarPanel = null; temporadas.abrir(() => pausar(false)); }; }
     /* 13‑dic (N4): en la carrera, terminarla (no cuenta); fuera de ella, el panel de las carreras */
     if (circuito?.activo) {
-      const b = document.createElement('button'); b.id = 'z-circuito-fin'; b.className = 'b48'; b.textContent = enValle ? '⏭ Saltar la bajada' : '✕ Terminar la carrera (no cuenta)'; c.querySelector('.lista').append(b);
-      b.onclick = () => { hud.alCerrarPanel = null; hud.cerrarPanel(); pausar(false); if (circuito.saltar) circuito.saltar(); else circuito.terminar('salir'); };
+      const b = document.createElement('button'); b.id = 'z-circuito-fin'; b.className = 'b48'; b.textContent = '✕ Terminar la carrera (no cuenta)'; c.querySelector('.lista').append(b);
+      b.onclick = () => { hud.alCerrarPanel = null; hud.cerrarPanel(); pausar(false); circuito.terminar('salir'); };
     } else if (circuito && !carrera.activa && !racha.activa && !paseo.activo) {
-      const b = document.createElement('button'); b.id = 'z-circuito'; b.className = 'b48'; b.textContent = enValle ? '🏍 La bajada por Las Palmas' : '🏁 Carreras · callejera, gran premio y rueda a rueda'; c.querySelector('.lista').append(b);
-      b.onclick = () => { hud.alCerrarPanel = null; if (enValle) { hud.cerrarPanel(); irABajada(); } else abrirCarreras(() => pausar(false)); };
+      const b = document.createElement('button'); b.id = 'z-circuito'; b.className = 'b48'; b.textContent = '🏁 Carreras · callejera, gran premio y rueda a rueda'; c.querySelector('.lista').append(b);
+      b.onclick = () => { hud.alCerrarPanel = null; abrirCarreras(() => pausar(false)); };
     }
     /* 6‑dic: contemplar el valle y el Maquinista (El Transporte Público); B8: hoy en el valle y el álbum */
     if (!carrera.activa && !racha.activa && !paseo.activo && !circuito?.activo) {
@@ -653,7 +641,6 @@ async function iniciar() {
     $('p-fecha').textContent = new Date().toLocaleDateString('es-CO', { day: 'numeric', month: 'long' }) + ' · ' + ambiente.reloj;
     $('p-hoy-t').textContent = enGuatape ? 'Guatapé libre · navega hacia la Piedra' : enValle ? hoyValle() : e.terminado || !e.mision ? 'Orbe libre · el valle espera' : e.mision + ' · ' + e.nombre;
     $('p-hoy-d').textContent = barrio;
-    if (circuito?.puesta) { $('p-hoy-t').textContent = 'La bajada por Las Palmas'; $('p-hoy-d').textContent = 'La última entrega del día'; }
     /* 25‑dic: el nivel y el título de las temporadas (antes, un rango por las páginas que se tenían) */
     $('p-nivel').textContent = String(guardado.progreso.nivel); $('p-rango').textContent = temporadas.titulo();
     $('p-temporada-n').textContent = 'Temporada ' + temporadas.temporada().n; $('p-temporada-t').textContent = temporadas.temporada().nombre;
@@ -663,7 +650,7 @@ async function iniciar() {
     $('p-paginas').textContent = Math.round(guardado.paginas).toLocaleString('es-CO'); $('p-record').textContent = String(guardado.racha?.record || 0); $('p-estrellas').textContent = String(guardado.estrellas);
   };
   pintarPortada();
-  const irPortada = () => { const abre = circuito?.activo && circuito.primera; if (circuito?.activo) circuito.terminar('salir'); if (abre) { guardado.bajada.pendiente = true; circuito.preparar({ primera: true }); if (s5) camara.colocar(jugador.e); } salirBolsillo(); guardar(); enPortada = true; pausar(true); hud.mostrar(false); pintarPortada(); $('portada').hidden = false; };
+  const irPortada = () => { if (circuito?.activo) circuito.terminar('salir'); salirBolsillo(); guardar(); enPortada = true; pausar(true); hud.mostrar(false); pintarPortada(); $('portada').hidden = false; };
   /* «➜ Seguir la ciclorruta» sigue a mano 1 s después de pasar por el borde (el «coyote time» de los juegos de plataformas):
      quien va rápido y toca un instante tarde igual entra, desde el último punto en que estuvo cerca */
   let ultimaCiclovia = null, tCiclovia = -9;
@@ -963,30 +950,8 @@ async function iniciar() {
   if ($('postal-foto')) $('postal-foto').onclick = capturarPostal;
   /* la sugerencia de girar el celular: una vez por sesión, ya jugando y con los avisos del juego (antes se asomaba bajo la portada) */
   const sugerirGiro = () => { if (innerHeight > innerWidth && innerWidth < 500 && !sessionStorage.getItem('girar-visto')) { sessionStorage.setItem('girar-visto', '1'); hud.avisar('Gira el celular para ver más ciudad (o sigue así: la interfaz se acomoda)'); } };
-  /* al terminar la bajada: en la apertura, la historia vuelve al principio (la isla, a pie y sin nada); si no, se sigue en el valle */
-  const alTerminarBajada = async (motivo, { primera }) => {
-    guardado.bajada.pendiente = false;
-    if (motivo !== 'salir' && document.body.classList.contains('estreno')) { document.body.classList.remove('estreno'); $('p-jugar').textContent = '▶ Repartir'; }
-    if (motivo === 'otra') { irABajada(primera); return; }
-    if (motivo === 'historia') {
-      guardado.posValle = null; guardado.mundo = islaId; guardado.vehiculo = 'foot'; G.guardar(guardado); pausar(true); sonido.rodar(0, true);
-      $('carga').hidden = false; hud.carga('Meses antes, en una isla…', 0.1); const q = new URLSearchParams(location.search); q.set('mundo', islaId); q.set('empezar', '1'); location.search = q.toString(); return;
-    }
-    if (s5) camara.colocar(jugador.e); guardar();
-    if (motivo === 'valle' && primera) { await gps.irAqui(indice.inicio.posicion, 'El Alto de Las Palmas'); valle.llegada(); }
-  };
-  const irABajada = async (primera = false) => {
-    if (!(circuito instanceof Bajada) || circuito.activo) return;
-    if (carrera.activa || racha.activa || paseo.activo || jugador.nadando || jugador.lancha || jugador.avioneta || jugador.parapente) { hud.avisar('🏁 Termina lo que estás haciendo para correr', { ya: true }); return; }
-    agendaMentores?.cancelar(false); if (encargosVivos.activo) encargosVivos.cancelar('Encargo cancelado');
-    const texto = 'Subiendo a Las Palmas…', [x, z] = circuito.inicio; pausar(true); $('carga').hidden = false; hud.carga(texto, 0.3);
-    try { await mundo.asegurar(x, z, f => hud.carga(texto, 0.3 + 0.7 * f)); circuito.preparar({ primera }); circuito.empezar(); }
-    catch (e) { registrar('Bajada: ' + (e?.message || e)); hud.avisar('Ese punto no cargó: prueba otra vez'); }
-    finally { hud.listo(); pausar(false); }
-  };
   const jugar = () => {
     enPortada = false; sugerirGiro(); $('portada').hidden = true; hud.mostrar(true); sonido.iniciar(); pausar(false);
-    if (circuito?.puesta) { circuito.empezar(); return; }   /* la partida nueva: la bajada, y todo lo demás después */
     if (enValle) valle.llegada();   /* el valle: la bienvenida del Señor Lugares en el Alto de Las Palmas */
     else if (enGuatape) {
       guardado.valleVistos = guardado.valleVistos || [];
@@ -1029,11 +994,9 @@ async function iniciar() {
     return ok;
   };
   $('p-jugar').onclick = jugar;
-  if (circuito) $('p-circuito').onclick = () => { if (circuito instanceof Bajada) { if (circuito.puesta) return jugar(); jugar(); irABajada(); } else { jugar(); abrirCarreras(null); } };
+  if (circuito) $('p-circuito').onclick = () => { jugar(); abrirCarreras(null); };
   $('p-circuito').hidden = !circuito;
-  if (circuito instanceof Bajada) { const b = $('p-circuito'), t = [...b.querySelector('.et-ico').childNodes].find(n => n.nodeType === 3 && n.textContent.trim()); if (t) t.textContent = 'La bajada'; b.querySelector('small').textContent = 'En moto por Las Palmas'; }
-  if (abreBajada) { circuito.preparar({ primera: true }); pintarPortada(); document.body.classList.add('estreno'); $('p-jugar').textContent = '▶ Arrancar'; }   /* la primera vez, la portada solo tiene una cosa que hacer */
-  $('p-carrera').onclick=()=>{jugar();if(circuito?.activo)return;agendaMentores?.cancelar(false);const c=mundo.ciclovíaCerca(jugador.e.x,jugador.e.z,4.5);if(!c||!carrera.entrar(c))hud.avisar('Acércate a una ciclorruta verde para correr. No necesitas cambiar de mundo.');};
+  $('p-carrera').onclick=()=>{jugar();agendaMentores?.cancelar(false);const c=mundo.ciclovíaCerca(jugador.e.x,jugador.e.z,4.5);if(!c||!carrera.entrar(c))hud.avisar('Acércate a una ciclorruta verde para correr. No necesitas cambiar de mundo.');};
   $('p-garaje').onclick = () => abrirGaraje(() => pintarPortada());
   $('p-temporadas').onclick = () => temporadas.abrir(() => pintarPortada());
   /* correr contra el guía: la carrera sin fin desde la ciclorruta; si está lejos, el GPS lleva a la más cercana */
@@ -1045,8 +1008,8 @@ async function iniciar() {
     if (l) { const q = l.tramo.puntos[l.i - 1]; gps.irAqui?.([q[0], q[1]], 'la ciclorruta del reto'); hud.avisar('Sigue el GPS hasta la ciclorruta y toca «Seguir la ciclorruta»', { ya: true }); }
     else hud.avisar('Busca una ciclorruta verde para correr el reto', { ya: true });
   };
-  $('p-racha').onclick = () => { jugar(); if (circuito?.activo) return; agendaMentores?.cancelar(false); racha.iniciar(); };
-  $('p-bolsillo').onclick = () => { jugar(); if (circuito?.activo) return; agendaMentores?.cancelar(false); racha.iniciar(); entrarBolsillo(); };
+  $('p-racha').onclick = () => { jugar(); agendaMentores?.cancelar(false); racha.iniciar(); };
+  $('p-bolsillo').onclick = () => { jugar(); agendaMentores?.cancelar(false); racha.iniciar(); entrarBolsillo(); };
   /* 6‑dic (noche): el Maquinista y los Miradores en la portada del valle (antes de la racha de bolsillo); desde la 0.54 (A7), en Run City */
   if (maquinista || perspectivas) {
     const fila = document.querySelector('#portada .fila'), antes = $('p-bolsillo');
@@ -1116,13 +1079,12 @@ async function iniciar() {
           if (!guardado.bici.guia) { guardado.bici.guia = true; hud.avisar('En la bici: toca seguido el pedal para arrancar; sostén el botón grande rodando para levantar la rueda'); } }
         else pintar(bc, 'correr', 'Correr'); } }
       /* B7: el botón principal dice lo que hace aquí (saltar, levantar la rueda, volar o despegar); solo se toca el DOM si cambia */
-      { const ap = circuito?.puesta ? { icono: 'caballito', etiqueta: 'Caballito: sostén para levantar la rueda' } : accionPrincipal(jugador), k = ap.icono + '|' + ap.etiqueta; if (k !== principalAntes) { principalAntes = k; pintar($('b-saltar'), ap.icono, ap.etiqueta); } }
+      { const ap = accionPrincipal(jugador), k = ap.icono + '|' + ap.etiqueta; if (k !== principalAntes) { principalAntes = k; pintar($('b-saltar'), ap.icono, ap.etiqueta); } }
       const ctrl = hud.panelAbierto || paseo.activo ? { mx: 0, my: 0, correr: false, freno: false, saltar: false } : entrada.leer();
       /* el marco de la palanca se fija mientras se empuja (si no, al ir hacia la cámara se gira en círculos con ella) */
       const mag = Math.hypot(ctrl.mx, ctrl.my), dir = Math.atan2(ctrl.mx, ctrl.my);
       if (mag < 0.12 || refYaw === null || Math.abs(Math.atan2(Math.sin(dir - refDir), Math.cos(dir - refDir))) > 0.7) { refYaw = bolsillo ? 0 : camara.yaw; refDir = dir; }
       if(carrera.activa){const anterior={...jugador.e};carrera.paso(dt,ctrl);if(carrera.activa&&(trafico.bloquea(anterior,jugador.e,jugador.radio)||vivo.bloquea(anterior,jugador.e,jugador.radio)))carrera.choqueTrafico();}   /* B2: un carro del valle solo tumba en el cruce y con el rojo pasado */
-      else if (circuito?.activo && circuito.paso) circuito.paso(dt, ctrl);   /* la bajada lleva la moto por la vía */
       else if (circuito?.activo) { circuito.antes(dt, ctrl); jugador.paso(dt, circuito.control(ctrl), refYaw); circuito.despues(dt); }   /* N4: las carreras de carros */
       else jugador.paso(dt, ctrl, refYaw);
       trafico.paso(dt,jugador.e,jugador.radio);
@@ -1136,12 +1098,11 @@ async function iniciar() {
       cuadros++; if (ahora - fpsT > 1000) { fps = cuadros * 1000 / (ahora - fpsT); cuadros = 0; fpsT = ahora; }
       if (paseo.activo) paseo.paso(pausado ? 0 : Math.min(dtReal, 0.25));   /* con la pausa abierta, el paseo espera */
       const p = paseo.activo ? paseo.punto() : carrera.activa ? carrera.dibujar(alfa, dtReal) : jugador.dibujar(alfa, dtReal);
-      if (circuito?.puesta) circuito.dibujar(alfa, dtReal, pausado);
       if (++pasosCamara % 8 === 0) { colisiones.length = 0; colisiones.push(...mundo.cajasCerca(p.x, p.z, 60)); }
       /* en la portada la cámara gira despacio alrededor del Kilómetro Cero (una postal de fondo), salvo con «Menos movimiento»
          (A‑2 de la F7); en el Modo Postal, a mano */
       if (paseo.activo) paseo.camara(camara3);   /* en el cable: la vista desde la cabina */
-      else if (s5 && !carrera.activa) { camara.obstaculosDe(mundo, jugador.e); if (enPortada && !menosMovimiento) camara.orbitarManual(Math.min(dtReal, 0.05) * 0.08, 0); if (postal || enPortada) camara.paso(Math.min(dtReal, 0.05), jugador.e); camara.dibujar(alfa); if (enPortada && circuito?.fase === 'espera') circuito.posar(camara3, Math.min(dtReal, 0.05), vertical()); }
+      else if (s5 && !carrera.activa) { camara.obstaculosDe(mundo, jugador.e); if (enPortada && !menosMovimiento) camara.orbitarManual(Math.min(dtReal, 0.05) * 0.08, 0); if (postal || enPortada) camara.paso(Math.min(dtReal, 0.05), jugador.e); camara.dibujar(alfa); }
       else if (!carrera.activa) {
         camara.actualizar(Math.min(dtReal, 0.05), jugador.objetivo(p));
         /* § 5 panorámica: la cámara del motor llega a 46 m como máximo; el juego alarga su brazo según el acercamiento
@@ -1153,7 +1114,7 @@ async function iniciar() {
       if (menosMovimiento && !s5) { camara3.fov = Math.min(camara3.fov, vertical() ? 66 : 48); camara3.updateProjectionMatrix(); }
       CORTE.uCam.value.copy(camara3.position); CORTE.uJug.value.set(p.x, p.y + 1.0, -p.z);
       mundo.tapar(CORTE.uCam.value, CORTE.uJug.value);   /* lo que tapa la vista se oculta entero (8‑dic) */
-      if (circuito?.puesta) { const q = circuito.adelante(140); mundo.actualizar(q.x, q.z); } else mundo.actualizar(p.x, p.z);   /* en la bajada se arma primero lo que viene */
+      mundo.actualizar(p.x, p.z);
       if (lejos) lejos.paso(Math.min(dtReal, 0.25), camara3, p, { contemplando: !!perspectivas?.activo });   /* desde un cerro, el valle entero */
       let dtAmb = 0;
       if (!pausado) {
@@ -1166,7 +1127,7 @@ async function iniciar() {
         /* los relojes (la racha y las misiones con tiempo) cuentan el tiempo del juego, el de la física: en un celular lento
            los cuadros se alargan, pero el reloj no corre más rápido que el repartidor */
         const dtJuego = Math.min(0.25, Math.max(0, tJuego - tDibujo)); tDibujo = tJuego; dtAmb = dtJuego;
-        if (valle && !circuito?.puesta) valle.cuadro(jugador.e, jugador.id, dtJuego, carrera.estado());
+        if (valle) valle.cuadro(jugador.e, jugador.id, dtJuego, carrera.estado());
         if (mentoresValle.length) ponerMentores();
         if (agendaMentores) agendaMentores.pasoPasivo(Math.min(dtReal, 0.05), jugador.e, ambiente.hora, menosMovimiento, camara3);
         if (racha.activa) racha.cuadro(dtJuego);
@@ -1181,7 +1142,7 @@ async function iniciar() {
         if (vueloOn !== estadoVuelo) { estadoVuelo = vueloOn; const bs = $('b-saltar'); if (vueloOn) bs.setAttribute('aria-pressed', vueloOn); else bs.removeAttribute('aria-pressed'); bs.classList.toggle('activo', vueloOn === 'true'); }
         /* los carros, el camión, las motos y el triciclo no saltan (3‑dic, la física real): el botón ⤒ no se muestra con ellos */
         const D = jugador.dinamica();
-        { const bs = $('b-saltar'), sin = !jugador.avioneta && D?.salto === 0 && !circuito?.puesta; if (bs.hidden !== sin) bs.hidden = sin; }
+        { const bs = $('b-saltar'), sin = !jugador.avioneta && D?.salto === 0; if (bs.hidden !== sin) bs.hidden = sin; }
         /* la sensación de velocidad (3‑dic, el pedido del autor: el marcador con los km/h reales y la sensación de ir rápido): la
            cámara se aleja un 14 % y abre el lente 8° entre el 35 % y la máxima real de cada vehículo; desde el 55 %, las líneas
            de velocidad en los bordes. Nada de eso con «menos movimiento» */
@@ -1217,7 +1178,7 @@ async function iniciar() {
         }
         if (misionGuatape && !carrera.activa && !racha.activa && !paseo.activo) misionGuatape.cuadro(Math.min(dtReal, 0.05), jugador.e, !!jugador.lancha);
         if (postalesGuatape) postalesGuatape.paso(Math.min(dtReal, 0.05), p);
-        vida.paso(Math.min(dtReal, 0.05), { x: p.x, y: p.y, z: p.z, rumbo: jugador.e.rumbo, velocidad: jugador.e.velocidad, vehiculo: circuito?.puesta ? 'bajada' : jugador.id, enSuelo: jugador.e.enSuelo, nadando: jugador.nadando, lancha: jugador.lancha, avioneta: jugador.avioneta, estela: guardado.cos.estela || 't0', menosMovimiento });
+        vida.paso(Math.min(dtReal, 0.05), { x: p.x, y: p.y, z: p.z, rumbo: jugador.e.rumbo, velocidad: jugador.e.velocidad, vehiculo: jugador.id, enSuelo: jugador.e.enSuelo, nadando: jugador.nadando, lancha: jugador.lancha, avioneta: jugador.avioneta, estela: guardado.cos.estela || 't0', menosMovimiento });
         if (!enPortada && vida.cuenta.vuelos > 0) premio('palomas-plaza', 1, 'Vuelo de mañana');
         companero.paso(Math.min(dtReal, 0.05), { x: p.x, y: p.y, z: p.z, rumbo: jugador.e.rumbo, velocidad: jugador.e.velocidad, lancha: jugador.lancha }, menosMovimiento);
       }
@@ -1245,7 +1206,7 @@ async function iniciar() {
       if (jugador.biciActiva) jugador.biciJ.lideres = calleViva.ciclistasCerca(p.x, p.z);   /* el rebufo detrás de los ciclistas de la calle */
       /* B4: los pregones, los reclamos y el perro, solo andando libre (ni la portada, ni la pausa, ni un paseo, la carrera o un oficio) */
       calleViva.paso(dtAmb, { x: p.x, z: p.z, velocidad: jugador.e.velocidad, enSuelo: jugador.e.enSuelo !== false && !jugador.nadando && !jugador.lancha && !jugador.avioneta && !jugador.parapente }, ambiente,
-        { bolsillo, menosMovimiento, hablar: !pausado && !enPortada && !postal && !paseo.activo && !racha.activa && !carrera.activa, sinDeportistas: carrera.activa || !!circuito?.puesta });
+        { bolsillo, menosMovimiento, hablar: !pausado && !enPortada && !postal && !paseo.activo && !racha.activa && !carrera.activa, sinDeportistas: carrera.activa });
       if (albumValle) albumValle.paso(dtAmb, { x: p.x, z: p.z }, { menosMovimiento });
       if (calendario && (tCalendario += dtReal) > 1) {   /* B8: el calendario, una vez por segundo; avisa cuando algo empieza */
         tCalendario = 0; calendario = hoyEnElValle(new Date(), ambiente.hora); calleViva.fiesta = calendario.efectos.deportistas;
@@ -1280,7 +1241,6 @@ async function iniciar() {
   if (resolverVuelo(guardado, mundoDe(aquiId), g => G.guardar(g)) === 'error') throw Error('No se pudo guardar la llegada');
   bucle.iniciar(); bucle.pausar();
   hud.carga('¡Listo!', 1); hud.listo();
-  if (APERTURA.sigue) { delete hud.carga; jugar(); addEventListener('pointerdown', () => sonido.iniciar(), { once: true }); }   /* de la bajada se pasa al prólogo sin volver a la portada */
   /* (22‑dic, Fase 3) mientras se ve la portada, los programas de sombreado de lo que todavía no se ve (acabado.precalentar) */
   let precalentados = 0;
   setTimeout(() => { if (enPortada) try { precalentados = acabado.precalentar(escena, camara3); } catch { /* sin precalentar, se arman al aparecer, como antes */ } }, 600);
@@ -1299,7 +1259,7 @@ async function iniciar() {
       temporadas: temporadas.estado(), musica: musica.estado(), misionGuatape: misionGuatape?.estado() || null, album: albumValle ? albumValle.estado() : null, calendario: calendario ? { fecha: calendario.fecha, festivo: calendario.festivo, activos: calendario.eventos.filter(e => e.activo).map(e => e.id), fiesta: calleViva.fiesta } : null, trenes: trenes.estado(), cabinas: cabinas.estado(), paseo: paseo.estado(), circuito: circuito ? circuito.estado() : null, encargos: encargosVivos.estado(), guatape: postalesGuatape ? postalesGuatape.estado(jugador.e) : null, companero: companero.estado(), agendaMentores: agendaMentores ? agendaMentores.estado(ambiente.hora) : null, habilidades: [...jugador.habilidades], memoria: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, carrera: carrera.estado(), mision: prologoJ.estado(), tema: tema.aplicados, motor: motor.origen, manejo: guardado.ajustes.manejo || 'libre', auto: entrada.auto, mando: entrada.mandoConectado, postal, filtroPostal, racha: racha.estado(), perspectiva: s5 ? camara.perspectivaActual : null, distanciaCamara: s5 ? (camara.estado().distancia || null) : null, fallos: bucle.fallos || 0, ultimoFallo: bucle.ultimoFallo ? String(bucle.ultimoFallo) : null, sonido: sonido.estado, cicloviaCerca: !!mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5), ambiente: ambiente.estado(), trafico:trafico.estado(),vivo:vivo.estado(),semaforos:semaforos.estado(), utileria: utileria.estado(), vida: vida.estado(), vegetacion: vegetacion.estado(), fachadas: [...mundo.sectores.values()].filter(g => (g.userData.fachadas || []).some(m => m.visible)).length, estrellas: guardado.estrellas, logros: guardado.logros.length, vestuario: { ...guardado.cos }, bolsillo, gps: gps.estado(), cine: cine.estado(), calle: calleViva.estado(), personas: personas.estado(), resolucion: resolucion.estado(), pixeles: render.getPixelRatio()
     }),
     paginaMasCercana: () => coleccionables.masCercana(jugador.e),
-    ...(new URLSearchParams(location.search).has('depurar') ? { _escena: escena, _mundo: mundo, _jugador: jugador, _render: render, _camara3: camara3, _utileria: utileria, _interiores: interiores, _gps: gps, _lejos: lejos, _monte: monte, _calle: calleViva, _personas: personas, _agenda: agendaMentores, _trafico: trafico, _vivo: vivo, _acabado: acabado, _temporadas: temporadas, _bajada: circuito } : {}),
+    ...(new URLSearchParams(location.search).has('depurar') ? { _escena: escena, _mundo: mundo, _jugador: jugador, _render: render, _camara3: camara3, _utileria: utileria, _interiores: interiores, _gps: gps, _lejos: lejos, _monte: monte, _calle: calleViva, _personas: personas, _agenda: agendaMentores, _trafico: trafico, _vivo: vivo, _acabado: acabado, _temporadas: temporadas } : {}),
     /* la ruta por las calles hasta [x, z] (A* sobre la red vial cargada): la sigue el bot de las pruebas, con teclas */
     ruta: (x, z) => mundo.rutaVial([jugador.e.x, jugador.e.z], [x, z]),
     /* la ruta que muestra el GPS (la del motor: llega a la vía más cercana al destino y no cruza manzanas), con el destino al

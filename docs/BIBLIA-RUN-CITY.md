@@ -344,7 +344,6 @@ No se aflojan para que pasen: si una falla, se arregla el juego.
 | **0.64** | La isla de Orbe (A6): una costa con cabos, bahías y acantilados, crestas en la cordillera, tres ríos con su puente y un validador que comprueba que a pie se llega a toda la isla |
 | **0.65** | Pisos de verdad: 16 058 edificios del valle con los pisos del catastro de Medellín y la verificación por zonas |
 | **0.66** | La primera edición: gratis, 100 niveles en 10 temporadas, 12 idiomas, banda sonora propia y la misión de Guatapé |
-| **0.67** | La bajada: una partida nueva abre bajando en moto por Las Palmas (`juego/src/bajada.js`) |
 | **0.68** | La ciudad moderna: una fachada y una cubierta por tipo de edificio, vidrios que reflejan, la historia para leer (`docs/HISTORIA-RUN-CITY.md`) y el plan de lanzamiento |
 
 El detalle, versión por versión, está en `VERSION.json` y en `docs/BITACORA.md`, que es el diario de cada sesión.

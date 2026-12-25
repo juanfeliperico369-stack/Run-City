@@ -2,6 +2,15 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 25‑dic‑2026 · 0.68.0, el cierre
+- **Se quitó la bajada por Las Palmas** («Nada de palmas», el autor): el modo, su vía, sus textos en los 12 idiomas, su prueba y sus herramientas; también salió del lema de la portada y de la tienda, y de los planes de lanzamiento y comunidad. No alcanzó a publicarse. Una partida nueva empieza en Orbe, a pie y sin nada.
+- Se unió la rama del PR #217 (la ciudad moderna) con lo que queda del #218.
+- `herramientas/idiomas/armar.py` ya no borra lo traducido directo en los JSON.
+- **Arrancar ya no se traba en equipos lentos:** los programas de sombreado se preparan de a uno por cuadro (`acabado.js`, `_avanzar`). Antes iban todos juntos: en el emulador era un cuadro de 15 s.
+- En vertical, el nombre del lugar va al lado del nivel y no se monta con él.
+- La prueba del emulador da 45 s a la respuesta del protocolo (dibuja sin tarjeta gráfica). Lo que comprueba del juego no cambió.
+- ⏳ Sin probar: un celular modesto de verdad.
+
 ## 25-dic-2026 · 0.68.0 «La ciudad moderna» (fachadas, cubiertas, historia y lanzamiento)
 - **Las fachadas** (`comun/modelos/fachadas.js`, el punto 1 de `docs/RELEVO-25DIC.md`): 13 capas en una sola textura (`DataArrayTexture`), con 10 fachadas y 3 cubiertas. Cada edificio toma la suya por su destino, su tipología o su altura (`capaDe`). El dibujo se hace en el teléfono, sin archivos de imagen.
 - **Los vidrios** (`juego/src/mundo.js`): reflejan el cielo y el sol, unas ventanas tienen cortina, y de noche cada una se prende por su cuenta. Las oficinas llevan vidrio de espejo. Sobraron el `emissiveMap` y el cambio de programa al anochecer.

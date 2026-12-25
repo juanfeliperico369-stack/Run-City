@@ -155,7 +155,7 @@ export class Cine{
         if(seguro(this.mundo,x,z)&&!this.agentes.some(b=>b!==a&&Math.hypot(b.x-x,b.z-z)<.65)){a.x=x;a.z=z;a.ang=Math.atan2(dx,-dz);}else a.meta=null;
       }
     }
-    if(a.y===null||a.meta)a.y=this.mundo.superficie(a.x,a.z,0).h;const y=a.y;if(!Number.isFinite(y)||this.despejar?.(a.x,a.z))continue;
+    if(a.y===null||a.meta)a.y=this.mundo.superficie(a.x,a.z,0).h;const y=a.y;if(!Number.isFinite(y))continue;
     const m=a.dog?this.dog:this.human,i=a.dog?d++:h++;
     this._o.position.set(a.x,y+(a.meta&&!menosMovimiento?Math.abs(Math.sin(this.t*8+a.fase))*.015:0),-a.z);m.geometry.attributes.pasoAgente.setXY(i,a.fase,a.meta&&!menosMovimiento?(a.huida?1.2:1):0);
     this._o.rotation.set(0,a.ang,0);this._o.scale.setScalar(1);this._o.updateMatrix();m.setMatrixAt(i,this._o.matrix);

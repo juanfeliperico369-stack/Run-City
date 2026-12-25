@@ -12,11 +12,6 @@ Alguien sin nada entra a repartir una revista en una isla y termina firmando la 
 
 ## El relato
 
-### La apertura: seis de la tarde en Las Palmas
-Medellín, seis de la tarde. Una moto prestada, la maleta de EMSAY a la espalda y la última entrega del día, toda en bajada. El valle se va prendiendo abajo, ventana por ventana. Quien maneja pasa entre los carros como si la vía le perteneciera, levanta la rueda en la recta y recoge las páginas que trae el viento.
-
-Es el mejor repartidor de EMSAY. Pero todo empezó meses antes, en una isla, a pie y sin nada.
-
 ### Orbe: la rotativa en blanco
 Es domingo y son las seis de la mañana. En la Plaza de la Rotativa, frente al Kilómetro Cero, la máquina que imprime EMSAY amanece en blanco. Sobre los rodillos hay una nota: **«Las palabras se fueron a rodar»**. Una brisa brava regó media edición por la isla: por el Malecón, por los andamios de Pequeña Lagos, por las barandas del Barrio Sakura.
 
@@ -31,7 +26,7 @@ Y entonces llega el boletín más grande en la historia de EMSAY: la revista abr
 ### El valle: llegar
 «Aterrizarás arriba, en Rionegro, con el aire frío pegándote en la cara. Te dejé una bicicleta lista. No tomes carro: baja por Las Palmas y conoce el valle como se debe».
 
-La primera bajada es muy distinta de la que abrió la historia: en bicicleta, despacio, entre la neblina y con una voz en la radio. En una curva la neblina se abre y aparece todo: una cuna de ladrillo, río y lomas, de Barbosa a Caldas. Abajo, en el Parque Berrío, la voz tiene cara. El Señor Lugares presenta a quienes mueven el valle: **Gómez**, de Las Bicis, y **Rosalba**, de El Transporte Público. Con ellos se aprende a ir estación por estación, a llegar a tiempo y a combinar las dos cosas: el doble pulso del valle.
+Llega en bicicleta, despacio, entre la neblina y con una voz en la radio. En una curva la neblina se abre y aparece todo: una cuna de ladrillo, río y lomas, de Barbosa a Caldas. Abajo, en el Parque Berrío, la voz tiene cara. El Señor Lugares presenta a quienes mueven el valle: **Gómez**, de Las Bicis, y **Rosalba**, de El Transporte Público. Con ellos se aprende a ir estación por estación, a llegar a tiempo y a combinar las dos cosas: el doble pulso del valle.
 
 ### El valle: quedarse
 EMSAY estrena sede junto al río. La primera edición del valle sale para los estudiantes de la Universidad. Gómez no deja rodar a nadie sin equipo de seguridad, y Rosalba manda la revista por cable, ladera arriba, a barrios donde nunca había llegado.
@@ -78,7 +73,6 @@ Le presta su acera.
 1. **El Señor Lugares da la cara dos veces.** En las misiones se le conoce en el Parque Berrío (M‑06), y la temporada 7 dice que «por fin da la cara». Propuesta: que en la temporada 7 ya sea un conocido y lo nuevo sea la pared de los retratos.
 2. **La carta de doña Correo** («todavía no») no se vuelve a abrir. Propuesta: que se abra en el final y diga «ya».
 3. **El jugador, ¿tiene nombre?** Hoy no. Puede escribirlo al empezar, y así saldría en el tablero de Kiko y en la portada.
-4. **La apertura.** Se presenta como el futuro. ¿Quiere que la historia vuelva a esa misma tarde cuando se llegue al nivel 100?
 
 <!-- ANEXO: lo escribe herramientas/historia.mjs -->
 
@@ -316,8 +310,6 @@ Don Gustavo fundó EMSAY en una bicicleta antigua. Te espera en el Kilómetro Ce
 - Nivel 100: Título «La Primera Edición»
 
 ## B. Las misiones de Orbe (el prólogo)
-
-**La apertura, bajando por Las Palmas:** Medellín. Seis de la tarde. La última entrega del día va para abajo. Mueve la palanca de lado y pasa entre los carros. Sostén el botón grande: caballito. Pasa raspando y encadena. ¡Eso vale!
 
 ### M-01 · Tinta fresca en el Malecón
 - Recoge 12 páginas de la edición que se llevó el viento
