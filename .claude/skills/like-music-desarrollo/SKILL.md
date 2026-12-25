@@ -13,13 +13,15 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 | `web/js/metricas.js` | Funciones puras: `cuenta()`, `construirObras()`, `resumir()`, `hallazgos()` |
 | `web/js/historia.js` | Funciones puras del tiempo: `tramoAnterior()`, `hitos()`, `comoHoy()`, `mezcla()`, `coleccion()`, `capitulos()` y `ROCAS` del Corte |
 | `web/js/estado.js` · `almacen.js` | Estado único y IndexedDB; `agregarEscuchas()` evita repetidas |
-| `web/js/catalogo.js` | MusicBrainz, Wikipedia e iTunes |
+| `web/js/catalogo.js` | MusicBrainz (una consulta por segundo) y Wikipedia |
 | `web/js/importar.js` · `etiquetas.js` | Historiales y ZIP · etiquetas de los audios |
 | `web/js/reproductor.js` | Cola y controles; `<audio>` en web, servicio nativo en Android |
-| `web/js/puentes.js` | Servicios, YouTube, Spotify PKCE, ListenBrainz, eventos nativos |
+| `web/js/puentes.js` | Servicios que se abren, YouTube y eventos nativos. **No** volver a conectar la API de Spotify: prohíbe anuncios, trivia y estadísticas |
 | `web/js/relatos.js` | Pantallas: Corte, calendario, día y mezcla |
 | `web/js/sonido.js` | Ecualizador y volumen parejo en la web; `gananciaAnotada()` y `volumenMedio()` puras. En Android los hacen `ServicioMusica` y `Volumen.java` con la misma regla |
 | `web/js/letra.js` | Letras propias: `leerLrc()`, `escribirLrc()`, `lineaEn()` puras; se guardan por versión en `varios/letras` |
+| `web/js/esteticas.js` | Estéticas: colores y carátulas. La forma de las piezas, en `estilos.css` por `data-e` |
+| `web/js/acogida.js` · `privacidad.js` | Bienvenida, escoger estética y pantalla de datos · texto único de privacidad, también para `privacidad.html` |
 | `web/js/vistas.js` · `arte.js` · `app.js` | HTML · gráfica · rutas y acciones (`data-a`) |
 | `android/…/EscuchaExterna.java` | Mide lo que suena en otras apps |
 | `android/…/ServicioMusica.java` | Música en segundo plano |
@@ -40,10 +42,16 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 
 ## Diseño (1.2, pedido del autor: minimalista, intuitivo, neón, complementarios, amable con la vista)
 - **Cifras de capas** (`cifraCapas()` en `arte.js`): dígitos dibujados por nosotros; cada capa de color es una familia de versión, con la original abajo. Son el sello de la app: una por pantalla.
-- **Carátulas** (`caratula()`): disco neón enterrado entre capas. `MINERALES` son pares: cuatro profundidades de un tono y su complementario. Nunca usan los colores de las versiones con otro sentido.
 - **Color:** fondo índigo profundo, nunca negro puro. Aguamarina (`--accion`) es lo que se toca; coral (`--contra`) es su complementario, para el acento y lo que baja. El reproductor y la barra toman `tonoDe(canción)`.
 - **El brillo** solo va en la cifra principal y en el botón de reproducir. Sin degradados, sin sombras decorativas, sin líneas entre filas.
 - Al cambiar un color: `node tools/paleta.mjs` (contraste y daltonismo) debe pasar en claro y oscuro.
+
+## Estéticas (1.6)
+- Lo de «Diseño» vale para Neón. Para sumar una estética: ficha en `ESTETICAS`, juegos de cinco colores en `COLORES` (el primero el más oscuro, los dos últimos los más vivos), función en `DIBUJOS`, y en `estilos.css` sus dos bloques `[data-e=x]` y `.oscuro[data-e=x]`. Agregarla también en `tools/paleta.mjs`, que debe pasar.
+- La estética cambia letra, forma y dibujo; nunca el orden, los tamaños de toque ni el significado de un color.
+- El contorno de las cifras es un filtro (`--brillo`); en las tarjetas lo repite `--contorno` (color, grosor, corrido en x y en y).
+- `esteticaDe(semilla)` decide; en «Cambiante» manda el artista. `vestir()` en `app.js` la aplica.
+- Si la app empieza a enviar o guardar algo nuevo, se cambia `privacidad.js` en la misma versión.
 
 ## Arte y escucha (1.3)
 - `pulso.js` mide graves, agudos y golpes del archivo real cada 50 ms. En Android el archivo llega por `/sonido/<id>` (`MainActivity.sonido`).
