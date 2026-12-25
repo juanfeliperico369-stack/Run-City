@@ -2,6 +2,13 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 22-dic-2026 · 0.65.0 «Pisos de verdad» (la verificación del valle por zonas)
+- El autor pidió estabilizar (✅: `main` en la 0.64.0 con la CI en verde, la copia del motor exacta, la sintaxis de `juego/src`, `comun` y `herramientas` sin errores, las skills iguales y la versión igual en `VERSION.json`, el APK y la ficha) y seguir con la verificación del craqueo (punto 6 del 14‑dic).
+- `mundo/tuberia/valle/verificar_zonas.py` (10 s): por barrio, qué está medido y qué es estimado, y lo que no cuadra (alturas contra pisos, torres fuera de su barrio, casas enormes, huellas diminutas, carriles que no caben en la calzada, anchos y pendientes de más del 40 %). Deja `docs/VERIFICACION-VALLE.md` y `mundo/valle/fidelidad/verificacion-zonas.json`.
+- `mundo/tuberia/valle/alturas_catastro.py` (50 s, con la caché en `.cache/`, fuera del repositorio): baja las construcciones del catastro de la Alcaldía (ArcGIS abierto: «3DConstruccciones» y «Construcciones», 57 138 con pisos) y, donde cubren la mitad de una huella, le pone los pisos de la más alta que cubra el 10 % (3 m por piso más 1). 16 058 huellas cambian (13 429 estimadas, 2 564 de relleno y 65 por pisos); 355 «casas» de 4 pisos o más pasan a edificio. Las torres de relleno de 85 a 91 m en El Poblado que el catastro da de 3 a 6 pisos bajan, y las de 30 pisos suben. Los créditos del juego nombran el catastro.
+- Probado: `validar.py` del valle en verde (5 780 sectores, el más pesado de 147 KB), `arte-tienda` con las novedades de la 0.65.0, la sintaxis de `hud.js`.
+- Falta: el catastro del resto del valle, cotejar con fotos lo demás (desde esta sesión no se llega a los servicios de fotos ni a Overpass), volver a armar las teselas de lo lejano con las alturas nuevas y aplicar lo cotejado al reconstruir.
+
 ## 22-dic-2026 · 0.64.0 «La isla de Orbe» (A6, fase 1)
 - **La costa** (`mundo/orbe/expansion-v2/isla.mjs`): una silueta redibujada de 42 puntos, con la caleta del sur, Punta Sal, la bahía de las Fincas, el cabo del Faro, la bahía de Brisamar, los Farallones, la Ensenada del Norte, el Cabo de la Bruma y la caleta del oeste. Un fractal de punto medio (de 900 m a 50 m, con semilla) le pone cabos y entrantes. No se mueve donde están los hitos, los caminos, las playas ni la costa de la ciudad de hoy. Si la costa se cruzara consigo misma, el generador se detiene.
 - **El relieve** (`generar.mjs`): el dominio deformado (nada de colinas redondas) y crestas en la cordillera. La orilla vieja de la capital ya no es un escalón: se funde con el campo en 450 m.

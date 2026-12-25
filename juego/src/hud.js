@@ -20,6 +20,7 @@ const CREDITOS = `<details class="creditos" id="a-creditos"><summary>Créditos y
 <li>Las huellas de los edificios: Google Open Buildings (CC BY 4.0) y Microsoft ML Building Footprints (ODbL), vía Overture Maps Foundation.</li>
 <li>El relieve: SRTM de la NASA (dominio público), vía AWS Terrain Tiles.</li>
 <li>Los barrios, la malla vial y el espacio público: datos abiertos de la Alcaldía de Medellín y de Itagüí, Envigado y Sabaneta.</li>
+<li>Los pisos de los edificios de El Poblado, Popular, Robledo y Villa Hermosa: el catastro de la Alcaldía de Medellín, en sus datos abiertos.</li>
 </ul>
 <p>El mapa del juego es una base de datos derivada de OpenStreetMap y se comparte con la misma licencia ODbL.</p>
 <p>Los gráficos 3D usan Three.js (licencia MIT; Copyright 2010–2024 Three.js Authors).</p>
