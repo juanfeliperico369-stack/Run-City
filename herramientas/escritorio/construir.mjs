@@ -14,7 +14,7 @@ fs.rmSync(app, { recursive: true, force: true }); fs.mkdirSync(app, { recursive:
 fs.renameSync(path.join(sal, 'web-' + edicion), path.join(app, 'juego-web'));
 fs.copyFileSync(path.join(AQUI, 'principal.cjs'), path.join(app, 'principal.cjs'));
 const paquete = JSON.parse(fs.readFileSync(path.join(AQUI, 'package.json'), 'utf8'));
-fs.writeFileSync(path.join(app, 'package.json'), JSON.stringify({ name: 'run-city', productName: 'Run City', version: V, main: 'principal.cjs' }));
+fs.writeFileSync(path.join(app, 'package.json'), JSON.stringify({ name: 'run-city', productName: 'Run City', version: V, author: 'Run City', description: 'Run City', main: 'principal.cjs' }));
 const iconos = { win32: '.ico', darwin: '.icns' }, icono = iconos[sistema] && path.join(AQUI, 'icono' + iconos[sistema]);
 const [carpeta] = await packager({ dir: app, out: sal, overwrite: true, platform: sistema, arch: arco, electronVersion: paquete.devDependencies.electron, name: 'Run City', executableName: sistema === 'linux' ? 'run-city' : 'Run City', appBundleId: 'com.runcity.escritorio', appVersion: V, appCopyright: 'Run City © 2026, una obra de su autor', prune: false, asar: true, ...(icono && fs.existsSync(icono) ? { icon: icono } : {}) });
 const extra = edicion === 'completa' ? '-Completa' : '', nombre = { win32: `RunCity-Windows${extra}.zip`, darwin: `RunCity-Mac${extra}.zip`, linux: `RunCity-Linux${extra}.tar.gz` }[sistema], destino = path.join(sal, nombre);
