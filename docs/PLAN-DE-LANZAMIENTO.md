@@ -21,9 +21,9 @@ Una aclaración sobre Amazon: su tienda para teléfonos Android cerró el 20 de 
 | Etapa | Cuándo | Qué se hace | La puerta para pasar |
 |---|---|---|---|
 | **0. Cuentas y papeles** | Ene 2027 | Verificar la identidad de desarrollador de Android, abrir Google Play, registrar la obra y pedir la marca, correo de contacto, mudar la web | Cuentas abiertas y web en el servidor nuevo |
-| **1. Prueba cerrada** | Ene–feb | 12 probadores durante 14 días seguidos en Google Play (lo exige a las cuentas personales nuevas); la web, abierta para todos | Sin cierres inesperados en 14 días; 8 de cada 10 terminan la bajada sin ayuda |
+| **1. Prueba cerrada** | Ene–feb | 12 probadores durante 14 días seguidos en Google Play (lo exige a las cuentas personales nuevas); la web, abierta para todos | Sin cierres inesperados en 14 días; 8 de cada 10 terminan la primera misión sin ayuda |
 | **2. Colombia** | Mar–abr | Google Play en Colombia y la Página Oficial con anuncios y donación; la convocatoria Crea Digital (MinTIC), si abre; gamescom latam (22–25 abr) | 22 % vuelve al día siguiente (la mediana del mercado) |
-| **3. Steam, la página** | Antes del 25 de abril | La página de Steam con la demo (la bajada por Las Palmas) y la inscripción al Next Fest | 1.000 listas de deseos |
+| **3. Steam, la página** | Antes del 25 de abril | La página de Steam con la demo (la primera temporada, en Orbe) y la inscripción al Next Fest | 1.000 listas de deseos |
 | **4. Latinoamérica y el mundo** | May–jun | Google Play en todos los países con los 12 idiomas; **Steam Next Fest, 14–21 jun** | — |
 | **5. La versión de US$ 3** | Jul–sep | Steam, luego Epic y Microsoft Store; App Store cuando haya cuenta de Apple y un Mac | Los costos de cada tienda, recuperados antes de abrir la siguiente |
 | **6. El valle en vivo** | Oct en adelante | SOFA en Bogotá; un cambio con la ciudad cada mes (Feria de las Flores, alumbrados) | — |
@@ -68,7 +68,7 @@ Los identificadores públicos van en `contenido/run-city/negocio.json`. Lo que e
 
 ## El día del lanzamiento
 - **Una semana antes:** ficha, capturas y tráiler listos; el kit de prensa en la Página Oficial; la versión, congelada.
-- **Ese día:** publicar de martes a jueves en la mañana; el video de la bajada en todas las redes; estar pendiente de los comentarios.
+- **Ese día:** publicar de martes a jueves en la mañana; el primer video en todas las redes; estar pendiente de los comentarios.
 - **Los tres días siguientes:** solo arreglos. Nada nuevo.
 - **A la semana:** mirar cuántos volvieron, dónde se van y qué piden, y escribirlo en `docs/PLAN-VIVO.md`.
 

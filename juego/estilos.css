@@ -229,7 +229,6 @@ button.icono { display: inline-flex; align-items: center; justify-content: cente
 .portada-minima .ficha-repartidor .barra-f { display: none; }
 .portada-minima #portada .fila { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 7px; } .portada-minima #portada .fila .ancho { grid-column: auto; }
 .portada-minima #portada .fila button { padding: 3px 5px; min-height: 48px; font-size: 13px; line-height: 1.1; align-content: center; justify-items: center; text-align: center; overflow-wrap: anywhere; } .portada-minima #portada .fila button svg { display: none; }
-body.estreno #portada .fila, body.estreno #portada .temporada, body.estreno .ficha-repartidor, body.estreno #portada .nota { display: none; }   /* la primera vez: el título, la bajada y un botón */
 .portada-justa .ficha-repartidor { margin-top: 8px; } .portada-justa #portada .primario, .portada-justa #portada .fila { margin-top: 8px; }
 @media (orientation: landscape) and (max-height: 600px) {
   #portada { place-items: center end; padding: 8px 14px; }
@@ -591,31 +590,5 @@ body.en-circuito #b-bajarse, body.en-circuito #b-accion { display: none !importa
 @media (orientation: landscape) and (max-height: 500px) { body.en-circuito #hud #aviso { top: calc(var(--seguro-arriba) + 64px); max-width: calc(44vw / var(--escala-ui, 1)); } }
 @media (prefers-reduced-motion: reduce) { .cr-medidor b { transition: none; } }
 
-/* 25‑dic: la bajada en moto por Las Palmas (bajada.js). El centro queda libre: los puntos arriba a la izquierda, los recuadros de la
-   apertura (como en una historieta) abajo del todo y el grito de cada jugada arriba, donde la moto no lo tapa */
-body.en-bajada #mision, body.en-bajada #lugar, body.en-bajada #billetera, body.en-bajada #nivel-hud, body.en-bajada #b-correr, body.en-bajada #b-vehiculo, body.en-bajada #b-auto,
-body.en-bajada #b-bajarse, body.en-bajada #b-accion, body.en-bajada #b-perspectiva, body.en-bajada #aviso, body.en-bajada #gps-letrero { display: none !important; }
-#bj-hud, #bj-saltar, #bj-golpe, #bj-vineta { zoom: var(--escala-ui, 1); }
-#bj-hud { position: absolute; left: 10px; top: calc(var(--seguro-arriba) + 8px); min-width: 150px; padding: 6px 10px 8px; background: #eef1e8; color: #12201b; border: 3px solid #12201b; border-radius: 3px;
-  box-shadow: 4px 4px 0 #a8442b; font-variant-numeric: tabular-nums; pointer-events: none; }
-.bj-fila { display: flex; align-items: baseline; gap: 6px; font-size: 13px; font-weight: 700; }
-#bj-puntos { font-size: 24px; font-weight: 900; line-height: 1; }
-#bj-paginas { margin-left: auto; padding-left: 8px; font-style: normal; font-weight: 800; }
-.bj-via { display: block; height: 7px; margin-top: 6px; background: #c9d2c4; border: 1.5px solid #12201b; }
-.bj-via b { display: block; width: 0; height: 100%; background: #a8442b; }
-#bj-saltar { position: absolute; left: 10px; top: calc(var(--seguro-arriba) + 96px); padding: 0 12px; max-width: calc(100vw / var(--escala-ui, 1) - 148px); white-space: normal; line-height: 1.15; }
-#bj-golpe { position: absolute; left: 50%; top: 30%; transform: translateX(-50%) rotate(-4deg); padding: 2px 14px 4px; white-space: nowrap; font-size: 27px; font-weight: 900; font-style: italic; color: #12201b; background: #f4c430;
-  border: 3px solid #12201b; box-shadow: 5px 5px 0 #12201b; pointer-events: none; animation: bj-pega .16s ease-out; }
-@keyframes bj-pega { from { transform: translateX(-50%) rotate(-10deg) scale(1.7); opacity: 0; } }
-#bj-vineta { position: absolute; left: 10px; top: calc(var(--seguro-arriba) + 154px); max-width: min(250px, calc(100vw / var(--escala-ui, 1) - 148px)); margin: 0; padding: 8px 12px; background: #f4c430; color: #12201b; border: 3px solid #12201b; box-shadow: 4px 4px 0 #12201b; font-size: 16px; font-weight: 800; line-height: 1.25; pointer-events: none; }
-.bj-total { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 8px; margin: 0 0 8px; }
-.bj-total b { font-size: 44px; line-height: 1; font-weight: 900; font-variant-numeric: tabular-nums; }
-.bj-total em { padding: 2px 10px; font-style: normal; font-weight: 800; color: #12201b; background: #dfe5da; border: 2px solid #12201b; }
-.bj-total em.bj-oro { background: #f4c430; } .bj-total em.bj-plata { background: #cfd8d8; } .bj-total em.bj-bronce { background: #d99a6c; }
-.bj-datos { display: grid; gap: 4px; margin: 0 0 12px; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
-.bj-datos li { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1.5px solid rgba(18, 32, 27, .18); }
-.bj-relato { margin: 0 0 12px; font-size: 17px; font-weight: 700; line-height: 1.35; }
-@media (orientation: landscape) and (max-height: 500px) { #bj-saltar { top: calc(var(--seguro-arriba) + 92px); } #bj-vineta { top: calc(var(--seguro-arriba) + 8px); left: 190px; max-width: calc(34vw / var(--escala-ui, 1)); } #bj-golpe { top: 30%; } }
-@media (prefers-reduced-motion: reduce) { #bj-golpe { animation: none; } }
 /* 25‑dic: en vertical, el lugar va al lado del nivel (comic.css) y nunca debajo: con un nombre largo se montaban en pantallas de 360 px */
 @media (orientation: portrait) and (max-width: 480px) { #lugar { left: calc(62px / var(--escala-ui, 1)); transform: none; max-width: calc((100vw - 72px) / var(--escala-ui, 1)); } }

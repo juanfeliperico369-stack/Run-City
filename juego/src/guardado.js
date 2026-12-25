@@ -35,8 +35,6 @@ export const BASE = Object.freeze({
   /* F4: implementos de seguridad comprados con Hojas/Créditos, vehículo acuático elegido y Actos 2–3 en el valle */
   seguridad: [], acuatico: 'lancha', encargosHechos: 0, cablesUsados: 0,
   acto2: { v: 0, paso: 0, estaciones: [], terminado: false, carrera: 0, empezadas: [], misiones: [], ultima: '' },
-  /* 25‑dic: la bajada por Las Palmas (bajada.js): «pendiente» solo en una partida nueva, hasta que la juegue o la salte */
-  bajada: { pendiente: false, veces: 0, mejor: 0 },
   guatape: { paso: 0, halladas: 0, empezada: false, terminada: false },   // 25‑dic: la misión M‑15 (guatape-mision.js)
   acto3: { v: 0, paso: 0, estaciones: [], terminado: false, carrera: 0, empezadas: [], misiones: [], ultima: '' },
   /* las ediciones EnCicla y El Metro, cada una en su ranura (edicion.js): la misión activa, las cumplidas, lo medido en el valle

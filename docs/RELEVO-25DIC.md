@@ -2,7 +2,7 @@
 
 > El autor, el 25‑dic: «Publica todo lo que hiciste, dile a la otra IA que lo agregue y para que la otra IA continúe». Aquí está lo que recibe la sección que sigue. Las reglas son las de `CLAUDE.md`; los estados, los de `docs/PLAN-VIVO.md`.
 
-> **Al día (25‑dic, 0.68.0 «La ciudad moderna»):** el punto 1 está ✅. Del punto 3 están ✅ la historia, el plan de lanzamiento y el de comunidad, y los documentos que contradecían el modelo. El punto 2 está ✅ con la 0.67.0 «La bajada» (la hizo la otra sesión, PR #218); falta el botón para compartir el clip. Lo que sigue: lo demás del punto 3. El detalle, en `docs/BITACORA.md`.
+> **Al día (25‑dic, 0.68.0 «La ciudad moderna»):** el punto 1 está ✅. Del punto 3 están ✅ la historia, el plan de lanzamiento y el de comunidad, y los documentos que contradecían el modelo. El punto 2 está ⏹: el autor descartó la bajada por Las Palmas. Lo que sigue: lo demás del punto 3. El detalle, en `docs/BITACORA.md`.
 
 ## El prompt (para pegar)
 > Sigues Run City (`juanfeliperico369-stack/Run-City`) desde la 0.68.0. Trae `main` a tu rama, lee `CLAUDE.md`, `docs/RELEVO-25DIC.md` y `docs/PLAN-VIVO.md`, y continúa por el punto 3 de «Lo que sigue». Trabaja en tu rama, con PR a `main`; nunca fuerces un push. Al terminar: versión, bitácora, plan vivo, un aviso en `coord/buzon/` y un informe corto al autor.
@@ -35,9 +35,9 @@
 **Al terminar:** capturas antes y después en El Poblado (14000, 20455), el Centro (14574, 26030) y Las Palmas (15439, 23640), de día y de noche; y el rendimiento medido. La sección de EnCicla también está trabajando en los edificios 3D: conviene hablarlo para no hacerlo dos veces.
 
 ### 2. Adelantarse
-> ✅ La bajada por Las Palmas ya abre el juego (0.67.0): el autor dijo que sí. Detalle en `docs/BITACORA.md`. Al cambiar el dibujo de las vías del valle hay que volver a correr `node herramientas/medir-bajada.mjs`.
+> ⏹ **Nada de Las Palmas** (el autor, 25‑dic). La bajada en moto que abría el juego se quitó entera antes de publicarse, con el lema y los planes que la nombraban. No volver a proponerla. Una partida nueva empieza en Orbe, a pie y sin nada.
 
-Hay otro juego de Medellín en Instagram, «Metrallo City» (cuenta saamur.ai), con unos 3.100 me gusta. Según sus textos (los videos no se pudieron ver): beta gratuita para mayores de 18, primero en Android, con bajada nocturna por Las Palmas, carreras por El Poblado, robo de carros y helicóptero. **No se copia nada.** Lo que Run City tiene y ese juego no anuncia: todo público, historia de 100 niveles, el valle con datos reales, Orbe y Guatapé. Propuesta, por confirmar con el autor: que los primeros 30 segundos sean una bajada en moto por Las Palmas al atardecer con el valle prendido al fondo, y un botón para grabar y compartir el clip.
+Hay otro juego de Medellín en Instagram, «Metrallo City» (cuenta saamur.ai), con unos 3.100 me gusta. Según sus textos (los videos no se pudieron ver): beta gratuita para mayores de 18, primero en Android, con bajada nocturna por Las Palmas, carreras por El Poblado, robo de carros y helicóptero. **No se copia nada.** Lo que Run City tiene y ese juego no anuncia: todo público, historia de 100 niveles, el valle con datos reales, Orbe y Guatapé.
 
 ### 3. Lo que quedó sin probar o sin hacer
 - jugar la M‑15 entera en el navegador (hoy la cubre su lógica, `pruebas/mision-guatape.mjs`) y oír la música en un celular modesto;

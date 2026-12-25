@@ -2,7 +2,7 @@
 /* Run City · lo que se publica (la web y el APK) es un solo juego (pedido del autor, 29‑nov: «solo un juego, Run City, nada de
    borradores, sujetos de prueba ni varias opciones de lo mismo»). Juega el paquete de `construir-orbe.mjs --publicar` en
    Chromium móvil (412 × 860, táctil), con toques reales y esperando por estado:
-   1. la portada abre Run City y «Jugar» abre la bajada por Las Palmas en una partida nueva, sin errores;
+   1. la portada abre Run City y «Jugar» entra a la isla del paquete, Orbe II, sin errores;
    2. no va la escena de pruebas del motor (juego/orbe/), ni la isla de antes, ni vitrinas, ni botones de diagnóstico en la
       portada; «?mundo=orbe» es la misma isla del paquete;
    3. el Valle de Aburrá carga desde el mismo paquete (la llegada, en el Alto de Las Palmas), con su barrio y sin errores;
@@ -65,10 +65,10 @@ async function jugar(url, guardado) {
   return e;
 }
 try {
-  /* 1. una partida nueva abre con la bajada por Las Palmas (25‑dic) */
-  const abre = await jugar('/juego/');
-  assert.equal(abre.mundo, 'valle', 'una partida nueva abre en el valle, con la bajada'); assert.equal(abre.vehiculo, 'moto');
-  /* 2. «?mundo=orbe» es la isla del paquete, y la escena del motor no está */
+  /* 1. la isla del paquete */
+  const isla = await jugar('/juego/');
+  assert.equal(isla.mundo, 'orbe-ii', 'la isla del paquete es Orbe II');
+  /* 2. «?mundo=orbe» es la misma isla, y la escena del motor no está */
   const otra = await jugar('/juego/?mundo=orbe');
   assert.equal(otra.mundo, 'orbe-ii', '«Orbe» es la isla del paquete, no otra');
   const motor = await fetch(srv.url + '/juego/orbe/index.html');
@@ -89,7 +89,7 @@ try {
   assert.equal(directo.vehiculo, 'bike', 'y en bici');
   assert.equal(directo.barrio, 'Alto de Las Palmas', 'en la llegada del acto 1 (el Alto de Las Palmas)');
   assert.ok(directo.claves.includes('runcity-directo.v1.orbe-ii') && directo.original === g, 'guarda aparte y no toca la partida de la original');
-  assert.equal(otra.variante, 'original', 'juego/ es la original');
+  assert.equal(isla.variante, 'original', 'juego/ es la original');
   assert.deepEqual(errores.filter(e => !/favicon/.test(e)), [], 'sin errores');
-  console.log(`✓ lo publicado es un solo juego: Run City ${VERSION}, la isla del paquete (Orbe II, ${otra.sectores} sectores cerca) también con ?mundo=orbe, sin la escena del motor ni vitrinas, y el valle (${valle.barrio}, ${valle.sectores} sectores cerca) con el mismo guardado; y aparte, Run City Directo (directo/), que empieza en el valle (${directo.barrio}) en bici y guarda aparte`);
+  console.log(`✓ lo publicado es un solo juego: Run City ${VERSION}, la isla del paquete (Orbe II, ${isla.sectores} sectores cerca) también con ?mundo=orbe, sin la escena del motor ni vitrinas, y el valle (${valle.barrio}, ${valle.sectores} sectores cerca) con el mismo guardado; y aparte, Run City Directo (directo/), que empieza en el valle (${directo.barrio}) en bici y guarda aparte`);
 } finally { await nav.close(); await srv.cerrar(); }

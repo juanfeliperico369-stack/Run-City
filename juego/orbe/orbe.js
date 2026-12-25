@@ -315,7 +315,7 @@ export async function iniciar({ datos }) {
   const pintarCalidad = () => { $('oCalidad').textContent = 'Calidad: ' + (calidadFija ? NOMBRE_CALIDAD[calidadFija] : 'automática'); };
   $('oCalidad').onclick = () => { fijarCalidad(CALIDADES[(CALIDADES.indexOf(calidadFija) + 1) % CALIDADES.length]); pintarCalidad(); };
   pintarCalidad();
-  $('oPrologo').onclick = () => { if (listo && !carrera && vuelo === 0) escribirPartida(); location.href = new URL('../?mundo=orbe', location.href).href; };
+  $('oPrologo').onclick = () => { if (listo && !carrera && vuelo === 0) escribirPartida(); location.href = new URL('../', location.href).href; };
   function avisar(texto, aplicar) {
     $('avisoTexto').textContent = texto; $('aviso').hidden = false; $('avisoBotones').hidden = !aplicar;
     $('avisoSi').onclick = () => { aplicar?.(); $('aviso').hidden = true; pintarOpciones(); }; $('avisoNo').onclick = () => { $('aviso').hidden = true; };

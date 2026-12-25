@@ -16,18 +16,18 @@
 Se empieza con dos: Instagram o TikTok, y el grupo de probadores. Lo demás se abre cuando haya a quién hablarle.
 
 ## Los videos
-1. **La bajada por Las Palmas.** El primero. La moto, el atardecer y el valle prendiéndose. Sin explicar nada.
+1. **De Orbe al valle.** El primero. A pie y sin nada en la isla, y al final el valle entero prendido de noche. Sin explicar nada.
 2. **«¿Reconoces esta calle?»** Diez segundos de un barrio y la respuesta en los comentarios. Uno por semana, con el barrio que más pidan.
 3. **Antes y después.** El mismo lugar hace tres meses y hoy.
 4. **Cómo se hace.** Una pregunta por video: cómo suena la ciudad, de dónde salen los pisos de los edificios.
-5. **El reto de la semana.** Una marca para superar en la bajada. Quien la rompa sale en el siguiente video.
+5. **El reto de la semana.** Una marca para superar en la carrera sin fin. Quien la rompa sale en el siguiente video.
 
 **La regla:** lo que se muestra es el juego de verdad, grabado jugando.
 
 ## Los primeros 90 días
 | Semanas | Meta | Qué se hace |
 |---|---|---|
-| **1–2** | 30 seguidores de verdad | Abrir las cuentas con el mismo nombre, publicar la bajada y escribirle uno por uno a gente que ama la ciudad: ciclistas, fotógrafos, quienes coleccionan mapas |
+| **1–2** | 30 seguidores de verdad | Abrir las cuentas con el mismo nombre, publicar el primer video y escribirle uno por uno a gente que ama la ciudad: ciclistas, fotógrafos, quienes coleccionan mapas |
 | **3–6** | 20 probadores (se necesitan 12 seguidos por 14 días) | Pedirlos en el video que mejor haya funcionado. Grupo con una sola instrucción: jueguen y digan qué les molestó |
 | **7–10** | 500 seguidores, 3 videos hechos por otros | El reto de la semana. Compartir todo lo que publiquen |
 | **11–13** | 1.000 seguidores | Anunciar la salida en Colombia. El nombre de cada probador, si quiere, en los créditos |
@@ -52,7 +52,7 @@ Son metas para saber si va bien, no promesas.
 
 ## Lo que se mide cada domingo
 - Cuántos llegaron al juego desde cada video.
-- Cuántos terminaron la bajada, preguntándolo en el grupo: el juego no rastrea a nadie.
+- Cuántos pasaron del nivel 10, preguntándolo en el grupo: el juego no rastrea a nadie.
 - Qué barrio pidieron más: ese es el siguiente video y lo siguiente que se pule.
 
 **Cuándo cambiar:** si en cuatro semanas ningún video pasa de 1.000 vistas, se cambia el tipo de video, no se publica más de lo mismo.

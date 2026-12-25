@@ -792,7 +792,7 @@ export class Personas {
     const M = this.malla, g = M.geometry, A = g.attributes, O = this._o;
     let n = 0;
     for (const a of this.gente) {
-      if (n >= this.max || a.y === null || a.fuera || this.despejar?.(a.x, a.z)) continue;   /* despejar: en la bajada (bajada.js) nadie va por la vía */
+      if (n >= this.max || a.y === null || a.fuera) continue;
       if ((a.x - j.x) ** 2 + (a.z - j.z) ** 2 > 140 * 140) continue;
       let d = angulo(a.ryObj - a.ry); a.ry += Math.sign(d) * Math.min(Math.abs(d), 0.12 + Math.abs(d) * 0.18);
       const dv = a.enAccion ? 0 : a.desvio, x = a.x + a.hz * dv, z = a.z - a.hx * dv;
