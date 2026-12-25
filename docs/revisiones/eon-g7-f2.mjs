@@ -32,7 +32,7 @@ try{
   });
   informe.estados.push({nombre,...data});await p.screenshot({path:path.join(dir,nombre+'.png')});
  }
- const t0=Date.now();await p.goto(srv.url+'/juego/');await esperar(()=>window.RUN_CITY?.listo,undefined,120000);informe.arranque_ms=Date.now()-t0;
+ const t0=Date.now();await p.goto(srv.url+'/juego/?mundo=orbe');await esperar(()=>window.RUN_CITY?.listo,undefined,120000);informe.arranque_ms=Date.now()-t0;
  if(compacto)await p.addStyleTag({content:fs.readFileSync(new URL('../../comun/ui/referencia-hud-compacto.css',import.meta.url),'utf8')});
  await medir('01-portada-vertical');await p.locator('#p-jugar').tap();await esperar(()=>!window.RUN_CITY.estado().portada&&!window.RUN_CITY.estado().pausa);
  await medir('02-prologo-vertical');const antes=await estado();
