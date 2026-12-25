@@ -11,8 +11,9 @@ const temporal=await mkdtemp(join(tmpdir(),'orbe-offline-'));
 const raiz=join(temporal,'paquete');
 await cp(origen,raiz,{recursive:true});
 const mime={'.html':'text/html','.js':'text/javascript','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.rcs':'application/octet-stream'};
-let fallarIcono=false;
-const server=createServer(async(req,res)=>{try{
+/* «sin red» de verdad: en unos navegadores setOffline no alcanza al trabajador de servicio, así que además el servidor corta */
+let fallarIcono=false, cortada=false;
+const server=createServer(async(req,res)=>{if(cortada){req.destroy();return;}try{
   const p=new URL(req.url,'http://localhost').pathname;
   if(fallarIcono && p==='/demo/icono-512.png'){res.writeHead(503);res.end();return;}
   if(p==='/monitor'){res.writeHead(200,{'content-type':'text/html'});res.end('<!doctype html><title>Monitor</title>');return;}
@@ -50,7 +51,7 @@ try{
   assert.ok(info.claves.some(x=>x.endsWith('.rcs')));
   assert.ok(info.claves.includes('/demo/manifest.webmanifest'));
   assert.ok(info.claves.includes('/demo/icono-192.png')&&info.claves.includes('/demo/icono-512.png'));
-  await context.setOffline(true);
+  await context.setOffline(true);cortada=true;
   await page.goto(base+'/demo/juego/orbe/');
   await page.waitForFunction(()=>window.RUN_CITY_MOTOR?.estado().listo,undefined,{timeout:90000});
   const inicio=await page.evaluate(()=>window.RUN_CITY_MOTOR.estado());
@@ -90,7 +91,7 @@ try{
   const nuevaPagina=await context.newPage();await nuevaPagina.goto(base+'/demo/juego/');
   await nuevaPagina.waitForFunction(()=>window.RUN_CITY?.listo===true,undefined,{timeout:90000});
   page=nuevaPagina;page.on('pageerror',e=>errores.push(String(e)));
-  await context.setOffline(false);
+  await context.setOffline(false);cortada=false;
   const monitor=await context.newPage();await monitor.goto(base+'/monitor');
   const html=join(raiz,'juego/orbe/index.html');
   await writeFile(html,(await readFile(html,'utf8')).replace('</head>','<meta name="prueba-version" content="nueva"></head>'));
@@ -126,7 +127,7 @@ try{
   const despues=await monitor.evaluate(()=>caches.keys());
   assert.ok(!despues.includes(info.nombre));
   assert.ok(despues.includes('run-city-orbe-%2Fotro%2F-ajena'));
-  await context.setOffline(true);
+  await context.setOffline(true);cortada=true;
   const nuevo=await context.newPage();await nuevo.goto(base+'/demo/juego/orbe/');
   await nuevo.waitForFunction(()=>window.RUN_CITY_MOTOR?.estado().listo,undefined,{timeout:90000});
   assert.equal(await nuevo.locator('meta[name=prueba-version]').getAttribute('content'),'nueva');
@@ -134,7 +135,7 @@ try{
   assert.deepEqual(errores,[]);
   console.log(`OK: ${info.claves.length} recursos, recarga y movimiento sin red; actualización espera cierre y limpia caché anterior`);
   await context.close();
-  fallarIcono=true;
+  cortada=false;fallarIcono=true;
   const fallido=await browser.newContext();
   const paginaFallida=await fallido.newPage();
   await paginaFallida.goto(base+'/demo/juego/orbe/');
