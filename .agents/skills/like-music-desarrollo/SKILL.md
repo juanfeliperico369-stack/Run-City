@@ -22,6 +22,8 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 | `web/js/letra.js` | Letras propias: `leerLrc()`, `escribirLrc()`, `lineaEn()` puras; se guardan por versión en `varios/letras` |
 | `web/js/esteticas.js` | Estéticas: colores y carátulas. La forma de las piezas, en `estilos.css` por `data-e` |
 | `web/js/acogida.js` · `privacidad.js` | Bienvenida, escoger estética y pantalla de datos · texto único de privacidad, también para `privacidad.html` |
+| `web/js/cultura.js` · `saber.js` · `trivia.js` | Preguntas (puras, con azar por semilla) · las escritas a mano · rondas, guardado y pantallas |
+| `tools/base.mjs` → `web/base.json` | La base de canciones, de Wikidata (CC0). No se edita a mano |
 | `web/js/vistas.js` · `arte.js` · `app.js` | HTML · gráfica · rutas y acciones (`data-a`) |
 | `android/…/EscuchaExterna.java` | Mide lo que suena en otras apps |
 | `android/…/ServicioMusica.java` | Música en segundo plano |
@@ -52,6 +54,13 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 - El contorno de las cifras es un filtro (`--brillo`); en las tarjetas lo repite `--contorno` (color, grosor, corrido en x y en y).
 - `esteticaDe(semilla)` decide; en «Cambiante» manda el artista. `vestir()` en `app.js` la aplica.
 - Si la app empieza a enviar o guardar algo nuevo, se cambia `privacidad.js` en la misma versión.
+
+## Trivia y base (1.7)
+- Una pregunta es `{id, q, ops, bien, sabido, raro}` y sale de una función que devuelve `null` si no puede hacerla bien. Ante la duda, `null`: una pregunta falsa cuesta más que una que falta.
+- Para sumar un tipo: función en `DE_BASE` o `DE_TUYA` de `cultura.js` y su nombre en `PESO`. Para sumar cultura: fila en `saber.js`, con la correcta de primera y un dato poco conocido comprobado.
+- La fecha de la base es de la canción, no de la grabación (`cuadra()`); `claro()` deja fuera raíces dudosas.
+- Solo las preguntas sin `k` (las que no dependen de tus escuchas) vuelven como repaso y mueven el nivel.
+- `ajustes.trivia` viaja en la copia (`unirTrivia()`).
 
 ## Arte y escucha (1.3)
 - `pulso.js` mide graves, agudos y golpes del archivo real cada 50 ms. En Android el archivo llega por `/sonido/<id>` (`MainActivity.sonido`).
