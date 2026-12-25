@@ -2,7 +2,7 @@
 
 > **Lo pidió el autor el 20‑dic‑2026:** un plan cambiante por fases, que no sea estricto, para no dejar fallas atrás y para sumar las ideas nuevas; y cada pedido, resumido, con lo que se hará y su estado. Cómo se lleva: la skill `plan-vivo-y-relevo` (`.claude/skills/` y `.agents/skills/`).
 > **Estados:** ✅ Completado · 🔄 En proceso · ⏳ Pendiente · ❌ No completado · ⏹ Ya no aplica. Nada se borra: se marca.
-> **Al día:** 25‑dic‑2026, con Run City 0.66.0 «La primera edición» (lo que sigue y el diseño de la ciudad moderna: `docs/RELEVO-25DIC.md`); antes, Run City 0.65.0 «Pisos de verdad» (la verificación del valle, Fase 1), la 0.64.0 «La isla de Orbe», la 0.63.0 «Listo desde la portada» y la 0.62.0 «El valle sin tirones» (la Fase 3 sigue; el proyecto estabilizado el 21‑dic) sobre la 0.61.0 «Repaso del valle» (la Fase 1 repasada y la auditoría de la Fase 4 hecha).
+> **Al día:** 25‑dic‑2026, con Run City 0.67.0 «La ciudad moderna»; antes, la 0.66.0 «La primera edición» (`docs/RELEVO-25DIC.md`), Run City 0.65.0 «Pisos de verdad» (la verificación del valle, Fase 1), la 0.64.0 «La isla de Orbe», la 0.63.0 «Listo desde la portada» y la 0.62.0 «El valle sin tirones» (la Fase 3 sigue; el proyecto estabilizado el 21‑dic) sobre la 0.61.0 «Repaso del valle» (la Fase 1 repasada y la auditoría de la Fase 4 hecha).
 
 ## Los tres propósitos (se revisan en cada fase)
 1. Cada versión queda **profesional y completa**, nunca de demo.
@@ -35,9 +35,9 @@ Lo pidió el autor: las dos sesiones trabajan al mismo tiempo, cada una en una f
 | 12 idiomas | 🔄 faltan las 112 páginas, los vecinos y los datos de los lugares |
 | La banda sonora original | ✅ 0.66 |
 | La misión M‑15 de Guatapé | 🔄 0.66, falta jugarla entera en el navegador |
-| La ciudad moderna y fiel (fachadas, vidrios y techos) | ⏳ diseñada en `docs/RELEVO-25DIC.md` |
+| La ciudad moderna y fiel (fachadas, vidrios y techos) | ✅ 0.67: 10 fachadas y 3 cubiertas por tipología, sin llamadas de dibujo de más · falta medirla en un celular de verdad |
 | La bajada en moto por Las Palmas como primera impresión y compartir el clip | ⏳ propuesta, por confirmar con el autor |
-| La historia para leer, el plan de lanzamiento y el de comunidad | ⏳ |
+| La historia para leer, el plan de lanzamiento y el de comunidad | ✅ 0.67: `docs/HISTORIA-RUN-CITY.md` y `docs/PLAN-DE-LANZAMIENTO.md` (la comunidad, en su § 6) |
 | La simulación del negocio | ✅ `docs/negocio/` |
 
 ## Fase 0 · Estabilizar (20‑dic)

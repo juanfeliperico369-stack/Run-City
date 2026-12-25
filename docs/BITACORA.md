@@ -2,6 +2,18 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 25-dic-2026 · 0.67.0 «La ciudad moderna» (fachadas, cubiertas, historia y lanzamiento)
+- **Las fachadas** (`comun/modelos/fachadas.js`, el punto 1 de `docs/RELEVO-25DIC.md`): 13 capas en una sola textura (`DataArrayTexture`), con 10 fachadas y 3 cubiertas. Cada edificio toma la suya por su destino, su tipología o su altura (`capaDe`). El dibujo se hace en el teléfono, sin archivos de imagen.
+- **Los vidrios** (`juego/src/mundo.js`): reflejan el cielo y el sol, unas ventanas tienen cortina, y de noche cada una se prende por su cuenta. Las oficinas llevan vidrio de espejo. Sobraron el `emissiveMap` y el cambio de programa al anochecer.
+- **Los techos:** teja, terraza o zinc, y un tanque de agua en algunas terrazas de menos de 400 m².
+- **Los pisos enteros:** en `arquitectura.js` las ventanas ya no quedan cortadas en la esquina ni en la cornisa; los balcones caen frente a la suya.
+- **El costo** (Chromium sin tarjeta gráfica, CPU 4×, dos vueltas alternadas, 0.66 → 0.67): el Centro, de 433/450 a 400/400 ms de mediana y de 59 a 59 llamadas; El Poblado, 200 ms y 56 llamadas en los dos. No se vio más lento. **Falta medirlo en un celular de verdad.**
+- **Orbe II:** al salir del puente del Río de las Fincas la vía daba un salto de 1,6 m, porque el piso de la orilla alta quedaba por encima del tablero. Arreglado en `generar.mjs`; solo cambió el sector H‑N1.
+- **La falla intermitente de `navegador.mjs`:** la bici a veces quedaba a 6 m de Don Gustavo, y ahí el botón ofrece hablar con él, no correr. La prueba ahora lee el botón y sigue rodando hasta que ofrece la ciclorruta. El juego estaba bien.
+- **Los documentos:** `docs/HISTORIA-RUN-CITY.md` (el relato y, en el anexo, todos los textos del juego), `docs/PLAN-DE-LANZAMIENTO.md` (con la comunidad), y al día con el modelo nuevo el mercado, la F7, la biblia y `SECURITY.md`. Preguntas nuevas: N‑3 y N‑4.
+@@PROBADO@@
+- **Falta:** medir en un celular de verdad; jugar la M‑15 entera en el navegador; el escritorio en CI; las 112 páginas y los vecinos en los otros idiomas.
+
 ## 25-dic-2026 · 0.66.0 «La primera edición» (temporadas, juego gratis, 12 idiomas, música y Guatapé)
 - **El modelo nuevo** (pedido del autor del 25‑dic): gratis, 100 niveles en 10 temporadas y todo se gana jugando. La tienda vende cosas sueltas o la versión desbloqueada (US$ 3). Los anuncios (uno por nivel), las donaciones y los pagos están programados y **apagados**: faltan las cuentas del autor (`contenido/run-city/negocio.json`).
 - **Las ediciones** (`RUN_CITY_NEGOCIO`: web, movil, descarga, completa), la Página Oficial (`sitio/`, sale en `/oficial/`) y el escritorio para Windows, Mac y Linux (`herramientas/escritorio/`, `.github/workflows/escritorio.yml`).
@@ -24,14 +36,14 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 ## 22-dic-2026 · 0.64.0 «La isla de Orbe» (A6, fase 1)
 - **La costa** (`mundo/orbe/expansion-v2/isla.mjs`): una silueta redibujada de 42 puntos, con la caleta del sur, Punta Sal, la bahía de las Fincas, el cabo del Faro, la bahía de Brisamar, los Farallones, la Ensenada del Norte, el Cabo de la Bruma y la caleta del oeste. Un fractal de punto medio (de 900 m a 50 m, con semilla) le pone cabos y entrantes. No se mueve donde están los hitos, los caminos, las playas ni la costa de la ciudad de hoy. Si la costa se cruzara consigo misma, el generador se detiene.
 - **El relieve** (`generar.mjs`): el dominio deformado (nada de colinas redondas) y crestas en la cordillera. La orilla vieja de la capital ya no es un escalón: se funde con el campo en 450 m.
-- **Tres ríos:** el de los Lagos (710 m), la Quebrada de la Bruma (525 m) y el de las Fincas (2,3 km). Tienen cauce con meandros y bajan siempre. Llevan un puente de 58 m donde los cruza el Corredor Costero Oriental.
+- **Tres ríos:** el de los Lagos (710 m), la Quebrada de la Bruma (525 m) y el de las Fincas (2,3 km). Tienen cauce con meandros y bajan siempre. El de las Fincas lleva un puente de 58 m donde lo cruza el Corredor Costero Oriental.
 - **El validador** (`validar-mundo.mjs`, § 7): a pie (90 %, la pendiente del motor) se llega desde el Kilómetro Cero al 99,99 % de la tierra donde uno se para. Los ríos y las lagunas se nadan. Quedan 12 puntos sueltos en un hueco de la ciudad de hoy, que no se toca.
 - **El mapa base** de Orbe II, repintado: la isla entera.
 - **Las pruebas:**
   - `validar-mundo`, `validar` y `validar-relieve` pasan;
   - `juego/pruebas/todo.mjs --sin-navegador` y `pruebas/todo.mjs`, en verde;
   - `orbe-ii.mjs` en el navegador: Brisamar, el muelle, la vuelta y la noche, sin errores;
-  - capturas a 412 × 860 del puente, la quebrada, los lagos y la costa norte.
+  - capturas a 412 × 860 de la quebrada, los lagos y la costa norte. (Corregido el 25‑dic: aquí decía también «del puente», y no se había visto. Al verlo apareció un salto en la vía, arreglado en la 0.67.)
 - **Falta:** que el autor la juegue y diga si quiere más acantilados o más playas.
 
 ## 21-dic-2026 · la auditoría del APK (fase 4, sin cambiar la versión)
