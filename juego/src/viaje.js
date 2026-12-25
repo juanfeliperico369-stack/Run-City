@@ -58,7 +58,7 @@ export function verViaje({ modo = 'avion', haciaValle = true, destino = '', titu
       /* la vía al mar */
       ctx.setLineDash([6 * dpr, 6 * dpr]); ctx.strokeStyle = '#b07a3a'; ctx.lineWidth = 2.5 * dpr; ctx.beginPath(); BUS.forEach((p, i) => i ? ctx.lineTo(X(p[0]), Y(p[1])) : ctx.moveTo(X(p[0]), Y(p[1]))); ctx.stroke(); ctx.setLineDash([]);
       /* los lugares */
-      const lugar = (p, texto, abajo = false) => { ctx.fillStyle = '#c4452b'; ctx.beginPath(); ctx.arc(X(p[0]), Y(p[1]), 5 * dpr, 0, Math.PI * 2); ctx.fill(); ctx.font = '700 ' + Math.round(Math.max(11, 14 * k / dpr) * dpr) + 'px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4 * dpr; ctx.strokeStyle = 'rgba(255,253,246,0.9)'; const y = Y(p[1]) + (abajo ? 20 : -12) * dpr; ctx.strokeText(texto, X(p[0]), y); ctx.fillStyle = '#2b2a26'; ctx.fillText(texto, X(p[0]), y); };
+      const lugar = (p, texto, abajo = false) => { ctx.fillStyle = '#c4452b'; ctx.beginPath(); ctx.arc(X(p[0]), Y(p[1]), 5 * dpr, 0, Math.PI * 2); ctx.fill(); ctx.font = '700 ' + Math.round(Math.max(11, 14 * k / dpr) * dpr) + 'px Tallas,Chivo,system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4 * dpr; ctx.strokeStyle = 'rgba(255,253,246,0.9)'; const y = Y(p[1]) + (abajo ? 20 : -12) * dpr; ctx.strokeText(texto, X(p[0]), y); ctx.fillStyle = '#2b2a26'; ctx.fillText(texto, X(p[0]), y); };
       lugar([200, 360], 'Orbe', true); lugar(PUNTOS.necocli, 'Necoclí'); lugar(PUNTOS.valle, 'Valle de Aburrá', true); lugar(PUNTOS.rionegro, 'Rionegro');
       /* la estela y el que viaja */
       ctx.setLineDash([3 * dpr, 7 * dpr]); ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.lineWidth = 3 * dpr; ctx.beginPath();

@@ -1013,10 +1013,9 @@ async function iniciar() {
   /* 6‑dic (noche): el Maquinista y los Miradores en la portada del valle (antes de la racha de bolsillo); desde la 0.54 (A7), en Run City */
   if (maquinista || perspectivas) {
     const fila = document.querySelector('#portada .fila'), antes = $('p-bolsillo');
-    const icono = d => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-    const nuevo = (id, d, titulo, sub, alClic) => { const b = document.createElement('button'); b.id = id; b.className = 'b48 papel'; b.innerHTML = `<span class="et-ico">${icono(d)}${titulo}</span><small>${sub}</small>`; b.onclick = alClic; fila.insertBefore(b, antes); };
-    if (maquinista) nuevo('p-maquinista', 'M4 17a8 8 0 0 1 16 0M12 17l4.5-5M12 17h.01', 'Maquinista', 'Conduce el tren y el tranvía', () => iniciarMaquinista());
-    if (perspectivas) nuevo('p-contemplar', 'M2 20l6.5-11 4 6 3-4.5L22 20zM15.5 6.5h.01', 'Miradores', 'Contempla el valle', () => contemplar());
+    const nuevo = (id, talla, titulo, sub, alClic) => { const b = document.createElement('button'); b.id = id; b.className = 'b48 papel'; b.innerHTML = `<span class="et-ico"><i class="talla" aria-hidden="true">${talla}</i>${titulo}</span><small>${sub}</small>`; b.onclick = alClic; fila.insertBefore(b, antes); };
+    if (maquinista) nuevo('p-maquinista', '🚇', 'Maquinista', 'Conduce el tren y el tranvía', () => iniciarMaquinista());
+    if (perspectivas) nuevo('p-contemplar', '⛰', 'Miradores', 'Contempla el valle', () => contemplar());
   }
   const rutaPrologo = () => { const e = guardado.prologo || { mision: 0 }; return prologo.misiones.map((m, i) => ({ id: m.id, nombre: prologoJ.nombre(m), objetivo: prologoJ.fichas.get(m.id)?.objetivo, estado: e.terminado || i < e.mision ? 'hecha' : i === e.mision ? 'actual' : 'pendiente' })); };
   const cronicaHistoria = () => {
@@ -1157,7 +1156,7 @@ async function iniciar() {
         const txtInterior = racha.activa || carrera.activa || paseo.activo ? null : interiores.texto(jugador.e, jugador.perfil().pie);
         aparcar.actualizar(carrera.activa || racha.activa);
         const lanz = racha.activa ? racha.puedeLanzar() : null;
-        hud.accion(interiores.activo ? txtInterior : paseo.activo ? (paseo.llegando ? null : paseo.textoAccion !== undefined ? paseo.textoAccion : '⏭ Bajarse en ' + paseo.P.hasta.nombre) : lanz ? (lanz.tipo === 'entregar' ? '✉️ Lanzar sobre (+25 %)' : '✉️ Lanzar al buzón') : carrera.activa ? '✕ Salir de la carrera' : puerta && enPuerta() ? puerta.texto : est ? valle.textoAccion(est) : menCerca ? '🤝 Hablar con ' + menCerca.act.nombre_mentor : txtInterior ? txtInterior : cerca ? '➜ Seguir la ciclorruta' : null);
+        hud.accion(interiores.activo ? txtInterior : paseo.activo ? (paseo.llegando ? null : paseo.textoAccion !== undefined ? paseo.textoAccion : '⏭ Bajarse en ' + paseo.P.hasta.nombre) : lanz ? (lanz.tipo === 'entregar' ? '✉ Lanzar sobre (+25 %)' : '✉ Lanzar al buzón') : carrera.activa ? '✕ Salir de la carrera' : puerta && enPuerta() ? puerta.texto : est ? valle.textoAccion(est) : menCerca ? '🤝 Hablar con ' + menCerca.act.nombre_mentor : txtInterior ? txtInterior : cerca ? '➜ Seguir la ciclorruta' : null);
         sonido.rodar(v, jugador.perfil().pie, jugador.vehiculo.tipo);
       }
       if (pausado) lineasVelocidad(0);
