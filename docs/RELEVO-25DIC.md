@@ -11,7 +11,7 @@
 | Pedido | Estado |
 |---|---|
 | Gratis, 100 niveles en temporadas, todo se gana jugando; tienda, donación y un anuncio por nivel | ✅ programado · ⏳ apagado hasta tener las cuentas del autor |
-| Versión desbloqueada de US$ 3, ediciones por tienda, web y descargas de escritorio | ✅ programado · 🔄 el escritorio: Linux ✅, Windows corregido en la 0.68, Mac por ver |
+| Versión desbloqueada de US$ 3, ediciones por tienda, web y descargas de escritorio | ✅ programado · 🔄 el escritorio: Linux ✅, Windows ✅ (corregido en la 0.68), Mac por ver |
 | Idiomas | 🔄 12; el inglés es el más completo |
 | Estética de novela gráfica, cosméticos con historia | ✅ |
 | «Mejora la música» | ✅ banda sonora propia, 13 temas |

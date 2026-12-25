@@ -31,7 +31,7 @@ Lo pidió el autor: las dos sesiones trabajan al mismo tiempo, cada una en una f
 | Qué | Estado |
 |---|---|
 | Gratis, 100 niveles en 10 temporadas, tienda, donación y un anuncio por nivel | ✅ 0.66, apagado hasta tener las cuentas del autor |
-| Ediciones web, móvil, descarga y completa; Página Oficial; escritorio | ✅ 0.66 · 🔄 0.68: el de Windows no se armaba, corregido; falta verlo en verde |
+| Ediciones web, móvil, descarga y completa; Página Oficial; escritorio | ✅ 0.66 · ✅ 0.68: Windows y Linux se arman en verde · 🔄 falta ver el de Mac |
 | 12 idiomas | 🔄 0.68: las 112 páginas, los vecinos, la Historia y el álbum, en inglés; faltan en los otros diez (caen al inglés) y la revisión de un hablante |
 | La banda sonora original | ✅ 0.66 |
 | La misión M‑15 de Guatapé | ✅ 0.66 · jugada entera en el navegador el 25‑dic (0.68) |
