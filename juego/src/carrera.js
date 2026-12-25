@@ -97,7 +97,7 @@ export class Carrera {
   }
   /* lo que cada evento suena, vibra, dice y suelta (el jugo de Run Scooter) */
   _jugo(e) {
-    const g = this.co.g, j = jugo(e, g);
+    const g = this.co.g, j = jugo(e, g); this.alJugada?.(e.k);
     this.vista.alEvento(e, j, g);
     if (!j) return;
     if (j.espera) { const ahora = this.t; if (ahora - (this._esperas[e.k] ?? -9) < j.espera) return; this._esperas[e.k] = ahora; }
@@ -131,7 +131,8 @@ export class Carrera {
     const m = Jm.modelo, raiz = m.raiz; raiz.visible = true; raiz.scale.set(1, 1, 1); if (m.vehiculo) { m.vehiculo.rotation.set(0, 0, 0); m.vehiculo.position.z = 0; }
     const distancia = Math.round(P.s), paginas = g.coinsRun | 0, puntos = Math.round(g.score);
     this.hud.avisar('Fin de la carrera (' + motivo + '): ' + distancia + ' m, ' + paginas + ' páginas y ' + RS.fmtN(puntos) + ' puntos');
-    this.resultado = { distancia, paginas, puntos, civico: g.civic | 0, entregas: g.deliv | 0, esquinas: g.turns | 0, motivo };
+    this.resultado = { distancia, paginas, puntos, civico: g.civic | 0, entregas: g.deliv | 0, esquinas: g.turns | 0, motivo,
+      perfectas: g.perf | 0, rozadas: g.near | 0, trucos: (g.tricks | 0) + (g.vaults | 0), duelos: g.duels | 0, poderes: g.powers | 0, impulsos: g.boosts | 0, baranda: Math.round(g.grindM || 0), saltos: g.jumps | 0 };   /* 25‑dic: lo que cuenta para la experiencia y los pedidos (progreso/niveles.js) */
     if (this.camaraMotor) { if (this.camaraMotor.alSalirCarrera) this.camaraMotor.alSalirCarrera(); else { this.camaraMotor.yaw = -J.rumbo; this.camaraMotor.pausaManualSeg = 0; } }
     this.alSalir?.(this.resultado);
   }

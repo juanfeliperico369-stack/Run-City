@@ -1,0 +1,67 @@
+t1.titulo: Apprenti de Kiko
+t1.entrada: Tu es la dernière personne engagée par EMSAY et tu n'as rien : ni vélo, ni casque, ni nom au tableau. Le magazine s'est réveillé blanc et quelqu'un doit aller chercher les mots. Kiko Parkour te prête son trottoir.
+t1.reto: « S'il y a un mur, il y a un chemin. Tiens 600 mètres sans tomber et je t'appelle collègue. »
+t1.cierre: Kiko efface « stagiaire » du tableau d'EMSAY et écrit ton nom à la craie. Personne ne l'avait jamais fait.
+t2.titulo: Voix de l'avenue Néon
+t2.entrada: La nuit, les gros titres perdus se cachent dans les enseignes. La Patineuse les lit au vol depuis quinze ans et n'a jamais lâché une page.
+t2.reto: « Ce n'est pas une course, c'est une conversation. Voyons si tu me suis : 5 000 points sans bégayer. »
+t2.cierre: L'avenue Néon éteint ses enseignes une seconde et les rallume avec le titre de demain. C'est toi qui l'as trouvé.
+t3.titulo: Bras droit de Doña Correo
+t3.entrada: Les enveloppes ont perdu leur adresse. Doña Correo les distribue de mémoire : elle sait qui vit derrière chaque boîte et comment s'appelle son chien.
+t3.reto: « Une lettre à l'heure en vaut deux, mon petit. Rapporte-m'en douze livrées en une seule sortie et j'en parle à la rédactrice. »
+t3.cierre: Doña Correo te donne sa sacoche de cuir, celle qu'elle a portée trente ans. Elle pèse. Dedans, une lettre pour toi dit « pas encore ».
+t4.titulo: Souffle de la Savane
+t4.entrada: L'édition de l'intérieur part avant l'aube et aucune voiture n'y arrive. Tito court à tes côtés avec un sifflet et un thermos d'eau de canne.
+t4.reto: « Respire, pédale, recommence. Deux mille cinq cents mètres d'une traite, sans t'asseoir. »
+t4.cierre: Tito arrête le chrono avant la fin. « Plus besoin de te mesurer », dit-il, et il t'offre le sifflet.
+t5.titulo: Main sûre de Maestra Freno
+t5.entrada: Un gros titre mal freiné a failli écraser un canard. La ville demande du calme, et Maestra Freno t'apprend ce que personne ne veut apprendre : s'arrêter.
+t5.reto: « Deux feux respectés en une seule course. Pressé, tout le monde passe ; au rouge, on voit qui livre bien. »
+t5.cierre: Le pont du Río Mundo change de panneau : « Ici freine le meilleur coursier d'Orbe ». Le canard approuve.
+t6.titulo: Ligne pure d'Ollie
+t6.entrada: Au quartier Sakura, les pages sont restées collées aux rampes, comme des pétales. Ollie dit qu'elles ne se décollent qu'en glissant.
+t6.reto: « Chaque rampe est une page blanche. Écris-moi 12 000 points d'une seule ligne. »
+t6.cierre: Ollie signe ta planche avec le feutre qu'il ne prête jamais. On lit : « Maintenant, c'est moi qui te suis ».
+t7.titulo: Correspondant de la Vallée
+t7.entrada: EMSAY ouvre un bureau sur le continent et t'y envoie. Monsieur Lugares, celui qui signait les notes, montre enfin son visage : la vallée compte dix communes et aucune ne sait encore qui tu es.
+t7.reto: « Une ville nouvelle ne se conquiert pas, elle se salue. Fais 20 livraisons en une seule course et je te présente. »
+t7.cierre: Au nouveau bureau, un mur vide attend les portraits des grands. Monsieur Lugares plante un clou. « Celui-là est à toi », dit-il. « Il ne manque que le portrait. »
+t8.titulo: Aile de la Capitaine Comète
+t8.entrada: Il y a des lecteurs là où la rue ne va pas : sur des îles, des toits, à la pointe d'un rocher. La Capitaine Comète ouvre la route aérienne et cherche un copilote.
+t8.reto: « Un raccourci ? Plutôt par en haut. Mais montre-moi d'abord 5 000 mètres les pieds sur terre. »
+t8.cierre: La Capitaine te lance ses clés du ciel. Elles tombent pile dans ta main. « Ça ne s'apprend pas ! » crie-t-elle, et elle disparaît dans un nuage.
+t9.titulo: Tonnerre
+t9.entrada: Quelqu'un livre avant toi. Toujours. Une goutte d'encre dans chaque boîte, un rire un demi-pâté plus loin. C'était la meilleure personne d'EMSAY, partie le jour où l'on a cessé de noter son nom.
+t9.reto: « Joli vélo. Vingt-quatre mille points, c'est mon échauffement. Tu viens ou je te raconte ? »
+t9.cierre: L'Éclair freine pour la première fois et retire son casque. Pas de revanche : une demande d'embauche. C'est toi qui signes, et c'est le premier contrat d'EMSAY à ton nom.
+t10.titulo: La Première Édition
+t10.entrada: Don Gustavo a fondé EMSAY sur un vieux vélo. Il t'attend au Kilomètre Zéro avec la note qui a tout commencé : « Les mots sont partis en roulant ». C'est son écriture. Il les a lâchés pour trouver qui les ramènerait.
+t10.reto: « Le magazine n'a jamais été à moi. Il est à qui le livre. Fais le tour complet, 6 000 mètres, et signe la une toi-même. »
+t10.cierre: La rotative chante à nouveau. À la une, pas de photo : un miroir d'encre et ton nom dessous. Sur le trottoir, quelqu'un qui vient d'arriver, sans vélo ni casque, te demande par où commencer. Tu lui prêtes ton trottoir.
+g0: Debout, coursier ! La rotative s'est réveillée blanche avec une note : « Les mots sont partis en roulant », et une bourrasque a dispersé la moitié de l'édition sur toute l'île.
+g1: Ici, à Orbe, les nouvelles n'attendent pas. Monte en selle, suis la piste cyclable verte depuis le Kilomètre Zéro et sauve ces pages avant qu'elles n'atteignent la mer.
+g2: Une lettre à l'heure en vaut deux, mon petit. Avant de partir, vérifie la route, les freins et le sourire : devant une boîte à l'anneau vert, lance la livraison.
+g3: Les pages de l'édition marquent le chemin sur les pistes cyclables. Ramasse-les sans perdre le contrôle et file vers le front de mer des Caraïbes.
+g4: Voilà comment on roule ! Tu as récupéré les pages de l'édition et terminé les livraisons du front de mer.
+g5: « Une page pliée montre toujours là où le chemin devient intéressant. Bon départ, coursier. — Monsieur Lugares. »
+g6: Encore une note signée Monsieur Lugares ? Son bureau est chez EMSAY, mais il prépare depuis des semaines quelque chose de grand hors de l'île.
+g7: Maintenant j'ai besoin de toi de l'autre côté du Río Mundo. Regarde les feux de chaque carrefour avant de continuer.
+g8: Freiner à temps, c'est aussi gagner. Si le carrefour est au rouge, attends le vert : c'est ainsi qu'on protège les piétons.
+mp0.0: Ramasse 12 pages de l'édition emportée par le vent
+mp0.1: Livraison 1 sur 3 : les stands de la Foire du livre, sur le pont du Río Mundo
+mp0.2: Livraison 2 sur 3 : l'allée de la Poste
+mp0.3: Livraison 3 sur 3 : le kiosque du front de mer est, avant que le vent n'atteigne la mer
+mp1.0: Colis 1 sur 3 : traverse le pont du Río Mundo et livre sur la Rive
+mp1.1: Colis 2 sur 3 : le canal de Petite Lagos, en freinant à chaque feu
+mp1.2: Colis 3 sur 3 : le rond-point de la Boussole, dans la Médina
+= Editora de EMSAY => Rédactrice d'EMSAY
+= Nota misteriosa => Note mystérieuse
+= Señor Lugares => Monsieur Lugares
+= La Patinadora => La Patineuse
+= El Relámpago de la Tinta => L'Éclair d'Encre
+= Capitana Cometa => Capitaine Comète
+= Entrenador Tito => Entraîneur Tito
+= Es tuyo: {0} => C'est à toi : {0}
+= ¡Misión cumplida! +{0} páginas => Mission accomplie ! +{0} pages
+= ¡Página perdida {0}! «{1}» => Page perdue {0} ! « {1} »
+= Acércate a una ciclorruta verde para correr. No necesitas cambiar de mundo. => Approche-toi d'une piste cyclable verte pour courir. Pas besoin de changer de monde.

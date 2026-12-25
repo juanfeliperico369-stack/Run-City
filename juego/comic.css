@@ -1,0 +1,50 @@
+/* Run City · la novela gráfica (25‑dic‑2026). Encima del estilo de imprenta de siempre: la tinta de cada temporada (--ed-*, que pone
+   vineta.js), las viñetas, los globos, los golpes y las páginas de nivel. Un solo gesto fuerte por pantalla; lo demás, quieto. */
+:root { --ed-tinta: #12201b; --ed-luz: #f4c430; --ed-golpe: #a8442b; --ed-papel: #f6ecd8; --trama: radial-gradient(circle, var(--ed-tinta) 1.1px, transparent 1.4px); }
+/* el nivel bajo las monedas */
+#nivel-hud { position: absolute; left: 10px; top: calc(var(--seguro-arriba) + 42px); display: flex; align-items: center; justify-content: center; min-width: 42px; height: 28px; padding: 0 9px 4px; background: linear-gradient(90deg, var(--ed-luz) var(--p, 0%), rgba(0, 0, 0, .18) 0) bottom / 100% 5px no-repeat, var(--ed-tinta); color: #fff; border: 2px solid var(--ed-tinta); border-radius: 4px 10px 4px 10px; font-size: 14px; font-variant-numeric: tabular-nums; pointer-events: none; }
+#nivel-hud b { font-weight: 900; }
+/* la portada: la temporada que se está contando */
+#portada .temporada { width: 100%; margin-top: 10px; display: flex; align-items: center; gap: 10px; padding: 6px 12px; text-align: left; background: var(--ed-luz); color: var(--ed-tinta); clip-path: none; font-size: 15px; }
+#portada .temporada b { background: var(--ed-tinta); color: var(--ed-papel); padding: 3px 8px; border-radius: 3px 8px 3px 8px; font-size: 13px; white-space: nowrap; } #portada .temporada span { min-width: 0; line-height: 1.15; }
+/* los paneles de cómic: papel de la temporada, título en cartela y viñetas de borde grueso */
+#panel[data-tipo="comic"] .tarjeta.ancha { background: var(--ed-papel); --panel: var(--ed-papel); --tinta: var(--ed-tinta); --borde: var(--ed-tinta); --texto: var(--ed-tinta); color: var(--ed-tinta); border-width: 3px; border-radius: 6px; box-shadow: 7px 7px 0 var(--ed-golpe); }
+#panel[data-tipo="comic"] #panel-titulo { background: var(--ed-tinta); color: var(--ed-papel); padding: 5px 14px 6px 10px; clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%); font-size: 20px; }
+#panel[data-tipo="comic"] h3 { margin: 18px 0 8px; font-size: 17px; font-weight: 900; border-bottom: 3px solid var(--ed-tinta); padding-bottom: 3px; }
+#panel[data-tipo="comic"] .b56 { width: 100%; margin-top: 12px; }
+.vineta { position: relative; display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; border: 3px solid var(--ed-tinta); background: #fffdf6; padding: 10px; margin: 10px 0; }
+.vineta p { margin: 4px 0 0; line-height: 1.4; } .vineta b { font-size: 17px; font-weight: 900; line-height: 1.15; } .vineta small { display: block; font-size: 13px; opacity: .85; }
+.vineta .retrato { display: block; border: 3px solid var(--ed-tinta); align-self: start; }
+.vineta.alta { background: linear-gradient(100deg, transparent 42%, var(--ed-luz) 42.3%), var(--trama) 0 0 / 7px 7px, var(--ed-golpe); background-origin: border-box; padding-left: 12px; grid-template-columns: minmax(74px, auto) 1fr; }
+.vineta.alta > div { background: #fffdf6; border: 2px solid var(--ed-tinta); padding: 7px 10px; }
+.vineta .cifra { font: 900 52px/1 "Arial Black", "Roboto Black", Impact, system-ui, sans-serif; color: #fff; text-align: center; -webkit-text-stroke: 7px var(--ed-tinta); paint-order: stroke fill; transform: rotate(-5deg); }
+.vineta.oferta { grid-template-columns: 1fr; background: var(--ed-luz); } .vineta.oferta > div { background: #fffdf6; border: 2px solid var(--ed-tinta); padding: 10px 12px; }
+.vineta.guia { background: var(--ed-luz); } .vineta.guia > div { background: #fffdf6; border: 2px solid var(--ed-tinta); padding: 8px 10px; align-self: stretch; }
+.barra-nivel { height: 12px; margin-top: 6px; border: 2px solid var(--ed-tinta); background: linear-gradient(90deg, var(--ed-golpe) var(--p, 0%), #fff 0); }
+/* el globo del guía */
+.globo { position: relative; border: 3px solid var(--ed-tinta); border-radius: 22px; background: #fff; padding: 10px 16px; margin: 16px 6px 10px; } .globo p { margin: 0 0 2px; font-size: 16px; line-height: 1.35; } .globo b { font-size: 13px; }
+.globo::before { content: ''; position: absolute; left: 30px; top: -16px; border: 8px solid transparent; border-bottom-color: var(--ed-tinta); border-left-color: var(--ed-tinta); } 
+.cierre { border-left: 0; background: var(--ed-tinta); color: var(--ed-papel); padding: 10px 14px; margin: 10px 0; line-height: 1.4; }
+.tiras { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 10px 0; } .tiras button { padding: 0; min-width: 0; } .tiras .hecha::after { content: ' ✓'; font-size: 13px; }
+.pedido { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; padding: 7px 0; font-size: 15px; } .pedido em { font-style: normal; font-weight: 800; font-variant-numeric: tabular-nums; }
+.pedido i { grid-column: 1 / -1; height: 8px; border: 2px solid var(--ed-tinta); background: linear-gradient(90deg, var(--ed-golpe) var(--p, 0%), #fff 0); } .pedido.listo span { opacity: .75; }
+.pedido.guia { border: 3px dashed var(--ed-tinta); padding: 8px 12px; font-weight: 800; grid-template-columns: 1fr; }
+ol.premios { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+ol.premios li { display: grid; grid-template-columns: auto auto 1fr; gap: 6px; align-items: center; border: 2px solid var(--ed-tinta); padding: 5px 7px; background: #fffdf6; font-size: 13px; line-height: 1.15; min-width: 0; } ol.premios li b { font-size: 15px; font-variant-numeric: tabular-nums; }
+ol.premios li small { display: block; font-size: 11.5px; opacity: .85; } ol.premios li span { min-width: 0; overflow-wrap: anywhere; } ol.premios li.si { background: var(--ed-luz); } ol.premios li.sigue { border-width: 3px; box-shadow: 3px 3px 0 var(--ed-golpe); }
+.premios .muestra, #panel[data-tipo="comic"] .muestra { display: inline-block; width: 14px; height: 14px; border: 1px solid var(--ed-tinta); vertical-align: -2px; margin-right: 4px; }
+.fila-doble { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; } .fila-doble button { white-space: normal; line-height: 1.15; font-size: 16px; }
+.ficha .dolar { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 5px; min-height: 44px; background: #fffdf6; } .ficha.premio .d b { margin-right: 2px; }
+.pronto { font-weight: 800; margin: 8px 0; } .enlace-tienda { display: flex; align-items: center; justify-content: center; border: 2px solid var(--tinta); border-radius: 10px; background: #fffdf6; color: var(--tinta); font-weight: 800; text-decoration: none; }
+/* el clasificado de EMSAY: el anuncio de la casa */
+.clasificado { border: 3px solid var(--ed-tinta); outline: 1px solid var(--ed-tinta); outline-offset: 3px; margin: 14px 6px; padding: 18px 18px 14px; background: #fffdf6; text-align: center; } .clasificado b { font: 900 25px/1.1 Georgia, "Noto Serif", serif; } .clasificado p { font: 19px/1.4 Georgia, "Noto Serif", serif; margin: 10px 0; } .clasificado small { font-size: 13px; }
+/* el diálogo con su retrato: una cartela de cómic */
+#dialogo .retrato { grid-area: cara; border: 2px solid var(--tinta); border-radius: 4px; display: block; }
+#dialogo.con-cara { grid-template-areas: "cara quien seguir" "texto texto texto"; grid-template-columns: auto 1fr auto; column-gap: 9px; }
+/* los golpes: la palabra que estalla a un lado, lejos del centro y de los botones */
+.golpe { position: fixed; z-index: 6; top: 34%; pointer-events: none; font: italic 900 30px/1 "Arial Black", "Roboto Black", Impact, system-ui, sans-serif; color: var(--golpe-c, #f4c430); -webkit-text-stroke: 7px var(--ed-tinta); paint-order: stroke fill; animation: golpe .85s cubic-bezier(.2, 1.4, .4, 1) both; white-space: nowrap; }
+.golpe.izq { left: 6%; --g: -11deg; } .golpe.der { right: 6%; --g: 9deg; } .golpe.f2 { font-size: 40px; top: 27%; }
+.golpe.f2.izq, .golpe.f2.der { left: 0; right: 0; text-align: center; }
+@keyframes golpe { 0% { opacity: 0; transform: rotate(var(--g)) scale(.35); } 22% { opacity: 1; transform: rotate(var(--g)) scale(1.08); } 75% { opacity: 1; transform: rotate(var(--g)) scale(1); } 100% { opacity: 0; transform: rotate(var(--g)) scale(1.02) translateY(-10px); } }
+@media (prefers-reduced-motion: reduce) { .golpe { animation: none; } }
+@media (orientation: landscape) and (max-height: 600px) { #portada .temporada { margin-top: 7px; min-height: 44px; padding: 3px 9px; } #nivel-hud { top: calc(var(--seguro-arriba) + 40px); } }

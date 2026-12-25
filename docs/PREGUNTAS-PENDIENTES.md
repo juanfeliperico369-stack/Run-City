@@ -126,6 +126,12 @@ Son del 28 y el 29‑nov. Muchas otras de esos días sí se respondieron, como l
 | V‑5 | **¿Le parecen bien los relojes de M‑03 y M‑05**, los encargos del prólogo? | Se quedan como están. Con «Sin prisa» encendido, tienen el doble. |
 | V‑6 | **¿Quiere que una IA vigile los PR** hasta que Claude A los una? | No hace falta: Claude A revisa y une. |
 
+## 6. Del 25‑dic
+| # | La pregunta | Mientras tanto |
+|---|---|---|
+| N‑1 | **En la web, ¿todo abierto desde el principio o poco a poco?** El pedido dice las dos cosas («ya contiene todo desbloqueado» y «desbloqueado gradualmente»). | Se avanza poco a poco y hay un botón gratis, «Abrir todo». |
+| N‑2 | **¿La primera impresión del juego puede ser una bajada en moto por Las Palmas?** | Sigue el comienzo de hoy, en Orbe. |
+
 ## Ya contestadas
 - ✅ **D‑12 · En EnCicla 3D, ¿la bici choca con las rejas?** (12‑dic) **Sí.** «En muchas calles angostas se queda atrapado el jugador: el personaje sigue estando en 2D y no en 3D, ahora que el mundo se intercambió, que es más grande y sin físicas; lo mismo los demás vehículos». Se aplica en B1 de `docs/PEDIDO-DEL-AUTOR-12DIC.md`: el jugador y los vehículos de EnCicla 3D se mueven con la física 3D del valle.
 - ✅ **M‑21 · ¿Se quedan los modos rehechos dentro de Run City (`?edicion=`)?** (12‑dic) **«Que se quede lo mejor siempre; lo demás no».** Se aplica en A7: se quitan de Run City los que ya tienen su original en EnCicla 3D o El Metro 3D, y se retira el puente de `ediciones/`.

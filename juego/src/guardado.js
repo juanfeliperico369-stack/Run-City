@@ -1,11 +1,12 @@
 /* Run City · el guardado versionado del juego (runcity.v1, en el almacenamiento local del navegador; no sale del celular).
    Se mezcla con la base campo por campo y con su tipo, para que un guardado viejo o dañado nunca rompa el juego.
    Cuando el motor traiga su guardado versionado con migraciones, este archivo lo usa por debajo. */
+import { BASE_PROGRESO } from './progreso/niveles.js';
 export const CLAVE = 'runcity.v1';
 export const BASE = Object.freeze({
   v: 1, paginas: 0, hojas: 0, creditos: 0, vehiculo: 'foot', comprados: ['foot'],
   estrellas: 0, logros: [], cosComprados: [], mentoresHechos: [],   // las estrellas: el prestigio de Orbe (decisión del autor del 28-nov); los logros ya premiados y mentores completados
-  cos: { casco: 'h0', ropa: 'r0', pintura: 'p0', piel: 's0', pelo: 'k0', estela: 't0', mascota: 'm0' },
+  cos: { casco: 'h0', ropa: 'r0', pintura: 'p0', piel: 's0', pelo: 'k0', estela: 't0', mascota: 'm0', espalda: 'e0' },
   perdidas: [], pistas: [], entregas: 0, distancia_m: 0,
   prologoVisto: false, prologo: { mision: 0, paso: 0, contador: 0, terminado: false },
   racha: { record: 0, partidas: 0, tutorial: false },
@@ -13,10 +14,12 @@ export const BASE = Object.freeze({
   bici: { hab: 0, salto: 0, caballito: 0, guia: false },
   /* B8 (21‑dic): las estampillas del álbum del valle ya recogidas (ids de contenido/run-city/album-valle.json) */
   albumValle: [],
+  /* 25‑dic: los 100 niveles, las 10 temporadas y lo que es del jugador (progreso/niveles.js) */
+  progreso: BASE_PROGRESO,
   /* 13‑dic (N4): las carreras de carros de Orbe (modos/carreras.js). Por modo: las corridas, las ganadas, el mejor puesto y la mejor
      vuelta (s). «ayudas»: el control de tracción y el adelantar solo (se pueden quitar) */
   carreras: { ayudas: true, calle: { corridas: 0, ganadas: 0, mejorPuesto: 0, mejorVuelta: 0 }, pista: { corridas: 0, ganadas: 0, mejorPuesto: 0, mejorVuelta: 0 }, ovalo: { corridas: 0, ganadas: 0, mejorPuesto: 0, mejorVuelta: 0 } },
-  ajustes: { palanca: 'flotante', tamano: 116, opacidad: 0.82, zurdo: false, vueloFijo: false, sinPrisa: false, leerEnVoz: false, sonido: true, menosMovimiento: false, calidad: 'auto', seguirSola: false, manejo: 'libre', escalaUi: 1, sensibilidadCamara: 1, invertirCamara: false, autoAlSubir: false, perspectiva: 'maqueta', hora: 'ciclo', clima: 'cambia', vibrar: true },
+  ajustes: { palanca: 'flotante', tamano: 116, opacidad: 0.82, zurdo: false, vueloFijo: false, sinPrisa: false, leerEnVoz: false, sonido: true, menosMovimiento: false, calidad: 'auto', seguirSola: false, manejo: 'libre', escalaUi: 1, sensibilidadCamara: 1, invertirCamara: false, autoAlSubir: false, perspectiva: 'maqueta', hora: 'ciclo', clima: 'cambia', vibrar: true, mundoCurvo: true, idioma: '', musica: true, volumenMusica: 0.7, golpes: true },
   hora: 7.5,   // la hora de Orbe (el día sigue donde quedó)
   pos: null, creado: 0,
   aparcado: { id: '', mundo: '', x: 0, z: 0, rumbo: 0 },
@@ -32,6 +35,7 @@ export const BASE = Object.freeze({
   /* F4: implementos de seguridad comprados con Hojas/Créditos, vehículo acuático elegido y Actos 2–3 en el valle */
   seguridad: [], acuatico: 'lancha', encargosHechos: 0, cablesUsados: 0,
   acto2: { v: 0, paso: 0, estaciones: [], terminado: false, carrera: 0, empezadas: [], misiones: [], ultima: '' },
+  guatape: { paso: 0, halladas: 0, empezada: false, terminada: false },   // 25‑dic: la misión M‑15 (guatape-mision.js)
   acto3: { v: 0, paso: 0, estaciones: [], terminado: false, carrera: 0, empezadas: [], misiones: [], ultima: '' },
   /* las ediciones EnCicla y El Metro, cada una en su ranura (edicion.js): la misión activa, las cumplidas, lo medido en el valle
      y el récord de cada modo. Hasta el 6‑dic no estaba en la base y la mezcla lo borraba al cargar: cada recarga empezaba las
@@ -106,3 +110,7 @@ export function cargar(almacen = globalThis.localStorage) {
   return e;
 }
 export function guardar(e, almacen = globalThis.localStorage) { try { almacen.setItem(clave(), JSON.stringify(e)); return true; } catch (err) { return false; } }
+
+/* el idioma elegido se anota también aparte (25‑dic): hay que saberlo antes de abrir la partida, y vale para las dos versiones y los mundos */
+export const leerIdioma = (a = globalThis.localStorage) => a?.getItem('runcity.idioma') || '';
+export const anotarIdioma = (id, a = globalThis.localStorage) => { try { a?.setItem('runcity.idioma', id); return true; } catch { return false; } };

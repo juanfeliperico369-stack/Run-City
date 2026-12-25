@@ -35,6 +35,8 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const VERSION = JSON.parse(fs.readFileSync(path.join(RAIZ, 'VERSION.json'), 'utf8')).version;
 
 /* 2. lo que no va en lo publicado */
+assert.match(fs.readFileSync(path.join(carpeta, "juego", "index.html"), "utf8"), /run-city-negocio" content="web"/, "la web lleva su edición");
+for (const r of ["index.html", "sitio.css", "sitio.js", "noche.webp"]) assert.ok(fs.existsSync(path.join(carpeta, "oficial", r)), "la Página Oficial va completa: " + r);
 for (const r of ['juego/orbe', 'datos/orbe', 'mundo/orbe/ciudad', 'juego/vitrina.html', 'juego/pruebas', 'juego/herramientas'])
   assert.ok(!fs.existsSync(path.join(carpeta, r)), 'lo publicado no debe llevar ' + r);
 const portada = fs.readFileSync(path.join(carpeta, 'juego', 'index.html'), 'utf8');

@@ -47,7 +47,7 @@ for (const g of ['Controles', 'Imagen', 'Sonido', 'Accesibilidad']) ok(hjs.inclu
 for (const id of ['manejo', 'palanca', 'tamano', 'opacidad', 'zurdo', 'vuelo', 'vibrar', 'autosubir', 'sensibilidad', 'invertir', 'perspectiva', 'hora', 'clima', 'calidad', 'curvo', 'escala', 'sonido', 'voz', 'menos', 'prisa'])
   ok(hjs.includes(`id="a-${id}"`) && (id === 'voz' || hjs.includes(`'#a-${id}'`)), 'el ajuste ' + id + ' sigue y se lee');
 const gjs = fs.readFileSync(path.join(J, 'src/guardado.js'), 'utf8');
-ok(/vibrar: true \}/.test(gjs), 'la vibración tiene su valor de base en el guardado');
+ok(/ajustes: \{[^}]*\bvibrar: true\b/.test(gjs), 'la vibración tiene su valor de base en el guardado');
 const pjs = fs.readFileSync(path.join(J, 'src/principal.js'), 'utf8');
 ok(pjs.includes("navigator.vibrate?.(10)") && pjs.includes('guardado.ajustes.vibrar !== false'), 'vibra solo si el ajuste lo deja');
 ok(!/bc\.textContent = '[↻»]'/.test(pjs), 'el pedal ya no cambia letras sino íconos');

@@ -1,0 +1,536 @@
+t1.titulo: Kiko's Apprentice
+t1.lugar: Orbe · Press Square
+t1.entrada: You are the last person EMSAY hired and you own nothing: no bike, no helmet, no name on the board. The magazine woke up blank and someone has to go out and find the words. Kiko Parkour lends you his sidewalk.
+t1.reto: “If there's a wall, there's a way. Last 600 meters without falling and I'll call you a colleague.”
+t1.cierre: Kiko wipes “intern” off the EMSAY board and chalks up your name. Nobody has ever done that before.
+t2.titulo: Voice of Neon Avenue
+t2.lugar: Orbe · Neon Avenue
+t2.entrada: At night the lost headlines hide in the glowing signs. The Skater has been reading them at full speed for fifteen years and has never dropped a page.
+t2.reto: “This isn't a race, it's a conversation. Let's see if you can keep up: 5,000 points without a stutter.”
+t2.cierre: Neon Avenue switches its signs off for one second and lights them again with tomorrow's headline. You found it.
+t3.titulo: Doña Correo's Right Hand
+t3.lugar: Orbe · Downtown
+t3.entrada: The envelopes lost their addresses. Doña Correo delivers them from memory: she knows who lives behind every mailbox and the name of their dog.
+t3.reto: “A letter on time is worth two, dear. Bring me twelve delivered in a single outing and I'll tell the Editor.”
+t3.cierre: Doña Correo hands you her leather bag, the one she carried for thirty years. It's heavy. Inside there is a letter for you that says “not yet”.
+t4.titulo: Lungs of the Savannah
+t4.lugar: Orbe · Golden Savannah
+t4.entrada: The inland edition leaves before dawn and no car can make it. Tito runs beside you with a whistle and a flask of hot cane tea.
+t4.reto: “Breathe, pedal, repeat. Two thousand five hundred meters in one go, and no sitting down.”
+t4.cierre: Tito stops the clock before you finish. “No need to time you anymore,” he says, and gives you the whistle.
+t5.titulo: Maestra Freno's Steady Hand
+t5.lugar: Orbe · Río Mundo Bridge
+t5.entrada: A badly braked headline almost ran over a duck. The city asks for calm, and Maestra Freno teaches you what nobody wants to learn: how to stop.
+t5.reto: “Two red lights respected in a single run. Anyone can rush through them; at a red light you see who really delivers.”
+t5.cierre: The Río Mundo Bridge changes its sign: “The best courier in Orbe brakes here.” The duck nods.
+t6.titulo: Ollie's Clean Line
+t6.lugar: Orbe · Sakura District
+t6.entrada: In the Sakura District the pages stuck to the railings like petals. Ollie says they only come off if you grind.
+t6.reto: “Every railing is a blank page. Write me 12,000 points in a single line.”
+t6.cierre: Ollie signs your board with the marker he never lends. It says: “Now I follow you.”
+t7.titulo: Valley Correspondent
+t7.lugar: Aburrá Valley · Downtown
+t7.entrada: EMSAY opens an office on the mainland and sends you. Señor Lugares, the one who signed the notes, finally shows his face: the valley has ten towns and none of them knows who you are yet.
+t7.reto: “You don't conquer a new city, you say hello to it. Make 20 deliveries in a single run and I'll introduce you.”
+t7.cierre: In the new office there is an empty wall for portraits of the greats. Señor Lugares hammers in a nail. “That one is yours,” he says. “Only the portrait is missing.”
+t8.titulo: Captain Comet's Wing
+t8.lugar: Guatapé and Nordic Harbor
+t8.entrada: There are readers where no street arrives: on islands, on rooftops, on the tip of a rock. Captain Comet is opening the air route and needs a copilot.
+t8.reto: “A shortcut? Better from above. But first show me 5,000 meters with your feet on the ground.”
+t8.cierre: The Captain throws you her keys from the air. They land right in your hand. “You can't teach that!” she shouts, and vanishes into a cloud.
+t9.titulo: Thunder
+t9.lugar: Orbe and the valley, at night
+t9.entrada: Someone delivers before you. Always. They leave a drop of ink in every mailbox and laugh half a block ahead. They were EMSAY's best courier, and left the magazine the day people stopped writing down their name.
+t9.reto: “Nice bike. Twenty-four thousand points is my warm-up. Are you coming, or shall I tell you about it?”
+t9.cierre: The Lightning brakes for the first time and takes off the helmet. They don't ask for a rematch: they ask for a job. You hire them, and it is the first EMSAY contract that carries your signature.
+t10.titulo: The First Edition
+t10.lugar: Orbe · Kilometer Zero
+t10.entrada: Don Gustavo founded EMSAY on an old bicycle. He waits for you at Kilometer Zero with the note that started it all: “The words have rolled away.” The handwriting is his. He set them loose, to find whoever would bring them back.
+t10.reto: “The magazine was never mine. It belongs to whoever delivers it. Go all the way around, 6,000 meters, and sign the cover yourself.”
+t10.cierre: The press sings again. There is no photo on the cover: there is a mirror of ink, and your name below. On the sidewalk, someone who just arrived, with no bike and no helmet, asks you where to begin. You lend them your sidewalk.
+ed_rotativa: Press Edition
+ed_neon: Neon Edition
+ed_estampilla: Stamp Edition
+ed_sabana: Savannah Edition
+ed_plano: Blueprint Edition
+ed_petalo: Petal Edition
+ed_ladrillo: Brick Edition
+ed_zocalo: Zócalo Edition
+ed_trueno: Thunder Edition
+ed_domingo: Sunday Edition
+g0: Wake up, courier! The press woke up blank with a note that says “The words have rolled away”, and a wild breeze scattered half the edition all over the island.
+g1: Here in Orbe the news doesn't wait. Get on your ride, follow the green bike path from Kilometer Zero and rescue those pages before they reach the sea.
+g2: A letter on time is worth two, dear. Before you leave, check the route, the brakes and your smile: when you pass a mailbox with a green ring, throw the delivery.
+g3: The pages of the edition mark the way along the bike paths. Pick them up without losing control and head for the Caribbean Seawall.
+g4: That's how you roll! You recovered the pages of the edition and finished the Seawall deliveries.
+g5: “A folded page always points to where the road gets interesting. Good start, courier. — Señor Lugares.”
+g6: Another note signed by Señor Lugares? His office is here at EMSAY, but he has spent weeks preparing something big away from the island.
+g7: Now I need you across the Río Mundo. Watch the traffic lights at every crossing before you go on.
+g8: Braking in time is also winning. If the crossing is red, wait for green: that's how you look after people on foot.
+g9: “Crossing a river is easy; the good part starts when a whole valley stretches out between mountains. Look at the relief on the plaque. — Señor Lugares.”
+g10: If there's a wall, there's a way. Along the canals of Little Lagos and the docks the alleys get narrow, but that's where the best shortcuts are.
+g11: In the Old Port there is more than one way to the Shipyard. The wide road is calm; explore the aisles if you want a shortcut.
+g12: A shortcut? Better with a good push. Choose carefully at each fork and reach the Shipyard before time runs out.
+g13: “Chronicle from the mainland: in that valley, shared bicycles and elevated trains keep the rhythm of millions of footsteps. — Archive of Señor Lugares.”
+g14: Breathe, pedal, repeat. To climb Loma Alta and the River Lookout, manage your breath; a push is trained one meter at a time.
+g15: We're missing a special edition up at the River Lookout. Climb through the Cloud Forest and come down Windy Hill without losing control.
+g16: Every railing is a blank page. In the Sakura District, find your own line and keep control of your wheels.
+g17: Feel that descent: brake before the curve, not halfway through. You'll need that trick sooner than you think.
+g18: “If this hill felt long, get ready to come down from the clouds. Follow the wind east. — Señor Lugares.”
+g19: “The magazine was never mine. It belongs to whoever delivers it. When a city learns to read its streets, it's time to take the pages to a new valley.”
+g20: Stop everything! Hold your wheels for a second, because the biggest bulletin in EMSAY history just came in.
+g21: We're expanding to the mainland! EMSAY is opening a new office in the Aburrá Valley, surrounded by mountains, bike paths and neighborhoods that never sleep.
+g22: This isn't a race, it's a conversation between cities! Cross Neon Avenue at full speed, the mail plane has already started its engines.
+g23: And guess who we picked to open the route there: you. Cross Orbe from end to end and reach the airport before boarding closes.
+g24: Before you get on the plane, take this envelope. It appeared on my desk this morning with your name and the usual signature.
+g25: “You'll land up high, in Rionegro, with cold air on your face. I left a bicycle ready for you. Don't take a car: come down Las Palmas and meet the valley the right way.”
+g26: When you get down there, look for two key people: Gómez, who runs Las Bicis, and Rosalba, who heads El Transporte Público. Have a good trip, champ!
+g27: Testing, testing… can you hear me from Rionegro airport? Welcome to the heights. Tighten your helmet, because the descent down Las Palmas is unforgettable.
+g28: Whoa! Don't burn your brakes so soon. Let gravity do its work on this straight, but get ready to turn in when you see the coral-painted asphalt.
+g29: Look far ahead on every hairpin and lean into the bank. When the mountain fog clears, look forward.
+g30: There it is: the Aburrá Valley… a cradle of brick, river and hills from Barbosa to Caldas. The new EMSAY office waits below, but first let's get out of these curves clean.
+g31: Every slope hides lost pages, shortcuts and people ready to roll with you. Brake gently as you enter the city.
+g32: Excellent descent, traveler. At last we meet face to face. I'm Señor Lugares, and I'll introduce you to the people who move this valley every day.
+g33: What's up, friend! So you're the famous courier EMSAY sent us from Orbe. Coming down Las Palmas on a bike already earns you respect around here.
+g34: I'm Gómez and I run Las Bicis. If you want to cross the valley without traffic and earn leaves for your safety gear, these blue stations are your home.
+g35: Let's test those legs: sign up, ride to four Las Bicis stations and deliver the first local edition before the avenue fills up.
+g36: What a rhythm you brought from the island! You now have a free pass at Las Bicis. Go say hello to Rosalba at the elevated station before she says I kept you to myself.
+g37: There you are at last, dear. Gómez always swears the whole valley runs on pedals, but the backbone of this city runs on my rails.
+g38: Nice to meet you, I'm Rosalba, director of El Transporte Público. Here every train, every hillside cable car, every tram and every articulated bus runs like clockwork.
+g39: If EMSAY wants to get from one end of the valley to the other without losing a second, you have to know our stations. Do this express route and earn your first credits by being on time.
+g40: Flawless, not a second late. You can now combine our lines with Gómez's bikes whenever you need to cross the whole valley.
+g41: Now you know the three keys to Run City: EMSAY pages to move the story forward, leaves from Las Bicis and credits from El Transporte Público.
+g42: And remember: you can always go back to Orbe from Rionegro airport or straight from Olaya Herrera airport here in the city.
+g43: When you feel you've mastered the asphalt and the valley's twelve zones, take the Bosque de Lagos road east: I have a surprise for you far from the concrete.
+g44: Welcome to Guatapé. Look at that giant rock and the reservoir: here the streets turn to water and the curves leave a white wake behind you.
+g45: Take a boat or a kayak at the painted boardwalk, go around the islets and pick up the sealed pages floating between the buoys.
+g46: Your chronicles arrived from the Aburrá Valley and even from the Guatapé reservoir! The press in Orbe and the new office can't stop printing.
+g47: On some quiet islands I left closed mailboxes with postcards from other faraway cities… but that will be another story. Keep rolling and sailing, courier!
+g48: Welcome back to Orbe! The clock at the entrance is still five minutes fast and the press always has an edition ready for you.
+g49: Another lap on the bike paths? Remember that the leaves you earn can get you a helmet, lights and a vest: on the road they really work.
+g50: Giving up your seat, letting people off before you get on and braking softly on the mark: that earns bonus credits and looks after everyone's system.
+g51: From Barbosa to Caldas there are twelve zones full of history. Pass by Plaza Botero, Cerro Nutibara, the 4 Sur Bridge or Santo Domingo and you'll see every corner greet you.
+g52: Tilde the cat fell asleep again on the warm pages of the press. If you see a page glowing mint green on the bike path, don't let it go.
+g53: When you win fifteen clean duels on the bike path, come by Nordic Harbor: my Jetpack has four mid-air boosts waiting for you.
+g54: When you see a blue ring standing in the street, go through it to pick up an urgent bundle and follow the arrow floating beside you to the golden ring.
+g55: Every delivery adds to your streak: bank your pages in a green mailbox or chain another delivery to multiply the prize. If the deadline clock hits zero, whatever you didn't bank is lost. You decide when to stop!
+g56: An insider's secret: avenues are for tourists. Cut through the squares, the docks and the aisles between containers if you want to break records.
+g57: In the valley there is more than one way. Choose a route you can ride safely, respect the crossings and save your pages when you need to rest.
+g58: A good courier knows when to go on and when to close the edition. If you already have a good streak, find the green mailbox and bank your pages.
+a0: Clean landing at the Oriente Airport! Breathe in that cold Rionegro air and check the mail platform.
+a1: Under the terminal's coral awning I left a bicycle ready and the garage open. When you let go of the brake, Las Palmas begins.
+a2: Daily mail flight: Oriente (Rionegro) ↔ Island of Orbe. Return enabled after completing Act 1 in the valley.
+a3: You passed the gateway of Alto de Las Palmas. From here the road dives: draw a smooth line along the coral stripe.
+a4: Look out from the Great Window of the Valley: the fog opens and there's the river, the Needle Tower and the brick of the hills.
+a5: “Aburrá Valley · Ten towns joined by the river, the pedal and the rail.” — EMSAY Special Edition.
+a6: Second lookout in sight. Two more curves and you trade the pine forest for the city's first guayacán trees.
+a7: You came down with nerve and a cool head. This kiosk is the door to the valley: now let's go downtown, where the new office beats.
+a8: Welcome to La Candelaria and Parque Berrío. From here you can read the whole pulse of downtown: squares, crossings and lively corners.
+a9: When you get lost among the streets, look up at the Needle Tower: that eye at the tip is the compass of the valley.
+a10: The checkered Palace of Culture and the Sculpture Square: here stories are drawn in stone and bronze.
+a11: This all-brick cathedral facing Parque Bolívar reminds us why downtown's bike paths deserve shade.
+a12: Look at the old houses of Prado as you pass under the viaduct: here the memory of the neighborhood lives with the punctuality of the rail.
+a13: To the southwest, Cerro Nutibara keeps watch. From its little village you can see every route you'll open in this edition.
+a14: First blue station active at Parque Berrío. Go on to Parque Bolívar, respect the crosswalks and collect your Leaves.
+a15: A clean breeze runs under the trees of Avenida La Playa. Deliver the editorial package and I'll credit your Las Bicis Leaves.
+a16: Leaves reward clean pedaling and careful crossings. With them you unlock bike upgrades and safety gear.
+a17: San Antonio Station: here the elevated lines and the tram embrace. Leave for Prado on time before the shift ends.
+a18: Right on time! That's how you earn Credits from El Transporte Público: a steady rhythm, no improper shortcuts and an eye on the clock.
+a19: Your Credits work across the whole valley network. Combine train, tram and bike when deliveries stretch from south to north.
+a20: The Valley's first edition is ready for print! Bring Gómez and Rosalba together in one route and we'll open the EMSAY office.
+a21: Copies received at Las Bicis. Take the sealed copy to Rosalba at San Antonio before the next train leaves.
+a22: Sealed and on time. Tell the Editor that the Valley is running with both networks in tune.
+a23: Act 1 complete! You now handle Pages, Leaves and Credits, and the air bridge back to Orbe is open for you.
+a24: We leave behind the Orbe lighthouse and the waters of the Caribbean. We're heading for the mountains: next stop, the Aburrá Valley.
+a25: Your Pages and your wardrobe travel with you; your prestige Stars stay safe on the island for when you return.
+a26: Cleared for takeoff to the Insular Republic of Orbe. Keep your helmet close, the harbor breeze is waiting.
+a27: Come back whenever you like, traveler. The valley keeps your route open and your three currencies keep growing from shore to shore.
+a28: “Between black and white squares, the city changes its beat. Whoever listens to downtown finds the way south first.”
+a29: “Two brick towers look toward the mountain. Behind the green of Las Palmas sleeps a reservoir of painted walls and calm water.”
+a30: “Where the rails cross, all the accents of the valley meet. Learn Rosalba's clock and Gómez's pedaling.”
+a31: “From the white hill you can see both ends of the valley. When you master these streets, I'll wait for you on the way to Guatapé.”
+b0: First step in the valley, done! The new EMSAY office starts delivering today: stop by the Smart Building by the River and go up to the university area.
+b1: What a view beside the Barefoot Park. From here on, every page you deliver in the valley writes your own edition.
+b2: First round from the new office complete! The students already have the fresh edition in hand.
+b3: In the valley, traffic and hills call for real care. Open the Garage and trade your Leaves or Credits for safety gear: here you can feel the difference.
+b4: That's it! Well equipped, you ride easier. Now try that gear on a bike path and see you at the Stadium.
+b5: You reached Atanasio Girardot Stadium in perfect shape. Now you know how the west side moves on two wheels.
+b6: To really know the hillsides you have to see them from the air. Take an El Transporte Público cable car and then do an errand on the way in the neighborhoods.
+b7: What a view from the cabins! From up there you understand why this valley looks like one giant neighborhood.
+b8: On time in the air and on time in the street. You've got the full rhythm of the city.
+b9: Time to climb to EMSAY's top rank: connect both ends of the valley, from Niquía in the north to La Estrella in the south.
+b10: Niquía is marked in your notebook. Now head south: the river and line A take you straight to La Estrella.
+b11: From north to south without missing a beat! You now have the rank to ride the Grand Tour of the Valley.
+b12: The Grand Tour of the Valley: Poblado, Envigado, Sabaneta and a triumphant return to Parque Berrío. Take your favorite ride or combine the network.
+b13: Passing Envigado at a good pace. On to Sabaneta and finish downtown, you're about to close the loop.
+b14: Grand Tour of the Valley complete! You are a Legend of the Valley. When you want to trade asphalt for water, the boats are ready in your Garage.
+c0: Outside the terminal I left your bicycle ready and the garage open: come down Las Palmas by bike or on whatever ride feels best.
+c1: There the fog opens: from Barbosa to Caldas, the whole Aburrá Valley. Brake gently before the last curves into El Poblado.
+c2: Welcome to Las Bicis! Every blue station you connect and every clean crossing adds your first Leaves in the valley.
+c3: Here at El Transporte Público the clock is in charge. Reach the elevated station on time and earn your first Credits.
+c4: Whenever you want to say hello to Press Square again, take off from Rionegro or from Olaya Herrera airport.
+c5: Both shores of your journey are always open: Orbe for the pulse of the island, the valley to get lost among mountains.
+c6: We leave the asphalt behind. On the Guatapé reservoir, water marks the lanes and painted walls color every dock.
+c7: Get on your boat: draw clean curves between the buoys and rescue the sealed pages before the current takes them.
+c8: Stamp S. L. · A bigger island waits to the north, with numbered avenues and steel bridges: Manhattan. — Next edition.
+c9: Stamp S. L. · When the city runs at its own rhythm, every shift counts. Keep this postcard for Turno Cero.
+c10: Stamp S. L. · From Orbe to the Aburrá Valley, from Guatapé to Manhattan: the words never stop rolling.
+mn0: Fresh ink on the Seawall
+mn1: Pulse of the Bridge
+mn2: Shortcut between containers
+mn3: Down Windy Hill
+mn4: Last call at the East Terminal
+mn5: Down Las Palmas
+mn6: Station by Station
+mn7: Like Clockwork
+mn8: Double Pulse of the Valley
+mn9: Pages on the Water
+mp0.0: Pick up 12 pages of the edition the wind blew away
+mp0.1: Delivery 1 of 3: the Book Fair stalls, on the Río Mundo Bridge
+mp0.2: Delivery 2 of 3: the Post Promenade
+mp0.3: Delivery 3 of 3: the East Seawall kiosk, before the wind reaches the sea
+mp1.0: Package 1 of 3: cross the Río Mundo Bridge and deliver on the Riverside
+mp1.1: Package 2 of 3: the Little Lagos canal, braking at every light
+mp1.2: Package 3 of 3: the Compass roundabout, in the Medina
+mp2.0: Go to the Old Port, where the container aisles begin
+mp2.1: Beat the clock to the Shipyard: by the wide road or the narrow aisles
+mp3.0: Climb the northern hills to the River Lookout
+mp3.1: Pick up the printing plate at the top of Windy Hill
+mp3.2: Come down braking before each curve and take the plate to the Press
+mp4.0: Cross Orbe to the airport before the flight closes
+pa0: Ride Las Palmas to the Great Window of the Valley, where the fog opens
+pa1: Go downtown: Señor Lugares is waiting for you in person at Parque Berrío
+pa2: Ride 100 m by bike and earn your first Las Bicis Leaf
+pa3: Activate your pass at the Las Bicis station in Parque Berrío
+pa4: The Las Bicis run: ride 50 m on a downtown bike path
+pa5: Pedal to the Las Bicis station in Parque Bolívar, facing the Cathedral
+pa6: Deliver EMSAY's first batch at the Avenida La Playa station
+pa7: Rosalba is waiting for you at San Antonio station
+pa8: Take the Metro or the tram: at San Antonio, the ticket office lets you choose the line
+pa9: Arrive by Metro at Prado station, along the line A viaduct
+pa10: Deliver the first batch of the edition to Gómez at Parque Berrío
+pa11: Take the sealed copy to Rosalba at San Antonio before the train leaves
+pa12: Open the EMSAY office facing the Needle Tower
+pa.cierre: You now know how to get around the valley: by bike with Las Bicis, and by Metro or tram with El Transporte Público. The EMSAY office is open facing the Needle Tower. To return to Orbe, the airport bus leaves from the Parque Berrío stop.
+pb0: Take the opening edition to the Smart Building by the River
+pb1: Reach Universidad station for the student delivery
+pb2: Open the Garage and get your first safety gear with Leaves or Credits
+pb3: Ride 150 m on a bike path with your safety gear
+pb4: Get to Atanasio Girardot Stadium in Laureles
+pb5: Take any El Transporte Público cable car (lines H, J, K, M or P)
+pb6: Complete an EMSAY errand on the way (from Pause or the E key)
+pb.cierre: You're part of the valley's daily pulse! With the new office running and your safety gear ready, here comes the big challenge: The Grand Tour of the Valley.
+pc0: Reach the north end of line A at Niquía station
+pc1: Cross the whole valley to the south end at La Estrella station
+pc2: Grand Tour · Step 1: pass Poblado station
+pc3: Grand Tour · Step 2: go on past Envigado station
+pc4: Grand Tour · Step 3: pass Sabaneta station
+pc5: Close the Grand Tour by returning to Parque Berrío, facing the EMSAY office
+pc.cierre: You rode the valley from end to end and earned the title of Legend of the Valley. Now the water and Guatapé are waiting for you with the fleet of boats.
+r0: Page magnet
+r0.efecto: Attracts pages within 6 m for 45 s
+r1: Tailwind
+r1.efecto: +15% speed until the streak ends
+r2: Extra time
+r2.efecto: +12 s on the deadline clock
+r3: Cardboard shield
+r3.efecto: Takes 2 hard hits without lowering the streak
+r4: Sticky rubber
+r4.efecto: Turns with more grip until the streak ends
+= Editora de EMSAY => EMSAY Editor
+= Editora de EMSAY (radio) => EMSAY Editor (radio)
+= Señor Lugares (radio) => Señor Lugares (radio)
+= Nota misteriosa => Mysterious note
+= Recorte archivado => Archived clipping
+= Letrero de madera => Wooden sign
+= Don Gustavo (nota en el Kilómetro Cero) => Don Gustavo (note at Kilometer Zero)
+= Señor Lugares (sobre sellado) => Señor Lugares (sealed envelope)
+= Nota del Señor Lugares => Note from Señor Lugares
+= Placa del Mirador => Lookout plaque
+= Tablero de la Terminal => Terminal board
+= Piloto Postal EMSAY => EMSAY Mail Pilot
+= Postal en el buzón anfibio => Postcard in the harbor mailbox
+= La Patinadora => The Skater
+= Capitana Cometa => Captain Comet
+= Entrenador Tito => Coach Tito
+= El Relámpago de la Tinta => The Ink Lightning
+= Aprendiz del Kilómetro Cero => Kilometer Zero Apprentice
+= Acércate a una calle principal para tomar un encargo de EMSAY => Get close to a main street to take an EMSAY errand
+= Acércate a una ciclorruta verde para correr. No necesitas cambiar de mundo. => Get close to a green bike path to run. You don't need to change worlds.
+= Es tuyo: {0} => It's yours: {0}
+= El Valle de Aburrá: las calles, el relieve y los edificios de verdad => The Aburrá Valley: the real streets, hills and buildings
+= El escudo de cartón aguantó el golpe => The cardboard shield took the hit
+= Gira el celular para ver más ciudad (o sigue así: la interfaz se acomoda) => Turn your phone to see more city (or stay like this: the screen adapts)
+= La tienda no respondió. No se te cobró nada. => The store did not answer. You were not charged.
+= Mejora: {0} => Upgrade: {0}
+= Misión: {0} => Mission: {0}
+= Misión {0}: {1} => Mission {0}: {1}
+= No hay calles cerca para una racha => No streets nearby for a streak
+= No se pudo guardar. Revisa el almacenamiento antes de cerrar. => Could not save. Check your storage before closing.
+= Orbe · descubre Brisamar, sus playas y las carreteras de la isla => Orbe · discover Brisamar, its beaches and the island roads
+= Perspectiva: {0} => View: {0}
+= Pista del Señor Lugares ({0} de {1}) => Clue from Señor Lugares ({0} of {1})
+= Rebufo · pegado a la rueda, el aire empuja menos => Slipstream · stay on the wheel and the air pushes less
+= Salto limpio · {0} => Clean jump · {0}
+= Se acabó el tiempo: el reloj vuelve a empezar => Time's up: the clock starts again
+= Sin aliento: rueda sin tocar el pedal para recuperarlo => Out of breath: coast without pedaling to recover
+= ¡Golpe! La racha baja a {0} => Hit! The streak drops to {0}
+= ¡Misión cumplida! +{0} páginas => Mission complete! +{0} pages
+= ¡Página perdida {0}! «{1}» => Lost page {0}! “{1}”
+= ¡Racha editorial! Ve al aro azul => Press streak! Go to the blue ring
+= ↩ De vuelta a la vía => ↩ Back on the road
+= En la carrera vas en el carro de carreras: termínala para cambiar => You're in the race car: finish the race to change
+= Termina lo que estás haciendo para correr => Finish what you're doing before a race
+= Edición {0} => Edition {0}
+= Racha {0} => Streak {0}
+= {0} entregas => {0} deliveries
+= {0} entrega => {0} delivery
+= Lleva el lote al aro dorado => Take the bundle to the golden ring
+= en juego: {0} => at stake: {0}
+= buzón verde: asegura {0} => green mailbox: bank {0}
+= elige una mejora => choose an upgrade
+= {0} páginas en juego => {0} pages at stake
+= Empezar la entrega => Start delivery
+= Vestuario => Wardrobe
+= Un pequeño robo de tiempo => A little borrowed time
+= Piel, pelo, casco, ropa, espalda y pintura: lo que eliges se ve al momento en tu personaje. => Skin, hair, helmet, clothes, back and paint: what you choose shows on your character right away.
+= Alguien que ruede contigo, y algo que dejar atrás. => Someone to roll with you, and something to leave behind.
+= Rumbo cercano => Nearby destination
+= Normal => Normal
+= Compacta => Compact
+= Grande => Large
+= Muy grande => Extra large
+= Justa => Balanced
+= Maqueta (vista de pájaro) => Model (bird's-eye view)
+= Corre con el juego (un día = 24 min) => Runs with the game (one day = 24 min)
+= Cambia (nubes, llovizna, neblina) => Changes (clouds, drizzle, fog)
+= Siempre despejado => Always clear
+= Nublado => Cloudy
+= Con llovizna => With drizzle
+= Con neblina => With fog
+= Créditos y datos => Credits and data
+= Run City no recoge datos personales: tu avance se guarda solo en este equipo. => Run City collects no personal data: your progress is saved only on this device.
+= Run City © 2026, una obra de su autor. Todos los derechos reservados. => Run City © 2026, a work by its author. All rights reserved.
+= Los gráficos 3D usan Three.js (licencia MIT; Copyright 2010–2024 Three.js Authors). => 3D graphics use Three.js (MIT license; Copyright 2010–2024 Three.js Authors).
+= El Valle de Aburrá y Guatapé se arman con datos abiertos: => The Aburrá Valley and Guatapé are built with open data:
+= El mapa: © colaboradores de OpenStreetMap (licencia ODbL), vía Overture Maps Foundation. => Map: © OpenStreetMap contributors (ODbL license), via Overture Maps Foundation.
+= El relieve: SRTM de la NASA (dominio público), vía AWS Terrain Tiles. => Terrain: NASA SRTM (public domain), via AWS Terrain Tiles.
+= El mapa del juego es una base de datos derivada de OpenStreetMap y se comparte con la misma licencia ODbL. => The game map is a database derived from OpenStreetMap and is shared under the same ODbL license.
+tc_papel: Press paper hat
+tc_papel.c: Folded from the only page that came out printed on the blank Sunday.
+tc_visera: Linotypist's visor
+tc_visera.c: Worn in the workshop so the light wouldn't wash out their eyes.
+tc_audifonos: Booth headphones
+tc_audifonos.c: The Skater lends them on one condition: volume down at crossings.
+tc_boina: Correspondent's beret
+tc_boina.c: Whoever wears it writes the news instead of just carrying it.
+tc_aviador: Mail aviator cap
+tc_aviador.c: From the first mail flight between Orbe and the mainland.
+tc_minero: Lamp helmet
+tc_minero.c: For delivering when the Savannah hasn't woken up yet.
+tc_sombrero: Cane hat
+tc_sombrero.c: A reader from inland traded it for a lifetime subscription.
+tc_antena: Radio helmet
+tc_antena.c: Señor Lugares talks to you through it without losing the signal.
+tc_orejas: Fox hood
+tc_orejas.c: Knitted by the Sakura District for whoever freed the railings.
+tc_alado: Winged helmet
+tc_alado.c: Captain Comet says the wings are useless. She never takes it off.
+tc_trueno: Lightning's helmet
+tc_trueno.c: The one they took off the night they stopped racing you.
+tc_corona: Crown of the First Edition
+tc_corona.c: Made of paper, as it should be: an EMSAY crown must be recyclable.
+tr_overol: Workshop overalls
+tr_overol.c: EMSAY's first uniform. Yours came already stained.
+tr_neon: Sign jacket
+tr_neon.c: Sew on dead signs and light them up as you run.
+tr_estampilla: Stamp sweater
+tr_estampilla.c: Every patch is a letter Doña Correo couldn't return.
+tr_atleta: Savannah jersey
+tr_atleta.c: Tito chose the number: it's the hour you wake up.
+tr_vial: Crossing uniform
+tr_vial.c: Cars brake sooner. So do ducks.
+tr_kimono: Petal jacket
+tr_kimono.c: It blooms a little more with every railing.
+tr_ruana: Valley ruana
+tr_ruana.c: The Editor didn't know it gets cold up in Las Palmas. Now she does.
+tr_silletero: Fair shirt
+tr_silletero.c: In August the valley carries flowers on its back; you carry magazines.
+tr_piloto: Pilot jacket
+tr_piloto.c: Leather worn by the Nordic Harbor wind.
+tr_marinero: Reservoir shirt
+tr_marinero.c: Smells of motorboats and wet pages.
+tr_noir: Midnight trench coat
+tr_noir.c: For following someone who always gets there first.
+tr_rayo: Lightning's suit
+tr_rayo.c: Handed over folded, without a crease. Never washed: it smelled of ink.
+tr_editor: Editor's suit
+tr_editor.c: For the day you sign the cover.
+tr_tipografo: Typesetter's apron
+tr_tipografo.c: Two lead letters are left in the pockets: one of them is yours.
+te_rollo: Paper reel
+te_rollo.c: Press paper, in case the words come back all at once.
+te_capa: Headline cape
+te_capa.c: Sewn on Neon Avenue from the news nobody read.
+te_bolso: Doña Correo's bag
+te_bolso.c: Thirty years of leather. There's still room for one more letter.
+te_termo: Cane tea flask
+te_termo.c: Tito swears it's half the training.
+te_senal: STOP sign
+te_senal.c: Maestra Freno took it from a crossing that had learned its lesson.
+te_tabla: Board on your back
+te_tabla.c: Signed by Ollie. Not for riding: for showing.
+te_silleta: Flower silleta
+te_silleta.c: Made in Santa Elena for the first fair with EMSAY.
+te_alas: Paper wings
+te_alas.c: They let the Captain spot her own from a cloud.
+te_rayo: Thunder on your back
+te_rayo.c: A tin lightning bolt that rattles when you win.
+te_reloj: Kilometer Zero clock
+te_reloj.c: It runs five minutes fast. Nobody dares to fix it.
+te_pluma: Cover pen
+te_pluma.c: As tall as you are. First editions are signed with it.
+tp_tinta: Fresh ink
+tp_tinta.c: Dries as you roll.
+tp_fucsia: Sign fuchsia
+tp_fucsia.c: Just enough glow to read a mailbox.
+tp_sello: Stamp red
+tp_sello.c: The one that says “urgent”.
+tp_mostaza: Savannah yellow
+tp_mostaza.c: You can see it from three hills away.
+tp_plano: Blueprint blue
+tp_plano.c: The bridges of Orbe were drawn with it.
+tp_cerezo: Cherry pink
+tp_cerezo.c: From the Sakura District, in April.
+tp_guayacan: Guayacán gold
+tp_guayacan.c: When they bloom in the valley, nobody gets anywhere on time.
+tp_trueno: Thunder white
+tp_trueno.c: The Lightning's color before turning into a shadow.
+tp_domingo: First-edition green
+tp_domingo.c: The paint of Don Gustavo's bicycle.
+tt_letras: Loose letters
+tt_letras.c: The ones that fall off today's edition.
+tt_avisos: Sign lights
+tt_avisos.c: What's left of Neon Avenue at forty an hour.
+tt_sellos: Postmarks
+tt_sellos.c: Doña Correo sweeps behind you. With love.
+tt_petalos: Petal rain
+tt_petalos.c: The blooming railings follow you for a while.
+tt_nubes: Cloud trail
+tt_nubes.c: The Captain says they sell them by the meter.
+tt_chispa: Thunder spark
+tt_chispa.c: Half a block ahead, this is all you see.
+tt_oro: Cover dust
+tt_oro.c: The gold left over from printing a first edition.
+tm_tilde: Tilde, the EMSAY cat
+tm_tilde.c: Meows when an idea seems good. Twice this week.
+tm_pato: The Bridge duck
+tm_pato.c: It learned to cross. Now it teaches you.
+tm_barranquero: Motmot
+tm_barranquero.c: Lives by the valley's streams and swings its tail like a clock.
+tm_zorro: Hill fox
+tm_zorro.c: Came down from Santa Elena following the smell of paper.
+tm_gota: Ink Drop
+tm_gota.c: The one the Lightning left in mailboxes. It stayed with you.
+tm_rotativa: Mini Press
+tm_rotativa.c: Prints a joke every kilometer. All of them bad.
+to_clasica: Printer's ZAP!
+to_clasica.c: The punches from the comic EMSAY ran on Sundays.
+to_neon: Neon BZZT!
+to_neon.c: Sounds like a sign about to burn out.
+to_paisa: Valley QUÉ NOTA!
+to_paisa.c: They shout it from the balconies when you pass.
+to_trueno: Storm KRAK!
+to_trueno.c: Black ink, torn edge and not one word too many.
+to_oro: Front-page EXTRA!
+to_oro.c: The words came back, and they came back shouting.
+= {0} a. m. => {0} AM
+= {0} p. m. => {0} PM
+= Plaza de la Rotativa => Press Square
+= Centro de Orbe => Downtown Orbe
+= Tu primera edición en Orbe => Your first edition in Orbe
+= Armando la isla de Orbe… => Building the island of Orbe…
+= Armando la República Insular de Orbe… => Building the Insular Republic of Orbe…
+= Llamando a la editora de EMSAY… => Calling the EMSAY editor…
+= Cargando el motor… => Loading the engine…
+= Cargando el contenido de Run Scooter… => Loading the content of Run Scooter…
+= ¡Listo! => Ready!
+= Tu nivel => Your level
+= Monedas => Currencies
+= Páginas de revista (EMSAY) => Magazine pages (EMSAY)
+= Abrir mapa y GPS => Open map and GPS
+= Cambiar la perspectiva de la cámara => Change the camera view
+= Centrar la cámara => Center the camera
+= Avance automático => Auto-run
+= Llantas => Tires
+= Rebufo => Slipstream
+= Adelantar => Overtake
+= Garaje => Garage
+= Impulso: toca seguido para acelerar => Boost: tap repeatedly to speed up
+= Impulsarse en el agua => Push through the water
+= Pedalear: toca seguido para arrancar => Pedal: tap repeatedly to get going
+= Se compran con Hojas de Las Bicis o Créditos de El Transporte Público y funcionan de verdad al rodar. => Bought with Las Bicis Leaves or El Transporte Público Credits, and they really work on the road.
+= Casco certificado EMSAY => EMSAY certified helmet
+= Amortigua golpes duros y reduce a menos de la mitad el tiempo de caída. => Softens hard hits and cuts your fall time by more than half.
+= Chaleco reflectivo del valle => Valley reflective vest
+= Aumenta la visibilidad vial y suma +20 % de premio en encargos al paso. => Makes you easier to see and adds +20% to errand rewards.
+= Luz delantera LED => LED front light
+= Enciende haz frontal de noche o llovizna y da +12 % de agarre con lluvia. => Lights your way at night or in drizzle and gives +12% grip in the rain.
+= agua y Guatapé => water and Guatapé
+= Elige qué embarcación usarás al tocar 🚤 en el agua (sin cambiar tus 17 vehículos terrestres). => Choose the boat you'll use when you tap 🚤 on the water (your 17 land vehicles don't change).
+= Lancha ligera EMSAY => EMSAY light motorboat
+= Equilibrada y estable para cruzar bahías y embalses. => Balanced and stable for crossing bays and reservoirs.
+= Moto de agua del embalse => Reservoir jet ski
+= Rápida y ágil en curvas cerradas entre boyas. => Fast and nimble in tight turns between buoys.
+= Kayak de travesía => Touring kayak
+= Silencioso y preciso para explorar calas y orillas. => Quiet and precise for exploring coves and shores.
+= Bote de pedales zócalo => Zócalo pedal boat
+= Paseo tranquilo con toldo para mirar el paisaje del agua. => A calm ride with an awning to enjoy the water views.
+= Canela => Cinnamon
+= Miel => Honey
+= Marfil => Ivory
+= Cacao => Cocoa
+= Ébano => Ebony
+= Sin mascota => No pet
+= compañero => companion
+= gratis => free
+= Perro Bache => Bump the dog
+= Gata Tinta => Ink the cat
+= Ninguna => None
+= estela => trail
+= casco => helmet
+= ropa => clothes
+= pintura => paint
+= Polvo => Dust
+= Confeti EMSAY => EMSAY confetti
+= Las estrellas se ganan con logros en Orbe (páginas perdidas, pistas, misiones, rachas y carreras) y solo se gastan aquí. => Stars are earned with achievements in Orbe (lost pages, clues, missions, streaks and runs) and are only spent here.
+= Oro del domingo => Sunday gold
+= Neón azul => Blue neon
+= Línea neón => Neon line
+= Estrellas ✦ => Stars ✦
+= Loro Domingo => Sunday the parrot
+= Tinta y Papel => Ink and Paper
+= Guayacán Dorado => Golden Guayacán
+= Brisa de Sakura => Sakura Breeze
+= Malecón Turquesa => Turquoise Seawall
+= Vitrinas de Neón => Neon Windows
+= Reloj de EMSAY => EMSAY Clock
+= Confeti de imprenta => Print confetti
+= Pétalos rosados => Pink petals
+= Lluvia de guayacán => Guayacán rain
+= Brisa del Malecón => Seawall breeze
+= Luciérnagas de noche => Night fireflies
+= Canelo de la Plaza => Canelo of the Square
+= Michi de Azotea => Rooftop kitty
+= Mensajera del Km 0 => Km 0 messenger pigeon
+= Mariposa de la Sabana => Savannah butterfly
+= Un café para la rotativa => A coffee for the press
+= Una resma de papel => A ream of paper
+= La edición del domingo => The Sunday edition
+= Páginas sobre el agua => Pages on the water
+= Entra al agua desde el malecón y súbete a una lancha o a un kayak => Enter the water from the boardwalk and board a motorboat or a kayak
+= Rescata las páginas selladas que flotan entre las boyas => Rescue the sealed pages floating among the buoys
+= Entrega la edición en la Cala de los Lectores, al fondo del brazo norte => Deliver the edition at Readers' Cove, at the end of the northern arm
+= A bordo. Sigue las boyas amarillas => On board. Follow the yellow buoys
+= Todas a salvo. Busca la bandera rosada => All safe. Look for the pink flag
+= Misión cumplida => Mission complete

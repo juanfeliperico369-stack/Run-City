@@ -2,7 +2,7 @@
 
 > **Lo pidió el autor el 20‑dic‑2026:** un plan cambiante por fases, que no sea estricto, para no dejar fallas atrás y para sumar las ideas nuevas; y cada pedido, resumido, con lo que se hará y su estado. Cómo se lleva: la skill `plan-vivo-y-relevo` (`.claude/skills/` y `.agents/skills/`).
 > **Estados:** ✅ Completado · 🔄 En proceso · ⏳ Pendiente · ❌ No completado · ⏹ Ya no aplica. Nada se borra: se marca.
-> **Al día:** 22‑dic‑2026, con Run City 0.65.0 «Pisos de verdad» (la verificación del valle, Fase 1), la 0.64.0 «La isla de Orbe», la 0.63.0 «Listo desde la portada» y la 0.62.0 «El valle sin tirones» (la Fase 3 sigue; el proyecto estabilizado el 21‑dic) sobre la 0.61.0 «Repaso del valle» (la Fase 1 repasada y la auditoría de la Fase 4 hecha).
+> **Al día:** 25‑dic‑2026, con Run City 0.66.0 «La primera edición» (lo que sigue y el diseño de la ciudad moderna: `docs/RELEVO-25DIC.md`); antes, Run City 0.65.0 «Pisos de verdad» (la verificación del valle, Fase 1), la 0.64.0 «La isla de Orbe», la 0.63.0 «Listo desde la portada» y la 0.62.0 «El valle sin tirones» (la Fase 3 sigue; el proyecto estabilizado el 21‑dic) sobre la 0.61.0 «Repaso del valle» (la Fase 1 repasada y la auditoría de la Fase 4 hecha).
 
 ## Los tres propósitos (se revisan en cada fase)
 1. Cada versión queda **profesional y completa**, nunca de demo.
@@ -27,6 +27,19 @@ Lo pidió el autor: las dos sesiones trabajan al mismo tiempo, cada una en una f
 - **lo que Run City pide al motor:** las motos que se inclinan, derrapan y se caen (para M‑27); la avioneta común, que sube al motor y Run City pasa a usar; y el cuadro más barato del render para los 30 fps;
 - **lo que el motor no toca:** los datos del valle, la tubería del craqueo, el tráfico vivo del juego (`juego/src/trafico-vivo.js`), la bici de mundo abierto (`comun/bici/`) y las interfaces de Run City. La red del tráfico del motor (`red-trafico.js`) sí es suya;
 - las vistas del motor son para Turno Cero: Run City sigue con su cámara única del 25‑nov.
+## El juego completo (pedido del 25‑dic) · la sección que sigue empieza aquí
+| Qué | Estado |
+|---|---|
+| Gratis, 100 niveles en 10 temporadas, tienda, donación y un anuncio por nivel | ✅ 0.66, apagado hasta tener las cuentas del autor |
+| Ediciones web, móvil, descarga y completa; Página Oficial; escritorio | ✅ 0.66 · 🔄 el escritorio sin probar en CI |
+| 12 idiomas | 🔄 faltan las 112 páginas, los vecinos y los datos de los lugares |
+| La banda sonora original | ✅ 0.66 |
+| La misión M‑15 de Guatapé | 🔄 0.66, falta jugarla entera en el navegador |
+| La ciudad moderna y fiel (fachadas, vidrios y techos) | ⏳ diseñada en `docs/RELEVO-25DIC.md` |
+| La bajada en moto por Las Palmas como primera impresión y compartir el clip | ⏳ propuesta, por confirmar con el autor |
+| La historia para leer, el plan de lanzamiento y el de comunidad | ⏳ |
+| La simulación del negocio | ✅ `docs/negocio/` |
+
 ## Fase 0 · Estabilizar (20‑dic)
 | Qué | Estado |
 |---|---|

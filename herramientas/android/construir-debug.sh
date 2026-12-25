@@ -11,7 +11,7 @@ if [[ -e "$aqui/www" ]]; then
   rm -rf "$aqui/www"
 fi
 cd "$raiz"
-node herramientas/construir-orbe.mjs "$aqui/www" --publicar
+RUN_CITY_NEGOCIO=movil node herramientas/construir-orbe.mjs "$aqui/www" --publicar
 # (15-dic) RUN_CITY_VARIANTE=directo arma la segunda versión (juego/src/variante.js): otra app (com.runcity.directo), con su
 # nombre y su entrada. La firma la pone la CI con RUN_CITY_LLAVE_DEPURACION (otra llave, apk-publicar.yml)
 variante="${RUN_CITY_VARIANTE:-}"

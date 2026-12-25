@@ -6,6 +6,7 @@
    El frente mira hacia −Z; el origen está en el suelo, entre los pies (o bajo el vehículo). */
 import * as THREE from '../three.js';
 import { Malla, materialPlano, mallaRueda } from './malla.js';
+import { CABEZAS, ESPALDAS, patronRopa } from './vestuario-temporadas.js';   // 25‑dic: el vestuario de las temporadas
 import { vehiculo, ESCALA_REAL, EN_LOS_PIES, GRANDES, C } from './vehiculos.js';
 
 export const ALTO_PERSONA = 1.72;
@@ -46,6 +47,8 @@ function piezas(v) {
   t.caja(0, 0.43, -0.112, 0.21, 0.18, 0.02, shCla, se);
   t.en(0, 0.57, 0.01, 0, 0, 0, 1.06, 1, 0.88, m => m.cilindro(0, 0, 0, 0.086, 0.045, 8, shOsc, se, 0.074));
 
+  if (v.patron && !v.chalecoReflectivo) patronRopa(t, v.patron, v.tinta || '#f4c430', v.camisaEmisiva ? 0.9 : 0);
+
   /* chaleco reflectivo del valle (implemento de seguridad F4: amarillo vial y bandas plateadas reflectivas sin solapes) */
   if (v.chalecoReflectivo) {
     t.en(0, 0.16, 0, 0, 0, 0, 1.24, 1, 0.80, m => m.cilindro(0, 0, 0, 0.148, 0.38, 8, '#f4d35e', 0.24, 0.188));
@@ -77,7 +80,8 @@ function piezas(v) {
   }
 
   /* casco urbano ventilado con visera curva (cuando el vestuario o el equipo de seguridad llevan casco) */
-  if (he) {
+  if (he && CABEZAS[v.formaCabeza] && !v.cascoCertificado) CABEZAS[v.formaCabeza](t, he);
+  else if (he) {
     t.en(0, 0.888, 0.008, 0, -0.07, 0, 0.98, 1.02, 1.1, m => m.domo(0, 0, 0, 0.146, 10, 3, he, hE));
     t.en(0, 0.892, -0.15, 0, 0.14, 0, 1, 1, 1, m => m.caja(0, 0, 0, 0.21, 0.022, 0.082, heOsc, hE));
     for (const sx of [-0.045, 0.045]) t.caja(sx, 0.975, -0.04, 0.022, 0.022, 0.11, DK);
@@ -125,10 +129,13 @@ function piezas(v) {
   if (a === 'silbato') t.caja(0.055, 0.49, -0.122, 0.042, 0.034, 0.034, '#d9a432', 0.25);
 
   /* morral de reparto EMSAY con solapa biselada, franja reflectiva y correas acolchadas */
-  t.caja(0, 0.37, 0.185, 0.32, 0.38, 0.155, '#0e6378');
-  t.caja(0, 0.515, 0.192, 0.33, 0.11, 0.165, '#0a4d5e');
-  t.caja(0, 0.49, 0.278, 0.32, 0.068, 0.012, '#e8e4c4', 0.45);
-  t.caja(0.165, 0.30, 0.185, 0.035, 0.14, 0.085, '#094352');
+  if (ESPALDAS[v.espalda]) ESPALDAS[v.espalda](t, v.colorEspalda || '#0e6378');
+  else {
+    t.caja(0, 0.37, 0.185, 0.32, 0.38, 0.155, '#0e6378');
+    t.caja(0, 0.515, 0.192, 0.33, 0.11, 0.165, '#0a4d5e');
+    t.caja(0, 0.49, 0.278, 0.32, 0.068, 0.012, '#e8e4c4', 0.45);
+    t.caja(0.165, 0.30, 0.185, 0.035, 0.14, 0.085, '#094352');
+  }
   for (const x of [-0.115, 0.115]) {
     t.caja(x, 0.39, -0.112, 0.036, 0.41, 0.022, DK);
     t.caja(x, 0.575, 0.02, 0.038, 0.026, 0.24, DK);
@@ -332,7 +339,8 @@ export function vestuarioDe(cos, cosmeticos, extraPinturas = []) {
   const pint = pintExtra
     ? { color: (pintExtra.colores && pintExtra.colores[0]) || '#0e6378', especial: pintExtra.id === 'pint_neon_noche' || pintExtra.id === 'pint_cobre_reloj' }
     : busca('pintura', cos.pintura);
-  return { ...VESTUARIO_BASE, casco: casco.color, cascoEmisivo: casco.especial, camisa: ropa.colores[0], pantalon: ropa.colores[1], camisaEmisiva: ropa.especial, pintura: pint.color, pinturaEmisiva: pint.especial, piel: piel.color, pelo: pelo.pelo, colorPelo: pelo.color };
+  const espalda = (cosmeticos.categorias.espalda || []).find(e => e.id === cos.espalda);
+  return { ...VESTUARIO_BASE, formaCabeza: casco.forma || null, patron: ropa.patron || null, tinta: ropa.tinta || null, espalda: espalda?.forma || null, colorEspalda: espalda?.color || null, casco: casco.color, cascoEmisivo: !!casco.especial, camisa: ropa.colores[0], pantalon: ropa.colores[1], camisaEmisiva: !!(ropa.especial || ropa.brilla), pintura: pint.color, pinturaEmisiva: !!pint.especial, piel: piel.color, pelo: pelo.pelo, colorPelo: pelo.color };
 }
 
 /* el aspecto de un mentor de Orbe (mentores.json → vestuario) */
