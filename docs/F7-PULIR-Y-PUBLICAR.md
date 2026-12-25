@@ -115,9 +115,9 @@
    - La de **organización** pide una empresa con número D‑U‑N‑S.
    - Una cuenta personal no se convierte después: habría que abrir otra.
 3. **El público.**
-   - «Todo público» con menores de 13 años obliga a cumplir la política de Familias de Google Play. Sin anuncios ni datos se puede cumplir, pero la revisión es más estricta.
+   - «Todo público» con menores de 13 años obliga a cumplir la política de Familias de Google Play. Sin anuncios ni datos se puede cumplir, pero la revisión es más estricta. Con anuncios de una empresa, esa política limita qué redes y qué anuncios se usan.
    - La otra opción es declarar «13 años o más» y dejar el contenido apto para todos.
-4. **El precio:** gratis, sin anuncios y sin compras, como hoy.
+4. **El precio (decidido por el autor el 25‑dic):** gratis, con un aviso por nivel subido y compras opcionales. Hoy está apagado y se puede publicar así; lo que hay que hacer antes de prenderlo está en `docs/PLAN-DE-LANZAMIENTO.md` § 4.
 5. **Los países:** Colombia primero, o toda Latinoamérica.
 
 ### 2.3 Los textos (español de Latinoamérica, `es-419`)
@@ -161,6 +161,8 @@ Sin anuncios, sin compras y sin internet. Run City no recoge datos personales: t
 
 ### 2.4 La política de privacidad (borrador)
 
+> **Al día (25‑dic):** la que vale es `privacidad.html`, que ya habla de los avisos y las compras. Este borrador queda como historia.
+
 Se publica como `privacidad.html` junto al juego, en `https://juanfeliperico369-stack.github.io/Run-City/privacidad.html`, y ese enlace va en la ficha. El texto:
 
 ```
@@ -186,6 +188,7 @@ Antes de publicarla, hay que comprobar que siga siendo cierta. Hoy lo es: el jue
 - ¿La app recoge o comparte alguno de los tipos de datos del usuario? **No.**
 - Con eso, el formulario no pide más.
 - La ficha mostrará «No se recogen datos» y «No se comparten datos con terceros».
+- **Si se prenden los anuncios de una empresa, estas respuestas cambian:** hay que declarar los datos que usa su herramienta.
 
 ### 2.6 La clasificación por edades (cuestionario IARC) y los créditos
 
@@ -197,8 +200,8 @@ Antes de publicarla, hay que comprobar que siga siendo cierta. Hoy lo es: el jue
 | Drogas, alcohol o tabaco | **Revisar** | Una personalidad de la gente del valle tiene de pasatiempo «el aguardiente con los amigos» (`contenido/run-city/personalidades-valle.json`). Para la clasificación más baja, la propuesta es cambiarla por «el tinto con los amigos». Decide el autor. |
 | Juegos de azar | No | |
 | Interacción entre jugadores, chat o ubicación compartida | No | |
-| Compras con dinero real | No | Las monedas son del juego. |
-| Anuncios | No | |
+| Compras con dinero real | No, mientras estén apagadas | Al prenderlas se cambia a **Sí** antes de subir esa versión. |
+| Anuncios | No, mientras solo salgan los clasificados del juego | Al prender los de una empresa se cambia a **Sí**. |
 
 Lo esperado es la clasificación más baja: «Apto para todos» (PEGI 3, ESRB Everyone).
 

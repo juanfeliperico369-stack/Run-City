@@ -131,6 +131,8 @@ Son del 28 y el 29‑nov. Muchas otras de esos días sí se respondieron, como l
 |---|---|---|
 | N‑1 | **En la web, ¿todo abierto desde el principio o poco a poco?** El pedido dice las dos cosas («ya contiene todo desbloqueado» y «desbloqueado gradualmente»). | Se avanza poco a poco y hay un botón gratis, «Abrir todo». |
 | N‑2 | **¿La primera impresión del juego puede ser una bajada en moto por Las Palmas?** | Sigue el comienzo de hoy, en Orbe. |
+| N‑3 | **La carta de Doña Correo que dice «todavía no», ¿se abre en el nivel 100 o queda para la próxima edición?** | Queda cerrada. |
+| N‑4 | **¿El público de la tienda es «todos» o «13 años o más»?** Con anuncios de una empresa, incluir a menores de 13 obliga a cumplir la política de Familias. | El juego sigue apto para todos y sin anuncios de empresas. |
 
 ## Ya contestadas
 - ✅ **D‑12 · En EnCicla 3D, ¿la bici choca con las rejas?** (12‑dic) **Sí.** «En muchas calles angostas se queda atrapado el jugador: el personaje sigue estando en 2D y no en 3D, ahora que el mundo se intercambió, que es más grande y sin físicas; lo mismo los demás vehículos». Se aplica en B1 de `docs/PEDIDO-DEL-AUTOR-12DIC.md`: el jugador y los vehículos de EnCicla 3D se mueven con la física 3D del valle.

@@ -183,7 +183,7 @@ Además están la **avioneta** (con combustible, planeo y salto en parapente), e
 | **Créditos** | El Transporte Público | Con el transporte | Los pasajes, los atajos y los diseños del transporte |
 | **Estrellas** | Orbe | Los logros | El prestigio |
 
-No hay compras con dinero real ni publicidad.
+**El negocio (25‑dic):** el juego es gratis y todo se gana jugando. En el teléfono y en la web sale un aviso por nivel subido, nunca en medio de una carrera o una misión; en el teléfono se podrán comprar piezas sueltas, la versión desbloqueada (US$ 3) o dejar un apoyo. En las tiendas de PC se paga una vez y todo queda abierto. **Hoy está apagado:** los avisos son clasificados inventados del juego y no se cobra nada. El detalle, en `docs/PLAN-DE-LANZAMIENTO.md`.
 
 ### 5.5 El mapa, el radar y el GPS
 

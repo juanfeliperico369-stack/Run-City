@@ -25,6 +25,8 @@ for (const a of [{ nombre: 'Acto 1 · La llegada', misiones: A1.misiones, pasos:
 }
 o.push(bloque('La bajada y la llegada', [...con('palmas_'), ...con('valle_')]), bloque('Acto 1', C('guion-acto1-valle').lineas), bloque('Actos 2 y 3', C('guion-actos-2-3-valle').lineas));
 o.push('## D. Guatapé', '', bloque('El embalse y las postales', [...con('guatape_'), ...C('guion-valle-guatape-extendido').lineas]));
+const m15 = C('mision-guatape');
+o.push(`**${m15.id} · ${m15.nombre}** (con ${m15.mentor})`, pasosDe(m15.pasos), '');
 o.push('## E. Los guías de Orbe', '', ...men.map(m => `- **${m.nombre}** (${m.barrio}). ${m.biografia} *«${m.frase.replace(/[«»]/g, '')}»*`), '');
 o.push('## F. El rival', '', `**${riv.nombre_personaje}:** ` + Object.values(riv.reglas_jugabilidad.dialogos).map(x => `«${x}»`).join(' '), '');
 o.push('## G. Las siete pistas del Señor Lugares', '', ...pis.map(p => `${p.orden}. *${p.barrio}.* «${p.texto}»`), '');

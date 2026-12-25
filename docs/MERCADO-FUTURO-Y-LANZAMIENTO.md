@@ -43,6 +43,8 @@
 | Los juegos de bici y de deportes urbanos | Física y gráficos de consola | Corre en un celular modesto; la ciclovía de verdad; todo público |
 | Los juegos de mapas reales (exploración de ciudades) | Mapas del mundo entero | Un valle entero **jugable**, con su transporte, su gente y su historia |
 
+> **Al día (25‑dic):** el autor cambió el modelo de Run City: gratis, con un aviso por nivel y compras opcionales. Lo que sigue vale para la versión para colegios y entidades, que va sin anuncios. Lo vigente: `docs/PLAN-DE-LANZAMIENTO.md`.
+
 **Cómo gana:** «tu barrio, en el celular». Funciona sin conexión, sin anuncios y sin pedir datos: eso abre las puertas de **colegios, alcaldías y operadores de transporte**, que no pueden recomendar juegos con anuncios o que recogen datos.
 
 ### 3.2 Turno Cero
@@ -148,6 +150,8 @@
 ---
 
 ## 7. Cómo se gana dinero (sin traicionar las reglas del proyecto)
+> **Al día (25‑dic):** para **Run City** manda `docs/PLAN-DE-LANZAMIENTO.md` § 1: gratis con un aviso por nivel, versión desbloqueada de US$ 3 y PC a US$ 3 (no a US$ 4,99). La simulación nueva está en `docs/negocio/` y reemplaza la columna de Run City del § 5. Lo de Turno Cero y las licencias sigue igual.
+
 | Entrada | Para qué juego | Cómo | Lo que **no** se hace |
 |---|---|---|---|
 | **Paquetes de apoyo cosméticos** | Run City | Ropa, colores y vehículos de colores; quien no paga juega todo | Nada que dé ventaja; nada de cajas de premios al azar |
@@ -159,7 +163,7 @@
 | **Patrocinios locales** | Turno Cero | Negocios de aquí que aparecen en el juego con contrato | Marcas sin contrato |
 | **Productos** | Los dos | Camisetas, afiches, calcomanías | — |
 
-**Por qué sin anuncios:** las herramientas de anuncios recogen datos de quien juega, y el proyecto prometió no recoger datos. Además, sin anuncios el juego puede entrar a colegios y entidades públicas.
+**Por qué se había dicho «sin anuncios» (15‑dic):** las herramientas de anuncios recogen datos de quien juega, y el proyecto prometió no recoger datos. Además, sin anuncios el juego puede entrar a colegios y entidades públicas.
 
 **Si el juego es para todo público**, Google Play pide cumplir su política de familias si el público incluye a menores de 13 años. Lo más simple es clasificarlo «para todos» sin dirigirlo a niños; si se quiere dirigir a niños, hay que cumplir esa política completa.
 
