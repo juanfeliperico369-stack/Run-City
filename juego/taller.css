@@ -64,7 +64,7 @@ button, select, input, textarea { font-family: inherit; }
 .barra-f { font-weight: 600; } .barra-f i { border-radius: 0; height: 11px; }
 .globo { border-radius: 3px 15px 5px 19px / 17px 4px 14px 5px; }
 
-/* ---- la portada: cada modo es un letrero con su dibujo grande, cortado por el borde ---- */
+/* ---- la portada: cada modo es un letrero con su dibujo ---- */
 .cabecera { border-radius: 0; border-image: var(--marco) 9 / 4px / 1px; box-shadow: none; } .cabecera .sello { font-family: var(--rotulo); font-size: 25px; line-height: 1; letter-spacing: .06em; padding: 5px 20px 6px 13px; clip-path: polygon(0 0, 100% 0, calc(100% - 11px) 100%, 0 100%); }
 .cabecera .edicion { font-weight: 600; }
 .antetitulo { border-radius: 0; font-size: 18px; line-height: 1.1; padding: 3px 12px 4px; clip-path: polygon(0 8%, 60% 0, 100% 10%, 99% 94%, 42% 100%, 1% 90%); }
@@ -74,8 +74,7 @@ button, select, input, textarea { font-family: inherit; }
 #portada .hoja { gap: 7px; }
 #portada .fila button { position: relative; overflow: hidden; padding: 3px 46px 4px 9px; min-height: 52px; align-content: center; }
 #portada .fila button .et-ico { font-size: 21px; line-height: 1; } #portada .fila button small { font-family: var(--leer); font-weight: 500; font-size: 12px; line-height: 1.15; letter-spacing: 0; }
-#portada .fila button .talla { position: absolute; right: -9px; top: 50%; font-size: 58px; transform: translateY(-50%) rotate(-7deg); opacity: .26; pointer-events: none; }
-#portada .fila .ancho .talla { right: 6px; }
+#portada .fila button .talla { position: absolute; right: 5px; top: 50%; font-size: 41px; transform: translateY(-50%) rotate(-7deg); opacity: .3; pointer-events: none; }
 #portada .temporada { border-radius: 0; } #portada .temporada b { font-family: var(--rotulo); border-radius: 0; font-size: 17px; padding: 3px 14px 4px 9px; clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 100%, 0 100%); } #portada .temporada span { font-size: 19px; }
 .portada-minima #portada .fila button { padding: 3px 5px; min-height: 48px; } .portada-minima #portada .fila button .et-ico { font-size: 16px; } .portada-minima #portada .fila button .talla { display: none; }
 #nivel-hud { border-radius: 0; clip-path: polygon(0 5%, 58% 0, 100% 8%, 97% 96%, 40% 100%, 2% 92%); }
