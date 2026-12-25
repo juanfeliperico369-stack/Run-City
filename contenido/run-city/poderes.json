@@ -141,7 +141,7 @@
   6000
  ],
  "fuente": {
-  "origen": "Run Scooter 3.0.0 (RunRunZero adb04a8)",
+  "origen": "Run Scooter 3.1.0 (RunRunZero c08c243)",
   "duraciones": "RunRunZero/src/game.js:147",
   "recoger": "RunRunZero/src/game.js:754",
   "mejoras": "RunRunZero/src/data.js:78"

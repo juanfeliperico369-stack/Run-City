@@ -961,7 +961,7 @@
   "rock"
  ],
  "fuente": {
-  "origen": "Run Scooter 3.0.0 (RunRunZero adb04a8)",
+  "origen": "Run Scooter 3.1.0 (RunRunZero c08c243)",
   "tabla": "RunRunZero/src/game.js:9",
   "categorias": "RunRunZero/src/game.js:51"
  }
