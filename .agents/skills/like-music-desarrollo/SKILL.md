@@ -114,6 +114,13 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 - La cabecera lleva `soloIcono('volver', 'atras', 'Volver')` como hijo directo de `.cab` y un `h1`: `ponerHilo` escribe solo el nombre de la pantalla anterior.
 - La pestaña que se ve «Ajustes» usa la ruta `#/puentes`.
 
+## Accesibilidad (2.6)
+- Los ajustes viven en `S.acceso` y se preguntan con `rige('…')`. Toda animación nueva pregunta `sinMover()`; toda escena con golpes de luz respeta `t.liso`.
+- Una pantalla nueva lleva `h1` (de ahí salen el título y el foco), botones con nombre, y se revisa al 200 % de letra: nada cortado.
+- Un aviso de texto nunca depende solo del color ni del sonido.
+- **Una orden de voz nueva** se agrega a `DICHOS` (`voz.js`) y a `hacerVoz` (`app.js`). La primera frase es la que se enseña; cada idioma escribe las suyas, no una traducción literal, y ninguna puede servir para dos órdenes (hay prueba).
+- La voz se entiende en el equipo si se puede; Like Music recibe texto y no lo guarda. `noVoz()` calla y deja de oír.
+
 ## Retrato, video y despertador (2.5)
 - **`retrato.js` y `Retrato.java` son la misma cuenta.** Si cambia una (filtros, zonas, metas o topes), cambia la otra, y `sh pruebas/retrato.sh` debe dar 0,00 dB. Las metas por género viven solo en `ESTILOS_F`; Android las recibe con la orden `familias`.
 - La corrección se queda corta a propósito: perdona diferencias pequeñas, corrige menos de la mitad y nunca pasa de 4 dB por zona. Antes de 1970 no se suben los extremos; en vivo va la mitad; con audífono médico, nada.
