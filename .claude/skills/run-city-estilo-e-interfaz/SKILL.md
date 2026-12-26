@@ -13,7 +13,8 @@ Manda junto con `docs/PEDIDO-DEL-AUTOR-7DIC.md`, `docs/DIRECCION-VISUAL.md` y el
 - **Qué hace**, en un solo pase sobre la imagen 3D:
   - **la tinta:** una línea oscura donde salta la profundidad (el laplaciano), como un dibujo a mano sobre el 3D. Se apaga con la distancia;
   - **el color de la tarde de Medellín:** algo más de saturación y contraste, sombras frías y luces cálidas;
-  - **una viñeta suave.**
+  - **una viñeta suave;**
+  - **la luz** (26‑dic, 0.70): tono ACES al 45 %, neblina baja con el color del sol, y la oclusión y el resplandor de noche, que salen de una imagen a media resolución (`FRAG_OCLUSION`). Es lo único fuera del pase: con pocas muestras en el pase dejaba manchas.
   - **la firma de cada juego** (`FIRMAS`, 14‑dic): la tinta, las sombras y las luces, el degradado, la bruma a lo lejos y lo propio
     de cada uno (las bandas de luz de EnCicla, el color guardado en las líneas de El Metro). Se escoge al crearlo
     (`new Acabado(r, { firma })`: `run-city`, `encicla` o `metro`; `clasica` es la de antes) y se compara con `?firma=` en Run City.
@@ -22,8 +23,8 @@ Manda junto con `docs/PEDIDO-DEL-AUTOR-7DIC.md`, `docs/DIRECCION-VISUAL.md` y el
   1. **Siempre encendido, sin opción en Ajustes:** es el estilo del juego, no un filtro que se escoge.
   2. Con calidad baja o sin WebGL 2, se dibuja directo. Nunca se rompe la imagen.
      - **Flexibilidad:** en un teléfono que no da (la mediana del cuadro pasa de 45 ms en una ventana de 2 s), se acomoda solo:
-       primero suelta el antialias y, si no alcanza, se dibuja directo. No vuelve en la sesión, para que no titile.
-       `RUN_CITY.estado().acabado` dice en qué va: `completo`, `sin antialias` o `directo`.
+       primero suelta la oclusión y el resplandor, después el antialias y, si no alcanza, se dibuja directo. No vuelve en la sesión, para que no titile.
+       `RUN_CITY.estado().acabado` dice en qué va: `completo`, `sin detalle`, `sin antialias` o `directo`.
      - Las cuentas del cuadro (`render.info`) son las de three.js, la escena sin el pase de las sombras, más la del pase.
        Así se mide el presupuesto de 45 llamadas del Centro (`juego/pruebas/centro-rendimiento.mjs`).
   3. Sirve para cámaras en perspectiva y paralelas: `uOrto` usa la profundidad lineal y `uEsc` mide la tinta en metros.
