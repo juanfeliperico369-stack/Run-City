@@ -127,6 +127,14 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 - **Marca** (`marca.js`): sale del dibujo del autor. Artistas reales, solo como arquetipo.
 - **Reconocer:** escucha a los 3,8 / 6,5 / 10 / 14,6 s y al final prueba otras velocidades.
 
+## Tele (3.1)
+- `tele.js` manda. `ES_TV` (en `base.js`) sale de `window.LM_TV`, del navegador o de `?tv`. Para probar: `dist/index.html?tv` a 960×540 y solo con flechas, Enter y Escape.
+- **Pantalla nueva:** todo debe alcanzarse con flechas. Solo se enfocan `a, button, input, select, textarea, summary`; si algo se maneja arrastrando, necesita botones o se esconde con `.tv`.
+- **Foco inicial:** `enfocarPrimero()` prefiere `.central`, luego `.principal` a la vista. Después de pintar algo que tarda, se llama otra vez.
+- **Panel:** nada brillante se queda quieto en el mismo sitio. `NO_REPOSO` son las pantallas que ya se mueven.
+- **Recibir por wifi:** `Recibidor.java` atiende solo con la hoja abierta (y un minuto más), en red privada y con clave. Las canciones van a `Cinta.guardarRecibida`; lo demás llega a la página como `entrada`. `web/recibir.html` lleva sus nueve idiomas adentro.
+- El letrero de Android TV se rehace con `node tools/letrero.mjs`.
+
 ## DJ, estudio, cine, fila, radio y letra (2.7)
 - **DJ:** `golpe.js` (tempo, rejilla y tono, puro) → `mesa.js` (platos, igualar, efectos, grabar) → `dj.js` (pantalla). **Estudio:** `taller.js` suma las notas a mano y solo usa OfflineAudio para sala y compresor: con miles de nodos tardaba 14 s; así, uno. Los sonidos se calculan; nunca meter grabaciones.
 - **Lo que sigue** (`fila.js`, `SIGUE`) manda en archivos, video y otras apps. En Android la misma lista viaja como `reserva` para seguir con la pantalla cerrada, y como `ext-fila` a la otra app.
