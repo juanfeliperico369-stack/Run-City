@@ -1,4 +1,4 @@
-Run City 0.70.0 (La luz del valle)
-Run-City=dab0cda
+Run City 0.71.0 (En doce idiomas)
+Run-City=2b91821
 motorcity=81c0241
-armado=c0d5b3ac23dcc2f93d78
+armado=23cd0c38c15e5a740ca7

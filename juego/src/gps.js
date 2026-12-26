@@ -1,6 +1,7 @@
 import {RedGPS,progreso,instruccion,rutaRestante,puntosCompactos} from './motor.js';
 import {decodificar,normalizarIndice} from '../../comun/sector-formato.js';
 import {contraste} from './tema.js';
+import {tr} from './idioma.js';
 const ESCALAS=[10,20,50,100,200,500,1000,2000,5000];
 const C={noche:'#0b1a30',mar:['#164a78','#0f355c'],tierra:'#2f5a34',orilla:'#cfc4a6',parque:'#4f8f45',parqueBorde:'#3d7a37',agua:'#3f86c8',
 edificio:['#8a4a30','#805a4a','#56657c'],edificioBorde:'rgba(10,20,34,0.5)',
@@ -266,7 +267,7 @@ if(!aqui&&this.destinoOtro&&this.destinoOtro.mundo===W.id)alfiler(this.destinoOt
 if(aqui){const p=this.posicion();ctx.save();ctx.translate(X(p[0]),Y(p[1]));ctx.scale(dpr,dpr);
 ctx.beginPath();ctx.arc(0,0,17,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,0.22)';ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='rgba(255,255,255,0.55)';ctx.stroke();
 ctx.rotate(this.rumbo?.()||0);ctx.beginPath();ctx.moveTo(0,-12);ctx.lineTo(-8,9);ctx.lineTo(0,4.5);ctx.lineTo(8,9);ctx.closePath();ctx.fillStyle='#ffffff';ctx.fill();ctx.lineJoin='round';ctx.lineWidth=2.6;ctx.strokeStyle=C.halo;ctx.stroke();ctx.restore();}
-if(!aqui&&!W.red){ctx.font='700 '+Math.round(12*dpr)+'px Tallas,Chivo,system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='top';ctx.lineWidth=4*dpr;ctx.strokeStyle=C.halo;ctx.strokeText('Cargando las calles…',w/2,12*dpr);ctx.fillStyle=C.tinta;ctx.fillText('Cargando las calles…',w/2,12*dpr);}
+if(!aqui&&!W.red){ctx.font='700 '+Math.round(12*dpr)+'px Tallas,Chivo,system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='top';ctx.lineWidth=4*dpr;ctx.strokeStyle=C.halo;ctx.strokeText(tr('Cargando las calles…'),w/2,12*dpr);ctx.fillStyle=C.tinta;ctx.fillText(tr('Cargando las calles…'),w/2,12*dpr);}
 const br=14*dpr,bx=22*dpr,by=22*dpr;ctx.beginPath();ctx.arc(bx,by,br,0,Math.PI*2);ctx.fillStyle='rgba(14,45,85,0.92)';ctx.fill();ctx.strokeStyle='rgba(255,255,255,0.6)';ctx.lineWidth=1.5*dpr;ctx.stroke();
 ctx.fillStyle='#ffffff';ctx.font='900 '+Math.round(12*dpr)+'px Tallas,Londrina,system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('N',bx,by+dpr);
 const m=ESCALAS.find(e=>e*k>=70*dpr)||ESCALAS[ESCALAS.length-1],lx=44*dpr,ly=30*dpr;ctx.lineCap='butt';ctx.strokeStyle=C.halo;ctx.lineWidth=6*dpr;ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(lx+m*k,ly);ctx.stroke();ctx.strokeStyle='#ffffff';ctx.lineWidth=2.5*dpr;ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(lx+m*k,ly);ctx.stroke();
