@@ -1,4 +1,4 @@
-Run City 0.69.0 (Hecho a mano)
-Run-City=0ca25c6
+Run City 0.70.0 (La luz del valle)
+Run-City=dab0cda
 motorcity=81c0241
-armado=c03d4a6490acd4efd2ea
+armado=c0d5b3ac23dcc2f93d78

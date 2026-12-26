@@ -8,7 +8,7 @@
    "nombre_corto": "Periódico",
    "puntos": 40,
    "paginas": 3,
-   "icono_svg": "<svg viewBox=\"-.500 -.500 25 25\" aria-hidden=\"true\"><path d=\"M3 4.500h14.500V21H5q-2 0-2-2z\" fill=\"#15130f\" stroke=\"#15130f\" stroke-width=\"1.2000000000000002\" stroke-linejoin=\"round\" transform=\"translate(.55 .6)\"/><path d=\"M3 4.500h14.500V21H5q-2 0-2-2z\" fill=\"#f4f1e6\" stroke=\"#15130f\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M17.500 8H21v11q0 2-1.800 2T17.500 19z\" fill=\"#15130f\" stroke=\"#15130f\" stroke-width=\"1.04\" stroke-linejoin=\"round\" transform=\"translate(.55 .6)\"/><path d=\"M17.500 8H21v11q0 2-1.800 2T17.500 19z\" fill=\"#c9c4ae\" stroke=\"#15130f\" stroke-width=\"1.3\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M4.800 6.500h11v3h-11z\" fill=\"#15130f\"/><path d=\"M4.800 11h5.200v5H4.800z\" fill=\"#39c8ff\"/><path d=\"M11.700 11.500h4M11.700 13.700h4M11.700 16h4M5 18.300h10.700\" fill=\"none\" stroke=\"#15130f\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M5.500 15l1.500-2 1.200 1.200 1-1\" fill=\"none\" stroke=\"#fff\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+   "icono_svg": "<svg viewBox=\"-.500 -.500 25 25\" aria-hidden=\"true\"><path d=\"M3 4.500h14.500V21H5q-2 0-2-2z\" fill=\"#15130f\" stroke=\"#15130f\" stroke-width=\"1.2000000000000002\" stroke-linejoin=\"round\" transform=\"translate(.55 .6)\"/><path d=\"M3 4.500h14.500V21H5q-2 0-2-2z\" fill=\"#f4f1e6\" stroke=\"#15130f\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M17.500 8H21v11q0 2-1.800 2T17.500 19z\" fill=\"#15130f\" stroke=\"#15130f\" stroke-width=\"1.04\" stroke-linejoin=\"round\" transform=\"translate(.55 .6)\"/><path d=\"M17.500 8H21v11q0 2-1.800 2T17.500 19z\" fill=\"#c9c4ae\" stroke=\"#15130f\" stroke-width=\"1.3\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M4.800 6.500h11v3h-11z\" fill=\"#15130f\"/><path d=\"M4.800 11h5.200v5H4.800z\" fill=\"#6f9fa8\"/><path d=\"M11.700 11.500h4M11.700 13.700h4M11.700 16h4M5 18.300h10.700\" fill=\"none\" stroke=\"#15130f\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M5.500 15l1.500-2 1.200 1.200 1-1\" fill=\"none\" stroke=\"#fff\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
   },
   {
    "id": "rev",
@@ -16,7 +16,7 @@
    "nombre_corto": "Revista",
    "puntos": 50,
    "paginas": 4,
-   "icono_svg": "<svg viewBox=\"-.500 -.500 25 25\" aria-hidden=\"true\"><path d=\"M5 2.500h14v19H5z\" fill=\"#15130f\" stroke=\"#15130f\" stroke-width=\"1.2000000000000002\" stroke-linejoin=\"round\" transform=\"translate(.55 .6)\"/><path d=\"M5 2.500h14v19H5z\" fill=\"#39c8ff\" stroke=\"#15130f\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M17 3.200h1.300v17.600H17z\" fill=\"#1b7fb0\"/><path d=\"M6.500 4.200h9.500v3H6.500z\" fill=\"#15130f\"/><circle cx=\"11.2\" cy=\"13\" r=\"3.8\" fill=\"#ffc23a\" stroke=\"#15130f\" stroke-width=\"1.2\"/><path d=\"M8 13q3.200-3 6.400 0-3.200 3-6.400 0z\" fill=\"#fff\" stroke=\"#15130f\" stroke-width=\"0.9\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><circle cx=\"11.2\" cy=\"13\" r=\"1\" fill=\"#15130f\" stroke=\"#15130f\" stroke-width=\"0\"/><path d=\"M7 19h8.500\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+   "icono_svg": "<svg viewBox=\"-.500 -.500 25 25\" aria-hidden=\"true\"><path d=\"M5 2.500h14v19H5z\" fill=\"#15130f\" stroke=\"#15130f\" stroke-width=\"1.2000000000000002\" stroke-linejoin=\"round\" transform=\"translate(.55 .6)\"/><path d=\"M5 2.500h14v19H5z\" fill=\"#6f9fa8\" stroke=\"#15130f\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M17 3.200h1.300v17.600H17z\" fill=\"#3d6f7a\"/><path d=\"M6.500 4.200h9.500v3H6.500z\" fill=\"#15130f\"/><circle cx=\"11.2\" cy=\"13\" r=\"3.8\" fill=\"#d9a52f\" stroke=\"#15130f\" stroke-width=\"1.2\"/><path d=\"M8 13q3.200-3 6.400 0-3.200 3-6.400 0z\" fill=\"#fff\" stroke=\"#15130f\" stroke-width=\"0.9\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><circle cx=\"11.2\" cy=\"13\" r=\"1\" fill=\"#15130f\" stroke=\"#15130f\" stroke-width=\"0\"/><path d=\"M7 19h8.500\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
   },
   {
    "id": "cor",
@@ -32,7 +32,7 @@
    "nombre_corto": "Póster",
    "puntos": 80,
    "paginas": 6,
-   "icono_svg": "<svg viewBox=\"-.500 -.500 25 25\" aria-hidden=\"true\"><path d=\"M4.500 4h15v17.500h-15z\" fill=\"#15130f\" stroke=\"#15130f\" stroke-width=\"1.2000000000000002\" stroke-linejoin=\"round\" transform=\"translate(.55 .6)\"/><path d=\"M4.500 4h15v17.500h-15z\" fill=\"#ff2fb3\" stroke=\"#15130f\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M4.500 15.500h15V21h-15z\" fill=\"#a42cff\"/><path d=\"M12 7l1.500 3 3.300.4-2.400 2.300.6 3.300-3-1.600-3 1.600.6-3.300-2.400-2.300 3.300-.4z\" fill=\"#ffe600\" stroke=\"#15130f\" stroke-width=\"1\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M7 18.500h10\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"12\" cy=\"3.8\" r=\"1.7\" fill=\"#c0191c\" stroke=\"#15130f\" stroke-width=\"1.1\"/></svg>"
+   "icono_svg": "<svg viewBox=\"-.500 -.500 25 25\" aria-hidden=\"true\"><path d=\"M4.500 4h15v17.500h-15z\" fill=\"#15130f\" stroke=\"#15130f\" stroke-width=\"1.2000000000000002\" stroke-linejoin=\"round\" transform=\"translate(.55 .6)\"/><path d=\"M4.500 4h15v17.500h-15z\" fill=\"#b5402f\" stroke=\"#15130f\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M4.500 15.500h15V21h-15z\" fill=\"#1b4459\"/><path d=\"M12 7l1.500 3 3.300.4-2.400 2.300.6 3.300-3-1.600-3 1.600.6-3.300-2.400-2.300 3.300-.4z\" fill=\"#e8c25a\" stroke=\"#15130f\" stroke-width=\"1\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M7 18.500h10\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"12\" cy=\"3.8\" r=\"1.7\" fill=\"#c0191c\" stroke=\"#15130f\" stroke-width=\"1.1\"/></svg>"
   },
   {
    "id": "kio",
@@ -40,7 +40,7 @@
    "nombre_corto": "Paquete",
    "puntos": 160,
    "paginas": 15,
-   "icono_svg": "<svg viewBox=\"-.500 -.500 25 25\" aria-hidden=\"true\"><path d=\"M3 7.500L12 3l9 4.500v9.500l-9 5-9-5z\" fill=\"#15130f\" stroke=\"#15130f\" stroke-width=\"1.2000000000000002\" stroke-linejoin=\"round\" transform=\"translate(.55 .6)\"/><path d=\"M3 7.500L12 3l9 4.500v9.500l-9 5-9-5z\" fill=\"#d9a066\" stroke=\"#15130f\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M12.500 12.300l7.800-4v8.200l-7.800 4.400z\" fill=\"#a8703a\"/><path d=\"M3 7.500l9 4.700 9-4.700M12 12.200V22\" fill=\"none\" stroke=\"#15130f\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M7 5.500l9 4.700v3.300l-2.500 1.300v-3.200L4.700 6.700z\" fill=\"#2dffb3\" stroke=\"#15130f\" stroke-width=\"1.1\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M5 14.500l3 1.600M5 16.700l2 1\" fill=\"none\" stroke=\"#6b4226\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+   "icono_svg": "<svg viewBox=\"-.500 -.500 25 25\" aria-hidden=\"true\"><path d=\"M3 7.500L12 3l9 4.500v9.500l-9 5-9-5z\" fill=\"#15130f\" stroke=\"#15130f\" stroke-width=\"1.2000000000000002\" stroke-linejoin=\"round\" transform=\"translate(.55 .6)\"/><path d=\"M3 7.500L12 3l9 4.500v9.500l-9 5-9-5z\" fill=\"#d9a066\" stroke=\"#15130f\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M12.500 12.300l7.800-4v8.200l-7.800 4.400z\" fill=\"#a8703a\"/><path d=\"M3 7.500l9 4.700 9-4.700M12 12.200V22\" fill=\"none\" stroke=\"#15130f\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M7 5.500l9 4.700v3.300l-2.500 1.300v-3.200L4.700 6.700z\" fill=\"#8fae7d\" stroke=\"#15130f\" stroke-width=\"1.1\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M5 14.500l3 1.600M5 16.700l2 1\" fill=\"none\" stroke=\"#6b4226\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
   }
  ],
  "alcance_m": 22,
@@ -59,7 +59,7 @@
   "racha": "+10 % por entrega seguida, hasta +100 %"
  },
  "fuente": {
-  "origen": "Run Scooter 3.1.0 (RunRunZero c08c243)",
+  "origen": "Run Scooter 3.2.0 (RunRunZero 1865155)",
   "tabla": "RunRunZero/src/game.js:112",
   "entregar": "RunRunZero/src/game.js:427",
   "iconos": "RunRunZero/src/ui.js:54"

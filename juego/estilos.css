@@ -38,7 +38,7 @@ background: repeating-conic-gradient(from 0deg at 50% 56%, rgba(255, 255, 255, 0
 #mision-dist { color: var(--foco); font-variant-numeric: tabular-nums; }
 body.hablando #mision-paso, body.hablando #mision-dist { display: none; }
 #aviso { position: absolute; left: 50%; transform: translateX(-50%); top: calc(var(--seguro-arriba) + 276px); background: var(--panel); border-radius: 12px; padding: 8px 14px; max-width: calc(86vw / var(--escala-ui, 1)); text-align: center; pointer-events: none; }
-#b-accion { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--seguro-abajo) + 140px); background: var(--ciclovia); border-color: #f7f3e9; font-weight: 700; }
+#b-accion { position: absolute; right: 152px; max-width: calc(100% - 164px); bottom: calc(var(--seguro-abajo) + 140px); background: var(--ciclovia); border-color: #f7f3e9; font-weight: 700; }
 #zona-palanca { position: absolute; left: 0; bottom: 0; width: 46vw; height: 42vh; }
 #palanca { position: absolute; left: calc(14px + 58px); bottom: calc(var(--seguro-abajo) + 4px); transform: translate(-50%, 0); border-radius: 50%; background: rgba(18, 32, 27, .45); border: 2px solid rgba(250, 248, 245, .45); pointer-events: none; }
 #palanca:not(.flotante) { left: 72px; }
@@ -58,6 +58,7 @@ body.hablando #mision-paso, body.hablando #mision-dist { display: none; }
 body.zurdo #zona-palanca { left: auto; right: 0; }
 body.zurdo #palanca:not(.flotante) { left: auto; right: 14px; transform: none; }
 body.zurdo #botones { right: auto; left: 12px; }
+body.zurdo #b-accion { right: auto; left: 152px; }
 #dialogo { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--seguro-abajo) + 206px); width: min(520px, calc(90vw / var(--escala-ui, 1))); background: var(--panel); border: 1px solid var(--borde); border-radius: 14px; padding: 6px 10px 8px; font-size: 14px; display: grid; grid-template-columns: 1fr auto; grid-template-areas: "quien seguir" "texto texto"; gap: 2px 10px; align-items: center; }
 #dialogo b { grid-area: quien; color: var(--foco); }
 #dialogo button { grid-area: seguir; white-space: nowrap; }
@@ -95,7 +96,7 @@ body.zurdo #botones { right: auto; left: 12px; }
 .barra i { display: block; height: 100%; width: 0; background: var(--ciclovia); transition: width .2s; }
 @media (orientation: landscape) and (max-height: 500px) {
 #zona-palanca { width: 34vw; height: 60vh; }
-#b-accion { bottom: calc(var(--seguro-abajo) + 96px); }
+#b-accion, body.zurdo #b-accion { left: 50%; right: auto; transform: translateX(-50%); bottom: calc(var(--seguro-abajo) + 122px); }
 #dialogo { bottom: calc(var(--seguro-abajo) + 6px); top: auto; width: min(400px, calc((100vw - 360px) / var(--escala-ui, 1))); }
 #mision { top: calc(var(--seguro-arriba) + 76px); max-width: calc(26vw / var(--escala-ui, 1)); }
 #lugar { top: var(--seguro-arriba); }

@@ -4,7 +4,8 @@ import { Cine } from './cine.js';
 import { ResolucionDinamica } from './resolucion-dinamica.js';
 import { Acabado, FondoQuieto } from './acabado.js';
 import { arteDeBarrios, conEmblematicos } from './valle-compartido.js';
-import { MundoOrbe, CORTE } from './mundo.js';
+import { MundoOrbe, CORTE, MOJADO } from './mundo.js';
+import { DETALLE } from '../../comun/modelos/malla.js';
 import { Jugador } from './jugador.js';
 import { Entrada } from './provisional/entrada.js';
 import { CamaraProvisional } from './provisional/camara.js';
@@ -976,6 +977,7 @@ sonido.rodar(v, jugador.perfil().pie, jugador.vehiculo.tipo);
 }
 if (pausado) lineasVelocidad(0);
 ambiente.paso(dtAmb, mundo.zonaJugador(p.x, p.z), { x: p.x, y: p.y, z: p.z, rumbo: jugador.e.rumbo, vehiculo: jugador.id }, Math.min(dtReal, 0.1));
+acabado.aire(ambiente, p.y); MOJADO.uMojado.value = Math.min(1, ambiente.lluvia); DETALLE.uDetalle.value = acabado.activo && (acabado.paso || 'completo') === 'completo' ? 1 : 0;
 jugador.oscuro = !!ambiente.noche;
 jugador.lluvia = ambiente.clima === 'llovizna' || ambiente.clima === 'neblina';
 trafico.dibujar(p,ambiente.noche);
@@ -1063,7 +1065,7 @@ barrio: mundo.barrioEn(jugador.e.x, jugador.e.z)?.id || null, barrioNombre: mund
 temporadas: temporadas.estado(), musica: musica.estado(), misionGuatape: misionGuatape?.estado() || null, album: albumValle ? albumValle.estado() : null, calendario: calendario ? { fecha: calendario.fecha, festivo: calendario.festivo, activos: calendario.eventos.filter(e => e.activo).map(e => e.id), fiesta: calleViva.fiesta } : null, trenes: trenes.estado(), cabinas: cabinas.estado(), paseo: paseo.estado(), circuito: circuito ? circuito.estado() : null, encargos: encargosVivos.estado(), guatape: postalesGuatape ? postalesGuatape.estado(jugador.e) : null, companero: companero.estado(), agendaMentores: agendaMentores ? agendaMentores.estado(ambiente.hora) : null, habilidades: [...jugador.habilidades], memoria: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, carrera: carrera.estado(), mision: prologoJ.estado(), tema: tema.aplicados, motor: motor.origen, manejo: guardado.ajustes.manejo || 'libre', auto: entrada.auto, mando: entrada.mandoConectado, postal, filtroPostal, racha: racha.estado(), perspectiva: s5 ? camara.perspectivaActual : null, distanciaCamara: s5 ? (camara.estado().distancia || null) : null, fallos: bucle.fallos || 0, ultimoFallo: bucle.ultimoFallo ? String(bucle.ultimoFallo) : null, sonido: sonido.estado, cicloviaCerca: !!mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5), ambiente: ambiente.estado(), trafico:trafico.estado(),vivo:vivo.estado(),semaforos:semaforos.estado(), utileria: utileria.estado(), vida: vida.estado(), vegetacion: vegetacion.estado(), fachadas: [...mundo.sectores.values()].filter(g => (g.userData.fachadas || []).some(m => m.visible)).length, estrellas: guardado.estrellas, logros: guardado.logros.length, vestuario: { ...guardado.cos }, bolsillo, gps: gps.estado(), cine: cine.estado(), calle: calleViva.estado(), personas: personas.estado(), resolucion: resolucion.estado(), pixeles: render.getPixelRatio()
 }),
 paginaMasCercana: () => coleccionables.masCercana(jugador.e),
-...(new URLSearchParams(location.search).has('depurar') ? { _escena: escena, _mundo: mundo, _jugador: jugador, _render: render, _camara3: camara3, _utileria: utileria, _interiores: interiores, _gps: gps, _lejos: lejos, _monte: monte, _calle: calleViva, _personas: personas, _agenda: agendaMentores, _trafico: trafico, _vivo: vivo, _acabado: acabado, _temporadas: temporadas } : {}),
+...(new URLSearchParams(location.search).has('depurar') ? { _acabado: acabado, _escena: escena, _mundo: mundo, _jugador: jugador, _render: render, _camara3: camara3, _utileria: utileria, _interiores: interiores, _gps: gps, _lejos: lejos, _monte: monte, _calle: calleViva, _personas: personas, _agenda: agendaMentores, _trafico: trafico, _vivo: vivo, _acabado: acabado, _temporadas: temporadas } : {}),
 ruta: (x, z) => mundo.rutaVial([jugador.e.x, jugador.e.z], [x, z]),
 rutaGPS: () => gps.ruta?.puntos?.length ? [...gps.ruta.puntos, ...(gps.destino?.p ? [gps.destino.p] : [])].map(q => [q[0], q[1]]) : null,
 cicloviaMasCercana: (r = 200) => { const c = mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, r); return c ? { d: c.d, punto: c.tramo.puntos[c.i - 1], tramo: c.tramo.id, puntos: c.tramo.puntos } : null; }

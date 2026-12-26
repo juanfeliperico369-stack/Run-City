@@ -509,7 +509,7 @@
   }
  ],
  "fuente": {
-  "origen": "Run Scooter 3.1.0 (RunRunZero c08c243)",
+  "origen": "Run Scooter 3.2.0 (RunRunZero 1865155)",
   "tabla": "RunRunZero/src/data.js:2",
   "trucos": "RunRunZero/src/data.js:220",
   "mejoras": "RunRunZero/src/ui.js:51"
