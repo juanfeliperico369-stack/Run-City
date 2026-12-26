@@ -1,6 +1,7 @@
 import {RedGPS,progreso,instruccion,rutaRestante,puntosCompactos} from './motor.js';   /* el GPS común del motor (5.7.0) */
 import {decodificar,normalizarIndice} from '../../comun/sector-formato.js';
 import {contraste} from './tema.js';
+import {tr} from './idioma.js';
 const ESCALAS=[10,20,50,100,200,500,1000,2000,5000];
 /* colores del mapa grande (13‑dic): los del mapa de EnCicla, que el autor puso de ejemplo («el de EnCicla o el del Metro sí son
    buenos mapas, así que recrea lo igual y mejor»). La noche azul alrededor; el relieve verde sombreado y la ciudad de ladrillo y
@@ -346,7 +347,7 @@ for(let i=0;i<S.length;i+=12){const lote=await Promise.all(S.slice(i,i+12).map(a
    ctx.beginPath();ctx.arc(0,0,17,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,0.22)';ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='rgba(255,255,255,0.55)';ctx.stroke();
    ctx.rotate(this.rumbo?.()||0);ctx.beginPath();ctx.moveTo(0,-12);ctx.lineTo(-8,9);ctx.lineTo(0,4.5);ctx.lineTo(8,9);ctx.closePath();ctx.fillStyle='#ffffff';ctx.fill();ctx.lineJoin='round';ctx.lineWidth=2.6;ctx.strokeStyle=C.halo;ctx.stroke();ctx.restore();}
   /* mientras llegan las calles de la otra ciudad, se dice */
-  if(!aqui&&!W.red){ctx.font='700 '+Math.round(12*dpr)+'px Tallas,Chivo,system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='top';ctx.lineWidth=4*dpr;ctx.strokeStyle=C.halo;ctx.strokeText('Cargando las calles…',w/2,12*dpr);ctx.fillStyle=C.tinta;ctx.fillText('Cargando las calles…',w/2,12*dpr);}
+  if(!aqui&&!W.red){ctx.font='700 '+Math.round(12*dpr)+'px Tallas,Chivo,system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='top';ctx.lineWidth=4*dpr;ctx.strokeStyle=C.halo;ctx.strokeText(tr('Cargando las calles…'),w/2,12*dpr);ctx.fillStyle=C.tinta;ctx.fillText(tr('Cargando las calles…'),w/2,12*dpr);}
   /* la brújula y, a su lado, la escala (abajo va el aviso del mapa) */
   const br=14*dpr,bx=22*dpr,by=22*dpr;ctx.beginPath();ctx.arc(bx,by,br,0,Math.PI*2);ctx.fillStyle='rgba(14,45,85,0.92)';ctx.fill();ctx.strokeStyle='rgba(255,255,255,0.6)';ctx.lineWidth=1.5*dpr;ctx.stroke();
   ctx.fillStyle='#ffffff';ctx.font='900 '+Math.round(12*dpr)+'px Tallas,Londrina,system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('N',bx,by+dpr);

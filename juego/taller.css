@@ -73,7 +73,7 @@ button, select, input, textarea { font-family: inherit; }
 .talla { font: 400 1em/1 Tallas; font-style: normal; }
 #portada .hoja { gap: 7px; }
 #portada .fila button { position: relative; overflow: hidden; padding: 3px 46px 4px 9px; min-height: 52px; align-content: center; }
-#portada .fila button .et-ico { font-size: 21px; line-height: 1; } #portada .fila button small { font-family: var(--leer); font-weight: 500; font-size: 12px; line-height: 1.15; letter-spacing: 0; }
+#portada .fila button .et-ico { font-size: 21px; line-height: 1; } :lang(ru) #portada .fila button .et-ico { font-size: 19px; } #portada .fila button small { max-width: 100%; font-family: var(--leer); font-weight: 500; font-size: 12px; line-height: 1.15; letter-spacing: 0; overflow-wrap: break-word; hyphens: auto; }
 #portada .fila button .talla { position: absolute; right: 5px; top: 50%; font-size: 41px; transform: translateY(-50%) rotate(-7deg); opacity: .3; pointer-events: none; }
 #portada .temporada { border-radius: 0; } #portada .temporada b { font-family: var(--rotulo); border-radius: 0; font-size: 17px; padding: 3px 14px 4px 9px; clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 100%, 0 100%); } #portada .temporada span { font-size: 19px; }
 .portada-minima #portada .fila button { padding: 3px 5px; min-height: 48px; } .portada-minima #portada .fila button .et-ico { font-size: 16px; } .portada-minima #portada .fila button .talla { display: none; }

@@ -2,6 +2,16 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 26‑dic‑2026 · 0.71.0 «En doce idiomas» (las traducciones completas y el prompt de auditoría)
+- **El pedido del autor:** «termina las traducciones»; luego, «publica y actualiza todo» y «un prompt especial para que otra IA audite el proyecto».
+- **Los textos:** los once diccionarios quedan completos, con 2.119 textos cada uno. Entraron las 112 páginas, el álbum, los logros, los vecinos y las agendas, y 528 textos que el código arma por partes y no estaban en ningún idioma: la portada, los avisos, el Maquinista, los buses, las carreras, los clasificados, la racha y las instrucciones del GPS («En 120 m, gira a la derecha»).
+- **El traductor** (`juego/src/idioma.js`): traduce también lo que va dentro de una frase armada («te caíste: una rampa»). La postal y el aviso del mapa, que se dibujan en un lienzo, ya pasan por él.
+- **Lo que se cortaba a 360 px:** los nombres largos del garaje y los botones de la portada (ruso y alemán).
+- **La prueba** (`pruebas/idiomas.mjs`): ahora falla si a cualquier idioma le falta un texto del inglés, una instrucción del GPS o un obstáculo.
+- **La auditoría:** `docs/auditorias/PROMPT-AUDITORIA-TOTAL.md`, listo para pegar.
+- **Qué se probó:** 60 pruebas sin navegador; los once idiomas a 360 px en la portada, la Historia, el garaje y las temporadas, sin recortes; el recorrido en coreano (Orbe) y en ruso (el valle).
+- **Qué falta:** que un hablante nativo lea cada idioma. Son traducciones hechas sin un nativo que las revise.
+
 ## 26‑dic‑2026 · 0.70.0 «La luz del valle» (las doce técnicas del video y la historia en 12 idiomas)
 - **El pedido del autor:** «Puedes aplicar todo esto» (un video con doce técnicas para que un juego de three.js no parezca de plastilina). Del video se toma la idea; el código es propio.
 - **Dónde quedó cada una:**

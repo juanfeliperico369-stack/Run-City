@@ -2,7 +2,7 @@
 
 > **Lo pidió el autor el 20‑dic‑2026:** un plan cambiante por fases, que no sea estricto, para no dejar fallas atrás y para sumar las ideas nuevas; y cada pedido, resumido, con lo que se hará y su estado. Cómo se lleva: la skill `plan-vivo-y-relevo` (`.claude/skills/` y `.agents/skills/`).
 > **Estados:** ✅ Completado · 🔄 En proceso · ⏳ Pendiente · ❌ No completado · ⏹ Ya no aplica. Nada se borra: se marca.
-> **Al día:** 26‑dic‑2026, con Run City 0.70.0 «La luz del valle» (las doce técnicas de luz y la historia en 12 idiomas); antes, la 0.69.0 «Hecho a mano», la 0.68.0 «La ciudad moderna», la 0.66.0 «La primera edición» (`docs/RELEVO-25DIC.md`), Run City 0.65.0 «Pisos de verdad» (la verificación del valle, Fase 1), la 0.64.0 «La isla de Orbe», la 0.63.0 «Listo desde la portada» y la 0.62.0 «El valle sin tirones» (la Fase 3 sigue; el proyecto estabilizado el 21‑dic) sobre la 0.61.0 «Repaso del valle» (la Fase 1 repasada y la auditoría de la Fase 4 hecha).
+> **Al día:** 26‑dic‑2026, con Run City 0.71.0 «En doce idiomas» (todos los textos en los 12 idiomas y el prompt de auditoría); antes, la 0.70.0 «La luz del valle», la 0.69.0 «Hecho a mano», la 0.68.0 «La ciudad moderna», la 0.66.0 «La primera edición» (`docs/RELEVO-25DIC.md`), Run City 0.65.0 «Pisos de verdad» (la verificación del valle, Fase 1), la 0.64.0 «La isla de Orbe», la 0.63.0 «Listo desde la portada» y la 0.62.0 «El valle sin tirones» (la Fase 3 sigue; el proyecto estabilizado el 21‑dic) sobre la 0.61.0 «Repaso del valle» (la Fase 1 repasada y la auditoría de la Fase 4 hecha).
 
 ## Los tres propósitos (se revisan en cada fase)
 1. Cada versión queda **profesional y completa**, nunca de demo.
@@ -32,7 +32,7 @@ Lo pidió el autor: las dos sesiones trabajan al mismo tiempo, cada una en una f
 |---|---|
 | Gratis, 100 niveles en 10 temporadas, tienda, donación y un anuncio por nivel | ✅ 0.66, apagado hasta tener las cuentas del autor |
 | Ediciones web, móvil, descarga y completa; Página Oficial; escritorio | ✅ 0.66 · ✅ 0.68: Windows y Linux se arman en verde · 🔄 falta ver el de Mac |
-| 12 idiomas | 🔄 0.68: las 112 páginas, los vecinos, la Historia y el álbum, en inglés; faltan en los otros diez (caen al inglés) y la revisión de un hablante |
+| 12 idiomas | ✅ 0.71: los 2.119 textos en todos, con prueba · ⏳ la revisión de hablantes nativos |
 | La banda sonora original | ✅ 0.66 |
 | La misión M‑15 de Guatapé | ✅ 0.66 · jugada entera en el navegador el 25‑dic (0.68) |
 | La ciudad moderna y fiel (fachadas, vidrios y techos) | ✅ 0.68: 10 fachadas y 3 cubiertas por tipología, sin llamadas de dibujo de más · falta medirla en un celular de verdad |
@@ -40,7 +40,9 @@ Lo pidió el autor: las dos sesiones trabajan al mismo tiempo, cada una en una f
 | La historia para leer (`docs/HISTORIA-RUN-CITY.md`), el plan de lanzamiento y el de comunidad (`docs/PLAN-DE-*.md`) | ✅ 0.67 |
 | La simulación del negocio | ✅ `docs/negocio/` |
 | Diseño que no parezca hecho por una IA: letras, dibujos, retratos y marcos propios (el autor, 25‑dic) | ✅ 0.69 |
-| Los menús en los 12 idiomas | ✅ 0.69 · ✅ 0.70: misiones, objetivos, diálogos y avisos · ⏳ las páginas, el álbum, los logros, los vecinos y las agendas en los otros diez (866 textos cada uno, caen al inglés) · ⏳ la revisión de hablantes |
+| Los menús en los 12 idiomas | ✅ 0.69 a 0.71 |
+| Auditoría total por otra IA | ✅ el prompt (`docs/auditorias/PROMPT-AUDITORIA-TOTAL.md`) · ⏳ que el autor la encargue |
+| Mudanza a un repositorio privado, con lo público público | ⏳ después de la 0.71; pide antes los dos secretos de firma |
 | Las doce técnicas de luz del video del autor | ✅ 0.70 (la bitácora dice dónde quedó cada una; el reflejo planar, la dispersión y la niebla van en su versión barata) · ⏳ medir en un teléfono |
 | Optimizar: el valle de lejos en trozos, el tráfico y la pausa | ✅ 0.69, medido en el navegador · ⏳ medir en un celular de verdad |
 | Los diez repositorios del video del autor | ✅ revisados: `docs/HERRAMIENTAS-DE-ESTUDIO.md` · ⏳ Recast, solo si un día hay multitudes |
