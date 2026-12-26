@@ -181,6 +181,19 @@ export function transformada(geo, matriz) {
   const g = geo.clone(); g.applyMatrix4(matriz); return g;
 }
 
+/* 25‑dic · la luz de borde (Fresnel: el canto de lo redondo recoge la luz del cielo) y la hoja al trasluz (la dispersión bajo la
+   superficie, barata: lo verde, con el sol detrás, se enciende de su propio color). Va en el mismo material, sin otra pasada */
+/* 26‑dic · el detalle de la luz (relieve, brillo, borde y cáusticas) se apaga entero en calidad baja y en el teléfono que no da: es una sola
+   perilla para todos los materiales y no arma programas nuevos (la mueve principal.js con el paso del acabado) */
+export const DETALLE = { uDetalle: { value: 1 } };
+export const GLSL_BORDE = `
+	if (uDetalle > 0.5) { vec3 rV = normalize(vViewPosition); float rF = pow(1.0 - clamp(abs(dot(normal, rV)), 0.0, 1.0), 3.0);
+#if NUM_DIR_LIGHTS > 0
+	  vec3 rS = directionalLights[0].color; float hoja = clamp((diffuseColor.g - max(diffuseColor.r, diffuseColor.b)) * 9.0, 0.0, 1.0);
+	  float tras = pow(clamp(dot(-rV, directionalLights[0].direction), 0.0, 1.0), 3.0);
+	  totalEmissiveRadiance += diffuseColor.rgb * rS * (hoja * tras * vec3(0.3, 0.34, 0.06) + rF * (0.05 + 0.16 * tras));
+#endif
+	}`;
 /* el material único de Run City: Lambert (barato en celulares) con colores por vértice y la emisión de Run Scooter
    (lo emisivo se aclara según la «luz emisiva» del barrio: de día casi nada, en la Edición Neón todo brilla) */
 export function materialPlano({ emision = 0.25, transparente = false } = {}) {
@@ -188,9 +201,9 @@ export function materialPlano({ emision = 0.25, transparente = false } = {}) {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: transparente, side: THREE.DoubleSide });
   m.userData.uEmision = { value: emision };
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uEmision = m.userData.uEmision;
+    sh.uniforms.uEmision = m.userData.uEmision; sh.uniforms.uDetalle = DETALLE.uDetalle;
     sh.vertexShader = 'attribute float emisivo;\nvarying float vEmisivo;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvEmisivo = emisivo;');
-    sh.fragmentShader = 'uniform float uEmision;\nvarying float vEmisivo;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * vEmisivo * uEmision;');
+    sh.fragmentShader = 'uniform float uEmision;\nuniform float uDetalle;\nvarying float vEmisivo;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * vEmisivo * uEmision;' + GLSL_BORDE);
   };
   m.customProgramCacheKey = () => 'run-city-plano';
   return m;

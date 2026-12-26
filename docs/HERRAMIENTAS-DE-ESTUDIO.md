@@ -15,7 +15,7 @@ El autor mandó un video de Instagram con diez repositorios de código abierto �
 | The-Forge | Motor gráfico para consolas y PC | ⏹ No es para el navegador |
 
 ## Lo que salió de probar meshoptimizer
-- **El hallazgo:** en El Poblado, un cuadro dibujaba unos 335.000 triángulos, y el valle de lejos ponía 135.618 en una sola malla de 61 × 66 km. Se dibujaba entera, también lo que quedaba a la espalda.
+- **El hallazgo:** en el Alto de Las Palmas, un cuadro dibujaba unos 335.000 triángulos, y el valle de lejos ponía 135.618 en una sola malla de 61 × 66 km. Se dibujaba entera, también lo que quedaba a la espalda.
 - **Con meshoptimizer:** aceptando 10 m de error, su suelo bajaba de 88.508 a 70.458 triángulos (20 %). A 20 m bajaba a la mitad, pero las lomas se deforman.
 - **Lo que quedó** (`juego/src/valle-lejano.js`): la misma malla en 90 trozos, y cada cuadro solo dibuja los que la cámara alcanza (de 1 a 6). El cuadro baja a unos 209.000 triángulos, el 38 % menos, sin deformar nada y sin librerías.
 - **La prueba:** 18 vistas a tres alturas, con y sin el recorte: ningún píxel distinto.

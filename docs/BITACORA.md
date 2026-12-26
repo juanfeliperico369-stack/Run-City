@@ -2,13 +2,35 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 26‑dic‑2026 · 0.70.0 «La luz del valle» (las doce técnicas del video y la historia en 12 idiomas)
+- **El pedido del autor:** «Puedes aplicar todo esto» (un video con doce técnicas para que un juego de three.js no parezca de plastilina). Del video se toma la idea; el código es propio.
+- **Dónde quedó cada una:**
+  1. *Ruido procedural:* el de las fachadas y el suelo, que ya estaba, ahora también da relieve y brillo.
+  2. *Mapa de normales:* el relieve sale del mismo dibujo de la superficie (`rcRelieve`): pasto, asfalto, baldosa, ladrillo y ventanas hundidas. Sin texturas nuevas.
+  3. *Rugosidad:* el sello y el aceite brillan más que el asfalto; con lluvia el piso se moja y queda el charco (`MOJADO`).
+  4. *Oclusión ambiental:* en una imagen a media resolución (`FRAG_OCLUSION`).
+  5. *Sombras direccionales suaves:* ya estaban; no cambiaron.
+  6. *Dispersión bajo la superficie:* la versión barata, las hojas al trasluz (`GLSL_BORDE`, en `malla.js`).
+  7. *Reflejo:* el agua refleja el color del cielo según el ángulo. **No es un reflejo planar:** no muestra edificios ni árboles, porque pide dibujar el mundo dos veces.
+  8. *Cáusticas:* una red de luz propia sobre el agua, de cerca.
+  9. *Luz de borde (Fresnel):* en la gente, los vehículos y los modelos.
+  10. *Niebla volumétrica:* la versión barata, neblina baja que toma el color del sol. No hay rayos de luz.
+  11. *Resplandor:* las ventanas y los faroles, solo al anochecer y de noche.
+  12. *Tono ACES:* mezclado al 45 % con el color de la edición, para no perder el estilo.
+- **El costo** (Chromium sin tarjeta gráfica, el Centro, dos vueltas alternadas): de 146–149 a 174 ms por cuadro, un 18 % más, y una llamada más de dibujo. Ahí todo lo hace el procesador; **falta medirlo en un teléfono**. Si el teléfono no da, lo primero que se suelta es la oclusión y el resplandor (`paso`: «sin detalle»); en calidad baja no van.
+- **Los idiomas:** se unió el trabajo de la otra sección (misiones, objetivos, diálogos y avisos en ocho idiomas) y se hicieron turco e indonesio. Faltan 866 textos en cada uno de los diez (las 112 páginas, el álbum, los logros, los vecinos y las agendas), que salen en inglés, y la revisión de hablantes. El otro diseño de esa rama («tallado») no se tomó, para no mezclar dos estilos: queda en `docs/entregas/diseno-tallado/`.
+- **El botón de la acción** ya no se monta sobre el de volar (vertical) ni sobre el diálogo (horizontal): `juego/pruebas/boton-accion.mjs`, 4 pantallas. La CI encontró que, en su sitio nuevo, la zona de la palanca le quitaba el toque: ahora va encima, y la prueba mira a quién toca el dedo.
+- **El equipo muy lento** (lo mostró la CI, a menos de un cuadro por segundo): el acabado no contaba los cuadros de más de 1 s, así que justo ahí nunca soltaba nada. Cuatro seguidos ya cuentan. El relieve, el brillo, el borde y las cáusticas se apagan juntos con una perilla (`DETALLE`, en `malla.js`), en calidad baja y al primer paso del acabado. Con el acabado apagado, en Orbe (CPU 4×): unos 2,7 cuadros por segundo en la 0.69.0, 2,3 antes del arreglo y 2,5 después.
+- **El contenido,** al día con Run Scooter 3.2.0 (`1865155`): cambian los íconos de las entregas.
+- **Corrección:** la medida de la 0.69.0 decía «El Poblado» y era el Alto de Las Palmas: la posición de mi prueba no existía en el valle y el juego arrancó en su inicio.
+
 ## 25‑dic‑2026 · 0.69.0 «Hecho a mano» (el diseño propio y la optimización)
 - **El pedido del autor:** «que no parezcan hechos por la IA, usa nuevas tipografías, haz de los dibujos un poco más original… termina lo que falte y haz optimización».
 - **Las letras** (`juego/tipos/`, licencia OFL): Londrina para los títulos, Chivo para leer y Faustina para lo editorial. Van dentro del juego, sin pedir nada a internet.
 - **Los dibujos** (`herramientas/tipos/tallar.py`): 110 íconos propios de corte recto, como tallados, en los botones y en vez de los emojis. Los 13 retratos se dibujaron de nuevo, cada uno con su cara.
 - **Los marcos** (`juego/taller.css`): bordes, rótulos, casillas y deslizadores propios, también en la Página Oficial.
 - **Los idiomas:** 131 textos de los menús que salían en inglés, traducidos a los otros diez idiomas. Falta la revisión de hablantes, y los textos largos de la historia en esos diez.
-- **La optimización, medida en El Poblado** (Chromium sin tarjeta gráfica, CPU 4×): el cuadro pasa de 335.000 a 209.000 triángulos, porque el valle de lejos ya no se dibuja a la espalda (`valle-lejano.js`; 18 vistas comparadas, ningún píxel distinto). El tráfico vivo baja de 727 a 252 ms en 16 s y se mueve una sola vez por cuadro en los equipos lentos. La mediana del cuadro, de 133 a 100 ms. En pausa, el fondo quieto ya no se redibuja sin parar: el toque responde en 83 ms y no en 636.
+- **La optimización, medida en el Alto de Las Palmas** (Chromium sin tarjeta gráfica, CPU 4×): el cuadro pasa de 335.000 a 209.000 triángulos, porque el valle de lejos ya no se dibuja a la espalda (`valle-lejano.js`; 18 vistas comparadas, ningún píxel distinto). El tráfico vivo baja de 727 a 252 ms en 16 s y se mueve una sola vez por cuadro en los equipos lentos. La mediana del cuadro, de 133 a 100 ms. En pausa, el fondo quieto ya no se redibuja sin parar: el toque responde en 83 ms y no en 636.
 - **Los diez repositorios del video del autor:** revisados en `docs/HERRAMIENTAS-DE-ESTUDIO.md`. No se agregó ninguna dependencia.
 - **El carro atravesado:** si un carro paraba de lado y uno seguía derecho, el jugador se quedaba pegado a su costado para siempre (con una pared al lado o dos carros seguidos; en la CI, 4 minutos en Orbe II). Ahora, tras un segundo y medio, lo rodea (`jugador.js`; `juego/pruebas/carro-atravesado.mjs`, 24 casos: antes fallaban 8).
 - **Run Scooter 3.1.0:** publicó hoy y cambió la sombra de los cinco íconos de las entregas; el contenido se volvió a exportar (`c08c243`). Lo publicado allá es su `main`: hay que exportar desde GitHub, no desde un clon local viejo.
