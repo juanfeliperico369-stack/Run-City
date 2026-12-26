@@ -38,6 +38,8 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 | `web/js/karaoke.js` · `letra.js` | Karaoke: `tonoEn()` (YIN) y `distancia()` sin importar la octava · letras |
 | `web/js/buscador.js` · `cinta.js` · `Cinta.java` | Buscar en todo · Video de una escena y MP4 propio · AAC y galería en Android |
 | `web/js/mundo.js` · `radio.js` | Costas para el globo (Natural Earth, no se edita) · Radio Browser |
+| `web/js/disquera.js` · `tools/canales.mjs` | Busca una canción en el canal oficial del artista con el reproductor de YouTube, sin llave · saca los canales de Wikidata |
+| `web/js/toca.js` · `web/js/temas.js` | Mezclas de un toque, sin historial · temas del reproductor y formas de carátula: agregar uno es una línea en `TEMAS`, su dibujo en `tapa()` y su CSS en `.tapa` |
 | `web/js/aqui.js` · `extension/` | Reproductores oficiales adentro de la web · extensión que cuenta otras pestañas |
 | `web/js/generos.js` · `tinta.js` | Listas por género · escena de caricatura |
 | `web/js/mapa.js` · `amigos.js` · `escenas2.js` | Árbol de géneros · código de gustos sin servidor · siete escenas más |
