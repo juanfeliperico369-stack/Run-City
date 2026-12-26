@@ -21,3 +21,5 @@ H19,B,Baja,Torres de la Catedral más altas,comun/modelos/hitos.js:310,Leer el m
 H20,F,Baja,La raíz pierde los parámetros,index.html,Abrir /?mundo=valle,Abre sin el parámetro,Conservarlo,Reproducido,Redirigir con la consulta,0.5,alta
 H21,J,Baja,README desactualizado sobre la publicación,README.md:16,Comparar con los despliegues,Dice que publica main,Dice gh-pages,Despliegues de GitHub,Actualizar,0.2,media
 H22,I,Media,Repositorio público con datos personales del autor,Historia de git y docs,Ver autores y BIBLIA,Nombre y correo visibles,Decisión del autor,Repositorio público,Privatizar o usar correo de GitHub; no reescribir historia,1,alta
+H23,F,Media,El reloj de la Racha corre con el menú del bus abierto,juego/src (menú de buses y racha.js),"Valle: Racha, pasar diálogos, tocar Bus del aeropuerto",De 0:34 a 0:21 con el menú abierto,Pausar el reloj,Reproducido en la web publicada,Pausar con cualquier panel,2,alta
+H24,A,Baja,El encargo al paso no se ve en pantalla,"Pausa, Encargo al paso",Activarlo y mirar el juego 12 s,No vi tarjeta ni contador del encargo,Seguimiento visible,capturas/encargo.png,Mostrar destino y tiempo,3,baja

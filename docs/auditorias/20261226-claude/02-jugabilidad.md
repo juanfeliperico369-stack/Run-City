@@ -12,7 +12,14 @@
 | Circuito (3 carreras de carros) | Tres variantes de lo mismo | **Fundir** en una con opciones |
 | Maquinista | Arranca y avanza; diálogo tapado; la vista se mete en el suelo | **Arreglar** |
 | Miradores | Calmado, con datos buenos; la neblina borra mucha ciudad | **Conservar** y destacar |
-| Buses, encargos, mentores, temporadas, Guatapé, Postal, Racha de bolsillo | **No los jugué** | Sin veredicto |
+| Buses | El menú de destinos se entiende; si se abre en plena Racha, el reloj sigue corriendo | **Arreglar** |
+| Racha de bolsillo | La misma Racha vista desde arriba y pixelada | **Fundir**: que sea una opción de vista dentro de Racha |
+| Encargo al paso | Se activa, pero a los 12 segundos no vi en pantalla nada que lo siguiera | **Arreglar** (confianza baja) |
+| Temporadas | Panel claro: nivel, personaje y reto. No completé ninguna | **Conservar** |
+| Historia | Lista de actos y misiones clara. No la terminé | **Conservar** |
+| Guatapé | Entra y arranca la misión del embalse; la jugué muy poco | **Conservar**, sin veredicto firme |
+| Modo postal | Sencillo y bonito; filtros y guardar | **Conservar** |
+| Mentores | **No los jugué** | Sin veredicto |
 
 **Economía.** Según la prueba de progreso del propio proyecto, ganarlo todo toma unas 10 horas (184 carreras de 2.600 m); la simulación del repositorio estima 26 horas para el nivel 100 a otro ritmo de puntos. Las dos cifras no coinciden: conviene medir con personas. Hay dos contadores que se llaman «páginas» (la cartera y la misión) y confunden.
 

@@ -14,6 +14,15 @@
 - La política de seguridad de la página permite `unsafe-eval` (`juego/index.html`).
 - No audité dependencias con una base de vulnerabilidades.
 
+**Novedades de la investigación**
+- **Verificación de desarrolladores de Android:** según [Android](https://developer.android.com/developer-verification) ya se aplica en algunos países, y la investigación recogió que se extiende al resto desde enero de 2027, incluso para APK fuera de Play. Registre el paquete antes.
+- **GitHub Pages** no sirve para vender ([límites](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)).
+- **Menores:** si el público declarado incluye menores de 13, aplica la [política de Familias](https://support.google.com/googleplay/android-developer/answer/9867159?hl=en). Lo más simple es salir sin anuncios.
+- **Google Play con cobros:** la dirección del desarrollador queda pública ([resumen de terceros](https://trystorewatch.com/blog/google-play-developer-account)). Téngalo presente.
+- **Botero y marcas:** la ley colombiana permite reproducir obras en vía pública por pintura, dibujo, foto o cine, y no menciona modelos 3D ([Ley 23 de 1982, art. 39](https://forseti.defensoria.gov.co/gestor/compilacion/docs/ley_0023_1982.htm)). Revisé el juego: las esculturas de la plaza son **volúmenes genéricos**, no réplicas, y usa «Las Bicis» y «El Transporte Público» en vez de las marcas. El riesgo parece bajo; que lo confirme un abogado.
+- **Registro de obra (DNDA):** gratis ([DNDA](https://www.derechodeautor.gov.co/es)). **Marca (SIC):** cerca de $ 1.347.500 por clase en 2026 ([resumen](https://adaletlegal.com/2026/06/06/cuanto-cuesta-registrar-una-marca-en-colombia/)).
+- **Mapas:** dar crédito a OpenStreetMap basta para el juego ([guía](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines)); si modifica la base de datos, hay que ofrecerla.
+
 **Para un abogado o contador**
 1. Edad objetivo y reglas de Google Play para menores si hay anuncios.
 2. Que GitHub Pages admita el uso comercial que se planea (el propio `docs/PLAN-DE-LANZAMIENTO.md:9` dice que no admite sitios comerciales: hay que mudar la web antes de anuncios o donaciones).

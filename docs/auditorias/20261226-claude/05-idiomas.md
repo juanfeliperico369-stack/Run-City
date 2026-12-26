@@ -2,7 +2,7 @@
 
 **Mecánica (automática):** entre 2.119 y 2.125 textos por idioma; ningún hueco `{0}` roto ni texto vacío. Lo único que «falta» en algunos son nombres propios, que se ven igual.
 
-**Qué revisé a mano:** 150 textos al azar en inglés y francés; 45 al azar en alemán, italiano, portugués, ruso, japonés y chino (**menos de los 150 pedidos**); los menús en los once. En coreano, turco e indonesio **no revisé muestras al azar**. No soy hablante nativo: conviene una persona por idioma antes de cobrar.
+**Qué revisé a mano:** 150 textos al azar en inglés y francés; 45 al azar en alemán, italiano, portugués, ruso, japonés y chino (**menos de los 150 pedidos**); los menús en los once. En una segunda pasada revisé 150 al azar en coreano, turco e indonesio: buena calidad; lo único claro es «Carrera» como correr a pie. No soy hablante nativo: conviene una persona por idioma antes de cobrar.
 
 **Lo bueno:** la calidad general es alta y natural.
 

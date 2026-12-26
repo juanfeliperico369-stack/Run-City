@@ -11,7 +11,29 @@
 | Salario mínimo 2027: $ 1.927.746 | [Decreto 1985 de 2026](https://www.valoraanalitik.com/wp-content/uploads/2026/12/decreto-1985-2026.pdf) |
 | Cuenta de Google Play US$ 25; comisión reducida hasta US$ 1 millón | [Google](https://support.google.com/googleplay/android-developer/answer/112622) (la estructura cambia en 2026 según región) |
 
-No hice un estudio de mercado propio de tamaño ni de competidores; `docs/MERCADO-FUTURO-Y-LANZAMIENTO.md` trae cifras que **no verifiqué**.
+### Investigación de competidores y fondos
+- **El hueco existe, la demanda no está probada.** No apareció ningún juego publicado que muestre la Medellín actual en mundo abierto. [Cartels](https://store.steampowered.com/app/1539760/Cartels/), sin lanzar, va por la violencia de los 80: conviene diferenciarse.
+- **Las referencias que se difunden son gratis:** [Messenger](https://en.wikipedia.org/wiki/Messenger_(video_game)), en el navegador y sin anuncios; [Alto's Odyssey](https://indietower.com/apps/android/com.noodlecake.altosodyssey), con más de 10 millones de instalaciones según un rastreador.
+- **Los pequeños juegos de reparto en Steam casi no se ven** ([Food Boy](https://store.steampowered.com/app/2331990/Food_Boy/), 4 reseñas).
+- **Steam:** el indie mediano de 2025 recaudó US$347 en toda su vida ([resumen de Gamalytic](https://intheindie.com/articles/gamalytic-2026-steam-indie-revenue-report)). Con eso, pagar US$100 solo tiene sentido si antes hay interés demostrado. A Colombia además le pueden retener hasta 30 % de las ventas en EE. UU.
+- **Crea Digital:** en 2026 los videojuegos exigían persona jurídica ([detalle](https://www.camaradirecta.com/convocatorias-basicas/asistencia-tecnica/crea-digital-2026)); no hay dato de 2027.
+- **Estímulos de Medellín:** admiten personas naturales con residencia en la ciudad ([Alcaldía](https://www.medellin.gov.co/es/sala-de-prensa/noticias/se-abren-convocatorias-para-fortalecer-el-talento-cultural-de-medellin/)); no hallé una línea de videojuegos.
+- **Antecedente local:** [Farmageddon](https://www.elcolombiano.com/negocios/indie-level-studio-videojuego-farmaggedon-AB37412031), de un estudio de Medellín, con apoyo público.
+- **Aliados institucionales posibles:** Metro, Área Metropolitana, Secretarías de Cultura y Turismo, Museo de Antioquia, Parque Explora, universidades.
+
+**Efecto en la simulación:** la mediana de Steam confirma que las copias en Steam son el supuesto más frágil; si acaso, mis medianas son optimistas. `docs/MERCADO-FUTURO-Y-LANZAMIENTO.md` trae cifras que **no verifiqué**.
+
+### Costos, comisiones y lo que paga un jugador
+| Dato | Fuente |
+|---|---|
+| Retención móvil mediana, noviembre de 2026: 20,3 % al día 1, 3,8 % al 7, 0,8 % al 30 | [AppInstitute](https://appinstitute.com/app-retention-rate-benchmarks/) |
+| Video premiado en Android en Latinoamérica: unos US$1,8–3,2 por mil vistas | [Playio](https://blog.playio.co/mobile-game-ecpm-benchmarks-2026), [AdsOnDrama](https://adsondrama.com/guides/video-ad-cpm-benchmarks) |
+| Google Play en Colombia: 15 % sobre el primer millón de dólares al año | [Futigo](https://futigo.io/insights/google-play-vs-app-store-fees-2026) |
+| Cuenta personal nueva: 12 probadores durante 14 días (conviene reclutar 15–18) | [AppInstitute](https://appinstitute.com/google-play-closed-testing-12-testers/) |
+| Steam: US$100 por juego y 30 % de comisión | [Immutable](https://www.immutable.com/guides/how-much-does-steam-take) |
+| Steam: espera de 30 días y ficha «próximamente» al menos dos semanas | documentación de Steamworks, según la investigación |
+
+**Cálculo ilustrativo de un año en Android (supuesto):** 5.000 instalaciones × 2 % que compra × US$3 × 85 % ≈ US$255; con anuncios y 100 jugadores diarios, unos US$197 más. **Menos de US$500 al año.**
 
 ## Formas de ganar
 | Forma | Estado real |

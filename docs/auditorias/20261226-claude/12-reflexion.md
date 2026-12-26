@@ -32,7 +32,7 @@ Probabilidades: juicio mío, no medición.
 | Educativo o turístico | Datos exactos, un aliado | Contratos puntuales | Media-baja | No salir a buscarlo |
 | Portafolio | Ordenar y contar el proceso | Empleo o encargos | Alta | Dejarlo desordenado |
 | Vender el motor o el mapa | Documentar y separar | Poco probable | Baja | Sin clientes |
-| Cultural con fondos | Empresa o alianza y versión alfa | Hasta $ 100 millones en [Crea Digital 2026](https://www.mintic.gov.co/portal/715/w3-article-433618.html) | Baja (se eligen 18 proyectos entre cuatro categorías) | Exige persona jurídica |
+| Cultural con fondos | Empresa o alianza y versión alfa | Unos $ 97 millones por premio en videojuegos en [Crea Digital 2026](https://www.camaradirecta.com/convocatorias-basicas/asistencia-tecnica/crea-digital-2026) | Baja (4 premios entre 75 proyectos de videojuegos en 2026) | Exige persona jurídica |
 | Cerrar y pasar a otra cosa | Publicar lo que hay | Aprendizaje y tiempo libre | Alta | Nada |
 
 ## En el tiempo

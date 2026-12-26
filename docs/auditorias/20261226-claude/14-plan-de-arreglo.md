@@ -14,4 +14,6 @@ Las horas son una estimación gruesa de trabajo, para ordenar; no un compromiso.
 | 8 | Textos: Carrera, franela, francés, «×», cabecera rusa | Medio | 5 | IA y hablantes |
 | 9 | La Gorda 1986, torres de la Catedral | Bajo | 1 | IA |
 | 10 | Decidir: web que abre todo, Las Palmas, una sola simulación | Medio | 2 | Usted |
-| 11 | Ordenar documentos y partir los dos archivos gigantes | Medio | 20 | IA |
+| 11 | Pausar el reloj de la Racha con un panel abierto | Medio | 2 | IA |
+| 12 | Registrar el paquete en la verificación de Android | Desbloquea el APK | 1 | Usted |
+| 13 | Ordenar documentos y partir los dos archivos gigantes | Medio | 20 | IA |

@@ -46,6 +46,19 @@ En 40.000 escenarios, la probabilidad de **perder dinero el primer año es de 79
 ## Veredicto
 Run City sirve hoy como **carta de presentación cultural de Medellín** y como demostración del motor, no como fuente de ingresos. Vale la pena **recortar, pulir y publicar**, no seguir agregando.
 
+## Lo que apareció en la segunda pasada
+- En la Racha, el reloj sigue corriendo con el menú del bus abierto. (Media)
+- Las 24 pruebas de navegador pasan y detectan 3 de 3 daños que probé.
+- Android exigirá registrar el paquete desde 2027, también para el APK suelto.
+
+## Lo que dijo la investigación de mercado y requisitos
+- No apareció ningún juego publicado que muestre la Medellín actual en mundo abierto, pero tampoco prueba de que haya demanda.
+- El indie mediano de Steam recaudó US$347 en toda su vida (2025). No cuente con las ventas para sostenerlo.
+- El camino más sólido es presentarlo como proyecto cultural y educativo, con un aliado.
+- Antes de cobrar: prueba cerrada de Google Play, verificación de Android y sacar la venta de GitHub Pages.
+
+El detalle y las fuentes están en los capítulos 10 (ley) y 13 (negocio).
+
 ## Tres cosas para esta semana
 1. Poner el correo en la privacidad.
 2. Arreglar «Carrera» (que lleve a la ciclorruta más cercana) y el diálogo del Maquinista.

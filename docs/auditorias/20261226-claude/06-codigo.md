@@ -23,6 +23,6 @@
 | Una palabra alemana cambiada por otra | No |
 | El botón de pausa no abre nada | No |
 
-Las pruebas de navegador de la nube probablemente detectarían el de Carrera, la web abierta y la pausa; **no las ejecuté**. Aun así, ninguna cubre el fallo real de «Carrera»: la prueba pone al jugador ya montado sobre la ciclorruta antes de pulsar (`juego/pruebas/orbe-ii.mjs:68-70`).
+En la segunda pasada corrí las **24 pruebas de navegador** (las de la integración continua y `orbe-ii`): **todas pasan**. Repetí con ellas tres de los daños y **las tres se detectan** (botón Carrera muerto, web abierta, pausa rota). Total: 4 de 5; solo pasa desapercibida la palabra alemana cambiada. Aun así, ninguna cubre el fallo real de «Carrera»: la prueba pone al jugador ya montado sobre la ciclorruta antes de pulsar (`juego/pruebas/orbe-ii.mjs:68-70`).
 
 **Sin cubrir:** pulsar cada botón de la portada desde el punto de partida, solapes en los modos secundarios, teléfono real, sonido.

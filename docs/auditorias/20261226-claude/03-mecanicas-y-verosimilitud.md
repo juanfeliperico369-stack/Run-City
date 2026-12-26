@@ -17,7 +17,11 @@
 | 11 | Coltejer, 175 m | Correcto | [CTBUH](https://www.skyscrapercenter.com/building/wd/2547) |
 | 12 | Envigado salió del Área Metropolitana en 1983 y volvió en 2016; diez municipios | Correcto | [El Colombiano](https://www.elcolombiano.com/antioquia/envigado-dijo-si-y-ya-son-10-municipios-en-el-area-JE4547784) |
 | 13 | Palacio de la Cultura, Goovaerts, antigua Gobernación | Parece correcto | Sin enlace: conocimiento general, no revalidado |
+| 14 | Cerro Nutibara: honra a un cacique que gobernaba en otra parte de Antioquia; Pueblito Paisa arriba | Coherente (la fuente confirma el nombre y el pueblito, no dónde gobernaba) | [Telemedellín](https://telemedellin.tv/medellin-rodeada-7-cerros-tutelares/) |
+| 15 | El Volador, uno de los siete cerros tutelares | Correcto | [Alcaldía de Medellín](https://www.medellin.gov.co/es/?p=379901) |
+| 16 | Orquideorama: flores gigantes de madera | Correcto | [Arquitectura Viva](https://arquitecturaviva.com/works/orquideorama-botanical-garden-of-medellin) |
+| 17 | Parque Explora y su gran acuario | Correcto | [El Espectador](https://www.elespectador.com/?p=2965470) |
 
-Son **13 comprobaciones sobre unos 11 lugares; el pedido eran 15 lugares**. Quedaron sin verificar Nutibara, Volador, Pies Descalzos, Deseos, Jardín Botánico, Explora, Moravia, estadio, miradores de Las Palmas y Calasanz, y Parque Lleras.
+Son **17 comprobaciones sobre unos 15 lugares**. Quedaron sin verificar Pies Descalzos, Deseos, Moravia, el estadio, Calasanz y Parque Lleras.
 
 **Física.** No la pude juzgar: a 7–9 cuadros por segundo la sensación de manejo no es representativa. En el Maquinista vi dos velocímetros distintos a la vez (26 arriba, 53 en el tablero); **sospecha**, puede ser que uno se actualice más lento.
