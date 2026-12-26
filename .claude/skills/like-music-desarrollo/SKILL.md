@@ -114,6 +114,19 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 - La cabecera lleva `soloIcono('volver', 'atras', 'Volver')` como hijo directo de `.cab` y un `h1`: `ponerHilo` escribe solo el nombre de la pantalla anterior.
 - La pestaña que se ve «Ajustes» usa la ruta `#/puentes`.
 
+## Experiencias, juegos, Jam y carro (3.0)
+- **Lee `docs/EXPERIENCIAS.md`** antes de tocar escenas. `director.js` decide (puro), `viaje.js` y `cine.js` lo llevan, `cuerpo.js` da poses, `elenco.js` pinta a quien actúa.
+- **Escena nueva:** sombra en `web/sombras/` o función en `elenco.js`; ficha en `ESCENAS`; al menos una vibra que la use. Probar con «menos movimiento».
+- **Destellos:** nada parpadea más de tres veces por segundo, y lo fuerte solo si la persona lo encendió. Se pregunta siempre en `acceso.js`.
+- **Cambio de canción:** el cine se disuelve; no se vuelve a abrir la escena ni se muestran los botones escondidos.
+- **Juegos** (`juegos.js`): el nivel sale de los golpes medidos y la hora sale de `posFoco()`, nunca de un reloj propio.
+- **Bolita** (`bola.js`): no tapa controles y no aparece en el cine de quien maneja.
+- **Jam** (`docs/JAM.md`): `jam.js` puro; todo lo que llega de otro celular se recorta y pasa por `esc()`. La música nunca viaja por internet.
+- **Mezclar sola:** `fusion.js` (puro) y `corrido.js`. Solo archivos propios.
+- **Carro:** quien maneja no ve letra, video ni nada para leer. Android Auto solo admite listas y controles.
+- **Marca** (`marca.js`): sale del dibujo del autor. Artistas reales, solo como arquetipo.
+- **Reconocer:** escucha a los 3,8 / 6,5 / 10 / 14,6 s y al final prueba otras velocidades.
+
 ## DJ, estudio, cine, fila, radio y letra (2.7)
 - **DJ:** `golpe.js` (tempo, rejilla y tono, puro) → `mesa.js` (platos, igualar, efectos, grabar) → `dj.js` (pantalla). **Estudio:** `taller.js` suma las notas a mano y solo usa OfflineAudio para sala y compresor: con miles de nodos tardaba 14 s; así, uno. Los sonidos se calculan; nunca meter grabaciones.
 - **Lo que sigue** (`fila.js`, `SIGUE`) manda en archivos, video y otras apps. En Android la misma lista viaja como `reserva` para seguir con la pantalla cerrada, y como `ext-fila` a la otra app.
