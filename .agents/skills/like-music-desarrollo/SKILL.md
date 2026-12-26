@@ -107,6 +107,13 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 - Un nombre encontrado se guarda en `varios/nombres`; el original queda en `ti0`/`ar0` y lo que escribe la persona vale más.
 - Solo se cuenta una emisora cuando dice qué canción pone; si no, suma tiempo de radio.
 
+## Radio y viaje (2.2)
+- **Sonido en Android:** `Corriente` (conexión, listas .pls y .m3u, títulos) y `Tramas` (corta MP3 y AAC) no usan Android: se prueban con `sh pruebas/radio.sh direcciones.txt`. `Sintonia` guarda unos segundos, decodifica, suena y se reconecta. Lo que no sea MP3 ni AAC (HLS, Ogg) vuelve a `ServicioMusica`, que lo abre con el reproductor del sistema.
+- En la radio nunca se salta sola a otra emisora: se queda en la escogida y dice qué pasó (`error` viaja en cada estado).
+- **Directorio:** `web/emisoras.json` solo trae lugares y cuántas hay; las emisoras se piden a Radio Browser por zona, país o género. No bajar el directorio entero desde la app.
+- `res/xml/red.xml` permite http solo por las emisoras; todo servicio nuevo se agrega ahí como cifrado.
+- **Viaje:** `partesDe(pulso)` encuentra los cambios y `rutaDe(partes, azar)` escoge los lugares; las dos son puras. Un lugar nuevo es una escena de `HACER` que se agrega a las listas de `rutaDe`. `D` en las sombras es la distancia recorrida.
+
 ## Listas y escenas por dentro (2.1)
 - Una lista que pueda pasar de 60 filas va con `larga()`; todas sus filas miden lo mismo. Nada de «Mostrar más». Las acciones leen los datos, nunca las filas del documento: las que no se ven no existen.
 - La altura se mueve con `irAltura()`, no con `scrollTo()`.
