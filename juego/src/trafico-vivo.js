@@ -21,10 +21,11 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const giro = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 const BUS = { escala: 1.2, acel: 1.0, fren: 2.6, carril: 1.9, cupo: { corredor: 3, alimentador: 2 }, espera: [12, 20] };
 const CEL = 12, celda = (ix, iz) => (ix + 32768) * 65536 + (iz + 32768);
+const orientar = v => { v.sn = Math.sin(v.rumbo); v.cs = Math.cos(v.rumbo); };
 function enCamino(v, w, alcance = 16) {
-const sx = Math.sin(v.rumbo), sz = Math.cos(v.rumbo), dx = w.x - v.x, dz = w.z - v.z, ad = dx * sx + dz * sz;
+const sx = v.sn, sz = v.cs, dx = w.x - v.x, dz = w.z - v.z, ad = dx * sx + dz * sz;
 if (ad <= 0 || ad > alcance || Math.abs(w.y - v.y) > 2.5) return null;
-const c = Math.cos(giro(v.rumbo, w.rumbo)); if (c < -0.8) return null;
+const c = sx * w.sn + sz * w.cs; if (c < -0.8) return null;
 const s = Math.sqrt(Math.max(0, 1 - c * c)), ac = Math.abs(c);
 if (Math.abs(dx * sz - dz * sx) > s * w.largo / 2 + ac * w.ancho / 2 + v.ancho / 2 + 0.3) return null;
 return ad - (ac * w.largo / 2 + s * w.ancho / 2) - v.largo / 2 - (c > 0.8 ? 1 : 0.6);
@@ -359,8 +360,8 @@ if (v.L.cd > 0.5 && v.s - v.largo / 2 < v.L.cd) this._enCruce(v, v.L.cdNodo);
 }
 }
 for (const g of G.values()) if (g.length > 1) g.sort((a, b) => b.s - a.s);
-const RJ = this._rejilla; if (RJ.size > 4000) RJ.clear(); for (const g of RJ.values()) g.length = 0;
-for (const v of this.vehiculos) { const k = celda(Math.floor(v.x / CEL), Math.floor(v.z / CEL)); let g = RJ.get(k); if (!g) RJ.set(k, g = []); g.push(v); }
+const RJ = this._rejilla; for (const g of this._usadas ||= []) g.length = 0; this._usadas.length = 0; if (RJ.size > 4000) RJ.clear();
+for (const v of this.vehiculos) { orientar(v); const k = celda(Math.floor(v.x / CEL), Math.floor(v.z / CEL)); let g = RJ.get(k); if (!g) RJ.set(k, g = []); if (!g.length) this._usadas.push(g); g.push(v); }
 for (const g of G.values()) for (let i = 0; i < g.length; i++) this._mover(g[i], i ? g[i - 1] : null, dt, p, radio, reloj, motor);
 this._cerca.length = 0;
 for (const v of this.vehiculos) if (Math.abs(v.x - p.x) < 30 && Math.abs(v.z - p.z) < 30) { v.y = this._suelo(v.x, v.z, v.y); const o = v.vis; o.x = v.x; o.y = v.y; o.z = v.z; o.rumbo = v.rumbo; this._cerca.push(o); }
@@ -406,14 +407,14 @@ break;
 }
 }
 }
-const sx = Math.sin(v.rumbo), sz = Math.cos(v.rumbo);
+const sx = v.sn, sz = v.cs;
 const ix = Math.floor(v.x / CEL), iz = Math.floor(v.z / CEL);
-for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) for (const w of this._rejilla.get(celda(ix + i, iz + k)) || []) {
+for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) { const vecinos = this._rejilla.get(celda(ix + i, iz + k)); if (vecinos) for (const w of vecinos) {
 if (w === v || w === delante) continue;
 const h = enCamino(v, w); if (h === null || h >= hueco) continue;
-if (Math.cos(giro(v.rumbo, w.rumbo)) <= 0.8) { const hw = enCamino(w, v); if (hw !== null && (h < hw - 0.3 || (Math.abs(h - hw) <= 0.3 && v.id < w.id))) continue; }
-hueco = Math.max(0, h); vDel = Math.cos(giro(v.rumbo, w.rumbo)) > 0.8 ? w.v : 0; if (!v.motivo) v.motivo = 'carro';
-}
+const alineados = sx * w.sn + sz * w.cs; if (alineados <= 0.8) { const hw = enCamino(w, v); if (hw !== null && (h < hw - 0.3 || (Math.abs(h - hw) <= 0.3 && v.id < w.id))) continue; }
+hueco = Math.max(0, h); vDel = alineados > 0.8 ? w.v : 0; if (!v.motivo) v.motivo = 'carro';
+} }
 for (const a of motor) {
 if (Math.abs(a.x - v.x) > 40 || Math.abs(a.z - v.z) > 40) continue;
 const ad = (a.x - v.x) * sx + (a.z - v.z) * sz, la = Math.abs((a.x - v.x) * sz - (a.z - v.z) * sx);
@@ -433,7 +434,7 @@ const a = clamp(v.acel * (1 - Math.pow(v.v / Math.max(0.5, v0), 4) - Math.pow(Ma
 v.v = Math.max(0, v.v + a * dt);
 const ds = Math.min(v.v * dt, Math.max(0, hueco - 0.15));
 if (ds <= 1e-4) { if (hueco < 0.3) v.v = 0; v.quieto += dt; } else v.quieto = 0;
-this._avanzar(v, ds);
+this._avanzar(v, ds); orientar(v);
 if (L.bus) v.y = this._suelo(v.x, v.z, v.y + 1);
 v.rumboVis += giro(v.rumboVis, v.rumbo) * Math.min(1, dt * 10);
 }

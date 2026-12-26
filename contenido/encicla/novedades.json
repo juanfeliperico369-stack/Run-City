@@ -6,7 +6,7 @@
     {
       "id": "lluvia",
       "nombre": "Aguacero de la tarde",
-      "icono": "🌧️",
+      "icono": "🌧",
       "cuando": "Llovizna o lluvia en el valle",
       "que_cambia": {
         "clima": "lluvia",
@@ -15,7 +15,7 @@
         "bono_hojas_pct": 15,
         "resumen": "Asfalto húmedo en curvas, +4 s de margen en préstamos y +15 % de Hojas por rodar con precaución."
       },
-      "aviso": "🌧️ Aguacero en el valle: frena antes en las curvas y gana +15 % de Hojas."
+      "aviso": "🌧 Aguacero en el valle: frena antes en las curvas y gana +15 % de Hojas."
     },
     {
       "id": "dia_sin_carro",

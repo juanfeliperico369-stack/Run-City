@@ -228,14 +228,21 @@ if (this.bloqueaMovimiento?.(e, { ...e, x: rx, z: rz }, this.radio)) {
 contraCarro = true;
 const paso = Math.hypot(rx - e.x, rz - e.z) || 0.2, dx = (rx - e.x) / paso, dz = (rz - e.z) / paso;
 let libre = null;
-for (const [f, l] of [[0.45, -0.9], [0.45, 0.9], [0, -1], [0, 1]]) {
-const cx = e.x + (dx * f - dz * l) * paso, cz = e.z + (dz * f + dx * l) * paso;
+const R = this._rodeo ||= { t: 0, lado: 0, x: e.x, z: e.z, sin: 0 }; R.t += dt; R.libre = 0;
+const rodea = R.t > 1.5, largo = rodea ? Math.max(paso, 1.6 * dt) : paso;
+if (rodea) {
+if (!R.lado) { R.lado = -1; R.x = e.x; R.z = e.z; }
+if ((R.sin += dt) > 0.8) { if (Math.hypot(e.x - R.x, e.z - R.z) < 0.4) R.lado = -R.lado; R.sin = 0; R.x = e.x; R.z = e.z; }
+}
+const q = R.lado;
+for (const [f, l] of rodea ? [[0.45, 0.9 * q], [0, q], [-0.45, 0.9 * q], [-0.9, 0.45 * q], [-1, 0]] : [[0.45, -0.9], [0.45, 0.9], [0, -1], [0, 1]]) {
+const cx = e.x + (dx * f - dz * l) * largo, cz = e.z + (dz * f + dx * l) * largo;
 const [tx, tz] = M.resolver(cx, cz, this.radio, e.y);
 if ((!M.agua(tx, tz) || M.superficie(tx, tz, e.y).puente) && !this.bloqueaMovimiento(e, { ...e, x: tx, z: tz }, this.radio)) { libre = [tx, tz]; break; }
 }
 if (libre) { [rx, rz] = libre; n.velocidad *= 0.85; e.chocando = 0.15; }
 else { rx = e.x; rz = e.z; n.velocidad = 0; e.giro *= 0.5; e.chocando = 0.25; }
-}
+} else if (this._rodeo && (this._rodeo.libre = (this._rodeo.libre || 0) + dt) > 0.6) this._rodeo = null;
 const SS = this.seguridadSuelo;
 this._sinMuro = Math.max(0, (this._sinMuro || 0) - dt);
 if (SS && e.enSuelo && M.sueloSeguridad && !this.avioneta && !this.lancha && !this.parapente && !this.nadando) {

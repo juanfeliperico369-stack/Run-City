@@ -4,7 +4,7 @@ import { Malla, materialPlano, unir, transformada, rgb } from '../../comun/model
 import { distSeg, alturasTramo, enS, largo, desplazada, rejillaCalzadas, enOtraCalzada, calzadaParalela, hayOtraCalzada, sobreOtraVia, corridas, salidaDe, tablero, ladoGemela, tendida, recortesCruce, bandasCruce, piezasCruce } from './calzadas.js';
 import { CIUDAD } from '../../comun/modelos/ciudad.js';
 import { HITOS } from '../../comun/modelos/hitos.js';
-import { texturaFachada, texturaSuelo } from './texturas.js';
+import { texturaFachadas, texturaSuelo } from './texturas.js';
 import { armarEdificio } from '../../comun/modelos/arquitectura.js';
 import { indexarSectores } from './indice-sectores.js';
 import { decodificar, normalizarIndice } from '../../comun/sector-formato.js';
@@ -52,6 +52,32 @@ const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^
 function azar(semilla) { let a = semilla >>> 0 || 1; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 export const CORTE = { uCam: { value: new THREE.Vector3() }, uJug: { value: new THREE.Vector3() }, uRad: { value: 4.5 }, uActivo: { value: 1 }, uFantasma: { value: 0.16 } };
 export const NOCHE = { uNoche: { value: 0 } };
+export const FACHADA = { uFachada: { value: null }, uVentana: { value: 0 }, uCieloA: { value: new THREE.Color('#7fb4dc') }, uCieloH: { value: new THREE.Color('#dfe9ee') } };
+const GLSL_FACHADA = `varying vec2 vLiso; varying float vTapa; varying vec2 vUvF; uniform float uNoche; uniform float uVentana; uniform vec3 uCieloA; uniform vec3 uCieloH; uniform sampler2DArray uFachada;
+float hF(vec2 c){ vec3 p = fract(vec3(c.xyx) * 0.1031); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }`;
+const GLSL_FACHADA_COLOR = `#include <color_fragment>
+	float fTex = step(vLiso.x, 0.5), fLej, fH1, fH2, fCort, fEsp; vec4 fA;
+	{ vec2 q = vUvF * 4.0, dq = fwidth(q), c = floor(q);
+	  fA = texture(uFachada, vec3(vUvF, max(0.0, floor(0.5 - vLiso.x)))); fA.a *= fTex;
+	  fLej = smoothstep(0.35, 1.1, max(dq.x, dq.y)); fH1 = hF(c); fH2 = hF(c + 57.0);
+	  fEsp = fA.a * fA.g;   // el vidrio espejo de las oficinas, del color de su fachada y sin cortinas
+	  fCort = mix(step(0.6, fH2) * (0.35 + 0.45 * fH1) * smoothstep(0.0, 0.04, fract(q.y) - 0.75 * fract(fH1 * 7.0)), 0.13, fLej) * (1.0 - 0.9 * fEsp);
+	  vec3 propio = mix(vec3(0.9, 0.885, 0.84), vec3(0.4, 0.22, 0.12), fA.b);
+	  vec3 muro = fA.r * 1.275 * mix(propio, diffuseColor.rgb, fA.g);
+	  vec3 vidrio = mix(mix(vec3(0.05, 0.08, 0.1), diffuseColor.rgb * 0.55, fEsp), vec3(0.6, 0.56, 0.48), fCort) * fA.r * 2.0;
+	  diffuseColor.rgb = mix(diffuseColor.rgb, mix(muro, vidrio, fA.a), fTex); }`;
+const GLSL_FACHADA_LUZ = `	totalEmissiveRadiance += vLiso.y * uNoche * vec3( 0.86, 0.6, 0.34 );
+	if (fA.a > 0.01) {
+	  vec3 fV = normalize(vViewPosition), fR = reflect(-fV, normal); float fY = inverseTransformDirection(fR, viewMatrix).y + (fH1 - 0.5) * 0.08 * (1.0 - fLej);
+	  vec3 cielo = mix(uCieloH, uCieloA, smoothstep(0.0, 0.6, fY)); cielo *= mix(vec3(0.42, 0.46, 0.46), vec3(1.0), smoothstep(-0.14, 0.1, fY));
+	  float fFr = 0.2 + 0.22 * fEsp + 0.6 * pow(1.0 - max(dot(normal, fV), 0.0), 3.0);
+	  vec3 luz = cielo * fFr * (1.0 - 0.5 * fCort) * min(1.0, fA.r * 2.0);
+#if NUM_DIR_LIGHTS > 0
+	  luz += directionalLights[0].color * 0.22 * pow(max(dot(fR, directionalLights[0].direction), 0.0), 90.0);
+#endif
+	  luz += mix(step(mix(0.44, 0.58, fEsp), fH1), mix(0.56, 0.42, fEsp), fLej) * uVentana * mix(0.75 + 0.55 * fract(fH2 * 9.0), 0.4 + 0.8 * fract(fH2 * 9.0), fEsp) * (0.4 + fA.r) * mix(vec3(1.0, 0.72, 0.38), vec3(0.78, 0.88, 1.0), step(0.86, fH2) * (1.0 - fLej));
+	  totalEmissiveRadiance += luz * fA.a;
+	}`;
 export const AGUA = { uTiempo: { value: 0 } };
 function materialAgua(opciones) {
 const m = new THREE.MeshPhongMaterial({ shininess: 80, specular: new THREE.Color('#bfe3ff'), ...opciones });
@@ -79,10 +105,9 @@ mat.onBeforeCompile = (sh, rr) => {
 previo.call(mat, sh, rr);
 Object.assign(sh.uniforms, CORTE, NOCHE);
 if (liso) {
-sh.vertexShader = 'attribute vec2 aLiso;\nattribute float aTapa;\nvarying vec2 vLiso;\nvarying float vTapa;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n\tvLiso = aLiso; vTapa = aTapa;');
-sh.fragmentShader = 'varying vec2 vLiso;\nvarying float vTapa;\nuniform float uNoche;\n' + sh.fragmentShader
-.replace('#include <map_fragment>', '#ifdef USE_MAP\n\tvec4 sampledDiffuseColor = texture2D( map, vMapUv );\n\tdiffuseColor *= mix( sampledDiffuseColor, vec4( 1.0 ), vLiso.x );\n#endif')
-.replace('#include <emissivemap_fragment>', '#ifdef USE_EMISSIVEMAP\n\tvec4 emissiveColor = texture2D( emissiveMap, vEmissiveMapUv );\n\ttotalEmissiveRadiance *= emissiveColor.rgb * ( 1.0 - vLiso.x );\n#endif\n\ttotalEmissiveRadiance += vLiso.y * uNoche * vec3( 0.86, 0.6, 0.34 );');
+Object.assign(sh.uniforms, FACHADA);
+sh.vertexShader = 'attribute vec2 aLiso;\nattribute float aTapa;\nvarying vec2 vLiso;\nvarying float vTapa;\nvarying vec2 vUvF;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n\tvLiso = aLiso; vTapa = aTapa; vUvF = uv;');
+sh.fragmentShader = GLSL_FACHADA + '\n' + sh.fragmentShader.replace('#include <color_fragment>', GLSL_FACHADA_COLOR).replace('#include <emissivemap_fragment>', GLSL_FACHADA_LUZ);
 }
 sh.vertexShader = 'varying vec3 vMundo;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n#ifdef USE_INSTANCING\n\tvMundo = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;\n#else\n\tvMundo = (modelMatrix * vec4(transformed, 1.0)).xyz;\n#endif');
 if (!sh.vertexShader.includes('vMundo = (')) sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n#ifdef USE_INSTANCING\n\tvMundo = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;\n#else\n\tvMundo = (modelMatrix * vec4(transformed, 1.0)).xyz;\n#endif');
@@ -90,7 +115,7 @@ const oculto = liso ? '(vTapa > 0.75 || (vTapa < 0.25 && corte() > 0.5))' : '(co
 if (fantasma || descarte) sh.fragmentShader = GLSL_CORTE + '\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n\tif (' + (fantasma ? '!' : '') + oculto + ') discard;');
 if (fantasma) sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\n\tgl_FragColor.a = ' + (liso ? 'vTapa > 0.75 ? uFantasma * smoothstep(2.5, 9.0, distance(vMundo, uCam)) : 0.28' : '0.28') + ';');
 };
-mat.customProgramCacheKey = () => clavePrevia + (fantasma ? 'corte-fantasma' : descarte ? 'corte' : 'lejos') + (mat.map ? '-mapa' : '') + (liso ? '-liso-tapa' : '');
+mat.customProgramCacheKey = () => clavePrevia + (fantasma ? 'corte-fantasma' : descarte ? 'corte' : 'lejos') + (liso ? '-fachadas' : '');
 return mat;
 }
 function materialVia(tex, fija = 0) {
@@ -410,7 +435,7 @@ geo.setAttribute('aTapa', new THREE.BufferAttribute(t, 1, true)); geo.userData.d
 geo.computeBoundingSphere(); return geo;
 }
 export class MundoOrbe {
-constructor({ escena, zonas, base = '../mundo/orbe/ciudad/', radio = 820, piezas = null, arteBarrios = null, tipologias = null, semaforos = null } = {}) {
+constructor({ escena, zonas, base = '../mundo/orbe/ciudad/', radio = 820, piezas = null, arteBarrios = null, tipologias = null, semaforos = null, ladoFachada = 512 } = {}) {
 Object.assign(this, { escena, zonas, base, radio });
 this.urlSemaforos = semaforos; this.semaforosExtra = null;
 this.arteBarrios = arteBarrios; this.tipologias = tipologias;
@@ -422,8 +447,8 @@ this.porNodo = new Map(); this._revNodos = 0;
 this.nodos = new Map(); this.registro = new RegistroSectorial(); this.revisionObs = 0; this.nObs = 0; this._sectorConstruyendo = null; this._reintentos = new Map(); this._purga = 0;
 this.revisionDatos = 0;
 this._protegidos = new Map();
-const fach = texturaFachada();
-const fachadaCon = (side, descarte) => conCorte(new THREE.MeshLambertMaterial({ vertexColors: true, side, ...(side === THREE.FrontSide ? { shadowSide: THREE.DoubleSide } : {}), map: fach.mapa, emissiveMap: fach.luz, emissive: new THREE.Color('#ffffff'), emissiveIntensity: 0.0 }), false, true, descarte);
+FACHADA.uFachada.value = texturaFachadas(ladoFachada);
+const fachadaCon = (side, descarte) => conCorte(new THREE.MeshLambertMaterial({ vertexColors: true, side, ...(side === THREE.FrontSide ? { shadowSide: THREE.DoubleSide } : {}) }), false, true, descarte);
 this.mat = {
 terreno: materialSuelo(texturaSuelo()),
 via: materialVia(texturaSuelo()),
@@ -431,7 +456,7 @@ losa: materialVia(texturaSuelo(), 2),
 agua: materialAgua({ vertexColors: true, transparent: true, opacity: 0.88, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
 edificio: fachadaCon(THREE.DoubleSide, true),
 volumen: fachadaCon(THREE.FrontSide, true),
-fantasma: conCorte(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, map: fach.mapa, transparent: true, depthWrite: false, forceSinglePass: true }), true, true),
+fantasma: conCorte(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, depthWrite: false, forceSinglePass: true }), true, true),
 plano: conCorte(materialPlano({ emision: 0.3 }), false),
 planoFantasma: conCorte(Object.assign(materialPlano({ emision: 0.3 }), { transparent: true, depthWrite: false, forceSinglePass: true }), true),
 edificioLejos: fachadaCon(THREE.DoubleSide, false),
@@ -442,7 +467,6 @@ this.mat.planoLejos.userData.uEmision = this.mat.plano.userData.uEmision;
 this.mat.planoFantasma.userData.uEmision = this.mat.plano.userData.uEmision;
 this._lejosDe = new Map([[this.mat.edificio, this.mat.edificioLejos], [this.mat.volumen, this.mat.volumenLejos], [this.mat.plano, this.mat.planoLejos]]);
 this._cercaDe = new Map([...this._lejosDe].map(([c, l]) => [l, c]));
-this.mapaLuz = fach.luz;
 const mar = new THREE.Mesh(new THREE.PlaneGeometry(12000, 10000), materialAgua({ color: '#2b8fc6' }));
 mar.rotation.x = -Math.PI / 2; mar.position.set(1500, -0.05, -1000); mar.name = 'mar'; this.raiz.add(mar); this.mar = mar;
 this.rejObs = new Map(); this.rejCiclo = new Map(); this.rejPuente = new Map(); this.semaforos = []; this.aspas = [];
@@ -2528,13 +2552,9 @@ g.userData.cerca = cerca; g.userData.nHijos = g.children.length;
 luzBarrio(zona, noche = 0, suave = 1) {
 const k = Math.max(0, Math.min(1, noche)), barrioNoche = zona.cielo.estrellas >= 0.9 ? 1 : 0, L = this._luz || (this._luz = {});
 const ir = (clave, meta) => (L[clave] = L[clave] === undefined || suave >= 1 ? meta : L[clave] + (meta - L[clave]) * suave);
-const emisivo = ir('emisivo', Math.max(0, (zona.luz.emisivo - 0.2) * 0.9, k * 0.85)), conLuz = emisivo > 0.002;
-for (const m of [this.mat.edificio, this.mat.volumen, this.mat.edificioLejos, this.mat.volumenLejos]) {
-if (!m) continue;
-m.emissiveIntensity = emisivo;
-if (this.mapaLuz && (m.emissiveMap === this.mapaLuz) !== conLuz) { m.emissiveMap = conLuz ? this.mapaLuz : null; m.needsUpdate = true; }
-}
+FACHADA.uVentana.value = ir('emisivo', Math.max(0, (zona.luz.emisivo - 0.2) * 0.9, k * 0.85));
 this.mat.plano.userData.uEmision.value = ir('plano', Math.max(zona.luz.emisivo * 0.6, k * 0.95));
 NOCHE.uNoche.value = ir('noche', Math.max(k, barrioNoche));
 }
+cieloVidrios(arriba, horizonte) { FACHADA.uCieloA.value.copy(arriba); FACHADA.uCieloH.value.copy(horizonte); }
 }

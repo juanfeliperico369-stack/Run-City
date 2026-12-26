@@ -336,10 +336,10 @@ const html = cronica?.prioridad === 'guatape' ? bloqueGuatape + bloqueValle + bl
 : bloqueOrbe + bloqueAgenda + bloqueLogros + bloqueValle + bloqueGuatape;
 const c = this.abrirPanel('Historia', html);
 c.querySelectorAll('button[data-leer]').forEach(b => b.addEventListener('click', () => {
-const pg = paginas.paginas[+b.dataset.leer - 1]; if (pg) leerEnVoz(`Página ${b.dataset.leer}. ${pg.titulo}. ${pg.texto}`, { siempre: true });
+const pg = paginas.paginas[+b.dataset.leer - 1]; if (pg) leerEnVoz(`${tr('Página ' + b.dataset.leer)}. ${tr(pg.titulo)}. ${tr(pg.texto)}`, { siempre: true });
 }));
 c.querySelectorAll('button[data-leer-postal]').forEach(b => b.addEventListener('click', () => {
-const p = cronica?.postalesGuatape?.[+b.dataset.leerPostal]; if (p) leerEnVoz(`${p.nombre}. ${p.texto}`, { siempre: true });
+const p = cronica?.postalesGuatape?.[+b.dataset.leerPostal]; if (p) leerEnVoz(`${tr(p.nombre)}. ${tr(p.texto)}`, { siempre: true });
 }));
 if (cronica?.alGuiarMentor) {
 c.querySelectorAll('button[data-mentor-guia]').forEach(b => b.addEventListener('click', () => {
@@ -351,8 +351,8 @@ cronica.alGuiarMentor(b.dataset.mentorGuia);
 pagina(pg) {
 const btn = vozDisponible() ? `<p><button class="b48 leer" data-leer-pag="1" aria-label="Leer en voz alta la página ${pg.n}">🔊 Leer</button></p>` : '';
 const c = this.abrirPanel('Página perdida ' + pg.n + ' · ' + pg.seccion, `<h3>${esc(pg.titulo)}</h3><div class="pagina-texto">${esc(pg.texto)}</div>${btn}`);
-c.querySelector('button[data-leer-pag]')?.addEventListener('click', () => leerEnVoz(`Página ${pg.n}. ${pg.titulo}. ${pg.texto}`, { siempre: true }));
-leerEnVoz(pg.titulo + '. ' + pg.texto);
+c.querySelector('button[data-leer-pag]')?.addEventListener('click', () => leerEnVoz(`${tr('Página ' + pg.n)}. ${tr(pg.titulo)}. ${tr(pg.texto)}`, { siempre: true }));
+leerEnVoz(tr(pg.titulo) + '. ' + tr(pg.texto));
 }
 ajustes(a, alCambiar, alCerrar = null) {
 const fila = (id, etiqueta, control) => `<label class="ajuste" for="a-${id}"><span>${etiqueta}</span>${control}</label>`;

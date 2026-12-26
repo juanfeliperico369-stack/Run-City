@@ -41,7 +41,7 @@
  },
  "resuelto": "Lo que estaba pendiente (los cosméticos de estrellas de Run Scooter) lo decidió el autor el 28-nov-2026: se pagan con las estrellas de Orbe.",
  "fuente": {
-  "origen": "Run Scooter 2.8.0 (RunRunZero a4dcedc)",
+  "origen": "Run Scooter 3.1.0 (RunRunZero c08c243)",
   "archivos": [
    "RunRunZero/src/data.js:2",
    "RunRunZero/src/ui.js:6"

@@ -97,7 +97,7 @@ body.zurdo #botones { right: auto; left: 12px; }
 #zona-palanca { width: 34vw; height: 60vh; }
 #b-accion { bottom: calc(var(--seguro-abajo) + 96px); }
 #dialogo { bottom: calc(var(--seguro-abajo) + 6px); top: auto; width: min(400px, calc((100vw - 360px) / var(--escala-ui, 1))); }
-#mision { top: calc(var(--seguro-arriba) + 50px); max-width: calc(26vw / var(--escala-ui, 1)); }
+#mision { top: calc(var(--seguro-arriba) + 76px); max-width: calc(26vw / var(--escala-ui, 1)); }
 #lugar { top: var(--seguro-arriba); }
 #aviso { top: calc(var(--seguro-arriba) + 36px); }
 }
@@ -485,3 +485,4 @@ background: rgba(17, 17, 17, .74); border-radius: 10px; pointer-events: none; }
 @media (orientation: portrait), (min-height: 501px) { body.en-circuito #hud #aviso { top: max(calc(var(--seguro-arriba) + 200px), var(--aviso-arriba, 0px)); } }
 @media (orientation: landscape) and (max-height: 500px) { body.en-circuito #hud #aviso { top: calc(var(--seguro-arriba) + 64px); max-width: calc(44vw / var(--escala-ui, 1)); } }
 @media (prefers-reduced-motion: reduce) { .cr-medidor b { transition: none; } }
+@media (orientation: portrait) and (max-width: 480px) { #lugar { left: calc(62px / var(--escala-ui, 1)); transform: none; max-width: calc((100vw - 72px) / var(--escala-ui, 1)); } }

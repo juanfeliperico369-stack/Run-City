@@ -1,7 +1,7 @@
 import { THREE, planoEn } from '../motor.js';
 import { leer as leerEnVoz, vozDisponible, callar } from '../voz.js';
 const BERRIO = [14627.8, 26012];
-const LUCES = [['🌅 Atardecer', 17.7], ['🌃 Noche', 20.6], ['🌄 Mañana', 7.2], ['☀️ Mediodía', 12]];
+const LUCES = [['🌅 Atardecer', 17.7], ['🌃 Noche', 20.6], ['🌄 Mañana', 7.2], ['☀ Mediodía', 12]];
 const r = g => g * Math.PI / 180;
 export const VISTAS = Object.freeze([
 { id: 'valle', tipo: 'valle', nombre: 'Todo el Valle de Aburrá', desde: [9800, 6500], hasta: [12600, 14000], alto: 2300, mira: [24000, 38000], adelante: 6500,

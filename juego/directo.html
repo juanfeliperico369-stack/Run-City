@@ -8,11 +8,14 @@
 <meta name="theme-color" content="#17382F">
 <meta name="description" content="Run City: el nuevo Run Scooter en un mundo abierto 3D. Empieza en Orbe, la isla de EMSAY.">
 <title>Run City Directo</title>
+<link rel="preload" href="./tipos/londrina-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./tipos/chivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./estilos.css">
 <link rel="stylesheet" href="./comic.css">
+<link rel="stylesheet" href="./taller.css">
 <meta name="run-city-mundo" content="orbe-ii">
-<meta name="run-city-build" content="e66bfec">
-<meta name="run-city-version" content="0.66.0">
+<meta name="run-city-build" content="0ca25c6">
+<meta name="run-city-version" content="0.69.0">
 <meta name="run-city-negocio" content="web">
 <meta name="run-city-variante" content="directo">
 </head>
@@ -29,7 +32,7 @@
   <div id="nivel-hud" title="Tu nivel"><b>1</b></div>
   <div id="lugar" aria-live="polite"><span id="barrio">Orbe</span><span id="rumbo">N</span><span id="vel-hud" hidden></span></div>
   <div id="arriba-der">
-    <button id="b-perspectiva" class="b48 icono" aria-label="Cambiar la perspectiva de la cámara"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="13" height="10" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg></button>
+    <button id="b-perspectiva" class="b48" aria-label="Cambiar la perspectiva de la cámara" data-icono-ini="perspectiva"></button>
     <button id="b-camara" class="b48" aria-label="Centrar la cámara" data-icono-ini="centrar"></button>
     <button id="b-pausa" class="b48" aria-label="Pausa" data-icono-ini="pausa"></button>
   </div>
@@ -74,12 +77,12 @@
     <button id="p-jugar" class="b56 primario">▶ Repartir</button>
     <button id="p-temporadas" class="b48 temporada"><b id="p-temporada-n">Temporada 1</b><span id="p-temporada-t">La rotativa en blanco</span></button>
     <div class="fila">
-      <button id="p-racha" class="b48 rojo"><span class="et-ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>Racha</span><small>Contra el cierre de edición</small></button>
-      <button id="p-carrera" class="b48 verde"><span class="et-ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M5.5 17.5L10 9h4l4.5 8.5M10 9l-2-3m6 3h3"/></svg>Carrera</span><small>Por la ciclovía real</small></button>
-      <button id="p-circuito" class="b48 papel ancho" hidden><span class="et-ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h13l-2.5 4.5L18 13H5"/></svg>Circuito</span><small>Carreras de carros en la isla</small></button>
-      <button id="p-garaje" class="b48 papel"><span class="et-ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-5.3 5.3a1.5 1.5 0 0 0 2.1 2.1l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.2 2.2-2.1-2.1 2.2-2.2z"/></svg>Garaje</span><small>Los 17 vehículos</small></button>
-      <button id="p-historia" class="b48 papel"><span class="et-ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2V5zm13 4h3v8a2 2 0 0 1-2 2h-1M8 9h5M8 13h5M8 16h3"/></svg>Historia</span><small>La ruta y las páginas</small></button>
-      <button id="p-bolsillo" class="b48 papel ancho"><span class="et-ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/></svg>Racha de bolsillo</span><small>La misma racha en 2D y con píxeles</small></button>
+      <button id="p-racha" class="b48 rojo"><span class="et-ico"><i class="talla" aria-hidden="true">⏱</i>Racha</span><small>Contra el cierre de edición</small></button>
+      <button id="p-carrera" class="b48 verde"><span class="et-ico"><i class="talla" aria-hidden="true">🚴</i>Carrera</span><small>Por la ciclovía real</small></button>
+      <button id="p-circuito" class="b48 papel ancho" hidden><span class="et-ico"><i class="talla" aria-hidden="true">🏁</i>Circuito</span><small>Carreras de carros en la isla</small></button>
+      <button id="p-garaje" class="b48 papel"><span class="et-ico"><i class="talla" aria-hidden="true">🔧</i>Garaje</span><small>Los 17 vehículos</small></button>
+      <button id="p-historia" class="b48 papel"><span class="et-ico"><i class="talla" aria-hidden="true">📰</i>Historia</span><small>La ruta y las páginas</small></button>
+      <button id="p-bolsillo" class="b48 papel ancho"><span class="et-ico"><i class="talla" aria-hidden="true">🌃</i>Racha de bolsillo</span><small>La misma racha en 2D y con píxeles</small></button>
     </div>
     <button id="p-ajustes" class="b48 esquina" aria-label="Ajustes">⚙</button>
     <div class="pie-portada">

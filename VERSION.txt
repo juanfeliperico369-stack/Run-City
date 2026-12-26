@@ -1,4 +1,4 @@
-Run City 0.66.0 (La primera edición)
-Run-City=e66bfec
+Run City 0.69.0 (Hecho a mano)
+Run-City=0ca25c6
 motorcity=81c0241
-armado=be4d73905dc839835625
+armado=c03d4a6490acd4efd2ea

@@ -108,6 +108,7 @@ u.uCom.value.set(e.trama || 0, e.raya || 0, (e.talla || 4) * this.r.getPixelRati
 tam() { }
 dibujar(escena, camara, tinta = this.tinta) {
 const r = this.r;
+if (this._pre && this._avanzar(this._pre, escena, camara, this.activo && this.rt ? this.rt : null)) this._pre = null;
 if (!this.activo || !(camara.isPerspectiveCamera || camara.isOrthographicCamera)) { r.render(escena, camara); return; }
 const W = r.domElement.width, H = r.domElement.height;
 if (this.rt.width !== W || this.rt.height !== H) { this.rt.setSize(W, H); this.mat.uniforms.uTexel.value.set(1 / W, 1 / H); }
@@ -121,29 +122,41 @@ try { r.render(this.escena, this.cam); } finally { info.autoReset = auto; }
 this._medir();
 if (this._aDirecto) this._prepararDirecto(escena, camara);
 }
-precalentar(escena, camara) {
-const r = this.r, ocultos = [];
-escena.traverse(o => { if (!o.visible) { ocultos.push(o); o.visible = true; } });
-const prev = r.getRenderTarget(); let n = 0;
+precalentar(escena) { this._pre = { cola: this._cola(escena), va: null }; return this._pre.cola.length; }
+_cola(escena) {
+const vistos = new Set(), cola = [];
+escena.traverse(o => {
+if (!(o.isMesh || o.isPoints || o.isLine || o.isSprite) || !o.material) return;
+const k = [].concat(o.material).map(m => m.uuid).join() + (o.isInstancedMesh ? 'i' : '') + (o.instanceColor ? 'c' : '') + (o.receiveShadow ? 's' : '');
+if (!vistos.has(k)) { vistos.add(k); cola.push(o); }
+});
+return cola;
+}
+_avanzar(p, escena, camara, destino) {
+const r = this.r, t = performance.now();
+if (p.va) {
+if (r.extensions.has('KHR_parallel_shader_compile')) { if (!p.va.isReady() && t - p.t < 5000) return false; }
+else p.va.getUniforms();
+p.va = null;
+}
+const prev = r.getRenderTarget(), n = r.info.programs.length;
+r.setRenderTarget(destino);
 try {
-r.setRenderTarget(this.activo && this.rt ? this.rt : null);
-n = r.compile(escena, camara)?.size ?? 0;
-} catch { n = 0; }
-finally { r.setRenderTarget(prev); for (const o of ocultos) o.visible = false; }
-return n;
+while (p.cola.length && performance.now() - t < 6) {
+const o = p.cola.shift(); r.compile(o, camara, escena);
+if (r.info.programs.length > n) { p.va = r.info.programs[r.info.programs.length - 1]; p.t = t; break; }
+}
+} catch { p.cola.length = 0; p.va = null; }
+finally { r.setRenderTarget(prev); }
+return !p.cola.length && !p.va;
 }
 _prepararDirecto(escena, camara) {
-const r = this.r, t = performance.now();
-if (!this._listos) {
-const prev = r.getRenderTarget(); r.setRenderTarget(null);
-try { this._listos = [...r.compile(escena, camara)].map(m => r.properties.get(m).currentProgram).filter(p => p?.isReady); }
-catch { this._listos = []; } finally { r.setRenderTarget(prev); }
-this._tListos = t; return;
+this._pre = null;
+this._dir ||= { cola: this._cola(escena), va: null };
+if (!this._avanzar(this._dir, escena, camara, null)) return;
+this.activo = false; this.rt.dispose(); this.paso = 'directo'; this._aDirecto = false; this._dir = null;
 }
-const espera = t - this._tListos;
-if (r.extensions.has('KHR_parallel_shader_compile') ? espera < 3000 && !this._listos.every(p => p.isReady()) : espera < 1000) return;
-this.activo = false; this.rt.dispose(); this.paso = 'directo'; this._aDirecto = false; this._listos = null;
-}
+saltado() { if (this._t0 !== undefined) this._t = performance.now(); }
 _medir() {
 const t = performance.now();
 if (this._t0 === undefined) { this._t0 = this._t = t; this._v = []; this.paso = 'completo'; return; }
@@ -155,5 +168,13 @@ v.sort((x, y) => x - y); const mediana = v[v.length >> 1]; v.length = 0;
 if (mediana <= 45) return;
 if (this.rt.samples > 0) { this.rt.samples = 0; this.rt.dispose(); this.paso = 'sin antialias'; }
 else this._aDirecto = true;
+}
+}
+export class FondoQuieto {
+constructor() { this.t = -Infinity; this.costo = 0; this.dibujado = false; this.talla = ''; }
+dibuja(ahora, quieto, talla = '') {
+if (this.dibujado) { this.costo = ahora - this.t; this.dibujado = false; }
+if (quieto && talla === this.talla && ahora - this.t < Math.min(2000, Math.max(200, this.costo * 5))) return false;
+this.t = ahora; this.dibujado = true; this.talla = talla; return true;
 }
 }

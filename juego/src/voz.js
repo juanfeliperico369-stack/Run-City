@@ -1,11 +1,12 @@
-const PREFERIDAS = ['es-co', 'es-419', 'es-mx', 'es-us', 'es-es'];
+const PREFERIDAS = { es: ['es-co', 'es-419', 'es-mx', 'es-us', 'es-es'], en: ['en-us', 'en-gb'] };
+const lengua = () => /^es/i.test(globalThis.document?.documentElement?.lang || 'es') ? 'es' : 'en';
 const sintesis = () => { try { return globalThis.speechSynthesis || null; } catch { return null; } };
 let activa = false, voz = null, iniciada = false;
 const oyentes = new Set();
 function elegirVoz(voces) {
-const es = voces.filter(v => /^es([-_]|$)/i.test(v.lang || ''));
+const l = lengua(), es = voces.filter(v => new RegExp('^' + l + '([-_]|$)', 'i').test(v.lang || ''));
 const norma = v => (v.lang || '').replace('_', '-').toLowerCase();
-for (const p of PREFERIDAS) { const v = es.find(x => norma(x) === p); if (v) return v; }
+for (const p of PREFERIDAS[l]) { const v = es.find(x => norma(x) === p); if (v) return v; }
 return es[0] || null;
 }
 function cargar() {

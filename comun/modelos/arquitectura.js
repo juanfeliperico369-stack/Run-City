@@ -1,3 +1,4 @@
+import { CAPA, capaDe, ANCHO_M, ALTO_M, COL_M } from './fachadas.js';
 const mezclar = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
 const hex = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
 const TOLDOS = ['#c0392b', '#1f7a5a', '#2d5fa8', '#e0a526', '#7b3f8c', '#d35d2c'].map(hex);
@@ -8,6 +9,7 @@ const REJA = { casa_de_colores: 0.8, casa_con_tienda: 0.7, casa_ladrillo_ladera:
 const ACENTO = { colegio: hex('#2f8f5b'), universidad: hex('#a33b3b'), salud: hex('#2a9d8f'), deporte: hex('#d35d2c'), cultura: hex('#7b3f8c'), comunitario: hex('#e0a526'), institucional: hex('#4f6d7a'), centro_comercial: hex('#c94f3d'), uva: hex('#e0712c'), parqueadero: hex('#d9a521') };
 const ESTILO = { oficina: 'cortina', centro_comercial: 'paneles', colegio: 'franjas', parqueadero: 'abierto', uva: 'celosia', tanque: 'ciego' };
 const TIENDAS = ['#f2c12e', '#d64535', '#2f7fc1', '#2e9e5b', '#ef8a2b', '#8e4fa8', '#e86a92'].map(hex);
+const TANQUES = ['#24282c', '#2b2f33', '#2f6796', '#a7a9a4'].map(hex);
 const PLASTICO = ['#f2f1ec', '#f2f1ec', '#c63b2f', '#2c6fb0', '#f0c330'].map(hex);
 const CANASTAS = ['#b8322a', '#d5a419', '#1f7a45', '#2c3e50'].map(hex);
 const CELOSIA = ['#e2553b', '#f0a030', '#3fa34d', '#2f86c6', '#9a55b4', '#e3c33a'].map(hex);
@@ -91,16 +93,18 @@ T.liso.push(l[0], l[1], l[0], l[1], l[0], l[1]);
 };
 const quad = (p0, p1, p2, p3, nn, col, l = LISO, uvs = null) => { tri(p0, p1, p2, nn, col, l, uvs && [uvs[0], uvs[1], uvs[2]]); tri(p0, p2, p3, nn, col, l, uvs && [uvs[0], uvs[2], uvs[3]]); };
 const normalDe = (p, q, r) => { const ux = q[0] - p[0], uy = q[1] - p[1], uz = q[2] - p[2], vx = r[0] - p[0], vy = r[1] - p[1], vz = r[2] - p[2]; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const L = Math.hypot(nx, ny, nz) || 1; if (ny < 0) { nx = -nx; ny = -ny; nz = -nz; } return [nx / L, ny / L, nz / L]; };
-const tapa = (pts, y, col) => {
-const P = pts.map(p => [p[0], y, Zs(p[1])]);
-if (P.length === 4) quad(P[0], P[1], P[2], P[3], [0, 1, 0], col);
-else for (const [i, j, k] of orejas(pts)) tri(P[i], P[j], P[k], [0, 1, 0], col);
+const tapa = (pts, y, col, capa = 0, eje = [1, 0]) => {
+const P = pts.map(p => [p[0], y, Zs(p[1])]), l = capa ? [-capa, 0] : LISO, U = capa ? pts.map(p => { const x = p[0] - cx, z = p[1] - cz; return [(x * eje[0] + z * eje[1]) / ANCHO_M, (z * eje[0] - x * eje[1]) / ALTO_M]; }) : null;
+if (P.length === 4) quad(P[0], P[1], P[2], P[3], [0, 1, 0], col, l, U);
+else for (const [i, j, k] of orejas(pts)) tri(P[i], P[j], P[k], [0, 1, 0], col, l, U && [U[i], U[j], U[k]]);
 };
 const tapaAbajo = (pts, y, col) => { const P = pts.map(p => [p[0], y, Zs(p[1])]); for (const [i, j, k] of orejas(pts)) tri(P[i], P[j], P[k], [0, -1, 0], col); };
 if (o.destino === 'cubierta') { cubierta(); return; }
 if (o.destino === 'tanque' && redondez(hp) >= 0.72) { tanque(); return; }
 if (o.destino === 'invernadero') { invernadero(); return; }
-let per = 0, puertaPuesta = false;
+const hh = Math.floor(Math.abs(cx * 13.37 + cz * 7.77)) % 997, capa = estilo === 'cortina' ? CAPA.vidrio : capaDe(o, casa, hh), lF = [capa ? -capa : 0, 0];
+const hBase = estilo === 'cortina' ? 3.6 : 3.1, y0P = yP + (estilo === 'cortina' ? 0 : 0.32), hP = Math.max(2.2, yT - y0P) / Math.max(1, Math.round((yT - y0P) / hBase));
+let cu = hh % 64, puertaPuesta = false;
 const lados = [];
 for (let i = 0; i < n; i++) {
 const a = hp[i], c2 = hp[(i + 1) % n], l = Math.hypot(c2[0] - a[0], c2[1] - a[1]); if (l < 0.5) continue;
@@ -121,21 +125,21 @@ const { a, l, tx, tz, nx, nz, ciega } = s, N = [nx, 0, -nz];
 const P = (u, y, d = 0) => [a[0] + tx * u + nx * d, y, Zs(a[1] + tz * u + nz * d)];
 const muro = (u0, u1, ya, yb, d, col, l2 = LISO) => quad(P(u0, ya, d), P(u1, ya, d), P(u1, yb, d), P(u0, yb, d), N, col, l2);
 const banda = (ya, yb, col) => { if (yb > ciega + 0.01) muro(0, l, Math.max(ya, ciega), yb, 0, col); };
-const v = y => (y - (yP + 0.32)) / 12.4, u = x => (per + x) / 12.8;
+const entero = l >= 2, nc = entero ? Math.max(1, Math.round(l / COL_M)) : l / COL_M, wC = l / nc; if (entero) cu = Math.ceil(cu - 1e-6);
+const c0 = cu, v = y => (y - y0P) / hP / 4, u = x => (c0 + x / wC) / 4; cu += nc;
 const pisos = (ya, yb) => {
 ya = Math.max(ya, ciega); if (yb - ya < 0.05) return;
 if (bodega || estilo === 'ciego' || estilo === 'paneles') muro(0, l, ya, yb, 0, pared);
 else if (estilo === 'celosia') muro(0, l, ya, yb, 0, mezclar(pared, [0.92, 0.91, 0.88], 0.5));
-else if (estilo === 'cortina' || estilo === 'abierto') {
-const h = estilo === 'cortina' ? 3.6 : 3.0, hA = estilo === 'cortina' ? 0.9 : 1.1, luz = estilo === 'cortina' ? [1, 0.35] : LISO;
-const opaco = estilo === 'cortina' ? mezclar(tinte, [0.82, 0.84, 0.85], 0.6) : pared, hueco = estilo === 'cortina' ? tinte : mezclar(C.marco, pared, 0.18);
+else if (estilo === 'abierto') {
+const h = 3.0, hA = 1.1, opaco = pared, hueco = mezclar(C.marco, pared, 0.18);
 for (let k = Math.floor((ya - yP) / h); yP + k * h < yb; k++) {
 const y0 = yP + k * h, yA = y0 + hA, y2 = y0 + h;
 if (Math.min(yA, yb) > Math.max(y0, ya)) muro(0, l, Math.max(y0, ya), Math.min(yA, yb), 0, opaco);
-if (Math.min(y2, yb) > Math.max(yA, ya)) muro(0, l, Math.max(yA, ya), Math.min(y2, yb), 0, hueco, luz);
+if (Math.min(y2, yb) > Math.max(yA, ya)) muro(0, l, Math.max(yA, ya), Math.min(y2, yb), 0, hueco);
 }
 }
-else quad(P(0, ya), P(l, ya), P(l, yb), P(0, yb), N, pared, [0, 0], [[u(0), v(ya)], [u(l), v(ya)], [u(l), v(yb)], [u(0), v(yb)]]);
+else quad(P(0, ya), P(l, ya), P(l, yb), P(0, yb), N, pared, lF, [[u(0), v(ya)], [u(l), v(ya)], [u(l), v(yb)], [u(0), v(yb)]]);
 };
 let piso = b; for (const k of [0.1, 0.5, 0.9]) piso = Math.max(piso, suelo(a[0] + tx * l * k + nx * 0.6, a[1] + tz * l * k + nz * 0.6));
 const yZ = Math.min(piso + 0.55, yP - 0.3);
@@ -167,9 +171,7 @@ T = B;
 const pilar = (uu, dd, ya, yb, t, col) => { muro(uu - t / 2, uu + t / 2, ya, yb, dd + t / 2, col); for (const sg of [-1, 1]) quad(P(uu + sg * t / 2, ya, dd - t / 2), P(uu + sg * t / 2, ya, dd + t / 2), P(uu + sg * t / 2, yb, dd + t / 2), P(uu + sg * t / 2, yb, dd - t / 2), [sg * tx, 0, -sg * tz], col); };
 if (estilo && !soloLocales && !lejano && !boceto && ciega < yP - 0.3 && l >= 3) {
 T = D;
-if (estilo === 'cortina' && yT - yP > 2) {
-const nm = Math.min(80, Math.floor(l / 1.5)); for (let k = 1; k < nm; k++) { const uu = l * k / nm; muro(uu - 0.04, uu + 0.04, yP, yT, 0.06, C.marco); }
-} else if (estilo === 'paneles' && yT - yP > 2) {
+if (estilo === 'paneles' && yT - yP > 2) {
 const junta = mezclar(pared, [0, 0, 0], 0.2), nm = Math.max(1, Math.round(l / 4.5));
 for (let k = 1; k < nm; k++) { const uu = l * k / nm; muro(uu - 0.05, uu + 0.05, yP + 0.2, yT, 0.02, junta); }
 for (let y = yP + 4.5; y < yT - 0.5; y += 4.5) muro(0, l, y - 0.04, y + 0.04, 0.02, junta);
@@ -191,18 +193,17 @@ T = B;
 }
 if ((conBalcon || conReja) && s === mayor && l >= 4 && ciega < yP - 0.3 && yT - yP > 2.8) {
 T = D;
-const off = (((1.6 - per) % 3.2) + 3.2) % 3.2;
-for (let uc = off, k = 0; uc <= l - 1.35; uc += 3.2, k++) {
-if (uc < 1.35 || k % cada) continue;
+for (let k = 0; k < nc; k++) {
+const uc = (k + 0.5) * wC; if (uc < 1.35 || uc > l - 1.35 || k % cada) continue;
 for (let j = 0; ; j++) {
-const y = yP + 0.32 + 3.1 * j; if (y + 2.7 > yT) break;
+const y = y0P + hP * j; if (y + 2.2 > yT) break;
 if (conBalcon) { if (nBal >= 8) break; balcon(uc, y); nBal++; } else { if (j > 1 || nRej >= 4) break; rejaVentana(uc, y); nRej++; }
 }
 }
 T = B;
 }
 function balcon(uc, y) {
-const w = 2.4, d = 0.9, u0 = uc - w / 2, u1 = uc + w / 2, ya = y + 0.1, al = y + 1.05, L0 = [-tx, 0, tz], L1 = [tx, 0, -tz];
+const w = Math.min(2.4, wC - 0.3), d = 0.9, u0 = uc - w / 2, u1 = uc + w / 2, ya = y + 0.1, al = y + 1.05, L0 = [-tx, 0, tz], L1 = [tx, 0, -tz];
 muro(u0, u1, y - 0.06, ya, d, cornisa);
 quad(P(u0, ya, 0), P(u1, ya, 0), P(u1, ya, d), P(u0, ya, d), [0, 1, 0], cornisa);
 quad(P(u0, y - 0.06, 0), P(u1, y - 0.06, 0), P(u1, y - 0.06, d), P(u0, y - 0.06, d), [0, -1, 0], mezclar(cornisa, [0, 0, 0], 0.3));
@@ -221,7 +222,6 @@ const u0 = uc - 0.95, u1 = uc + 0.95, y0 = y + 0.56, y2 = y + 2.54, d = 0.07;
 muro(u0, u1, y0, y0 + 0.05, d, metal); muro(u0, u1, y2 - 0.05, y2, d, metal); muro(u0, u1, (y0 + y2) / 2 - 0.025, (y0 + y2) / 2 + 0.025, d, metal);
 for (let u = u0 + 0.03; u <= u1; u += 0.38) muro(u - 0.02, u + 0.02, y0, y2, d, metal);
 }
-per += l;
 const alto = yP - piso; if (boceto || alto < 2.6 || l < 2.4 || ciega >= yP - 0.3 || (soloLocales && s !== mayor)) continue;
 const nb = Math.max(1, Math.round(l / (bodega ? 7 : 5.2))), w = l / nb;
 T = D;
@@ -355,11 +355,14 @@ quad(Pm(m0, ym - 0.3, 0), Pm(m1, ym - 0.3, 0), Pm(m1, ym - 0.3, dm), Pm(m0, ym -
 quad(Pm(m0, ym - 0.3, dm), Pm(m1, ym - 0.3, dm), Pm(m1, ym, dm), Pm(m0, ym, dm), N, acento ? mezclar(acento, cornisa, 0.3) : cornisa);
 T = B;
 }
+const ejeT = mayor ? [mayor.tx, mayor.tz] : [1, 0];
 if (plano) {
 const dentro = hp.map(p => { const dx = p[0] - cx, dz = p[1] - cz, L = Math.hypot(dx, dz) || 1, k = Math.max(0, L - 0.2) / L; return [cx + dx * k, cz + dz * k]; });
 const yR = y1 - pretil + 0.1;
 if (estilo) o._techoPisable = yR;
-T = B; tapa(dentro, yR, techo);
+T = B; const zinc = !bodega && areaPlanta < 260 && (capa === CAPA.hueco || capa === CAPA.pintada) && hh % 5 < 2;
+tapa(dentro, yR, zinc ? LAMINA[hh % 3] : techo, zinc ? CAPA.zinc : CAPA.terraza, ejeT);
+if (areaPlanta < 400 && !lejano && !bodega && !estilo && hh % 9 < 4) tanqueTecho(yR);
 T = D;
 if (!bodega && !soloLocales && azar() < 0.7) caja(cx + (azar() - 0.5) * 3, cz + (azar() - 0.5) * 3, 1.7, 1.7, yR, 1.4, C.tanque);
 if (!bodega && !soloLocales && H >= 15) caja(cx - 2, cz + 1.5, 3, 2.6, yR, 2.6, mezclar(pared, [0, 0, 0], 0.12));
@@ -367,7 +370,7 @@ if (conDetalle && azar2() < 0.22) antena(cx + (azar2() - 0.5) * 4, cz + (azar2()
 T = B;
 if (estilo === 'paneles' && areaPlanta >= 1500) claraboyas(yR);
 } else if (lamina) { T = B; techoBodega(); }
-else if (varillas) { T = B; tapa(hp, y1, mezclar(C.piedra, [0.6, 0.6, 0.58], 0.5)); }
+else if (varillas) { T = B; tapa(hp, y1, mezclar(C.piedra, [0.6, 0.6, 0.58], 0.5), CAPA.terraza, ejeT); }
 else { T = B; tejado(); if (conDetalle && azar2() < 0.25) { T = D; antena(cx, cz, y1, 4.6); T = B; } }
 if (varillas) {
 T = D; const yV = plano ? y1 - pretil + 0.1 : y1;
@@ -393,6 +396,12 @@ tri(a3, b3, cima, nc, i % 2 ? C.teja : C.tejaSombra);
 const yc = yT + w * 1.25, cruz = hex('#ded8c9');
 caja(m[0], m[1], 0.14, 0.14, yc, 1.7, cruz); caja(m[0], m[1], s.tx ? Math.abs(s.tx) * 0.9 + 0.14 : 0.9, s.tz ? Math.abs(s.tz) * 0.9 + 0.14 : 0.14, yc + 1.05, 0.14, cruz);
 }
+}
+function tanqueTecho(yR) {
+const e = hp[hh % n], x = cx + (e[0] - cx) * 0.45, z = cz + (e[1] - cz) * 0.45, r = areaPlanta < 60 ? 0.45 : 0.62; if (!enHuella(hp, x, z)) return;
+const col = TANQUES[hh % TANQUES.length], y0 = yR + 0.35, y2 = y0 + r * 1.9, pt = (k, rr, y) => [x + rr * Math.cos(k * Math.PI / 4), y, Zs(z + rr * Math.sin(k * Math.PI / 4))];
+caja(x, z, r * 1.7, r * 1.7, yR, 0.35, C.piedra);
+for (let k = 0; k < 8; k++) { const g = (k + 0.5) * Math.PI / 4, a = pt(k, r, y2), b2 = pt(k + 1, r, y2), c2 = [x, y2 + r * 0.35, Zs(z)]; quad(pt(k, r, y0), pt(k + 1, r, y0), b2, a, [Math.cos(g), 0, -Math.sin(g)], col); tri(a, b2, c2, normalDe(a, b2, c2), mezclar(col, [1, 1, 1], 0.12)); }
 }
 function antena(x, z, y0, h) {
 const m = C.metalOscuro, a = 0.035, g = azar2() * Math.PI, ux = Math.cos(g), uz = Math.sin(g);
@@ -442,30 +451,24 @@ if (enHuella(hp, p[0], p[1])) caja(p[0], p[1], 2.6, 1.8, yR, 1.4, maq);
 }
 }
 function techoBodega() {
-const R = rectangulo(hp), { c, u, L, W } = R, v = [-u[1], u[0]], hh = Math.floor(Math.abs(cx * 13.37 + cz * 7.77)) % 997;
-const col = LAMINA[hh % LAMINA.length], colS = mezclar(col, [0, 0, 0], 0.12), abajo = mezclar(col, [0, 0, 0], 0.35), costilla = mezclar(col, [0, 0, 0], 0.22);
+const R = rectangulo(hp), { c, u, L, W } = R, v = [-u[1], u[0]], lZ = [-CAPA.zinc, 0];
+const col = LAMINA[hh % LAMINA.length], colS = mezclar(col, [0, 0, 0], 0.12), abajo = mezclar(col, [0, 0, 0], 0.35);
 const E3 = (aa, ww, y) => [c[0] + u[0] * aa + v[0] * ww, y, Zs(c[1] + u[1] * aa + v[1] * ww)];
 o._techoPisable = y1 + lamina.alto * 0.5;
 if (lamina.tipo === 'aguas') {
 const e = 0.35, A2 = L / 2 + e, W2 = W / 2 + e, yR = y1 + lamina.alto, yE = y1 - e * lamina.alto / (W / 2);
 for (const sg of [-1, 1]) {
 const p0 = E3(-A2, sg * W2, yE), p1 = E3(A2, sg * W2, yE), p2 = E3(A2, 0, yR), p3 = E3(-A2, 0, yR), nn = normalDe(p0, p1, p2);
-quad(p0, p1, p2, p3, nn, sg > 0 ? col : colS); quad(p0, p1, p2, p3, [-nn[0], -nn[1], -nn[2]], abajo);
-T = D;
-const nk = Math.min(70, Math.floor(2 * A2 / 1.1)); for (let k = 0; k < nk; k++) { const aa = -A2 + (k + 0.5) * 2 * A2 / nk; quad(E3(aa - 0.035, sg * W2, yE + 0.04), E3(aa + 0.035, sg * W2, yE + 0.04), E3(aa + 0.035, 0, yR + 0.04), E3(aa - 0.035, 0, yR + 0.04), nn, costilla); }
-T = B;
+quad(p0, p1, p2, p3, nn, sg > 0 ? col : colS, lZ, [[0, 0], [2 * A2 / ANCHO_M, 0], [2 * A2 / ANCHO_M, W2 / ALTO_M], [0, W2 / ALTO_M]]); quad(p0, p1, p2, p3, [-nn[0], -nn[1], -nn[2]], abajo);
 }
 for (const sa of [-1, 1]) tri(E3(sa * L / 2, -W / 2, y1), E3(sa * L / 2, W / 2, y1), E3(sa * L / 2, 0, yR), [sa * u[0], 0, -sa * u[1]], pared);
 } else {
-const nD = Math.max(2, Math.round(L / 8)), paso = L / nD, hT = lamina.alto, vid = mezclar(C.vidrio, [0.72, 0.8, 0.84], 0.45), nk = Math.min(Math.floor(W / 1.1), Math.floor(420 / nD));
+const nD = Math.max(2, Math.round(L / 8)), paso = L / nD, hT = lamina.alto, vid = mezclar(C.vidrio, [0.72, 0.8, 0.84], 0.45), uW = W / ANCHO_M, vP = paso / ALTO_M;
 for (let k = 0; k < nD; k++) {
 const a0 = -L / 2 + k * paso, a1 = a0 + paso, p0 = E3(a0, -W / 2, y1), p1 = E3(a0, W / 2, y1), p2 = E3(a1, W / 2, y1 + hT), p3 = E3(a1, -W / 2, y1 + hT), nn = normalDe(p0, p1, p2);
-quad(p0, p1, p2, p3, nn, k % 2 ? col : mezclar(col, [1, 1, 1], 0.06));
+quad(p0, p1, p2, p3, nn, k % 2 ? col : mezclar(col, [1, 1, 1], 0.06), lZ, [[0, 0], [uW, 0], [uW, vP], [0, vP]]);
 quad(E3(a1, -W / 2, y1), E3(a1, W / 2, y1), E3(a1, W / 2, y1 + hT), E3(a1, -W / 2, y1 + hT), [u[0], 0, -u[1]], vid, [1, 0.25]);
 for (const sw of [-1, 1]) tri(E3(a0, sw * W / 2, y1), E3(a1, sw * W / 2, y1), E3(a1, sw * W / 2, y1 + hT), [sw * v[0], 0, -sw * v[1]], pared);
-T = D;
-for (let j = 0; j < nk; j++) { const ww = -W / 2 + (j + 0.5) * W / nk; quad(E3(a0, ww - 0.035, y1 + 0.04), E3(a0, ww + 0.035, y1 + 0.04), E3(a1, ww + 0.035, y1 + hT + 0.04), E3(a1, ww - 0.035, y1 + hT + 0.04), nn, costilla); }
-T = B;
 }
 }
 }
@@ -566,7 +569,7 @@ for (const sa of [-1, 1]) tri(E3(sa * L / 2, t0 * W / 2, Y(t0)), E3(sa * L / 2, 
 }
 }
 function tejado() {
-if (n !== 4 || lados.length !== 4) { tapa(hp, y1, techo); return; }
+if (n !== 4 || lados.length !== 4) { tapa(hp, y1, C.teja, CAPA.teja, ejeT); return; }
 const e = 0.45, ex = hp.map((p, i) => {
 const prev = lados[(i + lados.length - 1) % lados.length], next = lados[i % lados.length];
 return [p[0] + (prev.nx + next.nx) * e, p[1] + (prev.nz + next.nz) * e];
@@ -576,18 +579,18 @@ const largo = Math.max(l01, l12), corto = Math.min(l01, l12);
 const ux = l01 >= l12 ? (ex[1][0] - ex[0][0]) / l01 : (ex[2][0] - ex[1][0]) / l12, uz = l01 >= l12 ? (ex[1][1] - ex[0][1]) / l01 : (ex[2][1] - ex[1][1]) / l12;
 const hr = Math.min(3, corto * 0.24), cumbre = Math.max(0, largo - corto) / 2;
 const R1 = [cx - ux * cumbre, y1 + hr, Zs(cz - uz * cumbre)], R2 = [cx + ux * cumbre, y1 + hr, Zs(cz + uz * cumbre)];
-const E = ex.map(p => [p[0], y1 - 0.15, Zs(p[1])]);
+const E = ex.map(p => [p[0], y1 - 0.15, Zs(p[1])]), lT = [-CAPA.teja, 0];
 for (let i = 0; i < 4; i++) {
 const A = E[i], Bq = E[(i + 1) % 4], dx = Bq[0] - A[0], dz = Bq[2] - A[2], L = Math.hypot(dx, dz) || 1;
 const paralelo = Math.abs((dx / L) * ux + (-dz / L) * uz) > 0.7;
-const col = i % 2 ? C.teja : C.tejaSombra;
+const col = i % 2 ? C.teja : C.tejaSombra, uvT = p => { const x = p[0] - A[0], z = p[2] - A[2], s2 = (x * dx + z * dz) / L, d2 = Math.max(0, Math.hypot(x, z) ** 2 - s2 * s2); return [s2 / ANCHO_M, Math.hypot(Math.sqrt(d2), p[1] - A[1]) / ALTO_M]; };
 if (paralelo) {
 const dA = (r) => Math.hypot(r[0] - A[0], r[2] - A[2]), RA = dA(R1) < dA(R2) ? R1 : R2, RB = RA === R1 ? R2 : R1;
-const nn = normalDe(A, Bq, RB); quad(A, Bq, RB, RA, nn, col);
+const nn = normalDe(A, Bq, RB); quad(A, Bq, RB, RA, nn, col, lT, [A, Bq, RB, RA].map(uvT));
 quad(A, Bq, RB, RA, [-nn[0], -nn[1], -nn[2]], col);
 } else {
 const dM = (r) => Math.hypot(r[0] - (A[0] + Bq[0]) / 2, r[2] - (A[2] + Bq[2]) / 2), R = dM(R1) < dM(R2) ? R1 : R2, nn = normalDe(A, Bq, R);
-tri(A, Bq, R, nn, col); tri(A, Bq, R, [-nn[0], -nn[1], -nn[2]], col);
+tri(A, Bq, R, nn, col, lT, [A, Bq, R].map(uvT)); tri(A, Bq, R, [-nn[0], -nn[1], -nn[2]], col);
 }
 }
 }

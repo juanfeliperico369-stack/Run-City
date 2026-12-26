@@ -317,13 +317,13 @@ if (this.v > excesoFuerte) {
 this.muesca = -3;
 this.comodidad = Math.max(0, this.comodidad - 12);
 this._excesoActivo = true;
-this._avisar(`⚠️ Limitador: más de ${Math.round(this.vmax * 3.6)} km/h, frenado automático`);
+this._avisar(`⚠ Limitador: más de ${Math.round(this.vmax * 3.6)} km/h, frenado automático`);
 this.sonido?.tocar?.('warn');
 } else if (this.v > excesoLeve) {
 if (!this._excesoActivo) {
 this._excesoActivo = true;
 this.comodidad = Math.max(0, this.comodidad - 8);
-this._avisar(`⚠️ Límite urbano de ${Math.round(this.vmax * 3.6)} km/h`);
+this._avisar(`⚠ Límite urbano de ${Math.round(this.vmax * 3.6)} km/h`);
 }
 } else if (this.v <= this.vmax) {
 this._excesoActivo = false;

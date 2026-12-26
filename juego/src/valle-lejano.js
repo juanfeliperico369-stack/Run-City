@@ -1,4 +1,4 @@
-import { THREE } from './motor.js';
+import { THREE, MUNDO_CURVO, RC_CURVA } from './motor.js';
 import { NOCHE } from './mundo.js';
 const HUNDIR = 9;
 const azar = (a, b) => { let h = Math.imul(a | 0, 73856093) ^ Math.imul(b | 0, 19349663); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -40,6 +40,18 @@ const a = v(xa, y1, za, techo), b = v(xb, y1, za, techo), e = v(xa, y1, zb, tech
 }
 return { pos, col, idx, vertices: pos.length / 3, bloques: s.bloques.length / 7 };
 }
+export function trozosDe(g, s, lado = 24) {
+const m = new Map(), L = s.paso * lado, { pos, idx } = g;
+for (let k = 0; k < idx.length; k += 3) {
+const a = idx[k] * 3, b = idx[k + 1] * 3, c = idx[k + 2] * 3, x = (pos[a] + pos[b] + pos[c]) / 3, z = -(pos[a + 2] + pos[b + 2] + pos[c + 2]) / 3;
+const q = Math.floor((x - s.x0) / L) + ',' + Math.floor((z - s.z0) / L); let t = m.get(q);
+if (!t) m.set(q, t = { idx: [], caja: [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity] });
+t.idx.push(idx[k], idx[k + 1], idx[k + 2]);
+for (const p of [a, b, c]) for (let e = 0; e < 3; e++) { if (pos[p + e] < t.caja[e]) t.caja[e] = pos[p + e]; if (pos[p + e] > t.caja[e + 3]) t.caja[e + 3] = pos[p + e]; }
+}
+return [...m.values()];
+}
+const _vista = new THREE.Frustum(), _mat = new THREE.Matrix4(), _caja = new THREE.Box3();
 export class ValleLejano {
 constructor({ escena, base = '../mundo/valle/ciudad/' }) {
 this.escena = escena; this.base = base; this.malla = null; this._cargando = null; this.visible = false; this.datos = null;
@@ -88,8 +100,14 @@ sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <co
 '\t}'
 ].join('\n'));
 };
-const m = new THREE.Mesh(geo, mat); m.name = 'valle-lejano'; m.castShadow = m.receiveShadow = false; m.matrixAutoUpdate = false; m.updateMatrix();
-m.frustumCulled = false; m.visible = this.visible; m.userData.valleLejano = { vertices: g.vertices, bloques: g.bloques };
+const m = new THREE.Group(); m.name = 'valle-lejano'; m.matrixAutoUpdate = false; m.updateMatrix(); m.visible = this.visible;
+for (const t of trozosDe(g, datos)) {
+const gt = new THREE.BufferGeometry(); for (const a in geo.attributes) gt.setAttribute(a, geo.attributes[a]);
+gt.setIndex(new THREE.BufferAttribute(Uint32Array.from(t.idx), 1)); gt.boundingSphere = geo.boundingSphere;
+const h = new THREE.Mesh(gt, mat); h.name = 'valle-lejano-trozo'; h.castShadow = h.receiveShadow = false; h.matrixAutoUpdate = false; h.updateMatrix();
+h.frustumCulled = false; h.userData.caja = t.caja; m.add(h);
+}
+this.material = mat; m.userData.valleLejano = { vertices: g.vertices, bloques: g.bloques, trozos: m.children.length };
 this.malla = m; this.escena.add(m); return true;
 } catch (e) { console.warn('valle lejano:', e); return false; }
 })();
@@ -104,8 +122,19 @@ return H[k] * (1 - u) * (1 - v) + H[k + 1] * u * (1 - v) + H[k + s.nx] * (1 - u)
 }
 centro(x, z, radio) { this.u.uCentro.value.set(x, -z); this.u.uHueco.value = Math.max(0, radio); }
 mostrar(si) { this.visible = !!si; if (this.malla) this.malla.visible = this.visible; }
+recortar(camara) {
+if (!this.malla || !this.visible) return 0;
+camara.updateMatrixWorld(); _vista.setFromProjectionMatrix(_mat.multiplyMatrices(camara.projectionMatrix, camara.matrixWorldInverse));
+const k = this.material.defines && 'RC_PLANO' in this.material.defines ? 0 : MUNDO_CURVO * (1 - RC_CURVA.x), X = camara.position.x, Z = camara.position.z; let n = 0;
+for (const h of this.malla.children) {
+const [x0, y0, z0, x1, y1, z1] = h.userData.caja, dx = Math.max(Math.abs(X - x0), Math.abs(X - x1)), dz = Math.max(Math.abs(Z - z0), Math.abs(Z - z1));
+_caja.min.set(x0, y0 - k * (dx * dx + dz * dz), z0); _caja.max.set(x1, y1, z1);
+if (h.visible = _vista.intersectsBox(_caja)) n++;
+}
+return n;
+}
 usarMascara(textura, celda) { this.u.uMascara.value = textura; this.u.uCelda.value = textura ? celda : 0; }
 usarMosaico(textura, rect) { this.u.uMosaico.value = textura || null; if (textura && rect) this.u.uMosaicoRect.value.set(rect[0], rect[1], rect[2], rect[3]); else this.u.uMosaicoRect.value.set(0, 0, 0, 0); }
 estado() { return { lista: !!this.malla, visible: this.visible, ...(this.malla ? this.malla.userData.valleLejano : {}) }; }
-soltar() { if (!this.malla) return; this.malla.removeFromParent(); this.malla.geometry.dispose(); this.malla.material.dispose(); this.malla = null; this._cargando = null; }
+soltar() { if (!this.malla) return; this.malla.removeFromParent(); for (const h of this.malla.children) h.geometry.dispose(); this.material.dispose(); this.malla = null; this._cargando = null; }
 }
