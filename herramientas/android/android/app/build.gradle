@@ -9,8 +9,8 @@ android {
         applicationId appIdProp
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 70000
-        versionName "0.70.0"
+        versionCode 71000
+        versionName "0.71.0"
         manifestPlaceholders = [appLabel: appLabelProp]
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {

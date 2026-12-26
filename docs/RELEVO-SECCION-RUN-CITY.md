@@ -64,7 +64,7 @@
 
 ---
 
-## 3. Lo que hay hoy: Run City 0.70.0 «La luz del valle» (26‑dic)
+## 3. Lo que hay hoy: Run City 0.71.0 «En doce idiomas» (26‑dic)
 
 **Los links** (los de `main`):
 - **Web:** https://juanfeliperico369-stack.github.io/Run-City/

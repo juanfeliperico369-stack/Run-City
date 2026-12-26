@@ -3,6 +3,7 @@
    - Composición de postal enmarcada en papel crema y tinta de imprenta (canvas 2D sin librerías),
      descargable en PNG con nombre limpio y cero marcas ajenas. */
 
+import { tr } from './idioma.js';
 export const FILTROS_POSTAL = Object.freeze([
   { id: 'natural',   nombre: 'Natural',       css: 'none' },
   { id: 'prensa',    nombre: 'Prensa cálida', css: 'contrast(1.06) saturate(1.14) sepia(0.14)' },
@@ -67,7 +68,7 @@ export function componerPostal({ origen, barrio = '', mundoId = 'orbe', filtroId
   ctx.fillStyle = '#1a212b';
   ctx.font = `700 ${Math.round(selloH * 0.40)}px Tallas,Chivo,system-ui,sans-serif`;
   ctx.textAlign = 'right';
-  ctx.fillText('POSTAL ILUSTRADA · RUN CITY', W - pad, selloY + Math.round(selloH * 0.52), maxDer);
+  ctx.fillText(tr('POSTAL ILUSTRADA · RUN CITY'), W - pad, selloY + Math.round(selloH * 0.52), maxDer);
   ctx.textAlign = 'left';
 
   /* fotografía 3D con el filtro editorial activo */
@@ -87,11 +88,11 @@ export function componerPostal({ origen, barrio = '', mundoId = 'orbe', filtroId
   const yPie = cab + h + Math.round(pie * 0.34);
   ctx.fillStyle = '#1a212b';
   ctx.font = `800 ${Math.round(pie * 0.28)}px Tallas,Chivo,system-ui,sans-serif`;
-  ctx.fillText(titulo, pad, yPie, w);
+  ctx.fillText(tr(titulo), pad, yPie, w);
   ctx.fillStyle = '#535c66';
   ctx.font = `600 ${Math.round(pie * 0.20)}px Tallas,Chivo,system-ui,sans-serif`;
   const sub = fl.id === 'natural' ? `${fechaTxt} · Edición de colección` : `${fechaTxt} · ${fl.nombre}`;
-  ctx.fillText(sub, pad, yPie + Math.round(pie * 0.34), w);
+  ctx.fillText(tr(sub), pad, yPie + Math.round(pie * 0.34), w);
 
   return { lienzo, nombre: nombreArchivoPostal(barrio, mundoId), filtro: fl, titulo };
 }

@@ -28,19 +28,22 @@ function buscar(t) {
   if (exactos.has(t)) return exactos.get(t);
   const de = /^([\d.,]+) de ([\d.,]+)$/.exec(t); if (de && exactos.has('# de #')) return exactos.get('# de #').replace('#', de[1]).replace('#', de[2]);   /* «5 de 112» */
   const lista = /^(\d+\. )(\D.*)$/su.exec(t), r0 = lista && buscar(lista[2]); if (r0) return lista[1] + r0;   /* «3. Semáforo con hipo» */
-  for (const [re, v, orden] of patrones) { const m = re.exec(t); if (m) return v.replace(/\{(\d)\}/g, (_, i) => { const x = m[orden.indexOf(+i) + 1]; return x === undefined ? '' : (exactos.get(x) ?? x); }); }
+  for (const [re, v, orden] of patrones) { const m = re.exec(t); if (m) return v.replace(/\{(\d)\}/g, (_, i) => { const x = m[orden.indexOf(+i) + 1]; return x === undefined ? '' : (x.length < t.length ? uno(x) : null) ?? x; }); }
   return null;
 }
+/* el texto con sus emojis y comillas de los lados: se busca por dentro */
+function uno(s) {
+  const m = /^([\s\p{S}\p{Po}\u200d\ufe0f]*?)((?:[\p{L}\p{N}«¡¿(+−“"]).*?)(\s*)$/su.exec(s); if (!m) return null;
+  let r = buscar(s.trim()); if (r !== null) return s.replace(s.trim(), () => r);
+  r = buscar(m[2]); if (r !== null) return m[1] + r + m[3];
+  const c = /^«([^»]+)»$/.exec(s.trim()); if (c && (r = buscar(c[1])) !== null) return '«' + r + '»';
+  return null;
+}
+/* entero y, si no, por partes (sin guardar nada): lo usa tr() y la prueba */
+export function buscarTexto(texto) { const r = uno(texto); return r !== null || !texto.includes(' · ') ? r : texto.split(' · ').map(x => uno(x) ?? x).join(' · '); }
 export function tr(texto) {
   if (actual === 'es' || !texto || !/\p{L}/u.test(texto)) return texto;
   if (cache.has(texto)) return cache.get(texto);
-  const uno = s => {
-    const m = /^([\s\p{S}\p{Po}\u200d\ufe0f]*?)((?:[\p{L}\p{N}«¡¿(+−“"]).*?)(\s*)$/su.exec(s); if (!m) return null;
-    let r = buscar(s.trim()); if (r !== null) return s.replace(s.trim(), () => r);
-    r = buscar(m[2]); if (r !== null) return m[1] + r + m[3];
-    const c = /^«([^»]+)»$/.exec(s.trim()); if (c && (r = buscar(c[1])) !== null) return '«' + r + '»';
-    return null;
-  };
   let r = uno(texto), hubo = r !== null;
   if (!hubo && texto.includes(' · ')) { const p = texto.split(' · ').map(x => { const y = uno(x); if (y !== null) hubo = true; else if (faltan && /\p{L}{3}/u.test(x)) faltan.add(x.trim()); return y ?? x; }); if (hubo) r = p.join(' · '); }
   if (!hubo) { faltan?.add(texto.trim()); r = texto; }

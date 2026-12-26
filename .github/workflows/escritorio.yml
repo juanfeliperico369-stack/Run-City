@@ -2,6 +2,8 @@ name: Run City · Windows, Mac y Linux
 # (25-dic) Las descargas gratis de la Página Oficial. Corre cuando termina «Run City · el APK para descargar»: arma las tres y las
 # deja en la misma versión de GitHub, junto al APK (si esa versión ya las tiene, no hace nada). A mano, con edicion=completa, arma
 # las de Steam, Epic Games y Microsoft Store y las deja solo como artefactos de la corrida: esas se venden, no se publican.
+# (26-dic) La mudanza (docs/MUDANZA-A-PRIVADO.md): si el repositorio tiene la variable REPO_PUBLICO (dueño/nombre), lo que se publica
+# va a ese otro repositorio, con el secreto PUBLICO_TOKEN. Sin la variable, todo sigue saliendo en este mismo.
 on:
   workflow_run:
     workflows: ['Run City · el APK para descargar']
@@ -19,6 +21,8 @@ permissions:
 concurrency:
   group: escritorio
   cancel-in-progress: false
+env:
+  DESTINO: ${{ vars.REPO_PUBLICO || github.repository }}
 jobs:
   version:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
@@ -27,14 +31,19 @@ jobs:
     outputs:
       etiqueta: ${{ steps.v.outputs.etiqueta }}
       armar: ${{ steps.v.outputs.armar }}
+      commit: ${{ steps.v.outputs.commit }}
     steps:
       - id: v
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ vars.REPO_PUBLICO && secrets.PUBLICO_TOKEN || github.token }}
           EDICION: ${{ inputs.edicion || 'descarga' }}
+          TOKEN_DE_AQUI: ${{ github.token }}
         run: |
           if [ "$EDICION" = completa ]; then echo "armar=si" >> "$GITHUB_OUTPUT"; exit 0; fi
-          gh api "repos/${GITHUB_REPOSITORY}/releases/latest" > r.json
+          gh api "repos/${DESTINO}/releases/latest" > r.json
+          # la etiqueta termina en el commit con que se armó el APK: el escritorio sale del mismo
+          corto="$(jq -r .tag_name r.json)"; corto="${corto##*-}"
+          echo "commit=$(GH_TOKEN="$TOKEN_DE_AQUI" gh api "repos/${GITHUB_REPOSITORY}/commits/${corto}" --jq .sha)" >> "$GITHUB_OUTPUT"
           echo "etiqueta=$(jq -r .tag_name r.json)" >> "$GITHUB_OUTPUT"
           if [ "$(jq '[.assets[].name | select(startswith("RunCity-"))] | length' r.json)" -ge 3 ]; then echo "armar=no" >> "$GITHUB_OUTPUT"; else echo "armar=si" >> "$GITHUB_OUTPUT"; fi
   armar:
@@ -54,7 +63,7 @@ jobs:
     steps:
       - run: git config --global core.autocrlf false
       - uses: actions/checkout@v4
-        with: { ref: "${{ needs.version.outputs.etiqueta || github.sha }}" }
+        with: { ref: "${{ needs.version.outputs.commit || github.sha }}" }
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       - uses: actions/setup-python@v5
@@ -76,5 +85,5 @@ jobs:
         if: env.EDICION == 'descarga'
         shell: bash
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ needs.version.outputs.etiqueta }}" build/escritorio/RunCity-* --clobber
+          GH_TOKEN: ${{ vars.REPO_PUBLICO && secrets.PUBLICO_TOKEN || github.token }}
+        run: gh release upload "${{ needs.version.outputs.etiqueta }}" build/escritorio/RunCity-* --clobber --repo "$DESTINO"
