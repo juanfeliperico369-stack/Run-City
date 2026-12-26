@@ -107,6 +107,12 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 - Un nombre encontrado se guarda en `varios/nombres`; el original queda en `ti0`/`ar0` y lo que escribe la persona vale más.
 - Solo se cuenta una emisora cuando dice qué canción pone; si no, suma tiempo de radio.
 
+## El camino (2.3)
+- `camino.js` es puro y manda sobre la navegación: un camino por pestaña. Nunca usar `history.back()` ni `location.replace`: se vuelve con la acción `volver` y se abre con un enlace `#/…` o `andarA(ruta)`.
+- Una pantalla nueva se agrega a `MADRES` (de qué pestaña cuelga si se llega de la nada); si va encima de lo que suena, a `ENCIMA`; si se cambia de lado (mes, escena), a `DE_LADO`.
+- La cabecera lleva `soloIcono('volver', 'atras', 'Volver')` como hijo directo de `.cab` y un `h1`: `ponerHilo` escribe solo el nombre de la pantalla anterior.
+- La pestaña que se ve «Ajustes» usa la ruta `#/puentes`.
+
 ## Radio y viaje (2.2)
 - **Sonido en Android:** `Corriente` (conexión, listas .pls y .m3u, títulos) y `Tramas` (corta MP3 y AAC) no usan Android: se prueban con `sh pruebas/radio.sh direcciones.txt`. `Sintonia` guarda unos segundos, decodifica, suena y se reconecta. Lo que no sea MP3 ni AAC (HLS, Ogg) vuelve a `ServicioMusica`, que lo abre con el reproductor del sistema.
 - En la radio nunca se salta sola a otra emisora: se queda en la escogida y dice qué pasó (`error` viaja en cada estado).
