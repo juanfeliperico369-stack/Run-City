@@ -127,6 +127,8 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 - **Bolita** (`bola.js`): no tapa controles y no aparece en el cine de quien maneja.
 - **Jam** (`docs/JAM.md`): `jam.js` puro; todo lo que llega de otro celular se recorta y pasa por `esc()`. La música nunca viaja por internet.
 - **Mezclar sola:** `fusion.js` (puro) y `corrido.js`. Solo archivos propios.
+- **El locutor:** `locutor.js`. `pasoLocutor()` corre con cada cambio y decide si es otra canción. Puras: `huecoPara` (dónde cabe sin pisar un verso), `caben`, `datosLocutor`, `guionLocutor` y `armarPrograma`. Solo dice lo que la app sabe. Una pantalla donde no deba hablar va en `CALLADO`. Para bajar otra página: orden `volumen` en `aqui.js`; si no lo permite, `baja: 'espera'`.
+- **Nunca un comentario `//` a mitad de renglón con código después:** se lo traga. Dejó muda la radio de la web de la 2.7 a la 3.4. Hay prueba.
 - **Carro:** quien maneja no ve letra, video ni nada para leer. Android Auto solo admite listas y controles.
 - **Marca** (`marca.js`): sale del dibujo del autor. Artistas reales, solo como arquetipo.
 - **Reconocer:** escucha a los 3,8 / 6,5 / 10 / 14,6 s y al final prueba otras velocidades.
