@@ -47,6 +47,9 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 | `web/js/larga.js` | Listas de cualquier largo: `larga(lista, fila)` y `montarLargas()` justo después de escribir el HTML |
 | `web/js/lente.js` · `escenas3.js` · `web/sombras/*.glsl` | WebGL compartido con nitidez que se ajusta sola · escenas por dentro · sus sombras (`comun.glsl` va delante de todas) |
 | `web/js/inmersion.js` | Esconder botones, mirar moviendo el celular (`MIRADA`), pantalla encendida |
+| `web/js/sentimiento.js` · `emocion.js` · `velo.js` | Qué siente la canción: `sentirDe()` y `arcoDe()` puras · su pantalla y el puente de ánimo · la luz, el aire y el objeto que viaja. Un sentimiento nuevo es una línea en `SENTIRES` |
+| `web/js/obertura.js` | La apertura de cada estética (`MODOS_O`). La comparte Like Book |
+| `web/js/garganta.js` · `fonemas.js` · `voces/` | Voces propias (Piper en un worker) y sus `RECETAS` · lectura del español · pesos partidos en trozos (`docs/VOCES.md`) |
 | `web/idiomas/` · `tools/idiomas.mjs` | Traducciones por texto en español · separa los textos, los revisa y arma el cargador |
 | `web/js/vistas.js` · `arte.js` · `app.js` | HTML · gráfica · rutas y acciones (`data-a`) |
 | `android/…/EscuchaExterna.java` | Mide lo que suena en otras apps |
