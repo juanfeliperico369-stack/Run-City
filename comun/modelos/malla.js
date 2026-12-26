@@ -181,6 +181,16 @@ export function transformada(geo, matriz) {
   const g = geo.clone(); g.applyMatrix4(matriz); return g;
 }
 
+/* 25‑dic · la luz de borde (Fresnel: el canto de lo redondo recoge la luz del cielo) y la hoja al trasluz (la dispersión bajo la
+   superficie, barata: lo verde, con el sol detrás, se enciende de su propio color). Va en el mismo material, sin otra pasada */
+export const GLSL_BORDE = `
+	{ vec3 rV = normalize(vViewPosition); float rF = pow(1.0 - clamp(abs(dot(normal, rV)), 0.0, 1.0), 3.0);
+#if NUM_DIR_LIGHTS > 0
+	  vec3 rS = directionalLights[0].color; float hoja = clamp((diffuseColor.g - max(diffuseColor.r, diffuseColor.b)) * 9.0, 0.0, 1.0);
+	  float tras = pow(clamp(dot(-rV, directionalLights[0].direction), 0.0, 1.0), 3.0);
+	  totalEmissiveRadiance += diffuseColor.rgb * rS * (hoja * tras * vec3(0.3, 0.34, 0.06) + rF * (0.05 + 0.16 * tras));
+#endif
+	}`;
 /* el material único de Run City: Lambert (barato en celulares) con colores por vértice y la emisión de Run Scooter
    (lo emisivo se aclara según la «luz emisiva» del barrio: de día casi nada, en la Edición Neón todo brilla) */
 export function materialPlano({ emision = 0.25, transparente = false } = {}) {
@@ -190,7 +200,7 @@ export function materialPlano({ emision = 0.25, transparente = false } = {}) {
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uEmision = m.userData.uEmision;
     sh.vertexShader = 'attribute float emisivo;\nvarying float vEmisivo;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvEmisivo = emisivo;');
-    sh.fragmentShader = 'uniform float uEmision;\nvarying float vEmisivo;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * vEmisivo * uEmision;');
+    sh.fragmentShader = 'uniform float uEmision;\nvarying float vEmisivo;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * vEmisivo * uEmision;' + GLSL_BORDE);
   };
   m.customProgramCacheKey = () => 'run-city-plano';
   return m;

@@ -18,14 +18,42 @@
      su plano. */
 import { THREE } from './motor.js';
 
+/* 25‑dic · la oclusión ambiental: el rincón (el pie de un muro, debajo de un carro, entre dos casas) recibe menos cielo. Es lo único que
+   se calcula aparte, en una imagen pequeña (la mitad de ancho y de alto: gasta menos que en el pase y queda suave). Se miran puntos
+   opuestos, a la mitad y al radio entero: en un plano, el inverso de la profundidad del medio es el promedio de los otros dos, así que
+   lo que sobra es lo hundido. Un muro sube seguido (del medio al borde sigue subiendo); un cuerpo que pasa por delante sube de golpe y
+   no cuenta, que dejaba su silueta repetida en el piso */
+const LIN = `float lin(float d) { return uOrto > 0.5 ? uNear + d * (uFar - uNear) : uNear * uFar / (uFar - d * (uFar - uNear)); }`;
+const FRAG_OCLUSION = `
+uniform sampler2D tColor; uniform sampler2D tDepth; uniform vec2 uTexel; uniform float uNear; uniform float uFar; uniform float uOrto; uniform vec4 uOjo; varying vec2 vUv;
+${LIN}
+float hondo(vec2 v, float d0) { float a = lin(texture2D(tDepth, vUv + v).r), b = lin(texture2D(tDepth, vUv - v).r); return d0 - (uOrto > 0.5 ? (a + b) * 0.5 : 2.0 * a * b / max(a + b, 0.001)); }
+void main() {
+  float d0 = lin(texture2D(tDepth, vUv).r), ao = 0.0, m = 1.7;   /* m: el radio, en metros */
+  float cerca = 1.0 - smoothstep(90.0, 320.0, uOrto > 0.5 ? 0.0 : d0);
+  if (cerca > 0.0 && d0 < 0.98 * uFar) {
+    vec2 q = mod(floor(gl_FragCoord.xy), 4.0); float giro = (q.x + mod(q.y * 2.0 + floor(q.y * 0.5), 4.0) * 4.0) / 16.0;
+    float R = clamp(m * uOjo.z / (uOrto > 0.5 ? 1.0 : max(d0, 1.0)), uTexel.y * 4.0, 0.09);
+    for (int k = 0; k < 3; k++) {
+      float g = (float(k) + giro) * 1.0472, f = 0.45 + 0.55 * fract(giro * 5.0 + float(k) * 0.37);
+      vec2 v = vec2(cos(g) * uTexel.x / uTexel.y, sin(g)) * R * f; float medio = hondo(v * 0.5, d0), todo = hondo(v, d0);
+      ao += smoothstep(0.05, 0.4, min(medio, todo - medio) / (m * f)) * (1.0 - smoothstep(0.9, 1.6, todo / (m * f)));
+    }
+  }
+  /* de paso, en los otros tres colores, lo que brilla más que lo blanco: el resplandor sale de los niveles chicos de esta imagen */
+  gl_FragColor = vec4(min(ao * 0.62, 1.0) * cerca, clamp((min(texture2D(tColor, vUv).rgb, 4.0) - 0.3) * 0.6, 0.0, 1.0));
+}`;
 const FRAG = `
-uniform sampler2D tColor; uniform sampler2D tDepth; uniform vec2 uTexel; uniform float uNear; uniform float uFar; uniform float uTinta; uniform float uOrto; uniform float uEsc;
+uniform sampler2D tOclusion; uniform sampler2D tColor; uniform sampler2D tDepth; uniform vec2 uTexel; uniform float uNear; uniform float uFar; uniform float uTinta; uniform float uOrto; uniform float uEsc;
 uniform vec3 uTintaC; uniform vec3 uTintaF; uniform vec4 uColor; uniform vec3 uLuz; uniform vec3 uSombra; uniform vec3 uBrumaA; uniform vec3 uBrumaB; uniform vec3 uBrumaD; uniform vec3 uSel; uniform float uDia;
 uniform vec3 uSombraC; uniform vec3 uLuzC; uniform vec3 uPapel; uniform vec3 uNegro; uniform vec3 uTono;
 uniform vec3 uG0; uniform vec3 uG1; uniform vec3 uG2; uniform vec3 uG3; uniform vec2 uGrad; uniform vec2 uPoster; uniform vec4 uCom;
+uniform vec4 uDet; uniform vec4 uOjo; uniform vec3 uArriba; uniform vec3 uSolV; uniform vec4 uAire; uniform vec3 uAireC;
 varying vec2 vUv;
-float lin(float d) { return uOrto > 0.5 ? uNear + d * (uFar - uNear) : uNear * uFar / (uFar - d * (uFar - uNear)); }
+${LIN}
 vec3 aSRGB(vec3 c) { c = max(c, 0.0); return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
+/* 25‑dic · el tono fílmico (ACES, la curva de Narkowicz): las luces fuertes se redondean en vez de quemarse */
+vec3 aces(vec3 x) { return clamp(x * (2.51 * x + 0.03) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
 void main() {
   vec3 c = texture2D(tColor, vUv).rgb;
   vec2 o = uTexel * uTintaF.z;
@@ -36,6 +64,19 @@ void main() {
   float e = (abs(dl + dr - 2.0 * d0) + abs(du + dd - 2.0 * d0)) / max(uOrto > 0.5 ? uEsc : d0, 0.001);
   float lejos = uOrto > 0.5 ? 1.0 : (1.0 - smoothstep(0.55 * uFar, 0.85 * uFar, d0)) * (1.0 - smoothstep(420.0, 1500.0, d0));
   float tinta = smoothstep(0.018, 0.07, e) * uTinta * lejos;
+  float cielo = step(0.985 * uFar, d0);
+  if (uDet.x > 0.0 && cielo < 0.5) {
+    vec2 n = vec2(textureSize(tOclusion, 0)), a = 1.0 / n, w = (floor(vUv * n - 0.5) + 1.0) * a;   /* cuatro lecturas en las esquinas: el promedio justo de 4 × 4, que borra el dibujo de FRAG_OCLUSION */
+    float ao = (textureLod(tOclusion, w + a, 0.0).r + textureLod(tOclusion, w - a, 0.0).r + textureLod(tOclusion, w + vec2(a.x, -a.y), 0.0).r + textureLod(tOclusion, w + vec2(-a.x, a.y), 0.0).r) * 0.25;
+    c *= mix(vec3(1.0), vec3(0.34, 0.4, 0.46), ao * uDet.x);
+  }
+  /* el resplandor: lo que brilla más que lo blanco se riega alrededor (los niveles chicos de la imagen de la oclusión) */
+  float br = uDet.y * (1.0 - uDia);   /* de día no hace falta, y ni se calcula */
+  if (br > 0.02) {
+    vec3 g = textureLod(tOclusion, vUv, 2.5).gba * 0.55 + (textureLod(tOclusion, vUv + uTexel * 7.0, 4.5).gba + textureLod(tOclusion, vUv - uTexel * 7.0, 4.5).gba) * 0.6;
+    c += min(g, vec3(0.6)) * br;
+  }
+  if (uDet.z > 0.0) c = mix(c, aces(c * 0.92), uDet.z);
   vec3 s = aSRGB(c);
   float l = dot(s, vec3(0.299, 0.587, 0.114));
   /* el color de la firma: lo de color fuerte guarda su saturación y lo demás toma uSel.z (en 1, todo igual) */
@@ -65,6 +106,14 @@ void main() {
   float dc = min(lin(texture2D(tDepth, vec2(0.5)).r), 400.0), dist = max(d0 - dc, 0.0);
   float b = smoothstep(uBrumaD.x, uBrumaD.y, dist) * uBrumaD.z * uDia * (1.0 - step(0.985 * uFar, d0));
   s = mix(s, mix(uBrumaA, uBrumaB, smoothstep(uBrumaD.x, uBrumaD.y * 1.8, dist)), b);
+  /* 25‑dic · el aire con volumen: la neblina se queda en lo bajo (la altura de cada punto sale de su profundidad) y toma el color del sol
+     al mirar hacia él. uAire: la altura del suelo del jugador, cuánta, cuánto sol y qué tan alta */
+  if (uAire.y > 0.001 && uOrto < 0.5) {
+    vec3 ray = vec3((vUv - 0.5) * 2.0 * uOjo.xy, -1.0), v3 = ray * d0;
+    float alto = uOjo.w + dot(uArriba, v3) - uAire.x, baja = exp(-max(alto, 0.0) / uAire.w), sol = pow(max(dot(normalize(ray), uSolV), 0.0), 6.0);
+    float n = (1.0 - exp(-max(d0 - dc * 0.7, 0.0) * 0.0042)) * mix(baja, 0.6 * exp(-max(dot(uArriba, normalize(ray)), 0.0) * 9.0), cielo) * uAire.y;   /* en el cielo, solo junto al horizonte */
+    s = mix(s, mix(uAireC, vec3(1.0, 0.86, 0.62), sol * uAire.z), clamp(n + sol * uAire.z * 0.16, 0.0, 0.75));
+  }
   /* 25‑dic, la novela gráfica: en las sombras, la trama de puntos (uCom.x) y el rayado a plumilla (uCom.y) de la edición, del tamaño
      uCom.z en píxeles. Va solo en lo construido y cercano: ni el cielo ni el horizonte, para que no moleste al leer la calle */
   if (uCom.x + uCom.y > 0.001) {
@@ -111,10 +160,13 @@ export class Acabado {
         uTintaC: { value: new THREE.Vector3() }, uTintaF: { value: new THREE.Vector3() }, uColor: { value: new THREE.Vector4() }, uLuz: { value: new THREE.Vector3() }, uSombra: { value: new THREE.Vector3() },
         uBrumaA: { value: new THREE.Vector3() }, uBrumaB: { value: new THREE.Vector3() }, uBrumaD: { value: new THREE.Vector3() }, uSel: { value: new THREE.Vector3() },
         uSombraC: { value: new THREE.Vector3() }, uLuzC: { value: new THREE.Vector3() }, uPapel: { value: new THREE.Vector3() }, uNegro: { value: new THREE.Vector3() }, uTono: { value: new THREE.Vector3() },
-        uG0: { value: new THREE.Vector3() }, uG1: { value: new THREE.Vector3() }, uG2: { value: new THREE.Vector3() }, uG3: { value: new THREE.Vector3() }, uGrad: { value: new THREE.Vector2() }, uPoster: { value: new THREE.Vector2() }, uCom: { value: new THREE.Vector4(0, 0, 4, 0) } },
+        uG0: { value: new THREE.Vector3() }, uG1: { value: new THREE.Vector3() }, uG2: { value: new THREE.Vector3() }, uG3: { value: new THREE.Vector3() }, uGrad: { value: new THREE.Vector2() }, uPoster: { value: new THREE.Vector2() }, uCom: { value: new THREE.Vector4(0, 0, 4, 0) },
+        uDet: { value: new THREE.Vector4(0.9, 0.8, 0.45, 0) }, uOjo: { value: new THREE.Vector4(1, 1, 1, 0) }, uArriba: { value: new THREE.Vector3(0, 1, 0) }, uSolV: { value: new THREE.Vector3(0, 1, 0) }, uAire: { value: new THREE.Vector4(0, 0, 0, 14) }, uAireC: { value: new THREE.Vector3(1, 1, 1) } },
       vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }', fragmentShader: FRAG, depthTest: false, depthWrite: false
     });
-    const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.mat); q.frustumCulled = false;
+    this.rtO = new THREE.WebGLRenderTarget(2, 2, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); this.mat.uniforms.tOclusion = { value: this.rtO.texture };
+    this.matO = new THREE.ShaderMaterial({ uniforms: Object.fromEntries(['tColor', 'tDepth', 'uTexel', 'uNear', 'uFar', 'uOrto', 'uOjo'].map(k => [k, this.mat.uniforms[k]])), vertexShader: this.mat.vertexShader, fragmentShader: FRAG_OCLUSION, depthTest: false, depthWrite: false });
+    const q = this.cuadro = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.mat); q.frustumCulled = false;
     this.escena = new THREE.Scene(); this.escena.add(q); this.cam = new THREE.Camera();
     this.ponerFirma(firma);
   }
@@ -139,6 +191,21 @@ export class Acabado {
     u.uG0.value.set(...T); u.uG1.value.set(...mez(T, G, 0.5)); u.uG2.value.set(...mez(P, L, 0.4)); u.uG3.value.set(...P); u.uGrad.value.set(0.42, 0.5);
     u.uCom.value.set(e.trama || 0, e.raya || 0, (e.talla || 4) * this.r.getPixelRatio() * 1.25, 0); u.uPoster.value.set(e.corte ? e.corte + 2 : 0, e.corte ? 0.3 : 0); this._talla = e.talla || 4;
   }
+  /* 25‑dic: el aire de este cuadro (ambiente.js): hacia dónde está el sol, el color del horizonte y cuánta neblina baja hay. y: el suelo
+     del jugador. De mañana y de tarde se nota; a mediodía casi no */
+  aire(a, y = 0) {
+    if (!this.mat || !a) return;
+    const u = this.mat.uniforms, crep = Math.exp(-Math.pow((a.altura ?? 1) / 0.3, 2)), dia = a.dia ?? 1;
+    this._sol = a.dir; u.uAireC.value.set(...[a.hor.r, a.hor.g, a.hor.b].map(v => Math.pow(Math.min(1, Math.max(0, v)), 1 / 2.2)));
+    u.uAire.value.set(y, 0.16 + 0.3 * crep * dia + 0.4 * (a.neblina || 0), dia * (0.15 + 0.75 * crep) * (1 - 0.8 * Math.max(a.nubes || 0, a.neblina || 0)), 12 + 14 * (a.neblina || 0));
+  }
+  _ojo(camara) {
+    const u = this.mat.uniforms, e = camara.matrixWorldInverse.elements;
+    if (camara.isPerspectiveCamera) { const t = Math.tan(camara.fov * Math.PI / 360) / (camara.zoom || 1); u.uOjo.value.set(t * camara.aspect, t, 0.5 / t, camara.position.y); }
+    else u.uOjo.value.set(1, 1, (camara.zoom || 1) / Math.max(1, camara.top - camara.bottom), camara.position.y);
+    u.uArriba.value.set(e[4], e[5], e[6]);
+    if (this._sol) u.uSolV.value.set(this._sol.x, this._sol.y, -this._sol.z).transformDirection(camara.matrixWorldInverse);
+  }
   tam() { }   /* el tamaño sale del lienzo en cada cuadro */
   /* dibuja la escena con el acabado (la tinta usa el cerca y el lejos de la cámara; en una cámara paralela, la profundidad es lineal).
      tinta: cuánta tinta en este cuadro (por omisión, this.tinta) */
@@ -147,7 +214,7 @@ export class Acabado {
     if (this._pre && this._avanzar(this._pre, escena, camara, this.activo && this.rt ? this.rt : null)) this._pre = null;
     if (!this.activo || !(camara.isPerspectiveCamera || camara.isOrthographicCamera)) { r.render(escena, camara); return; }
     const W = r.domElement.width, H = r.domElement.height;
-    if (this.rt.width !== W || this.rt.height !== H) { this.rt.setSize(W, H); this.mat.uniforms.uTexel.value.set(1 / W, 1 / H); }
+    if (this.rt.width !== W || this.rt.height !== H) { this.rt.setSize(W, H); this.rtO.setSize(W >> 1, H >> 1); this.mat.uniforms.uTexel.value.set(1 / W, 1 / H); }
     if (this._talla) this.mat.uniforms.uCom.value.z = this._talla * r.getPixelRatio() * 1.25;   /* la resolución dinámica no cambia el tamaño del punto */
     const u = this.mat.uniforms; u.uNear.value = camara.near; u.uFar.value = camara.far; u.uTinta.value = tinta; u.uOrto.value = camara.isOrthographicCamera ? 1 : 0;
     /* cuánto es de día, por el color del horizonte (la bruma de la escena, que sigue la hora en los tres juegos): de noche, la bruma
@@ -157,9 +224,12 @@ export class Acabado {
        como las cuenta three.js (reinicia después del pase de las sombras, que no entra), más la del pase. Sin esto, el render() del
        pase las reiniciaba y quedaban en una llamada */
     const prev = r.getRenderTarget(), info = r.info, auto = info.autoReset;
-    r.setRenderTarget(this.rt); r.render(escena, camara); r.setRenderTarget(prev);
+    r.setRenderTarget(this.rt); r.render(escena, camara); r.setRenderTarget(prev); this._ojo(camara);
     info.autoReset = false;
-    try { r.render(this.escena, this.cam); } finally { info.autoReset = auto; }
+    try {
+      if (u.uDet.value.x > 0) { this.cuadro.material = this.matO; r.setRenderTarget(this.rtO); r.render(this.escena, this.cam); r.setRenderTarget(prev); this.cuadro.material = this.mat; }
+      r.render(this.escena, this.cam);
+    } finally { info.autoReset = auto; }
     this._medir();
     if (this._aDirecto) this._prepararDirecto(escena, camara);
   }
@@ -205,12 +275,12 @@ export class Acabado {
     this._pre = null;
     this._dir ||= { cola: this._cola(escena), va: null };
     if (!this._avanzar(this._dir, escena, camara, null)) return;
-    this.activo = false; this.rt.dispose(); this.paso = 'directo'; this._aDirecto = false; this._dir = null;
+    this.activo = false; this.rt.dispose(); this.rtO.dispose(); this.paso = 'directo'; this._aDirecto = false; this._dir = null;
   }
   /* (9‑dic, la flexibilidad y la R10 del plan: «nada se siente lento») el acabado se acomoda al teléfono. Si el cuadro típico (la
-     mediana de una ventana de 2 s) pasa de 45 ms, primero suelta el antialias y, si sigue lento, se apaga y se dibuja directo, como en
+     mediana de una ventana de 2 s) pasa de 45 ms, primero suelta la oclusión y el resplandor, después el antialias y, si sigue lento, se apaga y se dibuja directo, como en
      la calidad baja. No vuelve en la sesión (así no titila). La carga (los primeros 3 s) y las pausas largas (la pestaña oculta) no
-     cuentan. this.paso dice en qué va: 'completo', 'sin antialias' o 'directo' */
+     cuentan. this.paso dice en qué va: 'completo', 'sin detalle', 'sin antialias' o 'directo' */
   /* un cuadro que no se dibujó (FondoQuieto): no cuenta como lento */
   saltado() { if (this._t0 !== undefined) this._t = performance.now(); }
   _medir() {
@@ -222,7 +292,8 @@ export class Acabado {
     if (suma < 2000 || v.length < 12) return;
     v.sort((x, y) => x - y); const mediana = v[v.length >> 1]; v.length = 0;
     if (mediana <= 45) return;
-    if (this.rt.samples > 0) { this.rt.samples = 0; this.rt.dispose(); this.paso = 'sin antialias'; }
+    if (this.paso === 'completo') { this.paso = 'sin detalle'; this.mat.uniforms.uDet.value.set(0, 0, 0.45, 0); this.rtO.dispose(); }   /* 25‑dic: primero se sueltan la oclusión y el resplandor */
+    else if (this.rt.samples > 0) { this.rt.samples = 0; this.rt.dispose(); this.paso = 'sin antialias'; }
     else this._aDirecto = true;   // (14‑dic, A8) se apaga cuando sus sombreadores para la pantalla estén listos (_prepararDirecto)
   }
 }
