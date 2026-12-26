@@ -3,6 +3,8 @@ name: Publicar Orbe (gh-pages)
 # Como EnCicla: solo publica lo que está en main y en verde. Arma la isla, corre todas las pruebas (también la de Chromium
 # móvil) y, si algo falla, no publica. Deja la isla en la rama gh-pages con un commit encima (sin forzar ni reescribir).
 # Para que el enlace funcione, Pages se activa una vez: Settings → Pages → «Deploy from a branch» → gh-pages, / (root).
+# (26-dic) La mudanza (docs/MUDANZA-A-PRIVADO.md): si el repositorio tiene la variable REPO_PUBLICO (dueño/nombre), lo que se publica
+# va a ese otro repositorio, con el secreto PUBLICO_TOKEN. Sin la variable, todo sigue saliendo en este mismo.
 on:
   push:
     branches: [main]
@@ -47,11 +49,21 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: biblia-run-city, path: build/biblia, retention-days: 90 }
       - name: Dejarla en gh-pages (un commit encima, sin forzar)
+        env:
+          DESTINO: ${{ vars.REPO_PUBLICO }}
+          TOKEN_PUBLICO: ${{ secrets.PUBLICO_TOKEN }}
         run: |
+          sitio=origin
+          if [ -n "$DESTINO" ] && [ "$DESTINO" != "$GITHUB_REPOSITORY" ]; then
+            [ -n "$TOKEN_PUBLICO" ] || { echo "::error::Falta el secreto PUBLICO_TOKEN para publicar en $DESTINO."; exit 1; }
+            # la credencial de este repositorio no sirve en el otro: se quita antes de poner la suya
+            git config --local --unset-all http.https://github.com/.extraheader || true
+            git remote add publico "https://x-access-token:${TOKEN_PUBLICO}@github.com/${DESTINO}.git"; sitio=publico
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git ls-remote --exit-code --heads origin gh-pages >/dev/null; then
-            git fetch --depth=1 origin gh-pages
+          if git ls-remote --exit-code --heads "$sitio" gh-pages >/dev/null; then
+            git fetch --depth=1 "$sitio" gh-pages
             git worktree add _paginas FETCH_HEAD
             cd _paginas && git checkout -q -B gh-pages
           else
@@ -64,4 +76,4 @@ jobs:
           git add -A
           if git diff --cached --quiet; then echo "Nada nuevo que publicar"; exit 0; fi
           git commit -q -m "Publicar Run City desde main ${GITHUB_SHA::7}"
-          git push origin gh-pages
+          git push "$sitio" gh-pages

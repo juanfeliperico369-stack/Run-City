@@ -1,0 +1,51 @@
+name: Mudanza · copiar lo público al otro repositorio
+# (26-dic) docs/MUDANZA-A-PRIVADO.md. A mano y una sola vez: lleva al repositorio de la variable REPO_PUBLICO la portada, el aviso legal,
+# la web (gh-pages) y la última versión con sus mismos archivos, sin volver a armarlos. No borra ni pisa nada: lo que ya está, se deja.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  copiar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DESTINO: ${{ vars.REPO_PUBLICO }}
+      TOKEN_PUBLICO: ${{ secrets.PUBLICO_TOKEN }}
+      TOKEN_DE_AQUI: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: ¿Está todo listo?
+        run: |
+          [ -n "$DESTINO" ] && [ "$DESTINO" != "$GITHUB_REPOSITORY" ] || { echo "::error::Falta la variable REPO_PUBLICO, o apunta a este mismo repositorio."; exit 1; }
+          [ -n "$TOKEN_PUBLICO" ] || { echo "::error::Falta el secreto PUBLICO_TOKEN."; exit 1; }
+          GH_TOKEN="$TOKEN_PUBLICO" gh api "repos/$DESTINO" --jq '"Destino: \(.full_name) · \(.visibility)"'
+      - name: La portada y el aviso legal
+        run: |
+          export GH_TOKEN="$TOKEN_PUBLICO"
+          poner() {
+            local sha; sha="$(gh api "repos/$DESTINO/contents/$2" --jq .sha 2>/dev/null)" || sha=''
+            if [ "$2" = AVISO-LEGAL.md ] && [ -n "$sha" ]; then echo "$2 ya estaba"; return 0; fi
+            base64 -w0 "$1" > "$RUNNER_TEMP/b64"
+            jq -n --rawfile c "$RUNNER_TEMP/b64" --arg s "$sha" --arg m "Run City: $2" '{message:$m,content:$c} + (if $s == "" then {} else {sha:$s} end)' > "$RUNNER_TEMP/cuerpo.json"
+            gh api -X PUT "repos/$DESTINO/contents/$2" --input "$RUNNER_TEMP/cuerpo.json" --jq .commit.sha
+          }
+          poner sitio/publico/README.md README.md
+          poner AVISO-LEGAL.md AVISO-LEGAL.md
+      - name: La web
+        run: |
+          git fetch --depth=1 origin gh-pages
+          nuevo="$(git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit-tree 'FETCH_HEAD^{tree}' -m 'Publicar Run City')"
+          git config --local --unset-all http.https://github.com/.extraheader || true
+          git remote add publico "https://x-access-token:${TOKEN_PUBLICO}@github.com/${DESTINO}.git"
+          if git ls-remote --exit-code --heads publico gh-pages >/dev/null; then echo "La web ya estaba"; else git push publico "$nuevo:refs/heads/gh-pages"; fi
+      - name: La última versión, con sus mismos archivos
+        run: |
+          export GH_TOKEN="$TOKEN_DE_AQUI"
+          etiqueta="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)"
+          gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .body > notas.md; titulo="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .name)"
+          gh release download "$etiqueta" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/v"
+          (cd "$RUNNER_TEMP/v" && ls -l && for f in *.sha256; do sha256sum -c "$f"; done)
+          export GH_TOKEN="$TOKEN_PUBLICO"
+          if gh api "repos/$DESTINO/releases/tags/$etiqueta" >/dev/null 2>&1; then echo "La versión ya estaba"; exit 0; fi
+          gh release create "$etiqueta" "$RUNNER_TEMP"/v/* --repo "$DESTINO" --title "$titulo" --notes-file notas.md --latest

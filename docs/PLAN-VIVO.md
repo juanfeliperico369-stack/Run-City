@@ -42,7 +42,7 @@ Lo pidió el autor: las dos sesiones trabajan al mismo tiempo, cada una en una f
 | Diseño que no parezca hecho por una IA: letras, dibujos, retratos y marcos propios (el autor, 25‑dic) | ✅ 0.69 |
 | Los menús en los 12 idiomas | ✅ 0.69 a 0.71 |
 | Auditoría total por otra IA | ✅ el prompt (`docs/auditorias/PROMPT-AUDITORIA-TOTAL.md`) · ⏳ que el autor la encargue |
-| Mudanza a un repositorio privado, con lo público público | ⏳ después de la 0.71; pide antes los dos secretos de firma |
+| Mudanza a un repositorio privado, con lo público público | 🔄 la guía y los flujos, listos (`docs/MUDANZA-A-PRIVADO.md`) · ⏳ los pasos del autor en GitHub |
 | Las doce técnicas de luz del video del autor | ✅ 0.70 (la bitácora dice dónde quedó cada una; el reflejo planar, la dispersión y la niebla van en su versión barata) · ⏳ medir en un teléfono |
 | Optimizar: el valle de lejos en trozos, el tráfico y la pausa | ✅ 0.69, medido en el navegador · ⏳ medir en un celular de verdad |
 | Los diez repositorios del video del autor | ✅ revisados: `docs/HERRAMIENTAS-DE-ESTUDIO.md` · ⏳ Recast, solo si un día hay multitudes |

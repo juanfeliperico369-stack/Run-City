@@ -9,6 +9,7 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 - **Lo que se cortaba a 360 px:** los nombres largos del garaje y los botones de la portada (ruso y alemán).
 - **La prueba** (`pruebas/idiomas.mjs`): ahora falla si a cualquier idioma le falta un texto del inglés, una instrucción del GPS o un obstáculo.
 - **La auditoría:** `docs/auditorias/PROMPT-AUDITORIA-TOTAL.md`, listo para pegar.
+- **La mudanza a privado:** la guía en `docs/MUDANZA-A-PRIVADO.md`. Los flujos que publican saben mandar la web y las descargas a otro repositorio (variable `REPO_PUBLICO`); sin ella, todo sigue igual. **Falta probarlos con el repositorio nuevo.**
 - **Qué se probó:** 60 pruebas sin navegador; los once idiomas a 360 px en la portada, la Historia, el garaje y las temporadas, sin recortes; el recorrido en coreano (Orbe) y en ruso (el valle).
 - **Qué falta:** que un hablante nativo lea cada idioma. Son traducciones hechas sin un nativo que las revise.
 

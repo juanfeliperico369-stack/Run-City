@@ -13,6 +13,8 @@ name: Run City · el APK para descargar
 # cada unión a main publicaba otro APK de la misma versión con otra huella (la 0.23.0 salió diez veces y la 0.25.0 tres), y
 # las huellas de la DNDA solo valen para una. Para publicar un APK nuevo se sube la versión (VERSION.json, y el versionName
 # y el versionCode del APK). Para rehacer el de una versión, se borra antes su release.
+# (26-dic) La mudanza (docs/MUDANZA-A-PRIVADO.md): si el repositorio tiene la variable REPO_PUBLICO (dueño/nombre), lo que se publica
+# va a ese otro repositorio, con el secreto PUBLICO_TOKEN. Sin la variable, todo sigue saliendo en este mismo.
 on:
   push:
     branches: [main]
@@ -29,6 +31,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
+      DESTINO: ${{ vars.REPO_PUBLICO || github.repository }}
       FIRMA_CLAVE: ${{ secrets.RUN_CITY_FIRMA_CLAVE }}
       FIRMA_CLAVE_DIRECTO: ${{ secrets.RUN_CITY_DIRECTO_FIRMA_CLAVE }}
     steps:
@@ -38,12 +41,12 @@ jobs:
       - name: ¿Esta versión ya tiene su APK?
         id: version
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ vars.REPO_PUBLICO && secrets.PUBLICO_TOKEN || github.token }}
         shell: bash
         run: |
           version="$(node -p "require('./VERSION.json').version")"
           # Las releases de esta versión que ya traen RunCity.apk (las de los derivados no lo traen).
-          ya="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/releases?per_page=100" \
+          ya="$(gh api --paginate "repos/${DESTINO}/releases?per_page=100" \
             --jq ".[] | select(.tag_name | startswith(\"v${version}-\")) | select(any(.assets[]; .name == \"RunCity.apk\")) | .tag_name")"
           ya="${ya%%$'\n'*}"
           if [[ -n "$ya" ]]; then
@@ -190,7 +193,7 @@ jobs:
       - name: Publicar la versión con el APK
         if: steps.version.outputs.publicar == 'si'
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ vars.REPO_PUBLICO && secrets.PUBLICO_TOKEN || github.token }}
         shell: bash
         run: |
           version="$(node -p "require('./VERSION.json').version")"; nombre="$(node -p "require('./VERSION.json').nombre")"
@@ -204,4 +207,6 @@ jobs:
             echo
             echo "**RunCityDirecto.apk** es la segunda versión, Run City Directo: el mismo juego con otra app y otra firma (se instala al lado de Run City, cada una con su partida). Empieza en el valle, en bici. Web: https://juanfeliperico369-stack.github.io/Run-City/directo/"
           } > notas.md
-          gh release create "$etiqueta" RunCity.apk RunCity.apk.sha256 RunCityDirecto.apk RunCityDirecto.apk.sha256 --target "$GITHUB_SHA" --title "Run City ${version} · ${nombre}" --notes-file notas.md --latest
+          # en el repositorio público no existe este commit: la etiqueta queda en su rama principal
+          donde=(--repo "$DESTINO"); if [[ "$DESTINO" == "$GITHUB_REPOSITORY" ]]; then donde+=(--target "$GITHUB_SHA"); fi
+          gh release create "$etiqueta" RunCity.apk RunCity.apk.sha256 RunCityDirecto.apk RunCityDirecto.apk.sha256 "${donde[@]}" --title "Run City ${version} · ${nombre}" --notes-file notas.md --latest
