@@ -2,7 +2,7 @@
 
 > **Lo pidió el autor el 20‑dic‑2026:** un plan cambiante por fases, que no sea estricto, para no dejar fallas atrás y para sumar las ideas nuevas; y cada pedido, resumido, con lo que se hará y su estado. Cómo se lleva: la skill `plan-vivo-y-relevo` (`.claude/skills/` y `.agents/skills/`).
 > **Estados:** ✅ Completado · 🔄 En proceso · ⏳ Pendiente · ❌ No completado · ⏹ Ya no aplica. Nada se borra: se marca.
-> **Al día:** 25‑dic‑2026, con Run City 0.66.0 «La primera edición» (lo que sigue y el diseño de la ciudad moderna: `docs/RELEVO-25DIC.md`); antes, Run City 0.65.0 «Pisos de verdad» (la verificación del valle, Fase 1), la 0.64.0 «La isla de Orbe», la 0.63.0 «Listo desde la portada» y la 0.62.0 «El valle sin tirones» (la Fase 3 sigue; el proyecto estabilizado el 21‑dic) sobre la 0.61.0 «Repaso del valle» (la Fase 1 repasada y la auditoría de la Fase 4 hecha).
+> **Al día:** 25‑dic‑2026, con Run City 0.69.0 «Hecho a mano»; antes, la 0.68.0 «La ciudad moderna», la 0.66.0 «La primera edición» (`docs/RELEVO-25DIC.md`), Run City 0.65.0 «Pisos de verdad» (la verificación del valle, Fase 1), la 0.64.0 «La isla de Orbe», la 0.63.0 «Listo desde la portada» y la 0.62.0 «El valle sin tirones» (la Fase 3 sigue; el proyecto estabilizado el 21‑dic) sobre la 0.61.0 «Repaso del valle» (la Fase 1 repasada y la auditoría de la Fase 4 hecha).
 
 ## Los tres propósitos (se revisan en cada fase)
 1. Cada versión queda **profesional y completa**, nunca de demo.
@@ -31,14 +31,18 @@ Lo pidió el autor: las dos sesiones trabajan al mismo tiempo, cada una en una f
 | Qué | Estado |
 |---|---|
 | Gratis, 100 niveles en 10 temporadas, tienda, donación y un anuncio por nivel | ✅ 0.66, apagado hasta tener las cuentas del autor |
-| Ediciones web, móvil, descarga y completa; Página Oficial; escritorio | ✅ 0.66 · 🔄 el escritorio sin probar en CI |
-| 12 idiomas | 🔄 faltan las 112 páginas, los vecinos y los datos de los lugares |
+| Ediciones web, móvil, descarga y completa; Página Oficial; escritorio | ✅ 0.66 · ✅ 0.68: Windows y Linux se arman en verde · 🔄 falta ver el de Mac |
+| 12 idiomas | 🔄 0.68: las 112 páginas, los vecinos, la Historia y el álbum, en inglés; faltan en los otros diez (caen al inglés) y la revisión de un hablante |
 | La banda sonora original | ✅ 0.66 |
-| La misión M‑15 de Guatapé | 🔄 0.66, falta jugarla entera en el navegador |
-| La ciudad moderna y fiel (fachadas, vidrios y techos) | ⏳ diseñada en `docs/RELEVO-25DIC.md` |
-| La bajada en moto por Las Palmas como primera impresión y compartir el clip | ⏳ propuesta, por confirmar con el autor |
-| La historia para leer, el plan de lanzamiento y el de comunidad | ⏳ |
+| La misión M‑15 de Guatapé | ✅ 0.66 · jugada entera en el navegador el 25‑dic (0.68) |
+| La ciudad moderna y fiel (fachadas, vidrios y techos) | ✅ 0.68: 10 fachadas y 3 cubiertas por tipología, sin llamadas de dibujo de más · falta medirla en un celular de verdad |
+| La bajada en moto por Las Palmas como primera impresión | ⏹ El autor la descartó el 25‑dic («Nada de palmas»): quitada antes de publicarse. El juego empieza en Orbe |
+| La historia para leer (`docs/HISTORIA-RUN-CITY.md`), el plan de lanzamiento y el de comunidad (`docs/PLAN-DE-*.md`) | ✅ 0.67 |
 | La simulación del negocio | ✅ `docs/negocio/` |
+| Diseño que no parezca hecho por una IA: letras, dibujos, retratos y marcos propios (el autor, 25‑dic) | ✅ 0.69 |
+| Los menús en los 12 idiomas | ✅ 0.69 · ⏳ la revisión de hablantes · ⏳ la historia larga en los otros diez (cae al inglés) |
+| Optimizar: el valle de lejos en trozos, el tráfico y la pausa | ✅ 0.69, medido en el navegador · ⏳ medir en un celular de verdad |
+| Los diez repositorios del video del autor | ✅ revisados: `docs/HERRAMIENTAS-DE-ESTUDIO.md` · ⏳ Recast, solo si un día hay multitudes |
 
 ## Fase 0 · Estabilizar (20‑dic)
 | Qué | Estado |

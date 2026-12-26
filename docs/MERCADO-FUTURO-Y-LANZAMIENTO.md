@@ -43,7 +43,7 @@
 | Los juegos de bici y de deportes urbanos | Física y gráficos de consola | Corre en un celular modesto; la ciclovía de verdad; todo público |
 | Los juegos de mapas reales (exploración de ciudades) | Mapas del mundo entero | Un valle entero **jugable**, con su transporte, su gente y su historia |
 
-**Cómo gana:** «tu barrio, en el celular». Funciona sin conexión, sin anuncios y sin pedir datos: eso abre las puertas de **colegios, alcaldías y operadores de transporte**, que no pueden recomendar juegos con anuncios o que recogen datos.
+**Cómo gana:** «tu barrio, en el celular». La edición completa funciona sin conexión, sin anuncios y sin pedir datos: eso abre las puertas de **colegios, alcaldías y operadores de transporte**, que no pueden recomendar juegos con anuncios o que recogen datos.
 
 ### 3.2 Turno Cero
 | Contra qué compite | Qué tiene el otro | Qué tiene Turno Cero |
@@ -117,6 +117,8 @@
 ---
 
 ## 6. El plan de lanzamiento
+> El de Run City, al día y por etapas: `docs/PLAN-DE-LANZAMIENTO.md`. La comunidad: `docs/PLAN-DE-COMUNIDAD.md`.
+
 ### 6.1 Lo de ya (diciembre de 2026 y enero de 2027)
 - Registrar las obras en la DNDA y pedir las marcas en la SIC (`docs/propiedad-intelectual/`, documento 8, § 8.6).
 - **Verificar la identidad de desarrollador de Android.** Google exige, desde el 30‑sep‑2026, que las apps de los dispositivos certificados vengan de desarrolladores verificados en Brasil, Indonesia, Singapur y Tailandia, y lo extiende al mundo en 2027. Sin eso, **las APK que se bajan de GitHub dejarán de instalarse** en la mayoría de los celulares (queda un camino avanzado para quien insista). Es gratis y se hace en la consola de desarrolladores de Android.
@@ -148,6 +150,8 @@
 ---
 
 ## 7. Cómo se gana dinero (sin traicionar las reglas del proyecto)
+> **Desde el 25‑dic el modelo es otro** (pedido del autor): gratis con un anuncio por nivel, cosas sueltas, donación y una versión completa de US$ 3. Manda `docs/PLAN-DE-LANZAMIENTO.md`. Para Run City, esta tabla y el «por qué sin anuncios» quedan como historia; lo de Turno Cero sigue.
+
 | Entrada | Para qué juego | Cómo | Lo que **no** se hace |
 |---|---|---|---|
 | **Paquetes de apoyo cosméticos** | Run City | Ropa, colores y vehículos de colores; quien no paga juega todo | Nada que dé ventaja; nada de cajas de premios al azar |
@@ -159,7 +163,7 @@
 | **Patrocinios locales** | Turno Cero | Negocios de aquí que aparecen en el juego con contrato | Marcas sin contrato |
 | **Productos** | Los dos | Camisetas, afiches, calcomanías | — |
 
-**Por qué sin anuncios:** las herramientas de anuncios recogen datos de quien juega, y el proyecto prometió no recoger datos. Además, sin anuncios el juego puede entrar a colegios y entidades públicas.
+**Por qué se había dicho «sin anuncios» (15‑dic):** las herramientas de anuncios recogen datos de quien juega, y el proyecto prometió no recoger datos. Además, sin anuncios el juego puede entrar a colegios y entidades públicas.
 
 **Si el juego es para todo público**, Google Play pide cumplir su política de familias si el público incluye a menores de 13 años. Lo más simple es clasificarlo «para todos» sin dirigirlo a niños; si se quiere dirigir a niños, hay que cumplir esa política completa.
 

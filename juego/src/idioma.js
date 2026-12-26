@@ -26,6 +26,8 @@ export function cargarDiccionario(...capas) {   /* las primeras mandan: el idiom
 }
 function buscar(t) {
   if (exactos.has(t)) return exactos.get(t);
+  const de = /^([\d.,]+) de ([\d.,]+)$/.exec(t); if (de && exactos.has('# de #')) return exactos.get('# de #').replace('#', de[1]).replace('#', de[2]);   /* «5 de 112» */
+  const lista = /^(\d+\. )(\D.*)$/su.exec(t), r0 = lista && buscar(lista[2]); if (r0) return lista[1] + r0;   /* «3. Semáforo con hipo» */
   for (const [re, v, orden] of patrones) { const m = re.exec(t); if (m) return v.replace(/\{(\d)\}/g, (_, i) => { const x = m[orden.indexOf(+i) + 1]; return x === undefined ? '' : (exactos.get(x) ?? x); }); }
   return null;
 }

@@ -58,14 +58,14 @@ export function componerPostal({ origen, barrio = '', mundoId = 'orbe', filtroId
   ctx.fillStyle = '#0e6378';
   ctx.fillRect(pad, selloY, selloW, selloH);
   ctx.fillStyle = '#f6f1e3';
-  ctx.font = `800 ${Math.round(selloH * 0.54)}px system-ui, sans-serif`;
+  ctx.font = `800 ${Math.round(selloH * 0.54)}px Tallas,Chivo,system-ui,sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText('EMSAY', pad + Math.round(selloW * 0.5), selloY + Math.round(selloH * 0.52));
 
   const maxDer = Math.max(80, w - selloW - Math.round(pad * 0.8));
   ctx.fillStyle = '#1a212b';
-  ctx.font = `700 ${Math.round(selloH * 0.40)}px system-ui, sans-serif`;
+  ctx.font = `700 ${Math.round(selloH * 0.40)}px Tallas,Chivo,system-ui,sans-serif`;
   ctx.textAlign = 'right';
   ctx.fillText('POSTAL ILUSTRADA · RUN CITY', W - pad, selloY + Math.round(selloH * 0.52), maxDer);
   ctx.textAlign = 'left';
@@ -86,10 +86,10 @@ export function componerPostal({ origen, barrio = '', mundoId = 'orbe', filtroId
   const fechaTxt = fecha || new Date().toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
   const yPie = cab + h + Math.round(pie * 0.34);
   ctx.fillStyle = '#1a212b';
-  ctx.font = `800 ${Math.round(pie * 0.28)}px system-ui, sans-serif`;
+  ctx.font = `800 ${Math.round(pie * 0.28)}px Tallas,Chivo,system-ui,sans-serif`;
   ctx.fillText(titulo, pad, yPie, w);
   ctx.fillStyle = '#535c66';
-  ctx.font = `600 ${Math.round(pie * 0.20)}px system-ui, sans-serif`;
+  ctx.font = `600 ${Math.round(pie * 0.20)}px Tallas,Chivo,system-ui,sans-serif`;
   const sub = fl.id === 'natural' ? `${fechaTxt} · Edición de colección` : `${fechaTxt} · ${fl.nombre}`;
   ctx.fillText(sub, pad, yPie + Math.round(pie * 0.34), w);
 

@@ -171,7 +171,7 @@ export class Temporadas {
   /* ---- la tienda, abrir todo y el apoyo ---- */
   abrirTienda(alCerrar) {
     const n = this.negocio, arts = this.articulos(), mias = arts.filter(a => this.suyo(a.tipo, a.id)).length, e = this.edicion;
-    let html = `<div class="vineta alta"><strong class="cifra">${mias}</strong><div><b>de ${arts.length} cosas son tuyas</b><p>Todo se gana jugando. Comprar solo es un atajo, y una forma de apoyarnos.</p></div></div>`;
+    let html = `<div class="vineta alta"><strong class="cifra">${mias}</strong><div><b>de ${arts.length} cosas son tuyas</b><p>${e.vende ? 'Todo se gana jugando. Comprar solo es un atajo, y una forma de apoyarnos.' : 'Todo se gana jugando.'}</p></div></div>`;
     if (this.abierto) html += '<p class="cierre">Tienes el juego completo: todas las temporadas, los 100 niveles, los vehículos y el vestuario, sin anuncios.</p>';
     else if (e.regala) html += `<div class="vineta oferta"><div><b>Abrir todo, gratis</b><p>Las diez temporadas, los vehículos y el vestuario de una vez, sin anuncios. Tu historia sigue donde va. Si prefieres ganarlo todo jugando, no lo toques.</p><button id="ti-todo" class="b56 primario">Abrir todo</button></div></div>`;
     else if (e.vende) html += `<div class="vineta oferta"><div><b>Versión desbloqueada</b><p>Las diez temporadas, los vehículos y el vestuario para siempre, y sin anuncios. Sigues tu historia o saltas a donde quieras.</p>${this.tienda.activa ? `<button id="ti-todo" class="b56 primario">${esc(this.tienda.precio(n.todo.sku, n.todo.usd))}</button>` : `<p class="pronto">Muy pronto, por ${enDolares(n.todo.usd)}</p>`}</div></div>`;

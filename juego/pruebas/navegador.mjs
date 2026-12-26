@@ -58,7 +58,7 @@ try {
   };
   const dentro = async sel => { const b = await p.locator(sel).boundingBox(); assert.ok(b, sel + ' no se ve'); assert.ok(b.width >= 44 && b.height >= 44, sel + ' mide ' + b.width + '×' + b.height + ' (mínimo 44 px)'); assert.ok(b.x >= 0 && b.y >= 0 && b.x + b.width <= 412 && b.y + b.height <= 860, sel + ' queda recortado'); return b; };
 
-  await p.goto(srv.url + '/juego/?semilla=11');   /* la semilla repite los puntos de la racha (el resto no cambia) */
+  await p.goto(srv.url + '/juego/?mundo=orbe&semilla=11');   /* la semilla repite los puntos de la racha (el resto no cambia) */
   await esperar(() => window.RUN_CITY?.listo, undefined, 120000);
   for (const sel of ['#p-jugar', '#p-carrera', '#p-garaje', '#p-historia', '#p-ajustes']) await dentro(sel);
   await auditar('portada');
@@ -179,14 +179,22 @@ try {
   await esperar(() => window.RUN_CITY.estado().velocidad < 0.3, undefined, 20000);
 
   /* llegar manejando a la ciclovía más cercana (un bot que solo oprime teclas) y seguir la ciclorruta */
+  /* (25‑dic) el botón ofrece una cosa a la vez: a menos de 9 m de un mentor dice «Hablar con…» y no «Seguir la ciclorruta». Si la bici
+     queda ahí (pasaba a ratos junto a (1311, 1106), a 6 m de Don Gustavo), se hace lo que haría una persona que lee el botón: seguir
+     rodando por la ciclorruta hasta que la ofrezca */
+  const ofreceCarrera = () => p.evaluate(() => { const b = document.querySelector('#b-accion'); return !!b && !b.hidden && b.getClientRects().length > 0 && b.textContent.includes('Seguir la ciclorruta'); });
   const llegar = async (limite = 90000) => {
-    const t0 = Date.now(), abajo = new Set();
+    const t0 = Date.now(), abajo = new Set(); let lejos = null;
     const apretar = async teclas => { for (const k of [...abajo]) if (!teclas.includes(k)) { await p.keyboard.up(k); abajo.delete(k); } for (const k of teclas) if (!abajo.has(k)) { await p.keyboard.down(k); abajo.add(k); } };
     while (Date.now() - t0 < limite) {
       if (await cerrarPagina()) { await apretar([]); continue; }
-      const e = await estado(); if (e.cicloviaCerca) break;
+      const e = await estado(); if (e.cicloviaCerca && await ofreceCarrera()) break;
       const c = await p.evaluate(() => window.RUN_CITY.cicloviaMasCercana(400)); if (!c) throw new Error('no hay ciclovía cerca');
-      const ang = Math.atan2(c.punto[0] - e.x, c.punto[1] - e.z) + e.camara.yaw, adelante = Math.cos(ang), lado = Math.sin(ang);
+      /* ya encima, pero el botón ofrece otra cosa: al punto más cercano de este tramo que quede a 15 m o más (o al más lejano) */
+      const dista = q => Math.hypot(q[0] - e.x, q[1] - e.z);
+      if (lejos && dista(lejos) < 3) lejos = null;
+      if (e.cicloviaCerca && !lejos) lejos = c.puntos.reduce((m, q) => { const a = dista(m), b = dista(q); return a >= 15 ? (b >= 15 && b < a ? q : m) : b > a ? q : m; });
+      const meta = lejos || c.punto, ang = Math.atan2(meta[0] - e.x, meta[1] - e.z) + e.camara.yaw, adelante = Math.cos(ang), lado = Math.sin(ang);
       const teclas = []; if (adelante > 0.38) teclas.push('KeyW'); if (adelante < -0.38) teclas.push('KeyS'); if (lado > 0.38) teclas.push('KeyD'); if (lado < -0.38) teclas.push('KeyA');
       await apretar(teclas.length ? teclas : ['KeyW']);
       await p.waitForTimeout(120);
@@ -201,8 +209,16 @@ try {
     await p.keyboard.down('KeyB');
     await esperar(() => window.RUN_CITY.estado().velocidad < 0.3, undefined, 15000);
     await p.keyboard.up('KeyB');
-    if ((await estado()).cicloviaCerca) break;
-    assert.ok(intento < 4, 'no logra quedarse quieto junto a la ciclovía');
+    /* y se lee el botón: junto a un guía dice «Hablar con…», que manda sobre la ciclorruta; ahí se rueda un poco más y se vuelve a buscar.
+       El botón dura un segundo más al salirse, así que también se mira que la ciclovía siga al lado */
+    if (await p.waitForFunction(() => { const b = document.getElementById('b-accion'); return !b.hidden && b.textContent.includes('ciclorruta') && !!window.RUN_CITY.cicloviaMasCercana(4.3); }, undefined, { timeout: 4000 }).then(() => true, () => false)) break;
+    const q = await estado();
+    assert.ok(intento < 4, 'no logra quedarse quieto junto a la ciclovía: ' + JSON.stringify({ x: q.x, z: q.z, cerca: q.cicloviaCerca, boton: await p.locator('#b-accion').textContent() }));
+    if (q.cicloviaCerca) {
+      const tecla = ['KeyS', 'KeyD', 'KeyA', 'KeyW'][intento]; await p.keyboard.down(tecla);
+      await p.waitForFunction(([x, z]) => { const e = window.RUN_CITY.estado(); return e.pausa || Math.hypot(e.x - x, e.z - z) > 14; }, [q.x, q.z], { timeout: 15000 }).catch(() => {});
+      await p.keyboard.up(tecla);
+    }
   }
   await dentro('#b-accion');
   await p.locator('#b-accion').tap();
@@ -330,7 +346,7 @@ try {
   { const f0 = await estado(); assert.equal(f0.fallos, 0, 'cuadros con error antes de recargar: ' + f0.ultimoFallo); }
   /* se siembra al abrir la página nueva (al salir, el juego guarda la partida y pisaría lo sembrado antes) */
   await p.addInitScript(() => { if (!sessionStorage.getItem('sembrado')) { sessionStorage.setItem('sembrado', '1'); localStorage.setItem('runcity.v1', JSON.stringify({ prologoVisto: true, estrellas: 9, ajustes: { manejo: 'avanza', hora: 'noche', clima: 'despejado' } })); } });
-  await p.goto(srv.url + '/juego/?semilla=11&negocio=movil&idioma=es');
+  await p.goto(srv.url + '/juego/?mundo=orbe&semilla=11&negocio=movil&idioma=es');
   await esperar(() => window.RUN_CITY?.listo && window.RUN_CITY.estado().portada, undefined, 120000);
   /* la noche: el cielo oscuro, las estrellas, y los faroles cercanos encendidos con luz de verdad */
   await esperar(() => { const a = window.RUN_CITY.estado().ambiente; return a.noche > 0.9 && a.luces >= 1 && a.estrellas > 0.5; });

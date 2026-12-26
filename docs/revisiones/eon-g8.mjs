@@ -15,7 +15,7 @@ try{
    await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
    p.on('pageerror',e=>informe.errores.push(String(e)));p.on('response',r=>{if(r.status()>=400)informe.errores.push(r.status()+' '+r.url());});
    await p.addInitScript(({hora,clima})=>{if(!sessionStorage.getItem('g8')){sessionStorage.setItem('g8','1');localStorage.setItem('runcity.v1',JSON.stringify({prologoVisto:true,ajustes:{hora,clima,manejo:'libre',sonido:false}}));}},{hora,clima});
-   await p.goto(srv.url+'/juego/?semilla=11');
+   await p.goto(srv.url+'/juego/?mundo=orbe&semilla=11');
    const wait=(f,a)=>p.waitForFunction(f,a,{timeout:120000});
    await wait(()=>window.RUN_CITY?.listo&&window.RUN_CITY.estado().portada);
    await wait(([h,c])=>{const a=window.RUN_CITY.estado().ambiente;return a&&a.modo===h&&a.clima===c&&(c==='llovizna'?a.lluvia>.5:c==='neblina'?a.neblina>.5:a.noche>.9&&a.luces>=1);},[hora,clima]);

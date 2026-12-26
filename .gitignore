@@ -43,3 +43,6 @@ google-services.json
 .env.*
 !.env.example
 mundo/tuberia/valle/.cache/
+
+# lo que dejan las pruebas de cine
+capturas-cine/

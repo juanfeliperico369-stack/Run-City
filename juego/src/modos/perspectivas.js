@@ -24,7 +24,7 @@ import { THREE, planoEn } from '../motor.js';
 import { leer as leerEnVoz, vozDisponible, callar } from '../voz.js';
 
 const BERRIO = [14627.8, 26012];   // el corazón del Centro (la estación de Las Bicis del Parque Berrío, hitos-valle.json)
-const LUCES = [['🌅 Atardecer', 17.7], ['🌃 Noche', 20.6], ['🌄 Mañana', 7.2], ['☀️ Mediodía', 12]];
+const LUCES = [['🌅 Atardecer', 17.7], ['🌃 Noche', 20.6], ['🌄 Mañana', 7.2], ['☀ Mediodía', 12]];
 const r = g => g * Math.PI / 180;
 
 /* tipo: 'cerro' (el ojo en la cima, 6 m sobre el suelo), 'aire' (el dron, de `desde` a `hasta`, a `alto` m sobre el relieve) o

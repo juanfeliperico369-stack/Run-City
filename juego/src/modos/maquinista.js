@@ -101,7 +101,7 @@ export class Maquinista extends PaseoRiel {
     if (this.puertas === 'abiertas') { this.tPuertas += dt; this.v = 0; this.textoAccion = this.tPuertas >= PUERTAS_S ? '🚪 Cerrar y salir' : '⏳ Subiendo la gente…'; }
     else {
       this.v = Math.max(0, this.v + acelDe(this.muesca, this.v) * dt);
-      if (this.v > this.vmax + 5 / 3.6) { this.muesca = -6; this.comodidad = Math.max(0, this.comodidad - 15); this._aviso('⚠️ ATP: más de ' + Math.round(this.vmax * 3.6) + ' km/h, frenado de emergencia'); }
+      if (this.v > this.vmax + 5 / 3.6) { this.muesca = -6; this.comodidad = Math.max(0, this.comodidad - 15); this._aviso('⚠ ATP: más de ' + Math.round(this.vmax * 3.6) + ' km/h, frenado de emergencia'); }
       this.recorrido += this.v * dt;
       const falta = this.P.largo - this.recorrido;
       if (falta < -ANDEN) {   /* se pasó: la estación queda sin servicio y sigue el tramo siguiente desde donde va */

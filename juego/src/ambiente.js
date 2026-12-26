@@ -128,6 +128,7 @@ export class Ambiente {
     const solMeta = (zona.luz.sol * 5.2) * (1 - n) * (1 - 0.55 * this.nubes) + 0.55 * n;
     this.sol.intensity += (solMeta - this.sol.intensity) * k;
     if (p) { this.sol.position.set(p.x + this.dir.x * 150, p.y + this.dir.y * 150, -p.z - this.dir.z * 150); this.sol.target.position.set(p.x, p.y, -p.z); }
+    this.mundo.cieloVidrios?.(E.background, E.fog.color);
     this.mundo.luzBarrio(zona, n, k);   // las ventanas cambian de barrio con el paso del cielo (A‑6)
     /* las estrellas y la luna siguen a la cámara (están "en el infinito") */
     const cam = this.camara;

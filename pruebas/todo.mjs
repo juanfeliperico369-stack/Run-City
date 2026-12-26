@@ -25,11 +25,14 @@ const pasos = [
   [process.env.PYTHON || 'python3', ['-B', '-m', 'unittest', 'discover', '-s', 'pruebas', '-p', 'test_entrada_android.py', '-v']],
   [process.execPath, ['pruebas/compatibilidad.mjs']],
   [process.execPath, ['pruebas/sintaxis-juego.mjs']],
+  [process.execPath, ['juego/pruebas/fondo-quieto.mjs']],
   [process.execPath, ['pruebas/vehiculos-partida.mjs']],
   [process.execPath, ['pruebas/racha-catalogo.mjs']],
   /* los 100 niveles, las temporadas y los idiomas (25‑dic) */
   [process.execPath, ['pruebas/progreso.mjs']],
   [process.execPath, ['pruebas/idiomas.mjs']],
+  /* el anexo de la historia sale del contenido: no se desfasa */
+  [process.execPath, ['herramientas/historia.mjs', '--comprobar']],
   /* 25‑dic: la banda sonora y la misión de Guatapé */
   [process.execPath, ['pruebas/musica.mjs']],
   [process.execPath, ['pruebas/mision-guatape.mjs']],

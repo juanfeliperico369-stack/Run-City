@@ -7,6 +7,11 @@ let mal = 0; const ok = (c, t) => { if (!c) { mal++; console.log('✗', t); } };
 const T = leer('contenido/run-city/temporadas.json'), V = leer('contenido/run-city/vestuario-temporadas.json').items, en = leer('contenido/idiomas/en.json'), pide = [];
 for (const t of T.temporadas) pide.push(t.nombre, t.titulo, t.entrada, t.reto, t.cierre);
 for (const e of T.ediciones) pide.push(e.nombre); for (const v of V) pide.push(v.nombre, v.causa);
+/* (25‑dic) y lo que se lee en la Historia y en la calle: las 112 páginas, los logros, la agenda de los mentores, el álbum, las pistas y los vecinos */
+const C = f => leer(`contenido/run-city/${f}.json`), hondo = (x, claves, k = '') => { if (typeof x === 'string') { if (claves.includes(k)) pide.push(x); } else if (Array.isArray(x)) for (const y of x) hondo(y, claves, k); else if (x) for (const [j, y] of Object.entries(x)) hondo(y, claves, j); };
+hondo(C('paginas').paginas, ['titulo', 'texto']); hondo(C('logros-estrellas'), ['frase_editorial']); hondo(C('album-valle'), ['dato']); hondo(C('pistas-senor-lugares'), ['texto']);
+for (const f of ['agenda-mentores-orbe', 'agenda-mentores-valle']) hondo(C(f), ['titulo', 'objetivo', 'saludo', 'inicio', 'victoria', 'reintento']);
+hondo(C('personalidades-valle'), ['frases', 'oficios']); hondo(C('vida-ciudad'), ['frases', 'saludo', 'mensaje_inicio', 'mensaje_fin', 'titulo']);
 for (const x of pide) ok(en[x], 'falta en inglés: ' + x);
 for (const id of Object.keys(IDIOMAS)) { if (id === 'es') continue; const d = leer(`contenido/idiomas/${id}.json`);
   for (const [k, v] of Object.entries(d)) { ok(v && v.trim(), id + ' vacío: ' + k); ok([...k.matchAll(/\{\d\}/g)].sort().join() === [...v.matchAll(/\{\d\}/g)].sort().join(), id + ' pierde un número: ' + k); }

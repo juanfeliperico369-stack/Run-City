@@ -2,6 +2,57 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 25‑dic‑2026 · 0.69.0 «Hecho a mano» (el diseño propio y la optimización)
+- **El pedido del autor:** «que no parezcan hechos por la IA, usa nuevas tipografías, haz de los dibujos un poco más original… termina lo que falte y haz optimización».
+- **Las letras** (`juego/tipos/`, licencia OFL): Londrina para los títulos, Chivo para leer y Faustina para lo editorial. Van dentro del juego, sin pedir nada a internet.
+- **Los dibujos** (`herramientas/tipos/tallar.py`): 110 íconos propios de corte recto, como tallados, en los botones y en vez de los emojis. Los 13 retratos se dibujaron de nuevo, cada uno con su cara.
+- **Los marcos** (`juego/taller.css`): bordes, rótulos, casillas y deslizadores propios, también en la Página Oficial.
+- **Los idiomas:** 131 textos de los menús que salían en inglés, traducidos a los otros diez idiomas. Falta la revisión de hablantes, y los textos largos de la historia en esos diez.
+- **La optimización, medida en El Poblado** (Chromium sin tarjeta gráfica, CPU 4×): el cuadro pasa de 335.000 a 209.000 triángulos, porque el valle de lejos ya no se dibuja a la espalda (`valle-lejano.js`; 18 vistas comparadas, ningún píxel distinto). El tráfico vivo baja de 727 a 252 ms en 16 s y se mueve una sola vez por cuadro en los equipos lentos. La mediana del cuadro, de 133 a 100 ms. En pausa, el fondo quieto ya no se redibuja sin parar: el toque responde en 83 ms y no en 636.
+- **Los diez repositorios del video del autor:** revisados en `docs/HERRAMIENTAS-DE-ESTUDIO.md`. No se agregó ninguna dependencia.
+- **El carro atravesado:** si un carro paraba de lado y uno seguía derecho, el jugador se quedaba pegado a su costado para siempre (con una pared al lado o dos carros seguidos; en la CI, 4 minutos en Orbe II). Ahora, tras un segundo y medio, lo rodea (`jugador.js`; `juego/pruebas/carro-atravesado.mjs`, 24 casos: antes fallaban 8).
+- **Run Scooter 3.1.0:** publicó hoy y cambió la sombra de los cinco íconos de las entregas; el contenido se volvió a exportar (`c08c243`). Lo publicado allá es su `main`: hay que exportar desde GitHub, no desde un clon local viejo.
+- ⏳ Sin probar: un celular de verdad.
+
+## 25‑dic‑2026 · 0.68.0, el cierre
+- **Se quitó la bajada por Las Palmas** («Nada de palmas», el autor): el modo, su vía, sus textos en los 12 idiomas, su prueba y sus herramientas; también salió del lema de la portada y de la tienda, y de los planes de lanzamiento y comunidad. No alcanzó a publicarse. Una partida nueva empieza en Orbe, a pie y sin nada.
+- Se unió la rama del PR #217 (la ciudad moderna) con lo que queda del #218.
+- `herramientas/idiomas/armar.py` ya no borra lo traducido directo en los JSON.
+- **Arrancar ya no se traba en equipos lentos:** los programas de sombreado se preparan de a uno por cuadro (`acabado.js`, `_avanzar`). Antes iban todos juntos: en el emulador era un cuadro de 15 s.
+- En vertical, el nombre del lugar va al lado del nivel y no se monta con él.
+- La prueba del emulador da 45 s a la respuesta del protocolo (dibuja sin tarjeta gráfica). Lo que comprueba del juego no cambió.
+- ⏳ Sin probar: un celular modesto de verdad.
+
+## 25-dic-2026 · 0.68.0 «La ciudad moderna» (fachadas, cubiertas, historia y lanzamiento)
+- **Las fachadas** (`comun/modelos/fachadas.js`, el punto 1 de `docs/RELEVO-25DIC.md`): 13 capas en una sola textura (`DataArrayTexture`), con 10 fachadas y 3 cubiertas. Cada edificio toma la suya por su destino, su tipología o su altura (`capaDe`). El dibujo se hace en el teléfono, sin archivos de imagen.
+- **Los vidrios** (`juego/src/mundo.js`): reflejan el cielo y el sol, unas ventanas tienen cortina, y de noche cada una se prende por su cuenta. Las oficinas llevan vidrio de espejo. Sobraron el `emissiveMap` y el cambio de programa al anochecer.
+- **Los techos:** teja, terraza o zinc, y un tanque de agua en algunas terrazas de menos de 400 m².
+- **Los pisos enteros:** en `arquitectura.js` las ventanas ya no quedan cortadas en la esquina ni en la cornisa; los balcones caen frente a la suya.
+- **El costo** (Chromium sin tarjeta gráfica, CPU 4×, dos vueltas alternadas, 0.66 → 0.68): el Centro, de 433/450 a 400/400 ms de mediana y de 59 a 59 llamadas; El Poblado, 200 ms y 56 llamadas en los dos. No se vio más lento. **Falta medirlo en un celular de verdad.**
+- **Orbe II:** al salir del puente del Río de las Fincas la vía daba un salto de 1,6 m, porque el piso de la orilla alta quedaba por encima del tablero. Arreglado en `generar.mjs`; solo cambió el sector H‑N1.
+- **La falla intermitente de `navegador.mjs`:** la bici a veces quedaba a 6 m de Don Gustavo, y ahí el botón ofrece hablar con él, no correr. La prueba ahora lee el botón y sigue rodando hasta que ofrece la ciclorruta. El juego estaba bien.
+- **Los documentos:** `docs/HISTORIA-RUN-CITY.md` (el relato y, en el anexo, todos los textos del juego), `docs/PLAN-DE-LANZAMIENTO.md` (con la comunidad), y al día con el modelo nuevo el mercado, la F7, la biblia y `SECURITY.md`. Preguntas nuevas: N‑3 y N‑4.
+- **La M‑15 de Guatapé se jugó entera** en el navegador: del pueblo al agua, la lancha, las 8 páginas y la entrega, con teclas y botones (`juego/pruebas/mision-guatape-navegador.mjs`; tarda varios minutos y se corre a pedido, no en la CI).
+- Probado, todo en verde: `juego/pruebas/todo.mjs --sin-navegador`, `pruebas/todo.mjs`, `navegador`, `orbe-ii`, `centro-rendimiento` (40 llamadas en el p95, tope 45), `cine-navegador`, `contraste-y-formas` y el validador de Orbe II. Capturas de antes y después en El Poblado, Las Palmas, el Centro y la ladera: `docs/revisiones/2026-12-25-ciudad-moderna-antes-y-despues.jpg`. Después de esas pruebas solo se subió la luz de las ventanas de las casas de noche, visto en capturas.
+- **La web en pantallas pequeñas** (`juego/pruebas/web-pantallas.mjs`, nueva y en la CI): 360 × 640, 640 × 360 y 860 × 412 con toques reales, de la portada a «Abrir todo», que queda guardado al recargar. Encontró que en horizontal la ficha del nivel se montaba con la de la misión: corregido. La colección de la web ya no habla de comprar, porque ahí no se vende nada.
+- **Idiomas:** la Historia, los logros, la agenda de los 8 mentores, el álbum del valle, las pistas, los vecinos y las 112 páginas salían en español aunque se jugara en otro idioma. Ahora están en inglés (de 809 a 1.584 textos), y los otros diez idiomas caen al inglés. En la portada, el Garaje, la Historia y los Ajustes ya solo quedan en español los nombres propios. `pruebas/idiomas.mjs` lo vigila. Falta que alguien que hable cada idioma lo revise, y pasar esos textos nuevos a los otros diez.
+- **Leer en voz alta, en el idioma del juego:** en otro idioma, una voz en español leía el texto. Ahora la página se lee traducida y con una voz en inglés; sin esa voz, el botón no sale (`juego/pruebas/sin-prisa-y-voz.mjs`).
+- **Run Scooter 3.0.0:** publicó hoy y movió los íconos de las entregas a `trazo.js`; nuestra copia dejó de coincidir y la CI quedó en rojo. El exportador ya los saca de ahí, trae los cinco dibujos nuevos y falla si alguno falta. `comun/sin-fin` sigue en la copia de `a4dcedc`.
+- **Unida con «La bajada» (0.67.0, PR #218):** la rama de la otra sesión entra entera, con sus commits. Se quitaron 9 capturas de prueba que las dos ramas habían subido por error (`capturas-cine/`).
+- **El paquete de Windows** no se armaba (en la 0.66.0 la CI quedó en rojo ahí): Node no importa rutas `D:\…` y el `tar` de Git no arma ZIP. Corregido en `herramientas/escritorio/construir.mjs`. Tampoco tenía el fabricante, que Windows exige: queda «Run City», sin nombre propio, hasta que el autor diga cuál va.
+- **La pausa responde al toque:** con un panel abierto, la ciudad quieta de atrás se dibujaba a toda velocidad. Desde que el juego abre en Las Palmas eso atascaba a ratos el emulador de Android, en las dos ramas. Ahora ese fondo se dibuja a lo sumo 5 veces por segundo y nunca más de la quinta parte del tiempo (`FondoQuieto`, en `juego/src/acabado.js`). A CPU 4× sin tarjeta gráfica, el toque de «Seguir» bajó de 636 a 83 ms.
+- **El letrero del barrio** ya no se monta sobre el nivel en pantallas de 360 px cuando el nombre es largo.
+- **Falta:** medir en un celular de verdad y oír ahí la música; las 112 páginas y los vecinos en los otros idiomas.
+## 25-dic-2026 · 0.67.0 «La bajada» (el juego arranca bajando en moto por Las Palmas)
+- **El pedido:** «Sí, que arranque con la bajada por Las Palmas». Una partida nueva abre en el valle, a las 5:45 de la tarde, con una portada de un solo botón. Son 3 km de la vía real y unos 2 minutos, con El Poblado encendiéndose al fondo. Quien ya tenía partida sigue donde iba y la encuentra en la portada y en la pausa del valle («La bajada»).
+- **Se juega así:** la palanca mueve la moto de lado; pasar raspando encadena; el botón grande levanta la rueda; hay páginas para recoger, derrape con empuje, récord y medalla. Se puede saltar en cualquier momento.
+- **La historia:** es el futuro. La moto es prestada y al terminar se vuelve «meses antes, en una isla», a pie y sin nada: el prólogo de siempre.
+- **Los archivos:** `juego/src/bajada.js` (el modo, con el mismo trato que las carreras), `herramientas/ruta-bajada.py` (saca la vía de los datos del valle) y `herramientas/medir-bajada.mjs` (mide dónde hay asfalto, entre el separador y el andén). Si se rehace el valle o cambia el dibujo de las vías, se corren las dos, en ese orden.
+- Sin red y sin haber bajado el valle, la partida nueva empieza en la isla, como antes. Run City Directo no cambia.
+- Los textos nuevos van en los 12 idiomas.
+- Probado: `juego/pruebas/bajada.mjs --entera` (la bajada de punta a punta con teclas, la pausa, el paso a la isla y volver a abrir) y las pruebas que abrían el juego en la isla; capturas a 412 × 860 y 860 × 412.
+- **Falta:** probarla en un celular modesto de verdad y compartir el clip.
+
 ## 25-dic-2026 · 0.66.0 «La primera edición» (temporadas, juego gratis, 12 idiomas, música y Guatapé)
 - **El modelo nuevo** (pedido del autor del 25‑dic): gratis, 100 niveles en 10 temporadas y todo se gana jugando. La tienda vende cosas sueltas o la versión desbloqueada (US$ 3). Los anuncios (uno por nivel), las donaciones y los pagos están programados y **apagados**: faltan las cuentas del autor (`contenido/run-city/negocio.json`).
 - **Las ediciones** (`RUN_CITY_NEGOCIO`: web, movil, descarga, completa), la Página Oficial (`sitio/`, sale en `/oficial/`) y el escritorio para Windows, Mac y Linux (`herramientas/escritorio/`, `.github/workflows/escritorio.yml`).
@@ -24,14 +75,14 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 ## 22-dic-2026 · 0.64.0 «La isla de Orbe» (A6, fase 1)
 - **La costa** (`mundo/orbe/expansion-v2/isla.mjs`): una silueta redibujada de 42 puntos, con la caleta del sur, Punta Sal, la bahía de las Fincas, el cabo del Faro, la bahía de Brisamar, los Farallones, la Ensenada del Norte, el Cabo de la Bruma y la caleta del oeste. Un fractal de punto medio (de 900 m a 50 m, con semilla) le pone cabos y entrantes. No se mueve donde están los hitos, los caminos, las playas ni la costa de la ciudad de hoy. Si la costa se cruzara consigo misma, el generador se detiene.
 - **El relieve** (`generar.mjs`): el dominio deformado (nada de colinas redondas) y crestas en la cordillera. La orilla vieja de la capital ya no es un escalón: se funde con el campo en 450 m.
-- **Tres ríos:** el de los Lagos (710 m), la Quebrada de la Bruma (525 m) y el de las Fincas (2,3 km). Tienen cauce con meandros y bajan siempre. Llevan un puente de 58 m donde los cruza el Corredor Costero Oriental.
+- **Tres ríos:** el de los Lagos (710 m), la Quebrada de la Bruma (525 m) y el de las Fincas (2,3 km). Tienen cauce con meandros y bajan siempre. El de las Fincas lleva un puente de 58 m donde lo cruza el Corredor Costero Oriental.
 - **El validador** (`validar-mundo.mjs`, § 7): a pie (90 %, la pendiente del motor) se llega desde el Kilómetro Cero al 99,99 % de la tierra donde uno se para. Los ríos y las lagunas se nadan. Quedan 12 puntos sueltos en un hueco de la ciudad de hoy, que no se toca.
 - **El mapa base** de Orbe II, repintado: la isla entera.
 - **Las pruebas:**
   - `validar-mundo`, `validar` y `validar-relieve` pasan;
   - `juego/pruebas/todo.mjs --sin-navegador` y `pruebas/todo.mjs`, en verde;
   - `orbe-ii.mjs` en el navegador: Brisamar, el muelle, la vuelta y la noche, sin errores;
-  - capturas a 412 × 860 del puente, la quebrada, los lagos y la costa norte.
+  - capturas a 412 × 860 de la quebrada, los lagos y la costa norte. (Corregido el 25‑dic: aquí decía también «del puente», y no se había visto. Al verlo apareció un salto en la vía, arreglado en la 0.68.)
 - **Falta:** que el autor la juegue y diga si quiere más acantilados o más playas.
 
 ## 21-dic-2026 · la auditoría del APK (fase 4, sin cambiar la versión)

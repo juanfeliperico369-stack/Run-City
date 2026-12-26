@@ -7,7 +7,7 @@ import { THREE, cargarMotor } from './motor.js';
 import { GPS, claseIcono } from './gps.js';
 import { Cine } from './cine.js';
 import { ResolucionDinamica } from './resolucion-dinamica.js';
-import { Acabado } from './acabado.js';
+import { Acabado, FondoQuieto } from './acabado.js';
 import { arteDeBarrios, conEmblematicos } from './valle-compartido.js';   // (9‑dic) lo mismo en Run City y en las ediciones 3D
 import { MundoOrbe, CORTE } from './mundo.js';
 import { Jugador } from './jugador.js';
@@ -169,7 +169,7 @@ async function iniciar() {
   } : null;
   const arteBarrios = arteGuatape || arteDeBarrios(arteValle);
   const piezasActivas = mundoId === 'valle' && piezasValle ? conEmblematicos(piezasValle) : piezasValle;
-  const mundo = new MundoOrbe({ escena, zonas, base: mundoId ? MUNDOS[mundoId].base : '../mundo/orbe/ciudad/', radio: radioMundo, piezas: piezasActivas, arteBarrios, tipologias, semaforos: mundoId ? MUNDOS[mundoId].semaforos || null : null });
+  const mundo = new MundoOrbe({ escena, zonas, base: mundoId ? MUNDOS[mundoId].base : '../mundo/orbe/ciudad/', radio: radioMundo, piezas: piezasActivas, arteBarrios, tipologias, semaforos: mundoId ? MUNDOS[mundoId].semaforos || null : null, ladoFachada: calidad === 'baja' ? 256 : 512 });
   /* el detalle lejano según la calidad: el decorado hasta 140 m del sector en media y 70 en baja (en alta, todo), y la sombra solo de los sectores a menos de su alcance */
   mundo.decoradoHasta = calidad === 'alta' ? Infinity : calidad === 'media' ? 140 : 70; mundo.sombraHasta = lado + 60;
   mundo.detalleExtra = calidad === 'alta' ? 200 : calidad === 'media' ? 120 : 60;   /* el detalle de fachadas y el decorado se arman hasta ahí */
@@ -506,6 +506,7 @@ async function iniciar() {
   const entrarBolsillo = () => { bolsillo = true; document.body.classList.add('bolsillo'); render.setPixelRatio(Math.max(0.2, 160 / Math.min(innerWidth, innerHeight))); tam(); CORTE.uActivo.value = 0; };
   const salirBolsillo = () => { if (!bolsillo) return; bolsillo = false; document.body.classList.remove('bolsillo'); render.setPixelRatio(resolucion.ratio); resolucion.limpia(); tam(); CORTE.uActivo.value = 1; };
 
+  const quietoTras = new FondoQuieto();
   let pausado = true, enPortada = true, menosMovimiento = guardado.ajustes.menosMovimiento;
   let guardadoOK = true;
   const guardar = () => { guardado.hora = Math.round(ambiente.hora * 100) / 100; if (jugador.biciJ) guardado.bici.hab = Math.round(jugador.biciJ.hab * 1000) / 1000; guardado.vehiculo = circuito?.activo && circuito.vehAntes ? circuito.vehAntes : jugador.id; guardado[campoPos] = [Math.round(jugador.e.x * 10) / 10, Math.round(jugador.e.z * 10) / 10]; const ok = G.guardar(guardado); if (!ok && guardadoOK) hud.avisar('No se pudo guardar. Revisa el almacenamiento antes de cerrar.'); guardadoOK = ok; return ok; };
@@ -615,6 +616,8 @@ async function iniciar() {
   /* el tamaño de la interfaz (Ajustes): escala botones, paneles y textos; nunca por debajo de 0,92 (48 px × 0,92 ≥ 44 px) */
   /* 25‑dic: si con la letra elegida la pantalla queda corta (menos de 740 px), la portada se compacta (con menos de 560, los modos van de a tres): el último botón se salía */
   let escalaUi = 1; const portadaJusta = () => { const h = innerHeight / escalaUi; document.body.classList.toggle('portada-justa', h < 740); document.body.classList.toggle('portada-minima', h < 560); };
+  /* en los idiomas de palabras largas la hoja crece: si va a tapar el lema, el lema se guarda (no se asoma a medias) */
+  { const hoja = document.querySelector('#portada .hoja'), lema = document.querySelector('#portada .lema'); if (hoja && lema && window.ResizeObserver) new ResizeObserver(() => { const a = hoja.getBoundingClientRect(), b = lema.getBoundingClientRect(); lema.classList.toggle('guardado', b.height > 0 && a.left < b.right && a.top < b.bottom + 2); }).observe(hoja); }
   const aplicarEscala = e => { escalaUi = Math.max(0.92, Math.min(1.3, +e || 1)); document.documentElement.style.setProperty('--escala-ui', String(escalaUi)); portadaJusta(); };
   addEventListener('resize', portadaJusta);
   aplicarEscala(guardado.ajustes.escalaUi);
@@ -1012,10 +1015,9 @@ async function iniciar() {
   /* 6‑dic (noche): el Maquinista y los Miradores en la portada del valle (antes de la racha de bolsillo); desde la 0.54 (A7), en Run City */
   if (maquinista || perspectivas) {
     const fila = document.querySelector('#portada .fila'), antes = $('p-bolsillo');
-    const icono = d => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-    const nuevo = (id, d, titulo, sub, alClic) => { const b = document.createElement('button'); b.id = id; b.className = 'b48 papel'; b.innerHTML = `<span class="et-ico">${icono(d)}${titulo}</span><small>${sub}</small>`; b.onclick = alClic; fila.insertBefore(b, antes); };
-    if (maquinista) nuevo('p-maquinista', 'M4 17a8 8 0 0 1 16 0M12 17l4.5-5M12 17h.01', 'Maquinista', 'Conduce el tren y el tranvía', () => iniciarMaquinista());
-    if (perspectivas) nuevo('p-contemplar', 'M2 20l6.5-11 4 6 3-4.5L22 20zM15.5 6.5h.01', 'Miradores', 'Contempla el valle', () => contemplar());
+    const nuevo = (id, talla, titulo, sub, alClic) => { const b = document.createElement('button'); b.id = id; b.className = 'b48 papel'; b.innerHTML = `<span class="et-ico"><i class="talla" aria-hidden="true">${talla}</i>${titulo}</span><small>${sub}</small>`; b.onclick = alClic; fila.insertBefore(b, antes); };
+    if (maquinista) nuevo('p-maquinista', '🚇', 'Maquinista', 'Conduce el tren y el tranvía', () => iniciarMaquinista());
+    if (perspectivas) nuevo('p-contemplar', '⛰', 'Miradores', 'Contempla el valle', () => contemplar());
   }
   const rutaPrologo = () => { const e = guardado.prologo || { mision: 0 }; return prologo.misiones.map((m, i) => ({ id: m.id, nombre: prologoJ.nombre(m), objetivo: prologoJ.fichas.get(m.id)?.objetivo, estado: e.terminado || i < e.mision ? 'hecha' : i === e.mision ? 'actual' : 'pendiente' })); };
   const cronicaHistoria = () => {
@@ -1066,7 +1068,7 @@ async function iniciar() {
   let vAntes = 0;
 
   /* el bucle de paso fijo (el del motor): la física a 60 Hz, el dibujo interpolado */
-  let estadoVuelo = '', tJuego = 0, tDibujo = 0, cuadros = 0, fpsT = performance.now(), fps = 0, pasosCamara = 0, refYaw = null, refDir = 0;
+  let estadoVuelo = '', dtCalle = 0, tJuego = 0, tDibujo = 0, cuadros = 0, fpsT = performance.now(), fps = 0, pasosCamara = 0, refYaw = null, refDir = 0;
   if (new URLSearchParams(location.search).has('sin-sombras')) { render.shadowMap.enabled = false; sol.castShadow = false; }
   const stats = { pagina: 0, perdidas: 0, pistas: 0 };
   const bucle = new motor.Bucle({
@@ -1087,7 +1089,9 @@ async function iniciar() {
       else if (circuito?.activo) { circuito.antes(dt, ctrl); jugador.paso(dt, circuito.control(ctrl), refYaw); circuito.despues(dt); }   /* N4: las carreras de carros */
       else jugador.paso(dt, ctrl, refYaw);
       trafico.paso(dt,jugador.e,jugador.radio);
-      vivo.paso(dt,jugador.e,jugador.radio,ambiente.hora);
+      /* 25‑dic, optimización: si el cuadro trae varios pasos de física (un celular lento), la calle entera se mueve una sola vez, en el
+         último y con todo su tiempo. Con un paso por cuadro no cambia nada; el jugador y su choque siguen a 60 Hz */
+      dtCalle += dt; if (bucle.acum - dt < dt || dtCalle > dt * 4.5) { vivo.paso(dtCalle, jugador.e, jugador.radio, ambiente.hora); dtCalle = 0; }
       utileria.paso(dt, jugador);
       if (s5) camara.paso(dt, jugador.e);
       guardado.distancia_m += jugador.e.velocidad * dt;
@@ -1156,7 +1160,7 @@ async function iniciar() {
         const txtInterior = racha.activa || carrera.activa || paseo.activo ? null : interiores.texto(jugador.e, jugador.perfil().pie);
         aparcar.actualizar(carrera.activa || racha.activa);
         const lanz = racha.activa ? racha.puedeLanzar() : null;
-        hud.accion(interiores.activo ? txtInterior : paseo.activo ? (paseo.llegando ? null : paseo.textoAccion !== undefined ? paseo.textoAccion : '⏭ Bajarse en ' + paseo.P.hasta.nombre) : lanz ? (lanz.tipo === 'entregar' ? '✉️ Lanzar sobre (+25 %)' : '✉️ Lanzar al buzón') : carrera.activa ? '✕ Salir de la carrera' : puerta && enPuerta() ? puerta.texto : est ? valle.textoAccion(est) : menCerca ? '🤝 Hablar con ' + menCerca.act.nombre_mentor : txtInterior ? txtInterior : cerca ? '➜ Seguir la ciclorruta' : null);
+        hud.accion(interiores.activo ? txtInterior : paseo.activo ? (paseo.llegando ? null : paseo.textoAccion !== undefined ? paseo.textoAccion : '⏭ Bajarse en ' + paseo.P.hasta.nombre) : lanz ? (lanz.tipo === 'entregar' ? '✉ Lanzar sobre (+25 %)' : '✉ Lanzar al buzón') : carrera.activa ? '✕ Salir de la carrera' : puerta && enPuerta() ? puerta.texto : est ? valle.textoAccion(est) : menCerca ? '🤝 Hablar con ' + menCerca.act.nombre_mentor : txtInterior ? txtInterior : cerca ? '➜ Seguir la ciclorruta' : null);
         sonido.rodar(v, jugador.perfil().pie, jugador.vehiculo.tipo);
       }
       if (pausado) lineasVelocidad(0);
@@ -1215,7 +1219,10 @@ async function iniciar() {
         }
       }
       /* con la Sala o el Puesto de Control abiertos, el panel tapa el valle: no se dibuja (menos batería en el celular) */
-      acabado.dibujar(escena, bolsillo ? camara2d : camara3);
+      /* (25‑dic) en pausa, detrás de un panel el fondo está quieto: se redibuja a lo sumo 5 veces por segundo y, si el teléfono va
+         apretado, solo la quinta parte del tiempo. El menú responde al toque y se gasta menos batería. La portada y la postal, igual */
+      if (quietoTras.dibuja(ahora, pausado && hud.panelAbierto && !enPortada && !postal && !bolsillo, lienzo.width + 'x' + lienzo.height)) { if (!bolsillo) valleLejano?.recortar(camara3); acabado.dibujar(escena, bolsillo ? camara2d : camara3); }
+      else acabado.saltado();
       const contextoRes=pausado||enPortada||postal||bolsillo||document.hidden?null:(carrera.activa?'carrera':(s5?camara.perspectivaActual:'libre'));
       const ratioNuevo=resolucion.cuadro(performance.now(),contextoRes);
       if(ratioNuevo!==null)render.setPixelRatio(ratioNuevo);
@@ -1261,7 +1268,7 @@ async function iniciar() {
     /* la ruta que muestra el GPS (la del motor: llega a la vía más cercana al destino y no cruza manzanas), con el destino al
        final: la sigue el piloto de las pruebas que maneja mirando el GPS, como una persona */
     rutaGPS: () => gps.ruta?.puntos?.length ? [...gps.ruta.puntos, ...(gps.destino?.p ? [gps.destino.p] : [])].map(q => [q[0], q[1]]) : null,
-    cicloviaMasCercana: (r = 200) => { const c = mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, r); return c ? { d: c.d, punto: c.tramo.puntos[c.i - 1], tramo: c.tramo.id } : null; }
+    cicloviaMasCercana: (r = 200) => { const c = mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, r); return c ? { d: c.d, punto: c.tramo.puntos[c.i - 1], tramo: c.tramo.id, puntos: c.tramo.puntos } : null; }
   };
 }
 

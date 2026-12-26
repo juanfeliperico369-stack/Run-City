@@ -44,13 +44,13 @@ function vozDeMentiras(voces) {
 }
 
 /* una página nueva con el guardado dado y la voz de mentiras con estas voces */
-async function abrir(guardado, voces) {
+async function abrir(guardado, voces, idioma = '') {
   const ctx = await nav.newContext({ viewport: { width: 412, height: 860 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true }), p = await ctx.newPage();
   p.on('pageerror', e => errores.push(String(e)));
   p.on('console', m => { if (m.type() === 'error' && !/^Failed to load resource/.test(m.text())) errores.push(m.text().slice(0, 300)); });
   await p.addInitScript(vozDeMentiras, voces);
   await p.addInitScript(g => { if (!sessionStorage.getItem('s')) { sessionStorage.setItem('s', '1'); localStorage.clear(); localStorage.setItem('runcity.v1.orbe-ii', g); } }, JSON.stringify(guardado));
-  await p.goto(srv.url + '/juego/?mundo=orbe-ii&depurar');
+  await p.goto(srv.url + '/juego/?mundo=orbe-ii&depurar' + (idioma && '&idioma=' + idioma));
   await listo(p);
   return { ctx, p };
 }
@@ -137,6 +137,15 @@ try {
     /* el HUD muestra los segundos de verdad: más de tres minutos */
     await p.waitForFunction(() => { const e = window.RUN_CITY.estado(); return e.racha.reloj < 235 && e.racha.reloj > 180 && /⏱ 3:\d\d/.test(document.getElementById('mision').textContent); }, null, { timeout: 60000 });
     a8.hud = (await p.locator('#mision').textContent()).match(/⏱ \d:\d\d/)[0];
+    await ctx.close();
+  }
+
+  /* ---------- (0.68) en inglés, la página se lee en inglés y con una voz en inglés ---------- */
+  {
+    const { ctx, p } = await abrir({ mundo: 'orbe-ii', perdidas: [1] }, [{ name: 'Prueba es-CO', lang: 'es-CO' }, { name: 'Prueba en-US', lang: 'en-US' }], 'en');
+    await p.locator('#p-historia').tap(); await p.locator('#panel button[data-leer]').first().tap();
+    await p.waitForFunction(() => window.__voz.dichos.length === 1, null, { timeout: 30000 });
+    const d = (await voz(p)).dichos[0]; assert.match(d.texto, /^Page 1\. The blank press\. Sunday/, 'lee la página en inglés'); assert.equal(d.voz, 'Prueba en-US', 'con una voz en inglés');
     await ctx.close();
   }
 

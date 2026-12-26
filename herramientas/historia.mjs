@@ -3,7 +3,7 @@
    de la marca ANEXO sale del contenido del juego, para que nunca se desfase. Uso: node herramientas/historia.mjs [--comprobar] */
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const R = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), C = f => JSON.parse(fs.readFileSync(path.join(R, 'contenido/run-city', f + '.json'), 'utf8')), D = path.join(R, 'docs/HISTORIA-RUN-CITY.md'), MARCA = '<!-- ANEXO: lo escribe herramientas/historia.mjs -->';
-const T = C('temporadas'), V = C('vestuario-temporadas').items, veh = C('vehiculos').vehiculos, P = C('prologo'), M0 = C('misiones-prologo').misiones, A1 = C('acto1-llegada'), A23 = C('actos-2-3-valle').actos, men = C('mentores').mentores, riv = C('prestigio-y-rival-orbe').repartidor_rival_b_p7, pis = C('pistas-senor-lugares').pistas, pag = C('paginas');
+const T = C('temporadas'), V = C('vestuario-temporadas').items, veh = C('vehiculos').vehiculos, P = C('prologo'), M0 = C('misiones-prologo').misiones, A1 = C('acto1-llegada'), A23 = C('actos-2-3-valle').actos, men = C('mentores').mentores, riv = C('prestigio-y-rival-orbe').repartidor_rival_b_p7, pis = C('pistas-senor-lugares').pistas, pag = C('paginas'), M15 = C('mision-guatape');
 const dicen = l => `- **${l.personaje}:** ${l.texto}`, bloque = (t, l) => (l.length ? `#### ${t}\n${l.map(dicen).join('\n')}\n` : ''), g = C('guion'), con = p => g.filter(l => l.id.startsWith(p)), o = [];
 const nom = new Map([...V.map(v => [v.id, v]), ...veh.map(v => [v.id, v]), ...T.ediciones.map(e => [e.id, e]), ...T.temporadas.map(t => [t.id, { nombre: `Título «${t.titulo}»` }])]);
 o.push('# Anexo: todo el texto de la historia, como está en el juego', '');
@@ -24,7 +24,7 @@ for (const a of [{ nombre: 'Acto 1 · La llegada', misiones: A1.misiones, pasos:
   if (a.cierre?.texto) o.push(`**Cierre.** ${a.cierre.personaje}: ${a.cierre.texto}`, '');
 }
 o.push(bloque('La bajada y la llegada', [...con('palmas_'), ...con('valle_')]), bloque('Acto 1', C('guion-acto1-valle').lineas), bloque('Actos 2 y 3', C('guion-actos-2-3-valle').lineas));
-o.push('## D. Guatapé', '', bloque('El embalse y las postales', [...con('guatape_'), ...C('guion-valle-guatape-extendido').lineas]));
+o.push('## D. Guatapé', '', `**${M15.id} · ${M15.nombre}** (con ${M15.mentor})`, pasosDe(M15.pasos), '', bloque('El embalse y las postales', [...con('guatape_'), ...C('guion-valle-guatape-extendido').lineas]));
 o.push('## E. Los guías de Orbe', '', ...men.map(m => `- **${m.nombre}** (${m.barrio}). ${m.biografia} *«${m.frase.replace(/[«»]/g, '')}»*`), '');
 o.push('## F. El rival', '', `**${riv.nombre_personaje}:** ` + Object.values(riv.reglas_jugabilidad.dialogos).map(x => `«${x}»`).join(' '), '');
 o.push('## G. Las siete pistas del Señor Lugares', '', ...pis.map(p => `${p.orden}. *${p.barrio}.* «${p.texto}»`), '');

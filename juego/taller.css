@@ -1,0 +1,89 @@
+/* Run City · el taller (25‑dic‑2026). El autor: «que no parezcan hechos por la IA, usa nuevas tipografías, haz los dibujos un poco más
+   originales». Va encima de estilos.css y comic.css y cambia la mano, no la estructura:
+   - la letra: Londrina para titulares y botones (sale de los letreros pintados en las calles de São Paulo), Chivo para leer y Faustina
+     para las páginas de EMSAY (las dos, de Buenos Aires y hechas para prensa). Licencia libre OFL: juego/tipos/LICENCIA-OFL.txt;
+   - los dibujos: «Tallas», los íconos propios en el lugar de los emojis (herramientas/tipos/tallar.py);
+   - el marco: un borde cortado a gubia, nunca igual de grueso, en vez de la tarjeta redonda de siempre;
+   - la sombra dura, solo donde hay algo que tocar primero. */
+@font-face { font-family: Tallas; src: url(./tipos/tallas.woff2) format('woff2'); font-display: block; }
+@font-face { font-family: Londrina; src: url(./tipos/londrina-900.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: Chivo; src: url(./tipos/chivo-latin.woff2) format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+2000-206F, U+20AC, U+2122, U+2212, U+2215; }
+@font-face { font-family: Chivo; src: url(./tipos/chivo-latin-ext.woff2) format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+100-130, U+132-151, U+154-2BA, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0; }
+@font-face { font-family: Faustina; src: url(./tipos/faustina-latin.woff2) format('woff2'); font-weight: 300 800; font-display: swap; unicode-range: U+0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+2000-206F, U+20AC, U+2122, U+2212, U+2215; }
+@font-face { font-family: Faustina; src: url(./tipos/faustina-latin-ext.woff2) format('woff2'); font-weight: 300 800; font-display: swap; unicode-range: U+100-130, U+132-151, U+154-2BA, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0; }
+:root {
+  --leer: Tallas, Chivo, system-ui, 'Noto Sans', sans-serif; --rotulo: Tallas, Londrina, 'Arial Narrow', system-ui, 'Noto Sans', sans-serif; --prensa: Tallas, Faustina, Georgia, 'Noto Serif', serif;
+  /* el marco tallado: dos polígonos cortados a pulso, uno dentro del otro */
+  --marco: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cpath fill='%2312201b' fill-rule='evenodd' d='M3 1 30 0 58 1.6 88 0 89.4 30 88 61 90 88 60 89.6 31 88 1 90 0 60 1.8 29zM8 6 7 30 8.6 60 6.6 84 31 82.4 60 84 83.4 82 82 60 84 31 82.6 7 58 8 31 6.4z'/%3E%3C/svg%3E");
+  /* un corte de gubia para subrayar */
+  --tajo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='8' preserveAspectRatio='none'%3E%3Cpath fill='%23a8442b' d='M0 3 38 1 81 2.4 120 0 118 3.6 74 6 33 5 1 7.4z'/%3E%3C/svg%3E");
+}
+html, body { font-family: var(--leer); }
+button, select, input, textarea { font-family: inherit; }
+
+/* ---- los titulares y los botones, en letra de letrero ---- */
+.tarjeta.ancha h2, .tarjeta.ancha h3, #carga h1, #panel[data-tipo="comic"] h3, .vineta b, .hoy > b, .hoy strong, .lema, .antetitulo, #dialogo b, #mision-nombre, .clasificado b, .prestigio h3,
+.tarjeta.ancha button, #portada button, #dialogo button, #hud .accion, #b-gps, #postal-salir, #postal-barra button, .moneda b, #nivel-hud b, .kicker, .parada b, .golpe, .vineta .cifra, .ficha-repartidor .nivel, .pedido em {
+  font-family: var(--rotulo); font-weight: 900; font-style: normal; letter-spacing: .012em; }
+.tarjeta.ancha h2 { font-size: 27px; line-height: 1; letter-spacing: .01em; }
+#panel[data-tipo="comic"] #panel-titulo { font-size: 26px; padding: 4px 18px 6px 11px; clip-path: polygon(0 6%, 46% 0, 100% 3%, calc(100% - 11px) 97%, 52% 100%, 1% 95%); }
+.tarjeta.ancha h3, #panel[data-tipo="comic"] h3 { font-size: 21px; line-height: 1.05; }
+#panel[data-tipo="comic"] h3 { border-bottom: 0; padding-bottom: 9px; background: var(--tajo) left bottom / 100% 7px no-repeat; }
+.vineta b { font-size: 21px; } .vineta small b, .vineta p b { font: inherit; font-weight: 800; }
+.vineta .cifra { font-size: 60px; line-height: .95; -webkit-text-stroke-width: 6px; }
+.golpe { font-size: 40px; -webkit-text-stroke-width: 7px; } .golpe.f2 { font-size: 54px; }
+.ficha-repartidor .nivel { font-size: 52px; line-height: .9; color: var(--rojo); }
+.ficha-repartidor .rango b, .ficha > b, .ficha .t { font-weight: 800; }
+.tarjeta.ancha button, #dialogo button { font-size: 18px; } .tarjeta.ancha .b56, #portada .primario { font-size: 27px; }
+.moneda b { font-size: 18px; } #nivel-hud b { font-size: 19px; } #mision-nombre { font-size: 16.5px; line-height: 1.05; } #dialogo b { font-size: 18px; }
+#hud .accion { font-size: 18px; } #b-gps { font-size: 16px; }
+/* los rótulos de sección: sin mayúsculas sostenidas ni letras separadas; se subrayan con un corte */
+.kicker { font-size: 20px; line-height: 1.05; text-transform: none; letter-spacing: .01em; color: var(--tinta); margin: 16px 0 8px; padding-bottom: 8px; background: var(--tajo) left bottom / min(130px, 60%) 6px no-repeat; }
+.parada b { text-transform: none; font-size: 17.5px; line-height: 1.1; } .barras-v { text-transform: none; font-size: 12px; }
+/* lo que se lee despacio, en letra de prensa */
+.pagina-texto, .clasificado p { font-family: var(--prensa); font-size: 18.5px; line-height: 1.45; border-radius: 0; }
+.clasificado b { font-size: 30px; line-height: 1; } .cierre { font-family: var(--prensa); font-size: 17px; } .globo p { font-family: var(--prensa); font-size: 18px; font-weight: 600; }
+
+/* ---- el marco tallado ---- */
+.tarjeta.ancha, #portada .hoja, #panel[data-tipo="comic"] .tarjeta.ancha { border: 3px solid var(--tinta); border-radius: 0; }
+.tarjeta.ancha .ficha, .ficha-repartidor, .hoy, .prestigio, .vineta, .vineta.alta > div, .vineta.oferta > div, .vineta.guia > div, ol.premios li, .clasificado, .enlace-tienda,
+.tarjeta.ancha button, #portada .hoja button, #dialogo button, .tarjeta.ancha select, #gps-lugar {
+  border: 3px solid transparent; border-image: var(--marco) 9 / 4px / 1px; border-radius: 0; outline: 0; background-clip: border-box; }
+.vineta { border-width: 4px; border-image-width: 6px; }
+.tarjeta.ancha .ficha { background: #fffdf6; } .tarjeta.ancha .ficha.actual { background: linear-gradient(90deg, var(--amarillo) 9px, #fff5cf 0); padding-left: 18px; outline: 0; }
+.ficha-repartidor { background: #fffdf6; box-shadow: none; }
+.hoy { box-shadow: none; } .hoy > b { font-size: 25px; line-height: 1; padding: 6px 15px 6px 10px; clip-path: polygon(0 0, 100% 0, 84% 26%, 97% 50%, 82% 76%, 100% 100%, 0 100%); }   /* el tiquete rasgado */
+.hoy strong { font-size: 17.5px; line-height: 1.02; } .hoy small { font-weight: 500; }
+/* la sombra dura queda para lo que se toca primero; lo demás va plano */
+.tarjeta.ancha button, #portada .hoja button, #dialogo button { box-shadow: none; }
+.tarjeta.ancha .primario, #portada .hoja .primario { box-shadow: 0 5px 0 var(--lado); }
+.tarjeta.ancha button:active, #portada .hoja button:active { transform: translateY(2px); box-shadow: none; }
+.tarjeta.ancha button:focus-visible, #portada .hoja button:focus-visible, #dialogo button:focus-visible, .tarjeta.ancha select:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+.tarjeta.ancha .primario:focus-visible, #portada .hoja .primario:focus-visible { outline-color: var(--tinta); }
+.moneda, #mision, #dialogo { border-radius: 2px 7px 3px 6px; } #lugar { border-radius: 2px 6px 3px 7px; } #lugar, #aviso { font-weight: 600; } #barrio { font-weight: 700; }
+.barra-f { font-weight: 600; } .barra-f i { border-radius: 0; height: 11px; }
+.globo { border-radius: 3px 15px 5px 19px / 17px 4px 14px 5px; }
+
+/* ---- la portada: cada modo es un letrero con su dibujo ---- */
+.cabecera { border-radius: 0; border-image: var(--marco) 9 / 4px / 1px; box-shadow: none; } .cabecera .sello { font-family: var(--rotulo); font-size: 25px; line-height: 1; letter-spacing: .06em; padding: 5px 20px 6px 13px; clip-path: polygon(0 0, 100% 0, calc(100% - 11px) 100%, 0 100%); }
+.cabecera .edicion { font-weight: 600; }
+.antetitulo { border-radius: 0; font-size: 18px; line-height: 1.1; padding: 3px 12px 4px; clip-path: polygon(0 8%, 60% 0, 100% 10%, 99% 94%, 42% 100%, 1% 90%); }
+.lema { border-radius: 0; font-size: 21px; line-height: 1.1; padding: 4px 16px 5px; transform: rotate(-1.2deg); clip-path: polygon(1% 12%, 50% 0, 100% 6%, 98.6% 90%, 48% 100%, 0 92%); }
+.lema.guardado { visibility: hidden; }
+.talla { font: 400 1em/1 Tallas; font-style: normal; }
+#portada .hoja { gap: 7px; }
+#portada .fila button { position: relative; overflow: hidden; padding: 3px 46px 4px 9px; min-height: 52px; align-content: center; }
+#portada .fila button .et-ico { font-size: 21px; line-height: 1; } #portada .fila button small { font-family: var(--leer); font-weight: 500; font-size: 12px; line-height: 1.15; letter-spacing: 0; }
+#portada .fila button .talla { position: absolute; right: 5px; top: 50%; font-size: 41px; transform: translateY(-50%) rotate(-7deg); opacity: .3; pointer-events: none; }
+#portada .temporada { border-radius: 0; } #portada .temporada b { font-family: var(--rotulo); border-radius: 0; font-size: 17px; padding: 3px 14px 4px 9px; clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 100%, 0 100%); } #portada .temporada span { font-size: 19px; }
+.portada-minima #portada .fila button { padding: 3px 5px; min-height: 48px; } .portada-minima #portada .fila button .et-ico { font-size: 16px; } .portada-minima #portada .fila button .talla { display: none; }
+#nivel-hud { border-radius: 0; clip-path: polygon(0 5%, 58% 0, 100% 8%, 97% 96%, 40% 100%, 2% 92%); }
+
+/* ---- los controles de Ajustes, sin el azul del navegador ---- */
+.tarjeta.ancha input[type="checkbox"] { -webkit-appearance: none; appearance: none; width: 30px; height: 30px; min-width: 30px; margin: 7px; border: 3px solid transparent; border-image: var(--marco) 9 / 4px / 1px; background: #fffdf6; display: grid; place-items: center; cursor: pointer; }
+.tarjeta.ancha input[type="checkbox"]:checked { background: var(--amarillo); } .tarjeta.ancha input[type="checkbox"]:checked::before { content: '✓'; font: 27px/1 Tallas; color: var(--tinta); }
+.tarjeta.ancha input[type="range"] { -webkit-appearance: none; appearance: none; height: 44px; background: linear-gradient(var(--tinta), var(--tinta)) center / 100% 5px no-repeat; clip-path: none; cursor: pointer; }
+.tarjeta.ancha input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 27px; height: 30px; background: var(--rojo); border: 0; clip-path: polygon(12% 4%, 86% 0, 100% 40%, 90% 96%, 16% 100%, 0 52%); }
+.tarjeta.ancha input[type="range"]::-moz-range-thumb { width: 25px; height: 29px; background: var(--rojo); border: 0; border-radius: 0; clip-path: polygon(12% 4%, 86% 0, 100% 40%, 90% 96%, 16% 100%, 0 52%); }
+.tarjeta.ancha select { -webkit-appearance: none; appearance: none; min-height: 44px; padding: 6px 30px 6px 10px; text-overflow: ellipsis; color: var(--tinta); font-weight: 600; background: #fffdf6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='12'%3E%3Cpath fill='%23a8442b' d='M0 1.6 15.6 0 8.4 11.6z'/%3E%3C/svg%3E") right 9px center / 14px no-repeat; }
+@media (orientation: landscape) and (max-height: 600px) { #portada .primario { font-size: 23px; } .tarjeta.ancha h2 { font-size: 23px; } .ficha-repartidor .nivel { font-size: 40px; } #portada .fila button { min-height: 46px; } .antetitulo { font-size: 16px; } .lema { font-size: 18px; } }

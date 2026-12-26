@@ -844,7 +844,7 @@ export class Personas {
     return choca(b) && !choca(a);
   }
   /* ¿hay alguien cruzando la calle cerca de (x, z)? (para que los carros den paso, B6) */
-  cruzando(x, z, r = 4) { return this.gente.some(a => !a.fuera && a.plan[0]?.cruza && a.plan[0].vamos && Math.abs(a.x - x) < r && Math.abs(a.z - z) < r); }
+  cruzando(x, z, r = 4) { for (const a of this.gente) if (Math.abs(a.x - x) < r && Math.abs(a.z - z) < r && !a.fuera) { const q = a.plan[0]; if (q?.cruza && q.vamos) return true; } return false; }
   estado() {
     const c = { ...this.cuenta, personas: this.gente.length, dibujadas: this.malla?.count || 0, caminan: 0, quietas: 0, enAccion: 0, cruzandoAhora: 0, esperanLuzAhora: 0, enGrupo: 0, ninos: 0, grupos: this.grupos.length, bancas: 0, paraderos: 0, conDestino: 0 };
     for (const a of this.gente) { if (a.enAccion) c.enAccion++; else if (a.v > 0.06) c.caminan++; else c.quietas++; if (a.plan[0]?.cruza?.e >= 0 && a.plan[0].vamos) c.cruzandoAhora++; if (a.esperaLuz && !a.enAccion && a.v < 0.06) c.esperanLuzAhora++; if (a.grupo) c.enGrupo++; if (a.nino) c.ninos++; if (a.meta) c.conDestino++; }

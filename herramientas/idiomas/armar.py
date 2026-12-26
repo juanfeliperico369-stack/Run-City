@@ -48,5 +48,7 @@ for k, filas in B.items():
         else: continue
         if sorted(re.findall(r'\{\d\}', x)) != sorted(re.findall(r'\{\d\}', y)): print('✗', k, 'pierde un número:', x); mal += 1
         d[x.strip()] = y.strip()
+    # (25-dic) lo que se tradujo directo en el JSON (la historia y las páginas en inglés) se conserva: aquí solo se agrega o se corrige
+    f = S / f'{k}.json'; ya = json.loads(f.read_text('utf8')) if f.exists() else {}; d = {**ya, **d}
     (S / f'{k}.json').write_text(json.dumps(d, ensure_ascii=False, indent=0) + '\n', 'utf8'); print('✓', k, len(d))
 raise SystemExit(1 if mal else 0)
