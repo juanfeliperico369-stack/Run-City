@@ -12,6 +12,9 @@
 <title>Run City · Orbe</title>
 <link rel="stylesheet" href="./estilos.css">
 <link rel="stylesheet" href="./comic.css">
+<link rel="preload" href="../comun/letras/rotativa-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../comun/letras/alegreya-sans-latin-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../comun/letras/letras.css">
+<link rel="stylesheet" href="./tallado.css">
 </head>
 <body>
 <canvas id="lienzo" aria-label="El mundo de Orbe"></canvas>
@@ -75,15 +78,15 @@
       <span class="barra-f">Pistas S. L.<i id="p-b-pistas"></i><em id="p-n-pistas">0/7</em></span>
       <span class="datos"><span>▤ <b id="p-paginas">0</b> páginas</span><span>★ <b id="p-estrellas">0</b> estrellas</span><span>⚑ récord <b id="p-record">0</b></span></span>
     </div>
-    <button id="p-jugar" class="b56 primario">▶ Repartir</button>
+    <button id="p-jugar" class="b56 primario">Repartir</button>
     <button id="p-temporadas" class="b48 temporada"><b id="p-temporada-n">Temporada 1</b><span id="p-temporada-t">La rotativa en blanco</span></button>
     <div class="fila">
-      <button id="p-racha" class="b48 rojo"><span class="et-ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>Racha</span><small>Contra el cierre de edición</small></button>
-      <button id="p-carrera" class="b48 verde"><span class="et-ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M5.5 17.5L10 9h4l4.5 8.5M10 9l-2-3m6 3h3"/></svg>Carrera</span><small>Por la ciclovía real</small></button>
-      <button id="p-circuito" class="b48 papel ancho" hidden><span class="et-ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h13l-2.5 4.5L18 13H5"/></svg>Circuito</span><small>Carreras de carros en la isla</small></button>
-      <button id="p-garaje" class="b48 papel"><span class="et-ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-5.3 5.3a1.5 1.5 0 0 0 2.1 2.1l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.2 2.2-2.1-2.1 2.2-2.2z"/></svg>Garaje</span><small>Los 17 vehículos</small></button>
-      <button id="p-historia" class="b48 papel"><span class="et-ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2V5zm13 4h3v8a2 2 0 0 1-2 2h-1M8 9h5M8 13h5M8 16h3"/></svg>Historia</span><small>La ruta y las páginas</small></button>
-      <button id="p-bolsillo" class="b48 papel ancho"><span class="et-ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/></svg>Racha de bolsillo</span><small>La misma racha en 2D y con píxeles</small></button>
+      <button id="p-racha" class="b48 rojo"><span class="et-ico"><svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M20.4 16L17.1 20.1L12.1 22.5L7 20.3L3.8 16.2L3.3 10.5L6.7 5.9L11.9 4L17 6.2L20.3 10.2zM18.4 12.6L17.2 9L13.6 7.1L9.7 7.2L6.8 9.7L6.1 13.6L7.5 17.3L10.6 19.2L14.6 18.9L17.8 16.4zM13.2 8.1L13.4 14.2L11 14L10.8 7.9zM12.5 12.2L17.3 14.5L16 16.5L11.2 14.2zM9 1L15.2 0.8L15 3.4L9.2 3.6z"/></svg>Racha</span><small>Contra el cierre de edición</small></button>
+      <button id="p-carrera" class="b48 verde"><span class="et-ico"><svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M9.8 17.7L8.1 20.2L5.3 20.8L2.6 19.3L1.7 16.6L2.3 13.9L4.8 12.1L7.8 12.5L9.9 14.8zM8.1 16L7.4 14.7L6 14.1L4.6 14.5L3.7 15.9L4.1 17.3L5.1 18.4L6.6 18.4L7.9 17.4zM22.5 17.6L20.5 19.9L17.7 20.5L15.1 19.4L14.1 16.6L14.8 13.7L17.2 12.2L20.1 12.7L22.2 14.7zM20.5 16L19.8 14.7L18.4 14L17 14.5L16.2 15.8L16.4 17.3L17.5 18.4L19 18.4L20.3 17.4zM4.8 16.1L9.1 8.4L10.8 9.6L6.4 17.4zM9.3 8.6L16.2 8.3L16 10.4L9.1 10.7zM16.3 8.8L19.5 16.8L17.4 17.3L14.2 9.3zM10.9 8.9L13.3 16.3L11.5 16.6L8.9 9.2zM7.7 5.5L11.8 5.4L11.6 7.3L7.5 7.7zM13.8 4.8L18.3 5.1L17.9 7L13.4 6.8z"/></svg>Carrera</span><small>Por la ciclovía real</small></button>
+      <button id="p-circuito" class="b48 papel ancho" hidden><span class="et-ico"><svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M6.4 1.4L6.6 23.2L3.8 23L3.6 1.1zM6.4 2.8L20.8 2.2L17.4 7.2L21 12.6L6.6 13.2zM8.8 8L12.4 7.8L12.4 4.6L8.8 4.8zM12.4 11L16.2 11L16 7.6L12.4 7.8z"/></svg>Circuito</span><small>Carreras de carros en la isla</small></button>
+      <button id="p-garaje" class="b48 papel"><span class="et-ico"><svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M18.6 2L14.8 5L15.2 8.4L18.6 9L22 5.6L22.6 9.2L19 13L14.6 12.8L5.4 22.2L2.2 21.4L2 18.4L11.6 10L11.4 5.2L15.6 1.4z"/></svg>Garaje</span><small>Los 17 vehículos</small></button>
+      <button id="p-historia" class="b48 papel"><span class="et-ico"><svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M2 3.4L11.2 5.4L11.2 21.6L2 19.4zM12.8 5.4L22 3.4L22 19.4L12.8 21.6zM14.8 10.2L20 9L20 7.4L14.8 8.6zM14.8 13.8L20 12.6L20 11L14.8 12.2z"/></svg>Historia</span><small>La ruta y las páginas</small></button>
+      <button id="p-bolsillo" class="b48 papel ancho"><span class="et-ico"><svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M2.4 2.8L10.6 2.4L10.8 10.6L2.6 10.8zM13.4 2.4L21.6 2.8L21.4 10.8L13.2 10.6zM2.6 13.4L10.8 13.2L10.6 21.4L2.4 21.6zM13.2 13.2L21.6 13.4L21.6 21.6L13.4 21.4zM15.6 19.2L19.2 19.2L19.2 15.6L15.6 15.6z"/></svg>Racha de bolsillo</span><small>La misma racha en 2D y con píxeles</small></button>
     </div>
     <button id="p-ajustes" class="b48 esquina" aria-label="Ajustes">⚙</button>
     <div class="pie-portada">

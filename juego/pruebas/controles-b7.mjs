@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Run City · B7, los controles y la interfaz (§ 2.5 de docs/RELEVO-SABADO-12DIC.md), sin navegador:
-   1. una sola familia de íconos: cada uno es un SVG de 24 × 24 con el mismo trazo (2,1, puntas redondas, sin relleno, currentColor);
+   1. una sola familia de íconos: cada uno es un SVG de 24 × 24, una plancha tallada con cortes rectos, del color del texto (currentColor);
    2. los botones del HUD (index.html) ya no traen emojis ni letras: cada uno pide un ícono que existe, y el principal es de 64 px;
    3. el botón principal cambia con lo que se hace: a pie salta, en bici levanta la rueda, con el jetpack vuela, en la avioneta despega;
    4. los Ajustes van en cuatro grupos (Controles, Imagen, Sonido y Accesibilidad) con todos sus controles, y la vibración es un
@@ -16,8 +16,8 @@ let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
 
 for (const k of ICONOS) {
   const s = svgIcono(k);
-  ok(s.startsWith('<svg viewBox="0 0 24 24"') && s.includes('stroke-width="2.1"') && s.includes('fill="none"') && s.includes('stroke="currentColor"') && s.includes('stroke-linecap="round"'), 'el trazo de ' + k);
-  ok(!/fill="(?!none)/.test(s), 'sin rellenos en ' + k);
+  ok(s.startsWith('<svg viewBox="0 0 24 24"') && s.includes('fill="currentColor"') && !s.includes('stroke') && /<path d="M[^"]+z"\/>/.test(s), 'la plancha de ' + k);
+  ok(!/[CcQqAaSsTt]/.test(s.match(/ d="([^"]+)"/)[1]), 'solo cortes rectos en ' + k);
   ok(s.includes('aria-hidden="true"'), 'el dibujo de ' + k + ' no se lee (lo lee el aria-label del botón)');
 }
 ok(svgIcono('no-existe') === '', 'un nombre desconocido no dibuja nada');

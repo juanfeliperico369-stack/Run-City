@@ -7,8 +7,8 @@
 <meta name="description" content="Las palabras se fueron a rodar. Tráelas de vuelta. Un juego de reparto por una isla inventada y un valle de verdad, gratis y sin cuentas.">
 <meta name="theme-color" content="#12201b">
 <meta property="og:title" content="Run City"><meta property="og:description" content="Las palabras se fueron a rodar. Tráelas de vuelta."><meta property="og:image" content="noche.webp">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self'; base-uri 'none'; form-action 'none'">
-<link rel="icon" href="../icono-192.png"><link rel="stylesheet" href="sitio.css">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="../icono-192.png"><link rel="preload" href="../comun/letras/rotativa-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../comun/letras/letras.css"><link rel="stylesheet" href="sitio.css">
 </head>
 <body>
 <!-- La Página Oficial (pedido del autor del 25‑dic): jugar aquí mismo, dónde comprarlo, apoyar y descargar. Los datos (tiendas, apoyo,
@@ -23,15 +23,13 @@
   </div>
 </header>
 <main>
-  <section class="vinetas">
-    <figure class="v1"><img src="petalo.webp" alt="" width="900" height="600" loading="lazy"><figcaption><h2>Del nivel 1 al 100</h2><p>Empiezas a pie y sin nombre en el tablero. Diez guías, diez temporadas y una portada que firmas tú.</p></figcaption></figure>
-    <figure class="v2"><img src="valle.webp" alt="" width="900" height="600" loading="lazy"><figcaption><h2>Una isla y un valle de verdad</h2><p>Corre por Orbe, cruza al Valle de Aburrá y recórrelo calle por calle, hasta Guatapé.</p></figcaption></figure>
-    <figure class="v3"><img src="plaza.webp" alt="" width="900" height="600" loading="lazy"><figcaption><h2>Cada temporada cambia la tinta</h2><p>El mundo se imprime distinto a medida que avanzas: neón, estampilla, plano, trueno.</p></figcaption></figure>
-  </section>
-  <section class="trato"><h2>Nada se queda detrás de un pago</h2><p>Todo se gana jugando. Comprar es un atajo y una forma de apoyarnos.</p></section>
-  <section class="bajar"><h2>Descargas gratis</h2><p>Es el mismo juego, para jugar sin conexión.</p>
+  <section class="cartel guias"><div><h2>Del nivel 1 al 100</h2><p>Empiezas a pie y sin nombre en el tablero. Diez guías, diez temporadas y una portada que firmas tú.</p></div><ul id="guias"></ul></section>
+  <section class="cartel lugar"><img src="valle.webp" alt="" width="1200" height="675" loading="lazy"><div><h2>Una isla y un valle de verdad</h2><p>Corre por Orbe, cruza al Valle de Aburrá y recórrelo calle por calle, hasta Guatapé.</p></div></section>
+  <section class="cartel tinta"><img src="tintas.webp" alt="" width="1200" height="675" loading="lazy"><div><h2>Cada temporada cambia la tinta</h2><p>El mundo se imprime distinto a medida que avanzas: neón, estampilla, plano, trueno.</p></div></section>
+  <section class="cartel trato"><h2>Nada se queda detrás de un pago</h2><p>Todo se gana jugando. Comprar es un atajo y una forma de apoyarnos.</p></section>
+  <section class="cartel bajar"><div><h2>Descargas gratis</h2><p>Es el mismo juego, para jugar sin conexión.</p></div>
     <ul id="descargas"></ul></section>
-  <section class="apoyo">
+  <section class="cartel apoyo">
     <div><h2>También en tiendas</h2><p id="tiendas-texto">Pronto en Google Play, App Store, Steam, Epic Games y Microsoft Store.</p><ul id="tiendas"></ul></div>
     <div><h2>Apoyar a la rotativa</h2><p>Es opcional y no cambia nada en el juego: ayuda a que haya más ciudades.</p><p id="apoyo"><b>La opción de donar se abre muy pronto.</b></p></div>
   </section>

@@ -1,0 +1,80 @@
+/* Run City · tallado (25‑dic‑2026: «que no parezcan hechos por la IA, usa nuevas tipografías… una apariencia más única»).
+   EMSAY es una imprenta y el mundo es de facetas: la letra, los dibujos, los marcos y los controles salen de la misma gubia. Es la última
+   hoja de estilo: cambia la cara de lo que hay en estilos.css y comic.css sin mover su orden.
+   - Rotativa es para títulos, botones y cifras; Alegreya Sans, para leer; Piazzolla, solo para las páginas de la revista;
+   - Signos dibuja los emojis en una sola tinta (herramientas/letras/signos.py);
+   - marco de tinta solo en lo que se toca o manda; lo demás se separa con una raya, sin cajas. */
+:root { --leer: Signos, 'Alegreya Sans', system-ui, 'Noto Sans', sans-serif; --titulo: Signos, Rotativa, 'Alegreya Sans', system-ui, 'Noto Sans', sans-serif; --pagina: Signos, Piazzolla, Georgia, 'Noto Serif', serif;
+  --marco: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cpath fill='%2312201b' fill-rule='evenodd' d='M4 1 20 0 45 1.4 60 .4 63.6 4 62.6 20 64 46 62.8 59 58 63.8 44 62.8 19 64 6 63 .4 57 1.4 45 0 19 1.2 5zM5 4.4 3.8 7 3.4 20 4.2 45 3.6 56 7 58.6 19 58 45 59 57 57.8 60 54 60.6 45 59.6 20 60.4 7 57 4 45 4.4 20 3.4z'/%3E%3C/svg%3E"); --marco-ed: var(--marco); --trama: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Cpath fill='%2312201b' d='M1 9 11 2.6 9 5.4zM15 24 25 17l-1.6 3.2zM14 11l9-6.4L21.6 8zM1 22l9.6-6L9 18.6z'/%3E%3C/svg%3E"); }
+html, body { font-family: var(--leer); font-weight: 500; font-feature-settings: 'lnum'; }
+b, strong { font-weight: 800; }
+h1, h2, h3, button, #aviso b, .moneda, #nivel-hud, #lugar, #mision-nombre, .cabecera .sello, .lema, .antetitulo, .hoy > b, .hoy strong, .ficha-repartidor .nivel, .vineta b, .vineta .cifra, .golpe, .globo b, .kicker, #dialogo b, #panel-titulo, .ficha .t, .mejora .t, .parada b, .pedido em, ol.premios li b, .clasificado b { font-family: var(--titulo) !important; font-weight: 800; font-style: normal; letter-spacing: .005em; text-transform: none; }
+button small, .mejora .d, .vineta small { font-family: var(--leer); font-weight: 500; letter-spacing: 0; }
+.pagina-texto, .clasificado p { font-family: var(--pagina); font-weight: 500; }
+
+/* ---- los marcos: una tinta cortada a mano, más pesada abajo ---- */
+.tarjeta.ancha, #portada .hoja, .tarjeta.ancha button, #portada .hoja button, #dialogo, #dialogo button, #mision, .hoy, .cabecera, .moneda, .prestigio, .tarjeta.ancha .ficha.actual, .ajuste input[type="checkbox"], #gps-lugar, #panel[data-tipo="mapa"] #gps-buscar { border: 3px solid transparent; border-bottom-width: 5px; border-image: var(--marco) 18 / 18px / 0 stretch; background-clip: padding-box !important; border-radius: 0; box-shadow: none; }
+.tarjeta.ancha button:active, #portada .hoja button:active { transform: translateY(2px); box-shadow: none; }
+.moneda, #dialogo button { border-width: 2px; border-bottom-width: 3px; border-image-width: 11px; }
+#hud .moneda, #hud #mision, #hud #dialogo { box-shadow: none; }
+#hud #mision { background: linear-gradient(90deg, var(--amarillo) 6px, transparent 0), rgba(238, 241, 232, .74); background-clip: padding-box; padding-left: 13px; }
+#hud .moneda.paginas { background: linear-gradient(90deg, var(--paginas) 5px, rgba(238, 241, 232, .7) 0); background-clip: padding-box; padding-left: 10px; }
+#hud #dialogo { background: rgba(238, 241, 232, .84); background-clip: padding-box; }
+#portada .hoja button.papel, #portada .hoja button.temporada { border-width: 0 0 2px; border-image: none; border-color: var(--tinta); }
+#portada .hoja button.papel { background: none !important; padding: 5px 4px 4px; min-height: 48px; }
+#portada .hoja { padding: 10px 12px 8px; } #portada .hoja .fila { gap: 5px 12px; margin-top: 8px; } #portada .hoja .primario { margin-top: 9px; } #portada .ficha-repartidor { margin-top: 7px; padding-bottom: 6px; }
+#portada .fila button .et-ico svg { width: 21px; height: 21px; margin-right: 2px; }
+#portada .fila button .et-ico { font-size: 18px; }
+#portada .fila button small { font-weight: 500; font-size: 12.5px; line-height: 1.15; }
+#portada .temporada { margin-top: 8px; } #portada .temporada b, #nivel-hud { border-radius: 0; clip-path: polygon(0 3px, 97% 0, 100% 92%, 3px 100%); font-family: var(--titulo); }
+#portada .primario { font-size: 31px; min-height: 60px; letter-spacing: .01em; }
+
+/* ---- la cubierta: tiras de papel cortadas con la mano ---- */
+.antetitulo, .lema { border-radius: 0; padding: 3px 14px 4px; clip-path: polygon(0 12%, 46% 0, 100% 9%, 98.6% 92%, 40% 100%, 1.4% 90%); }
+.antetitulo { font-size: 17px; } .lema { font-size: 21px; rotate: -1.6deg; line-height: 1.2; }
+.cabecera .sello { letter-spacing: .08em; font-size: 24px; line-height: 1; padding: 5px 14px 6px; } .cabecera .edicion { font-size: 13px; }
+.marca-emblema { border-radius: 0; box-shadow: none; clip-path: polygon(4% 3%, 60% 0, 97% 4%, 100% 58%, 96% 97%, 42% 100%, 3% 96%, 0 40%); }
+.hoy strong { font-size: 17px; } .hoy > b { font-size: 19px; } .hoy small { font-size: 13px; }
+.ficha-repartidor { background: none; border: 0; border-bottom: 2px solid var(--tinta); border-radius: 0; box-shadow: none; padding: 2px 4px 9px; }
+.ficha-repartidor .nivel { font-size: 58px; } .ficha-repartidor .rango { font-size: 15.5px; } .barra-f, .ficha-repartidor .datos { font-size: 13px; }
+.barra-f i, .barra-nivel, .pedido i, .barras-v i { border-radius: 0; clip-path: polygon(0 14%, 100% 0, 99.4% 100%, .6% 88%); }
+
+/* ---- los paneles ---- */
+.tarjeta.ancha h2, #panel[data-tipo] #panel-titulo { font-size: 27px; line-height: 1; }
+.tarjeta.ancha h3 { font-size: 21px; line-height: 1.05; } .kicker, .ajustes-grupo, #panel .ar-grupo { font-family: var(--titulo); font-weight: 400; font-size: 18px; letter-spacing: 0; text-transform: none; }
+.tarjeta.ancha .primario { font-size: 24px; }
+.tarjeta.ancha .ficha { background: none; border: 0; border-bottom: 2px solid var(--tinta); border-radius: 0; padding: 9px 4px; } .ficha .t { font-size: 17.5px; line-height: 1.1; } .ficha .d { font-size: 14px; line-height: 1.25; }
+.tarjeta.ancha .ficha.actual { background: #fff4c4; background-clip: padding-box; outline: none; padding: 8px 10px; }
+.barras-v { text-transform: none; font-size: 12.5px; } .prestigio { border-radius: 0; } .parada b { font-size: 16.5px; }
+.parada > i { border-radius: 0; clip-path: polygon(30% 0, 74% 3%, 100% 32%, 96% 74%, 68% 100%, 26% 96%, 0 66%, 5% 26%); background: var(--tinta); border: 0; box-shadow: inset 0 0 0 4px var(--tinta), inset 0 0 0 20px #fff; }
+.parada.hecha > i { background: var(--primario); box-shadow: inset 0 0 0 4px var(--tinta), inset 0 0 0 20px var(--primario); } .parada.actual > i { box-shadow: inset 0 0 0 4px var(--tinta), inset 0 0 0 20px var(--amarillo); }
+.pagina-texto { border-radius: 0; border-top: 4px solid var(--tinta); }
+.enlace-tienda { border-radius: 0; }
+
+/* la pausa es una lista: solo manda «Seguir» */
+#panel #panel-cuerpo:has(#z-seguir) .lista { gap: 0; } #panel .tarjeta.ancha #panel-cuerpo:has(#z-seguir) .lista button:not(.primario) { border-width: 0 0 2px; border-image: none; border-color: var(--tinta); background: none; text-align: left; padding: 6px 4px; font-size: 19px; }
+
+/* ---- los controles de los Ajustes ---- */
+.ajuste { border-bottom-width: 2px; } .ajuste, .ajuste select { font-size: 16px; }
+.ajuste select, #gps-lugar { appearance: none; -webkit-appearance: none; border: 0; border-image: none; border-bottom: 3px solid var(--tinta); border-radius: 0; color: var(--tinta); font-family: var(--leer); font-weight: 800; padding: 0 30px 0 10px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2312201b' d='M2 7l19.6-1L12 19z'/%3E%3C/svg%3E") right 9px center / 13px no-repeat; }
+.ajuste input[type="checkbox"] { appearance: none; -webkit-appearance: none; width: 44px; min-width: 44px; height: 44px; min-height: 44px; margin: 2px 0; background: #fff center / 27px no-repeat; background-clip: padding-box; cursor: pointer; flex: none; }
+.ajuste input[type="checkbox"]:checked { background-color: var(--amarillo); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2312201b' d='M1.8 12.6l3.4-2.4 3.6 4.4L19.8 3l2.6 3L9.2 20.8z'/%3E%3C/svg%3E"); }
+.ajuste input[type="range"] { appearance: none; -webkit-appearance: none; background: none; height: 44px; cursor: pointer; }
+.ajuste input[type="range"]::-webkit-slider-runnable-track { height: 12px; background: linear-gradient(to top right, var(--tinta) 49.5%, transparent 51%) 0 100% / 100% 100% no-repeat, linear-gradient(var(--tinta), var(--tinta)) 0 100% / 100% 3px no-repeat; }
+.ajuste input[type="range"]::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 26px; height: 30px; margin-top: -9px; background: var(--rojo); clip-path: polygon(8% 0, 96% 6%, 100% 60%, 54% 100%, 0 62%); }
+.ajuste input[type="range"]::-moz-range-track { height: 5px; background: var(--tinta); } .ajuste input[type="range"]::-moz-range-thumb { width: 24px; height: 28px; border: 0; border-radius: 0; background: var(--rojo); clip-path: polygon(8% 0, 96% 6%, 100% 60%, 54% 100%, 0 62%); }
+
+/* ---- la historieta de las temporadas, con la tinta de cada edición (--marco-ed lo pone vineta.js) ---- */
+#panel[data-tipo="comic"] .tarjeta.ancha, #panel[data-tipo="comic"] .tarjeta.ancha button, .vineta, .globo, ol.premios li.sigue, .clasificado, .pedido.guia { border: 3px solid transparent; border-bottom-width: 5px; border-image: var(--marco-ed) 18 / 18px / 0 stretch; background-clip: padding-box; border-radius: 0; box-shadow: none; outline: none; }
+#panel[data-tipo="comic"] .tarjeta.ancha button:not(.primario) { background-color: transparent; } #panel[data-tipo="comic"] .tarjeta.ancha button.primario { background-color: var(--primario); }
+.vineta.alta { background: linear-gradient(100deg, transparent 42%, var(--ed-luz) 42.3%), var(--trama) 0 0 / 22px 22px, var(--ed-golpe); background-clip: padding-box; } .vineta.guia, .vineta.oferta { background-clip: padding-box; }
+.vineta .retrato { border: 0; } .vineta.alta > div, .vineta.oferta > div, .vineta.guia > div { border: 0; }
+.vineta b { font-size: 21px; line-height: 1.02; } .vineta p { font-size: 16px; } .vineta .cifra { font-size: 64px; -webkit-text-stroke-width: 6px; }
+.globo { background: #fff; background-clip: padding-box; } .globo p { font-size: 18px; font-weight: 800; line-height: 1.25; } .globo b { font-size: 16px; }
+.globo::before { left: 26px; top: -17px; border: 0; width: 22px; height: 18px; background: var(--ed-tinta); clip-path: polygon(0 0, 100% 88%, 18% 100%); }
+ol.premios li { border-width: 0 0 2px; background: none; } ol.premios li.si { background: var(--ed-luz); } .pedido { font-size: 16px; } .pedido i { border: 0; height: 9px; box-shadow: inset 0 0 0 2px var(--ed-tinta); }
+#dialogo .retrato { border: 0; border-radius: 0; } #dialogo b { font-size: 18px; line-height: 1; } #dialogo p { font-size: 15.5px; line-height: 1.22; max-height: calc(1.22em * var(--dialogo-lineas, 2)); }
+.golpe { font-size: 40px; } .golpe.f2 { font-size: 56px; }
+.moneda { font-size: 17px; } #lugar { font-size: 14px; border-radius: 0; clip-path: polygon(0 8%, 100% 0, 99% 96%, 1% 100%); } #mision { font-size: 14px; } #mision-nombre { font-size: 15px; line-height: 1.05; } #aviso { font-size: 16px; border-radius: 0; }
+#carga .tarjeta { background: none; border: 0; backdrop-filter: none; } #carga h1 { font-size: 58px; line-height: 1; } #carga .barra { border-radius: 0; height: 12px; clip-path: polygon(0 40%, 100% 0, 100% 100%, 0 100%); }
+@media (orientation: landscape) and (max-height: 600px) { #portada .primario { font-size: 25px; min-height: 50px; } .ficha-repartidor .nivel { font-size: 44px; } }

@@ -15,7 +15,7 @@ import { Entrada } from './provisional/entrada.js';
 import { CamaraProvisional } from './provisional/camara.js';
 import { CamaraSeccion5 } from './camara-seccion5.js';
 import { Hud } from './hud.js';
-import { pintar, accionPrincipal } from './iconos.js';   /* B7: una sola familia de íconos y el botón principal que cambia */
+import { pintar, svgIcono, accionPrincipal } from './iconos.js';   /* B7: una sola familia de íconos y el botón principal que cambia */
 import { Sonido } from './sonido.js';
 import { Musica } from './musica.js';
 import { Coleccionables } from './coleccionables.js';
@@ -1012,10 +1012,9 @@ async function iniciar() {
   /* 6‑dic (noche): el Maquinista y los Miradores en la portada del valle (antes de la racha de bolsillo); desde la 0.54 (A7), en Run City */
   if (maquinista || perspectivas) {
     const fila = document.querySelector('#portada .fila'), antes = $('p-bolsillo');
-    const icono = d => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-    const nuevo = (id, d, titulo, sub, alClic) => { const b = document.createElement('button'); b.id = id; b.className = 'b48 papel'; b.innerHTML = `<span class="et-ico">${icono(d)}${titulo}</span><small>${sub}</small>`; b.onclick = alClic; fila.insertBefore(b, antes); };
-    if (maquinista) nuevo('p-maquinista', 'M4 17a8 8 0 0 1 16 0M12 17l4.5-5M12 17h.01', 'Maquinista', 'Conduce el tren y el tranvía', () => iniciarMaquinista());
-    if (perspectivas) nuevo('p-contemplar', 'M2 20l6.5-11 4 6 3-4.5L22 20zM15.5 6.5h.01', 'Miradores', 'Contempla el valle', () => contemplar());
+    const nuevo = (id, d, titulo, sub, alClic) => { const b = document.createElement('button'); b.id = id; b.className = 'b48 papel'; b.innerHTML = `<span class="et-ico">${svgIcono(d, 21)}${titulo}</span><small>${sub}</small>`; b.onclick = alClic; fila.insertBefore(b, antes); };
+    if (maquinista) nuevo('p-maquinista', 'tren', 'Maquinista', 'Conduce el tren y el tranvía', () => iniciarMaquinista());
+    if (perspectivas) nuevo('p-contemplar', 'montes', 'Miradores', 'Contempla el valle', () => contemplar());
   }
   const rutaPrologo = () => { const e = guardado.prologo || { mision: 0 }; return prologo.misiones.map((m, i) => ({ id: m.id, nombre: prologoJ.nombre(m), objetivo: prologoJ.fichas.get(m.id)?.objetivo, estado: e.terminado || i < e.mision ? 'hecha' : i === e.mision ? 'actual' : 'pendiente' })); };
   const cronicaHistoria = () => {
