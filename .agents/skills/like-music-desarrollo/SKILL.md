@@ -114,6 +114,14 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 - La cabecera lleva `soloIcono('volver', 'atras', 'Volver')` como hijo directo de `.cab` y un `h1`: `ponerHilo` escribe solo el nombre de la pantalla anterior.
 - La pestaña que se ve «Ajustes» usa la ruta `#/puentes`.
 
+## Retrato, video y despertador (2.5)
+- **`retrato.js` y `Retrato.java` son la misma cuenta.** Si cambia una (filtros, zonas, metas o topes), cambia la otra, y `sh pruebas/retrato.sh` debe dar 0,00 dB. Las metas por género viven solo en `ESTILOS_F`; Android las recibe con la orden `familias`.
+- La corrección se queda corta a propósito: perdona diferencias pequeñas, corrige menos de la mitad y nunca pasa de 4 dB por zona. Antes de 1970 no se suben los extremos; en vivo va la mitad; con audífono médico, nada.
+- Con otras apps solo se leen niveles y se guardan diez números. Nunca se graba el sonido.
+- **Video:** solo el reproductor oficial (`youtube-nocookie.com`), visible, de 200×200 o más, sin tapar nada y solo cuando la persona lo pide. No se descarga ni se deja sonando oculto: YouTube lo prohíbe.
+- **Alarmas:** la web manda la lista completa con `mandarAlarmas()`; `Despertador.java` calcula la hora y la repone al reiniciar. Si la emisora no abre en 25 s, timbra el tono del celular: una alarma nunca queda muda.
+- Los nombres de primer nivel son únicos en **todos** los archivos de `web/js`: al compilar quedan juntos.
+
 ## Buscar y filmar (2.4)
 - **Una función nueva de la app se agrega a `FUNCIONES`** (`buscador.js`): grupo, nombre, qué hace, destino y otras palabras con que alguien la buscaría. Así aparece en «Buscar» y en el índice.
 - El buscador primero exige que todo coincida; solo si no hay nada perdona errores al escribir (`TODO.tolera`).
