@@ -132,6 +132,7 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 ## Web: otras páginas y géneros (3.3)
 - **Un solo canal:** `ponerExternas(de, lista, orden)` llena `S.externa` en la web, igual que `EscuchaExterna.java` en Android. `aqui` es la ventanita y `nave` la extensión. Mando, letra y escenas no saben de dónde viene.
 - **Página nueva adentro:** su ficha en `CAJAS` (`url`, `lee`, `orden`), `puedeAqui` en `puentes.js`, su enlace en `enlaceDe` y `frame-src` en `web/index.html`. Solo reproductores oficiales, visibles y sin tapar.
+- **Un toque y suena:** `abrirAqui` prueba sola las demás páginas; `fija` solo cuando la persona escogió a mano. Nada que instalar en el camino principal.
 - **No se inventan escuchas:** un fragmento de 30 segundos no cuenta; si la página no avisa, la persona la suma.
 - **Extensión:** `cuenta.js` es puro y se prueba; `fondo.js` guarda a cada paso porque el navegador lo apaga. Lo contado se borra solo cuando la app responde `guardadas`. Al cambiarla, sube su versión.
 - **Géneros:** `deEtiqueta` → base → artista → MusicBrainz. Lo que la persona corrige manda y viaja en la copia.
