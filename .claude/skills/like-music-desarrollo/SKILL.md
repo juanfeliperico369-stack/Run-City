@@ -36,6 +36,7 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 | `web/js/reconocer.js` | Nombre, álbum y letra desde LRCLIB. `elegirNombre()` y `elegirLetra()` prefieren callar |
 | `web/js/mando.js` · `puentes.js` | Mando · `enFoco()` es la única respuesta a «qué suena ahora», aquí o en otra app |
 | `web/js/karaoke.js` · `letra.js` | Karaoke: `tonoEn()` (YIN) y `distancia()` sin importar la octava · letras |
+| `web/js/buscador.js` · `cinta.js` · `Cinta.java` | Buscar en todo · Video de una escena y MP4 propio · AAC y galería en Android |
 | `web/js/mundo.js` · `radio.js` | Costas para el globo (Natural Earth, no se edita) · Radio Browser |
 | `web/js/mapa.js` · `amigos.js` · `escenas2.js` | Árbol de géneros · código de gustos sin servidor · siete escenas más |
 | `android/…/Efectos.java` · `ServicioSonido` | Sonido de todo el celular; si el fabricante no deja, app por app |
@@ -112,6 +113,13 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 - Una pantalla nueva se agrega a `MADRES` (de qué pestaña cuelga si se llega de la nada); si va encima de lo que suena, a `ENCIMA`; si se cambia de lado (mes, escena), a `DE_LADO`.
 - La cabecera lleva `soloIcono('volver', 'atras', 'Volver')` como hijo directo de `.cab` y un `h1`: `ponerHilo` escribe solo el nombre de la pantalla anterior.
 - La pestaña que se ve «Ajustes» usa la ruta `#/puentes`.
+
+## Buscar y filmar (2.4)
+- **Una función nueva de la app se agrega a `FUNCIONES`** (`buscador.js`): grupo, nombre, qué hace, destino y otras palabras con que alguien la buscaría. Así aparece en «Buscar» y en el índice.
+- El buscador primero exige que todo coincida; solo si no hay nada perdona errores al escribir (`TODO.tolera`).
+- **Video:** `cinta.js` crea otra copia de la escena (`HACER[id]`) y la dibuja con un reloj inventado (`t.ahora`, `t.ms`), nunca con el real. Una escena nueva no debe usar `Date.now()` ni `performance.now()` al pintar. `t.nitido` indica que se está filmando: ahí no se escriben relojes ni textos de pantalla.
+- `armarMp4` y `mejorTramo` son puras y tienen prueba. Los lados del video son múltiplos de 16 y el perfil de H.264 no lleva cuadros B: cambiarlo rompe la compatibilidad.
+- Archivos grandes hacia Android: siempre con `pasarArchivo` (por pedazos), nunca en un solo texto.
 
 ## Radio y viaje (2.2)
 - **Sonido en Android:** `Corriente` (conexión, listas .pls y .m3u, títulos) y `Tramas` (corta MP3 y AAC) no usan Android: se prueban con `sh pruebas/radio.sh direcciones.txt`. `Sintonia` guarda unos segundos, decodifica, suena y se reconecta. Lo que no sea MP3 ni AAC (HLS, Ogg) vuelve a `ServicioMusica`, que lo abre con el reproductor del sistema.
