@@ -39,6 +39,9 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 | `web/js/mundo.js` · `radio.js` | Costas para el globo (Natural Earth, no se edita) · Radio Browser |
 | `web/js/mapa.js` · `amigos.js` · `escenas2.js` | Árbol de géneros · código de gustos sin servidor · siete escenas más |
 | `android/…/Efectos.java` · `ServicioSonido` | Sonido de todo el celular; si el fabricante no deja, app por app |
+| `web/js/larga.js` | Listas de cualquier largo: `larga(lista, fila)` y `montarLargas()` justo después de escribir el HTML |
+| `web/js/lente.js` · `escenas3.js` · `web/sombras/*.glsl` | WebGL compartido con nitidez que se ajusta sola · escenas por dentro · sus sombras (`comun.glsl` va delante de todas) |
+| `web/js/inmersion.js` | Esconder botones, mirar moviendo el celular (`MIRADA`), pantalla encendida |
 | `web/idiomas/` · `tools/idiomas.mjs` | Traducciones por texto en español · separa los textos, los revisa y arma el cargador |
 | `web/js/vistas.js` · `arte.js` · `app.js` | HTML · gráfica · rutas y acciones (`data-a`) |
 | `android/…/EscuchaExterna.java` | Mide lo que suena en otras apps |
@@ -103,6 +106,13 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 - No prometas lo que Android no da: la antena FM, el códec de Bluetooth ni separar voces en otras apps. La pantalla lo dice.
 - Un nombre encontrado se guarda en `varios/nombres`; el original queda en `ti0`/`ar0` y lo que escribe la persona vale más.
 - Solo se cuenta una emisora cuando dice qué canción pone; si no, suma tiempo de radio.
+
+## Listas y escenas por dentro (2.1)
+- Una lista que pueda pasar de 60 filas va con `larga()`; todas sus filas miden lo mismo. Nada de «Mostrar más». Las acciones leen los datos, nunca las filas del documento: las que no se ven no existen.
+- La altura se mueve con `irAltura()`, no con `scrollTo()`.
+- **Una escena con lente:** `web/sombras/x.glsl` con `main()`, su ficha en `ADENTRO` y su función en `HACER`. Recibe `T` tiempo, `G` graves, `A` agudos, `B` golpe, `Q` avance de la canción, `N` semilla, `I` mirada, `P[4]` toques (x, y, edad, 1), `V` destello y `C0` a `C4` los colores de la canción. Los textos del GLSL no se traducen.
+- Destellos de pantalla: con `destello()`, mínimo 5 segundos entre uno y otro (hay personas sensibles a la luz).
+- Se dibuja en un lienzo aparte y se copia al común: así sirve el cartel y todo lo demás de `abrirEscena`.
 
 ## Trivia y base (1.7)
 - Una pregunta es `{id, q, ops, bien, sabido, raro}` y sale de una función que devuelve `null` si no puede hacerla bien. Ante la duda, `null`: una pregunta falsa cuesta más que una que falta.
