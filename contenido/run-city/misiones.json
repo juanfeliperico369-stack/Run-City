@@ -301,7 +301,7 @@
   }
  ],
  "fuente": {
-  "origen": "Run Scooter 3.1.0 (RunRunZero c08c243)",
+  "origen": "Run Scooter 3.2.0 (RunRunZero 1865155)",
   "misiones": "RunRunZero/src/data.js:157",
   "retos": "RunRunZero/src/data.js:132",
   "premios": "RunRunZero/src/ui.js:7"

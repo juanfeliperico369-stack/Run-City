@@ -10,7 +10,7 @@
    Coordenadas: los sectores usan [x, z] con z al norte; en la escena el norte es −Z (así el mapa no queda al revés). */
 import { tipologia } from './procedural.js';
 import { THREE } from './motor.js';
-import { Malla, materialPlano, unir, transformada, rgb } from '../../comun/modelos/malla.js';
+import { Malla, DETALLE, materialPlano, unir, transformada, rgb } from '../../comun/modelos/malla.js';
 import { distSeg, alturasTramo, enS, largo, desplazada, rejillaCalzadas, enOtraCalzada, calzadaParalela, hayOtraCalzada, sobreOtraVia, corridas, salidaDe, tablero, ladoGemela, tendida, recortesCruce, bandasCruce, piezasCruce } from './calzadas.js';   // las calzadas, sus cortes y el tablero de los puentes (3‑dic)
 import { CIUDAD } from '../../comun/modelos/ciudad.js';
 import { HITOS } from '../../comun/modelos/hitos.js';
@@ -116,13 +116,13 @@ const GLSL_FACHADA_LUZ = `	totalEmissiveRadiance += vLiso.y * uNoche * vec3( 0.8
    coordenadas del mundo y el sol brilla sobre ellas (Phong); el color respira un poco. Sin vértices de más: el plano del mar sirve */
 /* 25‑dic · las cáusticas: dos telas de ondas que se deforman una a la otra; la luz se junta donde cada una cruza por cero, y queda una red
    de hilos claros que se mueve */
-const GLSL_CAUSTICA = `float tela(vec2 q, float t){ q += 0.7 * vec2(sin(q.y * 1.3 + t), cos(q.x * 1.1 - t * 0.8)); float n = sin(q.x + 0.6 * sin(q.y * 1.7 - t)) + cos(q.y * 1.2 + 0.6 * sin(q.x * 1.4 + t)); return pow(1.0 - min(abs(n) * 0.75, 1.0), 4.0); }
+const GLSL_CAUSTICA = `uniform float uDetalle;\nfloat tela(vec2 q, float t){ q += 0.7 * vec2(sin(q.y * 1.3 + t), cos(q.x * 1.1 - t * 0.8)); float n = sin(q.x + 0.6 * sin(q.y * 1.7 - t)) + cos(q.y * 1.2 + 0.6 * sin(q.x * 1.4 + t)); return pow(1.0 - min(abs(n) * 0.75, 1.0), 4.0); }
 float caustica(vec2 p, float t){ return min(tela(p, t) + 0.8 * tela(mat2(0.62, 0.78, -0.78, 0.62) * p * 1.37 + 4.1, -t * 0.8), 1.4); }\n`;
 export const AGUA = { uTiempo: { value: 0 } };
 function materialAgua(opciones) {
   const m = new THREE.MeshPhongMaterial({ shininess: 80, specular: new THREE.Color('#bfe3ff'), ...opciones });
   m.onBeforeCompile = sh => {
-    sh.uniforms.uTiempo = AGUA.uTiempo; sh.uniforms.uCieloA = FACHADA.uCieloA; sh.uniforms.uCieloH = FACHADA.uCieloH;
+    sh.uniforms.uTiempo = AGUA.uTiempo; sh.uniforms.uCieloA = FACHADA.uCieloA; sh.uniforms.uCieloH = FACHADA.uCieloH; sh.uniforms.uDetalle = DETALLE.uDetalle;
     sh.vertexShader = 'varying vec3 vAguaMundo;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n\tvAguaMundo = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     sh.fragmentShader = GLSL_CAUSTICA + 'uniform float uTiempo;\nuniform vec3 uCieloA;\nuniform vec3 uCieloH;\nvarying vec3 vAguaMundo;\n' + sh.fragmentShader
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
@@ -138,7 +138,7 @@ function materialAgua(opciones) {
 	{ vec3 aV = normalize(vViewPosition), aN = normalize(mix((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz, normal, 0.3));   /* la ola se ve en el reflejo, pero calmada: entera lo partía en franjas */
 	  float aF = 0.02 + 0.5 * pow(1.0 - max(dot(aN, aV), 0.0), 5.0), aY = inverseTransformDirection(reflect(-aV, aN), viewMatrix).y;
 	  float aD = distance(vAguaMundo, cameraPosition);
-	  reflectedLight.directDiffuse *= 1.0 + 0.6 * caustica(vAguaMundo.xz * 1.1, uTiempo * 0.8) * (1.0 - smoothstep(35.0, 130.0, aD));
+	  if (uDetalle > 0.5) reflectedLight.directDiffuse *= 1.0 + 0.6 * caustica(vAguaMundo.xz * 1.1, uTiempo * 0.8) * (1.0 - smoothstep(35.0, 130.0, aD));
 	  reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, mix(uCieloH, uCieloA, 0.35 + 0.65 * smoothstep(0.0, 0.35, aY)), aF); }`);
   };
   m.customProgramCacheKey = () => 'agua-olas' + (opciones.vertexColors ? '-vc' : '');
@@ -158,9 +158,9 @@ function conCorte(mat, fantasma, liso = false, descarte = true) {
     /* (25‑dic) las fachadas: aLiso.x dice la capa de la textura (0, −1, −2…) o 1 en las caras lisas de la arquitectura (zócalo, planta
        baja, cornisa, toldos), y aLiso.y cuánto brillan de noche las vitrinas y los apliques (comun/modelos/arquitectura.js) */
     if (liso) {
-      Object.assign(sh.uniforms, FACHADA);
+      Object.assign(sh.uniforms, FACHADA, DETALLE);
       sh.vertexShader = 'attribute vec2 aLiso;\nattribute float aTapa;\nvarying vec2 vLiso;\nvarying float vTapa;\nvarying vec2 vUvF;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n\tvLiso = aLiso; vTapa = aTapa; vUvF = uv;');
-      sh.fragmentShader = GLSL_RELIEVE + GLSL_FACHADA + '\n' + sh.fragmentShader.replace('#include <color_fragment>', GLSL_FACHADA_COLOR).replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n\tif (vLiso.x < 0.5) normal = normalize(mix(rcRelieve(normal, -vViewPosition, rcAltoF), normal, fA.a));').replace('#include <emissivemap_fragment>', GLSL_FACHADA_LUZ);
+      sh.fragmentShader = GLSL_RELIEVE + GLSL_FACHADA + '\n' + sh.fragmentShader.replace('#include <color_fragment>', GLSL_FACHADA_COLOR).replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n\tif (uDetalle > 0.5 && vLiso.x < 0.5) normal = normalize(mix(rcRelieve(normal, -vViewPosition, rcAltoF), normal, fA.a));').replace('#include <emissivemap_fragment>', GLSL_FACHADA_LUZ);
     }
     sh.vertexShader = 'varying vec3 vMundo;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n#ifdef USE_INSTANCING\n\tvMundo = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;\n#else\n\tvMundo = (modelMatrix * vec4(transformed, 1.0)).xyz;\n#endif');
     if (!sh.vertexShader.includes('vMundo = (')) sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n#ifdef USE_INSTANCING\n\tvMundo = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;\n#else\n\tvMundo = (modelMatrix * vec4(transformed, 1.0)).xyz;\n#endif');
@@ -182,13 +182,13 @@ function conCorte(mat, fantasma, liso = false, descarte = true) {
    andén sus baldosas de 40 cm con la junta, la pintura se gasta y la ciclorruta lleva un grano fino. El color de cada barrio se
    conserva: el detalle solo lo matiza, y se apaga con la distancia para que no titile */
 /* 25‑dic · el relieve sin geometría: la normal se inclina con la altura h (en metros) que da el mismo dibujo de la superficie */
-const GLSL_RELIEVE = `vec3 rcRelieve(vec3 n, vec3 v, float h){ vec3 px = dFdx(v), py = dFdy(v), r1 = cross(py, n), r2 = cross(n, px); float d = dot(px, r1); return normalize(abs(d) * n - sign(d) * (dFdx(h) * r1 + dFdy(h) * r2)); }\n`;
+const GLSL_RELIEVE = `uniform float uDetalle;\nvec3 rcRelieve(vec3 n, vec3 v, float h){ vec3 px = dFdx(v), py = dFdy(v), r1 = cross(py, n), r2 = cross(n, px); float d = dot(px, r1); return normalize(abs(d) * n - sign(d) * (dFdx(h) * r1 + dFdy(h) * r2)); }\n`;
 /* 25‑dic · lo pulido y lo áspero: el brillo del sol sobre la superficie, que crece con lo liso (de 0 a 1). Va sobre la luz directa que
    ya llegó, así que en la sombra no brilla. Mojada (MOJADO), refleja además el cielo al mirarla de lado */
 export const MOJADO = { uMojado: { value: 0 } };
 const GLSL_BRILLO = `#include <lights_fragment_end>
 #if NUM_DIR_LIGHTS > 0
-	{ vec3 bV = normalize(vViewPosition); float bs = pow(max(dot(reflect(-bV, normal), directionalLights[0].direction), 0.0), mix(7.0, 70.0, rcLiso));
+	if (uDetalle > 0.5) { vec3 bV = normalize(vViewPosition); float bs = pow(max(dot(reflect(-bV, normal), directionalLights[0].direction), 0.0), mix(7.0, 70.0, rcLiso));
 	  reflectedLight.directDiffuse += (reflectedLight.directDiffuse * 1.6 + 0.02 * directionalLights[0].color) * bs * rcLiso;
 #ifdef USE_FOG
 	  reflectedLight.indirectDiffuse += fogColor * rcMoja * (0.06 + 0.7 * pow(1.0 - max(dot(normal, bV), 0.0), 3.0));
@@ -198,7 +198,7 @@ const GLSL_BRILLO = `#include <lights_fragment_end>
 function materialVia(tex, fija = 0) {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   m.onBeforeCompile = sh => {
-    sh.uniforms.uGrano = { value: tex }; sh.uniforms.uMojado = MOJADO.uMojado;
+    sh.uniforms.uGrano = { value: tex }; sh.uniforms.uMojado = MOJADO.uMojado; sh.uniforms.uDetalle = DETALLE.uDetalle;
     sh.vertexShader = (fija ? '' : 'attribute float aClase;\n') + 'varying float vClase;\nvarying vec3 vViaM;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n\tvClase = ' + (fija ? fija.toFixed(1) : 'aClase') + '; vViaM = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     sh.fragmentShader = GLSL_RELIEVE + 'float rcAlto, rcLiso, rcMoja;\nuniform float uMojado;\nuniform sampler2D uGrano;\nvarying float vClase;\nvarying vec3 vViaM;\nfloat hashVia(vec2 c){ return fract(sin(dot(c, vec2(127.1, 311.7))) * 43758.5453); }\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
 	{ float k = floor(vClase + 0.5); vec2 p = vViaM.xz;
@@ -223,7 +223,7 @@ function materialVia(tex, fija = 0) {
 	  /* mojada se oscurece y se pule, y en lo bajo queda el charco */
 	  float charco = smoothstep(0.52, 0.66, 1.0 - texture2D(uGrano, p / 13.0 + vec2(0.27, 0.9)).g);
 	  rcMoja = uMojado * mix(0.35, 1.0, charco); rcLiso = mix(rcLiso, mix(0.55, 0.95, charco), uMojado); rcAlto = alto * 0.014 * det * (1.0 - 0.9 * rcMoja * charco);
-	  diffuseColor.rgb *= mix(1.0, f, det) * (1.0 - 0.32 * uMojado); }`).replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n\tnormal = rcRelieve(normal, -vViewPosition, rcAlto);').replace('#include <lights_fragment_end>', GLSL_BRILLO);
+	  diffuseColor.rgb *= mix(1.0, f, det) * (1.0 - 0.32 * uMojado); }`).replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n\tif (uDetalle > 0.5) normal = rcRelieve(normal, -vViewPosition, rcAlto);').replace('#include <lights_fragment_end>', GLSL_BRILLO);
   };
   m.customProgramCacheKey = () => 'via-superficie' + fija;
   return m;
@@ -235,7 +235,7 @@ function materialVia(tex, fija = 0) {
 function materialSuelo(tex) {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true });
   m.onBeforeCompile = sh => {
-    sh.uniforms.uSuelo = { value: tex }; sh.uniforms.uTiempoAgua = AGUA.uTiempo;
+    sh.uniforms.uSuelo = { value: tex }; sh.uniforms.uTiempoAgua = AGUA.uTiempo; sh.uniforms.uDetalle = DETALLE.uDetalle;
     sh.vertexShader = 'varying vec3 vSueloM;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n\tvSueloM = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     sh.fragmentShader = GLSL_RELIEVE + 'float rcAlto;\nuniform sampler2D uSuelo;\nuniform float uTiempoAgua;\nvarying vec3 vSueloM;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
 	vec4 d0 = texture2D(uSuelo, vSueloM.xz / 1.1 + vec2(0.13, 0.71));
@@ -252,7 +252,7 @@ function materialSuelo(tex) {
 	float orilla = 1.0 - smoothstep(0.05, 0.55, abs(vSueloM.y + 0.05));
 	float bandas = 0.5 + 0.5 * sin(vSueloM.y * 18.0 - uTiempoAgua * 2.2 + d2.r * 6.0);
 	diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.97, 0.98, 1.0), orilla * (0.3 + 0.45 * bandas));
-	rcAlto = mix(d1.g * 0.03, d1.r * 0.05 + d0.r * 0.02, verde) * (1.0 - smoothstep(40.0, 130.0, distance(vSueloM, cameraPosition)));`).replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n\tnormal = rcRelieve(normal, -vViewPosition, rcAlto);');
+	rcAlto = mix(d1.g * 0.03, d1.r * 0.05 + d0.r * 0.02, verde) * (1.0 - smoothstep(40.0, 130.0, distance(vSueloM, cameraPosition)));`).replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n\tif (uDetalle > 0.5) normal = rcRelieve(normal, -vViewPosition, rcAlto);');
   };
   m.customProgramCacheKey = () => 'suelo-detalle';
   return m;

@@ -12,6 +12,8 @@ try {
     await p.locator('#b-accion').waitFor({ state: 'visible', timeout: 60000 }); await p.locator('#dialogo').waitFor({ state: 'visible', timeout: 60000 });
     const r = await p.evaluate(() => { const c = e => e.getBoundingClientRect(), a = c(document.getElementById('b-accion')), cruza = [];
       for (const e of document.querySelectorAll('#botones button, #dialogo, #b-gps, #arriba-der button')) { const b = c(e); if (b.width && b.left < a.right && b.right > a.left && b.top < a.bottom && b.bottom > a.top) cruza.push(e.id); }
+      /* y el dedo lo toca a él, no a la zona de la palanca que tiene debajo */
+      for (const f of [0.04, 0.5, 0.96]) { const q = document.elementFromPoint(a.left + a.width * f, a.top + a.height / 2); if (q?.id !== 'b-accion') cruza.push('encima ' + (q?.id || q?.tagName)); }
       return { cruza, alto: a.height, dentro: a.left >= 0 && a.right <= innerWidth && a.top >= 0 && a.bottom <= innerHeight }; });
     assert.deepEqual(r.cruza, [], `${width}×${height}${zurdo ? ' zurdo' : ''}: el botón se cruza con ${r.cruza}`); assert.ok(r.dentro && r.alto >= 44, JSON.stringify(r)); assert.deepEqual(errores, []); await ctx.close();
   }

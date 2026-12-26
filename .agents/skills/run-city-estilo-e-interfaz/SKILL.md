@@ -23,7 +23,7 @@ Manda junto con `docs/PEDIDO-DEL-AUTOR-7DIC.md`, `docs/DIRECCION-VISUAL.md` y el
   1. **Siempre encendido, sin opción en Ajustes:** es el estilo del juego, no un filtro que se escoge.
   2. Con calidad baja o sin WebGL 2, se dibuja directo. Nunca se rompe la imagen.
      - **Flexibilidad:** en un teléfono que no da (la mediana del cuadro pasa de 45 ms en una ventana de 2 s), se acomoda solo:
-       primero suelta la oclusión y el resplandor, después el antialias y, si no alcanza, se dibuja directo. No vuelve en la sesión, para que no titile.
+       primero suelta la oclusión, el resplandor y el relieve (`DETALLE`), después el antialias y, si no alcanza, se dibuja directo. No vuelve en la sesión, para que no titile.
        `RUN_CITY.estado().acabado` dice en qué va: `completo`, `sin detalle`, `sin antialias` o `directo`.
      - Las cuentas del cuadro (`render.info`) son las de three.js, la escena sin el pase de las sombras, más la del pase.
        Así se mide el presupuesto de 45 llamadas del Centro (`juego/pruebas/centro-rendimiento.mjs`).

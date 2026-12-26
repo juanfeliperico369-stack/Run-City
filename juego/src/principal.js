@@ -10,6 +10,7 @@ import { ResolucionDinamica } from './resolucion-dinamica.js';
 import { Acabado, FondoQuieto } from './acabado.js';
 import { arteDeBarrios, conEmblematicos } from './valle-compartido.js';   // (9‑dic) lo mismo en Run City y en las ediciones 3D
 import { MundoOrbe, CORTE, MOJADO } from './mundo.js';
+import { DETALLE } from '../../comun/modelos/malla.js';
 import { Jugador } from './jugador.js';
 import { Entrada } from './provisional/entrada.js';
 import { CamaraProvisional } from './provisional/camara.js';
@@ -1165,7 +1166,7 @@ async function iniciar() {
       }
       if (pausado) lineasVelocidad(0);
       ambiente.paso(dtAmb, mundo.zonaJugador(p.x, p.z), { x: p.x, y: p.y, z: p.z, rumbo: jugador.e.rumbo, vehiculo: jugador.id }, Math.min(dtReal, 0.1));
-      acabado.aire(ambiente, p.y); MOJADO.uMojado.value = Math.min(1, ambiente.lluvia);   /* 25‑dic: la neblina baja con el color del sol y el suelo mojado, según el cielo */
+      acabado.aire(ambiente, p.y); MOJADO.uMojado.value = Math.min(1, ambiente.lluvia); DETALLE.uDetalle.value = acabado.activo && (acabado.paso || 'completo') === 'completo' ? 1 : 0;   /* 25‑dic: la neblina baja con el color del sol y el suelo mojado, según el cielo */
       jugador.oscuro = !!ambiente.noche;
       jugador.lluvia = ambiente.clima === 'llovizna' || ambiente.clima === 'neblina';
       trafico.dibujar(p,ambiente.noche);

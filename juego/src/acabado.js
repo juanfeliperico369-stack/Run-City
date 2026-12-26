@@ -287,12 +287,16 @@ export class Acabado {
     const t = performance.now();
     if (this._t0 === undefined) { this._t0 = this._t = t; this._v = []; this.paso = 'completo'; return; }
     const dt = t - this._t; this._t = t;
-    if (!this.activo || dt > 1000 || t - this._t0 < 3000) return;
+    /* (26‑dic) un cuadro de más de 1 s suelto es un tropiezo (otra pestaña, una carga) y no cuenta; cuatro seguidos son el equipo: antes
+       tampoco contaban, y justo el más lento nunca soltaba nada */
+    this._largos = dt > 1000 ? (this._largos || 0) + 1 : 0;
+    if (!this.activo || (dt > 1000 && this._largos < 4) || t - this._t0 < 3000) return;
     const v = this._v; v.push(dt); let suma = 0; for (const x of v) suma += x;
-    if (suma < 2000 || v.length < 12) return;
+    if (suma < 2000 || v.length < (this._largos ? 2 : 12)) return;
     v.sort((x, y) => x - y); const mediana = v[v.length >> 1]; v.length = 0;
     if (mediana <= 45) return;
-    if (this.paso === 'completo') { this.paso = 'sin detalle'; this.mat.uniforms.uDet.value.set(0, 0, 0.45, 0); this.rtO.dispose(); }   /* 25‑dic: primero se sueltan la oclusión y el resplandor */
+    if (this.paso === 'completo') { this.paso = 'sin detalle'; this.mat.uniforms.uDet.value.set(0, 0, 0.45, 0); this.rtO.dispose();   /* 25‑dic: primero se sueltan la oclusión, el resplandor y el relieve */
+      if (mediana > 120 && this.rt.samples > 0) { this.rt.samples = 0; this.rt.dispose(); this.paso = 'sin antialias'; } }   /* muy lejos de dar: también el antialias, de una vez */
     else if (this.rt.samples > 0) { this.rt.samples = 0; this.rt.dispose(); this.paso = 'sin antialias'; }
     else this._aDirecto = true;   // (14‑dic, A8) se apaga cuando sus sombreadores para la pantalla estén listos (_prepararDirecto)
   }
