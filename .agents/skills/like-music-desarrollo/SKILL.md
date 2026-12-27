@@ -31,7 +31,8 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 | `web/js/salida.js` | «Abrir y contar»: a dónde se fue la persona y qué sonó |
 | `android/…/Cuenta.java` · `Archivo.java` | Permiso de Google Drive · archivo que escoge la persona |
 | `tools/base.mjs` → `web/base.json` | La base de canciones, de Wikidata (CC0). No se edita a mano |
-| `web/js/perfiles.js` · `sala.js` · `sonido.js` | Curvas, aparatos y recomendaciones (puras) · pantalla de Sonido · motor web |
+| `web/js/perfiles.js` · `sala.js` · `sonido.js` · `escoger.js` | Curvas, aparatos, noche y rondas para escoger (puras) · pantalla de Sonido · motor web (`perfilTotal()` suma todo; `oirAsi(p)` suena con un perfil prestado) · escoger con tu canción. Lo que cambie en `deNoche`, `alzaDe` o `correccion` cambia también en `Retrato.java` (`pruebas/retrato.sh`) |
+| `Motor.java` · `Capas.java` · `Fino.java` | Reproductor propio de Android: solo entra si se separan capas o se piden bajos por armónicos o espacio de cuarto |
 | `web/js/capas.js` = `Capas.java` | Separa voz, batería, bajo y resto. Los dos deben sonar igual: `bash pruebas/capas.sh` |
 | `web/js/reconocer.js` | Nombre, álbum y letra desde LRCLIB. `elegirNombre()` y `elegirLetra()` prefieren callar |
 | `web/js/mando.js` · `puentes.js` | Mando · `enFoco()` es la única respuesta a «qué suena ahora», aquí o en otra app |
