@@ -254,3 +254,10 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 - `versus.js`: `alinear(p, q)` da `t2 = t1 · r + d`; si el parecido es bajo devuelve `seguro: false` y se cambia en el mismo segundo. Solo suena una versión a la vez. No suma escuchas.
 - A ciegas no puede haber pistas: ni nombre, ni duración, ni el lado que ya sonaba.
 - `ajustes.notas`, `ajustes.duelos` y `ajustes.actos` viajan en la copia: si se agrega otro campo así, sumarlo en `abrirCopia`.
+
+## Livianas (3.18.0)
+- **Dos páginas del mismo código:** `dist/index.html` es la web, con el español adentro y los otros idiomas en `dist/idiomas/`. La completa, sin internet, va en `android/app/src/main/assets/index.html` y en la página suelta. Para ver otro idioma en la web hay que servir `dist/` entero.
+- **R8 recorta el APK.** Lo que la página llame va con `@JavascriptInterface`. Lo que se busque por su nombre necesita una línea en `android/app/reglas.pro`.
+- **Nada se dibuja si nada cambia.** Un lienzo quieto no pide cuadros: usa `G.sacudir()` como el globo de la radio. Lo que late de adorno va en CSS con `transform` u `opacity`.
+- **Con poca batería** (`AHORRO.si`) toda escena nueva va a 30 cuadros y con menos puntos.
+- Los comentarios de línea entera no llegan a la app: comenta sin miedo.
