@@ -90,6 +90,11 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 - Nada flotante tapa un control: `acomodarBola()` recoge a Mr Music. Un elemento fijo nuevo pasa por ahí o se esconde.
 - El buscador no abre el teclado solo en pantallas táctiles.
 
+## Para todas las personas (3.17)
+- Las ocho reglas están en `docs/PARA-TODAS-LAS-PERSONAS.md`. La que más se olvida: un estado nunca se dice solo con color.
+- Botón con ficha propia que deba verse igual en las siete estéticas: `all:unset` con `:root[data-e]` y sin `::before` ni `::after`, que ya los usan Cartel y Viñeta.
+- Donde se toca al ritmo (escenas, DJ, estudio, karaoke), «Toques firmes» no actúa. Una pantalla nueva así se agrega a esa lista en `app.js`.
+
 ## Estéticas (1.6)
 - Lo de «Diseño» vale para Neón. Para sumar una estética: ficha en `ESTETICAS`, juegos de cinco colores en `COLORES` (el primero el más oscuro, los dos últimos los más vivos), función en `DIBUJOS`, y en `estilos.css` sus dos bloques `[data-e=x]` y `.oscuro[data-e=x]`. Agregarla también en `tools/paleta.mjs`, que debe pasar.
 - La estética cambia letra, forma y dibujo; nunca el orden, los tamaños de toque ni el significado de un color.
