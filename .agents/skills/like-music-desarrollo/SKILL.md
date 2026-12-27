@@ -49,7 +49,9 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 | `web/js/inmersion.js` | Esconder botones, mirar moviendo el celular (`MIRADA`), pantalla encendida |
 | `web/js/sentimiento.js` · `emocion.js` · `velo.js` | Qué siente la canción: `sentirDe()` y `arcoDe()` puras · su pantalla y el puente de ánimo · la luz, el aire y el objeto que viaja. Un sentimiento nuevo es una línea en `SENTIRES` |
 | `web/js/obertura.js` | La apertura de cada estética (`MODOS_O`). La comparte Like Book |
-| `web/js/garganta.js` · `fonemas.js` · `voces/` | Voces propias (Piper en un worker) y sus `RECETAS` · lectura del español · pesos partidos en trozos (`docs/VOCES.md`) |
+| `web/js/compania.js` | Los personajes: quiénes son, quién sale en cada escena y sus caras. La comparte Like Book: se cambia aquí y se copia allá |
+| `web/js/desarme.js` | La canción vuelta notas para jugar. Puro |
+| `web/js/garganta.js` · `fonemas.js` · `voces/` | Voces propias (Kitten TTS 2 Nano en un worker) y sus `RECETAS`: `ti` timbre, `me` melodía · lectura del español · pesos partidos en trozos (`docs/VOCES.md`) |
 | `web/idiomas/` · `tools/idiomas.mjs` | Traducciones por texto en español · separa los textos, los revisa y arma el cargador |
 | `web/js/vistas.js` · `arte.js` · `app.js` | HTML · gráfica · rutas y acciones (`data-a`) |
 | `android/…/EscuchaExterna.java` | Mide lo que suena en otras apps |
@@ -122,11 +124,14 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 - La pestaña que se ve «Ajustes» usa la ruta `#/puentes`.
 
 ## Experiencias, juegos, Jam y carro (3.0)
+
+- **Carro (3.9):** andando siempre hay función. Quien maneja: `carretera.js`, un paisaje sin caras, letra ni destellos (`luzSuave` limita cuánto cambia la luz). Pasajeros: el Cine completo. No pongas el Cine con letra o personajes en la pantalla de quien maneja.
 - **Lee `docs/EXPERIENCIAS.md`** antes de tocar escenas. `director.js` decide (puro), `viaje.js` y `cine.js` lo llevan, `cuerpo.js` da poses, `elenco.js` pinta a quien actúa.
 - **Escena nueva:** sombra en `web/sombras/` o función en `elenco.js`; ficha en `ESCENAS`; al menos una vibra que la use. Probar con «menos movimiento».
 - **Destellos:** nada parpadea más de tres veces por segundo, y lo fuerte solo si la persona lo encendió. Se pregunta siempre en `acceso.js`.
 - **Cambio de canción:** el cine se disuelve; no se vuelve a abrir la escena ni se muestran los botones escondidos.
-- **Juegos** (`juegos.js`): el nivel sale de los golpes medidos y la hora sale de `posFoco()`, nunca de un reloj propio.
+- **Personaje nuevo:** ficha en `COMPANIA`, cara en `ROSTROS` (radio 1, mirando al frente) y su vibra en `LLEVA`. No poner al Alma en todo: es para el cosmos y el teatro.
+- **Juegos** (`juegos.js`): van encima de la escena, en `#j-capa`; `escenaConJuego` los abre y `sinEscena` los cierra. El nivel sale de los golpes medidos y la hora sale de `posFoco()`, nunca de un reloj propio.
 - **Bolita** (`bola.js`): no tapa controles y no aparece en el cine de quien maneja.
 - **Jam** (`docs/JAM.md`): `jam.js` puro; todo lo que llega de otro celular se recorta y pasa por `esc()`. La música nunca viaja por internet.
 - **Mezclar sola:** `fusion.js` (puro) y `corrido.js`. Solo archivos propios.
