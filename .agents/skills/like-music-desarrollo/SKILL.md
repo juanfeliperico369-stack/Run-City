@@ -167,6 +167,8 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 
 ## DJ, estudio, cine, fila, radio y letra (2.7)
 - **DJ:** `golpe.js` (tempo, rejilla y tono, puro) → `mesa.js` (platos, igualar, efectos, grabar) → `dj.js` (pantalla). **Estudio:** `taller.js` suma las notas a mano y solo usa OfflineAudio para sala y compresor: con miles de nodos tardaba 14 s; así, uno. Los sonidos se calculan; nunca meter grabaciones.
+- **Lo que se quita, vuelve:** `avisar(texto, volver)` pone «Deshacer». Toda función nueva que borre o saque algo le pasa cómo volver.
+- **La mano** (`mano.js`): deslizar, escoger varias y ordenar funcionan en toda fila `<li class="fila" data-ob="clave">`. Una lista nueva de canciones usa `filaBib`, `filaGrupo` o `filaObra` y ya los trae. `listaAjena` y `escribirM3u` (`importar.js`) traen y llevan listas.
 - **Lo que sigue** (`fila.js`, `SIGUE`) manda en archivos, video y otras apps. En Android la misma lista viaja como `reserva` para seguir con la pantalla cerrada, y como `ext-fila` a la otra app.
 - **Cine:** `guionDe` es puro y no deja que dos cuadros se monten. Cada dirección trae su escena.
 - **Mr Music:** una pantalla nueva suma su lección en `LECCIONES` (selector y texto) y, si resuelve una duda, su fila en `RESPUESTAS_MR`.
