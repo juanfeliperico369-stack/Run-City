@@ -37,6 +37,7 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 | `web/js/mando.js` · `puentes.js` | Mando · `enFoco()` es la única respuesta a «qué suena ahora», aquí o en otra app |
 | `web/js/karaoke.js` · `letra.js` | Karaoke: `tonoEn()` (YIN) y `distancia()` sin importar la octava · letras |
 | `web/js/buscador.js` · `cinta.js` · `Cinta.java` | Buscar en todo · Video de una escena y MP4 propio · AAC y galería en Android |
+| `web/js/vivo.js` · `dial.js` · `dedos.js` | El oído de la radio en vivo · el dial y lo que ha sonado · la luz que sigue la mano en las escenas |
 | `web/js/mundo.js` · `radio.js` | Costas para el globo (Natural Earth, no se edita) · Radio Browser |
 | `web/js/disquera.js` · `tools/canales.mjs` | Busca una canción en el canal oficial del artista con el reproductor de YouTube, sin llave · saca los canales de Wikidata |
 | `web/js/toca.js` · `web/js/temas.js` | Mezclas de un toque, sin historial · temas del reproductor y formas de carátula: agregar uno es una línea en `TEMAS`, su dibujo en `tapa()` y su CSS en `.tapa` |
@@ -131,7 +132,7 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 - **Destellos:** nada parpadea más de tres veces por segundo, y lo fuerte solo si la persona lo encendió. Se pregunta siempre en `acceso.js`.
 - **Cambio de canción:** el cine se disuelve; no se vuelve a abrir la escena ni se muestran los botones escondidos.
 - **Personaje nuevo:** ficha en `COMPANIA`, cara en `ROSTROS` (radio 1, mirando al frente) y su vibra en `LLEVA`. No poner al Alma en todo: es para el cosmos y el teatro.
-- **Juegos** (`juegos.js`): van encima de la escena, en `#j-capa`; `escenaConJuego` los abre y `sinEscena` los cierra. El nivel sale de los golpes medidos y la hora sale de `posFoco()`, nunca de un reloj propio.
+- **Juegos** (`juegos.js`): van encima de la escena, en `#j-capa`; `escenaConJuego` los abre y `sinEscena` los cierra. El nivel sale de los golpes medidos y la hora sale de `posFoco()`, nunca de un reloj propio. Con radio la hora es la de la página y el nivel crece con `alimentar`.
 - **Bolita** (`bola.js`): no tapa controles y no aparece en el cine de quien maneja.
 - **Jam** (`docs/JAM.md`): `jam.js` puro; todo lo que llega de otro celular se recorta y pasa por `esc()`. La música nunca viaja por internet.
 - **Mezclar sola:** `fusion.js` (puro) y `corrido.js`. Solo archivos propios.
@@ -166,6 +167,7 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 - **Cine:** `guionDe` es puro y no deja que dos cuadros se monten. Cada dirección trae su escena.
 - **Mr Music:** una pantalla nueva suma su lección en `LECCIONES` (selector y texto) y, si resuelve una duda, su fila en `RESPUESTAS_MR`.
 - **Segundo plano:** `ServicioMusica` entra con `adelante()` cada vez que vuelve a sonar, también tras ceder el sonido. No soltar el primer plano en una pausa pasajera.
+- **Radio en vivo:** `ponerLuego(t, niveles)` recibe cada medida con la hora en que se va a oír; `notasVivas()` y `vivoVa()` dan notas, paso, `adelanto` y `hablan`. En la web mide un AudioWorklet: nunca con un reloj de la pantalla, que se atrasa. No le pongas tope de 100 a los niveles: borra los golpes de las emisoras fuertes. Para comprobar la hora, compara el sonido que sale con `OV.notas` y busca el desfase; un promedio de fuerza engaña con música densa.
 - **Radio:** `leerDicho` limpia lo que escribe la emisora y `enOrden` decide artista y título contra canciones conocidas. El título viaja con su trozo de sonido (`Sintonia`), no con el momento en que llegó. Las escenas usan `Vista.propia`, sin micrófono.
 - **Letra:** todo lo que siga la letra usa `msLetra()`, nunca `posFoco()`. El desfase se guarda por canción (`ajustes.desfases`) y por salida (`ajustes.desfaseSalida`). `correrLetra` devuelve `null` si no es claro: no adivinar.
 - **Tablet:** en el código se escribe «celular»; `paraTableta` lo cambia al mostrar.
