@@ -84,6 +84,12 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 - **El brillo** solo va en la cifra principal y en el botón de reproducir. Sin degradados, sin sombras decorativas, sin líneas entre filas.
 - Al cambiar un color: `node tools/paleta.mjs` (contraste y daltonismo) debe pasar en claro y oscuro.
 
+## Cada pantalla (3.16)
+- Vacío: `<cara-de quien="…">`, una frase y un botón que saque de ahí. Espera: `class="nota busca"`.
+- La pantalla se mira en las siete estéticas, de día y de noche, a 360, 393, 820, 1280 y en la tele. Cartel y Onda son las que más ensanchan la letra.
+- Nada flotante tapa un control: `acomodarBola()` recoge a Mr Music. Un elemento fijo nuevo pasa por ahí o se esconde.
+- El buscador no abre el teclado solo en pantallas táctiles.
+
 ## Estéticas (1.6)
 - Lo de «Diseño» vale para Neón. Para sumar una estética: ficha en `ESTETICAS`, juegos de cinco colores en `COLORES` (el primero el más oscuro, los dos últimos los más vivos), función en `DIBUJOS`, y en `estilos.css` sus dos bloques `[data-e=x]` y `.oscuro[data-e=x]`. Agregarla también en `tools/paleta.mjs`, que debe pasar.
 - La estética cambia letra, forma y dibujo; nunca el orden, los tamaños de toque ni el significado de un color.
