@@ -35,6 +35,8 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 | `web/js/capas.js` = `Capas.java` | Separa voz, batería, bajo y resto. Los dos deben sonar igual: `bash pruebas/capas.sh` |
 | `web/js/reconocer.js` | Nombre, álbum y letra desde LRCLIB. `elegirNombre()` y `elegirLetra()` prefieren callar |
 | `web/js/mando.js` · `puentes.js` | Mando · `enFoco()` es la única respuesta a «qué suena ahora», aquí o en otra app |
+| `web/js/altura.js` | `Altura`: sube o baja el tono sin cambiar la velocidad. `nodoHilo` en vivo (capas + tono) y `tratar` para un archivo completo |
+| `web/js/cantar.js` | Turnos a dúo, tu tono, grabar y coser la voz, y la mezcla final. Lo puro no toca la pantalla |
 | `web/js/karaoke.js` · `letra.js` | Karaoke: `tonoEn()` (YIN) y `distancia()` sin importar la octava · letras |
 | `web/js/buscador.js` · `cinta.js` · `Cinta.java` | Buscar en todo · Video de una escena y MP4 propio · AAC y galería en Android |
 | `web/js/vivo.js` · `dial.js` · `dedos.js` | El oído de la radio en vivo · el dial y lo que ha sonado · la luz que sigue la mano en las escenas |
