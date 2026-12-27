@@ -55,6 +55,8 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 | `web/js/sentimiento.js` · `emocion.js` · `velo.js` | Qué siente la canción: `sentirDe()` y `arcoDe()` puras · su pantalla y el puente de ánimo · la luz, el aire y el objeto que viaja. Un sentimiento nuevo es una línea en `SENTIRES` |
 | `web/js/obertura.js` | La apertura de cada estética (`MODOS_O`). La comparte Like Book |
 | `web/js/compania.js` | Los personajes: quiénes son, quién sale en cada escena y sus caras. La comparte Like Book: se cambia aquí y se copia allá |
+| `web/js/hermana.js` · `leer.js` | El puente con Like Book: canal en la web, enlaces en Android y tres libros por sentimiento (**igual en las dos apps**) · música para leer |
+| `web/js/camino.js` · `buscador.js` | Las cinco pestañas y de cuál cuelga cada pantalla (`MADRES`) · el mapa de funciones (`FUNCIONES`, una puerta por destino) |
 | `web/js/desarme.js` | La canción vuelta notas para jugar. Puro |
 | `web/js/garganta.js` · `fonemas.js` · `voces/` | Voces propias (Kitten TTS 2 Nano en un worker) y sus `RECETAS`: `ti` timbre, `me` melodía · lectura del español · pesos partidos en trozos (`docs/VOCES.md`) |
 | `web/idiomas/` · `tools/idiomas.mjs` | Traducciones por texto en español · separa los textos, los revisa y arma el cargador |
