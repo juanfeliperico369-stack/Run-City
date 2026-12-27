@@ -38,6 +38,7 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 | `web/js/karaoke.js` · `letra.js` | Karaoke: `tonoEn()` (YIN) y `distancia()` sin importar la octava · letras |
 | `web/js/buscador.js` · `cinta.js` · `Cinta.java` | Buscar en todo · Video de una escena y MP4 propio · AAC y galería en Android |
 | `web/js/vivo.js` · `dial.js` · `dedos.js` | El oído de la radio en vivo · el dial y lo que ha sonado · la luz que sigue la mano en las escenas |
+| `web/js/partitura.js` · `prestada.js` | `sabida(f)`: el dibujo de lo que suena, venga de donde venga, aun sin poder oírlo · el reproductor para lo de otras apps, los enlaces pegados y la página de cada app |
 | `web/js/mundo.js` · `radio.js` | Costas para el globo (Natural Earth, no se edita) · Radio Browser |
 | `web/js/disquera.js` · `tools/canales.mjs` | Busca una canción en el canal oficial del artista con el reproductor de YouTube, sin llave · saca los canales de Wikidata |
 | `web/js/toca.js` · `web/js/temas.js` | Mezclas de un toque, sin historial · temas del reproductor y formas de carátula: agregar uno es una línea en `TEMAS`, su dibujo en `tapa()` y su CSS en `.tapa` |
