@@ -18,6 +18,7 @@
 | `metodo-del-autor` y `doc-element-desarrollo` | doczero | El método del autor y Doc Element |
 | `nucleo-unico-3d-roblox` | RobloxPower | Un núcleo para 2D, 3D y Roblox |
 | `industry-art` | unonexus | Industry Art (UnoCero) |
+| `palabras-desarrollo` | palabras | Trabajar en Palabras, el juego de lenguas |
 
 ## Instalar en cada IA
 - **Claude Code:** nada que hacer: lee `.claude/skills/` del repositorio. Para tenerlas en **todos** tus proyectos:
