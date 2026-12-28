@@ -46,6 +46,7 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 | `web/js/disquera.js` · `tools/canales.mjs` | Busca una canción en el canal oficial del artista con el reproductor de YouTube, sin llave · saca los canales de Wikidata |
 | `web/js/toca.js` · `web/js/temas.js` | Mezclas de un toque, sin historial · temas del reproductor y formas de carátula: agregar uno es una línea en `TEMAS`, su dibujo en `tapa()` y su CSS en `.tapa` |
 | `web/js/aqui.js` · `extension/` | Reproductores oficiales adentro de la web · extensión que cuenta otras pestañas |
+| `web/js/baul.js` | El baúl: los recuerdos de cada canción, con foto y voz |
 | `web/js/barrio.js` | Otro barrio: artistas que no se han oído, como una calle |
 | `web/js/generos.js` · `tinta.js` | Listas por género · escena de caricatura |
 | `web/js/mapa.js` · `amigos.js` · `escenas2.js` | Árbol de géneros · código de gustos sin servidor · siete escenas más |
@@ -157,6 +158,7 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 - **Mezclar sola:** `fusion.js` (puro) y `corrido.js`. Solo archivos propios.
 - **Nitidez de las escenas:** la cuida solo el lente (`ceder`, `RITMO` en `lente.js`); `abrirEscena` cuida las escenas sin lente. Una sombra nueva no debe hacer su propio reescalado. El grano va multiplicado por `Y`.
 - **El buscador a la mano:** `alcance.js`; el botón es `data-a="alcance"`. `artePista(p, t)` y `arteObra(k, t)` piden la carátula del tamaño en que se ve: 250, 500 o 1200.
+- **El baúl:** `baul.js`, `#/baul`. Un recuerdo vive en `ajustes.notas[k]` como `{ t, x, cu, a, lu, co, de, q, f, v }` (`a` año, `cu` lo escrito en «¿Cuándo?», `de` de quién es, `q` guardado aparte, `f` tiene foto, `v` segundos de voz). La foto y la voz están en `varios`, llaves `baul-f:<t>` y `baul-v:<t>`. `limpioBa` cuida lo que llega de una copia. En la nube, `n:` lleva el texto y `e:` lo demás. `vistas.js` lo pinta por `DEL_BAUL`, porque va antes en `ORDEN`. Preguntas nuevas: en `HILOS_BA`, sin «tú» ni «usted», y siempre al final (lo respondido se guarda por su número).
 - **Otro barrio:** `barrio.js`, `#/barrio` (la calle de hoy) y `#/barrio/<artista>`. Puras: `semillasB`, `sumarB`, `calleB`, `segundaB`, `temaB` y `casaB`. Estado en `ajustes.barrio` (`d` distancia, `v` lo mostrado, `hoy`); `unirBarrio` lo junta al traer una copia. ListenBrainz: en el POST de `acr-lookup` las llaves van sin corchetes, y `similar-artists` recibe un solo código por llamada.
 - **El locutor:** `locutor.js`. `pasoLocutor()` corre con cada cambio y decide si es otra canción. Puras: `huecoPara` (dónde cabe sin pisar un verso), `caben`, `datosLocutor`, `guionLocutor` y `armarPrograma`. Solo dice lo que la app sabe. Una pantalla donde no deba hablar va en `CALLADO`. Para bajar otra página: orden `volumen` en `aqui.js`; si no lo permite, `baja: 'espera'`.
 - **Nunca un comentario `//` a mitad de renglón con código después:** se lo traga. Dejó muda la radio de la web de la 2.7 a la 3.4. Hay prueba.
