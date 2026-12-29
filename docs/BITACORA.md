@@ -2,6 +2,18 @@
 
 Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 
+## 29‑dic‑2026 · 0.72.0 «El cielo abierto» (las técnicas de render y la auditoría aplicada)
+- **El pedido del autor:** aplicar su lista de 28 recursos de render «sin perder nuestra propuesta de arte» y las anotaciones de la auditoría de la otra IA.
+- **El cielo** (`juego/src/cielo.js`): dispersión atmosférica, nubes con volumen que dan sombra al suelo, y un mapa de entorno que alumbra los materiales según la hora.
+- **El agua** (`juego/src/espejo.js`): el reflejo planar de la ciudad, con cáusticas y borde de Fresnel. Solo se dibuja cerca del agua.
+- **El aire** (`juego/src/aire-vivo.js`): polen y pétalos de día, luciérnagas de noche.
+- **El acabado** (`juego/src/acabado.js`): luz con volumen a un cuarto de resolución, desenfoque al correr que no toca al jugador y color según la hora, sobre el ACES, la oclusión y el resplandor que ya estaban.
+- **Los materiales** (`juego/src/mundo.js`, `comun/modelos/malla.js`): relieve y rugosidad por ruido, brillo físico y luz que atraviesa la piel. La tinta, la trama de imprenta y la paleta siguen mandando.
+- **Cuándo se apaga:** con calidad baja, con «menos movimiento» (el desenfoque y las motas) o si el teléfono no sostiene el cuadro.
+- **La auditoría** (`docs/auditorias/20261226-claude/RESPUESTA.md`): Carrera arranca desde cualquier parte; portada con lo principal y «Más modos»; cámara inicial más cerca; el tablero del Maquinista ya no tapa el diálogo y el viaducto tiene rieles; la partida con copia, aviso, una sola ventana y exportar e importar; y los textos y datos corregidos.
+- **Probado:** los 12 idiomas (2.145 textos), el presupuesto del Centro (45 llamadas) y las pruebas del navegador, con tres nuevas: `luz-y-cielo.mjs`, `entradas.mjs` y `guardado-a-salvo.mjs`. En el computador, el cuadro sube entre 2 y 3 %.
+- **Falta:** medir en un teléfono de verdad, y lo que decide el autor (correo de privacidad, qué abre la web gratis y la mudanza).
+
 ## 26‑dic‑2026 · 0.71.0 «En doce idiomas» (las traducciones completas y el prompt de auditoría)
 - **El pedido del autor:** «termina las traducciones»; luego, «publica y actualiza todo» y «un prompt especial para que otra IA audite el proyecto».
 - **Los textos:** los once diccionarios quedan completos, con 2.119 textos cada uno. Entraron las 112 páginas, el álbum, los logros, los vecinos y las agendas, y 528 textos que el código arma por partes y no estaban en ningún idioma: la portada, los avisos, el Maquinista, los buses, las carreras, los clasificados, la racha y las instrucciones del GPS («En 120 m, gira a la derecha»).

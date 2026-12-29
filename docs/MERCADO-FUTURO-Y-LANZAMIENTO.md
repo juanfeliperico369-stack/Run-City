@@ -13,7 +13,7 @@
 ## 1. En corto
 1. **El mercado existe y crece**, sobre todo en el celular: Latinoamérica tiene unos **372 millones de jugadores** y **US$ 8.300 millones** de ingresos en 2025, y Colombia pasaría de **US$ 500 millones** con unos **28 millones de usuarios**.
 2. **Lo que el proyecto tiene que nadie más tiene:** Medellín y el Valle de Aburrá reales, jugables en un celular modesto, con identidad colombiana, sin marcas ajenas y sin recoger datos. Eso es la ventaja; el resto (gráficos, cantidad de contenido) lo tienen mejor los grandes.
-3. **La simulación es sobria:** vendiendo solo en las tiendas, el primer año de **Run City** probablemente no se paga solo (34 % de probabilidad de ganancia), y **Turno Cero** queda alrededor del punto de equilibrio (52 %). **La palanca que más mueve el resultado es tener comunidad antes de lanzar**: con ella, Turno Cero pasa a 78 % y Run City a 46 %.
+3. **La simulación es sobria** (la del 15‑dic, con el juego **pago**; ya no es el modelo de Run City: desde el 25‑dic es gratis y **la que vale es `docs/negocio/cifras-simulacion.md`**, con 61 % de probabilidad de ganancia y US$ 1.195 en la mitad de los años). Lo que daba aquella: vendiendo solo en las tiendas, el primer año de **Run City** probablemente no se paga solo (34 % de probabilidad de ganancia), y **Turno Cero** queda alrededor del punto de equilibrio (52 %). **La palanca que más mueve el resultado es tener comunidad antes de lanzar**: con ella, Turno Cero pasa a 78 % y Run City a 46 %.
 4. **Por eso el plan:** Run City como **la carta de presentación** (gratis, con licencias y convocatorias como su mejor ingreso), y **Turno Cero como la apuesta comercial**, con la música como anzuelo meses antes del juego.
 5. **Lo urgente antes de vender nada:** registrar las obras en la DNDA y las marcas en la SIC, verificar la identidad de desarrollador de Android (sin eso, las APK fuera de Google Play dejarán de instalarse en 2027) y armar la cuenta de Google Play.
 
@@ -77,6 +77,8 @@
 ---
 
 ## 5. La simulación del primer año
+> **Historia para Run City (29‑dic).** Estas tablas suponen venderlo en las tiendas. La vigente, con el juego gratis, es `docs/negocio/cifras-simulacion.md`. Las de Turno Cero siguen en pie.
+
 **Cómo funciona** (`herramientas/simular-mercado.mjs`): 20 000 corridas con semilla fija. Las descargas, las listas de deseos de Steam y las reproducciones de la música van con **cola larga** (la mayoría de las corridas quedan modestas y unas pocas despegan, como pasa con los juegos independientes); lo demás va con distribuciones triangulares. Los resultados son lo que queda **después de las comisiones de las tiendas** y **sin contar el tiempo del autor**.
 
 ### 5.1 Sin comunidad antes de lanzar

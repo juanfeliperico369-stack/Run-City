@@ -156,7 +156,7 @@ export class Hud {
     const t = this.paginas.shift(), i = this.nPaginas - this.paginas.length;
     $('dialogo-texto').textContent = t;
     $('dialogo-seguir').textContent = this.nPaginas > 1 ? 'Seguir ' + i + '/' + this.nPaginas : 'Seguir';
-    this.dialogoHasta = performance.now() + Math.max(3500, t.length * 60);
+    this.dialogoHasta = performance.now() + Math.max(4500, t.length * 75);
     this._pagina = { t, i }; this._cortada = false;
     this._leerPagina();
   }
