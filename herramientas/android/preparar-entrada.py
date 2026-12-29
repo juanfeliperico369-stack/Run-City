@@ -18,6 +18,15 @@ VARIANTES_APK = {
     'directo': ('juego/directo.html', 'Run City Directo'),
 }
 
+def dirigir(html, desde, destino):
+    """Todas las formas de entrar (el salto con JavaScript, el de respaldo y el enlace) van al archivo exacto. Dentro del APK, una
+    carpeta sin index.html devuelve la entrada de la raíz: si queda un salto a «juego/», se repite sin fin (29-dic, lo cazó el emulador)."""
+    for a,b in (('url=%s"','url=%s"'),('href="%s"','href="%s"'),("location.replace('%s'","location.replace('%s'")):
+        html=html.replace(a%desde,b%destino)
+    if re.search(r"location\.replace\('[^']*/'",html):
+        raise ValueError('Quedó un salto a una carpeta: en el APK se repite sin fin')
+    return html
+
 def ajustar(raiz, edicion=None, variante=None):
     raiz=Path(raiz).resolve()
     index=raiz/'index.html'
@@ -33,7 +42,7 @@ def ajustar(raiz, edicion=None, variante=None):
         # (9-dic) la edición 3D es el juego original entero con el puente al valle (ediciones/<id>/index.html, § 3.8 del pedido
         # del autor del 7-dic): la APK entra directo a ella, no a Run City con otra piel
         destino=f'ediciones/{edicion}/index.html'
-        nuevo=html.replace('url='+m.group(1)+'"', 'url='+destino+'"').replace('href="'+m.group(1)+'"','href="'+destino+'"')
+        nuevo=dirigir(html,m.group(1),destino)
         nuevo=re.sub(r'<title>[^<]*</title>', f'<title>{EDICIONES_APK[edicion]}</title>', nuevo, count=1)
     elif variante:
         if variante not in VARIANTES_APK:
@@ -41,13 +50,13 @@ def ajustar(raiz, edicion=None, variante=None):
         destino,titulo=VARIANTES_APK[variante]
         if not (raiz/destino).is_file():
             raise ValueError('Entrada APK inexistente: '+destino)
-        nuevo=html.replace('url='+m.group(1)+'"', 'url='+destino+'"').replace('href="'+m.group(1)+'"','href="'+destino+'"')
+        nuevo=dirigir(html,m.group(1),destino)
         nuevo=re.sub(r'<title>[^<]*</title>', f'<title>{titulo}</title>', nuevo, count=1)
     else:
         destino=m.group(1)+'index.html'
         if not (raiz/destino).is_file():
             raise ValueError('Entrada APK inexistente: '+destino)
-        nuevo=html.replace('url='+m.group(1)+'"', 'url='+destino+'"').replace('href="'+m.group(1)+'"','href="'+destino+'"')
+        nuevo=dirigir(html,m.group(1),destino)
     index.write_text(nuevo,encoding='utf-8')
     salida=io.StringIO()
     with redirect_stdout(salida):

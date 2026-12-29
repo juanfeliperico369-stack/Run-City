@@ -24,6 +24,18 @@ class Entrada(unittest.TestCase):
     with tempfile.TemporaryDirectory() as d:
         r=Path(d);(r/'index.html').write_text('<meta http-equiv="refresh" content="0; url=juego/orbe/">')
         with self.assertRaises(ValueError):m.ajustar(r)
+ def test_salto_con_javascript(self):
+    # (29-dic) la entrada de la web salta con JavaScript para conservar ?mundo= e ?idioma=; en el APK debe ir al archivo exacto
+    for variante,destino in ((None,'juego/index.html'),('directo','juego/directo.html')):
+        with tempfile.TemporaryDirectory() as d:
+            r=Path(d);(r/'juego').mkdir();(r/'juego'/'index.html').write_text('juego');(r/'juego'/'directo.html').write_text('directo')
+            real=(Path(__file__).resolve().parents[1]/'herramientas/construir-orbe.mjs').read_text(encoding='utf-8')
+            salto=next(l for l in real.splitlines() if l.startswith("<script>location.replace('juego/'"))
+            (r/'index.html').write_text('<title>Run City</title>'+salto+'<a href="juego/">Entrar</a>')
+            m.ajustar(r,None,variante)
+            html=(r/'index.html').read_text()
+            self.assertIn("location.replace('"+destino+"'+location.search",html)
+            self.assertNotIn("'juego/'",html)
  def test_directo(self):
     # (15-dic) la segunda versión, Run City Directo: su APK entra a juego/directo.html, con su título
     with tempfile.TemporaryDirectory() as d:
