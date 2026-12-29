@@ -7,6 +7,9 @@ import { THREE, cargarMotor } from './motor.js';
 import { GPS, claseIcono } from './gps.js';
 import { Cine } from './cine.js';
 import { ResolucionDinamica } from './resolucion-dinamica.js';
+import { Cielo, NUBES } from './cielo.js';
+import { Espejo } from './espejo.js';
+import { AireVivo } from './aire-vivo.js';
 import { Acabado, FondoQuieto } from './acabado.js';
 import { arteDeBarrios, conEmblematicos } from './valle-compartido.js';   // (9‑dic) lo mismo en Run City y en las ediciones 3D
 import { MundoOrbe, CORTE, MOJADO } from './mundo.js';
@@ -183,7 +186,7 @@ async function iniciar() {
   /* B5 (13‑dic): en el valle, la gente con sentido (personas.js) reemplaza a los peatones de cine.js, que deja los perros y las motas.
      ?personas=0 vuelve a la gente de antes; ?cine=0 apaga toda la gente */
   const conPersonas = mundoId === 'valle' && !!personalidades?.arquetipos?.length && pideCine !== '0' && new URLSearchParams(location.search).get('personas') !== '0';
-  const cine = new Cine({ render, escena, mundo, calidad, activo: pideCine === '1', gente: pideCine !== '0' && (mundoId === 'valle' || mundoId === 'guatape'), personalidades, peatones: !conPersonas });
+  const cine = new Cine({ render, escena, mundo, calidad, activo: pideCine === '1', gente: pideCine !== '0' && (mundoId === 'valle' || mundoId === 'guatape'), personalidades, peatones: !conPersonas, motas: calidad === 'baja' });
   /* el valle: sin mar alrededor (el borde de la zona es tierra), sin el prólogo de Orbe y con su propio inicio (el Alto de Las Palmas) */
   const enValle = indice.tipo === 'valle', enGuatape = indice.tipo === 'embalse';
   if (enValle && mundo.mar) mundo.mar.visible = false;
@@ -204,6 +207,9 @@ async function iniciar() {
   inicio = mundo.resolver(inicio[0], inicio[1], .45, mundo.superficie(...inicio).h);
   /* el ambiente (el día y la noche, el tiempo y las luces de verdad) y la vida (palomas, gaviotas y partículas) */
   const ambiente = new Ambiente({ escena, sol, hemi, mundo, calidad, hora: guardado.hora, semilla: 7 });
+  /* 29‑dic: el cielo con su dispersión y sus nubes, el espejo del agua y lo que flota en el aire (cielo.js, espejo.js, aire-vivo.js) */
+  const cielo3 = new Cielo({ escena, calidad }), espejo = new Espejo({ render, escena, mundo, calidad }), aire = new AireVivo({ escena, calidad }), foco = new THREE.Vector3();
+  if (acabado.activo) cielo3.alumbrar(render);
   ambiente.camara = camara3; ambiente.ajustar(guardado.ajustes);
   const vida = new Vida({ escena, mundo, calidad });
   /* B4 (13‑dic): la calle viva de Run Scooter en el valle y en Guatapé (calle-viva.js): los quioscos, las ventas y las carretas con
@@ -1167,6 +1173,11 @@ async function iniciar() {
       if (pausado) lineasVelocidad(0);
       ambiente.paso(dtAmb, mundo.zonaJugador(p.x, p.z), { x: p.x, y: p.y, z: p.z, rumbo: jugador.e.rumbo, vehiculo: jugador.id }, Math.min(dtReal, 0.1));
       acabado.aire(ambiente, p.y); MOJADO.uMojado.value = Math.min(1, ambiente.lluvia); DETALLE.uDetalle.value = acabado.activo && (acabado.paso || 'completo') === 'completo' ? 1 : 0;   /* 25‑dic: la neblina baja con el color del sol y el suelo mojado, según el cielo */
+      /* 29‑dic: el cielo, el espejo del agua, lo que flota en el aire y la luz con volumen */
+      const quieto = !!menosMovimiento, detalle = DETALLE.uDetalle.value, dtV = Math.min(dtReal, 0.1);
+      cielo3.paso(dtV, ambiente, camara3, { quieto, detalle }); if (!detalle) NUBES.uNube.value.w = 0;
+      aire.paso(dtV, p, ambiente, { quieto: quieto || bolsillo, detalle, enAgua: !!(jugador.nadando || jugador.lancha), alto: lienzo.height });
+      acabado.escenario(ambiente, foco.set(p.x, p.y + 1, -p.z), { movimiento: quieto || pausado || enPortada || postal || bolsillo ? 0 : 0.55, dt: dtReal });
       jugador.oscuro = !!ambiente.noche;
       jugador.lluvia = ambiente.clima === 'llovizna' || ambiente.clima === 'neblina';
       trafico.dibujar(p,ambiente.noche);
@@ -1223,7 +1234,7 @@ async function iniciar() {
       /* con la Sala o el Puesto de Control abiertos, el panel tapa el valle: no se dibuja (menos batería en el celular) */
       /* (25‑dic) en pausa, detrás de un panel el fondo está quieto: se redibuja a lo sumo 5 veces por segundo y, si el teléfono va
          apretado, solo la quinta parte del tiempo. El menú responde al toque y se gasta menos batería. La portada y la postal, igual */
-      if (quietoTras.dibuja(ahora, pausado && hud.panelAbierto && !enPortada && !postal && !bolsillo, lienzo.width + 'x' + lienzo.height)) { if (!bolsillo) valleLejano?.recortar(camara3); acabado.dibujar(escena, bolsillo ? camara2d : camara3); }
+      if (quietoTras.dibuja(ahora, pausado && hud.panelAbierto && !enPortada && !postal && !bolsillo, lienzo.width + 'x' + lienzo.height)) { if (!bolsillo) { valleLejano?.recortar(camara3); espejo.paso(dtV, p, camara3, { detalle, cielo: cielo3 }); } acabado.dibujar(escena, bolsillo ? camara2d : camara3); }
       else acabado.saltado();
       const contextoRes=pausado||enPortada||postal||bolsillo||document.hidden?null:(carrera.activa?'carrera':(s5?camara.perspectivaActual:'libre'));
       const ratioNuevo=resolucion.cuadro(performance.now(),contextoRes);
@@ -1260,7 +1271,7 @@ async function iniciar() {
     estado: () => ({
       listo: true, mundo: mundoId || 'orbe', build, bici: jugador.biciActiva ? jugador.biciJ.estado() : null, calidad, guardadoOK, pausa: pausado, portada: enPortada, menosMovimiento, vueloFijo: !!jugador.vueloFijo, sosteniendo: !!jugador.sosteniendo, sinPrisa: factorPlazo() > 1, factorPlazo: factorPlazo(), leerEnVoz: lecturaActiva(), vozDisponible: vozDisponible(), combustible: jugador.combustible === undefined ? null : +jugador.combustible.toFixed(2), x: jugador.e.x, z: jugador.e.z, y: jugador.e.y, rumbo: jugador.e.rumbo, velocidad: jugador.e.velocidad, enSuelo: jugador.e.enSuelo,
       vehiculo: jugador.id, nadando: !!jugador.nadando, lancha: !!jugador.lancha, acuatico: jugador.lancha ? jugador.tipoAcuatico : null, flotaAcuatica: jugador.tipoAcuatico, seguridad: [...(guardado.seguridad || [])], parapente: !!jugador.parapente, avioneta: !!jugador.avioneta, caida: +(jugador.e.caida || 0).toFixed(2), vueltasVia: jugador.vueltasVia || 0, muroSuelo: (jugador.e.muroSuelo || 0) > 0, aparcado: aparcar.estado(), paginas: guardado.paginas, hojas: guardado.hojas, creditos: guardado.creditos, perdidas: guardado.perdidas.length, pistas: guardado.pistas.length, pasos: bucle.pasos, fps, camara: { yaw: camara.yaw, zoom: camara.zoom, x: camara3.position.x, y: camara3.position.y, z: camara3.position.z, fov: camara3.fov },
-      barrio: mundo.barrioEn(jugador.e.x, jugador.e.z)?.id || null, barrioNombre: mundo.barrioEn(jugador.e.x, jugador.e.z)?.nombre || null, sectores: [...mundo.sectores.keys()], lejos: lejos ? lejos.estado() : null, monte: monte ? monte.estado() : null, triangulos: render.info.render.triangles, dibujos: render.info.render.calls, acabado: acabado.activo ? acabado.paso || 'completo' : 'directo', precalentados, firma: acabado.firma, variante: variante.id,
+      barrio: mundo.barrioEn(jugador.e.x, jugador.e.z)?.id || null, barrioNombre: mundo.barrioEn(jugador.e.x, jugador.e.z)?.nombre || null, sectores: [...mundo.sectores.keys()], lejos: lejos ? lejos.estado() : null, monte: monte ? monte.estado() : null, triangulos: render.info.render.triangles, dibujos: render.info.render.calls, cielo3: cielo3.estado(), espejo: espejo.estado(), aire: aire.estado(), acabado: acabado.activo ? acabado.paso || 'completo' : 'directo', precalentados, firma: acabado.firma, variante: variante.id,
       temporadas: temporadas.estado(), musica: musica.estado(), misionGuatape: misionGuatape?.estado() || null, album: albumValle ? albumValle.estado() : null, calendario: calendario ? { fecha: calendario.fecha, festivo: calendario.festivo, activos: calendario.eventos.filter(e => e.activo).map(e => e.id), fiesta: calleViva.fiesta } : null, trenes: trenes.estado(), cabinas: cabinas.estado(), paseo: paseo.estado(), circuito: circuito ? circuito.estado() : null, encargos: encargosVivos.estado(), guatape: postalesGuatape ? postalesGuatape.estado(jugador.e) : null, companero: companero.estado(), agendaMentores: agendaMentores ? agendaMentores.estado(ambiente.hora) : null, habilidades: [...jugador.habilidades], memoria: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, carrera: carrera.estado(), mision: prologoJ.estado(), tema: tema.aplicados, motor: motor.origen, manejo: guardado.ajustes.manejo || 'libre', auto: entrada.auto, mando: entrada.mandoConectado, postal, filtroPostal, racha: racha.estado(), perspectiva: s5 ? camara.perspectivaActual : null, distanciaCamara: s5 ? (camara.estado().distancia || null) : null, fallos: bucle.fallos || 0, ultimoFallo: bucle.ultimoFallo ? String(bucle.ultimoFallo) : null, sonido: sonido.estado, cicloviaCerca: !!mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5), ambiente: ambiente.estado(), trafico:trafico.estado(),vivo:vivo.estado(),semaforos:semaforos.estado(), utileria: utileria.estado(), vida: vida.estado(), vegetacion: vegetacion.estado(), fachadas: [...mundo.sectores.values()].filter(g => (g.userData.fachadas || []).some(m => m.visible)).length, estrellas: guardado.estrellas, logros: guardado.logros.length, vestuario: { ...guardado.cos }, bolsillo, gps: gps.estado(), cine: cine.estado(), calle: calleViva.estado(), personas: personas.estado(), resolucion: resolucion.estado(), pixeles: render.getPixelRatio()
     }),
     paginaMasCercana: () => coleccionables.masCercana(jugador.e),

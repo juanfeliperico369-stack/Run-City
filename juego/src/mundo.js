@@ -10,7 +10,8 @@
    Coordenadas: los sectores usan [x, z] con z al norte; en la escena el norte es −Z (así el mapa no queda al revés). */
 import { tipologia } from './procedural.js';
 import { THREE } from './motor.js';
-import { Malla, DETALLE, materialPlano, unir, transformada, rgb } from '../../comun/modelos/malla.js';
+import { NUBES, GLSL_NUBES } from './cielo.js';
+import { Malla, DETALLE, CIELO, materialPlano, unir, transformada, rgb } from '../../comun/modelos/malla.js';
 import { distSeg, alturasTramo, enS, largo, desplazada, rejillaCalzadas, enOtraCalzada, calzadaParalela, hayOtraCalzada, sobreOtraVia, corridas, salidaDe, tablero, ladoGemela, tendida, recortesCruce, bandasCruce, piezasCruce } from './calzadas.js';   // las calzadas, sus cortes y el tablero de los puentes (3‑dic)
 import { CIUDAD } from '../../comun/modelos/ciudad.js';
 import { HITOS } from '../../comun/modelos/hitos.js';
@@ -81,7 +82,7 @@ export const CORTE = { uCam: { value: new THREE.Vector3() }, uJug: { value: new 
 /* cuánto es de noche (0 de día, 1 de noche): enciende las vitrinas y los apliques de las plantas bajas (ambiente.js) */
 export const NOCHE = { uNoche: { value: 0 } };
 /* (25‑dic) las fachadas: el arreglo de texturas, cuánto alumbran las ventanas y el cielo que reflejan los vidrios (cieloVidrios) */
-export const FACHADA = { uFachada: { value: null }, uVentana: { value: 0 }, uCieloA: { value: new THREE.Color('#7fb4dc') }, uCieloH: { value: new THREE.Color('#dfe9ee') } };
+export const FACHADA = { uFachada: { value: null }, uVentana: { value: 0 }, ...CIELO };
 /* fA: la muestra de la capa (R luz, G color de la fachada, B madera u óxido, A vidrio). Cada ventana es una celda de 3,2 × 3,1 m con su
    azar (hF): su cortina, si está encendida y de qué color. De lejos, cuando la celda ya no cabe en un par de píxeles, todo pasa a su
    promedio (fLej): así las luces no titilan (A‑6 de la F7) */
@@ -118,13 +119,16 @@ const GLSL_FACHADA_LUZ = `	totalEmissiveRadiance += vLiso.y * uNoche * vec3( 0.8
    de hilos claros que se mueve */
 const GLSL_CAUSTICA = `uniform float uDetalle;\nfloat tela(vec2 q, float t){ q += 0.7 * vec2(sin(q.y * 1.3 + t), cos(q.x * 1.1 - t * 0.8)); float n = sin(q.x + 0.6 * sin(q.y * 1.7 - t)) + cos(q.y * 1.2 + 0.6 * sin(q.x * 1.4 + t)); return pow(1.0 - min(abs(n) * 0.75, 1.0), 4.0); }
 float caustica(vec2 p, float t){ return min(tela(p, t) + 0.8 * tela(mat2(0.62, 0.78, -0.78, 0.62) * p * 1.37 + 4.1, -t * 0.8), 1.4); }\n`;
-export const AGUA = { uTiempo: { value: 0 } };
-function materialAgua(opciones) {
+/* 29‑dic · el espejo (espejo.js): la imagen reflejada del mundo, su matriz y cuánto se ve. Solo en el agua de una sola cota (el mar y el
+   embalse); los ríos reflejan el cielo con sus nubes */
+export const AGUA = { uTiempo: { value: 0 }, uEspejo: { value: null }, uEspejoM: { value: new THREE.Matrix4() }, uEspejoK: { value: 0 } };
+const SIN_ESPEJO = { value: 0 };
+function materialAgua(opciones, espejo = false) {
   const m = new THREE.MeshPhongMaterial({ shininess: 80, specular: new THREE.Color('#bfe3ff'), ...opciones });
   m.onBeforeCompile = sh => {
-    sh.uniforms.uTiempo = AGUA.uTiempo; sh.uniforms.uCieloA = FACHADA.uCieloA; sh.uniforms.uCieloH = FACHADA.uCieloH; sh.uniforms.uDetalle = DETALLE.uDetalle;
+    sh.uniforms.uTiempo = AGUA.uTiempo; sh.uniforms.uCieloA = FACHADA.uCieloA; sh.uniforms.uCieloH = FACHADA.uCieloH; sh.uniforms.uDetalle = DETALLE.uDetalle; Object.assign(sh.uniforms, NUBES, { uEspejo: AGUA.uEspejo, uEspejoM: AGUA.uEspejoM, uEspejoK: espejo ? AGUA.uEspejoK : SIN_ESPEJO });
     sh.vertexShader = 'varying vec3 vAguaMundo;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n\tvAguaMundo = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-    sh.fragmentShader = GLSL_CAUSTICA + 'uniform float uTiempo;\nuniform vec3 uCieloA;\nuniform vec3 uCieloH;\nvarying vec3 vAguaMundo;\n' + sh.fragmentShader
+    sh.fragmentShader = GLSL_CAUSTICA + GLSL_NUBES + 'uniform sampler2D uEspejo;\nuniform mat4 uEspejoM;\nuniform float uEspejoK;\nuniform float uTiempo;\nuniform vec3 uCieloA;\nuniform vec3 uCieloH;\nvarying vec3 vAguaMundo;\n' + sh.fragmentShader
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 	{ vec2 p = vAguaMundo.xz; float t = uTiempo; vec2 g = vec2(0.0);
 	  g += vec2(0.8, 0.6) * cos(dot(p, vec2(0.8, 0.6)) * 0.32 + t * 1.2) * 0.22;
@@ -139,7 +143,13 @@ function materialAgua(opciones) {
 	  float aF = 0.02 + 0.5 * pow(1.0 - max(dot(aN, aV), 0.0), 5.0), aY = inverseTransformDirection(reflect(-aV, aN), viewMatrix).y;
 	  float aD = distance(vAguaMundo, cameraPosition);
 	  if (uDetalle > 0.5) reflectedLight.directDiffuse *= 1.0 + 0.6 * caustica(vAguaMundo.xz * 1.1, uTiempo * 0.8) * (1.0 - smoothstep(35.0, 130.0, aD));
-	  reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, mix(uCieloH, uCieloA, 0.35 + 0.65 * smoothstep(0.0, 0.35, aY)), aF); }`);
+	  vec3 aR = inverseTransformDirection(reflect(-aV, aN), viewMatrix), cieloA = mix(uCieloH, uCieloA, 0.35 + 0.65 * smoothstep(0.0, 0.35, aY));
+	  /* 29‑dic · las mismas nubes del cielo, en el agua */
+	  if (uDetalle > 0.5) { float nu = smoothstep(uNube.z, uNube.z + 0.2, cubreNube(aR.xz / (max(aR.y, 0.0) + 0.085) * 0.08)); cieloA = mix(cieloA, uCieloH * 1.25 + 0.04, nu * 0.75); aF = max(aF, 0.09 + 0.12 * nu); }
+	  reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, cieloA, aF);
+	  if (uEspejoK > 0.01) { vec4 eP = uEspejoM * vec4(vAguaMundo, 1.0); vec3 olaM = inverseTransformDirection(normal, viewMatrix); vec2 eU = eP.xy / eP.w + olaM.xz * vec2(0.035, 0.05);
+	    vec2 eB = smoothstep(vec2(0.0), vec2(0.05), eU) * smoothstep(vec2(0.0), vec2(0.05), 1.0 - eU); vec3 eC = min(texture2D(uEspejo, eU).rgb, vec3(3.0));
+	    float eF = (0.2 + 0.6 * pow(1.0 - max(dot(aN, aV), 0.0), 3.0)) * uEspejoK * eB.x * eB.y; reflectedLight.directDiffuse *= 1.0 - eF; reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, eC, eF); } }`);
   };
   m.customProgramCacheKey = () => 'agua-olas' + (opciones.vertexColors ? '-vc' : '');
   return m;
@@ -683,7 +693,7 @@ export class MundoOrbe {
     /* de cerca o de lejos, el mismo material con o sin el descarte (la llave es el de cerca) */
     this._lejosDe = new Map([[this.mat.edificio, this.mat.edificioLejos], [this.mat.volumen, this.mat.volumenLejos], [this.mat.plano, this.mat.planoLejos]]);
     this._cercaDe = new Map([...this._lejosDe].map(([c, l]) => [l, c]));
-    const mar = new THREE.Mesh(new THREE.PlaneGeometry(12000, 10000), materialAgua({ color: '#2b8fc6' }));
+    const mar = new THREE.Mesh(new THREE.PlaneGeometry(12000, 10000), materialAgua({ color: '#2b8fc6' }, true));
     mar.rotation.x = -Math.PI / 2; mar.position.set(1500, -0.05, -1000); mar.name = 'mar'; this.raiz.add(mar); this.mar = mar;
     this.rejObs = new Map(); this.rejCiclo = new Map(); this.rejPuente = new Map(); this.semaforos = []; this.aspas = [];
     this.decoradoHasta = Infinity; this.sombraHasta = Infinity; this.liberarDetalleHasta = 450; this.detalleExtra = 200;   /* los fija la calidad (principal.js) */
