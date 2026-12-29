@@ -30,7 +30,8 @@ const partes = {
   orbe: () => carrera('orbe'), valle: () => carrera('valle'),
   encargo: async () => {
     const ctx = await contexto(), p = await abrir(ctx, 'orbe'); await p.locator('#p-jugar').tap(); await p.waitForFunction(() => !window.RUN_CITY.estado().portada);
-    assert.match(await p.locator('#mision-nombre').textContent(), /^M-01/, 'la misión del prólogo está abierta');
+    /* la misión del prólogo está abierta (se escribe en el cuadro siguiente a cerrar la portada) */
+    await p.waitForFunction(() => /^M-01/.test(document.getElementById('mision-nombre').textContent), null, { timeout: 20000 });
     await p.locator('#b-pausa').tap(); await p.locator('#z-encargo').tap();
     await p.waitForFunction(() => /^(Encargo|Reto EMSAY) · /.test(document.getElementById('mision-nombre').textContent), null, { timeout: 20000 });
     assert.match(await p.locator('#mision-dist').textContent(), /\d+ m .*⏱ \d+:\d\d/, 'los metros, la flecha y el reloj'); assert.ok(await p.locator('#mision').isVisible());
