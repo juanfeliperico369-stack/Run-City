@@ -4,7 +4,8 @@
        desenfoque de movimiento se enciende;
    2 · con «menos movimiento», ni desenfoque ni motas que se muevan;
    3 · con calidad baja, el cielo va con lo mínimo (3 pasos, sin mapa de entorno) y no hay espejo, aire ni desenfoque.
-   Sin errores del sombreador en ninguna. Uso: node juego/pruebas/luz-y-cielo.mjs [media|quieto|baja] */
+   0 · al arrancar no hay nada del cielo abierto: sube solo si el equipo va a 30 ms o menos, y si con él pasa de 45, se suelta y no vuelve.
+   Sin errores del sombreador en ninguna. Uso: node juego/pruebas/luz-y-cielo.mjs [arranque|media|quieto|baja] */
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -18,18 +19,24 @@ const caso = async (nombre, ajustes, revisar) => {
   await p.addInitScript(a => localStorage.setItem('runcity.v1', JSON.stringify({ prologoVisto: true, mundo: 'guatape', vehiculo: 'moto', comprados: ['foot', 'moto'], hora: 10, progreso: { v: 1, nivel: 1, xp: 0 }, ajustes: { clima: 'despejado', perspectiva: 'cercano', ...a } })), ajustes);
   await p.goto(srv.url + '/juego/?mundo=guatape&idioma=es&depurar'); await p.waitForFunction(() => window.RUN_CITY?.listo, null, { timeout: 120000 }); await p.locator('#p-jugar').click();
   await p.waitForFunction(() => { const e = window.RUN_CITY.estado(); return !e.portada && !e.pausa && e.pasos > 20; }, null, { timeout: 60000 });
-  await revisar(p); assert.deepEqual(errores, [], 'sin errores del sombreador'); console.log('✓ ' + nombre);
+  await revisar(p); assert.deepEqual(errores, [], 'sin errores del sombreador'); await p.context().close(); console.log('✓ ' + nombre);
 };
 const est = p => p.evaluate(() => { const R = window.RUN_CITY, e = R.estado(); return { cielo: e.cielo3, espejo: e.espejo, aire: e.aire, acabado: e.acabado, mov: R._acabado.mat?.uniforms.uMov.value.w || 0, v: R._jugador.e.velocidad }; });
+const completo = p => p.evaluate(() => { const A = window.RUN_CITY._acabado; A._sube = true; A._medir = () => { A.paso = 'completo'; }; });
 const rodar = async p => { await p.keyboard.down('KeyW'); await p.waitForFunction(() => window.RUN_CITY._jugador.e.velocidad > 4, null, { timeout: 40000 }); };
 const casos = {
+  arranque: () => caso('al arrancar, liviano: nada del cielo abierto hasta medir el equipo, y si no da, no sube', { calidad: 'media' }, async p => {
+    const v = await p.evaluate(() => { const A = window.RUN_CITY._acabado, U = A.mat.uniforms, uno = A.extra; const medir = (ms, n) => { A._t0 = performance.now() - 9000; A._v = []; A._largos = 0; for (let i = 0; i < n; i++) { A._t = performance.now() - ms; A._medir(); } return !!A._sube; };
+      A._noSube = false; A._sube = false; A.paso = 'completo'; const lento = medir(38, 60), rapido = medir(16, 140), otra = medir(50, 45), fin = [A.extra, A.paso, medir(16, 140)]; return { uno, vol: U.uHayVol.value, lento, rapido, otra, fin }; });
+    assert.deepEqual(v, { uno: 0, vol: 0, lento: false, rapido: true, otra: false, fin: [0, 'completo', false] }); }),
   media: () => caso('media: el cielo alumbra, el agua refleja y la velocidad se siente', { calidad: 'media' }, async p => {
     /* el equipo de la prueba no tiene tarjeta gráfica: se fija el acabado completo, que un teléfono sostiene, para revisar lo que dibuja */
-    await p.evaluate(() => { const A = window.RUN_CITY._acabado; A._medir = () => { A.paso = 'completo'; }; });
+    await completo(p);
     await p.waitForFunction(() => { const e = window.RUN_CITY.estado(); return e.cielo3.entorno && e.espejo.cerca && e.espejo.k > 0.5 && e.espejo.dibujos > 0; }, null, { timeout: 60000 });
-    await rodar(p); await p.waitForFunction(() => window.RUN_CITY._acabado.mat.uniforms.uMov.value.w > 0, null, { timeout: 30000 }); await p.keyboard.up('KeyW'); }),
+    await rodar(p); await p.keyboard.up('KeyW');   /* al soltar: en un equipo muy lento, a toda marcha la cámara salta más de 6 m por cuadro y el desenfoque se calla a propósito */
+    await p.waitForFunction(() => window.RUN_CITY._acabado.mat.uniforms.uMov.value.w > 0, null, { timeout: 30000 }); }),
   quieto: () => caso('menos movimiento: sin desenfoque ni motas', { calidad: 'media', menosMovimiento: true }, async p => {
-    await p.evaluate(() => { const A = window.RUN_CITY._acabado; A._medir = () => { A.paso = 'completo'; }; }); await rodar(p);
+    await completo(p); await rodar(p);
     const e = await est(p); assert.equal(e.mov, 0); assert.equal(e.aire.k, 0); assert.ok(!e.aire.visible); await p.keyboard.up('KeyW'); }),
   baja: () => caso('baja: el cielo mínimo y nada más', { calidad: 'baja' }, async p => { await rodar(p); const e = await est(p); await p.keyboard.up('KeyW'); assert.equal(e.acabado, 'directo'); assert.ok(e.cielo.pasos === 3 && !e.cielo.entorno && !e.mov && !e.espejo.dibujos && !e.aire.visible, JSON.stringify(e)); })
 };

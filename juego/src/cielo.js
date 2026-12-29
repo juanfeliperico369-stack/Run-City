@@ -112,15 +112,20 @@ export class Cielo {
     this.malla.visible = this.seVe(cam);
     if (this._r && detalle && (this._h === null || Math.abs(((amb.hora - this._h + 36) % 24) - 12) > 2)) this.alumbrar(this._r, amb.hora);
   }
+  /* al cargar: el mapa de entorno con las nubes más simples. Así cada material queda con su programa definitivo y no se arma otra vez */
+  preparar(render) { this.u.uPasos.value = 3; this.alumbrar(render); this._simple = true; }
   /* la luz del cielo entero sobre lo que usa el modelo físico (los carros del tráfico, la utilería y los muebles): la cúpula se fotografía
-     en un mapa de entorno (HDR, con sus niveles según lo áspero) al empezar y después cada dos horas de juego */
+     en un cubo de 64 (la luz de un material áspero no necesita más, y el de 256 costaba 16 veces eso) y de ahí sale el mapa de entorno
+     (HDR, con sus niveles según lo áspero), al empezar y después cada dos horas de juego */
   alumbrar(render, hora = null) {
-    if (!render) return; this._r = render; this._h = hora;
+    if (!render) return; this._r = render; this._h = hora; this._simple = false;
+    const v = this.malla.visible;
     try {
-      this._pm ||= new THREE.PMREMGenerator(render); this._es ||= new THREE.Scene(); const v = this.malla.visible, antes = this._mapa;
-      this.malla.visible = true; this._es.add(this.malla); this._mapa = this._pm.fromScene(this._es, 0, 0.1, 10); this.escena.add(this.malla); this.malla.visible = v;
+      this._pm ||= new THREE.PMREMGenerator(render); this._es ||= new THREE.Scene(); const antes = this._mapa;
+      this._cubo ||= new THREE.WebGLCubeRenderTarget(64, { type: THREE.HalfFloatType, generateMipmaps: false }); this._ojos ||= new THREE.CubeCamera(0.1, 10, this._cubo);
+      this.malla.visible = true; this._es.add(this.malla); this._ojos.update(render, this._es); this._mapa = this._pm.fromCubemap(this._cubo.texture); this.escena.add(this.malla); this.malla.visible = v;
       this.escena.environment = this._mapa.texture; this.escena.environmentIntensity = 0.4; antes?.dispose();
-    } catch { this.escena.add(this.malla); this._r = null; /* sin mapa de entorno, la luz de siempre */ }
+    } catch { this.escena.add(this.malla); this.malla.visible = v; this._r = null; /* sin mapa de entorno, la luz de siempre */ }
   }
   estado() { return { visible: this.malla.visible, entorno: !!this._mapa, pasos: this.u.uPasos.value, cubierto: +(1 - NUBES.uNube.value.z).toFixed(2), sombra: +NUBES.uNube.value.w.toFixed(2) }; }
 }

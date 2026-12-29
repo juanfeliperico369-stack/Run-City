@@ -9,6 +9,8 @@ Formato: fecha · versión · qué cambió · qué se probó · qué falta.
 - **El aire** (`juego/src/aire-vivo.js`): polen y pétalos de día, luciérnagas de noche.
 - **El acabado** (`juego/src/acabado.js`): luz con volumen a un cuarto de resolución, desenfoque al correr que no toca al jugador y color según la hora, sobre el ACES, la oclusión y el resplandor que ya estaban.
 - **Los materiales** (`juego/src/mundo.js`, `comun/modelos/malla.js`): relieve y rugosidad por ruido, brillo físico y luz que atraviesa la piel. La tinta, la trama de imprenta y la paleta siguen mandando.
+- **Entra por etapas:** el juego arranca como en la 0.71 y mide el equipo; si el cuadro típico es de 30 ms o menos, lo nuevo sube en segundo y medio. Si con eso pasa de 45 ms, es lo primero que se suelta.
+- **El APK:** la entrada con parámetros (H20) se repetía sin fin dentro de la app; `preparar-entrada.py` la manda al archivo exacto. Lo cazó el emulador de la CI.
 - **Cuándo se apaga:** con calidad baja, con «menos movimiento» (el desenfoque y las motas) o si el teléfono no sostiene el cuadro.
 - **La auditoría** (`docs/auditorias/20261226-claude/RESPUESTA.md`): Carrera arranca desde cualquier parte; portada con lo principal y «Más modos»; cámara inicial más cerca; el tablero del Maquinista ya no tapa el diálogo y el viaducto tiene rieles; la partida con copia, aviso, una sola ventana y exportar e importar; y los textos y datos corregidos.
 - **Probado:** los 12 idiomas (2.145 textos), el presupuesto del Centro (45 llamadas) y las pruebas del navegador, con tres nuevas: `luz-y-cielo.mjs`, `entradas.mjs` y `guardado-a-salvo.mjs`. En el computador, el cuadro sube entre 2 y 3 %.

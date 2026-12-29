@@ -201,6 +201,7 @@ export const FIRMAS = {
 
 export class Acabado {
   constructor(render, { calidad = 'media', activo = true, firma = 'run-city' } = {}) {
+    this.extra = 0;   /* cuánto hay del cielo abierto (_medir): empieza en 0 y sube solo si al equipo le sobra */
     this.r = render; this.activo = !!(activo && calidad !== 'baja' && render.capabilities.isWebGL2); this.tinta = 1;
     if (!this.activo) return;
     const flotante = render.extensions.has('EXT_color_buffer_half_float') || render.extensions.has('EXT_color_buffer_float');
@@ -302,9 +303,9 @@ export class Acabado {
     const V = camara.matrixWorld, m = this._vp.multiplyMatrices(camara.projectionMatrix, camara.matrixWorldInverse), detalle = u.uDet.value.x > 0;
     u.uVista.value.copy(V); this._w.copy(this._foco).applyMatrix4(camara.matrixWorldInverse);
     const salto = this._ojoAntes ? this._ojoAntes.distanceTo(camara.position) : 99; (this._ojoAntes ||= new THREE.Vector3()).copy(camara.position);
-    u.uMov.value.set(this._w.x, this._w.y, this._w.z, detalle && this._hayAntes && salto < 6 && !u.uOrto.value ? this._mov || 0 : 0);
+    u.uMov.value.set(this._w.x, this._w.y, this._w.z, detalle && this._hayAntes && salto < 6 && !u.uOrto.value ? (this._mov || 0) * this.extra : 0);
     u.uAntes.value.multiplyMatrices(this._ivp, V); this._ivp.copy(m); this._hayAntes = true;
-    const vol = detalle && this._vol && !u.uOrto.value; u.uHayVol.value = vol ? 1 : 0;
+    this._subir(); const vol = detalle && this.extra > 0 && this._vol && !u.uOrto.value; u.uHayVol.value = vol ? this.extra : 0;
     if (vol) { const P = this.matV.uniforms; this._w.copy(P.uSolW.value).multiplyScalar(1000).add(camara.position); const w = this._w.applyMatrix4(camara.matrixWorldInverse); const frente = w.z < 0; this._w.applyMatrix4(camara.projectionMatrix); P.uSolP.value.set(this._w.x * 0.5 + 0.5, this._w.y * 0.5 + 0.5, frente && Math.abs(this._w.x) < 1.8 && Math.abs(this._w.y) < 1.8 ? 1 : 0); }
     info.autoReset = false;
     try {
@@ -363,6 +364,16 @@ export class Acabado {
      mediana de una ventana de 2 s) pasa de 45 ms, primero suelta la oclusión y el resplandor, después el antialias y, si sigue lento, se apaga y se dibuja directo, como en
      la calidad baja. No vuelve en la sesión (así no titila). La carga (los primeros 3 s) y las pausas largas (la pestaña oculta) no
      cuentan. this.paso dice en qué va: 'completo', 'sin detalle', 'sin antialias' o 'directo' */
+  /* (29‑dic) el cielo abierto entra por etapas: la luz con volumen, el desenfoque, el espejo, las nubes con todos sus pasos y el mapa de
+     entorno no están al arrancar. En el Android simulado, todo junto en los primeros cuadros dejaba el teléfono sin responder. Cuando la
+     mediana de una ventana es de 30 ms o menos, se pide el programa que falta y, al segundo y medio, suben en otro segundo y medio sin que
+     se note el cambio. Si con ellos pasa de 45 ms, son lo primero que se suelta, y no vuelven */
+  _subir() {
+    if (!this._sube) { if (this.extra > 0) this.extra = 0; return; }
+    const t = performance.now();
+    if (!this._tSube) { this._tSube = t; this.cuadro.material = this.matV; try { this.r.compile(this.escena, this.cam); } catch { /* se arma al dibujar */ } this.cuadro.material = this.mat; }
+    this.extra = Math.min(1, Math.max(0, (t - this._tSube - 1500) / 1500));
+  }
   /* un cuadro que no se dibujó (FondoQuieto): no cuenta como lento */
   saltado() { if (this._t0 !== undefined) this._t = performance.now(); }
   _medir() {
@@ -376,7 +387,10 @@ export class Acabado {
     const v = this._v; v.push(dt); let suma = 0; for (const x of v) suma += x;
     if (suma < 2000 || v.length < (this._largos ? 2 : 12)) return;
     v.sort((x, y) => x - y); const mediana = v[v.length >> 1]; v.length = 0;
+    if (mediana <= 30 && !this._sube && !this._noSube && this.paso === 'completo') this._sube = true;
     if (mediana <= 45) return;
+    if (this._sube) { this._sube = false; this._noSube = true; this.extra = 0; return; }
+    this._noSube = true;
     if (this.paso === 'completo') { this.paso = 'sin detalle'; this.mat.uniforms.uDet.value.set(0, 0, 0.45, 0); NUBES.uNube.value.w = 0; this.rtO.dispose(); this.rtV.dispose();   /* 25‑dic: primero se sueltan la oclusión, el resplandor y el relieve */
       if (mediana > 120 && this.rt.samples > 0) { this.rt.samples = 0; this.rt.dispose(); this.paso = 'sin antialias'; } }   /* muy lejos de dar: también el antialias, de una vez */
     else if (this.rt.samples > 0) { this.rt.samples = 0; this.rt.dispose(); this.paso = 'sin antialias'; }

@@ -209,7 +209,7 @@ async function iniciar() {
   const ambiente = new Ambiente({ escena, sol, hemi, mundo, calidad, hora: guardado.hora, semilla: 7 });
   /* 29‑dic: el cielo con su dispersión y sus nubes, el espejo del agua y lo que flota en el aire (cielo.js, espejo.js, aire-vivo.js) */
   const cielo3 = new Cielo({ escena, calidad }), espejo = new Espejo({ render, escena, mundo, calidad }), aire = new AireVivo({ escena, calidad }), foco = new THREE.Vector3();
-  if (acabado.activo) cielo3.alumbrar(render);
+  if (acabado.activo) cielo3.preparar(render);
   ambiente.camara = camara3; ambiente.ajustar(guardado.ajustes);
   const vida = new Vida({ escena, mundo, calidad });
   /* B4 (13‑dic): la calle viva de Run Scooter en el valle y en Guatapé (calle-viva.js): los quioscos, las ventas y las carretas con
@@ -1202,8 +1202,8 @@ async function iniciar() {
       ambiente.paso(dtAmb, mundo.zonaJugador(p.x, p.z), { x: p.x, y: p.y, z: p.z, rumbo: jugador.e.rumbo, vehiculo: jugador.id }, Math.min(dtReal, 0.1));
       acabado.aire(ambiente, p.y); MOJADO.uMojado.value = Math.min(1, ambiente.lluvia); DETALLE.uDetalle.value = acabado.activo && (acabado.paso || 'completo') === 'completo' ? 1 : 0;   /* 25‑dic: la neblina baja con el color del sol y el suelo mojado, según el cielo */
       /* 29‑dic: el cielo, el espejo del agua, lo que flota en el aire y la luz con volumen */
-      const quieto = !!menosMovimiento, detalle = DETALLE.uDetalle.value, dtV = Math.min(dtReal, 0.1);
-      cielo3.paso(dtV, ambiente, camara3, { quieto, detalle }); if (!detalle) NUBES.uNube.value.w = 0;
+      const quieto = !!menosMovimiento, detalle = DETALLE.uDetalle.value * (acabado.extra > 0 ? 1 : 0), dtV = Math.min(dtReal, 0.1);   /* detalle: lo del cielo abierto, que entra por etapas (acabado.js, _subir) */
+      cielo3.paso(dtV, ambiente, camara3, { quieto, detalle }); NUBES.uNube.value.w *= detalle * acabado.extra;
       aire.paso(dtV, p, ambiente, { quieto: quieto || bolsillo, detalle, enAgua: !!(jugador.nadando || jugador.lancha), alto: lienzo.height });
       acabado.escenario(ambiente, foco.set(p.x, p.y + 1, -p.z), { movimiento: quieto || pausado || enPortada || postal || bolsillo ? 0 : 0.55, dt: dtReal });
       jugador.oscuro = !!ambiente.noche;

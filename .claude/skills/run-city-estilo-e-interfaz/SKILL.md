@@ -18,7 +18,8 @@ Manda junto con `docs/PEDIDO-DEL-AUTOR-7DIC.md`, `docs/DIRECCION-VISUAL.md` y el
   - **el cielo abierto** (29‑dic, 0.72): la luz con volumen (a un cuarto de resolución), el desenfoque al correr (compara con el
     cuadro anterior y nunca toca al jugador) y el color de la hora. Fuera del pase van el cielo con nubes y su mapa de entorno
     (`juego/src/cielo.js`), el espejo del agua (`espejo.js`, solo cerca del agua) y el polen y las luciérnagas (`aire-vivo.js`).
-    Lo nuevo se apaga con calidad baja, si el teléfono no da y, si se mueve, con «menos movimiento». La prueba:
+    Entra por etapas (`_subir` en `acabado.js`): al arrancar no hay nada de esto; sube solo con el cuadro en 30 ms o menos, y es lo
+    primero que se suelta. Un efecto pesado nuevo va detrás de `acabado.extra`. Lo nuevo se apaga con calidad baja, si el teléfono no da y, si se mueve, con «menos movimiento». La prueba:
     `juego/pruebas/luz-y-cielo.mjs`. La tinta, la trama y la paleta mandan sobre cualquier efecto;
   - **la firma de cada juego** (`FIRMAS`, 14‑dic): la tinta, las sombras y las luces, el degradado, la bruma a lo lejos y lo propio
     de cada uno (las bandas de luz de EnCicla, el color guardado en las líneas de El Metro). Se escoge al crearlo
