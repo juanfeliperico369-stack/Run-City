@@ -14,17 +14,20 @@ JavaScript sin librerías que `tools/construir.mjs` une en un solo HTML. Lee ant
 | `forma`, `mundo` | Mallas del cuerpo, la ropa y los adornos; los ocho lugares |
 | `mascota` | Ocobo: gestos, cara en lienzo 2D, vestir |
 | `datos` | `REGALOS` (uno por nivel, en orden), `CULTIVOS`, `encargosDe(n)`, quién habla y con qué gesto, ediciones (`CFG`) |
+| `vida` | La olla (`RECETAS`, `cocina`), las visitas (`llega`, `atiende`), los sellos (`SELLOS`, `sella`) y su parte de la limpieza (`limpiaVida`) |
 | `estado` | `nueva`, `limpia` (filtra toda partida), `pasaTiempo`, `avanza`, `crece` |
 | `idioma` | `T(llave)` para la interfaz, `L(sección, i)` para contenido |
 | `sonido` | Música y efectos sintetizados; oír el tono del micrófono |
 | `comic` | Páginas con viñetas tomadas del 3D |
 | `juegos` | Seis juegos, cada uno con `ini`, `paso`, `pinta`, `toca`, `tecla` |
+| `calmos` | Constelación y Parejas. Van en `TODOS`, no en `JUEGOS`: de `JUEGOS` salen los encargos con semilla |
 | `ui`, `app` | Hojas y botones (`data-a`); ciclo, cámara, foto, avisos |
 
 ## Reglas
 - Un texto nuevo va en los **nueve** `src/idiomas/*.txt`, con la misma cantidad de renglones y barras; si falta uno, no arma.
 - Lo que escribe el jugador sale con escape. Toda partida pasa por `limpia()`; busca llaves con `Object.hasOwn`, no con `tabla[clave]`.
 - El movimiento va con `hacia(a, b, k, dt)`, nunca por cuadro.
+- `RECETAS` y `SELLOS` van en el mismo orden que `@platos` y `@sellos`; los sellos ganados se guardan por número, así que uno nuevo va al final.
 - Un regalo nuevo no cambia el orden de `REGALOS`: las partidas viejas dependen de él.
 - En el sombreador `uEst` es decimal: compáralo con `abs(uEst-5.)<.5`. Revisa cara, sombra y contorno en los diez estilos.
 - Un aviso por anillo, como máximo, y nunca dentro de un juego.
