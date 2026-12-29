@@ -15,3 +15,4 @@ description: Trabajar en Space No Limits (repositorio Space-No-Limits), el juego
 8. Arte por código: tinta gruesa, puntos de imprenta y tres colores por temporada (`docs/ARTE.md`). Nada de terceros.
 9. No rompas partidas (`sinlimites.v1`), no agregues conexiones, no metas llaves. Rama y PR; nunca `push --force`.
 10. Al cerrar: estados del plan, bitácora, reporte, relevo, `node tools/historia.mjs` y `node tools/todo.mjs`.
+11. La luz (`src/12-luz.js`) ilumina el dibujo sin tocar la tinta. Toda fase conserva su dibujo plano de respaldo (`Luz.on`); ver `docs/ARTE.md`.
