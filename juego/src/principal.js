@@ -2,6 +2,9 @@ import { THREE, cargarMotor } from './motor.js';
 import { GPS, claseIcono } from './gps.js';
 import { Cine } from './cine.js';
 import { ResolucionDinamica } from './resolucion-dinamica.js';
+import { Cielo, NUBES } from './cielo.js';
+import { Espejo } from './espejo.js';
+import { AireVivo } from './aire-vivo.js';
 import { Acabado, FondoQuieto } from './acabado.js';
 import { arteDeBarrios, conEmblematicos } from './valle-compartido.js';
 import { MundoOrbe, CORTE, MOJADO } from './mundo.js';
@@ -148,7 +151,7 @@ const previo = PRECARGA.base === mundo.base ? PRECARGA.indice : null; PRECARGA.i
 const indice = await mundo.iniciar(previo);
 const pideCine = new URLSearchParams(location.search).get('cine');
 const conPersonas = mundoId === 'valle' && !!personalidades?.arquetipos?.length && pideCine !== '0' && new URLSearchParams(location.search).get('personas') !== '0';
-const cine = new Cine({ render, escena, mundo, calidad, activo: pideCine === '1', gente: pideCine !== '0' && (mundoId === 'valle' || mundoId === 'guatape'), personalidades, peatones: !conPersonas });
+const cine = new Cine({ render, escena, mundo, calidad, activo: pideCine === '1', gente: pideCine !== '0' && (mundoId === 'valle' || mundoId === 'guatape'), personalidades, peatones: !conPersonas, motas: calidad === 'baja' });
 const enValle = indice.tipo === 'valle', enGuatape = indice.tipo === 'embalse';
 if (enValle && mundo.mar) mundo.mar.visible = false;
 if (enGuatape && mundo.mar) { mundo.mar.geometry.dispose(); mundo.mar.geometry = new THREE.PlaneGeometry(5200, 4200, 52, 42); mundo.mar.position.set(2500, -0.05, -2000); }
@@ -164,6 +167,8 @@ if (guardado.viajeLlegada) { const c = mundo.calleCercana(inicio[0], inicio[1], 
 if (mundo.agua(...inicio) && !mundo.superficie(...inicio).puente) { inicio = inicioBase; await mundo.asegurar(...inicio); }
 inicio = mundo.resolver(inicio[0], inicio[1], .45, mundo.superficie(...inicio).h);
 const ambiente = new Ambiente({ escena, sol, hemi, mundo, calidad, hora: guardado.hora, semilla: 7 });
+const cielo3 = new Cielo({ escena, calidad }), espejo = new Espejo({ render, escena, mundo, calidad }), aire = new AireVivo({ escena, calidad }), foco = new THREE.Vector3();
+if (acabado.activo) cielo3.preparar(render);
 ambiente.camara = camara3; ambiente.ajustar(guardado.ajustes);
 const vida = new Vida({ escena, mundo, calidad });
 const calleViva = new CalleViva({ escena, mundo, calidad, semilla: 23, estaciones: indice.estaciones || [], activo: new URLSearchParams(location.search).get('calle') !== '0' && (enValle || enGuatape) });
@@ -223,7 +228,7 @@ const camara = s5 ? new CamaraSeccion5({ ...s5, camara3, terreno: (x, z) => mund
 : motor.Camara ? new motor.Camara(camara3, { terreno, colisiones }) : new CamaraProvisional(camara3, { terreno, colisiones });
 const vertical = () => innerHeight > innerWidth;
 if (!s5) { camara.zoom = camara.zoomObj = vertical() ? 0.28 : 0.46; camara.yaw = 0; }
-else { camara.perspectiva(guardado.ajustes.perspectiva || 'maqueta'); camara.colocar(jugador.e); }
+else { camara.perspectiva(guardado.ajustes.perspectiva || 'justa'); camara.colocar(jugador.e); }
 let sensacionDe = null, lineasK = 0, lineasCuadro = 0;
 const lineasVelocidad = k => {
 const el = $('lineas-velocidad'); lineasK += (k - lineasK) * 0.12;
@@ -417,8 +422,8 @@ const entrarBolsillo = () => { bolsillo = true; document.body.classList.add('bol
 const salirBolsillo = () => { if (!bolsillo) return; bolsillo = false; document.body.classList.remove('bolsillo'); render.setPixelRatio(resolucion.ratio); resolucion.limpia(); tam(); CORTE.uActivo.value = 1; };
 const quietoTras = new FondoQuieto();
 let pausado = true, enPortada = true, menosMovimiento = guardado.ajustes.menosMovimiento;
-let guardadoOK = true;
-const guardar = () => { guardado.hora = Math.round(ambiente.hora * 100) / 100; if (jugador.biciJ) guardado.bici.hab = Math.round(jugador.biciJ.hab * 1000) / 1000; guardado.vehiculo = circuito?.activo && circuito.vehAntes ? circuito.vehAntes : jugador.id; guardado[campoPos] = [Math.round(jugador.e.x * 10) / 10, Math.round(jugador.e.z * 10) / 10]; const ok = G.guardar(guardado); if (!ok && guardadoOK) hud.avisar('No se pudo guardar. Revisa el almacenamiento antes de cerrar.'); guardadoOK = ok; return ok; };
+let guardadoOK = true, sinGuardar = false;
+const guardar = () => { if (sinGuardar) return; guardado.hora = Math.round(ambiente.hora * 100) / 100; if (jugador.biciJ) guardado.bici.hab = Math.round(jugador.biciJ.hab * 1000) / 1000; guardado.vehiculo = circuito?.activo && circuito.vehAntes ? circuito.vehAntes : jugador.id; guardado[campoPos] = [Math.round(jugador.e.x * 10) / 10, Math.round(jugador.e.z * 10) / 10]; const ok = G.guardar(guardado); if (!ok && guardadoOK) hud.avisar('No se pudo guardar. Revisa el almacenamiento antes de cerrar.'); guardadoOK = ok; return ok; };
 const tocarCamara = ({ giro = 0, inclinar = 0, zoom = 0, centrar = false, perspectiva = false }) => {
 if (centrar) { if (s5) camara.centrar(); else { camara.yaw = -jugador.e.rumbo; camara.pausaManualSeg = 0; if ('pitchOffset' in camara) camara.pitchOffset = 0; } return; }
 if (perspectiva) {
@@ -543,7 +548,7 @@ barra('perdidas', guardado.perdidas.length, prologo.paginas_perdidas.length); ba
 $('p-paginas').textContent = Math.round(guardado.paginas).toLocaleString('es-CO'); $('p-record').textContent = String(guardado.racha?.record || 0); $('p-estrellas').textContent = String(guardado.estrellas);
 };
 pintarPortada();
-const irPortada = () => { if (circuito?.activo) circuito.terminar('salir'); salirBolsillo(); guardar(); enPortada = true; pausar(true); hud.mostrar(false); pintarPortada(); $('portada').hidden = false; };
+const irPortada = () => { if (document.body.classList.contains('mas-modos')) $('p-mas').click(); if (circuito?.activo) circuito.terminar('salir'); salirBolsillo(); guardar(); enPortada = true; pausar(true); hud.mostrar(false); pintarPortada(); $('portada').hidden = false; };
 let ultimaCiclovia = null, tCiclovia = -9;
 const GRACIA_S = 1.0;
 const cicloviaAMano = () => mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5) || (tJuego - tCiclovia < GRACIA_S ? ultimaCiclovia : null);
@@ -833,16 +838,36 @@ return ok;
 $('p-jugar').onclick = jugar;
 if (circuito) $('p-circuito').onclick = () => { jugar(); abrirCarreras(null); };
 $('p-circuito').hidden = !circuito;
-$('p-carrera').onclick=()=>{jugar();agendaMentores?.cancelar(false);const c=mundo.ciclovíaCerca(jugador.e.x,jugador.e.z,4.5);if(!c||!carrera.entrar(c))hud.avisar('Acércate a una ciclorruta verde para correr. No necesitas cambiar de mundo.');};
+const irACarrera = async () => {
+if (carrera.activa || racha.activa || circuito?.activo || paseo.activo || enMetro) return false;
+agendaMentores?.cancelar(false); if (encargosVivos.activo) encargosVivos.cancelar('Encargo cancelado');
+const aqui = () => mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5), c0 = aqui();
+if (c0 && carrera.entrar(c0)) return true;
+if (jugador.nadando || jugador.lancha || jugador.avioneta || jugador.parapente) { hud.avisar('🚴 Bájate y pisa tierra firme para correr', { ya: true }); return false; }
+const punto = c => { const a = c.tramo.puntos[c.i - 1], b = c.tramo.puntos[c.i]; return [a[0] + (b[0] - a[0]) * c.t, a[1] + (b[1] - a[1]) * c.t]; };
+const texto = '🚴 A la ciclorruta más cercana'; let llego = false;
+enMetro = true; pausar(true); $('carga').hidden = false; hud.carga(texto, 0.4);
+try {
+let c = mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 600);
+if (!c) {
+const bicis = (piezasActivas?.piezas || []).filter(q => q.centro && claseIcono(q.modelo) === 'bicis').sort((a, b) => Math.hypot(a.centro[0] - jugador.e.x, a.centro[1] - jugador.e.z) - Math.hypot(b.centro[0] - jugador.e.x, b.centro[1] - jugador.e.z)).slice(0, 6);
+for (let k = 0; k < bicis.length && !c; k++) { const q = bicis[k].centro; hud.carga(texto, 0.4 + 0.07 * k); await mundo.asegurar(q[0], q[1]); c = mundo.ciclovíaCerca(q[0], q[1], 500); }
+}
+if (c) llego = await saltar(...punto(c));
+for (let k = 0; llego && !aqui() && k < 240; k++) await new Promise(r => requestAnimationFrame(r));
+} catch (e) { registrar('Carrera: ' + (e?.message || e)); }
+finally { hud.listo(); pausar(false); enMetro = false; }
+const c1 = llego ? aqui() : null;
+if (c1 && carrera.entrar(c1)) { guardar(); return true; }
+hud.avisar(enGuatape ? '🚴 En Guatapé no hay ciclorrutas: corre en Orbe o en el valle' : '🚴 No hay una ciclorruta cerca: búscala en el mapa, es la línea verde', { ya: true });
+return false;
+};
+$('p-carrera').onclick = () => { jugar(); hud.callar(); irACarrera(); };
 $('p-garaje').onclick = () => abrirGaraje(() => pintarPortada());
 $('p-temporadas').onclick = () => temporadas.abrir(() => pintarPortada());
 temporadas.alReto = () => {
 if (enPortada) jugar(); else pausar(false);
-agendaMentores?.cancelar(false); if (encargosVivos.activo) encargosVivos.cancelar('Encargo cancelado');
-const c = mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5); if (c && carrera.entrar(c)) return;
-const l = mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 400);
-if (l) { const q = l.tramo.puntos[l.i - 1]; gps.irAqui?.([q[0], q[1]], 'la ciclorruta del reto'); hud.avisar('Sigue el GPS hasta la ciclorruta y toca «Seguir la ciclorruta»', { ya: true }); }
-else hud.avisar('Busca una ciclorruta verde para correr el reto', { ya: true });
+hud.callar(); irACarrera();
 };
 $('p-racha').onclick = () => { jugar(); agendaMentores?.cancelar(false); racha.iniciar(); };
 $('p-bolsillo').onclick = () => { jugar(); agendaMentores?.cancelar(false); racha.iniciar(); entrarBolsillo(); };
@@ -852,6 +877,7 @@ const nuevo = (id, talla, titulo, sub, alClic) => { const b = document.createEle
 if (maquinista) nuevo('p-maquinista', '🚇', 'Maquinista', 'Conduce el tren y el tranvía', () => iniciarMaquinista());
 if (perspectivas) nuevo('p-contemplar', '⛰', 'Miradores', 'Contempla el valle', () => contemplar());
 }
+$('p-mas').onclick = () => { const mas = document.body.classList.toggle('mas-modos'); $('p-mas').setAttribute('aria-expanded', mas); $('p-mas').textContent = mas ? 'Volver' : 'Más modos'; sonido.tocar('click'); };
 const rutaPrologo = () => { const e = guardado.prologo || { mision: 0 }; return prologo.misiones.map((m, i) => ({ id: m.id, nombre: prologoJ.nombre(m), objetivo: prologoJ.fichas.get(m.id)?.objetivo, estado: e.terminado || i < e.mision ? 'hecha' : i === e.mision ? 'actual' : 'pendiente' })); };
 const cronicaHistoria = () => {
 const vistos = guardado.valleVistos || [];
@@ -951,7 +977,7 @@ const dtJuego = Math.min(0.25, Math.max(0, tJuego - tDibujo)); tDibujo = tJuego;
 if (valle) valle.cuadro(jugador.e, jugador.id, dtJuego, carrera.estado());
 if (mentoresValle.length) ponerMentores();
 if (agendaMentores) agendaMentores.pasoPasivo(Math.min(dtReal, 0.05), jugador.e, ambiente.hora, menosMovimiento, camara3);
-if (racha.activa) racha.cuadro(dtJuego);
+if (racha.activa) { if (!hud.panelAbierto) racha.cuadro(dtJuego); }
 else if (agendaMentores?.activa) agendaMentores.cuadro(dtJuego, jugador.e, ambiente.hora);
 else if (!enValle && !enGuatape) prologoJ.cuadro(p, { sonido, dt: dtJuego, recompensa: n => { guardado.paginas += n; G.guardar(guardado); premio('mision-' + (guardado.prologo?.mision ?? 0), 3, 'Misión cumplida'); } });
 const v = jugador.e.velocidad; if (jugador.id !== 'foot' && jugador.e.enSuelo && v > 2.5 && vAntes - v > 0.18) vida.estallido('polvo', p.x, p.y, p.z, 1); vAntes = v;
@@ -978,15 +1004,21 @@ sonido.rodar(v, jugador.perfil().pie, jugador.vehiculo.tipo);
 if (pausado) lineasVelocidad(0);
 ambiente.paso(dtAmb, mundo.zonaJugador(p.x, p.z), { x: p.x, y: p.y, z: p.z, rumbo: jugador.e.rumbo, vehiculo: jugador.id }, Math.min(dtReal, 0.1));
 acabado.aire(ambiente, p.y); MOJADO.uMojado.value = Math.min(1, ambiente.lluvia); DETALLE.uDetalle.value = acabado.activo && (acabado.paso || 'completo') === 'completo' ? 1 : 0;
+const quieto = !!menosMovimiento, detalle = DETALLE.uDetalle.value * (acabado.extra > 0 ? 1 : 0), dtV = Math.min(dtReal, 0.1);
+cielo3.paso(dtV, ambiente, camara3, { quieto, detalle }); NUBES.uNube.value.w *= detalle * acabado.extra;
+aire.paso(dtV, p, ambiente, { quieto: quieto || bolsillo, detalle, enAgua: !!(jugador.nadando || jugador.lancha), alto: lienzo.height });
+acabado.escenario(ambiente, foco.set(p.x, p.y + 1, -p.z), { movimiento: quieto || pausado || enPortada || postal || bolsillo ? 0 : 0.55, dt: dtReal });
 jugador.oscuro = !!ambiente.noche;
 jugador.lluvia = ambiente.clima === 'llovizna' || ambiente.clima === 'neblina';
 trafico.dibujar(p,ambiente.noche);
 vivo.dibujar(p,ambiente.noche,camara3);
 utileria.dibujar();
 semaforos.actualizar(Math.min(dtReal, 0.1), trafico.activo ? trafico.t : null, p);
+if (!enMetro) hud.callar(carrera.activa);
 if(!pausado){
-const ocup = carrera.activa || racha.activa || paseo.activo || !!agendaMentores?.activa || (valle && !guardado.acto1?.terminado) || (!enValle && !enGuatape && !guardado.prologo?.terminado);
-const resEnc = encargosVivos.paso(Math.min(dtReal, 0.05), { x: p.x, z: p.z, rumbo: jugador.e.rumbo }, ocup);
+const ocup = carrera.activa || racha.activa || paseo.activo || !!agendaMentores?.activa || !!circuito?.activo;
+hud.cedido = !!encargosVivos.activo && !ocup;
+const resEnc = encargosVivos.paso(hud.panelAbierto ? 0 : Math.min(dtReal, 0.05), { x: p.x, z: p.z, rumbo: jugador.e.rumbo }, ocup);
 if (resEnc?.resultado === 'completado') {
 sonido.tocar('gift'); vida.estallido('papel', p.x, p.y, p.z, 16);
 if (ambiente.noche > 0.5) premio('noche-faroles', 1, 'Edición nocturna');
@@ -1029,7 +1061,7 @@ if (e.activo && !activosHoy.has(e.id)) { activosHoy.add(e.id); if (!enPortada &&
 else if (!e.activo) activosHoy.delete(e.id);
 }
 }
-if (quietoTras.dibuja(ahora, pausado && hud.panelAbierto && !enPortada && !postal && !bolsillo, lienzo.width + 'x' + lienzo.height)) { if (!bolsillo) valleLejano?.recortar(camara3); acabado.dibujar(escena, bolsillo ? camara2d : camara3); }
+if (quietoTras.dibuja(ahora, pausado && hud.panelAbierto && !enPortada && !postal && !bolsillo, lienzo.width + 'x' + lienzo.height)) { if (!bolsillo) { valleLejano?.recortar(camara3); espejo.paso(dtV, p, camara3, { detalle, cielo: cielo3 }); } acabado.dibujar(escena, bolsillo ? camara2d : camara3); }
 else acabado.saltado();
 const contextoRes=pausado||enPortada||postal||bolsillo||document.hidden?null:(carrera.activa?'carrera':(s5?camara.perspectivaActual:'libre'));
 const ratioNuevo=resolucion.cuadro(performance.now(),contextoRes);
@@ -1054,6 +1086,18 @@ hud.carga('¡Listo!', 1); hud.listo();
 let precalentados = 0;
 setTimeout(() => { if (enPortada) try { precalentados = acabado.precalentar(escena, camara3); } catch { } }, 600);
 setInterval(() => { if (!pausado) guardar(); }, 10000);
+hud.alCopia = alCerrar => hud.copia(() => { guardar(); return G.exportar(guardado); }, (texto, ya) => {
+const p = G.leerCopia(texto); if (!p) return false;
+if (ya && G.traer(p)) { sinGuardar = true; location.reload(); }
+return true;
+}, alCerrar);
+if (G.carga.danada) hud.abrirPanel('Tu partida', `<p class="d">${G.carga.recuperada ? 'La partida guardada estaba dañada y se recuperó la última copia buena. Puede faltar lo último que hiciste.' : 'La partida guardada estaba dañada y no había una copia: el juego empieza de nuevo. Si tienes una copia tuya, tráela desde Ajustes.'}</p>`);
+G.tomar();
+G.alPerderla(() => {
+sinGuardar = true; if (!enPortada || !pausado) pausar(true);
+const c = hud.abrirPanel('Abierto en otra ventana', '<p class="d">Seguiste la partida en otra ventana. Aquí queda en pausa para que no se pisen.</p><div class="lista"><button id="z-aqui" class="b56 primario">Jugar aquí</button></div>', () => location.reload());
+c.querySelector('#z-aqui').onclick = () => location.reload();
+});
 window.RUN_CITY = {
 listo: true, motor: motor.origen, mundo: mundoId || 'orbe',
 arteValle: () => enValle ? { mentores: mentoresValle.map(m => ({ id: m.id, visible: m.p.raiz.visible, posicion: m.posicion })), conHitos: [...mundo.sectores.entries()].filter(([, g]) => g.userData.hitos > 0).map(([k, g]) => k + ':' + g.userData.hitos) } : null,
@@ -1061,7 +1105,7 @@ valle: () => { if (!valle) return null; const est = estacionCerca(); return { ..
 estado: () => ({
 listo: true, mundo: mundoId || 'orbe', build, bici: jugador.biciActiva ? jugador.biciJ.estado() : null, calidad, guardadoOK, pausa: pausado, portada: enPortada, menosMovimiento, vueloFijo: !!jugador.vueloFijo, sosteniendo: !!jugador.sosteniendo, sinPrisa: factorPlazo() > 1, factorPlazo: factorPlazo(), leerEnVoz: lecturaActiva(), vozDisponible: vozDisponible(), combustible: jugador.combustible === undefined ? null : +jugador.combustible.toFixed(2), x: jugador.e.x, z: jugador.e.z, y: jugador.e.y, rumbo: jugador.e.rumbo, velocidad: jugador.e.velocidad, enSuelo: jugador.e.enSuelo,
 vehiculo: jugador.id, nadando: !!jugador.nadando, lancha: !!jugador.lancha, acuatico: jugador.lancha ? jugador.tipoAcuatico : null, flotaAcuatica: jugador.tipoAcuatico, seguridad: [...(guardado.seguridad || [])], parapente: !!jugador.parapente, avioneta: !!jugador.avioneta, caida: +(jugador.e.caida || 0).toFixed(2), vueltasVia: jugador.vueltasVia || 0, muroSuelo: (jugador.e.muroSuelo || 0) > 0, aparcado: aparcar.estado(), paginas: guardado.paginas, hojas: guardado.hojas, creditos: guardado.creditos, perdidas: guardado.perdidas.length, pistas: guardado.pistas.length, pasos: bucle.pasos, fps, camara: { yaw: camara.yaw, zoom: camara.zoom, x: camara3.position.x, y: camara3.position.y, z: camara3.position.z, fov: camara3.fov },
-barrio: mundo.barrioEn(jugador.e.x, jugador.e.z)?.id || null, barrioNombre: mundo.barrioEn(jugador.e.x, jugador.e.z)?.nombre || null, sectores: [...mundo.sectores.keys()], lejos: lejos ? lejos.estado() : null, monte: monte ? monte.estado() : null, triangulos: render.info.render.triangles, dibujos: render.info.render.calls, acabado: acabado.activo ? acabado.paso || 'completo' : 'directo', precalentados, firma: acabado.firma, variante: variante.id,
+barrio: mundo.barrioEn(jugador.e.x, jugador.e.z)?.id || null, barrioNombre: mundo.barrioEn(jugador.e.x, jugador.e.z)?.nombre || null, sectores: [...mundo.sectores.keys()], lejos: lejos ? lejos.estado() : null, monte: monte ? monte.estado() : null, triangulos: render.info.render.triangles, dibujos: render.info.render.calls, cielo3: cielo3.estado(), espejo: espejo.estado(), aire: aire.estado(), acabado: acabado.activo ? acabado.paso || 'completo' : 'directo', precalentados, firma: acabado.firma, variante: variante.id,
 temporadas: temporadas.estado(), musica: musica.estado(), misionGuatape: misionGuatape?.estado() || null, album: albumValle ? albumValle.estado() : null, calendario: calendario ? { fecha: calendario.fecha, festivo: calendario.festivo, activos: calendario.eventos.filter(e => e.activo).map(e => e.id), fiesta: calleViva.fiesta } : null, trenes: trenes.estado(), cabinas: cabinas.estado(), paseo: paseo.estado(), circuito: circuito ? circuito.estado() : null, encargos: encargosVivos.estado(), guatape: postalesGuatape ? postalesGuatape.estado(jugador.e) : null, companero: companero.estado(), agendaMentores: agendaMentores ? agendaMentores.estado(ambiente.hora) : null, habilidades: [...jugador.habilidades], memoria: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, carrera: carrera.estado(), mision: prologoJ.estado(), tema: tema.aplicados, motor: motor.origen, manejo: guardado.ajustes.manejo || 'libre', auto: entrada.auto, mando: entrada.mandoConectado, postal, filtroPostal, racha: racha.estado(), perspectiva: s5 ? camara.perspectivaActual : null, distanciaCamara: s5 ? (camara.estado().distancia || null) : null, fallos: bucle.fallos || 0, ultimoFallo: bucle.ultimoFallo ? String(bucle.ultimoFallo) : null, sonido: sonido.estado, cicloviaCerca: !!mundo.ciclovíaCerca(jugador.e.x, jugador.e.z, 4.5), ambiente: ambiente.estado(), trafico:trafico.estado(),vivo:vivo.estado(),semaforos:semaforos.estado(), utileria: utileria.estado(), vida: vida.estado(), vegetacion: vegetacion.estado(), fachadas: [...mundo.sectores.values()].filter(g => (g.userData.fachadas || []).some(m => m.visible)).length, estrellas: guardado.estrellas, logros: guardado.logros.length, vestuario: { ...guardado.cos }, bolsillo, gps: gps.estado(), cine: cine.estado(), calle: calleViva.estado(), personas: personas.estado(), resolucion: resolucion.estado(), pixeles: render.getPixelRatio()
 }),
 paginaMasCercana: () => coleccionables.masCercana(jugador.e),

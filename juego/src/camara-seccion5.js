@@ -1,6 +1,6 @@
 export const PERSPECTIVAS = Object.freeze([
 Object.freeze({ id: 'maqueta', nombre: 'Maqueta (vista de pájaro)', zoom: 0.18 }),
-Object.freeze({ id: 'justa', nombre: 'Justa', zoom: 0.36 }),
+Object.freeze({ id: 'justa', nombre: 'Justa', zoom: 0.48 }),
 Object.freeze({ id: 'cercano', nombre: 'Rumbo cercano', zoom: 0.69 })
 ]);
 export class CamaraSeccion5 {

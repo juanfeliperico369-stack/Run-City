@@ -306,7 +306,7 @@ body.ed-metro #portada .tarjeta.hoja { background: #F2F5F8; color: #121C24; }
 #hud #b-saltar { text-shadow: var(--accion-halo, var(--halo-tinta)); }
 #hud #b-saltar.activo { text-shadow: var(--halo-tinta); }
 body.contemplando #gps-mini, body.maquinista #gps-mini { display: none; }
-body.maquinista #mision, body.maquinista #b-gps, body.maquinista #b-auto, body.maquinista #b-vehiculo, body.maquinista #b-correr, body.maquinista #b-saltar { display: none; }
+body.maquinista #mision, body.maquinista #b-gps, body.maquinista #b-auto, body.maquinista #b-vehiculo, body.maquinista #b-correr, body.maquinista #b-saltar, body.maquinista #b-bajarse { display: none; }
 #contemplar { position: fixed; left: 50%; transform: translateX(-50%); bottom: var(--seguro-abajo); z-index: 5; width: min(560px, calc(100vw - 20px)); max-height: 46vh; overflow: hidden; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--borde); border-radius: 14px; padding: 8px 12px; font-size: 14px; line-height: 1.35; }
 #contemplar[hidden] { display: none; }
 #contemplar .ct-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; }
@@ -487,3 +487,16 @@ background: rgba(17, 17, 17, .74); border-radius: 10px; pointer-events: none; }
 @media (orientation: landscape) and (max-height: 500px) { body.en-circuito #hud #aviso { top: calc(var(--seguro-arriba) + 64px); max-width: calc(44vw / var(--escala-ui, 1)); } }
 @media (prefers-reduced-motion: reduce) { .cr-medidor b { transition: none; } }
 @media (orientation: portrait) and (max-width: 480px) { #lugar { left: calc(62px / var(--escala-ui, 1)); transform: none; max-width: calc((100vw - 72px) / var(--escala-ui, 1)); } }
+#portada #p-mas { width: 100%; min-height: 48px; font-weight: 800; }
+body:not(.mas-modos) #p-modos > :not(#p-racha):not(#p-carrera) { display: none; }
+body.mas-modos #p-racha, body.mas-modos #p-carrera, body.mas-modos .ficha-repartidor, body.mas-modos #p-temporadas { display: none; }
+body.maquinista #dialogo { bottom: auto; top: calc((var(--seguro-arriba) + 104px) * var(--escala-ui, 1)); }
+#portada #p-mas { margin-top: 8px; }
+:lang(ru) .hoy > b, :lang(fr) .hoy > b, :lang(id) .hoy > b { font-size: 15px; padding-right: 13px; letter-spacing: 0; }
+@media (orientation: landscape) { body:not(.mas-modos) #p-modos { grid-template-columns: 1fr 1fr; } }
+.portada-minima:not(.mas-modos) #portada #p-modos { grid-template-columns: 1fr 1fr; }
+#portada #p-bolsillo small { padding-right: 38px; }
+#panel .co-traer { display: block; margin: 12px 0 4px; font-weight: 700; font-size: 14px; }
+#panel #co-texto { width: 100%; box-sizing: border-box; min-height: 74px; font: 12px/1.35 ui-monospace, monospace; padding: 8px; border: 2px solid var(--tinta); background: #fff; color: var(--tinta); }
+#panel .co-abrir { display: flex; align-items: center; justify-content: center; border: 2px solid var(--tinta); font-weight: 800; cursor: pointer; }
+#panel #co-archivo { position: absolute; width: 1px; height: 1px; opacity: 0; } #panel #co-archivo:focus-visible + button { outline: 3px solid var(--foco); }

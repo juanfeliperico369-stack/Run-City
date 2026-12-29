@@ -56,8 +56,8 @@ return true;
 }
 const tintes=['#ffffff','#e6d8c6','#bcccdc','#e8c9ad','#c5d9c4','#d9bac8'];
 export class Cine{
-constructor({render,escena,mundo,calidad='media',semilla=17,activo=true,gente=false,personalidades=null,peatones=true}){
-Object.assign(this,{render,escena,mundo,calidad,activo,gente,P:personalidades,peatones});
+constructor({render,escena,mundo,calidad='media',semilla=17,activo=true,gente=false,personalidades=null,peatones=true,motas=true}){
+Object.assign(this,{render,escena,mundo,calidad,activo,gente,P:personalidades,peatones,conMotas:motas});
 this.exposicionOriginal=render.toneMappingExposure;this.tonoOriginal=render.toneMapping;
 this.exposicion=1;this.cuenta={peatones:0,perros:0,reacciones:0,particulas:0};this.t=0;this.reloj=0;this.agentes=[];
 let s=semilla>>>0||1;this.azar=()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return(s>>>0)/4294967296;};
@@ -127,7 +127,7 @@ if(!this.human)return;
 this.human.visible=this.dog.visible=!bolsillo;if(this.cielo)this.cielo.visible=!bolsillo;
 if(amb.camara&&this.cielo){this.cielo.position.copy(amb.camara.position);this.cielo.scale.setScalar(Math.min(1600,amb.camara.far*.8));}
 if(this.cielo){const u=this.cielo.material.uniforms;u.cenit.value.copy(this.escena.background);u.horizonte.value.copy(this.escena.fog.color);u.sol.value.set(amb.dir.x,amb.dir.y,-amb.dir.z);u.brillo.value=(1-f.noche)*(1-amb.nubes)*(.35+.65*f.dorado);u.tiempo.value=menosMovimiento?0:this.t;u.noche.value=f.noche;}
-this.motas.visible=!bolsillo&&!menosMovimiento&&amb.lluvia<.25;
+this.motas.visible=this.conMotas&&!bolsillo&&!menosMovimiento&&amb.lluvia<.25;
 this.motas.material.color.setHex(f.noche>.45?0xffd875:0xf6d894);this.motas.material.opacity=f.noche>.45?.55:.35;
 if(bolsillo)return;
 dt=clamp(dt,0,.05);this.t+=dt;this.tAnim.value=this.t;

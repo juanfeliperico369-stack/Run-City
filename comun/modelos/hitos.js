@@ -279,10 +279,10 @@ m.cilindro(0, hn + 19.5, zc, 1.8, 4, 8, piedra);
 m.cilindro(0, hn + 23.5, zc, 2.1, 2.4, 8, techo, 0, 0.1);
 for (const sx of [-1, 1]) {
 const tx = sx * (nw / 2 + 4.5), tz = zF + 5.5;
-m.caja(tx, 24, tz, 10, 48, 10, ladrillo);
-m.caja(tx, 48.6, tz, 11, 1.2, 11, piedra);
-for (const [fx, fz] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) m.caja(tx + fx * 5.06, 42, tz + fz * 5.06, fz ? 3.2 : 0.12, 6.5, fz ? 0.12 : 3.2, vano);
-m.cilindro(tx, 49.2, tz, 6.2, 12, 8, oscuro, 0, 0.25);
+m.caja(tx, 20.5, tz, 10, 41, 10, ladrillo);
+m.caja(tx, 41.6, tz, 11, 1.2, 11, piedra);
+for (const [fx, fz] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) m.caja(tx + fx * 5.06, 35.5, tz + fz * 5.06, fz ? 3.2 : 0.12, 6.5, fz ? 0.12 : 3.2, vano);
+m.cilindro(tx, 42.2, tz, 6.2, 10, 8, oscuro, 0, 0.25);
 }
 m.caja(0, 14, zF + 4.5, nw, 28, 9, ladrillo);
 m.caja(0, 6.5, zF - 0.1, 9, 12, 0.3, vano);

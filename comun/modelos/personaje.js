@@ -212,7 +212,9 @@ return { hy, hz, yaw, lean, twist, roll, feet, arms, splay, de_pie: id === 'skat
 const cacheGeo = new Map();
 const geo = (clave, fn) => { let g = cacheGeo.get(clave); if (!g) { g = fn(); cacheGeo.set(clave, g); } return g; };
 let materialComun = null;
-export const material = () => materialComun || (materialComun = materialPlano({ emision: 0.35 }));
+export const material = () => materialComun || (materialComun = materialPlano({ emision: 0.35, piel: 1 }));
+let materialPulido = null;
+export const materialVehiculo = () => materialPulido || (materialPulido = materialPlano({ emision: 0.35, pulido: 1 }));
 export function crearPersonaje({ vestuario = VESTUARIO_BASE, vehiculo: vid = 'foot', mat = material() } = {}) {
 const v = { ...VESTUARIO_BASE, ...vestuario };
 const kv = ESCALA_REAL[vid] === 'cuerpo' ? ESCALA_CUERPO : ESCALA_REAL[vid];
@@ -221,15 +223,15 @@ const clave = JSON.stringify(v);
 const P = geo('cuerpo:' + clave, () => { const p = piezas(v); return { t: p.t.geometria(), th: p.th.geometria(), sn: p.sn.geometria(), ar: p.ar.geometria() }; });
 const raiz = new THREE.Group(); raiz.name = 'personaje:' + vid;
 const marco = new THREE.Group(); marco.scale.setScalar(kv); raiz.add(marco);
-const ruedas = [];
+const ruedas = [], matV = mat === materialComun ? materialVehiculo() : mat;
 let mVeh = null;
 if (vid !== 'foot' && vid !== 'jetpack' && !EN_LOS_PIES.has(vid)) {
 const mv = vehiculo(vid, v.pintura, v.pinturaEmisiva);
 const gv = geo('veh:' + vid + v.pintura + v.pinturaEmisiva, () => mv.geometria());
-mVeh = new THREE.Mesh(gv, mat); mVeh.castShadow = true; marco.add(mVeh);
+mVeh = new THREE.Mesh(gv, matV); mVeh.castShadow = true; marco.add(mVeh);
 for (const r of mv.ruedas) {
 const gr = geo('rueda:' + [r.radio, r.ancho, r.color, r.seg, r.aro && r.aro.r].join(','), () => mallaRueda({ radio: r.radio, ancho: r.ancho, color: r.color, seg: r.seg, aro: r.aro }).geometria());
-const mr = new THREE.Mesh(gr, mat); mr.position.set(r.centro[0], r.centro[1], r.centro[2]); mr.castShadow = true;
+const mr = new THREE.Mesh(gr, matV); mr.position.set(r.centro[0], r.centro[1], r.centro[2]); mr.castShadow = true;
 mVeh.add(mr); ruedas.push({ malla: mr, radio: r.radio * kv });
 }
 }

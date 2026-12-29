@@ -43,7 +43,10 @@ return true;
 _ubicar(dt) {
 const P = this.P, s = P.s0 + P.sentido * this.recorrido, q = enLinea(P.L, s, LADO * P.sentido * (P.L.mano || 1));
 if (P.sentido < 0) q.rumbo += Math.PI;
-const M = this.mundo, g = M.datos.has(M.idSector(q.x, q.z)) ? M.altura(q.x, q.z) : null;
+const M = this.mundo; let g = null;
+if (M.datos.has(M.idSector(q.x, q.z))) {
+const h = M.altura(q.x, q.z); g = P.L.elevada ? Math.max(M.sueloVia?.(P.L, q.x, q.z) ?? h, h + 2.5 - OJO_VIADUCTO) : Math.max(h, M.superficie?.(q.x, q.z, h + 4)?.h ?? h);
+}
 if (g != null) this.suelo = this.suelo == null ? g : this.suelo + (g - this.suelo) * Math.min(1, dt * 4 || 1);
 q.y = (this.suelo ?? 0) + (P.L.elevada ? OJO_VIADUCTO : OJO_CALLE); q.s = s;
 this.q = q;

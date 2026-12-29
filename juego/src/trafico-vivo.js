@@ -86,7 +86,7 @@ this._cerca = []; this._rejilla = new Map(); this._grupos = new Map(); this._ocu
 if (!this.activo) return;
 this.capa = new motor.CapaTrafico({ tope: this.tope, marco: new motor.MarcoTerritorial({ norteCorrecto: true }) });
 this.capa.raiz.name = 'trafico-vivo'; escena.add(this.capa.raiz);
-const nMotos = Math.ceil(this.tope * 0.45), mat = materialPlano({ emision: 0.2 });
+const nMotos = Math.ceil(this.tope * 0.45), mat = materialPlano({ emision: 0.2, pulido: 0.8, piel: 1 });
 this.motos = [0, 1].map(v => {
 const M = new THREE.InstancedMesh(motoTrafico(v).geometria(), mat, nMotos);
 M.name = 'trafico-vivo-motos-' + v; M.count = 0; M.frustumCulled = false; M.castShadow = calidad !== 'baja';

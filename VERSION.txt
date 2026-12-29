@@ -1,4 +1,4 @@
-Run City 0.71.0 (En doce idiomas)
-Run-City=2b91821
+Run City 0.72.0 (El cielo abierto)
+Run-City=9eeeaf7
 motorcity=81c0241
-armado=23cd0c38c15e5a740ca7
+armado=6713b7017e779105ec84

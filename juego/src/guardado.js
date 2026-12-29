@@ -11,7 +11,7 @@ bici: { hab: 0, salto: 0, caballito: 0, guia: false },
 albumValle: [],
 progreso: BASE_PROGRESO,
 carreras: { ayudas: true, calle: { corridas: 0, ganadas: 0, mejorPuesto: 0, mejorVuelta: 0 }, pista: { corridas: 0, ganadas: 0, mejorPuesto: 0, mejorVuelta: 0 }, ovalo: { corridas: 0, ganadas: 0, mejorPuesto: 0, mejorVuelta: 0 } },
-ajustes: { palanca: 'flotante', tamano: 116, opacidad: 0.82, zurdo: false, vueloFijo: false, sinPrisa: false, leerEnVoz: false, sonido: true, menosMovimiento: false, calidad: 'auto', seguirSola: false, manejo: 'libre', escalaUi: 1, sensibilidadCamara: 1, invertirCamara: false, autoAlSubir: false, perspectiva: 'maqueta', hora: 'ciclo', clima: 'cambia', vibrar: true, mundoCurvo: true, idioma: '', musica: true, volumenMusica: 0.7, golpes: true },
+ajustes: { palanca: 'flotante', tamano: 116, opacidad: 0.82, zurdo: false, vueloFijo: false, sinPrisa: false, leerEnVoz: false, sonido: true, menosMovimiento: false, calidad: 'auto', seguirSola: false, manejo: 'libre', escalaUi: 1, sensibilidadCamara: 1, invertirCamara: false, autoAlSubir: false, perspectiva: 'justa', hora: 'ciclo', clima: 'cambia', vibrar: true, mundoCurvo: true, idioma: '', musica: true, volumenMusica: 0.7, golpes: true },
 hora: 7.5,
 pos: null, creado: 0,
 aparcado: { id: '', mundo: '', x: 0, z: 0, rumbo: 0 },
@@ -64,10 +64,18 @@ const clave = () => base + ranuraActual;
 export function existe(almacen = globalThis.localStorage) {
 try { return almacen.getItem(clave()) !== null || (!!ranuraActual && almacen.getItem(base) !== null); } catch (e) { return false; }
 }
+const poner = (a, k, v) => { try { a.setItem(k, v); return true; } catch (e) { return false; } }, hay = (a, k) => { try { return a.getItem(k) !== null; } catch (e) { return false; } };
+export const carga = { danada: false, recuperada: false };
 function sistemaPideMenosMovimiento() { try { return !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches; } catch (err) { return false; } }
 export function cargar(almacen = globalThis.localStorage) {
-let dato = null;
-try { dato = JSON.parse(almacen.getItem(clave()) || (ranuraActual ? almacen.getItem(base) : null) || 'null'); } catch (e) { dato = null; }
+let dato = null; carga.danada = carga.recuperada = false;
+const leer = k => { const t = almacen.getItem(k); if (!t) return null; const d = JSON.parse(t); if (!d || typeof d !== 'object' || Array.isArray(d)) throw Error('dañada'); return d; };
+const lugares = ranuraActual && !hay(almacen, clave()) ? [base] : [clave()];
+try { dato = leer(lugares[0]); if (dato) poner(almacen, lugares[0] + '.copia', almacen.getItem(lugares[0])); }
+catch (e) {
+dato = null; carga.danada = true; try { poner(almacen, lugares[0] + '.danada', almacen.getItem(lugares[0])); } catch (err) { }
+try { dato = leer(lugares[0] + '.copia'); carga.recuperada = !!dato; } catch (err) { dato = null; }
+}
 const e = mezclar(BASE, dato);
 if (typeof dato?.ajustes?.menosMovimiento !== 'boolean') e.ajustes.menosMovimiento = sistemaPideMenosMovimiento();
 if (!e.creado) e.creado = Date.now();
@@ -75,6 +83,18 @@ if (!e.comprados.includes('foot')) e.comprados.unshift('foot');
 for (const k of ['paginas', 'hojas', 'creditos', 'estrellas']) e[k] = Math.max(0, Math.floor(e[k]));
 return e;
 }
-export function guardar(e, almacen = globalThis.localStorage) { try { almacen.setItem(clave(), JSON.stringify(e)); return true; } catch (err) { return false; } }
+export function guardar(e, almacen = globalThis.localStorage) { if (!esMia(almacen)) return false; try { almacen.setItem(clave(), JSON.stringify(e)); return true; } catch (err) { return false; } }
+const yo = Math.random().toString(36).slice(2) + Date.now().toString(36); let tomada = false;
+const claveDuena = () => base + '.duena';
+export function tomar(almacen = globalThis.localStorage) { tomada = poner(almacen, claveDuena(), yo); return tomada; }
+export function esMia(almacen = globalThis.localStorage) { if (!tomada) return true; try { const d = almacen.getItem(claveDuena()); return d === null || d === yo; } catch (e) { return true; } }
+export function alPerderla(f, ventana = globalThis) { ventana.addEventListener?.('storage', e => { if (e.key === claveDuena() && e.newValue && e.newValue !== yo) f(); }); }
+export const exportar = (e) => JSON.stringify({ juego: 'run-city', v: 1, fecha: new Date().toISOString().slice(0, 10), partida: e });
+export function leerCopia(texto) {
+let o = null; try { o = JSON.parse(String(texto).trim()); } catch (e) { return null; }
+if (o?.juego !== 'run-city' || !o.partida || typeof o.partida !== 'object' || Array.isArray(o.partida)) return null;
+return mezclar(BASE, o.partida);
+}
+export function traer(partida, almacen = globalThis.localStorage) { try { const t = almacen.getItem(clave()); if (t) poner(almacen, clave() + '.antes', t); } catch (e) { } return guardar(partida, almacen); }
 export const leerIdioma = (a = globalThis.localStorage) => a?.getItem('runcity.idioma') || '';
 export const anotarIdioma = (id, a = globalThis.localStorage) => { try { a?.setItem('runcity.idioma', id); return true; } catch { return false; } };

@@ -70,6 +70,7 @@ return y;
 }
 _cielo() {
 if (this._cupula || !this.escena) return this._cupula;
+if (this.escena.getObjectByName('cielo')) return null;
 const geo = new THREE.SphereGeometry(70000, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2 + 0.25);
 const mat = new THREE.ShaderMaterial({
 uniforms: { uArriba: { value: this.escena.background?.isColor ? this.escena.background : new THREE.Color('#5aa9d6') }, uHorizonte: { value: this.escena.fog?.color || new THREE.Color('#e8e0c8') } },

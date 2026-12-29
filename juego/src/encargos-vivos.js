@@ -112,7 +112,7 @@ this.hud?.avisar('⌛ Encargo cerrado · otro compañero de EMSAY cubrió el tur
 return { resultado: 'expirado' };
 }
 if (!ocupado && this.hud?.mision) {
-this.hud.mision({
+this.hud.mision({ encargo: true,
 nombre: (a.ficha.tipo === 'competencia' ? 'Reto EMSAY · ' : 'Encargo · ') + a.ficha.titulo,
 paso: a.comercio ? 'Lleva el paquete a ' + a.comercio.nombre : a.ficha.titulo,
 dist, flecha: flecha(a.destino[0] - p.x, a.destino[1] - p.z, p.rumbo || 0),

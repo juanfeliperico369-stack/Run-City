@@ -54,6 +54,7 @@ if (kmh > 0) { el.textContent = kmh + ' km/h'; el.hidden = false; } else el.hidd
 }
 accion(texto) { const b = $('b-accion'); if (!texto) { b.hidden = true; return; } if (b.textContent !== texto) b.textContent = texto; b.hidden = false; }
 mision(m) {
+if (this.cedido && !m?.encargo) return;
 const el = $('mision'); if (!m) { if (!el.hidden) el.hidden = true; return; } if (el.hidden) el.hidden = false;
 if (m.nombre !== this._mNombre) { this._mNombre = m.nombre; $('mision-nombre').textContent = m.nombre; }
 if (m.paso !== this._mPaso) { this._mPaso = m.paso; $('mision-paso').textContent = m.paso; }
@@ -89,7 +90,11 @@ this._vigia.observe(mision); this._vigia.observe(letrero);
 const radar = document.getElementById('gps-mini'); if (radar) this._vigia.observe(radar);
 addEventListener('resize', acomodar);
 }
-hablar(lineas) { for (const l of lineas) if (l) this.dialogos.push(l); if (!this.dialogoActivo) this._siguienteDialogo(); }
+callar(si = true) {
+if (si === !!this._mudo) return; this._mudo = si;
+if (si) { if (this.dialogoActivo) { this.dialogos.unshift(this._linea); this._cerrarDialogo(); } } else if (this.dialogos.length) this._siguienteDialogo();
+}
+hablar(lineas) { for (const l of lineas) if (l) this.dialogos.push(l); if (!this.dialogoActivo && !this._mudo) this._siguienteDialogo(); }
 _paginar(texto) {
 const p = $('dialogo-texto'), paginas = [];
 const cabe = s => { p.textContent = s; return p.scrollHeight <= p.clientHeight + 1; };
@@ -102,11 +107,13 @@ paginas.push(resto.slice(0, mejor).join(' ') + ' …'); resto = resto.slice(mejo
 }
 return paginas;
 }
+_cerrarDialogo() { $('dialogo').hidden = true; this.dialogoActivo = false; this.paginas = null; document.body.classList.remove('hablando'); this._callar(); this._pagina = null; this._cortada = false; }
 _siguienteDialogo() {
 const el = $('dialogo');
 if (this.paginas && this.paginas.length) return this._mostrarPagina();
 const l = this.dialogos.shift();
-if (!l) { el.hidden = true; this.dialogoActivo = false; this.paginas = null; document.body.classList.remove('hablando'); this._callar(); this._pagina = null; this._cortada = false; return; }
+if (!l) { this._cerrarDialogo(); return; }
+this._linea = l;
 this.dialogoActivo = true; el.hidden = false; document.body.classList.add('hablando'); $('dialogo-quien').textContent = l.personaje;
 el.querySelector('.retrato')?.remove(); const cara = retrato(l.personaje, 46); el.classList.toggle('con-cara', !!cara); if (cara) el.insertAdjacentHTML('afterbegin', cara);
 this.paginas = this._paginar(tr(l.texto)); this.nPaginas = this.paginas.length;
@@ -118,7 +125,7 @@ _mostrarPagina() {
 const t = this.paginas.shift(), i = this.nPaginas - this.paginas.length;
 $('dialogo-texto').textContent = t;
 $('dialogo-seguir').textContent = this.nPaginas > 1 ? 'Seguir ' + i + '/' + this.nPaginas : 'Seguir';
-this.dialogoHasta = performance.now() + Math.max(3500, t.length * 60);
+this.dialogoHasta = performance.now() + Math.max(4500, t.length * 75);
 this._pagina = { t, i }; this._cortada = false;
 this._leerPagina();
 }
@@ -389,12 +396,31 @@ vozDisponible() ? fila('voz', 'Leer en voz alta los diálogos y las páginas, co
 grupo('Accesibilidad', [
 fila('menos', 'Menos movimiento (sin vaivén de cámara)', `<input id="a-menos" type="checkbox" ${a.menosMovimiento ? 'checked' : ''}>`),
 fila('prisa', 'Sin prisa: el doble de tiempo en los encargos, la racha y las misiones con reloj', `<input id="a-prisa" type="checkbox" ${a.sinPrisa ? 'checked' : ''}>`)
-])
+]),
+this.alCopia ? grupo('Tu partida', ['<button id="a-copia" class="b48">Guardar o traer una copia</button>']) : ''
 ].join('') + CREDITOS;
 const c = this.abrirPanel('Ajustes', html, alCerrar);
-c.querySelector('#a-palanca').value = a.palanca; c.querySelector('#a-calidad').value = a.calidad; c.querySelector('#a-manejo').value = a.manejo || 'libre'; c.querySelector('#a-escala').value = String(a.escalaUi ?? 1); c.querySelector('#a-perspectiva').value = a.perspectiva || 'maqueta'; c.querySelector('#a-hora').value = a.hora || 'ciclo'; c.querySelector('#a-clima').value = a.clima || 'cambia';
+c.querySelector('#a-palanca').value = a.palanca; c.querySelector('#a-calidad').value = a.calidad; c.querySelector('#a-manejo').value = a.manejo || 'libre'; c.querySelector('#a-escala').value = String(a.escalaUi ?? 1); c.querySelector('#a-perspectiva').value = a.perspectiva || 'justa'; c.querySelector('#a-hora').value = a.hora || 'ciclo'; c.querySelector('#a-clima').value = a.clima || 'cambia';
 const leer = () => alCambiar({ golpes: c.querySelector('#a-golpes').checked, hora: c.querySelector('#a-hora').value, clima: c.querySelector('#a-clima').value, escalaUi: +c.querySelector('#a-escala').value, sensibilidadCamara: +c.querySelector('#a-sensibilidad').value, invertirCamara: c.querySelector('#a-invertir').checked, perspectiva: c.querySelector('#a-perspectiva').value, autoAlSubir: c.querySelector('#a-autosubir').checked, manejo: c.querySelector('#a-manejo').value, palanca: c.querySelector('#a-palanca').value, tamano: +c.querySelector('#a-tamano').value, opacidad: +c.querySelector('#a-opacidad').value, zurdo: c.querySelector('#a-zurdo').checked, vueloFijo: c.querySelector('#a-vuelo').checked, sonido: c.querySelector('#a-sonido').checked, musica: c.querySelector('#a-musica').checked, volumenMusica: +c.querySelector('#a-volumen').value, menosMovimiento: c.querySelector('#a-menos').checked, sinPrisa: c.querySelector('#a-prisa').checked, ...(c.querySelector('#a-voz') ? { leerEnVoz: c.querySelector('#a-voz').checked } : {}), mundoCurvo: c.querySelector('#a-curvo').checked, calidad: c.querySelector('#a-calidad').value, vibrar: c.querySelector('#a-vibrar').checked });
+c.querySelector('#a-copia')?.addEventListener('click', () => { this.alCerrarPanel = null; this.alCopia(alCerrar); });
 c.querySelectorAll('select, input').forEach(el => el.addEventListener('change', el.id === 'a-idioma' ? () => alCambiar({ idioma: el.value }) : leer));
+}
+copia(texto, traer, alCerrar = null) {
+const c = this.abrirPanel('Copia de tu partida', `<p class="d">Tu avance vive solo en este aparato. Guarda una copia para no perderlo o para seguir en otro.</p>
+      <div class="lista"><button id="co-copiar" class="b48 primario">Copiar mi partida</button>${globalThis.Capacitor?.isNativePlatform?.() ? '' : '<button id="co-bajar" class="b48">Bajar como archivo</button>'}</div>
+      <label class="co-traer" for="co-texto">Para traer una copia, pégala aquí o abre su archivo:</label><textarea id="co-texto" rows="3" spellcheck="false" translate="no"></textarea>
+      <div class="lista"><label class="b48 co-abrir" for="co-archivo">Abrir un archivo</label><input id="co-archivo" type="file" accept=".json,application/json,text/plain"><button id="co-traer" class="b48">Traer esta copia</button></div>
+      <p id="co-dice" class="d" role="status" aria-live="polite"></p>`, alCerrar);
+const q = id => c.querySelector('#' + id), dice = t => { q('co-dice').textContent = t; }; let seguro = false;
+q('co-copiar').onclick = async () => { try { await navigator.clipboard.writeText(texto()); dice('Copiada. Pégala en un mensaje o en una nota tuya'); } catch (e) { q('co-texto').value = texto(); q('co-texto').select(); dice('Aquí está tu copia: selecciónala y cópiala'); } };
+if (q('co-bajar')) q('co-bajar').onclick = () => { const u = URL.createObjectURL(new Blob([texto()], { type: 'application/json' })), a = document.createElement('a'); a.href = u; a.download = 'run-city-partida.json'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); dice('Copia bajada'); };
+q('co-archivo').onchange = async e => { const f = e.target.files?.[0]; if (f) { q('co-texto').value = (await f.text()).slice(0, 400000); seguro = false; } };
+q('co-traer').onclick = () => {
+if (!traer(q('co-texto').value, false)) { dice('Eso no es una copia de Run City'); return; }
+if (!seguro) { seguro = true; q('co-traer').textContent = 'Sí, reemplazar mi partida'; dice('Esto reemplaza la partida de este aparato. Toca otra vez para seguir'); return; }
+traer(q('co-texto').value, true);
+};
+return c;
 }
 pausa(alSeguir, alAjustes, alPortada, alPostal = null) {
 const c = this.abrirPanel('Pausa', '<div class="lista"><button id="z-seguir" class="b56 primario">Seguir</button><button id="z-ajustes" class="b48">Ajustes</button>' + (alPostal ? '<button id="z-postal" class="b48">Modo postal (mirar la ciudad)</button>' : '') + '<button id="z-portada" class="b48">Volver a la portada</button></div>', alSeguir);
