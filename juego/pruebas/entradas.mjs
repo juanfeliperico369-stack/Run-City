@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { servir } from '../herramientas/servidor.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..'), pide = process.argv[2] || '';
-const srv = await servir(0, RAIZ), nav = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const srv = await servir(0, RAIZ), nav = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'], ...(process.env.MC_CHROMIUM ? { executablePath: process.env.MC_CHROMIUM } : {}) });
 const abrir = async (ctx, mundo) => { const p = await ctx.newPage(), errores = []; p.on('pageerror', e => errores.push(String(e))); p.errores = errores;
   await p.goto(srv.url + '/juego/?mundo=' + mundo + '&idioma=es'); await p.waitForFunction(() => window.RUN_CITY?.listo, null, { timeout: 120000 }); return p; };
 const contexto = () => nav.newContext({ viewport: { width: 412, height: 860 }, hasTouch: true, isMobile: true, locale: 'es-CO', reducedMotion: 'reduce' });
