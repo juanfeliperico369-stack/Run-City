@@ -9,7 +9,8 @@ JavaScript sin librerías que `tools/construir.mjs` une en un solo HTML. Lee ant
 | Archivo de `src/js` | Qué hace |
 |---|---|
 | `base` | Matemáticas, azar con semilla, colores |
-| `gl` | WebGL2: luz por escalones, contorno de tinta, cielo y los diez estilos |
+| `luz` | Hora del sol y la luna, materiales, y los sombreadores de sombra, cielo, nubes, aire, resplandor y revelado |
+| `gl` | WebGL2: los diez estilos y los pasos del cuadro. `pon` guarda en cola y `cierra` pinta; todo dibujo aparte (foto, miniatura) termina en `cierra` |
 | `forma`, `mundo` | Mallas del cuerpo, la ropa y los adornos; los ocho lugares |
 | `mascota` | Ocobo: gestos, cara en lienzo 2D, vestir |
 | `datos` | `REGALOS` (uno por nivel, en orden), `CULTIVOS`, `encargosDe(n)`, quién habla y con qué gesto, ediciones (`CFG`) |
