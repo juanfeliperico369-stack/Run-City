@@ -1097,6 +1097,18 @@ export class MundoOrbe {
       }
     }
   }
+  /* (29‑dic, H03 de la auditoría) la altura del suelo de la vía en su largo s, como la dibuja _viaducto: entre los dos cortes del tramo en el
+     sector, una recta. El relieve de en medio puede quedar más alto o más bajo, y la vista de la cabina se metía en el tablero */
+  sueloVia(L, x, z) {
+    const id = this.idSector(x, z), s = id && this.datos.get(id); if (!s) return null;
+    const T = s.tamano_m || this.idx?.tamano || 500, [x0, z0] = s.origen; let d = Infinity, y = null;
+    for (let i = 1; i < L.pts.length; i++) {
+      const a = L.pts[i - 1], b = L.pts[i], r = recorteCuadro(a, b, x0, z0, x0 + T, z0 + T); if (!r) continue;
+      const A = [a[0] + (b[0] - a[0]) * r[0], a[1] + (b[1] - a[1]) * r[0]], B = [a[0] + (b[0] - a[0]) * r[1], a[1] + (b[1] - a[1]) * r[1]], q = distSeg([x, z], A, B);
+      if (q.d < d) { d = q.d; y = this._alturaEn(s, ...A) * (1 - q.t) + this._alturaEn(s, ...B) * q.t; }
+    }
+    return y;
+  }
   /* el pedazo del viaducto (A y B) y de los rieles del tranvía (T) que cae en el cuadro [x0, x0 + T] × [z0, z0 + T] */
   _viaducto(B, x0, z0, T) {
     const C = c => rgb(c), losa = C('#b8bec4'), lado = C('#a3a9af'), baranda = C('#cfd4d8'), balasto = C('#5b5f63'), pila = C('#aeb4ba'), riel = C('#3b3f44');
@@ -1132,6 +1144,8 @@ export class MundoOrbe {
       for (const s of [-1, 1]) quad(P(a, na, s * w, ya), P(b, nb, s * w, yb), P(b, nb, s * w, yb - g), P(a, na, s * w, ya - g), [s * na[0], 0, s * na[1]], lado);
       /* el balasto de las dos vías y las barandas */
       for (const s of [-1.9, 1.9]) quad(P(a, na, s - 1.2, ya + 0.04), P(b, nb, s - 1.2, yb + 0.04), P(b, nb, s + 1.2, yb + 0.04), P(a, na, s + 1.2, ya + 0.04), [0, 1, 0], balasto);
+      /* (29‑dic) los rieles de las dos vías, a 0,72 m de cada eje: desde la cabina, el tablero parecía una calle */
+      for (const e of [-1.9, 1.9]) for (const s of [e - 0.72, e + 0.72]) quad(P(a, na, s - 0.06, ya + 0.16), P(b, nb, s - 0.06, yb + 0.16), P(b, nb, s + 0.06, yb + 0.16), P(a, na, s + 0.06, ya + 0.16), [0, 1, 0], riel);
       /* (6‑dic) las barandas, de las dos caras: el volumen es de una cara y se ven desde el tablero y desde el otro lado */
       for (const s of [-1, 1]) for (const k of [1, -1]) { const o = s * (w - 0.15); quad(P(a, na, o, ya), P(b, nb, o, yb), P(b, nb, o, yb + 1.1), P(a, na, o, ya + 1.1), [k * s * na[0], 0, k * s * na[1]], baranda); }
       /* (8‑dic, pedido del autor) cada tramo del tablero se oculta entero cuando tapa al jugador (tapar()), como un edificio */

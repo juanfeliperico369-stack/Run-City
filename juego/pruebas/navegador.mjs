@@ -60,7 +60,9 @@ try {
 
   await p.goto(srv.url + '/juego/?mundo=orbe&semilla=11');   /* la semilla repite los puntos de la racha (el resto no cambia) */
   await esperar(() => window.RUN_CITY?.listo, undefined, 120000);
-  for (const sel of ['#p-jugar', '#p-carrera', '#p-garaje', '#p-historia', '#p-ajustes']) await dentro(sel);
+  for (const sel of ['#p-jugar', '#p-racha', '#p-carrera', '#p-mas', '#p-ajustes']) await dentro(sel);
+  /* «Más modos» (29‑dic): los demás modos salen en el mismo sitio, enteros, y «Volver» los guarda */
+  await p.locator('#p-mas').tap(); for (const sel of ['#p-circuito', '#p-garaje', '#p-historia', '#p-bolsillo', '#p-mas']) await dentro(sel); await p.locator('#p-mas').tap(); assert.ok(await p.locator('#p-carrera').isVisible() && !await p.locator('#p-garaje').isVisible(), '«Volver» deja la portada corta');
   await auditar('portada');
   await foto('01-portada');
   /* la flexibilidad no rompe la alineación: con la interfaz «Muy grande» y «Compacta», todo sigue entero y dentro */
@@ -93,10 +95,10 @@ try {
   await esperar(() => { const v = window.RUN_CITY.estado().vegetacion; return v.pendientes === 0 && v.matas >= 60 && v.flores >= 3; });
   await foto('02-inicio');
   await auditar('inicio');
-  /* las perspectivas (pedido del autor: la maqueta de PAKO 2 por defecto y varias que se cambian jugando) */
+  /* las perspectivas (se empieza cerca, para que se vea quién juega, y la maqueta de PAKO 2 y las demás se cambian jugando) */
   if (e0.perspectiva) {
-    assert.equal(e0.perspectiva, 'maqueta', 'se empieza en la vista de pájaro');
-    for (const [id, max] of [['justa', 45], ['cercano', 24], ['maqueta', 90]]) {
+    assert.equal(e0.perspectiva, 'justa', 'se empieza cerca del repartidor');
+    for (const [id, max] of [['cercano', 24], ['maqueta', 90], ['justa', 45]]) {
       await p.locator('#b-perspectiva').tap();
       await esperar(([i, m]) => { const e = window.RUN_CITY.estado(); return e.perspectiva === i && e.distanciaCamara < m; }, [id, max], 10000);
     }
@@ -353,7 +355,7 @@ try {
   assert.match(await p.locator('#p-fecha').textContent(), /p\. m\.|a\. m\./, 'la portada dice la hora de Orbe');
   assert.equal(await p.locator('#p-estrellas').textContent(), '9');
   /* el vestuario de prestigio en el garaje: se compra con estrellas, se pone y se guarda */
-  await p.locator('#p-garaje').tap();
+  await p.locator('#p-mas').tap(); await p.locator('#p-garaje').tap();
   await esperar(() => !!document.querySelector('.prestigio button[data-comprar]'));
   await auditar('garaje con vestuario');
   const precio = await p.locator('.prestigio button[data-comprar]:not([disabled])').first().evaluate(b => [b.dataset.comprar, +b.textContent.replace(/\D/g, '')]);
