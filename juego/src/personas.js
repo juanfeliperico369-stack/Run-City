@@ -127,7 +127,7 @@ export class Personas {
     }
     this.matPlano = materialPlano({ emision: 0.25 });
     const geo = atributosDeInstancia(cuerpoConHuesos(), this.max);
-    this.malla = new THREE.InstancedMesh(geo, conHuesos(materialPlano({ emision: 0.15 }), this.uT), this.max);
+    this.malla = new THREE.InstancedMesh(geo, conHuesos(materialPlano({ emision: 0.15, piel: 1 }), this.uT), this.max);
     this.malla.name = 'personas'; this.malla.count = 0; this.malla.frustumCulled = false; this.malla.setColorAt(0, this._c.setRGB(1, 1, 1)); escena.add(this.malla);
     const fija = (nombre, g, n) => { const M = new THREE.InstancedMesh(g, this.matPlano, n); M.name = nombre; M.count = 0; M.frustumCulled = false; M.castShadow = calidad !== 'baja'; escena.add(M); return M; };
     this.mallaBanca = fija('personas-bancas', CIUDAD.banca().geometria(), this.maxObj.banca);

@@ -186,6 +186,8 @@ export function transformada(geo, matriz) {
 /* 26‑dic · el detalle de la luz (relieve, brillo, borde y cáusticas) se apaga entero en calidad baja y en el teléfono que no da: es una sola
    perilla para todos los materiales y no arma programas nuevos (la mueve principal.js con el paso del acabado) */
 export const DETALLE = { uDetalle: { value: 1 } };
+/* 29‑dic · el cielo que reflejan los vidrios, el agua y lo pulido: el cenit y el horizonte (los mueve mundo.js, cieloVidrios) */
+export const CIELO = { uCieloA: { value: new THREE.Color('#7fb4dc') }, uCieloH: { value: new THREE.Color('#dfe9ee') } };
 export const GLSL_BORDE = `
 	if (uDetalle > 0.5) { vec3 rV = normalize(vViewPosition); float rF = pow(1.0 - clamp(abs(dot(normal, rV)), 0.0, 1.0), 3.0);
 #if NUM_DIR_LIGHTS > 0
@@ -194,16 +196,42 @@ export const GLSL_BORDE = `
 	  totalEmissiveRadiance += diffuseColor.rgb * rS * (hoja * tras * vec3(0.3, 0.34, 0.06) + rF * (0.05 + 0.16 * tras));
 #endif
 	}`;
+/* 29‑dic · después de las luces, dos cosas de cada material:
+   - lo pulido (uPulido: los carros, las motos, las bicis y los trenes) con el modelo físico (PBR): el brillo del sol según lo áspero
+     (GGX) y el cielo reflejado, que crece al mirar de lado (Fresnel). Lo áspero sale del color: el caucho y lo negro mate casi no brillan;
+     la pintura, sí. Va sobre la luz que ya llegó, así que en la sombra no brilla el sol;
+   - la piel (uPiel: la gente): la luz entra y sale un poco más allá (dispersión bajo la superficie), así que el paso de la luz a la
+     sombra es más largo y más rojo. Solo en lo que tiene color de piel, no en la ropa */
+export const GLSL_PULIDO = `#include <lights_fragment_end>
+#if NUM_DIR_LIGHTS > 0
+	if (uDetalle > 0.5 && uPulido + uPiel > 0.0) {
+	  vec3 pV = normalize(vViewPosition), pL = directionalLights[0].direction, pS = directionalLights[0].color; float nl = dot(normal, pL), nv = max(dot(normal, pV), 0.001);
+	  vec3 plena = BRDF_Lambert(diffuseColor.rgb) * pS * max(nl, 0.0); float llega = clamp(dot(reflectedLight.directDiffuse, vec3(1.0)) / max(dot(plena, vec3(1.0)), 1e-3), 0.0, 1.0);
+	  if (uPulido > 0.0) {
+	    float cla = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)), pint = smoothstep(0.012, 0.09, cla), aspero = mix(0.75, 0.3, pint), a2 = aspero * aspero; a2 *= a2;
+	    vec3 pH = normalize(pL + pV); float nh = max(dot(normal, pH), 0.0), q = nh * nh * (a2 - 1.0) + 1.0;
+	    float fr = 0.04 + 0.96 * pow(1.0 - max(dot(pV, pH), 0.0), 5.0), vis = 0.25 / mix(max(nl, 0.0) * nv, 1.0, 0.25);
+	    reflectedLight.directDiffuse += pS * min(a2 / (3.1416 * q * q) * vis * fr, 2.5) * max(nl, 0.0) * llega * uPulido;
+	    vec3 r = inverseTransformDirection(reflect(-pV, normal), viewMatrix); vec3 ce = mix(uCieloH, uCieloA, smoothstep(0.0, 0.6, r.y)) * mix(vec3(0.3, 0.32, 0.32), vec3(1.0), smoothstep(-0.12, 0.14, r.y));
+	    float fe = (0.05 + 0.75 * pow(1.0 - nv, 5.0)) * pint * uPulido; reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, ce, fe);
+	  }
+	  if (uPiel > 0.0) {
+	    vec3 k = diffuseColor.rgb; float piel = smoothstep(1.15, 1.5, k.r / max(k.g, 0.001)) * (1.0 - smoothstep(3.2, 4.2, k.r / max(k.g, 0.001))) * smoothstep(1.05, 1.3, k.g / max(k.b, 0.001)) * (1.0 - smoothstep(2.6, 3.6, k.g / max(k.b, 0.001)));
+	    float envuelta = max(nl * 0.65 + 0.35, 0.0) - max(nl, 0.0);
+	    reflectedLight.directDiffuse += BRDF_Lambert(k) * pS * max(envuelta, 0.0) * vec3(1.0, 0.42, 0.26) * piel * uPiel;
+	  }
+	}
+#endif`;
 /* el material único de Run City: Lambert (barato en celulares) con colores por vértice y la emisión de Run Scooter
    (lo emisivo se aclara según la «luz emisiva» del barrio: de día casi nada, en la Edición Neón todo brilla) */
-export function materialPlano({ emision = 0.25, transparente = false } = {}) {
+export function materialPlano({ emision = 0.25, transparente = false, pulido = 0, piel = 0 } = {}) {
   /* las dos caras, como Run Scooter (que no descartaba caras y volteaba la normal): ninguna faceta queda hueca */
   const m = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: transparente, side: THREE.DoubleSide });
   m.userData.uEmision = { value: emision };
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uEmision = m.userData.uEmision; sh.uniforms.uDetalle = DETALLE.uDetalle;
+    sh.uniforms.uEmision = m.userData.uEmision; sh.uniforms.uDetalle = DETALLE.uDetalle; Object.assign(sh.uniforms, CIELO, { uPulido: { value: pulido }, uPiel: { value: piel } });
     sh.vertexShader = 'attribute float emisivo;\nvarying float vEmisivo;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvEmisivo = emisivo;');
-    sh.fragmentShader = 'uniform float uEmision;\nuniform float uDetalle;\nvarying float vEmisivo;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * vEmisivo * uEmision;' + GLSL_BORDE);
+    sh.fragmentShader = 'uniform float uEmision, uPulido, uPiel;\nuniform vec3 uCieloA, uCieloH;\nuniform float uDetalle;\nvarying float vEmisivo;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * vEmisivo * uEmision;' + GLSL_BORDE).replace('#include <lights_fragment_end>', GLSL_PULIDO);
   };
   m.customProgramCacheKey = () => 'run-city-plano';
   return m;

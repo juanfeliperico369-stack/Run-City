@@ -311,7 +311,7 @@ export const HITOS = {
     /* la Catedral Metropolitana frente al Parque Bolívar (1‑dic: que se reconozca): la gran basílica neorrománica de ladrillo, en
        cruz latina (la huella de Overture, ~63 × 98 m): la nave alta con su techo a dos aguas, las naves laterales más bajas, el
        crucero, la cúpula sobre el cruce con su tambor y su linterna, y la fachada hacia el parque (−Z) con dos torres de
-       campanario de ~60 m, su portada y su rosetón. Sin letreros */
+       campanario de ~52 m (29‑dic, H19: antes salían de 61), su portada y su rosetón. Sin letreros */
     const m = new Malla(), ladrillo = '#b8573a', oscuro = '#8f3f28', piedra = '#dcd2c2', techo = '#5d5e60', vano = '#2f2a28';
     const L = fondo * 0.9, zF = -L / 2, nw = Math.min(ancho * 0.42, 24), hn = 24, aw = Math.min(ancho * 0.22, 12), ha = 13;
     m.caja(0, 0.8, 0, ancho * 0.95, 1.6, L + 2, piedra);                                   // el zócalo de piedra
@@ -335,10 +335,10 @@ export const HITOS = {
     /* la fachada al parque: las dos torres de campanario, la portada y el rosetón */
     for (const sx of [-1, 1]) {
       const tx = sx * (nw / 2 + 4.5), tz = zF + 5.5;
-      m.caja(tx, 24, tz, 10, 48, 10, ladrillo);
-      m.caja(tx, 48.6, tz, 11, 1.2, 11, piedra);
-      for (const [fx, fz] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) m.caja(tx + fx * 5.06, 42, tz + fz * 5.06, fz ? 3.2 : 0.12, 6.5, fz ? 0.12 : 3.2, vano);   // el campanario
-      m.cilindro(tx, 49.2, tz, 6.2, 12, 8, oscuro, 0, 0.25);                                 // el chapitel
+      m.caja(tx, 20.5, tz, 10, 41, 10, ladrillo);
+      m.caja(tx, 41.6, tz, 11, 1.2, 11, piedra);
+      for (const [fx, fz] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) m.caja(tx + fx * 5.06, 35.5, tz + fz * 5.06, fz ? 3.2 : 0.12, 6.5, fz ? 0.12 : 3.2, vano);   // el campanario
+      m.cilindro(tx, 42.2, tz, 6.2, 10, 8, oscuro, 0, 0.25);                                 // el chapitel
     }
     m.caja(0, 14, zF + 4.5, nw, 28, 9, ladrillo);                                            // el hastial de la fachada
     m.caja(0, 6.5, zF - 0.1, 9, 12, 0.3, vano);                                              // la portada

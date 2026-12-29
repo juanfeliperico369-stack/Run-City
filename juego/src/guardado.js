@@ -19,7 +19,7 @@ export const BASE = Object.freeze({
   /* 13‑dic (N4): las carreras de carros de Orbe (modos/carreras.js). Por modo: las corridas, las ganadas, el mejor puesto y la mejor
      vuelta (s). «ayudas»: el control de tracción y el adelantar solo (se pueden quitar) */
   carreras: { ayudas: true, calle: { corridas: 0, ganadas: 0, mejorPuesto: 0, mejorVuelta: 0 }, pista: { corridas: 0, ganadas: 0, mejorPuesto: 0, mejorVuelta: 0 }, ovalo: { corridas: 0, ganadas: 0, mejorPuesto: 0, mejorVuelta: 0 } },
-  ajustes: { palanca: 'flotante', tamano: 116, opacidad: 0.82, zurdo: false, vueloFijo: false, sinPrisa: false, leerEnVoz: false, sonido: true, menosMovimiento: false, calidad: 'auto', seguirSola: false, manejo: 'libre', escalaUi: 1, sensibilidadCamara: 1, invertirCamara: false, autoAlSubir: false, perspectiva: 'maqueta', hora: 'ciclo', clima: 'cambia', vibrar: true, mundoCurvo: true, idioma: '', musica: true, volumenMusica: 0.7, golpes: true },
+  ajustes: { palanca: 'flotante', tamano: 116, opacidad: 0.82, zurdo: false, vueloFijo: false, sinPrisa: false, leerEnVoz: false, sonido: true, menosMovimiento: false, calidad: 'auto', seguirSola: false, manejo: 'libre', escalaUi: 1, sensibilidadCamara: 1, invertirCamara: false, autoAlSubir: false, perspectiva: 'justa', hora: 'ciclo', clima: 'cambia', vibrar: true, mundoCurvo: true, idioma: '', musica: true, volumenMusica: 0.7, golpes: true },
   hora: 7.5,   // la hora de Orbe (el día sigue donde quedó)
   pos: null, creado: 0,
   aparcado: { id: '', mundo: '', x: 0, z: 0, rumbo: 0 },
@@ -97,10 +97,21 @@ const clave = () => base + ranuraActual;
 export function existe(almacen = globalThis.localStorage) {
   try { return almacen.getItem(clave()) !== null || (!!ranuraActual && almacen.getItem(base) !== null); } catch (e) { return false; }
 }
+const poner = (a, k, v) => { try { a.setItem(k, v); return true; } catch (e) { return false; } }, hay = (a, k) => { try { return a.getItem(k) !== null; } catch (e) { return false; } };
+/* cómo salió la última carga: dañada y, si se pudo, recuperada de la copia */
+export const carga = { danada: false, recuperada: false };
 function sistemaPideMenosMovimiento() { try { return !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches; } catch (err) { return false; } }
 export function cargar(almacen = globalThis.localStorage) {
-  let dato = null;
-  try { dato = JSON.parse(almacen.getItem(clave()) || (ranuraActual ? almacen.getItem(base) : null) || 'null'); } catch (e) { dato = null; }
+  let dato = null; carga.danada = carga.recuperada = false;
+  /* (29‑dic, H08 de la auditoría) una partida dañada no se pierde en silencio: se intenta con la última copia buena (la que se deja en cada
+     carga que sale bien), lo dañado queda aparte por si se puede rescatar, y el juego lo cuenta (principal.js) */
+  const leer = k => { const t = almacen.getItem(k); if (!t) return null; const d = JSON.parse(t); if (!d || typeof d !== 'object' || Array.isArray(d)) throw Error('dañada'); return d; };
+  const lugares = ranuraActual && !hay(almacen, clave()) ? [base] : [clave()];
+  try { dato = leer(lugares[0]); if (dato) poner(almacen, lugares[0] + '.copia', almacen.getItem(lugares[0])); }
+  catch (e) {
+    dato = null; carga.danada = true; try { poner(almacen, lugares[0] + '.danada', almacen.getItem(lugares[0])); } catch (err) { /* sin almacén */ }
+    try { dato = leer(lugares[0] + '.copia'); carga.recuperada = !!dato; } catch (err) { dato = null; }
+  }
   const e = mezclar(BASE, dato);
   /* A‑2 (F7): mientras el guardado no diga nada, «Menos movimiento» empieza como lo pida el sistema (prefers-reduced-motion) */
   if (typeof dato?.ajustes?.menosMovimiento !== 'boolean') e.ajustes.menosMovimiento = sistemaPideMenosMovimiento();
@@ -109,7 +120,24 @@ export function cargar(almacen = globalThis.localStorage) {
   for (const k of ['paginas', 'hojas', 'creditos', 'estrellas']) e[k] = Math.max(0, Math.floor(e[k]));
   return e;
 }
-export function guardar(e, almacen = globalThis.localStorage) { try { almacen.setItem(clave(), JSON.stringify(e)); return true; } catch (err) { return false; } }
+export function guardar(e, almacen = globalThis.localStorage) { if (!esMia(almacen)) return false; try { almacen.setItem(clave(), JSON.stringify(e)); return true; } catch (err) { return false; } }
+
+/* (H09) dos ventanas con la misma partida se pisaban el avance. Ahora la partida es de la última que se abrió (o de la que diga «Jugar
+   aquí»): lo anota en «<clave>.duena», y las demás dejan de guardar y avisan */
+const yo = Math.random().toString(36).slice(2) + Date.now().toString(36); let tomada = false;
+const claveDuena = () => base + '.duena';
+export function tomar(almacen = globalThis.localStorage) { tomada = poner(almacen, claveDuena(), yo); return tomada; }
+export function esMia(almacen = globalThis.localStorage) { if (!tomada) return true; try { const d = almacen.getItem(claveDuena()); return d === null || d === yo; } catch (e) { return true; } }
+export function alPerderla(f, ventana = globalThis) { ventana.addEventListener?.('storage', e => { if (e.key === claveDuena() && e.newValue && e.newValue !== yo) f(); }); }
+
+/* (H10) la copia que se lleva el jugador: un texto con su partida entera. No lleva nada personal, y al traerla se revisa campo por campo */
+export const exportar = (e) => JSON.stringify({ juego: 'run-city', v: 1, fecha: new Date().toISOString().slice(0, 10), partida: e });
+export function leerCopia(texto) {
+  let o = null; try { o = JSON.parse(String(texto).trim()); } catch (e) { return null; }
+  if (o?.juego !== 'run-city' || !o.partida || typeof o.partida !== 'object' || Array.isArray(o.partida)) return null;
+  return mezclar(BASE, o.partida);
+}
+export function traer(partida, almacen = globalThis.localStorage) { try { const t = almacen.getItem(clave()); if (t) poner(almacen, clave() + '.antes', t); } catch (e) { /* sin almacén */ } return guardar(partida, almacen); }
 
 /* el idioma elegido se anota también aparte (25‑dic): hay que saberlo antes de abrir la partida, y vale para las dos versiones y los mundos */
 export const leerIdioma = (a = globalThis.localStorage) => a?.getItem('runcity.idioma') || '';

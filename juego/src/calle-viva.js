@@ -98,7 +98,7 @@ export class CalleViva {
     const k = calidad === 'alta' ? 1.4 : calidad === 'baja' ? 0.6 : 1;
     this.fiesta = 1;   /* B8: el calendario del valle (la ciclovía multiplica a los deportistas, hasta el tope de la calidad) */
     this.max = { puestos: Math.round(40 * k), gente: Math.round(70 * k), deportistas: Math.round(20 * k), perros: Math.round(14 * k) };
-    this.matPlano = materialPlano({ emision: 0.25 }); this.matGente = conMiembros(materialPlano({ emision: 0.15 }), this.uT);
+    this.matPlano = materialPlano({ emision: 0.25 }); this.matGente = conMiembros(materialPlano({ emision: 0.15, piel: 1 }), this.uT);
     const sombra = calidad !== 'baja';
     const fija = (nombre, geo) => { const m = new THREE.InstancedMesh(geo, this.matPlano, this.max.puestos); m.name = 'calle-' + nombre; m.count = 0; m.frustumCulled = false; m.castShadow = sombra; m.visible = false; escena.add(m); return m; };
     const viva = (nombre, partes, n) => {

@@ -81,14 +81,14 @@ try {
     assert.equal(await p.locator('#a-prisa').isChecked(), false, 'la casilla de «Sin prisa» empieza sin marcar');
     await p.locator('#panel-cerrar').tap();
     await panelCerrado(p);
-    await p.locator('#p-historia').tap();
+    await p.locator('#p-mas').tap(); await p.locator('#p-historia').tap();
     await panelAbierto(p, 'Historia');
     assert.equal(await p.locator('#panel button[data-leer]').count(), 0, 'sin voz, las páginas encontradas no traen el botón «🔊 Leer»');
     await p.locator('#panel-cerrar').tap();
     await panelCerrado(p);
 
     /* la racha: 120 s de reloj al empezar */
-    await p.locator('#p-racha').tap();
+    await p.locator('#p-mas').tap(); await p.locator('#p-racha').tap();
     await p.waitForFunction(() => { const e = window.RUN_CITY.estado(); return !e.portada && !e.pausa && e.racha.activa && e.sectores.length > 3; }, null, { timeout: 180000 });
     const r0 = (await estado(p)).racha.reloj;
     assert.ok(r0 > 100 && r0 <= 120, `la racha empieza con 120 s (${r0})`);
@@ -143,7 +143,7 @@ try {
   /* ---------- (0.68) en inglés, la página se lee en inglés y con una voz en inglés ---------- */
   {
     const { ctx, p } = await abrir({ mundo: 'orbe-ii', perdidas: [1] }, [{ name: 'Prueba es-CO', lang: 'es-CO' }, { name: 'Prueba en-US', lang: 'en-US' }], 'en');
-    await p.locator('#p-historia').tap(); await p.locator('#panel button[data-leer]').first().tap();
+    await p.locator('#p-mas').tap(); await p.locator('#p-historia').tap(); await p.locator('#panel button[data-leer]').first().tap();
     await p.waitForFunction(() => window.__voz.dichos.length === 1, null, { timeout: 30000 });
     const d = (await voz(p)).dichos[0]; assert.match(d.texto, /^Page 1\. The blank press\. Sunday/, 'lee la página en inglés'); assert.equal(d.voz, 'Prueba en-US', 'con una voz en inglés');
     await ctx.close();
@@ -160,7 +160,7 @@ try {
     assert.equal((await voz(p)).dichos.length, 0, 'apagada, nada se lee solo');
 
     /* el botón «🔊 Leer» de la página perdida encontrada la lee, aunque la lectura esté apagada */
-    await p.locator('#p-historia').tap();
+    await p.locator('#p-mas').tap(); await p.locator('#p-historia').tap();
     await panelAbierto(p, 'Historia');
     const botones = p.locator('#panel button[data-leer]');
     assert.equal(await botones.count(), 1, 'una página encontrada, un botón «🔊 Leer»');
@@ -234,7 +234,7 @@ try {
     await p.reload();
     await listo(p);
     assert.equal((await estado(p)).leerEnVoz, true, 'al volver a abrir el juego, la lectura sigue encendida');
-    await p.locator('#p-historia').tap();
+    await p.locator('#p-mas').tap(); await p.locator('#p-historia').tap();
     await panelAbierto(p, 'Historia');
     await p.locator('#panel button[data-leer]').first().tap();
     await p.waitForFunction(() => window.__voz.hablando, null, { timeout: 30000 });

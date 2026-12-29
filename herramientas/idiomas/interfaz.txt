@@ -27,7 +27,7 @@ Volar sin sostener: un toque a saltar enciende el jetpack o la avioneta y otro l
 Las palabras se fueron a rodar.|Tráelas de vuelta.|Jugar gratis|Sin cuentas y sin instalar nada: tu partida es tuya y se queda en tu equipo.|Del nivel 1 al 100|Empiezas a pie y sin nombre en el tablero. Diez guías, diez temporadas y una portada que firmas tú.|Una isla y un valle de verdad|Corre por Orbe, cruza al Valle de Aburrá y recórrelo calle por calle, hasta Guatapé.|Cada temporada cambia la tinta|El mundo se imprime distinto a medida que avanzas: neón, estampilla, plano, trueno.|Nada se queda detrás de un pago|Todo se gana jugando. Comprar es un atajo y una forma de apoyarnos.|Descargas gratis|Es el mismo juego, para jugar sin conexión.|APK: ábrelo y permite instalar desde esa fuente|Descomprime y abre Run City|La primera vez: clic derecho y Abrir|¿Te gustó? Cómpralo en tu tienda favorita: es la mejor forma de apoyar nuevas ciudades.|Política de privacidad|Página oficial
 Música|Volumen de la música
 ## en
-Deliver|Streak|Run|Circuit|Garage|Story|Pocket streak|Train driver|Lookouts|Settings
+Deliver|Streak|Race|Circuit|Garage|Story|Pocket streak|Train driver|Lookouts|Settings
 Beat the print deadline|On the real bike paths|Car races around the island|All 17 vehicles|The route and the pages|The same streak in 2D pixels|Drive the train and the tram|Take in the valley|TODAY|The press woke up blank
 The words have rolled away!|Orbe Edition|Lost pages|Mr. L. clues|pages|stars|best|on foot|Loading Orbe…|Try again
 Paused|Continue|Back to the cover|Postcard mode (look at the city)|Seasons and level|Story, Acts and Postcards|Races|Errand on the way (EMSAY)|Report a problem|Close
@@ -46,7 +46,7 @@ Back|EMSAY backpack|{0} vehicles|Choose how to get around. Every vehicle is earn
 Slip past {0} people without touching them|Turn {0} corners|Rescue {0} lost pages|Finish {0} errands on the way|Boost {0} times|Bank {0} streaks|Stop at {0} red lights|Find {0} of Mr. Lugares' clues|Grind {0} m of rail|Land {0} tricks
 Stick {0} stamps in the valley album|Finish {0} story missions|Win {0} duels against rivals on the road|Pick up {0} power-ups|Cover {0} m in a single run|Score {0} points in a single run|Make {0} deliveries in a single run|Respect {0} traffic lights in a single run|{0} will settle for {1}|Order done: {0}
 The blank press|Neon on wheels|Letters with no address|Savannah lungs|The art of braking|Railings in bloom|EMSAY crosses the sea|The sky gets mail too|The Ink Lightning|The first edition
-Follow the bike path|Map|Jump|Run|Brake|Get off|Change vehicle|Leave the postcard|Save postcard|Run over ({0}): {1} m, {2} pages and {3} points
+Follow the bike path|Map|Jump|Race|Brake|Get off|Change vehicle|Leave the postcard|Save postcard|Run over ({0}): {1} m, {2} pages and {3} points
 Streak banked!|Streak over|Pick up the bundle at the blue ring|Bundle picked up! Take it to the golden ring|LEVEL {0}!|YOU DID IT!|You nearly caught {0}: {1} to go|Mission complete|Lost page|New: {0}
 The season's own|Changes as you progress|Each season prints the world in a different ink. Let it change by itself or keep the one you like best.|Follow the GPS to the bike path and tap «Follow the bike path»|Find a green bike path to run the challenge|Everything open: seasons, vehicles and wardrobe|Always morning|Always afternoon|Always night|You are still on foot. The kick scooter arrives at level 2.
 Parkour: you vault rocks, fences and bollards by yourself|Double jump in the air|Wheels in line: puddles don't knock you down|High ollie and tricks ×2|Faster descents without losing control|Balance: wobbling lasts 2.2 s (not 3 s)|Tightrope walker: side bumps don't shake you|Deliveries ×2 (points and coins)|Assist: climbs don't slow you
@@ -111,7 +111,7 @@ Voler sans maintenir : une touche sur sauter allume le jetpack ou l'avion, une a
 Les mots sont partis en roulant.|Ramène-les.|Jouer gratuitement|Sans compte et sans rien installer : ta partie est à toi et reste sur ton appareil.|Du niveau 1 au 100|Tu commences à pied, sans nom au tableau. Dix guides, dix saisons et une une que tu signes.|Une île et une vraie vallée|Cours dans Orbe, rejoins la vallée d'Aburrá et parcours-la rue par rue, jusqu'à Guatapé.|Chaque saison change l'encre|Le monde s'imprime autrement à mesure que tu avances : néon, timbre, plan, tonnerre.|Rien n'est caché derrière un paiement|Tout se gagne en jouant. Acheter est un raccourci et une façon de nous soutenir.|Téléchargements gratuits|Le même jeu, pour jouer hors ligne.|APK : ouvre-le et autorise l'installation depuis cette source|Décompresse et ouvre Run City|La première fois : clic droit puis Ouvrir|Ça t'a plu ? Achète-le dans ta boutique préférée : c'est la meilleure façon de soutenir de nouvelles villes.|Politique de confidentialité|Page officielle
 Musique|Volume de la musique
 ## de
-Ausliefern|Serie|Lauf|Rundkurs|Garage|Geschichte|Taschenserie|Lokführer|Aussichten|Einstellungen
+Ausliefern|Serie|Rennen|Rundkurs|Garage|Geschichte|Taschenserie|Lokführer|Aussichten|Einstellungen
 Gegen den Redaktionsschluss|Auf echten Radwegen|Autorennen auf der Insel|Alle 17 Fahrzeuge|Die Route und die Seiten|Dieselbe Serie in 2D-Pixeln|Fahre Zug und Straßenbahn|Genieße das Tal|HEUTE|Die Druckmaschine erwachte leer
 Die Wörter sind davongerollt!|Orbe-Ausgabe|Verlorene Seiten|Hinweise v. Hr. L.|Seiten|Sterne|Rekord|zu Fuß|Orbe wird geladen…|Nochmal versuchen
 Pause|Weiter|Zurück zum Titelblatt|Postkartenmodus (Stadt ansehen)|Staffeln und Level|Geschichte, Akte und Postkarten|Rennen|Auftrag unterwegs (EMSAY)|Problem melden|Schließen
@@ -167,7 +167,7 @@ Volare senza tenere premuto: un tocco su salta accende jetpack o aereo, un altro
 Le parole sono rotolate via.|Riportale indietro.|Gioca gratis|Nessun account e niente da installare: la partita è tua e resta sul tuo dispositivo.|Dal livello 1 al 100|Parti a piedi e senza nome sul tabellone. Dieci guide, dieci stagioni e una copertina firmata da te.|Un'isola e una valle vera|Corri per Orbe, passa alla Valle di Aburrá e attraversala strada per strada, fino a Guatapé.|Ogni stagione cambia inchiostro|Il mondo si stampa in modo diverso mentre avanzi: neon, francobollo, progetto, tuono.|Niente resta dietro un pagamento|Tutto si vince giocando. Comprare è una scorciatoia e un modo per sostenerci.|Download gratuiti|Lo stesso gioco, per giocare senza connessione.|APK: aprilo e consenti l'installazione da quella fonte|Decomprimi e apri Run City|La prima volta: clic destro e Apri|Ti è piaciuto? Compralo nel tuo negozio preferito: è il modo migliore per sostenere nuove città.|Informativa sulla privacy|Pagina ufficiale
 Musica|Volume della musica
 ## ru
-Развозить|Серия|Забег|Кольцо|Гараж|История|Карманная серия|Машинист|Смотровые|Настройки
+Развозить|Серия|Гонка|Кольцо|Гараж|История|Карманная серия|Машинист|Смотровые|Настройки
 Успей до сдачи номера|По настоящим велодорожкам|Автогонки по острову|Все 17 видов транспорта|Маршрут и страницы|Та же серия в 2D и пикселях|Веди поезд и трамвай|Полюбуйся долиной|СЕГОДНЯ|Печатный станок проснулся пустым
 Слова укатились прочь!|Выпуск Орбе|Потерянные страницы|Подсказки г-на Л.|страниц|звёзд|рекорд|пешком|Загрузка Орбе…|Повторить
 Пауза|Дальше|На обложку|Режим открытки (смотреть на город)|Сезоны и уровень|История, акты и открытки|Гонки|Заказ по пути (EMSAY)|Сообщить о проблеме|Закрыть
@@ -195,7 +195,7 @@ Musica|Volume della musica
 Слова укатились прочь.|Верни их.|Играть бесплатно|Без аккаунтов и установки: твоя игра принадлежит тебе и хранится на твоём устройстве.|От 1 до 100 уровня|Начинаешь пешком, без имени на доске. Десять наставников, десять сезонов и обложка, которую подписываешь ты.|Остров и настоящая долина|Беги по Орбе, переберись в долину Абурра и исследуй её улицу за улицей, до самого Гуатапе.|Каждый сезон меняет краску|Мир печатается по-новому: неон, марка, чертёж, гром.|Ничего не спрятано за оплатой|Всё можно получить в игре. Покупка — короткий путь и способ нас поддержать.|Бесплатные загрузки|Та же игра, чтобы играть без сети.|APK: открой и разреши установку из этого источника|Распакуй и открой Run City|В первый раз: правый клик и «Открыть»|Понравилось? Купи в любимом магазине: так ты лучше всего поможешь новым городам.|Политика конфиденциальности|Официальная страница
 Музыка|Громкость музыки
 ## ja
-配達する|連続配達|ランニング|サーキット|ガレージ|ストーリー|ポケット連続配達|運転士|展望台|設定
+配達する|連続配達|レース|サーキット|ガレージ|ストーリー|ポケット連続配達|運転士|展望台|設定
 締め切りとの勝負|本物の自転車道で|島のカーレース|全17種の乗り物|ルートとページ|同じ連続配達を2Dドットで|電車と路面電車を運転|谷を眺める|今日|輪転機が白紙で目を覚ました
 言葉たちが転がっていった！|オルベ版|失われたページ|L氏の手がかり|ページ|スター|記録|徒歩|オルベを読み込み中…|もう一度
 ポーズ|続ける|表紙に戻る|絵はがきモード（街を眺める）|シーズンとレベル|ストーリー・章・絵はがき|レース|道すがらの依頼（EMSAY）|問題を報告|閉じる
@@ -223,7 +223,7 @@ Musica|Volume della musica
 言葉たちは転がっていった。|連れ戻そう。|無料で遊ぶ|アカウントもインストールも不要。セーブデータはあなたのもので、端末に残ります。|レベル1から100まで|始まりは徒歩、掲示板に名前もない。十人のガイド、十のシーズン、そして自分で署名する表紙。|島と、本物の谷|オルベを走り、アブラ谷へ渡り、通りから通りへ、グアタペまで。|シーズンごとにインクが変わる|進むほど世界の刷り方が変わる。ネオン、切手、設計図、雷鳴。|課金でしか手に入らないものはない|すべて遊んで手に入ります。購入は近道であり、応援の方法です。|無料ダウンロード|同じゲームをオフラインで。|APK：開いて、この提供元からのインストールを許可|解凍して Run City を開く|初回は右クリックして「開く」|気に入りましたか？お好きなストアで購入すると、新しい街づくりの一番の力になります。|プライバシーポリシー|公式ページ
 音楽|音楽の音量
 ## zh
-派送|连送|跑酷|环道|车库|故事|口袋连送|司机|观景台|设置
+派送|连送|竞速|环道|车库|故事|口袋连送|司机|观景台|设置
 赶在截稿之前|真实的自行车道|环岛赛车|全部17种载具|路线与书页|同样的连送，2D像素版|驾驶列车和电车|俯瞰山谷|今天|印刷机醒来一片空白
 文字都滚走了！|奥尔贝版|遗失的书页|L先生的线索|页|星|纪录|步行|正在载入奥尔贝…|重试
 暂停|继续|回到封面|明信片模式（看看城市）|赛季与等级|故事、章节与明信片|比赛|顺路委托（EMSAY）|报告问题|关闭
@@ -251,7 +251,7 @@ Musica|Volume della musica
 文字都滚走了。|把它们带回来。|免费玩|无需账号，无需安装：存档属于你，只留在你的设备上。|从1级到100级|从步行开始，名牌上没有你的名字。十位向导，十个赛季，还有一张由你签名的封面。|一座岛和一座真实的山谷|在奥尔贝奔跑，前往阿布拉山谷，一条街一条街地探索，直到瓜塔佩。|每个赛季换一种墨水|越往前走，世界印得越不同：霓虹、邮票、蓝图、雷鸣。|没有什么藏在付费后面|一切都能靠玩获得。购买是捷径，也是对我们的支持。|免费下载|同样的游戏，可离线游玩。|APK：打开并允许从该来源安装|解压后打开 Run City|首次：右键点击并选择打开|喜欢吗？在你喜欢的商店购买，是支持新城市的最好方式。|隐私政策|官方页面
 音乐|音乐音量
 ## ko
-배달하기|연속 배달|달리기|서킷|차고|이야기|주머니 연속 배달|기관사|전망대|설정
+배달하기|연속 배달|레이스|서킷|차고|이야기|주머니 연속 배달|기관사|전망대|설정
 마감과의 승부|진짜 자전거길에서|섬 자동차 경주|탈것 17종|길과 페이지|같은 연속 배달을 2D 픽셀로|기차와 트램 운전|골짜기 바라보기|오늘|윤전기가 백지로 깨어났다
 글자들이 굴러가 버렸다!|오르베판|잃어버린 페이지|L 씨의 단서|페이지|별|기록|걸어서|오르베 불러오는 중…|다시 시도
 일시 정지|계속|표지로 돌아가기|엽서 모드 (도시 구경)|시즌과 레벨|이야기, 막, 엽서|경주|가는 길 심부름 (EMSAY)|문제 신고|닫기
@@ -270,7 +270,7 @@ Musica|Volume della musica
 {0}명 옆을 닿지 않고 스치기|모퉁이 {0}번 돌기|잃어버린 페이지 {0}장 구하기|가는 길 심부름 {0}건 완료|부스트 {0}번 사용|연속 배달 {0}번 확정|빨간불에 {0}번 멈추기|루가레스 씨의 단서 {0}개 찾기|난간 {0} m 미끄러지기|묘기 {0}번 성공
 골짜기 앨범에 스티커 {0}장 붙이기|이야기 임무 {0}개 완료|길 위 라이벌에게 {0}번 승리|파워 {0}개 줍기|한 번에 {0} m 달리기|한 번에 {0}점 얻기|한 번에 {0}회 배달|한 번에 신호 {0}번 지키기|{0} 님이 {1}(으)로 봐준대요|주문 완료: {0}
 백지가 된 윤전기|바퀴 위의 네온|주소가 지워진 편지|초원의 폐|멈추는 기술|꽃 핀 난간|EMSAY, 바다를 건너다|하늘에도 배달한다|잉크 번개|창간호
-자전거길 따라가기|지도|점프|달리기|브레이크|내리기|탈것 바꾸기|엽서 나가기|엽서 저장|달리기 끝 ({0}): {1} m, {2}페이지, {3}점
+자전거길 따라가기|지도|점프|레이스|브레이크|내리기|탈것 바꾸기|엽서 나가기|엽서 저장|달리기 끝 ({0}): {1} m, {2}페이지, {3}점
 연속 배달 확정!|연속 배달 끝|파란 고리에서 꾸러미 받기|꾸러미를 받았다! 금빛 고리로|레벨 {0}!|넘었다!|{0} 님을 거의 따라잡았다: {1} 남음|임무 완료|잃어버린 페이지|새로 얻음: {0}
 시즌 스타일|나아가면 바뀐다|시즌마다 다른 잉크로 세상을 찍어요. 저절로 바뀌게 두거나 마음에 드는 것을 고르세요.|GPS를 따라 자전거길로 가서 «자전거길 따라가기»를 누르세요|초록 자전거길을 찾아 도전하세요|모두 열림: 시즌, 탈것, 의상|항상 아침|항상 오후|항상 밤|아직 걸어서 다녀요. 킥스쿠터는 레벨 2에 옵니다.
 파쿠르: 바위, 울타리, 볼라드를 저절로 넘는다|공중 2단 점프|일렬 바퀴: 웅덩이에 넘어지지 않는다|높은 올리와 묘기 ×2|내리막이 빠르고 흔들리지 않는다|균형: 비틀거림이 2.2초 (3초 아님)|줄타기: 옆에서 부딪혀도 끄떡없다|배달 ×2 (점수와 동전)|보조: 오르막에서 느려지지 않는다
@@ -279,7 +279,7 @@ Musica|Volume della musica
 글자들이 굴러가 버렸다.|다시 데려오자.|무료로 하기|계정도 설치도 필요 없어요. 저장 데이터는 당신 것이고 기기에만 남습니다.|레벨 1부터 100까지|게시판에 이름도 없이 걸어서 시작합니다. 가이드 열 명, 시즌 열 개, 그리고 당신이 서명하는 표지.|섬 하나와 진짜 골짜기|오르베를 달리고 아부라 골짜기로 건너가 거리마다 누비며 과타페까지.|시즌마다 잉크가 바뀐다|나아갈수록 세상이 다르게 찍힌다: 네온, 우표, 설계도, 천둥.|결제 뒤에 숨은 것은 없다|모두 놀면서 얻습니다. 구매는 지름길이자 후원 방법입니다.|무료 다운로드|같은 게임을 오프라인으로.|APK: 열고 이 출처의 설치를 허용하세요|압축을 풀고 Run City를 여세요|처음에는 오른쪽 클릭 후 열기|마음에 드셨나요? 좋아하는 스토어에서 구매하면 새 도시에 가장 큰 힘이 됩니다.|개인정보 처리방침|공식 페이지
 음악|음악 음량
 ## tr
-Dağıt|Seri|Koşu|Pist|Garaj|Hikâye|Cep serisi|Makinist|Seyir terasları|Ayarlar
+Dağıt|Seri|Yarış|Pist|Garaj|Hikâye|Cep serisi|Makinist|Seyir terasları|Ayarlar
 Baskı saatine karşı|Gerçek bisiklet yollarında|Adada araba yarışları|17 aracın hepsi|Rota ve sayfalar|Aynı seri, 2D ve pikselli|Treni ve tramvayı sür|Vadiyi seyret|BUGÜN|Baskı makinesi bomboş uyandı
 Kelimeler yuvarlanıp gitti!|Orbe Baskısı|Kayıp sayfalar|Bay L. ipuçları|sayfa|yıldız|rekor|yaya|Orbe yükleniyor…|Yeniden dene
 Duraklatıldı|Devam|Kapağa dön|Kartpostal modu (şehre bak)|Sezonlar ve seviye|Hikâye, perdeler ve kartpostallar|Yarışlar|Yol üstü iş (EMSAY)|Sorun bildir|Kapat
@@ -307,7 +307,7 @@ Basılı tutmadan uç: zıplamaya bir dokunuş jetpack'i ya da uçağı açar, b
 Kelimeler yuvarlanıp gitti.|Onları geri getir.|Ücretsiz oyna|Hesap yok, kurulum yok: oyunun senindir ve cihazında kalır.|1. seviyeden 100. seviyeye|Yaya ve panoda adın olmadan başlarsın. On rehber, on sezon ve senin imzaladığın bir kapak.|Bir ada ve gerçek bir vadi|Orbe'de koş, Aburrá Vadisi'ne geç ve Guatapé'ye kadar sokak sokak keşfet.|Her sezon mürekkebi değiştirir|İlerledikçe dünya farklı basılır: neon, pul, plan, gök gürültüsü.|Hiçbir şey ödemenin arkasında değil|Her şey oynayarak kazanılır. Satın almak kestirme yol ve bize destek olmanın bir yolu.|Ücretsiz indirmeler|Aynı oyun, çevrimdışı oynamak için.|APK: aç ve bu kaynaktan kuruluma izin ver|Zip'i aç ve Run City'yi başlat|İlk seferde: sağ tıkla ve Aç|Beğendin mi? Sevdiğin mağazadan al: yeni şehirlere en iyi destek budur.|Gizlilik politikası|Resmî sayfa
 Müzik|Müzik sesi
 ## id
-Antar|Beruntun|Lari|Sirkuit|Garasi|Cerita|Beruntun saku|Masinis|Titik pandang|Setelan
+Antar|Beruntun|Balapan|Sirkuit|Garasi|Cerita|Beruntun saku|Masinis|Titik pandang|Setelan
 Melawan tenggat cetak|Di jalur sepeda sungguhan|Balap mobil di pulau|Semua 17 kendaraan|Rute dan halaman|Beruntun yang sama, 2D dan piksel|Kemudikan kereta dan trem|Nikmati lembah|HARI INI|Mesin cetak terbangun kosong
 Kata-kata menggelinding pergi!|Edisi Orbe|Halaman hilang|Petunjuk Tn. L.|halaman|bintang|rekor|jalan kaki|Memuat Orbe…|Coba lagi
 Jeda|Lanjut|Kembali ke sampul|Mode kartu pos (lihat kota)|Musim dan level|Cerita, babak, dan kartu pos|Balapan|Titipan di jalan (EMSAY)|Laporkan masalah|Tutup
@@ -326,7 +326,7 @@ Punggung|Tas EMSAY|{0} kendaraan|Pilih cara berkeliling kota. Tiap kendaraan did
 Lewati {0} orang tanpa menyentuh|Belok di {0} sudut|Selamatkan {0} halaman hilang|Selesaikan {0} titipan di jalan|Pakai dorongan {0} kali|Amankan {0} beruntun|Berhenti di {0} lampu merah|Temukan {0} petunjuk Tuan Lugares|Meluncur {0} m di pagar|Lakukan {0} trik
 Tempel {0} stiker di album lembah|Selesaikan {0} misi cerita|Menangkan {0} duel lawan pesaing|Ambil {0} kekuatan|Tempuh {0} m dalam sekali lari|Raih {0} poin dalam sekali lari|Antar {0} kali dalam sekali lari|Patuhi {0} lampu lalu lintas dalam sekali lari|{0} setuju dengan {1}|Pesanan selesai: {0}
 Mesin cetak kosong|Neon di atas roda|Surat tanpa alamat|Paru-paru sabana|Seni mengerem|Pagar berbunga|EMSAY menyeberangi laut|Langit juga dapat kiriman|Kilat Tinta|Edisi pertama
-Ikuti jalur sepeda|Peta|Lompat|Lari|Rem|Turun|Ganti kendaraan|Keluar dari kartu pos|Simpan kartu pos|Lari selesai ({0}): {1} m, {2} halaman, dan {3} poin
+Ikuti jalur sepeda|Peta|Lompat|Balapan|Rem|Turun|Ganti kendaraan|Keluar dari kartu pos|Simpan kartu pos|Lari selesai ({0}): {1} m, {2} halaman, dan {3} poin
 Beruntun aman!|Beruntun selesai|Ambil bundel di lingkaran biru|Bundel didapat! Bawa ke lingkaran emas|LEVEL {0}!|KAMU BERHASIL!|Hampir menyusul {0}: kurang {1}|Misi selesai|Halaman hilang|Baru: {0}
 Gaya musim ini|Berubah seiring kemajuan|Tiap musim mencetak dunia dengan tinta lain. Biarkan berubah sendiri atau pakai yang paling kamu suka.|Ikuti GPS ke jalur sepeda dan sentuh «Ikuti jalur sepeda»|Cari jalur sepeda hijau untuk menjalani tantangan|Semua terbuka: musim, kendaraan, dan busana|Selalu pagi|Selalu sore|Selalu malam|Kamu masih jalan kaki. Otopet datang di level 2.
 Parkour: otomatis melompati batu, pagar, dan tiang|Lompat ganda di udara|Roda sebaris: genangan tidak menjatuhkanmu|Ollie tinggi dan trik ×2|Turunan lebih cepat tanpa hilang kendali|Seimbang: oleng hanya 2,2 dtk (bukan 3)|Penari tali: senggolan samping tak menggoyahkan|Pengantaran ×2 (poin dan koin)|Bantuan: tanjakan tidak memperlambat

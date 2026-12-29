@@ -9,10 +9,11 @@
    - los edificios armados son sus obstáculos (el brazo nunca entra a un edificio). */
 /* las perspectivas que se cambian mientras se juega (el pedido del autor del 28‑nov, con PAKO 2 como norte): son puntos del
    mismo acercamiento de la cámara única (el pellizco y la rueda siguen libres entre ellas). Con el perfil del § 5 del motor:
-   Maqueta ≈ 66 m a 56° (la vista de pájaro, por defecto), Justa = 36 m a 50° y Rumbo cercano ≈ 15 m a 35°. */
+   Maqueta ≈ 66 m a 56° (la vista de pájaro), Justa ≈ 27 m a 45° (por defecto desde el 29‑dic, H04 de la auditoría: con la maqueta el
+   repartidor medía unos 15 px) y Rumbo cercano ≈ 15 m a 35°. */
 export const PERSPECTIVAS = Object.freeze([
   Object.freeze({ id: 'maqueta', nombre: 'Maqueta (vista de pájaro)', zoom: 0.18 }),
-  Object.freeze({ id: 'justa', nombre: 'Justa', zoom: 0.36 }),
+  Object.freeze({ id: 'justa', nombre: 'Justa', zoom: 0.48 }),
   Object.freeze({ id: 'cercano', nombre: 'Rumbo cercano', zoom: 0.69 })
 ]);
 

@@ -2,7 +2,7 @@
 
 > **Lo pidió el autor el 20‑dic‑2026:** un plan cambiante por fases, que no sea estricto, para no dejar fallas atrás y para sumar las ideas nuevas; y cada pedido, resumido, con lo que se hará y su estado. Cómo se lleva: la skill `plan-vivo-y-relevo` (`.claude/skills/` y `.agents/skills/`).
 > **Estados:** ✅ Completado · 🔄 En proceso · ⏳ Pendiente · ❌ No completado · ⏹ Ya no aplica. Nada se borra: se marca.
-> **Al día:** 26‑dic‑2026, con Run City 0.71.0 «En doce idiomas» (todos los textos en los 12 idiomas y el prompt de auditoría); antes, la 0.70.0 «La luz del valle», la 0.69.0 «Hecho a mano», la 0.68.0 «La ciudad moderna», la 0.66.0 «La primera edición» (`docs/RELEVO-25DIC.md`), Run City 0.65.0 «Pisos de verdad» (la verificación del valle, Fase 1), la 0.64.0 «La isla de Orbe», la 0.63.0 «Listo desde la portada» y la 0.62.0 «El valle sin tirones» (la Fase 3 sigue; el proyecto estabilizado el 21‑dic) sobre la 0.61.0 «Repaso del valle» (la Fase 1 repasada y la auditoría de la Fase 4 hecha).
+> **Al día:** 29‑dic‑2026, con Run City 0.72.0 «El cielo abierto» (las técnicas de luz en su versión completa y la auditoría aplicada); antes, la 0.71.0 «En doce idiomas», la 0.70.0 «La luz del valle», la 0.69.0 «Hecho a mano», la 0.68.0 «La ciudad moderna», la 0.66.0 «La primera edición» (`docs/RELEVO-25DIC.md`), Run City 0.65.0 «Pisos de verdad» (la verificación del valle, Fase 1), la 0.64.0 «La isla de Orbe», la 0.63.0 «Listo desde la portada» y la 0.62.0 «El valle sin tirones» (la Fase 3 sigue; el proyecto estabilizado el 21‑dic) sobre la 0.61.0 «Repaso del valle» (la Fase 1 repasada y la auditoría de la Fase 4 hecha).
 
 ## Los tres propósitos (se revisan en cada fase)
 1. Cada versión queda **profesional y completa**, nunca de demo.
@@ -32,7 +32,7 @@ Lo pidió el autor: las dos sesiones trabajan al mismo tiempo, cada una en una f
 |---|---|
 | Gratis, 100 niveles en 10 temporadas, tienda, donación y un anuncio por nivel | ✅ 0.66, apagado hasta tener las cuentas del autor |
 | Ediciones web, móvil, descarga y completa; Página Oficial; escritorio | ✅ 0.66 · ✅ 0.68: Windows y Linux se arman en verde · 🔄 falta ver el de Mac |
-| 12 idiomas | ✅ 0.71: los 2.119 textos en todos, con prueba · ⏳ la revisión de hablantes nativos |
+| 12 idiomas | ✅ 0.72: los 2.145 textos en todos, con prueba · ⏳ la revisión de hablantes nativos |
 | La banda sonora original | ✅ 0.66 |
 | La misión M‑15 de Guatapé | ✅ 0.66 · jugada entera en el navegador el 25‑dic (0.68) |
 | La ciudad moderna y fiel (fachadas, vidrios y techos) | ✅ 0.68: 10 fachadas y 3 cubiertas por tipología, sin llamadas de dibujo de más · falta medirla en un celular de verdad |
@@ -41,7 +41,9 @@ Lo pidió el autor: las dos sesiones trabajan al mismo tiempo, cada una en una f
 | La simulación del negocio | ✅ `docs/negocio/` |
 | Diseño que no parezca hecho por una IA: letras, dibujos, retratos y marcos propios (el autor, 25‑dic) | ✅ 0.69 |
 | Los menús en los 12 idiomas | ✅ 0.69 a 0.71 |
-| Auditoría total por otra IA | ✅ el prompt (`docs/auditorias/PROMPT-AUDITORIA-TOTAL.md`) · ⏳ que el autor la encargue |
+| Auditoría total por otra IA | ✅ hecha el 26‑dic y aplicada en la 0.72: `docs/auditorias/20261226-claude/RESPUESTA.md`, hallazgo por hallazgo · ⏳ lo que decide el autor (H01, H11, H17, H22) |
+| Las 28 técnicas de render del autor (29‑dic) | ✅ 0.72: cielo con dispersión y nubes con volumen, mapa de entorno, espejo del agua, luz con volumen, materiales físicos, trasluz de la piel, polen y luciérnagas, desenfoque al correr y color por hora; sin perder la tinta ni la trama · ⏳ medir en un teléfono |
+| Que una partida no se pierda | ✅ 0.72: copia, aviso si llega dañada, una sola ventana, exportar e importar |
 | Mudanza a un repositorio privado, con lo público público | 🔄 la guía y los flujos, listos (`docs/MUDANZA-A-PRIVADO.md`) · ⏳ los pasos del autor en GitHub |
 | Las doce técnicas de luz del video del autor | ✅ 0.70 (la bitácora dice dónde quedó cada una; el reflejo planar, la dispersión y la niebla van en su versión barata) · ⏳ medir en un teléfono |
 | Optimizar: el valle de lejos en trozos, el tráfico y la pausa | ✅ 0.69, medido en el navegador · ⏳ medir en un celular de verdad |

@@ -1,9 +1,11 @@
-# Relevo · 25‑dic‑2026 · Run City 0.66.0, 0.67.0, 0.68.0, 0.69.0, 0.70.0 y 0.71.0
+# Relevo · 25‑dic‑2026 · Run City 0.66.0, 0.67.0, 0.68.0, 0.69.0, 0.70.0, 0.71.0 y 0.72.0
 
 > El autor, el 25‑dic: «Publica todo lo que hiciste, dile a la otra IA que lo agregue y para que la otra IA continúe». Aquí está lo que recibe la sección que sigue. Las reglas son las de `CLAUDE.md`; los estados, los de `docs/PLAN-VIVO.md`.
 
 > **Al día (25‑dic, 0.68.0 «La ciudad moderna»):** el punto 1 está ✅. Del punto 3 están ✅ la historia, el plan de lanzamiento y el de comunidad, y los documentos que contradecían el modelo. El punto 2 está ⏹: el autor descartó la bajada por Las Palmas. Lo que sigue: lo demás del punto 3. El detalle, en `docs/BITACORA.md`.
 
+> **La 0.72.0 «El cielo abierto»** (29‑dic): el cielo (`juego/src/cielo.js`), el espejo del agua (`espejo.js`), el polen y las luciérnagas (`aire-vivo.js`) y la luz con volumen y el desenfoque (`acabado.js`). Todo se apaga con calidad baja o si el teléfono no da. La auditoría, aplicada: `docs/auditorias/20261226-claude/RESPUESTA.md`. Pruebas nuevas: `juego/pruebas/luz-y-cielo.mjs`, `entradas.mjs` y `guardado-a-salvo.mjs`. **Falta** medir en un teléfono.
+>
 > **La 0.71.0 «En doce idiomas»** (26‑dic): los 2.119 textos en los once diccionarios, también los que el código arma por partes (`juego/src/idioma.js`, `buscarTexto`). Un texto nuevo va en los once: `node pruebas/idiomas.mjs` falla si a uno le falta algo que esté en `en.json`; para hallar los que no están en ninguno, `&faltan`. **Falta** que los lean hablantes nativos. La auditoría total que pidió el autor: `docs/auditorias/PROMPT-AUDITORIA-TOTAL.md`.
 >
 > **La 0.70.0 «La luz del valle»** (26‑dic): relieve, brillo, oclusión, borde, trasluz, agua, neblina, resplandor y ACES (`acabado.js`, `mundo.js`, `malla.js`; la lista, en la bitácora) y la historia en los 12 idiomas (`herramientas/idiomas/completar/`).
@@ -11,7 +13,7 @@
 > **La 0.69.0 «Hecho a mano»** (25‑dic): letras, dibujos, retratos y marcos propios (`juego/taller.css`, `juego/tipos/`, `herramientas/tipos/tallar.py`); los menús en los 12 idiomas; el valle de lejos en trozos y el tráfico más liviano. Un ícono nuevo se agrega en `tallar.py` y se corre: no se pega un emoji suelto ni un SVG de línea.
 
 ## El prompt (para pegar)
-> Sigues Run City (`juanfeliperico369-stack/Run-City`) desde la 0.71.0. Trae `main` a tu rama, lee `CLAUDE.md`, `docs/RELEVO-25DIC.md` y `docs/PLAN-VIVO.md`, y continúa por el punto 3 de «Lo que sigue». Trabaja en tu rama, con PR a `main`; nunca fuerces un push. Al terminar: versión, bitácora, plan vivo, un aviso en `coord/buzon/` y un informe corto al autor.
+> Sigues Run City (`juanfeliperico369-stack/Run-City`) desde la 0.72.0. Trae `main` a tu rama, lee `CLAUDE.md`, `docs/RELEVO-25DIC.md` y `docs/PLAN-VIVO.md`, y continúa por el punto 3 de «Lo que sigue». Trabaja en tu rama, con PR a `main`; nunca fuerces un push. Al terminar: versión, bitácora, plan vivo, un aviso en `coord/buzon/` y un informe corto al autor.
 
 ## Lo que pidió el autor ese día
 | Pedido | Estado |
