@@ -605,6 +605,8 @@ body.maquinista #dialogo { bottom: auto; top: calc((var(--seguro-arriba) + 104px
 #portada #p-mas { margin-top: 8px; }
 :lang(ru) .hoy > b, :lang(fr) .hoy > b, :lang(id) .hoy > b { font-size: 15px; padding-right: 13px; letter-spacing: 0; }
 @media (orientation: landscape) { body:not(.mas-modos) #p-modos { grid-template-columns: 1fr 1fr; } }
+.portada-minima:not(.mas-modos) #portada #p-modos { grid-template-columns: 1fr 1fr; }
+#portada #p-bolsillo small { padding-right: 38px; }
 /* (H10) la copia de la partida */
 #panel .co-traer { display: block; margin: 12px 0 4px; font-weight: 700; font-size: 14px; }
 #panel #co-texto { width: 100%; box-sizing: border-box; min-height: 74px; font: 12px/1.35 ui-monospace, monospace; padding: 8px; border: 2px solid var(--tinta); background: #fff; color: var(--tinta); }
