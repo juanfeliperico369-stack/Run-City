@@ -7,7 +7,7 @@ description: Trabajar en Mazmorra Final (repositorio mazmorra), el juego de acci
 Lee `docs/RELEVO.md` y `docs/PLAN-VIVO.md` antes de cambiar algo. Mapa de archivos: `docs/BIBLIA.md`, «Por dentro».
 
 ## Cómo está armado
-Los archivos de `src/` se pegan en el orden de `ORDEN` (`tools/build.mjs`) y comparten un solo ámbito: sin `import` ni `export`, y ningún nombre global repetido. `base`, `datos`, `niveles`, `juego`, `accion` y `mundo` corren sin navegador; así los prueba `pruebas/rapida.mjs`.
+Los archivos de `src/` se pegan en el orden de `ORDEN` (`tools/build.mjs`) y comparten un solo ámbito: sin `import` ni `export`, y ningún nombre global repetido. `base`, `datos`, `forja`, `aldea`, `crear`, `niveles`, `juego`, `accion`, `guerra`, `ronda` y `mundo` corren sin navegador; así los prueba `pruebas/rapida.mjs`.
 
 ## Recetas
 - **Enemigo:** entrada en `ENEMIGOS` (una cifra), su `ia` en `pasoEnemigo`, su figura con `fiera(id, …)` en `src/fiera.js` (poses en `docs/ARTE.md`, «Las criaturas»), y la cifra en `en` del mundo.
@@ -24,6 +24,11 @@ Los archivos de `src/` se pegan en el orden de `ORDEN` (`tools/build.mjs`) y com
 - **Un solo juego:** no se agregan modos a la portada. Lo nuevo entra por el valle: puertas (`PUERTAZ`), grietas (`GRIETAS`, `esGrieta`) o zonas. `valle()` es la vuelta desde cualquier pantalla y `rumbo()` la flecha.
 - **Zona del valle:** `src/mundo.js`. Lo que se usa lleva `hace` (`puerta`, `grieta`, `vecino`, `tablon`, `fuego`, `objeto`, `eco`, `carta`, `gente`) y su pantalla está en `hace()`. El sitio de cada zona en el mapa sale de `XYZ`: no calcules vecinos con restos ni divisiones, usa `vecina()`. Las zonas 0–29 no cambian de número. Un clima solo del valle (10 páramo, 11 costa) va al final de `MUNDOS` y de cada arreglo por mundo (`NATIVOS`, `LUGAR`, `ACENTO`, `RESTOS`, `MATA`, `ETALONAJE`, `MATERIAL`, `AIRE`, `CIELOS`, `TEMAS`, `FAUNA`).
 - **Vida antes de la pelea y montura:** `enCalma` y `pasoMula` en `src/mundo.js`; solo corren en el valle.
+- **Arma forjada:** `src/forja.js`; el código `z`+cuerpo, motor, alma, remate, temple. Agrega opciones **al final** de cada lista; el orden vive en los guardados. Muestra nombres con `nomArma(id)`, nunca con `T('ar_'+id)`.
+- **Objeto del banco:** `src/crear.js`; código `o`+molde+tres ingredientes en orden. También se agrega al final.
+- **Aldea y frentes:** reglas en `aldea.js` y `guerra.js` (sin navegador), dibujos en `vapor.js`, pantallas en `brasa.js`. En la aldea nadie muere. Al limpiar enemigos en una prueba, respeta `e.amigo`: la bandera también es una entidad.
+- **Botón en pantalla:** `pieza_({ k: tecla, n: nombre, ico, hace, dice, arrastra })` en `src/reloj.js` y su sitio con `reparte`. La espera se pinta con `espera_`. Siempre con `dice`: mantener oprimido lo explica.
+- **La ronda:** `src/ronda.js` se copia en `sw.js`; si cambia una cuenta, cambia también `android/.../Ronda.java`. `T('ro…')` con `{n}` se pide como `T(k, '{n}')`.
 - **Animal manso:** `src/fauna.js`; solo visual, sin efecto en el juego.
 - **Eco de otra historia:** `ECOS`, su figura `eco<n>` y su texto. Antes, las cinco reglas de `docs/PUENTE.md`.
 - **Movimiento:** `CORRE`, `ANDA`, `TAJO` y `SALTO_` en `src/cuerpo.js`, en grados. `postura(velocidad, recorrido, t, libre)` elige el cuadro; la numeración de poses está comentada ahí. La prueba revisa que el pie toque el piso y no patine.
@@ -33,6 +38,7 @@ Los archivos de `src/` se pegan en el orden de `ORDEN` (`tools/build.mjs`) y com
 - **Forma:** `FORMA` es `rpg` (a escala) o `arc` (compacta); la fija `arrancar`. Las cajas de golpe no cambian con la forma.
 
 ## Trampas conocidas
+- Al cargar, un archivo solo puede usar lo que ya pasó en `ORDEN`: `vapor.js` corre antes que `sonido.js` y no puede tocar `SON`.
 - `J.cambio` se borra en cada paso. Quien corra varios pasos por cuadro debe copiarlo a `J.cambio2`, o los muros no se redibujan.
 - `efectos(J)` vacía `J.fx`: lee los avisos antes de llamarla.
 - `J.bolsa` es oro ya guardado que el portal puede gastar; al terminar se suma lo que quede.
