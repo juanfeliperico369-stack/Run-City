@@ -36,6 +36,7 @@ Los archivos de `src/` se pegan en el orden de `ORDEN` (`tools/build.mjs`) y com
 - Todos los archivos comparten ámbito: un parámetro con el nombre de una función global la tapa (pasó con `forma`).
 - `a` (árbol) es solo del valle: tampoco va en `LETRAS`.
 - `C` es una casilla dinámica: las rejas de una sala cerrada. No va en `LETRAS` ni en los códigos.
+- Para dibujar a una persona con su ropa: `llevaTxt(luce(id))`; para su retrato: `cara_(vestido(id, luce(id).traje))`. Un traje nuevo va en `COSMETICOS.traje`, `TRAJES` y el final de `ad` en los nueve idiomas.
 - El arte es claroscuro de fantasía: valle claro, Mazmorra en penumbra gris, marcos oscuros con piezas claras. Las reglas de color están en `docs/ARTE.md`; una pieza clara redefine `--tinta`, `--gris` y `--oro`.
 - La letra Pixelify unía «fi» y se leía mal: con letras de píxeles, ligaduras apagadas.
 
