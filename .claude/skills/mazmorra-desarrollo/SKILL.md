@@ -1,6 +1,6 @@
 ---
 name: mazmorra-desarrollo
-description: Trabajar en Mazmorra Final (repositorio mazmorra), el juego de acción con modos Historia, Arcade y Libre donde la mazmorra se sube. Úsala para agregar o corregir pisos, enemigos, jefes, cartas, mundos, personajes, escenas, el valle, textos, el editor, la barra, el guardado o las versiones de Android y computador. También sirve de guía para generar niveles con salida garantizada, hacer pixel art por código o hacer un bot que pruebe un juego.
+description: Trabajar en Mazmorra Final (repositorio mazmorra), el juego de acción de mundo abierto donde la mazmorra se sube. Úsala para agregar o corregir pisos, enemigos, jefes, cartas, mundos, personajes, escenas, el valle, textos, el editor, la barra, el guardado o las versiones de Android y computador. También sirve de guía para generar niveles con salida garantizada, hacer pixel art por código o hacer un bot que pruebe un juego.
 ---
 # Mazmorra Final
 
@@ -21,7 +21,8 @@ Los archivos de `src/` se pegan en el orden de `ORDEN` (`tools/build.mjs`) y com
 - **Arma:** `ARMAS` (sus propiedades están comentadas ahí), su dibujo en `FARMA` y su nombre `ar_<id>` en los nueve idiomas.
 - **Persona:** `HEROES`, su ficha en `FICHA` (`retrato.js`; de ahí salen rostro y cuerpo en los tres dibujos), su habilidad en `habilidad`, la segunda en `especial`, la definitiva en `definitiva` y sus textos `he_`, `h2_` y `hu_`.
 - **Escena:** `escena(mundo, título, [{ q: quién, g: gesto, t: texto }], luego, decisión)` en `modos.js`.
-- **Zona del valle:** `src/mundo.js`. Lo que se usa lleva `hace` (`vecino`, `tablon`, `fuego`, `objeto`, `eco`) y su pantalla está en `hace()`.
+- **Un solo juego:** no se agregan modos a la portada. Lo nuevo entra por el valle: puertas (`PUERTAZ`), grietas (`GRIETAS`, `esGrieta`) o zonas. `valle()` es la vuelta desde cualquier pantalla y `rumbo()` la flecha.
+- **Zona del valle:** `src/mundo.js`. Lo que se usa lleva `hace` (`puerta`, `grieta`, `vecino`, `tablon`, `fuego`, `objeto`, `eco`) y su pantalla está en `hace()`.
 - **Eco de otra historia:** `ECOS`, su figura `eco<n>` y su texto. Antes, las cinco reglas de `docs/PUENTE.md`.
 - **Forma:** `FORMA` es `rpg` (a escala) o `arc` (compacta); la fija `arrancar`. Las cajas de golpe no cambian con la forma.
 
