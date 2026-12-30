@@ -24,6 +24,9 @@ Los archivos de `src/` se pegan en el orden de `ORDEN` (`tools/build.mjs`) y com
 - **Un solo juego:** no se agregan modos a la portada. Lo nuevo entra por el valle: puertas (`PUERTAZ`), grietas (`GRIETAS`, `esGrieta`) o zonas. `valle()` es la vuelta desde cualquier pantalla y `rumbo()` la flecha.
 - **Zona del valle:** `src/mundo.js`. Lo que se usa lleva `hace` (`puerta`, `grieta`, `vecino`, `tablon`, `fuego`, `objeto`, `eco`) y su pantalla está en `hace()`.
 - **Eco de otra historia:** `ECOS`, su figura `eco<n>` y su texto. Antes, las cinco reglas de `docs/PUENTE.md`.
+- **Movimiento:** `CORRE`, `ANDA`, `TAJO` y `SALTO_` en `src/cuerpo.js`, en grados. `postura(velocidad, recorrido, t, libre)` elige el cuadro; la numeración de poses está comentada ahí. La prueba revisa que el pie toque el piso y no patine.
+- **Esencia y reacción:** `ESENCIAS`, `HEROES[id].es` y `REACCION` en `datos.js`; `marca` y `reacciona` en `juego.js`. Plato: `PLATOS` y `cocina()`.
+- **Santuario:** `SANTZ` y `CIRIOS` en `src/mundo.js`. **Enemigo de un piso del mundo:** `NATIVOS`. **Música:** `TEMAS` en `src/musica.js`; `npm run musica` la graba y la mide.
 - **Forma:** `FORMA` es `rpg` (a escala) o `arc` (compacta); la fija `arrancar`. Las cajas de golpe no cambian con la forma.
 
 ## Trampas conocidas
