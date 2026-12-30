@@ -78,6 +78,7 @@ try {
       await p.waitForFunction(() => document.getElementById('panel').hidden, null, { timeout: 15000 });
     };
     await mirar('portada', '#portada');
+    await p.locator('#p-mas').tap(); await mirar('portada-mas', '#portada');
     await panel('#p-garaje', 'garaje');
     await panel('#p-historia', 'historia');
     await p.locator('#p-jugar').tap();

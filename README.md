@@ -13,8 +13,7 @@
 - **En el celular:** https://juanfeliperico369-stack.github.io/Run-City/ (abre el juego). El APK: https://github.com/juanfeliperico369-stack/Run-City/releases/latest/download/RunCity.apk.
 - **La segunda versión, Run City Directo** (15‑dic, `docs/SEGUNDA-VERSION.md`): el mismo juego con otra app y otra firma, que empieza en el valle, en bici. Web: https://juanfeliperico369-stack.github.io/Run-City/directo/ · APK: https://github.com/juanfeliperico369-stack/Run-City/releases/latest/download/RunCityDirecto.apk.
 - **Las otras ediciones:** EnCicla 3D, el juego original entero sobre el valle, vive en su repositorio: https://juanfeliperico369-stack.github.io/BicicletasUno/3d/. El Metro 3D se hace en MetroZero. Las ediciones de `ediciones/` quedan retiradas: el autor rechazó el puente.
-  - Hoy GitHub Pages publica `main` tal cual, y el `index.html` de la raíz lleva a `juego/`.
-  - Con *Settings → Pages → Deploy from a branch → `gh-pages`* se publica la versión armada, que `publicar.yml` deja en esa rama cuando todo está en verde. Esa se puede instalar como app y jugar sin conexión.
+  - GitHub Pages publica la rama `gh-pages`: la versión armada que `publicar.yml` deja ahí cuando `main` está en verde. Se puede instalar como app y jugar sin conexión.
 - **En el computador:** `node herramientas/construir-orbe.mjs` y luego `python3 -m http.server 8080 -d build/orbe`; abre http://localhost:8080/.
 - **Controles:** la palanca aparece donde pones el pulgar (o fija, en ⚙); dos dedos giran, inclinan y acercan la cámara; ◎ la centra; 🚲 abre el garaje; «➜ Seguir la ciclorruta» entra a la carrera. En el teclado: WASD o flechas, Mayús corre, Q/E giran la cámara, Z/X acercan, C centra, V cambia de vehículo, R la carrera, P pausa.
 - **Pruebas:** `node pruebas/todo.mjs` (datos, motor y juego) y `node pruebas/orbe-jugable.mjs` (la isla en Chromium móvil, con toques reales).

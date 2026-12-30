@@ -77,6 +77,10 @@ jobs:
         run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/carreras-navegador.mjs capturas
       - name: "Run City · los Miradores y el Maquinista en el valle (A7, 0.54): desde la portada y la pausa, con toques"
         run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/miradores-maquinista.mjs capturas
+      - name: "La luz, el cielo, el espejo del agua y el aire (0.72): en media, con menos movimiento y en baja"
+        run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/luz-y-cielo.mjs
+      - name: "Entrar a jugar (0.72): Carrera desde una partida nueva en Orbe y en el valle, el encargo a la vista y dos ventanas"
+        run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node juego/pruebas/entradas.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

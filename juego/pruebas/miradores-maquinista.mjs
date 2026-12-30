@@ -36,6 +36,7 @@ try {
   await p.waitForFunction(() => window.RUN_CITY && window.RUN_CITY.listo, null, { timeout: 180000 });
 
   /* ---- 1. los Miradores ---- */
+  await p.locator('#p-mas').tap();
   assert.ok(await p.locator('#p-maquinista').isVisible() && await p.locator('#p-contemplar').isVisible(), 'la portada del valle trae el Maquinista y los Miradores');
   await foto(p, '0-portada');
   await p.locator('#p-contemplar').tap();

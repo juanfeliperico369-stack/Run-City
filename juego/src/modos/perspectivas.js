@@ -100,6 +100,7 @@ export class Perspectivas {
   /* la cúpula del cielo: de la luz del horizonte (abajo) a la del cenit (arriba), con los colores vivos del ambiente */
   _cielo() {
     if (this._cupula || !this.escena) return this._cupula;
+    if (this.escena.getObjectByName('cielo')) return null;   /* 29‑dic: el cielo de verdad (cielo.js) ya va pegado al fondo, con cualquier alcance */
     const geo = new THREE.SphereGeometry(70000, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2 + 0.25);
     const mat = new THREE.ShaderMaterial({
       /* los mismos objetos de color que el ambiente mueve cada cuadro: el fondo arriba y la niebla en el horizonte, para que el

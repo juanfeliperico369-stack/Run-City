@@ -40,6 +40,7 @@ try {
   const alto = sel => p.evaluate(s => { const r = document.querySelector(s).getBoundingClientRect(); return Math.min(r.width, r.height); }, sel);
 
   /* ---- 1. desde la portada ---- */
+  await p.locator('#p-mas').tap();
   assert.ok(await p.locator('#p-circuito').isVisible(), 'la portada de Orbe trae «Circuito»');
   const hoja = await p.evaluate(() => { const h = document.querySelector('#portada .hoja'); return h ? { alto: h.scrollHeight, visto: h.clientHeight } : null; });
   if (hoja) assert.ok(hoja.alto <= hoja.visto + 1, `la hoja de la portada cabe sin desplazarse (${hoja.alto} de ${hoja.visto})`);

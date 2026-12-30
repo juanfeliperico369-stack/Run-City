@@ -170,7 +170,7 @@ if (!gradle.includes(`versionName "${RC.version}"`)) fallar(`la versión del APK
 fs.writeFileSync(principalHtml,fs.readFileSync(principalHtml,'utf8').replace('</head>', '<meta name="run-city-build" content="'+commit+'">\n<meta name="run-city-version" content="'+RC.version+'">\n</head>'));
 fs.writeFileSync(path.join(SALIDA, 'index.html'), `<!doctype html><html lang="es-CO"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Run City</title><link rel="icon" href="data:,"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0E6378">
-<meta http-equiv="refresh" content="0; url=juego/"><style>body{margin:0;display:grid;place-items:center;align-content:center;gap:12px;height:100vh;background:#0E6378;color:#FAF8F5;font:600 18px system-ui,sans-serif}a{color:#FFD166}small{color:#a9d3dc;font-weight:500;font-size:13px}</style></head>
+<script>location.replace('juego/'+location.search+location.hash)</script><noscript><meta http-equiv="refresh" content="0; url=juego/"></noscript><style>body{margin:0;display:grid;place-items:center;align-content:center;gap:12px;height:100vh;background:#0E6378;color:#FAF8F5;font:600 18px system-ui,sans-serif}a{color:#FFD166}small{color:#a9d3dc;font-weight:500;font-size:13px}</style></head>
 <body><a href="juego/">Entrar a Run City</a><small>Run City ${RC.version} · ${RC.nombre} · ${commit}</small></body></html>\n`);
 /* (25‑dic) cómo se paga cada armado (juego/src/negocio/plan.js): web por defecto; RUN_CITY_NEGOCIO=movil (el APK), descarga (el
    escritorio gratis) o completa (Steam, Epic, Microsoft Store). Sin --publicar no lleva la meta: es el taller, todo abierto. */
@@ -211,7 +211,7 @@ for (const [pagina, raiz] of [[path.join(SALIDA, 'juego', 'orbe', 'index.html'),
   fs.mkdirSync(path.join(SALIDA, 'directo'), { recursive: true });
   fs.writeFileSync(path.join(SALIDA, 'directo', 'index.html'), `<!doctype html><html lang="es-CO"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Run City Directo</title><link rel="icon" href="data:,"><meta name="theme-color" content="#0E6378">
-<meta http-equiv="refresh" content="0; url=../juego/directo.html"><style>body{margin:0;display:grid;place-items:center;align-content:center;gap:12px;height:100vh;background:#0E6378;color:#FAF8F5;font:600 18px system-ui,sans-serif}a{color:#FFD166}small{color:#a9d3dc;font-weight:500}</style></head>
+<script>location.replace('../juego/directo.html'+location.search+location.hash)</script><noscript><meta http-equiv="refresh" content="0; url=../juego/directo.html"></noscript><style>body{margin:0;display:grid;place-items:center;align-content:center;gap:12px;height:100vh;background:#0E6378;color:#FAF8F5;font:600 18px system-ui,sans-serif}a{color:#FFD166}small{color:#a9d3dc;font-weight:500}</style></head>
 <body><a href="../juego/directo.html">Entrar a Run City Directo</a><small>La segunda versión de Run City ${RC.version}: el valle de una</small></body></html>\n`);
 }
 /* (16‑dic) lo publicado va limpio: sin comentarios ni notas de trabajo en el JavaScript, el CSS, el HTML y el SVG
