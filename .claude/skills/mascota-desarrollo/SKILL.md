@@ -21,6 +21,12 @@ JavaScript sin librerías que `tools/construir.mjs` une en un solo HTML. Lee ant
 | `comic` | Páginas con viñetas tomadas del 3D |
 | `juegos` | Seis juegos, cada uno con `ini`, `paso`, `pinta`, `toca`, `tecla` |
 | `calmos` | Constelación y Parejas. Van en `TODOS`, no en `JUEGOS`: de `JUEGOS` salen los encargos con semilla |
+| `tinta` | Signos, lector de trazos (`leeTrazo`), frases (`COMBOS`), aprender y rincón favorito. Puro, sin pantalla |
+| `casos` | Casos con una sola respuesta (`casoDe`) |
+| `trazo` | El juego de dibujar ramas |
+| `vivos` | Lo que vive en el mundo: láminas 2D y píxel, letrero con volumen, pelota, cometa, clima, cuerda. `EFECTO` y `EFECTO2` dicen qué hace cada palabra |
+| `mandos` | `Rama` (deslizar), `Pincel` (capa de tinta), `Control` (control de juego) |
+| `barra` | Modo barra del PC; se abre con `#barra` y habla con `window.Escritorio` (`tools/pc.mjs`) |
 | `ui`, `app` | Hojas y botones (`data-a`); ciclo, cámara, foto, avisos |
 
 ## Reglas
@@ -31,6 +37,10 @@ JavaScript sin librerías que `tools/construir.mjs` une en un solo HTML. Lee ant
 - Un regalo nuevo no cambia el orden de `REGALOS`: las partidas viejas dependen de él.
 - En el sombreador `uEst` es decimal: compáralo con `abs(uEst-5.)<.5`. Revisa cara, sombra y contorno en los diez estilos.
 - Un aviso por anillo, como máximo, y nunca dentro de un juego.
+- Un signo nuevo va al final de `SIGNOS`, con su `EFECTO` y su renglón en `@palabras`; corre la prueba de los signos: cada uno debe leerse 24 de 30 veces o más.
+- Todo gesto tiene un botón que hace lo mismo.
+- `Compania.java` no usa servicio: solo despierta con un toque o al refrescar el recuadro. Lo que se hace afuera entra por `Puente.recados()`.
+- Los archivos comparten un solo ámbito: antes de crear un `const`, busca que el nombre no exista.
 - Nada de llaves en el repositorio (`docs/LLAVES.md`).
 
 ## Comprobar
